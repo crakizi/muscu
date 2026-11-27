@@ -1,0 +1,88 @@
+import { type BarcodeScanningResult, CameraView, useCameraPermissions } from 'expo-camera';
+import * as Haptics from 'expo-haptics';
+import { router, Stack } from 'expo-router';
+import { useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { call } from '@/data/bridge';
+import type { Food } from '@/data/nutrition';
+import { Quantity } from '@/screens/nutrition/quantity';
+import { font, radius, space, useTokens } from '@/theme';
+
+// Scanner natif (caméra de l'iPhone) : code-barres → ta base perso, sinon Open Food Facts → quantité → ajouter.
+export function Scanner({ k }: { k: string }) {
+  const t = useTokens('nutrition'); const ins = useSafeAreaInsets();
+  const [perm, ask] = useCameraPermissions();
+  const [food, setFood] = useState<Food | null>(null);
+  const [state, setState] = useState<'scan' | 'busy' | 'unknown'>('scan');
+  const [code, setCode] = useState('');
+  const lock = useRef(false);
+
+  const look = async (c: string) => {
+    if (lock.current || !c) return; lock.current = true; setState('busy'); setCode(c);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    try { const f = await call<Food | null>('barcode', c); if (f) setFood(f); else setState('unknown'); }
+    catch { setState('unknown'); }
+  };
+  const again = () => { lock.current = false; setState('scan'); setFood(null); };
+
+  if (food) return (
+    <View style={{ flex: 1, backgroundColor: t.page }}>
+      <Stack.Screen options={{ title: 'Produit trouvé', headerShown: true, headerStyle: { backgroundColor: t.page }, headerTintColor: t.accent, headerTitleStyle: { color: t.text } }} />
+      <Quantity food={food} k={k} t={t} onBack={again} onDone={() => { router.dismissAll(); }} />
+    </View>
+  );
+
+  return (
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <Stack.Screen options={{ headerShown: false }} />
+      {perm?.granted ? (
+        <CameraView style={StyleSheet.absoluteFill} facing="back"
+          barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e'] }}
+          onBarcodeScanned={state === 'scan' ? (r: BarcodeScanningResult) => look(r.data) : undefined} />
+      ) : (
+        <View style={s.center}>
+          <Text style={s.white}>L’app a besoin de la caméra pour lire les codes-barres.</Text>
+          <Pressable onPress={ask} style={[s.btn, { backgroundColor: t.roles.pastel }]}><Text style={[s.btnTxt, { color: t.roles.hero }]}>Autoriser la caméra</Text></Pressable>
+        </View>
+      )}
+      {perm?.granted && <View pointerEvents="none" style={s.frame} />}
+      <View style={[s.top, { paddingTop: ins.top + space[2] }]}>
+        <Text style={s.title}>Scanner un aliment</Text>
+        <Pressable onPress={() => router.back()} style={s.close} accessibilityLabel="Fermer le scanner"><Text style={s.white}>Fermer</Text></Pressable>
+      </View>
+      <View style={[s.bottom, { paddingBottom: ins.bottom + space[3] }]}>
+        {state === 'busy' && <View style={s.rowC}><ActivityIndicator color="#fff" /><Text style={s.white}>Recherche du produit {code}…</Text></View>}
+        {state === 'unknown' && (
+          <View style={{ gap: space[2], alignItems: 'center' }}>
+            <Text style={s.white}>Produit {code} introuvable (ni dans ta base, ni sur Open Food Facts).</Text>
+            <Pressable onPress={again} style={[s.btn, { backgroundColor: t.roles.pastel }]}><Text style={[s.btnTxt, { color: t.roles.hero }]}>Réessayer</Text></Pressable>
+          </View>
+        )}
+        {state === 'scan' && (
+          <View style={s.manual}>
+            <TextInput value={code} onChangeText={setCode} placeholder="ou tape le code" placeholderTextColor="#ffffff99" keyboardType="number-pad" returnKeyType="search" onSubmitEditing={() => look(code.trim())}
+              style={s.input} accessibilityLabel="Code-barres à taper" />
+            <Pressable onPress={() => look(code.trim())} style={[s.btn, { backgroundColor: t.roles.pastel, paddingVertical: space[3] }]}><Text style={[s.btnTxt, { color: t.roles.hero }]}>OK</Text></Pressable>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[4], padding: space[5] },
+  white: { color: '#fff', fontSize: font.md, textAlign: 'center' },
+  title: { color: '#fff', fontSize: font.lg, fontWeight: '700' },
+  top: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space[4], paddingBottom: space[3], backgroundColor: '#00000066' },
+  close: { paddingVertical: space[2], paddingHorizontal: space[3] },
+  frame: { position: 'absolute', left: '10%', right: '10%', top: '36%', height: '22%', borderWidth: 3, borderColor: '#6CC495', borderRadius: 18 },
+  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: space[4], backgroundColor: '#00000080' },
+  rowC: { flexDirection: 'row', gap: space[2], alignItems: 'center', justifyContent: 'center' },
+  manual: { flexDirection: 'row', gap: space[2] },
+  input: { flex: 1, color: '#fff', backgroundColor: '#ffffff26', borderRadius: radius.md, paddingHorizontal: space[3], fontSize: font.md },
+  btn: { borderRadius: radius.md, paddingHorizontal: space[4], paddingVertical: space[3], alignItems: 'center' },
+  btnTxt: { fontSize: font.md, fontWeight: '700' },
+});

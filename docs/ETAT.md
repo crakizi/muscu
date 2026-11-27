@@ -27,7 +27,8 @@ Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26
 | Étape 1 : l'app actuelle dans l'app iPhone | **Faite**, testée dans le simulateur iPhone 17 avec Expo Go (onglets, fenêtres, 3D OK) |
 | Étape 2 : Séance en natif | **Faite** (simulateur) : choix de la séance en grandes cartes, séance en cours à grosses lignes, 1 bouton « Valider », RIR/échauffement repliés dans « Options », « Fini », minuteur de repos ±15 s avec vibration et notification, écran allumé, clair/sombre. Données via le pont (`mobile/src/data/bridge.ts`) : l'app web reste le moteur |
 | Essai sur l'iPhone de Vuthy (iPhone 11 Pro, Expo Go) | **OK** le 27/11, après connexion au compte Expo (obligatoire sur un vrai iPhone) |
-| Étape 3 : Nutrition en natif | À faire |
+| Étape 3 : Nutrition en natif | **Faite** (simulateur) : journal du jour (anneaux « restant », jours ‹ ›, type de jour), « Mangé » par repas (toucher = changer la quantité ou supprimer), ajout (récents, recherche dans ta base, Open Food Facts, portions toutes prêtes, repas facultatif), scanner caméra plein écran. Replié dans « Plus » : version complète (IA, micro-nutriments, copier hier, favoris). Reste à tester sur l'iPhone : scanner réel, Open Food Facts |
+| Étape 4 : Accueil + barre d'onglets en natif | À faire |
 | Ancienne app web (PWA) | Reste en ligne et **intacte** jusqu'à ce que l'app Expo fasse tout |
 
 ## Bugs connus

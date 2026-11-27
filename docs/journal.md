@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 27/11/2026 — App iPhone : étape 3, Nutrition native (branche `sec/mobile`)
+- Toucher « Nutrition » (barre ou tuile de l'accueil) ouvre l'écran natif : jour (‹ › Aujourd'hui), type de jour, carte Deep Ocean avec anneaux kcal + P/G/L (jamais de rouge), « Mangé » groupé par repas (toucher → quantité / supprimer), bouton « + Ajouter un aliment ».
+- Ajout : récents quand le champ est vide (MyFitnessPal / MacroFactor), recherche dans la base, « Chercher sur Open Food Facts », portions toutes prêtes (½ filet, 1 filet…), macros en direct, repas facultatif. Scanner caméra natif (expo-camera) + saisie du code à la main.
+- **Replié** dans « Plus » : la version complète (IA « que manger ensuite », micro-nutriments, copier hier, favoris), qui reste dans l'app web.
+- Pont : appels avec réponse (`call()`), données rechargées à chaque changement (`useWebVersion`). Corrigé : la fenêtre « Ajouter » doit être déclarée dans `_layout.tsx` (sinon iOS ignore la présentation).
+- Testé dans le simulateur (clair, sombre). Non testé : scan réel (pas de caméra dans le simulateur) et Open Food Facts.
+
 ## 27/11/2026 — App iPhone : premier essai sur l'iPhone de Vuthy
 - L'app s'ouvre sur son iPhone 11 Pro avec Expo Go. Blocage rencontré : Expo exige maintenant un compte Expo connecté dans Expo Go et sur le Mac (`npx expo login --browser`) ; compte créé par Vuthy (Google).
 

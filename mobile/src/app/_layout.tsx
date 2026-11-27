@@ -13,7 +13,11 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.page } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.page } }}>
+        {/* la présentation (fenêtre, plein écran) se déclare ici : depuis l'écran lui-même, iOS l'ignore */}
+        <Stack.Screen name="ajout" options={{ presentation: 'modal', headerShown: true, title: 'Ajouter' }} />
+        <Stack.Screen name="scanner" options={{ presentation: 'fullScreenModal', headerShown: false }} />
+      </Stack>
     </>
   );
 }

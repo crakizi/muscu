@@ -41,6 +41,12 @@
             "backgroundColor": "#0F1114"
           }
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Scanner le code-barres d'un aliment."
+        }
       ]
     ],
     "experiments": {

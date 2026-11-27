@@ -55,12 +55,46 @@ export const INJECT = `(function(){
       else if (k === 'finish') ACT.finishW();
       else if (k === 'cancel') { if (lw) Store.del(lw._id); }
       else if (k === 'rest') restSave(a.exId, a.sec);
+    },
+    // appels avec réponse (promesse) : __mb.call(id, nom, [arguments]) → message { type: 'res', id, value | error }
+    call: function(id, name, args){
+      var fn = this.fn[name];
+      Promise.resolve().then(function(){ return fn.apply(null, args || []); })
+        .then(function(v){ send({ type: 'res', id: id, value: v === undefined ? null : v }); }, function(e){ send({ type: 'res', id: id, error: String(e) }); });
+    },
+    fn: {
+      // Nutrition : journal d'une journée (mêmes calculs que l'écran Aujourd'hui du web)
+      day: function(k){
+        k = k || todayKey(); var d = day(k), t = dayTotals(k), T = Object.assign(targets(), dayTargets(k)), ti = dayTypeInfo(k), lab = DAY_TYPES[ti.type] || ['', ti.type];
+        return { k: k, today: todayKey(), totals: { kcal: t.kcal, p: t.p, c: t.c, f: t.f }, targets: { kcal: T.kcal, p: T.p, c: T.c, f: T.f },
+          type: { emoji: lab[0], label: lab[1], src: ti.src }, meals: MEALS,
+          entries: (d.entries || []).map(function(e){ var n = e.n || {}; return { id: e.id, meal: e.meal || '', name: e.name, brand: e.brand || '', g: e.g, kcal: n.kcal || 0, p: n.p || 0, c: n.c || 0, f: n.f || 0, t: e.t || 0 }; }) };
+      },
+      search: function(q){ return searchFoods(q).map(food); },
+      off: function(q){ return offSearch(q).then(function(r){ return r.map(food); }); },
+      barcode: function(code){ var mine = myFoods()['bc' + code]; if (mine) return food(mine); return offBarcode(code).then(function(f){ return f ? food(f) : null; }); },
+      add: function(k, f, g, meal){
+        var d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || [];
+        if (f.src === 'off' && f.barcode && !myFoods()['bc' + f.barcode]) saveMyFood(f);
+        d.entries.push(makeEntry(f, g, meal || '')); saveDay(k, d);
+        var fx = typeof fridgeConsume === 'function' ? fridgeConsume(f.name, g) : null; return { fridge: !!fx };
+      },
+      del: function(k, id){ var d = clone(day(k)); d.entries = (d.entries || []).filter(function(e){ return e.id !== id; }); saveDay(k, d); return true; },
+      grams: function(k, id, g){
+        var d = clone(day(k)), e = (d.entries || []).find(function(x){ return x.id === id; }); if (!e) return false;
+        e.g = Math.round(g); e.n = scaleNutr(e.per100 || {}, g);
+        if (e.micro100) { e.micro = {}; Object.keys(e.micro100).forEach(function(m){ e.micro[m] = (+e.micro100[m] || 0) * g / 100; }); }
+        saveDay(k, d); return true;
+      },
+      // ouvrir un onglet de l'app complète (fonctions pas encore refaites en natif)
+      tab: function(v, k){ if (k) S.day = k; S.tab = v; S.sheet = null; render(); return true; }
     }
   };
+  function food(f){ var o = JSON.parse(JSON.stringify(f)); o.portions = portionsFor(f); return o; }
   Store.on(function(){ send({ type: 'changed' }); });
   document.addEventListener('click', function(e){
-    var b = e.target && e.target.closest && e.target.closest('[data-act=tab][data-v=workout]');
-    if (!b) return; e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: 'seance' });
+    var b = e.target && e.target.closest && e.target.closest('[data-act=tab][data-v=workout], [data-act=tab][data-v=today]');
+    if (!b) return; e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: b.dataset.v === 'today' ? 'nutrition' : 'seance' });
   }, true);
   send({ type: 'ready' });
   } catch (err) { send({ type: 'ready', error: 'pont : ' + String(err) }); }
@@ -74,12 +108,33 @@ function pull() {
 }
 
 // Messages venant de la page web
-export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; screen?: string }) {
+const pending = new Map<number, { ok: (v: unknown) => void; ko: (e: Error) => void; to: ReturnType<typeof setTimeout> }>();
+// Appeler une fonction de l'app web et attendre sa réponse
+export function call<T>(name: string, ...args: unknown[]): Promise<T> {
+  return new Promise((ok, ko) => {
+    if (!web || !ready) { ko(new Error('L’app n’est pas encore prête')); return; }
+    const id = ++reqN;
+    const to = setTimeout(() => { pending.delete(id); ko(new Error('Pas de réponse (réseau ?)')); }, 20000);
+    pending.set(id, { ok: v => ok(v as T), ko, to });
+    web.injectJavaScript(`window.__mb && window.__mb.call(${id}, ${JSON.stringify(name)}, ${JSON.stringify(args)}); true;`);
+  });
+}
+// « version » des données : augmente à chaque changement dans l'app web → les écrans natifs se rechargent
+let version = 0;
+const vListeners = new Set<() => void>();
+const vSub = (f: () => void) => { vListeners.add(f); return () => { vListeners.delete(f); }; };
+const vGet = () => version;
+const bump = () => { version++; vListeners.forEach(f => f()); };
+export function useWebVersion() { return useSyncExternalStore(vSub, vGet, vGet); }
+
+export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; screen?: string; id?: number; value?: unknown }) {
+  if (m.type === 'res' && m.id != null) { const p = pending.get(m.id); if (p) { clearTimeout(p.to); pending.delete(m.id); if (m.error) p.ko(new Error(m.error)); else p.ok(m.value); } return; }
   if (__DEV__ && m.type !== 'vm' && m.type !== 'changed') console.log('[pont]', m.type, m.error || m.screen || '');
-  if (m.type === 'ready') { ready = true; snap = { vm, ready }; emit(); pull(); }
-  else if (m.type === 'changed') { if (listeners.size) pull(); }
+  if (m.type === 'ready') { ready = true; snap = { vm, ready }; emit(); pull(); bump(); }
+  else if (m.type === 'changed') { if (listeners.size) pull(); bump(); }
   else if (m.type === 'vm' && m.vm) { vm = m.vm; snap = { vm, ready }; emit(); }
   else if (m.type === 'open' && m.screen === 'seance') router.push('/seance');
+  else if (m.type === 'open' && m.screen === 'nutrition') router.push('/nutrition');
 }
 
 export function act(k: 'start' | 'log' | 'del' | 'done' | 'reopen' | 'finish' | 'cancel' | 'rest', a: Record<string, unknown> = {}) {
