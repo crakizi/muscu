@@ -8,6 +8,7 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'r
 import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 
+import { INJECT, onWebMessage, setWeb, webLoading } from '@/data/bridge';
 import { WEB_APP_URL } from '@/data/config';
 import { font, radius, space, useTokens } from '@/theme';
 
@@ -25,6 +26,7 @@ export function WebApp() {
   const onMessage = (e: WebViewMessageEvent) => {
     try {
       const m = JSON.parse(e.nativeEvent.data);
+      onWebMessage(m);
       if (m.type === 'haptic') Haptics.impactAsync(m.style === 'heavy' ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light);
     } catch {}
   };
@@ -43,10 +45,12 @@ export function WebApp() {
 
   return (
     <Web
-      ref={ref}
+      ref={w => { ref.current = w; setWeb(w); }}
       source={{ uri: WEB_APP_URL }}
       style={{ flex: 1, backgroundColor: t.page }}
       injectedJavaScriptBeforeContentLoaded={BEFORE}
+      injectedJavaScript={INJECT}
+      onLoadStart={webLoading}
       onMessage={onMessage}
       onLoadEnd={() => SplashScreen.hideAsync()}
       onError={() => { SplashScreen.hideAsync(); setFailed(true); }}

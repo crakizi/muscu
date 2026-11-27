@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 27/11/2026 — App iPhone Expo : étape 2, Séance native (branche `sec/mobile`)
+- Toucher « Séance » dans l'app ouvre l'écran natif (le pont intercepte le clic). Choix de la séance en grandes cartes Black Cherry (Liftin'), séance en cours : grosses lignes de séries, steppers kg/reps, un bouton « Valider », RIR et échauffement repliés dans « Options » (**replié**), « Fini » replie l'exercice, appui long pour supprimer une série.
+- Minuteur de repos natif : ±15 s mémorisés par exercice (comme le web), vibration à la fin, notification si l'iPhone est verrouillé ; écran allumé pendant la séance ; record (1RM estimé) signalé.
+- Pont `mobile/src/data/bridge.ts` : l'app web calcule (suggestions, historique, records) et enregistre (même document `w-…`), une seule connexion et une seule synchro.
+- Bug trouvé et corrigé : le React Compiler gardait d'anciennes données → abonnement standard `useSyncExternalStore`.
+- Testé dans le simulateur iPhone 17 (clair et sombre). Capture : `mobile/shots/2-seance-native.png`.
+
 ## 27/11/2026 — App iPhone Expo : étapes 0 et 1 (branche `sec/mobile`)
 - Node.js 26 installé dans `~/Applications/node` (sans mot de passe). Projet Expo SDK 58 dans `mobile/` (Expo Router, TypeScript).
 - `mobile/src/theme.ts` (mêmes couleurs que le web), `mobile/src/data/store.ts` (même synchro Supabase que le web : toutes les données retrouvées).

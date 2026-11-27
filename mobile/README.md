@@ -6,6 +6,8 @@ https://crakizi.github.io/muscu) reste la référence et n'est pas modifiée tan
 - **SDK Expo 58**, Expo Router (`src/app` = routes seulement), TypeScript. Node.js sur le Mac : `~/Applications/node`.
 - **Étape 1 (faite)** : `src/app/index.tsx` affiche l'app web complète dans une vue web (`src/components/web-app.tsx`,
   version navigateur : `web-app.web.tsx`). Elle garde sa propre connexion (Profil → Compte).
+- **Étape 2 (faite)** : écran Séance natif (`src/app/seance.tsx`, `src/screens/seance/`), ouvert quand on touche « Séance » dans l'app. Minuteur `src/data/rest.ts` (vibration, notification).
+- **Pont** `src/data/bridge.ts` : pendant la migration, l'app web (dans la vue web) reste le moteur ; les écrans natifs lisent un résumé (`__mb.vm()`) et envoient des actions (`__mb.act()`). Abonnements via `useSyncExternalStore` (obligatoire avec le React Compiler : il garde sinon d'anciennes valeurs de modules).
 - **Prêt pour les écrans natifs** :
   - `src/theme.ts` : design system (mêmes couleurs que `dev/src/theme.css` : Deep Ocean, Warm Earth, Black Cherry, Slate Blue, commun neutre ; style C ; formes Liftin').
   - `src/data/store.ts` : données et synchro Supabase **identiques au web** (table `docs`, mêmes documents, mêmes clés `muscu_v1` / `muscu_meta` / `muscu_sess`) → toutes les données de Vuthy sont retrouvées.
