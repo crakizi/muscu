@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 27/11/2026 — App iPhone Expo : étapes 0 et 1 (branche `sec/mobile`)
+- Node.js 26 installé dans `~/Applications/node` (sans mot de passe). Projet Expo SDK 58 dans `mobile/` (Expo Router, TypeScript).
+- `mobile/src/theme.ts` (mêmes couleurs que le web), `mobile/src/data/store.ts` (même synchro Supabase que le web : toutes les données retrouvées).
+- Étape 1 : l'app web complète affichée dans l'app iPhone (vue web), testée dans le simulateur avec Expo Go : onglets, fenêtres et 3D fonctionnent. Limite : il faut internet pour l'ouvrir (le mode hors ligne reviendra avec les écrans natifs).
+- Choix technique : la vue web garde sa propre connexion (partager la session ferait révoquer le jeton par Supabase).
+
 ## 27/11/2026 — Publication : correctif format téléphone
 - En ligne : téléphone simulé correct sur Safari / app Mac, bouton « Format téléphone » en mode grand, mise à jour qui recharge aussi le cadre. Avant publication : `main` = `f0ea217`.
 

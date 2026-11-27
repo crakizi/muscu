@@ -1,0 +1,82 @@
+// L'app web actuelle (https://crakizi.github.io/muscu) affichée en plein écran dans l'app iPhone.
+// Elle garde sa propre connexion et sa propre synchro Supabase (on se connecte une fois dans Profil → Compte) :
+// partager la connexion de l'app iPhone ferait renouveler le même jeton des deux côtés, ce que Supabase refuse.
+import * as Haptics from 'expo-haptics';
+import * as SplashScreen from 'expo-splash-screen';
+import { type ComponentType, type Ref, useRef, useState } from 'react';
+import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
+import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
+
+import { WEB_APP_URL } from '@/data/config';
+import { font, radius, space, useTokens } from '@/theme';
+
+const HOST = new URL(WEB_APP_URL).host;
+// Les types de react-native-webview ne suivent pas encore React 19.3 (props vues comme « never ») : on les précise.
+const Web = WebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebView> }>;
+// Signale à l'app web qu'elle tourne dans l'app iPhone (pour de futurs ponts : vibrations, notifications…)
+const BEFORE = `window.MUSCU_EXPO = true; true;`;
+
+export function WebApp() {
+  const t = useTokens('commun');
+  const ref = useRef<WebView>(null);
+  const [failed, setFailed] = useState(false);
+
+  const onMessage = (e: WebViewMessageEvent) => {
+    try {
+      const m = JSON.parse(e.nativeEvent.data);
+      if (m.type === 'haptic') Haptics.impactAsync(m.style === 'heavy' ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
+  };
+
+  if (failed) {
+    return (
+      <View style={[s.center, { backgroundColor: t.page }]}>
+        <Text style={[s.title, { color: t.text }]}>Pas de connexion</Text>
+        <Text style={[s.sub, { color: t.muted }]}>Pour l’instant, l’app a besoin d’internet pour s’ouvrir.</Text>
+        <Pressable onPress={() => { setFailed(false); ref.current?.reload(); }} style={[s.btn, { backgroundColor: t.action }]}>
+          <Text style={[s.btnTxt, { color: t.onAction }]}>Réessayer</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  return (
+    <Web
+      ref={ref}
+      source={{ uri: WEB_APP_URL }}
+      style={{ flex: 1, backgroundColor: t.page }}
+      injectedJavaScriptBeforeContentLoaded={BEFORE}
+      onMessage={onMessage}
+      onLoadEnd={() => SplashScreen.hideAsync()}
+      onError={() => { SplashScreen.hideAsync(); setFailed(true); }}
+      startInLoadingState
+      renderLoading={() => <View style={[s.center, { backgroundColor: t.page }]}><ActivityIndicator /></View>}
+      // l'app web gère elle-même les marges de l'encoche et de la barre du bas (viewport-fit=cover)
+      contentInsetAdjustmentBehavior="never"
+      automaticallyAdjustContentInsets={false}
+      bounces={false}
+      allowsBackForwardNavigationGestures={false}
+      // scanner (caméra), photos de plats et de physique
+      mediaCapturePermissionGrantType="grantIfSameHostElsePrompt"
+      allowsInlineMediaPlayback
+      mediaPlaybackRequiresUserAction={false}
+      // liens vers d'autres sites (sources, Spotify…) : ouverts dans Safari, pas dans l'app
+      onShouldStartLoadWithRequest={(req: ShouldStartLoadRequest) => {
+        try {
+          const u = new URL(req.url);
+          if (req.isTopFrame !== false && (u.protocol === 'http:' || u.protocol === 'https:') && u.host !== HOST) { Linking.openURL(req.url); return false; }
+        } catch {}
+        return true;
+      }}
+    />
+  );
+}
+
+const s = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space[5], gap: space[3] },
+  title: { fontSize: font.xl, fontWeight: '700' },
+  sub: { fontSize: font.md, textAlign: 'center' },
+  btn: { marginTop: space[3], paddingVertical: space[3], paddingHorizontal: space[5], borderRadius: radius.md },
+  btnTxt: { fontSize: font.md, fontWeight: '600' },
+});

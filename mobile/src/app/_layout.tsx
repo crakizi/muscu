@@ -1,0 +1,19 @@
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+
+import { useTokens } from '@/theme';
+
+SplashScreen.preventAutoHideAsync();
+
+// Étape 1 de la migration : une seule page, qui affiche l'app actuelle (voir src/app/index.tsx).
+// Les écrans refaits en natif (Séance, Nutrition…) arriveront ici, un par un.
+export default function RootLayout() {
+  const t = useTokens('commun');
+  return (
+    <>
+      <StatusBar style="auto" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.page } }} />
+    </>
+  );
+}

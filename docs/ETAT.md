@@ -22,8 +22,10 @@ Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26
 ## Migration vers l'app mobile Expo (décidée le 27/11)
 | Étape | Statut |
 |---|---|
-| Plan court et ordre des écrans | **Proposé, attend l'accord de Vuthy** |
-| Code (dossier `mobile/`, branche `sec/mobile`) | Pas commencé |
+| Plan court et ordre des écrans | **Validé par Vuthy** (« Oui, on commence », 27/11) |
+| Étape 0 : fondations (projet Expo SDK 58 dans `mobile/`, design system, synchro Supabase identique au web) | **Faite** (branche `sec/mobile`, worktree `../muscu-mobile`) |
+| Étape 1 : l'app actuelle dans l'app iPhone | **Faite**, testée dans le simulateur iPhone 17 avec Expo Go (onglets, fenêtres, 3D OK) |
+| Étape 2 : Séance en natif | À faire |
 | Ancienne app web (PWA) | Reste en ligne et **intacte** jusqu'à ce que l'app Expo fasse tout |
 
 ## Bugs connus

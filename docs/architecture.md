@@ -8,6 +8,9 @@
   - Avant de compiler sur un clone neuf : copier (ou lier) `vendor/`, `icons/`, `anatomy/` de la racine dans `dev/`, sinon l'app et les tests plantent.
 - **Apps natives** (hors dépôt, sur le Mac de Vuthy : `~/Applications/MuscuApp`) : app Mac « Muscu » (SwiftUI + WKWebView) qui affiche la PWA, et app iOS (SwiftUI + WKWebView + HealthKit) écrite mais pas encore installée sur l'iPhone. Nécessaires plus tard pour Apple Watch, widgets, Live Activity.
 
+## App iPhone (Expo, en cours de migration)
+Dossier `mobile/` (branche `sec/mobile`) : voir `mobile/README.md`. Expo SDK 58, Expo Router ; d'abord l'app web dans une vue web, puis les écrans refaits en natif un par un. Données : même table Supabase `docs` et même format de documents que le web (`mobile/src/data/store.ts`).
+
 ## Données
 - **Sur l'appareil** : `localStorage` via l'objet `Store` (`core.js`, `data.js`) ; IndexedDB pour les photos de physique (`photos.js`, jamais synchronisées) et les photos de plats (`dishimg.js`, base `muscu_dishimg`, non synchronisée). Service worker `sw.js` pour le hors ligne.
 - **Synchronisation** : Supabase (projet `muscu`, offre gratuite, région Europe). Table `docs` protégée par RLS (chaque utilisateur ne lit que ses lignes). Synchro au démarrage, toutes les 60 s et au retour du réseau ; en conflit, la dernière écriture gagne. La configuration publique (URL + clé « anon », publique par conception) est dans `dev/pwa_config.json`.

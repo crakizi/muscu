@@ -1,0 +1,24 @@
+# App iPhone (Expo) — migration de l'app web
+
+Décision du 27/11/2026 (voir `docs/decisions.md`, `docs/feuille-de-route.md`). L'app web (`dev/`, en ligne sur
+https://crakizi.github.io/muscu) reste la référence et n'est pas modifiée tant que cette app ne fait pas tout.
+
+- **SDK Expo 58**, Expo Router (`src/app` = routes seulement), TypeScript. Node.js sur le Mac : `~/Applications/node`.
+- **Étape 1 (faite)** : `src/app/index.tsx` affiche l'app web complète dans une vue web (`src/components/web-app.tsx`,
+  version navigateur : `web-app.web.tsx`). Elle garde sa propre connexion (Profil → Compte).
+- **Prêt pour les écrans natifs** :
+  - `src/theme.ts` : design system (mêmes couleurs que `dev/src/theme.css` : Deep Ocean, Warm Earth, Black Cherry, Slate Blue, commun neutre ; style C ; formes Liftin').
+  - `src/data/store.ts` : données et synchro Supabase **identiques au web** (table `docs`, mêmes documents, mêmes clés `muscu_v1` / `muscu_meta` / `muscu_sess`) → toutes les données de Vuthy sont retrouvées.
+  - `src/data/config.ts` : URL et clé publique Supabase (clé « anon », publique par conception, protégée par RLS).
+- **Attention connexion** : ne pas donner la session de l'app native à la vue web (les deux renouvelleraient le même jeton
+  et Supabase révoquerait la session). Quand un écran passe en natif, il utilise `Store` ; la vue web garde sa session.
+
+## Lancer (Coordination)
+```
+export PATH="$HOME/Applications/node/bin:$PATH"; cd mobile
+npx expo start            # puis « i » pour le simulateur, ou QR code avec Expo Go sur l'iPhone (même Wi-Fi)
+npx tsc --noEmit && npx expo lint
+```
+
+## Prochaines étapes
+2. Séance en natif · 3. Nutrition · 4. Accueil + onglets · 5. Cuisine · 6. Progrès · 7. Coach/Profil · 8. 3D (reste web) · 9. Apple Santé, Live Activity, widgets (build Xcode).
