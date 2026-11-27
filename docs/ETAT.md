@@ -19,6 +19,13 @@ Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26
 | Design (ancien) | `sec/design` | **Non retenu** (vert) | — | Garder en archive, ne pas fusionner |
 | Tests | `test/lot2` | Vérifications déjà intégrées dans `main` | — | Mettre à jour ou supprimer les vieux tests cassés (accord de Vuthy requis) |
 
+## Migration vers l'app mobile Expo (décidée le 27/11)
+| Étape | Statut |
+|---|---|
+| Plan court et ordre des écrans | **Proposé, attend l'accord de Vuthy** |
+| Code (dossier `mobile/`, branche `sec/mobile`) | Pas commencé |
+| Ancienne app web (PWA) | Reste en ligne et **intacte** jusqu'à ce que l'app Expo fasse tout |
+
 ## Bugs connus
 | Gravité | Domaine | Bug |
 |---|---|---|
@@ -45,6 +52,7 @@ Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26
 - Amis réutilise `replacementsFor` (Muscu) et les objectifs `dayTargets` (Nutrition) pour recalculer les copies.
 
 ## Annonces aux autres sessions
+- 27/11 : **décision : migration vers une app mobile Expo** (voir `docs/decisions.md` et `docs/feuille-de-route.md`). L'app web reste la référence et ne doit rien perdre en attendant ; aucun fichier de l'ancienne app n'est supprimé.
 - 27/11 : **design system 2 publié**. Toutes les branches `sec/*` doivent fusionner `origin/main` avant leur prochaine tâche (nouvelle barre d'onglets, Accueil, jetons de couleur).
 - 27/11 : design system 2 **intégré** sur `sec/design-systeme` : l'app s'ouvre sur l'**Accueil** ; barre Accueil · Nutrition · Cuisine · [Scanner] · Séance · Progrès ; **Coach et Profil** sont en icônes en haut de l'Accueil (les tests passent par là : voir `tab()` de `testscenarios.py`). Toute nouvelle couleur passe par un jeton (`docs/design-system.md` §6 et §10).
 - 26/11 (soir) : **design system 2** sur `sec/design-systeme` (aperçu seulement, rien de publié). Nouvelles règles de couleur dans `docs/design-system.md` : plus de couleur en dur, jetons sémantiques, univers par écran (`data-u`), couleurs fonctionnelles fixes (macros, succès, erreur…). Les 3 palettes Nutrition / Cuisine / Progression sont validées.

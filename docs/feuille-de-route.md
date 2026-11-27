@@ -2,6 +2,18 @@
 
 _Ordre de priorité proposé ; Vuthy décide. Ce qui est en cours est dans `docs/ETAT.md`._
 
+## Priorité n°1 : app mobile Expo (décision du 27/11)
+Refaire toute l'app en vraie app iPhone avec Expo, gratuitement (Expo Go, simulateur, web sur le Mac, installation par Xcode avec le compte Apple gratuit ; App Store plus tard). Ordre proposé (à valider par Vuthy) :
+0. Fondations : projet Expo dans `mobile/`, design system (couleurs par univers, Black Cherry, style Liftin'), connexion au compte et synchro Supabase (toutes les données retrouvées).
+1. Coquille du premier jour : l'app actuelle complète dans l'app Expo, pour l'utiliser tout de suite sur l'iPhone.
+2. Séance en natif (grosses lignes Liftin', minuteur de repos, vibrations, notifications, écran allumé).
+3. Nutrition en natif (journal du jour, ajout d'aliment, scanner avec la caméra).
+4. Accueil et barre d'onglets en natif.
+5. Cuisine (frigo, recettes, plan, courses). 6. Progrès (graphiques, photos). 7. Coach / IA et Profil.
+8. 3D (salle, corps) gardée en version web dans l'app pour l'instant.
+9. Fonctions iPhone : Apple Santé, minuteur sur l'écran verrouillé (Live Activity), widgets (installation par Xcode).
+Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier n'est supprimé.
+
 ## Maintenant (décisions de Vuthy attendues)
 1. **Design façon Liftin'** : accent bleu choisi (26/11), 2ᵉ passe (séance à grosses lignes, cartes illustrées, 5 onglets), puis publier.
 2. **Corriger** le bug « Copier hier retire du frigo ».
@@ -25,7 +37,7 @@ _Ordre de priorité proposé ; Vuthy décide. Ce qui est en cours est dans `docs
 - Échauffement jambes ; nom exact de l'exercice de rotation à 90°.
 
 ## Plus tard
-- App native : installer l'app iOS (HealthKit) sur l'iPhone, puis widgets, Live Activity (minuteur de repos sur l'écran verrouillé), Apple Watch autonome.
+- App native : remplacée par la migration Expo (priorité n°1 ci-dessus). Plus tard encore : Apple Watch autonome.
 - Salle personnalisée par utilisateur (photos, matériel → programmes précis ; idée Gravl « trouvez votre salle »).
 - Multi-comptes et ouverture au public : serveur intermédiaire (Edge Function Supabase) qui garde les clés IA, quotas, abonnement (~3,99 €/mois ou 30-35 €/an, essai sans piège), mentions légales et RGPD (données de santé), signalement et blocage.
 - Spotify (app développeur à créer par Vuthy).
