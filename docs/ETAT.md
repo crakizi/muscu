@@ -26,6 +26,7 @@ Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26
 | Étape 0 : fondations (projet Expo SDK 58 dans `mobile/`, design system, synchro Supabase identique au web) | **Faite** (branche `sec/mobile`, worktree `../muscu-mobile`) |
 | Étape 1 : l'app actuelle dans l'app iPhone | **Faite**, testée dans le simulateur iPhone 17 avec Expo Go (onglets, fenêtres, 3D OK) |
 | Étape 2 : Séance en natif | **Faite** (simulateur) : choix de la séance en grandes cartes, séance en cours à grosses lignes, 1 bouton « Valider », RIR/échauffement repliés dans « Options », « Fini », minuteur de repos ±15 s avec vibration et notification, écran allumé, clair/sombre. Données via le pont (`mobile/src/data/bridge.ts`) : l'app web reste le moteur |
+| Essai sur l'iPhone de Vuthy (iPhone 11 Pro, Expo Go) | **OK** le 27/11, après connexion au compte Expo (obligatoire sur un vrai iPhone) |
 | Étape 3 : Nutrition en natif | À faire |
 | Ancienne app web (PWA) | Reste en ligne et **intacte** jusqu'à ce que l'app Expo fasse tout |
 

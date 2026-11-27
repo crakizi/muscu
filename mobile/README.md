@@ -15,6 +15,12 @@ https://crakizi.github.io/muscu) reste la référence et n'est pas modifiée tan
 - **Attention connexion** : ne pas donner la session de l'app native à la vue web (les deux renouvelleraient le même jeton
   et Supabase révoquerait la session). Quand un écran passe en natif, il utilise `Store` ; la vue web garde sa session.
 
+## Sur l'iPhone de Vuthy (Expo Go)
+- Expo exige un **compte Expo** (gratuit) connecté dans Expo Go sur l'iPhone **et** sur le Mac (`npx expo login --browser`, connexion par une page web ; fait le 27/11, compte Google de Vuthy). Le simulateur n'en a pas besoin.
+- Mac et iPhone sur le même Wi-Fi ; `npx expo start` dans un onglet du terminal (QR code), Vuthy scanne avec l'appareil photo.
+- Dans l'app, la partie web demande sa propre connexion (Profil → Compte) pour retrouver les données.
+- L'app ne marche que tant que le Mac fait tourner le serveur ; version autonome = étape 9 (build Xcode).
+
 ## Lancer (Coordination)
 ```
 export PATH="$HOME/Applications/node/bin:$PATH"; cd mobile
