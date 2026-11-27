@@ -1,5 +1,4 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Rest, useRest } from '@/data/rest';
 import { font, radius, space, type Tokens } from '@/theme';
@@ -8,12 +7,12 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 
 // Pilule de repos en bas de l'écran (idée Liftin' / Strong) : grand compte à rebours, ±15 s, fermer.
 export function RestPill({ t }: { t: Tokens }) {
-  const r = useRest(); const ins = useSafeAreaInsets();
+  const r = useRest();
   if (!r.on) return null;
   const pct = r.total ? Math.min(1, 1 - r.left / r.total) : 1;
   const bg = r.over ? t.fn.ok : t.roles.hero;
   return (
-    <View style={[s.wrap, { bottom: ins.bottom + space[2], backgroundColor: bg }]} accessibilityLiveRegion="polite">
+    <View style={[s.wrap, { bottom: space[2], backgroundColor: bg }]} accessibilityLiveRegion="polite">
       <View style={[s.fill, { width: `${pct * 100}%`, backgroundColor: '#ffffff22' }]} />
       <Text style={s.lab}>{r.over ? 'C’est reparti !' : 'Repos'}</Text>
       <Text style={s.time} accessibilityLabel={`Repos, ${r.left} secondes`}>{mmss(r.left)}</Text>

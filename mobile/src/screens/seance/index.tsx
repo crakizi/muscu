@@ -1,9 +1,9 @@
 import { useKeepAwake } from 'expo-keep-awake';
-import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ScreenHeader } from '@/components/screen-header';
 import { act, useSeance } from '@/data/bridge';
 import { Rest } from '@/data/rest';
 import { ExerciseCard } from '@/screens/seance/exercise-card';
@@ -19,8 +19,6 @@ export function Seance() {
   const live = vm?.live;
   return (
     <View style={{ flex: 1, backgroundColor: t.page }}>
-      <Stack.Screen options={{ title: live ? live.name : 'Séance', headerShown: true, headerLargeTitle: true, headerTransparent: false,
-        headerStyle: { backgroundColor: t.page }, headerTintColor: t.accent, headerTitleStyle: { color: t.text }, headerLargeTitleStyle: { color: t.text }, headerShadowVisible: false, headerBackTitle: 'Retour' }} />
       {!vm ? <Loading t={t} ready={ready} /> : live ? <Live t={t} /> : <Choose t={t} />}
       <RestPill t={t} />
     </View>
@@ -28,14 +26,15 @@ export function Seance() {
 }
 
 function Loading({ t, ready }: { t: Tokens; ready: boolean }) {
-  return <View style={s.center}><ActivityIndicator /><Text style={[s.muted, { color: t.muted }]}>{ready ? 'Chargement de tes séances…' : 'Ouverture de l’app…'}</Text></View>;
+  return <View style={{ flex: 1 }}><ScreenHeader title="Séance" t={t} /><View style={s.center}><ActivityIndicator /><Text style={[s.muted, { color: t.muted }]}>{ready ? 'Chargement de tes séances…' : 'Ouverture de l’app…'}</Text></View></View>;
 }
 
 // Pas de séance en cours : grandes cartes, une par séance du programme (idée Liftin')
 function Choose({ t }: { t: Tokens }) {
   const { vm } = useSeance();
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.list}>
+    <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0 }]}>
+      <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title="Séance" sub="Choisis ta séance" t={t} /></View>
       {vm!.programs.map(p => (
         <View key={p.name} style={[s.prog, { backgroundColor: t.hero }]}>
           <Text style={[s.progName, { color: t.onHero }]}>{p.name}</Text>
@@ -62,8 +61,8 @@ function Live({ t }: { t: Tokens }) {
   const cancel = () => Alert.alert('Abandonner la séance ?', 'Les séries notées seront supprimées.', [{ text: 'Non', style: 'cancel' }, { text: 'Oui, supprimer', style: 'destructive', onPress: () => { Rest.stop(); act('cancel'); } }]);
   return (
     <>
-      <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={[s.list, { paddingBottom: ins.bottom + 110 }]}>
-        <Text style={[s.muted, { color: t.muted }]}>{dur(now - live.start)} · {doneN}/{live.ex.length} exercices</Text>
+      <ScrollView contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 110 }]}>
+        <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title={live.name} sub={`${dur(now - live.start)} · ${doneN}/${live.ex.length} exercices`} t={t} /></View>
         {live.ex.map((e, i) => <ExerciseCard key={`${live.id}-${i}-${e.id}`} ex={e} i={i} inc={vm!.inc} t={t} onRecord={() => setRecord(true)} />)}
         <Pressable onPress={finish} style={[s.finish, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.finishTxt, { color: t.onAction }]}>Terminer la séance</Text></Pressable>
         <Pressable onPress={cancel} accessibilityRole="button"><Text style={[s.cancel, { color: t.fn.err }]}>Abandonner</Text></Pressable>

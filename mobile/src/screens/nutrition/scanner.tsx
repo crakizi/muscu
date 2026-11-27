@@ -23,7 +23,7 @@ export function Scanner({ k }: { k: string }) {
     if (lock.current || !c) return; lock.current = true; setState('busy'); setCode(c);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     try { const f = await call<Food | null>('barcode', c); if (f) setFood(f); else setState('unknown'); }
-    catch { setState('unknown'); }
+    catch (e) { if (__DEV__) console.log('[scanner] recherche impossible', String(e)); setState('unknown'); }
   };
   const again = () => { lock.current = false; setState('scan'); setFood(null); };
 
@@ -38,9 +38,10 @@ export function Scanner({ k }: { k: string }) {
     <View style={{ flex: 1, backgroundColor: '#000' }}>
       <Stack.Screen options={{ headerShown: false }} />
       {perm?.granted ? (
-        <CameraView style={StyleSheet.absoluteFill} facing="back"
-          barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e'] }}
-          onBarcodeScanned={state === 'scan' ? (r: BarcodeScanningResult) => look(r.data) : undefined} />
+        // autofocus : désactivé par défaut dans expo-camera → de près l'image reste floue et aucun code n'est lu
+        <CameraView style={StyleSheet.absoluteFill} facing="back" autofocus="on"
+          barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'itf14', 'code128'] }}
+          onBarcodeScanned={state === 'scan' ? (r: BarcodeScanningResult) => { if (__DEV__) console.log('[scanner] code lu', r.type, r.data); look(r.data); } : undefined} />
       ) : (
         <View style={s.center}>
           <Text style={s.white}>L’app a besoin de la caméra pour lire les codes-barres.</Text>

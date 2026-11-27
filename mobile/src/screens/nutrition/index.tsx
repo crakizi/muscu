@@ -1,11 +1,11 @@
 import * as Haptics from 'expo-haptics';
-import { router, Stack } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActionSheetIOS, ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Ring, RingText } from '@/components/ring';
-import { call } from '@/data/bridge';
+import { ScreenHeader } from '@/components/screen-header';
+import { call, showWebTab } from '@/data/bridge';
 import { addDays, dayLabel, type DayData, type Entry, r0, useDay } from '@/data/nutrition';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
 
@@ -16,28 +16,25 @@ export function Nutrition() {
   const t = useTokens('nutrition');
   const [k, setK] = useState<string | null>(null);
   const { data, err } = useDay(k);
-  const ins = useSafeAreaInsets();
   const key = data?.k || k;
   const more = () => ActionSheetIOS.showActionSheetWithOptions(
     { options: ['Version complète (IA, micro-nutriments, copier hier…)', 'Annuler'], cancelButtonIndex: 1 },
-    i => { if (i === 0) { call('tab', 'today', key).catch(() => {}); router.back(); } });
+    i => { if (i === 0) showWebTab('today', key); });
 
   return (
     <View style={{ flex: 1, backgroundColor: t.page }}>
-      <Stack.Screen options={{ title: data ? dayLabel(data.k, data.today) : 'Nutrition', headerShown: true, headerLargeTitle: true,
-        headerStyle: { backgroundColor: t.page }, headerTintColor: t.accent, headerTitleStyle: { color: t.text }, headerLargeTitleStyle: { color: t.text }, headerShadowVisible: false, headerBackTitle: 'Retour',
-        headerRight: () => <Pressable onPress={more} hitSlop={10} accessibilityLabel="Plus d’options"><Text style={{ color: t.accent, fontSize: font.md, fontWeight: '600' }}>Plus</Text></Pressable> }} />
       {!data ? (
-        <View style={s.center}>{err ? <Text style={{ color: t.muted }}>{err}</Text> : <ActivityIndicator />}</View>
+        <View style={{ flex: 1 }}><ScreenHeader title="Nutrition" t={t} /><View style={s.center}>{err ? <Text style={{ color: t.muted }}>{err}</Text> : <ActivityIndicator />}</View></View>
       ) : (
-        <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[s.list, { paddingBottom: ins.bottom + 100 }]}>
+        <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 100 }]}>
+          <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title={dayLabel(data.k, data.today)} t={t} action="Plus" onAction={more} /></View>
           <DayBar data={data} t={t} onGo={d => setK(addDays(data.k, d))} onToday={() => setK(data.today)} />
           <Hero data={data} t={t} />
           <Eaten data={data} t={t} />
         </ScrollView>
       )}
       {data && (
-        <Pressable onPress={() => router.push({ pathname: '/ajout', params: { k: data.k } })} style={[s.add, { bottom: ins.bottom + space[3], backgroundColor: t.action }]} accessibilityRole="button" accessibilityLabel="Ajouter un aliment">
+        <Pressable onPress={() => router.push({ pathname: '/ajout', params: { k: data.k } })} style={[s.add, { bottom: space[3], backgroundColor: t.action }]} accessibilityRole="button" accessibilityLabel="Ajouter un aliment">
           <Text style={[s.addTxt, { color: t.onAction }]}>+ Ajouter un aliment</Text>
         </Pressable>
       )}

@@ -2,6 +2,10 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 27/11/2026 — App iPhone : écrans natifs dans l'app + correctif scanner
+- Retour de Vuthy : « jamais demandé un écran à part pour Nutrition ». Nutrition et Séance s'affichent maintenant **à la place du contenu**, la barre d'onglets du web restant visible (plus de page séparée ni de « Retour »). Le pont suit l'onglet touché (`useShell`) ; bouton Scanner de la barre aplati dans l'app et branché sur le scanner natif.
+- Scanner : la caméra s'affichait mais aucun code n'était lu. Cause probable : l'autofocus d'expo-camera est désactivé par défaut (image floue de près) → `autofocus="on"`, types de codes élargis, journal `[scanner]` pour confirmer sur l'iPhone.
+
 ## 27/11/2026 — App iPhone : étape 3, Nutrition native (branche `sec/mobile`)
 - Toucher « Nutrition » (barre ou tuile de l'accueil) ouvre l'écran natif : jour (‹ › Aujourd'hui), type de jour, carte Deep Ocean avec anneaux kcal + P/G/L (jamais de rouge), « Mangé » groupé par repas (toucher → quantité / supprimer), bouton « + Ajouter un aliment ».
 - Ajout : récents quand le champ est vide (MyFitnessPal / MacroFactor), recherche dans la base, « Chercher sur Open Food Facts », portions toutes prêtes (½ filet, 1 filet…), macros en direct, repas facultatif. Scanner caméra natif (expo-camera) + saisie du code à la main.

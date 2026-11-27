@@ -87,15 +87,28 @@ export const INJECT = `(function(){
         saveDay(k, d); return true;
       },
       // ouvrir un onglet de l'app complète (fonctions pas encore refaites en natif)
-      tab: function(v, k){ if (k) S.day = k; S.tab = v; S.sheet = null; render(); return true; }
+      tab: function(v, k){ if (k) S.day = k; S.tab = v; S.sheet = null; render(); return true; },
+      today: function(){ return todayKey(); }
     }
   };
   function food(f){ var o = JSON.parse(JSON.stringify(f)); o.portions = portionsFor(f); return o; }
   Store.on(function(){ send({ type: 'changed' }); });
+  // hauteur de la barre d'onglets du web (les écrans natifs s'affichent au-dessus, la barre reste visible)
+  var navH = function(){ var n = document.getElementById('nav'); return n ? Math.round(innerHeight - n.getBoundingClientRect().top) : 90; };
+  var cur = function(){ return typeof S !== 'undefined' ? S.tab : 'home'; };
+  // dans l'app iPhone : bouton Scanner aplati dans la barre (sinon l'écran natif couperait le rond qui dépasse)
+  var st = document.createElement('style');
+  st.textContent = 'nav.tabs button.scanbtn{margin-top:0!important}nav.tabs button.scanbtn span{width:30px!important;height:30px!important;border:0!important;box-shadow:none!important;border-radius:9px!important}nav.tabs button.scanbtn svg{width:19px!important;height:19px!important}';
+  document.head.appendChild(st);
   document.addEventListener('click', function(e){
-    var b = e.target && e.target.closest && e.target.closest('[data-act=tab][data-v=workout], [data-act=tab][data-v=today]');
-    if (!b) return; e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: b.dataset.v === 'today' ? 'nutrition' : 'seance' });
+    var t = e.target && e.target.closest;
+    var sc = t && e.target.closest('[data-act=scanHub]');
+    if (sc) { e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: 'scanner' }); return; }
+    var b = t && e.target.closest('[data-act=tab]');
+    if (b) setTimeout(function(){ send({ type: 'tab', v: cur(), nav: navH() }); }, 0); // le web change d'onglet, le natif suit
   }, true);
+  addEventListener('resize', function(){ send({ type: 'tab', v: cur(), nav: navH() }); });
+  send({ type: 'tab', v: cur(), nav: navH() });
   send({ type: 'ready' });
   } catch (err) { send({ type: 'ready', error: 'pont : ' + String(err) }); }
   return true;
@@ -119,6 +132,18 @@ export function call<T>(name: string, ...args: unknown[]): Promise<T> {
     web.injectJavaScript(`window.__mb && window.__mb.call(${id}, ${JSON.stringify(name)}, ${JSON.stringify(args)}); true;`);
   });
 }
+// Onglet natif affiché par-dessus l'app web (la barre d'onglets du web reste visible en dessous)
+export type NativeTab = 'nutrition' | 'seance' | null;
+const NATIVE: Record<string, NativeTab> = { today: 'nutrition', workout: 'seance' };
+let shell = { tab: null as NativeTab, nav: 90 };
+const sListeners = new Set<() => void>();
+const sSub = (f: () => void) => { sListeners.add(f); return () => { sListeners.delete(f); }; };
+const sGet = () => shell;
+const setShell = (o: Partial<typeof shell>) => { shell = { ...shell, ...o }; sListeners.forEach(f => f()); };
+export function useShell() { return useSyncExternalStore(sSub, sGet, sGet); }
+// « Version complète » : montrer l'onglet web tel quel (jusqu'au prochain toucher dans la barre)
+export function showWebTab(v: string, k?: string | null) { setShell({ tab: null }); call('tab', v, k).catch(() => {}); }
+
 // « version » des données : augmente à chaque changement dans l'app web → les écrans natifs se rechargent
 let version = 0;
 const vListeners = new Set<() => void>();
@@ -133,8 +158,11 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
   if (m.type === 'ready') { ready = true; snap = { vm, ready }; emit(); pull(); bump(); }
   else if (m.type === 'changed') { if (listeners.size) pull(); bump(); }
   else if (m.type === 'vm' && m.vm) { vm = m.vm; snap = { vm, ready }; emit(); }
-  else if (m.type === 'open' && m.screen === 'seance') router.push('/seance');
-  else if (m.type === 'open' && m.screen === 'nutrition') router.push('/nutrition');
+  else if (m.type === 'tab') {
+    const v = String((m as { v?: string }).v || ''), nav = Number((m as { nav?: number }).nav) || shell.nav;
+    setShell({ tab: NATIVE[v] || null, nav }); // toucher un onglet : natif s'il existe, sinon la page web
+  }
+  else if (m.type === 'open' && m.screen === 'scanner') call<string>('today').then(k => router.push({ pathname: '/scanner', params: { k } })).catch(() => {});
 }
 
 export function act(k: 'start' | 'log' | 'del' | 'done' | 'reopen' | 'finish' | 'cancel' | 'rest', a: Record<string, unknown> = {}) {

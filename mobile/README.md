@@ -8,6 +8,7 @@ https://crakizi.github.io/muscu) reste la référence et n'est pas modifiée tan
   version navigateur : `web-app.web.tsx`). Elle garde sa propre connexion (Profil → Compte).
 - **Étape 2 (faite)** : écran Séance natif (`src/app/seance.tsx`, `src/screens/seance/`), ouvert quand on touche « Séance » dans l'app. Minuteur `src/data/rest.ts` (vibration, notification).
 - **Étape 3 (faite)** : Nutrition native (`src/app/nutrition.tsx`, `ajout.tsx`, `scanner.tsx`, `src/screens/nutrition/`, `src/data/nutrition.ts`). Les fenêtres (`ajout` en modal, `scanner` plein écran) se déclarent dans `src/app/_layout.tsx`.
+- **Navigation** (27/11) : `src/app/index.tsx` = la vue web + par-dessus (sauf la barre d'onglets du web) l'onglet natif correspondant (`useShell` : Aujourd'hui → Nutrition, Séance → Séance). Pas de page séparée. Les fenêtres (`ajout`, `scanner`) restent des routes.
 - **Pont** `src/data/bridge.ts` : pendant la migration, l'app web (dans la vue web) reste le moteur ; les écrans natifs lisent un résumé (`__mb.vm()`) et envoient des actions (`__mb.act()`). Abonnements via `useSyncExternalStore` (obligatoire avec le React Compiler : il garde sinon d'anciennes valeurs de modules).
 - **Prêt pour les écrans natifs** :
   - `src/theme.ts` : design system (mêmes couleurs que `dev/src/theme.css` : Deep Ocean, Warm Earth, Black Cherry, Slate Blue, commun neutre ; style C ; formes Liftin').
