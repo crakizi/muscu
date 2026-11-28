@@ -17,6 +17,8 @@ export default function RootLayout() {
         {/* la présentation (fenêtre, plein écran) se déclare ici : depuis l'écran lui-même, iOS l'ignore */}
         <Stack.Screen name="ajout" options={{ presentation: 'modal', headerShown: true, title: 'Ajouter' }} />
         <Stack.Screen name="scanner" options={{ presentation: 'fullScreenModal', headerShown: false }} />
+        {/* fiche exercice de la séance : feuille du bas (moitié d'écran, puis plein écran en tirant) */}
+        <Stack.Screen name="exercice" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: [0.62, 1], sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
       </Stack>
     </>
   );

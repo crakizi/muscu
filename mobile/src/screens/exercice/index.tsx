@@ -1,0 +1,136 @@
+import * as Haptics from 'expo-haptics';
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+
+import { BodyViewer } from '@/components/body-viewer';
+import { call, type ExSheet, useWebVersion, type Variant } from '@/data/bridge';
+import { font, radius, space, type Tokens, useTokens } from '@/theme';
+
+const EQ_ORDER: Variant['eq'][] = ['libre', 'machine', 'poulie'];
+
+// Fiche exercice (feuille du bas), dans l'ordre décidé avec Vuthy le 28/11 :
+// 1. mannequin animé, muscles qui travaillent qui clignotent · 2. « Ciblé : … · Aussi : … »
+// 3. variantes (poids libre / machine / poulie) + « Prendre » + case « Garder pour mes prochaines séances » · 4. « Bien le faire » replié.
+export function ExerciceSheet({ i }: { i: number }) {
+  const t = useTokens('muscu'); const dark = useColorScheme() === 'dark';
+  const v = useWebVersion();
+  const [x, setX] = useState<ExSheet | null>(null);
+  const [keep, setKeep] = useState(false);
+  const [how, setHow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { let live = true; call<ExSheet | null>('exSheet', i).then(d => { if (live) setX(d); }).catch(() => {}); return () => { live = false; }; }, [i, v]);
+
+  if (!x) return <View style={[s.center, { backgroundColor: t.card }]}><ActivityIndicator /></View>;
+
+  const take = (va: Variant) => {
+    const go = async () => {
+      setBusy(true);
+      try { await call('takeVar', i, va.key, keep); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); router.back(); }
+      catch (e) { setBusy(false); Alert.alert('Variante non prise', e instanceof Error ? e.message : String(e)); }
+    };
+    if (!x.sets) { go(); return; } // aucune série faite : la variante remplace simplement l'exercice
+    Alert.alert(x.sets > 1 ? `Tes ${x.sets} séries de ${x.name} restent notées.` : `Ta série de ${x.name} reste notée.`, `On continue avec ${va.name} ?`,
+      [{ text: 'Annuler', style: 'cancel' }, { text: 'Continuer', onPress: go }]);
+  };
+
+  return (
+    <ScrollView style={{ backgroundColor: t.card }} contentContainerStyle={s.wrap}>
+      <View style={s.top}>
+        <Text style={[s.title, { color: t.text }]} accessibilityRole="header">{x.name}</Text>
+        <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button"><Text style={[s.close, { color: t.accent }]}>Fermer</Text></Pressable>
+      </View>
+
+      <BodyViewer p={{ prim: x.prim, sec: x.sec, focus: x.focus, pat: x.pat, view: x.view }} t={t} dark={dark} />
+
+      <Text style={[s.muscles, { color: t.text }]}>
+        <Text style={{ color: t.muted }}>Ciblé : </Text>{x.cible.join(', ') || '—'}
+        {!!x.aussi.length && <Text><Text style={{ color: t.muted }}>  ·  Aussi : </Text>{x.aussi.join(', ')}</Text>}
+      </Text>
+
+      {!!x.variants.length && (
+        <View style={[s.block, { backgroundColor: t.page }]}>
+          <Text style={[s.h, { color: t.text }]}>Variantes</Text>
+          {EQ_ORDER.filter(k => x.variants.some(va => va.eq === k)).map(k => (
+            <View key={k}>
+              <Text style={[s.eq, { color: t.accent }]}>{x.eq[k] || k}</Text>
+              {x.variants.filter(va => va.eq === k).map(va => (
+                <View key={va.key} style={[s.row, { borderColor: t.line }]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[s.vName, { color: t.text }]}>{va.name}</Text>
+                    <Text style={[s.vDesc, { color: t.muted }]}>{va.desc}</Text>
+                  </View>
+                  {va.current
+                    ? <Text style={[s.cur, { color: t.muted }]}>Actuelle</Text>
+                    : <Pressable onPress={() => take(va)} disabled={busy} style={[s.take, { backgroundColor: dark ? t.sunken : t.soft, opacity: busy ? 0.6 : 1 }]} accessibilityRole="button" accessibilityLabel={`Prendre la variante ${va.name}`}>
+                        <Text style={[s.takeTxt, { color: dark ? t.accent : t.roles.hero }]}>Prendre</Text>
+                      </Pressable>}
+                </View>
+              ))}
+            </View>
+          ))}
+          <Pressable onPress={() => setKeep(!keep)} style={s.keep} accessibilityRole="checkbox" accessibilityState={{ checked: keep }}>
+            <SymbolView name={keep ? 'checkmark.square.fill' : 'square'} size={22} tintColor={keep ? t.action : t.muted} fallback={<Text style={{ color: t.muted }}>{keep ? '☑' : '☐'}</Text>} />
+            <Text style={[s.keepTxt, { color: t.text }]}>Garder pour mes prochaines séances</Text>
+          </Pressable>
+          <Text style={[s.keepHint, { color: t.muted }]}>{keep ? 'Ton programme sera modifié.' : 'Seulement pour aujourd’hui.'}</Text>
+        </View>
+      )}
+
+      <Pressable onPress={() => setHow(!how)} style={[s.block, s.howHead, { backgroundColor: t.page }]} accessibilityRole="button" accessibilityState={{ expanded: how }}>
+        <Text style={[s.h, { color: t.text, marginBottom: 0 }]}>Bien le faire</Text>
+        <Text style={[s.chev, { color: t.muted }]}>{how ? '⌃' : '⌄'}</Text>
+      </Pressable>
+      {how && <HowTo x={x} t={t} />}
+    </ScrollView>
+  );
+}
+
+// consignes + photos début / fin du mouvement (idée de départ de Vuthy, rangée ici le 28/11)
+function HowTo({ x, t }: { x: ExSheet; t: Tokens }) {
+  return (
+    <View style={{ gap: space[3] }}>
+      {!!x.imgs.length && (
+        <View style={s.photos}>
+          {x.imgs.map((u, k) => (
+            <View key={u} style={[s.photo, { backgroundColor: t.sunken }]}>
+              <Image source={{ uri: u }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" />
+              <Text style={[s.photoLab, { color: t.onHero, backgroundColor: t.roles.hero }]}>{k ? 'Fin' : 'Début'}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+      {x.cues.map((c, k) => <Text key={k} style={[s.cue, { color: t.text }]}>{k + 1}. {c}</Text>)}
+      {!x.cues.length && !x.imgs.length && <Text style={[s.cue, { color: t.muted }]}>Pas encore de consignes pour cet exercice.</Text>}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  wrap: { padding: space[4], paddingTop: space[5], gap: space[3], paddingBottom: space[6] },
+  top: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
+  title: { flex: 1, fontSize: font.xl, fontWeight: '800' },
+  close: { fontSize: font.md, fontWeight: '600', paddingTop: 4 },
+  muscles: { fontSize: font.md, lineHeight: 22 },
+  block: { borderRadius: radius.lg, padding: space[4] },
+  h: { fontSize: font.lg, fontWeight: '700', marginBottom: space[1] },
+  eq: { fontSize: font.xs, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: space[3] },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], borderBottomWidth: StyleSheet.hairlineWidth },
+  vName: { fontSize: font.md, fontWeight: '600' },
+  vDesc: { fontSize: font.sm, marginTop: 2 },
+  cur: { fontSize: font.sm, fontWeight: '600' },
+  take: { borderRadius: radius.pill, paddingHorizontal: space[4], paddingVertical: space[2] },
+  takeTxt: { fontSize: font.sm, fontWeight: '700' },
+  keep: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[4] },
+  keepTxt: { fontSize: font.md, fontWeight: '500' },
+  keepHint: { fontSize: font.sm, marginTop: 2, marginLeft: 30 },
+  howHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  chev: { fontSize: font.lg },
+  photos: { flexDirection: 'row', gap: space[2] },
+  photo: { flex: 1, aspectRatio: 850 / 567, borderRadius: radius.md, overflow: 'hidden' },
+  photoLab: { position: 'absolute', left: space[2], bottom: space[2], fontSize: font.xs, fontWeight: '700', borderRadius: radius.sm, overflow: 'hidden', paddingHorizontal: space[2], paddingVertical: 2 },
+  cue: { fontSize: font.md, lineHeight: 22 },
+});

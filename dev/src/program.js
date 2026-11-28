@@ -291,7 +291,7 @@ const EX_DB = {
 const slugVar = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
 const varRoot = id => { const x = getEx(id); return x.parent && EX_DB[x.parent] ? x.parent : id; };
 const varKey = (parent, v) => v[3] || `v_${parent}_${slugVar(v[1])}`;
-function exImgOf(exId) { const x = getEx(exId); return EX_DB[exId]?.[1] || x.img || (x.parent ? EX_DB[x.parent]?.[1] : null) || null; }
+function exImgOf(exId) { const x = getEx(exId); return EX_DB[exId]?.[1] || x.img || null; } // variante sans photo à elle : pas celle de l'origine (autre matériel)
 // [{ key, eq, name, desc, id|null, img|null, current }] : la version de départ en tête, puis les variantes de l'exercice d'origine
 function exVariants(exId) {
   const root = varRoot(exId), db = EX_DB[root]; if (!db) return [];

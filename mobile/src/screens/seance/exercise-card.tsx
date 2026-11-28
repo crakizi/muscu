@@ -1,4 +1,6 @@
 import * as Haptics from 'expo-haptics';
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -73,10 +75,17 @@ export function ExerciseCard({ ex, i, inc, t, onRecord }: { ex: LiveEx; i: numbe
     : wu ? 'Échauffement' : `Série ${nextN}${prevSame ? ` · la dernière fois ${fmt(prevSame.w)} × ${prevSame.r}` : ''}`;
 
   let n = 0;
+  const openSheet = () => router.push({ pathname: '/exercice', params: { i: String(i) } });
   return (
     <View style={[s.card, { backgroundColor: t.card }]}>
-      <Text style={[s.name, { color: t.text }]}>{ex.name}</Text>
-      {!!ex.focus.length && <Text style={[s.small, { color: t.muted }]}>{ex.focus.join(', ')}</Text>}
+      {/* vignette fixe (photo de départ, comme l'image de Liftin') + nom : un tap ouvre la fiche (mannequin, variantes…) */}
+      <Pressable onPress={openSheet} style={s.head} accessibilityRole="button" accessibilityLabel={`${ex.name} : ouvrir la fiche (mannequin, muscles, variantes)`}>
+        <Thumb uri={ex.img} t={t} />
+        <View style={{ flex: 1 }}>
+          <Text style={[s.name, { color: t.text }]}>{ex.name}</Text>
+          {!!ex.focus.length && <Text style={[s.small, { color: t.muted }]}>{ex.focus.join(', ')}</Text>}
+        </View>
+      </Pressable>
       {!!shownNote && (
         <View style={s.noteRow} accessibilityLabel={`Note : ${shownNote}`}>
           <SymbolView name="note.text" size={13} tintColor={t.muted} fallback={<Text style={[s.small, { color: t.muted }]}>✎</Text>} />
@@ -143,6 +152,18 @@ export function ExerciseCard({ ex, i, inc, t, onRecord }: { ex: LiveEx; i: numbe
   );
 }
 
+// photo de départ du mouvement ; hors ligne sans cache ou sans photo : silhouette neutre
+function Thumb({ uri, t }: { uri?: string | null; t: Tokens }) {
+  const [err, setErr] = useState(false);
+  return (
+    <View style={[s.thumb, { backgroundColor: t.sunken }]}>
+      {uri && !err
+        ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" transition={150} onError={() => setErr(true)} accessibilityIgnoresInvertColors />
+        : <SymbolView name="figure.strengthtraining.traditional" size={30} tintColor={t.muted} fallback={<Text style={{ color: t.muted, fontSize: 26 }}>🏋</Text>} />}
+    </View>
+  );
+}
+
 function Stepper({ label, value, onMinus, onPlus, onType, t }: { label: string; value: string; onMinus: () => void; onPlus: () => void; onType: (v: string) => void; t: Tokens }) {
   return (
     <View style={{ flex: 1 }}>
@@ -170,6 +191,8 @@ const s = StyleSheet.create({
   check: { fontSize: 22, fontWeight: '700' },
   doneName: { fontSize: font.md, fontWeight: '600' },
   name: { fontSize: font.lg + 2, fontWeight: '700' },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  thumb: { width: 64, height: 64, borderRadius: radius.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   small: { fontSize: font.sm },
   sug: { borderRadius: radius.md, padding: space[3], marginVertical: space[2] },
   sugTxt: { fontSize: font.sm, lineHeight: 18 },

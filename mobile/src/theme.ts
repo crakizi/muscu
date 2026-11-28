@@ -31,8 +31,8 @@ export const roles: Record<Univers, Roles> = {
 
 // Couleurs fonctionnelles (identiques dans tous les univers ; jamais l'info par la couleur seule)
 export const fn = {
-  light: { ok: '#2E7D4F', err: '#C8372D', warn: '#9A5B00', warnFill: '#E9A23B', info: '#2F5FB3', record: '#A0710A', p: '#4F6BED', c: '#B87512', f: '#9B6BDF', fib: '#3F8A5D' },
-  dark: { ok: '#6CC495', err: '#F2867C', warn: '#F0B44C', warnFill: '#F0B44C', info: '#8DB2F0', record: '#E8C15A', p: '#8EA2F5', c: '#E9A23B', f: '#B99AEE', fib: '#6CC495' },
+  light: { ok: '#2E7D4F', err: '#C8372D', warn: '#9A5B00', warnFill: '#E9A23B', info: '#2F5FB3', record: '#A0710A', p: '#4F6BED', c: '#B87512', f: '#9B6BDF', fib: '#3F8A5D', musc: '#C8553D' },
+  dark: { ok: '#6CC495', err: '#F2867C', warn: '#F0B44C', warnFill: '#F0B44C', info: '#8DB2F0', record: '#E8C15A', p: '#8EA2F5', c: '#E9A23B', f: '#B99AEE', fib: '#6CC495', musc: '#EE8A70' },
 } as const;
 
 // Fondations communes (formes façon Liftin')

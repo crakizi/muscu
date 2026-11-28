@@ -47,7 +47,8 @@
         {
           "cameraPermission": "Scanner le code-barres d'un aliment."
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,
