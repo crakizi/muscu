@@ -303,4 +303,10 @@ html.in-phone .sheet{padding-bottom:34px}
 html.in-phone .restbar,html.in-phone .fab{bottom:104px}html.in-phone .toast{bottom:108px}
 html.in-phone body:has(#restBar) .toast{bottom:172px}
 
+/* ---------- Séance : repère série par série, série en correction, note d'exercice (analyse du 28/11) ---------- */
+:where(html[data-ds]) .set[data-act=editSet]{cursor:pointer;border-radius:var(--r-sm)}
+:where(html[data-ds]) .set.editing{background:var(--surface-soft)}
+:where(html[data-ds]) .exnext{margin-top:var(--sp-2)}
+:where(html[data-ds]) .exnote{margin-top:2px}
+
 @media (prefers-reduced-motion:reduce){:where(html[data-ds]) *{transition:none!important;animation-duration:.01ms!important}}

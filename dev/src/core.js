@@ -134,13 +134,18 @@ function workouts() { return Store.ids("w-").map(k => Object.assign({ _id: k }, 
 const liveWorkout = () => workouts().find(w => w.live);
 const workSets = e => (e.sets || []).filter(s => !s.wu && s.r > 0);
 const e1rm = s => s.w * (1 + s.r / 30); // Epley
-function exerciseHistory(exId, excludeId) {
+// « Dernière fois » : n'importe quelle séance (défaut) ou la même routine (réglage Profil → Séance, idée Hevy « Précédent »)
+const lastScope = () => profile().lastScope === "routine" ? "routine" : "any";
+const routineOf = w => lastScope() === "routine" && w ? w.name : undefined;
+function exerciseHistory(exId, excludeId, routine) {
   const out = [];
-  workouts().forEach(w => { if (w._id === excludeId) return; (w.ex || []).forEach(e => { if (e.id === exId && workSets(e).length) out.push({ date: w.start, sets: workSets(e), wid: w._id }); }); });
+  workouts().forEach(w => { if (w._id === excludeId || (routine && w.name !== routine)) return; (w.ex || []).forEach(e => { if (e.id === exId && workSets(e).length) out.push({ date: w.start, sets: workSets(e), wid: w._id }); }); });
   return out; // plus récent d'abord
 }
-function suggestion(exId, excludeId) {
-  const h = exerciseHistory(exId, excludeId); const [lo, hi] = repRange(exId); const inc = profile().increment;
+// note d'exercice qui revient à la séance suivante (manque chez Hevy et Strong, analyse du 28/11)
+function lastNote(exId, excludeId) { for (const w of workouts()) { if (w._id === excludeId) continue; const e = (w.ex || []).find(x => x.id === exId && x.note); if (e) return e.note; } return ""; }
+function suggestion(exId, excludeId, routine) {
+  const h = exerciseHistory(exId, excludeId, routine); const [lo, hi] = repRange(exId); const inc = profile().increment;
   if (!h.length) return { text: `Première fois : trouve une charge pour ${lo}-${hi} reps à RIR 1-2.`, w: null };
   const last = h[0].sets; const topW = Math.max(...last.map(s => s.w));
   const atTop = last.filter(s => s.w === topW);

@@ -308,6 +308,7 @@ function exMuscleSheet(exId, i) {
         ${groups.map(k => `<div class="exvar ${k === cur ? "on" : ""}" data-eq="${k}">${db[2].filter(v => v[0] === k).map(row).join("")}</div>`).join("")}` : ""}
       ${cues.length || x.note || roles.length ? `<details class="exhow"><summary>Bien le faire</summary>${cues.length ? `<ol class="sm">${cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol>` : ""}${x.note ? `<div class="reco sm">${esc(x.note)}</div>` : ""}
         ${roles.map(m => `<p class="xs" style="margin:4px 0"><b>${mn(m)}</b> — ${esc(MUSCLE_INFO[m])}</p>`).join("")}${img ? `<p class="xs mut">Photos : free-exercise-db (domaine public).</p>` : ""}</details>` : ""}
+      ${live && liveWorkout() && liveWorkout().ex[i] ? `<div class="exacts"><label class="xs mut">Note (revient à la prochaine séance)<input data-act="exNote" data-i="${i}" maxlength="80" placeholder="ex. siège cran 4, prise neutre" value="${esc(liveWorkout().ex[i].note || lastNote(exId, liveWorkout()._id))}"></label>` : ""}
       ${live ? `<div class="exacts"><label class="xs mut">Reps visées <select data-act="range" data-v="${exId}">${[[6, 8], [6, 10], [8, 10], [8, 12], [10, 15], [12, 20]].map(([a, b]) => `<option value="${a}-${b}" ${a === lo && b === hi ? "selected" : ""}>${a}-${b}</option>`).join("")}</select></label>
         <div class="row" style="gap:6px"><button class="ghost small" data-act="refuse" data-i="${i}">🚫 Pas envie</button>${i > 0 ? `<button class="ghost small" data-act="exMove" data-i="${i}">↑ Monter</button>` : ""}<button class="ghost small dangertxt" data-act="exDrop" data-i="${i}">Retirer</button></div></div>` : ""}`;
   };
@@ -315,7 +316,7 @@ function exMuscleSheet(exId, i) {
 
 // ---------- carte d'exercice pendant la séance : une série = 1 tap (2 si on ajuste) ----------
 function exDraft(w, e, i) {
-  const [lo, hi] = repRange(e.id); const sug = suggestion(e.id, w._id); const last = exerciseHistory(e.id, w._id)[0];
+  const [lo, hi] = repRange(e.id); const sug = suggestion(e.id, w._id, routineOf(w)); const last = exerciseHistory(e.id, w._id, routineOf(w))[0];
   const ws = (e.sets || []).filter(s => !s.wu), lastW = ws.slice(-1)[0], gs = last ? last.sets.filter(z => !z.wu)[ws.length] : null;
   const dr = S.draft[i] || (S.draft[i] = { w: lastW?.w ?? sug.w ?? gs?.w ?? "", r: "", rir: null, wu: false });
   // reps toujours pré-remplies : la série précédente, sinon l'objectif du conseil (charge montée → bas de fourchette ; sinon +1 rep vs la dernière fois)
@@ -327,26 +328,31 @@ function exCard(w, e, i) {
   if (e.done) { const x0 = getEx(e.id); const ws = (e.sets || []).filter(s => !s.wu);
     return `<div class="card exdone" data-act="exReopen" data-i="${i}"><div class="row between" style="align-items:center"><div><div class="b">✅ ${esc(x0.name)}</div>
       <div class="xs mut">${ws.length} série${ws.length > 1 ? "s" : ""} · ${ws.map(s => `${s.w}×${s.r}${s.rir != null ? ` @${s.rir}` : ""}`).join(" · ")}</div></div><button class="ghost small" data-act="exReopen" data-i="${i}">Modifier</button></div></div>`; }
-  const x = getEx(e.id); const sug = suggestion(e.id, w._id); const last = exerciseHistory(e.id, w._id)[0];
+  const x = getEx(e.id); const sug = suggestion(e.id, w._id, routineOf(w)); const last = exerciseHistory(e.id, w._id, routineOf(w))[0];
   const prev = e.sets || [], nW = prev.filter(s => !s.wu).length, lastSets = last ? last.sets.filter(z => !z.wu) : [];
-  const dr = exDraft(w, e, i);
+  const ed = S.editSet && S.editSet.i === i && prev[S.editSet.j] ? S.editSet : null; // série validée en cours de correction
+  const dr = ed ? ed.d : exDraft(w, e, i);
+  const note = e.note || lastNote(e.id, w._id), gs = lastSets[nW];
   const dl = isDeload() ? `<div class="reco xs" style="margin:6px 0">🔋 Décharge : environ <b>${Math.max(1, Math.round((program()[w.name]?.sets?.[e.id] || 3) / 2))} série(s)</b> à la charge habituelle, 3-4 reps en réserve.</div>` : "";
   return `<div class="card">${dl}<div class="exhead" data-act="exInfo" data-v="${e.id}" data-i="${i}"><div class="exth">${bodyThumbHTML({ prim: x.prim, sec: x.sec, focus: x.focus })}</div>
-      <div class="grow"><h3 style="margin:0">${esc(x.name)}</h3><div class="xs mut">${x.focus.map(m => MUSCLES[m][0]).join(", ")}</div></div><span class="exmore" title="Détails, variantes">⋯</span></div>
+      <div class="grow"><h3 style="margin:0">${esc(x.name)}</h3><div class="xs mut">${x.focus.map(m => MUSCLES[m][0]).join(", ")}</div>${note ? `<div class="xs mut exnote">✎ ${esc(note)}</div>` : ""}</div><span class="exmore" title="Détails, variantes, note">⋯</span></div>
     ${last ? `<div class="xs mut exlast">Dernière fois (${fmtDay(dateKey(new Date(last.date)))}) : ${lastSets.map((s, k) => `<span class="${k === nW ? "nx" : ""}">${s.w}×${s.r}${s.rir != null ? ` @${s.rir}` : ""}</span>`).join(" · ")}</div>` : ""}
     <div class="reco ${sug.up ? "good" : ""} sm">${esc(sug.text)}</div>
     ${prev.map((s, j) => { const rest = j > 0 ? s.t - prev[j - 1].t : null; const n = prev.slice(0, j + 1).filter(z => !z.wu).length; const ghostSet = !s.wu ? lastSets[n - 1] : null;
-      return `<div class="set ${s.wu ? "wu" : ""}"><span class="mut">${s.wu ? "É" : n}</span><span class="b">${s.w} kg</span><span class="b">× ${s.r} ${s.wu ? "" : ghostBadge(ghostCmp(s, ghostSet))}</span><span class="xs">${s.rir != null && !s.wu ? "RIR " + s.rir : ""}${rest ? ` · ${fmtDur(rest)}` : ""}</span><button class="danger small" data-act="delSet" data-i="${i}" data-j="${j}">✕</button></div>`; }).join("")}
+      return `<div class="set ${s.wu ? "wu" : ""} ${ed && ed.j === j ? "editing" : ""}" data-act="editSet" data-i="${i}" data-j="${j}" title="Corriger cette série"><span class="mut">${s.wu ? "É" : n}</span><span class="b">${s.w} kg</span><span class="b">× ${s.r} ${s.wu ? "" : ghostBadge(ghostCmp(s, ghostSet))}</span><span class="xs">${s.rir != null && !s.wu ? "RIR " + s.rir : ""}${rest ? ` · ${fmtDur(rest)}` : ""}</span><span class="xs mut">›</span></div>`; }).join("")}
     ${ghostSummary(e, last)}
     <div class="exin"><div class="row"><div class="grow"><div class="xs mut">kg</div><div class="stepper"><button data-act="dStep" data-i="${i}" data-k="w" data-v="-${profile().increment}">−</button><input type="number" inputmode="decimal" value="${dr.w}" data-input="draft" data-i="${i}" data-k="w"><button data-act="dStep" data-i="${i}" data-k="w" data-v="${profile().increment}">+</button></div>${BARBELL.has(e.id) && dr.w ? plateHTML(+dr.w) : ""}</div>
       <div class="grow"><div class="xs mut">Reps</div><div class="stepper"><button data-act="dStep" data-i="${i}" data-k="r" data-v="-1">−</button><input type="number" inputmode="numeric" value="${dr.r}" data-input="draft" data-i="${i}" data-k="r"><button data-act="dStep" data-i="${i}" data-k="r" data-v="1">+</button></div></div></div>
       <div class="row exrir"><span class="xs mut">RIR</span>${[0, 1, 2, 3, 4].map(v => `<button class="chip ${dr.rir === v && !dr.wu ? "on" : ""}" data-act="dRir" data-i="${i}" data-v="${v}">${v === 4 ? "4+" : v}</button>`).join("")}<button class="chip ${dr.wu ? "on" : ""}" data-act="dWu" data-i="${i}">Échauff.</button></div>
-      <div class="row" style="margin-top:8px;gap:8px"><button class="grow" data-act="logSet" data-i="${i}">✓ <span class="vl">${setLbl(dr) || "Valider la série"}</span></button>${nW ? `<button class="sec small" style="flex:none;padding:8px 12px" data-act="exDone" data-i="${i}" title="Replier l'exercice">Fini</button>` : ""}</div></div></div>`;
+      ${ed ? `<div class="xs mut exnext">Correction de la série ${prev[ed.j].wu ? "d'échauffement" : prev.slice(0, ed.j + 1).filter(z => !z.wu).length}</div>`
+        : `<div class="xs mut exnext">Série ${nW + 1}${gs ? ` · la dernière fois ${gs.w} × ${gs.r}` : ""}</div>`}
+      ${ed ? `<div class="row" style="margin-top:8px;gap:8px"><button class="grow" data-act="logSet" data-i="${i}">✓ <span class="vl">Enregistrer ${setLbl(dr)}</span></button><button class="danger small" style="flex:none" data-act="delSet" data-i="${i}" data-j="${ed.j}">Supprimer</button><button class="ghost small" style="flex:none" data-act="editCancel">Annuler</button></div></div></div>`
+        : `<div class="row" style="margin-top:8px;gap:8px"><button class="grow" data-act="logSet" data-i="${i}">✓ <span class="vl">${setLbl(dr) || "Valider la série"}</span></button>${nW ? `<button class="sec small" style="flex:none;padding:8px 12px" data-act="exDone" data-i="${i}" title="Replier l'exercice">Fini</button>` : ""}</div></div></div>`}`;
 }
 // le bouton Valider suit ce qu'on tape au clavier
 document.addEventListener("input", ev => { const el = ev.target; if (el.dataset?.input !== "draft") return; const i = el.dataset.i;
   const v = k => $(`input[data-input=draft][data-i="${i}"][data-k="${k}"]`)?.value ?? ""; const b = $(`[data-act=logSet][data-i="${i}"] .vl`);
-  if (b) b.textContent = setLbl({ w: v("w"), r: v("r") }) || "Valider la série"; });
+  if (b) b.textContent = (S.editSet && S.editSet.i === +i ? "Enregistrer " : "") + (setLbl({ w: v("w"), r: v("r") }) || "Valider la série"); });
 Object.assign(PROG_ACT, {
   exInfo: el => { S.bodyEx = el.dataset.v; openSheet(exMuscleSheet(el.dataset.v, +el.dataset.i)); },
   exMedia: el => { S.exMedia = el.dataset.v; S.bodyAnim = true; renderSheet(); },

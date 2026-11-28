@@ -2,6 +2,16 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 28/11/2026 — Saisir une série en un geste (branche `sec/mobile`, non publié)
+- Source : analyse concurrentielle du 28/11 (`.private/analyses/analyses-2026-11-28/`, point 1, ligne « Saisie rapide d'une série » du comparatif ; fiches Hevy, Strong, Liftin'). Idées reprises : colonne « Précédent » par série (Hevy, Strong, solidité forte), validation en 1 tap (Liftin'), réglage « Précédent = même routine » (aide Hevy). Ce qu'on améliore : la note d'exercice qui revient (manque chez Hevy et Strong) et la correction d'une série par un simple tap.
+- **Repère série par série** : au-dessus du bouton Valider, « Série 2 · la dernière fois 80 × 8 » (même série de la séance précédente). Pré-remplissage : la série d'avant de la séance, sinon le conseil de charge, sinon la même série la dernière fois ; plus de 0 kg quand une valeur existe. Après une série sans conseil de charge, l'app iPhone pré-remplit la série suivante avec la même série de la dernière fois.
+- **Corriger une série** : tap sur une série validée → elle se surligne (`t.soft`), les champs kg/reps la reprennent, boutons « ✓ Enregistrer » / « Supprimer » (texte rouge + mot) / « Annuler ». L'appui long pour supprimer est **retiré** (pas découvrable). Web : même chose (la croix ✕ sur chaque série est **retirée**).
+- **Note d'exercice** : dans « Options » (app iPhone) ou la fiche « ⋯ » (web), champ « Note » ; la dernière note s'affiche sous le nom à la séance suivante (icône + texte discret). Données : champ `note` sur l'exercice de la séance (`w-…`), rien d'autre ne change.
+- **Réglage** Profil → Séance : « Dernière fois = n'importe quelle séance (défaut) / même routine » (`profile.lastScope`).
+- Fichiers : `dev/src/core.js` (`lastScope`, `routineOf`, `lastNote`, `exerciseHistory`/`suggestion` avec routine), `program.js` (carte web), `actions.js` (`editSet`, `editCancel`, `exNote`, `lastScope`, `drOf`), `ui.js` (réglage), `theme.css` (série en correction) ; `mobile/src/data/bridge.ts` (calcul côté pont, marche même avec l'ancienne app web en ligne ; actions `edit`, `note`), `mobile/src/screens/seance/exercise-card.tsx`. Nouveau test `dev/testsaisie.py` (12/12).
+- Corrigé en testant : le clavier cachait la note (défilement automatique ajouté) ; « Enregistrer 10 kg × 8 » passait sur 2 lignes (→ « ✓ Enregistrer »).
+- Captures avant/après clair et sombre : `mobile/shots/4-saisie-avant-apres.png`.
+
 ## 27/11/2026 — App iPhone : écrans natifs dans l'app + correctif scanner
 - Retour de Vuthy : « jamais demandé un écran à part pour Nutrition ». Nutrition et Séance s'affichent maintenant **à la place du contenu**, la barre d'onglets du web restant visible (plus de page séparée ni de « Retour »). Le pont suit l'onglet touché (`useShell`) ; bouton Scanner de la barre aplati dans l'app et branché sur le scanner natif.
 - Scanner : la caméra s'affichait mais aucun code n'était lu. Cause probable : l'autofocus d'expo-camera est désactivé par défaut (image floue de près) → `autofocus="on"`, types de codes élargis, journal `[scanner]` pour confirmer sur l'iPhone.

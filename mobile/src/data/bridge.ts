@@ -11,6 +11,7 @@ export type LiveEx = {
   id: string; name: string; focus: string[]; done: boolean; sets: SetRow[];
   last: { date: number; sets: SetRow[] } | null; sug: { text: string; w: number | null; up?: boolean };
   rr: [number, number]; draft: { w: number | string; r: number | string }; rest: number; best: number;
+  note?: string; lastNote?: string; // note de cette séance, sinon la dernière note de l'exercice
 };
 export type SeanceVM = { programs: { name: string; n: number }[]; inc: number; live: null | { id: string; name: string; start: number; ex: LiveEx[] } };
 
@@ -34,12 +35,25 @@ export const INJECT = `(function(){
     vm: function(){
       var lw = liveWorkout(), P = program(), pr = profile();
       var out = { programs: Object.keys(P).map(function(n){ return { name: n, n: (P[n].ex || []).length }; }), inc: pr.increment || 2.5, live: null };
-      if (lw) out.live = { id: lw._id, name: lw.name, start: lw.start, ex: lw.ex.map(function(e, i){
-        var x = getEx(e.id), h = exerciseHistory(e.id, lw._id), last = h[0], dr = exDraft(lw, e, i);
-        var best = h.reduce(function(b, z){ return z.sets.reduce(function(bb, s){ return Math.max(bb, e1rm(s)); }, b); }, 0);
+      if (!lw) return out;
+      // « Dernière fois » : n'importe quelle séance (défaut) ou même routine (Profil → Séance). Calculé ici pour marcher
+      // aussi avec une app web pas encore mise à jour (mêmes règles que core.js : exerciseHistory, lastNote, exDraft).
+      var routine = pr.lastScope === 'routine' ? lw.name : null, all = workouts();
+      var work = function(e){ return (e.sets || []).filter(function(s){ return !s.wu && s.r > 0; }); };
+      var hist = function(exId, scoped){ var o = []; all.forEach(function(w){ if (w._id === lw._id || (scoped && routine && w.name !== routine)) return;
+        (w.ex || []).forEach(function(e){ if (e.id === exId && work(e).length) o.push({ date: w.start, sets: work(e) }); }); }); return o; };
+      var lastNote = function(exId){ for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === lw._id) continue;
+        var e = (w.ex || []).find(function(x){ return x.id === exId && x.note; }); if (e) return e.note; } return ''; };
+      out.live = { id: lw._id, name: lw.name, start: lw.start, ex: lw.ex.map(function(e, i){
+        var x = getEx(e.id), h = hist(e.id, true), last = h[0], rr = repRange(e.id), sug = suggestion(e.id, lw._id, routine || undefined);
+        var best = hist(e.id, false).reduce(function(b, z){ return z.sets.reduce(function(bb, s){ return Math.max(bb, e1rm(s)); }, b); }, 0);
+        // pré-remplissage (comme exDraft) : la série d'avant de cette séance, sinon le conseil de charge, sinon la même série la dernière fois
+        var ws = work(e), lastW = ws[ws.length - 1], gs = last ? last.sets[ws.length] : null;
+        var dw = lastW ? lastW.w : (sug.w != null ? sug.w : (gs ? gs.w : ''));
+        var drr = lastW ? lastW.r : (sug.up ? rr[0] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);
         return { id: e.id, name: x.name, focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, sets: e.sets || [],
-          last: last ? { date: last.date, sets: last.sets.filter(function(z){ return !z.wu; }) } : null,
-          sug: suggestion(e.id, lw._id), rr: repRange(e.id), draft: { w: dr.w, r: dr.r }, rest: restDefault(e.id), best: best };
+          last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
+          sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), best: best };
       }) };
       return out;
     },
@@ -50,6 +64,8 @@ export const INJECT = `(function(){
       else if (k === 'log') { updW(function(w){ w.ex[a.i].sets.push({ w: a.w, r: a.r, rir: a.wu ? null : (a.rir == null ? null : a.rir), wu: !!a.wu, t: Date.now() }); });
         if (typeof S !== 'undefined' && S.draft) { var d = S.draft[a.i] || (S.draft[a.i] = {}); d.w = a.w; d.r = a.r; } }
       else if (k === 'del') updW(function(w){ w.ex[a.i].sets.splice(a.j, 1); });
+      else if (k === 'edit') updW(function(w){ var s = w.ex[a.i].sets[a.j]; if (s) { s.w = a.w; s.r = a.r; s.rir = s.wu ? null : (a.rir == null ? null : a.rir); } });
+      else if (k === 'note') updW(function(w){ if (!w.ex[a.i]) return; if (a.note) w.ex[a.i].note = a.note; else delete w.ex[a.i].note; });
       else if (k === 'done') updW(function(w){ w.ex[a.i].done = true; });
       else if (k === 'reopen') updW(function(w){ w.ex[a.i].done = false; });
       else if (k === 'finish') ACT.finishW();
@@ -165,7 +181,7 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
   else if (m.type === 'open' && m.screen === 'scanner') call<string>('today').then(k => router.push({ pathname: '/scanner', params: { k } })).catch(() => {});
 }
 
-export function act(k: 'start' | 'log' | 'del' | 'done' | 'reopen' | 'finish' | 'cancel' | 'rest', a: Record<string, unknown> = {}) {
+export function act(k: 'start' | 'log' | 'del' | 'edit' | 'note' | 'done' | 'reopen' | 'finish' | 'cancel' | 'rest', a: Record<string, unknown> = {}) {
   web?.injectJavaScript(`try { window.__mb && window.__mb.act(${JSON.stringify(k)}, ${JSON.stringify(a)}); } catch (e) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'act-error', error: ${JSON.stringify(k)} + ' : ' + String(e) })); } true;`);
 }
 

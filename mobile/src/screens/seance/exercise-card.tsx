@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
-import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
+import { useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { act, type LiveEx } from '@/data/bridge';
 import { Rest } from '@/data/rest';
@@ -10,15 +11,21 @@ const e1rm = (w: number, r: number) => w * (1 + r / 30); // Epley, comme le web
 const num = (v: number | string) => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? 0 : n; };
 const fmt = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
 
-// Une carte par exercice. Ce qui est visible : dernière fois, conseil, séries faites (grosses lignes),
-// la série suivante (charge, reps) et UN bouton « Valider ». Replié derrière « Options » : RIR et échauffement.
+// Une carte par exercice. Visible : dernière fois, conseil, séries faites (grosses lignes, un tap = corriger),
+// la série suivante avec son repère « Série 2 · la dernière fois 80 × 8 », et UN bouton « Valider ».
+// Replié derrière « Options » : RIR, échauffement et la note de l'exercice (qui revient à la séance suivante).
+// Idées : Hevy / Strong (précédent par série), Liftin' (1 tap) ; note qui suit = ce qui manque à Hevy et Strong (analyse du 28/11).
 export function ExerciseCard({ ex, i, inc, t, onRecord }: { ex: LiveEx; i: number; inc: number; t: Tokens; onRecord: () => void }) {
   const [w, setW] = useState(num(ex.draft.w));
   const [r, setR] = useState(num(ex.draft.r) || ex.rr[1]);
   const [rir, setRir] = useState<number | null>(null);
   const [wu, setWu] = useState(false);
   const [opts, setOpts] = useState(false);
+  const [edit, setEdit] = useState<number | null>(null); // indice de la série validée qu'on corrige
+  const [note, setNote] = useState(ex.note || ex.lastNote || '');
+  const before = useRef<{ w: number; r: number; rir: number | null; wu: boolean } | null>(null); // la série suivante, mise de côté pendant une correction
   const work = ex.sets.filter(s => !s.wu);
+  const shownNote = ex.note || ex.lastNote || '';
 
   if (ex.done) {
     return (
@@ -33,31 +40,63 @@ export function ExerciseCard({ ex, i, inc, t, onRecord }: { ex: LiveEx; i: numbe
     );
   }
 
+  const restore = () => { const b = before.current; if (b) { setW(b.w); setR(b.r); setRir(b.rir); setWu(b.wu); } before.current = null; setEdit(null); };
+  const startEdit = (j: number) => {
+    if (edit === j) { restore(); return; }
+    if (edit == null) before.current = { w, r, rir, wu };
+    const x = ex.sets[j]; setW(x.w); setR(x.r); setRir(x.rir ?? null); setWu(!!x.wu); setEdit(j);
+    Haptics.selectionAsync();
+  };
   const validate = () => {
     if (!(r > 0)) return;
+    if (edit != null) { // correction : même champs, la série reste à sa place
+      act('edit', { i, j: edit, w, r, rir: wu ? null : rir });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); restore(); return;
+    }
     act('log', { i, w, r, rir: wu ? null : rir, wu });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     Rest.start(ex.id, wu ? 60 : ex.rest);
     if (!wu && ex.best && e1rm(w, r) > ex.best) onRecord();
+    // série suivante : la même série la dernière fois s'il n'y a pas de conseil de charge, sinon on garde ce qu'on vient de faire
+    const nx = !wu && ex.sug.w == null ? ex.last?.sets[work.length + 1] : undefined;
+    if (nx) { setW(nx.w); setR(nx.r); }
     setRir(null); setWu(false);
   };
-  const del = (j: number) => Alert.alert('Supprimer cette série ?', undefined, [{ text: 'Annuler', style: 'cancel' }, { text: 'Supprimer', style: 'destructive', onPress: () => act('del', { i, j }) }]);
+  const remove = () => { if (edit == null) return; act('del', { i, j: edit }); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); restore(); };
+  const saveNote = () => { const v = note.trim(); if (v !== (ex.note || '') && !(v === (ex.lastNote || '') && !ex.note)) act('note', { i, note: v }); };
+
+  // repère de la série en cours : la même série de la séance précédente (pas toute la ligne)
+  const nextN = work.length + 1, prevSame = ex.last?.sets[work.length];
+  const editN = edit != null ? ex.sets.slice(0, edit + 1).filter(x => !x.wu).length : 0;
+  const cue = edit != null
+    ? (ex.sets[edit]?.wu ? 'Correction de l’échauffement' : `Correction de la série ${editN}`)
+    : wu ? 'Échauffement' : `Série ${nextN}${prevSame ? ` · la dernière fois ${fmt(prevSame.w)} × ${prevSame.r}` : ''}`;
 
   let n = 0;
   return (
     <View style={[s.card, { backgroundColor: t.card }]}>
       <Text style={[s.name, { color: t.text }]}>{ex.name}</Text>
       {!!ex.focus.length && <Text style={[s.small, { color: t.muted }]}>{ex.focus.join(', ')}</Text>}
+      {!!shownNote && (
+        <View style={s.noteRow} accessibilityLabel={`Note : ${shownNote}`}>
+          <SymbolView name="note.text" size={13} tintColor={t.muted} fallback={<Text style={[s.small, { color: t.muted }]}>✎</Text>} />
+          <Text style={[s.small, { color: t.muted, flex: 1 }]} numberOfLines={2}>{shownNote}</Text>
+        </View>
+      )}
       {ex.last && <Text style={[s.small, { color: t.muted, marginTop: space[2] }]}>Dernière fois : {ex.last.sets.map(x => `${fmt(x.w)}×${x.r}`).join(' · ')}</Text>}
       <View style={[s.sug, { backgroundColor: t.soft }]}><Text style={[s.sugTxt, { color: t.text }]}>{ex.sug.text}</Text></View>
 
       {ex.sets.map((x, j) => {
         if (!x.wu) n++;
+        const on = edit === j;
         return (
-          <Pressable key={j} onLongPress={() => del(j)} style={[s.setRow, { borderColor: t.line }]} accessibilityLabel={`${x.wu ? 'Échauffement' : 'Série ' + n} : ${fmt(x.w)} kilos, ${x.r} répétitions. Appui long pour supprimer`}>
+          <Pressable key={j} onPress={() => startEdit(j)} style={[s.setRow, { borderColor: t.line }, on && { backgroundColor: t.soft, borderRadius: radius.sm }]}
+            accessibilityRole="button" accessibilityState={{ selected: on }}
+            accessibilityLabel={`${x.wu ? 'Échauffement' : 'Série ' + n} : ${fmt(x.w)} kilos, ${x.r} répétitions. Toucher pour corriger`}>
             <View style={[s.dot, { backgroundColor: x.wu ? t.sunken : t.action }]}><Text style={[s.dotTxt, { color: x.wu ? t.muted : t.onAction }]}>{x.wu ? 'É' : '✓'}</Text></View>
             <Text style={[s.setBig, { color: x.wu ? t.muted : t.text }]}>{fmt(x.w)} kg × {x.r}</Text>
             {x.rir != null && !x.wu && <Text style={[s.small, { color: t.muted }]}>RIR {x.rir}</Text>}
+            <Text style={[s.chev, { color: t.muted }]}>›</Text>
           </Pressable>
         );
       })}
@@ -68,22 +107,38 @@ export function ExerciseCard({ ex, i, inc, t, onRecord }: { ex: LiveEx; i: numbe
       </View>
 
       {opts && (
-        <View style={s.chips}>
-          <Text style={[s.small, { color: t.muted }]}>RIR</Text>
-          {[0, 1, 2, 3, 4].map(v => (
-            <Chip key={v} on={rir === v && !wu} label={v === 4 ? '4+' : String(v)} onPress={() => { setRir(rir === v ? null : v); setWu(false); }} t={t} />
-          ))}
-          <Chip on={wu} label="Échauffement" onPress={() => setWu(!wu)} t={t} />
+        <View style={{ gap: space[2], marginTop: space[3] }}>
+          <View style={s.chips}>
+            <Text style={[s.small, { color: t.muted }]}>RIR</Text>
+            {[0, 1, 2, 3, 4].map(v => (
+              <Chip key={v} on={rir === v && !wu} label={v === 4 ? '4+' : String(v)} onPress={() => { setRir(rir === v ? null : v); setWu(false); }} t={t} />
+            ))}
+            {edit == null && <Chip on={wu} label="Échauffement" onPress={() => setWu(!wu)} t={t} />}
+          </View>
+          <TextInput value={note} onChangeText={setNote} onEndEditing={saveNote} onSubmitEditing={saveNote} returnKeyType="done" maxLength={80}
+            placeholder="Note (ex. siège cran 4, prise neutre)" placeholderTextColor={t.muted}
+            style={[s.noteInput, { backgroundColor: t.sunken, color: t.text }]} accessibilityLabel="Note de l’exercice, elle revient à la prochaine séance" />
         </View>
       )}
 
-      <View style={s.actions}>
-        <Pressable onPress={validate} style={[s.validate, { backgroundColor: t.action }]} accessibilityRole="button">
-          <Text style={[s.validateTxt, { color: t.onAction }]}>✓ {wu ? 'Échauffement ' : ''}{fmt(w)} kg × {r}</Text>
-        </Pressable>
-        <Pressable onPress={() => setOpts(!opts)} style={[s.side, { backgroundColor: t.sunken }]} accessibilityLabel="Options : RIR et échauffement"><Text style={[s.sideTxt, { color: t.text }]}>{opts ? 'Moins' : 'Options'}</Text></Pressable>
-        {work.length > 0 && <Pressable onPress={() => act('done', { i })} style={[s.side, { backgroundColor: t.sunken }]}><Text style={[s.sideTxt, { color: t.text }]}>Fini</Text></Pressable>}
-      </View>
+      <Text style={[s.small, s.cue, { color: t.muted }]}>{cue}</Text>
+      {edit != null ? (
+        <View style={s.actions}>
+          <Pressable onPress={validate} style={[s.validate, { backgroundColor: t.action }]} accessibilityRole="button" accessibilityLabel={`Enregistrer ${fmt(w)} kilos, ${r} répétitions`}>
+            <Text style={[s.validateTxt, { color: t.onAction }]} numberOfLines={1}>✓ Enregistrer</Text>
+          </Pressable>
+          <Pressable onPress={remove} style={[s.side, { backgroundColor: t.sunken }]} accessibilityRole="button" accessibilityLabel="Supprimer cette série"><Text style={[s.sideTxt, { color: t.fn.err }]}>Supprimer</Text></Pressable>
+          <Pressable onPress={restore} style={[s.side, { paddingHorizontal: space[2] }]} accessibilityRole="button"><Text style={[s.sideTxt, { color: t.muted }]}>Annuler</Text></Pressable>
+        </View>
+      ) : (
+        <View style={s.actions}>
+          <Pressable onPress={validate} style={[s.validate, { backgroundColor: t.action }]} accessibilityRole="button">
+            <Text style={[s.validateTxt, { color: t.onAction }]}>✓ {wu ? 'Échauffement ' : ''}{fmt(w)} kg × {r}</Text>
+          </Pressable>
+          <Pressable onPress={() => setOpts(!opts)} style={[s.side, { backgroundColor: t.sunken }]} accessibilityLabel="Options : RIR, échauffement, note"><Text style={[s.sideTxt, { color: t.text }]}>{opts ? 'Moins' : 'Options'}</Text></Pressable>
+          {work.length > 0 && <Pressable onPress={() => act('done', { i })} style={[s.side, { backgroundColor: t.sunken }]}><Text style={[s.sideTxt, { color: t.text }]}>Fini</Text></Pressable>}
+        </View>
+      )}
     </View>
   );
 }
@@ -127,9 +182,13 @@ const s = StyleSheet.create({
   stepBtn: { paddingHorizontal: space[4], paddingVertical: space[3] },
   stepSign: { fontSize: 22, fontWeight: '600' },
   stepVal: { flex: 1, textAlign: 'center', fontSize: 22, fontWeight: '700', fontVariant: ['tabular-nums'], paddingVertical: space[2] },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2], marginTop: space[3] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2] },
+  noteRow: { flexDirection: 'row', alignItems: 'center', gap: space[1], marginTop: 2 },
+  noteInput: { borderRadius: radius.md, paddingHorizontal: space[3], paddingVertical: space[3], fontSize: font.md },
+  cue: { marginTop: space[3] },
+  chev: { fontSize: font.lg },
   chip: { borderRadius: radius.pill, paddingHorizontal: space[3], paddingVertical: space[2] },
-  actions: { flexDirection: 'row', gap: space[2], marginTop: space[3] },
+  actions: { flexDirection: 'row', gap: space[2], marginTop: space[2] },
   validate: { flex: 1, borderRadius: radius.md, paddingVertical: space[4], alignItems: 'center' },
   validateTxt: { fontSize: font.lg, fontWeight: '700' },
   side: { borderRadius: radius.md, paddingHorizontal: space[3], justifyContent: 'center' },
