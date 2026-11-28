@@ -208,7 +208,6 @@ export function useWebVersion() { return useSyncExternalStore(vSub, vGet, vGet);
 export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; screen?: string; id?: number; value?: unknown }) {
   if (m.type === 'res' && m.id != null) { const p = pending.get(m.id); if (p) { clearTimeout(p.to); pending.delete(m.id); if (m.error) p.ko(new Error(m.error)); else p.ok(m.value); } return; }
   if (__DEV__ && m.type !== 'vm' && m.type !== 'changed') console.log('[pont]', m.type, m.error || m.screen || '');
-  if (__DEV__ && m.type === 'vm' && m.vm?.live) console.log('[pont] vignettes', m.vm.live.ex.map(e => e.img || 'aucune').join(' | '));
   if (m.type === 'ready') { ready = true; snap = { vm, ready }; emit(); pull(); bump(); }
   else if (m.type === 'changed') { if (listeners.size) pull(); bump(); }
   else if (m.type === 'vm' && m.vm) { vm = m.vm; snap = { vm, ready }; emit(); }

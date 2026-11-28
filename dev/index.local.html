@@ -1797,7 +1797,11 @@ function bodyPartLabel(p) {
 function bodyLoad() {
   if (BODY.loading) return BODY.loading;
   if (!has3D()) return Promise.reject(new Error("3D indisponible"));
-  BODY.loading = Promise.all([fetch(BODY.url + "body2.json").then(r => { if (!r.ok) throw new Error("json"); return r.json(); }), fetch(BODY.url + "body2.bin").then(r => { if (!r.ok) throw new Error("bin"); return r.arrayBuffer(); })])
+  const xhr = (u, type) => new Promise((ok, ko) => { const x = new XMLHttpRequest(); x.open("GET", u); x.responseType = type; x.onload = () => (x.status === 200 || x.status === 0) && x.response ? ok(x.response) : ko(new Error(u)); x.onerror = () => ko(new Error(u)); x.send(); });
+  const local = location.protocol === "file:";
+  const getJson = () => typeof BODY_JSON !== "undefined" ? Promise.resolve(BODY_JSON) : local ? xhr(BODY.url + "body2.json", "json") : fetch(BODY.url + "body2.json").then(r => { if (!r.ok) throw new Error("json"); return r.json(); });
+  const getBin = () => local ? xhr(BODY.url + "body2.bin", "arraybuffer") : fetch(BODY.url + "body2.bin").then(r => { if (!r.ok) throw new Error("bin"); return r.arrayBuffer(); });
+  BODY.loading = Promise.all([getJson(), getBin()])
     .then(([h, buf]) => {
       // positions quantifiées (int16), indices (uint16), puis peau : 2 os + 1 poids par sommet (uint8)
       const vq = new Int16Array(buf, 0, h.vbytes / 2), iq = new Uint16Array(buf, h.vbytes, h.ibytes / 2), sk = new Uint8Array(buf, h.vbytes + h.ibytes);
@@ -1841,13 +1845,16 @@ function bodyGroup(opt = {}) {
 // colorie : prim / sec / focus (clignote) ou une couleur par muscle (récupération)
 function bodyPaint(grp, o = {}) {
   const prim = o.prim || [], sec = o.sec || [], focus = o.focus || [], colors = o.colors;
-  const dark = isDark(); grp.userData.focus = [];
+  const dark = isDark(); grp.userData.focus = []; grp.userData.workPrim = []; grp.userData.workSec = [];
+  const rest = dark ? BODY_COL.restDark : BODY_COL.rest, primC = dsHex("--musc-prim", BODY_COL.prim);
+  // séance (fiche exercice, décidé le 28/11) : tout ce qui travaille est rouge ; secondaires = rouge pâle (mélange avec la couleur de repos)
+  const paleC = new THREE.Color(primC).lerp(new THREE.Color(rest), 0.5).getHex();
   grp.userData.meshes.forEach(m => {
     const g = m.userData.part.g; const mt = m.material; if (g === "_skin" || g === "_b") return;
     let c = dark ? BODY_COL.restDark : BODY_COL.rest, e = 0x000000;
     if (colors && colors[g]) c = new THREE.Color(colors[g]);
-    else if (prim.includes(g)) { c = dsHex("--musc-prim", BODY_COL.prim); e = 0x5a0010; } // jetons lus au moment du coloriage (thème clair/foncé à jour)
-    else if (sec.includes(g)) { c = dsHex("--musc-sec", BODY_COL.sec); e = 0x3a2200; }
+    else if (prim.includes(g)) { c = primC; e = 0x5a0010; if (o.work && !focus.includes(g)) grp.userData.workPrim.push(m); } // jetons lus au moment du coloriage (thème clair/foncé à jour)
+    else if (sec.includes(g)) { c = o.work ? paleC : dsHex("--musc-sec", BODY_COL.sec); e = o.work ? 0x2a0008 : 0x3a2200; if (o.work) grp.userData.workSec.push(m); }
     (typeof c === "number" ? mt.color.setHex(c) : mt.color.copy(c)).convertSRGBToLinear(); mt.emissive.setHex(e); mt.emissiveIntensity = 1; mt.userData.e0 = e;
     if (!colors && focus.includes(g)) grp.userData.focus.push(m);
   });
@@ -1942,7 +1949,9 @@ function bodyMount(holder, o) {
       el.addEventListener("pointerleave", () => { bodyHover(S3, null); if (S3.tip) S3.tip.style.display = "none"; });
       el.addEventListener("pointerup", e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) return; down = null; const m = pick(e); bodyHover(S3, m); bodyInfo(m && m.userData.part); });
       S3.renderer.shadowMap.enabled = true;
-      S3.tick = t => { const k = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 5)); (S3.grp.userData.focus || []).forEach(m => { if (m !== S3.hov) { m.material.emissive.setHex(S3.focusHex ?? 0xff1744); m.material.emissiveIntensity = k * 0.8; } }); if (S3.animOn) animTick(S3, t * 1000); };
+      S3.tick = t => { const k = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 5)), u = S3.grp.userData, hx = S3.focusHex ?? 0xff1744;
+        const pulse = (list, amp) => (list || []).forEach(m => { if (m !== S3.hov) { m.material.emissive.setHex(hx); m.material.emissiveIntensity = k * amp; } });
+        pulse(u.focus, 0.8); pulse(u.workPrim, 0.5); pulse(u.workSec, 0.25); if (S3.animOn) animTick(S3, t * 1000); };
     }
     S3.opts = o; bodyPaint(S3.grp, o); bodyApplyToggles(S3); S3.focusHex = dsHex("--musc-prim", 0xff1744); // couleur du clignotement, lue une fois par affichage
     const w = holder.querySelector("#body3dWait"); if (w) w.remove();
@@ -2023,7 +2032,7 @@ function bodyAfterSheet() {
   const h = $("#body3d"); if (!h || h.querySelector("canvas")) return;
   const f = S.sheet; let o = {};
   if (f === bodyRecoverySheet) { const rec = muscleFatigue(); o.colors = {}; Object.entries(rec).forEach(([m, r]) => o.colors[m] = recColor(r)); }
-  else if (S.bodyEx) { const x = getEx(S.bodyEx); o = { prim: x.prim, sec: x.sec, focus: x.focus, view: bodyBestView(x.prim), anim: S.bodyAnim === false ? null : S.bodyEx }; }
+  else if (S.bodyEx) { const x = getEx(S.bodyEx); o = { prim: x.prim, sec: x.sec, focus: x.focus, view: bodyBestView(x.prim), anim: S.bodyAnim === false ? null : S.bodyEx, work: true }; } // fiche : les muscles qui travaillent clignotent
   bodyMount(h, o);
 }
 
@@ -2102,7 +2111,7 @@ const EX_ANIM = {
   leg_ext: "legExt", bulgarian: "bulgarian", lunges: "lunge", rdl: "rdl", seated_leg_curl: "seatedCurl", lying_leg_curl: "lyingCurl", hip_thrust: "hipThrust",
   adductor_machine: "adductor", abductor_machine: "abductor", calf_standing: "calfStand", calf_seated: "calfSeat", back_ext: "backExt"
 };
-function animFor(exId) { const x = getEx(exId); if (EX_ANIM[exId]) return PATTERNS[EX_ANIM[exId]];
+function animFor(exId) { const x = getEx(exId); if (EX_ANIM[exId]) return PATTERNS[EX_ANIM[exId]]; if (x.parent && x.parent !== exId) return animFor(x.parent); // variante créée : mannequin de l'exercice d'origine
   // exercices perso : on devine d'après le muscle principal
   const m = x.prim[0] || ""; return PATTERNS[{ delt_lat: "latRaise", delt_ant: "shoulderPress", delt_post: "rearFly", pec_mid: "chestPress", pec_up: "inclinePress", lats: "pulldown", traps_mid: "row",
     biceps_long: "curl", biceps_short: "curl", triceps_long: "overheadExt", triceps_latmed: "pushdown", quads: "legExt", hamstrings: "seatedCurl", glutes_max: "hipThrust", calves: "calfStand", abs: "cableCrunch" }[m] || "curl"]; }
@@ -4053,30 +4062,75 @@ const EX_DB = {
     ["poulie", "Pull-through", "Plus de fessiers", "", "Pull_Through"]]]
 };
 
+// ---------- variantes en séance (décidé avec Vuthy le 28/11) ----------
+// Toutes les variantes se prennent ; celles qui ne sont qu'une phrase deviennent, la 1re fois, un vrai exercice
+// « v_<parent>_<slug> » (mêmes muscles et même mannequin que l'exercice d'origine) avec son propre historique.
+const slugVar = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
+const varRoot = id => { const x = getEx(id); return x.parent && EX_DB[x.parent] ? x.parent : id; };
+const varKey = (parent, v) => v[3] || `v_${parent}_${slugVar(v[1])}`;
+function exImgOf(exId) { const x = getEx(exId); return EX_DB[exId]?.[1] || x.img || null; } // variante sans photo à elle : pas celle de l'origine (autre matériel)
+// [{ key, eq, name, desc, id|null, img|null, current }] : la version de départ en tête, puis les variantes de l'exercice d'origine
+function exVariants(exId) {
+  const root = varRoot(exId), db = EX_DB[root]; if (!db) return [];
+  const rx = getEx(root);
+  const out = [{ key: root, eq: db[0], name: rx.name, desc: "Version de départ", id: root, img: db[1] || null, current: root === exId }];
+  db[2].forEach(v => { const key = varKey(root, v), id = v[3] || (customEx()[key] ? key : null);
+    out.push({ key, eq: v[0], name: v[1], desc: v[2], id, img: v[4] || null, current: key === exId }); });
+  const seen = new Set(); return out.filter(v => !seen.has(v.key) && seen.add(v.key));
+}
+// crée l'exercice d'une variante « sans fiche » (idempotent) ; renvoie son id
+function ensureVariant(parentId, key) {
+  if (EX[key] || customEx()[key]) return key;
+  // la clé dit de quel exercice d'origine vient la variante (« v_<origine>_<nom> ») : on la retrouve même depuis un exercice voisin
+  const roots = [varRoot(parentId), ...Object.keys(EX_DB).filter(r => key.startsWith("v_" + r + "_"))];
+  let root = null, v = null; for (const r of roots) { v = (EX_DB[r]?.[2] || []).find(x => varKey(r, x) === key); if (v) { root = r; break; } }
+  if (!v) return null;
+  const px = getEx(root), doc = clone(Store.get("program", {})); doc.customEx = doc.customEx || {};
+  doc.customEx[key] = { id: key, name: v[1], cat: px.cat, prim: px.prim.slice(), sec: px.sec.slice(), focus: px.focus.slice(), parent: root, img: v[4] || null, desc: v[2] };
+  Store.set("program", doc); return key;
+}
+// prendre une variante pour l'exercice n° i de la séance en cours
+//  - aucune série faite : la variante remplace l'exercice
+//  - séries déjà faites : elles restent sur l'ancien (terminé) ; la variante s'ajoute juste en dessous
+//  - keep : le programme de cette séance change aussi (pas la séance déjà commencée)
+function takeVar(i, key, keep) {
+  const w = liveWorkout(); if (!w || !w.ex[i]) return null;
+  const old = w.ex[i].id, id = ensureVariant(old, key); if (!id || id === old) return { id: old, added: false };
+  const added = (w.ex[i].sets || []).length > 0;
+  updW(o => { if (added) { o.ex[i].done = true; o.ex.splice(i + 1, 0, { id, sets: [] }); } else { o.ex[i] = { id, sets: [] }; } });
+  if (keep) { const P = program()[w.name]; const k = P ? P.ex.indexOf(old) : -1;
+    if (k >= 0) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; const ex = P.ex.slice(); ex[k] = id; doc.templates[w.name] = Object.assign({}, P, { ex }); Store.set("program", doc); } }
+  if (typeof S !== "undefined") S.draft = {};
+  return { id, added };
+}
+
 // ---------- fiche exercice : photo (ou 3D), muscles ciblés, variantes par matériel ----------
 // i = position de l'exercice dans la séance en cours (actions « Utiliser », « Pas envie », etc.)
 function exMuscleSheet(exId, i) {
-  S.exEq = null;
+  S.exEq = null; S.bodyAnim = true;
   return () => {
-    const x = getEx(exId), db = EX_DB[exId], live = i != null && liveWorkout()?.ex[i]?.id === exId;
-    const img = db?.[1], media = img && S.exMedia !== "3d" ? "photo" : "3d";
+    const x = getEx(exId), w = liveWorkout(), live = i != null && w?.ex[i]?.id === exId;
+    const img = exImgOf(exId);
     const mn = m => esc(MUSCLES[m]?.[0] || m);
     const also = x.prim.filter(m => !x.focus.includes(m)).concat(x.sec);
-    const groups = db ? Object.keys(EQ_LABEL).filter(k => db[2].some(v => v[0] === k)) : [];
-    const cur = groups.includes(S.exEq) ? S.exEq : groups.includes(db?.[0]) ? db[0] : groups[0];
-    const row = ([, n, d, id, p]) => `<div class="entry exv">${p ? `<div class="exvt"><img src="${exImg(p)}" loading="lazy" alt="" onerror="this.parentNode.remove()"></div>` : ""}
-      <div class="grow"><div class="sm b">${esc(n)}</div><div class="xs mut">${esc(d)}</div></div>${id && live ? `<button class="ghost small" data-act="useVar" data-v="${id}" data-i="${i}">Utiliser</button>` : ""}</div>`;
-    const cues = EX_CUES[x.id] || [], roles = x.prim.concat(x.sec).filter((m, k, a) => a.indexOf(m) === k && MUSCLE_INFO[m]);
+    // ordre décidé avec Vuthy le 28/11 : mannequin qui clignote, muscles, variantes (à prendre), « Bien le faire » replié
+    const vs = exVariants(exId), groups = Object.keys(EQ_LABEL).filter(k => vs.some(v => v.eq === k));
+    const cur = groups.includes(S.exEq) ? S.exEq : groups.includes(vs.find(v => v.current)?.eq) ? vs.find(v => v.current).eq : groups[0];
+    const row = v => `<div class="entry exv">${v.img ? `<div class="exvt"><img src="${exImg(v.img)}" loading="lazy" alt="" onerror="this.parentNode.remove()"></div>` : ""}
+      <div class="grow"><div class="sm b">${esc(v.name)}</div><div class="xs mut">${esc(v.desc)}</div></div>${v.current ? `<span class="xs mut">Actuelle</span>` : live ? `<button class="sec small" data-act="takeVar" data-v="${esc(v.key)}" data-i="${i}">Prendre</button>` : ""}</div>`;
+    const cues = EX_CUES[exId] || EX_CUES[x.parent] || [], roles = x.prim.concat(x.sec).filter((m, k, a) => a.indexOf(m) === k && MUSCLE_INFO[m]);
     const [lo, hi] = repRange(exId);
     return `<div class="row between"><h2 style="margin:0">${esc(x.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-      ${img ? `<div class="chips exmedia"><button class="chip ${media === "photo" ? "on" : ""}" data-act="exMedia" data-v="photo">Photo</button><button class="chip ${media === "3d" ? "on" : ""}" data-act="exMedia" data-v="3d">3D</button></div>` : ""}
-      ${media === "photo" ? `<div class="exph"><img src="${exImg(img, 0)}" alt="" onerror="this.parentNode.remove()"><img class="b" src="${exImg(img, 1)}" alt=""></div>` : body3DHolderHTML("min(46vh, 420px)", true)}
+      ${body3DHolderHTML("min(46vh, 420px)", true)}
       <div class="exmus"><span class="xs mut">Ciblé</span>${x.focus.map(m => `<span class="mtag p">${mn(m)}</span>`).join("")}${also.length ? `<br><span class="xs mut">Aussi</span>${also.map(m => `<span class="mtag">${mn(m)}</span>`).join("")}` : ""}</div>
       ${groups.length ? `<h3>Variantes</h3><div class="chips">${groups.map(k => `<button class="chip ${k === cur ? "on" : ""}" data-act="exEq" data-v="${k}">${EQ_LABEL[k]}</button>`).join("")}</div>
-        ${groups.map(k => `<div class="exvar ${k === cur ? "on" : ""}" data-eq="${k}">${db[2].filter(v => v[0] === k).map(row).join("")}</div>`).join("")}` : ""}
-      ${cues.length || x.note || roles.length ? `<details class="exhow"><summary>Bien le faire</summary>${cues.length ? `<ol class="sm">${cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol>` : ""}${x.note ? `<div class="reco sm">${esc(x.note)}</div>` : ""}
-        ${roles.map(m => `<p class="xs" style="margin:4px 0"><b>${mn(m)}</b> — ${esc(MUSCLE_INFO[m])}</p>`).join("")}${img ? `<p class="xs mut">Photos : free-exercise-db (domaine public).</p>` : ""}</details>` : ""}
-      ${live && liveWorkout() && liveWorkout().ex[i] ? `<div class="exacts"><label class="xs mut">Note (revient à la prochaine séance)<input data-act="exNote" data-i="${i}" maxlength="80" placeholder="ex. siège cran 4, prise neutre" value="${esc(liveWorkout().ex[i].note || lastNote(exId, liveWorkout()._id))}"></label>` : ""}
+        ${groups.map(k => `<div class="exvar ${k === cur ? "on" : ""}" data-eq="${k}">${vs.filter(v => v.eq === k).map(row).join("")}</div>`).join("")}
+        ${live ? `<label class="row sm" style="gap:8px;margin:8px 0 0;color:var(--txt)"><input type="checkbox" data-act="varKeep" style="width:auto" ${S.varKeep ? "checked" : ""}> Garder pour mes prochaines séances</label><p class="xs mut" style="margin:2px 0 0 26px">${S.varKeep ? "Ton programme sera modifié." : "Seulement pour aujourd'hui."}</p>` : ""}` : ""}
+      <details class="exhow"><summary>Bien le faire</summary>
+        ${img ? `<div class="phpair"><figure><img src="${exImg(img, 0)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>Début</figcaption></figure><figure><img src="${exImg(img, 1)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>Fin</figcaption></figure></div>` : ""}
+        ${cues.length ? `<ol class="sm">${cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol>` : ""}${x.note ? `<div class="reco sm">${esc(x.note)}</div>` : ""}
+        ${roles.map(m => `<p class="xs" style="margin:4px 0"><b>${mn(m)}</b> — ${esc(MUSCLE_INFO[m])}</p>`).join("")}${img ? `<p class="xs mut">Photos : free-exercise-db (domaine public).</p>` : ""}</details>
+      ${live ? `<div class="exacts"><label class="xs mut">Note (revient à la prochaine séance)<input data-act="exNote" data-i="${i}" maxlength="80" placeholder="ex. siège cran 4, prise neutre" value="${esc(w.ex[i].note || lastNote(exId, w._id))}"></label></div>` : ""}
       ${live ? `<div class="exacts"><label class="xs mut">Reps visées <select data-act="range" data-v="${exId}">${[[6, 8], [6, 10], [8, 10], [8, 12], [10, 15], [12, 20]].map(([a, b]) => `<option value="${a}-${b}" ${a === lo && b === hi ? "selected" : ""}>${a}-${b}</option>`).join("")}</select></label>
         <div class="row" style="gap:6px"><button class="ghost small" data-act="refuse" data-i="${i}">🚫 Pas envie</button>${i > 0 ? `<button class="ghost small" data-act="exMove" data-i="${i}">↑ Monter</button>` : ""}<button class="ghost small dangertxt" data-act="exDrop" data-i="${i}">Retirer</button></div></div>` : ""}`;
   };
@@ -4125,6 +4179,13 @@ Object.assign(PROG_ACT, {
   exInfo: el => { S.bodyEx = el.dataset.v; openSheet(exMuscleSheet(el.dataset.v, +el.dataset.i)); },
   exMedia: el => { S.exMedia = el.dataset.v; S.bodyAnim = true; renderSheet(); },
   exEq: el => { S.exEq = el.dataset.v; $$(".sheet [data-act=exEq]").forEach(b => b.classList.toggle("on", b === el)); $$(".sheet .exvar").forEach(d => d.classList.toggle("on", d.dataset.eq === S.exEq)); },
+  takeVar: el => { const i = +el.dataset.i, key = el.dataset.v, w = liveWorkout(); if (!w || !w.ex[i]) return;
+    const n = (w.ex[i].sets || []).length, name = getEx(w.ex[i].id).name, vname = exVariants(w.ex[i].id).find(v => v.key === key)?.name || "";
+    const go = () => { const r = takeVar(i, key, !!S.varKeep); closeSheet(); if (r) toast("Variante : " + getEx(r.id).name + (S.varKeep ? " · programme modifié" : "")); };
+    if (!n) { go(); return; }
+    S.varGo = go; openSheet(() => `<h2>${n > 1 ? `Tes ${n} séries de ${esc(name)} restent notées.` : `Ta série de ${esc(name)} reste notée.`}</h2><p class="sm mut">On continue avec ${esc(vname)} ?</p>
+      <div class="row"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="varGo">Continuer</button></div>`); },
+  varGo: () => { const f = S.varGo; S.varGo = null; if (f) f(); },
   useVar: el => { const i = +el.dataset.i, id = el.dataset.v; updW(w => { w.ex[i].id = id; }); delete S.draft[i]; closeSheet(); toast("Variante choisie : " + getEx(id).name); },
   exMove: el => { closeSheet(); ACT.exUp(el); },
   exDrop: el => { closeSheet(); ACT.rmEx(el); },
@@ -4667,6 +4728,7 @@ document.addEventListener("change", ev => {
     el.value = ""; return; }
   if (el.dataset.file === "pose") { onPoseFile(el.dataset.v, el.files?.[0]); el.value = ""; return; }
   if (el.dataset.file) { if (el.dataset.file === "prodphotos") onProductPhotos([...(el.files || [])].slice(0, 3)); else if (el.dataset.file === "fridgephotos") onFridgePhotos([...(el.files || [])].slice(0, 3)); else onFile(el.dataset.file, el.files?.[0]); el.value = ""; return; }
+  if (el.dataset.act === "varKeep") { S.varKeep = el.checked; const h = el.closest("label")?.nextElementSibling; if (h) h.textContent = el.checked ? "Ton programme sera modifié." : "Seulement pour aujourd'hui."; return; }
   if (el.dataset.act === "exNote") { const i = +el.dataset.i, v = el.value.trim(); updW(w => { if (w.ex[i]) { if (v) w.ex[i].note = v; else delete w.ex[i].note; } }); return; }
   if (el.dataset.act === "range") { const [a, b] = el.value.split("-").map(Number); const doc = clone(Store.get("program", {})); doc.ranges = doc.ranges || {}; doc.ranges[el.dataset.v] = [a, b]; Store.set("program", doc); return; }
   if (el.dataset.act === "progEx") { S.progEx = el.value; render(); return; }

@@ -50,6 +50,7 @@ window.viewerShow = viewerShow;
 window.addEventListener("error", e => post({ type: "error", error: String(e.message) }));
 BODY.url = "./";
 window.addEventListener("DOMContentLoaded", () => {
-  let p = {}; try { p = JSON.parse(decodeURIComponent((location.search.match(/[?&]p=([^&]*)/) || [])[1] || "%7B%7D")); } catch (e) {}
+  let p = window.__VIEWER_P || {}; // posé par l'app iPhone avant le chargement
+  if (!window.__VIEWER_P) try { p = JSON.parse(decodeURIComponent((location.search.match(/[?&]p=([^&]*)/) || [])[1] || "%7B%7D")); } catch (e) {}
   viewerShow(p);
 });

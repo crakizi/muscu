@@ -1881,7 +1881,7 @@ function bodyAfterSheet() {
   const h = $("#body3d"); if (!h || h.querySelector("canvas")) return;
   const f = S.sheet; let o = {};
   if (f === bodyRecoverySheet) { const rec = muscleFatigue(); o.colors = {}; Object.entries(rec).forEach(([m, r]) => o.colors[m] = recColor(r)); }
-  else if (S.bodyEx) { const x = getEx(S.bodyEx); o = { prim: x.prim, sec: x.sec, focus: x.focus, view: bodyBestView(x.prim), anim: S.bodyAnim === false ? null : S.bodyEx }; }
+  else if (S.bodyEx) { const x = getEx(S.bodyEx); o = { prim: x.prim, sec: x.sec, focus: x.focus, view: bodyBestView(x.prim), anim: S.bodyAnim === false ? null : S.bodyEx, work: true }; } // fiche : les muscles qui travaillent clignotent
   bodyMount(h, o);
 }
 
