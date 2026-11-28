@@ -1,4 +1,22 @@
 import sys, base64, os, shutil, json, hashlib
+
+# Visionneuse 3D de l'app iPhone (fiche exercice) : une page autonome, hors ligne, avec les MÊMES fichiers 3D que l'app web.
+#   python3 build.py --viewer  →  dist-viewer/viewer.html + dist-viewer/body2.bin (copiés ensuite dans mobile/assets/viewer/)
+if '--viewer' in sys.argv:
+  R = lambda f: open(f, encoding='utf-8').read()
+  libs = ''.join(f'<script>{R("vendor/" + f)}</script>' for f in ['three.min.js', 'OrbitControls.js'])
+  code = '\n'.join(R('src/' + f) for f in ['scene3d.js', 'body3d.js', 'anim.js', 'viewer.js'])
+  body_json = R('anatomy/body2.json')
+  html = f'''<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mannequin</title><style>html,body{{margin:0;height:100%;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}}#v{{position:absolute;inset:0}}#v canvas{{display:block}}</style>
+{libs}</head><body><div id="v"></div>
+<script>const BODY_JSON = {body_json};
+{code}</script></body></html>'''
+  os.makedirs('dist-viewer', exist_ok=True)
+  open('dist-viewer/viewer.html', 'w', encoding='utf-8').write(html)
+  shutil.copy('anatomy/body2.bin', 'dist-viewer/body2.bin')
+  print('viewer built', round(len(html) / 1024), 'Ko'); sys.exit(0)
 target = 'pwa' if '--pwa' in sys.argv else ('local' if '--local' in sys.argv else 'claude')
 src='src/'
 css=open(src+'style.css').read()
