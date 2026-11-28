@@ -73,7 +73,7 @@ const EX_ANIM = {
   leg_ext: "legExt", bulgarian: "bulgarian", lunges: "lunge", rdl: "rdl", seated_leg_curl: "seatedCurl", lying_leg_curl: "lyingCurl", hip_thrust: "hipThrust",
   adductor_machine: "adductor", abductor_machine: "abductor", calf_standing: "calfStand", calf_seated: "calfSeat", back_ext: "backExt"
 };
-function animFor(exId) { const x = getEx(exId); if (EX_ANIM[exId]) return PATTERNS[EX_ANIM[exId]];
+function animFor(exId) { const x = getEx(exId); if (EX_ANIM[exId]) return PATTERNS[EX_ANIM[exId]]; if (x.parent && x.parent !== exId) return animFor(x.parent); // variante créée : mannequin de l'exercice d'origine
   // exercices perso : on devine d'après le muscle principal
   const m = x.prim[0] || ""; return PATTERNS[{ delt_lat: "latRaise", delt_ant: "shoulderPress", delt_post: "rearFly", pec_mid: "chestPress", pec_up: "inclinePress", lats: "pulldown", traps_mid: "row",
     biceps_long: "curl", biceps_short: "curl", triceps_long: "overheadExt", triceps_latmed: "pushdown", quads: "legExt", hamstrings: "seatedCurl", glutes_max: "hipThrust", calves: "calfStand", abs: "cableCrunch" }[m] || "curl"]; }

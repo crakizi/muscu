@@ -285,6 +285,48 @@ const EX_DB = {
     ["poulie", "Pull-through", "Plus de fessiers", "", "Pull_Through"]]]
 };
 
+// ---------- variantes en séance (décidé avec Vuthy le 28/11) ----------
+// Toutes les variantes se prennent ; celles qui ne sont qu'une phrase deviennent, la 1re fois, un vrai exercice
+// « v_<parent>_<slug> » (mêmes muscles et même mannequin que l'exercice d'origine) avec son propre historique.
+const slugVar = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
+const varRoot = id => { const x = getEx(id); return x.parent && EX_DB[x.parent] ? x.parent : id; };
+const varKey = (parent, v) => v[3] || `v_${parent}_${slugVar(v[1])}`;
+function exImgOf(exId) { const x = getEx(exId); return EX_DB[exId]?.[1] || x.img || (x.parent ? EX_DB[x.parent]?.[1] : null) || null; }
+// [{ key, eq, name, desc, id|null, img|null, current }] : la version de départ en tête, puis les variantes de l'exercice d'origine
+function exVariants(exId) {
+  const root = varRoot(exId), db = EX_DB[root]; if (!db) return [];
+  const rx = getEx(root);
+  const out = [{ key: root, eq: db[0], name: rx.name, desc: "Version de départ", id: root, img: db[1] || null, current: root === exId }];
+  db[2].forEach(v => { const key = varKey(root, v), id = v[3] || (customEx()[key] ? key : null);
+    out.push({ key, eq: v[0], name: v[1], desc: v[2], id, img: v[4] || null, current: key === exId }); });
+  const seen = new Set(); return out.filter(v => !seen.has(v.key) && seen.add(v.key));
+}
+// crée l'exercice d'une variante « sans fiche » (idempotent) ; renvoie son id
+function ensureVariant(parentId, key) {
+  if (EX[key] || customEx()[key]) return key;
+  // la clé dit de quel exercice d'origine vient la variante (« v_<origine>_<nom> ») : on la retrouve même depuis un exercice voisin
+  const roots = [varRoot(parentId), ...Object.keys(EX_DB).filter(r => key.startsWith("v_" + r + "_"))];
+  let root = null, v = null; for (const r of roots) { v = (EX_DB[r]?.[2] || []).find(x => varKey(r, x) === key); if (v) { root = r; break; } }
+  if (!v) return null;
+  const px = getEx(root), doc = clone(Store.get("program", {})); doc.customEx = doc.customEx || {};
+  doc.customEx[key] = { id: key, name: v[1], cat: px.cat, prim: px.prim.slice(), sec: px.sec.slice(), focus: px.focus.slice(), parent: root, img: v[4] || null, desc: v[2] };
+  Store.set("program", doc); return key;
+}
+// prendre une variante pour l'exercice n° i de la séance en cours
+//  - aucune série faite : la variante remplace l'exercice
+//  - séries déjà faites : elles restent sur l'ancien (terminé) ; la variante s'ajoute juste en dessous
+//  - keep : le programme de cette séance change aussi (pas la séance déjà commencée)
+function takeVar(i, key, keep) {
+  const w = liveWorkout(); if (!w || !w.ex[i]) return null;
+  const old = w.ex[i].id, id = ensureVariant(old, key); if (!id || id === old) return { id: old, added: false };
+  const added = (w.ex[i].sets || []).length > 0;
+  updW(o => { if (added) { o.ex[i].done = true; o.ex.splice(i + 1, 0, { id, sets: [] }); } else { o.ex[i] = { id, sets: [] }; } });
+  if (keep) { const P = program()[w.name]; const k = P ? P.ex.indexOf(old) : -1;
+    if (k >= 0) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; const ex = P.ex.slice(); ex[k] = id; doc.templates[w.name] = Object.assign({}, P, { ex }); Store.set("program", doc); } }
+  if (typeof S !== "undefined") S.draft = {};
+  return { id, added };
+}
+
 // ---------- fiche exercice : photo (ou 3D), muscles ciblés, variantes par matériel ----------
 // i = position de l'exercice dans la séance en cours (actions « Utiliser », « Pas envie », etc.)
 function exMuscleSheet(exId, i) {
