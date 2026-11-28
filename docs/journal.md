@@ -2,6 +2,10 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 28/11/2026 — Règle « identité de l'app » + liste de ce qui manque dans la Séance iPhone
+- Nouvelle règle (CLAUDE.md règle 3, `docs/regles.md` règle n°4) : avant de retirer, cacher, replier ou remplacer une fonction, lire `.private/projet/mes-idees.md` (privé, sur le Mac) et poser des questions à Vuthy, une à la fois ; on décide ensemble. Ajoutée aussi sur `main` (local, non publié) pour que toutes les sessions la voient.
+- `docs/ETAT.md` : tableau des 7 fonctions de l'app web absentes de l'écran Séance de l'app iPhone (animation, corps 3D, fiche exercice, séance fantôme, disques, calories par série, refus 🚫) + autres écarts. Rien n'est codé à ce stade : l'animation attend les réponses de Vuthy.
+
 ## 28/11/2026 — Saisir une série en un geste (branche `sec/mobile`, non publié)
 - Source : analyse concurrentielle du 28/11 (`.private/analyses/analyses-2026-11-28/`, point 1, ligne « Saisie rapide d'une série » du comparatif ; fiches Hevy, Strong, Liftin'). Idées reprises : colonne « Précédent » par série (Hevy, Strong, solidité forte), validation en 1 tap (Liftin'), réglage « Précédent = même routine » (aide Hevy). Ce qu'on améliore : la note d'exercice qui revient (manque chez Hevy et Strong) et la correction d'une série par un simple tap.
 - **Repère série par série** : au-dessus du bouton Valider, « Série 2 · la dernière fois 80 × 8 » (même série de la séance précédente). Pré-remplissage : la série d'avant de la séance, sinon le conseil de charge, sinon la même série la dernière fois ; plus de 0 kg quand une valeur existe. Après une série sans conseil de charge, l'app iPhone pré-remplit la série suivante avec la même série de la dernière fois.

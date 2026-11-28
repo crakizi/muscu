@@ -30,6 +30,20 @@ Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26
 | Étape 3 : Nutrition en natif | **Faite** (simulateur) : journal du jour (anneaux « restant », jours ‹ ›, type de jour), « Mangé » par repas (toucher = changer la quantité ou supprimer), ajout (récents, recherche dans ta base, Open Food Facts, portions toutes prêtes, repas facultatif), scanner caméra plein écran. Replié dans « Plus » : version complète (IA, micro-nutriments, copier hier, favoris). Reste à tester sur l'iPhone : scanner réel, Open Food Facts |
 | Point 1 de l'analyse du 28/11 : saisir une série en un geste | **Fait** (branche `sec/mobile`, app iPhone + app web, non publié) : repère « Série 2 · la dernière fois 80 × 8 », tap sur une série = corriger (Enregistrer / Supprimer / Annuler), note d'exercice qui revient, réglage Profil → Séance « Dernière fois = n'importe quelle séance / même routine ». Tests : saisie 12/12, Muscu 14/14, scénarios 76/77 (échec « Copier hier » connu, présent aussi avant), contrastes 0 sous le seuil |
 | Étape 4 : Accueil + barre d'onglets en natif | À faire |
+
+### Ce qui manque dans l'écran Séance de l'app iPhone (par rapport à l'app web)
+Ces fonctions existent dans l'app web et font partie de l'identité de l'app (idées de départ de Vuthy, `.private/projet/mes-idees.md`, marquées ⚠️). Elles ne sont **pas retirées** : elles sont **à refaire** dans l'écran natif. Avant de les concevoir : questions à Vuthy (règle n°4 de `docs/regles.md`).
+| # | Fonction (app web) | Où dans le web | Dans l'app iPhone |
+|---|---|---|---|
+| 1 | **Animation de l'exercice** : photos début/fin du mouvement (free-exercise-db) en alternance, et mannequin 3D animé (41 mouvements) ; à garder visible pendant la séance, comme l'image de Liftin' mais animée | fiche « ⋯ » (`program.js` `exMuscleSheet`, `anim.js`) | ❌ absente |
+| 2 | **Corps 3D anatomique** : muscles travaillés en rouge, la portion précise qui clignote (miniature sur chaque carte + grand corps dans la fiche) | `body3d.js` (`bodyThumbHTML`, `body3DHolderHTML`) | ❌ absent |
+| 3 | **Fiche exercice** : muscles ciblés, variantes poids libre / machine / poulie (et ce qu'elles changent), « Bien le faire », reps visées, monter / retirer l'exercice | `program.js` `exMuscleSheet` (bouton « ⋯ ») | ❌ absente (le nom de l'exercice n'ouvre rien) |
+| 4 | **Séance fantôme** : ▲ ＝ ▼ sur chaque série par rapport à la même série la dernière fois, et résumé « 1▲ 1＝ 1▼ » | `program.js` `ghostCmp`, `ghostBadge`, `ghostSummary` | ❌ absente (seul le repère « la dernière fois » existe) |
+| 5 | **Calculateur de disques** pour les exercices à la barre | `program.js` `plateHTML` | ❌ absent |
+| 6 | **Calories par série** et total de la séance (« ≈ 120 kcal dépensées », lien « calcul ») | `energy.js`, `ui.js` (ligne 🔥 de la séance) | ❌ absentes |
+| 7 | **Refus d'exercice 🚫** (« Pas envie ») avec remplaçants qui travaillent les mêmes muscles | `program.js` `refuseSheet` | ❌ absent |
+
+Autres écarts relevés en comparant les deux écrans (moins centraux, à confirmer avec Vuthy) : échauffement en une case (`warmAll`) ; ajouter / remplacer / créer un exercice (`addEx`, `swapEx`, `createEx`) ; notes et date de la séance (`wNotes`, `wDate`) ; carte de décharge ; historique des séances (`openHist`) ; générateur de programme (`genOpen`) ; salle 3D (`wMode`, `gym…`) ; barre Spotify. En attendant, ces fonctions restent accessibles dans l'app web.
 | Ancienne app web (PWA) | Reste en ligne et **intacte** jusqu'à ce que l'app Expo fasse tout |
 
 ## Bugs connus
