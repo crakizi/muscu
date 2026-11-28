@@ -13,6 +13,12 @@ Avant de proposer ou de coder une fonction, regarder ce que font les meilleures 
 ## Règle n°3 : respect de l'utilisateur
 Pas de pop-up, pas de pub, pas de pistage, jamais de rouge culpabilisant (« dépassé » en gris neutre), pas d'« IMC surpoids ». Rien de propre à Vuthy en dur dans le code : tout est un réglage (préparation du multi-comptes). Données hors ligne préservées. Clés jamais dans le code. Le dépôt est **public** : aucune donnée personnelle de Vuthy ni stratégie privée dans les fichiers commités.
 
+## Règle n°4 : l'identité de l'app (ne rien retirer sans en parler)
+- Les idées de départ de Vuthy sont l'identité de l'app. Elles ne sont pas intouchables, mais **aucune ne doit être supprimée, cachée, repliée ou remplacée sans lui en parler**.
+- Avant de retirer ou remplacer une fonction : lire `.private/projet/mes-idees.md` (privé, sur le Mac, jamais commité), puis **poser des questions à Vuthy**, une à la fois, concrètes, en français simple, pour comprendre ce qu'il voulait. On décide ensemble ; rien n'est retiré « pour simplifier » sans son accord.
+- Une fonction de l'app web pas encore refaite dans l'app iPhone n'est pas « retirée » : elle est **à refaire** (liste dans `docs/ETAT.md`).
+- Concevoir une fonction : d'abord les questions (skill `superpowers:brainstorming`), ensuite le code.
+
 ## Domaines et fichiers
 Chaque domaine a sa fiche dans `docs/domaines/<domaine>.md` et son sous-agent dans `.claude/agents/<domaine>.md`.
 
@@ -42,7 +48,7 @@ Fichiers partagés (`ui.js`, `core.js`, `actions.js`, `data.js`, `build.py`, `st
 5. Si deux domaines doivent toucher la même fonction partagée : le noter dans `docs/ETAT.md` (« Dépendances ») avant de coder.
 
 ## Livrer (domaine) — voir la skill `livrer`
-Compiler, lancer son test + `dev/testscenarios.py`, captures 390×844 avant/après, pousser sa branche, mettre à jour sa ligne dans `docs/ETAT.md`, rapport à Vuthy : fait / retiré ou replié / d'où vient l'idée / tests / questions. Dire « prêt à fusionner ».
+Compiler, lancer son test + `dev/testscenarios.py`, captures 390×844 avant/après, pousser sa branche, mettre à jour sa ligne dans `docs/ETAT.md`, rapport à Vuthy : fait / retiré ou replié (**vérifié dans `.private/projet/mes-idees.md` et accepté par Vuthy**) / d'où vient l'idée / tests / questions. Dire « prêt à fusionner ».
 
 ## Publier (Coordination seulement) — voir la skill `publier`
 Après accord de Vuthy : fusionner dans `main`, tous les tests, `build.py --pwa`, copier `dev/dist/*` à la racine, vérifier le site en ligne, ajouter une entrée dans `docs/journal.md`, mettre à jour `docs/ETAT.md`.

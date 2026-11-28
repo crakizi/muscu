@@ -13,6 +13,7 @@ PWA en ligne sur https://crakizi.github.io/muscu (dépôt **public** `crakizi/mu
 1. **Simplicité** : un écran = un but, 2-3 actions visibles au plus, le reste replié ; dire ce qui a été retiré.
 2. **S'inspirer des meilleures apps, à notre sauce** : dire de quelle app vient l'idée et ce qu'on améliore.
 3. **Ne rien casser** : jamais de push sur `main` sans le « publie » de Vuthy ; jamais supprimer de fichier ou de branche, ni réécrire l'historique ; données hors ligne préservées ; clés et données personnelles jamais dans le dépôt public.
+   **Identité de l'app** : avant de retirer, cacher, replier ou remplacer une fonction, lire `.private/projet/mes-idees.md` (privé, sur le Mac) et poser des questions à Vuthy (une à la fois, concrètes, en français simple) pour comprendre ce qu'il voulait ; on décide ensemble. Utiliser les skills quand elles servent (`superpowers:brainstorming` avant de concevoir une fonction).
 
 ## Organisation
 - **Coordination** = la session principale : elle reçoit les demandes de Vuthy, les répartit aux sous-agents de domaine (`.claude/agents/` : nutrition, cuisine, muscu, programmes, amis, design, testeur), vérifie, fusionne et publie (skill `publier`).
