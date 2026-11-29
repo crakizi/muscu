@@ -1,4 +1,6 @@
 import { useKeepAwake } from 'expo-keep-awake';
+import { router } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,11 +18,15 @@ const dur = (ms: number) => { const m = Math.floor(ms / 60000); return m >= 60 ?
 export function Seance() {
   const t = useTokens('muscu');
   const { vm, ready } = useSeance();
-  const live = vm?.live;
+  const live = vm?.live; const ins = useSafeAreaInsets();
+  // fin de séance : « Séance enregistrée 💪 · ≈ 120 kcal » quelques secondes (même message que le web)
+  const [saved, setSaved] = useState<number | null>(null);
+  useEffect(() => { if (saved == null) return; const to = setTimeout(() => setSaved(null), 3500); return () => clearTimeout(to); }, [saved]);
   return (
     <View style={{ flex: 1, backgroundColor: t.page }}>
-      {!vm ? <Loading t={t} ready={ready} /> : live ? <Live t={t} /> : <Choose t={t} />}
+      {!vm ? <Loading t={t} ready={ready} /> : live ? <Live t={t} onFinished={setSaved} /> : <Choose t={t} />}
       <RestPill t={t} />
+      {saved != null && <View style={[s.toast, { top: ins.top + 8, backgroundColor: t.text }]} accessibilityLiveRegion="polite"><Text style={[s.toastTxt, { color: t.page }]}>Séance enregistrée 💪{saved > 0 ? ` · ≈ ${saved} kcal` : ''}</Text></View>}
     </View>
   );
 }
@@ -49,7 +55,7 @@ function Choose({ t }: { t: Tokens }) {
 }
 
 // Séance en cours : chrono, cartes d'exercice, « Terminer » en bas
-function Live({ t }: { t: Tokens }) {
+function Live({ t, onFinished }: { t: Tokens; onFinished: (kcal: number) => void }) {
   useKeepAwake(); // l'écran reste allumé pendant la séance
   const { vm } = useSeance(); const live = vm!.live!; const ins = useSafeAreaInsets();
   const [now, setNow] = useState(() => Date.now());
@@ -57,12 +63,22 @@ function Live({ t }: { t: Tokens }) {
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(iv); }, []);
   useEffect(() => { if (!record) return; const to = setTimeout(() => setRecord(false), 3500); return () => clearTimeout(to); }, [record]);
   const doneN = live.ex.filter(e => e.done).length;
-  const finish = () => Alert.alert('Terminer la séance ?', 'Les exercices sans série ne seront pas gardés.', [{ text: 'Continuer', style: 'cancel' }, { text: 'Terminer', onPress: () => { Rest.stop(); act('finish'); } }]);
+  const finish = () => Alert.alert('Terminer la séance ?', 'Les exercices sans série ne seront pas gardés.', [{ text: 'Continuer', style: 'cancel' }, { text: 'Terminer', onPress: () => { Rest.stop(); onFinished(Math.round(live.kcal?.net ?? 0)); act('finish'); } }]);
   const cancel = () => Alert.alert('Abandonner la séance ?', 'Les séries notées seront supprimées.', [{ text: 'Non', style: 'cancel' }, { text: 'Oui, supprimer', style: 'destructive', onPress: () => { Rest.stop(); act('cancel'); } }]);
+  // calories de la séance (total seulement, choix de Vuthy le 29/11) : nettes par les séries + avec le métabolisme de repos
+  const net = live.kcal ? Math.round(live.kcal.net) : null;
+  const gross = live.kcal ? Math.round(live.kcal.net + live.kcal.bmrMin * Math.max(0, (now - live.start) / 60000)) : null;
   return (
     <>
       <ScrollView contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets keyboardDismissMode="interactive" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 110 }]}>
         <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title={live.name} sub={`${dur(now - live.start)} · ${doneN}/${live.ex.length} exercices`} t={t} /></View>
+        {net != null && (
+          <Pressable onPress={() => router.push('/calories')} style={s.kcal} accessibilityRole="button"
+            accessibilityLabel={`Environ ${net} kilocalories dépensées par les séries, ${gross} avec le métabolisme de repos. Voir le calcul`}>
+            <SymbolView name="flame" size={15} tintColor={t.accent} fallback={<Text style={s.kcalTxt}>🔥</Text>} />
+            <Text style={[s.kcalTxt, { color: t.muted }]}>≈ <Text style={{ color: t.text, fontWeight: '700' }}>{net} kcal</Text> par les séries · ≈ {gross} avec le repos · <Text style={{ color: t.accent, fontWeight: '600' }}>calcul ›</Text></Text>
+          </Pressable>
+        )}
         {live.ex.map((e, i) => <ExerciseCard key={`${live.id}-${i}-${e.id}`} ex={e} i={i} inc={vm!.inc} t={t} onRecord={() => setRecord(true)} />)}
         <Pressable onPress={finish} style={[s.finish, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.finishTxt, { color: t.onAction }]}>Terminer la séance</Text></Pressable>
         <Pressable onPress={cancel} accessibilityRole="button"><Text style={[s.cancel, { color: t.fn.err }]}>Abandonner</Text></Pressable>
@@ -76,6 +92,8 @@ const s = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[3] },
   muted: { fontSize: font.sm },
   list: { padding: space[4], gap: space[3] },
+  kcal: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: -space[2] },
+  kcalTxt: { flex: 1, fontSize: font.sm, lineHeight: 18 },
   prog: { borderRadius: radius.lg, padding: space[5], gap: space[1] },
   progName: { fontSize: font.xxl, fontWeight: '800' },
   progSub: { fontSize: font.md, opacity: 0.85 },

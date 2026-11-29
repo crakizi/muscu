@@ -19,6 +19,8 @@ export default function RootLayout() {
         <Stack.Screen name="scanner" options={{ presentation: 'fullScreenModal', headerShown: false }} />
         {/* fiche exercice de la séance : feuille du bas (moitié d'écran, puis plein écran en tirant) */}
         <Stack.Screen name="exercice" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: [0.62, 1], sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
+        {/* explication des calories de la séance : même feuille du bas */}
+        <Stack.Screen name="calories" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: [0.62, 1], sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
       </Stack>
     </>
   );

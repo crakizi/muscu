@@ -18,7 +18,8 @@ export type BarKind = 'barre' | 'ez' | 'smith';
 export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: string; desc: string; id: string | null; img: string | null; current: boolean };
 export type ExSheet = { i: number; id: string; name: string; desc: string; sets: number; cible: string[]; aussi: string[]; prim: string[]; sec: string[]; focus: string[];
   pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string> };
-export type SeanceVM = { programs: { name: string; n: number }[]; inc: number; live: null | { id: string; name: string; start: number; ex: LiveEx[] } };
+export type SeanceVM = { programs: { name: string; n: number }[]; inc: number; live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null } };
+export type Energy = { height: number; weight: number; ex1: number; ex2: number };
 
 let web: WebView | null = null;
 let vm: SeanceVM | null = null;
@@ -86,7 +87,9 @@ export const INJECT = `(function(){
         (w.ex || []).forEach(function(e){ if (e.id === exId && work(e).length) o.push({ date: w.start, sets: work(e) }); }); }); return o; };
       var lastNote = function(exId){ for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === lw._id) continue;
         var e = (w.ex || []).find(function(x){ return x.id === exId && x.note; }); if (e) return e.note; } return ''; };
-      out.live = { id: lw._id, name: lw.name, start: lw.start, ex: lw.ex.map(function(e, i){
+      // calories de la séance (modèle Scott 2014, energy.js) : nettes par les séries + métabolisme de repos par minute
+      var kcal = typeof workoutKcal === 'function' ? { net: workoutKcal(lw), bmrMin: bmr(pr, latestWeight()) / 1440 } : null;
+      out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal, ex: lw.ex.map(function(e, i){
         var x = getEx(e.id), h = hist(e.id, true), last = h[0], rr = repRange(e.id), sug = suggestion(e.id, lw._id, routine || undefined);
         var best = hist(e.id, false).reduce(function(b, z){ return z.sets.reduce(function(bb, s){ return Math.max(bb, e1rm(s)); }, b); }, 0);
         // pré-remplissage (comme exDraft) : la série d'avant de cette séance, sinon le conseil de charge, sinon la même série la dernière fois
@@ -122,6 +125,9 @@ export const INJECT = `(function(){
         .then(function(v){ send({ type: 'res', id: id, value: v === undefined ? null : v }); }, function(e){ send({ type: 'res', id: id, error: String(e) }); });
     },
     fn: {
+      // explication des calories (mêmes chiffres que energyExplainSheet du web)
+      energy: function(){ var p = profile(); return { height: p.height || 0, weight: Math.round(latestWeight() * 10) / 10,
+        ex1: Math.round(3 * setKcal('squat', 100, 10, 80, 176.5)), ex2: Math.round(3 * setKcal('squat', 130, 6, 75, 176.5)) }; },
       // Nutrition : journal d'une journée (mêmes calculs que l'écran Aujourd'hui du web)
       day: function(k){
         k = k || todayKey(); var d = day(k), t = dayTotals(k), T = Object.assign(targets(), dayTargets(k)), ti = dayTypeInfo(k), lab = DAY_TYPES[ti.type] || ['', ti.type];

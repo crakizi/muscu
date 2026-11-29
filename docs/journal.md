@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 29/11/2026 — Calories de la séance dans l'app iPhone (branche `sec/mobile`, non publié)
+- Décidé avec Vuthy : **total seulement** (pas de kcal par série, retiré le 22/11 avec son accord). Conception `docs/superpowers/specs/2026-11-29-calories-seance-design.md`.
+- **En haut de la séance** : « 🔥 ≈ 10 kcal par les séries · ≈ 20 avec le repos · calcul › » (modèle Scott 2014 calculé par le moteur, `vm.live.kcal = { net, bmrMin }` ; le chiffre « avec le repos » avance avec le chrono). Toucher → feuille « Comment j'estime les calories » (même texte que le web, `call('energy')`). **Fin de séance** : « Séance enregistrée 💪 · ≈ N kcal » 3,5 s.
+- **Corrigé** (web, `energy.js` `enInfo`) : une variante prise dans la fiche reprend le calcul de son exercice d'origine (avant : calcul « petit exercice d'isolation » par défaut). Test `testcalories.py` 5/5.
+- Rien de retiré ; les calories ne s'ajoutent toujours pas au budget nutrition.
+- ⚠️ Découvert en vérifiant : le **simulateur iPhone est connecté au compte de Vuthy** (sa séance Pecs/Dos en cours y est apparue). Les tests d'aujourd'hui dans le simulateur ont donc écrit dans ses vraies données (voir `docs/ETAT.md`, Bugs connus). Arrêt des tests qui écrivent ; nettoyage seulement avec son accord. Feuille « calcul » et message de fin pas encore vérifiés à l'écran pour cette raison.
+
 ## 29/11/2026 — Calculateur de disques : barre dessinée, barre droite / EZ / Smith (branche `sec/mobile`, non publié)
 - Idée de départ de Vuthy (V1.6), refaite dans l'app iPhone et améliorée dans l'app web. Conception `docs/superpowers/specs/2026-11-29-calculateur-disques-design.md`, plan `docs/superpowers/plans/2026-11-29-calculateur-disques.md`.
 - **Décidé avec Vuthy** : il utilise la barre droite, l'EZ et la Smith ; **la charge notée compte la barre** (comme StrongLifts, Hevy, Caliber — recherche du 29/11) ; affichage **barre dessinée** (idée Liftin' / StrongLifts) plutôt qu'une ligne de texte.
