@@ -29,6 +29,7 @@ https://crakizi.github.io/muscu) reste la référence et n'est pas modifiée tan
 export PATH="$HOME/Applications/node/bin:$PATH"; cd mobile
 npx expo start            # puis « i » pour le simulateur, ou QR code avec Expo Go sur l'iPhone (même Wi-Fi)
 npx tsc --noEmit && npx expo lint
+node --test src/data/*.test.ts   # tests des calculs (séance fantôme…)
 ```
 
 ## Prochaines étapes

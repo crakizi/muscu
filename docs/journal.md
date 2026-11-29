@@ -2,6 +2,14 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 29/11/2026 — Séance fantôme dans l'app iPhone (branche `sec/mobile`, non publié)
+- Idée de départ de Vuthy (V1.5, 18/11 ; `.private/projet/mes-idees.md`), déjà dans l'app web (`program.js` `ghostCmp` / `ghostSummary`), refaite dans l'écran Séance natif.
+- **Sur chaque série validée** : ▲ (vert, mieux), ＝ (gris, pareil) ou ▼ (rouge, moins bien) par rapport à **la même série la dernière fois** ; la forme de la flèche porte l'info (pas seulement la couleur), et VoiceOver lit « mieux / pareil / moins bien que la dernière fois ».
+- **Sous les séries** : « Tu progresses / Stable / Un peu en dessous vs la dernière fois : 2▲ 1＝ 0▼ · volume +5 % » avec une petite icône de tendance.
+- **Règle (choix du 29/11, Vuthy : « comme tu veux, on changera plus tard »)** : la même que le web — à poids égal on compare les reps ; si le poids change, force estimée (Epley), ± 1 % = pareil. Ex. : 60 × 8 puis 62,5 × 6 → ▼. Les échauffements et les séries en plus de la dernière fois ne sont pas comparés. Code : `mobile/src/data/ghost.ts` (+ test `ghost.test.ts`, 8/8, `node --test`).
+- Inspiration : colonne « Précédent » de Hevy / Strong ; ce qu'on ajoute : on dit si c'est mieux ou moins bien (Hevy ne le dit pas).
+- Rien de retiré. Captures `mobile/shots/6-seance-fantome.png` (clair / sombre, simulateur iPhone 17).
+
 ## 29/11/2026 — Fiche exercice : vignette, mannequin qui clignote, variantes (branche `sec/mobile`, non publié)
 - Décidé avec Vuthy (questions du 28/11, `.private/projet/mes-idees.md` §9) ; design `docs/superpowers/specs/2026-11-28-fiche-exercice-design.md`, plan `docs/superpowers/plans/2026-11-28-fiche-exercice.md`.
 - **Carte de séance (iPhone)** : vignette fixe = photo de départ free-exercise-db à gauche du nom (idée Liftin'), silhouette neutre si pas de photo ou hors ligne ; un tap (vignette ou nom) ouvre la **fiche** en feuille du bas (moitié d'écran, s'agrandit en défilant).

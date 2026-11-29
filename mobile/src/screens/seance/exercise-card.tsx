@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { act, type LiveEx } from '@/data/bridge';
+import { type Ghost, ghostCmp, ghostSummary } from '@/data/ghost';
 import { Rest } from '@/data/rest';
 import { font, radius, space, type Tokens } from '@/theme';
 
@@ -17,6 +18,11 @@ const fmt = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
 // la série suivante avec son repère « Série 2 · la dernière fois 80 × 8 », et UN bouton « Valider ».
 // Replié derrière « Options » : RIR, échauffement et la note de l'exercice (qui revient à la séance suivante).
 // Idées : Hevy / Strong (précédent par série), Liftin' (1 tap) ; note qui suit = ce qui manque à Hevy et Strong (analyse du 28/11).
+// Séance fantôme (idée de Vuthy) : ▲ ＝ ▼ sur chaque série par rapport à la même série la dernière fois, et le résumé dessous
+// (Hevy montre « Précédent » mais ne dit jamais si on a fait mieux).
+const ARROW: Record<Ghost, string> = { 1: '▲', 0: '＝', [-1]: '▼' };
+const SAID: Record<Ghost, string> = { 1: 'mieux que la dernière fois', 0: 'pareil que la dernière fois', [-1]: 'moins bien que la dernière fois' };
+const VERDICT = { up: 'Tu progresses', down: 'Un peu en dessous', stable: 'Stable' } as const;
 export function ExerciseCard({ ex, i, inc, t, onRecord }: { ex: LiveEx; i: number; inc: number; t: Tokens; onRecord: () => void }) {
   const [w, setW] = useState(num(ex.draft.w));
   const [r, setR] = useState(num(ex.draft.r) || ex.rr[1]);
@@ -75,6 +81,8 @@ export function ExerciseCard({ ex, i, inc, t, onRecord }: { ex: LiveEx; i: numbe
     : wu ? 'Échauffement' : `Série ${nextN}${prevSame ? ` · la dernière fois ${fmt(prevSame.w)} × ${prevSame.r}` : ''}`;
 
   let n = 0;
+  const gc = (g: Ghost) => g > 0 ? t.fn.ok : g < 0 ? t.fn.err : t.muted;
+  const sum = ex.last ? ghostSummary(ex.sets, ex.last.sets) : null;
   const openSheet = () => router.push({ pathname: '/exercice', params: { i: String(i) } });
   return (
     <View style={[s.card, { backgroundColor: t.card }]}>
@@ -97,18 +105,27 @@ export function ExerciseCard({ ex, i, inc, t, onRecord }: { ex: LiveEx; i: numbe
 
       {ex.sets.map((x, j) => {
         if (!x.wu) n++;
-        const on = edit === j;
+        const on = edit === j, g = x.wu ? null : ghostCmp(x, ex.last?.sets[n - 1]);
         return (
           <Pressable key={j} onPress={() => startEdit(j)} style={[s.setRow, { borderColor: t.line }, on && { backgroundColor: t.soft, borderRadius: radius.sm }]}
             accessibilityRole="button" accessibilityState={{ selected: on }}
-            accessibilityLabel={`${x.wu ? 'Échauffement' : 'Série ' + n} : ${fmt(x.w)} kilos, ${x.r} répétitions. Toucher pour corriger`}>
+            accessibilityLabel={`${x.wu ? 'Échauffement' : 'Série ' + n} : ${fmt(x.w)} kilos, ${x.r} répétitions${g != null ? ', ' + SAID[g] : ''}. Toucher pour corriger`}>
             <View style={[s.dot, { backgroundColor: x.wu ? t.sunken : t.action }]}><Text style={[s.dotTxt, { color: x.wu ? t.muted : t.onAction }]}>{x.wu ? 'É' : '✓'}</Text></View>
-            <Text style={[s.setBig, { color: x.wu ? t.muted : t.text }]}>{fmt(x.w)} kg × {x.r}</Text>
+            <Text style={[s.setBig, { color: x.wu ? t.muted : t.text }]}>{fmt(x.w)} kg × {x.r}{g != null && <Text style={[s.ghost, { color: gc(g) }]}>{'  '}{ARROW[g]}</Text>}</Text>
             {x.rir != null && !x.wu && <Text style={[s.small, { color: t.muted }]}>RIR {x.rir}</Text>}
             <Text style={[s.chev, { color: t.muted }]}>›</Text>
           </Pressable>
         );
       })}
+      {sum && (
+        <View style={s.ghostSum} accessible accessibilityLabel={`${VERDICT[sum.verdict]} par rapport à la dernière fois : ${sum.up} mieux, ${sum.eq} pareil, ${sum.dn} moins bien, volume ${sum.dv >= 0 ? 'plus' : 'moins'} ${Math.abs(sum.dv)} pour cent`}>
+          <SymbolView name={sum.verdict === 'up' ? 'chart.line.uptrend.xyaxis' : sum.verdict === 'down' ? 'chart.line.downtrend.xyaxis' : 'arrow.right'} size={14}
+            tintColor={sum.verdict === 'up' ? t.fn.ok : sum.verdict === 'down' ? t.fn.err : t.muted} fallback={null} />
+          <Text style={[s.small, { color: t.text, flex: 1 }]}>
+            <Text style={{ fontWeight: '700' }}>{VERDICT[sum.verdict]}</Text> vs la dernière fois : <Text style={{ color: t.fn.ok, fontWeight: '700' }}>{sum.up}▲</Text> <Text style={{ color: t.muted, fontWeight: '700' }}>{sum.eq}＝</Text> <Text style={{ color: t.fn.err, fontWeight: '700' }}>{sum.dn}▼</Text> · volume {sum.dv >= 0 ? '+' : '−'}{Math.abs(sum.dv)} %
+          </Text>
+        </View>
+      )}
 
       <View style={s.steppers}>
         <Stepper label="kg" value={fmt(w)} onMinus={() => setW(v => Math.max(0, Math.round((v - inc) * 10) / 10))} onPlus={() => setW(v => Math.round((v + inc) * 10) / 10)} onType={v => setW(num(v))} t={t} />
@@ -200,6 +217,8 @@ const s = StyleSheet.create({
   dot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   dotTxt: { fontSize: font.sm, fontWeight: '700' },
   setBig: { fontSize: 22, fontWeight: '700', flex: 1, fontVariant: ['tabular-nums'] },
+  ghost: { fontSize: font.md, fontWeight: '700' },
+  ghostSum: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] },
   steppers: { flexDirection: 'row', gap: space[3], marginTop: space[3] },
   stepper: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.md },
   stepBtn: { paddingHorizontal: space[4], paddingVertical: space[3] },
