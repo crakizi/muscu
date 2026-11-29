@@ -30,7 +30,7 @@ Ordre des modèles Gemini : 3.8-flash → 3.5-flash → 3.5-flash-lite → flash
 ## Fichiers sources (`dev/src/`) et domaine propriétaire
 | Fichier | Domaine | Rôle |
 |---|---|---|
-| `core.js` | Commun | Store, calculs (BMR, poids, totaux du jour, dépense adaptative), `targets()`, `tDay()` ; historique : `exerciseHistory`, `exHistInfo` (record, courbe du 1RM, ▲＝▼ par séance via `histVerdict`), `workoutRecords` (records battus par séance), `exHistHTML` / `rmCurveSVG` (onglet Historique de la fiche ; même calcul côté iPhone : `mobile/src/data/history.ts`) |
+| `core.js` | Commun | Store, calculs (BMR, poids, totaux du jour, dépense adaptative), `targets()`, `tDay()` ; historique : `exerciseHistory`, `exHistInfo` (record, courbe du 1RM, ▲＝▼ par séance via `histVerdict`), `workoutRecords` (records battus par séance), `exHistHTML` / `rmCurveSVG` (onglet Historique de la fiche ; même calcul côté iPhone : `mobile/src/data/history.ts`) ; charge conseillée : `suggestion()` (double progression, renvoie aussi `kind` first / up / under / keep, `top`, `lo`, `hi`) et `sugPill()` (texte de la pastille + raison ; mêmes textes côté iPhone : `mobile/src/data/sug.ts`) |
 | `data.js` | Commun | Base d'aliments et d'exercices, portions |
 | `ui.js` | Commun / Design | Rendu, navigation, thème, écrans principaux (Aujourd'hui, Séance, Progrès, Profil) ; Progrès à 3 onglets (`S.progTab` corps / exos / seances ; Séances = `sessionsListHTML` par mois sans limite, `sessionsCalHTML` calendrier du mois) |
 | `actions.js` | Commun | Actions des boutons (`data-act`), IA, minuteurs |

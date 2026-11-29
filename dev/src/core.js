@@ -193,12 +193,22 @@ function exHistHTML(exId, excludeId) {
 function lastNote(exId, excludeId) { for (const w of workouts()) { if (w._id === excludeId) continue; const e = (w.ex || []).find(x => x.id === exId && x.note); if (e) return e.note; } return ""; }
 function suggestion(exId, excludeId, routine) {
   const h = exerciseHistory(exId, excludeId, routine); const [lo, hi] = repRange(exId); const inc = profile().increment;
-  if (!h.length) return { text: `Première fois : trouve une charge pour ${lo}-${hi} reps à RIR 1-2.`, w: null };
+  // kind / top / lo / hi : seulement pour écrire la pastille (sugPill) ; le calcul du conseil est inchangé
+  if (!h.length) return { text: `Première fois : trouve une charge pour ${lo}-${hi} reps à RIR 1-2.`, w: null, kind: "first", lo, hi };
   const last = h[0].sets; const topW = Math.max(...last.map(s => s.w));
   const atTop = last.filter(s => s.w === topW);
-  if (atTop.every(s => s.r >= hi)) return { text: `Toutes tes séries à ${topW} kg ont atteint ${hi} reps → monte à ${r1(topW + inc)} kg (ou le cran suivant) et vise ${lo}+ reps.`, w: r1(topW + inc), up: true };
-  if (atTop.some(s => s.r < lo)) return { text: `En dessous de ${lo} reps la dernière fois : garde ${topW} kg et vise ${lo}-${hi} reps.`, w: topW };
-  return { text: `Garde ${topW} kg et essaie de faire +1 rep sur chaque série (objectif ${hi} reps partout).`, w: topW };
+  if (atTop.every(s => s.r >= hi)) return { text: `Toutes tes séries à ${topW} kg ont atteint ${hi} reps → monte à ${r1(topW + inc)} kg (ou le cran suivant) et vise ${lo}+ reps.`, w: r1(topW + inc), up: true, kind: "up", top: topW, lo, hi };
+  if (atTop.some(s => s.r < lo)) return { text: `En dessous de ${lo} reps la dernière fois : garde ${topW} kg et vise ${lo}-${hi} reps.`, w: topW, kind: "under", top: topW, lo, hi };
+  return { text: `Garde ${topW} kg et essaie de faire +1 rep sur chaque série (objectif ${hi} reps partout).`, w: topW, kind: "keep", top: topW, lo, hi };
+}
+// Charge conseillée, option B (décidée avec Vuthy le 29/11) : le même conseil, dit en une pastille courte ; « ? » = la raison
+// en une phrase. Mêmes textes dans l'app iPhone : mobile/src/data/sug.ts.
+function sugPill(s) {
+  const kg = n => `${fmtKg(n)} kg`, at = s.top > 0 ? `à ${kg(s.top)}` : "au poids du corps", same = s.top > 0 ? kg(s.top) : "la même charge";
+  if (s.kind === "up") return { up: true, goal: `▲ Objectif ${kg(s.w)} × ${s.lo}+`, why: `Toutes tes séries ${at} ont atteint ${s.hi} reps : on monte d'un cran et on repart à ${s.lo}.` };
+  if (s.kind === "under") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.lo}-${s.hi}` : `Objectif ${s.lo}-${s.hi} reps`, why: `En dessous de ${s.lo} reps la dernière fois : on garde ${same} et on vise ${s.lo} à ${s.hi} reps.` };
+  if (s.kind === "keep") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.hi}` : `Objectif ${s.hi} reps`, why: `On garde ${same} et on fait +1 rep par série, jusqu'à ${s.hi} reps partout.` };
+  return { up: false, goal: `Trouve une charge pour ${s.lo}-${s.hi} reps`, why: "Première fois : choisis une charge qui te laisse 1 à 2 reps en réserve (RIR 1-2)." };
 }
 function stalled(exId) {
   const h = exerciseHistory(exId); if (h.length < 4) return false;

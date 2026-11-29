@@ -208,6 +208,12 @@ button.icobtn{background:transparent;color:var(--acc);padding:6px;border-radius:
 .cd{display:flex;align-items:center;justify-content:center;height:36px;border-radius:10px;font-size:14px;color:var(--txt)}
 button.cd.on{width:100%;padding:0;background:var(--grad);color:var(--on-action,#fff);font-weight:700}
 .cd.today{box-shadow:inset 0 0 0 2px var(--acc)}
+/* Charge conseillée, option B (29/11) : pastille courte « ▲ Objectif 12,5 kg × 6+ » + « ? » ; la raison en une phrase dessous */
+.sugp{display:flex;margin:8px 0 4px}
+button.sugpill{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:var(--acc2);color:var(--on-action-soft,var(--acc));border-radius:999px;padding:5px 5px 5px 12px;font-size:14px;font-weight:700;text-align:left}
+.sugpill .sugq{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--card);color:var(--on-action-soft,var(--acc));font-size:12px;font-weight:800}
+.sugwhy{background:var(--surface-soft,var(--bg));color:var(--txt);border-radius:10px;padding:8px 10px;margin:2px 0 8px;line-height:1.4}
+.sugwhy[hidden]{display:none}
 
 /* =====================================================================
    DESIGN SYSTEM 2 (section Design) — APERÇU, NON PUBLIÉ
@@ -1058,12 +1064,22 @@ function exHistHTML(exId, excludeId) {
 function lastNote(exId, excludeId) { for (const w of workouts()) { if (w._id === excludeId) continue; const e = (w.ex || []).find(x => x.id === exId && x.note); if (e) return e.note; } return ""; }
 function suggestion(exId, excludeId, routine) {
   const h = exerciseHistory(exId, excludeId, routine); const [lo, hi] = repRange(exId); const inc = profile().increment;
-  if (!h.length) return { text: `Première fois : trouve une charge pour ${lo}-${hi} reps à RIR 1-2.`, w: null };
+  // kind / top / lo / hi : seulement pour écrire la pastille (sugPill) ; le calcul du conseil est inchangé
+  if (!h.length) return { text: `Première fois : trouve une charge pour ${lo}-${hi} reps à RIR 1-2.`, w: null, kind: "first", lo, hi };
   const last = h[0].sets; const topW = Math.max(...last.map(s => s.w));
   const atTop = last.filter(s => s.w === topW);
-  if (atTop.every(s => s.r >= hi)) return { text: `Toutes tes séries à ${topW} kg ont atteint ${hi} reps → monte à ${r1(topW + inc)} kg (ou le cran suivant) et vise ${lo}+ reps.`, w: r1(topW + inc), up: true };
-  if (atTop.some(s => s.r < lo)) return { text: `En dessous de ${lo} reps la dernière fois : garde ${topW} kg et vise ${lo}-${hi} reps.`, w: topW };
-  return { text: `Garde ${topW} kg et essaie de faire +1 rep sur chaque série (objectif ${hi} reps partout).`, w: topW };
+  if (atTop.every(s => s.r >= hi)) return { text: `Toutes tes séries à ${topW} kg ont atteint ${hi} reps → monte à ${r1(topW + inc)} kg (ou le cran suivant) et vise ${lo}+ reps.`, w: r1(topW + inc), up: true, kind: "up", top: topW, lo, hi };
+  if (atTop.some(s => s.r < lo)) return { text: `En dessous de ${lo} reps la dernière fois : garde ${topW} kg et vise ${lo}-${hi} reps.`, w: topW, kind: "under", top: topW, lo, hi };
+  return { text: `Garde ${topW} kg et essaie de faire +1 rep sur chaque série (objectif ${hi} reps partout).`, w: topW, kind: "keep", top: topW, lo, hi };
+}
+// Charge conseillée, option B (décidée avec Vuthy le 29/11) : le même conseil, dit en une pastille courte ; « ? » = la raison
+// en une phrase. Mêmes textes dans l'app iPhone : mobile/src/data/sug.ts.
+function sugPill(s) {
+  const kg = n => `${fmtKg(n)} kg`, at = s.top > 0 ? `à ${kg(s.top)}` : "au poids du corps", same = s.top > 0 ? kg(s.top) : "la même charge";
+  if (s.kind === "up") return { up: true, goal: `▲ Objectif ${kg(s.w)} × ${s.lo}+`, why: `Toutes tes séries ${at} ont atteint ${s.hi} reps : on monte d'un cran et on repart à ${s.lo}.` };
+  if (s.kind === "under") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.lo}-${s.hi}` : `Objectif ${s.lo}-${s.hi} reps`, why: `En dessous de ${s.lo} reps la dernière fois : on garde ${same} et on vise ${s.lo} à ${s.hi} reps.` };
+  if (s.kind === "keep") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.hi}` : `Objectif ${s.hi} reps`, why: `On garde ${same} et on fait +1 rep par série, jusqu'à ${s.hi} reps partout.` };
+  return { up: false, goal: `Trouve une charge pour ${s.lo}-${s.hi} reps`, why: "Première fois : choisis une charge qui te laisse 1 à 2 reps en réserve (RIR 1-2)." };
 }
 function stalled(exId) {
   const h = exerciseHistory(exId); if (h.length < 4) return false;
@@ -4338,6 +4354,12 @@ function exDraft(w, e, i) {
   return dr;
 }
 const setLbl = dr => dr.w !== "" && dr.r !== "" ? `${dr.w} kg × ${dr.r}` : "";
+// charge conseillée : pastille courte + « ? » ; la raison (une phrase) s'ouvre / se ferme d'un tap, fermée par défaut
+function sugPillHTML(sug, exId) {
+  const p = sugPill(sug), open = !!(S.sugWhy || {})[exId];
+  return `<div class="sugp"><button class="sugpill" data-act="sugWhy" data-v="${esc(exId)}" aria-expanded="${open}" aria-label="${esc(p.goal.replace("▲", "On monte :"))}. Pourquoi ?"><span>${esc(p.goal)}</span><span class="sugq" aria-hidden="true">?</span></button></div>
+    <div class="sugwhy xs" ${open ? "" : "hidden"}>${esc(p.why)}</div>`;
+}
 function exCard(w, e, i) {
   if (e.done) { const x0 = getEx(e.id); const ws = (e.sets || []).filter(s => !s.wu);
     return `<div class="card exdone" data-act="exReopen" data-i="${i}"><div class="row between" style="align-items:center"><div><div class="b">✅ ${esc(x0.name)}</div>
@@ -4351,7 +4373,7 @@ function exCard(w, e, i) {
   return `<div class="card">${dl}<div class="exhead" data-act="exInfo" data-v="${e.id}" data-i="${i}"><div class="exth">${bodyThumbHTML({ prim: x.prim, sec: x.sec, focus: x.focus })}</div>
       <div class="grow"><h3 style="margin:0">${esc(x.name)}</h3><div class="xs mut">${x.focus.map(m => MUSCLES[m][0]).join(", ")}</div>${note ? `<div class="xs mut exnote">✎ ${esc(note)}</div>` : ""}</div><span class="exmore" title="Détails, variantes, note">⋯</span></div>
     ${last ? `<div class="xs mut exlast">Dernière fois (${fmtDay(dateKey(new Date(last.date)))}) : ${lastSets.map((s, k) => `<span class="${k === nW ? "nx" : ""}">${s.w}×${s.r}${s.rir != null ? ` @${s.rir}` : ""}</span>`).join(" · ")}</div>` : ""}
-    <div class="reco ${sug.up ? "good" : ""} sm">${esc(sug.text)}</div>
+    ${sugPillHTML(sug, e.id)}
     ${prev.map((s, j) => { const rest = j > 0 ? s.t - prev[j - 1].t : null; const n = prev.slice(0, j + 1).filter(z => !z.wu).length; const ghostSet = !s.wu ? lastSets[n - 1] : null;
       return `<div class="set ${s.wu ? "wu" : ""} ${ed && ed.j === j ? "editing" : ""}" data-act="editSet" data-i="${i}" data-j="${j}" title="Corriger cette série"><span class="mut">${s.wu ? "É" : n}</span><span class="b">${s.w} kg</span><span class="b">× ${s.r} ${s.wu ? "" : ghostBadge(ghostCmp(s, ghostSet))}</span><span class="xs">${s.rir != null && !s.wu ? "RIR " + s.rir : ""}${rest ? ` · ${fmtDur(rest)}` : ""}</span><span class="xs mut">›</span></div>`; }).join("")}
     ${ghostSummary(e, last)}
@@ -4371,6 +4393,8 @@ document.addEventListener("input", ev => { const el = ev.target; if (el.dataset?
 Object.assign(PROG_ACT, {
   exInfo: el => { S.bodyEx = el.dataset.v; openSheet(exMuscleSheet(el.dataset.v, +el.dataset.i)); },
   exMedia: el => { S.exMedia = el.dataset.v; S.bodyAnim = true; renderSheet(); },
+  sugWhy: el => { const k = el.dataset.v; S.sugWhy = S.sugWhy || {}; S.sugWhy[k] = !S.sugWhy[k]; el.setAttribute("aria-expanded", S.sugWhy[k]);
+    const why = el.closest(".sugp")?.nextElementSibling; if (why) why.hidden = !S.sugWhy[k]; },
   // onglets de la fiche : on montre / cache sans tout redessiner (le corps 3D reste chargé) ; « resize » recale le corps 3D
   exTab: el => { S.exTab = el.dataset.v; $$(".sheet [data-act=exTab]").forEach(b => { b.classList.toggle("on", b === el); b.setAttribute("aria-selected", b === el); });
     $$(".sheet .extp").forEach(d => d.classList.toggle("on", d.dataset.p === S.exTab)); window.dispatchEvent(new Event("resize")); },

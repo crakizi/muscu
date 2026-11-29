@@ -9,6 +9,7 @@ import { act, type LiveEx } from '@/data/bridge';
 import { type Ghost, ghostCmp, ghostSummary } from '@/data/ghost';
 import { Rest } from '@/data/rest';
 import { BAR_LABEL, PlateBar } from '@/screens/seance/plate-bar';
+import { SugPill } from '@/screens/seance/sug-pill';
 import { font, radius, space, type Tokens } from '@/theme';
 
 const e1rm = (w: number, r: number) => w * (1 + r / 30); // Epley, comme le web
@@ -111,7 +112,7 @@ export function ExerciseCard({ ex, i, inc, t, onRecord }: { ex: LiveEx; i: numbe
         </View>
       )}
       {ex.last && <Text style={[s.small, { color: t.muted, marginTop: space[2] }]}>Dernière fois : {ex.last.sets.map(x => `${fmt(x.w)}×${x.r}`).join(' · ')}</Text>}
-      <View style={[s.sug, { backgroundColor: t.soft }]}><Text style={[s.sugTxt, { color: t.text }]}>{ex.sug.text}</Text></View>
+      <SugPill sug={ex.sug} t={t} />
 
       {ex.sets.map((x, j) => {
         if (!x.wu) n++;
@@ -222,8 +223,6 @@ const s = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   thumb: { width: 64, height: 64, borderRadius: radius.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   small: { fontSize: font.sm },
-  sug: { borderRadius: radius.md, padding: space[3], marginVertical: space[2] },
-  sugTxt: { fontSize: font.sm, lineHeight: 18 },
   setRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[2], borderBottomWidth: StyleSheet.hairlineWidth },
   dot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   dotTxt: { fontSize: font.sm, fontWeight: '700' },

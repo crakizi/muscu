@@ -39,6 +39,9 @@ Pilule inchangée ; −15 s / +15 s = ce repos seulement ; durée de base par ex
 - **Progrès à 3 onglets** (option 3, web) « Corps » / « Exercices » / « Séances » : toutes les séances par mois, sans limite, records battus, icône calendrier (jours en couleur, tap = la séance). Dans l'app iPhone, Progrès est encore la page web : visible **après publication** (choix de Vuthy).
 - **Liste « Historique » de l'onglet Séance (web, 30 dernières) retirée** (choix A de Vuthy, 29/11) : l'onglet Séance garde Récupération + Démarrer ; tout l'historique est dans Progrès → Séances. L'écran Séance natif de l'iPhone n'avait pas de liste : inchangé.
 
+### Charge conseillée (point 5, 29/11) — ✅ fait sur `sec/mobile` (non publié)
+Option B : même calcul (`suggestion()`, double progression, pré-remplissage inchangés) ; la phrase de 2 lignes devient une **pastille courte** « ▲ Objectif 12,5 kg × 6+ » / « Objectif 10 kg × 8 » / « Objectif 10 kg × 6-8 » / « Trouve une charge pour 6-8 reps » ; un tap (pastille ou « ? ») montre la raison en une phrase, fermée par défaut, 2e tap = refermée. App iPhone (`sug-pill.tsx`, textes `mobile/src/data/sug.ts`) et web (`core.js` `sugPill`, `program.js` `sugPillHTML`).
+
 ### Ce qui manque dans l'écran Séance de l'app iPhone (par rapport à l'app web)
 _Les 7 fonctions sont faites (29/11) ; reps visées, monter / retirer un exercice et la rotation à la main du corps 3D restent dans l'app web._
 Ces fonctions existent dans l'app web et font partie de l'identité de l'app (idées de départ de Vuthy, `.private/projet/mes-idees.md`, marquées ⚠️). Elles ne sont **pas retirées** : elles sont **à refaire** dans l'écran natif. Avant de les concevoir : questions à Vuthy (règle n°4 de `docs/regles.md`).

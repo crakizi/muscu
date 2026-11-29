@@ -6,10 +6,12 @@ import { router } from 'expo-router';
 import { useSyncExternalStore } from 'react';
 import type { WebView } from 'react-native-webview';
 
+import type { Sug } from './sug';
+
 export type SetRow = { w: number; r: number; rir: number | null; wu: boolean; t: number };
 export type LiveEx = {
   id: string; name: string; focus: string[]; done: boolean; sets: SetRow[];
-  last: { date: number; sets: SetRow[] } | null; sug: { text: string; w: number | null; up?: boolean };
+  last: { date: number; sets: SetRow[] } | null; sug: { text: string; w: number | null; up?: boolean } & Sug;
   rr: [number, number]; draft: { w: number | string; r: number | string }; rest: number; best: number; img?: string | null;
   note?: string; lastNote?: string; // note de cette séance, sinon la dernière note de l'exercice
   bar?: { kind: BarKind; kg: number | null } | null; // exercice à la barre : type et poids de la barre (null = pas réglé)
@@ -114,6 +116,10 @@ export const INJECT = `(function(){
       var kcal = typeof workoutKcal === 'function' ? { net: workoutKcal(lw), bmrMin: bmr(pr, latestWeight()) / 1440 } : null;
       out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal, ex: lw.ex.map(function(e, i){
         var x = getEx(e.id), h = hist(e.id, true), last = h[0], rr = repRange(e.id), sug = suggestion(e.id, lw._id, routine || undefined);
+        // pastille « Objectif » : le cas du conseil (une app web pas encore mise à jour ne le donne pas : mêmes règles que suggestion())
+        if (!sug.kind) { var top = last ? Math.max.apply(null, last.sets.map(function(s){ return s.w; })) : 0;
+          sug = Object.assign({}, sug, { lo: rr[0], hi: rr[1], top: top, kind: !last ? 'first' : sug.up ? 'up'
+            : last.sets.some(function(s){ return s.w === top && s.r < rr[0]; }) ? 'under' : 'keep' }); }
         var best = hist(e.id, false).reduce(function(b, z){ return z.sets.reduce(function(bb, s){ return Math.max(bb, e1rm(s)); }, b); }, 0);
         // pré-remplissage (comme exDraft) : la série d'avant de cette séance, sinon le conseil de charge, sinon la même série la dernière fois
         var ws = work(e), lastW = ws[ws.length - 1], gs = last ? last.sets[ws.length] : null;
@@ -263,6 +269,7 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
   if (m.type === 'ready') { ready = true; snap = { vm, ready }; emit(); pull(); bump(); }
   else if (m.type === 'changed') { if (listeners.size) pull(); bump(); }
   else if (m.type === 'vm' && m.vm) { vm = m.vm; snap = { vm, ready }; emit(); }
+  else if (m.type === 'vm' && m.error && __DEV__) console.log('[pont] vm', m.error); // résumé impossible à calculer : le dire (sinon l'écran reste figé)
   else if (m.type === 'tab') {
     const v = String((m as { v?: string }).v || ''), nav = Number((m as { nav?: number }).nav) || shell.nav;
     setShell({ tab: NATIVE[v] || null, nav }); // toucher un onglet : natif s'il existe, sinon la page web
