@@ -2,6 +2,28 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 30/11/2026 — Bloc « Exercices », livraison 1 : catalogue de 768 exercices (branche `sec/mobile`, non publié)
+- **Demande de Vuthy**, décidée le 29/11 : le bloc « Exercices » (catalogue, recherche, exercice perso, « Modifier » la séance, question de fin), en 5 livraisons. Questions posées avant de coder.
+  - Choix de Vuthy (30/11) : 2-3 consignes en français pour chaque exercice ; vignettes dans l'app et grandes photos gardées une fois vues.
+  - Design validé : `docs/superpowers/specs/2026-11-30-bloc-exercices-design.md`.
+- **Fait (web + iPhone)** :
+  - **768 exercices** de free-exercise-db (domaine public, 876 moins 108 doublons déjà utilisés par nos exercices ou variantes), noms français, muscles reliés aux nôtres (règles d'après le nom anglais + corrections à la main).
+  - Générateur `dev/tools/exlib.py` → `dev/src/exlib.js` + `mobile/src/data/exlib.json` (injecté par le pont tant que le web n'est pas publié).
+  - **🎬** sur nos exercices et leurs variantes.
+  - **Mannequin immobile** (muscles qui clignotent) quand il n'y a pas de vrai mouvement : on ne devine plus un mouvement d'après le muscle.
+  - **Vignettes** 192 px dans l'app (873, 4,6 Mo) : visibles sans réseau. Grandes photos gardées une fois vues (iPhone : `expo-image` ; web : service worker, cache `muscu-photos-1`).
+  - **Consignes françaises** (livraison 1b) : écrites par 6 sous-agents « muscu », contrôle automatique, relues sur échantillon ; 2 noms corrigés.
+- **Tests** :
+  - `tools/test_exlib.py` : 10 001 vérifications ;
+  - `testcatalogue.py` : 25/25 (clair + sombre) ;
+  - iPhone : 31/31 (node), `tsc` et `eslint` OK ;
+  - non-régression : historique 27/27, charge 29/29, disques 21/21, repos 17/17, variantes 14/14, refus 15/15, visionneuse 12/12, scénarios 77/78 (échec « Copier hier » déjà connu, aussi sur la base).
+- **Vérifié au simulateur** : fiche « Curl barre » (catalogue) en clair et sombre, photos début/fin, consignes, vignette locale sur la carte de séance. Capture `mobile/shots/16-catalogue.png`.
+- **À savoir** :
+  - Le web grossit d'environ 0,27 Mo (catalogue + consignes).
+  - Sur l'iPhone, pas encore de bouton « Ajouter un exercice » : c'est la livraison 2.
+  - Le type de mesure (durée, lesté…) est stocké mais pas encore utilisé (livraison 3).
+
 ## 29/11/2026 — Chrono de repos : partout dans l'app, son de fin, notifications, cloche (branche `sec/mobile`, non publié)
 - Demande de Vuthy : ne pas perdre le chrono en utilisant l'app, le voir hors de l'onglet Séance, le retrouver app fermée, un son à la fin, pouvoir le couper. **Proposé en maquettes (3 options par point), choisi par Vuthy** : A « même pilule partout » (idée Strong), B « heure de fin + fin », son de l'app + notification, réglage dans la pilule (cloche).
 - **Trouvé avant de coder** : le chrono continuait hors de l'onglet Séance mais était invisible, et à la fin rien ne se passait (la vibration venait de la pilule de Séance ; la notification était coupée app ouverte).

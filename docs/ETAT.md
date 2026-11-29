@@ -1,6 +1,6 @@
 # État du projet — source de vérité
 
-_Mis à jour le 26/11/2026 (design system 2). Chaque session met à jour sa ligne et la date à chaque livraison ; la Coordination met à jour le reste à chaque publication._
+_Mis à jour le 30/11/2026 (bloc Exercices, livraison 1). Chaque session met à jour sa ligne et la date à chaque livraison ; la Coordination met à jour le reste à chaque publication._
 
 ## En ligne (`main`, https://crakizi.github.io/muscu)
 Dernière publication : 27/11/2026 (design system 2 ; `main` avant publication : `45069f8`). Contenu : V1 à V1.8 + Nutrition lots 1-2, Cuisine lots 1-2, Muscu lot 1 + design system 2 (couleurs par univers, Accueil, barre 5 onglets) + format téléphone sur grand écran (27/11, corrigé pour Safari / app Mac le même jour). Détail : `docs/journal.md` et les fiches `docs/domaines/`.
@@ -45,6 +45,21 @@ Option B : même calcul (`suggestion()`, double progression, pré-remplissage in
 - **Reps visées** (précision de Vuthy, 29/11) : la pastille suit la fourchette de chaque exercice (`repRange`, `program.ranges`), ex. 8-12 et dernière fois 10×12·12·12 → « ▲ Objectif 12,5 kg × 8+ ». Réglable dans l'onglet « Exercice » de la fiche **iPhone** (ligne « Reps visées » sous « Repos », roue 6-8 / 6-10 / 8-10 / 8-12 / 10-15 / 12-20) et **web** (en séance et hors séance, avec « Repos »). En la changeant, le kg / reps pré-rempli suit le nouveau conseil.
 - **Aperçu de la séance** (option A, choix de Vuthy, 29/11) : sur « Choisis ta séance », « voir les exercices › » ouvre la liste des exercices (vignette, « 6-8 reps · repos 1:45 », « Commencer » en bas) ; un tap = la fiche **hors séance** (Exercice / Historique, Repos, Reps visées ; variantes seulement affichées, « Pas envie » caché). Pont : `exSheet` / `exHist` / `setRest` / `setRange` acceptent la place dans la séance ou l'identifiant de l'exercice ; `preview(nom)`. Route `apercu` (`mobile/src/screens/apercu/`).
 
+### Bloc « Exercices » (30/11) — livraison 1 ✅ catalogue sur `sec/mobile` (non publié) ; livraisons 2 à 5 à venir
+Décidé avec Vuthy le 29-30/11 (spec `docs/superpowers/specs/2026-11-30-bloc-exercices-design.md`, plan `docs/superpowers/plans/2026-11-30-catalogue-exercices.md`). Ordre : 1 catalogue → 2 écran « Ajouter un exercice » (recherche, Muscle, matériel, Récents) → 3 exercice perso (« Ressemble à… ») → 4 « Modifier » la séance → 5 question de fin « Garder ces changements ? ».
+- **Livraison 1 (catalogue)** :
+  - **768 exercices** de free-exercise-db (domaine public) ajoutés aux 44 nôtres ; les 108 doublons (photo déjà utilisée par nos exercices ou variantes) ne sont pas ajoutés, leur nom anglais sert à la recherche du nôtre (`EX_EN`).
+  - Noms français (le nom anglais est gardé), muscles reliés aux nôtres : volume, récupération et corps 3D marchent.
+  - Générateur `dev/tools/exlib.py` → `dev/src/exlib.js` (web) + `mobile/src/data/exlib.json` (iPhone, injecté par le pont tant que le web n'est pas publié). Corrections de muscles à la main : `dev/tools/exlib_muscles.json`.
+  - Type de mesure suggéré (`mt` : poids×reps, reps seules, lesté, assisté, durée, distance) stocké, utilisé à partir de la livraison 3.
+- **Mannequin** : seulement sur nos exercices et leurs variantes (🎬 = `hasAnim`). Ailleurs : debout immobile, muscles qui clignotent, photos début/fin ; **plus de mouvement deviné** d'après le muscle (choix de Vuthy). Boutons Pause/Lent cachés quand il est immobile.
+- **Photos hors ligne** (choix de Vuthy, 30/11) :
+  - vignettes 192 px dans l'app (873, 4,6 Mo, `mobile/assets/exthumbs`, copiées dans le web au build) ;
+  - grandes photos gardées une fois vues (iPhone : cache d'`expo-image` ; web : cache `muscu-photos-1` du service worker) ;
+  - sinon, silhouette.
+- **Consignes « Bien le faire » en français** (livraison 1b, choix de Vuthy) : 2-3 par exercice, résumées des instructions anglaises.
+- En attendant la livraison 2, la liste d'ajout du web montre tout (vignette + 🎬) ; sur l'iPhone, pas encore de bouton « Ajouter un exercice ».
+
 ### Ce qui manque dans l'écran Séance de l'app iPhone (par rapport à l'app web)
 _Les 7 fonctions sont faites (29/11) ; reps visées, monter / retirer un exercice et la rotation à la main du corps 3D restent dans l'app web._
 Ces fonctions existent dans l'app web et font partie de l'identité de l'app (idées de départ de Vuthy, `.private/projet/mes-idees.md`, marquées ⚠️). Elles ne sont **pas retirées** : elles sont **à refaire** dans l'écran natif. Avant de les concevoir : questions à Vuthy (règle n°4 de `docs/regles.md`).
@@ -66,9 +81,9 @@ Autres écarts relevés en comparant les deux écrans (moins centraux, à confir
 |---|---|---|
 | Faible | Tests / app iPhone | Le simulateur iPhone garde des **données de test locales** (séances « Bras » de test, barre EZ réglée à 7 kg) : il n'est **pas connecté** au compte de Vuthy (vérifié le 29/11 : aucune session de connexion, `lastPull` vide, tout « dirty »). Ne pas s'y connecter avec son compte sans effacer ces données d'abord, sinon elles seraient envoyées. |
 | Moyenne | Cuisine / Nutrition | « Copier hier retire du frigo » : 1 vérification échoue sur `main` (75/76 dans `testscenarios.py`) |
-| Faible | Muscu | Photo de l'élévation latérale à la poulie = version assise à deux bras ; Bayesian curl et tirage prise large sans photo (3D affichée) ; photos indisponibles hors ligne (CDN) |
+| Faible | Muscu | Photo de l'élévation latérale à la poulie = version assise à deux bras ; Bayesian curl et tirage prise large sans photo (3D affichée). Hors ligne (30/11) : vignettes toujours là, grandes photos seulement si déjà vues |
 | Faible | Muscu (3D) | Pas de décor pour les dips ni de plateforme pour la presse ; mains un peu hautes au face pull |
-| Faible | Tests | Tests obsolètes : `test.py`, `test2.py`, `testrec.py`, `testnav.py`, `testui.py`, `testdish2.py` |
+| Faible | Tests | Tests obsolètes : `test.py`, `test2.py`, `testrec.py`, `testnav.py`, `testui.py`, `testdish2.py`, `testanim.py` et `testpwa.py` (chemin Chrome Linux, ancienne interface) |
 | Faible | Tests | `testnut2.py` parfois instable (clic trop rapide dans « ⋯ ») |
 
 ## Décisions en attente de Vuthy
