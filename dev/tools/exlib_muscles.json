@@ -1,0 +1,12 @@
+{
+ "Low_Pulley_Row_To_Neck": {
+  "prim": [
+   "delt_post",
+   "traps_mid"
+  ],
+  "sec": [
+   "biceps_long",
+   "traps_up"
+  ]
+ }
+}

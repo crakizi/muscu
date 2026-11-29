@@ -1,0 +1,53 @@
+# Tests du générateur du catalogue (free-exercise-db → exercices de l'app).
+# Lancer : cd dev && python3 -I tools/test_exlib.py
+import json, os, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import exlib  # noqa: E402
+
+DB = {x['id']: x for x in json.load(open(os.path.join(HERE, 'fedb-exercises.json')))}
+ok = 0
+def check(cond, msg):
+  global ok
+  if not cond: raise AssertionError(msg)
+  ok += 1
+
+# --- muscles : règles d'après le nom anglais ---
+prim = lambda i: exlib.map_muscles(DB[i])[0]
+check(prim('Side_Lateral_Raise') == ['delt_lat'], f"élévation latérale → delt_lat, pas {prim('Side_Lateral_Raise')}")
+check('delt_post' in prim('Face_Pull'), f"face pull → delt_post ({prim('Face_Pull')})")
+check(prim('Incline_Dumbbell_Press')[0] == 'pec_up', f"développé incliné → pec_up ({prim('Incline_Dumbbell_Press')})")
+check(prim('Hammer_Curls') == ['brachialis', 'brachioradialis'], f"curl marteau ({prim('Hammer_Curls')})")
+check('triceps_long' in prim('Lying_Triceps_Press'), f"barre au front → triceps_long ({prim('Lying_Triceps_Press')})")
+check('obliques' in prim('Russian_Twist') + exlib.map_muscles(DB['Russian_Twist'])[1], 'russian twist → obliques')
+
+# --- type de mesure suggéré ---
+mt = lambda i: exlib.measure_type(DB[i])
+for i, want in [('Plank', 'time'), ('Pullups', 'lest'), ('Band_Assisted_Pull-Up', 'assist'), ('Pushups', 'r'), ('Barbell_Curl', 'wr')]:
+  check(mt(i) == want, f'{i} : {mt(i)} au lieu de {want}')
+
+# --- doublons : photos déjà utilisées par nos exercices / variantes ---
+prog = open(os.path.join(HERE, '..', 'src', 'program.js'), encoding='utf-8').read()
+used = exlib.used_photos(prog, set(DB))
+check(len(used) == 108, f'108 photos déjà utilisées, trouvé {len(used)}')
+
+# --- données générées ---
+lib, en = exlib.build(DB, prog)
+check(len(lib) == 876 - len(used) == 768, f'768 exercices ajoutés, trouvé {len(lib)}')
+check(not any(r[0] in used for r in lib), 'un doublon a été ajouté')
+data = open(os.path.join(HERE, '..', 'src', 'data.js'), encoding='utf-8').read()
+muscles = set(re.findall(r'(\w+):\[', data[data.index('const MUSCLES'):data.index('const VOLUME_GROUPS')]))
+SAME = set(json.load(open(os.path.join(HERE, 'exlib_fr.json')))['__memes_noms__'])
+for r in lib:
+  fid, fr, enn, p, s, eq, kind, m = r[:8]
+  check(fr and fr.strip() == fr, f'{fid} : nom français vide')
+  check(fr.lower() != enn.lower() or fid in SAME, f'{fid} : nom pas traduit ({fr})')
+  check(p and all(x in muscles for x in p + s), f'{fid} : muscle inconnu {p} {s}')
+  check(eq in ('poulie', 'halteres', 'machine', 'barre', 'corps', 'autre'), f'{fid} : matériel {eq}')
+  check(kind in ('muscu', 'etirement', 'cardio', 'sauts', 'halterophilie', 'strongman'), f'{fid} : genre {kind}')
+  check(m in ('wr', 'r', 'lest', 'assist', 'time', 'dist'), f'{fid} : mesure {m}')
+# noms anglais des doublons rangés sur notre exercice (photo principale) ou sur la variante
+check('Side Lateral Raise' in en.get('lat_raise_db', []), f"lat_raise_db ← « Side Lateral Raise » ({en.get('lat_raise_db')})")
+check('Hammer Curls' in en.get('v_hammer_rope_curl_marteau_halteres', []), f"variante curl marteau haltères ({[k for k in en if 'hammer' in k]})")
+check(len({r[1] for r in lib}) > 740, 'trop de noms français identiques')
+print(f'test_exlib : {ok} vérifications OK')
