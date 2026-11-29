@@ -1,0 +1,41 @@
+/// <reference types="node" />
+// Catalogue d'exercices injecté par le pont tant que l'app web publiée ne l'a pas (30/11).
+// Lancer depuis mobile/ : node --test src/data/exlib-inject.test.ts
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { exlibInject } from './exlib-inject.ts';
+
+const data = JSON.parse(readFileSync(new URL('./exlib.json', import.meta.url), 'utf8'));
+// exécute le code injecté dans une fausse page : window, EX (const globale du moteur), render
+const run = (EX: Record<string, any>) => {
+  const win: Record<string, any> = {}; let renders = 0;
+  new Function('window', 'EX', 'render', exlibInject(data))(win, EX, () => { renders++; });
+  return { win, renders };
+};
+
+test('ajoute les 768 exercices dans EX, en français, sans toucher aux nôtres', () => {
+  const ours = { id: 'lat_raise_db', name: 'Élévation latérale haltères', prim: ['delt_lat'] };
+  const EX: Record<string, any> = { lat_raise_db: ours };
+  const { win, renders } = run(EX);
+  assert.equal(Object.keys(EX).filter(k => k.startsWith('f_')).length, 768);
+  assert.equal(EX.lat_raise_db, ours);
+  assert.equal(EX.f_Barbell_Curl.name, 'Curl barre');
+  assert.deepEqual(EX.f_Barbell_Curl.prim, ['biceps_long', 'biceps_short']);
+  assert.equal(EX.f_Barbell_Curl.cat, 'Biceps');
+  assert.equal(EX.f_Barbell_Curl.img, 'Barbell_Curl');
+  assert.equal(EX.f_Barbell_Curl.lib, true);
+  assert.ok(win.EX_EN.lat_raise_db.includes('Side Lateral Raise'));
+  assert.equal(renders, 1); // l'écran se redessine : une séance passée avec un exercice f_ montre son nom français
+});
+
+test('ne remplace jamais un exercice déjà présent avec le même id', () => {
+  const EX: Record<string, any> = { f_Plank: { id: 'f_Plank', name: 'Déjà là' } };
+  run(EX);
+  assert.equal(EX.f_Plank.name, 'Déjà là');
+});
+
+test('le code injecté est gardé par typeof EX_LIB (rien à faire si le web publié a déjà le catalogue)', () => {
+  assert.match(exlibInject(data), /^if \(typeof EX_LIB === 'undefined'/);
+});

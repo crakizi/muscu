@@ -6,6 +6,8 @@ import { router } from 'expo-router';
 import { useSyncExternalStore } from 'react';
 import type { WebView } from 'react-native-webview';
 
+import EXLIB from './exlib.json';
+import { exlibInject } from './exlib-inject';
 import type { Sug } from './sug';
 
 export type SetRow = { w: number; r: number; rir: number | null; wu: boolean; t: number };
@@ -42,6 +44,8 @@ export const INJECT = `(function(){
   var send = function(o){ try { window.ReactNativeWebView.postMessage(JSON.stringify(o)); } catch(e){} };
   if (window.__mb) { send({ type: 'ready' }); return true; }
   try {
+  // Catalogue d'exercices free-exercise-db (768, noms FR) : injecté seulement si l'app web publiée ne l'a pas encore (30/11)
+  ${exlibInject(EXLIB)}
   // Moteur des variantes (copie de dev/src/program.js, utilisée seulement si l'app web en ligne est plus ancienne)
   if (typeof takeVar !== 'function') {
     window.slugVar = function(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40); };
@@ -103,8 +107,8 @@ export const INJECT = `(function(){
   }
   var barInfo = function(id){ var k = barOf(id); return k ? { kind: k, kg: barKg(k) } : null; };
   // mouvement du mannequin : celui de l'exercice, sinon de l'exercice d'origine (variante créée)
-  var patOf = function(id){ var x = getEx(id), k = EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]); if (k) return k;
-    var P = animFor(x.parent || id); return Object.keys(PATTERNS).find(function(n){ return PATTERNS[n] === P; }) || 'curl'; };
+  // pas de mouvement connu (catalogue, exercice perso sans modèle) : mannequin debout immobile, jamais de mouvement deviné (30/11)
+  var patOf = function(id){ var x = getEx(id); return EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like]) || 'still'; };
   var thumb = function(id){ var im = exImgOf(id); return im ? exImg(im, 0) : null; };
   // exercice désigné par sa place dans la séance en cours (nombre) ou par son identifiant (texte, hors séance)
   var exAt = function(at){ if (typeof at === 'string') return at ? { id: at, sets: [] } : null; var w = liveWorkout(); return w && w.ex[at] ? w.ex[at] : null; };
@@ -203,7 +207,7 @@ export const INJECT = `(function(){
         var mn = function(m){ return (MUSCLES[m] || [m])[0]; }, also = x.prim.filter(function(m){ return x.focus.indexOf(m) < 0; }).concat(x.sec);
         return { i: typeof at === 'number' ? at : -1, live: typeof at === 'number', id: e.id, name: x.name, desc: x.desc || '', sets: (e.sets || []).length, cible: x.focus.map(mn), aussi: also.map(mn),
           prim: x.prim, sec: x.sec, focus: x.focus, pat: patOf(e.id), view: bodyBestView(x.prim),
-          imgs: im ? [exImg(im, 0), exImg(im, 1)] : [], cues: (EX_CUES[e.id] || EX_CUES[root] || []), variants: exVariants(e.id), eq: EQ_LABEL, rest: restDefault(e.id), rr: repRange(e.id) }; },
+          imgs: im ? [exImg(im, 0), exImg(im, 1)] : [], cues: (EX_CUES[e.id] || EX_CUES[root] || x.cues || []), variants: exVariants(e.id), eq: EQ_LABEL, rest: restDefault(e.id), rr: repRange(e.id) }; },
       setRest: function(at, sec){ var e = exAt(at); return e ? setRest(e.id, sec) : null; },
       setRange: function(at, lo, hi){ var e = exAt(at); return e ? setRange(e.id, lo, hi) : null; },
       // onglet « Historique » de la fiche : séances passées de cet exercice (séries de travail), plus récente d'abord ;

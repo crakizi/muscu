@@ -1950,6 +1950,9 @@ const PATTERNS = {
   adductor: { base: "seat", eq: "none", A: { habd: 40 }, B: { habd: 3 } },
   abductor: { base: "seat", eq: "none", A: { habd: 3 }, B: { habd: 40, spine: 10 } },
   backExt: { base: "stand", eq: "none", A: { rx: 125, hip: 80, dy: -0.25, flex: 25, abd: 15, elbow: 140 }, B: { rx: 45, hip: 0, dy: -0.25, flex: 25, abd: 15, elbow: 140 } },
+  // pas de mouvement connu (exercices de la base free-exercise-db, exercices perso sans modèle) : debout, immobile
+  // (décidé avec Vuthy le 30/11 : jamais de faux mouvement ; les muscles qui travaillent clignotent quand même)
+  still: { base: "stand", eq: "none", still: true, A: { abd: 6, elbow: 8 }, B: { abd: 6, elbow: 8 } },
 };
 const EX_ANIM = {
   lat_raise_cable: "latRaiseCable", lat_raise_db: "latRaise", shoulder_press: "shoulderPress", face_pull: "facePull", rear_delt_fly: "rearFly",
@@ -1960,10 +1963,10 @@ const EX_ANIM = {
   leg_ext: "legExt", bulgarian: "bulgarian", lunges: "lunge", rdl: "rdl", seated_leg_curl: "seatedCurl", lying_leg_curl: "lyingCurl", hip_thrust: "hipThrust",
   adductor_machine: "adductor", abductor_machine: "abductor", calf_standing: "calfStand", calf_seated: "calfSeat", back_ext: "backExt"
 };
-function animFor(exId) { const x = getEx(exId); if (EX_ANIM[exId]) return PATTERNS[EX_ANIM[exId]]; if (x.parent && x.parent !== exId) return animFor(x.parent); // variante créée : mannequin de l'exercice d'origine
-  // exercices perso : on devine d'après le muscle principal
-  const m = x.prim[0] || ""; return PATTERNS[{ delt_lat: "latRaise", delt_ant: "shoulderPress", delt_post: "rearFly", pec_mid: "chestPress", pec_up: "inclinePress", lats: "pulldown", traps_mid: "row",
-    biceps_long: "curl", biceps_short: "curl", triceps_long: "overheadExt", triceps_latmed: "pushdown", quads: "legExt", hamstrings: "seatedCurl", glutes_max: "hipThrust", calves: "calfStand", abs: "cableCrunch" }[m] || "curl"]; }
+function animFor(exId) { const x = getEx(exId); if (EX_ANIM[exId]) return PATTERNS[EX_ANIM[exId]];
+  if (x.parent && x.parent !== exId) return animFor(x.parent); // variante créée : mannequin de l'exercice d'origine
+  if (x.like && x.like !== exId) return animFor(x.like); // exercice perso « Ressemble à… » (livraison 3)
+  return PATTERNS.still; }
 // paramètres → rotations des os
 function poseParams(pat, which) {
   const P = Object.assign({}, BASES[pat.base] || {}, pat[which]); const side = s => Object.assign({}, P, P[s] || {});
@@ -2044,7 +2047,7 @@ function ease(u) { return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
 function animTick(S3, now) {
   if (!ANIM.pat || !S3.grp) return; if (!ANIM.playing) return;
   const sec = (now - ANIM.t0) / 1000 * ANIM.speed; applyPose(S3.grp, ANIM.A, ANIM.B, repPhase(sec));
-  if (ANIM.phaseEl) { const t = repPhase(sec); ANIM.phaseEl.textContent = (sec % 3.2) < 1.6 ? "▲ phase concentrique (on pousse / tire)" : "▼ phase excentrique (on freine, 1,5-2 s)"; }
+  if (ANIM.phaseEl && !ANIM.pat.still) { const t = repPhase(sec); ANIM.phaseEl.textContent = (sec % 3.2) < 1.6 ? "▲ phase concentrique (on pousse / tire)" : "▼ phase excentrique (on freine, 1,5-2 s)"; }
 }
 
 // ===================== VISIONNEUSE 3D (app iPhone) =====================
