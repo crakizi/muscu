@@ -8,6 +8,7 @@ import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'r
 import { act, type LiveEx } from '@/data/bridge';
 import { type Ghost, ghostCmp, ghostSummary } from '@/data/ghost';
 import { Rest } from '@/data/rest';
+import { nextLabel } from '@/data/rest-logic';
 import { BAR_LABEL, PlateBar } from '@/screens/seance/plate-bar';
 import { SugPill } from '@/screens/seance/sug-pill';
 import { font, radius, space, type Tokens } from '@/theme';
@@ -65,7 +66,8 @@ export function ExerciseCard({ ex, i, inc, t, onRecord }: { ex: LiveEx; i: numbe
     }
     act('log', { i, w, r, rir: wu ? null : rir, wu });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    Rest.start(ex.id, wu ? 60 : ex.rest);
+    // notification « Repos jusqu'à 21:16 · Élévations latérales · série 3 ensuite » (la série qui vient après ce repos)
+    Rest.start(ex.id, wu ? 60 : ex.rest, nextLabel(ex.name, wu ? work.length + 1 : work.length + 2));
     if (!wu && ex.best && e1rm(w, r) > ex.best) onRecord();
     // série suivante : la même série la dernière fois s'il n'y a pas de conseil de charge, sinon on garde ce qu'on vient de faire
     const nx = !wu && ex.sug.w == null ? ex.last?.sets[work.length + 1] : undefined;

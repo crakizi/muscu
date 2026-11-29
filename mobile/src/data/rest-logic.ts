@@ -1,0 +1,21 @@
+// Règles du minuteur de repos sans dépendance à l'iPhone (testées : rest-logic.test.ts).
+export type SavedRest = { end: number; total: number; exId: string; label: string };
+
+const pad = (n: number) => String(n).padStart(2, '0');
+export const hhmm = (t: number) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+// notification posée au début du repos (on la retrouve une fois l'app fermée) : « Repos jusqu'à 21:16 »
+export const startTitle = (end: number) => `Repos jusqu’à ${hhmm(end)}`;
+// « Élévations latérales · série 3 ensuite »
+export const nextLabel = (name: string, nextSet: number) => `${name} · série ${nextSet} ensuite`;
+
+// fin constatée plus de 3 s en retard = l'app était fermée : la notification a déjà sonné, on ne rejoue pas son + vibration
+export const isLateEnd = (now: number, end: number, late = 3000) => now - end > late;
+
+// au lancement : on reprend un repos encore en cours (l'app a pu être fermée par iOS), sinon rien
+export function restoreRest(saved: unknown, now: number): SavedRest | null {
+  if (!saved || typeof saved !== 'object') return null;
+  const s = saved as Partial<SavedRest>;
+  if (!(typeof s.end === 'number' && s.end > now && typeof s.total === 'number' && s.total > 0)) return null;
+  return { end: s.end, total: s.total, exId: String(s.exId || ''), label: String(s.label || '') };
+}

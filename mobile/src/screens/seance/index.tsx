@@ -9,7 +9,6 @@ import { ScreenHeader } from '@/components/screen-header';
 import { act, useSeance } from '@/data/bridge';
 import { Rest } from '@/data/rest';
 import { ExerciseCard } from '@/screens/seance/exercise-card';
-import { RestPill } from '@/screens/seance/rest-pill';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
 
 const dur = (ms: number) => { const m = Math.floor(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
@@ -25,7 +24,6 @@ export function Seance() {
   return (
     <View style={{ flex: 1, backgroundColor: t.page }}>
       {!vm ? <Loading t={t} ready={ready} /> : live ? <Live t={t} onFinished={setSaved} /> : <Choose t={t} />}
-      <RestPill t={t} />
       {saved != null && <View style={[s.toast, { top: ins.top + 8, backgroundColor: t.text }]} accessibilityLiveRegion="polite"><Text style={[s.toastTxt, { color: t.page }]}>Séance enregistrée 💪{saved > 0 ? ` · ≈ ${saved} kcal` : ''}</Text></View>}
     </View>
   );

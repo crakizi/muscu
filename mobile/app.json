@@ -45,10 +45,20 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Scanner le code-barres d'un aliment."
+          "cameraPermission": "Scanner le code-barres d'un aliment.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
