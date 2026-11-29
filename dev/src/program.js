@@ -152,6 +152,12 @@ const PROG_ACT = {
 // Photos : free-exercise-db (domaine public, github.com/yuhonas/free-exercise-db), 2 images début/fin.
 const FEDB = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@f00c92c/exercises/";
 const exImg = (p, k = 0) => p ? `${FEDB}${p}/${k}.jpg` : "";
+// vignette (192 px) servie avec l'app : visible sans réseau (choix de Vuthy, 30/11 ; fichiers : mobile/assets/exthumbs, copiés au build)
+const exThumb = p => p ? `exthumbs/${p}.jpg` : "";
+// 🎬 : l'exercice (ou son exercice d'origine, ou son modèle « Ressemble à… ») a un vrai mouvement de mannequin
+function hasAnim(exId) { const x = getEx(exId); if (EX_ANIM[exId] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like])) return true;
+  // variante pas encore prise (clé « v_<origine>_<nom> ») : mannequin de l'exercice d'origine
+  return /^v_/.test(exId) && Object.keys(EX_DB).some(r => exId.startsWith("v_" + r + "_") && EX_ANIM[r]); }
 const EQ_LABEL = { libre: "Poids libre", machine: "Machine", poulie: "Poulie" };
 // id : [matériel, photo, variantes [matériel, nom, ce que ça change (par rapport à l'exercice), exercice de l'app, photo]]
 const EX_DB = {
@@ -362,7 +368,7 @@ function exMuscleSheet(exId, i) {
     const cur = groups.includes(S.exEq) ? S.exEq : groups.includes(vs.find(v => v.current)?.eq) ? vs.find(v => v.current).eq : groups[0];
     const row = v => `<div class="entry exv">${v.img ? `<div class="exvt"><img src="${exImg(v.img)}" loading="lazy" alt="" onerror="this.parentNode.remove()"></div>` : ""}
       <div class="grow"><div class="sm b">${esc(v.name)}</div><div class="xs mut">${esc(v.desc)}</div></div>${v.current ? `<span class="xs mut">Actuelle</span>` : live ? `<button class="sec small" data-act="takeVar" data-v="${esc(v.key)}" data-i="${i}">Prendre</button>` : ""}</div>`;
-    const cues = EX_CUES[exId] || EX_CUES[x.parent] || [], roles = x.prim.concat(x.sec).filter((m, k, a) => a.indexOf(m) === k && MUSCLE_INFO[m]);
+    const cues = EX_CUES[exId] || EX_CUES[x.parent] || x.cues || [], roles = x.prim.concat(x.sec).filter((m, k, a) => a.indexOf(m) === k && MUSCLE_INFO[m]);
     const [lo, hi] = repRange(exId);
     // 2 onglets en haut (option B, décidé avec Vuthy le 29/11) : « Exercice » (l'existant) / « Historique » (record, courbe, toutes les séances)
     const tb = S.exTab === "hist" ? "hist" : "ex";
@@ -370,7 +376,7 @@ function exMuscleSheet(exId, i) {
       <div class="segtabs" role="tablist">${[["ex", "Exercice"], ["hist", "Historique"]].map(([k, l]) => `<button role="tab" aria-selected="${k === tb}" class="${k === tb ? "on" : ""}" data-act="exTab" data-v="${k}">${l}</button>`).join("")}</div>
       <div class="extp ${tb === "hist" ? "on" : ""}" data-p="hist">${exHistHTML(exId, w ? w._id : null)}</div>
       <div class="extp ${tb === "ex" ? "on" : ""}" data-p="ex">
-      ${body3DHolderHTML("min(46vh, 420px)", true)}
+      ${body3DHolderHTML("min(46vh, 420px)", !animFor(exId).still)}
       <div class="exmus"><span class="xs mut">Ciblé</span>${x.focus.map(m => `<span class="mtag p">${mn(m)}</span>`).join("")}${also.length ? `<br><span class="xs mut">Aussi</span>${also.map(m => `<span class="mtag">${mn(m)}</span>`).join("")}` : ""}</div>
       ${groups.length ? `<h3>Variantes</h3><div class="chips">${groups.map(k => `<button class="chip ${k === cur ? "on" : ""}" data-act="exEq" data-v="${k}">${EQ_LABEL[k]}</button>`).join("")}</div>
         ${groups.map(k => `<div class="exvar ${k === cur ? "on" : ""}" data-eq="${k}">${vs.filter(v => v.eq === k).map(row).join("")}</div>`).join("")}

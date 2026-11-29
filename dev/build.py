@@ -22,7 +22,7 @@ src='src/'
 css=open(src+'style.css').read()
 if os.path.exists(src+'theme.css'): css+='\n'+open(src+'theme.css').read()  # design system 2 (inactif sans <html data-ds>)
 plat=['platform_pwa.js','spotify.js'] if target=='pwa' else ['platform_claude.js']
-js='\n'.join(open(src+f).read() for f in ['phone.js','data.js','coachdata.js','core.js','dishimg.js',*plat,'scene3d.js','body3d.js','anim.js','scanner.js','ui.js','fridge.js','nutrition.js','nutri2.js','recipes.js','cuisine2.js','extras.js','energy.js','program.js','photos.js','bilan.js','fatigue.js','actions.js','theme.js'])
+js='\n'.join(open(src+f).read() for f in ['phone.js','data.js','exlib.js','coachdata.js','core.js','dishimg.js',*plat,'scene3d.js','body3d.js','anim.js','scanner.js','ui.js','fridge.js','nutrition.js','nutri2.js','recipes.js','cuisine2.js','extras.js','energy.js','program.js','photos.js','bilan.js','fatigue.js','actions.js','theme.js'])
 logo=base64.b64encode(open('brand/logo-180.png','rb').read()).decode()
 if target=='pwa':
   cfg=json.load(open('pwa_config.json')) if os.path.exists('pwa_config.json') else {"url":"","anon":""}
@@ -57,6 +57,9 @@ if target=='pwa':
   for f in ['three.min.js','OrbitControls.js','chart.umd.min.js','zxing.min.js']: shutil.copy('vendor/'+f, d+'/vendor/'+f)
   os.makedirs(d+'/anatomy',exist_ok=True)
   for f in ['body2.json','body2.bin','LICENSE.txt']: shutil.copy('anatomy/'+f, d+'/anatomy/'+f)
+  # vignettes des exercices (192 px, free-exercise-db, domaine public) : mêmes fichiers que l'app iPhone
+  th='../mobile/assets/exthumbs'
+  if os.path.isdir(th): shutil.copytree(th, d+'/exthumbs', dirs_exist_ok=True)
   from PIL import Image
   im=Image.open('brand/logo-1024.png').convert('RGBA')
   for s in [180,192,512]: im.resize((s,s),Image.LANCZOS).save(f'{d}/icons/icon-{s}.png')
@@ -70,9 +73,12 @@ if target=='pwa':
   open(d+'/sw.js','w').write(f'''const C = "muscu-{ver}";
 const FILES = {json.dumps(files)};
 self.addEventListener("install", e => {{ e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, {{ cache: "reload" }})))).then(() => self.skipWaiting())); }});
-self.addEventListener("activate", e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && !k.startsWith("muscu-anatomy")).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});
+self.addEventListener("activate", e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && !k.startsWith("muscu-anatomy") && !k.startsWith("muscu-photos")).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});
 self.addEventListener("fetch", e => {{
   const u = new URL(e.request.url);
+  // photos des exercices (free-exercise-db) et vignettes : gardées une fois vues, dans un cache qui survit aux mises à jour (30/11)
+  if (e.request.method === "GET" && (u.href.startsWith("https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db") || (u.origin === location.origin && u.pathname.includes("/exthumbs/")))) {{
+    e.respondWith(caches.open("muscu-photos-1").then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => {{ if (r.ok || r.type === "opaque") c.put(e.request, r.clone()); return r; }})))); return; }}
   if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.endsWith("version.json")) return; // Supabase, IA, Open Food Facts : réseau direct
   if (e.request.mode === "navigate") {{ e.respondWith(fetch(e.request, {{ cache: "no-store" }}).then(r => {{ const cp = r.clone(); caches.open(C).then(c => c.put("index.html", cp)); return r; }}).catch(() => caches.match("index.html"))); return; }}
   // modèle anatomique (2 Mo) : cache séparé qui survit aux mises à jour de l'app

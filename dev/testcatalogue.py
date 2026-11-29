@@ -1,0 +1,72 @@
+# Catalogue d'exercices (bloc « Exercices », livraison 1, décidé avec Vuthy le 29-30/11) : les 768 exercices de
+# free-exercise-db ajoutés à EX (noms FR, muscles de l'app), mannequin immobile s'il n'y a pas de mouvement connu,
+# 🎬 et vignettes dans la liste d'ajout, photos et consignes dans la fiche, volume compté.
+# Lancer depuis dev/ après build.py --local : python3 testcatalogue.py
+import asyncio, json, subprocess, os, time
+from playwright.async_api import async_playwright
+D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8811")); SH = f"{D}/shots/catalogue/"; os.makedirs(SH, exist_ok=True)
+CHROME = os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None)
+RES = {"ok": 0, "bad": []}
+def check(name, cond, info=""):
+  print(("OK   " if cond else "FAIL ") + name + (f"  ({info})" if info != "" else ""))
+  if cond: RES["ok"] += 1
+  else: RES["bad"].append(name)
+async def main():
+  srv = subprocess.Popen(["python3", "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+  try:
+    async with async_playwright() as p:
+      b = await p.chromium.launch(executable_path=CHROME)
+      for dark in (False, True):
+        pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        async def J(x):
+          try: return json.loads(await pg.evaluate(f"JSON.stringify({x})"))
+          except Exception as e: return f"ERREUR {str(e)[:80]}"
+        await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+        if dark: await pg.evaluate("document.documentElement.classList.add('dark')")
+        if not dark:
+          # 1) données
+          bc = await J("getEx('f_Barbell_Curl')")
+          check("Curl barre (f_Barbell_Curl) chargé, nom FR, marqué catalogue", bc.get("name") == "Curl barre" and bc.get("lib") is True and bc.get("en") == "Barbell Curl", bc.get("name"))
+          check("768 exercices f_ dans EX", await J("Object.keys(EX).filter(k => k.startsWith('f_')).length") == 768)
+          check("nos 44 exercices toujours là, inchangés", await J("['lat_raise_cable','bench_press','squat'].map(k => EX[k].name)") == ["Élévation latérale unilatérale – poulie basse (cuff)", "Développé couché barre", "Squat barre"])
+          check("muscles reliés aux nôtres + catégorie", await J("[getEx('f_Barbell_Curl').prim, getEx('f_Barbell_Curl').cat, getEx('f_Plank').cat, getEx('f_Hamstring_Stretch').cat]") == [["biceps_long", "biceps_short"], "Biceps", "Abdos", "Étirements"])
+          check("doublon fusionné : la photo de « Side Lateral Raise » reste à notre exercice", await J("!EX.f_Side_Lateral_Raise && EX_EN.lat_raise_db.includes('Side Lateral Raise')"))
+          # 2) mannequin : immobile si aucun mouvement connu (plus de mouvement deviné d'après le muscle)
+          check("mannequin immobile pour la planche", await J("animFor('f_Plank') === PATTERNS.still"))
+          check("mannequin d'un exercice perso sans modèle : immobile", await J("(() => { const d = clone(Store.get('program', {})); d.customEx = { c_t: { id: 'c_t', name: 'Test', cat: 'Mes exercices', prim: ['biceps_long'], sec: [], focus: ['biceps_long'] } }; Store.set('program', d); return animFor('c_t') === PATTERNS.still; })()"))
+          check("nos mouvements inchangés", await J("animFor('lat_raise_cable') === PATTERNS.latRaiseCable && animFor('hammer_rope') === PATTERNS.hammer"))
+          check("🎬 : nos exercices, leurs variantes ; pas la base", await J("[hasAnim('lat_raise_db'), hasAnim('v_hammer_rope_curl_marteau_halteres'), hasAnim('f_Plank')]") == [True, True, False])
+          # 3) volume : une séance avec un exercice de la base compte pour les biceps
+          await pg.evaluate("Store.set('w-t1', { live: false, name: 'Bras', start: Date.now() - 3600e3, end: Date.now(), warm: {}, notes: '', ex: [{ id: 'f_Barbell_Curl', sets: [{ w: 30, r: 8, rir: 1, wu: false }, { w: 30, r: 8, rir: 1, wu: false }] }] })")
+          check("volume Biceps compté (2 séries)", await J("weeklyVolume().Biceps") == 2)
+          # 4) liste d'ajout (transitoire, remplacée en livraison 2) : vignettes en lazy, 🎬, pas d'image cassée
+          await pg.evaluate("S.tab = 'workout'; render()"); await pg.wait_for_timeout(200)
+          await pg.evaluate("startWorkout ? startWorkout('Bras') : null") if await J("typeof startWorkout === 'function'") else None
+          await pg.evaluate("S.exQ = ''; openSheet(exPickerSheet('add'))"); await pg.wait_for_timeout(300)
+          row = pg.locator("#exList .entry[data-v='f_Barbell_Curl']")
+          check("ligne « Curl barre » avec vignette lazy du site", await row.locator("img[loading=lazy]").get_attribute("src") == "exthumbs/Barbell_Curl.jpg")
+          check("🎬 sur « Élévation latérale haltères »", "🎬" in await pg.locator("#exList .entry[data-v='lat_raise_db']").inner_text())
+          check("pas de 🎬 sur « Curl barre »", "🎬" not in await row.inner_text())
+          noimg = await J("EX_LIB.filter(a => !getEx('f_' + a[0]).img || !EX_LIB).length")
+          check("aucune ligne sans photo n'a de balise img", await pg.locator("#exList .entry[data-v='f_Bodyweight_Squat'] img").count() == (1 if await J("!!getEx('f_Bodyweight_Squat').img") else 0), noimg)
+          check("aucune grande photo dans la liste", await pg.locator("#exList img[src*='free-exercise-db']").count() == 0)
+          await pg.screenshot(path=SH + "liste.png")
+        else:
+          await pg.evaluate("S.tab = 'workout'; render(); S.exQ = 'curl'; openSheet(exPickerSheet('add'))"); await pg.wait_for_timeout(400)
+          await pg.screenshot(path=SH + "liste_sombre.png")
+        # 5) fiche d'un exercice de la base : 2 photos, consignes s'il y en a
+        await pg.evaluate("closeSheet && closeSheet(); openSheet(exMuscleSheet('f_Barbell_Curl'))"); await pg.wait_for_timeout(500)
+        sh = pg.locator("#sheet")
+        check(("[sombre] " if dark else "") + "fiche : titre « Curl barre »", "Curl barre" in await sh.locator("h2").first.inner_text())
+        check(("[sombre] " if dark else "") + "fiche : 2 photos début/fin", await sh.locator("img[src*='Barbell_Curl/0.jpg'], img[src*='Barbell_Curl/1.jpg']").count() == 2)
+        check(("[sombre] " if dark else "") + "fiche : pas de boutons Pause / Lent sur un mannequin immobile", await sh.locator("[data-act=animSpeed]").count() == 0)
+        await pg.screenshot(path=SH + ("fiche_sombre.png" if dark else "fiche.png"))
+        check(("[sombre] " if dark else "") + "aucune erreur JS", not errs, errs[:3])
+        await pg.close()
+      await b.close()
+  finally:
+    srv.terminate()
+  print(f"\n{RES['ok']} OK, {len(RES['bad'])} échecs" + (f" : {RES['bad']}" if RES['bad'] else ""))
+  raise SystemExit(1 if RES["bad"] else 0)
+asyncio.run(main())

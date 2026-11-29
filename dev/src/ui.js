@@ -293,7 +293,8 @@ function exPickerSheet(mode, idx) {
     const cats = [...new Set(list.map(x => x.cat))];
     return `<div class="row between"><h2>${mode === "swap" ? "Choisir une variante" : "Ajouter un exercice"}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
       ${mode === "swap" ? "" : `<input placeholder="Rechercher…" value="${esc(S.exQ || "")}" data-input="exQ" autocomplete="off">`}
-      <div id="exList">${cats.map(c => `<h3 style="margin-top:12px">${esc(c)}</h3>` + list.filter(x => x.cat === c).map(x => `<div class="entry" data-act="pickEx" data-v="${x.id}" data-mode="${mode}" data-i="${idx ?? ""}"><div><div>${esc(x.name)}</div><div class="xs mut">${x.prim.map(m => MUSCLES[m]?.[0]).join(", ")}</div></div><div class="mut">+</div></div>`).join("")).join("")}</div>
+      <div id="exList">${cats.map(c => `<h3 style="margin-top:12px">${esc(c)}</h3>` + list.filter(x => x.cat === c).map(x => { const im = exImgOf(x.id);
+        return `<div class="entry" data-act="pickEx" data-v="${x.id}" data-mode="${mode}" data-i="${idx ?? ""}">${im ? `<div class="exvt"><img src="${exThumb(im)}" loading="lazy" alt="" onerror="this.parentNode.remove()"></div>` : ""}<div class="grow"><div>${esc(x.name)}${hasAnim(x.id) ? ` <span class="xs" title="mannequin animé">🎬</span>` : ""}</div><div class="xs mut">${x.prim.map(m => MUSCLES[m]?.[0]).join(", ")}</div></div><div class="mut">+</div></div>`; }).join("")).join("")}</div>
       ${mode === "swap" ? "" : `<h3 style="margin-top:14px">Exercice qui n'est pas dans la liste</h3><div class="row"><input id="newExName" placeholder="nom de l'exercice"><select id="newExMuscle" style="width:auto">${Object.entries(MUSCLES).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select></div><button class="small" style="margin-top:6px" data-act="createEx">Créer et ajouter</button>`}`;
   };
 }
