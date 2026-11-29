@@ -41,6 +41,8 @@ Pilule inchangée ; −15 s / +15 s = ce repos seulement ; durée de base par ex
 
 ### Charge conseillée (point 5, 29/11) — ✅ fait sur `sec/mobile` (non publié)
 Option B : même calcul (`suggestion()`, double progression, pré-remplissage inchangés) ; la phrase de 2 lignes devient une **pastille courte** « ▲ Objectif 12,5 kg × 6+ » / « Objectif 10 kg × 8 » / « Objectif 10 kg × 6-8 » / « Trouve une charge pour 6-8 reps » ; un tap (pastille ou « ? ») montre la raison en une phrase, fermée par défaut, 2e tap = refermée. App iPhone (`sug-pill.tsx`, textes `mobile/src/data/sug.ts`) et web (`core.js` `sugPill`, `program.js` `sugPillHTML`).
+- **Reps visées** (précision de Vuthy, 29/11) : la pastille suit la fourchette de chaque exercice (`repRange`, `program.ranges`), ex. 8-12 et dernière fois 10×12·12·12 → « ▲ Objectif 12,5 kg × 8+ ». Réglable dans l'onglet « Exercice » de la fiche **iPhone** (ligne « Reps visées » sous « Repos », roue 6-8 / 6-10 / 8-10 / 8-12 / 10-15 / 12-20) et **web** (en séance et hors séance, avec « Repos »). En la changeant, le kg / reps pré-rempli suit le nouveau conseil.
+- ⚠️ La fiche **native** ne s'ouvre que depuis une carte de séance : hors séance, l'app iPhone n'a pas encore d'entrée vers elle (la fiche web, via la Salle 3D, a les deux réglages). À décider avec Vuthy.
 
 ### Ce qui manque dans l'écran Séance de l'app iPhone (par rapport à l'app web)
 _Les 7 fonctions sont faites (29/11) ; reps visées, monter / retirer un exercice et la rotation à la main du corps 3D restent dans l'app web._

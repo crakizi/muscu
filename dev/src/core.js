@@ -130,6 +130,12 @@ const program = () => { const d = Store.get("program", {}); return d.only ? Obje
 const customEx = () => Store.get("program", {}).customEx || {};
 const getEx = id => EX[id] || customEx()[id] || { id, name: id, cat: "Autre", prim: [], sec: [], focus: [] };
 const repRange = id => (Store.get("program", {}).ranges || {})[id] || [6, 8];
+// « Reps visées » d'un exercice (fiche, en séance ou hors séance) : gardée dans le programme synchronisé (program.ranges)
+const REP_RANGES = [[6, 8], [6, 10], [8, 10], [8, 12], [10, 15], [12, 20]];
+function setRange(exId, lo, hi) {
+  lo = Math.round(+lo); hi = Math.round(+hi); if (!(lo >= 1 && hi > lo && hi <= 50)) return repRange(exId);
+  const doc = clone(Store.get("program", {})); doc.ranges = Object.assign({}, doc.ranges, { [exId]: [lo, hi] }); Store.set("program", doc); return [lo, hi];
+}
 function workouts() { return Store.ids("w-").map(k => Object.assign({ _id: k }, Store.get(k))).sort((a, b) => b.start - a.start); }
 const liveWorkout = () => workouts().find(w => w.live);
 const workSets = e => (e.sets || []).filter(s => !s.wu && s.r > 0);

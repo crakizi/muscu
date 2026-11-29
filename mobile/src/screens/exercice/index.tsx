@@ -11,6 +11,7 @@ import { BodyViewer } from '@/components/body-viewer';
 import { call, type ExSheet, useWebVersion, type Variant } from '@/data/bridge';
 import { HistoriqueView } from '@/screens/exercice/historique';
 import { RefusView } from '@/screens/exercice/refus';
+import { RangeRow } from '@/screens/exercice/reps';
 import { ReposRow } from '@/screens/exercice/repos';
 import { font, radius, space, type Tokens, useTokens } from '@/theme';
 
@@ -93,6 +94,7 @@ export function ExerciceSheet({ i }: { i: number }) {
       )}
 
       <ReposRow key={x.id} i={i} sec={x.rest} t={t} />
+      <RangeRow key={`rr-${x.id}`} i={i} rr={x.rr ?? [6, 8]} t={t} />
 
       <Pressable onPress={() => setHow(!how)} style={[s.block, s.howHead, { backgroundColor: t.page }]} accessibilityRole="button" accessibilityState={{ expanded: how }}>
         <Text style={[s.h, { color: t.text, marginBottom: 0 }]}>Bien le faire</Text>

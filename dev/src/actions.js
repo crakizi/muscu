@@ -308,7 +308,9 @@ document.addEventListener("change", ev => {
   if (el.dataset.act === "restBase") { const v = setRest(el.dataset.v, +el.value); toast(`Repos : ${fmtDur(v * 1000)} pour cet exercice`); return; }
   if (el.dataset.act === "barKg") { const v = el.value.trim().replace(",", "."); setBarKg(el.dataset.v, v === "" ? null : Math.max(0, parseFloat(v) || 0)); toast("Poids de la barre enregistré"); return; }
   if (el.dataset.act === "exNote") { const i = +el.dataset.i, v = el.value.trim(); updW(w => { if (w.ex[i]) { if (v) w.ex[i].note = v; else delete w.ex[i].note; } }); return; }
-  if (el.dataset.act === "range") { const [a, b] = el.value.split("-").map(Number); const doc = clone(Store.get("program", {})); doc.ranges = doc.ranges || {}; doc.ranges[el.dataset.v] = [a, b]; Store.set("program", doc); return; }
+  if (el.dataset.act === "range") { const [a, b] = el.value.split("-").map(Number), w = liveWorkout();
+    if (w) (w.ex || []).forEach((e, k) => { if (e.id === el.dataset.v) delete S.draft[k]; }); // kg / reps pré-remplis suivent la nouvelle fourchette
+    setRange(el.dataset.v, a, b); return; }
   if (el.dataset.act === "progEx") { S.progEx = el.value; render(); return; }
   if (el.dataset.act === "moodTrack") { const pr = clone(Store.get("profile", {})); pr.moodTrack = el.checked; Store.set("profile", pr); renderSheet(); return; }
   if (el.dataset.act === "gymGoto") { if (el.value) gymGoto(el.value); el.value = ""; return; }

@@ -19,7 +19,7 @@ export type LiveEx = {
 export type BarKind = 'barre' | 'ez' | 'smith';
 export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: string; desc: string; id: string | null; img: string | null; current: boolean };
 export type ExSheet = { i: number; id: string; name: string; desc: string; sets: number; cible: string[]; aussi: string[]; prim: string[]; sec: string[]; focus: string[];
-  pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string>; rest: number };
+  pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string>; rest: number; rr: [number, number] };
 export type SeanceVM = { programs: { name: string; n: number }[]; inc: number; live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
 export type Energy = { height: number; weight: number; ex1: number; ex2: number };
@@ -84,6 +84,11 @@ export const INJECT = `(function(){
   }
   // Minuteur de repos (copie de dev/src/extras.js, si l'app web en ligne est plus ancienne) : durée de base par exercice,
   // gros 2:30 / petits 1:45, gardée dans program.rest (synchronisé) ; anciennes durées copiées à part une fois, rien supprimé
+  // « Reps visées » d'un exercice, réglée dans la fiche (program.ranges, synchronisé) — même règle que core.js setRange
+  if (typeof setRange !== 'function') {
+    window.setRange = function(id, lo, hi){ lo = Math.round(+lo); hi = Math.round(+hi); if (!(lo >= 1 && hi > lo && hi <= 50)) return repRange(id);
+      var doc = clone(Store.get('program', {})); doc.ranges = Object.assign({}, doc.ranges || {}); doc.ranges[id] = [lo, hi]; Store.set('program', doc); return [lo, hi]; };
+  }
   if (typeof setRest !== 'function') {
     var GROS = ['squat', 'bench_press', 'rdl', 'leg_press', 'hack_squat', 'hip_thrust', 'pull_up', 'lat_pulldown_pron', 'row_neutral_close', 'row_pron_wide', 'incline_press_machine', 'chest_press', 'db_incline_press', 'shoulder_press', 'dips', 'bulgarian', 'lunges', 'db_row'];
     window.restBaseOf = function(id){ if (GROS.indexOf(id) >= 0) return 150; var x = getEx(id); return x && x.parent && GROS.indexOf(x.parent) >= 0 && !/pull-?over/i.test(x.name || '') ? 150 : 105; };
@@ -193,8 +198,9 @@ export const INJECT = `(function(){
         var mn = function(m){ return (MUSCLES[m] || [m])[0]; }, also = x.prim.filter(function(m){ return x.focus.indexOf(m) < 0; }).concat(x.sec);
         return { i: i, id: e.id, name: x.name, desc: x.desc || '', sets: (e.sets || []).length, cible: x.focus.map(mn), aussi: also.map(mn),
           prim: x.prim, sec: x.sec, focus: x.focus, pat: patOf(e.id), view: bodyBestView(x.prim),
-          imgs: im ? [exImg(im, 0), exImg(im, 1)] : [], cues: (EX_CUES[e.id] || EX_CUES[root] || []), variants: exVariants(e.id), eq: EQ_LABEL, rest: restDefault(e.id) }; },
+          imgs: im ? [exImg(im, 0), exImg(im, 1)] : [], cues: (EX_CUES[e.id] || EX_CUES[root] || []), variants: exVariants(e.id), eq: EQ_LABEL, rest: restDefault(e.id), rr: repRange(e.id) }; },
       setRest: function(i, sec){ var w = liveWorkout(), e = w && w.ex[i]; return e ? setRest(e.id, sec) : null; },
+      setRange: function(i, lo, hi){ var w = liveWorkout(), e = w && w.ex[i]; return e ? setRange(e.id, lo, hi) : null; },
       // onglet « Historique » de la fiche : séances passées de cet exercice (séries de travail), plus récente d'abord ;
       // la séance en cours n'y est pas. Les calculs (record, courbe, ▲＝▼) sont faits dans src/data/history.ts.
       exHist: function(i){ var w = liveWorkout(), e = w && w.ex[i]; if (!e) return null;

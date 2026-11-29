@@ -15,8 +15,9 @@ SETUP = """(() => { const now = Date.now(), day = 864e5, doc = JSON.parse(JSON.s
   doc.ranges = Object.assign({}, doc.ranges, { lat_raise_cable: [6, 8], tri_oh_cable: [6, 8], hammer_rope: [6, 8], bayesian_curl: [6, 8] }); Store.set('program', doc);
   const S = l => l.map(([w, r], k) => ({ w, r, rir: 1, wu: false, t: k }));
   Store.set('w-' + (now - 3 * day), { live: false, name: 'Bras', start: now - 3 * day, end: now - 3 * day + 3600000, warm: {}, notes: '', ex: [
-    { id: 'lat_raise_cable', sets: S([[10, 8], [10, 8], [10, 8]]) }, { id: 'tri_oh_cable', sets: S([[10, 8], [10, 7], [10, 6]]) }, { id: 'hammer_rope', sets: S([[10, 6], [10, 5]]) }] });
-  Store.set('w-' + now, { live: true, name: 'Bras', start: now, warm: {}, notes: '', ex: ['lat_raise_cable', 'tri_oh_cable', 'hammer_rope', 'bayesian_curl'].map(id => ({ id, sets: [] })) });
+    { id: 'lat_raise_cable', sets: S([[10, 8], [10, 8], [10, 8]]) }, { id: 'tri_oh_cable', sets: S([[10, 8], [10, 7], [10, 6]]) }, { id: 'hammer_rope', sets: S([[10, 6], [10, 5]]) },
+    { id: 'cable_crunch', sets: S([[10, 12], [10, 12], [10, 12]]) }] });
+  Store.set('w-' + now, { live: true, name: 'Bras', start: now, warm: {}, notes: '', ex: ['lat_raise_cable', 'tri_oh_cable', 'hammer_rope', 'bayesian_curl', 'cable_crunch'].map(id => ({ id, sets: [] })) });
 })()"""
 async def main():
   srv = subprocess.Popen(["python3", "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
@@ -56,7 +57,32 @@ async def main():
       await pg.evaluate("document.documentElement.classList.add('dark')"); await pg.wait_for_timeout(200); await pg.screenshot(path=SH + "pastille_ouverte_sombre.png"); await pg.evaluate("document.documentElement.classList.remove('dark')")
       await pg.locator("#app .card:has(.sugpill)").first.locator(".sugpill").click(); await pg.wait_for_timeout(150)
       check("2e tap : la raison se referme", not await pg.locator("#app .card:has(.sugpill)").first.locator(".sugwhy").is_visible())
-      check("4 pastilles (une par exercice)", await pg.locator("#app .sugpill").count() == 4)
+      check("5 pastilles (une par exercice)", await pg.locator("#app .sugpill").count() == 5)
+      # 4) la pastille suit les « Reps visées » de CHAQUE exercice (exemple de Vuthy : 8-12, dernière fois 10×12·12·12)
+      c4 = pg.locator("#app .card:has(.sugpill)").nth(4)
+      check("avant : fourchette 6-8 → « ▲ Objectif 12,5 kg × 6+ »", (await c4.locator(".sugpill").inner_text()).startswith("▲ Objectif 12,5 kg × 6+"))
+      await pg.evaluate("ACT.exInfo({dataset:{v: 'cable_crunch', i: '4'}})"); await pg.wait_for_timeout(400)
+      sel = pg.locator(".sheet select[data-act=range]")
+      check("fiche en séance : « Reps visées » à côté de « Repos »", await sel.count() == 1 and await pg.locator(".sheet select[data-act=restBase]").count() == 1 and await sel.input_value() == "6-8")
+      check("les 6 fourchettes proposées", await sel.locator("option").all_inner_texts() == ["6-8", "6-10", "8-10", "8-12", "10-15", "12-20"])
+      await sel.select_option("8-12"); await pg.wait_for_timeout(250)
+      check("8-12 gardée dans le programme synchronisé", await J("Store.get('program').ranges.cable_crunch") == [8, 12])
+      await pg.evaluate("render()"); await pg.wait_for_timeout(150)
+      check("kg / reps pré-remplis suivent la nouvelle fourchette (12,5 × 8)", await J("[S.draft[4].w, S.draft[4].r]") == [12.5, 8], await J("S.draft[4]"))
+      await pg.evaluate("closeSheet()"); await pg.wait_for_timeout(300)
+      c4 = pg.locator("#app .card:has(.sugpill)").nth(4)
+      check("8-12, dernière fois 10×12·12·12 → « ▲ Objectif 12,5 kg × 8+ »", (await c4.locator(".sugpill").inner_text()).startswith("▲ Objectif 12,5 kg × 8+"), await c4.locator(".sugpill").inner_text())
+      check("et la raison suit : « … ont atteint 12 reps … on repart à 8. »", await J("sugPill(suggestion('cable_crunch', liveWorkout()._id)).why") == "Toutes tes séries à 10 kg ont atteint 12 reps : on monte d'un cran et on repart à 8.")
+      check("les autres exercices gardent leur fourchette", (await pg.locator("#app .card:has(.sugpill)").nth(0).locator(".sugpill").inner_text()).startswith("▲ Objectif 12,5 kg × 6+"))
+      await c4.scroll_into_view_if_needed(); await c4.screenshot(path=SH + "fourchette_8_12.png")
+      # 5) hors séance (fiche ouverte depuis la Salle 3D, bouton 🎬) : Repos et Reps visées réglables aussi
+      await pg.evaluate("Store.del(liveWorkout()._id); S.tab = 'workout'; render(); ACT.showMusc({dataset:{v: 'cable_crunch'}})"); await pg.wait_for_timeout(400)
+      sel = pg.locator(".sheet select[data-act=range]")
+      check("fiche hors séance : « Repos » et « Reps visées » présents", await sel.count() == 1 and await pg.locator(".sheet select[data-act=restBase]").count() == 1 and await sel.input_value() == "8-12")
+      check("hors séance : pas de boutons de séance (Pas envie, Retirer)", await pg.locator(".sheet [data-act=exDrop]").count() == 0)
+      await sel.select_option("10-15"); await pg.wait_for_timeout(250)
+      check("hors séance : 10-15 gardée", await J("repRange('cable_crunch')") == [10, 15])
+      await sel.scroll_into_view_if_needed(); await pg.wait_for_timeout(150); await pg.screenshot(path=SH + "fiche_hors_seance.png")
       check("aucune erreur JS", not errs, errs[:2])
       await b.close()
   finally:
