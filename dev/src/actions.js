@@ -299,6 +299,7 @@ document.addEventListener("change", ev => {
   if (el.dataset.file === "pose") { onPoseFile(el.dataset.v, el.files?.[0]); el.value = ""; return; }
   if (el.dataset.file) { if (el.dataset.file === "prodphotos") onProductPhotos([...(el.files || [])].slice(0, 3)); else if (el.dataset.file === "fridgephotos") onFridgePhotos([...(el.files || [])].slice(0, 3)); else onFile(el.dataset.file, el.files?.[0]); el.value = ""; return; }
   if (el.dataset.act === "varKeep") { S.varKeep = el.checked; const h = el.closest("label")?.nextElementSibling; if (h) h.textContent = el.checked ? "Ton programme sera modifié." : "Seulement pour aujourd'hui."; return; }
+  if (el.dataset.act === "restBase") { const v = setRest(el.dataset.v, +el.value); toast(`Repos : ${fmtDur(v * 1000)} pour cet exercice`); return; }
   if (el.dataset.act === "barKg") { const v = el.value.trim().replace(",", "."); setBarKg(el.dataset.v, v === "" ? null : Math.max(0, parseFloat(v) || 0)); toast("Poids de la barre enregistré"); return; }
   if (el.dataset.act === "exNote") { const i = +el.dataset.i, v = el.value.trim(); updW(w => { if (w.ex[i]) { if (v) w.ex[i].note = v; else delete w.ex[i].note; } }); return; }
   if (el.dataset.act === "range") { const [a, b] = el.value.split("-").map(Number); const doc = clone(Store.get("program", {})); doc.ranges = doc.ranges || {}; doc.ranges[el.dataset.v] = [a, b]; Store.set("program", doc); return; }
@@ -337,4 +338,4 @@ Object.assign(ACT, DISH_ACT, PLATFORM_ACT, RECIPE_ACT, BODY_ACT, PROG_ACT, NUT_A
 ACT_PICK_MACHINE = id => openSheet(machineSheet(id));
 ACT_PICK_FRIDGE = id => openSheet(fridgeItemSheet(id));
 Store.on(() => { render(); if (liveWorkout()) scheduleTimer(); wakeSync(); });
-if ((typeof IS_SP_REDIRECT === "undefined" || !IS_SP_REDIRECT) && !(typeof phoneBoot === "function" && phoneBoot())) { render(); Store.init(); if (typeof spBoot === "function") spBoot(); } // phoneBoot : format téléphone sur grand écran (phone.js)
+if ((typeof IS_SP_REDIRECT === "undefined" || !IS_SP_REDIRECT) && !(typeof phoneBoot === "function" && phoneBoot())) { render(); Store.init(); restArchiveOld(); if (typeof spBoot === "function") spBoot(); } // phoneBoot : format téléphone sur grand écran (phone.js)

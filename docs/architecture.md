@@ -34,7 +34,7 @@ Ordre des modèles Gemini : 3.8-flash → 3.5-flash → 3.5-flash-lite → flash
 | `data.js` | Commun | Base d'aliments et d'exercices, portions |
 | `ui.js` | Commun / Design | Rendu, navigation, thème, écrans principaux (Aujourd'hui, Séance, Progrès, Profil) |
 | `actions.js` | Commun | Actions des boutons (`data-act`), IA, minuteurs |
-| `extras.js` | Muscu | Minuteur de repos, calculateur de disques (`barOf` : barre / ez / smith d'après l'exercice et sa photo ; `barKg` / `setBarKg` : poids des barres dans `profile.bars`, Smith sans défaut ; `plateHTML` : barre dessinée), divers |
+| `extras.js` | Muscu | Minuteur de repos (`restDefault` : durée de base par exercice dans `program.rest`, sinon gros 150 s / petits 105 s via `COMPOUND` + `restClass` ; `setRest` ; ±15 s = repos en cours seulement ; `restArchiveOld` copie l'ancien `localStorage.muscu_rest` dans un document `rest-old-…`, une fois par appareil, après `Store.init`), calculateur de disques (`barOf` : barre / ez / smith d'après l'exercice et sa photo ; `barKg` / `setBarKg` : poids des barres dans `profile.bars`, Smith sans défaut ; `plateHTML` : barre dessinée), divers |
 | `energy.js` | Muscu | Calories par série (Scott 2014) |
 | `nutrition.js` | Nutrition | Ajustement hebdo, plan de repas, idées, besoins (ancienne `viewKitchen` remplacée par `cuisine2.js`) |
 | `nutri2.js` | Nutrition | Type de jour, objectifs selon le jour, anneaux, objectif par repas, portion auto, ajout rapide, poids tendance |

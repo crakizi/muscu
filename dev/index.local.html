@@ -3616,16 +3616,35 @@ const CZ_ACT = {
 Object.assign(RECIPE_ACT, CZ_ACT);
 
 // ===================== MINUTEUR DE REPOS + ÉCRAN ALLUMÉ =====================
-// Après chaque série validée : compte à rebours flottant (durée selon l'exercice, réglable et mémorisée),
-// vibration + bip à la fin. Pendant une séance, l'écran reste allumé (Wake Lock).
-const COMPOUND = new Set(["squat", "bench_press", "rdl", "leg_press", "hack_squat", "hip_thrust", "pull_up", "lat_pulldown_pron", "row_neutral_close", "row_pron_wide", "incline_press_machine", "chest_press", "db_incline_press", "shoulder_press", "dips", "bulgarian", "db_row"]);
+// Après chaque série validée : compte à rebours flottant, vibration + bip à la fin. Pendant une séance, l'écran reste allumé (Wake Lock).
+// Décidé avec Vuthy le 29/11 : une durée de BASE par exercice (gros 2 min 30, petits 1 min 45, échauffement 1 min), réglable dans la
+// fiche exercice et gardée dans les données synchronisées (program.rest) ; −15 s / +15 s ne valent que pour le repos en cours.
+const COMPOUND = new Set(["squat", "bench_press", "rdl", "leg_press", "hack_squat", "hip_thrust", "pull_up", "lat_pulldown_pron", "row_neutral_close", "row_pron_wide", "incline_press_machine", "chest_press", "db_incline_press", "shoulder_press", "dips", "bulgarian", "lunges", "db_row"]);
+const REST_BASE = { gros: 150, petit: 105 };
 const REST = { end: 0, total: 0, exId: null, iv: null };
-function restDefault(exId) {
-  try { const m = JSON.parse(localStorage.getItem("muscu_rest") || "{}"); if (m[exId]) return m[exId]; } catch (e) {}
-  return 150; // 2 min 30 pour tous les exercices (Vuthy précisera plus tard exercice par exercice)
+// gros (polyarticulaire) ou petit (isolation) ; une variante créée suit son exercice d'origine, sauf le pull-over (isolation)
+function restClass(exId) {
+  if (COMPOUND.has(exId)) return "gros";
+  const x = getEx(exId); if (x && x.parent && COMPOUND.has(x.parent) && !/pull-?over/i.test(x.name || "")) return "gros";
+  return "petit";
 }
-try { if (!localStorage.getItem("muscu_rest_v2")) { localStorage.removeItem("muscu_rest"); localStorage.setItem("muscu_rest_v2", "1"); } } catch (e) {}
-function restSave(exId, sec) { try { const m = JSON.parse(localStorage.getItem("muscu_rest") || "{}"); m[exId] = sec; localStorage.setItem("muscu_rest", JSON.stringify(m)); } catch (e) {} }
+const restBaseOf = exId => REST_BASE[restClass(exId)];
+function restDefault(exId) { const v = (Store.get("program", {}).rest || {})[exId]; return v > 0 ? v : restBaseOf(exId); }
+// durée de base choisie dans la fiche : de 0:30 à 5:00, par pas de 15 s
+function setRest(exId, sec) {
+  const v = Math.min(300, Math.max(30, Math.round((+sec || 0) / 15) * 15)); const doc = clone(Store.get("program", {}));
+  doc.rest = Object.assign({}, doc.rest || {}, { [exId]: v }); Store.set("program", doc); return v;
+}
+// Reprise douce des anciennes durées (localStorage « muscu_rest », non synchronisé, venues des ±15 s) : copiées UNE fois par appareil
+// dans un document synchronisé à part (« rest-old-… »), sans servir de base (choix de Vuthy : nouvelles durées de départ). Rien n'est supprimé.
+function restArchiveOld() {
+  try {
+    if (localStorage.getItem("muscu_rest_v3")) return; const m = JSON.parse(localStorage.getItem("muscu_rest") || "{}");
+    if (Object.keys(m).length) Store.set("rest-old-" + Date.now(), { at: Date.now(), from: navigator.userAgent.slice(0, 80), values: m });
+    localStorage.setItem("muscu_rest_v3", "1");
+  } catch (e) {}
+}
+// (appelée juste après Store.init, à la fin de actions.js : avant, le Store n'a pas encore lu les données)
 function restStart(exId, warmup) {
   const sec = warmup ? 60 : restDefault(exId);
   REST.exId = exId; REST.total = sec; REST.end = Date.now() + sec * 1000; REST.done = false; restTick();
@@ -3644,7 +3663,7 @@ function restTick() {
   if (!el) { el = document.createElement("div"); el.id = "restBar"; el.className = "restbar"; document.body.appendChild(el);
     el.addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (!b) return; const k = b.dataset.r;
       if (k === "x") return restStop();
-      const d = +k; REST.end += d * 1000; REST.total = Math.max(15, REST.total + d); if (REST.exId) restSave(REST.exId, Math.max(15, Math.round((restDefault(REST.exId) + d) / 15) * 15)); restTick(); }); }
+      const d = +k; REST.end += d * 1000; REST.total = Math.max(15, REST.total + d); restTick(); }); } // ±15 s : seulement ce repos
   const left = Math.max(0, Math.round((REST.end - Date.now()) / 1000));
   if (left === 0 && !REST.done) { REST.done = true; restBeep(); setTimeout(restStop, 4000); }
   const pct = REST.total ? Math.min(100, 100 * (1 - left / REST.total)) : 100;
@@ -4194,6 +4213,7 @@ function exMuscleSheet(exId, i) {
         ${cues.length ? `<ol class="sm">${cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol>` : ""}${x.note ? `<div class="reco sm">${esc(x.note)}</div>` : ""}
         ${roles.map(m => `<p class="xs" style="margin:4px 0"><b>${mn(m)}</b> — ${esc(MUSCLE_INFO[m])}</p>`).join("")}${img ? `<p class="xs mut">Photos : free-exercise-db (domaine public).</p>` : ""}</details>
       ${live ? `<div class="exacts"><label class="xs mut">Note (revient à la prochaine séance)<input data-act="exNote" data-i="${i}" maxlength="80" placeholder="ex. siège cran 4, prise neutre" value="${esc(w.ex[i].note || lastNote(exId, w._id))}"></label></div>` : ""}
+      ${live ? `<div class="exacts"><label class="xs mut">Repos après chaque série <select data-act="restBase" data-v="${exId}">${Array.from({ length: 19 }, (_, k) => 30 + k * 15).map(v => `<option value="${v}" ${v === restDefault(exId) ? "selected" : ""}>${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}</option>`).join("")}</select></label></div>` : ""}
       ${live ? `<div class="exacts"><label class="xs mut">Reps visées <select data-act="range" data-v="${exId}">${[[6, 8], [6, 10], [8, 10], [8, 12], [10, 15], [12, 20]].map(([a, b]) => `<option value="${a}-${b}" ${a === lo && b === hi ? "selected" : ""}>${a}-${b}</option>`).join("")}</select></label>
         <div class="row" style="gap:6px"><button class="ghost small" data-act="refuse" data-i="${i}">🚫 Pas envie</button>${i > 0 ? `<button class="ghost small" data-act="exMove" data-i="${i}">↑ Monter</button>` : ""}<button class="ghost small dangertxt" data-act="exDrop" data-i="${i}">Retirer</button></div></div>` : ""}`;
   };
@@ -4793,6 +4813,7 @@ document.addEventListener("change", ev => {
   if (el.dataset.file === "pose") { onPoseFile(el.dataset.v, el.files?.[0]); el.value = ""; return; }
   if (el.dataset.file) { if (el.dataset.file === "prodphotos") onProductPhotos([...(el.files || [])].slice(0, 3)); else if (el.dataset.file === "fridgephotos") onFridgePhotos([...(el.files || [])].slice(0, 3)); else onFile(el.dataset.file, el.files?.[0]); el.value = ""; return; }
   if (el.dataset.act === "varKeep") { S.varKeep = el.checked; const h = el.closest("label")?.nextElementSibling; if (h) h.textContent = el.checked ? "Ton programme sera modifié." : "Seulement pour aujourd'hui."; return; }
+  if (el.dataset.act === "restBase") { const v = setRest(el.dataset.v, +el.value); toast(`Repos : ${fmtDur(v * 1000)} pour cet exercice`); return; }
   if (el.dataset.act === "barKg") { const v = el.value.trim().replace(",", "."); setBarKg(el.dataset.v, v === "" ? null : Math.max(0, parseFloat(v) || 0)); toast("Poids de la barre enregistré"); return; }
   if (el.dataset.act === "exNote") { const i = +el.dataset.i, v = el.value.trim(); updW(w => { if (w.ex[i]) { if (v) w.ex[i].note = v; else delete w.ex[i].note; } }); return; }
   if (el.dataset.act === "range") { const [a, b] = el.value.split("-").map(Number); const doc = clone(Store.get("program", {})); doc.ranges = doc.ranges || {}; doc.ranges[el.dataset.v] = [a, b]; Store.set("program", doc); return; }
@@ -4831,7 +4852,7 @@ Object.assign(ACT, DISH_ACT, PLATFORM_ACT, RECIPE_ACT, BODY_ACT, PROG_ACT, NUT_A
 ACT_PICK_MACHINE = id => openSheet(machineSheet(id));
 ACT_PICK_FRIDGE = id => openSheet(fridgeItemSheet(id));
 Store.on(() => { render(); if (liveWorkout()) scheduleTimer(); wakeSync(); });
-if ((typeof IS_SP_REDIRECT === "undefined" || !IS_SP_REDIRECT) && !(typeof phoneBoot === "function" && phoneBoot())) { render(); Store.init(); if (typeof spBoot === "function") spBoot(); } // phoneBoot : format téléphone sur grand écran (phone.js)
+if ((typeof IS_SP_REDIRECT === "undefined" || !IS_SP_REDIRECT) && !(typeof phoneBoot === "function" && phoneBoot())) { render(); Store.init(); restArchiveOld(); if (typeof spBoot === "function") spBoot(); } // phoneBoot : format téléphone sur grand écran (phone.js)
 
 // ===================== DESIGN SYSTEM 2 (section Design) =====================
 // ACTIF par défaut (choix de Vuthy du 26-27/11 : Black Cherry, style C, neutre + accents, accueil).

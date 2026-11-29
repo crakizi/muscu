@@ -2,6 +2,14 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 29/11/2026 — Minuteur de repos : durée de base par exercice dans la fiche, ±15 s pour ce repos seulement (branche `sec/mobile`, non publié)
+- Demande de Vuthy (point 2, décidé avec lui le 29/11). Pilule de repos **inchangée** (design, position, −15 s / +15 s / fermer, fin en vert).
+- **Changé** : −15 s / +15 s ne modifient plus la durée mémorisée de l'exercice (retiré : `act('rest')` dans `rest.ts`, `restSave` dans la pilule web).
+- **Durée de base** réglable dans la **fiche exercice** : ligne « Repos 1:45 » ; un tap ouvre une **roue iOS** (`@expo/ui` Picker style roue, 0:30 → 5:00 par 15 s). Web : même choix dans la fiche « ⋯ » (« Repos après chaque série »), sinon le web n'aurait plus aucun moyen de la régler.
+- **Durées de départ** (`restDefault`) : gros 2:30, petits 1:45, échauffement 1:00. Liste `COMPOUND` vérifiée : **Fentes ajoutées**. Variantes = classe de leur exercice d'origine, sauf le pull-over (petit). Liste montrée à Vuthy.
+- **Fiabilité** : durées de base dans `program.rest` (synchronisé Supabase) au lieu de `localStorage.muscu_rest`. **Reprise douce** (choix de Vuthy : « Nouvelles durées ») : les anciennes valeurs (venues des ±15 s) sont copiées une fois par appareil dans un document synchronisé à part `rest-old-<date>`, sans servir de base ; `muscu_rest` n'est pas effacé. Copie faite **après** `Store.init` (sinon risque d'écraser les données). Supprimée au passage : la ligne qui effaçait `muscu_rest` sur un appareil sans le drapeau `muscu_rest_v2`. Copie du moteur dans le pont pour l'app web en ligne (plus ancienne).
+- Tests : `testrepos.py` 17/17 ; simulateur iPhone (roue clair/sombre, valeur enregistrée dans `program.rest`, pilule démarrée à 1:45, +15 s → ce repos seulement). Corrigé en testant : la roue se refermait après chaque choix. Capture `mobile/shots/9-repos.png`.
+
 ## 29/11/2026 — Refus d'exercice 🚫 dans l'app iPhone ; règle des séries et « Exercices écartés » (branche `sec/mobile`, non publié)
 - Idée de départ de Vuthy (V1.5). Conception `docs/superpowers/specs/2026-11-29-refus-exercice-design.md`.
 - **Décidé avec Vuthy** : (1) bouton « 🚫 Pas envie » en bas de la fiche iPhone, qui affiche la liste des remplaçants à la place de la fiche (« ‹ Retour ») ; (2) **même règle que les variantes** pour les séries déjà faites, dans les deux apps (le web les déplaçait vers le nouvel exercice : corrigé) ; (3) « **Exercices écartés** » dans Profil → Séance (web) avec « Remettre ».

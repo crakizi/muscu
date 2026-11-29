@@ -8,6 +8,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, useC
 import { BodyViewer } from '@/components/body-viewer';
 import { call, type ExSheet, useWebVersion, type Variant } from '@/data/bridge';
 import { RefusView } from '@/screens/exercice/refus';
+import { ReposRow } from '@/screens/exercice/repos';
 import { font, radius, space, type Tokens, useTokens } from '@/theme';
 
 const EQ_ORDER: Variant['eq'][] = ['libre', 'machine', 'poulie'];
@@ -81,6 +82,8 @@ export function ExerciceSheet({ i }: { i: number }) {
           <Text style={[s.keepHint, { color: t.muted }]}>{keep ? 'Ton programme sera modifié.' : 'Seulement pour aujourd’hui.'}</Text>
         </View>
       )}
+
+      <ReposRow key={x.id} i={i} sec={x.rest} t={t} />
 
       <Pressable onPress={() => setHow(!how)} style={[s.block, s.howHead, { backgroundColor: t.page }]} accessibilityRole="button" accessibilityState={{ expanded: how }}>
         <Text style={[s.h, { color: t.text, marginBottom: 0 }]}>Bien le faire</Text>

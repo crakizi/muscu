@@ -1,14 +1,33 @@
 // ===================== MINUTEUR DE REPOS + ÉCRAN ALLUMÉ =====================
-// Après chaque série validée : compte à rebours flottant (durée selon l'exercice, réglable et mémorisée),
-// vibration + bip à la fin. Pendant une séance, l'écran reste allumé (Wake Lock).
-const COMPOUND = new Set(["squat", "bench_press", "rdl", "leg_press", "hack_squat", "hip_thrust", "pull_up", "lat_pulldown_pron", "row_neutral_close", "row_pron_wide", "incline_press_machine", "chest_press", "db_incline_press", "shoulder_press", "dips", "bulgarian", "db_row"]);
+// Après chaque série validée : compte à rebours flottant, vibration + bip à la fin. Pendant une séance, l'écran reste allumé (Wake Lock).
+// Décidé avec Vuthy le 29/11 : une durée de BASE par exercice (gros 2 min 30, petits 1 min 45, échauffement 1 min), réglable dans la
+// fiche exercice et gardée dans les données synchronisées (program.rest) ; −15 s / +15 s ne valent que pour le repos en cours.
+const COMPOUND = new Set(["squat", "bench_press", "rdl", "leg_press", "hack_squat", "hip_thrust", "pull_up", "lat_pulldown_pron", "row_neutral_close", "row_pron_wide", "incline_press_machine", "chest_press", "db_incline_press", "shoulder_press", "dips", "bulgarian", "lunges", "db_row"]);
+const REST_BASE = { gros: 150, petit: 105 };
 const REST = { end: 0, total: 0, exId: null, iv: null };
-function restDefault(exId) {
-  try { const m = JSON.parse(localStorage.getItem("muscu_rest") || "{}"); if (m[exId]) return m[exId]; } catch (e) {}
-  return 150; // 2 min 30 pour tous les exercices (Vuthy précisera plus tard exercice par exercice)
+// gros (polyarticulaire) ou petit (isolation) ; une variante créée suit son exercice d'origine, sauf le pull-over (isolation)
+function restClass(exId) {
+  if (COMPOUND.has(exId)) return "gros";
+  const x = getEx(exId); if (x && x.parent && COMPOUND.has(x.parent) && !/pull-?over/i.test(x.name || "")) return "gros";
+  return "petit";
 }
-try { if (!localStorage.getItem("muscu_rest_v2")) { localStorage.removeItem("muscu_rest"); localStorage.setItem("muscu_rest_v2", "1"); } } catch (e) {}
-function restSave(exId, sec) { try { const m = JSON.parse(localStorage.getItem("muscu_rest") || "{}"); m[exId] = sec; localStorage.setItem("muscu_rest", JSON.stringify(m)); } catch (e) {} }
+const restBaseOf = exId => REST_BASE[restClass(exId)];
+function restDefault(exId) { const v = (Store.get("program", {}).rest || {})[exId]; return v > 0 ? v : restBaseOf(exId); }
+// durée de base choisie dans la fiche : de 0:30 à 5:00, par pas de 15 s
+function setRest(exId, sec) {
+  const v = Math.min(300, Math.max(30, Math.round((+sec || 0) / 15) * 15)); const doc = clone(Store.get("program", {}));
+  doc.rest = Object.assign({}, doc.rest || {}, { [exId]: v }); Store.set("program", doc); return v;
+}
+// Reprise douce des anciennes durées (localStorage « muscu_rest », non synchronisé, venues des ±15 s) : copiées UNE fois par appareil
+// dans un document synchronisé à part (« rest-old-… »), sans servir de base (choix de Vuthy : nouvelles durées de départ). Rien n'est supprimé.
+function restArchiveOld() {
+  try {
+    if (localStorage.getItem("muscu_rest_v3")) return; const m = JSON.parse(localStorage.getItem("muscu_rest") || "{}");
+    if (Object.keys(m).length) Store.set("rest-old-" + Date.now(), { at: Date.now(), from: navigator.userAgent.slice(0, 80), values: m });
+    localStorage.setItem("muscu_rest_v3", "1");
+  } catch (e) {}
+}
+// (appelée juste après Store.init, à la fin de actions.js : avant, le Store n'a pas encore lu les données)
 function restStart(exId, warmup) {
   const sec = warmup ? 60 : restDefault(exId);
   REST.exId = exId; REST.total = sec; REST.end = Date.now() + sec * 1000; REST.done = false; restTick();
@@ -27,7 +46,7 @@ function restTick() {
   if (!el) { el = document.createElement("div"); el.id = "restBar"; el.className = "restbar"; document.body.appendChild(el);
     el.addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (!b) return; const k = b.dataset.r;
       if (k === "x") return restStop();
-      const d = +k; REST.end += d * 1000; REST.total = Math.max(15, REST.total + d); if (REST.exId) restSave(REST.exId, Math.max(15, Math.round((restDefault(REST.exId) + d) / 15) * 15)); restTick(); }); }
+      const d = +k; REST.end += d * 1000; REST.total = Math.max(15, REST.total + d); restTick(); }); } // ±15 s : seulement ce repos
   const left = Math.max(0, Math.round((REST.end - Date.now()) / 1000));
   if (left === 0 && !REST.done) { REST.done = true; restBeep(); setTimeout(restStop, 4000); }
   const pct = REST.total ? Math.min(100, 100 * (1 - left / REST.total)) : 100;

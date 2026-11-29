@@ -1,12 +1,10 @@
 // Minuteur de repos natif : vibration à la fin, notification si l'iPhone est verrouillé ou l'app en arrière-plan.
-// La durée par exercice reste celle de l'app web (réglable ±15 s, mémorisée pour l'exercice).
+// Durée de base par exercice : réglée dans la fiche exercice (moteur web, program.rest). −15 s / +15 s ne valent que pour ce repos (29/11).
 import * as Haptics from 'expo-haptics';
 import * as Notifications from 'expo-notifications';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
-import { act } from '@/data/bridge';
-
-const R = { end: 0, total: 0, exId: '', base: 0, notif: '' as string, buzzed: false };
+const R = { end: 0, total: 0, exId: '', notif: '' as string, buzzed: false };
 const listeners = new Set<() => void>();
 // instantané remplacé à chaque changement (compatible React Compiler, voir bridge.ts)
 let snap = { end: 0, total: 0 };
@@ -33,11 +31,10 @@ async function schedule() {
 }
 
 export const Rest = {
-  start(exId: string, sec: number) { R.exId = exId; R.base = sec; R.total = sec; R.end = Date.now() + sec * 1000; R.buzzed = false; emit(); schedule(); },
+  start(exId: string, sec: number) { R.exId = exId; R.total = sec; R.end = Date.now() + sec * 1000; R.buzzed = false; emit(); schedule(); },
   add(d: number) {
     if (!R.end) return;
-    R.end += d * 1000; R.total = Math.max(15, R.total + d);
-    if (R.exId) { const sec = Math.max(15, Math.round((R.base + d) / 15) * 15); R.base = sec; act('rest', { exId: R.exId, sec }); }
+    R.end += d * 1000; R.total = Math.max(15, R.total + d); // seulement ce repos : la durée de base de l'exercice ne change pas
     R.buzzed = false; emit(); schedule();
   },
   stop() { R.end = 0; emit(); schedule(); },

@@ -31,6 +31,9 @@ Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26
 | Point 1 de l'analyse du 28/11 : saisir une série en un geste | **Fait** (branche `sec/mobile`, app iPhone + app web, non publié) : repère « Série 2 · la dernière fois 80 × 8 », tap sur une série = corriger (Enregistrer / Supprimer / Annuler), note d'exercice qui revient, réglage Profil → Séance « Dernière fois = n'importe quelle séance / même routine ». Tests : saisie 12/12, Muscu 14/14, scénarios 76/77 (échec « Copier hier » connu, présent aussi avant), contrastes 0 sous le seuil |
 | Étape 4 : Accueil + barre d'onglets en natif | À faire |
 
+### Minuteur de repos (point 2, 29/11) — ✅ fait sur `sec/mobile` (non publié)
+Pilule inchangée ; −15 s / +15 s = ce repos seulement ; durée de base par exercice dans la fiche (ligne « Repos », roue 0:30 → 5:00) ; départ gros 2:30 / petits 1:45 / échauffement 1:00 ; gardée dans les données synchronisées (`program.rest`). Anciennes durées copiées à part (`rest-old-…`), pas utilisées (choix de Vuthy).
+
 ### Ce qui manque dans l'écran Séance de l'app iPhone (par rapport à l'app web)
 _Les 7 fonctions sont faites (29/11) ; reps visées, monter / retirer un exercice et la rotation à la main du corps 3D restent dans l'app web._
 Ces fonctions existent dans l'app web et font partie de l'identité de l'app (idées de départ de Vuthy, `.private/projet/mes-idees.md`, marquées ⚠️). Elles ne sont **pas retirées** : elles sont **à refaire** dans l'écran natif. Avant de les concevoir : questions à Vuthy (règle n°4 de `docs/regles.md`).

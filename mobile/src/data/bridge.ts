@@ -17,7 +17,7 @@ export type LiveEx = {
 export type BarKind = 'barre' | 'ez' | 'smith';
 export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: string; desc: string; id: string | null; img: string | null; current: boolean };
 export type ExSheet = { i: number; id: string; name: string; desc: string; sets: number; cible: string[]; aussi: string[]; prim: string[]; sec: string[]; focus: string[];
-  pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string> };
+  pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string>; rest: number };
 export type SeanceVM = { programs: { name: string; n: number }[]; inc: number; live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
 export type Energy = { height: number; weight: number; ex1: number; ex2: number };
@@ -80,6 +80,18 @@ export const INJECT = `(function(){
     window.dropEx = function(i, ban){ var w = liveWorkout(); if (!w || !w.ex[i]) return null; var old = w.ex[i].id, kept = (w.ex[i].sets || []).length > 0;
       updW(function(o){ if (kept) o.ex[i].done = true; else o.ex.splice(i, 1); }); if (ban) banEx(old); if (typeof S !== 'undefined') S.draft = {}; return { kept: kept }; };
   }
+  // Minuteur de repos (copie de dev/src/extras.js, si l'app web en ligne est plus ancienne) : durée de base par exercice,
+  // gros 2:30 / petits 1:45, gardée dans program.rest (synchronisé) ; anciennes durées copiées à part une fois, rien supprimé
+  if (typeof setRest !== 'function') {
+    var GROS = ['squat', 'bench_press', 'rdl', 'leg_press', 'hack_squat', 'hip_thrust', 'pull_up', 'lat_pulldown_pron', 'row_neutral_close', 'row_pron_wide', 'incline_press_machine', 'chest_press', 'db_incline_press', 'shoulder_press', 'dips', 'bulgarian', 'lunges', 'db_row'];
+    window.restBaseOf = function(id){ if (GROS.indexOf(id) >= 0) return 150; var x = getEx(id); return x && x.parent && GROS.indexOf(x.parent) >= 0 && !/pull-?over/i.test(x.name || '') ? 150 : 105; };
+    window.restDefault = function(id){ var v = (Store.get('program', {}).rest || {})[id]; return v > 0 ? v : restBaseOf(id); };
+    window.setRest = function(id, sec){ var v = Math.min(300, Math.max(30, Math.round((+sec || 0) / 15) * 15)), doc = clone(Store.get('program', {}));
+      doc.rest = Object.assign({}, doc.rest || {}); doc.rest[id] = v; Store.set('program', doc); return v; };
+    try { if (!localStorage.getItem('muscu_rest_v3')) { var m = JSON.parse(localStorage.getItem('muscu_rest') || '{}');
+      if (Object.keys(m).length) Store.set('rest-old-' + Date.now(), { at: Date.now(), from: navigator.userAgent.slice(0, 80), values: m });
+      localStorage.setItem('muscu_rest_v3', '1'); } } catch (e) {}
+  }
   var barInfo = function(id){ var k = barOf(id); return k ? { kind: k, kg: barKg(k) } : null; };
   // mouvement du mannequin : celui de l'exercice, sinon de l'exercice d'origine (variante créée)
   var patOf = function(id){ var x = getEx(id), k = EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]); if (k) return k;
@@ -126,7 +138,6 @@ export const INJECT = `(function(){
       else if (k === 'reopen') updW(function(w){ w.ex[a.i].done = false; });
       else if (k === 'finish') ACT.finishW();
       else if (k === 'cancel') { if (lw) Store.del(lw._id); }
-      else if (k === 'rest') restSave(a.exId, a.sec);
       else if (k === 'bar') setBarKg(a.kind, a.kg == null ? null : a.kg);
     },
     // appels avec réponse (promesse) : __mb.call(id, nom, [arguments]) → message { type: 'res', id, value | error }
@@ -176,7 +187,8 @@ export const INJECT = `(function(){
         var mn = function(m){ return (MUSCLES[m] || [m])[0]; }, also = x.prim.filter(function(m){ return x.focus.indexOf(m) < 0; }).concat(x.sec);
         return { i: i, id: e.id, name: x.name, desc: x.desc || '', sets: (e.sets || []).length, cible: x.focus.map(mn), aussi: also.map(mn),
           prim: x.prim, sec: x.sec, focus: x.focus, pat: patOf(e.id), view: bodyBestView(x.prim),
-          imgs: im ? [exImg(im, 0), exImg(im, 1)] : [], cues: (EX_CUES[e.id] || EX_CUES[root] || []), variants: exVariants(e.id), eq: EQ_LABEL }; },
+          imgs: im ? [exImg(im, 0), exImg(im, 1)] : [], cues: (EX_CUES[e.id] || EX_CUES[root] || []), variants: exVariants(e.id), eq: EQ_LABEL, rest: restDefault(e.id) }; },
+      setRest: function(i, sec){ var w = liveWorkout(), e = w && w.ex[i]; return e ? setRest(e.id, sec) : null; },
       takeVar: function(i, key, keep){ return takeVar(i, key, !!keep); }
     }
   };
@@ -254,7 +266,7 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
   else if (m.type === 'open' && m.screen === 'scanner') call<string>('today').then(k => router.push({ pathname: '/scanner', params: { k } })).catch(() => {});
 }
 
-export function act(k: 'start' | 'log' | 'del' | 'edit' | 'note' | 'done' | 'reopen' | 'finish' | 'cancel' | 'rest' | 'bar', a: Record<string, unknown> = {}) {
+export function act(k: 'start' | 'log' | 'del' | 'edit' | 'note' | 'done' | 'reopen' | 'finish' | 'cancel' | 'bar', a: Record<string, unknown> = {}) {
   web?.injectJavaScript(`try { window.__mb && window.__mb.act(${JSON.stringify(k)}, ${JSON.stringify(a)}); } catch (e) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'act-error', error: ${JSON.stringify(k)} + ' : ' + String(e) })); } true;`);
 }
 

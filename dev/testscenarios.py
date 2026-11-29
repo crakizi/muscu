@@ -180,7 +180,7 @@ async def main():
       check("série 1 de la dernière fois surlignée", await pg.locator(".card .exlast .nx").count() >= 1)
       await pg.fill("input[data-input=draft][data-i='0'][data-k=r]", "8"); await pg.click("button[data-act=dRir][data-i='0'][data-v='2']"); await pg.click("button[data-act=logSet][data-i='0']"); await pg.wait_for_timeout(300)
       check("record détecté (10×8)", "Nouveau record" in await toast())
-      check("minuteur de repos affiché (2:30)", await pg.locator("#restBar").count() == 1 and await pg.evaluate("REST.total") == 150)
+      check("minuteur de repos affiché (durée de base de l'exercice : 2:30 gros, 1:45 petit)", await pg.locator("#restBar").count() == 1 and await pg.evaluate("REST.total === restDefault(liveWorkout().ex[0].id) && [105, 150].includes(REST.total)"))
       s = await ev("liveWorkout().ex[0].sets[0]"); check("série enregistrée avec RIR", s["w"] == 10 and s["r"] == 8 and s["rir"] == 2, s)
       check("reps pré-remplies pour la série 2", await pg.input_value("input[data-input=draft][data-i='0'][data-k=r]") == "8")
       await pg.fill("input[data-input=draft][data-i='0'][data-k=r]", "7"); await pg.click("button[data-act=logSet][data-i='0']"); await pg.wait_for_timeout(250)
