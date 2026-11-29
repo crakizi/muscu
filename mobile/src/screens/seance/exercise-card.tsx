@@ -3,11 +3,12 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { act, type LiveEx } from '@/data/bridge';
 import { type Ghost, ghostCmp, ghostSummary } from '@/data/ghost';
 import { Rest } from '@/data/rest';
+import { BAR_LABEL, PlateBar } from '@/screens/seance/plate-bar';
 import { font, radius, space, type Tokens } from '@/theme';
 
 const e1rm = (w: number, r: number) => w * (1 + r / 30); // Epley, comme le web
@@ -80,6 +81,15 @@ export function ExerciseCard({ ex, i, inc, t, onRecord }: { ex: LiveEx; i: numbe
     ? (ex.sets[edit]?.wu ? 'Correction de l’échauffement' : `Correction de la série ${editN}`)
     : wu ? 'Échauffement' : `Série ${nextN}${prevSame ? ` · la dernière fois ${fmt(prevSame.w)} × ${prevSame.r}` : ''}`;
 
+  // poids de la barre (EZ, Smith…) : réglé une fois, gardé dans le profil (Smith : pas de valeur par défaut)
+  const askBar = () => {
+    const b = ex.bar; if (!b || Platform.OS !== 'ios') return;
+    Alert.prompt(`Poids de la ${BAR_LABEL[b.kind]}`, 'En kilos, barre seule (regarde l’étiquette de la machine). 0 si tu ne sais pas : on compte alors juste les disques.', [
+      { text: 'Annuler', style: 'cancel' },
+      { text: 'OK', onPress: (v?: string) => { const kg = parseFloat(String(v ?? '').replace(',', '.')); if (!isNaN(kg) && kg >= 0) act('bar', { kind: b.kind, kg }); } },
+    ], 'plain-text', b.kg != null ? String(b.kg).replace('.', ',') : '', 'decimal-pad');
+  };
+
   let n = 0;
   const gc = (g: Ghost) => g > 0 ? t.fn.ok : g < 0 ? t.fn.err : t.muted;
   const sum = ex.last ? ghostSummary(ex.sets, ex.last.sets) : null;
@@ -131,6 +141,7 @@ export function ExerciseCard({ ex, i, inc, t, onRecord }: { ex: LiveEx; i: numbe
         <Stepper label="kg" value={fmt(w)} onMinus={() => setW(v => Math.max(0, Math.round((v - inc) * 10) / 10))} onPlus={() => setW(v => Math.round((v + inc) * 10) / 10)} onType={v => setW(num(v))} t={t} />
         <Stepper label="reps" value={String(r)} onMinus={() => setR(v => Math.max(1, v - 1))} onPlus={() => setR(v => v + 1)} onType={v => setR(Math.round(num(v)))} t={t} />
       </View>
+      {ex.bar && !wu && <PlateBar total={w} bar={ex.bar} t={t} onPress={askBar} />}
 
       {opts && (
         <View style={{ gap: space[2], marginTop: space[3] }}>

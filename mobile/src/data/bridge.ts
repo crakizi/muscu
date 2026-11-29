@@ -12,7 +12,9 @@ export type LiveEx = {
   last: { date: number; sets: SetRow[] } | null; sug: { text: string; w: number | null; up?: boolean };
   rr: [number, number]; draft: { w: number | string; r: number | string }; rest: number; best: number; img?: string | null;
   note?: string; lastNote?: string; // note de cette séance, sinon la dernière note de l'exercice
+  bar?: { kind: BarKind; kg: number | null } | null; // exercice à la barre : type et poids de la barre (null = pas réglé)
 };
+export type BarKind = 'barre' | 'ez' | 'smith';
 export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: string; desc: string; id: string | null; img: string | null; current: boolean };
 export type ExSheet = { i: number; id: string; name: string; desc: string; sets: number; cible: string[]; aussi: string[]; prim: string[]; sec: string[]; focus: string[];
   pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string> };
@@ -57,6 +59,16 @@ export const INJECT = `(function(){
         if (k >= 0) { var doc = clone(Store.get('program', {})); doc.templates = doc.templates || {}; var ex = P.ex.slice(); ex[k] = id; doc.templates[w.name] = Object.assign({}, P, { ex: ex }); Store.set('program', doc); } }
       if (typeof S !== 'undefined') S.draft = {}; return { id: id, added: added }; };
   }
+  // Calculateur de disques (copie de dev/src/extras.js, utilisée seulement si l'app web en ligne est plus ancienne)
+  if (typeof barOf !== 'function') {
+    window.__BAR_DEF = { barre: 20, ez: 10, smith: null };
+    window.barOf = function(id){ var x = getEx(id); if (!x) return null; var img = exImgOf(id) || '', t = id + ' ' + (x.name || '') + ' ' + img;
+      if (/smith/i.test(t)) return 'smith'; if (/(^|[^a-z])ez([^a-z]|$)/i.test(t)) return 'ez';
+      if (['squat', 'bench_press', 'rdl', 'hip_thrust'].indexOf(id) >= 0 || /barbell/i.test(img)) return 'barre'; return null; };
+    window.barKg = function(kind){ var b = Object.assign({}, __BAR_DEF, profile().bars || {}); return b[kind] == null ? null : b[kind]; };
+    window.setBarKg = function(kind, kg){ var p = Store.get('profile', {}), b = Object.assign({}, __BAR_DEF, p.bars || {}); b[kind] = kg; Store.set('profile', Object.assign({}, p, { bars: b })); };
+  }
+  var barInfo = function(id){ var k = barOf(id); return k ? { kind: k, kg: barKg(k) } : null; };
   // mouvement du mannequin : celui de l'exercice, sinon de l'exercice d'origine (variante créée)
   var patOf = function(id){ var x = getEx(id), k = EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]); if (k) return k;
     var P = animFor(x.parent || id); return Object.keys(PATTERNS).find(function(n){ return PATTERNS[n] === P; }) || 'curl'; };
@@ -83,7 +95,7 @@ export const INJECT = `(function(){
         var drr = lastW ? lastW.r : (sug.up ? rr[0] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);
         return { id: e.id, name: x.name, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, sets: e.sets || [],
           last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
-          sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), best: best };
+          sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), best: best, bar: barInfo(e.id) };
       }) };
       return out;
     },
@@ -101,6 +113,7 @@ export const INJECT = `(function(){
       else if (k === 'finish') ACT.finishW();
       else if (k === 'cancel') { if (lw) Store.del(lw._id); }
       else if (k === 'rest') restSave(a.exId, a.sec);
+      else if (k === 'bar') setBarKg(a.kind, a.kg == null ? null : a.kg);
     },
     // appels avec réponse (promesse) : __mb.call(id, nom, [arguments]) → message { type: 'res', id, value | error }
     call: function(id, name, args){
@@ -218,7 +231,7 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
   else if (m.type === 'open' && m.screen === 'scanner') call<string>('today').then(k => router.push({ pathname: '/scanner', params: { k } })).catch(() => {});
 }
 
-export function act(k: 'start' | 'log' | 'del' | 'edit' | 'note' | 'done' | 'reopen' | 'finish' | 'cancel' | 'rest', a: Record<string, unknown> = {}) {
+export function act(k: 'start' | 'log' | 'del' | 'edit' | 'note' | 'done' | 'reopen' | 'finish' | 'cancel' | 'rest' | 'bar', a: Record<string, unknown> = {}) {
   web?.injectJavaScript(`try { window.__mb && window.__mb.act(${JSON.stringify(k)}, ${JSON.stringify(a)}); } catch (e) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'act-error', error: ${JSON.stringify(k)} + ' : ' + String(e) })); } true;`);
 }
 

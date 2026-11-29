@@ -2,6 +2,15 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 29/11/2026 — Calculateur de disques : barre dessinée, barre droite / EZ / Smith (branche `sec/mobile`, non publié)
+- Idée de départ de Vuthy (V1.6), refaite dans l'app iPhone et améliorée dans l'app web. Conception `docs/superpowers/specs/2026-11-29-calculateur-disques-design.md`, plan `docs/superpowers/plans/2026-11-29-calculateur-disques.md`.
+- **Décidé avec Vuthy** : il utilise la barre droite, l'EZ et la Smith ; **la charge notée compte la barre** (comme StrongLifts, Hevy, Caliber — recherche du 29/11) ; affichage **barre dessinée** (idée Liftin' / StrongLifts) plutôt qu'une ligne de texte.
+- **Ce que ça fait** : sous le champ kg, un côté de la barre avec ses disques (hauteur selon le poids) et le calcul écrit à côté (« 25 + 5 + 1,25 · par côté · barre 20 kg »), mis à jour à chaque + / − ou frappe. 27 exercices concernés (avant : 5) grâce à `barOf` (identifiant, nom, photo free-exercise-db), variantes prises dans la fiche comprises.
+- **Poids des barres** (`profile.bars`) : barre 20 kg, EZ 10 kg, **Smith sans valeur par défaut** (« Règle le poids de la barre Smith ») ; 0 = juste les disques. iPhone : toucher le dessin ; web : Profil → Séance. Cas limites : « Barre seule », « Moins lourd que la barre (20 kg) », « + 1 kg impossible avec ces disques ».
+- **Corrigés au passage** (web) : l'ancien calcul arrondissait au dixième (82,5 kg affichait « +0,1 kg impossible ») ; le « Shrugs » de base (aux haltères) n'a plus de barre de 20 kg (sa variante barre l'a). **Remplacé** : la ligne de texte du web par le dessin (le texte reste à côté).
+- Tests : `testdisques.py` 21/21, `plates.test.ts` + `ghost.test.ts` 11/11 ; `testmuscu.py` 15/15, `testsaisie.py` 12/12, `testvariante.py` 14/14, `testscenarios.py` 77/77 ; simulateur iPhone clair/sombre (variante EZ prise dans la fiche, poids de barre changé à 7 kg). Captures `mobile/shots/7-disques.png`, `dev/shots/disques/`.
+- Hors champ : disques disponibles réglables, arrondi des charges conseillées aux disques réels.
+
 ## 29/11/2026 — Séance fantôme dans l'app iPhone (branche `sec/mobile`, non publié)
 - Idée de départ de Vuthy (V1.5, 18/11 ; `.private/projet/mes-idees.md`), déjà dans l'app web (`program.js` `ghostCmp` / `ghostSummary`), refaite dans l'écran Séance natif.
 - **Sur chaque série validée** : ▲ (vert, mieux), ＝ (gris, pareil) ou ▼ (rouge, moins bien) par rapport à **la même série la dernière fois** ; la forme de la flèche porte l'info (pas seulement la couleur), et VoiceOver lit « mieux / pareil / moins bien que la dernière fois ».

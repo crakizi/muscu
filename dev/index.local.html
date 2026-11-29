@@ -190,6 +190,9 @@ nav.tabs button{min-width:0;flex:1;padding:6px 2px;font-size:10.5px}nav.tabs but
 .exvar{display:none;margin-top:4px}.exvar.on{display:block}.exv{align-items:center}.exvt{width:56px;height:38px;flex:none;border-radius:8px;overflow:hidden;background:var(--chip)}.exvt img{width:100%;height:100%;object-fit:cover}
 .exhow{margin-top:12px}.exhow summary{font-weight:600;cursor:pointer;padding:6px 0}
 .exacts{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;display:flex;flex-direction:column;gap:8px}.exacts select{width:auto;padding:4px 6px;margin-left:6px}.exacts .ghost.dangertxt{color:var(--red)}
+.plates{display:flex;align-items:center;gap:10px;margin-top:8px}.plates svg{flex:none}.plates b{font-size:15px}
+.plates .pl-h{fill:var(--action,var(--acc))}.plates .pl-l{fill:var(--mus-soft,var(--acc));opacity:1}.plates .pl-bar{fill:var(--mut)}.plates .pl-stop{fill:var(--txt)}
+.barkg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.barkg label{display:flex;flex-direction:column;gap:4px;font-size:13px}.barkg span{display:flex;align-items:center;gap:4px}.barkg input{width:100%}
 
 /* =====================================================================
    DESIGN SYSTEM 2 (section Design) — APERÇU, NON PUBLIÉ
@@ -503,6 +506,7 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 :where(html[data-ds]) .exnote{margin-top:2px}
 
 @media (prefers-reduced-motion:reduce){:where(html[data-ds]) *{transition:none!important;animation-duration:.01ms!important}}
+:where(html[data-ds]) .ds-hero .plates .pl-h{fill:var(--mus-pastel)}
 
 #app{padding-top:calc(12px + env(safe-area-inset-top))}</style>
 <script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script><script src="vendor/chart.umd.min.js"></script>
@@ -2657,7 +2661,10 @@ function viewProfile() {
       <div class="pstats"><div><b>${nW}</b><span>séances</span></div><div><b>${nDays}</b><span>jours notés</span></div><div><b>🔥 ${typeof streakDays === "function" ? streakDays() : 0}</b><span>d'affilée</span></div><div><b>${nB}</b><span>bilans</span></div></div>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="sec small" data-act="blOpen">📸 Bilan de la semaine</button><button class="sec small" data-act="checkinHist">📋 Check-ins</button><button class="sec small" data-act="quickWeight">⚖️ Mon poids</button></div></div>
     <div class="card"><h2>Séance</h2><p class="xs mut" style="margin:0 0 6px">« Dernière fois » montre la même série de ta séance précédente :</p>
-      <div class="chips">${[["any", "N'importe quelle séance"], ["routine", "Même routine"]].map(([k, l]) => `<button class="chip ${(p.lastScope || "any") === k ? "on" : ""}" data-act="lastScope" data-v="${k}">${l}</button>`).join("")}</div></div>
+      <div class="chips">${[["any", "N'importe quelle séance"], ["routine", "Même routine"]].map(([k, l]) => `<button class="chip ${(p.lastScope || "any") === k ? "on" : ""}" data-act="lastScope" data-v="${k}">${l}</button>`).join("")}</div>
+      <p class="xs mut" style="margin:12px 0 6px">Poids des barres, pour le calculateur de disques (la charge notée compte la barre) :</p>
+      <div class="barkg">${[["barre", "Barre droite"], ["ez", "Barre EZ"], ["smith", "Smith"]].map(([k, l]) => `<label>${l}<span><input type="number" step="0.5" min="0" inputmode="decimal" data-act="barKg" data-v="${k}" value="${barKg(k) ?? ""}" placeholder="?"> kg</span></label>`).join("")}</div>
+      <p class="xs mut" style="margin:6px 0 0">Smith : regarde l'étiquette de la machine ; mets 0 si tu ne sais pas (on compte alors juste les disques).</p></div>
     <div class="card"><h2>Objectif</h2><div class="chips">${Object.entries(GOALS).map(([k, g]) => `<button class="chip ${p.goal === k ? "on" : ""}" data-act="setGoal" data-v="${k}">${g.label}</button>`).join("")}</div>
       <p class="xs mut">Change quand tu veux : les cibles se recalculent tout de suite. Maintien = 0 %, Recomposition = −5 %, Masse = +8 %, Sèche = −20 % par rapport à ta dépense.</p></div>
     <div class="card"><h2>Mes infos</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">
@@ -3656,15 +3663,48 @@ async function wakeSync() {
 document.addEventListener("visibilitychange", () => { wakeSync(); if (REST.end) restTick(); });
 
 // ===================== CALCULATEUR DE DISQUES =====================
+// Décidé avec Vuthy le 29/11 : barre droite, barre EZ et Smith ; la charge notée compte la barre ; barre dessinée
+// (idée Liftin' / StrongLifts) sous le champ kg ; poids des barres réglés une fois (Profil → Séance), Smith sans valeur par défaut.
+const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
 function platesFor(total, bar = 20) {
-  const per = (total - bar) / 2; if (per < 0) return null; const P = [25, 20, 15, 10, 5, 2.5, 1.25]; let r = per; const out = [];
-  P.forEach(p => { while (r >= p - 1e-9) { out.push(p); r = r1(r - p); } }); return { per, out, rest: r };
+  const per = Math.round((total - bar) / 2 * 100) / 100; if (per < 0) return null; let r = per; const out = [];
+  PLATES.forEach(p => { while (r >= p - 1e-9) { out.push(p); r = Math.round((r - p) * 100) / 100; } }); return { per, out, rest: r };
 }
-function plateHTML(total) {
-  const x = platesFor(total); if (!x) return "";
-  return `<div class="xs mut" style="margin-top:4px">🏋️ Par côté (barre 20 kg) : <b>${x.out.length ? x.out.join(" + ") : "rien"}</b>${x.rest ? ` <span class="mut">(+${x.rest} kg impossible)</span>` : ""}</div>`;
+// exercices de base à la barre droite (le shrug de base se fait aux haltères : sa version barre est une variante)
+const BARBELL = new Set(["squat", "bench_press", "rdl", "hip_thrust"]);
+const BAR_DEFAULT = { barre: 20, ez: 10, smith: null };
+const BAR_LABEL = { barre: "barre", ez: "barre EZ", smith: "barre Smith" };
+// type de barre d'un exercice (variantes comprises) d'après son identifiant, son nom et sa photo
+function barOf(exId) {
+  const x = getEx(exId); if (!x) return null;
+  const img = (typeof exImgOf === "function" ? exImgOf(exId) : "") || "", t = `${exId} ${x.name || ""} ${img}`;
+  if (/smith/i.test(t)) return "smith";
+  if (/(^|[^a-z])ez([^a-z]|$)/i.test(t)) return "ez";
+  if (BARBELL.has(exId) || /barbell/i.test(img)) return "barre";
+  return null;
 }
-const BARBELL = new Set(["squat", "bench_press", "rdl", "hip_thrust", "shrug"]);
+const barKg = kind => { const b = Object.assign({}, BAR_DEFAULT, profile().bars || {}); return b[kind] ?? null; };
+function setBarKg(kind, kg) {
+  const p = Store.get("profile", {});
+  Store.set("profile", Object.assign({}, p, { bars: Object.assign({}, BAR_DEFAULT, p.bars || {}, { [kind]: kg }) }));
+}
+const kgFr = n => String(Math.round(n * 100) / 100).replace(".", ",");
+// un côté de la barre : butée, puis les disques du plus lourd au plus léger (hauteur et largeur selon le poids)
+const PLATE_DIM = { 25: [14, 56], 20: [13, 52], 15: [11, 46], 10: [9, 40], 5: [8, 32], 2.5: [6, 24], 1.25: [5, 20] };
+function plateSVG(out) {
+  let x = 37; const rects = out.map(p => { const [w, h] = PLATE_DIM[p]; const r = `<rect class="${p >= 15 ? "pl-h" : "pl-l"}" x="${x}" y="${30 - h / 2}" width="${w}" height="${h}" rx="2"/>`; x += w + 2; return r; }).join("");
+  const W = Math.max(120, x + 12);
+  return `<svg width="${W}" height="60" viewBox="0 0 ${W} 60" aria-hidden="true"><rect class="pl-bar" x="0" y="27" width="30" height="6" rx="2"/><rect class="pl-stop" x="30" y="20" width="5" height="20" rx="1"/><rect class="pl-bar" x="35" y="28" width="${W - 35}" height="4" rx="2"/>${rects}</svg>`;
+}
+function plateHTML(total, kind = "barre") {
+  total = +String(total).replace(",", "."); if (!(total > 0)) return "";
+  const bar = barKg(kind), lab = BAR_LABEL[kind] || "barre";
+  if (bar == null) return `<div class="plates xs mut">Règle le poids de la ${lab} dans Profil → Séance.</div>`;
+  if (total < bar) return `<div class="plates xs mut">Moins lourd que la ${lab} (${kgFr(bar)} kg)</div>`;
+  const x = platesFor(total, bar), what = x.out.length ? x.out.map(kgFr).join(" + ") : "Barre seule";
+  const say = x.out.length ? `Par côté : ${x.out.map(kgFr).join(", ")} kilos, ${lab} de ${kgFr(bar)} kilos` : `${lab} seule`;
+  return `<div class="plates" role="img" aria-label="${say}">${plateSVG(x.out)}<div><b>${what}</b><div class="xs mut">${x.out.length ? "par côté · " : ""}${lab} ${kgFr(bar)} kg</div>${x.rest ? `<div class="xs mut">+ ${kgFr(x.rest * 2)} kg impossible avec ces disques</div>` : ""}</div></div>`;
+}
 // ===================== GLISSER ENTRE LES SECTIONS (comme les onglets de Clash Royale) =====================
 const SWIPE_TABS = ["today", "fridge", "workout", "progress", "coach", "profile"];
 const SW = { on: false };
@@ -4163,8 +4203,9 @@ function exCard(w, e, i) {
     ${prev.map((s, j) => { const rest = j > 0 ? s.t - prev[j - 1].t : null; const n = prev.slice(0, j + 1).filter(z => !z.wu).length; const ghostSet = !s.wu ? lastSets[n - 1] : null;
       return `<div class="set ${s.wu ? "wu" : ""} ${ed && ed.j === j ? "editing" : ""}" data-act="editSet" data-i="${i}" data-j="${j}" title="Corriger cette série"><span class="mut">${s.wu ? "É" : n}</span><span class="b">${s.w} kg</span><span class="b">× ${s.r} ${s.wu ? "" : ghostBadge(ghostCmp(s, ghostSet))}</span><span class="xs">${s.rir != null && !s.wu ? "RIR " + s.rir : ""}${rest ? ` · ${fmtDur(rest)}` : ""}</span><span class="xs mut">›</span></div>`; }).join("")}
     ${ghostSummary(e, last)}
-    <div class="exin"><div class="row"><div class="grow"><div class="xs mut">kg</div><div class="stepper"><button data-act="dStep" data-i="${i}" data-k="w" data-v="-${profile().increment}">−</button><input type="number" inputmode="decimal" value="${dr.w}" data-input="draft" data-i="${i}" data-k="w"><button data-act="dStep" data-i="${i}" data-k="w" data-v="${profile().increment}">+</button></div>${BARBELL.has(e.id) && dr.w ? plateHTML(+dr.w) : ""}</div>
+    <div class="exin"><div class="row"><div class="grow"><div class="xs mut">kg</div><div class="stepper"><button data-act="dStep" data-i="${i}" data-k="w" data-v="-${profile().increment}">−</button><input type="number" inputmode="decimal" value="${dr.w}" data-input="draft" data-i="${i}" data-k="w"><button data-act="dStep" data-i="${i}" data-k="w" data-v="${profile().increment}">+</button></div></div>
       <div class="grow"><div class="xs mut">Reps</div><div class="stepper"><button data-act="dStep" data-i="${i}" data-k="r" data-v="-1">−</button><input type="number" inputmode="numeric" value="${dr.r}" data-input="draft" data-i="${i}" data-k="r"><button data-act="dStep" data-i="${i}" data-k="r" data-v="1">+</button></div></div></div>
+      ${barOf(e.id) ? `<div class="platebox">${dr.w ? plateHTML(dr.w, barOf(e.id)) : ""}</div>` : ""}
       <div class="row exrir"><span class="xs mut">RIR</span>${[0, 1, 2, 3, 4].map(v => `<button class="chip ${dr.rir === v && !dr.wu ? "on" : ""}" data-act="dRir" data-i="${i}" data-v="${v}">${v === 4 ? "4+" : v}</button>`).join("")}<button class="chip ${dr.wu ? "on" : ""}" data-act="dWu" data-i="${i}">Échauff.</button></div>
       ${ed ? `<div class="xs mut exnext">Correction de la série ${prev[ed.j].wu ? "d'échauffement" : prev.slice(0, ed.j + 1).filter(z => !z.wu).length}</div>`
         : `<div class="xs mut exnext">Série ${nW + 1}${gs ? ` · la dernière fois ${gs.w} × ${gs.r}` : ""}</div>`}
@@ -4729,6 +4770,7 @@ document.addEventListener("change", ev => {
   if (el.dataset.file === "pose") { onPoseFile(el.dataset.v, el.files?.[0]); el.value = ""; return; }
   if (el.dataset.file) { if (el.dataset.file === "prodphotos") onProductPhotos([...(el.files || [])].slice(0, 3)); else if (el.dataset.file === "fridgephotos") onFridgePhotos([...(el.files || [])].slice(0, 3)); else onFile(el.dataset.file, el.files?.[0]); el.value = ""; return; }
   if (el.dataset.act === "varKeep") { S.varKeep = el.checked; const h = el.closest("label")?.nextElementSibling; if (h) h.textContent = el.checked ? "Ton programme sera modifié." : "Seulement pour aujourd'hui."; return; }
+  if (el.dataset.act === "barKg") { const v = el.value.trim().replace(",", "."); setBarKg(el.dataset.v, v === "" ? null : Math.max(0, parseFloat(v) || 0)); toast("Poids de la barre enregistré"); return; }
   if (el.dataset.act === "exNote") { const i = +el.dataset.i, v = el.value.trim(); updW(w => { if (w.ex[i]) { if (v) w.ex[i].note = v; else delete w.ex[i].note; } }); return; }
   if (el.dataset.act === "range") { const [a, b] = el.value.split("-").map(Number); const doc = clone(Store.get("program", {})); doc.ranges = doc.ranges || {}; doc.ranges[el.dataset.v] = [a, b]; Store.set("program", doc); return; }
   if (el.dataset.act === "progEx") { S.progEx = el.value; render(); return; }
@@ -4752,7 +4794,10 @@ document.addEventListener("input", ev => {
   else if (k === "recG") { S.rec.ings[+el.dataset.i].g = +el.value || 0; }
   else if (k === "recP") { S.recPortions = parseFloat(el.value) || 1; }
   else if (k === "phSplit") { S.phSplit = +el.value; const t = $("#phTop"), l = $("#phLine"); if (t) t.style.clipPath = `inset(0 0 0 ${el.value}%)`; if (l) l.style.left = el.value + "%"; }
-  else if (k === "draft") { const dr = S.draft[+el.dataset.i]; if (dr) dr[el.dataset.k] = el.value; }
+  else if (k === "draft") { const dr = S.draft[+el.dataset.i]; if (dr) dr[el.dataset.k] = el.value;
+    // barre dessinée mise à jour pendant la frappe (sans redessiner la carte, pour garder le clavier)
+    const box = el.dataset.k === "w" && el.closest(".card")?.querySelector(".platebox"), ex = liveWorkout()?.ex[+el.dataset.i];
+    if (box && ex) box.innerHTML = plateHTML(el.value, barOf(ex.id)); }
   else if (k === "exQ") { S.exQ = el.value; const sh = exPickerSheet("add")(); const tmp = document.createElement("div"); tmp.innerHTML = sh; $("#exList").innerHTML = tmp.querySelector("#exList").innerHTML; }
 });
 // recalcul de la liste de recherche quand la feuille s'affiche
