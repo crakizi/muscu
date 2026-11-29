@@ -50,7 +50,7 @@ Autres écarts relevés en comparant les deux écrans (moins centraux, à confir
 ## Bugs connus
 | Gravité | Domaine | Bug |
 |---|---|---|
-| **Haute** | Tests / app iPhone | Le **simulateur iPhone est connecté au compte de Vuthy** (synchro Supabase) : les tests faits dedans le 29/11 ont écrit dans ses vraies données (séances « Bras » de test, poids de barre EZ 7 kg). Nettoyage et déconnexion du simulateur à faire **avec son accord** ; d'ici là, aucun test qui écrit dans le simulateur. |
+| Faible | Tests / app iPhone | Le simulateur iPhone garde des **données de test locales** (séances « Bras » de test, barre EZ réglée à 7 kg) : il n'est **pas connecté** au compte de Vuthy (vérifié le 29/11 : aucune session de connexion, `lastPull` vide, tout « dirty »). Ne pas s'y connecter avec son compte sans effacer ces données d'abord, sinon elles seraient envoyées. |
 | Moyenne | Cuisine / Nutrition | « Copier hier retire du frigo » : 1 vérification échoue sur `main` (75/76 dans `testscenarios.py`) |
 | Faible | Muscu | Photo de l'élévation latérale à la poulie = version assise à deux bras ; Bayesian curl et tirage prise large sans photo (3D affichée) ; photos indisponibles hors ligne (CDN) |
 | Faible | Muscu (3D) | Pas de décor pour les dips ni de plateforme pour la presse ; mains un peu hautes au face pull |
