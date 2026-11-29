@@ -50,4 +50,12 @@ for r in lib:
 check('Side Lateral Raise' in en.get('lat_raise_db', []), f"lat_raise_db ← « Side Lateral Raise » ({en.get('lat_raise_db')})")
 check('Hammer Curls' in en.get('v_hammer_rope_curl_marteau_halteres', []), f"variante curl marteau haltères ({[k for k in en if 'hammer' in k]})")
 check(len({r[1] for r in lib}) > 740, 'trop de noms français identiques')
+# --- consignes « Bien le faire » (livraison 1b) : 2 ou 3 phrases courtes en français par exercice ---
+EN_WORDS = re.compile(r"\b(the|your|and|with|you|keep|slowly|repeat|then|while)\b", re.I)
+for r in lib:
+  cues = r[9]
+  check(2 <= len(cues) <= 3, f'{r[0]} : {len(cues)} consignes au lieu de 2-3')
+  for c in cues:
+    check(isinstance(c, str) and 8 <= len(c) <= 110, f'{r[0]} : consigne de {len(c)} caractères ({c[:40]})')
+    check(not EN_WORDS.search(c), f'{r[0]} : consigne en anglais ? ({c})')
 print(f'test_exlib : {ok} vérifications OK')

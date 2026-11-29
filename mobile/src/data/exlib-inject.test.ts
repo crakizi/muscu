@@ -26,6 +26,7 @@ test('ajoute les 768 exercices dans EX, en français, sans toucher aux nôtres',
   assert.equal(EX.f_Barbell_Curl.cat, 'Biceps');
   assert.equal(EX.f_Barbell_Curl.img, 'Barbell_Curl');
   assert.equal(EX.f_Barbell_Curl.lib, true);
+  assert.ok(EX.f_Barbell_Curl.cues.length >= 2 && EX.f_Barbell_Curl.cues.length <= 3); // consignes « Bien le faire » en français (1b)
   assert.ok(win.EX_EN.lat_raise_db.includes('Side Lateral Raise'));
   assert.equal(renders, 1); // l'écran se redessine : une séance passée avec un exercice f_ montre son nom français
 });

@@ -61,6 +61,8 @@ async def main():
         check(("[sombre] " if dark else "") + "fiche : titre « Curl barre »", "Curl barre" in await sh.locator("h2").first.inner_text())
         check(("[sombre] " if dark else "") + "fiche : 2 photos début/fin", await sh.locator("img[src*='Barbell_Curl/0.jpg'], img[src*='Barbell_Curl/1.jpg']").count() == 2)
         check(("[sombre] " if dark else "") + "fiche : pas de boutons Pause / Lent sur un mannequin immobile", await sh.locator("[data-act=animSpeed]").count() == 0)
+        cue0 = await J("getEx('f_Barbell_Curl').cues[0] || ''")
+        check(("[sombre] " if dark else "") + "fiche : consignes françaises dans « Bien le faire »", bool(cue0) and cue0 in (await sh.text_content() or ""), cue0)
         await pg.screenshot(path=SH + ("fiche_sombre.png" if dark else "fiche.png"))
         check(("[sombre] " if dark else "") + "aucune erreur JS", not errs, errs[:3])
         await pg.close()
