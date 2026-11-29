@@ -19,6 +19,7 @@ export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: s
 export type ExSheet = { i: number; id: string; name: string; desc: string; sets: number; cible: string[]; aussi: string[]; prim: string[]; sec: string[]; focus: string[];
   pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string> };
 export type SeanceVM = { programs: { name: string; n: number }[]; inc: number; live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null } };
+export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
 export type Energy = { height: number; weight: number; ex1: number; ex2: number };
 
 let web: WebView | null = null;
@@ -68,6 +69,16 @@ export const INJECT = `(function(){
       if (['squat', 'bench_press', 'rdl', 'hip_thrust'].indexOf(id) >= 0 || /barbell/i.test(img)) return 'barre'; return null; };
     window.barKg = function(kind){ var b = Object.assign({}, __BAR_DEF, profile().bars || {}); return b[kind] == null ? null : b[kind]; };
     window.setBarKg = function(kind, kg){ var p = Store.get('profile', {}), b = Object.assign({}, __BAR_DEF, p.bars || {}); b[kind] = kg; Store.set('profile', Object.assign({}, p, { bars: b })); };
+  }
+  // Refus d'exercice 🚫 (copie de dev/src/program.js, si l'app web en ligne est plus ancienne) : même règle que les variantes
+  if (typeof takeAlt !== 'function') {
+    window.refuseAlts = function(i){ var w = liveWorkout(), cur = w && w.ex[i] && w.ex[i].id; return cur ? replacementsFor(cur, w.ex.map(function(e){ return e.id; })).slice(0, 4) : []; };
+    window.takeAlt = function(i, id, ban){ var w = liveWorkout(); if (!w || !w.ex[i]) return null; var old = w.ex[i].id; if (id === old) return { id: id, added: false };
+      var added = (w.ex[i].sets || []).length > 0;
+      updW(function(o){ if (added) { o.ex[i].done = true; o.ex.splice(i + 1, 0, { id: id, sets: [] }); } else { o.ex[i] = { id: id, sets: [] }; } });
+      if (ban) banEx(old); if (typeof S !== 'undefined') S.draft = {}; return { id: id, added: added }; };
+    window.dropEx = function(i, ban){ var w = liveWorkout(); if (!w || !w.ex[i]) return null; var old = w.ex[i].id, kept = (w.ex[i].sets || []).length > 0;
+      updW(function(o){ if (kept) o.ex[i].done = true; else o.ex.splice(i, 1); }); if (ban) banEx(old); if (typeof S !== 'undefined') S.draft = {}; return { kept: kept }; };
   }
   var barInfo = function(id){ var k = barOf(id); return k ? { kind: k, kg: barKg(k) } : null; };
   // mouvement du mannequin : celui de l'exercice, sinon de l'exercice d'origine (variante créée)
@@ -125,6 +136,12 @@ export const INJECT = `(function(){
         .then(function(v){ send({ type: 'res', id: id, value: v === undefined ? null : v }); }, function(e){ send({ type: 'res', id: id, error: String(e) }); });
     },
     fn: {
+      // « Pas envie » : jusqu'à 4 exercices de la salle pour les mêmes muscles, puis remplacer / retirer (même règle que les variantes)
+      refuse: function(i){ var w = liveWorkout(); if (!w || !w.ex[i]) return null; var x = getEx(w.ex[i].id);
+        return { name: x.name, sets: (w.ex[i].sets || []).length, alts: refuseAlts(i).map(function(id){ var y = getEx(id);
+          return { id: id, name: y.name, focus: (y.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), img: thumb(id) }; }) }; },
+      takeAlt: function(i, id, ban){ return takeAlt(i, id, !!ban); },
+      dropEx: function(i, ban){ return dropEx(i, !!ban); },
       // explication des calories (mêmes chiffres que energyExplainSheet du web)
       energy: function(){ var p = profile(); return { height: p.height || 0, weight: Math.round(latestWeight() * 10) / 10,
         ex1: Math.round(3 * setKcal('squat', 100, 10, 80, 176.5)), ex2: Math.round(3 * setKcal('squat', 130, 6, 75, 176.5)) }; },

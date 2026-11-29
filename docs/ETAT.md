@@ -32,7 +32,7 @@ Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26
 | Étape 4 : Accueil + barre d'onglets en natif | À faire |
 
 ### Ce qui manque dans l'écran Séance de l'app iPhone (par rapport à l'app web)
-_Reste à faire : 7 (refus 🚫) ; reps visées, monter / retirer un exercice et la rotation à la main du corps 3D restent dans l'app web._
+_Les 7 fonctions sont faites (29/11) ; reps visées, monter / retirer un exercice et la rotation à la main du corps 3D restent dans l'app web._
 Ces fonctions existent dans l'app web et font partie de l'identité de l'app (idées de départ de Vuthy, `.private/projet/mes-idees.md`, marquées ⚠️). Elles ne sont **pas retirées** : elles sont **à refaire** dans l'écran natif. Avant de les concevoir : questions à Vuthy (règle n°4 de `docs/regles.md`).
 | # | Fonction (app web) | Où dans le web | Dans l'app iPhone |
 |---|---|---|---|
@@ -42,7 +42,7 @@ Ces fonctions existent dans l'app web et font partie de l'identité de l'app (id
 | 4 | ✅ **Fait le 29/11** (flèche sur chaque série + résumé sous les séries, même calcul que le web) — **Séance fantôme** : ▲ ＝ ▼ sur chaque série par rapport à la même série la dernière fois, et résumé « 1▲ 1＝ 1▼ » | `program.js` `ghostCmp`, `ghostBadge`, `ghostSummary` | ❌ absente (seul le repère « la dernière fois » existe) |
 | 5 | ✅ **Fait le 29/11** (barre dessinée sous le champ kg, barre droite / EZ / Smith, charge = barre comprise, aussi dans le web) — **Calculateur de disques** pour les exercices à la barre | `program.js` `plateHTML` | ❌ absent |
 | 6 | ✅ **Fait le 29/11** (total seulement, choix de Vuthy : ligne 🔥 en haut de la séance, explication « calcul », message de fin) — **Calories par série** et total de la séance (« ≈ 120 kcal dépensées », lien « calcul ») | `energy.js`, `ui.js` (ligne 🔥 de la séance) | ❌ absentes |
-| 7 | **Refus d'exercice 🚫** (« Pas envie ») avec remplaçants qui travaillent les mêmes muscles | `program.js` `refuseSheet` | ❌ absent |
+| 7 | ✅ **Fait le 29/11** (bouton « 🚫 Pas envie » en bas de la fiche, même règle que les variantes pour les séries, « Exercices écartés » dans Profil → Séance) — **Refus d'exercice 🚫** (« Pas envie ») avec remplaçants qui travaillent les mêmes muscles | `program.js` `refuseSheet` | ❌ absent |
 
 Autres écarts relevés en comparant les deux écrans (moins centraux, à confirmer avec Vuthy) : échauffement en une case (`warmAll`) ; ajouter / remplacer / créer un exercice (`addEx`, `swapEx`, `createEx`) ; notes et date de la séance (`wNotes`, `wDate`) ; carte de décharge ; historique des séances (`openHist`) ; générateur de programme (`genOpen`) ; salle 3D (`wMode`, `gym…`) ; barre Spotify. En attendant, ces fonctions restent accessibles dans l'app web.
 | Ancienne app web (PWA) | Reste en ligne et **intacte** jusqu'à ce que l'app Expo fasse tout |

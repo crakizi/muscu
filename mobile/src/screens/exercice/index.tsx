@@ -7,6 +7,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, useC
 
 import { BodyViewer } from '@/components/body-viewer';
 import { call, type ExSheet, useWebVersion, type Variant } from '@/data/bridge';
+import { RefusView } from '@/screens/exercice/refus';
 import { font, radius, space, type Tokens, useTokens } from '@/theme';
 
 const EQ_ORDER: Variant['eq'][] = ['libre', 'machine', 'poulie'];
@@ -21,8 +22,10 @@ export function ExerciceSheet({ i }: { i: number }) {
   const [keep, setKeep] = useState(false);
   const [how, setHow] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [refus, setRefus] = useState(false); // « 🚫 Pas envie » : la liste des remplaçants remplace la fiche
   useEffect(() => { let live = true; call<ExSheet | null>('exSheet', i).then(d => { if (live) setX(d); }).catch(() => {}); return () => { live = false; }; }, [i, v]);
 
+  if (refus) return <RefusView i={i} t={t} dark={dark} onBack={() => setRefus(false)} />;
   if (!x) return <View style={[s.center, { backgroundColor: t.card }]}><ActivityIndicator /></View>;
 
   const take = (va: Variant) => {
@@ -84,6 +87,11 @@ export function ExerciceSheet({ i }: { i: number }) {
         <Text style={[s.chev, { color: t.muted }]}>{how ? '⌃' : '⌄'}</Text>
       </Pressable>
       {how && <HowTo x={x} t={t} />}
+
+      <Pressable onPress={() => setRefus(true)} style={[s.block, s.howHead, { backgroundColor: t.page }]} accessibilityRole="button" accessibilityLabel="Pas envie de cet exercice : voir les remplaçants">
+        <Text style={[s.h, { color: t.text, marginBottom: 0 }]}>🚫  Pas envie</Text>
+        <Text style={[s.chev, { color: t.muted }]}>›</Text>
+      </Pressable>
     </ScrollView>
   );
 }

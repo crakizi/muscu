@@ -2,6 +2,14 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 29/11/2026 — Refus d'exercice 🚫 dans l'app iPhone ; règle des séries et « Exercices écartés » (branche `sec/mobile`, non publié)
+- Idée de départ de Vuthy (V1.5). Conception `docs/superpowers/specs/2026-11-29-refus-exercice-design.md`.
+- **Décidé avec Vuthy** : (1) bouton « 🚫 Pas envie » en bas de la fiche iPhone, qui affiche la liste des remplaçants à la place de la fiche (« ‹ Retour ») ; (2) **même règle que les variantes** pour les séries déjà faites, dans les deux apps (le web les déplaçait vers le nouvel exercice : corrigé) ; (3) « **Exercices écartés** » dans Profil → Séance (web) avec « Remettre ».
+- **Ce que ça fait** : jusqu'à 4 exercices de la salle pour les mêmes muscles (`refuseAlts`, même calcul qu'avant), photo, muscle ciblé, « conseillé » sur le premier, « Prendre » ; case « Ne plus jamais me proposer cet exercice » (écarté + remplacé dans les programmes, comme avant) ; « Juste le retirer de la séance ».
+- **Changé (mon choix, dit à Vuthy)** : « Juste le retirer » n'efface plus de séries : sans série l'exercice quitte la séance, avec des séries il passe « terminé ». Moteur commun `takeAlt`, `dropEx`, `unbanEx` (`program.js`), copie dans le pont pour l'app web en ligne.
+- Tests : `testrefus.py` 15/15 ; simulateur iPhone clair et sombre (liste, confirmation « Ta série de … reste notée », série gardée sur l'ancien exercice). Capture `mobile/shots/8-refus.png`.
+- Pas encore dans l'app iPhone : la liste « Exercices écartés » (le Profil iPhone est encore l'écran web, qui l'a).
+
 ## 29/11/2026 — Calories de la séance dans l'app iPhone (branche `sec/mobile`, non publié)
 - Décidé avec Vuthy : **total seulement** (pas de kcal par série, retiré le 22/11 avec son accord). Conception `docs/superpowers/specs/2026-11-29-calories-seance-design.md`.
 - **En haut de la séance** : « 🔥 ≈ 10 kcal par les séries · ≈ 20 avec le repos · calcul › » (modèle Scott 2014 calculé par le moteur, `vm.live.kcal = { net, bmrMin }` ; le chiffre « avec le repos » avance avec le chrono). Toucher → feuille « Comment j'estime les calories » (même texte que le web, `call('energy')`). **Fin de séance** : « Séance enregistrée 💪 · ≈ N kcal » 3,5 s.
