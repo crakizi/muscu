@@ -264,16 +264,13 @@ function viewWorkout() {
     ${w ? `<div class="card"><h3>Dans cette séance</h3>${(w.ex || []).map(e => `<div class="entry" data-act="gymPickEx" data-v="${e.id}"><span class="sm">${esc(getEx(e.id).name)}</span><span class="xs mut">${workSets(e).length} série(s) ›</span></div>`).join("") || `<p class="mut sm">Aucun exercice.</p>`}
       <button style="width:100%;margin-top:8px" data-act="finishW">Terminer la séance</button></div>` : ""}`;
   if (w) return toggle + liveView(w);
-  const P = program(); const hist = workouts().filter(x => !x.live).slice(0, 30);
+  // la liste « Historique » (30 dernières séances) a été retirée le 29/11 (choix A de Vuthy) :
+  // toutes les séances sont dans Progrès → Séances, rangées par mois, sans limite.
+  const P = program();
   return `${statusBanner()}<h1>Séance</h1>${toggle}${deloadCardHTML()}${recoveryCardHTML()}
     <div class="card"><h2>Démarrer</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(P).map(n => `<button data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
     <p class="xs mut">Ton programme est préchargé. Pendant la séance, 🚫 remplace un exercice que tu ne veux pas faire.</p>
-    <button class="sec" style="width:100%;margin-top:6px" data-act="genOpen">✨ Créer un programme pour ma salle</button></div>
-    <div class="card"><h2>Historique</h2>${hist.map(h => {
-      const sets = (h.ex || []).reduce((s, e) => s + workSets(e).length, 0);
-      const vol = (h.ex || []).reduce((s, e) => s + workSets(e).reduce((a, x) => a + x.w * x.r, 0), 0);
-      return `<div class="entry" data-act="openHist" data-v="${h._id}"><div><div class="b">${esc(h.name)}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${fmtDur((h.end || h.start) - h.start)} · ${sets} séries · ${r0(vol)} kg soulevés · ≈ ${r0(workoutKcal(h))} kcal</div></div><div class="mut">›</div></div>`;
-    }).join("") || `<p class="mut sm">Aucune séance enregistrée.</p>`}</div>`;
+    <button class="sec" style="width:100%;margin-top:6px" data-act="genOpen">✨ Créer un programme pour ma salle</button></div>`;
 }
 function liveView(w) {
   const P = program()[w.name] || {};

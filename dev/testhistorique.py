@@ -58,6 +58,10 @@ async def main():
       await pg.locator(".sheet [data-act=exTab][data-v=ex]").click(); await pg.wait_for_timeout(200)
       check("retour à Exercice : variantes et mannequin toujours là", await pg.locator(".sheet .extp[data-p=ex]").is_visible() and await pg.locator(".sheet .extp[data-p=ex] [data-act=exEq]").count() > 0)
       await pg.evaluate("closeSheet(); Store.del(liveWorkout()._id)"); await pg.wait_for_timeout(200)
+      # onglet Séance : la liste « Historique » est retirée (choix A de Vuthy, 29/11), « Démarrer » reste
+      await pg.evaluate("S.tab = 'workout'; render()"); await pg.wait_for_timeout(300)
+      check("onglet Séance : plus de liste « Historique », « Démarrer » toujours là",
+        await pg.locator("#app .card h2", has_text="Historique").count() == 0 and await pg.locator("#app [data-act=openHist]").count() == 0 and await pg.locator("#app [data-act=startW]").count() > 0)
       # 4) Progrès : 3 onglets, Corps par défaut
       await pg.evaluate("S.tab = 'progress'; render()"); await pg.wait_for_timeout(500)
       t3 = await pg.locator("#app .segtabs button").all_inner_texts()
