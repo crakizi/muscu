@@ -1,11 +1,11 @@
 import * as Haptics from 'expo-haptics';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { call, type Refuse } from '@/data/bridge';
+import { ExThumb } from '@/components/ex-thumb';
 import { font, radius, space, type Tokens } from '@/theme';
 
 // « 🚫 Pas envie » (idée de départ de Vuthy, décidé le 29/11) : à la place de la fiche, jusqu'à 4 exercices de sa salle
@@ -42,7 +42,7 @@ export function RefusView({ i, t, dark, onBack }: { i: number; t: Tokens; dark: 
       <View style={[s.block, { backgroundColor: t.page }]}>
         {d.alts.length ? d.alts.map((a, k) => (
           <View key={a.id} style={[s.row, k < d.alts.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: t.line }]}>
-            <Thumb uri={a.img} t={t} />
+            <ExThumb size={56} uri={a.img} t={t} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={[s.name, { color: t.text }]}>{a.name}</Text>
               {!!a.focus.length && <Text style={[s.small, { color: t.muted }]}>{a.focus.join(', ')}</Text>}
@@ -69,16 +69,6 @@ export function RefusView({ i, t, dark, onBack }: { i: number; t: Tokens; dark: 
   );
 }
 
-function Thumb({ uri, t }: { uri: string | null; t: Tokens }) {
-  const [err, setErr] = useState(false);
-  return (
-    <View style={[s.thumb, { backgroundColor: t.sunken }]}>
-      {uri && !err
-        ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" onError={() => setErr(true)} />
-        : <SymbolView name="figure.strengthtraining.traditional" size={26} tintColor={t.muted} fallback={<Text style={{ color: t.muted }}>🏋</Text>} />}
-    </View>
-  );
-}
 
 const s = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
@@ -88,7 +78,6 @@ const s = StyleSheet.create({
   lead: { fontSize: font.md, lineHeight: 21 },
   block: { borderRadius: radius.lg, paddingHorizontal: space[4], paddingVertical: space[1] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3] },
-  thumb: { width: 56, height: 56, borderRadius: radius.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: font.md, fontWeight: '600' },
   small: { fontSize: font.sm },
   tag: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: space[2], paddingVertical: 2, marginTop: 2 },

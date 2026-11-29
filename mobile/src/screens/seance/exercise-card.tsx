@@ -1,5 +1,4 @@
 import * as Haptics from 'expo-haptics';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
@@ -11,6 +10,7 @@ import { Rest } from '@/data/rest';
 import { nextLabel } from '@/data/rest-logic';
 import { BAR_LABEL, PlateBar } from '@/screens/seance/plate-bar';
 import { SugPill } from '@/screens/seance/sug-pill';
+import { ExThumb } from '@/components/ex-thumb';
 import { font, radius, space, type Tokens } from '@/theme';
 
 const e1rm = (w: number, r: number) => w * (1 + r / 30); // Epley, comme le web
@@ -101,7 +101,7 @@ export function ExerciseCard({ ex, i, inc, t, onRecord }: { ex: LiveEx; i: numbe
     <View style={[s.card, { backgroundColor: t.card }]}>
       {/* vignette fixe (photo de départ, comme l'image de Liftin') + nom : un tap ouvre la fiche (mannequin, variantes…) */}
       <Pressable onPress={openSheet} style={s.head} accessibilityRole="button" accessibilityLabel={`${ex.name} : ouvrir la fiche (mannequin, muscles, variantes)`}>
-        <Thumb uri={ex.img} t={t} />
+        <ExThumb size={64} uri={ex.img} t={t} />
         <View style={{ flex: 1 }}>
           <Text style={[s.name, { color: t.text }]}>{ex.name}</Text>
           {!!ex.focus.length && <Text style={[s.small, { color: t.muted }]}>{ex.focus.join(', ')}</Text>}
@@ -184,16 +184,6 @@ export function ExerciseCard({ ex, i, inc, t, onRecord }: { ex: LiveEx; i: numbe
 }
 
 // photo de départ du mouvement ; hors ligne sans cache ou sans photo : silhouette neutre
-function Thumb({ uri, t }: { uri?: string | null; t: Tokens }) {
-  const [err, setErr] = useState(false);
-  return (
-    <View style={[s.thumb, { backgroundColor: t.sunken }]}>
-      {uri && !err
-        ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" transition={150} onError={() => setErr(true)} accessibilityIgnoresInvertColors />
-        : <SymbolView name="figure.strengthtraining.traditional" size={30} tintColor={t.muted} fallback={<Text style={{ color: t.muted, fontSize: 26 }}>🏋</Text>} />}
-    </View>
-  );
-}
 
 function Stepper({ label, value, onMinus, onPlus, onType, t }: { label: string; value: string; onMinus: () => void; onPlus: () => void; onType: (v: string) => void; t: Tokens }) {
   return (
@@ -223,7 +213,6 @@ const s = StyleSheet.create({
   doneName: { fontSize: font.md, fontWeight: '600' },
   name: { fontSize: font.lg + 2, fontWeight: '700' },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  thumb: { width: 64, height: 64, borderRadius: radius.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   small: { fontSize: font.sm },
   setRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[2], borderBottomWidth: StyleSheet.hairlineWidth },
   dot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },

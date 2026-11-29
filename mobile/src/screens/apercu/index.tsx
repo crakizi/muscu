@@ -1,13 +1,12 @@
 import * as Haptics from 'expo-haptics';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { act, call, type Preview, useWebVersion } from '@/data/bridge';
 import { fmtRest } from '@/screens/exercice/repos';
-import { font, radius, space, type Tokens, useTokens } from '@/theme';
+import { ExThumb } from '@/components/ex-thumb';
+import { font, radius, space, useTokens } from '@/theme';
 
 // Aperçu d'une séance du programme (choix A de Vuthy le 29/11, idée de Liftin' : le détail de la séance avant de commencer).
 // Ses exercices dans l'ordre ; un tap ouvre la fiche de l'exercice hors séance (Exercice / Historique, Repos, Reps visées).
@@ -36,7 +35,7 @@ export function ApercuSheet({ name }: { name: string }) {
             <Pressable key={`${x.id}-${k}`} onPress={() => router.push({ pathname: '/exercice', params: { id: x.id } })}
               style={({ pressed }) => [s.row, k < p.ex.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: t.line }, pressed && { opacity: 0.6 }]}
               accessibilityRole="button" accessibilityLabel={`${x.name}, ${x.rr[0]} à ${x.rr[1]} répétitions, repos ${fmtRest(x.rest)}. Ouvrir la fiche`}>
-              <Thumb uri={x.img} t={t} />
+              <ExThumb size={48} uri={x.img} t={t} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={[s.name, { color: t.text }]}>{x.name}</Text>
                 <Text style={[s.small, { color: t.muted }]}>{x.rr[0]}-{x.rr[1]} reps · repos {fmtRest(x.rest)}</Text>
@@ -54,16 +53,6 @@ export function ApercuSheet({ name }: { name: string }) {
   );
 }
 
-function Thumb({ uri, t }: { uri: string | null; t: Tokens }) {
-  const [err, setErr] = useState(false);
-  return (
-    <View style={[s.thumb, { backgroundColor: t.sunken }]}>
-      {uri && !err
-        ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" onError={() => setErr(true)} accessibilityIgnoresInvertColors />
-        : <SymbolView name="figure.strengthtraining.traditional" size={24} tintColor={t.muted} fallback={<Text style={{ color: t.muted }}>🏋</Text>} />}
-    </View>
-  );
-}
 
 const s = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
@@ -74,7 +63,6 @@ const s = StyleSheet.create({
   close: { fontSize: font.md, fontWeight: '600', paddingTop: 4 },
   block: { borderRadius: radius.lg, paddingHorizontal: space[4], paddingVertical: space[1] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3] },
-  thumb: { width: 48, height: 48, borderRadius: radius.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: font.md, fontWeight: '600' },
   small: { fontSize: font.sm },
   chev: { fontSize: font.lg },
