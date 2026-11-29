@@ -416,7 +416,10 @@ function viewProfile() {
       <div class="pstats"><div><b>${nW}</b><span>séances</span></div><div><b>${nDays}</b><span>jours notés</span></div><div><b>🔥 ${typeof streakDays === "function" ? streakDays() : 0}</b><span>d'affilée</span></div><div><b>${nB}</b><span>bilans</span></div></div>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="sec small" data-act="blOpen">📸 Bilan de la semaine</button><button class="sec small" data-act="checkinHist">📋 Check-ins</button><button class="sec small" data-act="quickWeight">⚖️ Mon poids</button></div></div>
     <div class="card"><h2>Séance</h2><p class="xs mut" style="margin:0 0 6px">« Dernière fois » montre la même série de ta séance précédente :</p>
-      <div class="chips">${[["any", "N'importe quelle séance"], ["routine", "Même routine"]].map(([k, l]) => `<button class="chip ${(p.lastScope || "any") === k ? "on" : ""}" data-act="lastScope" data-v="${k}">${l}</button>`).join("")}</div></div>
+      <div class="chips">${[["any", "N'importe quelle séance"], ["routine", "Même routine"]].map(([k, l]) => `<button class="chip ${(p.lastScope || "any") === k ? "on" : ""}" data-act="lastScope" data-v="${k}">${l}</button>`).join("")}</div>
+      <p class="xs mut" style="margin:12px 0 6px">Poids des barres, pour le calculateur de disques (la charge notée compte la barre) :</p>
+      <div class="barkg">${[["barre", "Barre droite"], ["ez", "Barre EZ"], ["smith", "Smith"]].map(([k, l]) => `<label>${l}<span><input type="number" step="0.5" min="0" inputmode="decimal" data-act="barKg" data-v="${k}" value="${barKg(k) ?? ""}" placeholder="?"> kg</span></label>`).join("")}</div>
+      <p class="xs mut" style="margin:6px 0 0">Smith : regarde l'étiquette de la machine ; mets 0 si tu ne sais pas (on compte alors juste les disques).</p></div>
     <div class="card"><h2>Objectif</h2><div class="chips">${Object.entries(GOALS).map(([k, g]) => `<button class="chip ${p.goal === k ? "on" : ""}" data-act="setGoal" data-v="${k}">${g.label}</button>`).join("")}</div>
       <p class="xs mut">Change quand tu veux : les cibles se recalculent tout de suite. Maintien = 0 %, Recomposition = −5 %, Masse = +8 %, Sèche = −20 % par rapport à ta dépense.</p></div>
     <div class="card"><h2>Mes infos</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">

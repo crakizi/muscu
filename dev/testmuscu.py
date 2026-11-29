@@ -19,7 +19,7 @@ async def main():
   srv = subprocess.Popen(["python3", "-m", "http.server", str(PORT)], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
   try:
     async with async_playwright() as p:
-      b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--use-gl=swiftshader", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"])
+      b = await p.chromium.launch(executable_path=next(c for c in [os.environ.get("CHROME"), "/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if c and os.path.exists(c)), args=["--no-sandbox", "--use-gl=swiftshader", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"])
       pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); errs = []
       pg.on("pageerror", lambda e: errs.append(str(e)))
       if FEDB_DIR:

@@ -184,3 +184,6 @@ nav.tabs button{min-width:0;flex:1;padding:6px 2px;font-size:10.5px}nav.tabs but
 .exvar{display:none;margin-top:4px}.exvar.on{display:block}.exv{align-items:center}.exvt{width:56px;height:38px;flex:none;border-radius:8px;overflow:hidden;background:var(--chip)}.exvt img{width:100%;height:100%;object-fit:cover}
 .exhow{margin-top:12px}.exhow summary{font-weight:600;cursor:pointer;padding:6px 0}
 .exacts{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;display:flex;flex-direction:column;gap:8px}.exacts select{width:auto;padding:4px 6px;margin-left:6px}.exacts .ghost.dangertxt{color:var(--red)}
+.plates{display:flex;align-items:center;gap:10px;margin-top:8px}.plates svg{flex:none}.plates b{font-size:15px}
+.plates .pl-h{fill:var(--action,var(--acc))}.plates .pl-l{fill:var(--mus-soft,var(--acc));opacity:1}.plates .pl-bar{fill:var(--mut)}.plates .pl-stop{fill:var(--txt)}
+.barkg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.barkg label{display:flex;flex-direction:column;gap:4px;font-size:13px}.barkg span{display:flex;align-items:center;gap:4px}.barkg input{width:100%}

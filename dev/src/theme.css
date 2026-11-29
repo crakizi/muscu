@@ -310,3 +310,4 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 :where(html[data-ds]) .exnote{margin-top:2px}
 
 @media (prefers-reduced-motion:reduce){:where(html[data-ds]) *{transition:none!important;animation-duration:.01ms!important}}
+:where(html[data-ds]) .ds-hero .plates .pl-h{fill:var(--mus-pastel)}

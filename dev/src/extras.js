@@ -47,15 +47,48 @@ async function wakeSync() {
 document.addEventListener("visibilitychange", () => { wakeSync(); if (REST.end) restTick(); });
 
 // ===================== CALCULATEUR DE DISQUES =====================
+// Décidé avec Vuthy le 29/11 : barre droite, barre EZ et Smith ; la charge notée compte la barre ; barre dessinée
+// (idée Liftin' / StrongLifts) sous le champ kg ; poids des barres réglés une fois (Profil → Séance), Smith sans valeur par défaut.
+const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
 function platesFor(total, bar = 20) {
-  const per = (total - bar) / 2; if (per < 0) return null; const P = [25, 20, 15, 10, 5, 2.5, 1.25]; let r = per; const out = [];
-  P.forEach(p => { while (r >= p - 1e-9) { out.push(p); r = r1(r - p); } }); return { per, out, rest: r };
+  const per = Math.round((total - bar) / 2 * 100) / 100; if (per < 0) return null; let r = per; const out = [];
+  PLATES.forEach(p => { while (r >= p - 1e-9) { out.push(p); r = Math.round((r - p) * 100) / 100; } }); return { per, out, rest: r };
 }
-function plateHTML(total) {
-  const x = platesFor(total); if (!x) return "";
-  return `<div class="xs mut" style="margin-top:4px">🏋️ Par côté (barre 20 kg) : <b>${x.out.length ? x.out.join(" + ") : "rien"}</b>${x.rest ? ` <span class="mut">(+${x.rest} kg impossible)</span>` : ""}</div>`;
+// exercices de base à la barre droite (le shrug de base se fait aux haltères : sa version barre est une variante)
+const BARBELL = new Set(["squat", "bench_press", "rdl", "hip_thrust"]);
+const BAR_DEFAULT = { barre: 20, ez: 10, smith: null };
+const BAR_LABEL = { barre: "barre", ez: "barre EZ", smith: "barre Smith" };
+// type de barre d'un exercice (variantes comprises) d'après son identifiant, son nom et sa photo
+function barOf(exId) {
+  const x = getEx(exId); if (!x) return null;
+  const img = (typeof exImgOf === "function" ? exImgOf(exId) : "") || "", t = `${exId} ${x.name || ""} ${img}`;
+  if (/smith/i.test(t)) return "smith";
+  if (/(^|[^a-z])ez([^a-z]|$)/i.test(t)) return "ez";
+  if (BARBELL.has(exId) || /barbell/i.test(img)) return "barre";
+  return null;
 }
-const BARBELL = new Set(["squat", "bench_press", "rdl", "hip_thrust", "shrug"]);
+const barKg = kind => { const b = Object.assign({}, BAR_DEFAULT, profile().bars || {}); return b[kind] ?? null; };
+function setBarKg(kind, kg) {
+  const p = Store.get("profile", {});
+  Store.set("profile", Object.assign({}, p, { bars: Object.assign({}, BAR_DEFAULT, p.bars || {}, { [kind]: kg }) }));
+}
+const kgFr = n => String(Math.round(n * 100) / 100).replace(".", ",");
+// un côté de la barre : butée, puis les disques du plus lourd au plus léger (hauteur et largeur selon le poids)
+const PLATE_DIM = { 25: [14, 56], 20: [13, 52], 15: [11, 46], 10: [9, 40], 5: [8, 32], 2.5: [6, 24], 1.25: [5, 20] };
+function plateSVG(out) {
+  let x = 37; const rects = out.map(p => { const [w, h] = PLATE_DIM[p]; const r = `<rect class="${p >= 15 ? "pl-h" : "pl-l"}" x="${x}" y="${30 - h / 2}" width="${w}" height="${h}" rx="2"/>`; x += w + 2; return r; }).join("");
+  const W = Math.max(120, x + 12);
+  return `<svg width="${W}" height="60" viewBox="0 0 ${W} 60" aria-hidden="true"><rect class="pl-bar" x="0" y="27" width="30" height="6" rx="2"/><rect class="pl-stop" x="30" y="20" width="5" height="20" rx="1"/><rect class="pl-bar" x="35" y="28" width="${W - 35}" height="4" rx="2"/>${rects}</svg>`;
+}
+function plateHTML(total, kind = "barre") {
+  total = +String(total).replace(",", "."); if (!(total > 0)) return "";
+  const bar = barKg(kind), lab = BAR_LABEL[kind] || "barre";
+  if (bar == null) return `<div class="plates xs mut">Règle le poids de la ${lab} dans Profil → Séance.</div>`;
+  if (total < bar) return `<div class="plates xs mut">Moins lourd que la ${lab} (${kgFr(bar)} kg)</div>`;
+  const x = platesFor(total, bar), what = x.out.length ? x.out.map(kgFr).join(" + ") : "Barre seule";
+  const say = x.out.length ? `Par côté : ${x.out.map(kgFr).join(", ")} kilos, ${lab} de ${kgFr(bar)} kilos` : `${lab} seule`;
+  return `<div class="plates" role="img" aria-label="${say}">${plateSVG(x.out)}<div><b>${what}</b><div class="xs mut">${x.out.length ? "par côté · " : ""}${lab} ${kgFr(bar)} kg</div>${x.rest ? `<div class="xs mut">+ ${kgFr(x.rest * 2)} kg impossible avec ces disques</div>` : ""}</div></div>`;
+}
 // ===================== GLISSER ENTRE LES SECTIONS (comme les onglets de Clash Royale) =====================
 const SWIPE_TABS = ["today", "fridge", "workout", "progress", "coach", "profile"];
 const SW = { on: false };
