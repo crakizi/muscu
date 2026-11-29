@@ -351,7 +351,7 @@ function takeVar(i, key, keep) {
 // ---------- fiche exercice : photo (ou 3D), muscles ciblés, variantes par matériel ----------
 // i = position de l'exercice dans la séance en cours (actions « Utiliser », « Pas envie », etc.)
 function exMuscleSheet(exId, i) {
-  S.exEq = null; S.bodyAnim = true;
+  S.exEq = null; S.bodyAnim = true; S.exTab = "ex";
   return () => {
     const x = getEx(exId), w = liveWorkout(), live = i != null && w?.ex[i]?.id === exId;
     const img = exImgOf(exId);
@@ -364,7 +364,12 @@ function exMuscleSheet(exId, i) {
       <div class="grow"><div class="sm b">${esc(v.name)}</div><div class="xs mut">${esc(v.desc)}</div></div>${v.current ? `<span class="xs mut">Actuelle</span>` : live ? `<button class="sec small" data-act="takeVar" data-v="${esc(v.key)}" data-i="${i}">Prendre</button>` : ""}</div>`;
     const cues = EX_CUES[exId] || EX_CUES[x.parent] || [], roles = x.prim.concat(x.sec).filter((m, k, a) => a.indexOf(m) === k && MUSCLE_INFO[m]);
     const [lo, hi] = repRange(exId);
+    // 2 onglets en haut (option B, décidé avec Vuthy le 29/11) : « Exercice » (l'existant) / « Historique » (record, courbe, toutes les séances)
+    const tb = S.exTab === "hist" ? "hist" : "ex";
     return `<div class="row between"><h2 style="margin:0">${esc(x.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
+      <div class="segtabs" role="tablist">${[["ex", "Exercice"], ["hist", "Historique"]].map(([k, l]) => `<button role="tab" aria-selected="${k === tb}" class="${k === tb ? "on" : ""}" data-act="exTab" data-v="${k}">${l}</button>`).join("")}</div>
+      <div class="extp ${tb === "hist" ? "on" : ""}" data-p="hist">${exHistHTML(exId, w ? w._id : null)}</div>
+      <div class="extp ${tb === "ex" ? "on" : ""}" data-p="ex">
       ${body3DHolderHTML("min(46vh, 420px)", true)}
       <div class="exmus"><span class="xs mut">Ciblé</span>${x.focus.map(m => `<span class="mtag p">${mn(m)}</span>`).join("")}${also.length ? `<br><span class="xs mut">Aussi</span>${also.map(m => `<span class="mtag">${mn(m)}</span>`).join("")}` : ""}</div>
       ${groups.length ? `<h3>Variantes</h3><div class="chips">${groups.map(k => `<button class="chip ${k === cur ? "on" : ""}" data-act="exEq" data-v="${k}">${EQ_LABEL[k]}</button>`).join("")}</div>
@@ -377,7 +382,8 @@ function exMuscleSheet(exId, i) {
       ${live ? `<div class="exacts"><label class="xs mut">Note (revient à la prochaine séance)<input data-act="exNote" data-i="${i}" maxlength="80" placeholder="ex. siège cran 4, prise neutre" value="${esc(w.ex[i].note || lastNote(exId, w._id))}"></label></div>` : ""}
       ${live ? `<div class="exacts"><label class="xs mut">Repos après chaque série <select data-act="restBase" data-v="${exId}">${Array.from({ length: 19 }, (_, k) => 30 + k * 15).map(v => `<option value="${v}" ${v === restDefault(exId) ? "selected" : ""}>${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}</option>`).join("")}</select></label></div>` : ""}
       ${live ? `<div class="exacts"><label class="xs mut">Reps visées <select data-act="range" data-v="${exId}">${[[6, 8], [6, 10], [8, 10], [8, 12], [10, 15], [12, 20]].map(([a, b]) => `<option value="${a}-${b}" ${a === lo && b === hi ? "selected" : ""}>${a}-${b}</option>`).join("")}</select></label>
-        <div class="row" style="gap:6px"><button class="ghost small" data-act="refuse" data-i="${i}">🚫 Pas envie</button>${i > 0 ? `<button class="ghost small" data-act="exMove" data-i="${i}">↑ Monter</button>` : ""}<button class="ghost small dangertxt" data-act="exDrop" data-i="${i}">Retirer</button></div></div>` : ""}`;
+        <div class="row" style="gap:6px"><button class="ghost small" data-act="refuse" data-i="${i}">🚫 Pas envie</button>${i > 0 ? `<button class="ghost small" data-act="exMove" data-i="${i}">↑ Monter</button>` : ""}<button class="ghost small dangertxt" data-act="exDrop" data-i="${i}">Retirer</button></div></div>` : ""}
+      </div>`;
   };
 }
 
@@ -424,6 +430,9 @@ document.addEventListener("input", ev => { const el = ev.target; if (el.dataset?
 Object.assign(PROG_ACT, {
   exInfo: el => { S.bodyEx = el.dataset.v; openSheet(exMuscleSheet(el.dataset.v, +el.dataset.i)); },
   exMedia: el => { S.exMedia = el.dataset.v; S.bodyAnim = true; renderSheet(); },
+  // onglets de la fiche : on montre / cache sans tout redessiner (le corps 3D reste chargé) ; « resize » recale le corps 3D
+  exTab: el => { S.exTab = el.dataset.v; $$(".sheet [data-act=exTab]").forEach(b => { b.classList.toggle("on", b === el); b.setAttribute("aria-selected", b === el); });
+    $$(".sheet .extp").forEach(d => d.classList.toggle("on", d.dataset.p === S.exTab)); window.dispatchEvent(new Event("resize")); },
   exEq: el => { S.exEq = el.dataset.v; $$(".sheet [data-act=exEq]").forEach(b => b.classList.toggle("on", b === el)); $$(".sheet .exvar").forEach(d => d.classList.toggle("on", d.dataset.eq === S.exEq)); },
   takeVar: el => { const i = +el.dataset.i, key = el.dataset.v, w = liveWorkout(); if (!w || !w.ex[i]) return;
     const n = (w.ex[i].sets || []).length, name = getEx(w.ex[i].id).name, vname = exVariants(w.ex[i].id).find(v => v.key === key)?.name || "";

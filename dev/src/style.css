@@ -187,3 +187,18 @@ nav.tabs button{min-width:0;flex:1;padding:6px 2px;font-size:10.5px}nav.tabs but
 .plates{display:flex;align-items:center;gap:10px;margin-top:8px}.plates svg{flex:none}.plates b{font-size:15px}
 .plates .pl-h{fill:var(--action,var(--acc))}.plates .pl-l{fill:var(--mus-soft,var(--acc));opacity:1}.plates .pl-bar{fill:var(--mut)}.plates .pl-stop{fill:var(--txt)}
 .barkg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.barkg label{display:flex;flex-direction:column;gap:4px;font-size:13px}.barkg span{display:flex;align-items:center;gap:4px}.barkg input{width:100%}
+/* Historique (point 4, 29/11) : onglets « segmentés » (fiche exercice, Progrès), carte Record, courbe du 1RM, liste par mois, calendrier */
+.segtabs{display:flex;gap:2px;background:var(--chip);border-radius:11px;padding:3px;margin:8px 0 12px}
+.segtabs button{flex:1;background:transparent;color:var(--txt);padding:7px 4px;border-radius:9px;font-size:14px;font-weight:600}
+.segtabs button.on{background:var(--card);color:var(--txt);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.extp{display:none}.extp.on{display:block}
+.hrec{background:var(--acc2);border-radius:14px;padding:12px 14px}.hrecv{font-size:24px;font-weight:800;color:var(--txt);margin:2px 0}
+.rmcurve{display:block;width:100%;height:auto;margin:2px 0}
+.hrow{gap:10px}.hrow span:last-child{text-align:right}
+.mhead{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin:16px 4px 6px}
+.recn{color:var(--grn);font-weight:700;white-space:nowrap}
+button.icobtn{background:transparent;color:var(--acc);padding:6px;border-radius:10px;line-height:0}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 4px;text-align:center;margin-top:10px;align-items:center}
+.cd{display:flex;align-items:center;justify-content:center;height:36px;border-radius:10px;font-size:14px;color:var(--txt)}
+button.cd.on{width:100%;padding:0;background:var(--grad);color:var(--on-action,#fff);font-weight:700}
+.cd.today{box-shadow:inset 0 0 0 2px var(--acc)}

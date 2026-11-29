@@ -1,0 +1,61 @@
+/// <reference types="node" />
+// Historique d'un exercice : mêmes résultats que l'app web (dev/src/core.js exHistInfo).
+// Lancer depuis mobile/ : node --test src/data/history.test.ts
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { axisLabels, curve, exHistory, fmtHistDay, fmtKg } from './history.ts';
+
+const S = (w: number, r: number) => ({ w, r });
+const D = (y: number, m: number, d: number) => new Date(y, m - 1, d).getTime();
+// plus récent d'abord, comme exerciseHistory du web
+const RAW = [
+  { date: D(2026, 11, 28), sets: [S(7.5, 8), S(7.5, 7), S(7.5, 7)] }, // vs 25/11 : 1▲ 0＝ … → ▲
+  { date: D(2026, 11, 25), sets: [S(7.5, 7), S(7.5, 6), S(5, 8)] },   // vs 21/11 : ▲ ▲ ＝ → ▲
+  { date: D(2026, 11, 21), sets: [S(5, 8), S(5, 8), S(5, 8)] },       // vs 18/11 : ＝ ▲ ▲ → ▲
+  { date: D(2026, 11, 18), sets: [S(5, 8), S(5, 7), S(5, 7)] },       // vs 14/11 : ▲ ＝ ▲ → ▲
+  { date: D(2026, 11, 14), sets: [S(5, 7), S(5, 7), S(5, 6)] },       // la plus ancienne : rien
+];
+
+test('record = meilleure série au 1RM estimé, avec sa date', () => {
+  const h = exHistory(RAW);
+  assert.deepEqual([h.best?.w, h.best?.r, h.best?.date], [7.5, 8, D(2026, 11, 28)]);
+  assert.equal(Math.round(h.best!.rm * 10) / 10, 9.5);
+});
+
+test('▲ ＝ ▼ par rapport à la fois d’avant ; rien pour la plus ancienne', () => {
+  assert.deepEqual(exHistory(RAW).rows.map(r => r.g), [1, 1, 1, 1, null]);
+  const pareil = exHistory([{ date: 2, sets: [S(60, 8)] }, { date: 1, sets: [S(60, 8)] }]).rows.map(r => r.g);
+  const moins = exHistory([{ date: 2, sets: [S(60, 6), S(60, 6)] }, { date: 1, sets: [S(60, 8), S(60, 6)] }]).rows.map(r => r.g);
+  assert.deepEqual(pareil, [0, null]);
+  assert.deepEqual(moins, [-1, null]);
+});
+
+test('courbe : un point par séance, du plus ancien au plus récent', () => {
+  const h = exHistory(RAW);
+  assert.equal(h.pts.length, 5);
+  assert.ok(h.pts[0].date < h.pts[4].date);
+  const c = curve(h.pts, 300, 100)!;
+  assert.ok(c.d.startsWith('M8.0 '));
+  assert.equal(c.last.x, 292); // dernier point à droite
+  assert.equal(c.last.y, 8);   // plus haut 1RM = en haut
+  assert.equal(curve([{ date: 1, rm: 50 }], 300, 100)!.last.x, 150); // une seule séance : au milieu
+  assert.equal(curve([], 300, 100), null);
+});
+
+test('aucune séance : pas de record', () => {
+  assert.deepEqual(exHistory([]), { best: null, rows: [], pts: [] });
+});
+
+test('dates et kilos à la française', () => {
+  assert.equal(fmtHistDay(D(2026, 11, 28), D(2026, 11, 29)), 'Sam. 28 nov.');
+  assert.equal(fmtHistDay(D(2025, 7, 4), D(2026, 11, 29)), 'Ven. 4 juil. 2025');
+  assert.equal(fmtKg(7.5), '7,5');
+  assert.equal(fmtKg(102.25), '102,25');
+});
+
+test('bas de la courbe : jours dans un même mois, sinon mois', () => {
+  assert.deepEqual(axisLabels(D(2026, 11, 2), D(2026, 11, 29)), ['2 nov.', '29 nov.']);
+  assert.deepEqual(axisLabels(D(2026, 5, 4), D(2026, 11, 29)), ['mai 2026', 'nov. 2026']);
+  assert.deepEqual(axisLabels(D(2026, 11, 2), D(2026, 11, 2)), ['2 nov.', '']);
+});

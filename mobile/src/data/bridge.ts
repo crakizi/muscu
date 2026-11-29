@@ -189,6 +189,10 @@ export const INJECT = `(function(){
           prim: x.prim, sec: x.sec, focus: x.focus, pat: patOf(e.id), view: bodyBestView(x.prim),
           imgs: im ? [exImg(im, 0), exImg(im, 1)] : [], cues: (EX_CUES[e.id] || EX_CUES[root] || []), variants: exVariants(e.id), eq: EQ_LABEL, rest: restDefault(e.id) }; },
       setRest: function(i, sec){ var w = liveWorkout(), e = w && w.ex[i]; return e ? setRest(e.id, sec) : null; },
+      // onglet « Historique » de la fiche : séances passées de cet exercice (séries de travail), plus récente d'abord ;
+      // la séance en cours n'y est pas. Les calculs (record, courbe, ▲＝▼) sont faits dans src/data/history.ts.
+      exHist: function(i){ var w = liveWorkout(), e = w && w.ex[i]; if (!e) return null;
+        return exerciseHistory(e.id, w._id).map(function(h){ return { date: h.date, sets: h.sets.map(function(s){ return { w: +s.w || 0, r: +s.r || 0 }; }) }; }); },
       takeVar: function(i, key, keep){ return takeVar(i, key, !!keep); }
     }
   };

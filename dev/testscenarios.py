@@ -214,15 +214,18 @@ async def main():
       check("générateur : exercice refusé absent", "tri_oh_cable" not in g[1])
       check("générateur : seulement des exos de la salle", await pg.evaluate("S.gen.days.flatMap(d=>d.ex).every(e=>gymExIds().has(e.id))"))
       await (await pg.query_selector(".sheet")).screenshot(path=SH + "13_generateur.png"); await pg.evaluate("closeSheet()")
-      # progrès
-      await tab("progress"); await pg.wait_for_timeout(500); pt = await pg.inner_text("#app")
+      # progrès (3 onglets depuis le 29/11 : Corps = poids, calories ; Exercices = progression, volume, records)
+      await tab("progress"); await pg.wait_for_timeout(500)
+      check("Progrès → Corps : graphiques poids/kcal", await pg.evaluate("charts.length") >= 2 and await pg.locator("#chW").count() == 1)
+      await shot("14_progres.png")
+      await pg.click("[data-act=progTab][data-v=exos]"); await pg.wait_for_timeout(500); pt = await pg.inner_text("#app")
       rec = await ev("(()=>{const h=exerciseHistory('squat').flatMap(x=>x.sets);const b=h.reduce((b,s)=>!b||e1rm(s)>e1rm(b)?s:b,null);return [b.w,b.r,Math.round(e1rm(b))]})()")
       check("records : squat cohérent", f"{rec[0]} kg × {rec[1]}" in pt and f"1RM ≈ {rec[2]}" in pt, rec)
       check("record du jour (10 kg × 8)", "10 kg × 8" in pt)
       vol = await ev("weeklyVolume(7)"); row = await pg.evaluate("[...document.querySelectorAll('table.vol tr')].find(r=>r.cells[0].textContent==='Quadriceps').cells[2].textContent")
       check("volume par muscle = calcul (Quadriceps)", float(row) == round(vol["Quadriceps"], 1) and vol["Quadriceps"] > 0, f"{row} / {vol['Quadriceps']}")
-      check("graphiques poids/kcal/1RM", await pg.evaluate("charts.length") >= 3)
-      await shot("14_progres.png"); await pg.evaluate("window.scrollTo(0, document.querySelector('#chE').getBoundingClientRect().top + scrollY - 80)"); await shot("15_progres_1rm.png")
+      check("Progrès → Exercices : graphique 1RM", await pg.evaluate("charts.length") >= 1 and await pg.locator("#chE").count() == 1)
+      await pg.evaluate("window.scrollTo(0, document.querySelector('#chE').getBoundingClientRect().top + scrollY - 80)"); await shot("15_progres_1rm.png")
 
       # ===================== IA sans clé =====================
       SECTION[0] = "IA"

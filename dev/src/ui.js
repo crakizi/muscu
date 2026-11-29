@@ -303,8 +303,10 @@ function exPickerSheet(mode, idx) {
 function histSheet(id) {
   return () => {
     const w = Store.get(id); if (!w) return "";
+    // séries, kg soulevés et calories : ici (ils ne sont plus sur la ligne de la liste, Progrès → Séances, 29/11)
+    const sets = (w.ex || []).reduce((s, e) => s + workSets(e).length, 0), vol = (w.ex || []).reduce((s, e) => s + workSets(e).reduce((a, x) => a + x.w * x.r, 0), 0);
     return `<div class="row between"><h2>${esc(w.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-      <p class="mut sm">${fmtDay(dateKey(new Date(w.start)))} · ${fmtDur((w.end || w.start) - w.start)}</p>
+      <p class="mut sm">${fmtDay(dateKey(new Date(w.start)))} · ${fmtDurH((w.end || w.start) - w.start)} · ${sets} série${sets > 1 ? "s" : ""} · ${r0(vol)} kg soulevés · ≈ ${r0(workoutKcal(w))} kcal</p>
       ${(w.ex || []).map(e => `<div class="card"><h3>${esc(getEx(e.id).name)}</h3>${(e.sets || []).map(s => `<div class="sm ${s.wu ? "mut" : ""}">${s.wu ? "Échauff. " : ""}${s.w} kg × ${s.r}${s.rir != null && !s.wu ? ` · RIR ${s.rir}` : ""}</div>`).join("")}</div>`).join("")}
       ${w.notes ? `<div class="reco">${esc(w.notes)}</div>` : ""}
       <button class="danger" data-act="delW" data-v="${id}">Supprimer cette séance</button>`;
@@ -312,21 +314,63 @@ function histSheet(id) {
 }
 
 // ===================== PROGRÈS =====================
+// 3 onglets en haut (option 3, décidé avec Vuthy le 29/11) : Corps (bilan, poids, calories, photos) · Exercices (progression,
+// volume, records) · Séances (toutes les séances par mois, sans limite, et le calendrier du mois)
+const PROG_TABS = [["corps", "Corps"], ["exos", "Exercices"], ["seances", "Séances"]];
+const ICON_CAL = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const ICON_LIST = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/></svg>';
 function viewProgress() {
+  const tab = PROG_TABS.some(([k]) => k === S.progTab) ? S.progTab : "corps";
+  const cal = tab === "seances" && workouts().some(w => !w.live) ? `<button class="icobtn" data-act="progCal" aria-label="${S.progCal ? "Voir la liste des séances" : "Voir le calendrier du mois"}" title="${S.progCal ? "Liste" : "Calendrier"}">${S.progCal ? ICON_LIST : ICON_CAL}</button>` : "";
+  const head = `${statusBanner()}<div class="row between"><h1>Progrès</h1>${cal}</div>
+    <div class="segtabs" role="tablist">${PROG_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-act="progTab" data-v="${k}">${l}</button>`).join("")}</div>`;
+  if (tab === "seances") return head + (S.progCal ? sessionsCalHTML() : sessionsListHTML());
+  if (tab === "corps") return `${head}
+    ${bilanCardHTML()}
+    <div class="card"><h2>Poids</h2>${typeof weightLineHTML === "function" ? weightLineHTML() : ""}<canvas id="chW" height="180"></canvas><p class="xs mut">Points = pesées · ligne = tendance lissée (moins sensible à l'eau et au sel).</p></div>
+    <div class="card"><h2>Calories (14 derniers jours)</h2><canvas id="chK" height="180"></canvas></div>
+    ${photosCardHTML()}`;
   const exIds = [...new Set(workouts().flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => e.id)))];
   if (!S.progEx || !exIds.includes(S.progEx)) S.progEx = exIds[0] || null;
   const vol = weeklyVolume(7);
   const recs = exIds.map(id => { const h = exerciseHistory(id); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || e1rm(s) > e1rm(b) ? s : b, null); return { id, best }; }).filter(x => x.best);
-  return `${statusBanner()}<h1>Progrès</h1>
-    ${bilanCardHTML()}
-    <div class="card"><h2>Poids</h2>${typeof weightLineHTML === "function" ? weightLineHTML() : ""}<canvas id="chW" height="180"></canvas><p class="xs mut">Points = pesées · ligne = tendance lissée (moins sensible à l'eau et au sel).</p></div>
-    <div class="card"><h2>Calories (14 derniers jours)</h2><canvas id="chK" height="180"></canvas></div>
+  return `${head}
     <div class="card"><h2>Progression par exercice</h2>${exIds.length ? `<select data-act="progEx">${exIds.map(id => `<option value="${id}" ${id === S.progEx ? "selected" : ""}>${esc(getEx(id).name)}</option>`).join("")}</select><canvas id="chE" height="180" style="margin-top:8px"></canvas><p class="xs mut">1RM estimé (formule d'Epley) de ta meilleure série + charge max de chaque séance.</p>` : `<p class="mut sm">Enregistre des séances pour voir ta progression.</p>`}</div>
     <div class="card"><h2>Volume des 7 derniers jours</h2><p class="xs mut">Séries dures par muscle (secondaire = ½). Repère des études : ~10-20 séries/semaine pour l'hypertrophie (Schoenfeld 2017, Pelland 2024).</p>
       <table class="vol">${VOLUME_GROUPS.map(g => { const v = vol[g]; const col = v >= 10 ? "var(--grn)" : v >= 6 ? "var(--org)" : "var(--red)";
         return `<tr><td style="width:42%">${g}</td><td><div class="bar"><i style="width:${Math.min(100, v / 20 * 100)}%;background:${col}"></i></div></td><td style="width:40px;text-align:right">${r1(v)}</td></tr>`; }).join("")}</table></div>
-    ${photosCardHTML()}
     <div class="card"><h2>Records</h2>${recs.map(x => `<div class="entry"><span class="sm">${esc(getEx(x.id).name)}</span><span class="sm b">${x.best.w} kg × ${x.best.r} <span class="mut xs">(1RM ≈ ${r0(e1rm(x.best))})</span></span></div>`).join("") || `<p class="mut sm">—</p>`}</div>`;
+}
+const MOIS_LONG = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+const monthOf = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
+const monthLabel = mk => { const [y, m] = mk.split("-").map(Number); return `${MOIS_LONG[m - 1]} ${y}`; };
+// une séance dans la liste : nom, date, durée, séries, records battus ; un tap l'ouvre (comme avant)
+function wRowHTML(h, rec) {
+  const sets = (h.ex || []).reduce((s, e) => s + workSets(e).length, 0), n = rec[h._id] || 0;
+  return `<div class="entry" data-act="openHist" data-v="${h._id}"><div><div class="b">${esc(h.name)}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${fmtDurH((h.end || h.start) - h.start)} · ${sets} série${sets > 1 ? "s" : ""}</div></div>
+    <div class="row" style="gap:8px;flex:none">${n ? `<span class="xs recn">${n} record${n > 1 ? "s" : ""}</span>` : ""}<span class="mut">›</span></div></div>`;
+}
+function sessionsListHTML() {
+  const ws = workouts().filter(w => !w.live), rec = workoutRecords();
+  if (!ws.length) return `<div class="card"><p class="mut sm">Aucune séance enregistrée. Tes séances apparaîtront ici, rangées par mois.</p></div>`;
+  const groups = []; ws.forEach(w => { const mk = monthOf(w.start), g = groups[groups.length - 1]; if (g && g.mk === mk) g.ws.push(w); else groups.push({ mk, ws: [w] }); });
+  return groups.map(g => `<h3 class="mhead">${monthLabel(g.mk)} · ${g.ws.length} séance${g.ws.length > 1 ? "s" : ""}</h3><div class="card">${g.ws.map(w => wRowHTML(w, rec)).join("")}</div>`).join("");
+}
+// calendrier du mois (idée du calendrier de Hevy) : jours d'entraînement en couleur, tap sur un jour = la séance
+function sessionsCalHTML() {
+  const ws = workouts().filter(w => !w.live), rec = workoutRecords(), now = new Date(), cur = monthOf(now.getTime()), oldest = ws.length ? monthOf(ws[ws.length - 1].start) : cur;
+  const mk = S.calMonth = S.calMonth || (ws.length ? monthOf(ws[0].start) : cur);
+  const [y, m] = mk.split("-").map(Number), nd = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7, tk = todayKey();
+  const byDay = {}; ws.forEach(w => { const k = dateKey(new Date(w.start)); (byDay[k] = byDay[k] || []).push(w); });
+  const inM = ws.filter(w => monthOf(w.start) === mk), perW = inM.length / ((mk === cur ? now.getDate() : nd) / 7);
+  const cells = [...Array(off)].map(() => `<span></span>`).concat([...Array(nd)].map((_, d) => { const k = `${y}-${pad(m)}-${pad(d + 1)}`, has = byDay[k];
+    return has ? `<button class="cd on ${k === tk ? "today" : ""}" data-act="calDay" data-v="${k}" aria-label="${fmtDay(k)} : ${esc(has.map(w => w.name).join(", "))}">${d + 1}</button>`
+      : `<span class="cd ${k === tk ? "today" : ""}">${d + 1}</span>`; }));
+  const sel = S.calDay && S.calDay.startsWith(mk) ? byDay[S.calDay] || [] : [];
+  return `<div class="card cal"><div class="row between"><button class="ghost small" data-act="calNav" data-v="-1" aria-label="Mois précédent" ${mk > oldest ? "" : "disabled"}>‹</button><b>${monthLabel(mk)}</b><button class="ghost small" data-act="calNav" data-v="1" aria-label="Mois suivant" ${mk < cur ? "" : "disabled"}>›</button></div>
+    <div class="calg">${["L", "M", "M", "J", "V", "S", "D"].map(l => `<span class="xs mut">${l}</span>`).join("")}${cells.join("")}</div>
+    <p class="xs mut" style="margin:10px 0 0">${inM.length} séance${inM.length > 1 ? "s" : ""}${inM.length ? ` · ≈ ${fmtKg(Math.round(perW * 10) / 10)} par semaine` : ""}</p></div>
+    ${sel.length > 1 ? `<div class="card">${sel.map(w => wRowHTML(w, rec)).join("")}</div>` : `<p class="xs mut c">Touche un jour en couleur pour ouvrir la séance.</p>`}`;
 }
 function drawCharts() {
   charts.forEach(c => c.destroy()); charts = [];

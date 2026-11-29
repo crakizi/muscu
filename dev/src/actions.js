@@ -150,6 +150,12 @@ const ACT = {
   cancelW: () => openSheet(() => `<h2>Abandonner la séance ?</h2><p class="sm mut">Les séries notées seront supprimées.</p><div class="row"><button class="sec grow" data-act="closeSheet">Non</button><button class="grow" style="background:var(--red)" data-act="cancelWok">Oui, supprimer</button></div>`),
   cancelWok: () => { const w = liveWorkout(); if (w) Store.del(w._id); S.draft = {}; closeSheet(); },
   openHist: el => openSheet(histSheet(el.dataset.v)),
+  // Progrès : onglets Corps / Exercices / Séances, calendrier du mois (29/11)
+  progTab: el => { S.progTab = el.dataset.v; render(); window.scrollTo(0, 0); },
+  progCal: () => { S.progCal = !S.progCal; S.calDay = null; render(); },
+  calNav: el => { const [y, m] = (S.calMonth || monthOf(Date.now())).split("-").map(Number); S.calMonth = monthOf(new Date(y, m - 1 + +el.dataset.v, 1).getTime()); S.calDay = null; render(); },
+  calDay: el => { const k = el.dataset.v, ws = workouts().filter(w => !w.live && dateKey(new Date(w.start)) === k); S.calDay = k;
+    if (ws.length === 1) openSheet(histSheet(ws[0]._id)); else render(); },
   delW: el => { Store.del(el.dataset.v); closeSheet(); },
   cam: el => { const S3 = V3.scenes[el.dataset.k]; if (S3) camMove(S3, el.dataset.v); },
   wMode: el => { S.wMode = el.dataset.v; render(); },

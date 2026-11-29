@@ -34,6 +34,11 @@ Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26
 ### Minuteur de repos (point 2, 29/11) — ✅ fait sur `sec/mobile` (non publié)
 Pilule inchangée ; −15 s / +15 s = ce repos seulement ; durée de base par exercice dans la fiche (ligne « Repos », roue 0:30 → 5:00) ; départ gros 2:30 / petits 1:45 / échauffement 1:00 ; gardée dans les données synchronisées (`program.rest`). Anciennes durées copiées à part (`rest-old-…`), pas utilisées (choix de Vuthy).
 
+### Historique (point 4, 29/11) — ✅ fait sur `sec/mobile` (non publié), sauf 1 choix en attente
+- **Fiche exercice à 2 onglets** (option B) « Exercice » / « Historique », app iPhone (natif, commande segmentée iOS) et web : carte Record, courbe du 1RM estimé sur tout l'historique, toutes les séances passées avec ▲ ＝ ▼ vs la fois d'avant. Calculs : `mobile/src/data/history.ts` (testé) et `core.js` `exHistInfo`.
+- **Progrès à 3 onglets** (option 3, web) « Corps » / « Exercices » / « Séances » : toutes les séances par mois, sans limite, records battus, icône calendrier (jours en couleur, tap = la séance). Dans l'app iPhone, Progrès est encore la page web : visible **après publication** (choix de Vuthy).
+- **En attente** : la liste « Historique » de l'onglet Séance (web, 30 dernières) — A : la retirer, ou B : un lien « Voir l'historique › » vers Progrès → Séances (planche `mobile/shots/11-seance-historique-choix.png`). Rien changé tant que Vuthy n'a pas choisi.
+
 ### Ce qui manque dans l'écran Séance de l'app iPhone (par rapport à l'app web)
 _Les 7 fonctions sont faites (29/11) ; reps visées, monter / retirer un exercice et la rotation à la main du corps 3D restent dans l'app web._
 Ces fonctions existent dans l'app web et font partie de l'identité de l'app (idées de départ de Vuthy, `.private/projet/mes-idees.md`, marquées ⚠️). Elles ne sont **pas retirées** : elles sont **à refaire** dans l'écran natif. Avant de les concevoir : questions à Vuthy (règle n°4 de `docs/regles.md`).
@@ -68,6 +73,7 @@ Autres écarts relevés en comparant les deux écrans (moins centraux, à confir
 5. Vieux tests cassés : supprimer ou mettre à jour.
 7. Clé Pollinations : Vuthy n'a peut-être jamais réussi à la coller dans Profil → Photos des plats (il ne pouvait pas la copier) ; aucune vraie photo de plat n'a été vérifiée. À refaire avec lui.
 6. Nom de l'onglet « Séance » ou « Sport » (proposé par Design pour accueillir les Programmes).
+8. Historique (29/11) : liste « Historique » de l'onglet Séance → A (retirée) ou B (lien « Voir l'historique › » vers Progrès → Séances). Planche `mobile/shots/11-seance-historique-choix.png`.
 
 ## Dépendances entre domaines (à surveiller)
 - `ui.js` est touché par Design (navigation), Nutrition (`views.today`), Muscu (cartes déplacées vers `program.js`), Amis (accroches) → fusionner un domaine à la fois.

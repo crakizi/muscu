@@ -1,8 +1,8 @@
 # Rapport d'accessibilité — design system 2 (aperçu)
 
-_Généré par `dev/testdesign2.py` le 29/11/2026 00:14. Mesures sur la vraie app (données de démo), WCAG 2.2 AA : texte ≥ 4,5:1, éléments graphiques ≥ 3:1._
+_Généré par `dev/testdesign2.py` le 29/11/2026 19:26. Mesures sur la vraie app (données de démo), WCAG 2.2 AA : texte ≥ 4,5:1, éléments graphiques ≥ 3:1._
 
-**Résultat : 2132 vérifications réussies, 0 sous le seuil.**
+**Résultat : 2126 vérifications réussies, 0 sous le seuil.**
 
 ## Pire cas par élément
 

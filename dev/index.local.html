@@ -193,6 +193,21 @@ nav.tabs button{min-width:0;flex:1;padding:6px 2px;font-size:10.5px}nav.tabs but
 .plates{display:flex;align-items:center;gap:10px;margin-top:8px}.plates svg{flex:none}.plates b{font-size:15px}
 .plates .pl-h{fill:var(--action,var(--acc))}.plates .pl-l{fill:var(--mus-soft,var(--acc));opacity:1}.plates .pl-bar{fill:var(--mut)}.plates .pl-stop{fill:var(--txt)}
 .barkg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.barkg label{display:flex;flex-direction:column;gap:4px;font-size:13px}.barkg span{display:flex;align-items:center;gap:4px}.barkg input{width:100%}
+/* Historique (point 4, 29/11) : onglets « segmentés » (fiche exercice, Progrès), carte Record, courbe du 1RM, liste par mois, calendrier */
+.segtabs{display:flex;gap:2px;background:var(--chip);border-radius:11px;padding:3px;margin:8px 0 12px}
+.segtabs button{flex:1;background:transparent;color:var(--txt);padding:7px 4px;border-radius:9px;font-size:14px;font-weight:600}
+.segtabs button.on{background:var(--card);color:var(--txt);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.extp{display:none}.extp.on{display:block}
+.hrec{background:var(--acc2);border-radius:14px;padding:12px 14px}.hrecv{font-size:24px;font-weight:800;color:var(--txt);margin:2px 0}
+.rmcurve{display:block;width:100%;height:auto;margin:2px 0}
+.hrow{gap:10px}.hrow span:last-child{text-align:right}
+.mhead{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin:16px 4px 6px}
+.recn{color:var(--grn);font-weight:700;white-space:nowrap}
+button.icobtn{background:transparent;color:var(--acc);padding:6px;border-radius:10px;line-height:0}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 4px;text-align:center;margin-top:10px;align-items:center}
+.cd{display:flex;align-items:center;justify-content:center;height:36px;border-radius:10px;font-size:14px;color:var(--txt)}
+button.cd.on{width:100%;padding:0;background:var(--grad);color:var(--on-action,#fff);font-weight:700}
+.cd.today{box-shadow:inset 0 0 0 2px var(--acc)}
 
 /* =====================================================================
    DESIGN SYSTEM 2 (section Design) — APERÇU, NON PUBLIÉ
@@ -991,6 +1006,53 @@ function exerciseHistory(exId, excludeId, routine) {
   const out = [];
   workouts().forEach(w => { if (w._id === excludeId || (routine && w.name !== routine)) return; (w.ex || []).forEach(e => { if (e.id === exId && workSets(e).length) out.push({ date: w.start, sets: workSets(e), wid: w._id }); }); });
   return out; // plus récent d'abord
+}
+// Historique d'un exercice (point 4, décidé avec Vuthy le 29/11) : record (meilleure série au 1RM estimé), courbe du 1RM
+// estimé de chaque séance, et chaque séance avec ▲ ＝ ▼ par rapport à la fois d'avant (verdict de la séance fantôme).
+// Même calcul dans l'app iPhone : mobile/src/data/history.ts.
+function histVerdict(cur, prev) {
+  const n = Math.min(cur.length, prev.length); if (!n) return null; let up = 0, dn = 0;
+  for (let j = 0; j < n; j++) { const c = ghostCmp(cur[j], prev[j]); if (c > 0) up++; else if (c < 0) dn++; }
+  return up > dn ? 1 : dn > up ? -1 : 0;
+}
+function exHistInfo(exId, excludeId) {
+  const h = exerciseHistory(exId, excludeId); let best = null;
+  h.forEach(x => x.sets.forEach(s => { if (!best || e1rm(s) > best.rm) best = { w: s.w, r: s.r, rm: e1rm(s), date: x.date }; }));
+  return { best, rows: h.map((x, k) => ({ date: x.date, wid: x.wid, sets: x.sets, g: h[k + 1] ? histVerdict(x.sets, h[k + 1].sets) : null })),
+    pts: h.slice().reverse().map(x => ({ date: x.date, rm: Math.max(...x.sets.map(e1rm)) })) };
+}
+// records battus par séance : la meilleure série d'un exercice (1RM estimé) dépasse toutes les séances d'avant ; la 1re fois ne compte pas
+function workoutRecords() {
+  const best = {}, out = {};
+  workouts().filter(w => !w.live).reverse().forEach(w => {
+    const top = {}; (w.ex || []).forEach(e => { const ws = workSets(e); if (ws.length) top[e.id] = Math.max(top[e.id] || 0, ...ws.map(e1rm)); });
+    out[w._id] = Object.keys(top).filter(id => best[id] != null && top[id] > best[id] + 1e-9).length;
+    Object.keys(top).forEach(id => { if (best[id] == null || top[id] > best[id]) best[id] = top[id]; });
+  });
+  return out;
+}
+const fmtDurH = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${pad(m % 60)}` : `${m} min`; };
+const fmtKg = n => String(Math.round((+n || 0) * 100) / 100).replace(".", ",");
+// courbe du 1RM estimé (fiche exercice) : temps réel en abscisse, un point par séance ; dessinée en SVG (pas de Chart.js dans la feuille)
+function rmCurveSVG(pts) {
+  if (!pts.length) return "";
+  const W = 320, H = 110, P = 8, t0 = pts[0].date, t1 = pts[pts.length - 1].date, lo = Math.min(...pts.map(p => p.rm)), hi = Math.max(...pts.map(p => p.rm));
+  const x = p => t1 > t0 ? P + (p.date - t0) / (t1 - t0) * (W - 2 * P) : W / 2, y = p => hi > lo ? H - P - (p.rm - lo) / (hi - lo) * (H - 2 * P) : H / 2;
+  const d = pts.map((p, k) => `${k ? "L" : "M"}${x(p).toFixed(1)} ${y(p).toFixed(1)}`).join(" "), last = pts[pts.length - 1];
+  // bas de la courbe : en jours si tout tient dans le même mois (« 2 nov. … 29 nov. »), sinon en mois (« mai 2026 »)
+  const a = new Date(t0), z = new Date(t1), same = a.getFullYear() === z.getFullYear() && a.getMonth() === z.getMonth();
+  const mo = dt => same ? `${dt.getDate()} ${MOIS[dt.getMonth()]}` : `${MOIS[dt.getMonth()]} ${dt.getFullYear()}`;
+  return `<svg class="rmcurve" viewBox="0 0 ${W} ${H}" role="img" aria-label="1RM estimé de ${fmtKg(r1(lo))} à ${fmtKg(r1(hi))} kg"><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(last).toFixed(1)}" cy="${y(last).toFixed(1)}" r="4" fill="var(--accent)"/></svg>
+    <div class="row between xs mut"><span>${mo(a)}</span><span>${fmtKg(r1(lo))} → ${fmtKg(r1(hi))} kg</span><span>${t1 > t0 ? mo(z) : ""}</span></div>`;
+}
+// onglet « Historique » de la fiche exercice (web) : même contenu que la fiche de l'app iPhone
+function exHistHTML(exId, excludeId) {
+  const H = exHistInfo(exId, excludeId);
+  if (!H.rows.length) return `<p class="mut sm" style="margin:16px 0">Pas encore de séance pour cet exercice : ton historique commencera après ta première série.</p>`;
+  const b = H.best, day = t => { const s = fmtDay(dateKey(new Date(t))); return s[0].toUpperCase() + s.slice(1) + (new Date(t).getFullYear() !== new Date().getFullYear() ? " " + new Date(t).getFullYear() : ""); };
+  return `<div class="hrec"><div class="xs mut">Record</div><div class="hrecv">${fmtKg(b.w)} kg × ${b.r}</div><div class="xs mut">1RM estimé ${fmtKg(r1(b.rm))} kg · ${day(b.date)}</div></div>
+    <div class="xs mut" style="margin:12px 0 4px">1RM estimé · tout l'historique</div>${rmCurveSVG(H.pts)}
+    <div style="margin-top:8px">${H.rows.map(x => `<div class="entry hrow"><span class="sm">${day(x.date)}</span><span class="sm">${x.sets.map(s => `${fmtKg(s.w)}×${s.r}`).join(" · ")} ${ghostBadge(x.g)}</span></div>`).join("")}</div>`;
 }
 // note d'exercice qui revient à la séance suivante (manque chez Hevy et Strong, analyse du 28/11)
 function lastNote(exId, excludeId) { for (const w of workouts()) { if (w._id === excludeId) continue; const e = (w.ex || []).find(x => x.id === exId && x.note); if (e) return e.note; } return ""; }
@@ -2548,8 +2610,10 @@ function exPickerSheet(mode, idx) {
 function histSheet(id) {
   return () => {
     const w = Store.get(id); if (!w) return "";
+    // séries, kg soulevés et calories : ici (ils ne sont plus sur la ligne de la liste, Progrès → Séances, 29/11)
+    const sets = (w.ex || []).reduce((s, e) => s + workSets(e).length, 0), vol = (w.ex || []).reduce((s, e) => s + workSets(e).reduce((a, x) => a + x.w * x.r, 0), 0);
     return `<div class="row between"><h2>${esc(w.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-      <p class="mut sm">${fmtDay(dateKey(new Date(w.start)))} · ${fmtDur((w.end || w.start) - w.start)}</p>
+      <p class="mut sm">${fmtDay(dateKey(new Date(w.start)))} · ${fmtDurH((w.end || w.start) - w.start)} · ${sets} série${sets > 1 ? "s" : ""} · ${r0(vol)} kg soulevés · ≈ ${r0(workoutKcal(w))} kcal</p>
       ${(w.ex || []).map(e => `<div class="card"><h3>${esc(getEx(e.id).name)}</h3>${(e.sets || []).map(s => `<div class="sm ${s.wu ? "mut" : ""}">${s.wu ? "Échauff. " : ""}${s.w} kg × ${s.r}${s.rir != null && !s.wu ? ` · RIR ${s.rir}` : ""}</div>`).join("")}</div>`).join("")}
       ${w.notes ? `<div class="reco">${esc(w.notes)}</div>` : ""}
       <button class="danger" data-act="delW" data-v="${id}">Supprimer cette séance</button>`;
@@ -2557,21 +2621,63 @@ function histSheet(id) {
 }
 
 // ===================== PROGRÈS =====================
+// 3 onglets en haut (option 3, décidé avec Vuthy le 29/11) : Corps (bilan, poids, calories, photos) · Exercices (progression,
+// volume, records) · Séances (toutes les séances par mois, sans limite, et le calendrier du mois)
+const PROG_TABS = [["corps", "Corps"], ["exos", "Exercices"], ["seances", "Séances"]];
+const ICON_CAL = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const ICON_LIST = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/></svg>';
 function viewProgress() {
+  const tab = PROG_TABS.some(([k]) => k === S.progTab) ? S.progTab : "corps";
+  const cal = tab === "seances" && workouts().some(w => !w.live) ? `<button class="icobtn" data-act="progCal" aria-label="${S.progCal ? "Voir la liste des séances" : "Voir le calendrier du mois"}" title="${S.progCal ? "Liste" : "Calendrier"}">${S.progCal ? ICON_LIST : ICON_CAL}</button>` : "";
+  const head = `${statusBanner()}<div class="row between"><h1>Progrès</h1>${cal}</div>
+    <div class="segtabs" role="tablist">${PROG_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-act="progTab" data-v="${k}">${l}</button>`).join("")}</div>`;
+  if (tab === "seances") return head + (S.progCal ? sessionsCalHTML() : sessionsListHTML());
+  if (tab === "corps") return `${head}
+    ${bilanCardHTML()}
+    <div class="card"><h2>Poids</h2>${typeof weightLineHTML === "function" ? weightLineHTML() : ""}<canvas id="chW" height="180"></canvas><p class="xs mut">Points = pesées · ligne = tendance lissée (moins sensible à l'eau et au sel).</p></div>
+    <div class="card"><h2>Calories (14 derniers jours)</h2><canvas id="chK" height="180"></canvas></div>
+    ${photosCardHTML()}`;
   const exIds = [...new Set(workouts().flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => e.id)))];
   if (!S.progEx || !exIds.includes(S.progEx)) S.progEx = exIds[0] || null;
   const vol = weeklyVolume(7);
   const recs = exIds.map(id => { const h = exerciseHistory(id); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || e1rm(s) > e1rm(b) ? s : b, null); return { id, best }; }).filter(x => x.best);
-  return `${statusBanner()}<h1>Progrès</h1>
-    ${bilanCardHTML()}
-    <div class="card"><h2>Poids</h2>${typeof weightLineHTML === "function" ? weightLineHTML() : ""}<canvas id="chW" height="180"></canvas><p class="xs mut">Points = pesées · ligne = tendance lissée (moins sensible à l'eau et au sel).</p></div>
-    <div class="card"><h2>Calories (14 derniers jours)</h2><canvas id="chK" height="180"></canvas></div>
+  return `${head}
     <div class="card"><h2>Progression par exercice</h2>${exIds.length ? `<select data-act="progEx">${exIds.map(id => `<option value="${id}" ${id === S.progEx ? "selected" : ""}>${esc(getEx(id).name)}</option>`).join("")}</select><canvas id="chE" height="180" style="margin-top:8px"></canvas><p class="xs mut">1RM estimé (formule d'Epley) de ta meilleure série + charge max de chaque séance.</p>` : `<p class="mut sm">Enregistre des séances pour voir ta progression.</p>`}</div>
     <div class="card"><h2>Volume des 7 derniers jours</h2><p class="xs mut">Séries dures par muscle (secondaire = ½). Repère des études : ~10-20 séries/semaine pour l'hypertrophie (Schoenfeld 2017, Pelland 2024).</p>
       <table class="vol">${VOLUME_GROUPS.map(g => { const v = vol[g]; const col = v >= 10 ? "var(--grn)" : v >= 6 ? "var(--org)" : "var(--red)";
         return `<tr><td style="width:42%">${g}</td><td><div class="bar"><i style="width:${Math.min(100, v / 20 * 100)}%;background:${col}"></i></div></td><td style="width:40px;text-align:right">${r1(v)}</td></tr>`; }).join("")}</table></div>
-    ${photosCardHTML()}
     <div class="card"><h2>Records</h2>${recs.map(x => `<div class="entry"><span class="sm">${esc(getEx(x.id).name)}</span><span class="sm b">${x.best.w} kg × ${x.best.r} <span class="mut xs">(1RM ≈ ${r0(e1rm(x.best))})</span></span></div>`).join("") || `<p class="mut sm">—</p>`}</div>`;
+}
+const MOIS_LONG = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+const monthOf = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
+const monthLabel = mk => { const [y, m] = mk.split("-").map(Number); return `${MOIS_LONG[m - 1]} ${y}`; };
+// une séance dans la liste : nom, date, durée, séries, records battus ; un tap l'ouvre (comme avant)
+function wRowHTML(h, rec) {
+  const sets = (h.ex || []).reduce((s, e) => s + workSets(e).length, 0), n = rec[h._id] || 0;
+  return `<div class="entry" data-act="openHist" data-v="${h._id}"><div><div class="b">${esc(h.name)}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${fmtDurH((h.end || h.start) - h.start)} · ${sets} série${sets > 1 ? "s" : ""}</div></div>
+    <div class="row" style="gap:8px;flex:none">${n ? `<span class="xs recn">${n} record${n > 1 ? "s" : ""}</span>` : ""}<span class="mut">›</span></div></div>`;
+}
+function sessionsListHTML() {
+  const ws = workouts().filter(w => !w.live), rec = workoutRecords();
+  if (!ws.length) return `<div class="card"><p class="mut sm">Aucune séance enregistrée. Tes séances apparaîtront ici, rangées par mois.</p></div>`;
+  const groups = []; ws.forEach(w => { const mk = monthOf(w.start), g = groups[groups.length - 1]; if (g && g.mk === mk) g.ws.push(w); else groups.push({ mk, ws: [w] }); });
+  return groups.map(g => `<h3 class="mhead">${monthLabel(g.mk)} · ${g.ws.length} séance${g.ws.length > 1 ? "s" : ""}</h3><div class="card">${g.ws.map(w => wRowHTML(w, rec)).join("")}</div>`).join("");
+}
+// calendrier du mois (idée du calendrier de Hevy) : jours d'entraînement en couleur, tap sur un jour = la séance
+function sessionsCalHTML() {
+  const ws = workouts().filter(w => !w.live), rec = workoutRecords(), now = new Date(), cur = monthOf(now.getTime()), oldest = ws.length ? monthOf(ws[ws.length - 1].start) : cur;
+  const mk = S.calMonth = S.calMonth || (ws.length ? monthOf(ws[0].start) : cur);
+  const [y, m] = mk.split("-").map(Number), nd = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7, tk = todayKey();
+  const byDay = {}; ws.forEach(w => { const k = dateKey(new Date(w.start)); (byDay[k] = byDay[k] || []).push(w); });
+  const inM = ws.filter(w => monthOf(w.start) === mk), perW = inM.length / ((mk === cur ? now.getDate() : nd) / 7);
+  const cells = [...Array(off)].map(() => `<span></span>`).concat([...Array(nd)].map((_, d) => { const k = `${y}-${pad(m)}-${pad(d + 1)}`, has = byDay[k];
+    return has ? `<button class="cd on ${k === tk ? "today" : ""}" data-act="calDay" data-v="${k}" aria-label="${fmtDay(k)} : ${esc(has.map(w => w.name).join(", "))}">${d + 1}</button>`
+      : `<span class="cd ${k === tk ? "today" : ""}">${d + 1}</span>`; }));
+  const sel = S.calDay && S.calDay.startsWith(mk) ? byDay[S.calDay] || [] : [];
+  return `<div class="card cal"><div class="row between"><button class="ghost small" data-act="calNav" data-v="-1" aria-label="Mois précédent" ${mk > oldest ? "" : "disabled"}>‹</button><b>${monthLabel(mk)}</b><button class="ghost small" data-act="calNav" data-v="1" aria-label="Mois suivant" ${mk < cur ? "" : "disabled"}>›</button></div>
+    <div class="calg">${["L", "M", "M", "J", "V", "S", "D"].map(l => `<span class="xs mut">${l}</span>`).join("")}${cells.join("")}</div>
+    <p class="xs mut" style="margin:10px 0 0">${inM.length} séance${inM.length > 1 ? "s" : ""}${inM.length ? ` · ≈ ${fmtKg(Math.round(perW * 10) / 10)} par semaine` : ""}</p></div>
+    ${sel.length > 1 ? `<div class="card">${sel.map(w => wRowHTML(w, rec)).join("")}</div>` : `<p class="xs mut c">Touche un jour en couleur pour ouvrir la séance.</p>`}`;
 }
 function drawCharts() {
   charts.forEach(c => c.destroy()); charts = [];
@@ -4189,7 +4295,7 @@ function takeVar(i, key, keep) {
 // ---------- fiche exercice : photo (ou 3D), muscles ciblés, variantes par matériel ----------
 // i = position de l'exercice dans la séance en cours (actions « Utiliser », « Pas envie », etc.)
 function exMuscleSheet(exId, i) {
-  S.exEq = null; S.bodyAnim = true;
+  S.exEq = null; S.bodyAnim = true; S.exTab = "ex";
   return () => {
     const x = getEx(exId), w = liveWorkout(), live = i != null && w?.ex[i]?.id === exId;
     const img = exImgOf(exId);
@@ -4202,7 +4308,12 @@ function exMuscleSheet(exId, i) {
       <div class="grow"><div class="sm b">${esc(v.name)}</div><div class="xs mut">${esc(v.desc)}</div></div>${v.current ? `<span class="xs mut">Actuelle</span>` : live ? `<button class="sec small" data-act="takeVar" data-v="${esc(v.key)}" data-i="${i}">Prendre</button>` : ""}</div>`;
     const cues = EX_CUES[exId] || EX_CUES[x.parent] || [], roles = x.prim.concat(x.sec).filter((m, k, a) => a.indexOf(m) === k && MUSCLE_INFO[m]);
     const [lo, hi] = repRange(exId);
+    // 2 onglets en haut (option B, décidé avec Vuthy le 29/11) : « Exercice » (l'existant) / « Historique » (record, courbe, toutes les séances)
+    const tb = S.exTab === "hist" ? "hist" : "ex";
     return `<div class="row between"><h2 style="margin:0">${esc(x.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
+      <div class="segtabs" role="tablist">${[["ex", "Exercice"], ["hist", "Historique"]].map(([k, l]) => `<button role="tab" aria-selected="${k === tb}" class="${k === tb ? "on" : ""}" data-act="exTab" data-v="${k}">${l}</button>`).join("")}</div>
+      <div class="extp ${tb === "hist" ? "on" : ""}" data-p="hist">${exHistHTML(exId, w ? w._id : null)}</div>
+      <div class="extp ${tb === "ex" ? "on" : ""}" data-p="ex">
       ${body3DHolderHTML("min(46vh, 420px)", true)}
       <div class="exmus"><span class="xs mut">Ciblé</span>${x.focus.map(m => `<span class="mtag p">${mn(m)}</span>`).join("")}${also.length ? `<br><span class="xs mut">Aussi</span>${also.map(m => `<span class="mtag">${mn(m)}</span>`).join("")}` : ""}</div>
       ${groups.length ? `<h3>Variantes</h3><div class="chips">${groups.map(k => `<button class="chip ${k === cur ? "on" : ""}" data-act="exEq" data-v="${k}">${EQ_LABEL[k]}</button>`).join("")}</div>
@@ -4215,7 +4326,8 @@ function exMuscleSheet(exId, i) {
       ${live ? `<div class="exacts"><label class="xs mut">Note (revient à la prochaine séance)<input data-act="exNote" data-i="${i}" maxlength="80" placeholder="ex. siège cran 4, prise neutre" value="${esc(w.ex[i].note || lastNote(exId, w._id))}"></label></div>` : ""}
       ${live ? `<div class="exacts"><label class="xs mut">Repos après chaque série <select data-act="restBase" data-v="${exId}">${Array.from({ length: 19 }, (_, k) => 30 + k * 15).map(v => `<option value="${v}" ${v === restDefault(exId) ? "selected" : ""}>${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}</option>`).join("")}</select></label></div>` : ""}
       ${live ? `<div class="exacts"><label class="xs mut">Reps visées <select data-act="range" data-v="${exId}">${[[6, 8], [6, 10], [8, 10], [8, 12], [10, 15], [12, 20]].map(([a, b]) => `<option value="${a}-${b}" ${a === lo && b === hi ? "selected" : ""}>${a}-${b}</option>`).join("")}</select></label>
-        <div class="row" style="gap:6px"><button class="ghost small" data-act="refuse" data-i="${i}">🚫 Pas envie</button>${i > 0 ? `<button class="ghost small" data-act="exMove" data-i="${i}">↑ Monter</button>` : ""}<button class="ghost small dangertxt" data-act="exDrop" data-i="${i}">Retirer</button></div></div>` : ""}`;
+        <div class="row" style="gap:6px"><button class="ghost small" data-act="refuse" data-i="${i}">🚫 Pas envie</button>${i > 0 ? `<button class="ghost small" data-act="exMove" data-i="${i}">↑ Monter</button>` : ""}<button class="ghost small dangertxt" data-act="exDrop" data-i="${i}">Retirer</button></div></div>` : ""}
+      </div>`;
   };
 }
 
@@ -4262,6 +4374,9 @@ document.addEventListener("input", ev => { const el = ev.target; if (el.dataset?
 Object.assign(PROG_ACT, {
   exInfo: el => { S.bodyEx = el.dataset.v; openSheet(exMuscleSheet(el.dataset.v, +el.dataset.i)); },
   exMedia: el => { S.exMedia = el.dataset.v; S.bodyAnim = true; renderSheet(); },
+  // onglets de la fiche : on montre / cache sans tout redessiner (le corps 3D reste chargé) ; « resize » recale le corps 3D
+  exTab: el => { S.exTab = el.dataset.v; $$(".sheet [data-act=exTab]").forEach(b => { b.classList.toggle("on", b === el); b.setAttribute("aria-selected", b === el); });
+    $$(".sheet .extp").forEach(d => d.classList.toggle("on", d.dataset.p === S.exTab)); window.dispatchEvent(new Event("resize")); },
   exEq: el => { S.exEq = el.dataset.v; $$(".sheet [data-act=exEq]").forEach(b => b.classList.toggle("on", b === el)); $$(".sheet .exvar").forEach(d => d.classList.toggle("on", d.dataset.eq === S.exEq)); },
   takeVar: el => { const i = +el.dataset.i, key = el.dataset.v, w = liveWorkout(); if (!w || !w.ex[i]) return;
     const n = (w.ex[i].sets || []).length, name = getEx(w.ex[i].id).name, vname = exVariants(w.ex[i].id).find(v => v.key === key)?.name || "";
@@ -4664,6 +4779,12 @@ const ACT = {
   cancelW: () => openSheet(() => `<h2>Abandonner la séance ?</h2><p class="sm mut">Les séries notées seront supprimées.</p><div class="row"><button class="sec grow" data-act="closeSheet">Non</button><button class="grow" style="background:var(--red)" data-act="cancelWok">Oui, supprimer</button></div>`),
   cancelWok: () => { const w = liveWorkout(); if (w) Store.del(w._id); S.draft = {}; closeSheet(); },
   openHist: el => openSheet(histSheet(el.dataset.v)),
+  // Progrès : onglets Corps / Exercices / Séances, calendrier du mois (29/11)
+  progTab: el => { S.progTab = el.dataset.v; render(); window.scrollTo(0, 0); },
+  progCal: () => { S.progCal = !S.progCal; S.calDay = null; render(); },
+  calNav: el => { const [y, m] = (S.calMonth || monthOf(Date.now())).split("-").map(Number); S.calMonth = monthOf(new Date(y, m - 1 + +el.dataset.v, 1).getTime()); S.calDay = null; render(); },
+  calDay: el => { const k = el.dataset.v, ws = workouts().filter(w => !w.live && dateKey(new Date(w.start)) === k); S.calDay = k;
+    if (ws.length === 1) openSheet(histSheet(ws[0]._id)); else render(); },
   delW: el => { Store.del(el.dataset.v); closeSheet(); },
   cam: el => { const S3 = V3.scenes[el.dataset.k]; if (S3) camMove(S3, el.dataset.v); },
   wMode: el => { S.wMode = el.dataset.v; render(); },

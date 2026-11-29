@@ -1,12 +1,15 @@
+import { Host, Picker, Text as SText } from '@expo/ui/swift-ui';
+import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 
 import { BodyViewer } from '@/components/body-viewer';
 import { call, type ExSheet, useWebVersion, type Variant } from '@/data/bridge';
+import { HistoriqueView } from '@/screens/exercice/historique';
 import { RefusView } from '@/screens/exercice/refus';
 import { ReposRow } from '@/screens/exercice/repos';
 import { font, radius, space, type Tokens, useTokens } from '@/theme';
@@ -24,6 +27,7 @@ export function ExerciceSheet({ i }: { i: number }) {
   const [how, setHow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [refus, setRefus] = useState(false); // « 🚫 Pas envie » : la liste des remplaçants remplace la fiche
+  const [tab, setTab] = useState<Tab>('ex'); // 2 onglets en haut (option B, 29/11) : Exercice / Historique
   useEffect(() => { let live = true; call<ExSheet | null>('exSheet', i).then(d => { if (live) setX(d); }).catch(() => {}); return () => { live = false; }; }, [i, v]);
 
   if (refus) return <RefusView i={i} t={t} dark={dark} onBack={() => setRefus(false)} />;
@@ -47,6 +51,11 @@ export function ExerciceSheet({ i }: { i: number }) {
         <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button"><Text style={[s.close, { color: t.accent }]}>Fermer</Text></Pressable>
       </View>
 
+      <Tabs tab={tab} onChange={setTab} t={t} />
+
+      {tab === 'hist' && <HistoriqueView i={i} t={t} dark={dark} />}
+      {/* l'onglet Exercice reste chargé (caché) : le mannequin 3D ne se recharge pas à chaque changement d'onglet */}
+      <View style={[{ gap: space[3] }, tab === 'hist' && { display: 'none' }]}>
       <BodyViewer p={{ prim: x.prim, sec: x.sec, focus: x.focus, pat: x.pat, view: x.view }} t={t} dark={dark} />
 
       <Text style={[s.muscles, { color: t.text }]}>
@@ -95,7 +104,31 @@ export function ExerciceSheet({ i }: { i: number }) {
         <Text style={[s.h, { color: t.text, marginBottom: 0 }]}>🚫  Pas envie</Text>
         <Text style={[s.chev, { color: t.muted }]}>›</Text>
       </Pressable>
+      </View>
     </ScrollView>
+  );
+}
+
+type Tab = 'ex' | 'hist';
+const TABS: [Tab, string][] = [['ex', 'Exercice'], ['hist', 'Historique']];
+// commande segmentée iOS (comme Hevy) ; sur Android, deux boutons qui font pareil
+function Tabs({ tab, onChange, t }: { tab: Tab; onChange: (v: Tab) => void; t: Tokens }) {
+  const pick = (v: Tab) => { if (v === tab) return; Haptics.selectionAsync(); onChange(v); };
+  if (Platform.OS === 'ios') return (
+    <Host matchContents={{ vertical: true }} style={{ alignSelf: 'stretch' }}>
+      <Picker selection={tab} onSelectionChange={(v: string) => pick(v as Tab)} modifiers={[pickerStyle('segmented')]}>
+        {TABS.map(([k, l]) => <SText key={k} modifiers={[tag(k)]}>{l}</SText>)}
+      </Picker>
+    </Host>
+  );
+  return (
+    <View style={[s.seg, { backgroundColor: t.sunken }]} accessibilityRole="tablist">
+      {TABS.map(([k, l]) => (
+        <Pressable key={k} onPress={() => pick(k)} style={[s.segBtn, k === tab && { backgroundColor: t.card }]} accessibilityRole="tab" accessibilityState={{ selected: k === tab }}>
+          <Text style={[s.segTxt, { color: t.text }]}>{l}</Text>
+        </Pressable>
+      ))}
+    </View>
   );
 }
 
@@ -144,4 +177,7 @@ const s = StyleSheet.create({
   photo: { flex: 1, aspectRatio: 850 / 567, borderRadius: radius.md, overflow: 'hidden' },
   photoLab: { position: 'absolute', left: space[2], bottom: space[2], fontSize: font.xs, fontWeight: '700', borderRadius: radius.sm, overflow: 'hidden', paddingHorizontal: space[2], paddingVertical: 2 },
   cue: { fontSize: font.md, lineHeight: 22 },
+  seg: { flexDirection: 'row', borderRadius: radius.md, padding: 3, gap: 2 },
+  segBtn: { flex: 1, alignItems: 'center', borderRadius: radius.sm, paddingVertical: space[2] },
+  segTxt: { fontSize: font.sm, fontWeight: '600' },
 });
