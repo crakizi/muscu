@@ -25,7 +25,7 @@ export function CaloriesSheet() {
       </View>
       <Text style={[s.h, { color: t.text }]}>Ce que je calcule pour toi</Text>
       <P c={t.text}>• Chaque exercice est rattaché au mouvement mesuré le plus proche (même schéma, même masse musculaire). Une variante prise dans la fiche suit son exercice d’origine.</P>
-      <P c={t.text}>• La distance parcourue est ajustée à ta taille{e ? ` (${e.height} cm)` : ''}.</P>
+      <P c={t.text}>• La distance parcourue est ajustée à ta taille{e ? ` (${String(e.height).replace('.', ',')} cm)` : ''}.</P>
       <P c={t.text}>• Quand ton corps bouge avec la charge (squat, fentes, tractions, dips, mollets debout), j’ajoute la partie de ton poids{e ? ` (${String(e.weight).replace('.', ',')} kg)` : ''} qui est soulevée.</P>
       <P c={t.text}>• Le premier chiffre = calories <B>en plus</B> du repos. Le second ajoute ton métabolisme de repos pendant la durée de la séance.</P>
       <P c={t.text}>• Ces calories ne s’ajoutent pas à ton budget nutrition : ta dépense vient de ton poids tendance et de ce que tu manges.</P>
