@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 
 import { BodyViewer } from '@/components/body-viewer';
-import { call, type ExSheet, useWebVersion, type Variant } from '@/data/bridge';
+import { call, type ExAt, type ExSheet, useWebVersion, type Variant } from '@/data/bridge';
 import { HistoriqueView } from '@/screens/exercice/historique';
 import { RefusView } from '@/screens/exercice/refus';
 import { RangeRow } from '@/screens/exercice/reps';
@@ -20,19 +20,28 @@ const EQ_ORDER: Variant['eq'][] = ['libre', 'machine', 'poulie'];
 // Fiche exercice (feuille du bas), dans l'ordre décidé avec Vuthy le 28/11 :
 // 1. mannequin animé, muscles qui travaillent qui clignotent · 2. « Ciblé : … · Aussi : … »
 // 3. variantes (poids libre / machine / poulie) + « Prendre » + case « Garder pour mes prochaines séances » · 4. « Bien le faire » replié.
-export function ExerciceSheet({ i }: { i: number }) {
+// « at » = n° de l'exercice dans la séance en cours, ou son identifiant hors séance (ouverte depuis l'aperçu, 29/11) :
+// hors séance, les variantes sont seulement affichées (choix de Vuthy) et « Pas envie » est caché (action de séance).
+export function ExerciceSheet({ at }: { at: ExAt }) {
+  const i = typeof at === 'number' ? at : -1, live = typeof at === 'number';
   const t = useTokens('muscu'); const dark = useColorScheme() === 'dark';
   const v = useWebVersion();
-  const [x, setX] = useState<ExSheet | null>(null);
+  const [x, setX] = useState<ExSheet | null | 'absent'>(null); // 'absent' : exercice introuvable (le dire plutôt que tourner sans fin)
   const [keep, setKeep] = useState(false);
   const [how, setHow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [refus, setRefus] = useState(false); // « 🚫 Pas envie » : la liste des remplaçants remplace la fiche
   const [tab, setTab] = useState<Tab>('ex'); // 2 onglets en haut (option B, 29/11) : Exercice / Historique
-  useEffect(() => { let live = true; call<ExSheet | null>('exSheet', i).then(d => { if (live) setX(d); }).catch(() => {}); return () => { live = false; }; }, [i, v]);
+  useEffect(() => { let on = true; call<ExSheet | null>('exSheet', at).then(d => { if (on) setX(d || 'absent'); }).catch(() => { if (on) setX('absent'); }); return () => { on = false; }; }, [at, v]);
 
   if (refus) return <RefusView i={i} t={t} dark={dark} onBack={() => setRefus(false)} />;
   if (!x) return <View style={[s.center, { backgroundColor: t.card }]}><ActivityIndicator /></View>;
+  if (x === 'absent') return (
+    <View style={[s.center, { backgroundColor: t.card, padding: space[5], gap: space[3] }]}>
+      <Text style={[s.muscles, { color: t.muted, textAlign: 'center' }]}>Cette fiche n’est plus disponible (la séance a peut-être changé).</Text>
+      <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button"><Text style={[s.close, { color: t.accent }]}>Fermer</Text></Pressable>
+    </View>
+  );
 
   const take = (va: Variant) => {
     const go = async () => {
@@ -54,7 +63,7 @@ export function ExerciceSheet({ i }: { i: number }) {
 
       <Tabs tab={tab} onChange={setTab} t={t} />
 
-      {tab === 'hist' && <HistoriqueView i={i} t={t} dark={dark} />}
+      {tab === 'hist' && <HistoriqueView at={at} t={t} dark={dark} />}
       {/* l'onglet Exercice reste chargé (caché) : le mannequin 3D ne se recharge pas à chaque changement d'onglet */}
       <View style={[{ gap: space[3] }, tab === 'hist' && { display: 'none' }]}>
       <BodyViewer p={{ prim: x.prim, sec: x.sec, focus: x.focus, pat: x.pat, view: x.view }} t={t} dark={dark} />
@@ -78,23 +87,25 @@ export function ExerciceSheet({ i }: { i: number }) {
                   </View>
                   {va.current
                     ? <Text style={[s.cur, { color: t.muted }]}>Actuelle</Text>
-                    : <Pressable onPress={() => take(va)} disabled={busy} style={[s.take, { backgroundColor: dark ? t.sunken : t.soft, opacity: busy ? 0.6 : 1 }]} accessibilityRole="button" accessibilityLabel={`Prendre la variante ${va.name}`}>
+                    : live && <Pressable onPress={() => take(va)} disabled={busy} style={[s.take, { backgroundColor: dark ? t.sunken : t.soft, opacity: busy ? 0.6 : 1 }]} accessibilityRole="button" accessibilityLabel={`Prendre la variante ${va.name}`}>
                         <Text style={[s.takeTxt, { color: dark ? t.accent : t.roles.hero }]}>Prendre</Text>
                       </Pressable>}
                 </View>
               ))}
             </View>
           ))}
+          {live ? <>
           <Pressable onPress={() => setKeep(!keep)} style={s.keep} accessibilityRole="checkbox" accessibilityState={{ checked: keep }}>
             <SymbolView name={keep ? 'checkmark.square.fill' : 'square'} size={22} tintColor={keep ? t.action : t.muted} fallback={<Text style={{ color: t.muted }}>{keep ? '☑' : '☐'}</Text>} />
             <Text style={[s.keepTxt, { color: t.text }]}>Garder pour mes prochaines séances</Text>
           </Pressable>
           <Text style={[s.keepHint, { color: t.muted }]}>{keep ? 'Ton programme sera modifié.' : 'Seulement pour aujourd’hui.'}</Text>
+          </> : <Text style={[s.keepHint, { color: t.muted, marginLeft: 0, marginTop: space[3] }]}>Pour changer de variante, fais-le pendant la séance.</Text>}
         </View>
       )}
 
-      <ReposRow key={x.id} i={i} sec={x.rest} t={t} />
-      <RangeRow key={`rr-${x.id}`} i={i} rr={x.rr ?? [6, 8]} t={t} />
+      <ReposRow key={x.id} at={at} sec={x.rest} t={t} />
+      <RangeRow key={`rr-${x.id}`} at={at} rr={x.rr ?? [6, 8]} t={t} />
 
       <Pressable onPress={() => setHow(!how)} style={[s.block, s.howHead, { backgroundColor: t.page }]} accessibilityRole="button" accessibilityState={{ expanded: how }}>
         <Text style={[s.h, { color: t.text, marginBottom: 0 }]}>Bien le faire</Text>
@@ -102,10 +113,10 @@ export function ExerciceSheet({ i }: { i: number }) {
       </Pressable>
       {how && <HowTo x={x} t={t} />}
 
-      <Pressable onPress={() => setRefus(true)} style={[s.block, s.howHead, { backgroundColor: t.page }]} accessibilityRole="button" accessibilityLabel="Pas envie de cet exercice : voir les remplaçants">
+      {live && <Pressable onPress={() => setRefus(true)} style={[s.block, s.howHead, { backgroundColor: t.page }]} accessibilityRole="button" accessibilityLabel="Pas envie de cet exercice : voir les remplaçants">
         <Text style={[s.h, { color: t.text, marginBottom: 0 }]}>🚫  Pas envie</Text>
         <Text style={[s.chev, { color: t.muted }]}>›</Text>
-      </Pressable>
+      </Pressable>}
       </View>
     </ScrollView>
   );

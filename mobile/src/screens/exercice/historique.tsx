@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { call, useWebVersion } from '@/data/bridge';
+import { call, type ExAt, useWebVersion } from '@/data/bridge';
 import { axisLabels, curve, exHistory, fmtHistDay, fmtKg, type HInfo, type HRaw } from '@/data/history';
 import { font, radius, space, type Tokens } from '@/theme';
 
@@ -12,14 +12,14 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 
 // Onglet « Historique » de la fiche (option B, décidé avec Vuthy le 29/11) : carte Record, courbe du 1RM estimé
 // sur tout l'historique, puis toutes les séances de cet exercice (la variante a le sien), avec ▲ ＝ ▼ vs la fois d'avant.
-export function HistoriqueView({ i, t, dark }: { i: number; t: Tokens; dark: boolean }) {
+export function HistoriqueView({ at, t, dark }: { at: ExAt; t: Tokens; dark: boolean }) {
   const v = useWebVersion();
   const [h, setH] = useState<HInfo | null>(null);
   useEffect(() => {
     let live = true;
-    call<HRaw[] | null>('exHist', i).then(r => { if (live) setH(exHistory(r || [])); }).catch(() => { if (live) setH(exHistory([])); });
+    call<HRaw[] | null>('exHist', at).then(r => { if (live) setH(exHistory(r || [])); }).catch(() => { if (live) setH(exHistory([])); });
     return () => { live = false; };
-  }, [i, v]);
+  }, [at, v]);
 
   if (!h) return <ActivityIndicator style={{ marginTop: space[6] }} />;
   if (!h.best) return <Text style={[s.empty, { color: t.muted }]}>Pas encore de séance pour cet exercice : ton historique commencera après ta première série.</Text>;

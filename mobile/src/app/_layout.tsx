@@ -21,6 +21,8 @@ export default function RootLayout() {
         <Stack.Screen name="exercice" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: [0.62, 1], sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
         {/* explication des calories de la séance : même feuille du bas */}
         <Stack.Screen name="calories" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: [0.62, 1], sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
+        {/* aperçu d'une séance (exercices, sans la commencer) : même feuille du bas ; la fiche d'un exercice s'ouvre par-dessus */}
+        <Stack.Screen name="apercu" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: [0.62, 1], sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
       </Stack>
     </>
   );

@@ -44,7 +44,13 @@ function Choose({ t }: { t: Tokens }) {
       {vm!.programs.map(p => (
         <View key={p.name} style={[s.prog, { backgroundColor: t.hero }]}>
           <Text style={[s.progName, { color: t.onHero }]}>{p.name}</Text>
-          <Text style={[s.progSub, { color: t.onHero }]}>{p.n} exercice{p.n > 1 ? 's' : ''}</Text>
+          {/* « voir les exercices › » : aperçu de la séance sans la commencer (choix A de Vuthy, 29/11) */}
+          {p.n > 0 ? (
+            <Pressable onPress={() => router.push({ pathname: '/apercu', params: { name: p.name } })} hitSlop={8} style={s.progLinkHit}
+              accessibilityRole="button" accessibilityLabel={`${p.n} exercices. Voir les exercices de la séance ${p.name}`}>
+              <Text style={[s.progSub, { color: t.onHero }]}>{p.n} exercice{p.n > 1 ? 's' : ''} · <Text style={s.progLink}>voir les exercices ›</Text></Text>
+            </Pressable>
+          ) : <Text style={[s.progSub, { color: t.onHero }]}>0 exercice</Text>}
           <Pressable onPress={() => act('start', { name: p.name })} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${p.name}`}>
             <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Commencer</Text>
           </Pressable>
@@ -98,6 +104,8 @@ const s = StyleSheet.create({
   prog: { borderRadius: radius.lg, padding: space[5], gap: space[1] },
   progName: { fontSize: font.xxl, fontWeight: '800' },
   progSub: { fontSize: font.md, opacity: 0.85 },
+  progLink: { fontWeight: '700', textDecorationLine: 'underline' },
+  progLinkHit: { alignSelf: 'flex-start', paddingVertical: 6, marginVertical: -6 }, // zone de toucher ≈ 44 pt de haut sans changer la mise en page
   progBtn: { marginTop: space[4], borderRadius: radius.md, paddingVertical: space[3], alignItems: 'center' },
   progBtnTxt: { fontSize: font.lg, fontWeight: '700' },
   finish: { borderRadius: radius.md, paddingVertical: space[4], alignItems: 'center', marginTop: space[2] },

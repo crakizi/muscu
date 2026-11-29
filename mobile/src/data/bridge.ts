@@ -18,7 +18,9 @@ export type LiveEx = {
 };
 export type BarKind = 'barre' | 'ez' | 'smith';
 export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: string; desc: string; id: string | null; img: string | null; current: boolean };
-export type ExSheet = { i: number; id: string; name: string; desc: string; sets: number; cible: string[]; aussi: string[]; prim: string[]; sec: string[]; focus: string[];
+export type Preview = { name: string; ex: { id: string; name: string; img: string | null; focus: string[]; rr: [number, number]; rest: number }[] };
+export type ExAt = number | string; // place dans la séance en cours, ou identifiant de l'exercice (hors séance)
+export type ExSheet = { i: number; live: boolean; id: string; name: string; desc: string; sets: number; cible: string[]; aussi: string[]; prim: string[]; sec: string[]; focus: string[];
   pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string>; rest: number; rr: [number, number] };
 export type SeanceVM = { programs: { name: string; n: number }[]; inc: number; live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
@@ -104,6 +106,8 @@ export const INJECT = `(function(){
   var patOf = function(id){ var x = getEx(id), k = EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]); if (k) return k;
     var P = animFor(x.parent || id); return Object.keys(PATTERNS).find(function(n){ return PATTERNS[n] === P; }) || 'curl'; };
   var thumb = function(id){ var im = exImgOf(id); return im ? exImg(im, 0) : null; };
+  // exercice désigné par sa place dans la séance en cours (nombre) ou par son identifiant (texte, hors séance)
+  var exAt = function(at){ if (typeof at === 'string') return at ? { id: at, sets: [] } : null; var w = liveWorkout(); return w && w.ex[at] ? w.ex[at] : null; };
   window.__mb = {
     vm: function(){
       var lw = liveWorkout(), P = program(), pr = profile();
@@ -193,18 +197,23 @@ export const INJECT = `(function(){
       // ouvrir un onglet de l'app complète (fonctions pas encore refaites en natif)
       tab: function(v, k){ if (k) S.day = k; S.tab = v; S.sheet = null; render(); return true; },
       today: function(){ return todayKey(); },
-      // fiche exercice de la séance (feuille du bas de l'app iPhone)
-      exSheet: function(i){ var w = liveWorkout(), e = w && w.ex[i]; if (!e) return null; var x = getEx(e.id), root = varRoot(e.id), im = exImgOf(e.id);
+      // fiche exercice (feuille du bas de l'app iPhone). « at » = place dans la séance en cours (nombre)
+      // ou identifiant de l'exercice (texte) quand la fiche est ouverte hors séance, depuis l'aperçu (29/11).
+      exSheet: function(at){ var w = liveWorkout(), e = exAt(at); if (!e) return null; var x = getEx(e.id), root = varRoot(e.id), im = exImgOf(e.id);
         var mn = function(m){ return (MUSCLES[m] || [m])[0]; }, also = x.prim.filter(function(m){ return x.focus.indexOf(m) < 0; }).concat(x.sec);
-        return { i: i, id: e.id, name: x.name, desc: x.desc || '', sets: (e.sets || []).length, cible: x.focus.map(mn), aussi: also.map(mn),
+        return { i: typeof at === 'number' ? at : -1, live: typeof at === 'number', id: e.id, name: x.name, desc: x.desc || '', sets: (e.sets || []).length, cible: x.focus.map(mn), aussi: also.map(mn),
           prim: x.prim, sec: x.sec, focus: x.focus, pat: patOf(e.id), view: bodyBestView(x.prim),
           imgs: im ? [exImg(im, 0), exImg(im, 1)] : [], cues: (EX_CUES[e.id] || EX_CUES[root] || []), variants: exVariants(e.id), eq: EQ_LABEL, rest: restDefault(e.id), rr: repRange(e.id) }; },
-      setRest: function(i, sec){ var w = liveWorkout(), e = w && w.ex[i]; return e ? setRest(e.id, sec) : null; },
-      setRange: function(i, lo, hi){ var w = liveWorkout(), e = w && w.ex[i]; return e ? setRange(e.id, lo, hi) : null; },
+      setRest: function(at, sec){ var e = exAt(at); return e ? setRest(e.id, sec) : null; },
+      setRange: function(at, lo, hi){ var e = exAt(at); return e ? setRange(e.id, lo, hi) : null; },
       // onglet « Historique » de la fiche : séances passées de cet exercice (séries de travail), plus récente d'abord ;
       // la séance en cours n'y est pas. Les calculs (record, courbe, ▲＝▼) sont faits dans src/data/history.ts.
-      exHist: function(i){ var w = liveWorkout(), e = w && w.ex[i]; if (!e) return null;
-        return exerciseHistory(e.id, w._id).map(function(h){ return { date: h.date, sets: h.sets.map(function(s){ return { w: +s.w || 0, r: +s.r || 0 }; }) }; }); },
+      exHist: function(at){ var w = liveWorkout(), e = exAt(at); if (!e) return null;
+        return exerciseHistory(e.id, w ? w._id : null).map(function(h){ return { date: h.date, sets: h.sets.map(function(s){ return { w: +s.w || 0, r: +s.r || 0 }; }) }; }); },
+      // aperçu d'une séance du programme (idée Liftin', choix A de Vuthy le 29/11) : ses exercices, sans la commencer
+      preview: function(name){ var P = program()[name]; if (!P) return null;
+        return { name: name, ex: (P.ex || []).map(function(id){ var x = getEx(id);
+          return { id: id, name: x.name, img: thumb(id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), rr: repRange(id), rest: restDefault(id) }; }) }; },
       takeVar: function(i, key, keep){ return takeVar(i, key, !!keep); }
     }
   };
