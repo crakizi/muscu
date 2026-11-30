@@ -2,6 +2,17 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 30/11/2026 — Bloc « Exercices », livraison 4 : « Modifier » la séance en cours (branche `sec/mobile`, non publié)
+- **Choix de Vuthy (maquette B, 29/11)** : « Modifier » à côté du titre → liste compacte ≡ − + OK ; retirer toujours confirmé ; aucun bouton de plus sur les cartes.
+- **Fait (iPhone + web)** :
+  - liste « Modifier la séance » : glisser ≡ (iPhone : liste d'édition d'iOS ; web : souris ou doigt), « − » avec confirmation (« Retirer Curl Bayesian ? Tes 2 séries faites restent notées. »), ✓ pour un exercice terminé (déplaçable, sans « − »), « + Ajouter un exercice », « OK » ;
+  - retiré avec des séries = caché, séries enregistrées à « Terminer » ; sans série = quitte la séance ; remis = revient avec ses séries ; son chrono s'arrête sans rien noter ;
+  - fiche web : « Retirer » passe par la même confirmation (avant : l'exercice et ses séries étaient effacés) ; « ↑ Monter » saute les exercices retirés ;
+  - iPhone : un double toucher sur « Modifier », « + Ajouter un exercice » ou « OK » n'ouvre / ne ferme qu'une fois (bug trouvé au simulateur, existait aussi pour « + Ajouter » depuis la livraison 2).
+- **Code** : `dev/src/seanceedit.js` + `mobile/src/data/seance-edit.ts` (mêmes cas), moteur `setLiveOrder` / `removeExLive` / `livePlacesChanged` (`program.js`), copie pour le moteur publié `mobile/src/data/edit-inject.ts` (testée dans Node), écran `mobile/src/screens/modifier-seance/`.
+- **Relecture finale** : 3 corrections (correction de série ouverte, Salle 3D, glisser pendant la synchro), chacune avec un test qui échouait avant.
+- **Tests** : `testmodifier.py` 65/65, iPhone 168/168, tsc / eslint propres, tous les autres tests web OK (scénarios 77/78 : « Copier hier », connu). Simulateur clair / sombre vérifié.
+
 ## 30/11/2026 — Publication : séance améliorée + bloc « Exercices » (livraisons 1 à 3b), branche `sec/mobile`
 - **Accord de Vuthy** : « Oui, publie » (30/11), puis « Oui, tout » après avoir vu la liste complète ci-dessous et les captures (`dev/shots/publication-30-11-*.png`).
 - **`main` avant publication** : `1c95e1a` (pour revenir en arrière). Fusion : `integ-2026-11-30` = `main` + `sec/mobile`, sans conflit. Version en ligne : `1796063988` (commit `8d68964`).
