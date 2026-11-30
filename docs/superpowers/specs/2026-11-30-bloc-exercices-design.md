@@ -177,3 +177,47 @@ Chaque entrée contient :
 ## Laissé à l'exécutant
 
 Mise en page exacte d'après les maquettes, seuils de classement, noms des fichiers et fonctions, découpage des tests (Playwright web, tests node iPhone, captures du simulateur clair/sombre à chaque livraison).
+
+## Livraison 3 : décidé avec Vuthy le 30/11 (maquettes montrées dans la conversation)
+
+**Choix de Vuthy**
+
+- **Carte de séance pour les autres types de mesure : option B.**
+  - Les champs changent selon le type :
+    - poids × reps : inchangé ;
+    - reps seules : un seul champ « Reps » ;
+    - lesté : « Lest +kg » × reps ;
+    - assisté : « Aide −kg » × reps ;
+    - distance : km + durée.
+  - Pour la durée, un bouton ▶ lance un chrono dans la carte, et « Arrêter et noter » enregistre la série. « Noter sans chrono » reste possible.
+  - Idée Hevy / Strong (minuteur dans la série) : en mieux, rien à taper pendant un gainage.
+- **Muscle principal : option B.**
+  - Dès que le nom est tapé, l'app propose l'exercice le plus proche : « Ressemble à Élévation latérale haltères ? ».
+  - « Oui » : on reprend son mannequin, ses muscles, ses variantes, sa durée de repos et son type de mesure.
+  - « Autre… » ouvre la recherche.
+  - « Non » : le muscle principal se choisit sur la silhouette (même feuille « Quel muscle ? » que la recherche).
+  - Vu dans aucune des apps testées.
+
+**Mes choix (à valider)**
+
+1. **Deux temps.**
+   - 3a : créer, modifier et supprimer un exercice perso.
+   - 3b : les types de mesure dans la séance (carte, chrono, historique, charge conseillée).
+   - En 3a, le type de mesure est déjà enregistré.
+   - En 3b, il s'applique aussi aux exercices du catalogue qui en ont un (gainage = durée, tractions = lesté).
+2. **« Créer + » en haut à droite** de « Ajouter un exercice ».
+   - Le nom est pré-rempli avec ce que tu as tapé dans la recherche.
+   - Le bouton du bas « Créer et ajouter à la séance » apparaît en séance (sinon « Créer »).
+   - Sur le web, il remplace le « Le créer » provisoire.
+3. **« Plus d'options » replié** :
+   - muscles secondaires (pastilles des parties du corps) ;
+   - « Ce que je note » (Poids × reps, Reps seules, Lesté +kg, Assisté −kg, Durée, Distance) ;
+   - photo ou vidéo ;
+   - note.
+4. **Photo ou vidéo perso**
+   - Elle reste sur l'appareil, comme les photos de bilan : jamais envoyée en ligne, donc pas visible sur un autre appareil.
+   - Elle sert de vignette dans la séance et s'affiche dans la fiche (« Bien le faire »).
+5. **Modifier / Supprimer** : en bas de la fiche d'un exercice perso.
+   - Supprimer demande confirmation.
+   - L'exercice disparaît de la recherche et des programmes, mais reste lisible dans l'historique.
+6. **Modèle « Ressemble à… »** : il donne aussi ses variantes dans la fiche (on peut les prendre en séance comme pour nos exercices).
