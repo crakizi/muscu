@@ -104,3 +104,25 @@ export function exSearch(items: PickItem[], f: Filter, stats: Stats): PickItem[]
   return scored.sort((a, b) => b.s - a.s || n(b.x) - n(a.x) || Number(b.x.mine) - Number(a.x.mine) || Number(!!a.x.sub) - Number(!!b.x.sub) || kindRank(a.x.kind) - kindRank(b.x.kind)
     || (words.length ? a.x.name.length - b.x.name.length : 0) || alpha(a.x, b.x)).map(o => o.x);
 }
+
+// Exercice perso : « Ressemble à … ? » proposé d'après le nom tapé (choix B de Vuthy, 30/11 ; vu dans aucune app testée).
+// L'exercice qui reconnaît le plus de mots du nom (au moins la moitié, dont un de 4 lettres ou plus) ; à égalité :
+// les nôtres, puis les plus utilisés, puis le nom le plus court. Jamais une variante pas encore prise. Rien sous 3 lettres.
+export function exSuggest(items: PickItem[], name: string, stats: Stats): PickItem | null {
+  const norm = exNorm(name), words = norm.split(' ').filter(w => w && !STOP.has(w));
+  if (norm.replace(/ /g, '').length < 3 || !words.length) return null;
+  let best: PickItem | null = null, bs = 0, bn = 0;
+  for (const x of items) {
+    if (x.sub) continue;
+    const toks = tokensOf(x); let sc = 0, hit = 0, long = false;
+    for (const w of words) {
+      let v = wordScore(w, toks);
+      if (v < 2) for (const ph of SYN[w] || []) if (ph.split(' ').every(p => toks.some(t => t.startsWith(p)))) { v = 2; break; }
+      if (v) { sc += v; hit++; if (w.length >= 4) long = true; }
+    }
+    if (!long || hit * 2 < words.length) continue;
+    const n = stats[x.id]?.n || 0;
+    if (!best || sc > bs || (sc === bs && (Number(x.mine) - Number(best.mine) || n - bn || best.name.length - x.name.length) > 0)) { best = x; bs = sc; bn = n; }
+  }
+  return best;
+}

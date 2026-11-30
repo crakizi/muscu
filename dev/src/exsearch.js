@@ -76,3 +76,22 @@ function exSearch(items, f, stats) {
   return scored.sort((a, b) => b.s - a.s || n(b.x) - n(a.x) || Number(b.x.mine) - Number(a.x.mine) || Number(!!a.x.sub) - Number(!!b.x.sub) || kr(a.x.kind) - kr(b.x.kind)
     || (words.length ? a.x.name.length - b.x.name.length : 0) || alpha(a.x, b.x)).map(o => o.x);
 }
+// Exercice perso : « Ressemble à … ? » proposé d'après le nom tapé (même règle que mobile/src/data/exsearch.ts, mêmes cas)
+function exSuggest(items, name, stats) {
+  const norm = exNorm(name), words = norm.split(" ").filter(w => w && !EX_STOP.has(w));
+  if (norm.replace(/ /g, "").length < 3 || !words.length) return null;
+  let best = null, bs = 0, bn = 0;
+  for (const x of items) {
+    if (x.sub) continue;
+    const toks = exTokens(x); let sc = 0, hit = 0, long = false;
+    for (const w of words) {
+      let v = exWordScore(w, toks);
+      if (v < 2) for (const ph of EX_SYN[w] || []) if (ph.split(" ").every(p => toks.some(t => t.startsWith(p)))) { v = 2; break; }
+      if (v) { sc += v; hit++; if (w.length >= 4) long = true; }
+    }
+    if (!long || hit * 2 < words.length) continue;
+    const n = stats[x.id]?.n || 0;
+    if (!best || sc > bs || (sc === bs && (Number(x.mine) - Number(best.mine) || n - bn || best.name.length - x.name.length) > 0)) { best = x; bs = sc; bn = n; }
+  }
+  return best;
+}

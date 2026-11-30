@@ -455,5 +455,37 @@
       },
       "ids": []
     }
+  ],
+  "suggest": [
+    {
+      "why": "proposition : le plus proche des nôtres (le plus utilisé à égalité)",
+      "name": "Élévation latérale Panatta",
+      "id": "lat_raise_cable"
+    },
+    {
+      "why": "proposition : un synonyme compte (poulie = cable)",
+      "name": "Curl marteau poulie",
+      "id": "hammer_rope"
+    },
+    {
+      "why": "proposition : rien si aucun mot n'est reconnu",
+      "name": "Rotation Panatta",
+      "id": null
+    },
+    {
+      "why": "proposition : rien sous 3 lettres",
+      "name": "el",
+      "id": null
+    },
+    {
+      "why": "proposition : un exercice du catalogue si c'est le plus proche",
+      "name": "Crunch machine",
+      "id": "f_Crunches"
+    },
+    {
+      "why": "proposition : jamais une variante pas encore prise (« Assis » → le leg curl assis, pas la variante « Assis »)",
+      "name": "Assis",
+      "id": "f_Seated_Band_Hamstring_Curl"
+    }
   ]
 }

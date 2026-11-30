@@ -9,7 +9,7 @@ code = muscles + "\n" + open(os.path.join(D, "src", "exsearch.js"), encoding="ut
 cases = json.load(open(os.path.join(D, "..", "mobile", "src", "data", "exsearch.cases.json"), encoding="utf-8"))
 js = code + "\nconst C = " + json.dumps(cases) + """;
 const out = { norm: [exNorm('Élévation latérale – poulie (cuff)'), exNorm("Leg curl assis à l'élastique")],
-  cases: C.cases.map(c => exSearch(C.items, c.f, C.stats).map(x => x.id)), noStats: C.noStats.map(c => exSearch(C.items, c.f, {}).map(x => x.id)),
+  cases: C.cases.map(c => exSearch(C.items, c.f, C.stats).map(x => x.id)), suggest: C.suggest.map(c => (exSuggest(C.items, c.name, C.stats) || {}).id || null), noStats: C.noStats.map(c => exSearch(C.items, c.f, {}).map(x => x.id)),
   groups: EX_GROUPS.map(g => g.label), mollets: EX_PARTS['Mollets'], arriere: EX_PARTS['Épaules arrière'] };
 console.log(JSON.stringify(out));"""
 RES = {"ok": 0, "bad": []}
@@ -22,6 +22,7 @@ if r.returncode: print(r.stderr[-800:]); sys.exit(1)
 o = json.loads(r.stdout)
 check("texte normalisé", o["norm"] == ["elevation laterale poulie cuff", "leg curl assis a l elastique"], o["norm"])
 for c, got in zip(cases["cases"], o["cases"]): check(c["why"], got == c["ids"], got)
+for c, got in zip(cases["suggest"], o["suggest"]): check(c["why"], got == c["id"], got)
 for c, got in zip(cases["noStats"], o["noStats"]): check(c["why"], got == c["ids"], got)
 check("7 groupes de la feuille Muscle", o["groups"] == ["Pecs", "Dos", "Épaules", "Biceps", "Triceps", "Jambes", "Abdos"], o["groups"])
 check("parties précises", o["mollets"] == ["calves"] and o["arriere"] == ["delt_post"], (o["mollets"], o["arriere"]))
