@@ -99,6 +99,91 @@ async def engine_part(J, fresh):
   check("fin : plus aucun « hidden » dans la séance enregistrée", all("hidden" not in e for e in saved.get("ex", [])), saved.get("ex") if isinstance(saved, dict) else saved)
   check("fin : l'exercice sans série retiré n'y est pas", gone not in sx)
 
+CARDS = "[...document.querySelectorAll('#app .card')].filter(c => c.querySelector('[data-i]') && (c.querySelector('h3') || c.classList.contains('exdone'))).map(c => (c.querySelector('h3') || c.querySelector('.b')).textContent.replace('✅ ', '').trim())"
+NAMES = "liveWorkout().ex.filter(e => !e.hidden).map(e => getEx(e.id).name)"
+
+async def drag(pg, frm, to):
+  hs = await pg.query_selector_all(".sheet .edith"); rows = await pg.query_selector_all(".sheet .editrow")
+  h = await hs[frm].bounding_box(); t = await rows[to].bounding_box()
+  x, y = h["x"] + h["width"] / 2, h["y"] + h["height"] / 2; ty = t["y"] + t["height"] * (0.3 if to < frm else 0.7)
+  await pg.mouse.move(x, y); await pg.mouse.down()
+  for k in range(1, 11): await pg.mouse.move(x, y + (ty - y) * k / 10); await pg.wait_for_timeout(20)
+  await pg.mouse.up(); await pg.wait_for_timeout(250)
+
+async def screen_part(J, pg, fresh, errs):
+  await fresh(); await J("(S.tab = 'workout', render(), 0)"); await pg.wait_for_timeout(200)
+  check("« Modifier » à côté du titre en séance", await pg.locator("#app [data-act=editW]").count() == 1)
+  check("les cartes n'ont aucun bouton en plus", await J("document.querySelectorAll('#app .card [data-act^=edit], #app .card .edith').length") == 0)
+  await J("updW(w => { w.ex[0].sets.push({ w: 10, r: 8, rir: 1, wu: false, t: Date.now() }); w.ex[0].done = true; })")
+  ids = await J("liveWorkout().ex.map(e => e.id)")
+  await pg.click("#app [data-act=editW]"); await pg.wait_for_timeout(250)
+  rows = await pg.locator(".sheet .editrow").count()
+  check("la liste montre tous les exercices", rows == len(ids), rows)
+  check("terminé : ✓ sans « − »", await pg.locator(".sheet .editrow").nth(0).locator(".editrm").count() == 0 and "✓" in (await pg.locator(".sheet .editrow").nth(0).inner_text()))
+  check("les autres ont « − » et ≡", await pg.locator(".sheet .editrow").nth(1).locator(".editrm").count() == 1 and await pg.locator(".sheet .edith").count() == len(ids))
+  check("note sous la liste", "Glisse ≡ pour changer l'ordre" in (await pg.inner_text(".sheet")))
+  await pg.screenshot(path=SH + "liste.png")
+  await drag(pg, 3, 1)
+  got = await J("liveWorkout().ex.map(e => e.id)")
+  check("glisser la 4e ligne en 2e : nouvel ordre", got == [ids[0], ids[3], ids[1], ids[2]] + ids[4:], got)
+  check("la liste suit le nouvel ordre", (await pg.locator(".sheet .editrow").nth(1).inner_text()).find(await J(f"getEx('{ids[3]}').name")) >= 0)
+  await drag(pg, 1, 1)
+  check("lâchée à sa place : rien ne bouge", await J("liveWorkout().ex.map(e => e.id)") == got)
+  await pg.click(".sheet [data-act=closeSheet]"); await pg.wait_for_timeout(200)
+  check("« OK » ferme la liste", await J("S.sheet") is None)
+  check("les cartes suivent le nouvel ordre", await J(CARDS) == await J(NAMES), await J(CARDS))
+  # « − » avec 2 séries : confirmation, puis carte cachée, séries gardées
+  await J(LOG(2)); name2 = await J("getEx(liveWorkout().ex[2].id).name")
+  await pg.click("#app [data-act=editW]"); await pg.wait_for_timeout(200)
+  await pg.locator(".sheet .editrow").nth(2).locator(".editrm").click(); await pg.wait_for_timeout(200)
+  txt = await pg.inner_text(".sheet")
+  check("confirmation : « Retirer … ? Tes 2 séries faites restent notées. »", f"Retirer {name2} ?" in txt and "Tes 2 séries faites restent notées." in txt, txt[:120])
+  await pg.screenshot(path=SH + "confirmation.png")
+  await pg.click(".sheet [data-act=editRmNo]"); await pg.wait_for_timeout(200)
+  check("« Annuler » : rien n'est retiré, retour à la liste", await pg.locator(".sheet .editrow").count() == len(ids) and await J("!!liveWorkout().ex[2].hidden") is False)
+  await pg.locator(".sheet .editrow").nth(2).locator(".editrm").click(); await pg.wait_for_timeout(150)
+  await pg.click(".sheet [data-act=editRmOk]"); await pg.wait_for_timeout(250)
+  check("« Retirer » avec séries : caché, séries gardées", await J("[liveWorkout().ex[2].hidden, liveWorkout().ex[2].sets.length]") == [True, 2])
+  check("la liste n'a plus cette ligne", await pg.locator(".sheet .editrow").count() == len(ids) - 1)
+  # « − » sans série : il quitte la séance
+  last = await J("liveWorkout().ex.length - 1")
+  await pg.locator(".sheet .editrow").last.locator(".editrm").click(); await pg.wait_for_timeout(150)
+  t2 = await pg.inner_text(".sheet")
+  check("confirmation sans série : pas de message sur les séries", "restent notées" not in t2 and "reste notée" not in t2 and "Retirer " in t2)
+  await pg.click(".sheet [data-act=editRmOk]"); await pg.wait_for_timeout(250)
+  check("« Retirer » sans série : il quitte la séance", await J("liveWorkout().ex.length") == last)
+  await J("(localStorage.setItem('muscu_theme', 'sombre'), applyTheme(), render(), 0)"); await pg.wait_for_timeout(250)
+  check("mode sombre actif pour la capture", await J("isDark()") is True)
+  await pg.wait_for_timeout(2600); await pg.screenshot(path=SH + "liste_sombre.png")
+  await J("(localStorage.setItem('muscu_theme', 'clair'), applyTheme(), render(), 0)")
+  await pg.click(".sheet [data-act=closeSheet]"); await pg.wait_for_timeout(200)
+  check("la carte retirée n'est plus dans la séance", await J(CARDS) == await J(NAMES) and name2 not in await J(CARDS), await J(CARDS))
+  await pg.screenshot(path=SH + "seance_apres.png", full_page=True)
+  # « + Ajouter un exercice » de la liste
+  await pg.click("#app [data-act=editW]"); await pg.wait_for_timeout(200)
+  await pg.click(".sheet [data-act=editAdd]"); await pg.wait_for_timeout(300)
+  check("« + » ouvre « Ajouter un exercice »", "Ajouter un exercice" in (await pg.inner_text(".sheet")))
+  await J("(closeSheet(), 0)")
+  # fiche : « Retirer » passe par la même confirmation ; « ↑ Monter » saute les cachés
+  k = await J("liveWorkout().ex.findIndex((e, i) => i > 0 && !e.hidden && !e.done)")
+  await J(LOG(k, 1)); await J(f"ACT.exDrop({{ dataset: {{ i: '{k}' }} }})"); await pg.wait_for_timeout(200)
+  check("fiche « Retirer » : même confirmation", "Ta série faite reste notée." in (await pg.inner_text(".sheet")))
+  await pg.click(".sheet [data-act=editRmNo]"); await pg.wait_for_timeout(150)
+  check("fiche « Annuler » : rien n'est retiré, fiche fermée", await J(f"!!liveWorkout().ex[{k}] && !liveWorkout().ex[{k}].hidden") and await J("S.sheet") is None)
+  ex = await J("liveWorkout().ex.map(e => [e.id, !!e.hidden])")
+  hi = next((i for i, (_, h) in enumerate(ex) if h), None); up = (hi + 1) if hi is not None and hi + 1 < len(ex) and not ex[hi + 1][1] else None
+  if up is not None:
+    await J(f"ACT.exUp({{ dataset: {{ i: '{up}' }} }})")
+    after = await J("liveWorkout().ex.map(e => e.id)")
+    check("« ↑ Monter » saute l'exercice caché", after[up - 2] == ex[up][0] and after[up] == ex[up - 2][0], after)
+  else: check("« ↑ Monter » : séance de test avec un caché suivi d'un visible", False, ex)
+  # fin : l'exercice retiré avec séries est enregistré
+  wid = await J("liveWorkout()._id"); await J("ACT.finishW()")
+  saved = await J(f"Store.get('{wid}').ex.map(e => [getEx(e.id).name, e.sets.length, 'hidden' in e])")
+  check("fin : l'exercice retiré est enregistré avec ses 2 séries", [name2, 2, False] in saved, saved)
+  await J("(S.tab = 'workout', render(), 0)")
+  check("« Modifier » n'est plus là hors séance", await pg.locator("#app [data-act=editW]").count() == 0)
+
 if __name__ == "__main__":
   parts = sys.argv[1:] or ["module", "moteur", "ecran"]
   if "module" in parts: module_part()

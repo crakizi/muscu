@@ -618,5 +618,60 @@ Object.assign(PROG_ACT, {
   varGo: () => { const f = S.varGo; S.varGo = null; if (f) f(); },
   useVar: el => { const i = +el.dataset.i, id = el.dataset.v; updW(w => { w.ex[i].id = id; }); delete S.draft[i]; closeSheet(); toast("Variante choisie : " + getEx(id).name); },
   exMove: el => { closeSheet(); ACT.exUp(el); },
-  exDrop: el => { closeSheet(); ACT.rmEx(el); },
+  // « Retirer » de la fiche : même confirmation que « Modifier » (une série faite ne disparaît jamais)
+  exDrop: el => { S.editRm = +el.dataset.i; S.editFrom = "fiche"; openSheet(editSheet); },
+});
+// ---------- « Modifier la séance en cours » (bloc Exercices, livraison 4, maquette B choisie par Vuthy le 29/11) ----------
+// « Modifier » à côté du titre → liste compacte : ≡ glisser pour l'ordre, « − » pour retirer (toujours confirmé), « + » pour ajouter, « OK ».
+// Exercices terminés : déplaçables, sans « − ». Règles : seanceedit.js ; moteur : setLiveOrder / removeExLive (plus haut).
+function editSheet() {
+  const w = liveWorkout(); if (!w) { S.editRm = null; return `<h2>Pas de séance en cours</h2><button style="width:100%" data-act="closeSheet">OK</button>`; }
+  if (S.editRm != null) { const e = w.ex[S.editRm]; if (e && !e.hidden) return editRmHTML(e, S.editRm); S.editRm = null; }
+  const rows = visibleIdx(w.ex).map((i, v) => {
+    const e = w.ex[i], x = getEx(e.id), n = (e.sets || []).length, img = exImgOf(e.id);
+    return `<div class="editrow${e.done ? " done" : ""}" data-v="${v}">
+      ${e.done ? `<span class="editck" aria-label="Terminé">✓</span>` : `<button class="editrm" data-act="editRm" data-i="${i}" aria-label="Retirer ${esc(x.name)}">−</button>`}
+      <div class="exvt">${img ? `<img src="${exThumb(img)}" alt="" onerror="this.remove()">` : ""}</div>
+      <div class="grow"><div class="b sm">${esc(x.name)}</div>${n ? `<div class="xs mut">${n} série${n > 1 ? "s" : ""} notée${n > 1 ? "s" : ""}</div>` : ""}</div>
+      <span class="edith" role="button" aria-label="Glisser pour changer l'ordre de ${esc(x.name)}">≡</span></div>`; }).join("");
+  return `<div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(w.name)}</h2><div class="xs mut">Modifier la séance</div></div><button class="small" data-act="closeSheet">OK</button></div>
+    <div class="editl">${rows || `<p class="sm mut">Plus aucun exercice dans la séance.</p>`}</div>
+    <button class="sec" style="width:100%" data-act="editAdd">+ Ajouter un exercice</button>
+    <p class="xs mut" style="margin:8px 2px 0">Glisse ≡ pour changer l'ordre · − pour retirer (les séries déjà faites restent notées)</p>`;
+}
+function editRmHTML(e, i) {
+  const t = removeText(getEx(e.id).name, (e.sets || []).length);
+  return `<h2>${esc(t.title)}</h2>${t.msg ? `<p class="sm mut">${esc(t.msg)}</p>` : ""}
+    <div class="row" style="gap:8px;margin-top:12px"><button class="sec grow" data-act="editRmNo">Annuler</button><button class="grow" style="background:var(--red)" data-act="editRmOk" data-i="${i}">Retirer</button></div>`;
+}
+Object.assign(PROG_ACT, {
+  editW: () => { S.editRm = null; S.editFrom = "list"; openSheet(editSheet); },
+  editRm: el => { S.editRm = +el.dataset.i; renderSheet(); },
+  editRmNo: () => { S.editRm = null; if (S.editFrom === "fiche") closeSheet(); else renderSheet(); },
+  editRmOk: el => {
+    const i = +el.dataset.i, w = liveWorkout(), name = w?.ex[i] ? getEx(w.ex[i].id).name : ""; S.editRm = null;
+    const r = removeExLive(i); if (S.editFrom === "fiche") closeSheet(); else renderSheet();
+    toast(!r ? "Exercice terminé : il reste dans la séance" : r.kind === "hide" ? `${name} retiré · tes séries restent notées` : `${name} retiré`);
+  },
+  editAdd: () => { closeSheet(); ACT.addEx(); },
+});
+// glisser ≡ à la souris ou au doigt : la ligne suit le pointeur, les autres se décalent ; au lâcher, nouvel ordre (orderAfterMove)
+document.addEventListener("pointerdown", ev => {
+  const h = ev.target.closest?.(".edith"), row = h?.closest(".editrow"), list = row?.closest(".editl"); if (!list) return;
+  ev.preventDefault();
+  const rows = [...list.querySelectorAll(".editrow")], from = rows.indexOf(row), y0 = ev.clientY, box = rows.map(r => r.getBoundingClientRect());
+  const mids = box.map(b => b.top + b.height / 2), gap = rows.length > 1 ? box[1].top - box[0].bottom : 0, hgt = box[from].height + gap;
+  let k = from; row.classList.add("drag"); try { h.setPointerCapture(ev.pointerId); } catch (e) { /* pointeur déjà relâché */ }
+  const move = e => {
+    const dy = e.clientY - y0; row.style.transform = `translateY(${dy}px)`;
+    k = rows.filter((r, j) => j !== from && mids[j] < mids[from] + dy).length; // place finale parmi les autres lignes
+    rows.forEach((r, j) => { if (j === from) return; const s = from < k && j > from && j <= k ? -hgt : k < from && j >= k && j < from ? hgt : 0; r.style.transform = s ? `translateY(${s}px)` : ""; });
+  };
+  const up = () => {
+    h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
+    rows.forEach(r => { r.style.transform = ""; }); row.classList.remove("drag");
+    const w = liveWorkout(); if (!w) return; const order = orderAfterMove(w.ex, from, k <= from ? k : k + 1);
+    if (order.some((v, j) => v !== j)) setLiveOrder(order);
+  };
+  h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
 });

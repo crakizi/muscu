@@ -227,3 +227,13 @@ button.extag{background:var(--acc2);color:var(--on-action-soft,var(--acc));borde
 .cxsugwrap{margin:10px 0;display:flex;flex-direction:column;gap:8px}.cxsug{background:var(--acc2);border-radius:14px;padding:10px 12px}
 .cxmore{margin:12px 0 4px;background:var(--card);border-radius:14px;padding:10px 12px}.cxmore summary{cursor:pointer;font-weight:700}
 .cxerr{color:var(--red);font-weight:600;min-height:1em;margin:8px 0}.cxerr:empty{display:none}.exmine{margin-bottom:8px}
+/* « Modifier la séance » (livraison 4) : liste compacte ≡ − ✓ */
+.editl{display:flex;flex-direction:column;gap:8px;margin:14px 0 12px}
+.editrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;transition:transform .15s ease}
+.editrow.drag{transition:none;position:relative;z-index:2;box-shadow:0 10px 26px rgba(0,0,0,.22)}
+.editrow.done .b{color:var(--mut)}
+.editrow .exvt{width:40px;height:40px;border-radius:10px}
+.editrm{width:26px;height:26px;min-width:26px;padding:0;border-radius:50%;background:var(--red);color:#fff;font-size:20px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center}
+.editck{width:26px;min-width:26px;text-align:center;color:var(--mut);font-size:18px}
+.edith{font-size:22px;color:var(--mut);padding:8px 4px 8px 12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.editrow.drag .edith{cursor:grabbing}
