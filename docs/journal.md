@@ -2,6 +2,32 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 30/11/2026 — Bloc « Exercices », livraison 3a : exercice perso (branche `sec/mobile`, non publié)
+- **Maquettes montrées avant de coder.** Choix de Vuthy :
+  - carte de séance pour les autres mesures = B (champs adaptés + chrono pour la durée), pour la 3b ;
+  - muscle principal = B (proposé d'après le nom).
+  - Ses 6 petits choix validés (deux temps 3a / 3b, « Créer + » en haut, Plus d'options replié, photo sur l'appareil, Modifier / Supprimer dans la fiche, variantes du modèle).
+- **Fait (iPhone + web)** :
+  - « Créer + » (nom pré-rempli par la recherche) ;
+  - proposition « Ressemble à … ? Oui / Autre… / Non » ;
+  - modèle repris : mannequin animé, muscles, variantes, repos (1:45 vérifié), type de mesure ;
+  - « Non » → muscle principal sur la silhouette ;
+  - matériel ;
+  - « Plus d'options » : muscles secondaires, ce que je note, photo / vidéo sur l'appareil, note ;
+  - fiche : Modifier / Supprimer.
+  - Idées : Hevy (exercice perso avec photo / vidéo), StrengthLog (illimité). En mieux : la proposition d'après le nom, vue dans aucune app testée.
+- **Trouvé au simulateur et corrigé** :
+  - « Rotation Panatta » proposait « Élévation latérale Panatta » (même marque). Un mot d'appui doit maintenant être un mot connu des exercices.
+  - La silhouette était presque invisible en mode sombre (défaut de la livraison 2), sur l'iPhone et le web.
+- **Tests** :
+  - `testperso.py` 30/30 ;
+  - recherche et proposition 27/27 (web), 26/26 (iPhone, 59 tests au total) ;
+  - ajout 36/36, catalogue 30/30, muscu, variantes, refus, charge, historique, disques, repos, saisie, visionneuse : OK ;
+  - scénarios 77/78 (échec connu « Copier hier »).
+- **Autorisations iPhone** : galerie (nouvelle, phrase claire) ; caméra pour le scanner seulement ; pas de micro.
+- **Pas vérifié** : choisir une vraie photo ou vidéo dans la galerie (le simulateur n'en a pas) → à essayer sur l'iPhone.
+- Capture `mobile/shots/18-exercice-perso.png`.
+
 ## 30/11/2026 — Bloc « Exercices », livraison 2 : écran « Ajouter un exercice » (branche `sec/mobile`, non publié)
 - **Demande de Vuthy** : écran d'après `maquette-recherche.png` (mélange A + B, décidé le 29/11). Plan `docs/superpowers/plans/2026-11-30-trouver-exercice.md`.
 - **Fait (iPhone + web)** : écran à 3 lignes de commandes au plus :

@@ -45,7 +45,7 @@ Option B : même calcul (`suggestion()`, double progression, pré-remplissage in
 - **Reps visées** (précision de Vuthy, 29/11) : la pastille suit la fourchette de chaque exercice (`repRange`, `program.ranges`), ex. 8-12 et dernière fois 10×12·12·12 → « ▲ Objectif 12,5 kg × 8+ ». Réglable dans l'onglet « Exercice » de la fiche **iPhone** (ligne « Reps visées » sous « Repos », roue 6-8 / 6-10 / 8-10 / 8-12 / 10-15 / 12-20) et **web** (en séance et hors séance, avec « Repos »). En la changeant, le kg / reps pré-rempli suit le nouveau conseil.
 - **Aperçu de la séance** (option A, choix de Vuthy, 29/11) : sur « Choisis ta séance », « voir les exercices › » ouvre la liste des exercices (vignette, « 6-8 reps · repos 1:45 », « Commencer » en bas) ; un tap = la fiche **hors séance** (Exercice / Historique, Repos, Reps visées ; variantes seulement affichées, « Pas envie » caché). Pont : `exSheet` / `exHist` / `setRest` / `setRange` acceptent la place dans la séance ou l'identifiant de l'exercice ; `preview(nom)`. Route `apercu` (`mobile/src/screens/apercu/`).
 
-### Bloc « Exercices » (30/11) — livraisons 1 ✅ catalogue et 2 ✅ « Ajouter un exercice » sur `sec/mobile` (non publié) ; 3 à 5 à venir
+### Bloc « Exercices » (30/11) — livraisons 1 ✅ catalogue, 2 ✅ « Ajouter un exercice », 3a ✅ exercice perso sur `sec/mobile` (non publié) ; 3b, 4 et 5 à venir
 Décidé avec Vuthy le 29-30/11 (spec `docs/superpowers/specs/2026-11-30-bloc-exercices-design.md`, plan `docs/superpowers/plans/2026-11-30-catalogue-exercices.md`). Ordre : 1 catalogue → 2 écran « Ajouter un exercice » (recherche, Muscle, matériel, Récents) → 3 exercice perso (« Ressemble à… ») → 4 « Modifier » la séance → 5 question de fin « Garder ces changements ? ».
 - **Livraison 1 (catalogue)** :
   - **768 exercices** de free-exercise-db (domaine public) ajoutés aux 44 nôtres ; les 108 doublons (photo déjà utilisée par nos exercices ou variantes) ne sont pas ajoutés, leur nom anglais sert à la recherche du nôtre (`EX_EN`).
@@ -68,7 +68,17 @@ Décidé avec Vuthy le 29-30/11 (spec `docs/superpowers/specs/2026-11-30-bloc-ex
   - **Classement** : mots exacts, puis les plus utilisés, puis les nôtres, l'exercice avant ses variantes, la muscu avant les étirements.
   - Sur l'iPhone, « + Ajouter un exercice » est en pointillés en bas de la séance (prévu en livraison 4, posé maintenant pour y accéder).
   - Code : recherche `mobile/src/data/exsearch.ts` et `dev/src/exsearch.js` (mêmes cas, `exsearch.cases.json`) ; moteur `exPickItems` / `exUseStats` / `addExToLive` (`program.js`, copies dans le pont) ; matériel de nos exercices `EX_EQ`.
-  - « Créer + » arrive avec la livraison 3.
+- **Livraison 3a (exercice perso, maquette B + C ; choix de Vuthy du 30/11 : muscle proposé d'après le nom)**, iPhone + web :
+  - « Créer + » en haut de « Ajouter un exercice », avec le nom pré-rempli par la recherche.
+  - L'app propose l'exercice le plus proche : « Ressemble à … ? Oui / Autre… / Non ».
+    - « Oui » reprend le mannequin, les muscles, les variantes, le repos et le type de mesure du modèle.
+    - « Non » : le muscle principal se choisit sur la silhouette.
+    - Un mot inconnu (une marque comme « Panatta ») ne suffit pas à proposer un exercice.
+  - Matériel ; « Plus d'options » replié : muscles secondaires, « Ce que je note », photo ou vidéo, note.
+  - La photo ou la vidéo reste sur l'appareil (galerie seulement : ni appareil photo ni micro ; sur le web, dans le navigateur).
+  - Fiche : « Modifier l'exercice » (même exercice, l'historique suit) et « Supprimer » (confirmation ; caché partout, l'historique garde le nom).
+  - Code : moteur `saveCustomEx` / `deleteCustomEx` / `customExForm` (`program.js`, copies dans le pont) ; proposition `exSuggest` (TS + JS, mêmes cas) ; iPhone `screens/exercice-perso`, `data/exmedia.ts` ; web `cxSheet` (`ui.js`).
+- **Livraison 3b (à venir)** : la carte de séance selon « Ce que je note » (option B choisie : champs adaptés + chrono pour la durée), appliquée aussi au catalogue (gainage = durée).
 - Relecture finale (30/11), corrigé :
   - exercices sans photo (3) : aucune image cassée ;
   - le web ne garde hors ligne que les photos bien reçues (`testsw.py`) ;
