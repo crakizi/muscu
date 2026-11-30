@@ -107,7 +107,7 @@ async def main():
         check("Plus utilisés", await J("[...document.querySelectorAll('#exList .entry')].length") >= 2)
         await sh.locator("input[data-input=exQ]").fill("zzzz qqqq"); await pg.wait_for_timeout(200)
         check("aucun résultat : une phrase", "Aucun exercice" in await sh.locator("#exList").inner_text())
-        check("exercice qui n'est pas dans la liste : on peut le créer (en attendant « Créer + »)", await sh.locator("#newExName").count() == 1 and await sh.locator("[data-act=createEx]").count() == 1)
+        check("exercice qui n'est pas dans la liste : « Créer + » en haut", await sh.locator("[data-act=exNewOpen]").count() == 1)
         await sh.locator("input[data-input=exQ]").fill("curl barre"); await pg.wait_for_timeout(200)
         n0 = await J("liveWorkout().ex.length")
         await sh.locator("#exList .entry[data-v=f_Barbell_Curl]").click(); await pg.wait_for_timeout(300)

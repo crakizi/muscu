@@ -31,3 +31,24 @@ const PH_ACT = {
   phPick: el => { const id = el.dataset.v; if (!S.phNext || S.phNext === "A") { S.phA = id; S.phNext = "B"; } else { S.phB = id; S.phNext = "A"; } render(); },
   phDel: el => { const id = el.dataset.v; if (S.phDelArm !== id) { S.phDelArm = id; toast("Touche encore ✕ pour supprimer cette photo"); return; } S.phDelArm = null; phDel(id).then(render); },
 };
+
+// ===================== PHOTO / VIDÉO D'UN EXERCICE PERSO (livraison 3a, 30/11) : sur l'appareil, jamais envoyée =====================
+const EXM = { db: null, urls: {} };
+function exMediaDB() {
+  if (EXM.db) return Promise.resolve(EXM.db);
+  return new Promise((res, rej) => { const r = indexedDB.open("muscu_exmedia", 1); r.onupgradeneeded = () => r.result.createObjectStore("m", { keyPath: "id" });
+    r.onsuccess = () => { EXM.db = r.result; res(EXM.db); }; r.onerror = () => rej(r.error); });
+}
+async function exMediaGet(id) { if (!window.indexedDB) return null; const db = await exMediaDB();
+  return new Promise(res => { const q = db.transaction("m").objectStore("m").get(id); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); }
+// file : un fichier (photo ou vidéo), ou null pour retirer
+async function exMediaSet(id, file) { if (!window.indexedDB) return; const db = await exMediaDB();
+  if (EXM.urls[id]) { URL.revokeObjectURL(EXM.urls[id]); delete EXM.urls[id]; }
+  await new Promise(r => { const tx = db.transaction("m", "readwrite"), st = tx.objectStore("m");
+    if (file) st.put({ id, blob: file, kind: /^video/.test(file.type) ? "video" : "photo" }); else st.delete(id); tx.oncomplete = r; tx.onerror = r; }); }
+// remplit les cases [data-exmedia] de la fiche (après affichage)
+async function exMediaFill() {
+  for (const el of document.querySelectorAll("[data-exmedia]")) { const id = el.dataset.exmedia, m = await exMediaGet(id).catch(() => null); if (!m) { el.remove(); continue; }
+    const u = EXM.urls[id] || (EXM.urls[id] = URL.createObjectURL(m.blob));
+    el.innerHTML = m.kind === "video" ? `<video src="${u}" controls muted loop playsinline style="width:100%;border-radius:12px"></video>` : `<img src="${u}" alt="" style="width:100%;border-radius:12px">`; }
+}

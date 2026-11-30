@@ -328,6 +328,47 @@ function exAddListHTML(list) {
     return `<div class="entry exrow" data-act="pickEx" data-v="${esc(x.id)}" data-eq="${x.eq}" data-mode="add">${x.img ? `<div class="exvt"><img src="${exThumb(x.img)}" loading="lazy" alt="" onerror="this.remove()"></div>` : `<div class="exvt"></div>`}
       <div class="grow"><div class="b">${esc(x.name)}</div><div class="xs mut">${esc(sub)}</div></div>${x.anim ? `<span class="exanim" title="mannequin animé">🎬</span>` : ""}</div>`; }).join("");
 }
+// ===================== EXERCICE PERSO (livraison 3a, maquette B + C, choix de Vuthy le 30/11) =====================
+// Nom → « Ressemble à … ? Oui / Autre… / Non » (exSuggest) ; « Non » : muscle principal sur la silhouette ; matériel ;
+// « Plus d'options » replié : muscles secondaires, ce que je note, photo ou vidéo (sur l'appareil), note. Même écran que l'iPhone.
+const CX_EQ = [["poulie", "Poulie"], ["halteres", "Haltères"], ["machine", "Machine"], ["barre", "Barre"], ["corps", "Corps"], ["autre", "Autre"]];
+const CX_MT = [["wr", "Poids × reps"], ["r", "Reps seules"], ["lest", "Lesté (+kg)"], ["assist", "Assisté (−kg)"], ["time", "Durée"], ["dist", "Distance"]];
+function cxSugHTML() {
+  const c = S.cx, { items, stats } = exAddData(), byId = id => items.find(x => x.id === id);
+  if (c.like) { const it = byId(c.like);
+    return `<div class="cxlike card" style="padding:10px 12px"><span class="xs mut">Ressemble à…</span><div class="row" style="gap:10px;align-items:center">${it?.img ? `<div class="exvt" style="width:44px;height:44px"><img src="${exThumb(it.img)}" alt="" onerror="this.remove()"></div>` : ""}
+      <div class="grow"><div class="b">${esc(c.likeName)}${it?.anim ? " 🎬" : ""}</div><div class="xs mut">reprend son mannequin, ses muscles, son repos et ses variantes</div></div>
+      <button class="ghost small" data-act="cxLikeDel" aria-label="Retirer le modèle">✕</button></div><button class="ghost small" data-act="cxSugOther">Changer ›</button></div>`; }
+  const sug = !c.noLike && !c.id ? exSuggest(items, c.name || "", stats) : null;
+  if (sug) return `<div class="cxsug"><div class="sm">Ressemble à <b>${esc(sug.name)}</b>${sug.anim ? " 🎬" : ""} ?</div>
+    <div class="chips" style="margin-top:6px"><button class="chip on" data-act="cxSugYes" data-v="${esc(sug.id)}">Oui</button><button class="chip" data-act="cxSugOther">Autre…</button><button class="chip" data-act="cxSugNo">Non</button></div></div>`;
+  return `<div class="card cxrow" data-act="cxSugOther" style="padding:10px 12px;cursor:pointer"><span class="xs mut">Ressemble à… (facultatif)</span><div class="sm mut">Choisir un exercice proche ›</div></div>
+    <div class="card cxrow" data-act="cxMusOpen" style="padding:10px 12px;cursor:pointer"><span class="xs mut">Muscle principal</span><div class="row between"><span class="sm ${c.prim ? "" : "mut"}">${c.prim ? esc(c.prim.label) : "Choisir"}</span><span class="sm" style="color:var(--acc)">Silhouette ›</span></div></div>`;
+}
+function cxSheet() {
+  const c = S.cx; if (!c) return "";
+  if (c.musOpen) return `<div class="row between"><button class="ghost small" data-act="cxMusBack">‹ Retour</button></div><h3 style="margin:8px 0 4px">Quel muscle ?</h3>
+    <div class="exbody">${exBodySVG(EX_BODY.front, "Face")}${exBodySVG(EX_BODY.back, "Dos")}</div><p class="xs mut c" style="margin:4px 0 8px">Touche un muscle, ou son nom dessous</p>
+    <div class="chips">${EX_GROUPS.map(g => `<button class="chip ${S.exMus?.key === "g:" + g.key ? "on" : ""}" data-act="exMusSet" data-k="group" data-v="${g.key}">${g.label}</button>`).join("")}</div>
+    ${S.exMus && S.exMus.key.startsWith("p:") ? `<p class="b c" style="color:var(--acc);margin:10px 0 0">${esc(S.exMus.label)}</p>` : ""}
+    <button style="width:100%;margin-top:12px" data-act="cxMusOk">Choisir ce muscle</button>`;
+  const likeEq = c.like ? exAddData().items.find(x => x.id === c.like)?.eq : null, eq = c.eq || likeEq;
+  const cta = c.id ? "Enregistrer" : c.add ? "Créer et ajouter à la séance" : "Créer";
+  return `<div class="row between"><button class="ghost small" data-act="cxCancel">Annuler</button><button class="sec small" data-act="cxSaveTop">${c.id ? "Enregistrer" : "Créer"}</button></div>
+    <h2 style="margin:6px 0 10px">${c.id ? "Modifier l'exercice" : "Nouvel exercice"}</h2>
+    <label class="xs mut">Nom<input id="cxName" data-input="cxName" value="${esc(c.name || "")}" placeholder="Élévation latérale machine Panatta" autocomplete="off"></label>
+    <div class="cxsugwrap">${cxSugHTML()}</div>
+    <div class="xs mut" style="margin:10px 0 4px">Matériel</div><div class="chips">${CX_EQ.map(([k, l]) => `<button class="chip ${eq === k ? "on" : ""}" data-act="cxEq" data-v="${k}">${l}</button>`).join("")}</div>
+    <details class="cxmore" ${c.more ? "open" : ""}><summary data-act="cxMore">Plus d'options <span class="xs mut">muscles · ce que je note · photo</span></summary>
+      <div class="xs mut" style="margin:8px 0 4px">Muscles secondaires</div><div class="chips">${Object.keys(EX_PARTS).map(g => `<button class="chip ${c.sec.includes(g) ? "on" : ""}" data-act="cxSec" data-v="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+      <div class="xs mut" style="margin:10px 0 4px">Ce que je note</div><div class="chips">${CX_MT.map(([k, l]) => `<button class="chip ${c.mt === k ? "on" : ""}" data-act="cxMt" data-v="${k}">${l}</button>`).join("")}</div>
+      <div class="xs mut" style="margin:10px 0 4px">Photo ou vidéo (reste sur cet appareil)</div>
+      ${c.mediaUrl ? `<div class="row" style="gap:10px;align-items:center">${c.mediaKind === "video" ? `<video src="${c.mediaUrl}" muted style="width:96px;border-radius:10px"></video>` : `<img src="${c.mediaUrl}" alt="" style="width:96px;border-radius:10px">`}<button class="ghost small" data-act="cxMediaDel">Retirer</button></div>`
+        : `<label class="btn sec" style="display:block;text-align:center">＋ Ajouter une photo ou une vidéo<input type="file" accept="image/*,video/*" data-file="cxMedia" style="display:none"></label>`}
+      <label class="xs mut" style="display:block;margin-top:10px">Note<textarea id="cxNote" data-input="cxNote" placeholder="Siège cran 4, prise neutre">${esc(c.note || "")}</textarea></label></details>
+    <p class="cxerr sm" role="alert">${esc(c.err || "")}</p>
+    <button style="width:100%" data-act="cxSave">${cta}</button>`;
+}
 function exBodySVG(zones, label) {
   const sel = S.exMus, on = z => sel && z[1].some(m => sel.muscles.includes(m));
   const sh = (a, fill, extra = "") => a.length === 3 ? `<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" fill="${fill}"${extra}/>` : `<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}" rx="${Math.min(6, a[2] / 2)}" fill="${fill}"${extra}/>`;
@@ -336,7 +377,9 @@ function exBodySVG(zones, label) {
 }
 function exAddSheet() {
   const { items, stats } = exAddData(), list = exSearch(items, exAddFilter(), stats);
-  const head = `<div class="row between"><h2 style="margin:0">Ajouter un exercice</h2><button class="sec small" data-act="closeSheet">Annuler</button></div>`;
+  // « Créer + » (livraison 3a) ; en mode choix (« Ressemble à… → Autre… » du formulaire) : « Exercice proche »
+  const head = `<div class="row between"><button class="ghost small" data-act="exAddCancel">Annuler</button>${S.exPickFor ? "" : `<button class="sec small" data-act="exNewOpen">Créer +</button>`}</div>
+    <h2 style="margin:6px 0 0">${S.exPickFor ? "Exercice proche" : "Ajouter un exercice"}</h2>`;
   if (S.exMusOpen) { const n = exSearch(items, Object.assign(exAddFilter(), { tab: "all" }), stats).length;
     return head + `<h3 style="margin:12px 0 4px">Quel muscle ?</h3><div class="exbody">${exBodySVG(EX_BODY.front, "Face")}${exBodySVG(EX_BODY.back, "Dos")}</div>
       <p class="xs mut c" style="margin:4px 0 8px">Touche un muscle, ou son nom dessous</p>
@@ -348,9 +391,7 @@ function exAddSheet() {
     <div class="exctl expills">${EX_EQ_PILLS.map(([k, l]) => `<button class="chip ${(S.exEq || null) === k ? "on" : ""}" data-act="exEqSet" data-v="${k || ""}">${l}</button>`).join("")}</div>
     <div class="exctl exrow3">${exAddRow3HTML(list.length)}</div>
     <div id="exList">${exAddListHTML(list)}</div>
-    <details class="exnew"><summary class="sm mut">Exercice qui n'est pas dans la liste ? Le créer</summary>
-      <div class="row" style="margin-top:8px"><input id="newExName" placeholder="nom de l'exercice"><select id="newExMuscle" style="width:auto">${Object.entries(MUSCLES).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join("")}</select></div>
-      <button class="small" style="margin-top:6px" data-act="createEx">Créer et ajouter</button></details>`;
+`;
 }
 function histSheet(id) {
   return () => {

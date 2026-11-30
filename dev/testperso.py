@@ -57,12 +57,15 @@ async def main():
         check("supprimer : l'historique garde son nom", await J(f"getEx('{c2}').name") == "Rotation buste Panatta")
         check("l'ancien « Créer et ajouter » du web passe par saveCustomEx", await J("(() => { document.body.insertAdjacentHTML('beforeend', '<input id=newExName value=\"Test web\"><select id=newExMuscle><option value=quads selected>q</option></select>'); ACT.createEx(); const id = liveWorkout().ex.at(-1).id; document.getElementById('newExName').remove(); document.getElementById('newExMuscle').remove(); return getEx(id).name === 'Test web' && getEx(id).prim[0] === 'quads' && getEx(id).mt === 'wr'; })()") is True)
       if "ecran" in PARTS:
+        # partie indépendante : les exercices perso créés plus haut sont supprimés (sinon la proposition les reprend, à juste titre)
+        await pg.evaluate("Object.keys(customEx()).forEach(id => deleteCustomEx(id))")
         await pg.evaluate("S.tab = 'workout'; render(); ACT.addEx()"); await pg.wait_for_timeout(300)
         sh = pg.locator("#sheet")
         await sh.locator("input[data-input=exQ]").fill("Élévation latérale Panatta"); await pg.wait_for_timeout(200)
         await sh.locator("[data-act=exNewOpen]").click(); await pg.wait_for_timeout(300)
         check("« Créer + » : nom pré-rempli avec la recherche", await sh.locator("#cxName").input_value() == "Élévation latérale Panatta")
-        check("proposition « Ressemble à … ? »", "Élévation latérale haltères" in await sh.locator(".cxsug").inner_text())
+        sug = await sh.locator(".cxsug").inner_text() if await sh.locator(".cxsug").count() else ""
+        check("proposition « Ressemble à … ? »", "Élévation latérale haltères" in sug, sug)
         check("Plus d'options replié par défaut", await sh.locator("details.cxmore").get_attribute("open") is None)
         await sh.locator("[data-act=cxSugYes]").click(); await pg.wait_for_timeout(200)
         check("Oui → « Ressemble à » rempli", "Élévation latérale haltères" in await sh.locator(".cxlike").inner_text())
