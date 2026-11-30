@@ -233,6 +233,21 @@ button.extag{background:var(--acc2);color:var(--on-action-soft,var(--acc));borde
 .cxsugwrap{margin:10px 0;display:flex;flex-direction:column;gap:8px}.cxsug{background:var(--acc2);border-radius:14px;padding:10px 12px}
 .cxmore{margin:12px 0 4px;background:var(--card);border-radius:14px;padding:10px 12px}.cxmore summary{cursor:pointer;font-weight:700}
 .cxerr{color:var(--red);font-weight:600;min-height:1em;margin:8px 0}.cxerr:empty{display:none}.exmine{margin-bottom:8px}
+/* « Modifier la séance » (livraison 4) : liste compacte ≡ − ✓ */
+.editl{display:flex;flex-direction:column;gap:8px;margin:14px 0 12px}
+.editrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;transition:transform .15s ease}
+.editrow.drag{transition:none;position:relative;z-index:2;box-shadow:0 10px 26px rgba(0,0,0,.22)}
+.editrow.done .b{color:var(--mut)}
+.editrow .exvt{width:40px;height:40px;border-radius:10px}
+.editrm{width:26px;height:26px;min-width:26px;padding:0;border-radius:50%;background:var(--red);color:#fff;font-size:20px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center}
+.editck{width:26px;min-width:26px;text-align:center;color:var(--mut);font-size:18px}
+.edith{font-size:22px;color:var(--mut);padding:8px 4px 8px 12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.editrow.drag .edith{cursor:grabbing}
+/* « Terminer la séance ? » (livraison 5) : ce qui a changé */
+.finbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:12px}
+.fint{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+.finl{font-size:14px;margin-top:5px}.finl b{display:inline-block;width:16px;text-align:center}
+.finl .add{color:var(--grn)}.finl .rm{color:var(--red)}.finl .swap,.finl .order{color:var(--mut)}
 
 /* =====================================================================
    DESIGN SYSTEM 2 (section Design) — APERÇU, NON PUBLIÉ
@@ -553,7 +568,7 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1796063988";
+const BUILD_VERSION = "1796075888";
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -1047,6 +1062,61 @@ function sugPillM(s, mt) {
   if (s.kind === 'under') return { up: false, goal: top > 0 ? `Objectif +${mKg(top)} × ${lo}-${hi}` : `Objectif ${lo}-${hi} reps`, why: `En dessous de ${lo} reps la dernière fois : on garde ${same} et on vise ${lo} à ${hi} reps.` };
   if (s.kind === 'keep') return { up: false, goal: top > 0 ? `Objectif +${mKg(top)} × ${hi}` : `Objectif ${hi} reps`, why: `On garde ${same} et on fait +1 rep par série, jusqu'à ${hi} reps partout.` };
   return { up: false, goal: `Objectif ${lo}-${hi} reps`, why: `Première fois : commence au poids du corps ; ajoute du lest quand tu dépasses ${hi} reps.` };
+}
+
+// ---------- « Modifier la séance en cours » (livraison 4 du bloc Exercices, maquette B choisie par Vuthy le 29/11) ----------
+// Règles communes à l'app web et à l'app iPhone (jumeau : mobile/src/data/seance-edit.ts ; mêmes cas : seance-edit.cases.json).
+// Un exercice retiré qui a des séries reste dans la séance mais caché (hidden) : ses séries sont enregistrées à « Terminer ».
+
+// places réelles (dans la séance) des exercices qu'on voit
+function visibleIdx(ex) { return ex.map((_, i) => i).filter(i => !ex[i].hidden); }
+
+// nouvel ordre complet après avoir glissé la ligne visible « from » à la place visible « to »
+// (« to » compté avant le retrait, comme onMove de SwiftUI : 0…nombre de lignes) ; les cachés passent à la fin.
+// Rien à faire (place hors limites, lâchée à sa place) → l'ordre actuel.
+function orderAfterMove(ex, from, to) {
+  const same = ex.map((_, i) => i), vis = visibleIdx(ex);
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || from >= vis.length || to < 0 || to > vis.length || to === from || to === from + 1) return same;
+  const v = vis.slice(); const [m] = v.splice(from, 1); v.splice(to > from ? to - 1 : to, 0, m);
+  return [...v, ...same.filter(i => ex[i].hidden)];
+}
+
+// « − » : pas pour un exercice terminé ; avec des séries il est caché (séries gardées), sans série il quitte la séance
+function removeInfo(e) { const n = (e.sets || []).length; return { can: !e.done, kind: n > 0 ? "hide" : "drop", n }; }
+
+// confirmation (maquette : « Retirer Curl Bayesian ? Tes 2 séries faites restent notées. »)
+function removeText(name, n) {
+  return { title: `Retirer ${name} ?`, msg: n > 1 ? `Tes ${n} séries faites restent notées.` : n === 1 ? "Ta série faite reste notée." : "" };
+}
+
+// ---------- question de fin de séance (bloc Exercices, livraison 5, option B choisie par Vuthy le 30/11) ----------
+// Compare la séance au modèle : ajoutés, retirés, variante ou remplaçant pris (champ « from » de l'entrée), ordre.
+// Retiré = caché (« Modifier », avec séries), « Juste le retirer » avec séries (dropped) ou plus dans la séance.
+// Remplacé après ses séries = « swapped » (marqué au moment du remplacement : un retour à l'exercice d'origine reste visible).
+// → { changes, next } (next = la nouvelle liste du modèle si Vuthy répond « Terminer et garder »), ou null si rien n'a changé.
+// Copie pour l'app web publiée : mobile/src/data/end-inject.ts (mêmes cas : seance-end.cases.json).
+function sessionChanges(tpl, ex) {
+  const T = [...new Set(tpl || [])], inT = new Set(T), all = ex || [];
+  const vis = all.filter(e => !e.hidden && !e.dropped && !e.swapped);
+  const fromOf = {}; all.forEach(e => { if (e.from && e.from !== e.id) fromOf[e.id] = e.from; });
+  const root = id => { let r = id, n = 0; while (fromOf[r] && !inT.has(r) && n++ < 10) r = fromOf[r]; return r; };
+  const next = [...new Set(vis.map(e => e.id))], inN = new Set(next);
+  // échange « A → B » seulement si A n'est plus dans la séance (sinon B est un ajout)
+  const swaps = next.map(id => [root(id), id]).filter(([r, id]) => r !== id && inT.has(r) && !inN.has(r)).map(([from, id]) => ({ k: "swap", from, id }));
+  const swapTo = {}; swaps.forEach(s => { swapTo[s.from] = s.id; });
+  const isTo = new Set(swaps.map(s => s.id));
+  const adds = next.filter(id => !inT.has(id) && !isTo.has(id)).map(id => ({ k: "add", id }));
+  const rms = T.filter(id => !next.includes(id) && !swapTo[id]).map(id => ({ k: "rm", id }));
+  const mapped = T.map(id => swapTo[id] || id), mSet = new Set(mapped), nSet = new Set(next);
+  const a = mapped.filter(id => nSet.has(id)), b = next.filter(id => mSet.has(id));
+  const order = a.some((id, k) => id !== b[k]) ? [{ k: "order" }] : [];
+  const changes = [...swaps, ...adds, ...rms, ...order];
+  return changes.length ? { changes, next } : null;
+}
+// lignes de la fenêtre « Terminer la séance ? » (maquette B) : « + Crunch », « − Curl Bayesian », « ⇄ A → B », « Ordre changé »
+function changeLines(changes, nameOf) {
+  return (changes || []).map(c => c.k === "swap" ? { sym: "⇄", text: `${nameOf(c.from)} → ${nameOf(c.id)}` }
+    : c.k === "add" ? { sym: "+", text: nameOf(c.id) } : c.k === "rm" ? { sym: "−", text: nameOf(c.id) } : { sym: "↕", text: "Ordre changé" });
 }
 
 // ===================== FICHES : rôle des muscles + consignes d'exécution =====================
@@ -2894,7 +2964,7 @@ function toast(msg) { $$(".toast").forEach(x => x.remove()); const t = document.
 function isEditing() { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== "file"; }
 let pendingRender = false;
 function render() {
-  if (isEditing()) { pendingRender = true; return; }
+  if (isEditing() || S.dragging) { pendingRender = true; return; } // S.dragging : glisser ≡ de « Modifier la séance » en cours
   pendingRender = false;
   const views = { today: typeof viewTodayN === "function" ? viewTodayN : viewToday, fridge: viewKitchen, workout: viewWorkout, progress: viewProgress, coach: viewCoach, profile: viewProfile };
   const sy = window.scrollY;
@@ -3144,8 +3214,8 @@ function viewWorkout() {
     <div class="row gymctl" style="gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><span class="xs mut">Noms :</span>${[["auto", "Sans chevauchement"], ["all", "Tous"], ["none", "Aucun"]].map(([k, l]) => `<button class="chip ${(S.gymNames || "auto") === k ? "on" : ""}" data-act="gymNames" data-v="${k}">${l}</button>`).join("")}
       <select data-act="gymGoto" style="width:auto;margin-left:auto"><option value="">Aller à une machine…</option>${GYM_MACHINES.map(m => `<option value="${m.id}">${esc(m.label)}</option>`).join("")}</select></div></div>
     <p class="xs mut c">Touche une machine → choisis l'exercice → note tes séries. Trackpad : tourne 2 doigts pour faire pivoter la salle, pince pour zoomer, glisse pour te déplacer.</p>
-    ${w ? `<div class="card"><h3>Dans cette séance</h3>${(w.ex || []).map(e => `<div class="entry" data-act="gymPickEx" data-v="${e.id}"><span class="sm">${esc(getEx(e.id).name)}</span><span class="xs mut">${workSets(e).length} série(s) ›</span></div>`).join("") || `<p class="mut sm">Aucun exercice.</p>`}
-      <button style="width:100%;margin-top:8px" data-act="finishW">Terminer la séance</button></div>` : ""}`;
+    ${w ? `<div class="card"><h3>Dans cette séance</h3>${(w.ex || []).filter(e => !e.hidden).map(e => `<div class="entry" data-act="gymPickEx" data-v="${e.id}"><span class="sm">${esc(getEx(e.id).name)}</span><span class="xs mut">${workSets(e).length} série(s) ›</span></div>`).join("") || `<p class="mut sm">Aucun exercice.</p>`}
+      <button style="width:100%;margin-top:8px" data-act="finishAsk">Terminer la séance</button></div>` : ""}`;
   if (w) return toggle + liveView(w);
   // la liste « Historique » (30 dernières séances) a été retirée le 29/11 (choix A de Vuthy) :
   // toutes les séances sont dans Progrès → Séances, rangées par mois, sans limite.
@@ -3159,13 +3229,14 @@ function liveView(w) {
   const P = program()[w.name] || {};
   const warm = P.warmup ? `<div class="card"><label class="row" style="gap:10px;color:var(--txt);font-size:15px;margin:0"><input type="checkbox" style="width:22px;height:22px" data-act="warmAll" ${w.warmDone ? "checked" : ""}> <b>Échauffement fait</b></label>
     <details style="margin-top:6px"><summary class="xs mut">Voir le détail (poulie, unilatéral, ~8 reps léger)</summary><ul class="sm" style="margin:6px 0 0">${WARMUP_UPPER.map(([n]) => `<li>${esc(n)}</li>`).join("")}</ul></details></div>` : "";
-  return `${statusBanner()}<div class="row between"><h1>${esc(w.name)}</h1><span class="mut" id="wTimer">${fmtDur(Date.now() - w.start)}</span></div>
+  // « Modifier » à côté du titre (livraison 4, maquette B) : liste compacte ≡ − + OK ; les cartes n'ont aucun bouton en plus
+  return `${statusBanner()}<div class="row between"><h1>${esc(w.name)}</h1><div class="row" style="gap:12px;align-items:center"><span class="mut" id="wTimer">${fmtDur(Date.now() - w.start)}</span><button class="ghost small wedit" data-act="editW">Modifier</button></div></div>
     <div class="xs mut" style="margin:-6px 0 8px">🔥 Séance : ≈ <b>${r0(workoutKcal(w))} kcal</b> dépensées par les séries (≈ ${r0(workoutKcalGross(w))} kcal avec ton métabolisme de repos) · <a href="#" data-act="energyInfo" style="color:var(--acc)">calcul</a></div>
     <div class="row sm" style="margin:-4px 0 10px"><span class="mut">Date :</span><input type="date" id="wDate" value="${dateKey(new Date(w.start))}" style="width:auto;padding:5px 8px" max="${todayKey()}"><span class="xs mut">(change-la pour noter une séance passée)</span></div>
-    ${warm}${(w.ex || []).map((e, i) => exCard(w, e, i)).join("")}
+    ${warm}${(w.ex || []).map((e, i) => e.hidden ? "" : exCard(w, e, i)).join("")}
     <button class="sec" style="width:100%;margin-bottom:10px" data-act="addEx">+ Ajouter un exercice</button>
     <div class="card"><label>Notes de séance</label><textarea id="wNotes" placeholder="sensations, douleurs, machine prise…">${esc(w.notes || "")}</textarea>
-    <div class="row" style="margin-top:10px"><button class="danger grow" data-act="cancelW">Abandonner</button><button class="grow" data-act="finishW">Terminer la séance</button></div></div>`;
+    <div class="row" style="margin-top:10px"><button class="danger grow" data-act="cancelW">Abandonner</button><button class="grow" data-act="finishAsk">Terminer la séance</button></div></div>`;
 }
 // carte d'exercice en séance (exCard) : voir program.js (section Muscu)
 function exPickerSheet(mode, idx) {
@@ -3652,7 +3723,7 @@ function machineSheet(mid) {
 }
 function gymExSheet(exId) {
   return () => {
-    const w = liveWorkout(); if (!w) return ""; const i = (w.ex || []).findIndex(e => e.id === exId); if (i < 0) return "";
+    const w = liveWorkout(); if (!w) return ""; const i = (w.ex || []).findIndex(e => e.id === exId && !e.hidden); if (i < 0) return "";
     return `<div class="row between"><span class="mut sm">${esc(w.name)} · ${fmtDur(Date.now() - w.start)}</span><button class="sec small" data-act="closeSheet">Fermer</button></div>${exCard(w, w.ex[i], i)}`;
   };
 }
@@ -4655,13 +4726,43 @@ function refuseAlts(i) { const w = liveWorkout(), cur = w?.ex[i]?.id; return cur
 function takeAlt(i, id, ban) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null; const old = w.ex[i].id; if (id === old) return { id, added: false };
   const added = (w.ex[i].sets || []).length > 0;
-  updW(o => { if (added) { o.ex[i].done = true; o.ex.splice(i + 1, 0, { id, sets: [] }); } else o.ex[i] = { id, sets: [] }; });
-  if (ban) banEx(old); if (typeof S !== "undefined") S.draft = {}; return { id, added };
+  updW(o => { const from = o.ex[i].from || old; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; o.ex.splice(i + 1, 0, { id, sets: [], from: old }); } else o.ex[i] = { id, sets: [], from }; }); // « from » : question de fin
+  if (ban) banEx(old); livePlacesChanged(); return { id, added };
 }
 // « Juste le retirer de la séance » : sans série il quitte la séance ; avec des séries il passe terminé (rien n'est effacé)
 function dropEx(i, ban) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null; const old = w.ex[i].id, kept = (w.ex[i].sets || []).length > 0;
-  updW(o => { if (kept) o.ex[i].done = true; else o.ex.splice(i, 1); }); if (ban) banEx(old); if (typeof S !== "undefined") S.draft = {}; return { kept };
+  updW(o => { if (kept) { o.ex[i].done = true; o.ex[i].dropped = true; } else o.ex.splice(i, 1); }); if (ban) banEx(old); livePlacesChanged(); return { kept }; // dropped : retiré pour la question de fin
+}
+// les places des exercices ont changé (déplacé, retiré, ajouté au milieu, variante…) : ce qui est rangé par place est remis à zéro —
+// kg / reps tapés (S.draft) et la correction d'une série ouverte (S.editSet), sinon « Enregistrer » écrirait sur un autre exercice
+function livePlacesChanged() { if (typeof S !== "undefined") { S.draft = {}; S.editSet = null; } }
+// « Modifier la séance » (livraison 4, règles : seanceedit.js) : nouvel ordre complet (permutation exacte des places, sinon refusé)
+function setLiveOrder(order) {
+  const w = liveWorkout(), n = w ? w.ex.length : -1;
+  if (!w || !Array.isArray(order) || order.length !== n || new Set(order).size !== n || order.some(i => !Number.isInteger(i) || i < 0 || i >= n)) return false;
+  updW(o => { o.ex = order.map(i => o.ex[i]); }); livePlacesChanged(); return true;
+}
+// « − » confirmé : avec des séries l'exercice est caché (séries enregistrées à « Terminer »), sans série il quitte la séance ;
+// jamais un exercice terminé ; son chrono s'arrête sans rien noter
+function removeExLive(i) {
+  const w = liveWorkout(), e = w?.ex[i]; if (!e || e.hidden) return null; const r = removeInfo(e); if (!r.can) return null;
+  if (typeof S !== "undefined" && S.chrono && chronoIdx(w) === i) { S.chrono = null; clearInterval(window._chr); }
+  updW(o => { if (r.kind === "hide") o.ex[i].hidden = true; else o.ex.splice(i, 1); }); livePlacesChanged();
+  return { kind: r.kind };
+}
+// question de fin de séance (livraison 5, option B, règle : seanceend.js) : ce qui a changé par rapport au modèle de la séance,
+// avec les lignes de la fenêtre ; null s'il n'y a pas de séance, pas de modèle (Séance libre…) ou rien de changé
+function liveChanges() {
+  const w = liveWorkout(); if (!w || w.name === "Séance libre") return null; const P = program()[w.name]; if (!P || !Array.isArray(P.ex)) return null;
+  const ex = (w.ex || []).filter(e => !customEx()[e.id]?.deleted); // exercice perso supprimé : ses séries restent, mais il ne revient pas au programme
+  const r = sessionChanges(P.ex, ex); return r ? Object.assign(r, { lines: changeLines(r.changes, id => getEx(id).name) }) : null;
+}
+// « Terminer et garder » (keep) : le modèle prend la nouvelle liste, puis la séance est enregistrée ; sinon seulement enregistrée
+function finishLive(keep) {
+  const w = liveWorkout(); if (!w) return false; const r = keep ? liveChanges() : null;
+  if (r) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; doc.templates[w.name] = Object.assign({}, program()[w.name], { ex: r.next }); Store.set("program", doc); }
+  ACT.finishW(); return true;
 }
 // Profil → Séance → Exercices écartés → « Remettre » : de nouveau proposé (les programmes ne changent pas)
 function unbanEx(id) { const doc = clone(Store.get("program", {})); doc.banned = (doc.banned || []).filter(x => x !== id); Store.set("program", doc); }
@@ -4823,6 +4924,9 @@ function addExToLive(id) {
     const root = /^v_/.test(id) ? Object.keys(EX_DB).find(r => id.startsWith("v_" + r + "_")) : null;
     real = root ? ensureVariant(root, id) : null; if (!real) return null;
   }
+  // retiré tout à l'heure avec des séries (caché) : la même entrée revient à la fin, ses séries avec (pas de doublon)
+  const h = w.ex.findIndex(e => e.id === real && e.hidden);
+  if (h >= 0) { updW(o => { const [e] = o.ex.splice(h, 1); delete e.hidden; o.ex.push(e); }); livePlacesChanged(); return liveWorkout().ex.length - 1; }
   updW(o => o.ex.push({ id: real, sets: [] })); // ajouté à la fin : les valeurs déjà tapées des autres cartes (S.draft) restent
   return liveWorkout().ex.length - 1;
 }
@@ -5061,10 +5165,10 @@ function takeVar(i, key, keep) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null;
   const old = w.ex[i].id, id = ensureVariant(old, key); if (!id || id === old) return { id: old, added: false };
   const added = (w.ex[i].sets || []).length > 0;
-  updW(o => { if (added) { o.ex[i].done = true; o.ex.splice(i + 1, 0, { id, sets: [] }); } else { o.ex[i] = { id, sets: [] }; } });
+  updW(o => { const from = o.ex[i].from || old; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; o.ex.splice(i + 1, 0, { id, sets: [], from: old }); } else { o.ex[i] = { id, sets: [], from }; } }); // « from » : question de fin
   if (keep) { const P = program()[w.name]; const k = P ? P.ex.indexOf(old) : -1;
     if (k >= 0) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; const ex = P.ex.slice(); ex[k] = id; doc.templates[w.name] = Object.assign({}, P, { ex }); Store.set("program", doc); } }
-  if (typeof S !== "undefined") S.draft = {};
+  livePlacesChanged();
   return { id, added };
 }
 
@@ -5094,7 +5198,7 @@ function exMuscleSheet(exId, i) {
       <div class="exmus"><span class="xs mut">Ciblé</span>${x.focus.map(m => `<span class="mtag p">${mn(m)}</span>`).join("")}${also.length ? `<br><span class="xs mut">Aussi</span>${also.map(m => `<span class="mtag">${mn(m)}</span>`).join("")}` : ""}</div>
       ${groups.length ? `<h3>Variantes</h3><div class="chips">${groups.map(k => `<button class="chip ${k === cur ? "on" : ""}" data-act="exEq" data-v="${k}">${EQ_LABEL[k]}</button>`).join("")}</div>
         ${groups.map(k => `<div class="exvar ${k === cur ? "on" : ""}" data-eq="${k}">${vs.filter(v => v.eq === k).map(row).join("")}</div>`).join("")}
-        ${live ? `<label class="row sm" style="gap:8px;margin:8px 0 0;color:var(--txt)"><input type="checkbox" data-act="varKeep" style="width:auto" ${S.varKeep ? "checked" : ""}> Garder pour mes prochaines séances</label><p class="xs mut" style="margin:2px 0 0 26px">${S.varKeep ? "Ton programme sera modifié." : "Seulement pour aujourd'hui."}</p>` : ""}` : ""}
+        ${live ? `<p class="xs mut" style="margin:8px 0 0">À la fin de la séance, on te demandera si tu la gardes pour les prochaines fois.</p>` : ""}` : ""}
       <details class="exhow"><summary>Bien le faire</summary>
         ${img ? `<div class="phpair"><figure><img src="${exImg(img, 0)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>Début</figcaption></figure><figure><img src="${exImg(img, 1)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>Fin</figcaption></figure></div>` : ""}
         ${/^c_/.test(exId) && customEx()[exId] ? (setTimeout(() => typeof exMediaFill === "function" && exMediaFill(), 0), `<div class="exmine" data-exmedia="${esc(exId)}"></div>`) : ""}
@@ -5149,7 +5253,7 @@ function exFieldsHTML(i, mt, dr) {
 // chrono de la carte (durée) : compteur m:ss, gardé dans S.chrono (survit aux nouveaux dessins), vibration à l'objectif.
 // Il suit l'exercice (exId), pas la place de la carte : monter / retirer un exercice ne le déplace pas sur un autre.
 const clockTxt = s => `${Math.floor(s / 60)}:${pad(s % 60)}`;
-function chronoIdx(w) { const c = S.chrono; if (!c || !w || c.wid !== w._id) return -1; return w.ex[c.i]?.id === c.exId ? c.i : w.ex.findIndex(x => x.id === c.exId); }
+function chronoIdx(w) { const c = S.chrono; if (!c || !w || c.wid !== w._id) return -1; return w.ex[c.i]?.id === c.exId && !w.ex[c.i].hidden ? c.i : w.ex.findIndex(x => x.id === c.exId && !x.hidden); } // jamais un exercice retiré (caché)
 function chronoTick() {
   clearInterval(window._chr);
   window._chr = setInterval(() => { const c = S.chrono; if (!c) { clearInterval(window._chr); return; } const el = $(".chronoval"); if (!el) return;
@@ -5214,14 +5318,92 @@ Object.assign(PROG_ACT, {
   exEq: el => { S.exEq = el.dataset.v; $$(".sheet [data-act=exEq]").forEach(b => b.classList.toggle("on", b === el)); $$(".sheet .exvar").forEach(d => d.classList.toggle("on", d.dataset.eq === S.exEq)); },
   takeVar: el => { const i = +el.dataset.i, key = el.dataset.v, w = liveWorkout(); if (!w || !w.ex[i]) return;
     const n = (w.ex[i].sets || []).length, name = getEx(w.ex[i].id).name, vname = exVariants(w.ex[i].id).find(v => v.key === key)?.name || "";
-    const go = () => { const r = takeVar(i, key, !!S.varKeep); closeSheet(); if (r) toast("Variante : " + getEx(r.id).name + (S.varKeep ? " · programme modifié" : "")); };
+    const go = () => { const r = takeVar(i, key, false); closeSheet(); if (r) toast("Variante : " + getEx(r.id).name); }; // la question de fin remplace la case « Garder » (livraison 5)
     if (!n) { go(); return; }
     S.varGo = go; openSheet(() => `<h2>${n > 1 ? `Tes ${n} séries de ${esc(name)} restent notées.` : `Ta série de ${esc(name)} reste notée.`}</h2><p class="sm mut">On continue avec ${esc(vname)} ?</p>
       <div class="row"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="varGo">Continuer</button></div>`); },
   varGo: () => { const f = S.varGo; S.varGo = null; if (f) f(); },
-  useVar: el => { const i = +el.dataset.i, id = el.dataset.v; updW(w => { w.ex[i].id = id; }); delete S.draft[i]; closeSheet(); toast("Variante choisie : " + getEx(id).name); },
+  useVar: el => { const i = +el.dataset.i, id = el.dataset.v; updW(w => { const e = w.ex[i]; if (e.id !== id) { e.from = e.from || e.id; e.id = id; } }); delete S.draft[i]; closeSheet(); toast("Variante choisie : " + getEx(id).name); },
   exMove: el => { closeSheet(); ACT.exUp(el); },
-  exDrop: el => { closeSheet(); ACT.rmEx(el); },
+  // « Retirer » de la fiche : même confirmation que « Modifier » (une série faite ne disparaît jamais)
+  exDrop: el => { S.editRm = +el.dataset.i; S.editFrom = "fiche"; openSheet(editSheet); },
+});
+// ---------- « Modifier la séance en cours » (bloc Exercices, livraison 4, maquette B choisie par Vuthy le 29/11) ----------
+// « Modifier » à côté du titre → liste compacte : ≡ glisser pour l'ordre, « − » pour retirer (toujours confirmé), « + » pour ajouter, « OK ».
+// Exercices terminés : déplaçables, sans « − ». Règles : seanceedit.js ; moteur : setLiveOrder / removeExLive (plus haut).
+function editSheet() {
+  const w = liveWorkout(); if (!w) { S.editRm = null; return `<h2>Pas de séance en cours</h2><button style="width:100%" data-act="closeSheet">OK</button>`; }
+  if (S.editRm != null) { const e = w.ex[S.editRm]; if (e && !e.hidden) return editRmHTML(e, S.editRm); S.editRm = null; }
+  const rows = visibleIdx(w.ex).map((i, v) => {
+    const e = w.ex[i], x = getEx(e.id), n = (e.sets || []).length, img = exImgOf(e.id);
+    return `<div class="editrow${e.done ? " done" : ""}" data-v="${v}">
+      ${e.done ? `<span class="editck" aria-label="Terminé">✓</span>` : `<button class="editrm" data-act="editRm" data-i="${i}" aria-label="Retirer ${esc(x.name)}">−</button>`}
+      <div class="exvt">${img ? `<img src="${exThumb(img)}" alt="" onerror="this.remove()">` : ""}</div>
+      <div class="grow"><div class="b sm">${esc(x.name)}</div>${n ? `<div class="xs mut">${n} série${n > 1 ? "s" : ""} notée${n > 1 ? "s" : ""}</div>` : ""}</div>
+      <span class="edith" role="button" aria-label="Glisser pour changer l'ordre de ${esc(x.name)}">≡</span></div>`; }).join("");
+  return `<div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(w.name)}</h2><div class="xs mut">Modifier la séance</div></div><button class="small" data-act="closeSheet">OK</button></div>
+    <div class="editl">${rows || `<p class="sm mut">Plus aucun exercice dans la séance.</p>`}</div>
+    <button class="sec" style="width:100%" data-act="editAdd">+ Ajouter un exercice</button>
+    <p class="xs mut" style="margin:8px 2px 0">Glisse ≡ pour changer l'ordre · − pour retirer (les séries déjà faites restent notées)</p>`;
+}
+function editRmHTML(e, i) {
+  const t = removeText(getEx(e.id).name, (e.sets || []).length);
+  return `<h2>${esc(t.title)}</h2>${t.msg ? `<p class="sm mut">${esc(t.msg)}</p>` : ""}
+    <div class="row" style="gap:8px;margin-top:12px"><button class="sec grow" data-act="editRmNo">Annuler</button><button class="grow" style="background:var(--red)" data-act="editRmOk" data-i="${i}">Retirer</button></div>`;
+}
+Object.assign(PROG_ACT, {
+  editW: () => { S.editRm = null; S.editFrom = "list"; openSheet(editSheet); },
+  editRm: el => { S.editRm = +el.dataset.i; renderSheet(); },
+  editRmNo: () => { S.editRm = null; if (S.editFrom === "fiche") closeSheet(); else renderSheet(); },
+  editRmOk: el => {
+    const i = +el.dataset.i, w = liveWorkout(), name = w?.ex[i] ? getEx(w.ex[i].id).name : ""; S.editRm = null;
+    const r = removeExLive(i); if (S.editFrom === "fiche") closeSheet(); else renderSheet();
+    toast(!r ? "Exercice terminé : il reste dans la séance" : r.kind === "hide" ? `${name} retiré · tes séries restent notées` : `${name} retiré`);
+  },
+  editAdd: () => { closeSheet(); ACT.addEx(); },
+});
+// glisser ≡ à la souris ou au doigt : la ligne suit le pointeur, les autres se décalent ; au lâcher, nouvel ordre (orderAfterMove)
+document.addEventListener("pointerdown", ev => {
+  const h = ev.target.closest?.(".edith"), row = h?.closest(".editrow"), list = row?.closest(".editl"); if (!list) return;
+  ev.preventDefault();
+  const rows = [...list.querySelectorAll(".editrow")], from = rows.indexOf(row), y0 = ev.clientY, box = rows.map(r => r.getBoundingClientRect());
+  const mids = box.map(b => b.top + b.height / 2), gap = rows.length > 1 ? box[1].top - box[0].bottom : 0, hgt = box[from].height + gap;
+  let k = from; S.dragging = true; row.classList.add("drag"); try { h.setPointerCapture(ev.pointerId); } catch (e) { /* pointeur déjà relâché */ }
+  const move = e => {
+    const dy = e.clientY - y0; row.style.transform = `translateY(${dy}px)`;
+    k = rows.filter((r, j) => j !== from && mids[j] < mids[from] + dy).length; // place finale parmi les autres lignes
+    rows.forEach((r, j) => { if (j === from) return; const s = from < k && j > from && j <= k ? -hgt : k < from && j >= k && j < from ? hgt : 0; r.style.transform = s ? `translateY(${s}px)` : ""; });
+  };
+  const up = () => {
+    h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
+    rows.forEach(r => { r.style.transform = ""; }); row.classList.remove("drag"); S.dragging = false;
+    const w = liveWorkout(), order = w ? orderAfterMove(w.ex, from, k <= from ? k : k + 1) : null;
+    if (order && order.some((v, j) => v !== j)) setLiveOrder(order); // enregistre et redessine
+    else if (pendingRender) render(); // un rafraîchissement arrivé pendant le geste
+  };
+  h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+});
+// ---------- « Terminer la séance ? » (bloc Exercices, livraison 5, option B choisie par Vuthy le 30/11) ----------
+// Une seule fenêtre : ce qui a changé + « Terminer et garder » / « Terminer, juste aujourd'hui » + « Continuer la séance ».
+// Sans changement (ou Séance libre), « Terminer la séance » finit tout de suite, comme avant. Moteur : liveChanges / finishLive.
+const FIN_SYM = { "+": "add", "−": "rm", "⇄": "swap", "↕": "order" };
+function finishSheet() {
+  const w = liveWorkout(); if (!w) return `<h2>Pas de séance en cours</h2><button style="width:100%" data-act="closeSheet">OK</button>`;
+  const r = liveChanges(), n = (w.ex || []).reduce((k, e) => k + workSets(e).length, 0), m = Math.max(1, Math.round((Date.now() - w.start) / 60000));
+  const meta = `${m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`} · ${n} série${n > 1 ? "s" : ""} · ≈ ${r0(workoutKcal(w))} kcal`;
+  return `<h2 style="margin:0">Terminer la séance ?</h2><div class="xs mut" style="margin-top:2px">${meta}</div>
+    ${r ? `<div class="finbox"><div class="fint">Changé aujourd'hui</div>${r.lines.map(l => `<div class="finl"><b class="${FIN_SYM[l.sym] || ""}">${l.sym}</b> ${esc(l.text)}</div>`).join("")}</div>
+      <div class="b" style="margin:12px 2px 0">Les garder pour tes prochaines séances ${esc(w.name)} ?</div>
+      <button style="width:100%;margin-top:10px" data-act="finishKeep">Terminer et garder</button>
+      <button class="sec" style="width:100%;margin-top:8px" data-act="finishOnly">Terminer, juste aujourd'hui</button>`
+    : `<p class="xs mut">Les exercices sans série ne seront pas gardés.</p><button style="width:100%" data-act="finishOnly">Terminer</button>`}
+    <button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Continuer la séance</button>`;
+}
+Object.assign(PROG_ACT, {
+  finishAsk: () => { if (liveChanges()) openSheet(finishSheet); else ACT.finishW(); },
+  // un double toucher ne finit qu'une fois : au 2e, il n'y a plus de séance en cours (finishLive ne fait rien)
+  finishKeep: () => { const w = liveWorkout(); closeSheet(); if (w && finishLive(true)) toast(`Séance enregistrée 💪 · prochaines séances ${w.name} mises à jour`); },
+  finishOnly: () => { closeSheet(); finishLive(false); },
 });
 
 // ===================== PHOTOS DE PHYSIQUE (restent sur l'appareil, jamais envoyées) =====================
@@ -5633,8 +5815,9 @@ const ACT = {
   chronoCancel: () => { S.chrono = null; clearInterval(window._chr); render(); },
   delSet: el => { S.editSet = null; updW(w => w.ex[+el.dataset.i].sets.splice(+el.dataset.j, 1)); toast("Série supprimée"); },
   lastScope: el => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { lastScope: el.dataset.v })); toast(el.dataset.v === "routine" ? "Dernière fois : même routine" : "Dernière fois : n'importe quelle séance"); },
-  rmEx: el => { const i = +el.dataset.i; updW(w => w.ex.splice(i, 1)); S.draft = {}; },
-  exUp: el => { const i = +el.dataset.i; if (!i) return; updW(w => { const t = w.ex[i]; w.ex[i] = w.ex[i - 1]; w.ex[i - 1] = t; }); S.draft = {}; },
+  rmEx: el => { const i = +el.dataset.i; updW(w => w.ex.splice(i, 1)); livePlacesChanged(); },
+  exUp: el => { const i = +el.dataset.i, lw = liveWorkout(); if (!lw) return; let j = i - 1; while (j >= 0 && lw.ex[j].hidden) j--; if (j < 0) return; // saute les exercices retirés (cachés)
+    updW(w => { const t = w.ex[i]; w.ex[i] = w.ex[j]; w.ex[j] = t; }); livePlacesChanged(); },
   swapEx: el => { S.exPickFor = null; openSheet(exPickerSheet("swap", +el.dataset.i)); },
   // ajout normal (jamais le mode choix « Ressemble à… » d'un formulaire abandonné)
   addEx: () => { S.exPickFor = null; S.cxDelArm = null; S.exQ = ""; S.exEq = null; S.exMus = null; S.exTab = "recent"; S.exMusOpen = false; S.exItems = null; openSheet(exPickerSheet("add")); },
@@ -5690,10 +5873,10 @@ const ACT = {
     if (S.exPickFor === "cx" && !S.cx) S.exPickFor = null;
     if (S.exPickFor === "cx" && S.cx) { if (id === S.cx.id) return; // pas son propre modèle const it = exAddData().items.find(x => x.id === id); S.exPickFor = null; S.exMus = S.cxSavedMus || null;
       Object.assign(S.cx, { like: id, likeName: it ? it.name : getEx(id).name, noLike: false, err: "", eq: S.cx.eq || (it && it.eq) || null }); openSheet(cxSheet); return; }
-    if (el.dataset.mode === "swap") { const i = +el.dataset.i; updW(w => { w.ex[i].id = id; }); delete S.draft[i]; } else { if (addExToLive(id) == null) return; toast("Ajouté : " + getEx(liveWorkout().ex.at(-1).id).name); } S.exItems = null; closeSheet(); },
+    if (el.dataset.mode === "swap") { const i = +el.dataset.i; updW(w => { const e = w.ex[i]; if (e.id !== id) { e.from = e.from || e.id; e.id = id; } }); delete S.draft[i]; } else { if (addExToLive(id) == null) return; toast("Ajouté : " + getEx(liveWorkout().ex.at(-1).id).name); } S.exItems = null; closeSheet(); },
   createEx: () => { const name = $("#newExName")?.value.trim(); if (!name) return; const r = saveCustomEx({ name, prim: [$("#newExMuscle").value] });
     if (r.error) { toast(r.error); return; } if (liveWorkout()) addExToLive(r.id); S.exItems = null; closeSheet(); },
-  finishW: () => { S.chrono = null; clearInterval(window._chr); const notes = $("#wNotes")?.value || ""; updW(w => { w.live = false; w.end = Date.now(); w.notes = notes; w.ex = w.ex.filter(e => (e.sets || []).length); }); clearInterval(window._wt); S.draft = {}; restStop(); const lw = workouts().find(x => !x.live && x.end); toast("Séance enregistrée 💪" + (lw ? ` · ≈ ${r0(workoutKcal(lw))} kcal` : "")); },
+  finishW: () => { S.chrono = null; clearInterval(window._chr); const notes = $("#wNotes")?.value || ""; updW(w => { w.live = false; w.end = Date.now(); w.notes = notes; w.ex = w.ex.filter(e => (e.sets || []).length); w.ex.forEach(e => { delete e.hidden; }); }); /* retirés avec séries (livraison 4) : enregistrés normalement */ clearInterval(window._wt); S.draft = {}; restStop(); const lw = workouts().find(x => !x.live && x.end); toast("Séance enregistrée 💪" + (lw ? ` · ≈ ${r0(workoutKcal(lw))} kcal` : "")); },
   cancelW: () => openSheet(() => `<h2>Abandonner la séance ?</h2><p class="sm mut">Les séries notées seront supprimées.</p><div class="row"><button class="sec grow" data-act="closeSheet">Non</button><button class="grow" style="background:var(--red)" data-act="cancelWok">Oui, supprimer</button></div>`),
   cancelWok: () => { S.chrono = null; clearInterval(window._chr); const w = liveWorkout(); if (w) Store.del(w._id); S.draft = {}; closeSheet(); },
   openHist: el => openSheet(histSheet(el.dataset.v)),
@@ -5709,7 +5892,8 @@ const ACT = {
   gymPickEx: el => {
     const id = el.dataset.v; let w = liveWorkout();
     if (!w) { const wid = "w-" + Date.now(); Store.set(wid, { live: true, name: "Séance", start: Date.now(), ex: [], warm: {}, notes: "" }); scheduleTimer(); w = liveWorkout(); }
-    if (!(w.ex || []).some(e => e.id === id)) updW(o => o.ex.push({ id, sets: [] }));
+    if (!(w.ex || []).some(e => e.id === id && !e.hidden)) { // retiré tout à l'heure (caché) : il revient avec ses séries, sinon on l'ajoute
+      if ((w.ex || []).some(e => e.id === id && e.hidden)) addExToLive(id); else updW(o => o.ex.push({ id, sets: [] })); }
     openSheet(gymExSheet(id));
   },
   // ----- frigo
