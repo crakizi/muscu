@@ -6,14 +6,15 @@ import { GROUPS } from '@/data/exsearch';
 import { BACK, BODY, FRONT, type Shape, type Zone } from '@/screens/ajout-exercice/body-zones';
 import { font, radius, space, type Tokens } from '@/theme';
 
-export type MusSel = { label: string; muscles: string[] } | null;
+// clé « g:… » = un des 7 noms (groupe entier), « p:… » = une partie touchée sur la silhouette : deux sélections différentes
+export type MusSel = { key: string; label: string; muscles: string[] } | null;
 
 // Feuille « Quel muscle ? » (maquette recherche, étape 2, Vuthy 29/11) : silhouette face / dos, on touche un muscle
 // (partie précise) ou son nom dessous (groupe entier), puis « Voir N exercices ». La silhouette n'encombre pas la liste.
 export function MuscleSheet({ visible, sel, onPick, onDone, count, t }: {
   visible: boolean; sel: MusSel; onPick: (s: MusSel) => void; onDone: () => void; count: (s: MusSel) => number; t: Tokens }) {
-  const pick = (s: MusSel) => { Haptics.selectionAsync(); onPick(sel && s && sel.label === s.label ? null : s); };
-  const n = count(sel);
+  const pick = (s: MusSel) => { Haptics.selectionAsync(); onPick(sel && s && sel.key === s.key ? null : s); };
+  const n = visible ? count(sel) : 0; // compté seulement feuille ouverte (pas à chaque lettre tapée)
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onDone}>
       <Pressable style={s.backdrop} onPress={onDone} accessibilityLabel="Fermer" />
@@ -21,22 +22,22 @@ export function MuscleSheet({ visible, sel, onPick, onDone, count, t }: {
         <View style={[s.grab, { backgroundColor: t.line }]} />
         <Text style={[s.title, { color: t.text }]} accessibilityRole="header">Quel muscle ?</Text>
         <View style={s.bodies}>
-          <Body zones={FRONT} label="Face" sel={sel} onZone={z => pick({ label: z.label, muscles: z.muscles })} t={t} />
-          <Body zones={BACK} label="Dos" sel={sel} onZone={z => pick({ label: z.label, muscles: z.muscles })} t={t} />
+          <Body zones={FRONT} label="Face" sel={sel} onZone={z => pick({ key: 'p:' + z.label, label: z.label, muscles: z.muscles })} t={t} />
+          <Body zones={BACK} label="Dos" sel={sel} onZone={z => pick({ key: 'p:' + z.label, label: z.label, muscles: z.muscles })} t={t} />
         </View>
         <Text style={[s.hint, { color: t.muted }]}>Touche un muscle, ou son nom dessous</Text>
         <View style={s.chips}>
           {GROUPS.map(g => {
-            const on = sel?.label === g.label;
+            const on = sel?.key === 'g:' + g.key;
             return (
-              <Pressable key={g.key} onPress={() => pick({ label: g.label, muscles: g.muscles })} accessibilityRole="button" accessibilityState={{ selected: on }}
+              <Pressable key={g.key} onPress={() => pick({ key: 'g:' + g.key, label: g.label, muscles: g.muscles })} accessibilityRole="button" accessibilityState={{ selected: on }}
                 style={[s.chip, { backgroundColor: on ? t.action : t.sunken }]}>
                 <Text style={[s.chipTxt, { color: on ? t.onAction : t.text }]}>{g.label}</Text>
               </Pressable>
             );
           })}
         </View>
-        {!!sel && !GROUPS.some(g => g.label === sel.label) && <Text style={[s.part, { color: t.accent }]}>{sel.label}</Text>}
+        {!!sel && sel.key.startsWith('p:') && <Text style={[s.part, { color: t.accent }]}>{sel.label}</Text>}
         <Pressable onPress={onDone} style={[s.go, { backgroundColor: t.action }]} accessibilityRole="button">
           <Text style={[s.goTxt, { color: t.onAction }]}>Voir {n} exercice{n > 1 ? 's' : ''}</Text>
         </Pressable>

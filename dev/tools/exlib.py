@@ -95,11 +95,12 @@ def slug_var(s):
 
 def _eq_from_name(n):
   n = n.lower()
-  if re.search(r'smith|machine|presse|pec deck|leg curl|leg extension|hack', n): return 'machine'
+  if re.search(r'élastique|elastique|ballon|swiss', n): return 'autre'
+  if re.search(r'smith|machine|presse|pec deck', n): return 'machine'
   if re.search(r'poulie|corde|câble|cable', n): return 'poulie'
   if re.search(r'barre|\bez\b', n): return 'barre'
   if re.search(r'haltère', n): return 'halteres'
-  if re.search(r'traction|dips|pompe|poids du corps|lest', n): return 'corps'
+  if re.search(r'traction|dips|pompe|poids du corps|lest|au sol|copenhagen|plank|planche|gainage', n): return 'corps'
   return None
 
 
@@ -117,7 +118,7 @@ def our_eq(db, prog):
     out[root] = pick(img, names.get(root, root), c)
     for v in vs:
       k = v[3] or f'v_{root}_{slug_var(v[1])}'
-      if k not in out: out[k] = pick(v[4], v[1] + ' ' + names.get(root, ''), v[0]) if not v[3] else out.get(k) or pick(v[4], v[1], v[0])
+      if k not in out: out[k] = pick(v[4], v[1], v[0])  # le nom de la variante seul (« Poulie basse à la cheville »), puis sa colonne
   # nos exercices sans fiche de variantes : d'après le nom
   for k, n in names.items():
     if k not in out: out[k] = _eq_from_name(n) or 'autre'

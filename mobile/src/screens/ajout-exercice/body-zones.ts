@@ -12,7 +12,7 @@ export const BODY: Shape[] = [
   { r: [34, 184, 13, 7] }, { r: [53, 184, 13, 7] },
 ];
 export const FRONT: Zone[] = [
-  { label: 'Épaules', muscles: ['delt_ant', 'delt_lat'], shapes: [{ c: [27, 37, 7] }, { c: [73, 37, 7] }] },
+  { label: 'Épaules (avant, côtés)', muscles: ['delt_ant', 'delt_lat'], shapes: [{ c: [27, 37, 7] }, { c: [73, 37, 7] }] },
   { label: 'Pectoraux', muscles: ['pec_up', 'pec_mid'], shapes: [{ r: [34, 36, 15, 16] }, { r: [51, 36, 15, 16] }] },
   { label: 'Biceps', muscles: ['biceps_long', 'biceps_short', 'brachialis'], shapes: [{ r: [17, 45, 9, 24] }, { r: [74, 45, 9, 24] }] },
   { label: 'Avant-bras', muscles: ['brachioradialis', 'forearm'], shapes: [{ r: [14, 76, 8, 25] }, { r: [78, 76, 8, 25] }] },

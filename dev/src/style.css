@@ -218,3 +218,4 @@ button.extag{background:var(--acc2);color:var(--on-action-soft,var(--acc));borde
 .exrow{align-items:center;cursor:pointer}.exrow .exvt{width:52px;height:52px;border-radius:12px}.exrow .exvt img{width:100%;height:100%;object-fit:cover}
 .exanim{background:var(--acc2);border-radius:8px;padding:2px 6px;font-size:13px;flex:none}
 .exbody{display:flex;justify-content:center;gap:28px}.exbody svg{display:block;margin:0 auto}
+.exnew{margin:14px 0 4px}.exnew summary{cursor:pointer}

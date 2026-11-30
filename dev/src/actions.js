@@ -147,15 +147,16 @@ const ACT = {
   exTabSet: el => { S.exTab = el.dataset.v; renderSheet(); },
   exMusOpen: () => { S.exMusOpen = true; renderSheet(); },
   exMusSet: el => { const k = el.dataset.k, v = el.dataset.v;
-    const sel = k === "group" ? (g => g && { label: g.label, muscles: g.muscles })(EX_GROUPS.find(g => g.key === v))
-      : (z => z && { label: z[0], muscles: z[1] })(EX_BODY.front.concat(EX_BODY.back).find(z => z[0] === v));
-    S.exMus = sel && S.exMus?.label === sel.label ? null : sel; renderSheet(); },
+    // un nom (groupe entier, clé « g: ») et une partie du corps (clé « p: ») peuvent se ressembler : on les distingue par la clé
+    const sel = k === "group" ? (g => g && { key: "g:" + g.key, label: g.label, muscles: g.muscles })(EX_GROUPS.find(g => g.key === v))
+      : (z => z && { key: "p:" + z[0], label: z[0], muscles: z[1] })(EX_BODY.front.concat(EX_BODY.back).find(z => z[0] === v));
+    S.exMus = sel && S.exMus?.key === sel.key ? null : sel; renderSheet(); },
   exMusOk: () => { S.exMusOpen = false; renderSheet(); },
   exFilterDel: el => { if (el.dataset.v === "eq") S.exEq = null; else S.exMus = null; renderSheet(); },
   pickEx: el => { const id = el.dataset.v; if (el.dataset.mode === "swap") { const i = +el.dataset.i; updW(w => { w.ex[i].id = id; }); delete S.draft[i]; } else { if (addExToLive(id) == null) return; toast("Ajouté : " + getEx(liveWorkout().ex.at(-1).id).name); } S.exItems = null; closeSheet(); },
   createEx: () => { const name = $("#newExName").value.trim(); if (!name) return; const m = $("#newExMuscle").value; const id = "c_" + uid();
     const doc = clone(Store.get("program", {})); doc.customEx = doc.customEx || {}; doc.customEx[id] = { id, name, cat: "Mes exercices", prim: [m], sec: [], focus: [m] }; Store.set("program", doc);
-    updW(w => w.ex.push({ id, sets: [] })); closeSheet(); },
+    updW(w => w.ex.push({ id, sets: [] })); S.exItems = null; closeSheet(); },
   finishW: () => { const notes = $("#wNotes")?.value || ""; updW(w => { w.live = false; w.end = Date.now(); w.notes = notes; w.ex = w.ex.filter(e => (e.sets || []).length); }); clearInterval(window._wt); S.draft = {}; restStop(); const lw = workouts().find(x => !x.live && x.end); toast("Séance enregistrée 💪" + (lw ? ` · ≈ ${r0(workoutKcal(lw))} kcal` : "")); },
   cancelW: () => openSheet(() => `<h2>Abandonner la séance ?</h2><p class="sm mut">Les séries notées seront supprimées.</p><div class="row"><button class="sec grow" data-act="closeSheet">Non</button><button class="grow" style="background:var(--red)" data-act="cancelWok">Oui, supprimer</button></div>`),
   cancelWok: () => { const w = liveWorkout(); if (w) Store.del(w._id); S.draft = {}; closeSheet(); },

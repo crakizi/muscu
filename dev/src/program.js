@@ -167,7 +167,8 @@ function exPickItems() {
     eq: x.eq || EQ[x.id] || "autre", img: exImgOf(x.id), anim: hasAnim(x.id), kind: x.kind || "muscu", mine: !x.lib }, extra || {});
   const out = [];
   Object.values(EX).forEach(x => { seen.add(x.id); out.push(item(x)); });
-  Object.values(cust).forEach(x => { if (x.deleted || seen.has(x.id)) return; seen.add(x.id); out.push(item(x, x.parent ? { sub: "variante de " + getEx(x.parent).name } : {})); });
+  // exercice perso supprimé : ni listé, ni repris plus bas comme « variante pas encore prise »
+  Object.values(cust).forEach(x => { if (seen.has(x.id)) return; seen.add(x.id); if (x.deleted) return; out.push(item(x, x.parent ? { sub: "variante de " + getEx(x.parent).name } : {})); });
   Object.keys(EX_DB).forEach(root => EX_DB[root][2].forEach(v => { const key = varKey(root, v); if (v[3] || seen.has(key)) return; seen.add(key);
     out.push({ id: key, name: v[1], sub: "variante de " + getEx(root).name, en: EN[key] || [], syn: [], prim: getEx(root).prim, eq: EQ[key] || "autre",
       img: v[4] || null, anim: !!EX_ANIM[root], kind: "muscu", mine: true }); }));
@@ -184,11 +185,12 @@ function exUseStats() {
 function addExToLive(id) {
   const w = liveWorkout(); if (!w || !id) return null;
   let real = id;
+  if (customEx()[id]?.deleted) return null;
   if (!EX[id] && !customEx()[id]) {
     const root = /^v_/.test(id) ? Object.keys(EX_DB).find(r => id.startsWith("v_" + r + "_")) : null;
     real = root ? ensureVariant(root, id) : null; if (!real) return null;
   }
-  updW(o => o.ex.push({ id: real, sets: [] })); if (typeof S !== "undefined") S.draft = {};
+  updW(o => o.ex.push({ id: real, sets: [] })); // ajouté à la fin : les valeurs déjà tapées des autres cartes (S.draft) restent
   return liveWorkout().ex.length - 1;
 }
 const EQ_LABEL = { libre: "Poids libre", machine: "Machine", poulie: "Poulie" };

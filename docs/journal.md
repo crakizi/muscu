@@ -22,6 +22,14 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Vérifié au simulateur** : écran clair / sombre conforme à la maquette, Poulie (94 exercices), mollet touché → « Mollets », Épaules + Poulie → 5, ajout → nouvelle carte en bas de la séance.
 - **Pas vérifié au simulateur** : la saisie au clavier (le simulateur ne prend pas les touches envoyées), couverte par les tests.
 - Capture `mobile/shots/17-ajout-exercice.png`.
+- **Relecture finale** (relecteur neuf, « oui, avec corrections ») : 7 corrections, chacune testée.
+  - Le web garde « Exercice qui n'est pas dans la liste ? Le créer » (replié sous la liste) jusqu'à « Créer + ».
+  - Épaule touchée sur la silhouette ≠ nom « Épaules » (groupe entier) : la zone de face s'appelle « Épaules (avant, côtés) ».
+  - Matériel de 9 variantes corrigé (poulie à la cheville, élastique, ballon, goblet squat…).
+  - Recherche environ 10 fois plus rapide (mots calculés une fois, 1re lettre exacte pour tolérer une faute).
+  - « biceps » ne montre plus de leg curl.
+  - Une variante supprimée ne revient pas.
+  - Ajouter un exercice n'efface plus les kg / reps déjà tapés dans les autres cartes.
 
 ## 30/11/2026 — Bloc « Exercices », livraison 1 : catalogue de 768 exercices (branche `sec/mobile`, non publié)
 - **Demande de Vuthy**, décidée le 29/11 : le bloc « Exercices » (catalogue, recherche, exercice perso, « Modifier » la séance, question de fin), en 5 livraisons. Questions posées avant de coder.

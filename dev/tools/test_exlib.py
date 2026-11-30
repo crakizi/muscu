@@ -68,5 +68,9 @@ for k, want in [('lat_raise_cable', 'poulie'), ('lat_raise_db', 'halteres'), ('b
   check(eqm.get(k) == want, f'matériel de {k} : {eqm.get(k)} au lieu de {want}')
 check(all(v in ('poulie', 'halteres', 'machine', 'barre', 'corps', 'autre') for v in eqm.values()), 'matériel inconnu dans EX_EQ')
 check(len(eqm) > 150, f'{len(eqm)} entrées seulement dans EX_EQ')
+for k, want in [('v_leg_ext_poulie_basse_a_la_cheville', 'poulie'), ('v_adductor_machine_poulie_basse_a_la_cheville', 'poulie'), ('v_abductor_machine_poulie_basse_debout', 'poulie'),
+                ('v_adductor_machine_copenhagen_plank', 'corps'), ('v_abductor_machine_elastique_aux_genoux', 'autre'), ('v_squat_goblet_squat', 'halteres'), ('v_cable_crunch_crunch_leste_au_sol', 'corps')]:
+  check(eqm.get(k) == want, f'matériel de {k} : {eqm.get(k)} au lieu de {want}')
+for k in [k for k in eqm if 'leg_curl_sur_ballon' in k]: check(eqm[k] != 'machine', f'{k} : machine')
 check(exlib.map_muscles(DB['Bent_Over_Low-Pulley_Side_Lateral'])[0] == ['delt_post'], 'oiseau poulie basse → arrière d\'épaule')
 print(f'test_exlib : {ok} vérifications OK')

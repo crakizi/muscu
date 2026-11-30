@@ -45,7 +45,7 @@ const SYN: Record<string, string[]> = {
   haltere: ['dumbbell'], halteres: ['dumbbell'], dumbbell: ['haltere'], poulie: ['cable'], cable: ['poulie'], barre: ['barbell'], barbell: ['barre'],
   epaules: ['shoulder'], epaule: ['shoulder'], shoulder: ['epaule'], pecs: ['pectoraux', 'chest'], chest: ['pectoraux'], dos: ['back'],
   jambes: ['leg'], fessiers: ['glute'], fessier: ['glute'], glute: ['fessier'], glutes: ['fessier'], ischios: ['hamstring'], hamstring: ['ischios'],
-  quadriceps: ['quad'], quads: ['quadriceps'], biceps: ['curl'], triceps: ['extension triceps', 'pushdown'],
+  quadriceps: ['quad'], quads: ['quadriceps'], triceps: ['extension triceps', 'pushdown'],
 };
 
 // distance de Damerau-Levenshtein (lettres inversées = 1 faute)
@@ -64,7 +64,8 @@ function wordScore(w: string, toks: string[]): number {
   if (toks.some(t => t.startsWith(w))) return 2;
   if (w.length < 4) return 0;
   const tol = w.length >= 8 ? 2 : 1;
-  return toks.some(t => [w.length - 1, w.length, w.length + 1].some(k => k > 0 && k <= t.length && dl(w, t.slice(0, k)) <= tol)) ? 1 : 0;
+  // la 1re lettre doit être bonne (les fautes de frappe sont presque toujours après) : beaucoup plus rapide sur 900 exercices
+  return toks.some(t => t[0] === w[0] && [w.length - 1, w.length, w.length + 1].some(k => k > 0 && k <= t.length && dl(w, t.slice(0, k)) <= tol)) ? 1 : 0;
 }
 function queryScore(words: string[], toks: string[]): number {
   let total = 0;
@@ -76,7 +77,9 @@ function queryScore(words: string[], toks: string[]): number {
   }
   return total;
 }
-const tokensOf = (x: PickItem) => exNorm([x.name, x.sub || '', ...x.en, ...x.syn, ...x.prim.map(m => MUSCLE_GROUP[m] || '')].join(' ')).split(' ').filter(Boolean);
+// mots de chaque exercice (nom FR, anglais, synonymes, muscles), calculés une fois par exercice
+const TOK = new WeakMap<PickItem, string[]>();
+const tokensOf = (x: PickItem) => { let t = TOK.get(x); if (!t) { t = [...new Set(exNorm([x.name, x.sub || '', ...x.en, ...x.syn, ...x.prim.map(m => MUSCLE_GROUP[m] || '')].join(' ')).split(' ').filter(Boolean))]; TOK.set(x, t); } return t; };
 const kindRank = (k: string) => (k === 'muscu' ? 0 : 1);
 
 // sans texte ni filtre : l'onglet (Récents = déjà faits, du plus récent ; Plus utilisés ; Tous = alphabétique) ;

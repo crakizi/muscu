@@ -51,6 +51,13 @@ async def main():
         check("ajout d'une variante 2 fois : 2 cartes, 1 seul exercice créé", a1 == 1 and a2 == 2 and lw == ["lat_raise_cable", "v_lat_raise_db_assis", "v_lat_raise_db_assis"] and nvar == 1, (a1, a2, lw, nvar))
         check("ajout d'un exercice du catalogue", await J("addExToLive('f_Barbell_Curl')") == 3)
         check("ajout d'un id inconnu : refusé", await J("addExToLive('n_importe_quoi')") is None)
+        # variante supprimée (livraison 3) : ni dans la liste, ni ajoutable
+        await pg.evaluate("(() => { const d = clone(Store.get('program', {})); d.customEx.v_lat_raise_db_assis.deleted = true; Store.set('program', d); })()")
+        check("variante supprimée : absente de la liste", "v_lat_raise_db_assis" not in [x["id"] for x in await J("exPickItems()")])
+        check("variante supprimée : ajout refusé", await J("addExToLive('v_lat_raise_db_assis')") is None)
+        # ajouter un exercice ne doit pas effacer les kg / reps déjà tapés dans les autres cartes
+        await pg.evaluate("S.draft = { 0: { w: 42, r: 7 } }; addExToLive('f_Barbell_Curl')")
+        check("ajout : les valeurs tapées des autres cartes restent", await J("S.draft[0] && S.draft[0].w") == 42)
       if "ecran" in PARTS:
         await pg.evaluate("S.tab = 'workout'; render(); S.exQ = ''; openSheet(exPickerSheet('add'))"); await pg.wait_for_timeout(400)
         sh = pg.locator("#sheet")
@@ -82,6 +89,13 @@ async def main():
         await sh.locator(".exbody [data-act=exMusSet][data-v='Mollets']").first.click(); await pg.wait_for_timeout(100)
         await sh.locator("[data-act=exMusOk]").click(); await pg.wait_for_timeout(200)
         check("toucher le mollet sur la silhouette → « Mollets »", "Mollets" in await sh.locator(".exfilt").inner_text())
+        # une partie du corps et un groupe peuvent avoir un nom proche : on les distingue
+        await sh.locator("[data-act=exMusOpen]").click(); await pg.wait_for_timeout(200)
+        await sh.locator(".exbody [data-act=exMusSet][data-k=part]").first.click(); await pg.wait_for_timeout(150)
+        check("épaule de face touchée : le nom « Épaules » (groupe entier) n'est pas allumé", await sh.locator("[data-act=exMusSet][data-k=group][data-v=epaules].on").count() == 0)
+        await sh.locator("[data-act=exMusSet][data-k=group][data-v=epaules]").click(); await pg.wait_for_timeout(150)
+        check("puis toucher « Épaules » choisit le groupe entier (sans tout effacer)", await sh.locator("[data-act=exMusSet][data-k=group][data-v=epaules].on").count() == 1 and await J("S.exMus && S.exMus.muscles.length") == 4)
+        await sh.locator("[data-act=exMusOk]").click(); await pg.wait_for_timeout(150)
         await sh.locator("[data-act=exEqSet][data-v=machine]").click(); await pg.wait_for_timeout(100)
         await sh.locator("[data-act=exEqSet][data-v=corps]").click(); await pg.wait_for_timeout(200)
         nores = await sh.locator("#exList").inner_text()
@@ -93,6 +107,7 @@ async def main():
         check("Plus utilisés", await J("[...document.querySelectorAll('#exList .entry')].length") >= 2)
         await sh.locator("input[data-input=exQ]").fill("zzzz qqqq"); await pg.wait_for_timeout(200)
         check("aucun résultat : une phrase", "Aucun exercice" in await sh.locator("#exList").inner_text())
+        check("exercice qui n'est pas dans la liste : on peut le créer (en attendant « Créer + »)", await sh.locator("#newExName").count() == 1 and await sh.locator("[data-act=createEx]").count() == 1)
         await sh.locator("input[data-input=exQ]").fill("curl barre"); await pg.wait_for_timeout(200)
         n0 = await J("liveWorkout().ex.length")
         await sh.locator("#exList .entry[data-v=f_Barbell_Curl]").click(); await pg.wait_for_timeout(300)

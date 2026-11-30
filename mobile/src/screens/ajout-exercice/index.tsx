@@ -3,7 +3,7 @@ import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ExThumb } from '@/components/ex-thumb';
@@ -32,10 +32,11 @@ export function AddExercise() {
   useEffect(() => { call<{ items: PickItem[]; stats: Stats }>('exPick').then(setData).catch(() => setData({ items: [], stats: {} })); }, []);
 
   const items = data?.items, stats = data?.stats;
-  const list = useMemo(() => (items && stats ? exSearch(items, { q, eq, mus: mus?.muscles || null, tab }, stats) : []), [items, stats, q, eq, mus, tab]);
+  const dq = useDeferredValue(q); // la liste suit la frappe sans bloquer le champ
+  const list = useMemo(() => (items && stats ? exSearch(items, { q: dq, eq, mus: mus?.muscles || null, tab }, stats) : []), [items, stats, dq, eq, mus, tab]);
   const filtering = !!q.trim() || !!eq || !!mus;
   // nombre d'exercices si on choisit ce muscle (bouton « Voir N exercices »)
-  const count = (m: MusSel) => (items && stats ? exSearch(items, { q, eq, mus: m?.muscles || null, tab: 'all' }, stats).length : 0);
+  const count = (m: MusSel) => (items && stats ? exSearch(items, { q: dq, eq, mus: m?.muscles || null, tab: 'all' }, stats).length : 0);
 
   const add = async (x: PickItem) => {
     if (busy) return; setBusy(true);

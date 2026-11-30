@@ -77,17 +77,17 @@ export const INJECT = `(function(){
       var item = function(x, sub){ var o = { id: x.id, name: x.name, en: [x.en].concat(EN[x.id] || []).filter(Boolean), syn: x.syn || [], prim: x.prim || [],
         eq: x.eq || EQ[x.id] || 'autre', img: exImgOf(x.id), anim: hasAnim(x.id), kind: x.kind || 'muscu', mine: !x.lib }; if (sub) o.sub = sub; return o; };
       Object.keys(EX).forEach(function(k){ var x = EX[k]; seen[x.id] = 1; out.push(item(x)); });
-      Object.keys(cust).forEach(function(k){ var x = cust[k]; if (x.deleted || seen[x.id]) return; seen[x.id] = 1; out.push(item(x, x.parent ? 'variante de ' + getEx(x.parent).name : '')); });
+      Object.keys(cust).forEach(function(k){ var x = cust[k]; if (seen[x.id]) return; seen[x.id] = 1; if (x.deleted) return; out.push(item(x, x.parent ? 'variante de ' + getEx(x.parent).name : '')); });
       Object.keys(EX_DB).forEach(function(root){ EX_DB[root][2].forEach(function(v){ var key = varKey(root, v); if (v[3] || seen[key]) return; seen[key] = 1;
         out.push({ id: key, name: v[1], sub: 'variante de ' + getEx(root).name, en: EN[key] || [], syn: [], prim: getEx(root).prim, eq: EQ[key] || 'autre',
           img: v[4] || null, anim: !!EX_ANIM[root], kind: 'muscu', mine: true }); }); });
       return out; };
     window.exUseStats = function(){ var st = {}; workouts().forEach(function(w){ var done = {}; (w.ex || []).forEach(function(e){ if (!(e.sets || []).length || done[e.id]) return; done[e.id] = 1;
       var o = st[e.id] || (st[e.id] = { n: 0, last: 0 }); o.n++; o.last = Math.max(o.last, w.start || 0); }); }); return st; };
-    window.addExToLive = function(id){ var w = liveWorkout(); if (!w || !id) return null; var real = id;
+    window.addExToLive = function(id){ var w = liveWorkout(); if (!w || !id) return null; var real = id; if (customEx()[id] && customEx()[id].deleted) return null;
       if (!EX[id] && !customEx()[id]) { var root = /^v_/.test(id) ? Object.keys(EX_DB).find(function(r){ return id.indexOf('v_' + r + '_') === 0; }) : null;
         real = root ? ensureVariant(root, id) : null; if (!real) return null; }
-      updW(function(o){ o.ex.push({ id: real, sets: [] }); }); if (typeof S !== 'undefined') S.draft = {}; return liveWorkout().ex.length - 1; };
+      updW(function(o){ o.ex.push({ id: real, sets: [] }); }); return liveWorkout().ex.length - 1; };
   }
   // Calculateur de disques (copie de dev/src/extras.js, utilisée seulement si l'app web en ligne est plus ancienne)
   if (typeof barOf !== 'function') {

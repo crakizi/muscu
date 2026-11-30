@@ -24,7 +24,7 @@ const EX_SYN = {
   haltere: ["dumbbell"], halteres: ["dumbbell"], dumbbell: ["haltere"], poulie: ["cable"], cable: ["poulie"], barre: ["barbell"], barbell: ["barre"],
   epaules: ["shoulder"], epaule: ["shoulder"], shoulder: ["epaule"], pecs: ["pectoraux", "chest"], chest: ["pectoraux"], dos: ["back"],
   jambes: ["leg"], fessiers: ["glute"], fessier: ["glute"], glute: ["fessier"], glutes: ["fessier"], ischios: ["hamstring"], hamstring: ["ischios"],
-  quadriceps: ["quad"], quads: ["quadriceps"], biceps: ["curl"], triceps: ["extension triceps", "pushdown"],
+  quadriceps: ["quad"], quads: ["quadriceps"], triceps: ["extension triceps", "pushdown"],
 };
 function exDL(a, b) { // Damerau-Levenshtein : lettres inversées = 1 faute
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i].concat(Array(b.length).fill(0)));
@@ -39,7 +39,8 @@ function exWordScore(w, toks) { // 2 = début de mot exact, 1 = une faute tolér
   if (toks.some(t => t.startsWith(w))) return 2;
   if (w.length < 4) return 0;
   const tol = w.length >= 8 ? 2 : 1;
-  return toks.some(t => [w.length - 1, w.length, w.length + 1].some(k => k > 0 && k <= t.length && exDL(w, t.slice(0, k)) <= tol)) ? 1 : 0;
+  // la 1re lettre doit être bonne (les fautes de frappe sont presque toujours après) : beaucoup plus rapide sur 900 exercices
+  return toks.some(t => t[0] === w[0] && [w.length - 1, w.length, w.length + 1].some(k => k > 0 && k <= t.length && exDL(w, t.slice(0, k)) <= tol)) ? 1 : 0;
 }
 function exQueryScore(words, toks) {
   let total = 0;
@@ -51,7 +52,9 @@ function exQueryScore(words, toks) {
   }
   return total;
 }
-const exTokens = x => exNorm([x.name, x.sub || "", ...(x.en || []), ...(x.syn || []), ...x.prim.map(m => MUSCLES[m]?.[1] || "")].join(" ")).split(" ").filter(Boolean);
+// mots de chaque exercice (nom FR, anglais, synonymes, muscles), calculés une fois par exercice
+const EX_TOK = new WeakMap();
+const exTokens = x => { let t = EX_TOK.get(x); if (!t) { t = [...new Set(exNorm([x.name, x.sub || "", ...(x.en || []), ...(x.syn || []), ...x.prim.map(m => MUSCLES[m]?.[1] || "")].join(" ")).split(" ").filter(Boolean))]; EX_TOK.set(x, t); } return t; };
 // f = { q, eq, mus (muscles acceptés) , tab: 'recent' | 'top' | 'all' } ; stats = { id: { n, last } }
 function exSearch(items, f, stats) {
   const words = exNorm(f.q).split(" ").filter(w => w && !EX_STOP.has(w));

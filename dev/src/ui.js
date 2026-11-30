@@ -302,7 +302,7 @@ function exPickerSheet(mode, idx) {
 const EX_BODY = {
   body: [[50, 15, 10], [45, 24, 10, 8], [30, 31, 40, 58], [27, 37, 8], [73, 37, 8], [16, 41, 11, 31], [73, 41, 11, 31], [13, 73, 10, 31], [77, 73, 10, 31],
     [32, 86, 36, 15], [33, 98, 15, 46], [52, 98, 15, 46], [35, 146, 12, 38], [53, 146, 12, 38], [34, 184, 13, 7], [53, 184, 13, 7]],
-  front: [["Épaules", ["delt_ant", "delt_lat"], [[27, 37, 7], [73, 37, 7]]], ["Pectoraux", ["pec_up", "pec_mid"], [[34, 36, 15, 16], [51, 36, 15, 16]]],
+  front: [["Épaules (avant, côtés)", ["delt_ant", "delt_lat"], [[27, 37, 7], [73, 37, 7]]], ["Pectoraux", ["pec_up", "pec_mid"], [[34, 36, 15, 16], [51, 36, 15, 16]]],
     ["Biceps", ["biceps_long", "biceps_short", "brachialis"], [[17, 45, 9, 24], [74, 45, 9, 24]]], ["Avant-bras", ["brachioradialis", "forearm"], [[14, 76, 8, 25], [78, 76, 8, 25]]],
     ["Abdos", ["abs", "obliques"], [[39, 55, 22, 30]]], ["Quadriceps", ["quads"], [[34, 101, 13, 40], [53, 101, 13, 40]]], ["Adducteurs", ["adductors"], [[46, 102, 8, 22]]]],
   back: [["Trapèzes", ["traps_up"], [[39, 29, 22, 10]]], ["Épaules arrière", ["delt_post"], [[27, 37, 7], [73, 37, 7]]], ["Dos – largeur", ["lats", "teres"], [[31, 42, 11, 30], [58, 42, 11, 30]]],
@@ -340,14 +340,17 @@ function exAddSheet() {
   if (S.exMusOpen) { const n = exSearch(items, Object.assign(exAddFilter(), { tab: "all" }), stats).length;
     return head + `<h3 style="margin:12px 0 4px">Quel muscle ?</h3><div class="exbody">${exBodySVG(EX_BODY.front, "Face")}${exBodySVG(EX_BODY.back, "Dos")}</div>
       <p class="xs mut c" style="margin:4px 0 8px">Touche un muscle, ou son nom dessous</p>
-      <div class="chips">${EX_GROUPS.map(g => `<button class="chip ${S.exMus?.label === g.label ? "on" : ""}" data-act="exMusSet" data-k="group" data-v="${g.key}">${g.label}</button>`).join("")}</div>
-      ${S.exMus && !EX_GROUPS.some(g => g.label === S.exMus.label) ? `<p class="b c" style="color:var(--acc);margin:10px 0 0">${esc(S.exMus.label)}</p>` : ""}
+      <div class="chips">${EX_GROUPS.map(g => `<button class="chip ${S.exMus?.key === "g:" + g.key ? "on" : ""}" data-act="exMusSet" data-k="group" data-v="${g.key}">${g.label}</button>`).join("")}</div>
+      ${S.exMus && S.exMus.key.startsWith("p:") ? `<p class="b c" style="color:var(--acc);margin:10px 0 0">${esc(S.exMus.label)}</p>` : ""}
       <button style="width:100%;margin-top:12px" data-act="exMusOk">Voir ${n} exercice${n > 1 ? "s" : ""}</button>`; }
   return head + `<div class="exctl exrow1"><input placeholder="« élévation », « lat raise »…" value="${esc(S.exQ || "")}" data-input="exQ" autocomplete="off" aria-label="Chercher un exercice">
       <button class="exmus ${S.exMus ? "on" : ""}" data-act="exMusOpen" aria-label="Choisir un muscle sur la silhouette">🧍 Muscle</button></div>
     <div class="exctl expills">${EX_EQ_PILLS.map(([k, l]) => `<button class="chip ${(S.exEq || null) === k ? "on" : ""}" data-act="exEqSet" data-v="${k || ""}">${l}</button>`).join("")}</div>
     <div class="exctl exrow3">${exAddRow3HTML(list.length)}</div>
-    <div id="exList">${exAddListHTML(list)}</div>`;
+    <div id="exList">${exAddListHTML(list)}</div>
+    <details class="exnew"><summary class="sm mut">Exercice qui n'est pas dans la liste ? Le créer</summary>
+      <div class="row" style="margin-top:8px"><input id="newExName" placeholder="nom de l'exercice"><select id="newExMuscle" style="width:auto">${Object.entries(MUSCLES).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join("")}</select></div>
+      <button class="small" style="margin-top:6px" data-act="createEx">Créer et ajouter</button></details>`;
 }
 function histSheet(id) {
   return () => {

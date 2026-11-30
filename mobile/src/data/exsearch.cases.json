@@ -321,6 +321,19 @@
       ]
     },
     {
+      "why": "« biceps » (nom du muscle) : pas de leg curl",
+      "f": {
+        "q": "biceps",
+        "eq": null,
+        "mus": null,
+        "tab": "recent"
+      },
+      "ids": [
+        "hammer_rope",
+        "f_Barbell_Curl"
+      ]
+    },
+    {
       "why": "mots vides ignorés",
       "f": {
         "q": "curl à la corde",
