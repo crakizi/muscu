@@ -2,6 +2,20 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 30/11/2026 — Publication : séance améliorée + bloc « Exercices » (livraisons 1 à 3b), branche `sec/mobile`
+- **Accord de Vuthy** : « Oui, publie » (30/11), puis « Oui, tout » après avoir vu la liste complète ci-dessous et les captures (`dev/shots/publication-30-11-*.png`).
+- **`main` avant publication** : `1c95e1a` (pour revenir en arrière). Fusion : `integ-2026-11-30` = `main` + `sec/mobile`, sans conflit. Version en ligne : `1796063988` (commit `8d68964`).
+- **Nouveautés de l'app web** (toutes faites et validées sur `sec/mobile` entre le 28 et le 30/11) :
+  - séance : repère « Série 2 · la dernière fois 80 × 8 », tap sur une série pour la corriger, note d'exercice qui revient ; ▲ ＝ ▼ par rapport à la fois d'avant ; variantes qui se prennent toutes (« Garder ») ; refus 🚫 ;
+  - calculateur de disques (barre droite, EZ, Smith ; poids des barres dans Profil → Séance) ;
+  - minuteur de repos : durée de base par exercice dans la fiche (gros 2:30, petits 1:45, échauffement 1:00) ;
+  - charge conseillée en pastille « ▲ Objectif 12,5 kg × 6+ » et « Reps visées » par exercice ;
+  - fiche exercice à 2 onglets Exercice / Historique (record, courbe, toutes les séances) ; Progrès à 3 onglets Corps / Exercices / Séances ; liste « Historique » de l'onglet Séance retirée (choix A de Vuthy, tout est dans Progrès → Séances) ;
+  - bloc Exercices : catalogue de 768 exercices (noms et consignes en français, 873 vignettes hors ligne dans `exthumbs/`), « Ajouter un exercice » (recherche + Muscle), exercice perso (« Ressemble à… »), types de mesure (reps seules, lesté, assisté, durée avec chrono, distance).
+- **Tests sur la version publiée** : `testscenarios` 77/78 (« Copier hier », bug connu, échoue aussi sur l'ancienne version), `testmesure` 130, `testsaisie` 12, `testdisques` 21, `testhistorique` 27, `testcharge` 29, `testperso` 44, `testajout` 36, `testcatalogue` 30, `testexsearch` 27, `testmuscu` 15, `testvariante` 14, `testrepos` 17, `testrefus` 15, `testcalories` 5, `testsw` 6, `testviewer` 14, `testdesign2` 2393 contrastes (0 sous le seuil) ; iPhone 142/142, tsc et eslint propres ; version publiée ouverte dans Chrome : 0 erreur JS, 5 onglets, 808 exercices, vignettes servies.
+- **Fichiers publiés à la racine** : `index.html`, `sw.js`, `version.json`, `exthumbs/` (nouveau). Icônes et `anatomy/` inchangés (logo identique).
+- **App iPhone** : elle lit l'app web publiée ; ses copies dans le pont restent (elles ne s'activent que si une fonction manque).
+
 ## 30/11/2026 — Bloc « Exercices », livraison 3b : types de mesure en séance (branche `sec/mobile`, non publié)
 - **Choix de Vuthy (maquettes du 30/11)** : option B, les champs de la carte changent selon « Ce que je note », avec un chrono dans la carte pour la durée.
 - **Fait (iPhone + web)** :
