@@ -8,6 +8,7 @@ import { ActivityIndicator, FlatList, Keyboard, Platform, Pressable, ScrollView,
 
 import { ExThumb } from '@/components/ex-thumb';
 import { call } from '@/data/bridge';
+import { Pick } from '@/data/pick';
 import { EQ_PILLS, type Eq, exSearch, type Filter, MUSCLE_GROUP, type PickItem, type Stats } from '@/data/exsearch';
 import { MuscleSheet, type MusSel } from '@/screens/ajout-exercice/muscle-sheet';
 import { font, radius, space, type Tokens, useTokens } from '@/theme';
@@ -20,7 +21,7 @@ const EQ_TXT: Record<Eq, string> = { poulie: 'poulie', halteres: 'haltères', ma
 // 3 lignes de commandes au plus : 1. recherche + « Muscle » ; 2. matériel en pastilles ; 3. onglets Récents / Plus utilisés / Tous,
 // remplacés par les filtres actifs en étiquettes (« Épaules ✕ · Poulie ✕ » + nombre) dès qu'on tape ou qu'on filtre.
 // Idées : Hevy (récents d'abord), Strong / JEFIT (recherche qui comprend l'anglais et les variantes), StrengthLog (fautes tolérées).
-export function AddExercise() {
+export function AddExercise({ pick }: { pick?: boolean }) {
   const t = useTokens('muscu');
   const [data, setData] = useState<{ items: PickItem[]; stats: Stats } | null>(null);
   const [q, setQ] = useState('');
@@ -40,6 +41,7 @@ export function AddExercise() {
 
   const add = async (x: PickItem) => {
     if (busy) return; setBusy(true);
+    if (pick) { Haptics.selectionAsync(); Pick.resolve({ id: x.id, name: x.name }); router.back(); return; } // « Ressemble à… → Autre… »
     try { const i = await call<number | null>('addEx', x.id); if (i != null) { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); router.back(); return; } } catch {}
     setBusy(false);
   };
@@ -48,8 +50,12 @@ export function AddExercise() {
   const header = (
     <View>
       <View style={s.head}>
-        <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button"><Text style={[s.cancel, { color: t.accent }]}>Annuler</Text></Pressable>
-        <Text style={[s.title, { color: t.text }]} accessibilityRole="header">Ajouter un exercice</Text>
+        <View style={s.headRow}>
+          <Pressable onPress={() => { if (pick) Pick.cancel(); router.back(); }} hitSlop={10} accessibilityRole="button"><Text style={[s.cancel, { color: t.accent }]}>Annuler</Text></Pressable>
+          {!pick && <Pressable onPress={() => router.push({ pathname: '/exercice-perso', params: { q: q.trim(), add: '1' } })} hitSlop={10} accessibilityRole="button" accessibilityLabel="Créer un exercice qui n'est pas dans la liste">
+            <Text style={[s.cancel, { color: t.accent }]}>Créer +</Text></Pressable>}
+        </View>
+        <Text style={[s.title, { color: t.text }]} accessibilityRole="header">{pick ? 'Exercice proche' : 'Ajouter un exercice'}</Text>
       </View>
       {/* ligne 1 : recherche + Muscle */}
       <View style={s.row1}>
@@ -115,7 +121,7 @@ function Row({ x, n, onPress, t }: { x: PickItem; n: number; onPress: () => void
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [s.row, pressed && { opacity: 0.6 }]} accessibilityRole="button"
       accessibilityLabel={`Ajouter ${x.name}${x.anim ? ', mannequin animé' : ''}. ${sub}`}>
-      <ExThumb uri={x.img} t={t} size={52} />
+      <ExThumb uri={x.img} exId={x.id} t={t} size={52} />
       <View style={{ flex: 1 }}>
         <Text style={[s.name, { color: t.text }]} numberOfLines={2}>{x.name}</Text>
         <Text style={[s.sub, { color: t.muted }]} numberOfLines={1}>{sub}</Text>
@@ -156,6 +162,7 @@ function Tabs({ tab, onChange, t }: { tab: Tab; onChange: (v: Tab) => void; t: T
 const s = StyleSheet.create({
   head: { paddingHorizontal: space[4], paddingTop: space[5], gap: space[2] },
   cancel: { fontSize: font.md, fontWeight: '600' },
+  headRow: { flexDirection: 'row', justifyContent: 'space-between' },
   title: { fontSize: font.xxl, fontWeight: '800' },
   row1: { flexDirection: 'row', gap: space[2], paddingHorizontal: space[4], paddingTop: space[3] },
   search: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[2], borderRadius: radius.md, paddingHorizontal: space[3] },

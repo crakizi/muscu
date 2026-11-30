@@ -101,7 +101,7 @@ export function ExerciseCard({ ex, i, inc, t, onRecord }: { ex: LiveEx; i: numbe
     <View style={[s.card, { backgroundColor: t.card }]}>
       {/* vignette fixe (photo de départ, comme l'image de Liftin') + nom : un tap ouvre la fiche (mannequin, variantes…) */}
       <Pressable onPress={openSheet} style={s.head} accessibilityRole="button" accessibilityLabel={`${ex.name} : ouvrir la fiche (mannequin, muscles, variantes)`}>
-        <ExThumb size={64} uri={ex.img} t={t} />
+        <ExThumb size={64} uri={ex.img} exId={ex.id} t={t} />
         <View style={{ flex: 1 }}>
           <Text style={[s.name, { color: t.text }]}>{ex.name}</Text>
           {!!ex.focus.length && <Text style={[s.small, { color: t.muted }]}>{ex.focus.join(', ')}</Text>}

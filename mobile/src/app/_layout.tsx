@@ -26,6 +26,8 @@ export default function RootLayout() {
         {/* « Ajouter un exercice » (recherche, Muscle, matériel) : fenêtre iOS, comme « Ajouter » de Nutrition
             (en feuille du bas, iOS accroche la première liste qui défile : la ligne des pastilles sautait en haut) */}
         <Stack.Screen name="ajout-exercice" options={{ presentation: 'modal', headerShown: false }} />
+        {/* exercice perso : créer (« Créer + ») ou modifier (depuis sa fiche), fenêtre iOS */}
+        <Stack.Screen name="exercice-perso" options={{ presentation: 'modal', headerShown: false }} />
       </Stack>
     </>
   );

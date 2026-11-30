@@ -9,7 +9,7 @@ code = muscles + "\n" + open(os.path.join(D, "src", "exsearch.js"), encoding="ut
 cases = json.load(open(os.path.join(D, "..", "mobile", "src", "data", "exsearch.cases.json"), encoding="utf-8"))
 js = code + "\nconst C = " + json.dumps(cases) + """;
 const out = { norm: [exNorm('Élévation latérale – poulie (cuff)'), exNorm("Leg curl assis à l'élastique")],
-  cases: C.cases.map(c => exSearch(C.items, c.f, C.stats).map(x => x.id)), suggest: C.suggest.map(c => (exSuggest(C.items, c.name, C.stats) || {}).id || null), noStats: C.noStats.map(c => exSearch(C.items, c.f, {}).map(x => x.id)),
+  cases: C.cases.map(c => exSearch(C.items, c.f, C.stats).map(x => x.id)), suggest: C.suggest.map(c => (exSuggest(c.withExtra ? C.items.concat(C.suggestExtra) : C.items, c.name, C.stats) || {}).id || null), noStats: C.noStats.map(c => exSearch(C.items, c.f, {}).map(x => x.id)),
   groups: EX_GROUPS.map(g => g.label), mollets: EX_PARTS['Mollets'], arriere: EX_PARTS['Épaules arrière'] };
 console.log(JSON.stringify(out));"""
 RES = {"ok": 0, "bad": []}

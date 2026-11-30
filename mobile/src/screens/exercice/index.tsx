@@ -7,8 +7,11 @@ import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 
+import { useVideoPlayer, VideoView } from 'expo-video';
+
 import { BodyViewer } from '@/components/body-viewer';
 import { call, type ExAt, type ExSheet, useWebVersion, type Variant } from '@/data/bridge';
+import { type ExMedia, setExMedia, useExMedia } from '@/data/exmedia';
 import { HistoriqueView } from '@/screens/exercice/historique';
 import { RefusView } from '@/screens/exercice/refus';
 import { RangeRow } from '@/screens/exercice/reps';
@@ -72,6 +75,8 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
         <Text style={{ color: t.muted }}>Ciblé : </Text>{x.cible.join(', ') || '—'}
         {!!x.aussi.length && <Text><Text style={{ color: t.muted }}>  ·  Aussi : </Text>{x.aussi.join(', ')}</Text>}
       </Text>
+      {!!x.likeName && <Text style={[s.vDesc, { color: t.muted }]}>Ressemble à {x.likeName} (mannequin, muscles et variantes repris)</Text>}
+      {!!x.note && <Text style={[s.cue, { color: t.text }]}>📝 {x.note}</Text>}
 
       {!!x.variants.length && (
         <View style={[s.block, { backgroundColor: t.page }]}>
@@ -117,6 +122,19 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
         <Text style={[s.h, { color: t.text, marginBottom: 0 }]}>🚫  Pas envie</Text>
         <Text style={[s.chev, { color: t.muted }]}>›</Text>
       </Pressable>}
+      {x.custom && (
+        <View style={s.customRow}>
+          <Pressable onPress={() => router.push({ pathname: '/exercice-perso', params: { id: x.id } })} style={[s.customBtn, { backgroundColor: t.page }]} accessibilityRole="button">
+            <Text style={[s.takeTxt, { color: t.accent }]}>Modifier l’exercice</Text>
+          </Pressable>
+          <Pressable onPress={() => Alert.alert(`Supprimer « ${x.name} » ?`, 'Il disparaît de la recherche et des programmes. Tes séances passées le gardent.', [
+              { text: 'Annuler', style: 'cancel' },
+              { text: 'Supprimer', style: 'destructive', onPress: async () => { try { await call('delEx', x.id); setExMedia(x.id, null); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); router.back(); } catch {} } }])}
+            style={[s.customBtn, { backgroundColor: t.page }]} accessibilityRole="button">
+            <Text style={[s.takeTxt, { color: t.fn.err }]}>Supprimer</Text>
+          </Pressable>
+        </View>
+      )}
       </View>
     </ScrollView>
   );
@@ -147,8 +165,10 @@ function Tabs({ tab, onChange, t }: { tab: Tab; onChange: (v: Tab) => void; t: T
 
 // consignes + photos début / fin du mouvement (idée de départ de Vuthy, rangée ici le 28/11)
 function HowTo({ x, t }: { x: ExSheet; t: Tokens }) {
+  const mine = useExMedia(x.custom ? x.id : null);
   return (
     <View style={{ gap: space[3] }}>
+      {!!mine && <MyMedia m={mine} t={t} />}
       {!!x.imgs.length && (
         <View style={s.photos}>
           {x.imgs.map((u, k) => (
@@ -160,9 +180,19 @@ function HowTo({ x, t }: { x: ExSheet; t: Tokens }) {
         </View>
       )}
       {x.cues.map((c, k) => <Text key={k} style={[s.cue, { color: t.text }]}>{k + 1}. {c}</Text>)}
-      {!x.cues.length && !x.imgs.length && <Text style={[s.cue, { color: t.muted }]}>Pas encore de consignes pour cet exercice.</Text>}
+      {!x.cues.length && !x.imgs.length && !mine && <Text style={[s.cue, { color: t.muted }]}>Pas encore de consignes pour cet exercice.</Text>}
     </View>
   );
+}
+
+// photo ou vidéo d'un exercice perso (sur ce téléphone seulement)
+function MyMedia({ m, t }: { m: ExMedia; t: Tokens }) {
+  if (m.kind === 'photo') return <View style={[s.mine, { backgroundColor: t.sunken }]}><Image source={{ uri: m.uri }} style={StyleSheet.absoluteFill} contentFit="cover" /></View>;
+  return <MyVideo uri={m.uri} t={t} />;
+}
+function MyVideo({ uri, t }: { uri: string; t: Tokens }) {
+  const player = useVideoPlayer(uri, p => { p.loop = true; p.muted = true; });
+  return <View style={[s.mine, { backgroundColor: t.sunken }]}><VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls /></View>;
 }
 
 const s = StyleSheet.create({
@@ -180,6 +210,9 @@ const s = StyleSheet.create({
   vDesc: { fontSize: font.sm, marginTop: 2 },
   cur: { fontSize: font.sm, fontWeight: '600' },
   take: { borderRadius: radius.pill, paddingHorizontal: space[4], paddingVertical: space[2] },
+  mine: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.lg, overflow: 'hidden' },
+  customRow: { flexDirection: 'row', gap: space[2] },
+  customBtn: { flex: 1, borderRadius: radius.lg, paddingVertical: space[3], alignItems: 'center' },
   takeTxt: { fontSize: font.sm, fontWeight: '700' },
   keep: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[4] },
   keepTxt: { fontSize: font.md, fontWeight: '500' },

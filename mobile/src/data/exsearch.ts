@@ -108,9 +108,13 @@ export function exSearch(items: PickItem[], f: Filter, stats: Stats): PickItem[]
 // Exercice perso : « Ressemble à … ? » proposé d'après le nom tapé (choix B de Vuthy, 30/11 ; vu dans aucune app testée).
 // L'exercice qui reconnaît le plus de mots du nom (au moins la moitié, dont un de 4 lettres ou plus) ; à égalité :
 // les nôtres, puis les plus utilisés, puis le nom le plus court. Jamais une variante pas encore prise. Rien sous 3 lettres.
+const VOC = new WeakMap<PickItem[], string[]>();
+const vocabOf = (items: PickItem[]) => { let v = VOC.get(items); if (!v) { v = [...new Set(items.filter(x => !x.id.startsWith('c_')).flatMap(tokensOf))]; VOC.set(items, v); } return v; };
 export function exSuggest(items: PickItem[], name: string, stats: Stats): PickItem | null {
   const norm = exNorm(name), words = norm.split(' ').filter(w => w && !STOP.has(w));
   if (norm.replace(/ /g, '').length < 3 || !words.length) return null;
+  // mot d'appui = un mot du vocabulaire de nos exercices et du catalogue (pas un mot inventé ou une marque, ex. « Panatta »)
+  const voc = vocabOf(items), anchors = new Set(words.filter(w => w.length >= 4 && (wordScore(w, voc) > 0 || !!SYN[w])));
   let best: PickItem | null = null, bs = 0, bn = 0;
   for (const x of items) {
     if (x.sub) continue;
@@ -118,7 +122,7 @@ export function exSuggest(items: PickItem[], name: string, stats: Stats): PickIt
     for (const w of words) {
       let v = wordScore(w, toks);
       if (v < 2) for (const ph of SYN[w] || []) if (ph.split(' ').every(p => toks.some(t => t.startsWith(p)))) { v = 2; break; }
-      if (v) { sc += v; hit++; if (w.length >= 4) long = true; }
+      if (v) { sc += v; hit++; if (anchors.has(w)) long = true; }
     }
     if (!long || hit * 2 < words.length) continue;
     const n = stats[x.id]?.n || 0;

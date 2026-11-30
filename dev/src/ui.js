@@ -332,7 +332,7 @@ function exBodySVG(zones, label) {
   const sel = S.exMus, on = z => sel && z[1].some(m => sel.muscles.includes(m));
   const sh = (a, fill, extra = "") => a.length === 3 ? `<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" fill="${fill}"${extra}/>` : `<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}" rx="${Math.min(6, a[2] / 2)}" fill="${fill}"${extra}/>`;
   return `<div class="c"><svg viewBox="0 0 100 200" width="120" height="240" role="img" aria-label="Silhouette, ${label.toLowerCase()}">${EX_BODY.body.map(a => sh(a, "var(--chip)")).join("")}
-    ${zones.map(z => z[2].map(a => sh(a, on(z) ? "var(--acc)" : "var(--acc2)", ` data-act="exMusSet" data-k="part" data-v="${esc(z[0])}" style="cursor:pointer"`)).join("")).join("")}</svg><div class="xs mut">${label}</div></div>`;
+    ${zones.map(z => z[2].map(a => sh(a, "var(--acc)", ` data-act="exMusSet" data-k="part" data-v="${esc(z[0])}" fill-opacity="${on(z) ? 1 : 0.3}" style="cursor:pointer"`)).join("")).join("")}</svg><div class="xs mut">${label}</div></div>`;
 }
 function exAddSheet() {
   const { items, stats } = exAddData(), list = exSearch(items, exAddFilter(), stats);

@@ -77,9 +77,13 @@ function exSearch(items, f, stats) {
     || (words.length ? a.x.name.length - b.x.name.length : 0) || alpha(a.x, b.x)).map(o => o.x);
 }
 // Exercice perso : « Ressemble à … ? » proposé d'après le nom tapé (même règle que mobile/src/data/exsearch.ts, mêmes cas)
+const EX_VOC = new WeakMap();
+const exVocab = items => { let v = EX_VOC.get(items); if (!v) { v = [...new Set(items.filter(x => !x.id.startsWith("c_")).flatMap(exTokens))]; EX_VOC.set(items, v); } return v; };
 function exSuggest(items, name, stats) {
   const norm = exNorm(name), words = norm.split(" ").filter(w => w && !EX_STOP.has(w));
   if (norm.replace(/ /g, "").length < 3 || !words.length) return null;
+  // mot d'appui = un mot du vocabulaire de nos exercices et du catalogue (pas un mot inventé ou une marque, ex. « Panatta »)
+  const voc = exVocab(items), anchors = new Set(words.filter(w => w.length >= 4 && (exWordScore(w, voc) > 0 || !!EX_SYN[w])));
   let best = null, bs = 0, bn = 0;
   for (const x of items) {
     if (x.sub) continue;
@@ -87,7 +91,7 @@ function exSuggest(items, name, stats) {
     for (const w of words) {
       let v = exWordScore(w, toks);
       if (v < 2) for (const ph of EX_SYN[w] || []) if (ph.split(" ").every(p => toks.some(t => t.startsWith(p)))) { v = 2; break; }
-      if (v) { sc += v; hit++; if (w.length >= 4) long = true; }
+      if (v) { sc += v; hit++; if (anchors.has(w)) long = true; }
     }
     if (!long || hit * 2 < words.length) continue;
     const n = stats[x.id]?.n || 0;

@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import Svg, { Circle, G, Rect } from 'react-native-svg';
 
 import { GROUPS } from '@/data/exsearch';
@@ -11,10 +11,10 @@ export type MusSel = { key: string; label: string; muscles: string[] } | null;
 
 // Feuille « Quel muscle ? » (maquette recherche, étape 2, Vuthy 29/11) : silhouette face / dos, on touche un muscle
 // (partie précise) ou son nom dessous (groupe entier), puis « Voir N exercices ». La silhouette n'encombre pas la liste.
-export function MuscleSheet({ visible, sel, onPick, onDone, count, t }: {
-  visible: boolean; sel: MusSel; onPick: (s: MusSel) => void; onDone: () => void; count: (s: MusSel) => number; t: Tokens }) {
+export function MuscleSheet({ visible, sel, onPick, onDone, count, doneLabel, t }: {
+  visible: boolean; sel: MusSel; onPick: (s: MusSel) => void; onDone: () => void; count?: (s: MusSel) => number; doneLabel?: string; t: Tokens }) {
   const pick = (s: MusSel) => { Haptics.selectionAsync(); onPick(sel && s && sel.key === s.key ? null : s); };
-  const n = visible ? count(sel) : 0; // compté seulement feuille ouverte (pas à chaque lettre tapée)
+  const n = visible && count ? count(sel) : 0; // compté seulement feuille ouverte (pas à chaque lettre tapée)
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onDone}>
       <Pressable style={s.backdrop} onPress={onDone} accessibilityLabel="Fermer" />
@@ -39,7 +39,7 @@ export function MuscleSheet({ visible, sel, onPick, onDone, count, t }: {
         </View>
         {!!sel && sel.key.startsWith('p:') && <Text style={[s.part, { color: t.accent }]}>{sel.label}</Text>}
         <Pressable onPress={onDone} style={[s.go, { backgroundColor: t.action }]} accessibilityRole="button">
-          <Text style={[s.goTxt, { color: t.onAction }]}>Voir {n} exercice{n > 1 ? 's' : ''}</Text>
+          <Text style={[s.goTxt, { color: t.onAction }]}>{doneLabel || `Voir ${n} exercice${n > 1 ? 's' : ''}`}</Text>
         </Pressable>
       </View>
     </Modal>
@@ -47,6 +47,8 @@ export function MuscleSheet({ visible, sel, onPick, onDone, count, t }: {
 }
 
 function Body({ zones, label, sel, onZone, t }: { zones: Zone[]; label: string; sel: MusSel; onZone: (z: Zone) => void; t: Tokens }) {
+  // zones à toucher : en sombre, le rose clair à demi transparent (le bordeaux foncé ne se voyait pas sur le fond)
+  const dark = useColorScheme() === 'dark', off = dark ? t.roles.soft : t.soft;
   const shape = (sh: Shape, k: number, fill: string, onPress?: () => void) => sh.c
     ? <Circle key={k} cx={sh.c[0]} cy={sh.c[1]} r={sh.c[2]} fill={fill} onPress={onPress} />
     : <Rect key={k} x={sh.r![0]} y={sh.r![1]} width={sh.r![2]} height={sh.r![3]} rx={Math.min(6, sh.r![2] / 2)} fill={fill} onPress={onPress} />;
@@ -56,7 +58,7 @@ function Body({ zones, label, sel, onZone, t }: { zones: Zone[]; label: string; 
         <G>{BODY.map((b, k) => shape(b, k, t.sunken))}</G>
         {zones.map((z, i) => {
           const on = !!sel && z.muscles.some(m => sel.muscles.includes(m));
-          return <G key={i}>{z.shapes.map((sh, k) => shape(sh, k, on ? t.action : t.soft, () => onZone(z)))}</G>;
+          return <G key={i} opacity={!on && dark ? 0.5 : 1}>{z.shapes.map((sh, k) => shape(sh, k, on ? t.action : off, () => onZone(z)))}</G>;
         })}
       </Svg>
       <Text style={[s.side, { color: t.muted }]}>{label}</Text>

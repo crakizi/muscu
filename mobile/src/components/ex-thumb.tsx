@@ -3,6 +3,7 @@ import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useExMedia } from '@/data/exmedia';
 import { THUMBS } from '@/data/exthumbs';
 import { thumbId } from '@/data/thumb-id';
 import { radius, type Tokens } from '@/theme';
@@ -10,10 +11,17 @@ import { radius, type Tokens } from '@/theme';
 // Vignette d'exercice (photo de départ, comme l'image de Liftin'), partout dans l'app (séance, aperçu, remplaçants).
 // 1. le fichier de l'app (192 px, visible sans réseau — choix de Vuthy le 30/11) ; 2. sinon la photo en ligne, gardée
 // sur le téléphone une fois vue ; 3. sinon (pas de photo, ou hors ligne jamais vue) : silhouette neutre.
-export function ExThumb({ uri, t, size = 64 }: { uri?: string | null; t: Tokens; size?: number }) {
+// 0. exercice perso : sa photo de l'appareil (une vidéo = pictogramme ▶)
+export function ExThumb({ uri, exId, t, size = 64 }: { uri?: string | null; exId?: string; t: Tokens; size?: number }) {
   const [err, setErr] = useState(false);
+  const mine = useExMedia(exId);
   const id = thumbId(uri), local = id ? THUMBS[id] : undefined;
-  const src = local ?? (uri ? { uri } : null);
+  const src = mine?.kind === 'photo' ? { uri: mine.uri } : local ?? (uri ? { uri } : null);
+  if (mine?.kind === 'video') return (
+    <View style={[s.box, { width: size, height: size, backgroundColor: t.sunken }]}>
+      <SymbolView name="play.rectangle.fill" size={Math.round(size * 0.46)} tintColor={t.muted} fallback={<Text style={{ color: t.muted }}>▶</Text>} />
+    </View>
+  );
   return (
     <View style={[s.box, { width: size, height: size, backgroundColor: t.sunken }]}>
       {src && !err

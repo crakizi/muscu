@@ -468,9 +468,10 @@
       "id": "hammer_rope"
     },
     {
-      "why": "proposition : rien si aucun mot n'est reconnu",
+      "why": "proposition : un mot inconnu (une marque comme « Panatta ») ne suffit pas, même si un exercice perso le contient",
       "name": "Rotation Panatta",
-      "id": null
+      "id": null,
+      "withExtra": true
     },
     {
       "why": "proposition : rien sous 3 lettres",
@@ -486,6 +487,28 @@
       "why": "proposition : jamais une variante pas encore prise (« Assis » → le leg curl assis, pas la variante « Assis »)",
       "name": "Assis",
       "id": "f_Seated_Band_Hamstring_Curl"
+    },
+    {
+      "why": "proposition : un exercice perso déjà créé peut servir de modèle si le mouvement correspond",
+      "name": "Élévation latérale Panatta v2",
+      "id": "c_panatta",
+      "withExtra": true
+    }
+  ],
+  "suggestExtra": [
+    {
+      "id": "c_panatta",
+      "name": "Élévation latérale Panatta",
+      "en": [],
+      "syn": [],
+      "prim": [
+        "delt_lat"
+      ],
+      "eq": "machine",
+      "img": null,
+      "anim": true,
+      "kind": "muscu",
+      "mine": true
     }
   ]
 }
