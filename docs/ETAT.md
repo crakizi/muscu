@@ -95,7 +95,7 @@ Décidé avec Vuthy le 29-30/11 (spec `docs/superpowers/specs/2026-11-30-bloc-ex
   - Code : règles `dev/src/measure.js` et `mobile/src/data/measure.ts` (mêmes cas, `measure.cases.json`) ; `mtOf` (`program.js`, copie dans le pont) ; chrono iPhone `mobile/src/data/chrono.ts`, web `S.chrono` ; tests `dev/testmesure.py`.
   - Pas encore : les séries en durée / distance ne comptent pas dans les calories de la séance.
   - Relecture finale : 8 corrections testées (pompes au-dessus de la fourchette, « sans aide », chrono qui suit l'exercice, anciennes séries kg × reps sur un exercice devenu durée, coach IA, légende de Progrès, étirements hors fatigue…). Tests : `testmesure.py` 130/130, iPhone 142/142.
-  - À demander à Vuthy : pour les tractions et les dips, la case devient « Lest +kg » (0 = poids du corps). S'il notait son poids du corps dedans, ses anciennes séries s'afficheraient « +80 kg ».
+  - Tractions et dips : la case devient « Lest +kg » (0 = poids du corps). Vuthy a confirmé (30/11) qu'il y notait déjà 0 ou son lest : rien à convertir dans ses anciennes séries.
 - Relecture finale (30/11), corrigé :
   - exercices sans photo (3) : aucune image cassée ;
   - le web ne garde hors ligne que les photos bien reçues (`testsw.py`) ;
