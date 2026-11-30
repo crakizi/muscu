@@ -2,6 +2,17 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 30/11/2026 — Bloc « Exercices », livraison 5 : question de fin de séance (branche `sec/mobile`, non publié) — bloc terminé
+- **Choix de Vuthy (maquette du 30/11, option B)** : une seule fenêtre « Terminer la séance ? » avec ce qui a changé et deux boutons ; écartées : deux questions à la suite (A), question sur un écran de fin (C).
+- **Fait (iPhone + web)** :
+  - « Changé aujourd'hui » : « + » ajouté, « − » retiré (avec « Modifier » ou « Juste le retirer »), « ⇄ A → B » variante ou remplaçant, « Ordre changé » ;
+  - « Terminer et garder » met à jour le modèle de la séance ; « Terminer, juste aujourd'hui » ne touche à rien ; « Continuer la séance » ferme ;
+  - pas de question pour une Séance libre, ni pour les poids et reps ; sans changement, fin comme avant ;
+  - la case « Garder pour mes prochaines séances » des variantes est remplacée par une phrase qui annonce la question de fin.
+- **Code** : `dev/src/seanceend.js` (règle, cas partagés), `liveChanges` / `finishLive` (`program.js`), copie `mobile/src/data/end-inject.ts`, fenêtre `mobile/src/screens/terminer/`.
+- **Relecture finale** : 2 corrections (retour à l'exercice d'origine, exercice perso supprimé), chacune avec un test qui échouait avant.
+- **Tests** : `testfin.py` 37/37 (+ écran), iPhone 192/192, tsc / eslint propres, tous les autres tests web OK (scénarios 77/78 : « Copier hier », connu).
+
 ## 30/11/2026 — Bloc « Exercices », livraison 4 : « Modifier » la séance en cours (branche `sec/mobile`, non publié)
 - **Choix de Vuthy (maquette B, 29/11)** : « Modifier » à côté du titre → liste compacte ≡ − + OK ; retirer toujours confirmé ; aucun bouton de plus sur les cartes.
 - **Fait (iPhone + web)** :
