@@ -1,0 +1,33 @@
+{
+  "tpl": ["a", "b", "c", "d"],
+  "changes": [
+    { "why": "rien de changé : pas de question", "ex": [{ "id": "a" }, { "id": "b" }, { "id": "c" }, { "id": "d" }], "got": null },
+    { "why": "ajout en fin : « + », pas « Ordre changé »", "ex": [{ "id": "a" }, { "id": "b" }, { "id": "c" }, { "id": "d" }, { "id": "e" }],
+      "got": { "changes": [{ "k": "add", "id": "e" }], "next": ["a", "b", "c", "d", "e"] } },
+    { "why": "ajout au milieu : « + » seulement", "ex": [{ "id": "a" }, { "id": "b" }, { "id": "e" }, { "id": "c" }, { "id": "d" }],
+      "got": { "changes": [{ "k": "add", "id": "e" }], "next": ["a", "b", "e", "c", "d"] } },
+    { "why": "retiré avec séries (caché) : « − »", "ex": [{ "id": "a" }, { "id": "b", "hidden": true }, { "id": "c" }, { "id": "d" }],
+      "got": { "changes": [{ "k": "rm", "id": "b" }], "next": ["a", "c", "d"] } },
+    { "why": "« Juste le retirer » avec séries (terminé, dropped) : « − »", "ex": [{ "id": "a" }, { "id": "b", "done": true, "dropped": true }, { "id": "c" }, { "id": "d" }],
+      "got": { "changes": [{ "k": "rm", "id": "b" }], "next": ["a", "c", "d"] } },
+    { "why": "retiré sans série (plus dans la séance) : « − »", "ex": [{ "id": "a" }, { "id": "c" }, { "id": "d" }],
+      "got": { "changes": [{ "k": "rm", "id": "b" }], "next": ["a", "c", "d"] } },
+    { "why": "déplacé : « Ordre changé »", "ex": [{ "id": "a" }, { "id": "c" }, { "id": "b" }, { "id": "d" }],
+      "got": { "changes": [{ "k": "order" }], "next": ["a", "c", "b", "d"] } },
+    { "why": "variante sans série : « b → b2 » à la même place", "ex": [{ "id": "a" }, { "id": "b2", "from": "b" }, { "id": "c" }, { "id": "d" }],
+      "got": { "changes": [{ "k": "swap", "from": "b", "id": "b2" }], "next": ["a", "b2", "c", "d"] } },
+    { "why": "variante après des séries : l'ancien (terminé) sort du modèle", "ex": [{ "id": "a" }, { "id": "b", "done": true }, { "id": "b2", "from": "b" }, { "id": "c" }, { "id": "d" }],
+      "got": { "changes": [{ "k": "swap", "from": "b", "id": "b2" }], "next": ["a", "b2", "c", "d"] } },
+    { "why": "deux variantes à la suite : « b → b3 »", "ex": [{ "id": "a" }, { "id": "b", "done": true }, { "id": "b2", "from": "b", "done": true }, { "id": "b3", "from": "b2" }, { "id": "c" }, { "id": "d" }],
+      "got": { "changes": [{ "k": "swap", "from": "b", "id": "b3" }], "next": ["a", "b3", "c", "d"] } },
+    { "why": "variante prise puis retirée : « − » l'exercice du modèle", "ex": [{ "id": "a" }, { "id": "b2", "from": "b", "hidden": true }, { "id": "c" }, { "id": "d" }],
+      "got": { "changes": [{ "k": "rm", "id": "b" }], "next": ["a", "c", "d"] } },
+    { "why": "ajout, retrait et ordre ensemble", "ex": [{ "id": "c" }, { "id": "a" }, { "id": "e" }, { "id": "d" }],
+      "got": { "changes": [{ "k": "add", "id": "e" }, { "k": "rm", "id": "b" }, { "k": "order" }], "next": ["c", "a", "e", "d"] } },
+    { "why": "le même exercice deux fois dans la séance : une seule fois dans le modèle", "ex": [{ "id": "a" }, { "id": "b" }, { "id": "c" }, { "id": "d" }, { "id": "a" }], "got": null }
+  ],
+  "tplDup": { "why": "doublon dans le modèle : ignoré", "tpl": ["a", "b", "a"], "ex": [{ "id": "a" }, { "id": "b" }], "got": null },
+  "names": { "a": "Élévation latérale", "b": "Curl Bayesian", "b2": "Haltères debout", "c": "Curl marteau à la corde", "d": "Extension triceps", "e": "Crunch à la poulie" },
+  "lines": { "changes": [{ "k": "swap", "from": "b", "id": "b2" }, { "k": "add", "id": "e" }, { "k": "rm", "id": "c" }, { "k": "order" }],
+    "got": [{ "sym": "→", "text": "Curl Bayesian → Haltères debout" }, { "sym": "+", "text": "Crunch à la poulie" }, { "sym": "−", "text": "Curl marteau à la corde" }, { "sym": "↕", "text": "Ordre changé" }] }
+}
