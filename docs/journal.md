@@ -2,6 +2,27 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 30/11/2026 — Bloc « Exercices », livraison 2 : écran « Ajouter un exercice » (branche `sec/mobile`, non publié)
+- **Demande de Vuthy** : écran d'après `maquette-recherche.png` (mélange A + B, décidé le 29/11). Plan `docs/superpowers/plans/2026-11-30-trouver-exercice.md`.
+- **Fait (iPhone + web)** : écran à 3 lignes de commandes au plus :
+  - recherche (français / anglais / synonymes / abréviations comme « rdl », fautes tolérées : « elevaton laterale », « tricpes ») + bouton « Muscle » ;
+  - pastilles de matériel ;
+  - onglets Récents / Plus utilisés / Tous, ou étiquettes « Épaules ✕ · Poulie ✕ » + nombre.
+- **Feuille Muscle** : silhouette face / dos touchable + 7 noms + « Voir N exercices ».
+- **Ajout** : à la fin de la séance en cours ; une variante pas encore prise est créée une seule fois.
+- **iPhone** : bouton « + Ajouter un exercice » en pointillés en bas de la séance.
+- **Idées reprises** : Hevy (récents d'abord), Strong et JEFIT (recherche qui comprend l'anglais et les variantes, filtres muscle et matériel), StrengthLog (fautes tolérées) ; en mieux : silhouette touchable et étiquettes à un tap.
+- **Problème rencontré** : en feuille du bas, iOS « accroche » la première liste qui défile (la ligne des pastilles sautait en haut, puis la liste ne s'affichait plus). L'écran s'ouvre donc en fenêtre iOS, comme « Ajouter » de Nutrition.
+- **Corrections du catalogue** repérées en relisant la liste : « Air bike » = crunch vélo ; adduction à la poulie → adducteurs ; oiseau à la poulie basse → arrière d'épaule.
+- **Tests** :
+  - recherche 18/18 (iPhone) et 19/19 (web), mêmes cas ;
+  - `testajout.py` 30/30 ;
+  - catalogue 30/30, muscu 15/15 (test adapté au catalogue), variantes, refus, charge, historique, disques, repos, saisie : OK ;
+  - scénarios 77/78 (échec « Copier hier » déjà connu).
+- **Vérifié au simulateur** : écran clair / sombre conforme à la maquette, Poulie (94 exercices), mollet touché → « Mollets », Épaules + Poulie → 5, ajout → nouvelle carte en bas de la séance.
+- **Pas vérifié au simulateur** : la saisie au clavier (le simulateur ne prend pas les touches envoyées), couverte par les tests.
+- Capture `mobile/shots/17-ajout-exercice.png`.
+
 ## 30/11/2026 — Bloc « Exercices », livraison 1 : catalogue de 768 exercices (branche `sec/mobile`, non publié)
 - **Demande de Vuthy**, décidée le 29/11 : le bloc « Exercices » (catalogue, recherche, exercice perso, « Modifier » la séance, question de fin), en 5 livraisons. Questions posées avant de coder.
   - Choix de Vuthy (30/11) : 2-3 consignes en français pour chaque exercice ; vignettes dans l'app et grandes photos gardées une fois vues.

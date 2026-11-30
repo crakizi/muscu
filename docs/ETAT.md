@@ -45,7 +45,7 @@ Option B : même calcul (`suggestion()`, double progression, pré-remplissage in
 - **Reps visées** (précision de Vuthy, 29/11) : la pastille suit la fourchette de chaque exercice (`repRange`, `program.ranges`), ex. 8-12 et dernière fois 10×12·12·12 → « ▲ Objectif 12,5 kg × 8+ ». Réglable dans l'onglet « Exercice » de la fiche **iPhone** (ligne « Reps visées » sous « Repos », roue 6-8 / 6-10 / 8-10 / 8-12 / 10-15 / 12-20) et **web** (en séance et hors séance, avec « Repos »). En la changeant, le kg / reps pré-rempli suit le nouveau conseil.
 - **Aperçu de la séance** (option A, choix de Vuthy, 29/11) : sur « Choisis ta séance », « voir les exercices › » ouvre la liste des exercices (vignette, « 6-8 reps · repos 1:45 », « Commencer » en bas) ; un tap = la fiche **hors séance** (Exercice / Historique, Repos, Reps visées ; variantes seulement affichées, « Pas envie » caché). Pont : `exSheet` / `exHist` / `setRest` / `setRange` acceptent la place dans la séance ou l'identifiant de l'exercice ; `preview(nom)`. Route `apercu` (`mobile/src/screens/apercu/`).
 
-### Bloc « Exercices » (30/11) — livraison 1 ✅ catalogue sur `sec/mobile` (non publié) ; livraisons 2 à 5 à venir
+### Bloc « Exercices » (30/11) — livraisons 1 ✅ catalogue et 2 ✅ « Ajouter un exercice » sur `sec/mobile` (non publié) ; 3 à 5 à venir
 Décidé avec Vuthy le 29-30/11 (spec `docs/superpowers/specs/2026-11-30-bloc-exercices-design.md`, plan `docs/superpowers/plans/2026-11-30-catalogue-exercices.md`). Ordre : 1 catalogue → 2 écran « Ajouter un exercice » (recherche, Muscle, matériel, Récents) → 3 exercice perso (« Ressemble à… ») → 4 « Modifier » la séance → 5 question de fin « Garder ces changements ? ».
 - **Livraison 1 (catalogue)** :
   - **768 exercices** de free-exercise-db (domaine public) ajoutés aux 44 nôtres ; les 108 doublons (photo déjà utilisée par nos exercices ou variantes) ne sont pas ajoutés, leur nom anglais sert à la recherche du nôtre (`EX_EN`).
@@ -58,7 +58,17 @@ Décidé avec Vuthy le 29-30/11 (spec `docs/superpowers/specs/2026-11-30-bloc-ex
   - grandes photos gardées une fois vues (iPhone : cache d'`expo-image` ; web : cache `muscu-photos-1` du service worker) ;
   - sinon, silhouette.
 - **Consignes « Bien le faire » en français** (livraison 1b, choix de Vuthy) : 2-3 par exercice, résumées des instructions anglaises.
-- En attendant la livraison 2, la liste d'ajout du web montre tout (vignette + 🎬) ; sur l'iPhone, pas encore de bouton « Ajouter un exercice ».
+- **Livraison 2 (« Ajouter un exercice », maquette recherche)**, iPhone + web :
+  - **3 lignes de commandes au plus** :
+    - ligne 1 : recherche (français, anglais, synonymes, abréviations, fautes tolérées) + bouton « Muscle » ;
+    - ligne 2 : matériel en pastilles (Tout, Poulie, Haltères, Machine, Barre, Poids du corps) ;
+    - ligne 3 : onglets Récents / Plus utilisés / Tous, ou les étiquettes « Épaules ✕ · Poulie ✕ » + le nombre d'exercices dès qu'on tape ou qu'on filtre.
+  - **Feuille Muscle** : silhouette face / dos (toucher un muscle = la partie précise, ex. « Mollets ») + 7 noms (groupe entier) + « Voir N exercices ».
+  - **Liste** : nos exercices, le catalogue, les exercices perso et les variantes pas encore prises (« variante de … », créées en les ajoutant).
+  - **Classement** : mots exacts, puis les plus utilisés, puis les nôtres, l'exercice avant ses variantes, la muscu avant les étirements.
+  - Sur l'iPhone, « + Ajouter un exercice » est en pointillés en bas de la séance (prévu en livraison 4, posé maintenant pour y accéder).
+  - Code : recherche `mobile/src/data/exsearch.ts` et `dev/src/exsearch.js` (mêmes cas, `exsearch.cases.json`) ; moteur `exPickItems` / `exUseStats` / `addExToLive` (`program.js`, copies dans le pont) ; matériel de nos exercices `EX_EQ`.
+  - « Créer + » arrive avec la livraison 3.
 - Relecture finale (30/11), corrigé :
   - exercices sans photo (3) : aucune image cassée ;
   - le web ne garde hors ligne que les photos bien reçues (`testsw.py`) ;
