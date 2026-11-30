@@ -8,5 +8,14 @@
    "biceps_long",
    "traps_up"
   ]
+ },
+ "Bent_Over_Low-Pulley_Side_Lateral": {
+  "prim": [
+   "delt_post"
+  ],
+  "sec": [
+   "traps_mid",
+   "delt_lat"
+  ]
  }
 }

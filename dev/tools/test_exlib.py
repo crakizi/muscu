@@ -62,4 +62,11 @@ for r in lib:
 nophoto = [r[0] for r in lib if len(r) < 11 or r[10] != 1]
 check(sorted(nophoto) == sorted(i for i in DB if not DB[i]['images'] and i not in used), f'sans photo : {nophoto[:5]}')
 check(len(nophoto) == 3 and all(r[10] == 0 for r in lib if r[0] in nophoto), f'3 exercices sans photo attendus ({nophoto})')
+# --- matériel de nos exercices et de leurs variantes (livraison 2 : pastilles Poulie / Haltères / Machine / Barre / Poids du corps) ---
+eqm = exlib.our_eq(DB, prog)
+for k, want in [('lat_raise_cable', 'poulie'), ('lat_raise_db', 'halteres'), ('bench_press', 'barre'), ('pull_up', 'corps'), ('leg_press', 'machine'), ('v_lat_raise_db_assis', 'halteres')]:
+  check(eqm.get(k) == want, f'matériel de {k} : {eqm.get(k)} au lieu de {want}')
+check(all(v in ('poulie', 'halteres', 'machine', 'barre', 'corps', 'autre') for v in eqm.values()), 'matériel inconnu dans EX_EQ')
+check(len(eqm) > 150, f'{len(eqm)} entrées seulement dans EX_EQ')
+check(exlib.map_muscles(DB['Bent_Over_Low-Pulley_Side_Lateral'])[0] == ['delt_post'], 'oiseau poulie basse → arrière d\'épaule')
 print(f'test_exlib : {ok} vérifications OK')

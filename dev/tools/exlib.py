@@ -93,6 +93,37 @@ def slug_var(s):
   return re.sub(r'^_|_$', '', re.sub(r'[^a-z0-9]+', '_', s))[:40]
 
 
+def _eq_from_name(n):
+  n = n.lower()
+  if re.search(r'smith|machine|presse|pec deck|leg curl|leg extension|hack', n): return 'machine'
+  if re.search(r'poulie|corde|câble|cable', n): return 'poulie'
+  if re.search(r'barre|\bez\b', n): return 'barre'
+  if re.search(r'haltère', n): return 'halteres'
+  if re.search(r'traction|dips|pompe|poids du corps|lest', n): return 'corps'
+  return None
+
+
+def our_eq(db, prog):
+  """Matériel de nos exercices (EX_DB) et de leurs variantes (clé varKey), pour les pastilles de la recherche :
+  1) celui de la photo dans la base ; 2) sinon d'après le nom ; 3) sinon la colonne d'EX_DB (libre → haltères)."""
+  data = open(os.path.join(DEV, 'src', 'data.js'), encoding='utf-8').read()
+  names = dict(re.findall(r'ex\("(\w+)","([^"]+)"', data))
+  col = {'poulie': 'poulie', 'machine': 'machine', 'libre': 'halteres'}
+  def pick(img, name, c):
+    if img in db and db[img].get('equipment') in EQ: return EQ[db[img]['equipment']]
+    return _eq_from_name(name) or col.get(c, 'autre')
+  out = {}
+  for root, (c, img, vs) in ex_db(prog).items():
+    out[root] = pick(img, names.get(root, root), c)
+    for v in vs:
+      k = v[3] or f'v_{root}_{slug_var(v[1])}'
+      if k not in out: out[k] = pick(v[4], v[1] + ' ' + names.get(root, ''), v[0]) if not v[3] else out.get(k) or pick(v[4], v[1], v[0])
+  # nos exercices sans fiche de variantes : d'après le nom
+  for k, n in names.items():
+    if k not in out: out[k] = _eq_from_name(n) or 'autre'
+  return out
+
+
 def build(db, prog):
   """→ (EX_LIB, EX_EN). EX_LIB : [id, nom FR, nom EN, prim, sec, matériel, genre, mesure, synonymes, consignes, photo 1/0]."""
   fr = json.load(open(os.path.join(HERE, 'exlib_fr.json'), encoding='utf-8'))
@@ -134,16 +165,18 @@ exLibLoad();
 def main():
   db = {x['id']: x for x in json.load(open(os.path.join(HERE, 'fedb-exercises.json'), encoding='utf-8'))}
   prog = open(os.path.join(DEV, 'src', 'program.js'), encoding='utf-8').read()
-  lib, en = build(db, prog)
+  lib, en = build(db, prog); eqm = our_eq(db, prog)
   js = ('// Catalogue d\'exercices free-exercise-db (domaine public, github.com/yuhonas/free-exercise-db @f00c92c).\n'
         '// GÉNÉRÉ par dev/tools/exlib.py : ne pas modifier à la main (noms FR : tools/exlib_fr.json, muscles : tools/exlib_muscles.json, consignes : tools/exlib_cues.json).\n'
         '// Ligne : [id de la base, nom FR, nom EN, muscles principaux, secondaires, matériel, genre, mesure, synonymes, consignes, photo 1/0]\n'
         'window.EX_LIB = ' + json.dumps(lib, ensure_ascii=False, separators=(',', ':')) + ';\n'
         '// noms anglais des doublons, rangés sur notre exercice ou notre variante (pour la recherche)\n'
-        'window.EX_EN = ' + json.dumps(en, ensure_ascii=False, separators=(',', ':')) + ';' + LOADER)
+        'window.EX_EN = ' + json.dumps(en, ensure_ascii=False, separators=(',', ':')) + ';\n'
+        '// matériel de nos exercices et de leurs variantes (pastilles de la recherche)\n'
+        'window.EX_EQ = ' + json.dumps(eqm, ensure_ascii=False, separators=(',', ':')) + ';' + LOADER)
   open(os.path.join(DEV, 'src', 'exlib.js'), 'w', encoding='utf-8').write(js)
   mob = os.path.join(DEV, '..', 'mobile', 'src', 'data', 'exlib.json')
-  json.dump({'lib': lib, 'en': en}, open(mob, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+  json.dump({'lib': lib, 'en': en, 'eq': eqm}, open(mob, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
   print(f'exlib : {len(lib)} exercices, {len(js) // 1024} Ko')
 
 
