@@ -6,13 +6,12 @@ export const endInject = `(function () {
   if (typeof liveChanges === 'function') return;
   window.sessionChanges = function (tpl, ex) {
     var T = [], inT = {}; (tpl || []).forEach(function (id) { if (!inT[id]) { inT[id] = 1; T.push(id); } });
-    var all = ex || [], vis = all.filter(function (e) { return !e.hidden && !e.dropped; }), fromOf = {};
+    var all = ex || [], vis = all.filter(function (e) { return !e.hidden && !e.dropped && !e.swapped; }), fromOf = {};
     all.forEach(function (e) { if (e.from && e.from !== e.id) fromOf[e.id] = e.from; });
     var root = function (id) { var r = id, n = 0; while (fromOf[r] && !inT[r] && n++ < 10) r = fromOf[r]; return r; };
-    var gone = {}; vis.forEach(function (e) { var r = e.id, n = 0; while (fromOf[r] && n++ < 10) { r = fromOf[r]; gone[r] = 1; } });
-    var next = [], inN = {}; vis.forEach(function (e) { if (!gone[e.id] && !inN[e.id]) { inN[e.id] = 1; next.push(e.id); } });
+    var next = [], inN = {}; vis.forEach(function (e) { if (!inN[e.id]) { inN[e.id] = 1; next.push(e.id); } });
     var swaps = [], swapTo = {}, isTo = {};
-    next.forEach(function (id) { var r = root(id); if (r !== id && inT[r]) { swaps.push({ k: 'swap', from: r, id: id }); swapTo[r] = id; isTo[id] = 1; } });
+    next.forEach(function (id) { var r = root(id); if (r !== id && inT[r] && !inN[r]) { swaps.push({ k: 'swap', from: r, id: id }); swapTo[r] = id; isTo[id] = 1; } });
     var adds = next.filter(function (id) { return !inT[id] && !isTo[id]; }).map(function (id) { return { k: 'add', id: id }; });
     var rms = T.filter(function (id) { return !inN[id] && !swapTo[id]; }).map(function (id) { return { k: 'rm', id: id }; });
     var mapped = T.map(function (id) { return swapTo[id] || id; }), inM = {}; mapped.forEach(function (id) { inM[id] = 1; });
@@ -29,7 +28,8 @@ export const endInject = `(function () {
   };
   window.liveChanges = function () {
     var w = liveWorkout(); if (!w || w.name === 'Séance libre') return null; var P = program()[w.name]; if (!P || !Array.isArray(P.ex)) return null;
-    var r = sessionChanges(P.ex, w.ex || []); if (!r) return null;
+    var cx = typeof customEx === 'function' ? customEx() : {};
+    var r = sessionChanges(P.ex, (w.ex || []).filter(function (e) { return !(cx[e.id] && cx[e.id].deleted); })); if (!r) return null;
     r.lines = changeLines(r.changes, function (id) { return getEx(id).name; }); return r;
   };
   window.finishLive = function (keep) {
@@ -40,7 +40,7 @@ export const endInject = `(function () {
   // le remplaçant ou la variante garde d'où il vient (à sa place sans série, juste dessous après des séries)
   var mark = function (i, r, old, of) {
     if (!r || !old || r.id === old) return;
-    updW(function (o) { var t = r.added ? o.ex[i + 1] : o.ex[i]; if (t && t.id === r.id && !t.from) t.from = r.added ? old : (of || old); });
+    updW(function (o) { var t = r.added ? o.ex[i + 1] : o.ex[i]; if (t && t.id === r.id && !t.from) t.from = r.added ? old : (of || old); if (r.added && o.ex[i] && o.ex[i].id === old) o.ex[i].swapped = true; });
   };
   ['takeVar', 'takeAlt'].forEach(function (k) {
     var f0 = window[k]; if (typeof f0 !== 'function') return;

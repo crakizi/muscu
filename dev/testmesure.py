@@ -132,6 +132,7 @@ async def screen_part(J, pg, errs):
   check("chrono : objectif dépassé (42 s < 50 s : pas encore)", not await pg.locator(".chronoval.hit").count())
   await pg.evaluate("S.chrono.t0 = Date.now() - 51000"); await pg.wait_for_timeout(400)
   check("chrono : objectif atteint → compteur marqué", await pg.locator(".chronoval.hit").count() == 1)
+  await pg.evaluate("S.chrono.t0 = Date.now() - 51000")  # juste avant le clic : l'attente plus haut pouvait faire arrondir à 52 s sur une machine chargée
   await pg.locator("[data-act=chronoStop]").click(); await pg.wait_for_timeout(300)
   check("Arrêter et noter : série de 51 s", await sets(0) == ["51 s"], await sets(0))
   check("Arrêter et noter : le repos démarre", await J("REST.end > Date.now()"))

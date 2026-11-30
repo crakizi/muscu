@@ -9,7 +9,7 @@ import vm from 'node:vm';
 
 import { endInject } from './end-inject.ts';
 
-type Ex = { id: string; sets: unknown[]; done?: boolean; hidden?: boolean; dropped?: boolean; from?: string };
+type Ex = { id: string; sets: unknown[]; done?: boolean; hidden?: boolean; dropped?: boolean; from?: string; swapped?: boolean };
 const C = JSON.parse(readFileSync(new URL('./seance-end.cases.json', import.meta.url), 'utf8')) as {
   tpl: string[]; changes: { why: string; ex: Ex[]; got: unknown }[]; tplDup: { why: string; tpl: string[]; ex: Ex[]; got: unknown };
   names: Record<string, string>; lines: { changes: unknown[]; got: unknown };
@@ -49,6 +49,7 @@ test('variante après des séries (moteur publié) : le nouveau garde « from »
   const e = engine([D[0], { id: 'b', sets: [1, 2] }, D[2], D[3]]);
   e.run('takeVar(1, "b2", false)');
   assert.deepEqual(plain(e.st.w!.ex.map(x => [x.id, x.from ?? null, !!x.done])), [['a', null, false], ['b', null, true], ['b2', 'b', false], ['c', null, false], ['d', null, false]]);
+  assert.equal(e.st.w!.ex[1].swapped, true); // relecture : l'ancien est marqué remplacé (un retour à l'origine reste visible)
 });
 test('remplaçant sans série (moteur publié) : à la même place, avec « from »', () => {
   const e = engine(D.map(x => ({ ...x })));

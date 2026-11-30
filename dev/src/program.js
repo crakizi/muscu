@@ -35,7 +35,7 @@ function refuseAlts(i) { const w = liveWorkout(), cur = w?.ex[i]?.id; return cur
 function takeAlt(i, id, ban) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null; const old = w.ex[i].id; if (id === old) return { id, added: false };
   const added = (w.ex[i].sets || []).length > 0;
-  updW(o => { const from = o.ex[i].from || old; if (added) { o.ex[i].done = true; o.ex.splice(i + 1, 0, { id, sets: [], from: old }); } else o.ex[i] = { id, sets: [], from }; }); // « from » : question de fin
+  updW(o => { const from = o.ex[i].from || old; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; o.ex.splice(i + 1, 0, { id, sets: [], from: old }); } else o.ex[i] = { id, sets: [], from }; }); // « from » : question de fin
   if (ban) banEx(old); livePlacesChanged(); return { id, added };
 }
 // « Juste le retirer de la séance » : sans série il quitte la séance ; avec des séries il passe terminé (rien n'est effacé)
@@ -64,7 +64,8 @@ function removeExLive(i) {
 // avec les lignes de la fenêtre ; null s'il n'y a pas de séance, pas de modèle (Séance libre…) ou rien de changé
 function liveChanges() {
   const w = liveWorkout(); if (!w || w.name === "Séance libre") return null; const P = program()[w.name]; if (!P || !Array.isArray(P.ex)) return null;
-  const r = sessionChanges(P.ex, w.ex || []); return r ? Object.assign(r, { lines: changeLines(r.changes, id => getEx(id).name) }) : null;
+  const ex = (w.ex || []).filter(e => !customEx()[e.id]?.deleted); // exercice perso supprimé : ses séries restent, mais il ne revient pas au programme
+  const r = sessionChanges(P.ex, ex); return r ? Object.assign(r, { lines: changeLines(r.changes, id => getEx(id).name) }) : null;
 }
 // « Terminer et garder » (keep) : le modèle prend la nouvelle liste, puis la séance est enregistrée ; sinon seulement enregistrée
 function finishLive(keep) {
@@ -473,7 +474,7 @@ function takeVar(i, key, keep) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null;
   const old = w.ex[i].id, id = ensureVariant(old, key); if (!id || id === old) return { id: old, added: false };
   const added = (w.ex[i].sets || []).length > 0;
-  updW(o => { const from = o.ex[i].from || old; if (added) { o.ex[i].done = true; o.ex.splice(i + 1, 0, { id, sets: [], from: old }); } else { o.ex[i] = { id, sets: [], from }; } }); // « from » : question de fin
+  updW(o => { const from = o.ex[i].from || old; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; o.ex.splice(i + 1, 0, { id, sets: [], from: old }); } else { o.ex[i] = { id, sets: [], from }; } }); // « from » : question de fin
   if (keep) { const P = program()[w.name]; const k = P ? P.ex.indexOf(old) : -1;
     if (k >= 0) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; const ex = P.ex.slice(); ex[k] = id; doc.templates[w.name] = Object.assign({}, P, { ex }); Store.set("program", doc); } }
   livePlacesChanged();

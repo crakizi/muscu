@@ -61,6 +61,7 @@ async def engine_part(J, fresh):
   await J(f"takeVar(1, '{k1}', false)")
   e2 = await J("liveWorkout().ex[2]")
   check("variante après des séries : « from » = l'ancien exercice", e2.get("from") == old1, e2)
+  check("relecture : l'ancien exercice est marqué remplacé (swapped)", await J("liveWorkout().ex[1].swapped") is True)
   # variante sans série : prend la place et garde d'où elle vient
   old4 = await J("liveWorkout().ex[4].id"); k4 = await J(VAR(4))
   await J(f"takeVar(4, '{k4}', false)")
@@ -84,6 +85,20 @@ async def engine_part(J, fresh):
   await J("finishLive(false)")
   check("« Terminer, juste aujourd'hui » : le modèle ne change pas", await J("program()['Bras'].ex") == tpl2)
   check("« Terminer, juste aujourd'hui » : plus de séance en cours", await J("!!liveWorkout()") is False)
+  # relecture : « Pas envie » puis retour à l'exercice d'origine (proposé en premier) : il reste dans le programme
+  await fresh(); orig = await J("liveWorkout().ex[4].id")
+  alt = await J("refuseAlts(4).find(id => id !== liveWorkout().ex[4].id)")
+  await J(f"takeAlt(4, '{alt}', false)"); await J(LOG(4, 1)); await J(f"takeAlt(4, '{orig}', false)")
+  check("relecture : retour à l'exercice d'origine → pas de question", await J("liveChanges()") is None, await J("liveChanges()"))
+  tpl3 = await J("program()['Bras'].ex.slice()"); await J("finishLive(true)")
+  check("relecture : retour à l'origine puis « garder » : programme inchangé", await J("program()['Bras'].ex") == tpl3)
+  # relecture : un exercice perso supprimé pendant la séance ne revient pas dans le programme
+  await fresh(); cid = (await J("saveCustomEx({ name: 'Mon exo test', prim: ['abs'], eq: 'corps' })")).get("id")
+  await J(f"addExToLive('{cid}')"); await J(LOG(6, 1)); await J(f"deleteCustomEx('{cid}')")
+  ch = await J("liveChanges()")
+  check("relecture : exercice perso supprimé : pas de « + » ni dans la nouvelle liste", ch is None or cid not in ch.get("next", []), ch)
+  await J("finishLive(true)")
+  check("relecture : exercice perso supprimé : pas remis dans le programme", cid not in await J("program()['Bras'].ex"))
   # Séance libre : jamais de question
   await fresh("Séance libre"); await J("addExToLive('f_Plank')")
   check("Séance libre : pas de question", await J("liveChanges()") is None)
