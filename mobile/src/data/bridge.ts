@@ -23,7 +23,10 @@ export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: s
 export type Preview = { name: string; ex: { id: string; name: string; img: string | null; focus: string[]; rr: [number, number]; rest: number }[] };
 export type ExAt = number | string; // place dans la séance en cours, ou identifiant de l'exercice (hors séance)
 export type ExSheet = { i: number; live: boolean; id: string; name: string; desc: string; sets: number; cible: string[]; aussi: string[]; prim: string[]; sec: string[]; focus: string[];
-  pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string>; rest: number; rr: [number, number] };
+  pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string>; rest: number; rr: [number, number];
+  custom?: boolean; note?: string; likeName?: string };
+// formulaire d'un exercice perso (créer / modifier)
+export type CustomForm = { id?: string; name: string; like: string | null; likeName?: string; eq: string; prim: string[]; sec: string[]; mt: string; note: string };
 export type SeanceVM = { programs: { name: string; n: number }[]; inc: number; live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
 export type Energy = { height: number; weight: number; ex1: number; ex2: number };
@@ -49,7 +52,7 @@ export const INJECT = `(function(){
   // Moteur des variantes (copie de dev/src/program.js, utilisée seulement si l'app web en ligne est plus ancienne)
   if (typeof takeVar !== 'function') {
     window.slugVar = function(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40); };
-    window.varRoot = function(id){ var x = getEx(id); return x.parent && EX_DB[x.parent] ? x.parent : id; };
+    window.varRoot = function(id){ var x = getEx(id); return x.parent && EX_DB[x.parent] ? x.parent : x.like && EX_DB[x.like] ? x.like : id; };
     window.varKey = function(parent, v){ return v[3] || ('v_' + parent + '_' + slugVar(v[1])); };
     window.exImgOf = function(id){ var x = getEx(id); return (EX_DB[id] && EX_DB[id][1]) || x.img || null; };
     window.exVariants = function(id){ var root = varRoot(id), db = EX_DB[root]; if (!db) return []; var rx = getEx(root), seen = {};
@@ -88,6 +91,29 @@ export const INJECT = `(function(){
       if (!EX[id] && !customEx()[id]) { var root = /^v_/.test(id) ? Object.keys(EX_DB).find(function(r){ return id.indexOf('v_' + r + '_') === 0; }) : null;
         real = root ? ensureVariant(root, id) : null; if (!real) return null; }
       updW(function(o){ o.ex.push({ id: real, sets: [] }); }); return liveWorkout().ex.length - 1; };
+  }
+  // Exercice perso (copie de dev/src/program.js, bloc Exercices livraison 3a, 30/11) : créer / modifier / supprimer, modèle « Ressemble à »
+  if (typeof saveCustomEx !== 'function') {
+    window.__EXCAT = { delt_ant: 'Épaules', delt_lat: 'Épaules', delt_post: 'Épaules', rot_cuff: 'Épaules', pec_up: 'Pectoraux', pec_mid: 'Pectoraux',
+      biceps_long: 'Biceps', biceps_short: 'Biceps', brachialis: 'Biceps', brachioradialis: 'Biceps', forearm: 'Avant-bras', triceps_long: 'Triceps', triceps_latmed: 'Triceps',
+      lats: 'Dos', teres: 'Dos', traps_up: 'Dos', traps_mid: 'Dos', traps_low: 'Dos', erectors: 'Dos', abs: 'Abdos', obliques: 'Abdos' };
+    window.saveCustomEx = function(d){ d = d || {}; var name = String(d.name || '').trim(); if (!name) return { error: "Donne un nom à l'exercice." };
+      var all = customEx(), old = d.id ? all[d.id] : null; if (d.id && !old) return { error: 'Exercice introuvable.' };
+      var like = d.like && d.like !== d.id && (EX[d.like] || all[d.like]) ? d.like : null, m = like ? getEx(like) : null;
+      var prim = like ? m.prim.slice() : (d.prim || []).filter(function(x){ return MUSCLES[x]; });
+      if (!prim.length) return { error: 'Choisis un exercice proche, ou le muscle principal sur la silhouette.' };
+      var sec = ((d.sec && d.sec.length) ? d.sec : like ? m.sec : []).filter(function(x, k, a){ return MUSCLES[x] && prim.indexOf(x) < 0 && a.indexOf(x) === k; });
+      var id = old ? old.id : 'c_' + uid();
+      var x = Object.assign({}, old || {}, { id: id, name: name, cat: __EXCAT[prim[0]] || 'Jambes', prim: prim, sec: sec, focus: like ? ((m.focus && m.focus.length) ? m.focus.slice() : [prim[0]]) : [prim[0]],
+        eq: d.eq || (like && (m.eq || (typeof EX_EQ !== 'undefined' && EX_EQ[like]))) || 'autre', mt: d.mt || (like && m.mt) || 'wr', note: String(d.note || '').trim(), created: (old && old.created) || Date.now() });
+      if (like) x.like = like; else delete x.like; delete x.deleted;
+      var doc = clone(Store.get('program', {})); doc.customEx = Object.assign({}, doc.customEx || {}); doc.customEx[id] = x;
+      if (like && (!old || old.like !== like)) { doc.rest = Object.assign({}, doc.rest || {}); doc.rest[id] = restDefault(like); }
+      Store.set('program', doc); return { id: id }; };
+    window.deleteCustomEx = function(id){ var doc = clone(Store.get('program', {})); if (!doc.customEx || !doc.customEx[id]) return false;
+      doc.customEx[id] = Object.assign({}, doc.customEx[id], { deleted: true }); Store.set('program', doc); return true; };
+    window.customExForm = function(id){ var x = customEx()[id]; if (!x) return null;
+      return { id: id, name: x.name, like: x.like || null, likeName: x.like ? getEx(x.like).name : '', eq: x.eq || 'autre', prim: x.prim || [], sec: x.sec || [], mt: x.mt || 'wr', note: x.note || '' }; };
   }
   // Calculateur de disques (copie de dev/src/extras.js, utilisée seulement si l'app web en ligne est plus ancienne)
   if (typeof barOf !== 'function') {
@@ -227,7 +253,8 @@ export const INJECT = `(function(){
         var mn = function(m){ return (MUSCLES[m] || [m])[0]; }, also = x.prim.filter(function(m){ return x.focus.indexOf(m) < 0; }).concat(x.sec);
         return { i: typeof at === 'number' ? at : -1, live: typeof at === 'number', id: e.id, name: x.name, desc: x.desc || '', sets: (e.sets || []).length, cible: x.focus.map(mn), aussi: also.map(mn),
           prim: x.prim, sec: x.sec, focus: x.focus, pat: patOf(e.id), view: bodyBestView(x.prim),
-          imgs: im ? [exImg(im, 0), exImg(im, 1)] : [], cues: (EX_CUES[e.id] || EX_CUES[root] || x.cues || []), variants: exVariants(e.id), eq: EQ_LABEL, rest: restDefault(e.id), rr: repRange(e.id) }; },
+          imgs: im ? [exImg(im, 0), exImg(im, 1)] : [], cues: (EX_CUES[e.id] || EX_CUES[root] || x.cues || []), variants: exVariants(e.id), eq: EQ_LABEL, rest: restDefault(e.id), rr: repRange(e.id),
+          custom: /^c_/.test(e.id) && !!customEx()[e.id], note: customEx()[e.id] ? (x.note || '') : '', likeName: x.like ? getEx(x.like).name : '' }; },
       setRest: function(at, sec){ var e = exAt(at); return e ? setRest(e.id, sec) : null; },
       setRange: function(at, lo, hi){ var e = exAt(at); return e ? setRange(e.id, lo, hi) : null; },
       // onglet « Historique » de la fiche : séances passées de cet exercice (séries de travail), plus récente d'abord ;
@@ -241,6 +268,10 @@ export const INJECT = `(function(){
       // « Ajouter un exercice » : tout ce qu'on peut trouver (photo de départ en adresse) + l'usage ; ajout à la fin de la séance
       exPick: function(){ return { items: exPickItems().map(function(x){ return Object.assign({}, x, { img: x.img ? exImg(x.img, 0) : null }); }), stats: exUseStats() }; },
       addEx: function(id){ return addExToLive(id); },
+      // exercice perso : enregistrer (créer / modifier), supprimer (caché, l'historique reste), champs pour « Modifier »
+      saveEx: function(d){ return saveCustomEx(d); },
+      delEx: function(id){ return deleteCustomEx(id); },
+      exForm: function(id){ return customExForm(id); },
       takeVar: function(i, key, keep){ return takeVar(i, key, !!keep); }
     }
   };

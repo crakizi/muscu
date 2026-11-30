@@ -193,6 +193,36 @@ function addExToLive(id) {
   updW(o => o.ex.push({ id: real, sets: [] })); // ajouté à la fin : les valeurs déjà tapées des autres cartes (S.draft) restent
   return liveWorkout().ex.length - 1;
 }
+// ---------- exercice perso (bloc Exercices, livraison 3a, maquette B + C décidée avec Vuthy le 29-30/11) ----------
+// { id: 'c_…', name, cat, prim, sec, focus, eq, mt, note, like?, deleted?, created } dans program.customEx (synchronisé).
+// « Ressemble à » (like) : le modèle donne mannequin, muscles, variantes, repos et type de mesure. Modifier garde l'id (historique).
+const EX_CAT_OF = { delt_ant: "Épaules", delt_lat: "Épaules", delt_post: "Épaules", rot_cuff: "Épaules", pec_up: "Pectoraux", pec_mid: "Pectoraux",
+  biceps_long: "Biceps", biceps_short: "Biceps", brachialis: "Biceps", brachioradialis: "Biceps", forearm: "Avant-bras", triceps_long: "Triceps", triceps_latmed: "Triceps",
+  lats: "Dos", teres: "Dos", traps_up: "Dos", traps_mid: "Dos", traps_low: "Dos", erectors: "Dos", abs: "Abdos", obliques: "Abdos" };
+function saveCustomEx(d) {
+  d = d || {}; const name = String(d.name || "").trim(); if (!name) return { error: "Donne un nom à l'exercice." };
+  const all = customEx(), old = d.id ? all[d.id] : null; if (d.id && !old) return { error: "Exercice introuvable." };
+  const like = d.like && d.like !== d.id && (EX[d.like] || all[d.like]) ? d.like : null, m = like ? getEx(like) : null;
+  const prim = like ? m.prim.slice() : (d.prim || []).filter(x => MUSCLES[x]);
+  if (!prim.length) return { error: "Choisis un exercice proche, ou le muscle principal sur la silhouette." };
+  const sec = (d.sec && d.sec.length ? d.sec : like ? m.sec : []).filter((x, k, a) => MUSCLES[x] && !prim.includes(x) && a.indexOf(x) === k);
+  const id = old ? old.id : "c_" + uid();
+  const x = Object.assign({}, old || {}, { id, name, cat: EX_CAT_OF[prim[0]] || "Jambes", prim, sec, focus: like ? (m.focus && m.focus.length ? m.focus.slice() : [prim[0]]) : [prim[0]],
+    eq: d.eq || (like && (m.eq || (typeof EX_EQ !== "undefined" && EX_EQ[like]))) || "autre", mt: d.mt || (like && m.mt) || "wr", note: String(d.note || "").trim(), created: (old && old.created) || Date.now() });
+  if (like) x.like = like; else delete x.like;
+  delete x.deleted;
+  const doc = clone(Store.get("program", {})); doc.customEx = Object.assign({}, doc.customEx || {}, { [id]: x });
+  // le repos du modèle, à la création (ou si le modèle change) ; réglable ensuite dans la fiche comme pour tout exercice
+  if (like && (!old || old.like !== like)) { doc.rest = Object.assign({}, doc.rest || {}); doc.rest[id] = restDefault(like); }
+  Store.set("program", doc); if (typeof S !== "undefined") S.exItems = null;
+  return { id };
+}
+// supprimé = caché partout (recherche, ajout), mais l'historique garde son nom
+function deleteCustomEx(id) { const doc = clone(Store.get("program", {})); if (!doc.customEx?.[id]) return false;
+  doc.customEx[id] = Object.assign({}, doc.customEx[id], { deleted: true }); Store.set("program", doc); if (typeof S !== "undefined") S.exItems = null; return true; }
+// champs du formulaire « Modifier l'exercice »
+function customExForm(id) { const x = customEx()[id]; if (!x) return null;
+  return { id, name: x.name, like: x.like || null, likeName: x.like ? getEx(x.like).name : "", eq: x.eq || "autre", prim: x.prim || [], sec: x.sec || [], mt: x.mt || "wr", note: x.note || "" }; }
 const EQ_LABEL = { libre: "Poids libre", machine: "Machine", poulie: "Poulie" };
 // id : [matériel, photo, variantes [matériel, nom, ce que ça change (par rapport à l'exercice), exercice de l'app, photo]]
 const EX_DB = {
@@ -351,7 +381,7 @@ const EX_DB = {
 // Toutes les variantes se prennent ; celles qui ne sont qu'une phrase deviennent, la 1re fois, un vrai exercice
 // « v_<parent>_<slug> » (mêmes muscles et même mannequin que l'exercice d'origine) avec son propre historique.
 const slugVar = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
-const varRoot = id => { const x = getEx(id); return x.parent && EX_DB[x.parent] ? x.parent : id; };
+const varRoot = id => { const x = getEx(id); return x.parent && EX_DB[x.parent] ? x.parent : x.like && EX_DB[x.like] ? x.like : id; }; // exercice perso : les variantes de son modèle
 const varKey = (parent, v) => v[3] || `v_${parent}_${slugVar(v[1])}`;
 function exImgOf(exId) { const x = getEx(exId); return EX_DB[exId]?.[1] || x.img || null; } // variante sans photo à elle : pas celle de l'origine (autre matériel)
 // [{ key, eq, name, desc, id|null, img|null, current }] : la version de départ en tête, puis les variantes de l'exercice d'origine
