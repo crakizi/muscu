@@ -19,7 +19,14 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
   - iPhone : 31/31 (node), `tsc` et `eslint` OK ;
   - non-régression : historique 27/27, charge 29/29, disques 21/21, repos 17/17, variantes 14/14, refus 15/15, visionneuse 12/12, scénarios 77/78 (échec « Copier hier » déjà connu, aussi sur la base).
 - **Vérifié au simulateur** : fiche « Curl barre » (catalogue) en clair et sombre, photos début/fin, consignes, vignette locale sur la carte de séance. Capture `mobile/shots/16-catalogue.png`.
+- **Relecture finale** (relecteur neuf, verdict « oui, avec corrections ») : 5 corrections testées.
+  - Exercices sans photo sans image cassée.
+  - Cache des photos seulement pour les bonnes réponses, en CORS (`testsw.py` 6/6).
+  - Étirements et cardio hors volume et récupération.
+  - Visionneuse : mouvement inconnu = immobile.
+  - Catalogue isolé dans le pont.
 - **À savoir** :
+  - Les exercices perso déjà créés n'ont plus de mouvement deviné : mannequin immobile jusqu'à « Ressemble à… ».
   - Le web grossit d'environ 0,27 Mo (catalogue + consignes).
   - Sur l'iPhone, pas encore de bouton « Ajouter un exercice » : c'est la livraison 2.
   - Le type de mesure (durée, lesté…) est stocké mais pas encore utilisé (livraison 3).

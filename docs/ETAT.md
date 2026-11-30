@@ -59,6 +59,14 @@ Décidé avec Vuthy le 29-30/11 (spec `docs/superpowers/specs/2026-11-30-bloc-ex
   - sinon, silhouette.
 - **Consignes « Bien le faire » en français** (livraison 1b, choix de Vuthy) : 2-3 par exercice, résumées des instructions anglaises.
 - En attendant la livraison 2, la liste d'ajout du web montre tout (vignette + 🎬) ; sur l'iPhone, pas encore de bouton « Ajouter un exercice ».
+- Relecture finale (30/11), corrigé :
+  - exercices sans photo (3) : aucune image cassée ;
+  - le web ne garde hors ligne que les photos bien reçues (`testsw.py`) ;
+  - étirements et cardio ne comptent ni dans le volume ni dans la récupération ;
+  - mouvement inconnu = mannequin immobile ;
+  - une erreur du catalogue ne bloque pas les écrans natifs.
+- **Changement visible** : les exercices perso déjà créés (« Créer et ajouter ») avaient un mouvement deviné d'après leur muscle (souvent un curl). Ils ont maintenant le mannequin immobile, jusqu'à « Ressemble à… » (livraison 3).
+- À la publication : copier aussi `dist/exthumbs/` (873 vignettes) avec `index.html`, `sw.js`, `version.json`.
 
 ### Ce qui manque dans l'écran Séance de l'app iPhone (par rapport à l'app web)
 _Les 7 fonctions sont faites (29/11) ; reps visées, monter / retirer un exercice et la rotation à la main du corps 3D restent dans l'app web._
