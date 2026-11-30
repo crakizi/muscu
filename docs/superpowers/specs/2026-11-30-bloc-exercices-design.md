@@ -172,7 +172,7 @@ Chaque entrée contient :
 - Livraison 3 :
   - la carte de séance pour les autres types de mesure (reps seules, lesté, assisté, durée, distance) ;
   - la ligne « Muscle principal » quand il n'y a pas de modèle.
-- Livraison 5 : comment la question s'enchaîne avec le « Terminer la séance ? » actuel (une seule fenêtre ou deux).
+- ~~Livraison 5 : comment la question s'enchaîne avec le « Terminer la séance ? » actuel~~ → une seule fenêtre (option B, Vuthy, 30/11).
 
 ## Laissé à l'exécutant
 
@@ -221,3 +221,9 @@ Mise en page exacte d'après les maquettes, seuils de classement, noms des fichi
    - Supprimer demande confirmation.
    - L'exercice disparaît de la recherche et des programmes, mais reste lisible dans l'historique.
 6. **Modèle « Ressemble à… »** : il donne aussi ses variantes dans la fiche (on peut les prendre en séance comme pour nos exercices).
+
+## Livraison 5 : décidé avec Vuthy le 30/11 (maquette `maquette-question-fin.png`, option B)
+
+1. **Une seule fenêtre** : « Terminer la séance ? » montre ce qui a changé (« Changé aujourd'hui » : « + Curl marteau à la corde », « − Curl Bayesian », « ↕ Ordre changé », « Élévation latérale → Haltères debout ») puis « Les garder pour tes prochaines séances Bras ? » avec deux boutons : **« Terminer et garder »** et **« Terminer, juste aujourd'hui »**, et « Continuer la séance » dessous.
+2. Sans changement : la même fenêtre avec seulement « Terminer » (iPhone, comme l'actuelle question) ; sur le web, « Terminer la séance » finit tout de suite comme aujourd'hui (choix de l'exécutant : ne pas ajouter de toucher).
+3. Écartées : A (deux questions à la suite, comme Strong : un toucher de plus) et C (question sur un écran de fin : facile à ignorer, un écran de plus).
