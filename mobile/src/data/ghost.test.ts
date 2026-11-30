@@ -52,3 +52,13 @@ test('les échauffements sont ignorés', () => {
   const g = ghostSummary([{ ...S(20, 15), wu: true }, S(60, 9)], [S(60, 8)]);
   assert.deepEqual(g && [g.up, g.eq, g.dn], [1, 0, 0]);
 });
+
+// types de mesure (livraison 3b, 30/11)
+test('▲ ＝ ▼ selon le type : durée, assisté', () => {
+  assert.equal(ghostCmp({ w: 0, r: 0, sec: 50 }, { w: 0, r: 0, sec: 45 }, 'time', 80), 1);
+  assert.equal(ghostCmp({ w: 15, r: 8 }, { w: 20, r: 8 }, 'assist', 80), 1);
+});
+test('résumé en durée : « durée » à la place du volume', () => {
+  const g = ghostSummary([{ w: 0, r: 0, sec: 50 }, { w: 0, r: 0, sec: 40 }], [{ w: 0, r: 0, sec: 45 }, { w: 0, r: 0, sec: 45 }], 'time', 80);
+  assert.deepEqual(g && [g.up, g.dn, g.dv], [1, 1, 0]);
+});

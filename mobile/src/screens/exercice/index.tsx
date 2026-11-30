@@ -110,7 +110,8 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
       )}
 
       <ReposRow key={x.id} at={at} sec={x.rest} t={t} />
-      <RangeRow key={`rr-${x.id}`} at={at} rr={x.rr ?? [6, 8]} t={t} />
+      {/* fourchette de reps : sans objet en durée / distance (livraison 3b) */}
+      {x.mt !== 'time' && x.mt !== 'dist' && <RangeRow key={`rr-${x.id}`} at={at} rr={x.rr ?? [6, 8]} t={t} />}
 
       <Pressable onPress={() => setHow(!how)} style={[s.block, s.howHead, { backgroundColor: t.page }]} accessibilityRole="button" accessibilityState={{ expanded: how }}>
         <Text style={[s.h, { color: t.text, marginBottom: 0 }]}>Bien le faire</Text>

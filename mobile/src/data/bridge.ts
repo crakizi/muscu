@@ -8,13 +8,15 @@ import type { WebView } from 'react-native-webview';
 
 import EXLIB from './exlib.json';
 import { exlibInject } from './exlib-inject';
+import type { Mt } from './measure';
 import type { Sug } from './sug';
 
-export type SetRow = { w: number; r: number; rir: number | null; wu: boolean; t: number };
+export type SetRow = { w: number; r: number; sec?: number; km?: number; rir: number | null; wu: boolean; t: number };
 export type LiveEx = {
   id: string; name: string; focus: string[]; done: boolean; sets: SetRow[];
   last: { date: number; sets: SetRow[] } | null; sug: { text: string; w: number | null; up?: boolean } & Sug;
   rr: [number, number]; draft: { w: number | string; r: number | string }; rest: number; best: number; img?: string | null;
+  mt: Mt; bw: number; // type de mesure (livraison 3b) et poids du corps (pour comparer lesté / assisté)
   note?: string; lastNote?: string; // note de cette séance, sinon la dernière note de l'exercice
   bar?: { kind: BarKind; kg: number | null } | null; // exercice à la barre : type et poids de la barre (null = pas réglé)
 };
@@ -24,7 +26,7 @@ export type Preview = { name: string; ex: { id: string; name: string; img: strin
 export type ExAt = number | string; // place dans la séance en cours, ou identifiant de l'exercice (hors séance)
 export type ExSheet = { i: number; live: boolean; id: string; name: string; desc: string; sets: number; cible: string[]; aussi: string[]; prim: string[]; sec: string[]; focus: string[];
   pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string>; rest: number; rr: [number, number];
-  custom?: boolean; note?: string; likeName?: string };
+  custom?: boolean; note?: string; likeName?: string; mt?: Mt };
 // formulaire d'un exercice perso (créer / modifier)
 export type CustomForm = { id?: string; name: string; like: string | null; likeName?: string; eq: string; prim: string[]; sec: string[]; mt: string; note: string };
 export type SeanceVM = { programs: { name: string; n: number }[]; inc: number; live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null } };
@@ -168,6 +170,25 @@ export const INJECT = `(function(){
   var barInfo = function(id){ var k = barOf(id); return k ? { kind: k, kg: barKg(k) } : null; };
   // mouvement du mannequin : celui de l'exercice, sinon de l'exercice d'origine (variante créée)
   // pas de mouvement connu (catalogue, exercice perso sans modèle) : mannequin debout immobile, jamais de mouvement deviné (30/11)
+  // Types de mesure (livraison 3b, 30/11) : copie de mtOf (dev/src/program.js), utilisée si l'app web en ligne est plus ancienne
+  if (typeof mtOf !== 'function') {
+    window.EX_MT = { pull_up: 'lest', dips: 'lest' };
+    window.mtOf = function(id, depth){ var x = getEx(id), ok = { wr: 1, r: 1, lest: 1, assist: 1, time: 1, dist: 1 };
+      if (x.mt) return ok[x.mt] ? x.mt : 'wr'; if (EX_MT[id]) return EX_MT[id];
+      if (x.parent && (depth || 0) < 5) { if (/assist/i.test(x.name || '')) return 'assist';
+        var v = ((EX_DB[x.parent] || [])[2] || []).find(function(t){ return varKey(x.parent, t) === id; }); if (v && v[0] !== 'libre') return 'wr';
+        return mtOf(x.parent, (depth || 0) + 1); }
+      return 'wr'; };
+  }
+  // série de travail (reps, durée ou distance) et score d'une série (record) : mêmes règles que measure.js / measure.ts
+  var isWork = function(s){ return !s.wu && ((+s.r || 0) > 0 || (+s.sec || 0) > 0 || (+s.km || 0) > 0); };
+  var bwNow = function(){ return (typeof latestWeight === 'function' ? +latestWeight() : 0) || 75; };
+  var e1 = function(w, r){ return w * (1 + r / 30); };
+  var score = function(s, mt, bw){ var w = +s.w || 0, r = +s.r || 0;
+    return mt === 'r' ? r : mt === 'time' ? (+s.sec || 0) : mt === 'dist' ? (+s.km || 0) : mt === 'lest' ? e1(bw + w, r) : mt === 'assist' ? e1(Math.max(0, bw - w), r) : e1(w, r); };
+  // séances passées d'un exercice (séries de travail), plus récente d'abord ; all = workouts()
+  var histOf = function(all, exId, excludeId, routine){ var o = []; all.forEach(function(w){ if (w._id === excludeId || (routine && w.name !== routine)) return;
+    (w.ex || []).forEach(function(e){ if (e.id !== exId) return; var ws = (e.sets || []).filter(isWork); if (ws.length) o.push({ date: w.start, sets: ws }); }); }); return o; };
   var patOf = function(id){ var x = getEx(id), r = x.like && typeof likeRoot === 'function' ? likeRoot(x.like, id) : null;
     return EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like]) || (r && EX_ANIM[r]) || 'still'; };
   var thumb = function(id){ var im = exImgOf(id); return im ? exImg(im, 0) : null; };
@@ -181,9 +202,8 @@ export const INJECT = `(function(){
       // « Dernière fois » : n'importe quelle séance (défaut) ou même routine (Profil → Séance). Calculé ici pour marcher
       // aussi avec une app web pas encore mise à jour (mêmes règles que core.js : exerciseHistory, lastNote, exDraft).
       var routine = pr.lastScope === 'routine' ? lw.name : null, all = workouts();
-      var work = function(e){ return (e.sets || []).filter(function(s){ return !s.wu && s.r > 0; }); };
-      var hist = function(exId, scoped){ var o = []; all.forEach(function(w){ if (w._id === lw._id || (scoped && routine && w.name !== routine)) return;
-        (w.ex || []).forEach(function(e){ if (e.id === exId && work(e).length) o.push({ date: w.start, sets: work(e) }); }); }); return o; };
+      var work = function(e){ return (e.sets || []).filter(isWork); }, bw = bwNow();
+      var hist = function(exId, scoped){ return histOf(all, exId, lw._id, scoped ? routine : null); };
       var lastNote = function(exId){ for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === lw._id) continue;
         var e = (w.ex || []).find(function(x){ return x.id === exId && x.note; }); if (e) return e.note; } return ''; };
       // calories de la séance (modèle Scott 2014, energy.js) : nettes par les séries + métabolisme de repos par minute
@@ -194,14 +214,14 @@ export const INJECT = `(function(){
         if (!sug.kind) { var top = last ? Math.max.apply(null, last.sets.map(function(s){ return s.w; })) : 0;
           sug = Object.assign({}, sug, { lo: rr[0], hi: rr[1], top: top, kind: !last ? 'first' : sug.up ? 'up'
             : last.sets.some(function(s){ return s.w === top && s.r < rr[0]; }) ? 'under' : 'keep' }); }
-        var best = hist(e.id, false).reduce(function(b, z){ return z.sets.reduce(function(bb, s){ return Math.max(bb, e1rm(s)); }, b); }, 0);
+        var mt = mtOf(e.id), best = hist(e.id, false).reduce(function(b, z){ return z.sets.reduce(function(bb, s){ return Math.max(bb, score(s, mt, bw)); }, b); }, 0);
         // pré-remplissage (comme exDraft) : la série d'avant de cette séance, sinon le conseil de charge, sinon la même série la dernière fois
         var ws = work(e), lastW = ws[ws.length - 1], gs = last ? last.sets[ws.length] : null;
         var dw = lastW ? lastW.w : (sug.w != null ? sug.w : (gs ? gs.w : ''));
         var drr = lastW ? lastW.r : (sug.up ? rr[0] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);
         return { id: e.id, name: x.name, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, sets: e.sets || [],
           last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
-          sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), best: best, bar: barInfo(e.id) };
+          sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), best: best, bar: barInfo(e.id), mt: mt, bw: bw };
       }) };
       return out;
     },
@@ -209,10 +229,11 @@ export const INJECT = `(function(){
     act: function(k, a){
       var lw = liveWorkout();
       if (k === 'start') ACT.startW({ dataset: { v: a.name } });
-      else if (k === 'log') { updW(function(w){ w.ex[a.i].sets.push({ w: a.w, r: a.r, rir: a.wu ? null : (a.rir == null ? null : a.rir), wu: !!a.wu, t: Date.now() }); });
-        if (typeof S !== 'undefined' && S.draft) { var d = S.draft[a.i] || (S.draft[a.i] = {}); d.w = a.w; d.r = a.r; } }
+      else if (k === 'log') { updW(function(w){ var s = { w: a.w == null ? 0 : a.w, r: a.r == null ? 0 : a.r, rir: a.wu ? null : (a.rir == null ? null : a.rir), wu: !!a.wu, t: Date.now() };
+          if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; w.ex[a.i].sets.push(s); }); // durée / distance (livraison 3b)
+        if (typeof S !== 'undefined' && S.draft) { var d = S.draft[a.i] || (S.draft[a.i] = {}); d.w = a.w; d.r = a.r; if (a.sec != null) d.sec = a.sec; if (a.km != null) d.km = a.km; } }
       else if (k === 'del') updW(function(w){ w.ex[a.i].sets.splice(a.j, 1); });
-      else if (k === 'edit') updW(function(w){ var s = w.ex[a.i].sets[a.j]; if (s) { s.w = a.w; s.r = a.r; s.rir = s.wu ? null : (a.rir == null ? null : a.rir); } });
+      else if (k === 'edit') updW(function(w){ var s = w.ex[a.i].sets[a.j]; if (s) { s.w = a.w == null ? 0 : a.w; s.r = a.r == null ? 0 : a.r; if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; s.rir = s.wu ? null : (a.rir == null ? null : a.rir); } });
       else if (k === 'note') updW(function(w){ if (!w.ex[a.i]) return; if (a.note) w.ex[a.i].note = a.note; else delete w.ex[a.i].note; });
       else if (k === 'done') updW(function(w){ w.ex[a.i].done = true; });
       else if (k === 'reopen') updW(function(w){ w.ex[a.i].done = false; });
@@ -269,13 +290,15 @@ export const INJECT = `(function(){
         return { i: typeof at === 'number' ? at : -1, live: typeof at === 'number', id: e.id, name: x.name, desc: x.desc || '', sets: (e.sets || []).length, cible: x.focus.map(mn), aussi: also.map(mn),
           prim: x.prim, sec: x.sec, focus: x.focus, pat: patOf(e.id), view: bodyBestView(x.prim),
           imgs: im ? [exImg(im, 0), exImg(im, 1)] : [], cues: (EX_CUES[e.id] || EX_CUES[root] || x.cues || []), variants: exVariants(e.id), eq: EQ_LABEL, rest: restDefault(e.id), rr: repRange(e.id),
-          custom: /^c_/.test(e.id) && !!customEx()[e.id] && !customEx()[e.id].deleted, note: customEx()[e.id] ? (x.note || '') : '', likeName: x.like ? getEx(x.like).name : '' }; },
+          custom: /^c_/.test(e.id) && !!customEx()[e.id] && !customEx()[e.id].deleted, note: customEx()[e.id] ? (x.note || '') : '', likeName: x.like ? getEx(x.like).name : '', mt: mtOf(e.id) }; },
       setRest: function(at, sec){ var e = exAt(at); return e ? setRest(e.id, sec) : null; },
       setRange: function(at, lo, hi){ var e = exAt(at); return e ? setRange(e.id, lo, hi) : null; },
       // onglet « Historique » de la fiche : séances passées de cet exercice (séries de travail), plus récente d'abord ;
       // la séance en cours n'y est pas. Les calculs (record, courbe, ▲＝▼) sont faits dans src/data/history.ts.
+      // types de mesure (livraison 3b) : avec les séries en durée / distance, le type et le poids du corps
       exHist: function(at){ var w = liveWorkout(), e = exAt(at); if (!e) return null;
-        return exerciseHistory(e.id, w ? w._id : null).map(function(h){ return { date: h.date, sets: h.sets.map(function(s){ return { w: +s.w || 0, r: +s.r || 0 }; }) }; }); },
+        return { mt: mtOf(e.id), bw: bwNow(), rows: histOf(workouts(), e.id, w ? w._id : null, null).map(function(h){ return { date: h.date, sets: h.sets.map(function(s){
+          var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; return o; }) }; }) }; },
       // aperçu d'une séance du programme (idée Liftin', choix A de Vuthy le 29/11) : ses exercices, sans la commencer
       preview: function(name){ var P = program()[name]; if (!P) return null;
         return { name: name, ex: (P.ex || []).map(function(id){ var x = getEx(id);

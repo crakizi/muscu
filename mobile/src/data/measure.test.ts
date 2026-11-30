@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { curveLabel, fmtSec, fmtSet, fmtShort, isWorkSet, type Mt, type MSet, recordNote, scoreUnit, setCmp, setScore, sugM, sugPillM, volLabel, volM } from './measure.ts';
+import { curveLabel, draftM, fmtSec, fmtSet, fmtShort, isWorkSet, type Mt, type MSet, recordNote, scoreUnit, setCmp, setScore, sugM, sugPillM, volLabel, volM } from './measure.ts';
 
 type Case = { mt: Mt; s: MSet };
 const C = JSON.parse(readFileSync(new URL('./measure.cases.json', import.meta.url), 'utf8')) as {
@@ -38,4 +38,23 @@ for (const c of C.sug) test(c.why, () => {
   assert.equal(s.kind, c.kind); assert.equal(p.goal, c.goal); assert.equal(p.up, c.up);
   assert.equal(s.w, c.w); assert.equal(s.sec, c.sec); assert.equal(s.km, c.km);
   assert.ok(p.why.length > 10);
+});
+
+// pré-remplissage de la carte iPhone (même ordre que exDraft du web : la série d'avant, le conseil, la même série la dernière fois)
+test('pré-remplissage durée : objectif, puis la série d’avant', () => {
+  assert.equal(draftM('time', [], null, [8, 12], 2.5).sec, 30);
+  assert.equal(draftM('time', [], [{ sec: 40 }, { sec: 45 }, { sec: 30 }], [8, 12], 2.5).sec, 50);
+  assert.equal(draftM('time', [{ w: 0, r: 0, sec: 44 }], [{ sec: 40 }, { sec: 45 }], [8, 12], 2.5).sec, 44);
+});
+test('pré-remplissage distance : la même série la dernière fois, sinon 1 km en 10 min', () => {
+  assert.deepEqual([draftM('dist', [], [{ km: 2.5, sec: 750 }], [8, 12], 2.5).km, draftM('dist', [], [{ km: 2.5, sec: 750 }], [8, 12], 2.5).sec], [2.5, 750]);
+  assert.deepEqual([draftM('dist', [], null, [8, 12], 2.5).km, draftM('dist', [], null, [8, 12], 2.5).sec], [1, 600]);
+});
+test('pré-remplissage assisté : un cran d’aide en moins, bas de fourchette', () => {
+  const d = draftM('assist', [], [{ w: 20, r: 12 }, { w: 20, r: 12 }], [8, 12], 2.5);
+  assert.deepEqual([d.w, d.r], [17.5, 8]);
+});
+test('pré-remplissage reps seules : +1 rep, sans charge', () => {
+  const d = draftM('r', [], [{ w: 0, r: 10 }], [8, 12], 2.5);
+  assert.deepEqual([d.w, d.r], [0, 11]);
 });

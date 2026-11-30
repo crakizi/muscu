@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '@/components/screen-header';
 import { act, useSeance } from '@/data/bridge';
+import { Chrono } from '@/data/chrono';
 import { Rest } from '@/data/rest';
 import { ExerciseCard } from '@/screens/seance/exercise-card';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
@@ -63,12 +64,12 @@ function Live({ t, onFinished }: { t: Tokens; onFinished: (kcal: number) => void
   useKeepAwake(); // l'écran reste allumé pendant la séance
   const { vm } = useSeance(); const live = vm!.live!; const ins = useSafeAreaInsets();
   const [now, setNow] = useState(() => Date.now());
-  const [record, setRecord] = useState(false);
+  const [record, setRecord] = useState<string | null>(null); // message du record (1RM estimé pour poids × reps)
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(iv); }, []);
-  useEffect(() => { if (!record) return; const to = setTimeout(() => setRecord(false), 3500); return () => clearTimeout(to); }, [record]);
+  useEffect(() => { if (!record) return; const to = setTimeout(() => setRecord(null), 3500); return () => clearTimeout(to); }, [record]);
   const doneN = live.ex.filter(e => e.done).length;
-  const finish = () => Alert.alert('Terminer la séance ?', 'Les exercices sans série ne seront pas gardés.', [{ text: 'Continuer', style: 'cancel' }, { text: 'Terminer', onPress: () => { Rest.stop(); onFinished(Math.round(live.kcal?.net ?? 0)); act('finish'); } }]);
-  const cancel = () => Alert.alert('Abandonner la séance ?', 'Les séries notées seront supprimées.', [{ text: 'Non', style: 'cancel' }, { text: 'Oui, supprimer', style: 'destructive', onPress: () => { Rest.stop(); act('cancel'); } }]);
+  const finish = () => Alert.alert('Terminer la séance ?', 'Les exercices sans série ne seront pas gardés.', [{ text: 'Continuer', style: 'cancel' }, { text: 'Terminer', onPress: () => { Rest.stop(); Chrono.clear(); onFinished(Math.round(live.kcal?.net ?? 0)); act('finish'); } }]);
+  const cancel = () => Alert.alert('Abandonner la séance ?', 'Les séries notées seront supprimées.', [{ text: 'Non', style: 'cancel' }, { text: 'Oui, supprimer', style: 'destructive', onPress: () => { Rest.stop(); Chrono.clear(); act('cancel'); } }]);
   // calories de la séance (total seulement, choix de Vuthy le 29/11) : nettes par les séries + avec le métabolisme de repos
   const net = live.kcal ? Math.round(live.kcal.net) : null;
   const gross = live.kcal ? Math.round(live.kcal.net + live.kcal.bmrMin * Math.max(0, (now - live.start) / 60000)) : null;
@@ -84,7 +85,7 @@ function Live({ t, onFinished }: { t: Tokens; onFinished: (kcal: number) => void
           </Pressable>
         )}
         {/* la fourchette « Reps visées » fait partie de la clé : si on la change dans la fiche, kg / reps pré-remplis suivent le nouveau conseil */}
-        {live.ex.map((e, i) => <ExerciseCard key={`${live.id}-${i}-${e.id}-${e.rr.join('-')}`} ex={e} i={i} inc={vm!.inc} t={t} onRecord={() => setRecord(true)} />)}
+        {live.ex.map((e, i) => <ExerciseCard key={`${live.id}-${i}-${e.id}-${e.rr.join('-')}`} ex={e} i={i} wid={live.id} inc={vm!.inc} t={t} onRecord={mt => setRecord(mt === 'wr' ? '🏆 Nouveau record (1RM estimé) !' : '🏆 Nouveau record !')} />)}
         {/* toujours visible en bas de la séance (maquette « modifier la séance », option B, Vuthy 29/11) */}
         <Pressable onPress={() => router.push('/ajout-exercice')} style={[s.addEx, { borderColor: t.roles.soft }]} accessibilityRole="button">
           <Text style={[s.addExTxt, { color: t.accent }]}>+ Ajouter un exercice</Text>
@@ -92,7 +93,7 @@ function Live({ t, onFinished }: { t: Tokens; onFinished: (kcal: number) => void
         <Pressable onPress={finish} style={[s.finish, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.finishTxt, { color: t.onAction }]}>Terminer la séance</Text></Pressable>
         <Pressable onPress={cancel} accessibilityRole="button"><Text style={[s.cancel, { color: t.fn.err }]}>Abandonner</Text></Pressable>
       </ScrollView>
-      {record && <View style={[s.toast, { top: ins.top + 8, backgroundColor: t.text }]}><Text style={[s.toastTxt, { color: t.page }]}>🏆 Nouveau record (1RM estimé) !</Text></View>}
+      {record && <View style={[s.toast, { top: ins.top + 8, backgroundColor: t.text }]}><Text style={[s.toastTxt, { color: t.page }]}>{record}</Text></View>}
     </>
   );
 }

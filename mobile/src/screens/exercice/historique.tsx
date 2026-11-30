@@ -3,48 +3,51 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { call, type ExAt, useWebVersion } from '@/data/bridge';
-import { axisLabels, curve, exHistory, fmtHistDay, fmtKg, type HInfo, type HRaw } from '@/data/history';
+import { axisLabels, curve, exHistory, fmtHistDay, type HInfo, type HRaw } from '@/data/history';
+import { curveLabel, fmtSet, fmtShort, type Mt, recordNote, scoreUnit } from '@/data/measure';
 import { font, radius, space, type Tokens } from '@/theme';
 
 const ARROW = { 1: '▲', 0: '＝', [-1]: '▼' } as const;
 const SAID = { 1: 'mieux que la fois d’avant', 0: 'pareil que la fois d’avant', [-1]: 'moins bien que la fois d’avant' } as const;
-const r1 = (n: number) => Math.round(n * 10) / 10;
 
 // Onglet « Historique » de la fiche (option B, décidé avec Vuthy le 29/11) : carte Record, courbe du 1RM estimé
 // sur tout l'historique, puis toutes les séances de cet exercice (la variante a le sien), avec ▲ ＝ ▼ vs la fois d'avant.
+// Types de mesure (livraison 3b, 30/11) : record, courbe et séances suivent ce qu'on note (meilleur temps, reps, km…).
 export function HistoriqueView({ at, t, dark }: { at: ExAt; t: Tokens; dark: boolean }) {
   const v = useWebVersion();
   const [h, setH] = useState<HInfo | null>(null);
+  const [mt, setMt] = useState<Mt>('wr');
   useEffect(() => {
     let live = true;
-    call<HRaw[] | null>('exHist', at).then(r => { if (live) setH(exHistory(r || [])); }).catch(() => { if (live) setH(exHistory([])); });
+    call<{ mt: Mt; bw: number; rows: HRaw[] } | null>('exHist', at).then(r => { if (!live) return; setMt(r?.mt ?? 'wr'); setH(exHistory(r?.rows || [], r?.mt ?? 'wr', r?.bw ?? 75)); })
+      .catch(() => { if (live) setH(exHistory([])); });
     return () => { live = false; };
   }, [at, v]);
 
   if (!h) return <ActivityIndicator style={{ marginTop: space[6] }} />;
   if (!h.best) return <Text style={[s.empty, { color: t.muted }]}>Pas encore de séance pour cet exercice : ton historique commencera après ta première série.</Text>;
-  const b = h.best;
+  const b = h.best, note = recordNote(b.rm, mt);
   const gc = (g: 1 | 0 | -1) => g > 0 ? t.fn.ok : g < 0 ? t.fn.err : t.muted;
   return (
     <View style={{ gap: space[3] }}>
-      <View style={[s.rec, { backgroundColor: dark ? t.sunken : t.soft }]} accessible accessibilityLabel={`Record : ${fmtKg(b.w)} kilos fois ${b.r}, 1RM estimé ${fmtKg(r1(b.rm))} kilos, le ${fmtHistDay(b.date)}`}>
+      <View style={[s.rec, { backgroundColor: dark ? t.sunken : t.soft }]} accessible accessibilityLabel={`Record : ${fmtSet(b, mt)}${note ? ', ' + note : ''}, le ${fmtHistDay(b.date)}`}>
         <Text style={[s.small, { color: t.muted }]}>Record</Text>
-        <Text style={[s.recVal, { color: t.text }]}>{fmtKg(b.w)} kg × {b.r}</Text>
-        <Text style={[s.small, { color: t.muted }]}>1RM estimé {fmtKg(r1(b.rm))} kg · {fmtHistDay(b.date)}</Text>
+        <Text style={[s.recVal, { color: t.text }]}>{fmtSet(b, mt)}</Text>
+        <Text style={[s.small, { color: t.muted }]}>{note ? `${note} · ` : ''}{fmtHistDay(b.date)}</Text>
       </View>
 
       <View>
-        <Text style={[s.small, { color: t.muted }]}>1RM estimé · tout l’historique</Text>
-        <Curve pts={h.pts} t={t} />
+        <Text style={[s.small, { color: t.muted }]}>{curveLabel(mt)} · tout l’historique</Text>
+        <Curve pts={h.pts} mt={mt} t={t} />
       </View>
 
       <View>
         {h.rows.map((r, k) => (
           <View key={`${r.date}-${k}`} style={[s.row, { borderColor: t.line }, k === h.rows.length - 1 && { borderBottomWidth: 0 }]} accessible
-            accessibilityLabel={`${fmtHistDay(r.date)} : ${r.sets.map(x => `${fmtKg(x.w)} kilos fois ${x.r}`).join(', ')}${r.g != null ? `, ${SAID[r.g]}` : ''}`}>
+            accessibilityLabel={`${fmtHistDay(r.date)} : ${r.sets.map(x => fmtSet(x, mt)).join(', ')}${r.g != null ? `, ${SAID[r.g]}` : ''}`}>
             <Text style={[s.day, { color: t.text }]}>{fmtHistDay(r.date)}</Text>
             <Text style={[s.sets, { color: t.text }]}>
-              {r.sets.map(x => `${fmtKg(x.w)}×${x.r}`).join(' · ')}
+              {r.sets.map(x => fmtShort(x, mt)).join(' · ')}
               {r.g != null && <Text style={{ color: gc(r.g) }}>{'  '}{ARROW[r.g]}</Text>}
             </Text>
           </View>
@@ -54,8 +57,8 @@ export function HistoriqueView({ at, t, dark }: { at: ExAt; t: Tokens; dark: boo
   );
 }
 
-// courbe du 1RM estimé : le temps réel en abscisse, un point par séance, le dernier marqué
-function Curve({ pts, t }: { pts: HInfo['pts']; t: Tokens }) {
+// courbe (1RM estimé, ou meilleur temps / reps / km) : le temps réel en abscisse, un point par séance, le dernier marqué
+function Curve({ pts, mt, t }: { pts: HInfo['pts']; mt: Mt; t: Tokens }) {
   const [w, setW] = useState(0);
   const H = 110, c = curve(pts, w, H), ax = c ? axisLabels(c.t0, c.t1) : ['', ''];
   return (
@@ -68,7 +71,7 @@ function Curve({ pts, t }: { pts: HInfo['pts']; t: Tokens }) {
           </Svg>
           <View style={s.axis}>
             <Text style={[s.xs, { color: t.muted }]}>{ax[0]}</Text>
-            <Text style={[s.xs, { color: t.muted }]}>{fmtKg(r1(c.lo))} → {fmtKg(r1(c.hi))} kg</Text>
+            <Text style={[s.xs, { color: t.muted }]}>{scoreUnit(c.lo, mt)} → {scoreUnit(c.hi, mt)}</Text>
             <Text style={[s.xs, { color: t.muted }]}>{ax[1]}</Text>
           </View>
         </>

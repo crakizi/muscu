@@ -59,3 +59,15 @@ test('bas de la courbe : jours dans un même mois, sinon mois', () => {
   assert.deepEqual(axisLabels(D(2026, 5, 4), D(2026, 11, 29)), ['mai 2026', 'nov. 2026']);
   assert.deepEqual(axisLabels(D(2026, 11, 2), D(2026, 11, 2)), ['2 nov.', '']);
 });
+
+// types de mesure (livraison 3b, 30/11) : record et courbe au meilleur temps
+test('historique en durée : record = meilleur temps, courbe en secondes, ▲ vs la fois d’avant', () => {
+  const h = exHistory([{ date: 3, sets: [{ w: 0, r: 0, sec: 50 }] }, { date: 1, sets: [{ w: 0, r: 0, sec: 45 }, { w: 0, r: 0, sec: 30 }] }], 'time', 80);
+  assert.equal(h.best?.sec, 50); assert.equal(h.best?.rm, 50);
+  assert.deepEqual(h.pts.map(p => p.rm), [45, 50]);
+  assert.equal(h.rows[0].g, 1);
+});
+test('historique assisté : moins d’aide = meilleur record', () => {
+  const h = exHistory([{ date: 2, sets: [{ w: 10, r: 8 }] }, { date: 1, sets: [{ w: 20, r: 8 }] }], 'assist', 80);
+  assert.equal(h.best?.w, 10); assert.equal(h.rows[0].g, 1);
+});

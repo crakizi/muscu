@@ -2,22 +2,25 @@
 // record (meilleure série au 1RM estimé), courbe du 1RM estimé de chaque séance, chaque séance avec ▲ ＝ ▼ par rapport
 // à la fois d'avant (verdict du résumé de la séance fantôme). Mêmes règles que l'app web (dev/src/core.js exHistInfo).
 import { ghostSummary } from './ghost.ts';
+import { type Mt, setScore } from './measure.ts';
 
-export type HSet = { w: number; r: number };
+export type HSet = { w: number; r: number; sec?: number; km?: number };
 export type HRaw = { date: number; sets: HSet[] }; // une séance (séries de travail), plus récente d'abord
 export type HRow = HRaw & { g: 1 | 0 | -1 | null };
-export type HInfo = { best: { w: number; r: number; rm: number; date: number } | null; rows: HRow[]; pts: { date: number; rm: number }[] };
+export type HInfo = { best: (HSet & { rm: number; date: number }) | null; rows: HRow[]; pts: { date: number; rm: number }[] };
 
-const e1rm = (s: HSet) => s.w * (1 + s.r / 30); // Epley, comme Progrès
 
-export function exHistory(raw: HRaw[]): HInfo {
+// types de mesure (livraison 3b, 30/11) : record et courbe au « score » de la série (1RM estimé, force avec le poids du corps,
+// reps, temps, km) ; poids × reps inchangé
+export function exHistory(raw: HRaw[], mt: Mt = 'wr', bw = 75): HInfo {
+  const sc = (s: HSet) => setScore(s, mt, bw);
   let best: HInfo['best'] = null;
-  for (const x of raw) for (const s of x.sets) { const rm = e1rm(s); if (!best || rm > best.rm) best = { w: s.w, r: s.r, rm, date: x.date }; }
+  for (const x of raw) for (const s of x.sets) { const rm = sc(s); if (!best || rm > best.rm) best = { ...s, rm, date: x.date }; }
   const rows = raw.map((x, k): HRow => {
-    const g = raw[k + 1] ? ghostSummary(x.sets, raw[k + 1].sets) : null;
+    const g = raw[k + 1] ? ghostSummary(x.sets, raw[k + 1].sets, mt, bw) : null;
     return { ...x, g: g ? (g.verdict === 'up' ? 1 : g.verdict === 'down' ? -1 : 0) : null };
   });
-  const pts = raw.filter(x => x.sets.length).reverse().map(x => ({ date: x.date, rm: Math.max(...x.sets.map(e1rm)) }));
+  const pts = raw.filter(x => x.sets.length).reverse().map(x => ({ date: x.date, rm: Math.max(...x.sets.map(sc)) }));
   return { best, rows, pts };
 }
 

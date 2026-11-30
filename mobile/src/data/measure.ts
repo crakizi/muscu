@@ -141,3 +141,14 @@ export function sugPillM(s: MSug, mt: Mt): MPill {
   if (s.kind === 'keep') return { up: false, goal: top > 0 ? `Objectif +${kg(top)} × ${hi}` : `Objectif ${hi} reps`, why: `On garde ${same} et on fait +1 rep par série, jusqu'à ${hi} reps partout.` };
   return { up: false, goal: `Objectif ${lo}-${hi} reps`, why: `Première fois : commence au poids du corps ; ajoute du lest quand tu dépasses ${hi} reps.` };
 }
+
+// Pré-remplissage de la carte iPhone hors poids × reps (même ordre que exDraft du web) : la série d'avant de cette séance,
+// sinon le conseil, sinon la même série la dernière fois ; durée 30 s, distance 1 km en 10 min par défaut.
+export function draftM(mt: Mt, cur: MSet[], last: MSet[] | null, rr: [number, number], inc: number) {
+  const ws = cur.filter(isWorkSet), lastW = ws[ws.length - 1], gs = (last || []).filter(s => !s.wu)[ws.length], sg = sugM(mt, last, rr, inc), [lo, hi] = rr;
+  if (mt === 'time') return { w: 0, r: 0, sec: n(lastW?.sec) || sg.sec || n(gs?.sec) || 30, km: 0 };
+  if (mt === 'dist') return { w: 0, r: 0, km: n(lastW?.km) || n(gs?.km) || 1, sec: n(lastW?.sec) || n(gs?.sec) || 600 };
+  const w = mt === 'r' ? 0 : lastW ? n(lastW.w) : sg.w ?? (gs ? n(gs.w) : 0);
+  const r = lastW ? n(lastW.r) : sg.kind === 'up' ? lo : gs ? Math.min(Math.max(n(gs.r) + 1, lo), hi) : hi;
+  return { w, r, sec: 0, km: 0 };
+}
