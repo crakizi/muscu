@@ -2,6 +2,34 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 30/11/2026 — Bloc « Exercices », livraison 3b : types de mesure en séance (branche `sec/mobile`, non publié)
+- **Choix de Vuthy (maquettes du 30/11)** : option B, les champs de la carte changent selon « Ce que je note », avec un chrono dans la carte pour la durée.
+- **Fait (iPhone + web)** :
+  - reps seules (un champ), lesté « Lest +kg » (« +10 kg × 8 »), assisté « Aide −kg » (« Aide 20 kg × 8 »), distance km + min (« 2,5 km · 12:30 »), durée « Durée (s) » ;
+  - chrono : « ▶ Lancer le chrono » → compteur (vert et vibration une fois l'objectif passé) → « Arrêter et noter » (le repos démarre) ou « Annuler » ; « Noter 45 s sans chrono » ; le chrono continue quand on ouvre la fiche ;
+  - appliqué au catalogue (gainage = durée, pompes = reps seules, rameur = distance), à nos tractions et dips (lesté) et à leurs variantes (assistées = assisté, machine = poids × reps) ;
+  - « Dernière fois », ▲＝▼ et résumé, record, courbe de l'historique, charge conseillée (gainage : meilleur temps + 5 s ; assisté : un cran d'aide en moins), détail de séance et Progrès du web suivent le type ;
+  - fourchette « Reps visées » cachée pour la durée et la distance.
+  - Idée Hevy / Strong (minuteur dans la série), en mieux : rien à taper pendant un gainage, objectif affiché.
+- **Code** : `dev/src/measure.js` + `mobile/src/data/measure.ts` (mêmes cas `measure.cases.json`), `mtOf` (`program.js`, copie dans le pont), chrono iPhone `mobile/src/data/chrono.ts`.
+- **Tests** :
+  - `testmesure.py` 117/117 (module 66, moteur 21, écran 30) ;
+  - iPhone node 134/134, tsc et eslint propres ;
+  - non-régression web : saisie 12/12, historique 27/27, charge 29/29, perso 44/44, ajout 36/36, catalogue 30/30, muscu, variantes, refus, repos, disques OK ; scénarios 77/78 (échec connu « Copier hier »).
+- **Simulateur (clair + sombre)** : chrono 0:08 → 0:35 vert, survit à la fiche, « Arrêter et noter » → « 39 s » + repos, « Noter sans chrono », « Annuler » ; tractions « +5 kg × 8 » ; séance suivante : « Dernière fois 39 s · 39 s », « Objectif 44 s » ; fiche → Historique « Record 39 s », « Meilleur temps ».
+- **Pas encore** : les séries en durée / distance ne comptent pas dans les calories.
+- Captures `mobile/shots/19-types-de-mesure.png` (iPhone) et `19b-types-de-mesure-web.png`.
+- **Relecture finale** (relecteur neuf, verdict « oui, avec corrections » ; il a aussi rejoué le pont iPhone contre l'ancienne app web en ligne : OK). 8 corrections, chacune avec un test qui échouait avant :
+  - pompes (reps seules) au-dessus de la fourchette : pré-rempli à +1 rep au lieu de retomber au bas ;
+  - « Objectif aide 0 kg » → « Objectif sans aide » ;
+  - distance sans temps la fois d'avant : ＝ au lieu de ▼ ;
+  - le chrono suit l'exercice (avant : la place de la carte, il pouvait noter sur un autre exercice si on montait / retirait un exercice) ;
+  - anciennes séries notées en kg × reps sur un exercice devenu « durée » : affichées telles quelles, plus de « 0 s » ni « Objectif 5 s » ;
+  - résumé de la semaine envoyé au coach IA : « 45 s » au lieu de « 0kg×0 » ;
+  - légende de la courbe de Progrès selon le type ;
+  - les étirements chronométrés ne comptent plus dans la fatigue des muscles (défaut d'avant, rendu facile par la 3b).
+- **Noté pour plus tard** : poids du corps relu à chaque comparaison (lenteur possible avec beaucoup de données) ; durée vidée → bouton « Noter sans chrono » sans effet sur l'iPhone ; test automatique du pont contre l'ancienne app web.
+
 ## 30/11/2026 — Bloc « Exercices », livraison 3a : exercice perso (branche `sec/mobile`, non publié)
 - **Maquettes montrées avant de coder.** Choix de Vuthy :
   - carte de séance pour les autres mesures = B (champs adaptés + chrono pour la durée), pour la 3b ;

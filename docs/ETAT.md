@@ -45,7 +45,7 @@ Option B : même calcul (`suggestion()`, double progression, pré-remplissage in
 - **Reps visées** (précision de Vuthy, 29/11) : la pastille suit la fourchette de chaque exercice (`repRange`, `program.ranges`), ex. 8-12 et dernière fois 10×12·12·12 → « ▲ Objectif 12,5 kg × 8+ ». Réglable dans l'onglet « Exercice » de la fiche **iPhone** (ligne « Reps visées » sous « Repos », roue 6-8 / 6-10 / 8-10 / 8-12 / 10-15 / 12-20) et **web** (en séance et hors séance, avec « Repos »). En la changeant, le kg / reps pré-rempli suit le nouveau conseil.
 - **Aperçu de la séance** (option A, choix de Vuthy, 29/11) : sur « Choisis ta séance », « voir les exercices › » ouvre la liste des exercices (vignette, « 6-8 reps · repos 1:45 », « Commencer » en bas) ; un tap = la fiche **hors séance** (Exercice / Historique, Repos, Reps visées ; variantes seulement affichées, « Pas envie » caché). Pont : `exSheet` / `exHist` / `setRest` / `setRange` acceptent la place dans la séance ou l'identifiant de l'exercice ; `preview(nom)`. Route `apercu` (`mobile/src/screens/apercu/`).
 
-### Bloc « Exercices » (30/11) — livraisons 1 ✅ catalogue, 2 ✅ « Ajouter un exercice », 3a ✅ exercice perso sur `sec/mobile` (non publié) ; 3b, 4 et 5 à venir
+### Bloc « Exercices » (30/11) — livraisons 1 ✅ catalogue, 2 ✅ « Ajouter un exercice », 3a ✅ exercice perso, 3b ✅ types de mesure sur `sec/mobile` (non publié) ; 4 et 5 à venir
 Décidé avec Vuthy le 29-30/11 (spec `docs/superpowers/specs/2026-11-30-bloc-exercices-design.md`, plan `docs/superpowers/plans/2026-11-30-catalogue-exercices.md`). Ordre : 1 catalogue → 2 écran « Ajouter un exercice » (recherche, Muscle, matériel, Récents) → 3 exercice perso (« Ressemble à… ») → 4 « Modifier » la séance → 5 question de fin « Garder ces changements ? ».
 - **Livraison 1 (catalogue)** :
   - **768 exercices** de free-exercise-db (domaine public) ajoutés aux 44 nôtres ; les 108 doublons (photo déjà utilisée par nos exercices ou variantes) ne sont pas ajoutés, leur nom anglais sert à la recherche du nôtre (`EX_EN`).
@@ -79,7 +79,23 @@ Décidé avec Vuthy le 29-30/11 (spec `docs/superpowers/specs/2026-11-30-bloc-ex
   - Fiche : « Modifier l'exercice » (même exercice, l'historique suit) et « Supprimer » (confirmation ; retiré de la recherche, de « Pas envie », du générateur et des programmes ; l'historique garde le nom).
   - Le modèle peut être un exercice perso ou une variante : on remonte au vrai modèle (`likeRoot`, sans boucle).
   - Code : moteur `saveCustomEx` / `deleteCustomEx` / `customExForm` (`program.js`, copies dans le pont) ; proposition `exSuggest` (TS + JS, mêmes cas) ; iPhone `screens/exercice-perso`, `data/exmedia.ts` ; web `cxSheet` (`ui.js`).
-- **Livraison 3b (à venir)** : la carte de séance selon « Ce que je note » (option B choisie : champs adaptés + chrono pour la durée), appliquée aussi au catalogue (gainage = durée).
+- **Livraison 3b (types de mesure en séance, option B choisie par Vuthy le 30/11)**, iPhone + web :
+  - Les champs de la carte suivent « Ce que je note » de l'exercice :
+    - poids × reps : inchangé ;
+    - reps seules : un seul champ « Reps » ;
+    - lesté : « Lest +kg » × reps (« +10 kg × 8 », à 0 kg « 8 reps ») ;
+    - assisté : « Aide −kg » × reps (« Aide 20 kg × 8 ») ;
+    - distance : km + min (« 2,5 km · 12:30 ») ;
+    - durée : « Durée (s) » et un chrono dans la carte.
+  - **Chrono** : « ▶ Lancer le chrono » → gros compteur, vert et vibration quand l'objectif est passé → « Arrêter et noter » (le repos démarre) ou « Annuler » (rien n'est noté). « Noter 45 s sans chrono » reste possible. Le chrono continue si on ouvre la fiche. Idée Hevy / Strong (minuteur dans la série), en mieux : rien à taper.
+  - **S'applique aussi** au catalogue (gainage = durée, pompes = reps seules, rameur = distance…), à nos tractions et dips (lesté) et à leurs variantes (« Tractions assistées » = assisté, « Dips machine » = poids × reps).
+  - **Suit le type** : « Dernière fois », ▲ ＝ ▼ et le résumé (« durée +5 % »), le record, la courbe de l'historique (« Meilleur temps », « Force estimée »…), la charge conseillée (gainage : meilleur temps + 5 s ; assisté : un cran d'aide en moins ; lesté : un peu de lest en plus), le détail de séance et Progrès du web.
+  - Lesté / assisté sont comparés avec le poids du corps (dernière pesée) : moins d'aide = mieux.
+  - La fourchette « Reps visées » est cachée pour la durée et la distance.
+  - Code : règles `dev/src/measure.js` et `mobile/src/data/measure.ts` (mêmes cas, `measure.cases.json`) ; `mtOf` (`program.js`, copie dans le pont) ; chrono iPhone `mobile/src/data/chrono.ts`, web `S.chrono` ; tests `dev/testmesure.py`.
+  - Pas encore : les séries en durée / distance ne comptent pas dans les calories de la séance.
+  - Relecture finale : 8 corrections testées (pompes au-dessus de la fourchette, « sans aide », chrono qui suit l'exercice, anciennes séries kg × reps sur un exercice devenu durée, coach IA, légende de Progrès, étirements hors fatigue…). Tests : `testmesure.py` 130/130, iPhone 142/142.
+  - À demander à Vuthy : pour les tractions et les dips, la case devient « Lest +kg » (0 = poids du corps). S'il notait son poids du corps dedans, ses anciennes séries s'afficheraient « +80 kg ».
 - Relecture finale (30/11), corrigé :
   - exercices sans photo (3) : aucune image cassée ;
   - le web ne garde hors ligne que les photos bien reçues (`testsw.py`) ;
