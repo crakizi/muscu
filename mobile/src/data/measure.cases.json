@@ -1,0 +1,77 @@
+{
+  "_": "Cas communs au module de mesure iPhone (src/data/measure.ts) et web (dev/src/measure.js). Livraison 3b du bloc Exercices, 30/11. bw = poids du corps.",
+  "bw": 80,
+  "dur": [[45, "45 s"], [90, "1:30"], [750, "12:30"], [3725, "1:02:05"], [0, "0 s"], [59.6, "1:00"]],
+  "fmt": [
+    { "mt": "wr", "s": { "w": 80, "r": 8 }, "set": "80 kg × 8", "short": "80×8" },
+    { "mt": "wr", "s": { "w": 12.5, "r": 10 }, "set": "12,5 kg × 10", "short": "12,5×10" },
+    { "mt": "r", "s": { "w": 0, "r": 12 }, "set": "12 reps", "short": "12 reps" },
+    { "mt": "r", "s": { "w": 0, "r": 1 }, "set": "1 rep", "short": "1 rep" },
+    { "mt": "lest", "s": { "w": 10, "r": 8 }, "set": "+10 kg × 8", "short": "+10×8" },
+    { "mt": "lest", "s": { "w": 0, "r": 8 }, "set": "8 reps", "short": "8 reps" },
+    { "mt": "assist", "s": { "w": 20, "r": 8 }, "set": "Aide 20 kg × 8", "short": "−20×8" },
+    { "mt": "assist", "s": { "w": 0, "r": 6 }, "set": "6 reps", "short": "6 reps" },
+    { "mt": "time", "s": { "w": 0, "r": 0, "sec": 45 }, "set": "45 s", "short": "45 s" },
+    { "mt": "time", "s": { "w": 0, "r": 0, "sec": 90 }, "set": "1:30", "short": "1:30" },
+    { "mt": "dist", "s": { "w": 0, "r": 0, "km": 2.5, "sec": 750 }, "set": "2,5 km · 12:30", "short": "2,5 km" },
+    { "mt": "dist", "s": { "w": 0, "r": 0, "km": 5 }, "set": "5 km", "short": "5 km" }
+  ],
+  "cmp": [
+    { "why": "poids × reps : même charge, une rep de plus = ▲", "mt": "wr", "cur": { "w": 80, "r": 9 }, "prev": { "w": 80, "r": 8 }, "g": 1 },
+    { "why": "poids × reps : plus lourd mais force à ± 1 % = ＝", "mt": "wr", "cur": { "w": 82.5, "r": 7 }, "prev": { "w": 80, "r": 8 }, "g": 0 },
+    { "why": "assisté : moins d'aide, mêmes reps = ▲", "mt": "assist", "cur": { "w": 15, "r": 8 }, "prev": { "w": 20, "r": 8 }, "g": 1 },
+    { "why": "assisté : plus d'aide, mêmes reps = ▼", "mt": "assist", "cur": { "w": 25, "r": 8 }, "prev": { "w": 20, "r": 8 }, "g": -1 },
+    { "why": "assisté : sans aide contre 5 kg d'aide = ▲", "mt": "assist", "cur": { "w": 0, "r": 8 }, "prev": { "w": 5, "r": 8 }, "g": 1 },
+    { "why": "lesté : +10 × 5 contre +5 × 10 à 80 kg de corps = ▼", "mt": "lest", "cur": { "w": 10, "r": 5 }, "prev": { "w": 5, "r": 10 }, "g": -1 },
+    { "why": "lesté : poids du corps, 10 reps contre 8 = ▲", "mt": "lest", "cur": { "w": 0, "r": 10 }, "prev": { "w": 0, "r": 8 }, "g": 1 },
+    { "why": "reps seules : 10 contre 12 = ▼", "mt": "r", "cur": { "w": 0, "r": 10 }, "prev": { "w": 0, "r": 12 }, "g": -1 },
+    { "why": "durée : 50 s contre 45 s = ▲", "mt": "time", "cur": { "w": 0, "r": 0, "sec": 50 }, "prev": { "w": 0, "r": 0, "sec": 45 }, "g": 1 },
+    { "why": "durée : pareil = ＝", "mt": "time", "cur": { "w": 0, "r": 0, "sec": 45 }, "prev": { "w": 0, "r": 0, "sec": 45 }, "g": 0 },
+    { "why": "distance : même distance plus vite = ▲", "mt": "dist", "cur": { "w": 0, "r": 0, "km": 2.5, "sec": 700 }, "prev": { "w": 0, "r": 0, "km": 2.5, "sec": 750 }, "g": 1 },
+    { "why": "distance : plus loin (même plus lentement) = ▲", "mt": "dist", "cur": { "w": 0, "r": 0, "km": 3, "sec": 900 }, "prev": { "w": 0, "r": 0, "km": 2.5, "sec": 750 }, "g": 1 },
+    { "why": "pas de série la dernière fois = rien", "mt": "time", "cur": { "w": 0, "r": 0, "sec": 45 }, "prev": null, "g": null }
+  ],
+  "score": [
+    { "mt": "wr", "s": { "w": 80, "r": 8 }, "v": 101.333, "unit": "101,3 kg", "note": "1RM estimé 101,3 kg" },
+    { "mt": "lest", "s": { "w": 10, "r": 8 }, "v": 114, "unit": "114 kg", "note": "Force estimée 114 kg (avec ton poids)" },
+    { "mt": "assist", "s": { "w": 20, "r": 8 }, "v": 76, "unit": "76 kg", "note": "Force estimée 76 kg (avec ton poids)" },
+    { "mt": "r", "s": { "w": 0, "r": 12 }, "v": 12, "unit": "12 reps", "note": "" },
+    { "mt": "time", "s": { "w": 0, "r": 0, "sec": 45 }, "v": 45, "unit": "45 s", "note": "" },
+    { "mt": "dist", "s": { "w": 0, "r": 0, "km": 2.5, "sec": 750 }, "v": 2.5, "unit": "2,5 km", "note": "" }
+  ],
+  "labels": { "wr": "1RM estimé", "lest": "Force estimée", "assist": "Force estimée", "r": "Meilleure série", "time": "Meilleur temps", "dist": "Plus longue distance" },
+  "volLabels": { "wr": "volume", "lest": "volume", "assist": "volume", "r": "reps", "time": "durée", "dist": "distance" },
+  "work": [
+    { "why": "série chronométrée = série de travail", "s": { "w": 0, "r": 0, "sec": 40 }, "ok": true },
+    { "why": "distance = série de travail", "s": { "w": 0, "r": 0, "km": 1.5, "sec": 600 }, "ok": true },
+    { "why": "série vide = non", "s": { "w": 0, "r": 0 }, "ok": false },
+    { "why": "échauffement chronométré = non", "s": { "w": 0, "r": 0, "sec": 40, "wu": true }, "ok": false },
+    { "why": "poids × reps = oui", "s": { "w": 80, "r": 8 }, "ok": true }
+  ],
+  "vol": [
+    { "mt": "time", "sets": [{ "w": 0, "r": 0, "sec": 40 }, { "w": 0, "r": 0, "sec": 45 }], "v": 85 },
+    { "mt": "assist", "sets": [{ "w": 20, "r": 10 }], "v": 600 },
+    { "mt": "r", "sets": [{ "w": 0, "r": 10 }, { "w": 0, "r": 12 }], "v": 22 },
+    { "mt": "wr", "sets": [{ "w": 80, "r": 8 }, { "w": 80, "r": 6 }], "v": 1120 }
+  ],
+  "sug": [
+    { "why": "reps seules : toutes au haut de la fourchette = ▲", "mt": "r", "last": [{ "w": 0, "r": 12 }, { "w": 0, "r": 13 }], "rr": [8, 12], "inc": 2.5, "kind": "up", "up": true, "goal": "▲ Objectif 12+ reps", "w": null, "sec": null, "km": null },
+    { "why": "reps seules : une série sous le bas", "mt": "r", "last": [{ "w": 0, "r": 12 }, { "w": 0, "r": 7 }], "rr": [8, 12], "inc": 2.5, "kind": "under", "up": false, "goal": "Objectif 8-12 reps", "w": null, "sec": null, "km": null },
+    { "why": "reps seules : dans la fourchette", "mt": "r", "last": [{ "w": 0, "r": 10 }, { "w": 0, "r": 9 }], "rr": [8, 12], "inc": 2.5, "kind": "keep", "up": false, "goal": "Objectif 12 reps", "w": null, "sec": null, "km": null },
+    { "why": "reps seules : première fois", "mt": "r", "last": null, "rr": [8, 12], "inc": 2.5, "kind": "first", "up": false, "goal": "Objectif 8-12 reps", "w": null, "sec": null, "km": null },
+    { "why": "lesté : poids du corps au haut = ▲ +2,5 kg", "mt": "lest", "last": [{ "w": 0, "r": 12 }, { "w": 0, "r": 12 }], "rr": [8, 12], "inc": 2.5, "kind": "up", "up": true, "goal": "▲ Objectif +2,5 kg × 8+", "w": 2.5, "sec": null, "km": null },
+    { "why": "lesté : on garde le lest", "mt": "lest", "last": [{ "w": 10, "r": 9 }], "rr": [8, 12], "inc": 2.5, "kind": "keep", "up": false, "goal": "Objectif +10 kg × 12", "w": 10, "sec": null, "km": null },
+    { "why": "lesté : sous le bas au poids du corps", "mt": "lest", "last": [{ "w": 0, "r": 6 }], "rr": [8, 12], "inc": 2.5, "kind": "under", "up": false, "goal": "Objectif 8-12 reps", "w": 0, "sec": null, "km": null },
+    { "why": "lesté : première fois", "mt": "lest", "last": null, "rr": [8, 12], "inc": 2.5, "kind": "first", "up": false, "goal": "Objectif 8-12 reps", "w": null, "sec": null, "km": null },
+    { "why": "assisté : au haut avec 20 kg d'aide = ▲ un cran d'aide en moins", "mt": "assist", "last": [{ "w": 20, "r": 12 }, { "w": 20, "r": 12 }, { "w": 25, "r": 12 }], "rr": [8, 12], "inc": 2.5, "kind": "up", "up": true, "goal": "▲ Objectif aide 17,5 kg × 8+", "w": 17.5, "sec": null, "km": null },
+    { "why": "assisté : le dernier cran d'aide enlevé = sans aide", "mt": "assist", "last": [{ "w": 2.5, "r": 12 }], "rr": [8, 12], "inc": 2.5, "kind": "up", "up": true, "goal": "▲ Objectif sans aide × 8+", "w": 0, "sec": null, "km": null },
+    { "why": "assisté : sous le bas", "mt": "assist", "last": [{ "w": 20, "r": 6 }], "rr": [8, 12], "inc": 2.5, "kind": "under", "up": false, "goal": "Objectif aide 20 kg × 8-12", "w": 20, "sec": null, "km": null },
+    { "why": "assisté : dans la fourchette", "mt": "assist", "last": [{ "w": 20, "r": 10 }], "rr": [8, 12], "inc": 2.5, "kind": "keep", "up": false, "goal": "Objectif aide 20 kg × 12", "w": 20, "sec": null, "km": null },
+    { "why": "assisté : première fois", "mt": "assist", "last": null, "rr": [8, 12], "inc": 2.5, "kind": "first", "up": false, "goal": "Trouve l'aide pour 8-12 reps", "w": null, "sec": null, "km": null },
+    { "why": "durée : première fois", "mt": "time", "last": null, "rr": [8, 12], "inc": 2.5, "kind": "first", "up": false, "goal": "Tiens le plus longtemps possible", "w": null, "sec": null, "km": null },
+    { "why": "durée : meilleur temps + 5 s", "mt": "time", "last": [{ "w": 0, "r": 0, "sec": 40 }, { "w": 0, "r": 0, "sec": 45 }, { "w": 0, "r": 0, "sec": 30 }], "rr": [8, 12], "inc": 2.5, "kind": "keep", "up": false, "goal": "Objectif 50 s", "w": null, "sec": 50, "km": null },
+    { "why": "durée : objectif au-delà d'une minute en m:ss", "mt": "time", "last": [{ "w": 0, "r": 0, "sec": 58 }], "rr": [8, 12], "inc": 2.5, "kind": "keep", "up": false, "goal": "Objectif 1:03", "w": null, "sec": 63, "km": null },
+    { "why": "distance : même distance, plus vite que le meilleur temps", "mt": "dist", "last": [{ "w": 0, "r": 0, "km": 2.5, "sec": 780 }, { "w": 0, "r": 0, "km": 2.5, "sec": 750 }], "rr": [8, 12], "inc": 2.5, "kind": "keep", "up": false, "goal": "Objectif 2,5 km en moins de 12:30", "w": null, "sec": 750, "km": 2.5 },
+    { "why": "distance : première fois", "mt": "dist", "last": null, "rr": [8, 12], "inc": 2.5, "kind": "first", "up": false, "goal": "Note ta distance et ton temps", "w": null, "sec": null, "km": null }
+  ]
+}
