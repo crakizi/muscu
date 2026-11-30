@@ -1,0 +1,37 @@
+{
+  "_": "Cas de test communs à la recherche d'exercices iPhone (src/data/exsearch.ts) et web (dev/src/exsearch.js). Livraison 2 du bloc Exercices, 30/11.",
+  "items": [
+    { "id": "lat_raise_db", "name": "Élévation latérale haltères", "en": ["Side Lateral Raise"], "syn": [], "prim": ["delt_lat"], "eq": "halteres", "img": null, "anim": true, "kind": "muscu", "mine": true },
+    { "id": "lat_raise_cable", "name": "Élévation latérale unilatérale – poulie basse (cuff)", "en": ["Cable Seated Lateral Raise"], "syn": [], "prim": ["delt_lat"], "eq": "poulie", "img": null, "anim": true, "kind": "muscu", "mine": true },
+    { "id": "f_Front_Cable_Raise", "name": "Élévation frontale à la poulie", "en": ["Front Cable Raise"], "syn": [], "prim": ["delt_ant"], "eq": "poulie", "img": null, "anim": false, "kind": "muscu", "mine": false },
+    { "id": "tri_push_uni", "name": "Extension triceps unilatérale vers le bas – poulie haute", "en": ["Triceps Pushdown"], "syn": [], "prim": ["triceps_latmed"], "eq": "poulie", "img": null, "anim": true, "kind": "muscu", "mine": true },
+    { "id": "tri_oh_cable", "name": "Extension triceps au-dessus de la tête – dos à la poulie haute", "en": ["Cable Rope Overhead Triceps Extension"], "syn": [], "prim": ["triceps_long"], "eq": "poulie", "img": null, "anim": true, "kind": "muscu", "mine": true },
+    { "id": "f_Barbell_Curl", "name": "Curl barre", "en": ["Barbell Curl"], "syn": [], "prim": ["biceps_long", "biceps_short"], "eq": "barre", "img": null, "anim": false, "kind": "muscu", "mine": false },
+    { "id": "f_Crunches", "name": "Crunch au sol", "en": ["Crunches"], "syn": [], "prim": ["abs"], "eq": "corps", "img": null, "anim": false, "kind": "muscu", "mine": false },
+    { "id": "hammer_rope", "name": "Curl marteau à la corde", "en": ["Cable Hammer Curls - Rope Attachment"], "syn": [], "prim": ["brachialis", "brachioradialis"], "eq": "poulie", "img": null, "anim": true, "kind": "muscu", "mine": true },
+    { "id": "rdl", "name": "Soulevé de terre roumain", "en": ["Romanian Deadlift"], "syn": [], "prim": ["hamstrings", "glutes_max"], "eq": "barre", "img": null, "anim": true, "kind": "muscu", "mine": true },
+    { "id": "f_Hamstring_Stretch", "name": "Étirement des ischios", "en": ["Hamstring Stretch"], "syn": [], "prim": ["hamstrings"], "eq": "corps", "img": null, "anim": false, "kind": "etirement", "mine": false },
+    { "id": "f_Seated_Band_Hamstring_Curl", "name": "Leg curl assis à l'élastique", "en": ["Seated Band Hamstring Curl"], "syn": [], "prim": ["hamstrings"], "eq": "autre", "img": null, "anim": false, "kind": "muscu", "mine": false }
+  ],
+  "stats": { "lat_raise_cable": { "n": 5, "last": 1000 }, "hammer_rope": { "n": 2, "last": 3000 }, "f_Barbell_Curl": { "n": 1, "last": 2000 } },
+  "cases": [
+    { "why": "français exact ; le plus utilisé d'abord", "f": { "q": "élévation latérale", "eq": null, "mus": null, "tab": "recent" }, "ids": ["lat_raise_cable", "lat_raise_db"] },
+    { "why": "anglais (nom de la base ou du doublon)", "f": { "q": "lat raise", "eq": null, "mus": null, "tab": "recent" }, "ids": ["lat_raise_cable", "lat_raise_db"] },
+    { "why": "faute de frappe tolérée (2 lettres dès 8)", "f": { "q": "elevaton laterale", "eq": null, "mus": null, "tab": "recent" }, "ids": ["lat_raise_cable", "lat_raise_db"] },
+    { "why": "lettres inversées tolérées (1 dès 4) ; nom le plus court d'abord", "f": { "q": "tricpes", "eq": null, "mus": null, "tab": "recent" }, "ids": ["tri_push_uni", "tri_oh_cable"] },
+    { "why": "« curl » ne fait pas remonter « crunch » ni « cuff »", "f": { "q": "curl", "eq": null, "mus": null, "tab": "recent" }, "ids": ["hammer_rope", "f_Barbell_Curl", "f_Seated_Band_Hamstring_Curl"] },
+    { "why": "abréviation", "f": { "q": "rdl", "eq": null, "mus": null, "tab": "recent" }, "ids": ["rdl"] },
+    { "why": "nom anglais d'un de nos exercices", "f": { "q": "pushdown", "eq": null, "mus": null, "tab": "recent" }, "ids": ["tri_push_uni"] },
+    { "why": "nom du muscle ; nos exercices, puis muscu, puis étirements", "f": { "q": "ischios", "eq": null, "mus": null, "tab": "recent" }, "ids": ["rdl", "f_Seated_Band_Hamstring_Curl", "f_Hamstring_Stretch"] },
+    { "why": "mots vides ignorés", "f": { "q": "curl à la corde", "eq": null, "mus": null, "tab": "recent" }, "ids": ["hammer_rope"] },
+    { "why": "pastille Poulie seule : plus utilisés, puis les nôtres, puis alphabétique", "f": { "q": "", "eq": "poulie", "mus": null, "tab": "recent" }, "ids": ["lat_raise_cable", "hammer_rope", "tri_oh_cable", "tri_push_uni", "f_Front_Cable_Raise"] },
+    { "why": "Épaules + Poulie", "f": { "q": "", "eq": "poulie", "mus": ["delt_ant", "delt_lat", "delt_post", "rot_cuff"], "tab": "recent" }, "ids": ["lat_raise_cable", "f_Front_Cable_Raise"] },
+    { "why": "filtre sans résultat", "f": { "q": "", "eq": "machine", "mus": ["abs", "obliques"], "tab": "recent" }, "ids": [] },
+    { "why": "Récents : dernière utilisation d'abord", "f": { "q": "", "eq": null, "mus": null, "tab": "recent" }, "ids": ["hammer_rope", "f_Barbell_Curl", "lat_raise_cable"] },
+    { "why": "Plus utilisés", "f": { "q": "", "eq": null, "mus": null, "tab": "top" }, "ids": ["lat_raise_cable", "hammer_rope", "f_Barbell_Curl"] },
+    { "why": "Tous : alphabétique (sans accents)", "f": { "q": "", "eq": null, "mus": null, "tab": "all" }, "ids": ["f_Crunches", "f_Barbell_Curl", "hammer_rope", "f_Front_Cable_Raise", "lat_raise_db", "lat_raise_cable", "f_Hamstring_Stretch", "tri_oh_cable", "tri_push_uni", "f_Seated_Band_Hamstring_Curl", "rdl"] }
+  ],
+  "noStats": [
+    { "why": "Récents sans historique : liste vide (l'écran affiche une phrase d'aide)", "f": { "q": "", "eq": null, "mus": null, "tab": "recent" }, "ids": [] }
+  ]
+}

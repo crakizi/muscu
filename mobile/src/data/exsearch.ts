@@ -1,0 +1,103 @@
+// Recherche d'exercices (bloc « Exercices », livraison 2, maquette recherche décidée avec Vuthy le 29/11).
+// Idées : Strong / JEFIT (la recherche bute sur les noms qui varient → anglais + synonymes), StrengthLog (fautes tolérées),
+// Hevy (récents en premier). Même logique et mêmes cas de test que l'app web : dev/src/exsearch.js (exsearch.cases.json).
+export type Eq = 'poulie' | 'halteres' | 'machine' | 'barre' | 'corps' | 'autre';
+export type PickItem = { id: string; name: string; sub?: string; en: string[]; syn: string[]; prim: string[]; eq: Eq; img: string | null; anim: boolean; kind: string; mine: boolean };
+export type Stats = Record<string, { n: number; last: number }>;
+export type Filter = { q: string; eq: Eq | null; mus: string[] | null; tab: 'recent' | 'top' | 'all' };
+
+// groupe de volume de chaque muscle (MUSCLES[m][1] de dev/src/data.js) : sert à chercher par muscle et aux parties précises
+export const MUSCLE_GROUP: Record<string, string> = {
+  delt_ant: 'Épaules avant', delt_lat: 'Épaules latérales', delt_post: 'Épaules arrière', rot_cuff: 'Coiffe des rotateurs',
+  pec_up: 'Pectoraux', pec_mid: 'Pectoraux', biceps_long: 'Biceps', biceps_short: 'Biceps', brachialis: 'Biceps',
+  brachioradialis: 'Avant-bras', forearm: 'Avant-bras', triceps_long: 'Triceps', triceps_latmed: 'Triceps',
+  lats: 'Dos – largeur', teres: 'Dos – largeur', traps_up: 'Trapèzes', traps_mid: 'Dos – épaisseur', traps_low: 'Dos – épaisseur',
+  erectors: 'Lombaires', abs: 'Abdos', obliques: 'Abdos', glutes_max: 'Fessiers', glutes_med: 'Fessiers', quads: 'Quadriceps',
+  hamstrings: 'Ischios', adductors: 'Adducteurs', calves: 'Mollets',
+};
+// partie précise (toucher le corps) → muscles
+export const PARTS: Record<string, string[]> = Object.entries(MUSCLE_GROUP).reduce((o, [m, g]) => { (o[g] = o[g] || []).push(m); return o; }, {} as Record<string, string[]>);
+// les 7 noms de la feuille « Muscle » (un nom = le groupe entier)
+export const GROUPS: { key: string; label: string; muscles: string[] }[] = [
+  { key: 'pecs', label: 'Pecs', muscles: ['pec_up', 'pec_mid'] },
+  { key: 'dos', label: 'Dos', muscles: ['lats', 'teres', 'traps_up', 'traps_mid', 'traps_low', 'erectors'] },
+  { key: 'epaules', label: 'Épaules', muscles: ['delt_ant', 'delt_lat', 'delt_post', 'rot_cuff'] },
+  { key: 'biceps', label: 'Biceps', muscles: ['biceps_long', 'biceps_short', 'brachialis', 'brachioradialis', 'forearm'] },
+  { key: 'triceps', label: 'Triceps', muscles: ['triceps_long', 'triceps_latmed'] },
+  { key: 'jambes', label: 'Jambes', muscles: ['quads', 'hamstrings', 'glutes_max', 'glutes_med', 'adductors', 'calves'] },
+  { key: 'abdos', label: 'Abdos', muscles: ['abs', 'obliques'] },
+];
+export const EQ_PILLS: { key: Eq | null; label: string }[] = [
+  { key: null, label: 'Tout' }, { key: 'poulie', label: 'Poulie' }, { key: 'halteres', label: 'Haltères' },
+  { key: 'machine', label: 'Machine' }, { key: 'barre', label: 'Barre' }, { key: 'corps', label: 'Poids du corps' },
+];
+
+export const exNorm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const STOP = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'l', 'a', 'au', 'aux', 'et', 'en', 'sur', 'avec', 'd', 'the', 'with', 'on']);
+// abréviations et mots français ↔ anglais (une entrée = d'autres façons de dire ce mot ; une phrase doit correspondre en entier)
+const SYN: Record<string, string[]> = {
+  rdl: ['souleve terre roumain', 'romanian deadlift'], sdt: ['souleve terre', 'deadlift'], dc: ['developpe couche', 'bench press'],
+  ohp: ['developpe militaire', 'overhead press'], traction: ['pull up', 'pullups', 'chin up'], tractions: ['pull up', 'pullups', 'chin up'],
+  pompe: ['push up', 'pushups'], pompes: ['push up', 'pushups'], gainage: ['planche', 'plank'], planche: ['gainage', 'plank'],
+  pulldown: ['tirage vertical'], tirage: ['row', 'pulldown'], rowing: ['row'], ecarte: ['fly', 'flye', 'flyes'], fly: ['ecarte'],
+  developpe: ['press'], press: ['developpe'], elevation: ['raise'], raise: ['elevation'], souleve: ['deadlift'], deadlift: ['souleve terre'],
+  fente: ['lunge'], fentes: ['lunge'], lunge: ['fente'], mollets: ['calf'], mollet: ['calf'], calf: ['mollets'], abdos: ['crunch', 'abs'],
+  haltere: ['dumbbell'], halteres: ['dumbbell'], dumbbell: ['haltere'], poulie: ['cable'], cable: ['poulie'], barre: ['barbell'], barbell: ['barre'],
+  epaules: ['shoulder'], epaule: ['shoulder'], shoulder: ['epaule'], pecs: ['pectoraux', 'chest'], chest: ['pectoraux'], dos: ['back'],
+  jambes: ['leg'], fessiers: ['glute'], fessier: ['glute'], glute: ['fessier'], glutes: ['fessier'], ischios: ['hamstring'], hamstring: ['ischios'],
+  quadriceps: ['quad'], quads: ['quadriceps'], biceps: ['curl'], triceps: ['extension triceps', 'pushdown'],
+};
+
+// distance de Damerau-Levenshtein (lettres inversées = 1 faute)
+function dl(a: string, b: string): number {
+  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    const c = a[i - 1] === b[j - 1] ? 0 : 1;
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+// un mot tapé contre les mots de l'exercice : 2 = début de mot exact, 1 = avec une faute tolérée, 0 = non
+function wordScore(w: string, toks: string[]): number {
+  if (toks.some(t => t.startsWith(w))) return 2;
+  if (w.length < 4) return 0;
+  const tol = w.length >= 8 ? 2 : 1;
+  return toks.some(t => [w.length - 1, w.length, w.length + 1].some(k => k > 0 && k <= t.length && dl(w, t.slice(0, k)) <= tol)) ? 1 : 0;
+}
+function queryScore(words: string[], toks: string[]): number {
+  let total = 0;
+  for (const w of words) {
+    let best = wordScore(w, toks);
+    if (best < 2) for (const ph of SYN[w] || []) if (ph.split(' ').every(p => toks.some(t => t.startsWith(p)))) { best = 2; break; }
+    if (!best) return 0;
+    total += best;
+  }
+  return total;
+}
+const tokensOf = (x: PickItem) => exNorm([x.name, x.sub || '', ...x.en, ...x.syn, ...x.prim.map(m => MUSCLE_GROUP[m] || '')].join(' ')).split(' ').filter(Boolean);
+const kindRank = (k: string) => (k === 'muscu' ? 0 : 1);
+
+// sans texte ni filtre : l'onglet (Récents = déjà faits, du plus récent ; Plus utilisés ; Tous = alphabétique) ;
+// sinon recherche sur tout : mots exacts d'abord, puis les plus utilisés, les nôtres, la muscu, le nom le plus court
+export function exSearch(items: PickItem[], f: Filter, stats: Stats): PickItem[] {
+  const words = exNorm(f.q).split(' ').filter(w => w && !STOP.has(w));
+  const mus = f.mus && f.mus.length ? new Set(f.mus) : null;
+  const n = (x: PickItem) => stats[x.id]?.n || 0;
+  const alpha = (a: PickItem, b: PickItem) => { const p = exNorm(a.name), q = exNorm(b.name); return p < q ? -1 : p > q ? 1 : 0; };
+  if (!words.length && !f.eq && !mus) {
+    if (f.tab === 'all') return items.slice().sort(alpha);
+    const used = items.filter(x => stats[x.id]);
+    return f.tab === 'top' ? used.sort((a, b) => n(b) - n(a) || alpha(a, b)) : used.sort((a, b) => stats[b.id].last - stats[a.id].last);
+  }
+  const scored: { x: PickItem; s: number }[] = [];
+  for (const x of items) {
+    if (f.eq && x.eq !== f.eq) continue;
+    if (mus && !x.prim.some(m => mus.has(m))) continue;
+    const s = words.length ? queryScore(words, tokensOf(x)) : 1;
+    if (s) scored.push({ x, s });
+  }
+  return scored.sort((a, b) => b.s - a.s || n(b.x) - n(a.x) || Number(b.x.mine) - Number(a.x.mine) || kindRank(a.x.kind) - kindRank(b.x.kind)
+    || (words.length ? a.x.name.length - b.x.name.length : 0) || alpha(a.x, b.x)).map(o => o.x);
+}
