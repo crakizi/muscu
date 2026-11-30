@@ -1,0 +1,101 @@
+// ===================== RECHERCHE D'EXERCICES (bloc « Exercices », livraison 2, 30/11) =====================
+// Même logique et mêmes cas de test que l'app iPhone (mobile/src/data/exsearch.ts, exsearch.cases.json, testexsearch.py).
+// Idées : Strong / JEFIT (noms qui varient → anglais + synonymes), StrengthLog (fautes tolérées), Hevy (récents en premier).
+const EX_PARTS = Object.entries(MUSCLES).reduce((o, [m, v]) => { (o[v[1]] = o[v[1]] || []).push(m); return o; }, {});
+const EX_GROUPS = [
+  { key: "pecs", label: "Pecs", muscles: ["pec_up", "pec_mid"] },
+  { key: "dos", label: "Dos", muscles: ["lats", "teres", "traps_up", "traps_mid", "traps_low", "erectors"] },
+  { key: "epaules", label: "Épaules", muscles: ["delt_ant", "delt_lat", "delt_post", "rot_cuff"] },
+  { key: "biceps", label: "Biceps", muscles: ["biceps_long", "biceps_short", "brachialis", "brachioradialis", "forearm"] },
+  { key: "triceps", label: "Triceps", muscles: ["triceps_long", "triceps_latmed"] },
+  { key: "jambes", label: "Jambes", muscles: ["quads", "hamstrings", "glutes_max", "glutes_med", "adductors", "calves"] },
+  { key: "abdos", label: "Abdos", muscles: ["abs", "obliques"] },
+];
+const EX_EQ_PILLS = [[null, "Tout"], ["poulie", "Poulie"], ["halteres", "Haltères"], ["machine", "Machine"], ["barre", "Barre"], ["corps", "Poids du corps"]];
+const exNorm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const EX_STOP = new Set(["de", "du", "des", "la", "le", "les", "l", "a", "au", "aux", "et", "en", "sur", "avec", "d", "the", "with", "on"]);
+const EX_SYN = {
+  rdl: ["souleve terre roumain", "romanian deadlift"], sdt: ["souleve terre", "deadlift"], dc: ["developpe couche", "bench press"],
+  ohp: ["developpe militaire", "overhead press"], traction: ["pull up", "pullups", "chin up"], tractions: ["pull up", "pullups", "chin up"],
+  pompe: ["push up", "pushups"], pompes: ["push up", "pushups"], gainage: ["planche", "plank"], planche: ["gainage", "plank"],
+  pulldown: ["tirage vertical"], tirage: ["row", "pulldown"], rowing: ["row"], ecarte: ["fly", "flye", "flyes"], fly: ["ecarte"],
+  developpe: ["press"], press: ["developpe"], elevation: ["raise"], raise: ["elevation"], souleve: ["deadlift"], deadlift: ["souleve terre"],
+  fente: ["lunge"], fentes: ["lunge"], lunge: ["fente"], mollets: ["calf"], mollet: ["calf"], calf: ["mollets"], abdos: ["crunch", "abs"],
+  haltere: ["dumbbell"], halteres: ["dumbbell"], dumbbell: ["haltere"], poulie: ["cable"], cable: ["poulie"], barre: ["barbell"], barbell: ["barre"],
+  epaules: ["shoulder"], epaule: ["shoulder"], shoulder: ["epaule"], pecs: ["pectoraux", "chest"], chest: ["pectoraux"], dos: ["back"],
+  jambes: ["leg"], fessiers: ["glute"], fessier: ["glute"], glute: ["fessier"], glutes: ["fessier"], ischios: ["hamstring"], hamstring: ["ischios"],
+  quadriceps: ["quad"], quads: ["quadriceps"], triceps: ["extension triceps", "pushdown"],
+};
+function exDL(a, b) { // Damerau-Levenshtein : lettres inversées = 1 faute
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i].concat(Array(b.length).fill(0)));
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+function exWordScore(w, toks) { // 2 = début de mot exact, 1 = une faute tolérée (1 lettre dès 4, 2 dès 8), 0 = non
+  if (toks.some(t => t.startsWith(w))) return 2;
+  if (w.length < 4) return 0;
+  const tol = w.length >= 8 ? 2 : 1;
+  // la 1re lettre doit être bonne (les fautes de frappe sont presque toujours après) : beaucoup plus rapide sur 900 exercices
+  return toks.some(t => t[0] === w[0] && [w.length - 1, w.length, w.length + 1].some(k => k > 0 && k <= t.length && exDL(w, t.slice(0, k)) <= tol)) ? 1 : 0;
+}
+function exQueryScore(words, toks) {
+  let total = 0;
+  for (const w of words) {
+    let best = exWordScore(w, toks);
+    if (best < 2) for (const ph of EX_SYN[w] || []) if (ph.split(" ").every(p => toks.some(t => t.startsWith(p)))) { best = 2; break; }
+    if (!best) return 0;
+    total += best;
+  }
+  return total;
+}
+// mots de chaque exercice (nom FR, anglais, synonymes, muscles), calculés une fois par exercice
+const EX_TOK = new WeakMap();
+const exTokens = x => { let t = EX_TOK.get(x); if (!t) { t = [...new Set(exNorm([x.name, x.sub || "", ...(x.en || []), ...(x.syn || []), ...x.prim.map(m => MUSCLES[m]?.[1] || "")].join(" ")).split(" ").filter(Boolean))]; EX_TOK.set(x, t); } return t; };
+// f = { q, eq, mus (muscles acceptés) , tab: 'recent' | 'top' | 'all' } ; stats = { id: { n, last } }
+function exSearch(items, f, stats) {
+  const words = exNorm(f.q).split(" ").filter(w => w && !EX_STOP.has(w));
+  const mus = f.mus && f.mus.length ? new Set(f.mus) : null;
+  const n = x => stats[x.id]?.n || 0, kr = k => (k === "muscu" ? 0 : 1);
+  const alpha = (a, b) => { const p = exNorm(a.name), q = exNorm(b.name); return p < q ? -1 : p > q ? 1 : 0; };
+  if (!words.length && !f.eq && !mus) {
+    if (f.tab === "all") return items.slice().sort(alpha);
+    const used = items.filter(x => stats[x.id]);
+    return f.tab === "top" ? used.sort((a, b) => n(b) - n(a) || alpha(a, b)) : used.sort((a, b) => stats[b.id].last - stats[a.id].last);
+  }
+  const scored = [];
+  for (const x of items) {
+    if (f.eq && x.eq !== f.eq) continue;
+    if (mus && !x.prim.some(m => mus.has(m))) continue;
+    const s = words.length ? exQueryScore(words, exTokens(x)) : 1;
+    if (s) scored.push({ x, s });
+  }
+  return scored.sort((a, b) => b.s - a.s || n(b.x) - n(a.x) || Number(b.x.mine) - Number(a.x.mine) || Number(!!a.x.sub) - Number(!!b.x.sub) || kr(a.x.kind) - kr(b.x.kind)
+    || (words.length ? a.x.name.length - b.x.name.length : 0) || alpha(a.x, b.x)).map(o => o.x);
+}
+// Exercice perso : « Ressemble à … ? » proposé d'après le nom tapé (même règle que mobile/src/data/exsearch.ts, mêmes cas)
+const EX_VOC = new WeakMap();
+const exVocab = items => { let v = EX_VOC.get(items); if (!v) { v = [...new Set(items.filter(x => !x.id.startsWith("c_")).flatMap(exTokens))]; EX_VOC.set(items, v); } return v; };
+function exSuggest(items, name, stats) {
+  const norm = exNorm(name), words = norm.split(" ").filter(w => w && !EX_STOP.has(w));
+  if (norm.replace(/ /g, "").length < 3 || !words.length) return null;
+  // mot d'appui = un mot du vocabulaire de nos exercices et du catalogue (pas un mot inventé ou une marque, ex. « Panatta »)
+  const voc = exVocab(items), anchors = new Set(words.filter(w => w.length >= 4 && (exWordScore(w, voc) > 0 || !!EX_SYN[w])));
+  let best = null, bs = 0, bn = 0;
+  for (const x of items) {
+    if (x.sub) continue;
+    const toks = exTokens(x); let sc = 0, hit = 0, long = false;
+    for (const w of words) {
+      let v = exWordScore(w, toks);
+      if (v < 2) for (const ph of EX_SYN[w] || []) if (ph.split(" ").every(p => toks.some(t => t.startsWith(p)))) { v = 2; break; }
+      if (v) { sc += v; hit++; if (anchors.has(w)) long = true; }
+    }
+    if (!long || hit * 2 < words.length) continue;
+    const n = stats[x.id]?.n || 0;
+    if (!best || sc > bs || (sc === bs && (Number(x.mine) - Number(best.mine) || n - bn || best.name.length - x.name.length) > 0)) { best = x; bs = sc; bn = n; }
+  }
+  return best;
+}

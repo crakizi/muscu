@@ -19,7 +19,7 @@ async def main():
   srv = subprocess.Popen(["python3", "-m", "http.server", str(PORT)], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
   try:
     async with async_playwright() as p:
-      b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--use-gl=swiftshader", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"])
+      b = await p.chromium.launch(executable_path=next(c for c in [os.environ.get("CHROME"), "/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if c and os.path.exists(c)), args=["--no-sandbox", "--use-gl=swiftshader", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"])
       pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); errs = []
       pg.on("pageerror", lambda e: errs.append(str(e)))
       if FEDB_DIR:
@@ -60,24 +60,27 @@ async def main():
       ft = await pg.inner_text(".sheet")
       check("fiche : muscles ciblés", "Ciblé" in ft)
       check("fiche : 3 familles de variantes", all(k in ft for k in ["Poids libre", "Machine", "Poulie"]))
-      check("fiche : photo free-exercise-db", await pg.locator(".sheet .exph img").count() == 2)
+      check("fiche : photos début/fin free-exercise-db (dans « Bien le faire »)", await pg.locator(".sheet .exhow .phpair img").count() == 2)
+      check("fiche : mannequin 3D en tête de fiche", await pg.locator(".sheet #body3d").count() == 1)
       h = await pg.evaluate("document.querySelector('.sheet').scrollHeight"); print("hauteur fiche après :", h)
       await sheetshot(pg, SH + "apres_2_fiche.png")
       await pg.click(".sheet [data-act=exEq][data-v=libre]"); await pg.wait_for_timeout(200)
       await sheetshot(pg, SH + "apres_3_fiche_libre.png")
       # utiliser une variante = remplacer l'exercice dans la séance
-      v = pg.locator(".sheet .exvar.on [data-act=useVar]").first; vid = await v.get_attribute("data-v"); await v.click(); await pg.wait_for_timeout(300)
-      check("variante utilisée dans la séance", json.loads(await ev("liveWorkout().ex[0].id")) == vid, vid)
+      v = pg.locator(".sheet .exvar.on [data-act=takeVar]").first; vid = await v.get_attribute("data-v"); await v.click(); await pg.wait_for_timeout(300)
+      if await pg.locator(".sheet [data-act=varGo]").count(): await pg.click(".sheet [data-act=varGo]"); await pg.wait_for_timeout(300)
+      ids = json.loads(await ev("liveWorkout().ex.map(e=>e.id)"))
+      check("variante prise dans la séance", vid in ids[:2], vid)
       # 3D toujours disponible
       await pg.click("[data-act=exInfo][data-i='1'] >> nth=0"); await pg.wait_for_timeout(300)
-      await pg.click(".sheet [data-act=exMedia][data-v='3d']"); await pg.wait_for_timeout(2500)
+      await pg.wait_for_timeout(2500)
       check("vue 3D dans la fiche", await pg.locator("#body3d").count() == 1)
       await pg.evaluate("closeSheet()")
       # toutes les fiches s'ouvrent sans erreur, et chaque variante liée existe
       bad = json.loads(await ev("Object.keys(EX).filter(id=>{try{S.bodyEx=null;S.exMedia='photo';openSheet(exMuscleSheet(id));return !document.querySelector('.sheet')}catch(e){return true}})"))
       await pg.evaluate("closeSheet()")
       check("toutes les fiches s'ouvrent", not bad, bad)
-      check("chaque exercice a ses variantes", json.loads(await ev("Object.keys(EX).filter(id=>!EX_DB[id])")) == [])
+      check("chaque exercice a ses variantes (hors catalogue free-exercise-db)", json.loads(await ev("Object.keys(EX).filter(id=>!EX[id].lib && !EX_DB[id])")) == [])
       check("variantes liées valides", json.loads(await ev("Object.values(EX_DB).flatMap(d=>d[2]).filter(v=>v[3]&&!EX[v[3]]).map(v=>v[3])")) == [])
       check("aucune erreur JS", not errs, errs)
   finally:

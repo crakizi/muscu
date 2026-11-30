@@ -1,0 +1,17 @@
+// Charge conseillée, option B (décidée avec Vuthy le 29/11) : le conseil du moteur (suggestion() de l'app web, calcul
+// inchangé : double progression) dit en une pastille courte, et sa raison en une phrase derrière « ? ».
+// Mêmes textes que l'app web : dev/src/core.js sugPill.
+import { fmtKg } from './history.ts';
+
+export type SugKind = 'first' | 'up' | 'under' | 'keep';
+export type Sug = { w: number | null; kind: SugKind; top?: number; lo: number; hi: number };
+export type Pill = { up: boolean; goal: string; why: string };
+
+export function sugPill(s: Sug): Pill {
+  const kg = (n: number) => `${fmtKg(n)} kg`, top = s.top ?? 0;
+  const at = top > 0 ? `à ${kg(top)}` : 'au poids du corps', same = top > 0 ? kg(top) : 'la même charge';
+  if (s.kind === 'up') return { up: true, goal: `▲ Objectif ${kg(s.w ?? 0)} × ${s.lo}+`, why: `Toutes tes séries ${at} ont atteint ${s.hi} reps : on monte d'un cran et on repart à ${s.lo}.` };
+  if (s.kind === 'under') return { up: false, goal: top > 0 ? `Objectif ${kg(top)} × ${s.lo}-${s.hi}` : `Objectif ${s.lo}-${s.hi} reps`, why: `En dessous de ${s.lo} reps la dernière fois : on garde ${same} et on vise ${s.lo} à ${s.hi} reps.` };
+  if (s.kind === 'keep') return { up: false, goal: top > 0 ? `Objectif ${kg(top)} × ${s.hi}` : `Objectif ${s.hi} reps`, why: `On garde ${same} et on fait +1 rep par série, jusqu'à ${s.hi} reps partout.` };
+  return { up: false, goal: `Trouve une charge pour ${s.lo}-${s.hi} reps`, why: 'Première fois : choisis une charge qui te laisse 1 à 2 reps en réserve (RIR 1-2).' };
+}

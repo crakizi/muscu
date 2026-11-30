@@ -43,6 +43,9 @@ MEASURE = r"""() => {
   txt("minuteur de repos", q(".restbar .restin b"), 4.5);
   document.querySelectorAll(".mrings .dot").forEach((d, i) => gfx("macro " + ["P", "G", "L"][i] + " (pastille)", d, "backgroundColor", 3));
   { const r = q(".ds-hero .reco, .ds-hero .banner"); if (r) txt("encadré conseil (carte principale)", r, 4.5); }
+  // charge conseillée (pastille « Objectif … » + « ? », 29/11) : dans la carte principale et dans une carte normale
+  { const p = q(".ds-hero .sugpill"); if (p) { txt("pastille objectif (carte principale)", p, 4.5); txt("« ? » de la pastille (carte principale)", p.querySelector(".sugq"), 4.5); } }
+  { const p = [...document.querySelectorAll("#app .card:not(.ds-hero) .sugpill")].find(vis); if (p) { txt("pastille objectif", p, 4.5); txt("« ? » de la pastille", p.querySelector(".sugq"), 4.5); } }
   txt("étiquette", [...document.querySelectorAll("#app .tag")].find(vis), 4.5);
   txt("champ de saisie", [...document.querySelectorAll("#app input:not([type=checkbox]):not([type=date]), #app select")].find(vis), 4.5);
   return out;

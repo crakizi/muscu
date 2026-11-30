@@ -1,0 +1,47 @@
+/// <reference types="node" />
+// Charge conseillée (pastille) : mêmes textes que l'app web (dev/src/core.js sugPill, vérifiés par dev/testcharge.py).
+// Lancer depuis mobile/ : node --test src/data/sug.test.ts
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { sugPill } from './sug.ts';
+
+test('charge qui monte : ▲ Objectif 12,5 kg × 6+', () => {
+  assert.deepEqual(sugPill({ kind: 'up', w: 12.5, top: 10, lo: 6, hi: 8 }), {
+    up: true, goal: '▲ Objectif 12,5 kg × 6+',
+    why: "Toutes tes séries à 10 kg ont atteint 8 reps : on monte d'un cran et on repart à 6.",
+  });
+});
+
+test('la fourchette de l’exercice (Reps visées 8-12), pas 6-8 en dur', () => {
+  assert.deepEqual(sugPill({ kind: 'up', w: 12.5, top: 10, lo: 8, hi: 12 }), {
+    up: true, goal: '▲ Objectif 12,5 kg × 8+',
+    why: "Toutes tes séries à 10 kg ont atteint 12 reps : on monte d'un cran et on repart à 8.",
+  });
+  assert.equal(sugPill({ kind: 'keep', w: 20, top: 20, lo: 10, hi: 15 }).goal, 'Objectif 20 kg × 15');
+  assert.equal(sugPill({ kind: 'first', w: null, lo: 12, hi: 20 }).goal, 'Trouve une charge pour 12-20 reps');
+});
+
+test('on garde la charge : Objectif 10 kg × 8 (+1 rep par série dans la raison)', () => {
+  assert.deepEqual(sugPill({ kind: 'keep', w: 10, top: 10, lo: 6, hi: 8 }), {
+    up: false, goal: 'Objectif 10 kg × 8', why: "On garde 10 kg et on fait +1 rep par série, jusqu'à 8 reps partout.",
+  });
+});
+
+test('en dessous de la fourchette : Objectif 10 kg × 6-8', () => {
+  assert.deepEqual(sugPill({ kind: 'under', w: 10, top: 10, lo: 6, hi: 8 }), {
+    up: false, goal: 'Objectif 10 kg × 6-8', why: 'En dessous de 6 reps la dernière fois : on garde 10 kg et on vise 6 à 8 reps.',
+  });
+});
+
+test('première fois : Trouve une charge pour 6-8 reps', () => {
+  assert.deepEqual(sugPill({ kind: 'first', w: null, lo: 6, hi: 8 }), {
+    up: false, goal: 'Trouve une charge pour 6-8 reps', why: 'Première fois : choisis une charge qui te laisse 1 à 2 reps en réserve (RIR 1-2).',
+  });
+});
+
+test('poids du corps (0 kg) et charges à virgule', () => {
+  assert.equal(sugPill({ kind: 'keep', w: 0, top: 0, lo: 8, hi: 12 }).goal, 'Objectif 12 reps');
+  assert.equal(sugPill({ kind: 'up', w: 2.5, top: 0, lo: 8, hi: 12 }).why, "Toutes tes séries au poids du corps ont atteint 12 reps : on monte d'un cran et on repart à 8.");
+  assert.equal(sugPill({ kind: 'up', w: 102.5, top: 100, lo: 6, hi: 8 }).goal, '▲ Objectif 102,5 kg × 6+');
+});

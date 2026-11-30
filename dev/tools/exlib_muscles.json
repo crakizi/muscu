@@ -1,0 +1,34 @@
+{
+ "Low_Pulley_Row_To_Neck": {
+  "prim": [
+   "delt_post",
+   "traps_mid"
+  ],
+  "sec": [
+   "biceps_long",
+   "traps_up"
+  ]
+ },
+ "Bent_Over_Low-Pulley_Side_Lateral": {
+  "prim": [
+   "delt_post"
+  ],
+  "sec": [
+   "traps_mid",
+   "delt_lat"
+  ]
+ },
+ "Cable_Hip_Adduction": {
+  "prim": [
+   "adductors"
+  ],
+  "sec": []
+ },
+ "Air_Bike": {
+  "prim": [
+   "abs",
+   "obliques"
+  ],
+  "sec": []
+ }
+}

@@ -1,0 +1,402 @@
+// Pont entre les écrans natifs et l'app web (qui tourne en arrière-plan dans la vue web).
+// Pendant la migration, l'app web reste le « moteur » : mêmes données, mêmes calculs (suggestions, records,
+// historique), même synchro Supabase. Les écrans natifs lisent un résumé (« vm ») et envoient des actions.
+// Avantage : une seule connexion, une seule synchro, aucune donnée dupliquée.
+import { router } from 'expo-router';
+import { useSyncExternalStore } from 'react';
+import type { WebView } from 'react-native-webview';
+
+import EXLIB from './exlib.json';
+import { exlibInject } from './exlib-inject';
+import type { Mt } from './measure';
+import type { Sug } from './sug';
+
+export type SetRow = { w: number; r: number; sec?: number; km?: number; rir: number | null; wu: boolean; t: number };
+export type LiveEx = {
+  id: string; name: string; focus: string[]; done: boolean; sets: SetRow[];
+  last: { date: number; sets: SetRow[] } | null; sug: { text: string; w: number | null; up?: boolean } & Sug;
+  rr: [number, number]; draft: { w: number | string; r: number | string }; rest: number; best: number; img?: string | null;
+  mt: Mt; bw: number; // type de mesure (livraison 3b) et poids du corps (pour comparer lesté / assisté)
+  note?: string; lastNote?: string; // note de cette séance, sinon la dernière note de l'exercice
+  bar?: { kind: BarKind; kg: number | null } | null; // exercice à la barre : type et poids de la barre (null = pas réglé)
+};
+export type BarKind = 'barre' | 'ez' | 'smith';
+export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: string; desc: string; id: string | null; img: string | null; current: boolean };
+export type Preview = { name: string; ex: { id: string; name: string; img: string | null; focus: string[]; rr: [number, number]; rest: number }[] };
+export type ExAt = number | string; // place dans la séance en cours, ou identifiant de l'exercice (hors séance)
+export type ExSheet = { i: number; live: boolean; id: string; name: string; desc: string; sets: number; cible: string[]; aussi: string[]; prim: string[]; sec: string[]; focus: string[];
+  pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string>; rest: number; rr: [number, number];
+  custom?: boolean; note?: string; likeName?: string; mt?: Mt };
+// formulaire d'un exercice perso (créer / modifier)
+export type CustomForm = { id?: string; name: string; like: string | null; likeName?: string; eq: string; prim: string[]; sec: string[]; mt: string; note: string };
+export type SeanceVM = { programs: { name: string; n: number }[]; inc: number; live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null } };
+export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
+export type Energy = { height: number; weight: number; ex1: number; ex2: number };
+
+let web: WebView | null = null;
+let vm: SeanceVM | null = null;
+let ready = false;
+let reqN = 0;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach(f => f());
+
+export function setWeb(w: WebView | null) { web = w; }
+export function webLoading() { ready = false; snap = { vm, ready }; } // la page web se recharge (mise à jour) : attendre « ready »
+
+// Code ajouté dans la page web (après chargement) : expose __mb.vm() / __mb.act() et
+// envoie les clics sur « Séance » vers l'écran natif.
+export const INJECT = `(function(){
+  var send = function(o){ try { window.ReactNativeWebView.postMessage(JSON.stringify(o)); } catch(e){} };
+  if (window.__mb) { send({ type: 'ready' }); return true; }
+  try {
+  // Catalogue d'exercices free-exercise-db (768, noms FR) : injecté seulement si l'app web publiée ne l'a pas encore (30/11)
+  ${exlibInject(EXLIB)}
+  // Moteur des variantes (copie de dev/src/program.js, utilisée seulement si l'app web en ligne est plus ancienne)
+  if (typeof takeVar !== 'function') {
+    window.slugVar = function(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40); };
+    window.varRoot = function(id){ var x = getEx(id); return x.parent && EX_DB[x.parent] ? x.parent : x.like && EX_DB[x.like] ? x.like : id; };
+    window.varKey = function(parent, v){ return v[3] || ('v_' + parent + '_' + slugVar(v[1])); };
+    window.exImgOf = function(id){ var x = getEx(id); return (EX_DB[id] && EX_DB[id][1]) || x.img || null; };
+    window.exVariants = function(id){ var root = varRoot(id), db = EX_DB[root]; if (!db) return []; var rx = getEx(root), seen = {};
+      var out = [{ key: root, eq: db[0], name: rx.name, desc: 'Version de départ', id: root, img: db[1] || null, current: root === id }];
+      db[2].forEach(function(v){ var key = varKey(root, v); out.push({ key: key, eq: v[0], name: v[1], desc: v[2], id: v[3] || (customEx()[key] ? key : null), img: v[4] || null, current: key === id }); });
+      return out.filter(function(v){ if (seen[v.key]) return false; seen[v.key] = 1; return true; }); };
+    window.ensureVariant = function(parentId, key){ if (EX[key] || customEx()[key]) return key;
+      var roots = [varRoot(parentId)].concat(Object.keys(EX_DB).filter(function(r){ return key.indexOf('v_' + r + '_') === 0; })), root = null, v = null;
+      for (var k = 0; k < roots.length && !v; k++) { v = (EX_DB[roots[k]] ? EX_DB[roots[k]][2] : []).find(function(x){ return varKey(roots[k], x) === key; }); if (v) root = roots[k]; }
+      if (!v) return null; var px = getEx(root), doc = clone(Store.get('program', {})); doc.customEx = doc.customEx || {};
+      doc.customEx[key] = { id: key, name: v[1], cat: px.cat, prim: px.prim.slice(), sec: px.sec.slice(), focus: px.focus.slice(), parent: root, img: v[4] || null, desc: v[2] };
+      Store.set('program', doc); return key; };
+    window.takeVar = function(i, key, keep){ var w = liveWorkout(); if (!w || !w.ex[i]) return null; var old = w.ex[i].id, id = ensureVariant(old, key);
+      if (!id || id === old) return { id: old, added: false }; var added = (w.ex[i].sets || []).length > 0;
+      updW(function(o){ if (added) { o.ex[i].done = true; o.ex.splice(i + 1, 0, { id: id, sets: [] }); } else { o.ex[i] = { id: id, sets: [] }; } });
+      if (keep) { var P = program()[w.name], k = P ? P.ex.indexOf(old) : -1;
+        if (k >= 0) { var doc = clone(Store.get('program', {})); doc.templates = doc.templates || {}; var ex = P.ex.slice(); ex[k] = id; doc.templates[w.name] = Object.assign({}, P, { ex: ex }); Store.set('program', doc); } }
+      if (typeof S !== 'undefined') S.draft = {}; return { id: id, added: added }; };
+  }
+  // « Ajouter un exercice » (copie de dev/src/program.js, bloc Exercices livraison 2, 30/11) : liste trouvable, usage, ajout à la séance
+  if (typeof hasAnim !== 'function') window.hasAnim = function(id){ var x = getEx(id); if (EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like])) return true;
+    if (x.like && typeof likeRoot === 'function') { var r = likeRoot(x.like, id); if (r && EX_ANIM[r]) return true; }
+    return /^v_/.test(id) && Object.keys(EX_DB).some(function(r){ return id.indexOf('v_' + r + '_') === 0 && EX_ANIM[r]; }); };
+  if (typeof exPickItems !== 'function') {
+    window.exPickItems = function(){ var EN = typeof EX_EN !== 'undefined' ? EX_EN : {}, EQ = typeof EX_EQ !== 'undefined' ? EX_EQ : {}, cust = customEx(), seen = {}, out = [];
+      var item = function(x, sub){ var o = { id: x.id, name: x.name, en: [x.en].concat(EN[x.id] || []).filter(Boolean), syn: x.syn || [], prim: x.prim || [],
+        eq: x.eq || EQ[x.id] || 'autre', img: exImgOf(x.id), anim: hasAnim(x.id), kind: x.kind || 'muscu', mine: !x.lib, mt: x.mt || null }; if (sub) o.sub = sub; return o; };
+      Object.keys(EX).forEach(function(k){ var x = EX[k]; seen[x.id] = 1; out.push(item(x)); });
+      Object.keys(cust).forEach(function(k){ var x = cust[k]; if (seen[x.id]) return; seen[x.id] = 1; if (x.deleted) return; out.push(item(x, x.parent ? 'variante de ' + getEx(x.parent).name : '')); });
+      Object.keys(EX_DB).forEach(function(root){ EX_DB[root][2].forEach(function(v){ var key = varKey(root, v); if (v[3] || seen[key]) return; seen[key] = 1;
+        out.push({ id: key, name: v[1], sub: 'variante de ' + getEx(root).name, en: EN[key] || [], syn: [], prim: getEx(root).prim, eq: EQ[key] || 'autre',
+          img: v[4] || null, anim: !!EX_ANIM[root], kind: 'muscu', mine: true }); }); });
+      return out; };
+    window.exUseStats = function(){ var st = {}; workouts().forEach(function(w){ var done = {}; (w.ex || []).forEach(function(e){ if (!(e.sets || []).length || done[e.id]) return; done[e.id] = 1;
+      var o = st[e.id] || (st[e.id] = { n: 0, last: 0 }); o.n++; o.last = Math.max(o.last, w.start || 0); }); }); return st; };
+    window.addExToLive = function(id){ var w = liveWorkout(); if (!w || !id) return null; var real = id; if (customEx()[id] && customEx()[id].deleted) return null;
+      if (!EX[id] && !customEx()[id]) { var root = /^v_/.test(id) ? Object.keys(EX_DB).find(function(r){ return id.indexOf('v_' + r + '_') === 0; }) : null;
+        real = root ? ensureVariant(root, id) : null; if (!real) return null; }
+      updW(function(o){ o.ex.push({ id: real, sets: [] }); }); return liveWorkout().ex.length - 1; };
+  }
+  // Exercice perso (copie de dev/src/program.js, bloc Exercices livraison 3a, 30/11) : créer / modifier / supprimer, modèle « Ressemble à »
+  if (typeof saveCustomEx !== 'function') {
+    window.__EXCAT = { delt_ant: 'Épaules', delt_lat: 'Épaules', delt_post: 'Épaules', rot_cuff: 'Épaules', pec_up: 'Pectoraux', pec_mid: 'Pectoraux',
+      biceps_long: 'Biceps', biceps_short: 'Biceps', brachialis: 'Biceps', brachioradialis: 'Biceps', forearm: 'Avant-bras', triceps_long: 'Triceps', triceps_latmed: 'Triceps',
+      lats: 'Dos', teres: 'Dos', traps_up: 'Dos', traps_mid: 'Dos', traps_low: 'Dos', erectors: 'Dos', abs: 'Abdos', obliques: 'Abdos' };
+    // modèle choisi → le vrai modèle (perso, variante prise ou pas encore prise), sans boucle ni retour à soi
+    window.likeRoot = function(start, selfId){ var all = customEx(), seen = {}, cur = start;
+      while (cur) { if (cur === selfId || seen[cur]) return null; seen[cur] = 1; if (EX[cur]) return cur; var c = all[cur];
+        if (!c) { var r = /^v_/.test(cur) && Object.keys(EX_DB).find(function(k){ return cur.indexOf('v_' + k + '_') === 0; }); return r || null; }
+        if (c.parent) cur = c.parent; else if (c.like) cur = c.like; else return cur; }
+      return null; };
+    window.saveCustomEx = function(d){ d = d || {}; var name = String(d.name || '').trim(); if (!name) return { error: "Donne un nom à l'exercice." };
+      var all = customEx(), old = d.id ? all[d.id] : null; if (d.id && !old) return { error: 'Exercice introuvable.' };
+      var like = d.like ? likeRoot(d.like, d.id) : null;
+      var src = like ? ((d.like !== d.id && (EX[d.like] || all[d.like])) ? d.like : like) : null, m = src ? getEx(src) : null;
+      var prim = like ? m.prim.slice() : (d.prim || []).filter(function(x){ return MUSCLES[x]; });
+      if (!prim.length) return { error: 'Choisis un exercice proche, ou le muscle principal sur la silhouette.' };
+      var sec = (Array.isArray(d.sec) ? d.sec : like ? m.sec : []).filter(function(x, k, a){ return MUSCLES[x] && prim.indexOf(x) < 0 && a.indexOf(x) === k; });
+      var id = old ? old.id : 'c_' + uid();
+      var x = Object.assign({}, old || {}, { id: id, name: name, cat: __EXCAT[prim[0]] || 'Jambes', prim: prim, sec: sec, focus: like ? ((m.focus && m.focus.length) ? m.focus.slice() : [prim[0]]) : [prim[0]],
+        eq: d.eq || (like && (m.eq || (typeof EX_EQ !== 'undefined' && (EX_EQ[src] || EX_EQ[like])))) || 'autre', mt: d.mt || (like && (m.mt || getEx(like).mt)) || 'wr', note: String(d.note || '').trim(), created: (old && old.created) || Date.now() });
+      if (like) x.like = like; else delete x.like; delete x.deleted;
+      var doc = clone(Store.get('program', {})); doc.customEx = Object.assign({}, doc.customEx || {}); doc.customEx[id] = x;
+      if (like && (!old || old.like !== like)) { doc.rest = Object.assign({}, doc.rest || {}); doc.rest[id] = restDefault(src); }
+      Store.set('program', doc); return { id: id }; };
+    window.deleteCustomEx = function(id){ var doc = clone(Store.get('program', {})); if (!doc.customEx || !doc.customEx[id]) return false;
+      doc.customEx[id] = Object.assign({}, doc.customEx[id], { deleted: true });
+      doc.templates = doc.templates || {}; var P = program(); Object.keys(P).forEach(function(n){ var t = P[n]; if ((t.ex || []).indexOf(id) >= 0) doc.templates[n] = Object.assign({}, t, { ex: t.ex.filter(function(e){ return e !== id; }) }); });
+      Store.set('program', doc); return true; };
+    // exercice perso supprimé : plus proposé nulle part (« Pas envie », générateur) — remplace les fonctions du moteur publié
+    if (typeof allEx === 'function' && !window.__allExDel) { window.__allExDel = 1; var _allEx = allEx, _gym = gymExIds;
+      window.allEx = function(){ return _allEx().filter(function(x){ return !x.deleted; }); };
+      window.gymExIds = function(){ var s = _gym(), c = customEx(); Object.keys(c).forEach(function(k){ if (c[k].deleted) s.delete(k); }); return s; }; }
+    window.customExForm = function(id){ var x = customEx()[id]; if (!x) return null;
+      return { id: id, name: x.name, like: x.like || null, likeName: x.like ? getEx(x.like).name : '', eq: x.eq || 'autre', prim: x.prim || [], sec: x.sec || [], mt: x.mt || 'wr', note: x.note || '' }; };
+  }
+  // Calculateur de disques (copie de dev/src/extras.js, utilisée seulement si l'app web en ligne est plus ancienne)
+  if (typeof barOf !== 'function') {
+    window.__BAR_DEF = { barre: 20, ez: 10, smith: null };
+    window.barOf = function(id){ var x = getEx(id); if (!x) return null; var img = exImgOf(id) || '', t = id + ' ' + (x.name || '') + ' ' + img;
+      if (/smith/i.test(t)) return 'smith'; if (/(^|[^a-z])ez([^a-z]|$)/i.test(t)) return 'ez';
+      if (['squat', 'bench_press', 'rdl', 'hip_thrust'].indexOf(id) >= 0 || /barbell/i.test(img)) return 'barre'; return null; };
+    window.barKg = function(kind){ var b = Object.assign({}, __BAR_DEF, profile().bars || {}); return b[kind] == null ? null : b[kind]; };
+    window.setBarKg = function(kind, kg){ var p = Store.get('profile', {}), b = Object.assign({}, __BAR_DEF, p.bars || {}); b[kind] = kg; Store.set('profile', Object.assign({}, p, { bars: b })); };
+  }
+  // Refus d'exercice 🚫 (copie de dev/src/program.js, si l'app web en ligne est plus ancienne) : même règle que les variantes
+  if (typeof takeAlt !== 'function') {
+    window.refuseAlts = function(i){ var w = liveWorkout(), cur = w && w.ex[i] && w.ex[i].id; return cur ? replacementsFor(cur, w.ex.map(function(e){ return e.id; })).slice(0, 4) : []; };
+    window.takeAlt = function(i, id, ban){ var w = liveWorkout(); if (!w || !w.ex[i]) return null; var old = w.ex[i].id; if (id === old) return { id: id, added: false };
+      var added = (w.ex[i].sets || []).length > 0;
+      updW(function(o){ if (added) { o.ex[i].done = true; o.ex.splice(i + 1, 0, { id: id, sets: [] }); } else { o.ex[i] = { id: id, sets: [] }; } });
+      if (ban) banEx(old); if (typeof S !== 'undefined') S.draft = {}; return { id: id, added: added }; };
+    window.dropEx = function(i, ban){ var w = liveWorkout(); if (!w || !w.ex[i]) return null; var old = w.ex[i].id, kept = (w.ex[i].sets || []).length > 0;
+      updW(function(o){ if (kept) o.ex[i].done = true; else o.ex.splice(i, 1); }); if (ban) banEx(old); if (typeof S !== 'undefined') S.draft = {}; return { kept: kept }; };
+  }
+  // Minuteur de repos (copie de dev/src/extras.js, si l'app web en ligne est plus ancienne) : durée de base par exercice,
+  // gros 2:30 / petits 1:45, gardée dans program.rest (synchronisé) ; anciennes durées copiées à part une fois, rien supprimé
+  // « Reps visées » d'un exercice, réglée dans la fiche (program.ranges, synchronisé) — même règle que core.js setRange
+  if (typeof setRange !== 'function') {
+    window.setRange = function(id, lo, hi){ lo = Math.round(+lo); hi = Math.round(+hi); if (!(lo >= 1 && hi > lo && hi <= 50)) return repRange(id);
+      var doc = clone(Store.get('program', {})); doc.ranges = Object.assign({}, doc.ranges || {}); doc.ranges[id] = [lo, hi]; Store.set('program', doc); return [lo, hi]; };
+  }
+  if (typeof setRest !== 'function') {
+    var GROS = ['squat', 'bench_press', 'rdl', 'leg_press', 'hack_squat', 'hip_thrust', 'pull_up', 'lat_pulldown_pron', 'row_neutral_close', 'row_pron_wide', 'incline_press_machine', 'chest_press', 'db_incline_press', 'shoulder_press', 'dips', 'bulgarian', 'lunges', 'db_row'];
+    window.restBaseOf = function(id){ if (GROS.indexOf(id) >= 0) return 150; var x = getEx(id); return x && x.parent && GROS.indexOf(x.parent) >= 0 && !/pull-?over/i.test(x.name || '') ? 150 : 105; };
+    window.restDefault = function(id){ var v = (Store.get('program', {}).rest || {})[id]; return v > 0 ? v : restBaseOf(id); };
+    window.setRest = function(id, sec){ var v = Math.min(300, Math.max(30, Math.round((+sec || 0) / 15) * 15)), doc = clone(Store.get('program', {}));
+      doc.rest = Object.assign({}, doc.rest || {}); doc.rest[id] = v; Store.set('program', doc); return v; };
+    try { if (!localStorage.getItem('muscu_rest_v3')) { var m = JSON.parse(localStorage.getItem('muscu_rest') || '{}');
+      if (Object.keys(m).length) Store.set('rest-old-' + Date.now(), { at: Date.now(), from: navigator.userAgent.slice(0, 80), values: m });
+      localStorage.setItem('muscu_rest_v3', '1'); } } catch (e) {}
+  }
+  var barInfo = function(id){ var k = barOf(id); return k ? { kind: k, kg: barKg(k) } : null; };
+  // mouvement du mannequin : celui de l'exercice, sinon de l'exercice d'origine (variante créée)
+  // pas de mouvement connu (catalogue, exercice perso sans modèle) : mannequin debout immobile, jamais de mouvement deviné (30/11)
+  // Types de mesure (livraison 3b, 30/11) : copie de mtOf (dev/src/program.js), utilisée si l'app web en ligne est plus ancienne
+  if (typeof mtOf !== 'function') {
+    window.EX_MT = { pull_up: 'lest', dips: 'lest' };
+    window.mtOf = function(id, depth){ var x = getEx(id), ok = { wr: 1, r: 1, lest: 1, assist: 1, time: 1, dist: 1 };
+      if (x.mt) return ok[x.mt] ? x.mt : 'wr'; if (EX_MT[id]) return EX_MT[id];
+      if (x.parent && (depth || 0) < 5) { if (/assist/i.test(x.name || '')) return 'assist';
+        var v = ((EX_DB[x.parent] || [])[2] || []).find(function(t){ return varKey(x.parent, t) === id; }); if (v && v[0] !== 'libre') return 'wr';
+        return mtOf(x.parent, (depth || 0) + 1); }
+      return 'wr'; };
+  }
+  // série de travail (reps, durée ou distance) et score d'une série (record) : mêmes règles que measure.js / measure.ts
+  var isWork = function(s){ return !s.wu && ((+s.r || 0) > 0 || (+s.sec || 0) > 0 || (+s.km || 0) > 0); };
+  var bwNow = function(){ return (typeof latestWeight === 'function' ? +latestWeight() : 0) || 75; };
+  var e1 = function(w, r){ return w * (1 + r / 30); };
+  var score = function(s, mt, bw){ var w = +s.w || 0, r = +s.r || 0;
+    return mt === 'r' ? r : mt === 'time' ? (+s.sec || 0) : mt === 'dist' ? (+s.km || 0) : mt === 'lest' ? e1(bw + w, r) : mt === 'assist' ? e1(Math.max(0, bw - w), r) : e1(w, r); };
+  // séances passées d'un exercice (séries de travail), plus récente d'abord ; all = workouts()
+  var histOf = function(all, exId, excludeId, routine){ var o = []; all.forEach(function(w){ if (w._id === excludeId || (routine && w.name !== routine)) return;
+    (w.ex || []).forEach(function(e){ if (e.id !== exId) return; var ws = (e.sets || []).filter(isWork); if (ws.length) o.push({ date: w.start, sets: ws }); }); }); return o; };
+  var patOf = function(id){ var x = getEx(id), r = x.like && typeof likeRoot === 'function' ? likeRoot(x.like, id) : null;
+    return EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like]) || (r && EX_ANIM[r]) || 'still'; };
+  var thumb = function(id){ var im = exImgOf(id); return im ? exImg(im, 0) : null; };
+  // exercice désigné par sa place dans la séance en cours (nombre) ou par son identifiant (texte, hors séance)
+  var exAt = function(at){ if (typeof at === 'string') return at ? { id: at, sets: [] } : null; var w = liveWorkout(); return w && w.ex[at] ? w.ex[at] : null; };
+  window.__mb = {
+    vm: function(){
+      var lw = liveWorkout(), P = program(), pr = profile();
+      var out = { programs: Object.keys(P).map(function(n){ return { name: n, n: (P[n].ex || []).length }; }), inc: pr.increment || 2.5, live: null };
+      if (!lw) return out;
+      // « Dernière fois » : n'importe quelle séance (défaut) ou même routine (Profil → Séance). Calculé ici pour marcher
+      // aussi avec une app web pas encore mise à jour (mêmes règles que core.js : exerciseHistory, lastNote, exDraft).
+      var routine = pr.lastScope === 'routine' ? lw.name : null, all = workouts();
+      var work = function(e){ return (e.sets || []).filter(isWork); }, bw = bwNow();
+      var hist = function(exId, scoped){ return histOf(all, exId, lw._id, scoped ? routine : null); };
+      var lastNote = function(exId){ for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === lw._id) continue;
+        var e = (w.ex || []).find(function(x){ return x.id === exId && x.note; }); if (e) return e.note; } return ''; };
+      // calories de la séance (modèle Scott 2014, energy.js) : nettes par les séries + métabolisme de repos par minute
+      var kcal = typeof workoutKcal === 'function' ? { net: workoutKcal(lw), bmrMin: bmr(pr, latestWeight()) / 1440 } : null;
+      out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal, ex: lw.ex.map(function(e, i){
+        var x = getEx(e.id), h = hist(e.id, true), last = h[0], rr = repRange(e.id), sug = suggestion(e.id, lw._id, routine || undefined);
+        // pastille « Objectif » : le cas du conseil (une app web pas encore mise à jour ne le donne pas : mêmes règles que suggestion())
+        if (!sug.kind) { var top = last ? Math.max.apply(null, last.sets.map(function(s){ return s.w; })) : 0;
+          sug = Object.assign({}, sug, { lo: rr[0], hi: rr[1], top: top, kind: !last ? 'first' : sug.up ? 'up'
+            : last.sets.some(function(s){ return s.w === top && s.r < rr[0]; }) ? 'under' : 'keep' }); }
+        var mt = mtOf(e.id), best = hist(e.id, false).reduce(function(b, z){ return z.sets.reduce(function(bb, s){ return Math.max(bb, score(s, mt, bw)); }, b); }, 0);
+        // pré-remplissage (comme exDraft) : la série d'avant de cette séance, sinon le conseil de charge, sinon la même série la dernière fois
+        var ws = work(e), lastW = ws[ws.length - 1], gs = last ? last.sets[ws.length] : null;
+        var dw = lastW ? lastW.w : (sug.w != null ? sug.w : (gs ? gs.w : ''));
+        var drr = lastW ? lastW.r : (sug.up ? rr[0] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);
+        return { id: e.id, name: x.name, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, sets: e.sets || [],
+          last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
+          sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), best: best, bar: barInfo(e.id), mt: mt, bw: bw };
+      }) };
+      return out;
+    },
+    send: function(id){ try { send({ type: 'vm', id: id, vm: this.vm() }); } catch(e) { send({ type: 'vm', id: id, error: String(e) }); } },
+    act: function(k, a){
+      var lw = liveWorkout();
+      if (k === 'start') ACT.startW({ dataset: { v: a.name } });
+      else if (k === 'log') { updW(function(w){ var s = { w: a.w == null ? 0 : a.w, r: a.r == null ? 0 : a.r, rir: a.wu ? null : (a.rir == null ? null : a.rir), wu: !!a.wu, t: Date.now() };
+          if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; w.ex[a.i].sets.push(s); }); // durée / distance (livraison 3b)
+        if (typeof S !== 'undefined' && S.draft) { var d = S.draft[a.i] || (S.draft[a.i] = {}); d.w = a.w; d.r = a.r; if (a.sec != null) d.sec = a.sec; if (a.km != null) d.km = a.km; } }
+      else if (k === 'del') updW(function(w){ w.ex[a.i].sets.splice(a.j, 1); });
+      else if (k === 'edit') updW(function(w){ var s = w.ex[a.i].sets[a.j]; if (s) { s.w = a.w == null ? 0 : a.w; s.r = a.r == null ? 0 : a.r; if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; s.rir = s.wu ? null : (a.rir == null ? null : a.rir); } });
+      else if (k === 'note') updW(function(w){ if (!w.ex[a.i]) return; if (a.note) w.ex[a.i].note = a.note; else delete w.ex[a.i].note; });
+      else if (k === 'done') updW(function(w){ w.ex[a.i].done = true; });
+      else if (k === 'reopen') updW(function(w){ w.ex[a.i].done = false; });
+      else if (k === 'finish') ACT.finishW();
+      else if (k === 'cancel') { if (lw) Store.del(lw._id); }
+      else if (k === 'bar') setBarKg(a.kind, a.kg == null ? null : a.kg);
+    },
+    // appels avec réponse (promesse) : __mb.call(id, nom, [arguments]) → message { type: 'res', id, value | error }
+    call: function(id, name, args){
+      var fn = this.fn[name];
+      Promise.resolve().then(function(){ return fn.apply(null, args || []); })
+        .then(function(v){ send({ type: 'res', id: id, value: v === undefined ? null : v }); }, function(e){ send({ type: 'res', id: id, error: String(e) }); });
+    },
+    fn: {
+      // « Pas envie » : jusqu'à 4 exercices de la salle pour les mêmes muscles, puis remplacer / retirer (même règle que les variantes)
+      refuse: function(i){ var w = liveWorkout(); if (!w || !w.ex[i]) return null; var x = getEx(w.ex[i].id);
+        return { name: x.name, sets: (w.ex[i].sets || []).length, alts: refuseAlts(i).map(function(id){ var y = getEx(id);
+          return { id: id, name: y.name, focus: (y.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), img: thumb(id) }; }) }; },
+      takeAlt: function(i, id, ban){ return takeAlt(i, id, !!ban); },
+      dropEx: function(i, ban){ return dropEx(i, !!ban); },
+      // explication des calories (mêmes chiffres que energyExplainSheet du web)
+      energy: function(){ var p = profile(); return { height: p.height || 0, weight: Math.round(latestWeight() * 10) / 10,
+        ex1: Math.round(3 * setKcal('squat', 100, 10, 80, 176.5)), ex2: Math.round(3 * setKcal('squat', 130, 6, 75, 176.5)) }; },
+      // Nutrition : journal d'une journée (mêmes calculs que l'écran Aujourd'hui du web)
+      day: function(k){
+        k = k || todayKey(); var d = day(k), t = dayTotals(k), T = Object.assign(targets(), dayTargets(k)), ti = dayTypeInfo(k), lab = DAY_TYPES[ti.type] || ['', ti.type];
+        return { k: k, today: todayKey(), totals: { kcal: t.kcal, p: t.p, c: t.c, f: t.f }, targets: { kcal: T.kcal, p: T.p, c: T.c, f: T.f },
+          type: { emoji: lab[0], label: lab[1], src: ti.src }, meals: MEALS,
+          entries: (d.entries || []).map(function(e){ var n = e.n || {}; return { id: e.id, meal: e.meal || '', name: e.name, brand: e.brand || '', g: e.g, kcal: n.kcal || 0, p: n.p || 0, c: n.c || 0, f: n.f || 0, t: e.t || 0 }; }) };
+      },
+      search: function(q){ return searchFoods(q).map(food); },
+      off: function(q){ return offSearch(q).then(function(r){ return r.map(food); }); },
+      barcode: function(code){ var mine = myFoods()['bc' + code]; if (mine) return food(mine); return offBarcode(code).then(function(f){ return f ? food(f) : null; }); },
+      add: function(k, f, g, meal){
+        var d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || [];
+        if (f.src === 'off' && f.barcode && !myFoods()['bc' + f.barcode]) saveMyFood(f);
+        d.entries.push(makeEntry(f, g, meal || '')); saveDay(k, d);
+        var fx = typeof fridgeConsume === 'function' ? fridgeConsume(f.name, g) : null; return { fridge: !!fx };
+      },
+      del: function(k, id){ var d = clone(day(k)); d.entries = (d.entries || []).filter(function(e){ return e.id !== id; }); saveDay(k, d); return true; },
+      grams: function(k, id, g){
+        var d = clone(day(k)), e = (d.entries || []).find(function(x){ return x.id === id; }); if (!e) return false;
+        e.g = Math.round(g); e.n = scaleNutr(e.per100 || {}, g);
+        if (e.micro100) { e.micro = {}; Object.keys(e.micro100).forEach(function(m){ e.micro[m] = (+e.micro100[m] || 0) * g / 100; }); }
+        saveDay(k, d); return true;
+      },
+      // ouvrir un onglet de l'app complète (fonctions pas encore refaites en natif)
+      tab: function(v, k){ if (k) S.day = k; S.tab = v; S.sheet = null; render(); return true; },
+      today: function(){ return todayKey(); },
+      // fiche exercice (feuille du bas de l'app iPhone). « at » = place dans la séance en cours (nombre)
+      // ou identifiant de l'exercice (texte) quand la fiche est ouverte hors séance, depuis l'aperçu (29/11).
+      exSheet: function(at){ var w = liveWorkout(), e = exAt(at); if (!e) return null; var x = getEx(e.id), root = varRoot(e.id), im = exImgOf(e.id);
+        var mn = function(m){ return (MUSCLES[m] || [m])[0]; }, also = x.prim.filter(function(m){ return x.focus.indexOf(m) < 0; }).concat(x.sec);
+        return { i: typeof at === 'number' ? at : -1, live: typeof at === 'number', id: e.id, name: x.name, desc: x.desc || '', sets: (e.sets || []).length, cible: x.focus.map(mn), aussi: also.map(mn),
+          prim: x.prim, sec: x.sec, focus: x.focus, pat: patOf(e.id), view: bodyBestView(x.prim),
+          imgs: im ? [exImg(im, 0), exImg(im, 1)] : [], cues: (EX_CUES[e.id] || EX_CUES[root] || x.cues || []), variants: exVariants(e.id), eq: EQ_LABEL, rest: restDefault(e.id), rr: repRange(e.id),
+          custom: /^c_/.test(e.id) && !!customEx()[e.id] && !customEx()[e.id].deleted, note: customEx()[e.id] ? (x.note || '') : '', likeName: x.like ? getEx(x.like).name : '', mt: mtOf(e.id) }; },
+      setRest: function(at, sec){ var e = exAt(at); return e ? setRest(e.id, sec) : null; },
+      setRange: function(at, lo, hi){ var e = exAt(at); return e ? setRange(e.id, lo, hi) : null; },
+      // onglet « Historique » de la fiche : séances passées de cet exercice (séries de travail), plus récente d'abord ;
+      // la séance en cours n'y est pas. Les calculs (record, courbe, ▲＝▼) sont faits dans src/data/history.ts.
+      // types de mesure (livraison 3b) : avec les séries en durée / distance, le type et le poids du corps
+      exHist: function(at){ var w = liveWorkout(), e = exAt(at); if (!e) return null;
+        return { mt: mtOf(e.id), bw: bwNow(), rows: histOf(workouts(), e.id, w ? w._id : null, null).map(function(h){ return { date: h.date, sets: h.sets.map(function(s){
+          var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; return o; }) }; }) }; },
+      // aperçu d'une séance du programme (idée Liftin', choix A de Vuthy le 29/11) : ses exercices, sans la commencer
+      preview: function(name){ var P = program()[name]; if (!P) return null;
+        return { name: name, ex: (P.ex || []).map(function(id){ var x = getEx(id);
+          return { id: id, name: x.name, img: thumb(id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), rr: repRange(id), rest: restDefault(id) }; }) }; },
+      // « Ajouter un exercice » : tout ce qu'on peut trouver (photo de départ en adresse) + l'usage ; ajout à la fin de la séance
+      exPick: function(){ return { items: exPickItems().map(function(x){ return Object.assign({}, x, { img: x.img ? exImg(x.img, 0) : null }); }), stats: exUseStats() }; },
+      addEx: function(id){ return addExToLive(id); },
+      // exercice perso : enregistrer (créer / modifier), supprimer (caché, l'historique reste), champs pour « Modifier »
+      saveEx: function(d){ return saveCustomEx(d); },
+      delEx: function(id){ return deleteCustomEx(id); },
+      exForm: function(id){ return customExForm(id); },
+      takeVar: function(i, key, keep){ return takeVar(i, key, !!keep); }
+    }
+  };
+  function food(f){ var o = JSON.parse(JSON.stringify(f)); o.portions = portionsFor(f); return o; }
+  Store.on(function(){ send({ type: 'changed' }); });
+  // hauteur de la barre d'onglets du web (les écrans natifs s'affichent au-dessus, la barre reste visible)
+  var navH = function(){ var n = document.getElementById('nav'); return n ? Math.round(innerHeight - n.getBoundingClientRect().top) : 90; };
+  var cur = function(){ return typeof S !== 'undefined' ? S.tab : 'home'; };
+  // dans l'app iPhone : bouton Scanner aplati dans la barre (sinon l'écran natif couperait le rond qui dépasse)
+  var st = document.createElement('style');
+  st.textContent = 'nav.tabs button.scanbtn{margin-top:0!important}nav.tabs button.scanbtn span{width:30px!important;height:30px!important;border:0!important;box-shadow:none!important;border-radius:9px!important}nav.tabs button.scanbtn svg{width:19px!important;height:19px!important}';
+  document.head.appendChild(st);
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest;
+    var sc = t && e.target.closest('[data-act=scanHub]');
+    if (sc) { e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: 'scanner' }); return; }
+    var b = t && e.target.closest('[data-act=tab]');
+    if (b) setTimeout(function(){ send({ type: 'tab', v: cur(), nav: navH() }); }, 0); // le web change d'onglet, le natif suit
+  }, true);
+  addEventListener('resize', function(){ send({ type: 'tab', v: cur(), nav: navH() }); });
+  send({ type: 'tab', v: cur(), nav: navH() });
+  send({ type: 'ready' });
+  } catch (err) { send({ type: 'ready', error: 'pont : ' + String(err) }); }
+  return true;
+})(); true;`;
+
+function pull() {
+  if (!web || !ready) return;
+  const id = ++reqN;
+  web.injectJavaScript(`window.__mb && window.__mb.send(${id}); true;`);
+}
+
+// Messages venant de la page web
+const pending = new Map<number, { ok: (v: unknown) => void; ko: (e: Error) => void; to: ReturnType<typeof setTimeout> }>();
+// Appeler une fonction de l'app web et attendre sa réponse
+export function call<T>(name: string, ...args: unknown[]): Promise<T> {
+  return new Promise((ok, ko) => {
+    if (!web || !ready) { ko(new Error('L’app n’est pas encore prête')); return; }
+    const id = ++reqN;
+    const to = setTimeout(() => { pending.delete(id); ko(new Error('Pas de réponse (réseau ?)')); }, 20000);
+    pending.set(id, { ok: v => ok(v as T), ko, to });
+    web.injectJavaScript(`window.__mb && window.__mb.call(${id}, ${JSON.stringify(name)}, ${JSON.stringify(args)}); true;`);
+  });
+}
+// Onglet natif affiché par-dessus l'app web (la barre d'onglets du web reste visible en dessous)
+export type NativeTab = 'nutrition' | 'seance' | null;
+const NATIVE: Record<string, NativeTab> = { today: 'nutrition', workout: 'seance' };
+let shell = { tab: null as NativeTab, nav: 90 };
+const sListeners = new Set<() => void>();
+const sSub = (f: () => void) => { sListeners.add(f); return () => { sListeners.delete(f); }; };
+const sGet = () => shell;
+const setShell = (o: Partial<typeof shell>) => { shell = { ...shell, ...o }; sListeners.forEach(f => f()); };
+export function useShell() { return useSyncExternalStore(sSub, sGet, sGet); }
+// « Version complète » : montrer l'onglet web tel quel (jusqu'au prochain toucher dans la barre)
+export function showWebTab(v: string, k?: string | null) { setShell({ tab: null }); call('tab', v, k).catch(() => {}); }
+
+// « version » des données : augmente à chaque changement dans l'app web → les écrans natifs se rechargent
+let version = 0;
+const vListeners = new Set<() => void>();
+const vSub = (f: () => void) => { vListeners.add(f); return () => { vListeners.delete(f); }; };
+const vGet = () => version;
+const bump = () => { version++; vListeners.forEach(f => f()); };
+export function useWebVersion() { return useSyncExternalStore(vSub, vGet, vGet); }
+
+export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; screen?: string; id?: number; value?: unknown }) {
+  if (m.type === 'res' && m.id != null) { const p = pending.get(m.id); if (p) { clearTimeout(p.to); pending.delete(m.id); if (m.error) p.ko(new Error(m.error)); else p.ok(m.value); } return; }
+  if (__DEV__ && m.type !== 'vm' && m.type !== 'changed') console.log('[pont]', m.type, m.error || m.screen || '');
+  if (m.type === 'ready') { ready = true; snap = { vm, ready }; emit(); pull(); bump(); }
+  else if (m.type === 'changed') { if (listeners.size) pull(); bump(); }
+  else if (m.type === 'vm' && m.vm) { vm = m.vm; snap = { vm, ready }; emit(); }
+  else if (m.type === 'vm' && m.error && __DEV__) console.log('[pont] vm', m.error); // résumé impossible à calculer : le dire (sinon l'écran reste figé)
+  else if (m.type === 'tab') {
+    const v = String((m as { v?: string }).v || ''), nav = Number((m as { nav?: number }).nav) || shell.nav;
+    setShell({ tab: NATIVE[v] || null, nav }); // toucher un onglet : natif s'il existe, sinon la page web
+  }
+  else if (m.type === 'open' && m.screen === 'scanner') call<string>('today').then(k => router.push({ pathname: '/scanner', params: { k } })).catch(() => {});
+}
+
+export function act(k: 'start' | 'log' | 'del' | 'edit' | 'note' | 'done' | 'reopen' | 'finish' | 'cancel' | 'bar', a: Record<string, unknown> = {}) {
+  web?.injectJavaScript(`try { window.__mb && window.__mb.act(${JSON.stringify(k)}, ${JSON.stringify(a)}); } catch (e) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'act-error', error: ${JSON.stringify(k)} + ' : ' + String(e) })); } true;`);
+}
+
+// Abonnement « magasin externe » standard de React : un nouvel objet « snap » à chaque changement,
+// sinon le React Compiler (activé dans ce projet) garderait d'anciennes valeurs en mémoire.
+let snap: { vm: SeanceVM | null; ready: boolean } = { vm: null, ready: false };
+function subscribe(f: () => void) { listeners.add(f); pull(); return () => { listeners.delete(f); }; }
+const getSnap = () => snap;
+export function useSeance() {
+  return useSyncExternalStore(subscribe, getSnap, getSnap);
+}

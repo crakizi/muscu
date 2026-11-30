@@ -1,0 +1,96 @@
+import * as Haptics from 'expo-haptics';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { call } from '@/data/bridge';
+import { type Food, r0 } from '@/data/nutrition';
+import { font, radius, space, type Tokens } from '@/theme';
+
+const MEALS = ['', 'Petit-déj', 'Déjeuner', 'Collation', 'Dîner'];
+const num = (v: string) => { const n = parseFloat(v.replace(',', '.')); return isNaN(n) ? 0 : n; };
+
+// Choisir la quantité (portions toutes prêtes, ±10 g) et le repas, puis « Ajouter ». Repas facultatif (comme le web).
+export function Quantity({ food, k, t, onBack, onDone }: { food: Food; k: string; t: Tokens; onBack: () => void; onDone: (msg: string) => void }) {
+  const [g, setG] = useState<number>(food.lastG || food.unit || 100);
+  const [meal, setMeal] = useState('');
+  const [busy, setBusy] = useState(false);
+  const per = food.per100 || {};
+  const v = (n?: number) => r0(((n || 0) * g) / 100);
+  const add = async () => {
+    if (!(g > 0) || busy) return;
+    setBusy(true);
+    try {
+      const r = await call<{ fridge: boolean }>('add', k, food, g, meal);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      onDone(`${food.name} ajouté${r?.fridge ? ' · retiré du frigo' : ''}`);
+    } catch (e) { setBusy(false); Alert.alert('Ajout impossible', e instanceof Error ? e.message : String(e)); }
+  };
+  return (
+    <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
+      <Text style={[s.name, { color: t.text }]}>{food.name}</Text>
+      {!!food.brand && <Text style={[s.sub, { color: t.muted }]}>{food.brand}</Text>}
+      <Text style={[s.sub, { color: t.muted }]}>{r0(per.kcal || 0)} kcal pour 100 g</Text>
+
+      <View style={s.chips}>
+        {food.portions.map(([l, pg]) => (
+          <Pressable key={l + pg} onPress={() => setG(pg)} style={[s.chip, { backgroundColor: g === pg ? t.action : t.sunken }]}>
+            <Text style={[s.chipTxt, { color: g === pg ? t.onAction : t.text }]}>{l}{l.includes(String(pg)) ? '' : ` · ${r0(pg)} g`}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <View style={[s.stepper, { backgroundColor: t.sunken }]}>
+        <Pressable onPress={() => setG(x => Math.max(1, x - 10))} style={s.stepBtn} accessibilityLabel="Moins 10 grammes"><Text style={[s.stepSign, { color: t.text }]}>−</Text></Pressable>
+        <TextInput value={String(r0(g))} onChangeText={x => setG(num(x))} keyboardType="decimal-pad" selectTextOnFocus style={[s.stepVal, { color: t.text }]} accessibilityLabel="Quantité en grammes" />
+        <Text style={[s.unit, { color: t.muted }]}>g</Text>
+        <Pressable onPress={() => setG(x => x + 10)} style={s.stepBtn} accessibilityLabel="Plus 10 grammes"><Text style={[s.stepSign, { color: t.text }]}>+</Text></Pressable>
+      </View>
+
+      <View style={[s.macros, { backgroundColor: t.card }]}>
+        {[['kcal', v(per.kcal)], ['Prot.', v(per.p) + ' g'], ['Gluc.', v(per.c) + ' g'], ['Lip.', v(per.f) + ' g']].map(([l, x]) => (
+          <View key={String(l)} style={s.macro}><Text style={[s.macroV, { color: t.text }]}>{x}</Text><Text style={[s.macroL, { color: t.muted }]}>{l}</Text></View>
+        ))}
+      </View>
+
+      <Text style={[s.label, { color: t.muted }]}>Repas (facultatif)</Text>
+      <View style={s.chips}>
+        {MEALS.map(m => (
+          <Pressable key={m || 'none'} onPress={() => setMeal(m)} style={[s.chip, { backgroundColor: meal === m ? t.action : t.sunken }]}>
+            <Text style={[s.chipTxt, { color: meal === m ? t.onAction : t.text }]}>{m || 'Sans repas'}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <View style={s.actions}>
+        <Pressable onPress={onBack} style={[s.back, { backgroundColor: t.sunken }]}><Text style={[s.backTxt, { color: t.text }]}>Retour</Text></Pressable>
+        <Pressable onPress={add} disabled={busy} style={[s.go, { backgroundColor: t.action, opacity: busy ? 0.6 : 1 }]} accessibilityRole="button">
+          <Text style={[s.goTxt, { color: t.onAction }]}>Ajouter {r0(g)} g</Text>
+        </Pressable>
+      </View>
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  wrap: { padding: space[4], gap: space[3] },
+  name: { fontSize: font.xl, fontWeight: '700' },
+  sub: { fontSize: font.sm },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+  chip: { borderRadius: radius.pill, paddingHorizontal: space[3], paddingVertical: space[2] },
+  chipTxt: { fontSize: font.sm, fontWeight: '600' },
+  stepper: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.md },
+  stepBtn: { paddingHorizontal: space[5], paddingVertical: space[3] },
+  stepSign: { fontSize: 26, fontWeight: '600' },
+  stepVal: { flex: 1, textAlign: 'right', fontSize: 28, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  unit: { flex: 1, fontSize: font.lg, marginLeft: 6 },
+  macros: { flexDirection: 'row', borderRadius: radius.md, paddingVertical: space[3] },
+  macro: { flex: 1, alignItems: 'center' },
+  macroV: { fontSize: font.lg, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  macroL: { fontSize: font.xs },
+  label: { fontSize: font.sm, marginTop: space[2] },
+  actions: { flexDirection: 'row', gap: space[2], marginTop: space[3] },
+  back: { borderRadius: radius.md, paddingHorizontal: space[4], justifyContent: 'center' },
+  backTxt: { fontSize: font.md, fontWeight: '600' },
+  go: { flex: 1, borderRadius: radius.md, paddingVertical: space[4], alignItems: 'center' },
+  goTxt: { fontSize: font.lg, fontWeight: '700' },
+});

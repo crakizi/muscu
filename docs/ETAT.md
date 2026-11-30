@@ -1,6 +1,6 @@
 # État du projet — source de vérité
 
-_Mis à jour le 26/11/2026 (design system 2). Chaque session met à jour sa ligne et la date à chaque livraison ; la Coordination met à jour le reste à chaque publication._
+_Mis à jour le 30/11/2026 (bloc Exercices, livraison 1). Chaque session met à jour sa ligne et la date à chaque livraison ; la Coordination met à jour le reste à chaque publication._
 
 ## En ligne (`main`, https://crakizi.github.io/muscu)
 Dernière publication : 27/11/2026 (design system 2 ; `main` avant publication : `45069f8`). Contenu : V1 à V1.8 + Nutrition lots 1-2, Cuisine lots 1-2, Muscu lot 1 + design system 2 (couleurs par univers, Accueil, barre 5 onglets) + format téléphone sur grand écran (27/11, corrigé pour Safari / app Mac le même jour). Détail : `docs/journal.md` et les fiches `docs/domaines/`.
@@ -22,17 +22,113 @@ Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26
 ## Migration vers l'app mobile Expo (décidée le 27/11)
 | Étape | Statut |
 |---|---|
-| Plan court et ordre des écrans | **Proposé, attend l'accord de Vuthy** |
-| Code (dossier `mobile/`, branche `sec/mobile`) | Pas commencé |
+| Plan court et ordre des écrans | **Validé par Vuthy** (« Oui, on commence », 27/11) |
+| Étape 0 : fondations (projet Expo SDK 58 dans `mobile/`, design system, synchro Supabase identique au web) | **Faite** (branche `sec/mobile`, worktree `../muscu-mobile`) |
+| Étape 1 : l'app actuelle dans l'app iPhone | **Faite**, testée dans le simulateur iPhone 17 avec Expo Go (onglets, fenêtres, 3D OK) |
+| Étape 2 : Séance en natif | **Faite** (simulateur) : choix de la séance en grandes cartes, séance en cours à grosses lignes, 1 bouton « Valider », RIR/échauffement repliés dans « Options », « Fini », minuteur de repos ±15 s avec vibration et notification, écran allumé, clair/sombre. Données via le pont (`mobile/src/data/bridge.ts`) : l'app web reste le moteur |
+| Essai sur l'iPhone de Vuthy (iPhone 11 Pro, Expo Go) | **OK** le 27/11, après connexion au compte Expo (obligatoire sur un vrai iPhone) |
+| Étape 3 : Nutrition en natif | **Faite** (simulateur) : journal du jour (anneaux « restant », jours ‹ ›, type de jour), « Mangé » par repas (toucher = changer la quantité ou supprimer), ajout (récents, recherche dans ta base, Open Food Facts, portions toutes prêtes, repas facultatif), scanner caméra plein écran. Replié dans « Plus » : version complète (IA, micro-nutriments, copier hier, favoris). Reste à tester sur l'iPhone : scanner réel, Open Food Facts |
+| Point 1 de l'analyse du 28/11 : saisir une série en un geste | **Fait** (branche `sec/mobile`, app iPhone + app web, non publié) : repère « Série 2 · la dernière fois 80 × 8 », tap sur une série = corriger (Enregistrer / Supprimer / Annuler), note d'exercice qui revient, réglage Profil → Séance « Dernière fois = n'importe quelle séance / même routine ». Tests : saisie 12/12, Muscu 14/14, scénarios 76/77 (échec « Copier hier » connu, présent aussi avant), contrastes 0 sous le seuil |
+| Étape 4 : Accueil + barre d'onglets en natif | À faire |
+
+### Minuteur de repos (point 2, 29/11) — ✅ fait sur `sec/mobile` (non publié)
+Pilule inchangée ; −15 s / +15 s = ce repos seulement ; durée de base par exercice dans la fiche (ligne « Repos », roue 0:30 → 5:00) ; départ gros 2:30 / petits 1:45 / échauffement 1:00 ; gardée dans les données synchronisées (`program.rest`). Anciennes durées copiées à part (`rest-old-…`), pas utilisées (choix de Vuthy).
+**Chrono amélioré (29/11, choix de Vuthy sur maquettes)** : la même pilule sur **tous les onglets** (au-dessus de la barre, `app/index.tsx`) ; le minuteur tourne pour toute l'app (`rest.ts`) : à la fin, vibration + **petit son** (`assets/sounds/repos-fin.wav`, créé pour l'app, passe en mode silencieux, baisse la musique un instant) même hors de l'onglet Séance (avant : rien ne se passait hors Séance) ; **notifications** : « Repos jusqu'à 21:16 · exercice · série 3 ensuite » au début (centre de notifications / écran verrouillé), « Repos terminé » + son à la fin (app fermée) ; **cloche** dans la pilule = son + notifications ou vibration seulement (gardé sur l'appareil) ; repos repris si iOS ferme l'app. Plus tard (app iPhone à nous, pas Expo Go) : compte à rebours en direct sur l'écran verrouillé (Live Activity ; Dynamic Island seulement iPhone 14 Pro et +, pas l'iPhone 11 Pro de Vuthy).
+
+### Historique (point 4, 29/11) — ✅ fait sur `sec/mobile` (non publié)
+- **Fiche exercice à 2 onglets** (option B) « Exercice » / « Historique », app iPhone (natif, commande segmentée iOS) et web : carte Record, courbe du 1RM estimé sur tout l'historique, toutes les séances passées avec ▲ ＝ ▼ vs la fois d'avant. Calculs : `mobile/src/data/history.ts` (testé) et `core.js` `exHistInfo`.
+- **Progrès à 3 onglets** (option 3, web) « Corps » / « Exercices » / « Séances » : toutes les séances par mois, sans limite, records battus, icône calendrier (jours en couleur, tap = la séance). Dans l'app iPhone, Progrès est encore la page web : visible **après publication** (choix de Vuthy).
+- **Liste « Historique » de l'onglet Séance (web, 30 dernières) retirée** (choix A de Vuthy, 29/11) : l'onglet Séance garde Récupération + Démarrer ; tout l'historique est dans Progrès → Séances. L'écran Séance natif de l'iPhone n'avait pas de liste : inchangé.
+
+### Charge conseillée (point 5, 29/11) — ✅ fait sur `sec/mobile` (non publié)
+Option B : même calcul (`suggestion()`, double progression, pré-remplissage inchangés) ; la phrase de 2 lignes devient une **pastille courte** « ▲ Objectif 12,5 kg × 6+ » / « Objectif 10 kg × 8 » / « Objectif 10 kg × 6-8 » / « Trouve une charge pour 6-8 reps » ; un tap (pastille ou « ? ») montre la raison en une phrase, fermée par défaut, 2e tap = refermée. App iPhone (`sug-pill.tsx`, textes `mobile/src/data/sug.ts`) et web (`core.js` `sugPill`, `program.js` `sugPillHTML`).
+- **Reps visées** (précision de Vuthy, 29/11) : la pastille suit la fourchette de chaque exercice (`repRange`, `program.ranges`), ex. 8-12 et dernière fois 10×12·12·12 → « ▲ Objectif 12,5 kg × 8+ ». Réglable dans l'onglet « Exercice » de la fiche **iPhone** (ligne « Reps visées » sous « Repos », roue 6-8 / 6-10 / 8-10 / 8-12 / 10-15 / 12-20) et **web** (en séance et hors séance, avec « Repos »). En la changeant, le kg / reps pré-rempli suit le nouveau conseil.
+- **Aperçu de la séance** (option A, choix de Vuthy, 29/11) : sur « Choisis ta séance », « voir les exercices › » ouvre la liste des exercices (vignette, « 6-8 reps · repos 1:45 », « Commencer » en bas) ; un tap = la fiche **hors séance** (Exercice / Historique, Repos, Reps visées ; variantes seulement affichées, « Pas envie » caché). Pont : `exSheet` / `exHist` / `setRest` / `setRange` acceptent la place dans la séance ou l'identifiant de l'exercice ; `preview(nom)`. Route `apercu` (`mobile/src/screens/apercu/`).
+
+### Bloc « Exercices » (30/11) — livraisons 1 ✅ catalogue, 2 ✅ « Ajouter un exercice », 3a ✅ exercice perso, 3b ✅ types de mesure sur `sec/mobile` (non publié) ; 4 et 5 à venir
+Décidé avec Vuthy le 29-30/11 (spec `docs/superpowers/specs/2026-11-30-bloc-exercices-design.md`, plan `docs/superpowers/plans/2026-11-30-catalogue-exercices.md`). Ordre : 1 catalogue → 2 écran « Ajouter un exercice » (recherche, Muscle, matériel, Récents) → 3 exercice perso (« Ressemble à… ») → 4 « Modifier » la séance → 5 question de fin « Garder ces changements ? ».
+- **Livraison 1 (catalogue)** :
+  - **768 exercices** de free-exercise-db (domaine public) ajoutés aux 44 nôtres ; les 108 doublons (photo déjà utilisée par nos exercices ou variantes) ne sont pas ajoutés, leur nom anglais sert à la recherche du nôtre (`EX_EN`).
+  - Noms français (le nom anglais est gardé), muscles reliés aux nôtres : volume, récupération et corps 3D marchent.
+  - Générateur `dev/tools/exlib.py` → `dev/src/exlib.js` (web) + `mobile/src/data/exlib.json` (iPhone, injecté par le pont tant que le web n'est pas publié). Corrections de muscles à la main : `dev/tools/exlib_muscles.json`.
+  - Type de mesure suggéré (`mt` : poids×reps, reps seules, lesté, assisté, durée, distance) stocké, utilisé à partir de la livraison 3.
+- **Mannequin** : seulement sur nos exercices et leurs variantes (🎬 = `hasAnim`). Ailleurs : debout immobile, muscles qui clignotent, photos début/fin ; **plus de mouvement deviné** d'après le muscle (choix de Vuthy). Boutons Pause/Lent cachés quand il est immobile.
+- **Photos hors ligne** (choix de Vuthy, 30/11) :
+  - vignettes 192 px dans l'app (873, 4,6 Mo, `mobile/assets/exthumbs`, copiées dans le web au build) ;
+  - grandes photos gardées une fois vues (iPhone : cache d'`expo-image` ; web : cache `muscu-photos-1` du service worker) ;
+  - sinon, silhouette.
+- **Consignes « Bien le faire » en français** (livraison 1b, choix de Vuthy) : 2-3 par exercice, résumées des instructions anglaises.
+- **Livraison 2 (« Ajouter un exercice », maquette recherche)**, iPhone + web :
+  - **3 lignes de commandes au plus** :
+    - ligne 1 : recherche (français, anglais, synonymes, abréviations, fautes tolérées) + bouton « Muscle » ;
+    - ligne 2 : matériel en pastilles (Tout, Poulie, Haltères, Machine, Barre, Poids du corps) ;
+    - ligne 3 : onglets Récents / Plus utilisés / Tous, ou les étiquettes « Épaules ✕ · Poulie ✕ » + le nombre d'exercices dès qu'on tape ou qu'on filtre.
+  - **Feuille Muscle** : silhouette face / dos (toucher un muscle = la partie précise, ex. « Mollets ») + 7 noms (groupe entier) + « Voir N exercices ».
+  - **Liste** : nos exercices, le catalogue, les exercices perso et les variantes pas encore prises (« variante de … », créées en les ajoutant).
+  - **Classement** : mots exacts, puis les plus utilisés, puis les nôtres, l'exercice avant ses variantes, la muscu avant les étirements.
+  - Sur l'iPhone, « + Ajouter un exercice » est en pointillés en bas de la séance (prévu en livraison 4, posé maintenant pour y accéder).
+  - Code : recherche `mobile/src/data/exsearch.ts` et `dev/src/exsearch.js` (mêmes cas, `exsearch.cases.json`) ; moteur `exPickItems` / `exUseStats` / `addExToLive` (`program.js`, copies dans le pont) ; matériel de nos exercices `EX_EQ`.
+- **Livraison 3a (exercice perso, maquette B + C ; choix de Vuthy du 30/11 : muscle proposé d'après le nom)**, iPhone + web :
+  - « Créer + » en haut de « Ajouter un exercice », avec le nom pré-rempli par la recherche.
+  - L'app propose l'exercice le plus proche : « Ressemble à … ? Oui / Autre… / Non ».
+    - « Oui » reprend le mannequin, les muscles, les variantes, le repos et le type de mesure du modèle.
+    - « Non » : le muscle principal se choisit sur la silhouette.
+    - Un mot inconnu (une marque comme « Panatta ») ne suffit pas à proposer un exercice.
+  - Matériel ; « Plus d'options » replié : muscles secondaires, « Ce que je note », photo ou vidéo, note.
+  - La photo ou la vidéo reste sur l'appareil (galerie seulement : ni appareil photo ni micro ; sur le web, dans le navigateur).
+  - Fiche : « Modifier l'exercice » (même exercice, l'historique suit) et « Supprimer » (confirmation ; retiré de la recherche, de « Pas envie », du générateur et des programmes ; l'historique garde le nom).
+  - Le modèle peut être un exercice perso ou une variante : on remonte au vrai modèle (`likeRoot`, sans boucle).
+  - Code : moteur `saveCustomEx` / `deleteCustomEx` / `customExForm` (`program.js`, copies dans le pont) ; proposition `exSuggest` (TS + JS, mêmes cas) ; iPhone `screens/exercice-perso`, `data/exmedia.ts` ; web `cxSheet` (`ui.js`).
+- **Livraison 3b (types de mesure en séance, option B choisie par Vuthy le 30/11)**, iPhone + web :
+  - Les champs de la carte suivent « Ce que je note » de l'exercice :
+    - poids × reps : inchangé ;
+    - reps seules : un seul champ « Reps » ;
+    - lesté : « Lest +kg » × reps (« +10 kg × 8 », à 0 kg « 8 reps ») ;
+    - assisté : « Aide −kg » × reps (« Aide 20 kg × 8 ») ;
+    - distance : km + min (« 2,5 km · 12:30 ») ;
+    - durée : « Durée (s) » et un chrono dans la carte.
+  - **Chrono** : « ▶ Lancer le chrono » → gros compteur, vert et vibration quand l'objectif est passé → « Arrêter et noter » (le repos démarre) ou « Annuler » (rien n'est noté). « Noter 45 s sans chrono » reste possible. Le chrono continue si on ouvre la fiche. Idée Hevy / Strong (minuteur dans la série), en mieux : rien à taper.
+  - **S'applique aussi** au catalogue (gainage = durée, pompes = reps seules, rameur = distance…), à nos tractions et dips (lesté) et à leurs variantes (« Tractions assistées » = assisté, « Dips machine » = poids × reps).
+  - **Suit le type** : « Dernière fois », ▲ ＝ ▼ et le résumé (« durée +5 % »), le record, la courbe de l'historique (« Meilleur temps », « Force estimée »…), la charge conseillée (gainage : meilleur temps + 5 s ; assisté : un cran d'aide en moins ; lesté : un peu de lest en plus), le détail de séance et Progrès du web.
+  - Lesté / assisté sont comparés avec le poids du corps (dernière pesée) : moins d'aide = mieux.
+  - La fourchette « Reps visées » est cachée pour la durée et la distance.
+  - Code : règles `dev/src/measure.js` et `mobile/src/data/measure.ts` (mêmes cas, `measure.cases.json`) ; `mtOf` (`program.js`, copie dans le pont) ; chrono iPhone `mobile/src/data/chrono.ts`, web `S.chrono` ; tests `dev/testmesure.py`.
+  - Pas encore : les séries en durée / distance ne comptent pas dans les calories de la séance.
+  - Relecture finale : 8 corrections testées (pompes au-dessus de la fourchette, « sans aide », chrono qui suit l'exercice, anciennes séries kg × reps sur un exercice devenu durée, coach IA, légende de Progrès, étirements hors fatigue…). Tests : `testmesure.py` 130/130, iPhone 142/142.
+  - Tractions et dips : la case devient « Lest +kg » (0 = poids du corps). Vuthy a confirmé (30/11) qu'il y notait déjà 0 ou son lest : rien à convertir dans ses anciennes séries.
+- Relecture finale (30/11), corrigé :
+  - exercices sans photo (3) : aucune image cassée ;
+  - le web ne garde hors ligne que les photos bien reçues (`testsw.py`) ;
+  - étirements et cardio ne comptent ni dans le volume ni dans la récupération ;
+  - mouvement inconnu = mannequin immobile ;
+  - une erreur du catalogue ne bloque pas les écrans natifs.
+- **Changement visible** : les exercices perso déjà créés (« Créer et ajouter ») avaient un mouvement deviné d'après leur muscle (souvent un curl). Ils ont maintenant le mannequin immobile, jusqu'à « Ressemble à… » (livraison 3).
+- À la publication : copier aussi `dist/exthumbs/` (873 vignettes) avec `index.html`, `sw.js`, `version.json`.
+
+### Ce qui manque dans l'écran Séance de l'app iPhone (par rapport à l'app web)
+_Les 7 fonctions sont faites (29/11) ; reps visées, monter / retirer un exercice et la rotation à la main du corps 3D restent dans l'app web._
+Ces fonctions existent dans l'app web et font partie de l'identité de l'app (idées de départ de Vuthy, `.private/projet/mes-idees.md`, marquées ⚠️). Elles ne sont **pas retirées** : elles sont **à refaire** dans l'écran natif. Avant de les concevoir : questions à Vuthy (règle n°4 de `docs/regles.md`).
+| # | Fonction (app web) | Où dans le web | Dans l'app iPhone |
+|---|---|---|---|
+| 1 | ✅ **Fait le 29/11** (vignette photo + mannequin animé dans la fiche) — **Animation de l'exercice** : photos début/fin du mouvement (free-exercise-db) en alternance, et mannequin 3D animé (41 mouvements) ; à garder visible pendant la séance, comme l'image de Liftin' mais animée | fiche « ⋯ » (`program.js` `exMuscleSheet`, `anim.js`) | ❌ absente |
+| 2 | ✅ **Fait le 29/11** (le mannequin de la fiche est le corps 3D : muscles qui travaillent qui clignotent) — **Corps 3D anatomique** : muscles travaillés en rouge, la portion précise qui clignote (miniature sur chaque carte + grand corps dans la fiche) | `body3d.js` (`bodyThumbHTML`, `body3DHolderHTML`) | ❌ absent |
+| 3 | ✅ **Fait le 29/11** (feuille du bas : muscles, variantes à prendre + « Garder », Bien le faire) — **Fiche exercice** : muscles ciblés, variantes poids libre / machine / poulie (et ce qu'elles changent), « Bien le faire », reps visées, monter / retirer l'exercice | `program.js` `exMuscleSheet` (bouton « ⋯ ») | ❌ absente (le nom de l'exercice n'ouvre rien) |
+| 4 | ✅ **Fait le 29/11** (flèche sur chaque série + résumé sous les séries, même calcul que le web) — **Séance fantôme** : ▲ ＝ ▼ sur chaque série par rapport à la même série la dernière fois, et résumé « 1▲ 1＝ 1▼ » | `program.js` `ghostCmp`, `ghostBadge`, `ghostSummary` | ❌ absente (seul le repère « la dernière fois » existe) |
+| 5 | ✅ **Fait le 29/11** (barre dessinée sous le champ kg, barre droite / EZ / Smith, charge = barre comprise, aussi dans le web) — **Calculateur de disques** pour les exercices à la barre | `program.js` `plateHTML` | ❌ absent |
+| 6 | ✅ **Fait le 29/11** (total seulement, choix de Vuthy : ligne 🔥 en haut de la séance, explication « calcul », message de fin) — **Calories par série** et total de la séance (« ≈ 120 kcal dépensées », lien « calcul ») | `energy.js`, `ui.js` (ligne 🔥 de la séance) | ❌ absentes |
+| 7 | ✅ **Fait le 29/11** (bouton « 🚫 Pas envie » en bas de la fiche, même règle que les variantes pour les séries, « Exercices écartés » dans Profil → Séance) — **Refus d'exercice 🚫** (« Pas envie ») avec remplaçants qui travaillent les mêmes muscles | `program.js` `refuseSheet` | ❌ absent |
+
+Autres écarts relevés en comparant les deux écrans (moins centraux, à confirmer avec Vuthy) : échauffement en une case (`warmAll`) ; ajouter / remplacer / créer un exercice (`addEx`, `swapEx`, `createEx`) ; notes et date de la séance (`wNotes`, `wDate`) ; carte de décharge ; historique des séances (`openHist`) ; générateur de programme (`genOpen`) ; salle 3D (`wMode`, `gym…`) ; barre Spotify. En attendant, ces fonctions restent accessibles dans l'app web.
 | Ancienne app web (PWA) | Reste en ligne et **intacte** jusqu'à ce que l'app Expo fasse tout |
 
 ## Bugs connus
 | Gravité | Domaine | Bug |
 |---|---|---|
+| Faible | Tests / app iPhone | Le simulateur iPhone garde des **données de test locales** (séances « Bras » de test, barre EZ réglée à 7 kg) : il n'est **pas connecté** au compte de Vuthy (vérifié le 29/11 : aucune session de connexion, `lastPull` vide, tout « dirty »). Ne pas s'y connecter avec son compte sans effacer ces données d'abord, sinon elles seraient envoyées. |
 | Moyenne | Cuisine / Nutrition | « Copier hier retire du frigo » : 1 vérification échoue sur `main` (75/76 dans `testscenarios.py`) |
-| Faible | Muscu | Photo de l'élévation latérale à la poulie = version assise à deux bras ; Bayesian curl et tirage prise large sans photo (3D affichée) ; photos indisponibles hors ligne (CDN) |
+| Faible | Muscu | Photo de l'élévation latérale à la poulie = version assise à deux bras ; Bayesian curl et tirage prise large sans photo (3D affichée). Hors ligne (30/11) : vignettes toujours là, grandes photos seulement si déjà vues |
 | Faible | Muscu (3D) | Pas de décor pour les dips ni de plateforme pour la presse ; mains un peu hautes au face pull |
-| Faible | Tests | Tests obsolètes : `test.py`, `test2.py`, `testrec.py`, `testnav.py`, `testui.py`, `testdish2.py` |
+| Faible | Tests | Tests obsolètes : `test.py`, `test2.py`, `testrec.py`, `testnav.py`, `testui.py`, `testdish2.py`, `testanim.py` et `testpwa.py` (chemin Chrome Linux, ancienne interface) |
 | Faible | Tests | `testnut2.py` parfois instable (clic trop rapide dans « ⋯ ») |
 
 ## Décisions en attente de Vuthy
@@ -43,6 +139,7 @@ Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26
 5. Vieux tests cassés : supprimer ou mettre à jour.
 7. Clé Pollinations : Vuthy n'a peut-être jamais réussi à la coller dans Profil → Photos des plats (il ne pouvait pas la copier) ; aucune vraie photo de plat n'a été vérifiée. À refaire avec lui.
 6. Nom de l'onglet « Séance » ou « Sport » (proposé par Design pour accueillir les Programmes).
+8. ~~Historique (29/11) : liste « Historique » de l'onglet Séance → A ou B~~ → **A, retirée** (Vuthy, 29/11).
 
 ## Dépendances entre domaines (à surveiller)
 - `ui.js` est touché par Design (navigation), Nutrition (`views.today`), Muscu (cartes déplacées vers `program.js`), Amis (accroches) → fusionner un domaine à la fois.

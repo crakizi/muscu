@@ -1,5 +1,7 @@
 // ===================== ACTIONS =====================
 function updDay(fn) { const d = clone(day(S.day)); d.entries = d.entries || []; d.acts = d.acts || []; fn(d); saveDay(S.day, d); }
+// champs kg/reps de la carte : la série suivante, ou la série validée qu'on corrige
+const drOf = i => S.editSet && S.editSet.i === i ? S.editSet.d : S.draft[i];
 function updW(fn) { const w = liveWorkout(); if (!w) return; const id = w._id; const o = clone(Store.get(id)); fn(o); Store.set(id, o); }
 let _searchRes = [];
 function resetAdd(meal) { S.add = { tab: S.add?.tab || "search", meal: meal || "", q: "", sel: null, g: 100, items: null, busy: false, note: "", img: null, blob: null, scan: null, err: "" }; }
@@ -110,34 +112,113 @@ const ACT = {
   toggleWarm: () => { S.warmOpen = !S.warmOpen; render(); },
   warmChk: el => updW(w => { w.warm = w.warm || {}; w.warm[el.dataset.v] = el.checked; }),
   showMusc: el => { S.bodyEx = el.dataset.v; openSheet(exMuscleSheet(el.dataset.v)); },
-  dStep: el => { const i = +el.dataset.i, k = el.dataset.k; const dr = S.draft[i]; const inp = $(`input[data-input=draft][data-i="${i}"][data-k="${k}"]`); let cur = parseFloat(inp?.value); if (isNaN(cur)) cur = k === "r" ? repRange(liveWorkout().ex[i].id)[1] - +el.dataset.v : 0; dr[k] = Math.max(0, r1(cur + +el.dataset.v)); render(); },
-  dRir: el => { const dr = S.draft[+el.dataset.i]; const v = +el.dataset.v; dr.rir = dr.rir === v ? null : v; dr.wu = false; render(); },
-  dWu: el => { const dr = S.draft[+el.dataset.i]; dr.wu = !dr.wu; render(); },
+  dStep: el => { const i = +el.dataset.i, k = el.dataset.k; const dr = drOf(i); const inp = $(`input[data-input=draft][data-i="${i}"][data-k="${k}"]`); let cur = parseFloat(inp?.value); if (isNaN(cur)) cur = k === "r" ? repRange(liveWorkout().ex[i].id)[1] - +el.dataset.v : 0; dr[k] = Math.max(0, r1(cur + +el.dataset.v)); render(); },
+  dRir: el => { const dr = drOf(+el.dataset.i); const v = +el.dataset.v; dr.rir = dr.rir === v ? null : v; dr.wu = false; render(); },
+  dWu: el => { const dr = drOf(+el.dataset.i); dr.wu = !dr.wu; render(); },
   exDone: el => { const i = +el.dataset.i; updW(w => { w.ex[i].done = true; }); setTimeout(() => { const n = document.querySelectorAll("#app .card")[0]; const nx = [...document.querySelectorAll('[data-act="logSet"]')][0]; if (nx) nx.closest(".card").scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); },
   exReopen: el => { const i = +el.dataset.i; updW(w => { w.ex[i].done = false; }); },
+  editSet: el => { const i = +el.dataset.i, j = +el.dataset.j, s = liveWorkout()?.ex[i]?.sets[j]; if (!s) return;
+    S.editSet = S.editSet && S.editSet.i === i && S.editSet.j === j ? null : { i, j, d: { w: s.w, r: s.r, sec: s.sec ?? "", km: s.km ?? "", min: s.sec ? r1(s.sec / 60) : "", rir: s.rir ?? null, wu: !!s.wu } }; render(); },
+  editCancel: () => { S.editSet = null; render(); },
+  // une série selon le type de mesure (livraison 3b) : poids × reps, reps seules, lest, aide, durée (s), distance (km + min)
   logSet: el => {
-    const i = +el.dataset.i; const dr = S.draft[i];
-    const wv = parseFloat($(`input[data-input=draft][data-i="${i}"][data-k="w"]`).value), rv = parseInt($(`input[data-input=draft][data-i="${i}"][data-k="r"]`).value);
-    if (!(rv > 0) || isNaN(wv)) { toast("Indique la charge et les reps"); return; }
-    dr.w = wv; dr.r = dr.wu ? "" : rv; const rirDone = dr.rir; dr.rir = null; restStart(liveWorkout().ex[i].id, !!dr.wu);
-    updW(w => w.ex[i].sets.push({ w: wv, r: rv, rir: dr.wu ? null : rirDone ?? null, wu: !!dr.wu, t: Date.now() }));
-    if (dr.wu) dr.wu = false;
-    const h = exerciseHistory(liveWorkout().ex[i].id, liveWorkout()._id); const best = h.flatMap(x => x.sets).reduce((b, s) => Math.max(b, e1rm(s)), 0);
-    if (!dr.wu && best && e1rm({ w: wv, r: rv }) > best) toast("🏆 Nouveau record (1RM estimé) !");
+    const i = +el.dataset.i, w0 = liveWorkout(); if (!w0 || !w0.ex[i]) return; const mt = mtOf(w0.ex[i].id);
+    const val = k => parseFloat($(`input[data-input=draft][data-i="${i}"][data-k="${k}"]`)?.value);
+    let v; // les champs de la série, ou null si incomplet
+    if (mt === "time") { const sec = Math.round(el.dataset.sec != null ? +el.dataset.sec : val("sec")); v = sec > 0 ? { w: 0, r: 0, sec } : null; }
+    else if (mt === "dist") { const km = val("km"), mn = val("min"); v = km > 0 ? { w: 0, r: 0, km: Math.round(km * 100) / 100, sec: mn > 0 ? Math.round(mn * 60) : 0 } : null; }
+    else { const rv = parseInt(val("r")), wv = mt === "r" ? 0 : val("w"); v = rv > 0 && !isNaN(wv) ? { w: wv, r: rv } : null; }
+    if (!v) { toast(mt === "time" ? "Indique la durée" : mt === "dist" ? "Indique la distance" : mt === "r" ? "Indique les reps" : "Indique la charge et les reps"); return; }
+    if (S.editSet && S.editSet.i === i) { // correction d'une série déjà validée : mêmes champs, « Enregistrer »
+      const j = S.editSet.j, d = S.editSet.d;
+      S.editSet = null; updW(w => Object.assign(w.ex[i].sets[j], v, { rir: d.wu || mt === "time" || mt === "dist" ? null : d.rir ?? null })); toast("Série corrigée"); return; }
+    const dr = S.draft[i] || (S.draft[i] = {});
+    Object.assign(dr, { w: v.w, sec: v.sec ?? dr.sec, km: v.km ?? dr.km, min: v.km != null ? (v.sec ? r1(v.sec / 60) : dr.min) : dr.min });
+    dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; restStart(w0.ex[i].id, !!dr.wu);
+    updW(w => w.ex[i].sets.push(Object.assign(v, { rir: dr.wu || mt === "time" || mt === "dist" ? null : rirDone ?? null, wu: !!dr.wu, t: Date.now() })));
+    const wasWu = !!dr.wu; if (dr.wu) dr.wu = false;
+    const bw = bwNow(), h = exerciseHistory(liveWorkout().ex[i].id, liveWorkout()._id); const best = h.flatMap(x => x.sets).reduce((b, s) => Math.max(b, setScore(s, mt, bw)), 0);
+    if (!wasWu && best && setScore(v, mt, bw) > best) toast(mt === "wr" ? "🏆 Nouveau record (1RM estimé) !" : "🏆 Nouveau record !");
   },
-  delSet: el => updW(w => w.ex[+el.dataset.i].sets.splice(+el.dataset.j, 1)),
+  // chrono de la carte (durée) : ▶ lance, « Arrêter et noter » enregistre le temps, « Annuler » n'enregistre rien
+  chronoGo: el => { const i = +el.dataset.i, w = liveWorkout(); if (!w) return; const goal = Math.round(parseFloat($(`input[data-input=draft][data-i="${i}"][data-k="sec"]`)?.value)) || 0;
+    if (S.draft[i]) S.draft[i].sec = goal || S.draft[i].sec; S.chrono = { i, exId: w.ex[i]?.id, wid: w._id, t0: Date.now(), goal, buzzed: false }; render(); chronoTick(); },
+  chronoStop: () => { const c = S.chrono; if (!c) return; const w = liveWorkout(), i = chronoIdx(w); S.chrono = null; clearInterval(window._chr);
+    if (i < 0) { toast("Exercice retiré : rien n'est noté"); render(); return; } // l'exercice n'est plus dans la séance
+    ACT.logSet({ dataset: { i, sec: Math.max(1, Math.round((Date.now() - c.t0) / 1000)) } }); },
+  chronoCancel: () => { S.chrono = null; clearInterval(window._chr); render(); },
+  delSet: el => { S.editSet = null; updW(w => w.ex[+el.dataset.i].sets.splice(+el.dataset.j, 1)); toast("Série supprimée"); },
+  lastScope: el => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { lastScope: el.dataset.v })); toast(el.dataset.v === "routine" ? "Dernière fois : même routine" : "Dernière fois : n'importe quelle séance"); },
   rmEx: el => { const i = +el.dataset.i; updW(w => w.ex.splice(i, 1)); S.draft = {}; },
   exUp: el => { const i = +el.dataset.i; if (!i) return; updW(w => { const t = w.ex[i]; w.ex[i] = w.ex[i - 1]; w.ex[i - 1] = t; }); S.draft = {}; },
-  swapEx: el => openSheet(exPickerSheet("swap", +el.dataset.i)),
-  addEx: () => { S.exQ = ""; openSheet(exPickerSheet("add")); },
-  pickEx: el => { const id = el.dataset.v; if (el.dataset.mode === "swap") { const i = +el.dataset.i; updW(w => { w.ex[i].id = id; }); delete S.draft[i]; } else updW(w => w.ex.push({ id, sets: [] })); closeSheet(); },
-  createEx: () => { const name = $("#newExName").value.trim(); if (!name) return; const m = $("#newExMuscle").value; const id = "c_" + uid();
-    const doc = clone(Store.get("program", {})); doc.customEx = doc.customEx || {}; doc.customEx[id] = { id, name, cat: "Mes exercices", prim: [m], sec: [], focus: [m] }; Store.set("program", doc);
-    updW(w => w.ex.push({ id, sets: [] })); closeSheet(); },
-  finishW: () => { const notes = $("#wNotes")?.value || ""; updW(w => { w.live = false; w.end = Date.now(); w.notes = notes; w.ex = w.ex.filter(e => (e.sets || []).length); }); clearInterval(window._wt); S.draft = {}; restStop(); const lw = workouts().find(x => !x.live && x.end); toast("Séance enregistrée 💪" + (lw ? ` · ≈ ${r0(workoutKcal(lw))} kcal` : "")); },
+  swapEx: el => { S.exPickFor = null; openSheet(exPickerSheet("swap", +el.dataset.i)); },
+  // ajout normal (jamais le mode choix « Ressemble à… » d'un formulaire abandonné)
+  addEx: () => { S.exPickFor = null; S.cxDelArm = null; S.exQ = ""; S.exEq = null; S.exMus = null; S.exTab = "recent"; S.exMusOpen = false; S.exItems = null; openSheet(exPickerSheet("add")); },
+  // « Ajouter un exercice » (livraison 2) : matériel, onglet, feuille Muscle, étiquettes
+  exEqSet: el => { S.exEq = el.dataset.v || null; renderSheet(); },
+  exTabSet: el => { S.exTab = el.dataset.v; renderSheet(); },
+  exMusOpen: () => { S.exMusOpen = true; renderSheet(); },
+  exMusSet: el => { const k = el.dataset.k, v = el.dataset.v;
+    // un nom (groupe entier, clé « g: ») et une partie du corps (clé « p: ») peuvent se ressembler : on les distingue par la clé
+    const sel = k === "group" ? (g => g && { key: "g:" + g.key, label: g.label, muscles: g.muscles })(EX_GROUPS.find(g => g.key === v))
+      : (z => z && { key: "p:" + z[0], label: z[0], muscles: z[1] })(EX_BODY.front.concat(EX_BODY.back).find(z => z[0] === v));
+    S.exMus = sel && S.exMus?.key === sel.key ? null : sel; renderSheet(); },
+  exMusOk: () => { S.exMusOpen = false; renderSheet(); },
+  // exercice perso (livraison 3a) : formulaire, « Ressemble à », silhouette, enregistrer, modifier, supprimer
+  // mt null = « comme le modèle » (envoyé seulement si on le change) ; sec = ids de muscles, envoyés seulement si on y touche
+  exNewOpen: () => { S.cx = { name: (S.exQ || "").trim(), add: !!liveWorkout(), eq: null, sec: [], secSet: false, mt: null, note: "", more: false }; openSheet(cxSheet); },
+  exAddCancel: () => { if (S.exPickFor) { S.exPickFor = null; S.exMus = S.cxSavedMus || null; openSheet(cxSheet); } else closeSheet(); },
+  cxCancel: () => { const c = S.cx; S.cx = null; if (c?.id) openSheet(exMuscleSheet(c.id)); else if (c?.add || S.exItems) openSheet(exPickerSheet("add")); else closeSheet(); },
+  cxSugYes: el => { const it = exAddData().items.find(x => x.id === el.dataset.v); if (!it) return; Object.assign(S.cx, { like: it.id, likeName: it.name, noLike: false, err: "", eq: S.cx.eq || it.eq }); renderSheet(); },
+  cxSugNo: () => { S.cx.noLike = true; renderSheet(); },
+  cxSugOther: () => { S.exPickFor = "cx"; S.exQ = ""; S.exEq = null; S.cxSavedMus = S.exMus; S.exMus = null; S.exTab = "all"; openSheet(exPickerSheet("add")); },
+  cxLikeDel: () => { Object.assign(S.cx, { like: null, likeName: "", noLike: true }); renderSheet(); },
+  cxMusOpen: () => { S.cxSavedMus = S.exMus; S.exMus = S.cx.prim || null; S.cx.musOpen = true; renderSheet(); },
+  cxMusOk: () => { S.cx.prim = S.exMus; S.cx.musOpen = false; S.cx.err = ""; S.exMus = S.cxSavedMus || null; renderSheet(); },
+  cxMusBack: () => { S.cx.musOpen = false; S.exMus = S.cxSavedMus || null; renderSheet(); },
+  cxEq: el => { S.cx.eq = el.dataset.v; renderSheet(); },
+  cxMt: el => { S.cx.mt = el.dataset.v; renderSheet(); },
+  cxSec: el => { const ms = EX_PARTS[el.dataset.v] || [], a = S.cx.sec, on = ms.some(m => a.includes(m));
+    S.cx.sec = on ? a.filter(m => !ms.includes(m)) : a.concat(ms.filter(m => !a.includes(m))); S.cx.secSet = true; renderSheet(); },
+  cxMore: () => { S.cx.more = !S.cx.more; renderSheet(); },
+  cxMediaDel: () => { S.cx.media = null; S.cx.mediaUrl = null; renderSheet(); },
+  cxSaveTop: el => ACT.cxSave(el),
+  cxSave: () => { const c = S.cx; if (!c) return; c.note = $("#cxNote")?.value ?? c.note; c.name = $("#cxName")?.value ?? c.name;
+    const likeEq = c.like ? exAddData().items.find(x => x.id === c.like)?.eq : null;
+    const d = { id: c.id, name: c.name, like: c.like || null, prim: c.prim?.muscles || [], eq: c.eq || likeEq || "autre", note: c.note };
+    if (c.mt) d.mt = c.mt; if (c.secSet || (c.id && c.like === c.like0)) d.sec = c.sec; // muscles secondaires gardés tels quels si on n'y touche pas
+    const r = saveCustomEx(d);
+    if (r.error) { c.err = r.error; renderSheet(); return; }
+    if (c.media !== undefined && typeof exMediaSet === "function") exMediaSet(r.id, c.media).catch(() => {});
+    S.cx = null; S.exItems = null;
+    if (c.id) { toast("Exercice modifié"); openSheet(exMuscleSheet(r.id)); return; }
+    if (c.add) addExToLive(r.id); toast(c.add ? "Ajouté : " + getEx(r.id).name : "Exercice créé"); closeSheet(); },
+  cxEdit: el => { const f = customExForm(el.dataset.v); if (!f) return;
+    S.cx = { id: f.id, name: f.name, like: f.like, likeName: f.likeName, noLike: !f.like, prim: f.like ? null : { key: "p:perso", label: [...new Set(f.prim.map(m => MUSCLES[m]?.[1]).filter(Boolean))].join(", "), muscles: f.prim },
+      eq: f.eq, sec: f.sec.slice(), secSet: false, like0: f.like, mt: f.mt, note: f.note, more: false };
+    exMediaGet?.(f.id).then(m => { if (m && S.cx?.id === f.id && S.cx.media === undefined) { S.cx.mediaUrl = URL.createObjectURL(m.blob); S.cx.mediaKind = m.kind; renderSheet(); } }).catch(() => {});
+    openSheet(cxSheet); },
+  cxDel: el => { S.cxDelArm = el.dataset.v; renderSheet(); },
+  cxDelNo: () => { S.cxDelArm = null; renderSheet(); },
+  cxDelOk: el => { const id = el.dataset.v; S.cxDelArm = null; deleteCustomEx(id); if (typeof exMediaSet === "function") exMediaSet(id, null).catch(() => {}); toast("Exercice supprimé (tes séances passées le gardent)"); closeSheet(); },
+  exFilterDel: el => { if (el.dataset.v === "eq") S.exEq = null; else S.exMus = null; renderSheet(); },
+  pickEx: el => { const id = el.dataset.v;
+    if (S.exPickFor === "cx" && !S.cx) S.exPickFor = null;
+    if (S.exPickFor === "cx" && S.cx) { if (id === S.cx.id) return; // pas son propre modèle const it = exAddData().items.find(x => x.id === id); S.exPickFor = null; S.exMus = S.cxSavedMus || null;
+      Object.assign(S.cx, { like: id, likeName: it ? it.name : getEx(id).name, noLike: false, err: "", eq: S.cx.eq || (it && it.eq) || null }); openSheet(cxSheet); return; }
+    if (el.dataset.mode === "swap") { const i = +el.dataset.i; updW(w => { w.ex[i].id = id; }); delete S.draft[i]; } else { if (addExToLive(id) == null) return; toast("Ajouté : " + getEx(liveWorkout().ex.at(-1).id).name); } S.exItems = null; closeSheet(); },
+  createEx: () => { const name = $("#newExName")?.value.trim(); if (!name) return; const r = saveCustomEx({ name, prim: [$("#newExMuscle").value] });
+    if (r.error) { toast(r.error); return; } if (liveWorkout()) addExToLive(r.id); S.exItems = null; closeSheet(); },
+  finishW: () => { S.chrono = null; clearInterval(window._chr); const notes = $("#wNotes")?.value || ""; updW(w => { w.live = false; w.end = Date.now(); w.notes = notes; w.ex = w.ex.filter(e => (e.sets || []).length); }); clearInterval(window._wt); S.draft = {}; restStop(); const lw = workouts().find(x => !x.live && x.end); toast("Séance enregistrée 💪" + (lw ? ` · ≈ ${r0(workoutKcal(lw))} kcal` : "")); },
   cancelW: () => openSheet(() => `<h2>Abandonner la séance ?</h2><p class="sm mut">Les séries notées seront supprimées.</p><div class="row"><button class="sec grow" data-act="closeSheet">Non</button><button class="grow" style="background:var(--red)" data-act="cancelWok">Oui, supprimer</button></div>`),
-  cancelWok: () => { const w = liveWorkout(); if (w) Store.del(w._id); S.draft = {}; closeSheet(); },
+  cancelWok: () => { S.chrono = null; clearInterval(window._chr); const w = liveWorkout(); if (w) Store.del(w._id); S.draft = {}; closeSheet(); },
   openHist: el => openSheet(histSheet(el.dataset.v)),
+  // Progrès : onglets Corps / Exercices / Séances, calendrier du mois (29/11)
+  progTab: el => { S.progTab = el.dataset.v; render(); window.scrollTo(0, 0); },
+  progCal: () => { S.progCal = !S.progCal; S.calDay = null; render(); },
+  calNav: el => { const [y, m] = (S.calMonth || monthOf(Date.now())).split("-").map(Number); S.calMonth = monthOf(new Date(y, m - 1 + +el.dataset.v, 1).getTime()); S.calDay = null; render(); },
+  calDay: el => { const k = el.dataset.v, ws = workouts().filter(w => !w.live && dateKey(new Date(w.start)) === k); S.calDay = k;
+    if (ws.length === 1) openSheet(histSheet(ws[0]._id)); else render(); },
   delW: el => { Store.del(el.dataset.v); closeSheet(); },
   cam: el => { const S3 = V3.scenes[el.dataset.k]; if (S3) camMove(S3, el.dataset.v); },
   wMode: el => { S.wMode = el.dataset.v; render(); },
@@ -280,13 +361,20 @@ document.addEventListener("click", ev => {
 });
 document.addEventListener("change", ev => {
   const el = ev.target;
+  if (el.dataset.file === "cxMedia") { const f = el.files?.[0]; if (f && S.cx) { S.cx.media = f; S.cx.mediaKind = /^video/.test(f.type) ? "video" : "photo"; S.cx.mediaUrl = URL.createObjectURL(f); renderSheet(); } el.value = ""; return; }
   if (el.dataset.file === "hubphoto" || el.dataset.file === "hubprod") { const files = [...(el.files || [])]; Scanner.close(); resetAdd(defaultMeal());
     if (el.dataset.file === "hubphoto") { S.add.tab = "photo"; openSheet(addSheet); (async () => { if (!files[0]) return; S.add.blob = await shrinkImage(files[0]); S.add.img = URL.createObjectURL(S.add.blob); renderSheet(); ACT.aiPhoto(); })(); }
     else { S.add.tab = "scan"; openSheet(addSheet); onProductPhotos(files.slice(0, 3)); }
     el.value = ""; return; }
   if (el.dataset.file === "pose") { onPoseFile(el.dataset.v, el.files?.[0]); el.value = ""; return; }
   if (el.dataset.file) { if (el.dataset.file === "prodphotos") onProductPhotos([...(el.files || [])].slice(0, 3)); else if (el.dataset.file === "fridgephotos") onFridgePhotos([...(el.files || [])].slice(0, 3)); else onFile(el.dataset.file, el.files?.[0]); el.value = ""; return; }
-  if (el.dataset.act === "range") { const [a, b] = el.value.split("-").map(Number); const doc = clone(Store.get("program", {})); doc.ranges = doc.ranges || {}; doc.ranges[el.dataset.v] = [a, b]; Store.set("program", doc); return; }
+  if (el.dataset.act === "varKeep") { S.varKeep = el.checked; const h = el.closest("label")?.nextElementSibling; if (h) h.textContent = el.checked ? "Ton programme sera modifié." : "Seulement pour aujourd'hui."; return; }
+  if (el.dataset.act === "restBase") { const v = setRest(el.dataset.v, +el.value); toast(`Repos : ${fmtDur(v * 1000)} pour cet exercice`); return; }
+  if (el.dataset.act === "barKg") { const v = el.value.trim().replace(",", "."); setBarKg(el.dataset.v, v === "" ? null : Math.max(0, parseFloat(v) || 0)); toast("Poids de la barre enregistré"); return; }
+  if (el.dataset.act === "exNote") { const i = +el.dataset.i, v = el.value.trim(); updW(w => { if (w.ex[i]) { if (v) w.ex[i].note = v; else delete w.ex[i].note; } }); return; }
+  if (el.dataset.act === "range") { const [a, b] = el.value.split("-").map(Number), w = liveWorkout();
+    if (w) (w.ex || []).forEach((e, k) => { if (e.id === el.dataset.v) delete S.draft[k]; }); // kg / reps pré-remplis suivent la nouvelle fourchette
+    setRange(el.dataset.v, a, b); return; }
   if (el.dataset.act === "progEx") { S.progEx = el.value; render(); return; }
   if (el.dataset.act === "moodTrack") { const pr = clone(Store.get("profile", {})); pr.moodTrack = el.checked; Store.set("profile", pr); renderSheet(); return; }
   if (el.dataset.act === "gymGoto") { if (el.value) gymGoto(el.value); el.value = ""; return; }
@@ -308,8 +396,15 @@ document.addEventListener("input", ev => {
   else if (k === "recG") { S.rec.ings[+el.dataset.i].g = +el.value || 0; }
   else if (k === "recP") { S.recPortions = parseFloat(el.value) || 1; }
   else if (k === "phSplit") { S.phSplit = +el.value; const t = $("#phTop"), l = $("#phLine"); if (t) t.style.clipPath = `inset(0 0 0 ${el.value}%)`; if (l) l.style.left = el.value + "%"; }
-  else if (k === "draft") { const dr = S.draft[+el.dataset.i]; if (dr) dr[el.dataset.k] = el.value; }
-  else if (k === "exQ") { S.exQ = el.value; const sh = exPickerSheet("add")(); const tmp = document.createElement("div"); tmp.innerHTML = sh; $("#exList").innerHTML = tmp.querySelector("#exList").innerHTML; }
+  else if (k === "draft") { const dr = S.draft[+el.dataset.i]; if (dr) dr[el.dataset.k] = el.value;
+    // barre dessinée mise à jour pendant la frappe (sans redessiner la carte, pour garder le clavier)
+    const box = el.dataset.k === "w" && el.closest(".card")?.querySelector(".platebox"), ex = liveWorkout()?.ex[+el.dataset.i];
+    if (box && ex) box.innerHTML = plateHTML(el.value, barOf(ex.id)); }
+  else if (k === "cxName") { if (!S.cx) return; S.cx.name = el.value; S.cx.err = ""; // le champ garde le clavier : seule la proposition change
+    const box = $(".cxsugwrap"); if (box) box.innerHTML = cxSugHTML(); const er = $(".cxerr"); if (er) er.textContent = ""; }
+  else if (k === "cxNote") { if (S.cx) S.cx.note = el.value; }
+  else if (k === "exQ") { S.exQ = el.value; // on garde le champ (et le clavier) : seules la ligne 3 et la liste changent
+    const tmp = document.createElement("div"); tmp.innerHTML = exAddSheet(); ["#exList", ".exrow3"].forEach(q => { const a = $(q), b = tmp.querySelector(q); if (a && b) a.innerHTML = b.innerHTML; }); }
 });
 // recalcul de la liste de recherche quand la feuille s'affiche
 const _origRenderSheet = renderSheet;
@@ -319,4 +414,4 @@ Object.assign(ACT, DISH_ACT, PLATFORM_ACT, RECIPE_ACT, BODY_ACT, PROG_ACT, NUT_A
 ACT_PICK_MACHINE = id => openSheet(machineSheet(id));
 ACT_PICK_FRIDGE = id => openSheet(fridgeItemSheet(id));
 Store.on(() => { render(); if (liveWorkout()) scheduleTimer(); wakeSync(); });
-if ((typeof IS_SP_REDIRECT === "undefined" || !IS_SP_REDIRECT) && !(typeof phoneBoot === "function" && phoneBoot())) { render(); Store.init(); if (typeof spBoot === "function") spBoot(); } // phoneBoot : format téléphone sur grand écran (phone.js)
+if ((typeof IS_SP_REDIRECT === "undefined" || !IS_SP_REDIRECT) && !(typeof phoneBoot === "function" && phoneBoot())) { render(); Store.init(); restArchiveOld(); if (typeof spBoot === "function") spBoot(); } // phoneBoot : format téléphone sur grand écran (phone.js)

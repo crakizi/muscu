@@ -264,16 +264,13 @@ function viewWorkout() {
     ${w ? `<div class="card"><h3>Dans cette séance</h3>${(w.ex || []).map(e => `<div class="entry" data-act="gymPickEx" data-v="${e.id}"><span class="sm">${esc(getEx(e.id).name)}</span><span class="xs mut">${workSets(e).length} série(s) ›</span></div>`).join("") || `<p class="mut sm">Aucun exercice.</p>`}
       <button style="width:100%;margin-top:8px" data-act="finishW">Terminer la séance</button></div>` : ""}`;
   if (w) return toggle + liveView(w);
-  const P = program(); const hist = workouts().filter(x => !x.live).slice(0, 30);
+  // la liste « Historique » (30 dernières séances) a été retirée le 29/11 (choix A de Vuthy) :
+  // toutes les séances sont dans Progrès → Séances, rangées par mois, sans limite.
+  const P = program();
   return `${statusBanner()}<h1>Séance</h1>${toggle}${deloadCardHTML()}${recoveryCardHTML()}
     <div class="card"><h2>Démarrer</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(P).map(n => `<button data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
     <p class="xs mut">Ton programme est préchargé. Pendant la séance, 🚫 remplace un exercice que tu ne veux pas faire.</p>
-    <button class="sec" style="width:100%;margin-top:6px" data-act="genOpen">✨ Créer un programme pour ma salle</button></div>
-    <div class="card"><h2>Historique</h2>${hist.map(h => {
-      const sets = (h.ex || []).reduce((s, e) => s + workSets(e).length, 0);
-      const vol = (h.ex || []).reduce((s, e) => s + workSets(e).reduce((a, x) => a + x.w * x.r, 0), 0);
-      return `<div class="entry" data-act="openHist" data-v="${h._id}"><div><div class="b">${esc(h.name)}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${fmtDur((h.end || h.start) - h.start)} · ${sets} séries · ${r0(vol)} kg soulevés · ≈ ${r0(workoutKcal(h))} kcal</div></div><div class="mut">›</div></div>`;
-    }).join("") || `<p class="mut sm">Aucune séance enregistrée.</p>`}</div>`;
+    <button class="sec" style="width:100%;margin-top:6px" data-act="genOpen">✨ Créer un programme pour ma salle</button></div>`;
 }
 function liveView(w) {
   const P = program()[w.name] || {};
@@ -289,44 +286,186 @@ function liveView(w) {
 }
 // carte d'exercice en séance (exCard) : voir program.js (section Muscu)
 function exPickerSheet(mode, idx) {
+  if (mode === "add") return exAddSheet;
   return () => {
-    const q = (S.exQ || "").toLowerCase();
-    const all = Object.values(EX).concat(Object.values(customEx()));
-    const list = mode === "swap" ? (ALTERNATIVES[liveWorkout().ex[idx].id] || []).map(getEx) : all.filter(x => !q || (x.name + " " + x.cat).toLowerCase().includes(q));
+    const list = (ALTERNATIVES[liveWorkout().ex[idx].id] || []).map(getEx);
     const cats = [...new Set(list.map(x => x.cat))];
-    return `<div class="row between"><h2>${mode === "swap" ? "Choisir une variante" : "Ajouter un exercice"}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-      ${mode === "swap" ? "" : `<input placeholder="Rechercher…" value="${esc(S.exQ || "")}" data-input="exQ" autocomplete="off">`}
-      <div id="exList">${cats.map(c => `<h3 style="margin-top:12px">${esc(c)}</h3>` + list.filter(x => x.cat === c).map(x => `<div class="entry" data-act="pickEx" data-v="${x.id}" data-mode="${mode}" data-i="${idx ?? ""}"><div><div>${esc(x.name)}</div><div class="xs mut">${x.prim.map(m => MUSCLES[m]?.[0]).join(", ")}</div></div><div class="mut">+</div></div>`).join("")).join("")}</div>
-      ${mode === "swap" ? "" : `<h3 style="margin-top:14px">Exercice qui n'est pas dans la liste</h3><div class="row"><input id="newExName" placeholder="nom de l'exercice"><select id="newExMuscle" style="width:auto">${Object.entries(MUSCLES).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select></div><button class="small" style="margin-top:6px" data-act="createEx">Créer et ajouter</button>`}`;
+    return `<div class="row between"><h2>Choisir une variante</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
+      <div id="exList">${cats.map(c => `<h3 style="margin-top:12px">${esc(c)}</h3>` + list.filter(x => x.cat === c).map(x => `<div class="entry" data-act="pickEx" data-v="${x.id}" data-mode="${mode}" data-i="${idx ?? ""}"><div><div>${esc(x.name)}</div><div class="xs mut">${x.prim.map(m => MUSCLES[m]?.[0]).join(", ")}</div></div><div class="mut">+</div></div>`).join("")).join("")}</div>`;
   };
+}
+// ===================== « AJOUTER UN EXERCICE » (bloc Exercices, livraison 2, maquette recherche décidée avec Vuthy le 29/11) =====================
+// 3 lignes de commandes au plus : recherche + « Muscle » ; matériel en pastilles ; onglets Récents / Plus utilisés / Tous,
+// remplacés par les filtres actifs en étiquettes (« Épaules ✕ · Poulie ✕ » + nombre) dès qu'on tape ou qu'on filtre.
+// Même écran que l'app iPhone (mobile/src/screens/ajout-exercice) ; recherche : exsearch.js.
+// silhouette face / dos (même dessin que mobile/src/screens/ajout-exercice/body-zones.ts, repère 100 × 200)
+const EX_BODY = {
+  body: [[50, 15, 10], [45, 24, 10, 8], [30, 31, 40, 58], [27, 37, 8], [73, 37, 8], [16, 41, 11, 31], [73, 41, 11, 31], [13, 73, 10, 31], [77, 73, 10, 31],
+    [32, 86, 36, 15], [33, 98, 15, 46], [52, 98, 15, 46], [35, 146, 12, 38], [53, 146, 12, 38], [34, 184, 13, 7], [53, 184, 13, 7]],
+  front: [["Épaules (avant, côtés)", ["delt_ant", "delt_lat"], [[27, 37, 7], [73, 37, 7]]], ["Pectoraux", ["pec_up", "pec_mid"], [[34, 36, 15, 16], [51, 36, 15, 16]]],
+    ["Biceps", ["biceps_long", "biceps_short", "brachialis"], [[17, 45, 9, 24], [74, 45, 9, 24]]], ["Avant-bras", ["brachioradialis", "forearm"], [[14, 76, 8, 25], [78, 76, 8, 25]]],
+    ["Abdos", ["abs", "obliques"], [[39, 55, 22, 30]]], ["Quadriceps", ["quads"], [[34, 101, 13, 40], [53, 101, 13, 40]]], ["Adducteurs", ["adductors"], [[46, 102, 8, 22]]]],
+  back: [["Trapèzes", ["traps_up"], [[39, 29, 22, 10]]], ["Épaules arrière", ["delt_post"], [[27, 37, 7], [73, 37, 7]]], ["Dos – largeur", ["lats", "teres"], [[31, 42, 11, 30], [58, 42, 11, 30]]],
+    ["Dos – épaisseur", ["traps_mid", "traps_low"], [[43, 41, 14, 24]]], ["Lombaires", ["erectors"], [[42, 67, 16, 17]]], ["Triceps", ["triceps_long", "triceps_latmed"], [[17, 45, 9, 24], [74, 45, 9, 24]]],
+    ["Avant-bras", ["brachioradialis", "forearm"], [[14, 76, 8, 25], [78, 76, 8, 25]]], ["Fessiers", ["glutes_max", "glutes_med"], [[33, 87, 34, 15]]],
+    ["Ischios", ["hamstrings"], [[34, 104, 13, 38], [53, 104, 13, 38]]], ["Mollets", ["calves"], [[36, 148, 10, 32], [54, 148, 10, 32]]]],
+};
+const EX_EQ_TXT = { poulie: "poulie", halteres: "haltères", machine: "machine", barre: "barre", corps: "poids du corps", autre: "autre matériel" };
+function exAddData() { if (!S.exItems) { S.exItems = exPickItems(); S.exStats = exUseStats(); } return { items: S.exItems, stats: S.exStats }; }
+const exAddFilter = (mus = S.exMus) => ({ q: S.exQ || "", eq: S.exEq || null, mus: mus ? mus.muscles : null, tab: S.exTab || "recent" });
+const exAddFiltering = () => !!(S.exQ || "").trim() || !!S.exEq || !!S.exMus;
+function exAddRow3HTML(n) {
+  if (!exAddFiltering()) return `<div class="segtabs" role="tablist">${[["recent", "Récents"], ["top", "Plus utilisés"], ["all", "Tous"]].map(([k, l]) =>
+    `<button role="tab" aria-selected="${(S.exTab || "recent") === k}" class="${(S.exTab || "recent") === k ? "on" : ""}" data-act="exTabSet" data-v="${k}">${l}</button>`).join("")}</div>`;
+  const eqL = EX_EQ_PILLS.find(p => p[0] === S.exEq)?.[1];
+  return `<div class="exfilt">${S.exMus ? `<button class="extag" data-act="exFilterDel" data-v="mus" aria-label="Enlever le filtre ${esc(S.exMus.label)}">${esc(S.exMus.label)} ✕</button>` : ""}${S.exEq ? `<button class="extag" data-act="exFilterDel" data-v="eq" aria-label="Enlever le filtre ${esc(eqL)}">${esc(eqL)} ✕</button>` : ""}<span class="xs mut">${n} exercice${n > 1 ? "s" : ""}</span></div>`;
+}
+function exAddListHTML(list) {
+  const { stats } = exAddData();
+  if (!list.length) return `<p class="sm mut c" style="margin:24px 8px">${exAddFiltering() ? "Aucun exercice. Enlève un filtre ou vérifie l'orthographe." : (S.exTab || "recent") === "recent" ? "Tes exercices récents apparaîtront ici. Cherche un exercice, ou ouvre « Tous »." : "Aucun exercice pour l'instant."}</p>`;
+  if (S.exPickFor === "cx" && S.cx?.id) list = list.filter(x => x.id !== S.cx.id); // pas son propre modèle
+  return list.map(x => { const n = stats[x.id]?.n || 0;
+    const sub = x.sub || [MUSCLES[x.prim[0]]?.[1] || "", EX_EQ_TXT[x.eq] || ""].filter(Boolean).join(" · ") + (n ? ` · utilisé ${n} fois` : "");
+    return `<div class="entry exrow" data-act="pickEx" data-v="${esc(x.id)}" data-eq="${x.eq}" data-mode="add">${x.img ? `<div class="exvt"><img src="${exThumb(x.img)}" loading="lazy" alt="" onerror="this.remove()"></div>` : `<div class="exvt"></div>`}
+      <div class="grow"><div class="b">${esc(x.name)}</div><div class="xs mut">${esc(sub)}</div></div>${x.anim ? `<span class="exanim" title="mannequin animé">🎬</span>` : ""}</div>`; }).join("");
+}
+// ===================== EXERCICE PERSO (livraison 3a, maquette B + C, choix de Vuthy le 30/11) =====================
+// Nom → « Ressemble à … ? Oui / Autre… / Non » (exSuggest) ; « Non » : muscle principal sur la silhouette ; matériel ;
+// « Plus d'options » replié : muscles secondaires, ce que je note, photo ou vidéo (sur l'appareil), note. Même écran que l'iPhone.
+const CX_EQ = [["poulie", "Poulie"], ["halteres", "Haltères"], ["machine", "Machine"], ["barre", "Barre"], ["corps", "Corps"], ["autre", "Autre"]];
+const CX_MT = [["wr", "Poids × reps"], ["r", "Reps seules"], ["lest", "Lesté (+kg)"], ["assist", "Assisté (−kg)"], ["time", "Durée"], ["dist", "Distance"]];
+function cxSugHTML() {
+  const c = S.cx, { items, stats } = exAddData(), byId = id => items.find(x => x.id === id);
+  if (c.like) { const it = byId(c.like);
+    return `<div class="cxlike card" style="padding:10px 12px"><span class="xs mut">Ressemble à…</span><div class="row" style="gap:10px;align-items:center">${it?.img ? `<div class="exvt" style="width:44px;height:44px"><img src="${exThumb(it.img)}" alt="" onerror="this.remove()"></div>` : ""}
+      <div class="grow"><div class="b">${esc(c.likeName)}${it?.anim ? " 🎬" : ""}</div><div class="xs mut">reprend son mannequin, ses muscles, son repos et ses variantes</div></div>
+      <button class="ghost small" data-act="cxLikeDel" aria-label="Retirer le modèle">✕</button></div><button class="ghost small" data-act="cxSugOther">Changer ›</button></div>`; }
+  const sug = !c.noLike && !c.id ? exSuggest(items, c.name || "", stats) : null;
+  if (sug) return `<div class="cxsug"><div class="sm">Ressemble à <b>${esc(sug.name)}</b>${sug.anim ? " 🎬" : ""} ?</div>
+    <div class="chips" style="margin-top:6px"><button class="chip on" data-act="cxSugYes" data-v="${esc(sug.id)}">Oui</button><button class="chip" data-act="cxSugOther">Autre…</button><button class="chip" data-act="cxSugNo">Non</button></div></div>`;
+  return `<div class="card cxrow" data-act="cxSugOther" style="padding:10px 12px;cursor:pointer"><span class="xs mut">Ressemble à… (facultatif)</span><div class="sm mut">Choisir un exercice proche ›</div></div>
+    <div class="card cxrow" data-act="cxMusOpen" style="padding:10px 12px;cursor:pointer"><span class="xs mut">Muscle principal</span><div class="row between"><span class="sm ${c.prim ? "" : "mut"}">${c.prim ? esc(c.prim.label) : "Choisir"}</span><span class="sm" style="color:var(--acc)">Silhouette ›</span></div></div>`;
+}
+function cxSheet() {
+  const c = S.cx; if (!c) return "";
+  if (c.musOpen) return `<div class="row between"><button class="ghost small" data-act="cxMusBack">‹ Retour</button></div><h3 style="margin:8px 0 4px">Quel muscle ?</h3>
+    <div class="exbody">${exBodySVG(EX_BODY.front, "Face")}${exBodySVG(EX_BODY.back, "Dos")}</div><p class="xs mut c" style="margin:4px 0 8px">Touche un muscle, ou son nom dessous</p>
+    <div class="chips">${EX_GROUPS.map(g => `<button class="chip ${S.exMus?.key === "g:" + g.key ? "on" : ""}" data-act="exMusSet" data-k="group" data-v="${g.key}">${g.label}</button>`).join("")}</div>
+    ${S.exMus && S.exMus.key.startsWith("p:") ? `<p class="b c" style="color:var(--acc);margin:10px 0 0">${esc(S.exMus.label)}</p>` : ""}
+    <button style="width:100%;margin-top:12px" data-act="cxMusOk">Choisir ce muscle</button>`;
+  const likeEq = c.like ? exAddData().items.find(x => x.id === c.like)?.eq : null, eq = c.eq || likeEq;
+  const cta = c.id ? "Enregistrer" : c.add ? "Créer et ajouter à la séance" : "Créer";
+  return `<div class="row between"><button class="ghost small" data-act="cxCancel">Annuler</button><button class="sec small" data-act="cxSaveTop">${c.id ? "Enregistrer" : "Créer"}</button></div>
+    <h2 style="margin:6px 0 10px">${c.id ? "Modifier l'exercice" : "Nouvel exercice"}</h2>
+    <label class="xs mut">Nom<input id="cxName" data-input="cxName" value="${esc(c.name || "")}" placeholder="Élévation latérale machine Panatta" autocomplete="off"></label>
+    <div class="cxsugwrap">${cxSugHTML()}</div>
+    <div class="xs mut" style="margin:10px 0 4px">Matériel</div><div class="chips">${CX_EQ.map(([k, l]) => `<button class="chip ${eq === k ? "on" : ""}" data-act="cxEq" data-v="${k}">${l}</button>`).join("")}</div>
+    <details class="cxmore" ${c.more ? "open" : ""}><summary data-act="cxMore">Plus d'options <span class="xs mut">muscles · ce que je note · photo</span></summary>
+      <div class="xs mut" style="margin:8px 0 4px">Muscles secondaires</div><div class="chips">${Object.entries(EX_PARTS).map(([g, ms]) => `<button class="chip ${ms.some(m => c.sec.includes(m)) ? "on" : ""}" aria-pressed="${ms.some(m => c.sec.includes(m))}" data-act="cxSec" data-v="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+      <div class="xs mut" style="margin:10px 0 4px">Ce que je note${c.mt ? "" : " <span class='xs'>(comme le modèle)</span>"}</div><div class="chips">${CX_MT.map(([k, l]) => `<button class="chip ${(c.mt || (c.like && getEx(c.like).mt) || "wr") === k ? "on" : ""}" data-act="cxMt" data-v="${k}">${l}</button>`).join("")}</div>
+      <div class="xs mut" style="margin:10px 0 4px">Photo ou vidéo (reste sur cet appareil)</div>
+      ${c.mediaUrl ? `<div class="row" style="gap:10px;align-items:center">${c.mediaKind === "video" ? `<video src="${c.mediaUrl}" muted style="width:96px;border-radius:10px"></video>` : `<img src="${c.mediaUrl}" alt="" style="width:96px;border-radius:10px">`}<button class="ghost small" data-act="cxMediaDel">Retirer</button></div>`
+        : `<label class="btn sec" style="display:block;text-align:center">＋ Ajouter une photo ou une vidéo<input type="file" accept="image/*,video/*" data-file="cxMedia" style="display:none"></label>`}
+      <label class="xs mut" style="display:block;margin-top:10px">Note<textarea id="cxNote" data-input="cxNote" placeholder="Siège cran 4, prise neutre">${esc(c.note || "")}</textarea></label></details>
+    <p class="cxerr sm" role="alert">${esc(c.err || "")}</p>
+    <button style="width:100%" data-act="cxSave">${cta}</button>`;
+}
+function exBodySVG(zones, label) {
+  const sel = S.exMus, on = z => sel && z[1].some(m => sel.muscles.includes(m));
+  const sh = (a, fill, extra = "") => a.length === 3 ? `<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" fill="${fill}"${extra}/>` : `<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}" rx="${Math.min(6, a[2] / 2)}" fill="${fill}"${extra}/>`;
+  return `<div class="c"><svg viewBox="0 0 100 200" width="120" height="240" role="img" aria-label="Silhouette, ${label.toLowerCase()}">${EX_BODY.body.map(a => sh(a, "var(--chip)")).join("")}
+    ${zones.map(z => z[2].map(a => sh(a, "var(--acc)", ` data-act="exMusSet" data-k="part" data-v="${esc(z[0])}" fill-opacity="${on(z) ? 1 : 0.3}" style="cursor:pointer"`)).join("")).join("")}</svg><div class="xs mut">${label}</div></div>`;
+}
+function exAddSheet() {
+  const { items, stats } = exAddData(), list = exSearch(items, exAddFilter(), stats);
+  // « Créer + » (livraison 3a) ; en mode choix (« Ressemble à… → Autre… » du formulaire) : « Exercice proche »
+  const head = `<div class="row between"><button class="ghost small" data-act="exAddCancel">Annuler</button>${S.exPickFor ? "" : `<button class="sec small" data-act="exNewOpen">Créer +</button>`}</div>
+    <h2 style="margin:6px 0 0">${S.exPickFor ? "Exercice proche" : "Ajouter un exercice"}</h2>`;
+  if (S.exMusOpen) { const n = exSearch(items, Object.assign(exAddFilter(), { tab: "all" }), stats).length;
+    return head + `<h3 style="margin:12px 0 4px">Quel muscle ?</h3><div class="exbody">${exBodySVG(EX_BODY.front, "Face")}${exBodySVG(EX_BODY.back, "Dos")}</div>
+      <p class="xs mut c" style="margin:4px 0 8px">Touche un muscle, ou son nom dessous</p>
+      <div class="chips">${EX_GROUPS.map(g => `<button class="chip ${S.exMus?.key === "g:" + g.key ? "on" : ""}" data-act="exMusSet" data-k="group" data-v="${g.key}">${g.label}</button>`).join("")}</div>
+      ${S.exMus && S.exMus.key.startsWith("p:") ? `<p class="b c" style="color:var(--acc);margin:10px 0 0">${esc(S.exMus.label)}</p>` : ""}
+      <button style="width:100%;margin-top:12px" data-act="exMusOk">Voir ${n} exercice${n > 1 ? "s" : ""}</button>`; }
+  return head + `<div class="exctl exrow1"><input placeholder="« élévation », « lat raise »…" value="${esc(S.exQ || "")}" data-input="exQ" autocomplete="off" aria-label="Chercher un exercice">
+      <button class="exmus ${S.exMus ? "on" : ""}" data-act="exMusOpen" aria-label="Choisir un muscle sur la silhouette">🧍 Muscle</button></div>
+    <div class="exctl expills">${EX_EQ_PILLS.map(([k, l]) => `<button class="chip ${(S.exEq || null) === k ? "on" : ""}" data-act="exEqSet" data-v="${k || ""}">${l}</button>`).join("")}</div>
+    <div class="exctl exrow3">${exAddRow3HTML(list.length)}</div>
+    <div id="exList">${exAddListHTML(list)}</div>
+`;
 }
 function histSheet(id) {
   return () => {
     const w = Store.get(id); if (!w) return "";
+    // séries, kg soulevés et calories : ici (ils ne sont plus sur la ligne de la liste, Progrès → Séances, 29/11)
+    const sets = (w.ex || []).reduce((s, e) => s + workSets(e).length, 0), vol = (w.ex || []).reduce((s, e) => s + workSets(e).reduce((a, x) => a + x.w * x.r, 0), 0);
     return `<div class="row between"><h2>${esc(w.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-      <p class="mut sm">${fmtDay(dateKey(new Date(w.start)))} · ${fmtDur((w.end || w.start) - w.start)}</p>
-      ${(w.ex || []).map(e => `<div class="card"><h3>${esc(getEx(e.id).name)}</h3>${(e.sets || []).map(s => `<div class="sm ${s.wu ? "mut" : ""}">${s.wu ? "Échauff. " : ""}${s.w} kg × ${s.r}${s.rir != null && !s.wu ? ` · RIR ${s.rir}` : ""}</div>`).join("")}</div>`).join("")}
+      <p class="mut sm">${fmtDay(dateKey(new Date(w.start)))} · ${fmtDurH((w.end || w.start) - w.start)} · ${sets} série${sets > 1 ? "s" : ""} · ${r0(vol)} kg soulevés · ≈ ${r0(workoutKcal(w))} kcal</p>
+      ${(w.ex || []).map(e => `<div class="card"><h3>${esc(getEx(e.id).name)}</h3>${(e.sets || []).map(s => `<div class="sm ${s.wu ? "mut" : ""}">${s.wu ? "Échauff. " : ""}${esc(fmtSet(s, mtOf(e.id)))}${s.rir != null && !s.wu ? ` · RIR ${s.rir}` : ""}</div>`).join("")}</div>`).join("")}
       ${w.notes ? `<div class="reco">${esc(w.notes)}</div>` : ""}
       <button class="danger" data-act="delW" data-v="${id}">Supprimer cette séance</button>`;
   };
 }
 
 // ===================== PROGRÈS =====================
+// 3 onglets en haut (option 3, décidé avec Vuthy le 29/11) : Corps (bilan, poids, calories, photos) · Exercices (progression,
+// volume, records) · Séances (toutes les séances par mois, sans limite, et le calendrier du mois)
+const PROG_TABS = [["corps", "Corps"], ["exos", "Exercices"], ["seances", "Séances"]];
+const ICON_CAL = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const ICON_LIST = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/></svg>';
 function viewProgress() {
-  const exIds = [...new Set(workouts().flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => e.id)))];
-  if (!S.progEx || !exIds.includes(S.progEx)) S.progEx = exIds[0] || null;
-  const vol = weeklyVolume(7);
-  const recs = exIds.map(id => { const h = exerciseHistory(id); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || e1rm(s) > e1rm(b) ? s : b, null); return { id, best }; }).filter(x => x.best);
-  return `${statusBanner()}<h1>Progrès</h1>
+  const tab = PROG_TABS.some(([k]) => k === S.progTab) ? S.progTab : "corps";
+  const cal = tab === "seances" && workouts().some(w => !w.live) ? `<button class="icobtn" data-act="progCal" aria-label="${S.progCal ? "Voir la liste des séances" : "Voir le calendrier du mois"}" title="${S.progCal ? "Liste" : "Calendrier"}">${S.progCal ? ICON_LIST : ICON_CAL}</button>` : "";
+  const head = `${statusBanner()}<div class="row between"><h1>Progrès</h1>${cal}</div>
+    <div class="segtabs" role="tablist">${PROG_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-act="progTab" data-v="${k}">${l}</button>`).join("")}</div>`;
+  if (tab === "seances") return head + (S.progCal ? sessionsCalHTML() : sessionsListHTML());
+  if (tab === "corps") return `${head}
     ${bilanCardHTML()}
     <div class="card"><h2>Poids</h2>${typeof weightLineHTML === "function" ? weightLineHTML() : ""}<canvas id="chW" height="180"></canvas><p class="xs mut">Points = pesées · ligne = tendance lissée (moins sensible à l'eau et au sel).</p></div>
     <div class="card"><h2>Calories (14 derniers jours)</h2><canvas id="chK" height="180"></canvas></div>
-    <div class="card"><h2>Progression par exercice</h2>${exIds.length ? `<select data-act="progEx">${exIds.map(id => `<option value="${id}" ${id === S.progEx ? "selected" : ""}>${esc(getEx(id).name)}</option>`).join("")}</select><canvas id="chE" height="180" style="margin-top:8px"></canvas><p class="xs mut">1RM estimé (formule d'Epley) de ta meilleure série + charge max de chaque séance.</p>` : `<p class="mut sm">Enregistre des séances pour voir ta progression.</p>`}</div>
+    ${photosCardHTML()}`;
+  const exIds = [...new Set(workouts().flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => e.id)))];
+  if (!S.progEx || !exIds.includes(S.progEx)) S.progEx = exIds[0] || null;
+  const vol = weeklyVolume(7);
+  // records : la meilleure série selon le type de mesure (1RM estimé, force avec le poids du corps, reps, temps, km)
+  const bw = bwNow(), recs = exIds.map(id => { const mt = mtOf(id), sc = s => setScore(s, mt, bw), h = exerciseHistory(id); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || sc(s) > sc(b) ? s : b, null); return { id, mt, best }; }).filter(x => x.best);
+  return `${head}
+    <div class="card"><h2>Progression par exercice</h2>${exIds.length ? `<select data-act="progEx">${exIds.map(id => `<option value="${id}" ${id === S.progEx ? "selected" : ""}>${esc(getEx(id).name)}</option>`).join("")}</select><canvas id="chE" height="180" style="margin-top:8px"></canvas><p class="xs mut">${S.progEx && mtOf(S.progEx) !== "wr" ? `${curveLabel(mtOf(S.progEx))} : ta meilleure série de chaque séance.` : "1RM estimé (formule d'Epley) de ta meilleure série + charge max de chaque séance."}</p>` : `<p class="mut sm">Enregistre des séances pour voir ta progression.</p>`}</div>
     <div class="card"><h2>Volume des 7 derniers jours</h2><p class="xs mut">Séries dures par muscle (secondaire = ½). Repère des études : ~10-20 séries/semaine pour l'hypertrophie (Schoenfeld 2017, Pelland 2024).</p>
       <table class="vol">${VOLUME_GROUPS.map(g => { const v = vol[g]; const col = v >= 10 ? "var(--grn)" : v >= 6 ? "var(--org)" : "var(--red)";
         return `<tr><td style="width:42%">${g}</td><td><div class="bar"><i style="width:${Math.min(100, v / 20 * 100)}%;background:${col}"></i></div></td><td style="width:40px;text-align:right">${r1(v)}</td></tr>`; }).join("")}</table></div>
-    ${photosCardHTML()}
-    <div class="card"><h2>Records</h2>${recs.map(x => `<div class="entry"><span class="sm">${esc(getEx(x.id).name)}</span><span class="sm b">${x.best.w} kg × ${x.best.r} <span class="mut xs">(1RM ≈ ${r0(e1rm(x.best))})</span></span></div>`).join("") || `<p class="mut sm">—</p>`}</div>`;
+    <div class="card"><h2>Records</h2>${recs.map(x => `<div class="entry"><span class="sm">${esc(getEx(x.id).name)}</span><span class="sm b">${esc(fmtSet(x.best, x.mt))}${x.mt === "wr" ? ` <span class="mut xs">(1RM ≈ ${r0(e1rm(x.best))})</span>` : ""}</span></div>`).join("") || `<p class="mut sm">—</p>`}</div>`;
+}
+const MOIS_LONG = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+const monthOf = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
+const monthLabel = mk => { const [y, m] = mk.split("-").map(Number); return `${MOIS_LONG[m - 1]} ${y}`; };
+// une séance dans la liste : nom, date, durée, séries, records battus ; un tap l'ouvre (comme avant)
+function wRowHTML(h, rec) {
+  const sets = (h.ex || []).reduce((s, e) => s + workSets(e).length, 0), n = rec[h._id] || 0;
+  return `<div class="entry" data-act="openHist" data-v="${h._id}"><div><div class="b">${esc(h.name)}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${fmtDurH((h.end || h.start) - h.start)} · ${sets} série${sets > 1 ? "s" : ""}</div></div>
+    <div class="row" style="gap:8px;flex:none">${n ? `<span class="xs recn">${n} record${n > 1 ? "s" : ""}</span>` : ""}<span class="mut">›</span></div></div>`;
+}
+function sessionsListHTML() {
+  const ws = workouts().filter(w => !w.live), rec = workoutRecords();
+  if (!ws.length) return `<div class="card"><p class="mut sm">Aucune séance enregistrée. Tes séances apparaîtront ici, rangées par mois.</p></div>`;
+  const groups = []; ws.forEach(w => { const mk = monthOf(w.start), g = groups[groups.length - 1]; if (g && g.mk === mk) g.ws.push(w); else groups.push({ mk, ws: [w] }); });
+  return groups.map(g => `<h3 class="mhead">${monthLabel(g.mk)} · ${g.ws.length} séance${g.ws.length > 1 ? "s" : ""}</h3><div class="card">${g.ws.map(w => wRowHTML(w, rec)).join("")}</div>`).join("");
+}
+// calendrier du mois (idée du calendrier de Hevy) : jours d'entraînement en couleur, tap sur un jour = la séance
+function sessionsCalHTML() {
+  const ws = workouts().filter(w => !w.live), rec = workoutRecords(), now = new Date(), cur = monthOf(now.getTime()), oldest = ws.length ? monthOf(ws[ws.length - 1].start) : cur;
+  const mk = S.calMonth = S.calMonth || (ws.length ? monthOf(ws[0].start) : cur);
+  const [y, m] = mk.split("-").map(Number), nd = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7, tk = todayKey();
+  const byDay = {}; ws.forEach(w => { const k = dateKey(new Date(w.start)); (byDay[k] = byDay[k] || []).push(w); });
+  const inM = ws.filter(w => monthOf(w.start) === mk), perW = inM.length / ((mk === cur ? now.getDate() : nd) / 7);
+  const cells = [...Array(off)].map(() => `<span></span>`).concat([...Array(nd)].map((_, d) => { const k = `${y}-${pad(m)}-${pad(d + 1)}`, has = byDay[k];
+    return has ? `<button class="cd on ${k === tk ? "today" : ""}" data-act="calDay" data-v="${k}" aria-label="${fmtDay(k)} : ${esc(has.map(w => w.name).join(", "))}">${d + 1}</button>`
+      : `<span class="cd ${k === tk ? "today" : ""}">${d + 1}</span>`; }));
+  const sel = S.calDay && S.calDay.startsWith(mk) ? byDay[S.calDay] || [] : [];
+  return `<div class="card cal"><div class="row between"><button class="ghost small" data-act="calNav" data-v="-1" aria-label="Mois précédent" ${mk > oldest ? "" : "disabled"}>‹</button><b>${monthLabel(mk)}</b><button class="ghost small" data-act="calNav" data-v="1" aria-label="Mois suivant" ${mk < cur ? "" : "disabled"}>›</button></div>
+    <div class="calg">${["L", "M", "M", "J", "V", "S", "D"].map(l => `<span class="xs mut">${l}</span>`).join("")}${cells.join("")}</div>
+    <p class="xs mut" style="margin:10px 0 0">${inM.length} séance${inM.length > 1 ? "s" : ""}${inM.length ? ` · ≈ ${fmtKg(Math.round(perW * 10) / 10)} par semaine` : ""}</p></div>
+    ${sel.length > 1 ? `<div class="card">${sel.map(w => wRowHTML(w, rec)).join("")}</div>` : `<p class="xs mut c">Touche un jour en couleur pour ouvrir la séance.</p>`}`;
 }
 function drawCharts() {
   charts.forEach(c => c.destroy()); charts = [];
@@ -343,7 +482,11 @@ function drawCharts() {
   if ($("#chK")) charts.push(new Chart($("#chK"), { type: "bar", data: { labels: ks.map(k => fmtDay(k).split(" ").slice(0, 2).join(" ")), datasets: [
     { label: "Apports", data: ks.map(k => r0(dayTotals(k).kcal)), backgroundColor: CC($("#chK")).bars, borderRadius: 4, _ds: { backgroundColor: "bars" } },
     { type: "line", label: "Cible", data: ks.map(() => T.kcal), borderColor: CC($("#chK")).target, pointRadius: 0, borderDash: [5, 4], _ds: { borderColor: "target" } }] }, options: { plugins: { legend: { display: false } } } }));
-  if ($("#chE") && S.progEx) { const h = exerciseHistory(S.progEx).slice().reverse();
+  if ($("#chE") && S.progEx && mtOf(S.progEx) !== "wr") { const mt = mtOf(S.progEx), bw = bwNow(), h = exerciseHistory(S.progEx).slice().reverse();
+    // autres types de mesure : une seule courbe, la meilleure série de chaque séance (temps, reps, km, force avec le poids du corps)
+    charts.push(new Chart($("#chE"), { type: "line", data: { labels: h.map(x => fmtDay(dateKey(new Date(x.date)))), datasets: [
+      { label: curveLabel(mt), data: h.map(x => r1(Math.max(...x.sets.map(s => setScore(s, mt, bw))))), borderColor: CC($("#chE")).rm, tension: .25, _ds: { borderColor: "rm" } }] }, options: { plugins: { legend: { position: "bottom" } } } })); }
+  else if ($("#chE") && S.progEx) { const h = exerciseHistory(S.progEx).slice().reverse();
     charts.push(new Chart($("#chE"), { type: "line", data: { labels: h.map(x => fmtDay(dateKey(new Date(x.date)))), datasets: [
       { label: "1RM estimé", data: h.map(x => r1(Math.max(...x.sets.map(e1rm)))), borderColor: CC($("#chE")).rm, tension: .25, _ds: { borderColor: "rm" } },
       { label: "Charge max", data: h.map(x => Math.max(...x.sets.map(s => s.w))), borderColor: CC($("#chE")).point, borderDash: [4, 4], tension: .25, _ds: { borderColor: "point" } }] }, options: { plugins: { legend: { position: "bottom" } } } })); }
@@ -399,7 +542,7 @@ function viewCoach() {
 }
 function weekSummary() {
   const days = [...Array(7)].map((_, i) => addDays(todayKey(), -i)).reverse().map(k => { const t = dayTotals(k), d = day(k); return { jour: k, kcal: r0(t.kcal), prot: r0(t.p), gluc: r0(t.c), lip: r0(t.f), fibres: r0(t.fib), poids: d.weight || null, sommeil: d.sleep || null, pas: d.steps || null, humeur: d.mood || null, energie: d.energy || null, stress: d.stress || null, sport: (d.acts || []).map(a => a.type + " " + a.min + "min").join(", ") }; });
-  const ws = workouts().filter(w => !w.live && w.start > Date.now() - 7 * 864e5).map(w => ({ seance: w.name, date: dateKey(new Date(w.start)), exercices: (w.ex || []).map(e => ({ nom: getEx(e.id).name, series: workSets(e).map(s => `${s.w}kg×${s.r}${s.rir != null ? "@RIR" + s.rir : ""}`) })), notes: w.notes || "" }));
+  const ws = workouts().filter(w => !w.live && w.start > Date.now() - 7 * 864e5).map(w => ({ seance: w.name, date: dateKey(new Date(w.start)), exercices: (w.ex || []).map(e => ({ nom: getEx(e.id).name, series: workSets(e).map(s => `${mtOf(e.id) === "wr" ? `${s.w}kg×${s.r}` : fmtSet(s, mtOf(e.id))}${s.rir != null ? "@RIR" + s.rir : ""}`) })), notes: w.notes || "" }));
   const T = targets();
   return { cibles: { kcal: T.kcal, prot: T.p, gluc: T.c, lip: T.f, depense_estimee: T.tdee, source: T.source }, jours: days, seances: ws, volume_7j: weeklyVolume(7), alertes: computeRecos().map(r => r.t) };
 }
@@ -415,6 +558,12 @@ function viewProfile() {
       <div class="xs mut">${p.age || "?"} ans · ${p.height || "?"} cm · ${typeof weightTrendAt === "function" && weightTrendAt().trend != null ? `${weightTrendAt().trend} kg tendance · pesée ${r1(weightTrendAt().raw)}` : `${wk.avg ?? r1(latestWeight())} kg${wk.avg ? " (moyenne de la semaine)" : ""}`}</div><div class="xs">🎯 ${esc(GOALS[p.goal].label)} · ${T.kcal} kcal</div></div></div>
       <div class="pstats"><div><b>${nW}</b><span>séances</span></div><div><b>${nDays}</b><span>jours notés</span></div><div><b>🔥 ${typeof streakDays === "function" ? streakDays() : 0}</b><span>d'affilée</span></div><div><b>${nB}</b><span>bilans</span></div></div>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="sec small" data-act="blOpen">📸 Bilan de la semaine</button><button class="sec small" data-act="checkinHist">📋 Check-ins</button><button class="sec small" data-act="quickWeight">⚖️ Mon poids</button></div></div>
+    <div class="card"><h2>Séance</h2><p class="xs mut" style="margin:0 0 6px">« Dernière fois » montre la même série de ta séance précédente :</p>
+      <div class="chips">${[["any", "N'importe quelle séance"], ["routine", "Même routine"]].map(([k, l]) => `<button class="chip ${(p.lastScope || "any") === k ? "on" : ""}" data-act="lastScope" data-v="${k}">${l}</button>`).join("")}</div>
+      <p class="xs mut" style="margin:12px 0 6px">Poids des barres, pour le calculateur de disques (la charge notée compte la barre) :</p>
+      <div class="barkg">${[["barre", "Barre droite"], ["ez", "Barre EZ"], ["smith", "Smith"]].map(([k, l]) => `<label>${l}<span><input type="number" step="0.5" min="0" inputmode="decimal" data-act="barKg" data-v="${k}" value="${barKg(k) ?? ""}" placeholder="?"> kg</span></label>`).join("")}</div>
+      <p class="xs mut" style="margin:6px 0 0">Smith : regarde l'étiquette de la machine ; mets 0 si tu ne sais pas (on compte alors juste les disques).</p>
+      ${banned().size ? `<p class="xs mut" style="margin:12px 0 6px">Exercices écartés (« Ne plus jamais me proposer ») :</p>${[...banned()].map(id => `<div class="row between" style="align-items:center;margin:4px 0"><span class="sm">${esc(getEx(id).name)}</span><button class="ghost small" data-act="unban" data-v="${id}">Remettre</button></div>`).join("")}` : ""}</div>
     <div class="card"><h2>Objectif</h2><div class="chips">${Object.entries(GOALS).map(([k, g]) => `<button class="chip ${p.goal === k ? "on" : ""}" data-act="setGoal" data-v="${k}">${g.label}</button>`).join("")}</div>
       <p class="xs mut">Change quand tu veux : les cibles se recalculent tout de suite. Maintien = 0 %, Recomposition = −5 %, Masse = +8 %, Sèche = −20 % par rapport à ta dépense.</p></div>
     <div class="card"><h2>Mes infos</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">

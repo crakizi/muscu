@@ -20,7 +20,11 @@ function bodyPartLabel(p) {
 function bodyLoad() {
   if (BODY.loading) return BODY.loading;
   if (!has3D()) return Promise.reject(new Error("3D indisponible"));
-  BODY.loading = Promise.all([fetch(BODY.url + "body2.json").then(r => { if (!r.ok) throw new Error("json"); return r.json(); }), fetch(BODY.url + "body2.bin").then(r => { if (!r.ok) throw new Error("bin"); return r.arrayBuffer(); })])
+  const xhr = (u, type) => new Promise((ok, ko) => { const x = new XMLHttpRequest(); x.open("GET", u); x.responseType = type; x.onload = () => (x.status === 200 || x.status === 0) && x.response ? ok(x.response) : ko(new Error(u)); x.onerror = () => ko(new Error(u)); x.send(); });
+  const local = location.protocol === "file:";
+  const getJson = () => typeof BODY_JSON !== "undefined" ? Promise.resolve(BODY_JSON) : local ? xhr(BODY.url + "body2.json", "json") : fetch(BODY.url + "body2.json").then(r => { if (!r.ok) throw new Error("json"); return r.json(); });
+  const getBin = () => local ? xhr(BODY.url + "body2.bin", "arraybuffer") : fetch(BODY.url + "body2.bin").then(r => { if (!r.ok) throw new Error("bin"); return r.arrayBuffer(); });
+  BODY.loading = Promise.all([getJson(), getBin()])
     .then(([h, buf]) => {
       // positions quantifiées (int16), indices (uint16), puis peau : 2 os + 1 poids par sommet (uint8)
       const vq = new Int16Array(buf, 0, h.vbytes / 2), iq = new Uint16Array(buf, h.vbytes, h.ibytes / 2), sk = new Uint8Array(buf, h.vbytes + h.ibytes);
@@ -64,13 +68,16 @@ function bodyGroup(opt = {}) {
 // colorie : prim / sec / focus (clignote) ou une couleur par muscle (récupération)
 function bodyPaint(grp, o = {}) {
   const prim = o.prim || [], sec = o.sec || [], focus = o.focus || [], colors = o.colors;
-  const dark = isDark(); grp.userData.focus = [];
+  const dark = isDark(); grp.userData.focus = []; grp.userData.workPrim = []; grp.userData.workSec = [];
+  const rest = dark ? BODY_COL.restDark : BODY_COL.rest, primC = dsHex("--musc-prim", BODY_COL.prim);
+  // séance (fiche exercice, décidé le 28/11) : tout ce qui travaille est rouge ; secondaires = rouge pâle (mélange avec la couleur de repos)
+  const paleC = new THREE.Color(primC).lerp(new THREE.Color(rest), 0.5).getHex();
   grp.userData.meshes.forEach(m => {
     const g = m.userData.part.g; const mt = m.material; if (g === "_skin" || g === "_b") return;
     let c = dark ? BODY_COL.restDark : BODY_COL.rest, e = 0x000000;
     if (colors && colors[g]) c = new THREE.Color(colors[g]);
-    else if (prim.includes(g)) { c = dsHex("--musc-prim", BODY_COL.prim); e = 0x5a0010; } // jetons lus au moment du coloriage (thème clair/foncé à jour)
-    else if (sec.includes(g)) { c = dsHex("--musc-sec", BODY_COL.sec); e = 0x3a2200; }
+    else if (prim.includes(g)) { c = primC; e = 0x5a0010; if (o.work && !focus.includes(g)) grp.userData.workPrim.push(m); } // jetons lus au moment du coloriage (thème clair/foncé à jour)
+    else if (sec.includes(g)) { c = o.work ? paleC : dsHex("--musc-sec", BODY_COL.sec); e = o.work ? 0x2a0008 : 0x3a2200; if (o.work) grp.userData.workSec.push(m); }
     (typeof c === "number" ? mt.color.setHex(c) : mt.color.copy(c)).convertSRGBToLinear(); mt.emissive.setHex(e); mt.emissiveIntensity = 1; mt.userData.e0 = e;
     if (!colors && focus.includes(g)) grp.userData.focus.push(m);
   });
@@ -165,7 +172,9 @@ function bodyMount(holder, o) {
       el.addEventListener("pointerleave", () => { bodyHover(S3, null); if (S3.tip) S3.tip.style.display = "none"; });
       el.addEventListener("pointerup", e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) return; down = null; const m = pick(e); bodyHover(S3, m); bodyInfo(m && m.userData.part); });
       S3.renderer.shadowMap.enabled = true;
-      S3.tick = t => { const k = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 5)); (S3.grp.userData.focus || []).forEach(m => { if (m !== S3.hov) { m.material.emissive.setHex(S3.focusHex ?? 0xff1744); m.material.emissiveIntensity = k * 0.8; } }); if (S3.animOn) animTick(S3, t * 1000); };
+      S3.tick = t => { const k = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 5)), u = S3.grp.userData, hx = S3.focusHex ?? 0xff1744;
+        const pulse = (list, amp) => (list || []).forEach(m => { if (m !== S3.hov) { m.material.emissive.setHex(hx); m.material.emissiveIntensity = k * amp; } });
+        pulse(u.focus, 0.8); pulse(u.workPrim, 0.5); pulse(u.workSec, 0.25); if (S3.animOn) animTick(S3, t * 1000); };
     }
     S3.opts = o; bodyPaint(S3.grp, o); bodyApplyToggles(S3); S3.focusHex = dsHex("--musc-prim", 0xff1744); // couleur du clignotement, lue une fois par affichage
     const w = holder.querySelector("#body3dWait"); if (w) w.remove();
@@ -246,6 +255,6 @@ function bodyAfterSheet() {
   const h = $("#body3d"); if (!h || h.querySelector("canvas")) return;
   const f = S.sheet; let o = {};
   if (f === bodyRecoverySheet) { const rec = muscleFatigue(); o.colors = {}; Object.entries(rec).forEach(([m, r]) => o.colors[m] = recColor(r)); }
-  else if (S.bodyEx) { const x = getEx(S.bodyEx); o = { prim: x.prim, sec: x.sec, focus: x.focus, view: bodyBestView(x.prim), anim: S.bodyAnim === false ? null : S.bodyEx }; }
+  else if (S.bodyEx) { const x = getEx(S.bodyEx); o = { prim: x.prim, sec: x.sec, focus: x.focus, view: bodyBestView(x.prim), anim: S.bodyAnim === false ? null : S.bodyEx, work: true }; } // fiche : les muscles qui travaillent clignotent
   bodyMount(h, o);
 }

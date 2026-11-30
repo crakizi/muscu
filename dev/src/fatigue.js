@@ -16,7 +16,7 @@ const FAT = { cache: null, t: 0 };
 const weekStartKey = k => { const d = parseKey(k); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dateKey(d); };
 function loadAt(ts, ws) { // charge par muscle à un instant donné (même modèle que la carte de récupération)
   const f = {}; ws.forEach(w => { const h = (ts - (w.end || w.start)) / 3600000; if (h < 0 || h > 120 || w.live) return; const dec = Math.exp(-h / 30);
-    (w.ex || []).forEach(e => { const n = workSets(e).length; if (!n) return; const x = getEx(e.id); if (!x) return;
+    (w.ex || []).forEach(e => { const n = workSets(e).length; if (!n) return; const x = getEx(e.id); if (!x || noMuscleLoad(x)) return;
       x.prim.forEach(m => f[m] = (f[m] || 0) + n * dec); x.sec.forEach(m => f[m] = (f[m] || 0) + n * 0.5 * dec); }); });
   const g = {}; Object.entries(f).forEach(([m, v]) => { const gr = MUSCLES[m]?.[1]; if (gr) g[gr] = Math.max(g[gr] || 0, v); }); return g;
 }
@@ -24,11 +24,11 @@ function weekStats(ws0, ws) {
   const t0 = parseKey(ws0).getTime(), t1 = t0 + 7 * 864e5;
   const inW = ws.filter(w => !w.live && w.start >= t0 && w.start < t1);
   let sets = 0, down = 0, cmp = 0, fail = 0, rirN = 0;
-  inW.forEach(w => (w.ex || []).forEach(e => { const x = getEx(e.id); const ss = workSets(e); if (!x) return;
+  inW.forEach(w => (w.ex || []).forEach(e => { const x = getEx(e.id); const ss = workSets(e); if (!x || noMuscleLoad(x)) return;
     sets += ss.length * (1 + 0.5 * (x.sec.length ? 1 : 0));
     ss.forEach(s => { if (s.rir != null) { rirN++; if (s.rir === 0) fail++; } });
     const lw = ws.find(o => !o.live && o.start < w.start && (o.ex || []).some(q => q.id === e.id && workSets(q).length)); const last = lw ? { sets: workSets(lw.ex.find(q => q.id === e.id)) } : null;
-    if (last) ss.forEach((s, j) => { const p = (last.sets || []).filter(q => !q.wu)[j]; if (p) { cmp++; if (ghostCmp(s, p) < 0) down++; } }); }));
+    if (last) ss.forEach((s, j) => { const p = (last.sets || []).filter(q => !q.wu)[j]; if (p) { cmp++; if (ghostCmp(s, p, mtOf(e.id)) < 0) down++; } }); }));
   let red = 0; for (let i = 0; i < 7; i++) { const g = loadAt(t0 + i * 864e5 + 20 * 3600e3, ws); if (Object.values(g).filter(v => v >= 3.9).length >= 2) red++; }
   // ressenti (1 = mauvais, 5 = bon) → 0..1 de fatigue
   const feel = []; const bl = (typeof bilans === "function" ? bilans() : []).filter(b => b.date >= ws0 && b.date < addDays(ws0, 7));

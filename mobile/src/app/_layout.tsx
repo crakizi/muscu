@@ -1,0 +1,34 @@
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+
+import { useTokens } from '@/theme';
+
+SplashScreen.preventAutoHideAsync();
+
+// Étape 1 de la migration : une seule page, qui affiche l'app actuelle (voir src/app/index.tsx).
+// Les écrans refaits en natif (Séance, Nutrition…) arriveront ici, un par un.
+export default function RootLayout() {
+  const t = useTokens('commun');
+  return (
+    <>
+      <StatusBar style="auto" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.page } }}>
+        {/* la présentation (fenêtre, plein écran) se déclare ici : depuis l'écran lui-même, iOS l'ignore */}
+        <Stack.Screen name="ajout" options={{ presentation: 'modal', headerShown: true, title: 'Ajouter' }} />
+        <Stack.Screen name="scanner" options={{ presentation: 'fullScreenModal', headerShown: false }} />
+        {/* fiche exercice de la séance : feuille du bas (moitié d'écran, puis plein écran en tirant) */}
+        <Stack.Screen name="exercice" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: [0.62, 1], sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
+        {/* explication des calories de la séance : même feuille du bas */}
+        <Stack.Screen name="calories" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: [0.62, 1], sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
+        {/* aperçu d'une séance (exercices, sans la commencer) : même feuille du bas ; la fiche d'un exercice s'ouvre par-dessus */}
+        <Stack.Screen name="apercu" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: [0.62, 1], sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
+        {/* « Ajouter un exercice » (recherche, Muscle, matériel) : fenêtre iOS, comme « Ajouter » de Nutrition
+            (en feuille du bas, iOS accroche la première liste qui défile : la ligne des pastilles sautait en haut) */}
+        <Stack.Screen name="ajout-exercice" options={{ presentation: 'modal', headerShown: false }} />
+        {/* exercice perso : créer (« Créer + ») ou modifier (depuis sa fiche), fenêtre iOS */}
+        <Stack.Screen name="exercice-perso" options={{ presentation: 'modal', headerShown: false }} />
+      </Stack>
+    </>
+  );
+}

@@ -39,7 +39,8 @@ const EN_EX = {
   adductor_machine: { m: "isoLow", d: 0.25 }, abductor_machine: { m: "isoLow", d: 0.25 }, calf_standing: { m: "isoLow", d: 0.1, bw: 1 }, calf_seated: { m: "isoLow", d: 0.08 },
   back_ext: { m: "squat", d: 0.4, bw: 0.6 }
 };
-function enInfo(exId) { return EN_EX[exId] || { m: "isoUp", d: 0.4 }; }
+// variante créée depuis la fiche (29/11) : même calcul que son exercice d'origine
+function enInfo(exId) { if (EN_EX[exId]) return EN_EX[exId]; const x = typeof getEx === "function" ? getEx(exId) : null; return (x && x.parent && EN_EX[x.parent]) || { m: "isoUp", d: 0.4 }; }
 // coût net d'UNE série en kcal
 function setKcal(exId, w, reps, bodyW, heightCm) {
   const I = enInfo(exId), Mo = EN_MODELS[I.m]; if (!(reps > 0)) return 0;
