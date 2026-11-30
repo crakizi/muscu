@@ -76,7 +76,8 @@ Décidé avec Vuthy le 29-30/11 (spec `docs/superpowers/specs/2026-11-30-bloc-ex
     - Un mot inconnu (une marque comme « Panatta ») ne suffit pas à proposer un exercice.
   - Matériel ; « Plus d'options » replié : muscles secondaires, « Ce que je note », photo ou vidéo, note.
   - La photo ou la vidéo reste sur l'appareil (galerie seulement : ni appareil photo ni micro ; sur le web, dans le navigateur).
-  - Fiche : « Modifier l'exercice » (même exercice, l'historique suit) et « Supprimer » (confirmation ; caché partout, l'historique garde le nom).
+  - Fiche : « Modifier l'exercice » (même exercice, l'historique suit) et « Supprimer » (confirmation ; retiré de la recherche, de « Pas envie », du générateur et des programmes ; l'historique garde le nom).
+  - Le modèle peut être un exercice perso ou une variante : on remonte au vrai modèle (`likeRoot`, sans boucle).
   - Code : moteur `saveCustomEx` / `deleteCustomEx` / `customExForm` (`program.js`, copies dans le pont) ; proposition `exSuggest` (TS + JS, mêmes cas) ; iPhone `screens/exercice-perso`, `data/exmedia.ts` ; web `cxSheet` (`ui.js`).
 - **Livraison 3b (à venir)** : la carte de séance selon « Ce que je note » (option B choisie : champs adaptés + chrono pour la durée), appliquée aussi au catalogue (gainage = durée).
 - Relecture finale (30/11), corrigé :

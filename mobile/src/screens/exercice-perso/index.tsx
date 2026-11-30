@@ -29,8 +29,10 @@ export function CustomExercise({ id, q, add }: { id?: string; q?: string; add?: 
   const [noLike, setNoLike] = useState(false); // « Non » à la proposition
   const [prim, setPrim] = useState<MusSel>(null);
   const [eq, setEq] = useState<Eq | null>(null);
-  const [sec, setSec] = useState<string[]>([]); // parties du corps (groupes de volume)
-  const [mt, setMt] = useState('wr');
+  const [sec, setSec] = useState<string[]>([]); // ids de muscles (gardés tels quels si on n'y touche pas)
+  const [secSet, setSecSet] = useState(false);
+  const [like0, setLike0] = useState<string | null>(null); // modèle d'origine (modification)
+  const [mt, setMt] = useState<string | null>(null); // null = comme le modèle (envoyé seulement si on le change)
   const [note, setNote] = useState('');
   const [more, setMore] = useState(false);
   const [sheet, setSheet] = useState(false);
@@ -45,9 +47,9 @@ export function CustomExercise({ id, q, add }: { id?: string; q?: string; add?: 
     if (!id) return;
     call<CustomForm | null>('exForm', id).then(f => {
       if (!f) return;
-      setName(f.name); setEq(f.eq as Eq); setMt(f.mt); setNote(f.note);
+      setName(f.name); setEq(f.eq as Eq); setMt(f.mt); setNote(f.note); setLike0(f.like);
       if (f.like) setLike({ id: f.like, name: f.likeName || '' }); else { setNoLike(true); setPrim({ key: 'p:perso', label: label(f.prim), muscles: f.prim }); }
-      setSec([...new Set(f.sec.map(m => MUSCLE_GROUP[m]).filter(Boolean))]);
+      setSec(f.sec);
     }).catch(() => {});
   }, [id]);
 
@@ -56,14 +58,16 @@ export function CustomExercise({ id, q, add }: { id?: string; q?: string; add?: 
   const likeItem = like ? byId[like.id] : null;
 
   const chooseLike = (x: { id: string; name: string }) => { Haptics.selectionAsync(); setLike(x); setNoLike(false); setErr(''); const it = byId[x.id]; if (it && !eq) setEq(it.eq); };
-  const other = () => { Pick.request(p => chooseLike(p)); router.push({ pathname: '/ajout-exercice', params: { pick: '1' } }); };
+  const other = () => { Pick.request(p => chooseLike(p)); router.push({ pathname: '/ajout-exercice', params: { pick: '1', not: id || '' } }); };
   const media0 = async () => { try { const m = await pickExMedia(); if (m) setMedia(m); } catch { Alert.alert('Galerie indisponible', 'Autorise l’accès aux photos dans les réglages de l’iPhone.'); } };
 
   const save = async () => {
     if (busy) return;
-    const d = { id, name: name.trim(), like: like?.id || null, prim: prim?.muscles || [], sec: sec.flatMap(g => PARTS[g] || []), eq: eq || likeItem?.eq || 'autre', mt, note };
+    const d: Record<string, unknown> = { id, name: name.trim(), like: like?.id || null, prim: prim?.muscles || [], eq: eq || likeItem?.eq || 'autre', note };
+    if (mt) d.mt = mt;
+    if (secSet || (id && (like?.id || null) === like0)) d.sec = sec; // muscles secondaires gardés tels quels si on n'y touche pas
     if (!d.name) { setErr('Donne un nom à l’exercice.'); return; }
-    if (!d.like && !d.prim.length) { setErr('Choisis un exercice proche, ou le muscle principal sur la silhouette.'); return; }
+    if (!d.like && !prim?.muscles.length) { setErr('Choisis un exercice proche, ou le muscle principal sur la silhouette.'); return; }
     setBusy(true);
     try {
       const r = await call<{ id?: string; error?: string }>('saveEx', d);
@@ -142,10 +146,13 @@ export function CustomExercise({ id, q, add }: { id?: string; q?: string; add?: 
         {more && (
           <>
             <Card label="Muscles secondaires" t={t}>
-              <View style={s.chips}>{Object.keys(PARTS).map(g => <Chip key={g} label={g} on={sec.includes(g)} onPress={() => setSec(sec.includes(g) ? sec.filter(x => x !== g) : [...sec, g])} t={t} />)}</View>
+              <View style={s.chips}>{Object.entries(PARTS).map(([g, ms]) => {
+                const on = ms.some(m => sec.includes(m));
+                return <Chip key={g} label={g} on={on} onPress={() => { setSecSet(true); setSec(on ? sec.filter(m => !ms.includes(m)) : [...sec, ...ms.filter(m => !sec.includes(m))]); }} t={t} />;
+              })}</View>
             </Card>
-            <Card label="Ce que je note" t={t}>
-              <View style={s.chips}>{MTS.map(([k, l]) => <Chip key={k} label={l} on={mt === k} onPress={() => { Haptics.selectionAsync(); setMt(k); }} t={t} />)}</View>
+            <Card label={mt ? 'Ce que je note' : 'Ce que je note (comme le modèle)'} t={t}>
+              <View style={s.chips}>{MTS.map(([k, l]) => <Chip key={k} label={l} on={(mt || likeItem?.mt || 'wr') === k} onPress={() => { Haptics.selectionAsync(); setMt(k); }} t={t} />)}</View>
             </Card>
             <Card label="Photo ou vidéo (reste sur ce téléphone)" t={t}>
               {shown ? (

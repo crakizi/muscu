@@ -187,11 +187,14 @@ function HowTo({ x, t }: { x: ExSheet; t: Tokens }) {
 
 // photo ou vidéo d'un exercice perso (sur ce téléphone seulement)
 function MyMedia({ m, t }: { m: ExMedia; t: Tokens }) {
-  if (m.kind === 'photo') return <View style={[s.mine, { backgroundColor: t.sunken }]}><Image source={{ uri: m.uri }} style={StyleSheet.absoluteFill} contentFit="cover" /></View>;
-  return <MyVideo uri={m.uri} t={t} />;
+  const [gone, setGone] = useState(false); // fichier absent (autre appareil, effacé) : on n'affiche rien plutôt qu'un cadre vide
+  if (gone) return null;
+  if (m.kind === 'photo') return <View style={[s.mine, { backgroundColor: t.sunken }]}><Image source={{ uri: m.uri }} style={StyleSheet.absoluteFill} contentFit="cover" onError={() => setGone(true)} /></View>;
+  return <MyVideo uri={m.uri} t={t} onGone={() => setGone(true)} />;
 }
-function MyVideo({ uri, t }: { uri: string; t: Tokens }) {
+function MyVideo({ uri, t, onGone }: { uri: string; t: Tokens; onGone: () => void }) {
   const player = useVideoPlayer(uri, p => { p.loop = true; p.muted = true; });
+  useEffect(() => { const sub = player.addListener('statusChange', e => { if (e.status === 'error') onGone(); }); return () => sub.remove(); }, [player, onGone]);
   return <View style={[s.mine, { backgroundColor: t.sunken }]}><VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls /></View>;
 }
 

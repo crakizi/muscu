@@ -323,6 +323,7 @@ function exAddRow3HTML(n) {
 function exAddListHTML(list) {
   const { stats } = exAddData();
   if (!list.length) return `<p class="sm mut c" style="margin:24px 8px">${exAddFiltering() ? "Aucun exercice. Enlève un filtre ou vérifie l'orthographe." : (S.exTab || "recent") === "recent" ? "Tes exercices récents apparaîtront ici. Cherche un exercice, ou ouvre « Tous »." : "Aucun exercice pour l'instant."}</p>`;
+  if (S.exPickFor === "cx" && S.cx?.id) list = list.filter(x => x.id !== S.cx.id); // pas son propre modèle
   return list.map(x => { const n = stats[x.id]?.n || 0;
     const sub = x.sub || [MUSCLES[x.prim[0]]?.[1] || "", EX_EQ_TXT[x.eq] || ""].filter(Boolean).join(" · ") + (n ? ` · utilisé ${n} fois` : "");
     return `<div class="entry exrow" data-act="pickEx" data-v="${esc(x.id)}" data-eq="${x.eq}" data-mode="add">${x.img ? `<div class="exvt"><img src="${exThumb(x.img)}" loading="lazy" alt="" onerror="this.remove()"></div>` : `<div class="exvt"></div>`}
@@ -360,8 +361,8 @@ function cxSheet() {
     <div class="cxsugwrap">${cxSugHTML()}</div>
     <div class="xs mut" style="margin:10px 0 4px">Matériel</div><div class="chips">${CX_EQ.map(([k, l]) => `<button class="chip ${eq === k ? "on" : ""}" data-act="cxEq" data-v="${k}">${l}</button>`).join("")}</div>
     <details class="cxmore" ${c.more ? "open" : ""}><summary data-act="cxMore">Plus d'options <span class="xs mut">muscles · ce que je note · photo</span></summary>
-      <div class="xs mut" style="margin:8px 0 4px">Muscles secondaires</div><div class="chips">${Object.keys(EX_PARTS).map(g => `<button class="chip ${c.sec.includes(g) ? "on" : ""}" data-act="cxSec" data-v="${esc(g)}">${esc(g)}</button>`).join("")}</div>
-      <div class="xs mut" style="margin:10px 0 4px">Ce que je note</div><div class="chips">${CX_MT.map(([k, l]) => `<button class="chip ${c.mt === k ? "on" : ""}" data-act="cxMt" data-v="${k}">${l}</button>`).join("")}</div>
+      <div class="xs mut" style="margin:8px 0 4px">Muscles secondaires</div><div class="chips">${Object.entries(EX_PARTS).map(([g, ms]) => `<button class="chip ${ms.some(m => c.sec.includes(m)) ? "on" : ""}" aria-pressed="${ms.some(m => c.sec.includes(m))}" data-act="cxSec" data-v="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+      <div class="xs mut" style="margin:10px 0 4px">Ce que je note${c.mt ? "" : " <span class='xs'>(comme le modèle)</span>"}</div><div class="chips">${CX_MT.map(([k, l]) => `<button class="chip ${(c.mt || (c.like && getEx(c.like).mt) || "wr") === k ? "on" : ""}" data-act="cxMt" data-v="${k}">${l}</button>`).join("")}</div>
       <div class="xs mut" style="margin:10px 0 4px">Photo ou vidéo (reste sur cet appareil)</div>
       ${c.mediaUrl ? `<div class="row" style="gap:10px;align-items:center">${c.mediaKind === "video" ? `<video src="${c.mediaUrl}" muted style="width:96px;border-radius:10px"></video>` : `<img src="${c.mediaUrl}" alt="" style="width:96px;border-radius:10px">`}<button class="ghost small" data-act="cxMediaDel">Retirer</button></div>`
         : `<label class="btn sec" style="display:block;text-align:center">＋ Ajouter une photo ou une vidéo<input type="file" accept="image/*,video/*" data-file="cxMedia" style="display:none"></label>`}

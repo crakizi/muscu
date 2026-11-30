@@ -27,6 +27,17 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Autorisations iPhone** : galerie (nouvelle, phrase claire) ; caméra pour le scanner seulement ; pas de micro.
 - **Pas vérifié** : choisir une vraie photo ou vidéo dans la galerie (le simulateur n'en a pas) → à essayer sur l'iPhone.
 - Capture `mobile/shots/18-exercice-perso.png`.
+- **Relecture finale** (relecteur neuf, verdict « oui, avec corrections ») : 9 corrections, chacune testée.
+  - Modèle = un exercice perso ou une variante : on remonte au vrai modèle (mannequin, variantes), jamais de boucle. Une boucle venue d'un autre appareil ne fait plus planter la fiche.
+  - Supprimer : l'exercice disparaît aussi de « Pas envie », du générateur et des programmes.
+  - Web : « Autre… » abandonné ne détourne plus l'ajout suivant.
+  - Web : pas de Modifier / Supprimer sur une variante.
+  - Mesure du modèle reprise si on n'y touche pas.
+  - Renommer ne change plus les muscles secondaires.
+  - iPhone :
+    - la photo est retrouvée après une mise à jour de l'app (on garde le nom du fichier, pas le chemin) ;
+    - pas de cadre vide si elle manque ;
+    - pas de « Modifier » sur un exercice supprimé.
 
 ## 30/11/2026 — Bloc « Exercices », livraison 2 : écran « Ajouter un exercice » (branche `sec/mobile`, non publié)
 - **Demande de Vuthy** : écran d'après `maquette-recherche.png` (mélange A + B, décidé le 29/11). Plan `docs/superpowers/plans/2026-11-30-trouver-exercice.md`.

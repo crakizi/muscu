@@ -76,9 +76,10 @@ const EX_ANIM = {
   leg_ext: "legExt", bulgarian: "bulgarian", lunges: "lunge", rdl: "rdl", seated_leg_curl: "seatedCurl", lying_leg_curl: "lyingCurl", hip_thrust: "hipThrust",
   adductor_machine: "adductor", abductor_machine: "abductor", calf_standing: "calfStand", calf_seated: "calfSeat", back_ext: "backExt"
 };
-function animFor(exId) { const x = getEx(exId); if (EX_ANIM[exId]) return PATTERNS[EX_ANIM[exId]];
-  if (x.parent && x.parent !== exId) return animFor(x.parent); // variante créée : mannequin de l'exercice d'origine
-  if (x.like && x.like !== exId) return animFor(x.like); // exercice perso « Ressemble à… » (livraison 3)
+function animFor(exId, seen) { const x = getEx(exId); if (EX_ANIM[exId]) return PATTERNS[EX_ANIM[exId]];
+  seen = seen || new Set(); if (seen.has(exId)) return PATTERNS.still; seen.add(exId); // garde : jamais de boucle (A ressemble à B qui ressemble à A)
+  if (x.parent && x.parent !== exId) return animFor(x.parent, seen); // variante créée : mannequin de l'exercice d'origine
+  if (x.like && x.like !== exId) return animFor(x.like, seen); // exercice perso « Ressemble à… » (livraison 3)
   return PATTERNS.still; }
 // paramètres → rotations des os
 function poseParams(pat, which) {

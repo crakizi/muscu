@@ -21,7 +21,7 @@ const EQ_TXT: Record<Eq, string> = { poulie: 'poulie', halteres: 'haltères', ma
 // 3 lignes de commandes au plus : 1. recherche + « Muscle » ; 2. matériel en pastilles ; 3. onglets Récents / Plus utilisés / Tous,
 // remplacés par les filtres actifs en étiquettes (« Épaules ✕ · Poulie ✕ » + nombre) dès qu'on tape ou qu'on filtre.
 // Idées : Hevy (récents d'abord), Strong / JEFIT (recherche qui comprend l'anglais et les variantes), StrengthLog (fautes tolérées).
-export function AddExercise({ pick }: { pick?: boolean }) {
+export function AddExercise({ pick, not }: { pick?: boolean; not?: string }) {
   const t = useTokens('muscu');
   const [data, setData] = useState<{ items: PickItem[]; stats: Stats } | null>(null);
   const [q, setQ] = useState('');
@@ -32,7 +32,8 @@ export function AddExercise({ pick }: { pick?: boolean }) {
   const [busy, setBusy] = useState(false);
   useEffect(() => { call<{ items: PickItem[]; stats: Stats }>('exPick').then(setData).catch(() => setData({ items: [], stats: {} })); }, []);
 
-  const items = data?.items, stats = data?.stats;
+  const stats = data?.stats;
+  const items = useMemo(() => (data && not ? data.items.filter(x => x.id !== not) : data?.items), [data, not]); // mode choix : pas son propre modèle
   const dq = useDeferredValue(q); // la liste suit la frappe sans bloquer le champ
   const list = useMemo(() => (items && stats ? exSearch(items, { q: dq, eq, mus: mus?.muscles || null, tab }, stats) : []), [items, stats, dq, eq, mus, tab]);
   const filtering = !!q.trim() || !!eq || !!mus;

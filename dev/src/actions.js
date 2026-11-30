@@ -140,8 +140,9 @@ const ACT = {
   lastScope: el => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { lastScope: el.dataset.v })); toast(el.dataset.v === "routine" ? "Dernière fois : même routine" : "Dernière fois : n'importe quelle séance"); },
   rmEx: el => { const i = +el.dataset.i; updW(w => w.ex.splice(i, 1)); S.draft = {}; },
   exUp: el => { const i = +el.dataset.i; if (!i) return; updW(w => { const t = w.ex[i]; w.ex[i] = w.ex[i - 1]; w.ex[i - 1] = t; }); S.draft = {}; },
-  swapEx: el => openSheet(exPickerSheet("swap", +el.dataset.i)),
-  addEx: () => { S.exQ = ""; S.exEq = null; S.exMus = null; S.exTab = "recent"; S.exMusOpen = false; S.exItems = null; openSheet(exPickerSheet("add")); },
+  swapEx: el => { S.exPickFor = null; openSheet(exPickerSheet("swap", +el.dataset.i)); },
+  // ajout normal (jamais le mode choix « Ressemble à… » d'un formulaire abandonné)
+  addEx: () => { S.exPickFor = null; S.cxDelArm = null; S.exQ = ""; S.exEq = null; S.exMus = null; S.exTab = "recent"; S.exMusOpen = false; S.exItems = null; openSheet(exPickerSheet("add")); },
   // « Ajouter un exercice » (livraison 2) : matériel, onglet, feuille Muscle, étiquettes
   exEqSet: el => { S.exEq = el.dataset.v || null; renderSheet(); },
   exTabSet: el => { S.exTab = el.dataset.v; renderSheet(); },
@@ -153,8 +154,9 @@ const ACT = {
     S.exMus = sel && S.exMus?.key === sel.key ? null : sel; renderSheet(); },
   exMusOk: () => { S.exMusOpen = false; renderSheet(); },
   // exercice perso (livraison 3a) : formulaire, « Ressemble à », silhouette, enregistrer, modifier, supprimer
-  exNewOpen: () => { S.cx = { name: (S.exQ || "").trim(), add: !!liveWorkout(), eq: null, sec: [], mt: "wr", note: "", more: false }; openSheet(cxSheet); },
-  exAddCancel: () => { if (S.exPickFor) { S.exPickFor = null; openSheet(cxSheet); } else closeSheet(); },
+  // mt null = « comme le modèle » (envoyé seulement si on le change) ; sec = ids de muscles, envoyés seulement si on y touche
+  exNewOpen: () => { S.cx = { name: (S.exQ || "").trim(), add: !!liveWorkout(), eq: null, sec: [], secSet: false, mt: null, note: "", more: false }; openSheet(cxSheet); },
+  exAddCancel: () => { if (S.exPickFor) { S.exPickFor = null; S.exMus = S.cxSavedMus || null; openSheet(cxSheet); } else closeSheet(); },
   cxCancel: () => { const c = S.cx; S.cx = null; if (c?.id) openSheet(exMuscleSheet(c.id)); else if (c?.add || S.exItems) openSheet(exPickerSheet("add")); else closeSheet(); },
   cxSugYes: el => { const it = exAddData().items.find(x => x.id === el.dataset.v); if (!it) return; Object.assign(S.cx, { like: it.id, likeName: it.name, noLike: false, err: "", eq: S.cx.eq || it.eq }); renderSheet(); },
   cxSugNo: () => { S.cx.noLike = true; renderSheet(); },
@@ -165,13 +167,16 @@ const ACT = {
   cxMusBack: () => { S.cx.musOpen = false; S.exMus = S.cxSavedMus || null; renderSheet(); },
   cxEq: el => { S.cx.eq = el.dataset.v; renderSheet(); },
   cxMt: el => { S.cx.mt = el.dataset.v; renderSheet(); },
-  cxSec: el => { const g = el.dataset.v, a = S.cx.sec; S.cx.sec = a.includes(g) ? a.filter(x => x !== g) : a.concat(g); renderSheet(); },
+  cxSec: el => { const ms = EX_PARTS[el.dataset.v] || [], a = S.cx.sec, on = ms.some(m => a.includes(m));
+    S.cx.sec = on ? a.filter(m => !ms.includes(m)) : a.concat(ms.filter(m => !a.includes(m))); S.cx.secSet = true; renderSheet(); },
   cxMore: () => { S.cx.more = !S.cx.more; renderSheet(); },
   cxMediaDel: () => { S.cx.media = null; S.cx.mediaUrl = null; renderSheet(); },
   cxSaveTop: el => ACT.cxSave(el),
   cxSave: () => { const c = S.cx; if (!c) return; c.note = $("#cxNote")?.value ?? c.note; c.name = $("#cxName")?.value ?? c.name;
     const likeEq = c.like ? exAddData().items.find(x => x.id === c.like)?.eq : null;
-    const r = saveCustomEx({ id: c.id, name: c.name, like: c.like || null, prim: c.prim?.muscles || [], sec: c.sec.flatMap(g => EX_PARTS[g] || []), eq: c.eq || likeEq || "autre", mt: c.mt, note: c.note });
+    const d = { id: c.id, name: c.name, like: c.like || null, prim: c.prim?.muscles || [], eq: c.eq || likeEq || "autre", note: c.note };
+    if (c.mt) d.mt = c.mt; if (c.secSet || (c.id && c.like === c.like0)) d.sec = c.sec; // muscles secondaires gardés tels quels si on n'y touche pas
+    const r = saveCustomEx(d);
     if (r.error) { c.err = r.error; renderSheet(); return; }
     if (c.media !== undefined && typeof exMediaSet === "function") exMediaSet(r.id, c.media).catch(() => {});
     S.cx = null; S.exItems = null;
@@ -179,7 +184,7 @@ const ACT = {
     if (c.add) addExToLive(r.id); toast(c.add ? "Ajouté : " + getEx(r.id).name : "Exercice créé"); closeSheet(); },
   cxEdit: el => { const f = customExForm(el.dataset.v); if (!f) return;
     S.cx = { id: f.id, name: f.name, like: f.like, likeName: f.likeName, noLike: !f.like, prim: f.like ? null : { key: "p:perso", label: [...new Set(f.prim.map(m => MUSCLES[m]?.[1]).filter(Boolean))].join(", "), muscles: f.prim },
-      eq: f.eq, sec: [...new Set(f.sec.map(m => MUSCLES[m]?.[1]).filter(Boolean))], mt: f.mt, note: f.note, more: false };
+      eq: f.eq, sec: f.sec.slice(), secSet: false, like0: f.like, mt: f.mt, note: f.note, more: false };
     exMediaGet?.(f.id).then(m => { if (m && S.cx?.id === f.id && S.cx.media === undefined) { S.cx.mediaUrl = URL.createObjectURL(m.blob); S.cx.mediaKind = m.kind; renderSheet(); } }).catch(() => {});
     openSheet(cxSheet); },
   cxDel: el => { S.cxDelArm = el.dataset.v; renderSheet(); },
@@ -187,7 +192,8 @@ const ACT = {
   cxDelOk: el => { const id = el.dataset.v; S.cxDelArm = null; deleteCustomEx(id); if (typeof exMediaSet === "function") exMediaSet(id, null).catch(() => {}); toast("Exercice supprimé (tes séances passées le gardent)"); closeSheet(); },
   exFilterDel: el => { if (el.dataset.v === "eq") S.exEq = null; else S.exMus = null; renderSheet(); },
   pickEx: el => { const id = el.dataset.v;
-    if (S.exPickFor === "cx" && S.cx) { const it = exAddData().items.find(x => x.id === id); S.exPickFor = null; S.exMus = S.cxSavedMus || null;
+    if (S.exPickFor === "cx" && !S.cx) S.exPickFor = null;
+    if (S.exPickFor === "cx" && S.cx) { if (id === S.cx.id) return; // pas son propre modèle const it = exAddData().items.find(x => x.id === id); S.exPickFor = null; S.exMus = S.cxSavedMus || null;
       Object.assign(S.cx, { like: id, likeName: it ? it.name : getEx(id).name, noLike: false, err: "", eq: S.cx.eq || (it && it.eq) || null }); openSheet(cxSheet); return; }
     if (el.dataset.mode === "swap") { const i = +el.dataset.i; updW(w => { w.ex[i].id = id; }); delete S.draft[i]; } else { if (addExToLive(id) == null) return; toast("Ajouté : " + getEx(liveWorkout().ex.at(-1).id).name); } S.exItems = null; closeSheet(); },
   createEx: () => { const name = $("#newExName")?.value.trim(); if (!name) return; const r = saveCustomEx({ name, prim: [$("#newExMuscle").value] });

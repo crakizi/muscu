@@ -2,7 +2,7 @@
 // Idées : Strong / JEFIT (la recherche bute sur les noms qui varient → anglais + synonymes), StrengthLog (fautes tolérées),
 // Hevy (récents en premier). Même logique et mêmes cas de test que l'app web : dev/src/exsearch.js (exsearch.cases.json).
 export type Eq = 'poulie' | 'halteres' | 'machine' | 'barre' | 'corps' | 'autre';
-export type PickItem = { id: string; name: string; sub?: string; en: string[]; syn: string[]; prim: string[]; eq: Eq; img: string | null; anim: boolean; kind: string; mine: boolean };
+export type PickItem = { id: string; name: string; sub?: string; en: string[]; syn: string[]; prim: string[]; eq: Eq; img: string | null; anim: boolean; kind: string; mine: boolean; mt?: string | null };
 export type Stats = Record<string, { n: number; last: number }>;
 export type Filter = { q: string; eq: Eq | null; mus: string[] | null; tab: 'recent' | 'top' | 'all' };
 
