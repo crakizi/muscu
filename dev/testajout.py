@@ -1,0 +1,111 @@
+# « Ajouter un exercice » (bloc Exercices, livraison 2, maquette recherche décidée avec Vuthy le 29/11) :
+# 1) moteur : liste des exercices trouvables, statistiques d'usage, ajout à la séance en cours ;
+# 2) écran web : 3 lignes de commandes au plus, recherche, pastilles de matériel, feuille Muscle, étiquettes, onglets.
+# Lancer depuis dev/ après build.py --local : python3 testajout.py
+import asyncio, json, subprocess, os, time
+from playwright.async_api import async_playwright
+D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8813")); SH = f"{D}/shots/ajout/"; os.makedirs(SH, exist_ok=True)
+CHROME = os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None)
+RES = {"ok": 0, "bad": []}
+def check(name, cond, info=""):
+  print(("OK   " if cond else "FAIL ") + name + (f"  ({info})" if info != "" else ""))
+  if cond: RES["ok"] += 1
+  else: RES["bad"].append(name)
+PARTS = os.environ.get("PARTS", "moteur,ecran").split(",")
+async def main():
+  srv = subprocess.Popen(["python3", "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+  try:
+    async with async_playwright() as p:
+      b = await p.chromium.launch(executable_path=CHROME)
+      pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); errs = []
+      pg.on("pageerror", lambda e: errs.append(str(e)))
+      async def J(x):
+        try: return json.loads(await pg.evaluate(f"JSON.stringify({x})"))
+        except Exception as e: return f"ERREUR {str(e)[:120]}"
+      await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+      now = "Date.now()"
+      await pg.evaluate(f"""(() => {{ const n = {now}, S2 = l => l.map(([w, r]) => ({{ w, r, rir: 1, wu: false }}));
+        Store.set('w-a1', {{ live: false, name: 'Bras', start: n - 864e5 * 3, end: n - 864e5 * 3 + 3600e3, warm: {{}}, notes: '', ex: [{{ id: 'lat_raise_cable', sets: S2([[10, 8]]) }}, {{ id: 'hammer_rope', sets: [] }}] }});
+        Store.set('w-a2', {{ live: false, name: 'Bras', start: n - 864e5, end: n - 864e5 + 3600e3, warm: {{}}, notes: '', ex: [{{ id: 'f_Barbell_Curl', sets: S2([[20, 10]]) }}] }});
+        Store.set('w-live', {{ live: true, name: 'Bras', start: n, warm: {{}}, notes: '', ex: [{{ id: 'lat_raise_cable', sets: [] }}] }});
+        const d = clone(Store.get('program', {{}})); d.customEx = {{ c_old: {{ id: 'c_old', name: 'Vieil exercice', cat: 'Mes exercices', prim: ['abs'], sec: [], focus: ['abs'], deleted: true }},
+          c_mine: {{ id: 'c_mine', name: 'Rotation Panatta', cat: 'Mes exercices', prim: ['obliques'], sec: [], focus: ['obliques'] }} }}; Store.set('program', d); }})()""")
+      if "moteur" in PARTS:
+        items = await J("exPickItems()")
+        ids = [x["id"] for x in items] if isinstance(items, list) else []
+        check("liste : catalogue, nos exercices, exercices perso", all(i in ids for i in ["f_Barbell_Curl", "lat_raise_db", "c_mine"]), str(items)[:120])
+        v = next((x for x in items if x["id"] == "v_lat_raise_db_assis"), None) if ids else None
+        check("liste : variante pas encore prise, « variante de … », mannequin du parent", bool(v) and v["sub"] == "variante de Élévation latérale haltères" and v["anim"] and v["eq"] == "halteres", v)
+        check("liste : exercice perso supprimé absent", "c_old" not in ids)
+        check("liste : pas de doublon d'id", len(ids) == len(set(ids)), len(ids) - len(set(ids)))
+        bc = next((x for x in items if x["id"] == "f_Barbell_Curl"), {}) if ids else {}
+        check("liste : champs d'un exercice du catalogue", bc.get("name") == "Curl barre" and bc.get("en") == ["Barbell Curl"] and bc.get("eq") == "barre" and bc.get("img") == "Barbell_Curl" and bc.get("mine") is False and bc.get("anim") is False, bc)
+        ld = next((x for x in items if x["id"] == "lat_raise_db"), {}) if ids else {}
+        check("liste : nos exercices ont leurs noms anglais (doublons)", "Side Lateral Raise" in ld.get("en", []) and ld.get("mine") is True and ld.get("eq") == "halteres", ld)
+        st = await J("exUseStats()")
+        check("stats : une séance avec séries compte", isinstance(st, dict) and st.get("lat_raise_cable", {}).get("n") == 1 and st.get("f_Barbell_Curl", {}).get("n") == 1, st)
+        check("stats : un exercice sans série ne compte pas", isinstance(st, dict) and "hammer_rope" not in st, st)
+        a1 = await J("addExToLive('v_lat_raise_db_assis')"); a2 = await J("addExToLive('v_lat_raise_db_assis')")
+        lw = await J("liveWorkout().ex.map(e => e.id)")
+        nvar = await J("Object.keys(customEx()).filter(k => k === 'v_lat_raise_db_assis').length")
+        check("ajout d'une variante 2 fois : 2 cartes, 1 seul exercice créé", a1 == 1 and a2 == 2 and lw == ["lat_raise_cable", "v_lat_raise_db_assis", "v_lat_raise_db_assis"] and nvar == 1, (a1, a2, lw, nvar))
+        check("ajout d'un exercice du catalogue", await J("addExToLive('f_Barbell_Curl')") == 3)
+        check("ajout d'un id inconnu : refusé", await J("addExToLive('n_importe_quoi')") is None)
+      if "ecran" in PARTS:
+        await pg.evaluate("S.tab = 'workout'; render(); S.exQ = ''; openSheet(exPickerSheet('add'))"); await pg.wait_for_timeout(400)
+        sh = pg.locator("#sheet")
+        rows = await pg.evaluate("""(() => { const l = document.querySelector('#exList'); if (!l) return -1; const top = l.getBoundingClientRect().top;
+          return [...document.querySelectorAll('#sheet .exctl')].filter(e => e.getBoundingClientRect().bottom <= top + 1).length; })()""")
+        check("au plus 3 lignes de commandes au-dessus de la liste", 1 <= rows <= 3, rows)
+        check("onglets Récents / Plus utilisés / Tous", await sh.locator("[data-act=exTabSet]").count() == 3)
+        check("Récents par défaut : dernier fait en premier", await J("[...document.querySelectorAll('#exList .entry')].slice(0, 2).map(e => e.dataset.v)") == ["f_Barbell_Curl", "lat_raise_cable"])
+        await sh.locator("input[data-input=exQ]").fill("lat raise"); await pg.wait_for_timeout(300)
+        first = await J("[...document.querySelectorAll('#exList .entry')].slice(0, 3).map(e => e.dataset.v)")
+        check("« lat raise » → élévations latérales", isinstance(first, list) and "lat_raise_cable" in first and "lat_raise_db" in first, first)
+        check("pendant la recherche : nombre d'exercices affiché", "exercice" in (await sh.locator(".exfilt").inner_text() if await sh.locator(".exfilt").count() else ""))
+        await sh.locator("input[data-input=exQ]").fill("tricpes"); await pg.wait_for_timeout(300)
+        check("faute tolérée : « tricpes »", await J("[...document.querySelectorAll('#exList .entry')].some(e => e.dataset.v === 'tri_oh_cable')"))
+        await sh.locator("input[data-input=exQ]").fill(""); await pg.wait_for_timeout(200)
+        await sh.locator("[data-act=exEqSet][data-v=poulie]").click(); await pg.wait_for_timeout(200)
+        check("pastille Poulie → étiquette « Poulie ✕ » + nombre", "Poulie" in await sh.locator(".exfilt").inner_text() and "exercices" in await sh.locator(".exfilt").inner_text())
+        check("pastille Poulie : seulement de la poulie", await J("[...document.querySelectorAll('#exList .entry')].every(e => e.dataset.eq === 'poulie')"))
+        await sh.locator("[data-act=exMusOpen]").click(); await pg.wait_for_timeout(200)
+        check("feuille Muscle : silhouette face et dos + 7 noms", await sh.locator(".exbody svg").count() == 2 and await sh.locator("[data-act=exMusSet][data-k=group]").count() == 7)
+        await sh.locator("[data-act=exMusSet][data-v=epaules]").click(); await pg.wait_for_timeout(200)
+        btn = await sh.locator("[data-act=exMusOk]").inner_text()
+        check("bouton « Voir N exercices »", btn.startswith("Voir") and "exercice" in btn, btn)
+        await sh.locator("[data-act=exMusOk]").click(); await pg.wait_for_timeout(200)
+        tags = await sh.locator(".exfilt").inner_text()
+        check("étiquettes « Épaules ✕ · Poulie ✕ »", "Épaules" in tags and "Poulie" in tags, tags)
+        await pg.screenshot(path=SH + "filtres.png")
+        await sh.locator("[data-act=exMusOpen]").click(); await pg.wait_for_timeout(200)
+        await sh.locator(".exbody [data-act=exMusSet][data-v='Mollets']").first.click(); await pg.wait_for_timeout(100)
+        await sh.locator("[data-act=exMusOk]").click(); await pg.wait_for_timeout(200)
+        check("toucher le mollet sur la silhouette → « Mollets »", "Mollets" in await sh.locator(".exfilt").inner_text())
+        await sh.locator("[data-act=exEqSet][data-v=machine]").click(); await pg.wait_for_timeout(100)
+        await sh.locator("[data-act=exEqSet][data-v=corps]").click(); await pg.wait_for_timeout(200)
+        nores = await sh.locator("#exList").inner_text()
+        await sh.locator(".exfilt [data-act=exFilterDel][data-v=eq]").click(); await pg.wait_for_timeout(200)
+        check("« ✕ » enlève le filtre matériel", "Poids du corps" not in await sh.locator(".exfilt").inner_text())
+        await sh.locator(".exfilt [data-act=exFilterDel][data-v=mus]").click(); await pg.wait_for_timeout(200)
+        check("sans filtre : les onglets reviennent", await sh.locator("[data-act=exTabSet]").count() == 3)
+        await sh.locator("[data-act=exTabSet][data-v=top]").click(); await pg.wait_for_timeout(200)
+        check("Plus utilisés", await J("[...document.querySelectorAll('#exList .entry')].length") >= 2)
+        await sh.locator("input[data-input=exQ]").fill("zzzz qqqq"); await pg.wait_for_timeout(200)
+        check("aucun résultat : une phrase", "Aucun exercice" in await sh.locator("#exList").inner_text())
+        await sh.locator("input[data-input=exQ]").fill("curl barre"); await pg.wait_for_timeout(200)
+        n0 = await J("liveWorkout().ex.length")
+        await sh.locator("#exList .entry[data-v=f_Barbell_Curl]").click(); await pg.wait_for_timeout(300)
+        check("toucher une ligne → carte ajoutée à la séance", await J("liveWorkout().ex.length") == n0 + 1 and await J("liveWorkout().ex.at(-1).id") == "f_Barbell_Curl")
+        # Récents vide : nouvelle page sans historique
+        await pg.evaluate("Store.ids('w-').forEach(k => Store.del(k)); Store.set('w-live2', { live: true, name: 'Bras', start: Date.now(), warm: {}, notes: '', ex: [] }); S.exQ = ''; S.exEq = null; S.exMus = null; S.exTab = 'recent'; openSheet(exPickerSheet('add'))"); await pg.wait_for_timeout(300)
+        check("Récents sans historique : phrase d'aide", "Tes exercices récents" in await sh.locator("#exList").inner_text())
+        await pg.evaluate("document.documentElement.classList.add('dark'); S.exTab = 'all'; renderSheet()"); await pg.wait_for_timeout(300)
+        await pg.screenshot(path=SH + "liste_sombre.png")
+        check("aucune erreur JS", not errs, errs[:3])
+      await b.close()
+  finally:
+    srv.terminate()
+  print(f"\n{RES['ok']} OK, {len(RES['bad'])} échecs" + (f" : {RES['bad']}" if RES['bad'] else ""))
+  raise SystemExit(1 if RES["bad"] else 0)
+asyncio.run(main())

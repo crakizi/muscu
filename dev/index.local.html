@@ -4224,6 +4224,39 @@ const exThumb = p => p ? `exthumbs/${p}.jpg` : "";
 function hasAnim(exId) { const x = getEx(exId); if (EX_ANIM[exId] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like])) return true;
   // variante pas encore prise (clé « v_<origine>_<nom> ») : mannequin de l'exercice d'origine
   return /^v_/.test(exId) && Object.keys(EX_DB).some(r => exId.startsWith("v_" + r + "_") && EX_ANIM[r]); }
+// ---------- « Ajouter un exercice » (bloc Exercices, livraison 2, 30/11) ----------
+// tout ce qu'on peut trouver : nos exercices, le catalogue, les exercices perso (sauf supprimés),
+// et les variantes de nos exercices pas encore prises (clé « v_<origine>_<nom> », créées au moment de les ajouter)
+function exPickItems() {
+  const EN = typeof EX_EN !== "undefined" ? EX_EN : {}, EQ = typeof EX_EQ !== "undefined" ? EX_EQ : {}, cust = customEx(), seen = new Set();
+  const item = (x, extra) => Object.assign({ id: x.id, name: x.name, en: [x.en].concat(EN[x.id] || []).filter(Boolean), syn: x.syn || [], prim: x.prim || [],
+    eq: x.eq || EQ[x.id] || "autre", img: exImgOf(x.id), anim: hasAnim(x.id), kind: x.kind || "muscu", mine: !x.lib }, extra || {});
+  const out = [];
+  Object.values(EX).forEach(x => { seen.add(x.id); out.push(item(x)); });
+  Object.values(cust).forEach(x => { if (x.deleted || seen.has(x.id)) return; seen.add(x.id); out.push(item(x, x.parent ? { sub: "variante de " + getEx(x.parent).name } : {})); });
+  Object.keys(EX_DB).forEach(root => EX_DB[root][2].forEach(v => { const key = varKey(root, v); if (v[3] || seen.has(key)) return; seen.add(key);
+    out.push({ id: key, name: v[1], sub: "variante de " + getEx(root).name, en: EN[key] || [], syn: [], prim: getEx(root).prim, eq: EQ[key] || "autre",
+      img: v[4] || null, anim: !!EX_ANIM[root], kind: "muscu", mine: true }); }));
+  return out;
+}
+// usage de chaque exercice (séances où il a au moins une série) : { id: { n: nombre de séances, last: date de la dernière } }
+function exUseStats() {
+  const st = {};
+  workouts().forEach(w => { const done = new Set(); (w.ex || []).forEach(e => { if (!(e.sets || []).length || done.has(e.id)) return; done.add(e.id);
+    const o = st[e.id] || (st[e.id] = { n: 0, last: 0 }); o.n++; o.last = Math.max(o.last, w.start || 0); }); });
+  return st;
+}
+// ajoute un exercice à la fin de la séance en cours ; une variante pas encore prise est créée (une seule fois) ; → sa place, ou null
+function addExToLive(id) {
+  const w = liveWorkout(); if (!w || !id) return null;
+  let real = id;
+  if (!EX[id] && !customEx()[id]) {
+    const root = /^v_/.test(id) ? Object.keys(EX_DB).find(r => id.startsWith("v_" + r + "_")) : null;
+    real = root ? ensureVariant(root, id) : null; if (!real) return null;
+  }
+  updW(o => o.ex.push({ id: real, sets: [] })); if (typeof S !== "undefined") S.draft = {};
+  return liveWorkout().ex.length - 1;
+}
 const EQ_LABEL = { libre: "Poids libre", machine: "Machine", poulie: "Poulie" };
 // id : [matériel, photo, variantes [matériel, nom, ce que ça change (par rapport à l'exercice), exercice de l'app, photo]]
 const EX_DB = {
