@@ -20,7 +20,8 @@ async def main():
     await pg.click("nav button[data-v=workout]"); await pg.click("button[data-v=Bras]"); await pg.wait_for_timeout(200)
     await pg.locator('input[data-input=draft][data-i="0"][data-k=w]').fill("12.5"); await pg.locator('input[data-input=draft][data-i="0"][data-k=r]').fill("8")
     for _ in range(3): await pg.click('button[data-act=logSet][data-i="0"]'); await pg.wait_for_timeout(150); await pg.locator('input[data-input=draft][data-i="0"][data-k=r]').fill("8")
-    await pg.click("button[data-act=finishW]"); await pg.wait_for_timeout(400)
+    await pg.click("button[data-act=finishAsk] >> nth=-1"); await pg.wait_for_timeout(400)  # livraison 5 : « Terminer » ouvre une fenêtre s'il y a des changements
+    if await pg.locator(".sheet [data-act=finishOnly]").count(): await pg.click(".sheet [data-act=finishOnly]"); await pg.wait_for_timeout(400)
     await pg.screenshot(path="recov.png", full_page=True)
     print("\n".join(errs) or "no errors"); await b.close()
 asyncio.run(main())

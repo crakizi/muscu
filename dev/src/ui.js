@@ -262,7 +262,7 @@ function viewWorkout() {
       <select data-act="gymGoto" style="width:auto;margin-left:auto"><option value="">Aller à une machine…</option>${GYM_MACHINES.map(m => `<option value="${m.id}">${esc(m.label)}</option>`).join("")}</select></div></div>
     <p class="xs mut c">Touche une machine → choisis l'exercice → note tes séries. Trackpad : tourne 2 doigts pour faire pivoter la salle, pince pour zoomer, glisse pour te déplacer.</p>
     ${w ? `<div class="card"><h3>Dans cette séance</h3>${(w.ex || []).filter(e => !e.hidden).map(e => `<div class="entry" data-act="gymPickEx" data-v="${e.id}"><span class="sm">${esc(getEx(e.id).name)}</span><span class="xs mut">${workSets(e).length} série(s) ›</span></div>`).join("") || `<p class="mut sm">Aucun exercice.</p>`}
-      <button style="width:100%;margin-top:8px" data-act="finishW">Terminer la séance</button></div>` : ""}`;
+      <button style="width:100%;margin-top:8px" data-act="finishAsk">Terminer la séance</button></div>` : ""}`;
   if (w) return toggle + liveView(w);
   // la liste « Historique » (30 dernières séances) a été retirée le 29/11 (choix A de Vuthy) :
   // toutes les séances sont dans Progrès → Séances, rangées par mois, sans limite.
@@ -283,7 +283,7 @@ function liveView(w) {
     ${warm}${(w.ex || []).map((e, i) => e.hidden ? "" : exCard(w, e, i)).join("")}
     <button class="sec" style="width:100%;margin-bottom:10px" data-act="addEx">+ Ajouter un exercice</button>
     <div class="card"><label>Notes de séance</label><textarea id="wNotes" placeholder="sensations, douleurs, machine prise…">${esc(w.notes || "")}</textarea>
-    <div class="row" style="margin-top:10px"><button class="danger grow" data-act="cancelW">Abandonner</button><button class="grow" data-act="finishW">Terminer la séance</button></div></div>`;
+    <div class="row" style="margin-top:10px"><button class="danger grow" data-act="cancelW">Abandonner</button><button class="grow" data-act="finishAsk">Terminer la séance</button></div></div>`;
 }
 // carte d'exercice en séance (exCard) : voir program.js (section Muscu)
 function exPickerSheet(mode, idx) {

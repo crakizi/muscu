@@ -22,8 +22,8 @@ function sessionChanges(tpl, ex) {
   const changes = [...swaps, ...adds, ...rms, ...order];
   return changes.length ? { changes, next } : null;
 }
-// lignes de la fenêtre « Terminer la séance ? » (maquette B) : « + Crunch », « − Curl Bayesian », « A → B », « Ordre changé »
+// lignes de la fenêtre « Terminer la séance ? » (maquette B) : « + Crunch », « − Curl Bayesian », « ⇄ A → B », « Ordre changé »
 function changeLines(changes, nameOf) {
-  return (changes || []).map(c => c.k === "swap" ? { sym: "→", text: `${nameOf(c.from)} → ${nameOf(c.id)}` }
+  return (changes || []).map(c => c.k === "swap" ? { sym: "⇄", text: `${nameOf(c.from)} → ${nameOf(c.id)}` }
     : c.k === "add" ? { sym: "+", text: nameOf(c.id) } : c.k === "rm" ? { sym: "−", text: nameOf(c.id) } : { sym: "↕", text: "Ordre changé" });
 }

@@ -29,5 +29,5 @@
   "tplDup": { "why": "doublon dans le modèle : ignoré", "tpl": ["a", "b", "a"], "ex": [{ "id": "a" }, { "id": "b" }], "got": null },
   "names": { "a": "Élévation latérale", "b": "Curl Bayesian", "b2": "Haltères debout", "c": "Curl marteau à la corde", "d": "Extension triceps", "e": "Crunch à la poulie" },
   "lines": { "changes": [{ "k": "swap", "from": "b", "id": "b2" }, { "k": "add", "id": "e" }, { "k": "rm", "id": "c" }, { "k": "order" }],
-    "got": [{ "sym": "→", "text": "Curl Bayesian → Haltères debout" }, { "sym": "+", "text": "Crunch à la poulie" }, { "sym": "−", "text": "Curl marteau à la corde" }, { "sym": "↕", "text": "Ordre changé" }] }
+    "got": [{ "sym": "⇄", "text": "Curl Bayesian → Haltères debout" }, { "sym": "+", "text": "Crunch à la poulie" }, { "sym": "−", "text": "Curl marteau à la corde" }, { "sym": "↕", "text": "Ordre changé" }] }
 }

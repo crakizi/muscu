@@ -506,7 +506,7 @@ function exMuscleSheet(exId, i) {
       <div class="exmus"><span class="xs mut">Ciblé</span>${x.focus.map(m => `<span class="mtag p">${mn(m)}</span>`).join("")}${also.length ? `<br><span class="xs mut">Aussi</span>${also.map(m => `<span class="mtag">${mn(m)}</span>`).join("")}` : ""}</div>
       ${groups.length ? `<h3>Variantes</h3><div class="chips">${groups.map(k => `<button class="chip ${k === cur ? "on" : ""}" data-act="exEq" data-v="${k}">${EQ_LABEL[k]}</button>`).join("")}</div>
         ${groups.map(k => `<div class="exvar ${k === cur ? "on" : ""}" data-eq="${k}">${vs.filter(v => v.eq === k).map(row).join("")}</div>`).join("")}
-        ${live ? `<label class="row sm" style="gap:8px;margin:8px 0 0;color:var(--txt)"><input type="checkbox" data-act="varKeep" style="width:auto" ${S.varKeep ? "checked" : ""}> Garder pour mes prochaines séances</label><p class="xs mut" style="margin:2px 0 0 26px">${S.varKeep ? "Ton programme sera modifié." : "Seulement pour aujourd'hui."}</p>` : ""}` : ""}
+        ${live ? `<p class="xs mut" style="margin:8px 0 0">À la fin de la séance, on te demandera si tu la gardes pour les prochaines fois.</p>` : ""}` : ""}
       <details class="exhow"><summary>Bien le faire</summary>
         ${img ? `<div class="phpair"><figure><img src="${exImg(img, 0)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>Début</figcaption></figure><figure><img src="${exImg(img, 1)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>Fin</figcaption></figure></div>` : ""}
         ${/^c_/.test(exId) && customEx()[exId] ? (setTimeout(() => typeof exMediaFill === "function" && exMediaFill(), 0), `<div class="exmine" data-exmedia="${esc(exId)}"></div>`) : ""}
@@ -626,7 +626,7 @@ Object.assign(PROG_ACT, {
   exEq: el => { S.exEq = el.dataset.v; $$(".sheet [data-act=exEq]").forEach(b => b.classList.toggle("on", b === el)); $$(".sheet .exvar").forEach(d => d.classList.toggle("on", d.dataset.eq === S.exEq)); },
   takeVar: el => { const i = +el.dataset.i, key = el.dataset.v, w = liveWorkout(); if (!w || !w.ex[i]) return;
     const n = (w.ex[i].sets || []).length, name = getEx(w.ex[i].id).name, vname = exVariants(w.ex[i].id).find(v => v.key === key)?.name || "";
-    const go = () => { const r = takeVar(i, key, !!S.varKeep); closeSheet(); if (r) toast("Variante : " + getEx(r.id).name + (S.varKeep ? " · programme modifié" : "")); };
+    const go = () => { const r = takeVar(i, key, false); closeSheet(); if (r) toast("Variante : " + getEx(r.id).name); }; // la question de fin remplace la case « Garder » (livraison 5)
     if (!n) { go(); return; }
     S.varGo = go; openSheet(() => `<h2>${n > 1 ? `Tes ${n} séries de ${esc(name)} restent notées.` : `Ta série de ${esc(name)} reste notée.`}</h2><p class="sm mut">On continue avec ${esc(vname)} ?</p>
       <div class="row"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="varGo">Continuer</button></div>`); },
@@ -690,4 +690,26 @@ document.addEventListener("pointerdown", ev => {
     else if (pendingRender) render(); // un rafraîchissement arrivé pendant le geste
   };
   h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+});
+// ---------- « Terminer la séance ? » (bloc Exercices, livraison 5, option B choisie par Vuthy le 30/11) ----------
+// Une seule fenêtre : ce qui a changé + « Terminer et garder » / « Terminer, juste aujourd'hui » + « Continuer la séance ».
+// Sans changement (ou Séance libre), « Terminer la séance » finit tout de suite, comme avant. Moteur : liveChanges / finishLive.
+const FIN_SYM = { "+": "add", "−": "rm", "⇄": "swap", "↕": "order" };
+function finishSheet() {
+  const w = liveWorkout(); if (!w) return `<h2>Pas de séance en cours</h2><button style="width:100%" data-act="closeSheet">OK</button>`;
+  const r = liveChanges(), n = (w.ex || []).reduce((k, e) => k + workSets(e).length, 0), m = Math.max(1, Math.round((Date.now() - w.start) / 60000));
+  const meta = `${m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`} · ${n} série${n > 1 ? "s" : ""} · ≈ ${r0(workoutKcal(w))} kcal`;
+  return `<h2 style="margin:0">Terminer la séance ?</h2><div class="xs mut" style="margin-top:2px">${meta}</div>
+    ${r ? `<div class="finbox"><div class="fint">Changé aujourd'hui</div>${r.lines.map(l => `<div class="finl"><b class="${FIN_SYM[l.sym] || ""}">${l.sym}</b> ${esc(l.text)}</div>`).join("")}</div>
+      <div class="b" style="margin:12px 2px 0">Les garder pour tes prochaines séances ${esc(w.name)} ?</div>
+      <button style="width:100%;margin-top:10px" data-act="finishKeep">Terminer et garder</button>
+      <button class="sec" style="width:100%;margin-top:8px" data-act="finishOnly">Terminer, juste aujourd'hui</button>`
+    : `<p class="xs mut">Les exercices sans série ne seront pas gardés.</p><button style="width:100%" data-act="finishOnly">Terminer</button>`}
+    <button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Continuer la séance</button>`;
+}
+Object.assign(PROG_ACT, {
+  finishAsk: () => { if (liveChanges()) openSheet(finishSheet); else ACT.finishW(); },
+  // un double toucher ne finit qu'une fois : au 2e, il n'y a plus de séance en cours (finishLive ne fait rien)
+  finishKeep: () => { const w = liveWorkout(); closeSheet(); if (w && finishLive(true)) toast(`Séance enregistrée 💪 · prochaines séances ${w.name} mises à jour`); },
+  finishOnly: () => { closeSheet(); finishLive(false); },
 });

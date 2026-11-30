@@ -237,3 +237,8 @@ button.extag{background:var(--acc2);color:var(--on-action-soft,var(--acc));borde
 .editck{width:26px;min-width:26px;text-align:center;color:var(--mut);font-size:18px}
 .edith{font-size:22px;color:var(--mut);padding:8px 4px 8px 12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .editrow.drag .edith{cursor:grabbing}
+/* « Terminer la séance ? » (livraison 5) : ce qui a changé */
+.finbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:12px}
+.fint{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+.finl{font-size:14px;margin-top:5px}.finl b{display:inline-block;width:16px;text-align:center}
+.finl .add{color:var(--grn)}.finl .rm{color:var(--red)}.finl .swap,.finl .order{color:var(--mut)}

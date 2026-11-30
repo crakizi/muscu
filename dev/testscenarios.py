@@ -201,7 +201,9 @@ async def main():
       ft = await pg.inner_text(".sheet"); check("fiche exercice (muscles ciblés, variantes)", "Ciblé" in ft and "Variantes" in ft)
       await shot("12_fiche_exercice.png"); await pg.evaluate("closeSheet()")
       # terminer → lien nutrition
-      await pg.click("#app button[data-act=finishW] >> nth=-1"); await pg.wait_for_timeout(400)
+      # « Terminer la séance » (livraison 5) : s'il y a des changements, une fenêtre propose « Terminer, juste aujourd'hui »
+      await pg.click("#app button[data-act=finishAsk] >> nth=-1"); await pg.wait_for_timeout(400)
+      if await pg.locator(".sheet [data-act=finishOnly]").count(): await pg.click(".sheet [data-act=finishOnly]"); await pg.wait_for_timeout(400)
       post = await ev("[dayTypeInfo(todayKey()), dayTargets(todayKey()).kcal, workouts()[0]]")
       check("séance terminée et enregistrée", not post[2]["live"] and post[2]["end"] and len(post[2]["ex"]) == 1)
       check("séance faite → jour muscu (fait)", post[0] == {"type": "muscu", "src": "fait"}, f"avant {pre[0]}")

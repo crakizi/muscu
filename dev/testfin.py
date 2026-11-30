@@ -24,7 +24,7 @@ console.log(JSON.stringify({ ch: C.changes.map(c => sessionChanges(C.tpl, c.ex))
   o = json.loads(r.stdout)
   for c, got in zip(cases["changes"], o["ch"]): check(c["why"], got == c["got"], got)
   check(cases["tplDup"]["why"], o["dup"] == cases["tplDup"]["got"], o["dup"])
-  check("lignes : « → », « + », « − », « Ordre changé »", o["lines"] == cases["lines"]["got"], o["lines"])
+  check("lignes : « ⇄ A → B », « + », « − », « Ordre changé »", o["lines"] == cases["lines"]["got"], o["lines"])
 
 PORT = int(os.environ.get("PORT", "8823")); SH = f"{D}/shots/fin/"; os.makedirs(SH, exist_ok=True)
 CHROME = os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None)
@@ -71,7 +71,7 @@ async def engine_part(J, fresh):
   ch = await J("liveChanges()")
   kinds = [c["k"] for c in ch.get("changes", [])] if isinstance(ch, dict) else ch
   check("changements vus : 2 variantes et 1 retrait", isinstance(ch, dict) and sorted(kinds) == ["rm", "swap", "swap"], ch)
-  check("lignes prêtes pour la fenêtre (« → », « − »)", isinstance(ch, dict) and [l["sym"] for l in ch.get("lines", [])].count("→") == 2 and any(l["sym"] == "−" for l in ch["lines"]), ch.get("lines") if isinstance(ch, dict) else ch)
+  check("lignes prêtes pour la fenêtre (« ⇄ », « − »)", isinstance(ch, dict) and [l["sym"] for l in ch.get("lines", [])].count("⇄") == 2 and any(l["sym"] == "−" for l in ch["lines"]), ch.get("lines") if isinstance(ch, dict) else ch)
   nxt = ch["next"] if isinstance(ch, dict) else None
   wid = await J("liveWorkout()._id")
   await J("finishLive(true)")
@@ -94,6 +94,48 @@ async def engine_part(J, fresh):
   o1 = await J("liveWorkout().ex[1].id")
   await J("ACT.useVar({ dataset: { i: '1', v: 'f_Plank' } })")
   check("« Utiliser » une variante : « from »", await J("liveWorkout().ex[1].from") == o1)
+
+async def screen_part(J, pg, fresh):
+  async def tab(): await J("(S.tab = 'workout', render(), 0)"); await pg.wait_for_timeout(200)
+  # sans changement : « Terminer la séance » finit tout de suite, comme avant
+  await fresh(); await tab(); await J(LOG(0, 1)); nb = await J("workouts().length")
+  await pg.click("#app [data-act=finishAsk] >> nth=-1"); await pg.wait_for_timeout(300)
+  check("sans changement : fin immédiate, pas de fenêtre", await J("!!liveWorkout()") is False and await J("S.sheet") is None and await J("workouts().length") == nb)
+  # avec des changements : une seule fenêtre (maquette B)
+  await fresh(); await tab(); await J("addExToLive('f_Plank')"); await J(LOG(0, 2)); k1 = await J(VAR(1)); await J(f"takeVar(1, '{k1}', false)")
+  tpl = await J("program()['Bras'].ex.slice()")
+  await pg.click("#app [data-act=finishAsk] >> nth=-1"); await pg.wait_for_timeout(300)
+  txt = await pg.inner_text(".sheet") if await pg.locator(".sheet").count() else ""
+  check("fenêtre : « Terminer la séance ? » et « Changé aujourd'hui »", "Terminer la séance ?" in txt and "changé aujourd'hui" in txt.lower(), txt[:160])
+  check("fenêtre : la ligne « + Gainage… » et la variante « … → … »", "+" in txt and await J("getEx('f_Plank').name") in txt and "→" in txt, txt[:300])
+  check("fenêtre : « Les garder pour tes prochaines séances Bras ? »", "Les garder pour tes prochaines séances Bras ?" in txt)
+  check("fenêtre : les deux boutons et « Continuer la séance »", "Terminer et garder" in txt and "Terminer, juste aujourd'hui" in txt and "Continuer la séance" in txt)
+  await pg.screenshot(path=SH + "fenetre.png")
+  await J("(localStorage.setItem('muscu_theme', 'sombre'), applyTheme(), render(), 0)"); await pg.wait_for_timeout(2600)
+  check("mode sombre actif pour la capture", await J("isDark()") is True)
+  await pg.screenshot(path=SH + "fenetre_sombre.png")
+  await J("(localStorage.setItem('muscu_theme', 'clair'), applyTheme(), render(), 0)")
+  await pg.click(".sheet >> text=Continuer la séance"); await pg.wait_for_timeout(200)
+  check("« Continuer la séance » : fenêtre fermée, séance toujours en cours", await J("S.sheet") is None and await J("!!liveWorkout()") is True)
+  await pg.click("#app [data-act=finishAsk] >> nth=-1"); await pg.wait_for_timeout(250)
+  nb = await J("workouts().length")
+  await pg.dblclick(".sheet [data-act=finishKeep]"); await pg.wait_for_timeout(300)
+  newtpl = await J("program()['Bras'].ex")
+  check("« Terminer et garder » : le modèle a l'exercice ajouté et la variante", "f_Plank" in newtpl and newtpl != tpl, newtpl)
+  check("double toucher : une seule séance enregistrée", await J("workouts().length") == nb and await J("!!liveWorkout()") is False)
+  # « Terminer, juste aujourd'hui » : modèle inchangé
+  await fresh(); await tab(); tpl = await J("program()['Bras'].ex.slice()")
+  await J("addExToLive('f_Plank')"); await J(LOG(0, 1))
+  await pg.click("#app [data-act=finishAsk] >> nth=-1"); await pg.wait_for_timeout(250)
+  await pg.click(".sheet [data-act=finishOnly]"); await pg.wait_for_timeout(300)
+  check("« Terminer, juste aujourd'hui » : modèle inchangé, séance enregistrée", await J("program()['Bras'].ex") == tpl and await J("!!liveWorkout()") is False)
+  # la fiche n'a plus la case « Garder pour mes prochaines séances »
+  await fresh(); await tab()
+  await J("(openSheet(exMuscleSheet(liveWorkout().ex[0].id, 0)), 0)"); await pg.wait_for_timeout(300)
+  st = await pg.inner_text(".sheet")
+  check("fiche : plus de case « Garder pour mes prochaines séances »", await pg.locator(".sheet [data-act=varKeep]").count() == 0 and "Garder pour mes prochaines séances" not in st)
+  check("fiche : dit que la question viendra à la fin", "À la fin de la séance" in st, st[-200:])
+  await J("(closeSheet(), 0)")
 
 if __name__ == "__main__":
   parts = sys.argv[1:] or ["module", "moteur", "ecran"]
