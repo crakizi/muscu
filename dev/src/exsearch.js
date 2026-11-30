@@ -70,6 +70,6 @@ function exSearch(items, f, stats) {
     const s = words.length ? exQueryScore(words, exTokens(x)) : 1;
     if (s) scored.push({ x, s });
   }
-  return scored.sort((a, b) => b.s - a.s || n(b.x) - n(a.x) || Number(b.x.mine) - Number(a.x.mine) || kr(a.x.kind) - kr(b.x.kind)
+  return scored.sort((a, b) => b.s - a.s || n(b.x) - n(a.x) || Number(b.x.mine) - Number(a.x.mine) || Number(!!a.x.sub) - Number(!!b.x.sub) || kr(a.x.kind) - kr(b.x.kind)
     || (words.length ? a.x.name.length - b.x.name.length : 0) || alpha(a.x, b.x)).map(o => o.x);
 }

@@ -80,7 +80,7 @@ const tokensOf = (x: PickItem) => exNorm([x.name, x.sub || '', ...x.en, ...x.syn
 const kindRank = (k: string) => (k === 'muscu' ? 0 : 1);
 
 // sans texte ni filtre : l'onglet (Récents = déjà faits, du plus récent ; Plus utilisés ; Tous = alphabétique) ;
-// sinon recherche sur tout : mots exacts d'abord, puis les plus utilisés, les nôtres, la muscu, le nom le plus court
+// sinon recherche sur tout : mots exacts d'abord, puis les plus utilisés, les nôtres, l'exercice avant ses variantes, la muscu, le nom le plus court
 export function exSearch(items: PickItem[], f: Filter, stats: Stats): PickItem[] {
   const words = exNorm(f.q).split(' ').filter(w => w && !STOP.has(w));
   const mus = f.mus && f.mus.length ? new Set(f.mus) : null;
@@ -98,6 +98,6 @@ export function exSearch(items: PickItem[], f: Filter, stats: Stats): PickItem[]
     const s = words.length ? queryScore(words, tokensOf(x)) : 1;
     if (s) scored.push({ x, s });
   }
-  return scored.sort((a, b) => b.s - a.s || n(b.x) - n(a.x) || Number(b.x.mine) - Number(a.x.mine) || kindRank(a.x.kind) - kindRank(b.x.kind)
+  return scored.sort((a, b) => b.s - a.s || n(b.x) - n(a.x) || Number(b.x.mine) - Number(a.x.mine) || Number(!!a.x.sub) - Number(!!b.x.sub) || kindRank(a.x.kind) - kindRank(b.x.kind)
     || (words.length ? a.x.name.length - b.x.name.length : 0) || alpha(a.x, b.x)).map(o => o.x);
 }

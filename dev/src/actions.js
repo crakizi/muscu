@@ -141,8 +141,18 @@ const ACT = {
   rmEx: el => { const i = +el.dataset.i; updW(w => w.ex.splice(i, 1)); S.draft = {}; },
   exUp: el => { const i = +el.dataset.i; if (!i) return; updW(w => { const t = w.ex[i]; w.ex[i] = w.ex[i - 1]; w.ex[i - 1] = t; }); S.draft = {}; },
   swapEx: el => openSheet(exPickerSheet("swap", +el.dataset.i)),
-  addEx: () => { S.exQ = ""; openSheet(exPickerSheet("add")); },
-  pickEx: el => { const id = el.dataset.v; if (el.dataset.mode === "swap") { const i = +el.dataset.i; updW(w => { w.ex[i].id = id; }); delete S.draft[i]; } else updW(w => w.ex.push({ id, sets: [] })); closeSheet(); },
+  addEx: () => { S.exQ = ""; S.exEq = null; S.exMus = null; S.exTab = "recent"; S.exMusOpen = false; S.exItems = null; openSheet(exPickerSheet("add")); },
+  // « Ajouter un exercice » (livraison 2) : matériel, onglet, feuille Muscle, étiquettes
+  exEqSet: el => { S.exEq = el.dataset.v || null; renderSheet(); },
+  exTabSet: el => { S.exTab = el.dataset.v; renderSheet(); },
+  exMusOpen: () => { S.exMusOpen = true; renderSheet(); },
+  exMusSet: el => { const k = el.dataset.k, v = el.dataset.v;
+    const sel = k === "group" ? (g => g && { label: g.label, muscles: g.muscles })(EX_GROUPS.find(g => g.key === v))
+      : (z => z && { label: z[0], muscles: z[1] })(EX_BODY.front.concat(EX_BODY.back).find(z => z[0] === v));
+    S.exMus = sel && S.exMus?.label === sel.label ? null : sel; renderSheet(); },
+  exMusOk: () => { S.exMusOpen = false; renderSheet(); },
+  exFilterDel: el => { if (el.dataset.v === "eq") S.exEq = null; else S.exMus = null; renderSheet(); },
+  pickEx: el => { const id = el.dataset.v; if (el.dataset.mode === "swap") { const i = +el.dataset.i; updW(w => { w.ex[i].id = id; }); delete S.draft[i]; } else { if (addExToLive(id) == null) return; toast("Ajouté : " + getEx(liveWorkout().ex.at(-1).id).name); } S.exItems = null; closeSheet(); },
   createEx: () => { const name = $("#newExName").value.trim(); if (!name) return; const m = $("#newExMuscle").value; const id = "c_" + uid();
     const doc = clone(Store.get("program", {})); doc.customEx = doc.customEx || {}; doc.customEx[id] = { id, name, cat: "Mes exercices", prim: [m], sec: [], focus: [m] }; Store.set("program", doc);
     updW(w => w.ex.push({ id, sets: [] })); closeSheet(); },
@@ -336,7 +346,8 @@ document.addEventListener("input", ev => {
     // barre dessinée mise à jour pendant la frappe (sans redessiner la carte, pour garder le clavier)
     const box = el.dataset.k === "w" && el.closest(".card")?.querySelector(".platebox"), ex = liveWorkout()?.ex[+el.dataset.i];
     if (box && ex) box.innerHTML = plateHTML(el.value, barOf(ex.id)); }
-  else if (k === "exQ") { S.exQ = el.value; const sh = exPickerSheet("add")(); const tmp = document.createElement("div"); tmp.innerHTML = sh; $("#exList").innerHTML = tmp.querySelector("#exList").innerHTML; }
+  else if (k === "exQ") { S.exQ = el.value; // on garde le champ (et le clavier) : seules la ligne 3 et la liste changent
+    const tmp = document.createElement("div"); tmp.innerHTML = exAddSheet(); ["#exList", ".exrow3"].forEach(q => { const a = $(q), b = tmp.querySelector(q); if (a && b) a.innerHTML = b.innerHTML; }); }
 });
 // recalcul de la liste de recherche quand la feuille s'affiche
 const _origRenderSheet = renderSheet;

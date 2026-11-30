@@ -208,3 +208,13 @@ button.sugpill{display:inline-flex;align-items:center;gap:8px;max-width:100%;bac
 .sugpill .sugq{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--card);color:var(--on-action-soft,var(--acc));font-size:12px;font-weight:800}
 .sugwhy{background:var(--surface-soft,var(--bg));color:var(--txt);border-radius:10px;padding:8px 10px;margin:2px 0 8px;line-height:1.4}
 .sugwhy[hidden]{display:none}
+
+/* « Ajouter un exercice » (bloc Exercices, livraison 2) : 3 lignes de commandes au plus, puis la liste */
+.exctl{margin:8px 0}.exrow1{display:flex;gap:8px}.exrow1 input{flex:1;margin:0}
+button.exmus{background:var(--card);color:var(--acc);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-weight:700;white-space:nowrap}button.exmus.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.expills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.expills::-webkit-scrollbar{display:none}.expills .chip{flex:none}
+.exrow3 .segtabs{margin:0}.exfilt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:34px}
+button.extag{background:var(--acc2);color:var(--on-action-soft,var(--acc));border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700}
+.exrow{align-items:center;cursor:pointer}.exrow .exvt{width:52px;height:52px;border-radius:12px}.exrow .exvt img{width:100%;height:100%;object-fit:cover}
+.exanim{background:var(--acc2);border-radius:8px;padding:2px 6px;font-size:13px;flex:none}
+.exbody{display:flex;justify-content:center;gap:28px}.exbody svg{display:block;margin:0 auto}

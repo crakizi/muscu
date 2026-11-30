@@ -80,7 +80,7 @@ async def main():
       bad = json.loads(await ev("Object.keys(EX).filter(id=>{try{S.bodyEx=null;S.exMedia='photo';openSheet(exMuscleSheet(id));return !document.querySelector('.sheet')}catch(e){return true}})"))
       await pg.evaluate("closeSheet()")
       check("toutes les fiches s'ouvrent", not bad, bad)
-      check("chaque exercice a ses variantes", json.loads(await ev("Object.keys(EX).filter(id=>!EX_DB[id])")) == [])
+      check("chaque exercice a ses variantes (hors catalogue free-exercise-db)", json.loads(await ev("Object.keys(EX).filter(id=>!EX[id].lib && !EX_DB[id])")) == [])
       check("variantes liées valides", json.loads(await ev("Object.values(EX_DB).flatMap(d=>d[2]).filter(v=>v[3]&&!EX[v[3]]).map(v=>v[3])")) == [])
       check("aucune erreur JS", not errs, errs)
   finally:

@@ -47,17 +47,19 @@ async def main():
           # 4) liste d'ajout (transitoire, remplacée en livraison 2) : vignettes en lazy, 🎬, pas d'image cassée
           await pg.evaluate("S.tab = 'workout'; render()"); await pg.wait_for_timeout(200)
           await pg.evaluate("startWorkout ? startWorkout('Bras') : null") if await J("typeof startWorkout === 'function'") else None
-          await pg.evaluate("S.exQ = ''; openSheet(exPickerSheet('add'))"); await pg.wait_for_timeout(300)
+          # liste d'ajout (livraison 2) : onglet « Tous », tout le catalogue
+          await pg.evaluate("S.exQ = ''; S.exEq = null; S.exMus = null; S.exTab = 'all'; S.exMusOpen = false; S.exItems = null; openSheet(exPickerSheet('add'))"); await pg.wait_for_timeout(400)
           row = pg.locator("#exList .entry[data-v='f_Barbell_Curl']")
           check("ligne « Curl barre » avec vignette lazy du site", await row.locator("img[loading=lazy]").get_attribute("src") == "exthumbs/Barbell_Curl.jpg")
           check("🎬 sur « Élévation latérale haltères »", "🎬" in await pg.locator("#exList .entry[data-v='lat_raise_db']").inner_text())
           check("pas de 🎬 sur « Curl barre »", "🎬" not in await row.inner_text())
+          check("« Tous » montre tout le catalogue", await pg.locator("#exList .entry").count() > 900, await pg.locator("#exList .entry").count())
           check("exercice sans photo (Halo kettlebell) : pas d'image", await J("getEx('f_Kettlebell_Halo').img") is None)
           check("aucune balise img sur la ligne d'un exercice sans photo", await pg.locator("#exList .entry[data-v='f_Kettlebell_Halo'] img").count() == 0)
           check("aucune grande photo dans la liste", await pg.locator("#exList img[src*='free-exercise-db']").count() == 0)
           await pg.screenshot(path=SH + "liste.png")
         else:
-          await pg.evaluate("S.tab = 'workout'; render(); S.exQ = 'curl'; openSheet(exPickerSheet('add'))"); await pg.wait_for_timeout(400)
+          await pg.evaluate("S.tab = 'workout'; render(); S.exQ = 'curl'; S.exTab = 'recent'; S.exItems = null; openSheet(exPickerSheet('add'))"); await pg.wait_for_timeout(400)
           await pg.screenshot(path=SH + "liste_sombre.png")
         # 5) fiche d'un exercice de la base : 2 photos, consignes s'il y en a
         await pg.evaluate("closeSheet && closeSheet(); openSheet(exMuscleSheet('f_Barbell_Curl'))"); await pg.wait_for_timeout(500)
