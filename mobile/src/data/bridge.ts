@@ -8,6 +8,7 @@ import type { WebView } from 'react-native-webview';
 
 import EXLIB from './exlib.json';
 import { editInject } from './edit-inject';
+import { endInject } from './end-inject';
 import { exlibInject } from './exlib-inject';
 import type { Mt } from './measure';
 import type { Sug } from './sug';
@@ -154,6 +155,8 @@ export const INJECT = `(function(){
   }
   // « Modifier la séance » (livraison 4) : ordre, retrait caché / supprimé, ré-ajout d'un caché, « hidden » retiré à la fin (edit-inject.ts)
   ${editInject}
+  // question de fin de séance (livraison 5) : changements, « Terminer et garder », remplaçants marqués (end-inject.ts)
+  ${endInject}
   // Minuteur de repos (copie de dev/src/extras.js, si l'app web en ligne est plus ancienne) : durée de base par exercice,
   // gros 2:30 / petits 1:45, gardée dans program.rest (synchronisé) ; anciennes durées copiées à part une fois, rien supprimé
   // « Reps visées » d'un exercice, réglée dans la fiche (program.ranges, synchronisé) — même règle que core.js setRange
@@ -261,6 +264,11 @@ export const INJECT = `(function(){
       // « Modifier la séance » (livraison 4) : nouvel ordre complet, « − » confirmé
       order: function(order){ return setLiveOrder(order); },
       removeEx: function(i){ return removeExLive(i); },
+      // « Terminer la séance ? » (livraison 5) : durée, séries, kcal et ce qui a changé ; puis terminer (garder ou non)
+      endInfo: function(){ var w = liveWorkout(); if (!w) return null; var r = liveChanges(), n = 0;
+        (w.ex || []).forEach(function(e){ (e.sets || []).forEach(function(s){ if (!s.wu) n++; }); });
+        return { name: w.name, start: w.start, sets: n, kcal: typeof workoutKcal === 'function' ? Math.round(workoutKcal(w)) : null, lines: r ? r.lines : null }; },
+      finishLive: function(keep){ return finishLive(!!keep); },
       // explication des calories (mêmes chiffres que energyExplainSheet du web)
       energy: function(){ var p = profile(); return { height: p.height || 0, weight: Math.round(latestWeight() * 10) / 10,
         ex1: Math.round(3 * setKcal('squat', 100, 10, 80, 176.5)), ex2: Math.round(3 * setKcal('squat', 130, 6, 75, 176.5)) }; },

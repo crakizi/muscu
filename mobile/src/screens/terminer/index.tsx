@@ -1,0 +1,83 @@
+import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+
+import { call } from '@/data/bridge';
+import { Chrono } from '@/data/chrono';
+import { Ended, endedText } from '@/data/ended';
+import { navOnce } from '@/data/once';
+import { Rest } from '@/data/rest';
+import { font, radius, space, useTokens, type Tokens } from '@/theme';
+
+type Info = { name: string; start: number; sets: number; kcal: number | null; lines: { sym: string; text: string }[] | null; at?: number };
+const dur = (ms: number) => { const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+
+// « Terminer la séance ? » (livraison 5, maquette B) : sans changement, juste « Terminer » (comme l'ancienne question) ;
+// avec des changements, la liste « Changé aujourd'hui » et deux boutons. Le programme ne change que sur « Terminer et garder ».
+export function FinishSeance() {
+  const t = useTokens('muscu');
+  const [info, setInfo] = useState<Info | null>(null);
+  const [busy, setBusy] = useState(false);
+  const dark = useColorScheme() === 'dark'; // bouton secondaire : rose pâle en clair, sombre en sombre (sinon les deux boutons se ressemblent)
+  useEffect(() => { call<Info | null>('endInfo').then(v => { if (v) setInfo({ ...v, at: Date.now() }); else router.back(); }).catch(() => router.back()); }, []);
+  const finish = (keep: boolean) => {
+    if (busy || !info || !navOnce()) return; // un seul toucher compte
+    setBusy(true); Rest.stop(); Chrono.clear();
+    call<boolean>('finishLive', keep).then(() => {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      Ended.show(endedText(info.kcal, keep && !!info.lines, info.name));
+      if (router.canGoBack()) router.back();
+    }).catch(() => setBusy(false));
+  };
+  if (!info) return <View style={[s.center, { backgroundColor: t.page }]}><ActivityIndicator /></View>;
+  const changed = !!info.lines?.length;
+  return (
+    <ScrollView style={{ backgroundColor: t.page }} contentContainerStyle={s.wrap} bounces={false}>
+      <Text style={[s.title, { color: t.text }]} accessibilityRole="header">Terminer la séance ?</Text>
+      <Text style={[s.meta, { color: t.muted }]}>{dur((info.at ?? info.start) - info.start)} · {info.sets} série{info.sets > 1 ? 's' : ''}{info.kcal ? ` · ≈ ${info.kcal} kcal` : ''}</Text>
+      {changed ? <>
+        <View style={[s.box, { backgroundColor: t.card }]}>
+          <Text style={[s.boxT, { color: t.muted }]}>CHANGÉ AUJOURD’HUI</Text>
+          {info.lines!.map((l, k) => <Line key={k} sym={l.sym} text={l.text} t={t} />)}
+        </View>
+        <Text style={[s.q, { color: t.text }]}>Les garder pour tes prochaines séances {info.name} ?</Text>
+        <Btn label="Terminer et garder" onPress={() => finish(true)} bg={t.action} fg={t.onAction} busy={busy} />
+        <Btn label="Terminer, juste aujourd’hui" onPress={() => finish(false)} bg={dark ? t.sunken : t.roles.pastel} fg={dark ? t.text : t.roles.hero} busy={busy} />
+      </> : <>
+        <Text style={[s.note, { color: t.muted }]}>Les exercices sans série ne seront pas gardés.</Text>
+        <Btn label="Terminer" onPress={() => finish(false)} bg={t.action} fg={t.onAction} busy={busy} />
+      </>}
+      <Pressable onPress={() => { if (navOnce() && router.canGoBack()) router.back(); }} hitSlop={8} disabled={busy} accessibilityRole="button">
+        <Text style={[s.cont, { color: t.accent }]}>Continuer la séance</Text>
+      </Pressable>
+    </ScrollView>
+  );
+}
+
+function Line({ sym, text, t }: { sym: string; text: string; t: Tokens }) {
+  const c = sym === '+' ? t.fn.ok : sym === '−' ? t.fn.err : t.muted;
+  return <Text style={[s.line, { color: t.text }]}><Text style={{ color: c, fontWeight: '800' }}>{sym}  </Text>{text}</Text>;
+}
+function Btn({ label, onPress, bg, fg, busy }: { label: string; onPress: () => void; bg: string; fg: string; busy: boolean }) {
+  return (
+    <Pressable onPress={onPress} disabled={busy} style={[s.btn, { backgroundColor: bg, opacity: busy ? 0.6 : 1 }]} accessibilityRole="button">
+      <Text style={[s.btnTxt, { color: fg }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const s = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 200 },
+  wrap: { padding: space[5], paddingTop: space[6], gap: space[2] },
+  title: { fontSize: font.xxl, fontWeight: '800' },
+  meta: { fontSize: font.sm, marginTop: -2 },
+  box: { borderRadius: radius.md, padding: space[4], gap: 6, marginTop: space[3] },
+  boxT: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
+  line: { fontSize: font.md },
+  q: { fontSize: font.md, fontWeight: '700', marginTop: space[3] },
+  note: { fontSize: font.sm, marginTop: space[2] },
+  btn: { borderRadius: radius.md, paddingVertical: space[4], alignItems: 'center', marginTop: space[2] },
+  btnTxt: { fontSize: font.lg, fontWeight: '700' },
+  cont: { textAlign: 'center', fontSize: font.md, fontWeight: '600', paddingVertical: space[3] },
+});

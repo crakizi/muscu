@@ -3,7 +3,6 @@ import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 
@@ -30,7 +29,6 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
   const t = useTokens('muscu'); const dark = useColorScheme() === 'dark';
   const v = useWebVersion();
   const [x, setX] = useState<ExSheet | null | 'absent'>(null); // 'absent' : exercice introuvable (le dire plutôt que tourner sans fin)
-  const [keep, setKeep] = useState(false);
   const [how, setHow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [refus, setRefus] = useState(false); // « 🚫 Pas envie » : la liste des remplaçants remplace la fiche
@@ -49,7 +47,7 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
   const take = (va: Variant) => {
     const go = async () => {
       setBusy(true);
-      try { await call('takeVar', i, va.key, keep); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); router.back(); }
+      try { await call('takeVar', i, va.key, false); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); router.back(); }
       catch (e) { setBusy(false); Alert.alert('Variante non prise', e instanceof Error ? e.message : String(e)); }
     };
     if (!x.sets) { go(); return; } // aucune série faite : la variante remplace simplement l'exercice
@@ -99,13 +97,9 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
               ))}
             </View>
           ))}
-          {live ? <>
-          <Pressable onPress={() => setKeep(!keep)} style={s.keep} accessibilityRole="checkbox" accessibilityState={{ checked: keep }}>
-            <SymbolView name={keep ? 'checkmark.square.fill' : 'square'} size={22} tintColor={keep ? t.action : t.muted} fallback={<Text style={{ color: t.muted }}>{keep ? '☑' : '☐'}</Text>} />
-            <Text style={[s.keepTxt, { color: t.text }]}>Garder pour mes prochaines séances</Text>
-          </Pressable>
-          <Text style={[s.keepHint, { color: t.muted }]}>{keep ? 'Ton programme sera modifié.' : 'Seulement pour aujourd’hui.'}</Text>
-          </> : <Text style={[s.keepHint, { color: t.muted, marginLeft: 0, marginTop: space[3] }]}>Pour changer de variante, fais-le pendant la séance.</Text>}
+          {/* la case « Garder pour mes prochaines séances » est remplacée par la question de fin de séance (livraison 5) */}
+          {live ? <Text style={[s.keepHint, { color: t.muted, marginLeft: 0, marginTop: space[3] }]}>À la fin de la séance, on te demandera si tu la gardes pour les prochaines fois.</Text>
+          : <Text style={[s.keepHint, { color: t.muted, marginLeft: 0, marginTop: space[3] }]}>Pour changer de variante, fais-le pendant la séance.</Text>}
         </View>
       )}
 
@@ -218,8 +212,6 @@ const s = StyleSheet.create({
   customRow: { flexDirection: 'row', gap: space[2] },
   customBtn: { flex: 1, borderRadius: radius.lg, paddingVertical: space[3], alignItems: 'center' },
   takeTxt: { fontSize: font.sm, fontWeight: '700' },
-  keep: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[4] },
-  keepTxt: { fontSize: font.md, fontWeight: '500' },
   keepHint: { fontSize: font.sm, marginTop: 2, marginLeft: 30 },
   howHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   chev: { fontSize: font.lg },

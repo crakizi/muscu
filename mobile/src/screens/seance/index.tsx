@@ -1,13 +1,14 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '@/components/screen-header';
 import { act, useSeance } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
+import { Ended } from '@/data/ended';
 import { navOnce } from '@/data/once';
 import { Rest } from '@/data/rest';
 import { ExerciseCard } from '@/screens/seance/exercise-card';
@@ -20,13 +21,12 @@ export function Seance() {
   const t = useTokens('muscu');
   const { vm, ready } = useSeance();
   const live = vm?.live; const ins = useSafeAreaInsets();
-  // fin de séance : « Séance enregistrée 💪 · ≈ 120 kcal » quelques secondes (même message que le web)
-  const [saved, setSaved] = useState<number | null>(null);
-  useEffect(() => { if (saved == null) return; const to = setTimeout(() => setSaved(null), 3500); return () => clearTimeout(to); }, [saved]);
+  // fin de séance : « Séance enregistrée 💪 · ≈ 120 kcal » quelques secondes, décidée dans la fenêtre « Terminer la séance ? » (livraison 5)
+  const ended = useSyncExternalStore(Ended.subscribe, Ended.get, Ended.get);
   return (
     <View style={{ flex: 1, backgroundColor: t.page }}>
-      {!vm ? <Loading t={t} ready={ready} /> : live ? <Live t={t} onFinished={setSaved} /> : <Choose t={t} />}
-      {saved != null && <View style={[s.toast, { top: ins.top + 8, backgroundColor: t.text }]} accessibilityLiveRegion="polite"><Text style={[s.toastTxt, { color: t.page }]}>Séance enregistrée 💪{saved > 0 ? ` · ≈ ${saved} kcal` : ''}</Text></View>}
+      {!vm ? <Loading t={t} ready={ready} /> : live ? <Live t={t} /> : <Choose t={t} />}
+      {ended && <View style={[s.toast, { top: ins.top + 8, backgroundColor: t.text }]} accessibilityLiveRegion="polite"><Text style={[s.toastTxt, { color: t.page }]}>{ended.text}</Text></View>}
     </View>
   );
 }
@@ -61,7 +61,7 @@ function Choose({ t }: { t: Tokens }) {
 }
 
 // Séance en cours : chrono, cartes d'exercice, « Terminer » en bas
-function Live({ t, onFinished }: { t: Tokens; onFinished: (kcal: number) => void }) {
+function Live({ t }: { t: Tokens }) {
   useKeepAwake(); // l'écran reste allumé pendant la séance
   const { vm } = useSeance(); const live = vm!.live!; const ins = useSafeAreaInsets();
   const [now, setNow] = useState(() => Date.now());
@@ -70,7 +70,8 @@ function Live({ t, onFinished }: { t: Tokens; onFinished: (kcal: number) => void
   useEffect(() => { if (!record) return; const to = setTimeout(() => setRecord(null), 3500); return () => clearTimeout(to); }, [record]);
   const shown = live.ex.filter(e => !e.hidden); // retirés par « Modifier » avec des séries : cachés (séries enregistrées à la fin)
   const doneN = shown.filter(e => e.done).length;
-  const finish = () => Alert.alert('Terminer la séance ?', 'Les exercices sans série ne seront pas gardés.', [{ text: 'Continuer', style: 'cancel' }, { text: 'Terminer', onPress: () => { Rest.stop(); Chrono.clear(); onFinished(Math.round(live.kcal?.net ?? 0)); act('finish'); } }]);
+  // « Terminer la séance ? » : une seule fenêtre avec ce qui a changé (livraison 5, option B) — remplace l'ancienne question
+  const finish = () => { if (navOnce()) router.push('/terminer'); };
   const cancel = () => Alert.alert('Abandonner la séance ?', 'Les séries notées seront supprimées.', [{ text: 'Non', style: 'cancel' }, { text: 'Oui, supprimer', style: 'destructive', onPress: () => { Rest.stop(); Chrono.clear(); act('cancel'); } }]);
   // calories de la séance (total seulement, choix de Vuthy le 29/11) : nettes par les séries + avec le métabolisme de repos
   const net = live.kcal ? Math.round(live.kcal.net) : null;
