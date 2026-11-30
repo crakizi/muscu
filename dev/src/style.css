@@ -176,7 +176,12 @@ nav.tabs button{min-width:0;flex:1;padding:6px 2px;font-size:10.5px}nav.tabs but
 /* ===================== Muscu (section Muscu) ===================== */
 .exhead[data-act]{cursor:pointer;align-items:center}.exth{width:64px;flex:none}.exmore{font-size:22px;color:var(--mut);padding:0 4px;line-height:1}
 .exlast .nx{color:var(--txt);font-weight:700;background:rgba(124,58,237,.1);border-radius:6px;padding:0 4px}
-.exin{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}.exrir{margin-top:8px;gap:5px;align-items:center;flex-wrap:nowrap;overflow-x:auto}.exrir .chip{padding:6px 10px;flex:none}
+.exin{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+/* types de mesure (livraison 3b) : série affichée d'un bloc (« 12 reps », « 45 s »), chrono de la carte en durée */
+.set .setm{grid-column:span 1;white-space:nowrap}
+.chrono{text-align:center;padding:6px 0 2px}.chronoval{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px;line-height:1.1}
+.chronoval.hit{color:var(--grn)}
+.chronolater{width:100%;margin-top:6px;font-size:14px}.exrir{margin-top:8px;gap:5px;align-items:center;flex-wrap:nowrap;overflow-x:auto}.exrir .chip{padding:6px 10px;flex:none}
 .exmedia{margin:8px 0}.exph{position:relative;aspect-ratio:850/567;border-radius:14px;overflow:hidden;background:var(--chip)}
 .exph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.exph img.b{animation:exflip 2.6s ease-in-out infinite}
 @keyframes exflip{0%,35%{opacity:0}50%,85%{opacity:1}100%{opacity:0}}

@@ -401,7 +401,7 @@ function histSheet(id) {
     const sets = (w.ex || []).reduce((s, e) => s + workSets(e).length, 0), vol = (w.ex || []).reduce((s, e) => s + workSets(e).reduce((a, x) => a + x.w * x.r, 0), 0);
     return `<div class="row between"><h2>${esc(w.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
       <p class="mut sm">${fmtDay(dateKey(new Date(w.start)))} · ${fmtDurH((w.end || w.start) - w.start)} · ${sets} série${sets > 1 ? "s" : ""} · ${r0(vol)} kg soulevés · ≈ ${r0(workoutKcal(w))} kcal</p>
-      ${(w.ex || []).map(e => `<div class="card"><h3>${esc(getEx(e.id).name)}</h3>${(e.sets || []).map(s => `<div class="sm ${s.wu ? "mut" : ""}">${s.wu ? "Échauff. " : ""}${s.w} kg × ${s.r}${s.rir != null && !s.wu ? ` · RIR ${s.rir}` : ""}</div>`).join("")}</div>`).join("")}
+      ${(w.ex || []).map(e => `<div class="card"><h3>${esc(getEx(e.id).name)}</h3>${(e.sets || []).map(s => `<div class="sm ${s.wu ? "mut" : ""}">${s.wu ? "Échauff. " : ""}${esc(fmtSet(s, mtOf(e.id)))}${s.rir != null && !s.wu ? ` · RIR ${s.rir}` : ""}</div>`).join("")}</div>`).join("")}
       ${w.notes ? `<div class="reco">${esc(w.notes)}</div>` : ""}
       <button class="danger" data-act="delW" data-v="${id}">Supprimer cette séance</button>`;
   };
@@ -427,13 +427,14 @@ function viewProgress() {
   const exIds = [...new Set(workouts().flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => e.id)))];
   if (!S.progEx || !exIds.includes(S.progEx)) S.progEx = exIds[0] || null;
   const vol = weeklyVolume(7);
-  const recs = exIds.map(id => { const h = exerciseHistory(id); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || e1rm(s) > e1rm(b) ? s : b, null); return { id, best }; }).filter(x => x.best);
+  // records : la meilleure série selon le type de mesure (1RM estimé, force avec le poids du corps, reps, temps, km)
+  const bw = bwNow(), recs = exIds.map(id => { const mt = mtOf(id), sc = s => setScore(s, mt, bw), h = exerciseHistory(id); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || sc(s) > sc(b) ? s : b, null); return { id, mt, best }; }).filter(x => x.best);
   return `${head}
     <div class="card"><h2>Progression par exercice</h2>${exIds.length ? `<select data-act="progEx">${exIds.map(id => `<option value="${id}" ${id === S.progEx ? "selected" : ""}>${esc(getEx(id).name)}</option>`).join("")}</select><canvas id="chE" height="180" style="margin-top:8px"></canvas><p class="xs mut">1RM estimé (formule d'Epley) de ta meilleure série + charge max de chaque séance.</p>` : `<p class="mut sm">Enregistre des séances pour voir ta progression.</p>`}</div>
     <div class="card"><h2>Volume des 7 derniers jours</h2><p class="xs mut">Séries dures par muscle (secondaire = ½). Repère des études : ~10-20 séries/semaine pour l'hypertrophie (Schoenfeld 2017, Pelland 2024).</p>
       <table class="vol">${VOLUME_GROUPS.map(g => { const v = vol[g]; const col = v >= 10 ? "var(--grn)" : v >= 6 ? "var(--org)" : "var(--red)";
         return `<tr><td style="width:42%">${g}</td><td><div class="bar"><i style="width:${Math.min(100, v / 20 * 100)}%;background:${col}"></i></div></td><td style="width:40px;text-align:right">${r1(v)}</td></tr>`; }).join("")}</table></div>
-    <div class="card"><h2>Records</h2>${recs.map(x => `<div class="entry"><span class="sm">${esc(getEx(x.id).name)}</span><span class="sm b">${x.best.w} kg × ${x.best.r} <span class="mut xs">(1RM ≈ ${r0(e1rm(x.best))})</span></span></div>`).join("") || `<p class="mut sm">—</p>`}</div>`;
+    <div class="card"><h2>Records</h2>${recs.map(x => `<div class="entry"><span class="sm">${esc(getEx(x.id).name)}</span><span class="sm b">${esc(fmtSet(x.best, x.mt))}${x.mt === "wr" ? ` <span class="mut xs">(1RM ≈ ${r0(e1rm(x.best))})</span>` : ""}</span></div>`).join("") || `<p class="mut sm">—</p>`}</div>`;
 }
 const MOIS_LONG = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
 const monthOf = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
@@ -481,7 +482,11 @@ function drawCharts() {
   if ($("#chK")) charts.push(new Chart($("#chK"), { type: "bar", data: { labels: ks.map(k => fmtDay(k).split(" ").slice(0, 2).join(" ")), datasets: [
     { label: "Apports", data: ks.map(k => r0(dayTotals(k).kcal)), backgroundColor: CC($("#chK")).bars, borderRadius: 4, _ds: { backgroundColor: "bars" } },
     { type: "line", label: "Cible", data: ks.map(() => T.kcal), borderColor: CC($("#chK")).target, pointRadius: 0, borderDash: [5, 4], _ds: { borderColor: "target" } }] }, options: { plugins: { legend: { display: false } } } }));
-  if ($("#chE") && S.progEx) { const h = exerciseHistory(S.progEx).slice().reverse();
+  if ($("#chE") && S.progEx && mtOf(S.progEx) !== "wr") { const mt = mtOf(S.progEx), bw = bwNow(), h = exerciseHistory(S.progEx).slice().reverse();
+    // autres types de mesure : une seule courbe, la meilleure série de chaque séance (temps, reps, km, force avec le poids du corps)
+    charts.push(new Chart($("#chE"), { type: "line", data: { labels: h.map(x => fmtDay(dateKey(new Date(x.date)))), datasets: [
+      { label: curveLabel(mt), data: h.map(x => r1(Math.max(...x.sets.map(s => setScore(s, mt, bw))))), borderColor: CC($("#chE")).rm, tension: .25, _ds: { borderColor: "rm" } }] }, options: { plugins: { legend: { position: "bottom" } } } })); }
+  else if ($("#chE") && S.progEx) { const h = exerciseHistory(S.progEx).slice().reverse();
     charts.push(new Chart($("#chE"), { type: "line", data: { labels: h.map(x => fmtDay(dateKey(new Date(x.date)))), datasets: [
       { label: "1RM estimé", data: h.map(x => r1(Math.max(...x.sets.map(e1rm)))), borderColor: CC($("#chE")).rm, tension: .25, _ds: { borderColor: "rm" } },
       { label: "Charge max", data: h.map(x => Math.max(...x.sets.map(s => s.w))), borderColor: CC($("#chE")).point, borderDash: [4, 4], tension: .25, _ds: { borderColor: "point" } }] }, options: { plugins: { legend: { position: "bottom" } } } })); }
