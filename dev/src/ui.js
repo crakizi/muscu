@@ -11,7 +11,7 @@ function toast(msg) { $$(".toast").forEach(x => x.remove()); const t = document.
 function isEditing() { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== "file"; }
 let pendingRender = false;
 function render() {
-  if (isEditing()) { pendingRender = true; return; }
+  if (isEditing() || S.dragging) { pendingRender = true; return; } // S.dragging : glisser ≡ de « Modifier la séance » en cours
   pendingRender = false;
   const views = { today: typeof viewTodayN === "function" ? viewTodayN : viewToday, fridge: viewKitchen, workout: viewWorkout, progress: viewProgress, coach: viewCoach, profile: viewProfile };
   const sy = window.scrollY;

@@ -48,6 +48,8 @@ async def web_parts(parts):
         return await J(START)
       if "moteur" in parts: await engine_part(J, fresh)
       if "ecran" in parts and "screen_part" in globals(): await screen_part(J, pg, fresh, errs)
+      if "moteur" in parts: await review_engine(J, fresh)
+      if "ecran" in parts: await review_screen(J, pg, fresh)
       check("aucune erreur JS", not errs, errs[:3])
       await b.close()
   finally: srv.terminate()
@@ -183,6 +185,43 @@ async def screen_part(J, pg, fresh, errs):
   check("fin : l'exercice retiré est enregistré avec ses 2 séries", [name2, 2, False] in saved, saved)
   await J("(S.tab = 'workout', render(), 0)")
   check("« Modifier » n'est plus là hors séance", await pg.locator("#app [data-act=editW]").count() == 0)
+
+# relecture finale (30/11) : correction de série ouverte, Salle 3D, glisser pendant un rafraîchissement
+async def review_engine(J, fresh):
+  n = await fresh(); await J(LOG(1, 1)); await J(LOG(3, 1))
+  ED = "(S.editSet = { i: 1, j: 0, d: { w: 12, r: 10, rir: 1 } }, 0)"
+  await J(ED); await J(f"setLiveOrder([0, 3, 2, 1, {', '.join(str(k) for k in range(4, n))}])")
+  check("correction ouverte fermée après un déplacement (sinon elle écrase la série d'un autre exercice)", await J("S.editSet") is None)
+  await J(ED); await J("ACT.exUp({ dataset: { i: '2' } })")
+  check("correction ouverte fermée après « ↑ Monter »", await J("S.editSet") is None)
+  await J(LOG(4, 2)); x = await J("liveWorkout().ex[4].id")
+  await J(ED); await J("removeExLive(4)")
+  check("correction ouverte fermée après un retrait", await J("S.editSet") is None)
+  # Salle 3D : choisir la machine d'un exercice retiré le fait revenir (même entrée, séries gardées), pas une série invisible
+  await J(f"ACT.gymPickEx({{ dataset: {{ v: '{x}' }} }})")
+  ex = await J(f"liveWorkout().ex.filter(e => e.id === '{x}').map(e => [!!e.hidden, e.sets.length])")
+  check("Salle 3D : l'exercice retiré revient visible, avec ses séries, sans doublon", ex == [[False, 2]], ex)
+  html = await J(f"gymExSheet('{x}')()")
+  check("Salle 3D : sa fiche s'ouvre sur la bonne carte", isinstance(html, str) and len(html) > 50 and await J(f"getEx('{x}').name") in html)
+  await J(f"(updW(w => {{ w.ex.find(e => e.id === '{x}').hidden = true; }}), 0)")
+  check("Salle 3D : un exercice caché n'a pas de carte", await J(f"gymExSheet('{x}')()") == "")
+  await J("(closeSheet(), 0)")
+
+async def review_screen(J, pg, fresh):
+  await fresh(); await J("(S.tab = 'workout', render(), 0)")
+  ids = await J("liveWorkout().ex.map(e => e.id)")
+  await pg.click("#app [data-act=editW]"); await pg.wait_for_timeout(250)
+  hs = await pg.query_selector_all(".sheet .edith"); rows = await pg.query_selector_all(".sheet .editrow")
+  h = await hs[3].bounding_box(); t = await rows[1].bounding_box()
+  x, y = h["x"] + h["width"] / 2, h["y"] + h["height"] / 2; ty = t["y"] + t["height"] * 0.3
+  await pg.mouse.move(x, y); await pg.mouse.down()
+  for k in range(1, 6): await pg.mouse.move(x, y + (ty - y) * k / 10); await pg.wait_for_timeout(20)
+  await J("(Store.set('rafraichi', Date.now()), 0)")  # comme la synchro qui arrive pendant le geste : l'écran est redessiné
+  for k in range(6, 11): await pg.mouse.move(x, y + (ty - y) * k / 10); await pg.wait_for_timeout(20)
+  await pg.mouse.up(); await pg.wait_for_timeout(250)
+  got = await J("liveWorkout().ex.map(e => e.id)")
+  check("glisser pendant un rafraîchissement de l'écran : le nouvel ordre est bien gardé", got == [ids[0], ids[3], ids[1], ids[2]] + ids[4:], got)
+  await J("(closeSheet(), 0)")
 
 if __name__ == "__main__":
   parts = sys.argv[1:] or ["module", "moteur", "ecran"]

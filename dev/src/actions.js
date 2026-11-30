@@ -149,9 +149,9 @@ const ACT = {
   chronoCancel: () => { S.chrono = null; clearInterval(window._chr); render(); },
   delSet: el => { S.editSet = null; updW(w => w.ex[+el.dataset.i].sets.splice(+el.dataset.j, 1)); toast("Série supprimée"); },
   lastScope: el => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { lastScope: el.dataset.v })); toast(el.dataset.v === "routine" ? "Dernière fois : même routine" : "Dernière fois : n'importe quelle séance"); },
-  rmEx: el => { const i = +el.dataset.i; updW(w => w.ex.splice(i, 1)); S.draft = {}; },
+  rmEx: el => { const i = +el.dataset.i; updW(w => w.ex.splice(i, 1)); livePlacesChanged(); },
   exUp: el => { const i = +el.dataset.i, lw = liveWorkout(); if (!lw) return; let j = i - 1; while (j >= 0 && lw.ex[j].hidden) j--; if (j < 0) return; // saute les exercices retirés (cachés)
-    updW(w => { const t = w.ex[i]; w.ex[i] = w.ex[j]; w.ex[j] = t; }); S.draft = {}; },
+    updW(w => { const t = w.ex[i]; w.ex[i] = w.ex[j]; w.ex[j] = t; }); livePlacesChanged(); },
   swapEx: el => { S.exPickFor = null; openSheet(exPickerSheet("swap", +el.dataset.i)); },
   // ajout normal (jamais le mode choix « Ressemble à… » d'un formulaire abandonné)
   addEx: () => { S.exPickFor = null; S.cxDelArm = null; S.exQ = ""; S.exEq = null; S.exMus = null; S.exTab = "recent"; S.exMusOpen = false; S.exItems = null; openSheet(exPickerSheet("add")); },
@@ -226,7 +226,8 @@ const ACT = {
   gymPickEx: el => {
     const id = el.dataset.v; let w = liveWorkout();
     if (!w) { const wid = "w-" + Date.now(); Store.set(wid, { live: true, name: "Séance", start: Date.now(), ex: [], warm: {}, notes: "" }); scheduleTimer(); w = liveWorkout(); }
-    if (!(w.ex || []).some(e => e.id === id)) updW(o => o.ex.push({ id, sets: [] }));
+    if (!(w.ex || []).some(e => e.id === id && !e.hidden)) { // retiré tout à l'heure (caché) : il revient avec ses séries, sinon on l'ajoute
+      if ((w.ex || []).some(e => e.id === id && e.hidden)) addExToLive(id); else updW(o => o.ex.push({ id, sets: [] })); }
     openSheet(gymExSheet(id));
   },
   // ----- frigo

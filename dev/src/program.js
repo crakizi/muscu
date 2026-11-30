@@ -36,25 +36,28 @@ function takeAlt(i, id, ban) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null; const old = w.ex[i].id; if (id === old) return { id, added: false };
   const added = (w.ex[i].sets || []).length > 0;
   updW(o => { if (added) { o.ex[i].done = true; o.ex.splice(i + 1, 0, { id, sets: [] }); } else o.ex[i] = { id, sets: [] }; });
-  if (ban) banEx(old); if (typeof S !== "undefined") S.draft = {}; return { id, added };
+  if (ban) banEx(old); livePlacesChanged(); return { id, added };
 }
 // « Juste le retirer de la séance » : sans série il quitte la séance ; avec des séries il passe terminé (rien n'est effacé)
 function dropEx(i, ban) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null; const old = w.ex[i].id, kept = (w.ex[i].sets || []).length > 0;
-  updW(o => { if (kept) o.ex[i].done = true; else o.ex.splice(i, 1); }); if (ban) banEx(old); if (typeof S !== "undefined") S.draft = {}; return { kept };
+  updW(o => { if (kept) o.ex[i].done = true; else o.ex.splice(i, 1); }); if (ban) banEx(old); livePlacesChanged(); return { kept };
 }
+// les places des exercices ont changé (déplacé, retiré, ajouté au milieu, variante…) : ce qui est rangé par place est remis à zéro —
+// kg / reps tapés (S.draft) et la correction d'une série ouverte (S.editSet), sinon « Enregistrer » écrirait sur un autre exercice
+function livePlacesChanged() { if (typeof S !== "undefined") { S.draft = {}; S.editSet = null; } }
 // « Modifier la séance » (livraison 4, règles : seanceedit.js) : nouvel ordre complet (permutation exacte des places, sinon refusé)
 function setLiveOrder(order) {
   const w = liveWorkout(), n = w ? w.ex.length : -1;
   if (!w || !Array.isArray(order) || order.length !== n || new Set(order).size !== n || order.some(i => !Number.isInteger(i) || i < 0 || i >= n)) return false;
-  updW(o => { o.ex = order.map(i => o.ex[i]); }); if (typeof S !== "undefined") S.draft = {}; return true;
+  updW(o => { o.ex = order.map(i => o.ex[i]); }); livePlacesChanged(); return true;
 }
 // « − » confirmé : avec des séries l'exercice est caché (séries enregistrées à « Terminer »), sans série il quitte la séance ;
 // jamais un exercice terminé ; son chrono s'arrête sans rien noter
 function removeExLive(i) {
   const w = liveWorkout(), e = w?.ex[i]; if (!e || e.hidden) return null; const r = removeInfo(e); if (!r.can) return null;
   if (typeof S !== "undefined" && S.chrono && chronoIdx(w) === i) { S.chrono = null; clearInterval(window._chr); }
-  updW(o => { if (r.kind === "hide") o.ex[i].hidden = true; else o.ex.splice(i, 1); }); if (typeof S !== "undefined") S.draft = {};
+  updW(o => { if (r.kind === "hide") o.ex[i].hidden = true; else o.ex.splice(i, 1); }); livePlacesChanged();
   return { kind: r.kind };
 }
 // Profil → Séance → Exercices écartés → « Remettre » : de nouveau proposé (les programmes ne changent pas)
@@ -219,7 +222,7 @@ function addExToLive(id) {
   }
   // retiré tout à l'heure avec des séries (caché) : la même entrée revient à la fin, ses séries avec (pas de doublon)
   const h = w.ex.findIndex(e => e.id === real && e.hidden);
-  if (h >= 0) { updW(o => { const [e] = o.ex.splice(h, 1); delete e.hidden; o.ex.push(e); }); if (typeof S !== "undefined") S.draft = {}; return liveWorkout().ex.length - 1; }
+  if (h >= 0) { updW(o => { const [e] = o.ex.splice(h, 1); delete e.hidden; o.ex.push(e); }); livePlacesChanged(); return liveWorkout().ex.length - 1; }
   updW(o => o.ex.push({ id: real, sets: [] })); // ajouté à la fin : les valeurs déjà tapées des autres cartes (S.draft) restent
   return liveWorkout().ex.length - 1;
 }
@@ -461,7 +464,7 @@ function takeVar(i, key, keep) {
   updW(o => { if (added) { o.ex[i].done = true; o.ex.splice(i + 1, 0, { id, sets: [] }); } else { o.ex[i] = { id, sets: [] }; } });
   if (keep) { const P = program()[w.name]; const k = P ? P.ex.indexOf(old) : -1;
     if (k >= 0) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; const ex = P.ex.slice(); ex[k] = id; doc.templates[w.name] = Object.assign({}, P, { ex }); Store.set("program", doc); } }
-  if (typeof S !== "undefined") S.draft = {};
+  livePlacesChanged();
   return { id, added };
 }
 
@@ -661,7 +664,7 @@ document.addEventListener("pointerdown", ev => {
   ev.preventDefault();
   const rows = [...list.querySelectorAll(".editrow")], from = rows.indexOf(row), y0 = ev.clientY, box = rows.map(r => r.getBoundingClientRect());
   const mids = box.map(b => b.top + b.height / 2), gap = rows.length > 1 ? box[1].top - box[0].bottom : 0, hgt = box[from].height + gap;
-  let k = from; row.classList.add("drag"); try { h.setPointerCapture(ev.pointerId); } catch (e) { /* pointeur déjà relâché */ }
+  let k = from; S.dragging = true; row.classList.add("drag"); try { h.setPointerCapture(ev.pointerId); } catch (e) { /* pointeur déjà relâché */ }
   const move = e => {
     const dy = e.clientY - y0; row.style.transform = `translateY(${dy}px)`;
     k = rows.filter((r, j) => j !== from && mids[j] < mids[from] + dy).length; // place finale parmi les autres lignes
@@ -669,9 +672,10 @@ document.addEventListener("pointerdown", ev => {
   };
   const up = () => {
     h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
-    rows.forEach(r => { r.style.transform = ""; }); row.classList.remove("drag");
-    const w = liveWorkout(); if (!w) return; const order = orderAfterMove(w.ex, from, k <= from ? k : k + 1);
-    if (order.some((v, j) => v !== j)) setLiveOrder(order);
+    rows.forEach(r => { r.style.transform = ""; }); row.classList.remove("drag"); S.dragging = false;
+    const w = liveWorkout(), order = w ? orderAfterMove(w.ex, from, k <= from ? k : k + 1) : null;
+    if (order && order.some((v, j) => v !== j)) setLiveOrder(order); // enregistre et redessine
+    else if (pendingRender) render(); // un rafraîchissement arrivé pendant le geste
   };
   h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
 });

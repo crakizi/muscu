@@ -15,7 +15,7 @@ function engine(ex: Ex[], already = false) {
   const ctx: Record<string, unknown> = {
     liveWorkout: () => st.w,
     updW: (f: (o: { ex: Ex[] }) => void) => { const o = JSON.parse(JSON.stringify(st.w)); f(o); st.w = o; },
-    S: { draft: { 1: { w: 5 } }, chrono: null },
+    S: { draft: { 1: { w: 5 } }, chrono: null, editSet: { i: 1, j: 0, d: {} } as unknown },
     ACT: { finishW: () => { st.finished = JSON.parse(JSON.stringify(st.w.ex)); } },
   };
   ctx.addExToLive = (id: string) => { (ctx.updW as (f: (o: { ex: Ex[] }) => void) => void)(o => { o.ex.push({ id, sets: [] }); }); return st.w.ex.length - 1; };
@@ -32,6 +32,7 @@ test('ordre : permutation appliquée, brouillons remis à zéro', () => {
   assert.equal(e.run('setLiveOrder([2, 0, 1])'), true);
   assert.deepEqual(plain(e.st.w.ex.map(x => x.id)), ['c', 'a', 'b']);
   assert.equal(e.run('JSON.stringify(S.draft)'), '{}');
+  assert.equal(e.run('S.editSet'), null); // relecture : une correction ouverte ne doit pas viser une autre carte après un déplacement
 });
 test('ordre : une fausse permutation est refusée', () => {
   const e = engine([{ id: 'a', sets: [] }, { id: 'b', sets: [] }]);
