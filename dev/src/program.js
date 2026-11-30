@@ -49,14 +49,27 @@ function banEx(id) { const doc = clone(Store.get("program", {})); doc.banned = [
   doc.templates = doc.templates || {}; Object.entries(program()).forEach(([n, t]) => { if (t.ex.includes(id)) { const r = replacementsFor(id, t.ex)[0]; doc.templates[n] = Object.assign({}, t, { ex: t.ex.map(e => e === id ? r : e).filter(Boolean) }); } });
   Store.set("program", doc); }
 // ---------- séance fantôme : comparaison série par série avec la dernière fois ----------
-function ghostCmp(cur, prev) { if (!prev) return null; if (+cur.w === +prev.w) return Math.sign(cur.r - prev.r); const a = e1rm(cur), b = e1rm(prev); if (Math.abs(a - b) / b < 0.01) return 0; return a > b ? 1 : -1; }
+// type de mesure de l'exercice (livraison 3b, 30/11 ; règles et affichage : measure.js) :
+// catalogue et exercice perso → leur « mt » ; nos tractions et dips → lesté ; variante : « … assisté(e)s » → assisté,
+// variante machine ou poulie → poids × reps, sinon comme l'exercice d'origine ; sinon poids × reps
+const EX_MT = { pull_up: "lest", dips: "lest" };
+function mtOf(exId, depth) {
+  const x = getEx(exId); if (x.mt) return asMt(x.mt); if (EX_MT[exId]) return EX_MT[exId];
+  if (x.parent && (depth || 0) < 5) { if (/assist/i.test(x.name || "")) return "assist";
+    const v = (EX_DB[x.parent]?.[2] || []).find(t => varKey(x.parent, t) === exId); if (v && v[0] !== "libre") return "wr";
+    return mtOf(x.parent, (depth || 0) + 1); }
+  return "wr";
+}
+// poids du corps pour comparer les séries lestées / assistées (dernière pesée, sinon profil, sinon 75 kg)
+const bwNow = () => +latestWeight() || 75;
+function ghostCmp(cur, prev, mt) { return setCmp(cur, prev, mt || "wr", bwNow()); }
 function ghostBadge(c) { return c == null ? "" : c > 0 ? `<span class="gh up" title="mieux que la dernière fois">▲</span>` : c < 0 ? `<span class="gh down" title="moins bien que la dernière fois">▼</span>` : `<span class="gh eq" title="pareil">＝</span>`; }
 function ghostSummary(e, last) {
   if (!last) return ""; const cur = (e.sets || []).filter(s => !s.wu), prev = (last.sets || []).filter(s => !s.wu); if (!cur.length) return "";
-  const n = Math.min(cur.length, prev.length); let up = 0, dn = 0, eq = 0; for (let j = 0; j < n; j++) { const c = ghostCmp(cur[j], prev[j]); c > 0 ? up++ : c < 0 ? dn++ : eq++; }
-  const vC = cur.slice(0, n).reduce((t, s) => t + s.w * s.r, 0), vP = prev.slice(0, n).reduce((t, s) => t + s.w * s.r, 0); const dv = vP ? Math.round((vC - vP) / vP * 100) : 0;
+  const mt = mtOf(e.id), bw = bwNow(), n = Math.min(cur.length, prev.length); let up = 0, dn = 0, eq = 0; for (let j = 0; j < n; j++) { const c = ghostCmp(cur[j], prev[j], mt); c > 0 ? up++ : c < 0 ? dn++ : eq++; }
+  const vC = volM(cur.slice(0, n), mt, bw), vP = volM(prev.slice(0, n), mt, bw); const dv = vP ? Math.round((vC - vP) / vP * 100) : 0;
   const verdict = up > dn ? "📈 Tu progresses" : dn > up ? "📉 Un peu en dessous" : "➡️ Stable";
-  return `<div class="xs" style="margin:4px 0"><b>${verdict}</b> vs dernière fois : ${up}▲ ${eq}＝ ${dn}▼ · volume ${dv >= 0 ? "+" : ""}${dv} %</div>`;
+  return `<div class="xs" style="margin:4px 0"><b>${verdict}</b> vs dernière fois : ${up}▲ ${eq}＝ ${dn}▼ · ${volLabel(mt)} ${dv >= 0 ? "+" : ""}${dv} %</div>`;
 }
 // ---------- générateur de programme ----------
 // volumes hebdo par muscle : 10-12 séries (entretien/progression) et 16-20 pour les muscles prioritaires

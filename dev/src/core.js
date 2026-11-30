@@ -138,7 +138,8 @@ function setRange(exId, lo, hi) {
 }
 function workouts() { return Store.ids("w-").map(k => Object.assign({ _id: k }, Store.get(k))).sort((a, b) => b.start - a.start); }
 const liveWorkout = () => workouts().find(w => w.live);
-const workSets = e => (e.sets || []).filter(s => !s.wu && s.r > 0);
+// série de travail : pas l'échauffement, et des reps, une durée ou une distance (types de mesure, measure.js, 30/11)
+const workSets = e => (e.sets || []).filter(isWorkSet);
 const e1rm = s => s.w * (1 + s.r / 30); // Epley
 // « Dernière fois » : n'importe quelle séance (défaut) ou la même routine (réglage Profil → Séance, idée Hevy « Précédent »)
 const lastScope = () => profile().lastScope === "routine" ? "routine" : "any";
@@ -151,22 +152,23 @@ function exerciseHistory(exId, excludeId, routine) {
 // Historique d'un exercice (point 4, décidé avec Vuthy le 29/11) : record (meilleure série au 1RM estimé), courbe du 1RM
 // estimé de chaque séance, et chaque séance avec ▲ ＝ ▼ par rapport à la fois d'avant (verdict de la séance fantôme).
 // Même calcul dans l'app iPhone : mobile/src/data/history.ts.
-function histVerdict(cur, prev) {
+function histVerdict(cur, prev, mt) {
   const n = Math.min(cur.length, prev.length); if (!n) return null; let up = 0, dn = 0;
-  for (let j = 0; j < n; j++) { const c = ghostCmp(cur[j], prev[j]); if (c > 0) up++; else if (c < 0) dn++; }
+  for (let j = 0; j < n; j++) { const c = ghostCmp(cur[j], prev[j], mt); if (c > 0) up++; else if (c < 0) dn++; }
   return up > dn ? 1 : dn > up ? -1 : 0;
 }
+// types de mesure (30/11) : record et courbe au « score » de la série (1RM estimé, force avec le poids du corps, reps, temps, km)
 function exHistInfo(exId, excludeId) {
-  const h = exerciseHistory(exId, excludeId); let best = null;
-  h.forEach(x => x.sets.forEach(s => { if (!best || e1rm(s) > best.rm) best = { w: s.w, r: s.r, rm: e1rm(s), date: x.date }; }));
-  return { best, rows: h.map((x, k) => ({ date: x.date, wid: x.wid, sets: x.sets, g: h[k + 1] ? histVerdict(x.sets, h[k + 1].sets) : null })),
-    pts: h.slice().reverse().map(x => ({ date: x.date, rm: Math.max(...x.sets.map(e1rm)) })) };
+  const h = exerciseHistory(exId, excludeId), mt = mtOf(exId), bw = bwNow(), sc = s => setScore(s, mt, bw); let best = null;
+  h.forEach(x => x.sets.forEach(s => { if (!best || sc(s) > best.rm) best = Object.assign({}, s, { rm: sc(s), date: x.date }); }));
+  return { mt, best, rows: h.map((x, k) => ({ date: x.date, wid: x.wid, sets: x.sets, g: h[k + 1] ? histVerdict(x.sets, h[k + 1].sets, mt) : null })),
+    pts: h.slice().reverse().map(x => ({ date: x.date, rm: Math.max(...x.sets.map(sc)) })) };
 }
 // records battus par séance : la meilleure série d'un exercice (1RM estimé) dépasse toutes les séances d'avant ; la 1re fois ne compte pas
 function workoutRecords() {
   const best = {}, out = {};
   workouts().filter(w => !w.live).reverse().forEach(w => {
-    const top = {}; (w.ex || []).forEach(e => { const ws = workSets(e); if (ws.length) top[e.id] = Math.max(top[e.id] || 0, ...ws.map(e1rm)); });
+    const top = {}; (w.ex || []).forEach(e => { const ws = workSets(e), mt = mtOf(e.id), bw = bwNow(); if (ws.length) top[e.id] = Math.max(top[e.id] || 0, ...ws.map(s => setScore(s, mt, bw))); });
     out[w._id] = Object.keys(top).filter(id => best[id] != null && top[id] > best[id] + 1e-9).length;
     Object.keys(top).forEach(id => { if (best[id] == null || top[id] > best[id]) best[id] = top[id]; });
   });
@@ -175,7 +177,8 @@ function workoutRecords() {
 const fmtDurH = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${pad(m % 60)}` : `${m} min`; };
 const fmtKg = n => String(Math.round((+n || 0) * 100) / 100).replace(".", ",");
 // courbe du 1RM estimé (fiche exercice) : temps réel en abscisse, un point par séance ; dessinée en SVG (pas de Chart.js dans la feuille)
-function rmCurveSVG(pts) {
+function rmCurveSVG(pts, mt) {
+  const u = v => scoreUnit(v, mt || "wr");
   if (!pts.length) return "";
   const W = 320, H = 110, P = 8, t0 = pts[0].date, t1 = pts[pts.length - 1].date, lo = Math.min(...pts.map(p => p.rm)), hi = Math.max(...pts.map(p => p.rm));
   const x = p => t1 > t0 ? P + (p.date - t0) / (t1 - t0) * (W - 2 * P) : W / 2, y = p => hi > lo ? H - P - (p.rm - lo) / (hi - lo) * (H - 2 * P) : H / 2;
@@ -183,22 +186,26 @@ function rmCurveSVG(pts) {
   // bas de la courbe : en jours si tout tient dans le même mois (« 2 nov. … 29 nov. »), sinon en mois (« mai 2026 »)
   const a = new Date(t0), z = new Date(t1), same = a.getFullYear() === z.getFullYear() && a.getMonth() === z.getMonth();
   const mo = dt => same ? `${dt.getDate()} ${MOIS[dt.getMonth()]}` : `${MOIS[dt.getMonth()]} ${dt.getFullYear()}`;
-  return `<svg class="rmcurve" viewBox="0 0 ${W} ${H}" role="img" aria-label="1RM estimé de ${fmtKg(r1(lo))} à ${fmtKg(r1(hi))} kg"><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(last).toFixed(1)}" cy="${y(last).toFixed(1)}" r="4" fill="var(--accent)"/></svg>
-    <div class="row between xs mut"><span>${mo(a)}</span><span>${fmtKg(r1(lo))} → ${fmtKg(r1(hi))} kg</span><span>${t1 > t0 ? mo(z) : ""}</span></div>`;
+  return `<svg class="rmcurve" viewBox="0 0 ${W} ${H}" role="img" aria-label="${curveLabel(mt || "wr")} de ${u(lo)} à ${u(hi)}"><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(last).toFixed(1)}" cy="${y(last).toFixed(1)}" r="4" fill="var(--accent)"/></svg>
+    <div class="row between xs mut"><span>${mo(a)}</span><span>${u(lo)} → ${u(hi)}</span><span>${t1 > t0 ? mo(z) : ""}</span></div>`;
 }
 // onglet « Historique » de la fiche exercice (web) : même contenu que la fiche de l'app iPhone
 function exHistHTML(exId, excludeId) {
   const H = exHistInfo(exId, excludeId);
   if (!H.rows.length) return `<p class="mut sm" style="margin:16px 0">Pas encore de séance pour cet exercice : ton historique commencera après ta première série.</p>`;
   const b = H.best, day = t => { const s = fmtDay(dateKey(new Date(t))); return s[0].toUpperCase() + s.slice(1) + (new Date(t).getFullYear() !== new Date().getFullYear() ? " " + new Date(t).getFullYear() : ""); };
-  return `<div class="hrec"><div class="xs mut">Record</div><div class="hrecv">${fmtKg(b.w)} kg × ${b.r}</div><div class="xs mut">1RM estimé ${fmtKg(r1(b.rm))} kg · ${day(b.date)}</div></div>
-    <div class="xs mut" style="margin:12px 0 4px">1RM estimé · tout l'historique</div>${rmCurveSVG(H.pts)}
-    <div style="margin-top:8px">${H.rows.map(x => `<div class="entry hrow"><span class="sm">${day(x.date)}</span><span class="sm">${x.sets.map(s => `${fmtKg(s.w)}×${s.r}`).join(" · ")} ${ghostBadge(x.g)}</span></div>`).join("")}</div>`;
+  const mt = H.mt, note = recordNote(b.rm, mt);
+  return `<div class="hrec"><div class="xs mut">Record</div><div class="hrecv">${esc(fmtSet(b, mt))}</div><div class="xs mut">${note ? esc(note) + " · " : ""}${day(b.date)}</div></div>
+    <div class="xs mut" style="margin:12px 0 4px">${curveLabel(mt)} · tout l'historique</div>${rmCurveSVG(H.pts, mt)}
+    <div style="margin-top:8px">${H.rows.map(x => `<div class="entry hrow"><span class="sm">${day(x.date)}</span><span class="sm">${x.sets.map(s => esc(fmtShort(s, mt))).join(" · ")} ${ghostBadge(x.g)}</span></div>`).join("")}</div>`;
 }
 // note d'exercice qui revient à la séance suivante (manque chez Hevy et Strong, analyse du 28/11)
 function lastNote(exId, excludeId) { for (const w of workouts()) { if (w._id === excludeId) continue; const e = (w.ex || []).find(x => x.id === exId && x.note); if (e) return e.note; } return ""; }
 function suggestion(exId, excludeId, routine) {
   const h = exerciseHistory(exId, excludeId, routine); const [lo, hi] = repRange(exId); const inc = profile().increment;
+  // reps seules, lesté, assisté, durée, distance (30/11) : règles de measure.js ; « mt » dit à sugPill quelles phrases écrire
+  const mt = mtOf(exId);
+  if (mt !== "wr") { const s = sugM(mt, h.length ? h[0].sets : null, [lo, hi], inc || 2.5); return Object.assign(s, { mt, up: s.kind === "up", text: sugPillM(s, mt).goal }); }
   // kind / top / lo / hi : seulement pour écrire la pastille (sugPill) ; le calcul du conseil est inchangé
   if (!h.length) return { text: `Première fois : trouve une charge pour ${lo}-${hi} reps à RIR 1-2.`, w: null, kind: "first", lo, hi };
   const last = h[0].sets; const topW = Math.max(...last.map(s => s.w));
@@ -210,6 +217,7 @@ function suggestion(exId, excludeId, routine) {
 // Charge conseillée, option B (décidée avec Vuthy le 29/11) : le même conseil, dit en une pastille courte ; « ? » = la raison
 // en une phrase. Mêmes textes dans l'app iPhone : mobile/src/data/sug.ts.
 function sugPill(s) {
+  if (s.mt && s.mt !== "wr") return sugPillM(s, s.mt);
   const kg = n => `${fmtKg(n)} kg`, at = s.top > 0 ? `à ${kg(s.top)}` : "au poids du corps", same = s.top > 0 ? kg(s.top) : "la même charge";
   if (s.kind === "up") return { up: true, goal: `▲ Objectif ${kg(s.w)} × ${s.lo}+`, why: `Toutes tes séries ${at} ont atteint ${s.hi} reps : on monte d'un cran et on repart à ${s.lo}.` };
   if (s.kind === "under") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.lo}-${s.hi}` : `Objectif ${s.lo}-${s.hi} reps`, why: `En dessous de ${s.lo} reps la dernière fois : on garde ${same} et on vise ${s.lo} à ${s.hi} reps.` };
@@ -217,8 +225,8 @@ function sugPill(s) {
   return { up: false, goal: `Trouve une charge pour ${s.lo}-${s.hi} reps`, why: "Première fois : choisis une charge qui te laisse 1 à 2 reps en réserve (RIR 1-2)." };
 }
 function stalled(exId) {
-  const h = exerciseHistory(exId); if (h.length < 4) return false;
-  const best = h.map(x => Math.max(...x.sets.map(e1rm)));
+  const h = exerciseHistory(exId); if (h.length < 4) return false; const mt = mtOf(exId), bw = bwNow();
+  const best = h.map(x => Math.max(...x.sets.map(s => setScore(s, mt, bw))));
   return Math.max(best[0], best[1], best[2]) <= best[3] * 1.005;
 }
 // étirements et cardio du catalogue (30/11) : ne comptent ni dans le volume ni dans la récupération musculaire

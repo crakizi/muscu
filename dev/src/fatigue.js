@@ -28,7 +28,7 @@ function weekStats(ws0, ws) {
     sets += ss.length * (1 + 0.5 * (x.sec.length ? 1 : 0));
     ss.forEach(s => { if (s.rir != null) { rirN++; if (s.rir === 0) fail++; } });
     const lw = ws.find(o => !o.live && o.start < w.start && (o.ex || []).some(q => q.id === e.id && workSets(q).length)); const last = lw ? { sets: workSets(lw.ex.find(q => q.id === e.id)) } : null;
-    if (last) ss.forEach((s, j) => { const p = (last.sets || []).filter(q => !q.wu)[j]; if (p) { cmp++; if (ghostCmp(s, p) < 0) down++; } }); }));
+    if (last) ss.forEach((s, j) => { const p = (last.sets || []).filter(q => !q.wu)[j]; if (p) { cmp++; if (ghostCmp(s, p, mtOf(e.id)) < 0) down++; } }); }));
   let red = 0; for (let i = 0; i < 7; i++) { const g = loadAt(t0 + i * 864e5 + 20 * 3600e3, ws); if (Object.values(g).filter(v => v >= 3.9).length >= 2) red++; }
   // ressenti (1 = mauvais, 5 = bon) → 0..1 de fatigue
   const feel = []; const bl = (typeof bilans === "function" ? bilans() : []).filter(b => b.date >= ws0 && b.date < addDays(ws0, 7));
