@@ -85,6 +85,10 @@ function Live({ t, onFinished }: { t: Tokens; onFinished: (kcal: number) => void
         )}
         {/* la fourchette « Reps visées » fait partie de la clé : si on la change dans la fiche, kg / reps pré-remplis suivent le nouveau conseil */}
         {live.ex.map((e, i) => <ExerciseCard key={`${live.id}-${i}-${e.id}-${e.rr.join('-')}`} ex={e} i={i} inc={vm!.inc} t={t} onRecord={() => setRecord(true)} />)}
+        {/* toujours visible en bas de la séance (maquette « modifier la séance », option B, Vuthy 29/11) */}
+        <Pressable onPress={() => router.push('/ajout-exercice')} style={[s.addEx, { borderColor: t.roles.soft }]} accessibilityRole="button">
+          <Text style={[s.addExTxt, { color: t.accent }]}>+ Ajouter un exercice</Text>
+        </Pressable>
         <Pressable onPress={finish} style={[s.finish, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.finishTxt, { color: t.onAction }]}>Terminer la séance</Text></Pressable>
         <Pressable onPress={cancel} accessibilityRole="button"><Text style={[s.cancel, { color: t.fn.err }]}>Abandonner</Text></Pressable>
       </ScrollView>
@@ -106,6 +110,8 @@ const s = StyleSheet.create({
   progLinkHit: { alignSelf: 'flex-start', paddingVertical: 6, marginVertical: -6 }, // zone de toucher ≈ 44 pt de haut sans changer la mise en page
   progBtn: { marginTop: space[4], borderRadius: radius.md, paddingVertical: space[3], alignItems: 'center' },
   progBtnTxt: { fontSize: font.lg, fontWeight: '700' },
+  addEx: { borderRadius: radius.md, borderWidth: 1.5, borderStyle: 'dashed', paddingVertical: space[4], alignItems: 'center' },
+  addExTxt: { fontSize: font.md, fontWeight: '700' },
   finish: { borderRadius: radius.md, paddingVertical: space[4], alignItems: 'center', marginTop: space[2] },
   finishTxt: { fontSize: font.lg, fontWeight: '700' },
   cancel: { textAlign: 'center', fontSize: font.sm, paddingVertical: space[3] },

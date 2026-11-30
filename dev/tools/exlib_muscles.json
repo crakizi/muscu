@@ -17,5 +17,18 @@
    "traps_mid",
    "delt_lat"
   ]
+ },
+ "Cable_Hip_Adduction": {
+  "prim": [
+   "adductors"
+  ],
+  "sec": []
+ },
+ "Air_Bike": {
+  "prim": [
+   "abs",
+   "obliques"
+  ],
+  "sec": []
  }
 }

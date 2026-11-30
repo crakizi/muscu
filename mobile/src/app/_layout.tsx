@@ -23,6 +23,9 @@ export default function RootLayout() {
         <Stack.Screen name="calories" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: [0.62, 1], sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
         {/* aperçu d'une séance (exercices, sans la commencer) : même feuille du bas ; la fiche d'un exercice s'ouvre par-dessus */}
         <Stack.Screen name="apercu" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: [0.62, 1], sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
+        {/* « Ajouter un exercice » (recherche, Muscle, matériel) : fenêtre iOS, comme « Ajouter » de Nutrition
+            (en feuille du bas, iOS accroche la première liste qui défile : la ligne des pastilles sautait en haut) */}
+        <Stack.Screen name="ajout-exercice" options={{ presentation: 'modal', headerShown: false }} />
       </Stack>
     </>
   );
