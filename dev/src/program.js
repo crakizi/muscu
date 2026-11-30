@@ -43,6 +43,20 @@ function dropEx(i, ban) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null; const old = w.ex[i].id, kept = (w.ex[i].sets || []).length > 0;
   updW(o => { if (kept) o.ex[i].done = true; else o.ex.splice(i, 1); }); if (ban) banEx(old); if (typeof S !== "undefined") S.draft = {}; return { kept };
 }
+// « Modifier la séance » (livraison 4, règles : seanceedit.js) : nouvel ordre complet (permutation exacte des places, sinon refusé)
+function setLiveOrder(order) {
+  const w = liveWorkout(), n = w ? w.ex.length : -1;
+  if (!w || !Array.isArray(order) || order.length !== n || new Set(order).size !== n || order.some(i => !Number.isInteger(i) || i < 0 || i >= n)) return false;
+  updW(o => { o.ex = order.map(i => o.ex[i]); }); if (typeof S !== "undefined") S.draft = {}; return true;
+}
+// « − » confirmé : avec des séries l'exercice est caché (séries enregistrées à « Terminer »), sans série il quitte la séance ;
+// jamais un exercice terminé ; son chrono s'arrête sans rien noter
+function removeExLive(i) {
+  const w = liveWorkout(), e = w?.ex[i]; if (!e || e.hidden) return null; const r = removeInfo(e); if (!r.can) return null;
+  if (typeof S !== "undefined" && S.chrono && chronoIdx(w) === i) { S.chrono = null; clearInterval(window._chr); }
+  updW(o => { if (r.kind === "hide") o.ex[i].hidden = true; else o.ex.splice(i, 1); }); if (typeof S !== "undefined") S.draft = {};
+  return { kind: r.kind };
+}
 // Profil → Séance → Exercices écartés → « Remettre » : de nouveau proposé (les programmes ne changent pas)
 function unbanEx(id) { const doc = clone(Store.get("program", {})); doc.banned = (doc.banned || []).filter(x => x !== id); Store.set("program", doc); }
 function banEx(id) { const doc = clone(Store.get("program", {})); doc.banned = [...new Set([...(doc.banned || []), id])]; // retire aussi des modèles
@@ -203,6 +217,9 @@ function addExToLive(id) {
     const root = /^v_/.test(id) ? Object.keys(EX_DB).find(r => id.startsWith("v_" + r + "_")) : null;
     real = root ? ensureVariant(root, id) : null; if (!real) return null;
   }
+  // retiré tout à l'heure avec des séries (caché) : la même entrée revient à la fin, ses séries avec (pas de doublon)
+  const h = w.ex.findIndex(e => e.id === real && e.hidden);
+  if (h >= 0) { updW(o => { const [e] = o.ex.splice(h, 1); delete e.hidden; o.ex.push(e); }); if (typeof S !== "undefined") S.draft = {}; return liveWorkout().ex.length - 1; }
   updW(o => o.ex.push({ id: real, sets: [] })); // ajouté à la fin : les valeurs déjà tapées des autres cartes (S.draft) restent
   return liveWorkout().ex.length - 1;
 }
@@ -529,7 +546,7 @@ function exFieldsHTML(i, mt, dr) {
 // chrono de la carte (durée) : compteur m:ss, gardé dans S.chrono (survit aux nouveaux dessins), vibration à l'objectif.
 // Il suit l'exercice (exId), pas la place de la carte : monter / retirer un exercice ne le déplace pas sur un autre.
 const clockTxt = s => `${Math.floor(s / 60)}:${pad(s % 60)}`;
-function chronoIdx(w) { const c = S.chrono; if (!c || !w || c.wid !== w._id) return -1; return w.ex[c.i]?.id === c.exId ? c.i : w.ex.findIndex(x => x.id === c.exId); }
+function chronoIdx(w) { const c = S.chrono; if (!c || !w || c.wid !== w._id) return -1; return w.ex[c.i]?.id === c.exId && !w.ex[c.i].hidden ? c.i : w.ex.findIndex(x => x.id === c.exId && !x.hidden); } // jamais un exercice retiré (caché)
 function chronoTick() {
   clearInterval(window._chr);
   window._chr = setInterval(() => { const c = S.chrono; if (!c) { clearInterval(window._chr); return; } const el = $(".chronoval"); if (!el) return;
