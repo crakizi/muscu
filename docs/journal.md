@@ -2,6 +2,14 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 30/11/2026 (soir) — Publication : bloc « Exercices » livraisons 4 et 5, branche `sec/mobile`
+- **Accord de Vuthy** : « Oui, publie » (30/11, soir), après les captures `mobile/shots/20-modifier-seance*.png` et `21-question-fin*.png`.
+- **`main` avant publication** : `5311388` (pour revenir en arrière). Fusion : `integ-2026-11-30-soir` = `origin/main` + `sec/mobile` (14 commits, avance rapide, sans conflit). Publication : `fb6f53b`, version `1796075888`.
+- **Nouveautés en ligne** : « Modifier » à côté du titre de la séance (≡ glisser, « − » retirer avec confirmation et séries gardées, « + » ajouter, OK) ; « Terminer la séance ? » en une seule fenêtre (« Changé aujourd'hui », « Terminer et garder » / « Terminer, juste aujourd'hui », « Continuer la séance ») ; la case « Garder pour mes prochaines séances » des variantes est remplacée par cette question.
+- **Tests sur la version publiée** : `testfin` 49, `testmodifier` 65, `testmesure` 130, `testsaisie` 12, `testdisques` 21, `testhistorique` 27, `testcharge` 29, `testperso` 44, `testajout` 36, `testcatalogue` 30, `testexsearch` 27, `testmuscu` 15, `testvariante` 14, `testrepos` 17, `testrefus` 15, `testcalories` 5, `testsw` 6, `testscenarios` 77/78 (« Copier hier », connu) ; site en ligne ouvert dans Chrome : 0 erreur JS, 5 onglets, fonctions des livraisons 4 et 5 présentes.
+- **Fichiers publiés à la racine** : `index.html`, `sw.js`, `version.json` (photos `exthumbs/`, icônes et `anatomy/` inchangés).
+- **App iPhone** : elle lit maintenant le moteur publié avec les livraisons 4 et 5 ; ses copies dans le pont (`edit-inject`, `end-inject`) ne s'activent plus.
+
 ## 30/11/2026 — Bloc « Exercices », livraison 5 : question de fin de séance (branche `sec/mobile`, non publié) — bloc terminé
 - **Choix de Vuthy (maquette du 30/11, option B)** : une seule fenêtre « Terminer la séance ? » avec ce qui a changé et deux boutons ; écartées : deux questions à la suite (A), question sur un écran de fin (C).
 - **Fait (iPhone + web)** :
