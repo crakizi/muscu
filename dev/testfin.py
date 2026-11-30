@@ -26,6 +26,75 @@ console.log(JSON.stringify({ ch: C.changes.map(c => sessionChanges(C.tpl, c.ex))
   check(cases["tplDup"]["why"], o["dup"] == cases["tplDup"]["got"], o["dup"])
   check("lignes : « → », « + », « − », « Ordre changé »", o["lines"] == cases["lines"]["got"], o["lines"])
 
+PORT = int(os.environ.get("PORT", "8823")); SH = f"{D}/shots/fin/"; os.makedirs(SH, exist_ok=True)
+CHROME = os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None)
+def START(n="Bras"): return f"(() => {{ Store.set('profile', Object.assign({{}}, Store.get('profile', {{}}), {{ weight: 80, increment: 2.5 }})); ACT.startW({{ dataset: {{ v: '{n}' }} }}); return liveWorkout().ex.length; }})()"
+def LOG(i, n=2): return f"updW(w => {{ for (let k = 0; k < {n}; k++) w.ex[{i}].sets.push({{ w: 10, r: 8, rir: 1, wu: false, t: Date.now() }}); }})"
+def VAR(i): return f"exVariants(liveWorkout().ex[{i}].id).find(v => !v.current && v.key !== liveWorkout().ex[{i}].id).key"
+
+async def web_parts(parts):
+  srv = subprocess.Popen(["python3", "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+  from playwright.async_api import async_playwright
+  try:
+    async with async_playwright() as p:
+      b = await p.chromium.launch(executable_path=CHROME)
+      pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); errs = []
+      pg.on("pageerror", lambda e: errs.append(str(e)))
+      async def J(x):
+        try: return json.loads(await pg.evaluate(f"JSON.stringify({x})"))
+        except Exception as e: return f"ERREUR {str(e)[:160]}"
+      async def fresh(n="Bras"):
+        await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+        return await J(START(n))
+      if "moteur" in parts: await engine_part(J, fresh)
+      if "ecran" in parts and "screen_part" in globals(): await screen_part(J, pg, fresh)
+      check("aucune erreur JS", not errs, errs[:3])
+      await b.close()
+  finally: srv.terminate()
+
+async def engine_part(J, fresh):
+  await fresh()
+  check("séance sans changement : pas de question", await J("liveChanges()") is None)
+  tpl = await J("program()['Bras'].ex.slice()")
+  # variante après des séries : l'ancien est terminé, le nouveau dessous garde d'où il vient
+  await J(LOG(1)); old1 = await J("liveWorkout().ex[1].id"); k1 = await J(VAR(1))
+  await J(f"takeVar(1, '{k1}', false)")
+  e2 = await J("liveWorkout().ex[2]")
+  check("variante après des séries : « from » = l'ancien exercice", e2.get("from") == old1, e2)
+  # variante sans série : prend la place et garde d'où elle vient
+  old4 = await J("liveWorkout().ex[4].id"); k4 = await J(VAR(4))
+  await J(f"takeVar(4, '{k4}', false)")
+  check("variante sans série : « from » à la même place", await J("liveWorkout().ex[4].from") == old4)
+  # « Pas envie » → « Juste le retirer » avec des séries : terminé et marqué retiré
+  await J(LOG(3, 1)); await J("dropEx(3, false)")
+  check("« Juste le retirer » avec séries : terminé et « dropped »", await J("[liveWorkout().ex[3].done, liveWorkout().ex[3].dropped]") == [True, True])
+  ch = await J("liveChanges()")
+  kinds = [c["k"] for c in ch.get("changes", [])] if isinstance(ch, dict) else ch
+  check("changements vus : 2 variantes et 1 retrait", isinstance(ch, dict) and sorted(kinds) == ["rm", "swap", "swap"], ch)
+  check("lignes prêtes pour la fenêtre (« → », « − »)", isinstance(ch, dict) and [l["sym"] for l in ch.get("lines", [])].count("→") == 2 and any(l["sym"] == "−" for l in ch["lines"]), ch.get("lines") if isinstance(ch, dict) else ch)
+  nxt = ch["next"] if isinstance(ch, dict) else None
+  wid = await J("liveWorkout()._id")
+  await J("finishLive(true)")
+  check("« Terminer et garder » : le modèle prend la nouvelle liste", await J("program()['Bras'].ex") == nxt, await J("program()['Bras'].ex"))
+  check("« Terminer et garder » : la séance est enregistrée", await J(f"Store.get('{wid}').live") is False)
+  # « juste aujourd'hui » : le modèle ne bouge pas
+  await fresh(); tpl2 = await J("program()['Bras'].ex.slice()")
+  await J("addExToLive('f_Plank')"); await J(LOG(0, 1))
+  check("ajout : « + » dans les changements", [c["k"] for c in (await J("liveChanges()") or {}).get("changes", [])] == ["add"])
+  await J("finishLive(false)")
+  check("« Terminer, juste aujourd'hui » : le modèle ne change pas", await J("program()['Bras'].ex") == tpl2)
+  check("« Terminer, juste aujourd'hui » : plus de séance en cours", await J("!!liveWorkout()") is False)
+  # Séance libre : jamais de question
+  await fresh("Séance libre"); await J("addExToLive('f_Plank')")
+  check("Séance libre : pas de question", await J("liveChanges()") is None)
+  # sélecteur « Remplacer » et « Utiliser » : gardent aussi d'où vient l'exercice
+  await fresh(); o0 = await J("liveWorkout().ex[0].id")
+  await J("ACT.pickEx({ dataset: { v: 'f_Plank', mode: 'swap', i: '0' } })")
+  check("sélecteur « remplacer » : « from »", await J("liveWorkout().ex[0].from") == o0)
+  o1 = await J("liveWorkout().ex[1].id")
+  await J("ACT.useVar({ dataset: { i: '1', v: 'f_Plank' } })")
+  check("« Utiliser » une variante : « from »", await J("liveWorkout().ex[1].from") == o1)
+
 if __name__ == "__main__":
   parts = sys.argv[1:] or ["module", "moteur", "ecran"]
   if "module" in parts: module_part()

@@ -35,13 +35,13 @@ function refuseAlts(i) { const w = liveWorkout(), cur = w?.ex[i]?.id; return cur
 function takeAlt(i, id, ban) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null; const old = w.ex[i].id; if (id === old) return { id, added: false };
   const added = (w.ex[i].sets || []).length > 0;
-  updW(o => { if (added) { o.ex[i].done = true; o.ex.splice(i + 1, 0, { id, sets: [] }); } else o.ex[i] = { id, sets: [] }; });
+  updW(o => { const from = o.ex[i].from || old; if (added) { o.ex[i].done = true; o.ex.splice(i + 1, 0, { id, sets: [], from: old }); } else o.ex[i] = { id, sets: [], from }; }); // « from » : question de fin
   if (ban) banEx(old); livePlacesChanged(); return { id, added };
 }
 // « Juste le retirer de la séance » : sans série il quitte la séance ; avec des séries il passe terminé (rien n'est effacé)
 function dropEx(i, ban) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null; const old = w.ex[i].id, kept = (w.ex[i].sets || []).length > 0;
-  updW(o => { if (kept) o.ex[i].done = true; else o.ex.splice(i, 1); }); if (ban) banEx(old); livePlacesChanged(); return { kept };
+  updW(o => { if (kept) { o.ex[i].done = true; o.ex[i].dropped = true; } else o.ex.splice(i, 1); }); if (ban) banEx(old); livePlacesChanged(); return { kept }; // dropped : retiré pour la question de fin
 }
 // les places des exercices ont changé (déplacé, retiré, ajouté au milieu, variante…) : ce qui est rangé par place est remis à zéro —
 // kg / reps tapés (S.draft) et la correction d'une série ouverte (S.editSet), sinon « Enregistrer » écrirait sur un autre exercice
@@ -59,6 +59,18 @@ function removeExLive(i) {
   if (typeof S !== "undefined" && S.chrono && chronoIdx(w) === i) { S.chrono = null; clearInterval(window._chr); }
   updW(o => { if (r.kind === "hide") o.ex[i].hidden = true; else o.ex.splice(i, 1); }); livePlacesChanged();
   return { kind: r.kind };
+}
+// question de fin de séance (livraison 5, option B, règle : seanceend.js) : ce qui a changé par rapport au modèle de la séance,
+// avec les lignes de la fenêtre ; null s'il n'y a pas de séance, pas de modèle (Séance libre…) ou rien de changé
+function liveChanges() {
+  const w = liveWorkout(); if (!w || w.name === "Séance libre") return null; const P = program()[w.name]; if (!P || !Array.isArray(P.ex)) return null;
+  const r = sessionChanges(P.ex, w.ex || []); return r ? Object.assign(r, { lines: changeLines(r.changes, id => getEx(id).name) }) : null;
+}
+// « Terminer et garder » (keep) : le modèle prend la nouvelle liste, puis la séance est enregistrée ; sinon seulement enregistrée
+function finishLive(keep) {
+  const w = liveWorkout(); if (!w) return false; const r = keep ? liveChanges() : null;
+  if (r) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; doc.templates[w.name] = Object.assign({}, program()[w.name], { ex: r.next }); Store.set("program", doc); }
+  ACT.finishW(); return true;
 }
 // Profil → Séance → Exercices écartés → « Remettre » : de nouveau proposé (les programmes ne changent pas)
 function unbanEx(id) { const doc = clone(Store.get("program", {})); doc.banned = (doc.banned || []).filter(x => x !== id); Store.set("program", doc); }
@@ -461,7 +473,7 @@ function takeVar(i, key, keep) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null;
   const old = w.ex[i].id, id = ensureVariant(old, key); if (!id || id === old) return { id: old, added: false };
   const added = (w.ex[i].sets || []).length > 0;
-  updW(o => { if (added) { o.ex[i].done = true; o.ex.splice(i + 1, 0, { id, sets: [] }); } else { o.ex[i] = { id, sets: [] }; } });
+  updW(o => { const from = o.ex[i].from || old; if (added) { o.ex[i].done = true; o.ex.splice(i + 1, 0, { id, sets: [], from: old }); } else { o.ex[i] = { id, sets: [], from }; } }); // « from » : question de fin
   if (keep) { const P = program()[w.name]; const k = P ? P.ex.indexOf(old) : -1;
     if (k >= 0) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; const ex = P.ex.slice(); ex[k] = id; doc.templates[w.name] = Object.assign({}, P, { ex }); Store.set("program", doc); } }
   livePlacesChanged();
@@ -619,7 +631,7 @@ Object.assign(PROG_ACT, {
     S.varGo = go; openSheet(() => `<h2>${n > 1 ? `Tes ${n} séries de ${esc(name)} restent notées.` : `Ta série de ${esc(name)} reste notée.`}</h2><p class="sm mut">On continue avec ${esc(vname)} ?</p>
       <div class="row"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="varGo">Continuer</button></div>`); },
   varGo: () => { const f = S.varGo; S.varGo = null; if (f) f(); },
-  useVar: el => { const i = +el.dataset.i, id = el.dataset.v; updW(w => { w.ex[i].id = id; }); delete S.draft[i]; closeSheet(); toast("Variante choisie : " + getEx(id).name); },
+  useVar: el => { const i = +el.dataset.i, id = el.dataset.v; updW(w => { const e = w.ex[i]; if (e.id !== id) { e.from = e.from || e.id; e.id = id; } }); delete S.draft[i]; closeSheet(); toast("Variante choisie : " + getEx(id).name); },
   exMove: el => { closeSheet(); ACT.exUp(el); },
   // « Retirer » de la fiche : même confirmation que « Modifier » (une série faite ne disparaît jamais)
   exDrop: el => { S.editRm = +el.dataset.i; S.editFrom = "fiche"; openSheet(editSheet); },
