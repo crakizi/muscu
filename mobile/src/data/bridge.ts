@@ -7,6 +7,7 @@ import { useSyncExternalStore } from 'react';
 import type { WebView } from 'react-native-webview';
 
 import EXLIB from './exlib.json';
+import { editInject } from './edit-inject';
 import { exlibInject } from './exlib-inject';
 import type { Mt } from './measure';
 import type { Sug } from './sug';
@@ -14,6 +15,7 @@ import type { Sug } from './sug';
 export type SetRow = { w: number; r: number; sec?: number; km?: number; rir: number | null; wu: boolean; t: number };
 export type LiveEx = {
   id: string; name: string; focus: string[]; done: boolean; sets: SetRow[];
+  hidden?: boolean; // retiré par « Modifier » avec des séries : plus affiché, séries enregistrées à « Terminer » (livraison 4)
   last: { date: number; sets: SetRow[] } | null; sug: { text: string; w: number | null; up?: boolean } & Sug;
   rr: [number, number]; draft: { w: number | string; r: number | string }; rest: number; best: number; img?: string | null;
   mt: Mt; bw: number; // type de mesure (livraison 3b) et poids du corps (pour comparer lesté / assisté)
@@ -150,6 +152,8 @@ export const INJECT = `(function(){
     window.dropEx = function(i, ban){ var w = liveWorkout(); if (!w || !w.ex[i]) return null; var old = w.ex[i].id, kept = (w.ex[i].sets || []).length > 0;
       updW(function(o){ if (kept) o.ex[i].done = true; else o.ex.splice(i, 1); }); if (ban) banEx(old); if (typeof S !== 'undefined') S.draft = {}; return { kept: kept }; };
   }
+  // « Modifier la séance » (livraison 4) : ordre, retrait caché / supprimé, ré-ajout d'un caché, « hidden » retiré à la fin (edit-inject.ts)
+  ${editInject}
   // Minuteur de repos (copie de dev/src/extras.js, si l'app web en ligne est plus ancienne) : durée de base par exercice,
   // gros 2:30 / petits 1:45, gardée dans program.rest (synchronisé) ; anciennes durées copiées à part une fois, rien supprimé
   // « Reps visées » d'un exercice, réglée dans la fiche (program.ranges, synchronisé) — même règle que core.js setRange
@@ -219,7 +223,7 @@ export const INJECT = `(function(){
         var ws = work(e), lastW = ws[ws.length - 1], gs = last ? last.sets[ws.length] : null;
         var dw = lastW ? lastW.w : (sug.w != null ? sug.w : (gs ? gs.w : ''));
         var drr = lastW ? lastW.r : (sug.up ? rr[0] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);
-        return { id: e.id, name: x.name, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, sets: e.sets || [],
+        return { id: e.id, name: x.name, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, hidden: !!e.hidden, sets: e.sets || [],
           last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
           sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), best: best, bar: barInfo(e.id), mt: mt, bw: bw };
       }) };
@@ -254,6 +258,9 @@ export const INJECT = `(function(){
           return { id: id, name: y.name, focus: (y.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), img: thumb(id) }; }) }; },
       takeAlt: function(i, id, ban){ return takeAlt(i, id, !!ban); },
       dropEx: function(i, ban){ return dropEx(i, !!ban); },
+      // « Modifier la séance » (livraison 4) : nouvel ordre complet, « − » confirmé
+      order: function(order){ return setLiveOrder(order); },
+      removeEx: function(i){ return removeExLive(i); },
       // explication des calories (mêmes chiffres que energyExplainSheet du web)
       energy: function(){ var p = profile(); return { height: p.height || 0, weight: Math.round(latestWeight() * 10) / 10,
         ex1: Math.round(3 * setKcal('squat', 100, 10, 80, 176.5)), ex2: Math.round(3 * setKcal('squat', 130, 6, 75, 176.5)) }; },

@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/screen-header';
 import { act, useSeance } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
+import { navOnce } from '@/data/once';
 import { Rest } from '@/data/rest';
 import { ExerciseCard } from '@/screens/seance/exercise-card';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
@@ -67,7 +68,8 @@ function Live({ t, onFinished }: { t: Tokens; onFinished: (kcal: number) => void
   const [record, setRecord] = useState<string | null>(null); // message du record (1RM estimé pour poids × reps)
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(iv); }, []);
   useEffect(() => { if (!record) return; const to = setTimeout(() => setRecord(null), 3500); return () => clearTimeout(to); }, [record]);
-  const doneN = live.ex.filter(e => e.done).length;
+  const shown = live.ex.filter(e => !e.hidden); // retirés par « Modifier » avec des séries : cachés (séries enregistrées à la fin)
+  const doneN = shown.filter(e => e.done).length;
   const finish = () => Alert.alert('Terminer la séance ?', 'Les exercices sans série ne seront pas gardés.', [{ text: 'Continuer', style: 'cancel' }, { text: 'Terminer', onPress: () => { Rest.stop(); Chrono.clear(); onFinished(Math.round(live.kcal?.net ?? 0)); act('finish'); } }]);
   const cancel = () => Alert.alert('Abandonner la séance ?', 'Les séries notées seront supprimées.', [{ text: 'Non', style: 'cancel' }, { text: 'Oui, supprimer', style: 'destructive', onPress: () => { Rest.stop(); Chrono.clear(); act('cancel'); } }]);
   // calories de la séance (total seulement, choix de Vuthy le 29/11) : nettes par les séries + avec le métabolisme de repos
@@ -76,7 +78,8 @@ function Live({ t, onFinished }: { t: Tokens; onFinished: (kcal: number) => void
   return (
     <>
       <ScrollView contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets keyboardDismissMode="interactive" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 110 }]}>
-        <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title={live.name} sub={`${dur(now - live.start)} · ${doneN}/${live.ex.length} exercices`} t={t} /></View>
+        <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title={live.name} sub={`${dur(now - live.start)} · ${doneN}/${shown.length} exercices`} t={t}
+          action="Modifier" onAction={() => { if (navOnce()) router.push('/modifier-seance'); }} /></View>
         {net != null && (
           <Pressable onPress={() => router.push('/calories')} style={s.kcal} accessibilityRole="button"
             accessibilityLabel={`Environ ${net} kilocalories dépensées par les séries, ${gross} avec le métabolisme de repos. Voir le calcul`}>
@@ -85,9 +88,9 @@ function Live({ t, onFinished }: { t: Tokens; onFinished: (kcal: number) => void
           </Pressable>
         )}
         {/* la fourchette « Reps visées » fait partie de la clé : si on la change dans la fiche, kg / reps pré-remplis suivent le nouveau conseil */}
-        {live.ex.map((e, i) => <ExerciseCard key={`${live.id}-${i}-${e.id}-${e.rr.join('-')}`} ex={e} i={i} wid={live.id} inc={vm!.inc} t={t} onRecord={mt => setRecord(mt === 'wr' ? '🏆 Nouveau record (1RM estimé) !' : '🏆 Nouveau record !')} />)}
+        {live.ex.map((e, i) => e.hidden ? null : <ExerciseCard key={`${live.id}-${i}-${e.id}-${e.rr.join('-')}`} ex={e} i={i} wid={live.id} inc={vm!.inc} t={t} onRecord={mt => setRecord(mt === 'wr' ? '🏆 Nouveau record (1RM estimé) !' : '🏆 Nouveau record !')} />)}
         {/* toujours visible en bas de la séance (maquette « modifier la séance », option B, Vuthy 29/11) */}
-        <Pressable onPress={() => router.push('/ajout-exercice')} style={[s.addEx, { borderColor: t.roles.soft }]} accessibilityRole="button">
+        <Pressable onPress={() => { if (navOnce()) router.push('/ajout-exercice'); }} style={[s.addEx, { borderColor: t.roles.soft }]} accessibilityRole="button">
           <Text style={[s.addExTxt, { color: t.accent }]}>+ Ajouter un exercice</Text>
         </Pressable>
         <Pressable onPress={finish} style={[s.finish, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.finishTxt, { color: t.onAction }]}>Terminer la séance</Text></Pressable>
