@@ -71,6 +71,7 @@ function muscleFatigue() {
   const now = Date.now(); const f = {}; Object.keys(MUSCLES).forEach(m => f[m] = 0);
   workouts().forEach(w => { const h = (now - (w.end || w.start)) / 3600000; if (h > 120 || w.live) return; const decay = Math.exp(-h / 30);
     (w.ex || []).forEach(e => { const n = workSets(e).length; if (!n) return; const x = getEx(e.id);
+      if (noMuscleLoad(x)) return; // étirements et cardio : pas de fatigue musculaire (comme le volume, 30/11)
       x.prim.forEach(m => f[m] = (f[m] || 0) + n * decay); x.sec.forEach(m => f[m] = (f[m] || 0) + n * 0.5 * decay); }); });
   const rec = {}; Object.keys(f).forEach(m => rec[m] = Math.max(0, Math.min(1, 1 - f[m] / 6))); return rec; // 1 = récupéré
 }

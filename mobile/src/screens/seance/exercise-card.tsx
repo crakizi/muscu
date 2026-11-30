@@ -49,8 +49,9 @@ export function ExerciseCard({ ex, i, wid, inc, t, onRecord }: { ex: LiveEx; i: 
   const before = useRef<{ w: number; r: number; sec: number; km: number; min: number; rir: number | null; wu: boolean } | null>(null); // la série suivante, mise de côté pendant une correction
   const work = ex.sets.filter(s => !s.wu);
   const shownNote = ex.note || ex.lastNote || '';
-  // chrono (durée) : hors de l'écran, il continue si la carte est redessinée ou qu'on ouvre la fiche
-  const ckey = `${wid}:${i}`;
+  // chrono (durée) : hors de l'écran, il continue si la carte est redessinée ou qu'on ouvre la fiche ;
+  // il suit l'exercice (pas la place de la carte) : monter / retirer un exercice ne le déplace pas sur un autre
+  const ckey = `${wid}:${ex.id}`;
   const run = useSyncExternalStore(Chrono.subscribe, () => Chrono.get(ckey));
   const [, tick] = useState(0);
   useEffect(() => {

@@ -925,6 +925,8 @@ function fmtSet(s, mt) {
   if (mt === 'r') return mReps(r);
   if (mt === 'lest') return w > 0 ? `+${mKg(w)} × ${r}` : mReps(r);
   if (mt === 'assist') return w > 0 ? `Aide ${mKg(w)} × ${r}` : mReps(r);
+  // série notée avant la 3b avec la carte poids × reps (pas de durée / distance) : on l'affiche telle quelle
+  if ((mt === 'time' && !(mN(s.sec) > 0)) || (mt === 'dist' && !(mN(s.km) > 0))) return w > 0 ? `${mKg(w)} × ${r}` : mReps(r);
   if (mt === 'time') return fmtSec(mN(s.sec));
   if (mt === 'dist') return mN(s.sec) > 0 ? `${mNum(mN(s.km))} km · ${fmtSec(mN(s.sec))}` : `${mNum(mN(s.km))} km`;
   return `${mKg(w)} × ${r}`;
@@ -934,6 +936,7 @@ function fmtShort(s, mt) {
   if (mt === 'r') return mReps(r);
   if (mt === 'lest') return w > 0 ? `+${mNum(w)}×${r}` : mReps(r);
   if (mt === 'assist') return w > 0 ? `−${mNum(w)}×${r}` : mReps(r);
+  if ((mt === 'time' && !(mN(s.sec) > 0)) || (mt === 'dist' && !(mN(s.km) > 0))) return w > 0 ? `${mNum(w)}×${r}` : mReps(r);
   if (mt === 'time') return fmtSec(mN(s.sec));
   if (mt === 'dist') return `${mNum(mN(s.km))} km`;
   return `${mNum(w)}×${r}`;
@@ -954,8 +957,13 @@ function setCmp(cur, prev, mt, bw) {
   if (!prev) return null;
   const sg = (v) => (v > 0 ? 1 : v < 0 ? -1 : 0);
   if (mt === 'r') return sg(mN(cur.r) - mN(prev.r));
-  if (mt === 'time') return sg(mN(cur.sec) - mN(prev.sec));
-  if (mt === 'dist') return mN(cur.km) === mN(prev.km) ? sg(mN(prev.sec) - mN(cur.sec)) : sg(mN(cur.km) - mN(prev.km));
+  // durée / distance : une série sans durée (ou sans km), notée avant la 3b, ne se compare pas ; même distance sans temps = ＝
+  if (mt === 'time') return mN(cur.sec) > 0 && mN(prev.sec) > 0 ? sg(mN(cur.sec) - mN(prev.sec)) : null;
+  if (mt === 'dist') {
+    if (!(mN(cur.km) > 0 && mN(prev.km) > 0)) return null;
+    if (mN(cur.km) !== mN(prev.km)) return sg(mN(cur.km) - mN(prev.km));
+    return mN(cur.sec) > 0 && mN(prev.sec) > 0 ? sg(mN(prev.sec) - mN(cur.sec)) : 0;
+  }
   if (mN(cur.w) === mN(prev.w)) return sg(mN(cur.r) - mN(prev.r));
   const a = setScore(cur, mt, bw), b = setScore(prev, mt, bw);
   if (!(b > 0)) return a > 0 ? 1 : 0;
@@ -986,7 +994,8 @@ function recordNote(v, mt) {
 // last = séries de travail de la dernière fois (plus récente), null la première fois ; rr = fourchette de reps.
 function sugM(mt, last, rr, inc) {
   const [lo, hi] = rr, base = { kind: 'first', w: null, sec: null, km: null, top: 0, lo, hi };
-  const L = (last || []).filter(isWorkSet);
+  // durée / distance : seulement les séries qui ont une durée / des km (pas celles notées en reps avant la 3b)
+  const L = (last || []).filter(s => isWorkSet(s) && (mt === 'time' ? mN(s.sec) > 0 : mt === 'dist' ? mN(s.km) > 0 : true));
   if (!L.length) return base;
   if (mt === 'time') { const b = Math.max(...L.map(s => mN(s.sec))); return { ...base, kind: 'keep', sec: Math.round(b) + 5, top: b }; }
   if (mt === 'dist') {
@@ -1022,8 +1031,12 @@ function sugPillM(s, mt) {
   }
   if (mt === 'assist') {
     if (s.kind === 'up') return { up: true, goal: (s.w || 0) > 0 ? `▲ Objectif aide ${mKg(s.w || 0)} × ${lo}+` : `▲ Objectif sans aide × ${lo}+`, why: `Toutes tes séries avec ${mKg(top)} d'aide ont atteint ${hi} reps : on enlève un cran d'aide et on repart à ${lo}.` };
-    if (s.kind === 'under') return { up: false, goal: `Objectif aide ${mKg(top)} × ${lo}-${hi}`, why: `En dessous de ${lo} reps la dernière fois : on garde ${mKg(top)} d'aide et on vise ${lo} à ${hi} reps.` };
-    if (s.kind === 'keep') return { up: false, goal: `Objectif aide ${mKg(top)} × ${hi}`, why: `On garde ${mKg(top)} d'aide et on fait +1 rep par série, jusqu'à ${hi} reps partout.` };
+    if (s.kind === 'under') return top > 0
+      ? { up: false, goal: `Objectif aide ${mKg(top)} × ${lo}-${hi}`, why: `En dessous de ${lo} reps la dernière fois : on garde ${mKg(top)} d'aide et on vise ${lo} à ${hi} reps.` }
+      : { up: false, goal: `Objectif sans aide × ${lo}-${hi}`, why: `En dessous de ${lo} reps la dernière fois : on reste sans aide et on vise ${lo} à ${hi} reps.` };
+    if (s.kind === 'keep') return top > 0
+      ? { up: false, goal: `Objectif aide ${mKg(top)} × ${hi}`, why: `On garde ${mKg(top)} d'aide et on fait +1 rep par série, jusqu'à ${hi} reps partout.` }
+      : { up: false, goal: `Objectif sans aide × ${hi}`, why: `On reste sans aide et on fait +1 rep par série, jusqu'à ${hi} reps partout.` };
     return { up: false, goal: `Trouve l'aide pour ${lo}-${hi} reps`, why: 'Première fois : choisis l’aide qui te laisse 1 à 2 reps en réserve. Moins d’aide = plus dur.' };
   }
   // lesté (et poids × reps passé ici par erreur : mêmes phrases, avec « + »)
@@ -3055,7 +3068,7 @@ function viewProgress() {
   // records : la meilleure série selon le type de mesure (1RM estimé, force avec le poids du corps, reps, temps, km)
   const bw = bwNow(), recs = exIds.map(id => { const mt = mtOf(id), sc = s => setScore(s, mt, bw), h = exerciseHistory(id); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || sc(s) > sc(b) ? s : b, null); return { id, mt, best }; }).filter(x => x.best);
   return `${head}
-    <div class="card"><h2>Progression par exercice</h2>${exIds.length ? `<select data-act="progEx">${exIds.map(id => `<option value="${id}" ${id === S.progEx ? "selected" : ""}>${esc(getEx(id).name)}</option>`).join("")}</select><canvas id="chE" height="180" style="margin-top:8px"></canvas><p class="xs mut">1RM estimé (formule d'Epley) de ta meilleure série + charge max de chaque séance.</p>` : `<p class="mut sm">Enregistre des séances pour voir ta progression.</p>`}</div>
+    <div class="card"><h2>Progression par exercice</h2>${exIds.length ? `<select data-act="progEx">${exIds.map(id => `<option value="${id}" ${id === S.progEx ? "selected" : ""}>${esc(getEx(id).name)}</option>`).join("")}</select><canvas id="chE" height="180" style="margin-top:8px"></canvas><p class="xs mut">${S.progEx && mtOf(S.progEx) !== "wr" ? `${curveLabel(mtOf(S.progEx))} : ta meilleure série de chaque séance.` : "1RM estimé (formule d'Epley) de ta meilleure série + charge max de chaque séance."}</p>` : `<p class="mut sm">Enregistre des séances pour voir ta progression.</p>`}</div>
     <div class="card"><h2>Volume des 7 derniers jours</h2><p class="xs mut">Séries dures par muscle (secondaire = ½). Repère des études : ~10-20 séries/semaine pour l'hypertrophie (Schoenfeld 2017, Pelland 2024).</p>
       <table class="vol">${VOLUME_GROUPS.map(g => { const v = vol[g]; const col = v >= 10 ? "var(--grn)" : v >= 6 ? "var(--org)" : "var(--red)";
         return `<tr><td style="width:42%">${g}</td><td><div class="bar"><i style="width:${Math.min(100, v / 20 * 100)}%;background:${col}"></i></div></td><td style="width:40px;text-align:right">${r1(v)}</td></tr>`; }).join("")}</table></div>
@@ -3167,7 +3180,7 @@ function viewCoach() {
 }
 function weekSummary() {
   const days = [...Array(7)].map((_, i) => addDays(todayKey(), -i)).reverse().map(k => { const t = dayTotals(k), d = day(k); return { jour: k, kcal: r0(t.kcal), prot: r0(t.p), gluc: r0(t.c), lip: r0(t.f), fibres: r0(t.fib), poids: d.weight || null, sommeil: d.sleep || null, pas: d.steps || null, humeur: d.mood || null, energie: d.energy || null, stress: d.stress || null, sport: (d.acts || []).map(a => a.type + " " + a.min + "min").join(", ") }; });
-  const ws = workouts().filter(w => !w.live && w.start > Date.now() - 7 * 864e5).map(w => ({ seance: w.name, date: dateKey(new Date(w.start)), exercices: (w.ex || []).map(e => ({ nom: getEx(e.id).name, series: workSets(e).map(s => `${s.w}kg×${s.r}${s.rir != null ? "@RIR" + s.rir : ""}`) })), notes: w.notes || "" }));
+  const ws = workouts().filter(w => !w.live && w.start > Date.now() - 7 * 864e5).map(w => ({ seance: w.name, date: dateKey(new Date(w.start)), exercices: (w.ex || []).map(e => ({ nom: getEx(e.id).name, series: workSets(e).map(s => `${mtOf(e.id) === "wr" ? `${s.w}kg×${s.r}` : fmtSet(s, mtOf(e.id))}${s.rir != null ? "@RIR" + s.rir : ""}`) })), notes: w.notes || "" }));
   const T = targets();
   return { cibles: { kcal: T.kcal, prot: T.p, gluc: T.c, lip: T.f, depense_estimee: T.tdee, source: T.source }, jours: days, seances: ws, volume_7j: weeklyVolume(7), alertes: computeRecos().map(r => r.t) };
 }
@@ -3829,6 +3842,7 @@ function muscleFatigue() {
   const now = Date.now(); const f = {}; Object.keys(MUSCLES).forEach(m => f[m] = 0);
   workouts().forEach(w => { const h = (now - (w.end || w.start)) / 3600000; if (h > 120 || w.live) return; const decay = Math.exp(-h / 30);
     (w.ex || []).forEach(e => { const n = workSets(e).length; if (!n) return; const x = getEx(e.id);
+      if (noMuscleLoad(x)) return; // étirements et cardio : pas de fatigue musculaire (comme le volume, 30/11)
       x.prim.forEach(m => f[m] = (f[m] || 0) + n * decay); x.sec.forEach(m => f[m] = (f[m] || 0) + n * 0.5 * decay); }); });
   const rec = {}; Object.keys(f).forEach(m => rec[m] = Math.max(0, Math.min(1, 1 - f[m] / 6))); return rec; // 1 = récupéré
 }
@@ -4864,6 +4878,8 @@ function exDraft(w, e, i) {
   if (mt === "time") { if (dr.sec === "" || dr.sec == null) dr.sec = lastW?.sec ?? sug.sec ?? gs?.sec ?? 30; return dr; }
   if (mt === "dist") { if (dr.km === "" || dr.km == null) dr.km = lastW?.km ?? gs?.km ?? 1; if (dr.min === "" || dr.min == null) dr.min = r1((lastW?.sec ?? gs?.sec ?? 600) / 60); return dr; }
   // reps toujours pré-remplies : la série précédente, sinon l'objectif du conseil (charge montée → bas de fourchette ; sinon +1 rep vs la dernière fois)
+  // reps seules : la charge ne monte pas, donc au-dessus de la fourchette on continue à +1 rep (relecture du 30/11)
+  if ((dr.r === "" || dr.r == null) && mt === "r") dr.r = lastW?.r ?? (gs ? Math.max(gs.r + 1, lo) : hi);
   if (dr.r === "" || dr.r == null) dr.r = lastW?.r ?? (sug.up ? lo : gs ? Math.min(Math.max(gs.r + 1, lo), hi) : hi);
   return dr;
 }
@@ -4885,8 +4901,10 @@ function exFieldsHTML(i, mt, dr) {
   if (mt === "r") return reps;
   return stepHTML(i, "w", mt === "lest" ? "Lest +kg" : mt === "assist" ? "Aide −kg" : "kg", dr.w, inc) + reps;
 }
-// chrono de la carte (durée) : compteur m:ss, gardé dans S.chrono (survit aux nouveaux dessins), vibration à l'objectif
+// chrono de la carte (durée) : compteur m:ss, gardé dans S.chrono (survit aux nouveaux dessins), vibration à l'objectif.
+// Il suit l'exercice (exId), pas la place de la carte : monter / retirer un exercice ne le déplace pas sur un autre.
 const clockTxt = s => `${Math.floor(s / 60)}:${pad(s % 60)}`;
+function chronoIdx(w) { const c = S.chrono; if (!c || !w || c.wid !== w._id) return -1; return w.ex[c.i]?.id === c.exId ? c.i : w.ex.findIndex(x => x.id === c.exId); }
 function chronoTick() {
   clearInterval(window._chr);
   window._chr = setInterval(() => { const c = S.chrono; if (!c) { clearInterval(window._chr); return; } const el = $(".chronoval"); if (!el) return;
@@ -4909,7 +4927,7 @@ function exCard(w, e, i) {
   const ed = S.editSet && S.editSet.i === i && prev[S.editSet.j] ? S.editSet : null; // série validée en cours de correction
   const dr = ed ? ed.d : exDraft(w, e, i);
   const note = e.note || lastNote(e.id, w._id), gs = lastSets[nW];
-  const ch = !ed && mt === "time" && S.chrono && S.chrono.i === i && S.chrono.wid === w._id ? S.chrono : null; // chrono en marche sur cette carte
+  const ch = !ed && mt === "time" && chronoIdx(w) === i ? S.chrono : null; // chrono en marche sur cette carte
   const dl = isDeload() ? `<div class="reco xs" style="margin:6px 0">🔋 Décharge : environ <b>${Math.max(1, Math.round((program()[w.name]?.sets?.[e.id] || 3) / 2))} série(s)</b> à la charge habituelle, 3-4 reps en réserve.</div>` : "";
   const setTxt = s => mt === "wr" ? `<span class="b">${s.w} kg</span><span class="b">× ${s.r} ` : `<span class="b setm">${esc(fmtSet(s, mt))}</span><span class="b">`;
   const fini = nW ? `<button class="sec small" style="flex:none;padding:8px 12px" data-act="exDone" data-i="${i}" title="Replier l'exercice">Fini</button>` : "";
@@ -5363,9 +5381,10 @@ const ACT = {
   },
   // chrono de la carte (durée) : ▶ lance, « Arrêter et noter » enregistre le temps, « Annuler » n'enregistre rien
   chronoGo: el => { const i = +el.dataset.i, w = liveWorkout(); if (!w) return; const goal = Math.round(parseFloat($(`input[data-input=draft][data-i="${i}"][data-k="sec"]`)?.value)) || 0;
-    if (S.draft[i]) S.draft[i].sec = goal || S.draft[i].sec; S.chrono = { i, wid: w._id, t0: Date.now(), goal, buzzed: false }; render(); chronoTick(); },
-  chronoStop: () => { const c = S.chrono; if (!c) return; S.chrono = null; clearInterval(window._chr); const w = liveWorkout(); if (!w || w._id !== c.wid) { render(); return; }
-    ACT.logSet({ dataset: { i: c.i, sec: Math.max(1, Math.round((Date.now() - c.t0) / 1000)) } }); },
+    if (S.draft[i]) S.draft[i].sec = goal || S.draft[i].sec; S.chrono = { i, exId: w.ex[i]?.id, wid: w._id, t0: Date.now(), goal, buzzed: false }; render(); chronoTick(); },
+  chronoStop: () => { const c = S.chrono; if (!c) return; const w = liveWorkout(), i = chronoIdx(w); S.chrono = null; clearInterval(window._chr);
+    if (i < 0) { toast("Exercice retiré : rien n'est noté"); render(); return; } // l'exercice n'est plus dans la séance
+    ACT.logSet({ dataset: { i, sec: Math.max(1, Math.round((Date.now() - c.t0) / 1000)) } }); },
   chronoCancel: () => { S.chrono = null; clearInterval(window._chr); render(); },
   delSet: el => { S.editSet = null; updW(w => w.ex[+el.dataset.i].sets.splice(+el.dataset.j, 1)); toast("Série supprimée"); },
   lastScope: el => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { lastScope: el.dataset.v })); toast(el.dataset.v === "routine" ? "Dernière fois : même routine" : "Dernière fois : n'importe quelle séance"); },

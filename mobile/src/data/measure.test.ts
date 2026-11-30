@@ -58,3 +58,9 @@ test('pré-remplissage reps seules : +1 rep, sans charge', () => {
   const d = draftM('r', [], [{ w: 0, r: 10 }], [8, 12], 2.5);
   assert.deepEqual([d.w, d.r], [0, 11]);
 });
+
+// relecture finale : reps seules au-dessus de la fourchette = on continue à monter (pas de retour au bas de la fourchette)
+test('pré-remplissage reps seules au-dessus de la fourchette : +1 rep, pas 6', () => {
+  assert.equal(draftM('r', [], [{ w: 0, r: 20 }, { w: 0, r: 18 }], [6, 8], 2.5).r, 21);
+  assert.equal(draftM('r', [], [{ w: 0, r: 5 }], [6, 8], 2.5).r, 6);
+});

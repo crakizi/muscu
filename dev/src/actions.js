@@ -142,9 +142,10 @@ const ACT = {
   },
   // chrono de la carte (durée) : ▶ lance, « Arrêter et noter » enregistre le temps, « Annuler » n'enregistre rien
   chronoGo: el => { const i = +el.dataset.i, w = liveWorkout(); if (!w) return; const goal = Math.round(parseFloat($(`input[data-input=draft][data-i="${i}"][data-k="sec"]`)?.value)) || 0;
-    if (S.draft[i]) S.draft[i].sec = goal || S.draft[i].sec; S.chrono = { i, wid: w._id, t0: Date.now(), goal, buzzed: false }; render(); chronoTick(); },
-  chronoStop: () => { const c = S.chrono; if (!c) return; S.chrono = null; clearInterval(window._chr); const w = liveWorkout(); if (!w || w._id !== c.wid) { render(); return; }
-    ACT.logSet({ dataset: { i: c.i, sec: Math.max(1, Math.round((Date.now() - c.t0) / 1000)) } }); },
+    if (S.draft[i]) S.draft[i].sec = goal || S.draft[i].sec; S.chrono = { i, exId: w.ex[i]?.id, wid: w._id, t0: Date.now(), goal, buzzed: false }; render(); chronoTick(); },
+  chronoStop: () => { const c = S.chrono; if (!c) return; const w = liveWorkout(), i = chronoIdx(w); S.chrono = null; clearInterval(window._chr);
+    if (i < 0) { toast("Exercice retiré : rien n'est noté"); render(); return; } // l'exercice n'est plus dans la séance
+    ACT.logSet({ dataset: { i, sec: Math.max(1, Math.round((Date.now() - c.t0) / 1000)) } }); },
   chronoCancel: () => { S.chrono = null; clearInterval(window._chr); render(); },
   delSet: el => { S.editSet = null; updW(w => w.ex[+el.dataset.i].sets.splice(+el.dataset.j, 1)); toast("Série supprimée"); },
   lastScope: el => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { lastScope: el.dataset.v })); toast(el.dataset.v === "routine" ? "Dernière fois : même routine" : "Dernière fois : n'importe quelle séance"); },

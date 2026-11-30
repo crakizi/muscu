@@ -29,6 +29,8 @@ function fmtSet(s, mt) {
   if (mt === 'r') return mReps(r);
   if (mt === 'lest') return w > 0 ? `+${mKg(w)} × ${r}` : mReps(r);
   if (mt === 'assist') return w > 0 ? `Aide ${mKg(w)} × ${r}` : mReps(r);
+  // série notée avant la 3b avec la carte poids × reps (pas de durée / distance) : on l'affiche telle quelle
+  if ((mt === 'time' && !(mN(s.sec) > 0)) || (mt === 'dist' && !(mN(s.km) > 0))) return w > 0 ? `${mKg(w)} × ${r}` : mReps(r);
   if (mt === 'time') return fmtSec(mN(s.sec));
   if (mt === 'dist') return mN(s.sec) > 0 ? `${mNum(mN(s.km))} km · ${fmtSec(mN(s.sec))}` : `${mNum(mN(s.km))} km`;
   return `${mKg(w)} × ${r}`;
@@ -38,6 +40,7 @@ function fmtShort(s, mt) {
   if (mt === 'r') return mReps(r);
   if (mt === 'lest') return w > 0 ? `+${mNum(w)}×${r}` : mReps(r);
   if (mt === 'assist') return w > 0 ? `−${mNum(w)}×${r}` : mReps(r);
+  if ((mt === 'time' && !(mN(s.sec) > 0)) || (mt === 'dist' && !(mN(s.km) > 0))) return w > 0 ? `${mNum(w)}×${r}` : mReps(r);
   if (mt === 'time') return fmtSec(mN(s.sec));
   if (mt === 'dist') return `${mNum(mN(s.km))} km`;
   return `${mNum(w)}×${r}`;
@@ -58,8 +61,13 @@ function setCmp(cur, prev, mt, bw) {
   if (!prev) return null;
   const sg = (v) => (v > 0 ? 1 : v < 0 ? -1 : 0);
   if (mt === 'r') return sg(mN(cur.r) - mN(prev.r));
-  if (mt === 'time') return sg(mN(cur.sec) - mN(prev.sec));
-  if (mt === 'dist') return mN(cur.km) === mN(prev.km) ? sg(mN(prev.sec) - mN(cur.sec)) : sg(mN(cur.km) - mN(prev.km));
+  // durée / distance : une série sans durée (ou sans km), notée avant la 3b, ne se compare pas ; même distance sans temps = ＝
+  if (mt === 'time') return mN(cur.sec) > 0 && mN(prev.sec) > 0 ? sg(mN(cur.sec) - mN(prev.sec)) : null;
+  if (mt === 'dist') {
+    if (!(mN(cur.km) > 0 && mN(prev.km) > 0)) return null;
+    if (mN(cur.km) !== mN(prev.km)) return sg(mN(cur.km) - mN(prev.km));
+    return mN(cur.sec) > 0 && mN(prev.sec) > 0 ? sg(mN(prev.sec) - mN(cur.sec)) : 0;
+  }
   if (mN(cur.w) === mN(prev.w)) return sg(mN(cur.r) - mN(prev.r));
   const a = setScore(cur, mt, bw), b = setScore(prev, mt, bw);
   if (!(b > 0)) return a > 0 ? 1 : 0;
@@ -90,7 +98,8 @@ function recordNote(v, mt) {
 // last = séries de travail de la dernière fois (plus récente), null la première fois ; rr = fourchette de reps.
 function sugM(mt, last, rr, inc) {
   const [lo, hi] = rr, base = { kind: 'first', w: null, sec: null, km: null, top: 0, lo, hi };
-  const L = (last || []).filter(isWorkSet);
+  // durée / distance : seulement les séries qui ont une durée / des km (pas celles notées en reps avant la 3b)
+  const L = (last || []).filter(s => isWorkSet(s) && (mt === 'time' ? mN(s.sec) > 0 : mt === 'dist' ? mN(s.km) > 0 : true));
   if (!L.length) return base;
   if (mt === 'time') { const b = Math.max(...L.map(s => mN(s.sec))); return { ...base, kind: 'keep', sec: Math.round(b) + 5, top: b }; }
   if (mt === 'dist') {
@@ -126,8 +135,12 @@ function sugPillM(s, mt) {
   }
   if (mt === 'assist') {
     if (s.kind === 'up') return { up: true, goal: (s.w || 0) > 0 ? `▲ Objectif aide ${mKg(s.w || 0)} × ${lo}+` : `▲ Objectif sans aide × ${lo}+`, why: `Toutes tes séries avec ${mKg(top)} d'aide ont atteint ${hi} reps : on enlève un cran d'aide et on repart à ${lo}.` };
-    if (s.kind === 'under') return { up: false, goal: `Objectif aide ${mKg(top)} × ${lo}-${hi}`, why: `En dessous de ${lo} reps la dernière fois : on garde ${mKg(top)} d'aide et on vise ${lo} à ${hi} reps.` };
-    if (s.kind === 'keep') return { up: false, goal: `Objectif aide ${mKg(top)} × ${hi}`, why: `On garde ${mKg(top)} d'aide et on fait +1 rep par série, jusqu'à ${hi} reps partout.` };
+    if (s.kind === 'under') return top > 0
+      ? { up: false, goal: `Objectif aide ${mKg(top)} × ${lo}-${hi}`, why: `En dessous de ${lo} reps la dernière fois : on garde ${mKg(top)} d'aide et on vise ${lo} à ${hi} reps.` }
+      : { up: false, goal: `Objectif sans aide × ${lo}-${hi}`, why: `En dessous de ${lo} reps la dernière fois : on reste sans aide et on vise ${lo} à ${hi} reps.` };
+    if (s.kind === 'keep') return top > 0
+      ? { up: false, goal: `Objectif aide ${mKg(top)} × ${hi}`, why: `On garde ${mKg(top)} d'aide et on fait +1 rep par série, jusqu'à ${hi} reps partout.` }
+      : { up: false, goal: `Objectif sans aide × ${hi}`, why: `On reste sans aide et on fait +1 rep par série, jusqu'à ${hi} reps partout.` };
     return { up: false, goal: `Trouve l'aide pour ${lo}-${hi} reps`, why: 'Première fois : choisis l’aide qui te laisse 1 à 2 reps en réserve. Moins d’aide = plus dur.' };
   }
   // lesté (et poids × reps passé ici par erreur : mêmes phrases, avec « + »)

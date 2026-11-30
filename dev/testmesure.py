@@ -97,6 +97,16 @@ async def engine_part(J, pg):
   s0 = await J("ghostSummary({ id: 'f_Plank', sets: [{ w: 0, r: 0, sec: 50 }] }, exerciseHistory('f_Plank')[0])")
   check("résumé de la séance fantôme en durée", isinstance(s0, str) and "durée" in s0 and "1▲" in s0, s0)
   check("tractions : historique lisible en reps", "reps" in await J("exHistHTML('pull_up')"))
+  # --- relecture finale ---
+  await pg.evaluate("Store.set('w-c', { live: false, name: 'Abdos', start: Date.now() - 3 * 864e5, end: Date.now() - 3 * 864e5 + 3600e3, warm: {}, notes: '', ex: [{ id: 'f_Crunches', sets: [{ w: 0, r: 20, wu: false }, { w: 0, r: 18, wu: false }] }] })")
+  d = await J("(() => { const d = exDraft({ _id: 'x', name: 'Abdos' }, { id: 'f_Crunches', sets: [] }, 99); delete S.draft[99]; return d; })()")
+  check("reps seules au-dessus de la fourchette : pré-rempli à 21 (pas au bas de la fourchette)", isinstance(d, dict) and d.get("r") == 21, d)
+  ws = await J("JSON.stringify(weekSummary().seances)")
+  check("résumé pour le coach IA : « 45 s », pas « 0kg×0 »", isinstance(ws, str) and "45 s" in ws and "0kg×0" not in ws, ws[:200] if isinstance(ws, str) else ws)
+  sid = "f_90_90_Hamstring"; f0 = await J(f"muscleFatigue()['hamstrings']")
+  await pg.evaluate(f"Store.set('w-s', {{ live: false, name: 'Souplesse', start: Date.now() - 3600e3, end: Date.now() - 1800e3, warm: {{}}, notes: '', ex: [{{ id: '{sid}', sets: [{{ w: 0, r: 0, sec: 30 }}, {{ w: 0, r: 0, sec: 30 }}, {{ w: 0, r: 0, sec: 30 }}] }}] }})")
+  check("étirement chronométré : ne fatigue pas le muscle (récupération)", await J("muscleFatigue()['hamstrings']") == f0, (f0, await J("muscleFatigue()['hamstrings']")))
+  await pg.evaluate("Store.del('w-s'); Store.del('w-c')")
 
 async def screen_part(J, pg, errs):
   keys = await J("Object.fromEntries(exVariants('pull_up').map(v => [v.name, v.key]))"); ka = keys.get("Tractions assistées")
@@ -157,6 +167,13 @@ async def screen_part(J, pg, errs):
   await pg.locator("[data-act=logSet][data-i='4']").click(); await pg.wait_for_timeout(300)
   check("rameur : série « 2,5 km · 12:30 »", await sets(4) == ["2,5 km · 12:30"], await sets(4))
   await pg.screenshot(path=SH + "cartes.png", full_page=True)
+  # chrono suivi par exercice (relecture finale) : on le lance sur le gainage, puis on remonte les tractions au-dessus
+  await pg.locator("[data-act=chronoGo][data-i='0']").click(); await pg.wait_for_timeout(200)
+  await pg.evaluate("S.chrono.t0 = Date.now() - 20000; ACT.exUp({ dataset: { i: 1 } })"); await pg.wait_for_timeout(300)
+  check("chrono : il suit le gainage quand il change de place", await card(1).locator(".chronoval").count() == 1 and await card(0).locator(".chronoval").count() == 0)
+  await pg.locator("[data-act=chronoStop]").click(); await pg.wait_for_timeout(300)
+  check("chrono : « Arrêter et noter » note sur le gainage, pas sur les tractions", await J("liveWorkout().ex[1].id") == "f_Plank" and (await sets(1))[-1] == "20 s" and await J("liveWorkout().ex[0].sets.every(s => !s.sec)"), await sets(1))
+  await pg.evaluate("ACT.exUp({ dataset: { i: 1 } })"); await pg.wait_for_timeout(300)
   # --- carte repliée, fiche, détail de séance, Progrès ---
   await J("ACT.exDone({ dataset: { i: 0 } })"); await pg.wait_for_timeout(200)
   check("carte repliée : « 51 s · 44 s »", "51 s · 44 s" in await pg.locator("#app .exdone").first.inner_text())
@@ -172,6 +189,7 @@ async def screen_part(J, pg, errs):
   await pg.evaluate("closeSheet(); S.tab = 'progress'; S.progTab = 'exos'; S.progEx = 'f_Plank'; render()"); await pg.wait_for_timeout(500)
   t = await pg.locator("#app").inner_text()
   check("Progrès : record du gainage « 51 s », pas de « 0 kg »", "51 s" in t and "0 kg × 0" not in t, t[t.find("Records"):t.find("Records") + 200])
+  check("Progrès : légende de la courbe du gainage sans « 1RM » ni « Epley »", "Epley" not in t and "Meilleur temps" in t, t[t.find("Progression"):t.find("Progression") + 250])
   await pg.screenshot(path=SH + "progres.png", full_page=True)
   await pg.evaluate("document.documentElement.dataset.theme = 'dark'; S.tab = 'workout'; render()"); await pg.wait_for_timeout(300)
 
