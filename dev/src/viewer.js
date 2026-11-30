@@ -25,7 +25,7 @@ const post = o => { try { window.ReactNativeWebView && window.ReactNativeWebView
 function viewerShow(p) {
   VIEW.p = Object.assign({}, VIEW.p, p || {});
   document.documentElement.style.background = document.body.style.background = VIEW.p.colors?.bg || (isDark() ? "#262A31" : "#EEEFF1");
-  EX_ANIM.__v = PATTERNS[VIEW.p.pat] ? VIEW.p.pat : "curl"; // le mannequin joue le mouvement demandé
+  EX_ANIM.__v = PATTERNS[VIEW.p.pat] ? VIEW.p.pat : "still"; // le mouvement demandé ; inconnu → immobile, jamais un faux mouvement (30/11)
   const h = $("#v");
   // une nouvelle scène à chaque affichage : couleurs du thème (clair / sombre) à jour
   if (V3.scenes.body) { try { V3.scenes.body.renderer.dispose(); } catch (e) {} V3.scenes.body.renderer.domElement.remove(); delete V3.scenes.body; }

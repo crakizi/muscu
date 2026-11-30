@@ -31,6 +31,18 @@ test('ajoute les 768 exercices dans EX, en français, sans toucher aux nôtres',
   assert.equal(renders, 1); // l'écran se redessine : une séance passée avec un exercice f_ montre son nom français
 });
 
+test('un exercice sans photo dans la base n’a pas d’image (jamais de cadre vide)', () => {
+  const EX: Record<string, any> = {};
+  run(EX);
+  assert.equal(EX.f_Kettlebell_Halo.img, null);
+  assert.equal(EX.f_Barbell_Curl.img, 'Barbell_Curl');
+});
+
+test('une erreur dans le catalogue ne casse pas le reste du pont', () => {
+  const EX = new Proxy({}, { set() { throw new Error('EX en lecture seule'); } });
+  assert.doesNotThrow(() => run(EX as Record<string, any>));
+});
+
 test('ne remplace jamais un exercice déjà présent avec le même id', () => {
   const EX: Record<string, any> = { f_Plank: { id: 'f_Plank', name: 'Déjà là' } };
   run(EX);
@@ -38,5 +50,5 @@ test('ne remplace jamais un exercice déjà présent avec le même id', () => {
 });
 
 test('le code injecté est gardé par typeof EX_LIB (rien à faire si le web publié a déjà le catalogue)', () => {
-  assert.match(exlibInject(data), /^if \(typeof EX_LIB === 'undefined'/);
+  assert.match(exlibInject(data), /^try \{ if \(typeof EX_LIB === 'undefined'/);
 });

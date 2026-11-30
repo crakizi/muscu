@@ -221,12 +221,14 @@ function stalled(exId) {
   const best = h.map(x => Math.max(...x.sets.map(e1rm)));
   return Math.max(best[0], best[1], best[2]) <= best[3] * 1.005;
 }
+// étirements et cardio du catalogue (30/11) : ne comptent ni dans le volume ni dans la récupération musculaire
+const noMuscleLoad = x => !!x && (x.kind === "etirement" || x.kind === "cardio");
 function weeklyVolume(daysBack = 7) {
   const since = Date.now() - daysBack * 864e5; const vol = {}; VOLUME_GROUPS.forEach(g => vol[g] = 0);
   workouts().forEach(w => {
     if (w.start < since) return;
     (w.ex || []).forEach(e => {
-      const n = workSets(e).length; if (!n) return; const x = getEx(e.id);
+      const n = workSets(e).length; if (!n) return; const x = getEx(e.id); if (noMuscleLoad(x)) return;
       const prim = new Set(x.prim.map(m => MUSCLES[m]?.[1]).filter(Boolean));
       const sec = new Set(x.sec.map(m => MUSCLES[m]?.[1]).filter(g => g && !prim.has(g)));
       prim.forEach(g => vol[g] += n); sec.forEach(g => vol[g] += n * 0.5);

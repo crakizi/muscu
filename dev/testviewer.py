@@ -37,6 +37,8 @@ async def run(b, dark):
   check(f"[{m}] le mannequin joue le mouvement", a["t"] == 1)
   for k in range(4):
     await pg.screenshot(path=f"{SH}mannequin_{m}_{k}.png"); await pg.wait_for_timeout(800)
+  v = await pg.evaluate("viewerShow(Object.assign({}, VIEW.p, { pat: 'mouvementInconnu' })), EX_ANIM.__v")
+  check(f"[{m}] mouvement inconnu : mannequin immobile (jamais un faux curl)", v == "still", v)
   check(f"[{m}] aucune erreur JS", not errs, errs[:2])
   await pg.close()
 async def main():

@@ -94,7 +94,7 @@ def slug_var(s):
 
 
 def build(db, prog):
-  """→ (EX_LIB, EX_EN). EX_LIB : [id, nom FR, nom EN, prim, sec, matériel, genre, mesure, synonymes, consignes]."""
+  """→ (EX_LIB, EX_EN). EX_LIB : [id, nom FR, nom EN, prim, sec, matériel, genre, mesure, synonymes, consignes, photo 1/0]."""
   fr = json.load(open(os.path.join(HERE, 'exlib_fr.json'), encoding='utf-8'))
   cp = os.path.join(HERE, 'exlib_cues.json'); cues = json.load(open(cp, encoding='utf-8')) if os.path.exists(cp) else {}
   used = used_photos(prog, set(db))
@@ -110,7 +110,7 @@ def build(db, prog):
     if t is None: missing.append(fid); continue
     name, syn = (t, []) if isinstance(t, str) else (t[0], t[1])
     prim, sec = map_muscles(e)
-    lib.append([fid, name, e['name'], prim, sec, EQ.get(e.get('equipment'), 'autre'), KIND[e['category']], measure_type(e), syn, cues.get(fid, [])])
+    lib.append([fid, name, e['name'], prim, sec, EQ.get(e.get('equipment'), 'autre'), KIND[e['category']], measure_type(e), syn, cues.get(fid, []), 1 if e['images'] else 0])
   if missing: raise SystemExit(f'{len(missing)} noms français manquent dans exlib_fr.json, ex. {missing[:5]}')
   return lib, en
 
@@ -124,7 +124,7 @@ window.exLibLoad = function (rerender) {
     abs: "Abdos", obliques: "Abdos" };
   EX_LIB.forEach(function (a) { var id = "f_" + a[0]; if (EX[id]) return;
     EX[id] = { id: id, name: a[1], en: a[2], cat: a[6] === "etirement" ? "Étirements" : a[6] === "cardio" ? "Cardio" : (G[a[3][0]] || "Jambes"),
-      prim: a[3], sec: a[4], focus: a[3].slice(0, 1), note: "", img: a[0], eq: a[5], kind: a[6], mt: a[7], syn: a[8] || [], cues: a[9] || [], lib: true }; });
+      prim: a[3], sec: a[4], focus: a[3].slice(0, 1), note: "", img: a[10] ? a[0] : null, eq: a[5], kind: a[6], mt: a[7], syn: a[8] || [], cues: a[9] || [], lib: true }; });
   if (rerender && typeof render === "function") try { render(); } catch (e) {}
 };
 exLibLoad();
@@ -137,7 +137,7 @@ def main():
   lib, en = build(db, prog)
   js = ('// Catalogue d\'exercices free-exercise-db (domaine public, github.com/yuhonas/free-exercise-db @f00c92c).\n'
         '// GÉNÉRÉ par dev/tools/exlib.py : ne pas modifier à la main (noms FR : tools/exlib_fr.json, muscles : tools/exlib_muscles.json, consignes : tools/exlib_cues.json).\n'
-        '// Ligne : [id de la base, nom FR, nom EN, muscles principaux, secondaires, matériel, genre, mesure, synonymes, consignes]\n'
+        '// Ligne : [id de la base, nom FR, nom EN, muscles principaux, secondaires, matériel, genre, mesure, synonymes, consignes, photo 1/0]\n'
         'window.EX_LIB = ' + json.dumps(lib, ensure_ascii=False, separators=(',', ':')) + ';\n'
         '// noms anglais des doublons, rangés sur notre exercice ou notre variante (pour la recherche)\n'
         'window.EX_EN = ' + json.dumps(en, ensure_ascii=False, separators=(',', ':')) + ';' + LOADER)

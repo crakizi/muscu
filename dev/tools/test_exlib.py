@@ -58,4 +58,8 @@ for r in lib:
   for c in cues:
     check(isinstance(c, str) and 8 <= len(c) <= 110, f'{r[0]} : consigne de {len(c)} caractères ({c[:40]})')
     check(not EN_WORDS.search(c), f'{r[0]} : consigne en anglais ? ({c})')
+# --- exercices sans photo dans la base (3) : drapeau 0, jamais d'image cassée ---
+nophoto = [r[0] for r in lib if len(r) < 11 or r[10] != 1]
+check(sorted(nophoto) == sorted(i for i in DB if not DB[i]['images'] and i not in used), f'sans photo : {nophoto[:5]}')
+check(len(nophoto) == 3 and all(r[10] == 0 for r in lib if r[0] in nophoto), f'3 exercices sans photo attendus ({nophoto})')
 print(f'test_exlib : {ok} vérifications OK')

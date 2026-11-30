@@ -11,15 +11,16 @@ const LOADER = `window.exLibLoad = function (rerender) {
     abs: "Abdos", obliques: "Abdos" };
   window.EX_LIB.forEach(function (a) { var id = "f_" + a[0]; if (EX[id]) return;
     EX[id] = { id: id, name: a[1], en: a[2], cat: a[6] === "etirement" ? "Étirements" : a[6] === "cardio" ? "Cardio" : (G[a[3][0]] || "Jambes"),
-      prim: a[3], sec: a[4], focus: a[3].slice(0, 1), note: "", img: a[0], eq: a[5], kind: a[6], mt: a[7], syn: a[8] || [], cues: a[9] || [], lib: true }; });
+      prim: a[3], sec: a[4], focus: a[3].slice(0, 1), note: "", img: a[10] ? a[0] : null, eq: a[5], kind: a[6], mt: a[7], syn: a[8] || [], cues: a[9] || [], lib: true }; });
   if (rerender && typeof render === "function") try { render(); } catch (e) {}
 };`;
 
 export function exlibInject(d: ExLibData): string {
-  return `if (typeof EX_LIB === 'undefined' && typeof EX === 'object') {
+  // isolé dans son propre try : une erreur ici ne doit jamais empêcher le reste du pont (écrans natifs) de démarrer
+  return `try { if (typeof EX_LIB === 'undefined' && typeof EX === 'object') {
   window.EX_LIB = ${JSON.stringify(d.lib)};
   window.EX_EN = ${JSON.stringify(d.en)};
   ${LOADER}
   window.exLibLoad(true);
-}`;
+} } catch (e) { try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'log', msg: 'catalogue : ' + e })); } catch (_) {} }`;
 }
