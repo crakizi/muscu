@@ -58,6 +58,7 @@ Ordre des modèles Gemini : 3.8-flash → 3.5-flash → 3.5-flash-lite → flash
 | `style.css` | Design | Section « Design system » en tête (Design), puis sections par domaine à la fin |
 | `phone.js` | Design | Format téléphone sur grand écran (iPhone simulé, cadre `?inphone=1`) ; accroche dans `actions.js` (démarrage) et `platform_pwa.js` (mises à jour) |
 | `accueil.js` (bloc 2, 01/12) | Design / Coordination | Barre Accueil · Nutrition · Séance · Progrès · Explorer (`navTabsHTML`, `tabResolve` appelé par `ACT.tab`), sélecteur « Journal \| Cuisine » (`nutSegHTML`, dernier côté dans `localStorage muscu_nside`), Accueil « Aujourd'hui » (`homeData`, `homeHTML`), Explorer (`viewExplore`), page Amis (`viewAmis`, `amisFeed` : adaptateur pour `friends.js`) ; chargé après `theme.js` |
+| `progrules.js`, `progs.js` (bloc 2, livraison B) | Muscu / Programmes | Règles pures des programmes (prochaine séance, semaine, décharge, reps progressives, jours fixes) ; catalogue `PROG_CAT`, Mes programmes, fiche, Modifier (`viewProgs`, onglet `progs`), onglet Séance (`progSeanceHTML`), résumé pour l'iPhone (`progInfo`), branchements `repRange` / `restDefault` / `isDeload` / `plannedType` / `finishLive` / générateur |
 | `theme.css`, `theme.js` (branche `sec/design-systeme`) | Design | Design system 2 par univers ; inactif sans `?ds=` dans l'adresse ; voir `docs/design-system.md` |
 | `friends.js` (branche `sec/amis`) | Amis | Amis et partage |
 | `programs2.js` (à créer) | Programmes | Programmes cardio, brûle-graisse, camp, abdos |

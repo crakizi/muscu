@@ -22,6 +22,7 @@ export type LiveEx = {
   mt: Mt; bw: number; // type de mesure (livraison 3b) et poids du corps (pour comparer lesté / assisté)
   note?: string; lastNote?: string; // note de cette séance, sinon la dernière note de l'exercice
   bar?: { kind: BarKind; kg: number | null } | null; // exercice à la barre : type et poids de la barre (null = pas réglé)
+  hint?: string; rirOff?: boolean; // bloc 2 : « /4 · dégressive 10-12 » (séance du programme), RIR non noté (réglage du programme)
 };
 export type BarKind = 'barre' | 'ez' | 'smith';
 export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: string; desc: string; id: string | null; img: string | null; current: boolean };
@@ -32,7 +33,8 @@ export type ExSheet = { i: number; live: boolean; id: string; name: string; desc
   custom?: boolean; note?: string; likeName?: string; mt?: Mt };
 // formulaire d'un exercice perso (créer / modifier)
 export type CustomForm = { id?: string; name: string; like: string | null; likeName?: string; eq: string; prim: string[]; sec: string[]; mt: string; note: string };
-export type SeanceVM = { programs: { name: string; n: number }[]; inc: number; live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null } };
+export type ProgInfo = { id: string; name: string; days: number; week: number | null; deload: boolean; next: { name: string; ex: number; min: number | null; rest: number | null } | null; sessions: { name: string; n: number }[] };
+export type SeanceVM = { programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
 export type Energy = { height: number; weight: number; ex1: number; ex2: number };
 
@@ -205,6 +207,8 @@ export const INJECT = `(function(){
     vm: function(){
       var lw = liveWorkout(), P = program(), pr = profile();
       var out = { programs: Object.keys(P).map(function(n){ return { name: n, n: (P[n].ex || []).length }; }), inc: pr.increment || 2.5, live: null };
+      // bloc 2, livraison B : programme actif et prochaine séance dans l'ordre (null avec une app web pas encore mise à jour)
+      out.prog = typeof progInfo === 'function' ? progInfo() : null;
       if (!lw) return out;
       // « Dernière fois » : n'importe quelle séance (défaut) ou même routine (Profil → Séance). Calculé ici pour marcher
       // aussi avec une app web pas encore mise à jour (mêmes règles que core.js : exerciseHistory, lastNote, exDraft).
@@ -228,7 +232,8 @@ export const INJECT = `(function(){
         var drr = lastW ? lastW.r : (sug.up ? rr[0] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);
         return { id: e.id, name: x.name, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, hidden: !!e.hidden, sets: e.sets || [],
           last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
-          sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), best: best, bar: barInfo(e.id), mt: mt, bw: bw };
+          sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), best: best, bar: barInfo(e.id), mt: mt, bw: bw,
+          hint: typeof progSetHint === 'function' ? progSetHint(lw, e.id, ws.length) : '', rirOff: typeof progRirOff === 'function' ? !!progRirOff() : false };
       }) };
       return out;
     },

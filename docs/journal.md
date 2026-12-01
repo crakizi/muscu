@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 01/12/2026 — Bloc 2, livraison B : programmes (branche `sec/mobile`, non publié)
+- **Fait (web ; iPhone : onglet Séance natif, pages programmes web dans l'app)** : catalogue de 4 programmes (à valider), Mes programmes (option 1 sans favoris : actif en haut, autres par dernière utilisation, « Activer », glisser → / ←, 📁 Mes créations, « Supprimer pour de bon… »), fiche (sans graphique du cycle), Modifier le programme (nom, jours, séances ≡ ⊖ ＋, exercices ≡ ⊖ ＋, séries, reps visées, repos, variante, série par série), réglages avancés repliés (RIR, décharge toutes les N semaines, reps fixes / progressives, échauffement auto, jours fixes) ; l'onglet Séance propose la prochaine séance dans l'ordre avec « Changer de séance ».
+- **Données** : `templates` reste le programme actif ; liste dans `program.progs` créée à la première action, avec copie de sécurité `migr2` ; « Mon programme » = ton programme actuel, sans rien perdre (vérifié : séances et exercices identiques après aller-retour).
+- **À valider par Vuthy** : liste du catalogue, valeurs de décharge (moitié des séries, mêmes charges), règle « Progressif » (+2, +1, 0, −1 rep sur 4 semaines).
+- **Tests** : `testprog2.py` 70/70 ; `testaccueil.py` 86/86 (dont 7 corrections de la relecture de A) ; iPhone tsc / eslint propres, simulateur (captures 23*).
+
 ## 01/12/2026 — Bloc 2, livraison A : barre, Accueil « Aujourd'hui », page Amis, Explorer (branche `sec/mobile`, non publié)
 - **Demande de Vuthy** (message du bloc 2, maquettes `accueil-valide` et `accueil-scanner-finir`, décisions du 30/11) ; exécuté sans arrêt entre les livraisons (« passe tout seul à toutes les étapes », 01/12).
 - **Fait (web, et dans l'app iPhone)** :

@@ -6,7 +6,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { act, useSeance } from '@/data/bridge';
+import { act, showWebTab, useSeance } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
 import { Ended } from '@/data/ended';
 import { navOnce } from '@/data/once';
@@ -35,27 +35,58 @@ function Loading({ t, ready }: { t: Tokens; ready: boolean }) {
   return <View style={{ flex: 1 }}><ScreenHeader title="Séance" t={t} /><View style={s.center}><ActivityIndicator /><Text style={[s.muted, { color: t.muted }]}>{ready ? 'Chargement de tes séances…' : 'Ouverture de l’app…'}</Text></View></View>;
 }
 
-// Pas de séance en cours : grandes cartes, une par séance du programme (idée Liftin')
+// Pas de séance en cours (bloc 2, livraison B, maquette programmes écran 1 sans graphique) : le programme actif en haut (un tap = Mes
+// programmes, page web pour l'instant), la PROCHAINE séance dans l'ordre en grand avec « Commencer », « Changer de séance » dessous
+// (les grandes cartes d'avant, idée Liftin'). Avec une app web pas encore mise à jour (pas de programme actif) : les cartes seules.
 function Choose({ t }: { t: Tokens }) {
   const { vm } = useSeance();
+  const [all, setAll] = useState(false);
+  const P = vm!.prog, nx = P?.next;
+  const cards = vm!.programs.map(p => (
+    <View key={p.name} style={[s.prog, { backgroundColor: t.hero }]}>
+      <Text style={[s.progName, { color: t.onHero }]}>{p.name}</Text>
+      {/* « voir les exercices › » : aperçu de la séance sans la commencer (choix A de Vuthy, 29/11) */}
+      {p.n > 0 ? (
+        <Pressable onPress={() => router.push({ pathname: '/apercu', params: { name: p.name } })} hitSlop={8} style={s.progLinkHit}
+          accessibilityRole="button" accessibilityLabel={`${p.n} exercices. Voir les exercices de la séance ${p.name}`}>
+          <Text style={[s.progSub, { color: t.onHero }]}>{p.n} exercice{p.n > 1 ? 's' : ''} · <Text style={s.progLink}>voir les exercices ›</Text></Text>
+        </Pressable>
+      ) : <Text style={[s.progSub, { color: t.onHero }]}>0 exercice</Text>}
+      <Pressable onPress={() => act('start', { name: p.name })} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${p.name}`}>
+        <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Commencer</Text>
+      </Pressable>
+    </View>
+  ));
+  const when = nx?.rest ? `Repos aujourd’hui · prochaine séance ${nx.rest === 1 ? 'demain' : `dans ${nx.rest} jours`}` : 'Prochaine séance';
   return (
     <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0 }]}>
-      <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title="Séance" sub="Choisis ta séance" t={t} /></View>
-      {vm!.programs.map(p => (
-        <View key={p.name} style={[s.prog, { backgroundColor: t.hero }]}>
-          <Text style={[s.progName, { color: t.onHero }]}>{p.name}</Text>
-          {/* « voir les exercices › » : aperçu de la séance sans la commencer (choix A de Vuthy, 29/11) */}
-          {p.n > 0 ? (
-            <Pressable onPress={() => router.push({ pathname: '/apercu', params: { name: p.name } })} hitSlop={8} style={s.progLinkHit}
-              accessibilityRole="button" accessibilityLabel={`${p.n} exercices. Voir les exercices de la séance ${p.name}`}>
-              <Text style={[s.progSub, { color: t.onHero }]}>{p.n} exercice{p.n > 1 ? 's' : ''} · <Text style={s.progLink}>voir les exercices ›</Text></Text>
-            </Pressable>
-          ) : <Text style={[s.progSub, { color: t.onHero }]}>0 exercice</Text>}
-          <Pressable onPress={() => act('start', { name: p.name })} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${p.name}`}>
+      <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title="Séance" sub={P ? undefined : 'Choisis ta séance'} t={t} /></View>
+      {P && (
+        <Pressable onPress={() => { if (navOnce()) showWebTab('progs'); }} style={[s.chip, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Programme actif : ${P.name}. Changer de programme`}>
+          <Text style={[s.chipTxt, { color: t.roles.hero }]}>{P.name}{P.week ? ` · semaine ${P.week}` : ''} ⌄</Text>
+        </Pressable>
+      )}
+      {P && nx && (
+        <View style={[s.prog, { backgroundColor: t.hero }]}>
+          <Text style={[s.sup, { color: t.onHero }]}>{when.toUpperCase()}</Text>
+          <Text style={[s.progName, { color: t.onHero }]}>{nx.name}</Text>
+          <Pressable onPress={() => router.push({ pathname: '/apercu', params: { name: nx.name } })} hitSlop={8} style={s.progLinkHit} accessibilityRole="button" accessibilityLabel={`${nx.ex} exercices. Voir les exercices de la séance ${nx.name}`}>
+            <Text style={[s.progSub, { color: t.onHero }]}>{nx.ex} exercice{nx.ex > 1 ? 's' : ''}{nx.min ? ` · ~${nx.min} min` : ''}{P.week ? ` · semaine ${P.week}` : ''} · <Text style={s.progLink}>voir ›</Text></Text>
+          </Pressable>
+          {P.deload && <Text style={[s.progSub, { color: t.onHero }]}>🔋 Semaine de décharge : environ moitié moins de séries</Text>}
+          <Pressable onPress={() => act('start', { name: nx.name })} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${nx.name}`}>
             <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Commencer</Text>
           </Pressable>
         </View>
-      ))}
+      )}
+      {P && nx ? (
+        <>
+          <Pressable onPress={() => setAll(v => !v)} style={s.more} accessibilityRole="button" accessibilityState={{ expanded: all }}>
+            <Text style={[s.moreTxt, { color: t.accent }]}>Changer de séance {all ? '▴' : '▾'}</Text>
+          </Pressable>
+          {all && cards}
+        </>
+      ) : cards}
     </ScrollView>
   );
 }
@@ -103,6 +134,11 @@ function Live({ t }: { t: Tokens }) {
 }
 
 const s = StyleSheet.create({
+  chip: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingVertical: space[2], paddingHorizontal: space[4] },
+  chipTxt: { fontSize: font.md, fontWeight: '700' },
+  sup: { fontSize: font.xs, fontWeight: '700', letterSpacing: 0.8, opacity: 0.85 },
+  more: { alignSelf: 'center', paddingVertical: space[2] },
+  moreTxt: { fontSize: font.md, fontWeight: '700' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[3] },
   muted: { fontSize: font.sm },
   list: { padding: space[4], gap: space[3] },

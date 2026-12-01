@@ -33,7 +33,7 @@ const SAID: Record<Ghost, string> = { 1: 'mieux que la dernière fois', 0: 'pare
 const VERDICT = { up: 'Tu progresses', down: 'Un peu en dessous', stable: 'Stable' } as const;
 type Vals = { w: number; r: number; sec?: number; km?: number };
 export function ExerciseCard({ ex, i, wid, inc, t, onRecord }: { ex: LiveEx; i: number; wid: string; inc: number; t: Tokens; onRecord: (mt: string) => void }) {
-  const mt = ex.mt ?? 'wr', noRir = mt === 'time' || mt === 'dist';
+  const mt = ex.mt ?? 'wr', noRir = mt === 'time' || mt === 'dist' || !!ex.rirOff; // RIR : réglage du programme (bloc 2)
   // pré-remplissage : poids × reps comme avant (le moteur) ; autres types : même ordre que le web (measure.ts)
   const d0 = mt === 'wr' ? null : draftM(mt, ex.sets, ex.last?.sets ?? null, ex.rr, inc);
   const [w, setW] = useState(d0 ? d0.w : num(ex.draft.w));
@@ -113,7 +113,7 @@ export function ExerciseCard({ ex, i, wid, inc, t, onRecord }: { ex: LiveEx; i: 
   const editN = edit != null ? ex.sets.slice(0, edit + 1).filter(x => !x.wu).length : 0;
   const cue = edit != null
     ? (ex.sets[edit]?.wu ? 'Correction de l’échauffement' : `Correction de la série ${editN}`)
-    : wu ? 'Échauffement' : `Série ${nextN}${prevSame ? ` · la dernière fois ${mt === 'wr' ? `${fmt(prevSame.w)} × ${prevSame.r}` : fmtSet(prevSame, mt)}` : ''}`;
+    : wu ? 'Échauffement' : `Série ${nextN}${ex.hint ?? ''}${prevSame ? ` · la dernière fois ${mt === 'wr' ? `${fmt(prevSame.w)} × ${prevSame.r}` : fmtSet(prevSame, mt)}` : ''}`;
   const cur = vals(); const curTxt = cur ? (mt === 'wr' ? `${fmt(cur.w)} kg × ${cur.r}` : fmtSet(cur as MSet, mt)) : '';
 
   // poids de la barre (EZ, Smith…) : réglé une fois, gardé dans le profil (Smith : pas de valeur par défaut)
