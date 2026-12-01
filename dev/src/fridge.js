@@ -133,6 +133,6 @@ function machineSheet(mid) {
 function gymExSheet(exId) {
   return () => {
     const w = liveWorkout(); if (!w) return ""; const i = (w.ex || []).findIndex(e => e.id === exId && !e.hidden); if (i < 0) return "";
-    return `<div class="row between"><span class="mut sm">${esc(w.name)} · ${fmtDur(Date.now() - w.start)}</span><button class="sec small" data-act="closeSheet">Fermer</button></div>${exCard(w, w.ex[i], i)}`;
+    return `<div class="row between"><span class="mut sm">${esc(w.name)} · ${fmtDur(sxDurMs(w, Date.now()))}</span><button class="sec small" data-act="closeSheet">Fermer</button></div>${exCard(w, w.ex[i], i)}`;
   };
 }

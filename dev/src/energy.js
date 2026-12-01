@@ -53,7 +53,7 @@ function setKcal(exId, w, reps, bodyW, heightCm) {
 function exKcal(exId, sets) { return (sets || []).reduce((t, s) => t + setKcal(exId, s.w, s.r), 0); }
 function workoutKcal(w) { return (w.ex || []).reduce((t, e) => t + exKcal(e.id, e.sets), 0); }
 // dépense brute de la séance = nette + métabolisme de repos pendant la durée
-function workoutKcalGross(w) { const p = profile(); const min = ((w.end || Date.now()) - w.start) / 60000; return workoutKcal(w) + bmr(p, latestWeight()) / 1440 * Math.max(0, min); }
+function workoutKcalGross(w) { const p = profile(); const min = (typeof sxDurMs === "function" ? sxDurMs(w, Date.now()) : (w.end || Date.now()) - w.start) / 60000; /* sans les pauses (bloc 2) */ return workoutKcal(w) + bmr(p, latestWeight()) / 1440 * Math.max(0, min); }
 function energyExplainSheet() {
   const p = profile(); const bw = r1(latestWeight());
   const ex1 = r0(3 * setKcal("squat", 100, 10, 80, 176.5)), ex2 = r0(3 * setKcal("squat", 130, 6, 75, 176.5));

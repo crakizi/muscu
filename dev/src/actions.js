@@ -2,7 +2,7 @@
 function updDay(fn) { const d = clone(day(S.day)); d.entries = d.entries || []; d.acts = d.acts || []; fn(d); saveDay(S.day, d); }
 // champs kg/reps de la carte : la série suivante, ou la série validée qu'on corrige
 const drOf = i => S.editSet && S.editSet.i === i ? S.editSet.d : S.draft[i];
-function updW(fn) { const w = liveWorkout(); if (!w) return; const id = w._id; const o = clone(Store.get(id)); fn(o); Store.set(id, o); }
+function updW(fn) { const w = liveWorkout(); if (!w) return; const id = w._id; const o = clone(Store.get(id)); fn(o); if (o.live) { o.touch = Date.now(); if (typeof devId === "function") o.dev = devId(); } Store.set(id, o); } /* touch / dev : fermeture auto (bloc 2) */
 let _searchRes = [];
 function resetAdd(meal) { S.add = { tab: S.add?.tab || "search", meal: meal || "", q: "", sel: null, g: 100, items: null, busy: false, note: "", img: null, blob: null, scan: null, err: "" }; }
 function aiErr(e) { if (e?.code === "no_key" || e?.code === "offline") return e.message; return e?.code === "not_granted" ? "L'IA n'est pas autorisée ou pas disponible ici (ouvre l'app depuis claude.ai et accepte la demande)." : e?.code === "rate_limited" ? "Trop de demandes à l'IA, réessaie dans une minute." : "Erreur IA : " + (e?.message || e?.code || "inconnue"); }

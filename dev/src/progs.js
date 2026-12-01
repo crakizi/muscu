@@ -82,7 +82,7 @@ function progNext() {
     if (!f.next) name = prNext(names, (workouts().find(w => !w.live && names.includes(w.name)) || {}).name);
     else { name = f.next; if (!f.today) rest = f.inDays; }
   } else name = prNext(names, (workouts().find(w => !w.live && names.includes(w.name)) || {}).name);
-  const ws = workouts().filter(w => !w.live && w.name === name && w.end > w.start && w.end - w.start < 4 * 36e5).slice(0, 5).map(w => w.end - w.start);
+  const ws = workouts().filter(w => !w.live && w.name === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
   const min = ws.length ? Math.max(5, Math.round(ws.reduce((a, b) => a + b, 0) / ws.length / 3e5) * 5) : progEstMin(S_[name]);
   return { name, ex: S_[name].ex.length, min, rest };
 }

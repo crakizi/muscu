@@ -258,7 +258,7 @@ function viewWorkout() {
   const w = liveWorkout(); const mode = S.wMode || "list";
   const spb = typeof spBarHTML === "function" ? spBarHTML() : "";
   const toggle = spb + `<div class="chips" style="margin-bottom:10px"><button class="chip ${mode === "list" ? "on" : ""}" data-act="wMode" data-v="list">Liste</button><button class="chip ${mode === "3d" ? "on" : ""}" data-act="wMode" data-v="3d">Salle 3D</button></div>`;
-  if (mode === "3d") return `${statusBanner()}<div class="row between"><h1>${w ? esc(w.name) : "Salle 3D"}</h1>${w ? `<span class="mut" id="wTimer">${fmtDur(Date.now() - w.start)}</span>` : ""}</div>${toggle}
+  if (mode === "3d") return `${statusBanner()}<div class="row between"><h1>${w ? esc(w.name) : "Salle 3D"}</h1>${w ? `<span class="mut" id="wTimer">${fmtDur(sxDurMs(w, Date.now()))}</span>` : ""}</div>${toggle}
     <div class="${S.gymFull ? "gymfs" : "gymbox"}"><div id="scene3d" style="height:100%;width:100%;overflow:hidden;background:var(--chip)"></div>
       <button class="gymfsbtn" data-act="gymFull" title="${S.gymFull ? "Quitter le plein écran" : "Plein écran"}">${S.gymFull ? "✕ Fermer" : "⛶ Plein écran"}</button>
     <div class="row gymctl" style="gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><span class="xs mut">Noms :</span>${[["auto", "Sans chevauchement"], ["all", "Tous"], ["none", "Aucun"]].map(([k, l]) => `<button class="chip ${(S.gymNames || "auto") === k ? "on" : ""}" data-act="gymNames" data-v="${k}">${l}</button>`).join("")}
@@ -406,7 +406,7 @@ function histSheet(id) {
     // séries, kg soulevés et calories : ici (ils ne sont plus sur la ligne de la liste, Progrès → Séances, 29/11)
     const sets = (w.ex || []).reduce((s, e) => s + workSets(e).length, 0), vol = (w.ex || []).reduce((s, e) => s + workSets(e).reduce((a, x) => a + x.w * x.r, 0), 0);
     return `<div class="row between"><h2>${esc(w.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-      <p class="mut sm">${fmtDay(dateKey(new Date(w.start)))} · ${fmtDurH((w.end || w.start) - w.start)} · ${sets} série${sets > 1 ? "s" : ""} · ${r0(vol)} kg soulevés · ≈ ${r0(workoutKcal(w))} kcal</p>
+      <p class="mut sm">${fmtDay(dateKey(new Date(w.start)))} · ${fmtDurH(w.end ? sxDurMs(w, w.end) : 0)} · ${sets} série${sets > 1 ? "s" : ""} · ${r0(vol)} kg soulevés · ≈ ${r0(workoutKcal(w))} kcal</p>
       ${(w.ex || []).map(e => `<div class="card"><h3>${esc(getEx(e.id).name)}</h3>${(e.sets || []).map(s => `<div class="sm ${s.wu ? "mut" : ""}">${s.wu ? "Échauff. " : ""}${esc(fmtSet(s, mtOf(e.id)))}${s.rir != null && !s.wu ? ` · RIR ${s.rir}` : ""}</div>`).join("")}</div>`).join("")}
       ${w.notes ? `<div class="reco">${esc(w.notes)}</div>` : ""}
       <button class="danger" data-act="delW" data-v="${id}">Supprimer cette séance</button>`;
@@ -448,7 +448,7 @@ const monthLabel = mk => { const [y, m] = mk.split("-").map(Number); return `${M
 // une séance dans la liste : nom, date, durée, séries, records battus ; un tap l'ouvre (comme avant)
 function wRowHTML(h, rec) {
   const sets = (h.ex || []).reduce((s, e) => s + workSets(e).length, 0), n = rec[h._id] || 0;
-  return `<div class="entry" data-act="openHist" data-v="${h._id}"><div><div class="b">${esc(h.name)}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${fmtDurH((h.end || h.start) - h.start)} · ${sets} série${sets > 1 ? "s" : ""}</div></div>
+  return `<div class="entry" data-act="openHist" data-v="${h._id}"><div><div class="b">${esc(h.name)}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${fmtDurH(h.end ? sxDurMs(h, h.end) : 0)} · ${sets} série${sets > 1 ? "s" : ""}</div></div>
     <div class="row" style="gap:8px;flex:none">${n ? `<span class="xs recn">${n} record${n > 1 ? "s" : ""}</span>` : ""}<span class="mut">›</span></div></div>`;
 }
 function sessionsListHTML() {

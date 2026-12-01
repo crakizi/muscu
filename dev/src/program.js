@@ -698,7 +698,7 @@ document.addEventListener("pointerdown", ev => {
 const FIN_SYM = { "+": "add", "−": "rm", "⇄": "swap", "↕": "order" };
 function finishSheet() {
   const w = liveWorkout(); if (!w) return `<h2>Pas de séance en cours</h2><button style="width:100%" data-act="closeSheet">OK</button>`;
-  const r = liveChanges(), n = (w.ex || []).reduce((k, e) => k + workSets(e).length, 0), m = Math.max(1, Math.round((Date.now() - w.start) / 60000));
+  const r = liveChanges(), n = (w.ex || []).reduce((k, e) => k + workSets(e).length, 0), m = Math.max(1, Math.round(sxDurMs(w, Date.now()) / 60000)); /* sans les pauses (bloc 2) */
   const meta = `${m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`} · ${n} série${n > 1 ? "s" : ""} · ≈ ${r0(workoutKcal(w))} kcal`;
   return `<h2 style="margin:0">Terminer la séance ?</h2><div class="xs mut" style="margin-top:2px">${meta}</div>
     ${r ? `<div class="finbox"><div class="fint">Changé aujourd'hui</div>${r.lines.map(l => `<div class="finl"><b class="${FIN_SYM[l.sym] || ""}">${l.sym}</b> ${esc(l.text)}</div>`).join("")}</div>

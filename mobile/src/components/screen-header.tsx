@@ -11,7 +11,7 @@ export function ScreenHeader({ title, sub, t, action, onAction, onSub, onMore }:
     <View style={[s.wrap, { paddingTop: ins.top + space[2] }]}>
       <View style={{ flex: 1 }}>
         <Text style={[s.title, { color: t.text }]} numberOfLines={1} accessibilityRole="header">{title}</Text>
-        {!!sub && (onSub ? <Pressable onPress={onSub} hitSlop={8} accessibilityRole="button" accessibilityHint="Mettre en pause ou corriger la durée"><Text style={[s.sub, { color: t.muted }]}>{sub} ▾</Text></Pressable> : <Text style={[s.sub, { color: t.muted }]}>{sub}</Text>)}
+        {!!sub && (onSub ? <Pressable onPress={onSub} hitSlop={8} accessibilityRole="button" accessibilityLabel={`${sub}. Mettre en pause ou corriger la durée`}><Text style={[s.sub, { color: t.muted }]}>{sub} ▾</Text></Pressable> : <Text style={[s.sub, { color: t.muted }]}>{sub}</Text>)}
       </View>
       {!!action && <Pressable onPress={onAction} hitSlop={10} style={s.btn} accessibilityRole="button"><Text style={[s.action, { color: t.accent }]}>{action}</Text></Pressable>}
       {!!onMore && <Pressable onPress={onMore} hitSlop={10} style={s.btn} accessibilityRole="button" accessibilityLabel="Plus d’options de la séance"><Text style={[s.action, { color: t.accent, fontSize: 22 }]}>⋯</Text></Pressable>}

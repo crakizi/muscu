@@ -211,7 +211,7 @@ async def web_part():
       # Explorer : recherche dans le catalogue ; sombre
       await A("ACT.tab({ dataset: { v: 'explore' } })"); await pg.fill("#xq", "haut"); await pg.wait_for_timeout(200)
       check("Explorer : la recherche trouve « Haut / Bas »", "Haut / Bas" in await txt("#xres"))
-      await A("localStorage.setItem('muscu_theme', 'sombre'); applyTheme(); progActivate('mine'); ACT.tab({ dataset: { v: 'progs' } })"); await pg.wait_for_timeout(200)
+      await A("document.activeElement && document.activeElement.blur(); localStorage.setItem('muscu_theme', 'sombre'); applyTheme(); progActivate('mine'); ACT.tab({ dataset: { v: 'progs' } })"); await pg.wait_for_timeout(200)
       await shot("b2c-mes-programmes-sombre.png")
       await A("ACT.tab({ dataset: { v: 'workout' } })"); await pg.wait_for_timeout(200); await shot("b1b-seance-sombre.png")
       await A("localStorage.setItem('muscu_theme', 'clair'); applyTheme()")

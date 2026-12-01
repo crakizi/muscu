@@ -22,7 +22,7 @@ export type LiveEx = {
   mt: Mt; bw: number; // type de mesure (livraison 3b) et poids du corps (pour comparer lesté / assisté)
   note?: string; lastNote?: string; // note de cette séance, sinon la dernière note de l'exercice
   bar?: { kind: BarKind; kg: number | null } | null; // exercice à la barre : type et poids de la barre (null = pas réglé)
-  hint?: string; rirOff?: boolean; ss?: string | null; ssRest?: boolean; ssNext?: string | null; // supersets (livraison C)
+  dropped?: boolean; swapped?: boolean; hint?: string; rirOff?: boolean; ss?: string | null; ssRest?: boolean; ssNext?: string | null; // supersets (livraison C)
   // bloc 2 : « /4 · dégressive 10-12 » (séance du programme), RIR non noté (réglage du programme)
 };
 export type BarKind = 'barre' | 'ez' | 'smith';
@@ -248,7 +248,7 @@ export const INJECT = `(function(){
           last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
           sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), best: best, bar: barInfo(e.id), mt: mt, bw: bw,
           hint: typeof progSetHint === 'function' ? progSetHint(lw, e.id, ws.length) : '', rirOff: typeof progRirOff === 'function' ? !!progRirOff() : false,
-          ss: e.ss || null, ssRest: typeof sxRestAfter === 'function' ? sxRestAfter(lw.ex, i) : true,
+          dropped: !!e.dropped, swapped: !!e.swapped, ss: e.ss || null, ssRest: typeof sxRestAfter === 'function' ? sxRestAfter(lw.ex, i) : true,
           ssNext: (function(){ var k = typeof sxNextInGroup === 'function' ? sxNextInGroup(lw.ex, i) : null; return k != null ? getEx(lw.ex[k].id).name : null; })() };
       }) };
       return out;
@@ -266,7 +266,7 @@ export const INJECT = `(function(){
       else if (k === 'done') updW(function(w){ w.ex[a.i].done = true; });
       else if (k === 'reopen') updW(function(w){ w.ex[a.i].done = false; });
       else if (k === 'finish') ACT.finishW();
-      else if (k === 'cancel') { if (lw) Store.del(lw._id); }
+      else if (k === 'cancel') { if (lw) { if (typeof carryRestore === 'function') carryRestore(lw); Store.del(lw._id); } } // séries à rattraper rendues (bloc 2)
       else if (k === 'bar') setBarKg(a.kind, a.kg == null ? null : a.kg);
     },
     // appels avec réponse (promesse) : __mb.call(id, nom, [arguments]) → message { type: 'res', id, value | error }
@@ -297,7 +297,7 @@ export const INJECT = `(function(){
       askOff: function(){ if (typeof wAskOff === 'function') wAskOff(); return true; },
       setDur: function(min){ if (typeof wSetDur === 'function') wSetDur(min); return true; },
       note: function(v){ updW(function(o){ o.notes = String(v || ''); }); return true; },
-      today: function(k, v){ if (k === 'rir' || k === 'light') updW(function(o){ o[k] = !!v; }); return true; },
+      todaySet: function(k, v){ if (k === 'rir' || k === 'light') updW(function(o){ o[k] = !!v; }); return true; }, // « today » existe déjà (la date du jour)
       ssLink: function(i, j){ if (typeof ssLinkLive === 'function') ssLinkLive(i, j); return true; },
       ssUnlink: function(i){ if (typeof ssUnlinkLive === 'function') ssUnlinkLive(i); return true; },
       autoUndo: function(id){ return typeof autoReopen === 'function' ? autoReopen(id) : false; },

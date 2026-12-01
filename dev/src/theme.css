@@ -429,3 +429,4 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 :where(html.dark) .pbanner button{background:var(--mus-action-dk);color:var(--mus-on-dk)}
 :where(html.dark) .sstag{color:var(--mus-accent-dk)}
 :where(html.dark) .finopt.on{border-color:var(--mus-accent-dk);background:color-mix(in srgb,var(--mus-accent-dk) 14%,var(--d-card,#1b1e23))}
+.wend{height:96px}

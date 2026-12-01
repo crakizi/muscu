@@ -126,6 +126,7 @@ function Live({ t }: { t: Tokens }) {
   // réglages de cette séance, abandonner (maquette reglages-experts, écran 2) ; « Modifier » reste à côté du titre (pas en double)
   const base = live.durBase ?? live.start, durMs = (live.paused ?? now) - base;
   const ask = !live.paused && live.lastAct && live.askOff !== live.lastAct && now - live.lastAct >= 15 * 60000 ? { since: live.lastAct, min: Math.floor((now - live.lastAct) / 60000) } : live.ask ?? null;
+  const gross = live.kcal ? Math.round(live.kcal.net + live.kcal.bmrMin * Math.max(0, durMs / 60000)) : null; // sans les pauses (bloc 2)
   const pause = () => { Haptics.selectionAsync(); call('pause').catch(() => {}); };
   const resume = () => { Haptics.selectionAsync(); call('resume').catch(() => {}); };
   const fixDur = () => Alert.prompt('Corriger la durée', 'Durée de la séance en minutes (les pauses restent enlevées)', [{ text: 'Annuler', style: 'cancel' },
@@ -135,12 +136,12 @@ function Live({ t }: { t: Tokens }) {
   const note = () => Alert.prompt('Note de séance', 'Sensations, douleurs, machine prise…', [{ text: 'Annuler', style: 'cancel' }, { text: 'Enregistrer', onPress: (v?: string) => { call('note', v ?? '').catch(() => {}); } }], 'plain-text', live.notes ?? '');
   const today = () => ActionSheetIOS.showActionSheetWithOptions({ title: 'Réglages de cette séance', message: 'Pour aujourd’hui seulement',
     options: [`Noter le RIR : ${live.rirToday === false ? 'non' : 'oui'}`, `Séance légère (décharge) : ${live.light ? 'oui' : 'non'}`, 'OK'], cancelButtonIndex: 2 },
-    i => { if (i === 0) call('today', 'rir', live.rirToday === false).catch(() => {}); else if (i === 1) call('today', 'light', !live.light).catch(() => {}); });
+    i => { if (i === 0) call('todaySet', 'rir', live.rirToday === false).catch(() => {}); else if (i === 1) call('todaySet', 'light', !live.light).catch(() => {}); });
   const more = () => ActionSheetIOS.showActionSheetWithOptions({ options: [live.paused ? 'Reprendre la séance' : 'Mettre en pause', 'Note de séance', 'Réglages de cette séance', 'Abandonner la séance', 'Annuler'], destructiveButtonIndex: 3, cancelButtonIndex: 4 },
     i => { if (i === 0) { if (live.paused) resume(); else pause(); } else if (i === 1) note(); else if (i === 2) today(); else if (i === 3) cancel(); });
   // calories de la séance (total seulement, choix de Vuthy le 29/11) : nettes par les séries + avec le métabolisme de repos
   const net = live.kcal ? Math.round(live.kcal.net) : null;
-  const gross = live.kcal ? Math.round(live.kcal.net + live.kcal.bmrMin * Math.max(0, (now - live.start) / 60000)) : null;
+
   return (
     <>
       <ScrollView contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets keyboardDismissMode="interactive" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 110 }]}>

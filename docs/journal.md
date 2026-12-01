@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 01/12/2026 — Bloc 2, livraisons C et D : séance avancée, Réglages muscu (branche `sec/mobile`, non publié)
+- **C (web + iPhone)** : pause (durée « N min ▾ » → Mettre en pause / Corriger la durée ; proposée après 15 min sans série, jamais toute seule ; bandeau « Séance en pause » + Reprendre ; noter une série reprend ; durée finale sans les pauses) ; supersets (lier à un exercice de la séance, repos après le dernier, question de fin) ; séries pas cochées dans « Terminer la séance ? » (marquer faites / retirer / garder pour la prochaine fois) ; menu ⋯ (pause, note de séance, réglages de cette séance, abandonner).
+- **Fermeture automatique à 5 h** : décidée le 29/11 mais jamais codée ; faite maintenant, avec « Annuler » (règle pour une séance en pause à valider).
+- **D (web, réglages utilisés aussi par l'iPhone)** : Profil › Réglages muscu (plus petit disque, unités, échauffement dans les stats, écran allumé, fin du repos = la cloche, fermeture auto).
+- **Corrigé au passage** : « Ressemble à… › Autre… » de l'exercice perso (une ligne coupée par un commentaire depuis la livraison 3a).
+- **Tests** : `testseance2.py` 45/45, `testreglages.py` 13/13, iPhone tsc / eslint propres, disques 4/4, simulateur (captures 24*).
+
 ## 01/12/2026 — Bloc 2, livraison B : programmes (branche `sec/mobile`, non publié)
 - **Fait (web ; iPhone : onglet Séance natif, pages programmes web dans l'app)** : catalogue de 4 programmes (à valider), Mes programmes (option 1 sans favoris : actif en haut, autres par dernière utilisation, « Activer », glisser → / ←, 📁 Mes créations, « Supprimer pour de bon… »), fiche (sans graphique du cycle), Modifier le programme (nom, jours, séances ≡ ⊖ ＋, exercices ≡ ⊖ ＋, séries, reps visées, repos, variante, série par série), réglages avancés repliés (RIR, décharge toutes les N semaines, reps fixes / progressives, échauffement auto, jours fixes) ; l'onglet Séance propose la prochaine séance dans l'ordre avec « Changer de séance ».
 - **Données** : `templates` reste le programme actif ; liste dans `program.progs` créée à la première action, avec copie de sécurité `migr2` ; « Mon programme » = ton programme actuel, sans rien perdre (vérifié : séances et exercices identiques après aller-retour).

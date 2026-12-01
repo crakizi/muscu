@@ -66,7 +66,7 @@ function homeNextSession() {
   if (!names.length) return null;
   const ws = workouts().filter(w => !w.live), last = ws.find(w => names.includes(w.name));
   const name = names[last ? (names.indexOf(last.name) + 1) % names.length : 0];
-  const durs = ws.filter(w => w.name === name && w.end > w.start && w.end - w.start < 4 * 36e5).slice(0, 5).map(w => w.end - w.start);
+  const durs = ws.filter(w => w.name === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
   const min = durs.length ? Math.max(5, Math.round(durs.reduce((a, b) => a + b, 0) / durs.length / 3e5) * 5) : null;
   return { name, ex: P[name].ex.length, min };
 }
@@ -82,10 +82,10 @@ function homeSession(k) {
   const lw = liveWorkout();
   if (lw) {
     const sh = (lw.ex || []).filter(e => !e.hidden), done = sh.filter(e => workSets(e).length).length;
-    return { kind: "live", title: `Séance en cours · ${lw.name}`, sub: `${done}/${sh.length} exercices · ${fmtDurH(Date.now() - lw.start)}`, btn: "Reprendre" };
+    return { kind: "live", title: `Séance en cours · ${lw.name}`, sub: `${done}/${sh.length} exercices · ${lw.paused ? "en pause" : fmtDurH(sxDurMs(lw, Date.now()))}`, btn: "Reprendre" };
   }
   const tw = workouts().find(w => !w.live && dateKey(new Date(w.start)) === k);
-  if (tw) { const n = (tw.ex || []).filter(e => workSets(e).length).length; return { kind: "fait", title: `Séance faite ✓ · ${tw.name}`, sub: `${n} exercice${n > 1 ? "s" : ""}${tw.end > tw.start ? ` · ${fmtDurH(tw.end - tw.start)}` : ""}` }; }
+  if (tw) { const n = (tw.ex || []).filter(e => workSets(e).length).length; return { kind: "fait", title: `Séance faite ✓ · ${tw.name}`, sub: `${n} exercice${n > 1 ? "s" : ""}${tw.end > tw.start ? ` · ${fmtDurH(sxDurMs(tw, tw.end))}` : ""}` }; }
   const nx = homeNextSession(); let type = "muscu";
   try { type = dayTypeInfo(k).type; } catch (e) {}
   if (type === "repos" && !homePlanned(k)) type = "muscu"; // premier lancement, rien de prévu : on propose la prochaine séance

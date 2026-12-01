@@ -37,7 +37,7 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
   const { vm } = useSeance(); const lx = live ? vm?.live?.ex ?? [] : [], me = lx[i];
   const superset = () => {
     if (me?.ss) { call('ssUnlink', i).then(() => router.back()).catch(() => {}); return; }
-    const L = lx.map((e, j) => ({ e, j })).filter(({ e, j }) => j !== i && !e.hidden);
+    const L = lx.map((e, j) => ({ e, j })).filter(({ e, j }) => j !== i && !e.hidden && !e.dropped && !e.swapped);
     if (!L.length) { Alert.alert('Superset', 'Aucun autre exercice dans la séance.'); return; }
     ActionSheetIOS.showActionSheetWithOptions({ title: 'Lier en superset avec…', message: 'On enchaîne les deux ; le repos se lance après le dernier.', options: [...L.map(({ e }) => e.name + (e.ss ? `  (superset ${e.ss})` : '')), 'Annuler'], cancelButtonIndex: L.length },
       k => { if (k < L.length) call('ssLink', i, L[k].j).then(() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); router.back(); }).catch(() => {}); });

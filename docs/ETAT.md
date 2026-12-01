@@ -1,6 +1,6 @@
 # État du projet — source de vérité
 
-_Mis à jour le 01/12/2026 (bloc 2, livraisons A et B). Chaque session met à jour sa ligne et la date à chaque livraison ; la Coordination met à jour le reste à chaque publication._
+_Mis à jour le 01/12/2026 (bloc 2, livraisons A, B, C et D). Chaque session met à jour sa ligne et la date à chaque livraison ; la Coordination met à jour le reste à chaque publication._
 
 ## En ligne (`main`, https://crakizi.github.io/muscu)
 Dernière publication : **30/11/2026, soir** (branche `sec/mobile` : bloc « Exercices » livraisons 4 et 5 ; `main` avant publication : `5311388` ; version `1796075888`). Avant : 30/11 matin (séance améliorée + livraisons 1 à 3b, version `1796063988`). Contenu : V1 à V1.8 + Nutrition lots 1-2, Cuisine lots 1-2, Muscu lot 1 + design system 2 (couleurs par univers, Accueil, barre 5 onglets) + format téléphone sur grand écran (27/11) + 30/11 : série en un geste, variantes et refus, disques, repos par exercice, charge conseillée et reps visées, fiche Exercice / Historique, Progrès à 3 onglets, catalogue de 768 exercices (vignettes hors ligne `exthumbs/`), « Ajouter un exercice », exercice perso, types de mesure et chrono. Détail : `docs/journal.md` et les fiches `docs/domaines/`. + 30/11 soir : « Modifier » la séance en cours (≡ − + OK) et question de fin « Terminer la séance ? » (Terminer et garder / juste aujourd'hui).
@@ -29,7 +29,7 @@ Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26
 | Essai sur l'iPhone de Vuthy (iPhone 11 Pro, Expo Go) | **OK** le 27/11, après connexion au compte Expo (obligatoire sur un vrai iPhone) |
 | Étape 3 : Nutrition en natif | **Faite** (simulateur) : journal du jour (anneaux « restant », jours ‹ ›, type de jour), « Mangé » par repas (toucher = changer la quantité ou supprimer), ajout (récents, recherche dans ta base, Open Food Facts, portions toutes prêtes, repas facultatif), scanner caméra plein écran. Replié dans « Plus » : version complète (IA, micro-nutriments, copier hier, favoris). Reste à tester sur l'iPhone : scanner réel, Open Food Facts |
 | Point 1 de l'analyse du 28/11 : saisir une série en un geste | **Fait** (branche `sec/mobile`, app iPhone + app web ; web **en ligne le 30/11**) : repère « Série 2 · la dernière fois 80 × 8 », tap sur une série = corriger (Enregistrer / Supprimer / Annuler), note d'exercice qui revient, réglage Profil → Séance « Dernière fois = n'importe quelle séance / même routine ». Tests : saisie 12/12, Muscu 14/14, scénarios 76/77 (échec « Copier hier » connu, présent aussi avant), contrastes 0 sous le seuil |
-| Étape 4 : Accueil + barre d'onglets en natif | À faire |
+| Étape 4 : Accueil + barre d'onglets en natif | À faire (le bloc 2 a fait la nouvelle barre et l'Accueil dans l'app web, affichés dans l'app iPhone) |
 
 ### Minuteur de repos (point 2, 29/11) — ✅ fait sur `sec/mobile` — web **en ligne le 30/11**
 Pilule inchangée ; −15 s / +15 s = ce repos seulement ; durée de base par exercice dans la fiche (ligne « Repos », roue 0:30 → 5:00) ; départ gros 2:30 / petits 1:45 / échauffement 1:00 ; gardée dans les données synchronisées (`program.rest`). Anciennes durées copiées à part (`rest-old-…`), pas utilisées (choix de Vuthy).
@@ -123,7 +123,7 @@ Décidé avec Vuthy le 29-30/11 (spec `docs/superpowers/specs/2026-11-30-bloc-ex
 - **Changement visible** : les exercices perso déjà créés (« Créer et ajouter ») avaient un mouvement deviné d'après leur muscle (souvent un curl). Ils ont maintenant le mannequin immobile, jusqu'à « Ressemble à… » (livraison 3).
 - À la publication : copier aussi `dist/exthumbs/` (873 vignettes) avec `index.html`, `sw.js`, `version.json`.
 
-### Bloc 2 (01/12) — navigation, Accueil, programmes, séance avancée — livraisons A ✅ (non publié), B, C, D en cours
+### Bloc 2 (01/12) — navigation, Accueil, programmes, séance avancée — livraisons A, B, C, D ✅ (non publié)
 Demande de Vuthy du 01/12 (message préparé avec le centre de contrôle, maquettes privées) ; « passe tout seul à toutes les étapes », rapport à la fin des 4 livraisons. Plans : `docs/superpowers/plans/2026-12-01-bloc2-*.md`.
 - **Livraison A (barre, Accueil, Amis, Explorer)** — fait sur `sec/mobile` :
   - barre Accueil · Nutrition · Séance · Progrès · Explorer ; Cuisine dans Nutrition (sélecteur « Journal | Cuisine », dernier côté retenu sur l'appareil) ; Scanner : dans « Ajouter » et dans la carte des calories ;
@@ -137,6 +137,9 @@ Demande de Vuthy du 01/12 (message préparé avec le centre de contrôle, maquet
   - onglet Séance (web et natif iPhone) : programme actif en haut, prochaine séance dans l'ordre, « Changer de séance » ;
   - données : `templates` = programme actif (inchangé pour le reste de l'app), `program.progs` / `active` / `migr2` ajoutés à la première action ; « Mon programme » = le programme actuel de Vuthy, sans perte ;
   - iPhone : Mes programmes / fiche / Modifier sont encore des pages web dans l'app.
+- **Livraison C (séance avancée)** — fait sur `sec/mobile` (plan `docs/superpowers/plans/2026-12-01-bloc2-livraisons-C-D.md`) : pause (B + D), « Corriger la durée », supersets, séries pas cochées dans « Terminer la séance ? », menu ⋯ ; **fermeture automatique à 5 h** (décidée le 29/11, jamais codée avant) ; iPhone et web.
+- **Livraison D (Profil › Réglages muscu)** — fait : plus petit disque, unités (kg), échauffement dans les stats, écran allumé, fin du repos (= la cloche), fermeture auto.
+- Rien publié : attend le « publie » de Vuthy.
 
 ### Ce qui manque dans l'écran Séance de l'app iPhone (par rapport à l'app web)
 _Les 7 fonctions sont faites (29/11) ; reps visées, monter / retirer un exercice et la rotation à la main du corps 3D restent dans l'app web._

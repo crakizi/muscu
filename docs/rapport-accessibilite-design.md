@@ -1,8 +1,8 @@
 # Rapport d'accessibilité — design system 2 (aperçu)
 
-_Généré par `dev/testdesign2.py` le 01/12/2026 02:52. Mesures sur la vraie app (données de démo), WCAG 2.2 AA : texte ≥ 4,5:1, éléments graphiques ≥ 3:1._
+_Généré par `dev/testdesign2.py` le 01/12/2026 03:58. Mesures sur la vraie app (données de démo), WCAG 2.2 AA : texte ≥ 4,5:1, éléments graphiques ≥ 3:1._
 
-**Résultat : 2621 vérifications réussies, 0 sous le seuil.**
+**Résultat : 2619 vérifications réussies, 0 sous le seuil.**
 
 ## Pire cas par élément
 
@@ -22,7 +22,6 @@ _Généré par `dev/testdesign2.py` le 01/12/2026 02:52. Mesures sur la vraie ap
 | carte principale : texte | 6.42:1 ✅ | 4.5:1 | cherry/c/light/neutre/fridge |
 | carte principale : texte secondaire | 4.95:1 ✅ | 4.5:1 | cherry/c/dark/neutre/profile |
 | champ de saisie | 6.53:1 ✅ | 4.5:1 | cherry/c/dark/neutre/workout |
-| encadré conseil (carte principale) | 15.36:1 ✅ | 4.5:1 | cherry/a/light/neutre/workout |
 | macro G (pastille) | 3.56:1 ✅ | 3:1 | cherry/b/light/neutre/today |
 | macro L (pastille) | 3.58:1 ✅ | 3:1 | cherry/b/light/neutre/today |
 | macro P (pastille) | 4.28:1 ✅ | 3:1 | cherry/b/light/neutre/today |

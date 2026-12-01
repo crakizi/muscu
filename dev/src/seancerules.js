@@ -18,10 +18,10 @@ function sxAutoClose(w, now, hours) { if (!w || !w.live || !(hours > 0)) return 
 // supersets : on enchaîne les exercices du groupe ; le repos se lance après le DERNIER du groupe (ordre de la séance)
 function sxRestAfter(ex, i) {
   const e = ex[i]; if (!e || !e.ss) return true;
-  const g = ex.map((x, k) => [x, k]).filter(([x]) => x.ss === e.ss && !x.hidden && !x.dropped && !x.swapped);
+  const g = ex.map((x, k) => [x, k]).filter(([x, k]) => x.ss === e.ss && !x.hidden && !x.dropped && !x.swapped && (!x.done || k === i)); // un membre « Fini » ne bloque pas le repos
   return !g.length || g[g.length - 1][1] === i;
 }
-function sxNextInGroup(ex, i) { const e = ex[i]; if (!e || !e.ss) return null; for (let k = i + 1; k < ex.length; k++) if (ex[k].ss === e.ss && !ex[k].hidden) return k; return null; }
+function sxNextInGroup(ex, i) { const e = ex[i]; if (!e || !e.ss) return null; for (let k = i + 1; k < ex.length; k++) { const x = ex[k]; if (x.ss === e.ss && !x.hidden && !x.dropped && !x.swapped && !x.done) return k; } return null; }
 // lier deux exercices : même lettre (celle de l'un d'eux, sinon la première libre)
 function sxLink(ex, i, j) {
   const used = new Set(ex.map(x => x.ss).filter(Boolean)), g = ex[i].ss || ex[j].ss || "ABCDEFGHIJ".split("").find(l => !used.has(l));
@@ -30,7 +30,7 @@ function sxLink(ex, i, j) {
 }
 function sxUnlink(ex, i) { const g = ex[i].ss; delete ex[i].ss; const rest = ex.filter(x => x.ss === g); if (rest.length === 1) delete rest[0].ss; }
 // supersets d'une séance → { exId: lettre } (pour le modèle) et lignes de la question de fin
-function sxMap(ex) { const o = {}; (ex || []).forEach(x => { if (x.ss && !x.hidden && !x.dropped && !x.swapped) o[x.id] = x.ss; }); return o; }
+function sxMap(ex) { const o = {}, n = {}; (ex || []).forEach(x => { if (x.ss && !x.hidden && !x.dropped && !x.swapped) { o[x.id] = x.ss; n[x.ss] = (n[x.ss] || 0) + 1; } }); Object.keys(o).forEach(id => { if (n[o[id]] < 2) delete o[id]; }); return o; }
 function sxGroups(map) { const g = {}; Object.keys(map || {}).forEach(id => { (g[map[id]] = g[map[id]] || []).push(id); }); return Object.values(g).filter(l => l.length > 1).map(l => l.slice().sort().join("+")).sort(); }
 function sxDiff(tplMap, liveMap, nameOf) {
   const a = sxGroups(tplMap), b = sxGroups(liveMap), out = [];

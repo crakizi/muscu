@@ -10,7 +10,7 @@ import { navOnce } from '@/data/once';
 import { Rest } from '@/data/rest';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
 
-type Unchecked = { n: number; items: { i: number; id: string; name: string; miss: number; w: number; r: number }[] };
+type Unchecked = { n: number; items: { i: number; id: string; name: string; miss: number; w: number; r: number; ok?: boolean; txt?: string }[] };
 type Info = { name: string; start: number; sets: number; kcal: number | null; lines: { sym: string; text: string }[] | null; at?: number; dur?: number | null; unchecked?: Unchecked | null };
 type Opt = 'done' | 'rm' | 'keep';
 const dur = (ms: number) => { const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
@@ -42,9 +42,9 @@ export function FinishSeance() {
       {!!info.unchecked && (
         <View style={[s.box, { backgroundColor: t.card }]}>
           <Text style={[s.boxT, { color: t.muted }]}>{info.unchecked.n} SÉRIE{info.unchecked.n > 1 ? 'S' : ''} PAS COCHÉE{info.unchecked.n > 1 ? 'S' : ''}</Text>
-          {info.unchecked.items.map(x => <Text key={x.i} style={[s.line, { color: t.text }]}>{x.name} : {x.miss}</Text>)}
+          {info.unchecked.items.map(x => <Text key={x.i} style={[s.line, { color: t.text }]}>{x.name} : {x.miss}{x.ok ? ` · ${x.txt}` : ' · pas de valeur (non notée si « faites »)'}</Text>)}
           {([['done', 'Les marquer faites', 'avec les valeurs affichées'], ['rm', 'Les retirer', 'la séance garde tes séries faites'], ['keep', 'Les garder pour la prochaine fois', `elles s’ajoutent à ta prochaine séance ${info.name}`]] as [Opt, string, string][]).map(([v, l, d]) => (
-            <Pressable key={v} onPress={() => { Haptics.selectionAsync(); setOpt(v); }} style={[s.opt, { borderColor: opt === v ? t.accent : t.line, backgroundColor: opt === v ? t.page : t.card }]} accessibilityRole="radio" accessibilityState={{ checked: opt === v }}>
+            <Pressable key={v} onPress={() => { Haptics.selectionAsync(); setOpt(v); }} style={[s.opt, { borderColor: opt === v ? t.accent : t.line, backgroundColor: opt === v ? t.page : t.card }]} accessibilityRole="radio" accessibilityState={{ checked: opt === v }} accessibilityLabel={`${l}, ${d}`}>
               <Text style={{ color: t.text, fontWeight: '700' }}>{opt === v ? '◉ ' : '○ '}{l}</Text><Text style={{ color: t.muted, fontSize: 13 }}>{d}</Text>
             </Pressable>
           ))}
