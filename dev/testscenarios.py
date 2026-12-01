@@ -212,7 +212,8 @@ async def main():
       check("objectif du jour mis à jour", post[1] > pre[1] if pre[0]["type"] == "repos" else post[1] == pre[1] if pre[0]["type"] in ("muscu", "sport") else post[1] > pre[1], f"{pre[1]} → {post[1]}")
       await tab("today"); check("pastille « Jour muscu · fait »", "Jour muscu" in await pg.inner_text(".dtpill") and "fait" in await pg.inner_text(".dtpill"))
       # générateur de programme
-      await tab("workout"); await pg.click("button[data-act=genOpen]"); await pg.wait_for_timeout(200); await pg.click("button[data-act=genGo]"); await pg.wait_for_timeout(300)
+      # bloc 2 (01/12) : le générateur est dans Explorer (« Fait pour moi ») et dans Mes programmes (« ＋ »)
+      await tab("explore"); await pg.click(".xcard[data-act=genOpen]"); await pg.wait_for_timeout(200); await pg.click("button[data-act=genGo]"); await pg.wait_for_timeout(300)
       g = await ev("[S.gen.days.length, S.gen.days.flatMap(d=>d.ex.map(e=>e.id))]")
       check("générateur : 3 séances", g[0] == 3)
       check("générateur : exercice refusé absent", "tri_oh_cable" not in g[1])
