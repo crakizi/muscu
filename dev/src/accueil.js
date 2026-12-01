@@ -74,7 +74,7 @@ function homePlanned(k) {
   try {
     const p = profile(); if (Array.isArray(p.weekPlan) && p.weekPlan.some(Boolean)) return true;
     if (day(k).dayType) return true;
-    if (typeof progAdv === "function" && progAdv().fixed) return true;
+    if (typeof progFixedOn === "function" && progFixedOn(progAdv())) return true;
     return guessWeek().includes("muscu");
   } catch (e) { return false; }
 }

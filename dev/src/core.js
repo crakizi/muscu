@@ -136,6 +136,7 @@ const repRange = id => typeof progRangeOf === "function" ? progRangeOf(id, repRa
 const REP_RANGES = [[6, 8], [6, 10], [8, 10], [8, 12], [10, 15], [12, 20]];
 function setRange(exId, lo, hi) {
   lo = Math.round(+lo); hi = Math.round(+hi); if (!(lo >= 1 && hi > lo && hi <= 50)) return repRange(exId);
+  if (typeof progUnwave === "function") [lo, hi] = progUnwave(lo, hi); // « Progressif » : la fourchette affichée est celle de la semaine
   const doc = clone(Store.get("program", {})); doc.ranges = Object.assign({}, doc.ranges, { [exId]: [lo, hi] });
   if (typeof progPatchLive === "function") progPatchLive(doc, "reps", exId, [lo, hi]); // et la séance du programme si elle a sa fourchette
   Store.set("program", doc); return [lo, hi];

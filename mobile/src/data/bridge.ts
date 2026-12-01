@@ -22,7 +22,8 @@ export type LiveEx = {
   mt: Mt; bw: number; // type de mesure (livraison 3b) et poids du corps (pour comparer lesté / assisté)
   note?: string; lastNote?: string; // note de cette séance, sinon la dernière note de l'exercice
   bar?: { kind: BarKind; kg: number | null } | null; // exercice à la barre : type et poids de la barre (null = pas réglé)
-  hint?: string; rirOff?: boolean; // bloc 2 : « /4 · dégressive 10-12 » (séance du programme), RIR non noté (réglage du programme)
+  hint?: string; rirOff?: boolean; ss?: string | null; ssRest?: boolean; ssNext?: string | null; // supersets (livraison C)
+  // bloc 2 : « /4 · dégressive 10-12 » (séance du programme), RIR non noté (réglage du programme)
 };
 export type BarKind = 'barre' | 'ez' | 'smith';
 export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: string; desc: string; id: string | null; img: string | null; current: boolean };
@@ -34,7 +35,9 @@ export type ExSheet = { i: number; live: boolean; id: string; name: string; desc
 // formulaire d'un exercice perso (créer / modifier)
 export type CustomForm = { id?: string; name: string; like: string | null; likeName?: string; eq: string; prim: string[]; sec: string[]; mt: string; note: string };
 export type ProgInfo = { id: string; name: string; days: number; week: number | null; deload: boolean; next: { name: string; ex: number; min: number | null; rest: number | null } | null; sessions: { name: string; n: number }[] };
-export type SeanceVM = { programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null } };
+export type SeanceVM = { programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; autoClosed?: { id: string; name: string; min: number; h: number } | null;
+  live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
+    durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; notes?: string; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
 export type Energy = { height: number; weight: number; ex1: number; ex2: number };
 
@@ -209,6 +212,9 @@ export const INJECT = `(function(){
       var out = { programs: Object.keys(P).map(function(n){ return { name: n, n: (P[n].ex || []).length }; }), inc: pr.increment || 2.5, live: null };
       // bloc 2, livraison B : programme actif et prochaine séance dans l'ordre (null avec une app web pas encore mise à jour)
       out.prog = typeof progInfo === 'function' ? progInfo() : null;
+      // bloc 2, livraison C : séance fermée toute seule (5 h sans série), avec « Annuler »
+      var ac = typeof autoClosedW === 'function' ? autoClosedW() : null;
+      out.autoClosed = ac ? { id: ac._id, name: ac.name, min: Math.round(wDurMs(ac) / 60000), h: autoCloseH() } : null;
       if (!lw) return out;
       // « Dernière fois » : n'importe quelle séance (défaut) ou même routine (Profil → Séance). Calculé ici pour marcher
       // aussi avec une app web pas encore mise à jour (mêmes règles que core.js : exerciseHistory, lastNote, exDraft).
@@ -219,7 +225,13 @@ export const INJECT = `(function(){
         var e = (w.ex || []).find(function(x){ return x.id === exId && x.note; }); if (e) return e.note; } return ''; };
       // calories de la séance (modèle Scott 2014, energy.js) : nettes par les séries + métabolisme de repos par minute
       var kcal = typeof workoutKcal === 'function' ? { net: workoutKcal(lw), bmrMin: bmr(pr, latestWeight()) / 1440 } : null;
-      out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal, ex: lw.ex.map(function(e, i){
+      var now = Date.now(), pz = typeof sxPausedMs === 'function', ask = typeof sxPauseAsk === 'function' ? sxPauseAsk(lw, now, 15) : null;
+      out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal,
+        // durée = (maintenant ou début de la pause) − durBase ; durBase = début + pauses finies + correction
+        durBase: lw.start + (pz ? sxPausedMs(Object.assign({}, lw, { pauses: (lw.pauses || []).filter(function(p){ return p.b; }) }), now) : 0) + (lw.cut || 0),
+        paused: lw.paused || null, ask: ask, notes: lw.notes || '',
+        rirToday: lw.rir != null ? !!lw.rir : (typeof progAdv === 'function' ? progAdv().rir : true), light: lw.light != null ? !!lw.light : (typeof isDeload === 'function' ? isDeload() : false),
+        ex: lw.ex.map(function(e, i){
         var x = getEx(e.id), h = hist(e.id, true), last = h[0], rr = repRange(e.id), sug = suggestion(e.id, lw._id, routine || undefined);
         // pastille « Objectif » : le cas du conseil (une app web pas encore mise à jour ne le donne pas : mêmes règles que suggestion())
         if (!sug.kind) { var top = last ? Math.max.apply(null, last.sets.map(function(s){ return s.w; })) : 0;
@@ -233,7 +245,9 @@ export const INJECT = `(function(){
         return { id: e.id, name: x.name, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, hidden: !!e.hidden, sets: e.sets || [],
           last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
           sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), best: best, bar: barInfo(e.id), mt: mt, bw: bw,
-          hint: typeof progSetHint === 'function' ? progSetHint(lw, e.id, ws.length) : '', rirOff: typeof progRirOff === 'function' ? !!progRirOff() : false };
+          hint: typeof progSetHint === 'function' ? progSetHint(lw, e.id, ws.length) : '', rirOff: typeof progRirOff === 'function' ? !!progRirOff() : false,
+          ss: e.ss || null, ssRest: typeof sxRestAfter === 'function' ? sxRestAfter(lw.ex, i) : true,
+          ssNext: (function(){ var k = typeof sxNextInGroup === 'function' ? sxNextInGroup(lw.ex, i) : null; return k != null ? getEx(lw.ex[k].id).name : null; })() };
       }) };
       return out;
     },
@@ -241,7 +255,7 @@ export const INJECT = `(function(){
     act: function(k, a){
       var lw = liveWorkout();
       if (k === 'start') ACT.startW({ dataset: { v: a.name } });
-      else if (k === 'log') { updW(function(w){ var s = { w: a.w == null ? 0 : a.w, r: a.r == null ? 0 : a.r, rir: a.wu ? null : (a.rir == null ? null : a.rir), wu: !!a.wu, t: Date.now() };
+      else if (k === 'log') { if (typeof wResume === 'function') wResume(); updW(function(w){ var s = { w: a.w == null ? 0 : a.w, r: a.r == null ? 0 : a.r, rir: a.wu ? null : (a.rir == null ? null : a.rir), wu: !!a.wu, t: Date.now() };
           if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; w.ex[a.i].sets.push(s); }); // durée / distance (livraison 3b)
         if (typeof S !== 'undefined' && S.draft) { var d = S.draft[a.i] || (S.draft[a.i] = {}); d.w = a.w; d.r = a.r; if (a.sec != null) d.sec = a.sec; if (a.km != null) d.km = a.km; } }
       else if (k === 'del') updW(function(w){ w.ex[a.i].sets.splice(a.j, 1); });
@@ -272,8 +286,20 @@ export const INJECT = `(function(){
       // « Terminer la séance ? » (livraison 5) : durée, séries, kcal et ce qui a changé ; puis terminer (garder ou non)
       endInfo: function(){ var w = liveWorkout(); if (!w) return null; var r = liveChanges(), n = 0;
         (w.ex || []).forEach(function(e){ (e.sets || []).forEach(function(s){ if (!s.wu) n++; }); });
-        return { name: w.name, start: w.start, sets: n, kcal: typeof workoutKcal === 'function' ? Math.round(workoutKcal(w)) : null, lines: r ? r.lines : null }; },
-      finishLive: function(keep){ return finishLive(!!keep); },
+        return { name: w.name, start: w.start, sets: n, kcal: typeof workoutKcal === 'function' ? Math.round(workoutKcal(w)) : null, lines: r ? r.lines : null,
+          dur: typeof wDurMs === 'function' ? wDurMs(w) : null, unchecked: typeof uncheckedInfo === 'function' ? uncheckedInfo() : null }; },
+      finishLive: function(keep, opt){ return finishLive(!!keep, opt); },
+      // livraison C : pause, durée, proposition de pause, note, réglages de cette séance, supersets, séance fermée toute seule
+      pause: function(since){ return typeof wPauseNow === 'function' ? wPauseNow(since) : false; },
+      resume: function(){ return typeof wResume === 'function' ? wResume() : false; },
+      askOff: function(){ if (typeof wAskOff === 'function') wAskOff(); return true; },
+      setDur: function(min){ if (typeof wSetDur === 'function') wSetDur(min); return true; },
+      note: function(v){ updW(function(o){ o.notes = String(v || ''); }); return true; },
+      today: function(k, v){ if (k === 'rir' || k === 'light') updW(function(o){ o[k] = !!v; }); return true; },
+      ssLink: function(i, j){ if (typeof ssLinkLive === 'function') ssLinkLive(i, j); return true; },
+      ssUnlink: function(i){ if (typeof ssUnlinkLive === 'function') ssUnlinkLive(i); return true; },
+      autoUndo: function(id){ return typeof autoReopen === 'function' ? autoReopen(id) : false; },
+      autoOk: function(id){ if (typeof autoSeen === 'function') autoSeen(id); return true; },
       // explication des calories (mêmes chiffres que energyExplainSheet du web)
       energy: function(){ var p = profile(); return { height: p.height || 0, weight: Math.round(latestWeight() * 10) / 10,
         ex1: Math.round(3 * setKcal('squat', 100, 10, 80, 176.5)), ex2: Math.round(3 * setKcal('squat', 130, 6, 75, 176.5)) }; },

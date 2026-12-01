@@ -385,7 +385,7 @@ function exAddSheet() {
   const { items, stats } = exAddData(), list = exSearch(items, exAddFilter(), stats);
   // « Créer + » (livraison 3a) ; en mode choix (« Ressemble à… → Autre… » du formulaire) : « Exercice proche »
   const head = `<div class="row between"><button class="ghost small" data-act="exAddCancel">Annuler</button>${S.exPickFor ? "" : `<button class="sec small" data-act="exNewOpen">Créer +</button>`}</div>
-    <h2 style="margin:6px 0 0">${S.exPickFor ? "Exercice proche" : "Ajouter un exercice"}</h2>`;
+    <h2 style="margin:6px 0 0">${S.exPickFor === "cx" ? "Exercice proche" : "Ajouter un exercice"}</h2>`;
   if (S.exMusOpen) { const n = exSearch(items, Object.assign(exAddFilter(), { tab: "all" }), stats).length;
     return head + `<h3 style="margin:12px 0 4px">Quel muscle ?</h3><div class="exbody">${exBodySVG(EX_BODY.front, "Face")}${exBodySVG(EX_BODY.back, "Dos")}</div>
       <p class="xs mut c" style="margin:4px 0 8px">Touche un muscle, ou son nom dessous</p>

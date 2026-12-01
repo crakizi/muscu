@@ -14,7 +14,7 @@ function prNext(names, lastName) { if (!names || !names.length) return null; con
 function prWave(r, week, mode) {
   if (mode !== "prog" || !week || !Array.isArray(r)) return r;
   const o = PR_WAVE[(week - 1) % PR_WAVE.length], lo = Math.max(1, r[0] + o);
-  return [lo, Math.max(lo, r[1] + o)];
+  return [lo, Math.max(lo + 1, r[1] + o)]; // toujours une vraie fourchette (au moins 1 rep d'écart)
 }
 // décharge programmée : la dernière semaine de chaque bloc de N semaines (N ≥ 3)
 function prDeloadWeek(week, every) { return !!(week && every >= 3 && week % every === 0); }
