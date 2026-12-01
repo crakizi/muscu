@@ -2,14 +2,15 @@
 // Décidé avec Vuthy (01/12, maquettes pause B + D et reglages-experts écran 2) ; règles pures : seancerules.js. Chargé après progs.js.
 // Données de la séance (rien de supprimé) : pauses [{ a, b }], paused, cut (« Corriger la durée »), askOff (proposition refusée),
 // ex[i].ss (superset), extra { exId: n } (séries à rattraper), rir / light (réglages de cette séance), auto / autoSeen (fermeture à 5 h).
-// Modèle de séance : ss { exId: lettre }. Document programme : carry { séance: { exId: n } } (« Les garder pour la prochaine fois »).
+// Modèle de séance : ss { exId: lettre }. « Les garder pour la prochaine fois » : carryOut { exId: n } dans la séance terminée
+// (jamais dans le document programme : pas de conflit entre appareils ; la séance suivante du même programme les reprend une fois).
 
 // ---------- durée et pause ----------
 const wDurMs = (w, now) => sxDurMs(w, now || Date.now());
 const fmtDurMin = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`; };
 function wPauseNow(since) { const w = liveWorkout(); if (!w || w.paused) return false; updW(o => { const a = Math.min(Date.now(), since || Date.now()); o.pauses = (o.pauses || []).concat([{ a }]); o.paused = a; }); return true; }
 function wResume() { const w = liveWorkout(); if (!w || !w.paused) return false; updW(o => { const p = (o.pauses || []).find(x => !x.b); if (p) p.b = Date.now(); delete o.paused; }); return true; }
-function wAskOff() { updW(o => { o.askOff = sxLastAct(o); }); }
+function wAskOff() { updW(o => { o.askOff = sxActAsk(o); }); }
 // « Corriger la durée » : la durée affichée devient « min » minutes (les pauses restent enlevées)
 function wSetDur(min) { if (!(min >= 0)) return; updW(o => { const now = Date.now(); o.cut = (now - o.start - sxPausedMs(o, now)) - Math.round(min) * 60000; }); }
 // séance oubliée (décision du 29/11, jamais codée avant) : fermée après 5 h sans activité (Profil › Réglages muscu, 0 = jamais),
@@ -23,8 +24,10 @@ function autoCloseCheck() {
   if (!syncOk) return false; // jamais avant d'avoir les dernières séries des autres appareils
   if (w.dev && w.dev !== devId()) return false; // touchée en dernier sur un autre appareil : c'est lui qui la fermera (pas d'écrasement)
   const last = sxAutoClose(w, Date.now(), autoCloseH()); if (last == null) return false;
-  updW(o => { o.live = false; o.end = last; o.auto = Date.now(); o.autoEx = clone(o.ex || []); // la séance telle quelle, pour « Annuler »
-    (o.pauses || []).forEach(p => { if (!p.b) p.b = Math.max(p.a, Math.min(p.a, last)); }); delete o.paused;
+  if (!(w.ex || []).some(e => (e.sets || []).length)) { Store.del(w._id); if (typeof restStop === "function") restStop(); return true; } // sans série : retirée comme « Abandonner »
+  const end = w.paused ? Math.min(last, w.paused) : last; // en pause : arrêtée au début de la pause (la pause reste enlevée)
+  updW(o => { o.live = false; o.end = end; o.auto = Date.now(); o.autoEx = clone(o.ex || []); // la séance telle quelle, pour « Annuler »
+    (o.pauses || []).forEach(p => { if (!p.b) p.b = Math.max(p.a, end); }); delete o.paused;
     o.ex = (o.ex || []).filter(e => (e.sets || []).length); o.ex.forEach(e => { delete e.hidden; }); });
   if (typeof restStop === "function") restStop(); return true;
 }
@@ -42,9 +45,9 @@ Store.on && Store.on(() => { if (!S._acBusy) { S._acBusy = true; try { if (autoC
 
 // ---------- séries prévues, supersets dans le modèle, séries à rattraper ----------
 function sxPlanOf(w) {
-  const t = program()[w.name] || {};
-  return id => { let n = t.plan && t.plan[id] ? t.plan[id].filter(z => z.t !== "w").length : (t.sets && t.sets[id]) || 0;
-    if (n && isDeload()) n = prDeloadSets(n); return n + ((w.extra && w.extra[id]) || 0); };
+  const t = program()[w.name] || {}, inT = id => (t.ex || []).includes(id);
+  return id => { const e = (w.ex || []).find(x => x.id === id && !x.swapped), src = inT(id) ? id : e && e.from && inT(e.from) ? e.from : null;
+    let n = src ? planSets(t, src) : 0; if (n && isDeload()) n = prDeloadSets(n); return n + ((w.extra && w.extra[id]) || 0); };
 }
 function uncheckedInfo() {
   const w = liveWorkout(); if (!w || w.name === "Séance libre") return null;
@@ -61,7 +64,7 @@ function uncheckedInfo() {
   liveChanges = function () {
     const r = lc0.apply(this, arguments), w = liveWorkout(); if (!w || w.name === "Séance libre") return r;
     const t = program()[w.name]; if (!t) return r;
-    const live = sxMap(w.ex), d = sxDiff(t.ss || {}, live, id => getEx(id).name); if (!d.length) return r;
+    const live = sxMap(w.ex), d = sxDiff(sxTplSS(t), live, id => getEx(id).name); if (!d.length) return r;
     const base = r || { changes: [], next: [...new Set(w.ex.filter(e => !e.hidden && !e.dropped && !e.swapped).map(e => e.id))], lines: [] };
     return Object.assign({}, base, { changes: base.changes.concat([{ k: "ss" }]), lines: (base.lines || []).concat(d), ss: live });
   };
@@ -71,9 +74,10 @@ function uncheckedInfo() {
     const w = liveWorkout(); if (!w) return fl0.apply(this, arguments);
     const U = uncheckedInfo();
     if (U && opt === "done") updW(o => U.items.forEach(x => { const e = o.ex[x.i]; if (!e || !x.ok) return; /* sans valeur affichée : pas noté */ for (let k = 0; k < x.miss; k++) e.sets.push({ w: x.w, r: x.r, sec: x.sec || undefined, km: x.km || undefined, rir: null, wu: false, t: Date.now(), filled: true }); }));
-    if (U && opt === "keep") { const doc = clone(Store.get("program", {})), k = carryKey(w.name); doc.carry = doc.carry || {}; const c = doc.carry[k] = Object.assign({}, doc.carry[k]); U.items.forEach(x => { c[x.id] = (c[x.id] || 0) + x.miss; }); Store.set("program", doc); }
+    // seulement les séries du plan de base manquées (celles reprises de la dernière fois ne s'accumulent pas)
+    if (U && opt === "keep") updW(o => { const c = {}; U.items.forEach(x => { const m = x.miss - ((o.extra && o.extra[x.id]) || 0); if (m > 0) c[x.id] = m; }); if (Object.keys(c).length) o.carryOut = c; else delete o.carryOut; });
     const r = keep ? liveChanges() : null;
-    if (r && r.ss) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; doc.templates[w.name] = Object.assign({}, program()[w.name], { ss: r.ss }); Store.set("program", doc); }
+    if (r && r.ss) { S._ssKept = true; const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; doc.templates[w.name] = Object.assign({}, program()[w.name], { ss: r.ss }); Store.set("program", doc); }
     return fl0.call(this, keep);
   };
   // commencer une séance : ses supersets et les séries à rattraper (une seule fois)
@@ -81,21 +85,24 @@ function uncheckedInfo() {
   ACT.startW = function (el) {
     const n = el && el.dataset && el.dataset.v, had = !!liveWorkout(); const r = sw0.apply(this, arguments); const w = liveWorkout();
     if (!had && w && w.name === n) {
-      const t = program()[n] || {}, C0 = Store.get("program", {}).carry || {}, ck = C0[carryKey(n)] ? carryKey(n) : C0[n] ? n : null, carry = ck ? C0[ck] : null;
-      if ((t.ss && Object.keys(t.ss).length) || carry) updW(o => { o.ex.forEach(e => { if (t.ss && t.ss[e.id]) e.ss = t.ss[e.id]; }); if (carry) { o.extra = clone(carry); o.extraKey = ck; } });
-      if (carry) { const doc = clone(Store.get("program", {})); delete doc.carry[ck]; Store.set("program", doc); }
+      const ss = sxTplSS(program()[n] || {}), carry = carryFor(w);
+      if (Object.keys(ss).length || carry) updW(o => { o.ex.forEach(e => { if (ss[e.id]) e.ss = ss[e.id]; }); if (carry) o.extra = carry; });
     }
     return r;
   };
   // une NOUVELLE série notée reprend la séance en pause (pas une correction ni une saisie refusée ; iPhone : act('log'))
   const ls0 = ACT.logSet; ACT.logSet = function () { const n = (w => w ? w.ex.reduce((t, e) => t + (e.sets || []).length, 0) : 0)(liveWorkout()); const r = ls0.apply(this, arguments);
     const w = liveWorkout(); if (w && w.paused && w.ex.reduce((t, e) => t + (e.sets || []).length, 0) > n) wResume(); return r; };
-  // séance abandonnée : les séries à rattraper reviennent pour la prochaine fois
-  const cw0 = ACT.cancelWok; if (typeof cw0 === "function") ACT.cancelWok = function () { carryRestore(liveWorkout()); return cw0.apply(this, arguments); };
+  // séance abandonnée : rien à rendre, la dernière séance terminée garde ses séries à rattraper
 })();
-// séries à rattraper : par programme et par séance (le même nom dans un autre programme ne les prend pas)
-function carryKey(name) { return (typeof progActiveId === "function" ? progActiveId() : "mine") + "::" + name; }
-function carryRestore(w) { if (!w || !w.extra || !w.extraKey) return; const doc = clone(Store.get("program", {})); doc.carry = doc.carry || {}; const c = doc.carry[w.extraKey] = Object.assign({}, doc.carry[w.extraKey]); Object.keys(w.extra).forEach(id => { c[id] = (c[id] || 0) + w.extra[id]; }); Store.set("program", doc); }
+// séries à rattraper : celles de la DERNIÈRE séance terminée du même programme (« ma version » et anciens noms compris) et de la
+// même séance (renommée comprise) ; une séance faite entre-temps les a déjà reprises (rien n'est écrit dans le programme)
+function carryFor(w) {
+  const id = w.prog || progActiveId(), R = (progDocR().progs || {})[id] || {}, ids = [id].concat(R.alias || []);
+  const last = workouts().find(x => !x.live && x._id !== w._id && (x.prog ? ids.includes(x.prog) : id === "mine") && progSesName(R, x.name) === w.name);
+  return last && last.carryOut && Object.keys(last.carryOut).length ? clone(last.carryOut) : null;
+}
+function carryRestore() { return false; } // (ancien report dans le document programme : plus rien à rendre ; gardé pour le pont iPhone)
 // repos après une série : seulement après le dernier exercice du superset (sinon on enchaîne)
 function ssSkipRest(w, i, wu) { if (wu) return false; if (sxRestAfter(w.ex, i)) return false; const k = sxNextInGroup(w.ex, i); toast(`Superset : enchaîne ${k != null ? getEx(w.ex[k].id).name : "l'exercice suivant"}`); return true; }
 function ssLinkLive(i, j) { updW(o => { if (o.ex[i] && o.ex[j]) sxLink(o.ex, i, j); }); }
@@ -104,7 +111,7 @@ function ssUnlinkLive(i) { updW(o => { if (o.ex[i]) sxUnlink(o.ex, i); }); }
 // ---------- écran de séance (web) ----------
 // bandeau en pause, proposition de pause (D), carte en superset ; la durée « 32 min ▾ » ouvre « Mettre en pause / Corriger la durée » (B)
 function sxTopHTML(w) {
-  if (w.paused) return `<div class="pbanner" data-u="muscu"><div class="grow"><b>❙❙ Séance en pause · ${fmtDurMin(Date.now() - w.paused)}</b><div class="xs">le chrono de la séance est arrêté · noter une série reprend toute seule</div></div><button data-act="wResume">Reprendre</button></div>`;
+  if (w.paused) return `<div class="pbanner" data-u="muscu"><div class="grow"><b>❙❙ Séance en pause · <span id="pbMin">${fmtDurMin(Date.now() - w.paused)}</span></b><div class="xs">le chrono de la séance est arrêté · noter une série reprend toute seule</div></div><button data-act="wResume">Reprendre</button></div>`;
   const A = sxPauseAsk(w, Date.now(), 15);
   if (A) return `<div class="card pask"><b>Pas de série depuis ${A.min} min</b><div class="xs mut">On met la séance en pause ?</div>
     <div class="row" style="gap:8px;margin-top:8px"><button class="grow" data-act="wPauseAsk">Pause depuis ${A.min} min</button><button class="sec grow" data-act="wAskNo">Je continue</button></div></div>`;
@@ -132,8 +139,9 @@ function sxTopHTML(w) {
   // minuteur de l'en-tête : durée réelle (pauses enlevées) ; la proposition de pause apparaît toute seule après 15 min
   scheduleTimer = function () {
     clearInterval(window._wt);
-    window._wt = setInterval(() => { const w = liveWorkout(), el = $("#wTimer"); if (!w || !el) return; el.textContent = w.paused ? "en pause" : fmtDurMin(wDurMs(w));
-      if (S.tab === "workout" && S.wMode !== "3d" && !S.sheet && !isEditing() && !!sxPauseAsk(w, Date.now(), 15) !== !!document.querySelector(".pask")) render(); }, 1000);
+    window._wt = setInterval(() => { const w = liveWorkout(), el = $("#wTimer"); if (!w || !el) return; el.textContent = w.paused ? "en pause" : S.wMode === "3d" ? fmtDur(wDurMs(w)) : fmtDurMin(wDurMs(w)); /* Salle 3D : avec les secondes */
+      const pm = $("#pbMin"); if (pm && w.paused) pm.textContent = fmtDurMin(Date.now() - w.paused);
+      if (S.tab === "workout" && S.wMode !== "3d" && !S.sheet && !isEditing() && (!!sxPauseAsk(w, Date.now(), 15) !== !!document.querySelector(".pask") || !!w.paused !== !!document.querySelector(".pbanner"))) render(); }, 1000);
   };
 })();
 function durSheet() {

@@ -258,7 +258,7 @@ function viewWorkout() {
   const w = liveWorkout(); const mode = S.wMode || "list";
   const spb = typeof spBarHTML === "function" ? spBarHTML() : "";
   const toggle = spb + `<div class="chips" style="margin-bottom:10px"><button class="chip ${mode === "list" ? "on" : ""}" data-act="wMode" data-v="list">Liste</button><button class="chip ${mode === "3d" ? "on" : ""}" data-act="wMode" data-v="3d">Salle 3D</button></div>`;
-  if (mode === "3d") return `${statusBanner()}<div class="row between"><h1>${w ? esc(w.name) : "Salle 3D"}</h1>${w ? `<span class="mut" id="wTimer">${fmtDur(sxDurMs(w, Date.now()))}</span>` : ""}</div>${toggle}
+  if (mode === "3d") return `${statusBanner()}<div class="row between"><h1>${w ? esc(w.name) : "Salle 3D"}</h1>${w ? `<span class="mut" id="wTimer">${fmtDur(sxDurMs(w, Date.now()))}</span>` : ""}</div>${toggle}${w && typeof sxTopHTML === "function" ? sxTopHTML(w) : ""}
     <div class="${S.gymFull ? "gymfs" : "gymbox"}"><div id="scene3d" style="height:100%;width:100%;overflow:hidden;background:var(--chip)"></div>
       <button class="gymfsbtn" data-act="gymFull" title="${S.gymFull ? "Quitter le plein écran" : "Plein écran"}">${S.gymFull ? "✕ Fermer" : "⛶ Plein écran"}</button>
     <div class="row gymctl" style="gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><span class="xs mut">Noms :</span>${[["auto", "Sans chevauchement"], ["all", "Tous"], ["none", "Aucun"]].map(([k, l]) => `<button class="chip ${(S.gymNames || "auto") === k ? "on" : ""}" data-act="gymNames" data-v="${k}">${l}</button>`).join("")}
@@ -385,7 +385,7 @@ function exBodySVG(zones, label) {
 function exAddSheet() {
   const { items, stats } = exAddData(), list = exSearch(items, exAddFilter(), stats);
   // « Créer + » (livraison 3a) ; en mode choix (« Ressemble à… → Autre… » du formulaire) : « Exercice proche »
-  const head = `<div class="row between"><button class="ghost small" data-act="exAddCancel">Annuler</button>${S.exPickFor ? "" : `<button class="sec small" data-act="exNewOpen">Créer +</button>`}</div>
+  const head = `<div class="row between"><button class="ghost small" data-act="exAddCancel">Annuler</button>${S.exPickFor && S.exPickFor !== "pedit" ? "" : `<button class="sec small" data-act="exNewOpen">Créer +</button>`}</div>
     <h2 style="margin:6px 0 0">${S.exPickFor === "cx" ? "Exercice proche" : "Ajouter un exercice"}</h2>`;
   if (S.exMusOpen) { const n = exSearch(items, Object.assign(exAddFilter(), { tab: "all" }), stats).length;
     return head + `<h3 style="margin:12px 0 4px">Quel muscle ?</h3><div class="exbody">${exBodySVG(EX_BODY.front, "Face")}${exBodySVG(EX_BODY.back, "Dos")}</div>
@@ -404,7 +404,7 @@ function histSheet(id) {
   return () => {
     const w = Store.get(id); if (!w) return "";
     // séries, kg soulevés et calories : ici (ils ne sont plus sur la ligne de la liste, Progrès → Séances, 29/11)
-    const sets = (w.ex || []).reduce((s, e) => s + workSets(e).length, 0), vol = (w.ex || []).reduce((s, e) => s + workSets(e).reduce((a, x) => a + x.w * x.r, 0), 0);
+    const ss = e => (typeof statSets === "function" ? statSets(e) : workSets(e)); /* échauffement dans les stats (Réglages muscu) */ const sets = (w.ex || []).reduce((s, e) => s + ss(e).length, 0), vol = (w.ex || []).reduce((s, e) => s + ss(e).reduce((a, x) => a + x.w * x.r, 0), 0);
     return `<div class="row between"><h2>${esc(w.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
       <p class="mut sm">${fmtDay(dateKey(new Date(w.start)))} · ${fmtDurH(w.end ? sxDurMs(w, w.end) : 0)} · ${sets} série${sets > 1 ? "s" : ""} · ${r0(vol)} kg soulevés · ≈ ${r0(workoutKcal(w))} kcal</p>
       ${(w.ex || []).map(e => `<div class="card"><h3>${esc(getEx(e.id).name)}</h3>${(e.sets || []).map(s => `<div class="sm ${s.wu ? "mut" : ""}">${s.wu ? "Échauff. " : ""}${esc(fmtSet(s, mtOf(e.id)))}${s.rir != null && !s.wu ? ` · RIR ${s.rir}` : ""}</div>`).join("")}</div>`).join("")}
@@ -434,7 +434,7 @@ function viewProgress() {
   if (!S.progEx || !exIds.includes(S.progEx)) S.progEx = exIds[0] || null;
   const vol = weeklyVolume(7);
   // records : la meilleure série selon le type de mesure (1RM estimé, force avec le poids du corps, reps, temps, km)
-  const bw = bwNow(), recs = exIds.map(id => { const mt = mtOf(id), sc = s => setScore(s, mt, bw), h = exerciseHistory(id); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || sc(s) > sc(b) ? s : b, null); return { id, mt, best }; }).filter(x => x.best);
+  const bw = bwNow(), recs = exIds.map(id => { const mt = mtOf(id), sc = s => setScore(s, mt, bw), h = exerciseHistory(id, undefined, undefined, true); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || sc(s) > sc(b) ? s : b, null); return { id, mt, best }; }).filter(x => x.best);
   return `${head}
     <div class="card"><h2>Progression par exercice</h2>${exIds.length ? `<select data-act="progEx">${exIds.map(id => `<option value="${id}" ${id === S.progEx ? "selected" : ""}>${esc(getEx(id).name)}</option>`).join("")}</select><canvas id="chE" height="180" style="margin-top:8px"></canvas><p class="xs mut">${S.progEx && mtOf(S.progEx) !== "wr" ? `${curveLabel(mtOf(S.progEx))} : ta meilleure série de chaque séance.` : "1RM estimé (formule d'Epley) de ta meilleure série + charge max de chaque séance."}</p>` : `<p class="mut sm">Enregistre des séances pour voir ta progression.</p>`}</div>
     <div class="card"><h2>Volume des 7 derniers jours</h2><p class="xs mut">Séries dures par muscle (secondaire = ½). Repère des études : ~10-20 séries/semaine pour l'hypertrophie (Schoenfeld 2017, Pelland 2024).</p>

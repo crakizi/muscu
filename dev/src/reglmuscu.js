@@ -20,7 +20,7 @@ function viewRegMuscu() {
       <div class="prow-in"><div class="grow"><div class="b sm">Unités</div><div class="xs mut">les livres viendront plus tard</div></div><span class="sm b">kg</span></div>
       <div class="prow-in"><div class="grow"><div class="b sm">Échauffement dans les stats</div><div class="xs mut">compter ou non volume et records</div></div>${tg("wuStats", !!p.wuStats)}</div>
       <div class="prow-in"><div class="grow"><div class="b sm">Écran allumé en séance</div></div>${tg("keepAwake", p.keepAwake !== false)}</div>
-      <div class="prow-in"><div class="grow"><div class="b sm">Fin du repos</div><div class="xs mut">même réglage que la cloche de la pilule de repos</div></div>
+      <div class="prow-in"><div class="grow"><div class="b sm">Fin du repos</div><div class="xs mut">dans l'app iPhone : même réglage que la cloche de la pilule de repos</div></div>
         <div class="segtabs psegs"><button class="${p.restAlert !== "vibr" ? "on" : ""}" data-act="rmAlert" data-v="son">Son + vibr.</button><button class="${p.restAlert === "vibr" ? "on" : ""}" data-act="rmAlert" data-v="vibr">Vibr. seule</button></div></div>
       <div class="prow-in"><div class="grow"><div class="b sm">Fermeture auto</div><div class="xs mut">séance oubliée : fermée après ce temps sans série (« Annuler » au retour)</div></div>
         <select data-input="rmAuto" aria-label="Fermeture automatique" style="width:auto">${[[0, "Jamais"], [3, "3 h"], [5, "5 h"], [8, "8 h"]].map(([v, l]) => `<option value="${v}" ${v === ac ? "selected" : ""}>${l}</option>`).join("")}</select></div>

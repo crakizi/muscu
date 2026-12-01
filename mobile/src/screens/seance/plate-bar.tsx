@@ -4,16 +4,15 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 
 import type { BarKind } from '@/data/bridge';
-import { plateView } from '@/data/plates';
+import { PLATE_DIM, plateView } from '@/data/plates';
 import { font, palette, space, type Tokens } from '@/theme';
 
 export const BAR_LABEL: Record<BarKind, string> = { barre: 'barre', ez: 'barre EZ', smith: 'barre Smith' };
-const DIM: Record<number, [number, number]> = { 25: [14, 56], 20: [13, 52], 15: [11, 46], 10: [9, 40], 5: [8, 32], 2.5: [6, 24], 1.25: [5, 20] };
 const fr = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
 
 function Drawing({ out, t }: { out: number[]; t: Tokens }) {
   const plates: { k: number; x: number; w: number; h: number; heavy: boolean }[] = [];
-  for (let k = 0, x = 37; k < out.length; k++) { const [w, h] = DIM[out[k]]; plates.push({ k, x, w, h, heavy: out[k] >= 15 }); x += w + 2; }
+  for (let k = 0, x = 37; k < out.length; k++) { const [w, h] = PLATE_DIM[out[k]] ?? [3, 14]; plates.push({ k, x, w, h, heavy: out[k] >= 15 }); x += w + 2; }
   const last = plates[plates.length - 1], W = Math.max(120, (last ? last.x + last.w : 37) + 12);
   return (
     <Svg width={W} height={60} viewBox={`0 0 ${W} 60`}>

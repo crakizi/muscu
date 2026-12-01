@@ -27,9 +27,10 @@ export function FinishSeance() {
   const finish = (keep: boolean) => {
     if (busy || !info || !navOnce()) return; // un seul toucher compte
     setBusy(true); Rest.stop(); Chrono.clear();
-    call<boolean>('finishLive', keep, opt).then(() => {
+    call<{ ok: boolean; kcal: number | null } | boolean>('finishLive', keep, opt).then(r => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      Ended.show(endedText(info.kcal, keep && !!info.lines, info.name));
+      const kcal = r && typeof r === 'object' && r.kcal != null ? r.kcal : info.kcal; // après « Marquer faites » : les séries ajoutées comptent
+      Ended.show(endedText(kcal, keep && !!info.lines, info.name));
       if (router.canGoBack()) router.back();
     }).catch(() => setBusy(false));
   };

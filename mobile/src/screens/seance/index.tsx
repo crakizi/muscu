@@ -25,9 +25,7 @@ export function Seance() {
   const live = vm?.live; const ins = useSafeAreaInsets();
   // fin de séance : « Séance enregistrée 💪 · ≈ 120 kcal » quelques secondes, décidée dans la fenêtre « Terminer la séance ? » (livraison 5)
   const ended = useSyncExternalStore(Ended.subscribe, Ended.get, Ended.get);
-  // Réglages muscu (Profil, livraison D) : fin du repos = la cloche ; plus petit disque = calcul des disques
-  useEffect(() => { Rest.onAlertChange = on => { call('setRestAlert', on ? 'son' : 'vibr').catch(() => {}); }; return () => { Rest.onAlertChange = null; }; }, []);
-  useEffect(() => { if (vm?.restAlert) Rest.setAlert(vm.restAlert !== 'vibr'); }, [vm?.restAlert]);
+  // Réglages muscu (Profil, livraison D) : plus petit disque = calcul des disques (la cloche : app/index.tsx, sur tous les onglets)
   setPlateMin(vm?.plateMin);
   return (
     <View style={{ flex: 1, backgroundColor: t.page }}>
@@ -125,20 +123,27 @@ function Live({ t }: { t: Tokens }) {
   // bloc 2, livraison C : durée sans les pauses ; « 32 min ▾ » = pause ou corriger la durée (B, comme Hevy et Fitbod) ; ⋯ = pause, note,
   // réglages de cette séance, abandonner (maquette reglages-experts, écran 2) ; « Modifier » reste à côté du titre (pas en double)
   const base = live.durBase ?? live.start, durMs = (live.paused ?? now) - base;
-  const ask = !live.paused && live.lastAct && live.askOff !== live.lastAct && now - live.lastAct >= 15 * 60000 ? { since: live.lastAct, min: Math.floor((now - live.lastAct) / 60000) } : live.ask ?? null;
+  const ask = !live.paused && live.lastAct && !(live.askOff && live.askOff >= live.lastAct) && now - live.lastAct >= 15 * 60000 ? { since: live.lastAct, min: Math.floor((now - live.lastAct) / 60000) } : live.ask ?? null;
   const gross = live.kcal ? Math.round(live.kcal.net + live.kcal.bmrMin * Math.max(0, durMs / 60000)) : null; // sans les pauses (bloc 2)
   const pause = () => { Haptics.selectionAsync(); call('pause').catch(() => {}); };
   const resume = () => { Haptics.selectionAsync(); call('resume').catch(() => {}); };
   const fixDur = () => Alert.prompt('Corriger la durée', 'Durée de la séance en minutes (les pauses restent enlevées)', [{ text: 'Annuler', style: 'cancel' },
     { text: 'Enregistrer', onPress: (v?: string) => { const m = parseFloat(String(v || '').replace(',', '.')); if (m >= 0) call('setDur', m).catch(() => {}); } }], 'plain-text', String(Math.round(durMs / 60000)), 'number-pad');
-  const durMenu = () => ActionSheetIOS.showActionSheetWithOptions({ title: dur(durMs), options: [live.paused ? 'Reprendre la séance' : 'Mettre en pause', 'Corriger la durée', 'Annuler'], cancelButtonIndex: 2 },
+  const C = vm?.caps ?? {}; // ce que sait faire l'app web en ligne (pas de bouton qui ne ferait rien)
+  const durMenu = !C.pause ? undefined : () => ActionSheetIOS.showActionSheetWithOptions({ title: dur(durMs), options: [live.paused ? 'Reprendre la séance' : 'Mettre en pause', 'Corriger la durée', 'Annuler'], cancelButtonIndex: 2 },
     i => { if (i === 0) { if (live.paused) resume(); else pause(); } else if (i === 1) fixDur(); });
   const note = () => Alert.prompt('Note de séance', 'Sensations, douleurs, machine prise…', [{ text: 'Annuler', style: 'cancel' }, { text: 'Enregistrer', onPress: (v?: string) => { call('note', v ?? '').catch(() => {}); } }], 'plain-text', live.notes ?? '');
   const today = () => ActionSheetIOS.showActionSheetWithOptions({ title: 'Réglages de cette séance', message: 'Pour aujourd’hui seulement',
     options: [`Noter le RIR : ${live.rirToday === false ? 'non' : 'oui'}`, `Séance légère (décharge) : ${live.light ? 'oui' : 'non'}`, 'OK'], cancelButtonIndex: 2 },
     i => { if (i === 0) call('todaySet', 'rir', live.rirToday === false).catch(() => {}); else if (i === 1) call('todaySet', 'light', !live.light).catch(() => {}); });
-  const more = () => ActionSheetIOS.showActionSheetWithOptions({ options: [live.paused ? 'Reprendre la séance' : 'Mettre en pause', 'Note de séance', 'Réglages de cette séance', 'Abandonner la séance', 'Annuler'], destructiveButtonIndex: 3, cancelButtonIndex: 4 },
-    i => { if (i === 0) { if (live.paused) resume(); else pause(); } else if (i === 1) note(); else if (i === 2) today(); else if (i === 3) cancel(); });
+  const more = () => {
+    const items: [string, () => void][] = [];
+    if (C.pause) items.push([live.paused ? 'Reprendre la séance' : 'Mettre en pause', () => { if (live.paused) resume(); else pause(); }]);
+    items.push(['Note de séance', note]);
+    if (C.today) items.push(['Réglages de cette séance', today]);
+    items.push(['Abandonner la séance', cancel]);
+    ActionSheetIOS.showActionSheetWithOptions({ options: [...items.map(x => x[0]), 'Annuler'], destructiveButtonIndex: items.length - 1, cancelButtonIndex: items.length }, i => { if (i < items.length) items[i][1](); });
+  };
   // calories de la séance (total seulement, choix de Vuthy le 29/11) : nettes par les séries + avec le métabolisme de repos
   const net = live.kcal ? Math.round(live.kcal.net) : null;
 

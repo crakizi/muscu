@@ -35,7 +35,7 @@ export type ExSheet = { i: number; live: boolean; id: string; name: string; desc
 // formulaire d'un exercice perso (créer / modifier)
 export type CustomForm = { id?: string; name: string; like: string | null; likeName?: string; eq: string; prim: string[]; sec: string[]; mt: string; note: string };
 export type ProgInfo = { id: string; name: string; days: number; week: number | null; deload: boolean; next: { name: string; ex: number; min: number | null; rest: number | null } | null; sessions: { name: string; n: number }[] };
-export type SeanceVM = { programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr'; plateMin?: number | null; autoClosed?: { id: string; name: string; min: number; h: number } | null;
+export type SeanceVM = { programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean }; plateMin?: number | null; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
     durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
@@ -213,7 +213,10 @@ export const INJECT = `(function(){
       // bloc 2, livraison B : programme actif et prochaine séance dans l'ordre (null avec une app web pas encore mise à jour)
       out.prog = typeof progInfo === 'function' ? progInfo() : null;
       // bloc 2, livraison D : Réglages muscu (Profil) — écran allumé, fin du repos, plus petit disque
-      out.keepAwake = pr.keepAwake !== false; out.restAlert = pr.restAlert || 'son'; out.plateMin = +pr.plateMin || null;
+      // fin du repos : telle qu'enregistrée (null = pas encore choisie : c'est l'iPhone qui garde son réglage et l'envoie)
+      out.keepAwake = pr.keepAwake !== false; out.restAlert = pr.restAlert === 'vibr' || pr.restAlert === 'son' ? pr.restAlert : null; out.plateMin = +pr.plateMin || null;
+      // ce que sait faire l'app web en ligne : pas de bouton qui ne ferait rien avec une version plus ancienne
+      out.caps = { pause: typeof wPauseNow === 'function', today: typeof progRirOff === 'function', ss: typeof ssLinkLive === 'function', unchecked: typeof uncheckedInfo === 'function' };
       // bloc 2, livraison C : séance fermée toute seule (5 h sans série), avec « Annuler »
       var ac = typeof autoClosedW === 'function' ? autoClosedW() : null;
       out.autoClosed = ac ? { id: ac._id, name: ac.name, min: Math.round(wDurMs(ac) / 60000), h: autoCloseH() } : null;
@@ -231,7 +234,7 @@ export const INJECT = `(function(){
       out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal,
         // durée = (maintenant ou début de la pause) − durBase ; durBase = début + pauses finies + correction
         durBase: lw.start + (pz ? sxPausedMs(Object.assign({}, lw, { pauses: (lw.pauses || []).filter(function(p){ return p.b; }) }), now) : 0) + (lw.cut || 0),
-        paused: lw.paused || null, ask: ask, notes: lw.notes || '', lastAct: typeof sxLastAct === 'function' ? sxLastAct(lw) : null, askOff: lw.askOff || null,
+        paused: lw.paused || null, ask: ask, notes: lw.notes || '', lastAct: typeof sxActAsk === 'function' ? sxActAsk(lw) : null, /* séries et reprises seulement (pas une note) */ askOff: lw.askOff || null,
         rirToday: lw.rir != null ? !!lw.rir : (typeof progAdv === 'function' ? progAdv().rir : true), light: lw.light != null ? !!lw.light : (typeof isDeload === 'function' ? isDeload() : false),
         ex: lw.ex.map(function(e, i){
         var x = getEx(e.id), h = hist(e.id, true), last = h[0], rr = repRange(e.id), sug = suggestion(e.id, lw._id, routine || undefined);
@@ -266,7 +269,7 @@ export const INJECT = `(function(){
       else if (k === 'done') updW(function(w){ w.ex[a.i].done = true; });
       else if (k === 'reopen') updW(function(w){ w.ex[a.i].done = false; });
       else if (k === 'finish') ACT.finishW();
-      else if (k === 'cancel') { if (lw) { if (typeof carryRestore === 'function') carryRestore(lw); Store.del(lw._id); } } // séries à rattraper rendues (bloc 2)
+      else if (k === 'cancel') { if (lw) Store.del(lw._id); } // séries à rattraper : la dernière séance terminée les garde (bloc 2)
       else if (k === 'bar') setBarKg(a.kind, a.kg == null ? null : a.kg);
     },
     // appels avec réponse (promesse) : __mb.call(id, nom, [arguments]) → message { type: 'res', id, value | error }
@@ -290,7 +293,8 @@ export const INJECT = `(function(){
         (w.ex || []).forEach(function(e){ (e.sets || []).forEach(function(s){ if (!s.wu) n++; }); });
         return { name: w.name, start: w.start, sets: n, kcal: typeof workoutKcal === 'function' ? Math.round(workoutKcal(w)) : null, lines: r ? r.lines : null,
           dur: typeof wDurMs === 'function' ? wDurMs(w) : null, unchecked: typeof uncheckedInfo === 'function' ? uncheckedInfo() : null }; },
-      finishLive: function(keep, opt){ return finishLive(!!keep, opt); },
+      finishLive: function(keep, opt){ var w0 = liveWorkout(), id = w0 && w0._id, ok = finishLive(!!keep, opt), f = id ? Store.get(id) : null; // kcal après « Marquer faites »
+        return { ok: !!ok, kcal: f && typeof workoutKcal === 'function' ? Math.round(workoutKcal(f)) : null }; },
       // livraison C : pause, durée, proposition de pause, note, réglages de cette séance, supersets, séance fermée toute seule
       pause: function(since){ return typeof wPauseNow === 'function' ? wPauseNow(since) : false; },
       resume: function(){ return typeof wResume === 'function' ? wResume() : false; },
@@ -303,6 +307,7 @@ export const INJECT = `(function(){
       autoUndo: function(id){ return typeof autoReopen === 'function' ? autoReopen(id) : false; },
       autoOk: function(id){ if (typeof autoSeen === 'function') autoSeen(id); return true; },
       // la cloche de la pilule de repos et Profil › Réglages muscu : le même réglage (livraison D)
+      restAlertGet: function(){ var v = (Store.get('profile', {}) || {}).restAlert; return v === 'vibr' || v === 'son' ? v : null; },
       setRestAlert: function(v){ Store.set('profile', Object.assign(clone(Store.get('profile', {}) || {}), { restAlert: v === 'vibr' ? 'vibr' : 'son' })); return true; },
       // explication des calories (mêmes chiffres que energyExplainSheet du web)
       energy: function(){ var p = profile(); return { height: p.height || 0, weight: Math.round(latestWeight() * 10) / 10,

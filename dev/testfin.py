@@ -112,10 +112,11 @@ async def engine_part(J, fresh):
 
 async def screen_part(J, pg, fresh):
   async def tab(): await J("(S.tab = 'workout', render(), 0)"); await pg.wait_for_timeout(200)
-  # sans changement : « Terminer la séance » finit tout de suite, comme avant
-  await fresh(); await tab(); await J(LOG(0, 1)); nb = await J("workouts().length")
+  # sans changement : « Terminer la séance » finit tout de suite, comme avant (bloc 2 : toutes les séries prévues faites,
+  # sinon la fenêtre propose les séries pas cochées — prévues = réglées, sinon celles de la dernière fois, sinon 3)
+  await fresh(); await tab(); await J("updW(w => w.ex.forEach(e => { const n = planSets(program()[w.name], e.id); for (let k = 0; k < n; k++) e.sets.push({ w: 10, r: 8, rir: 1, wu: false, t: Date.now() }); }))"); nb = await J("workouts().length")
   await pg.click("#app [data-act=finishAsk] >> nth=-1"); await pg.wait_for_timeout(300)
-  check("sans changement : fin immédiate, pas de fenêtre", await J("!!liveWorkout()") is False and await J("S.sheet") is None and await J("workouts().length") == nb)
+  check("sans changement ni série pas cochée : fin immédiate, pas de fenêtre", await J("!!liveWorkout()") is False and await J("S.sheet") is None and await J("workouts().length") == nb)
   # avec des changements : une seule fenêtre (maquette B)
   await fresh(); await tab(); await J("addExToLive('f_Plank')"); await J(LOG(0, 2)); k1 = await J(VAR(1)); await J(f"takeVar(1, '{k1}', false)")
   tpl = await J("program()['Bras'].ex.slice()")

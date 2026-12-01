@@ -139,6 +139,7 @@ Demande de Vuthy du 01/12 (message préparé avec le centre de contrôle, maquet
   - iPhone : Mes programmes / fiche / Modifier sont encore des pages web dans l'app.
 - **Livraison C (séance avancée)** — fait sur `sec/mobile` (plan `docs/superpowers/plans/2026-12-01-bloc2-livraisons-C-D.md`) : pause (B + D), « Corriger la durée », supersets, séries pas cochées dans « Terminer la séance ? », menu ⋯ ; **fermeture automatique à 5 h** (décidée le 29/11, jamais codée avant) ; iPhone et web.
 - **Livraison D (Profil › Réglages muscu)** — fait : plus petit disque, unités (kg), échauffement dans les stats, écran allumé, fin du repos (= la cloche), fermeture auto.
+- **Relecture complète des 4 livraisons (01/12)** : 40 défauts confirmés (1 grave : disques de 0,5 / 1 kg qui faisaient planter la séance) ; tous reproduits dans `dev/testbloc2fix.py` puis corrigés. Changement de données : « Les garder pour la prochaine fois » est gardé dans la séance terminée (`carryOut`), plus dans le document programme. Reste noté (petit) : « Repos » sur l'Accueil suit les jours d'entraînement du profil, pas le programme (sauf jours fixes).
 - Rien publié : attend le « publie » de Vuthy.
 
 ### Ce qui manque dans l'écran Séance de l'app iPhone (par rapport à l'app web)

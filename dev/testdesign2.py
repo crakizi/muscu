@@ -40,7 +40,7 @@ MEASURE = r"""() => {
   txt("onglet inactif (barre du bas)", q("nav.tabs button:not(.on)"), 4.5);
   // Accueil du bloc 2 (01/12) : carte des calories, ligne séance, chiffres
   { const c = q(".hcal"); if (c) { txt("Accueil : kcal restantes", c.querySelector(".hcal-big"), 4.5); txt("Accueil : texte de la carte", c.querySelector(".hcal-sub"), 4.5); gfx("Accueil : bouton scanner (forme)", c.querySelector(".hcal-scan svg path"), "stroke", 3); } }
-  txt("Accueil : bouton Commencer", q(".hsea button"), 4.5); txt("Accueil : ligne secondaire", q(".hrow-s"), 4.5); txt("Accueil : lien Recettes", q(".hfin .hlink"), 4.5);
+  txt("Accueil : bouton Commencer", q(".hsea button"), 4.5); txt("Accueil : ligne secondaire", q(".hmrow-s"), 4.5); txt("Accueil : lien Recettes", q(".hfin .hlink"), 4.5);
   txt("Accueil : chiffre", q(".hnum-v"), 4.5); txt("Accueil : libellé de chiffre", q(".hnum-l"), 4.5);
   txt("Explorer : carte", q(".xcard b"), 4.5); txt("Amis : étiquette", q(".amtag"), 4.5);
   const hero = q(".ds-hero"); if (hero) { txt("carte principale : texte", hero.querySelector(".big, .b, h2, h3, .dsh-v") || hero, 4.5); txt("carte principale : texte secondaire", hero.querySelector(".mut"), 4.5); }

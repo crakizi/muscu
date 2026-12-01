@@ -329,8 +329,8 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 .hcal-next{margin-top:var(--sp-3,12px);background:color-mix(in srgb,#fff 12%,transparent);border-radius:var(--r-md,14px);padding:8px 8px 8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:var(--fs-sm,13px)}
 .hcal-next button{background:none;color:#fff;padding:6px 6px;font-weight:600;white-space:nowrap;font-size:var(--fs-sm,13px)}
 /* lignes (séance, à finir vite) : bord de la couleur de l'univers */
-.hrow{display:flex;align-items:center;gap:var(--sp-3,12px);background:var(--card);border-radius:var(--r-md,14px);padding:12px 12px 12px 14px;margin-bottom:var(--sp-3,12px);border-left:5px solid var(--u-hero,#6B2737);box-shadow:var(--elev-1,none);cursor:pointer}
-.hrow-t{font-weight:600}.hrow-s{font-size:var(--fs-sm,13px);color:var(--mut);margin-top:1px}
+.hmrow{display:flex;align-items:center;gap:var(--sp-3,12px);background:var(--card);border-radius:var(--r-md,14px);padding:12px 12px 12px 14px;margin-bottom:var(--sp-3,12px);border-left:5px solid var(--u-hero,#6B2737);box-shadow:var(--elev-1,none);cursor:pointer}
+.hmrow-t{font-weight:600}.hmrow-s{font-size:var(--fs-sm,13px);color:var(--mut);margin-top:1px}
 .hsea button{background:var(--u-hero,#6B2737);color:#fff;border-radius:var(--r-pill,999px);padding:9px 16px;font-weight:700;white-space:nowrap}
 .hlink{background:none;color:var(--u-hero,var(--acc));font-weight:700;padding:6px 4px;white-space:nowrap}
 /* 3 chiffres */
@@ -360,7 +360,7 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 :where(html.dark) .hcal,:where(html.dark) .xcard,:where(html.dark) .hav{background:color-mix(in srgb,var(--u-accent-dk) 24%,var(--d-card,#1b1e23));color:var(--d-txt,#eee)}
 :where(html.dark) .hcal-scan,:where(html.dark) .hcal-next button{color:var(--d-txt,#eee)}
 :where(html.dark) .hring-fg,:where(html.dark) .hbar>i{stroke:var(--u-accent-dk);background:var(--u-accent-dk)}
-:where(html.dark) .hrow{border-left-color:var(--u-accent-dk)}
+:where(html.dark) .hmrow{border-left-color:var(--u-accent-dk)}
 :where(html.dark) .hsea button{background:var(--u-action-dk);color:var(--u-on-dk)}
 :where(html.dark) .amtag{background:color-mix(in srgb,var(--u-accent-dk) 26%,var(--d-card,#1b1e23));color:var(--u-accent-dk)}
 :where(html.dark) .hlink,:where(html.dark) .amcard .hlink{color:var(--u-accent-dk)}
@@ -377,6 +377,10 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 .plist{background:var(--card);border-radius:var(--r-md,14px);box-shadow:var(--elev-1,none);overflow:hidden}
 .prow{position:relative;background:var(--line);touch-action:pan-y}
 .prow[data-sw=act]{background:var(--mus-hero,#6B2737)}.prow[data-sw=rm]{background:var(--red,#d33)}
+/* le mot sous la ligne qu'on glisse (comme Mail sur l'iPhone) */
+.prow[data-sw]::before{position:absolute;top:50%;transform:translateY(-50%);color:#fff;font-weight:700;font-size:var(--fs-sm,13px)}
+.prow[data-sw=act]::before{content:"✓ Rendre actif";left:16px}.prow[data-sw=rm]::before{content:"Retirer";right:16px}
+.prow-in{position:relative}
 .prow-in{display:flex;align-items:center;gap:10px;padding:12px;background:var(--card);border-bottom:1px solid var(--line);cursor:pointer}
 .plist>.prow:last-child .prow-in,.plist>.prow-in:last-child{border-bottom:0}
 .pic{width:36px;height:36px;flex:none;border-radius:10px;background:color-mix(in srgb,var(--mus-pastel,#f2d) 55%,var(--card));display:grid;place-items:center;font-size:16px;color:var(--mus-hero,#6B2737)}
@@ -430,3 +434,7 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 :where(html.dark) .sstag{color:var(--mus-accent-dk)}
 :where(html.dark) .finopt.on{border-color:var(--mus-accent-dk);background:color-mix(in srgb,var(--mus-accent-dk) 14%,var(--d-card,#1b1e23))}
 .wend{height:96px}
+.wdur{white-space:nowrap}
+/* une fenêtre ouverte : la pilule de repos passe en haut (elle ne cache plus les boutons du bas, « Terminer et garder » compris) */
+body:has(#sheet .sheet-bg) .restbar{top:calc(10px + env(safe-area-inset-top));bottom:auto}
+html.in-phone body:has(#sheet .sheet-bg) .restbar{top:56px;bottom:auto}

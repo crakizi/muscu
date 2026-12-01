@@ -35,7 +35,7 @@ function refuseAlts(i) { const w = liveWorkout(), cur = w?.ex[i]?.id; return cur
 function takeAlt(i, id, ban) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null; const old = w.ex[i].id; if (id === old) return { id, added: false };
   const added = (w.ex[i].sets || []).length > 0;
-  updW(o => { const from = o.ex[i].from || old; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; o.ex.splice(i + 1, 0, { id, sets: [], from: old }); } else o.ex[i] = { id, sets: [], from }; }); // « from » : question de fin
+  updW(o => { const from = o.ex[i].from || old, ss = o.ex[i].ss; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; delete o.ex[i].ss; o.ex.splice(i + 1, 0, Object.assign({ id, sets: [], from: old }, ss ? { ss } : {})); } else o.ex[i] = Object.assign({ id, sets: [], from }, ss ? { ss } : {}); }); // « from » : question de fin ; ss : le superset suit
   if (ban) banEx(old); livePlacesChanged(); return { id, added };
 }
 // « Juste le retirer de la séance » : sans série il quitte la séance ; avec des séries il passe terminé (rien n'est effacé)
@@ -68,9 +68,11 @@ function liveChanges() {
   const r = sessionChanges(P.ex, ex); return r ? Object.assign(r, { lines: changeLines(r.changes, id => getEx(id).name) }) : null;
 }
 // « Terminer et garder » (keep) : le modèle prend la nouvelle liste, puis la séance est enregistrée ; sinon seulement enregistrée
+// un exercice du modèle remplacé : ses séries, reps visées, repos, plan série par série et superset passent au remplaçant (bloc 2)
+function tplCarry(t, from, to) { ["sets", "reps", "rest", "plan", "ss"].forEach(q => { if (t[q] && t[q][from] != null) { t[q] = Object.assign({}, t[q]); if (t[q][to] == null) t[q][to] = clone(t[q][from]); delete t[q][from]; } }); }
 function finishLive(keep) {
   const w = liveWorkout(); if (!w) return false; const r = keep ? liveChanges() : null;
-  if (r) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; doc.templates[w.name] = Object.assign({}, program()[w.name], { ex: r.next }); Store.set("program", doc); }
+  if (r) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; const t = Object.assign({}, program()[w.name], { ex: r.next }); r.changes.forEach(c => { if (c.k === "swap") tplCarry(t, c.from, c.id); }); doc.templates[w.name] = t; Store.set("program", doc); }
   ACT.finishW(); return true;
 }
 // Profil → Séance → Exercices écartés → « Remettre » : de nouveau proposé (les programmes ne changent pas)
@@ -474,9 +476,9 @@ function takeVar(i, key, keep) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null;
   const old = w.ex[i].id, id = ensureVariant(old, key); if (!id || id === old) return { id: old, added: false };
   const added = (w.ex[i].sets || []).length > 0;
-  updW(o => { const from = o.ex[i].from || old; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; o.ex.splice(i + 1, 0, { id, sets: [], from: old }); } else { o.ex[i] = { id, sets: [], from }; } }); // « from » : question de fin
+  updW(o => { const from = o.ex[i].from || old, ss = o.ex[i].ss; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; delete o.ex[i].ss; o.ex.splice(i + 1, 0, Object.assign({ id, sets: [], from: old }, ss ? { ss } : {})); } else { o.ex[i] = Object.assign({ id, sets: [], from }, ss ? { ss } : {}); } }); // « from » : question de fin ; ss : le superset suit
   if (keep) { const P = program()[w.name]; const k = P ? P.ex.indexOf(old) : -1;
-    if (k >= 0) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; const ex = P.ex.slice(); ex[k] = id; doc.templates[w.name] = Object.assign({}, P, { ex }); Store.set("program", doc); } }
+    if (k >= 0) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; const ex = P.ex.slice(); ex[k] = id; const t = Object.assign({}, P, { ex }); tplCarry(t, old, id); doc.templates[w.name] = t; Store.set("program", doc); } }
   livePlacesChanged();
   return { id, added };
 }

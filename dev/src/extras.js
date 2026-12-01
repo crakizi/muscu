@@ -94,9 +94,9 @@ function setBarKg(kind, kg) {
 }
 const kgFr = n => String(Math.round(n * 100) / 100).replace(".", ",");
 // un côté de la barre : butée, puis les disques du plus lourd au plus léger (hauteur et largeur selon le poids)
-const PLATE_DIM = { 25: [14, 56], 20: [13, 52], 15: [11, 46], 10: [9, 40], 5: [8, 32], 2.5: [6, 24], 1.25: [5, 20] };
+const PLATE_DIM = { 25: [14, 56], 20: [13, 52], 15: [11, 46], 10: [9, 40], 5: [8, 32], 2.5: [6, 24], 1.25: [5, 20], 1: [4, 17], 0.5: [3, 14] }; /* 1 et 0,5 kg : Réglages muscu (bloc 2) */
 function plateSVG(out) {
-  let x = 37; const rects = out.map(p => { const [w, h] = PLATE_DIM[p]; const r = `<rect class="${p >= 15 ? "pl-h" : "pl-l"}" x="${x}" y="${30 - h / 2}" width="${w}" height="${h}" rx="2"/>`; x += w + 2; return r; }).join("");
+  let x = 37; const rects = out.map(p => { const [w, h] = PLATE_DIM[p] || [3, 14]; const r = `<rect class="${p >= 15 ? "pl-h" : "pl-l"}" x="${x}" y="${30 - h / 2}" width="${w}" height="${h}" rx="2"/>`; x += w + 2; return r; }).join("");
   const W = Math.max(120, x + 12);
   return `<svg width="${W}" height="60" viewBox="0 0 ${W} 60" aria-hidden="true"><rect class="pl-bar" x="0" y="27" width="30" height="6" rx="2"/><rect class="pl-stop" x="30" y="20" width="5" height="20" rx="1"/><rect class="pl-bar" x="35" y="28" width="${W - 35}" height="4" rx="2"/>${rects}</svg>`;
 }
@@ -131,7 +131,7 @@ function swipeGo(dir) { // dir = +1 → section de droite, -1 → section de gau
     requestAnimationFrame(() => requestAnimationFrame(() => { app.style.transition = "transform .2s ease-out, opacity .2s"; app.style.transform = ""; app.style.opacity = ""; })); }, 150);
 }
 document.addEventListener("touchstart", e => { const tx = e.touches[0]?.clientX ?? 0; const fromEdge = tx < 28 || tx > window.innerWidth - 28;
-  if (e.touches.length !== 1 || S.sheet || (!fromEdge && swipeBlocked(e.target))) { SW.on = false; return; }
+  if (e.touches.length !== 1 || S.sheet || !SWIPE_TABS.includes(S.tab) || (!fromEdge && swipeBlocked(e.target))) { SW.on = false; return; }
   SW.on = true; SW.drag = false; SW.x = e.touches[0].clientX; SW.y = e.touches[0].clientY; SW.t = performance.now(); SW.dx = 0; }, { passive: true });
 document.addEventListener("touchmove", e => { if (!SW.on) return; const dx = e.touches[0].clientX - SW.x, dy = e.touches[0].clientY - SW.y;
   if (!SW.drag) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { SW.on = false; return; } if (Math.abs(dx) > 14 && Math.abs(dx) > 1.3 * Math.abs(dy)) SW.drag = true; else return; }

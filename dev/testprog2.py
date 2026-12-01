@@ -77,7 +77,8 @@ async def web_part():
       check("Explorer › Programmes : Fait pour moi + le catalogue (Full Body 3 j, Haut / Bas 4 j, PPL 6 j, Full Body 2 j)", all(x in cards for x in ["Fait pour moi", "Full Body · 3 jours", "Haut / Bas · 4 jours", "Push / Pull / Legs · 6 jours", "Full Body · 2 jours"]), cards)
       await click(".xcard[data-v='cat:hb4']")
       t = await txt()
-      check("fiche : nom, « Chaque muscle 2×/semaine · intermédiaire · ~55 min », 4 séances avec leurs muscles", "Haut / Bas · 4 jours" in t and "intermédiaire · ~55 min" in t and await pg.locator(".pses").count() == 4 and "pecs" in t, t[:300])
+      cmin = await J("progCatMin(progCat('hb4'))")  # durée calculée comme dans Séance (relecture du bloc 2), plus un chiffre écrit à la main
+      check(f"fiche : nom, « Chaque muscle 2×/semaine · intermédiaire · ~{cmin} min », 4 séances avec leurs muscles", "Haut / Bas · 4 jours" in t and f"intermédiaire · ~{cmin} min" in t and await pg.locator(".pses").count() == 4 and "pecs" in t, t[:300])
       check("fiche : « Modifier » en haut, Rendre actif + ＋ Ajouter à mes programmes, sans graphique du cycle", await pg.locator("[data-act=progEdit]").count() == 1 and await pg.locator(".pgo2").count() == 1 and await pg.locator(".pgo3").count() == 1 and await pg.locator("canvas").count() == 0)
       await shot("b3-fiche.png")
       await click(".pgo3")

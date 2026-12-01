@@ -8,10 +8,12 @@ function sxPausedMs(w, now) { return (w.pauses || []).reduce((t, p) => t + Math.
 function sxDurMs(w, now) { const end = w.end || now; return Math.max(0, end - w.start - sxPausedMs(w, end) - (w.cut || 0)); }
 // dernière activité : début, dernière série, fin de la dernière pause ou réouverture (« Annuler » après une fermeture automatique)
 function sxLastAct(w) { return Math.max(w.start || 0, sxLastSet(w), w.touch || 0, ...(w.pauses || []).map(p => p.b || 0)); }
+// pour la proposition de pause : seulement les séries et les reprises (une note ou une modification ne rouvre pas le même trou)
+function sxActAsk(w) { return Math.max(w.start || 0, sxLastSet(w), ...(w.pauses || []).map(p => p.b || 0)); }
 // D : après 15 min sans série (et sans pause), une seule proposition par trou → { since, min } ou null
 function sxPauseAsk(w, now, mins) {
-  if (!w || !w.live || w.paused) return null; const since = sxLastAct(w), gap = now - since;
-  if (gap < (mins || 15) * 60000 || w.askOff === since) return null; return { since, min: Math.floor(gap / 60000) };
+  if (!w || !w.live || w.paused) return null; const since = sxActAsk(w), gap = now - since;
+  if (gap < (mins || 15) * 60000 || (w.askOff && w.askOff >= since)) return null; /* « Je continue » tient pour tout le trou */ return { since, min: Math.floor(gap / 60000) };
 }
 // séance oubliée : fermée après N heures sans activité (décision du 29/11 : 5 h ; 0 = jamais) → l'heure de la dernière activité, ou null
 function sxAutoClose(w, now, hours) { if (!w || !w.live || !(hours > 0)) return null; const last = sxLastAct(w); return now - last >= hours * 36e5 ? last : null; }
@@ -31,6 +33,8 @@ function sxLink(ex, i, j) {
 function sxUnlink(ex, i) { const g = ex[i].ss; delete ex[i].ss; const rest = ex.filter(x => x.ss === g); if (rest.length === 1) delete rest[0].ss; }
 // supersets d'une séance → { exId: lettre } (pour le modèle) et lignes de la question de fin
 function sxMap(ex) { const o = {}, n = {}; (ex || []).forEach(x => { if (x.ss && !x.hidden && !x.dropped && !x.swapped) { o[x.id] = x.ss; n[x.ss] = (n[x.ss] || 0) + 1; } }); Object.keys(o).forEach(id => { if (n[o[id]] < 2) delete o[id]; }); return o; }
+// supersets du modèle : seulement les exercices encore dans la séance, et jamais un groupe d'un seul exercice
+function sxTplSS(t) { const o = {}, n = {}, ex = (t && t.ex) || []; Object.keys((t && t.ss) || {}).forEach(id => { if (ex.includes(id)) { o[id] = t.ss[id]; n[o[id]] = (n[o[id]] || 0) + 1; } }); Object.keys(o).forEach(id => { if (n[o[id]] < 2) delete o[id]; }); return o; }
 function sxGroups(map) { const g = {}; Object.keys(map || {}).forEach(id => { (g[map[id]] = g[map[id]] || []).push(id); }); return Object.values(g).filter(l => l.length > 1).map(l => l.slice().sort().join("+")).sort(); }
 function sxDiff(tplMap, liveMap, nameOf) {
   const a = sxGroups(tplMap), b = sxGroups(liveMap), out = [];

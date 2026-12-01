@@ -24,7 +24,8 @@ async def main():
       # 1) repère série par série
       last = await pg.evaluate("exerciseHistory(liveWorkout().ex[0].id, liveWorkout()._id)[0].sets.filter(s=>!s.wu)")
       t = await card.locator(".exnext").inner_text()
-      check("repère « Série 1 · la dernière fois W × R »", t == f"Série 1 · la dernière fois {last[0]['w']} × {last[0]['r']}", t)
+      n = await pg.evaluate("planSets(program()[liveWorkout().name], liveWorkout().ex[0].id)")  # bloc 2 : séries prévues (réglées, sinon celles de la dernière fois)
+      check("repère « Série 1/N · la dernière fois W × R »", t == f"Série 1/{n} · la dernière fois {last[0]['w']} × {last[0]['r']}", t)
       check("kg pré-remplis ≠ 0 quand une valeur précédente existe", float(await pg.input_value("input[data-input=draft][data-i='0'][data-k=w]") or 0) > 0)
       await pg.click("button[data-act=logSet][data-i='0']"); await pg.wait_for_timeout(300); await pg.evaluate("restStop()")
       t = await card.locator(".exnext").inner_text()

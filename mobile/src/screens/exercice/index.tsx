@@ -126,7 +126,7 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
         <Text style={[s.h, { color: t.text, marginBottom: 0 }]}>🚫  Pas envie</Text>
         <Text style={[s.chev, { color: t.muted }]}>›</Text>
       </Pressable>}
-      {live && <Pressable onPress={superset} style={[s.block, s.howHead, { backgroundColor: t.page }]} accessibilityRole="button" accessibilityLabel={me?.ss ? 'Délier le superset' : 'Lier en superset avec un exercice de la séance'}>
+      {live && !!vm?.caps?.ss && <Pressable onPress={superset} style={[s.block, s.howHead, { backgroundColor: t.page }]} accessibilityRole="button" accessibilityLabel={me?.ss ? 'Délier le superset' : 'Lier en superset avec un exercice de la séance'}>
         <Text style={[s.h, { color: t.text, marginBottom: 0 }]}>⛓  {me?.ss ? `Délier (superset ${me.ss})` : 'Lier en superset'}</Text>
         <Text style={[s.chev, { color: t.muted }]}>›</Text>
       </Pressable>}

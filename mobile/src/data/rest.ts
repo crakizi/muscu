@@ -103,6 +103,7 @@ export const Rest = {
   // Profil › Réglages muscu « Fin du repos » (bloc 2, livraison D) : le même réglage que la cloche, dans les deux sens
   setAlert(on: boolean) { if (R.alert === on) return; R.alert = on; AsyncStorage.setItem(KEY_ALERT, on ? '1' : '0').catch(() => {}); emit(); syncNotifs(); },
   onAlertChange: null as null | ((on: boolean) => void),
+  alertOn() { return R.alert; },
 };
 
 // au lancement : réglage de la cloche, et repos encore en cours si iOS a fermé l'app
