@@ -1,9 +1,9 @@
 # État du projet — source de vérité
 
-_Mis à jour le 01/12/2026 (bloc 2, livraisons A, B, C et D). Chaque session met à jour sa ligne et la date à chaque livraison ; la Coordination met à jour le reste à chaque publication._
+_Mis à jour le 01/12/2026 (publication du bloc 2). Chaque session met à jour sa ligne et la date à chaque livraison ; la Coordination met à jour le reste à chaque publication._
 
 ## En ligne (`main`, https://crakizi.github.io/muscu)
-Dernière publication : **30/11/2026, soir** (branche `sec/mobile` : bloc « Exercices » livraisons 4 et 5 ; `main` avant publication : `5311388` ; version `1796075888`). Avant : 30/11 matin (séance améliorée + livraisons 1 à 3b, version `1796063988`). Contenu : V1 à V1.8 + Nutrition lots 1-2, Cuisine lots 1-2, Muscu lot 1 + design system 2 (couleurs par univers, Accueil, barre 5 onglets) + format téléphone sur grand écran (27/11) + 30/11 : série en un geste, variantes et refus, disques, repos par exercice, charge conseillée et reps visées, fiche Exercice / Historique, Progrès à 3 onglets, catalogue de 768 exercices (vignettes hors ligne `exthumbs/`), « Ajouter un exercice », exercice perso, types de mesure et chrono. Détail : `docs/journal.md` et les fiches `docs/domaines/`. + 30/11 soir : « Modifier » la séance en cours (≡ − + OK) et question de fin « Terminer la séance ? » (Terminer et garder / juste aujourd'hui).
+Dernière publication : **01/12/2026** (branche `sec/mobile` : bloc 2, navigation, Accueil, programmes, séance avancée, Réglages muscu ; `main` avant publication : `1a68ac9` ; publication `6904df5`, version `1796117820`). Avant : 30/11 soir (bloc « Exercices » livraisons 4 et 5, version `1796075888`) ; 30/11 matin (séance améliorée + livraisons 1 à 3b, version `1796063988`). Contenu : V1 à V1.8 + Nutrition lots 1-2, Cuisine lots 1-2, Muscu lot 1 + design system 2 (couleurs par univers, Accueil, barre 5 onglets) + format téléphone sur grand écran (27/11) + 30/11 : série en un geste, variantes et refus, disques, repos par exercice, charge conseillée et reps visées, fiche Exercice / Historique, Progrès à 3 onglets, catalogue de 768 exercices (vignettes hors ligne `exthumbs/`), « Ajouter un exercice », exercice perso, types de mesure et chrono. Détail : `docs/journal.md` et les fiches `docs/domaines/`. + 30/11 soir : « Modifier » la séance en cours (≡ − + OK) et question de fin « Terminer la séance ? » (Terminer et garder / juste aujourd'hui). + 01/12 (bloc 2) : barre Accueil · Nutrition · Séance · Progrès · Explorer, Cuisine dans Nutrition, Accueil « Aujourd'hui », Explorer, page Amis vide ; catalogue de 4 programmes, Mes programmes, Modifier le programme, réglages avancés ; pause, « Corriger la durée », supersets, séries pas cochées, menu ⋯, fermeture auto après 5 h ; Profil › Réglages muscu.
 Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26.bundle` + projet natif `MuscuApp-natif-2026-11-26.tgz` dans `~/Applications/Muscu-sauvegardes/` sur le Mac ; branches `sauv/*` dans le bundle.
 
 ## Tâches par domaine
@@ -123,7 +123,7 @@ Décidé avec Vuthy le 29-30/11 (spec `docs/superpowers/specs/2026-11-30-bloc-ex
 - **Changement visible** : les exercices perso déjà créés (« Créer et ajouter ») avaient un mouvement deviné d'après leur muscle (souvent un curl). Ils ont maintenant le mannequin immobile, jusqu'à « Ressemble à… » (livraison 3).
 - À la publication : copier aussi `dist/exthumbs/` (873 vignettes) avec `index.html`, `sw.js`, `version.json`.
 
-### Bloc 2 (01/12) — navigation, Accueil, programmes, séance avancée — livraisons A, B, C, D ✅ (non publié)
+### Bloc 2 (01/12) — navigation, Accueil, programmes, séance avancée — livraisons A, B, C, D ✅ — **en ligne le 01/12** (version `1796117820`)
 Demande de Vuthy du 01/12 (message préparé avec le centre de contrôle, maquettes privées) ; « passe tout seul à toutes les étapes », rapport à la fin des 4 livraisons. Plans : `docs/superpowers/plans/2026-12-01-bloc2-*.md`.
 - **Livraison A (barre, Accueil, Amis, Explorer)** — fait sur `sec/mobile` :
   - barre Accueil · Nutrition · Séance · Progrès · Explorer ; Cuisine dans Nutrition (sélecteur « Journal | Cuisine », dernier côté retenu sur l'appareil) ; Scanner : dans « Ajouter » et dans la carte des calories ;
@@ -140,7 +140,7 @@ Demande de Vuthy du 01/12 (message préparé avec le centre de contrôle, maquet
 - **Livraison C (séance avancée)** — fait sur `sec/mobile` (plan `docs/superpowers/plans/2026-12-01-bloc2-livraisons-C-D.md`) : pause (B + D), « Corriger la durée », supersets, séries pas cochées dans « Terminer la séance ? », menu ⋯ ; **fermeture automatique à 5 h** (décidée le 29/11, jamais codée avant) ; iPhone et web.
 - **Livraison D (Profil › Réglages muscu)** — fait : plus petit disque, unités (kg), échauffement dans les stats, écran allumé, fin du repos (= la cloche), fermeture auto.
 - **Relecture complète des 4 livraisons (01/12)** : 40 défauts confirmés (1 grave : disques de 0,5 / 1 kg qui faisaient planter la séance) ; tous reproduits dans `dev/testbloc2fix.py` puis corrigés. Changement de données : « Les garder pour la prochaine fois » est gardé dans la séance terminée (`carryOut`), plus dans le document programme. Puis relecture des corrections par un relecteur neuf : 1 grave (l'iPhone réécrivait le profil tout seul au démarrage) + 1 important + 6 petits, tous corrigés et testés. **À valider par Vuthy** : quand le programme ne dit pas le nombre de séries (cas de « Mon programme »), les séries prévues = celles de la dernière fois, sinon 3 (la fenêtre « Terminer la séance ? » signale alors les séries pas cochées). Reste noté (petit) : « Repos » sur l'Accueil suit les jours d'entraînement du profil, pas le programme (sauf jours fixes).
-- Rien publié : attend le « publie » de Vuthy.
+- **Publié le 01/12** après le « Publie » de Vuthy (`main` avant : `1a68ac9`, publication `6904df5`). Restent **à valider par Vuthy** : catalogue, décharge, « Progressif », fermeture auto, « Les garder » par défaut, Explorer sans « populaires », séries prévues, durée estimée (voir le rapport du 01/12).
 
 ### Ce qui manque dans l'écran Séance de l'app iPhone (par rapport à l'app web)
 _Les 7 fonctions sont faites (29/11) ; reps visées, monter / retirer un exercice et la rotation à la main du corps 3D restent dans l'app web._
@@ -162,6 +162,8 @@ Autres écarts relevés en comparant les deux écrans (moins centraux, à confir
 | Gravité | Domaine | Bug |
 |---|---|---|
 | Faible | Tests / app iPhone | Le simulateur iPhone garde des **données de test locales** (séances « Bras » de test, barre EZ réglée à 7 kg) : il n'est **pas connecté** au compte de Vuthy (vérifié le 29/11 : aucune session de connexion, `lastPull` vide, tout « dirty »). Ne pas s'y connecter avec son compte sans effacer ces données d'abord, sinon elles seraient envoyées. |
+| Moyenne | Vie privée (dépôt public) | Relevé le 01/12 (déjà là depuis le 17/11) : des données personnelles de Vuthy sont écrites en dur dans le code publié (profil par défaut, contexte du coach IA, nom de sa salle) et visibles sur 3 captures de tests. Contraire à la règle « rien de propre à Vuthy en dur ». À retirer avec son accord (les remplacer par des réglages) ; l'historique git n'est pas réécrit (règle). |
+| Faible | Muscu | Relevé le 01/12 (déjà là avant le bloc 2) : après « Abandonner la séance », la pilule de repos continue jusqu'à la fin (bip compris) puis se ferme seule ; `cancelWok` (`actions.js`) n'appelle pas `restStop()`. |
 | Moyenne | Cuisine / Nutrition | « Copier hier retire du frigo » : 1 vérification échoue sur `main` (75/76 dans `testscenarios.py`) |
 | Faible | Muscu | Photo de l'élévation latérale à la poulie = version assise à deux bras ; Bayesian curl et tirage prise large sans photo (3D affichée). Hors ligne (30/11) : vignettes toujours là, grandes photos seulement si déjà vues |
 | Faible | Muscu (3D) | Pas de décor pour les dips ni de plateforme pour la presse ; mains un peu hautes au face pull |
@@ -186,6 +188,7 @@ Autres écarts relevés en comparant les deux écrans (moins centraux, à confir
 - Amis réutilise `replacementsFor` (Muscu) et les objectifs `dayTargets` (Nutrition) pour recalculer les copies.
 
 ## Annonces aux autres sessions
+- 01/12 : **publication du bloc 2** (`sec/mobile` : nouvelle barre à 5 onglets avec Explorer, Cuisine dans Nutrition, programmes, séance avancée). Toutes les branches `sec/*` doivent fusionner `origin/main` avant leur prochaine tâche (onglets, `accueil.js`, `progs.js`, `seancec.js`, `reglmuscu.js`).
 - 30/11 (soir) : **publication** des livraisons 4 et 5 du bloc Exercices (`sec/mobile`). Toutes les branches `sec/*` doivent fusionner `origin/main` avant leur prochaine tâche.
 - 30/11 : **publication** de `sec/mobile` (séance améliorée + bloc « Exercices » livraisons 1 à 3b, avec le dossier `exthumbs/` à la racine). Toutes les branches `sec/*` doivent fusionner `origin/main` avant leur prochaine tâche.
 - 27/11 : **décision : migration vers une app mobile Expo** (voir `docs/decisions.md` et `docs/feuille-de-route.md`). L'app web reste la référence et ne doit rien perdre en attendant ; aucun fichier de l'ancienne app n'est supprimé.

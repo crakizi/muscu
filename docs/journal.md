@@ -2,6 +2,24 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 01/12/2026 — Publication : bloc 2 (navigation, Accueil, programmes, séance avancée), branche `sec/mobile`
+- **Accord de Vuthy** : « Publie » (01/12), après le rapport final du bloc 2 et ses 7 planches (`docs/rapports/bloc2-*.png`).
+- **`main` avant publication** : `1a68ac9` (pour revenir en arrière). Fusion : `integ-2026-12-01` = `origin/main` + `sec/mobile` (13 commits, avance rapide, sans conflit). Publication : `6904df5`, version `1796117820`.
+- **Nouveautés en ligne** :
+  - barre Accueil · Nutrition · Séance · Progrès · Explorer ; Cuisine dans Nutrition (« Journal | Cuisine ») ; Accueil « Aujourd'hui » ; Explorer ; page Amis vide (en attente de l'activation des comptes) ;
+  - programmes : catalogue de 4, Mes programmes, fiche, « Modifier le programme », série par série, réglages avancés, prochaine séance dans l'ordre ;
+  - séance : pause, « Corriger la durée », supersets, séries pas cochées dans « Terminer la séance ? », menu ⋯, fermeture automatique après 5 h sans activité ;
+  - Profil › Réglages muscu.
+- **Restent à valider par Vuthy** (choix prudents faits pendant le travail autonome) : catalogue, décharge, « Progressif », fermeture auto, « Les garder pour la prochaine fois » par défaut, Explorer sans « populaires », séries prévues quand le programme ne dit rien, durée estimée.
+- **Tests avant publication (branche fusionnée)** : `testbloc2fix` 52, `testaccueil` 86, `testprog2` 85, `testseance2` 61, `testreglages` 13, `testcuisine` 28, `testnut` sans erreur, `testdesign2` 2619 contrastes (0 sous le seuil), `testsaisie` 12, `testdisques` 21, `testhistorique` 26/27 (« bloqué au mois en cours », échoue le 1er du mois, connu), `testcharge` 29, `testperso` 44, `testajout` 36, `testcatalogue` 30, `testexsearch` 27, `testmuscu` 15, `testvariante` 14, `testrepos` 17, `testrefus` 15, `testcalories` 5, `testmesure` 130, `testsw` 6, `testmodifier` 65, `testfin` 49, `testscenarios` 77/78 (« Copier hier », connu) ; iPhone 193/193, tsc / eslint propres ; copie à publier ouverte dans Chrome : 0 erreur JS, 5 onglets.
+- **Vérifications après publication (3 vérificateurs indépendants)** :
+  - site en ligne dans Chrome : version `1796117820`, 0 erreur JS, 5 onglets, Journal | Cuisine, Explorer et les 4 programmes, séance (série, menu ⋯, Abandonner), Réglages muscu ;
+  - données d'un utilisateur de l'ancienne version (profil, 3 séances, journal, frigo, réglages) : rien de perdu ni de modifié à l'ouverture de la nouvelle version, « Mon programme » = le programme d'avant, « Dernière fois » = les séries d'avant ; aller-retour vers un programme du catalogue sans perte ;
+  - dépôt public : aucune clé secrète, rien de `.private/`, seule la clé publique « anon » de Supabase.
+- **App iPhone (simulateur, sur le site publié)** : Accueil, onglet Séance natif (« Mon programme », prochaine séance), séance fermée toute seule après 5 h avec « Annuler / OK », séance en cours, menu ⋯ à 4 choix.
+- **Relevé pendant les vérifications (déjà là avant cette publication)** : la pilule de repos continue après « Abandonner la séance » ; des données personnelles écrites en dur dans le code et 3 captures de tests (voir `docs/ETAT.md`, Bugs connus).
+- **Fichiers publiés à la racine** : `index.html`, `sw.js`, `version.json` (icônes, `anatomy/`, `exthumbs/` inchangés).
+
 ## 01/12/2026 — Bloc 2 : relecture complète des 4 livraisons et corrections (branche `sec/mobile`, non publié)
 - **Relecture complète** (7 relecteurs neufs, chaque point revérifié par un autre) : 40 défauts confirmés (1 grave, 27 importants, 12 petits) + 17 petits non vérifiés. Chacun reproduit d'abord dans `dev/testbloc2fix.py` (le test échouait), puis corrigé.
 - **Grave** : disques de 0,5 et 1 kg (Réglages muscu) → la séance plantait (dessin de la barre, web et iPhone).
