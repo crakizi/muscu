@@ -576,7 +576,7 @@ function sugPillHTML(sug, exId) {
     <div class="sugwhy xs" ${open ? "" : "hidden"}>${esc(p.why)}</div>`;
 }
 function exCard(w, e, i) {
-  const mt = mtOf(e.id), noRir = mt === "time" || mt === "dist";
+  const mt = mtOf(e.id), noRir = mt === "time" || mt === "dist" || (typeof progRirOff === "function" && progRirOff()); // RIR : réglage du programme (bloc 2)
   if (e.done) { const x0 = getEx(e.id); const ws = (e.sets || []).filter(s => !s.wu);
     return `<div class="card exdone" data-act="exReopen" data-i="${i}"><div class="row between" style="align-items:center"><div><div class="b">✅ ${esc(x0.name)}</div>
       <div class="xs mut">${ws.length} série${ws.length > 1 ? "s" : ""} · ${ws.map(s => `${esc(fmtShort(s, mt))}${s.rir != null ? ` @${s.rir}` : ""}`).join(" · ")}</div></div><button class="ghost small" data-act="exReopen" data-i="${i}">Modifier</button></div></div>`; }
@@ -608,7 +608,7 @@ function exCard(w, e, i) {
     ${ghostSummary(e, last)}
     <div class="exin">${fields}
       ${ed ? `<div class="xs mut exnext">Correction de la série ${prev[ed.j].wu ? "d'échauffement" : prev.slice(0, ed.j + 1).filter(z => !z.wu).length}</div>`
-        : ch ? "" : `<div class="xs mut exnext">Série ${nW + 1}${gs ? ` · la dernière fois ${mt === "wr" ? `${gs.w} × ${gs.r}` : esc(fmtSet(gs, mt))}` : ""}</div>`}
+        : ch ? "" : `<div class="xs mut exnext">Série ${nW + 1}${typeof progSetHint === "function" ? esc(progSetHint(w, e.id, nW)) : ""}${gs ? ` · la dernière fois ${mt === "wr" ? `${gs.w} × ${gs.r}` : esc(fmtSet(gs, mt))}` : ""}</div>`}
       ${btns}</div></div>`;
 }
 // le bouton Valider suit ce qu'on tape au clavier

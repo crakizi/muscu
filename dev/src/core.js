@@ -129,12 +129,16 @@ const MEALS = ["Petit-déj", "Déjeuner", "Collation", "Dîner"];
 const program = () => { const d = Store.get("program", {}); return d.only ? Object.assign({}, clone(d.templates || {}), { "Séance libre": { warmup: false, ex: [] } }) : Object.assign({}, clone(PROGRAM_DEFAULT), d.templates || {}); };
 const customEx = () => Store.get("program", {}).customEx || {};
 const getEx = id => EX[id] || customEx()[id] || { id, name: id, cat: "Autre", prim: [], sec: [], focus: [] };
-const repRange = id => (Store.get("program", {}).ranges || {})[id] || [6, 8];
+const repRangeBase = id => (Store.get("program", {}).ranges || {})[id] || [6, 8];
+// bloc 2 (progs.js) : la séance du programme peut avoir sa fourchette, et « Progressif » la décale chaque semaine
+const repRange = id => typeof progRangeOf === "function" ? progRangeOf(id, repRangeBase(id)) : repRangeBase(id);
 // « Reps visées » d'un exercice (fiche, en séance ou hors séance) : gardée dans le programme synchronisé (program.ranges)
 const REP_RANGES = [[6, 8], [6, 10], [8, 10], [8, 12], [10, 15], [12, 20]];
 function setRange(exId, lo, hi) {
   lo = Math.round(+lo); hi = Math.round(+hi); if (!(lo >= 1 && hi > lo && hi <= 50)) return repRange(exId);
-  const doc = clone(Store.get("program", {})); doc.ranges = Object.assign({}, doc.ranges, { [exId]: [lo, hi] }); Store.set("program", doc); return [lo, hi];
+  const doc = clone(Store.get("program", {})); doc.ranges = Object.assign({}, doc.ranges, { [exId]: [lo, hi] });
+  if (typeof progPatchLive === "function") progPatchLive(doc, "reps", exId, [lo, hi]); // et la séance du programme si elle a sa fourchette
+  Store.set("program", doc); return [lo, hi];
 }
 function workouts() { return Store.ids("w-").map(k => Object.assign({ _id: k }, Store.get(k))).sort((a, b) => b.start - a.start); }
 const liveWorkout = () => workouts().find(w => w.live);

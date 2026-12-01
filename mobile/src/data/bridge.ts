@@ -347,6 +347,9 @@ export const INJECT = `(function(){
     if (b) setTimeout(function(){ send({ type: 'tab', v: cur(), nav: navH() }); }, 0); // le web change d'onglet, le natif suit
   }, true);
   addEventListener('resize', function(){ send({ type: 'tab', v: cur(), nav: navH() }); });
+  // glisser entre onglets ou action qui change d'onglet (bloc 2) : le natif suit aussi (sinon l'écran natif restait caché)
+  var lastTab = cur(), r0 = window.render;
+  if (typeof r0 === 'function') window.render = function(){ var x = r0.apply(this, arguments), v = cur(); if (v !== lastTab) { lastTab = v; send({ type: 'tab', v: v, nav: navH() }); } return x; };
   send({ type: 'tab', v: cur(), nav: navH() });
   send({ type: 'ready' });
   } catch (err) { send({ type: 'ready', error: 'pont : ' + String(err) }); }

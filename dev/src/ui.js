@@ -14,7 +14,8 @@ function render() {
   if (isEditing() || S.dragging) { pendingRender = true; return; } // S.dragging : glisser ≡ de « Modifier la séance » en cours
   pendingRender = false;
   const views = { today: typeof viewTodayN === "function" ? viewTodayN : viewToday, fridge: viewKitchen, workout: viewWorkout, progress: viewProgress, coach: viewCoach, profile: viewProfile,
-    explore: typeof viewExplore === "function" ? viewExplore : viewToday, amis: typeof viewAmis === "function" ? viewAmis : viewToday }; // bloc 2 (accueil.js)
+    explore: typeof viewExplore === "function" ? viewExplore : viewToday, amis: typeof viewAmis === "function" ? viewAmis : viewToday, // bloc 2 (accueil.js)
+    progs: typeof viewProgs === "function" ? viewProgs : viewWorkout }; // bloc 2, livraison B (progs.js)
   const sy = window.scrollY;
   $("#app").classList.toggle("wide", (S.tab === "workout" && S.wMode === "3d") || S.tab === "fridge"); $("#app").classList.toggle("full", S.tab === "workout" && S.wMode === "3d");
   $("#app").innerHTML = (views[S.tab] || viewToday)();
@@ -268,6 +269,8 @@ function viewWorkout() {
   // la liste « Historique » (30 dernières séances) a été retirée le 29/11 (choix A de Vuthy) :
   // toutes les séances sont dans Progrès → Séances, rangées par mois, sans limite.
   const P = program();
+  // bloc 2 (01/12) : le programme actif propose la prochaine séance dans l'ordre, « Changer de séance » dessous (progs.js)
+  if (typeof progSeanceHTML === "function") return `${statusBanner()}<h1>Séance</h1>${toggle}${progSeanceHTML()}${deloadCardHTML()}${recoveryCardHTML()}`;
   return `${statusBanner()}<h1>Séance</h1>${toggle}${deloadCardHTML()}${recoveryCardHTML()}
     <div class="card"><h2>Démarrer</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(P).map(n => `<button data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
     <p class="xs mut">Ton programme est préchargé. Pendant la séance, 🚫 remplace un exercice que tu ne veux pas faire.</p>

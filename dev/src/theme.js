@@ -19,7 +19,7 @@ function dsHex(name, fallback) {
   const m = (dsColor(name, "") || "").match(/(\d+),\s*(\d+),\s*(\d+)/);
   return m ? (+m[1] << 16) | (+m[2] << 8) | +m[3] : fallback;
 }
-const DS_UNIV = { today: "nutrition", fridge: "cuisine", workout: "muscu", progress: "progression", coach: "commun", profile: "commun", home: "commun", explore: "commun", amis: "commun" };
+const DS_UNIV = { today: "nutrition", fridge: "cuisine", workout: "muscu", progress: "progression", coach: "commun", profile: "commun", home: "commun", explore: "commun", amis: "commun", progs: "muscu" };
 
 function dsSet(o) {
   Object.assign(DS.o, o || {});
@@ -38,7 +38,7 @@ function dsAfter() {
   h.dataset.u = DS_UNIV[S.tab] || "commun"; if (nav) nav.dataset.u = "commun";
   document.querySelectorAll(".ds-hero").forEach(e => e.classList.remove("ds-hero"));
   const app = document.getElementById("app"); let hero = null;
-  if (S.tab === "home" || S.tab === "explore" || S.tab === "amis") hero = null; // ces écrans ont leurs propres cartes profondes
+  if (S.tab === "home" || S.tab === "explore" || S.tab === "amis" || S.tab === "progs") hero = null; // ces écrans ont leurs propres cartes profondes
   else if (S.tab === "today") hero = app.querySelector(".ring")?.closest(".card");
   else if (S.tab === "progress") hero = app.querySelector("canvas")?.closest(".card");
   else if (S.tab === "workout") hero = app.querySelector(".set,.exhead")?.closest(".card") || app.querySelector(".card");
@@ -77,7 +77,7 @@ function dsNavHTML() { return navTabsHTML(); }
   const _render = render, _nav = navHTML;
   navHTML = function () { return DS.on ? dsNavHTML() : _nav.apply(this, arguments); };
   render = function () {
-    if (DS.on && S.tab === "home") { if (isEditing()) return; document.getElementById("app").innerHTML = homeHTML(); document.getElementById("nav").innerHTML = navHTML(); renderSheet(); }
+    if (DS.on && S.tab === "home") { if (isEditing()) { pendingRender = true; return; } document.getElementById("app").innerHTML = homeHTML(); document.getElementById("nav").innerHTML = navHTML(); renderSheet(); }
     else _render.apply(this, arguments);
     dsAfter();
   };

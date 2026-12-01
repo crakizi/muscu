@@ -38,7 +38,7 @@ export function AddFood({ k, initial, meal = '' }: { k: string; initial?: Food |
           <View style={s.top}>
             <TextInput value={q} onChangeText={setQ} placeholder="Chercher un aliment (poulet, skyr…)" placeholderTextColor={t.muted} autoFocus clearButtonMode="while-editing" returnKeyType="search"
               style={[s.input, { backgroundColor: t.card, color: t.text }]} accessibilityLabel="Chercher un aliment" />
-            <Pressable onPress={() => router.push({ pathname: '/scanner', params: { k } })} style={[s.scan, { backgroundColor: t.action }]} accessibilityRole="button" accessibilityLabel="Scanner un code-barres">
+            <Pressable onPress={() => router.push({ pathname: '/scanner', params: { k, meal } })} style={[s.scan, { backgroundColor: t.action }]} accessibilityRole="button" accessibilityLabel="Scanner un code-barres">
               <Text style={[s.scanTxt, { color: t.onAction }]}>Scanner</Text>
             </Pressable>
           </View>

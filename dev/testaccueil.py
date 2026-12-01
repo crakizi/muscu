@@ -30,6 +30,7 @@ async def main():
         try: return json.loads(await pg.evaluate(f"JSON.stringify({x})"))
         except Exception as e: return f"ERREUR {str(e)[:200]}"
       async def txt(sel="#app"): return await pg.inner_text(sel) if await pg.locator(sel).count() else ""
+      async def A(x): return await J(f"(() => {{ {x}; return 1; }})()")
       async def click(sel, wait=300): await pg.click(sel); await pg.wait_for_timeout(wait)
       async def shot(n): await pg.screenshot(path=SH + n)
       base = f"http://localhost:{PORT}/index.local.html"
@@ -41,6 +42,7 @@ async def main():
       check("vide : ni NaN ni undefined", "NaN" not in t0 and "undefined" not in t0, t0[:300])
       check("vide : pas de ligne « à finir vite »", await pg.locator(".hfin").count() == 0)
       check("vide : pas de rangée amis", await pg.locator(".hamis").count() == 0)
+      check("relecture : premier lancement = la prochaine séance avec « Commencer » (pas « Repos » sans rien de prévu)", await J("homeSession(todayKey()).kind") == "next" and await pg.locator(".hsea [data-start]").count() == 1, await J("homeSession(todayKey())"))
       keys0 = await J("Object.keys(JSON.parse(localStorage.getItem('muscu_v1')||'{}')).sort()")
 
       # ---------- jeu de données réaliste ----------
@@ -93,7 +95,7 @@ async def main():
       check("ligne « à finir vite » (3 aliments dans le jeu) avec Recettes ›", H["fin"] and H["fin"]["n"] == 3 and await pg.locator(".hfin[data-u=cuisine] [data-sub=recettes]").count() == 1, H["fin"])
       check("« à finir vite » : le plus urgent d'abord (épinards aujourd'hui)", "pinards" in (H["fin"] or {}).get("txt", "") and (H["fin"]["txt"].index("pinards") < H["fin"]["txt"].index("poulet")), (H["fin"] or {}).get("txt"))
       check("3 chiffres : Poids, Semaine, Records", [c["k"] for c in H["nums"]] == ["poids", "semaine", "records"], H["nums"])
-      wt = await J("(() => { const s = weightSeries(30); return s.length ? Math.round(s[s.length - 1].t * 10) / 10 : null; })()")
+      wt = await J("weightTrendAt(todayKey()).trend")
       check("Poids = tendance lissée", H["nums"][0]["v"] == wt, [H["nums"][0], wt])
       wk = await J("(() => { const ws = weekKey(parseKey(todayKey())); return workouts().filter(w => !w.live && dateKey(new Date(w.start)) >= ws).length; })()")
       check("Semaine = séances faites cette semaine", H["nums"][1]["done"] == wk, [H["nums"][1], wk])
@@ -183,6 +185,24 @@ async def main():
       await shot("a3b-amis-avec-amis-TEST.png")
       await J(NOFR)
 
+      # ===== relecture finale (01/12) : chaque point reproduit avant d'être corrigé =====
+      await A("ACT.tab({ dataset: { v: 'today' } }); S.day = addDays(todayKey(), -1); ACT.tab({ dataset: { v: 'home' } })")
+      await click(".hcal-next [data-act=openAdd]")
+      check("relecture : « ＋ Noter » de l'Accueil note aujourd'hui même si le Journal montrait hier", await J("S.day") == await J("todayKey()"), await J("S.day"))
+      await A("closeSheet()")
+      check("relecture : le scanner de la carte vise aujourd'hui aussi", await J("document.querySelector('.hcal [data-act=scanHub]').dataset.home") == "1")
+      await A("S.czUrgent = true; S.tab = 'workout'; render()")
+      check("relecture : le tri « à finir vite » ne reste pas actif après la Cuisine", await J("S.czUrgent") is False)
+      await A("(() => { const id = 'w-' + (Date.now() - 3600e3); Store.set(id, { live: false, name: 'Bras', start: Date.now() - 3600e3, ex: [{ id: 'cable_crunch', sets: [{ w: 10, r: 10, wu: false }] }] }); })()")
+      sea = await J("homeSession(todayKey())")
+      check("relecture : séance faite sans heure de fin : pas de « 0 min »", sea["kind"] == "fait" and "0 min" not in sea["sub"], sea)
+      await A("workouts().filter(w => !w.live && !w.end && dateKey(new Date(w.start)) === todayKey()).forEach(w => Store.del(w._id))")
+      check("relecture : « Commencer » d'une séance qui n'existe plus ne crée pas de séance vide", await J("(() => { tabResolve({ dataset: { v: 'workout', start: 'Séance disparue' } }); return liveWorkout() ? liveWorkout().name : null; })()") is None)
+      check("relecture : un type de partage inconnu ne casse pas la page Amis", await J("(() => { window.FR = { shares: { u1: [{ id: 'x', kind: 'constructor', title: 'T' }] } }; window.frOn = () => true; window.frFriends = () => [{ user_id: 'u1', pseudo: 'A' }]; const h = viewAmis(); delete window.FR; window.frOn = undefined; window.frFriends = undefined; return h.includes('ASTUCE'); })()") is True)
+      wta = await J("weightTrendAt(todayKey()).trend")
+      check("relecture : le poids de l'Accueil = le poids tendance du Journal", (await J("homeData().nums[0].v")) == wta, [await J("homeData().nums[0].v"), wta])
+      await A("ACT.tab({ dataset: { v: 'explore' } })")
+      check("relecture : Explorer ne déborde pas sur le côté", await J("document.documentElement.scrollWidth <= innerWidth"), await J("[document.documentElement.scrollWidth, innerWidth]"))
       # ===== inventaire : rien de perdu =====
       await click("#nav [data-v=home]"); await click(".hhead [data-v=coach]"); check("Coach joignable (icône de l'Accueil)", await J("S.tab") == "coach")
       await click("#nav [data-v=home]"); await click(".hhead [data-v=profile]"); check("Profil joignable (icône de l'Accueil)", await J("S.tab") == "profile")

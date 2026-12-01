@@ -11,7 +11,7 @@ import { Quantity } from '@/screens/nutrition/quantity';
 import { font, radius, space, useTokens } from '@/theme';
 
 // Scanner natif (caméra de l'iPhone) : code-barres → ta base perso, sinon Open Food Facts → quantité → ajouter.
-export function Scanner({ k }: { k: string }) {
+export function Scanner({ k, meal = '' }: { k: string; meal?: string }) {
   const t = useTokens('nutrition'); const ins = useSafeAreaInsets();
   const [perm, ask] = useCameraPermissions();
   const [food, setFood] = useState<Food | null>(null);
@@ -30,7 +30,7 @@ export function Scanner({ k }: { k: string }) {
   if (food) return (
     <View style={{ flex: 1, backgroundColor: t.page }}>
       <Stack.Screen options={{ title: 'Produit trouvé', headerShown: true, headerStyle: { backgroundColor: t.page }, headerTintColor: t.accent, headerTitleStyle: { color: t.text } }} />
-      <Quantity food={food} k={k} t={t} onBack={again} onDone={() => { router.dismissAll(); }} />
+      <Quantity food={food} k={k} t={t} meal={meal} onBack={again} onDone={() => { router.dismissAll(); }} />
     </View>
   );
 

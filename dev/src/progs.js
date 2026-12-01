@@ -1,0 +1,453 @@
+// ===================== BLOC 2 · LIVRAISON B (01/12) : Programmes — catalogue, Mes programmes, fiche, Modifier, réglages avancés =====================
+// Décidé avec Vuthy (30/11-01/12, maquettes mes-programmes-2 option 1 SANS favoris, programmes écran 4 SANS graphique du cycle,
+// personnaliser-programme, series-reps, reglages-experts écran 1). Règles pures : progrules.js.
+// Données (document « program » du Store, rien de supprimé ni renommé) :
+//   - templates (+ only) = les séances du programme ACTIF, comme avant : tout le reste de l'app (séance, question de fin, refus,
+//     exercices perso, générateur) continue de lire / écrire ici ;
+//   - progs = { id: { name, src: "perso" | "cat", cat, days, sessions, adv, added, used, actAt, removed } } : la liste « Mes programmes » ;
+//   - active = id du programme actif ; migr2 = copie de templates / only au moment où la liste est créée (rien ne se perd).
+// Tant que Vuthy ne touche à rien, la liste n'est pas écrite : « Mon programme » (création active) est calculé depuis templates.
+// Par séance, en plus de ex et warmup : sets { exId: n } (comme le générateur), reps { exId: [lo, hi] }, rest { exId: s },
+// plan { exId: [{ r: [lo, hi], t: "n" | "w" | "d" }] } (série par série). Les séances déjà faites ne bougent jamais (elles ont leur copie).
+
+// ---------- catalogue (écrit par nous sur des structures connues ; liste à valider par Vuthy) ----------
+// Sources : volume ~10-20 séries dures / muscle / semaine (Schoenfeld 2017, Pelland 2024), chaque muscle 2×/semaine (Schoenfeld 2016),
+// repos 2-3 min sur les gros exercices (Schoenfeld 2016), fourchettes 6-15 reps proches de l'échec (Schoenfeld 2021).
+// [id, séries, reps basses, reps hautes, repos en s]
+const PROG_CAT = [
+  { id: "fb3", name: "Full Body · 3 jours", days: 3, level: "débutant", vol: "Volume modéré", min: 50, goal: "Prise de muscle", place: "Salle",
+    desc: "Tout le corps à chaque séance, A et B en alternance", sessions: [
+      ["Full Body A", [["squat", 3, 6, 8, 150], ["bench_press", 3, 6, 8, 150], ["row_neutral_close", 3, 8, 10, 120], ["shoulder_press", 2, 8, 10, 105], ["seated_leg_curl", 2, 10, 12, 105], ["cable_crunch", 2, 10, 15, 60]]],
+      ["Full Body B", [["rdl", 3, 6, 8, 150], ["incline_press_machine", 3, 8, 10, 120], ["lat_pulldown_pron", 3, 8, 10, 120], ["leg_press", 2, 10, 12, 120], ["lat_raise_cable", 2, 12, 15, 60], ["hammer_rope", 2, 10, 12, 60]]]] },
+  { id: "hb4", name: "Haut / Bas · 4 jours", days: 4, level: "intermédiaire", vol: "Chaque muscle 2×/semaine", min: 55, goal: "Prise de muscle", place: "Salle",
+    desc: "Haut du corps, puis bas du corps, deux fois par semaine", sessions: [
+      ["Haut A", [["bench_press", 3, 6, 8, 150], ["row_neutral_close", 3, 8, 10, 120], ["shoulder_press", 2, 8, 10, 105], ["lat_pulldown_pron", 2, 8, 10, 105], ["tri_oh_cable", 2, 10, 12, 75], ["bayesian_curl", 2, 10, 12, 75]]],
+      ["Bas A", [["squat", 3, 6, 8, 150], ["rdl", 3, 8, 10, 150], ["leg_ext", 2, 10, 12, 90], ["seated_leg_curl", 2, 10, 12, 90], ["calf_standing", 3, 10, 15, 75], ["cable_crunch", 2, 10, 15, 60]]],
+      ["Haut B", [["incline_press_machine", 3, 8, 10, 120], ["pull_up", 3, 6, 10, 150], ["db_row", 2, 8, 12, 105], ["lat_raise_cable", 3, 12, 15, 60], ["tri_push_rope", 2, 10, 12, 75], ["incline_db_curl", 2, 10, 12, 75]]],
+      ["Bas B", [["leg_press", 3, 10, 12, 120], ["hip_thrust", 3, 8, 10, 120], ["bulgarian", 2, 8, 10, 105], ["lying_leg_curl", 2, 10, 12, 90], ["calf_seated", 3, 12, 15, 60], ["back_ext", 2, 10, 15, 75]]]] },
+  { id: "ppl6", name: "Push / Pull / Legs · 6 jours", days: 6, level: "avancé", vol: "Volume élevé", min: 70, goal: "Prise de muscle", place: "Salle",
+    desc: "Poussée, tirage, jambes, deux fois par semaine", sessions: [
+      ["Push", [["bench_press", 4, 6, 8, 150], ["db_incline_press", 3, 8, 10, 120], ["shoulder_press", 3, 8, 10, 120], ["lat_raise_cable", 4, 12, 15, 60], ["tri_oh_cable", 3, 10, 12, 75], ["tri_push_rope", 2, 12, 15, 60]]],
+      ["Pull", [["pull_up", 4, 6, 10, 150], ["row_neutral_close", 3, 8, 10, 120], ["row_pron_wide", 3, 10, 12, 105], ["face_pull", 3, 12, 15, 60], ["bayesian_curl", 3, 10, 12, 75], ["hammer_rope", 2, 10, 12, 60]]],
+      ["Legs", [["squat", 4, 6, 8, 150], ["rdl", 3, 8, 10, 150], ["leg_press", 3, 10, 12, 120], ["seated_leg_curl", 3, 10, 12, 90], ["calf_standing", 4, 10, 15, 75], ["cable_crunch", 3, 10, 15, 60]]]] },
+  { id: "fb2", name: "Full Body · 2 jours", days: 2, level: "débutant", vol: "Peu de temps", min: 45, goal: "Prise de muscle", place: "Salle",
+    desc: "Deux séances machines, pour commencer ou quand le temps manque", sessions: [
+      ["Full Body A", [["leg_press", 3, 8, 10, 120], ["chest_press", 3, 8, 10, 120], ["lat_pulldown_pron", 3, 8, 10, 120], ["seated_leg_curl", 2, 10, 12, 90], ["lat_raise_db", 2, 12, 15, 60]]],
+      ["Full Body B", [["hack_squat", 3, 8, 10, 120], ["row_neutral_close", 3, 8, 10, 120], ["incline_press_machine", 3, 8, 10, 120], ["hip_thrust", 2, 8, 12, 105], ["cable_crunch", 2, 10, 15, 60]]]] }
+];
+function progCatSessions(c) {
+  const o = {}; c.sessions.forEach(([n, L]) => { o[n] = { warmup: true, ex: L.map(x => x[0]), sets: Object.fromEntries(L.map(x => [x[0], x[1]])), reps: Object.fromEntries(L.map(x => [x[0], [x[2], x[3]]])), rest: Object.fromEntries(L.map(x => [x[0], x[4]])) }; });
+  return o;
+}
+const progCat = id => PROG_CAT.find(c => c.id === id) || null;
+
+// ---------- lecture ----------
+const PROG_ADV0 = { rir: true, deload: false, every: 6, wave: "fixe", warm: true, fixed: false, fdays: {} };
+const progDocR = () => Store.get("program", {}) || {};
+const progActiveId = () => progDocR().active || "mine";
+function progCur() { const P = program(); const o = {}; Object.keys(P).forEach(n => { if (n !== "Séance libre") o[n] = P[n]; }); return o; } // séances du programme actif
+function progMineVirtual() {
+  const w = workouts().find(x => !x.live);
+  return { name: "Mon programme", src: "perso", sessions: progCur(), adv: {}, used: w ? w.start : null, virtual: true };
+}
+function progRecords() { const d = progDocR(); return d.progs ? d.progs : { mine: progMineVirtual() }; }
+// un programme : sa fiche (le programme actif lit ses séances dans templates ; un id « cat:xx » = programme du catalogue pas encore ajouté)
+function progRec(id) {
+  if (/^cat:/.test(id)) { const c = progCat(id.slice(4)); return c ? { id, name: c.name, src: "cat", cat: c.id, days: c.days, sessions: progCatSessions(c), adv: {}, catalog: true } : null; }
+  const R = progRecords()[id]; if (!R) return null;
+  return Object.assign({}, R, { id, sessions: id === progActiveId() ? progCur() : R.sessions || {}, adv: Object.assign({}, PROG_ADV0, R.adv || {}) });
+}
+const progAdv = () => { const d = progDocR(), R = (d.progs || {})[d.active || "mine"]; return Object.assign({}, PROG_ADV0, (R && R.adv) || {}); };
+// semaine du programme (seulement s'il a été activé dans l'app : « Mon programme » d'avant n'a pas de numéro)
+function progWeekNow() { const d = progDocR(), R = (d.progs || {})[d.active || "mine"]; return R && R.actAt ? prWeek(R.actAt, todayKey()) : null; }
+function progMuscles(tpl) {
+  const SH = { Pectoraux: "pecs", Biceps: "biceps", Triceps: "triceps", Quadriceps: "quadris", Ischios: "ischios", Fessiers: "fessiers", Mollets: "mollets", Abdos: "abdos", Trapèzes: "trapèzes", Lombaires: "lombaires", Adducteurs: "adducteurs", "Avant-bras": "avant-bras" };
+  const out = []; (tpl.ex || []).forEach(id => (getEx(id).prim || []).forEach(m => { const g = (MUSCLES[m] || [])[1] || ""; const s = SH[g] || (/^Épaules/.test(g) ? "épaules" : /^Dos/.test(g) ? "dos" : g.toLowerCase()); if (s && !out.includes(s)) out.push(s); }));
+  return out.slice(0, 3).join(", ");
+}
+// durée estimée d'une séance : séries × (repos + 40 s d'effort), arrondie à 5 min
+function progEstMin(tpl) {
+  const s = (tpl.ex || []).reduce((t, id) => t + (tpl.sets?.[id] || 3) * ((tpl.rest?.[id] || (typeof restDefault === "function" ? restDefault(id) : 120)) + 40), 0);
+  return s ? Math.max(10, Math.round(s / 300) * 5) : null;
+}
+// prochaine séance : jours fixes (séance du jour, sinon repos jusqu'à la prochaine) ou dans l'ordre (après la dernière faite)
+function progNext() {
+  const S_ = progCur(), names = Object.keys(S_).filter(n => (S_[n].ex || []).length); if (!names.length) return null;
+  const A = progAdv(); let name, rest = null;
+  if (A.fixed && Object.keys(A.fdays || {}).length) {
+    const f = prFixed(A.fdays, names, (new Date().getDay() + 6) % 7);
+    if (!f.next) name = prNext(names, (workouts().find(w => !w.live && names.includes(w.name)) || {}).name);
+    else { name = f.next; if (!f.today) rest = f.inDays; }
+  } else name = prNext(names, (workouts().find(w => !w.live && names.includes(w.name)) || {}).name);
+  const ws = workouts().filter(w => !w.live && w.name === name && w.end > w.start && w.end - w.start < 4 * 36e5).slice(0, 5).map(w => w.end - w.start);
+  const min = ws.length ? Math.max(5, Math.round(ws.reduce((a, b) => a + b, 0) / ws.length / 3e5) * 5) : progEstMin(S_[name]);
+  return { name, ex: S_[name].ex.length, min, rest };
+}
+// résumé pour l'onglet Séance (web et app iPhone, par le pont)
+function progInfo() {
+  const id = progActiveId(), R = progRec(id) || progMineVirtual(), S_ = progCur(), nx = progNext(), wk = progWeekNow();
+  return { id, name: R.name, days: R.days || Object.keys(S_).length, week: wk, deload: !!(wk && R.adv && R.adv.deload && prDeloadWeek(wk, R.adv.every)),
+    next: nx, sessions: Object.keys(S_).map(n => ({ name: n, n: (S_[n].ex || []).length })) };
+}
+
+// ---------- écriture ----------
+// crée la liste « Mes programmes » à la première action (copie de sécurité de templates / only dans migr2)
+function progMaterialize(doc) {
+  if (doc.progs) return doc;
+  doc.migr2 = { at: Date.now(), templates: clone(doc.templates || {}), only: !!doc.only };
+  const w = workouts().find(x => !x.live);
+  doc.progs = { mine: { name: "Mon programme", src: "perso", sessions: progCur(), adv: {}, added: Date.now(), used: w ? w.start : null } };
+  doc.active = doc.active || "mine"; return doc;
+}
+function progWrite(fn) { const doc = progMaterialize(clone(progDocR())); const r = fn(doc); Store.set("program", doc); return r; }
+// séances du programme actif → sa fiche (avant d'en activer un autre)
+function progStash(doc) { const a = doc.active || "mine"; if (doc.progs[a]) doc.progs[a].sessions = clone(progCur()); }
+function progActivate(id) {
+  if (liveWorkout()) { toast("Termine d'abord ta séance en cours"); return false; }
+  if (/^cat:/.test(id)) id = progAddCat(id.slice(4));
+  const before = (progRec(progActiveId()) || {}).name;
+  progWrite(doc => {
+    const R = doc.progs[id]; if (!R || doc.active === id) { if (R) R.removed = false; return; }
+    progStash(doc); doc.templates = clone(R.sessions || {}); doc.only = true; doc.active = id; R.actAt = todayKey(); R.removed = false;
+  });
+  const now = (progRec(id) || {}).name;
+  if (before && before !== now) toast(`Remplace ${before} dans Séance · ta progression est gardée`);
+  return id;
+}
+// ajouter un programme du catalogue à « Mes programmes » (sans doublon : la copie non modifiée revient si elle a été retirée)
+function progAddCat(catId) {
+  const c = progCat(catId); if (!c) return null;
+  return progWrite(doc => {
+    const k = Object.keys(doc.progs).find(x => doc.progs[x].src === "cat" && doc.progs[x].cat === catId);
+    if (k) { doc.progs[k].removed = false; return k; }
+    const id = "cat_" + catId; doc.progs[id] = { name: c.name, src: "cat", cat: catId, days: c.days, sessions: progCatSessions(c), adv: {}, added: Date.now(), used: null }; return id;
+  });
+}
+function progRemove(id) { if (id === progActiveId()) return false; progWrite(doc => { if (doc.progs[id]) doc.progs[id].removed = true; }); return true; }
+function progUnremove(id) { progWrite(doc => { if (doc.progs[id]) doc.progs[id].removed = false; }); }
+function progDelete(id) { if (id === progActiveId()) return false; progWrite(doc => { delete doc.progs[id]; }); return true; }
+// nouvelle création (vide ou générée) ; active = la rendre active tout de suite
+function progCreate(name, sessions, activate) {
+  const id = "p_" + Date.now().toString(36);
+  progWrite(doc => { doc.progs[id] = { name, src: "perso", days: Object.keys(sessions).length, sessions: clone(sessions), adv: {}, added: Date.now(), used: null }; });
+  if (activate) progActivate(id); return id;
+}
+// enregistrer « Modifier le programme » : un programme du catalogue modifié devient « ma version » (l'original reste au catalogue)
+function progSaveEdit(D) {
+  const sessions = {}; D.order.forEach(n => { sessions[n] = D.sessions[n]; });
+  let id = D.id; const fromCat = /^cat:/.test(id), catId = fromCat ? id.slice(4) : null;
+  const R0 = fromCat ? null : progRec(id);
+  const changed = fromCat || JSON.stringify({ s: R0.sessions, o: Object.keys(R0.sessions), n: R0.name, d: R0.days, a: R0.adv }) !== JSON.stringify({ s: sessions, o: D.order, n: D.name, d: D.days, a: D.adv });
+  if (!changed) return id;
+  const toPerso = fromCat || (R0 && R0.src === "cat");
+  const name = toPerso && D.name === (fromCat ? progCat(id.slice(4)).name : R0.name) ? `${D.name} (ma version)` : D.name;
+  return progWrite(doc => {
+    if (fromCat) { id = "p_" + Date.now().toString(36); doc.progs[id] = { added: Date.now(), used: null }; }
+    const R = doc.progs[id]; Object.assign(R, { name: name.trim() || "Mon programme", days: D.days, adv: clone(D.adv), removed: false });
+    if (toPerso) { R.from = R.cat || catId; R.src = "perso"; delete R.cat; }
+    if (id === (doc.active || "mine")) { doc.templates = clone(sessions); doc.only = true; } else R.sessions = clone(sessions);
+    return id;
+  });
+}
+// une séance terminée : le programme actif a servi (tri « dernière utilisation ») ; « Terminer et garder » sur un programme du
+// catalogue = ta version (comme « Modifier »)
+function progTouch(kept) {
+  const d = progDocR(); if (!d.progs && !kept) return;
+  progWrite(doc => { const R = doc.progs[doc.active || "mine"]; if (!R) return; R.used = Date.now();
+    if (kept && R.src === "cat") { R.from = R.cat; R.src = "perso"; delete R.cat; R.name = `${R.name} (ma version)`; } });
+}
+
+// ---------- branchements sur le moteur (fourchette, repos, décharge, jours prévus, RIR, fin de séance, générateur, ajout d'exercice) ----------
+function progLiveTpl() { const lw = liveWorkout(); return lw ? program()[lw.name] || null : null; }
+function progRangeOf(id, base) { const t = progLiveTpl(), r = (t && t.reps && t.reps[id]) || base; return prWave(r, progWeekNow(), progAdv().wave); }
+function progRestOf(id, base) { const t = progLiveTpl(); return (t && t.rest && t.rest[id]) || base; }
+// la fiche de l'exercice change la fourchette ou le repos : la séance du programme suit si elle a sa propre valeur
+function progPatchLive(doc, key, id, v) { const lw = liveWorkout(), t = lw && doc.templates && doc.templates[lw.name]; if (t && t[key] && t[key][id] != null) t[key][id] = v; }
+function progDeloadNow() { const A = progAdv(), wk = progWeekNow(); return !!(A.deload && prDeloadWeek(wk, A.every)); }
+// RIR : réglage du programme, et « juste aujourd'hui » dans le menu ⋯ de la séance (livraison C : w.rirOff)
+function progRirOff() { const lw = liveWorkout(); if (lw && lw.rir != null) return !lw.rir; return !progAdv().rir; }
+// repère de la série : « Série 2/4 · dégressive 10-12 » si la séance du programme le précise
+function progSetHint(w, id, nW) {
+  const t = (program()[w.name] || {}); const plan = t.plan && t.plan[id], tot = plan ? plan.filter(x => x.t !== "w").length : t.sets && t.sets[id];
+  const p0 = plan && plan.filter(x => x.t !== "w")[nW], p = p0 && { t: p0.t, r: prWave(p0.r, progWeekNow(), progAdv().wave) }, rr = repRange(id); // « Progressif » décale aussi la série par série
+  return `${tot ? `/${isDeload() ? prDeloadSets(tot) : tot}` : ""}${p && p.t === "d" ? ` · dégressive ${p.r[0]}-${p.r[1]}` : p && (p.r[0] !== rr[0] || p.r[1] !== rr[1]) ? ` · ${p.r[0]}-${p.r[1]} reps` : ""}`;
+}
+// jours fixes (réglage du programme) : les jours de ses séances sont « muscu » pour la nutrition, les autres ne le sont plus
+(function () {
+  if (typeof plannedType !== "function") return; const pt0 = plannedType;
+  plannedType = function (k, I) {
+    const A = progAdv(), F = A.fixed ? A.fdays || {} : {};
+    if (!Object.keys(F).length) return pt0(k, I);
+    const wd = (parseKey(k).getDay() + 6) % 7; if (Object.values(F).some(L => (L || []).includes(wd))) return "muscu";
+    const t = pt0(k, I); return t === "muscu" ? "repos" : t;
+  };
+})();
+(function () {
+  if (typeof finishLive === "function") { const fl0 = finishLive; finishLive = function (keep) { S._progKept = !!(keep && liveChanges()); return fl0.apply(this, arguments); }; }
+  const fw0 = ACT.finishW; ACT.finishW = function () { const live = !!liveWorkout(), kept = !!S._progKept; S._progKept = false; const r = fw0.apply(this, arguments); if (live) progTouch(kept); return r; };
+  // « Remplacer mon programme » du générateur : l'ancien reste dans Mes programmes (nouvelle création, active)
+  const gs0 = ACT.genSave; ACT.genSave = el => {
+    if (el.dataset.v !== "replace" || !S.gen) return gs0(el);
+    const t = {}; S.gen.days.forEach(d => { t[d.name] = { warmup: true, ex: d.ex.map(e => e.id), sets: Object.fromEntries(d.ex.map(e => [e.id, e.sets])) }; });
+    if (liveWorkout()) { toast("Termine d'abord ta séance en cours"); return; }
+    progCreate(`Fait pour moi · ${Object.keys(t).length} j`, t, true); S.gen = null; closeSheet(); toast("Programme créé et actif 💪 · l'ancien reste dans Mes programmes");
+  };
+  // « Ajouter un exercice » dans « Modifier le programme » : le même écran que pendant la séance
+  const pk0 = ACT.pickEx; ACT.pickEx = el => {
+    if (S.exPickFor !== "pedit" || !S.pe || !S.pe.sel) return pk0(el);
+    let id = el.dataset.v;
+    if (!EX[id] && !customEx()[id]) { const root = /^v_/.test(id) ? Object.keys(EX_DB).find(r => id.startsWith("v_" + r + "_")) : null; id = root ? ensureVariant(root, id) : null; }
+    if (!id || customEx()[id]?.deleted) return;
+    const t = S.pe.sessions[S.pe.sel]; if (!t.ex.includes(id)) t.ex.push(id);
+    S.exPickFor = null; S.exItems = null; closeSheet(); render(); toast("Ajouté : " + getEx(id).name);
+  };
+})();
+
+// ---------- écrans ----------
+const PROG_ICON = { perso: "🔥", cat: "⚡" };
+const fmtRestFr = s => { s = Math.round(+s || 0); const m = Math.floor(s / 60), r = s % 60; return m ? `${m} min${r ? ` ${String(r).padStart(2, "0")}` : ""}` : `${r} s`; };
+const agoFr = t => { if (!t) return "jamais fait"; const d = Math.floor((Date.now() - t) / 864e5); return d < 1 ? "fait aujourd'hui" : d < 2 ? "fait hier" : d < 7 ? `fait il y a ${d} j` : d < 60 ? `fait il y a ${Math.round(d / 7)} sem.` : `fait il y a ${Math.round(d / 30)} mois`; };
+function progMeta(R) {
+  const c = R.cat ? progCat(R.cat) : null, n = Object.keys(R.sessions || {}).length;
+  if (c && R.src === "cat") return `${c.vol} · ${c.level} · ~${c.min} min`;
+  const est = Object.values(R.sessions || {}).map(progEstMin).filter(Boolean), m = est.length ? Math.round(est.reduce((a, b) => a + b, 0) / est.length / 5) * 5 : null;
+  return `${n} séance${n > 1 ? "s" : ""}${R.days ? ` · ${R.days} j / semaine` : ""}${m ? ` · ~${m} min` : ""}`;
+}
+// onglet Séance : prochaine séance du programme actif, « Changer de séance » dessous (maquette programmes, écran 1, sans graphique)
+function progSeanceHTML() {
+  const I = progInfo(), nx = I.next;
+  const chip = `<button class="pchip" data-act="tab" data-v="progs" aria-label="Changer de programme : ${esc(I.name)}">${esc(I.name)}${I.week ? ` · semaine ${I.week}` : ""} ⌄</button>`;
+  const hero = nx ? `<div class="card phero" data-u="muscu"><div class="psup">${nx.rest ? `Repos aujourd'hui · prochaine séance ${nx.rest === 1 ? "demain" : JOURS_LONG[(new Date().getDay() + nx.rest) % 7]}` : "Prochaine séance"}</div>
+      <div class="pname">${esc(nx.name)}</div><div class="psub">${nx.ex} exercice${nx.ex > 1 ? "s" : ""}${nx.min ? ` · ~${nx.min} min` : ""}${I.week ? ` · semaine ${I.week}` : ""}</div>
+      ${I.deload ? `<div class="psub">🔋 Semaine de décharge : environ moitié moins de séries</div>` : ""}
+      <button class="pgo" data-act="startW" data-v="${esc(nx.name)}">Commencer</button></div>`
+    : `<div class="card"><p class="sm">Ton programme n'a pas encore d'exercice.</p><button style="width:100%" data-act="tab" data-v="progs">Mes programmes</button></div>`;
+  const chg = S.pChg ? `<div class="pchg">${Object.keys(program()).map(n => `<button class="sec" data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : "";
+  return `${chip}${hero}<button class="ghost plink" data-act="pChg" aria-expanded="${!!S.pChg}">Changer de séance ${S.pChg ? "▴" : "▾"}</button>${chg}`;
+}
+function viewProgs() {
+  const v = S.pv || { v: "list" };
+  if (v.v === "edit" && S.pe) return statusBanner() + progEditHTML();
+  if (v.v === "fiche" && progRec(v.id)) return statusBanner() + progFicheHTML(v.id);
+  return statusBanner() + progListHTML();
+}
+// Mes programmes (option 1, sans favoris) : l'actif en grand, les autres triés par dernière utilisation, 📁 Mes créations replié
+function progListHTML() {
+  const R = progRecords(), a = progActiveId(), A = progRec(a) || progMineVirtual(), I = progInfo();
+  const others = Object.keys(R).filter(k => k !== a && !R[k].removed).sort((x, y) => (R[y].used || 0) - (R[x].used || 0) || (R[y].added || 0) - (R[x].added || 0));
+  const row = k => { const r = R[k]; return `<div class="prow" data-id="${esc(k)}"><div class="prow-in" data-act="progOpen" data-v="${esc(k)}"><span class="pic">${PROG_ICON[r.src] || "🔥"}</span>
+      <div class="grow"><div class="b sm">${esc(r.name)}</div><div class="xs mut">${r.src === "cat" ? "catalogue" : "créé par moi"} · ${agoFr(r.used)}</div></div>
+      <button class="psm" data-act="progAct" data-v="${esc(k)}">Activer</button></div></div>`; };
+  const mine = Object.keys(R).filter(k => R[k].src === "perso" && k !== a);
+  const crea = mine.length ? `<details class="pcrea" ${S.pCrea ? "open" : ""}><summary data-act="pCrea">📁 Mes créations (${mine.length})</summary>
+      ${mine.map(k => `<div class="row between pcr"><span class="sm">${esc(R[k].name)}${R[k].removed ? ` <span class="xs mut">· retiré</span>` : ""}</span>${R[k].removed ? `<button class="psm" data-act="progUnrm" data-v="${esc(k)}">Remettre</button>` : `<button class="psm" data-act="progOpen" data-v="${esc(k)}">Voir</button>`}</div>`).join("")}</details>` : "";
+  return `<div class="row between"><div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="workout" aria-label="Retour à Séance">‹</button><h1 style="margin:0">Mes programmes</h1></div>
+      <button class="ghost pplus" data-act="progNew" aria-label="Créer un programme">＋</button></div>
+    <div class="phero pact" data-u="muscu" data-act="progOpen" data-v="${esc(a)}"><div class="psup">✓ Programme actif · proposé dans Séance</div><div class="pname">${esc(A.name)}</div>
+      <div class="psub">${[I.week ? `semaine ${I.week}` : "", I.next ? `prochaine : ${esc(I.next.name)}` : ""].filter(Boolean).join(" · ")}</div></div>
+    ${others.length ? `<h3 class="hsec">Récents en premier</h3><div class="plist">${others.map(row).join("")}</div>` : ""}
+    ${crea}<button style="width:100%;margin-top:12px" data-act="tab" data-v="explore">Découvrir des programmes</button>
+    ${S.pRm ? progRmHTML() : ""}`;
+}
+// retirer une création (maquette mes-programmes, écran E) : confirmation, « Supprimer pour de bon… » à part, avec une 2e confirmation
+function progRmHTML() {
+  const R = progRecords()[S.pRm.id]; if (!R) return "";
+  if (S.pRm.hard) return `<div class="card pconf"><b>Supprimer « ${esc(R.name)} » pour de bon ?</b><p class="xs mut">Tes séances déjà faites restent dans ton historique.</p>
+    <div class="row" style="gap:8px"><button class="sec grow" data-act="progRmNo">Annuler</button><button class="grow" style="background:var(--red)" data-act="progDel" data-v="${esc(S.pRm.id)}">Supprimer</button></div></div>`;
+  return `<div class="card pconf"><b>Retirer « ${esc(R.name)} » de Mes programmes ?</b><p class="xs mut">Il n'est pas supprimé : tu le retrouves dans 📁 Mes créations.</p>
+    <button style="width:100%" data-act="progRmOk" data-v="${esc(S.pRm.id)}">Retirer</button>
+    <button class="ghost small" style="width:100%;color:var(--red)" data-act="progRmHard">Supprimer pour de bon…</button><button class="ghost small" style="width:100%" data-act="progRmNo">Annuler</button></div>`;
+}
+// fiche d'un programme (maquettes programmes écran 4 sans le cycle, et mes-programmes-2 écran 3)
+function progFicheHTML(id) {
+  const R = progRec(id), a = progActiveId(), on = id === a, recs = progRecords();
+  const inList = !R.catalog && !recs[id]?.removed || (R.catalog && Object.keys(recs).some(k => recs[k].src === "cat" && recs[k].cat === R.cat && !recs[k].removed));
+  const wk = on ? progWeekNow() : null, names = Object.keys(R.sessions);
+  return `<div class="row between"><button class="ghost amback" data-act="progBack" aria-label="Retour">‹</button><button class="ghost hlink" data-u="muscu" data-act="progEdit" data-v="${esc(id)}">Modifier</button></div>
+    <h1 style="margin:2px 0 4px">${esc(R.name)}</h1><div class="sm mut">${esc(progMeta(R))}${wk ? ` · semaine ${wk}` : ""}</div>
+    <div class="plist" style="margin-top:12px">${names.map(n => `<div class="prow-in pses"><span class="pic">▲</span><div class="grow"><div class="b sm">${esc(n)}</div><div class="xs mut">${(R.sessions[n].ex || []).length} exercices${progMuscles(R.sessions[n]) ? ` · ${esc(progMuscles(R.sessions[n]))}` : ""}</div></div></div>`).join("") || `<p class="sm mut" style="padding:12px">Aucune séance.</p>`}</div>
+    ${on ? `<div class="pon">✓ Programme actif</div>` : `<button class="pgo2" data-act="progAct" data-v="${esc(id)}">Rendre actif</button>
+      ${inList ? "" : `<button class="sec pgo3" data-act="progAdd" data-v="${esc(id)}">＋ Ajouter à mes programmes</button><p class="xs mut c">« Rendre actif » l'ajoute aussi automatiquement</p>`}
+      <p class="xs mut c">Remplace ${esc((progRec(a) || {}).name || "ton programme")} dans Séance · ta progression est gardée</p>`}`;
+}
+// « Modifier le programme » (maquettes personnaliser-programme, series-reps, reglages-experts écran 1) : un brouillon, « Enregistrer »
+function progEditStart(id) {
+  const R = progRec(id); if (!R) return;
+  S.pe = { id, name: R.name, days: R.days || Object.keys(R.sessions).length, order: Object.keys(R.sessions), sessions: clone(R.sessions), adv: Object.assign({}, PROG_ADV0, clone(R.adv || {})), cat: R.src === "cat" || !!R.catalog, sel: null, exi: null, sets: false, rmS: null, rmE: null };
+  S.pe.adv.warm = S.pe.order.every(n => S.pe.sessions[n].warmup !== false);
+  S.pv = { v: "edit", id };
+}
+function progEditHTML() {
+  const D = S.pe;
+  if (D.sel && D.sessions[D.sel]) { const t = D.sessions[D.sel]; if (D.exi != null && t.ex[D.exi]) return D.sets ? peSetsHTML(t, t.ex[D.exi]) : peExHTML(t, t.ex[D.exi]); return peSesHTML(t); }
+  const A = D.adv, tg = (k, on) => `<button class="ptog ${on ? "on" : ""}" role="switch" aria-checked="${!!on}" data-act="peAdv" data-k="${k}"><i></i></button>`;
+  const rows = D.order.map((n, v) => `<div class="pdrow" data-v="${v}"><button class="editrm" data-act="peRmS" data-v="${esc(n)}" aria-label="Retirer ${esc(n)}">−</button>
+      <div class="grow" data-act="peSel" data-v="${esc(n)}"><div class="b sm">${esc(n)}</div><div class="xs mut">${(D.sessions[n].ex || []).length} exercices ›</div></div><span class="pdh" role="button" aria-label="Glisser pour changer l'ordre">≡</span></div>`).join("");
+  const conf = D.rmS ? `<div class="card pconf"><b>Retirer la séance « ${esc(D.rmS)} » ?</b><p class="xs mut">Tes séances déjà faites restent dans ton historique.</p><div class="row" style="gap:8px"><button class="sec grow" data-act="peRmNo">Annuler</button><button class="grow" style="background:var(--red)" data-act="peRmSOk">Retirer</button></div></div>` : "";
+  const wd = ["L", "M", "M", "J", "V", "S", "D"];
+  return `<div class="row between"><button class="ghost hlink" data-u="muscu" data-act="peCancel">Annuler</button><button class="ghost hlink" data-u="muscu" data-act="peSave">Enregistrer</button></div>
+    <h1 style="margin:2px 0 10px">Modifier le programme</h1>
+    <div class="pfield"><label for="peName">Nom</label><input id="peName" data-input="peName" value="${esc(D.name)}" maxlength="40"></div>
+    <div class="pfield row between"><span class="b sm">Jours par semaine</span><div class="pstep"><button data-act="peDays" data-v="-1" aria-label="Moins">−</button><b>${D.days}</b><button data-act="peDays" data-v="1" aria-label="Plus">＋</button></div></div>
+    <h3 class="hsec">Séances</h3>${conf}<div class="pdl" data-drop="peDropS">${rows || `<p class="sm mut">Aucune séance.</p>`}</div>
+    <button class="ghost hlink" data-u="muscu" data-act="peAddS">＋ Ajouter une séance</button>
+    ${D.cat ? `<p class="xs mut pnote">Programme du catalogue : tes changements créent <b>ta version</b>, l'original reste dans le catalogue.</p>` : ""}
+    <details class="padv" ${S.peAdvOpen ? "open" : ""}><summary data-act="peAdvT" class="hsec">Réglages avancés ▾</summary>
+      <div class="plist">
+        <div class="prow-in"><div class="grow"><div class="b sm">Noter le RIR</div><div class="xs mut">reps en réserve après chaque série</div></div>${tg("rir", A.rir)}</div>
+        <div class="prow-in"><div class="grow"><div class="b sm">Décharge</div><div class="xs mut">une semaine légère : ~moitié moins de séries, mêmes charges</div></div>${tg("deload", A.deload)}</div>
+        ${A.deload ? `<div class="prow-in"><span class="sm grow">toutes les</span><div class="pstep"><button data-act="peEvery" data-v="-1" aria-label="Moins">−</button><b>${A.every}</b><button data-act="peEvery" data-v="1" aria-label="Plus">＋</button></div><span class="sm">semaines</span></div>` : ""}
+        <div class="prow-in"><div class="grow"><div class="b sm">Reps chaque semaine</div><div class="xs mut">${A.wave === "prog" ? "Progressif : les reps visées baissent d'une par semaine (+2, +1, 0, −1 sur 4 semaines) et la charge conseillée monte" : "Fixes : la même fourchette chaque semaine"}</div></div>
+          <div class="segtabs psegs"><button class="${A.wave !== "prog" ? "on" : ""}" data-act="peWave" data-v="fixe">Fixes</button><button class="${A.wave === "prog" ? "on" : ""}" data-act="peWave" data-v="prog">Progressif</button></div></div>
+        <div class="prow-in"><div class="grow"><div class="b sm">Échauffement auto</div><div class="xs mut">la case « Échauffement fait » en début de séance</div></div>${tg("warm", A.warm)}</div>
+        <div class="prow-in"><div class="grow"><div class="b sm">Jours fixes</div><div class="xs mut">${A.fixed ? "chaque séance a ses jours" : "sinon : la prochaine séance dans l'ordre"}</div></div>${tg("fixed", A.fixed)}</div>
+        ${A.fixed ? D.order.map(n => `<div class="prow-in"><span class="sm grow">${esc(n)}</span><div class="pdays">${wd.map((l, i) => `<button class="${(A.fdays[n] || []).includes(i) ? "on" : ""}" data-act="peDay" data-s="${esc(n)}" data-d="${i}" aria-label="${JOURS_LONG[(i + 1) % 7]}">${l}</button>`).join("")}</div></div>`).join("") : ""}
+      </div><p class="xs mut" style="margin:6px 4px">Valable pour ce programme.</p></details>`;
+}
+function peLine(t, id) { const r = (t.reps && t.reps[id]) || repRangeBase(id), mt = mtOf(id); return `${(t.sets && t.sets[id]) || 3} × ${mt === "time" || mt === "dist" ? "" : `${r[0]}-${r[1]}`}${mt === "time" || mt === "dist" ? "séries" : ""} · repos ${fmtRestFr((t.rest && t.rest[id]) || restDefault(id))}`; }
+function peSesHTML(t) {
+  const D = S.pe, conf = D.rmE != null && t.ex[D.rmE] ? `<div class="card pconf"><b>Retirer ${esc(getEx(t.ex[D.rmE]).name)} ?</b><div class="row" style="gap:8px;margin-top:8px"><button class="sec grow" data-act="peRmNo">Annuler</button><button class="grow" style="background:var(--red)" data-act="peRmEOk">Retirer</button></div></div>` : "";
+  const rows = t.ex.map((id, i) => `<div class="pdrow" data-v="${i}"><button class="editrm" data-act="peRmE" data-v="${i}" aria-label="Retirer ${esc(getEx(id).name)}">−</button>
+      <div class="grow" data-act="peEx" data-v="${i}"><div class="b sm">${esc(getEx(id).name)}</div><div class="xs mut">${esc(peLine(t, id))} ›</div></div><span class="pdh" role="button" aria-label="Glisser pour changer l'ordre">≡</span></div>`).join("");
+  return `<div class="row between"><button class="ghost hlink" data-u="muscu" data-act="peUp">‹ Programme</button><button class="ghost hlink" data-u="muscu" data-act="peUp">OK</button></div>
+    <div class="pfield"><label for="peSName">Séance</label><input id="peSName" data-input="peSName" value="${esc(D.sel)}" maxlength="30"></div>
+    ${conf}<div class="pdl" data-drop="peDropE">${rows || `<p class="sm mut">Aucun exercice.</p>`}</div>
+    <button class="ghost hlink" data-u="muscu" data-act="peAddEx">＋ Ajouter un exercice</button>
+    <p class="xs mut" style="margin:6px 4px">Tap sur un exercice : séries, reps visées, repos, variante. Même écran « Ajouter un exercice » que pendant la séance.</p>`;
+}
+function peExHTML(t, id) {
+  const x = getEx(id), r = (t.reps && t.reps[id]) || repRangeBase(id), mt = mtOf(id), rest = (t.rest && t.rest[id]) || restDefault(id), vars = typeof exVariants === "function" ? exVariants(id) : [];
+  const n = t.plan && t.plan[id] ? t.plan[id].filter(z => z.t !== "w").length : (t.sets && t.sets[id]) || 3;
+  const opts = []; for (let s = 30; s <= 300; s += 15) opts.push(s);
+  return `<div class="row between"><button class="ghost hlink" data-u="muscu" data-act="peExUp">‹ ${esc(S.pe.sel)}</button><button class="ghost hlink" data-u="muscu" data-act="peExUp">OK</button></div>
+    <h1 style="margin:2px 0 10px">${esc(x.name)}</h1>
+    <div class="pfield row between"><span class="b sm">Séries</span><div class="pstep"><button data-act="peSetsN" data-v="-1" aria-label="Moins">−</button><b>${n}</b><button data-act="peSetsN" data-v="1" aria-label="Plus">＋</button></div></div>
+    ${mt === "time" || mt === "dist" ? "" : `<div class="pfield row between"><span class="b sm">Reps visées</span><div class="pstep"><button data-act="peReps" data-v="-1" aria-label="Moins">−</button><b>${r[0]}-${r[1]}</b><button data-act="peReps" data-v="1" aria-label="Plus">＋</button></div></div>`}
+    <div class="pfield row between"><label class="b sm" for="peRest">Repos</label><select id="peRest" data-input="peRest" style="width:auto">${opts.map(s => `<option value="${s}" ${s === rest ? "selected" : ""}>${fmtRestFr(s)}</option>`).join("")}</select></div>
+    ${vars.length > 1 ? `<div class="pfield row between"><label class="b sm" for="peVar">Variante</label><select id="peVar" data-input="peVar" style="width:auto;max-width:60%">${vars.map(v => `<option value="${esc(v.id || v.key)}" ${(v.id || v.key) === id ? "selected" : ""}>${esc(v.name || v.key)}</option>`).join("")}</select></div>` : ""}
+    <div class="pfield row between"><span class="sm mut">Charge de départ</span><span class="sm">auto (dernière fois)</span></div>
+    <button class="ghost hlink" style="display:block;margin:8px auto" data-u="muscu" data-act="peSetsOpen">Régler série par série ›</button>`;
+}
+const SET_T = [["n", "normale"], ["w", "échauffement"], ["d", "dégressive"]];
+function pePlan(t, id) { if (t.plan && t.plan[id]) return t.plan[id]; const r = (t.reps && t.reps[id]) || repRangeBase(id); return Array.from({ length: (t.sets && t.sets[id]) || 3 }, () => ({ r: r.slice(), t: "n" })); }
+function peSetsHTML(t, id) {
+  const P = pePlan(t, id); let k = 0;
+  return `<div class="row between"><button class="ghost hlink" data-u="muscu" data-act="peSetsUp">‹ ${esc(getEx(id).name)}</button><button class="ghost hlink" data-u="muscu" data-act="peSetsUp">OK</button></div>
+    <h1 style="margin:2px 0 10px">Série par série</h1>
+    <div class="plist"><div class="psetrow xs mut b"><span>Série</span><span>Reps visées</span><span>Type</span><span></span></div>
+    ${P.map((z, i) => `<div class="psetrow"><span class="b sm">${z.t === "w" ? "Échauf." : ++k}</span>
+      <select data-input="pePr" data-i="${i}" aria-label="Reps visées">${PR_RANGES.map(r => `<option value="${r[0]}-${r[1]}" ${r[0] === z.r[0] && r[1] === z.r[1] ? "selected" : ""}>${r[0]} – ${r[1]}</option>`).join("")}${PR_RANGES.some(r => r[0] === z.r[0] && r[1] === z.r[1]) ? "" : `<option selected value="${z.r[0]}-${z.r[1]}">${z.r[0]} – ${z.r[1]}</option>`}</select>
+      <select data-input="pePt" data-i="${i}" aria-label="Type de série">${SET_T.map(([v, l]) => `<option value="${v}" ${z.t === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <button class="ghost small" data-act="pePDel" data-i="${i}" aria-label="Retirer cette série">✕</button></div>`).join("")}</div>
+    <button class="ghost hlink" data-u="muscu" data-act="pePAdd">＋ Ajouter une série</button>
+    <p class="xs mut" style="margin:6px 4px">Replié par défaut : la plupart des gens n'en ont pas besoin.</p>`;
+}
+// Explorer › Programmes : le catalogue (cartes couleur Muscu)
+function progCatalogCards() { return PROG_CAT.map(c => ({ u: "muscu", t: c.name, s: `${c.level} · ~${c.min} min`, act: "progOpen", v: "cat:" + c.id, q: `programme ${c.name} ${c.level} ${c.goal} ${c.desc}` })); }
+
+// ---------- actions ----------
+const peT = () => S.pe.sessions[S.pe.sel];
+function peSetPlanLen(t, id, n) { if (!t.plan || !t.plan[id]) { t.sets = Object.assign({}, t.sets, { [id]: n }); return; } const P = t.plan[id], work = P.filter(z => z.t !== "w"); if (n > work.length) P.push(clone(work[work.length - 1] || { r: repRangeBase(id), t: "n" })); else if (n < work.length) { const j = P.lastIndexOf(work[work.length - 1]); P.splice(j, 1); } t.sets = Object.assign({}, t.sets, { [id]: P.filter(z => z.t !== "w").length }); }
+function progUndoBar(text, id) {
+  document.querySelectorAll(".pundo").forEach(x => x.remove());
+  const b = document.createElement("div"); b.className = "pundo"; b.innerHTML = `<span>${esc(text)}</span><button data-act="progUndo" data-v="${esc(id)}">Annuler</button>`;
+  document.body.appendChild(b); setTimeout(() => b.remove(), 5000);
+}
+Object.assign(ACT, {
+  pChg: () => { S.pChg = !S.pChg; render(); },
+  progOpen: el => { const id = el.dataset.v; if (!progRec(id)) return; if (S.tab !== "progs") S.pvFrom = S.tab; S.pv = { v: "fiche", id }; S.pRm = null; S.tab = "progs"; S.sheet = null; window.scrollTo(0, 0); render(); },
+  progBack: () => { const back = S.pvFrom && S.pvFrom !== "progs" ? S.pvFrom : null; S.pv = { v: "list" }; S.pvFrom = null; if (back) ACT.tab({ dataset: { v: back } }); else { window.scrollTo(0, 0); render(); } },
+  progAct: el => { const id = progActivate(el.dataset.v); if (id) { S.pv = { v: "list" }; S.pvFrom = null; window.scrollTo(0, 0); render(); } },
+  progAdd: el => { const v = el.dataset.v, id = /^cat:/.test(v) ? progAddCat(v.slice(4)) : (progUnremove(v), v); toast("Ajouté à Mes programmes"); S.pv = { v: "fiche", id }; render(); },
+  progNew: () => openSheet(() => `<h2>Nouveau programme</h2>
+    <button style="width:100%;margin-bottom:8px" data-act="progGen">✨ Fait pour moi</button><p class="xs mut" style="margin:-2px 2px 10px">Ton objectif, tes jours, ton temps → un programme sur mesure.</p>
+    <button class="sec" style="width:100%" data-act="progBlank">Programme vide</button><button class="ghost small" style="width:100%;margin-top:6px" data-act="closeSheet">Annuler</button>`),
+  progGen: () => { closeSheet(); ACT.genOpen(); },
+  progBlank: () => { closeSheet(); const id = progCreate("Nouveau programme", { "Séance A": { warmup: true, ex: [] } }, false); progEditStart(id); render(); },
+  progRmOk: el => { const id = el.dataset.v, n = (progRecords()[id] || {}).name; S.pRm = null; if (progRemove(id)) progUndoBar(`${n} retiré de Mes programmes`, id); render(); },
+  progRmNo: () => { S.pRm = null; render(); },
+  progRmHard: () => { S.pRm.hard = true; render(); },
+  progDel: el => { const n = (progRecords()[el.dataset.v] || {}).name; S.pRm = null; if (progDelete(el.dataset.v)) toast(`${n} supprimé`); render(); },
+  progUnrm: el => { progUnremove(el.dataset.v); render(); },
+  progUndo: el => { progUnremove(el.dataset.v); document.querySelectorAll(".pundo").forEach(x => x.remove()); render(); },
+  pCrea: () => { S.pCrea = !S.pCrea; setTimeout(render, 0); },
+  progEdit: el => { progEditStart(el.dataset.v); window.scrollTo(0, 0); render(); },
+  peCancel: () => { const id = S.pe && S.pe.id; S.pe = null; S.pv = progRec(id) ? { v: "fiche", id } : { v: "list" }; render(); },
+  peSave: () => {
+    const D = S.pe; if (!D) return;
+    D.order.forEach(n => { D.sessions[n].warmup = !!D.adv.warm; });
+    Object.keys(D.adv.fdays || {}).forEach(n => { if (!D.order.includes(n)) delete D.adv.fdays[n]; });
+    if (D.id === progActiveId() && liveWorkout() && D.order.join() !== Object.keys(progCur()).join() && !D.order.includes(liveWorkout().name)) { toast("Termine d'abord ta séance en cours"); return; }
+    const id = progSaveEdit(D); S.pe = null; S.pv = { v: "fiche", id }; toast("Programme enregistré"); window.scrollTo(0, 0); render();
+  },
+  peDays: el => { S.pe.days = Math.max(1, Math.min(7, S.pe.days + +el.dataset.v)); render(); },
+  peAdv: el => { const A = S.pe.adv, k = el.dataset.k; A[k] = !A[k]; if (k === "fixed" && A.fixed && !Object.keys(A.fdays || {}).length) A.fdays = {}; render(); },
+  peAdvT: () => { S.peAdvOpen = !S.peAdvOpen; setTimeout(render, 0); },
+  peEvery: el => { S.pe.adv.every = Math.max(3, Math.min(12, (S.pe.adv.every || 6) + +el.dataset.v)); render(); },
+  peWave: el => { S.pe.adv.wave = el.dataset.v; render(); },
+  peDay: el => { const F = S.pe.adv.fdays = S.pe.adv.fdays || {}, n = el.dataset.s, d = +el.dataset.d; const L = F[n] || []; F[n] = L.includes(d) ? L.filter(x => x !== d) : [...L, d].sort(); render(); },
+  peSel: el => { S.pe.sel = el.dataset.v; S.pe.exi = null; S.pe.rmE = null; window.scrollTo(0, 0); render(); },
+  peUp: () => { const nm = (document.getElementById("peSName")?.value || "").trim(); peRename(nm); S.pe.sel = null; S.pe.rmE = null; window.scrollTo(0, 0); render(); },
+  peRmS: el => { S.pe.rmS = el.dataset.v; render(); },
+  peRmNo: () => { S.pe.rmS = null; S.pe.rmE = null; render(); },
+  peRmSOk: () => { const D = S.pe, n = D.rmS; D.order = D.order.filter(x => x !== n); delete D.sessions[n]; D.rmS = null; render(); },
+  peAddS: () => { const D = S.pe; let k = D.order.length + 1, n = `Séance ${String.fromCharCode(64 + k)}`; while (D.sessions[n] || n === "Séance libre") n = `Séance ${String.fromCharCode(64 + ++k)}`; D.sessions[n] = { warmup: !!D.adv.warm, ex: [] }; D.order.push(n); D.sel = n; render(); },
+  peRmE: el => { S.pe.rmE = +el.dataset.v; render(); },
+  peRmEOk: () => { const t = peT(), id = t.ex[S.pe.rmE]; t.ex.splice(S.pe.rmE, 1); ["sets", "reps", "rest", "plan"].forEach(k => { if (t[k]) delete t[k][id]; }); S.pe.rmE = null; render(); },
+  peAddEx: () => { ACT.addEx(); S.exPickFor = "pedit"; },
+  peEx: el => { S.pe.exi = +el.dataset.v; S.pe.sets = false; window.scrollTo(0, 0); render(); },
+  peExUp: () => { S.pe.exi = null; render(); },
+  peSetsN: el => { const t = peT(), id = t.ex[S.pe.exi], n = (t.plan && t.plan[id] ? t.plan[id].filter(z => z.t !== "w").length : (t.sets && t.sets[id]) || 3) + +el.dataset.v; if (n < 1 || n > 10) return; peSetPlanLen(t, id, n); render(); },
+  peReps: el => { const t = peT(), id = t.ex[S.pe.exi], r = (t.reps && t.reps[id]) || repRangeBase(id); t.reps = Object.assign({}, t.reps, { [id]: prRangeStep(r, +el.dataset.v) }); render(); },
+  peSetsOpen: () => { const t = peT(), id = t.ex[S.pe.exi]; t.plan = Object.assign({}, t.plan, { [id]: pePlan(t, id) }); S.pe.sets = true; render(); },
+  peSetsUp: () => { S.pe.sets = false; render(); },
+  pePAdd: () => { const t = peT(), id = t.ex[S.pe.exi], P = t.plan[id]; P.push(clone(P.filter(z => z.t !== "w").slice(-1)[0] || { r: repRangeBase(id), t: "n" })); t.sets = Object.assign({}, t.sets, { [id]: P.filter(z => z.t !== "w").length }); render(); },
+  pePDel: el => { const t = peT(), id = t.ex[S.pe.exi], P = t.plan[id]; if (P.filter(z => z.t !== "w").length <= 1 && P[+el.dataset.i].t !== "w") return; P.splice(+el.dataset.i, 1); t.sets = Object.assign({}, t.sets, { [id]: P.filter(z => z.t !== "w").length }); render(); },
+  peDropS: (from, to) => { const o = S.pe.order, [x] = o.splice(from, 1); o.splice(to, 0, x); render(); },
+  peDropE: (from, to) => { const e = peT().ex, [x] = e.splice(from, 1); e.splice(to, 0, x); render(); }
+});
+function peRename(nm) {
+  const D = S.pe, old = D.sel; if (!nm || nm === old || nm === "Séance libre" || D.sessions[nm]) return;
+  D.sessions[nm] = D.sessions[old]; delete D.sessions[old]; D.order = D.order.map(x => x === old ? nm : x);
+  if (D.adv.fdays && D.adv.fdays[old]) { D.adv.fdays[nm] = D.adv.fdays[old]; delete D.adv.fdays[old]; } D.sel = nm;
+}
+document.addEventListener("change", ev => {
+  const el = ev.target, k = el && el.dataset && el.dataset.input; if (!S.pe || !k) return;
+  if (k === "peName") S.pe.name = el.value;
+  else if (k === "peSName") { peRename(el.value.trim()); render(); }
+  else if (k === "peRest") { const t = peT(), id = t.ex[S.pe.exi]; t.rest = Object.assign({}, t.rest, { [id]: +el.value }); }
+  else if (k === "peVar") { const t = peT(), i = S.pe.exi, old = t.ex[i]; let id = el.value; if (!EX[id] && !customEx()[id]) { const root = /^v_/.test(id) ? Object.keys(EX_DB).find(r => id.startsWith("v_" + r + "_")) : null; id = root ? ensureVariant(root, id) : null; } if (!id || t.ex.includes(id)) { render(); return; }
+    t.ex[i] = id; ["sets", "reps", "rest", "plan"].forEach(q => { if (t[q] && t[q][old] != null) { t[q][id] = t[q][old]; delete t[q][old]; } }); render(); }
+  else if (k === "pePr") { const t = peT(), id = t.ex[S.pe.exi], [a, b] = el.value.split("-").map(Number); t.plan[id][+el.dataset.i].r = [a, b]; }
+  else if (k === "pePt") { const t = peT(), id = t.ex[S.pe.exi]; t.plan[id][+el.dataset.i].t = el.value; t.sets = Object.assign({}, t.sets, { [id]: t.plan[id].filter(z => z.t !== "w").length }); render(); }
+});
+document.addEventListener("input", ev => { if (S.pe && ev.target && ev.target.id === "peName") S.pe.name = ev.target.value; });
+// glisser ≡ (même geste que « Modifier la séance ») : la ligne suit le doigt ; au lâcher, ACT[data-drop](depuis, vers)
+document.addEventListener("pointerdown", ev => {
+  const h = ev.target.closest?.(".pdh"), row = h?.closest(".pdrow"), list = row?.closest(".pdl"); if (!list) return;
+  ev.preventDefault();
+  const rows = [...list.querySelectorAll(".pdrow")], from = rows.indexOf(row), y0 = ev.clientY, box = rows.map(r => r.getBoundingClientRect());
+  const mids = box.map(b => b.top + b.height / 2), gap = rows.length > 1 ? box[1].top - box[0].bottom : 0, hgt = box[from].height + gap;
+  let k = from; S.dragging = true; row.classList.add("drag"); try { h.setPointerCapture(ev.pointerId); } catch (e) { /* déjà relâché */ }
+  const move = e => { const dy = e.clientY - y0; row.style.transform = `translateY(${dy}px)`; k = rows.filter((r, j) => j !== from && mids[j] < mids[from] + dy).length;
+    rows.forEach((r, j) => { if (j === from) return; const s = from < k && j > from && j <= k ? -hgt : k < from && j >= k && j < from ? hgt : 0; r.style.transform = s ? `translateY(${s}px)` : ""; }); };
+  const up = () => { h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
+    rows.forEach(r => { r.style.transform = ""; }); row.classList.remove("drag"); S.dragging = false;
+    if (k !== from && ACT[list.dataset.drop]) ACT[list.dataset.drop](from, k); else if (pendingRender) render(); };
+  h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+});
+// glisser une ligne de Mes programmes : → « Rendre actif », ← « Retirer » (création : confirmation ; catalogue : bandeau « Annuler »)
+document.addEventListener("pointerdown", ev => {
+  const row = ev.target.closest?.(".prow"); if (!row || ev.target.closest("button")) return;
+  const inn = row.querySelector(".prow-in"), x0 = ev.clientX, y0 = ev.clientY, W = row.getBoundingClientRect().width; let dx = 0, on = false;
+  const move = e => { const ddx = e.clientX - x0; if (!on) { if (Math.abs(e.clientY - y0) > 10) return end(); if (Math.abs(ddx) < 12) return; on = true; S.dragging = true; }
+    dx = ddx; inn.style.transform = `translateX(${dx}px)`; row.dataset.sw = dx > 0 ? "act" : "rm"; };
+  const end = () => { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", end); document.removeEventListener("pointercancel", end);
+    inn.style.transform = ""; delete row.dataset.sw; if (!on) return; S.dragging = false; S._swiped = Date.now();
+    const id = row.dataset.id, R = progRecords()[id];
+    if (dx > W * 0.3) { progActivate(id); render(); }
+    else if (dx < -W * 0.3 && R) { if (R.src === "perso") { S.pRm = { id }; render(); } else if (progRemove(id)) { progUndoBar(`${R.name} retiré de Mes programmes`, id); render(); } }
+    else if (pendingRender) render(); };
+  document.addEventListener("pointermove", move); document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
+});
+document.addEventListener("click", ev => { if (S._swiped && Date.now() - S._swiped < 400 && ev.target.closest?.(".prow")) { ev.stopPropagation(); ev.preventDefault(); } }, true);
