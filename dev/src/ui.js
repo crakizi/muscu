@@ -91,7 +91,7 @@ function viewToday() {
   ${k === todayKey() ? `<div class="hello"><img src="icons/icon-192.png" alt="" onerror="this.remove()"><div><div class="b" style="font-size:18px">${hello} Vuthy 👋</div><div class="xs mut">${fmtDay(k)} · objectif : ${esc(GOALS[profile().goal].label)}</div></div></div>
   ${onboardingHTML()}
   ${checkinCardHTML()}
-  ${deloadAdvice() && !isDeload() ? deloadCardHTML() : ""}
+  ${deloadAdvice() && !isDeloadReal() ? deloadCardHTML() : ""}
   ${bilans().length && bilanDue() ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="blOpen">📸 C'est l'heure de ton bilan de la semaine (à jeun)</button>` : ""}
   <div class="qa"><button data-act="openAdd" data-v=""><span>🍽️</span>Aliment</button><button data-act="tab" data-v="workout"><span>🏋️</span>Séance</button><button data-act="quickWeight"><span>⚖️</span>Poids</button><button data-act="tab" data-v="fridge"><span>🧊</span>Frigo</button></div>` : ""}
 ${weekStripHTML(k)}

@@ -47,7 +47,9 @@ Store.on && Store.on(() => { if (!S._acBusy) { S._acBusy = true; try { if (autoC
 function sxPlanOf(w) {
   const t = program()[w.name] || {}, inT = id => (t.ex || []).includes(id);
   return id => { const e = (w.ex || []).find(x => x.id === id && !x.swapped), src = inT(id) ? id : e && e.from && inT(e.from) ? e.from : null;
-    let n = src ? planSets(t, src) : 0; if (n && isDeload()) n = prDeloadSets(n); return n + ((w.extra && w.extra[id]) || 0); };
+    let n = src ? planSets(t, src) : 0; if (n && isDeload()) n = prDeloadSets(n);
+    if (src && src !== id) n -= (w.ex || []).filter(x => x.swapped && x.id === src).reduce((s, x) => s + (x.sets || []).filter(z => !z.wu).length, 0); // remplacé en cours de route : seulement le reste
+    return Math.max(0, n) + ((w.extra && w.extra[id]) || 0); };
 }
 function uncheckedInfo() {
   const w = liveWorkout(); if (!w || w.name === "Séance libre") return null;

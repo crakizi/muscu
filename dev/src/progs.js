@@ -183,6 +183,7 @@ function progSaveEdit(D) {
     if (toPerso && !fromCat) id = progToPerso(doc, id);
     const R = doc.progs[id]; Object.assign(R, { name: name.trim() || "Mon programme", days: D.days, adv: clone(D.adv), removed: false });
     if (D.ren && Object.keys(D.ren).length) { R.renamed = Object.assign({}, R.renamed); Object.entries(D.ren).forEach(([a, b]) => { if (sessions[b]) { R.renamed[a] = b; delete R.renamed[b]; } }); }
+    if (R.renamed) { Object.keys(sessions).forEach(n => { delete R.renamed[n]; }); if (!Object.keys(R.renamed).length) delete R.renamed; } /* un nom de nouveau utilisé est à sa nouvelle séance */
     if (fromCat) { R.from = catId; R.src = "perso"; delete R.cat; }
     if ((D.adv.wave === "prog" || D.adv.deload) && !R.actAt) R.actAt = todayKey(); // « Progressif » et décharge comptent les semaines à partir d'ici
     if (id === (doc.active || "mine")) { doc.templates = clone(sessions); doc.only = true; } else R.sessions = clone(sessions);
@@ -461,7 +462,7 @@ Object.assign(ACT, {
   peAddEx: () => { ACT.addEx(); S.exPickFor = "pedit"; },
   peEx: el => { S.pe.exi = +el.dataset.v; S.pe.sets = false; window.scrollTo(0, 0); render(); },
   peExUp: () => { S.pe.exi = null; render(); },
-  peSetsN: el => { const t = peT(), id = t.ex[S.pe.exi], n = planSets(t, id) + +el.dataset.v; if (n < 1 || n > 10) return; peSetPlanLen(t, id, n); render(); },
+  peSetsN: el => { const t = peT(), id = t.ex[S.pe.exi], base = planSets(t, id), n = base + +el.dataset.v; if (n < 1 || (n > base && n > 10)) return; /* « − » marche même au-delà de 10 (la dernière fois) */ peSetPlanLen(t, id, n); render(); },
   peReps: el => { const t = peT(), id = t.ex[S.pe.exi], r = (t.reps && t.reps[id]) || repRangeBase(id); t.reps = Object.assign({}, t.reps, { [id]: prRangeStep(r, +el.dataset.v) }); render(); },
   peSetsOpen: () => { S.pe.sets = true; render(); },
   peSetsUp: () => { S.pe.sets = false; render(); },
@@ -471,15 +472,17 @@ Object.assign(ACT, {
   peDropE: (from, to) => { const e = peT().ex, [x] = e.splice(from, 1); e.splice(to, 0, x); render(); }
 });
 function peRename(nm) {
-  const D = S.pe, old = D.sel; if (!nm || nm === old || nm === "Séance libre" || D.sessions[nm]) return;
-  D.sessions[nm] = D.sessions[old]; delete D.sessions[old]; D.order = D.order.map(x => x === old ? nm : x); D.ren = Object.assign({}, D.ren, { [old]: nm });
-  Object.keys(D.ren).forEach(k => { if (D.ren[k] === old) D.ren[k] = nm; }); delete D.ren[nm]; /* renommer A → B → A : plus de renommage */
+  const D = S.pe, old = D.sel; if (!nm || nm === old) return true; if (nm === "Séance libre" || D.sessions[nm]) return false;
+  D.sessions[nm] = D.sessions[old]; delete D.sessions[old]; D.order = D.order.map(x => x === old ? nm : x); D.ren = Object.assign({}, D.ren);
+  Object.keys(D.ren).forEach(k => { if (D.ren[k] === old) D.ren[k] = nm; }); if (D.base && old in JSON.parse(D.base)) D.ren[old] = nm; /* seulement les noms déjà enregistrés (pas les noms de passage) */
+  delete D.ren[nm]; /* renommer A → B → A : plus de renommage */
   if (D.adv.fdays && D.adv.fdays[old]) { D.adv.fdays[nm] = D.adv.fdays[old]; delete D.adv.fdays[old]; } D.sel = nm;
+  return true;
 }
 document.addEventListener("change", ev => {
   const el = ev.target, k = el && el.dataset && el.dataset.input; if (!S.pe || !k) return;
   if (k === "peName") S.pe.name = el.value;
-  else if (k === "peSName") { peRename(el.value.trim()); }
+  else if (k === "peSName") { if (peRename(el.value.trim()) === false) { el.value = S.pe.sel; toast("Ce nom est déjà pris"); } } /* refus visible */
   else if (k === "peRest") { const t = peT(), id = t.ex[S.pe.exi]; t.rest = Object.assign({}, t.rest, { [id]: +el.value }); }
   else if (k === "peVar") { const t = peT(), i = S.pe.exi, old = t.ex[i]; let id = el.value; if (!EX[id] && !customEx()[id]) { const root = /^v_/.test(id) ? Object.keys(EX_DB).find(r => id.startsWith("v_" + r + "_")) : null; id = root ? ensureVariant(root, id) : null; } if (!id || t.ex.includes(id)) { render(); return; }
     t.ex[i] = id; ["sets", "reps", "rest", "plan", "ss"].forEach(q => { if (t[q] && t[q][old] != null) { t[q][id] = t[q][old]; delete t[q][old]; } }); render(); }

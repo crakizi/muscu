@@ -3020,7 +3020,7 @@ function viewToday() {
   ${k === todayKey() ? `<div class="hello"><img src="icons/icon-192.png" alt="" onerror="this.remove()"><div><div class="b" style="font-size:18px">${hello} Vuthy 👋</div><div class="xs mut">${fmtDay(k)} · objectif : ${esc(GOALS[profile().goal].label)}</div></div></div>
   ${onboardingHTML()}
   ${checkinCardHTML()}
-  ${deloadAdvice() && !isDeload() ? deloadCardHTML() : ""}
+  ${deloadAdvice() && !isDeloadReal() ? deloadCardHTML() : ""}
   ${bilans().length && bilanDue() ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="blOpen">📸 C'est l'heure de ton bilan de la semaine (à jeun)</button>` : ""}
   <div class="qa"><button data-act="openAdd" data-v=""><span>🍽️</span>Aliment</button><button data-act="tab" data-v="workout"><span>🏋️</span>Séance</button><button data-act="quickWeight"><span>⚖️</span>Poids</button><button data-act="tab" data-v="fridge"><span>🧊</span>Frigo</button></div>` : ""}
 ${weekStripHTML(k)}
@@ -4053,7 +4053,7 @@ function viewTodayN() {
        ${k <= today ? `<button class="ghost small" style="width:100%" data-act="estimOpen">Journée oubliée ? Estimer les kcal</button>` : ""}`
     : S.byMeal ? mealGroupsHTML(k, all, nutEntryRow, T) : all.map(nutEntryRow).join("") + nextMealLine(k, T);
   return `${statusBanner()}
-  ${k === today ? `${onboardingHTML()}${checkinCardHTML()}${deloadAdvice() && !isDeload() ? deloadCardHTML() : ""}${bilans().length && bilanDue() ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="blOpen">📸 Bilan photo de la semaine</button>` : ""}` : ""}
+  ${k === today ? `${onboardingHTML()}${checkinCardHTML()}${deloadAdvice() && !isDeloadReal() ? deloadCardHTML() : ""}${bilans().length && bilanDue() ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="blOpen">📸 Bilan photo de la semaine</button>` : ""}` : ""}
   ${weekStripHTML(k)}
   ${k > today ? "" : dailyStripN(d, k)}
   ${dayTypePillHTML(k)}
@@ -5264,7 +5264,7 @@ function exCard(w, e, i) {
   const dr = ed ? ed.d : exDraft(w, e, i);
   const note = e.note || lastNote(e.id, w._id), gs = lastSets[nW];
   const ch = !ed && mt === "time" && chronoIdx(w) === i ? S.chrono : null; // chrono en marche sur cette carte
-  const dl = isDeload() ? `<div class="reco xs" style="margin:6px 0">🔋 Décharge : environ <b>${Math.max(1, Math.round((program()[w.name]?.sets?.[e.id] || 3) / 2))} série(s)</b> à la charge habituelle, 3-4 reps en réserve.</div>` : "";
+  const dl = isDeload() ? `<div class="reco xs" style="margin:6px 0">🔋 Décharge : environ <b>${typeof planSets === "function" ? prDeloadSets(planSets(program()[w.name] || {}, e.id)) : Math.max(1, Math.round((program()[w.name]?.sets?.[e.id] || 3) / 2))} série(s)</b> à la charge habituelle, 3-4 reps en réserve.</div>` : "";
   const setTxt = s => mt === "wr" ? `<span class="b">${s.w} kg</span><span class="b">× ${s.r} ` : `<span class="b setm">${esc(fmtSet(s, mt))}</span><span class="b">`;
   const fini = nW ? `<button class="sec small" style="flex:none;padding:8px 12px" data-act="exDone" data-i="${i}" title="Replier l'exercice">Fini</button>` : "";
   let btns;
@@ -5645,7 +5645,9 @@ function deloadCardHTML() {
     <div class="row" style="gap:8px"><button class="grow" data-act="deloadStart">Faire ma décharge cette semaine</button><button class="sec" data-act="deloadSnooze">Pas maintenant</button></div></div>`;
 }
 // + la décharge programmée du programme actif (bloc 2, réglages avancés : toutes les N semaines)
-const isDeload = () => { const lw = typeof liveWorkout === "function" ? liveWorkout() : null; if (lw && lw.light != null) return !!lw.light; /* réglage de cette séance (bloc 2) */ const P = Store.get("deload", {}) || {}; return !!(P.until && P.until >= todayKey()) || (typeof progDeloadNow === "function" && progDeloadNow()); };
+// décharge en cours (fatigue ou programme) ; isDeload : pour la séance, « Séance légère » de la séance en cours l'emporte (bloc 2)
+const isDeloadReal = () => { const P = Store.get("deload", {}) || {}; return !!(P.until && P.until >= todayKey()) || (typeof progDeloadNow === "function" && progDeloadNow()); };
+const isDeload = () => { const lw = typeof liveWorkout === "function" ? liveWorkout() : null; if (lw && lw.light != null) return !!lw.light; return isDeloadReal(); };
 const FAT_ACT = {
   deloadStart: () => { const P = clone(Store.get("deload", {}) || {}); P.until = addDays(todayKey(), 6); P.last = todayKey(); P.hist = [...(P.hist || []), todayKey()]; Store.set("deload", P); toast("Décharge activée pour 7 jours"); render(); },
   deloadStop: () => { const P = clone(Store.get("deload", {}) || {}); P.until = addDays(todayKey(), -1); Store.set("deload", P); render(); },
@@ -6605,6 +6607,7 @@ function progSaveEdit(D) {
     if (toPerso && !fromCat) id = progToPerso(doc, id);
     const R = doc.progs[id]; Object.assign(R, { name: name.trim() || "Mon programme", days: D.days, adv: clone(D.adv), removed: false });
     if (D.ren && Object.keys(D.ren).length) { R.renamed = Object.assign({}, R.renamed); Object.entries(D.ren).forEach(([a, b]) => { if (sessions[b]) { R.renamed[a] = b; delete R.renamed[b]; } }); }
+    if (R.renamed) { Object.keys(sessions).forEach(n => { delete R.renamed[n]; }); if (!Object.keys(R.renamed).length) delete R.renamed; } /* un nom de nouveau utilisé est à sa nouvelle séance */
     if (fromCat) { R.from = catId; R.src = "perso"; delete R.cat; }
     if ((D.adv.wave === "prog" || D.adv.deload) && !R.actAt) R.actAt = todayKey(); // « Progressif » et décharge comptent les semaines à partir d'ici
     if (id === (doc.active || "mine")) { doc.templates = clone(sessions); doc.only = true; } else R.sessions = clone(sessions);
@@ -6883,7 +6886,7 @@ Object.assign(ACT, {
   peAddEx: () => { ACT.addEx(); S.exPickFor = "pedit"; },
   peEx: el => { S.pe.exi = +el.dataset.v; S.pe.sets = false; window.scrollTo(0, 0); render(); },
   peExUp: () => { S.pe.exi = null; render(); },
-  peSetsN: el => { const t = peT(), id = t.ex[S.pe.exi], n = planSets(t, id) + +el.dataset.v; if (n < 1 || n > 10) return; peSetPlanLen(t, id, n); render(); },
+  peSetsN: el => { const t = peT(), id = t.ex[S.pe.exi], base = planSets(t, id), n = base + +el.dataset.v; if (n < 1 || (n > base && n > 10)) return; /* « − » marche même au-delà de 10 (la dernière fois) */ peSetPlanLen(t, id, n); render(); },
   peReps: el => { const t = peT(), id = t.ex[S.pe.exi], r = (t.reps && t.reps[id]) || repRangeBase(id); t.reps = Object.assign({}, t.reps, { [id]: prRangeStep(r, +el.dataset.v) }); render(); },
   peSetsOpen: () => { S.pe.sets = true; render(); },
   peSetsUp: () => { S.pe.sets = false; render(); },
@@ -6893,15 +6896,17 @@ Object.assign(ACT, {
   peDropE: (from, to) => { const e = peT().ex, [x] = e.splice(from, 1); e.splice(to, 0, x); render(); }
 });
 function peRename(nm) {
-  const D = S.pe, old = D.sel; if (!nm || nm === old || nm === "Séance libre" || D.sessions[nm]) return;
-  D.sessions[nm] = D.sessions[old]; delete D.sessions[old]; D.order = D.order.map(x => x === old ? nm : x); D.ren = Object.assign({}, D.ren, { [old]: nm });
-  Object.keys(D.ren).forEach(k => { if (D.ren[k] === old) D.ren[k] = nm; }); delete D.ren[nm]; /* renommer A → B → A : plus de renommage */
+  const D = S.pe, old = D.sel; if (!nm || nm === old) return true; if (nm === "Séance libre" || D.sessions[nm]) return false;
+  D.sessions[nm] = D.sessions[old]; delete D.sessions[old]; D.order = D.order.map(x => x === old ? nm : x); D.ren = Object.assign({}, D.ren);
+  Object.keys(D.ren).forEach(k => { if (D.ren[k] === old) D.ren[k] = nm; }); if (D.base && old in JSON.parse(D.base)) D.ren[old] = nm; /* seulement les noms déjà enregistrés (pas les noms de passage) */
+  delete D.ren[nm]; /* renommer A → B → A : plus de renommage */
   if (D.adv.fdays && D.adv.fdays[old]) { D.adv.fdays[nm] = D.adv.fdays[old]; delete D.adv.fdays[old]; } D.sel = nm;
+  return true;
 }
 document.addEventListener("change", ev => {
   const el = ev.target, k = el && el.dataset && el.dataset.input; if (!S.pe || !k) return;
   if (k === "peName") S.pe.name = el.value;
-  else if (k === "peSName") { peRename(el.value.trim()); }
+  else if (k === "peSName") { if (peRename(el.value.trim()) === false) { el.value = S.pe.sel; toast("Ce nom est déjà pris"); } } /* refus visible */
   else if (k === "peRest") { const t = peT(), id = t.ex[S.pe.exi]; t.rest = Object.assign({}, t.rest, { [id]: +el.value }); }
   else if (k === "peVar") { const t = peT(), i = S.pe.exi, old = t.ex[i]; let id = el.value; if (!EX[id] && !customEx()[id]) { const root = /^v_/.test(id) ? Object.keys(EX_DB).find(r => id.startsWith("v_" + r + "_")) : null; id = root ? ensureVariant(root, id) : null; } if (!id || t.ex.includes(id)) { render(); return; }
     t.ex[i] = id; ["sets", "reps", "rest", "plan", "ss"].forEach(q => { if (t[q] && t[q][old] != null) { t[q][id] = t[q][old]; delete t[q][old]; } }); render(); }
@@ -6991,7 +6996,9 @@ Store.on && Store.on(() => { if (!S._acBusy) { S._acBusy = true; try { if (autoC
 function sxPlanOf(w) {
   const t = program()[w.name] || {}, inT = id => (t.ex || []).includes(id);
   return id => { const e = (w.ex || []).find(x => x.id === id && !x.swapped), src = inT(id) ? id : e && e.from && inT(e.from) ? e.from : null;
-    let n = src ? planSets(t, src) : 0; if (n && isDeload()) n = prDeloadSets(n); return n + ((w.extra && w.extra[id]) || 0); };
+    let n = src ? planSets(t, src) : 0; if (n && isDeload()) n = prDeloadSets(n);
+    if (src && src !== id) n -= (w.ex || []).filter(x => x.swapped && x.id === src).reduce((s, x) => s + (x.sets || []).filter(z => !z.wu).length, 0); // remplacé en cours de route : seulement le reste
+    return Math.max(0, n) + ((w.extra && w.extra[id]) || 0); };
 }
 function uncheckedInfo() {
   const w = liveWorkout(); if (!w || w.name === "Séance libre") return null;
