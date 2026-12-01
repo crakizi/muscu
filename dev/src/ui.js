@@ -270,7 +270,7 @@ function viewWorkout() {
   // toutes les séances sont dans Progrès → Séances, rangées par mois, sans limite.
   const P = program();
   // bloc 2 (01/12) : le programme actif propose la prochaine séance dans l'ordre, « Changer de séance » dessous (progs.js)
-  if (typeof progSeanceHTML === "function") return `${statusBanner()}<h1>Séance</h1>${toggle}${progSeanceHTML()}${deloadCardHTML()}${recoveryCardHTML()}`;
+  if (typeof progSeanceHTML === "function") return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${progSeanceHTML()}${deloadCardHTML()}${recoveryCardHTML()}`;
   return `${statusBanner()}<h1>Séance</h1>${toggle}${deloadCardHTML()}${recoveryCardHTML()}
     <div class="card"><h2>Démarrer</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(P).map(n => `<button data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
     <p class="xs mut">Ton programme est préchargé. Pendant la séance, 🚫 remplace un exercice que tu ne veux pas faire.</p>

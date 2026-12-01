@@ -19,7 +19,7 @@ async def main():
       await pg.goto(u); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
       await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(600)
       await pg.click("nav button[data-v=workout]"); await pg.wait_for_timeout(300)
-      await pg.click("button[data-act=startW][data-v=Bras]"); await pg.wait_for_timeout(400)
+      await (pg.click(".plink") if not await pg.locator(".pchg").count() else pg.wait_for_timeout(0)); await pg.click(".pchg button[data-act=startW][data-v=Bras]")  # bloc 2 : « Changer de séance »; await pg.wait_for_timeout(400)
       card = pg.locator("#app .card").filter(has=pg.locator("[data-act=logSet][data-i='0']"))
       # 1) repère série par série
       last = await pg.evaluate("exerciseHistory(liveWorkout().ex[0].id, liveWorkout()._id)[0].sets.filter(s=>!s.wu)")
@@ -43,7 +43,7 @@ async def main():
       await pg.click(".sheet [data-act=closeSheet] >> nth=0"); await pg.wait_for_timeout(200)
       check("note enregistrée dans la séance", await pg.evaluate("liveWorkout().ex[0].note") == "siège cran 4")
       await pg.click("button[data-act=logSet][data-i='0']"); await pg.wait_for_timeout(200); await pg.evaluate("restStop(); ACT.finishW()"); await pg.wait_for_timeout(300)
-      await pg.click("button[data-act=startW][data-v=Bras]"); await pg.wait_for_timeout(400)
+      await (pg.click(".plink") if not await pg.locator(".pchg").count() else pg.wait_for_timeout(0)); await pg.click(".pchg button[data-act=startW][data-v=Bras]")  # bloc 2 : « Changer de séance »; await pg.wait_for_timeout(400)
       check("la note revient sous l'exercice à la séance suivante", "siège cran 4" in await pg.locator("#app .exnote >> nth=0").inner_text())
       # 4) réglage « Dernière fois » : n'importe quelle séance (défaut) / même routine
       check("réglage par défaut : n'importe quelle séance", await pg.evaluate("lastScope()") == "any")

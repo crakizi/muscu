@@ -173,7 +173,7 @@ async def main():
       SECTION[0] = "Muscu"
       pre = await ev("[dayTypeInfo(todayKey()), dayTargets(todayKey()).kcal]")
       await tab("workout"); await shot("09_seance_accueil.png")
-      await pg.click("button[data-act=startW][data-v=Bras]"); await pg.wait_for_timeout(400)
+      await (pg.click(".plink") if not await pg.locator(".pchg").count() else pg.wait_for_timeout(0)); await pg.click(".pchg button[data-act=startW][data-v=Bras]")  # bloc 2 : « Changer de séance »; await pg.wait_for_timeout(400)
       w = await ev("liveWorkout()"); check("séance Bras démarrée (6 exos)", w and len(w["ex"]) == 6)
       check("séance commencée, pas finie → déjà jour muscu", await ev("dayTypeInfo(todayKey())") == {"type": "muscu", "src": "fait"})
       wv = await pg.input_value("input[data-input=draft][data-i='0'][data-k=w]")

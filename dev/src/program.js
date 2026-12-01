@@ -520,7 +520,7 @@ function exMuscleSheet(exId, i) {
         ? `<div class="exacts card" style="padding:10px 12px"><div class="b sm">Supprimer « ${esc(x.name)} » ?</div><p class="xs mut" style="margin:4px 0 8px">Il disparaît de la recherche et des programmes. Tes séances passées le gardent.</p>
             <div class="row" style="gap:6px"><button class="sec small grow" data-act="cxDelNo">Annuler</button><button class="small grow" style="background:var(--red)" data-act="cxDelOk" data-v="${esc(exId)}">Supprimer</button></div></div>`
         : `<div class="exacts"><div class="row" style="gap:6px"><button class="sec small grow" data-act="cxEdit" data-v="${esc(exId)}">Modifier l'exercice</button><button class="ghost small" style="color:var(--red)" data-act="cxDel" data-v="${esc(exId)}">Supprimer</button></div></div>`) : ""}
-      ${live ? `<div class="exacts"><div class="row" style="gap:6px"><button class="ghost small" data-act="refuse" data-i="${i}">🚫 Pas envie</button>${i > 0 ? `<button class="ghost small" data-act="exMove" data-i="${i}">↑ Monter</button>` : ""}<button class="ghost small dangertxt" data-act="exDrop" data-i="${i}">Retirer</button></div></div>` : ""}
+      ${live ? `<div class="exacts"><div class="row" style="gap:6px"><button class="ghost small" data-act="refuse" data-i="${i}">🚫 Pas envie</button>${typeof ssBtnHTML === "function" ? ssBtnHTML(i) : ""}${i > 0 ? `<button class="ghost small" data-act="exMove" data-i="${i}">↑ Monter</button>` : ""}<button class="ghost small dangertxt" data-act="exDrop" data-i="${i}">Retirer</button></div></div>` : ""}
       </div>`;
   };
 }

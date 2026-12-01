@@ -410,3 +410,22 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 :where(html.dark) .pchip,:where(html.dark) .plink,:where(html.dark) .psm,:where(html.dark) .pplus,:where(html.dark) .pon,:where(html.dark) .pic,:where(html.dark) .pstep button{color:var(--mus-accent-dk)}
 :where(html.dark) .pchip,:where(html.dark) .pic,:where(html.dark) .pstep button{background:color-mix(in srgb,var(--mus-accent-dk) 18%,var(--d-card,#1b1e23))}
 :where(html.dark) .pgo2,:where(html.dark) .ptog.on,:where(html.dark) .pdays button.on{background:var(--mus-action-dk);color:var(--mus-on-dk)}
+
+/* ===================== Bloc 2 · livraison C (01/12) : pause, supersets, séries pas cochées, menu ⋯ (seancec.js) ===================== */
+.wdur{padding:4px 6px;color:var(--mut);font-weight:600}.wmore{font-size:20px;line-height:1;padding:2px 8px}
+.pbanner{display:flex;align-items:center;gap:10px;background:var(--mus-hero,#3a1a22);color:#fff;border-radius:var(--r-md,14px);padding:12px 14px;margin:0 0 10px}
+.pbanner button{background:#fff;color:var(--mus-hero,#3a1a22);font-weight:700;white-space:nowrap}
+.pask{border:1.5px solid var(--mus-soft,#c98);margin-bottom:10px}
+.ssw{border-left:4px solid var(--mus-soft,#c98);padding-left:8px;margin-bottom:2px}
+.ssw[data-ss=B]{border-left-color:var(--nut-soft,#6EB2B7)}.ssw[data-ss=C]{border-left-color:var(--cui-soft,#c9a)}
+.sstag{font-size:12px;font-weight:700;color:var(--mus-hero,#6B2737);margin:0 0 4px 2px}
+.wmenu{display:flex;flex-direction:column;gap:2px}.wmenu button{background:none;color:var(--txt);text-align:left;padding:12px 6px;border-bottom:1px solid var(--line);border-radius:0;font-weight:600}
+.wmenu .dangertxt{color:var(--red)}
+.wnote{cursor:pointer}
+.finopts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.finopt{background:var(--card);color:var(--txt);border:1.5px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 10px}
+.finopt.on{border-color:var(--mus-hero,#6B2737);background:color-mix(in srgb,var(--mus-pastel,#f2d) 30%,var(--card))}
+:where(html.dark) .pbanner{background:color-mix(in srgb,var(--mus-accent-dk) 24%,var(--d-card,#1b1e23));color:var(--d-txt,#eee)}
+:where(html.dark) .pbanner button{background:var(--mus-action-dk);color:var(--mus-on-dk)}
+:where(html.dark) .sstag{color:var(--mus-accent-dk)}
+:where(html.dark) .finopt.on{border-color:var(--mus-accent-dk);background:color-mix(in srgb,var(--mus-accent-dk) 14%,var(--d-card,#1b1e23))}

@@ -134,7 +134,7 @@ const ACT = {
       S.editSet = null; updW(w => Object.assign(w.ex[i].sets[j], v, { rir: d.wu || mt === "time" || mt === "dist" ? null : d.rir ?? null })); toast("Série corrigée"); return; }
     const dr = S.draft[i] || (S.draft[i] = {});
     Object.assign(dr, { w: v.w, sec: v.sec ?? dr.sec, km: v.km ?? dr.km, min: v.km != null ? (v.sec ? r1(v.sec / 60) : dr.min) : dr.min });
-    dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; restStart(w0.ex[i].id, !!dr.wu);
+    dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; if (!(typeof ssSkipRest === "function" && ssSkipRest(w0, i, !!dr.wu))) restStart(w0.ex[i].id, !!dr.wu); // superset : repos après le dernier (bloc 2)
     updW(w => w.ex[i].sets.push(Object.assign(v, { rir: dr.wu || mt === "time" || mt === "dist" ? null : rirDone ?? null, wu: !!dr.wu, t: Date.now() })));
     const wasWu = !!dr.wu; if (dr.wu) dr.wu = false;
     const bw = bwNow(), h = exerciseHistory(liveWorkout().ex[i].id, liveWorkout()._id); const best = h.flatMap(x => x.sets).reduce((b, s) => Math.max(b, setScore(s, mt, bw)), 0);
@@ -210,7 +210,7 @@ const ACT = {
     if (el.dataset.mode === "swap") { const i = +el.dataset.i; updW(w => { const e = w.ex[i]; if (e.id !== id) { e.from = e.from || e.id; e.id = id; } }); delete S.draft[i]; } else { if (addExToLive(id) == null) return; toast("Ajouté : " + getEx(liveWorkout().ex.at(-1).id).name); } S.exItems = null; closeSheet(); },
   createEx: () => { const name = $("#newExName")?.value.trim(); if (!name) return; const r = saveCustomEx({ name, prim: [$("#newExMuscle").value] });
     if (r.error) { toast(r.error); return; } if (liveWorkout()) addExToLive(r.id); S.exItems = null; closeSheet(); },
-  finishW: () => { S.chrono = null; clearInterval(window._chr); const notes = $("#wNotes")?.value || ""; updW(w => { w.live = false; w.end = Date.now(); w.notes = notes; w.ex = w.ex.filter(e => (e.sets || []).length); w.ex.forEach(e => { delete e.hidden; }); }); /* retirés avec séries (livraison 4) : enregistrés normalement */ clearInterval(window._wt); S.draft = {}; restStop(); const lw = workouts().find(x => !x.live && x.end); toast("Séance enregistrée 💪" + (lw ? ` · ≈ ${r0(workoutKcal(lw))} kcal` : "")); },
+  finishW: () => { S.chrono = null; clearInterval(window._chr); const nEl = $("#wNotes"), notes = nEl ? nEl.value : (liveWorkout()?.notes || ""); /* note : menu ⋯ (bloc 2) */ updW(w => { w.live = false; w.end = Date.now(); w.notes = notes; w.ex = w.ex.filter(e => (e.sets || []).length); w.ex.forEach(e => { delete e.hidden; }); }); /* retirés avec séries (livraison 4) : enregistrés normalement */ clearInterval(window._wt); S.draft = {}; restStop(); const lw = workouts().find(x => !x.live && x.end); toast("Séance enregistrée 💪" + (lw ? ` · ≈ ${r0(workoutKcal(lw))} kcal` : "")); },
   cancelW: () => openSheet(() => `<h2>Abandonner la séance ?</h2><p class="sm mut">Les séries notées seront supprimées.</p><div class="row"><button class="sec grow" data-act="closeSheet">Non</button><button class="grow" style="background:var(--red)" data-act="cancelWok">Oui, supprimer</button></div>`),
   cancelWok: () => { S.chrono = null; clearInterval(window._chr); const w = liveWorkout(); if (w) Store.del(w._id); S.draft = {}; closeSheet(); },
   openHist: el => openSheet(histSheet(el.dataset.v)),

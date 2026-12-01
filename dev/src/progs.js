@@ -168,9 +168,10 @@ function progDeloadNow() { const A = progAdv(), wk = progWeekNow(); return !!(A.
 function progRirOff() { const lw = liveWorkout(); if (lw && lw.rir != null) return !lw.rir; return !progAdv().rir; }
 // repère de la série : « Série 2/4 · dégressive 10-12 » si la séance du programme le précise
 function progSetHint(w, id, nW) {
-  const t = (program()[w.name] || {}); const plan = t.plan && t.plan[id], tot = plan ? plan.filter(x => x.t !== "w").length : t.sets && t.sets[id];
+  const t = (program()[w.name] || {}), plan = t.plan && t.plan[id], base = plan ? plan.filter(x => x.t !== "w").length : (t.sets && t.sets[id]) || 0;
+  const tot = base ? (isDeload() ? prDeloadSets(base) : base) + ((w.extra && w.extra[id]) || 0) : 0; // + séries à rattraper (livraison C)
   const p0 = plan && plan.filter(x => x.t !== "w")[nW], p = p0 && { t: p0.t, r: prWave(p0.r, progWeekNow(), progAdv().wave) }, rr = repRange(id); // « Progressif » décale aussi la série par série
-  return `${tot ? `/${isDeload() ? prDeloadSets(tot) : tot}` : ""}${p && p.t === "d" ? ` · dégressive ${p.r[0]}-${p.r[1]}` : p && (p.r[0] !== rr[0] || p.r[1] !== rr[1]) ? ` · ${p.r[0]}-${p.r[1]} reps` : ""}`;
+  return `${tot ? `/${tot}` : ""}${p && p.t === "d" ? ` · dégressive ${p.r[0]}-${p.r[1]}` : p && (p.r[0] !== rr[0] || p.r[1] !== rr[1]) ? ` · ${p.r[0]}-${p.r[1]} reps` : ""}`;
 }
 // jours fixes (réglage du programme) : les jours de ses séances sont « muscu » pour la nutrition, les autres ne le sont plus
 (function () {

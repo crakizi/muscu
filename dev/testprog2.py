@@ -42,7 +42,7 @@ async def web_part():
       pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); errs = []
       pg.on("pageerror", lambda e: errs.append(str(e)))
       async def J(x):
-        try: return json.loads(await pg.evaluate(f"JSON.stringify({x})"))
+        try: return json.loads(await pg.evaluate(f"JSON.stringify({x}) ?? 'null'"))
         except Exception as e: return f"ERREUR {str(e)[:220]}"
       async def A(x): return await J(f"(() => {{ {x}; return 1; }})()")
       async def txt(sel="#app"): return await pg.inner_text(sel) if await pg.locator(sel).count() else ""

@@ -662,6 +662,25 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 :where(html.dark) .pchip,:where(html.dark) .pic,:where(html.dark) .pstep button{background:color-mix(in srgb,var(--mus-accent-dk) 18%,var(--d-card,#1b1e23))}
 :where(html.dark) .pgo2,:where(html.dark) .ptog.on,:where(html.dark) .pdays button.on{background:var(--mus-action-dk);color:var(--mus-on-dk)}
 
+/* ===================== Bloc 2 · livraison C (01/12) : pause, supersets, séries pas cochées, menu ⋯ (seancec.js) ===================== */
+.wdur{padding:4px 6px;color:var(--mut);font-weight:600}.wmore{font-size:20px;line-height:1;padding:2px 8px}
+.pbanner{display:flex;align-items:center;gap:10px;background:var(--mus-hero,#3a1a22);color:#fff;border-radius:var(--r-md,14px);padding:12px 14px;margin:0 0 10px}
+.pbanner button{background:#fff;color:var(--mus-hero,#3a1a22);font-weight:700;white-space:nowrap}
+.pask{border:1.5px solid var(--mus-soft,#c98);margin-bottom:10px}
+.ssw{border-left:4px solid var(--mus-soft,#c98);padding-left:8px;margin-bottom:2px}
+.ssw[data-ss=B]{border-left-color:var(--nut-soft,#6EB2B7)}.ssw[data-ss=C]{border-left-color:var(--cui-soft,#c9a)}
+.sstag{font-size:12px;font-weight:700;color:var(--mus-hero,#6B2737);margin:0 0 4px 2px}
+.wmenu{display:flex;flex-direction:column;gap:2px}.wmenu button{background:none;color:var(--txt);text-align:left;padding:12px 6px;border-bottom:1px solid var(--line);border-radius:0;font-weight:600}
+.wmenu .dangertxt{color:var(--red)}
+.wnote{cursor:pointer}
+.finopts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.finopt{background:var(--card);color:var(--txt);border:1.5px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 10px}
+.finopt.on{border-color:var(--mus-hero,#6B2737);background:color-mix(in srgb,var(--mus-pastel,#f2d) 30%,var(--card))}
+:where(html.dark) .pbanner{background:color-mix(in srgb,var(--mus-accent-dk) 24%,var(--d-card,#1b1e23));color:var(--d-txt,#eee)}
+:where(html.dark) .pbanner button{background:var(--mus-action-dk);color:var(--mus-on-dk)}
+:where(html.dark) .sstag{color:var(--mus-accent-dk)}
+:where(html.dark) .finopt.on{border-color:var(--mus-accent-dk);background:color-mix(in srgb,var(--mus-accent-dk) 14%,var(--d-card,#1b1e23))}
+
 #app{padding-top:calc(12px + env(safe-area-inset-top))}</style>
 <script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script><script src="vendor/chart.umd.min.js"></script>
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
@@ -1251,6 +1270,54 @@ function prRangeStep(r, dir) {
   const i = PR_RANGES.findIndex(x => x[0] === r[0] && x[1] === r[1]);
   const j = i >= 0 ? i + dir : dir > 0 ? PR_RANGES.findIndex(x => x[0] > r[0] || (x[0] === r[0] && x[1] > r[1])) : (() => { let k = -1; PR_RANGES.forEach((x, n) => { if (x[0] < r[0] || (x[0] === r[0] && x[1] < r[1])) k = n; }); return k; })();
   return PR_RANGES[Math.max(0, Math.min(PR_RANGES.length - 1, j < 0 ? 0 : j))].slice();
+}
+
+// ---------- Séance avancée : règles pures (bloc 2, livraison C, 01/12) — sans écran ni données, testées dans testseance2.py (Node) ----------
+// Pause (option B + D choisie par Vuthy le 01/12) : w.pauses = [{ a, b }] (b absent = en pause), w.paused = début de la pause en cours,
+// w.cut = minutes enlevées par « Corriger la durée » (en ms). Supersets : w.ex[i].ss = lettre du groupe. Séries prévues : séance du programme.
+const sxLastSet = w => { let t = 0; (w.ex || []).forEach(e => (e.sets || []).forEach(s => { if (s.t > t) t = s.t; })); return t; };
+// temps en pause jusqu'à « now » (une pause en cours compte jusqu'à now)
+function sxPausedMs(w, now) { return (w.pauses || []).reduce((t, p) => t + Math.max(0, Math.min(p.b || now, now) - p.a), 0); }
+// durée réelle : de début à fin (ou maintenant), moins les pauses et la correction
+function sxDurMs(w, now) { const end = w.end || now; return Math.max(0, end - w.start - sxPausedMs(w, end) - (w.cut || 0)); }
+// dernière activité : début, dernière série, fin de la dernière pause ou réouverture (« Annuler » après une fermeture automatique)
+function sxLastAct(w) { return Math.max(w.start || 0, sxLastSet(w), w.touch || 0, ...(w.pauses || []).map(p => p.b || 0)); }
+// D : après 15 min sans série (et sans pause), une seule proposition par trou → { since, min } ou null
+function sxPauseAsk(w, now, mins) {
+  if (!w || !w.live || w.paused) return null; const since = sxLastAct(w), gap = now - since;
+  if (gap < (mins || 15) * 60000 || w.askOff === since) return null; return { since, min: Math.floor(gap / 60000) };
+}
+// séance oubliée : fermée après N heures sans activité (décision du 29/11 : 5 h ; 0 = jamais) → l'heure de la dernière activité, ou null
+function sxAutoClose(w, now, hours) { if (!w || !w.live || !(hours > 0)) return null; const last = sxLastAct(w); return now - last >= hours * 36e5 ? last : null; }
+// supersets : on enchaîne les exercices du groupe ; le repos se lance après le DERNIER du groupe (ordre de la séance)
+function sxRestAfter(ex, i) {
+  const e = ex[i]; if (!e || !e.ss) return true;
+  const g = ex.map((x, k) => [x, k]).filter(([x]) => x.ss === e.ss && !x.hidden && !x.dropped && !x.swapped);
+  return !g.length || g[g.length - 1][1] === i;
+}
+function sxNextInGroup(ex, i) { const e = ex[i]; if (!e || !e.ss) return null; for (let k = i + 1; k < ex.length; k++) if (ex[k].ss === e.ss && !ex[k].hidden) return k; return null; }
+// lier deux exercices : même lettre (celle de l'un d'eux, sinon la première libre)
+function sxLink(ex, i, j) {
+  const used = new Set(ex.map(x => x.ss).filter(Boolean)), g = ex[i].ss || ex[j].ss || "ABCDEFGHIJ".split("").find(l => !used.has(l));
+  if (ex[i].ss && ex[j].ss && ex[i].ss !== ex[j].ss) { const old = ex[j].ss; ex.forEach(x => { if (x.ss === old) x.ss = g; }); }
+  ex[i].ss = g; ex[j].ss = g; return g;
+}
+function sxUnlink(ex, i) { const g = ex[i].ss; delete ex[i].ss; const rest = ex.filter(x => x.ss === g); if (rest.length === 1) delete rest[0].ss; }
+// supersets d'une séance → { exId: lettre } (pour le modèle) et lignes de la question de fin
+function sxMap(ex) { const o = {}; (ex || []).forEach(x => { if (x.ss && !x.hidden && !x.dropped && !x.swapped) o[x.id] = x.ss; }); return o; }
+function sxGroups(map) { const g = {}; Object.keys(map || {}).forEach(id => { (g[map[id]] = g[map[id]] || []).push(id); }); return Object.values(g).filter(l => l.length > 1).map(l => l.slice().sort().join("+")).sort(); }
+function sxDiff(tplMap, liveMap, nameOf) {
+  const a = sxGroups(tplMap), b = sxGroups(liveMap), out = [];
+  b.filter(x => !a.includes(x)).forEach(x => out.push({ sym: "⛓", text: "Superset : " + x.split("+").map(nameOf).join(" + ") }));
+  a.filter(x => !b.includes(x)).forEach(x => out.push({ sym: "⛓", text: "Superset retiré : " + x.split("+").map(nameOf).join(" + ") }));
+  return out;
+}
+// séries prévues pas cochées : prévu (séance du programme, + séries à rattraper) − séries faites, exercices encore dans la séance
+function sxUnchecked(ex, planOf) {
+  const out = [];
+  (ex || []).forEach((e, i) => { if (e.hidden || e.dropped || e.swapped) return; const p = planOf(e.id); if (!(p > 0)) return;
+    const done = (e.sets || []).filter(s => !s.wu).length; if (done < p) out.push({ i, id: e.id, miss: p - done }); });
+  return out;
 }
 
 // ===================== FICHES : rôle des muscles + consignes d'exécution =====================
@@ -3118,7 +3185,7 @@ function viewWorkout() {
   // toutes les séances sont dans Progrès → Séances, rangées par mois, sans limite.
   const P = program();
   // bloc 2 (01/12) : le programme actif propose la prochaine séance dans l'ordre, « Changer de séance » dessous (progs.js)
-  if (typeof progSeanceHTML === "function") return `${statusBanner()}<h1>Séance</h1>${toggle}${progSeanceHTML()}${deloadCardHTML()}${recoveryCardHTML()}`;
+  if (typeof progSeanceHTML === "function") return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${progSeanceHTML()}${deloadCardHTML()}${recoveryCardHTML()}`;
   return `${statusBanner()}<h1>Séance</h1>${toggle}${deloadCardHTML()}${recoveryCardHTML()}
     <div class="card"><h2>Démarrer</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(P).map(n => `<button data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
     <p class="xs mut">Ton programme est préchargé. Pendant la séance, 🚫 remplace un exercice que tu ne veux pas faire.</p>
@@ -5113,7 +5180,7 @@ function exMuscleSheet(exId, i) {
         ? `<div class="exacts card" style="padding:10px 12px"><div class="b sm">Supprimer « ${esc(x.name)} » ?</div><p class="xs mut" style="margin:4px 0 8px">Il disparaît de la recherche et des programmes. Tes séances passées le gardent.</p>
             <div class="row" style="gap:6px"><button class="sec small grow" data-act="cxDelNo">Annuler</button><button class="small grow" style="background:var(--red)" data-act="cxDelOk" data-v="${esc(exId)}">Supprimer</button></div></div>`
         : `<div class="exacts"><div class="row" style="gap:6px"><button class="sec small grow" data-act="cxEdit" data-v="${esc(exId)}">Modifier l'exercice</button><button class="ghost small" style="color:var(--red)" data-act="cxDel" data-v="${esc(exId)}">Supprimer</button></div></div>`) : ""}
-      ${live ? `<div class="exacts"><div class="row" style="gap:6px"><button class="ghost small" data-act="refuse" data-i="${i}">🚫 Pas envie</button>${i > 0 ? `<button class="ghost small" data-act="exMove" data-i="${i}">↑ Monter</button>` : ""}<button class="ghost small dangertxt" data-act="exDrop" data-i="${i}">Retirer</button></div></div>` : ""}
+      ${live ? `<div class="exacts"><div class="row" style="gap:6px"><button class="ghost small" data-act="refuse" data-i="${i}">🚫 Pas envie</button>${typeof ssBtnHTML === "function" ? ssBtnHTML(i) : ""}${i > 0 ? `<button class="ghost small" data-act="exMove" data-i="${i}">↑ Monter</button>` : ""}<button class="ghost small dangertxt" data-act="exDrop" data-i="${i}">Retirer</button></div></div>` : ""}
       </div>`;
   };
 }
@@ -5703,7 +5770,7 @@ const ACT = {
       S.editSet = null; updW(w => Object.assign(w.ex[i].sets[j], v, { rir: d.wu || mt === "time" || mt === "dist" ? null : d.rir ?? null })); toast("Série corrigée"); return; }
     const dr = S.draft[i] || (S.draft[i] = {});
     Object.assign(dr, { w: v.w, sec: v.sec ?? dr.sec, km: v.km ?? dr.km, min: v.km != null ? (v.sec ? r1(v.sec / 60) : dr.min) : dr.min });
-    dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; restStart(w0.ex[i].id, !!dr.wu);
+    dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; if (!(typeof ssSkipRest === "function" && ssSkipRest(w0, i, !!dr.wu))) restStart(w0.ex[i].id, !!dr.wu); // superset : repos après le dernier (bloc 2)
     updW(w => w.ex[i].sets.push(Object.assign(v, { rir: dr.wu || mt === "time" || mt === "dist" ? null : rirDone ?? null, wu: !!dr.wu, t: Date.now() })));
     const wasWu = !!dr.wu; if (dr.wu) dr.wu = false;
     const bw = bwNow(), h = exerciseHistory(liveWorkout().ex[i].id, liveWorkout()._id); const best = h.flatMap(x => x.sets).reduce((b, s) => Math.max(b, setScore(s, mt, bw)), 0);
@@ -5779,7 +5846,7 @@ const ACT = {
     if (el.dataset.mode === "swap") { const i = +el.dataset.i; updW(w => { const e = w.ex[i]; if (e.id !== id) { e.from = e.from || e.id; e.id = id; } }); delete S.draft[i]; } else { if (addExToLive(id) == null) return; toast("Ajouté : " + getEx(liveWorkout().ex.at(-1).id).name); } S.exItems = null; closeSheet(); },
   createEx: () => { const name = $("#newExName")?.value.trim(); if (!name) return; const r = saveCustomEx({ name, prim: [$("#newExMuscle").value] });
     if (r.error) { toast(r.error); return; } if (liveWorkout()) addExToLive(r.id); S.exItems = null; closeSheet(); },
-  finishW: () => { S.chrono = null; clearInterval(window._chr); const notes = $("#wNotes")?.value || ""; updW(w => { w.live = false; w.end = Date.now(); w.notes = notes; w.ex = w.ex.filter(e => (e.sets || []).length); w.ex.forEach(e => { delete e.hidden; }); }); /* retirés avec séries (livraison 4) : enregistrés normalement */ clearInterval(window._wt); S.draft = {}; restStop(); const lw = workouts().find(x => !x.live && x.end); toast("Séance enregistrée 💪" + (lw ? ` · ≈ ${r0(workoutKcal(lw))} kcal` : "")); },
+  finishW: () => { S.chrono = null; clearInterval(window._chr); const nEl = $("#wNotes"), notes = nEl ? nEl.value : (liveWorkout()?.notes || ""); /* note : menu ⋯ (bloc 2) */ updW(w => { w.live = false; w.end = Date.now(); w.notes = notes; w.ex = w.ex.filter(e => (e.sets || []).length); w.ex.forEach(e => { delete e.hidden; }); }); /* retirés avec séries (livraison 4) : enregistrés normalement */ clearInterval(window._wt); S.draft = {}; restStop(); const lw = workouts().find(x => !x.live && x.end); toast("Séance enregistrée 💪" + (lw ? ` · ≈ ${r0(workoutKcal(lw))} kcal` : "")); },
   cancelW: () => openSheet(() => `<h2>Abandonner la séance ?</h2><p class="sm mut">Les séries notées seront supprimées.</p><div class="row"><button class="sec grow" data-act="closeSheet">Non</button><button class="grow" style="background:var(--red)" data-act="cancelWok">Oui, supprimer</button></div>`),
   cancelWok: () => { S.chrono = null; clearInterval(window._chr); const w = liveWorkout(); if (w) Store.del(w._id); S.draft = {}; closeSheet(); },
   openHist: el => openSheet(histSheet(el.dataset.v)),
@@ -6503,9 +6570,10 @@ function progDeloadNow() { const A = progAdv(), wk = progWeekNow(); return !!(A.
 function progRirOff() { const lw = liveWorkout(); if (lw && lw.rir != null) return !lw.rir; return !progAdv().rir; }
 // repère de la série : « Série 2/4 · dégressive 10-12 » si la séance du programme le précise
 function progSetHint(w, id, nW) {
-  const t = (program()[w.name] || {}); const plan = t.plan && t.plan[id], tot = plan ? plan.filter(x => x.t !== "w").length : t.sets && t.sets[id];
+  const t = (program()[w.name] || {}), plan = t.plan && t.plan[id], base = plan ? plan.filter(x => x.t !== "w").length : (t.sets && t.sets[id]) || 0;
+  const tot = base ? (isDeload() ? prDeloadSets(base) : base) + ((w.extra && w.extra[id]) || 0) : 0; // + séries à rattraper (livraison C)
   const p0 = plan && plan.filter(x => x.t !== "w")[nW], p = p0 && { t: p0.t, r: prWave(p0.r, progWeekNow(), progAdv().wave) }, rr = repRange(id); // « Progressif » décale aussi la série par série
-  return `${tot ? `/${isDeload() ? prDeloadSets(tot) : tot}` : ""}${p && p.t === "d" ? ` · dégressive ${p.r[0]}-${p.r[1]}` : p && (p.r[0] !== rr[0] || p.r[1] !== rr[1]) ? ` · ${p.r[0]}-${p.r[1]} reps` : ""}`;
+  return `${tot ? `/${tot}` : ""}${p && p.t === "d" ? ` · dégressive ${p.r[0]}-${p.r[1]}` : p && (p.r[0] !== rr[0] || p.r[1] !== rr[1]) ? ` · ${p.r[0]}-${p.r[1]} reps` : ""}`;
 }
 // jours fixes (réglage du programme) : les jours de ses séances sont « muscu » pour la nutrition, les autres ne le sont plus
 (function () {
@@ -6786,5 +6854,198 @@ document.addEventListener("pointerdown", ev => {
   document.addEventListener("pointermove", move); document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
 });
 document.addEventListener("click", ev => { if (S._swiped && Date.now() - S._swiped < 400 && ev.target.closest?.(".prow")) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+
+// ===================== BLOC 2 · LIVRAISON C (01/12) : pause, supersets, séries pas cochées, menu ⋯ de la séance =====================
+// Décidé avec Vuthy (01/12, maquettes pause B + D et reglages-experts écran 2) ; règles pures : seancerules.js. Chargé après progs.js.
+// Données de la séance (rien de supprimé) : pauses [{ a, b }], paused, cut (« Corriger la durée »), askOff (proposition refusée),
+// ex[i].ss (superset), extra { exId: n } (séries à rattraper), rir / light (réglages de cette séance), auto / autoSeen (fermeture à 5 h).
+// Modèle de séance : ss { exId: lettre }. Document programme : carry { séance: { exId: n } } (« Les garder pour la prochaine fois »).
+
+// ---------- durée et pause ----------
+const wDurMs = (w, now) => sxDurMs(w, now || Date.now());
+const fmtDurMin = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`; };
+function wPauseNow(since) { const w = liveWorkout(); if (!w || w.paused) return false; updW(o => { const a = Math.min(Date.now(), since || Date.now()); o.pauses = (o.pauses || []).concat([{ a }]); o.paused = a; }); return true; }
+function wResume() { const w = liveWorkout(); if (!w || !w.paused) return false; updW(o => { const p = (o.pauses || []).find(x => !x.b); if (p) p.b = Date.now(); delete o.paused; }); return true; }
+function wAskOff() { updW(o => { o.askOff = sxLastAct(o); }); }
+// « Corriger la durée » : la durée affichée devient « min » minutes (les pauses restent enlevées)
+function wSetDur(min) { if (!(min >= 0)) return; updW(o => { const now = Date.now(); o.cut = (now - o.start - sxPausedMs(o, now)) - Math.round(min) * 60000; }); }
+// séance oubliée (décision du 29/11, jamais codée avant) : fermée après 5 h sans activité (Profil › Réglages muscu, 0 = jamais),
+// durée arrêtée à la dernière série ; la séance en pause aussi (ses séries sont gardées) ; « Annuler » la rouvre.
+const autoCloseH = () => { const v = (profile().autoClose); return v == null ? 5 : +v; };
+function autoCloseCheck() {
+  const w = liveWorkout(); if (!w) return false;
+  const syncOk = Store.loaded && !Store.offline && !Store.syncing && (Store.mode !== "cloud" || (Store.lastSync && Date.now() - Store.lastSync < 5 * 60000));
+  if (!syncOk) return false; // jamais avant d'avoir les dernières séries des autres appareils
+  const last = sxAutoClose(w, Date.now(), autoCloseH()); if (last == null) return false;
+  updW(o => { o.live = false; o.end = last; o.auto = Date.now(); (o.pauses || []).forEach(p => { if (!p.b) p.b = Math.max(p.a, Math.min(p.a, last)); }); delete o.paused;
+    o.ex = (o.ex || []).filter(e => (e.sets || []).length); o.ex.forEach(e => { delete e.hidden; }); });
+  if (typeof restStop === "function") restStop(); return true;
+}
+const autoClosedW = () => workouts().find(w => !w.live && w.auto && !w.autoSeen && Date.now() - w.auto < 48 * 36e5) || null;
+function autoReopen(id) { const w = Store.get(id); if (!w || w.live || liveWorkout()) return false; const o = clone(w); o.live = true; o.touch = Date.now(); delete o.end; delete o.auto; Store.set(id, o); return true; }
+function autoSeen(id) { const w = Store.get(id); if (!w) return; const o = clone(w); o.autoSeen = true; Store.set(id, o); }
+setInterval(() => { if (autoCloseCheck()) render(); }, 60000);
+Store.on && Store.on(() => { if (!S._acBusy) { S._acBusy = true; try { if (autoCloseCheck()) setTimeout(render, 0); } finally { S._acBusy = false; } } });
+
+// ---------- séries prévues, supersets dans le modèle, séries à rattraper ----------
+function sxPlanOf(w) {
+  const t = program()[w.name] || {};
+  return id => { let n = t.plan && t.plan[id] ? t.plan[id].filter(z => z.t !== "w").length : (t.sets && t.sets[id]) || 0;
+    if (n && isDeload()) n = prDeloadSets(n); return n + ((w.extra && w.extra[id]) || 0); };
+}
+function uncheckedInfo() {
+  const w = liveWorkout(); if (!w || w.name === "Séance libre") return null;
+  const L = sxUnchecked(w.ex, sxPlanOf(w)); if (!L.length) return null;
+  return { n: L.reduce((t, x) => t + x.miss, 0), items: L.map(x => { const e = w.ex[x.i], dr = typeof exDraft === "function" ? exDraft(w, e, x.i) || {} : {};
+    return Object.assign({}, x, { name: getEx(x.id).name, w: +dr.w || 0, r: +dr.r || 0, sec: +dr.sec || 0, km: +dr.km || 0 }); }) };
+}
+// question de fin : un superset ajouté ou retiré compte comme un changement (« Terminer et garder » le met dans le modèle)
+(function () {
+  const lc0 = liveChanges;
+  liveChanges = function () {
+    const r = lc0.apply(this, arguments), w = liveWorkout(); if (!w || w.name === "Séance libre") return r;
+    const t = program()[w.name]; if (!t) return r;
+    const live = sxMap(w.ex), d = sxDiff(t.ss || {}, live, id => getEx(id).name); if (!d.length) return r;
+    const base = r || { changes: [], next: [...new Set(w.ex.filter(e => !e.hidden && !e.dropped && !e.swapped).map(e => e.id))], lines: [] };
+    return Object.assign({}, base, { changes: base.changes.concat([{ k: "ss" }]), lines: (base.lines || []).concat(d), ss: live });
+  };
+  const fl0 = finishLive;
+  // opt (séries pas cochées) : "done" = les marquer faites avec les valeurs affichées, "rm" = les retirer, "keep" = pour la prochaine fois
+  finishLive = function (keep, opt) {
+    const w = liveWorkout(); if (!w) return fl0.apply(this, arguments);
+    const U = uncheckedInfo();
+    if (U && opt === "done") updW(o => U.items.forEach(x => { const e = o.ex[x.i]; if (!e) return; for (let k = 0; k < x.miss; k++) e.sets.push({ w: x.w, r: x.r, sec: x.sec || undefined, km: x.km || undefined, rir: null, wu: false, t: Date.now(), filled: true }); }));
+    if (U && opt === "keep") { const doc = clone(Store.get("program", {})); doc.carry = doc.carry || {}; const c = doc.carry[w.name] = Object.assign({}, doc.carry[w.name]); U.items.forEach(x => { c[x.id] = (c[x.id] || 0) + x.miss; }); Store.set("program", doc); }
+    const r = keep ? liveChanges() : null;
+    if (r && r.ss) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; doc.templates[w.name] = Object.assign({}, program()[w.name], { ss: r.ss }); Store.set("program", doc); }
+    return fl0.call(this, keep);
+  };
+  // commencer une séance : ses supersets et les séries à rattraper (une seule fois)
+  const sw0 = ACT.startW;
+  ACT.startW = function (el) {
+    const n = el && el.dataset && el.dataset.v, had = !!liveWorkout(); const r = sw0.apply(this, arguments); const w = liveWorkout();
+    if (!had && w && w.name === n) {
+      const t = program()[n] || {}, carry = (Store.get("program", {}).carry || {})[n];
+      if ((t.ss && Object.keys(t.ss).length) || carry) updW(o => { o.ex.forEach(e => { if (t.ss && t.ss[e.id]) e.ss = t.ss[e.id]; }); if (carry) o.extra = clone(carry); });
+      if (carry) { const doc = clone(Store.get("program", {})); delete doc.carry[n]; Store.set("program", doc); }
+    }
+    return r;
+  };
+  // la série notée reprend la séance en pause (bridge iPhone : même chose dans act('log'))
+  const ls0 = ACT.logSet; ACT.logSet = function () { wResume(); return ls0.apply(this, arguments); };
+})();
+// repos après une série : seulement après le dernier exercice du superset (sinon on enchaîne)
+function ssSkipRest(w, i, wu) { if (wu) return false; if (sxRestAfter(w.ex, i)) return false; const k = sxNextInGroup(w.ex, i); toast(`Superset : enchaîne ${k != null ? getEx(w.ex[k].id).name : "l'exercice suivant"}`); return true; }
+function ssLinkLive(i, j) { updW(o => { if (o.ex[i] && o.ex[j]) sxLink(o.ex, i, j); }); }
+function ssUnlinkLive(i) { updW(o => { if (o.ex[i]) sxUnlink(o.ex, i); }); }
+
+// ---------- écran de séance (web) ----------
+// bandeau en pause, proposition de pause (D), carte en superset ; la durée « 32 min ▾ » ouvre « Mettre en pause / Corriger la durée » (B)
+function sxTopHTML(w) {
+  if (w.paused) return `<div class="pbanner" data-u="muscu"><div class="grow"><b>❙❙ Séance en pause · ${fmtDurMin(Date.now() - w.paused)}</b><div class="xs">le chrono de la séance est arrêté · noter une série reprend toute seule</div></div><button data-act="wResume">Reprendre</button></div>`;
+  const A = sxPauseAsk(w, Date.now(), 15);
+  if (A) return `<div class="card pask"><b>Pas de série depuis ${A.min} min</b><div class="xs mut">On met la séance en pause ?</div>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="grow" data-act="wPauseAsk">Pause depuis ${A.min} min</button><button class="sec grow" data-act="wAskNo">Je continue</button></div></div>`;
+  return "";
+}
+(function () {
+  const ec0 = exCard;
+  exCard = function (w, e, i) {
+    const h = ec0.apply(this, arguments); if (!e.ss) return h;
+    const k = sxNextInGroup(w.ex, i), last = sxRestAfter(w.ex, i);
+    return `<div class="ssw" data-ss="${esc(e.ss)}"><div class="sstag">⛓ Superset ${esc(e.ss)}${k != null ? ` · puis ${esc(getEx(w.ex[k].id).name)}` : last ? " · repos après celui-ci" : ""}</div>${h}</div>`;
+  };
+  const lv0 = liveView;
+  liveView = function (w) {
+    let h = lv0.apply(this, arguments);
+    // « 32 min ▾ » : la durée devient un bouton (B) ; « ⋯ » à côté de « Modifier » (C4) ; pause / proposition en haut
+    h = h.replace(/<span class="mut" id="wTimer">[^<]*<\/span>/, `<button class="ghost wdur" data-act="durMenu" aria-label="Durée : mettre en pause ou corriger"><span id="wTimer">${w.paused ? "en pause" : fmtDurMin(wDurMs(w))}</span> ▾</button>`);
+    h = h.replace('<button class="ghost small wedit" data-act="editW">Modifier</button>', '<button class="ghost small wedit" data-act="editW">Modifier</button><button class="ghost small wmore" data-act="wMore" aria-label="Plus d\'options de la séance">⋯</button>');
+    // note de séance et « Abandonner » : dans le menu ⋯ (C4) ; « Terminer la séance » reste en bas
+    h = h.replace(/<div class="card"><label>Notes de séance<\/label><textarea id="wNotes"[^>]*>[\s\S]*?<\/textarea>\s*<div class="row" style="margin-top:10px"><button class="danger grow" data-act="cancelW">Abandonner<\/button><button class="grow" data-act="finishAsk">Terminer la séance<\/button><\/div><\/div>/,
+      `${w.notes ? `<div class="card wnote" data-act="wNote"><div class="xs mut">📝 Note de séance</div><div class="sm">${esc(w.notes)}</div></div>` : ""}<button style="width:100%;margin-bottom:12px" data-act="finishAsk">Terminer la séance</button>`);
+    const top = sxTopHTML(w); if (top) h = h.replace(/(<div class="xs mut" style="margin:-6px 0 8px">🔥)/, top + "$1");
+    return h;
+  };
+  // minuteur de l'en-tête : durée réelle (pauses enlevées) ; la proposition de pause apparaît toute seule après 15 min
+  scheduleTimer = function () {
+    clearInterval(window._wt);
+    window._wt = setInterval(() => { const w = liveWorkout(), el = $("#wTimer"); if (!w || !el) return; el.textContent = w.paused ? "en pause" : fmtDurMin(wDurMs(w));
+      if (S.tab === "workout" && !S.sheet && !isEditing() && !!sxPauseAsk(w, Date.now(), 15) !== !!document.querySelector(".pask")) render(); }, 1000);
+  };
+})();
+function durSheet() {
+  const w = liveWorkout(); if (!w) return `<h2>Pas de séance en cours</h2><button style="width:100%" data-act="closeSheet">OK</button>`;
+  if (S.durFix) return `<h2>Corriger la durée</h2><p class="xs mut">Durée actuelle : ${fmtDurMin(wDurMs(w))} (pauses enlevées)</p>
+    <div class="row" style="gap:8px;align-items:center"><input id="durMin" type="number" inputmode="numeric" min="0" max="600" value="${Math.round(wDurMs(w) / 60000)}" style="width:110px"><span>min</span></div>
+    <div class="row" style="gap:8px;margin-top:12px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="durSave">Enregistrer</button></div>`;
+  return `<h2>${fmtDurMin(wDurMs(w))}</h2>
+    <button class="sec" style="width:100%;margin-bottom:8px" data-act="${w.paused ? "wResume" : "wPause"}">${w.paused ? "▶ Reprendre la séance" : "❙❙ Mettre en pause"}</button>
+    <button class="sec" style="width:100%" data-act="durFix">✎ Corriger la durée</button><button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Fermer</button>`;
+}
+// menu ⋯ (maquette reglages-experts, écran 2) : pause, note, réglages de cette séance, abandonner (rouge, confirmation)
+function moreSheet() {
+  const w = liveWorkout(); if (!w) return `<h2>Pas de séance en cours</h2><button style="width:100%" data-act="closeSheet">OK</button>`;
+  const v = S.wMoreV || "menu", tg = (k, on) => `<button class="ptog ${on ? "on" : ""}" role="switch" aria-checked="${!!on}" data-act="wToday" data-k="${k}"><i></i></button>`;
+  if (v === "note") return `<h2>📝 Note de séance</h2><textarea id="wNoteTa" placeholder="sensations, douleurs, machine prise…">${esc(w.notes || "")}</textarea>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="wNoteSave">Enregistrer</button></div>`;
+  if (v === "today") { const rir = w.rir != null ? w.rir : progAdv().rir, light = w.light != null ? w.light : isDeload();
+    return `<h2>Réglages de cette séance</h2><p class="xs mut">Pour aujourd'hui seulement.</p><div class="plist">
+      <div class="prow-in"><div class="grow"><div class="b sm">Noter le RIR</div><div class="xs mut">juste aujourd'hui</div></div>${tg("rir", rir)}</div>
+      <div class="prow-in"><div class="grow"><div class="b sm">Séance légère (décharge)</div><div class="xs mut">environ moitié moins de séries aujourd'hui</div></div>${tg("light", light)}</div></div>
+      <button style="width:100%;margin-top:12px" data-act="closeSheet">OK</button>`; }
+  return `<div class="wmenu"><button data-act="${w.paused ? "wResume" : "wPause"}">${w.paused ? "▶ Reprendre la séance" : "❙❙ Mettre en pause"}</button>
+    <button data-act="wMoreGo" data-v="note">📝 Note de séance</button><button data-act="wMoreGo" data-v="today">⚙︎ Réglages de cette séance ›</button>
+    <button class="dangertxt" data-act="cancelW">Abandonner la séance</button></div><button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Fermer</button>`;
+}
+// « Lier en superset » : choisir un exercice déjà dans la séance (pas de recherche, critique des utilisateurs de Strongsplit)
+function ssBtnHTML(i) { const w = liveWorkout(), e = w && w.ex[i]; if (!e) return ""; return e.ss ? `<button class="ghost small" data-act="ssUnlink" data-i="${i}">⛓ Délier</button>` : `<button class="ghost small" data-act="ssAsk" data-i="${i}">⛓ Superset</button>`; }
+function ssSheet() {
+  const w = liveWorkout(), i = S.ssFrom; if (!w || !w.ex[i]) return `<h2>Pas de séance en cours</h2><button style="width:100%" data-act="closeSheet">OK</button>`;
+  const L = w.ex.map((e, j) => [e, j]).filter(([e, j]) => j !== i && !e.hidden && !e.dropped && !e.swapped);
+  return `<h2>Lier ${esc(getEx(w.ex[i].id).name)} en superset avec…</h2><p class="xs mut">On enchaîne les deux ; le repos se lance après le dernier.</p>
+    ${L.map(([e, j]) => `<div class="entry" data-act="ssPick" data-v="${j}"><span class="sm">${esc(getEx(e.id).name)}${e.ss ? ` <span class="tag">superset ${esc(e.ss)}</span>` : ""}</span><span class="mut">⛓</span></div>`).join("") || `<p class="sm mut">Aucun autre exercice dans la séance.</p>`}
+    <button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Annuler</button>`;
+}
+// fenêtre « Terminer la séance ? » : + séries pas cochées (dans la même fenêtre, livraison 5)
+(function () {
+  const fs0 = finishSheet;
+  finishSheet = function () {
+    const U = uncheckedInfo(); let h = fs0.apply(this, arguments); if (!U) return h;
+    const c = S.finOpt || "keep", one = U.items.length === 1 ? U.items[0] : null;
+    const opts = [["done", "Les marquer faites", one ? `avec les valeurs affichées${one.w ? ` (${fmtKg(one.w)} kg × ${one.r})` : ""}` : "avec les valeurs affichées"], ["rm", "Les retirer", "la séance garde tes séries faites"], ["keep", "Les garder pour la prochaine fois", "elles s'ajoutent à ta prochaine séance " + liveWorkout().name]];
+    const block = `<div class="finbox"><div class="fint">${U.n} série${U.n > 1 ? "s" : ""} pas cochée${U.n > 1 ? "s" : ""}</div>${U.items.map(x => `<div class="finl xs">${esc(x.name)} : ${x.miss}</div>`).join("")}
+      <div class="finopts">${opts.map(([v, l, d]) => `<button class="finopt ${c === v ? "on" : ""}" data-act="finOpt" data-v="${v}" aria-pressed="${c === v}"><b>${l}</b><span class="xs">${esc(d)}</span></button>`).join("")}</div></div>`;
+    return h.replace(/(<h2 style="margin:0">Terminer la séance \?<\/h2><div class="xs mut" style="margin-top:2px">[^<]*<\/div>)/, "$1" + block);
+  };
+})();
+Object.assign(ACT, {
+  finishAsk: () => { if (liveChanges() || uncheckedInfo()) { S.finOpt = "keep"; openSheet(finishSheet); } else ACT.finishW(); },
+  finishKeep: () => { const w = liveWorkout(); closeSheet(); if (w && finishLive(true, S.finOpt)) toast(`Séance enregistrée 💪 · prochaines séances ${w.name} mises à jour`); },
+  finishOnly: () => { closeSheet(); finishLive(false, S.finOpt); },
+  finOpt: el => { S.finOpt = el.dataset.v; renderSheet(); },
+  durMenu: () => { S.durFix = false; openSheet(durSheet); },
+  durFix: () => { S.durFix = true; renderSheet(); },
+  durSave: () => { const v = parseFloat(($("#durMin") || {}).value); if (!(v >= 0)) { toast("Indique la durée en minutes"); return; } wSetDur(v); closeSheet(); toast(`Durée corrigée : ${fmtDurMin(v * 60000)}`); },
+  wPause: () => { wPauseNow(); closeSheet(); render(); },
+  wResume: () => { wResume(); closeSheet(); render(); },
+  wPauseAsk: () => { const w = liveWorkout(), A = w && sxPauseAsk(w, Date.now(), 15); if (A) { wPauseNow(A.since); toast(`Pause depuis ${A.min} min : enlevées de la durée`); } render(); },
+  wAskNo: () => { wAskOff(); render(); },
+  wMore: () => { S.wMoreV = "menu"; openSheet(moreSheet); },
+  wMoreGo: el => { S.wMoreV = el.dataset.v; renderSheet(); },
+  wNote: () => { S.wMoreV = "note"; openSheet(moreSheet); },
+  wNoteSave: () => { const v = ($("#wNoteTa") || {}).value || ""; updW(o => { o.notes = v; }); closeSheet(); toast("Note enregistrée"); },
+  wToday: el => { const k = el.dataset.k, w = liveWorkout(); if (!w) return; const cur = k === "rir" ? (w.rir != null ? w.rir : progAdv().rir) : (w.light != null ? w.light : isDeload()); updW(o => { o[k] = !cur; }); renderSheet(); },
+  ssAsk: el => { S.ssFrom = +el.dataset.i; openSheet(ssSheet); },
+  ssPick: el => { const j = +el.dataset.v; ssLinkLive(S.ssFrom, j); closeSheet(); toast("Superset créé : on enchaîne, repos après le dernier"); },
+  ssUnlink: el => { ssUnlinkLive(+el.dataset.i); closeSheet(); toast("Superset défait"); },
+  autoUndo: el => { if (autoReopen(el.dataset.v)) toast("Séance rouverte"); render(); },
+  autoOk: el => { autoSeen(el.dataset.v); render(); }
+});
+// séance légère aujourd'hui (réglage de cette séance) : la décharge s'applique à la séance en cours
+(function () { if (typeof progDeloadNow !== "function") return; const d0 = progDeloadNow; progDeloadNow = function () { const w = liveWorkout(); if (w && w.light != null) return !!w.light; return d0.apply(this, arguments); }; })();
+// séance fermée toute seule : petite phrase sur l'onglet Séance, avec « Annuler » pour la reprendre
+function autoClosedHTML() { const w = autoClosedW(); if (!w) return ""; return `<div class="card pask"><b>Séance ${esc(w.name)} fermée toute seule</b><div class="xs mut">${autoCloseH()} h sans série · durée arrêtée à la dernière série (${fmtDurMin(wDurMs(w))})</div>
+  <div class="row" style="gap:8px;margin-top:8px"><button class="sec grow" data-act="autoUndo" data-v="${esc(w._id)}">Annuler</button><button class="grow" data-act="autoOk" data-v="${esc(w._id)}">OK</button></div></div>`; }
 
 </script></body></html>

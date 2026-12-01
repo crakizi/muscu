@@ -32,7 +32,7 @@ async def main():
       await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500)
       await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(700)
       await pg.click("nav button[data-v=workout]"); await pg.wait_for_timeout(300)
-      await pg.click("button[data-act=startW][data-v=Bras]"); await pg.wait_for_timeout(1500)
+      await (pg.click(".plink") if not await pg.locator(".pchg").count() else pg.wait_for_timeout(0)); await pg.click(".pchg button[data-act=startW][data-v=Bras]")  # bloc 2 : « Changer de séance »; await pg.wait_for_timeout(1500)
       await pg.screenshot(path=SH + PFX + "_1_seance.png")
       card = pg.locator("#app .card").nth(0 if PFX == "avant" else 1)
       if PFX == "avant":
