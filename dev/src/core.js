@@ -173,7 +173,7 @@ function exHistInfo(exId, excludeId) {
 function workoutRecords() {
   const best = {}, out = {};
   workouts().filter(w => !w.live).reverse().forEach(w => {
-    const top = {}; (w.ex || []).forEach(e => { const ws = workSets(e), mt = mtOf(e.id), bw = bwNow(); if (ws.length) top[e.id] = Math.max(top[e.id] || 0, ...ws.map(s => setScore(s, mt, bw))); });
+    const top = {}; (w.ex || []).forEach(e => { const ws = (typeof statSets === "function" ? statSets(e) : workSets(e)), mt = mtOf(e.id), bw = bwNow(); if (ws.length) top[e.id] = Math.max(top[e.id] || 0, ...ws.map(s => setScore(s, mt, bw))); });
     out[w._id] = Object.keys(top).filter(id => best[id] != null && top[id] > best[id] + 1e-9).length;
     Object.keys(top).forEach(id => { if (best[id] == null || top[id] > best[id]) best[id] = top[id]; });
   });
@@ -207,7 +207,7 @@ function exHistHTML(exId, excludeId) {
 // note d'exercice qui revient à la séance suivante (manque chez Hevy et Strong, analyse du 28/11)
 function lastNote(exId, excludeId) { for (const w of workouts()) { if (w._id === excludeId) continue; const e = (w.ex || []).find(x => x.id === exId && x.note); if (e) return e.note; } return ""; }
 function suggestion(exId, excludeId, routine) {
-  const h = exerciseHistory(exId, excludeId, routine); const [lo, hi] = repRange(exId); const inc = profile().increment;
+  const h = exerciseHistory(exId, excludeId, routine); const [lo, hi] = repRange(exId); const inc = typeof incOf === "function" ? incOf(exId) : profile().increment; /* barres : 2 × plus petit disque */
   // reps seules, lesté, assisté, durée, distance (30/11) : règles de measure.js ; « mt » dit à sugPill quelles phrases écrire
   const mt = mtOf(exId);
   if (mt !== "wr") { const s = sugM(mt, h.length ? h[0].sets : null, [lo, hi], inc || 2.5); return Object.assign(s, { mt, up: s.kind === "up", text: sugPillM(s, mt).goal }); }
@@ -241,7 +241,7 @@ function weeklyVolume(daysBack = 7) {
   workouts().forEach(w => {
     if (w.start < since) return;
     (w.ex || []).forEach(e => {
-      const n = workSets(e).length; if (!n) return; const x = getEx(e.id); if (noMuscleLoad(x)) return;
+      const n = (typeof statSets === "function" ? statSets(e) : workSets(e)).length; if (!n) return; const x = getEx(e.id); if (noMuscleLoad(x)) return;
       const prim = new Set(x.prim.map(m => MUSCLES[m]?.[1]).filter(Boolean));
       const sec = new Set(x.sec.map(m => MUSCLES[m]?.[1]).filter(g => g && !prim.has(g)));
       prim.forEach(g => vol[g] += n); sec.forEach(g => vol[g] += n * 0.5);

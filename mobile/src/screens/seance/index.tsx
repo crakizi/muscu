@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { useKeepAwake } from 'expo-keep-awake';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -11,6 +11,7 @@ import { act, call, showWebTab, useSeance } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
 import { Ended } from '@/data/ended';
 import { navOnce } from '@/data/once';
+import { setPlateMin } from '@/data/plates';
 import { Rest } from '@/data/rest';
 import { ExerciseCard } from '@/screens/seance/exercise-card';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
@@ -24,6 +25,10 @@ export function Seance() {
   const live = vm?.live; const ins = useSafeAreaInsets();
   // fin de séance : « Séance enregistrée 💪 · ≈ 120 kcal » quelques secondes, décidée dans la fenêtre « Terminer la séance ? » (livraison 5)
   const ended = useSyncExternalStore(Ended.subscribe, Ended.get, Ended.get);
+  // Réglages muscu (Profil, livraison D) : fin du repos = la cloche ; plus petit disque = calcul des disques
+  useEffect(() => { Rest.onAlertChange = on => { call('setRestAlert', on ? 'son' : 'vibr').catch(() => {}); }; return () => { Rest.onAlertChange = null; }; }, []);
+  useEffect(() => { if (vm?.restAlert) Rest.setAlert(vm.restAlert !== 'vibr'); }, [vm?.restAlert]);
+  setPlateMin(vm?.plateMin);
   return (
     <View style={{ flex: 1, backgroundColor: t.page }}>
       {!vm ? <Loading t={t} ready={ready} /> : live ? <Live t={t} /> : <Choose t={t} />}
@@ -104,7 +109,9 @@ function Choose({ t }: { t: Tokens }) {
 
 // Séance en cours : chrono, cartes d'exercice, « Terminer » en bas
 function Live({ t }: { t: Tokens }) {
-  useKeepAwake(); // l'écran reste allumé pendant la séance
+  // l'écran reste allumé pendant la séance (réglable : Profil › Réglages muscu, bloc 2, livraison D)
+  const awake = useSeance().vm?.keepAwake !== false;
+  useEffect(() => { if (!awake) return; activateKeepAwakeAsync('seance').catch(() => {}); return () => { deactivateKeepAwake('seance').catch(() => {}); }; }, [awake]);
   const { vm } = useSeance(); const live = vm!.live!; const ins = useSafeAreaInsets();
   const [now, setNow] = useState(() => Date.now());
   const [record, setRecord] = useState<string | null>(null); // message du record (1RM estimé pour poids × reps)

@@ -1612,7 +1612,7 @@ function exHistInfo(exId, excludeId) {
 function workoutRecords() {
   const best = {}, out = {};
   workouts().filter(w => !w.live).reverse().forEach(w => {
-    const top = {}; (w.ex || []).forEach(e => { const ws = workSets(e), mt = mtOf(e.id), bw = bwNow(); if (ws.length) top[e.id] = Math.max(top[e.id] || 0, ...ws.map(s => setScore(s, mt, bw))); });
+    const top = {}; (w.ex || []).forEach(e => { const ws = (typeof statSets === "function" ? statSets(e) : workSets(e)), mt = mtOf(e.id), bw = bwNow(); if (ws.length) top[e.id] = Math.max(top[e.id] || 0, ...ws.map(s => setScore(s, mt, bw))); });
     out[w._id] = Object.keys(top).filter(id => best[id] != null && top[id] > best[id] + 1e-9).length;
     Object.keys(top).forEach(id => { if (best[id] == null || top[id] > best[id]) best[id] = top[id]; });
   });
@@ -1646,7 +1646,7 @@ function exHistHTML(exId, excludeId) {
 // note d'exercice qui revient à la séance suivante (manque chez Hevy et Strong, analyse du 28/11)
 function lastNote(exId, excludeId) { for (const w of workouts()) { if (w._id === excludeId) continue; const e = (w.ex || []).find(x => x.id === exId && x.note); if (e) return e.note; } return ""; }
 function suggestion(exId, excludeId, routine) {
-  const h = exerciseHistory(exId, excludeId, routine); const [lo, hi] = repRange(exId); const inc = profile().increment;
+  const h = exerciseHistory(exId, excludeId, routine); const [lo, hi] = repRange(exId); const inc = typeof incOf === "function" ? incOf(exId) : profile().increment; /* barres : 2 × plus petit disque */
   // reps seules, lesté, assisté, durée, distance (30/11) : règles de measure.js ; « mt » dit à sugPill quelles phrases écrire
   const mt = mtOf(exId);
   if (mt !== "wr") { const s = sugM(mt, h.length ? h[0].sets : null, [lo, hi], inc || 2.5); return Object.assign(s, { mt, up: s.kind === "up", text: sugPillM(s, mt).goal }); }
@@ -1680,7 +1680,7 @@ function weeklyVolume(daysBack = 7) {
   workouts().forEach(w => {
     if (w.start < since) return;
     (w.ex || []).forEach(e => {
-      const n = workSets(e).length; if (!n) return; const x = getEx(e.id); if (noMuscleLoad(x)) return;
+      const n = (typeof statSets === "function" ? statSets(e) : workSets(e)).length; if (!n) return; const x = getEx(e.id); if (noMuscleLoad(x)) return;
       const prim = new Set(x.prim.map(m => MUSCLES[m]?.[1]).filter(Boolean));
       const sec = new Set(x.sec.map(m => MUSCLES[m]?.[1]).filter(g => g && !prim.has(g)));
       prim.forEach(g => vol[g] += n); sec.forEach(g => vol[g] += n * 0.5);
@@ -2931,7 +2931,8 @@ function render() {
   pendingRender = false;
   const views = { today: typeof viewTodayN === "function" ? viewTodayN : viewToday, fridge: viewKitchen, workout: viewWorkout, progress: viewProgress, coach: viewCoach, profile: viewProfile,
     explore: typeof viewExplore === "function" ? viewExplore : viewToday, amis: typeof viewAmis === "function" ? viewAmis : viewToday, // bloc 2 (accueil.js)
-    progs: typeof viewProgs === "function" ? viewProgs : viewWorkout }; // bloc 2, livraison B (progs.js)
+    progs: typeof viewProgs === "function" ? viewProgs : viewWorkout, // bloc 2, livraison B (progs.js)
+    rmuscu: typeof viewRegMuscu === "function" ? viewRegMuscu : viewProfile }; // bloc 2, livraison D (reglmuscu.js)
   const sy = window.scrollY;
   $("#app").classList.toggle("wide", (S.tab === "workout" && S.wMode === "3d") || S.tab === "fridge"); $("#app").classList.toggle("full", S.tab === "workout" && S.wMode === "3d");
   $("#app").innerHTML = (views[S.tab] || viewToday)();
@@ -4475,6 +4476,7 @@ function restStart(exId, warmup) {
 function restStop() { clearInterval(REST.iv); REST.iv = null; REST.end = 0; const el = document.getElementById("restBar"); if (el) el.remove(); }
 function restBeep() {
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+  if (typeof profile === "function" && profile().restAlert === "vibr") return; /* fin du repos : vibration seule (Réglages muscu) */
   try { const A = window.AudioContext || window.webkitAudioContext; const ctx = REST.ctx || (REST.ctx = new A());
     [0, 0.25].forEach(t => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
       g.gain.setValueAtTime(0.0001, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.18);
@@ -4496,7 +4498,7 @@ function restTick() {
 // écran allumé pendant la séance
 let WAKE = null;
 async function wakeSync() {
-  const want = !!(typeof liveWorkout === "function" && liveWorkout()) && document.visibilityState === "visible";
+  const want = !!(typeof liveWorkout === "function" && liveWorkout()) && document.visibilityState === "visible" && (typeof profile !== "function" || profile().keepAwake !== false); /* Réglages muscu */
   try {
     if (want && !WAKE && navigator.wakeLock) { WAKE = await navigator.wakeLock.request("screen"); WAKE.addEventListener("release", () => { WAKE = null; }); }
     else if (!want && WAKE) { await WAKE.release(); WAKE = null; }
@@ -4510,7 +4512,7 @@ document.addEventListener("visibilitychange", () => { wakeSync(); if (REST.end) 
 const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
 function platesFor(total, bar = 20) {
   const per = Math.round((total - bar) / 2 * 100) / 100; if (per < 0) return null; let r = per; const out = [];
-  PLATES.forEach(p => { while (r >= p - 1e-9) { out.push(p); r = Math.round((r - p) * 100) / 100; } }); return { per, out, rest: r };
+  (typeof platesList === "function" ? platesList() : PLATES).forEach(p => { while (r >= p - 1e-9) { out.push(p); r = Math.round((r - p) * 100) / 100; } }); return { per, out, rest: r }; /* plus petit disque : Réglages muscu (bloc 2) */
 }
 // exercices de base à la barre droite (le shrug de base se fait aux haltères : sa version barre est une variante)
 const BARBELL = new Set(["squat", "bench_press", "rdl", "hip_thrust"]);
@@ -6171,7 +6173,7 @@ function dsScreen(s) {
 
 // ---------- onglets ----------
 const NAV_TABS = [["home", "Accueil"], ["nutrition", "Nutrition"], ["workout", "Séance"], ["progress", "Progrès"], ["explore", "Explorer"]];
-const NAV_OF = { today: "nutrition", fridge: "nutrition", coach: "home", profile: "home", amis: "home", friends: "home", progs: "workout" }; // onglet allumé
+const NAV_OF = { today: "nutrition", fridge: "nutrition", coach: "home", profile: "home", amis: "home", friends: "home", progs: "workout", rmuscu: "home" }; // onglet allumé
 ICONS.nutrition = ICONS.today;
 ICONS.explore = '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M15.5 8.5l-2 5-5 2 2-5z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>';
 // dernier côté de Nutrition vu (réglage de l'appareil, comme le thème ; pas dans les données synchronisées)
@@ -7073,5 +7075,42 @@ Object.assign(ACT, {
 // séance fermée toute seule : petite phrase sur l'onglet Séance, avec « Annuler » pour la reprendre
 function autoClosedHTML() { const w = autoClosedW(); if (!w) return ""; return `<div class="card pask"><b>Séance ${esc(w.name)} fermée toute seule</b><div class="xs mut">${autoCloseH()} h sans série · durée arrêtée à la dernière série (${fmtDurMin(wDurMs(w))})</div>
   <div class="row" style="gap:8px;margin-top:8px"><button class="sec grow" data-act="autoUndo" data-v="${esc(w._id)}">Annuler</button><button class="grow" data-act="autoOk" data-v="${esc(w._id)}">OK</button></div></div>`; }
+
+// ===================== BLOC 2 · LIVRAISON D (01/12) : Profil › Réglages muscu (maquette reglages-experts, écran 3) =====================
+// Valable pour toute l'app ; rangés dans le profil (document « profile » du Store, nouveaux champs seulement) :
+// plateMin (plus petit disque, kg par côté : nouveau), wuStats (échauffement dans les stats : nouveau), keepAwake (écran allumé en séance),
+// restAlert ("son" | "vibr" : la cloche de la pilule de repos, même réglage), autoClose (heures avant de fermer une séance oubliée, 0 = jamais).
+const PLATES_ALL = [25, 20, 15, 10, 5, 2.5, 1.25, 1, 0.5];
+const plateMinOf = () => { const v = +profile().plateMin; return v > 0 ? v : 1.25; };
+function platesList() { const m = plateMinOf(); return PLATES_ALL.filter(p => p >= m - 1e-9); }
+// cran de la charge conseillée : à la barre, 2 × le plus petit disque (un de chaque côté) ; ailleurs, le cran du profil
+function incOf(exId) { const p = profile(); if (+p.plateMin > 0 && typeof barOf === "function" && barOf(exId)) return Math.round(2 * p.plateMin * 100) / 100; return p.increment || 2.5; }
+// échauffement dans les stats (comme Hevy) : volume et records comptent aussi les séries d'échauffement si c'est allumé
+function statSets(e) { return profile().wuStats ? (e.sets || []).filter(s => s && (s.w > 0 || s.r > 0 || s.sec > 0 || s.km > 0)) : workSets(e); }
+function setProfileKeys(o) { Store.set("profile", Object.assign(clone(Store.get("profile", {}) || {}), o)); }
+function viewRegMuscu() {
+  const p = profile(), tg = (k, on) => `<button class="ptog ${on ? "on" : ""}" role="switch" aria-checked="${!!on}" data-act="rmTog" data-k="${k}"><i></i></button>`;
+  const ac = p.autoClose == null ? 5 : +p.autoClose;
+  return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="profile" aria-label="Retour au profil">‹</button><h1 style="margin:0">Réglages muscu</h1></div>
+    <div class="plist" style="margin-top:12px">
+      <div class="prow-in"><div class="grow"><div class="b sm">Plus petit disque</div><div class="xs mut">pour arrondir la charge conseillée à la barre et le calcul des disques</div></div>
+        <select data-input="rmPlate" aria-label="Plus petit disque" style="width:auto">${[0.5, 1, 1.25, 2.5].map(v => `<option value="${v}" ${v === plateMinOf() ? "selected" : ""}>${fmtKg(v)} kg</option>`).join("")}</select></div>
+      <div class="prow-in"><div class="grow"><div class="b sm">Unités</div><div class="xs mut">les livres viendront plus tard</div></div><span class="sm b">kg</span></div>
+      <div class="prow-in"><div class="grow"><div class="b sm">Échauffement dans les stats</div><div class="xs mut">compter ou non volume et records</div></div>${tg("wuStats", !!p.wuStats)}</div>
+      <div class="prow-in"><div class="grow"><div class="b sm">Écran allumé en séance</div></div>${tg("keepAwake", p.keepAwake !== false)}</div>
+      <div class="prow-in"><div class="grow"><div class="b sm">Fin du repos</div><div class="xs mut">même réglage que la cloche de la pilule de repos</div></div>
+        <div class="segtabs psegs"><button class="${p.restAlert !== "vibr" ? "on" : ""}" data-act="rmAlert" data-v="son">Son + vibr.</button><button class="${p.restAlert === "vibr" ? "on" : ""}" data-act="rmAlert" data-v="vibr">Vibr. seule</button></div></div>
+      <div class="prow-in"><div class="grow"><div class="b sm">Fermeture auto</div><div class="xs mut">séance oubliée : fermée après ce temps sans série (« Annuler » au retour)</div></div>
+        <select data-input="rmAuto" aria-label="Fermeture automatique" style="width:auto">${[[0, "Jamais"], [3, "3 h"], [5, "5 h"], [8, "8 h"]].map(([v, l]) => `<option value="${v}" ${v === ac ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    </div><p class="xs mut" style="margin:6px 4px">Valable pour toute l'app.</p>`;
+}
+Object.assign(ACT, {
+  rmTog: el => { const k = el.dataset.k, p = profile(); setProfileKeys({ [k]: k === "keepAwake" ? p.keepAwake === false : !p[k] }); if (k === "keepAwake" && typeof wakeSync === "function") wakeSync(); render(); },
+  rmAlert: el => { setProfileKeys({ restAlert: el.dataset.v }); render(); }
+});
+document.addEventListener("change", ev => { const el = ev.target, k = el && el.dataset && el.dataset.input;
+  if (k === "rmPlate") { setProfileKeys({ plateMin: +el.value }); render(); } else if (k === "rmAuto") { setProfileKeys({ autoClose: +el.value }); render(); } });
+// Profil › Séance : l'entrée « Réglages muscu › »
+(function () { const vp0 = viewProfile; viewProfile = function () { return vp0.apply(this, arguments).replace('<div class="card"><h2>Séance</h2>', '<div class="card"><h2>Séance</h2><button class="sec" style="width:100%;margin-bottom:10px" data-act="tab" data-v="rmuscu">⚙︎ Réglages muscu ›</button>'); }; })();
 
 </script></body></html>

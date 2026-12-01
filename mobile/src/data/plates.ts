@@ -1,13 +1,17 @@
 // Calculateur de disques (décidé avec Vuthy le 29/11) : la charge notée compte la barre ; disques par côté.
 // Même calcul que l'app web (dev/src/extras.js platesFor) ; le type et le poids de la barre viennent du moteur (vm : ex.bar).
 export const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25] as const;
+// plus petit disque (Profil › Réglages muscu, bloc 2) : 0,5 / 1 / 1,25 / 2,5 kg ; 1,25 par défaut (comme avant)
+const PLATES_ALL = [25, 20, 15, 10, 5, 2.5, 1.25, 1, 0.5];
+let MIN = 1.25;
+export function setPlateMin(m: number | null | undefined) { MIN = m && m > 0 ? m : 1.25; }
 const c2 = (n: number) => Math.round(n * 100) / 100;
 
 export function platesFor(total: number, bar: number): { per: number; out: number[]; rest: number } | null {
   const per = c2((total - bar) / 2);
   if (per < 0) return null;
   let r = per; const out: number[] = [];
-  for (const p of PLATES) while (r >= p - 1e-9) { out.push(p); r = c2(r - p); }
+  for (const p of PLATES_ALL) { if (p < MIN - 1e-9) continue; while (r >= p - 1e-9) { out.push(p); r = c2(r - p); } }
   return { per, out, rest: r };
 }
 

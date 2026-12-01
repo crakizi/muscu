@@ -36,6 +36,7 @@ function restStart(exId, warmup) {
 function restStop() { clearInterval(REST.iv); REST.iv = null; REST.end = 0; const el = document.getElementById("restBar"); if (el) el.remove(); }
 function restBeep() {
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+  if (typeof profile === "function" && profile().restAlert === "vibr") return; /* fin du repos : vibration seule (Réglages muscu) */
   try { const A = window.AudioContext || window.webkitAudioContext; const ctx = REST.ctx || (REST.ctx = new A());
     [0, 0.25].forEach(t => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
       g.gain.setValueAtTime(0.0001, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.18);
@@ -57,7 +58,7 @@ function restTick() {
 // écran allumé pendant la séance
 let WAKE = null;
 async function wakeSync() {
-  const want = !!(typeof liveWorkout === "function" && liveWorkout()) && document.visibilityState === "visible";
+  const want = !!(typeof liveWorkout === "function" && liveWorkout()) && document.visibilityState === "visible" && (typeof profile !== "function" || profile().keepAwake !== false); /* Réglages muscu */
   try {
     if (want && !WAKE && navigator.wakeLock) { WAKE = await navigator.wakeLock.request("screen"); WAKE.addEventListener("release", () => { WAKE = null; }); }
     else if (!want && WAKE) { await WAKE.release(); WAKE = null; }
@@ -71,7 +72,7 @@ document.addEventListener("visibilitychange", () => { wakeSync(); if (REST.end) 
 const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
 function platesFor(total, bar = 20) {
   const per = Math.round((total - bar) / 2 * 100) / 100; if (per < 0) return null; let r = per; const out = [];
-  PLATES.forEach(p => { while (r >= p - 1e-9) { out.push(p); r = Math.round((r - p) * 100) / 100; } }); return { per, out, rest: r };
+  (typeof platesList === "function" ? platesList() : PLATES).forEach(p => { while (r >= p - 1e-9) { out.push(p); r = Math.round((r - p) * 100) / 100; } }); return { per, out, rest: r }; /* plus petit disque : Réglages muscu (bloc 2) */
 }
 // exercices de base à la barre droite (le shrug de base se fait aux haltères : sa version barre est une variante)
 const BARBELL = new Set(["squat", "bench_press", "rdl", "hip_thrust"]);

@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { platesFor, plateView } from './plates.ts';
+import { platesFor, plateView, setPlateMin } from './plates.ts';
 
 test('disques par côté, du plus lourd au plus léger', () => {
   assert.deepEqual(platesFor(82.5, 20)?.out, [25, 5, 1.25]);
@@ -27,4 +27,10 @@ test('ce que la carte affiche', () => {
   assert.deepEqual(plateView(40, 0), { type: 'plates', out: [20], rest: 0, bar: 0 }); // Smith à 0 : juste les disques
   assert.deepEqual(plateView(40, 15), { type: 'plates', out: [10, 2.5], rest: 0, bar: 15 });
   assert.deepEqual(plateView(21, 20), { type: 'plates', out: [], rest: 0.5, bar: 20 });
+});
+// plus petit disque (Profil › Réglages muscu, bloc 2, livraison D) : même calcul que le web (platesList)
+test('plus petit disque : 0,5 kg permet 21 kg, 2,5 kg interdit les 1,25 ; par défaut 1,25 comme avant', () => {
+  setPlateMin(0.5); assert.deepEqual(platesFor(21, 20)?.out, [0.5]);
+  setPlateMin(2.5); assert.deepEqual(platesFor(105, 20)?.out, [25, 15, 2.5]); assert.equal(platesFor(22.5, 20)?.rest, 1.25);
+  setPlateMin(null); assert.deepEqual(platesFor(22.5, 20)?.out, [1.25]);
 });

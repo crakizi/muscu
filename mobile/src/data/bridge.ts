@@ -35,7 +35,7 @@ export type ExSheet = { i: number; live: boolean; id: string; name: string; desc
 // formulaire d'un exercice perso (créer / modifier)
 export type CustomForm = { id?: string; name: string; like: string | null; likeName?: string; eq: string; prim: string[]; sec: string[]; mt: string; note: string };
 export type ProgInfo = { id: string; name: string; days: number; week: number | null; deload: boolean; next: { name: string; ex: number; min: number | null; rest: number | null } | null; sessions: { name: string; n: number }[] };
-export type SeanceVM = { programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; autoClosed?: { id: string; name: string; min: number; h: number } | null;
+export type SeanceVM = { programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr'; plateMin?: number | null; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
     durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
@@ -212,6 +212,8 @@ export const INJECT = `(function(){
       var out = { programs: Object.keys(P).map(function(n){ return { name: n, n: (P[n].ex || []).length }; }), inc: pr.increment || 2.5, live: null };
       // bloc 2, livraison B : programme actif et prochaine séance dans l'ordre (null avec une app web pas encore mise à jour)
       out.prog = typeof progInfo === 'function' ? progInfo() : null;
+      // bloc 2, livraison D : Réglages muscu (Profil) — écran allumé, fin du repos, plus petit disque
+      out.keepAwake = pr.keepAwake !== false; out.restAlert = pr.restAlert || 'son'; out.plateMin = +pr.plateMin || null;
       // bloc 2, livraison C : séance fermée toute seule (5 h sans série), avec « Annuler »
       var ac = typeof autoClosedW === 'function' ? autoClosedW() : null;
       out.autoClosed = ac ? { id: ac._id, name: ac.name, min: Math.round(wDurMs(ac) / 60000), h: autoCloseH() } : null;
@@ -300,6 +302,8 @@ export const INJECT = `(function(){
       ssUnlink: function(i){ if (typeof ssUnlinkLive === 'function') ssUnlinkLive(i); return true; },
       autoUndo: function(id){ return typeof autoReopen === 'function' ? autoReopen(id) : false; },
       autoOk: function(id){ if (typeof autoSeen === 'function') autoSeen(id); return true; },
+      // la cloche de la pilule de repos et Profil › Réglages muscu : le même réglage (livraison D)
+      setRestAlert: function(v){ Store.set('profile', Object.assign(clone(Store.get('profile', {}) || {}), { restAlert: v === 'vibr' ? 'vibr' : 'son' })); return true; },
       // explication des calories (mêmes chiffres que energyExplainSheet du web)
       energy: function(){ var p = profile(); return { height: p.height || 0, weight: Math.round(latestWeight() * 10) / 10,
         ex1: Math.round(3 * setKcal('squat', 100, 10, 80, 176.5)), ex2: Math.round(3 * setKcal('squat', 130, 6, 75, 176.5)) }; },

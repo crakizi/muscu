@@ -98,8 +98,11 @@ export const Rest = {
   // cloche de la pilule : son + notifications (allumée) ou vibration seulement (barrée)
   toggleAlert() {
     R.alert = !R.alert; AsyncStorage.setItem(KEY_ALERT, R.alert ? '1' : '0').catch(() => {});
-    Haptics.selectionAsync(); emit(); syncNotifs();
+    Haptics.selectionAsync(); emit(); syncNotifs(); Rest.onAlertChange?.(R.alert);
   },
+  // Profil › Réglages muscu « Fin du repos » (bloc 2, livraison D) : le même réglage que la cloche, dans les deux sens
+  setAlert(on: boolean) { if (R.alert === on) return; R.alert = on; AsyncStorage.setItem(KEY_ALERT, on ? '1' : '0').catch(() => {}); emit(); syncNotifs(); },
+  onAlertChange: null as null | ((on: boolean) => void),
 };
 
 // au lancement : réglage de la cloche, et repos encore en cours si iOS a fermé l'app
