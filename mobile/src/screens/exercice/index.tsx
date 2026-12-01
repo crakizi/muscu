@@ -4,12 +4,12 @@ import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 
 import { useVideoPlayer, VideoView } from 'expo-video';
 
 import { BodyViewer } from '@/components/body-viewer';
-import { call, type ExAt, type ExSheet, useWebVersion, type Variant } from '@/data/bridge';
+import { call, type ExAt, type ExSheet, useSeance, useWebVersion, type Variant } from '@/data/bridge';
 import { type ExMedia, setExMedia, useExMedia } from '@/data/exmedia';
 import { HistoriqueView } from '@/screens/exercice/historique';
 import { RefusView } from '@/screens/exercice/refus';
@@ -33,6 +33,15 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
   const [busy, setBusy] = useState(false);
   const [refus, setRefus] = useState(false); // « 🚫 Pas envie » : la liste des remplaçants remplace la fiche
   const [tab, setTab] = useState<Tab>('ex'); // 2 onglets en haut (option B, 29/11) : Exercice / Historique
+  // « Lier en superset » (bloc 2, livraison C) : choisir un exercice déjà dans la séance, sans recherche ; « Délier » pour annuler
+  const { vm } = useSeance(); const lx = live ? vm?.live?.ex ?? [] : [], me = lx[i];
+  const superset = () => {
+    if (me?.ss) { call('ssUnlink', i).then(() => router.back()).catch(() => {}); return; }
+    const L = lx.map((e, j) => ({ e, j })).filter(({ e, j }) => j !== i && !e.hidden);
+    if (!L.length) { Alert.alert('Superset', 'Aucun autre exercice dans la séance.'); return; }
+    ActionSheetIOS.showActionSheetWithOptions({ title: 'Lier en superset avec…', message: 'On enchaîne les deux ; le repos se lance après le dernier.', options: [...L.map(({ e }) => e.name + (e.ss ? `  (superset ${e.ss})` : '')), 'Annuler'], cancelButtonIndex: L.length },
+      k => { if (k < L.length) call('ssLink', i, L[k].j).then(() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); router.back(); }).catch(() => {}); });
+  };
   useEffect(() => { let on = true; call<ExSheet | null>('exSheet', at).then(d => { if (on) setX(d || 'absent'); }).catch(() => { if (on) setX('absent'); }); return () => { on = false; }; }, [at, v]);
 
   if (refus) return <RefusView i={i} t={t} dark={dark} onBack={() => setRefus(false)} />;
@@ -115,6 +124,10 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
 
       {live && <Pressable onPress={() => setRefus(true)} style={[s.block, s.howHead, { backgroundColor: t.page }]} accessibilityRole="button" accessibilityLabel="Pas envie de cet exercice : voir les remplaçants">
         <Text style={[s.h, { color: t.text, marginBottom: 0 }]}>🚫  Pas envie</Text>
+        <Text style={[s.chev, { color: t.muted }]}>›</Text>
+      </Pressable>}
+      {live && <Pressable onPress={superset} style={[s.block, s.howHead, { backgroundColor: t.page }]} accessibilityRole="button" accessibilityLabel={me?.ss ? 'Délier le superset' : 'Lier en superset avec un exercice de la séance'}>
+        <Text style={[s.h, { color: t.text, marginBottom: 0 }]}>⛓  {me?.ss ? `Délier (superset ${me.ss})` : 'Lier en superset'}</Text>
         <Text style={[s.chev, { color: t.muted }]}>›</Text>
       </Pressable>}
       {x.custom && (

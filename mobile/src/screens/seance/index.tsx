@@ -1,12 +1,13 @@
+import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { act, showWebTab, useSeance } from '@/data/bridge';
+import { act, call, showWebTab, useSeance } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
 import { Ended } from '@/data/ended';
 import { navOnce } from '@/data/once';
@@ -61,6 +62,16 @@ function Choose({ t }: { t: Tokens }) {
   return (
     <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0 }]}>
       <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title="Séance" sub={P ? undefined : 'Choisis ta séance'} t={t} /></View>
+      {!!vm!.autoClosed && (
+        <View style={[s.ask, { backgroundColor: t.card, borderColor: t.roles.soft }]}>
+          <Text style={[s.pbT, { color: t.text }]}>Séance {vm!.autoClosed.name} fermée toute seule</Text>
+          <Text style={[s.pbS, { color: t.muted }]}>{vm!.autoClosed.h} h sans série · durée arrêtée à la dernière série ({vm!.autoClosed.min} min)</Text>
+          <View style={s.askRow}>
+            <Pressable onPress={() => call('autoUndo', vm!.autoClosed!.id).catch(() => {})} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, { color: t.text }]}>Annuler</Text></Pressable>
+            <Pressable onPress={() => call('autoOk', vm!.autoClosed!.id).catch(() => {})} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, { color: t.onAction }]}>OK</Text></Pressable>
+          </View>
+        </View>
+      )}
       {P && (
         <Pressable onPress={() => { if (navOnce()) showWebTab('progs'); }} style={[s.chip, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Programme actif : ${P.name}. Changer de programme`}>
           <Text style={[s.chipTxt, { color: t.roles.hero }]}>{P.name}{P.week ? ` · semaine ${P.week}` : ''} ⌄</Text>
@@ -104,14 +115,44 @@ function Live({ t }: { t: Tokens }) {
   // « Terminer la séance ? » : une seule fenêtre avec ce qui a changé (livraison 5, option B) — remplace l'ancienne question
   const finish = () => { if (navOnce()) router.push('/terminer'); };
   const cancel = () => Alert.alert('Abandonner la séance ?', 'Les séries notées seront supprimées.', [{ text: 'Non', style: 'cancel' }, { text: 'Oui, supprimer', style: 'destructive', onPress: () => { Rest.stop(); Chrono.clear(); act('cancel'); } }]);
+  // bloc 2, livraison C : durée sans les pauses ; « 32 min ▾ » = pause ou corriger la durée (B, comme Hevy et Fitbod) ; ⋯ = pause, note,
+  // réglages de cette séance, abandonner (maquette reglages-experts, écran 2) ; « Modifier » reste à côté du titre (pas en double)
+  const base = live.durBase ?? live.start, durMs = (live.paused ?? now) - base;
+  const ask = !live.paused && live.lastAct && live.askOff !== live.lastAct && now - live.lastAct >= 15 * 60000 ? { since: live.lastAct, min: Math.floor((now - live.lastAct) / 60000) } : live.ask ?? null;
+  const pause = () => { Haptics.selectionAsync(); call('pause').catch(() => {}); };
+  const resume = () => { Haptics.selectionAsync(); call('resume').catch(() => {}); };
+  const fixDur = () => Alert.prompt('Corriger la durée', 'Durée de la séance en minutes (les pauses restent enlevées)', [{ text: 'Annuler', style: 'cancel' },
+    { text: 'Enregistrer', onPress: (v?: string) => { const m = parseFloat(String(v || '').replace(',', '.')); if (m >= 0) call('setDur', m).catch(() => {}); } }], 'plain-text', String(Math.round(durMs / 60000)), 'number-pad');
+  const durMenu = () => ActionSheetIOS.showActionSheetWithOptions({ title: dur(durMs), options: [live.paused ? 'Reprendre la séance' : 'Mettre en pause', 'Corriger la durée', 'Annuler'], cancelButtonIndex: 2 },
+    i => { if (i === 0) { if (live.paused) resume(); else pause(); } else if (i === 1) fixDur(); });
+  const note = () => Alert.prompt('Note de séance', 'Sensations, douleurs, machine prise…', [{ text: 'Annuler', style: 'cancel' }, { text: 'Enregistrer', onPress: (v?: string) => { call('note', v ?? '').catch(() => {}); } }], 'plain-text', live.notes ?? '');
+  const today = () => ActionSheetIOS.showActionSheetWithOptions({ title: 'Réglages de cette séance', message: 'Pour aujourd’hui seulement',
+    options: [`Noter le RIR : ${live.rirToday === false ? 'non' : 'oui'}`, `Séance légère (décharge) : ${live.light ? 'oui' : 'non'}`, 'OK'], cancelButtonIndex: 2 },
+    i => { if (i === 0) call('today', 'rir', live.rirToday === false).catch(() => {}); else if (i === 1) call('today', 'light', !live.light).catch(() => {}); });
+  const more = () => ActionSheetIOS.showActionSheetWithOptions({ options: [live.paused ? 'Reprendre la séance' : 'Mettre en pause', 'Note de séance', 'Réglages de cette séance', 'Abandonner la séance', 'Annuler'], destructiveButtonIndex: 3, cancelButtonIndex: 4 },
+    i => { if (i === 0) { if (live.paused) resume(); else pause(); } else if (i === 1) note(); else if (i === 2) today(); else if (i === 3) cancel(); });
   // calories de la séance (total seulement, choix de Vuthy le 29/11) : nettes par les séries + avec le métabolisme de repos
   const net = live.kcal ? Math.round(live.kcal.net) : null;
   const gross = live.kcal ? Math.round(live.kcal.net + live.kcal.bmrMin * Math.max(0, (now - live.start) / 60000)) : null;
   return (
     <>
       <ScrollView contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets keyboardDismissMode="interactive" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 110 }]}>
-        <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title={live.name} sub={`${dur(now - live.start)} · ${doneN}/${shown.length} exercices`} t={t}
+        <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title={live.name} sub={`${live.paused ? 'en pause' : dur(durMs)} · ${doneN}/${shown.length} exercices`} t={t} onSub={durMenu} onMore={more}
           action="Modifier" onAction={() => { if (navOnce()) router.push('/modifier-seance'); }} /></View>
+        {live.paused ? (
+          <View style={[s.pbanner, { backgroundColor: t.hero }]}>
+            <View style={{ flex: 1 }}><Text style={[s.pbT, { color: t.onHero }]}>❙❙ Séance en pause · {dur(now - live.paused)}</Text><Text style={[s.pbS, { color: t.onHero }]}>le chrono de la séance est arrêté · noter une série reprend toute seule</Text></View>
+            <Pressable onPress={resume} style={[s.pbBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button"><Text style={[s.pbBtnT, { color: t.roles.hero }]}>Reprendre</Text></Pressable>
+          </View>
+        ) : ask ? (
+          <View style={[s.ask, { backgroundColor: t.card, borderColor: t.roles.soft }]}>
+            <Text style={[s.pbT, { color: t.text }]}>Pas de série depuis {ask.min} min</Text><Text style={[s.pbS, { color: t.muted }]}>On met la séance en pause ?</Text>
+            <View style={s.askRow}>
+              <Pressable onPress={() => { Haptics.selectionAsync(); call('pause', ask.since).catch(() => {}); }} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, { color: t.onAction }]}>Pause depuis {ask.min} min</Text></Pressable>
+              <Pressable onPress={() => call('askOff').catch(() => {})} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, { color: t.text }]}>Je continue</Text></Pressable>
+            </View>
+          </View>
+        ) : null}
         {net != null && (
           <Pressable onPress={() => router.push('/calories')} style={s.kcal} accessibilityRole="button"
             accessibilityLabel={`Environ ${net} kilocalories dépensées par les séries, ${gross} avec le métabolisme de repos. Voir le calcul`}>
@@ -126,7 +167,7 @@ function Live({ t }: { t: Tokens }) {
           <Text style={[s.addExTxt, { color: t.accent }]}>+ Ajouter un exercice</Text>
         </Pressable>
         <Pressable onPress={finish} style={[s.finish, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.finishTxt, { color: t.onAction }]}>Terminer la séance</Text></Pressable>
-        <Pressable onPress={cancel} accessibilityRole="button"><Text style={[s.cancel, { color: t.fn.err }]}>Abandonner</Text></Pressable>
+        {!!live.notes && <Pressable onPress={note} style={[s.ask, { backgroundColor: t.card, borderColor: t.line }]} accessibilityRole="button"><Text style={[s.pbS, { color: t.muted }]}>📝 Note de séance</Text><Text style={{ color: t.text }}>{live.notes}</Text></Pressable>}
       </ScrollView>
       {record && <View style={[s.toast, { top: ins.top + 8, backgroundColor: t.text }]}><Text style={[s.toastTxt, { color: t.page }]}>{record}</Text></View>}
     </>
@@ -134,6 +175,11 @@ function Live({ t }: { t: Tokens }) {
 }
 
 const s = StyleSheet.create({
+  pbanner: { flexDirection: 'row', alignItems: 'center', gap: space[3], borderRadius: radius.md, padding: space[3], marginBottom: space[3] },
+  pbT: { fontSize: font.md, fontWeight: '700' }, pbS: { fontSize: font.sm, opacity: 0.9, marginTop: 2 },
+  pbBtn: { borderRadius: radius.pill, paddingVertical: space[2], paddingHorizontal: space[4] }, pbBtnT: { fontSize: font.md, fontWeight: '700' },
+  ask: { borderWidth: 1.5, borderRadius: radius.md, padding: space[3], marginBottom: space[3], gap: 2 },
+  askRow: { flexDirection: 'row', gap: space[2], marginTop: space[2] }, askBtn: { flex: 1, borderRadius: radius.md, paddingVertical: space[3], alignItems: 'center' },
   chip: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingVertical: space[2], paddingHorizontal: space[4] },
   chipTxt: { fontSize: font.md, fontWeight: '700' },
   sup: { fontSize: font.xs, fontWeight: '700', letterSpacing: 0.8, opacity: 0.85 },

@@ -37,7 +37,7 @@ export type CustomForm = { id?: string; name: string; like: string | null; likeN
 export type ProgInfo = { id: string; name: string; days: number; week: number | null; deload: boolean; next: { name: string; ex: number; min: number | null; rest: number | null } | null; sessions: { name: string; n: number }[] };
 export type SeanceVM = { programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
-    durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; notes?: string; rirToday?: boolean; light?: boolean } };
+    durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
 export type Energy = { height: number; weight: number; ex1: number; ex2: number };
 
@@ -229,7 +229,7 @@ export const INJECT = `(function(){
       out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal,
         // durée = (maintenant ou début de la pause) − durBase ; durBase = début + pauses finies + correction
         durBase: lw.start + (pz ? sxPausedMs(Object.assign({}, lw, { pauses: (lw.pauses || []).filter(function(p){ return p.b; }) }), now) : 0) + (lw.cut || 0),
-        paused: lw.paused || null, ask: ask, notes: lw.notes || '',
+        paused: lw.paused || null, ask: ask, notes: lw.notes || '', lastAct: typeof sxLastAct === 'function' ? sxLastAct(lw) : null, askOff: lw.askOff || null,
         rirToday: lw.rir != null ? !!lw.rir : (typeof progAdv === 'function' ? progAdv().rir : true), light: lw.light != null ? !!lw.light : (typeof isDeload === 'function' ? isDeload() : false),
         ex: lw.ex.map(function(e, i){
         var x = getEx(e.id), h = hist(e.id, true), last = h[0], rr = repRange(e.id), sug = suggestion(e.id, lw._id, routine || undefined);

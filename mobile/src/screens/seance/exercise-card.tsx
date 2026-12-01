@@ -95,7 +95,8 @@ export function ExerciseCard({ ex, i, wid, inc, t, onRecord }: { ex: LiveEx; i: 
     act('log', { i, ...v, rir: wu || noRir ? null : rir, wu });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     // notification « Repos jusqu'à 21:16 · Élévations latérales · série 3 ensuite » (la série qui vient après ce repos)
-    Rest.start(ex.id, wu ? 60 : ex.rest, nextLabel(ex.name, wu ? work.length + 1 : work.length + 2));
+    // superset (bloc 2, livraison C) : on enchaîne, le repos se lance après le dernier exercice du groupe
+    if (wu || ex.ssRest !== false) Rest.start(ex.id, wu ? 60 : ex.rest, nextLabel(ex.name, wu ? work.length + 1 : work.length + 2));
     if (!wu && ex.best && setScore(v, mt, ex.bw) > ex.best) onRecord(mt);
     if (v.sec != null && mt === 'time') setSec(v.sec);
     // série suivante (poids × reps) : la même série la dernière fois s'il n'y a pas de conseil de charge, sinon on garde ce qu'on vient de faire
@@ -135,7 +136,8 @@ export function ExerciseCard({ ex, i, wid, inc, t, onRecord }: { ex: LiveEx; i: 
   const stepW = (lbl: string) => <Stepper label={lbl} value={fmt(w)} onMinus={() => setW(v => Math.max(0, Math.round((v - inc) * 10) / 10))} onPlus={() => setW(v => Math.round((v + inc) * 10) / 10)} onType={v => setW(num(v))} t={t} />;
   const stepR = <Stepper label="reps" value={String(r)} onMinus={() => setR(v => Math.max(1, v - 1))} onPlus={() => setR(v => v + 1)} onType={v => setR(Math.round(num(v)))} t={t} />;
   return (
-    <View style={[s.card, { backgroundColor: t.card }]}>
+    <View style={[s.card, { backgroundColor: t.card }, ex.ss ? { borderLeftWidth: 4, borderLeftColor: t.roles.soft } : null]}>
+      {!!ex.ss && <Text style={[s.ssTag, { color: t.accent }]}>⛓ Superset {ex.ss}{ex.ssNext ? ` · puis ${ex.ssNext}` : ' · repos après celui-ci'}</Text>}
       {/* vignette fixe (photo de départ, comme l'image de Liftin') + nom : un tap ouvre la fiche (mannequin, variantes…) */}
       <Pressable onPress={openSheet} style={s.head} accessibilityRole="button" accessibilityLabel={`${ex.name} : ouvrir la fiche (mannequin, muscles, variantes)`}>
         <ExThumb size={64} uri={ex.img} exId={ex.id} t={t} />
@@ -274,6 +276,7 @@ function Chip({ on, label, onPress, t }: { on: boolean; label: string; onPress: 
 }
 
 const s = StyleSheet.create({
+  ssTag: { fontSize: 12, fontWeight: '700', marginBottom: 4 },
   card: { borderRadius: radius.lg, padding: space[4], gap: space[1] },
   doneCard: { flexDirection: 'row', alignItems: 'center', gap: space[3], borderWidth: StyleSheet.hairlineWidth },
   check: { fontSize: 22, fontWeight: '700' },

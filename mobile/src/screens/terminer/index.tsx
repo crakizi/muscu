@@ -10,7 +10,9 @@ import { navOnce } from '@/data/once';
 import { Rest } from '@/data/rest';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
 
-type Info = { name: string; start: number; sets: number; kcal: number | null; lines: { sym: string; text: string }[] | null; at?: number };
+type Unchecked = { n: number; items: { i: number; id: string; name: string; miss: number; w: number; r: number }[] };
+type Info = { name: string; start: number; sets: number; kcal: number | null; lines: { sym: string; text: string }[] | null; at?: number; dur?: number | null; unchecked?: Unchecked | null };
+type Opt = 'done' | 'rm' | 'keep';
 const dur = (ms: number) => { const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
 
 // « Terminer la séance ? » (livraison 5, maquette B) : sans changement, juste « Terminer » (comme l'ancienne question) ;
@@ -19,12 +21,13 @@ export function FinishSeance() {
   const t = useTokens('muscu');
   const [info, setInfo] = useState<Info | null>(null);
   const [busy, setBusy] = useState(false);
+  const [opt, setOpt] = useState<Opt>('keep'); // séries pas cochées : rien n'est perdu sans ton choix (bloc 2, livraison C)
   const dark = useColorScheme() === 'dark'; // bouton secondaire : rose pâle en clair, sombre en sombre (sinon les deux boutons se ressemblent)
   useEffect(() => { call<Info | null>('endInfo').then(v => { if (v) setInfo({ ...v, at: Date.now() }); else router.back(); }).catch(() => router.back()); }, []);
   const finish = (keep: boolean) => {
     if (busy || !info || !navOnce()) return; // un seul toucher compte
     setBusy(true); Rest.stop(); Chrono.clear();
-    call<boolean>('finishLive', keep).then(() => {
+    call<boolean>('finishLive', keep, opt).then(() => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       Ended.show(endedText(info.kcal, keep && !!info.lines, info.name));
       if (router.canGoBack()) router.back();
@@ -35,7 +38,18 @@ export function FinishSeance() {
   return (
     <ScrollView style={{ backgroundColor: t.page }} contentContainerStyle={s.wrap} bounces={false}>
       <Text style={[s.title, { color: t.text }]} accessibilityRole="header">Terminer la séance ?</Text>
-      <Text style={[s.meta, { color: t.muted }]}>{dur((info.at ?? info.start) - info.start)} · {info.sets} série{info.sets > 1 ? 's' : ''}{info.kcal ? ` · ≈ ${info.kcal} kcal` : ''}</Text>
+      <Text style={[s.meta, { color: t.muted }]}>{dur(info.dur ?? (info.at ?? info.start) - info.start)} · {info.sets} série{info.sets > 1 ? 's' : ''}{info.kcal ? ` · ≈ ${info.kcal} kcal` : ''}</Text>
+      {!!info.unchecked && (
+        <View style={[s.box, { backgroundColor: t.card }]}>
+          <Text style={[s.boxT, { color: t.muted }]}>{info.unchecked.n} SÉRIE{info.unchecked.n > 1 ? 'S' : ''} PAS COCHÉE{info.unchecked.n > 1 ? 'S' : ''}</Text>
+          {info.unchecked.items.map(x => <Text key={x.i} style={[s.line, { color: t.text }]}>{x.name} : {x.miss}</Text>)}
+          {([['done', 'Les marquer faites', 'avec les valeurs affichées'], ['rm', 'Les retirer', 'la séance garde tes séries faites'], ['keep', 'Les garder pour la prochaine fois', `elles s’ajoutent à ta prochaine séance ${info.name}`]] as [Opt, string, string][]).map(([v, l, d]) => (
+            <Pressable key={v} onPress={() => { Haptics.selectionAsync(); setOpt(v); }} style={[s.opt, { borderColor: opt === v ? t.accent : t.line, backgroundColor: opt === v ? t.page : t.card }]} accessibilityRole="radio" accessibilityState={{ checked: opt === v }}>
+              <Text style={{ color: t.text, fontWeight: '700' }}>{opt === v ? '◉ ' : '○ '}{l}</Text><Text style={{ color: t.muted, fontSize: 13 }}>{d}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
       {changed ? <>
         <View style={[s.box, { backgroundColor: t.card }]}>
           <Text style={[s.boxT, { color: t.muted }]}>CHANGÉ AUJOURD’HUI</Text>
@@ -68,6 +82,7 @@ function Btn({ label, onPress, bg, fg, busy }: { label: string; onPress: () => v
 }
 
 const s = StyleSheet.create({
+  opt: { borderWidth: 1.5, borderRadius: 12, padding: 10, marginTop: 8, gap: 2 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 200 },
   wrap: { padding: space[5], paddingTop: space[6], gap: space[2] },
   title: { fontSize: font.xxl, fontWeight: '800' },
