@@ -10,9 +10,9 @@ const MEALS = ['', 'Petit-déj', 'Déjeuner', 'Collation', 'Dîner'];
 const num = (v: string) => { const n = parseFloat(v.replace(',', '.')); return isNaN(n) ? 0 : n; };
 
 // Choisir la quantité (portions toutes prêtes, ±10 g) et le repas, puis « Ajouter ». Repas facultatif (comme le web).
-export function Quantity({ food, k, t, onBack, onDone }: { food: Food; k: string; t: Tokens; onBack: () => void; onDone: (msg: string) => void }) {
+export function Quantity({ food, k, t, meal: meal0 = '', onBack, onDone }: { food: Food; k: string; t: Tokens; meal?: string; onBack: () => void; onDone: (msg: string) => void }) {
   const [g, setG] = useState<number>(food.lastG || food.unit || 100);
-  const [meal, setMeal] = useState('');
+  const [meal, setMeal] = useState(meal0);
   const [busy, setBusy] = useState(false);
   const per = food.per100 || {};
   const v = (n?: number) => r0(((n || 0) * g) / 100);

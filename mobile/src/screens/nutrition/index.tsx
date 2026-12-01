@@ -1,7 +1,9 @@
+import { Host, Picker, Text as SText } from '@expo/ui/swift-ui';
+import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActionSheetIOS, ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Ring, RingText } from '@/components/ring';
 import { ScreenHeader } from '@/components/screen-header';
@@ -28,6 +30,7 @@ export function Nutrition() {
       ) : (
         <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 100 }]}>
           <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title={dayLabel(data.k, data.today)} t={t} action="Plus" onAction={more} /></View>
+          <NutSeg t={t} />
           <DayBar data={data} t={t} onGo={d => setK(addDays(data.k, d))} onToday={() => setK(data.today)} />
           <Hero data={data} t={t} />
           <Eaten data={data} t={t} />
@@ -38,6 +41,26 @@ export function Nutrition() {
           <Text style={[s.addTxt, { color: t.onAction }]}>+ Ajouter un aliment</Text>
         </Pressable>
       )}
+    </View>
+  );
+}
+
+// « Journal | Cuisine » (bloc 2, 01/12) : la Cuisine est dans Nutrition ; elle reste la page web tant qu'elle n'est pas refaite en natif.
+// L'app web retient le dernier côté vu (le bouton Nutrition de la barre y revient).
+function NutSeg({ t }: { t: Tokens }) {
+  const go = (v: string) => { if (v !== 'fridge') return; Haptics.selectionAsync(); showWebTab('fridge'); };
+  if (Platform.OS === 'ios') return (
+    <Host matchContents={{ vertical: true }} style={{ alignSelf: 'stretch', marginBottom: space[3] }}>
+      <Picker selection="today" onSelectionChange={(v: string) => go(v)} modifiers={[pickerStyle('segmented')]}>
+        <SText modifiers={[tag('today')]}>Journal</SText>
+        <SText modifiers={[tag('fridge')]}>Cuisine</SText>
+      </Picker>
+    </Host>
+  );
+  return (
+    <View style={[s.seg, { backgroundColor: t.sunken }]}>
+      <View style={[s.segOn, { backgroundColor: t.card }]}><Text style={[s.pillTxt, { color: t.text }]}>Journal</Text></View>
+      <Pressable onPress={() => go('fridge')} style={s.segOff} accessibilityRole="button"><Text style={[s.pillTxt, { color: t.text }]}>Cuisine</Text></Pressable>
     </View>
   );
 }
@@ -119,6 +142,9 @@ function Eaten({ data, t }: { data: DayData; t: Tokens }) {
 }
 
 const s = StyleSheet.create({
+  seg: { flexDirection: 'row', borderRadius: radius.md, padding: 3, marginBottom: space[3] },
+  segOn: { flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: radius.sm },
+  segOff: { flex: 1, alignItems: 'center', paddingVertical: 7 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { padding: space[4], gap: space[3] },
   dayBar: { flexDirection: 'row', alignItems: 'center', gap: space[2] },

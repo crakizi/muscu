@@ -87,6 +87,8 @@ function recipesAvailHTML() {
   const R = czRemaining();
   const rows = czRecipes().map(r => Object.assign(r, { A: czAvail(r.ings), fit: czFit(r.per, R), C: costIngs(r.ings) }));
   rows.sort((a, b) => (b.A.have / (b.A.n || 1) + 0.1 * b.A.urgent.length) - (a.A.have / (a.A.n || 1) + 0.1 * a.A.urgent.length) || b.fit - a.fit);
+  // venu de l'Accueil par « N aliments à finir vite · Recettes › » (bloc 2, 01/12) : les recettes qui les utilisent d'abord
+  if (S.czUrgent) rows.sort((a, b) => b.A.urgent.length - a.A.urgent.length);
   const card = r => `<div class="entry czrec" style="align-items:flex-start">${dishImg(r.name, { ings: r.ings.map(i => i.name) })}<div class="grow">
       <div class="b sm">${esc(r.name)} <span class="tag">${r.kind === "perso" ? "ma recette" : "idée gardée"}</span></div>
       <div class="sm czav"><b>${r.A.have}/${r.A.n}</b>${r.A.miss.length ? ` — il manque : ${r.A.miss.map(i => esc(i.name)).join(", ")}` : " — tout est là ✓"}</div>

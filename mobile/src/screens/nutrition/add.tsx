@@ -9,7 +9,7 @@ import { font, radius, space, useTokens } from '@/theme';
 
 // Ajouter un aliment : chercher (récents quand le champ est vide, idée MyFitnessPal / MacroFactor),
 // scanner le code-barres, ou chercher sur Open Food Facts. Puis quantité + repas.
-export function AddFood({ k, initial }: { k: string; initial?: Food | null }) {
+export function AddFood({ k, initial, meal = '' }: { k: string; initial?: Food | null; meal?: string }) {
   const t = useTokens('nutrition');
   const [q, setQ] = useState('');
   const [res, setRes] = useState<Food[]>([]);
@@ -32,7 +32,7 @@ export function AddFood({ k, initial }: { k: string; initial?: Food | null }) {
       <Stack.Screen options={{ title: 'Ajouter', headerShown: true, headerStyle: { backgroundColor: t.page }, headerTintColor: t.accent, headerTitleStyle: { color: t.text }, headerShadowVisible: false,
         headerLeft: () => <Pressable onPress={() => router.back()} hitSlop={10}><Text style={{ color: t.accent, fontSize: font.md }}>Fermer</Text></Pressable> }} />
       {sel ? (
-        <Quantity food={sel} k={k} t={t} onBack={() => setSel(null)} onDone={done} />
+        <Quantity food={sel} k={k} t={t} meal={meal} onBack={() => setSel(null)} onDone={done} />
       ) : (
         <>
           <View style={s.top}>

@@ -1,14 +1,22 @@
 # Rapport d'accessibilité — design system 2 (aperçu)
 
-_Généré par `dev/testdesign2.py` le 29/11/2026 20:57. Mesures sur la vraie app (données de démo), WCAG 2.2 AA : texte ≥ 4,5:1, éléments graphiques ≥ 3:1._
+_Généré par `dev/testdesign2.py` le 01/12/2026 02:52. Mesures sur la vraie app (données de démo), WCAG 2.2 AA : texte ≥ 4,5:1, éléments graphiques ≥ 3:1._
 
-**Résultat : 2393 vérifications réussies, 0 sous le seuil.**
+**Résultat : 2621 vérifications réussies, 0 sous le seuil.**
 
 ## Pire cas par élément
 
 | Élément | Contraste le plus faible | Seuil | Combinaison (palette/style/mode/commun/écran) |
 |---|---|---|---|
-| bouton Scanner (forme) | 10.65:1 ✅ | 3:1 | cherry/b/dark/petrole/home |
+| Accueil : bouton Commencer | 8.58:1 ✅ | 4.5:1 | pome/a/dark/neutre/home |
+| Accueil : bouton scanner (forme) | 5.82:1 ✅ | 3:1 | cherry/a/dark/neutre/home |
+| Accueil : chiffre | 13.65:1 ✅ | 4.5:1 | cherry/b/dark/petrole/home |
+| Accueil : kcal restantes | 9.46:1 ✅ | 4.5:1 | cherry/a/dark/neutre/home |
+| Accueil : libellé de chiffre | 5.43:1 ✅ | 4.5:1 | cherry/c/light/neutre/home |
+| Accueil : lien Recettes | 5.86:1 ✅ | 4.5:1 | cherry/c/light/neutre/home |
+| Accueil : ligne secondaire | 5.2:1 ✅ | 4.5:1 | cherry/c/light/neutre/home |
+| Accueil : texte de la carte | 9.46:1 ✅ | 4.5:1 | cherry/a/dark/neutre/home |
+| Explorer : carte | 8.34:1 ✅ | 4.5:1 | cherry/a/dark/neutre/explore |
 | bouton principal | 4.65:1 ✅ | 4.5:1 | pome/a/light/neutre/workout |
 | bouton secondaire | 4.65:1 ✅ | 4.5:1 | pome/a/light/neutre/workout |
 | carte principale : texte | 6.42:1 ✅ | 4.5:1 | cherry/c/light/neutre/fridge |

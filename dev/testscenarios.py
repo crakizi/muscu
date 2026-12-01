@@ -18,8 +18,9 @@ async def main():
       pg.on("console", lambda m: cons.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
       J = lambda expr: pg.evaluate(f"JSON.stringify({expr})")
       async def ev(expr): return json.loads(await J(expr))
-      async def tab(v):  # barre du design system 2 : Coach et Profil sont en haut de l'Accueil
-        if await pg.locator(f"nav button[data-v={v}]").count() == 0: await pg.click("nav button[data-v=home]"); await pg.wait_for_timeout(250); await pg.click(f".dsh-ib[data-v={v}]")
+      async def tab(v):  # barre du bloc 2 (01/12) : Coach et Profil en haut de l'Accueil ; Journal et Cuisine dans Nutrition
+        if v in ("today", "fridge"): await pg.click("nav button[data-v=nutrition]"); await pg.wait_for_timeout(200); await pg.click(f".nseg [data-v={v}]")
+        elif await pg.locator(f"nav button[data-v={v}]").count() == 0: await pg.click("nav button[data-v=home]"); await pg.wait_for_timeout(250); await pg.click(f".dsh-ib[data-v={v}]")
         else: await pg.click(f"nav button[data-v={v}]")
         await pg.wait_for_timeout(350)
       async def shot(n, full=False): await pg.screenshot(path=SH + n, full_page=full)
@@ -29,7 +30,7 @@ async def main():
       await pg.add_script_tag(path=f"{D}/demo_seed.js")
       n = await pg.evaluate("demoSeed()"); DEMO = await ev("DEMO")
       await pg.reload(); await pg.wait_for_timeout(700)  # les données doivent survivre au rechargement
-      check("l'app s'ouvre sur l'Accueil (4 tuiles)", await pg.locator(".dsh-tile").count() == 4)
+      check("l'app s'ouvre sur l'Accueil « Aujourd'hui » (carte calories, séance, 3 chiffres)", await pg.locator(".hcal").count() == 1 and await pg.locator(".hsea").count() == 1 and await pg.locator(".hnum").count() == 3)
       await tab("today")
       await pg.add_script_tag(path=f"{D}/demo_seed.js")  # pour DEMO.foods (sans réinjecter)
       t = await pg.evaluate("todayKey()")
@@ -56,7 +57,8 @@ async def main():
       check("anneau kcal = objectif du jour − mangé", str(left) in ring.replace(" ", "").replace(" ", ""), f"{ring.strip()[:30]} / attendu {left}")
       check("pastille type de jour", await pg.locator(".dtpill").count() == 1)
       # lot 2 : écran épuré + bilan de la semaine en 3 lignes
-      vis = await ev("[...document.querySelectorAll('#app button, #app summary')].filter(b=>b.offsetParent&&b.getBoundingClientRect().width>0).length")
+      # le sélecteur « Journal | Cuisine » (bloc 2, 01/12) compte comme la navigation : il remplace les boutons Cuisine et Scanner de la barre
+      vis = await ev("[...document.querySelectorAll('#app button, #app summary')].filter(b=>b.offsetParent&&b.getBoundingClientRect().width>0&&!b.closest('.nseg')).length")
       check("Aujourd'hui : 20 contrôles visibles au plus", vis <= 20, vis)
       check("Aujourd'hui : tuiles raccourcis et salutation retirées", await pg.locator("#app .qa, #app .hello").count() == 0)
       await pg.evaluate("Store.set('checkinSeen',{}); render()")

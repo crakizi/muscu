@@ -311,3 +311,56 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 
 @media (prefers-reduced-motion:reduce){:where(html[data-ds]) *{transition:none!important;animation-duration:.01ms!important}}
 :where(html[data-ds]) .ds-hero .plates .pl-h{fill:var(--mus-pastel)}
+
+/* ===================== Bloc 2 · livraison A (01/12) : barre, Accueil « Aujourd'hui », Explorer, Amis (accueil.js) ===================== */
+:where(html[data-ds][data-ds-commun=contextuel]) nav.tabs button[data-v=nutrition]{--u-accent:var(--nut-accent);--u-pastel:var(--nut-pastel);--u-accent-dk:var(--nut-accent-dk)}
+:where(html[data-ds][data-ds-commun=contextuel]) nav.tabs button[data-v=explore]{--u-accent:var(--com-accent);--u-pastel:var(--com-pastel);--u-accent-dk:var(--com-accent-dk)}
+.nseg{margin:2px 0 12px}
+.hhead{margin-bottom:var(--sp-2,8px)}.hhead h1{margin:0}
+/* carte des calories (couleur Nutrition) */
+.hcal{background:var(--u-hero,#1A4F5E);color:#fff;border-radius:var(--r-lg,20px);padding:var(--sp-4,16px);margin-bottom:var(--sp-3,12px);cursor:pointer;box-shadow:var(--elev-2,none)}
+.hcal-top{display:flex;align-items:center;gap:var(--sp-3,12px)}
+.hcal-big{font-size:44px;font-weight:800;line-height:1;letter-spacing:-1px}
+.hcal-sub{font-size:var(--fs-sm,13px);opacity:.85;margin-top:6px}
+.hcal-scan{width:46px;height:46px;flex:none;border-radius:var(--r-md,14px);background:color-mix(in srgb,#fff 16%,transparent);color:#fff;display:grid;place-items:center;padding:0}
+.hring{flex:none}.hring-bg{stroke:color-mix(in srgb,#fff 18%,transparent)}.hring-fg{stroke:var(--u-soft,#6EB2B7)}
+.hmacs{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3,12px);margin-top:var(--sp-3,12px);font-size:var(--fs-xs,12px);line-height:1.35}
+.hbar{display:block;height:5px;border-radius:3px;background:color-mix(in srgb,#fff 18%,transparent);margin-top:5px;overflow:hidden}.hbar>i{display:block;height:100%;border-radius:3px;background:var(--u-soft,#6EB2B7)}
+.hcal-next{margin-top:var(--sp-3,12px);background:color-mix(in srgb,#fff 12%,transparent);border-radius:var(--r-md,14px);padding:8px 8px 8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:var(--fs-sm,13px)}
+.hcal-next button{background:none;color:#fff;padding:6px 6px;font-weight:600;white-space:nowrap;font-size:var(--fs-sm,13px)}
+/* lignes (séance, à finir vite) : bord de la couleur de l'univers */
+.hrow{display:flex;align-items:center;gap:var(--sp-3,12px);background:var(--card);border-radius:var(--r-md,14px);padding:12px 12px 12px 14px;margin-bottom:var(--sp-3,12px);border-left:5px solid var(--u-hero,#6B2737);box-shadow:var(--elev-1,none);cursor:pointer}
+.hrow-t{font-weight:600}.hrow-s{font-size:var(--fs-sm,13px);color:var(--mut);margin-top:1px}
+.hsea button{background:var(--u-hero,#6B2737);color:#fff;border-radius:var(--r-pill,999px);padding:9px 16px;font-weight:700;white-space:nowrap}
+.hlink{background:none;color:var(--u-hero,var(--acc));font-weight:700;padding:6px 4px;white-space:nowrap}
+/* 3 chiffres */
+.hnums{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2,8px);margin-bottom:var(--sp-4,16px)}
+.hnum{background:var(--card);border-radius:var(--r-md,14px);padding:10px 12px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;box-shadow:var(--elev-1,none);color:var(--txt);min-height:78px}
+.hnum-l{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.hnum-v{font-size:var(--fs-lg,17px);font-weight:700;line-height:1.2}.hnum-s{font-size:11px;color:var(--mut)}
+.hsec{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:10px 4px 8px;font-weight:700}
+.havs{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2,8px)}
+.hav{aspect-ratio:1;border-radius:var(--r-md,14px);background:linear-gradient(135deg,var(--u-hero,#6B2737),var(--u-soft,#c98)) ;color:#fff;display:flex;align-items:flex-end;padding:8px;font-size:var(--fs-xs,12px);font-weight:700;text-align:left}
+/* Explorer */
+.xsearch input{border-radius:var(--r-md,14px);padding:12px 14px;margin:4px 0 6px}
+.xscroll{display:flex;gap:var(--sp-2,8px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}.xscroll::-webkit-scrollbar{display:none}
+.xgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2,8px)}
+.xcard{flex:0 0 46%;min-height:108px;border-radius:var(--r-md,14px);background:var(--u-hero,#6B2737);color:#fff;padding:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;text-align:left;scroll-snap-align:start}
+.xcard b{font-size:var(--fs-md,16px);line-height:1.2}.xcard span{font-size:var(--fs-xs,12px);opacity:.85;font-weight:500}
+.xamis{display:block;margin:20px auto 8px;background:none;color:var(--mut);font-weight:600}
+/* Amis */
+.amhead{margin-bottom:var(--sp-2,8px)}.amback{font-size:30px;line-height:1;padding:0 8px 4px 0;color:var(--txt);background:none}
+.amchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}.amchips::-webkit-scrollbar{display:none}.amchips .chip{flex:none}
+.amcard{background:var(--card);border-radius:var(--r-md,14px);padding:12px;margin-bottom:var(--sp-2,8px);box-shadow:var(--elev-1,none)}
+.amph{width:100%;height:140px;object-fit:cover;border-radius:var(--r-sm,10px);margin-bottom:8px;display:block}
+.amtag{background:var(--u-hero,#6B2737);color:#fff;border-radius:var(--r-pill,999px);padding:2px 8px;font-size:11px;font-weight:700;letter-spacing:.04em}
+.amcard .hlink{color:var(--u-hero,var(--acc))}
+.amempty{text-align:center;padding:24px 18px}.amempty-i{font-size:34px;margin-bottom:6px}
+/* sombre : mêmes règles que les tuiles profondes du design system */
+:where(html.dark) .hcal,:where(html.dark) .xcard,:where(html.dark) .hav{background:color-mix(in srgb,var(--u-accent-dk) 24%,var(--d-card,#1b1e23));color:var(--d-txt,#eee)}
+:where(html.dark) .hcal-scan,:where(html.dark) .hcal-next button{color:var(--d-txt,#eee)}
+:where(html.dark) .hring-fg,:where(html.dark) .hbar>i{stroke:var(--u-accent-dk);background:var(--u-accent-dk)}
+:where(html.dark) .hrow{border-left-color:var(--u-accent-dk)}
+:where(html.dark) .hsea button{background:var(--u-action-dk);color:var(--u-on-dk)}
+:where(html.dark) .amtag{background:color-mix(in srgb,var(--u-accent-dk) 26%,var(--d-card,#1b1e23));color:var(--u-accent-dk)}
+:where(html.dark) .hlink,:where(html.dark) .amcard .hlink{color:var(--u-accent-dk)}

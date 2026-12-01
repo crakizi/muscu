@@ -11,7 +11,7 @@ CHROME = os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome",
 SH = f"{D}/shots/design2/"; os.makedirs(SH, exist_ok=True)
 REPORT = os.path.join(D, "..", "docs", "rapport-accessibilite-design.md")
 MUSCU = ["cherry", "ruby", "pome", "graphite", "carbon"]; STYLES = ["a", "b", "c"]; MODES = ["light", "dark"]; COMMUN = ["neutre", "petrole", "contextuel"]
-SCREENS = ["home", "today", "fridge", "workout", "live", "rest", "progress", "profile"]
+SCREENS = ["home", "today", "fridge", "workout", "live", "rest", "progress", "profile", "explore", "amis"]
 
 MEASURE = r"""() => {
   const parse = s => { s = s.trim(); let m;
@@ -37,8 +37,12 @@ MEASURE = r"""() => {
   txt("bouton secondaire", [...document.querySelectorAll("#app button.sec")].find(vis), 4.5);
   txt("puce active", [...document.querySelectorAll("#app .chip.on, #app .wd.on b")].find(vis), 4.5);
   txt("onglet actif (barre du bas)", q("nav.tabs button.on"), 4.5);
-  txt("onglet inactif (barre du bas)", q("nav.tabs button:not(.on):not(.scanbtn)"), 4.5);
-  gfx("bouton Scanner (forme)", q("nav.tabs .scanbtn span"), "backgroundColor", 3);
+  txt("onglet inactif (barre du bas)", q("nav.tabs button:not(.on)"), 4.5);
+  // Accueil du bloc 2 (01/12) : carte des calories, ligne séance, chiffres
+  { const c = q(".hcal"); if (c) { txt("Accueil : kcal restantes", c.querySelector(".hcal-big"), 4.5); txt("Accueil : texte de la carte", c.querySelector(".hcal-sub"), 4.5); gfx("Accueil : bouton scanner (forme)", c.querySelector(".hcal-scan svg path"), "stroke", 3); } }
+  txt("Accueil : bouton Commencer", q(".hsea button"), 4.5); txt("Accueil : ligne secondaire", q(".hrow-s"), 4.5); txt("Accueil : lien Recettes", q(".hfin .hlink"), 4.5);
+  txt("Accueil : chiffre", q(".hnum-v"), 4.5); txt("Accueil : libellé de chiffre", q(".hnum-l"), 4.5);
+  txt("Explorer : carte", q(".xcard b"), 4.5); txt("Amis : étiquette", q(".amtag"), 4.5);
   const hero = q(".ds-hero"); if (hero) { txt("carte principale : texte", hero.querySelector(".big, .b, h2, h3, .dsh-v") || hero, 4.5); txt("carte principale : texte secondaire", hero.querySelector(".mut"), 4.5); }
   txt("minuteur de repos", q(".restbar .restin b"), 4.5);
   document.querySelectorAll(".mrings .dot").forEach((d, i) => gfx("macro " + ["P", "G", "L"][i] + " (pastille)", d, "backgroundColor", 3));

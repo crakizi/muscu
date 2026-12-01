@@ -13,7 +13,7 @@ function scheduleTimer() { clearInterval(window._wt); window._wt = setInterval((
 
 const CHEF_RULES = `Tu es un chef cuisinier pédagogue ET un nutritionniste. Pour chaque recette donne : 1) les ingrédients PESÉS en grammes (poids CRU, en précisant cru/cuit), 2) le matériel (poêle, four, casserole, airfryer…), 3) les étapes numérotées avec durées précises, feu (doux/moyen/vif) ou four (température en °C, chaleur tournante ou statique, préchauffage, position de la grille), 4) les repères de cuisson (température à cœur : poulet 74 °C, porc 63 °C ; couleur, texture), 5) les erreurs à éviter et une astuce de chef, 6) kcal et macros de SA portion. Pas de markdown lourd, français, précis. ${DISH_RULE}`;
 const ACT = {
-  tab: el => { S.tab = el.dataset.v; S.sheet = null; window.scrollTo(0, 0); render(); },
+  tab: el => { S.tab = typeof tabResolve === "function" ? tabResolve(el) : el.dataset.v; S.sheet = null; window.scrollTo(0, 0); render(); },
   closeSheet: () => closeSheet(),
   closeSheetBg: (el, ev) => { if (ev.target === el) closeSheet(); },
   dayNav: el => { S.day = addDays(S.day, +el.dataset.v); if (S.day > maxPlanDay()) S.day = maxPlanDay(); S.aiOut.today = ""; render(); },

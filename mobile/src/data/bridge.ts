@@ -341,6 +341,8 @@ export const INJECT = `(function(){
     var t = e.target && e.target.closest;
     var sc = t && e.target.closest('[data-act=scanHub]');
     if (sc) { e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: 'scanner' }); return; }
+    var ad = t && e.target.closest('[data-act=openAdd][data-home]'); // « ＋ Noter » de l'Accueil (bloc 2) : écran natif « Ajouter »
+    if (ad) { e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: 'ajout', meal: ad.dataset.v || '' }); return; }
     var b = t && e.target.closest('[data-act=tab]');
     if (b) setTimeout(function(){ send({ type: 'tab', v: cur(), nav: navH() }); }, 0); // le web change d'onglet, le natif suit
   }, true);
@@ -401,6 +403,7 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
     setShell({ tab: NATIVE[v] || null, nav }); // toucher un onglet : natif s'il existe, sinon la page web
   }
   else if (m.type === 'open' && m.screen === 'scanner') call<string>('today').then(k => router.push({ pathname: '/scanner', params: { k } })).catch(() => {});
+  else if (m.type === 'open' && m.screen === 'ajout') { const meal = String((m as { meal?: string }).meal || ''); call<string>('today').then(k => router.push({ pathname: '/ajout', params: { k, meal } })).catch(() => {}); }
 }
 
 export function act(k: 'start' | 'log' | 'del' | 'edit' | 'note' | 'done' | 'reopen' | 'finish' | 'cancel' | 'bar', a: Record<string, unknown> = {}) {

@@ -109,7 +109,8 @@ function plateHTML(total, kind = "barre") {
   return `<div class="plates" role="img" aria-label="${say}">${plateSVG(x.out)}<div><b>${what}</b><div class="xs mut">${x.out.length ? "par côté · " : ""}${lab} ${kgFr(bar)} kg</div>${x.rest ? `<div class="xs mut">+ ${kgFr(x.rest * 2)} kg impossible avec ces disques</div>` : ""}</div></div>`;
 }
 // ===================== GLISSER ENTRE LES SECTIONS (comme les onglets de Clash Royale) =====================
-const SWIPE_TABS = ["today", "fridge", "workout", "progress", "coach", "profile"];
+// barre du bloc 2 (01/12) : Accueil · Nutrition (Journal, Cuisine) · Séance · Progrès · Explorer
+const SWIPE_TABS = ["home", "today", "fridge", "workout", "progress", "explore"];
 const SW = { on: false };
 function swipeBlocked(t) {
   if (S.sheet || !SWIPE_TABS.includes(S.tab)) return true;

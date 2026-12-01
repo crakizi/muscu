@@ -1,6 +1,6 @@
 # État du projet — source de vérité
 
-_Mis à jour le 30/11/2026 (bloc Exercices, livraison 1). Chaque session met à jour sa ligne et la date à chaque livraison ; la Coordination met à jour le reste à chaque publication._
+_Mis à jour le 01/12/2026 (bloc 2, livraison A). Chaque session met à jour sa ligne et la date à chaque livraison ; la Coordination met à jour le reste à chaque publication._
 
 ## En ligne (`main`, https://crakizi.github.io/muscu)
 Dernière publication : **30/11/2026, soir** (branche `sec/mobile` : bloc « Exercices » livraisons 4 et 5 ; `main` avant publication : `5311388` ; version `1796075888`). Avant : 30/11 matin (séance améliorée + livraisons 1 à 3b, version `1796063988`). Contenu : V1 à V1.8 + Nutrition lots 1-2, Cuisine lots 1-2, Muscu lot 1 + design system 2 (couleurs par univers, Accueil, barre 5 onglets) + format téléphone sur grand écran (27/11) + 30/11 : série en un geste, variantes et refus, disques, repos par exercice, charge conseillée et reps visées, fiche Exercice / Historique, Progrès à 3 onglets, catalogue de 768 exercices (vignettes hors ligne `exthumbs/`), « Ajouter un exercice », exercice perso, types de mesure et chrono. Détail : `docs/journal.md` et les fiches `docs/domaines/`. + 30/11 soir : « Modifier » la séance en cours (≡ − + OK) et question de fin « Terminer la séance ? » (Terminer et garder / juste aujourd'hui).
@@ -122,6 +122,15 @@ Décidé avec Vuthy le 29-30/11 (spec `docs/superpowers/specs/2026-11-30-bloc-ex
   - une erreur du catalogue ne bloque pas les écrans natifs.
 - **Changement visible** : les exercices perso déjà créés (« Créer et ajouter ») avaient un mouvement deviné d'après leur muscle (souvent un curl). Ils ont maintenant le mannequin immobile, jusqu'à « Ressemble à… » (livraison 3).
 - À la publication : copier aussi `dist/exthumbs/` (873 vignettes) avec `index.html`, `sw.js`, `version.json`.
+
+### Bloc 2 (01/12) — navigation, Accueil, programmes, séance avancée — livraisons A ✅ (non publié), B, C, D en cours
+Demande de Vuthy du 01/12 (message préparé avec le centre de contrôle, maquettes privées) ; « passe tout seul à toutes les étapes », rapport à la fin des 4 livraisons. Plans : `docs/superpowers/plans/2026-12-01-bloc2-*.md`.
+- **Livraison A (barre, Accueil, Amis, Explorer)** — fait sur `sec/mobile` :
+  - barre Accueil · Nutrition · Séance · Progrès · Explorer ; Cuisine dans Nutrition (sélecteur « Journal | Cuisine », dernier côté retenu sur l'appareil) ; Scanner : dans « Ajouter » et dans la carte des calories ;
+  - Accueil « Aujourd'hui » (`accueil.js`) ; Explorer (contenu réel : générateur + tes recettes) ; page Amis (état vide honnête, prête pour `friends.js`) ;
+  - clés internes d'onglet inchangées (`fridge` = Nutrition côté Cuisine) ; aucune clé du Store changée ;
+  - iPhone : Journal natif + « Journal | Cuisine » ; « ＋ Noter » → écran natif « Ajouter » ; Accueil, Explorer, Amis et Cuisine = pages web dans l'app (Accueil natif = étape 4 de la migration) ;
+  - tester au simulateur une version pas publiée : lancer Expo avec `EXPO_PUBLIC_WEB_URL` (adresse locale), sinon l'app lit le site publié.
 
 ### Ce qui manque dans l'écran Séance de l'app iPhone (par rapport à l'app web)
 _Les 7 fonctions sont faites (29/11) ; reps visées, monter / retirer un exercice et la rotation à la main du corps 3D restent dans l'app web._

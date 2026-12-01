@@ -19,7 +19,7 @@ async def main():
         Store.set("notes", {items:[{id:"n1",t:Date.now(),text:"🍽️ Omelette aux épinards | omelette dorée\\nIngrédients :\\n- 3 œufs\\n- 100 g d'épinards\\n- sel, poivre\\nÉtapes\\n1. Bats les œufs.\\nMacros : 320 kcal · P 24 g · G 4 g · L 22 g"}]});
         Store.set("mealplan", {created:Date.now(),days:[{day:"Lundi",meals:[{meal:"Déjeuner",name:"Poulet riz brocoli",kcal:650,p:50,c:80,f:12,ingredients:[{name:"blanc de poulet",g:700},{name:"riz",g:100},{name:"brocoli",g:200}]}]}],shopping:[]});
       }""")
-      await pg.click("nav button[data-v=fridge]"); await pg.wait_for_timeout(500)
+      await pg.click("nav button[data-v=nutrition]"); await pg.click(".nseg [data-v=fridge]"); await pg.wait_for_timeout(500)
       t = await pg.inner_text("#app"); check("à finir vite", "À finir vite" in t and "demain" in t)
       await pg.screenshot(path=f"{D}/shots/cuisine/1-frigo.png")
       # date de péremption via la fiche

@@ -2,6 +2,18 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 01/12/2026 — Bloc 2, livraison A : barre, Accueil « Aujourd'hui », page Amis, Explorer (branche `sec/mobile`, non publié)
+- **Demande de Vuthy** (message du bloc 2, maquettes `accueil-valide` et `accueil-scanner-finir`, décisions du 30/11) ; exécuté sans arrêt entre les livraisons (« passe tout seul à toutes les étapes », 01/12).
+- **Fait (web, et dans l'app iPhone)** :
+  - barre **Accueil · Nutrition · Séance · Progrès · Explorer** ; plus de Scanner au centre ni d'onglet Cuisine ; le point « • » reste sur Séance ;
+  - Nutrition = sélecteur **« Journal | Cuisine »** (la Cuisine entière : Frigo 3D large, Recettes, Plan, Courses, budget) ; il retient le dernier côté ; anciens liens « Cuisine » → côté Cuisine ;
+  - **Accueil « Aujourd'hui »** : carte calories en grand (restantes, anneau, P/G/L, prochain repas + « ＋ Noter », bouton scanner), ligne séance (prochaine dans l'ordre + Commencer / Reprendre / Séance faite ✓ / Repos · prochaine séance demain), « N aliments à finir vite » seulement s'il y en a, 3 chiffres (poids, semaine, records) ; les 4 tuiles disparaissent ;
+  - **Explorer** : recherche, Programmes (« Fait pour moi » = générateur), Recettes (les tiennes, les plus mangées d'abord) ; pas de rangée Diètes (aucune n'existe) ; lien « 👥 Amis › » ;
+  - **page Amis** : état vide honnête tant que les Amis ne sont pas activés ; tout est prêt pour `friends.js` (cartes, filtres, Copier), testé avec de faux amis dans le test seulement ;
+  - iPhone : Journal natif avec la même commande « Journal | Cuisine » ; « ＋ Noter » ouvre l'écran natif « Ajouter » sur le bon repas ; le scanner de la carte ouvre le scanner natif.
+- **Pas fusionné** : `sec/amis` (108 commits de retard, serveur non installé, pas de flux de partages).
+- **Tests** : `testaccueil.py` 77/77 ; scénarios 77/78 (« Copier hier », connu) ; Cuisine 28/28 ; testnut2, saisie, modifier 65, fin 49, catalogue 30, perso 44, ajout 36, sw 6 OK ; `testhistorique` « › bloqué au mois en cours » échoue aussi sur `main` (le 1er du mois) ; iPhone tsc / eslint propres, 192/192 ; simulateur sur la version locale (`EXPO_PUBLIC_WEB_URL`) avec les données d'exemple.
+
 ## 30/11/2026 (soir) — Publication : bloc « Exercices » livraisons 4 et 5, branche `sec/mobile`
 - **Accord de Vuthy** : « Oui, publie » (30/11, soir), après les captures `mobile/shots/20-modifier-seance*.png` et `21-question-fin*.png`.
 - **`main` avant publication** : `5311388` (pour revenir en arrière). Fusion : `integ-2026-11-30-soir` = `origin/main` + `sec/mobile` (14 commits, avance rapide, sans conflit). Publication : `fb6f53b`, version `1796075888`.
