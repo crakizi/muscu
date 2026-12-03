@@ -60,14 +60,47 @@ export function setScore(s: MSet, mt: Mt, bw: number) {
   if (mt === 'assist') return e1rm(Math.max(0, b - w), r);
   return e1rm(w, r);
 }
-// « Nouveau record » pendant la séance : même règle que les records de Progrès et de l'Accueil (relecture du bloc 3, 03/12) :
-// strictement mieux que les séances d'avant ET que les séries déjà notées dans cette séance (un seul message par record ;
-// une égalité, même à un arrondi près, ne compte pas), jamais la 1re fois (best = null : aucune séance d'avant),
-// échauffement compté seulement avec le réglage « Échauffement dans les stats » (wuStats).
-export function isNewRecord(v: MSet, wu: boolean, ex: { best: number | null; sets: MSet[]; wuStats?: boolean }, mt: Mt, bw: number) {
-  if (ex.best == null || (wu && !ex.wuStats)) return false;
-  const prior = Math.max(ex.best, ...ex.sets.filter(s => ex.wuStats || !s.wu).map(s => setScore(s, mt, bw)));
-  return setScore(v, mt, bw) > prior + 1e-9;
+// Records (bloc 3, maquette corrigée du 03/12 au soir, choix de Vuthy) : un record = une vraie série qui bat TOUTES les séries
+// d'avant, avec son type écrit en clair (plus de « 1RM » trompeur : le 1RM estimé reste pour les courbes) :
+//  · charge max : plus lourd (poids × reps, lesté ; > 0 kg) ; fait en 1 rep : « 1 rep (vrai 1RM) » ;
+//  · moins d'aide (assisté ; « sans aide » à 0) ;
+//  · reps max : le plus de reps en une série, toutes charges confondues (comme Liftoff et Caliber) ;
+//  · volume max (série) : le plus de kg × reps en une série (poids × reps) ;
+//  · durée max, distance max (il faut une durée / une distance avant : pas d'anciennes séries poids × reps).
+// Jamais la 1re fois (prior = null), égalité exclue. Une série qui bat plusieurs records : le 1er de la liste ci-dessus.
+// prior = les maxima des séries d'avant (recordPrior), passe tel quel par le pont iPhone (JSON : « aucune aide » = null).
+export type RecKind = 'charge' | 'one' | 'aid' | 'reps' | 'volume' | 'time' | 'dist';
+export type Prior = { nR: number; maxW: number; maxR: number; maxVol: number; minAid: number | null; maxSec: number; maxKm: number };
+export const REC_LABELS: Record<RecKind, string> = { charge: 'charge max', one: '1 rep (vrai 1RM)', aid: "moins d'aide", reps: 'reps max', volume: 'volume max (série)', time: 'durée max', dist: 'distance max' };
+export function recordPrior(sets: MSet[], base?: Prior | null): Prior {
+  const p: Prior = base ? { ...base } : { nR: 0, maxW: 0, maxR: 0, maxVol: 0, minAid: null, maxSec: 0, maxKm: 0 };
+  (sets || []).forEach(s => {
+    const w = n(s.w), r = n(s.r);
+    if (r > 0) { p.nR++; p.maxW = Math.max(p.maxW, w); p.maxR = Math.max(p.maxR, r); p.maxVol = Math.max(p.maxVol, w * r); p.minAid = p.minAid == null ? w : Math.min(p.minAid, w); }
+    p.maxSec = Math.max(p.maxSec, n(s.sec)); p.maxKm = Math.max(p.maxKm, n(s.km));
+  });
+  return p;
+}
+// tous les records battus par une série, dans l'ordre de la liste
+export function recordKinds(s: MSet, p: Prior | null | undefined, mt: Mt): RecKind[] {
+  const out: RecKind[] = [], E = 1e-9, w = n(s.w), r = n(s.r);
+  if (!p) return out;
+  if (mt === 'time') return n(s.sec) > 0 && p.maxSec > 0 && n(s.sec) > p.maxSec + E ? ['time'] : out;
+  if (mt === 'dist') return n(s.km) > 0 && p.maxKm > 0 && n(s.km) > p.maxKm + E ? ['dist'] : out;
+  if (!(r > 0) || !(p.nR > 0)) return out;
+  if ((mt === 'wr' || mt === 'lest') && w > 0 && w > p.maxW + E) out.push(mt === 'wr' && r === 1 ? 'one' : 'charge');
+  if (mt === 'assist' && p.minAid != null && w < p.minAid - E) out.push('aid');
+  if (r > p.maxR) out.push('reps');
+  if (mt === 'wr' && w > 0 && w * r > p.maxVol + E) out.push('volume');
+  return out;
+}
+export const recordKind = (s: MSet, p: Prior | null | undefined, mt: Mt): RecKind | null => recordKinds(s, p, mt)[0] || null;
+export const recordLabel = (k: RecKind, s?: MSet): string => (k === 'aid' && !(n(s && s.w) > 0) ? 'sans aide' : REC_LABELS[k] || 'record');
+// message « 🏆 Nouveau record : … ! » de la séance : séries d'avant (prior du pont ; null = 1re fois) + séries déjà notées dans
+// la carte (un seul message par record), échauffement seulement avec « Échauffement dans les stats » (comme Progrès)
+export function liveRecordKind(v: MSet, wu: boolean, ex: { prior?: Prior | null; sets: MSet[]; wuStats?: boolean }, mt: Mt): RecKind | null {
+  if (!ex.prior || (wu && !ex.wuStats)) return null;
+  return recordKind(v, recordPrior(ex.sets.filter(s => ex.wuStats || !s.wu), ex.prior), mt);
 }
 // ▲ ＝ ▼ d'une série par rapport à la même série la dernière fois
 export function setCmp(cur: MSet, prev: MSet | null | undefined, mt: Mt, bw: number): 1 | 0 | -1 | null {

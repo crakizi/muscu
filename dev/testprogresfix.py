@@ -27,8 +27,10 @@ def source_part(): # iPhone : l'écran Séance natif suit la même règle pour �
   B = open(os.path.join(D, "..", "mobile", "src", "data", "bridge.ts"), encoding="utf-8").read()
   C = open(os.path.join(D, "..", "mobile", "src", "screens", "seance", "exercise-card.tsx"), encoding="utf-8").read()
   check("iPhone : record de la séance calculé avec les séries des records (échauffement selon le réglage)", "exerciseHistory(e.id, lw._id, undefined, true)" in B and "typeof statSets === 'function'" in B)
-  check("iPhone : « Nouveau record » = règle de Progrès (isNewRecord : égalité exclue, séries de la séance comprises, échauffement selon le réglage)", "isNewRecord(v, wu, ex, mt, ex.bw)" in C)
-  check("iPhone : pas de séance d'avant → best null (jamais de record la 1re fois), et le réglage « Échauffement dans les stats » transmis", "best: best" in B and "prevH" in B and ": null" in B[B.find("prevH"):B.find("prevH") + 900] and "wuStats:" in B)
+  I = open(os.path.join(D, "..", "mobile", "src", "screens", "seance", "index.tsx"), encoding="utf-8").read()
+  check("iPhone : « Nouveau record » = règle de Progrès (liveRecordKind : égalité exclue, séries de la séance comprises, échauffement selon le réglage ; cas communs testés dans measure.test.ts)", "liveRecordKind(v, wu, ex, mt)" in C and "recordLabel(rk, v)" in C)
+  check("iPhone : pas de séance d'avant → prior null (jamais de record la 1re fois) ; maxima d'avant par recPrior (record-inject.ts, testé) ; réglage « Échauffement dans les stats » transmis", "var prior = null" in B and "prior = recPrior(pool)" in B and "prior: prior" in B and "wuStats:" in B)
+  check("iPhone : le message dit le record battu (« 🏆 Nouveau record : charge max ! »)", "setRecord(`🏆 Nouveau record : ${lab} !`)" in I)
 
 async def main():
   source_part()
@@ -62,10 +64,20 @@ async def main():
             if (!el) {{ el = document.createElement('input'); el.dataset.input = 'draft'; el.dataset.i = '0'; el.dataset.k = k; el.type = 'hidden'; document.body.appendChild(el); }} el.value = val; }};
           put('w', '{w}'); put('r', '{r}'); try {{ ACT.logSet({{ dataset: {{ i: '0' }} }}); }} finally {{ window.toast = old; }}
           return [window.__toasts, liveWorkout().ex[0].sets.length]; }})()""")
+      # maquette corrigée du 03/12 au soir : le message suit les nouveaux records (choix de Vuthy) et dit lequel
+      rec = lambda t: [m for m in t[0] if "record" in m] if isinstance(t, list) else t
       t = await log_live([[70, 10]], 80, 5)
-      check("toast : 80×5 après 70×10 (même 1RM estimé) → pas de « Nouveau record »", isinstance(t, list) and t[1] == 1 and not any("record" in m for m in t[0]), t)
+      check("toast : 80×5 après 70×10 → « 🏆 Nouveau record : charge max ! » (plus lourd, même 1RM estimé)", isinstance(t, list) and t[1] == 1 and rec(t) == ["🏆 Nouveau record : charge max !"], t)
       t = await log_live([[70, 10]], 82.5, 5)
-      check("toast : 82,5×5 après 70×10 → « Nouveau record »", isinstance(t, list) and any("record" in m for m in t[0]), t)
+      check("toast : 82,5×5 après 70×10 → « Nouveau record : charge max »", rec(t) == ["🏆 Nouveau record : charge max !"], t)
+      t = await log_live([[70, 10]], 60, 12)
+      check("toast : 60×12 après 70×10 → « Nouveau record : reps max » (toutes charges confondues)", rec(t) == ["🏆 Nouveau record : reps max !"], t)
+      t = await log_live([[70, 10], [60, 12]], 70, 11)
+      check("toast : 70×11 après 70×10 et 60×12 → « Nouveau record : volume max (série) »", rec(t) == ["🏆 Nouveau record : volume max (série) !"], t)
+      t = await log_live([[100, 5]], 110, 1)
+      check("toast : 110×1 après 100×5 → « Nouveau record : 1 rep (vrai 1RM) »", rec(t) == ["🏆 Nouveau record : 1 rep (vrai 1RM) !"], t)
+      t = await log_live([[70, 10]], 70, 9)
+      check("toast : 70×9 après 70×10 → pas de record", isinstance(t, list) and t[1] == 1 and rec(t) == [], t)
       t = await log_live([[100, 5, True], [90, 5]], 95, 5, True)
       check("toast avec « Échauffement dans les stats » : 95×5 après un échauffement à 100×5 → pas de record", isinstance(t, list) and t[1] == 1 and not any("record" in m for m in t[0]), t)
       await J("Store.set('profile', Object.assign({}, Store.get('profile', {}) || {}, { wuStats: false }))")

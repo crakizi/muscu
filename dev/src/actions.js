@@ -134,17 +134,18 @@ const ACT = {
       S.editSet = null; updW(w => Object.assign(w.ex[i].sets[j], v, { rir: d.wu || mt === "time" || mt === "dist" ? null : d.rir ?? null })); toast("Série corrigée"); return; }
     const dr = S.draft[i] || (S.draft[i] = {});
     Object.assign(dr, { w: v.w, sec: v.sec ?? dr.sec, km: v.km ?? dr.km, min: v.km != null ? (v.sec ? r1(v.sec / 60) : dr.min) : dr.min });
-    dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; if (!(typeof ssSkipRest === "function" && ssSkipRest(w0, i, !!dr.wu))) restStart(w0.ex[i].id, !!dr.wu); // superset : repos après le dernier (bloc 2)
+    dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; const ssSkip = typeof ssSkipRest === "function" && ssSkipRest(w0, i, !!dr.wu); if (!ssSkip) restStart(w0.ex[i].id, !!dr.wu); // superset : repos après le dernier (bloc 2)
     updW(w => w.ex[i].sets.push(Object.assign(v, { rir: dr.wu || mt === "time" || mt === "dist" ? null : rirDone ?? null, wu: !!dr.wu, t: Date.now() })));
     const wasWu = !!dr.wu; if (dr.wu) dr.wu = false;
-    // même règle que les records 1RM (« top ») de Progrès (contre-vérification du 03/12) : mieux que les séances d'avant ET que les séries
-    // déjà notées aujourd'hui (un seul message par record), égalité exclue, jamais la 1re fois, échauffement selon le réglage (statSets).
-    // Les records CHARGE et REPS de l'écran Records (livraison B) n'ont pas de message : à valider par Vuthy (ETAT, Décision 11).
-    const lw = liveWorkout(), id = lw.ex[i].id, bw = bwNow(), cnt = e => typeof statSets === "function" ? statSets(e) : workSets(e);
+    // même règle que les records de Progrès (maquette corrigée du 03/12 au soir, choix de Vuthy : le message suit les nouveaux
+    // records et dit lequel, « 🏆 Nouveau record : charge max ! ») : mieux que les séances d'avant ET que les séries déjà notées
+    // aujourd'hui (un seul message par record), égalité exclue, jamais la 1re fois, échauffement selon le réglage (statSets).
+    const lw = liveWorkout(), id = lw.ex[i].id, cnt = e => typeof statSets === "function" ? statSets(e) : workSets(e);
     const h = exerciseHistory(id, lw._id, undefined, true).filter(x => x.sets.length);
     const today = lw.ex.flatMap((e, k) => e.id !== id ? [] : cnt(k === i ? Object.assign({}, e, { sets: (e.sets || []).slice(0, -1) }) : e));
-    const best = Math.max(...h.flatMap(x => x.sets).concat(today).map(s => setScore(s, mt, bw)));
-    if (h.length && (!wasWu || !!profile().wuStats) && setScore(v, mt, bw) > best + 1e-9) toast(mt === "wr" ? "🏆 Nouveau record (1RM estimé) !" : "🏆 Nouveau record !");
+    const kind = h.length && (!wasWu || !!profile().wuStats) ? recordKind(v, recordPrior(h.flatMap(x => x.sets).concat(today)), mt) : null;
+    // superset : le message « enchaîne … » vient d'être affiché ; on garde les deux dans un seul message (un toast remplace l'autre)
+    if (kind) { const ss = ssSkip ? ($(".toast")?.textContent || "") : ""; toast(`🏆 Nouveau record : ${recordLabel(kind, v)} !${ss ? ` · ${ss}` : ""}`); }
   },
   // chrono de la carte (durée) : ▶ lance, « Arrêter et noter » enregistre le temps, « Annuler » n'enregistre rien
   chronoGo: el => { const i = +el.dataset.i, w = liveWorkout(); if (!w) return; const goal = Math.round(parseFloat($(`input[data-input=draft][data-i="${i}"][data-k="sec"]`)?.value)) || 0;

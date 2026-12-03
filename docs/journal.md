@@ -2,6 +2,19 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 03/12/2026 (soir) — Bloc 3 : correction des records dans les livraisons A et B (branche `sec/mobile`, non publié)
+- **Demande de Vuthy** : « la partie "Correction du 03/12 au soir" sur les records s'applique aussi aux livraisons A et B déjà faites. Corrige-les avant de passer à C ». Source : maquette corrigée `maquette-progres-finale-v2.png` et `stats-records-comparatif.md` (privés). Ses réponses : « d'après la maquette » ; **reps max = le plus de reps en une série, toutes charges confondues** ; le message de séance **suit les nouveaux records** (web et iPhone).
+- **Fait** :
+  - un record = **une vraie série** (« 120 kg × 6 ») avec son type **écrit en clair** sous le nom : charge max, 1 rep (vrai 1RM), moins d'aide / sans aide, reps max, volume max (série), durée max, distance max ; plus de pastille 1RM / CHARGE / REPS ni de légende ;
+  - Records récents : « charge max · nouveau » / « · il y a N j » ; ligne d'un ami « Karim · Squat » / « charge max · ami » ; Mes exercices : « · 1RM estimé (calculé) » ; écran Records : date seulement dans les groupes de mois (« charge max · 18 nov. ») ;
+  - Amis (toujours caché) : « Squat · hier » + la série ; classement avec la bascule **Charge max | 1RM estimé** ; « Change d'exercice ▾ · seulement les amis qui partagent (privé par défaut) » dans la carte ; partage proposé avec le type (`docs/domaines/amis.md` §10) ;
+  - règles **communes web / iPhone** (`recordPrior`, `recordKinds`, `recordLabel` dans `measure.js` et `measure.ts`, 19 cas communs) ; message « 🏆 Nouveau record : charge max ! » (ou reps max, volume max (série)…) sur le web et dans l'écran Séance de l'iPhone (le pont envoie les meilleurs d'avant, calculés par une copie testée).
+- **Rien de perdu** : aucune clé du Store créée, renommée ou supprimée ; tout est recalculé depuis les séances ; le 1RM estimé reste pour les courbes, Mes exercices, l'ancienne liste repliée et le classement.
+- **Tests** : `testrecords` 63/63 (réécrit pour les types), `testprogres` 54/54, `testprogresfix` 35/35 (messages exacts), `testmesure` 150/150, iPhone `measure.test.ts` 94/94 et `record-inject.test.ts` 19/19 ; batterie complète (voir le rapport).
+- **Problème rencontré** : avec les nouveaux types, le message « 🏆 Nouveau record » vient plus souvent et **remplaçait** le message « Superset : enchaîne … » sur le web (un message chasse l'autre ; vu par `testseance2.py`). Corrigé : les deux dans un seul message (« 🏆 Nouveau record : reps max ! · Superset : enchaîne … ») ; l'iPhone n'a pas ce message de superset (pas de conflit).
+- **iPhone (simulateur, version locale)** : Records récents, écran Records, ancienne liste et message « 🏆 Nouveau record : volume max (série) ! » (105 × 8 au squat). Captures `dev/shots/progres/`, planches `docs/rapports/bloc3-B-*.png`.
+- **À valider par Vuthy** : voir `docs/ETAT.md` (ordre des types, « sans aide », durée / distance, classement).
+
 ## 03/12/2026 — Bloc 3, livraison B : écran Records (branche `sec/mobile`, non publié)
 - **Demande de Vuthy** : « Oui, livraison B » (maquette écrans 3 et 4). Ses réponses avant le plan : **une ligne par record** (2 records le même jour sur le même exercice = 2 lignes ; une même série qui bat plusieurs records = 1 ligne) ; l'ancienne liste « meilleure série par exercice » **repliée en bas de « Moi »**. Plan : `docs/superpowers/plans/2026-12-03-bloc3-livraison-B.md`.
 - **Fait** (`dev/src/progres.js`, ouvert par « Tous les records › ») :

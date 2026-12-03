@@ -171,7 +171,7 @@ function exHistInfo(exId, excludeId) {
     pts: h.slice().reverse().map(x => ({ date: x.date, rm: Math.max(...x.sets.map(sc)) })) };
 }
 // records battus par séance (badge « N records » des séances, tuile Records de l'Accueil). Bloc 3, livraison B (03/12) :
-// mêmes lignes que l'écran Records (recordLog, progres.js : 1RM, CHARGE, REPS ; une ligne par record) ; la 1re fois ne compte pas
+// mêmes lignes que l'écran Records (recordLog, progres.js : charge max, reps max, volume max… ; une ligne par record) ; la 1re fois ne compte pas
 function workoutRecords() {
   const done = workouts().filter(w => !w.live), out = {};
   done.forEach(w => { out[w._id] = 0; });

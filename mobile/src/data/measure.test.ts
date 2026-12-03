@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { curveLabel, isNewRecord, draftM, fmtSec, fmtSet, fmtShort, isWorkSet, type Mt, type MSet, recordNote, scoreUnit, setCmp, setScore, sugM, sugPillM, volLabel, volM } from './measure.ts';
+import { curveLabel, liveRecordKind, recordKind, recordLabel, recordPrior, draftM, fmtSec, fmtSet, fmtShort, isWorkSet, type Mt, type MSet, recordNote, scoreUnit, setCmp, setScore, sugM, sugPillM, volLabel, volM } from './measure.ts';
 
 type Case = { mt: Mt; s: MSet };
 const C = JSON.parse(readFileSync(new URL('./measure.cases.json', import.meta.url), 'utf8')) as {
@@ -17,6 +17,7 @@ const C = JSON.parse(readFileSync(new URL('./measure.cases.json', import.meta.ur
   work: { why: string; s: MSet; ok: boolean }[];
   vol: { mt: Mt; sets: MSet[]; v: number }[];
   sug: { why: string; mt: Mt; last: MSet[] | null; rr: [number, number]; inc: number; kind: string; up: boolean; goal: string; w: number | null; sec: number | null; km: number | null }[];
+  rec: { why: string; mt: Mt; prior: MSet[] | null; s: MSet; kind: string | null; label: string | null }[];
 };
 
 test('durées : 45 s, 1:30, 1:02:05', () => { for (const [v, s] of C.dur) assert.equal(fmtSec(v), s, String(v)); });
@@ -65,29 +66,34 @@ test('pré-remplissage reps seules au-dessus de la fourchette : +1 rep, pas 6', 
   assert.equal(draftM('r', [], [{ w: 0, r: 5 }], [6, 8], 2.5).r, 6);
 });
 
-// relecture du bloc 3 (03/12) : le message « Nouveau record » suit la règle des records de Progrès (égalité exclue,
-// séries déjà notées dans la séance comprises, jamais la 1re fois, échauffement selon le réglage « Échauffement dans les stats »)
-test('isNewRecord : strictement mieux que les séances d’avant (arrondis compris), jamais la 1re fois', () => {
-  const bw = 80, ex = (best: number | null, sets: MSet[] = [], wuStats = false) => ({ best, sets, wuStats });
-  const b = setScore({ w: 70, r: 10 }, 'wr', bw);
-  assert.equal(isNewRecord({ w: 80, r: 5 }, false, ex(b), 'wr', bw), false); // même 1RM estimé (93,3), à 1e-14 près
-  assert.equal(isNewRecord({ w: 82.5, r: 5 }, false, ex(b), 'wr', bw), true);
-  assert.equal(isNewRecord({ w: 100, r: 5 }, false, ex(null), 'wr', bw), false); // pas de séance d'avant : pas de record
-  assert.equal(isNewRecord({ w: 10, r: 5 }, false, ex(0), 'wr', bw), true); // avant : 0 kg seulement (score 0) → record, comme Progrès
+// Records (bloc 3, maquette corrigée du 03/12 au soir) : charge max, reps max (toutes charges confondues), volume max (série),
+// 1 rep (vrai 1RM), moins d'aide, durée max, distance max ; mêmes cas que l'app web (testmesure.py)
+for (const c of C.rec) test(`record : ${c.why}`, () => {
+  const k = recordKind(c.s, c.prior ? recordPrior(c.prior) : null, c.mt);
+  assert.equal(k, c.kind); assert.equal(k ? recordLabel(k, c.s) : null, c.label);
 });
-test('isNewRecord : les séries déjà notées dans la séance comptent (un seul message par record)', () => {
-  const bw = 80, best = setScore({ w: 100, r: 5 }, 'wr', bw);
-  const today = [{ w: 105, r: 5 }];
-  assert.equal(isNewRecord({ w: 105, r: 5 }, false, { best, sets: today }, 'wr', bw), false); // égale la série d'avant de la séance
-  assert.equal(isNewRecord({ w: 102.5, r: 5 }, false, { best, sets: today }, 'wr', bw), false);
-  assert.equal(isNewRecord({ w: 110, r: 5 }, false, { best, sets: today }, 'wr', bw), true);
+// le message « Nouveau record » de la séance : séries d'avant (prior, null = 1re fois) + séries déjà notées dans la carte
+// (un seul message par record), échauffement selon le réglage « Échauffement dans les stats »
+test('liveRecordKind : les séries déjà notées dans la séance comptent (un seul message par record)', () => {
+  const prior = recordPrior([{ w: 100, r: 5 }]), today = [{ w: 105, r: 5 }];
+  assert.equal(liveRecordKind({ w: 105, r: 5 }, false, { prior, sets: [] }, 'wr'), 'charge');
+  assert.equal(liveRecordKind({ w: 105, r: 5 }, false, { prior, sets: today }, 'wr'), null); // égale la série d'avant de la séance
+  assert.equal(liveRecordKind({ w: 102.5, r: 5 }, false, { prior, sets: today }, 'wr'), null);
+  assert.equal(liveRecordKind({ w: 110, r: 5 }, false, { prior, sets: today }, 'wr'), 'charge');
+  assert.equal(liveRecordKind({ w: 100, r: 5 }, false, { prior: null, sets: [] }, 'wr'), null); // 1re fois
   // un échauffement de la séance ne compte pas, sauf avec le réglage
   const wu = [{ w: 120, r: 5, wu: true }];
-  assert.equal(isNewRecord({ w: 110, r: 5 }, false, { best, sets: wu }, 'wr', bw), true);
-  assert.equal(isNewRecord({ w: 110, r: 5 }, false, { best, sets: wu, wuStats: true }, 'wr', bw), false);
+  assert.equal(liveRecordKind({ w: 110, r: 5 }, false, { prior, sets: wu }, 'wr'), 'charge');
+  assert.equal(liveRecordKind({ w: 110, r: 5 }, false, { prior, sets: wu, wuStats: true }, 'wr'), null);
 });
-test('isNewRecord : échauffement = record seulement avec « Échauffement dans les stats »', () => {
-  const bw = 80, best = setScore({ w: 100, r: 5 }, 'wr', bw);
-  assert.equal(isNewRecord({ w: 120, r: 5 }, true, { best, sets: [] }, 'wr', bw), false);
-  assert.equal(isNewRecord({ w: 120, r: 5 }, true, { best, sets: [], wuStats: true }, 'wr', bw), true);
+test('liveRecordKind : échauffement = record seulement avec « Échauffement dans les stats »', () => {
+  const prior = recordPrior([{ w: 100, r: 5 }]);
+  assert.equal(liveRecordKind({ w: 120, r: 5 }, true, { prior, sets: [] }, 'wr'), null);
+  assert.equal(liveRecordKind({ w: 120, r: 5 }, true, { prior, sets: [], wuStats: true }, 'wr'), 'charge');
+});
+test('recordPrior : passe par JSON (pont avec l’app web) sans perdre « aucune aide »', () => {
+  const p = JSON.parse(JSON.stringify(recordPrior([{ w: 20, r: 8 }])));
+  assert.equal(recordKind({ w: 15, r: 8 }, p, 'assist'), 'aid');
+  const none = JSON.parse(JSON.stringify(recordPrior([{ w: 0, r: 0, sec: 30 }])));
+  assert.equal(recordKind({ w: 10, r: 5 }, none, 'assist'), null); // aucune série avec des reps avant : pas de record
 });

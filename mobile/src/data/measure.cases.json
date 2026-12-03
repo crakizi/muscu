@@ -1,5 +1,5 @@
 {
-  "_": "Cas communs au module de mesure iPhone (src/data/measure.ts) et web (dev/src/measure.js). Livraison 3b du bloc Exercices, 30/11. bw = poids du corps.",
+  "_": "Cas communs au module de mesure iPhone (src/data/measure.ts) et web (dev/src/measure.js). Livraison 3b du bloc Exercices, 30/11. bw = poids du corps. Records (bloc 3, maquette corrigée du 03/12 au soir) : rec = séries d'avant (null = 1re fois), la série, le type battu.",
   "bw": 80,
   "dur": [
     [
@@ -1016,6 +1016,320 @@
       "w": null,
       "sec": null,
       "km": null
+    }
+  ],
+  "rec": [
+    {
+      "why": "poids × reps : plus lourd = charge max",
+      "mt": "wr",
+      "prior": [
+        {
+          "w": 80,
+          "r": 8
+        }
+      ],
+      "s": {
+        "w": 82.5,
+        "r": 6
+      },
+      "kind": "charge",
+      "label": "charge max"
+    },
+    {
+      "why": "poids × reps : la même série = pas de record (égalité)",
+      "mt": "wr",
+      "prior": [
+        {
+          "w": 80,
+          "r": 8
+        }
+      ],
+      "s": {
+        "w": 80,
+        "r": 8
+      },
+      "kind": null,
+      "label": null
+    },
+    {
+      "why": "poids × reps : plus de reps, toutes charges confondues = reps max",
+      "mt": "wr",
+      "prior": [
+        {
+          "w": 80,
+          "r": 8
+        }
+      ],
+      "s": {
+        "w": 70,
+        "r": 10
+      },
+      "kind": "reps",
+      "label": "reps max"
+    },
+    {
+      "why": "poids × reps : ni plus lourd ni plus de reps, mais plus de kg × reps = volume max (série)",
+      "mt": "wr",
+      "prior": [
+        {
+          "w": 80,
+          "r": 8
+        },
+        {
+          "w": 60,
+          "r": 12
+        }
+      ],
+      "s": {
+        "w": 80,
+        "r": 10
+      },
+      "kind": "volume",
+      "label": "volume max (série)"
+    },
+    {
+      "why": "poids × reps : plus lourd en 1 rep = 1 rep (vrai 1RM)",
+      "mt": "wr",
+      "prior": [
+        {
+          "w": 100,
+          "r": 5
+        }
+      ],
+      "s": {
+        "w": 110,
+        "r": 1
+      },
+      "kind": "one",
+      "label": "1 rep (vrai 1RM)"
+    },
+    {
+      "why": "1re fois sur l'exercice = jamais de record",
+      "mt": "wr",
+      "prior": null,
+      "s": {
+        "w": 100,
+        "r": 5
+      },
+      "kind": null,
+      "label": null
+    },
+    {
+      "why": "avant : 0 kg seulement, puis 10 kg = charge max",
+      "mt": "wr",
+      "prior": [
+        {
+          "w": 0,
+          "r": 10
+        }
+      ],
+      "s": {
+        "w": 10,
+        "r": 5
+      },
+      "kind": "charge",
+      "label": "charge max"
+    },
+    {
+      "why": "poids × reps à 0 kg : plus de reps = reps max",
+      "mt": "wr",
+      "prior": [
+        {
+          "w": 80,
+          "r": 8
+        }
+      ],
+      "s": {
+        "w": 0,
+        "r": 12
+      },
+      "kind": "reps",
+      "label": "reps max"
+    },
+    {
+      "why": "lesté : plus de lest = charge max",
+      "mt": "lest",
+      "prior": [
+        {
+          "w": 10,
+          "r": 6
+        }
+      ],
+      "s": {
+        "w": 12.5,
+        "r": 6
+      },
+      "kind": "charge",
+      "label": "charge max"
+    },
+    {
+      "why": "lesté : sans lest mais plus de reps = reps max",
+      "mt": "lest",
+      "prior": [
+        {
+          "w": 10,
+          "r": 6
+        }
+      ],
+      "s": {
+        "w": 0,
+        "r": 7
+      },
+      "kind": "reps",
+      "label": "reps max"
+    },
+    {
+      "why": "assisté : moins d'aide = moins d'aide",
+      "mt": "assist",
+      "prior": [
+        {
+          "w": 20,
+          "r": 8
+        }
+      ],
+      "s": {
+        "w": 15,
+        "r": 8
+      },
+      "kind": "aid",
+      "label": "moins d'aide"
+    },
+    {
+      "why": "assisté : plus d'aide du tout = sans aide",
+      "mt": "assist",
+      "prior": [
+        {
+          "w": 20,
+          "r": 8
+        }
+      ],
+      "s": {
+        "w": 0,
+        "r": 5
+      },
+      "kind": "aid",
+      "label": "sans aide"
+    },
+    {
+      "why": "assisté : plus de reps avec plus d'aide = reps max",
+      "mt": "assist",
+      "prior": [
+        {
+          "w": 20,
+          "r": 8
+        }
+      ],
+      "s": {
+        "w": 25,
+        "r": 10
+      },
+      "kind": "reps",
+      "label": "reps max"
+    },
+    {
+      "why": "assisté : plus d'aide, mêmes reps = pas de record",
+      "mt": "assist",
+      "prior": [
+        {
+          "w": 20,
+          "r": 8
+        }
+      ],
+      "s": {
+        "w": 25,
+        "r": 8
+      },
+      "kind": null,
+      "label": null
+    },
+    {
+      "why": "reps seules : plus de reps = reps max",
+      "mt": "r",
+      "prior": [
+        {
+          "w": 0,
+          "r": 15
+        }
+      ],
+      "s": {
+        "w": 0,
+        "r": 16
+      },
+      "kind": "reps",
+      "label": "reps max"
+    },
+    {
+      "why": "durée : plus long = durée max",
+      "mt": "time",
+      "prior": [
+        {
+          "w": 0,
+          "r": 0,
+          "sec": 60
+        }
+      ],
+      "s": {
+        "w": 0,
+        "r": 0,
+        "sec": 75
+      },
+      "kind": "time",
+      "label": "durée max"
+    },
+    {
+      "why": "durée : 1re durée après d'anciennes séries poids × reps = pas de record",
+      "mt": "time",
+      "prior": [
+        {
+          "w": 60,
+          "r": 8
+        }
+      ],
+      "s": {
+        "w": 0,
+        "r": 0,
+        "sec": 45
+      },
+      "kind": null,
+      "label": null
+    },
+    {
+      "why": "distance : plus loin = distance max",
+      "mt": "dist",
+      "prior": [
+        {
+          "w": 0,
+          "r": 0,
+          "km": 5
+        }
+      ],
+      "s": {
+        "w": 0,
+        "r": 0,
+        "km": 6
+      },
+      "kind": "dist",
+      "label": "distance max"
+    },
+    {
+      "why": "distance : même distance plus vite = pas un record de distance",
+      "mt": "dist",
+      "prior": [
+        {
+          "w": 0,
+          "r": 0,
+          "km": 5,
+          "sec": 1500
+        }
+      ],
+      "s": {
+        "w": 0,
+        "r": 0,
+        "km": 5,
+        "sec": 1400
+      },
+      "kind": null,
+      "label": null
     }
   ]
 }

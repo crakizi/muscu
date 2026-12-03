@@ -81,8 +81,15 @@ Retiré ou replié (lot 1) :
   - `workoutRecords` (core.js) compte ces lignes. Le badge des séances et la tuile Records de l'Accueil ont donc le même nombre que l'écran.
   - L'ancienne liste « meilleure série par exercice » est repliée en bas de « Moi » (`S.pgOld`).
   - Onglet Amis : `friendRecords`, `friendRanking`, caché par la règle 3 (proposition SQL dans `docs/domaines/amis.md` §10).
-  - Le toast « 🏆 Nouveau record » en séance reste sur le type `top` seulement.
   - Exercices des amis inconnus ici (exercice perso, variante) : nom = `title` du partage (`pgFrExName`), type = `payload.mt`.
   - Test : `dev/testrecords.py` (55 vérifications).
+- **Correction du 03/12 au soir (remplace les pastilles 1RM / CHARGE / REPS de B)** — maquette `maquette-progres-finale-v2.png` (privée) ; réponses de Vuthy : d'après la maquette, reps max = le plus de reps en une série toutes charges confondues, le message de séance suit les nouveaux records.
+  - Règles **communes web / iPhone** : `recordPrior(sets, base)` (meilleurs d'avant : `nR`, `maxW`, `maxR`, `maxVol`, `minAid` (null si aucune), `maxSec`, `maxKm`), `recordKinds(set, prior, mt)` (tous les types battus, dans l'ordre), `recordKind` (le 1er), `recordLabel(kind, set)` (texte en clair) — dans `dev/src/measure.js` et `mobile/src/data/measure.ts`, testés par les mêmes cas « rec » de `mobile/src/data/measure.cases.json` (`dev/testmesure.py` et `measure.test.ts`).
+  - Types : `charge` « charge max » (wr, lest ; plus lourd qu'avant), `one` « 1 rep (vrai 1RM) » (charge max en 1 rep, wr), `aid` « moins d'aide » / « sans aide » (assist), `reps` « reps max » (toutes charges), `volume` « volume max (série) » (wr, kg × reps), `time` « durée max », `dist` « distance max ». Jamais la 1re fois ; égalité exclue ; durée / distance seulement s'il y en avait déjà une avant.
+  - `recordLog` : par exercice et par séance, la meilleure série de chaque type, comparée aux séances d'avant seulement ; une ligne par série (une série qui bat plusieurs records = 1 ligne, type de plus haute priorité : charge/one, aid, reps, volume, time/dist) ; champs `type`, `label`, `set`, `pri`. `best` (score) et `hv` (série la plus lourde) restent pour Mes exercices et le classement.
+  - Affichage : `<span class="pgtwo"><span class="pgn">nom</span><span class="pgkind">type · quand</span></span>` + la série (`pgRecVal`, avec « kg ») ; plus de légende ; date seulement dans les groupes de mois.
+  - Message de séance : web `logSet` (actions.js) et iPhone (le pont `bridge.ts` calcule `prior` avec `recPrior` = `recordPriorJs` de `mobile/src/data/record-inject.ts`, copie ES5 testée contre `recordPrior` par `record-inject.test.ts` ; `liveRecordKind` y ajoute les séries déjà notées dans la carte) → « 🏆 Nouveau record : <type> ! ».
+  - Classement des amis : `friendRanking(exId, by)` avec `by` = `charge` (série la plus lourde) ou `e1rm` (1RM estimé) ; bascule `S.pgRankBy` (action `pgRankBy`) seulement pour poids × reps ; assisté retiré du classement.
+  - Tests : `dev/testrecords.py` (63), `dev/testprogresfix.py` (35, messages exacts).
 - À venir : C (fiche › Historique : courbe 1M/3M/1A/Tout, records par nombre de reps), D (écran Cette semaine avec zone 10-20).
 - Attention : les noms sont globaux à tous les fichiers de `dev/src/` (un `weekSummary` en double a écrasé celui du coach).

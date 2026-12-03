@@ -112,7 +112,7 @@ function Live({ t }: { t: Tokens }) {
   useEffect(() => { if (!awake) return; activateKeepAwakeAsync('seance').catch(() => {}); return () => { deactivateKeepAwake('seance').catch(() => {}); }; }, [awake]);
   const { vm } = useSeance(); const live = vm!.live!; const ins = useSafeAreaInsets();
   const [now, setNow] = useState(() => Date.now());
-  const [record, setRecord] = useState<string | null>(null); // message du record (1RM estimé pour poids × reps)
+  const [record, setRecord] = useState<string | null>(null); // message du record (« 🏆 Nouveau record : charge max ! »)
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(iv); }, []);
   useEffect(() => { if (!record) return; const to = setTimeout(() => setRecord(null), 3500); return () => clearTimeout(to); }, [record]);
   const shown = live.ex.filter(e => !e.hidden); // retirés par « Modifier » avec des séries : cachés (séries enregistrées à la fin)
@@ -174,7 +174,7 @@ function Live({ t }: { t: Tokens }) {
           </Pressable>
         )}
         {/* la fourchette « Reps visées » fait partie de la clé : si on la change dans la fiche, kg / reps pré-remplis suivent le nouveau conseil */}
-        {live.ex.map((e, i) => e.hidden ? null : <ExerciseCard key={`${live.id}-${i}-${e.id}-${e.rr.join('-')}`} ex={e} i={i} wid={live.id} inc={vm!.inc} t={t} onRecord={mt => setRecord(mt === 'wr' ? '🏆 Nouveau record (1RM estimé) !' : '🏆 Nouveau record !')} />)}
+        {live.ex.map((e, i) => e.hidden ? null : <ExerciseCard key={`${live.id}-${i}-${e.id}-${e.rr.join('-')}`} ex={e} i={i} wid={live.id} inc={vm!.inc} t={t} onRecord={lab => setRecord(`🏆 Nouveau record : ${lab} !`)} />)}
         {/* toujours visible en bas de la séance (maquette « modifier la séance », option B, Vuthy 29/11) */}
         <Pressable onPress={() => { if (navOnce()) router.push('/ajout-exercice'); }} style={[s.addEx, { borderColor: t.roles.soft }]} accessibilityRole="button">
           <Text style={[s.addExTxt, { color: t.accent }]}>+ Ajouter un exercice</Text>

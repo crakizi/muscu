@@ -231,7 +231,7 @@ async def main():
       # livraison B (03/12) : l'ancienne liste « meilleure série par exercice » est repliée en bas de l'écran Records → on l'ouvre
       await pg.click("#app .pgold summary"); await pg.wait_for_timeout(400); pt = await pg.inner_text("#app")
       rec = await ev("(()=>{const h=exerciseHistory('squat').flatMap(x=>x.sets);const b=h.reduce((b,s)=>!b||e1rm(s)>e1rm(b)?s:b,null);return [b.w,b.r,Math.round(e1rm(b))]})()")
-      check("records : squat cohérent", f"{rec[0]} kg × {rec[1]}" in pt and f"1RM ≈ {rec[2]}" in pt, rec)
+      check("records : squat cohérent", f"{rec[0]} kg × {rec[1]}" in pt and f"1RM estimé ≈ {rec[2]}" in pt, rec)
       check("record du jour (10 kg × 8)", "10 kg × 8" in pt)
       vol = await ev("weeklyVolume(7)"); check("volume des 7 jours (Coach, IA) : Quadriceps > 0", vol["Quadriceps"] > 0, vol["Quadriceps"])
       # tableau de volume derrière « Détail › » : la semaine de lundi à aujourd'hui (décidé avec Vuthy le 03/12)

@@ -34,7 +34,7 @@ OLD_WV = """function (daysBack = 7) {
       prim.forEach(g => vol[g] += n); sec.forEach(g => vol[g] += n * 0.5); }); });
   return vol; }"""
 FAKE_FR = """(rec) => { window.FR = { me: { pseudo: 'vuthy' }, links: [], people: { u1: { user_id: 'u1', pseudo: 'Léo' }, u2: { user_id: 'u2', pseudo: 'Sarah' } }, mine: [],
-  shares: { u1: rec ? [{ id: 'r1', kind: 'record', title: 'Squat', summary: '150 × 3', created_at: '2026-12-02T10:00:00Z' }, { id: 'x1', kind: 'bidule', title: '?', created_at: '2026-12-02T11:00:00Z' }] : [],
+  shares: { u1: rec ? [{ id: 'r1', kind: 'record', title: 'Squat', summary: '150 × 3', created_at: '2026-12-02T10:00:00Z', payload: { exId: 'squat', mt: 'wr', w: 150, r: 3, e1rm: 165, type: 'charge' } }, { id: 'x1', kind: 'bidule', title: '?', created_at: '2026-12-02T11:00:00Z' }] : [],
             u2: [{ id: 's2', kind: 'workout', title: 'Push A', summary: '5 exercices · 18 séries', created_at: '2026-12-01T11:00:00Z' }] }, loaded: true };
   window.frOn = () => true; window.frFriends = () => [FR.people.u1, FR.people.u2]; window.frMeId = () => 'me'; render(); return true; }"""
 NOFR = "(() => { delete window.FR; window.frOn = undefined; window.frFriends = undefined; render(); return true; })()"
@@ -75,9 +75,9 @@ async def main():
       ev = await J("recordLog(workouts().filter(w => !w.live), { bw: bwNow(), sets: statSets, mt: mtOf }).ev.map(e => [Object.keys(__ids).find(k => __ids[k] === e.wid), e.exId])")
       check("recordLog : records dans l'ordre (1re fois et égalités exclues, séance en cours exclue)",
         ev == [["w2", "squat"], ["w3", "rdl"], ["w4", "pull_up"], ["w5", "squat"], ["w5", "leg_press"], ["w6", "pull_up"]], ev)
-      rr = await J("recentRecords().map(r => [r.exId, r.isNew, fmtRec(r.set, r.mt)])")
-      check("Records récents : 3, un seul par exercice, le plus récent d'abord, NOUVEAU = dernière séance",
-        rr == [["pull_up", True, "+12,5 × 7"], ["squat", False, "105 × 5"], ["leg_press", False, "160 × 10"]], rr)
+      rr = await J("recentRecords().map(r => [r.exId, r.label, r.isNew, pgRecVal(r.set, r.mt)])")
+      check("Records récents : 3, un seul par exercice, le plus récent d'abord, type en clair, nouveau = dernière séance (maquette corrigée du 03/12)",
+        rr == [["pull_up", "reps max", True, "+12,5 kg × 7"], ["squat", "charge max", False, "105 kg × 5"], ["leg_press", "charge max", False, "160 kg × 10"]], rr)
       ago = await J("[agoShort(0), agoShort(1), agoShort(5)]")
       check("dates courtes : aujourd'hui / hier / il y a 5 j", ago == ["aujourd'hui", "hier", "il y a 5 j"], ago)
       ws = await J(f"pgWeekSummary('{wed}')")
@@ -104,8 +104,11 @@ async def main():
       check("Exercices : exactement 3 cartes", await pg.locator("#app .pgcard").count() == 3)
       check("titres : Records récents, Cette semaine, Mes exercices", all(s in t for s in ["Records récents", "Cette semaine", "Mes exercices"]), t[:400])
       check("onglets Corps / Exercices / Séances toujours là", await J("[...document.querySelectorAll('#app .segtabs button')].map(b => b.innerText)") == ["Corps", "Exercices", "Séances"])
-      check("1 pastille NOUVEAU (record des tractions de la dernière séance)", await pg.locator("#app .pgnew").count() == 1 and "Tractions" in await J("document.querySelector('.pgnew').closest('.pgrow').innerText"))
-      check("record avec date courte pour les anciens (« il y a … » ou « aujourd'hui » / « hier »)", await pg.locator("#app .pgago").count() == 2)
+      sub = await J("[...document.querySelectorAll('#app .pgrec .pgrow:not(.pgfr)')].map(r => [r.querySelector('.pgn').textContent, r.querySelector('.pgkind').textContent, r.querySelector('.pgval').textContent])")
+      check("Records récents : « reps max · nouveau » sous Tractions (dernière séance), « +12,5 kg × 7 » à droite, plus de pastille",
+        isinstance(sub, list) and sub[0] == ["Tractions", "reps max · nouveau", "+12,5 kg × 7"] and await pg.locator("#app .pgnew, #app .pgtag").count() == 0, sub)
+      check("anciens records : « charge max · il y a … » (ou aujourd'hui / hier)", isinstance(sub, list) and len(sub) == 3 and all(x[1].startswith("charge max · ") and not x[1].endswith("nouveau") for x in sub[1:]), sub)
+      check("Mes exercices : « · 1RM estimé (calculé) »", "1RM estimé (calculé)" in t)
       wk = await J("pgWeekSummary()")
       exp = f"{wk['n']} séance{'s' if wk['n'] > 1 else ''} · {wk['sets']} série{'s' if wk['sets'] > 1 else ''}"
       check("Cette semaine : le chiffre du jour = pgWeekSummary()", exp in t, [exp, t[t.find('Cette semaine'):t.find('Cette semaine') + 80]])
@@ -123,7 +126,7 @@ async def main():
       await J(f"({FAKE_FR})(false)"); await pg.wait_for_timeout(200)
       check("Amis actif mais aucun record partagé : pas de ligne ami", await pg.locator("#app .pgfr").count() == 0)
       await J(f"({FAKE_FR})(true)"); await pg.wait_for_timeout(200); fr = await txt(".pgfr")
-      check("Amis actif + record partagé : 1 ligne « Léo · Squat · 150 × 3 · ami » (TEST)", await pg.locator("#app .pgfr").count() == 1 and "Léo · Squat" in fr and "150 × 3" in fr and "ami" in fr, fr)
+      check("Amis actif + record partagé : 1 ligne « Léo · Squat », « charge max · ami », « 150 kg × 3 » (TEST)", await pg.locator("#app .pgfr").count() == 1 and "Léo · Squat" in fr and "150 kg × 3" in fr and "charge max · ami" in fr, fr)
       await shot("a2-ami-TEST.png")
       await J(NOFR); await pg.wait_for_timeout(200)
       check("Amis retirés : plus de ligne ami", await pg.locator("#app .pgfr").count() == 0)
@@ -132,7 +135,7 @@ async def main():
       await click("#app [data-act=pgSub][data-v=records]"); await click("#app .pgold summary"); t = await txt() # livraison B : ancienne liste repliée en bas de Records
       check("Tous les records : titre « Records », retour ‹, pas d'onglets", "Records" in t and await pg.locator("#app [data-act=pgBack]").count() == 1 and await pg.locator("#app .segtabs").count() == 0, t[:100])
       sq = await J("(() => { const h = exerciseHistory('squat', pgLiveId(), undefined, true).flatMap(x => x.sets); const b = h.reduce((b, s) => !b || e1rm(s) > e1rm(b) ? s : b, null); return [b.w, b.r, Math.round(e1rm(b))]; })()")
-      check("Tous les records : l'ancienne liste (squat « kg × reps » + « 1RM ≈ »)", f"{sq[0]} kg × {sq[1]}" in t and f"1RM ≈ {sq[2]}" in t, sq)
+      check("Tous les records : l'ancienne liste (squat « kg × reps » + « 1RM estimé ≈ »)", f"{sq[0]} kg × {sq[1]}" in t and f"1RM estimé ≈ {sq[2]}" in t, sq)
       check("Tous les records : la séance en cours ne compte pas (comme les cartes et la fiche ; relecture du 03/12)", sq[0] == 105 and "200 kg" not in t, sq)
       await shot("a3-tous-les-records.png")
       await click("#app [data-act=pgEx][data-v=rdl]", 600)

@@ -56,6 +56,40 @@ function setScore(s, mt, bw) {
   if (mt === 'assist') return mE1rm(Math.max(0, b - w), r);
   return mE1rm(w, r);
 }
+// Records (bloc 3, maquette corrigée du 03/12 au soir, choix de Vuthy) : un record = une vraie série qui bat TOUTES les séries
+// d'avant, avec son type écrit en clair (plus de « 1RM » trompeur : le 1RM estimé reste pour les courbes) :
+//  · charge max : plus lourd (poids × reps, lesté ; > 0 kg) ; fait en 1 rep : « 1 rep (vrai 1RM) » ;
+//  · moins d'aide (assisté ; « sans aide » à 0) ;
+//  · reps max : le plus de reps en une série, toutes charges confondues (comme Liftoff et Caliber) ;
+//  · volume max (série) : le plus de kg × reps en une série (poids × reps) ;
+//  · durée max, distance max (il faut une durée / une distance avant : pas d'anciennes séries poids × reps).
+// Jamais la 1re fois (prior = null), égalité exclue. Une série qui bat plusieurs records : le 1er de la liste ci-dessus.
+// prior = les maxima des séries d'avant (recordPrior), passe tel quel par le pont iPhone (JSON : « aucune aide » = null).
+const REC_LABELS = { charge: 'charge max', one: '1 rep (vrai 1RM)', aid: "moins d'aide", reps: 'reps max', volume: 'volume max (série)', time: 'durée max', dist: 'distance max' };
+function recordPrior(sets, base) {
+  const p = base ? Object.assign({}, base) : { nR: 0, maxW: 0, maxR: 0, maxVol: 0, minAid: null, maxSec: 0, maxKm: 0 };
+  (sets || []).forEach((s) => {
+    const w = mN(s.w), r = mN(s.r);
+    if (r > 0) { p.nR++; p.maxW = Math.max(p.maxW, w); p.maxR = Math.max(p.maxR, r); p.maxVol = Math.max(p.maxVol, w * r); p.minAid = p.minAid == null ? w : Math.min(p.minAid, w); }
+    p.maxSec = Math.max(p.maxSec, mN(s.sec)); p.maxKm = Math.max(p.maxKm, mN(s.km));
+  });
+  return p;
+}
+// tous les records battus par une série, dans l'ordre de la liste
+function recordKinds(s, p, mt) {
+  const out = [], E = 1e-9, w = mN(s.w), r = mN(s.r);
+  if (!p) return out;
+  if (mt === 'time') return mN(s.sec) > 0 && p.maxSec > 0 && mN(s.sec) > p.maxSec + E ? ['time'] : out;
+  if (mt === 'dist') return mN(s.km) > 0 && p.maxKm > 0 && mN(s.km) > p.maxKm + E ? ['dist'] : out;
+  if (!(r > 0) || !(p.nR > 0)) return out;
+  if ((mt === 'wr' || mt === 'lest') && w > 0 && w > p.maxW + E) out.push(mt === 'wr' && r === 1 ? 'one' : 'charge');
+  if (mt === 'assist' && p.minAid != null && w < p.minAid - E) out.push('aid');
+  if (r > p.maxR) out.push('reps');
+  if (mt === 'wr' && w > 0 && w * r > p.maxVol + E) out.push('volume');
+  return out;
+}
+const recordKind = (s, p, mt) => recordKinds(s, p, mt)[0] || null;
+const recordLabel = (k, s) => (k === 'aid' && !(mN(s && s.w) > 0) ? 'sans aide' : REC_LABELS[k] || 'record');
 // ▲ ＝ ▼ d'une série par rapport à la même série la dernière fois
 function setCmp(cur, prev, mt, bw) {
   if (!prev) return null;
