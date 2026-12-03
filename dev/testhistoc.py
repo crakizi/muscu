@@ -17,20 +17,22 @@ CASES = json.load(open(os.path.join(D, "..", "mobile", "src", "data", "history.c
 def module_part():
   code = "\n".join(open(os.path.join(D, "src", f), encoding="utf-8").read() for f in ["measure.js", "exhist.js"] if os.path.exists(os.path.join(D, "src", f)))
   js = code + "\nconst C = " + json.dumps(CASES) + """;
-const NOW = Date.parse(C.now), DAY = 864e5, rowsOf = k => C.data[k].rows.map(x => ({ date: NOW - x.ago * DAY, sets: x.sets }));
+const NOW = Date.parse(C.now), DAY = 864e5, mg = typeof hcMerge === "function" ? hcMerge : (r => r), rowsOf = k => mg(C.data[k].rows.map(x => ({ date: NOW - x.ago * DAY, sets: x.sets })));
 const has = typeof hcCurve === "function";
 const out = !has ? null : {
   metrics: Object.keys(C.metrics).map(mt => hcMetrics(mt)), labels: C.labels.map(([met, mt]) => hcMetLabel(met, mt)),
   info: Object.keys(C.metrics).flatMap(mt => hcMetrics(mt).map(met => hcInfoText(met, mt).length)),
   curve: C.curve.map(c => { const d = C.data[c.d], k = hcCurve(rowsOf(c.d), d.mt, d.bw, c.met, c.per, NOW); return [k.pts.map(p => p.v), hcValText(k.cur, d.mt, c.met), hcDeltaText(k.delta, d.mt, c.met)]; }),
-  defPer: C.defPer.map(c => hcDefaultPer(c.agos.map(a => ({ date: NOW - a * DAY, sets: [{ w: 50, r: 8 }] })), NOW)),
+  defPer: C.defPer.map(c => hcDefaultPer(mg(c.agos.map(a => ({ date: NOW - a * DAY, sets: [{ w: 50, r: 8 }] }))), NOW)), hasMerge: typeof hcMerge === "function",
   prs: C.prs.map(c => { const d = C.data[c.d]; return hcPRs(rowsOf(c.d), d.mt, d.bw, NOW).map(p => [p.k, p.label, p.val, p.note]); }),
-  reps: C.reps.map(c => hcRepBest(rowsOf(c.d), C.data[c.d].mt).map(x => [x.n, x.val, x.one, x.isNew])) };
+  reps: C.reps.map(c => hcRepBest(rowsOf(c.d), C.data[c.d].mt).map(x => [x.n, x.val, x.one, x.isNew])),
+  hasCurve: typeof hcHasCurve !== "function" ? null : C.hasCurve.map(c => hcHasCurve(rowsOf(c.d), C.data[c.d].mt, C.data[c.d].bw)) };
 console.log(JSON.stringify(out));"""
   r = subprocess.run([NODE, "-e", js], capture_output=True, text=True)
   if r.returncode: print(r.stderr[-800:]); check("measure.js + exhist.js se chargent dans Node", False); return
   o = json.loads(r.stdout)
   if not o: check("exhist.js : hcCurve existe", False); return
+  check("hcMerge existe (une ligne par séance)", o.get("hasMerge") is True)
   check("mesures de la courbe", o["metrics"] == list(CASES["metrics"].values()), o["metrics"])
   check("titres des mesures", o["labels"] == [l[2] for l in CASES["labels"]], o["labels"])
   check("explications ⓘ écrites", all(n > 20 for n in o["info"]), o["info"])
@@ -38,6 +40,9 @@ console.log(JSON.stringify(out));"""
   for c, got in zip(CASES["defPer"], o["defPer"]): check("période par défaut : " + c["why"], got == c["per"], got)
   for c, got in zip(CASES["prs"], o["prs"]): check("records personnels : " + c["why"], got == c["out"], got)
   for c, got in zip(CASES["reps"], o["reps"]): check("charge par nombre de reps : " + c["why"], got == c["out"], got)
+  if o["hasCurve"] is None: check("hcHasCurve existe", False)
+  else:
+    for c, got in zip(CASES["hasCurve"], o["hasCurve"]): check("courbe à montrer : " + c["why"], got == c["out"], got)
 
 PORT = int(os.environ.get("PORT", "8765")); SH = f"{D}/shots/progres/"; os.makedirs(SH, exist_ok=True)
 CHROME = os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None)
@@ -47,6 +52,20 @@ SEED = """(() => { const t = Date.now(), d = 864e5, W = (id, ago, sets) => Store
     ex: [{ id: 'bench_press', sets: sets.map(([w, r]) => ({ w, r, wu: false, t: t - ago * d })) }] });
   Store.set('profile', Object.assign({}, Store.get('profile', {}), { weight: 80, increment: 2.5, wuStats: false }));
   W('w-c1', 1, [[120, 6], [120, 6], [120, 5]]); W('w-c2', 10, [[90, 12], [100, 8]]); W('w-c3', 40, [[130, 1], [110, 6]]); W('w-c4', 120, [[100, 6], [100, 6]]);
+})()"""
+
+# relecture : squat fait deux fois dans la même séance (variante reprise) ; « Échauffement dans les stats » activé ;
+# élévations latérales (poids × reps) notées à 0 kg
+SEED2 = """(() => { const t = Date.now(), d = 864e5, S = (w, r, wu) => ({ w, r, wu: !!wu, t: t - d });
+  Store.set('profile', Object.assign({}, Store.get('profile', {}), { wuStats: true }));
+  Store.set('w-s1', { live: false, name: 'Jambes', start: t - 1 * d, end: t - 1 * d + 3600e3, warm: {}, notes: '',
+    ex: [{ id: 'squat', sets: [S(60, 10, 1), S(100, 8), S(100, 8)] }, { id: 'leg_press', sets: [S(150, 10)] }, { id: 'squat', sets: [S(105, 6)] }] });
+  Store.set('w-s2', { live: false, name: 'Jambes', start: t - 8 * d, end: t - 8 * d + 3600e3, warm: {}, notes: '',
+    ex: [{ id: 'squat', sets: [S(60, 10, 1), S(100, 8), S(100, 8), S(100, 8)] }] });
+  Store.set('w-s3', { live: false, name: 'Pecs', start: t - 2 * d, end: t - 2 * d + 3600e3, warm: {}, notes: '',
+    ex: [{ id: 'lat_raise_db', sets: [S(0, 12), S(0, 10)] }] });
+  Store.set('w-s4', { live: false, name: 'Pecs', start: t - 9 * d, end: t - 9 * d + 3600e3, warm: {}, notes: '',
+    ex: [{ id: 'lat_raise_db', sets: [S(0, 10), S(0, 10)] }] });
 })()"""
 
 async def screen_part():
@@ -97,6 +116,36 @@ async def screen_part():
         await pg.evaluate("closeSheet(); openSheet(exMuscleSheet('squat')); ACT.exTab(document.querySelector('.sheet [data-act=exTab][data-v=hist]'))"); await pg.wait_for_timeout(200)
         t6 = await pg.evaluate("document.querySelector('.sheet .extp[data-p=hist]').innerText")
         check("exercice jamais fait : message, pas de carte vide", "Pas encore de séance" in t6 and "Records personnels" not in t6, t6[:120])
+        # relecture : pastilles de période qui ne sautent pas quand la valeur change de largeur
+        await pg.evaluate("closeSheet(); openSheet(exMuscleSheet('bench_press')); ACT.exTab(document.querySelector('.sheet [data-act=exTab][data-v=hist]'))"); await pg.wait_for_timeout(200)
+        pos = "(() => { const r = document.querySelector('.sheet [data-act=hcPer][data-v=\"1A\"]').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top - document.querySelector('.sheet .hccurve').getBoundingClientRect().top)]; })()"
+        p1 = await pg.evaluate(pos)
+        await pg.evaluate("document.querySelector('.sheet [data-act=hcMet][data-v=vol]').click()"); await pg.wait_for_timeout(150)
+        p2 = await pg.evaluate(pos)
+        await pg.evaluate("document.querySelector('.sheet [data-act=hcPer][data-v=Tout]').click()"); await pg.wait_for_timeout(150)
+        p3 = await pg.evaluate(pos)
+        check("pastilles de période à la même place (1RM → Volume → Tout)", p1 == p2 == p3, [p1, p2, p3])
+        said = await pg.evaluate("document.querySelector('.sheet [data-act=hcPer][data-v=\"1M\"]').getAttribute('aria-label')")
+        check("nom lu de la pastille : « 1M, 1 mois » (contient ce qu'on voit)", said == "1M, 1 mois", said)
+        await pg.evaluate("document.querySelector('.sheet [data-act=hcMet][data-v=rm]').click()"); await pg.wait_for_timeout(100)
+        await pg.evaluate("document.querySelector('.sheet [data-act=hcInfo]').click()"); await pg.wait_for_timeout(100)
+        t7 = await pg.evaluate("document.querySelector('.sheet .hccurve').innerText")
+        check("ⓘ du 1RM estimé : le vrai 1RM est marqué « (vrai 1RM) » quand tu en as fait un", "marqué « (vrai 1RM) »" in t7 and "ligne « 1 rep »" not in t7, t7[:400])
+        # relecture : le même exercice deux fois dans une séance (variante reprise) = une seule séance ; échauffement hors ▲ ＝ ▼
+        await pg.evaluate(SEED2); await pg.wait_for_timeout(100)
+        await pg.evaluate("closeSheet(); openSheet(exMuscleSheet('squat')); ACT.exTab(document.querySelector('.sheet [data-act=exTab][data-v=hist]'))"); await pg.wait_for_timeout(200)
+        t8 = await pg.evaluate("document.querySelector('.sheet .extp[data-p=hist]').innerText")
+        n8 = await pg.evaluate("[...document.querySelectorAll('.sheet .hcses .hrow')].length")
+        check("exercice deux fois dans la séance : une seule ligne par séance (2 séances, pas 3)", n8 == 2 and "Toutes les séances" not in t8, [n8, t8[-200:]])
+        g8 = await pg.evaluate("document.querySelector('.sheet .hcses .hrow .gh')?.className || ''")
+        check("échauffement dans les stats : ▲ ＝ ▼ sur les séries de travail seulement (＝)", "eq" in g8, g8)
+        await pg.evaluate("document.querySelector('.sheet [data-act=hcMet][data-v=load]').click()"); await pg.wait_for_timeout(150)
+        t8b = await pg.evaluate("document.querySelector('.sheet .hccurve').innerText")
+        check("même séance : charge max = 105 kg ↑ 5 kg (les deux passages ensemble, pas de fausse baisse)", "105 kg" in t8b and "↑ 5 kg" in t8b and "↓" not in t8b, t8b[:200])
+        # relecture : exercice noté à 0 kg : pas de carte de courbe vide
+        await pg.evaluate("closeSheet(); openSheet(exMuscleSheet('lat_raise_db')); ACT.exTab(document.querySelector('.sheet [data-act=exTab][data-v=hist]'))"); await pg.wait_for_timeout(200)
+        c9 = await pg.evaluate("[!!document.querySelector('.sheet .hccurve'), !!document.querySelector('.sheet .hcprs'), document.querySelector('.sheet .extp[data-p=hist]').innerText.slice(0, 200)]")
+        check("exercice noté à 0 kg : pas de carte de courbe vide, les records restent", c9[0] is False and c9[1] is True, c9)
       else:
         await pg.screenshot(path=SH + "c3-historique-sombre.png")
         check("mode sombre : s'affiche", "Records personnels" in txt)

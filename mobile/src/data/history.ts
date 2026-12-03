@@ -4,8 +4,8 @@
 import { ghostSummary } from './ghost.ts';
 import { curveLabel, fmtSec, type Mt, scoreUnit, setScore } from './measure.ts';
 
-export type HSet = { w: number; r: number; sec?: number; km?: number };
-export type HRaw = { date: number; sets: HSet[] }; // une séance (séries de travail), plus récente d'abord
+export type HSet = { w: number; r: number; sec?: number; km?: number; wu?: boolean }; // wu : échauffement (« Échauffement dans les stats »)
+export type HRaw = { date: number; wid?: string; sets: HSet[] }; // une séance (séries de travail, ou stats), plus récente d'abord
 export type HRow = HRaw & { g: 1 | 0 | -1 | null };
 export type HInfo = { best: (HSet & { rm: number; date: number }) | null; rows: HRow[]; pts: { date: number; rm: number }[] };
 
@@ -76,12 +76,24 @@ export const hcMetLabel = (met: HcMet, mt: Mt) => (met === 'load' ? 'Charge max'
 export function hcInfoText(met: HcMet, mt: Mt) {
   if (met === 'load') return 'Charge max : la charge la plus lourde soulevée à chaque séance.';
   if (met === 'vol') return 'Volume : charge × reps de toutes tes séries, à chaque séance.';
-  if (mt === 'wr') return '1RM estimé : la charge que tu pourrais soulever une seule fois, calculée avec ta meilleure série de chaque séance (charge × (1 + reps ÷ 30)). Ton vrai 1RM, c’est une série d’une seule rep : ligne « 1 rep » de « Meilleure charge par nombre de reps ».';
+  if (mt === 'wr') return '1RM estimé : la charge que tu pourrais soulever une seule fois, calculée avec ta meilleure série de chaque séance (charge × (1 + reps ÷ 30)). Ton vrai 1RM, c’est une série d’une seule rep : il est marqué « (vrai 1RM) » dans « Meilleure charge par nombre de reps » quand tu en as fait une.';
   if (mt === 'lest' || mt === 'assist') return 'Force estimée : comme un 1RM estimé (charge × (1 + reps ÷ 30)), en comptant ton poids du corps, plus le lest ou moins l’aide.';
   if (mt === 'r') return 'Meilleure série : le plus de reps en une série, à chaque séance.';
   if (mt === 'time') return 'Meilleur temps : ta série la plus longue, à chaque séance.';
   return 'Plus longue distance : ta plus longue série, à chaque séance.';
 }
+// une ligne par séance (relecture de la livraison C) : si l'exercice revient dans la même séance (variante reprise, exercice
+// ajouté deux fois), ses séries sont mises bout à bout, dans l'ordre de la séance ; même séance = même wid (sinon même date)
+export function hcMerge<T extends HRaw>(rows: T[]): T[] {
+  const out: T[] = [], at = new Map<string | number, T>();
+  for (const x of rows) {
+    const key = x.wid ?? x.date, o = at.get(key);
+    if (o) o.sets = o.sets.concat(x.sets); else { const n = { ...x, sets: x.sets.slice() }; at.set(key, n); out.push(n); }
+  }
+  return out;
+}
+// une courbe à montrer ? (non pour un exercice noté à 0 kg : la carte de la courbe est cachée, les records restent)
+export const hcHasCurve = (rows: HRaw[], mt: Mt, bw: number) => hcMetrics(mt).some(m => hcCurve(rows, mt, bw, m, 'Tout', 0).pts.length > 0);
 // valeur d'une séance pour la courbe (arrondie comme elle s'affiche)
 function hcPoint(sets: HSet[], mt: Mt, bw: number, met: HcMet) {
   if (met === 'load') return Math.max(0, ...sets.map(s => n0(s.w)));
@@ -153,7 +165,8 @@ export function hcPRs(rows: HRaw[], mt: Mt, bw: number, now: number): HcPR[] {
 }
 // meilleure charge par nombre de reps (poids × reps et lesté) : une ligne par nombre de reps déjà fait, la charge la plus lourde
 // pour N reps ou plus ; « one » = cette charge a vraiment été faite en 1 rep (« vrai 1RM ») ; « isNew » = battue à la dernière séance
-// (il fallait déjà une charge pour N reps ou plus avant : jamais la 1re fois) ; les lignes à 0 kg ne s'affichent pas
+// (il fallait déjà une charge pour N reps ou plus avant : jamais la 1re fois) ; les lignes à 0 kg ne s'affichent pas ;
+// « vrai 1RM » seulement en poids × reps (en lesté, la charge soulevée comprend le poids du corps)
 export function hcRepBest(rows: HRaw[], mt: Mt): HcRep[] {
   if (mt !== 'wr' && mt !== 'lest') return [];
   const sets: { w: number; r: number; k: number }[] = [], E = 1e-9;
@@ -161,6 +174,6 @@ export function hcRepBest(rows: HRaw[], mt: Mt): HcRep[] {
   const ns = [...new Set(sets.map(s => s.r))].sort((a, b) => a - b);
   return ns.map(n => {
     const ok = sets.filter(s => s.r >= n), w = Math.max(...ok.map(s => s.w)), prev = Math.max(0, ...ok.filter(s => s.k > 0).map(s => s.w));
-    return { n, w, val: (mt === 'lest' ? '+' : '') + kg(w), one: n === 1 && sets.some(s => s.r === 1 && s.w === w), isNew: prev > 0 && w > prev + E };
+    return { n, w, val: (mt === 'lest' ? '+' : '') + kg(w), one: mt === 'wr' && n === 1 && sets.some(s => s.r === 1 && s.w === w), isNew: prev > 0 && w > prev + E };
   }).filter(x => x.w > 0);
 }

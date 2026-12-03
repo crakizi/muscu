@@ -204,7 +204,7 @@ export const INJECT = `(function(){
     return mt === 'r' ? r : mt === 'time' ? (+s.sec || 0) : mt === 'dist' ? (+s.km || 0) : mt === 'lest' ? e1(bw + w, r) : mt === 'assist' ? e1(Math.max(0, bw - w), r) : e1(w, r); };
   // séances passées d'un exercice (séries de travail), plus récente d'abord ; all = workouts()
   var histOf = function(all, exId, excludeId, routine){ var o = []; all.forEach(function(w){ if (w._id === excludeId || (routine && w.name !== routine)) return;
-    (w.ex || []).forEach(function(e){ if (e.id !== exId) return; var ws = (e.sets || []).filter(isWork); if (ws.length) o.push({ date: w.start, sets: ws }); }); }); return o; };
+    (w.ex || []).forEach(function(e){ if (e.id !== exId) return; var ws = (e.sets || []).filter(isWork); if (ws.length) o.push({ date: w.start, sets: ws, wid: w._id }); }); }); return o; };
   var patOf = function(id){ var x = getEx(id), r = x.like && typeof likeRoot === 'function' ? likeRoot(x.like, id) : null;
     return EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like]) || (r && EX_ANIM[r]) || 'still'; };
   var thumb = function(id){ var im = exImgOf(id); return im ? exImg(im, 0) : null; };
@@ -370,8 +370,9 @@ export const INJECT = `(function(){
       // bloc 3, livraison C : comme la fiche web (exHistInfo), l'échauffement compte quand « Échauffement dans les stats » est activé
       exHist: function(at){ var w = liveWorkout(), e = exAt(at); if (!e) return null;
         var hs = typeof exerciseHistory === 'function' && typeof statSets === 'function' ? exerciseHistory(e.id, w ? w._id : null, undefined, true) : histOf(workouts(), e.id, w ? w._id : null, null);
-        return { mt: mtOf(e.id), bw: bwNow(), rows: hs.map(function(h){ return { date: h.date, sets: h.sets.map(function(s){
-          var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; return o; }) }; }) }; },
+        // une ligne par passage de l'exercice (wid = la séance : regroupées par hcMerge, src/data/history.ts) ; wu = échauffement
+        return { mt: mtOf(e.id), bw: bwNow(), rows: hs.map(function(h){ var r = { date: h.date, sets: h.sets.map(function(s){
+          var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.wu) o.wu = true; return o; }) }; if (h.wid) r.wid = String(h.wid); return r; }) }; },
       // aperçu d'une séance du programme (idée Liftin', choix A de Vuthy le 29/11) : ses exercices, sans la commencer
       preview: function(name){ var P = program()[name]; if (!P) return null;
         return { name: name, ex: (P.ex || []).map(function(id){ var x = getEx(id);

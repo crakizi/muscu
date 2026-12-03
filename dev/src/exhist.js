@@ -5,7 +5,8 @@
 // 3. meilleure charge par nombre de reps (idée de StrengthLog) : « 6 reps » = la charge la plus lourde pour 6 reps OU PLUS (choix de Vuthy).
 // L'écran : exHistHTML (core.js). Mêmes règles et mêmes cas que l'app iPhone : mobile/src/data/history.ts
 // (cas communs : mobile/src/data/history.cases.json ; tests : dev/testhistoc.py et history.test.ts).
-// rows = les séances de l'exercice, plus récente d'abord : [{ date, sets: [{ w, r, sec?, km? }] }] (séries de travail, ou stats).
+// rows = les séances de l'exercice, plus récente d'abord : [{ date, wid?, sets: [{ w, r, sec?, km? }] }] (séries de travail, ou stats),
+// une ligne par séance (hcMerge).
 const HC_PER = { '1M': 30, '3M': 91, '1A': 365 }; // jours ; « Tout » = tout l'historique
 const HC_PERS = ['1M', '3M', '1A', 'Tout'];
 const HC_MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -20,12 +21,22 @@ const hcMetLabel = (met, mt) => (met === 'load' ? 'Charge max' : met === 'vol' ?
 function hcInfoText(met, mt) {
   if (met === 'load') return 'Charge max : la charge la plus lourde soulevée à chaque séance.';
   if (met === 'vol') return 'Volume : charge × reps de toutes tes séries, à chaque séance.';
-  if (mt === 'wr') return '1RM estimé : la charge que tu pourrais soulever une seule fois, calculée avec ta meilleure série de chaque séance (charge × (1 + reps ÷ 30)). Ton vrai 1RM, c\'est une série d\'une seule rep : ligne « 1 rep » de « Meilleure charge par nombre de reps ».';
+  if (mt === 'wr') return '1RM estimé : la charge que tu pourrais soulever une seule fois, calculée avec ta meilleure série de chaque séance (charge × (1 + reps ÷ 30)). Ton vrai 1RM, c\'est une série d\'une seule rep : il est marqué « (vrai 1RM) » dans « Meilleure charge par nombre de reps » quand tu en as fait une.';
   if (mt === 'lest' || mt === 'assist') return 'Force estimée : comme un 1RM estimé (charge × (1 + reps ÷ 30)), en comptant ton poids du corps, plus le lest ou moins l\'aide.';
   if (mt === 'r') return 'Meilleure série : le plus de reps en une série, à chaque séance.';
   if (mt === 'time') return 'Meilleur temps : ta série la plus longue, à chaque séance.';
   return 'Plus longue distance : ta plus longue série, à chaque séance.';
 }
+// une ligne par séance (relecture de la livraison C) : si l'exercice revient dans la même séance (variante reprise, exercice
+// ajouté deux fois), ses séries sont mises bout à bout, dans l'ordre de la séance ; même séance = même wid (sinon même date)
+function hcMerge(rows) {
+  const out = [], at = new Map();
+  rows.forEach((x) => { const key = x.wid != null ? x.wid : x.date, o = at.get(key);
+    if (o) o.sets = o.sets.concat(x.sets); else { const n = Object.assign({}, x, { sets: x.sets.slice() }); at.set(key, n); out.push(n); } });
+  return out;
+}
+// une courbe à montrer ? (non pour un exercice noté à 0 kg : la carte de la courbe est cachée, les records restent)
+const hcHasCurve = (rows, mt, bw) => hcMetrics(mt).some((m) => hcCurve(rows, mt, bw, m, 'Tout', 0).pts.length > 0);
 // valeur d'une séance pour la courbe (arrondie comme elle s'affiche)
 function hcPoint(sets, mt, bw, met) {
   if (met === 'load') return Math.max(0, ...sets.map((s) => mN(s.w)));
@@ -96,7 +107,8 @@ function hcPRs(rows, mt, bw, now) {
 }
 // meilleure charge par nombre de reps (poids × reps et lesté) : une ligne par nombre de reps déjà fait, la charge la plus lourde
 // pour N reps ou plus ; « one » = cette charge a vraiment été faite en 1 rep (« vrai 1RM ») ; « isNew » = battue à la dernière séance
-// (il fallait déjà une charge pour N reps ou plus avant : jamais la 1re fois) ; les lignes à 0 kg ne s'affichent pas
+// (il fallait déjà une charge pour N reps ou plus avant : jamais la 1re fois) ; les lignes à 0 kg ne s'affichent pas ;
+// « vrai 1RM » seulement en poids × reps (en lesté, la charge soulevée comprend le poids du corps)
 function hcRepBest(rows, mt) {
   if (mt !== 'wr' && mt !== 'lest') return [];
   const sets = [], E = 1e-9;
@@ -104,6 +116,6 @@ function hcRepBest(rows, mt) {
   const ns = [...new Set(sets.map((s) => s.r))].sort((a, b) => a - b);
   return ns.map((n) => {
     const ok = sets.filter((s) => s.r >= n), w = Math.max(...ok.map((s) => s.w)), prev = Math.max(0, ...ok.filter((s) => s.k > 0).map((s) => s.w));
-    return { n, w, val: (mt === 'lest' ? '+' : '') + mKg(w), one: n === 1 && sets.some((s) => s.r === 1 && s.w === w), isNew: prev > 0 && w > prev + E };
+    return { n, w, val: (mt === 'lest' ? '+' : '') + mKg(w), one: mt === 'wr' && n === 1 && sets.some((s) => s.r === 1 && s.w === w), isNew: prev > 0 && w > prev + E };
   }).filter((x) => x.w > 0);
 }

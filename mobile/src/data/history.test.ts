@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { axisLabels, curve, exHistory, fmtHistDay, fmtKg, hcCurve, hcDefaultPer, hcDeltaText, hcInfoText, hcMetLabel, hcMetrics, hcPRs, hcRepBest, hcValText, type HcMet, type HcPer } from './history.ts';
+import { axisLabels, curve, exHistory, fmtHistDay, fmtKg, hcCurve, hcDefaultPer, hcDeltaText, hcHasCurve, hcInfoText, hcMerge, hcMetLabel, hcMetrics, hcPRs, hcRepBest, hcValText, type HcMet, type HcPer } from './history.ts';
 import type { Mt } from './measure.ts';
 
 const S = (w: number, r: number) => ({ w, r });
@@ -90,9 +90,10 @@ const HC = JSON.parse(readFileSync(new URL('./history.cases.json', import.meta.u
   defPer: { why: string; agos: number[]; per: HcPer }[];
   prs: { why: string; d: string; out: [string, string, string, string][] }[];
   reps: { why: string; d: string; out: [number, string, boolean, boolean][] }[];
+  hasCurve: { why: string; d: string; out: boolean }[];
 };
 const NOW = Date.parse(HC.now), DAY = 864e5;
-const rowsOf = (k: string) => HC.data[k].rows.map(x => ({ date: NOW - x.ago * DAY, sets: x.sets }));
+const rowsOf = (k: string) => hcMerge(HC.data[k].rows.map(x => ({ date: NOW - x.ago * DAY, sets: x.sets })));
 
 test('fiche › historique : mesures et titres de la courbe', () => {
   for (const mt of Object.keys(HC.metrics) as Mt[]) assert.deepEqual(hcMetrics(mt), HC.metrics[mt], mt);
@@ -106,7 +107,7 @@ for (const c of HC.curve) test(`courbe : ${c.why}`, () => {
   assert.equal(hcDeltaText(k.delta, d.mt, c.met), c.delta);
 });
 for (const c of HC.defPer) test(`période par défaut : ${c.why}`, () => {
-  assert.equal(hcDefaultPer(c.agos.map(a => ({ date: NOW - a * DAY, sets: [{ w: 50, r: 8 }] })), NOW), c.per);
+  assert.equal(hcDefaultPer(hcMerge(c.agos.map(a => ({ date: NOW - a * DAY, sets: [{ w: 50, r: 8 }] }))), NOW), c.per);
 });
 for (const c of HC.prs) test(`records personnels : ${c.why}`, () => {
   const d = HC.data[c.d];
@@ -115,4 +116,23 @@ for (const c of HC.prs) test(`records personnels : ${c.why}`, () => {
 for (const c of HC.reps) test(`meilleure charge par nombre de reps : ${c.why}`, () => {
   const d = HC.data[c.d];
   assert.deepEqual(hcRepBest(rowsOf(c.d), d.mt).map(x => [x.n, x.val, x.one, x.isNew]), c.out);
+});
+
+for (const c of HC.hasCurve) test(`courbe à montrer : ${c.why}`, () => {
+  const d = HC.data[c.d];
+  assert.equal(hcHasCurve(rowsOf(c.d), d.mt, d.bw), c.out);
+});
+test('ⓘ du 1RM estimé : le vrai 1RM est marqué « (vrai 1RM) » quand tu en as fait un', () => {
+  const t = hcInfoText('rm', 'wr'); assert.ok(t.includes('marqué « (vrai 1RM) »') && !t.includes('ligne « 1 rep »'), t);
+});
+test('une ligne par séance : même wid (exercice repris dans la séance), sinon même date', () => {
+  const m = hcMerge([{ date: 5, wid: 'a', sets: [S(100, 8)] }, { date: 5, wid: 'a', sets: [S(105, 6)] }, { date: 5, wid: 'b', sets: [S(90, 10)] }, { date: 1, sets: [S(80, 8)] }, { date: 1, sets: [S(85, 6)] }]);
+  assert.deepEqual(m.map(x => [x.date, x.sets.map(s => s.w)]), [[5, [100, 105]], [5, [90]], [1, [80, 85]]]);
+});
+
+// relecture de la livraison C : avec « Échauffement dans les stats », le pont envoie aussi l'échauffement (marqué wu) ;
+// les ▲ ＝ ▼ des séances ne comparent que les séries de travail
+test('▲ ＝ ▼ des séances : l’échauffement ne compte pas', () => {
+  const g = exHistory([{ date: 2, sets: [{ w: 60, r: 10, wu: true }, { w: 80, r: 5, wu: true }, S(100, 8), S(100, 8)] }, { date: 1, sets: [{ w: 60, r: 10, wu: true }, S(100, 8), S(100, 8)] }]).rows.map(r => r.g);
+  assert.deepEqual(g, [0, null]);
 });

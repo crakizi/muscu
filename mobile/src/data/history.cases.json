@@ -1,4 +1,5 @@
 {
+  "_merge": "Les séances sont d'abord regroupées par hcMerge (une ligne par séance, même si l'exercice y est deux fois).",
   "_": "Fiche exercice › Historique (bloc 3, livraison C, 03/12) : mêmes cas pour l'app web (dev/src/exhist.js, test dev/testhistoc.py) et l'app iPhone (src/data/history.ts, test src/data/history.test.ts). « ago » = jours avant « now » ; séances plus récentes d'abord. Choix de Vuthy : « 6 reps » = la charge la plus lourde pour 6 reps ou plus.",
   "now": "2026-12-03T12:00:00Z",
   "data": {
@@ -32,6 +33,13 @@
       { "ago": 1, "sets": [{ "w": 0, "r": 0, "sec": 90 }, { "w": 0, "r": 0, "sec": 75 }] },
       { "ago": 4, "sets": [{ "w": 0, "r": 0, "sec": 60 }] },
       { "ago": 50, "sets": [{ "w": 0, "r": 10 }] } ] },
+    "wrTwice": { "mt": "wr", "bw": 80, "rows": [
+      { "ago": 1, "sets": [{ "w": 100, "r": 8 }, { "w": 100, "r": 8 }] },
+      { "ago": 1, "sets": [{ "w": 105, "r": 6 }] },
+      { "ago": 120, "sets": [{ "w": 100, "r": 8 }, { "w": 100, "r": 8 }, { "w": 100, "r": 8 }] } ] },
+    "lestOne": { "mt": "lest", "bw": 80, "rows": [
+      { "ago": 1, "sets": [{ "w": 20, "r": 1 }] },
+      { "ago": 5, "sets": [{ "w": 15, "r": 3 }] } ] },
     "dist": { "mt": "dist", "bw": 80, "rows": [
       { "ago": 2, "sets": [{ "w": 0, "r": 0, "km": 5, "sec": 1500 }] },
       { "ago": 7, "sets": [{ "w": 0, "r": 0, "km": 5, "sec": 1560 }, { "w": 0, "r": 0, "km": 3, "sec": 900 }] } ] }
@@ -52,13 +60,16 @@
     { "why": "assisté : moins d'aide = plus fort", "d": "assist", "met": "rm", "per": "3M", "vals": [82.3, 88.7], "cur": "88,7 kg", "delta": "↑ 6,4 kg" },
     { "why": "reps seules", "d": "r", "met": "rm", "per": "3M", "vals": [14, 15], "cur": "15 reps", "delta": "↑ 1 rep" },
     { "why": "durée : l'ancienne séance notée en reps (sans durée) n'est pas un point à 0", "d": "time", "met": "rm", "per": "3M", "vals": [60, 90], "cur": "1:30", "delta": "↑ 30 s" },
-    { "why": "distance : pareil = ＝", "d": "dist", "met": "rm", "per": "3M", "vals": [5, 5], "cur": "5 km", "delta": "＝" }
+    { "why": "distance : pareil = ＝", "d": "dist", "met": "rm", "per": "3M", "vals": [5, 5], "cur": "5 km", "delta": "＝" },
+    { "why": "même exercice deux fois dans la séance (variante reprise) = une seule séance (relecture)", "d": "wrTwice", "met": "vol", "per": "Tout", "vals": [2400, 2230], "cur": "2\u202f230 kg", "delta": "↓ 170 kg" },
+    { "why": "même exercice deux fois : la charge max de la séance, sans fausse baisse", "d": "wrTwice", "met": "load", "per": "3M", "vals": [105], "cur": "105 kg", "delta": "" }
   ],
   "defPer": [
     { "why": "au moins 2 séances sur 3 mois : 3M", "agos": [1, 10, 40, 120], "per": "3M" },
     { "why": "rien sur 3 mois : Tout", "agos": [100, 200], "per": "Tout" },
     { "why": "une seule séance sur 3 mois : Tout", "agos": [5, 150], "per": "Tout" },
-    { "why": "pas de séance : Tout", "agos": [], "per": "Tout" }
+    { "why": "pas de séance : Tout", "agos": [], "per": "Tout" },
+    { "why": "même exercice deux fois le même jour = une séance : Tout", "agos": [1, 1, 120], "per": "Tout" }
   ],
   "prs": [
     { "why": "poids × reps (maquette : charge max, reps max, volume max série et séance)", "d": "wr", "out": [
@@ -83,6 +94,14 @@
     { "why": "poids × reps à 0 kg : pas de tableau", "d": "wr0", "out": [] },
     { "why": "lesté : en lest, sans les lignes à 0 kg", "d": "lest", "out": [[5, "+20 kg", false, true], [6, "+15 kg", false, false], [8, "+10 kg", false, false]] },
     { "why": "assisté : pas de tableau", "d": "assist", "out": [] },
-    { "why": "durée : pas de tableau", "d": "time", "out": [] }
+    { "why": "durée : pas de tableau", "d": "time", "out": [] },
+    { "why": "même exercice deux fois dans la séance : 105 × 6 est bien « nouveau »", "d": "wrTwice", "out": [[6, "105 kg", false, true], [8, "100 kg", false, false]] },
+    { "why": "lesté en 1 rep : jamais « vrai 1RM » (comme les records : poids × reps seulement)", "d": "lestOne", "out": [[1, "+20 kg", false, true], [3, "+15 kg", false, false]] }
+  ],
+  "hasCurve": [
+    { "why": "poids × reps : oui", "d": "wr", "out": true },
+    { "why": "poids × reps noté à 0 kg : pas de courbe, la carte est cachée (relecture)", "d": "wr0", "out": false },
+    { "why": "reps seules : oui", "d": "r", "out": true },
+    { "why": "assisté sans aide : oui (force avec le poids du corps)", "d": "assist0", "out": true }
   ]
 }

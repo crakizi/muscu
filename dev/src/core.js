@@ -157,14 +157,17 @@ function exerciseHistory(exId, excludeId, routine, forStats) {
 // Historique d'un exercice (point 4, décidé avec Vuthy le 29/11) : record (meilleure série au 1RM estimé), courbe du 1RM
 // estimé de chaque séance, et chaque séance avec ▲ ＝ ▼ par rapport à la fois d'avant (verdict de la séance fantôme).
 // Même calcul dans l'app iPhone : mobile/src/data/history.ts.
+// l'échauffement ne compte pas dans ▲ ＝ ▼ (comme le résumé de la séance fantôme), même avec « Échauffement dans les stats »
 function histVerdict(cur, prev, mt) {
+  cur = cur.filter(s => !s.wu); prev = prev.filter(s => !s.wu);
   const n = Math.min(cur.length, prev.length); if (!n) return null; let up = 0, dn = 0;
   for (let j = 0; j < n; j++) { const c = ghostCmp(cur[j], prev[j], mt); if (c > 0) up++; else if (c < 0) dn++; }
   return up > dn ? 1 : dn > up ? -1 : 0;
 }
-// types de mesure (30/11) : record et courbe au « score » de la série (1RM estimé, force avec le poids du corps, reps, temps, km)
+// types de mesure (30/11) : record et courbe au « score » de la série (1RM estimé, force avec le poids du corps, reps, temps, km) ;
+// une ligne par séance, même si l'exercice y revient deux fois (hcMerge, exhist.js)
 function exHistInfo(exId, excludeId) {
-  const h = exerciseHistory(exId, excludeId, undefined, true), mt = mtOf(exId), bw = bwNow(), sc = s => setScore(s, mt, bw); let best = null;
+  const h = hcMerge(exerciseHistory(exId, excludeId, undefined, true)), mt = mtOf(exId), bw = bwNow(), sc = s => setScore(s, mt, bw); let best = null;
   h.forEach(x => x.sets.forEach(s => { const v = sc(s); /* à score égal (0 kg) : le plus de reps, comme Progrès (03/12) */
     if (!best || v > best.rm || (v === best.rm && (+s.r || 0) > (+best.r || 0))) best = Object.assign({}, s, { rm: v, date: x.date }); }));
   return { mt, best, rows: h.map((x, k) => ({ date: x.date, wid: x.wid, sets: x.sets, g: h[k + 1] ? histVerdict(x.sets, h[k + 1].sets, mt) : null })),
@@ -216,13 +219,13 @@ function exHistHTML(exId, excludeId) {
   const row = (l, v, n) => `<div class="hcrow"><span class="hcl">${l}</span><span class="hcv">${esc(v)}</span><span class="hcn">${esc(n || "")}</span></div>`;
   const prs = hcPRs(H.rows, mt, bw, now), reps = hcRepBest(H.rows, mt);
   const ses = st.all ? H.rows : H.rows.slice(0, 2);
-  return `<div class="hcbox hccurve">
+  return `${hcHasCurve(H.rows, mt, bw) ? `<div class="hcbox hccurve">
       <div class="hctop"><div class="hcnow"><button class="hcinfo" data-act="hcInfo" aria-expanded="${!!st.info}" aria-label="${esc(label)} : explication">${esc(label)} <span aria-hidden="true">ⓘ</span></button>
         <div class="hcbig">${k.cur != null ? `<b>${esc(hcValText(k.cur, mt, met))}</b>${dl ? ` <span class="hcdelta" style="color:${dcol}">${esc(dl)}</span>` : ""}` : ""}</div></div>
-        <div class="chips hcpers" role="group" aria-label="Période">${HC_PERS.map(p => chip("hcPer", p, p, p === st.per, HC_PER_SAID[p])).join("")}</div></div>
+        <div class="chips hcpers" role="group" aria-label="Période">${HC_PERS.map(p => chip("hcPer", p, p, p === st.per, `${p}, ${HC_PER_SAID[p]}`)).join("")}</div></div>
       ${st.info ? `<p class="xs mut hcinfotx">${esc(hcInfoText(met, mt))}</p>` : ""}
       ${mets.length > 1 ? `<div class="chips hcmets" role="group" aria-label="Mesure de la courbe">${mets.map(m => chip("hcMet", m, hcMetLabel(m, mt), m === met)).join("")}</div>` : ""}
-      ${curve}</div>
+      ${curve}</div>` : ""}
     ${prs.length ? `<div class="hcbox hcprs"><h3>Records personnels</h3>${prs.map(p => row(esc(p.label), p.val, p.note)).join("")}</div>` : ""}
     ${reps.length ? `<div class="hcbox hcreps"><h3>Meilleure charge par nombre de reps</h3><p class="xs mut hcsub">La plus lourde pour ce nombre de reps ou plus.</p>${reps.map(x => row(`${mReps(x.n)}${x.one ? ` <span class="hcone">(vrai 1RM)</span>` : ""}`, x.val, x.isNew ? "nouveau" : "")).join("")}</div>` : ""}
     <div class="hcbox hcses"><h3>Séances</h3>${ses.map(x => `<div class="entry hrow"><span class="sm">${day(x.date)}</span><span class="sm">${x.sets.map(s => esc(fmtShort(s, mt))).join(" · ")} ${ghostBadge(x.g)}</span></div>`).join("")}

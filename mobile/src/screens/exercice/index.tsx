@@ -33,6 +33,8 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
   const [busy, setBusy] = useState(false);
   const [refus, setRefus] = useState(false); // « 🚫 Pas envie » : la liste des remplaçants remplace la fiche
   const [tab, setTab] = useState<Tab>('ex'); // 2 onglets en haut (option B, 29/11) : Exercice / Historique
+  const [histSeen, setHistSeen] = useState(false);
+  const onTab = (x: Tab) => { setTab(x); if (x === 'hist') setHistSeen(true); };
   // « Lier en superset » (bloc 2, livraison C) : choisir un exercice déjà dans la séance, sans recherche ; « Délier » pour annuler
   const { vm } = useSeance(); const lx = live ? vm?.live?.ex ?? [] : [], me = lx[i];
   const superset = () => {
@@ -71,9 +73,10 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
         <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button"><Text style={[s.close, { color: t.accent }]}>Fermer</Text></Pressable>
       </View>
 
-      <Tabs tab={tab} onChange={setTab} t={t} />
+      <Tabs tab={tab} onChange={onTab} t={t} />
 
-      {tab === 'hist' && <HistoriqueView at={at} t={t} dark={dark} />}
+      {/* l'onglet Historique reste chargé une fois ouvert (caché) : période et mesure choisies gardées (relecture de la livraison C) */}
+      {histSeen && <View style={tab !== 'hist' && { display: 'none' }}><HistoriqueView at={at} t={t} dark={dark} /></View>}
       {/* l'onglet Exercice reste chargé (caché) : le mannequin 3D ne se recharge pas à chaque changement d'onglet */}
       <View style={[{ gap: space[3] }, tab === 'hist' && { display: 'none' }]}>
       <BodyViewer p={{ prim: x.prim, sec: x.sec, focus: x.focus, pat: x.pat, view: x.view }} t={t} dark={dark} />
