@@ -369,6 +369,12 @@ html.dark .pgnew{background:var(--pro-action-dk,#C6D2E4);color:var(--pro-on-dk,#
 .pgsq{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}.pgsq.lo{box-shadow:inset 0 0 0 1px var(--line)}
 .pgspark{width:72px;height:26px;flex:none}.pgchev{flex:none}
 .pglink{display:inline-block;margin-top:4px;padding-left:0}.pgq{width:100%;margin:0 0 10px}#pgList .pgrow:first-child{border-top:0}
+/* écran Records (bloc 3, livraison B) : pastille du type de record (mêmes couleurs que NOUVEAU), date à droite */
+.pgtag{background:var(--u-hero,#303E5C);color:var(--u-on,#fff);font-size:10px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:var(--r-pill,999px);white-space:nowrap;flex:none}
+html.dark .pgtag{background:var(--pro-action-dk,#C6D2E4);color:var(--pro-on-dk,#303E5C)}
+.pgrecs .pgrow{gap:8px}.pgdate{min-width:42px;text-align:right;white-space:nowrap;flex:none}
+.pgwho{display:flex;flex-direction:column;gap:1px}.pgwho>span{overflow:hidden;text-overflow:ellipsis}.pgwho .xs{font-weight:400}
+.pglegend{margin:2px 4px 12px}.pgold summary{cursor:pointer;padding:2px 0}.pgrank .me .pgname{font-weight:800}.pgrankx{display:flex;align-items:center;gap:8px;margin-top:8px}.pgrankx select{flex:1;min-width:0}
 .amchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}.amchips::-webkit-scrollbar{display:none}.amchips .chip{flex:none}
 .amcard{background:var(--card);border-radius:var(--r-md,14px);padding:12px;margin-bottom:var(--sp-2,8px);box-shadow:var(--elev-1,none)}
 .amph{width:100%;height:140px;object-fit:cover;border-radius:var(--r-sm,10px);margin-bottom:8px;display:block}

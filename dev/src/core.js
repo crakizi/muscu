@@ -170,14 +170,12 @@ function exHistInfo(exId, excludeId) {
   return { mt, best, rows: h.map((x, k) => ({ date: x.date, wid: x.wid, sets: x.sets, g: h[k + 1] ? histVerdict(x.sets, h[k + 1].sets, mt) : null })),
     pts: h.slice().reverse().map(x => ({ date: x.date, rm: Math.max(...x.sets.map(sc)) })) };
 }
-// records battus par séance : la meilleure série d'un exercice (1RM estimé) dépasse toutes les séances d'avant ; la 1re fois ne compte pas
+// records battus par séance (badge « N records » des séances, tuile Records de l'Accueil). Bloc 3, livraison B (03/12) :
+// mêmes lignes que l'écran Records (recordLog, progres.js : 1RM, CHARGE, REPS ; une ligne par record) ; la 1re fois ne compte pas
 function workoutRecords() {
-  const best = {}, out = {}, bw = bwNow(); // poids du corps lu une seule fois (avant : à chaque exercice, ~50 ms pour 300 séances)
-  workouts().filter(w => !w.live).reverse().forEach(w => {
-    const top = {}; (w.ex || []).forEach(e => { const ws = (typeof statSets === "function" ? statSets(e) : workSets(e)), mt = mtOf(e.id); if (ws.length) top[e.id] = Math.max(top[e.id] || 0, ...ws.map(s => setScore(s, mt, bw))); });
-    out[w._id] = Object.keys(top).filter(id => best[id] != null && top[id] > best[id] + 1e-9).length;
-    Object.keys(top).forEach(id => { if (best[id] == null || top[id] > best[id]) best[id] = top[id]; });
-  });
+  const done = workouts().filter(w => !w.live), out = {};
+  done.forEach(w => { out[w._id] = 0; });
+  recordLog(done).ev.forEach(e => { out[e.wid] = (out[e.wid] || 0) + 1; });
   return out;
 }
 const fmtDurH = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${pad(m % 60)}` : `${m} min`; };

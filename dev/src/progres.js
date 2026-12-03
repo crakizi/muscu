@@ -13,31 +13,77 @@ const pgDone = () => workouts().filter(w => !w.live); // la séance en cours ne 
 // compte pas ; une égalité non plus. ws = séances terminées, dans n'importe quel ordre. Sans Store : testable seul.
 // à score égal (0 kg × reps : score 0), la série avec le plus de reps est la meilleure (relecture du 03/12) ; ne change pas les records
 const pgMoreReps = (a, b) => !!a && (!b || (+a.r || 0) > (+b.r || 0));
+// Livraison B (03/12) : 3 types de records par exercice et par séance (écran Records, maquette écrans 3 et 4) :
+//  · top    : la meilleure série au score (règle ci-dessus) ; pastille 1RM (poids × reps, lesté, assisté), REPS (reps seules),
+//             TEMPS (durée), DISTANCE (distance) ;
+//  · charge : la série la plus lourde, plus lourde que toutes les séries d'avant (poids × reps et lesté ; > 0 kg) ;
+//  · reps   : plus de reps que toutes les séries d'avant faites à cette charge OU PLUS LOURD (assisté : avec autant d'aide
+//             ou moins) ; il faut au moins une série d'avant à cette charge ou plus ; on garde la plus lourde de la séance.
+// Une même série qui bat plusieurs records n'a qu'une ligne : 1RM, puis CHARGE, puis REPS (décidé avec Vuthy le 03/12).
+const PG_TOP_TAG = { wr: "1RM", lest: "1RM", assist: "1RM", r: "REPS", time: "TEMPS", dist: "DISTANCE" };
+const PG_PRI = { top: 0, charge: 1, reps: 2 };
+const pgLoad = (s, mt) => mt === "assist" ? -(+s.w || 0) : (+s.w || 0); // assisté : moins d'aide = plus lourd
+const pgSameSet = (a, b) => ["w", "r", "sec", "km"].every(k => (+a[k] || 0) === (+b[k] || 0));
 function recordLog(ws, o = {}) {
   const bw = o.bw != null ? o.bw : bwNow(), sets = o.sets || statSets, mtf = o.mt || mtOf, mts = {}, best = {}, ev = [];
+  const hist = {}; // par exercice : charge la plus lourde d'avant, et reps max par charge (séances d'avant seulement)
   const list = ws.slice().sort((a, b) => a.start - b.start);
   list.forEach(w => {
     const top = {};
     (w.ex || []).forEach((e, pos) => {
       const ss = sets(e); if (!ss.length) return; const mt = mts[e.id] || (mts[e.id] = mtf(e.id));
-      const t = top[e.id] || (top[e.id] = { sc: -Infinity, set: null, pos });
-      ss.forEach(s => { const sc = setScore(s, mt, bw); if (sc > t.sc || (sc === t.sc && pgMoreReps(s, t.set))) { t.sc = sc; t.set = s; } });
+      const t = top[e.id] || (top[e.id] = { sc: -Infinity, set: null, pos, all: [] });
+      ss.forEach(s => { t.all.push(s); const sc = setScore(s, mt, bw); if (sc > t.sc || (sc === t.sc && pgMoreReps(s, t.set))) { t.sc = sc; t.set = s; } });
     });
     Object.entries(top).forEach(([id, t]) => {
-      const b = best[id];
-      if (b && t.sc > b.sc + 1e-9) ev.push({ exId: id, mt: mts[id], wid: w._id, date: w.start, set: t.set, value: t.sc, prev: b.sc, pos: t.pos });
+      const b = best[id], mt = mts[id], H = hist[id], lines = [];
+      if (b && t.sc > b.sc + 1e-9) lines.push({ type: "top", set: t.set, value: t.sc, prev: b.sc });
+      if (H && (mt === "wr" || mt === "lest")) { // CHARGE : la plus lourde de la séance (à égalité, le plus de reps)
+        const hv = t.all.reduce((x, s) => !x || +s.w > +x.w || (+s.w === +x.w && pgMoreReps(s, x)) ? s : x, null);
+        if (hv && +hv.w > 0 && +hv.w > H.maxW + 1e-9) lines.push({ type: "charge", set: hv, value: +hv.w, prev: H.maxW });
+      }
+      if (H && (mt === "wr" || mt === "lest" || mt === "assist")) { // REPS : à cette charge ou plus lourd
+        let rp = null;
+        t.all.forEach(s => {
+          const L0 = pgLoad(s, mt); let mx = -1;
+          H.reps.forEach((r, L) => { if (L >= L0 - 1e-9 && r > mx) mx = r; });
+          if (mx >= 0 && (+s.r || 0) > mx && (!rp || L0 > rp.L + 1e-9 || (Math.abs(L0 - rp.L) < 1e-9 && pgMoreReps(s, rp.set)))) rp = { set: s, L: L0, prev: mx };
+        });
+        if (rp) lines.push({ type: "reps", set: rp.set, value: +rp.set.r || 0, prev: rp.prev });
+      }
+      lines.forEach((l, k) => { if (lines.slice(0, k).some(x => pgSameSet(x.set, l.set))) return; // même série : une seule ligne
+        ev.push(Object.assign({ exId: id, mt, wid: w._id, date: w.start, pos: t.pos, pri: PG_PRI[l.type], tag: l.type === "top" ? PG_TOP_TAG[mt] || "1RM" : l.type.toUpperCase() }, l)); });
       const st = b || (best[id] = { sc: -Infinity, set: null, wid: null, date: 0, n: 0, last: 0, pts: [] });
       st.n++; st.last = w.start; st.pts.push({ date: w.start, sc: t.sc });
       if (t.sc > st.sc || (t.sc === st.sc && pgMoreReps(t.set, st.set))) Object.assign(st, { sc: t.sc, set: t.set, wid: w._id, date: w.start });
     });
+    // l'historique de charge et de reps n'est mis à jour qu'après la séance : on compare toujours aux séances d'avant
+    Object.entries(top).forEach(([id, t]) => {
+      const mt = mts[id], H = hist[id] || (hist[id] = { maxW: -Infinity, reps: new Map() });
+      t.all.forEach(s => { H.maxW = Math.max(H.maxW, +s.w || 0); const L = pgLoad(s, mt); H.reps.set(L, Math.max(H.reps.has(L) ? H.reps.get(L) : -1, +s.r || 0)); });
+    });
   });
   return { ev, best, lastWid: list.length ? list[list.length - 1]._id : null };
 }
+// tous les records, du plus récent au plus ancien ; dans une séance : ordre des exercices, puis 1RM, CHARGE, REPS
+const pgEvSort = (a, b) => b.date - a.date || a.pos - b.pos || a.pri - b.pri;
 // les n derniers records, un seul par exercice ; NOUVEAU = record de la dernière séance terminée
 function recentRecords(n = 3, L = recordLog(pgDone())) {
   const seen = new Set(), out = [];
-  L.ev.slice().sort((a, b) => b.date - a.date || a.pos - b.pos).forEach(e => {
+  L.ev.slice().sort(pgEvSort).forEach(e => {
     if (out.length >= n || seen.has(e.exId)) return; seen.add(e.exId); out.push(Object.assign({}, e, { isNew: e.wid === L.lastWid }));
+  });
+  return out;
+}
+// écran Records (livraison B) : « Cette semaine » (depuis lundi), puis un groupe par mois (« Novembre » ; « Décembre 2025 »
+// pour une autre année), le plus récent en haut
+function recordGroups(L = recordLog(pgDone()), today = todayKey()) {
+  const mon = weekKey(parseKey(today)), y = parseKey(today).getFullYear(), out = [];
+  L.ev.slice().sort(pgEvSort).forEach(e => {
+    const d = new Date(e.date), wk = dateKey(d) >= mon, key = wk ? "week" : `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+    let g = out[out.length - 1];
+    if (!g || g.key !== key) out.push(g = { key, label: wk ? "Cette semaine" : MOIS_LONG[d.getMonth()] + (d.getFullYear() !== y ? ` ${d.getFullYear()}` : ""), ev: [] });
+    g.ev.push(e);
   });
   return out;
 }
@@ -89,16 +135,29 @@ function miniCurveSVG(pts) {
 const pgExRowHTML = x => `<div class="pgrow" data-act="pgEx" data-v="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(getEx(x.id).name)} : historique"><span class="pgname">${esc(getEx(x.id).name)}</span><span class="pgval mut">${esc(pgVal(x))}</span>${miniCurveSVG(x.pts)}<span class="mut pgchev">›</span></div>`;
 // record d'un ami : SEULEMENT si Amis est actif et qu'un ami a partagé un record (règle 3 : pas d'amis inventés).
 // Lit ce qui est déjà en mémoire (friends.js, branche sec/amis) : aucun appel réseau depuis Progrès.
-function friendRecord() {
+// Livraison B : la liste de tous les records partagés par les amis, du plus récent au plus ancien (onglet « Amis » de Records).
+function friendRecords() {
   try {
-    if (typeof amisOn !== "function" || !amisOn() || typeof FR === "undefined" || !FR.shares) return null;
-    let best = null;
+    if (typeof amisOn !== "function" || !amisOn() || typeof FR === "undefined" || !FR.shares) return [];
+    const out = [];
     (frFriends() || []).forEach(p => (FR.shares[p.user_id] || []).forEach(s => {
-      if (s && s.kind === "record" && s.title && (!best || String(s.created_at || "") > String(best.s.created_at || ""))) best = { s, who: p.pseudo || "Ami" };
+      if (s && s.kind === "record" && s.title) out.push({ s, who: p.pseudo || "Ami", uid: p.user_id });
     }));
-    return best;
-  } catch (e) { return null; }
+    return out.sort((a, b) => String(b.s.created_at || "").localeCompare(String(a.s.created_at || ""))); // tri stable : à égalité, le 1er trouvé
+  } catch (e) { return []; }
 }
+function friendRecord() { return friendRecords()[0] || null; }
+// classement entre amis pour un exercice, au 1RM estimé (score de la série) : toi + chaque ami qui a partagé un record de cet
+// exercice (son meilleur). Contenu proposé d'un partage « record » : payload { exId, mt, w, r, e1rm, date } (à valider, sec/amis).
+const PG_RANK_MT = ["wr", "lest", "assist"];
+function friendRanking(exId, frs = friendRecords(), L = recordLog(pgDone())) {
+  const by = {}, mine = L.best[exId], rows = mine && mine.sc > 0 ? [{ who: "Toi", me: true, v: mine.sc }] : [];
+  frs.forEach(f => { const p = f.s.payload || {}; if (p.exId !== exId || !(+p.e1rm > 0)) return;
+    if (!by[f.uid] || +p.e1rm > by[f.uid].v) by[f.uid] = { who: f.who, v: +p.e1rm }; });
+  return rows.concat(Object.values(by)).sort((a, b) => b.v - a.v);
+}
+// exercices qu'on peut classer : ceux des records partagés par les amis (poids × reps, lesté, assisté), le plus récent d'abord
+const pgRankExIds = frs => [...new Set(frs.map(f => (f.s.payload || {}).exId).filter(id => id && PG_RANK_MT.includes(mtOf(id)) && frs.some(f => (f.s.payload || {}).exId === id && +f.s.payload.e1rm > 0)))];
 function friendRecordHTML() {
   const f = friendRecord(); if (!f) return "";
   return `<div class="pgrow pgfr"><span class="pgav" aria-hidden="true">${esc((f.who[0] || "?").toUpperCase())}</span><span class="pgname">${esc(f.who)} · ${esc(f.s.title)}</span><span class="pgval">${esc(f.s.summary || "")}</span><span class="xs mut">ami</span></div>`;
@@ -122,16 +181,48 @@ function progExListHTML() {
   if (!all.length) return `<p class="mut sm">Enregistre des séances pour voir tes exercices ici.</p>`;
   return list.map(pgExRowHTML).join("") || `<p class="mut sm">Aucun exercice trouvé pour « ${esc(S.pgQ)} ».</p>`;
 }
+// ---------- écran Records (livraison B, maquette écrans 3 et 4) ----------
+// Moi : tous les records groupés (Cette semaine, puis par mois), pastille 1RM / CHARGE / REPS (TEMPS, DISTANCE), date à droite ;
+// en bas, repliée, l'ancienne carte « Records » (29/11 : la meilleure série de chaque exercice ; décidé avec Vuthy le 03/12).
+// Amis (Liftoff) : seulement si Amis est actif ET qu'un ami partage un record (règle 3) ; sinon ni onglet ni sélecteur.
+const PG_TAG_SAY = { "1RM": "record de 1RM estimé", CHARGE: "record de charge", REPS: "record de reps", TEMPS: "record de temps", DISTANCE: "record de distance" };
+const pgDay = t => { const d = new Date(t); return `${d.getDate()} ${MOIS[d.getMonth()]}`; };
+const recRowHTML = e => { const n = getEx(e.exId).name, v = fmtRec(e.set, e.mt);
+  return `<div class="pgrow" data-act="pgEx" data-v="${esc(e.exId)}" role="button" tabindex="0" aria-label="${esc(`${n} : ${v}, ${PG_TAG_SAY[e.tag] || "record"}, ${pgDay(e.date)}`)}"><span class="pgname">${esc(n)}</span><span class="pgval">${esc(v)}</span><span class="pgtag" aria-hidden="true">${e.tag}</span><span class="pgdate xs mut" aria-hidden="true">${pgDay(e.date)}</span></div>`; };
+function recordsHTML() {
+  const frs = friendRecords(), tab = frs.length && S.recTab === "amis" ? "amis" : "moi";
+  const seg = frs.length ? `<div class="segtabs" role="tablist">${[["moi", "Moi"], ["amis", "Amis"]].map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-act="recTab" data-v="${k}">${l}</button>`).join("")}</div>` : "";
+  return pgHead("Records") + seg + (tab === "amis" ? recordsFriendsHTML(frs) : recordsMineHTML());
+}
+function recordsMineHTML() {
+  const done = pgDone(), L = recordLog(done), groups = recordGroups(L);
+  const empty = done.length ? "Pas encore de record : bats une de tes séries pour le voir ici." : "Tes records apparaîtront ici après tes premières séances.";
+  const list = groups.map(g => `<div class="card pgcard pgrecs"><h2>${g.label}</h2>${g.ev.map(recRowHTML).join("")}</div>`).join("") || `<div class="card"><p class="mut sm">${empty}</p></div>`;
+  const legend = groups.length ? `<p class="xs mut pglegend">1RM : meilleur 1RM estimé · CHARGE : le plus lourd · REPS : plus de reps à cette charge (ou plus lourd)</p>` : "";
+  // ancienne carte « Records » : la meilleure série de chaque exercice (séance en cours exclue, relecture du 03/12)
+  const exIds = pgExIds(), live = pgLiveId(), bw = bwNow();
+  const recs = exIds.map(id => { const mt = mtOf(id), sc = s => setScore(s, mt, bw), h = exerciseHistory(id, live, undefined, true); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || sc(s) > sc(b) || (sc(s) === sc(b) && pgMoreReps(s, b)) ? s : b, null); return { id, mt, best }; }).filter(x => x.best);
+  const old = recs.length ? `<details class="card pgold" ${S.pgOld ? "open" : ""}><summary data-act="pgOld"><b>Ma meilleure série par exercice</b></summary>
+      <p class="xs mut" style="margin:6px 0 4px">Ta meilleure série de chaque exercice. Touche un exercice pour voir son historique.</p>
+      ${recs.map(x => `<div class="entry" data-act="pgEx" data-v="${esc(x.id)}" role="button" tabindex="0"><span class="sm">${esc(getEx(x.id).name)}</span><span class="sm b">${esc(fmtSet(x.best, x.mt))}${x.mt === "wr" ? ` <span class="mut xs">(1RM ≈ ${r0(e1rm(x.best))})</span>` : ""} <span class="mut">›</span></span></div>`).join("")}</details>` : "";
+  return list + legend + old;
+}
+function recordsFriendsHTML(frs) {
+  const today = todayKey(), ago = c => { const t = new Date(c); return isNaN(t) ? "" : ` · ${agoShort(daysBetween(dateKey(t), today))}`; };
+  const rows = frs.slice(0, 20).map(f => `<div class="pgrow pgfr"><span class="pgav" aria-hidden="true">${esc((f.who[0] || "?").toUpperCase())}</span><span class="pgname pgwho"><span>${esc(f.who)}</span><span class="xs mut">${esc(f.s.title)}${ago(f.s.created_at)}</span></span><span class="pgval">${esc(f.s.summary || "")}</span></div>`).join("");
+  const ids = pgRankExIds(frs), ex = ids.includes(S.pgRankEx) ? S.pgRankEx : ids[0];
+  const rank = ex ? friendRanking(ex, frs) : [];
+  const rankCard = ex ? `<div class="card pgcard pgrank"><h2>${esc(getEx(ex).name)} entre amis</h2>
+      ${rank.map((r, i) => `<div class="pgrow pgfr${r.me ? " me" : ""}"><span class="pgname">${i + 1}. ${esc(r.who)}</span><span class="pgval">${i ? "" : `<span class="xs mut">1RM </span>`}${r0(r.v)}</span></div>`).join("")}
+      ${ids.length > 1 ? `<label class="xs mut pgrankx">Change d'exercice <select data-act="pgRankEx" aria-label="Change d'exercice">${ids.map(id => `<option value="${esc(id)}" ${id === ex ? "selected" : ""}>${esc(getEx(id).name)}</option>`).join("")}</select></label>` : ""}</div>` : "";
+  return `<div class="card pgcard"><h2>Derniers records de tes amis</h2>${rows}</div>${rankCard}
+    <p class="xs mut pglegend">Seulement les amis qui partagent leurs records (privé par défaut).</p>`;
+}
 // exercices des séances terminées (la séance en cours n'y est pas) ; id de la séance en cours, à exclure des historiques
 const pgExIds = () => [...new Set(pgDone().flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => e.id)))];
 const pgLiveId = () => (workouts().find(w => w.live) || {})._id;
 function progSubHTML(sub) {
-  if (sub === "records") { // ancienne carte « Records » (29/11) : la meilleure série de chaque exercice ; un tap = son historique
-    const exIds = pgExIds(), live = pgLiveId(); // séance en cours exclue (relecture du 03/12) : comme les 3 cartes et la fiche ouverte au tap
-    const bw = bwNow(), recs = exIds.map(id => { const mt = mtOf(id), sc = s => setScore(s, mt, bw), h = exerciseHistory(id, live, undefined, true); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || sc(s) > sc(b) || (sc(s) === sc(b) && pgMoreReps(s, b)) ? s : b, null); return { id, mt, best }; }).filter(x => x.best);
-    return `${pgHead("Records")}<p class="xs mut" style="margin:0 4px 8px">Ta meilleure série de chaque exercice. Touche un exercice pour voir son historique.</p>
-      <div class="card">${recs.map(x => `<div class="entry" data-act="pgEx" data-v="${esc(x.id)}" role="button" tabindex="0"><span class="sm">${esc(getEx(x.id).name)}</span><span class="sm b">${esc(fmtSet(x.best, x.mt))}${x.mt === "wr" ? ` <span class="mut xs">(1RM ≈ ${r0(e1rm(x.best))})</span>` : ""} <span class="mut">›</span></span></div>`).join("") || `<p class="mut sm">—</p>`}</div>`;
-  }
+  if (sub === "records") return recordsHTML();
   if (sub === "semaine") { // ancienne carte « Volume » (même tableau de 18 groupes), sur la semaine du lundi à aujourd'hui
     const wk = pgWeekSummary(), vol = wk.vol;
     return `${pgHead("Cette semaine")}<p class="sm mut" style="margin:0 4px 10px">${pgPlural(wk.n, "séance")} · ${pgPlural(wk.sets, "série")}${wk.pct ? ` · ${pgPctHTML(wk.pct)} vs les mêmes jours de la semaine dernière` : ""}</p>
@@ -151,10 +242,17 @@ function progSubHTML(sub) {
 }
 // ---------- actions ----------
 Object.assign(ACT, {
-  pgSub: el => { S.progSub = el.dataset.v; S.pgQ = ""; render(); window.scrollTo(0, 0); },
+  pgSub: el => { S.progSub = el.dataset.v; S.pgQ = ""; S.recTab = "moi"; S.pgOld = false; render(); window.scrollTo(0, 0); },
+  recTab: el => { S.recTab = el.dataset.v; render(); },
+  pgOld: () => { S.pgOld = !S.pgOld; setTimeout(render, 0); }, // bloc replié « Ma meilleure série par exercice » (comme pCrea)
   pgBack: () => { S.progSub = null; S.pgQ = ""; render(); window.scrollTo(0, 0); },
   // fiche de l'exercice ouverte directement sur l'onglet Historique (exMuscleSheet remet « ex » à l'appel : on règle après)
   pgEx: el => { const id = el.dataset.v; S.bodyEx = id; const f = exMuscleSheet(id); S.exTab = "hist"; openSheet(f); }
+});
+// « Change d'exercice » du classement entre amis (comme progEx : blur, sinon render() attend la fin de la saisie)
+document.addEventListener("change", ev => {
+  const el = ev.target; if (!el || !el.dataset || el.dataset.act !== "pgRankEx") return;
+  S.pgRankEx = el.value; el.blur(); render();
 });
 // recherche de « Tous mes exercices » : seule la liste change (le champ garde le clavier)
 document.addEventListener("input", ev => {

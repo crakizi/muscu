@@ -129,7 +129,7 @@ async def main():
       check("Amis retirés : plus de ligne ami", await pg.locator("#app .pgfr").count() == 0)
 
       # ===== 3) sous-écrans =====
-      await click("#app [data-act=pgSub][data-v=records]"); t = await txt()
+      await click("#app [data-act=pgSub][data-v=records]"); await click("#app .pgold summary"); t = await txt() # livraison B : ancienne liste repliée en bas de Records
       check("Tous les records : titre « Records », retour ‹, pas d'onglets", "Records" in t and await pg.locator("#app [data-act=pgBack]").count() == 1 and await pg.locator("#app .segtabs").count() == 0, t[:100])
       sq = await J("(() => { const h = exerciseHistory('squat', pgLiveId(), undefined, true).flatMap(x => x.sets); const b = h.reduce((b, s) => !b || e1rm(s) > e1rm(b) ? s : b, null); return [b.w, b.r, Math.round(e1rm(b))]; })()")
       check("Tous les records : l'ancienne liste (squat « kg × reps » + « 1RM ≈ »)", f"{sq[0]} kg × {sq[1]}" in t and f"1RM ≈ {sq[2]}" in t, sq)

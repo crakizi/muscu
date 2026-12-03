@@ -43,7 +43,7 @@ async def main():
         try: return json.loads(await pg.evaluate(f"JSON.stringify({x}) ?? 'null'"))
         except Exception as e: return f"ERREUR {str(e)[:200]}"
       async def seed(spec): return await J(f"({SEED})({json.dumps(spec)})")
-      async def sub(v, wait=450): await pg.evaluate(f"document.activeElement && document.activeElement.blur && document.activeElement.blur(); S.tab = 'progress'; S.progTab = 'exos'; S.sheet = null; S.progSub = {json.dumps(v)}; S.pgQ = ''; render(); window.scrollTo(0, 0)"); await pg.wait_for_timeout(wait)
+      async def sub(v, wait=450): await pg.evaluate(f"document.activeElement && document.activeElement.blur && document.activeElement.blur(); S.tab = 'progress'; S.progTab = 'exos'; S.sheet = null; S.progSub = {json.dumps(v)}; S.pgQ = ''; S.pgOld = true; /* livraison B : l'ancienne liste est repliée en bas de Records */ render(); window.scrollTo(0, 0)"); await pg.wait_for_timeout(wait)
       base = f"http://localhost:{PORT}/index.local.html"
       await pg.goto(base); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500)
 
