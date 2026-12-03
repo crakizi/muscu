@@ -2,6 +2,36 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 03/12/2026 — Bloc 3, livraison A : Progrès › Exercices en 3 cartes (branche `sec/mobile`, non publié)
+- **Demande de Vuthy** (03/12, message préparé avec le centre de contrôle, maquette privée validée) : l'onglet Progrès › Exercices n'a plus que 3 cartes ; le reste à un tap. Ses réponses avant le plan : semaine = lundi → aujourd'hui, comparée aux mêmes jours de la semaine d'avant ; corps : beaucoup = 10 séries ou plus, un peu = 1 à 9, rien = 0 ; anciennes cartes rangées derrière les liens.
+- **Fait** (nouveau fichier `dev/src/progres.js`) :
+  - **Records récents** : 3 derniers records (un par exercice, même règle que la fiche d'une séance), « NOUVEAU » si de la dernière séance, sinon « il y a N j » ; ligne d'un ami prête mais invisible tant qu'Amis n'est pas actif et qu'aucun ami ne partage de record ;
+  - **Cette semaine** : « N séances · N séries », « ↑ % » vert ou « ↓ % » gris (jamais rouge), corps 3D coloré par groupe (nouveaux jetons `--vol-hi/mid/lo`, clair et sombre) ;
+  - **Mes exercices** : les 3 plus faits, 1RM estimé ou meilleure série, mini-courbe ; tap = fiche de l'exercice sur Historique ;
+  - **derrière les liens** : « Tous les records › » (ancienne carte Records), « Détail › » (ancien tableau de volume, calculé maintenant sur la semaine), « Tous mes exercices › » (liste avec recherche sans accents + ancienne courbe « Progression par exercice ») ; le bouton Progrès de la barre du bas ramène toujours à l'écran principal.
+- **Rien de perdu** : aucune clé du Store créée, renommée ou supprimée ; tout est recalculé depuis les séances. `weeklyVolume` garde son résultat (il passe par le nouveau `volumeOf`) ; `workoutRecords` lit le poids du corps une fois (même résultat, plus rapide).
+- **Vérification 2 (pilule de repos après « Abandonner »)** : corrigée sur le web (`cancelWok` appelle `restStop()`) et alignée dans le pont iPhone ; l'écran Séance natif était déjà bon.
+- **Vérifications 1 et 3 (rapport seulement)** : données personnelles en dur (~15 endroits) et « séries prévues = 3 » (pas partout) : détail et propositions dans `docs/ETAT.md`, Décisions 9 et 10.
+- **Relecture indépendante** (4 relecteurs neufs, chaque défaut revérifié par un sceptique) : 0 grave, 10 petits défauts confirmés (dont 2 déjà là avant), 4 fausses alertes écartées. Tous reproduits d'abord dans `dev/testprogresfix.py` (le test échouait), puis corrigés :
+  - « Mes exercices » d'un exercice noté à 0 kg montrait les reps de la 1re série, pas la meilleure ;
+  - le message « 🏆 Nouveau record » en séance (web **et** iPhone) annonçait un record à égalité de 1RM estimé (80 × 5 après 70 × 10) ou en oubliant le réglage « Échauffement dans les stats », record ensuite compté nulle part (déjà là avant) ;
+  - « Tous les records › » et la courbe de « Tous mes exercices › » comptaient la séance en cours, contrairement aux cartes et à la fiche (3 chiffres différents) ;
+  - glisser vers la droite dans un sous-écran menait à l'onglet Séance (c'est maintenant le retour) ; revenir sur Progrès en glissant rouvrait le sous-écran sans les onglets ;
+  - lignes impossibles à ouvrir au clavier (Entrée / Espace, app Mac) ;
+  - le menu « Progression par exercice » ne changeait la courbe qu'après un clic ailleurs (déjà là avant) ;
+  - tableau « Détail » : barres rouges pour un volume faible, presque toutes rouges en début de semaine → mêmes couleurs que le corps ;
+  - « un peu » et « rien » trop proches sur le corps (contraste 2,2 à 2,6:1) → nouveau bleu `#768AAA` (au moins 3:1 avec ses voisins, clair et sombre).
+- **Contre-vérification des corrections** (2 relecteurs neufs + 2 sceptiques ; la 1re tentative s'était arrêtée sur la limite d'utilisation) : les 10 corrections tiennent, sans régression. 5 petits défauts de plus, tous jugés mineurs et presque tous déjà là avant :
+  - **corrigés** (tests d'abord : `testprogresfix.py` 30/30, `measure.test.ts` et `history.test.ts`) :
+    - « 🏆 Nouveau record » répété à chaque série à la nouvelle charge (105 × 5 trois fois = 3 messages) : les séries déjà notées dans la séance comptent maintenant (web et iPhone) ;
+    - au passage, 2 cas rares suivent aussi la règle de Progrès : un exercice noté avant seulement à 0 kg, et l'échauffement quand « Échauffement dans les stats » est allumé (iPhone : le pont transmet `best: null` la 1re fois et `wuStats`) ;
+    - exercice noté à 0 kg : « Tous les records » et la fiche (web et iPhone) prennent la série avec le plus de reps, comme « Mes exercices » ;
+    - glisser « retour » pendant la recherche de « Tous mes exercices » (clavier ouvert) ne faisait rien jusqu'au tap suivant : le clavier se ferme et l'écran change tout de suite ;
+  - **laissé tel quel (à valider)** : sur le corps 3D, l'éclairage rapproche les 3 teintes (environ 2,4 à 2,8:1 mesurés sur l'image, 3:1 en couleur pure). Avec cet éclairage, l'écart entre la teinte la plus foncée et la plus claire est d'environ 6,9:1 : 3:1 sur les 2 paires (9:1 au total) n'est pas atteignable sans toucher à l'éclairage du corps. Les 3 niveaux restent distinguables, la légende est à côté et « Détail › » donne les chiffres.
+- **Problème rencontré** : une fonction `weekSummary` du nouveau fichier portait le même nom qu'une fonction du coach IA (`ui.js`) et l'écrasait sans erreur ; vue par `testmesure.py`, renommée `pgWeekSummary`.
+- **Tests** : nouveau `dev/testprogres.py` 53/53 et `dev/testprogresfix.py` 30/30 ; tests adaptés sans rien retirer : `testhistorique` (3 cartes puis chaque sous-écran), `testscenarios` (records, volume et courbe dans les sous-écrans), `testmesure` (« 51 s », « Meilleur temps »). Batterie complète après les corrections : tout OK sauf « Copier hier » (connu, `testscenarios` 79/80) ; iPhone : tests node 197/197, tsc et eslint OK ; contrastes `testdesign2` 2619, 0 sous le seuil. Captures `dev/shots/progres/`, planches `docs/rapports/bloc3-A-*.png`.
+- **iPhone (simulateur, version locale, après les corrections)** : 3 cartes aux nouvelles couleurs, fiche sur Historique, « Tous mes exercices », retour par la barre du bas et en glissant vers la droite depuis un sous-écran ; dans une séance de test, « 🏆 Nouveau record » ne s'affiche qu'une fois (65 × 8 puis 65 × 8 : un seul message ; 70 × 8 : message).
+
 ## 01/12/2026 — Publication : bloc 2 (navigation, Accueil, programmes, séance avancée), branche `sec/mobile`
 - **Accord de Vuthy** : « Publie » (01/12), après le rapport final du bloc 2 et ses 7 planches (`docs/rapports/bloc2-*.png`).
 - **`main` avant publication** : `1a68ac9` (pour revenir en arrière). Fusion : `integ-2026-12-01` = `origin/main` + `sec/mobile` (13 commits, avance rapide, sans conflit). Publication : `6904df5`, version `1796117820`.

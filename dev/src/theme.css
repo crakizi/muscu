@@ -352,8 +352,8 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 .amhead{margin-bottom:var(--sp-2,8px)}.amback{font-size:30px;line-height:1;padding:0 8px 4px 0;color:var(--txt);background:none}
 /* ---------- Progrès › Exercices (bloc 3, livraison A, 03/12 — maquette progres-finale) ---------- */
 /* corps de « Cette semaine » : beaucoup (10 séries ou plus) / un peu / rien, en Slate Blue ; inversé en sombre pour rester lisible */
-:root{--vol-hi:var(--slate-900,#303E5C);--vol-mid:var(--slate-400,#8296B5);--vol-lo:var(--slate-50,#EDF0F6)}
-html.dark{--vol-hi:var(--slate-200,#C6D2E4);--vol-mid:var(--slate-600,#526889);--vol-lo:#2B3346}
+:root{--vol-hi:var(--slate-900,#303E5C);--vol-mid:#768AAA;--vol-lo:var(--slate-50,#EDF0F6)} /* entre slate-400 et slate-600 : ≥ 3:1 avec ses deux voisins en couleur pure, clair et sombre (relecture du 03/12) ; sur le corps 3D, l'éclairage rapproche les teintes (≈ 2,4 à 2,8:1 mesurés) : la légende et « Détail › » donnent les chiffres */
+html.dark{--vol-hi:var(--slate-50,#EDF0F6);--vol-mid:#768AAA;--vol-lo:#2B3346}
 .pgcard h2{margin:0 0 6px}.pghead{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;margin-bottom:6px}.pghead h2{margin:0}
 .pgrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer;min-height:44px}
 .pgname{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

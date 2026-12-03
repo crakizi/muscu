@@ -7,7 +7,7 @@ import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'r
 import { act, type LiveEx } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
 import { type Ghost, ghostCmp, ghostSummary } from '@/data/ghost';
-import { draftM, fmtSec, fmtSet, fmtShort, type MSet, setScore, sugM, sugPillM, volLabel } from '@/data/measure';
+import { draftM, fmtSec, fmtSet, fmtShort, isNewRecord, type MSet, sugM, sugPillM, volLabel } from '@/data/measure';
 import { Rest } from '@/data/rest';
 import { nextLabel } from '@/data/rest-logic';
 import { sugPill } from '@/data/sug';
@@ -97,7 +97,7 @@ export function ExerciseCard({ ex, i, wid, inc, t, onRecord }: { ex: LiveEx; i: 
     // notification « Repos jusqu'à 21:16 · Élévations latérales · série 3 ensuite » (la série qui vient après ce repos)
     // superset (bloc 2, livraison C) : on enchaîne, le repos se lance après le dernier exercice du groupe
     if (wu || ex.ssRest !== false) Rest.start(ex.id, wu ? 60 : ex.rest, nextLabel(ex.name, wu ? work.length + 1 : work.length + 2));
-    if (!wu && ex.best && setScore(v, mt, ex.bw) > ex.best) onRecord(mt);
+    if (isNewRecord(v, wu, ex, mt, ex.bw)) onRecord(mt);
     if (v.sec != null && mt === 'time') setSec(v.sec);
     // série suivante (poids × reps) : la même série la dernière fois s'il n'y a pas de conseil de charge, sinon on garde ce qu'on vient de faire
     const nx = mt === 'wr' && !wu && ex.sug.w == null ? ex.last?.sets[work.length + 1] : undefined;

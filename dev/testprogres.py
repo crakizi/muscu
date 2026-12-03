@@ -131,9 +131,9 @@ async def main():
       # ===== 3) sous-écrans =====
       await click("#app [data-act=pgSub][data-v=records]"); t = await txt()
       check("Tous les records : titre « Records », retour ‹, pas d'onglets", "Records" in t and await pg.locator("#app [data-act=pgBack]").count() == 1 and await pg.locator("#app .segtabs").count() == 0, t[:100])
-      sq = await J("(() => { const h = exerciseHistory('squat', undefined, undefined, true).flatMap(x => x.sets); const b = h.reduce((b, s) => !b || e1rm(s) > e1rm(b) ? s : b, null); return [b.w, b.r, Math.round(e1rm(b))]; })()")
+      sq = await J("(() => { const h = exerciseHistory('squat', pgLiveId(), undefined, true).flatMap(x => x.sets); const b = h.reduce((b, s) => !b || e1rm(s) > e1rm(b) ? s : b, null); return [b.w, b.r, Math.round(e1rm(b))]; })()")
       check("Tous les records : l'ancienne liste (squat « kg × reps » + « 1RM ≈ »)", f"{sq[0]} kg × {sq[1]}" in t and f"1RM ≈ {sq[2]}" in t, sq)
-      check("Tous les records : la séance en cours compte (comme avant)", sq[0] == 200, sq)
+      check("Tous les records : la séance en cours ne compte pas (comme les cartes et la fiche ; relecture du 03/12)", sq[0] == 105 and "200 kg" not in t, sq)
       await shot("a3-tous-les-records.png")
       await click("#app [data-act=pgEx][data-v=rdl]", 600)
       check("tap sur un record → fiche ouverte sur Historique", await J("S.exTab") == "hist" and await pg.locator(".sheet .extp[data-p=hist].on").count() == 1 and await pg.locator(".sheet svg.rmcurve").count() == 1)

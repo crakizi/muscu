@@ -11,6 +11,8 @@ const pgDone = () => workouts().filter(w => !w.live); // la séance en cours ne 
 // Records datés, dans l'ordre. Même règle que workoutRecords (core.js) : la meilleure série d'un exercice dans une séance
 // (setScore : 1RM estimé, force avec le poids du corps, reps, temps, km) bat toutes les séances d'avant ; la 1re fois ne
 // compte pas ; une égalité non plus. ws = séances terminées, dans n'importe quel ordre. Sans Store : testable seul.
+// à score égal (0 kg × reps : score 0), la série avec le plus de reps est la meilleure (relecture du 03/12) ; ne change pas les records
+const pgMoreReps = (a, b) => !!a && (!b || (+a.r || 0) > (+b.r || 0));
 function recordLog(ws, o = {}) {
   const bw = o.bw != null ? o.bw : bwNow(), sets = o.sets || statSets, mtf = o.mt || mtOf, mts = {}, best = {}, ev = [];
   const list = ws.slice().sort((a, b) => a.start - b.start);
@@ -19,14 +21,14 @@ function recordLog(ws, o = {}) {
     (w.ex || []).forEach((e, pos) => {
       const ss = sets(e); if (!ss.length) return; const mt = mts[e.id] || (mts[e.id] = mtf(e.id));
       const t = top[e.id] || (top[e.id] = { sc: -Infinity, set: null, pos });
-      ss.forEach(s => { const sc = setScore(s, mt, bw); if (sc > t.sc) { t.sc = sc; t.set = s; } });
+      ss.forEach(s => { const sc = setScore(s, mt, bw); if (sc > t.sc || (sc === t.sc && pgMoreReps(s, t.set))) { t.sc = sc; t.set = s; } });
     });
     Object.entries(top).forEach(([id, t]) => {
       const b = best[id];
       if (b && t.sc > b.sc + 1e-9) ev.push({ exId: id, mt: mts[id], wid: w._id, date: w.start, set: t.set, value: t.sc, prev: b.sc, pos: t.pos });
       const st = b || (best[id] = { sc: -Infinity, set: null, wid: null, date: 0, n: 0, last: 0, pts: [] });
       st.n++; st.last = w.start; st.pts.push({ date: w.start, sc: t.sc });
-      if (t.sc > st.sc) Object.assign(st, { sc: t.sc, set: t.set, wid: w._id, date: w.start });
+      if (t.sc > st.sc || (t.sc === st.sc && pgMoreReps(t.set, st.set))) Object.assign(st, { sc: t.sc, set: t.set, wid: w._id, date: w.start });
     });
   });
   return { ev, best, lastWid: list.length ? list[list.length - 1]._id : null };
@@ -120,23 +122,26 @@ function progExListHTML() {
   if (!all.length) return `<p class="mut sm">Enregistre des séances pour voir tes exercices ici.</p>`;
   return list.map(pgExRowHTML).join("") || `<p class="mut sm">Aucun exercice trouvé pour « ${esc(S.pgQ)} ».</p>`;
 }
+// exercices des séances terminées (la séance en cours n'y est pas) ; id de la séance en cours, à exclure des historiques
+const pgExIds = () => [...new Set(pgDone().flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => e.id)))];
+const pgLiveId = () => (workouts().find(w => w.live) || {})._id;
 function progSubHTML(sub) {
   if (sub === "records") { // ancienne carte « Records » (29/11) : la meilleure série de chaque exercice ; un tap = son historique
-    const exIds = [...new Set(workouts().flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => e.id)))];
-    const bw = bwNow(), recs = exIds.map(id => { const mt = mtOf(id), sc = s => setScore(s, mt, bw), h = exerciseHistory(id, undefined, undefined, true); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || sc(s) > sc(b) ? s : b, null); return { id, mt, best }; }).filter(x => x.best);
+    const exIds = pgExIds(), live = pgLiveId(); // séance en cours exclue (relecture du 03/12) : comme les 3 cartes et la fiche ouverte au tap
+    const bw = bwNow(), recs = exIds.map(id => { const mt = mtOf(id), sc = s => setScore(s, mt, bw), h = exerciseHistory(id, live, undefined, true); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || sc(s) > sc(b) || (sc(s) === sc(b) && pgMoreReps(s, b)) ? s : b, null); return { id, mt, best }; }).filter(x => x.best);
     return `${pgHead("Records")}<p class="xs mut" style="margin:0 4px 8px">Ta meilleure série de chaque exercice. Touche un exercice pour voir son historique.</p>
-      <div class="card">${recs.map(x => `<div class="entry" data-act="pgEx" data-v="${esc(x.id)}"><span class="sm">${esc(getEx(x.id).name)}</span><span class="sm b">${esc(fmtSet(x.best, x.mt))}${x.mt === "wr" ? ` <span class="mut xs">(1RM ≈ ${r0(e1rm(x.best))})</span>` : ""} <span class="mut">›</span></span></div>`).join("") || `<p class="mut sm">—</p>`}</div>`;
+      <div class="card">${recs.map(x => `<div class="entry" data-act="pgEx" data-v="${esc(x.id)}" role="button" tabindex="0"><span class="sm">${esc(getEx(x.id).name)}</span><span class="sm b">${esc(fmtSet(x.best, x.mt))}${x.mt === "wr" ? ` <span class="mut xs">(1RM ≈ ${r0(e1rm(x.best))})</span>` : ""} <span class="mut">›</span></span></div>`).join("") || `<p class="mut sm">—</p>`}</div>`;
   }
   if (sub === "semaine") { // ancienne carte « Volume » (même tableau de 18 groupes), sur la semaine du lundi à aujourd'hui
     const wk = pgWeekSummary(), vol = wk.vol;
     return `${pgHead("Cette semaine")}<p class="sm mut" style="margin:0 4px 10px">${pgPlural(wk.n, "séance")} · ${pgPlural(wk.sets, "série")}${wk.pct ? ` · ${pgPctHTML(wk.pct)} vs les mêmes jours de la semaine dernière` : ""}</p>
       <div class="card"><div class="pgbody big"><div class="pgfig">${bodyThumbHTML({ colors: pgVolColors(wk.level) })}</div><div class="pgside">${pgLegendHTML()}</div></div></div>
       <div class="card"><h2>Séries par muscle</h2><p class="xs mut">Séries dures par muscle depuis lundi (secondaire = ½). Repère des études : ~10-20 séries/semaine pour l'hypertrophie (Schoenfeld 2017, Pelland 2024).</p>
-      <table class="vol">${VOLUME_GROUPS.map(g => { const v = vol[g]; const col = v >= 10 ? "var(--grn)" : v >= 6 ? "var(--org)" : "var(--red)";
+      <table class="vol">${VOLUME_GROUPS.map(g => { const v = vol[g]; const col = v >= PG_VOL_HI ? "var(--vol-hi)" : "var(--vol-mid)"; /* mêmes couleurs que le corps, jamais de rouge (relecture du 03/12) */
         return `<tr><td style="width:42%">${g}</td><td><div class="bar"><i style="width:${Math.min(100, v / 20 * 100)}%;background:${col}"></i></div></td><td style="width:40px;text-align:right">${r1(v)}</td></tr>`; }).join("")}</table></div>`;
   }
   if (sub === "exos") { // tous mes exercices (recherche) + ancienne carte « Progression par exercice » (courbe Chart.js #chE)
-    const exIds = [...new Set(workouts().flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => e.id)))];
+    const exIds = pgExIds(); // séance en cours exclue (la courbe aussi : drawCharts, ui.js)
     if (!S.progEx || !exIds.includes(S.progEx)) S.progEx = exIds[0] || null;
     return `${pgHead("Mes exercices")}<input type="search" class="pgq" data-input="pgQ" placeholder="Rechercher un exercice" value="${esc(S.pgQ || "")}" autocomplete="off" aria-label="Rechercher un exercice">
       <div class="card pgex"><div id="pgList">${progExListHTML()}</div></div>

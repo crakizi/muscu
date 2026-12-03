@@ -71,3 +71,10 @@ test('historique assisté : moins d’aide = meilleur record', () => {
   const h = exHistory([{ date: 2, sets: [{ w: 10, r: 8 }] }, { date: 1, sets: [{ w: 20, r: 8 }] }], 'assist', 80);
   assert.equal(h.best?.w, 10); assert.equal(h.rows[0].g, 1);
 });
+
+// relecture du bloc 3 (03/12) : à score égal (exercice noté à 0 kg), le record est la série avec le plus de reps
+// (même départage que « Mes exercices » et « Tous les records » de l'app web)
+test('historique à 0 kg : record = la série avec le plus de reps', () => {
+  const h = exHistory([{ date: 4, sets: [{ w: 0, r: 22 }] }, { date: 3, sets: [{ w: 0, r: 20 }, { w: 0, r: 25 }] }, { date: 1, sets: [{ w: 0, r: 8 }] }], 'wr', 80);
+  assert.equal(h.best?.r, 25); assert.equal(h.best?.date, 3);
+});

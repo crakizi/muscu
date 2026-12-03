@@ -480,11 +480,11 @@ function drawCharts() {
   if ($("#chK")) charts.push(new Chart($("#chK"), { type: "bar", data: { labels: ks.map(k => fmtDay(k).split(" ").slice(0, 2).join(" ")), datasets: [
     { label: "Apports", data: ks.map(k => r0(dayTotals(k).kcal)), backgroundColor: CC($("#chK")).bars, borderRadius: 4, _ds: { backgroundColor: "bars" } },
     { type: "line", label: "Cible", data: ks.map(() => T.kcal), borderColor: CC($("#chK")).target, pointRadius: 0, borderDash: [5, 4], _ds: { borderColor: "target" } }] }, options: { plugins: { legend: { display: false } } } }));
-  if ($("#chE") && S.progEx && mtOf(S.progEx) !== "wr") { const mt = mtOf(S.progEx), bw = bwNow(), h = exerciseHistory(S.progEx).slice().reverse();
+  if ($("#chE") && S.progEx && mtOf(S.progEx) !== "wr") { const mt = mtOf(S.progEx), bw = bwNow(), h = exerciseHistory(S.progEx, typeof pgLiveId === "function" ? pgLiveId() : undefined).slice().reverse();
     // autres types de mesure : une seule courbe, la meilleure série de chaque séance (temps, reps, km, force avec le poids du corps)
     charts.push(new Chart($("#chE"), { type: "line", data: { labels: h.map(x => fmtDay(dateKey(new Date(x.date)))), datasets: [
       { label: curveLabel(mt), data: h.map(x => r1(Math.max(...x.sets.map(s => setScore(s, mt, bw))))), borderColor: CC($("#chE")).rm, tension: .25, _ds: { borderColor: "rm" } }] }, options: { plugins: { legend: { position: "bottom" } } } })); }
-  else if ($("#chE") && S.progEx) { const h = exerciseHistory(S.progEx).slice().reverse();
+  else if ($("#chE") && S.progEx) { const h = exerciseHistory(S.progEx, typeof pgLiveId === "function" ? pgLiveId() : undefined).slice().reverse();
     charts.push(new Chart($("#chE"), { type: "line", data: { labels: h.map(x => fmtDay(dateKey(new Date(x.date)))), datasets: [
       { label: "1RM estimé", data: h.map(x => r1(Math.max(...x.sets.map(e1rm)))), borderColor: CC($("#chE")).rm, tension: .25, _ds: { borderColor: "rm" } },
       { label: "Charge max", data: h.map(x => Math.max(...x.sets.map(s => s.w))), borderColor: CC($("#chE")).point, borderDash: [4, 4], tension: .25, _ds: { borderColor: "point" } }] }, options: { plugins: { legend: { position: "bottom" } } } })); }

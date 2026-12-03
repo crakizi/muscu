@@ -60,6 +60,15 @@ export function setScore(s: MSet, mt: Mt, bw: number) {
   if (mt === 'assist') return e1rm(Math.max(0, b - w), r);
   return e1rm(w, r);
 }
+// « Nouveau record » pendant la séance : même règle que les records de Progrès et de l'Accueil (relecture du bloc 3, 03/12) :
+// strictement mieux que les séances d'avant ET que les séries déjà notées dans cette séance (un seul message par record ;
+// une égalité, même à un arrondi près, ne compte pas), jamais la 1re fois (best = null : aucune séance d'avant),
+// échauffement compté seulement avec le réglage « Échauffement dans les stats » (wuStats).
+export function isNewRecord(v: MSet, wu: boolean, ex: { best: number | null; sets: MSet[]; wuStats?: boolean }, mt: Mt, bw: number) {
+  if (ex.best == null || (wu && !ex.wuStats)) return false;
+  const prior = Math.max(ex.best, ...ex.sets.filter(s => ex.wuStats || !s.wu).map(s => setScore(s, mt, bw)));
+  return setScore(v, mt, bw) > prior + 1e-9;
+}
 // ▲ ＝ ▼ d'une série par rapport à la même série la dernière fois
 export function setCmp(cur: MSet, prev: MSet | null | undefined, mt: Mt, bw: number): 1 | 0 | -1 | null {
   if (!prev) return null;

@@ -67,3 +67,10 @@ Retiré ou replié (lot 1) :
 - Tests : `dev/testanim.py`, `dev/testmuscu.py`, `dev/testscenarios.py`.
 - Captures dans `dev/shots/muscu/` (avant_*, apres_*), comparaisons `compare_saisie.jpg`, `compare_fiche.jpg`.
 - Push : `git -c push.negotiate=true push -u origin sec/muscu`.
+
+## 13. Progrès (bloc 3, depuis le 03/12/2026)
+- Fichier : `dev/src/progres.js` (dernier de la liste de `build.py`). Calculs sans affichage : `recordLog`, `recentRecords`, `pgWeekSummary`, `myExercises` ; affichage : `progExosHTML` (3 cartes), `progSubHTML` (sous-écrans `records`, `semaine`, `exos`, gardés dans `S.progSub`) ; actions `pgSub`, `pgBack`, `pgEx`.
+- Livraison A (03/12, `sec/mobile`, non publiée) : Records récents, Cette semaine (corps coloré `--vol-hi/mid/lo`), Mes exercices ; anciennes cartes derrière les liens. Test : `dev/testprogres.py`.
+- Règles à valider (voir `docs/ETAT.md`) : un record par exercice, séries comptées comme la fiche d'une séance, meilleur de tous les temps, séance en cours exclue.
+- À venir : B (écran Records, Moi | Amis), C (fiche › Historique : courbe 1M/3M/1A/Tout, records par nombre de reps), D (écran Cette semaine avec zone 10-20).
+- Attention : les noms sont globaux à tous les fichiers de `dev/src/` (un `weekSummary` en double a écrasé celui du coach).

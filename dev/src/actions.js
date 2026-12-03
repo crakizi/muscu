@@ -137,8 +137,13 @@ const ACT = {
     dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; if (!(typeof ssSkipRest === "function" && ssSkipRest(w0, i, !!dr.wu))) restStart(w0.ex[i].id, !!dr.wu); // superset : repos après le dernier (bloc 2)
     updW(w => w.ex[i].sets.push(Object.assign(v, { rir: dr.wu || mt === "time" || mt === "dist" ? null : rirDone ?? null, wu: !!dr.wu, t: Date.now() })));
     const wasWu = !!dr.wu; if (dr.wu) dr.wu = false;
-    const bw = bwNow(), h = exerciseHistory(liveWorkout().ex[i].id, liveWorkout()._id); const best = h.flatMap(x => x.sets).reduce((b, s) => Math.max(b, setScore(s, mt, bw)), 0);
-    if (!wasWu && best && setScore(v, mt, bw) > best) toast(mt === "wr" ? "🏆 Nouveau record (1RM estimé) !" : "🏆 Nouveau record !");
+    // même règle que les records (Progrès, Accueil ; contre-vérification du 03/12) : mieux que les séances d'avant ET que les séries déjà
+    // notées aujourd'hui (un seul message par record), égalité exclue, jamais la 1re fois, échauffement selon le réglage (statSets)
+    const lw = liveWorkout(), id = lw.ex[i].id, bw = bwNow(), cnt = e => typeof statSets === "function" ? statSets(e) : workSets(e);
+    const h = exerciseHistory(id, lw._id, undefined, true).filter(x => x.sets.length);
+    const today = lw.ex.flatMap((e, k) => e.id !== id ? [] : cnt(k === i ? Object.assign({}, e, { sets: (e.sets || []).slice(0, -1) }) : e));
+    const best = Math.max(...h.flatMap(x => x.sets).concat(today).map(s => setScore(s, mt, bw)));
+    if (h.length && (!wasWu || !!profile().wuStats) && setScore(v, mt, bw) > best + 1e-9) toast(mt === "wr" ? "🏆 Nouveau record (1RM estimé) !" : "🏆 Nouveau record !");
   },
   // chrono de la carte (durée) : ▶ lance, « Arrêter et noter » enregistre le temps, « Annuler » n'enregistre rien
   chronoGo: el => { const i = +el.dataset.i, w = liveWorkout(); if (!w) return; const goal = Math.round(parseFloat($(`input[data-input=draft][data-i="${i}"][data-k="sec"]`)?.value)) || 0;
@@ -361,6 +366,12 @@ document.addEventListener("click", ev => {
   const a = el.dataset.act; if (el.tagName === "SELECT" || (el.tagName === "INPUT" && el.type === "checkbox")) return;
   if (ACT[a]) { if (a !== "closeSheetBg") ev.preventDefault(); ACT[a](el, ev); }
 });
+// clavier (app Mac, navigateur) : Entrée ou Espace sur une ligne « role=button » = un tap (bloc 3, relecture du 03/12)
+document.addEventListener("keydown", ev => {
+  if (ev.key !== "Enter" && ev.key !== " ") return; const el = ev.target;
+  if (!el || !el.matches || !el.matches('[role="button"][data-act]') || /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+  ev.preventDefault(); el.click();
+});
 document.addEventListener("change", ev => {
   const el = ev.target;
   if (el.dataset.file === "cxMedia") { const f = el.files?.[0]; if (f && S.cx) { S.cx.media = f; S.cx.mediaKind = /^video/.test(f.type) ? "video" : "photo"; S.cx.mediaUrl = URL.createObjectURL(f); renderSheet(); } el.value = ""; return; }
@@ -377,7 +388,7 @@ document.addEventListener("change", ev => {
   if (el.dataset.act === "range") { const [a, b] = el.value.split("-").map(Number), w = liveWorkout();
     if (w) (w.ex || []).forEach((e, k) => { if (e.id === el.dataset.v) delete S.draft[k]; }); // kg / reps pré-remplis suivent la nouvelle fourchette
     setRange(el.dataset.v, a, b); return; }
-  if (el.dataset.act === "progEx") { S.progEx = el.value; render(); return; }
+  if (el.dataset.act === "progEx") { S.progEx = el.value; el.blur(); render(); return; } // sans blur, render() attend (isEditing) et la courbe ne change pas
   if (el.dataset.act === "moodTrack") { const pr = clone(Store.get("profile", {})); pr.moodTrack = el.checked; Store.set("profile", pr); renderSheet(); return; }
   if (el.dataset.act === "gymGoto") { if (el.value) gymGoto(el.value); el.value = ""; return; }
   if (el.dataset.act === "copyChk") { S.copySel[+el.dataset.v] = el.checked; renderSheet(); return; }

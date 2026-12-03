@@ -15,7 +15,8 @@ export type HInfo = { best: (HSet & { rm: number; date: number }) | null; rows: 
 export function exHistory(raw: HRaw[], mt: Mt = 'wr', bw = 75): HInfo {
   const sc = (s: HSet) => setScore(s, mt, bw);
   let best: HInfo['best'] = null;
-  for (const x of raw) for (const s of x.sets) { const rm = sc(s); if (!best || rm > best.rm) best = { ...s, rm, date: x.date }; }
+  // à score égal (exercice noté à 0 kg) : la série avec le plus de reps, comme l'app web (relecture du bloc 3, 03/12)
+  for (const x of raw) for (const s of x.sets) { const rm = sc(s); if (!best || rm > best.rm || (rm === best.rm && (s.r || 0) > (best.r || 0))) best = { ...s, rm, date: x.date }; }
   const rows = raw.map((x, k): HRow => {
     const g = raw[k + 1] ? ghostSummary(x.sets, raw[k + 1].sets, mt, bw) : null;
     return { ...x, g: g ? (g.verdict === 'up' ? 1 : g.verdict === 'down' ? -1 : 0) : null };

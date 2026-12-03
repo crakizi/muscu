@@ -18,7 +18,8 @@ export type LiveEx = {
   id: string; name: string; focus: string[]; done: boolean; sets: SetRow[];
   hidden?: boolean; // retiré par « Modifier » avec des séries : plus affiché, séries enregistrées à « Terminer » (livraison 4)
   last: { date: number; sets: SetRow[] } | null; sug: { text: string; w: number | null; up?: boolean } & Sug;
-  rr: [number, number]; draft: { w: number | string; r: number | string }; rest: number; best: number; img?: string | null;
+  rr: [number, number]; draft: { w: number | string; r: number | string }; rest: number; img?: string | null;
+  best: number | null; wuStats?: boolean; // record : meilleur score d'avant (null = 1re fois) et réglage « Échauffement dans les stats »
   mt: Mt; bw: number; // type de mesure (livraison 3b) et poids du corps (pour comparer lesté / assisté)
   note?: string; lastNote?: string; // note de cette séance, sinon la dernière note de l'exercice
   bar?: { kind: BarKind; kg: number | null } | null; // exercice à la barre : type et poids de la barre (null = pas réglé)
@@ -242,14 +243,19 @@ export const INJECT = `(function(){
         if (!sug.kind) { var top = last ? Math.max.apply(null, last.sets.map(function(s){ return s.w; })) : 0;
           sug = Object.assign({}, sug, { lo: rr[0], hi: rr[1], top: top, kind: !last ? 'first' : sug.up ? 'up'
             : last.sets.some(function(s){ return s.w === top && s.r < rr[0]; }) ? 'under' : 'keep' }); }
-        var mt = mtOf(e.id), best = hist(e.id, false).reduce(function(b, z){ return z.sets.reduce(function(bb, s){ return Math.max(bb, score(s, mt, bw)); }, b); }, 0);
+        /* record : séries comme les records de Progrès (échauffement selon le réglage) quand l'app web le sait (bloc 3, 03/12) */
+        /* best = null s'il n'y a aucune séance d'avant (jamais de record la 1re fois) ; il compte aussi les autres cartes du même exercice dans cette séance */
+        var mt = mtOf(e.id), st = typeof statSets === 'function' && typeof exerciseHistory === 'function', wuS = st && typeof profile === 'function' && !!profile().wuStats;
+        var prevH = (st ? exerciseHistory(e.id, lw._id, undefined, true) : hist(e.id, false)).filter(function(z){ return z.sets && z.sets.length; });
+        var best = prevH.length ? lw.ex.reduce(function(b, o, k){ return k === i || o.id !== e.id ? b : (st ? statSets(o) : work(o)).reduce(function(bb, s){ return Math.max(bb, score(s, mt, bw)); }, b); },
+          prevH.reduce(function(b, z){ return z.sets.reduce(function(bb, s){ return Math.max(bb, score(s, mt, bw)); }, b); }, 0)) : null;
         // pré-remplissage (comme exDraft) : la série d'avant de cette séance, sinon le conseil de charge, sinon la même série la dernière fois
         var ws = work(e), lastW = ws[ws.length - 1], gs = last ? last.sets[ws.length] : null;
         var dw = lastW ? lastW.w : (sug.w != null ? sug.w : (gs ? gs.w : ''));
         var drr = lastW ? lastW.r : (sug.up ? rr[0] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);
         return { id: e.id, name: x.name, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, hidden: !!e.hidden, sets: e.sets || [],
           last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
-          sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), best: best, bar: barInfo(e.id), mt: mt, bw: bw,
+          sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), best: best, wuStats: wuS, bar: barInfo(e.id), mt: mt, bw: bw,
           hint: typeof progSetHint === 'function' ? progSetHint(lw, e.id, ws.length) : '', rirOff: typeof progRirOff === 'function' ? !!progRirOff() : false,
           dropped: !!e.dropped, swapped: !!e.swapped, ss: e.ss || null, ssRest: typeof sxRestAfter === 'function' ? sxRestAfter(lw.ex, i) : true,
           ssNext: (function(){ var k = typeof sxNextInGroup === 'function' ? sxNextInGroup(lw.ex, i) : null; return k != null ? getEx(lw.ex[k].id).name : null; })() };

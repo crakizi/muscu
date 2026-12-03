@@ -165,7 +165,8 @@ function histVerdict(cur, prev, mt) {
 // types de mesure (30/11) : record et courbe au « score » de la série (1RM estimé, force avec le poids du corps, reps, temps, km)
 function exHistInfo(exId, excludeId) {
   const h = exerciseHistory(exId, excludeId, undefined, true), mt = mtOf(exId), bw = bwNow(), sc = s => setScore(s, mt, bw); let best = null;
-  h.forEach(x => x.sets.forEach(s => { if (!best || sc(s) > best.rm) best = Object.assign({}, s, { rm: sc(s), date: x.date }); }));
+  h.forEach(x => x.sets.forEach(s => { const v = sc(s); /* à score égal (0 kg) : le plus de reps, comme Progrès (03/12) */
+    if (!best || v > best.rm || (v === best.rm && (+s.r || 0) > (+best.r || 0))) best = Object.assign({}, s, { rm: v, date: x.date }); }));
   return { mt, best, rows: h.map((x, k) => ({ date: x.date, wid: x.wid, sets: x.sets, g: h[k + 1] ? histVerdict(x.sets, h[k + 1].sets, mt) : null })),
     pts: h.slice().reverse().map(x => ({ date: x.date, rm: Math.max(...x.sets.map(sc)) })) };
 }
