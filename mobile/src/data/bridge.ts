@@ -269,7 +269,7 @@ export const INJECT = `(function(){
       else if (k === 'done') updW(function(w){ w.ex[a.i].done = true; });
       else if (k === 'reopen') updW(function(w){ w.ex[a.i].done = false; });
       else if (k === 'finish') ACT.finishW();
-      else if (k === 'cancel') { if (lw) Store.del(lw._id); } // séries à rattraper : la dernière séance terminée les garde (bloc 2)
+      else if (k === 'cancel') { if (lw) Store.del(lw._id); if (typeof restStop === 'function') restStop(); } // séries à rattraper : la dernière séance terminée les garde (bloc 2)
       else if (k === 'bar') setBarKg(a.kind, a.kg == null ? null : a.kg);
     },
     // appels avec réponse (promesse) : __mb.call(id, nom, [arguments]) → message { type: 'res', id, value | error }

@@ -171,9 +171,9 @@ function exHistInfo(exId, excludeId) {
 }
 // records battus par séance : la meilleure série d'un exercice (1RM estimé) dépasse toutes les séances d'avant ; la 1re fois ne compte pas
 function workoutRecords() {
-  const best = {}, out = {};
+  const best = {}, out = {}, bw = bwNow(); // poids du corps lu une seule fois (avant : à chaque exercice, ~50 ms pour 300 séances)
   workouts().filter(w => !w.live).reverse().forEach(w => {
-    const top = {}; (w.ex || []).forEach(e => { const ws = (typeof statSets === "function" ? statSets(e) : workSets(e)), mt = mtOf(e.id), bw = bwNow(); if (ws.length) top[e.id] = Math.max(top[e.id] || 0, ...ws.map(s => setScore(s, mt, bw))); });
+    const top = {}; (w.ex || []).forEach(e => { const ws = (typeof statSets === "function" ? statSets(e) : workSets(e)), mt = mtOf(e.id); if (ws.length) top[e.id] = Math.max(top[e.id] || 0, ...ws.map(s => setScore(s, mt, bw))); });
     out[w._id] = Object.keys(top).filter(id => best[id] != null && top[id] > best[id] + 1e-9).length;
     Object.keys(top).forEach(id => { if (best[id] == null || top[id] > best[id]) best[id] = top[id]; });
   });
@@ -236,10 +236,10 @@ function stalled(exId) {
 }
 // étirements et cardio du catalogue (30/11) : ne comptent ni dans le volume ni dans la récupération musculaire
 const noMuscleLoad = x => !!x && (x.kind === "etirement" || x.kind === "cardio");
-function weeklyVolume(daysBack = 7) {
-  const since = Date.now() - daysBack * 864e5; const vol = {}; VOLUME_GROUPS.forEach(g => vol[g] = 0);
-  workouts().forEach(w => {
-    if (w.start < since) return;
+// volume par groupe de muscles d'une liste de séances (muscle principal = 1 série, secondaire = ½) ; sert aussi à « Cette semaine » (progres.js)
+function volumeOf(ws) {
+  const vol = {}; VOLUME_GROUPS.forEach(g => vol[g] = 0);
+  ws.forEach(w => {
     (w.ex || []).forEach(e => {
       const n = (typeof statSets === "function" ? statSets(e) : workSets(e)).length; if (!n) return; const x = getEx(e.id); if (noMuscleLoad(x)) return;
       const prim = new Set(x.prim.map(m => MUSCLES[m]?.[1]).filter(Boolean));
@@ -248,6 +248,10 @@ function weeklyVolume(daysBack = 7) {
     });
   });
   return vol;
+}
+function weeklyVolume(daysBack = 7) {
+  const since = Date.now() - daysBack * 864e5;
+  return volumeOf(workouts().filter(w => !(w.start < since)));
 }
 
 // ===================== IA (Claude via la page) =====================

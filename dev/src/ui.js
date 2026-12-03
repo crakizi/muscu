@@ -414,12 +414,13 @@ function histSheet(id) {
 }
 
 // ===================== PROGRÈS =====================
-// 3 onglets en haut (option 3, décidé avec Vuthy le 29/11) : Corps (bilan, poids, calories, photos) · Exercices (progression,
-// volume, records) · Séances (toutes les séances par mois, sans limite, et le calendrier du mois)
+// 3 onglets en haut (option 3, décidé avec Vuthy le 29/11) : Corps (bilan, poids, calories, photos) · Exercices (records récents,
+// cette semaine, mes exercices : bloc 3, progres.js) · Séances (toutes les séances par mois, sans limite, et le calendrier du mois)
 const PROG_TABS = [["corps", "Corps"], ["exos", "Exercices"], ["seances", "Séances"]];
 const ICON_CAL = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const ICON_LIST = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/></svg>';
 function viewProgress() {
+  if (S.progSub && typeof progSubHTML === "function") { const sub = progSubHTML(S.progSub); if (sub) return statusBanner() + sub; } // sous-écrans (progres.js)
   const tab = PROG_TABS.some(([k]) => k === S.progTab) ? S.progTab : "corps";
   const cal = tab === "seances" && workouts().some(w => !w.live) ? `<button class="icobtn" data-act="progCal" aria-label="${S.progCal ? "Voir la liste des séances" : "Voir le calendrier du mois"}" title="${S.progCal ? "Liste" : "Calendrier"}">${S.progCal ? ICON_LIST : ICON_CAL}</button>` : "";
   const head = `${statusBanner()}<div class="row between"><h1>Progrès</h1>${cal}</div>
@@ -430,17 +431,8 @@ function viewProgress() {
     <div class="card"><h2>Poids</h2>${typeof weightLineHTML === "function" ? weightLineHTML() : ""}<canvas id="chW" height="180"></canvas><p class="xs mut">Points = pesées · ligne = tendance lissée (moins sensible à l'eau et au sel).</p></div>
     <div class="card"><h2>Calories (14 derniers jours)</h2><canvas id="chK" height="180"></canvas></div>
     ${photosCardHTML()}`;
-  const exIds = [...new Set(workouts().flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => e.id)))];
-  if (!S.progEx || !exIds.includes(S.progEx)) S.progEx = exIds[0] || null;
-  const vol = weeklyVolume(7);
-  // records : la meilleure série selon le type de mesure (1RM estimé, force avec le poids du corps, reps, temps, km)
-  const bw = bwNow(), recs = exIds.map(id => { const mt = mtOf(id), sc = s => setScore(s, mt, bw), h = exerciseHistory(id, undefined, undefined, true); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || sc(s) > sc(b) ? s : b, null); return { id, mt, best }; }).filter(x => x.best);
-  return `${head}
-    <div class="card"><h2>Progression par exercice</h2>${exIds.length ? `<select data-act="progEx">${exIds.map(id => `<option value="${id}" ${id === S.progEx ? "selected" : ""}>${esc(getEx(id).name)}</option>`).join("")}</select><canvas id="chE" height="180" style="margin-top:8px"></canvas><p class="xs mut">${S.progEx && mtOf(S.progEx) !== "wr" ? `${curveLabel(mtOf(S.progEx))} : ta meilleure série de chaque séance.` : "1RM estimé (formule d'Epley) de ta meilleure série + charge max de chaque séance."}</p>` : `<p class="mut sm">Enregistre des séances pour voir ta progression.</p>`}</div>
-    <div class="card"><h2>Volume des 7 derniers jours</h2><p class="xs mut">Séries dures par muscle (secondaire = ½). Repère des études : ~10-20 séries/semaine pour l'hypertrophie (Schoenfeld 2017, Pelland 2024).</p>
-      <table class="vol">${VOLUME_GROUPS.map(g => { const v = vol[g]; const col = v >= 10 ? "var(--grn)" : v >= 6 ? "var(--org)" : "var(--red)";
-        return `<tr><td style="width:42%">${g}</td><td><div class="bar"><i style="width:${Math.min(100, v / 20 * 100)}%;background:${col}"></i></div></td><td style="width:40px;text-align:right">${r1(v)}</td></tr>`; }).join("")}</table></div>
-    <div class="card"><h2>Records</h2>${recs.map(x => `<div class="entry"><span class="sm">${esc(getEx(x.id).name)}</span><span class="sm b">${esc(fmtSet(x.best, x.mt))}${x.mt === "wr" ? ` <span class="mut xs">(1RM ≈ ${r0(e1rm(x.best))})</span>` : ""}</span></div>`).join("") || `<p class="mut sm">—</p>`}</div>`;
+  // Exercices (bloc 3, livraison A, 03/12) : 3 cartes ; les anciennes (progression, volume, records) sont à un tap (progres.js)
+  return head + progExosHTML();
 }
 const MOIS_LONG = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
 const monthOf = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };

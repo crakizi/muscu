@@ -23,6 +23,7 @@ function tabResolve(el) {
   if (d.home) S.day = todayKey(); // depuis l'Accueil ou Explorer : toujours aujourd'hui (pas le jour ouvert dans le Journal)
   if (d.sub && v === "fridge") S.kTab = d.sub;
   if (d.sub && v === "progress") S.progTab = d.sub;
+  if (v === "progress") S.progSub = null; // la barre du bas et les tuiles ouvrent toujours l'écran principal de Progrès (bloc 3)
   if (d.start && !liveWorkout() && ACT.startW && program()[d.start]) ACT.startW({ dataset: { v: d.start } }); // la séance a pu être renommée ou retirée par une synchro
   return v;
 }
