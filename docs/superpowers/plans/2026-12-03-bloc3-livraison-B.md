@@ -72,3 +72,11 @@ Toujours sur les séances terminées et les séries `statSets`. La 1re fois sur 
 
 ### Task 3 : livrer
 - [ ] Toute la batterie (web + node + tsc + eslint), iPhone (simulateur), planches, ETAT, journal, domaines/muscu.md, rapport.
+
+## Après la relecture indépendante (03/12)
+- REPS : « à cette charge ou plus lourd » donnait un record à toute charge plus légère jamais faite (série de dégagement). Nouvelle règle : plus de reps qu'avant à une charge **déjà faite** (et pas moins que toute charge plus lourde). Si c'est faux : quelques records « REPS » en moins pour des charges nouvelles plus légères.
+- REPS cherché parmi les séries qui n'ont pas déjà une ligne (100 × 6 en 1RM n'efface plus 80 × 12 en REPS).
+- Lesté sans lest / assisté sans aide : pastille REPS au lieu de 1RM.
+- Noms sur 2 lignes (`.pgrecs`, `.pgrec`), légende limitée aux pastilles affichées, pastille aussi dans « Records récents ».
+- Amis (caché) : nom de l'exercice inconnu pris dans le `title` du partage, résumé trop long coupé, initiale = 1er caractère entier.
+- Tests : `dev/testrecords.py` 55/55 (12 vérifications ajoutées, toutes vues en échec avant la correction).

@@ -2,6 +2,20 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 03/12/2026 — Bloc 3, livraison B : écran Records (branche `sec/mobile`, non publié)
+- **Demande de Vuthy** : « Oui, livraison B » (maquette écrans 3 et 4). Ses réponses avant le plan : **une ligne par record** (2 records le même jour sur le même exercice = 2 lignes ; une même série qui bat plusieurs records = 1 ligne) ; l'ancienne liste « meilleure série par exercice » **repliée en bas de « Moi »**. Plan : `docs/superpowers/plans/2026-12-03-bloc3-livraison-B.md`.
+- **Fait** (`dev/src/progres.js`, ouvert par « Tous les records › ») :
+  - titre « Records », sélecteur **Moi | Amis** seulement si un ami partage un record (règle 3) ;
+  - **Moi** : tous les records groupés « Cette semaine » puis par mois ; chaque ligne : exercice (sur 2 lignes au plus), valeur sans « kg », pastille **1RM / CHARGE / REPS** (TEMPS, DISTANCE), date courte ; tap = fiche sur Historique ; légende des pastilles affichées ; « Ma meilleure série par exercice » repliée en bas ;
+  - 3 types de records calculés à partir des séances (`recordLog`) : 1RM estimé (règle d'avant), CHARGE (la plus lourde jamais faite), REPS (plus de reps qu'avant à une charge déjà faite) ;
+  - le badge 🏆 des séances, la tuile Records de l'Accueil et « Records récents » (avec sa pastille) suivent les mêmes lignes ;
+  - **Amis** prêt mais caché (« Derniers records de tes amis », « Classement entre amis » au 1RM, « Change d'exercice », ligne « privé par défaut ») ; 👏 et réglage de partage **non créés** : proposition SQL dans `docs/domaines/amis.md` §10 (ETAT, Décision 11).
+- **Rien de perdu** : aucune clé du Store créée, renommée ou supprimée ; tout est recalculé depuis les séances.
+- **Relecture indépendante** (4 relecteurs neufs + sceptiques) : 0 grave, 6 défauts confirmés, tous reproduits d'abord dans `dev/testrecords.py` puis corrigés (REPS à une charge jamais faite, REPS caché par le 1RM, noms coupés en 375 px, pastille 1RM pour « 11 reps », et 3 défauts de l'onglet Amis caché) ; petits défauts en plus corrigés (légende, pastille dans « Records récents », `testscenarios.py`) ; détail dans `docs/ETAT.md`.
+- **Tests** : nouveau `dev/testrecords.py` 55/55 ; `testprogres` 53/53 et `testprogresfix` 30/30 ouvrent la liste repliée ; `testscenarios` ouvre aussi la liste repliée.
+- **Problème rencontré** : la vérification « volume des 7 jours : Quadriceps > 0 » de `testscenarios.py` échoue le jeudi soir (les séances « Jambes » de démo sont le jeudi : celle de la semaine d'avant sort de la fenêtre de 7 × 24 h après son heure) ; elle ne dépend pas de ce travail (elle échoue aussi avant la livraison B, à la même heure).
+- **iPhone (simulateur, version locale)** : Records récents avec pastille, écran Records (noms sur 2 lignes, légende « 1RM » seule avec les données de démo), liste repliée qui s'ouvre. Captures `dev/shots/progres/b1…b5`, `iphone-6…8`, planches `docs/rapports/bloc3-B-*.png`.
+
 ## 03/12/2026 — Bloc 3, livraison A : Progrès › Exercices en 3 cartes (branche `sec/mobile`, non publié)
 - **Demande de Vuthy** (03/12, message préparé avec le centre de contrôle, maquette privée validée) : l'onglet Progrès › Exercices n'a plus que 3 cartes ; le reste à un tap. Ses réponses avant le plan : semaine = lundi → aujourd'hui, comparée aux mêmes jours de la semaine d'avant ; corps : beaucoup = 10 séries ou plus, un peu = 1 à 9, rien = 0 ; anciennes cartes rangées derrière les liens.
 - **Fait** (nouveau fichier `dev/src/progres.js`) :

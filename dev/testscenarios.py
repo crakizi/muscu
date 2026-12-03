@@ -227,7 +227,9 @@ async def main():
       check("Progrès → Exercices : 3 cartes (bloc 3)", await pg.locator("#app .pgcard").count() == 3)
       await shot("14b_progres_exercices.png")
       # la liste complète des records est derrière « Tous les records › » (bloc 3, 03/12)
-      await pg.click("#app button[data-act=pgSub][data-v=records]"); await pg.wait_for_timeout(400); pt = await pg.inner_text("#app")
+      await pg.click("#app button[data-act=pgSub][data-v=records]"); await pg.wait_for_timeout(400)
+      # livraison B (03/12) : l'ancienne liste « meilleure série par exercice » est repliée en bas de l'écran Records → on l'ouvre
+      await pg.click("#app .pgold summary"); await pg.wait_for_timeout(400); pt = await pg.inner_text("#app")
       rec = await ev("(()=>{const h=exerciseHistory('squat').flatMap(x=>x.sets);const b=h.reduce((b,s)=>!b||e1rm(s)>e1rm(b)?s:b,null);return [b.w,b.r,Math.round(e1rm(b))]})()")
       check("records : squat cohérent", f"{rec[0]} kg × {rec[1]}" in pt and f"1RM ≈ {rec[2]}" in pt, rec)
       check("record du jour (10 kg × 8)", "10 kg × 8" in pt)

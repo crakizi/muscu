@@ -23,6 +23,16 @@ PURE = """(() => { const MT = { A: 'wr', B: 'assist', T: 'time', K: 'dist', R: '
     W(6, [['A', [S_(60, 8)]], ['NEW', [S_(50, 5)]]]) ];
   const L = recordLog(ws.slice().reverse(), { bw: 80, sets: e => e.sets, mt: id => MT[id] || 'wr' });
   return L.ev.map(e => [e.wid, e.exId, e.tag, fmtRec(e.set, e.mt)]); })()"""
+# relecture du 03/12 : C = charge plus légère jamais faite ; D = 1RM et REPS sur 2 séries différentes ; E = lesté sans lest ;
+# F = assisté sans aide ; G = série de dégagement à une charge nouvelle, puis 0 kg
+PURE2 = """(() => { const MT = { C: 'wr', D: 'wr', E: 'lest', F: 'assist', G: 'wr' };
+  const S_ = (w, r) => ({ w, r }), W = (i, ex) => ({ _id: 's' + i, start: Date.UTC(2026, 9, 1) + i * 864e5, ex: ex.map(([id, sets]) => ({ id, sets })) });
+  const ws = [
+    W(1, [['C', [S_(100, 5)]], ['D', [S_(100, 5), S_(80, 10)]], ['E', [S_(0, 10), S_(10, 5)]], ['F', [S_(20, 8)]], ['G', [S_(100, 5), S_(100, 5)]]]),
+    W(2, [['C', [S_(100, 5)]], ['D', [S_(100, 6), S_(80, 12)]], ['E', [S_(0, 11)]], ['F', [S_(0, 3)]], ['G', [S_(100, 5), S_(80, 8)]]]),
+    W(3, [['C', [S_(40, 6)]], ['G', [S_(0, 12)]]]) ];
+  const L = recordLog(ws.slice().reverse(), { bw: 80, sets: e => e.sets, mt: id => MT[id] });
+  return L.ev.map(e => [e.wid, e.exId, e.tag, fmtRec(e.set, e.mt)]); })()"""
 GROUPS = """(() => { const at = (y, m, d) => new Date(y, m - 1, d, 12).getTime(), ev = [[2026, 12, 1, 0], [2026, 11, 30, 0], [2026, 11, 18, 0], [2026, 11, 18, 1], [2026, 11, 5, 0], [2026, 10, 28, 0], [2025, 12, 10, 0]]
     .map(([y, m, d, pos], i) => ({ exId: 'e' + i, date: at(y, m, d), pos, pri: 0 }));
   return recordGroups({ ev }, '2026-12-03').map(g => [g.label, g.ev.map(e => e.exId)]); })()"""
@@ -75,16 +85,21 @@ async def main():
       # ===== 1) calcul des 3 types de records (sans Store) =====
       ev = await J(PURE)
       exp = [["s2", "A", "1RM", "100 × 6"], ["s2", "B", "1RM", "Aide 20 × 8"], ["s2", "T", "TEMPS", "1:15"], ["s2", "K", "DISTANCE", "6 km"], ["s2", "R", "REPS", "20 reps"], ["s2", "P", "1RM", "+12,5 × 6"], ["s2", "Z", "REPS", "0 × 12"],
-             ["s3", "A", "CHARGE", "105 × 3"], ["s3", "A", "REPS", "80 × 12"], ["s3", "B", "REPS", "Aide 30 × 10"], ["s3", "P", "REPS", "+5 × 8"],
+             ["s3", "A", "CHARGE", "105 × 3"], ["s3", "A", "REPS", "80 × 12"], ["s3", "B", "REPS", "Aide 30 × 10"],
              ["s5", "A", "1RM", "110 × 6"]]
       check("records : la liste attendue (types, ordre, une ligne par série)", ev == exp, ev)
       check("1RM et REPS battus par la même série (100 × 6) : une seule ligne 1RM", [e for e in ev if e[0] == "s2" and e[1] == "A"] == [["s2", "A", "1RM", "100 × 6"]])
       check("même jour, 2 séries différentes : CHARGE (105 × 3) et REPS (80 × 12), 2 lignes (choix de Vuthy)", [e[2] for e in ev if e[0] == "s3" and e[1] == "A"] == ["CHARGE", "REPS"])
-      check("REPS = plus de reps à cette charge OU PLUS LOURD (60 × 8 : déjà 12 reps à 80 kg → pas de record)", not any(e[0] == "s6" for e in ev))
+      check("REPS = plus de reps à la même charge (60 × 8 : jamais fait à 60 kg → pas de record)", not any(e[0] == "s6" for e in ev))
+      check("lesté +5 × 8 après +10 × 6 et +12,5 × 6 : charge jamais faite → pas de REPS (relecture du 03/12)", not any(e[1] == "P" and e[0] == "s3" for e in ev))
       check("séries identiques (105 × 3 deux fois, égalité) : rien ; 110 × 6 deux fois : 1 seule ligne", not any(e[0] == "s4" for e in ev) and len([e for e in ev if e[0] == "s5"]) == 1)
       check("assisté : pas de CHARGE ; moins d'aide = 1RM ; plus de reps avec autant d'aide ou moins = REPS", not any(e[1] == "B" and e[2] == "CHARGE" for e in ev) and ["s3", "B", "REPS", "Aide 30 × 10"] in ev)
       check("durée → TEMPS, distance → DISTANCE, reps seules → REPS (jamais « 0 kg »)", all(x in ev for x in [["s2", "T", "TEMPS", "1:15"], ["s2", "K", "DISTANCE", "6 km"], ["s2", "R", "REPS", "20 reps"]]) and not any("0 kg" in e[3] for e in ev))
       check("1re fois sur un exercice : jamais un record", not any(e[1] == "NEW" for e in ev) and not any(e[0] == "s1" for e in ev))
+      ev2 = await J(PURE2)
+      check("relecture : 1RM (100 × 6) n'efface plus le REPS d'une autre série (80 × 12) : 2 lignes", [e for e in ev2 if e[1] == "D"] == [["s2", "D", "1RM", "100 × 6"], ["s2", "D", "REPS", "80 × 12"]], ev2)
+      check("relecture : charge plus légère jamais faite (40 × 6, 80 × 8 de dégagement, 0 × 12) → pas de record", not any(e[1] in ("C", "G") for e in ev2), ev2)
+      check("relecture : lesté sans lest (11 reps) et assisté sans aide (3 reps) → pastille REPS, pas 1RM", [e for e in ev2 if e[1] in ("E", "F")] == [["s2", "E", "REPS", "11 reps"], ["s2", "F", "REPS", "3 reps"]], ev2)
       gr = await J(GROUPS)
       check("groupes : Cette semaine (depuis lundi 30/11), Novembre, Octobre, Décembre 2025 (autre année)",
         gr == [["Cette semaine", ["e0", "e1"]], ["Novembre", ["e2", "e3", "e4"]], ["Octobre", ["e5"]], ["Décembre 2025", ["e6"]]], gr)
@@ -111,7 +126,7 @@ async def main():
       check("ligne : exercice, « 110 × 6 » (sans kg), date courte à droite", vals and vals[0] == ["Développé couché barre", "110 × 6", d4], vals[:1])
       check("séance en cours (200 kg) absente", "200" not in t)
       check("pas d'onglets Moi | Amis sans Amis (règle 3)", await pg.locator("#app .segtabs").count() == 0)
-      check("légende des pastilles", "CHARGE : le plus lourd" in t)
+      check("légende des pastilles affichées (1RM, CHARGE, REPS ; pas TEMPS)", "CHARGE : le plus lourd" in t and "1RM : meilleur 1RM estimé" in t and "REPS :" in t and "TEMPS" not in t)
       check("lignes lisibles au lecteur d'écran (« record de charge »)", "record de charge" in (await J("document.querySelectorAll('#app .pgrecs .pgrow')[1].getAttribute('aria-label')") or ""))
       check("ancienne liste repliée en bas : « Ma meilleure série par exercice », fermée", await pg.locator("#app details.pgold:not([open])").count() == 1 and "Ma meilleure série par exercice" in t and "1RM ≈" not in t)
       await shot("b1-records-moi.png", True)
@@ -131,6 +146,14 @@ async def main():
       fit = await J("(() => { const rows = [...document.querySelectorAll('#app .pgrecs .pgrow')]; return [document.documentElement.scrollWidth, rows.every(r => { const R = r.getBoundingClientRect(); return [...r.children].every(c => { const b = c.getBoundingClientRect(); return b.right <= R.right + 0.5 && b.left >= R.left - 0.5; }); })]; })()")
       check("375 px : pas de débordement, pastille et date dans la ligne", fit[0] <= 375 and fit[1] is True, fit)
       await shot("b3-records-375.png")
+      await J("(() => { const mon = weekKey(new Date()); [[-20, 120], [-19, 122.5]].forEach(([o, w], i) => { const d = parseKey(addDays(mon, o)); d.setHours(18, 0, 0, 0); const s = d.getTime();"
+              " Store.set('w-' + s, { name: 'Dos', start: s, end: s + 3600e3, ex: ['row_neutral_close', 'row_pron_wide'].map(id => ({ id, sets: [{ w, r: 6, rir: null, wu: false, t: s }] })) }); window['__row' + i] = 'w-' + s; }); render(); return 1; })()")
+      await recs()
+      vis = await J("['neutre', 'pronation'].map(w => { const el = [...document.querySelectorAll('#app .pgrecs .pgname')].find(e => e.textContent.includes(w)); if (!el) return 'absent'; const tn = el.firstChild, i = tn.textContent.indexOf(w), r = document.createRange(); r.setStart(tn, i); r.setEnd(tn, i + w.length); const a = r.getBoundingClientRect(), b = el.getBoundingClientRect(); return a.right <= b.right + 1 && a.bottom <= b.bottom + 1; })")
+      check("375 px : « Tirage horizontal – prise neutre… » et « – pronation… » se distinguent (nom sur 2 lignes)", vis == [True, True], vis)
+      fit = await J("[document.documentElement.scrollWidth, Math.max(...[...document.querySelectorAll('#app .pgrecs .pgrow')].map(r => r.getBoundingClientRect().height))]")
+      check("375 px : toujours rien qui déborde, lignes de 2 lignes au plus", fit[0] <= 375 and fit[1] < 80, fit)
+      await pg.evaluate("Store.del(__row0); Store.del(__row1); render()")
       for mode in ["clair", "sombre"]:
         if mode == "sombre": await pg.evaluate("document.documentElement.classList.add('dark'); render()"); await pg.wait_for_timeout(1200)
         cr = await J(CONTRAST)
@@ -143,11 +166,18 @@ async def main():
       await pg.evaluate("S.progSub = null; render()"); await pg.wait_for_timeout(300)
       rr = await J("recentRecords().map(r => [r.exId, r.tag, r.isNew, fmtRec(r.set, r.mt)])")
       check("Records récents : bench 110 × 6 (1RM, NOUVEAU), un seul par exercice", rr == [["bench_press", "1RM", True, "110 × 6"]], rr)
+      ct = await J("[...document.querySelectorAll('#app .pgrec .pgrow')].map(r => (r.querySelector('.pgtag') || {}).textContent || null)")
+      check("Records récents : la ligne dit le type de record (pastille 1RM)", ct == ["1RM"], ct)
       cnt = await J("(() => { const R = workoutRecords(), mon = weekKey(new Date()); return workouts().filter(w => !w.live && dateKey(new Date(w.start)) >= mon).reduce((t, w) => t + (R[w._id] || 0), 0); })()")
       check("records de la semaine (tuile Accueil) = groupe « Cette semaine » (1)", cnt == 1, cnt)
       # une seule séance : pas encore de record
       await pg.evaluate("[__ids.w2, __ids.w3, __ids.w4].forEach(k => Store.del(k))"); await recs(); t = await txt()
       check("une seule séance : « Pas encore de record », ancienne liste toujours là", "Pas encore de record" in t and await pg.locator("#app details.pgold").count() == 1, t[:200])
+      await J(SETUP)
+      await J("(() => { const ids = Object.values(__ids); Store.ids('w-').forEach(k => Store.del(k)); const doc = Store.get('program', {}); doc.customEx = Object.assign({}, doc.customEx, { c_gaintest: { id: 'c_gaintest', name: 'Gainage TEST', mt: 'time', cat: 'Abdos', prim: [], sec: [], focus: [] } }); Store.set('program', doc);"
+              " [[-30, 45], [-20, 60]].forEach(([o, sec]) => { const d = parseKey(addDays(weekKey(new Date()), o)); d.setHours(18, 0, 0, 0); const s = d.getTime(); Store.set('w-' + s, { name: 'Abdos', start: s, end: s + 1800e3, ex: [{ id: 'c_gaintest', sets: [{ w: 0, r: 0, sec, rir: null, wu: false, t: s }] }] }); }); return 1; })()")
+      await recs(); t = await txt()
+      check("légende d'un écran avec seulement un record de temps : TEMPS expliqué, pas CHARGE", "TEMPS" in (await txt("#app .pglegend")) and "CHARGE" not in (await txt("#app .pglegend")), await txt("#app .pglegend"))
       await J(SETUP)
 
       # ===== 4) Amis (FAUX amis, TEST) =====
@@ -167,6 +197,21 @@ async def main():
       await pg.select_option("#app select[data-act=pgRankEx]", "bench_press"); await pg.wait_for_timeout(400); t = await txt()
       rk = await J("[...document.querySelectorAll('#app .pgrank .pgfr')].map(r => [r.querySelector('.pgname').textContent, r.querySelector('.pgval').textContent])")
       check("Change d'exercice → Développé couché : Sarah 140, Toi 132, Léo 117 (le meilleur de chacun) (TEST)", "Développé couché barre entre amis" in t and rk == [["1. Sarah", "1RM 140"], ["2. Toi", "132"], ["3. Léo", "117"]], rk)
+      await J("(() => { FR.people.u3 = { user_id: 'u3', pseudo: '😀Sam' }; FR.shares.u3 = ["
+              " { id: 'r4', kind: 'record', title: 'Hip thrust perso', summary: 'Hip thrust machine perso de Sam : 100 kg × 8 reps, avec pause en haut, tempo lent, 1RM estimé ≈ 127 kg, meilleure série depuis le début de l’année', created_at: '2026-12-03T08:00:00Z', payload: { exId: 'c_lq8a2x9', mt: 'wr', w: 100, r: 8, e1rm: 127 } },"
+              " { id: 'r5', kind: 'record', title: 'Gainage perso', summary: '1:30', created_at: '2026-12-02T12:00:00Z', payload: { exId: 'c_time1', mt: 'time', e1rm: 90 } }];"
+              " window.frFriends = () => [FR.people.u1, FR.people.u2, FR.people.u3]; S.pgRankEx = null; render(); return 1; })()")
+      await pg.wait_for_timeout(300); t = await txt()
+      check("ami : exercice inconnu chez moi → son nom (« Hip thrust perso entre amis »), jamais le code c_…", "Hip thrust perso entre amis" in t and "c_lq8a2x9" not in t and "c_time1" not in t, t[:400])
+      opts = await J("[...document.querySelectorAll('#app select[data-act=pgRankEx] option')].map(o => o.textContent)")
+      check("ami : exercice au temps (Gainage perso) pas dans « Change d'exercice »", "Gainage perso" not in opts and "Hip thrust perso" in opts, opts)
+      av = await J("document.querySelector('#app .pgfr .pgav').textContent")
+      check("ami : pseudo qui commence par un emoji → l'emoji entier dans la pastille ronde", av == "😀", av)
+      await pg.set_viewport_size({"width": 375, "height": 812}); await pg.wait_for_timeout(300)
+      wide = await J("[document.documentElement.scrollWidth, Math.round(document.querySelector('#app .pgfr .pgwho').getBoundingClientRect().width)]")
+      check("ami : résumé très long en 375 px → rien ne déborde, le prénom reste visible", wide[0] <= 375 and wide[1] >= 60, wide)
+      await pg.set_viewport_size({"width": 390, "height": 844})
+      await J("(() => { delete FR.people.u3; delete FR.shares.u3; window.frFriends = () => [FR.people.u1, FR.people.u2]; render(); return 1; })()")
       await click("#app [data-act=recTab][data-v=moi]", 300)
       check("retour sur Moi : la liste de mes records", await pg.locator("#app .pgrecs").count() >= 1)
       await click("#app [data-act=recTab][data-v=amis]", 300)

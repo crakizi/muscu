@@ -72,5 +72,17 @@ Retiré ou replié (lot 1) :
 - Fichier : `dev/src/progres.js` (dernier de la liste de `build.py`). Calculs sans affichage : `recordLog`, `recentRecords`, `pgWeekSummary`, `myExercises` ; affichage : `progExosHTML` (3 cartes), `progSubHTML` (sous-écrans `records`, `semaine`, `exos`, gardés dans `S.progSub`) ; actions `pgSub`, `pgBack`, `pgEx`.
 - Livraison A (03/12, `sec/mobile`, non publiée) : Records récents, Cette semaine (corps coloré `--vol-hi/mid/lo`), Mes exercices ; anciennes cartes derrière les liens. Test : `dev/testprogres.py`.
 - Règles à valider (voir `docs/ETAT.md`) : un record par exercice, séries comptées comme la fiche d'une séance, meilleur de tous les temps, séance en cours exclue.
-- À venir : B (écran Records, Moi | Amis), C (fiche › Historique : courbe 1M/3M/1A/Tout, records par nombre de reps), D (écran Cette semaine avec zone 10-20).
+- Livraison B (03/12, `sec/mobile`, non publiée) : écran **Records** (`recordsHTML` : Moi | Amis). `recordLog` donne maintenant 3 types de records par exercice et par séance :
+  - `top` : pastille 1RM (poids × reps, lesté, assisté ; REPS pour lesté sans lest ou assisté sans aide), REPS (reps seules), TEMPS (durée) ou DISTANCE (distance) ;
+  - `charge` : la série la plus lourde jamais faite (poids × reps et lesté) ;
+  - `reps` : plus de reps qu'avant à une charge **déjà faite** (assisté : la même aide), et pas moins que toute charge plus lourde ; parmi les séries qui n'ont pas déjà une ligne (relecture du 03/12).
+  Chaque record a les champs `tag` et `pri`. Une même série n'a qu'une ligne ; deux séries différentes, deux lignes.
+  - `recordGroups` : « Cette semaine », puis un groupe par mois.
+  - `workoutRecords` (core.js) compte ces lignes. Le badge des séances et la tuile Records de l'Accueil ont donc le même nombre que l'écran.
+  - L'ancienne liste « meilleure série par exercice » est repliée en bas de « Moi » (`S.pgOld`).
+  - Onglet Amis : `friendRecords`, `friendRanking`, caché par la règle 3 (proposition SQL dans `docs/domaines/amis.md` §10).
+  - Le toast « 🏆 Nouveau record » en séance reste sur le type `top` seulement.
+  - Exercices des amis inconnus ici (exercice perso, variante) : nom = `title` du partage (`pgFrExName`), type = `payload.mt`.
+  - Test : `dev/testrecords.py` (55 vérifications).
+- À venir : C (fiche › Historique : courbe 1M/3M/1A/Tout, records par nombre de reps), D (écran Cette semaine avec zone 10-20).
 - Attention : les noms sont globaux à tous les fichiers de `dev/src/` (un `weekSummary` en double a écrasé celui du coach).

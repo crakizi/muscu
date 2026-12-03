@@ -137,8 +137,9 @@ const ACT = {
     dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; if (!(typeof ssSkipRest === "function" && ssSkipRest(w0, i, !!dr.wu))) restStart(w0.ex[i].id, !!dr.wu); // superset : repos après le dernier (bloc 2)
     updW(w => w.ex[i].sets.push(Object.assign(v, { rir: dr.wu || mt === "time" || mt === "dist" ? null : rirDone ?? null, wu: !!dr.wu, t: Date.now() })));
     const wasWu = !!dr.wu; if (dr.wu) dr.wu = false;
-    // même règle que les records (Progrès, Accueil ; contre-vérification du 03/12) : mieux que les séances d'avant ET que les séries déjà
-    // notées aujourd'hui (un seul message par record), égalité exclue, jamais la 1re fois, échauffement selon le réglage (statSets)
+    // même règle que les records 1RM (« top ») de Progrès (contre-vérification du 03/12) : mieux que les séances d'avant ET que les séries
+    // déjà notées aujourd'hui (un seul message par record), égalité exclue, jamais la 1re fois, échauffement selon le réglage (statSets).
+    // Les records CHARGE et REPS de l'écran Records (livraison B) n'ont pas de message : à valider par Vuthy (ETAT, Décision 11).
     const lw = liveWorkout(), id = lw.ex[i].id, bw = bwNow(), cnt = e => typeof statSets === "function" ? statSets(e) : workSets(e);
     const h = exerciseHistory(id, lw._id, undefined, true).filter(x => x.sets.length);
     const today = lw.ex.flatMap((e, k) => e.id !== id ? [] : cnt(k === i ? Object.assign({}, e, { sets: (e.sets || []).slice(0, -1) }) : e));

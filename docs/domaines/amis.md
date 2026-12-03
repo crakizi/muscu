@@ -83,6 +83,29 @@ Source : conversation claude.ai « Amis » (99c60807-9ad1-41ad-a3a3-70905c3a1564
 - **Attend Vuthy** : (1) coller la partie AMIS de `dev/schema.sql` dans Supabase SQL Editor et l'exécuter ; (2) Authentication → Sign In / Providers → Email → activer « Allow new users to sign up » ; (3) dire à la Coordination que `sec/amis` est prête ; (4) coller la clé Pollinations dans Profil → Photos des plats et vérifier une première vraie photo ; faire les Quêtes.
 
 ## 10. Prochaines étapes
+- **Proposition du bloc 3, livraison B (03/12, à valider par Vuthy, rien d'exécuté)** — l'écran Progrès › Records a un onglet « Amis » (derniers records des amis, classement entre amis par exercice) **prêt mais caché** : il n'apparaît que si Amis est actif et qu'un ami partage un record (`friendRecords()` dans `dev/src/progres.js`). Il manque côté Amis :
+  1. **un type de partage `record`** dans `fr_shares` : `title` = nom de l'exercice, `summary` = « 150 × 3 », `payload` = `{ exId, mt, w, r, e1rm, date }` (`e1rm` = score de la série : 1RM estimé, avec le poids du corps pour lesté / assisté). Si l'exercice n'existe pas chez l'ami qui lit (exercice perso, variante), Progrès affiche le `title` et prend `mt` du partage ; un `name` dans le payload serait aussi lu (relecture du 03/12) ;
+  2. **un réglage « Partager mes records »** dans le profil Amis, **non par défaut** (privé par défaut) ; quand il est allumé, chaque nouveau record (écran Records) est partagé ; il reste visible seulement par ceux qui voient déjà le profil (`fr_can_see` : amis, ou tout le monde si profil public) ;
+  3. **le bouton 👏** (un tap par ami et par record, compteur visible par l'auteur) : nouvelle table `fr_cheers`.
+  SQL proposé (à relire avec Vuthy avant de l'ajouter à `dev/schema.sql`) :
+  ```sql
+  alter table public.fr_shares drop constraint if exists fr_shares_kind_check;
+  alter table public.fr_shares add constraint fr_shares_kind_check check (kind in ('workout', 'recipe', 'meal', 'diet', 'record'));
+  alter table public.fr_profiles add column if not exists share_records boolean not null default false;
+  grant select (share_records), insert (share_records), update (share_records) on public.fr_profiles to authenticated;
+  create table if not exists public.fr_cheers (
+    share_id uuid not null references public.fr_shares on delete cascade,
+    user_id uuid not null default auth.uid() references auth.users on delete cascade,
+    created_at timestamptz not null default now(),
+    primary key (share_id, user_id));
+  alter table public.fr_cheers enable row level security;
+  create policy "fr bravos lecture" on public.fr_cheers for select to authenticated
+    using (exists (select 1 from public.fr_shares s where s.id = share_id and public.fr_can_see(s.owner)));
+  create policy "fr bravos donner" on public.fr_cheers for insert to authenticated
+    with check (user_id = auth.uid() and exists (select 1 from public.fr_shares s where s.id = share_id and s.owner <> auth.uid() and public.fr_can_see(s.owner)));
+  create policy "fr bravos retirer" on public.fr_cheers for delete to authenticated using (user_id = auth.uid());
+  revoke all on public.fr_cheers from anon; grant select, insert, delete on public.fr_cheers to authenticated;
+  ```
 - Test réel sur Supabase après application du SQL.
 - Plus tard (V4/V5) : multi-comptes complet (tout ce qui est propre à Vuthy devient réglage : programme, salle UAX, aliments), serveur IA, ouverture au public.
 - Journal de dev (« À faire ») : coller la clé Pollinations, installer l'app native iPhone + widget, positions des machines, Spotify, idées RP Hypertrophy/Liftosaur/décharge, récap de fin de séance, série validée auto, salle 3D par utilisateur, décor dips/presse, échauffement jambes, nom de la rotation à 90°.

@@ -372,7 +372,11 @@ html.dark .pgnew{background:var(--pro-action-dk,#C6D2E4);color:var(--pro-on-dk,#
 /* écran Records (bloc 3, livraison B) : pastille du type de record (mêmes couleurs que NOUVEAU), date à droite */
 .pgtag{background:var(--u-hero,#303E5C);color:var(--u-on,#fff);font-size:10px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:var(--r-pill,999px);white-space:nowrap;flex:none}
 html.dark .pgtag{background:var(--pro-action-dk,#C6D2E4);color:var(--pro-on-dk,#303E5C)}
-.pgrecs .pgrow{gap:8px}.pgdate{min-width:42px;text-align:right;white-space:nowrap;flex:none}
+.pgrecs .pgrow{gap:8px}
+/* relecture du 03/12 : le nom tient sur 2 lignes (deux « Tirage horizontal – … » restent lisibles en 375 px) ; le résumé d'un ami ne prend jamais toute la ligne */
+.pgrecs .pgname,.pgrec .pgname{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+.pgfr .pgval{min-width:0;max-width:50%;overflow:hidden;text-overflow:ellipsis}
+.pgrec .pgrow{gap:8px}.pgdate{min-width:42px;text-align:right;white-space:nowrap;flex:none}
 .pgwho{display:flex;flex-direction:column;gap:1px}.pgwho>span{overflow:hidden;text-overflow:ellipsis}.pgwho .xs{font-weight:400}
 .pglegend{margin:2px 4px 12px}.pgold summary{cursor:pointer;padding:2px 0}.pgrank .me .pgname{font-weight:800}.pgrankx{display:flex;align-items:center;gap:8px;margin-top:8px}.pgrankx select{flex:1;min-width:0}
 .amchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}.amchips::-webkit-scrollbar{display:none}.amchips .chip{flex:none}
