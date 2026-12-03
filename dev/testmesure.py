@@ -20,7 +20,8 @@ const out = { dur: C.dur.map(d => fmtSec(d[0])), fmt: C.fmt.map(c => [fmtSet(c.s
   labels: Object.keys(C.labels).map(k => curveLabel(k)), volLabels: Object.keys(C.volLabels).map(k => volLabel(k)),
   work: C.work.map(c => isWorkSet(c.s)), vol: C.vol.map(c => volM(c.sets, c.mt, C.bw)),
   sug: C.sug.map(c => { const s = sugM(c.mt, c.last, c.rr, c.inc), p = sugPillM(s, c.mt); return { kind: s.kind, goal: p.goal, up: p.up, w: s.w, sec: s.sec, km: s.km, why: p.why }; }),
-  rec: C.rec.map(c => { const k = recordKind(c.s, c.prior ? recordPrior(c.prior) : null, c.mt); return [k, k ? recordLabel(k, c.s) : null]; }) };
+  rec: C.rec.map(c => { const k = recordKind(c.s, c.prior ? recordPrior(c.prior) : null, c.mt); return [k, k ? recordLabel(k, c.s) : null]; }),
+  recLive: C.recLive.map(c => typeof recordKindLive === "function" ? recordKindLive(c.s, c.base ? recordPrior(c.base) : null, c.today, c.mt) : "absent") };
 console.log(JSON.stringify(out));"""
   r = subprocess.run([NODE, "-e", js], capture_output=True, text=True)
   if r.returncode: print(r.stderr[-800:]); check("measure.js se charge dans Node", False); return
@@ -34,6 +35,7 @@ console.log(JSON.stringify(out));"""
   for c, got in zip(cases["work"], o["work"]): check(c["why"], got == c["ok"], got)
   for c, got in zip(cases["vol"], o["vol"]): check(f"volume {c['mt']}", got == c["v"], got)
   for c, got in zip(cases["rec"], o["rec"]): check("record : " + c["why"], got == [c["kind"], c["label"]], got)
+  for c, got in zip(cases["recLive"], o["recLive"]): check("message de séance : " + c["why"], got == c["kind"], got)
   for c, got in zip(cases["sug"], o["sug"]):
     exp = {k: c[k] for k in ("kind", "goal", "up", "w", "sec", "km")}
     check(c["why"], {k: got[k] for k in exp} == exp and len(got["why"]) > 10, got)

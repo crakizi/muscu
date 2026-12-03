@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { curveLabel, liveRecordKind, recordKind, recordLabel, recordPrior, draftM, fmtSec, fmtSet, fmtShort, isWorkSet, type Mt, type MSet, recordNote, scoreUnit, setCmp, setScore, sugM, sugPillM, volLabel, volM } from './measure.ts';
+import { curveLabel, liveRecordKind, recordKind, recordKindLive, recordLabel, recordPrior, draftM, fmtSec, fmtSet, fmtShort, isWorkSet, type Mt, type MSet, recordNote, scoreUnit, setCmp, setScore, sugM, sugPillM, volLabel, volM } from './measure.ts';
 
 type Case = { mt: Mt; s: MSet };
 const C = JSON.parse(readFileSync(new URL('./measure.cases.json', import.meta.url), 'utf8')) as {
@@ -18,6 +18,7 @@ const C = JSON.parse(readFileSync(new URL('./measure.cases.json', import.meta.ur
   vol: { mt: Mt; sets: MSet[]; v: number }[];
   sug: { why: string; mt: Mt; last: MSet[] | null; rr: [number, number]; inc: number; kind: string; up: boolean; goal: string; w: number | null; sec: number | null; km: number | null }[];
   rec: { why: string; mt: Mt; prior: MSet[] | null; s: MSet; kind: string | null; label: string | null }[];
+  recLive: { why: string; mt: Mt; base: MSet[] | null; today: MSet[]; s: MSet; kind: string | null }[];
 };
 
 test('durées : 45 s, 1:30, 1:02:05', () => { for (const [v, s] of C.dur) assert.equal(fmtSec(v), s, String(v)); });
@@ -72,6 +73,11 @@ for (const c of C.rec) test(`record : ${c.why}`, () => {
   const k = recordKind(c.s, c.prior ? recordPrior(c.prior) : null, c.mt);
   assert.equal(k, c.kind); assert.equal(k ? recordLabel(k, c.s) : null, c.label);
 });
+// message de séance : « jamais la 1re fois » se lit sur les séances d'avant seulement (comme l'écran Records), les maxima
+// comptent aussi les séries déjà notées aujourd'hui ; mêmes cas que l'app web (testmesure.py)
+for (const c of C.recLive) test(`message de séance : ${c.why}`, () => {
+  assert.equal(recordKindLive(c.s, c.base ? recordPrior(c.base) : null, c.today, c.mt), c.kind);
+});
 // le message « Nouveau record » de la séance : séries d'avant (prior, null = 1re fois) + séries déjà notées dans la carte
 // (un seul message par record), échauffement selon le réglage « Échauffement dans les stats »
 test('liveRecordKind : les séries déjà notées dans la séance comptent (un seul message par record)', () => {
@@ -85,6 +91,16 @@ test('liveRecordKind : les séries déjà notées dans la séance comptent (un s
   const wu = [{ w: 120, r: 5, wu: true }];
   assert.equal(liveRecordKind({ w: 110, r: 5 }, false, { prior, sets: wu }, 'wr'), 'charge');
   assert.equal(liveRecordKind({ w: 110, r: 5 }, false, { prior, sets: wu, wuStats: true }, 'wr'), null);
+});
+test('liveRecordKind : 1re séance après un changement de type de mesure = pas de message ; séries des autres cartes comptées (relecture du 03/12 au soir)', () => {
+  const timeBefore = recordPrior([{ w: 0, r: 0, sec: 40 }]);
+  assert.equal(liveRecordKind({ w: 10, r: 5 }, false, { prior: timeBefore, sets: [{ w: 5, r: 5 }] }, 'lest'), null);
+  assert.equal(liveRecordKind({ w: 10, r: 5 }, false, { prior: timeBefore, dayOther: [{ w: 5, r: 5 }], sets: [] }, 'lest'), null);
+  const repsBefore = recordPrior([{ w: 0, r: 30 }]);
+  assert.equal(liveRecordKind({ w: 0, r: 0, sec: 60 }, false, { prior: repsBefore, sets: [{ w: 0, r: 0, sec: 45 }] }, 'time'), null);
+  const prior = recordPrior([{ w: 100, r: 5 }]);
+  assert.equal(liveRecordKind({ w: 105, r: 5 }, false, { prior, dayOther: [{ w: 105, r: 5 }], sets: [] }, 'wr'), null); // déjà fait dans une autre carte
+  assert.equal(liveRecordKind({ w: 110, r: 5 }, false, { prior, dayOther: [{ w: 105, r: 5 }], sets: [] }, 'wr'), 'charge');
 });
 test('liveRecordKind : échauffement = record seulement avec « Échauffement dans les stats »', () => {
   const prior = recordPrior([{ w: 100, r: 5 }]);

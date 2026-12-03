@@ -90,6 +90,15 @@ function recordKinds(s, p, mt) {
 }
 const recordKind = (s, p, mt) => recordKinds(s, p, mt)[0] || null;
 const recordLabel = (k, s) => (k === 'aid' && !(mN(s && s.w) > 0) ? 'sans aide' : REC_LABELS[k] || 'record');
+// message « Nouveau record » pendant la séance : les maxima comptent les séances d'avant (base) ET les séries déjà notées
+// aujourd'hui (today : un seul message par record) ; mais « jamais la 1re fois » (déjà des reps, une durée, une distance, une
+// aide avant) se lit sur les séances d'avant seulement, comme l'écran Records (recordLog) — relecture du 03/12 au soir :
+// sinon la 1re séance après un changement de type de mesure annonçait un record que l'écran Records ne montre pas.
+function recordKindLive(s, base, today, mt) {
+  if (!base) return null;
+  const ok = k => (k === 'time' ? base.maxSec > 0 : k === 'dist' ? base.maxKm > 0 : k === 'aid' ? base.minAid != null : base.nR > 0);
+  return recordKinds(s, recordPrior(today, base), mt).find(ok) || null;
+}
 // ▲ ＝ ▼ d'une série par rapport à la même série la dernière fois
 function setCmp(cur, prev, mt, bw) {
   if (!prev) return null;

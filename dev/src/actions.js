@@ -143,7 +143,8 @@ const ACT = {
     const lw = liveWorkout(), id = lw.ex[i].id, cnt = e => typeof statSets === "function" ? statSets(e) : workSets(e);
     const h = exerciseHistory(id, lw._id, undefined, true).filter(x => x.sets.length);
     const today = lw.ex.flatMap((e, k) => e.id !== id ? [] : cnt(k === i ? Object.assign({}, e, { sets: (e.sets || []).slice(0, -1) }) : e));
-    const kind = h.length && (!wasWu || !!profile().wuStats) ? recordKind(v, recordPrior(h.flatMap(x => x.sets).concat(today)), mt) : null;
+    // recordKindLive : « jamais la 1re fois » se lit sur les séances d'avant seulement (comme l'écran Records ; relecture du 03/12 au soir)
+    const kind = !wasWu || !!profile().wuStats ? recordKindLive(v, h.length ? recordPrior(h.flatMap(x => x.sets)) : null, today, mt) : null;
     // superset : le message « enchaîne … » vient d'être affiché ; on garde les deux dans un seul message (un toast remplace l'autre)
     if (kind) { const ss = ssSkip ? ($(".toast")?.textContent || "") : ""; toast(`🏆 Nouveau record : ${recordLabel(kind, v)} !${ss ? ` · ${ss}` : ""}`); }
   },

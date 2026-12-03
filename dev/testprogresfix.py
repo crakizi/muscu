@@ -29,7 +29,7 @@ def source_part(): # iPhone : l'écran Séance natif suit la même règle pour �
   check("iPhone : record de la séance calculé avec les séries des records (échauffement selon le réglage)", "exerciseHistory(e.id, lw._id, undefined, true)" in B and "typeof statSets === 'function'" in B)
   I = open(os.path.join(D, "..", "mobile", "src", "screens", "seance", "index.tsx"), encoding="utf-8").read()
   check("iPhone : « Nouveau record » = règle de Progrès (liveRecordKind : égalité exclue, séries de la séance comprises, échauffement selon le réglage ; cas communs testés dans measure.test.ts)", "liveRecordKind(v, wu, ex, mt)" in C and "recordLabel(rk, v)" in C)
-  check("iPhone : pas de séance d'avant → prior null (jamais de record la 1re fois) ; maxima d'avant par recPrior (record-inject.ts, testé) ; réglage « Échauffement dans les stats » transmis", "var prior = null" in B and "prior = recPrior(pool)" in B and "prior: prior" in B and "wuStats:" in B)
+  check("iPhone : pas de séance d'avant → prior null (jamais de record la 1re fois) ; maxima d'avant par recPrior (record-inject.ts, testé) ; réglage « Échauffement dans les stats » transmis", "var prior = null, dayOther = []" in B and "prior = recPrior(pool)" in B and "prior: prior, dayOther: dayOther" in B and "wuStats:" in B and "recordKindLive(v, ex.prior" in open(os.path.join(D, "..", "mobile", "src", "data", "measure.ts"), encoding="utf-8").read())
   check("iPhone : le message dit le record battu (« 🏆 Nouveau record : charge max ! »)", "setRecord(`🏆 Nouveau record : ${lab} !`)" in I)
 
 async def main():
@@ -163,6 +163,14 @@ async def main():
       check("toast avec « Échauffement dans les stats » : échauffement à 120×5 après 100×5 → « Nouveau record » (comme Progrès)", t == [True], t)
       t = await log_seq([[100, 5]], [[120, 5, True]])
       check("toast sans le réglage : échauffement à 120×5 → pas de record", t == [False], t)
+      # relecture du 03/12 au soir : 1re séance chronométrée d'un gainage noté autrefois en reps → pas de message (l'écran Records n'en garde aucun)
+      await seed([[3, [["f_Plank", [[0, 30]]]]], [0, [["f_Plank", []]], True]])
+      await pg.evaluate("S.tab = 'workout'; S.sheet = null; S.draft = {}; render()"); await pg.wait_for_timeout(300)
+      t = await J("""(() => { const out = [], old = window.toast; window.toast = m => { window.__t.push(m); };
+        try { [45, 60].forEach(sec => { window.__t = []; S.draft[0] = Object.assign(S.draft[0] || {}, { wu: false });
+          ACT.logSet({ dataset: { i: '0', sec: String(sec) } }); out.push(window.__t.some(m => m.includes('record'))); }); }
+        finally { window.toast = old; } return [out, recordLog(pgDone()).ev.filter(e => e.exId === 'f_Plank').length, liveWorkout().ex[0].sets.map(s => s.sec)]; })()""")
+      check("toast : gainage noté autrefois en reps, 1re séance chronométrée 45 s puis 60 s → pas de « Nouveau record » (comme l'écran Records)", isinstance(t, list) and t[0] == [False, False] and t[2] == [45, 60], t)
       await J("Store.set('profile', Object.assign({}, Store.get('profile', {}) || {}, { wuStats: false }))")
 
       # b) exercice noté à 0 kg : « Tous les records » et la fiche montrent la même série que « Mes exercices » (le plus de reps)

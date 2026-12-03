@@ -96,11 +96,20 @@ export function recordKinds(s: MSet, p: Prior | null | undefined, mt: Mt): RecKi
 }
 export const recordKind = (s: MSet, p: Prior | null | undefined, mt: Mt): RecKind | null => recordKinds(s, p, mt)[0] || null;
 export const recordLabel = (k: RecKind, s?: MSet): string => (k === 'aid' && !(n(s && s.w) > 0) ? 'sans aide' : REC_LABELS[k] || 'record');
+// message « Nouveau record » pendant la séance (même code que l'app web, dev/src/measure.js) : les maxima comptent les séances
+// d'avant (base) ET les séries déjà notées aujourd'hui (un seul message par record) ; « jamais la 1re fois » se lit sur les
+// séances d'avant seulement, comme l'écran Records (relecture du 03/12 au soir : changement de type de mesure)
+export function recordKindLive(s: MSet, base: Prior | null | undefined, today: MSet[], mt: Mt): RecKind | null {
+  if (!base) return null;
+  const ok = (k: RecKind) => (k === 'time' ? base.maxSec > 0 : k === 'dist' ? base.maxKm > 0 : k === 'aid' ? base.minAid != null : base.nR > 0);
+  return recordKinds(s, recordPrior(today, base), mt).find(ok) || null;
+}
 // message « 🏆 Nouveau record : … ! » de la séance : séries d'avant (prior du pont ; null = 1re fois) + séries déjà notées dans
 // la carte (un seul message par record), échauffement seulement avec « Échauffement dans les stats » (comme Progrès)
-export function liveRecordKind(v: MSet, wu: boolean, ex: { prior?: Prior | null; sets: MSet[]; wuStats?: boolean }, mt: Mt): RecKind | null {
+export function liveRecordKind(v: MSet, wu: boolean, ex: { prior?: Prior | null; dayOther?: MSet[]; sets: MSet[]; wuStats?: boolean }, mt: Mt): RecKind | null {
   if (!ex.prior || (wu && !ex.wuStats)) return null;
-  return recordKind(v, recordPrior(ex.sets.filter(s => ex.wuStats || !s.wu), ex.prior), mt);
+  // prior = séances d'avant seulement ; dayOther = séries du même exercice dans les autres cartes de la séance ; sets = cette carte
+  return recordKindLive(v, ex.prior, (ex.dayOther || []).concat(ex.sets.filter(s => ex.wuStats || !s.wu)), mt);
 }
 // ▲ ＝ ▼ d'une série par rapport à la même série la dernière fois
 export function setCmp(cur: MSet, prev: MSet | null | undefined, mt: Mt, bw: number): 1 | 0 | -1 | null {

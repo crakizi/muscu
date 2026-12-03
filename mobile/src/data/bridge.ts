@@ -11,7 +11,7 @@ import { editInject } from './edit-inject';
 import { endInject } from './end-inject';
 import { exlibInject } from './exlib-inject';
 import { recordPriorJs } from './record-inject';
-import type { Mt, Prior } from './measure';
+import type { MSet, Mt, Prior } from './measure';
 import type { Sug } from './sug';
 
 export type SetRow = { w: number; r: number; sec?: number; km?: number; rir: number | null; wu: boolean; t: number };
@@ -20,7 +20,8 @@ export type LiveEx = {
   hidden?: boolean; // retiré par « Modifier » avec des séries : plus affiché, séries enregistrées à « Terminer » (livraison 4)
   last: { date: number; sets: SetRow[] } | null; sug: { text: string; w: number | null; up?: boolean } & Sug;
   rr: [number, number]; draft: { w: number | string; r: number | string }; rest: number; img?: string | null;
-  prior: Prior | null; wuStats?: boolean; // record : maxima des séries d'avant (recordPrior ; null = 1re fois) et réglage « Échauffement dans les stats »
+  prior: Prior | null; wuStats?: boolean; // record : maxima des séances d'avant (recordPrior ; null = 1re fois) et réglage « Échauffement dans les stats »
+  dayOther?: MSet[]; // record : séries du même exercice dans les autres cartes de cette séance (comptées dans les maxima, pas dans « 1re fois »)
   mt: Mt; bw: number; // type de mesure (livraison 3b) et poids du corps (pour comparer lesté / assisté)
   note?: string; lastNote?: string; // note de cette séance, sinon la dernière note de l'exercice
   bar?: { kind: BarKind; kg: number | null } | null; // exercice à la barre : type et poids de la barre (null = pas réglé)
@@ -247,14 +248,15 @@ export const INJECT = `(function(){
             : last.sets.some(function(s){ return s.w === top && s.r < rr[0]; }) ? 'under' : 'keep' }); }
         /* record : séries comme les records de Progrès (échauffement selon le réglage) quand l'app web le sait (bloc 3, 03/12) */
         /* prior = maxima des séries d'avant (mêmes champs que recordPrior, measure.ts) ; null s'il n'y a aucune séance d'avant (jamais de record la 1re fois) ; */
-        /* il compte aussi les autres cartes du même exercice dans cette séance (maquette corrigée du 03/12 au soir : charge max, reps max…) */
+        /* prior = séances d'avant SEULEMENT (« jamais la 1re fois » se lit là, comme l'écran Records) ; dayOther = séries du même exercice */
+        /* dans les autres cartes de cette séance (comptées dans les maxima par recordKindLive, measure.ts ; relecture du 03/12 au soir) */
         var mt = mtOf(e.id), st = typeof statSets === 'function' && typeof exerciseHistory === 'function', wuS = st && typeof profile === 'function' && !!profile().wuStats;
         var prevH = (st ? exerciseHistory(e.id, lw._id, undefined, true) : hist(e.id, false)).filter(function(z){ return z.sets && z.sets.length; });
-        var prior = null;
+        var prior = null, dayOther = [];
+        lw.ex.forEach(function(o, k){ if (k !== i && o.id === e.id) dayOther = dayOther.concat((st ? statSets(o) : work(o)).map(function(z){ return { w: z.w, r: z.r, sec: z.sec, km: z.km, wu: !!z.wu }; })); });
         if (prevH.length) {
           var pool = [];
           prevH.forEach(function(z){ pool = pool.concat(z.sets); });
-          lw.ex.forEach(function(o, k){ if (k !== i && o.id === e.id) pool = pool.concat(st ? statSets(o) : work(o)); });
           prior = recPrior(pool);
         }
         // pré-remplissage (comme exDraft) : la série d'avant de cette séance, sinon le conseil de charge, sinon la même série la dernière fois
@@ -263,7 +265,7 @@ export const INJECT = `(function(){
         var drr = lastW ? lastW.r : (sug.up ? rr[0] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);
         return { id: e.id, name: x.name, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, hidden: !!e.hidden, sets: e.sets || [],
           last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
-          sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), prior: prior, wuStats: wuS, bar: barInfo(e.id), mt: mt, bw: bw,
+          sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), prior: prior, dayOther: dayOther, wuStats: wuS, bar: barInfo(e.id), mt: mt, bw: bw,
           hint: typeof progSetHint === 'function' ? progSetHint(lw, e.id, ws.length) : '', rirOff: typeof progRirOff === 'function' ? !!progRirOff() : false,
           dropped: !!e.dropped, swapped: !!e.swapped, ss: e.ss || null, ssRest: typeof sxRestAfter === 'function' ? sxRestAfter(lw.ex, i) : true,
           ssNext: (function(){ var k = typeof sxNextInGroup === 'function' ? sxNextInGroup(lw.ex, i) : null; return k != null ? getEx(lw.ex[k].id).name : null; })() };

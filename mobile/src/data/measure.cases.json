@@ -1,5 +1,5 @@
 {
-  "_": "Cas communs au module de mesure iPhone (src/data/measure.ts) et web (dev/src/measure.js). Livraison 3b du bloc Exercices, 30/11. bw = poids du corps. Records (bloc 3, maquette corrigée du 03/12 au soir) : rec = séries d'avant (null = 1re fois), la série, le type battu.",
+  "_": "Cas communs au module de mesure iPhone (src/data/measure.ts) et web (dev/src/measure.js). Livraison 3b du bloc Exercices, 30/11. bw = poids du corps. Records (bloc 3, maquette corrigée du 03/12 au soir) : rec = séries d'avant (null = 1re fois), la série, le type battu. recLive = message pendant la séance : séries des séances d'avant (base, null = 1re fois), séries déjà notées aujourd'hui (today), la série, le type annoncé (null = pas de message) ; « jamais la 1re fois » se lit sur les séances d'avant seulement, comme l'écran Records (relecture du 03/12 au soir).",
   "bw": 80,
   "dur": [
     [
@@ -1330,6 +1330,180 @@
       },
       "kind": null,
       "label": null
+    }
+  ],
+  "recLive": [
+    {
+      "why": "durée : 1re séance chronométrée après d'anciennes séries en reps = pas de message",
+      "mt": "time",
+      "base": [
+        {
+          "w": 0,
+          "r": 30
+        }
+      ],
+      "today": [
+        {
+          "w": 0,
+          "r": 0,
+          "sec": 45
+        }
+      ],
+      "s": {
+        "w": 0,
+        "r": 0,
+        "sec": 60
+      },
+      "kind": null
+    },
+    {
+      "why": "durée : déjà une durée avant, plus long que la série du jour = durée max",
+      "mt": "time",
+      "base": [
+        {
+          "w": 0,
+          "r": 0,
+          "sec": 40
+        }
+      ],
+      "today": [
+        {
+          "w": 0,
+          "r": 0,
+          "sec": 45
+        }
+      ],
+      "s": {
+        "w": 0,
+        "r": 0,
+        "sec": 50
+      },
+      "kind": "time"
+    },
+    {
+      "why": "assisté : 1re séance après d'anciennes séries chronométrées = pas de message",
+      "mt": "assist",
+      "base": [
+        {
+          "w": 0,
+          "r": 0,
+          "sec": 40
+        }
+      ],
+      "today": [
+        {
+          "w": 15,
+          "r": 5
+        }
+      ],
+      "s": {
+        "w": 10,
+        "r": 5
+      },
+      "kind": null
+    },
+    {
+      "why": "lesté : 1re séance après d'anciennes séries chronométrées = pas de message",
+      "mt": "lest",
+      "base": [
+        {
+          "w": 0,
+          "r": 0,
+          "sec": 40
+        }
+      ],
+      "today": [
+        {
+          "w": 5,
+          "r": 5
+        }
+      ],
+      "s": {
+        "w": 10,
+        "r": 5
+      },
+      "kind": null
+    },
+    {
+      "why": "distance : 1re distance après d'anciennes séries poids × reps = pas de message",
+      "mt": "dist",
+      "base": [
+        {
+          "w": 0,
+          "r": 10
+        }
+      ],
+      "today": [
+        {
+          "w": 0,
+          "r": 0,
+          "km": 2
+        }
+      ],
+      "s": {
+        "w": 0,
+        "r": 0,
+        "km": 3
+      },
+      "kind": null
+    },
+    {
+      "why": "poids × reps : égale la série notée juste avant aujourd'hui = pas de 2e message",
+      "mt": "wr",
+      "base": [
+        {
+          "w": 100,
+          "r": 5
+        }
+      ],
+      "today": [
+        {
+          "w": 105,
+          "r": 5
+        }
+      ],
+      "s": {
+        "w": 105,
+        "r": 5
+      },
+      "kind": null
+    },
+    {
+      "why": "poids × reps : plus lourd que la série du jour = charge max",
+      "mt": "wr",
+      "base": [
+        {
+          "w": 100,
+          "r": 5
+        }
+      ],
+      "today": [
+        {
+          "w": 105,
+          "r": 5
+        }
+      ],
+      "s": {
+        "w": 110,
+        "r": 5
+      },
+      "kind": "charge"
+    },
+    {
+      "why": "1re fois sur l'exercice = jamais de message",
+      "mt": "wr",
+      "base": null,
+      "today": [
+        {
+          "w": 100,
+          "r": 5
+        }
+      ],
+      "s": {
+        "w": 110,
+        "r": 5
+      },
+      "kind": null
     }
   ]
 }
