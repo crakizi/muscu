@@ -144,9 +144,10 @@ async def main():
       await click("#app [data-act=pgBack]")
       check("‹ → retour aux 3 cartes", await pg.locator("#app .pgcard").count() == 3 and await J("S.progSub") is None)
       await click("#app [data-act=pgSub][data-v=semaine]", 500); t = await txt()
-      q = await J("(() => { const r = [...document.querySelectorAll('table.vol tr')].find(r => r.cells[0].textContent === 'Quadriceps'); return [r && r.cells[2].textContent, r1(pgWeekSummary().vol.Quadriceps), document.querySelectorAll('table.vol tr').length]; })()")
-      check("Détail : « Cette semaine », corps, tableau de 18 groupes (ancienne carte)", "Cette semaine" in t and q[2] == 18 and await pg.locator("#app .pgbody").count() == 1, q)
-      check("Détail : Quadriceps = calcul de la semaine", q[0] is not None and float(q[0]) == q[1], q)
+      # livraison D : séries par grand groupe (lignes .pgvrow) à la place de l'ancien tableau de 18 groupes
+      q = await J("(() => { const r = [...document.querySelectorAll('#app .pgvrow')].find(r => r.querySelector('.pgvn').textContent === 'Quadriceps'); return [r && r.querySelector('.pgvv').textContent, pgSeries(pgWeekSummary().big.Quadriceps), document.querySelectorAll('table.vol').length, document.querySelectorAll('#app .pgvrow').length]; })()")
+      check("Détail : « Cette semaine », corps, séries par muscle (plus d'ancien tableau)", "Cette semaine" in t and q[2] == 0 and q[3] >= 1 and await pg.locator("#app .pgbody").count() == 1, q)
+      check("Détail : Quadriceps = calcul de la semaine", q[0] is not None and q[0] == q[1], q)
       await shot("a4-detail-semaine.png", True)
       await click("#app [data-act=pgBack]")
       await click("#app [data-act=pgSub][data-v=exos]", 600); t = await txt()

@@ -87,11 +87,52 @@ function pgWeekSummary(today = todayKey()) {
   const mon = weekKey(parseKey(today)), pMon = addDays(mon, -7), pDay = addDays(today, -7), done = pgDone(), k = w => dateKey(new Date(w.start));
   const cur = done.filter(w => k(w) >= mon && k(w) <= today), prev = done.filter(w => k(w) >= pMon && k(w) <= pDay);
   const cnt = ws => ws.reduce((t, w) => t + (w.ex || []).reduce((s, e) => s + statSets(e).length, 0), 0); // comme la fiche d'une séance
-  const sets = cnt(cur), prevSets = cnt(prev), vol = volumeOf(cur), level = {};
-  VOLUME_GROUPS.forEach(g => level[g] = vol[g] >= PG_VOL_HI ? "hi" : vol[g] > 0 ? "mid" : "lo");
-  return { n: cur.length, sets, prevN: prev.length, prevSets, pct: prevSets ? Math.round((sets - prevSets) / prevSets * 100) : null, vol, level };
+  const sets = cnt(cur), prevSets = cnt(prev), vol = volumeOf(cur), { big, part } = pgBigVol(cur), level = {};
+  // livraison D : un muscle qui a une part dans la liste de l'écran « Cette semaine » prend la couleur de son grand groupe, sinon « rien »
+  // (relecture du 03/12 : le corps lit les mêmes chiffres que la liste, plus volumeOf ; ex. 10 développés épaules → latérales 0 → « rien »)
+  VOLUME_GROUPS.forEach(g => level[g] = (part[g] || 0) > 0 ? (big[PG_BIG_OF[g]] >= PG_VOL_HI ? "hi" : "mid") : "lo");
+  return { n: cur.length, sets, prevN: prev.length, prevSets, pct: prevSets ? Math.round((sets - prevSets) / prevSets * 100) : null, vol, big, part, level };
 }
 const PG_VOL_HI = 10; // « beaucoup » = le bas de la zone conseillée de 10 à 20 séries par muscle et par semaine
+// Bloc 3, livraison D (03/12, réponse de Vuthy : comme la maquette) : grands groupes de l'écran « Cette semaine » = les 18 groupes,
+// sauf Dos (largeur + épaisseur) et Épaules (avant + latérales + arrière) réunis ; [nom, [groupes], [noms courts du détail]]
+const PG_BIG = [["Pectoraux"], ["Dos", ["Dos – largeur", "Dos – épaisseur"], ["largeur", "épaisseur"]],
+  ["Épaules", ["Épaules avant", "Épaules latérales", "Épaules arrière"], ["avant", "latérales", "arrière"]], ["Biceps"], ["Triceps"], ["Avant-bras"], ["Abdos"],
+  ["Quadriceps"], ["Ischios"], ["Fessiers"], ["Mollets"], ["Adducteurs"], ["Lombaires"], ["Trapèzes"], ["Coiffe des rotateurs"]].map(([n, gs, short]) => ({ n, gs: gs || [n], short: short || [] }));
+const PG_BIG_OF = Object.fromEntries(PG_BIG.flatMap(b => b.gs.map(g => [g, b.n])));
+// séries par grand groupe : comme volumeOf (principal = 1 série, secondaire = ½), mais un exercice ne compte qu'une fois par grand
+// groupe (un rowing qui travaille l'épaisseur en principal et la largeur en secondaire = 1 série de Dos, pas 1,5) ;
+// part = le détail de Dos et d'Épaules : la part de l'exercice va à ses parties de même niveau, à parts égales, pour que le détail
+// fasse toujours exactement le total (« Dos 8 : largeur 4 · épaisseur 4 ») ; sub = volumeOf (inchangé)
+function pgBigVol(ws) {
+  const big = {}, part = {}; PG_BIG.forEach(b => big[b.n] = 0);
+  const give = (gs, b, v) => { const ps = [...gs].filter(g => PG_BIG_OF[g] === b); ps.forEach(g => part[g] = (part[g] || 0) + v / ps.length); };
+  ws.forEach(w => (w.ex || []).forEach(e => {
+    const n = statSets(e).length; if (!n) return; const x = getEx(e.id); if (noMuscleLoad(x)) return;
+    const pd = new Set(x.prim.map(m => MUSCLES[m]?.[1]).filter(g => PG_BIG_OF[g]));
+    const sd = new Set(x.sec.map(m => MUSCLES[m]?.[1]).filter(g => PG_BIG_OF[g] && !pd.has(g)));
+    const prim = new Set([...pd].map(g => PG_BIG_OF[g])), sec = new Set([...sd].map(g => PG_BIG_OF[g]).filter(b => !prim.has(b)));
+    prim.forEach(b => { big[b] += n; give(pd, b, n); }); sec.forEach(b => { big[b] += n * 0.5; give(sd, b, n * 0.5); });
+  }));
+  return { big, part, sub: volumeOf(ws) };
+}
+// arrondit les parties au dixième ENSEMBLE pour qu'elles fassent le total arrondi (relecture du 03/12 : 0,75 + 0,75 s'affichait
+// « 0,8 · 0,8 » sous « 1,5 série ») : vers le bas, puis les dixièmes qui manquent aux plus grands restes (égalité : ordre habituel)
+function pgSplit(total, vals) {
+  const fl = vals.map(v => Math.floor(v * 10 + 1e-9)); let rest = Math.round(total * 10) - fl.reduce((a, b) => a + b, 0);
+  vals.map((v, i) => [v * 10 - fl[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([f, i]) => { if (rest > 0 && f > 1e-9) { fl[i]++; rest--; } });
+  return fl.map(x => x / 10);
+}
+// lignes de l'écran : grands groupes travaillés, du plus au moins travaillé (égalité : ordre habituel) ; le détail des groupes réunis
+// (toutes leurs parties, même à 0 : relecture du 03/12, « Épaules arrière » à 0 n'apparaissait nulle part) ; zero = les grands groupes à 0
+function pgWeekRows(wk) {
+  const rows = PG_BIG.filter(b => wk.big[b.n] > 0).map((b, i) => ({ n: b.n, v: wk.big[b.n], i,
+    sub: b.short.length ? pgSplit(wk.big[b.n], b.gs.map(g => (wk.part || {})[g] || 0)).map((v, k) => [b.short[k], v]) : [] }));
+  rows.sort((a, b) => b.v - a.v || a.i - b.i);
+  return { rows, zero: PG_BIG.filter(b => !(wk.big[b.n] > 0)).map(b => b.n) };
+}
+// « 12 séries », « 9,5 séries », « 1 série », « 0,5 série »
+const pgSeries = v => `${mNum(r1(v))} série${v >= 2 ? "s" : ""}`;
 // les exercices les plus faits (nombre de séances terminées, puis le plus récent) : meilleur score et 12 dernières séances
 function myExercises(limit, L = recordLog(pgDone())) {
   const out = Object.entries(L.best).map(([id, b]) => ({ id, mt: mtOf(id), n: b.n, last: b.last, best: b.set, sc: b.sc, pts: b.pts.slice(-12) }))
@@ -250,13 +291,17 @@ const pgExIds = () => [...new Set(pgDone().flatMap(w => (w.ex || []).filter(e =>
 const pgLiveId = () => (workouts().find(w => w.live) || {})._id;
 function progSubHTML(sub) {
   if (sub === "records") return recordsHTML();
-  if (sub === "semaine") { // ancienne carte « Volume » (même tableau de 18 groupes), sur la semaine du lundi à aujourd'hui
-    const wk = pgWeekSummary(), vol = wk.vol;
+  if (sub === "semaine") { // écran 5 de la maquette corrigée (livraison D) : séries par grand groupe avec la zone 10-20 en pointillés
+    const wk = pgWeekSummary(), { rows, zero } = pgWeekRows(wk), M = Math.max(22, ...rows.map(x => x.v)), pc = v => `${(v / M * 100).toFixed(1)}%`;
+    const row = x => `<div class="pgvrow"><div class="pgvtop"><span class="pgvn">${esc(x.n)}</span><b class="pgvv">${pgSeries(x.v)}</b></div>
+      <div class="pgvbar" role="img" aria-label="${pgSeries(x.v)}, repère 10 à 20"><i style="width:${pc(x.v)};background:${x.v >= PG_VOL_HI ? "var(--vol-hi)" : "var(--vol-mid)"}"></i><span class="pgz" style="left:${pc(10)}"></span><span class="pgz" style="left:${pc(20)}"></span></div>
+      ${x.sub.length ? `<div class="xs mut pgvsub">${x.sub.map(([l, v]) => `${l} ${mNum(r1(v))}`).join(" · ")}</div>` : ""}</div>`;
     return `${pgHead("Cette semaine")}<p class="sm mut" style="margin:0 4px 10px">${pgPlural(wk.n, "séance")} · ${pgPlural(wk.sets, "série")}${wk.pct ? ` · ${pgPctHTML(wk.pct)} vs les mêmes jours de la semaine dernière` : ""}</p>
       <div class="card"><div class="pgbody big"><div class="pgfig">${bodyThumbHTML({ colors: pgVolColors(wk.level) })}</div><div class="pgside">${pgLegendHTML()}</div></div></div>
-      <div class="card"><h2>Séries par muscle</h2><p class="xs mut">Séries dures par muscle depuis lundi (secondaire = ½). Repère des études : ~10-20 séries/semaine pour l'hypertrophie (Schoenfeld 2017, Pelland 2024).</p>
-      <table class="vol">${VOLUME_GROUPS.map(g => { const v = vol[g]; const col = v >= PG_VOL_HI ? "var(--vol-hi)" : "var(--vol-mid)"; /* mêmes couleurs que le corps, jamais de rouge (relecture du 03/12) */
-        return `<tr><td style="width:42%">${g}</td><td><div class="bar"><i style="width:${Math.min(100, v / 20 * 100)}%;background:${col}"></i></div></td><td style="width:40px;text-align:right">${r1(v)}</td></tr>`; }).join("")}</table></div>`;
+      <div class="card pgvol" aria-label="Séries par muscle">${rows.length ? rows.map(row).join("")
+        + (zero.length ? `<p class="xs mut pgvzero">Pas travaillés cette semaine : ${zero.join(", ")}.</p>` : "")
+        + `<p class="xs mut pgvnote">Repère 10 à 20 séries par muscle (pointillés) · un muscle secondaire compte ½ série.</p>`
+        : `<p class="sm mut" style="margin:0">${wk.sets ? "Pas encore de série de musculation cette semaine (le cardio et les étirements ne comptent pas ici)." : "Pas encore de série cette semaine."}</p>`}</div>`;
   }
   if (sub === "exos") { // tous mes exercices (recherche) + ancienne carte « Progression par exercice » (courbe Chart.js #chE)
     const exIds = pgExIds(); // séance en cours exclue (la courbe aussi : drawCharts, ui.js)

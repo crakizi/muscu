@@ -487,3 +487,11 @@ html.dark{--vol-hi:var(--slate-50,#EDF0F6);--vol-mid:#768AAA;--vol-lo:#2B3346}
 /* une fenêtre ouverte : la pilule de repos passe en haut (elle ne cache plus les boutons du bas, « Terminer et garder » compris) */
 body:has(#sheet .sheet-bg) .restbar{top:calc(10px + env(safe-area-inset-top));bottom:auto}
 html.in-phone body:has(#sheet .sheet-bg) .restbar{top:56px;bottom:auto}
+
+/* Progrès › Cette semaine (bloc 3, livraison D) : séries par grand groupe, barre avec la zone 10-20 en pointillés (maquette corrigée, écran 5) */
+.pgvol{padding-top:6px}.pgvrow{padding:10px 0;border-top:1px solid var(--line)}.pgvrow:first-child{border-top:0}
+.pgvtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pgvn{font-weight:700}.pgvv{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pgvbar{position:relative;height:8px;border-radius:4px;background:var(--vol-lo);margin-top:6px;overflow:visible}
+.pgvbar i{display:block;height:100%;border-radius:4px;max-width:100%}
+.pgz{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--mut);transform:translateX(-1px)}
+.pgvsub{margin-top:5px}.pgvzero{margin:12px 0 0}.pgvnote{margin:8px 0 0}

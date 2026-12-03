@@ -99,5 +99,11 @@ Retiré ou replié (lot 1) :
   - Écran web : `exHistHTML` (core.js), état `S.hc` (remis à zéro à chaque ouverture de fiche), actions `hcPer`, `hcMet`, `hcInfo`, `hcAll` (program.js, `hcSet` ne redessine que l'onglet), styles `.hc…` (theme.css). `exHistInfo` passe par `hcMerge` ; `histVerdict` ignore l'échauffement.
   - Écran iPhone : `mobile/src/screens/exercice/historique.tsx` (gardé chargé après la 1re ouverture de l'onglet, `index.tsx`) ; pont `exHist` (`statSets`, avec `wid` et `wu`).
   - Tests : `dev/testhistoc.py` (70), `dev/testhistorique.py` (29), `mobile/src/data/history.test.ts`.
-- À venir : D (écran Cette semaine avec zone 10-20).
+- **Livraison D (03/12, `sec/mobile`, non publiée) : écran « Cette semaine »** (`progSubHTML("semaine")`, ouvert par « Détail › ») — écran 5 de la maquette v2 ; plan `docs/superpowers/plans/2026-12-03-bloc3-livraison-D.md`.
+  - Grands groupes : `PG_BIG` (15 : les 18 groupes de `VOLUME_GROUPS`, sauf Dos = largeur + épaisseur et Épaules = avant + latérales + arrière ; noms courts du détail), `PG_BIG_OF` (groupe → grand groupe).
+  - `pgBigVol(ws)` → `{ big, part, sub }` : `big` = séries par grand groupe (un exercice compte 1 s'il y travaille un muscle en principal, sinon ½ en secondaire, jamais 1,5) ; `part` = détail par groupe (la part de l'exercice partagée à parts égales entre ses groupes du même niveau dans ce grand groupe : le détail fait le total) ; `sub` = `volumeOf` (inchangé). Exercices sans charge musculaire (`noMuscleLoad` : cardio, étirements) ignorés.
+  - `pgWeekSummary` donne aussi `big` et `part` ; `level[g]` (couleur du corps, ici et sur la carte de Progrès) = couleur du grand groupe (`hi` dès `PG_VOL_HI` = 10) si `part[g] > 0`, sinon `lo`.
+  - `pgWeekRows(wk)` → `{ rows: [{ n, v, sub: [[court, v]] }], zero }` (lignes du plus au moins travaillé, égalité dans l'ordre de `PG_BIG` ; détail = toutes les parties, même à 0, arrondies ensemble par `pgSplit(total, vals)` pour faire le total affiché) ; `pgSeries(v)` (« 9,5 séries », « 1 série »).
+  - Styles `.pgv…` et `.pgz` (traits pointillés) dans `theme.css`. Semaine sans série de musculation mais avec du cardio : message à part.
+  - Test : `dev/testsemaine.py` (42 ; calcul refait en Python, clair, sombre, 375 px).
 - Attention : les noms sont globaux à tous les fichiers de `dev/src/` (un `weekSummary` en double a écrasé celui du coach).

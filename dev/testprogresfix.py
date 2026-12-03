@@ -130,8 +130,9 @@ async def main():
       # ===== 7) Détail › « Séries par muscle » : pas de rouge, mêmes couleurs que le corps =====
       await seed([[0, [["squat", [[100, 5], [100, 5]]]]]])
       await sub("semaine", 500)
-      bars = await J("[...document.querySelectorAll('table.vol .bar i')].map(i => i.getAttribute('style'))")
-      check("Détail : barres aux couleurs du corps (--vol-hi / --vol-mid), jamais --red / --org", isinstance(bars, list) and len(bars) == 18 and all("--vol-" in s for s in bars) and not any(("--red" in s or "--org" in s or "--grn" in s) for s in bars), bars[:3] if isinstance(bars, list) else bars)
+      # livraison D : une barre par grand groupe travaillé (.pgvbar) à la place de l'ancien tableau de 18 groupes
+      bars = await J("[...document.querySelectorAll('#app .pgvbar i')].map(i => i.getAttribute('style'))")
+      check("Détail : barres aux couleurs du corps (--vol-hi / --vol-mid), jamais --red / --org", isinstance(bars, list) and len(bars) >= 1 and all("--vol-" in s for s in bars) and not any(("--red" in s or "--org" in s or "--grn" in s) for s in bars), bars[:3] if isinstance(bars, list) else bars)
 
       # ===== 8) contraste des 3 niveaux du corps (≥ 3:1 entre voisins, clair et sombre) =====
       c1 = await J(CONTRAST)
