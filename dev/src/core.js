@@ -180,28 +180,53 @@ function workoutRecords() {
 }
 const fmtDurH = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${pad(m % 60)}` : `${m} min`; };
 const fmtKg = n => String(Math.round((+n || 0) * 100) / 100).replace(".", ",");
-// courbe du 1RM estimé (fiche exercice) : temps réel en abscisse, un point par séance ; dessinée en SVG (pas de Chart.js dans la feuille)
-function rmCurveSVG(pts, mt) {
-  const u = v => scoreUnit(v, mt || "wr");
+// courbe de la fiche exercice (bloc 3, livraison C) : temps réel en abscisse, un point par séance (pts = [{ date, v }], hcCurve,
+// exhist.js) ; dessinée en SVG (pas de Chart.js dans la feuille) ; en bas, la 1re et la dernière date
+function rmCurveSVG(pts, label, unit) {
   if (!pts.length) return "";
-  const W = 320, H = 110, P = 8, t0 = pts[0].date, t1 = pts[pts.length - 1].date, lo = Math.min(...pts.map(p => p.rm)), hi = Math.max(...pts.map(p => p.rm));
-  const x = p => t1 > t0 ? P + (p.date - t0) / (t1 - t0) * (W - 2 * P) : W / 2, y = p => hi > lo ? H - P - (p.rm - lo) / (hi - lo) * (H - 2 * P) : H / 2;
+  const W = 320, H = 110, P = 8, t0 = pts[0].date, t1 = pts[pts.length - 1].date, lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
+  const x = p => t1 > t0 ? P + (p.date - t0) / (t1 - t0) * (W - 2 * P) : W / 2, y = p => hi > lo ? H - P - (p.v - lo) / (hi - lo) * (H - 2 * P) : H / 2;
   const d = pts.map((p, k) => `${k ? "L" : "M"}${x(p).toFixed(1)} ${y(p).toFixed(1)}`).join(" "), last = pts[pts.length - 1];
   // bas de la courbe : en jours si tout tient dans le même mois (« 2 nov. … 29 nov. »), sinon en mois (« mai 2026 »)
   const a = new Date(t0), z = new Date(t1), same = a.getFullYear() === z.getFullYear() && a.getMonth() === z.getMonth();
   const mo = dt => same ? `${dt.getDate()} ${MOIS[dt.getMonth()]}` : `${MOIS[dt.getMonth()]} ${dt.getFullYear()}`;
-  return `<svg class="rmcurve" viewBox="0 0 ${W} ${H}" role="img" aria-label="${curveLabel(mt || "wr")} de ${u(lo)} à ${u(hi)}"><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(last).toFixed(1)}" cy="${y(last).toFixed(1)}" r="4" fill="var(--accent)"/></svg>
-    <div class="row between xs mut"><span>${mo(a)}</span><span>${u(lo)} → ${u(hi)}</span><span>${t1 > t0 ? mo(z) : ""}</span></div>`;
+  const dots = pts.length <= 40 ? pts.slice(0, -1).map(p => `<circle cx="${x(p).toFixed(1)}" cy="${y(p).toFixed(1)}" r="2.6" fill="var(--accent)"/>`).join("") : "";
+  return `<svg class="rmcurve" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)} : de ${esc(unit(lo))} à ${esc(unit(hi))}, ${pts.length} séance${pts.length > 1 ? "s" : ""}"><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${dots}<circle cx="${x(last).toFixed(1)}" cy="${y(last).toFixed(1)}" r="4" fill="var(--accent)"/></svg>
+    <div class="row between xs mut"><span>${mo(a)}</span><span>${t1 > t0 ? mo(z) : ""}</span></div>`;
 }
-// onglet « Historique » de la fiche exercice (web) : même contenu que la fiche de l'app iPhone
+// onglet « Historique » de la fiche exercice (web), même contenu que la fiche de l'app iPhone (historique.tsx).
+// Bloc 3, livraison C (maquette corrigée du 03/12, réponses de Vuthy) : 1. courbe (période 1M · 3M · 1A · Tout, mesure 1RM estimé ·
+// Charge max · Volume, valeur de la dernière séance et évolution) ; 2. records personnels (remplacent l'ancienne carte « Record ») ;
+// 3. meilleure charge par nombre de reps ; 4. les 2 dernières séances (▲ ＝ ▼), puis « Toutes les séances › ». Calculs : exhist.js.
+// S.hc = les choix de la fiche ouverte (remis à zéro à chaque ouverture) ; actions hcPer, hcMet, hcInfo, hcAll (program.js)
+const HC_PER_SAID = { "1M": "1 mois", "3M": "3 mois", "1A": "1 an", Tout: "tout l'historique" };
 function exHistHTML(exId, excludeId) {
   const H = exHistInfo(exId, excludeId);
   if (!H.rows.length) return `<p class="mut sm" style="margin:16px 0">Pas encore de séance pour cet exercice : ton historique commencera après ta première série.</p>`;
-  const b = H.best, day = t => { const s = fmtDay(dateKey(new Date(t))); return s[0].toUpperCase() + s.slice(1) + (new Date(t).getFullYear() !== new Date().getFullYear() ? " " + new Date(t).getFullYear() : ""); };
-  const mt = H.mt, note = recordNote(b.rm, mt);
-  return `<div class="hrec"><div class="xs mut">Record</div><div class="hrecv">${esc(fmtSet(b, mt))}</div><div class="xs mut">${note ? esc(note) + " · " : ""}${day(b.date)}</div></div>
-    <div class="xs mut" style="margin:12px 0 4px">${curveLabel(mt)} · tout l'historique</div>${rmCurveSVG(H.pts, mt)}
-    <div style="margin-top:8px">${H.rows.map(x => `<div class="entry hrow"><span class="sm">${day(x.date)}</span><span class="sm">${x.sets.map(s => esc(fmtShort(s, mt))).join(" · ")} ${ghostBadge(x.g)}</span></div>`).join("")}</div>`;
+  const mt = H.mt, now = Date.now(), bw = bwNow(), day = t => { const s = fmtDay(dateKey(new Date(t))); return s[0].toUpperCase() + s.slice(1) + (new Date(t).getFullYear() !== new Date().getFullYear() ? " " + new Date(t).getFullYear() : ""); };
+  if (!S.hc || S.hc.id !== exId) S.hc = { id: exId, per: hcDefaultPer(H.rows, now), met: "rm", all: false, info: false };
+  S.hc.ex = excludeId;
+  const st = S.hc, mets = hcMetrics(mt), met = mets.includes(st.met) ? st.met : "rm", label = hcMetLabel(met, mt);
+  const k = hcCurve(H.rows, mt, bw, met, st.per, now), dl = hcDeltaText(k.delta, mt, met);
+  const dcol = k.delta > 0 ? "var(--fn-up)" : k.delta < 0 ? "var(--fn-down)" : "var(--mut)";
+  const chip = (act, v, txt, on, said) => `<button class="chip ${on ? "on" : ""}" data-act="${act}" data-v="${v}" aria-pressed="${on}"${said ? ` aria-label="${esc(said)}"` : ""}>${esc(txt)}</button>`;
+  const inPer = H.rows.some(x => !HC_PER[st.per] || x.date >= now - HC_PER[st.per] * 864e5);
+  const curve = k.pts.length ? rmCurveSVG(k.pts, label, v => hcValText(v, mt, met))
+    : `<p class="sm mut hcnone">${inPer ? "Rien à tracer pour cette mesure sur cette période." : `Pas de séance sur ${st.per === "1A" ? "la dernière année" : st.per === "1M" ? "le dernier mois" : "les 3 derniers mois"} : choisis « Tout ».`}</p>`;
+  const row = (l, v, n) => `<div class="hcrow"><span class="hcl">${l}</span><span class="hcv">${esc(v)}</span><span class="hcn">${esc(n || "")}</span></div>`;
+  const prs = hcPRs(H.rows, mt, bw, now), reps = hcRepBest(H.rows, mt);
+  const ses = st.all ? H.rows : H.rows.slice(0, 2);
+  return `<div class="hcbox hccurve">
+      <div class="hctop"><div class="hcnow"><button class="hcinfo" data-act="hcInfo" aria-expanded="${!!st.info}" aria-label="${esc(label)} : explication">${esc(label)} <span aria-hidden="true">ⓘ</span></button>
+        <div class="hcbig">${k.cur != null ? `<b>${esc(hcValText(k.cur, mt, met))}</b>${dl ? ` <span class="hcdelta" style="color:${dcol}">${esc(dl)}</span>` : ""}` : ""}</div></div>
+        <div class="chips hcpers" role="group" aria-label="Période">${HC_PERS.map(p => chip("hcPer", p, p, p === st.per, HC_PER_SAID[p])).join("")}</div></div>
+      ${st.info ? `<p class="xs mut hcinfotx">${esc(hcInfoText(met, mt))}</p>` : ""}
+      ${mets.length > 1 ? `<div class="chips hcmets" role="group" aria-label="Mesure de la courbe">${mets.map(m => chip("hcMet", m, hcMetLabel(m, mt), m === met)).join("")}</div>` : ""}
+      ${curve}</div>
+    ${prs.length ? `<div class="hcbox hcprs"><h3>Records personnels</h3>${prs.map(p => row(esc(p.label), p.val, p.note)).join("")}</div>` : ""}
+    ${reps.length ? `<div class="hcbox hcreps"><h3>Meilleure charge par nombre de reps</h3><p class="xs mut hcsub">La plus lourde pour ce nombre de reps ou plus.</p>${reps.map(x => row(`${mReps(x.n)}${x.one ? ` <span class="hcone">(vrai 1RM)</span>` : ""}`, x.val, x.isNew ? "nouveau" : "")).join("")}</div>` : ""}
+    <div class="hcbox hcses"><h3>Séances</h3>${ses.map(x => `<div class="entry hrow"><span class="sm">${day(x.date)}</span><span class="sm">${x.sets.map(s => esc(fmtShort(s, mt))).join(" · ")} ${ghostBadge(x.g)}</span></div>`).join("")}
+      ${!st.all && H.rows.length > 2 ? `<button class="ghost hlink pglink" data-act="hcAll">Toutes les séances (${H.rows.length}) ›</button>` : ""}</div>`;
 }
 // note d'exercice qui revient à la séance suivante (manque chez Hevy et Strong, analyse du 28/11)
 function lastNote(exId, excludeId) { for (const w of workouts()) { if (w._id === excludeId) continue; const e = (w.ex || []).find(x => x.id === exId && x.note); if (e) return e.note; } return ""; }

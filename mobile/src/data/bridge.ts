@@ -367,8 +367,10 @@ export const INJECT = `(function(){
       // onglet « Historique » de la fiche : séances passées de cet exercice (séries de travail), plus récente d'abord ;
       // la séance en cours n'y est pas. Les calculs (record, courbe, ▲＝▼) sont faits dans src/data/history.ts.
       // types de mesure (livraison 3b) : avec les séries en durée / distance, le type et le poids du corps
+      // bloc 3, livraison C : comme la fiche web (exHistInfo), l'échauffement compte quand « Échauffement dans les stats » est activé
       exHist: function(at){ var w = liveWorkout(), e = exAt(at); if (!e) return null;
-        return { mt: mtOf(e.id), bw: bwNow(), rows: histOf(workouts(), e.id, w ? w._id : null, null).map(function(h){ return { date: h.date, sets: h.sets.map(function(s){
+        var hs = typeof exerciseHistory === 'function' && typeof statSets === 'function' ? exerciseHistory(e.id, w ? w._id : null, undefined, true) : histOf(workouts(), e.id, w ? w._id : null, null);
+        return { mt: mtOf(e.id), bw: bwNow(), rows: hs.map(function(h){ return { date: h.date, sets: h.sets.map(function(s){
           var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; return o; }) }; }) }; },
       // aperçu d'une séance du programme (idée Liftin', choix A de Vuthy le 29/11) : ses exercices, sans la commencer
       preview: function(name){ var P = program()[name]; if (!P) return null;

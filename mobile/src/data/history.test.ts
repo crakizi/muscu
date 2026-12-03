@@ -2,9 +2,11 @@
 // Historique d'un exercice : mêmes résultats que l'app web (dev/src/core.js exHistInfo).
 // Lancer depuis mobile/ : node --test src/data/history.test.ts
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { axisLabels, curve, exHistory, fmtHistDay, fmtKg } from './history.ts';
+import { axisLabels, curve, exHistory, fmtHistDay, fmtKg, hcCurve, hcDefaultPer, hcDeltaText, hcInfoText, hcMetLabel, hcMetrics, hcPRs, hcRepBest, hcValText, type HcMet, type HcPer } from './history.ts';
+import type { Mt } from './measure.ts';
 
 const S = (w: number, r: number) => ({ w, r });
 const D = (y: number, m: number, d: number) => new Date(y, m - 1, d).getTime();
@@ -77,4 +79,40 @@ test('historique assisté : moins d’aide = meilleur record', () => {
 test('historique à 0 kg : record = la série avec le plus de reps', () => {
   const h = exHistory([{ date: 4, sets: [{ w: 0, r: 22 }] }, { date: 3, sets: [{ w: 0, r: 20 }, { w: 0, r: 25 }] }, { date: 1, sets: [{ w: 0, r: 8 }] }], 'wr', 80);
   assert.equal(h.best?.r, 25); assert.equal(h.best?.date, 3);
+});
+
+// ---------- Fiche › Historique réorganisée (bloc 3, livraison C, 03/12) : mêmes cas que l'app web (history.cases.json) ----------
+
+type CRow = { ago: number; sets: { w: number; r: number; sec?: number; km?: number }[] };
+const HC = JSON.parse(readFileSync(new URL('./history.cases.json', import.meta.url), 'utf8')) as {
+  now: string; data: Record<string, { mt: Mt; bw: number; rows: CRow[] }>; metrics: Record<Mt, HcMet[]>; labels: [HcMet, Mt, string][];
+  curve: { why: string; d: string; met: HcMet; per: HcPer; vals: number[]; cur: string; delta: string }[];
+  defPer: { why: string; agos: number[]; per: HcPer }[];
+  prs: { why: string; d: string; out: [string, string, string, string][] }[];
+  reps: { why: string; d: string; out: [number, string, boolean, boolean][] }[];
+};
+const NOW = Date.parse(HC.now), DAY = 864e5;
+const rowsOf = (k: string) => HC.data[k].rows.map(x => ({ date: NOW - x.ago * DAY, sets: x.sets }));
+
+test('fiche › historique : mesures et titres de la courbe', () => {
+  for (const mt of Object.keys(HC.metrics) as Mt[]) assert.deepEqual(hcMetrics(mt), HC.metrics[mt], mt);
+  for (const [met, mt, l] of HC.labels) assert.equal(hcMetLabel(met, mt), l);
+  for (const mt of Object.keys(HC.metrics) as Mt[]) for (const met of hcMetrics(mt)) assert.ok(hcInfoText(met, mt).length > 20, `${met} ${mt}`);
+});
+for (const c of HC.curve) test(`courbe : ${c.why}`, () => {
+  const d = HC.data[c.d], k = hcCurve(rowsOf(c.d), d.mt, d.bw, c.met, c.per, NOW);
+  assert.deepEqual(k.pts.map(p => p.v), c.vals);
+  assert.equal(hcValText(k.cur, d.mt, c.met), c.cur);
+  assert.equal(hcDeltaText(k.delta, d.mt, c.met), c.delta);
+});
+for (const c of HC.defPer) test(`période par défaut : ${c.why}`, () => {
+  assert.equal(hcDefaultPer(c.agos.map(a => ({ date: NOW - a * DAY, sets: [{ w: 50, r: 8 }] })), NOW), c.per);
+});
+for (const c of HC.prs) test(`records personnels : ${c.why}`, () => {
+  const d = HC.data[c.d];
+  assert.deepEqual(hcPRs(rowsOf(c.d), d.mt, d.bw, NOW).map(p => [p.k, p.label, p.val, p.note]), c.out);
+});
+for (const c of HC.reps) test(`meilleure charge par nombre de reps : ${c.why}`, () => {
+  const d = HC.data[c.d];
+  assert.deepEqual(hcRepBest(rowsOf(c.d), d.mt).map(x => [x.n, x.val, x.one, x.isNew]), c.out);
 });

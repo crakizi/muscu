@@ -51,7 +51,12 @@ async def main():
       check("fiche : Exercice ouvert au départ", await pg.locator(".sheet .extp[data-p=ex]").is_visible() and not await pg.locator(".sheet .extp[data-p=hist]").is_visible())
       await pg.locator(".sheet [data-act=exTab][data-v=hist]").click(); await pg.wait_for_timeout(250)
       hp = pg.locator(".sheet .extp[data-p=hist]")
-      check("Historique : carte Record + courbe + une ligne par séance", await hp.is_visible() and "Record" in await hp.inner_text() and await hp.locator("svg.rmcurve").count() == 1 and await hp.locator(".hrow").count() == len(full))
+      # bloc 3, livraison C (03/12) : la carte « Record » devient « Records personnels » ; 2 dernières séances, puis « Toutes les séances (N) › »
+      check("Historique : records personnels + courbe + 2 dernières séances, puis toutes", await hp.is_visible() and "Records personnels" in await hp.inner_text() and await hp.locator("svg.rmcurve").count() == 1
+        and await hp.locator(".hrow").count() == min(2, len(full)) and (len(full) <= 2 or await hp.locator("[data-act=hcAll]").count() == 1))
+      if len(full) > 2:
+        await hp.locator("[data-act=hcAll]").click(); await pg.wait_for_timeout(200)
+        check("« Toutes les séances › » : une ligne par séance", await hp.locator(".hrow").count() == len(full), await hp.locator(".hrow").count())
       await pg.locator(".sheet").screenshot(path=SH + "fiche_historique.png")
       await pg.evaluate("document.documentElement.classList.add('dark')"); await pg.wait_for_timeout(150); await pg.locator(".sheet").screenshot(path=SH + "fiche_historique_sombre.png")
       await pg.evaluate("document.documentElement.classList.remove('dark')")

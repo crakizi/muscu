@@ -1,0 +1,88 @@
+{
+  "_": "Fiche exercice › Historique (bloc 3, livraison C, 03/12) : mêmes cas pour l'app web (dev/src/exhist.js, test dev/testhistoc.py) et l'app iPhone (src/data/history.ts, test src/data/history.test.ts). « ago » = jours avant « now » ; séances plus récentes d'abord. Choix de Vuthy : « 6 reps » = la charge la plus lourde pour 6 reps ou plus.",
+  "now": "2026-12-03T12:00:00Z",
+  "data": {
+    "wr": { "mt": "wr", "bw": 80, "rows": [
+      { "ago": 1, "sets": [{ "w": 120, "r": 6 }, { "w": 120, "r": 6 }, { "w": 120, "r": 5 }] },
+      { "ago": 10, "sets": [{ "w": 90, "r": 12 }, { "w": 100, "r": 8 }] },
+      { "ago": 40, "sets": [{ "w": 130, "r": 1 }, { "w": 110, "r": 6 }] },
+      { "ago": 120, "sets": [{ "w": 100, "r": 6 }, { "w": 100, "r": 6 }] } ] },
+    "wrOne": { "mt": "wr", "bw": 80, "rows": [
+      { "ago": 1, "sets": [{ "w": 100, "r": 1 }] },
+      { "ago": 5, "sets": [{ "w": 110, "r": 5 }] } ] },
+    "wrFirst": { "mt": "wr", "bw": 80, "rows": [
+      { "ago": 1, "sets": [{ "w": 60, "r": 8 }] } ] },
+    "wrOld": { "mt": "wr", "bw": 80, "rows": [
+      { "ago": 400, "sets": [{ "w": 50, "r": 10 }] } ] },
+    "wr0": { "mt": "wr", "bw": 80, "rows": [
+      { "ago": 1, "sets": [{ "w": 0, "r": 20 }, { "w": 0, "r": 18 }] },
+      { "ago": 4, "sets": [{ "w": 0, "r": 15 }] } ] },
+    "lest": { "mt": "lest", "bw": 80, "rows": [
+      { "ago": 2, "sets": [{ "w": 20, "r": 5 }, { "w": 0, "r": 10 }] },
+      { "ago": 9, "sets": [{ "w": 15, "r": 6 }, { "w": 10, "r": 8 }] } ] },
+    "assist": { "mt": "assist", "bw": 80, "rows": [
+      { "ago": 3, "sets": [{ "w": 10, "r": 8 }, { "w": 20, "r": 12 }] },
+      { "ago": 6, "sets": [{ "w": 15, "r": 8 }] } ] },
+    "assist0": { "mt": "assist", "bw": 80, "rows": [
+      { "ago": 3, "sets": [{ "w": 0, "r": 6 }, { "w": 10, "r": 9 }] } ] },
+    "r": { "mt": "r", "bw": 80, "rows": [
+      { "ago": 1, "sets": [{ "w": 0, "r": 15 }, { "w": 0, "r": 12 }] },
+      { "ago": 5, "sets": [{ "w": 0, "r": 14 }, { "w": 0, "r": 14 }, { "w": 0, "r": 13 }] } ] },
+    "time": { "mt": "time", "bw": 80, "rows": [
+      { "ago": 1, "sets": [{ "w": 0, "r": 0, "sec": 90 }, { "w": 0, "r": 0, "sec": 75 }] },
+      { "ago": 4, "sets": [{ "w": 0, "r": 0, "sec": 60 }] },
+      { "ago": 50, "sets": [{ "w": 0, "r": 10 }] } ] },
+    "dist": { "mt": "dist", "bw": 80, "rows": [
+      { "ago": 2, "sets": [{ "w": 0, "r": 0, "km": 5, "sec": 1500 }] },
+      { "ago": 7, "sets": [{ "w": 0, "r": 0, "km": 5, "sec": 1560 }, { "w": 0, "r": 0, "km": 3, "sec": 900 }] } ] }
+  },
+  "metrics": { "wr": ["rm", "load", "vol"], "lest": ["rm"], "assist": ["rm"], "r": ["rm"], "time": ["rm"], "dist": ["rm"] },
+  "labels": [["rm", "wr", "1RM estimé"], ["load", "wr", "Charge max"], ["vol", "wr", "Volume"], ["rm", "lest", "Force estimée"], ["rm", "r", "Meilleure série"], ["rm", "time", "Meilleur temps"]],
+  "curve": [
+    { "why": "1RM estimé sur 3 mois : la séance d'il y a 120 jours n'y est pas", "d": "wr", "met": "rm", "per": "3M", "vals": [134.3, 126.7, 144], "cur": "144 kg", "delta": "↑ 9,7 kg" },
+    { "why": "1RM estimé sur 1 mois", "d": "wr", "met": "rm", "per": "1M", "vals": [126.7, 144], "cur": "144 kg", "delta": "↑ 17,3 kg" },
+    { "why": "1RM estimé sur 1 an = tout ici", "d": "wr", "met": "rm", "per": "1A", "vals": [120, 134.3, 126.7, 144], "cur": "144 kg", "delta": "↑ 24 kg" },
+    { "why": "1RM estimé sur tout l'historique", "d": "wr", "met": "rm", "per": "Tout", "vals": [120, 134.3, 126.7, 144], "cur": "144 kg", "delta": "↑ 24 kg" },
+    { "why": "charge max sur 3 mois : baisse (↓, jamais en rouge à l'écran)", "d": "wr", "met": "load", "per": "3M", "vals": [130, 100, 120], "cur": "120 kg", "delta": "↓ 10 kg" },
+    { "why": "volume de la séance sur 1 mois, avec l'espace des milliers", "d": "wr", "met": "vol", "per": "1M", "vals": [1880, 2040], "cur": "2\u202f040 kg", "delta": "↑ 160 kg" },
+    { "why": "volume sur tout l'historique", "d": "wr", "met": "vol", "per": "Tout", "vals": [1200, 790, 1880, 2040], "cur": "2\u202f040 kg", "delta": "↑ 840 kg" },
+    { "why": "une seule séance : pas d'évolution", "d": "wrFirst", "met": "rm", "per": "Tout", "vals": [76], "cur": "76 kg", "delta": "" },
+    { "why": "poids × reps à 0 kg : rien à tracer", "d": "wr0", "met": "rm", "per": "Tout", "vals": [], "cur": "", "delta": "" },
+    { "why": "lesté : force estimée avec le poids du corps", "d": "lest", "met": "rm", "per": "3M", "vals": [114, 116.7], "cur": "116,7 kg", "delta": "↑ 2,7 kg" },
+    { "why": "assisté : moins d'aide = plus fort", "d": "assist", "met": "rm", "per": "3M", "vals": [82.3, 88.7], "cur": "88,7 kg", "delta": "↑ 6,4 kg" },
+    { "why": "reps seules", "d": "r", "met": "rm", "per": "3M", "vals": [14, 15], "cur": "15 reps", "delta": "↑ 1 rep" },
+    { "why": "durée : l'ancienne séance notée en reps (sans durée) n'est pas un point à 0", "d": "time", "met": "rm", "per": "3M", "vals": [60, 90], "cur": "1:30", "delta": "↑ 30 s" },
+    { "why": "distance : pareil = ＝", "d": "dist", "met": "rm", "per": "3M", "vals": [5, 5], "cur": "5 km", "delta": "＝" }
+  ],
+  "defPer": [
+    { "why": "au moins 2 séances sur 3 mois : 3M", "agos": [1, 10, 40, 120], "per": "3M" },
+    { "why": "rien sur 3 mois : Tout", "agos": [100, 200], "per": "Tout" },
+    { "why": "une seule séance sur 3 mois : Tout", "agos": [5, 150], "per": "Tout" },
+    { "why": "pas de séance : Tout", "agos": [], "per": "Tout" }
+  ],
+  "prs": [
+    { "why": "poids × reps (maquette : charge max, reps max, volume max série et séance)", "d": "wr", "out": [
+      ["charge", "Charge max", "130 kg", "× 1"], ["reps", "Reps max (série)", "12 reps", "à 90 kg"],
+      ["volS", "Volume max (série)", "1\u202f080 kg", "90 × 12"], ["volJ", "Volume max (séance)", "2\u202f040 kg", "2 déc."]] },
+    { "why": "une autre année : l'année après la date", "d": "wrOld", "out": [
+      ["charge", "Charge max", "50 kg", "× 10"], ["reps", "Reps max (série)", "10 reps", "à 50 kg"],
+      ["volS", "Volume max (série)", "500 kg", "50 × 10"], ["volJ", "Volume max (séance)", "500 kg", "29 oct. 2025"]] },
+    { "why": "poids × reps à 0 kg : seulement les reps", "d": "wr0", "out": [["reps", "Reps max (série)", "20 reps", ""]] },
+    { "why": "lesté", "d": "lest", "out": [["charge", "Charge max", "+20 kg", "× 5"], ["reps", "Reps max (série)", "10 reps", "sans lest"]] },
+    { "why": "assisté", "d": "assist", "out": [["aid", "Moins d'aide", "Aide 10 kg", "× 8"], ["reps", "Reps max (série)", "12 reps", "aide 20 kg"]] },
+    { "why": "assisté, déjà sans aide", "d": "assist0", "out": [["aid", "Sans aide", "6 reps", ""], ["reps", "Reps max (série)", "9 reps", "aide 10 kg"]] },
+    { "why": "reps seules : série et séance", "d": "r", "out": [["reps", "Reps max (série)", "15 reps", "2 déc."], ["repsJ", "Reps max (séance)", "41 reps", "28 nov."]] },
+    { "why": "durée", "d": "time", "out": [["time", "Durée max", "1:30", "2 déc."]] },
+    { "why": "distance : à distance égale, la plus rapide", "d": "dist", "out": [["dist", "Distance max", "5 km", "en 25:00"]] }
+  ],
+  "reps": [
+    { "why": "une ligne par nombre de reps déjà fait ; « 6 reps » = 6 reps ou plus ; nouveau = battu à la dernière séance", "d": "wr", "out": [
+      [1, "130 kg", true, false], [5, "120 kg", false, true], [6, "120 kg", false, true], [8, "100 kg", false, false], [12, "90 kg", false, false]] },
+    { "why": "« vrai 1RM » seulement si la charge a été faite en 1 rep", "d": "wrOne", "out": [[1, "110 kg", false, false], [5, "110 kg", false, false]] },
+    { "why": "1re séance : jamais « nouveau »", "d": "wrFirst", "out": [[8, "60 kg", false, false]] },
+    { "why": "poids × reps à 0 kg : pas de tableau", "d": "wr0", "out": [] },
+    { "why": "lesté : en lest, sans les lignes à 0 kg", "d": "lest", "out": [[5, "+20 kg", false, true], [6, "+15 kg", false, false], [8, "+10 kg", false, false]] },
+    { "why": "assisté : pas de tableau", "d": "assist", "out": [] },
+    { "why": "durée : pas de tableau", "d": "time", "out": [] }
+  ]
+}

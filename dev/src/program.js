@@ -486,7 +486,7 @@ function takeVar(i, key, keep) {
 // ---------- fiche exercice : photo (ou 3D), muscles ciblés, variantes par matériel ----------
 // i = position de l'exercice dans la séance en cours (actions « Utiliser », « Pas envie », etc.)
 function exMuscleSheet(exId, i) {
-  S.exEq = null; S.bodyAnim = true; S.exTab = "ex";
+  S.exEq = null; S.bodyAnim = true; S.exTab = "ex"; S.hc = null; // S.hc : choix de l'onglet Historique (période, mesure…), remis à zéro
   return () => {
     const x = getEx(exId), w = liveWorkout(), live = i != null && w?.ex[i]?.id === exId;
     const img = exImgOf(exId);
@@ -618,6 +618,13 @@ document.addEventListener("input", ev => { const el = ev.target; if (el.dataset?
   const v = k => $(`input[data-input=draft][data-i="${i}"][data-k="${k}"]`)?.value ?? ""; const btn = $(`[data-act=logSet][data-i="${i}"]`), b = btn && btn.querySelector(".vl");
   if (!b) return; const mt = btn.dataset.mt || "wr", lbl = setLbl({ w: v("w"), r: v("r"), sec: v("sec"), km: v("km"), min: v("min") }, mt);
   b.textContent = mt === "time" && !(S.editSet && S.editSet.i === +i) ? lbl : (S.editSet && S.editSet.i === +i ? "Enregistrer " : "") + (lbl || "Valider la série"); });
+function hcSet(key, v, el) {
+  if (!S.hc) return; S.hc[key] = v;
+  const p = $(".sheet .extp[data-p=hist]"); if (!p) return;
+  const act = el && el.dataset.act, dv = el && el.dataset.v; p.innerHTML = exHistHTML(S.hc.id, S.hc.ex);
+  const f = act === "hcAll" ? p.querySelectorAll(".hcses .hrow")[2] : act && p.querySelector(`[data-act="${act}"]${dv ? `[data-v="${dv}"]` : ""}`);
+  if (f) { if (act === "hcAll") f.setAttribute("tabindex", "-1"); f.focus({ preventScroll: true }); }
+}
 Object.assign(PROG_ACT, {
   exInfo: el => { S.bodyEx = el.dataset.v; openSheet(exMuscleSheet(el.dataset.v, +el.dataset.i)); },
   exMedia: el => { S.exMedia = el.dataset.v; S.bodyAnim = true; renderSheet(); },
@@ -626,6 +633,9 @@ Object.assign(PROG_ACT, {
   // onglets de la fiche : on montre / cache sans tout redessiner (le corps 3D reste chargé) ; « resize » recale le corps 3D
   exTab: el => { S.exTab = el.dataset.v; $$(".sheet [data-act=exTab]").forEach(b => { b.classList.toggle("on", b === el); b.setAttribute("aria-selected", b === el); });
     $$(".sheet .extp").forEach(d => d.classList.toggle("on", d.dataset.p === S.exTab)); window.dispatchEvent(new Event("resize")); },
+  // onglet Historique (bloc 3, livraison C) : on ne redessine que lui (le corps 3D de l'onglet Exercice reste chargé), le focus reste sur le bouton
+  hcPer: el => hcSet("per", el.dataset.v, el), hcMet: el => hcSet("met", el.dataset.v, el),
+  hcInfo: el => hcSet("info", !(S.hc && S.hc.info), el), hcAll: el => hcSet("all", true, el),
   exEq: el => { S.exEq = el.dataset.v; $$(".sheet [data-act=exEq]").forEach(b => b.classList.toggle("on", b === el)); $$(".sheet .exvar").forEach(d => d.classList.toggle("on", d.dataset.eq === S.exEq)); },
   takeVar: el => { const i = +el.dataset.i, key = el.dataset.v, w = liveWorkout(); if (!w || !w.ex[i]) return;
     const n = (w.ex[i].sets || []).length, name = getEx(w.ex[i].id).name, vname = exVariants(w.ex[i].id).find(v => v.key === key)?.name || "";

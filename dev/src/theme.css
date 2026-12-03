@@ -387,6 +387,22 @@ html.dark{--vol-hi:var(--slate-50,#EDF0F6);--vol-mid:#768AAA;--vol-lo:#2B3346}
 .amtag{background:var(--u-hero,#6B2737);color:#fff;border-radius:var(--r-pill,999px);padding:2px 8px;font-size:11px;font-weight:700;letter-spacing:.04em}
 .amcard .hlink{color:var(--u-hero,var(--acc))}
 .amempty{text-align:center;padding:24px 18px}.amempty-i{font-size:34px;margin-bottom:6px}
+/* Fiche exercice › Historique (bloc 3, livraison C, 03/12 — maquette corrigée, écran 2) : courbe à périodes et mesures, records personnels,
+   meilleure charge par nombre de reps, 2 dernières séances. Cadres fins sur le fond de la feuille ; hausse en vert, baisse en gris (jamais en rouge) */
+.hcbox{border:1px solid var(--line);border-radius:var(--r-md,14px);padding:12px 14px;margin:0 0 10px}
+.hcbox h3{margin:0 0 2px;font-size:var(--fs-md,16px)}
+.hctop{display:flex;justify-content:space-between;align-items:flex-start;gap:6px 8px;flex-wrap:wrap}
+.hcinfo{background:none;padding:2px 0;min-height:0;color:var(--mut);font-size:var(--fs-xs,12px);font-weight:600;text-align:left}
+.hcbig{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-height:30px}.hcbig b{font-size:24px;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums}
+.hcdelta{font-weight:700;font-size:var(--fs-sm,13px);white-space:nowrap}
+.hcpers,.hcmets{flex-wrap:nowrap;gap:5px}.hcpers .chip,.hcmets .chip{flex:none;padding:6px 10px;min-height:32px}
+.hcmets{margin:8px 0 4px;overflow-x:auto;scrollbar-width:none}.hcmets::-webkit-scrollbar{display:none}
+.hcinfotx{margin:6px 0 0;line-height:1.4}.hcnone{margin:14px 0 6px}.hcsub{margin:0 0 2px}
+.hcrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(52px,max-content);align-items:baseline;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.hcbox h3+.hcrow,.hcsub+.hcrow{border-top:0}
+.hcl{font-weight:600;min-width:0}.hcone{color:var(--mut);font-weight:600;font-size:var(--fs-xs,12px)}
+.hcv{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.hcn{color:var(--mut);font-size:var(--fs-xs,12px);white-space:nowrap}
+.hcses h3+.hrow{border-top:0}.hcses .pglink{margin:2px 0 0;padding:10px 0 2px}
 /* sombre : mêmes règles que les tuiles profondes du design system */
 :where(html.dark) .hcal,:where(html.dark) .xcard,:where(html.dark) .hav{background:color-mix(in srgb,var(--u-accent-dk) 24%,var(--d-card,#1b1e23));color:var(--d-txt,#eee)}
 :where(html.dark) .hcal-scan,:where(html.dark) .hcal-next button{color:var(--d-txt,#eee)}
