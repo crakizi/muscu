@@ -2,6 +2,24 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 03/12/2026 (nuit) — Publication : bloc 3 (Progrès), branche `sec/mobile`
+- **Accord de Vuthy** : « Publie » (03/12), après le rapport de la livraison D et ses planches (`docs/rapports/bloc3-*.png`).
+- **`main` avant publication** : `d495f6d` (pour revenir en arrière). Fusion : `integ-2026-12-03` = `origin/main` + `sec/mobile` (9 commits, avance rapide, sans conflit). Publication : `c1e690d`, version `1796338441`, en ligne environ 45 s après l'envoi.
+- **Nouveautés en ligne** :
+  - Progrès › Exercices en 3 cartes : Records récents, Cette semaine (corps en couleur), Mes exercices ;
+  - écran Records : une vraie série par record (« 120 kg × 6 ») avec son type écrit en clair (charge max, reps max, volume max (série)…), groupé par mois ; l'ancienne liste repliée en bas ;
+  - fiche exercice › Historique : courbe (1RM estimé, charge max, volume ; 1M · 3M · 1A · Tout), Records personnels, meilleure charge par nombre de reps, séances avec ▲ ＝ ▼ ;
+  - écran « Cette semaine » : séries par grand muscle avec la zone 10 à 20 en pointillés, détail de Dos et Épaules, muscles à 0 sur une ligne ;
+  - message « 🏆 Nouveau record : charge max ! » (ou reps max…) de la séance, mêmes règles que Progrès ; pilule de repos arrêtée après « Abandonner ».
+- **Partie iPhone native** (fiche Historique native, messages de record) : dans `mobile/`, livrée avec l'app iPhone, pas par le site ; la page Progrès de l'app iPhone vient du site et a donc la nouvelle version.
+- **Tests avant publication (commit publié, `b3d1088`)** : `testsemaine` 42, `testhistoc` 70, `testrecords` 63, `testprogres` 54, `testprogresfix` 36, `testbloc2fix` 52, `testaccueil` 86, `testprog2` 85, `testseance2` 61, `testreglages` 13, `testdesign2` 2619 contrastes (0 sous le seuil), `testsaisie` 12, `testdisques` 21, `testhistorique` 29, `testcharge` 29, `testperso` 44, `testajout` 36, `testcatalogue` 30, `testexsearch` 27, `testmuscu` 15, `testvariante` 14, `testrepos` 17, `testrefus` 15, `testcalories` 5, `testmesure` 158, `testsw` 6, `testmodifier` 65, `testfin` 49, `testcuisine` 28, `testnut` sans erreur, tests iPhone 291/291, tsc et eslint OK ; `testscenarios` 78/80 (les 2 échecs connus : « Copier hier », volume des 7 jours).
+- **Vérifications** :
+  - version racine avant l'envoi puis site en ligne dans Chrome : version `1796338441`, 0 erreur JS, les 5 onglets, 3 cartes de Progrès, « Cette semaine », Records, tap sur un record → fiche Historique (18/18) ;
+  - données d'un utilisateur de l'ancienne version (données d'exemple créées avec la version `1796117820`, puis ouverture de la nouvelle) : aucune donnée perdue ni modifiée, 0 erreur ;
+  - dépôt public : aucune clé secrète, rien de `.private/`.
+- **Fichiers publiés à la racine** : `index.html`, `sw.js`, `version.json` (icônes, `anatomy/`, `exthumbs/`, manifeste inchangés).
+- **Restent à valider par Vuthy** : les choix prudents des livraisons A à D (voir `docs/ETAT.md`, bloc 3).
+
 ## 03/12/2026 (nuit) — Bloc 3, livraison D : écran « Cette semaine » (branche `sec/mobile`, non publié) — bloc 3 terminé
 - **Demande de Vuthy** : « Oui, livraison D » (écran 5 de la maquette corrigée `maquette-progres-finale-v2.png`, privée : « ‹ Cette semaine », le résumé, le corps en couleur, les séries par muscle avec la zone 10 à 20 en pointillés ; « c'est l'écran Volume par muscle existant : réutilise-le »). Sa réponse avant le code : **comme la maquette** (grands groupes, seulement ceux travaillés, du plus au moins travaillé, détail en petit gris, muscles à 0 sur une seule ligne grise).
 - **Fait** (web ; l'iPhone affiche la même page) : une ligne par grand groupe travaillé (« Épaules 11 séries ») avec une barre et deux traits pointillés à 10 et 20 ; sous Dos et Épaules le détail (« largeur 4 · épaisseur 4 ») ; « Pas travaillés cette semaine : … » ; « Repère 10 à 20 séries par muscle (pointillés) · un muscle secondaire compte ½ série. » ; le corps (ici et sur la carte de Progrès) lit les mêmes chiffres que la liste.
