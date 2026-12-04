@@ -125,7 +125,7 @@ function dayTypeCardHTML() {
     <div class="row sm" style="gap:8px;margin-top:6px"><span>Écart</span><div class="chips" style="margin:0">${[5, 10, 15, 20].map(n => `<button class="chip ${C.pct === n ? "on" : ""}" data-act="cyclePct" data-v="${n}">±${n} %</button>`).join("")}</div></div>
     <h3>Semaine type</h3><p class="xs mut" style="margin-top:0">Sert quand la séance n'est pas encore faite. « Auto » = deviné sur tes 4 dernières semaines.</p>
     ${L.map((l, i) => { const cur = C.plan?.[i] || ""; return `<div class="row xs" style="gap:4px;margin:3px 0"><b style="width:34px">${l}</b>${[["", `Auto (${DAY_TYPES[g[i]][1].toLowerCase()})`], ...Object.entries(DAY_TYPES).map(([v, [ic]]) => [v, ic])].map(([v, n]) => `<button class="chip ${cur === v ? "on" : ""}" data-act="wkPlan" data-d="${i}" data-v="${v}">${n}</button>`).join("")}</div>`; }).join("")}
-    <p class="xs mut">Protéines identiques tous les jours. Moyenne de la semaine = ton objectif (et l'ajustement du lundi) ; une séance prévue pas faite compte comme repos, sans redonner ses calories aux autres jours.</p></div>`;
+    <p class="xs mut">Mêmes protéines tous les jours. En moyenne sur la semaine, tu restes à ton objectif. Séance prévue pas faite = jour repos ; les autres jours ne changent pas.</p></div>`;
 }
 const setProf = fn => { const pr = clone(Store.get("profile", {})) || {}; fn(pr); Store.set("profile", pr); };
 Object.assign(NUT_ACT, {

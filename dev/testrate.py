@@ -97,7 +97,8 @@ async def main():
       await A("S.tab = 'profile'; render()"); await pg.wait_for_timeout(200)
       body = await pg.inner_text("body")
       i = body.find("Objectifs selon le jour")
-      check("Profil › Objectifs selon le jour : la phrase dit qu'une séance pas faite compte comme repos", i >= 0 and "pas faite" in body[i:i + 2000], body[i:i + 120] if i >= 0 else "carte absente")
+      PHRASE = "Mêmes protéines tous les jours. En moyenne sur la semaine, tu restes à ton objectif. Séance prévue pas faite = jour repos ; les autres jours ne changent pas."  # version courte choisie par Vuthy le 05/12
+      check("Profil › Objectifs selon le jour : la phrase courte choisie par Vuthy", i >= 0 and PHRASE in body[i:i + 2000], body[i:i + 2000].strip().splitlines()[-1][:160] if i >= 0 else "carte absente")
       check("aucune erreur JS", not errs, errs[:3])
       await b.close()
   finally:
