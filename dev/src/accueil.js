@@ -86,10 +86,10 @@ function homeSession(k) {
   const lw = liveWorkout();
   if (lw) {
     const sh = (lw.ex || []).filter(e => !e.hidden), done = sh.filter(e => workSets(e).length).length;
-    return { kind: "live", title: `Séance en cours · ${lw.name}`, sub: `${done}/${sh.length} exercices · ${lw.paused ? "en pause" : fmtDurH(sxDurMs(lw, Date.now()))}`, btn: "Reprendre" };
+    return { kind: "live", name: lw.name, title: `Séance en cours · ${lw.name}`, sub: `${done}/${sh.length} exercices · ${lw.paused ? "en pause" : fmtDurH(sxDurMs(lw, Date.now()))}`, btn: "Reprendre" };
   }
   const tw = workouts().find(w => !w.live && dateKey(new Date(w.start)) === k);
-  if (tw) { const n = (tw.ex || []).filter(e => workSets(e).length).length; return { kind: "fait", title: `Séance faite ✓ · ${tw.name}`, sub: `${n} exercice${n > 1 ? "s" : ""}${tw.end > tw.start ? ` · ${fmtDurH(sxDurMs(tw, tw.end))}` : ""}` }; }
+  if (tw) { const n = (tw.ex || []).filter(e => workSets(e).length).length; return { kind: "fait", name: tw.name, title: `Séance faite ✓ · ${tw.name}`, sub: `${n} exercice${n > 1 ? "s" : ""}${tw.end > tw.start ? ` · ${fmtDurH(sxDurMs(tw, tw.end))}` : ""}` }; }
   const nx = homeNextSession(); let type = "muscu";
   try { type = dayTypeInfo(k).type; } catch (e) {}
   if (type === "repos" && !homeAnyPlan(k)) type = "muscu"; // premier lancement, rien de prévu : on propose la prochaine séance
@@ -100,7 +100,7 @@ function homeSession(k) {
     return { kind: "repos", title: lab, sub: when ? `prochaine séance ${when}${nx ? ` · ${nx.name}` : ""}` : "aucune séance prévue cette semaine" };
   }
   if (!nx) return { kind: "vide", title: "Séance", sub: "Ton programme n'a pas encore d'exercice", btn: "Ouvrir" };
-  return { kind: "next", title: `Séance · ${nx.name}`, sub: [`${nx.ex} exercice${nx.ex > 1 ? "s" : ""}`, nx.min ? `~${nx.min} min` : ""].filter(Boolean).join(" · "), btn: "Commencer", start: nx.name };
+  return { kind: "next", name: nx.name, title: `Séance · ${nx.name}`, sub: [`${nx.ex} exercice${nx.ex > 1 ? "s" : ""}`, nx.min ? `~${nx.min} min` : ""].filter(Boolean).join(" · "), btn: "Commencer", start: nx.name };
 }
 // ---------- Accueil « C revue » (04/12, maquette validée par Vuthy) : la semaine en haut ----------
 // États d'un jour : « done » (séance terminée), « sport » (activité notée : sport ou cardio), « miss » (jour passé prévu en muscu, rien
@@ -165,8 +165,9 @@ function homeRecBefore(e, done) {
 }
 function homeWeekRecords(k = todayKey(), n = 3) {
   let done = [], ev = [];
-  try { done = pgDone(); const m = weekKey(parseKey(k)); ev = recordLog(done).ev.filter(e => dateKey(new Date(e.date)) >= m).sort(pgEvSort); } catch (e) { return { total: 0, list: [] }; }
-  return { total: ev.length, list: ev.slice(0, n).map(e => ({ exId: e.exId, name: getEx(e.exId).name, type: e.type, label: e.label,
+  let all = 0;
+  try { done = pgDone(); const m = weekKey(parseKey(k)), L = recordLog(done).ev; all = L.length; ev = L.filter(e => dateKey(new Date(e.date)) >= m).sort(pgEvSort); } catch (e) { return { total: 0, all: 0, list: [] }; }
+  return { total: ev.length, all, list: ev.slice(0, n).map(e => ({ exId: e.exId, name: getEx(e.exId).name, type: e.type, label: e.label,
     k: dateKey(new Date(e.date)), setTxt: pgRecVal(e.set, e.mt), before: homeRecBefore(e, done) })) };
 }
 // Séance pas faite (version simple, §5.4) : seulement si Muscu fournit « Passer » (progSkipNext / progUnskip / progSkipInfo) ;
@@ -194,20 +195,6 @@ function homeFinish() {
   return { n: it.length, txt };
 }
 // 3 chiffres de la semaine : poids tendance (flèche sur 7 jours, écart sur 30 jours comme l'ancienne tuile), séances, records
-function homeNums(k) {
-  const tr = x => { try { return weightTrendAt(x).trend; } catch (e) { return null; } }, r1_ = n => Math.round(n * 10) / 10;
-  const now = tr(k), w7 = tr(addDays(k, -7)), w30 = tr(addDays(k, -30));
-  const last = now == null ? null : { t: now }, ws = { length: w30 == null ? 0 : 30 };
-  const dw7 = now != null && w7 != null ? now - w7 : 0, dw30 = now != null && w30 != null ? now - w30 : null;
-  const wk = weekKey(parseKey(k)), mine = workouts().filter(w => !w.live && dateKey(new Date(w.start)) >= wk && dateKey(new Date(w.start)) <= k);
-  const plan = homePlanCount(k);
-  let rec = 0; try { const R = workoutRecords(); mine.forEach(w => { rec += R[w._id] || 0; }); } catch (e) {}
-  return [
-    { k: "poids", l: "Poids", v: last ? r1_(last.t) : null, arrow: !last ? "" : dw7 > 0.2 ? "↗" : dw7 < -0.2 ? "↘" : "→", sub: dw30 == null || ws.length < 8 ? "" : `${dw30 > 0 ? "+" : dw30 < 0 ? "−" : ""}${fmtKg(Math.abs(r1_(dw30)))} kg / 30 j`, sub2: "corps" },
-    { k: "semaine", l: "Semaine", done: mine.length, plan, sub2: "seances" },
-    { k: "records", l: "Records", v: rec, sub2: "exos" }
-  ];
-}
 function homeData() {
   const k = todayKey(); let t = { kcal: 0, p: 0, c: 0, f: 0 }, T = { kcal: 0, p: 0, c: 0, f: 0 };
   try { t = dayTotals(k); T = tDay(k); } catch (e) {}
@@ -215,7 +202,7 @@ function homeData() {
   return {
     kcal: { left: Math.round((T.kcal || 0) - (t.kcal || 0)), eaten: Math.round(t.kcal || 0), goal: Math.round(T.kcal || 0) },
     mac: [["p", "Protéines"], ["c", "Glucides"], ["f", "Lipides"]].map(([m, l]) => ({ k: m, l, v: Math.round(t[m] || 0), goal: Math.round(T[m] || 0) })),
-    next: homeNextMeal(k, T), sea: homeSession(k), fin: homeFinish(), nums: homeNums(k), amis: amisFeed().slice(0, 3),
+    next: homeNextMeal(k, T), sea: homeSession(k), fin: homeFinish(), amis: amisFeed().slice(0, 3),
     week: wk, wnum: { done: wk.reduce((t, d) => t + d.wids.length, 0), plan: homePlanCount(k), rec: recs.total, w: homeWeight(k) }, recs, miss: homeMissed(k)
   };
 }
@@ -227,6 +214,58 @@ function homeRingSVG(eaten, goal) {
   return `<svg class="hring" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke-width="9" class="hring-bg"/><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke-width="9" stroke-linecap="round" class="hring-fg" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" transform="rotate(-90 ${s / 2} ${s / 2})"/></svg>`;
 }
 const SCAN_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9v6M10 9v6M13 9v6M17 9v6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+// Accueil « ★ C revue » (04/12, maquette validée par Vuthy) : semaine, calories, à finir vite, séance du jour, Ta semaine,
+// Records de la semaine, Communauté, Explorer l'app. Idées : la semaine en pastilles (Hevy, Liftin'), les records de la semaine
+// (Liftoff), le fil des amis (Strava) ; en mieux : un jour raté se rattrape en 1 tap, sans série cassée ni reproche.
+const JOUR_C = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+const HOME_ST = { done: "séance faite", sport: "sport", miss: "séance ratée" };
+const HOME_EXP = [["🏅", "Classements", "entre amis, par exercice"], ["🎯", "Quêtes", "petits défis de la semaine"], ["⭐", "Rangs", "ton niveau qui monte"], ["📚", "Nouveaux programmes", "calisthénie, cardio, maison…"]];
+const AM_VERB = { workout: "une séance", recipe: "une recette", meal: "un repas", diet: "une diète", program: "un programme", tip: "une astuce" };
+const hDec = n => n.toFixed(1).replace(".", ",");
+function homeAgo(iso) {
+  const t = Date.parse(iso || ""); if (!t) return "";
+  const m = Math.max(0, Math.round((Date.now() - t) / 6e4)), k = dateKey(new Date(t));
+  if (m < 60) return m < 2 ? "à l'instant" : `il y a ${m} min`;
+  if (k === todayKey()) return `il y a ${Math.round(m / 60)} h`;
+  if (k === addDays(todayKey(), -1)) return "hier";
+  const d = new Date(t); return `${JOUR_C[d.getDay()]} ${d.getDate()}`;
+}
+function homeWeekHTML(W) {
+  const days = W.map(d => {
+    const lab = `${JOURS_LONG[parseKey(d.k).getDay()]} ${d.n}`, what = [d.today ? "aujourd'hui" : "", HOME_ST[d.state] || ""].filter(Boolean).join(", ");
+    return `<button class="hday${d.state ? ` ${d.state}` : ""}${d.today ? " today" : ""}" data-act="homeDay" data-v="${d.k}" aria-label="${lab}${what ? ` : ${what}` : ""}"${d.today ? ' aria-current="date"' : ""}><span class="hday-l" aria-hidden="true">${d.today ? "AUJ." : d.l}</span><span class="hday-n" aria-hidden="true">${d.n}</span></button>`;
+  }).join("");
+  return `<div class="hweek" role="group" aria-label="Ta semaine">${days}</div>
+    <div class="hleg"><span><i class="done"></i>séance faite</span><span><i class="sport"></i>sport</span><span><i class="miss"></i>séance ratée</span></div>`;
+}
+function homeSeaHTML(s, M) {
+  const nx = M ? homeNextSession() : null, lab = s.name ? { live: "Séance en cours", fait: "Séance faite ✓", next: "Séance du jour" }[s.kind] || "" : "";
+  const btn = nx ? "" : !s.btn ? "" : s.kind === "next" ? `<button data-act="tab" data-v="workout" data-start="${esc(s.start)}">${s.btn}</button>` : `<button data-act="tab" data-v="workout">${s.btn}</button>`;
+  const miss = nx ? `<div class="hmiss"><div class="hmiss-t">Séance de ${esc(M.jour)} pas faite</div><div class="hmiss-b"><button data-act="tab" data-v="workout" data-start="${esc(nx.name)}">La faire maintenant</button><button class="sec" data-act="homeSkip">Passer</button></div></div>` : "";
+  return `<div class="hsea hmrow" data-u="muscu" data-act="tab" data-v="workout" role="button" tabindex="0"><div class="grow">${lab ? `<div class="hsea-l">${lab}</div>` : ""}<div class="hmrow-t">${esc(s.name || s.title)}</div><div class="hmrow-s">${esc(s.sub)}</div></div>${btn}${miss}</div>`;
+}
+function homeWkHTML(N) {
+  const W = N.w, d = W.diff, wsub = W.avg == null ? "pas de pesée" : d == null ? "kg" : d === 0 ? "=" : `${d > 0 ? "+" : "−"}${hDec(Math.abs(d))} kg`;
+  const c = (k, act, l, v, sub) => `<button class="hwk-c" data-k="${k}" ${act}><span class="hwk-l">${l}</span><span class="hwk-v">${v}</span><span class="hwk-s">${sub}</span></button>`;
+  return `<h2 class="hsect">Ta semaine</h2><div class="hwk">
+    ${c("seances", 'data-act="tab" data-v="progress" data-sub="seances"', "Séances", N.plan ? `${N.done} / ${N.plan}` : `${N.done}`, "cette semaine")}
+    ${c("records", 'data-act="homeRecs"', "Records", `${N.rec}`, N.rec > 1 ? "battus" : "battu")}
+    ${c("poids", 'data-act="tab" data-v="progress" data-sub="corps"', "Poids moy.", W.avg == null ? "—" : hDec(W.avg), wsub)}</div>`;
+}
+function homeRecsHTML(R) {
+  const head = `<div class="hsech hrecsec"><h2 class="hsect">Records de la semaine</h2>${R.all ? `<button class="hlink" data-act="homeRecs">Tout voir ›</button>` : ""}</div>`;
+  if (!R.list.length) return `${head}<p class="hrecs0">Pas encore de record cette semaine : ta prochaine séance peut en apporter un.</p>`;
+  return head + `<div class="hrecs">${R.list.map(r => { const d = parseKey(r.k), when = `${JOUR_C[d.getDay()]} ${d.getDate()}`, sub = [r.label, when, r.before ? `avant : ${r.before}` : ""].filter(Boolean).join(" · ");
+    return `<div class="hrw" data-act="pgEx" data-v="${esc(r.exId)}" role="button" tabindex="0" aria-label="${esc(`${r.name} : ${r.setTxt}, ${sub}`)}"><span class="hrec-i" aria-hidden="true">🏆</span><span class="hrec-t"><b>${esc(r.name)}</b><span>${esc(sub)}</span></span><span class="hrec-v">${esc(r.setTxt)}</span></div>`; }).join("")}</div>`;
+}
+function homeComHTML(L) {
+  if (!L.length) return `<h2 class="hsect">Communauté</h2><div class="hcom hcom0"><span>Ajoute des amis pour voir leurs séances</span><button class="sec" data-act="amisOpen">Ajouter</button></div>`;
+  const cheer = typeof frCheer === "function";
+  return `<div class="hsech"><h2 class="hsect">Communauté</h2><button class="hlink" data-act="amisOpen">Amis ›</button></div><div class="hcom">${L.map(a => {
+    const K = amKind(a.kind), ago = homeAgo(a.created_at);
+    return `<div class="hfr" data-u="${K[1]}"><span class="hcav" aria-hidden="true">${esc((a.who || "?").charAt(0).toUpperCase())}</span><span class="hcx"><span><b>${esc(a.who)}</b> a partagé ${AM_VERB[a.kind] || AM_VERB.tip}${a.title ? ` : <b>${esc(a.title)}</b>` : ""}</span>${ago ? `<span class="hcago">${ago}</span>` : ""}</span>${cheer ? `<button class="hcheer" data-act="homeCheer" data-v="${esc(a.id)}" data-uid="${esc(a.uid)}" aria-label="Encourager ${esc(a.who)}">👏</button>` : ""}</div>`; }).join("")}</div>`;
+}
+const homeExpHTML = () => `<h2 class="hsect">Explorer l'app</h2><div class="hexp">${HOME_EXP.map(([i, t, s]) => `<div class="hexrow"><span class="hexi" aria-hidden="true">${i}</span><span class="hexx"><b>${t}</b><span>${s}</span></span><span class="hsoon">bientôt</span></div>`).join("")}</div>`;
 function homeHTML() {
   const H = homeData(), K = H.kcal;
   const ib = (tab, lab) => `<button class="ghost dsh-ib" data-act="tab" data-v="${tab}" aria-label="${lab}" title="${lab}"><svg viewBox="0 0 24 24">${ICONS[tab]}</svg></button>`;
@@ -237,20 +276,32 @@ function homeHTML() {
   const cal = `<div class="hcal" data-u="nutrition" data-act="tab" data-v="today" data-home="1" role="button" tabindex="0" aria-label="Ouvrir le journal Nutrition">
     <div class="hcal-top"><div class="grow">${big}</div><button class="hcal-scan" data-act="scanHub" data-home="1" aria-label="Scanner un aliment" title="Scanner">${SCAN_SVG}</button>${homeRingSVG(K.eaten, K.goal)}</div>
     <div class="hmacs">${mac}</div>${next}</div>`;
-  const s = H.sea;
-  const btn = !s.btn ? "" : s.kind === "next" ? `<button data-act="tab" data-v="workout" data-start="${esc(s.start)}">${s.btn}</button>` : `<button data-act="tab" data-v="workout">${s.btn}</button>`;
-  const sea = `<div class="hsea hmrow" data-u="muscu" data-act="tab" data-v="workout" role="button" tabindex="0"><div class="grow"><div class="hmrow-t">${esc(s.title)}</div><div class="hmrow-s">${esc(s.sub)}</div></div>${btn}</div>`;
   const fin = H.fin ? `<div class="hfin hmrow" data-u="cuisine"><div class="grow"><div class="hmrow-t">🥬 ${H.fin.n} aliment${H.fin.n > 1 ? "s" : ""} à finir vite</div><div class="hmrow-s">${esc(H.fin.txt)}</div></div><button class="hlink" data-act="tab" data-v="fridge" data-sub="recettes" data-urgent="1">Recettes ›</button></div>` : "";
-  const num = c => {
-    const v = c.k === "poids" ? (c.v == null ? "—" : `${fmtKg(c.v)} kg ${c.arrow}`) : c.k === "semaine" ? (c.plan ? `${c.done} / ${c.plan}` : `${c.done}`) : `${c.v} 🏆`;
-    const sub = c.k === "poids" ? c.sub : c.k === "semaine" ? `séance${(c.plan || c.done) > 1 ? "s" : ""}` : "cette semaine";
-    return `<button class="hnum" data-k="${c.k}" data-act="tab" data-v="progress" data-sub="${c.sub2}"><span class="hnum-l">${c.l}</span><span class="hnum-v">${v}</span>${sub ? `<span class="hnum-s">${esc(sub)}</span>` : ""}</button>`;
-  };
-  const amis = H.amis.length ? `<div class="hamis"><div class="row between"><h3 class="hsec">Tes amis</h3><button class="hlink" data-act="amisOpen">Tout voir ›</button></div>
-    <div class="havs">${H.amis.map(a => { const K2 = amKind(a.kind); return `<button class="hav" data-u="${K2[1]}" data-act="amisOpen"><span>${esc(a.who)} · ${esc(a.title || K2[0])}</span></button>`; }).join("")}</div></div>` : "";
-  return `${statusBanner()}<div class="row between hhead"><h1>Aujourd'hui</h1><div class="row" style="gap:2px">${ib("coach", "Coach")}${ib("profile", "Profil")}</div></div>
-    ${cal}${sea}${fin}<div class="hnums">${H.nums.map(num).join("")}</div>${amis}`;
+  const date = new Date().toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+  return `${statusBanner()}<div class="row between hhead"><div class="hhead-t"><h1>Aujourd'hui</h1><span class="hdate">${esc(date)}</span></div><div class="row hhead-ic">${ib("coach", "Coach")}${ib("profile", "Profil")}</div></div>
+    ${homeWeekHTML(H.week)}${cal}${fin}${homeSeaHTML(H.sea, H.miss)}${homeWkHTML(H.wnum)}${homeRecsHTML(H.recs)}${homeComHTML(H.amis)}${homeExpHTML()}`;
 }
+// « Passer » : un petit message « Annuler » pendant 5 s, un seul à la fois
+let homeToastT = 0;
+function homeUndoToast(msg) {
+  $$(".toast").forEach(x => x.remove()); clearTimeout(homeToastT);
+  const t = document.createElement("div"); t.className = "toast htoast"; t.setAttribute("role", "status");
+  t.innerHTML = `<span>${esc(msg)}</span><button data-act="homeUndo">Annuler</button>`; document.body.appendChild(t);
+  homeToastT = setTimeout(() => t.remove(), 5000);
+}
+Object.assign(ACT, {
+  // toucher un jour : 1 séance → sa fiche ; plusieurs → le calendrier de Progrès sur ce jour ; sinon le Journal à ce jour-là
+  homeDay: el => {
+    const k = el.dataset.v, ids = homeIdx().by[k] || [];
+    if (ids.length === 1) return openSheet(histSheet(ids[0]));
+    if (ids.length > 1) { Object.assign(S, { tab: "progress", progTab: "seances", progSub: null, progCal: true, calMonth: monthOf(parseKey(k).getTime()), calDay: k, sheet: null }); window.scrollTo(0, 0); return render(); }
+    S.day = k; ACT.tab({ dataset: { v: "today" } });
+  },
+  homeSkip: () => { let r = null; try { r = progSkipNext(); } catch (e) {} render(); if (r) homeUndoToast(`${r.name} passée`); },
+  homeUndo: () => { $$(".htoast").forEach(x => x.remove()); clearTimeout(homeToastT); try { progUnskip(); } catch (e) {} render(); },
+  homeRecs: () => { ACT.tab({ dataset: { v: "progress", sub: "exos" } }); S.progSub = "records"; S.recTab = "moi"; render(); },
+  homeCheer: el => { try { frCheer(el.dataset.uid, el.dataset.v); } catch (e) {} }
+});
 
 // ---------- Explorer (maquette accueil-valide, écran 3) ----------
 // Contenu réel : Programmes = « Fait pour moi » (le générateur) + le catalogue quand il existera (livraison B, progCatalogCards) ;

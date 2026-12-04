@@ -318,7 +318,30 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 :where(html[data-ds][data-ds-commun=contextuel]) nav.tabs button[data-v=nutrition]{--u-accent:var(--nut-accent);--u-pastel:var(--nut-pastel);--u-accent-dk:var(--nut-accent-dk)}
 :where(html[data-ds][data-ds-commun=contextuel]) nav.tabs button[data-v=explore]{--u-accent:var(--com-accent);--u-pastel:var(--com-pastel);--u-accent-dk:var(--com-accent-dk)}
 .nseg{margin:2px 0 12px}
-.hhead{margin-bottom:var(--sp-2,8px)}.hhead h1{margin:0}
+/* Accueil « ★ C revue » (04/12, maquette validée par Vuthy) : jetons de la semaine. Teintes de la maquette (rose #A0446A, bleu ardoise
+   de Progrès, gris), fait = rose, sport = bleu ardoise, raté = gris barré, aujourd'hui = colonne Black Cherry 900 ; le chiffre gris
+   est plus foncé que la maquette (#8A8A92 trop pâle) pour passer 4,5:1. Sombre : pastilles claires à chiffre foncé (règle des tuiles). */
+:root{--home-done:#A0446A;--home-done-txt:#fff;--home-sport:var(--slate-600,#526889);--home-sport-txt:#fff;--home-miss:#E4E4E8;--home-miss-txt:#55555E;--home-today:var(--mus-hero,#361923);--home-today-txt:var(--cherry-50,#F6EAF0)}
+html.dark{--home-done:var(--mus-accent-dk,#DFC0CE);--home-done-txt:var(--mus-on-dk,#361923);--home-sport:var(--slate-200,#C6D2E4);--home-sport-txt:var(--slate-900,#303E5C);--home-miss:#2C313A;--home-miss-txt:#C2C7CF;--home-today:color-mix(in srgb,var(--mus-accent-dk,#DFC0CE) 24%,var(--d-card,#181B20));--home-today-txt:var(--d-txt,#ECEEF1)}
+.hhead{margin-bottom:var(--sp-2,8px);gap:8px;align-items:center}.hhead h1{margin:0}
+.hhead-t{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}.hhead-ic{gap:2px;flex:none}
+.hdate{font-size:15px;color:var(--mut);white-space:nowrap}
+/* semaine : 7 colonnes (chacune un bouton), pastille ronde ; aujourd'hui = toute la colonne foncée, « AUJ. » */
+.hweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;background:var(--card);border-radius:var(--r-lg,20px);padding:14px 4px 8px;box-shadow:var(--elev-1,none)}
+.hday{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;padding:6px 0 8px;margin:0 1px;border-radius:16px;min-width:0;min-height:44px;color:var(--txt)}
+.hday-l{font-size:12px;line-height:1.2;color:var(--mut);font-weight:600}
+.hday-n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.hday.done .hday-n{background:var(--home-done);color:var(--home-done-txt);font-weight:700}
+.hday.sport .hday-n{background:var(--home-sport);color:var(--home-sport-txt);font-weight:700}
+.hday.miss .hday-n{background:var(--home-miss);color:var(--home-miss-txt);font-weight:700;text-decoration:line-through;text-decoration-thickness:2px}
+.hday.today{background:var(--home-today);margin-top:-6px}
+.hday.today .hday-l{color:var(--home-today-txt);font-size:11px;font-weight:800}
+.hday.today .hday-n{background:#fff;color:var(--mus-hero,#361923);font-weight:800}
+.hday.today.done .hday-n,.hday.today.sport .hday-n{box-shadow:0 0 0 2px #fff}
+.hday.today.done .hday-n{background:var(--home-done);color:var(--home-done-txt)}.hday.today.sport .hday-n{background:var(--home-sport);color:var(--home-sport-txt)}
+.hleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 6px var(--sp-3,12px);font-size:12px;color:var(--mut)}
+.hleg span{display:inline-flex;align-items:center;gap:5px}.hleg i{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.hleg i.done{background:var(--home-done)}.hleg i.sport{background:var(--home-sport)}.hleg i.miss{background:var(--home-miss);box-shadow:inset 0 0 0 1px var(--line)}
 /* carte des calories (couleur Nutrition) */
 .hcal{background:var(--u-hero,#1A4F5E);color:#fff;border-radius:var(--r-lg,20px);padding:var(--sp-4,16px);margin-bottom:var(--sp-3,12px);cursor:pointer;box-shadow:var(--elev-2,none)}
 .hcal-top{display:flex;align-items:center;gap:var(--sp-3,12px)}
@@ -333,16 +356,38 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 /* lignes (séance, à finir vite) : bord de la couleur de l'univers */
 .hmrow{display:flex;align-items:center;gap:var(--sp-3,12px);background:var(--card);border-radius:var(--r-md,14px);padding:12px 12px 12px 14px;margin-bottom:var(--sp-3,12px);border-left:5px solid var(--u-hero,#6B2737);box-shadow:var(--elev-1,none);cursor:pointer}
 .hmrow-t{font-weight:600}.hmrow-s{font-size:var(--fs-sm,13px);color:var(--mut);margin-top:1px}
-.hsea button{background:var(--u-hero,#6B2737);color:#fff;border-radius:var(--r-pill,999px);padding:9px 16px;font-weight:700;white-space:nowrap}
+/* séance du jour : carte pastel Muscu (maquette), le nom en gros, bouton plein ; la ligne « pas faite » et ses 2 boutons dessous */
+.hsea{flex-wrap:wrap;background:var(--u-wash,#F6EAF0);border-left:0;border-radius:var(--r-lg,20px);padding:14px 16px;box-shadow:none}
+.hsea-l{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--u-deep,#702D44)}
+.hsea .hmrow-t{font-size:18px;font-weight:700;line-height:1.25}
+.hsea button{background:var(--u-hero,#361923);color:#fff;border-radius:var(--r-pill,999px);padding:11px 18px;min-height:44px;font-weight:700;white-space:nowrap}
+.hmiss{flex:1 0 100%;display:flex;flex-direction:column;gap:8px;border-top:1px solid color-mix(in srgb,var(--u-deep,#702D44) 20%,transparent);padding-top:10px}
+.hmiss-t{font-size:var(--fs-sm,13px);font-weight:600}.hmiss-b{display:flex;flex-wrap:wrap;gap:8px}
+.hsea .hmiss-b button.sec{background:transparent;color:var(--u-hero,#361923);box-shadow:inset 0 0 0 1.5px var(--u-hero,#361923)}
 .hlink{background:none;color:var(--u-hero,var(--acc));font-weight:700;padding:6px 4px;white-space:nowrap}
-/* 3 chiffres */
-.hnums{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2,8px);margin-bottom:var(--sp-4,16px)}
-.hnum{background:var(--card);border-radius:var(--r-md,14px);padding:10px 12px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;box-shadow:var(--elev-1,none);color:var(--txt);min-height:78px}
-.hnum-l{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:600}
-.hnum-v{font-size:var(--fs-lg,17px);font-weight:700;line-height:1.2}.hnum-s{font-size:11px;color:var(--mut)}
 .hsec{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:10px 4px 8px;font-weight:700}
-.havs{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2,8px)}
-.hav{aspect-ratio:1;border-radius:var(--r-md,14px);background:linear-gradient(135deg,var(--u-hero,#6B2737),var(--u-soft,#c98)) ;color:#fff;display:flex;align-items:flex-end;padding:8px;font-size:var(--fs-xs,12px);font-weight:700;text-align:left}
+/* sections « Ta semaine », « Records de la semaine », « Communauté », « Explorer l'app » (titres de la maquette) */
+.hsect{font-size:20px;font-weight:800;letter-spacing:-.2px;margin:22px 4px 8px}
+.hsech{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.hsech .hsect{flex:1;min-width:0}
+.hwk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hwk-c{background:var(--card);border-radius:var(--r-md,16px);padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;box-shadow:var(--elev-1,none);color:var(--txt);min-width:0}
+.hwk-l,.hwk-s{font-size:12px;color:var(--mut);font-weight:500}.hwk-v{font-size:22px;font-weight:800;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hrecs,.hcom,.hexp{background:var(--card);border-radius:var(--r-lg,20px);overflow:hidden;box-shadow:var(--elev-1,none)}
+.hrw,.hfr,.hexrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.hrw:first-child,.hfr:first-child,.hexrow:first-child{border-top:0}
+.hrw{cursor:pointer;min-height:44px}
+.hrec-i{width:40px;height:40px;border-radius:50%;background:var(--mus-wash,#F6EAF0);display:grid;place-items:center;font-size:20px;flex:none}
+.hrec-t,.hcx,.hexx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hrec-t b{font-size:16px;line-height:1.25}.hrec-t span,.hexx span{font-size:13px;color:var(--mut)}
+.hrec-v{font-size:20px;font-weight:800;color:var(--home-done);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hrecs0{margin:0 4px;color:var(--mut);font-size:var(--fs-sm,13px);line-height:1.4}
+.hcom0{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px}.hcom0 button{flex:none}
+.hcav{width:40px;height:40px;border-radius:50%;background:var(--u-hero,#526889);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
+.hcx{font-size:15px}.hcago{font-size:12px;color:var(--mut)}
+.hcheer{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 12px;min-height:40px;font-size:15px;flex:none}
+.hexp{margin-bottom:var(--sp-5,24px)}.hexrow{padding:14px}.hexi{font-size:22px;width:32px;text-align:center;flex:none}.hexx b{font-size:16px}
+.hsoon{font-size:12px;color:var(--mut);background:var(--chip,#F2F2F5);border-radius:10px;padding:4px 8px;flex:none}
+.htoast{display:flex;align-items:center;gap:12px}.htoast button{background:none;color:inherit;font-weight:700;text-decoration:underline;padding:6px 4px;min-height:32px}
 /* Explorer */
 .xsearch input{border-radius:var(--r-md,14px);padding:12px 14px;margin:4px 0 6px}
 .xscroll{display:flex;gap:var(--sp-2,8px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;margin:0 -12px;padding:0 12px 4px;scrollbar-width:none}.xscroll::-webkit-scrollbar{display:none}
@@ -411,11 +456,16 @@ html.dark .ds-hero .pglink{color:color-mix(in srgb,var(--u-accent-dk) 80%,#fff)}
 .hcv{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.hcn{color:var(--mut);font-size:var(--fs-xs,12px);overflow-wrap:anywhere}
 .hcses h3+.hrow{border-top:0}.hcses .pglink{margin:2px 0 0;padding:10px 0 2px}
 /* sombre : mêmes règles que les tuiles profondes du design system */
-:where(html.dark) .hcal,:where(html.dark) .xcard,:where(html.dark) .hav{background:color-mix(in srgb,var(--u-accent-dk) 24%,var(--d-card,#1b1e23));color:var(--d-txt,#eee)}
+:where(html.dark) .hcal,:where(html.dark) .xcard{background:color-mix(in srgb,var(--u-accent-dk) 24%,var(--d-card,#1b1e23));color:var(--d-txt,#eee)}
 :where(html.dark) .hcal-scan,:where(html.dark) .hcal-next button{color:var(--d-txt,#eee)}
 :where(html.dark) .hring-fg,:where(html.dark) .hbar>i{stroke:var(--u-accent-dk);background:var(--u-accent-dk)}
 :where(html.dark) .hmrow{border-left-color:var(--u-accent-dk)}
 :where(html.dark) .hsea button{background:var(--u-action-dk);color:var(--u-on-dk)}
+:where(html.dark) .hsea{background:color-mix(in srgb,var(--u-accent-dk) 12%,var(--d-card,#181B20))}:where(html.dark) .hsea-l{color:var(--u-accent-dk)}
+:where(html.dark) .hsea .hmiss-b button.sec{color:var(--u-accent-dk);box-shadow:inset 0 0 0 1.5px var(--u-accent-dk)}
+:where(html.dark) .hmiss{border-top-color:color-mix(in srgb,var(--u-accent-dk) 25%,transparent)}
+:where(html.dark) .hday.today .hday-n{background:var(--d-txt,#ECEEF1);color:var(--d-bg,#0F1114)}:where(html.dark) .hday.today.done .hday-n,:where(html.dark) .hday.today.sport .hday-n{box-shadow:0 0 0 2px var(--d-txt,#ECEEF1)}
+:where(html.dark) .hrec-i{background:color-mix(in srgb,var(--mus-accent-dk,#DFC0CE) 16%,var(--d-card,#181B20))}
 :where(html.dark) .amtag{background:color-mix(in srgb,var(--u-accent-dk) 26%,var(--d-card,#1b1e23));color:var(--u-accent-dk)}
 :where(html.dark) .hlink,:where(html.dark) .amcard .hlink{color:var(--u-accent-dk)}
 

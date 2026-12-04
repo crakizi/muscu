@@ -21,6 +21,13 @@ TOOLS = """(() => {
   window.T_d = (k, o) => saveDay(k, Object.assign(day(k), o));
   window.T_plan = (arr) => Store.set('profile', Object.assign({}, profile(), { weekPlan: arr }));
   return 1; })()"""
+# faux amis (test seulement) : la forme des données de friends.js — FR, frOn, frFriends (comme testaccueil.py)
+FAKE_FR = """(() => { window.FR = { me: { pseudo: 'moi' }, links: [], people: { u1: { user_id: 'u1', pseudo: 'Léo' }, u2: { user_id: 'u2', pseudo: 'Sarah' } }, mine: [],
+  shares: { u1: [{ id: 's1', kind: 'workout', title: 'Push A', summary: '2 records', created_at: '2026-12-01T10:00:00Z' }, { id: 's4', kind: 'workout', title: 'Jambes', summary: '', created_at: '2026-11-28T10:00:00Z' }],
+            u2: [{ id: 's2', kind: 'recipe', title: 'Wrap 42 g protéines', summary: '', created_at: '2026-12-01T11:00:00Z' },
+                 { id: 's3', kind: 'diet', title: 'Sèche douce', summary: '', created_at: '2026-11-29T11:00:00Z' }] }, loaded: true };
+  window.frOn = () => true; window.frFriends = () => [FR.people.u1, FR.people.u2]; window.frMeId = () => 'me'; render(); return true; })()"""
+NOFR = "(() => { delete window.FR; window.frOn = undefined; window.frFriends = undefined; render(); return true; })()"
 MON, TUE, WED, THU, FRI, SAT, SUN = "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"
 ALL_MUSCU = "['muscu','muscu','muscu','muscu','muscu','muscu','muscu']"
 
@@ -112,7 +119,7 @@ async def main():
       r0 = dd(await J("homeWeekRecords().list[0]"))
       check("records : reps max → avant « 5 reps »", r0.get("type") == "reps" and r0.get("before") == "5 reps", r0)
       await A("T_reset()")
-      check("records : aucun → total 0, liste vide", await J("homeWeekRecords()") == {"total": 0, "list": []}, await J("homeWeekRecords()"))
+      check("records : aucun → total 0, liste vide, aucun ancien record", await J("homeWeekRecords()") == {"total": 0, "all": 0, "list": []}, await J("homeWeekRecords()"))
       # ligne « Séance de mercredi pas faite » : seulement si Muscu fournit progSkipNext / progUnskip / progSkipInfo
       PLAN_MW = "['muscu','repos','muscu','repos','muscu','repos','repos']"
       await A(f"T_reset(); T_w(addDays('{FRI}', -10)); T_plan({PLAN_MW}); T_w('{MON}')")
@@ -150,6 +157,88 @@ async def main():
       wn = HD.get("wnum") if isinstance(HD, dict) else {}
       check("homeData.wnum : 1 faite / 3 prévues, 1 record, poids 81", isinstance(wn, dict) and wn.get("done") == 1 and wn.get("plan") == 3 and wn.get("rec") == 1 and dd(wn.get("w")).get("avg") == 81, wn)
       await A("delete window.progSkipNext; delete window.progUnskip; delete window.progSkipInfo")
+
+      # ===== Task 3 : l'écran =====
+      async def txt(sel="#app"): return await pg.inner_text(sel) if await pg.locator(sel).count() else ""
+      async def click(sel, wait=300): await pg.click(sel); await pg.wait_for_timeout(wait)
+      async def home(): await A("closeSheet && closeSheet(); S.tab = 'home'; render(); window.scrollTo(0, 0)"); await pg.wait_for_timeout(150)
+      await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(700)
+      await J(TOOLS)
+      # semaine connue : séance lundi (record au couché), foot mardi, mercredi raté, jeudi repos, pesées
+      await A(f"T_reset(); T_w(addDays('{FRI}', -10), 18, {BP(100, 5)}); T_plan({PLAN_MW}); T_w('{MON}', 18, {BP(105, 5)}); "
+              f"T_d('{TUE}', {{ acts: [{{ type: 'Foot', min: 60 }}] }}); T_d('{MON}', {{ weight: 80.0 }}); T_d('{WED}', {{ weight: 80.4 }}); T_d(addDays('{MON}', -3), {{ weight: 80.6 }})")
+      await A("window.__skip = null; window.__skips = 0; window.__unskips = 0; "
+              "window.progSkipNext = () => { window.__skips++; window.__skip = { name: 'Haut', at: Date.now() }; return { name: 'Haut', next: 'Bas' }; }; "
+              "window.progUnskip = () => { window.__unskips++; window.__skip = null; return true; }; window.progSkipInfo = () => window.__skip")
+      keysB = await J("Store.ids('').sort()")
+      await home()
+      order = await J("[...document.querySelectorAll('#app .hweek, #app .hcal, #app .hfin, #app .hsea, #app .hwk, #app .hrecs, #app .hrecs0, #app .hcom, #app .hexp')].map(e => e.classList[0])")
+      check("ordre : semaine, calories, à finir vite, séance, Ta semaine, records, Communauté, Explorer l'app", order == ["hweek", "hcal", "hfin", "hsea", "hwk", "hrecs", "hcom", "hexp"], order)
+      dt = await J("new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })")
+      check("en-tête : « Aujourd'hui », la date courte, Coach et Profil", "Aujourd" in await txt(".hhead") and dt in await txt(".hhead") and await pg.locator(".hhead [data-v=coach]").count() == 1 and await pg.locator(".hhead [data-v=profile]").count() == 1, [dt, await txt(".hhead")])
+      check("semaine : 7 jours, un seul « AUJ. »", await pg.locator(".hweek .hday").count() == 7 and await pg.locator(".hday.today").count() == 1 and "AUJ." in await txt(".hday.today"))
+      check("semaine : lundi fait, mardi sport, mercredi raté", await J("[...document.querySelectorAll('.hday')].slice(0, 4).map(b => ['done', 'sport', 'miss'].find(c => b.classList.contains(c)) || '')") == ["done", "sport", "miss", ""])
+      check("semaine : jour raté barré", "line-through" in (await J("getComputedStyle(document.querySelector('.hday.miss .hday-n')).textDecorationLine") or ""))
+      check("semaine : nom lu « mercredi 2 : séance ratée »", await J(f"document.querySelector('.hday[data-v=\"{WED}\"]').getAttribute('aria-label')") == "mercredi 2 : séance ratée")
+      lg = await txt(".hleg")
+      check("semaine : légende de 3 entrées", await pg.locator(".hleg > span").count() == 3 and all(x in lg for x in ["séance faite", "sport", "séance ratée"]), lg)
+      check("calories : carte inchangée (anneau, scanner, « ＋ Noter »)", await pg.locator(".hcal svg circle").count() >= 2 and await pg.locator(".hcal [data-act=scanHub]").count() == 1 and await pg.locator(".hcal-next [data-act=openAdd]").count() == 1)
+      # séance pas faite
+      check("pas faite : « Séance de mercredi pas faite »", "Séance de mercredi pas faite" in await txt(".hsea .hmiss"), await txt(".hsea"))
+      check("pas faite : « La faire maintenant » (démarre la séance) et « Passer », plus de « Commencer »",
+            await pg.locator(".hsea [data-start]").count() == 1 and "La faire maintenant" in await txt(".hsea [data-start]") and await pg.locator(".hsea [data-act=homeSkip]").count() == 1
+            and "Commencer" not in await txt(".hsea"), await txt(".hsea"))
+      await click(".hsea [data-act=homeSkip]")
+      check("Passer : progSkipNext appelé une fois, la ligne disparaît", await J("window.__skips") == 1 and await pg.locator(".hmiss").count() == 0)
+      check("Passer : message avec « Annuler »", await pg.locator(".toast").count() == 1 and "Annuler" in await txt(".toast"), await txt(".toast"))
+      await click(".toast [data-act=homeUndo]")
+      check("Annuler : progUnskip appelé, la ligne revient", await J("window.__unskips") == 1 and await pg.locator(".hmiss").count() == 1 and await pg.locator(".toast").count() == 0)
+      await click(".hsea [data-act=homeSkip]"); await pg.wait_for_timeout(5300)
+      check("Passer : le message part après 5 s", await pg.locator(".toast").count() == 0 and await J("window.__skips") == 2)
+      await A("window.__skip = null"); await home()
+      # Ta semaine
+      wkT = {k: await txt(f".hwk-c[data-k={k}]") for k in ["seances", "records", "poids"]}
+      check("Ta semaine : Séances « 1 / 3 », Records « 1 battus », Poids moy. « 80,2 » « −0,4 kg »", "1 / 3" in wkT["seances"] and "1" in wkT["records"] and "battu" in wkT["records"] and "80,2" in wkT["poids"] and "−0,4 kg" in wkT["poids"], wkT)
+      await click(".hwk-c[data-k=seances]"); check("Ta semaine › Séances → Progrès › Séances", await J("[S.tab, S.progTab]") == ["progress", "seances"])
+      await home(); await click(".hwk-c[data-k=records]"); check("Ta semaine › Records → écran Records", await J("[S.tab, S.progSub]") == ["progress", "records"])
+      await home(); await click(".hwk-c[data-k=poids]"); check("Ta semaine › Poids → Progrès › Corps", await J("[S.tab, S.progTab]") == ["progress", "corps"])
+      # records de la semaine
+      await home()
+      check("records : 1 ligne, « avant : 100 kg », la série « 105 kg × 5 »", await pg.locator(".hrecs .hrw").count() == 1 and "avant : 100 kg" in await txt(".hrw") and "105 kg × 5" in await txt(".hrw"), await txt(".hrecs"))
+      await click(".hrw"); check("records : toucher une ligne → la fiche de l'exercice", await J("[!!S.sheet, S.bodyEx]") == [True, "bench_press"], await J("[!!S.sheet, S.bodyEx]"))
+      await home(); await click(".hrecsec [data-act=homeRecs]"); check("records : « Tout voir › » → écran Records", await J("[S.tab, S.progSub]") == ["progress", "records"])
+      # Communauté et Explorer l'app (sans amis)
+      await home()
+      check("Communauté sans amis : une ligne + « Ajouter »", "Ajoute des amis pour voir leurs séances" in await txt(".hcom") and await pg.locator(".hcom .hfr").count() == 0, await txt(".hcom"))
+      ex = await J("[...document.querySelectorAll('.hexp .hexrow')].map(r => [r.querySelector('b').textContent, r.textContent.includes('bientôt')])")
+      check("Explorer l'app : Classements, Quêtes, Rangs, Nouveaux programmes, tous « bientôt »", ex == [["Classements", True], ["Quêtes", True], ["Rangs", True], ["Nouveaux programmes", True]], ex)
+      check("Explorer l'app : rien de cliquable", await pg.locator(".hexp button, .hexp [data-act], .hexp a").count() == 0)
+      t = await txt()
+      check("ni NaN ni undefined", "NaN" not in t and "undefined" not in t, t[:300])
+      check("aucune clé du Store en plus", await J("Store.ids('').sort()") == keysB, [k for k in await J("Store.ids('')") if k not in keysB])
+      await click(".hcom [data-act=amisOpen]"); check("Communauté › Ajouter → page Amis", await J("S.tab") == "amis")
+      await J(FAKE_FR); await home()
+      check("Communauté avec amis : 3 lignes au plus, « Amis › », pas de 👏 sans frCheer", 1 <= await pg.locator(".hcom .hfr").count() <= 3 and "👏" not in await txt(".hcom") and await J("[...document.querySelectorAll('#app .hsech [data-act=amisOpen]')].map(b => b.textContent)") == ["Amis ›"], await txt(".hcom"))
+      await J(NOFR); await home()
+      # débordement : 390, 375, grand texte
+      OVER = "(() => { const W = innerWidth; return [document.documentElement.scrollWidth > W, [...document.querySelectorAll('#app *')].filter(e => e.getBoundingClientRect().right > W + 1).map(e => e.className).slice(0, 4)]; })()"
+      check("pas de débordement à 390 px", await J(OVER) == [False, []], await J(OVER))
+      await pg.set_viewport_size({"width": 375, "height": 812}); await home()
+      check("pas de débordement à 375 px", await J(OVER) == [False, []], await J(OVER))
+      await A("document.documentElement.style.fontSize = (parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.3) + 'px'"); await home()
+      check("pas de débordement en grand texte (×1,3)", await J(OVER) == [False, []], await J(OVER))
+      await A("document.documentElement.style.fontSize = ''"); await pg.set_viewport_size({"width": 390, "height": 844}); await home()
+      # toucher un jour
+      await click(f".hday[data-v='{MON}']"); check("toucher lundi (1 séance) → sa fiche", await J("!!S.sheet"))
+      await home(); await click(f".hday[data-v='{TUE}']"); check("toucher mardi (pas de séance) → le Journal à ce jour", await J("[S.tab, S.day]") == ["today", TUE])
+      await A(f"T_w('{THU}', 8); T_w('{THU}', 18)"); await home()
+      await click(f".hday[data-v='{THU}']"); check("toucher jeudi (2 séances) → Progrès › Séances, calendrier sur ce jour", await J("[S.tab, S.progTab, S.calDay]") == ["progress", "seances", THU])
+      # sans record cette semaine
+      await A(f"T_reset(); T_w(addDays('{FRI}', -10)); T_plan({PLAN_MW})"); await home()
+      check("sans record : la phrase, aucune ligne", await pg.locator(".hrw").count() == 0 and await txt(".hrecs0") == "Pas encore de record cette semaine : ta prochaine séance peut en apporter un.", await txt(".hrecs0"))
+      await A("delete window.progSkipNext; delete window.progUnskip; delete window.progSkipInfo")
+      await home()
+      check("sans les fonctions de Muscu : pas de ligne « pas faite », « Commencer » revient", await pg.locator(".hmiss").count() == 0 and ("Commencer" in await txt(".hsea") or await J("homeSession(todayKey()).kind") != "next"), await txt(".hsea"))
 
       check("aucune erreur JS", not errs, errs[:3])
       await b.close()
