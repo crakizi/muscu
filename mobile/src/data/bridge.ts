@@ -332,7 +332,7 @@ export const INJECT = `(function(){
       day: function(k){
         k = k || todayKey(); var d = day(k), t = dayTotals(k), T = Object.assign(targets(), dayTargets(k)), ti = dayTypeInfo(k), lab = DAY_TYPES[ti.type] || ['', ti.type];
         return { k: k, today: todayKey(), totals: { kcal: t.kcal, p: t.p, c: t.c, f: t.f }, targets: { kcal: T.kcal, p: T.p, c: T.c, f: T.f },
-          type: { emoji: lab[0], label: lab[1], src: ti.src }, meals: MEALS,
+          type: { emoji: lab[0], label: lab[1], src: typeof daySrcLabel === 'function' ? daySrcLabel(ti.src) : ti.src }, meals: MEALS,
           entries: (d.entries || []).map(function(e){ var n = e.n || {}; return { id: e.id, meal: e.meal || '', name: e.name, brand: e.brand || '', g: e.g, kcal: n.kcal || 0, p: n.p || 0, c: n.c || 0, f: n.f || 0, t: e.t || 0 }; }) };
       },
       search: function(q){ return searchFoods(q).map(food); },
