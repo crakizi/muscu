@@ -1,4 +1,4 @@
-> **État au 26/11/2026** : lot 2 **en ligne** (publié le 22/11). Fiche à tenir à jour par le domaine à chaque livraison (sections Fonctionnalités, Bugs, État, Prochaines étapes). Source : historique de la conversation claude.ai d'origine, lue en entier le 26/11.
+> **État au 04/12/2026** : lot 2 **en ligne** (publié le 22/11) ; **séance ratée = repos** prêt à fusionner (branche `claude/nutrition-2bbf64`, pas publié). Fiche à tenir à jour par le domaine à chaque livraison (sections Fonctionnalités, Bugs, État, Prochaines étapes). Source : historique de la conversation claude.ai d'origine, lue en entier le 26/11.
 
 # Contexte — section Nutrition
 
@@ -25,8 +25,15 @@ Dans `nutrition.js` :
 - Point 3 du lot (séance commencée non finie = jour muscu) : fonctionnait déjà, test ajouté (`dayTypeInfo(todayKey())` = `{type:"muscu", src:"fait"}`).
 CSS ajouté : `.nmore`, `.nmore-in`, `.ndet`, `.wkrev .wkrev-l`.
 
+### Séance ratée = repos (04/12, règle C de Vuthy, pas publié)
+- `dayTypeInfo(k)` : jour **passé**, pas de type choisi à la main, pas de séance, pas d'activité, prévu « muscu » (`plannedType`, jours fixes compris) → `{ type: "repos", src: "raté" }`. Aujourd'hui et les jours à venir : inchangés. Sport / cardio prévus pas faits : inchangés.
+- `dayTargets(k)` : le jour raté prend l'objectif repos ; dans la moyenne de la semaine il compte comme « muscu » → les autres jours ne bougent pas, les calories de la séance ne sont pas redonnées.
+- `daySrcLabel(src)` : « séance pas faite » pour `raté` (pastille web, pont iPhone `bridge.ts`).
+- Tests : `dev/testrate.py` (port 8851).
+
 ## 3. Décisions validées par Vuthy
 - Consignes lot 2 (Vuthy) : ménage de l'écran Aujourd'hui avec avant/après ; bilan de semaine en carte courte et neutre (≤ 3 lignes) ; « Une séance commencée mais pas finie compte déjà comme jour muscu (garder comme ça) » ; « Propose-moi avant de coder ce qui n'est pas dans cette liste ».
+- 04/12 : jour de séance ratée = **règle C** (« C : pas redonnées ») : le jour passe en repos, les autres jours gardent leurs objectifs (comme MyFitnessPal / Lose It!, où le sport non noté n'ajoute rien). À valider : le mot « séance pas faite » et la phrase du Profil.
 - Claude a proposé (hors liste) de raccourcir la pastille poids à « ⚖️ 78 kg » (exemple) → **Vuthy : « oui »** (≈ 22/11/2026). Codé et poussé.
 - Vuthy n'a pas commenté explicitement les captures avant/après du ménage ; Claude a écrit « prêt à fusionner, après ton accord sur les captures ».
 
@@ -65,6 +72,8 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 - Statut : **prêt à fusionner**.
 
 ## 10. Prochaines étapes
+- Séance ratée = repos : prêt à fusionner (avant l'Accueil). Question posée à Vuthy pour « Mes besoins » : ce qu'il veut savoir quand il l'ouvre (décide où le ranger).
+- Tester avec Vuthy, sur son iPhone, le scanner réel et Open Food Facts (jamais essayés hors simulateur).
 - Demandes venues de Cuisine (Vuthy a dit « ooui » dans la conversation Cuisine) :
   1. Ramener l'écran « Mes besoins » (`needsHTML`) dans la partie Nutrition, à l'endroit le plus simple, puis prévenir Cuisine (qui le retirera de l'onglet Plan).
   2. Supprimer l'ancienne `viewKitchen` de `nutrition.js` (remplacée par `cuisine2.js`) ; garder `mealPlanHTML`, `ideasHTML`, `needsHTML`.
