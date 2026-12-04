@@ -171,7 +171,9 @@ html[data-ds][data-ds-style=c].dark,html[data-ds][data-ds-style=c].dark [data-u]
   --action-soft:color-mix(in srgb,var(--u-accent-dk) 22%,var(--d-card));--on-action-soft:var(--u-accent-dk);
   --title:var(--u-accent-dk);
 }
-/* La carte principale (.ds-hero, posée par theme.js) devient profonde en style C */
+/* La carte principale (.ds-hero, posée par theme.js) devient profonde en style C ; .ds-now : posée un instant par theme.js
+   pour qu'elle le soit dès l'affichage, sans passer du blanc au foncé (04/12) */
+.ds-now,.ds-now *{transition:none!important}
 html[data-ds][data-ds-style=c] .ds-hero{
   --surface-card:var(--u-hero);--card:var(--u-hero);
   --txt:#fff;--mut:color-mix(in srgb,#fff 84%,var(--u-hero));
@@ -365,6 +367,9 @@ html.dark{--vol-hi:var(--slate-50,#EDF0F6);--vol-mid:#768AAA;--vol-lo:#2B3346}
 .pgbody.big .pgfig{max-width:300px;margin:auto;cursor:default}
 .pgside{flex:none;display:flex;flex-direction:column;gap:8px}.pgleg{display:flex;flex-direction:column;gap:5px}.pgleg span{display:flex;align-items:center;gap:6px}
 .pgsq{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}.pgsq.lo{box-shadow:inset 0 0 0 1px var(--line)}
+/* légende du corps sur la carte foncée (04/12) : un contour clair, sinon « beaucoup » se confond avec le fond bleu ardoise */
+.ds-hero .pgsq,.ds-hero .pgsq.lo{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#fff 80%,transparent)}
+html.dark .ds-hero .pglink{color:color-mix(in srgb,var(--u-accent-dk) 80%,#fff)} /* sombre : « Tous les records › » lisible (≥ 4,5:1) */
 .pgspark{width:72px;height:26px;flex:none}.pgchev{flex:none}
 .pglink{display:inline-block;margin-top:4px;padding-left:0}.pgq{width:100%;margin:0 0 10px}#pgList .pgrow:first-child{border-top:0}
 /* records (bloc 3, maquette corrigée du 03/12 au soir) : le nom, son type en clair dessous en gris (« charge max · 18 nov. »),

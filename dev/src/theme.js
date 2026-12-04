@@ -40,10 +40,15 @@ function dsAfter() {
   const app = document.getElementById("app"); let hero = null;
   if (S.tab === "home" || S.tab === "explore" || S.tab === "amis" || S.tab === "progs") hero = null; // ces écrans ont leurs propres cartes profondes
   else if (S.tab === "today") hero = app.querySelector(".ring")?.closest(".card");
-  else if (S.tab === "progress") hero = app.querySelector("canvas")?.closest(".card");
+  // Progrès (choix de Vuthy du 04/12, après la publication du bloc 3 où la carte foncée avait disparu) : « Records récents » sur
+  // Exercices ; la carte du graphique sur Corps et Mes exercices (comme avant) ; la 1re carte sur les autres sous-écrans
+  // (« Cette semaine », « Records ») ; rien sur Séances. Règle : la couleur du design ne disparaît jamais d'un écran.
+  else if (S.tab === "progress") hero = app.querySelector(".pgrec") || app.querySelector("canvas")?.closest(".card") || (app.querySelector(".pghd") ? app.querySelector(".card") : null);
   else if (S.tab === "workout") hero = app.querySelector(".set,.exhead")?.closest(".card") || app.querySelector(".card");
   else hero = app.querySelector(".card");
-  if (hero) hero.classList.add("ds-hero");
+  // sans animation (04/12) : sur Progrès, drawCharts a déjà lu les styles de la page avant ce point, la carte passait donc du
+  // blanc au foncé en 0,2 s à chaque affichage (texte déjà blanc : illisible pendant ce temps) ; .ds-now coupe les transitions
+  if (hero) { hero.classList.add("ds-now", "ds-hero"); void hero.offsetHeight; hero.classList.remove("ds-now"); }
   dsCharts();
 }
 // Couleurs des graphiques (lues par drawCharts dans ui.js) : jetons Progression, lisibles sur la carte foncée.
