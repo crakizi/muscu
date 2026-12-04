@@ -33,7 +33,7 @@ CSS ajouté : `.nmore`, `.nmore-in`, `.ndet`, `.wkrev .wkrev-l`.
 
 ## 3. Décisions validées par Vuthy
 - Consignes lot 2 (Vuthy) : ménage de l'écran Aujourd'hui avec avant/après ; bilan de semaine en carte courte et neutre (≤ 3 lignes) ; « Une séance commencée mais pas finie compte déjà comme jour muscu (garder comme ça) » ; « Propose-moi avant de coder ce qui n'est pas dans cette liste ».
-- 04/12 : jour de séance ratée = **règle C** (« C : pas redonnées ») : le jour passe en repos, les autres jours gardent leurs objectifs (comme MyFitnessPal / Lose It!, où le sport non noté n'ajoute rien). À valider : le mot « séance pas faite » et la phrase du Profil.
+- 04/12 : jour de séance ratée = **règle C** (« C : pas redonnées ») : le jour passe en repos, les autres jours gardent leurs objectifs (comme MyFitnessPal / Lose It!, où le sport non noté n'ajoute rien). 05/12 : le mot de la pastille « séance pas faite » est **validé par Vuthy** (choix A ; les autres applis marquent le jour raté en gris sans mot : point gris chez Liftosaur / Alpha, trait gris chez Liftoff, rien chez MacroFactor / Carbon / MyFitnessPal). Reste à valider : la phrase du Profil.
 - Claude a proposé (hors liste) de raccourcir la pastille poids à « ⚖️ 78 kg » (exemple) → **Vuthy : « oui »** (≈ 22/11/2026). Codé et poussé.
 - Vuthy n'a pas commenté explicitement les captures avant/après du ménage ; Claude a écrit « prêt à fusionner, après ton accord sur les captures ».
 
