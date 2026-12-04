@@ -48,7 +48,8 @@ async def main():
       check("dimanche sans rien → repos (prévu)", ti[2] == {"type": "repos", "src": "prévu"}, ti[2])
       check("jeudi sauté (passé, muscu prévu, rien fait) → repos, séance ratée (règle C, 04/12)", ti[3] == {"type": "repos", "src": "raté"}, ti[3])
       # règle C (04/12) : un jour raté prend l'objectif repos sans redonner ses calories → compté ici comme le jour muscu prévu
-      wk = await ev("(()=>{const ws=weekKey(parseKey(todayKey())), ks=[0,1,2,3,4,5,6].map(i=>addDays(ws,i)), mk=ks.find(k=>dayTypeInfo(k).type==='muscu'), m=mk?dayTargets(mk).kcal:NaN;let s=0;ks.forEach(k=>{s+=dayTypeInfo(k).src==='raté'?m:dayTargets(k).kcal;});return [s/7, targets().kcal]})()")
+      # (objectif repos × (1 + écart) / (1 − écart) : marche même si la semaine n'a encore aucun jour muscu)
+      wk = await ev("(()=>{const ws=weekKey(parseKey(todayKey())), ks=[0,1,2,3,4,5,6].map(i=>addDays(ws,i)), C=nutCfg(), e=C.on&&C.pct?Math.max(0,Math.min(30,C.pct))/100:0;let s=0;ks.forEach(k=>{const v=dayTargets(k).kcal;s+=dayTypeInfo(k).src==='raté'?v*(1+e)/(1-e):v;});return [s/7, targets().kcal]})()")
       check("moyenne hebdo des objectifs = objectif (jours ratés comptés comme prévus)", wk[0] is not None and abs(wk[0] - wk[1]) <= 2, f"{wk[0]} vs {wk[1]}")
       T = await ev("[dayTargets(todayKey()), dayTotals(todayKey()).kcal, targets()]")
       check("protéines identiques chaque jour", T[0]["p"] == T[2]["p"])
