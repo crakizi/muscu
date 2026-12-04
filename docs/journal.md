@@ -2,7 +2,16 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
-## 04/12/2026 — Couleurs de Progrès remises (branche `sec/mobile`, non publié)
+## 04/12/2026 (nuit) — Publication : couleurs de Progrès remises, branche `sec/mobile`
+- **Accord de Vuthy** : « Publie » (04/12), après le rapport et la planche avant/après (`.private/propositions/2026-12-04-couleur-progres-avant-apres.png`).
+- **`main` avant publication** : `afa109a` (pour revenir en arrière). Fusion : `integ-2026-12-04` = `origin/main` + `sec/mobile` (1 commit `31ab383`, avance rapide, sans conflit). Publication : `36d5449`, version `1796345792`, en ligne environ 40 s après l'envoi.
+- **En ligne** : carte foncée bleu ardoise sur Progrès › Exercices (« Records récents »), « Cette semaine » et « Records » (1re carte) ; carte foncée dès l'affichage (plus de passage du blanc au foncé) ; légende du corps avec un contour sur le foncé ; « Tous les records › » lisible en sombre. Détail : entrée suivante.
+- **Tests sur la version fusionnée** : `testcouleurs` 38/38, `testprogres` 54, `testrecords` 63, `testsemaine` 42, `testprogresfix` 36, `testhistorique` 29, `testaccueil` 86, `testreglages` 13, `testscenarios` 80/80, `testdesign2` 2618 contrastes (0 sous le seuil, 0 erreur JS) ; `testseance2` : 1 arrêt du test (« séance oubliée »), puis 61/61 en 2 relances (61/61 aussi sur la version d'avant) : test parfois instable, sans lien avec cette correction (affichage seulement).
+- **Vérifications** : version racine avant l'envoi puis site en ligne dans Chrome : version `1796345792`, 5 onglets ouverts, carte bleue sur Exercices, Cette semaine, Records et Corps, 0 erreur JS (10/10) ; aucune clé secrète dans les fichiers publiés. Aucune donnée touchée (seulement l'affichage : `theme.js`, `theme.css`).
+- **Fichiers publiés à la racine** : `index.html`, `sw.js`, `version.json`.
+- **iPhone** : Progrès est la page du site dans l'app, la correction y arrive en fermant puis rouvrant l'app.
+
+## 04/12/2026 — Couleurs de Progrès remises (branche `sec/mobile`, publié le 04/12)
 - **Remarque de Vuthy** (après la publication du bloc 3) : « pourquoi les couleurs thème de Progrès ont disparu ? il faut jamais que les thèmes couleurs design disparaissent, toujours adapté selon notre appli ».
 - **Cause** : la carte principale foncée de chaque écran (`.ds-hero`, style C) est posée par `dsAfter` (`dev/src/theme.js`) ; pour Progrès, il cherchait « la carte qui contient un graphique ». Les nouvelles cartes du bloc 3 (Records récents, Cette semaine, Mes exercices) n'ont pas de graphique Chart.js, donc plus aucune carte n'était bleu ardoise sur Progrès › Exercices (avant : « Progression par exercice »). La maquette validée était en gris et ne la montrait pas.
 - **Choix de Vuthy** (2 planches de vraies captures, `.private/propositions/2026-12-04-couleur-progres*.png`) : « Records récents » en foncé sur Exercices ; sur « Cette semaine » et « Records », la 1re carte en foncé (il a d'abord préféré une teinte claire, puis : « stop en vrai t'as raison j'aimais bien avant… les propositions de la maquette d'avant »).
