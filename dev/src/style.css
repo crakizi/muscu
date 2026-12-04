@@ -242,3 +242,12 @@ button.extag{background:var(--acc2);color:var(--on-action-soft,var(--acc));borde
 .fint{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
 .finl{font-size:14px;margin-top:5px}.finl b{display:inline-block;width:16px;text-align:center}
 .finl .add{color:var(--grn)}.finl .rm{color:var(--red)}.finl .swap,.finl .order{color:var(--mut)}
+/* ===== Amis ===== */
+.fr-people{display:flex;gap:14px;overflow-x:auto;padding-bottom:2px}
+.fr-person{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--txt);min-width:52px;box-shadow:none}
+.fr-av{width:46px;height:46px;border-radius:50%;background:var(--acc2,var(--bg));color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+.fr-av.fr-me{background:var(--acc);color:#fff}
+.fr-big{width:56px;height:56px;font-size:22px}
+.fr-ic{font-size:20px;width:28px;text-align:center;flex:none}
+.fr-dot{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;text-align:center;vertical-align:middle}
+.fr-share{margin-top:8px}
