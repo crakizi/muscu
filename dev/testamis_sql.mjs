@@ -235,6 +235,31 @@ check("bloqué : photo invisible", (await as("lucas", "select name from storage.
 await rpc("vuthy", "fr_unblock", `'${U.lucas}'`);
 check("débloqué : pas d'amitié retrouvée toute seule", (await as("lucas", `select 1 from public.fr_shares where owner = '${U.vuthy}'`)).rows.length === 0);
 
+// fonctions d'écriture de l'app (droits du compte connecté)
+const W3 = "aaaaaaaa-0000-4000-8000-000000000003";
+check("fr_publish : publier", !(await rpc("ines", "fr_publish", `'{"id":"${W3}","section":"sport","kind":"record","title":"Squat","summary":"150 kg × 3","payload":{"w":150,"r":3}}'::jsonb`)).err);
+check("fr_publish : renvoi = mise à jour", !(await rpc("ines", "fr_publish", `'{"id":"${W3}","section":"sport","kind":"record","title":"Squat","summary":"155 kg × 3","payload":{"w":155,"r":3}}'::jsonb`)).err
+  && (await as("karim", `select summary from public.fr_shares where id = '${W3}'`)).rows[0]?.summary === "155 kg × 3");
+check("fr_publish : on n'écrase pas la publication d'un autre", !!(await rpc("karim", "fr_publish", `'{"id":"${W3}","section":"sport","kind":"record","title":"X","payload":{}}'::jsonb`)).err);
+check("fr_publish : date future ramenée à maintenant", (await rpc("karim", "fr_publish", `'{"id":"aaaaaaaa-0000-4000-8000-000000000004","section":"sport","kind":"workout","title":"Jambes","payload":{},"created_at":"2099-01-01T00:00:00Z"}'::jsonb`),
+  (await as("karim", "select created_at from public.fr_shares where id = 'aaaaaaaa-0000-4000-8000-000000000004'")).rows[0].created_at < new Date(Date.now() + 60000)));
+check("fr_react : réagir puis changer", !(await rpc("karim", "fr_react", `'${W3}', '🔥'`)).err && !(await rpc("karim", "fr_react", `'${W3}', '👏'`)).err
+  && (await as("ines", `select emoji from public.fr_reactions where share_id = '${W3}'`)).rows.map(x => x.emoji).join() === "👏");
+check("fr_react : retirer", !(await rpc("karim", "fr_react", `'${W3}', null`)).err && (await as("ines", `select 1 from public.fr_reactions where share_id = '${W3}'`)).rows.length === 0);
+check("fr_react : non-ami refusé", !!(await rpc("zoe", "fr_react", `'${W3}', '🔥'`)).err);
+const C5 = "cccccccc-0000-4000-8000-000000000005";
+check("fr_comment : commenter deux fois le même id = un seul commentaire", !(await rpc("karim", "fr_comment", `'${C5}', '${W3}', null, ' Énorme '`)).err && !(await rpc("karim", "fr_comment", `'${C5}', '${W3}', null, ' Énorme '`)).err
+  && (await rpc("ines", "fr_thread", `'${W3}'`)).rows.filter(c => c.body === "Énorme").length === 1);
+check("fr_comment_react", !(await rpc("ines", "fr_comment_react", `'${C5}', '❤️'`)).err && (await rpc("ines", "fr_thread", `'${W3}'`)).rows[0].my_reaction === "❤️");
+check("fr_uncomment : la propriétaire de la publication retire", !(await rpc("ines", "fr_uncomment", `'${C5}'`)).err && (await rpc("ines", "fr_thread", `'${W3}'`)).rows.length === 0);
+check("fr_unpublish : un autre ne retire pas", (await rpc("karim", "fr_unpublish", `'${W3}'`), (await as("ines", `select 1 from public.fr_shares where id = '${W3}'`)).rows.length === 1));
+check("fr_unpublish", (await rpc("ines", "fr_unpublish", `'${W3}'`), (await as("ines", `select 1 from public.fr_shares where id = '${W3}'`)).rows.length === 0));
+check("fr_save_profile : modifier nom et ville", (await rpc("karim", "fr_save_profile", `'Karim92', 'Karim B', ' Paris '`)).rows[0].fr_save_profile.city === "Paris");
+check("fr_save_profile : pseudo pris refusé", !!(await rpc("karim", "fr_save_profile", `'ines.fit', 'Karim', null`)).err);
+check("fr_set_prefs", !(await rpc("karim", "fr_set_prefs", `'{"n_com":false}'::jsonb`)).err && (await rpc("karim", "fr_me")).rows[0].fr_me.prefs.n_com === false);
+check("fr_unfriend", (await rpc("karim", "fr_unfriend", `'${U.ines}'`), (await as("karim", `select 1 from public.fr_links where requester = '${U.ines}' or target = '${U.ines}'`)).rows.length === 0));
+check("fr_report", !(await rpc("zoe", "fr_report", `'${U.karim}', null, null, 'spam'`)).err);
+
 // signalement
 check("signalement", !(await as("karim", `insert into public.fr_reports (target_user, reason) values ('${U.vuthy}', 'spam')`)).err);
 check("on ne lit que ses signalements", (await as("vuthy", "select id from public.fr_reports")).rows.length === 0);

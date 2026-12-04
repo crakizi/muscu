@@ -646,6 +646,64 @@ begin
   delete from public.fr_profiles where user_id = me;
 end $$;
 
+-- Écritures de l'app : fonctions « invoker » (elles s'exécutent avec les droits du compte connecté, les règles RLS s'appliquent).
+-- Profil : créer ou modifier (pseudo en minuscules, vérifié par la contrainte et l'index unique).
+create or replace function public.fr_save_profile(p_pseudo text, p_name text, p_city text) returns json
+language plpgsql security invoker set search_path = '' as $$
+begin
+  insert into public.fr_profiles (pseudo, name, city) values (lower(btrim(p_pseudo)), nullif(btrim(p_name), ''), nullif(btrim(p_city), ''))
+  on conflict (user_id) do update set pseudo = excluded.pseudo, name = excluded.name, city = excluded.city, updated_at = now();
+  return public.fr_me();
+end $$;
+create or replace function public.fr_set_prefs(p_prefs jsonb) returns void
+language sql security invoker set search_path = '' as $$
+  update public.fr_profiles set prefs = coalesce(p_prefs, '{}'::jsonb), updated_at = now() where user_id = auth.uid();
+$$;
+-- Publier (ou renvoyer depuis la file d'attente : même id = mise à jour, jamais de doublon) et retirer une publication.
+create or replace function public.fr_publish(p jsonb) returns void
+language plpgsql security invoker set search_path = '' as $$
+begin
+  insert into public.fr_shares (id, section, kind, ref, title, summary, payload, photo, created_at, updated_at)
+  values ((p ->> 'id')::uuid, p ->> 'section', p ->> 'kind', p ->> 'ref', p ->> 'title', p ->> 'summary', coalesce(p -> 'payload', '{}'::jsonb), p ->> 'photo',
+    least(coalesce((p ->> 'created_at')::timestamptz, now()), now()), now())
+  on conflict (id) do update set section = excluded.section, kind = excluded.kind, ref = excluded.ref, title = excluded.title, summary = excluded.summary,
+    payload = excluded.payload, photo = excluded.photo, updated_at = now();
+end $$;
+create or replace function public.fr_unpublish(p_id uuid) returns void
+language sql security invoker set search_path = '' as $$ delete from public.fr_shares where id = p_id; $$;
+-- Réagir (null = retirer ma réaction), sur une publication ou sur un commentaire.
+create or replace function public.fr_react(p_share uuid, p_emoji text) returns void
+language plpgsql security invoker set search_path = '' as $$
+begin
+  if p_emoji is null then delete from public.fr_reactions where share_id = p_share and user_id = auth.uid();
+  else insert into public.fr_reactions (share_id, emoji) values (p_share, p_emoji) on conflict (share_id, user_id) do update set emoji = excluded.emoji, created_at = now();
+  end if;
+end $$;
+create or replace function public.fr_comment_react(p_comment uuid, p_emoji text) returns void
+language plpgsql security invoker set search_path = '' as $$
+begin
+  if p_emoji is null then delete from public.fr_comment_reactions where comment_id = p_comment and user_id = auth.uid();
+  else insert into public.fr_comment_reactions (comment_id, emoji) values (p_comment, p_emoji) on conflict (comment_id, user_id) do update set emoji = excluded.emoji, created_at = now();
+  end if;
+end $$;
+-- Commenter (l'id vient de l'appareil : un renvoi ne crée pas de doublon) et retirer un commentaire.
+create or replace function public.fr_comment(p_id uuid, p_share uuid, p_parent uuid, p_body text) returns void
+language sql security invoker set search_path = '' as $$
+  insert into public.fr_comments (id, share_id, parent_id, body) values (p_id, p_share, p_parent, btrim(p_body)) on conflict (id) do nothing;
+$$;
+create or replace function public.fr_uncomment(p_id uuid) returns void
+language sql security invoker set search_path = '' as $$ delete from public.fr_comments where id = p_id; $$;
+-- Retirer un ami (ou annuler une demande envoyée).
+create or replace function public.fr_unfriend(p_user uuid) returns void
+language sql security invoker set search_path = '' as $$
+  delete from public.fr_links where (requester = auth.uid() and target = p_user) or (requester = p_user and target = auth.uid());
+$$;
+-- Signaler un compte, une publication ou un commentaire.
+create or replace function public.fr_report(p_user uuid, p_share uuid, p_comment uuid, p_reason text) returns void
+language sql security invoker set search_path = '' as $$
+  insert into public.fr_reports (target_user, share_id, comment_id, reason) values (p_user, p_share, p_comment, left(p_reason, 300));
+$$;
+
 -- Lot 1 : anciennes fonctions d'aide exposées, remplacées par fr_priv (sans effet si le lot 1 n'a jamais été exécuté).
 drop function if exists public.fr_can_see(uuid);
 drop function if exists public.fr_is_friend(uuid, uuid);
@@ -655,11 +713,15 @@ grant execute on all functions in schema fr_priv to authenticated;
 revoke all on function public.fr_me(), public.fr_pseudo_free(text), public.fr_add(text), public.fr_request(uuid), public.fr_answer(uuid, boolean),
   public.fr_search(text), public.fr_suggest(), public.fr_friends(), public.fr_feed(timestamptz, integer, uuid), public.fr_thread(uuid), public.fr_nudge(uuid),
   public.fr_inbox(integer), public.fr_read(), public.fr_block(uuid), public.fr_unblock(uuid), public.fr_blocked(), public.fr_contacts_set(text, text[]),
-  public.fr_contacts_off(), public.fr_leave() from public, anon;
+  public.fr_contacts_off(), public.fr_leave(), public.fr_save_profile(text, text, text), public.fr_set_prefs(jsonb), public.fr_publish(jsonb), public.fr_unpublish(uuid),
+  public.fr_react(uuid, text), public.fr_comment_react(uuid, text), public.fr_comment(uuid, uuid, uuid, text), public.fr_uncomment(uuid), public.fr_unfriend(uuid),
+  public.fr_report(uuid, uuid, uuid, text) from public, anon;
 grant execute on function public.fr_me(), public.fr_pseudo_free(text), public.fr_add(text), public.fr_request(uuid), public.fr_answer(uuid, boolean),
   public.fr_search(text), public.fr_suggest(), public.fr_friends(), public.fr_feed(timestamptz, integer, uuid), public.fr_thread(uuid), public.fr_nudge(uuid),
   public.fr_inbox(integer), public.fr_read(), public.fr_block(uuid), public.fr_unblock(uuid), public.fr_blocked(), public.fr_contacts_set(text, text[]),
-  public.fr_contacts_off(), public.fr_leave() to authenticated;
+  public.fr_contacts_off(), public.fr_leave(), public.fr_save_profile(text, text, text), public.fr_set_prefs(jsonb), public.fr_publish(jsonb), public.fr_unpublish(uuid),
+  public.fr_react(uuid, text), public.fr_comment_react(uuid, text), public.fr_comment(uuid, uuid, uuid, text), public.fr_uncomment(uuid), public.fr_unfriend(uuid),
+  public.fr_report(uuid, uuid, uuid, text) to authenticated;
 
 -- ---------- Photos des séances (Supabase Storage, dossier privé) ----------
 -- Chaque photo est rangée dans <mon id>/<id de la publication>.jpg (JPEG compressé sur l'appareil, 1 Mo au plus).
