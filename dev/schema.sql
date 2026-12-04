@@ -17,23 +17,41 @@ create trigger docs_touch before insert or update on public.docs for each row ex
 grant select, insert, update, delete on public.docs to authenticated;
 
 -- ============================================================================
--- AMIS (lot 1, 22/11/2026) — à exécuter une fois dans Supabase → SQL Editor.
+-- AMIS (lot 2, 05/12/2026) — à exécuter une fois dans Supabase → SQL Editor (relançable sans risque).
+-- Remplace la partie AMIS du lot 1 (22/11, jamais exécutée) : mêmes tables, des colonnes et des tables en plus.
 -- Ne modifie pas la table docs : les données personnelles restent visibles par leur seul propriétaire.
--- Prérequis : Authentication → Sign In / Providers → Email → « Allow new users to sign up » activé,
--- pour que les amis puissent créer leur compte depuis l'app.
--- Principe : on ajoute des éléments (séance, recette, repas, diète) à son profil, sous forme de copie figée.
--- Profil privé (par défaut) : visible par ses amis seulement ; on devient ami par code d'invitation + acceptation.
--- Profil public : trouvable par pseudo, ajout sans validation, visible par tous les comptes de l'app.
+-- Prérequis : Authentication → Sign In / Providers → Email → « Allow new users to sign up » activé.
+-- Règles :
+--   · un ami ne lit une publication que si l'amitié est acceptée ; « Moi seul » n'est jamais envoyé au serveur ;
+--   · bloquer = plus rien de visible dans les deux sens (publications, réactions, commentaires, relances) ;
+--   · personne ne peut lister tous les comptes : recherche par pseudo (3 caractères minimum, 10 résultats au plus),
+--     amis d'amis, contacts (seulement si les deux personnes ont activé l'option, numéros hachés sur l'appareil) ;
+--   · jamais sur le serveur : poids, mensurations, photos du corps, calories du jour, pas, santé, notes perso.
+-- Les fonctions d'aide sont dans le schéma fr_priv (pas exposé par l'API) ; les fonctions appelées par l'app sont
+-- dans public, réservées aux comptes connectés, et vérifient toujours auth.uid().
 -- ============================================================================
-create extension if not exists pgcrypto;
 
+-- ---------- Tables ----------
 create table if not exists public.fr_profiles (
   user_id uuid primary key default auth.uid() references auth.users on delete cascade,
-  pseudo text not null check (char_length(btrim(pseudo)) between 2 and 24),
-  code text not null unique default upper(substr(encode(gen_random_bytes(6), 'hex'), 1, 6)),
-  is_public boolean not null default false,
+  pseudo text not null,
+  code text not null unique default upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)),
+  is_public boolean not null default false, -- lot 1 ; plus utilisé (pas de profil public pour l'instant)
   updated_at timestamptz not null default now()
 );
+alter table public.fr_profiles add column if not exists name text;
+alter table public.fr_profiles add column if not exists city text;
+alter table public.fr_profiles add column if not exists prefs jsonb not null default '{}'::jsonb;
+alter table public.fr_profiles alter column code set default upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+alter table public.fr_profiles drop constraint if exists fr_profiles_pseudo_check;
+alter table public.fr_profiles drop constraint if exists fr_pseudo_ok;
+alter table public.fr_profiles add constraint fr_pseudo_ok check (pseudo ~ '^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$') not valid;
+alter table public.fr_profiles drop constraint if exists fr_name_ok;
+alter table public.fr_profiles add constraint fr_name_ok check (name is null or char_length(btrim(name)) between 1 and 40) not valid;
+alter table public.fr_profiles drop constraint if exists fr_city_ok;
+alter table public.fr_profiles add constraint fr_city_ok check (city is null or char_length(city) <= 40) not valid;
+alter table public.fr_profiles drop constraint if exists fr_prefs_ok;
+alter table public.fr_profiles add constraint fr_prefs_ok check (jsonb_typeof(prefs) = 'object' and pg_column_size(prefs) < 2000) not valid;
 create unique index if not exists fr_profiles_pseudo_idx on public.fr_profiles (lower(pseudo));
 
 create table if not exists public.fr_links (
@@ -44,111 +62,619 @@ create table if not exists public.fr_links (
   primary key (requester, target),
   check (requester <> target)
 );
+create index if not exists fr_links_target_idx on public.fr_links (target, requester);
 
+create table if not exists public.fr_blocks (
+  blocker uuid not null references auth.users on delete cascade,
+  blocked uuid not null references auth.users on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (blocker, blocked),
+  check (blocker <> blocked)
+);
+create index if not exists fr_blocks_blocked_idx on public.fr_blocks (blocked, blocker);
+
+-- Publications : copie figée (séance, record, programme, recette, repas, diète). L'id vient de l'appareil (file d'attente
+-- hors ligne : un envoi répété ne crée pas de doublon).
 create table if not exists public.fr_shares (
   id uuid primary key default gen_random_uuid(),
   owner uuid not null default auth.uid() references auth.users on delete cascade,
   section text not null check (section in ('food', 'sport')),
-  kind text not null check (kind in ('workout', 'recipe', 'meal', 'diet')),
+  kind text not null,
   ref text,
   title text not null check (char_length(title) <= 120),
   summary text check (char_length(summary) <= 200),
   payload jsonb not null check (pg_column_size(payload) < 200000),
   created_at timestamptz not null default now()
 );
+alter table public.fr_shares add column if not exists updated_at timestamptz;
+alter table public.fr_shares add column if not exists photo text;
+alter table public.fr_shares drop constraint if exists fr_shares_kind_check;
+alter table public.fr_shares add constraint fr_shares_kind_check check (kind in ('workout', 'record', 'program', 'recipe', 'meal', 'diet'));
+alter table public.fr_shares drop constraint if exists fr_shares_photo_ok;
+alter table public.fr_shares add constraint fr_shares_photo_ok check (photo is null or (photo ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.jpg$' and split_part(photo, '/', 1) = owner::text));
 create index if not exists fr_shares_owner_idx on public.fr_shares (owner, created_at desc);
 
--- Amitié acceptée entre deux comptes (security definer : évite la récursion des règles RLS).
-create or replace function public.fr_is_friend(a uuid, b uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (select 1 from fr_links l where l.status = 'accepted'
-    and ((l.requester = a and l.target = b) or (l.requester = b and l.target = a)));
-$$;
--- Profil visible par le compte connecté : le sien, un profil public, un ami, ou une demande en cours entre les deux.
-create or replace function public.fr_can_see(owner_id uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select owner_id = auth.uid()
-    or exists (select 1 from fr_profiles p where p.user_id = owner_id and p.is_public)
-    or fr_is_friend(auth.uid(), owner_id);
-$$;
+-- Réactions : une par personne et par publication (modifiable).
+create table if not exists public.fr_reactions (
+  share_id uuid not null references public.fr_shares on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  emoji text not null check (emoji = any (array['🔥','💪','👏','😮','😂','❤️','🙌','🏆','🤯','👀','💯','😅','🥵','🫡','🤝','👍'])),
+  created_at timestamptz not null default now(),
+  primary key (share_id, user_id)
+);
 
+-- Commentaires et réponses (un seul niveau de réponse).
+create table if not exists public.fr_comments (
+  id uuid primary key default gen_random_uuid(),
+  share_id uuid not null references public.fr_shares on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  parent_id uuid references public.fr_comments on delete cascade,
+  body text not null check (char_length(btrim(body)) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+create index if not exists fr_comments_share_idx on public.fr_comments (share_id, created_at);
+create index if not exists fr_comments_user_idx on public.fr_comments (user_id);
+
+-- Réactions sur un commentaire (une par personne et par commentaire).
+create table if not exists public.fr_comment_reactions (
+  comment_id uuid not null references public.fr_comments on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  emoji text not null check (emoji = any (array['🔥','💪','👏','😮','😂','❤️','🙌','🏆','🤯','👀','💯','😅','🥵','🫡','🤝','👍'])),
+  created_at timestamptz not null default now(),
+  primary key (comment_id, user_id)
+);
+
+-- Relances (« Flemme ») : une par ami et par jour au maximum.
+create table if not exists public.fr_nudges (
+  id uuid primary key default gen_random_uuid(),
+  from_user uuid not null default auth.uid() references auth.users on delete cascade,
+  to_user uuid not null references auth.users on delete cascade,
+  day date not null default current_date,
+  seen boolean not null default false,
+  created_at timestamptz not null default now(),
+  unique (from_user, to_user, day),
+  check (from_user <> to_user)
+);
+create index if not exists fr_nudges_to_idx on public.fr_nudges (to_user, created_at desc);
+
+-- Signalements (lus seulement depuis le tableau de bord Supabase).
+create table if not exists public.fr_reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter uuid not null default auth.uid() references auth.users on delete cascade,
+  target_user uuid references auth.users on delete set null,
+  share_id uuid references public.fr_shares on delete set null,
+  comment_id uuid references public.fr_comments on delete set null,
+  reason text check (char_length(reason) <= 300),
+  created_at timestamptz not null default now()
+);
+
+-- Contacts : empreintes (SHA-256) calculées sur l'appareil, jamais de numéro en clair, jamais lues par un autre compte.
+create table if not exists public.fr_phones (
+  user_id uuid primary key default auth.uid() references auth.users on delete cascade,
+  h text not null check (h ~ '^[0-9a-f]{64}$')
+);
+create index if not exists fr_phones_h_idx on public.fr_phones (h);
+create table if not exists public.fr_contacts (
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  h text not null check (h ~ '^[0-9a-f]{64}$'),
+  primary key (user_id, h)
+);
+create index if not exists fr_contacts_h_idx on public.fr_contacts (h);
+
+-- Notifications dans l'app (pastille) ; remplies par le serveur, jamais par l'app.
+create table if not exists public.fr_notifs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users on delete cascade,
+  kind text not null check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge')),
+  actor uuid references auth.users on delete cascade,
+  share_id uuid references public.fr_shares on delete cascade,
+  comment_id uuid references public.fr_comments on delete cascade,
+  emoji text,
+  read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists fr_notifs_user_idx on public.fr_notifs (user_id, created_at desc);
+
+-- Notifications web (plus tard, voir supabase/functions/fr-push) : abonnements du navigateur.
+create table if not exists public.fr_push_subs (
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  endpoint text not null check (char_length(endpoint) <= 1000),
+  p256dh text not null check (char_length(p256dh) <= 200),
+  auth text not null check (char_length(auth) <= 100),
+  created_at timestamptz not null default now(),
+  primary key (user_id, endpoint)
+);
+
+-- ---------- Fonctions d'aide (schéma non exposé) ----------
+create schema if not exists fr_priv;
+revoke all on schema fr_priv from public;
+grant usage on schema fr_priv to authenticated;
+
+create or replace function fr_priv.blocked(a uuid, b uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.fr_blocks k where (k.blocker = a and k.blocked = b) or (k.blocker = b and k.blocked = a));
+$$;
+-- amitié acceptée, et personne n'a bloqué l'autre
+create or replace function fr_priv.friends(a uuid, b uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select a is not null and b is not null and exists (select 1 from public.fr_links l where l.status = 'accepted'
+    and ((l.requester = a and l.target = b) or (l.requester = b and l.target = a))) and not fr_priv.blocked(a, b);
+$$;
+-- ce que le compte connecté peut voir de « o » : tout si c'est lui, ses publications si ami
+create or replace function fr_priv.can_see(o uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select o = auth.uid() or fr_priv.friends(auth.uid(), o);
+$$;
+-- un lien (demande ou amitié) existe entre le compte connecté et « o », sans blocage
+create or replace function fr_priv.linked(o uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.fr_links l where (l.requester = auth.uid() and l.target = o) or (l.requester = o and l.target = auth.uid()))
+    and not fr_priv.blocked(auth.uid(), o);
+$$;
+-- nombre d'amis en commun
+create or replace function fr_priv.mutual(a uuid, b uuid) returns integer
+language sql stable security definer set search_path = '' as $$
+  with fa as (select case when l.requester = a then l.target else l.requester end f from public.fr_links l where l.status = 'accepted' and (l.requester = a or l.target = a)),
+       fb as (select case when l.requester = b then l.target else l.requester end f from public.fr_links l where l.status = 'accepted' and (l.requester = b or l.target = b))
+  select count(*)::int from fa join fb using (f) where f <> a and f <> b and not fr_priv.blocked(a, f) and not fr_priv.blocked(b, f);
+$$;
+-- statut du lien vu par « me » : friends, sent, received, none
+create or replace function fr_priv.status(me uuid, o uuid) returns text
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select case when l.status = 'accepted' then 'friends' when l.requester = me then 'sent' else 'received' end
+    from public.fr_links l where (l.requester = me and l.target = o) or (l.requester = o and l.target = me) limit 1), 'none');
+$$;
+-- une notification, sauf si le destinataire l'a coupée dans ses réglages ou si l'un a bloqué l'autre
+create or replace function fr_priv.notify(rcpt uuid, k text, who uuid, sid uuid, cid uuid, e text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare pk text := case k when 'request' then 'n_req' when 'accept' then 'n_req' when 'reaction' then 'n_react' when 'nudge' then 'n_nudge' else 'n_com' end;
+begin
+  if rcpt is null or rcpt = who or fr_priv.blocked(rcpt, who) then return; end if;
+  if coalesce((select p.prefs ->> pk from public.fr_profiles p where p.user_id = rcpt), 'true') = 'false' then return; end if;
+  insert into public.fr_notifs (user_id, kind, actor, share_id, comment_id, emoji) values (rcpt, k, who, sid, cid, e);
+end $$;
+
+-- ---------- Notifications remplies par le serveur ----------
+create or replace function fr_priv.on_link() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'INSERT' and new.status = 'pending' then perform fr_priv.notify(new.target, 'request', new.requester, null, null, null);
+  elsif new.status = 'accepted' and (tg_op = 'INSERT' or old.status = 'pending') then perform fr_priv.notify(new.requester, 'accept', new.target, null, null, null);
+  end if;
+  return null;
+end $$;
+drop trigger if exists fr_link_notif on public.fr_links;
+create trigger fr_link_notif after insert or update on public.fr_links for each row execute function fr_priv.on_link();
+
+create or replace function fr_priv.on_react() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform fr_priv.notify((select s.owner from public.fr_shares s where s.id = new.share_id), 'reaction', new.user_id, new.share_id, null, new.emoji);
+  return null;
+end $$;
+drop trigger if exists fr_react_notif on public.fr_reactions;
+create trigger fr_react_notif after insert on public.fr_reactions for each row execute function fr_priv.on_react();
+
+create or replace function fr_priv.on_comment() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare o uuid := (select s.owner from public.fr_shares s where s.id = new.share_id);
+        pa uuid := (select c.user_id from public.fr_comments c where c.id = new.parent_id);
+begin
+  perform fr_priv.notify(o, 'comment', new.user_id, new.share_id, new.id, null);
+  if pa is not null and pa <> o then perform fr_priv.notify(pa, 'reply', new.user_id, new.share_id, new.id, null); end if;
+  return null;
+end $$;
+drop trigger if exists fr_comment_notif on public.fr_comments;
+create trigger fr_comment_notif after insert on public.fr_comments for each row execute function fr_priv.on_comment();
+
+-- une réponse reste sur la même publication que le commentaire auquel elle répond, et ne répond pas à une réponse
+create or replace function fr_priv.check_comment() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.parent_id is not null and not exists (select 1 from public.fr_comments c where c.id = new.parent_id and c.share_id = new.share_id and c.parent_id is null) then
+    raise exception 'réponse impossible';
+  end if;
+  return new;
+end $$;
+drop trigger if exists fr_comment_check on public.fr_comments;
+create trigger fr_comment_check before insert on public.fr_comments for each row execute function fr_priv.check_comment();
+
+create or replace function fr_priv.on_nudge() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform fr_priv.notify(new.to_user, 'nudge', new.from_user, null, null, null);
+  return null;
+end $$;
+drop trigger if exists fr_nudge_notif on public.fr_nudges;
+create trigger fr_nudge_notif after insert on public.fr_nudges for each row execute function fr_priv.on_nudge();
+
+-- ---------- Règles de confidentialité (RLS) ----------
 alter table public.fr_profiles enable row level security;
 alter table public.fr_links enable row level security;
+alter table public.fr_blocks enable row level security;
 alter table public.fr_shares enable row level security;
+alter table public.fr_reactions enable row level security;
+alter table public.fr_comments enable row level security;
+alter table public.fr_comment_reactions enable row level security;
+alter table public.fr_nudges enable row level security;
+alter table public.fr_reports enable row level security;
+alter table public.fr_phones enable row level security;
+alter table public.fr_contacts enable row level security;
+alter table public.fr_notifs enable row level security;
+alter table public.fr_push_subs enable row level security;
 
+-- profils : le sien, et ceux avec qui il y a une demande ou une amitié (sans blocage)
 drop policy if exists "fr profils lecture" on public.fr_profiles;
-create policy "fr profils lecture" on public.fr_profiles for select to authenticated using (
-  public.fr_can_see(user_id)
-  or exists (select 1 from public.fr_links l where (l.requester = auth.uid() and l.target = user_id) or (l.target = auth.uid() and l.requester = user_id)));
+create policy "fr profils lecture" on public.fr_profiles for select to authenticated using (user_id = (select auth.uid()) or fr_priv.linked(user_id));
 drop policy if exists "fr profils le sien" on public.fr_profiles;
-create policy "fr profils le sien" on public.fr_profiles for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "fr profils creer" on public.fr_profiles;
+create policy "fr profils creer" on public.fr_profiles for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists "fr profils modifier" on public.fr_profiles;
+create policy "fr profils modifier" on public.fr_profiles for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+drop policy if exists "fr profils retirer" on public.fr_profiles;
+create policy "fr profils retirer" on public.fr_profiles for delete to authenticated using (user_id = (select auth.uid()));
 
+-- liens : seulement les siens ; on les crée et on les accepte par les fonctions fr_add, fr_request, fr_answer
 drop policy if exists "fr liens lecture" on public.fr_links;
-create policy "fr liens lecture" on public.fr_links for select to authenticated using (requester = auth.uid() or target = auth.uid());
+create policy "fr liens lecture" on public.fr_links for select to authenticated using (requester = (select auth.uid()) or target = (select auth.uid()));
 drop policy if exists "fr liens retirer" on public.fr_links;
-create policy "fr liens retirer" on public.fr_links for delete to authenticated using (requester = auth.uid() or target = auth.uid());
--- Pas d'insertion ni de modification directe : uniquement via fr_add et fr_answer.
+create policy "fr liens retirer" on public.fr_links for delete to authenticated using (requester = (select auth.uid()) or target = (select auth.uid()));
 
+drop policy if exists "fr blocages les miens" on public.fr_blocks;
+create policy "fr blocages les miens" on public.fr_blocks for select to authenticated using (blocker = (select auth.uid()));
+drop policy if exists "fr blocages retirer" on public.fr_blocks;
+create policy "fr blocages retirer" on public.fr_blocks for delete to authenticated using (blocker = (select auth.uid()));
+
+-- publications : les miennes, et celles de mes amis
 drop policy if exists "fr partages lecture" on public.fr_shares;
-create policy "fr partages lecture" on public.fr_shares for select to authenticated using (public.fr_can_see(owner));
+create policy "fr partages lecture" on public.fr_shares for select to authenticated using (fr_priv.can_see(owner));
 drop policy if exists "fr partages les miens" on public.fr_shares;
-create policy "fr partages les miens" on public.fr_shares for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+drop policy if exists "fr partages creer" on public.fr_shares;
+create policy "fr partages creer" on public.fr_shares for insert to authenticated with check (owner = (select auth.uid()));
+drop policy if exists "fr partages modifier" on public.fr_shares;
+create policy "fr partages modifier" on public.fr_shares for update to authenticated using (owner = (select auth.uid())) with check (owner = (select auth.uid()));
+drop policy if exists "fr partages retirer" on public.fr_shares;
+create policy "fr partages retirer" on public.fr_shares for delete to authenticated using (owner = (select auth.uid()));
 
--- Le code d'invitation n'est lisible que par son propriétaire (via fr_me).
-revoke all on public.fr_profiles from anon, authenticated;
-grant select (user_id, pseudo, is_public, updated_at) on public.fr_profiles to authenticated;
-grant insert (pseudo, is_public), update (pseudo, is_public, updated_at), delete on public.fr_profiles to authenticated;
-revoke all on public.fr_links from anon, authenticated;
-grant select, delete on public.fr_links to authenticated;
-revoke all on public.fr_shares from anon;
+-- réactions : sur une publication que je peux voir (pas la mienne), sans les comptes bloqués
+drop policy if exists "fr reactions lecture" on public.fr_reactions;
+create policy "fr reactions lecture" on public.fr_reactions for select to authenticated using (
+  exists (select 1 from public.fr_shares s where s.id = share_id) and not fr_priv.blocked((select auth.uid()), user_id));
+drop policy if exists "fr reactions donner" on public.fr_reactions;
+create policy "fr reactions donner" on public.fr_reactions for insert to authenticated with check (
+  user_id = (select auth.uid()) and exists (select 1 from public.fr_shares s where s.id = share_id and s.owner <> (select auth.uid())));
+drop policy if exists "fr reactions changer" on public.fr_reactions;
+create policy "fr reactions changer" on public.fr_reactions for update to authenticated using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()) and exists (select 1 from public.fr_shares s where s.id = share_id and s.owner <> (select auth.uid())));
+drop policy if exists "fr reactions retirer" on public.fr_reactions;
+create policy "fr reactions retirer" on public.fr_reactions for delete to authenticated using (user_id = (select auth.uid()));
+
+-- commentaires : sur une publication que je peux voir ; je retire les miens et ceux sous mes publications
+drop policy if exists "fr commentaires lecture" on public.fr_comments;
+create policy "fr commentaires lecture" on public.fr_comments for select to authenticated using (
+  exists (select 1 from public.fr_shares s where s.id = share_id) and not fr_priv.blocked((select auth.uid()), user_id));
+drop policy if exists "fr commentaires ecrire" on public.fr_comments;
+create policy "fr commentaires ecrire" on public.fr_comments for insert to authenticated with check (
+  user_id = (select auth.uid()) and exists (select 1 from public.fr_shares s where s.id = share_id));
+drop policy if exists "fr commentaires retirer" on public.fr_comments;
+create policy "fr commentaires retirer" on public.fr_comments for delete to authenticated using (
+  user_id = (select auth.uid()) or exists (select 1 from public.fr_shares s where s.id = share_id and s.owner = (select auth.uid())));
+
+drop policy if exists "fr reactions commentaires lecture" on public.fr_comment_reactions;
+create policy "fr reactions commentaires lecture" on public.fr_comment_reactions for select to authenticated using (
+  exists (select 1 from public.fr_comments c where c.id = comment_id) and not fr_priv.blocked((select auth.uid()), user_id));
+drop policy if exists "fr reactions commentaires donner" on public.fr_comment_reactions;
+create policy "fr reactions commentaires donner" on public.fr_comment_reactions for insert to authenticated with check (
+  user_id = (select auth.uid()) and exists (select 1 from public.fr_comments c where c.id = comment_id and c.user_id <> (select auth.uid())));
+drop policy if exists "fr reactions commentaires changer" on public.fr_comment_reactions;
+create policy "fr reactions commentaires changer" on public.fr_comment_reactions for update to authenticated using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()) and exists (select 1 from public.fr_comments c where c.id = comment_id and c.user_id <> (select auth.uid())));
+drop policy if exists "fr reactions commentaires retirer" on public.fr_comment_reactions;
+create policy "fr reactions commentaires retirer" on public.fr_comment_reactions for delete to authenticated using (user_id = (select auth.uid()));
+
+drop policy if exists "fr relances lecture" on public.fr_nudges;
+create policy "fr relances lecture" on public.fr_nudges for select to authenticated using (from_user = (select auth.uid()) or to_user = (select auth.uid()));
+drop policy if exists "fr relances vues" on public.fr_nudges;
+create policy "fr relances vues" on public.fr_nudges for update to authenticated using (to_user = (select auth.uid())) with check (to_user = (select auth.uid()));
+
+drop policy if exists "fr signalements" on public.fr_reports;
+create policy "fr signalements" on public.fr_reports for insert to authenticated with check (reporter = (select auth.uid()));
+drop policy if exists "fr signalements les miens" on public.fr_reports;
+create policy "fr signalements les miens" on public.fr_reports for select to authenticated using (reporter = (select auth.uid()));
+
+drop policy if exists "fr telephone le mien" on public.fr_phones;
+create policy "fr telephone le mien" on public.fr_phones for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "fr contacts les miens" on public.fr_contacts;
+create policy "fr contacts les miens" on public.fr_contacts for select to authenticated using (user_id = (select auth.uid()));
+
+drop policy if exists "fr notifs les miennes" on public.fr_notifs;
+create policy "fr notifs les miennes" on public.fr_notifs for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "fr notifs lues" on public.fr_notifs;
+create policy "fr notifs lues" on public.fr_notifs for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+drop policy if exists "fr notifs retirer" on public.fr_notifs;
+create policy "fr notifs retirer" on public.fr_notifs for delete to authenticated using (user_id = (select auth.uid()));
+
+drop policy if exists "fr abonnements les miens" on public.fr_push_subs;
+create policy "fr abonnements les miens" on public.fr_push_subs for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- Droits : rien pour les visiteurs non connectés ; le code d'invitation et les réglages ne se lisent que par fr_me.
+revoke all on public.fr_profiles, public.fr_links, public.fr_blocks, public.fr_shares, public.fr_reactions, public.fr_comments, public.fr_comment_reactions,
+  public.fr_nudges, public.fr_reports, public.fr_phones, public.fr_contacts, public.fr_notifs, public.fr_push_subs from anon, authenticated;
+grant select (user_id, pseudo, name, city, updated_at) on public.fr_profiles to authenticated;
+grant insert (pseudo, name, city, prefs), update (pseudo, name, city, prefs, updated_at), delete on public.fr_profiles to authenticated;
+grant select, delete on public.fr_links, public.fr_blocks to authenticated;
 grant select, insert, update, delete on public.fr_shares to authenticated;
+grant select, insert, delete on public.fr_reactions, public.fr_comment_reactions to authenticated;
+grant update (emoji, created_at) on public.fr_reactions, public.fr_comment_reactions to authenticated;
+grant select, delete on public.fr_comments to authenticated;
+grant insert (id, share_id, parent_id, body) on public.fr_comments to authenticated;
+grant select on public.fr_nudges to authenticated;
+grant update (seen) on public.fr_nudges to authenticated;
+grant select on public.fr_reports to authenticated;
+grant insert (target_user, share_id, comment_id, reason) on public.fr_reports to authenticated;
+grant select on public.fr_phones, public.fr_contacts to authenticated;
+grant select, delete on public.fr_notifs to authenticated;
+grant update (read) on public.fr_notifs to authenticated;
+grant select, insert, delete on public.fr_push_subs to authenticated;
 
--- Mon profil Amis (avec mon code d'invitation).
+-- ---------- Fonctions appelées par l'app ----------
+-- Mon profil Amis (avec mon code d'invitation et mes réglages).
 create or replace function public.fr_me() returns json
-language sql stable security definer set search_path = public as $$
-  select row_to_json(p) from (select user_id, pseudo, code, is_public from fr_profiles where user_id = auth.uid()) p;
+language sql stable security definer set search_path = '' as $$
+  select row_to_json(p) from (select user_id, pseudo, name, city, code, prefs from public.fr_profiles where user_id = auth.uid()) p;
 $$;
 
--- Ajouter un ami avec son code (ou le pseudo d'un profil public).
--- Profil public : amitié acceptée tout de suite. Profil privé : demande à accepter.
--- Si l'autre m'avait déjà envoyé une demande, elle est acceptée.
-create or replace function public.fr_add(p_code text) returns json
-language plpgsql security definer set search_path = public as $$
-declare t fr_profiles; st text; me uuid := auth.uid();
+-- Le pseudo est-il libre ? (vérifié aussi par l'index unique à l'enregistrement)
+create or replace function public.fr_pseudo_free(p_pseudo text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select lower(btrim(p_pseudo)) ~ '^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$'
+    and not exists (select 1 from public.fr_profiles p where lower(p.pseudo) = lower(btrim(p_pseudo)) and p.user_id <> auth.uid());
+$$;
+
+-- Demande d'ami vers un compte (commun à fr_add et fr_request). Si l'autre m'avait déjà demandé : amitié acceptée.
+create or replace function fr_priv.ask(t uuid) returns json
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); st text; ps text;
 begin
   if me is null then raise exception 'connexion requise'; end if;
-  if not exists (select 1 from fr_profiles where user_id = me) then raise exception 'crée d''abord ton profil Amis'; end if;
-  select * into t from fr_profiles where code = upper(btrim(p_code)) or (is_public and lower(pseudo) = lower(btrim(p_code))) limit 1;
-  if t.user_id is null then raise exception 'code ou pseudo introuvable'; end if;
-  if t.user_id = me then raise exception 'c''est ton propre code'; end if;
-  if exists (select 1 from fr_links where requester = t.user_id and target = me) then
-    update fr_links set status = 'accepted' where requester = t.user_id and target = me;
+  if not exists (select 1 from public.fr_profiles where user_id = me) then raise exception 'crée d''abord ton profil Amis'; end if;
+  select pseudo into ps from public.fr_profiles where user_id = t;
+  if ps is null or fr_priv.blocked(me, t) then raise exception 'introuvable'; end if;
+  if t = me then raise exception 'c''est toi'; end if;
+  if exists (select 1 from public.fr_links where requester = t and target = me) then
+    update public.fr_links set status = 'accepted' where requester = t and target = me and status = 'pending';
     st := 'accepted';
   else
-    st := case when t.is_public then 'accepted' else 'pending' end;
-    insert into fr_links (requester, target, status) values (me, t.user_id, st)
-      on conflict (requester, target) do update set status = case when excluded.status = 'accepted' then 'accepted' else fr_links.status end
-      returning status into st;
+    insert into public.fr_links (requester, target) values (me, t) on conflict (requester, target) do nothing;
+    select status into st from public.fr_links where requester = me and target = t;
   end if;
-  return json_build_object('user_id', t.user_id, 'pseudo', t.pseudo, 'status', st);
+  return json_build_object('user_id', t, 'pseudo', ps, 'status', st);
 end $$;
+-- par code d'invitation (lien ou QR code)
+create or replace function public.fr_add(p_code text) returns json
+language plpgsql security definer set search_path = '' as $$
+declare t uuid;
+begin
+  select user_id into t from public.fr_profiles where code = upper(btrim(p_code));
+  if t is null then raise exception 'code introuvable'; end if;
+  return fr_priv.ask(t);
+end $$;
+-- depuis la recherche ou les suggestions
+create or replace function public.fr_request(p_user uuid) returns json
+language sql security definer set search_path = '' as $$ select fr_priv.ask(p_user); $$;
 
 -- Répondre à une demande reçue.
 create or replace function public.fr_answer(p_from uuid, p_ok boolean) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = '' as $$
 begin
-  if p_ok then update fr_links set status = 'accepted' where requester = p_from and target = auth.uid();
-  else delete from fr_links where requester = p_from and target = auth.uid(); end if;
+  if p_ok then update public.fr_links set status = 'accepted' where requester = p_from and target = auth.uid() and status = 'pending';
+  else delete from public.fr_links where requester = p_from and target = auth.uid() and status = 'pending'; end if;
 end $$;
 
--- Désactiver Amis : retire mon profil, mes partages et mes liens.
+-- Recherche par pseudo ou par nom (3 caractères minimum, 10 résultats au plus) : jamais la liste de tous les comptes.
+create or replace function public.fr_search(p_q text)
+returns table (user_id uuid, pseudo text, name text, city text, mutual integer, status text)
+language plpgsql stable security definer set search_path = '' as $$
+declare q text := lower(btrim(ltrim(btrim(coalesce(p_q, '')), '@'))); me uuid := auth.uid();
+begin
+  if me is null or char_length(q) < 3 then return; end if;
+  return query
+    select p.user_id, p.pseudo, p.name, p.city, fr_priv.mutual(me, p.user_id), fr_priv.status(me, p.user_id)
+    from public.fr_profiles p
+    where p.user_id <> me and not fr_priv.blocked(me, p.user_id)
+      and (left(lower(p.pseudo), char_length(q)) = q or left(lower(coalesce(p.name, '')), char_length(q)) = q)
+    order by (lower(p.pseudo) = q) desc, fr_priv.mutual(me, p.user_id) desc, p.pseudo
+    limit 10;
+end $$;
+
+-- Suggestions : amis de mes amis (avec le nombre d'amis en commun), puis contacts (si les deux ont activé l'option).
+create or replace function public.fr_suggest()
+returns table (user_id uuid, pseudo text, name text, city text, mutual integer, why text)
+language plpgsql stable security definer set search_path = '' as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then return; end if;
+  return query
+  with mine as (select case when l.requester = me then l.target else l.requester end f from public.fr_links l where l.status = 'accepted' and (l.requester = me or l.target = me)),
+  fof as (select case when l.requester = m.f then l.target else l.requester end u from mine m join public.fr_links l on l.status = 'accepted' and (l.requester = m.f or l.target = m.f)
+          where not fr_priv.blocked(me, m.f)),
+  contact as (select ph.user_id u from public.fr_phones ph join public.fr_contacts c on c.h = ph.h and c.user_id = me
+              where exists (select 1 from public.fr_phones x where x.user_id = me)),
+  cand as (select u, 'friends' w from fof union select u, 'contact' from contact)
+  select p.user_id, p.pseudo, p.name, p.city, fr_priv.mutual(me, p.user_id), min(c.w)
+  from cand c join public.fr_profiles p on p.user_id = c.u
+  where c.u <> me and not fr_priv.blocked(me, c.u)
+    and not exists (select 1 from public.fr_links l where (l.requester = me and l.target = c.u) or (l.requester = c.u and l.target = me))
+  group by p.user_id, p.pseudo, p.name, p.city
+  order by min(c.w) = 'contact' desc, fr_priv.mutual(me, p.user_id) desc, p.pseudo
+  limit 15;
+end $$;
+
+-- Mes amis et mes demandes (envoyées, reçues), avec les amis en commun et la dernière séance publiée.
+create or replace function public.fr_friends()
+returns table (user_id uuid, pseudo text, name text, city text, status text, mutual integer, last_active timestamptz, since timestamptz)
+language sql stable security invoker set search_path = '' as $$
+  select p.user_id, p.pseudo, p.name, p.city,
+    case when l.status = 'accepted' then 'friends' when l.requester = auth.uid() then 'sent' else 'received' end,
+    fr_priv.mutual(auth.uid(), p.user_id),
+    (select max(s.created_at) from public.fr_shares s where s.owner = p.user_id and s.kind in ('workout', 'record')),
+    l.created_at
+  from public.fr_links l join public.fr_profiles p on p.user_id = case when l.requester = auth.uid() then l.target else l.requester end
+  where l.requester = auth.uid() or l.target = auth.uid();
+$$;
+
+-- Le fil : mes publications et celles de mes amis (règles de lecture appliquées), avec réactions et nombre de commentaires.
+create or replace function public.fr_feed(p_before timestamptz default null, p_limit integer default 30, p_owner uuid default null)
+returns table (id uuid, owner uuid, pseudo text, name text, kind text, section text, ref text, title text, summary text, payload jsonb, photo text,
+  created_at timestamptz, updated_at timestamptz, reactions jsonb, my_reaction text, comments integer)
+language sql stable security invoker set search_path = '' as $$
+  select s.id, s.owner, p.pseudo, p.name, s.kind, s.section, s.ref, s.title, s.summary, s.payload, s.photo, s.created_at, s.updated_at,
+    coalesce((select jsonb_object_agg(x.emoji, x.n) from (select r.emoji, count(*) n from public.fr_reactions r where r.share_id = s.id group by r.emoji) x), '{}'::jsonb),
+    (select r.emoji from public.fr_reactions r where r.share_id = s.id and r.user_id = auth.uid()),
+    (select count(*)::int from public.fr_comments c where c.share_id = s.id)
+  from public.fr_shares s left join public.fr_profiles p on p.user_id = s.owner
+  where (p_owner is null or s.owner = p_owner) and (p_before is null or s.created_at < p_before)
+  order by s.created_at desc
+  limit least(greatest(coalesce(p_limit, 30), 1), 100);
+$$;
+
+-- Les commentaires d'une publication (avec le nom des auteurs, même s'ils ne sont pas mes amis).
+create or replace function public.fr_thread(p_share uuid)
+returns table (id uuid, parent_id uuid, user_id uuid, pseudo text, name text, body text, created_at timestamptz, mine boolean, can_delete boolean, reactions jsonb, my_reaction text)
+language plpgsql stable security definer set search_path = '' as $$
+declare me uuid := auth.uid(); o uuid;
+begin
+  select s.owner into o from public.fr_shares s where s.id = p_share;
+  if me is null or o is null or not fr_priv.can_see(o) then raise exception 'introuvable'; end if;
+  return query
+    select c.id, c.parent_id, c.user_id, p.pseudo, p.name, c.body, c.created_at, c.user_id = me, (c.user_id = me or o = me),
+      coalesce((select jsonb_object_agg(x.emoji, x.n) from (select r.emoji, count(*) n from public.fr_comment_reactions r where r.comment_id = c.id and not fr_priv.blocked(me, r.user_id) group by r.emoji) x), '{}'::jsonb),
+      (select r.emoji from public.fr_comment_reactions r where r.comment_id = c.id and r.user_id = me)
+    from public.fr_comments c left join public.fr_profiles p on p.user_id = c.user_id
+    where c.share_id = p_share and not fr_priv.blocked(me, c.user_id)
+    order by c.created_at;
+end $$;
+
+-- Relancer un ami (« Flemme ») : ami, pas de séance publiée depuis 2 jours, une fois par jour, s'il ne les a pas coupées.
+create or replace function public.fr_nudge(p_to uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid();
+begin
+  if me is null or not fr_priv.friends(me, p_to) then raise exception 'introuvable'; end if;
+  if coalesce((select p.prefs ->> 'nudge' from public.fr_profiles p where p.user_id = p_to), 'true') = 'false' then raise exception 'relances coupées'; end if;
+  if exists (select 1 from public.fr_shares s where s.owner = p_to and s.kind in ('workout', 'record') and s.created_at > now() - interval '2 days') then
+    raise exception 'déjà entraîné récemment'; end if;
+  insert into public.fr_nudges (from_user, to_user) values (me, p_to);
+exception when unique_violation then raise exception 'déjà relancé aujourd''hui';
+end $$;
+
+-- Mes notifications (avec le nom de la personne et le titre de la publication).
+create or replace function public.fr_inbox(p_limit integer default 50)
+returns table (id uuid, kind text, actor uuid, pseudo text, name text, share_id uuid, title text, comment_id uuid, emoji text, read boolean, created_at timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select n.id, n.kind, n.actor, p.pseudo, p.name, n.share_id, s.title, n.comment_id, n.emoji, n.read, n.created_at
+  from public.fr_notifs n left join public.fr_profiles p on p.user_id = n.actor left join public.fr_shares s on s.id = n.share_id
+  where n.user_id = auth.uid() and not fr_priv.blocked(auth.uid(), n.actor)
+  order by n.created_at desc limit least(greatest(coalesce(p_limit, 50), 1), 100);
+$$;
+create or replace function public.fr_read() returns void
+language sql security definer set search_path = '' as $$
+  update public.fr_notifs set read = true where user_id = auth.uid() and not read;
+  update public.fr_nudges set seen = true where to_user = auth.uid() and not seen;
+$$;
+
+-- Bloquer : plus rien de visible dans les deux sens (amitié, demandes, réactions, commentaires, relances retirés).
+create or replace function public.fr_block(p_user uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid();
+begin
+  if me is null or p_user is null or p_user = me then raise exception 'impossible'; end if;
+  insert into public.fr_blocks (blocker, blocked) values (me, p_user) on conflict do nothing;
+  delete from public.fr_links where (requester = me and target = p_user) or (requester = p_user and target = me);
+  delete from public.fr_reactions r using public.fr_shares s where r.share_id = s.id and ((r.user_id = me and s.owner = p_user) or (r.user_id = p_user and s.owner = me));
+  delete from public.fr_comments c using public.fr_shares s where c.share_id = s.id and ((c.user_id = me and s.owner = p_user) or (c.user_id = p_user and s.owner = me));
+  delete from public.fr_nudges where (from_user = me and to_user = p_user) or (from_user = p_user and to_user = me);
+  delete from public.fr_notifs where (user_id = me and actor = p_user) or (user_id = p_user and actor = me);
+end $$;
+create or replace function public.fr_unblock(p_user uuid) returns void
+language sql security definer set search_path = '' as $$
+  delete from public.fr_blocks where blocker = auth.uid() and blocked = p_user;
+$$;
+create or replace function public.fr_blocked()
+returns table (user_id uuid, pseudo text, name text)
+language sql stable security definer set search_path = '' as $$
+  select k.blocked, p.pseudo, p.name from public.fr_blocks k left join public.fr_profiles p on p.user_id = k.blocked
+  where k.blocker = auth.uid() order by k.created_at desc;
+$$;
+
+-- Contacts : mon numéro et ceux de mon répertoire, déjà hachés sur l'appareil (SHA-256). Remplace tout à chaque fois.
+create or replace function public.fr_contacts_set(p_me text, p_hashes text[]) returns integer
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); n integer;
+begin
+  if me is null then raise exception 'connexion requise'; end if;
+  if coalesce(array_length(p_hashes, 1), 0) > 5000 then raise exception 'trop de contacts'; end if;
+  delete from public.fr_phones where user_id = me;
+  delete from public.fr_contacts where user_id = me;
+  if p_me is not null then insert into public.fr_phones (user_id, h) values (me, lower(p_me)); end if;
+  insert into public.fr_contacts (user_id, h) select distinct me, lower(x) from unnest(coalesce(p_hashes, '{}')) x on conflict do nothing;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+create or replace function public.fr_contacts_off() returns void
+language sql security definer set search_path = '' as $$
+  delete from public.fr_phones where user_id = auth.uid();
+  delete from public.fr_contacts where user_id = auth.uid();
+$$;
+
+-- Désactiver Amis : retire mon profil et tout ce que j'ai envoyé (les photos sont retirées par l'app avant).
 create or replace function public.fr_leave() returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid();
 begin
-  delete from fr_shares where owner = auth.uid();
-  delete from fr_links where requester = auth.uid() or target = auth.uid();
-  delete from fr_profiles where user_id = auth.uid();
+  if me is null then return; end if;
+  delete from public.fr_comment_reactions where user_id = me;
+  delete from public.fr_reactions where user_id = me;
+  delete from public.fr_comments where user_id = me;
+  delete from public.fr_shares where owner = me;
+  delete from public.fr_links where requester = me or target = me;
+  delete from public.fr_nudges where from_user = me or to_user = me;
+  delete from public.fr_notifs where user_id = me or actor = me;
+  delete from public.fr_phones where user_id = me;
+  delete from public.fr_contacts where user_id = me;
+  delete from public.fr_push_subs where user_id = me;
+  delete from public.fr_profiles where user_id = me;
 end $$;
 
-revoke all on function public.fr_me(), public.fr_add(text), public.fr_answer(uuid, boolean), public.fr_leave(), public.fr_is_friend(uuid, uuid), public.fr_can_see(uuid) from public, anon;
-grant execute on function public.fr_me(), public.fr_add(text), public.fr_answer(uuid, boolean), public.fr_leave(), public.fr_is_friend(uuid, uuid), public.fr_can_see(uuid) to authenticated;
+-- Lot 1 : anciennes fonctions d'aide exposées, remplacées par fr_priv (sans effet si le lot 1 n'a jamais été exécuté).
+drop function if exists public.fr_can_see(uuid);
+drop function if exists public.fr_is_friend(uuid, uuid);
+
+revoke all on all functions in schema fr_priv from public, anon;
+grant execute on all functions in schema fr_priv to authenticated;
+revoke all on function public.fr_me(), public.fr_pseudo_free(text), public.fr_add(text), public.fr_request(uuid), public.fr_answer(uuid, boolean),
+  public.fr_search(text), public.fr_suggest(), public.fr_friends(), public.fr_feed(timestamptz, integer, uuid), public.fr_thread(uuid), public.fr_nudge(uuid),
+  public.fr_inbox(integer), public.fr_read(), public.fr_block(uuid), public.fr_unblock(uuid), public.fr_blocked(), public.fr_contacts_set(text, text[]),
+  public.fr_contacts_off(), public.fr_leave() from public, anon;
+grant execute on function public.fr_me(), public.fr_pseudo_free(text), public.fr_add(text), public.fr_request(uuid), public.fr_answer(uuid, boolean),
+  public.fr_search(text), public.fr_suggest(), public.fr_friends(), public.fr_feed(timestamptz, integer, uuid), public.fr_thread(uuid), public.fr_nudge(uuid),
+  public.fr_inbox(integer), public.fr_read(), public.fr_block(uuid), public.fr_unblock(uuid), public.fr_blocked(), public.fr_contacts_set(text, text[]),
+  public.fr_contacts_off(), public.fr_leave() to authenticated;
+
+-- ---------- Photos des séances (Supabase Storage, dossier privé) ----------
+-- Chaque photo est rangée dans <mon id>/<id de la publication>.jpg (JPEG compressé sur l'appareil, 1 Mo au plus).
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('fr-photos', 'fr-photos', false, 1048576, array['image/jpeg']) on conflict (id) do nothing;
+drop policy if exists "fr photos lecture" on storage.objects;
+create policy "fr photos lecture" on storage.objects for select to authenticated using (
+  bucket_id = 'fr-photos' and fr_priv.can_see(((storage.foldername(name))[1])::uuid));
+drop policy if exists "fr photos envoyer" on storage.objects;
+create policy "fr photos envoyer" on storage.objects for insert to authenticated with check (
+  bucket_id = 'fr-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+drop policy if exists "fr photos remplacer" on storage.objects;
+create policy "fr photos remplacer" on storage.objects for update to authenticated using (
+  bucket_id = 'fr-photos' and (storage.foldername(name))[1] = (select auth.uid())::text) with check (
+  bucket_id = 'fr-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+drop policy if exists "fr photos retirer" on storage.objects;
+create policy "fr photos retirer" on storage.objects for delete to authenticated using (
+  bucket_id = 'fr-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
