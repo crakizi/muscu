@@ -72,7 +72,9 @@ function homeNextSession() {
   const min = durs.length ? Math.max(5, Math.round(durs.reduce((a, b) => a + b, 0) / durs.length / 3e5) * 5) : null;
   return { name, ex: P[name].ex.length, min };
 }
-function homePlanned(k) {
+// « quelque chose est prévu dans la semaine » (semaine type, jour choisi, jours fixes, habitudes) : sinon, au premier lancement,
+// l'Accueil propose la prochaine séance plutôt que « Repos »
+function homeAnyPlan(k) {
   try {
     const p = profile(); if (Array.isArray(p.weekPlan) && p.weekPlan.some(Boolean)) return true;
     if (day(k).dayType) return true;
@@ -90,7 +92,7 @@ function homeSession(k) {
   if (tw) { const n = (tw.ex || []).filter(e => workSets(e).length).length; return { kind: "fait", title: `Séance faite ✓ · ${tw.name}`, sub: `${n} exercice${n > 1 ? "s" : ""}${tw.end > tw.start ? ` · ${fmtDurH(sxDurMs(tw, tw.end))}` : ""}` }; }
   const nx = homeNextSession(); let type = "muscu";
   try { type = dayTypeInfo(k).type; } catch (e) {}
-  if (type === "repos" && !homePlanned(k)) type = "muscu"; // premier lancement, rien de prévu : on propose la prochaine séance
+  if (type === "repos" && !homeAnyPlan(k)) type = "muscu"; // premier lancement, rien de prévu : on propose la prochaine séance
   if (type !== "muscu") { // jour de repos (ou de sport, de cardio) prévu : jamais une ligne vide
     let j = 1; for (; j <= 7; j++) { let t2 = "repos"; try { t2 = dayTypeInfo(addDays(k, j)).type; } catch (e) {} if (t2 === "muscu") break; }
     const when = j > 7 ? "" : j === 1 ? "demain" : JOURS_LONG[parseKey(addDays(k, j)).getDay()];
@@ -99,6 +101,44 @@ function homeSession(k) {
   }
   if (!nx) return { kind: "vide", title: "Séance", sub: "Ton programme n'a pas encore d'exercice", btn: "Ouvrir" };
   return { kind: "next", title: `Séance · ${nx.name}`, sub: [`${nx.ex} exercice${nx.ex > 1 ? "s" : ""}`, nx.min ? `~${nx.min} min` : ""].filter(Boolean).join(" · "), btn: "Commencer", start: nx.name };
+}
+// ---------- Accueil « C revue » (04/12, maquette validée par Vuthy) : la semaine en haut ----------
+// États d'un jour : « done » (séance terminée), « sport » (activité notée : sport ou cardio), « miss » (jour passé prévu en muscu, rien
+// fait), « » (repos, jours à venir : pas d'état « prévu »). Jamais de jour raté avant la 1re séance terminée (nouvel utilisateur,
+// semaine type qu'on vient de régler), ni avant l'activation d'un programme à jours fixes. Lit plannedType et le choix manuel du
+// journal, pas dayTypeInfo (que Nutrition fait passer un jour raté en « repos » : la pastille grise ne doit pas en dépendre).
+const JOUR_L = ["L", "M", "M", "J", "V", "S", "D"];
+// séances terminées par jour (la plus récente d'abord) et date de la 1re séance terminée
+function homeIdx() {
+  const by = {}; let floor = null;
+  workouts().forEach(w => { if (w.live || !w.start) return; const k = dateKey(new Date(w.start)); (by[k] = by[k] || []).push(w._id); floor = k; });
+  return { by, floor };
+}
+function homeFloor() { return homeIdx().floor; }
+// jour prévu en muscu : le type choisi à la main dans le journal, sinon la semaine type (ou les habitudes, ou les jours fixes)
+function homePlanned(k) {
+  const d = day(k); if (d.dayType && typeof DAY_TYPES !== "undefined" && DAY_TYPES[d.dayType]) return d.dayType === "muscu";
+  try { return plannedType(k) === "muscu"; } catch (e) { return false; }
+}
+function homeDayState(k, I) {
+  I = I || homeIdx();
+  if ((I.by[k] || []).length) return "done";
+  try { if (actType(day(k))) return "sport"; } catch (e) {}
+  if (k >= todayKey() || !I.floor || k < I.floor) return "";
+  try { if (progFixedOn(progAdv())) { const R = progRec(progActiveId()); if (R && R.actAt && k < R.actAt) return ""; } } catch (e) {}
+  return homePlanned(k) ? "miss" : "";
+}
+function homeWeek(k = todayKey()) {
+  const I = homeIdx(), m = weekKey(parseKey(k)), t = todayKey();
+  return JOUR_L.map((l, i) => { const x = addDays(m, i); return { k: x, n: parseKey(x).getDate(), l, state: homeDayState(x, I), today: x === t, wids: I.by[x] || [] }; });
+}
+// séances prévues cette semaine : jours du programme actif (hors jours fixes), sinon les jours prévus en muscu ; un jour raté reste
+// dans le total (« 2 / 4 » colle aux pastilles grises) ; jamais moins que les séances faites
+function homePlanCount(k = todayKey()) {
+  const m = weekKey(parseKey(k)), I = homeIdx(); let plan = 0, done = 0;
+  for (let i = 0; i < 7; i++) { const x = addDays(m, i); if (homePlanned(x)) plan++; done += (I.by[x] || []).length; }
+  try { const R = progRec(progActiveId()); if (R && R.days && !progFixedOn(progAdv())) plan = R.days; } catch (e) {}
+  return Math.max(plan, done);
 }
 // aliments à finir vite (même règle que le frigo : 3 jours ou moins), le plus urgent d'abord
 function homeFinish() {
@@ -115,9 +155,7 @@ function homeNums(k) {
   const last = now == null ? null : { t: now }, ws = { length: w30 == null ? 0 : 30 };
   const dw7 = now != null && w7 != null ? now - w7 : 0, dw30 = now != null && w30 != null ? now - w30 : null;
   const wk = weekKey(parseKey(k)), mine = workouts().filter(w => !w.live && dateKey(new Date(w.start)) >= wk && dateKey(new Date(w.start)) <= k);
-  let plan = 0; for (let i = 0; i < 7; i++) { try { if (dayTypeInfo(addDays(wk, i)).type === "muscu") plan++; } catch (e) {} }
-  try { const R = progRec(progActiveId()); if (R && R.days && !progFixedOn(progAdv())) plan = R.days; } catch (e) {} // programme actif : ses jours par semaine
-  plan = Math.max(plan, mine.length);
+  const plan = homePlanCount(k);
   let rec = 0; try { const R = workoutRecords(); mine.forEach(w => { rec += R[w._id] || 0; }); } catch (e) {}
   return [
     { k: "poids", l: "Poids", v: last ? r1_(last.t) : null, arrow: !last ? "" : dw7 > 0.2 ? "↗" : dw7 < -0.2 ? "↘" : "→", sub: dw30 == null || ws.length < 8 ? "" : `${dw30 > 0 ? "+" : dw30 < 0 ? "−" : ""}${fmtKg(Math.abs(r1_(dw30)))} kg / 30 j`, sub2: "corps" },
