@@ -422,7 +422,9 @@ html[data-ds][data-ds-style=c].dark,html[data-ds][data-ds-style=c].dark [data-u]
   --action-soft:color-mix(in srgb,var(--u-accent-dk) 22%,var(--d-card));--on-action-soft:var(--u-accent-dk);
   --title:var(--u-accent-dk);
 }
-/* La carte principale (.ds-hero, posée par theme.js) devient profonde en style C */
+/* La carte principale (.ds-hero, posée par theme.js) devient profonde en style C ; .ds-now : posée un instant par theme.js
+   pour qu'elle le soit dès l'affichage, sans passer du blanc au foncé (04/12) */
+.ds-now,.ds-now *{transition:none!important}
 html[data-ds][data-ds-style=c] .ds-hero{
   --surface-card:var(--u-hero);--card:var(--u-hero);
   --txt:#fff;--mut:color-mix(in srgb,#fff 84%,var(--u-hero));
@@ -616,6 +618,9 @@ html.dark{--vol-hi:var(--slate-50,#EDF0F6);--vol-mid:#768AAA;--vol-lo:#2B3346}
 .pgbody.big .pgfig{max-width:300px;margin:auto;cursor:default}
 .pgside{flex:none;display:flex;flex-direction:column;gap:8px}.pgleg{display:flex;flex-direction:column;gap:5px}.pgleg span{display:flex;align-items:center;gap:6px}
 .pgsq{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}.pgsq.lo{box-shadow:inset 0 0 0 1px var(--line)}
+/* légende du corps sur la carte foncée (04/12) : un contour clair, sinon « beaucoup » se confond avec le fond bleu ardoise */
+.ds-hero .pgsq,.ds-hero .pgsq.lo{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#fff 80%,transparent)}
+html.dark .ds-hero .pglink{color:color-mix(in srgb,var(--u-accent-dk) 80%,#fff)} /* sombre : « Tous les records › » lisible (≥ 4,5:1) */
 .pgspark{width:72px;height:26px;flex:none}.pgchev{flex:none}
 .pglink{display:inline-block;margin-top:4px;padding-left:0}.pgq{width:100%;margin:0 0 10px}#pgList .pgrow:first-child{border-top:0}
 /* records (bloc 3, maquette corrigée du 03/12 au soir) : le nom, son type en clair dessous en gris (« charge max · 18 nov. »),
@@ -752,7 +757,7 @@ html.in-phone body:has(#sheet .sheet-bg) .restbar{top:56px;bottom:auto}
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1796338441";
+const BUILD_VERSION = "1796345792";
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -6634,10 +6639,15 @@ function dsAfter() {
   const app = document.getElementById("app"); let hero = null;
   if (S.tab === "home" || S.tab === "explore" || S.tab === "amis" || S.tab === "progs") hero = null; // ces écrans ont leurs propres cartes profondes
   else if (S.tab === "today") hero = app.querySelector(".ring")?.closest(".card");
-  else if (S.tab === "progress") hero = app.querySelector("canvas")?.closest(".card");
+  // Progrès (choix de Vuthy du 04/12, après la publication du bloc 3 où la carte foncée avait disparu) : « Records récents » sur
+  // Exercices ; la carte du graphique sur Corps et Mes exercices (comme avant) ; la 1re carte sur les autres sous-écrans
+  // (« Cette semaine », « Records ») ; rien sur Séances. Règle : la couleur du design ne disparaît jamais d'un écran.
+  else if (S.tab === "progress") hero = app.querySelector(".pgrec") || app.querySelector("canvas")?.closest(".card") || (app.querySelector(".pghd") ? app.querySelector(".card") : null);
   else if (S.tab === "workout") hero = app.querySelector(".set,.exhead")?.closest(".card") || app.querySelector(".card");
   else hero = app.querySelector(".card");
-  if (hero) hero.classList.add("ds-hero");
+  // sans animation (04/12) : sur Progrès, drawCharts a déjà lu les styles de la page avant ce point, la carte passait donc du
+  // blanc au foncé en 0,2 s à chaque affichage (texte déjà blanc : illisible pendant ce temps) ; .ds-now coupe les transitions
+  if (hero) { hero.classList.add("ds-now", "ds-hero"); void hero.offsetHeight; hero.classList.remove("ds-now"); }
   dsCharts();
 }
 // Couleurs des graphiques (lues par drawCharts dans ui.js) : jetons Progression, lisibles sur la carte foncée.
