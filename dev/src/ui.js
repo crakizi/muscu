@@ -425,7 +425,7 @@ function viewProgress() {
   const cal = tab === "seances" && workouts().some(w => !w.live) ? `<button class="icobtn" data-act="progCal" aria-label="${S.progCal ? "Voir la liste des séances" : "Voir le calendrier du mois"}" title="${S.progCal ? "Liste" : "Calendrier"}">${S.progCal ? ICON_LIST : ICON_CAL}</button>` : "";
   const head = `${statusBanner()}<div class="row between"><h1>Progrès</h1>${cal}</div>
     <div class="segtabs" role="tablist">${PROG_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-act="progTab" data-v="${k}">${l}</button>`).join("")}</div>`;
-  if (tab === "seances") return head + (S.progCal ? sessionsCalHTML() : sessionsListHTML());
+  if (tab === "seances") return head + (typeof pastBtnHTML === "function" ? pastBtnHTML() : "") + (S.progCal ? sessionsCalHTML() : sessionsListHTML()); // « ＋ Noter une séance passée » (progres.js, 04/12)
   if (tab === "corps") return `${head}
     ${bilanCardHTML()}
     <div class="card"><h2>Poids</h2>${typeof weightLineHTML === "function" ? weightLineHTML() : ""}<canvas id="chW" height="180"></canvas><p class="xs mut">Points = pesées · ligne = tendance lissée (moins sensible à l'eau et au sel).</p></div>

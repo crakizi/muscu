@@ -94,11 +94,57 @@ function progNext() {
     if (f.today && doneToday) { const g = prFixed(A.fdays, names, (wd + 1) % 7); f = { today: null, next: g.next, inDays: g.inDays == null ? null : g.inDays + 1 }; } // séance du jour déjà faite
     if (!f.next) name = prNext(names, lastName);
     else { name = f.next; if (!f.today) rest = f.inDays; }
-  } else name = prNext(names, lastName);
-  const ws = workouts().filter(w => !w.live && w.name === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
-  const min = ws.length ? Math.max(5, Math.round(ws.reduce((a, b) => a + b, 0) / ws.length / 3e5) * 5) : progEstMin(S_[name]);
-  return { name, ex: S_[name].ex.length, min, rest };
+  } else { name = prNext(names, lastName); progSkips().forEach(s => { if (progSesName(R_, s.name) === name) name = prNext(names, name); }); } // « Passer » (Accueil)
+  return { name, ex: S_[name].ex.length, min: progSesMin(name), rest };
 }
+// durée habituelle d'une séance (min) : la moyenne de tes 5 dernières (sans les pauses), sinon l'estimation du modèle ; null si inconnue
+function progSesMin(name) {
+  const ws = workouts().filter(w => !w.live && w.name === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
+  const t = progCur()[name] || program()[name];
+  return ws.length ? Math.max(5, Math.round(ws.reduce((a, b) => a + b, 0) / ws.length / 3e5) * 5) : t && (t.ex || []).length ? progEstMin(t) : null;
+}
+// « Passer » (séance ratée de l'Accueil, 04/12, spec accueil-c-revue §7) : doc.skips = [{ prog, name, at }] dans le document program.
+// Un « Passer » reste en vigueur tant qu'aucune séance de ce programme n'est commencée après lui (la date de début, comme l'ordre de
+// progNext : une séance plus ancienne notée après coup ne l'annule pas) ; mode « dans l'ordre » seulement ; « ma version » garde ceux
+// de l'original (alias) ; changer de programme ou passer en jours fixes les efface. Anciennes données (sans skips, ou abîmées) : rien.
+function progSkips() {
+  const d = progDocR(), L = Array.isArray(d.skips) ? d.skips : []; if (!L.length || progFixedOn(progAdv())) return [];
+  const id = progActiveId(), R = (d.progs || {})[id], ids = [id].concat((R && R.alias) || []), names = Object.keys(progCur());
+  const last = workouts().filter(w => !w.live && names.includes(progSesName(R, w.name))).reduce((t, w) => Math.max(t, w.start || 0), 0);
+  return L.filter(x => x && ids.includes(x.prog) && typeof x.name === "string" && +x.at > last).sort((a, b) => a.at - b.at);
+}
+// écrire le document program seulement avec la dernière version : pas pendant une synchro, ni avant la 1re synchro de ce lancement
+// (sinon la copie de cet appareil écraserait un programme modifié ailleurs, la copie locale gagne à l'envoi)
+// écrire le programme (« Passer », « Annuler ») : refusé seulement pendant la 1re synchro du lancement, en ligne (sinon la copie de cet appareil,
+// qui gagne à l'envoi, écraserait un programme modifié ailleurs) ; hors ligne ou synchro en échec : on écrit, comme « Modifier » (relecture 2,
+// 05/12 : salle en sous-sol) ; pendant une synchro suivante : on écrit et le programme repart à la fin (l'envoi en cours effacerait sa marque).
+// Seulement là où la synchro a une 1re fois (lastSync : app en ligne) ; la version claude.ai n'en a pas.
+function progSyncOk() {
+  if (typeof Store === "undefined") return true;
+  const off = (typeof navigator !== "undefined" && navigator.onLine === false) || !!Store.syncErr;
+  if (Store.mode === "cloud" && "lastSync" in Store && !Store.lastSync && !off) { toast("Synchro en cours, réessaie dans un instant"); return false; }
+  if (Store.syncing) progResyncLater();
+  return true;
+}
+function progResyncLater() {
+  if (progResyncLater.t) return;
+  progResyncLater.t = setInterval(() => { if (Store.syncing) return; clearInterval(progResyncLater.t); progResyncLater.t = null; const d = Store.get("program"); if (d) Store.set("program", d); }, 300);
+}
+// passe la prochaine séance → { name: séance passée, next: nouvelle prochaine } ; null si rien à passer (séance en cours, jours fixes, une seule séance)
+function progSkipNext() {
+  if (liveWorkout() || progFixedOn(progAdv())) return null;
+  const S_ = progCur(), nx = progNext(); if (!nx || Object.keys(S_).filter(n => (S_[n].ex || []).length).length < 2) return null;
+  if (!progSyncOk()) return null; const keep = progSkips(), id = progActiveId();
+  progWrite(doc => { doc.skips = keep.concat([{ prog: id, name: nx.name, at: Date.now() }]); });
+  const n2 = progNext(); return { name: nx.name, next: n2 ? n2.name : null };
+}
+// annule le dernier « Passer » encore en vigueur → true / false (rien d'écrit pendant une séance en cours)
+function progUnskip() {
+  if (liveWorkout()) return false; const L = progSkips(); if (!L.length || !progSyncOk()) return false;
+  progWrite(doc => { doc.skips = L.slice(0, -1); }); return true;
+}
+// le dernier « Passer » encore en vigueur → { name, at } (ms) ou null
+function progSkipInfo() { const L = progSkips(), x = L[L.length - 1]; return x ? { name: progSesName((progDocR().progs || {})[progActiveId()], x.name), at: +x.at } : null; }
 // résumé pour l'onglet Séance (web et app iPhone, par le pont)
 function progInfo() {
   const id = progActiveId(), R = progRec(id) || progMineVirtual(), S_ = progCur(), nx = progNext(), wk = progWeekNow();
@@ -130,7 +176,7 @@ function progActivate(id) {
   const before = (progRec(progActiveId()) || {}).name;
   progWrite(doc => {
     const R = doc.progs[id]; if (!R || doc.active === id) { if (R) R.removed = false; return; }
-    progStash(doc); doc.templates = progClean(clone(R.sessions || {}), doc.banned || []); doc.only = true; doc.active = id; R.actAt = todayKey(); R.removed = false;
+    progStash(doc); doc.templates = progClean(clone(R.sessions || {}), doc.banned || []); doc.only = true; doc.active = id; R.actAt = todayKey(); R.removed = false; delete doc.skips; /* « Passer » : seulement pour le programme où on l'a fait */
   });
   const now = (progRec(id) || {}).name;
   if (before && before !== now) toast(`Remplace ${before} dans Séance · ta progression est gardée`);
@@ -187,6 +233,7 @@ function progSaveEdit(D) {
     if (fromCat) { R.from = catId; R.src = "perso"; delete R.cat; }
     if ((D.adv.wave === "prog" || D.adv.deload) && !R.actAt) R.actAt = todayKey(); // « Progressif » et décharge comptent les semaines à partir d'ici
     if (id === (doc.active || "mine")) { doc.templates = clone(sessions); doc.only = true; } else R.sessions = clone(sessions);
+    if (progFixedOn(R.adv) && id === (doc.active || "mine")) delete doc.skips; // jours fixes : plus de « Passer » (ils ne reviennent pas ensuite)
     return id;
   });
 }

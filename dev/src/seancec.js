@@ -28,7 +28,7 @@ function autoCloseCheck() {
   const end = w.paused ? Math.min(last, w.paused) : last; // en pause : arrêtée au début de la pause (la pause reste enlevée)
   updW(o => { o.live = false; o.end = end; o.auto = Date.now(); o.autoEx = clone(o.ex || []); // la séance telle quelle, pour « Annuler »
     (o.pauses || []).forEach(p => { if (!p.b) p.b = Math.max(p.a, end); }); delete o.paused;
-    o.ex = (o.ex || []).filter(e => (e.sets || []).length); o.ex.forEach(e => { delete e.hidden; }); });
+    o.ex = (o.ex || []).filter(e => (e.sets || []).length); o.ex.forEach(e => { delete e.hidden; }); sxSettle(o); /* séance d'un jour passé : fin ce jour-là */ });
   if (typeof restStop === "function") restStop(); return true;
 }
 const autoClosedW = () => workouts().find(w => !w.live && w.auto && !w.autoSeen && Date.now() - w.auto < 48 * 36e5) || null;
@@ -82,6 +82,9 @@ function uncheckedInfo() {
     if (r && r.ss) { S._ssKept = true; const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; doc.templates[w.name] = Object.assign({}, program()[w.name], { ss: r.ss }); Store.set("program", doc); }
     return fl0.call(this, keep);
   };
+  // séance d'un jour passé terminée (web et iPhone : act('finish') et finishLive passent par ici) : sa fin revient ce jour-là (sxSettle)
+  const fw0 = ACT.finishW; ACT.finishW = function () { const w0 = liveWorkout(), id = w0 && w0._id; const r = fw0.apply(this, arguments);
+    const o = id ? Store.get(id) : null; if (o && !o.live && o.past) { const c = clone(o); if (sxSettle(c)) Store.set(id, c); } return r; };
   // commencer une séance : ses supersets et les séries à rattraper (une seule fois)
   const sw0 = ACT.startW;
   ACT.startW = function (el) {

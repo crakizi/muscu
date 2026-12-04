@@ -312,8 +312,35 @@ function progSubHTML(sub) {
   }
   return "";
 }
+// ---------- « ＋ Noter une séance passée » (Progrès › Séances, 04/12, spec accueil-c-revue §7) ----------
+// Une séance oubliée se note après coup : choisir le jour (aujourd'hui ou avant) et la séance → elle s'ouvre à cette date (même règle que
+// le champ « Date » de la séance, sxMoveDay) ; sa durée part de la durée habituelle de cette séance (« Corriger la durée » si besoin).
+const pastBtnHTML = () => `<button class="sec pgpast" data-act="pastOpen">＋ Noter une séance passée</button>`;
+function pastSheet() {
+  const tk = todayKey(), close = `<button class="ghost" style="width:100%;margin-top:8px" data-act="closeSheet">Annuler</button>`;
+  if (liveWorkout()) return `<h2>Noter une séance passée</h2><p class="sm">Termine d'abord ta séance en cours.</p>${close}`;
+  const nx = typeof progNext === "function" ? (progNext() || {}).name : null, names = Object.keys(program());
+  return `<h2>Noter une séance passée</h2>
+    <label for="pastDay">Jour</label><input type="date" id="pastDay" value="${S.pastDay && S.pastDay <= tk ? S.pastDay : addDays(tk, -1)}" max="${tk}" style="width:auto;padding:8px 10px">
+    <label style="margin-top:14px">Séance</label>
+    <div class="pastl">${names.map(n => `<button class="sec" data-act="pastGo" data-v="${esc(n)}"><span>${esc(n)}</span>${n === nx ? `<span class="xs pastnx">prochaine</span>` : ""}</button>`).join("")}</div>${close}`;
+}
+function pastGo(n, k) {
+  const tk = todayKey();
+  if (liveWorkout()) { toast("Termine d'abord ta séance en cours"); return false; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(k || "") || k > tk || k < "1970") { toast("Choisis aujourd'hui ou un jour passé"); return false; }
+  if (!program()[n]) { toast("Cette séance n'existe plus"); return false; }
+  if (S.sheet) closeSheet(); ACT.startW({ dataset: { v: n } }); if (!liveWorkout()) return false;
+  // durée de départ = la durée habituelle, aussi pour aujourd'hui (séance oubliée ce matin) ; un jour passé ne prend pas les séries à
+  // rattraper (la vraie séance suivante les garde : relecture)
+  const min = typeof progSesMin === "function" ? progSesMin(n) : null;
+  updW(o => { if (k !== tk) { sxMoveDay(o, k, Date.now()); delete o.extra; } if (min) { o.cut = (o.cut || 0) - min * 60000; o.askOff = Math.max(o.askOff || 0, Date.now()); } });
+  ACT.tab({ dataset: { v: "workout" } }); return true;
+}
 // ---------- actions ----------
 Object.assign(ACT, {
+  pastOpen: () => { S.pastDay = null; openSheet(pastSheet); },
+  pastGo: el => { const inp = document.getElementById("pastDay"); pastGo(el.dataset.v, inp ? inp.value : todayKey()); },
   pgSub: el => { S.progSub = el.dataset.v; S.pgQ = ""; S.recTab = "moi"; S.pgOld = false; render(); window.scrollTo(0, 0); },
   recTab: el => { S.recTab = el.dataset.v; render(); },
   pgRankBy: el => { S.pgRankBy = el.dataset.v; render(); }, // classement entre amis : Charge max | 1RM estimé
@@ -332,3 +359,6 @@ document.addEventListener("input", ev => {
   const el = ev.target; if (!el || !el.dataset || el.dataset.input !== "pgQ") return;
   S.pgQ = el.value; const box = document.getElementById("pgList"); if (box) box.innerHTML = progExListHTML();
 });
+// « Noter une séance passée » : le jour choisi est gardé (un rendu de l'écran pendant le choix ne le remet pas à « hier »)
+document.addEventListener("change", ev => { const el = ev.target; if (el && el.id === "pastDay") S.pastDay = el.value; });
+document.addEventListener("input", ev => { const el = ev.target; if (el && el.id === "pastDay") S.pastDay = el.value; });

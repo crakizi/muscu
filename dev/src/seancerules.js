@@ -6,6 +6,24 @@ const sxLastSet = w => { let t = 0; (w.ex || []).forEach(e => (e.sets || []).for
 function sxPausedMs(w, now) { return (w.pauses || []).reduce((t, p) => t + Math.max(0, Math.min(p.b || now, now) - p.a), 0); }
 // durée réelle : de début à fin (ou maintenant), moins les pauses et la correction
 function sxDurMs(w, now) { const end = w.end || now; return Math.max(0, end - w.start - sxPausedMs(w, end) - (w.cut || 0)); }
+// changer le jour d'une séance en cours (champ « Date », « Noter une séance passée », 04/12) : seul le début change de jour (même heure,
+// jamais après maintenant) ; les séries gardent leur vraie heure ; la durée ne bouge pas (cut compense) ; la fermeture à 5 h compte depuis
+// maintenant (touch) et pas de « Pause depuis 2 j » (askOff) tant qu'aucune série n'est notée. Avant : durée + 48 h pour 2 jours plus tôt.
+function sxMoveDay(o, k, now) {
+  const [y, m, d] = String(k || "").split("-").map(Number); if (!(y >= 1970) || !m || !d || !o || !o.start) return 0;
+  const t = new Date(o.start), n = Math.min(now, new Date(y, m - 1, d, t.getHours(), t.getMinutes(), t.getSeconds(), t.getMilliseconds()).getTime()), delta = n - o.start;
+  if (!delta) return 0;
+  o.start = n; o.cut = (o.cut || 0) - delta; o.touch = Math.max(o.touch || 0, now);
+  if (sxActAsk(o) === o.start) o.askOff = Math.max(o.askOff || 0, now);
+  if (new Date(n).toDateString() !== new Date(now).toDateString()) o.past = true; else delete o.past; // séance d'un jour passé (sxSettle à la fin)
+  return delta;
+}
+// séance d'un jour passé qui se termine (« Terminer », fermeture à 5 h) : sa fin revient ce jour-là (début + durée), car la récupération
+// des muscles et la décharge lisent l'heure de fin ; les pauses (prises maintenant) et la correction sont comprises dans la durée
+function sxSettle(o) {
+  if (!o || !o.past || !o.end) return false;
+  const D = sxDurMs(o, o.end); o.end = Math.min(o.end, o.start + D); delete o.cut; delete o.pauses; delete o.paused; return true;
+}
 // dernière activité : début, dernière série, fin de la dernière pause ou réouverture (« Annuler » après une fermeture automatique)
 function sxLastAct(w) { return Math.max(w.start || 0, sxLastSet(w), w.touch || 0, ...(w.pauses || []).map(p => p.b || 0)); }
 // pour la proposition de pause : seulement les séries et les reprises (une note ou une modification ne rouvre pas le même trou)
