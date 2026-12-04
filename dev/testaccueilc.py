@@ -6,6 +6,7 @@ import asyncio, json, os, subprocess, time
 D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8832")); SH = f"{D}/shots/accueil/"; os.makedirs(SH, exist_ok=True)
 CHROME = os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None)
 RES = {"ok": 0, "bad": []}
+def dd(v): return v if isinstance(v, dict) else {}
 def check(name, cond, info=""):
   print(("OK   " if cond else "FAIL ") + name + (f"  ({info})" if info != "" else ""))
   if cond: RES["ok"] += 1
@@ -78,6 +79,77 @@ async def main():
       check("prévues : 4 jours muscu, mercredi raté → 4", await J("homePlanCount()") == 4 and await J(f"homeDayState('{WED}')") == "miss", [await J("homePlanCount()"), await J(f"homeDayState('{WED}')")])
       await A(f"T_w('{TUE}'); T_w('{THU}'); T_w('{FRI}', 8); T_w('{FRI}', 10)")
       check("prévues : jamais moins que les faites (5 faites)", await J("homePlanCount()") == 5, await J("homePlanCount()"))
+
+      # ===== Task 2 : « Ta semaine », « Records de la semaine », ligne « pas faite » =====
+      # poids moyen : lundi → aujourd'hui, comparé à toute la semaine d'avant (gris neutre à l'écran)
+      await A(f"T_reset(); T_d('{MON}', {{ weight: 80.0 }}); T_d('{WED}', {{ weight: 80.4 }}); T_d(addDays('{MON}', -3), {{ weight: 80.6 }})")
+      hw = await J("homeWeight()")
+      check("poids moyen : 80,0 et 80,4 → 80,2 ; semaine d'avant 80,6 → −0,4", isinstance(hw, dict) and hw.get("avg") == 80.2 and hw.get("diff") == -0.4, hw)
+      await A(f"T_reset(); T_d(addDays('{MON}', -3), {{ weight: 80.6 }})")
+      hw = await J("homeWeight()")
+      check("poids moyen : sans pesée cette semaine → avg null", isinstance(hw, dict) and hw.get("avg") is None and hw.get("diff") is None, hw)
+      await A(f"T_reset(); T_d('{TUE}', {{ weight: 79.9 }})")
+      hw = await J("homeWeight()")
+      check("poids moyen : sans pesée la semaine d'avant → diff null", isinstance(hw, dict) and hw.get("avg") == 79.9 and hw.get("diff") is None, hw)
+      # records de la semaine : une ligne par record, l'ancien meilleur du même type
+      BP = lambda w, r: f"{{ ex: [{{ id: 'bench_press', sets: [{{ w: {w}, r: {r}, wu: false }}] }}] }}"
+      SQ = lambda w, r: f"{{ ex: [{{ id: 'squat', sets: [{{ w: {w}, r: {r}, wu: false }}] }}] }}"
+      await A(f"T_reset(); T_w(addDays('{MON}', -12), 18, {BP(95, 5)}); T_w(addDays('{MON}', -5), 18, {BP(100, 5)}); T_w('{TUE}', 18, {BP(105, 5)})")
+      R = await J("homeWeekRecords()")
+      L = (R or {}).get("list") if isinstance(R, dict) else None
+      check("records : 105×5 après 100×5 → 1 ligne (pas le record de la semaine d'avant)", isinstance(R, dict) and R.get("total") == 1 and isinstance(L, list) and len(L) == 1, R)
+      r0 = L[0] if L else {}
+      check("records : type « charge », avant « 100 kg »", r0.get("type") == "charge" and r0.get("before") == "100 kg", r0)
+      check("records : la vraie série « 105 kg × 5 », le jour, le nom", "105 kg" in (r0.get("setTxt") or "") and r0.get("k") == TUE and bool(r0.get("name")) and r0.get("exId") == "bench_press" and bool(r0.get("label")), r0)
+      await A(f"T_w(addDays('{MON}', -12), 17, {SQ(100, 5)}); T_w('{MON}', 18, {SQ(110, 5)}); T_w('{WED}', 18, {SQ(120, 5)}); T_w('{THU}', 18, {SQ(130, 5)})")
+      R = await J("homeWeekRecords()")
+      L = dd(R).get("list") or []
+      check("records : 4 cette semaine → total 4, 3 lignes", isinstance(R, dict) and R.get("total") == 4 and len(L) == 3, R)
+      check("records : le plus récent d'abord (jeudi, mercredi, mardi)", [x.get("k") for x in L] == [THU, WED, TUE], [x.get("k") for x in L])
+      check("records : « avant » compte les séances d'avant de la semaine (mercredi : avant 110 kg)", len(L) > 1 and L[1].get("before") == "110 kg", L[1:2])
+      check("records : n = 1 → 1 ligne, total inchangé", await J("[homeWeekRecords(todayKey(), 1).list.length, homeWeekRecords(todayKey(), 1).total]") == [1, 4])
+      await A(f"T_reset(); T_w(addDays('{MON}', -5), 18, {BP(100, 5)}); T_w('{WED}', 18, {BP(80, 8)})")
+      r0 = dd(await J("homeWeekRecords().list[0]"))
+      check("records : reps max → avant « 5 reps »", r0.get("type") == "reps" and r0.get("before") == "5 reps", r0)
+      await A("T_reset()")
+      check("records : aucun → total 0, liste vide", await J("homeWeekRecords()") == {"total": 0, "list": []}, await J("homeWeekRecords()"))
+      # ligne « Séance de mercredi pas faite » : seulement si Muscu fournit progSkipNext / progUnskip / progSkipInfo
+      PLAN_MW = "['muscu','repos','muscu','repos','muscu','repos','repos']"
+      await A(f"T_reset(); T_w(addDays('{FRI}', -10)); T_plan({PLAN_MW}); T_w('{MON}')")
+      check("pas faite : sans les fonctions de Muscu → rien", await J("homeMissed()") is None, await J("homeMissed()"))
+      await A("window.__skip = null; window.progSkipNext = () => ({ name: 'Haut', next: 'Bas' }); window.progUnskip = () => true; window.progSkipInfo = () => window.__skip")
+      hm = await J("homeMissed()")
+      check("pas faite : mercredi raté, rien depuis → « mercredi »", isinstance(hm, dict) and hm.get("jour") == "mercredi" and hm.get("k") == WED, hm)
+      tid = await J(f"T_w('{THU}')")
+      check("pas faite : séance faite jeudi → rien", await J("homeMissed()") is None, await J("homeMissed()"))
+      await A(f"Store.del('{tid}')")
+      await A(f"window.__skip = {{ name: 'Haut', at: parseKey('{THU}').getTime() + 9 * 36e5 }}")
+      check("pas faite : « Passer » fait jeudi → rien", await J("homeMissed()") is None, await J("homeMissed()"))
+      await A(f"window.__skip = {{ name: 'Haut', at: parseKey('{TUE}').getTime() + 9 * 36e5 }}")
+      check("pas faite : « Passer » plus ancien que le jour raté → la ligne revient", dd(await J("homeMissed()")).get("jour") == "mercredi", await J("homeMissed()"))
+      await A("window.__skip = null; window.__pd = JSON.stringify(progDocR()); const d = progDocR(), id = d.active || 'mine'; d.progs = d.progs || {}; "
+              "d.progs[id] = Object.assign({}, d.progs[id], { adv: Object.assign({}, (d.progs[id] || {}).adv, { fixed: true, fdays: { 0: ['Haut'] } }) }); Store.set('program', d)")
+      check("pas faite : programme « jours fixes » (vrai réglage) → rien", await J("progFixedOn(progAdv())") is True and await J("homeMissed()") is None, await J("homeMissed()"))
+      await A("Store.set('program', JSON.parse(window.__pd))")
+      lv = await J(f"T_w('{FRI}', 9, {{ live: true }})")
+      check("pas faite : séance en cours → rien", await J("homeMissed()") is None, await J("homeMissed()"))
+      await A(f"Store.del('{lv}')")
+      td = await J(f"T_w('{FRI}', 8)")
+      check("pas faite : séance faite aujourd'hui → rien", await J("homeMissed()") is None, await J("homeMissed()"))
+      await A(f"Store.del('{td}')")
+      check("pas faite : toujours là après nettoyage", dd(await J("homeMissed()")).get("jour") == "mercredi", await J("homeMissed()"))
+      # fenêtre : aujourd'hui + les 6 jours d'avant (vendredi dernier aurait le même nom qu'aujourd'hui)
+      await A(f"T_reset(); T_w(addDays('{FRI}', -20)); T_plan(['repos','repos','repos','repos','muscu','repos','repos'])")
+      check("pas faite : vendredi dernier (il y a 7 jours) → rien", await J("homeMissed()") is None, await J("homeMissed()"))
+      await A("T_plan(['repos','repos','repos','repos','repos','muscu','repos'])")
+      check("pas faite : samedi dernier (il y a 6 jours) → « samedi »", dd(await J("homeMissed()")).get("jour") == "samedi", await J("homeMissed()"))
+      # homeData : les nouveaux morceaux
+      await A(f"T_reset(); T_w(addDays('{FRI}', -10), 18, {BP(100, 5)}); T_plan({PLAN_MW}); T_w('{MON}', 18, {BP(105, 5)}); T_d('{MON}', {{ weight: 81 }})")
+      HD = await J("(() => { const H = homeData(); return { wl: H.week.length, wnum: H.wnum, rt: H.recs.total, miss: H.miss, keep: ['kcal','mac','next','sea','fin','amis'].every(x => x in H) }; })()")
+      check("homeData : semaine, Ta semaine, records, pas faite", isinstance(HD, dict) and HD.get("wl") == 7 and HD.get("rt") == 1 and dd(HD.get("miss")).get("jour") == "mercredi" and HD.get("keep"), HD)
+      wn = HD.get("wnum") if isinstance(HD, dict) else {}
+      check("homeData.wnum : 1 faite / 3 prévues, 1 record, poids 81", isinstance(wn, dict) and wn.get("done") == 1 and wn.get("plan") == 3 and wn.get("rec") == 1 and dd(wn.get("w")).get("avg") == 81, wn)
+      await A("delete window.progSkipNext; delete window.progUnskip; delete window.progSkipInfo")
 
       check("aucune erreur JS", not errs, errs[:3])
       await b.close()

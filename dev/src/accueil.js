@@ -110,9 +110,9 @@ function homeSession(k) {
 const JOUR_L = ["L", "M", "M", "J", "V", "S", "D"];
 // séances terminées par jour (la plus récente d'abord) et date de la 1re séance terminée
 function homeIdx() {
-  const by = {}; let floor = null;
-  workouts().forEach(w => { if (w.live || !w.start) return; const k = dateKey(new Date(w.start)); (by[k] = by[k] || []).push(w._id); floor = k; });
-  return { by, floor };
+  const by = {}; let floor = null, last = null, live = false; // workouts() : la plus récente d'abord
+  workouts().forEach(w => { if (w.live) { live = true; return; } if (!w.start) return; const k = dateKey(new Date(w.start)); (by[k] = by[k] || []).push(w._id); floor = k; last = last || k; });
+  return { by, floor, last, live };
 }
 function homeFloor() { return homeIdx().floor; }
 // jour prévu en muscu : le type choisi à la main dans le journal, sinon la semaine type (ou les habitudes, ou les jours fixes)
@@ -140,6 +140,51 @@ function homePlanCount(k = todayKey()) {
   try { const R = progRec(progActiveId()); if (R && R.days && !progFixedOn(progAdv())) plan = R.days; } catch (e) {}
   return Math.max(plan, done);
 }
+// « Ta semaine » › Poids moy. : moyenne des pesées de lundi à aujourd'hui (1 décimale), écart avec la moyenne de toute la
+// semaine d'avant (null s'il manque l'une des deux) ; à l'écran l'écart reste gris (jamais rouge ni vert).
+function homeWeight(k = todayKey()) {
+  const m = weekKey(parseKey(k)), r1_ = n => Math.round(n * 10) / 10;
+  const avg = (a, b) => { const v = []; for (let x = a; x <= b; x = addDays(x, 1)) { const w = +(Store.get("d-" + x)?.weight || 0); if (w) v.push(w); } return v.length ? v.reduce((t, w) => t + w, 0) / v.length : null; };
+  const now = avg(m, k), prev = avg(addDays(m, -7), addDays(m, -1));
+  return { avg: now == null ? null : r1_(now), diff: now == null || prev == null ? null : r1_(now - prev) };
+}
+// « Records de la semaine » : les mêmes lignes que l'écran Records (« Cette semaine »), les plus récentes d'abord ;
+// before = le meilleur du MÊME type avant cette séance (séances d'avant seulement, comme recordLog).
+function homeRecBefore(e, done) {
+  let p = null; done.filter(w => w.start < e.date).sort((a, b) => a.start - b.start)
+    .forEach(w => (w.ex || []).forEach(x => { if (x.id === e.exId) p = recordPrior(statSets(x), p); }));
+  if (!p) return "";
+  const t = e.type;
+  if (t === "charge" || t === "one") return e.mt === "lest" ? `+${mKg(p.maxW)}` : mKg(p.maxW);
+  if (t === "reps") return mReps(p.maxR);
+  if (t === "volume") return mKg(p.maxVol);
+  if (t === "aid") return p.minAid > 0 ? `aide ${mKg(p.minAid)}` : "sans aide";
+  if (t === "time") return fmtSec(p.maxSec);
+  if (t === "dist") return `${mNum(p.maxKm)} km`;
+  return "";
+}
+function homeWeekRecords(k = todayKey(), n = 3) {
+  let done = [], ev = [];
+  try { done = pgDone(); const m = weekKey(parseKey(k)); ev = recordLog(done).ev.filter(e => dateKey(new Date(e.date)) >= m).sort(pgEvSort); } catch (e) { return { total: 0, list: [] }; }
+  return { total: ev.length, list: ev.slice(0, n).map(e => ({ exId: e.exId, name: getEx(e.exId).name, type: e.type, label: e.label,
+    k: dateKey(new Date(e.date)), setTxt: pgRecVal(e.set, e.mt), before: homeRecBefore(e, done) })) };
+}
+// Séance pas faite (version simple, §5.4) : seulement si Muscu fournit « Passer » (progSkipNext / progUnskip / progSkipInfo) ;
+// rien aujourd'hui ni en cours ; pas en « jours fixes » ; le jour raté le plus récent parmi les 6 jours d'avant (au-delà, il
+// porterait le même nom qu'aujourd'hui), après la dernière séance terminée, sans « Passer » fait depuis ce jour-là.
+function homeMissed(k = todayKey()) {
+  if (typeof progSkipNext !== "function" || typeof progUnskip !== "function" || typeof progSkipInfo !== "function") return null; // déclarées en const ou en function
+  const I = homeIdx();
+  if (I.live || (I.by[k] || []).length) return null;
+  try { if (progFixedOn(progAdv())) return null; } catch (e) {}
+  let sk = null; try { const s = progSkipInfo(); if (s && s.at) sk = dateKey(new Date(s.at)); } catch (e) {}
+  for (let i = 1; i <= 6; i++) {
+    const x = addDays(k, -i);
+    if (I.last && x <= I.last) return null;
+    if (homeDayState(x, I) === "miss") return sk && sk >= x ? null : { k: x, jour: JOURS_LONG[parseKey(x).getDay()] };
+  }
+  return null;
+}
 // aliments à finir vite (même règle que le frigo : 3 jours ou moins), le plus urgent d'abord
 function homeFinish() {
   let it = []; try { it = fridgeItems().filter(expSoon).sort((a, b) => expDays(a) - expDays(b)); } catch (e) {}
@@ -166,10 +211,12 @@ function homeNums(k) {
 function homeData() {
   const k = todayKey(); let t = { kcal: 0, p: 0, c: 0, f: 0 }, T = { kcal: 0, p: 0, c: 0, f: 0 };
   try { t = dayTotals(k); T = tDay(k); } catch (e) {}
+  const wk = homeWeek(k), recs = homeWeekRecords(k);
   return {
     kcal: { left: Math.round((T.kcal || 0) - (t.kcal || 0)), eaten: Math.round(t.kcal || 0), goal: Math.round(T.kcal || 0) },
     mac: [["p", "Protéines"], ["c", "Glucides"], ["f", "Lipides"]].map(([m, l]) => ({ k: m, l, v: Math.round(t[m] || 0), goal: Math.round(T[m] || 0) })),
-    next: homeNextMeal(k, T), sea: homeSession(k), fin: homeFinish(), nums: homeNums(k), amis: amisFeed().slice(0, 3)
+    next: homeNextMeal(k, T), sea: homeSession(k), fin: homeFinish(), nums: homeNums(k), amis: amisFeed().slice(0, 3),
+    week: wk, wnum: { done: wk.reduce((t, d) => t + d.wids.length, 0), plan: homePlanCount(k), rec: recs.total, w: homeWeight(k) }, recs, miss: homeMissed(k)
   };
 }
 
