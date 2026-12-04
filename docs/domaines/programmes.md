@@ -1,6 +1,8 @@
 > **État au 26/11/2026** : proposition faite, **aucun code**, en attente de la validation de Vuthy. Fiche à tenir à jour par le domaine à chaque livraison (sections Fonctionnalités, Bugs, État, Prochaines étapes). Source : historique de la conversation claude.ai d'origine, lue en entier le 26/11.
 
-# Contexte — section Programmes (hors musculation)
+# Contexte — section Programmes
+
+> **04/12 — périmètre élargi par Vuthy** : Programmes devient le **catalogue de tous les programmes** (musculation, calisthénie, cardio, maison, abdos, mobilité, camp…), « comme beaucoup d'applications ». Ce qui suit (cardio, HIIT, camp, abdos) reste valable comme une partie du catalogue. Règles sur la reprise des programmes connus : `claude/choix-accueil-progres-programmes.md` (structure reprise possible, textes et noms à nous, pas de copie de base).
 
 Source : conversation claude.ai « Programme » (3aebf090-f41b-4ca8-854f-1de552e0e9ea), 4 tours, lue en entier. Dernière mise à jour de la conversation : 22/11/2026 (les messages ne sont pas datés un par un).
 

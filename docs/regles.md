@@ -10,8 +10,11 @@
 ## Règle n°2 : s'inspirer des meilleures apps, à notre sauce
 Avant de proposer ou de coder une fonction, regarder ce que font les meilleures apps (analyses dans le contexte privé `.private/analyses/`, voir `CLAUDE.local.md`). Dans chaque proposition : de quelle app vient l'idée, et ce qu'on améliore (plus simple, mieux relié sport ↔ nutrition).
 
+## Règle n°2 bis : la méthode (Vuthy, 04/12)
+Pour toute nouvelle fonction ou tout changement d'écran : 1) ce que font les autres apps, 2) l'avis des utilisateurs (avis App Store / Google Play, voir `CLAUDE.local.md`), 3) validation de Vuthy, 4) plusieurs maquettes, 5) code.
+
 ## Règle n°3 : respect de l'utilisateur
-Pas de pop-up, pas de pub, pas de pistage, jamais de rouge culpabilisant (« dépassé » en gris neutre), pas d'« IMC surpoids ». Rien de propre à Vuthy en dur dans le code : tout est un réglage (préparation du multi-comptes). Données hors ligne préservées. Clés jamais dans le code. Le dépôt est **public** : aucune donnée personnelle de Vuthy ni stratégie privée dans les fichiers commités.
+Pas de pop-up, pas de pub, pas de pistage, jamais de rouge culpabilisant (« dépassé » en gris neutre), pas d'« IMC surpoids ». **L'app est pour tout le monde** (décision du 04/12) : rien de propre à Vuthy en dur dans le code (profil, programme, salle, goûts, magasins, ville, prénom) ; tout est un réglage de chaque utilisateur, avec un **profil d'exemple neutre** pour les démos et les tests. Données hors ligne préservées. Clés jamais dans le code. Le dépôt est **public** : aucune donnée personnelle de Vuthy ni stratégie privée dans les fichiers commités.
 
 ## Règle n°4 : l'identité de l'app (ne rien retirer sans en parler)
 - Les idées de départ de Vuthy sont l'identité de l'app. Elles ne sont pas intouchables, mais **aucune ne doit être supprimée, cachée, repliée ou remplacée sans lui en parler**.
@@ -27,7 +30,7 @@ Chaque domaine a sa fiche dans `docs/domaines/<domaine>.md` et son sous-agent da
 | Nutrition | `nutrition.js`, `nutri2.js`, `scanner.js` | `sec/nutrition` |
 | Cuisine | `fridge.js`, `recipes.js`, `cuisine2.js`, `dishimg.js` | `sec/cuisine` |
 | Muscu | `program.js`, `fatigue.js`, `body3d.js`, `anim.js`, `scene3d.js`, `extras.js`, `energy.js` | `sec/muscu` |
-| Programmes | `programs2.js` (à créer) | `sec/programme` |
+| Programmes | `programs2.js` (à créer) ; à terme le catalogue de **tous** les programmes (muscu, calisthénie, cardio, maison, abdos, mobilité…) — le catalogue muscu actuel (`progs.js`) y passe en accord avec Muscu | `sec/programme` |
 | Amis | `friends.js`, `dev/schema.sql` | `sec/amis` |
 | Design | section « Design system » en tête de `style.css`, navigation dans `ui.js` | `sec/design-liftin` |
 | Tests | `dev/demo_seed.js`, `dev/testscenarios.py`, `dev/test*.py` | — (avec chaque livraison) |

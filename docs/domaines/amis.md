@@ -37,7 +37,7 @@ Source : conversation claude.ai « Amis » (99c60807-9ad1-41ad-a3a3-70905c3a1564
 - (20/11) « est-ce que la fonctionnalité des amis est dispo dans les autres applis ? j'aimerais bien l'ajouter… partager des séances/photos… recette ou diète ou journée diète » → proposition → **« ok parfait prends les meilleures fonctionnalités de Hevy j'aime bcp et MyNetDiary ça me paraît très bien si tu mélanges les deux »** → section 10 du cahier des charges.
 - (20/11) **« ou plus tard mettre l'app grand public donc ils peuvent aussi suivre diète et séance »** → V4 multi-comptes, V5 ouverture au public (10.6).
 - (21/11) **« fais ça mtn »** : photo réaliste à côté de chaque plat créé par l'IA, dès qu'un plat/collation/recette est créé.
-- (21/11) **« ok pour l'instant on code pour moi, on verra quand j'aurai fini l'appli là on adaptera »** : pas de multi-comptes/serveur IA pour l'instant.
+- (21/11) **« ok pour l'instant on code pour moi, on verra quand j'aurai fini l'appli là on adaptera »** : pas de multi-comptes/serveur IA pour l'instant. **→ Remplacé le 04/12 : « rien n'est perso », l'app est pour tout le monde.**
 - (21/11) « du coup je laisse Gemini ou je crée Pollinations » → conseil Pollinations → **« vasy je me suis connecté… je te laisse faire le reste »** ; puis « c bon » (connecté dans le navigateur intégré) ; « c bon j'ai copié » ; puis « ça marche pas copie toi » / « je peux pas copier ».
 - (21/11) **« ne propose pas de nouvelle photo lorsque j'appuie sur la photo. et aussi mets-les en plus grand car c'est tout petit »** → fait ; puis **« non mais là c'est bcp trop grand »** → taille intermédiaire.
 - (22/11) Lancement section Amis ; sur la maquette : **« moi je pense que c'est bien d'avoir la section alimentation d'un côté et la section sport de l'autre, moi je peux décider de partager sur mon profil et qqn qui m'a en amis peut m'ajouter, et on peut ajouter soit en privé soit en public (on peut changer dans les paramètres) »**.
@@ -64,7 +64,7 @@ Source : conversation claude.ai « Amis » (99c60807-9ad1-41ad-a3a3-70905c3a1564
 - Photos : une par plat, cache local, pas de synchro (Mac et iPhone génèrent chacun les leurs).
 
 ## 7. Consignes spécifiques de Vuthy
-- On code pour Vuthy seul pour l'instant ; ouverture au public plus tard.
+- ~~On code pour Vuthy seul pour l'instant~~ — remplacé le 04/12 : l'app est pour tout le monde ; la partie **Communauté** existe (facultative, privée par défaut), laissée vide jusqu'à l'activation des Amis.
 - Pas de bouton « Nouvelle photo » ; photos ni trop petites ni trop grandes.
 - Partage organisé en Alimentation / Sport, sur son profil, privé ou public réglable.
 

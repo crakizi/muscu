@@ -2,6 +2,11 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 04/12 (soir) — Coordination : nettoyage des contradictions (docs seulement)
+- Décisions de Vuthy : l'app est **pour tout le monde** (« rien n'est perso », profil d'exemple à la place du sien) ; ancienne barre d'onglets abandonnée ; partie **Communauté** facultative ; nutrition = grosse partie, à égalité avec le sport ; **Programmes = catalogue de tous types** (calisthénie, muscu, cardio, maison…) ; identité = **personnage coach** + nouvelle icône (le corps 3D comme identité : plus tard) ; **méthode** : autres apps → avis des gens → validation → maquettes → code.
+- Fichiers mis à jour : `CLAUDE.md`, `docs/regles.md`, `docs/decisions.md`, `docs/vision-produit.md`, `docs/design-system.md`, `docs/domaines/amis.md`, `docs/domaines/programmes.md`, `docs/ETAT.md`, agents. Aucun code touché ; le retrait des données perso du code passera par un prompt dédié.
+- Essais des apps concurrentes : 10 résiliés (rien à payer).
+
 ## 04/12/2026 (nuit) — Publication : couleurs de Progrès remises, branche `sec/mobile`
 - **Accord de Vuthy** : « Publie » (04/12), après le rapport et la planche avant/après (`.private/propositions/2026-12-04-couleur-progres-avant-apres.png`).
 - **`main` avant publication** : `afa109a` (pour revenir en arrière). Fusion : `integ-2026-12-04` = `origin/main` + `sec/mobile` (1 commit `31ab383`, avance rapide, sans conflit). Publication : `36d5449`, version `1796345792`, en ligne environ 40 s après l'envoi.

@@ -4,7 +4,8 @@ _Décidée par Vuthy le 22 novembre 2026. Elle complète le cahier des charges (
 
 ## Le principe
 - **Un tout-en-un pas lourd** : une partie **Nutrition** et une partie **Sport**, aussi soignées l'une que l'autre, **reliées entre elles** selon les besoins de la personne. Pas deux apps collées ensemble.
-- L'accent est mis sur ce qui marche le mieux, c'est-à-dire la nutrition (voir « Pourquoi la nutrition d'abord » plus bas), sans délaisser le sport.
+- **Nutrition et sport à égalité** (précisé le 04/12) : la nutrition est une grosse partie, le sport aussi.
+- **Pour tout le monde** : chaque utilisateur a son profil, ses objectifs, son programme, ses goûts. Rien n'est propre à une personne dans l'app.
 - La méthode : reprendre les meilleures fonctions et le meilleur design des apps analysées (`claude/synthese-demandes-utilisateurs.md`, rapport de tests iPhone), les améliorer selon les attentes des utilisateurs, et tout personnaliser **sans en faire trop**.
 - L'IA est la partie payante (elle a un coût). Le reste est gratuit, sans pub.
 
@@ -19,8 +20,8 @@ _Décidée par Vuthy le 22 novembre 2026. Elle complète le cahier des charges (
    - base d'exercices détaillée avec vidéos et explications ;
    - muscles ciblés ;
    - variantes en poids libre, machine ou poulie.
-4. **Sport, autres programmes** : brûle-graisse, cardio, « camp », abdos.
-5. **Amis** :
+4. **Programmes** (élargi le 04/12) : un grand catalogue de tous types — musculation, calisthénie, cardio, maison, abdos, mobilité, camp… — comme les meilleures apps (Lyfta, Boostcamp, Liftosaur).
+5. **Communauté / Amis** (facultatif, privé par défaut) :
    - partager ses plats, sa diète, ses entraînements et ses recettes ;
    - copier les entraînements, recettes et repas des autres.
 6. **Personnalisation (le lien)** : le profil, les objectifs et les séances réelles pilotent la diète. La phase nutritionnelle pilote les conseils d'entraînement.
