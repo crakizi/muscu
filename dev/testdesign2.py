@@ -41,7 +41,16 @@ MEASURE = r"""() => {
   // Accueil du bloc 2 (01/12) : carte des calories, ligne séance, chiffres
   { const c = q(".hcal"); if (c) { txt("Accueil : kcal restantes", c.querySelector(".hcal-big"), 4.5); txt("Accueil : texte de la carte", c.querySelector(".hcal-sub"), 4.5); gfx("Accueil : bouton scanner (forme)", c.querySelector(".hcal-scan svg path"), "stroke", 3); } }
   txt("Accueil : bouton Commencer", q(".hsea button"), 4.5); txt("Accueil : ligne secondaire", q(".hmrow-s"), 4.5); txt("Accueil : lien Recettes", q(".hfin .hlink"), 4.5);
-  txt("Accueil : chiffre", q(".hnum-v"), 4.5); txt("Accueil : libellé de chiffre", q(".hnum-l"), 4.5);
+  // Accueil « C revue » (04/12) : semaine, Ta semaine, records, Communauté, Explorer l'app (remplacent les 3 chiffres)
+  txt("Accueil : date", q(".hdate"), 4.5); txt("Accueil : lettre du jour", q(".hday:not(.today) .hday-l"), 4.5); txt("Accueil : « AUJ. »", q(".hday.today .hday-l"), 4.5);
+  txt("Accueil : chiffre du jour", q(".hday:not(.done):not(.sport):not(.miss):not(.today) .hday-n"), 4.5); txt("Accueil : chiffre d'aujourd'hui", q(".hday.today .hday-n"), 4.5);
+  txt("Accueil : jour fait (chiffre)", q(".hday.done .hday-n"), 4.5); txt("Accueil : jour sport (chiffre)", q(".hday.sport .hday-n"), 4.5); txt("Accueil : jour raté (chiffre barré)", q(".hday.miss .hday-n"), 4.5);
+  gfx("Accueil : pastille séance faite", q(".hday:not(.today).done .hday-n"), "backgroundColor", 3); gfx("Accueil : pastille sport", q(".hday:not(.today).sport .hday-n"), "backgroundColor", 3);
+  gfx("Accueil : pastille faite (aujourd'hui)", q(".hday.today.done .hday-n"), "backgroundColor", 3); gfx("Accueil : colonne aujourd'hui", q(".hday.today"), "backgroundColor", 1.2);
+  txt("Accueil : légende", q(".hleg span"), 4.5); txt("Accueil : petit titre de la séance", q(".hsea-l"), 4.5); txt("Accueil : séance pas faite", q(".hmiss-t"), 4.5);
+  txt("Accueil : chiffre de Ta semaine", q(".hwk-v"), 4.5); txt("Accueil : libellé de Ta semaine", q(".hwk-l"), 4.5); txt("Accueil : titre de section", q(".hsect"), 4.5);
+  txt("Accueil : record (série)", q(".hrec-v"), 4.5); txt("Accueil : record (détail)", q(".hrec-t span"), 4.5); txt("Accueil : pas encore de record", q(".hrecs0"), 4.5);
+  txt("Accueil : Communauté", q(".hcom0 span"), 4.5); txt("Accueil : Explorer l'app (phrase)", q(".hexx span"), 4.5); txt("Accueil : « bientôt »", q(".hsoon"), 4.5);
   txt("Explorer : carte", q(".xcard b"), 4.5); txt("Amis : étiquette", q(".amtag"), 4.5);
   const hero = q(".ds-hero"); if (hero) { txt("carte principale : texte", hero.querySelector(".big, .b, h2, h3, .dsh-v") || hero, 4.5); txt("carte principale : texte secondaire", hero.querySelector(".mut"), 4.5); }
   txt("minuteur de repos", q(".restbar .restin b"), 4.5);

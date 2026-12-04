@@ -162,6 +162,12 @@ async def main():
       async def txt(sel="#app"): return await pg.inner_text(sel) if await pg.locator(sel).count() else ""
       async def click(sel, wait=300): await pg.click(sel); await pg.wait_for_timeout(wait)
       async def home(): await A("closeSheet && closeSheet(); S.tab = 'home'; render(); window.scrollTo(0, 0)"); await pg.wait_for_timeout(150)
+      async def shot(n, both=True, w=390):
+        for dark in ([False, True] if both else [False]):
+          await A(f"localStorage.setItem('muscu_theme', '{'sombre' if dark else 'clair'}'); applyTheme()"); await home()
+          h = await J("document.documentElement.scrollHeight"); await pg.set_viewport_size({"width": w, "height": max(844, h)}); await pg.wait_for_timeout(150)
+          await pg.screenshot(path=SH + (n.replace(".png", "-sombre.png") if dark else n))
+        await pg.set_viewport_size({"width": 390, "height": 844}); await A("localStorage.removeItem('muscu_theme'); applyTheme()"); await home()
       await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(700)
       await J(TOOLS)
       # semaine connue : séance lundi (record au couché), foot mardi, mercredi raté, jeudi repos, pesées
@@ -173,6 +179,7 @@ async def main():
       keysB = await J("Store.ids('').sort()")
       await home()
       order = await J("[...document.querySelectorAll('#app .hweek, #app .hcal, #app .hfin, #app .hsea, #app .hwk, #app .hrecs, #app .hrecs0, #app .hcom, #app .hexp')].map(e => e.classList[0])")
+      await shot("c-rate.png"); await shot("c-375.png", both=False, w=375)
       check("ordre : semaine, calories, à finir vite, séance, Ta semaine, records, Communauté, Explorer l'app", order == ["hweek", "hcal", "hfin", "hsea", "hwk", "hrecs", "hcom", "hexp"], order)
       dt = await J("new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })")
       check("en-tête : « Aujourd'hui », la date courte, Coach et Profil", "Aujourd" in await txt(".hhead") and dt in await txt(".hhead") and await pg.locator(".hhead [data-v=coach]").count() == 1 and await pg.locator(".hhead [data-v=profile]").count() == 1, [dt, await txt(".hhead")])
@@ -220,6 +227,11 @@ async def main():
       await J(FAKE_FR); await home()
       check("Communauté avec amis : 3 lignes au plus, « Amis › », pas de 👏 sans frCheer", 1 <= await pg.locator(".hcom .hfr").count() <= 3 and "👏" not in await txt(".hcom") and await J("[...document.querySelectorAll('#app .hsech [data-act=amisOpen]')].map(b => b.textContent)") == ["Amis ›"], await txt(".hcom"))
       await J(NOFR); await home()
+      wid = await J(f"T_w('{WED}', 18, {BP(107.5, 5)})"); await home()
+      check("semaine normale : mercredi fait, plus de ligne « pas faite »", await pg.locator(".hday.miss").count() == 0 and await pg.locator(".hmiss").count() == 0)
+      await shot("c-sans-amis.png")
+      await J(FAKE_FR); await shot("c-normale-amis-TEST.png"); await J(NOFR)
+      await A(f"Store.del('{wid}')"); await home()
       # débordement : 390, 375, grand texte
       OVER = "(() => { const W = innerWidth; return [document.documentElement.scrollWidth > W, [...document.querySelectorAll('#app *')].filter(e => e.getBoundingClientRect().right > W + 1).map(e => e.className).slice(0, 4)]; })()"
       check("pas de débordement à 390 px", await J(OVER) == [False, []], await J(OVER))
@@ -235,6 +247,7 @@ async def main():
       await click(f".hday[data-v='{THU}']"); check("toucher jeudi (2 séances) → Progrès › Séances, calendrier sur ce jour", await J("[S.tab, S.progTab, S.calDay]") == ["progress", "seances", THU])
       # sans record cette semaine
       await A(f"T_reset(); T_w(addDays('{FRI}', -10)); T_plan({PLAN_MW})"); await home()
+      await shot("c-sans-record.png")
       check("sans record : la phrase, aucune ligne", await pg.locator(".hrw").count() == 0 and await txt(".hrecs0") == "Pas encore de record cette semaine : ta prochaine séance peut en apporter un.", await txt(".hrecs0"))
       await A("delete window.progSkipNext; delete window.progUnskip; delete window.progSkipInfo")
       await home()

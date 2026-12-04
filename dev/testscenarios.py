@@ -30,7 +30,7 @@ async def main():
       await pg.add_script_tag(path=f"{D}/demo_seed.js")
       n = await pg.evaluate("demoSeed()"); DEMO = await ev("DEMO")
       await pg.reload(); await pg.wait_for_timeout(700)  # les données doivent survivre au rechargement
-      check("l'app s'ouvre sur l'Accueil « Aujourd'hui » (carte calories, séance, 3 chiffres)", await pg.locator(".hcal").count() == 1 and await pg.locator(".hsea").count() == 1 and await pg.locator(".hnum").count() == 3)
+      check("l'app s'ouvre sur l'Accueil « Aujourd'hui » (semaine, carte calories, séance, Ta semaine)", await pg.locator(".hweek").count() == 1 and await pg.locator(".hcal").count() == 1 and await pg.locator(".hsea").count() == 1 and await pg.locator(".hwk-c").count() == 3)
       await tab("today")
       await pg.add_script_tag(path=f"{D}/demo_seed.js")  # pour DEMO.foods (sans réinjecter)
       t = await pg.evaluate("todayKey()")

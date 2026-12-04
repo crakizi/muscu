@@ -422,7 +422,9 @@ html[data-ds][data-ds-style=c].dark,html[data-ds][data-ds-style=c].dark [data-u]
   --action-soft:color-mix(in srgb,var(--u-accent-dk) 22%,var(--d-card));--on-action-soft:var(--u-accent-dk);
   --title:var(--u-accent-dk);
 }
-/* La carte principale (.ds-hero, posée par theme.js) devient profonde en style C */
+/* La carte principale (.ds-hero, posée par theme.js) devient profonde en style C ; .ds-now : posée un instant par theme.js
+   pour qu'elle le soit dès l'affichage, sans passer du blanc au foncé (04/12) */
+.ds-now,.ds-now *{transition:none!important}
 html[data-ds][data-ds-style=c] .ds-hero{
   --surface-card:var(--u-hero);--card:var(--u-hero);
   --txt:#fff;--mut:color-mix(in srgb,#fff 84%,var(--u-hero));
@@ -567,7 +569,30 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 :where(html[data-ds][data-ds-commun=contextuel]) nav.tabs button[data-v=nutrition]{--u-accent:var(--nut-accent);--u-pastel:var(--nut-pastel);--u-accent-dk:var(--nut-accent-dk)}
 :where(html[data-ds][data-ds-commun=contextuel]) nav.tabs button[data-v=explore]{--u-accent:var(--com-accent);--u-pastel:var(--com-pastel);--u-accent-dk:var(--com-accent-dk)}
 .nseg{margin:2px 0 12px}
-.hhead{margin-bottom:var(--sp-2,8px)}.hhead h1{margin:0}
+/* Accueil « ★ C revue » (04/12, maquette validée par Vuthy) : jetons de la semaine. Teintes de la maquette (rose #A0446A, bleu ardoise
+   de Progrès, gris), fait = rose, sport = bleu ardoise, raté = gris barré, aujourd'hui = colonne Black Cherry 900 ; le chiffre gris
+   est plus foncé que la maquette (#8A8A92 trop pâle) pour passer 4,5:1. Sombre : pastilles claires à chiffre foncé (règle des tuiles). */
+:root{--home-done:#A0446A;--home-done-txt:#fff;--home-sport:var(--slate-600,#526889);--home-sport-txt:#fff;--home-miss:#E4E4E8;--home-miss-txt:#55555E;--home-today:var(--mus-hero,#361923);--home-today-txt:var(--cherry-50,#F6EAF0)}
+html.dark{--home-done:var(--mus-accent-dk,#DFC0CE);--home-done-txt:var(--mus-on-dk,#361923);--home-sport:var(--slate-200,#C6D2E4);--home-sport-txt:var(--slate-900,#303E5C);--home-miss:#2C313A;--home-miss-txt:#C2C7CF;--home-today:color-mix(in srgb,var(--mus-accent-dk,#DFC0CE) 24%,var(--d-card,#181B20));--home-today-txt:var(--d-txt,#ECEEF1)}
+.hhead{margin-bottom:var(--sp-2,8px);gap:8px;align-items:center}.hhead h1{margin:0}
+.hhead-t{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}.hhead-ic{gap:2px;flex:none}
+.hdate{font-size:15px;color:var(--mut);white-space:nowrap}
+/* semaine : 7 colonnes (chacune un bouton), pastille ronde ; aujourd'hui = toute la colonne foncée, « AUJ. » */
+.hweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;background:var(--card);border-radius:var(--r-lg,20px);padding:14px 4px 8px;box-shadow:var(--elev-1,none)}
+.hday{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;padding:6px 0 8px;margin:0 1px;border-radius:16px;min-width:0;min-height:44px;color:var(--txt)}
+.hday-l{font-size:12px;line-height:1.2;color:var(--mut);font-weight:600}
+.hday-n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.hday.done .hday-n{background:var(--home-done);color:var(--home-done-txt);font-weight:700}
+.hday.sport .hday-n{background:var(--home-sport);color:var(--home-sport-txt);font-weight:700}
+.hday.miss .hday-n{background:var(--home-miss);color:var(--home-miss-txt);font-weight:700;text-decoration:line-through;text-decoration-thickness:2px}
+.hday.today{background:var(--home-today);margin-top:-6px}
+.hday.today .hday-l{color:var(--home-today-txt);font-size:11px;font-weight:800}
+.hday.today .hday-n{background:#fff;color:var(--mus-hero,#361923);font-weight:800}
+.hday.today.done .hday-n,.hday.today.sport .hday-n{box-shadow:0 0 0 2px #fff}
+.hday.today.done .hday-n{background:var(--home-done);color:var(--home-done-txt)}.hday.today.sport .hday-n{background:var(--home-sport);color:var(--home-sport-txt)}
+.hleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 6px var(--sp-3,12px);font-size:12px;color:var(--mut)}
+.hleg span{display:inline-flex;align-items:center;gap:5px}.hleg i{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.hleg i.done{background:var(--home-done)}.hleg i.sport{background:var(--home-sport)}.hleg i.miss{background:var(--home-miss);box-shadow:inset 0 0 0 1px var(--line)}
 /* carte des calories (couleur Nutrition) */
 .hcal{background:var(--u-hero,#1A4F5E);color:#fff;border-radius:var(--r-lg,20px);padding:var(--sp-4,16px);margin-bottom:var(--sp-3,12px);cursor:pointer;box-shadow:var(--elev-2,none)}
 .hcal-top{display:flex;align-items:center;gap:var(--sp-3,12px)}
@@ -582,16 +607,38 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 /* lignes (séance, à finir vite) : bord de la couleur de l'univers */
 .hmrow{display:flex;align-items:center;gap:var(--sp-3,12px);background:var(--card);border-radius:var(--r-md,14px);padding:12px 12px 12px 14px;margin-bottom:var(--sp-3,12px);border-left:5px solid var(--u-hero,#6B2737);box-shadow:var(--elev-1,none);cursor:pointer}
 .hmrow-t{font-weight:600}.hmrow-s{font-size:var(--fs-sm,13px);color:var(--mut);margin-top:1px}
-.hsea button{background:var(--u-hero,#6B2737);color:#fff;border-radius:var(--r-pill,999px);padding:9px 16px;font-weight:700;white-space:nowrap}
+/* séance du jour : carte pastel Muscu (maquette), le nom en gros, bouton plein ; la ligne « pas faite » et ses 2 boutons dessous */
+.hsea{flex-wrap:wrap;background:var(--u-wash,#F6EAF0);border-left:0;border-radius:var(--r-lg,20px);padding:14px 16px;box-shadow:none}
+.hsea-l{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--u-deep,#702D44)}
+.hsea .hmrow-t{font-size:18px;font-weight:700;line-height:1.25}
+.hsea button{background:var(--u-hero,#361923);color:#fff;border-radius:var(--r-pill,999px);padding:11px 18px;min-height:44px;font-weight:700;white-space:nowrap}
+.hmiss{flex:1 0 100%;display:flex;flex-direction:column;gap:8px;border-top:1px solid color-mix(in srgb,var(--u-deep,#702D44) 20%,transparent);padding-top:10px}
+.hmiss-t{font-size:var(--fs-sm,13px);font-weight:600}.hmiss-b{display:flex;flex-wrap:wrap;gap:8px}
+.hsea .hmiss-b button.sec{background:transparent;color:var(--u-hero,#361923);box-shadow:inset 0 0 0 1.5px var(--u-hero,#361923)}
 .hlink{background:none;color:var(--u-hero,var(--acc));font-weight:700;padding:6px 4px;white-space:nowrap}
-/* 3 chiffres */
-.hnums{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2,8px);margin-bottom:var(--sp-4,16px)}
-.hnum{background:var(--card);border-radius:var(--r-md,14px);padding:10px 12px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;box-shadow:var(--elev-1,none);color:var(--txt);min-height:78px}
-.hnum-l{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:600}
-.hnum-v{font-size:var(--fs-lg,17px);font-weight:700;line-height:1.2}.hnum-s{font-size:11px;color:var(--mut)}
 .hsec{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:10px 4px 8px;font-weight:700}
-.havs{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2,8px)}
-.hav{aspect-ratio:1;border-radius:var(--r-md,14px);background:linear-gradient(135deg,var(--u-hero,#6B2737),var(--u-soft,#c98)) ;color:#fff;display:flex;align-items:flex-end;padding:8px;font-size:var(--fs-xs,12px);font-weight:700;text-align:left}
+/* sections « Ta semaine », « Records de la semaine », « Communauté », « Explorer l'app » (titres de la maquette) */
+.hsect{font-size:20px;font-weight:800;letter-spacing:-.2px;margin:22px 4px 8px}
+.hsech{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.hsech .hsect{flex:1;min-width:0}
+.hwk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hwk-c{background:var(--card);border-radius:var(--r-md,16px);padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;box-shadow:var(--elev-1,none);color:var(--txt);min-width:0}
+.hwk-l,.hwk-s{font-size:12px;color:var(--mut);font-weight:500}.hwk-v{font-size:22px;font-weight:800;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hrecs,.hcom,.hexp{background:var(--card);border-radius:var(--r-lg,20px);overflow:hidden;box-shadow:var(--elev-1,none)}
+.hrw,.hfr,.hexrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.hrw:first-child,.hfr:first-child,.hexrow:first-child{border-top:0}
+.hrw{cursor:pointer;min-height:44px}
+.hrec-i{width:40px;height:40px;border-radius:50%;background:var(--mus-wash,#F6EAF0);display:grid;place-items:center;font-size:20px;flex:none}
+.hrec-t,.hcx,.hexx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hrec-t b{font-size:16px;line-height:1.25}.hrec-t span,.hexx span{font-size:13px;color:var(--mut)}
+.hrec-v{font-size:20px;font-weight:800;color:var(--home-done);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hrecs0{margin:0 4px;color:var(--mut);font-size:var(--fs-sm,13px);line-height:1.4}
+.hcom0{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px}.hcom0 button{flex:none}
+.hcav{width:40px;height:40px;border-radius:50%;background:var(--u-hero,#526889);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
+.hcx{font-size:15px}.hcago{font-size:12px;color:var(--mut)}
+.hcheer{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 12px;min-height:40px;font-size:15px;flex:none}
+.hexp{margin-bottom:var(--sp-5,24px)}.hexrow{padding:14px}.hexi{font-size:22px;width:32px;text-align:center;flex:none}.hexx b{font-size:16px}
+.hsoon{font-size:12px;color:var(--mut);background:var(--chip,#F2F2F5);border-radius:10px;padding:4px 8px;flex:none}
+.htoast{display:flex;align-items:center;gap:12px}.htoast button{background:none;color:inherit;font-weight:700;text-decoration:underline;padding:6px 4px;min-height:32px}
 /* Explorer */
 .xsearch input{border-radius:var(--r-md,14px);padding:12px 14px;margin:4px 0 6px}
 .xscroll{display:flex;gap:var(--sp-2,8px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;margin:0 -12px;padding:0 12px 4px;scrollbar-width:none}.xscroll::-webkit-scrollbar{display:none}
@@ -601,18 +648,75 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 .xamis{display:block;margin:20px auto 8px;background:none;color:var(--mut);font-weight:600}
 /* Amis */
 .amhead{margin-bottom:var(--sp-2,8px)}.amback{font-size:30px;line-height:1;padding:0 8px 4px 0;color:var(--txt);background:none}
+/* ---------- Progrès › Exercices (bloc 3, livraison A, 03/12 — maquette progres-finale) ---------- */
+/* corps de « Cette semaine » : beaucoup (10 séries ou plus) / un peu / rien, en Slate Blue ; inversé en sombre pour rester lisible */
+:root{--vol-hi:var(--slate-900,#303E5C);--vol-mid:#768AAA;--vol-lo:var(--slate-50,#EDF0F6)} /* entre slate-400 et slate-600 : ≥ 3:1 avec ses deux voisins en couleur pure, clair et sombre (relecture du 03/12) ; sur le corps 3D, l'éclairage rapproche les teintes (≈ 2,4 à 2,8:1 mesurés) : la légende et « Détail › » donnent les chiffres */
+html.dark{--vol-hi:var(--slate-50,#EDF0F6);--vol-mid:#768AAA;--vol-lo:#2B3346}
+.pgcard h2{margin:0 0 6px}.pghead{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;margin-bottom:6px}.pghead h2{margin:0}
+.pgrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer;min-height:44px}
+.pgname{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgval{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.pgex .pgval{font-weight:500}
+.pgfr{cursor:default}
+.pgav{width:32px;height:32px;border-radius:50%;background:var(--u-pastel,#C6D2E4);color:var(--u-deep,#303E5C);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.pgpct{font-weight:700;white-space:nowrap;font-size:var(--fs-sm,13px)}
+.pgbody{display:flex;align-items:center;gap:12px}.pgfig{flex:1 1 auto;min-width:0;max-width:220px;cursor:pointer}
+.pgbody.big .pgfig{max-width:300px;margin:auto;cursor:default}
+.pgside{flex:none;display:flex;flex-direction:column;gap:8px}.pgleg{display:flex;flex-direction:column;gap:5px}.pgleg span{display:flex;align-items:center;gap:6px}
+.pgsq{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}.pgsq.lo{box-shadow:inset 0 0 0 1px var(--line)}
+/* légende du corps sur la carte foncée (04/12) : un contour clair, sinon « beaucoup » se confond avec le fond bleu ardoise */
+.ds-hero .pgsq,.ds-hero .pgsq.lo{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#fff 80%,transparent)}
+html.dark .ds-hero .pglink{color:color-mix(in srgb,var(--u-accent-dk) 80%,#fff)} /* sombre : « Tous les records › » lisible (≥ 4,5:1) */
+.pgspark{width:72px;height:26px;flex:none}.pgchev{flex:none}
+.pglink{display:inline-block;margin-top:4px;padding-left:0}.pgq{width:100%;margin:0 0 10px}#pgList .pgrow:first-child{border-top:0}
+/* records (bloc 3, maquette corrigée du 03/12 au soir) : le nom, son type en clair dessous en gris (« charge max · 18 nov. »),
+   la vraie série à droite ; plus de pastille. Le nom tient sur 2 lignes (deux « Tirage horizontal – … » restent lisibles en 375 px) ;
+   la série d'un ami ne prend jamais toute la ligne */
+.pgrecs .pgrow,.pgrec .pgrow{gap:8px}
+.pgtwo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pgn{font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pgkind{color:var(--mut);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgfr .pgval{min-width:0;max-width:50%;overflow:hidden;text-overflow:ellipsis}
+.pgold summary{cursor:pointer;padding:2px 0}.pgrank .me .pgname{font-weight:800}
+/* classement entre amis : bascule Charge max | 1RM estimé ; « Change d'exercice ▾ » = texte gris, la liste native s'ouvre par-dessus */
+.pgrankby{gap:6px;margin:2px 0 4px}.pgrankby .chip{flex:none}
+.pgpriv{margin:10px 0 0}.pgrankx{position:relative;display:inline-block;padding:8px 0;margin:-8px 0;cursor:pointer;color:inherit;font-weight:600}
+.pgrankx select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.pgrankx:focus-within{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
 .amchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}.amchips::-webkit-scrollbar{display:none}.amchips .chip{flex:none}
 .amcard{background:var(--card);border-radius:var(--r-md,14px);padding:12px;margin-bottom:var(--sp-2,8px);box-shadow:var(--elev-1,none)}
 .amph{width:100%;height:140px;object-fit:cover;border-radius:var(--r-sm,10px);margin-bottom:8px;display:block}
 .amtag{background:var(--u-hero,#6B2737);color:#fff;border-radius:var(--r-pill,999px);padding:2px 8px;font-size:11px;font-weight:700;letter-spacing:.04em}
 .amcard .hlink{color:var(--u-hero,var(--acc))}
 .amempty{text-align:center;padding:24px 18px}.amempty-i{font-size:34px;margin-bottom:6px}
+/* Fiche exercice › Historique (bloc 3, livraison C, 03/12 — maquette corrigée, écran 2) : courbe à périodes et mesures, records personnels,
+   meilleure charge par nombre de reps, 2 dernières séances. Cadres fins sur le fond de la feuille ; hausse en vert, baisse en gris (jamais en rouge) */
+.hcbox{border:1px solid var(--line);border-radius:var(--r-md,14px);padding:12px 14px;margin:0 0 10px}
+.hcbox h3{margin:0 0 2px;font-size:var(--fs-md,16px)}
+/* les pastilles de période restent à droite, à la même place quelle que soit la valeur (relecture) : la valeur passe à la ligne, pas les pastilles */
+.hctop{display:flex;justify-content:space-between;align-items:flex-start;gap:6px 8px}.hcnow{flex:1 1 0;min-width:0}.hctop .hcpers{flex:none}
+.hcinfo{background:none;padding:2px 0;min-height:0;color:var(--mut);font-size:var(--fs-xs,12px);font-weight:600;text-align:left}
+.hcbig{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-height:30px}.hcbig b{font-size:24px;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums}
+.hcdelta{font-weight:700;font-size:var(--fs-sm,13px);white-space:nowrap}
+.hcpers,.hcmets{flex-wrap:nowrap;gap:5px}.hcpers .chip,.hcmets .chip{flex:none;padding:6px 10px;min-height:32px}
+.hcmets{margin:8px 0 4px;overflow-x:auto;scrollbar-width:none}.hcmets::-webkit-scrollbar{display:none}
+.hcinfotx{margin:6px 0 0;line-height:1.4}.hcnone{margin:14px 0 6px}.hcsub{margin:0 0 2px}
+/* grand texte : le nom garde au moins ~40 % de la ligne, la valeur et la précision passent à la ligne (relecture) */
+.hcrow{display:grid;grid-template-columns:minmax(min(40%,8em),1fr) minmax(0,max-content) minmax(52px,max-content);align-items:baseline;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.hcbox h3+.hcrow,.hcsub+.hcrow{border-top:0}
+.hcl{font-weight:600;min-width:0}.hcone{color:var(--mut);font-weight:600;font-size:var(--fs-xs,12px)}
+.hcv{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.hcn{color:var(--mut);font-size:var(--fs-xs,12px);overflow-wrap:anywhere}
+.hcses h3+.hrow{border-top:0}.hcses .pglink{margin:2px 0 0;padding:10px 0 2px}
 /* sombre : mêmes règles que les tuiles profondes du design system */
-:where(html.dark) .hcal,:where(html.dark) .xcard,:where(html.dark) .hav{background:color-mix(in srgb,var(--u-accent-dk) 24%,var(--d-card,#1b1e23));color:var(--d-txt,#eee)}
+:where(html.dark) .hcal,:where(html.dark) .xcard{background:color-mix(in srgb,var(--u-accent-dk) 24%,var(--d-card,#1b1e23));color:var(--d-txt,#eee)}
 :where(html.dark) .hcal-scan,:where(html.dark) .hcal-next button{color:var(--d-txt,#eee)}
 :where(html.dark) .hring-fg,:where(html.dark) .hbar>i{stroke:var(--u-accent-dk);background:var(--u-accent-dk)}
 :where(html.dark) .hmrow{border-left-color:var(--u-accent-dk)}
 :where(html.dark) .hsea button{background:var(--u-action-dk);color:var(--u-on-dk)}
+:where(html.dark) .hsea{background:color-mix(in srgb,var(--u-accent-dk) 12%,var(--d-card,#181B20))}:where(html.dark) .hsea-l{color:var(--u-accent-dk)}
+:where(html.dark) .hsea .hmiss-b button.sec{color:var(--u-accent-dk);box-shadow:inset 0 0 0 1.5px var(--u-accent-dk)}
+:where(html.dark) .hmiss{border-top-color:color-mix(in srgb,var(--u-accent-dk) 25%,transparent)}
+:where(html.dark) .hday.today .hday-n{background:var(--d-txt,#ECEEF1);color:var(--d-bg,#0F1114)}:where(html.dark) .hday.today.done .hday-n,:where(html.dark) .hday.today.sport .hday-n{box-shadow:0 0 0 2px var(--d-txt,#ECEEF1)}
+:where(html.dark) .hrec-i{background:color-mix(in srgb,var(--mus-accent-dk,#DFC0CE) 16%,var(--d-card,#181B20))}
 :where(html.dark) .amtag{background:color-mix(in srgb,var(--u-accent-dk) 26%,var(--d-card,#1b1e23));color:var(--u-accent-dk)}
 :where(html.dark) .hlink,:where(html.dark) .amcard .hlink{color:var(--u-accent-dk)}
 
@@ -689,6 +793,14 @@ html.in-phone body:has(#restBar) .toast{bottom:172px}
 /* une fenêtre ouverte : la pilule de repos passe en haut (elle ne cache plus les boutons du bas, « Terminer et garder » compris) */
 body:has(#sheet .sheet-bg) .restbar{top:calc(10px + env(safe-area-inset-top));bottom:auto}
 html.in-phone body:has(#sheet .sheet-bg) .restbar{top:56px;bottom:auto}
+
+/* Progrès › Cette semaine (bloc 3, livraison D) : séries par grand groupe, barre avec la zone 10-20 en pointillés (maquette corrigée, écran 5) */
+.pgvol{padding-top:6px}.pgvrow{padding:10px 0;border-top:1px solid var(--line)}.pgvrow:first-child{border-top:0}
+.pgvtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pgvn{font-weight:700}.pgvv{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pgvbar{position:relative;height:8px;border-radius:4px;background:var(--vol-lo);margin-top:6px;overflow:visible}
+.pgvbar i{display:block;height:100%;border-radius:4px;max-width:100%}
+.pgz{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--mut);transform:translateX(-1px)}
+.pgvsub{margin-top:5px}.pgvzero{margin:12px 0 0}.pgvnote{margin:8px 0 0}
 
 #app{padding-top:calc(12px + env(safe-area-inset-top))}</style>
 <script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script><script src="vendor/chart.umd.min.js"></script>
@@ -1094,6 +1206,49 @@ function setScore(s, mt, bw) {
   if (mt === 'assist') return mE1rm(Math.max(0, b - w), r);
   return mE1rm(w, r);
 }
+// Records (bloc 3, maquette corrigée du 03/12 au soir, choix de Vuthy) : un record = une vraie série qui bat TOUTES les séries
+// d'avant, avec son type écrit en clair (plus de « 1RM » trompeur : le 1RM estimé reste pour les courbes) :
+//  · charge max : plus lourd (poids × reps, lesté ; > 0 kg) ; fait en 1 rep : « 1 rep (vrai 1RM) » ;
+//  · moins d'aide (assisté ; « sans aide » à 0) ;
+//  · reps max : le plus de reps en une série, toutes charges confondues (comme Liftoff et Caliber) ;
+//  · volume max (série) : le plus de kg × reps en une série (poids × reps) ;
+//  · durée max, distance max (il faut une durée / une distance avant : pas d'anciennes séries poids × reps).
+// Jamais la 1re fois (prior = null), égalité exclue. Une série qui bat plusieurs records : le 1er de la liste ci-dessus.
+// prior = les maxima des séries d'avant (recordPrior), passe tel quel par le pont iPhone (JSON : « aucune aide » = null).
+const REC_LABELS = { charge: 'charge max', one: '1 rep (vrai 1RM)', aid: "moins d'aide", reps: 'reps max', volume: 'volume max (série)', time: 'durée max', dist: 'distance max' };
+function recordPrior(sets, base) {
+  const p = base ? Object.assign({}, base) : { nR: 0, maxW: 0, maxR: 0, maxVol: 0, minAid: null, maxSec: 0, maxKm: 0 };
+  (sets || []).forEach((s) => {
+    const w = mN(s.w), r = mN(s.r);
+    if (r > 0) { p.nR++; p.maxW = Math.max(p.maxW, w); p.maxR = Math.max(p.maxR, r); p.maxVol = Math.max(p.maxVol, w * r); p.minAid = p.minAid == null ? w : Math.min(p.minAid, w); }
+    p.maxSec = Math.max(p.maxSec, mN(s.sec)); p.maxKm = Math.max(p.maxKm, mN(s.km));
+  });
+  return p;
+}
+// tous les records battus par une série, dans l'ordre de la liste
+function recordKinds(s, p, mt) {
+  const out = [], E = 1e-9, w = mN(s.w), r = mN(s.r);
+  if (!p) return out;
+  if (mt === 'time') return mN(s.sec) > 0 && p.maxSec > 0 && mN(s.sec) > p.maxSec + E ? ['time'] : out;
+  if (mt === 'dist') return mN(s.km) > 0 && p.maxKm > 0 && mN(s.km) > p.maxKm + E ? ['dist'] : out;
+  if (!(r > 0) || !(p.nR > 0)) return out;
+  if ((mt === 'wr' || mt === 'lest') && w > 0 && w > p.maxW + E) out.push(mt === 'wr' && r === 1 ? 'one' : 'charge');
+  if (mt === 'assist' && p.minAid != null && w < p.minAid - E) out.push('aid');
+  if (r > p.maxR) out.push('reps');
+  if (mt === 'wr' && w > 0 && w * r > p.maxVol + E) out.push('volume');
+  return out;
+}
+const recordKind = (s, p, mt) => recordKinds(s, p, mt)[0] || null;
+const recordLabel = (k, s) => (k === 'aid' && !(mN(s && s.w) > 0) ? 'sans aide' : REC_LABELS[k] || 'record');
+// message « Nouveau record » pendant la séance : les maxima comptent les séances d'avant (base) ET les séries déjà notées
+// aujourd'hui (today : un seul message par record) ; mais « jamais la 1re fois » (déjà des reps, une durée, une distance, une
+// aide avant) se lit sur les séances d'avant seulement, comme l'écran Records (recordLog) — relecture du 03/12 au soir :
+// sinon la 1re séance après un changement de type de mesure annonçait un record que l'écran Records ne montre pas.
+function recordKindLive(s, base, today, mt) {
+  if (!base) return null;
+  const ok = k => (k === 'time' ? base.maxSec > 0 : k === 'dist' ? base.maxKm > 0 : k === 'aid' ? base.minAid != null : base.nR > 0);
+  return recordKinds(s, recordPrior(today, base), mt).find(ok) || null;
+}
 // ▲ ＝ ▼ d'une série par rapport à la même série la dernière fois
 function setCmp(cur, prev, mt, bw) {
   if (!prev) return null;
@@ -1187,6 +1342,128 @@ function sugPillM(s, mt) {
   if (s.kind === 'under') return { up: false, goal: top > 0 ? `Objectif +${mKg(top)} × ${lo}-${hi}` : `Objectif ${lo}-${hi} reps`, why: `En dessous de ${lo} reps la dernière fois : on garde ${same} et on vise ${lo} à ${hi} reps.` };
   if (s.kind === 'keep') return { up: false, goal: top > 0 ? `Objectif +${mKg(top)} × ${hi}` : `Objectif ${hi} reps`, why: `On garde ${same} et on fait +1 rep par série, jusqu'à ${hi} reps partout.` };
   return { up: false, goal: `Objectif ${lo}-${hi} reps`, why: `Première fois : commence au poids du corps ; ajoute du lest quand tu dépasses ${hi} reps.` };
+}
+
+// Fiche exercice › Historique (bloc 3, livraison C, maquette corrigée du 03/12, réponses de Vuthy du 03/12) : calculs seulement.
+// 1. courbe par période (1M · 3M · 1A · Tout) et par mesure (1RM estimé · Charge max · Volume ; une seule courbe hors poids × reps),
+//    avec la valeur de la dernière séance et l'évolution sur la période ;
+// 2. records personnels de tous les temps (charge max, reps max, volume max série et séance, comme Liftoff et Caliber) ;
+// 3. meilleure charge par nombre de reps (idée de StrengthLog) : « 6 reps » = la charge la plus lourde pour 6 reps OU PLUS (choix de Vuthy).
+// L'écran : exHistHTML (core.js). Mêmes règles et mêmes cas que l'app iPhone : mobile/src/data/history.ts
+// (cas communs : mobile/src/data/history.cases.json ; tests : dev/testhistoc.py et history.test.ts).
+// rows = les séances de l'exercice, plus récente d'abord : [{ date, wid?, sets: [{ w, r, sec?, km? }] }] (séries de travail, ou stats),
+// une ligne par séance (hcMerge).
+const HC_PER = { '1M': 30, '3M': 91, '1A': 365 }; // jours ; « Tout » = tout l'historique
+const HC_PERS = ['1M', '3M', '1A', 'Tout'];
+const HC_MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const hcR2 = (v) => Math.round(v * 100) / 100;
+// « 2 040 » (espace fine insécable des milliers), « 787,5 »
+const hcBig = (v) => { const n = Math.round(mN(v)); return n >= 1000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : mNum(v); };
+// « 2 déc. », « 29 oct. 2025 » (l'année seulement si ce n'est pas celle d'aujourd'hui)
+const hcDay = (t, now) => { const d = new Date(t); return `${d.getDate()} ${HC_MOIS[d.getMonth()]}${d.getFullYear() !== new Date(now).getFullYear() ? ` ${d.getFullYear()}` : ''}`; };
+
+const hcMetrics = (mt) => (mt === 'wr' ? ['rm', 'load', 'vol'] : ['rm']);
+const hcMetLabel = (met, mt) => (met === 'load' ? 'Charge max' : met === 'vol' ? 'Volume' : curveLabel(mt));
+function hcInfoText(met, mt) {
+  if (met === 'load') return 'Charge max : la charge la plus lourde soulevée à chaque séance.';
+  if (met === 'vol') return 'Volume : charge × reps de toutes tes séries, à chaque séance.';
+  if (mt === 'wr') return '1RM estimé : la charge que tu pourrais soulever une seule fois, calculée avec ta meilleure série de chaque séance (charge × (1 + reps ÷ 30)). Ton vrai 1RM, c\'est une série d\'une seule rep : il est marqué « (vrai 1RM) » dans « Meilleure charge par nombre de reps » quand tu en as fait une.';
+  if (mt === 'lest' || mt === 'assist') return 'Force estimée : comme un 1RM estimé (charge × (1 + reps ÷ 30)), en comptant ton poids du corps, plus le lest ou moins l\'aide.';
+  if (mt === 'r') return 'Meilleure série : le plus de reps en une série, à chaque séance.';
+  if (mt === 'time') return 'Meilleur temps : ta série la plus longue, à chaque séance.';
+  return 'Plus longue distance : ta plus longue série, à chaque séance.';
+}
+// une ligne par séance (relecture de la livraison C) : si l'exercice revient dans la même séance (variante reprise, exercice
+// ajouté deux fois), ses séries sont mises bout à bout, dans l'ordre de la séance ; même séance = même wid (sinon même date)
+function hcMerge(rows) {
+  const out = [], at = new Map();
+  rows.forEach((x) => { const key = x.wid != null ? x.wid : x.date, o = at.get(key);
+    if (o) o.sets = o.sets.concat(x.sets); else { const n = Object.assign({}, x, { sets: x.sets.slice() }); at.set(key, n); out.push(n); } });
+  return out;
+}
+// une courbe à montrer ? (non pour un exercice noté à 0 kg : la carte de la courbe est cachée, les records restent)
+const hcHasCurve = (rows, mt, bw) => hcMetrics(mt).some((m) => hcCurve(rows, mt, bw, m, 'Tout', 0).pts.length > 0);
+// valeur d'une séance pour la courbe (arrondie comme elle s'affiche)
+function hcPoint(sets, mt, bw, met) {
+  if (met === 'load') return Math.max(0, ...sets.map((s) => mN(s.w)));
+  if (met === 'vol') return mR1(sets.reduce((t, s) => t + mN(s.w) * mN(s.r), 0));
+  const v = Math.max(0, ...sets.map((s) => setScore(s, mt, bw)));
+  return mt === 'wr' || mt === 'lest' || mt === 'assist' ? mR1(v) : v;
+}
+// une valeur par séance de la période, plus ancienne d'abord ; une séance sans valeur (0 kg, ancienne série sans durée) n'est pas un point
+function hcCurve(rows, mt, bw, met, per, now) {
+  const from = HC_PER[per] ? now - HC_PER[per] * 864e5 : -Infinity;
+  const pts = rows.filter((x) => x.date >= from && x.sets.length).map((x) => ({ date: x.date, v: hcPoint(x.sets, mt, bw, met) })).filter((p) => p.v > 0).reverse();
+  const n = pts.length;
+  return { pts, cur: n ? pts[n - 1].v : null, delta: n > 1 ? hcR2(pts[n - 1].v - pts[0].v) : null };
+}
+// 3 mois s'il y a au moins 2 séances dedans, sinon tout l'historique (pour ne pas ouvrir sur une courbe vide)
+const hcDefaultPer = (rows, now) => (rows.filter((x) => x.date >= now - HC_PER['3M'] * 864e5).length >= 2 ? '3M' : 'Tout');
+function hcValText(v, mt, met) {
+  if (v == null) return '';
+  if (met === 'vol') return `${hcBig(v)} kg`;
+  if (met === 'load') return mKg(v);
+  return scoreUnit(v, mt);
+}
+// « ↑ 12 kg », « ↓ 3 kg », « ＝ » ; rien avec une seule séance
+function hcDeltaText(d, mt, met) {
+  if (d == null) return '';
+  if (!d) return '＝';
+  const a = Math.abs(d);
+  const t = met === 'vol' ? `${hcBig(a)} kg` : met === 'load' ? mKg(a) : mt === 'r' ? mReps(Math.round(a)) : mt === 'time' ? fmtSec(a) : mt === 'dist' ? `${mNum(a)} km` : mKg(mR1(a));
+  return `${d > 0 ? '↑' : '↓'} ${t}`;
+}
+// records personnels de tous les temps : [{ k, label, val, note }] ; à égalité, la série la plus récente
+function hcPRs(rows, mt, bw, now) {
+  const all = [], out = [], add = (k, label, val, note) => out.push({ k, label, val, note });
+  rows.forEach((x) => x.sets.forEach((s) => all.push({ w: mN(s.w), r: mN(s.r), sec: mN(s.sec), km: mN(s.km), date: x.date })));
+  const best = (arr, better) => arr.reduce((b, s) => (!b || better(s, b) ? s : b), null);
+  const reps = all.filter((s) => s.r > 0);
+  if (mt === 'time') { const b = best(all.filter((s) => s.sec > 0), (s, o) => s.sec > o.sec); if (b) add('time', 'Durée max', fmtSec(b.sec), hcDay(b.date, now)); return out; }
+  if (mt === 'dist') {
+    const b = best(all.filter((s) => s.km > 0), (s, o) => s.km > o.km || (s.km === o.km && s.sec > 0 && !(o.sec > 0 && o.sec <= s.sec)));
+    if (b) add('dist', 'Distance max', `${mNum(b.km)} km`, b.sec > 0 ? `en ${fmtSec(b.sec)}` : hcDay(b.date, now));
+    return out;
+  }
+  if (mt === 'wr' || mt === 'lest') {
+    const b = best(reps.filter((s) => s.w > 0), (s, o) => s.w > o.w || (s.w === o.w && s.r > o.r));
+    if (b) add('charge', 'Charge max', (mt === 'lest' ? '+' : '') + mKg(b.w), `× ${b.r}`);
+  }
+  if (mt === 'assist') {
+    const b = best(reps, (s, o) => s.w < o.w || (s.w === o.w && s.r > o.r));
+    if (b) add('aid', b.w > 0 ? "Moins d'aide" : 'Sans aide', b.w > 0 ? `Aide ${mKg(b.w)}` : mReps(b.r), b.w > 0 ? `× ${b.r}` : '');
+  }
+  const rb = best(reps, (s, o) => s.r > o.r || (s.r === o.r && (mt === 'assist' ? s.w < o.w : s.w > o.w)));
+  if (rb) {
+    const note = mt === 'r' ? hcDay(rb.date, now) : mt === 'assist' ? (rb.w > 0 ? `aide ${mKg(rb.w)}` : 'sans aide')
+      : mt === 'lest' ? (rb.w > 0 ? `à +${mKg(rb.w)}` : 'sans lest') : rb.w > 0 ? `à ${mKg(rb.w)}` : '';
+    add('reps', 'Reps max (série)', mReps(rb.r), note);
+  }
+  if (mt === 'r') {
+    const j = best(rows.map((x) => ({ v: x.sets.reduce((t, s) => t + mN(s.r), 0), date: x.date })).filter((x) => x.v > 0), (s, o) => s.v > o.v);
+    if (j) add('repsJ', 'Reps max (séance)', mReps(j.v), hcDay(j.date, now));
+  }
+  if (mt === 'wr') {
+    const v = best(reps.filter((s) => s.w > 0), (s, o) => s.w * s.r > o.w * o.r);
+    if (v) add('volS', 'Volume max (série)', `${hcBig(v.w * v.r)} kg`, `${mNum(v.w)} × ${v.r}`);
+    const j = best(rows.map((x) => ({ v: mR1(x.sets.reduce((t, s) => t + mN(s.w) * mN(s.r), 0)), date: x.date })).filter((x) => x.v > 0), (s, o) => s.v > o.v);
+    if (j) add('volJ', 'Volume max (séance)', `${hcBig(j.v)} kg`, hcDay(j.date, now));
+  }
+  return out;
+}
+// meilleure charge par nombre de reps (poids × reps et lesté) : une ligne par nombre de reps déjà fait, la charge la plus lourde
+// pour N reps ou plus ; « one » = cette charge a vraiment été faite en 1 rep (« vrai 1RM ») ; « isNew » = battue à la dernière séance
+// (il fallait déjà une charge pour N reps ou plus avant : jamais la 1re fois) ; les lignes à 0 kg ne s'affichent pas ;
+// « vrai 1RM » seulement en poids × reps (en lesté, la charge soulevée comprend le poids du corps)
+function hcRepBest(rows, mt) {
+  if (mt !== 'wr' && mt !== 'lest') return [];
+  const sets = [], E = 1e-9;
+  rows.forEach((x, k) => x.sets.forEach((s) => { if (mN(s.r) > 0) sets.push({ w: mN(s.w), r: mN(s.r), k }); }));
+  const ns = [...new Set(sets.map((s) => s.r))].sort((a, b) => a - b);
+  return ns.map((n) => {
+    const ok = sets.filter((s) => s.r >= n), w = Math.max(...ok.map((s) => s.w)), prev = Math.max(0, ...ok.filter((s) => s.k > 0).map((s) => s.w));
+    return { n, w, val: (mt === 'lest' ? '+' : '') + mKg(w), one: mt === 'wr' && n === 1 && sets.some((s) => s.r === 1 && s.w === w), isNew: prev > 0 && w > prev + E };
+  }).filter((x) => x.w > 0);
 }
 
 // ---------- « Modifier la séance en cours » (livraison 4 du bloc Exercices, maquette B choisie par Vuthy le 29/11) ----------
@@ -1609,52 +1886,79 @@ function exerciseHistory(exId, excludeId, routine, forStats) {
 // Historique d'un exercice (point 4, décidé avec Vuthy le 29/11) : record (meilleure série au 1RM estimé), courbe du 1RM
 // estimé de chaque séance, et chaque séance avec ▲ ＝ ▼ par rapport à la fois d'avant (verdict de la séance fantôme).
 // Même calcul dans l'app iPhone : mobile/src/data/history.ts.
+// l'échauffement ne compte pas dans ▲ ＝ ▼ (comme le résumé de la séance fantôme), même avec « Échauffement dans les stats »
 function histVerdict(cur, prev, mt) {
+  cur = cur.filter(s => !s.wu); prev = prev.filter(s => !s.wu);
   const n = Math.min(cur.length, prev.length); if (!n) return null; let up = 0, dn = 0;
   for (let j = 0; j < n; j++) { const c = ghostCmp(cur[j], prev[j], mt); if (c > 0) up++; else if (c < 0) dn++; }
   return up > dn ? 1 : dn > up ? -1 : 0;
 }
-// types de mesure (30/11) : record et courbe au « score » de la série (1RM estimé, force avec le poids du corps, reps, temps, km)
+// types de mesure (30/11) : record et courbe au « score » de la série (1RM estimé, force avec le poids du corps, reps, temps, km) ;
+// une ligne par séance, même si l'exercice y revient deux fois (hcMerge, exhist.js)
 function exHistInfo(exId, excludeId) {
-  const h = exerciseHistory(exId, excludeId, undefined, true), mt = mtOf(exId), bw = bwNow(), sc = s => setScore(s, mt, bw); let best = null;
-  h.forEach(x => x.sets.forEach(s => { if (!best || sc(s) > best.rm) best = Object.assign({}, s, { rm: sc(s), date: x.date }); }));
+  const h = hcMerge(exerciseHistory(exId, excludeId, undefined, true)), mt = mtOf(exId), bw = bwNow(), sc = s => setScore(s, mt, bw); let best = null;
+  h.forEach(x => x.sets.forEach(s => { const v = sc(s); /* à score égal (0 kg) : le plus de reps, comme Progrès (03/12) */
+    if (!best || v > best.rm || (v === best.rm && (+s.r || 0) > (+best.r || 0))) best = Object.assign({}, s, { rm: v, date: x.date }); }));
   return { mt, best, rows: h.map((x, k) => ({ date: x.date, wid: x.wid, sets: x.sets, g: h[k + 1] ? histVerdict(x.sets, h[k + 1].sets, mt) : null })),
     pts: h.slice().reverse().map(x => ({ date: x.date, rm: Math.max(...x.sets.map(sc)) })) };
 }
-// records battus par séance : la meilleure série d'un exercice (1RM estimé) dépasse toutes les séances d'avant ; la 1re fois ne compte pas
+// records battus par séance (badge « N records » des séances, tuile Records de l'Accueil). Bloc 3, livraison B (03/12) :
+// mêmes lignes que l'écran Records (recordLog, progres.js : charge max, reps max, volume max… ; une ligne par record) ; la 1re fois ne compte pas
 function workoutRecords() {
-  const best = {}, out = {};
-  workouts().filter(w => !w.live).reverse().forEach(w => {
-    const top = {}; (w.ex || []).forEach(e => { const ws = (typeof statSets === "function" ? statSets(e) : workSets(e)), mt = mtOf(e.id), bw = bwNow(); if (ws.length) top[e.id] = Math.max(top[e.id] || 0, ...ws.map(s => setScore(s, mt, bw))); });
-    out[w._id] = Object.keys(top).filter(id => best[id] != null && top[id] > best[id] + 1e-9).length;
-    Object.keys(top).forEach(id => { if (best[id] == null || top[id] > best[id]) best[id] = top[id]; });
-  });
+  const done = workouts().filter(w => !w.live), out = {};
+  done.forEach(w => { out[w._id] = 0; });
+  recordLog(done).ev.forEach(e => { out[e.wid] = (out[e.wid] || 0) + 1; });
   return out;
 }
 const fmtDurH = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${pad(m % 60)}` : `${m} min`; };
 const fmtKg = n => String(Math.round((+n || 0) * 100) / 100).replace(".", ",");
-// courbe du 1RM estimé (fiche exercice) : temps réel en abscisse, un point par séance ; dessinée en SVG (pas de Chart.js dans la feuille)
-function rmCurveSVG(pts, mt) {
-  const u = v => scoreUnit(v, mt || "wr");
+// courbe de la fiche exercice (bloc 3, livraison C) : temps réel en abscisse, un point par séance (pts = [{ date, v }], hcCurve,
+// exhist.js) ; dessinée en SVG (pas de Chart.js dans la feuille) ; en bas, la 1re et la dernière date
+function rmCurveSVG(pts, label, unit) {
   if (!pts.length) return "";
-  const W = 320, H = 110, P = 8, t0 = pts[0].date, t1 = pts[pts.length - 1].date, lo = Math.min(...pts.map(p => p.rm)), hi = Math.max(...pts.map(p => p.rm));
-  const x = p => t1 > t0 ? P + (p.date - t0) / (t1 - t0) * (W - 2 * P) : W / 2, y = p => hi > lo ? H - P - (p.rm - lo) / (hi - lo) * (H - 2 * P) : H / 2;
+  const W = 320, H = 110, P = 8, t0 = pts[0].date, t1 = pts[pts.length - 1].date, lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
+  const x = p => t1 > t0 ? P + (p.date - t0) / (t1 - t0) * (W - 2 * P) : W / 2, y = p => hi > lo ? H - P - (p.v - lo) / (hi - lo) * (H - 2 * P) : H / 2;
   const d = pts.map((p, k) => `${k ? "L" : "M"}${x(p).toFixed(1)} ${y(p).toFixed(1)}`).join(" "), last = pts[pts.length - 1];
   // bas de la courbe : en jours si tout tient dans le même mois (« 2 nov. … 29 nov. »), sinon en mois (« mai 2026 »)
   const a = new Date(t0), z = new Date(t1), same = a.getFullYear() === z.getFullYear() && a.getMonth() === z.getMonth();
   const mo = dt => same ? `${dt.getDate()} ${MOIS[dt.getMonth()]}` : `${MOIS[dt.getMonth()]} ${dt.getFullYear()}`;
-  return `<svg class="rmcurve" viewBox="0 0 ${W} ${H}" role="img" aria-label="${curveLabel(mt || "wr")} de ${u(lo)} à ${u(hi)}"><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(last).toFixed(1)}" cy="${y(last).toFixed(1)}" r="4" fill="var(--accent)"/></svg>
-    <div class="row between xs mut"><span>${mo(a)}</span><span>${u(lo)} → ${u(hi)}</span><span>${t1 > t0 ? mo(z) : ""}</span></div>`;
+  const dots = pts.length <= 40 ? pts.slice(0, -1).map(p => `<circle cx="${x(p).toFixed(1)}" cy="${y(p).toFixed(1)}" r="2.6" fill="var(--accent)"/>`).join("") : "";
+  return `<svg class="rmcurve" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)} : de ${esc(unit(lo))} à ${esc(unit(hi))}, ${pts.length} séance${pts.length > 1 ? "s" : ""}"><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${dots}<circle cx="${x(last).toFixed(1)}" cy="${y(last).toFixed(1)}" r="4" fill="var(--accent)"/></svg>
+    <div class="row between xs mut"><span>${mo(a)}</span><span>${t1 > t0 ? mo(z) : ""}</span></div>`;
 }
-// onglet « Historique » de la fiche exercice (web) : même contenu que la fiche de l'app iPhone
+// onglet « Historique » de la fiche exercice (web), même contenu que la fiche de l'app iPhone (historique.tsx).
+// Bloc 3, livraison C (maquette corrigée du 03/12, réponses de Vuthy) : 1. courbe (période 1M · 3M · 1A · Tout, mesure 1RM estimé ·
+// Charge max · Volume, valeur de la dernière séance et évolution) ; 2. records personnels (remplacent l'ancienne carte « Record ») ;
+// 3. meilleure charge par nombre de reps ; 4. les 2 dernières séances (▲ ＝ ▼), puis « Toutes les séances › ». Calculs : exhist.js.
+// S.hc = les choix de la fiche ouverte (remis à zéro à chaque ouverture) ; actions hcPer, hcMet, hcInfo, hcAll (program.js)
+const HC_PER_SAID = { "1M": "1 mois", "3M": "3 mois", "1A": "1 an", Tout: "tout l'historique" };
 function exHistHTML(exId, excludeId) {
   const H = exHistInfo(exId, excludeId);
   if (!H.rows.length) return `<p class="mut sm" style="margin:16px 0">Pas encore de séance pour cet exercice : ton historique commencera après ta première série.</p>`;
-  const b = H.best, day = t => { const s = fmtDay(dateKey(new Date(t))); return s[0].toUpperCase() + s.slice(1) + (new Date(t).getFullYear() !== new Date().getFullYear() ? " " + new Date(t).getFullYear() : ""); };
-  const mt = H.mt, note = recordNote(b.rm, mt);
-  return `<div class="hrec"><div class="xs mut">Record</div><div class="hrecv">${esc(fmtSet(b, mt))}</div><div class="xs mut">${note ? esc(note) + " · " : ""}${day(b.date)}</div></div>
-    <div class="xs mut" style="margin:12px 0 4px">${curveLabel(mt)} · tout l'historique</div>${rmCurveSVG(H.pts, mt)}
-    <div style="margin-top:8px">${H.rows.map(x => `<div class="entry hrow"><span class="sm">${day(x.date)}</span><span class="sm">${x.sets.map(s => esc(fmtShort(s, mt))).join(" · ")} ${ghostBadge(x.g)}</span></div>`).join("")}</div>`;
+  const mt = H.mt, now = Date.now(), bw = bwNow(), day = t => { const s = fmtDay(dateKey(new Date(t))); return s[0].toUpperCase() + s.slice(1) + (new Date(t).getFullYear() !== new Date().getFullYear() ? " " + new Date(t).getFullYear() : ""); };
+  if (!S.hc || S.hc.id !== exId) S.hc = { id: exId, per: hcDefaultPer(H.rows, now), met: "rm", all: false, info: false };
+  S.hc.ex = excludeId;
+  const st = S.hc, mets = hcMetrics(mt), met = mets.includes(st.met) ? st.met : "rm", label = hcMetLabel(met, mt);
+  const k = hcCurve(H.rows, mt, bw, met, st.per, now), dl = hcDeltaText(k.delta, mt, met);
+  const dcol = k.delta > 0 ? "var(--fn-up)" : k.delta < 0 ? "var(--fn-down)" : "var(--mut)";
+  const chip = (act, v, txt, on, said) => `<button class="chip ${on ? "on" : ""}" data-act="${act}" data-v="${v}" aria-pressed="${on}"${said ? ` aria-label="${esc(said)}"` : ""}>${esc(txt)}</button>`;
+  const inPer = H.rows.some(x => !HC_PER[st.per] || x.date >= now - HC_PER[st.per] * 864e5);
+  const curve = k.pts.length ? rmCurveSVG(k.pts, label, v => hcValText(v, mt, met))
+    : `<p class="sm mut hcnone">${inPer ? "Rien à tracer pour cette mesure sur cette période." : `Pas de séance sur ${st.per === "1A" ? "la dernière année" : st.per === "1M" ? "le dernier mois" : "les 3 derniers mois"} : choisis « Tout ».`}</p>`;
+  const row = (l, v, n) => `<div class="hcrow"><span class="hcl">${l}</span><span class="hcv">${esc(v)}</span><span class="hcn">${esc(n || "")}</span></div>`;
+  const prs = hcPRs(H.rows, mt, bw, now), reps = hcRepBest(H.rows, mt);
+  const ses = st.all ? H.rows : H.rows.slice(0, 2);
+  return `${hcHasCurve(H.rows, mt, bw) ? `<div class="hcbox hccurve">
+      <div class="hctop"><div class="hcnow"><button class="hcinfo" data-act="hcInfo" aria-expanded="${!!st.info}" aria-label="${esc(label)} : explication">${esc(label)} <span aria-hidden="true">ⓘ</span></button>
+        <div class="hcbig">${k.cur != null ? `<b>${esc(hcValText(k.cur, mt, met))}</b>${dl ? ` <span class="hcdelta" style="color:${dcol}">${esc(dl)}</span>` : ""}` : ""}</div></div>
+        <div class="chips hcpers" role="group" aria-label="Période">${HC_PERS.map(p => chip("hcPer", p, p, p === st.per, `${p}, ${HC_PER_SAID[p]}`)).join("")}</div></div>
+      ${st.info ? `<p class="xs mut hcinfotx">${esc(hcInfoText(met, mt))}</p>` : ""}
+      ${mets.length > 1 ? `<div class="chips hcmets" role="group" aria-label="Mesure de la courbe">${mets.map(m => chip("hcMet", m, hcMetLabel(m, mt), m === met)).join("")}</div>` : ""}
+      ${curve}</div>` : ""}
+    ${prs.length ? `<div class="hcbox hcprs"><h3>Records personnels</h3>${prs.map(p => row(esc(p.label), p.val, p.note)).join("")}</div>` : ""}
+    ${reps.length ? `<div class="hcbox hcreps"><h3>Meilleure charge par nombre de reps</h3><p class="xs mut hcsub">La plus lourde pour ce nombre de reps ou plus.</p>${reps.map(x => row(`${mReps(x.n)}${x.one ? ` <span class="hcone">(vrai 1RM)</span>` : ""}`, x.val, x.isNew ? "nouveau" : "")).join("")}</div>` : ""}
+    <div class="hcbox hcses"><h3>Séances</h3>${ses.map(x => `<div class="entry hrow"><span class="sm">${day(x.date)}</span><span class="sm">${x.sets.map(s => esc(fmtShort(s, mt))).join(" · ")} ${ghostBadge(x.g)}</span></div>`).join("")}
+      ${!st.all && H.rows.length > 2 ? `<button class="ghost hlink pglink" data-act="hcAll">Toutes les séances (${H.rows.length}) ›</button>` : ""}</div>`;
 }
 // note d'exercice qui revient à la séance suivante (manque chez Hevy et Strong, analyse du 28/11)
 function lastNote(exId, excludeId) { for (const w of workouts()) { if (w._id === excludeId) continue; const e = (w.ex || []).find(x => x.id === exId && x.note); if (e) return e.note; } return ""; }
@@ -1688,10 +1992,10 @@ function stalled(exId) {
 }
 // étirements et cardio du catalogue (30/11) : ne comptent ni dans le volume ni dans la récupération musculaire
 const noMuscleLoad = x => !!x && (x.kind === "etirement" || x.kind === "cardio");
-function weeklyVolume(daysBack = 7) {
-  const since = Date.now() - daysBack * 864e5; const vol = {}; VOLUME_GROUPS.forEach(g => vol[g] = 0);
-  workouts().forEach(w => {
-    if (w.start < since) return;
+// volume par groupe de muscles d'une liste de séances (muscle principal = 1 série, secondaire = ½) ; sert aussi à « Cette semaine » (progres.js)
+function volumeOf(ws) {
+  const vol = {}; VOLUME_GROUPS.forEach(g => vol[g] = 0);
+  ws.forEach(w => {
     (w.ex || []).forEach(e => {
       const n = (typeof statSets === "function" ? statSets(e) : workSets(e)).length; if (!n) return; const x = getEx(e.id); if (noMuscleLoad(x)) return;
       const prim = new Set(x.prim.map(m => MUSCLES[m]?.[1]).filter(Boolean));
@@ -1700,6 +2004,10 @@ function weeklyVolume(daysBack = 7) {
     });
   });
   return vol;
+}
+function weeklyVolume(daysBack = 7) {
+  const since = Date.now() - daysBack * 864e5;
+  return volumeOf(workouts().filter(w => !(w.start < since)));
 }
 
 // ===================== IA (Claude via la page) =====================
@@ -3343,12 +3651,13 @@ function histSheet(id) {
 }
 
 // ===================== PROGRÈS =====================
-// 3 onglets en haut (option 3, décidé avec Vuthy le 29/11) : Corps (bilan, poids, calories, photos) · Exercices (progression,
-// volume, records) · Séances (toutes les séances par mois, sans limite, et le calendrier du mois)
+// 3 onglets en haut (option 3, décidé avec Vuthy le 29/11) : Corps (bilan, poids, calories, photos) · Exercices (records récents,
+// cette semaine, mes exercices : bloc 3, progres.js) · Séances (toutes les séances par mois, sans limite, et le calendrier du mois)
 const PROG_TABS = [["corps", "Corps"], ["exos", "Exercices"], ["seances", "Séances"]];
 const ICON_CAL = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const ICON_LIST = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/></svg>';
 function viewProgress() {
+  if (S.progSub && typeof progSubHTML === "function") { const sub = progSubHTML(S.progSub); if (sub) return statusBanner() + sub; } // sous-écrans (progres.js)
   const tab = PROG_TABS.some(([k]) => k === S.progTab) ? S.progTab : "corps";
   const cal = tab === "seances" && workouts().some(w => !w.live) ? `<button class="icobtn" data-act="progCal" aria-label="${S.progCal ? "Voir la liste des séances" : "Voir le calendrier du mois"}" title="${S.progCal ? "Liste" : "Calendrier"}">${S.progCal ? ICON_LIST : ICON_CAL}</button>` : "";
   const head = `${statusBanner()}<div class="row between"><h1>Progrès</h1>${cal}</div>
@@ -3359,17 +3668,8 @@ function viewProgress() {
     <div class="card"><h2>Poids</h2>${typeof weightLineHTML === "function" ? weightLineHTML() : ""}<canvas id="chW" height="180"></canvas><p class="xs mut">Points = pesées · ligne = tendance lissée (moins sensible à l'eau et au sel).</p></div>
     <div class="card"><h2>Calories (14 derniers jours)</h2><canvas id="chK" height="180"></canvas></div>
     ${photosCardHTML()}`;
-  const exIds = [...new Set(workouts().flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => e.id)))];
-  if (!S.progEx || !exIds.includes(S.progEx)) S.progEx = exIds[0] || null;
-  const vol = weeklyVolume(7);
-  // records : la meilleure série selon le type de mesure (1RM estimé, force avec le poids du corps, reps, temps, km)
-  const bw = bwNow(), recs = exIds.map(id => { const mt = mtOf(id), sc = s => setScore(s, mt, bw), h = exerciseHistory(id, undefined, undefined, true); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || sc(s) > sc(b) ? s : b, null); return { id, mt, best }; }).filter(x => x.best);
-  return `${head}
-    <div class="card"><h2>Progression par exercice</h2>${exIds.length ? `<select data-act="progEx">${exIds.map(id => `<option value="${id}" ${id === S.progEx ? "selected" : ""}>${esc(getEx(id).name)}</option>`).join("")}</select><canvas id="chE" height="180" style="margin-top:8px"></canvas><p class="xs mut">${S.progEx && mtOf(S.progEx) !== "wr" ? `${curveLabel(mtOf(S.progEx))} : ta meilleure série de chaque séance.` : "1RM estimé (formule d'Epley) de ta meilleure série + charge max de chaque séance."}</p>` : `<p class="mut sm">Enregistre des séances pour voir ta progression.</p>`}</div>
-    <div class="card"><h2>Volume des 7 derniers jours</h2><p class="xs mut">Séries dures par muscle (secondaire = ½). Repère des études : ~10-20 séries/semaine pour l'hypertrophie (Schoenfeld 2017, Pelland 2024).</p>
-      <table class="vol">${VOLUME_GROUPS.map(g => { const v = vol[g]; const col = v >= 10 ? "var(--grn)" : v >= 6 ? "var(--org)" : "var(--red)";
-        return `<tr><td style="width:42%">${g}</td><td><div class="bar"><i style="width:${Math.min(100, v / 20 * 100)}%;background:${col}"></i></div></td><td style="width:40px;text-align:right">${r1(v)}</td></tr>`; }).join("")}</table></div>
-    <div class="card"><h2>Records</h2>${recs.map(x => `<div class="entry"><span class="sm">${esc(getEx(x.id).name)}</span><span class="sm b">${esc(fmtSet(x.best, x.mt))}${x.mt === "wr" ? ` <span class="mut xs">(1RM ≈ ${r0(e1rm(x.best))})</span>` : ""}</span></div>`).join("") || `<p class="mut sm">—</p>`}</div>`;
+  // Exercices (bloc 3, livraison A, 03/12) : 3 cartes ; les anciennes (progression, volume, records) sont à un tap (progres.js)
+  return head + progExosHTML();
 }
 const MOIS_LONG = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
 const monthOf = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
@@ -3417,11 +3717,11 @@ function drawCharts() {
   if ($("#chK")) charts.push(new Chart($("#chK"), { type: "bar", data: { labels: ks.map(k => fmtDay(k).split(" ").slice(0, 2).join(" ")), datasets: [
     { label: "Apports", data: ks.map(k => r0(dayTotals(k).kcal)), backgroundColor: CC($("#chK")).bars, borderRadius: 4, _ds: { backgroundColor: "bars" } },
     { type: "line", label: "Cible", data: ks.map(() => T.kcal), borderColor: CC($("#chK")).target, pointRadius: 0, borderDash: [5, 4], _ds: { borderColor: "target" } }] }, options: { plugins: { legend: { display: false } } } }));
-  if ($("#chE") && S.progEx && mtOf(S.progEx) !== "wr") { const mt = mtOf(S.progEx), bw = bwNow(), h = exerciseHistory(S.progEx).slice().reverse();
+  if ($("#chE") && S.progEx && mtOf(S.progEx) !== "wr") { const mt = mtOf(S.progEx), bw = bwNow(), h = exerciseHistory(S.progEx, typeof pgLiveId === "function" ? pgLiveId() : undefined).slice().reverse();
     // autres types de mesure : une seule courbe, la meilleure série de chaque séance (temps, reps, km, force avec le poids du corps)
     charts.push(new Chart($("#chE"), { type: "line", data: { labels: h.map(x => fmtDay(dateKey(new Date(x.date)))), datasets: [
       { label: curveLabel(mt), data: h.map(x => r1(Math.max(...x.sets.map(s => setScore(s, mt, bw))))), borderColor: CC($("#chE")).rm, tension: .25, _ds: { borderColor: "rm" } }] }, options: { plugins: { legend: { position: "bottom" } } } })); }
-  else if ($("#chE") && S.progEx) { const h = exerciseHistory(S.progEx).slice().reverse();
+  else if ($("#chE") && S.progEx) { const h = exerciseHistory(S.progEx, typeof pgLiveId === "function" ? pgLiveId() : undefined).slice().reverse();
     charts.push(new Chart($("#chE"), { type: "line", data: { labels: h.map(x => fmtDay(dateKey(new Date(x.date)))), datasets: [
       { label: "1RM estimé", data: h.map(x => r1(Math.max(...x.sets.map(e1rm)))), borderColor: CC($("#chE")).rm, tension: .25, _ds: { borderColor: "rm" } },
       { label: "Charge max", data: h.map(x => Math.max(...x.sets.map(s => s.w))), borderColor: CC($("#chE")).point, borderDash: [4, 4], tension: .25, _ds: { borderColor: "point" } }] }, options: { plugins: { legend: { position: "bottom" } } } })); }
@@ -4576,10 +4876,14 @@ function swipeBlocked(t) {
   return false;
 }
 function swipeGo(dir) { // dir = +1 → section de droite, -1 → section de gauche
+  // sous-écran de Progrès (bloc 3) : glisser vers la droite = « ‹ » (le geste retour de l'iPhone), pas l'onglet Séance
+  const back = dir < 0 && S.tab === "progress" && !!S.progSub;
   const i = SWIPE_TABS.indexOf(S.tab), j = i + dir; const app = $("#app");
-  if (j < 0 || j >= SWIPE_TABS.length) { app.style.transition = "transform .2s"; app.style.transform = ""; return; }
+  if (!back && (j < 0 || j >= SWIPE_TABS.length)) { app.style.transition = "transform .2s"; app.style.transform = ""; return; }
   app.style.transition = "transform .16s ease-in, opacity .16s"; app.style.transform = `translateX(${-dir * 100}%)`; app.style.opacity = ".3";
-  setTimeout(() => { S.tab = SWIPE_TABS[j]; S.sheet = null; window.scrollTo(0, 0); render();
+  setTimeout(() => { if (!back) S.tab = SWIPE_TABS[j]; S.progSub = null; S.pgQ = ""; S.sheet = null; window.scrollTo(0, 0); /* on revient toujours sur l'écran principal de Progrès */
+    const ae = document.activeElement; if (ae && ae !== document.body && ae.blur) ae.blur(); /* clavier ouvert (recherche) : sinon render() attend (contre-vérification du 03/12) */
+    render();
     app.style.transition = "none"; app.style.transform = `translateX(${dir * 40}%)`; app.style.opacity = ".3";
     requestAnimationFrame(() => requestAnimationFrame(() => { app.style.transition = "transform .2s ease-out, opacity .2s"; app.style.transform = ""; app.style.opacity = ""; })); }, 150);
 }
@@ -5162,7 +5466,7 @@ function takeVar(i, key, keep) {
 // ---------- fiche exercice : photo (ou 3D), muscles ciblés, variantes par matériel ----------
 // i = position de l'exercice dans la séance en cours (actions « Utiliser », « Pas envie », etc.)
 function exMuscleSheet(exId, i) {
-  S.exEq = null; S.bodyAnim = true; S.exTab = "ex";
+  S.exEq = null; S.bodyAnim = true; S.exTab = "ex"; S.hc = null; // S.hc : choix de l'onglet Historique (période, mesure…), remis à zéro
   return () => {
     const x = getEx(exId), w = liveWorkout(), live = i != null && w?.ex[i]?.id === exId;
     const img = exImgOf(exId);
@@ -5294,6 +5598,13 @@ document.addEventListener("input", ev => { const el = ev.target; if (el.dataset?
   const v = k => $(`input[data-input=draft][data-i="${i}"][data-k="${k}"]`)?.value ?? ""; const btn = $(`[data-act=logSet][data-i="${i}"]`), b = btn && btn.querySelector(".vl");
   if (!b) return; const mt = btn.dataset.mt || "wr", lbl = setLbl({ w: v("w"), r: v("r"), sec: v("sec"), km: v("km"), min: v("min") }, mt);
   b.textContent = mt === "time" && !(S.editSet && S.editSet.i === +i) ? lbl : (S.editSet && S.editSet.i === +i ? "Enregistrer " : "") + (lbl || "Valider la série"); });
+function hcSet(key, v, el) {
+  if (!S.hc) return; S.hc[key] = v;
+  const p = $(".sheet .extp[data-p=hist]"); if (!p) return;
+  const act = el && el.dataset.act, dv = el && el.dataset.v; p.innerHTML = exHistHTML(S.hc.id, S.hc.ex);
+  const f = act === "hcAll" ? p.querySelectorAll(".hcses .hrow")[2] : act && p.querySelector(`[data-act="${act}"]${dv ? `[data-v="${dv}"]` : ""}`);
+  if (f) { if (act === "hcAll") f.setAttribute("tabindex", "-1"); f.focus({ preventScroll: true }); }
+}
 Object.assign(PROG_ACT, {
   exInfo: el => { S.bodyEx = el.dataset.v; openSheet(exMuscleSheet(el.dataset.v, +el.dataset.i)); },
   exMedia: el => { S.exMedia = el.dataset.v; S.bodyAnim = true; renderSheet(); },
@@ -5302,6 +5613,9 @@ Object.assign(PROG_ACT, {
   // onglets de la fiche : on montre / cache sans tout redessiner (le corps 3D reste chargé) ; « resize » recale le corps 3D
   exTab: el => { S.exTab = el.dataset.v; $$(".sheet [data-act=exTab]").forEach(b => { b.classList.toggle("on", b === el); b.setAttribute("aria-selected", b === el); });
     $$(".sheet .extp").forEach(d => d.classList.toggle("on", d.dataset.p === S.exTab)); window.dispatchEvent(new Event("resize")); },
+  // onglet Historique (bloc 3, livraison C) : on ne redessine que lui (le corps 3D de l'onglet Exercice reste chargé), le focus reste sur le bouton
+  hcPer: el => hcSet("per", el.dataset.v, el), hcMet: el => hcSet("met", el.dataset.v, el),
+  hcInfo: el => hcSet("info", !(S.hc && S.hc.info), el), hcAll: el => hcSet("all", true, el),
   exEq: el => { S.exEq = el.dataset.v; $$(".sheet [data-act=exEq]").forEach(b => b.classList.toggle("on", b === el)); $$(".sheet .exvar").forEach(d => d.classList.toggle("on", d.dataset.eq === S.exEq)); },
   takeVar: el => { const i = +el.dataset.i, key = el.dataset.v, w = liveWorkout(); if (!w || !w.ex[i]) return;
     const n = (w.ex[i].sets || []).length, name = getEx(w.ex[i].id).name, vname = exVariants(w.ex[i].id).find(v => v.key === key)?.name || "";
@@ -5790,11 +6104,19 @@ const ACT = {
       S.editSet = null; updW(w => Object.assign(w.ex[i].sets[j], v, { rir: d.wu || mt === "time" || mt === "dist" ? null : d.rir ?? null })); toast("Série corrigée"); return; }
     const dr = S.draft[i] || (S.draft[i] = {});
     Object.assign(dr, { w: v.w, sec: v.sec ?? dr.sec, km: v.km ?? dr.km, min: v.km != null ? (v.sec ? r1(v.sec / 60) : dr.min) : dr.min });
-    dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; if (!(typeof ssSkipRest === "function" && ssSkipRest(w0, i, !!dr.wu))) restStart(w0.ex[i].id, !!dr.wu); // superset : repos après le dernier (bloc 2)
+    dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; const ssSkip = typeof ssSkipRest === "function" && ssSkipRest(w0, i, !!dr.wu); if (!ssSkip) restStart(w0.ex[i].id, !!dr.wu); // superset : repos après le dernier (bloc 2)
     updW(w => w.ex[i].sets.push(Object.assign(v, { rir: dr.wu || mt === "time" || mt === "dist" ? null : rirDone ?? null, wu: !!dr.wu, t: Date.now() })));
     const wasWu = !!dr.wu; if (dr.wu) dr.wu = false;
-    const bw = bwNow(), h = exerciseHistory(liveWorkout().ex[i].id, liveWorkout()._id); const best = h.flatMap(x => x.sets).reduce((b, s) => Math.max(b, setScore(s, mt, bw)), 0);
-    if (!wasWu && best && setScore(v, mt, bw) > best) toast(mt === "wr" ? "🏆 Nouveau record (1RM estimé) !" : "🏆 Nouveau record !");
+    // même règle que les records de Progrès (maquette corrigée du 03/12 au soir, choix de Vuthy : le message suit les nouveaux
+    // records et dit lequel, « 🏆 Nouveau record : charge max ! ») : mieux que les séances d'avant ET que les séries déjà notées
+    // aujourd'hui (un seul message par record), égalité exclue, jamais la 1re fois, échauffement selon le réglage (statSets).
+    const lw = liveWorkout(), id = lw.ex[i].id, cnt = e => typeof statSets === "function" ? statSets(e) : workSets(e);
+    const h = exerciseHistory(id, lw._id, undefined, true).filter(x => x.sets.length);
+    const today = lw.ex.flatMap((e, k) => e.id !== id ? [] : cnt(k === i ? Object.assign({}, e, { sets: (e.sets || []).slice(0, -1) }) : e));
+    // recordKindLive : « jamais la 1re fois » se lit sur les séances d'avant seulement (comme l'écran Records ; relecture du 03/12 au soir)
+    const kind = !wasWu || !!profile().wuStats ? recordKindLive(v, h.length ? recordPrior(h.flatMap(x => x.sets)) : null, today, mt) : null;
+    // superset : le message « enchaîne … » vient d'être affiché ; on garde les deux dans un seul message (un toast remplace l'autre)
+    if (kind) { const ss = ssSkip ? ($(".toast")?.textContent || "") : ""; toast(`🏆 Nouveau record : ${recordLabel(kind, v)} !${ss ? ` · ${ss}` : ""}`); }
   },
   // chrono de la carte (durée) : ▶ lance, « Arrêter et noter » enregistre le temps, « Annuler » n'enregistre rien
   chronoGo: el => { const i = +el.dataset.i, w = liveWorkout(); if (!w) return; const goal = Math.round(parseFloat($(`input[data-input=draft][data-i="${i}"][data-k="sec"]`)?.value)) || 0;
@@ -5868,7 +6190,7 @@ const ACT = {
     if (r.error) { toast(r.error); return; } if (liveWorkout()) addExToLive(r.id); S.exItems = null; closeSheet(); },
   finishW: () => { S.chrono = null; clearInterval(window._chr); const nEl = $("#wNotes"), notes = nEl ? nEl.value : (liveWorkout()?.notes || ""); /* note : menu ⋯ (bloc 2) */ updW(w => { w.live = false; w.end = Date.now(); w.notes = notes; w.ex = w.ex.filter(e => (e.sets || []).length); w.ex.forEach(e => { delete e.hidden; }); }); /* retirés avec séries (livraison 4) : enregistrés normalement */ clearInterval(window._wt); S.draft = {}; restStop(); const lw = workouts().find(x => !x.live && x.end); toast("Séance enregistrée 💪" + (lw ? ` · ≈ ${r0(workoutKcal(lw))} kcal` : "")); },
   cancelW: () => openSheet(() => `<h2>Abandonner la séance ?</h2><p class="sm mut">Les séries notées seront supprimées.</p><div class="row"><button class="sec grow" data-act="closeSheet">Non</button><button class="grow" style="background:var(--red)" data-act="cancelWok">Oui, supprimer</button></div>`),
-  cancelWok: () => { S.chrono = null; clearInterval(window._chr); const w = liveWorkout(); if (w) Store.del(w._id); S.draft = {}; closeSheet(); },
+  cancelWok: () => { S.chrono = null; clearInterval(window._chr); restStop(); clearInterval(window._wt); /* la pilule de repos s'arrête aussi (03/12) */ const w = liveWorkout(); if (w) Store.del(w._id); S.draft = {}; closeSheet(); },
   openHist: el => openSheet(histSheet(el.dataset.v)),
   // Progrès : onglets Corps / Exercices / Séances, calendrier du mois (29/11)
   progTab: el => { S.progTab = el.dataset.v; render(); window.scrollTo(0, 0); },
@@ -6017,6 +6339,12 @@ document.addEventListener("click", ev => {
   const a = el.dataset.act; if (el.tagName === "SELECT" || (el.tagName === "INPUT" && el.type === "checkbox")) return;
   if (ACT[a]) { if (a !== "closeSheetBg") ev.preventDefault(); ACT[a](el, ev); }
 });
+// clavier (app Mac, navigateur) : Entrée ou Espace sur une ligne « role=button » = un tap (bloc 3, relecture du 03/12)
+document.addEventListener("keydown", ev => {
+  if (ev.key !== "Enter" && ev.key !== " ") return; const el = ev.target;
+  if (!el || !el.matches || !el.matches('[role="button"][data-act]') || /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+  ev.preventDefault(); el.click();
+});
 document.addEventListener("change", ev => {
   const el = ev.target;
   if (el.dataset.file === "cxMedia") { const f = el.files?.[0]; if (f && S.cx) { S.cx.media = f; S.cx.mediaKind = /^video/.test(f.type) ? "video" : "photo"; S.cx.mediaUrl = URL.createObjectURL(f); renderSheet(); } el.value = ""; return; }
@@ -6033,7 +6361,7 @@ document.addEventListener("change", ev => {
   if (el.dataset.act === "range") { const [a, b] = el.value.split("-").map(Number), w = liveWorkout();
     if (w) (w.ex || []).forEach((e, k) => { if (e.id === el.dataset.v) delete S.draft[k]; }); // kg / reps pré-remplis suivent la nouvelle fourchette
     setRange(el.dataset.v, a, b); return; }
-  if (el.dataset.act === "progEx") { S.progEx = el.value; render(); return; }
+  if (el.dataset.act === "progEx") { S.progEx = el.value; el.blur(); render(); return; } // sans blur, render() attend (isEditing) et la courbe ne change pas
   if (el.dataset.act === "moodTrack") { const pr = clone(Store.get("profile", {})); pr.moodTrack = el.checked; Store.set("profile", pr); renderSheet(); return; }
   if (el.dataset.act === "gymGoto") { if (el.value) gymGoto(el.value); el.value = ""; return; }
   if (el.dataset.act === "copyChk") { S.copySel[+el.dataset.v] = el.checked; renderSheet(); return; }
@@ -6116,10 +6444,15 @@ function dsAfter() {
   const app = document.getElementById("app"); let hero = null;
   if (S.tab === "home" || S.tab === "explore" || S.tab === "amis" || S.tab === "progs") hero = null; // ces écrans ont leurs propres cartes profondes
   else if (S.tab === "today") hero = app.querySelector(".ring")?.closest(".card");
-  else if (S.tab === "progress") hero = app.querySelector("canvas")?.closest(".card");
+  // Progrès (choix de Vuthy du 04/12, après la publication du bloc 3 où la carte foncée avait disparu) : « Records récents » sur
+  // Exercices ; la carte du graphique sur Corps et Mes exercices (comme avant) ; la 1re carte sur les autres sous-écrans
+  // (« Cette semaine », « Records ») ; rien sur Séances. Règle : la couleur du design ne disparaît jamais d'un écran.
+  else if (S.tab === "progress") hero = app.querySelector(".pgrec") || app.querySelector("canvas")?.closest(".card") || (app.querySelector(".pghd") ? app.querySelector(".card") : null);
   else if (S.tab === "workout") hero = app.querySelector(".set,.exhead")?.closest(".card") || app.querySelector(".card");
   else hero = app.querySelector(".card");
-  if (hero) hero.classList.add("ds-hero");
+  // sans animation (04/12) : sur Progrès, drawCharts a déjà lu les styles de la page avant ce point, la carte passait donc du
+  // blanc au foncé en 0,2 s à chaque affichage (texte déjà blanc : illisible pendant ce temps) ; .ds-now coupe les transitions
+  if (hero) { hero.classList.add("ds-now", "ds-hero"); void hero.offsetHeight; hero.classList.remove("ds-now"); }
   dsCharts();
 }
 // Couleurs des graphiques (lues par drawCharts dans ui.js) : jetons Progression, lisibles sur la carte foncée.
@@ -6205,6 +6538,7 @@ function tabResolve(el) {
   if (d.home) S.day = todayKey(); // depuis l'Accueil ou Explorer : toujours aujourd'hui (pas le jour ouvert dans le Journal)
   if (d.sub && v === "fridge") S.kTab = d.sub;
   if (d.sub && v === "progress") S.progTab = d.sub;
+  if (v === "progress") S.progSub = null; // la barre du bas et les tuiles ouvrent toujours l'écran principal de Progrès (bloc 3)
   if (d.start && !liveWorkout() && ACT.startW && program()[d.start]) ACT.startW({ dataset: { v: d.start } }); // la séance a pu être renommée ou retirée par une synchro
   return v;
 }
@@ -6253,7 +6587,9 @@ function homeNextSession() {
   const min = durs.length ? Math.max(5, Math.round(durs.reduce((a, b) => a + b, 0) / durs.length / 3e5) * 5) : null;
   return { name, ex: P[name].ex.length, min };
 }
-function homePlanned(k) {
+// « quelque chose est prévu dans la semaine » (semaine type, jour choisi, jours fixes, habitudes) : sinon, au premier lancement,
+// l'Accueil propose la prochaine séance plutôt que « Repos »
+function homeAnyPlan(k) {
   try {
     const p = profile(); if (Array.isArray(p.weekPlan) && p.weekPlan.some(Boolean)) return true;
     if (day(k).dayType) return true;
@@ -6265,13 +6601,13 @@ function homeSession(k) {
   const lw = liveWorkout();
   if (lw) {
     const sh = (lw.ex || []).filter(e => !e.hidden), done = sh.filter(e => workSets(e).length).length;
-    return { kind: "live", title: `Séance en cours · ${lw.name}`, sub: `${done}/${sh.length} exercices · ${lw.paused ? "en pause" : fmtDurH(sxDurMs(lw, Date.now()))}`, btn: "Reprendre" };
+    return { kind: "live", name: lw.name, title: `Séance en cours · ${lw.name}`, sub: `${done}/${sh.length} exercices · ${lw.paused ? "en pause" : fmtDurH(sxDurMs(lw, Date.now()))}`, btn: "Reprendre" };
   }
   const tw = workouts().find(w => !w.live && dateKey(new Date(w.start)) === k);
-  if (tw) { const n = (tw.ex || []).filter(e => workSets(e).length).length; return { kind: "fait", title: `Séance faite ✓ · ${tw.name}`, sub: `${n} exercice${n > 1 ? "s" : ""}${tw.end > tw.start ? ` · ${fmtDurH(sxDurMs(tw, tw.end))}` : ""}` }; }
+  if (tw) { const n = (tw.ex || []).filter(e => workSets(e).length).length; return { kind: "fait", name: tw.name, title: `Séance faite ✓ · ${tw.name}`, sub: `${n} exercice${n > 1 ? "s" : ""}${tw.end > tw.start ? ` · ${fmtDurH(sxDurMs(tw, tw.end))}` : ""}` }; }
   const nx = homeNextSession(); let type = "muscu";
   try { type = dayTypeInfo(k).type; } catch (e) {}
-  if (type === "repos" && !homePlanned(k)) type = "muscu"; // premier lancement, rien de prévu : on propose la prochaine séance
+  if (type === "repos" && !homeAnyPlan(k)) type = "muscu"; // premier lancement, rien de prévu : on propose la prochaine séance
   if (type !== "muscu") { // jour de repos (ou de sport, de cardio) prévu : jamais une ligne vide
     let j = 1; for (; j <= 7; j++) { let t2 = "repos"; try { t2 = dayTypeInfo(addDays(k, j)).type; } catch (e) {} if (t2 === "muscu") break; }
     const when = j > 7 ? "" : j === 1 ? "demain" : JOURS_LONG[parseKey(addDays(k, j)).getDay()];
@@ -6279,7 +6615,91 @@ function homeSession(k) {
     return { kind: "repos", title: lab, sub: when ? `prochaine séance ${when}${nx ? ` · ${nx.name}` : ""}` : "aucune séance prévue cette semaine" };
   }
   if (!nx) return { kind: "vide", title: "Séance", sub: "Ton programme n'a pas encore d'exercice", btn: "Ouvrir" };
-  return { kind: "next", title: `Séance · ${nx.name}`, sub: [`${nx.ex} exercice${nx.ex > 1 ? "s" : ""}`, nx.min ? `~${nx.min} min` : ""].filter(Boolean).join(" · "), btn: "Commencer", start: nx.name };
+  return { kind: "next", name: nx.name, title: `Séance · ${nx.name}`, sub: [`${nx.ex} exercice${nx.ex > 1 ? "s" : ""}`, nx.min ? `~${nx.min} min` : ""].filter(Boolean).join(" · "), btn: "Commencer", start: nx.name };
+}
+// ---------- Accueil « C revue » (04/12, maquette validée par Vuthy) : la semaine en haut ----------
+// États d'un jour : « done » (séance terminée), « sport » (activité notée : sport ou cardio), « miss » (jour passé prévu en muscu, rien
+// fait), « » (repos, jours à venir : pas d'état « prévu »). Jamais de jour raté avant la 1re séance terminée (nouvel utilisateur,
+// semaine type qu'on vient de régler), ni avant l'activation d'un programme à jours fixes. Lit plannedType et le choix manuel du
+// journal, pas dayTypeInfo (que Nutrition fait passer un jour raté en « repos » : la pastille grise ne doit pas en dépendre).
+const JOUR_L = ["L", "M", "M", "J", "V", "S", "D"];
+// séances terminées par jour (la plus récente d'abord) et date de la 1re séance terminée
+function homeIdx() {
+  const by = {}; let floor = null, last = null, live = false; // workouts() : la plus récente d'abord
+  workouts().forEach(w => { if (w.live) { live = true; return; } if (!w.start) return; const k = dateKey(new Date(w.start)); (by[k] = by[k] || []).push(w._id); floor = k; last = last || k; });
+  return { by, floor, last, live };
+}
+function homeFloor() { return homeIdx().floor; }
+// jour prévu en muscu : le type choisi à la main dans le journal, sinon la semaine type (ou les habitudes, ou les jours fixes)
+function homePlanned(k) {
+  const d = day(k); if (d.dayType && typeof DAY_TYPES !== "undefined" && DAY_TYPES[d.dayType]) return d.dayType === "muscu";
+  try { return plannedType(k) === "muscu"; } catch (e) { return false; }
+}
+function homeDayState(k, I) {
+  I = I || homeIdx();
+  if ((I.by[k] || []).length) return "done";
+  try { if (actType(day(k))) return "sport"; } catch (e) {}
+  if (k >= todayKey() || !I.floor || k < I.floor) return "";
+  try { if (progFixedOn(progAdv())) { const R = progRec(progActiveId()); if (R && R.actAt && k < R.actAt) return ""; } } catch (e) {}
+  return homePlanned(k) ? "miss" : "";
+}
+function homeWeek(k = todayKey()) {
+  const I = homeIdx(), m = weekKey(parseKey(k)), t = todayKey();
+  return JOUR_L.map((l, i) => { const x = addDays(m, i); return { k: x, n: parseKey(x).getDate(), l, state: homeDayState(x, I), today: x === t, wids: I.by[x] || [] }; });
+}
+// séances prévues cette semaine : jours du programme actif (hors jours fixes), sinon les jours prévus en muscu ; un jour raté reste
+// dans le total (« 2 / 4 » colle aux pastilles grises) ; jamais moins que les séances faites
+function homePlanCount(k = todayKey()) {
+  const m = weekKey(parseKey(k)), I = homeIdx(); let plan = 0, done = 0;
+  for (let i = 0; i < 7; i++) { const x = addDays(m, i); if (homePlanned(x)) plan++; done += (I.by[x] || []).length; }
+  try { const R = progRec(progActiveId()); if (R && R.days && !progFixedOn(progAdv())) plan = R.days; } catch (e) {}
+  return Math.max(plan, done);
+}
+// « Ta semaine » › Poids moy. : moyenne des pesées de lundi à aujourd'hui (1 décimale), écart avec la moyenne de toute la
+// semaine d'avant (null s'il manque l'une des deux) ; à l'écran l'écart reste gris (jamais rouge ni vert).
+function homeWeight(k = todayKey()) {
+  const m = weekKey(parseKey(k)), r1_ = n => Math.round(n * 10) / 10;
+  const avg = (a, b) => { const v = []; for (let x = a; x <= b; x = addDays(x, 1)) { const w = +(Store.get("d-" + x)?.weight || 0); if (w) v.push(w); } return v.length ? v.reduce((t, w) => t + w, 0) / v.length : null; };
+  const now = avg(m, k), prev = avg(addDays(m, -7), addDays(m, -1));
+  return { avg: now == null ? null : r1_(now), diff: now == null || prev == null ? null : r1_(now - prev) };
+}
+// « Records de la semaine » : les mêmes lignes que l'écran Records (« Cette semaine »), les plus récentes d'abord ;
+// before = le meilleur du MÊME type avant cette séance (séances d'avant seulement, comme recordLog).
+function homeRecBefore(e, done) {
+  let p = null; done.filter(w => w.start < e.date).sort((a, b) => a.start - b.start)
+    .forEach(w => (w.ex || []).forEach(x => { if (x.id === e.exId) p = recordPrior(statSets(x), p); }));
+  if (!p) return "";
+  const t = e.type;
+  if (t === "charge" || t === "one") return e.mt === "lest" ? `+${mKg(p.maxW)}` : mKg(p.maxW);
+  if (t === "reps") return mReps(p.maxR);
+  if (t === "volume") return mKg(p.maxVol);
+  if (t === "aid") return p.minAid > 0 ? `aide ${mKg(p.minAid)}` : "sans aide";
+  if (t === "time") return fmtSec(p.maxSec);
+  if (t === "dist") return `${mNum(p.maxKm)} km`;
+  return "";
+}
+function homeWeekRecords(k = todayKey(), n = 3) {
+  let done = [], ev = [];
+  let all = 0;
+  try { done = pgDone(); const m = weekKey(parseKey(k)), L = recordLog(done).ev; all = L.length; ev = L.filter(e => dateKey(new Date(e.date)) >= m).sort(pgEvSort); } catch (e) { return { total: 0, all: 0, list: [] }; }
+  return { total: ev.length, all, list: ev.slice(0, n).map(e => ({ exId: e.exId, name: getEx(e.exId).name, type: e.type, label: e.label,
+    k: dateKey(new Date(e.date)), setTxt: pgRecVal(e.set, e.mt), before: homeRecBefore(e, done) })) };
+}
+// Séance pas faite (version simple, §5.4) : seulement si Muscu fournit « Passer » (progSkipNext / progUnskip / progSkipInfo) ;
+// rien aujourd'hui ni en cours ; pas en « jours fixes » ; le jour raté le plus récent parmi les 6 jours d'avant (au-delà, il
+// porterait le même nom qu'aujourd'hui), après la dernière séance terminée, sans « Passer » fait depuis ce jour-là.
+function homeMissed(k = todayKey()) {
+  if (typeof progSkipNext !== "function" || typeof progUnskip !== "function" || typeof progSkipInfo !== "function") return null; // déclarées en const ou en function
+  const I = homeIdx();
+  if (I.live || (I.by[k] || []).length) return null;
+  try { if (progFixedOn(progAdv())) return null; } catch (e) {}
+  let sk = null; try { const s = progSkipInfo(); if (s && s.at) sk = dateKey(new Date(s.at)); } catch (e) {}
+  for (let i = 1; i <= 6; i++) {
+    const x = addDays(k, -i);
+    if (I.last && x <= I.last) return null;
+    if (homeDayState(x, I) === "miss") return sk && sk >= x ? null : { k: x, jour: JOURS_LONG[parseKey(x).getDay()] };
+  }
+  return null;
 }
 // aliments à finir vite (même règle que le frigo : 3 jours ou moins), le plus urgent d'abord
 function homeFinish() {
@@ -6290,29 +6710,15 @@ function homeFinish() {
   return { n: it.length, txt };
 }
 // 3 chiffres de la semaine : poids tendance (flèche sur 7 jours, écart sur 30 jours comme l'ancienne tuile), séances, records
-function homeNums(k) {
-  const tr = x => { try { return weightTrendAt(x).trend; } catch (e) { return null; } }, r1_ = n => Math.round(n * 10) / 10;
-  const now = tr(k), w7 = tr(addDays(k, -7)), w30 = tr(addDays(k, -30));
-  const last = now == null ? null : { t: now }, ws = { length: w30 == null ? 0 : 30 };
-  const dw7 = now != null && w7 != null ? now - w7 : 0, dw30 = now != null && w30 != null ? now - w30 : null;
-  const wk = weekKey(parseKey(k)), mine = workouts().filter(w => !w.live && dateKey(new Date(w.start)) >= wk && dateKey(new Date(w.start)) <= k);
-  let plan = 0; for (let i = 0; i < 7; i++) { try { if (dayTypeInfo(addDays(wk, i)).type === "muscu") plan++; } catch (e) {} }
-  try { const R = progRec(progActiveId()); if (R && R.days && !progFixedOn(progAdv())) plan = R.days; } catch (e) {} // programme actif : ses jours par semaine
-  plan = Math.max(plan, mine.length);
-  let rec = 0; try { const R = workoutRecords(); mine.forEach(w => { rec += R[w._id] || 0; }); } catch (e) {}
-  return [
-    { k: "poids", l: "Poids", v: last ? r1_(last.t) : null, arrow: !last ? "" : dw7 > 0.2 ? "↗" : dw7 < -0.2 ? "↘" : "→", sub: dw30 == null || ws.length < 8 ? "" : `${dw30 > 0 ? "+" : dw30 < 0 ? "−" : ""}${fmtKg(Math.abs(r1_(dw30)))} kg / 30 j`, sub2: "corps" },
-    { k: "semaine", l: "Semaine", done: mine.length, plan, sub2: "seances" },
-    { k: "records", l: "Records", v: rec, sub2: "exos" }
-  ];
-}
 function homeData() {
   const k = todayKey(); let t = { kcal: 0, p: 0, c: 0, f: 0 }, T = { kcal: 0, p: 0, c: 0, f: 0 };
   try { t = dayTotals(k); T = tDay(k); } catch (e) {}
+  const wk = homeWeek(k), recs = homeWeekRecords(k);
   return {
     kcal: { left: Math.round((T.kcal || 0) - (t.kcal || 0)), eaten: Math.round(t.kcal || 0), goal: Math.round(T.kcal || 0) },
     mac: [["p", "Protéines"], ["c", "Glucides"], ["f", "Lipides"]].map(([m, l]) => ({ k: m, l, v: Math.round(t[m] || 0), goal: Math.round(T[m] || 0) })),
-    next: homeNextMeal(k, T), sea: homeSession(k), fin: homeFinish(), nums: homeNums(k), amis: amisFeed().slice(0, 3)
+    next: homeNextMeal(k, T), sea: homeSession(k), fin: homeFinish(), amis: amisFeed().slice(0, 3),
+    week: wk, wnum: { done: wk.reduce((t, d) => t + d.wids.length, 0), plan: homePlanCount(k), rec: recs.total, w: homeWeight(k) }, recs, miss: homeMissed(k)
   };
 }
 
@@ -6323,6 +6729,58 @@ function homeRingSVG(eaten, goal) {
   return `<svg class="hring" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke-width="9" class="hring-bg"/><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke-width="9" stroke-linecap="round" class="hring-fg" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" transform="rotate(-90 ${s / 2} ${s / 2})"/></svg>`;
 }
 const SCAN_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9v6M10 9v6M13 9v6M17 9v6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+// Accueil « ★ C revue » (04/12, maquette validée par Vuthy) : semaine, calories, à finir vite, séance du jour, Ta semaine,
+// Records de la semaine, Communauté, Explorer l'app. Idées : la semaine en pastilles (Hevy, Liftin'), les records de la semaine
+// (Liftoff), le fil des amis (Strava) ; en mieux : un jour raté se rattrape en 1 tap, sans série cassée ni reproche.
+const JOUR_C = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+const HOME_ST = { done: "séance faite", sport: "sport", miss: "séance ratée" };
+const HOME_EXP = [["🏅", "Classements", "entre amis, par exercice"], ["🎯", "Quêtes", "petits défis de la semaine"], ["⭐", "Rangs", "ton niveau qui monte"], ["📚", "Nouveaux programmes", "calisthénie, cardio, maison…"]];
+const AM_VERB = { workout: "une séance", recipe: "une recette", meal: "un repas", diet: "une diète", program: "un programme", tip: "une astuce" };
+const hDec = n => n.toFixed(1).replace(".", ",");
+function homeAgo(iso) {
+  const t = Date.parse(iso || ""); if (!t) return "";
+  const m = Math.max(0, Math.round((Date.now() - t) / 6e4)), k = dateKey(new Date(t));
+  if (m < 60) return m < 2 ? "à l'instant" : `il y a ${m} min`;
+  if (k === todayKey()) return `il y a ${Math.round(m / 60)} h`;
+  if (k === addDays(todayKey(), -1)) return "hier";
+  const d = new Date(t); return `${JOUR_C[d.getDay()]} ${d.getDate()}`;
+}
+function homeWeekHTML(W) {
+  const days = W.map(d => {
+    const lab = `${JOURS_LONG[parseKey(d.k).getDay()]} ${d.n}`, what = [d.today ? "aujourd'hui" : "", HOME_ST[d.state] || ""].filter(Boolean).join(", ");
+    return `<button class="hday${d.state ? ` ${d.state}` : ""}${d.today ? " today" : ""}" data-act="homeDay" data-v="${d.k}" aria-label="${lab}${what ? ` : ${what}` : ""}"${d.today ? ' aria-current="date"' : ""}><span class="hday-l" aria-hidden="true">${d.today ? "AUJ." : d.l}</span><span class="hday-n" aria-hidden="true">${d.n}</span></button>`;
+  }).join("");
+  return `<div class="hweek" role="group" aria-label="Ta semaine">${days}</div>
+    <div class="hleg"><span><i class="done"></i>séance faite</span><span><i class="sport"></i>sport</span><span><i class="miss"></i>séance ratée</span></div>`;
+}
+function homeSeaHTML(s, M) {
+  const nx = M ? homeNextSession() : null, lab = s.name ? { live: "Séance en cours", fait: "Séance faite ✓", next: "Séance du jour" }[s.kind] || "" : "";
+  const btn = nx ? "" : !s.btn ? "" : s.kind === "next" ? `<button data-act="tab" data-v="workout" data-start="${esc(s.start)}">${s.btn}</button>` : `<button data-act="tab" data-v="workout">${s.btn}</button>`;
+  const miss = nx ? `<div class="hmiss"><div class="hmiss-t">Séance de ${esc(M.jour)} pas faite</div><div class="hmiss-b"><button data-act="tab" data-v="workout" data-start="${esc(nx.name)}">La faire maintenant</button><button class="sec" data-act="homeSkip">Passer</button></div></div>` : "";
+  return `<div class="hsea hmrow" data-u="muscu" data-act="tab" data-v="workout" role="button" tabindex="0"><div class="grow">${lab ? `<div class="hsea-l">${lab}</div>` : ""}<div class="hmrow-t">${esc(s.name || s.title)}</div><div class="hmrow-s">${esc(s.sub)}</div></div>${btn}${miss}</div>`;
+}
+function homeWkHTML(N) {
+  const W = N.w, d = W.diff, wsub = W.avg == null ? "pas de pesée" : d == null ? "kg" : d === 0 ? "=" : `${d > 0 ? "+" : "−"}${hDec(Math.abs(d))} kg`;
+  const c = (k, act, l, v, sub) => `<button class="hwk-c" data-k="${k}" ${act}><span class="hwk-l">${l}</span><span class="hwk-v">${v}</span><span class="hwk-s">${sub}</span></button>`;
+  return `<h2 class="hsect">Ta semaine</h2><div class="hwk">
+    ${c("seances", 'data-act="tab" data-v="progress" data-sub="seances"', "Séances", N.plan ? `${N.done} / ${N.plan}` : `${N.done}`, "cette semaine")}
+    ${c("records", 'data-act="homeRecs"', "Records", `${N.rec}`, N.rec > 1 ? "battus" : "battu")}
+    ${c("poids", 'data-act="tab" data-v="progress" data-sub="corps"', "Poids moy.", W.avg == null ? "—" : hDec(W.avg), wsub)}</div>`;
+}
+function homeRecsHTML(R) {
+  const head = `<div class="hsech hrecsec"><h2 class="hsect">Records de la semaine</h2>${R.all ? `<button class="hlink" data-act="homeRecs">Tout voir ›</button>` : ""}</div>`;
+  if (!R.list.length) return `${head}<p class="hrecs0">Pas encore de record cette semaine : ta prochaine séance peut en apporter un.</p>`;
+  return head + `<div class="hrecs">${R.list.map(r => { const d = parseKey(r.k), when = `${JOUR_C[d.getDay()]} ${d.getDate()}`, sub = [r.label, when, r.before ? `avant : ${r.before}` : ""].filter(Boolean).join(" · ");
+    return `<div class="hrw" data-act="pgEx" data-v="${esc(r.exId)}" role="button" tabindex="0" aria-label="${esc(`${r.name} : ${r.setTxt}, ${sub}`)}"><span class="hrec-i" aria-hidden="true">🏆</span><span class="hrec-t"><b>${esc(r.name)}</b><span>${esc(sub)}</span></span><span class="hrec-v">${esc(r.setTxt)}</span></div>`; }).join("")}</div>`;
+}
+function homeComHTML(L) {
+  if (!L.length) return `<h2 class="hsect">Communauté</h2><div class="hcom hcom0"><span>Ajoute des amis pour voir leurs séances</span><button class="sec" data-act="amisOpen">Ajouter</button></div>`;
+  const cheer = typeof frCheer === "function";
+  return `<div class="hsech"><h2 class="hsect">Communauté</h2><button class="hlink" data-act="amisOpen">Amis ›</button></div><div class="hcom">${L.map(a => {
+    const K = amKind(a.kind), ago = homeAgo(a.created_at);
+    return `<div class="hfr" data-u="${K[1]}"><span class="hcav" aria-hidden="true">${esc((a.who || "?").charAt(0).toUpperCase())}</span><span class="hcx"><span><b>${esc(a.who)}</b> a partagé ${AM_VERB[a.kind] || AM_VERB.tip}${a.title ? ` : <b>${esc(a.title)}</b>` : ""}</span>${ago ? `<span class="hcago">${ago}</span>` : ""}</span>${cheer ? `<button class="hcheer" data-act="homeCheer" data-v="${esc(a.id)}" data-uid="${esc(a.uid)}" aria-label="Encourager ${esc(a.who)}">👏</button>` : ""}</div>`; }).join("")}</div>`;
+}
+const homeExpHTML = () => `<h2 class="hsect">Explorer l'app</h2><div class="hexp">${HOME_EXP.map(([i, t, s]) => `<div class="hexrow"><span class="hexi" aria-hidden="true">${i}</span><span class="hexx"><b>${t}</b><span>${s}</span></span><span class="hsoon">bientôt</span></div>`).join("")}</div>`;
 function homeHTML() {
   const H = homeData(), K = H.kcal;
   const ib = (tab, lab) => `<button class="ghost dsh-ib" data-act="tab" data-v="${tab}" aria-label="${lab}" title="${lab}"><svg viewBox="0 0 24 24">${ICONS[tab]}</svg></button>`;
@@ -6333,20 +6791,32 @@ function homeHTML() {
   const cal = `<div class="hcal" data-u="nutrition" data-act="tab" data-v="today" data-home="1" role="button" tabindex="0" aria-label="Ouvrir le journal Nutrition">
     <div class="hcal-top"><div class="grow">${big}</div><button class="hcal-scan" data-act="scanHub" data-home="1" aria-label="Scanner un aliment" title="Scanner">${SCAN_SVG}</button>${homeRingSVG(K.eaten, K.goal)}</div>
     <div class="hmacs">${mac}</div>${next}</div>`;
-  const s = H.sea;
-  const btn = !s.btn ? "" : s.kind === "next" ? `<button data-act="tab" data-v="workout" data-start="${esc(s.start)}">${s.btn}</button>` : `<button data-act="tab" data-v="workout">${s.btn}</button>`;
-  const sea = `<div class="hsea hmrow" data-u="muscu" data-act="tab" data-v="workout" role="button" tabindex="0"><div class="grow"><div class="hmrow-t">${esc(s.title)}</div><div class="hmrow-s">${esc(s.sub)}</div></div>${btn}</div>`;
   const fin = H.fin ? `<div class="hfin hmrow" data-u="cuisine"><div class="grow"><div class="hmrow-t">🥬 ${H.fin.n} aliment${H.fin.n > 1 ? "s" : ""} à finir vite</div><div class="hmrow-s">${esc(H.fin.txt)}</div></div><button class="hlink" data-act="tab" data-v="fridge" data-sub="recettes" data-urgent="1">Recettes ›</button></div>` : "";
-  const num = c => {
-    const v = c.k === "poids" ? (c.v == null ? "—" : `${fmtKg(c.v)} kg ${c.arrow}`) : c.k === "semaine" ? (c.plan ? `${c.done} / ${c.plan}` : `${c.done}`) : `${c.v} 🏆`;
-    const sub = c.k === "poids" ? c.sub : c.k === "semaine" ? `séance${(c.plan || c.done) > 1 ? "s" : ""}` : "cette semaine";
-    return `<button class="hnum" data-k="${c.k}" data-act="tab" data-v="progress" data-sub="${c.sub2}"><span class="hnum-l">${c.l}</span><span class="hnum-v">${v}</span>${sub ? `<span class="hnum-s">${esc(sub)}</span>` : ""}</button>`;
-  };
-  const amis = H.amis.length ? `<div class="hamis"><div class="row between"><h3 class="hsec">Tes amis</h3><button class="hlink" data-act="amisOpen">Tout voir ›</button></div>
-    <div class="havs">${H.amis.map(a => { const K2 = amKind(a.kind); return `<button class="hav" data-u="${K2[1]}" data-act="amisOpen"><span>${esc(a.who)} · ${esc(a.title || K2[0])}</span></button>`; }).join("")}</div></div>` : "";
-  return `${statusBanner()}<div class="row between hhead"><h1>Aujourd'hui</h1><div class="row" style="gap:2px">${ib("coach", "Coach")}${ib("profile", "Profil")}</div></div>
-    ${cal}${sea}${fin}<div class="hnums">${H.nums.map(num).join("")}</div>${amis}`;
+  const date = new Date().toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+  return `${statusBanner()}<div class="row between hhead"><div class="hhead-t"><h1>Aujourd'hui</h1><span class="hdate">${esc(date)}</span></div><div class="row hhead-ic">${ib("coach", "Coach")}${ib("profile", "Profil")}</div></div>
+    ${homeWeekHTML(H.week)}${cal}${fin}${homeSeaHTML(H.sea, H.miss)}${homeWkHTML(H.wnum)}${homeRecsHTML(H.recs)}${homeComHTML(H.amis)}${homeExpHTML()}`;
 }
+// « Passer » : un petit message « Annuler » pendant 5 s, un seul à la fois
+let homeToastT = 0;
+function homeUndoToast(msg) {
+  $$(".toast").forEach(x => x.remove()); clearTimeout(homeToastT);
+  const t = document.createElement("div"); t.className = "toast htoast"; t.setAttribute("role", "status");
+  t.innerHTML = `<span>${esc(msg)}</span><button data-act="homeUndo">Annuler</button>`; document.body.appendChild(t);
+  homeToastT = setTimeout(() => t.remove(), 5000);
+}
+Object.assign(ACT, {
+  // toucher un jour : 1 séance → sa fiche ; plusieurs → le calendrier de Progrès sur ce jour ; sinon le Journal à ce jour-là
+  homeDay: el => {
+    const k = el.dataset.v, ids = homeIdx().by[k] || [];
+    if (ids.length === 1) return openSheet(histSheet(ids[0]));
+    if (ids.length > 1) { Object.assign(S, { tab: "progress", progTab: "seances", progSub: null, progCal: true, calMonth: monthOf(parseKey(k).getTime()), calDay: k, sheet: null }); window.scrollTo(0, 0); return render(); }
+    S.day = k; ACT.tab({ dataset: { v: "today" } });
+  },
+  homeSkip: () => { let r = null; try { r = progSkipNext(); } catch (e) {} render(); if (r) homeUndoToast(`${r.name} passée`); },
+  homeUndo: () => { $$(".htoast").forEach(x => x.remove()); clearTimeout(homeToastT); try { progUnskip(); } catch (e) {} render(); },
+  homeRecs: () => { ACT.tab({ dataset: { v: "progress", sub: "exos" } }); S.progSub = "records"; S.recTab = "moi"; render(); },
+  homeCheer: el => { try { frCheer(el.dataset.uid, el.dataset.v); } catch (e) {} }
+});
 
 // ---------- Explorer (maquette accueil-valide, écran 3) ----------
 // Contenu réel : Programmes = « Fait pour moi » (le générateur) + le catalogue quand il existera (livraison B, progCatalogCards) ;
@@ -7205,5 +7675,340 @@ document.addEventListener("change", ev => { const el = ev.target, k = el && el.d
   if (k === "rmPlate") { setProfileKeys({ plateMin: +el.value }); render(); } else if (k === "rmAuto") { setProfileKeys({ autoClose: +el.value }); render(); } });
 // Profil › Séance : l'entrée « Réglages muscu › »
 (function () { const vp0 = viewProfile; viewProfile = function () { return vp0.apply(this, arguments).replace('<div class="card"><h2>Séance</h2>', '<div class="card"><h2>Séance</h2><button class="sec" style="width:100%;margin-bottom:10px" data-act="tab" data-v="rmuscu">⚙︎ Réglages muscu ›</button>'); }; })();
+
+// ===================== PROGRÈS › EXERCICES (bloc 3, livraison A, 03/12) =====================
+// Maquette « progres-finale » validée par Vuthy le 03/12 : 3 cartes (Records récents, Cette semaine, Mes exercices),
+// le reste à un tap (« Tous les records › », « Détail › », « Tous mes exercices › »).
+// Idées : Liftoff (records récents, records des amis), Caliber (le corps de la semaine en couleur), StrengthLog et Hevy
+// (liste des exercices avec 1RM et courbe). En mieux : tout gratuit et sans limite de temps, pas de partie « jeu ».
+// Décidé avec Vuthy le 03/12 : semaine = lundi → aujourd'hui, comparée aux MÊMES jours de la semaine d'avant ;
+// corps : beaucoup = 10 séries ou plus, un peu = moins de 10, rien = 0 ; les 3 anciennes cartes restent derrière les liens.
+
+// ---------- calculs (sans affichage) ----------
+const pgDone = () => workouts().filter(w => !w.live); // la séance en cours ne compte pas (comme workoutRecords et l'Accueil)
+// Records datés, dans l'ordre (écran Records, Records récents, badge des séances et tuile de l'Accueil : workoutRecords, core.js).
+// Maquette corrigée du 03/12 au soir (maquette-progres-finale-v2, choix de Vuthy) : un record = une vraie série et son type
+// écrit en clair (charge max, 1 rep (vrai 1RM), moins d'aide, reps max, volume max (série), durée max, distance max : règles
+// dans measure.js, recordKinds). Par exercice et par séance : la meilleure série de chaque type, comparée aux séances d'AVANT
+// seulement ; la 1re fois ne compte pas ; une égalité non plus. Une même série qui bat plusieurs records n'a qu'une ligne
+// (le 1er type de la liste) ; deux séries différentes = deux lignes. Plus de type « 1RM estimé » ici : il reste pour
+// « Mes exercices » et les courbes (best, pts). ws = séances terminées, dans n'importe quel ordre. Sans Store : testable seul.
+// à score égal (0 kg × reps : score 0), la série avec le plus de reps est la meilleure (relecture du 03/12) ; ne change pas les records
+const pgMoreReps = (a, b) => !!a && (!b || (+a.r || 0) > (+b.r || 0));
+const PG_PRI = { charge: 0, one: 0, aid: 1, reps: 2, volume: 3, time: 4, dist: 4 };
+const pgLoad = (s, mt) => mt === "assist" ? -(+s.w || 0) : (+s.w || 0); // assisté : moins d'aide = plus lourd
+// la meilleure série de la séance pour chaque type (à égalité : le plus de reps, ou la plus lourde)
+const PG_BETTER = {
+  charge: (a, b) => (+a.w || 0) - (+b.w || 0) || (+a.r || 0) - (+b.r || 0),
+  aid: (a, b) => (+b.w || 0) - (+a.w || 0) || (+a.r || 0) - (+b.r || 0),
+  reps: (a, b, mt) => (+a.r || 0) - (+b.r || 0) || pgLoad(a, mt) - pgLoad(b, mt),
+  volume: (a, b) => (+a.w || 0) * (+a.r || 0) - (+b.w || 0) * (+b.r || 0) || (+a.w || 0) - (+b.w || 0),
+  time: (a, b) => (+a.sec || 0) - (+b.sec || 0),
+  dist: (a, b) => (+a.km || 0) - (+b.km || 0)
+};
+// la plus lourde (pour le classement entre amis à la charge max) ; à égalité, le plus de reps
+const pgHeavier = (a, b) => !b || PG_BETTER.charge(a, b) > 0;
+function recordLog(ws, o = {}) {
+  const bw = o.bw != null ? o.bw : bwNow(), sets = o.sets || statSets, mtf = o.mt || mtOf, mts = {}, best = {}, ev = [];
+  const prior = {}; // par exercice : les maxima des séances d'avant (recordPrior, measure.js)
+  const list = ws.slice().sort((a, b) => a.start - b.start);
+  list.forEach(w => {
+    const top = {};
+    (w.ex || []).forEach((e, pos) => {
+      const ss = sets(e); if (!ss.length) return; const mt = mts[e.id] || (mts[e.id] = mtf(e.id));
+      const t = top[e.id] || (top[e.id] = { sc: -Infinity, set: null, pos, all: [] });
+      ss.forEach(s => { t.all.push(s); const sc = setScore(s, mt, bw); if (sc > t.sc || (sc === t.sc && pgMoreReps(s, t.set))) { t.sc = sc; t.set = s; } });
+    });
+    Object.entries(top).forEach(([id, t]) => {
+      const b = best[id], mt = mts[id], P = prior[id], lines = [];
+      if (P) Object.keys(PG_BETTER).forEach(T => {
+        let pick = null, kind = null;
+        t.all.forEach(s => { const k = recordKinds(s, P, mt).find(x => (x === "one" ? "charge" : x) === T);
+          if (k && (!pick || PG_BETTER[T](s, pick, mt) > 0)) { pick = s; kind = k; } });
+        if (pick && !lines.some(l => l.set === pick)) lines.push({ type: kind, set: pick }); // même série : une seule ligne
+      });
+      lines.forEach(l => ev.push(Object.assign({ exId: id, mt, wid: w._id, date: w.start, pos: t.pos, pri: PG_PRI[l.type], label: recordLabel(l.type, l.set) }, l)));
+      const st = b || (best[id] = { sc: -Infinity, set: null, hv: null, wid: null, date: 0, n: 0, last: 0, pts: [] });
+      st.n++; st.last = w.start; st.pts.push({ date: w.start, sc: t.sc });
+      if (t.sc > st.sc || (t.sc === st.sc && pgMoreReps(t.set, st.set))) Object.assign(st, { sc: t.sc, set: t.set, wid: w._id, date: w.start });
+      t.all.forEach(s => { if (+s.w > 0 && pgHeavier(s, st.hv)) st.hv = s; });
+    });
+    // les maxima ne sont mis à jour qu'après la séance : on compare toujours aux séances d'avant
+    Object.entries(top).forEach(([id, t]) => { prior[id] = recordPrior(t.all, prior[id]); });
+  });
+  return { ev, best, lastWid: list.length ? list[list.length - 1]._id : null };
+}
+// tous les records, du plus récent au plus ancien ; dans une séance : ordre des exercices, puis l'ordre des types (PG_PRI)
+const pgEvSort = (a, b) => b.date - a.date || a.pos - b.pos || a.pri - b.pri;
+// les n derniers records, un seul par exercice ; « nouveau » = record de la dernière séance terminée
+function recentRecords(n = 3, L = recordLog(pgDone())) {
+  const seen = new Set(), out = [];
+  L.ev.slice().sort(pgEvSort).forEach(e => {
+    if (out.length >= n || seen.has(e.exId)) return; seen.add(e.exId); out.push(Object.assign({}, e, { isNew: e.wid === L.lastWid }));
+  });
+  return out;
+}
+// écran Records (livraison B) : « Cette semaine » (depuis lundi), puis un groupe par mois (« Novembre » ; « Décembre 2025 »
+// pour une autre année), le plus récent en haut
+function recordGroups(L = recordLog(pgDone()), today = todayKey()) {
+  const mon = weekKey(parseKey(today)), y = parseKey(today).getFullYear(), out = [];
+  L.ev.slice().sort(pgEvSort).forEach(e => {
+    const d = new Date(e.date), wk = dateKey(d) >= mon, key = wk ? "week" : `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+    let g = out[out.length - 1];
+    if (!g || g.key !== key) out.push(g = { key, label: wk ? "Cette semaine" : MOIS_LONG[d.getMonth()] + (d.getFullYear() !== y ? ` ${d.getFullYear()}` : ""), ev: [] });
+    g.ev.push(e);
+  });
+  return out;
+}
+// la semaine de lundi à aujourd'hui, comparée aux mêmes jours de la semaine d'avant (décidé avec Vuthy le 03/12)
+function pgWeekSummary(today = todayKey()) {
+  const mon = weekKey(parseKey(today)), pMon = addDays(mon, -7), pDay = addDays(today, -7), done = pgDone(), k = w => dateKey(new Date(w.start));
+  const cur = done.filter(w => k(w) >= mon && k(w) <= today), prev = done.filter(w => k(w) >= pMon && k(w) <= pDay);
+  const cnt = ws => ws.reduce((t, w) => t + (w.ex || []).reduce((s, e) => s + statSets(e).length, 0), 0); // comme la fiche d'une séance
+  const sets = cnt(cur), prevSets = cnt(prev), vol = volumeOf(cur), { big, part } = pgBigVol(cur), level = {};
+  // livraison D : un muscle qui a une part dans la liste de l'écran « Cette semaine » prend la couleur de son grand groupe, sinon « rien »
+  // (relecture du 03/12 : le corps lit les mêmes chiffres que la liste, plus volumeOf ; ex. 10 développés épaules → latérales 0 → « rien »)
+  VOLUME_GROUPS.forEach(g => level[g] = (part[g] || 0) > 0 ? (big[PG_BIG_OF[g]] >= PG_VOL_HI ? "hi" : "mid") : "lo");
+  return { n: cur.length, sets, prevN: prev.length, prevSets, pct: prevSets ? Math.round((sets - prevSets) / prevSets * 100) : null, vol, big, part, level };
+}
+const PG_VOL_HI = 10; // « beaucoup » = le bas de la zone conseillée de 10 à 20 séries par muscle et par semaine
+// Bloc 3, livraison D (03/12, réponse de Vuthy : comme la maquette) : grands groupes de l'écran « Cette semaine » = les 18 groupes,
+// sauf Dos (largeur + épaisseur) et Épaules (avant + latérales + arrière) réunis ; [nom, [groupes], [noms courts du détail]]
+const PG_BIG = [["Pectoraux"], ["Dos", ["Dos – largeur", "Dos – épaisseur"], ["largeur", "épaisseur"]],
+  ["Épaules", ["Épaules avant", "Épaules latérales", "Épaules arrière"], ["avant", "latérales", "arrière"]], ["Biceps"], ["Triceps"], ["Avant-bras"], ["Abdos"],
+  ["Quadriceps"], ["Ischios"], ["Fessiers"], ["Mollets"], ["Adducteurs"], ["Lombaires"], ["Trapèzes"], ["Coiffe des rotateurs"]].map(([n, gs, short]) => ({ n, gs: gs || [n], short: short || [] }));
+const PG_BIG_OF = Object.fromEntries(PG_BIG.flatMap(b => b.gs.map(g => [g, b.n])));
+// séries par grand groupe : comme volumeOf (principal = 1 série, secondaire = ½), mais un exercice ne compte qu'une fois par grand
+// groupe (un rowing qui travaille l'épaisseur en principal et la largeur en secondaire = 1 série de Dos, pas 1,5) ;
+// part = le détail de Dos et d'Épaules : la part de l'exercice va à ses parties de même niveau, à parts égales, pour que le détail
+// fasse toujours exactement le total (« Dos 8 : largeur 4 · épaisseur 4 ») ; sub = volumeOf (inchangé)
+function pgBigVol(ws) {
+  const big = {}, part = {}; PG_BIG.forEach(b => big[b.n] = 0);
+  const give = (gs, b, v) => { const ps = [...gs].filter(g => PG_BIG_OF[g] === b); ps.forEach(g => part[g] = (part[g] || 0) + v / ps.length); };
+  ws.forEach(w => (w.ex || []).forEach(e => {
+    const n = statSets(e).length; if (!n) return; const x = getEx(e.id); if (noMuscleLoad(x)) return;
+    const pd = new Set(x.prim.map(m => MUSCLES[m]?.[1]).filter(g => PG_BIG_OF[g]));
+    const sd = new Set(x.sec.map(m => MUSCLES[m]?.[1]).filter(g => PG_BIG_OF[g] && !pd.has(g)));
+    const prim = new Set([...pd].map(g => PG_BIG_OF[g])), sec = new Set([...sd].map(g => PG_BIG_OF[g]).filter(b => !prim.has(b)));
+    prim.forEach(b => { big[b] += n; give(pd, b, n); }); sec.forEach(b => { big[b] += n * 0.5; give(sd, b, n * 0.5); });
+  }));
+  return { big, part, sub: volumeOf(ws) };
+}
+// arrondit les parties au dixième ENSEMBLE pour qu'elles fassent le total arrondi (relecture du 03/12 : 0,75 + 0,75 s'affichait
+// « 0,8 · 0,8 » sous « 1,5 série ») : vers le bas, puis les dixièmes qui manquent aux plus grands restes (égalité : ordre habituel)
+function pgSplit(total, vals) {
+  const fl = vals.map(v => Math.floor(v * 10 + 1e-9)); let rest = Math.round(total * 10) - fl.reduce((a, b) => a + b, 0);
+  vals.map((v, i) => [v * 10 - fl[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([f, i]) => { if (rest > 0 && f > 1e-9) { fl[i]++; rest--; } });
+  return fl.map(x => x / 10);
+}
+// lignes de l'écran : grands groupes travaillés, du plus au moins travaillé (égalité : ordre habituel) ; le détail des groupes réunis
+// (toutes leurs parties, même à 0 : relecture du 03/12, « Épaules arrière » à 0 n'apparaissait nulle part) ; zero = les grands groupes à 0
+function pgWeekRows(wk) {
+  const rows = PG_BIG.filter(b => wk.big[b.n] > 0).map((b, i) => ({ n: b.n, v: wk.big[b.n], i,
+    sub: b.short.length ? pgSplit(wk.big[b.n], b.gs.map(g => (wk.part || {})[g] || 0)).map((v, k) => [b.short[k], v]) : [] }));
+  rows.sort((a, b) => b.v - a.v || a.i - b.i);
+  return { rows, zero: PG_BIG.filter(b => !(wk.big[b.n] > 0)).map(b => b.n) };
+}
+// « 12 séries », « 9,5 séries », « 1 série », « 0,5 série »
+const pgSeries = v => `${mNum(r1(v))} série${v >= 2 ? "s" : ""}`;
+// les exercices les plus faits (nombre de séances terminées, puis le plus récent) : meilleur score et 12 dernières séances
+function myExercises(limit, L = recordLog(pgDone())) {
+  const out = Object.entries(L.best).map(([id, b]) => ({ id, mt: mtOf(id), n: b.n, last: b.last, best: b.set, sc: b.sc, pts: b.pts.slice(-12) }))
+    .sort((a, b) => b.n - a.n || b.last - a.last);
+  return limit ? out.slice(0, limit) : out;
+}
+const agoShort = d => d <= 0 ? "aujourd'hui" : d === 1 ? "hier" : `il y a ${d} j`;
+// valeur d'un record = la vraie série, avec « kg » (maquette corrigée du 03/12) : « 120 kg × 6 », « +12,5 kg × 6 »,
+// « Aide 20 kg × 8 », « 1:15 », « 6 km » ; « 12 reps » pour un exercice poids × reps noté à 0 kg (jamais « 0 kg × 12 »)
+const pgRecVal = (s, mt) => mt === "wr" && !(+s.w > 0) ? mReps(mN(s.r)) : fmtSet(s, mt);
+// valeur de « Mes exercices » : 1RM estimé entier pour poids × reps, sinon la meilleure série (« +12,5×6 »)
+const pgVal = x => x.mt === "wr" ? (x.sc > 0 ? String(r0(x.sc)) : mReps(mN(x.best.r))) : fmtShort(x.best, x.mt);
+
+// ---------- affichage ----------
+// hausse en vert, baisse en gris neutre, jamais en rouge (règle 3 du design system) ; rien si 0 % ou sans comparaison
+function pgPctHTML(p) {
+  if (p == null || !isFinite(p) || p === 0) return "";
+  return p > 0 ? `<span class="pgpct" style="color:var(--fn-up)">↑ ${p} %</span>` : `<span class="pgpct" style="color:var(--fn-down)">↓ ${-p} %</span>`;
+}
+const pgPlural = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
+const pgVar = (name, fb) => { try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb; } catch (e) { return fb; } };
+// couleur de chaque muscle selon le niveau de son groupe (jetons --vol-*, clair et sombre)
+function pgVolColors(level) {
+  const c = { hi: pgVar("--vol-hi", "#303E5C"), mid: pgVar("--vol-mid", "#8296B5"), lo: pgVar("--vol-lo", "#EDF0F6") }, out = {};
+  Object.entries(MUSCLES).forEach(([m, v]) => { out[m] = c[level[v[1]] || "lo"]; });
+  return out;
+}
+const pgLegendHTML = () => `<div class="pgleg xs"><span><i class="pgsq" style="background:var(--vol-hi)"></i>beaucoup</span><span><i class="pgsq" style="background:var(--vol-mid)"></i>un peu</span><span><i class="pgsq lo" style="background:var(--vol-lo)"></i>rien</span></div>`;
+// mini-courbe (SVG, pas de Chart.js : le glisser entre onglets reste possible) : un point par séance, espacés pareil
+function miniCurveSVG(pts) {
+  const W = 72, H = 26, P = 3; if (!pts.length) return `<svg class="pgspark" viewBox="0 0 ${W} ${H}" aria-hidden="true"></svg>`;
+  const lo = Math.min(...pts.map(p => p.sc)), hi = Math.max(...pts.map(p => p.sc)), n = pts.length;
+  const x = i => n > 1 ? P + i / (n - 1) * (W - 2 * P) : W / 2, y = v => hi > lo ? H - P - (v - lo) / (hi - lo) * (H - 2 * P) : H / 2;
+  const d = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.sc).toFixed(1)}`).join(" ");
+  return `<svg class="pgspark" viewBox="0 0 ${W} ${H}" aria-hidden="true">${n > 1 ? `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : ""}<circle cx="${x(n - 1).toFixed(1)}" cy="${y(pts[n - 1].sc).toFixed(1)}" r="2.6" fill="var(--accent)"/></svg>`;
+}
+const pgExRowHTML = x => `<div class="pgrow" data-act="pgEx" data-v="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(getEx(x.id).name)} : historique"><span class="pgname">${esc(getEx(x.id).name)}</span><span class="pgval mut">${esc(pgVal(x))}</span>${miniCurveSVG(x.pts)}<span class="mut pgchev">›</span></div>`;
+// record d'un ami : SEULEMENT si Amis est actif et qu'un ami a partagé un record (règle 3 : pas d'amis inventés).
+// Lit ce qui est déjà en mémoire (friends.js, branche sec/amis) : aucun appel réseau depuis Progrès.
+// Livraison B : la liste de tous les records partagés par les amis, du plus récent au plus ancien (onglet « Amis » de Records).
+function friendRecords() {
+  try {
+    if (typeof amisOn !== "function" || !amisOn() || typeof FR === "undefined" || !FR.shares) return [];
+    const out = [];
+    (frFriends() || []).forEach(p => (FR.shares[p.user_id] || []).forEach(s => {
+      if (s && s.kind === "record" && s.title) out.push({ s, who: p.pseudo || "Ami", uid: p.user_id });
+    }));
+    return out.sort((a, b) => String(b.s.created_at || "").localeCompare(String(a.s.created_at || ""))); // tri stable : à égalité, le 1er trouvé
+  } catch (e) { return []; }
+}
+// initiale de l'ami pour la pastille ronde : le 1er caractère entier (un emoji n'est pas coupé en deux, relecture du 03/12)
+const pgInitial = w => (Array.from(String(w || "").trim())[0] || "?").toUpperCase();
+function friendRecord() { return friendRecords()[0] || null; }
+// la série d'un ami vient de son partage (payload proposé { exId, mt, type, w, r, sec, km, e1rm, date }, à valider avec
+// sec/amis : docs/domaines/amis.md §10), sinon de son résumé ; son type (« charge max ») seulement s'il est dans le partage
+function pgFrVal(f) {
+  const p = f.s.payload || {}, mt = p.mt || (p.exId && pgKnownEx(p.exId) ? mtOf(p.exId) : null);
+  return mt && (+p.r > 0 || +p.sec > 0 || +p.km > 0) ? pgRecVal(p, mt) : f.s.summary || "";
+}
+const pgFrKind = f => { const p = f.s.payload || {}; return REC_LABELS[p.type] ? recordLabel(p.type, p) : ""; };
+// classement entre amis pour un exercice (maquette corrigée du 03/12 : bascule « Charge max | 1RM estimé ») : toi + chaque ami
+// qui a partagé un record de cet exercice (son meilleur). Charge max = la série la plus lourde (« 120 kg × 6 », poids × reps et
+// lesté) ; 1RM estimé = calculé (« ≈ 140 kg », poids × reps seulement). Le nom vient du partage si l'exercice n'existe pas ici.
+const PG_RANK_MT = ["wr", "lest"];
+function friendRanking(exId, by = "charge", frs = friendRecords(), L = recordLog(pgDone())) {
+  const mine = L.best[exId], rows = [], fr = {};
+  if (by === "e1rm") { if (mine && mine.sc > 0) rows.push({ who: "Toi", me: true, v: mine.sc }); }
+  else if (mine && mine.hv) rows.push({ who: "Toi", me: true, v: +mine.hv.w, r: +mine.hv.r || 0, set: mine.hv });
+  frs.forEach(f => { const p = f.s.payload || {}; if (p.exId !== exId) return;
+    const x = by === "e1rm" ? (+p.e1rm > 0 ? { v: +p.e1rm } : null) : (+p.w > 0 && +p.r > 0 ? { v: +p.w, r: +p.r, set: { w: +p.w, r: +p.r } } : null);
+    const cur = fr[f.uid]; if (x && (!cur || x.v > cur.v || (x.v === cur.v && (x.r || 0) > (cur.r || 0)))) fr[f.uid] = Object.assign({ who: f.who }, x); });
+  return rows.concat(Object.values(fr)).sort((a, b) => b.v - a.v || (b.r || 0) - (a.r || 0));
+}
+// exercices qu'on peut classer : ceux des records partagés par les amis (poids × reps, lesté), le plus récent d'abord
+// Exercice inconnu chez moi (exercice perso ou variante d'un ami) : son nom et son type viennent du partage (relecture du 03/12)
+const pgKnownEx = id => getEx(id).name !== id;
+function pgFrExName(id, frs) {
+  if (pgKnownEx(id)) return getEx(id).name;
+  const f = frs.find(f => (f.s.payload || {}).exId === id); return f ? (f.s.payload.name || f.s.title || null) : null;
+}
+const pgFrExMt = (id, frs) => pgKnownEx(id) ? mtOf(id) : (((frs.find(f => (f.s.payload || {}).exId === id) || {}).s || {}).payload || {}).mt || "wr";
+function pgRankExIds(frs) {
+  const out = [];
+  frs.forEach(f => { const p = f.s.payload || {}, id = p.exId;
+    if (!id || out.includes(id) || !((+p.w > 0 && +p.r > 0) || +p.e1rm > 0) || !pgFrExName(id, frs)) return;
+    if (PG_RANK_MT.includes(pgFrExMt(id, frs))) out.push(id); });
+  return out;
+}
+function friendRecordHTML() {
+  const f = friendRecord(); if (!f) return "";
+  const k = pgFrKind(f);
+  return `<div class="pgrow pgfr"><span class="pgav" aria-hidden="true">${esc(pgInitial(f.who))}</span><span class="pgtwo"><span class="pgn">${esc(f.who)} · ${esc(f.s.title)}</span><span class="pgkind xs">${k ? `${esc(k)} · ` : ""}ami</span></span><span class="pgval">${esc(pgFrVal(f))}</span></div>`;
+}
+function progExosHTML() {
+  const done = pgDone(), L = recordLog(done), rr = recentRecords(3, L), wk = pgWeekSummary(), me = myExercises(3, L), today = todayKey();
+  // maquette corrigée du 03/12 : sous le nom, le type en clair et « nouveau » (dernière séance) ou « il y a 5 j » ; la série à droite
+  const rec = rr.map(r => { const n = getEx(r.exId).name, v = pgRecVal(r.set, r.mt), when = r.isNew ? "nouveau" : agoShort(daysBetween(dateKey(new Date(r.date)), today));
+    return `<div class="pgrow" data-act="pgEx" data-v="${esc(r.exId)}" role="button" tabindex="0" aria-label="${esc(`${n} : ${v}, ${r.label}, ${when}`)}"><span class="pgtwo"><span class="pgn">${esc(n)}</span><span class="pgkind xs">${esc(r.label)} · ${when}</span></span><span class="pgval">${esc(v)}</span></div>`; }).join("");
+  const recEmpty = done.length ? "Pas encore de record : bats une de tes séries pour le voir ici." : "Tes records apparaîtront ici après tes premières séances.";
+  return `<div class="card pgcard pgrec"><h2>🏆 Records récents</h2>${rec || `<p class="mut sm">${recEmpty}</p>`}${friendRecordHTML()}
+      <button class="ghost hlink pglink" data-act="pgSub" data-v="records">Tous les records ›</button></div>
+    <div class="card pgcard pgweek"><div class="pghead"><h2>Cette semaine</h2><span class="mut sm">· ${pgPlural(wk.n, "séance")} · ${pgPlural(wk.sets, "série")}</span>${pgPctHTML(wk.pct)}</div>
+      <div class="pgbody"><div class="pgfig" data-act="pgSub" data-v="semaine">${bodyThumbHTML({ colors: pgVolColors(wk.level) })}</div><div class="pgside">${pgLegendHTML()}<button class="ghost hlink pglink" data-act="pgSub" data-v="semaine">Détail ›</button></div></div></div>
+    <div class="card pgcard pgex"><div class="pghead"><h2>Mes exercices</h2><span class="mut sm">· 1RM estimé (calculé)</span></div>
+      ${me.map(pgExRowHTML).join("") || `<p class="mut sm">Enregistre des séances pour voir ta progression.</p>`}
+      <button class="ghost hlink pglink" data-act="pgSub" data-v="exos">Tous mes exercices ›</button></div>`;
+}
+// ---------- sous-écrans (à un tap) : les 3 anciennes cartes y sont gardées telles quelles ----------
+const pgHead = t => `<div class="row amhead pghd"><button class="ghost amback" data-act="pgBack" aria-label="Retour">‹</button><h1 style="margin:0">${t}</h1></div>`;
+function progExListHTML() {
+  const q = exNorm(S.pgQ || ""), all = myExercises(), list = q ? all.filter(x => exNorm(getEx(x.id).name).includes(q)) : all;
+  if (!all.length) return `<p class="mut sm">Enregistre des séances pour voir tes exercices ici.</p>`;
+  return list.map(pgExRowHTML).join("") || `<p class="mut sm">Aucun exercice trouvé pour « ${esc(S.pgQ)} ».</p>`;
+}
+// ---------- écran Records (livraison B, maquette écrans 3 et 4, corrigée le 03/12 au soir) ----------
+// Moi : tous les records groupés (Cette semaine, puis par mois) ; chaque ligne = l'exercice, son type en clair dessous (avec la
+// date dans les mois : « charge max · 18 nov. »), la vraie série à droite ; plus de pastille ni de légende. En bas, repliée,
+// l'ancienne carte « Records » (29/11 : la meilleure série de chaque exercice ; décidé avec Vuthy le 03/12).
+// Amis (Liftoff) : seulement si Amis est actif ET qu'un ami partage un record (règle 3) ; sinon ni onglet ni sélecteur.
+const pgDay = t => { const d = new Date(t); return `${d.getDate()} ${MOIS[d.getMonth()]}`; };
+const recRowHTML = (e, dated) => { const n = getEx(e.exId).name, v = pgRecVal(e.set, e.mt), day = dated ? pgDay(e.date) : "";
+  return `<div class="pgrow" data-act="pgEx" data-v="${esc(e.exId)}" role="button" tabindex="0" aria-label="${esc(`${n} : ${v}, ${e.label}${day ? `, ${day}` : ""}`)}"><span class="pgtwo"><span class="pgn">${esc(n)}</span><span class="pgkind xs">${esc(e.label)}${day ? ` · ${day}` : ""}</span></span><span class="pgval">${esc(v)}</span></div>`; };
+function recordsHTML() {
+  const frs = friendRecords(), tab = frs.length && S.recTab === "amis" ? "amis" : "moi";
+  const seg = frs.length ? `<div class="segtabs" role="tablist">${[["moi", "Moi"], ["amis", "Amis"]].map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-act="recTab" data-v="${k}">${l}</button>`).join("")}</div>` : "";
+  return pgHead("Records") + seg + (tab === "amis" ? recordsFriendsHTML(frs) : recordsMineHTML());
+}
+function recordsMineHTML() {
+  const done = pgDone(), L = recordLog(done), groups = recordGroups(L);
+  const empty = done.length ? "Pas encore de record : bats une de tes séries pour le voir ici." : "Tes records apparaîtront ici après tes premières séances.";
+  const list = groups.map(g => `<div class="card pgcard pgrecs"><h2>${g.label}</h2>${g.ev.map(e => recRowHTML(e, g.key !== "week")).join("")}</div>`).join("") || `<div class="card"><p class="mut sm">${empty}</p></div>`;
+  // ancienne carte « Records » : la meilleure série de chaque exercice (séance en cours exclue, relecture du 03/12)
+  const exIds = pgExIds(), live = pgLiveId(), bw = bwNow();
+  const recs = exIds.map(id => { const mt = mtOf(id), sc = s => setScore(s, mt, bw), h = exerciseHistory(id, live, undefined, true); const best = h.flatMap(x => x.sets).reduce((b, s) => !b || sc(s) > sc(b) || (sc(s) === sc(b) && pgMoreReps(s, b)) ? s : b, null); return { id, mt, best }; }).filter(x => x.best);
+  const old = recs.length ? `<details class="card pgold" ${S.pgOld ? "open" : ""}><summary data-act="pgOld"><b>Ma meilleure série par exercice</b></summary>
+      <p class="xs mut" style="margin:6px 0 4px">Ta meilleure série de chaque exercice. Touche un exercice pour voir son historique.</p>
+      ${recs.map(x => `<div class="entry" data-act="pgEx" data-v="${esc(x.id)}" role="button" tabindex="0"><span class="sm">${esc(getEx(x.id).name)}</span><span class="sm b">${esc(fmtSet(x.best, x.mt))}${x.mt === "wr" ? ` <span class="mut xs">(1RM estimé ≈ ${r0(e1rm(x.best))})</span>` : ""} <span class="mut">›</span></span></div>`).join("")}</details>` : "";
+  return list + old;
+}
+function recordsFriendsHTML(frs) {
+  const today = todayKey(), ago = c => { const t = new Date(c); return isNaN(t) ? "" : ` · ${agoShort(daysBetween(dateKey(t), today))}`; };
+  const rows = frs.slice(0, 20).map(f => `<div class="pgrow pgfr"><span class="pgav" aria-hidden="true">${esc(pgInitial(f.who))}</span><span class="pgtwo"><span class="pgn">${esc(f.who)}</span><span class="pgkind xs">${esc(f.s.title)}${ago(f.s.created_at)}</span></span><span class="pgval">${esc(pgFrVal(f))}</span></div>`).join("");
+  const ids = pgRankExIds(frs), ex = ids.includes(S.pgRankEx) ? S.pgRankEx : ids[0], mt = ex ? pgFrExMt(ex, frs) : null;
+  const by = mt === "wr" && S.pgRankBy === "e1rm" ? "e1rm" : "charge", rank = ex ? friendRanking(ex, by, frs) : [];
+  const priv = "seulement les amis qui partagent (privé par défaut)";
+  // « Change d'exercice ▾ » : le texte gris de la maquette ; la liste native s'ouvre par-dessus (sélecteur transparent)
+  const pick = ids.length > 1 ? `<label class="pgrankx">Change d'exercice ▾<select data-act="pgRankEx" aria-label="Change d'exercice">${ids.map(id => `<option value="${esc(id)}" ${id === ex ? "selected" : ""}>${esc(pgFrExName(id, frs))}</option>`).join("")}</select></label> · ` : "";
+  const toggle = mt === "wr" ? `<div class="row pgrankby" role="group" aria-label="Classer par">${[["charge", "Charge max"], ["e1rm", "1RM estimé"]].map(([k, l]) => `<button class="chip${k === by ? " on" : ""}" aria-pressed="${k === by}" data-act="pgRankBy" data-v="${k}">${l}</button>`).join("")}</div>` : "";
+  const rankCard = ex ? `<div class="card pgcard pgrank"><h2>${esc(pgFrExName(ex, frs))} entre amis</h2>${toggle}
+      ${rank.map((r, i) => `<div class="pgrow pgfr${r.me ? " me" : ""}"><span class="pgname">${i + 1}. ${esc(r.who)}</span><span class="pgval">${esc(by === "e1rm" ? `≈ ${r0(r.v)} kg` : pgRecVal(r.set, mt))}</span></div>`).join("")}
+      <p class="xs mut pgpriv">${pick}${pick ? priv : priv[0].toUpperCase() + priv.slice(1)}</p></div>` : "";
+  return `<div class="card pgcard"><h2>Derniers records de tes amis</h2>${rows}${ex ? "" : `<p class="xs mut pgpriv">${priv[0].toUpperCase() + priv.slice(1)}</p>`}</div>${rankCard}`;
+}
+// exercices des séances terminées (la séance en cours n'y est pas) ; id de la séance en cours, à exclure des historiques
+const pgExIds = () => [...new Set(pgDone().flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => e.id)))];
+const pgLiveId = () => (workouts().find(w => w.live) || {})._id;
+function progSubHTML(sub) {
+  if (sub === "records") return recordsHTML();
+  if (sub === "semaine") { // écran 5 de la maquette corrigée (livraison D) : séries par grand groupe avec la zone 10-20 en pointillés
+    const wk = pgWeekSummary(), { rows, zero } = pgWeekRows(wk), M = Math.max(22, ...rows.map(x => x.v)), pc = v => `${(v / M * 100).toFixed(1)}%`;
+    const row = x => `<div class="pgvrow"><div class="pgvtop"><span class="pgvn">${esc(x.n)}</span><b class="pgvv">${pgSeries(x.v)}</b></div>
+      <div class="pgvbar" role="img" aria-label="${pgSeries(x.v)}, repère 10 à 20"><i style="width:${pc(x.v)};background:${x.v >= PG_VOL_HI ? "var(--vol-hi)" : "var(--vol-mid)"}"></i><span class="pgz" style="left:${pc(10)}"></span><span class="pgz" style="left:${pc(20)}"></span></div>
+      ${x.sub.length ? `<div class="xs mut pgvsub">${x.sub.map(([l, v]) => `${l} ${mNum(r1(v))}`).join(" · ")}</div>` : ""}</div>`;
+    return `${pgHead("Cette semaine")}<p class="sm mut" style="margin:0 4px 10px">${pgPlural(wk.n, "séance")} · ${pgPlural(wk.sets, "série")}${wk.pct ? ` · ${pgPctHTML(wk.pct)} vs les mêmes jours de la semaine dernière` : ""}</p>
+      <div class="card"><div class="pgbody big"><div class="pgfig">${bodyThumbHTML({ colors: pgVolColors(wk.level) })}</div><div class="pgside">${pgLegendHTML()}</div></div></div>
+      <div class="card pgvol" aria-label="Séries par muscle">${rows.length ? rows.map(row).join("")
+        + (zero.length ? `<p class="xs mut pgvzero">Pas travaillés cette semaine : ${zero.join(", ")}.</p>` : "")
+        + `<p class="xs mut pgvnote">Repère 10 à 20 séries par muscle (pointillés) · un muscle secondaire compte ½ série.</p>`
+        : `<p class="sm mut" style="margin:0">${wk.sets ? "Pas encore de série de musculation cette semaine (le cardio et les étirements ne comptent pas ici)." : "Pas encore de série cette semaine."}</p>`}</div>`;
+  }
+  if (sub === "exos") { // tous mes exercices (recherche) + ancienne carte « Progression par exercice » (courbe Chart.js #chE)
+    const exIds = pgExIds(); // séance en cours exclue (la courbe aussi : drawCharts, ui.js)
+    if (!S.progEx || !exIds.includes(S.progEx)) S.progEx = exIds[0] || null;
+    return `${pgHead("Mes exercices")}<input type="search" class="pgq" data-input="pgQ" placeholder="Rechercher un exercice" value="${esc(S.pgQ || "")}" autocomplete="off" aria-label="Rechercher un exercice">
+      <div class="card pgex"><div id="pgList">${progExListHTML()}</div></div>
+      <div class="card"><h2>Progression par exercice</h2>${exIds.length ? `<select data-act="progEx">${exIds.map(id => `<option value="${id}" ${id === S.progEx ? "selected" : ""}>${esc(getEx(id).name)}</option>`).join("")}</select><canvas id="chE" height="180" style="margin-top:8px"></canvas><p class="xs mut">${S.progEx && mtOf(S.progEx) !== "wr" ? `${curveLabel(mtOf(S.progEx))} : ta meilleure série de chaque séance.` : "1RM estimé (formule d'Epley) de ta meilleure série + charge max de chaque séance."}</p>` : `<p class="mut sm">Enregistre des séances pour voir ta progression.</p>`}</div>`;
+  }
+  return "";
+}
+// ---------- actions ----------
+Object.assign(ACT, {
+  pgSub: el => { S.progSub = el.dataset.v; S.pgQ = ""; S.recTab = "moi"; S.pgOld = false; render(); window.scrollTo(0, 0); },
+  recTab: el => { S.recTab = el.dataset.v; render(); },
+  pgRankBy: el => { S.pgRankBy = el.dataset.v; render(); }, // classement entre amis : Charge max | 1RM estimé
+  pgOld: () => { S.pgOld = !S.pgOld; setTimeout(render, 0); }, // bloc replié « Ma meilleure série par exercice » (comme pCrea)
+  pgBack: () => { S.progSub = null; S.pgQ = ""; render(); window.scrollTo(0, 0); },
+  // fiche de l'exercice ouverte directement sur l'onglet Historique (exMuscleSheet remet « ex » à l'appel : on règle après)
+  pgEx: el => { const id = el.dataset.v; S.bodyEx = id; const f = exMuscleSheet(id); S.exTab = "hist"; openSheet(f); }
+});
+// « Change d'exercice » du classement entre amis (comme progEx : blur, sinon render() attend la fin de la saisie)
+document.addEventListener("change", ev => {
+  const el = ev.target; if (!el || !el.dataset || el.dataset.act !== "pgRankEx") return;
+  S.pgRankEx = el.value; el.blur(); render();
+});
+// recherche de « Tous mes exercices » : seule la liste change (le champ garde le clavier)
+document.addEventListener("input", ev => {
+  const el = ev.target; if (!el || !el.dataset || el.dataset.input !== "pgQ") return;
+  S.pgQ = el.value; const box = document.getElementById("pgList"); if (box) box.innerHTML = progExListHTML();
+});
 
 </script></body></html>
