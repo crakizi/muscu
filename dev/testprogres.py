@@ -171,9 +171,11 @@ async def main():
       check("tap dans Mes exercices (écran principal) → fiche sur Historique", await J("S.exTab") == "hist" and await pg.locator(".sheet .extp[data-p=hist].on").count() == 1)
       await pg.evaluate("closeSheet()"); await pg.wait_for_timeout(200)
       await pg.evaluate("S.progSub = 'records'; S.tab = 'home'; render()"); await pg.wait_for_timeout(300)
-      if await pg.locator(".hnum[data-k=records]").count():
-        await click(".hnum[data-k=records]")
-        check("Accueil › tuile Records → Progrès › Exercices (écran principal)", await J("[S.tab, S.progTab, S.progSub]") == ["progress", "exos", None], await J("[S.tab, S.progTab, S.progSub]"))
+      # Accueil « C revue » (04/12) : la case Records de « Ta semaine » ouvre l'écran Records (avant : la tuile Records → écran principal)
+      check("Accueil : case Records de « Ta semaine » présente", await pg.locator(".hwk-c[data-k=records]").count() == 1)
+      if await pg.locator(".hwk-c[data-k=records]").count():
+        await click(".hwk-c[data-k=records]")
+        check("Accueil › case Records → Progrès › Exercices › Records", await J("[S.tab, S.progTab, S.progSub]") == ["progress", "exos", "records"], await J("[S.tab, S.progTab, S.progSub]"))
 
       # ===== 4) pilule de repos après « Abandonner » =====
       await pg.evaluate("Store.del(__ids.live); S.tab = 'workout'; render()"); await pg.wait_for_timeout(300)

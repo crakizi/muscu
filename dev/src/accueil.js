@@ -104,7 +104,7 @@ function homeSession(k) {
 }
 // ---------- Accueil « C revue » (04/12, maquette validée par Vuthy) : la semaine en haut ----------
 // États d'un jour : « done » (séance terminée), « sport » (activité notée : sport ou cardio), « miss » (jour passé prévu en muscu, rien
-// fait), « » (repos, jours à venir : pas d'état « prévu »). Jamais de jour raté avant la 1re séance terminée (nouvel utilisateur,
+// fait, pas rattrapé par une séance faite un autre jour de la semaine : voir homeMissSet), « » (repos, jours à venir : pas d'état « prévu »). Jamais de jour raté avant la 1re séance terminée (nouvel utilisateur,
 // semaine type qu'on vient de régler), ni avant l'activation d'un programme à jours fixes. Lit plannedType et le choix manuel du
 // journal, pas dayTypeInfo (que Nutrition fait passer un jour raté en « repos » : la pastille grise ne doit pas en dépendre).
 const JOUR_L = ["L", "M", "M", "J", "V", "S", "D"];
@@ -120,13 +120,32 @@ function homePlanned(k) {
   const d = day(k); if (d.dayType && typeof DAY_TYPES !== "undefined" && DAY_TYPES[d.dayType]) return d.dayType === "muscu";
   try { return plannedType(k) === "muscu"; } catch (e) { return false; }
 }
+function homeSport(k) { try { return !!actType(day(k)); } catch (e) { return false; } }
+// jour qui compte comme prévu : passé, après la 1re séance terminée (et l'activation d'un programme à jours fixes), prévu en muscu
+function homeDue(k, I) {
+  if (k >= todayKey() || !I.floor || k < I.floor) return false;
+  try { if (progFixedOn(progAdv())) { const R = progRec(progActiveId()); if (R && R.actAt && k < R.actAt) return false; } } catch (e) {}
+  return homePlanned(k);
+}
+// jours ratés de la semaine qui commence le lundi m (choix de Vuthy du 05/12 : « mardi au lieu de mercredi » n'est pas un raté) :
+// une séance faite n'importe quel jour passé de la semaine compte pour un jour prévu ; s'il manque D séances (jours prévus passés
+// − jours passés avec une séance), seuls les D jours prévus vides les plus récents sont ratés. Calculé une fois par semaine (dans I).
+function homeMissSet(m, I) {
+  I.ms = I.ms || {}; if (I.ms[m]) return I.ms[m];
+  const t = todayKey(), empty = []; let due = 0, done = 0;
+  for (let i = 0; i < 7; i++) {
+    const x = addDays(m, i); if (x >= t) break;
+    const f = (I.by[x] || []).length > 0; if (f) done++;
+    if (homeDue(x, I)) { due++; if (!f && !homeSport(x)) empty.push(x); }
+  }
+  const D = Math.max(0, due - done);
+  return (I.ms[m] = new Set(D ? empty.slice(-D) : []));
+}
 function homeDayState(k, I) {
   I = I || homeIdx();
   if ((I.by[k] || []).length) return "done";
-  try { if (actType(day(k))) return "sport"; } catch (e) {}
-  if (k >= todayKey() || !I.floor || k < I.floor) return "";
-  try { if (progFixedOn(progAdv())) { const R = progRec(progActiveId()); if (R && R.actAt && k < R.actAt) return ""; } } catch (e) {}
-  return homePlanned(k) ? "miss" : "";
+  if (homeSport(k)) return "sport";
+  return homeMissSet(weekKey(parseKey(k)), I).has(k) ? "miss" : "";
 }
 function homeWeek(k = todayKey()) {
   const I = homeIdx(), m = weekKey(parseKey(k)), t = todayKey();
@@ -172,7 +191,7 @@ function homeWeekRecords(k = todayKey(), n = 3) {
 }
 // Séance pas faite (version simple, §5.4) : seulement si Muscu fournit « Passer » (progSkipNext / progUnskip / progSkipInfo) ;
 // rien aujourd'hui ni en cours ; pas en « jours fixes » ; le jour raté le plus récent parmi les 6 jours d'avant (au-delà, il
-// porterait le même nom qu'aujourd'hui), après la dernière séance terminée, sans « Passer » fait depuis ce jour-là.
+// porterait le même nom qu'aujourd'hui), après la dernière séance terminée, sans « Passer » fait après ce jour-là (un « Passer » appuyé le jour même vise un jour plus ancien).
 function homeMissed(k = todayKey()) {
   if (typeof progSkipNext !== "function" || typeof progUnskip !== "function" || typeof progSkipInfo !== "function") return null; // déclarées en const ou en function
   const I = homeIdx();
@@ -182,7 +201,7 @@ function homeMissed(k = todayKey()) {
   for (let i = 1; i <= 6; i++) {
     const x = addDays(k, -i);
     if (I.last && x <= I.last) return null;
-    if (homeDayState(x, I) === "miss") return sk && sk >= x ? null : { k: x, jour: JOURS_LONG[parseKey(x).getDay()] };
+    if (homeDayState(x, I) === "miss") return sk && sk > x ? null : { k: x, jour: JOURS_LONG[parseKey(x).getDay()] };
   }
   return null;
 }

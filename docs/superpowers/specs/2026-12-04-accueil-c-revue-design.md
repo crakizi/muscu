@@ -54,6 +54,7 @@ Une carte blanche, 7 colonnes : la lettre du jour (L M M J V S D), dessous une p
 | Rien | jours de repos, jours à venir (pas d'état « prévu ») | chiffre seul, sans pastille |
 
 - `plannedType` (Nutrition, enveloppé par `progs.js` pour les jours fixes) : jours d'entraînement du profil (« semaine type »), sinon devinés sur les 4 dernières semaines. Avec la date plancher (première séance terminée), un nouvel utilisateur, ou quelqu'un qui règle sa semaine type un jeudi avant toute séance, n'a **aucun** jour raté ; la ligne « pas faite » (§5.4) suit la même règle.
+- **Ajout du 05/12 (choix de Vuthy, après la relecture finale)** : une séance faite n'importe quel jour passé de la semaine rattrape un jour prévu (« mardi au lieu de mercredi » : mercredi n'est pas raté). S'il manque D séances dans la semaine (jours prévus passés − jours passés avec une séance), seuls les D jours prévus vides les plus récents sont gris ; la ligne « pas faite » suit.
 - **Aujourd'hui** : toute la colonne sur fond foncé (maquette `#361923`, Black Cherry 900), « AUJ. » à la place de la lettre ; la pastille du jour est blanche à chiffre foncé, ou rose si la séance du jour est faite (sport fait : bleu-gris).
 - **Légende** sous la carte, en petit : « ● séance faite · ● sport · ● séance ratée » (toujours les trois).
 - **Toucher un jour** (chaque colonne est un vrai bouton, nom lu « jeudi 3 : séance ratée ») :

@@ -78,7 +78,8 @@ async def main():
       await A(f"T_d('{WED}', {{ acts: [] }})")
       check("séance en cours seule : pas « done »", await J(f"homeWeek()[0].wids.length") == 1)
       # planned : choix manuel « muscu » un jour où la semaine type dit repos
-      await A(f"T_plan(['repos','repos','repos','repos','repos','repos','repos']); T_d('{WED}', {{ dayType: 'muscu' }})")
+      # (sans la séance de lundi : faite un jour non prévu, elle compterait pour ce mercredi, choix de Vuthy du 05/12)
+      await A(f"Store.del('{lid}'); T_plan(['repos','repos','repos','repos','repos','repos','repos']); T_d('{WED}', {{ dayType: 'muscu' }})")
       check("raté : jour choisi « muscu » à la main, rien fait", await J(f"homeDayState('{WED}')") == "miss", await J(f"homeDayState('{WED}')"))
       check("homePlanned suit le choix manuel puis la semaine type", await J(f"[homePlanned('{WED}'), homePlanned('{THU}'), homePlanned('{TUE}')]") == [True, False, False])
       # séances prévues : 4 jours muscu dans la semaine type, 1 raté → 4 (le raté reste dans le total)
@@ -86,6 +87,21 @@ async def main():
       check("prévues : 4 jours muscu, mercredi raté → 4", await J("homePlanCount()") == 4 and await J(f"homeDayState('{WED}')") == "miss", [await J("homePlanCount()"), await J(f"homeDayState('{WED}')")])
       await A(f"T_w('{TUE}'); T_w('{THU}'); T_w('{FRI}', 8); T_w('{FRI}', 10)")
       check("prévues : jamais moins que les faites (5 faites)", await J("homePlanCount()") == 5, await J("homePlanCount()"))
+      # choix de Vuthy (05/12) : une séance faite un autre jour compte pour un jour prévu (« mardi au lieu de mercredi ») ;
+      # s'il manque D séances dans la semaine, seuls les D jours prévus vides les plus récents sont ratés
+      MWF = "['muscu','repos','muscu','repos','muscu','repos','repos']"
+      await A(f"T_reset(); T_w(addDays('2026-12-04', -10)); T_plan({MWF}); T_w('{MON}'); T_w('{TUE}')")
+      st = await J("homeWeek().map(d => d.state)")
+      check("mardi au lieu de mercredi : mercredi pas raté", st[:4] == ["done", "done", "", ""], st)
+      await A(f"T_reset(); T_w(addDays('2026-12-04', -10)); T_plan({MWF}); T_w('{TUE}')")
+      st = await J("homeWeek().map(d => d.state)")
+      check("1 séance (mardi) pour lundi et mercredi : seul mercredi (le plus récent) est raté", st[:4] == ["", "done", "miss", ""], st)
+      await A(f"T_reset(); T_w(addDays('2026-12-04', -10)); T_plan({MWF}); T_w('{MON}'); T_w('{THU}')")
+      st = await J("homeWeek().map(d => d.state)")
+      check("séance jeudi après mercredi vide : mercredi pas raté", st[:4] == ["done", "", "", "done"], st)
+      await A(f"T_reset(); T_w(addDays('2026-12-04', -10)); T_plan({MWF})")
+      st = await J("homeWeek().map(d => d.state)")
+      check("rien fait cette semaine : lundi et mercredi ratés", st[:4] == ["miss", "", "miss", ""], st)
 
       # ===== Task 2 : « Ta semaine », « Records de la semaine », ligne « pas faite » =====
       # poids moyen : lundi → aujourd'hui, comparé à toute la semaine d'avant (gris neutre à l'écran)
@@ -130,10 +146,16 @@ async def main():
       tid = await J(f"T_w('{THU}')")
       check("pas faite : séance faite jeudi → rien", await J("homeMissed()") is None, await J("homeMissed()"))
       await A(f"Store.del('{tid}')")
+      tid = await J(f"T_w('{TUE}')")
+      check("pas faite : séance mardi au lieu de mercredi → rien (choix de Vuthy)", await J("homeMissed()") is None, await J("homeMissed()"))
+      await A(f"Store.del('{tid}')")
       await A(f"window.__skip = {{ name: 'Haut', at: parseKey('{THU}').getTime() + 9 * 36e5 }}")
       check("pas faite : « Passer » fait jeudi → rien", await J("homeMissed()") is None, await J("homeMissed()"))
       await A(f"window.__skip = {{ name: 'Haut', at: parseKey('{TUE}').getTime() + 9 * 36e5 }}")
       check("pas faite : « Passer » plus ancien que le jour raté → la ligne revient", dd(await J("homeMissed()")).get("jour") == "mercredi", await J("homeMissed()"))
+      # « Passer » appuyé le mercredi matin vise un jour plus ancien (la ligne n'apparaît qu'après le jour raté) : mercredi reste à rattraper
+      await A(f"window.__skip = {{ name: 'Haut', at: parseKey('{WED}').getTime() + 9 * 36e5 }}")
+      check("pas faite : « Passer » fait le jour même du jour raté → la ligne revient", dd(await J("homeMissed()")).get("jour") == "mercredi", await J("homeMissed()"))
       await A("window.__skip = null; window.__pd = JSON.stringify(progDocR()); const d = progDocR(), id = d.active || 'mine'; d.progs = d.progs || {}; "
               "d.progs[id] = Object.assign({}, d.progs[id], { adv: Object.assign({}, (d.progs[id] || {}).adv, { fixed: true, fdays: { 0: ['Haut'] } }) }); Store.set('program', d)")
       check("pas faite : programme « jours fixes » (vrai réglage) → rien", await J("progFixedOn(progAdv())") is True and await J("homeMissed()") is None, await J("homeMissed()"))
@@ -237,9 +259,13 @@ async def main():
       check("pas de débordement à 390 px", await J(OVER) == [False, []], await J(OVER))
       await pg.set_viewport_size({"width": 375, "height": 812}); await home()
       check("pas de débordement à 375 px", await J(OVER) == [False, []], await J(OVER))
-      await A("document.documentElement.style.fontSize = (parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.3) + 'px'"); await home()
-      check("pas de débordement en grand texte (×1,3)", await J(OVER) == [False, []], await J(OVER))
-      await A("document.documentElement.style.fontSize = ''"); await pg.set_viewport_size({"width": 390, "height": 844}); await home()
+      # grand texte : le CSS est en px, donc on agrandit toute la page (zoom ×1,3, comme le zoom du texte d'un téléphone) et on vérifie que ça grossit vraiment
+      h0 = await J("document.querySelector('.hweek').getBoundingClientRect().height")
+      await A("document.body.style.zoom = '1.3'"); await home()
+      h1 = await J("document.querySelector('.hweek').getBoundingClientRect().height")
+      check("grand texte : la semaine est vraiment agrandie (×1,3)", isinstance(h0, (int, float)) and isinstance(h1, (int, float)) and h1 > h0 * 1.2, [h0, h1])
+      check("pas de débordement en grand texte (×1,3) à 375 px", await J(OVER) == [False, []], await J(OVER))
+      await A("document.body.style.zoom = ''"); await pg.set_viewport_size({"width": 390, "height": 844}); await home()
       # toucher un jour
       await click(f".hday[data-v='{MON}']"); check("toucher lundi (1 séance) → sa fiche", await J("!!S.sheet"))
       await home(); await click(f".hday[data-v='{TUE}']"); check("toucher mardi (pas de séance) → le Journal à ce jour", await J("[S.tab, S.day]") == ["today", TUE])

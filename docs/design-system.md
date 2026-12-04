@@ -73,6 +73,7 @@ Les teintes « 900 » des palettes muscu (`#361923`, `#50182D`, `#58232D`…) se
 | Protéines / Glucides / Lipides / Fibres | `#4F6BED` / `#B87512` / `#9B6BDF` / `#3F8A5D` | `#8EA2F5` / `#E9A23B` / `#B99AEE` / `#6CC495` | Toujours avec le nom ou P/G/L |
 | Muscle principal / secondaire | `#C8553D` / `#E3A15A` | `#EE8A70` / `#F2BE7E` | Anatomie et étiquettes de muscles |
 | Récupération ok / en cours / fatigué | `#3F9C6B` / `#E3A15A` / `#C8553D` | éclaircis | Avec texte (« récupéré », « 48 h »…) |
+| Semaine de l'Accueil (04/12, maquette « C revue ») : `--home-done` / `--home-sport` / `--home-miss` + `--home-miss-txt` / `--home-today` | séance faite `#A0446A` (chiffre blanc) / sport `--slate-600` (chiffre blanc) / raté `#E4E4E8` + chiffre `#55555E` barré / aujourd'hui `--mus-hero` (Black Cherry 900), « AUJ. » `--cherry-50` | faite `--mus-accent-dk` + chiffre `--mus-on-dk` / sport `--slate-200` + `--slate-900` / raté `#2C313A` + `#C2C7CF` / aujourd'hui mélange 24 % `--mus-accent-dk` sur `--d-card` | Toujours avec la légende « séance faite · sport · séance ratée » et le nom lu (« mercredi 2 : séance ratée ») ; le raté est porté par le chiffre barré (la pastille grise reste pâle, comme la maquette) |
 
 Pourquoi : une palette muscu rouge ne doit pas faire ressembler les boutons à des erreurs (les boutons muscu sont bordeaux/framboise profonds, l'erreur est un rouge-orangé avec texte) ; Carbon Yellow met le jaune en **texte sur fond noir**, jamais en fond de toutes les actions (le jaune resterait « avertissement »).
 
