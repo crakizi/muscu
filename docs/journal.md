@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 05/12/2026 (soir) — Accueil : « Mon app sert à : Nutrition · Les deux · Muscu » (branche `claude/accueil-b08481`, pas publié)
+- **Décidé par Vuthy** : chacun choisit pour quoi il utilise l'app ; le choix ne change **que l'Accueil** (la barre garde ses 5 onglets, aucune donnée cachée ni supprimée ailleurs). Par défaut : Les deux, l'Accueil d'avant à l'identique (vérifié octet pour octet).
+- **Profil** : carte « Mon app sert à » juste après l'en-tête, 3 pastilles (🥗 Nutrition · Les deux · 🏋️ Muscu) comme « Objectif », enregistré au toucher ; `profile().appMode`, lu par `appMode()` (pour les autres domaines et le futur questionnaire du début). `ui.js` : une ligne.
+- **Accueil en Nutrition** : ni séance du jour ni records ; la semaine marque les jours avec des repas notés (bleu Nutrition) et un jour touché ouvre son Journal ; Stats du jour à 2 cases ; Ta semaine = Jours notés « 4 / 7 » · Kcal moy. · Poids moy. **En Muscu** : ni calories ni « à finir vite » ; Ta semaine = Séances · Records · Séries.
+- Tests : `dev/testmode.py` (nouveau) ; fiche `docs/domaines/accueil.md` § 2.
+
 ## 05/12/2026 (après-midi) — Publication : « Stats du jour » (Accueil) et les pas qui proposent un niveau (Nutrition)
 - **Accord de Vuthy** : « Publie les deux », après la planche avant/après (`.private/propositions/2026-12-05-a-publier-stats-du-jour-et-pas.png`).
 - **`main` avant publication** : `beefb79` (pour revenir en arrière). Fusion `integ-2026-12-05b` = `origin/main` + `claude/accueil-b08481` (`6b32a48`, fusion `0abee7c`, conflits ETAT et journal : les deux côtés gardés) + `claude/nutrition-2bbf64` (`88ac082`, fusion `dd330fa`, conflits ETAT et journal : les deux côtés gardés, décision « Calories du début » renumérotée 14) + correction de test `f1e8de2`. Publication : `b635757`, version `1796485737`, en ligne environ 40 s après l'envoi.

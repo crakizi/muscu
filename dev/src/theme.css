@@ -398,6 +398,15 @@ html.dark{--home-badge-sh:0 1px 3px rgba(0,0,0,.6);--home-done:var(--mus-accent-
 :where(html.dark) .hst-c[data-k=pas] .hst-bar i{background:var(--nut-accent-dk)}
 .hst-src{margin:8px 6px 0;font-size:12px;color:var(--mut)}
 .hst-add{background:none;padding:0;min-height:44px;margin:-10px 0 -8px;color:var(--nut-accent);font-weight:700;font-size:13px}:where(html.dark) .hst-add{color:var(--nut-accent-dk)}
+/* « Mon app sert à » (05/12) : en mode Nutrition, la semaine marque les jours avec des repas notés (bleu Nutrition) et
+   Stats du jour garde 2 cases (pas, kcal brûlées) */
+:root{--home-nut:var(--nut-accent,#1A6F75);--home-nut-txt:var(--nut-on,#fff)}
+html.dark{--home-nut:var(--nut-accent-dk,#6EB2B7);--home-nut-txt:var(--nut-on-dk,#0B3A3D)}
+.hday.nut .hday-n{background:var(--home-nut);color:var(--home-nut-txt);font-weight:700}
+.hday.today.nut .hday-n{background:var(--home-nut);color:var(--home-nut-txt);font-weight:800;box-shadow:0 0 0 2px #fff}
+:where(html.dark) .hday.today.nut .hday-n{box-shadow:0 0 0 2px var(--d-txt,#ECEEF1)}
+.hleg i.nut{background:var(--home-nut)}
+.hst-card.hst-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hst-hero{background:var(--nut-deep);color:#fff;border-radius:var(--r-lg,20px);padding:16px}
 .hst-hh{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap}.hst-hh b{font-size:16px}.hst-hh span{font-size:13px;color:var(--ocean-200)}
 .hst-bars{display:grid;margin-top:12px;align-items:end}
