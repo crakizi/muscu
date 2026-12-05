@@ -148,9 +148,10 @@ function homeDayState(k, I) {
   if (homeSport(k)) return "sport";
   return homeMissSet(weekKey(parseKey(k)), I).has(k) ? "miss" : "";
 }
+// meal : repas notés ce jour-là (jusqu'à aujourd'hui ; un repas prévu un jour à venir ne compte pas), lu en mode Nutrition
 function homeWeek(k = todayKey()) {
   const I = homeIdx(), m = weekKey(parseKey(k)), t = todayKey();
-  return JOUR_L.map((l, i) => { const x = addDays(m, i); return { k: x, n: parseKey(x).getDate(), l, state: homeDayState(x, I), today: x === t, wids: I.by[x] || [] }; });
+  return JOUR_L.map((l, i) => { const x = addDays(m, i); return { k: x, n: parseKey(x).getDate(), l, state: homeDayState(x, I), today: x === t, wids: I.by[x] || [], meal: x <= t && homeNoted(x) }; });
 }
 // séances prévues cette semaine : jours du programme actif (hors jours fixes), sinon les jours prévus en muscu ; un jour raté reste
 // dans le total (« 2 / 4 » colle aux pastilles grises) ; jamais moins que les séances faites
@@ -214,16 +215,43 @@ function homeFinish() {
   const txt = it.slice(0, 3).map((i, n) => `${n ? i.name : capFr(i.name)} (${when(i)})`).join(", ") + (it.length > 3 ? "…" : "");
   return { n: it.length, txt };
 }
+// ---------- « Mon app sert à » (05/12, décidé par Vuthy) : Nutrition, Les deux ou Muscu ----------
+// Le choix ne change QUE l'Accueil : les cartes de l'autre partie s'y cachent et reviennent avec « Les deux ». La barre du bas
+// garde ses 5 onglets, aucune donnée n'est cachée ni supprimée ailleurs. profile().appMode = "both" | "nutri" | "muscu"
+// (absent ou inconnu = "both", donc rien ne change pour un compte existant). Les autres domaines peuvent le lire
+// (typeof appMode === "function") ; le futur questionnaire du début le remplira.
+const APP_MODES = [["nutri", "🥗 Nutrition"], ["both", "Les deux"], ["muscu", "🏋️ Muscu"]];
+function appMode() { const m = profile().appMode; return m === "nutri" || m === "muscu" ? m : "both"; }
+// Profil (ui.js, viewProfile, juste après l'en-tête) : 3 pastilles comme « Objectif », enregistré au toucher (action setAppMode)
+function appModeCardHTML() {
+  const m = appMode();
+  return `<div class="card appmode"><h2>Mon app sert à</h2><div class="chips" role="group" aria-label="Mon app sert à">${APP_MODES.map(([k, l]) => `<button class="chip ${m === k ? "on" : ""}" data-act="setAppMode" data-v="${k}" aria-pressed="${m === k}">${l}</button>`).join("")}</div>
+    <p class="xs mut">Ça change seulement ce que tu vois sur l'Accueil. Tes données sont gardées.</p></div>`;
+}
+// un jour « noté » = au moins un repas (comme « jours notés » du Profil et la série 🔥 du Journal)
+const homeNoted = k => (day(k).entries || []).length > 0;
+// Ta semaine en mode Nutrition : jours notés de lundi à aujourd'hui, et calories moyennes par jour avec la règle du Bilan de
+// Nutrition (weekIntake : jours d'au moins 800 kcal, pas marqués « mal notés »), mais jusqu'à aujourd'hui seulement (weekIntake lit
+// toute la semaine, repas prévus des jours à venir compris) ; dayTotals absent ou aucun jour complet → null (« — »)
+function homeNutWeek(k = todayKey()) {
+  const m = weekKey(parseKey(k)), ks = [...Array(7)].map((_, i) => addDays(m, i)).filter(x => x <= k);
+  let kav = null;
+  try { const v = ks.filter(x => !day(x).incomplete).map(x => dayTotals(x).kcal).filter(c => c >= 800); kav = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; } catch (e) {}
+  return { jn: ks.filter(homeNoted).length, kav };
+}
+// Ta semaine en mode Muscu : séries de la semaine, lues chez Muscu (pgWeekSummary, progres.js) ; absente → null (« — »)
+function homeSets(k = todayKey()) { try { return typeof pgWeekSummary === "function" ? pgWeekSummary(k).sets : null; } catch (e) { return null; } }
 // 3 chiffres de la semaine : poids tendance (flèche sur 7 jours, écart sur 30 jours comme l'ancienne tuile), séances, records
 function homeData() {
-  const k = todayKey(); let t = { kcal: 0, p: 0, c: 0, f: 0 }, T = { kcal: 0, p: 0, c: 0, f: 0 };
+  const k = todayKey(), M = appMode(); let t = { kcal: 0, p: 0, c: 0, f: 0 }, T = { kcal: 0, p: 0, c: 0, f: 0 };
   try { t = dayTotals(k); T = tDay(k); } catch (e) {}
   const wk = homeWeek(k), recs = homeWeekRecords(k);
   return {
     kcal: { left: Math.round((T.kcal || 0) - (t.kcal || 0)), eaten: Math.round(t.kcal || 0), goal: Math.round(T.kcal || 0) },
     mac: [["p", "Protéines"], ["c", "Glucides"], ["f", "Lipides"]].map(([m, l]) => ({ k: m, l, v: Math.round(t[m] || 0), goal: Math.round(T[m] || 0) })),
     next: homeNextMeal(k, T), sea: homeSession(k), fin: homeFinish(), amis: amisFeed().slice(0, 3),
-    week: wk, wnum: { done: wk.reduce((t, d) => t + d.wids.length, 0), plan: homePlanCount(k), rec: recs.total, w: homeWeight(k) }, recs, miss: homeMissed(k)
+    week: wk, wnum: Object.assign({ done: wk.reduce((t, d) => t + d.wids.length, 0), plan: homePlanCount(k), rec: recs.total, w: homeWeight(k) },
+      M === "nutri" ? homeNutWeek(k) : M === "muscu" ? { sets: homeSets(k) } : {}), recs, miss: homeMissed(k), mode: M
   };
 }
 
@@ -238,7 +266,7 @@ const SCAN_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="t
 // Records de la semaine, Communauté, Explorer l'app. Idées : la semaine en pastilles (Hevy, Liftin'), les records de la semaine
 // (Liftoff), le fil des amis (Strava) ; en mieux : un jour raté se rattrape en 1 tap, sans série cassée ni reproche.
 const JOUR_C = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
-const HOME_ST = { done: "séance faite", sport: "sport", miss: "séance ratée" };
+const HOME_ST = { done: "séance faite", sport: "sport", miss: "séance ratée", nut: "repas notés" };
 const HOME_EXP = [["🏅", "Classements", "entre amis, par exercice"], ["🎯", "Quêtes", "petits défis de la semaine"], ["⭐", "Rangs", "ton niveau qui monte"], ["📚", "Nouveaux programmes", "calisthénie, cardio, maison…"]];
 const AM_VERB = { workout: "une séance", recipe: "une recette", meal: "un repas", diet: "une diète", program: "un programme", tip: "une astuce" };
 const hDec = n => n.toFixed(1).replace(".", ",");
@@ -250,13 +278,16 @@ function homeAgo(iso) {
   if (k === addDays(todayKey(), -1)) return "hier";
   const d = new Date(t); return `${JOUR_C[d.getDay()]} ${d.getDate()}`;
 }
-function homeWeekHTML(W) {
+// mode Nutrition : un jour marqué = repas notés (bleu Nutrition), sans séance, sport ni raté ; toucher un jour ouvre son Journal (homeDay)
+function homeWeekHTML(W, M) {
+  const nu = M === "nutri";
   const days = W.map(d => {
-    const lab = `${JOURS_LONG[parseKey(d.k).getDay()]} ${d.n}`, what = [d.today ? "aujourd'hui" : "", HOME_ST[d.state] || ""].filter(Boolean).join(", ");
-    return `<button class="hday${d.state ? ` ${d.state}` : ""}${d.today ? " today" : ""}" data-act="homeDay" data-v="${d.k}" aria-label="${lab}${what ? ` : ${what}` : ""}"${d.today ? ' aria-current="date"' : ""}><span class="hday-l" aria-hidden="true">${d.today ? "AUJ." : d.l}</span><span class="hday-n" aria-hidden="true">${d.n}</span></button>`;
+    const st = nu ? (d.meal ? "nut" : "") : d.state;
+    const lab = `${JOURS_LONG[parseKey(d.k).getDay()]} ${d.n}`, what = [d.today ? "aujourd'hui" : "", HOME_ST[st] || ""].filter(Boolean).join(", ");
+    return `<button class="hday${st ? ` ${st}` : ""}${d.today ? " today" : ""}" data-act="homeDay" data-v="${d.k}" aria-label="${lab}${what ? ` : ${what}` : ""}"${d.today ? ' aria-current="date"' : ""}><span class="hday-l" aria-hidden="true">${d.today ? "AUJ." : d.l}</span><span class="hday-n" aria-hidden="true">${d.n}</span></button>`;
   }).join("");
   return `<div class="hweek" role="group" aria-label="Ta semaine">${days}</div>
-    <div class="hleg"><span><i class="done"></i>séance faite</span><span><i class="sport"></i>sport</span><span><i class="miss"></i>séance ratée</span></div>`;
+    <div class="hleg">${nu ? `<span><i class="nut"></i>repas notés</span>` : `<span><i class="done"></i>séance faite</span><span><i class="sport"></i>sport</span><span><i class="miss"></i>séance ratée</span>`}</div>`;
 }
 function homeSeaHTML(s, M) {
   const nx = M ? homeNextSession() : null, lab = s.name ? { live: "Séance en cours", fait: "Séance faite ✓", next: "Séance du jour" }[s.kind] || "" : "";
@@ -264,13 +295,20 @@ function homeSeaHTML(s, M) {
   const miss = nx ? `<div class="hmiss"><div class="hmiss-t">Séance de ${esc(M.jour)} pas faite</div><div class="hmiss-b"><button data-act="tab" data-v="workout" data-start="${esc(nx.name)}">La faire maintenant</button><button class="sec" data-act="homeSkip">Passer</button></div></div>` : "";
   return `<div class="hsea hmrow" data-u="muscu" data-act="tab" data-v="workout" role="button" tabindex="0"><div class="grow">${lab ? `<div class="hsea-l">${lab}</div>` : ""}<div class="hmrow-t">${esc(s.name || s.title)}</div><div class="hmrow-s">${esc(s.sub)}</div></div>${btn}${miss}</div>`;
 }
-function homeWkHTML(N) {
+// selon le mode : Les deux = Séances · Records · Poids moy. ; Nutrition = Jours notés · Kcal moy. · Poids moy. ;
+// Muscu = Séances · Records · Séries (de la semaine)
+function homeWkHTML(N, M) {
   const W = N.w, d = W.diff, wsub = W.avg == null ? "pas de pesée" : d == null ? "kg" : d === 0 ? "=" : `${d > 0 ? "+" : "−"}${hDec(Math.abs(d))} kg`;
   const c = (k, act, l, v, sub) => `<button class="hwk-c" data-k="${k}" ${act}><span class="hwk-l">${l}</span><span class="hwk-v">${v}</span><span class="hwk-s">${sub}</span></button>`;
+  const poids = c("poids", 'data-act="tab" data-v="progress" data-sub="corps"', "Poids moy.", W.avg == null ? "—" : hDec(W.avg), wsub);
+  if (M === "nutri") return `<h2 class="hsect">Ta semaine</h2><div class="hwk">
+    ${c("jours", 'data-act="tab" data-v="today" data-home="1"', "Jours notés", `${N.jn} / 7`, "cette semaine")}
+    ${c("kcal", 'data-act="tab" data-v="today" data-home="1"', "Kcal moy.", N.kav == null ? "—" : nbFr(N.kav), "par jour")}
+    ${poids}</div>`;
   return `<h2 class="hsect">Ta semaine</h2><div class="hwk">
     ${c("seances", 'data-act="tab" data-v="progress" data-sub="seances"', "Séances", N.plan ? `${N.done} / ${N.plan}` : `${N.done}`, "cette semaine")}
     ${c("records", 'data-act="homeRecs"', "Records", `${N.rec}`, N.rec > 1 ? "battus" : "battu")}
-    ${c("poids", 'data-act="tab" data-v="progress" data-sub="corps"', "Poids moy.", W.avg == null ? "—" : hDec(W.avg), wsub)}</div>`;
+    ${M === "muscu" ? c("series", 'data-act="homeSeries"', "Séries", N.sets == null ? "—" : `${N.sets}`, "cette semaine") : poids}</div>`;
 }
 function homeRecsHTML(R) {
   const head = `<div class="hsech hrecsec"><h2 class="hsect">Records de la semaine</h2>${R.all ? `<button class="hlink" data-act="homeRecs">Tout voir ›</button>` : ""}</div>`;
@@ -317,13 +355,14 @@ function hstSeance(R, sea) {
   const m = /~(\d+) min/.exec((sea && sea.sub) || "");
   return { v: "0", l: `min · séance${m ? ` / ~${m[1]}` : ""}`, pc: 0, say: "séance pas encore faite" };
 }
-function homeStatsHTML(sea) {
-  const R = actBurn(todayKey()), noSteps = !R.src.hasSteps, sc = hstSeance(R, sea);
+// mode Nutrition (« Mon app sert à ») : 2 cases, pas et kcal brûlées, sans la case séance
+function homeStatsHTML(sea, M) {
+  const R = actBurn(todayKey()), noSteps = !R.src.hasSteps, two = M === "nutri", sc = two ? null : hstSeance(R, sea);
   const cols = [["pas", "👣", noSteps ? "—" : nbFr(R.steps), `pas · / ${nbFr(ACT_STEP_GOAL)}`, noSteps ? 0 : hstPct(R.steps, ACT_STEP_GOAL)],
-    ["kcal", "🔥", nbFr(R.total), "kcal · brûlées", hstPct(R.total, targets().tdee)], ["seance", "🏋️", sc.v, sc.l, sc.pc]];
-  const say = `Stats du jour : ${noSteps ? "pas non notés" : `${nbFr(R.steps)} pas`}, ${nbFr(R.total)} kcal brûlées, ${sc.say}. Voir plus`;
+    ["kcal", "🔥", nbFr(R.total), "kcal · brûlées", hstPct(R.total, targets().tdee)]].concat(two ? [] : [["seance", "🏋️", sc.v, sc.l, sc.pc]]);
+  const say = `Stats du jour : ${noSteps ? "pas non notés" : `${nbFr(R.steps)} pas`}, ${nbFr(R.total)} kcal brûlées${two ? "" : `, ${sc.say}`}. Voir plus`;
   return `<section class="hstat" aria-labelledby="hst-t"><div class="hsech"><h2 class="hsect" id="hst-t">Stats du jour</h2><button class="hlink" data-act="statsOpen">Voir plus ›</button></div>
-    <div class="hst-card" data-act="statsOpen" role="button" tabindex="0" aria-label="${esc(say)}">${cols.map(([k, ic, v, l, pc]) => `<div class="hst-c" data-k="${k}"><span class="hst-i" aria-hidden="true">${ic}</span><span class="hst-v">${esc(v)}</span><span class="hst-l">${esc(l)}</span>${hstBar(pc)}</div>`).join("")}</div>
+    <div class="hst-card${two ? " hst-2" : ""}" data-act="statsOpen" role="button" tabindex="0" aria-label="${esc(say)}">${cols.map(([k, ic, v, l, pc]) => `<div class="hst-c" data-k="${k}"><span class="hst-i" aria-hidden="true">${ic}</span><span class="hst-v">${esc(v)}</span><span class="hst-l">${esc(l)}</span>${hstBar(pc)}</div>`).join("")}</div>
     ${hstSrcHTML(R.src, false)}</section>`;
 }
 // ----- l'écran « Voir plus » (S.homeSub = "stats", période S.statsPer) -----
@@ -396,7 +435,8 @@ function statsScreenHTML() {
 }
 function homeHTML() {
   if (S.homeSub === "stats") return `${statusBanner()}${statsScreenHTML()}`;
-  const H = homeData(), K = H.kcal;
+  // « Mon app sert à » : Nutrition cache la séance du jour et les records ; Muscu cache les calories et « à finir vite »
+  const H = homeData(), K = H.kcal, M = H.mode, nu = M !== "muscu", mu = M !== "nutri";
   const ib = (tab, lab) => `<button class="ghost dsh-ib" data-act="tab" data-v="${tab}" aria-label="${lab}" title="${lab}"><svg viewBox="0 0 24 24">${ICONS[tab]}</svg></button>`;
   const big = K.left >= 0 ? `<div class="hcal-big">${nbFr(K.left)}</div><div class="hcal-sub">kcal restantes · ${nbFr(K.eaten)} / ${nbFr(K.goal)}</div>`
     : `<div class="hcal-big">+${nbFr(-K.left)}</div><div class="hcal-sub">kcal en plus · ${nbFr(K.eaten)} / ${nbFr(K.goal)}</div>`;
@@ -408,7 +448,7 @@ function homeHTML() {
   const fin = H.fin ? `<div class="hfin hmrow" data-u="cuisine"><div class="grow"><div class="hmrow-t">🥬 ${H.fin.n} aliment${H.fin.n > 1 ? "s" : ""} à finir vite</div><div class="hmrow-s">${esc(H.fin.txt)}</div></div><button class="hlink" data-act="tab" data-v="fridge" data-sub="recettes" data-urgent="1">Recettes ›</button></div>` : "";
   const date = new Date().toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
   return `${statusBanner()}<div class="row between hhead"><div class="hhead-t"><h1>Aujourd'hui</h1><span class="hdate">${esc(date)}</span></div><div class="row hhead-ic">${ib("coach", "Coach")}${ib("profile", "Profil")}</div></div>
-    ${homeWeekHTML(H.week)}${cal}${homeStatsHTML(H.sea)}${fin}${homeSeaHTML(H.sea, H.miss)}${homeWkHTML(H.wnum)}${homeRecsHTML(H.recs)}${homeComHTML(H.amis)}${homeExpHTML()}`;
+    ${homeWeekHTML(H.week, M)}${nu ? cal : ""}${homeStatsHTML(H.sea, M)}${nu ? fin : ""}${mu ? homeSeaHTML(H.sea, H.miss) : ""}${homeWkHTML(H.wnum, M)}${mu ? homeRecsHTML(H.recs) : ""}${homeComHTML(H.amis)}${homeExpHTML()}`;
 }
 // « Passer » : un petit message « Annuler » pendant 5 s, un seul à la fois
 let homeToastT = 0;
@@ -420,8 +460,9 @@ function homeUndoToast(msg) {
 }
 Object.assign(ACT, {
   // toucher un jour : 1 séance → sa fiche ; plusieurs → le calendrier de Progrès sur ce jour ; sinon le Journal à ce jour-là
+  // mode Nutrition : toujours le Journal de ce jour-là (la semaine n'y montre que les repas)
   homeDay: el => {
-    const k = el.dataset.v, ids = homeIdx().by[k] || [];
+    const k = el.dataset.v, ids = appMode() === "nutri" ? [] : homeIdx().by[k] || [];
     if (ids.length === 1) return openSheet(histSheet(ids[0]));
     if (ids.length > 1) { Object.assign(S, { tab: "progress", progTab: "seances", progSub: null, progCal: true, calMonth: monthOf(parseKey(k).getTime()), calDay: k, sheet: null }); window.scrollTo(0, 0); return render(); }
     S.day = k; ACT.tab({ dataset: { v: "today" } });
@@ -429,6 +470,13 @@ Object.assign(ACT, {
   homeSkip: () => { let r = null; try { r = progSkipNext(); } catch (e) {} render(); if (r) homeUndoToast(`${r.name} passée`); },
   homeUndo: () => { $$(".htoast").forEach(x => x.remove()); clearTimeout(homeToastT); try { progUnskip(); } catch (e) {} render(); },
   homeRecs: () => { ACT.tab({ dataset: { v: "progress", sub: "exos" } }); S.progSub = "records"; S.recTab = "moi"; render(); },
+  homeSeries: () => { ACT.tab({ dataset: { v: "progress", sub: "exos" } }); S.progSub = "semaine"; render(); }, // mode Muscu : Progrès › Cette semaine
+  // « Mon app sert à » (Profil) : enregistré au toucher, sans bouton ; l'Accueil suit au prochain affichage
+  setAppMode: el => {
+    const v = el.dataset.v, m = APP_MODES.find(([k]) => k === v); if (!m) return;
+    Store.set("profile", Object.assign({}, Store.get("profile", {}), { appMode: v }));
+    toast(`Accueil : ${v === "both" ? "Nutrition et Muscu" : m[1].replace(/^\S+ /, "")}`);
+  },
   homeCheer: el => { try { frCheer(el.dataset.uid, el.dataset.v); } catch (e) {} },
   // Stats du jour : l'écran « Voir plus », sa période, et « ＋ Ajouter mes pas » (Suivi du jour, toujours aujourd'hui)
   statsOpen: () => { S.homeSub = "stats"; window.scrollTo(0, 0); render(); },

@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 05/12/2026 (soir) — Accueil : « Mon app sert à : Nutrition · Les deux · Muscu » (branche `claude/accueil-b08481`, pas publié)
+- **Décidé par Vuthy** : chacun choisit pour quoi il utilise l'app ; le choix ne change **que l'Accueil** (la barre garde ses 5 onglets, aucune donnée cachée ni supprimée ailleurs). Par défaut : Les deux, l'Accueil d'avant à l'identique (vérifié octet pour octet).
+- **Profil** : carte « Mon app sert à » juste après l'en-tête, 3 pastilles (🥗 Nutrition · Les deux · 🏋️ Muscu) comme « Objectif », enregistré au toucher ; `profile().appMode`, lu par `appMode()` (pour les autres domaines et le futur questionnaire du début). `ui.js` : une ligne.
+- **Accueil en Nutrition** : ni séance du jour ni records ; la semaine marque les jours avec des repas notés (bleu Nutrition) et un jour touché ouvre son Journal ; Stats du jour à 2 cases ; Ta semaine = Jours notés « 4 / 7 » · Kcal moy. · Poids moy. **En Muscu** : ni calories ni « à finir vite » ; Ta semaine = Séances · Records · Séries.
+- Tests : `dev/testmode.py` (nouveau) ; fiche `docs/domaines/accueil.md` § 2.
+- **Choix de Vuthy** (après la planche `.private/propositions/2026-12-05-mode-profil-et-question.png`) : « A, comme demandé » : en mode Muscu, l'Accueil reste sans carte foncée ; la proposition B (Séance du jour en carte foncée Muscu) n'est pas faite. Exception voulue à la règle « la carte foncée ne disparaît jamais d'un écran ».
+
 ## 05/12/2026 (soir) — Publication : Progrès › Corps épuré (bulle d'aide ⓘ) et Séance sans la carte Récupération
 - **Accord de Vuthy** : « Publie », après la planche avant/après (`.private/propositions/2026-12-05-epurer-corps-seance.png`).
 - **`main` avant publication** : `157d7be` (pour revenir en arrière). Fusion `integ-2026-12-05c` = `origin/main` + `claude/muscu-7e5b82` (`ee601b4`, avance rapide : `6042ca3`, `79d0faf`, `ce1306d`, `255263c`, `18578cb`, `ee601b4`) + rangement `943ee49` (bloc du ⓘ déplacé avant le titre « PROGRÈS » de `ui.js`, sans changement de code). Publication : `8100df7`, version `1796496500`, en ligne environ 40 s après l'envoi.
