@@ -41,6 +41,7 @@ Ordre des modèles Gemini : 3.8-flash → 3.5-flash → 3.5-flash-lite → flash
 | `actions.js` | Commun | Actions des boutons (`data-act`), IA, minuteurs |
 | `extras.js` | Muscu | Minuteur de repos (`restDefault` : durée de base par exercice dans `program.rest`, sinon gros 150 s / petits 105 s via `COMPOUND` + `restClass` ; `setRest` ; ±15 s = repos en cours seulement ; `restArchiveOld` copie l'ancien `localStorage.muscu_rest` dans un document `rest-old-…`, une fois par appareil, après `Store.init`), calculateur de disques (`barOf` : barre / ez / smith d'après l'exercice et sa photo ; `barKg` / `setBarKg` : poids des barres dans `profile.bars`, Smith sans défaut ; `plateHTML` : barre dessinée), divers |
 | `energy.js` | Muscu | Calories par série (Scott 2014) |
+| `activite.js` (05/12) | Accueil (calcul pour tous) | La seule source d'activité (`actSource` : Santé, pas à la main, rien) et les calories brûlées (`actBurn`, `actAvg`, jamais ajoutées à la cible) ; carte « Santé · bientôt » du Profil (`santeCardHTML`). Explication : `docs/domaines/nutrition.md` § 13 |
 | `nutrition.js` | Nutrition | Ajustement hebdo, plan de repas, idées, besoins (ancienne `viewKitchen` remplacée par `cuisine2.js`) |
 | `nutri2.js` | Nutrition | Type de jour, objectifs selon le jour, anneaux, objectif par repas, portion auto, ajout rapide, poids tendance |
 | `fridge.js` | Cuisine | Frigo (articles, péremption, consommation) |
@@ -71,6 +72,7 @@ Ordre des modèles Gemini : 3.8-flash → 3.5-flash → 3.5-flash-lite → flash
 - **Muscu → Nutrition** : une séance faite (ou commencée) ce jour-là donne le type « muscu ». **Programmes → Nutrition** : une séance de programme faite donne « cardio ».
 - **Journal** : ajout d'un aliment via `makeEntry` + `saveDay` (Cuisine l'utilise pour « Mangé »).
 - **Amis** : copie d'une diète recalculée selon les objectifs de celui qui copie (`dayTargets`).
+- **Activité (05/12)** : pas et activité d'un jour = `day(k).steps` + `day(k).health = { active, at }` (Santé) ; tout calcul passe par `activite.js` (`actSource`, `actBurn`, `actAvg`). La future lecture Apple Santé / Health Connect (Expo) écrit ces deux champs, rien d'autre.
 - **Exercices (30/11)** : identifiants `f_<id>` réservés au catalogue, `c_…` aux exercices perso, `v_<origine>_<nom>` aux variantes. `hasAnim(id)` (🎬), `exThumb(img)` (vignette locale), `animFor(id)` renvoie `PATTERNS.still` sans mouvement connu (plus de mouvement deviné). L'app iPhone a les mêmes données (`exlib.json`) et le même chargeur (`exlib-inject.ts`).
 
 ## Tests (Playwright, Chrome)

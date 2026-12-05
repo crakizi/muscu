@@ -12,6 +12,7 @@ Refaire toute l'app en vraie app iPhone avec Expo, gratuitement (Expo Go, simula
 5. Cuisine (frigo, recettes, plan, courses). 6. Progrès (graphiques, photos). 7. Coach / IA et Profil.
 8. 3D (salle, corps) gardée en version web dans l'app pour l'instant.
 9. Fonctions iPhone : Apple Santé, minuteur sur l'écran verrouillé (Live Activity), widgets (installation par Xcode).
+   - **Santé / Health Connect (05/12)** : l'app Expo lira les pas et les kcal actives (Apple Santé sur iPhone, Health Connect sur Android) et les écrira dans le jour (`steps`, `health: { active, at }`) ; tout le reste passe déjà par `dev/src/activite.js` (« Stats du jour » à l'Accueil, carte « Santé · bientôt » dans le Profil à activer ce jour-là).
 Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier n'est supprimé.
 
 ## Maintenant (décisions de Vuthy attendues)
