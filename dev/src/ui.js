@@ -415,14 +415,47 @@ function histSheet(id) {
 
 // ===================== PROGRÈS =====================
 // 3 onglets en haut (option 3, décidé avec Vuthy le 29/11) : Corps (bilan, poids, calories, photos) · Exercices (records récents,
-// ---------- ⓘ repliable (05/12, demande de Vuthy : épurer les cartes) — composant partagé, à réutiliser sur toute carte ----------
-// infoHeadHTML(titre, clé, explication) = titre de la carte + petit ⓘ gris discret en haut à droite ; un tap déplie l'explication sous le titre,
-// un 2e tap la replie (action infoTog, actions.js). Replié par défaut ; ouvert ou fermé reste tel quel tant que l'app est ouverte (S.info[clé]).
-// Accessible : vrai bouton (clavier), aria-expanded, aria-controls, nom lu « <titre> : explications », zone tactile 44 × 44 px (theme.css).
-const infoOpen = k => !!(S.info && S.info[k]);
-function infoBtnHTML(k, what) { return `<button type="button" class="infobtn" data-act="infoTog" data-v="${esc(k)}" aria-expanded="${infoOpen(k)}" aria-controls="info-${esc(k)}" aria-label="${esc(what)} : explications" title="Explications"><span aria-hidden="true">ⓘ</span></button>`; }
-function infoPanelHTML(k, html) { return `<div class="infopanel xs mut" id="info-${esc(k)}"${infoOpen(k) ? "" : " hidden"}>${html}</div>`; }
+// ---------- ⓘ : bulle d'aide (05/12, demande de Vuthy : épurer les cartes) — composant partagé, à réutiliser sur toute carte ----------
+// infoHeadHTML(titre, clé, explication) = titre de la carte + petit ⓘ gris discret en haut à droite. Un tap ouvre l'explication dans une petite
+// bulle flottante accrochée au ⓘ, avec une pointe vers lui (05/12 soir, Vuthy : « une petite bulle … juste au-dessus », façon popover iOS) :
+// juste au-dessus du ⓘ, ou en dessous s'il n'y a pas la place en haut ; elle passe par-dessus l'écran et ne pousse rien. Une seule ouverte à la fois.
+// Elle se ferme par un 2e tap sur le ⓘ, un tap ailleurs, Échap (le focus revient sur le ⓘ), le défilement, un changement de taille de l'écran,
+// ou quand l'écran se redessine (changement d'onglet…). Action infoTog (actions.js) ; styles .infohead, .infobtn, .infopop (theme.css).
+// Accessible : vrai bouton (clavier), aria-expanded, aria-controls vers la bulle (placée juste après le titre : lue juste après le ⓘ),
+// nom lu « <titre> : explications », zone tactile 44 × 44 px.
+function infoBtnHTML(k, what) { return `<button type="button" class="infobtn" data-act="infoTog" data-v="${esc(k)}" aria-expanded="false" aria-controls="info-${esc(k)}" aria-label="${esc(what)} : explications" title="Explications"><span aria-hidden="true">ⓘ</span></button>`; }
+function infoPanelHTML(k, html) { return `<div class="infopop" id="info-${esc(k)}" hidden>${html}</div>`; }
 function infoHeadHTML(title, k, html) { return `<div class="infohead"><h2>${esc(title)}</h2>${infoBtnHTML(k, title)}</div>${infoPanelHTML(k, html)}`; }
+let infoCur = null; // la bulle ouverte : { btn, pop } (une seule à la fois)
+function infoHide(focus) {
+  const c = infoCur; infoCur = null; if (!c) return;
+  c.pop.hidden = true; c.btn.setAttribute("aria-expanded", "false");
+  if (focus && c.btn.isConnected) c.btn.focus();
+}
+function infoShow(btn) {
+  const pop = document.getElementById(btn.getAttribute("aria-controls")); if (!pop) return;
+  infoHide(); infoCur = { btn, pop };
+  btn.setAttribute("aria-expanded", "true"); pop.hidden = false;
+  const de = document.documentElement, W = de.clientWidth, H = de.clientHeight, m = 8;
+  const top0 = m + (de.classList.contains("in-phone") ? 51 : 0); // format téléphone : sous l'îlot
+  const w = Math.min(280, W - 2 * m); pop.style.width = w + "px";
+  const r = btn.getBoundingClientRect(), h = pop.offsetHeight, cx = r.left + r.width / 2;
+  const left = Math.max(m, Math.min(cx - w / 2, W - m - w));
+  const below = r.top - h < top0; // pas la place au-dessus → en dessous
+  pop.classList.toggle("below", below);
+  pop.style.left = left + "px";
+  pop.style.top = Math.max(top0, Math.min(below ? r.bottom : r.top - h, H - m - h)) + "px";
+  pop.style.setProperty("--ax", Math.round(Math.max(16, Math.min(cx - left, w - 16))) + "px"); // la pointe vise le ⓘ
+}
+function infoToggle(btn) { if (infoCur && infoCur.btn === btn) infoHide(); else infoShow(btn); }
+if (typeof document !== "undefined") {
+  const outside = e => infoCur && !(e.target && e.target.closest && e.target.closest(".infobtn, .infopop"));
+  document.addEventListener("pointerdown", e => { if (outside(e)) infoHide(); }, true); // tap ailleurs
+  document.addEventListener("focusin", e => { if (outside(e)) infoHide(); }); // clavier : Tab vers autre chose
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && infoCur) { e.preventDefault(); infoHide(true); } });
+  addEventListener("scroll", e => { if (outside(e)) infoHide(); }, true); // défilement de la page (pas celui de la bulle elle-même)
+  addEventListener("resize", () => infoHide());
+}
 // cette semaine, mes exercices : bloc 3, progres.js) · Séances (toutes les séances par mois, sans limite, et le calendrier du mois)
 const PROG_TABS = [["corps", "Corps"], ["exos", "Exercices"], ["seances", "Séances"]];
 const ICON_CAL = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';

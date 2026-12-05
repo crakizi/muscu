@@ -583,12 +583,19 @@ html.in-phone body:has(#sheet .sheet-bg) .restbar{top:56px;bottom:auto}
 .pastl{display:grid;gap:8px;margin-top:6px}
 .pastl button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:48px}
 .pastnx{flex:none;opacity:.85}
-/* ⓘ repliable (05/12) : composant partagé infoHeadHTML / infoBtnHTML / infoPanelHTML (ui.js) — titre à gauche, ⓘ gris discret en haut à droite,
-   zone tactile 44 × 44 px (le cercle visible reste petit) ; ouvert, l'explication s'affiche dans une petite case sous le titre (05/12 soir, Vuthy :
-   « dans une petite fiche en mode case ») : fond légèrement teinté de l'accent du thème, fin trait, coins arrondis, marge intérieure ;
-   couleurs du thème (--acc, --card, --mut, --txt), donc juste en clair, en sombre et sur une carte foncée. Contrastes vérifiés dans testepure.py */
+/* ⓘ et sa bulle d'aide (05/12) : composant partagé infoHeadHTML / infoBtnHTML / infoPanelHTML (ui.js) — titre à gauche, ⓘ gris discret en haut
+   à droite, zone tactile 44 × 44 px (le cercle visible reste petit). Ouvert, l'explication s'affiche dans une petite bulle flottante (05/12 soir,
+   Vuthy : « une petite bulle … juste au-dessus », façon popover iOS) : position fixe calculée par infoShow (ui.js), juste au-dessus du ⓘ (ou en
+   dessous, classe .below), pointe vers le ⓘ (::after, --ax), coins arrondis, ombre légère, devant la barre d'onglets (20) et sous les feuilles (50).
+   Fond = la carte à peine teintée de l'accent du thème (surélevé en sombre), texte --txt : juste en clair et en sombre. Contrastes : testepure.py */
 .infohead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .infohead h2{margin:0;min-width:0}
 button.infobtn{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:-10px -12px -10px 0;padding:0;background:transparent;border:0;border-radius:12px;box-shadow:none;color:var(--mut);font-size:19px;font-weight:400;line-height:1}
 button.infobtn[aria-expanded="true"]{color:var(--txt)}
-.infopanel{margin:-2px 0 12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 7%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 14%,var(--card));line-height:1.45}.infopanel p{margin:0 0 6px}.infopanel p:last-child{margin:0}
+.infopop{--pop:color-mix(in srgb,var(--acc) 5%,var(--card));--pop-line:color-mix(in srgb,var(--acc) 14%,var(--line));position:fixed;z-index:45;box-sizing:border-box;margin:0;padding:10px 12px;border:1px solid var(--pop-line);border-radius:14px;background:var(--pop);color:var(--txt);box-shadow:0 10px 30px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);font-size:13px;font-weight:400;line-height:1.45;text-align:left;overflow-wrap:anywhere}
+html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A));box-shadow:0 12px 32px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.35)}
+.infopop p{margin:0 0 6px}.infopop p:last-child{margin:0}
+.infopop::after{content:"";position:absolute;left:calc(var(--ax,50%) - 7px);bottom:-7px;width:12px;height:12px;background:var(--pop);border:solid var(--pop-line);border-width:0 1px 1px 0;border-bottom-right-radius:3px;transform:rotate(45deg)}
+.infopop.below::after{bottom:auto;top:-7px;border-width:1px 0 0 1px;border-radius:3px 0 0 0}
+@media (prefers-reduced-motion:no-preference){.infopop:not([hidden]){animation:infopop-in .14s ease-out}}
+@keyframes infopop-in{from{opacity:0}to{opacity:1}}
