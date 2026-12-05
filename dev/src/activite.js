@@ -10,9 +10,12 @@
 //
 // Calcul des calories brûlées d'un jour :
 //   base  = métabolisme de repos (Mifflin-St Jeor, bmr) × part de la journée écoulée (aujourd'hui) ; journée entière pour un jour fini.
-//   avec une montre (Santé donne des kcal actives > 0) : base + 0,85 × kcal actives (les montres surestiment : on garde 85 %).
+//   dig   = digestion : 10 % de ce qu'on doit manger ce jour-là (tDay(k).kcal) × la même part de la journée (choix 2 de Vuthy, 05/12).
+//           Mifflin-St Jeor est mesuré à jeun : la digestion n'y est pas, on l'ajoute. Moyenne connue, donc rien à noter
+//           et pas de saut à chaque repas ; l'écran la montre dans la ligne du repos (« digestion comprise : N kcal »).
+//   avec une montre (Santé donne des kcal actives > 0) : base + dig + 0,85 × kcal actives (les montres surestiment : on garde 85 %).
 //           Les pas, la séance et le sport ne s'ajoutent pas : la montre les a déjà comptés.
-//   sinon : base + pas × 0,04 kcal × poids / 70 (≈ 0,04 kcal par pas pour 70 kg)
+//   sinon : base + dig + pas × 0,04 kcal × poids / 70 (≈ 0,04 kcal par pas pour 70 kg)
 //               + séances terminées (workoutKcal, energy.js : le chiffre de fin de séance, seulement le surplus au-dessus du repos)
 //               + sport noté (acts[].kcal, déjà calculé à la saisie).
 // Règle MacroFactor : ces calories sont MONTRÉES, jamais ajoutées à ce qu'on peut manger (targets / tDay n'y touchent pas) ;
@@ -20,6 +23,7 @@
 const ACT_STEP_GOAL = 10000;
 const ACT_STEP_KCAL = 0.04; // kcal par pas, pour 70 kg
 const ACT_WATCH = 0.85;     // part gardée des kcal actives de la montre
+const ACT_DIG = 0.10;       // digestion : part de ce qu'on doit manger dans la journée
 
 // hasSteps : des pas sont vraiment enregistrés ce jour-là (Santé peut donner l'activité sans les pas : on montre alors « — », pas « 0 »)
 function actSource(k) {
@@ -35,26 +39,26 @@ function actDayPart(k) {
 }
 function actBurn(k) {
   const now = Date.now(), S0 = actSource(k), d = day(k), w = latestWeight();
-  const base = r0(bmr(profile(), w) * actDayPart(k));
+  const part = actDayPart(k), base = r0(bmr(profile(), w) * part), dig = part > 0 ? r0(ACT_DIG * tDay(k).kcal * part) : 0;
   const ws = workouts().filter(x => dateKey(new Date(x.start)) === k);
   const min = ws.reduce((m, x) => m + sxDurMs(x, now) / 60000, 0); // sans les pauses
   const acts = d.acts || [];
-  const R = { base, steps: S0.steps, min: Math.round(min), done: ws.some(x => !x.live), live: ws.some(x => x.live),
+  const R = { base, dig, steps: S0.steps, min: Math.round(min), done: ws.some(x => !x.live), live: ws.some(x => x.live),
     sportMin: acts.reduce((s, a) => s + (+a.min || 0), 0), src: S0 };
-  if (S0.kind === "sante" && S0.active > 0) { const montre = r0(ACT_WATCH * S0.active); return Object.assign(R, { mode: "montre", montre, total: base + montre }); }
+  if (S0.kind === "sante" && S0.active > 0) { const montre = r0(ACT_WATCH * S0.active); return Object.assign(R, { mode: "montre", montre, total: base + dig + montre }); }
   const pas = r0(S0.steps * ACT_STEP_KCAL * w / 70);
   const seance = r0(ws.filter(x => !x.live).reduce((s, x) => s + workoutKcal(x), 0)); // une séance en cours compte à la fin
   const sport = r0(acts.reduce((s, a) => s + (+a.kcal || 0), 0));
-  return Object.assign(R, { mode: "pas", pas, seance, sport, total: base + pas + seance + sport });
+  return Object.assign(R, { mode: "pas", pas, seance, sport, total: base + dig + pas + seance + sport });
 }
 // moyenne par jour des n derniers jours finis (hier en arrière) : jamais de NaN, même sans rien de noté
 function actAvg(n) {
   const t = todayKey(), L = [...Array(n)].map((_, i) => actBurn(addDays(t, -1 - i)));
   const m = f => r0(L.reduce((s, x) => s + (x[f] || 0), 0) / n);
-  const o = { base: m("base"), pas: m("pas"), seance: m("seance"), sport: m("sport"), montre: m("montre"), n, withSteps: L.filter(x => x.src.hasSteps).length };
+  const o = { base: m("base"), dig: m("dig"), pas: m("pas"), seance: m("seance"), sport: m("sport"), montre: m("montre"), n, withSteps: L.filter(x => x.src.hasSteps).length };
   // withSteps : jours avec des pas notés. Un jour sans pas compte 0 pour les pas (honnête pour l'affichage) : pour une CIBLE,
   // ne pas utiliser cette moyenne telle quelle (filtrer sur ces jours-là ou garder la formule), remarque de Nutrition du 05/12.
-  o.total = o.base + o.pas + o.seance + o.sport + o.montre; // la somme des lignes affichées, au kcal près
+  o.total = o.base + o.dig + o.pas + o.seance + o.sport + o.montre; // la somme des lignes affichées, au kcal près
   return o;
 }
 // Profil : la carte « Santé » (bientôt). L'interrupteur est grisé et sans action tant que l'app Expo ne lit pas

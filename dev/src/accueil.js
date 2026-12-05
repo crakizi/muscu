@@ -360,7 +360,7 @@ function hstChart(per) {
 }
 function hstKcal(per) {
   if (per === "jour") {
-    const t = todayKey(), R = actBurn(t), rows = [["Ton corps au repos (depuis minuit)", R.base]];
+    const t = todayKey(), R = actBurn(t), rows = [["Ton corps au repos (depuis minuit)", R.base + R.dig, `digestion comprise : ${nbFr(R.dig)} kcal`]];
     if (R.mode === "montre") rows.push(["Activité de la montre", R.montre]);
     else {
       const done = workouts().filter(w => !w.live && dateKey(new Date(w.start)) === t), acts = day(t).acts || [];
@@ -370,7 +370,7 @@ function hstKcal(per) {
     }
     return { title: "Calories brûlées aujourd'hui", sub: "", rows, total: R.total };
   }
-  const n = per === "mois" ? 30 : 7, A = actAvg(n), rows = [["Ton corps au repos", A.base]];
+  const n = per === "mois" ? 30 : 7, A = actAvg(n), rows = [["Ton corps au repos", A.base + A.dig, `digestion comprise : ${nbFr(A.dig)} kcal`]];
   if (A.montre) rows.push(["Activité de la montre", A.montre]);
   rows.push(["Pas", A.pas], ["Séances", A.seance]); if (A.sport) rows.push(["Sport", A.sport]);
   return { title: "Calories brûlées par jour", sub: `moyenne des ${n} derniers jours${A.withSteps < n ? ` · pas notés ${A.withSteps} j sur ${n}` : ""}`, rows, total: A.total };
@@ -387,11 +387,11 @@ function hstDepHTML() {
 function statsScreenHTML() {
   const per = ["jour", "semaine", "mois"].includes(S.statsPer) ? S.statsPer : "jour", C = hstChart(per), K = hstKcal(per), R = actBurn(todayKey());
   const seg = `<div class="segtabs" role="tablist" aria-label="Période">${[["jour", "Jour"], ["semaine", "Semaine"], ["mois", "Mois"]].map(([k, l]) => `<button role="tab" aria-selected="${k === per}" class="${k === per ? "on" : ""}" data-act="statsPer" data-v="${k}">${l}</button>`).join("")}</div>`;
-  const rows = [...K.rows.map(([l, v]) => `<div class="hst-row"><span>${esc(l)}</span><span><b>${nbFr(v)}</b> kcal</span></div>`),
+  const rows = [...K.rows.map(([l, v, s]) => `<div class="hst-row"><span>${esc(l)}${s ? `<small class="hst-rs">${esc(s)}</small>` : ""}</span><span><b>${nbFr(v)}</b> kcal</span></div>`),
     `<div class="hst-row"><span class="hst-tot">Total</span><span><b>${nbFr(K.total)}</b> kcal</span></div>`].join("");
   return `<div class="hst-scr"><div class="row amhead pghd"><button class="ghost amback" data-act="statsBack" aria-label="Retour">‹</button><h1 style="margin:0">Stats du jour</h1></div>${seg}
     <div class="hst-hero"><div class="hst-hh"><b>${esc(C.title)}</b><span>${esc(C.sub)}</span></div>${C.bars}</div>
-    <div class="hst-kc"><h2 class="hst-kt"><span aria-hidden="true">🔥</span> ${esc(K.title)}</h2>${K.sub ? `<p class="hst-ks">${esc(K.sub)}</p>` : ""}${rows}<p class="hst-kn">Sans la digestion (≈ 10 % de ce que tu manges).</p></div>
+    <div class="hst-kc"><h2 class="hst-kt"><span aria-hidden="true">🔥</span> ${esc(K.title)}</h2>${K.sub ? `<p class="hst-ks">${esc(K.sub)}</p>` : ""}${rows}</div>
     ${hstDepHTML()}${hstSrcHTML(R.src, true, R.mode === "montre")}</div>`;
 }
 function homeHTML() {

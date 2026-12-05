@@ -43,9 +43,9 @@ Idées : la semaine en pastilles (Hevy, Liftin'), les records de la semaine (Lif
 - 05/12 : « Stats du jour » s'ajoute entre les calories et « à finir vite » (rien n'est retiré).
 
 ## 6. Choix à valider par Vuthy
-**Tranché le 05/12** : une séance faite un autre jour rattrape un jour prévu (« mardi au lieu de mercredi » : mercredi n'est pas raté) ; Stats du jour : la carte garde ses 3 cases sans pas notés (« — », choix A).
+**Tranché le 05/12** : une séance faite un autre jour rattrape un jour prévu (« mardi au lieu de mercredi » : mercredi n'est pas raté) ; Stats du jour : la carte garde ses 3 cases sans pas notés (« — », choix A) ; la digestion est comprise dans « Ton corps au repos » (10 % de ce qu'on doit manger ce jour-là), avec en petit dessous « digestion comprise : N kcal » (choix 2, la phrase « Sans la digestion » est retirée).
 
-Stats du jour, à valider : une ligne « Digestion » (≈ 10 % de ce qu'on mange) au lieu de la phrase « Sans la digestion » ; séance comptée avec le calcul de fin de séance (`workoutKcal`) plutôt que « MET 5 × poids × heures » ; le sport noté s'ajoute sans montre ; Semaine = 6 semaines et Mois = 6 mois en barres, calories en moyenne des 7 / 30 derniers jours finis ; carte placée avant « à finir vite ».
+Stats du jour, à valider : séance comptée avec le calcul de fin de séance (`workoutKcal`) plutôt que « MET 5 × poids × heures » ; le sport noté s'ajoute sans montre ; Semaine = 6 semaines et Mois = 6 mois en barres, calories en moyenne des 7 / 30 derniers jours finis ; carte placée avant « à finir vite ».
 
 Encore à valider : exercice sans photo dans « Records de la semaine » = la 1re lettre de son nom dans un carré rose, avec la médaille (choix prudent du 05/12) ; pastille grise du jour raté pâle (≈ 1,3:1 sur la carte, teinte de la maquette ; la spec demandait ≥ 3:1 pour les pastilles : l'état est porté par le chiffre barré et le nom lu par VoiceOver) ; Coach et Profil gardés en icônes ; cardio = pastille bleu ardoise comme le sport ; jour prévu = semaine type du profil, sinon devinée ; ligne « pas faite » = le jour raté le plus récent des 6 derniers jours, pas en jours fixes ; « Annuler » 5 s ; une ligne par record ; écart de poids en gris ; pas de série de régularité ; aucun raté avant la 1re séance ; « Ta semaine » toujours affichée (même à 0).
 

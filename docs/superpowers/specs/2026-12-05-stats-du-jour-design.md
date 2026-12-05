@@ -24,6 +24,7 @@ Voir d'un coup d'œil ses pas, ce qu'on a brûlé et sa séance, sans que ces ca
 - **Avec la montre** (`health.active > 0`) : base + 0,85 × kcal actives (les montres surestiment, on retire 15 %) ; pas, séance et sport ne s'ajoutent pas (déjà comptés par la montre).
 - **Sinon** : base + pas × 0,04 × poids / 70 + séances terminées (`workoutKcal`, le calcul déjà affiché à la fin d'une séance : seulement le surplus au-dessus du repos) + sport noté (`acts[].kcal`).
 - **Jamais ajouté à la cible** : `targets()` et `dayTargets()` ne changent pas.
+- **Ajout du 05/12, digestion (choix 2 de Vuthy)** : + 10 % de ce qu'on doit manger ce jour-là (`tDay(k).kcal`) × la même part de la journée, dans les deux cas (montre ou pas). L'écran la range dans la ligne « Ton corps au repos » avec en petit dessous « digestion comprise : N kcal » ; plus de phrase « Sans la digestion ».
 
 ## Approches envisagées
 - **Une seule carte à 3 cases (retenue, S2)** : tout visible, rien à faire glisser.
