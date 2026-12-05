@@ -22,6 +22,14 @@ SEED = """(async () => {
     x.fillStyle = 'rgba(255,255,255,.45)'; x.beginPath(); x.arc(150, 105, 42, 0, 7); x.fill(); x.fillRect(92, 165, 116, 210); return await new Promise(r => cv.toBlob(r, 'image/jpeg', .85)); };
   await phAdd(await ph('#8c7b6b'), 'face', addDays(todayKey(), -30)); await phAdd(await ph('#6b7b8c'), 'face', addDays(todayKey(), -2)); return 1; })()"""
 # contraste entre la couleur du ⓘ et le fond de sa carte (WCAG : élément graphique ≥ 3:1)
+# le ⓘ ouvert est une case : fond propre (différent de la carte), coins arrondis, marge intérieure ; texte comparé au fond de la case
+CASE = """(sel => { const p = document.querySelector(sel); if (!p) return null; const c = p.closest('.card'), s = getComputedStyle(p), sc = getComputedStyle(c);
+  const clear = v => /rgba\\(.*,\\s*0\\)$/.test(v) || v === 'transparent';
+  return { fond: !clear(s.backgroundColor) && s.backgroundColor !== sc.backgroundColor, coins: parseFloat(s.borderTopLeftRadius) >= 8, marge: parseFloat(s.paddingLeft) >= 8 && parseFloat(s.paddingTop) >= 6, visible: !p.hidden && p.offsetHeight > 0 }; })"""
+TXT = """(sel => { const p = document.querySelector(sel); if (!p) return 0; const t = p.querySelector('p') || p;
+  const rgb = s => { const m = s.match(/[\\d.]+/g).map(Number).slice(0, 3); return s.startsWith('color(') ? m.map(v => v * 255) : m; };
+  const L = c => { const [r, g, bb] = rgb(c).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * bb; };
+  const a = L(getComputedStyle(t).color), c = L(getComputedStyle(p).backgroundColor); return Math.round((Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05) * 100) / 100; })"""
 CONTRAST = """(sel => { const b = document.querySelector(sel); if (!b) return 0; const card = b.closest('.card');
   const rgb = s => { const m = s.match(/[\\d.]+/g).map(Number).slice(0, 3); return s.startsWith('color(') ? m.map(v => v * 255) : m; }; /* color-mix → « color(srgb 0-1) » */
   const L = c => { const [r, g, bb] = rgb(c).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * bb; };
@@ -97,9 +105,15 @@ async def web_part():
       check("ouvert : le ⓘ passe en couleur du texte (fermé : gris)", await J(f"getComputedStyle({pb}).color !== getComputedStyle({bb}).color") is True)
       ca = await J(CONTRAST + f"('#app .infobtn')")
       check("ⓘ gris discret mais lisible en clair (contraste ≥ 3:1)", isinstance(ca, (int, float)) and ca >= 3, ca)
-      ta = await J(CONTRAST.replace("getComputedStyle(b).color", "getComputedStyle(b.querySelector('p') || b).color") + "('#info-bilan')")
-      check("explication lisible en clair (texte ≥ 4,5:1, ux-review)", isinstance(ta, (int, float)) and ta >= 4.5, ta)
+      # 05/12 (soir, Vuthy : « dans une petite fiche en mode case ») : l'explication ouverte est une case encadrée
+      await A(f"S.info = {{ bilan: true, photos: true }}; render()")
+      cb, cp = await J(CASE + "('#info-bilan')"), await J(CASE + "('#info-photos')")
+      check("clair : explication ouverte = une case (fond teinté ≠ carte, coins arrondis, marge intérieure)", cb == {"fond": True, "coins": True, "marge": True, "visible": True}, cb)
+      check("clair : même case pour les Photos (même composant)", cp == cb, cp)
+      ta = await J(TXT + "('#info-bilan')")
+      check("explication lisible dans sa case en clair (texte ≥ 4,5:1)", isinstance(ta, (int, float)) and ta >= 4.5, ta)
       await shot("apres-corps-clair-ouvert.png")
+      await A("S.info = { photos: true }; render()")  # retour à l'état d'avant : Photos ouvert, Bilan fermé
       await A(f"{pb}.click()")
       check("Photos : 2e tap → replié", await J(vis(P, "Restent uniquement")) is False)
       check("même composant : même couleur quand les 2 sont fermés", await J(f"getComputedStyle({pb}).color === getComputedStyle({bb}).color") is True)
@@ -109,8 +123,10 @@ async def web_part():
       cs = await J(CONTRAST + f"('#app .infobtn')")
       check("ⓘ lisible en sombre (contraste ≥ 3:1)", isinstance(cs, (int, float)) and cs >= 3, cs)
       await A(f"S.info = {{ bilan: true }}; render()")
-      ts = await J(CONTRAST.replace("getComputedStyle(b).color", "getComputedStyle(b.querySelector('p') || b).color") + "('#info-bilan')")
-      check("explication lisible en sombre (texte ≥ 4,5:1)", isinstance(ts, (int, float)) and ts >= 4.5, ts)
+      cs2 = await J(CASE + "('#info-bilan')")
+      check("sombre : explication ouverte = une case", cs2 == {"fond": True, "coins": True, "marge": True, "visible": True}, cs2)
+      ts = await J(TXT + "('#info-bilan')")
+      check("explication lisible dans sa case en sombre (texte ≥ 4,5:1)", isinstance(ts, (int, float)) and ts >= 4.5, ts)
       await A(f"S.info = {{}}; render()")
       await shot("apres-corps-sombre.png")
       await A(f"{bb}.click(); {pb}.click()"); await shot("apres-corps-sombre-ouvert.png"); await A(f"{bb}.click(); {pb}.click()")
