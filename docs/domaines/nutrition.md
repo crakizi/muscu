@@ -82,3 +82,14 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 - Lien local non commité : `ln -s ../vendor vendor; ln -s ../anatomy anatomy; ln -s ../icons icons` dans `dev/`.
 - Script de captures : Playwright, `localStorage.clear()`, `demoSeed()`, `Store.set('checkinSeen',{})`, `#nav` mis en `position:static` pour capture pleine page ; comptage des contrôles visibles par JS.
 - Ne pas commiter `dev/shots` modifiés par les tests (`git checkout -- dev/shots`).
+
+## 13. Calories brûlées (« Stats du jour », 05/12, session Accueil)
+Montrées à l'Accueil (carte « Stats du jour ») et dans son écran « Voir plus ». **Jamais ajoutées à ce qu'on peut manger** (règle MacroFactor) : `targets()` et `dayTargets()` n'y touchent pas ; la vraie dépense est rattrapée chaque lundi par l'ajustement (`weeklyAdjust`, d'après le poids et ce qu'on mange). Les objectifs selon le type de jour restent ceux de Nutrition.
+Un seul endroit dans le code : `dev/src/activite.js` (`actSource`, `actBurn`, `actAvg`).
+- **D'où viennent les pas** : Santé si le jour a `health` (aujourd'hui le pont Apple Santé de l'ancienne app iPhone ; demain Apple Santé / Health Connect par l'app Expo, qui devra écrire `steps` et `health: { active, at }` dans le jour), sinon les pas notés à la main, sinon rien (l'écran montre « — », jamais un chiffre inventé).
+- **Ton corps au repos** : métabolisme de repos Mifflin-St Jeor (`bmr`, avec la dernière pesée) × la part de la journée déjà passée (à midi : la moitié) ; la journée entière pour un jour fini.
+- **Avec une montre** (Santé donne des kcal actives) : repos + 0,85 × kcal actives (les montres surestiment, on garde 85 %). Pas, séance et sport ne s'ajoutent pas : la montre les a déjà comptés.
+- **Sans montre** : repos + pas × 0,04 kcal × poids / 70 (≈ 0,04 kcal par pas pour 70 kg) + séances terminées (`workoutKcal`, le chiffre de fin de séance, seulement le surplus au-dessus du repos) + sport noté (`acts[].kcal`).
+- **Semaine / Mois** : moyenne par jour des 7 / 30 derniers jours finis.
+- « Ta dépense de la semaine » affiche `targets().tdee` (adaptative quand il y a assez de données, sinon repos × activité du profil).
+- À voir avec Nutrition (proposition du 05/12, pas faite) : pendant les premières semaines, remplacer « repos × activité du profil » par « repos + activité moyenne mesurée » (`actAvg(14)`).

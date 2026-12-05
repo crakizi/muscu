@@ -54,3 +54,10 @@ function actAvg(n) {
   o.total = o.base + o.pas + o.seance + o.sport + o.montre; // la somme des lignes affichées, au kcal près
   return o;
 }
+// Profil : la carte « Santé » (bientôt). L'interrupteur est grisé et sans action tant que l'app Expo ne lit pas
+// Apple Santé / Health Connect (feuille de route, étape 9) ; ce jour-là, il écrira steps et health dans le jour.
+function santeCardHTML() {
+  return `<div class="card act-sante"><div class="row between" style="align-items:center"><h2 style="margin:0">Santé</h2><span class="hsoon">bientôt</span></div>
+    <div class="act-sw"><span class="act-swt"><b>Connecter Santé</b><span>Tes pas et ton activité arriveront tout seuls : Apple Santé sur iPhone, Health Connect sur Android.</span></span><span class="act-tg" role="switch" aria-checked="false" aria-disabled="true" aria-label="Connecter Santé (bientôt)"><i></i></span></div>
+    <p class="xs mut" style="margin:8px 0 0">En attendant, note tes pas dans « Suivi du jour » (Accueil › Stats du jour › « ＋ Ajouter mes pas »).</p></div>`;
+}

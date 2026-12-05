@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 05/12/2026 — Accueil : « Stats du jour » (branche `claude/accueil-b08481`, pas publié)
+- **Demande** (maquette S2 « Une seule carte » + « Écran Voir plus ») ; maquettes faites dans la vraie app et montrées à Vuthy (`.private/propositions/2026-12-05-stats-du-jour-*.png`) ; **choix de Vuthy : A, la carte garde ses 3 cases quand aucun pas n'est noté**.
+- **Fait** : sous la carte des calories, « Stats du jour » — 👣 pas / 10 000, 🔥 kcal brûlées, 🏋️ minutes de séance, une barre chacune, la source dessous (« Depuis Santé · il y a 5 min », « Pas saisis à la main », ou un seul lien « ＋ Ajouter mes pas ») ; « Voir plus › » → écran Jour / Semaine / Mois (pas en barres sur une carte foncée Nutrition, calories brûlées détaillées, « Ta dépense de la semaine », ajustement du lundi) ; Profil : carte « Santé · Connecter Santé — bientôt ». Idée : MacroFactor (la dépense ne gonfle pas ce qu'on peut manger) et les anneaux d'Apple Forme ; en mieux : jamais de chiffre inventé, le calcul expliqué ligne par ligne.
+- **Calcul** (un seul endroit, nouveau `dev/src/activite.js`, expliqué dans `docs/domaines/nutrition.md` § 13) : corps au repos (Mifflin-St Jeor × part de la journée passée) + montre × 0,85, ou + pas × 0,04 × poids / 70 + séance (`workoutKcal`) + sport noté. **Jamais ajouté à la cible.**
+- **À valider** : séance comptée avec le calcul de fin de séance plutôt que « MET 5 × poids × heures » ; sport noté ajouté ; Semaine / Mois = 6 semaines / 6 mois ; carte avant « à finir vite ».
+- **Touché hors Accueil** : 1 nom dans `dev/build.py`, 1 ligne dans `ui.js` (`viewProfile`). Rien publié.
+
 ## 05/12/2026 — Accueil : la photo de l'exercice dans « Records de la semaine » (branche `claude/accueil-b08481`, pas publié)
 - **Demande de Vuthy** : « à la place du trophée […] je veux que l'image, ça soit l'exercice en question » ; 3 propositions en vraies captures (`.private/propositions/2026-12-05-accueil-records-trophee*.png`) ; **choix : la 3, « médaille »**.
 - **Fait** : chaque ligne montre la vignette de l'exercice (la même que dans la séance, `exthumbs/`) avec un petit rond 🏆 dans son coin (idée Hevy, Strava : un badge sur le record) ; sans photo, la 1re lettre du nom dans un carré rose ; « avant : 100 kg » ne se coupe plus en fin de ligne. Remplacé : le rond rose avec 🏆 seul.
