@@ -148,15 +148,51 @@ function weekReview() {
   const why = ad.ok ? `dépense ≈ ${r0(ad.tdee)}${pct ? ` ${pct > 0 ? "+" : "−"} ${Math.abs(pct)} %` : ""}` : "calculé par formule (peu de pesées)";
   return { week: last, n, I, T, diff, why, w1, dW: w1 != null && w0 != null ? r1(w1 - w0) : null };
 }
+// ---- les pas proposent un niveau d'activité (choix de Vuthy « C » puis « A », 05/12) ----
+// Montré dans le bilan, jamais appliqué tout seul : seul « Passer à X » change le niveau du Profil.
+// Spec : docs/superpowers/specs/2026-12-05-pas-proposent-niveau-design.md
+const STEP_LEVELS = [[1.4, "Peu actif"], [1.55, "Modéré"], [1.7, "Actif"], [1.85, "Très actif"]]; // = la liste du Profil (ui.js)
+const STEP_BANDS = [7500, 10000, 12500], STEP_MARGIN = 500, STEP_MIN_DAYS = 7, STEP_WINDOW = 14, STEP_NO_DAYS = 28;
+const STEP_MAX = 50000; // au-delà : faute de frappe, jour ignoré (choix de Claude)
+const STEP_HEALTH_H = 20; // Santé lue avant 20 h ce jour-là : journée pas finie (le pont iPhone n'écrit que les pas « jusqu'ici »), jour ignoré
+// pas notés d'un jour, ou null (même règle que l'Accueil, activite.js, quand il est là)
+function stepsOf(k) {
+  const h = day(k).health; if (h && !(h.at >= parseKey(k).getTime() + STEP_HEALTH_H * 3600e3)) return null; // sans heure : ignoré aussi (= actSource.partial)
+  if (typeof actSource === "function") { const s = actSource(k); return s.hasSteps ? +s.steps : null; }
+  const d = day(k); if (d.steps == null || d.steps === "") return null; const v = +d.steps;
+  return isFinite(v) && (d.health ? v >= 0 : v > 0) ? v : null;
+}
+function stepLevelSuggest() {
+  const p = profile(), act = +p.activity; if (p.manualKcal || adaptiveTDEE().ok) return null; // seulement pendant le calcul de départ
+  const no = Store.get("stepLvlNo", null); if (no && no.at && addDays(no.at, STEP_NO_DAYS) > todayKey()) return null;
+  const t = todayKey(), L = [];
+  for (let i = 1; i <= STEP_WINDOW; i++) { const v = stepsOf(addDays(t, -i)); if (v != null && v <= STEP_MAX) L.push(v); } // jours finis seulement
+  if (L.length < STEP_MIN_DAYS) return null;
+  const avg = L.reduce((a, b) => a + b, 0) / L.length;
+  const cur = STEP_LEVELS.reduce((bi, l, i) => Math.abs(l[0] - act) < Math.abs(STEP_LEVELS[bi][0] - act) ? i : bi, 0);
+  // les pas seuls : la muscu ne compte pas, « Modéré (étudiant + muscu) » la compte déjà (choix de Vuthy, 05/12)
+  const lvl = x => STEP_BANDS.filter(b => x >= b).length, to = lvl(avg);
+  // marge : la moyenne doit dépasser la limite du niveau actuel d'au moins 500 pas
+  if (!(to > cur && lvl(avg - STEP_MARGIN) > cur) && !(to < cur && lvl(avg + STEP_MARGIN) < cur)) return null;
+  const dKcal = Math.round(bmr(p, latestWeight()) * (STEP_LEVELS[to][0] - act) * (1 + GOALS[p.goal].factor) / 10) * 10;
+  return { avg: Math.round(avg), n: L.length, from: act, to: STEP_LEVELS[to][0], fromL: STEP_LEVELS[cur][1], toL: STEP_LEVELS[to][1], dKcal };
+}
+function stepLevelHTML(s) {
+  if (!s) return "";
+  const nb = v => v.toLocaleString("fr-FR");
+  return `<div class="wkrev-step"><div>Tes pas : <b>${nb(Math.floor(s.avg / 100) * 100)} par jour</b> (${s.n} j notés). Plutôt «&nbsp;${s.toL}&nbsp;» que «&nbsp;${s.fromL}&nbsp;».</div>
+    <div class="xs mut">${s.dKcal >= 0 ? "+" : "−"}${nb(Math.abs(s.dKcal))} kcal par jour</div>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="small" data-act="stepLvlYes">Passer à ${s.toL}</button><button class="sec small" data-act="stepLvlNo">Non</button></div></div>`;
+}
 function checkinCardHTML() {
   const seen = Store.get("checkinSeen", {}) || {}; if (seen.week === weekKey()) return "";
-  const R = weekReview(); if (!R.n && !R.I.n) return "";
+  const R = weekReview(), SL = stepLevelSuggest(); if (!R.n && !R.I.n && !SL) return "";
   const sg = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v);
   return `<div class="card wkrev"><div class="row between"><b class="sm">Bilan de la semaine</b><button class="ghost small" data-act="checkinSeen" aria-label="Fermer">✕</button></div>
     <div class="wkrev-l" data-act="checkinHist">
       <div>Poids tendance <b>${R.w1 != null ? R.w1 + " kg" : "—"}</b>${R.dW != null ? ` <span class="mut">${sg(R.dW)} kg</span>` : ""}</div>
       <div>Apport moyen <b>${R.I.avg != null ? R.I.avg + " kcal" : "—"}</b> <span class="mut">sur ${R.I.n} j</span></div>
-      <div>Objectif <b>${R.T.kcal} kcal</b>${R.diff ? ` <span class="mut">(${sg(R.diff)})</span>` : ""} <span class="mut">· ${R.why}</span></div></div></div>`;
+      <div>Objectif <b>${R.T.kcal} kcal</b>${R.diff ? ` <span class="mut">(${sg(R.diff)})</span>` : ""} <span class="mut">· ${R.why}</span></div></div>${stepLevelHTML(SL)}</div>`;
 }
 function checkinHistSheet() {
   const cur = weekKey(); const A = Store.get("adjust", {}) || {}; const hist = Object.fromEntries((A.hist || []).concat(A.kcal ? [[A.week, A.kcal]] : []));
@@ -170,4 +206,6 @@ function checkinHistSheet() {
 Object.assign(NUT_ACT, {
   checkinSeen: () => { Store.set("checkinSeen", { week: weekKey() }); render(); },
   checkinHist: () => openSheet(checkinHistSheet),
+  stepLvlYes: () => { const s = stepLevelSuggest(); if (!s) return; Store.set("profile", Object.assign({}, Store.get("profile", {}), { activity: s.to })); toast(`Niveau d'activité : ${s.toL}. Objectif ${targets().kcal} kcal`); render(); },
+  stepLvlNo: () => { Store.set("stepLvlNo", { at: todayKey() }); render(); },
 });
