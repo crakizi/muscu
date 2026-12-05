@@ -49,7 +49,7 @@ async function rpc(fname, args, sub) {
   const names = f.a || [], types = f.t || [], parts = [], vals = [];
   Object.entries(args || {}).forEach(([k, v]) => {
     const i = names.indexOf(k); if (i < 0) throw Object.assign(new Error(`argument inconnu ${k}`), { st: 404 });
-    const ty = types[i]; vals.push(v === null || v === undefined ? null : ty === "jsonb" || ty === "json" || ty.endsWith("[]") ? JSON.stringify(v) : String(v));
+    const ty = types[i]; vals.push(v === null || v === undefined ? null : ty === "jsonb" || ty === "json" || ty.endsWith("[]") ? JSON.stringify(v) : ty === "boolean" ? v === true || v === "true" : String(v));
     const ph = `$${vals.length}`;
     parts.push(`${k} => ${ty.endsWith("[]") ? `(select coalesce(array_agg(x), '{}') from jsonb_array_elements_text(${ph}::jsonb) x)::${ty}` : `${ph}::${ty}`}`);
   });

@@ -13,7 +13,7 @@ Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26
 | Cuisine | `sec/cuisine` | En ligne (lot 2) | — | Alléger le Frigo (65 boutons) : un tap sur un aliment ouvre ses actions, frigo 3D derrière une icône ; retirer « Mes besoins » de Plan quand Nutrition l'a repris ; corriger le bug « Copier hier » (voir Bugs) |
 | Muscu | `sec/muscu` | En ligne (lot 1) | `1560b59` | Rien de demandé ; idées dans `docs/feuille-de-route.md` |
 | Programmes | `sec/programme` | Proposition faite, **attend Vuthy** | — (aucun code) | Valider la liste (zone 2, HIIT, Camp, Abdos, + option Course 0→5 km) et dire s'il veut une maquette du minuteur |
-| Amis | `sec/amis` | Codé, **non fusionné** | `fcc2301` | Vuthy doit exécuter la partie AMIS de `dev/schema.sql` dans Supabase et activer les inscriptions ; puis test réel et fusion |
+| Amis | `sec/amis` | **Lot 2 codé et testé** (05/12), **non fusionné**, non publié | voir branche | Vuthy doit exécuter `dev/schema.sql` dans Supabase et activer les inscriptions (étapes : `docs/domaines/amis.md` §9) ; puis test réel à deux comptes et fusion ; l'Accueil doit brancher `frCommunityHTML(3)` ; 12 choix prudents à valider (`amis.md` §3) |
 | Design | `sec/design-systeme` | **En ligne** (27/11) ; **format téléphone en ligne** (27/11) | voir branche | Design system 2 actif par défaut : Black Cherry, couleurs affirmées (style C), neutre + accents, Accueil + barre 5 onglets. Tests 77/77, Cuisine 28/28, Muscu 14/14, Nutrition testnut2 OK, contrastes 0 sous le seuil. Captures `dev/shots/design2/planche-5-*` |
 | Design (Liftin') | `sec/design-liftin` | Remplacée par `sec/design-systeme` (formes Liftin' reprises) | `11888e8` | Ne pas fusionner telle quelle ; accent bleu remplacé par les couleurs par univers |
 | Design (ancien) | `sec/design` | **Non retenu** (vert) | — | Garder en archive, ne pas fusionner |
@@ -240,7 +240,7 @@ Autres écarts relevés en comparant les deux écrans (moins centraux, à confir
 ## Décisions en attente de Vuthy
 1. Design system 2 (`docs/design-system.md` §0) : ~~palette musculation~~ (Black Cherry choisie), ~~intensité~~ (couleurs affirmées, style C), ~~identité commune~~ (neutre + accents), ~~écran Accueil~~ (oui) ; ~~barre d'onglets~~ (validée le 27/11) ; intégré et **publié le 27/11** ; puis 2ᵉ passe (séance à grosses lignes, 5 onglets).
 2. Liste des programmes cardio.
-3. Activation des comptes Amis dans Supabase (c'est lui qui le fait, guidé pas à pas).
+3. Activation des comptes Amis dans Supabase (c'est lui qui le fait, guidé pas à pas : `docs/domaines/amis.md` §9). Lot 2 prêt le 05/12.
 4. Faut-il garder le raccourci « Recette avec mon frigo » dans Aujourd'hui (retiré par Nutrition) ?
 5. Vieux tests cassés : supprimer ou mettre à jour.
 7. Clé Pollinations : Vuthy n'a peut-être jamais réussi à la coller dans Profil → Photos des plats (il ne pouvait pas la copier) ; aucune vraie photo de plat n'a été vérifiée. À refaire avec lui.
@@ -248,7 +248,9 @@ Autres écarts relevés en comparant les deux écrans (moins centraux, à confir
 8. ~~Historique (29/11) : liste « Historique » de l'onglet Séance → A ou B~~ → **A, retirée** (Vuthy, 29/11).
 9. **Données personnelles écrites en dur** (vérification du 03/12, rapport seulement) : ~15 endroits (profil par défaut `PROFILE_DEFAULT`, contexte du coach IA `USER_CTX`, magasins et ville dans les textes pour l'IA, son programme `PROGRAM_DEFAULT` et son échauffement, la salle « UAX », le prénom à l'écran, `demo_seed.js`, l'exemple de calcul des calories, 7 captures). Proposition : champs du Profil « Prénom », « Nom de ma salle » et carte « Pour l'IA » ; écrire d'abord son programme dans son document `program` avant de retirer `PROGRAM_DEFAULT` ; démo générique ; refaire les captures. Rien changé sans son accord.
 10. **Séries prévues par défaut = 3** (décision du 01/12, vérifiée le 03/12) : pas partout. Quand le programme ne dit rien (cas de « Mon programme »), l'app prend le nombre de la dernière fois, sinon 3 (1 série la dernière fois → « Série 1/1 », et « Série 2/1 » possible) ; le générateur met 2, 3 ou 4 séries ; le catalogue 2 à 4 ; un exercice ajouté pendant la séance n'a pas de nombre prévu. Proposition : 3 quand rien n'est réglé (`progs.js` `planSets`), 3 aussi pour un exercice ajouté ; générateur et catalogue gardent leurs nombres. À valider.
-11. **Records des amis (bloc 3, livraison B)** : à décider avant d'activer l'onglet Amis de l'écran Records. Proposition (`docs/domaines/amis.md` §10, rien d'exécuté) : nouveau type de partage `record` (exercice, charge, reps, 1RM estimé, date), réglage « Partager mes records » **éteint par défaut**, table `fr_cheers` pour le 👏 (un 👏 par ami et par record, lisible seulement par les deux). Le partage doit aussi porter le **type** du record (charge max, reps max…) depuis la correction du 03/12 au soir. Le message « 🏆 Nouveau record » de la séance suit déjà tous les types (décidé par Vuthy le 03/12 au soir).
+11. ~~Records des amis~~ → **fait dans le lot 2 Amis (05/12)** : records partagés automatiquement, **allumés par défaut** avec un interrupteur (décision de Vuthy du 05/12), réactions emoji (`fr_reactions`) à la place de `fr_cheers`. Ancien texte : **Records des amis (bloc 3, livraison B)** : à décider avant d'activer l'onglet Amis de l'écran Records. Proposition (`docs/domaines/amis.md` §10, rien d'exécuté) : nouveau type de partage `record` (exercice, charge, reps, 1RM estimé, date), réglage « Partager mes records » **éteint par défaut**, table `fr_cheers` pour le 👏 (un 👏 par ami et par record, lisible seulement par les deux). Le partage doit aussi porter le **type** du record (charge max, reps max…) depuis la correction du 03/12 au soir. Le message « 🏆 Nouveau record » de la séance suit déjà tous les types (décidé par Vuthy le 03/12 au soir).
+
+13. **Amis lot 2, choix prudents à valider** (liste complète dans `docs/domaines/amis.md` §3) : « Montrer les charges » réglé par celui qui publie ; lien d'invitation = demande à accepter ; « Moi seul » n'envoie rien ; en désactivant, les publications restent sur le téléphone en « Moi seul » ; machines et poulies exclues de « Moi VS lui » ; notifications = pastille dans l'app pour l'instant.
 
 ## Dépendances entre domaines (à surveiller)
 - `ui.js` est touché par Design (navigation), Nutrition (`views.today`), Muscu (cartes déplacées vers `program.js`), Amis (accroches) → fusionner un domaine à la fois.
@@ -256,8 +258,24 @@ Autres écarts relevés en comparant les deux écrans (moins centraux, à confir
 - La carte d'exercice de séance est dans `program.js` (Muscu) : la 2ᵉ passe Design de l'écran Séance doit se faire avec Muscu.
 - Programmes enregistre ses séances dans `acts` → Nutrition les compte comme « cardio » (`actType` dans `nutri2.js`).
 - Amis réutilise `replacementsFor` (Muscu) et les objectifs `dayTargets` (Nutrition) pour recalculer les copies.
+- **Amis lot 2 (05/12)** :
+  - Accueil : remplacer la rangée « Tes amis » par `frCommunityHTML(3)`. Une note est dans les notes partagées des sessions.
+  - Progrès : `friendRecords()` lit les partages `record`.
+  - Contacts : impossibles dans la PWA sur iPhone (« bientôt »). Ils pourront venir de l'app Expo avec `expo-contacts` : numéros hachés, puis `fr_contacts_set`.
+  - Notifications sur le téléphone : `supabase/functions/fr-push` est préparée, **pas déployée**. Il manque :
+    - les clés VAPID dans les secrets Supabase ;
+    - l'abonnement dans l'app (`fr_push_subs`) ;
+    - le gestionnaire `push` de `sw.js` (Design / Coordination) ;
+    - le webhook sur `fr_notifs`.
+    D'ici là, la pastille dans l'app suffit.
 
 ## Annonces aux autres sessions
+- 05/12 : **Amis lot 2** sur `sec/amis` (pas fusionné, pas publié).
+  - Nouveau fichier `dev/src/friendsview.js`, chargé juste après `friends.js` (fin de la liste de `build.py`).
+  - Tous les noms globaux commencent par `fr` / `FR` (`FR`, `FR_KIND`, `frOn`, `frCommunityHTML`…).
+  - `viewAmis` est remplacée par la Communauté (`frFeedH`).
+  - Fonctions enveloppées sans changer leur comportement : `ACT.finishW` (records automatiques + feuille « Bravo ! » si Amis est actif), `dsAfter` (carte foncée de la Communauté), `histSheet`, `progFicheHTML`, `mealPlanHTML`, `recipePortionSheet`, `editEntrySheet` (bouton « Partager » si Amis est actif).
+  - Amis éteint = aucun changement visible et aucun appel serveur.
 - 04/12 : **publication des couleurs de Progrès** (version `1796345792`). Toutes les branches `sec/*` doivent fusionner `origin/main` avant leur prochaine tâche.
 - 04/12 : **règle de Vuthy pour tous les domaines** : « il faut jamais que les thèmes couleurs design disparaissent, toujours adapté selon notre appli ». Un écran nouveau ou refait garde la couleur de son univers et sa carte principale foncée (`.ds-hero`, posée par `dsAfter` dans `theme.js`), même si la maquette est en gris ; comparer avec la version d'avant en clair et en sombre (`docs/design-system.md` § 10). Sur `sec/mobile` : `dsAfter` choisit pour Progrès `.pgrec`, sinon la carte du graphique, sinon la 1re carte d'un sous-écran (`.pghd`).
 - 03/12 (nuit) : **publication du bloc 3** (`sec/mobile` : Progrès › Exercices en 3 cartes, écran Records, fiche exercice › Historique, écran « Cette semaine »). Toutes les branches `sec/*` doivent fusionner `origin/main` avant leur prochaine tâche.

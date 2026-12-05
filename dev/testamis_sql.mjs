@@ -33,7 +33,7 @@ async function fresh(extra) {
   if (extra) await db.exec(extra);
   return db;
 }
-const U = {}; ["vuthy", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) => U[n] = `0000000${i + 1}-0000-4000-8000-00000000000${i + 1}`);
+const U = {}; ["alex", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) => U[n] = `0000000${i + 1}-0000-4000-8000-00000000000${i + 1}`);
 
 // --- 1. relançable ---
 {
@@ -63,82 +63,82 @@ async function as(who, sql, params) {
 const rpc = (who, fn, args = "") => as(who, `select * from public.${fn}(${args})`);
 
 // profils
-check("pseudo valide accepté", !(await as("vuthy", "insert into public.fr_profiles (pseudo, name, city) values ('vuthy', 'Vuthy', 'Madrid')")).err);
+check("pseudo valide accepté", !(await as("alex", "insert into public.fr_profiles (pseudo, name, city) values ('alex', 'Alex', 'Nantes')")).err);
 for (const bad of ["ab", "Abc", "a b", ".abc", "abc.", "x".repeat(21), "été"]) check(`pseudo refusé « ${bad} »`, !!(await as("lucas", "insert into public.fr_profiles (pseudo, name) values ($1, 'L')", [bad])).err);
-check("pseudo déjà pris refusé", !!(await as("lucas", "insert into public.fr_profiles (pseudo, name) values ('vuthy', 'Lucas')")).err);
-check("fr_pseudo_free : pris", (await rpc("lucas", "fr_pseudo_free", "'Vuthy'")).rows[0].fr_pseudo_free === false);
+check("pseudo déjà pris refusé", !!(await as("lucas", "insert into public.fr_profiles (pseudo, name) values ('alex', 'Lucas')")).err);
+check("fr_pseudo_free : pris", (await rpc("lucas", "fr_pseudo_free", "'Alex'")).rows[0].fr_pseudo_free === false);
 check("fr_pseudo_free : libre", (await rpc("lucas", "fr_pseudo_free", "'lucas_m'")).rows[0].fr_pseudo_free === true);
-for (const [u, ps, nm, ct] of [["lucas", "lucas_m", "Lucas", null], ["ines", "ines.fit", "Inès", "Lyon"], ["karim", "karim92", "Karim", null], ["emma", "alex.dupont", "Alex", "Lyon"], ["zoe", "alexfit92", "Alex", "Madrid"]])
+for (const [u, ps, nm, ct] of [["lucas", "lucas_m", "Lucas", null], ["ines", "ines.fit", "Inès", "Lyon"], ["karim", "karim92", "Karim", null], ["emma", "alex.dupont", "Alex", "Lyon"], ["zoe", "alexfit92", "Alex", "Nantes"]])
   check(`profil ${ps}`, !(await as(u, "insert into public.fr_profiles (pseudo, name, city) values ($1, $2, $3)", [ps, nm, ct])).err);
-check("nom trop long refusé", !!(await as("vuthy", "update public.fr_profiles set name = $1 where user_id = auth.uid()", ["n".repeat(41)])).err);
-check("le code d'invitation ne se lit pas dans la table", !!(await as("vuthy", "select code from public.fr_profiles")).err);
-const me = (await rpc("vuthy", "fr_me")).rows[0].fr_me;
-check("fr_me donne le code et les réglages", me && /^[0-9A-F]{8}$/.test(me.code) && me.prefs && me.name === "Vuthy", me);
+check("nom trop long refusé", !!(await as("alex", "update public.fr_profiles set name = $1 where user_id = auth.uid()", ["n".repeat(41)])).err);
+check("le code d'invitation ne se lit pas dans la table", !!(await as("alex", "select code from public.fr_profiles")).err);
+const me = (await rpc("alex", "fr_me")).rows[0].fr_me;
+check("fr_me donne le code et les réglages", me && /^[0-9A-F]{8}$/.test(me.code) && me.prefs && me.name === "Alex", me);
 check("anon : aucun accès aux profils", !!(await as("anon", "select user_id from public.fr_profiles")).err);
 check("anon : aucune fonction", !!(await rpc("anon", "fr_me")).err);
-check("on ne voit pas un profil sans lien", (await as("lucas", `select user_id from public.fr_profiles where user_id = '${U.vuthy}'`)).rows.length === 0);
+check("on ne voit pas un profil sans lien", (await as("lucas", `select user_id from public.fr_profiles where user_id = '${U.alex}'`)).rows.length === 0);
 check("on ne peut pas lister tous les comptes", (await as("lucas", "select user_id from public.fr_profiles")).rows.length === 1);
-check("on ne modifie pas le profil d'un autre", (await as("lucas", `update public.fr_profiles set name = 'X' where user_id = '${U.vuthy}'`)).n === 0);
+check("on ne modifie pas le profil d'un autre", (await as("lucas", `update public.fr_profiles set name = 'X' where user_id = '${U.alex}'`)).n === 0);
 
 // recherche
-check("recherche : moins de 3 caractères = rien", (await rpc("vuthy", "fr_search", "'al'")).rows.length === 0);
-let s = await rpc("vuthy", "fr_search", "'alex'");
+check("recherche : moins de 3 caractères = rien", (await rpc("alex", "fr_search", "'al'")).rows.length === 0);
+let s = await rpc("alex", "fr_search", "'alex'");
 check("recherche par pseudo ou nom : les deux Alex", s.rows.length === 2 && s.rows.every(r => r.name === "Alex" && r.status === "none"), s.rows);
-check("recherche avec @", (await rpc("vuthy", "fr_search", "'@alexfit'")).rows.length === 1);
-check("recherche : jamais soi-même", (await rpc("vuthy", "fr_search", "'vuth'")).rows.length === 0);
-check("recherche : _ n'est pas un joker", (await rpc("vuthy", "fr_search", "'lu_'")).rows.length === 0);
+check("recherche avec @", (await rpc("alex", "fr_search", "'@alexfit'")).rows.length === 1);
+check("recherche : jamais soi-même", (await rpc("alex", "fr_search", "'vuth'")).rows.length === 0);
+check("recherche : _ n'est pas un joker", (await rpc("alex", "fr_search", "'lu_'")).rows.length === 0);
 
 // demandes d'amis
-let r = await rpc("vuthy", "fr_request", `'${U.lucas}'`);
+let r = await rpc("alex", "fr_request", `'${U.lucas}'`);
 check("demande envoyée (en attente)", r.rows?.[0]?.fr_request?.status === "pending", r);
-check("demande en double : pas d'erreur, toujours en attente", (await rpc("vuthy", "fr_request", `'${U.lucas}'`)).rows?.[0]?.fr_request?.status === "pending");
-check("on ne crée pas de lien directement", !!(await as("vuthy", `insert into public.fr_links (requester, target, status) values ('${U.vuthy}', '${U.ines}', 'accepted')`)).err);
-check("la personne demandée voit le profil", (await as("lucas", `select pseudo from public.fr_profiles where user_id = '${U.vuthy}'`)).rows.length === 1);
-check("notification de demande", (await rpc("lucas", "fr_inbox")).rows.some(n => n.kind === "request" && n.pseudo === "vuthy"));
-check("on n'accepte pas sa propre demande", (await rpc("vuthy", "fr_answer", `'${U.lucas}', true`), (await as("vuthy", "select status from public.fr_links")).rows[0].status === "pending"));
-await rpc("lucas", "fr_answer", `'${U.vuthy}', true`);
-check("demande acceptée", (await as("vuthy", "select status from public.fr_links")).rows[0].status === "accepted");
-check("notification d'acceptation", (await rpc("vuthy", "fr_inbox")).rows.some(n => n.kind === "accept" && n.pseudo === "lucas_m"));
+check("demande en double : pas d'erreur, toujours en attente", (await rpc("alex", "fr_request", `'${U.lucas}'`)).rows?.[0]?.fr_request?.status === "pending");
+check("on ne crée pas de lien directement", !!(await as("alex", `insert into public.fr_links (requester, target, status) values ('${U.alex}', '${U.ines}', 'accepted')`)).err);
+check("la personne demandée voit le profil", (await as("lucas", `select pseudo from public.fr_profiles where user_id = '${U.alex}'`)).rows.length === 1);
+check("notification de demande", (await rpc("lucas", "fr_inbox")).rows.some(n => n.kind === "request" && n.pseudo === "alex"));
+check("on n'accepte pas sa propre demande", (await rpc("alex", "fr_answer", `'${U.lucas}', true`), (await as("alex", "select status from public.fr_links")).rows[0].status === "pending"));
+await rpc("lucas", "fr_answer", `'${U.alex}', true`);
+check("demande acceptée", (await as("alex", "select status from public.fr_links")).rows[0].status === "accepted");
+check("notification d'acceptation", (await rpc("alex", "fr_inbox")).rows.some(n => n.kind === "accept" && n.pseudo === "lucas_m"));
 r = await rpc("ines", "fr_add", `'${me.code.toLowerCase()}'`);
 check("ajout par code d'invitation (minuscules) = demande", r.rows?.[0]?.fr_add?.status === "pending", r);
-r = await rpc("vuthy", "fr_request", `'${U.ines}'`);
+r = await rpc("alex", "fr_request", `'${U.ines}'`);
 check("demande croisée = amitié acceptée", r.rows?.[0]?.fr_add === undefined && r.rows?.[0]?.fr_request?.status === "accepted", r);
 check("mauvais code refusé", !!(await rpc("karim", "fr_add", "'ZZZZZZZZ'")).err);
 await rpc("karim", "fr_request", `'${U.ines}'`); await rpc("ines", "fr_answer", `'${U.karim}', true`);
 await rpc("karim", "fr_request", `'${U.lucas}'`); await rpc("lucas", "fr_answer", `'${U.karim}', false`);
 check("demande refusée = retirée", (await as("karim", `select 1 from public.fr_links where target = '${U.lucas}'`)).rows.length === 0);
-let F = (await rpc("vuthy", "fr_friends")).rows;
+let F = (await rpc("alex", "fr_friends")).rows;
 check("fr_friends : 2 amis avec nom", F.length === 2 && F.every(x => x.status === "friends" && x.name), F);
-check("amis en commun (Inès et Karim : 0 ; vuthy-ines via personne)", F.find(x => x.pseudo === "ines.fit").mutual === 0);
+check("amis en commun (Inès et Karim : 0 ; alex-ines via personne)", F.find(x => x.pseudo === "ines.fit").mutual === 0);
 
 // publications
 const W1 = "aaaaaaaa-0000-4000-8000-000000000001", W2 = "aaaaaaaa-0000-4000-8000-000000000002";
 const ins = (who, id, kind = "workout", owner) => as(who, `insert into public.fr_shares (id, ${owner ? "owner, " : ""}section, kind, ref, title, summary, payload) values ($1, ${owner ? `'${owner}', ` : ""}'sport', $2, 'w-1', 'Pecs / Dos', '52 min', '{"dur":52}')`, [id, kind]);
-check("publication de séance", !(await ins("vuthy", W1)).err);
-check("publication au nom d'un autre refusée", !!(await ins("vuthy", W2, "workout", U.lucas)).err);
-check("type inconnu refusé", !!(await ins("vuthy", W2, "weight")).err);
-check("renvoi de la même publication (file d'attente) = mise à jour", !(await as("vuthy", `insert into public.fr_shares (id, section, kind, title, payload) values ('${W1}', 'sport', 'workout', 'Pecs / Dos', '{"dur":53}') on conflict (id) do update set payload = excluded.payload, updated_at = now()`)).err);
+check("publication de séance", !(await ins("alex", W1)).err);
+check("publication au nom d'un autre refusée", !!(await ins("alex", W2, "workout", U.lucas)).err);
+check("type inconnu refusé", !!(await ins("alex", W2, "weight")).err);
+check("renvoi de la même publication (file d'attente) = mise à jour", !(await as("alex", `insert into public.fr_shares (id, section, kind, title, payload) values ('${W1}', 'sport', 'workout', 'Pecs / Dos', '{"dur":53}') on conflict (id) do update set payload = excluded.payload, updated_at = now()`)).err);
 check("un autre ne peut pas écraser ma publication", !!(await as("lucas", `insert into public.fr_shares (id, section, kind, title, payload) values ('${W1}', 'sport', 'workout', 'X', '{}') on conflict (id) do update set title = excluded.title`)).err);
-check("photo rangée chez un autre refusée", !!(await as("vuthy", `update public.fr_shares set photo = '${U.lucas}/${W1}.jpg' where id = '${W1}'`)).err);
-check("photo rangée chez soi acceptée", !(await as("vuthy", `update public.fr_shares set photo = '${U.vuthy}/${W1}.jpg' where id = '${W1}'`)).err);
+check("photo rangée chez un autre refusée", !!(await as("alex", `update public.fr_shares set photo = '${U.lucas}/${W1}.jpg' where id = '${W1}'`)).err);
+check("photo rangée chez soi acceptée", !(await as("alex", `update public.fr_shares set photo = '${U.alex}/${W1}.jpg' where id = '${W1}'`)).err);
 check("un ami lit la publication", (await as("lucas", "select id from public.fr_shares")).rows.length === 1);
 check("un non-ami ne la lit pas", (await as("karim", "select id from public.fr_shares")).rows.length === 0);
 check("anon ne la lit pas", !!(await as("anon", "select id from public.fr_shares")).err);
-check("demande en attente ne suffit pas", (await rpc("vuthy", "fr_request", `'${U.zoe}'`), (await as("zoe", "select id from public.fr_shares")).rows.length === 0));
+check("demande en attente ne suffit pas", (await rpc("alex", "fr_request", `'${U.zoe}'`), (await as("zoe", "select id from public.fr_shares")).rows.length === 0));
 
 // réactions
 check("réaction d'un ami", !(await as("lucas", `insert into public.fr_reactions (share_id, emoji) values ('${W1}', '🔥')`)).err);
 check("une seule réaction par personne : changer = remplacer", !(await as("lucas", `insert into public.fr_reactions (share_id, emoji) values ('${W1}', '💪') on conflict (share_id, user_id) do update set emoji = excluded.emoji`)).err
-  && (await as("vuthy", "select emoji from public.fr_reactions")).rows.map(x => x.emoji).join() === "💪");
+  && (await as("alex", "select emoji from public.fr_reactions")).rows.map(x => x.emoji).join() === "💪");
 check("emoji inconnu refusé", !!(await as("ines", `insert into public.fr_reactions (share_id, emoji) values ('${W1}', '💩')`)).err);
-check("pas de réaction à sa propre publication", !!(await as("vuthy", `insert into public.fr_reactions (share_id, emoji) values ('${W1}', '🔥')`)).err);
+check("pas de réaction à sa propre publication", !!(await as("alex", `insert into public.fr_reactions (share_id, emoji) values ('${W1}', '🔥')`)).err);
 check("pas de réaction d'un non-ami", !!(await as("karim", `insert into public.fr_reactions (share_id, emoji) values ('${W1}', '🔥')`)).err);
 check("réaction au nom d'un autre refusée", !!(await as("ines", `insert into public.fr_reactions (share_id, user_id, emoji) values ('${W1}', '${U.lucas}', '🔥')`)).err);
 await as("ines", `insert into public.fr_reactions (share_id, emoji) values ('${W1}', '🔥')`);
-let feed = (await rpc("vuthy", "fr_feed")).rows;
+let feed = (await rpc("alex", "fr_feed")).rows;
 check("fil : réactions comptées", feed[0].reactions["💪"] === 1 && feed[0].reactions["🔥"] === 1 && feed[0].my_reaction === null, feed[0]);
 check("fil : ma réaction", (await rpc("lucas", "fr_feed")).rows[0].my_reaction === "💪");
-check("notification de réaction", (await rpc("vuthy", "fr_inbox")).rows.filter(n => n.kind === "reaction").length === 2);
+check("notification de réaction", (await rpc("alex", "fr_inbox")).rows.filter(n => n.kind === "reaction").length === 2);
 
 // commentaires
 const C1 = "cccccccc-0000-4000-8000-000000000001", C2 = "cccccccc-0000-4000-8000-000000000002";
@@ -146,21 +146,21 @@ check("commentaire d'un ami", !(await as("lucas", `insert into public.fr_comment
 check("commentaire renvoyé (file d'attente) = refusé sans doublon", !!(await as("lucas", `insert into public.fr_comments (id, share_id, body) values ('${C1}', '${W1}', 'Monstre 😮')`)).err);
 check("commentaire vide refusé", !!(await as("ines", `insert into public.fr_comments (share_id, body) values ('${W1}', '   ')`)).err);
 check("commentaire d'un non-ami refusé", !!(await as("karim", `insert into public.fr_comments (share_id, body) values ('${W1}', 'salut')`)).err);
-check("réponse", !(await as("vuthy", `insert into public.fr_comments (id, share_id, parent_id, body) values ('${C2}', '${W1}', '${C1}', 'Merci')`)).err);
+check("réponse", !(await as("alex", `insert into public.fr_comments (id, share_id, parent_id, body) values ('${C2}', '${W1}', '${C1}', 'Merci')`)).err);
 check("réponse à une réponse refusée", !!(await as("ines", `insert into public.fr_comments (share_id, parent_id, body) values ('${W1}', '${C2}', 'x')`)).err);
-check("notification de commentaire", (await rpc("vuthy", "fr_inbox")).rows.some(n => n.kind === "comment"));
-check("notification de réponse", (await rpc("lucas", "fr_inbox")).rows.some(n => n.kind === "reply" && n.pseudo === "vuthy"));
+check("notification de commentaire", (await rpc("alex", "fr_inbox")).rows.some(n => n.kind === "comment"));
+check("notification de réponse", (await rpc("lucas", "fr_inbox")).rows.some(n => n.kind === "reply" && n.pseudo === "alex"));
 let th = (await rpc("ines", "fr_thread", `'${W1}'`)).rows;
 check("fil de commentaires avec les noms (Lucas n'est pas l'ami d'Inès)", th.length === 2 && th[0].name === "Lucas" && th[1].parent_id === C1, th);
 check("Inès ne lit pas le profil de Lucas directement", (await as("ines", `select 1 from public.fr_profiles where user_id = '${U.lucas}'`)).rows.length === 0);
 check("non-ami : fil de commentaires refusé", !!(await rpc("karim", "fr_thread", `'${W1}'`)).err);
 check("réaction sur un commentaire", !(await as("ines", `insert into public.fr_comment_reactions (comment_id, emoji) values ('${C1}', '❤️')`)).err);
 check("pas de réaction à son propre commentaire", !!(await as("lucas", `insert into public.fr_comment_reactions (comment_id, emoji) values ('${C1}', '❤️')`)).err);
-check("réactions du commentaire dans le fil", (await rpc("vuthy", "fr_thread", `'${W1}'`)).rows[0].reactions["❤️"] === 1);
-check("fil : 2 commentaires comptés", (await rpc("vuthy", "fr_feed")).rows[0].comments === 2);
+check("réactions du commentaire dans le fil", (await rpc("alex", "fr_thread", `'${W1}'`)).rows[0].reactions["❤️"] === 1);
+check("fil : 2 commentaires comptés", (await rpc("alex", "fr_feed")).rows[0].comments === 2);
 check("Inès ne peut pas retirer le commentaire de Lucas", (await as("ines", `delete from public.fr_comments where id = '${C1}'`)).n === 0);
-check("Vuthy retire un commentaire sous sa publication", (await as("vuthy", `delete from public.fr_comments where id = '${C1}'`)).n === 1);
-check("la réponse part avec", (await rpc("vuthy", "fr_feed")).rows[0].comments === 0);
+check("Alex retire un commentaire sous sa publication", (await as("alex", `delete from public.fr_comments where id = '${C1}'`)).n === 1);
+check("la réponse part avec", (await rpc("alex", "fr_feed")).rows[0].comments === 0);
 await as("lucas", `insert into public.fr_comments (share_id, body) values ('${W1}', 'Bravo')`);
 check("Lucas retire son commentaire", (await as("lucas", `delete from public.fr_comments where body = 'Bravo'`)).n === 1);
 
@@ -168,44 +168,44 @@ check("Lucas retire son commentaire", (await as("lucas", `delete from public.fr_
 let nu = await rpc("karim", "fr_nudge", `'${U.ines}'`);
 check("relance d'un ami sans séance depuis 2 jours", !nu.err, nu);
 check("une seule relance par jour", /déjà relancé/.test((await rpc("karim", "fr_nudge", `'${U.ines}'`)).err || ""));
-check("pas de relance d'un non-ami", !!(await rpc("karim", "fr_nudge", `'${U.vuthy}'`)).err);
-check("pas de relance si séance publiée il y a moins de 2 jours", /entraîné/.test((await rpc("lucas", "fr_nudge", `'${U.vuthy}'`)).err || ""));
+check("pas de relance d'un non-ami", !!(await rpc("karim", "fr_nudge", `'${U.alex}'`)).err);
+check("pas de relance si séance publiée il y a moins de 2 jours", /entraîné/.test((await rpc("lucas", "fr_nudge", `'${U.alex}'`)).err || ""));
 check("notification de relance", (await rpc("ines", "fr_inbox")).rows.some(n => n.kind === "nudge" && n.name === "Karim"));
 await as("ines", `update public.fr_profiles set prefs = '{"nudge":false}' where user_id = auth.uid()`);
-check("relances coupées", /coupées/.test((await rpc("vuthy", "fr_nudge", `'${U.ines}'`)).err || ""));
-check("on ne crée pas de relance directement", !!(await as("vuthy", `insert into public.fr_nudges (to_user) values ('${U.ines}')`)).err);
-await as("vuthy", `update public.fr_profiles set prefs = '{"n_react":false}' where user_id = auth.uid()`);
-const nb = (await rpc("vuthy", "fr_inbox")).rows.length;
+check("relances coupées", /coupées/.test((await rpc("alex", "fr_nudge", `'${U.ines}'`)).err || ""));
+check("on ne crée pas de relance directement", !!(await as("alex", `insert into public.fr_nudges (to_user) values ('${U.ines}')`)).err);
+await as("alex", `update public.fr_profiles set prefs = '{"n_react":false}' where user_id = auth.uid()`);
+const nb = (await rpc("alex", "fr_inbox")).rows.length;
 await as("ines", `delete from public.fr_reactions where user_id = auth.uid()`); await as("ines", `insert into public.fr_reactions (share_id, emoji) values ('${W1}', '👏')`);
-check("notifications de réactions coupées", (await rpc("vuthy", "fr_inbox")).rows.length === nb);
-await rpc("vuthy", "fr_read");
-check("tout marqué lu", (await rpc("vuthy", "fr_inbox")).rows.every(n => n.read));
-check("on ne lit pas les notifications des autres", (await as("vuthy", "select id from public.fr_notifs")).rows.every(() => true) && (await as("lucas", `select id from public.fr_notifs where user_id = '${U.vuthy}'`)).rows.length === 0);
+check("notifications de réactions coupées", (await rpc("alex", "fr_inbox")).rows.length === nb);
+await rpc("alex", "fr_read");
+check("tout marqué lu", (await rpc("alex", "fr_inbox")).rows.every(n => n.read));
+check("on ne lit pas les notifications des autres", (await as("alex", "select id from public.fr_notifs")).rows.every(() => true) && (await as("lucas", `select id from public.fr_notifs where user_id = '${U.alex}'`)).rows.length === 0);
 
 // suggestions et amis en commun
-let sg = (await rpc("vuthy", "fr_suggest")).rows;
+let sg = (await rpc("alex", "fr_suggest")).rows;
 check("suggestion d'ami d'ami (Karim, via Inès) avec 1 ami en commun", sg.length === 1 && sg[0].pseudo === "karim92" && sg[0].mutual === 1 && sg[0].why === "friends", sg);
 await rpc("karim", "fr_request", `'${U.lucas}'`); await rpc("lucas", "fr_answer", `'${U.karim}', true`);
-check("2 amis en commun", (await rpc("vuthy", "fr_suggest")).rows[0].mutual === 2);
-check("pas de suggestion pour une demande déjà envoyée (Zoé)", !(await rpc("vuthy", "fr_suggest")).rows.some(x => x.pseudo === "alexfit92"));
+check("2 amis en commun", (await rpc("alex", "fr_suggest")).rows[0].mutual === 2);
+check("pas de suggestion pour une demande déjà envoyée (Zoé)", !(await rpc("alex", "fr_suggest")).rows.some(x => x.pseudo === "alexfit92"));
 
 // contacts hachés
 const h = n => (BigInt(n) * 7919n).toString(16).padStart(64, "0");
-check("contacts : empreinte invalide refusée", !!(await rpc("vuthy", "fr_contacts_set", `'${h(1)}', array['1234']`)).err);
+check("contacts : empreinte invalide refusée", !!(await rpc("alex", "fr_contacts_set", `'${h(1)}', array['1234']`)).err);
 await rpc("emma", "fr_contacts_set", `'${h(5)}', array[]::text[]`);
-await rpc("vuthy", "fr_contacts_set", `'${h(1)}', array['${h(5)}','${h(6)}']`);
-sg = (await rpc("vuthy", "fr_suggest")).rows;
+await rpc("alex", "fr_contacts_set", `'${h(1)}', array['${h(5)}','${h(6)}']`);
+sg = (await rpc("alex", "fr_suggest")).rows;
 check("contact suggéré quand les deux ont activé l'option", sg[0]?.pseudo === "alex.dupont" && sg[0]?.why === "contact", sg);
 check("pas de contact si l'autre n'a pas activé (Zoé : pas de numéro)", !sg.some(x => x.pseudo === "alexfit92"));
-await rpc("vuthy", "fr_contacts_off");
-check("contacts coupés : plus de suggestion de contact", !(await rpc("vuthy", "fr_suggest")).rows.some(x => x.why === "contact"));
-await rpc("vuthy", "fr_contacts_set", `'${h(1)}', array['${h(5)}']`);
+await rpc("alex", "fr_contacts_off");
+check("contacts coupés : plus de suggestion de contact", !(await rpc("alex", "fr_suggest")).rows.some(x => x.why === "contact"));
+await rpc("alex", "fr_contacts_set", `'${h(1)}', array['${h(5)}']`);
 check("on ne lit pas les contacts des autres", (await as("emma", "select h from public.fr_contacts")).rows.length === 0 && (await as("emma", "select h from public.fr_phones")).rows.length === 1);
 check("on n'écrit pas ses contacts directement", !!(await as("emma", `insert into public.fr_contacts (h) values ('${h(9)}')`)).err);
 
 // photos (Storage)
-check("photo dans son dossier", !(await as("vuthy", `insert into storage.objects (bucket_id, name) values ('fr-photos', '${U.vuthy}/${W1}.jpg')`)).err);
-check("photo dans le dossier d'un autre refusée", !!(await as("vuthy", `insert into storage.objects (bucket_id, name) values ('fr-photos', '${U.lucas}/x.jpg')`)).err);
+check("photo dans son dossier", !(await as("alex", `insert into storage.objects (bucket_id, name) values ('fr-photos', '${U.alex}/${W1}.jpg')`)).err);
+check("photo dans le dossier d'un autre refusée", !!(await as("alex", `insert into storage.objects (bucket_id, name) values ('fr-photos', '${U.lucas}/x.jpg')`)).err);
 check("un ami voit la photo", (await as("lucas", "select name from storage.objects")).rows.length === 1);
 check("un non-ami ne la voit pas", (await as("karim", "select name from storage.objects")).rows.length === 0);
 check("un ami ne retire pas la photo", (await as("lucas", "delete from storage.objects")).n === 0);
@@ -213,7 +213,7 @@ check("un ami ne retire pas la photo", (await as("lucas", "delete from storage.o
 // blocage
 await as("lucas", `insert into public.fr_comments (share_id, body) values ('${W1}', 'avant blocage')`);
 const L1 = "bbbbbbbb-0000-4000-8000-000000000001";
-await ins("lucas", L1); await as("vuthy", `insert into public.fr_reactions (share_id, emoji) values ('${L1}', '🔥')`);
+await ins("lucas", L1); await as("alex", `insert into public.fr_reactions (share_id, emoji) values ('${L1}', '🔥')`);
 check("Inès voit le commentaire de Lucas avant blocage", (await rpc("ines", "fr_thread", `'${W1}'`)).rows.some(c => c.name === "Lucas"));
 await as("ines", `insert into public.fr_comments (share_id, body) values ('${W1}', 'commentaire d''Inès')`);
 await rpc("ines", "fr_block", `'${U.lucas}'`);
@@ -223,17 +223,17 @@ check("bloqué : absent de la recherche", (await rpc("ines", "fr_search", "'luca
 check("bloqué : pas de demande possible (dans les deux sens)", !!(await rpc("lucas", "fr_request", `'${U.ines}'`)).err && !!(await rpc("ines", "fr_request", `'${U.lucas}'`)).err);
 check("liste des bloqués avec le nom", (await rpc("ines", "fr_blocked")).rows[0]?.name === "Lucas");
 check("l'autre ne voit pas qu'il est bloqué", (await as("lucas", "select * from public.fr_blocks")).rows.length === 0);
-await rpc("vuthy", "fr_block", `'${U.lucas}'`);
-check("bloqué : amitié retirée", (await as("vuthy", `select 1 from public.fr_links where requester = '${U.lucas}' or target = '${U.lucas}'`)).rows.length === 0);
-check("bloqué : plus de lecture de mes publications", (await as("lucas", `select 1 from public.fr_shares where owner = '${U.vuthy}'`)).rows.length === 0);
-check("bloqué : plus de lecture des siennes", (await as("vuthy", `select 1 from public.fr_shares where owner = '${U.lucas}'`)).rows.length === 0);
-check("bloqué : ses commentaires et réactions sous mes publications retirés", (await as("vuthy", `select 1 from public.fr_comments where user_id = '${U.lucas}'`)).rows.length === 0
-  && (await as("vuthy", `select 1 from public.fr_reactions where user_id = '${U.lucas}'`)).rows.length === 0);
-check("bloqué : ma réaction sur sa publication retirée", (await as("lucas", `select 1 from public.fr_reactions where user_id = '${U.vuthy}'`)).rows.length === 0);
-check("bloqué : son profil invisible", (await as("vuthy", `select 1 from public.fr_profiles where user_id = '${U.lucas}'`)).rows.length === 0);
+await rpc("alex", "fr_block", `'${U.lucas}'`);
+check("bloqué : amitié retirée", (await as("alex", `select 1 from public.fr_links where requester = '${U.lucas}' or target = '${U.lucas}'`)).rows.length === 0);
+check("bloqué : plus de lecture de mes publications", (await as("lucas", `select 1 from public.fr_shares where owner = '${U.alex}'`)).rows.length === 0);
+check("bloqué : plus de lecture des siennes", (await as("alex", `select 1 from public.fr_shares where owner = '${U.lucas}'`)).rows.length === 0);
+check("bloqué : ses commentaires et réactions sous mes publications retirés", (await as("alex", `select 1 from public.fr_comments where user_id = '${U.lucas}'`)).rows.length === 0
+  && (await as("alex", `select 1 from public.fr_reactions where user_id = '${U.lucas}'`)).rows.length === 0);
+check("bloqué : ma réaction sur sa publication retirée", (await as("lucas", `select 1 from public.fr_reactions where user_id = '${U.alex}'`)).rows.length === 0);
+check("bloqué : son profil invisible", (await as("alex", `select 1 from public.fr_profiles where user_id = '${U.lucas}'`)).rows.length === 0);
 check("bloqué : photo invisible", (await as("lucas", "select name from storage.objects")).rows.length === 0);
-await rpc("vuthy", "fr_unblock", `'${U.lucas}'`);
-check("débloqué : pas d'amitié retrouvée toute seule", (await as("lucas", `select 1 from public.fr_shares where owner = '${U.vuthy}'`)).rows.length === 0);
+await rpc("alex", "fr_unblock", `'${U.lucas}'`);
+check("débloqué : pas d'amitié retrouvée toute seule", (await as("lucas", `select 1 from public.fr_shares where owner = '${U.alex}'`)).rows.length === 0);
 
 // fonctions d'écriture de l'app (droits du compte connecté)
 const W3 = "aaaaaaaa-0000-4000-8000-000000000003";
@@ -261,16 +261,16 @@ check("fr_unfriend", (await rpc("karim", "fr_unfriend", `'${U.ines}'`), (await a
 check("fr_report", !(await rpc("zoe", "fr_report", `'${U.karim}', null, null, 'spam'`)).err);
 
 // signalement
-check("signalement", !(await as("karim", `insert into public.fr_reports (target_user, reason) values ('${U.vuthy}', 'spam')`)).err);
-check("on ne lit que ses signalements", (await as("vuthy", "select id from public.fr_reports")).rows.length === 0);
+check("signalement", !(await as("karim", `insert into public.fr_reports (target_user, reason) values ('${U.alex}', 'spam')`)).err);
+check("on ne lit que ses signalements", (await as("alex", "select id from public.fr_reports")).rows.length === 0);
 
 // désactiver
-await rpc("vuthy", "fr_leave");
-check("désactiver : profil retiré", (await rpc("vuthy", "fr_me")).rows[0].fr_me === null);
-check("désactiver : publications retirées", (await as("ines", `select 1 from public.fr_shares where owner = '${U.vuthy}'`)).rows.length === 0);
-check("désactiver : liens et contacts retirés", (await as("ines", `select 1 from public.fr_links where requester = '${U.vuthy}' or target = '${U.vuthy}'`)).rows.length === 0
-  && (await db.query(`select count(*)::int n from public.fr_contacts where user_id = '${U.vuthy}'`)).rows[0].n === 0);
-check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "fr_request", `'${U.vuthy}'`)).err);
+await rpc("alex", "fr_leave");
+check("désactiver : profil retiré", (await rpc("alex", "fr_me")).rows[0].fr_me === null);
+check("désactiver : publications retirées", (await as("ines", `select 1 from public.fr_shares where owner = '${U.alex}'`)).rows.length === 0);
+check("désactiver : liens et contacts retirés", (await as("ines", `select 1 from public.fr_links where requester = '${U.alex}' or target = '${U.alex}'`)).rows.length === 0
+  && (await db.query(`select count(*)::int n from public.fr_contacts where user_id = '${U.alex}'`)).rows[0].n === 0);
+check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "fr_request", `'${U.alex}'`)).err);
 
 console.log(`SQL Amis : ${ok}/${ok + ko} vérifications OK`);
 process.exit(ko ? 1 : 0);

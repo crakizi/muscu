@@ -2,6 +2,23 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 05/12/2026 — Amis lot 2 (branche `sec/amis`, pas fusionné, pas publié)
+- **Demande** : lot 2 Amis validé par Vuthy (maquettes https://claude.ai/artifact/5hh8KVpA24G7dHbNsc1E5u, ligne « Amis », planches 1 à 6). Records partagés automatiquement, allumés par défaut (sa décision du 05/12).
+- **Fait** (détail dans `docs/domaines/amis.md` §2 D) :
+  - Amis facultatif, pas d'onglet en bas : la Communauté va sur l'Accueil, le reste est dans Profil › Amis.
+  - Tout marche hors ligne : chaque publication passe d'abord dans mon profil sur le téléphone, avec le statut « ⏳ En attente d'internet » puis « ✓ Envoyée ».
+  - Pseudo `@` unique ; ajout d'amis par pseudo, lien ou QR code ; suggestions (amis d'amis ; contacts « bientôt ») ; écran Demandes.
+  - Feuille « Bravo ! » en fin de séance, avec une photo si on veut ; records automatiques.
+  - Fil avec réactions, commentaires et réponses ; Copier ; menu ⋯.
+  - Relancer (1 fois par jour) ; profil d'un ami ; Moi VS lui (1RM réel / estimé, sans machines) ; image story ; Réglages ; blocage et signalement.
+- **Serveur** : partie AMIS de `dev/schema.sql` réécrite. Elle est relançable, protégée par RLS, et ne passe que par des fonctions `fr_*`. Photos privées dans le bucket `fr-photos`. **Pas exécutée sur Supabase** : Vuthy le fera (`amis.md` §9). Notifications : pastille dans l'app ; `supabase/functions/fr-push` est préparée mais pas déployée.
+- **Tests** :
+  - `testamis_sql.mjs` 147/147 (le vrai SQL sur un Postgres jetable).
+  - `testamis.py` 78/78 : l'app contre le vrai SQL grâce au nouveau faux Supabase `dev/tools/fakesupa.mjs`. Aucune requête vers le vrai Supabase.
+  - `testscenarios.py` 81/82 : nouvelle partie « Amis sans compte » OK. Le seul échec, « Copier hier », est déjà connu (Bugs connus).
+  - Captures 390 px : `dev/shots/amis/01` à `19`.
+- **Pas fait (hors lot)** : classements, ligues, fil public, défis, groupes, @mention, vidéo, parrainage, messagerie.
+
 ## 04/12/2026 (nuit) — Publication : couleurs de Progrès remises, branche `sec/mobile`
 - **Accord de Vuthy** : « Publie » (04/12), après le rapport et la planche avant/après (`.private/propositions/2026-12-04-couleur-progres-avant-apres.png`).
 - **`main` avant publication** : `afa109a` (pour revenir en arrière). Fusion : `integ-2026-12-04` = `origin/main` + `sec/mobile` (1 commit `31ab383`, avance rapide, sans conflit). Publication : `36d5449`, version `1796345792`, en ligne environ 40 s après l'envoi.

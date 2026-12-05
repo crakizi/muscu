@@ -252,6 +252,15 @@ async def main():
       ct = await pg.inner_text("#app"); check("coach sans IA : message clair, pas de plantage", "pas disponible" in ct or "IA" in ct)
       await shot("16_coach_sans_ia.png")
 
+      # ===================== AMIS (app locale, sans compte) =====================
+      SECTION[0] = "Amis"
+      st = await ev("{p: frProfileCard(), c: frCommunityHTML(3), on: frOn(), av: frAvail(), q: localStorage.getItem('muscu_fr_out'), fp: Store.ids('fp-').length}")
+      check("sans compte : pas de carte Amis dans le Profil, rien sur l'Accueil, rien en attente", st["p"] == "" and st["c"] == "" and not st["on"] and not st["av"] and st["q"] is None and st["fp"] == 0, st)
+      await pg.evaluate("closeSheet(); S.tab = 'amis'; render()"); await pg.wait_for_timeout(300)
+      at = await pg.inner_text("#app")
+      check("Communauté sans compte : invitation claire (Amis est facultatif)", "Communauté" in at and "Créer mon compte d'abord" in at, at[:120])
+      await shot("18_amis_sans_compte.png")
+
       # ===================== ROBUSTESSE =====================
       SECTION[0] = "Robustesse"
       before = await pg.evaluate("JSON.stringify(Object.keys(Store.docs).sort().map(k=>[k,Store.docs[k]]))")
