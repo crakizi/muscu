@@ -139,6 +139,10 @@ async def main():
       # ligne « Séance de mercredi pas faite » : seulement si Muscu fournit progSkipNext / progUnskip / progSkipInfo
       PLAN_MW = "['muscu','repos','muscu','repos','muscu','repos','repos']"
       await A(f"T_reset(); T_w(addDays('{FRI}', -10)); T_plan({PLAN_MW}); T_w('{MON}')")
+      # fusion du 05/12 : les vraies fonctions de Muscu (progs.js) sont là → la ligne « pas faite » apparaît avec elles
+      if await J("typeof progSkipNext === 'function'"):
+        check("pas faite : avec les vraies fonctions de Muscu → mercredi", (await J("homeMissed()") or {}).get("jour") == "mercredi", await J("homeMissed()"))
+      await A("window.progSkipNext = undefined; window.progUnskip = undefined; window.progSkipInfo = undefined")
       check("pas faite : sans les fonctions de Muscu → rien", await J("homeMissed()") is None, await J("homeMissed()"))
       await A("window.__skip = null; window.progSkipNext = () => ({ name: 'Haut', next: 'Bas' }); window.progUnskip = () => true; window.progSkipInfo = () => window.__skip")
       hm = await J("homeMissed()")
@@ -178,7 +182,7 @@ async def main():
       check("homeData : semaine, Ta semaine, records, pas faite", isinstance(HD, dict) and HD.get("wl") == 7 and HD.get("rt") == 1 and dd(HD.get("miss")).get("jour") == "mercredi" and HD.get("keep"), HD)
       wn = HD.get("wnum") if isinstance(HD, dict) else {}
       check("homeData.wnum : 1 faite / 3 prévues, 1 record, poids 81", isinstance(wn, dict) and wn.get("done") == 1 and wn.get("plan") == 3 and wn.get("rec") == 1 and dd(wn.get("w")).get("avg") == 81, wn)
-      await A("delete window.progSkipNext; delete window.progUnskip; delete window.progSkipInfo")
+      await A("window.progSkipNext = undefined; window.progUnskip = undefined; window.progSkipInfo = undefined")  # « delete » ne retire pas une fonction déclarée (vraies fonctions de Muscu depuis la fusion du 05/12)
 
       # ===== Task 3 : l'écran =====
       async def txt(sel="#app"): return await pg.inner_text(sel) if await pg.locator(sel).count() else ""
@@ -286,7 +290,7 @@ async def main():
       await A(f"T_reset(); T_w(addDays('{FRI}', -10)); T_plan({PLAN_MW})"); await home()
       await shot("c-sans-record.png")
       check("sans record : la phrase, aucune ligne", await pg.locator(".hrw").count() == 0 and await txt(".hrecs0") == "Pas encore de record cette semaine : ta prochaine séance peut en apporter un.", await txt(".hrecs0"))
-      await A("delete window.progSkipNext; delete window.progUnskip; delete window.progSkipInfo")
+      await A("window.progSkipNext = undefined; window.progUnskip = undefined; window.progSkipInfo = undefined")  # « delete » ne retire pas une fonction déclarée (vraies fonctions de Muscu depuis la fusion du 05/12)
       await home()
       check("sans les fonctions de Muscu : pas de ligne « pas faite », « Commencer » revient", await pg.locator(".hmiss").count() == 0 and ("Commencer" in await txt(".hsea") or await J("homeSession(todayKey()).kind") != "next"), await txt(".hsea"))
 
