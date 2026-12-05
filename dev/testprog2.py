@@ -195,7 +195,10 @@ async def web_part():
       wd = await J("(new Date().getDay() + 6) % 7")
       await A(f"(() => {{ const d = clone(Store.get('program')); const R = d.progs[d.active]; R.adv.fixed = true; R.adv.fdays = {{ 'Séance C': [{wd}], 'Full Body B': [{(wd + 2) % 7}] }}; Store.set('program', d); }})()")
       check("jours fixes : la séance du jour", await J("[progNext().name, progNext().rest]") == ["Séance C", None])
-      check("jours fixes : jour muscu pour la nutrition, le lendemain repos", await J("[plannedType(todayKey()), plannedType(addDays(todayKey(), 1))]") == ["muscu", "repos"])
+      # le lendemain n'est pas un jour fixe : il n'est plus « muscu » (repos, ou sport si les données d'exemple y mettent du foot,
+      # comme le samedi : avant le 04/12, ce test attendait « repos » et échouait donc chaque vendredi)
+      pt = await J("[plannedType(todayKey()), plannedType(addDays(todayKey(), 1))]")
+      check("jours fixes : jour muscu pour la nutrition, le lendemain (pas un jour fixe) n'est plus muscu", pt[0] == "muscu" and pt[1] in ("repos", "sport", "cardio"), pt)
       await A(f"(() => {{ const d = clone(Store.get('program')); const R = d.progs[d.active]; R.adv.fdays = {{ 'Full Body B': [{(wd + 2) % 7}] }}; Store.set('program', d); }})()")
       nx = await J("progNext()")
       await A("ACT.tab({ dataset: { v: 'workout' } })"); await pg.wait_for_timeout(150)

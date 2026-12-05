@@ -25,8 +25,12 @@ function dayTypeInfo(k, I) {
   if (d.dayType && DAY_TYPES[d.dayType]) return { type: d.dayType, src: "manuel" };
   if (I[k]) return { type: "muscu", src: "fait" };
   const a = actType(d); if (a) return { type: a, src: "fait" };
-  return { type: plannedType(k, I), src: "prévu" };
+  const p = plannedType(k, I);
+  if (p === "muscu" && k < todayKey()) return { type: "repos", src: "raté" }; // jour passé, séance prévue pas faite (règle C de Vuthy, 04/12)
+  return { type: p, src: "prévu" };
 }
+const DAY_SRC_LABEL = { "raté": "séance pas faite" };
+function daySrcLabel(src) { return DAY_SRC_LABEL[src] || src; }
 function dayType(k) { return dayTypeInfo(k || todayKey()).type; }
 // Objectifs du jour : même moyenne sur la semaine (lun→dim) que l'objectif actuel, glucides déplacés vers les jours d'entraînement.
 function dayTargets(k) {
@@ -35,7 +39,8 @@ function dayTargets(k) {
   const base = { kcal: T.kcal, p: T.p, g: T.c, l: T.f, c: T.c, f: T.f, type, cycle: false };
   if (!C.on || !C.pct) return base;
   const e = Math.max(0, Math.min(30, C.pct)) / 100; const M = { muscu: 1 + e, sport: 1 + e, cardio: 1 + e / 2, repos: 1 - e };
-  const ws = weekKey(parseKey(k)); let s = 0; for (let i = 0; i < 7; i++) s += M[dayTypeInfo(addDays(ws, i), I).type] || 1;
+  // règle C : un jour raté compte ici comme prévu (muscu) → ses calories en plus ne sont pas redonnées aux autres jours
+  const ws = weekKey(parseKey(k)); let s = 0; for (let i = 0; i < 7; i++) { const t = dayTypeInfo(addDays(ws, i), I); s += M[t.src === "raté" ? "muscu" : t.type] || 1; }
   const kcal = Math.max(T.p * 4 + T.f * 9, T.kcal * (M[type] || 1) / (s / 7));
   const c = Math.max(0, (kcal - T.p * 4 - T.f * 9) / 4);
   return { kcal: r0(kcal), p: T.p, g: r0(c), l: T.f, c: r0(c), f: T.f, type, cycle: true };
@@ -46,7 +51,7 @@ window.dayType = dayType; window.dayTargets = dayTargets;
 function dayTypePillHTML(k) {
   const D = dayTypeInfo(k); const [ic, l] = DAY_TYPES[D.type];
   const edit = S.dtEdit === k ? `<div class="chips" style="margin:6px 0 0">${[["", "Auto"], ...Object.entries(DAY_TYPES).map(([v, [i, n]]) => [v, i + " " + n])].map(([v, n]) => `<button class="chip ${(day(k).dayType || "") === v ? "on" : ""}" data-act="dtSet" data-v="${v}">${n}</button>`).join("")}</div>` : "";
-  return `<div class="dtype"><button class="dtpill" data-act="dtEdit">${ic} Jour ${l.toLowerCase()} <span class="xs mut">· ${D.src}</span></button>${edit}</div>`;
+  return `<div class="dtype"><button class="dtpill" data-act="dtEdit">${ic} Jour ${l.toLowerCase()} <span class="xs mut">· ${daySrcLabel(D.src)}</span></button>${edit}</div>`;
 }
 
 // ---- anneaux « restant » : couleur fixe par macro, jamais de rouge ----
@@ -120,7 +125,7 @@ function dayTypeCardHTML() {
     <div class="row sm" style="gap:8px;margin-top:6px"><span>Écart</span><div class="chips" style="margin:0">${[5, 10, 15, 20].map(n => `<button class="chip ${C.pct === n ? "on" : ""}" data-act="cyclePct" data-v="${n}">±${n} %</button>`).join("")}</div></div>
     <h3>Semaine type</h3><p class="xs mut" style="margin-top:0">Sert quand la séance n'est pas encore faite. « Auto » = deviné sur tes 4 dernières semaines.</p>
     ${L.map((l, i) => { const cur = C.plan?.[i] || ""; return `<div class="row xs" style="gap:4px;margin:3px 0"><b style="width:34px">${l}</b>${[["", `Auto (${DAY_TYPES[g[i]][1].toLowerCase()})`], ...Object.entries(DAY_TYPES).map(([v, [ic]]) => [v, ic])].map(([v, n]) => `<button class="chip ${cur === v ? "on" : ""}" data-act="wkPlan" data-d="${i}" data-v="${v}">${n}</button>`).join("")}</div>`; }).join("")}
-    <p class="xs mut">Protéines identiques tous les jours ; la moyenne de la semaine reste égale à ton objectif (et à l'ajustement du lundi).</p></div>`;
+    <p class="xs mut">Mêmes protéines tous les jours. En moyenne sur la semaine, tu restes à ton objectif. Séance prévue pas faite = jour repos ; les autres jours ne changent pas.</p></div>`;
 }
 const setProf = fn => { const pr = clone(Store.get("profile", {})) || {}; fn(pr); Store.set("profile", pr); };
 Object.assign(NUT_ACT, {

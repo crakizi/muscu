@@ -19,9 +19,10 @@ async def main():
     r = await pg.evaluate("JSON.stringify([dayType(todayKey()), dayTargets(todayKey()), targets().kcal])")
     t, T, base = json.loads(r); ok(t == "muscu", f"type du jour = muscu ({t})")
     ok(T["kcal"] > base and T["p"] == json.loads(await pg.evaluate("JSON.stringify(targets().p)")), f"jour muscu plus de kcal ({T['kcal']} > {base}), protéines constantes")
-    # moyenne hebdo = objectif
-    avg = await pg.evaluate("(()=>{const ws=weekKey(parseKey(todayKey()));let s=0;for(let i=0;i<7;i++)s+=dayTargets(addDays(ws,i)).kcal;return s/7})()")
-    ok(abs(avg - base) <= 2, f"moyenne hebdo {avg:.1f} ≈ {base}")
+    # moyenne hebdo = objectif ; règle C (04/12) : un jour passé à séance ratée prend l'objectif repos sans redonner
+    # ses calories aux autres jours → on le compte ici comme le jour muscu qu'il devait être (aujourd'hui = muscu fait)
+    avg = await pg.evaluate("(()=>{const ws=weekKey(parseKey(todayKey())), m=dayTargets(todayKey()).kcal;let s=0;for(let i=0;i<7;i++){const k=addDays(ws,i), v=dayTargets(k).kcal; s+=dayTypeInfo(k).src==='raté'?m:v;}return s/7})()")
+    ok(abs(avg - base) <= 2, f"moyenne hebdo (jours ratés comptés comme prévus) {avg:.1f} ≈ {base}")
     ok(await pg.evaluate("typeof window.dayType==='function' && typeof window.dayTargets==='function'"), "contrat window.dayType/dayTargets")
     ok(await pg.locator(".dtpill").count() == 1, "pastille type de jour affichée")
     ok(await pg.locator(".mrings .mring").count() == 3, "3 anneaux P/G/L")
