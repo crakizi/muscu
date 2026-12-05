@@ -1,21 +1,37 @@
 # Rapport d'accessibilité — design system 2 (aperçu)
 
-_Généré par `dev/testdesign2.py` le 01/12/2026 07:17. Mesures sur la vraie app (données de démo), WCAG 2.2 AA : texte ≥ 4,5:1, éléments graphiques ≥ 3:1._
+_Généré par `dev/testdesign2.py` le 05/12/2026 01:55. Mesures sur la vraie app (données de démo), WCAG 2.2 AA : texte ≥ 4,5:1, éléments graphiques ≥ 3:1._
 
-**Résultat : 2619 vérifications réussies, 0 sous le seuil.**
+**Résultat : 3331 vérifications réussies, 0 sous le seuil.**
 
 ## Pire cas par élément
 
 | Élément | Contraste le plus faible | Seuil | Combinaison (palette/style/mode/commun/écran) |
 |---|---|---|---|
+| Accueil : Communauté | 13.65:1 ✅ | 4.5:1 | cherry/b/dark/petrole/home |
+| Accueil : Explorer l'app (phrase) | 5.43:1 ✅ | 4.5:1 | cherry/c/light/neutre/home |
 | Accueil : bouton Commencer | 8.58:1 ✅ | 4.5:1 | pome/a/dark/neutre/home |
 | Accueil : bouton scanner (forme) | 5.82:1 ✅ | 3:1 | cherry/a/dark/neutre/home |
-| Accueil : chiffre | 13.65:1 ✅ | 4.5:1 | cherry/b/dark/petrole/home |
+| Accueil : chiffre d'aujourd'hui | 12.4:1 ✅ | 4.5:1 | pome/a/light/neutre/home |
+| Accueil : chiffre de Ta semaine | 13.65:1 ✅ | 4.5:1 | cherry/b/dark/petrole/home |
+| Accueil : chiffre du jour | 13.65:1 ✅ | 4.5:1 | cherry/b/dark/petrole/home |
+| Accueil : colonne aujourd'hui | 1.52:1 ✅ | 1.2:1 | pome/a/dark/neutre/home |
+| Accueil : date | 4.83:1 ✅ | 4.5:1 | cherry/b/light/petrole/home |
+| Accueil : jour fait (chiffre) | 4.79:1 ✅ | 4.5:1 | pome/a/dark/neutre/home |
 | Accueil : kcal restantes | 9.46:1 ✅ | 4.5:1 | cherry/a/dark/neutre/home |
-| Accueil : libellé de chiffre | 5.43:1 ✅ | 4.5:1 | cherry/c/light/neutre/home |
+| Accueil : lettre du jour | 5.43:1 ✅ | 4.5:1 | cherry/c/light/neutre/home |
+| Accueil : libellé de Ta semaine | 5.43:1 ✅ | 4.5:1 | cherry/c/light/neutre/home |
 | Accueil : lien Recettes | 5.86:1 ✅ | 4.5:1 | cherry/c/light/neutre/home |
-| Accueil : ligne secondaire | 5.2:1 ✅ | 4.5:1 | cherry/c/light/neutre/home |
+| Accueil : ligne secondaire | 5.29:1 ✅ | 4.5:1 | cherry/c/light/neutre/home |
+| Accueil : légende | 4.83:1 ✅ | 4.5:1 | cherry/b/light/petrole/home |
+| Accueil : pastille séance faite | 5.57:1 ✅ | 3:1 | cherry/c/light/neutre/home |
+| Accueil : petit titre de la séance | 4.78:1 ✅ | 4.5:1 | pome/a/light/neutre/home |
+| Accueil : record (détail) | 5.43:1 ✅ | 4.5:1 | cherry/c/light/neutre/home |
+| Accueil : record (série) | 5.57:1 ✅ | 4.5:1 | cherry/c/light/neutre/home |
 | Accueil : texte de la carte | 9.46:1 ✅ | 4.5:1 | cherry/a/dark/neutre/home |
+| Accueil : titre de section | 13.79:1 ✅ | 4.5:1 | cherry/b/dark/petrole/home |
+| Accueil : « AUJ. » | 8.34:1 ✅ | 4.5:1 | cherry/a/dark/neutre/home |
+| Accueil : « bientôt » | 4.59:1 ✅ | 4.5:1 | cherry/c/light/petrole/home |
 | Explorer : carte | 8.34:1 ✅ | 4.5:1 | cherry/a/dark/neutre/explore |
 | bouton principal | 4.65:1 ✅ | 4.5:1 | pome/a/light/neutre/workout |
 | bouton secondaire | 4.65:1 ✅ | 4.5:1 | pome/a/light/neutre/workout |
