@@ -397,7 +397,7 @@ html.dark{--home-badge-sh:0 1px 3px rgba(0,0,0,.6);--home-done:var(--mus-accent-
 .hst-c[data-k=pas] .hst-bar i{background:var(--nut-accent)}.hst-c[data-k=kcal] .hst-bar i{background:var(--earth-600)}.hst-c[data-k=seance] .hst-bar i{background:var(--home-done)}
 :where(html.dark) .hst-c[data-k=pas] .hst-bar i{background:var(--nut-accent-dk)}
 .hst-src{margin:8px 6px 0;font-size:12px;color:var(--mut)}
-.hst-add{background:none;padding:6px 0;min-height:32px;color:var(--nut-accent);font-weight:700;font-size:13px}:where(html.dark) .hst-add{color:var(--nut-accent-dk)}
+.hst-add{background:none;padding:0;min-height:44px;margin:-10px 0 -8px;color:var(--nut-accent);font-weight:700;font-size:13px}:where(html.dark) .hst-add{color:var(--nut-accent-dk)}
 .hst-hero{background:var(--nut-deep);color:#fff;border-radius:var(--r-lg,20px);padding:16px}
 .hst-hh{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap}.hst-hh b{font-size:16px}.hst-hh span{font-size:13px;color:var(--ocean-200)}
 .hst-bars{display:grid;margin-top:12px;align-items:end}
@@ -407,7 +407,7 @@ html.dark{--home-badge-sh:0 1px 3px rgba(0,0,0,.6);--home-done:var(--mus-accent-
 .hst-kc{background:var(--card);border-radius:var(--r-lg,20px);padding:14px 16px 4px;margin-top:12px;box-shadow:var(--elev-1,none)}
 .hst-kt{font-size:16px;font-weight:800;margin:0 0 4px}.hst-ks{font-size:13px;color:var(--mut);margin:-2px 0 4px}
 .hst-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
-.hst-row>span:last-child{white-space:nowrap;color:var(--mut);font-size:13px}.hst-row b{color:var(--txt);font-size:15px}.hst-tot{font-weight:800}
+.hst-row>span:first-child{min-width:0;overflow-wrap:anywhere}.hst-row>span:last-child{white-space:nowrap;color:var(--mut);font-size:13px}.hst-row b{color:var(--txt);font-size:15px}.hst-tot{font-weight:800}.hst-kn{font-size:12px;color:var(--mut);margin:0 0 10px}
 .hst-dep{background:var(--nut-wash);border-radius:var(--r-lg,20px);padding:14px 16px;margin-top:12px}:where(html.dark) .hst-dep{background:var(--nut-tint-dk)}
 .hst-dt{font-size:16px;font-weight:800}.hst-dv{font-size:26px;font-weight:800;color:var(--nut-accent);margin-top:4px}:where(html.dark) .hst-dv{color:var(--nut-accent-dk)}
 .hst-ds{font-size:13px;color:var(--mut);margin:4px 0 0}.hst-scr{padding-bottom:var(--sp-5,24px)}

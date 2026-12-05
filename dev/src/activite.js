@@ -21,11 +21,12 @@ const ACT_STEP_GOAL = 10000;
 const ACT_STEP_KCAL = 0.04; // kcal par pas, pour 70 kg
 const ACT_WATCH = 0.85;     // part gardée des kcal actives de la montre
 
+// hasSteps : des pas sont vraiment enregistrés ce jour-là (Santé peut donner l'activité sans les pas : on montre alors « — », pas « 0 »)
 function actSource(k) {
-  const d = day(k);
-  if (d.health) return { kind: "sante", steps: +d.steps || 0, active: d.health.active != null ? +d.health.active : null, at: d.health.at || null };
-  if (+d.steps > 0) return { kind: "main", steps: +d.steps, active: null, at: null };
-  return { kind: null, steps: 0, active: null, at: null };
+  const d = day(k), has = d.steps != null && d.steps !== "" && +d.steps >= 0;
+  if (d.health) return { kind: "sante", steps: has ? +d.steps : 0, hasSteps: has, active: d.health.active != null ? +d.health.active : null, at: d.health.at || null };
+  if (+d.steps > 0) return { kind: "main", steps: +d.steps, hasSteps: true, active: null, at: null };
+  return { kind: null, steps: 0, hasSteps: false, active: null, at: null };
 }
 // part de la journée écoulée : 1 pour un jour fini, 0 pour un jour à venir
 function actDayPart(k) {
@@ -50,7 +51,9 @@ function actBurn(k) {
 function actAvg(n) {
   const t = todayKey(), L = [...Array(n)].map((_, i) => actBurn(addDays(t, -1 - i)));
   const m = f => r0(L.reduce((s, x) => s + (x[f] || 0), 0) / n);
-  const o = { base: m("base"), pas: m("pas"), seance: m("seance"), sport: m("sport"), montre: m("montre"), n };
+  const o = { base: m("base"), pas: m("pas"), seance: m("seance"), sport: m("sport"), montre: m("montre"), n, withSteps: L.filter(x => x.src.hasSteps).length };
+  // withSteps : jours avec des pas notés. Un jour sans pas compte 0 pour les pas (honnête pour l'affichage) : pour une CIBLE,
+  // ne pas utiliser cette moyenne telle quelle (filtrer sur ces jours-là ou garder la formule), remarque de Nutrition du 05/12.
   o.total = o.base + o.pas + o.seance + o.sport + o.montre; // la somme des lignes affichées, au kcal près
   return o;
 }

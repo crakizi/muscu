@@ -302,17 +302,23 @@ function hstSrcHTML(S0, screen, montre) {
     : S0.kind === "main" ? `Pas saisis à la main${screen ? " · Santé bientôt (Profil)" : ""}` : "";
   return `<div class="hst-src">${t ? esc(t) : `<button class="hst-add" data-act="statsAddSteps">＋ Ajouter mes pas</button>`}</div>`;
 }
-// 3e case : séance(s) du jour, en cours, sport noté, jour sans séance, ou séance prévue pas encore faite
+// durée habituelle d'une séance (moyenne des 5 dernières du même nom, sans les pauses), sinon 60 min
+function hstUsualMin(name) {
+  const d = workouts().filter(w => !w.live && w.name === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end) / 60000);
+  return d.length ? d.reduce((a, b) => a + b, 0) / d.length : 60;
+}
+// 3e case : séance(s) du jour, en cours (même commencée la veille), sport noté, jour sans séance, ou séance prévue pas encore faite
 function hstSeance(R, sea) {
   if (R.done) return { v: String(R.min), l: "min · séance", pc: 100, say: `séance : ${R.min} min` };
-  if (R.live) return { v: String(R.min), l: "min · en cours", pc: hstPct(R.min, 60), say: `séance en cours : ${R.min} min` };
+  const lw = typeof liveWorkout === "function" ? liveWorkout() : null;
+  if (R.live || lw) { const min = R.live ? R.min : Math.round(sxDurMs(lw, Date.now()) / 60000); return { v: String(min), l: "min · en cours", pc: hstPct(min, hstUsualMin(lw && lw.name)), say: `séance en cours : ${min} min` }; }
   if (R.sportMin > 0) return { v: String(R.sportMin), l: "min · sport", pc: 100, say: `sport : ${R.sportMin} min` };
   if (sea && sea.kind === "repos") { const v = sea.title === "Repos" ? "Repos" : (sea.title || "Repos").replace(/^Jour /, "").replace(/^./, c => c.toUpperCase()); return { v, l: "aujourd'hui", pc: 0, say: `${v} aujourd'hui` }; }
   const m = /~(\d+) min/.exec((sea && sea.sub) || "");
   return { v: "0", l: `min · séance${m ? ` / ~${m[1]}` : ""}`, pc: 0, say: "séance pas encore faite" };
 }
 function homeStatsHTML(sea) {
-  const R = actBurn(todayKey()), noSteps = !R.src.kind, sc = hstSeance(R, sea);
+  const R = actBurn(todayKey()), noSteps = !R.src.hasSteps, sc = hstSeance(R, sea);
   const cols = [["pas", "👣", noSteps ? "—" : nbFr(R.steps), `pas · / ${nbFr(ACT_STEP_GOAL)}`, noSteps ? 0 : hstPct(R.steps, ACT_STEP_GOAL)],
     ["kcal", "🔥", nbFr(R.total), "kcal · brûlées", hstPct(R.total, targets().tdee)], ["seance", "🏋️", sc.v, sc.l, sc.pc]];
   const say = `Stats du jour : ${noSteps ? "pas non notés" : `${nbFr(R.steps)} pas`}, ${nbFr(R.total)} kcal brûlées, ${sc.say}. Voir plus`;
@@ -322,7 +328,13 @@ function homeStatsHTML(sea) {
 }
 // ----- l'écran « Voir plus » (S.homeSub = "stats", période S.statsPer) -----
 const HST_ML = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-const hstAvg = ks => { const v = ks.map(k => actSource(k).steps).filter(x => x > 0); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
+// moyenne des pas des jours FINIS de la liste (jours notés seulement) ; s'il n'y en a pas, les pas d'aujourd'hui (today : vrai)
+function hstAvg(ks) {
+  const t = todayKey(), st = k => actSource(k).steps, v = ks.filter(k => k < t).map(st).filter(x => x > 0);
+  if (v.length) return { v: v.reduce((a, b) => a + b, 0) / v.length, today: false };
+  const n = ks.includes(t) ? st(t) : 0; return { v: n, today: n > 0 };
+}
+const hstSub = (a, per) => a.today ? `aujourd'hui ${nbFr(a.v)} pas` : a.v ? `${per} ${nbFr(a.v)} / ${per === "moyenne" ? "jour" : "j"}` : `rien de noté ${per === "ce mois" ? "ce mois" : "cette semaine"}`;
 function hstBars(items, what) {
   const mx = Math.max(1, ...items.map(i => i.v || 0));
   const say = items.filter(i => !i.fut).map(i => `${i.say} ${i.v ? nbFr(i.v) : "rien"}`).join(", ");
@@ -332,18 +344,18 @@ function hstChart(per) {
   const t = todayKey(), m0 = weekKey(parseKey(t));
   if (per === "semaine") { // 6 dernières semaines, moyenne par jour des jours notés
     const W = [...Array(6)].map((_, i) => addDays(m0, -7 * (5 - i)));
-    const v = W.map(m => hstAvg([...Array(7)].map((_, j) => addDays(m, j)).filter(k => k <= t)));
-    return { title: "Pas par jour · semaines", sub: v[5] ? `cette semaine ${nbFr(v[5])} / j` : "rien de noté cette semaine",
-      bars: hstBars(W.map((m, i) => { const d = parseKey(m); return { l: `${d.getDate()}/${d.getMonth() + 1}`, say: `semaine du ${d.getDate()} ${MOIS[d.getMonth()]}`, v: v[i], on: i === 5 }; }), "par jour, semaine par semaine") };
+    const A = W.map(m => hstAvg([...Array(7)].map((_, j) => addDays(m, j)).filter(k => k <= t)));
+    return { title: "Pas par jour · semaines", sub: hstSub(A[5], "cette sem."),
+      bars: hstBars(W.map((m, i) => { const d = parseKey(m); return { l: `${d.getDate()}/${d.getMonth() + 1}`, say: `semaine du ${d.getDate()} ${MOIS[d.getMonth()]}`, v: A[i].v, on: i === 5 }; }), "par jour, semaine par semaine") };
   }
   if (per === "mois") { // 6 derniers mois
     const d0 = parseKey(t), M = [...Array(6)].map((_, i) => new Date(d0.getFullYear(), d0.getMonth() - 5 + i, 1));
-    const v = M.map(x => { const ks = []; for (const d = new Date(x); d.getMonth() === x.getMonth(); d.setDate(d.getDate() + 1)) { const k = dateKey(d); if (k <= t) ks.push(k); } return hstAvg(ks); });
-    return { title: "Pas par jour · mois", sub: v[5] ? `ce mois ${nbFr(v[5])} / j` : "rien de noté ce mois",
-      bars: hstBars(M.map((x, i) => ({ l: MOIS[x.getMonth()], say: HST_ML[x.getMonth()], v: v[i], on: i === 5 })), "par jour, mois par mois") };
+    const A = M.map(x => { const ks = []; for (const d = new Date(x); d.getMonth() === x.getMonth(); d.setDate(d.getDate() + 1)) { const k = dateKey(d); if (k <= t) ks.push(k); } return hstAvg(ks); });
+    return { title: "Pas par jour · mois", sub: hstSub(A[5], "ce mois"),
+      bars: hstBars(M.map((x, i) => ({ l: MOIS[x.getMonth()], say: HST_ML[x.getMonth()], v: A[i].v, on: i === 5 })), "par jour, mois par mois") };
   }
   const ks = [...Array(7)].map((_, i) => addDays(m0, i)), a = hstAvg(ks.filter(k => k <= t));
-  return { title: "Pas · cette semaine", sub: a ? `moyenne ${nbFr(a)} / jour` : "rien de noté cette semaine",
+  return { title: "Pas · cette semaine", sub: hstSub(a, "moyenne"),
     bars: hstBars(ks.map((k, i) => ({ l: JOUR_L[i], say: JOUR_C[parseKey(k).getDay()], v: k <= t ? actSource(k).steps : 0, on: k === t, fut: k > t })), "cette semaine") };
 }
 function hstKcal(per) {
@@ -361,11 +373,12 @@ function hstKcal(per) {
   const n = per === "mois" ? 30 : 7, A = actAvg(n), rows = [["Ton corps au repos", A.base]];
   if (A.montre) rows.push(["Activité de la montre", A.montre]);
   rows.push(["Pas", A.pas], ["Séances", A.seance]); if (A.sport) rows.push(["Sport", A.sport]);
-  return { title: "Calories brûlées par jour", sub: `moyenne des ${n} derniers jours`, rows, total: A.total };
+  return { title: "Calories brûlées par jour", sub: `moyenne des ${n} derniers jours${A.withSteps < n ? ` · pas notés ${A.withSteps} j sur ${n}` : ""}`, rows, total: A.total };
 }
 function hstDepHTML() {
   const p = profile(), T = targets(), ad = T.adaptive && T.adaptive.ok;
   const how = p.manualKcal ? "Ton objectif est réglé à la main (Profil) : il ne change pas tout seul."
+    : !ad && p.autoAdjust === false ? "Estimation de départ (ton corps au repos × ton activité habituelle). L'ajustement du lundi est coupé dans tes réglages."
     : !ad ? "Estimation de départ (ton corps au repos × ton activité habituelle). Elle se précise toute seule avec tes pesées et tes repas notés ; l'ajustement du lundi viendra ensuite."
     : p.autoAdjust === false ? "Calculée avec ton poids et ce que tu manges. L'ajustement du lundi est coupé dans tes réglages."
     : "Calculée avec ton poids et ce que tu manges. Ton objectif sera ajusté <b>lundi</b> si besoin.";
@@ -378,7 +391,7 @@ function statsScreenHTML() {
     `<div class="hst-row"><span class="hst-tot">Total</span><span><b>${nbFr(K.total)}</b> kcal</span></div>`].join("");
   return `<div class="hst-scr"><div class="row amhead pghd"><button class="ghost amback" data-act="statsBack" aria-label="Retour">‹</button><h1 style="margin:0">Stats du jour</h1></div>${seg}
     <div class="hst-hero"><div class="hst-hh"><b>${esc(C.title)}</b><span>${esc(C.sub)}</span></div>${C.bars}</div>
-    <div class="hst-kc"><h2 class="hst-kt"><span aria-hidden="true">🔥</span> ${esc(K.title)}</h2>${K.sub ? `<p class="hst-ks">${esc(K.sub)}</p>` : ""}${rows}</div>
+    <div class="hst-kc"><h2 class="hst-kt"><span aria-hidden="true">🔥</span> ${esc(K.title)}</h2>${K.sub ? `<p class="hst-ks">${esc(K.sub)}</p>` : ""}${rows}<p class="hst-kn">Sans la digestion (≈ 10 % de ce que tu manges).</p></div>
     ${hstDepHTML()}${hstSrcHTML(R.src, true, R.mode === "montre")}</div>`;
 }
 function homeHTML() {
@@ -423,6 +436,21 @@ Object.assign(ACT, {
   statsPer: el => { S.statsPer = el.dataset.v; render(); },
   statsAddSteps: () => { S.day = todayKey(); openSheet(dailySheet); }
 });
+// glisser (swipeGo, extras.js) : sur « Stats du jour », vers la droite = « ‹ » (comme les sous-écrans de Progrès) ;
+// quitter l'Accueil en glissant ferme « Stats du jour » : au retour, c'est l'Accueil (relecture du 05/12)
+if (typeof swipeGo === "function") {
+  const hstSwipe0 = swipeGo;
+  swipeGo = function (dir) {
+    if (S.tab === "home" && S.homeSub) {
+      if (dir < 0) { const app = $("#app"); app.style.transition = "transform .16s ease-in, opacity .16s"; app.style.transform = "translateX(100%)"; app.style.opacity = ".3";
+        setTimeout(() => { ACT.statsBack(); app.style.transition = "none"; app.style.transform = "translateX(-40%)";
+          requestAnimationFrame(() => requestAnimationFrame(() => { app.style.transition = "transform .2s ease-out, opacity .2s"; app.style.transform = ""; app.style.opacity = ""; })); }, 150);
+        return; }
+      S.homeSub = null;
+    }
+    return hstSwipe0.apply(this, arguments);
+  };
+}
 
 // ---------- Explorer (maquette accueil-valide, écran 3) ----------
 // Contenu réel : Programmes = « Fait pour moi » (le générateur) + le catalogue quand il existera (livraison B, progCatalogCards) ;

@@ -90,6 +90,7 @@ Un seul endroit dans le code : `dev/src/activite.js` (`actSource`, `actBurn`, `a
 - **Ton corps au repos** : métabolisme de repos Mifflin-St Jeor (`bmr`, avec la dernière pesée) × la part de la journée déjà passée (à midi : la moitié) ; la journée entière pour un jour fini.
 - **Avec une montre** (Santé donne des kcal actives) : repos + 0,85 × kcal actives (les montres surestiment, on garde 85 %). Pas, séance et sport ne s'ajoutent pas : la montre les a déjà comptés.
 - **Sans montre** : repos + pas × 0,04 kcal × poids / 70 (≈ 0,04 kcal par pas pour 70 kg) + séances terminées (`workoutKcal`, le chiffre de fin de séance, seulement le surplus au-dessus du repos) + sport noté (`acts[].kcal`).
-- **Semaine / Mois** : moyenne par jour des 7 / 30 derniers jours finis.
+- **Semaine / Mois** : moyenne par jour des 7 / 30 derniers jours finis ; un jour sans pas notés compte 0 pour les pas (l'écran dit « pas notés 3 j sur 7 », `actAvg(n).withSteps`). **Pour une cible, ne pas prendre cette moyenne telle quelle** (filtrer sur les jours notés ou garder la formule).
+- **La digestion n'est pas comptée** (≈ 10 % de ce qu'on mange, ≈ 250 kcal) : les calories brûlées affichées sont donc un peu sous la dépense de la semaine ; l'écran le dit (« Sans la digestion »). Remarque de Nutrition du 05/12 ; une vraie ligne « Digestion » est à décider avec Vuthy.
 - « Ta dépense de la semaine » affiche `targets().tdee` (adaptative quand il y a assez de données, sinon repos × activité du profil).
 - À voir avec Nutrition (proposition du 05/12, pas faite) : pendant les premières semaines, remplacer « repos × activité du profil » par « repos + activité moyenne mesurée » (`actAvg(14)`).
