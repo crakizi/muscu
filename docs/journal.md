@@ -8,6 +8,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Calcul** (un seul endroit, nouveau `dev/src/activite.js`, expliqué dans `docs/domaines/nutrition.md` § 13) : corps au repos (Mifflin-St Jeor × part de la journée passée, digestion comprise) + montre × 0,85, ou + pas × 0,04 × poids / 70 + séance (`workoutKcal`) + sport noté. **Jamais ajouté à la cible.**
 - **À valider** : séance comptée avec le calcul de fin de séance plutôt que « MET 5 × poids × heures » ; sport noté ajouté ; Semaine / Mois = 6 semaines / 6 mois ; carte avant « à finir vite ».
 - **Digestion (choix 2 de Vuthy, 3 maquettes puis son idée en 2 versions)** : comprise dans « Ton corps au repos » = 10 % de ce qu'on doit manger ce jour-là, répartie sur la journée, avec en petit dessous « digestion comprise : N kcal » ; la phrase « Sans la digestion » est retirée. Idée : Cronometer (digestion en option, cachée) ; en mieux : toujours comptée, visible, sans rien noter (`.private/propositions/2026-12-05-digestion-*.png`).
+- **Jour passé lu par Santé trop tôt** (remarque de Nutrition) : si l'app a lu Santé pour la dernière fois avant 20 h ce jour-là, ses pas et sa montre sont incomplets ; le jour compte comme non noté (`actSource(k).partial`), même règle que Nutrition.
 - **Touché hors Accueil** : 1 nom dans `dev/build.py`, 1 ligne dans `ui.js` (`viewProfile`). Rien publié.
 
 ## 05/12/2026 — Accueil : la photo de l'exercice dans « Records de la semaine » (branche `claude/accueil-b08481`, pas publié)

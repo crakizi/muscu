@@ -24,13 +24,21 @@ const ACT_STEP_GOAL = 10000;
 const ACT_STEP_KCAL = 0.04; // kcal par pas, pour 70 kg
 const ACT_WATCH = 0.85;     // part gardée des kcal actives de la montre
 const ACT_DIG = 0.10;       // digestion : part de ce qu'on doit manger dans la journée
+const ACT_HEALTH_H = 20;    // un jour passé lu par Santé avant 20 h ce jour-là est partiel (même règle que Nutrition, STEP_HEALTH_H)
 
 // hasSteps : des pas sont vraiment enregistrés ce jour-là (Santé peut donner l'activité sans les pas : on montre alors « — », pas « 0 »)
+// partial : jour passé dont Santé a été lu pour la dernière fois avant 20 h ce jour-là (l'app n'écrit que les chiffres « jusqu'ici »
+//   d'aujourd'hui) : les pas et la montre sont incomplets, donc le jour compte comme non noté (pas de chiffre faux). Aujourd'hui n'est
+//   jamais partiel (« jusqu'ici » est juste). Nutrition lit steps et hasSteps : ne pas les renommer sans la prévenir.
 function actSource(k) {
   const d = day(k), has = d.steps != null && d.steps !== "" && +d.steps >= 0;
-  if (d.health) return { kind: "sante", steps: has ? +d.steps : 0, hasSteps: has, active: d.health.active != null ? +d.health.active : null, at: d.health.at || null };
-  if (+d.steps > 0) return { kind: "main", steps: +d.steps, hasSteps: true, active: null, at: null };
-  return { kind: null, steps: 0, hasSteps: false, active: null, at: null };
+  if (d.health) {
+    const at = d.health.at || null, partial = k < todayKey() && !(at >= parseKey(k).getTime() + ACT_HEALTH_H * 36e5);
+    if (partial) return { kind: "sante", steps: 0, hasSteps: false, active: null, at, partial: true };
+    return { kind: "sante", steps: has ? +d.steps : 0, hasSteps: has, active: d.health.active != null ? +d.health.active : null, at, partial: false };
+  }
+  if (+d.steps > 0) return { kind: "main", steps: +d.steps, hasSteps: true, active: null, at: null, partial: false };
+  return { kind: null, steps: 0, hasSteps: false, active: null, at: null, partial: false };
 }
 // part de la journée écoulée : 1 pour un jour fini, 0 pour un jour à venir
 function actDayPart(k) {
