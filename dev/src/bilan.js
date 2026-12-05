@@ -86,10 +86,11 @@ function bilanCmpSheet() {
 function bilanCardHTML() {
   const all = bilans(); const last = all[all.length - 1];
   if (!PH.loaded && window.indexedDB) { PH.loaded = true; phLoad().then(() => { if (S.tab === "progress") render(); }).catch(() => {}); }
-  return `<div class="card"><div class="row between"><h2 style="margin:0">Bilan de la semaine</h2>${last ? `<span class="xs mut">dernier : ${agoText(daysBetween(last.date, todayKey()))}</span>` : ""}</div>
-    <p class="xs mut">Une fois par semaine, le même jour, le matin à jeun : photos des poses, poids, petit ressenti. Mensurations si tu veux.</p>
+  // 05/12 (Vuthy) : visibles = titre, « Faire mon bilan » et les vignettes ; les explications et le dernier bilan sont dans le ⓘ (infoHeadHTML, ui.js)
+  const info = `<p>Une fois par semaine, le même jour, le matin à jeun : photos des poses, poids, petit ressenti. Mensurations si tu veux.</p>${all.length ? `<p>Touche un bilan pour le comparer.</p>` : ""}${last ? `<p>Dernier bilan : ${agoText(daysBetween(last.date, todayKey()))}.</p>` : ""}`;
+  return `<div class="card">${infoHeadHTML("Bilan de la semaine", "bilan", info)}
     <button style="width:100%" data-act="blOpen">${last && last.date === todayKey() ? "Compléter le bilan d'aujourd'hui" : "📸 Faire mon bilan"}</button>
-    ${all.length ? `<div style="display:flex;gap:8px;overflow-x:auto;margin-top:10px">${all.slice().reverse().map(b => { const ph = photoOf(b, "face") || POSES.map(p => photoOf(b, p.k)).find(Boolean); return `<div data-act="blCmp" data-v="${b.id}" style="flex:none;width:74px;text-align:center;cursor:pointer">${ph ? `<img src="${phURL(ph)}" style="width:74px;height:98px;object-fit:cover;border-radius:10px">` : `<div style="width:74px;height:98px;border-radius:10px;background:var(--chip);display:grid;place-items:center">${poseSVG("face")}</div>`}<div class="xs">${fmtDay(b.date).replace(/^\w+ /, "")}</div><div class="xs mut">${b.weight ? b.weight + " kg" : ""}</div></div>`; }).join("")}</div><p class="xs mut">Touche un bilan pour le comparer.</p>` : ""}</div>`;
+    ${all.length ? `<div style="display:flex;gap:8px;overflow-x:auto;margin-top:10px">${all.slice().reverse().map(b => { const ph = photoOf(b, "face") || POSES.map(p => photoOf(b, p.k)).find(Boolean); return `<div data-act="blCmp" data-v="${b.id}" style="flex:none;width:74px;text-align:center;cursor:pointer">${ph ? `<img src="${phURL(ph)}" style="width:74px;height:98px;object-fit:cover;border-radius:10px">` : `<div style="width:74px;height:98px;border-radius:10px;background:var(--chip);display:grid;place-items:center">${poseSVG("face")}</div>`}<div class="xs">${fmtDay(b.date).replace(/^\w+ /, "")}</div><div class="xs mut">${b.weight ? b.weight + " kg" : ""}</div></div>`; }).join("")}</div>` : ""}</div>`;
 }
 function blReadForm() {
   document.querySelectorAll("[data-bl]").forEach(i => { const k = i.dataset.bl, v = i.value.trim();

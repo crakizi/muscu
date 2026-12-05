@@ -583,3 +583,11 @@ html.in-phone body:has(#sheet .sheet-bg) .restbar{top:56px;bottom:auto}
 .pastl{display:grid;gap:8px;margin-top:6px}
 .pastl button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:48px}
 .pastnx{flex:none;opacity:.85}
+/* ⓘ repliable (05/12) : composant partagé infoHeadHTML / infoBtnHTML / infoPanelHTML (ui.js) — titre à gauche, ⓘ gris discret en haut à droite,
+   zone tactile 44 × 44 px (le cercle visible reste petit), explication en petit gris sous le titre (comme avant) ; couleurs du thème (--mut, --txt).
+   Contrastes mesurés (05/12, testepure.py) : ⓘ et texte gris 5,3:1 en clair, 6,5:1 en sombre (texte ≥ 4,5:1, icône ≥ 3:1) */
+.infohead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.infohead h2{margin:0;min-width:0}
+button.infobtn{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:-10px -12px -10px 0;padding:0;background:transparent;border:0;border-radius:12px;box-shadow:none;color:var(--mut);font-size:19px;font-weight:400;line-height:1}
+button.infobtn[aria-expanded="true"]{color:var(--txt)}
+.infopanel{margin:-2px 0 12px;line-height:1.45}.infopanel p{margin:0 0 6px}.infopanel p:last-child{margin:0}

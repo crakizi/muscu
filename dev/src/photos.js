@@ -20,11 +20,12 @@ function photosCardHTML() {
       <div style="position:absolute;top:0;bottom:0;left:${S.phSplit ?? 50}%;width:2px;background:#fff" id="phLine"></div>
       <span class="tag" style="position:absolute;left:8px;top:8px">${fmtDay(A.date)} · ${A.w || "?"} kg</span><span class="tag" style="position:absolute;right:8px;top:8px">${fmtDay(B.date)} · ${B.w || "?"} kg</span></div>
       <input type="range" min="0" max="100" value="${S.phSplit ?? 50}" data-input="phSplit" style="width:100%;margin-top:6px">` : "";
-  return `<div class="card"><h2>Photos de physique</h2><p class="xs mut">Restent uniquement sur cet appareil (jamais envoyées ni synchronisées). Astuce : même lumière, même endroit, le matin à jeun.</p>
+  // 05/12 (Vuthy) : les explications passent dans le ⓘ (infoHeadHTML, ui.js)
+  const info = `<p>Restent uniquement sur cet appareil (jamais envoyées ni synchronisées). Astuce : même lumière, même endroit, le matin à jeun.</p>${list.length ? `<p>Touche une photo pour choisir « avant » (orange) puis « après » (bleu).</p>` : ""}`;
+  return `<div class="card">${infoHeadHTML("Photos de physique", "photos", info)}
     <div class="chips">${PH_VIEWS.map(([k, l]) => `<button class="chip ${v === k ? "on" : ""}" data-act="phView" data-v="${k}">${l}</button>`).join("")}</div>
     <label class="btn" style="display:block;text-align:center;margin-top:8px">📸 Ajouter une photo (${PH_VIEWS.find(x => x[0] === v)[1]})<input type="file" accept="image/*" capture="user" data-file="physique" hidden></label>
-    ${list.length ? `<div style="display:flex;gap:6px;overflow-x:auto;margin-top:8px">${list.map(p => `<div style="flex:none;width:72px;text-align:center"><img src="${phURL(p)}" data-act="phPick" data-v="${p.id}" style="width:72px;height:96px;object-fit:cover;border-radius:10px;border:3px solid ${p === A ? "#f59e0b" : p === B ? "#2563eb" : "transparent"}"><div class="xs mut">${fmtDay(p.date)}</div><button class="danger small" data-act="phDel" data-v="${p.id}" style="padding:2px 6px">✕</button></div>`).join("")}</div>
-      <p class="xs mut">Touche une photo pour choisir « avant » (orange) puis « après » (bleu).</p>` : `<p class="sm mut">Aucune photo pour l'instant.</p>`}${cmp}</div>`;
+    ${list.length ? `<div style="display:flex;gap:6px;overflow-x:auto;margin-top:8px">${list.map(p => `<div style="flex:none;width:72px;text-align:center"><img src="${phURL(p)}" data-act="phPick" data-v="${p.id}" style="width:72px;height:96px;object-fit:cover;border-radius:10px;border:3px solid ${p === A ? "#f59e0b" : p === B ? "#2563eb" : "transparent"}"><div class="xs mut">${fmtDay(p.date)}</div><button class="danger small" data-act="phDel" data-v="${p.id}" style="padding:2px 6px">✕</button></div>`).join("")}</div>` : `<p class="sm mut">Aucune photo pour l'instant.</p>`}${cmp}</div>`;
 }
 const PH_ACT = {
   phView: el => { S.phView = el.dataset.v; S.phA = S.phB = null; render(); },

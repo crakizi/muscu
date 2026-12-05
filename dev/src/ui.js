@@ -271,8 +271,8 @@ function viewWorkout() {
   // toutes les séances sont dans Progrès → Séances, rangées par mois, sans limite.
   const P = program();
   // bloc 2 (01/12) : le programme actif propose la prochaine séance dans l'ordre, « Changer de séance » dessous (progs.js)
-  if (typeof progSeanceHTML === "function") return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${progSeanceHTML()}${deloadCardHTML()}${recoveryCardHTML()}`;
-  return `${statusBanner()}<h1>Séance</h1>${toggle}${deloadCardHTML()}${recoveryCardHTML()}
+  if (typeof progSeanceHTML === "function") return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${progSeanceHTML()}${deloadCardHTML()}`; // carte « Récupération des muscles » retirée de l'affichage le 05/12 (Vuthy : « je ne veux pas voir le corps en 3D » pour l'instant) ; son code reste (recoveryCardHTML, recipes.js)
+  return `${statusBanner()}<h1>Séance</h1>${toggle}${deloadCardHTML()}
     <div class="card"><h2>Démarrer</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(P).map(n => `<button data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
     <p class="xs mut">Ton programme est préchargé. Pendant la séance, 🚫 remplace un exercice que tu ne veux pas faire.</p>
     <button class="sec" style="width:100%;margin-top:6px" data-act="genOpen">✨ Créer un programme pour ma salle</button></div>`;
@@ -415,6 +415,14 @@ function histSheet(id) {
 
 // ===================== PROGRÈS =====================
 // 3 onglets en haut (option 3, décidé avec Vuthy le 29/11) : Corps (bilan, poids, calories, photos) · Exercices (records récents,
+// ---------- ⓘ repliable (05/12, demande de Vuthy : épurer les cartes) — composant partagé, à réutiliser sur toute carte ----------
+// infoHeadHTML(titre, clé, explication) = titre de la carte + petit ⓘ gris discret en haut à droite ; un tap déplie l'explication sous le titre,
+// un 2e tap la replie (action infoTog, actions.js). Replié par défaut ; ouvert ou fermé reste tel quel tant que l'app est ouverte (S.info[clé]).
+// Accessible : vrai bouton (clavier), aria-expanded, aria-controls, nom lu « <titre> : explications », zone tactile 44 × 44 px (theme.css).
+const infoOpen = k => !!(S.info && S.info[k]);
+function infoBtnHTML(k, what) { return `<button type="button" class="infobtn" data-act="infoTog" data-v="${esc(k)}" aria-expanded="${infoOpen(k)}" aria-controls="info-${esc(k)}" aria-label="${esc(what)} : explications" title="Explications"><span aria-hidden="true">ⓘ</span></button>`; }
+function infoPanelHTML(k, html) { return `<div class="infopanel xs mut" id="info-${esc(k)}"${infoOpen(k) ? "" : " hidden"}>${html}</div>`; }
+function infoHeadHTML(title, k, html) { return `<div class="infohead"><h2>${esc(title)}</h2>${infoBtnHTML(k, title)}</div>${infoPanelHTML(k, html)}`; }
 // cette semaine, mes exercices : bloc 3, progres.js) · Séances (toutes les séances par mois, sans limite, et le calendrier du mois)
 const PROG_TABS = [["corps", "Corps"], ["exos", "Exercices"], ["seances", "Séances"]];
 const ICON_CAL = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
