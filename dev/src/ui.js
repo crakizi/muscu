@@ -413,8 +413,6 @@ function histSheet(id) {
   };
 }
 
-// ===================== PROGRÈS =====================
-// 3 onglets en haut (option 3, décidé avec Vuthy le 29/11) : Corps (bilan, poids, calories, photos) · Exercices (records récents,
 // ---------- ⓘ : bulle d'aide (05/12, demande de Vuthy : épurer les cartes) — composant partagé, à réutiliser sur toute carte ----------
 // infoHeadHTML(titre, clé, explication) = titre de la carte + petit ⓘ gris discret en haut à droite. Un tap ouvre l'explication dans une petite
 // bulle flottante accrochée au ⓘ, avec une pointe vers lui (05/12 soir, Vuthy : « une petite bulle … juste au-dessus », façon popover iOS) :
@@ -456,6 +454,9 @@ if (typeof document !== "undefined") {
   addEventListener("scroll", e => { if (outside(e)) infoHide(); }, true); // défilement de la page (pas celui de la bulle elle-même)
   addEventListener("resize", () => infoHide());
 }
+
+// ===================== PROGRÈS =====================
+// 3 onglets en haut (option 3, décidé avec Vuthy le 29/11) : Corps (bilan, poids, calories, photos) · Exercices (records récents,
 // cette semaine, mes exercices : bloc 3, progres.js) · Séances (toutes les séances par mois, sans limite, et le calendrier du mois)
 const PROG_TABS = [["corps", "Corps"], ["exos", "Exercices"], ["seances", "Séances"]];
 const ICON_CAL = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
