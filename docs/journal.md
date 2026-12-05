@@ -2,6 +2,16 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 05/12/2026 (soir) — Muscu : épurer Progrès › Corps et l'onglet Séance (prêt à fusionner, pas publié)
+- **Demande de Vuthy** (transmise par la Coordination, décision prise) : moins de texte gris visible ; les explications vont dans un petit ⓘ ; plus de corps 3D dans Séance pour l'instant.
+- **Fait** (branche `claude/muscu-7e5b82`, commit `6042ca3`) :
+  - composant partagé ⓘ repliable (`infoHeadHTML`, `ui.js` ; mode d'emploi `docs/design-system.md` § 8) ;
+  - « Bilan de la semaine » : visibles = titre, « Faire mon bilan », vignettes ; le reste (comment faire, « Touche un bilan pour le comparer », dernier bilan) dans le ⓘ ;
+  - « Photos de physique » : « Restent uniquement sur cet appareil… » et « Touche une photo… » dans le ⓘ ;
+  - Séance : carte « Récupération des muscles » plus affichée (code gardé).
+- **Tests** : `testepure` 44/44 (nouveau), `testprogres` 55, `testprogresfix` 36, `testcouleurs` 38, `testdesign2` 3340 contrastes (0 sous le seuil), `testseance2` 61, `testaccueil` 86, `testprog2` 85, `testpasser` 74, `testhistoc` 70, `testsemaine` 42, `testrecords` 63, `testfin` 49, `testmodifier` 65, `testreglages` 13, `testsaisie` 12, `testmesure` 158 ; échecs déjà sur `main` : `testscenarios` « Copier hier » (Nutrition), `testbloc2fix` « séance renommée ». ux-review (visuel, accessibilité, contenu) : bon.
+- **Planche avant/après** : `.private/propositions/2026-12-05-epurer-corps-seance.png` ; captures `dev/shots/epure/`.
+
 ## 05/12/2026 (après-midi) — Publication : « Stats du jour » (Accueil) et les pas qui proposent un niveau (Nutrition)
 - **Accord de Vuthy** : « Publie les deux », après la planche avant/après (`.private/propositions/2026-12-05-a-publier-stats-du-jour-et-pas.png`).
 - **`main` avant publication** : `beefb79` (pour revenir en arrière). Fusion `integ-2026-12-05b` = `origin/main` + `claude/accueil-b08481` (`6b32a48`, fusion `0abee7c`, conflits ETAT et journal : les deux côtés gardés) + `claude/nutrition-2bbf64` (`88ac082`, fusion `dd330fa`, conflits ETAT et journal : les deux côtés gardés, décision « Calories du début » renumérotée 14) + correction de test `f1e8de2`. Publication : `b635757`, version `1796485737`, en ligne environ 40 s après l'envoi.
