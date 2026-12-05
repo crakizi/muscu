@@ -111,7 +111,7 @@ async def main():
       check("Peu actif, 9 960 pas → Modéré", s is not None and s["to"] == 1.55, s)
       await A("T_.reset(); T_.steps(7, 11500); for (let i = 7; i < 14; i++) Store.set('d-' + addDays(todayKey(), -1 - i), { entries: [], acts: [] }); Store.set('d-' + addDays(todayKey(), -15), { entries: [], acts: [], steps: 20000 })")
       check("un jour d'il y a 15 jours ne compte pas", ((await S()) or {}).get("n") == 7 and (await S())["avg"] == 11500, await S())
-      await A("T_.reset(); T_.steps(7, 3000); window.actSource = k => ({ kind: 'main', steps: 12000, hasSteps: true }); window.__s = stepLevelSuggest(); delete window.actSource")
+      await A("T_.reset(); T_.steps(7, 3000); window.__oAct = window.actSource; window.actSource = k => ({ kind: 'main', steps: 12000, hasSteps: true }); window.__s = stepLevelSuggest(); window.actSource = window.__oAct")
       check("avec l'Accueil (actSource), les pas viennent de lui", (await ev("window.__s && window.__s.avg")) == 12000, await ev("window.__s"))
 
       # ===== 5. écran : carte « Bilan de la semaine » =====
