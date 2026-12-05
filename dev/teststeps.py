@@ -100,6 +100,8 @@ async def main():
       await A("""T_.reset(); for (let i = 0; i < 7; i++) { const k = addDays(todayKey(), -1 - i);
         Store.set('d-' + k, { entries: [], acts: [], steps: 11500, health: { active: 0, at: parseKey(addDays(k, 1)).getTime() + 9 * 3600e3 } }); }""")
       check("Santé : pas lus le lendemain (journée finie) → jour compté", ((await S()) or {}).get("avg") == 11500, await S())
+      await A("""T_.reset(); T_.steps(7, 11500); for (let i = 7; i < 14; i++) Store.set('d-' + addDays(todayKey(), -1 - i), { entries: [], acts: [], steps: 1200, health: { active: 0 } })""")
+      check("Santé sans heure de lecture → jour ignoré (même règle que l'Accueil, actSource.partial)", ((await S()) or {}).get("avg") == 11500, await S())
       # cran de la muscu : pas de va-et-vient (on le garde tant qu'il reste au moins 2 séances par semaine)
       await A("T_.reset({ activity: 1.7 }); T_.steps(7, 9000); for (let i = 1; i <= 5; i++) T_.gym(addDays(todayKey(), -i * 2))")
       check("Actif, 9 000 pas + 2,5 séances par semaine → rien (cran gardé)", await S() is None, await S())

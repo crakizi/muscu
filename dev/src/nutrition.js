@@ -157,7 +157,7 @@ const STEP_MAX = 50000; // au-delà : faute de frappe, jour ignoré (choix de Cl
 const STEP_HEALTH_H = 20; // Santé lue avant 20 h ce jour-là : journée pas finie (le pont iPhone n'écrit que les pas « jusqu'ici »), jour ignoré
 // pas notés d'un jour, ou null (même règle que l'Accueil, activite.js, quand il est là)
 function stepsOf(k) {
-  const h = day(k).health; if (h && h.at && h.at < parseKey(k).getTime() + STEP_HEALTH_H * 3600e3) return null;
+  const h = day(k).health; if (h && !(h.at >= parseKey(k).getTime() + STEP_HEALTH_H * 3600e3)) return null; // sans heure : ignoré aussi (= actSource.partial)
   if (typeof actSource === "function") { const s = actSource(k); return s.hasSteps ? +s.steps : null; }
   const d = day(k); if (d.steps == null || d.steps === "") return null; const v = +d.steps;
   return isFinite(v) && (d.health ? v >= 0 : v > 0) ? v : null;
