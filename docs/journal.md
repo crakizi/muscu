@@ -2,6 +2,14 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 05/12/2026 — Nutrition : les pas proposent un niveau d'activité (branche `claude/nutrition-2bbf64`, non publié)
+- **Demande** : l'Accueil proposait de prendre la dépense mesurée (`actAvg(14)`) comme calories de départ. Expliqué à Vuthy : elle oublie la digestion (≈ 10 %) et l'activité hors marche, et un jour sans données compte 0.
+- **Choix de Vuthy** : « C : pas proposent » (la cible garde le niveau du Profil, les pas proposent un niveau), puis « A : bilan du lundi » pour l'endroit (parmi une carte dans le Journal ou le Profil seulement) ; son choix valait accord pour les règles montrées avec les maquettes.
+- **Fait** (`dev/src/nutrition.js`) : `stepLevelSuggest` / `stepLevelHTML` dans le « Bilan de la semaine » ; « Passer à X » change seulement le niveau du Profil ; « Non » = 28 jours.
+- **Tests** : nouveau `dev/teststeps.py`, vu rouge avant le code puis 32/32 ; après la relecture 44/44 ; `testrate` 21/21 ; `testnut2` sans échec ; `testscenarios` 79/80 (« Copier hier », lié au jour, déjà noté).
+- **Relecture indépendante** (relecteur neuf) : 2 défauts corrigés, chacun avec un test vu rouge puis vert : un jour lu par Apple Santé le matin comptait comme une journée entière (proposait « Peu actif » à tort) ; le cran de la muscu pouvait faire du va-et-vient d'une quinzaine à l'autre. Aussi : moyenne arrondie vers le bas, séances dites dans la phrase, tests qui recopiaient la formule remplacés. Laissé : le message de confirmation dit l'objectif moyen (comme le bilan), pas celui du jour.
+- **Captures** : `dev/shots/nutrition/bilan-pas-niveau-avant.png`, `bilan-pas-niveau.png`.
+
 ## 04/12/2026 — Nutrition : jour de séance ratée = repos, règle C (branche `claude/nutrition-2bbf64`, non publié)
 - **Demande** : pièce Nutrition de l'Accueil refait (contrat § 7 de `docs/superpowers/specs/2026-12-04-accueil-c-revue-design.md`, branche `claude/accueil-b08481`), transmise par la Coordination. Expliquée à Vuthy avec un exemple chiffré et ce que font les autres applis (aucune ne redistribue : Carbon et MacroFactor ne changent rien, MyFitnessPal / Lose It! n'ajoutent les calories du sport que s'il est noté, RP Diet se règle à la main).
 - **Choix de Vuthy** : « C : pas redonnées » (parmi A = calories redonnées aux autres jours, B = rien ne change, C = le jour raté passe en repos et les autres jours ne bougent pas).

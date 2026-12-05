@@ -31,9 +31,17 @@ CSS ajouté : `.nmore`, `.nmore-in`, `.ndet`, `.wkrev .wkrev-l`.
 - `daySrcLabel(src)` : « séance pas faite » pour `raté` (pastille web, pont iPhone `bridge.ts`).
 - Tests : `dev/testrate.py` (port 8851).
 
+### Les pas proposent un niveau d'activité (05/12, choix C puis A de Vuthy, pas publié)
+- `stepLevelSuggest()` (`nutrition.js`) : 14 derniers jours finis, seuls les jours avec pas notés comptent (`actSource(k).hasSteps` quand `activite.js` est là, sinon `day(k).steps`), il en faut 7 ; limites 7 500 / 10 000 / 12 500 pas (Peu actif / Modéré / Actif / Très actif) ; un cran de plus dès 3 séances terminées par semaine, gardé tant qu'il en reste 2 (pas de va-et-vient) ; jour Santé lu avant 20 h ignoré (journée pas finie) ; marge de 500 pas au-delà de la limite du niveau actuel ; seulement si pas de valeur manuelle et dépense réelle pas encore mesurée (`adaptiveTDEE().ok` faux) ; « Non » = 28 jours (`stepLvlNo`) ; jour à plus de 50 000 pas ignoré.
+- `stepLevelHTML()` : encadré sous « Objectif » dans le « Bilan de la semaine » (« Tes pas : 11 600 par jour (9 j notés) et 2,5 séances par semaine. Plutôt « Actif » que « Modéré ». +250 kcal par jour » ; séances dites dès qu'il y en a ; moyenne arrondie vers le bas, boutons « Passer à Actif » / « Non ») ; la carte s'affiche aussi sans pesée ni repas s'il y a une proposition.
+- « Passer à X » change seulement `profile.activity` ; la cible ne bouge jamais toute seule.
+- Idée : l'Apple Watch (nouvel objectif « Bouger » proposé chaque lundi) et le bilan de MacroFactor ; en mieux : l'écart en kcal est dit avant de toucher.
+- Tests : `dev/teststeps.py` (port 8859). Spec : `docs/superpowers/specs/2026-12-05-pas-proposent-niveau-design.md`.
+
 ## 3. Décisions validées par Vuthy
 - Consignes lot 2 (Vuthy) : ménage de l'écran Aujourd'hui avec avant/après ; bilan de semaine en carte courte et neutre (≤ 3 lignes) ; « Une séance commencée mais pas finie compte déjà comme jour muscu (garder comme ça) » ; « Propose-moi avant de coder ce qui n'est pas dans cette liste ».
 - 04/12 : jour de séance ratée = **règle C** (« C : pas redonnées ») : le jour passe en repos, les autres jours gardent leurs objectifs (comme MyFitnessPal / Lose It!, où le sport non noté n'ajoute rien). 05/12 : le mot de la pastille « séance pas faite » est **validé par Vuthy** (choix A ; les autres applis marquent le jour raté en gris sans mot : point gris chez Liftosaur / Alpha, trait gris chez Liftoff, rien chez MacroFactor / Carbon / MyFitnessPal). 05/12 : phrase de Profil › Objectifs selon le jour remplacée par la **version courte choisie par Vuthy** : « Mêmes protéines tous les jours. En moyenne sur la semaine, tu restes à ton objectif. Séance prévue pas faite = jour repos ; les autres jours ne changent pas. » (retiré : « (et l'ajustement du lundi) », déjà expliqué par le bilan du lundi).
+- 05/12 : calories du début = **C** (« C : pas proposent ») : la cible garde le niveau du Profil, les pas proposent un niveau ; endroit = **A** (« A : bilan du lundi »), règles validées avec ce choix. Refusé : B (dépense mesurée comme cible).
 - Claude a proposé (hors liste) de raccourcir la pastille poids à « ⚖️ 78 kg » (exemple) → **Vuthy : « oui »** (≈ 22/11/2026). Codé et poussé.
 - Vuthy n'a pas commenté explicitement les captures avant/après du ménage ; Claude a écrit « prêt à fusionner, après ton accord sur les captures ».
 
@@ -72,7 +80,7 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 - Statut : **prêt à fusionner**.
 
 ## 10. Prochaines étapes
-- Séance ratée = repos : prêt à fusionner (avant l'Accueil). Question posée à Vuthy pour « Mes besoins » : ce qu'il veut savoir quand il l'ouvre (décide où le ranger).
+- Séance ratée = repos et « les pas proposent un niveau » : prêts à fusionner (avant l'Accueil). Question posée à Vuthy pour « Mes besoins » : ce qu'il veut savoir quand il l'ouvre (décide où le ranger).
 - Tester avec Vuthy, sur son iPhone, le scanner réel et Open Food Facts (jamais essayés hors simulateur).
 - Demandes venues de Cuisine (Vuthy a dit « ooui » dans la conversation Cuisine) :
   1. Ramener l'écran « Mes besoins » (`needsHTML`) dans la partie Nutrition, à l'endroit le plus simple, puis prévenir Cuisine (qui le retirera de l'onglet Plan).

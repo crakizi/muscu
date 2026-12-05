@@ -154,8 +154,10 @@ function weekReview() {
 const STEP_LEVELS = [[1.4, "Peu actif"], [1.55, "Modéré"], [1.7, "Actif"], [1.85, "Très actif"]]; // = la liste du Profil (ui.js)
 const STEP_BANDS = [7500, 10000, 12500], STEP_MARGIN = 500, STEP_MIN_DAYS = 7, STEP_WINDOW = 14, STEP_NO_DAYS = 28;
 const STEP_MAX = 50000; // au-delà : faute de frappe, jour ignoré (choix de Claude)
+const STEP_HEALTH_H = 20; // Santé lue avant 20 h ce jour-là : journée pas finie (le pont iPhone n'écrit que les pas « jusqu'ici »), jour ignoré
 // pas notés d'un jour, ou null (même règle que l'Accueil, activite.js, quand il est là)
 function stepsOf(k) {
+  const h = day(k).health; if (h && h.at && h.at < parseKey(k).getTime() + STEP_HEALTH_H * 3600e3) return null;
   if (typeof actSource === "function") { const s = actSource(k); return s.hasSteps ? +s.steps : null; }
   const d = day(k); if (d.steps == null || d.steps === "") return null; const v = +d.steps;
   return isFinite(v) && (d.health ? v >= 0 : v > 0) ? v : null;
@@ -169,18 +171,22 @@ function stepLevelSuggest() {
   const avg = L.reduce((a, b) => a + b, 0) / L.length;
   const gymDays = new Set(workouts().filter(w => !w.live && w.start).map(w => dateKey(new Date(w.start))).filter(k => k >= first && k < t));
   const sess = gymDays.size * 7 / STEP_WINDOW; // séances terminées par semaine
-  const lvl = x => Math.min(STEP_LEVELS.length - 1, STEP_BANDS.filter(b => x >= b).length + (sess >= 3 ? 1 : 0));
   const cur = STEP_LEVELS.reduce((bi, l, i) => Math.abs(l[0] - act) < Math.abs(STEP_LEVELS[bi][0] - act) ? i : bi, 0);
-  const to = lvl(avg); // marge : la moyenne doit dépasser la limite du niveau actuel d'au moins 500 pas
-  if (!(to > cur && lvl(avg - STEP_MARGIN) > cur) && !(to < cur && lvl(avg + STEP_MARGIN) < cur)) return null;
+  const band = x => STEP_BANDS.filter(b => x >= b).length, top = STEP_LEVELS.length - 1;
+  const up = x => Math.min(top, band(x) + (sess >= 3 ? 1 : 0));   // monter : cran de la muscu dès 3 séances par semaine
+  const down = x => Math.min(top, band(x) + (sess >= 2 ? 1 : 0)); // descendre : le cran reste tant qu'il y a 2 séances par semaine (pas de va-et-vient)
+  let to = cur; // marge : la moyenne doit dépasser la limite du niveau actuel d'au moins 500 pas
+  if (up(avg) > cur && up(avg - STEP_MARGIN) > cur) to = up(avg);
+  else if (down(avg) < cur && down(avg + STEP_MARGIN) < cur) to = down(avg);
+  if (to === cur) return null;
   const dKcal = Math.round(bmr(p, latestWeight()) * (STEP_LEVELS[to][0] - act) * (1 + GOALS[p.goal].factor) / 10) * 10;
   return { avg: Math.round(avg), n: L.length, sess: Math.round(sess * 10) / 10, from: act, to: STEP_LEVELS[to][0], fromL: STEP_LEVELS[cur][1], toL: STEP_LEVELS[to][1], dKcal };
 }
 function stepLevelHTML(s) {
   if (!s) return "";
   const nb = v => v.toLocaleString("fr-FR");
-  const gym = s.sess >= 3 ? ` et ${String(s.sess).replace(".", ",")} séances par semaine` : "";
-  return `<div class="wkrev-step"><div>Tes pas : <b>${nb(Math.round(s.avg / 100) * 100)} par jour</b> (${s.n} j notés)${gym}. Plutôt «&nbsp;${s.toL}&nbsp;» que «&nbsp;${s.fromL}&nbsp;».</div>
+  const gym = s.sess > 0 ? ` et ${String(s.sess).replace(".", ",")} séance${s.sess >= 2 ? "s" : ""} par semaine` : ""; // dites dès qu'il y en a
+  return `<div class="wkrev-step"><div>Tes pas : <b>${nb(Math.floor(s.avg / 100) * 100)} par jour</b> (${s.n} j notés)${gym}. Plutôt «&nbsp;${s.toL}&nbsp;» que «&nbsp;${s.fromL}&nbsp;».</div>
     <div class="xs mut">${s.dKcal >= 0 ? "+" : "−"}${nb(Math.abs(s.dKcal))} kcal par jour</div>
     <div class="row" style="gap:8px;margin-top:8px"><button class="small" data-act="stepLvlYes">Passer à ${s.toL}</button><button class="sec small" data-act="stepLvlNo">Non</button></div></div>`;
 }
