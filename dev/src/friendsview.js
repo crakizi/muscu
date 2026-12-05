@@ -20,7 +20,7 @@ const frAvH = (p, cls) => `<span class="fr-av ${cls || ""}" aria-hidden="true">$
 const frBack = (act, label, v) => `<button class="ghost amback" data-act="${act}"${v ? ` data-v="${esc(v)}"` : ""} aria-label="Retour">‹</button>${label ? `<span class="fr-backl">${esc(label)}</span>` : ""}`;
 const frHeadH = (left, title, right) => `<div class="row between fr-head"><div class="row" style="gap:4px;align-items:center">${left}</div>${right || ""}</div>${title ? `<h1 class="fr-h1">${title}</h1>` : ""}`;
 const frOffH = () => !navigator.onLine || !FR.net ? `<div class="banner fr-off">📶 Pas de connexion · tes publications partiront toutes seules dès que tu as internet.</div>` : "";
-const frStateH = st => st === "me" ? `<span class="fr-st me">🔒 Moi seul</span>` : st === "sent" ? `<span class="fr-st ok">✓ Envoyée</span>` : `<span class="fr-st wait">⏳ En attente d'internet</span>`;
+const frStateH = st => st === "me" ? `<span class="fr-st me">🔒 Moi seul</span>` : st === "sent" ? `<span class="fr-st ok">✓ Envoyée</span>` : st === "fail" ? `<span class="fr-st wait">⚠️ Pas envoyée</span>` : `<span class="fr-st wait">⏳ En attente d'internet</span>`;
 const frKg = v => `${String(Math.round(v * 10) / 10).replace(".", ",")} kg`;
 function frSetTxt(b, mt) { return frRecVal(Object.assign({ mt }, b || {})); }
 function frPrevTxt(p) { return p.prev != null ? (p.mt === "lest" ? `+${frKg(p.prev)}` : frKg(p.prev)) : ""; }
@@ -47,7 +47,7 @@ function frTouch(id, fn) { // même publication dans toutes les listes en mémoi
 const FR_COPY = { workout: "Copier", program: "Copier", recipe: "Copier", meal: "Copier", diet: "Copier" };
 function frReactH(s) {
   const R = s.reactions || {}, mine = s.my_reaction, ks = Object.keys(R).filter(e => R[e] > 0).sort((a, b) => R[b] - R[a]), n = +s.comments || 0;
-  return `<div class="fr-acts">${ks.map(e => `<button class="fr-rx${e === mine ? " on" : ""}" data-act="frReact" data-v="${s.id}" data-e="${e}" aria-pressed="${e === mine}" aria-label="Réagir ${e}">${e} ${R[e]}</button>`).join("")}
+  return `<div class="fr-acts">${ks.map(e => `<button class="fr-rx${e === mine ? " on" : ""}" data-act="frReact" data-v="${esc(s.id)}" data-e="${esc(e)}" aria-pressed="${e === mine}" aria-label="Réagir ${esc(e)}">${esc(e)} ${+R[e] || 0}</button>`).join("")}
     ${ks.length ? "" : FR_EMOJI.slice(0, 3).map(e => `<button class="fr-rx" data-act="frReact" data-v="${s.id}" data-e="${e}" aria-label="Réagir ${e}">${e}</button>`).join("")}
     <button class="fr-rx add" data-act="frPick" data-v="${s.id}" aria-label="Choisir une réaction">＋😀</button>
     <button class="fr-rx com" data-act="frComments" data-v="${s.id}">💬 ${n ? frPl(n, "commentaire") : "Commenter"}</button>
@@ -64,12 +64,12 @@ function frCardH(s, o) {
   if (s.kind === "workout") {
     const ex = P.ex || [], open = S.frExOpen === s.id, recIds = new Set((P.recs || []).map(r => r.exId)), shown = open ? ex : ex.slice(0, 3);
     body = `<div class="fr-tt">${esc(s.title)}</div>
-      <div class="fr-stats"><div><span class="xs mut">Durée</span><b>${esc(fmtDurH((P.dur || 0) * 60000))}</b></div><div><span class="xs mut">${P.vol ? "Volume" : "Séries"}</span><b>${P.vol ? esc(P.vol.toLocaleString("fr-FR")) + " kg" : P.sets || 0}</b></div><div><span class="xs mut">Records</span><b>${(P.recs || []).length} 🏆</b></div></div>
+      <div class="fr-stats"><div><span class="xs mut">Durée</span><b>${esc(fmtDurH((P.dur || 0) * 60000))}</b></div><div><span class="xs mut">${P.vol ? "Volume" : "Séries"}</span><b>${P.vol ? esc((+P.vol || 0).toLocaleString("fr-FR")) + " kg" : +P.sets || 0}</b></div><div><span class="xs mut">Records</span><b>${(P.recs || []).length} 🏆</b></div></div>
       ${img ? `<img class="fr-img" src="${esc(img)}" alt="Photo de la séance">` : ""}
-      <div class="fr-best">${shown.map(e => `<div class="fr-bl"><span class="sm grow">${esc(e.name)}</span><span class="sm mut">${frPl(e.n, "série")} · ${esc(frSetTxt(e.best, e.mt))}${recIds.has(e.id) ? " 🏆" : ""}</span></div>`).join("")}
+      <div class="fr-best">${shown.map(e => `<div class="fr-bl"><span class="sm grow">${esc(e.name)}</span><span class="sm mut">${esc(frPl(+e.n || 0, "série"))} · ${esc(frSetTxt(e.best, e.mt))}${recIds.has(e.id) ? " 🏆" : ""}</span></div>`).join("")}
       ${ex.length > 3 ? `<button class="ghost xs fr-moreex" data-act="frMoreEx" data-v="${s.id}">${open ? "Moins" : `+${frPl(ex.length - 3, "exercice")}`}</button>` : ""}</div>
       ${(P.muscles || []).length ? `<div class="fr-mus">${P.muscles.map(m => `<span class="fr-chip">${esc(m)}</span>`).join("")}</div>` : ""}
-      ${P.streak >= 2 ? `<div class="xs fr-streak">🔥 ${P.streak} semaines d'affilée</div>` : ""}`;
+      ${+P.streak >= 2 ? `<div class="xs fr-streak">🔥 ${+P.streak} semaines d'affilée</div>` : ""}`;
   } else if (s.kind === "record") {
     const v = frRecVal(P);
     body = `<div class="fr-rec"><div class="sm">${esc(P.name || s.title)}</div><div class="fr-val">${esc(v || frRecLabel(P))}</div><div class="xs mut">${esc(frRecLabel(P))}${frPrevTxt(P) ? ` · avant ${esc(frPrevTxt(P))}` : ""}</div></div>`;
@@ -113,7 +113,7 @@ function frSetupH() {
   const e = FR.me || {}, f = S.frSetup || {}, ps = f.ps != null ? f.ps : e.pseudo || "";
   const chk = S.frPsOk == null || !ps ? "" : S.frPsOk ? `<span class="xs fr-ok">✓ @${esc(ps)} est libre</span>` : `<span class="xs fr-bad">Déjà pris ou pas valable</span>`;
   return frHeadH(frBack(FR.me ? "frGo" : "frHome", FR.me ? "Amis" : "Profil", FR.me ? "set" : ""), FR.me ? "Mon profil Amis" : "Crée ton profil Amis") + frOffH() + (FR.err ? `<div class="banner err">${esc(FR.err)}</div>` : "") +
-    `<div class="card fr-setup"><p class="xs mut">Seuls tes amis acceptés te verront. Jamais public.</p>
+    `<div class="card fr-setup"><p class="xs mut">Ton pseudo et ton prénom servent à te trouver. Tes séances, ta ville et tes publications : seulement tes amis acceptés. Jamais public.</p>
       <label for="frName">Prénom</label><input id="frName" maxlength="40" autocomplete="given-name" placeholder="ex. Alex" value="${esc(f.name != null ? f.name : e.name || "")}">
       <label for="frPs">Pseudo</label><div class="fr-at"><span>@</span><input id="frPs" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="ex. alex.fit" value="${esc(ps)}"></div>
       <div id="frPsChk">${chk}</div><p class="xs mut" style="margin:2px 0 0">3 à 20 caractères : lettres minuscules, chiffres, point, tiret bas. Il sert à te retrouver.</p>
@@ -313,7 +313,7 @@ function frCommunityHTML(n) {
   if (!L.length) return `<div class="frc">${head}<div class="card frc-card"><p class="sm mut" style="margin:0">Tes amis n'ont encore rien publié cette semaine.</p></div></div>`;
   return `<div class="frc">${head}<div class="card frc-card">${L.map(x => `<div class="frc-row"><button class="fr-av" data-act="frUser" data-v="${esc(x.owner)}" aria-label="Profil de ${esc(x.who)}">${frInit(x.item)}</button>
     <button class="grow frc-txt" data-act="frComments" data-v="${x.id}"><span class="sm">${x.text}</span><span class="xs mut">${esc(x.sub)}</span></button>
-    <button class="fr-rx${x.mine ? " on" : ""}" data-act="frReact" data-v="${x.id}" data-e="${x.mine || "👏"}" aria-label="Réagir">${x.mine || "👏"}${(x.item.reactions || {})[x.mine || "👏"] ? " " + x.item.reactions[x.mine || "👏"] : ""}</button></div>`).join("")}</div></div>`;
+    <button class="fr-rx${x.mine ? " on" : ""}" data-act="frReact" data-v="${x.id}" data-e="${esc(x.mine || "👏")}" aria-label="Réagir">${esc(x.mine || "👏")}${(x.item.reactions || {})[x.mine || "👏"] ? " " + (+x.item.reactions[x.mine || "👏"] || 0) : ""}</button></div>`).join("")}</div></div>`;
 }
 
 // ---------- feuilles : fin de séance (maquette 1), commentaires (maquette 5), réactions, menu ⋯, QR code ----------
@@ -350,7 +350,7 @@ function frThreadSheet() {
     <div class="fr-th">${FR.threads[id] === undefined && navigator.onLine ? `<p class="xs mut">Chargement…</p>` : list || `<p class="xs mut">Pas encore de commentaire. Sois le premier !</p>`}</div>
     <div class="fr-emo">${FR_EMOJI.concat(["🙌", "🏆"]).map(e => `<button class="ghost" data-act="frEmoIns" data-e="${e}" aria-label="Ajouter ${e}">${e}</button>`).join("")}</div>
     ${S.frReply ? `<div class="xs mut">Réponse à ${esc(S.frReplyN || "")} <button class="ghost xs" data-act="frReplyX" aria-label="Annuler la réponse">✕</button></div>` : ""}
-    <div class="row fr-cin"><textarea id="frCom" rows="1" maxlength="500" placeholder="Écrire un commentaire…" aria-label="Écrire un commentaire"></textarea><button data-act="frSend">Envoyer</button></div>`;
+    <div class="row fr-cin"><textarea id="frCom" rows="1" maxlength="500" placeholder="Écrire un commentaire…" aria-label="Écrire un commentaire">${esc((S.frDraft || {})[id] || "")}</textarea><button data-act="frSend">Envoyer</button></div>`;
 }
 function frPickSheet() {
   return `<h2>Réagir</h2><div class="fr-pick">${FR_EMOJI.concat(FR_EMOJI_MORE).map(e => `<button class="ghost" data-act="frReact" data-v="${S.frPk}" data-e="${e}" data-close="1" aria-label="${e}">${e}</button>`).join("")}</div>`;
@@ -424,7 +424,7 @@ var FR_ACT2 = {
   frFeedF: el => { S.frFeedF = el.dataset.v; render(); },
   frEnable: () => {
     if (!frAvail()) { toast("Crée d'abord ton compte (Profil › Synchronisation)"); return; }
-    frSetSave({ friendsOn: true, frSince: Date.now(), frLeave: false }); FR.me = undefined; FR.loaded = false; FR.err = ""; FR._kick = false;
+    frSetSave({ friendsOn: true, frSince: Date.now() }); // si une désactivation attend internet, elle se finit d'abord (frFlush) FR.me = undefined; FR.loaded = false; FR.err = ""; FR._kick = false;
     S.tab = "friends"; S.frV = ""; render(); frSoon(0);
   },
   frSaveProfile: async el => {
@@ -483,11 +483,11 @@ var FR_ACT2 = {
   frComments: el => { const id = el.dataset.v; S.frTh = id; S.frReply = null; if (FR.threads[id] === undefined) frLoadThread(id); openSheet(frThreadSheet); },
   frReply: el => { S.frReply = el.dataset.v; S.frReplyN = el.dataset.n; renderSheet(); const t = $("#frCom"); if (t) t.focus(); },
   frReplyX: () => { S.frReply = null; renderSheet(); },
-  frEmoIns: el => { const t = $("#frCom"); if (t) { t.value += el.dataset.e; t.focus(); } },
+  frEmoIns: el => { const t = $("#frCom"); if (t) { t.value += el.dataset.e; (S.frDraft = S.frDraft || {})[S.frTh] = t.value; t.focus(); } },
   frSend: () => {
     const t = $("#frCom"), body = (t && t.value || "").trim(), id = S.frTh; if (!body || !id) return;
     const cid = frRandUuid(); frQueue("fr_comment", { p_id: cid, p_share: id, p_parent: S.frReply || null, p_body: body.slice(0, 500) }, "com:" + cid, true);
-    frTouch(id, x => { x.comments = (+x.comments || 0) + 1; }); S.frReply = null; if (t) { t.value = ""; t.blur(); } renderSheet(); render();
+    frTouch(id, x => { x.comments = (+x.comments || 0) + 1; }); S.frReply = null; if (S.frDraft) delete S.frDraft[id]; if (t) { t.value = ""; t.blur(); } renderSheet(); render();
   },
   frUncom: el => { const cid = el.dataset.v, id = S.frTh; const q = frLS.get(FR_OUT, []), pend = q.find(o => o.fn === "fr_comment" && o.args.p_id === cid);
     if (pend) frLS.set(FR_OUT, q.filter(o => o !== pend && o.i !== pend.i)); else frQueue("fr_uncomment", { p_id: cid }, "uncom:" + cid);
@@ -535,10 +535,9 @@ var FR_ACT2 = {
   // Désactiver Amis : mon profil et tout ce que j'ai envoyé partent du serveur ; mes publications restent dans l'app, en « Moi seul »
   frDisable: async () => {
     if (S.frConfirm !== "off") { S.frConfirm = "off"; render(); return; } S.frConfirm = null;
-    const mine = frPosts();
-    if (navigator.onLine) { for (const p of mine) if (p.srv && p.photo && !p.photo.local) await frStorage("DELETE", p.photo.path).catch(() => {}); }
-    mine.forEach(p => { Store.set(FR_FP + p.id, Object.assign({}, p, { vis: "me", srv: false, sent: Date.now(), upd: Date.now() - 1 })); });
-    frLS.set(FR_OUT, []); frLS.del("muscu_fr_cache"); frSetSave({ friendsOn: false, frLeave: true });
+    const mine = frPosts(), ph = mine.filter(p => p.photo && p.photo.path).map(p => p.photo.path); // photos retirées du serveur avec le reste (au retour d'internet si besoin)
+    mine.forEach(p => { Store.set(FR_FP + p.id, Object.assign({}, p, { vis: "me", srv: false, sent: Date.now(), upd: Date.now() - 1 }, p.photo && !p.photo.local ? { photo: null } : {})); });
+    frLS.set(FR_OUT, []); frLS.del("muscu_fr_cache"); frSetSave({ friendsOn: false, frLeave: true, frLeavePh: [...new Set((frSet().frLeavePh || []).concat(ph))] });
     Object.assign(FR, { me: undefined, list: [], feed: [], inbox: [], shares: {}, people: {}, own: {}, threads: {}, loaded: false, err: "" });
     S.tab = "profile"; S.frV = ""; toast("Amis désactivé : ton profil et tes publications sont retirés de chez tes amis"); render(); frFlush();
   }
@@ -560,6 +559,7 @@ Object.assign(ACT, FR_ACT2, {
 var frQT = null, frPsT = null;
 document.addEventListener("input", ev => {
   const el = ev.target; if (!el) return;
+  if (el.id === "frCom" && S.frTh) { (S.frDraft = S.frDraft || {})[S.frTh] = el.value; return; } // brouillon gardé si la feuille se redessine
   if (el.id === "frQ") { S.frQ = el.value; S.frRes = null; clearTimeout(frQT); const q = el.value.replace(/^@/, "").trim(); const box = $("#frRes"); if (box) box.innerHTML = frResH(null, el.value);
     if (q.length >= 3 && navigator.onLine) frQT = setTimeout(async () => { try { const r = await frCall("fr_search", { p_q: q }); if (S.frQ !== el.value) return; S.frRes = r || []; } catch (e) { S.frRes = []; } const b = $("#frRes"); if (b) b.innerHTML = frResH(S.frRes, S.frQ); }, 300); }
   if (el.id === "frPs") { const ps = el.value.trim().toLowerCase().replace(/^@/, ""); clearTimeout(frPsT); S.frPsOk = null; const c = $("#frPsChk"); if (c) c.innerHTML = "";
@@ -572,7 +572,7 @@ document.addEventListener("change", async ev => {
   if (el.dataset.frfile) { const f = el.files && el.files[0]; el.value = ""; frBlur(); if (!f) return;
     try { const d = await frCompress(f);
       if (el.dataset.frfile === "bravo" && S.frB) { S.frB.photo = d; renderSheet(); }
-      if (el.dataset.frfile === "post" && S.frMenu) { const p = frPost(S.frMenu); if (p) { frLS.set("muscu_fr_ph_" + p.id, d); p.photo = { path: `${frMeId()}/${p.id}.jpg`, local: true }; frPostPut(p); toast("Photo ajoutée"); renderSheet(); render(); } }
+      if (el.dataset.frfile === "post" && S.frMenu) { const p = frPost(S.frMenu); if (p) { frPhSet(p.id, d); p.photo = { path: `${frMeId()}/${p.id}.jpg`, local: true }; frPostPut(p); toast("Photo ajoutée"); renderSheet(); render(); } }
     } catch (e) { toast("Cette photo ne peut pas être lue"); } }
 });
 

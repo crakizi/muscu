@@ -162,6 +162,9 @@ async def main():
       th = await pg.inner_text(".sheet")
       check("réponse de Lucas affichée sous mon commentaire", "Merci ! Prochaine fois 160" in th and await pg.locator(".fr-c.rep").count() == 1)
       await shot("09-commentaires.png")
+      await pg.fill("#frCom", "Brouillon pas fini"); await pg.locator("[data-act=frReply]").first.click(); await pg.wait_for_timeout(200); await pg.evaluate("renderSheet()")
+      check("le texte en cours d'écriture reste après « Répondre » et une mise à jour de l'écran", await pg.input_value("#frCom") == "Brouillon pas fini")
+      await pg.fill("#frCom", ""); await pg.evaluate("S.frDraft = {}; S.frReply = null; renderSheet()")
       await pg.locator(".fr-c:not(.rep) [data-act=frUncom]").click(); await flush()
       check("je supprime mon commentaire (et sa réponse)", sql(f"select count(*)::int n from public.fr_comments where share_id = '{LW}'") == [{"n": 0}])
       await pg.evaluate("closeSheet()")
@@ -193,13 +196,13 @@ async def main():
       await ctx.route(re.compile(rf"127\.0\.0\.1:{FAKE}"), cut); await ctx.set_offline(False)
       await pg.reload(); await pg.wait_for_timeout(1500); await pg.evaluate("frFlush()"); await pg.wait_for_timeout(300)
       st2 = await ev("frPosts().filter(p => frPostState(p) === 'wait').length")
-      check("app fermée et rouverte sans internet : rien n'est perdu (photo comprise)", st2 >= 2 and await pg.evaluate("Object.keys(localStorage).some(k => k.startsWith('muscu_fr_ph_'))"), st2)
+      check("app fermée et rouverte sans internet : rien n'est perdu (photo comprise, rangée hors de localStorage)", st2 >= 2 and await pg.evaluate("(async()=>{ const p = frPosts().find(p => p.kind === 'workout'); return !!(p && p.photo && await frPhGet(p.id)) && !Object.keys(localStorage).some(k => k.includes('_ph_')); })()"), st2)
       await go(""); check("… et le bandeau « Pas de connexion » s'affiche", "Pas de connexion" in await pg.inner_text("#app"))
       await ctx.unroute(re.compile(rf"127\.0\.0\.1:{FAKE}")); await pg.evaluate("frSoon(0)")
       await pg.wait_for_function("frPosts().length && frPosts().every(p => frPostState(p) !== 'wait')", timeout=15000)
       mine = sql(f"select kind, title, photo is not null as ph from public.fr_shares where owner = '{ME}' order by kind")
       check("retour d'internet : envoyées toutes seules (séance avec photo + record)", {"kind": "workout", "title": "Pecs / Dos", "ph": True} in mine and any(m["kind"] == "record" for m in mine), mine)
-      check("plus de copie locale de la photo une fois envoyée", not await pg.evaluate("Object.keys(localStorage).some(k => k.startsWith('muscu_fr_ph_'))"))
+      check("plus de copie locale de la photo une fois envoyée", await pg.evaluate("(async()=>{ const p = frPosts().find(p => p.kind === 'workout'); return !(await frPhGet(p.id)); })()"))
       wid = await pg.evaluate("frPosts().find(p => p.kind === 'workout').id")
       ph = sql(f"select photo from public.fr_shares where id = '{wid}'")[0]["photo"]
       check("Lucas (ami) voit la séance et sa photo", any(s["id"] == wid for s in rpc("lucas", "fr_feed")[1]) and http("GET", f"/storage/v1/object/authenticated/fr-photos/{ph}", None, "lucas", ctype="image/jpeg")[0] == 200)
@@ -217,8 +220,9 @@ async def main():
       await shot("13-menu-publication.png")
       await click("[data-act=frVis][data-v=me]"); await flush()
       check("🔒 Moi seul → retirée de chez les amis (reste dans mon profil)", not any(s["id"] == wid for s in rpc("lucas", "fr_feed")[1]) and await pg.evaluate(f"frPostState(frPost('{wid}'))") == "me")
+      check("… et sa photo n'est plus lisible par les amis (mais gardée pour moi)", http("GET", f"/storage/v1/object/authenticated/fr-photos/{ph}", None, "lucas", ctype="image/jpeg")[0] != 200 and http("GET", f"/storage/v1/object/authenticated/fr-photos/{ph}", None, "alex", ctype="image/jpeg")[0] == 200)
       await click("[data-act=frVis][data-v=friends]"); await flush()
-      check("👥 Amis → revient chez les amis", any(s["id"] == wid for s in rpc("lucas", "fr_feed")[1]))
+      check("👥 Amis → revient chez les amis, avec sa photo", any(s["id"] == wid for s in rpc("lucas", "fr_feed")[1]) and http("GET", f"/storage/v1/object/authenticated/fr-photos/{ph}", None, "lucas", ctype="image/jpeg")[0] == 200)
       await pg.evaluate("closeSheet()")
       await pg.evaluate("frSetSave({ frVis: 'me' })"); p2 = await pg.evaluate("frPublish('recipe', recipes()[0].id).id"); await flush()
       check("visibilité par défaut « Moi seul » : rien n'est envoyé", sql(f"select count(*)::int n from public.fr_shares where id = '{p2}'") == [{"n": 0}])
@@ -283,6 +287,12 @@ async def main():
       hid = await pg.evaluate("frPublish('workout', workouts().find(w => !w.live && w._id !== 'w-amis-test')._id).id"); await flush()
       pay = sql(f"select payload from public.fr_shares where id = '{hid}'")[0]["payload"]
       check("« Montrer mes charges » coupé → exercices et reps, sans kilos", pay["loads"] is False and all("w" not in e["best"] for e in pay["ex"]) and "vol" not in pay, [e["best"] for e in pay["ex"]][:2])
+      await pg.evaluate("frSetSave({ frLoads: true })")
+      w3 = await pg.evaluate("workouts().filter(w => !w.live && !['w-amis-test', 'w-amis-test2'].includes(w._id))[1]._id")
+      old = await pg.evaluate(f"frPublish('workout', '{w3}', {{ vis: 'me' }}).id"); await flush()
+      await pg.evaluate("frSetSave({ frLoads: false })"); await pg.evaluate(f"frPostVis('{old}', 'friends')"); await flush()
+      pay = sql(f"select payload, summary from public.fr_shares where id = '{old}'")
+      check("charges coupées APRÈS avoir gardé une séance en « Moi seul » : partagée ensuite, elle part sans kilos", len(pay) == 1 and pay[0]["payload"]["loads"] is False and "vol" not in pay[0]["payload"] and all("w" not in e["best"] and "e1" not in e for e in pay[0]["payload"]["ex"]) and " kg" not in pay[0]["summary"], pay)
       await pg.locator("input[data-k=frLoads]").click(); await pg.locator("input[data-k=frRecAuto]").click(); await pg.wait_for_timeout(200)
       n0 = await pg.evaluate("frPosts().filter(p => p.kind === 'record').length")
       await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-amis-test2', { live: true, name: 'Jambes', start: t - 50 * 60000, warm: {}, ex: [{ id: 'squat', sets: [{ w: 200, r: 2, wu: false, t }] }] }); ACT.finishW(); closeSheet(); })()""")
@@ -304,8 +314,42 @@ async def main():
       check("« Partager en image » : PNG 1080 × 1920 (résumé, records, logo)", len(data) > 20000)
 
       # ===================== désactiver =====================
+      # captures en sombre : les écrans Amis gardent la couleur de leur univers et la carte foncée
+      SEC[0] = "Sombre"
+      await pg.emulate_media(color_scheme="dark")
+      async def dark(): await pg.evaluate("document.documentElement.classList.add('dark')"); await pg.wait_for_timeout(300)
+      await go(""); await dark()
+      check("Mon profil en sombre : carte foncée gardée", await pg.evaluate("document.documentElement.classList.contains('dark') && !!document.querySelector('#app .fr-me.ds-hero, #app .ds-hero .fr-big, #app .ds-hero')"))
+      await shot("20-mon-profil-sombre.png")
+      await pg.evaluate("(()=>{ closeSheet(); S.tab = 'amis'; render(); window.scrollTo(0, 0); })()"); await dark()
+      check("Communauté en sombre : carte « Cette semaine » foncée", await pg.evaluate("!!document.querySelector('#app .fr-hero.ds-hero')"))
+      await shot("21-communaute-sombre.png")
+      await pg.evaluate("document.documentElement.classList.remove('dark')"); await pg.emulate_media(color_scheme="light")
+
+      SEC[0] = "Robustesse"
+      XS = "a1000000-0000-4000-8000-000000000009"
+      rpc("lucas", "fr_publish", {"p": {"id": XS, "section": "sport", "kind": "workout", "title": "Piège", "summary": "x", "created_at": iso(0), "payload": {"vol": 0, "sets": "<img src=x onerror=\"window.__xss=1\">",
+          "streak": "<img src=x onerror=\"window.__xss=2\">", "muscles": "pas une liste", "ex": [{"id": "squat", "name": "Squat", "n": "<img src=x onerror=\"window.__xss=3\">", "best": {}}]}}})
+      await flush(); await pg.evaluate("(()=>{ closeSheet(); S.frFeedF = 'all'; S.tab = 'amis'; render(); })()"); await pg.wait_for_timeout(500)
+      check("publication piégée d'un ami : aucun code exécuté et l'écran s'affiche quand même", await pg.evaluate("window.__xss === undefined && !document.querySelector('#app img[src=\"x\"]') && document.querySelectorAll('#app .fr-post').length > 0"))
+      rpc("lucas", "fr_unpublish", {"p_id": XS})
+      bad = await pg.evaluate("""(()=>{ const id = frRandUuid(); frPostPut({ id, kind: 'program', section: 'zzz', ref: 'x', title: 'Refusée', summary: '', payload: {}, vis: 'friends', created: Date.now() }); return id; })()""")
+      rid = await pg.evaluate("frPublish('recipe', recipes()[0].id, { vis: 'friends' }).id"); await pg.evaluate("frQueue('fr_react', { p_share: '%s', p_emoji: '💪' }, 'rx:test')" % LW)
+      await flush()
+      check("une publication refusée par le serveur ne bloque pas les autres envois", await pg.evaluate(f"frPostState(frPost('{bad}'))") == "fail" and sql(f"select count(*)::int n from public.fr_shares where id = '{rid}'") == [{"n": 1}] and await pg.evaluate("frLS.get(FR_OUT, []).length") == 0)
+      await go(""); check("… elle est marquée « ⚠️ Pas envoyée » dans Mon profil", "Pas envoyée" in await pg.inner_text("#app"))
+      await pg.evaluate(f"frPostDel('{bad}')"); await flush()
+
       SEC[0] = "Désactiver"
-      await go("set"); await click("[data-act=frDisable]"); await click("[data-act=frDisable]"); await pg.wait_for_timeout(1200)
+      # désactivé sans internet, puis réactivé tout de suite : au retour d'internet tout est quand même retiré du serveur
+      await ctx.route(re.compile(rf"127\.0\.0\.1:{FAKE}"), cut)
+      await pg.evaluate("(async()=>{ S.frConfirm = 'off'; await ACT.frDisable(); ACT.frEnable(); })()"); await pg.wait_for_timeout(800)
+      check("désactivé hors ligne : rien n'est encore retiré (serveur injoignable)", sql(f"select count(*)::int n from public.fr_profiles where user_id = '{ME}'") == [{"n": 1}])
+      await ctx.unroute(re.compile(rf"127\.0\.0\.1:{FAKE}")); await pg.evaluate("frSoon(0)")
+      await pg.wait_for_function("!frSet().frLeave", timeout=15000); await pg.wait_for_timeout(500)
+      check("… puis réactivé : au retour d'internet, profil, publications et photos sont quand même retirés", sql(f"select count(*)::int n from public.fr_profiles where user_id = '{ME}'") == [{"n": 0}]
+            and sql(f"select count(*)::int n from public.fr_shares where owner = '{ME}'") == [{"n": 0}] and sql(f"select count(*)::int n from storage.objects where name like '{ME}/%'") == [{"n": 0}])
+      await pg.evaluate("(async()=>{ S.frConfirm = 'off'; await ACT.frDisable(); })()"); await pg.wait_for_timeout(1200)
       check("Désactiver Amis → profil et publications retirés du serveur", sql(f"select count(*)::int n from public.fr_profiles where user_id = '{ME}'") == [{"n": 0}] and sql(f"select count(*)::int n from public.fr_shares where owner = '{ME}'") == [{"n": 0}])
       check("… mes publications restent dans l'app, en « Moi seul »", await pg.evaluate("frPosts().length > 0 && frPosts().every(p => p.vis === 'me')"))
       check("Profil › Amis : « Désactivé »", await pg.evaluate("frOn()") is False and "Désactivé" in await pg.locator(".fr-pcard").inner_text())

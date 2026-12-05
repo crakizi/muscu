@@ -53,7 +53,23 @@ Fichiers : `dev/src/friends.js` (moteur, réécrit), **`dev/src/friendsview.js`*
 - **Réglages** Profil › Amis : visibilité par défaut, « Montrer mes charges » (sinon exercices et reps sans les kilos), records auto, relances, notifications (demandes, réactions, commentaires, relances), contacts, personnes bloquées, Désactiver. Jamais de pub ni de marketing.
 - **Notifications** : pastille dans l'app (`fr_inbox`, `frBadge`) ; le push sur le téléphone est **préparé** (`supabase/functions/fr-push`, table `fr_push_subs`) mais pas branché (§11).
 - **SQL** (partie AMIS de `dev/schema.sql`, relançable, RLS partout, tout passe par des fonctions `fr_*` en `security definer` avec `search_path = ''` ; aides dans le schéma non exposé `fr_priv`) : tables `fr_profiles`, `fr_links`, `fr_blocks`, `fr_shares`, `fr_reactions`, `fr_comments`, `fr_comment_reactions`, `fr_nudges`, `fr_reports`, `fr_phones`, `fr_contacts`, `fr_notifs`, `fr_push_subs` ; bucket privé `fr-photos` (lecture : moi et mes amis seulement).
-- **Tests** : `testamis_sql.mjs` 147/147 (SQL sur Postgres jetable PGlite), `testamis.py` 78/78 (l'app entière contre le vrai SQL via `tools/fakesupa.mjs` : hors ligne, visibilité, photos privées, blocage, relances, désactivation, aucune requête vers le vrai Supabase), `testscenarios.py` (app sans compte : rien d'Amis ne s'affiche). Captures 390 px : `dev/shots/amis/01` à `19`.
+- **Tests** :
+  - `testamis_sql.mjs` 153/153 : le SQL sur un Postgres jetable (PGlite).
+  - `testamis.py` 88/88 : l'app entière contre le vrai SQL via `tools/fakesupa.mjs`. Couvre : hors ligne, visibilité, photos privées, blocage, relances, désactivation (même hors ligne), publication piégée, publication refusée. Aucune requête vers le vrai Supabase.
+  - `testscenarios.py` : app sans compte, rien d'Amis ne s'affiche.
+  - Captures 390 px : `dev/shots/amis/01` à `21`, dont 20-21 en sombre.
+- **Relecture indépendante (05/12)** : 13 défauts trouvés (3 graves, 6 moyens, 4 faibles). 12 sont corrigés, chacun avec une vérification dans les tests (le 13e, les réponses effacées avec leur commentaire, reste comme Instagram : à valider) :
+  - publication piégée d'un ami : plus aucun code exécuté. Tout ce qui vient du serveur est remis au bon type (`frNorm`) et échappé ;
+  - une publication refusée ne bloque plus les autres envois. Elle est marquée « ⚠️ Pas envoyée ». Titre coupé à 120 caractères, résumé à 200 ;
+  - photos en attente rangées dans IndexedDB (`muscu_fr`), plus dans localStorage qui garde toutes les données de l'app. Le cache Amis est limité aussi. Un avertissement s'affiche si le téléphone refuse de garder quelque chose ;
+  - « Moi seul » garde la photo. Un ami ne peut lire une photo que si une publication visible s'en sert encore (règle de Storage) ;
+  - « Montrer mes charges » coupé : les kilos sont retirés au moment de l'envoi (`frNoLoads`), même pour une publication faite avant ;
+  - désactiver hors ligne puis réactiver : tout est quand même retiré du serveur au retour d'internet, photos comprises ;
+  - recherche : la ville d'un inconnu n'est plus donnée. Le texte de création du profil le dit maintenant ;
+  - contacts : suggérés seulement si chacun a le numéro de l'autre ; 5 envois par jour au plus ;
+  - date dans le futur impossible, même en écrivant directement dans les tables ;
+  - une seule demande par paire de comptes ;
+  - le commentaire en cours d'écriture est gardé.
 - **Pas fait (hors lot)** : classements, rangs, ligues, fil public, défis, groupes, @mention, vidéo, salle, parrainage, messagerie.
 
 ## 3. Décisions validées par Vuthy
@@ -102,6 +118,11 @@ Fichiers : `dev/src/friends.js` (moteur, réécrit), **`dev/src/friendsview.js`*
 - Phase B : les commits photos ont été **poussés directement sur `main`** avec `index.html`/`sw.js`/`version.json` à la racine (avant l'organisation par sections ; contraire aux règles actuelles).
 - Le Test a signalé `testdish2.py` comme vieux test qui échoue.
 - Un premier refus d'écriture GitHub venait d'un contrôle de sécurité de la session (accès demandé de lui-même), accordé après confirmation de Vuthy.
+
+- **Limites connues (lot 2, relecture du 05/12, pas corrigées)** :
+  - la recherche par pseudo ou prénom n'a pas de limite de fréquence. Un compte peut lister les pseudos et prénoms, mais jamais les villes ni les publications ;
+  - supprimer un commentaire efface aussi ses réponses, comme sur Instagram (à valider) ;
+  - le numéro de téléphone déclaré pour les contacts n'est pas vérifié par SMS : la réciprocité et la limite par jour réduisent le risque.
 
 ## 9. État de la branche
 - **Lot 2 (05/12)** : branche `claude/amis-0c51fe` (partie de la fusion de `sec/amis` lot 1 dans `main` 14a8e4f, `e5fbb5f`), poussée sur `sec/amis`. Non fusionné, non publié.

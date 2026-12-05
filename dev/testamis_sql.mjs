@@ -87,6 +87,7 @@ check("recherche par pseudo ou nom : les deux Alex", s.rows.length === 2 && s.ro
 check("recherche avec @", (await rpc("alex", "fr_search", "'@alexfit'")).rows.length === 1);
 check("recherche : jamais soi-même", (await rpc("alex", "fr_search", "'vuth'")).rows.length === 0);
 check("recherche : _ n'est pas un joker", (await rpc("alex", "fr_search", "'lu_'")).rows.length === 0);
+check("recherche : la ville d'un inconnu n'est pas donnée", s.rows.every(r => r.city === null), s.rows);
 
 // demandes d'amis
 let r = await rpc("alex", "fr_request", `'${U.lucas}'`);
@@ -106,6 +107,10 @@ check("demande croisée = amitié acceptée", r.rows?.[0]?.fr_add === undefined 
 check("mauvais code refusé", !!(await rpc("karim", "fr_add", "'ZZZZZZZZ'")).err);
 await rpc("karim", "fr_request", `'${U.ines}'`); await rpc("ines", "fr_answer", `'${U.karim}', true`);
 await rpc("karim", "fr_request", `'${U.lucas}'`); await rpc("lucas", "fr_answer", `'${U.karim}', false`);
+await db.query(`insert into public.fr_links (requester, target) values ('${U.zoe}', '${U.emma}')`);
+let dup = null; try { await db.query(`insert into public.fr_links (requester, target) values ('${U.emma}', '${U.zoe}')`); } catch (x) { dup = x.message; }
+check("une seule ligne par paire (deux demandes croisées au même instant)", !!dup, dup);
+await db.query(`delete from public.fr_links where requester = '${U.zoe}' and target = '${U.emma}'`);
 check("demande refusée = retirée", (await as("karim", `select 1 from public.fr_links where target = '${U.lucas}'`)).rows.length === 0);
 let F = (await rpc("alex", "fr_friends")).rows;
 check("fr_friends : 2 amis avec nom", F.length === 2 && F.every(x => x.status === "friends" && x.name), F);
@@ -194,13 +199,17 @@ const h = n => (BigInt(n) * 7919n).toString(16).padStart(64, "0");
 check("contacts : empreinte invalide refusée", !!(await rpc("alex", "fr_contacts_set", `'${h(1)}', array['1234']`)).err);
 await rpc("emma", "fr_contacts_set", `'${h(5)}', array[]::text[]`);
 await rpc("alex", "fr_contacts_set", `'${h(1)}', array['${h(5)}','${h(6)}']`);
+check("contact pas réciproque (Emma n'a pas le numéro d'Alex) : pas de suggestion", !(await rpc("alex", "fr_suggest")).rows.some(x => x.why === "contact"));
+await rpc("emma", "fr_contacts_set", `'${h(5)}', array['${h(1)}']`);
 sg = (await rpc("alex", "fr_suggest")).rows;
-check("contact suggéré quand les deux ont activé l'option", sg[0]?.pseudo === "alex.dupont" && sg[0]?.why === "contact", sg);
+check("contact suggéré quand chacun a le numéro de l'autre", sg[0]?.pseudo === "alex.dupont" && sg[0]?.why === "contact", sg);
+for (let i = 0; i < 3; i++) await rpc("emma", "fr_contacts_set", `'${h(5)}', array['${h(1)}']`);
+check("contacts : 5 envois par jour au plus", /demain/.test((await rpc("emma", "fr_contacts_set", `'${h(5)}', array['${h(1)}']`)).err || ""));
 check("pas de contact si l'autre n'a pas activé (Zoé : pas de numéro)", !sg.some(x => x.pseudo === "alexfit92"));
 await rpc("alex", "fr_contacts_off");
 check("contacts coupés : plus de suggestion de contact", !(await rpc("alex", "fr_suggest")).rows.some(x => x.why === "contact"));
 await rpc("alex", "fr_contacts_set", `'${h(1)}', array['${h(5)}']`);
-check("on ne lit pas les contacts des autres", (await as("emma", "select h from public.fr_contacts")).rows.length === 0 && (await as("emma", "select h from public.fr_phones")).rows.length === 1);
+check("on ne lit pas les contacts des autres (seulement les siens)", (await as("emma", "select user_id from public.fr_contacts")).rows.every(x => x.user_id === U.emma) && (await as("emma", "select user_id from public.fr_phones")).rows.every(x => x.user_id === U.emma));
 check("on n'écrit pas ses contacts directement", !!(await as("emma", `insert into public.fr_contacts (h) values ('${h(9)}')`)).err);
 
 // photos (Storage)
@@ -208,6 +217,8 @@ check("photo dans son dossier", !(await as("alex", `insert into storage.objects 
 check("photo dans le dossier d'un autre refusée", !!(await as("alex", `insert into storage.objects (bucket_id, name) values ('fr-photos', '${U.lucas}/x.jpg')`)).err);
 check("un ami voit la photo", (await as("lucas", "select name from storage.objects")).rows.length === 1);
 check("un non-ami ne la voit pas", (await as("karim", "select name from storage.objects")).rows.length === 0);
+await as("alex", `insert into storage.objects (bucket_id, name) values ('fr-photos', '${U.alex}/aaaaaaaa-0000-4000-8000-0000000000ff.jpg')`);
+check("une photo qu'aucune publication n'utilise : invisible pour un ami, visible pour moi", (await as("lucas", "select name from storage.objects")).rows.length === 1 && (await as("alex", "select name from storage.objects")).rows.length === 2);
 check("un ami ne retire pas la photo", (await as("lucas", "delete from storage.objects")).n === 0);
 
 // blocage
@@ -241,6 +252,8 @@ check("fr_publish : publier", !(await rpc("ines", "fr_publish", `'{"id":"${W3}",
 check("fr_publish : renvoi = mise à jour", !(await rpc("ines", "fr_publish", `'{"id":"${W3}","section":"sport","kind":"record","title":"Squat","summary":"155 kg × 3","payload":{"w":155,"r":3}}'::jsonb`)).err
   && (await as("karim", `select summary from public.fr_shares where id = '${W3}'`)).rows[0]?.summary === "155 kg × 3");
 check("fr_publish : on n'écrase pas la publication d'un autre", !!(await rpc("karim", "fr_publish", `'{"id":"${W3}","section":"sport","kind":"record","title":"X","payload":{}}'::jsonb`)).err);
+await as("karim", `insert into public.fr_shares (id, section, kind, title, payload, created_at) values ('aaaaaaaa-0000-4000-8000-000000000005', 'sport', 'workout', 'Futur', '{}', '2099-01-01')`);
+check("écriture directe : date future ramenée à maintenant aussi", (await as("karim", "select created_at from public.fr_shares where id = 'aaaaaaaa-0000-4000-8000-000000000005'")).rows[0].created_at < new Date(Date.now() + 60000));
 check("fr_publish : date future ramenée à maintenant", (await rpc("karim", "fr_publish", `'{"id":"aaaaaaaa-0000-4000-8000-000000000004","section":"sport","kind":"workout","title":"Jambes","payload":{},"created_at":"2099-01-01T00:00:00Z"}'::jsonb`),
   (await as("karim", "select created_at from public.fr_shares where id = 'aaaaaaaa-0000-4000-8000-000000000004'")).rows[0].created_at < new Date(Date.now() + 60000)));
 check("fr_react : réagir puis changer", !(await rpc("karim", "fr_react", `'${W3}', '🔥'`)).err && !(await rpc("karim", "fr_react", `'${W3}', '👏'`)).err

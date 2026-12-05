@@ -63,6 +63,8 @@ create table if not exists public.fr_links (
   check (requester <> target)
 );
 create index if not exists fr_links_target_idx on public.fr_links (target, requester);
+-- une seule demande par paire (A→B et B→A envoyées au même instant : la 2e est refusée par l'index, fr_priv.ask accepte alors la 1re)
+create unique index if not exists fr_links_pair_idx on public.fr_links (least(requester, target), greatest(requester, target));
 
 create table if not exists public.fr_blocks (
   blocker uuid not null references auth.users on delete cascade,
@@ -93,6 +95,7 @@ alter table public.fr_shares add constraint fr_shares_kind_check check (kind in 
 alter table public.fr_shares drop constraint if exists fr_shares_photo_ok;
 alter table public.fr_shares add constraint fr_shares_photo_ok check (photo is null or (photo ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.jpg$' and split_part(photo, '/', 1) = owner::text));
 create index if not exists fr_shares_owner_idx on public.fr_shares (owner, created_at desc);
+create index if not exists fr_shares_photo_idx on public.fr_shares (photo) where photo is not null;
 
 -- Réactions : une par personne et par publication (modifiable).
 create table if not exists public.fr_reactions (
@@ -148,6 +151,9 @@ create table if not exists public.fr_reports (
   created_at timestamptz not null default now()
 );
 
+-- Contacts : 5 envois par jour au plus (sinon on pourrait tester des milliers de numéros)
+alter table public.fr_profiles add column if not exists contacts_day date;
+alter table public.fr_profiles add column if not exists contacts_n integer not null default 0;
 -- Contacts : empreintes (SHA-256) calculées sur l'appareil, jamais de numéro en clair, jamais lues par un autre compte.
 create table if not exists public.fr_phones (
   user_id uuid primary key default auth.uid() references auth.users on delete cascade,
@@ -233,6 +239,16 @@ begin
   if coalesce((select p.prefs ->> pk from public.fr_profiles p where p.user_id = rcpt), 'true') = 'false' then return; end if;
   insert into public.fr_notifs (user_id, kind, actor, share_id, comment_id, emoji) values (rcpt, k, who, sid, cid, e);
 end $$;
+
+-- Une date dans le futur resterait en tête du fil de tous : jamais après maintenant, même en écrivant directement dans la table.
+create or replace function fr_priv.not_future() returns trigger
+language plpgsql set search_path = '' as $$ begin new.created_at := least(coalesce(new.created_at, now()), now()); return new; end $$;
+drop trigger if exists fr_shares_not_future on public.fr_shares;
+create trigger fr_shares_not_future before insert or update on public.fr_shares for each row execute function fr_priv.not_future();
+drop trigger if exists fr_reactions_not_future on public.fr_reactions;
+create trigger fr_reactions_not_future before insert or update on public.fr_reactions for each row execute function fr_priv.not_future();
+drop trigger if exists fr_comment_reactions_not_future on public.fr_comment_reactions;
+create trigger fr_comment_reactions_not_future before insert or update on public.fr_comment_reactions for each row execute function fr_priv.not_future();
 
 -- ---------- Notifications remplies par le serveur ----------
 create or replace function fr_priv.on_link() returns trigger
@@ -445,8 +461,11 @@ begin
     update public.fr_links set status = 'accepted' where requester = t and target = me and status = 'pending';
     st := 'accepted';
   else
-    insert into public.fr_links (requester, target) values (me, t) on conflict (requester, target) do nothing;
+    insert into public.fr_links (requester, target) values (me, t) on conflict do nothing;
     select status into st from public.fr_links where requester = me and target = t;
+    if st is null then -- demande de l'autre arrivée au même instant : on l'accepte
+      update public.fr_links set status = 'accepted' where requester = t and target = me; st := 'accepted';
+    end if;
   end if;
   return json_build_object('user_id', t, 'pseudo', ps, 'status', st);
 end $$;
@@ -479,7 +498,7 @@ declare q text := lower(btrim(ltrim(btrim(coalesce(p_q, '')), '@'))); me uuid :=
 begin
   if me is null or char_length(q) < 3 then return; end if;
   return query
-    select p.user_id, p.pseudo, p.name, p.city, fr_priv.mutual(me, p.user_id), fr_priv.status(me, p.user_id)
+    select p.user_id, p.pseudo, p.name, case when fr_priv.status(me, p.user_id) <> 'none' then p.city end, fr_priv.mutual(me, p.user_id), fr_priv.status(me, p.user_id)
     from public.fr_profiles p
     where p.user_id <> me and not fr_priv.blocked(me, p.user_id)
       and (left(lower(p.pseudo), char_length(q)) = q or left(lower(coalesce(p.name, '')), char_length(q)) = q)
@@ -498,8 +517,9 @@ begin
   with mine as (select case when l.requester = me then l.target else l.requester end f from public.fr_links l where l.status = 'accepted' and (l.requester = me or l.target = me)),
   fof as (select case when l.requester = m.f then l.target else l.requester end u from mine m join public.fr_links l on l.status = 'accepted' and (l.requester = m.f or l.target = m.f)
           where not fr_priv.blocked(me, m.f)),
+  -- contact : j'ai son numéro ET il a le mien (un numéro déclaré n'est pas vérifié : la réciprocité empêche de deviner les numéros des autres)
   contact as (select ph.user_id u from public.fr_phones ph join public.fr_contacts c on c.h = ph.h and c.user_id = me
-              where exists (select 1 from public.fr_phones x where x.user_id = me)),
+              join public.fr_phones mp on mp.user_id = me join public.fr_contacts c2 on c2.user_id = ph.user_id and c2.h = mp.h),
   cand as (select u, 'friends' w from fof union select u, 'contact' from contact)
   select p.user_id, p.pseudo, p.name, p.city, fr_priv.mutual(me, p.user_id), min(c.w)
   from cand c join public.fr_profiles p on p.user_id = c.u
@@ -614,6 +634,10 @@ declare me uuid := auth.uid(); n integer;
 begin
   if me is null then raise exception 'connexion requise'; end if;
   if coalesce(array_length(p_hashes, 1), 0) > 5000 then raise exception 'trop de contacts'; end if;
+  update public.fr_profiles set contacts_n = case when contacts_day = current_date then contacts_n + 1 else 1 end, contacts_day = current_date
+    where user_id = me returning contacts_n into n;
+  if n is null then raise exception 'crée d''abord ton profil Amis'; end if;
+  if n > 5 then raise exception 'contacts : réessaie demain'; end if;
   delete from public.fr_phones where user_id = me;
   delete from public.fr_contacts where user_id = me;
   if p_me is not null then insert into public.fr_phones (user_id, h) values (me, lower(p_me)); end if;
@@ -728,8 +752,11 @@ grant execute on function public.fr_me(), public.fr_pseudo_free(text), public.fr
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('fr-photos', 'fr-photos', false, 1048576, array['image/jpeg']) on conflict (id) do nothing;
 drop policy if exists "fr photos lecture" on storage.objects;
+-- moi : tout mon dossier ; un ami : seulement une photo qu'une publication qu'il peut voir utilise encore
+-- (publication passée en « Moi seul », supprimée, ou Amis désactivé : la photo n'est plus lisible, même si le fichier reste)
 create policy "fr photos lecture" on storage.objects for select to authenticated using (
-  bucket_id = 'fr-photos' and fr_priv.can_see(((storage.foldername(name))[1])::uuid));
+  bucket_id = 'fr-photos' and ((storage.foldername(name))[1] = (select auth.uid())::text
+    or exists (select 1 from public.fr_shares s where s.photo = storage.objects.name and fr_priv.can_see(s.owner))));
 drop policy if exists "fr photos envoyer" on storage.objects;
 create policy "fr photos envoyer" on storage.objects for insert to authenticated with check (
   bucket_id = 'fr-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);

@@ -76,13 +76,34 @@ async function frStorage(method, path, body) {
 }
 
 // ---------- mémoire hors ligne (dernier état connu du serveur, pour l'ouvrir sans internet) ----------
-function frCacheSave() { frLS.set("muscu_fr_cache", { u: frMeId(), me: FR.me, list: FR.list, feed: FR.feed, inbox: FR.inbox, at: FR.at }); }
+function frCacheSave() { // localStorage sert aussi à toutes les données de l'app : on n'y garde pas les grosses publications (diètes…)
+  const feed = (FR.feed || []).slice(0, 40).map(x => JSON.stringify(x.payload || {}).length > 15000 ? Object.assign({}, x, { payload: {}, cut: true }) : x);
+  frLS.set("muscu_fr_cache", { u: frMeId(), me: FR.me, list: FR.list, feed, inbox: (FR.inbox || []).slice(0, 30), at: FR.at });
+}
 function frCacheLoad() {
   const c = frLS.get("muscu_fr_cache", null); if (!c || !c.u || c.u !== frMeId()) return;
   Object.assign(FR, { me: c.me === undefined ? undefined : c.me, list: c.list || [], feed: c.feed || [], inbox: c.inbox || [], at: c.at || 0, loaded: !!c.at }); frIndex();
 }
+// une publication venue du serveur : types forcés (un compte peut appeler fr_publish avec n'importe quoi) ; rien n'est affiché sans esc()
+function frCut(t, n) { const a = Array.from(String(t == null ? "" : t)); return a.length > n ? a.slice(0, n - 1).join("") + "…" : a.join(""); }
+function frNorm(s) {
+  if (!s || typeof s !== "object") return null; if (s._n) return s;
+  const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {}, arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object" && !Array.isArray(x)) : [];
+  const num = v => { v = +v; return isFinite(v) ? v : 0; }, str = (v, n) => v == null ? "" : frCut(typeof v === "object" ? "" : v, n || 200);
+  const P = Object.assign({}, obj(s.payload));
+  if (s.kind === "workout") {
+    P.ex = arr(P.ex).slice(0, 60).map(e => Object.assign({}, e, { id: str(e.id, 80), name: str(e.name, 120), eq: str(e.eq, 40), mt: str(e.mt, 12), n: num(e.n), best: obj(e.best), one: num(e.one), e1: num(e.e1) }));
+    P.recs = arr(P.recs).slice(0, 60); P.muscles = (Array.isArray(P.muscles) ? P.muscles : []).slice(0, 12).map(m => str(m, 40));
+    ["dur", "sets", "streak", "start", "end"].forEach(k => { P[k] = num(P[k]); }); if (P.vol != null) P.vol = num(P.vol);
+  }
+  if (s.kind === "record") ["w", "r", "sec", "km", "e1rm", "prev"].forEach(k => { if (P[k] != null) P[k] = num(P[k]); });
+  const R = {}; Object.entries(obj(s.reactions)).forEach(([k, v]) => { if (FR_EMOJI.concat(FR_EMOJI_MORE).includes(k)) R[k] = num(v); });
+  return Object.assign({}, s, { _n: 1, title: str(s.title, 120), summary: str(s.summary, 200), payload: P, reactions: R, comments: num(s.comments),
+    my_reaction: FR_EMOJI.concat(FR_EMOJI_MORE).includes(s.my_reaction) ? s.my_reaction : null });
+}
 function frIndex() {
   const me = frMeId(), sh = {}; FR.people = {};
+  FR.feed = (FR.feed || []).map(frNorm).filter(Boolean); Object.keys(FR.own).forEach(u => { FR.own[u] = (FR.own[u] || []).map(frNorm).filter(Boolean); });
   (FR.list || []).forEach(p => { FR.people[p.user_id] = p; });
   (FR.feed || []).forEach(s => { if (s.owner !== me) (sh[s.owner] = sh[s.owner] || []).push(s); });
   Object.keys(FR.own).forEach(u => { const ids = new Set((sh[u] || []).map(x => x.id)); sh[u] = (sh[u] || []).concat(FR.own[u].filter(x => !ids.has(x.id))).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))); });
@@ -101,7 +122,7 @@ function frBadge() { if (!frOn()) return 0; return frRequests().length + (FR.inb
 function frPost(id) { return Store.get(FR_FP + id, null); }
 function frPosts() { return Store.ids(FR_FP).map(k => Store.get(k)).filter(p => p && p.id && !p.gone).sort((a, b) => (b.created || 0) - (a.created || 0)); }
 function frPostByRef(kind, ref) { return frPosts().find(p => p.kind === kind && p.ref === String(ref) && !p.del) || null; }
-function frPostState(p) { return p.vis === "me" ? "me" : (p.sent || 0) >= (p.upd || 0) ? "sent" : "wait"; }
+function frPostState(p) { return p.vis === "me" ? "me" : (p.sent || 0) >= (p.upd || 0) ? "sent" : (p.failU || 0) >= (p.upd || 0) ? "fail" : "wait"; }
 function frPostPut(p, quiet) { p.upd = Date.now(); Store.set(FR_FP + p.id, p); if (!quiet) frSoon(); return p; }
 // publier (ou republier) : séance, programme, recette, repas, diète ; opt : vis, photo (image compressée), created
 function frPublish(kind, ref, opt) {
@@ -110,13 +131,14 @@ function frPublish(kind, ref, opt) {
   const old0 = frPost(id), old = old0 && !old0.gone ? old0 : null;
   const p = Object.assign({}, old || {}, { id, kind, section: FR_KIND[kind][1], ref: String(ref), title: b.title, summary: b.summary, payload: b.payload,
     vis: opt.vis || (old && old.vis) || frDefVis(), created: (old && old.created) || opt.created || b.created || Date.now(), del: false, gone: false });
-  if (opt.photo) { frLS.set("muscu_fr_ph_" + id, opt.photo); p.photo = { path: `${me}/${id}.jpg`, local: true }; }
+  if (opt.photo) { frPhSet(id, opt.photo); p.photo = { path: `${me}/${id}.jpg`, local: true }; }
   return frPostPut(p);
 }
 function frPostVis(id, vis) { const p = frPost(id); if (!p || p.gone) return; p.vis = vis === "me" ? "me" : "friends"; frPostPut(p); }
 // retirer une publication : elle part de chez les amis (la séance reste dans mon historique)
 function frPostDel(id) { const p = frPost(id); if (!p || p.gone) return; p.del = true; frPostPut(p); }
-function frPending() { return Store.ids(FR_FP).map(k => Store.get(k)).filter(p => p && p.id && !p.gone && (p.sent || 0) < (p.upd || 0)); }
+function frPending() { return Store.ids(FR_FP).map(k => Store.get(k)).filter(p => p && p.id && !p.gone && (p.sent || 0) < (p.upd || 0) && (p.failU || 0) < (p.upd || 0)); }
+function frPostFail(p, e) { const cur = frPost(p.id); if (cur && !cur.gone) Store.set(FR_FP + p.id, Object.assign({}, cur, { failU: cur.upd || 0, fail: frErr(e) })); }
 function frPostMark(id, u, extra, gone) {
   const cur = frPost(id); if (!cur) return;
   if (gone) { Store.set(FR_FP + id, { id, kind: cur.kind, ref: cur.ref, gone: true, upd: u, sent: u }); return; }
@@ -124,27 +146,50 @@ function frPostMark(id, u, extra, gone) {
 }
 async function frSendPost(p) {
   const u = p.upd || 0;
-  if (p.del || p.vis === "me") { // « Moi seul » et « Supprimer » : rien chez les amis
-    if (p.srv) { await frCall("fr_unpublish", { p_id: p.id }); if (p.photo && !p.photo.local) await frStorage("DELETE", p.photo.path).catch(() => {}); }
-    if (p.del) frLS.del("muscu_fr_ph_" + p.id);
+  if (p.del || p.vis === "me") { // « Moi seul » et « Supprimer » : plus rien chez les amis (une photo sans publication visible n'est plus lisible, règle du SQL)
+    if (p.srv) await frCall("fr_unpublish", { p_id: p.id });
+    if (p.del) { if (p.photo && p.photo.path) await frStorage("DELETE", p.photo.path).catch(() => {}); frPhDel(p.id); } // « Moi seul » garde la photo pour la remettre plus tard
     frPostMark(p.id, u, { srv: false }, !!p.del); return;
   }
   let photo = p.photo || null;
   if (photo && photo.local) {
-    const d = frLS.get("muscu_fr_ph_" + p.id, null);
-    if (d) { const blob = await (await fetch(d)).blob(); await frStorage("POST", photo.path, blob); FR.ph[photo.path] = d; }
-    photo = { path: photo.path }; frLS.del("muscu_fr_ph_" + p.id);
+    const d = FR.ph["L:" + p.id] || await frPhGet(p.id);
+    if (d) { const blob = await (await fetch(d)).blob(); await frStorage("POST", photo.path, blob); FR.ph[photo.path] = d; photo = { path: photo.path }; }
+    else photo = null; // photo perdue avant l'envoi (app fermée trop tôt) : la séance part sans
   }
-  await frCall("fr_publish", { p: { id: p.id, section: p.section, kind: p.kind, ref: p.ref, title: p.title, summary: p.summary, payload: p.payload,
+  const c = frLoads() ? { summary: p.summary, payload: p.payload } : frNoLoads(p); // « Montrer mes charges » coupé : aucun kilo ne part, même pour une publication faite avant
+  await frCall("fr_publish", { p: { id: p.id, section: p.section, kind: p.kind, ref: p.ref, title: frCut(p.title, 120) || "Publication", summary: frCut(c.summary, 200), payload: c.payload,
     photo: photo ? photo.path : null, created_at: new Date(p.created || Date.now()).toISOString() } });
+  if (p.photo && p.photo.local) frPhDel(p.id);
   frPostMark(p.id, u, { srv: true, photo });
+}
+
+// ---------- photos en attente d'envoi : IndexedDB (localStorage, limité à ~5 Mo, garde toutes les données de l'app) ----------
+var frPhDB = null;
+function frIdb() {
+  return frPhDB || (frPhDB = new Promise((ok, ko) => { if (typeof indexedDB === "undefined") return ko(new Error("pas d'IndexedDB"));
+    const r = indexedDB.open("muscu_fr", 1); r.onupgradeneeded = () => r.result.createObjectStore("ph"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }));
+}
+function frIdbDo(mode, fn) { return frIdb().then(db => new Promise((ok, ko) => { const t = db.transaction("ph", mode), q = fn(t.objectStore("ph")); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => ko(t.error); })); }
+function frPhGet(id) { return frIdbDo("readonly", st => st.get(id)).then(d => d || null).catch(() => null); }
+function frPhSet(id, d) { // gardée tout de suite en mémoire ; si le téléphone refuse de la garder, on le dit
+  FR.ph["L:" + id] = d;
+  return frIdbDo("readwrite", st => st.put(d, id)).then(() => true).catch(() => { toast("Photo gardée seulement tant que l'app reste ouverte (stockage du téléphone plein)"); return false; });
+}
+function frPhDel(id) { delete FR.ph["L:" + id]; return frIdbDo("readwrite", st => st.delete(id)).catch(() => {}); }
+function frPhLocal(id) { // ma photo pas encore envoyée (lue une fois dans IndexedDB, puis en mémoire)
+  const k = "L:" + id, c = FR.ph[k]; if (typeof c === "string") return c;
+  if (c === undefined) { FR.ph[k] = 0; frPhGet(id).then(d => { FR.ph[k] = d || null; if (d) frPaint(); }); }
+  return "";
 }
 
 // ---------- file d'attente des petites actions (réagir, commenter, accepter, relancer…) : propre à cet appareil ----------
 var FR_OUT = "muscu_fr_out";
 function frQueue(fn, args, key, say) {
   let q = frLS.get(FR_OUT, []); if (key) q = q.filter(x => x.key !== key);
-  q.push({ i: uid(), fn, args: args || {}, key: key || null, say: say !== false }); frLS.set(FR_OUT, q); frSoon(400);
+  q.push({ i: uid(), fn, args: args || {}, key: key || null, say: say !== false });
+  if (!frLS.set(FR_OUT, q)) toast("Stockage du téléphone plein : cette action partira seulement si l'app reste ouverte"); // (gardée en mémoire par l'écran en cours)
+  frSoon(400);
 }
 function frQueued(key) { return frLS.get(FR_OUT, []).some(x => x.key === key); }
 async function frSendOut() {
@@ -162,14 +207,21 @@ function frSoon(ms) { clearTimeout(frT); frT = setTimeout(frFlush, ms == null ? 
 async function frFlush() {
   if (FR.busy) { FR.again = true; return; }
   const st = frSet(), online = typeof navigator === "undefined" || navigator.onLine !== false;
-  if (st.frLeave && frAvail() && online) { try { await frCall("fr_leave"); frSetSave({ frLeave: false }); } catch (e) {} } // désactivé hors ligne : fini ici
+  if (st.frLeave) { // désactivé (peut-être hors ligne) : on finit de tout retirer du serveur avant toute autre chose, même après une réactivation
+    if (!frAvail() || !online) return;
+    try { for (const ph of st.frLeavePh || []) await frStorage("DELETE", ph).catch(() => {}); await frCall("fr_leave"); frSetSave({ frLeave: false, frLeavePh: [] }); }
+    catch (e) { return; }
+  }
   if (!frOn()) return;
   try { frAutoRecords(); } catch (e) {} // mes records vont dans MON profil tout de suite, même hors ligne
   if (!online) { if (FR.net) { FR.net = false; frPaint(); } return; }
   FR.busy = true;
   try {
     if (FR.me === undefined || !FR.me) FR.me = (await frCall("fr_me")) || null;
-    if (FR.me) { for (const p of frPending()) await frSendPost(p); await frSendOut(); }
+    if (FR.me) {
+      for (const p of frPending()) { try { await frSendPost(p); } catch (e) { if (frKeep(e)) throw e; frPostFail(p, e); } } // refusée (ex. trop longue) : marquée « pas envoyée », les autres partent
+      await frSendOut();
+    }
     await frRefresh(); FR.net = true; FR.err = "";
     if (typeof frAfterFlush === "function") await frAfterFlush(); // écran ouvert (commentaires, profil d'un ami) : à jour aussi
   } catch (e) { if (e && e.net) FR.net = false; else { FR.net = true; FR.err = frErr(e); } }
@@ -241,6 +293,17 @@ function frRecLabel(p) { try { return typeof recordLabel === "function" && REC_L
 function frRecordBuild(e) {
   const p = frRecPayload(e, frLoads()), v = frRecVal(p);
   return { title: p.name, summary: `${frRecLabel(p)}${v ? " · " + v : ""}`, payload: p };
+}
+// « Montrer mes charges » coupé au moment de l'envoi : on retire tous les kilos (charges, volume, 1RM, record d'avant)
+function frNoLoads(p) {
+  const P = clone(p.payload || {});
+  if (p.kind === "record") { delete P.w; delete P.e1rm; delete P.prev; const v = frRecVal(P); return { summary: `${frRecLabel(P)}${v ? " · " + v : ""}`, payload: P }; }
+  if (p.kind !== "workout") return { summary: p.summary, payload: p.payload };
+  P.loads = false; delete P.vol;
+  P.ex = (P.ex || []).map(e => { const o = Object.assign({}, e, { best: frSetOut(e.best || {}, false) }); delete o.one; delete o.e1; return o; });
+  P.recs = (P.recs || []).map(r => { const o = Object.assign({}, r); delete o.w; delete o.prev; return o; });
+  const sum = [typeof fmtDurH === "function" ? fmtDurH((P.dur || 0) * 60000) : `${P.dur || 0} min`, `${P.sets || 0} séries`, P.recs.length ? `${P.recs.length} 🏆` : ""].filter(Boolean).join(" · ");
+  return { summary: sum, payload: P };
 }
 function frWorkoutBuild(w) {
   if (!w || w.live) return null; const loads = frLoads(); let sets = 0, vol = 0; const grp = {};
@@ -352,7 +415,7 @@ async function frCompress(file) {
 }
 // image d'une publication : la mienne pas encore envoyée (sur l'appareil), sinon téléchargée (avec mon compte) et gardée en mémoire
 function frPhotoURL(path, id) {
-  if (id) { const d = frLS.get("muscu_fr_ph_" + id, null); if (d) return d; }
+  if (id) { const d = frPhLocal(id); if (d) return d; }
   if (!path) return ""; const c = FR.ph[path];
   if (c === undefined && frOn() && navigator.onLine) {
     FR.ph[path] = 1;

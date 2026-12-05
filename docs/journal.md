@@ -13,10 +13,11 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
   - Relancer (1 fois par jour) ; profil d'un ami ; Moi VS lui (1RM réel / estimé, sans machines) ; image story ; Réglages ; blocage et signalement.
 - **Serveur** : partie AMIS de `dev/schema.sql` réécrite. Elle est relançable, protégée par RLS, et ne passe que par des fonctions `fr_*`. Photos privées dans le bucket `fr-photos`. **Pas exécutée sur Supabase** : Vuthy le fera (`amis.md` §9). Notifications : pastille dans l'app ; `supabase/functions/fr-push` est préparée mais pas déployée.
 - **Tests** :
-  - `testamis_sql.mjs` 147/147 (le vrai SQL sur un Postgres jetable).
-  - `testamis.py` 78/78 : l'app contre le vrai SQL grâce au nouveau faux Supabase `dev/tools/fakesupa.mjs`. Aucune requête vers le vrai Supabase.
+  - `testamis_sql.mjs` 153/153 (le vrai SQL sur un Postgres jetable).
+  - `testamis.py` 88/88 : l'app contre le vrai SQL grâce au nouveau faux Supabase `dev/tools/fakesupa.mjs`. Aucune requête vers le vrai Supabase.
   - `testscenarios.py` 81/82 : nouvelle partie « Amis sans compte » OK. Le seul échec, « Copier hier », est déjà connu (Bugs connus).
-  - Captures 390 px : `dev/shots/amis/01` à `19`.
+  - Captures 390 px : `dev/shots/amis/01` à `21` (20-21 en sombre).
+- **Relecture indépendante** : 13 défauts trouvés (3 graves), 12 corrigés avec un test chacun. Les graves : une publication piégée d'un ami aurait pu exécuter du code ; une publication refusée bloquait tous les envois ; les photos en attente pouvaient remplir le stockage de l'app. Les 3 limites restantes sont dans `amis.md` §8.
 - **Pas fait (hors lot)** : classements, ligues, fil public, défis, groupes, @mention, vidéo, parrainage, messagerie.
 
 ## 04/12/2026 (nuit) — Publication : couleurs de Progrès remises, branche `sec/mobile`

@@ -323,3 +323,5 @@ label.sec.fr-phbtn{border-style:solid;background:var(--chip);margin-top:10px}
 .fr-swsub{display:block;margin-top:2px}
 .fr-pset{padding:14px 16px}
 .fr-mini{display:flex;align-items:center;gap:10px;margin:10px 0 0}.fr-mini .grow{min-width:0}
+/* Amis : pendant la feuille « Bravo ! », le message « Séance enregistrée » passe en haut pour ne pas cacher « Publier » */
+body:has(.fr-bravo) .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top))}
