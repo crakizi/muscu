@@ -835,13 +835,29 @@ html.in-phone body:has(#sheet .sheet-bg) .restbar{top:56px;bottom:auto}
 .pastl{display:grid;gap:8px;margin-top:6px}
 .pastl button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:48px}
 .pastnx{flex:none;opacity:.85}
+/* ⓘ et sa bulle d'aide (05/12) : composant partagé infoHeadHTML / infoBtnHTML / infoPanelHTML (ui.js) — titre à gauche, ⓘ gris discret en haut
+   à droite, zone tactile 44 × 44 px (le cercle visible reste petit). Ouvert, l'explication s'affiche dans une petite bulle flottante (05/12 soir,
+   Vuthy : « une petite bulle … juste au-dessus », façon popover iOS) : position fixe calculée par infoShow (ui.js), juste au-dessus du ⓘ (ou en
+   dessous, classe .below), pointe vers le ⓘ (::after, --ax), coins arrondis, ombre légère, devant la barre d'onglets (20) et sous les feuilles (50).
+   Fond = la carte à peine teintée de l'accent du thème (surélevé en sombre), texte --txt : juste en clair et en sombre. Contrastes : testepure.py */
+.infohead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.infohead h2{margin:0;min-width:0}
+button.infobtn{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:-10px -12px -10px 0;padding:0;background:transparent;border:0;border-radius:12px;box-shadow:none;color:var(--mut);font-size:19px;font-weight:400;line-height:1}
+button.infobtn[aria-expanded="true"]{color:var(--txt)}
+.infopop{--pop:color-mix(in srgb,var(--acc) 5%,var(--card));--pop-line:color-mix(in srgb,var(--acc) 14%,var(--line));position:fixed;z-index:45;box-sizing:border-box;margin:0;padding:10px 12px;border:1px solid var(--pop-line);border-radius:14px;background:var(--pop);color:var(--txt);box-shadow:0 10px 30px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);font-size:13px;font-weight:400;line-height:1.45;text-align:left;overflow-wrap:anywhere}
+html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A));box-shadow:0 12px 32px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.35)}
+.infopop p{margin:0 0 6px}.infopop p:last-child{margin:0}
+.infopop::after{content:"";position:absolute;left:calc(var(--ax,50%) - 7px);bottom:-7px;width:12px;height:12px;background:var(--pop);border:solid var(--pop-line);border-width:0 1px 1px 0;border-bottom-right-radius:3px;transform:rotate(45deg)}
+.infopop.below::after{bottom:auto;top:-7px;border-width:1px 0 0 1px;border-radius:3px 0 0 0}
+@media (prefers-reduced-motion:no-preference){.infopop:not([hidden]){animation:infopop-in .14s ease-out}}
+@keyframes infopop-in{from{opacity:0}to{opacity:1}}
 
 #app{padding-top:calc(12px + env(safe-area-inset-top))}</style>
 <script src="vendor/chart.umd.min.js"></script><script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script>
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1796485737";
+const BUILD_VERSION = "1796496500";
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -3805,8 +3821,8 @@ function viewWorkout() {
   // toutes les séances sont dans Progrès → Séances, rangées par mois, sans limite.
   const P = program();
   // bloc 2 (01/12) : le programme actif propose la prochaine séance dans l'ordre, « Changer de séance » dessous (progs.js)
-  if (typeof progSeanceHTML === "function") return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${progSeanceHTML()}${deloadCardHTML()}${recoveryCardHTML()}`;
-  return `${statusBanner()}<h1>Séance</h1>${toggle}${deloadCardHTML()}${recoveryCardHTML()}
+  if (typeof progSeanceHTML === "function") return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${progSeanceHTML()}${deloadCardHTML()}`; // carte « Récupération des muscles » retirée de l'affichage le 05/12 (Vuthy : « je ne veux pas voir le corps en 3D » pour l'instant) ; son code reste (recoveryCardHTML, recipes.js)
+  return `${statusBanner()}<h1>Séance</h1>${toggle}${deloadCardHTML()}
     <div class="card"><h2>Démarrer</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(P).map(n => `<button data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
     <p class="xs mut">Ton programme est préchargé. Pendant la séance, 🚫 remplace un exercice que tu ne veux pas faire.</p>
     <button class="sec" style="width:100%;margin-top:6px" data-act="genOpen">✨ Créer un programme pour ma salle</button></div>`;
@@ -3945,6 +3961,48 @@ function histSheet(id) {
       ${w.notes ? `<div class="reco">${esc(w.notes)}</div>` : ""}
       <button class="danger" data-act="delW" data-v="${id}">Supprimer cette séance</button>`;
   };
+}
+
+// ---------- ⓘ : bulle d'aide (05/12, demande de Vuthy : épurer les cartes) — composant partagé, à réutiliser sur toute carte ----------
+// infoHeadHTML(titre, clé, explication) = titre de la carte + petit ⓘ gris discret en haut à droite. Un tap ouvre l'explication dans une petite
+// bulle flottante accrochée au ⓘ, avec une pointe vers lui (05/12 soir, Vuthy : « une petite bulle … juste au-dessus », façon popover iOS) :
+// juste au-dessus du ⓘ, ou en dessous s'il n'y a pas la place en haut ; elle passe par-dessus l'écran et ne pousse rien. Une seule ouverte à la fois.
+// Elle se ferme par un 2e tap sur le ⓘ, un tap ailleurs, Échap (le focus revient sur le ⓘ), le défilement, un changement de taille de l'écran,
+// ou quand l'écran se redessine (changement d'onglet…). Action infoTog (actions.js) ; styles .infohead, .infobtn, .infopop (theme.css).
+// Accessible : vrai bouton (clavier), aria-expanded, aria-controls vers la bulle (placée juste après le titre : lue juste après le ⓘ),
+// nom lu « <titre> : explications », zone tactile 44 × 44 px.
+function infoBtnHTML(k, what) { return `<button type="button" class="infobtn" data-act="infoTog" data-v="${esc(k)}" aria-expanded="false" aria-controls="info-${esc(k)}" aria-label="${esc(what)} : explications" title="Explications"><span aria-hidden="true">ⓘ</span></button>`; }
+function infoPanelHTML(k, html) { return `<div class="infopop" id="info-${esc(k)}" hidden>${html}</div>`; }
+function infoHeadHTML(title, k, html) { return `<div class="infohead"><h2>${esc(title)}</h2>${infoBtnHTML(k, title)}</div>${infoPanelHTML(k, html)}`; }
+let infoCur = null; // la bulle ouverte : { btn, pop } (une seule à la fois)
+function infoHide(focus) {
+  const c = infoCur; infoCur = null; if (!c) return;
+  c.pop.hidden = true; c.btn.setAttribute("aria-expanded", "false");
+  if (focus && c.btn.isConnected) c.btn.focus();
+}
+function infoShow(btn) {
+  const pop = document.getElementById(btn.getAttribute("aria-controls")); if (!pop) return;
+  infoHide(); infoCur = { btn, pop };
+  btn.setAttribute("aria-expanded", "true"); pop.hidden = false;
+  const de = document.documentElement, W = de.clientWidth, H = de.clientHeight, m = 8;
+  const top0 = m + (de.classList.contains("in-phone") ? 51 : 0); // format téléphone : sous l'îlot
+  const w = Math.min(280, W - 2 * m); pop.style.width = w + "px";
+  const r = btn.getBoundingClientRect(), h = pop.offsetHeight, cx = r.left + r.width / 2;
+  const left = Math.max(m, Math.min(cx - w / 2, W - m - w));
+  const below = r.top - h < top0; // pas la place au-dessus → en dessous
+  pop.classList.toggle("below", below);
+  pop.style.left = left + "px";
+  pop.style.top = Math.max(top0, Math.min(below ? r.bottom : r.top - h, H - m - h)) + "px";
+  pop.style.setProperty("--ax", Math.round(Math.max(16, Math.min(cx - left, w - 16))) + "px"); // la pointe vise le ⓘ
+}
+function infoToggle(btn) { if (infoCur && infoCur.btn === btn) infoHide(); else infoShow(btn); }
+if (typeof document !== "undefined") {
+  const outside = e => infoCur && !(e.target && e.target.closest && e.target.closest(".infobtn, .infopop"));
+  document.addEventListener("pointerdown", e => { if (outside(e)) infoHide(); }, true); // tap ailleurs
+  document.addEventListener("focusin", e => { if (outside(e)) infoHide(); }); // clavier : Tab vers autre chose
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && infoCur) { e.preventDefault(); infoHide(true); } });
+  addEventListener("scroll", e => { if (outside(e)) infoHide(); }, true); // défilement de la page (pas celui de la bulle elle-même)
+  addEventListener("resize", () => infoHide());
 }
 
 // ===================== PROGRÈS =====================
@@ -6149,11 +6207,12 @@ function photosCardHTML() {
       <div style="position:absolute;top:0;bottom:0;left:${S.phSplit ?? 50}%;width:2px;background:#fff" id="phLine"></div>
       <span class="tag" style="position:absolute;left:8px;top:8px">${fmtDay(A.date)} · ${A.w || "?"} kg</span><span class="tag" style="position:absolute;right:8px;top:8px">${fmtDay(B.date)} · ${B.w || "?"} kg</span></div>
       <input type="range" min="0" max="100" value="${S.phSplit ?? 50}" data-input="phSplit" style="width:100%;margin-top:6px">` : "";
-  return `<div class="card"><h2>Photos de physique</h2><p class="xs mut">Restent uniquement sur cet appareil (jamais envoyées ni synchronisées). Astuce : même lumière, même endroit, le matin à jeun.</p>
+  // 05/12 (Vuthy) : les explications passent dans le ⓘ (infoHeadHTML, ui.js)
+  const info = `<p>Restent uniquement sur cet appareil (jamais envoyées ni synchronisées). Astuce : même lumière, même endroit, le matin à jeun.</p>${list.length ? `<p>Touche une photo pour choisir « avant » (orange) puis « après » (bleu).</p>` : ""}`;
+  return `<div class="card">${infoHeadHTML("Photos de physique", "photos", info)}
     <div class="chips">${PH_VIEWS.map(([k, l]) => `<button class="chip ${v === k ? "on" : ""}" data-act="phView" data-v="${k}">${l}</button>`).join("")}</div>
     <label class="btn" style="display:block;text-align:center;margin-top:8px">📸 Ajouter une photo (${PH_VIEWS.find(x => x[0] === v)[1]})<input type="file" accept="image/*" capture="user" data-file="physique" hidden></label>
-    ${list.length ? `<div style="display:flex;gap:6px;overflow-x:auto;margin-top:8px">${list.map(p => `<div style="flex:none;width:72px;text-align:center"><img src="${phURL(p)}" data-act="phPick" data-v="${p.id}" style="width:72px;height:96px;object-fit:cover;border-radius:10px;border:3px solid ${p === A ? "#f59e0b" : p === B ? "#2563eb" : "transparent"}"><div class="xs mut">${fmtDay(p.date)}</div><button class="danger small" data-act="phDel" data-v="${p.id}" style="padding:2px 6px">✕</button></div>`).join("")}</div>
-      <p class="xs mut">Touche une photo pour choisir « avant » (orange) puis « après » (bleu).</p>` : `<p class="sm mut">Aucune photo pour l'instant.</p>`}${cmp}</div>`;
+    ${list.length ? `<div style="display:flex;gap:6px;overflow-x:auto;margin-top:8px">${list.map(p => `<div style="flex:none;width:72px;text-align:center"><img src="${phURL(p)}" data-act="phPick" data-v="${p.id}" style="width:72px;height:96px;object-fit:cover;border-radius:10px;border:3px solid ${p === A ? "#f59e0b" : p === B ? "#2563eb" : "transparent"}"><div class="xs mut">${fmtDay(p.date)}</div><button class="danger small" data-act="phDel" data-v="${p.id}" style="padding:2px 6px">✕</button></div>`).join("")}</div>` : `<p class="sm mut">Aucune photo pour l'instant.</p>`}${cmp}</div>`;
 }
 const PH_ACT = {
   phView: el => { S.phView = el.dataset.v; S.phA = S.phB = null; render(); },
@@ -6270,10 +6329,11 @@ function bilanCmpSheet() {
 function bilanCardHTML() {
   const all = bilans(); const last = all[all.length - 1];
   if (!PH.loaded && window.indexedDB) { PH.loaded = true; phLoad().then(() => { if (S.tab === "progress") render(); }).catch(() => {}); }
-  return `<div class="card"><div class="row between"><h2 style="margin:0">Bilan de la semaine</h2>${last ? `<span class="xs mut">dernier : ${agoText(daysBetween(last.date, todayKey()))}</span>` : ""}</div>
-    <p class="xs mut">Une fois par semaine, le même jour, le matin à jeun : photos des poses, poids, petit ressenti. Mensurations si tu veux.</p>
+  // 05/12 (Vuthy) : visibles = titre, « Faire mon bilan » et les vignettes ; les explications et le dernier bilan sont dans le ⓘ (infoHeadHTML, ui.js)
+  const info = `<p>Une fois par semaine, le même jour, le matin à jeun : photos des poses, poids, petit ressenti. Mensurations si tu veux.</p>${all.length ? `<p>Touche un bilan pour le comparer.</p>` : ""}${last ? `<p>Dernier bilan : ${agoText(daysBetween(last.date, todayKey()))}.</p>` : ""}`;
+  return `<div class="card">${infoHeadHTML("Bilan de la semaine", "bilan", info)}
     <button style="width:100%" data-act="blOpen">${last && last.date === todayKey() ? "Compléter le bilan d'aujourd'hui" : "📸 Faire mon bilan"}</button>
-    ${all.length ? `<div style="display:flex;gap:8px;overflow-x:auto;margin-top:10px">${all.slice().reverse().map(b => { const ph = photoOf(b, "face") || POSES.map(p => photoOf(b, p.k)).find(Boolean); return `<div data-act="blCmp" data-v="${b.id}" style="flex:none;width:74px;text-align:center;cursor:pointer">${ph ? `<img src="${phURL(ph)}" style="width:74px;height:98px;object-fit:cover;border-radius:10px">` : `<div style="width:74px;height:98px;border-radius:10px;background:var(--chip);display:grid;place-items:center">${poseSVG("face")}</div>`}<div class="xs">${fmtDay(b.date).replace(/^\w+ /, "")}</div><div class="xs mut">${b.weight ? b.weight + " kg" : ""}</div></div>`; }).join("")}</div><p class="xs mut">Touche un bilan pour le comparer.</p>` : ""}</div>`;
+    ${all.length ? `<div style="display:flex;gap:8px;overflow-x:auto;margin-top:10px">${all.slice().reverse().map(b => { const ph = photoOf(b, "face") || POSES.map(p => photoOf(b, p.k)).find(Boolean); return `<div data-act="blCmp" data-v="${b.id}" style="flex:none;width:74px;text-align:center;cursor:pointer">${ph ? `<img src="${phURL(ph)}" style="width:74px;height:98px;object-fit:cover;border-radius:10px">` : `<div style="width:74px;height:98px;border-radius:10px;background:var(--chip);display:grid;place-items:center">${poseSVG("face")}</div>`}<div class="xs">${fmtDay(b.date).replace(/^\w+ /, "")}</div><div class="xs mut">${b.weight ? b.weight + " kg" : ""}</div></div>`; }).join("")}</div>` : ""}</div>`;
 }
 function blReadForm() {
   document.querySelectorAll("[data-bl]").forEach(i => { const k = i.dataset.bl, v = i.value.trim();
@@ -6608,6 +6668,7 @@ const ACT = {
     if (el.dataset.mode === "swap") { const i = +el.dataset.i; updW(w => { const e = w.ex[i]; if (e.id !== id) { e.from = e.from || e.id; e.id = id; } }); delete S.draft[i]; } else { if (addExToLive(id) == null) return; toast("Ajouté : " + getEx(liveWorkout().ex.at(-1).id).name); } S.exItems = null; closeSheet(); },
   createEx: () => { const name = $("#newExName")?.value.trim(); if (!name) return; const r = saveCustomEx({ name, prim: [$("#newExMuscle").value] });
     if (r.error) { toast(r.error); return; } if (liveWorkout()) addExToLive(r.id); S.exItems = null; closeSheet(); },
+  infoTog: el => infoToggle(el), // ⓘ : ouvre ou ferme sa bulle d'aide (ui.js, 05/12 soir)
   finishW: () => { const id0 = (liveWorkout() || {})._id; /* le message donne les kcal de CETTE séance (séance passée notée après une plus récente, 05/12) */ S.chrono = null; clearInterval(window._chr); const nEl = $("#wNotes"), notes = nEl ? nEl.value : (liveWorkout()?.notes || ""); /* note : menu ⋯ (bloc 2) */ updW(w => { w.live = false; w.end = Date.now(); w.notes = notes; w.ex = w.ex.filter(e => (e.sets || []).length); w.ex.forEach(e => { delete e.hidden; }); }); /* retirés avec séries (livraison 4) : enregistrés normalement */ clearInterval(window._wt); S.draft = {}; restStop(); const lw = workouts().find(x => !x.live && x.end && (!id0 || x._id === id0)); toast("Séance enregistrée 💪" + (lw ? ` · ≈ ${r0(workoutKcal(lw))} kcal` : "")); },
   cancelW: () => openSheet(() => `<h2>Abandonner la séance ?</h2><p class="sm mut">Les séries notées seront supprimées.</p><div class="row"><button class="sec grow" data-act="closeSheet">Non</button><button class="grow" style="background:var(--red)" data-act="cancelWok">Oui, supprimer</button></div>`),
   cancelWok: () => { S.chrono = null; clearInterval(window._chr); restStop(); clearInterval(window._wt); /* la pilule de repos s'arrête aussi (03/12) */ const w = liveWorkout(); if (w) Store.del(w._id); S.draft = {}; closeSheet(); },
