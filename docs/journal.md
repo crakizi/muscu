@@ -3,6 +3,7 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 ## 05/12/2026 (soir) — Muscu : épurer Progrès › Corps et l'onglet Séance (prêt à fusionner, pas publié)
+- **Mise à jour** (commit `ce1306d`) : à la demande de Vuthy (« met le dans une petite fiche en mode case »), l'explication du ⓘ s'ouvre maintenant dans une petite case encadrée (fond légèrement teinté du thème, fin trait, coins arrondis), pour tous les ⓘ (`.infopanel`). Contenu inchangé (le dernier bilan reste dedans). Les 3 options « case Dernier bilan » montrées avant sont abandonnées (malentendu), rien n'en a été commité. `testepure` 47/47 ; `testdesign2` 3340 (0 sous le seuil), `testcouleurs` 38, `testprogres` 55.
 - **Demande de Vuthy** (transmise par la Coordination, décision prise) : moins de texte gris visible ; les explications vont dans un petit ⓘ ; plus de corps 3D dans Séance pour l'instant.
 - **Fait** (branche `claude/muscu-7e5b82`, commit `6042ca3`) :
   - composant partagé ⓘ repliable (`infoHeadHTML`, `ui.js` ; mode d'emploi `docs/design-system.md` § 8) ;
