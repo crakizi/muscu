@@ -275,7 +275,11 @@ function homeRecsHTML(R) {
   const head = `<div class="hsech hrecsec"><h2 class="hsect">Records de la semaine</h2>${R.all ? `<button class="hlink" data-act="homeRecs">Tout voir ›</button>` : ""}</div>`;
   if (!R.list.length) return `${head}<p class="hrecs0">Pas encore de record cette semaine : ta prochaine séance peut en apporter un.</p>`;
   return head + `<div class="hrecs">${R.list.map(r => { const d = parseKey(r.k), when = `${JOUR_C[d.getDay()]} ${d.getDate()}`, sub = [r.label, when, r.before ? `avant : ${r.before}` : ""].filter(Boolean).join(" · ");
-    return `<div class="hrw" data-act="pgEx" data-v="${esc(r.exId)}" role="button" tabindex="0" aria-label="${esc(`${r.name} : ${r.setTxt}, ${sub}`)}"><span class="hrec-i" aria-hidden="true">🏆</span><span class="hrec-t"><b>${esc(r.name)}</b><span>${esc(sub)}</span></span><span class="hrec-v">${esc(r.setTxt)}</span></div>`; }).join("")}</div>`;
+    // photo de l'exercice avec un petit 🏆 dans son coin (choix de Vuthy, 05/12) ; la 1re lettre dessous se voit si la photo manque ou ne charge pas
+    let img = null; try { img = typeof exImgOf === "function" && typeof exThumb === "function" ? exImgOf(r.exId) : null; } catch (e) {}
+    const pic = `<span class="hrec-ph" aria-hidden="true"><b>${esc((r.name || "?").charAt(0).toUpperCase())}</b>${img ? `<img src="${esc(exThumb(img))}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="hrec-bd">🏆</span></span>`;
+    const subH = [r.label, when, r.before ? `avant : ${r.before}` : ""].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(" · "); // chaque morceau d'un bloc
+    return `<div class="hrw" data-act="pgEx" data-v="${esc(r.exId)}" role="button" tabindex="0" aria-label="${esc(`${r.name} : ${r.setTxt}, ${sub}`)}">${pic}<span class="hrec-t"><b>${esc(r.name)}</b><span>${subH}</span></span><span class="hrec-v">${esc(r.setTxt)}</span></div>`; }).join("")}</div>`;
 }
 function homeComHTML(L) {
   if (!L.length) return `<h2 class="hsect">Communauté</h2><div class="hcom hcom0"><span>Ajoute des amis pour voir leurs séances</span><button class="sec" data-act="amisOpen">Ajouter</button></div>`;

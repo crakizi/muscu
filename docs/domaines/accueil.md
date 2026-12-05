@@ -4,7 +4,7 @@ Fiche tenue par la session Accueil (créée le 04/12/2026). À mettre à jour à
 
 ## 1. Rôle et périmètre
 - L'écran **Accueil « Aujourd'hui »** (onglet Accueil) : ce qu'on voit en ouvrant l'app.
-- Fichiers : `dev/src/accueil.js` (données `home*` et écran `homeHTML`, actions `homeDay`, `homeSkip`, `homeUndo`, `homeRecs`, `homeCheer`), la partie Accueil de `dev/src/theme.css` (section « Bloc 2 · livraison A » : jetons `--home-*`, classes `.hweek`, `.hday`, `.hleg`, `.hsea`, `.hmiss`, `.hwk`, `.hrecs`, `.hrw`, `.hcom`, `.hfr`, `.hexp`), tests `dev/testaccueilc.py` (C revue) et `dev/testaccueil.py` (bloc 2).
+- Fichiers : `dev/src/accueil.js` (données `home*` et écran `homeHTML`, actions `homeDay`, `homeSkip`, `homeUndo`, `homeRecs`, `homeCheer`), la partie Accueil de `dev/src/theme.css` (section « Bloc 2 · livraison A » : jetons `--home-*`, classes `.hweek`, `.hday`, `.hleg`, `.hsea`, `.hmiss`, `.hwk`, `.hrecs`, `.hrw`, `.hrec-ph` (photo), `.hrec-bd` (médaille), `.hcom`, `.hfr`, `.hexp`), tests `dev/testaccueilc.py` (C revue) et `dev/testaccueil.py` (bloc 2).
 - Pas à l'Accueil : la barre du bas `navTabsHTML` et le personnage animé (Design) ; `progs.js` (Muscu) ; `nutri2.js` (Nutrition) ; `ui.js`.
 
 ## 2. L'écran (maquette « ★ C revue · accueil complet », validée par Vuthy le 04/12)
@@ -15,7 +15,7 @@ De haut en bas :
 4. **« N aliments à finir vite »** (seulement s'il y en a), juste sous les calories.
 5. **Séance du jour** (carte pastel Muscu) : petit titre, le nom en gros, « 6 exercices · ~55 min », Commencer / Reprendre. **Séance ratée** : une ligne « Séance de mercredi pas faite » avec « La faire maintenant » et « Passer » (à la place de Commencer) ; « Passer » montre « Haut passée · Annuler » pendant 5 s.
 6. **Ta semaine** : 3 cases toujours là — Séances « 2 / 3 » (faites / prévues), Records « 1 battu », Poids moy. « 80,2 » et l'écart avec la semaine d'avant (« −0,4 kg », en gris).
-7. **Records de la semaine** : 3 lignes au plus, la vraie série en grand (« 105 kg × 5 »), dessous « charge max · lun. 30 · avant : 100 kg » ; « Tout voir › » → écran Records ; sans record : « Pas encore de record cette semaine : ta prochaine séance peut en apporter un. »
+7. **Records de la semaine** : 3 lignes au plus, chacune avec la **photo de l'exercice et un petit 🏆 dans son coin** (« médaille », choix de Vuthy du 05/12 ; sans photo : la 1re lettre du nom dans un carré rose), la vraie série en grand (« 105 kg × 5 »), dessous « charge max · lun. 30 · avant : 100 kg » ; « Tout voir › » → écran Records ; sans record : « Pas encore de record cette semaine : ta prochaine séance peut en apporter un. »
 8. **Communauté** : sans amis, « Ajoute des amis pour voir leurs séances » + « Ajouter » ; avec amis (quand Amis sera actif), 3 partages au plus, 👏 seulement si Amis fournit `frCheer`.
 9. **Explorer l'app** : Classements, Quêtes, Rangs, Nouveaux programmes, chacun « bientôt » (rien de cliquable).
 
@@ -42,7 +42,7 @@ Idées : la semaine en pastilles (Hevy, Liftin'), les records de la semaine (Lif
 ## 6. Choix à valider par Vuthy
 **Tranché le 05/12** : une séance faite un autre jour rattrape un jour prévu (« mardi au lieu de mercredi » : mercredi n'est pas raté).
 
-Encore à valider : pastille grise du jour raté pâle (≈ 1,3:1 sur la carte, teinte de la maquette ; la spec demandait ≥ 3:1 pour les pastilles : l'état est porté par le chiffre barré et le nom lu par VoiceOver) ; Coach et Profil gardés en icônes ; cardio = pastille bleu ardoise comme le sport ; jour prévu = semaine type du profil, sinon devinée ; ligne « pas faite » = le jour raté le plus récent des 6 derniers jours, pas en jours fixes ; « Annuler » 5 s ; une ligne par record ; écart de poids en gris ; pas de série de régularité ; aucun raté avant la 1re séance ; « Ta semaine » toujours affichée (même à 0).
+Encore à valider : exercice sans photo dans « Records de la semaine » = la 1re lettre de son nom dans un carré rose, avec la médaille (choix prudent du 05/12) ; pastille grise du jour raté pâle (≈ 1,3:1 sur la carte, teinte de la maquette ; la spec demandait ≥ 3:1 pour les pastilles : l'état est porté par le chiffre barré et le nom lu par VoiceOver) ; Coach et Profil gardés en icônes ; cardio = pastille bleu ardoise comme le sport ; jour prévu = semaine type du profil, sinon devinée ; ligne « pas faite » = le jour raté le plus récent des 6 derniers jours, pas en jours fixes ; « Annuler » 5 s ; une ligne par record ; écart de poids en gris ; pas de série de régularité ; aucun raté avant la 1re séance ; « Ta semaine » toujours affichée (même à 0).
 
 ## 7. Limites connues
 - Pastille grise du jour raté peu contrastée avec la carte (teinte de la maquette) : l'état est donné par le chiffre barré et le nom lu par VoiceOver.

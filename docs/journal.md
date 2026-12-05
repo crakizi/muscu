@@ -2,6 +2,10 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 05/12/2026 — Accueil : la photo de l'exercice dans « Records de la semaine » (branche `claude/accueil-b08481`, pas publié)
+- **Demande de Vuthy** : « à la place du trophée […] je veux que l'image, ça soit l'exercice en question » ; 3 propositions en vraies captures (`.private/propositions/2026-12-05-accueil-records-trophee*.png`) ; **choix : la 3, « médaille »**.
+- **Fait** : chaque ligne montre la vignette de l'exercice (la même que dans la séance, `exthumbs/`) avec un petit rond 🏆 dans son coin (idée Hevy, Strava : un badge sur le record) ; sans photo, la 1re lettre du nom dans un carré rose ; « avant : 100 kg » ne se coupe plus en fin de ligne. Remplacé : le rond rose avec 🏆 seul.
+
 ## 04/12/2026 (soir) — Accueil « C revue » (branche `claude/accueil-b08481`, pas publié)
 - **Demande de Vuthy** (maquette « ★ C revue · accueil complet » validée, « Oui, vas-y ») : refaire l'Accueil selon la maquette et gérer simplement la séance ratée ; garder « aliments à finir vite » (« Je la garde »).
 - **Fait** (`dev/src/accueil.js`, partie Accueil de `dev/src/theme.css`) : de haut en bas, en-tête (date, Coach, Profil) ; **semaine** lundi → dimanche (rose = séance faite, bleu ardoise = sport ou cardio, gris barré = séance ratée, colonne foncée « AUJ. ») ; carte des calories inchangée ; « à finir vite » juste dessous ; **séance du jour** en carte Muscu, avec la ligne « Séance de mercredi pas faite » (« La faire maintenant » / « Passer », puis « Annuler » 5 s) ; **Ta semaine** (Séances 2 / 3, Records, Poids moy. et écart) ; **Records de la semaine** (3 lignes, « avant : … ») ; **Communauté** ; **Explorer l'app** (4 lignes « bientôt »).

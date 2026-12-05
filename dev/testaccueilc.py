@@ -234,6 +234,17 @@ async def main():
       # records de la semaine
       await home()
       check("records : 1 ligne, « avant : 100 kg », la série « 105 kg × 5 »", await pg.locator(".hrecs .hrw").count() == 1 and "avant : 100 kg" in await txt(".hrw") and "105 kg × 5" in await txt(".hrw"), await txt(".hrecs"))
+      # médaille (choix de Vuthy, 05/12) : la photo de l'exercice, un petit 🏆 dans son coin ; plus de rond 🏆 à la place de la photo
+      RH = "(() => { const h = homeRecsHTML(homeWeekRecords()); return [h.includes('class=\"hrec-ph\"'), h.includes(exThumb(exImgOf('bench_press')))]; })()"
+      check("records : la photo de l'exercice (vignette du catalogue)", await J(RH) == [True, True], await J(RH))
+      check("records : un petit trophée sur la photo de chaque ligne", await pg.locator(".hrw .hrec-ph .hrec-bd").count() == 1 and "🏆" in await txt(".hrw .hrec-bd"), await J("document.querySelector('.hrw') && document.querySelector('.hrw').innerHTML"))
+      check("records : plus de rond 🏆 à la place de la photo", await pg.locator(".hrec-i").count() == 0)
+      L0 = await J("(() => { const b = document.querySelector('.hrw .hrec-ph b'); return b ? [b.textContent, getEx('bench_press').name.charAt(0).toUpperCase()] : null; })()")
+      check("records : sous la photo, la 1re lettre de l'exercice (visible si la photo manque)", isinstance(L0, list) and L0[0] == L0[1], L0)
+      UNK = "(() => { const h = homeRecsHTML({ total: 1, all: 1, list: [{ exId: 'zz_perso_test', name: 'mon exo', type: 'charge', label: 'charge max', k: todayKey(), setTxt: '10 kg × 5', before: '' }] }); return [h.includes('<img'), h.includes('>M</b>'), h.includes('hrec-bd')]; })()"
+      check("records : exercice sans photo → la lettre « M », pas d'image, toujours la médaille", await J(UNK) == [False, True, True], await J(UNK))
+      NW = "(() => { const e = [...document.querySelectorAll('.hrw .hrec-t span span')].find(x => x.textContent.startsWith('avant')); return e ? [e.textContent, getComputedStyle(e).whiteSpace] : null; })()"
+      check("records : « avant : 100 kg » d'un seul morceau (pas coupé en fin de ligne)", await J(NW) == ["avant : 100 kg", "nowrap"], await J(NW))
       await click(".hrw"); check("records : toucher une ligne → la fiche de l'exercice", await J("[!!S.sheet, S.bodyEx]") == [True, "bench_press"], await J("[!!S.sheet, S.bodyEx]"))
       await home(); await click(".hrecsec [data-act=homeRecs]"); check("records : « Tout voir › » → écran Records", await J("[S.tab, S.progSub]") == ["progress", "records"])
       # Communauté et Explorer l'app (sans amis)
