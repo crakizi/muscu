@@ -17,7 +17,7 @@ Endroit (choix de Vuthy : A) : dans le « Bilan de la semaine » (carte du lundi
 ## Règles (validées avec le choix d'endroit)
 1. **Données** : les 14 derniers jours finis (hier en arrière). Seuls les jours **avec des pas notés** comptent (même règle que l'Accueil : `actSource(k).hasSteps` quand `activite.js` est là, sinon `day(k).steps` noté). Il en faut **au moins 7**. Moyenne = sur ces jours-là seulement. Un jour lu par Santé **avant 20 h** ce jour-là (ou sans heure de lecture) ne compte pas : le pont iPhone n'écrit que les pas « jusqu'ici » (_ajout après la relecture, choix de Claude_).
 2. **Repères** (pas par jour) : moins de 7 500 → Peu actif ; 7 500 à 9 999 → Modéré ; 10 000 à 12 499 → Actif ; 12 500 et plus → Très actif.
-3. **Muscu** : 3 séances terminées ou plus par semaine en moyenne sur ces 14 jours → le niveau proposé monte d'un cran (au plus Très actif) ; une fois là, le cran **reste tant qu'il y a au moins 2 séances par semaine** (pas de va-et-vient entre 2 quinzaines ; _ajout après la relecture_).
+3. **Muscu** : **ne compte pas, les pas seuls** (choix de Vuthy le 05/12, « Non, les pas seuls » : le niveau « Modéré (étudiant + muscu) » compte déjà la muscu, un cran en plus la comptait deux fois). _Avant : un cran de plus dès 3 séances par semaine, retiré._
 4. **Marge** : on ne propose que si la moyenne dépasse d'au moins **500 pas** la limite du niveau actuel (pas de va-et-vient d'une semaine à l'autre).
 5. **Deux sens** : plus de calories ou moins.
 6. **Seulement pendant le calcul de départ** : pas de valeur manuelle (`manualKcal`) et dépense réelle pas encore mesurée (`adaptiveTDEE().ok` faux). Après, changer de niveau ne change presque rien : pas de proposition.
@@ -26,7 +26,7 @@ Endroit (choix de Vuthy : A) : dans le « Bilan de la semaine » (carte du lundi
 
 ## Écran
 Dans la carte « Bilan de la semaine », sous la ligne « Objectif », un encadré :
-- « Tes pas : **11 500 par jour** (7 j notés). Plutôt « Actif » que « Modéré ». » ; dès qu'il y a des séances : « Tes pas : **8 500 par jour** (9 j notés) et 3 séances par semaine. Plutôt … » (_après la relecture : la phrase dit les séances dès qu'il y en a, pour qu'on voie pourquoi le niveau change ; « 1 séance » au singulier_). Moyenne affichée arrondie **vers le bas** à la centaine (jamais « 10 000 par jour » pour proposer « Modéré »).
+- « Tes pas : **11 500 par jour** (7 j notés). Plutôt « Actif » que « Modéré ». » (les séances ne sont plus dites : elles ne comptent pas). Moyenne affichée arrondie **vers le bas** à la centaine (jamais « 10 000 par jour » pour proposer « Modéré »).
 - « +250 kcal par jour » (ou « −250 kcal par jour ») = métabolisme × écart de niveau × (1 + objectif), arrondi à 10.
 - Boutons « Passer à Actif » et « Non ».
 La carte s'affiche aussi quand la semaine passée n'a ni pesée ni repas, si une proposition existe. Le ✕ de la carte la ferme pour la semaine (comme aujourd'hui).
@@ -37,7 +37,7 @@ La carte s'affiche aussi quand la semaine passée n'a ni pesée ni repas, si une
 - Le Profil : la liste « Activité hors muscu » ne change pas.
 
 ## Relecture indépendante (05/12)
-Corrigé : jour Santé lu le matin, va-et-vient du cran de la muscu, arrondi de la moyenne, tests qui recopiaient la formule (remplacés par l'écart réel de `targets()`). Laissé : le message de confirmation dit l'objectif moyen de la semaine (comme la ligne « Objectif » du bilan), pas celui du jour (anneau) ; « Modéré (étudiant + muscu) » contient déjà la muscu, et le cran de la muscu peut la compter deux fois : à surveiller avec Vuthy.
+Corrigé : jour Santé lu le matin, va-et-vient du cran de la muscu (puis cran retiré par Vuthy), arrondi de la moyenne, tests qui recopiaient la formule (remplacés par l'écart réel de `targets()`). Laissé : le message de confirmation dit l'objectif moyen de la semaine (comme la ligne « Objectif » du bilan), pas celui du jour (anneau). Question posée à Vuthy sur le double compte de la muscu : « Non, les pas seuls » (règle 3).
 
 ## Laissé au constructeur
 Noms des fonctions et de la donnée « Non » (synchronisée comme le reste), arrondi de la moyenne affichée (à la centaine).

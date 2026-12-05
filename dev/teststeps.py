@@ -63,14 +63,13 @@ async def main():
       await A("T_.reset({ activity: 1.7 }); T_.steps(7, 9700)")
       check("7 jours à 9 700, Actif → rien (marge de 500 pas vers le bas)", await S() is None, await S())
 
-      # ===== 2. cran de la muscu =====
+      # ===== 2. la muscu ne compte pas : les pas seuls (choix de Vuthy, 05/12 : « Modéré (étudiant + muscu) » la compte déjà) =====
       await A("T_.reset(); T_.steps(7, 8500); for (let i = 1; i <= 6; i++) T_.gym(addDays(todayKey(), -i * 2))")
+      check("Modéré, 8 500 pas + 3 séances par semaine → rien (les pas seuls)", await S() is None, await S())
+      await A("T_.reset({ activity: 1.7 }); T_.steps(7, 9000); for (let i = 1; i <= 8; i++) T_.gym(addDays(todayKey(), -i))")
       s = await S()
-      check("8 500 pas + 6 séances en 14 jours (3 par semaine) → Actif", s is not None and s["to"] == 1.7 and s["sess"] == 3, s)
-      await A("T_.reset(); T_.steps(7, 8500); for (let i = 1; i <= 2; i++) T_.gym(addDays(todayKey(), -i * 2))")
-      check("8 500 pas + 2 séances → rien (Modéré = déjà le niveau)", await S() is None, await S())
-      await A("T_.reset(); T_.steps(7, 8500); for (let i = 1; i <= 5; i++) T_.gym(addDays(todayKey(), -i * 2)); T_.gym(addDays(todayKey(), -12), true)")
-      check("5 séances terminées + 1 en cours → pas de cran (séance en cours pas comptée)", await S() is None, await S())
+      check("Actif, 9 000 pas + 4 séances par semaine → propose Modéré (les séances ne comptent pas)", s is not None and s["to"] == 1.55, s)
+      check("plus de champ « séances » dans la proposition", s is not None and "sess" not in s, s)
 
       # ===== 3. seulement pendant le calcul de départ =====
       await A("T_.reset({ manualKcal: 2500 }); T_.steps(7, 11500)")
@@ -102,9 +101,7 @@ async def main():
       check("Santé : pas lus le lendemain (journée finie) → jour compté", ((await S()) or {}).get("avg") == 11500, await S())
       await A("""T_.reset(); T_.steps(7, 11500); for (let i = 7; i < 14; i++) Store.set('d-' + addDays(todayKey(), -1 - i), { entries: [], acts: [], steps: 1200, health: { active: 0 } })""")
       check("Santé sans heure de lecture → jour ignoré (même règle que l'Accueil, actSource.partial)", ((await S()) or {}).get("avg") == 11500, await S())
-      # cran de la muscu : pas de va-et-vient (on le garde tant qu'il reste au moins 2 séances par semaine)
-      await A("T_.reset({ activity: 1.7 }); T_.steps(7, 9000); for (let i = 1; i <= 5; i++) T_.gym(addDays(todayKey(), -i * 2))")
-      check("Actif, 9 000 pas + 2,5 séances par semaine → rien (cran gardé)", await S() is None, await S())
+      # la muscu ne compte pas, même vers le bas
       await A("T_.reset({ activity: 1.7 }); T_.steps(7, 9000); for (let i = 1; i <= 2; i++) T_.gym(addDays(todayKey(), -i * 2))")
       s = await S()
       check("Actif, 9 000 pas + 1 séance par semaine → propose Modéré", s is not None and s["to"] == 1.55, s)
@@ -141,12 +138,12 @@ async def main():
       kc1 = await ev("targets().kcal")
       check("« Passer à Actif » → l'objectif bouge de l'écart annoncé (à 10 kcal près)", abs((kc1 - kc0) - dk) <= 10, (kc0, kc1, dk))
       check("après « Passer à Actif » → plus de proposition", await pg.locator("[data-act=stepLvlYes]").count() == 0)
-      await A("T_.reset(); T_.steps(9, 8500); for (let i = 1; i <= 6; i++) T_.gym(addDays(todayKey(), -i * 2))"); await show()
-      txt = (await card().inner_text() if await pg.locator(".wkrev").count() else "").replace(" ", " ").replace(" ", " ")
-      check("avec le cran de la muscu : « et 3 séances par semaine »", "Tes pas : 8 500 par jour (9 j notés) et 3 séances par semaine. Plutôt « Actif » que « Modéré »." in txt, txt)
+      await A("T_.reset({ activity: 1.4 }); T_.steps(9, 8500); for (let i = 1; i <= 6; i++) T_.gym(addDays(todayKey(), -i * 2))"); await show()
+      txt = (await card().inner_text() if await pg.locator(".wkrev").count() else "").replace("\u202f", " ").replace("\u00a0", " ")
+      check("avec des séances, la phrase ne parle que des pas", "Tes pas : 8 500 par jour (9 j notés). Plutôt « Modéré » que « Peu actif »." in txt and "séance" not in txt, txt)
       await A("T_.reset({ activity: 1.7 }); T_.steps(7, 9000); for (let i = 1; i <= 2; i++) T_.gym(addDays(todayKey(), -i * 2))"); await show()
-      txt = (await card().inner_text() if await pg.locator(".wkrev").count() else "").replace(" ", " ").replace(" ", " ")
-      check("vers le bas, les séances sont dites : « et 1 séance par semaine »", "Tes pas : 9 000 par jour (7 j notés) et 1 séance par semaine. Plutôt « Modéré » que « Actif »." in txt, txt)
+      txt = (await card().inner_text() if await pg.locator(".wkrev").count() else "").replace("\u202f", " ").replace("\u00a0", " ")
+      check("vers le bas, même phrase sans les séances", "Tes pas : 9 000 par jour (7 j notés). Plutôt « Modéré » que « Actif »." in txt and "séance" not in txt, txt)
       await A("T_.reset({ activity: 1.4 }); T_.steps(7, 9960)"); await show()
       txt = (await card().inner_text() if await pg.locator(".wkrev").count() else "").replace(" ", " ").replace(" ", " ")
       check("moyenne affichée arrondie vers le bas (9 960 → « 9 900 par jour »)", "Tes pas : 9 900 par jour (7 j notés). Plutôt « Modéré » que « Peu actif »." in txt, txt)

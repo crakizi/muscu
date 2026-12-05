@@ -63,6 +63,8 @@
 
 **Rulings (après la relecture) :** jour Santé lu avant 20 h ignoré (`STEP_HEALTH_H`) ; cran de la muscu : monter dès 3 séances par semaine, le garder dès 2 (fonctions `up` / `down`) ; séances dites dès qu'il y en a ; moyenne affichée `Math.floor` à la centaine ; `teststeps.py` passe à 44 contrôles. Coût si faux : une proposition de niveau en moins ou en retard, jamais une cible changée toute seule.
 
+**Ruling (choix de Vuthy, 05/12, « Non, les pas seuls ») :** cran de la muscu retiré (`up` / `down` et le champ `sess` supprimés) ; la phrase ne parle plus des séances ; `teststeps.py` à 44 contrôles.
+
 ### Task 2: Livraison
 
 **Files:** `dev/shots/nutrition/bilan-pas-niveau.png` (390×844, clair), `docs/ETAT.md`, `docs/domaines/nutrition.md`, `docs/journal.md`, `docs/architecture.md` (ligne du nouveau test).
