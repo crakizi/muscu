@@ -50,5 +50,7 @@ function actBurn(k) {
 function actAvg(n) {
   const t = todayKey(), L = [...Array(n)].map((_, i) => actBurn(addDays(t, -1 - i)));
   const m = f => r0(L.reduce((s, x) => s + (x[f] || 0), 0) / n);
-  return { base: m("base"), pas: m("pas"), seance: m("seance"), sport: m("sport"), montre: m("montre"), total: m("total"), n };
+  const o = { base: m("base"), pas: m("pas"), seance: m("seance"), sport: m("sport"), montre: m("montre"), n };
+  o.total = o.base + o.pas + o.seance + o.sport + o.montre; // la somme des lignes affichées, au kcal près
+  return o;
 }

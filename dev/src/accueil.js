@@ -23,6 +23,7 @@ function tabResolve(el) {
   if (d.home) S.day = todayKey(); // depuis l'Accueil ou Explorer : toujours aujourd'hui (pas le jour ouvert dans le Journal)
   if (d.sub && v === "fridge") S.kTab = d.sub;
   if (d.sub && v === "progress") S.progTab = d.sub;
+  if (v === "home") S.homeSub = null; // la barre du bas ramène toujours à l'Accueil, pas à « Stats du jour »
   if (v === "progress") S.progSub = null; // la barre du bas et les tuiles ouvrent toujours l'écran principal de Progrès (bloc 3)
   if (d.start && !liveWorkout() && ACT.startW && program()[d.start]) ACT.startW({ dataset: { v: d.start } }); // la séance a pu être renommée ou retirée par une synchro
   return v;
@@ -289,7 +290,99 @@ function homeComHTML(L) {
     return `<div class="hfr" data-u="${K[1]}"><span class="hcav" aria-hidden="true">${esc((a.who || "?").charAt(0).toUpperCase())}</span><span class="hcx"><span><b>${esc(a.who)}</b> a partagé ${AM_VERB[a.kind] || AM_VERB.tip}${a.title ? ` : <b>${esc(a.title)}</b>` : ""}</span>${ago ? `<span class="hcago">${ago}</span>` : ""}</span>${cheer ? `<button class="hcheer" data-act="homeCheer" data-v="${esc(a.id)}" data-uid="${esc(a.uid)}" aria-label="Encourager ${esc(a.who)}">👏</button>` : ""}</div>`; }).join("")}</div>`;
 }
 const homeExpHTML = () => `<h2 class="hsect">Explorer l'app</h2><div class="hexp">${HOME_EXP.map(([i, t, s]) => `<div class="hexrow"><span class="hexi" aria-hidden="true">${i}</span><span class="hexx"><b>${t}</b><span>${s}</span></span><span class="hsoon">bientôt</span></div>`).join("")}</div>`;
+// ---------- Stats du jour (05/12, maquette S2 + écran « Voir plus », choix A de Vuthy : 3 cases même sans pas) ----------
+// Les chiffres viennent d'activite.js (actSource, actBurn, actAvg) : jamais de chiffre inventé (pas absents = « — ») ;
+// les calories brûlées sont montrées, jamais ajoutées à ce qu'on peut manger (règle MacroFactor : ajustement du lundi).
+const hstPct = (v, max) => max > 0 ? Math.max(0, Math.min(100, Math.round(100 * v / max))) : 0;
+const hstBar = pc => `<span class="hst-bar" aria-hidden="true"><i style="width:${pc}%"></i></span>`;
+function hstAgo(at) { const m = Math.max(1, Math.round((Date.now() - at) / 60000)); return m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : ""; }
+function hstSrcHTML(S0, screen, montre) {
+  const a = S0.at ? hstAgo(S0.at) : "";
+  const t = S0.kind === "sante" ? `Depuis Santé${screen && montre ? " (montre)" : ""}${a ? ` · ${a}` : ""}`
+    : S0.kind === "main" ? `Pas saisis à la main${screen ? " · Santé bientôt (Profil)" : ""}` : "";
+  return `<div class="hst-src">${t ? esc(t) : `<button class="hst-add" data-act="statsAddSteps">＋ Ajouter mes pas</button>`}</div>`;
+}
+// 3e case : séance(s) du jour, en cours, sport noté, jour sans séance, ou séance prévue pas encore faite
+function hstSeance(R, sea) {
+  if (R.done) return { v: String(R.min), l: "min · séance", pc: 100, say: `séance : ${R.min} min` };
+  if (R.live) return { v: String(R.min), l: "min · en cours", pc: hstPct(R.min, 60), say: `séance en cours : ${R.min} min` };
+  if (R.sportMin > 0) return { v: String(R.sportMin), l: "min · sport", pc: 100, say: `sport : ${R.sportMin} min` };
+  if (sea && sea.kind === "repos") { const v = sea.title === "Repos" ? "Repos" : (sea.title || "Repos").replace(/^Jour /, "").replace(/^./, c => c.toUpperCase()); return { v, l: "aujourd'hui", pc: 0, say: `${v} aujourd'hui` }; }
+  const m = /~(\d+) min/.exec((sea && sea.sub) || "");
+  return { v: "0", l: `min · séance${m ? ` / ~${m[1]}` : ""}`, pc: 0, say: "séance pas encore faite" };
+}
+function homeStatsHTML(sea) {
+  const R = actBurn(todayKey()), noSteps = !R.src.kind, sc = hstSeance(R, sea);
+  const cols = [["pas", "👣", noSteps ? "—" : nbFr(R.steps), `pas · / ${nbFr(ACT_STEP_GOAL)}`, noSteps ? 0 : hstPct(R.steps, ACT_STEP_GOAL)],
+    ["kcal", "🔥", nbFr(R.total), "kcal · brûlées", hstPct(R.total, targets().tdee)], ["seance", "🏋️", sc.v, sc.l, sc.pc]];
+  const say = `Stats du jour : ${noSteps ? "pas non notés" : `${nbFr(R.steps)} pas`}, ${nbFr(R.total)} kcal brûlées, ${sc.say}. Voir plus`;
+  return `<section class="hstat" aria-labelledby="hst-t"><div class="hsech"><h2 class="hsect" id="hst-t">Stats du jour</h2><button class="hlink" data-act="statsOpen">Voir plus ›</button></div>
+    <div class="hst-card" data-act="statsOpen" role="button" tabindex="0" aria-label="${esc(say)}">${cols.map(([k, ic, v, l, pc]) => `<div class="hst-c" data-k="${k}"><span class="hst-i" aria-hidden="true">${ic}</span><span class="hst-v">${esc(v)}</span><span class="hst-l">${esc(l)}</span>${hstBar(pc)}</div>`).join("")}</div>
+    ${hstSrcHTML(R.src, false)}</section>`;
+}
+// ----- l'écran « Voir plus » (S.homeSub = "stats", période S.statsPer) -----
+const HST_ML = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const hstAvg = ks => { const v = ks.map(k => actSource(k).steps).filter(x => x > 0); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
+function hstBars(items, what) {
+  const mx = Math.max(1, ...items.map(i => i.v || 0));
+  const say = items.filter(i => !i.fut).map(i => `${i.say} ${i.v ? nbFr(i.v) : "rien"}`).join(", ");
+  return `<div class="hst-bars" role="img" aria-label="${esc(`Pas ${what} : ${say}`)}" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))">${items.map(i => `<div class="hst-bc${i.on ? " on" : ""}"><i class="${i.v ? "" : "z"}" style="height:${i.v ? Math.max(6, Math.round(100 * i.v / mx)) : 4}px"></i><span>${esc(i.l)}</span></div>`).join("")}</div>`;
+}
+function hstChart(per) {
+  const t = todayKey(), m0 = weekKey(parseKey(t));
+  if (per === "semaine") { // 6 dernières semaines, moyenne par jour des jours notés
+    const W = [...Array(6)].map((_, i) => addDays(m0, -7 * (5 - i)));
+    const v = W.map(m => hstAvg([...Array(7)].map((_, j) => addDays(m, j)).filter(k => k <= t)));
+    return { title: "Pas par jour · semaines", sub: v[5] ? `cette semaine ${nbFr(v[5])} / j` : "rien de noté cette semaine",
+      bars: hstBars(W.map((m, i) => { const d = parseKey(m); return { l: `${d.getDate()}/${d.getMonth() + 1}`, say: `semaine du ${d.getDate()} ${MOIS[d.getMonth()]}`, v: v[i], on: i === 5 }; }), "par jour, semaine par semaine") };
+  }
+  if (per === "mois") { // 6 derniers mois
+    const d0 = parseKey(t), M = [...Array(6)].map((_, i) => new Date(d0.getFullYear(), d0.getMonth() - 5 + i, 1));
+    const v = M.map(x => { const ks = []; for (const d = new Date(x); d.getMonth() === x.getMonth(); d.setDate(d.getDate() + 1)) { const k = dateKey(d); if (k <= t) ks.push(k); } return hstAvg(ks); });
+    return { title: "Pas par jour · mois", sub: v[5] ? `ce mois ${nbFr(v[5])} / j` : "rien de noté ce mois",
+      bars: hstBars(M.map((x, i) => ({ l: MOIS[x.getMonth()], say: HST_ML[x.getMonth()], v: v[i], on: i === 5 })), "par jour, mois par mois") };
+  }
+  const ks = [...Array(7)].map((_, i) => addDays(m0, i)), a = hstAvg(ks.filter(k => k <= t));
+  return { title: "Pas · cette semaine", sub: a ? `moyenne ${nbFr(a)} / jour` : "rien de noté cette semaine",
+    bars: hstBars(ks.map((k, i) => ({ l: JOUR_L[i], say: JOUR_C[parseKey(k).getDay()], v: k <= t ? actSource(k).steps : 0, on: k === t, fut: k > t })), "cette semaine") };
+}
+function hstKcal(per) {
+  if (per === "jour") {
+    const t = todayKey(), R = actBurn(t), rows = [["Ton corps au repos (depuis minuit)", R.base]];
+    if (R.mode === "montre") rows.push(["Activité de la montre", R.montre]);
+    else {
+      const done = workouts().filter(w => !w.live && dateKey(new Date(w.start)) === t), acts = day(t).acts || [];
+      rows.push([R.steps ? "Pas" : "Pas (pas encore notés)", R.pas],
+        [done.length > 1 ? `Séances (${done.length})` : done.length ? `Séance ${done[0].name}` : R.live ? "Séance en cours (comptée à la fin)" : "Séance", R.seance]);
+      if (R.sport) rows.push([`Sport (${[...new Set(acts.map(a => String(a.type || "").toLowerCase()))].filter(Boolean).join(", ") || "noté"})`, R.sport]);
+    }
+    return { title: "Calories brûlées aujourd'hui", sub: "", rows, total: R.total };
+  }
+  const n = per === "mois" ? 30 : 7, A = actAvg(n), rows = [["Ton corps au repos", A.base]];
+  if (A.montre) rows.push(["Activité de la montre", A.montre]);
+  rows.push(["Pas", A.pas], ["Séances", A.seance]); if (A.sport) rows.push(["Sport", A.sport]);
+  return { title: "Calories brûlées par jour", sub: `moyenne des ${n} derniers jours`, rows, total: A.total };
+}
+function hstDepHTML() {
+  const p = profile(), T = targets(), ad = T.adaptive && T.adaptive.ok;
+  const how = p.manualKcal ? "Ton objectif est réglé à la main (Profil) : il ne change pas tout seul."
+    : !ad ? "Estimation de départ (ton corps au repos × ton activité habituelle). Elle se précise toute seule avec tes pesées et tes repas notés ; l'ajustement du lundi viendra ensuite."
+    : p.autoAdjust === false ? "Calculée avec ton poids et ce que tu manges. L'ajustement du lundi est coupé dans tes réglages."
+    : "Calculée avec ton poids et ce que tu manges. Ton objectif sera ajusté <b>lundi</b> si besoin.";
+  return `<div class="hst-dep"><div class="hst-dt">Ta dépense de la semaine</div><div class="hst-dv">≈ ${nbFr(T.tdee)} kcal / jour</div><p class="hst-ds">${how} Les calories brûlées ne s'ajoutent pas à ce que tu peux manger.</p></div>`;
+}
+function statsScreenHTML() {
+  const per = ["jour", "semaine", "mois"].includes(S.statsPer) ? S.statsPer : "jour", C = hstChart(per), K = hstKcal(per), R = actBurn(todayKey());
+  const seg = `<div class="segtabs" role="tablist" aria-label="Période">${[["jour", "Jour"], ["semaine", "Semaine"], ["mois", "Mois"]].map(([k, l]) => `<button role="tab" aria-selected="${k === per}" class="${k === per ? "on" : ""}" data-act="statsPer" data-v="${k}">${l}</button>`).join("")}</div>`;
+  const rows = [...K.rows.map(([l, v]) => `<div class="hst-row"><span>${esc(l)}</span><span><b>${nbFr(v)}</b> kcal</span></div>`),
+    `<div class="hst-row"><span class="hst-tot">Total</span><span><b>${nbFr(K.total)}</b> kcal</span></div>`].join("");
+  return `<div class="hst-scr"><div class="row amhead pghd"><button class="ghost amback" data-act="statsBack" aria-label="Retour">‹</button><h1 style="margin:0">Stats du jour</h1></div>${seg}
+    <div class="hst-hero"><div class="hst-hh"><b>${esc(C.title)}</b><span>${esc(C.sub)}</span></div>${C.bars}</div>
+    <div class="hst-kc"><h2 class="hst-kt"><span aria-hidden="true">🔥</span> ${esc(K.title)}</h2>${K.sub ? `<p class="hst-ks">${esc(K.sub)}</p>` : ""}${rows}</div>
+    ${hstDepHTML()}${hstSrcHTML(R.src, true, R.mode === "montre")}</div>`;
+}
 function homeHTML() {
+  if (S.homeSub === "stats") return `${statusBanner()}${statsScreenHTML()}`;
   const H = homeData(), K = H.kcal;
   const ib = (tab, lab) => `<button class="ghost dsh-ib" data-act="tab" data-v="${tab}" aria-label="${lab}" title="${lab}"><svg viewBox="0 0 24 24">${ICONS[tab]}</svg></button>`;
   const big = K.left >= 0 ? `<div class="hcal-big">${nbFr(K.left)}</div><div class="hcal-sub">kcal restantes · ${nbFr(K.eaten)} / ${nbFr(K.goal)}</div>`
@@ -302,7 +395,7 @@ function homeHTML() {
   const fin = H.fin ? `<div class="hfin hmrow" data-u="cuisine"><div class="grow"><div class="hmrow-t">🥬 ${H.fin.n} aliment${H.fin.n > 1 ? "s" : ""} à finir vite</div><div class="hmrow-s">${esc(H.fin.txt)}</div></div><button class="hlink" data-act="tab" data-v="fridge" data-sub="recettes" data-urgent="1">Recettes ›</button></div>` : "";
   const date = new Date().toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
   return `${statusBanner()}<div class="row between hhead"><div class="hhead-t"><h1>Aujourd'hui</h1><span class="hdate">${esc(date)}</span></div><div class="row hhead-ic">${ib("coach", "Coach")}${ib("profile", "Profil")}</div></div>
-    ${homeWeekHTML(H.week)}${cal}${fin}${homeSeaHTML(H.sea, H.miss)}${homeWkHTML(H.wnum)}${homeRecsHTML(H.recs)}${homeComHTML(H.amis)}${homeExpHTML()}`;
+    ${homeWeekHTML(H.week)}${cal}${homeStatsHTML(H.sea)}${fin}${homeSeaHTML(H.sea, H.miss)}${homeWkHTML(H.wnum)}${homeRecsHTML(H.recs)}${homeComHTML(H.amis)}${homeExpHTML()}`;
 }
 // « Passer » : un petit message « Annuler » pendant 5 s, un seul à la fois
 let homeToastT = 0;
@@ -323,7 +416,12 @@ Object.assign(ACT, {
   homeSkip: () => { let r = null; try { r = progSkipNext(); } catch (e) {} render(); if (r) homeUndoToast(`${r.name} passée`); },
   homeUndo: () => { $$(".htoast").forEach(x => x.remove()); clearTimeout(homeToastT); try { progUnskip(); } catch (e) {} render(); },
   homeRecs: () => { ACT.tab({ dataset: { v: "progress", sub: "exos" } }); S.progSub = "records"; S.recTab = "moi"; render(); },
-  homeCheer: el => { try { frCheer(el.dataset.uid, el.dataset.v); } catch (e) {} }
+  homeCheer: el => { try { frCheer(el.dataset.uid, el.dataset.v); } catch (e) {} },
+  // Stats du jour : l'écran « Voir plus », sa période, et « ＋ Ajouter mes pas » (Suivi du jour, toujours aujourd'hui)
+  statsOpen: () => { S.homeSub = "stats"; window.scrollTo(0, 0); render(); },
+  statsBack: () => { S.homeSub = null; render(); window.scrollTo(0, 0); },
+  statsPer: el => { S.statsPer = el.dataset.v; render(); },
+  statsAddSteps: () => { S.day = todayKey(); openSheet(dailySheet); }
 });
 
 // ---------- Explorer (maquette accueil-valide, écran 3) ----------
