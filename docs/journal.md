@@ -7,6 +7,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Profil** : carte « Mon app sert à » juste après l'en-tête, 3 pastilles (🥗 Nutrition · Les deux · 🏋️ Muscu) comme « Objectif », enregistré au toucher ; `profile().appMode`, lu par `appMode()` (pour les autres domaines et le futur questionnaire du début). `ui.js` : une ligne.
 - **Accueil en Nutrition** : ni séance du jour ni records ; la semaine marque les jours avec des repas notés (bleu Nutrition) et un jour touché ouvre son Journal ; Stats du jour à 2 cases ; Ta semaine = Jours notés « 4 / 7 » · Kcal moy. · Poids moy. **En Muscu** : ni calories ni « à finir vite » ; Ta semaine = Séances · Records · Séries.
 - Tests : `dev/testmode.py` (nouveau) ; fiche `docs/domaines/accueil.md` § 2.
+- **Choix de Vuthy** (après la planche `.private/propositions/2026-12-05-mode-profil-et-question.png`) : « A, comme demandé » : en mode Muscu, l'Accueil reste sans carte foncée ; la proposition B (Séance du jour en carte foncée Muscu) n'est pas faite. Exception voulue à la règle « la carte foncée ne disparaît jamais d'un écran ».
 
 ## 05/12/2026 (après-midi) — Publication : « Stats du jour » (Accueil) et les pas qui proposent un niveau (Nutrition)
 - **Accord de Vuthy** : « Publie les deux », après la planche avant/après (`.private/propositions/2026-12-05-a-publier-stats-du-jour-et-pas.png`).
