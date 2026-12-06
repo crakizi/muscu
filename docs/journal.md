@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 06/12/2026 — Muscu : app iPhone, séance et fiche exercice façon Hevy (prêt à fusionner, pas publié)
+- **Demande** (Coordination, maquettes validées par Vuthy) : séance et fiche exercice de l'app iPhone dans le style de Hevy, à notre sauce.
+- **Fait** (branche `claude/muscu-7e5b82`, commit `84ea1d2`) : tableau `SÉRIE | PRÉCÉDENT | KG | RÉPS | ✓` (gris proposé, ✓ valide, ▲ verte seulement si mieux, jamais de rouge pour « moins bien »), pavé numérique maison, types W / D / F, « + Ajouter une série », glisser → « Retirer » + « Annuler » 5 s, menu ⋯ à 7 entrées, séries pas faites, repos automatique ; records : 🏆, son et vibration (Réglages muscu, aussi sur le web), bandeau doré 3 s, bulle « avant → maintenant », très gros records en plein écran, écran « Records du jour » ; fiche exercice en 4 onglets (Résumé · Historique · Instructions · Classement) ; retirés : « Tu progresses… » et la grande carte − / +.
+- **Données** : format additif (`k` sur une série, `pend` pendant la séance, profil `recSnd` / `recVib`) ; anciennes séances lues pareil (testé).
+- **Corrigé** : un nouveau repos affichait un instant le temps de l'ancien ; après un « Retirer », plus aucune ligne ne se laissait glisser.
+- **Tests** : app iPhone node 325/325 (34 nouveaux), `tsc`, `eslint` 0 ; web `testscenarios` 80/80, `testreglages` 16/16, `testmuscu` 15/15 ; simulateur iPhone 17 clair et sombre. Captures `dev/shots/seance-hevy/`, planche `.private/propositions/2026-12-06-seance-hevy.png`. Détail, 12 points à valider et bugs connus : `docs/domaines/muscu.md` § 16.
+
 ## 05/12/2026 (soir, 2e) — Publication : « Mon app sert à : Nutrition · Les deux · Muscu » (Accueil)
 - **Accord de Vuthy** : « Publie », après les planches avant/après (`.private/propositions/2026-12-05-mode-accueils.png`, `2026-12-05-mode-profil-et-question.png`) ; d'abord dit dans la session Accueil, puis confirmé à la Coordination.
 - **`main` avant publication** : `4a4d885` (pour revenir en arrière). Fusion `integ-2026-12-05d` = `origin/main` + `claude/accueil-b08481` (`dc71770` code, `deef968` docs) ; seuls `docs/ETAT.md` et `docs/journal.md` se chevauchaient (les deux textes gardés), commit de fusion `a53e79a`. Publication : `97ebfa8`, version `1796508677`.
