@@ -4,10 +4,13 @@ import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ActionSheetIOS, ActivityIndicator, Alert, Animated, Dimensions, Easing, Pressable, ScrollView, type ScrollViewInstance, Share, StyleSheet, Text, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Reanimated, { Easing as REasing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { act, call, type LiveEx, type SetRow, showWebTab, useSeance } from '@/data/bridge';
+import { act, call, type LiveEx, openLive, reduceLive, type SetRow, showLive, showWebTab, useSeance, useShell } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
 import { Ended } from '@/data/ended';
 import { liveRecordKind, recordLabel, setScore } from '@/data/measure';
@@ -19,6 +22,7 @@ import { recordFx } from '@/data/record-fx';
 import { recordBefore, recSet, rowRecords } from '@/data/records-live';
 import { Rest } from '@/data/rest';
 import { nextLabel } from '@/data/rest-logic';
+import { dragReduces } from '@/data/shell';
 import { addRow, afterLog, buildRows, canLog, type Kind, liveTotals, missing, type Pend, pendOf, removePending, type Row, setKindPending, stepFor, typePending } from '@/data/seance-rows';
 import { colsOf, ExerciseBlock } from '@/screens/seance/exercise-block';
 import { NumPad, usePadH } from '@/screens/seance/numpad';
@@ -28,17 +32,35 @@ import { font, radius, space, useTokens, type Tokens } from '@/theme';
 export function Seance() {
   const t = useTokens('muscu');
   const { vm, ready } = useSeance();
-  const live = vm?.live; const ins = useSafeAreaInsets();
-  // fin de séance : « Séance enregistrée 💪 · ≈ 120 kcal » quelques secondes, décidée dans la fenêtre « Terminer la séance ? » (livraison 5)
-  const ended = useSyncExternalStore(Ended.subscribe, Ended.get, Ended.get);
+  const live = vm?.live; const { open } = useShell();
   // Réglages muscu (Profil, livraison D) : plus petit disque = calcul des disques (la cloche : app/index.tsx, sur tous les onglets)
   setPlateMin(vm?.plateMin);
   return (
     <View style={{ flex: 1, backgroundColor: t.page }}>
-      {!vm ? <Loading t={t} ready={ready} /> : live ? <Live t={t} /> : <Choose t={t} />}
-      {ended && <View style={[s.toast, { top: ins.top + 8, backgroundColor: t.text }]} accessibilityLiveRegion="polite"><Text style={[s.toastTxt, { color: t.page }]}>{ended.text}</Text></View>}
+      {/* séance en cours : en grand (Live) par-dessus la page de l'onglet Séance (LiveIdle), qu'on voit en la glissant vers le bas ;
+          réduite : la page seule, et la pastille au-dessus des onglets (live-pill.tsx) */}
+      {!vm ? <Loading t={t} ready={ready} /> : live ? <><LiveIdle t={t} />{open && <Live t={t} />}</> : <Choose t={t} />}
     </View>
   );
+}
+
+// Séance ouverte PAR-DESSUS une autre page (pastille, « Reprendre » de l'Accueil, 06/12) : la feuille seule, la page reste dessous
+// (on la voit en glissant la séance vers le bas, et on y revient sans qu'elle se recharge)
+export function SeanceSheet() {
+  const t = useTokens('muscu');
+  const { vm, ready } = useSeance();
+  setPlateMin(vm?.plateMin);
+  if (!vm) return <View style={[StyleSheet.absoluteFill, { backgroundColor: t.page }]}><Loading t={t} ready={ready} /></View>;
+  return vm.live ? <Live t={t} /> : null;
+}
+
+// fin de séance : « Séance enregistrée 💪 · ≈ 120 kcal » quelques secondes, décidée dans la fenêtre « Terminer la séance ? »
+// (livraison 5) ; sur tous les onglets (06/12 : la séance peut être terminée par-dessus une autre page)
+export function EndedToast() {
+  const t = useTokens('muscu'), ins = useSafeAreaInsets();
+  const ended = useSyncExternalStore(Ended.subscribe, Ended.get, Ended.get);
+  if (!ended) return null;
+  return <View pointerEvents="none" style={[s.toast, { top: ins.top + 8, backgroundColor: t.text }]} accessibilityLiveRegion="polite"><Text style={[s.toastTxt, { color: t.page }]}>{ended.text}</Text></View>;
 }
 
 function Loading({ t, ready }: { t: Tokens; ready: boolean }) {
@@ -62,7 +84,7 @@ function Choose({ t }: { t: Tokens }) {
           <Text style={[s.progSub, { color: t.onHero }]}>{p.n} exercice{p.n > 1 ? 's' : ''} · <Text style={s.progLink}>voir les exercices ›</Text></Text>
         </Pressable>
       ) : <Text style={[s.progSub, { color: t.onHero }]}>0 exercice</Text>}
-      <Pressable onPress={() => act('start', { name: p.name })} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${p.name}`}>
+      <Pressable onPress={() => { showLive(); act('start', { name: p.name }); }} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${p.name}`}>
         <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Commencer</Text>
       </Pressable>
     </View>
@@ -76,8 +98,8 @@ function Choose({ t }: { t: Tokens }) {
           <Text style={[s.pbT, { color: t.text }]}>Séance {vm!.autoClosed.name} fermée toute seule</Text>
           <Text style={[s.pbS, { color: t.muted }]}>{vm!.autoClosed.h} h sans série · durée arrêtée à la dernière série ({vm!.autoClosed.min} min)</Text>
           <View style={s.askRow}>
-            <Pressable onPress={() => call('autoUndo', vm!.autoClosed!.id).catch(() => {})} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, { color: t.text }]}>Annuler</Text></Pressable>
-            <Pressable onPress={() => call('autoOk', vm!.autoClosed!.id).catch(() => {})} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, { color: t.onAction }]}>OK</Text></Pressable>
+            <Pressable onPress={() => call('autoUndo', vm!.autoClosed!.id).catch(() => {})} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>Annuler</Text></Pressable>
+            <Pressable onPress={() => call('autoOk', vm!.autoClosed!.id).catch(() => {})} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.onAction }]}>OK</Text></Pressable>
           </View>
         </View>
       )}
@@ -94,7 +116,7 @@ function Choose({ t }: { t: Tokens }) {
             <Text style={[s.progSub, { color: t.onHero }]}>{nx.ex} exercice{nx.ex > 1 ? 's' : ''}{nx.min ? ` · ~${nx.min} min` : ''}{P.week ? ` · semaine ${P.week}` : ''} · <Text style={s.progLink}>voir ›</Text></Text>
           </Pressable>
           {P.deload && <Text style={[s.progSub, { color: t.onHero }]}>🔋 Semaine de décharge : environ moitié moins de séries</Text>}
-          <Pressable onPress={() => act('start', { name: nx.name })} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${nx.name}`}>
+          <Pressable onPress={() => { showLive(); act('start', { name: nx.name }); }} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${nx.name}`}>
             <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Commencer</Text>
           </Pressable>
         </View>
@@ -111,8 +133,32 @@ function Choose({ t }: { t: Tokens }) {
   );
 }
 
+// Onglet Séance quand la séance en cours est réduite (06/12, idée Hevy : sous la séance, la page de l'onglet) : la séance en cours en
+// grand avec « Reprendre » (pas de « Commencer » : une seule séance à la fois). La pastille au-dessus des onglets reste visible.
+function LiveIdle({ t }: { t: Tokens }) {
+  const { vm } = useSeance(); const live = vm!.live!;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(iv); }, []);
+  const ex = live.ex.filter(e => !e.hidden), done = ex.filter(e => e.sets.some(x => !x.wu)).length, n = ex.reduce((a, e) => a + e.sets.filter(x => !x.wu).length, 0);
+  const dur = (live.paused ?? now) - (live.durBase ?? live.start);
+  return (
+    <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 100 }]}>
+      <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title="Séance" t={t} /></View>
+      <View style={[s.prog, { backgroundColor: t.hero }]}>
+        <Text style={[s.sup, { color: t.onHero }]}>SÉANCE EN COURS</Text>
+        <Text style={[s.progName, { color: t.onHero }]}>{live.name}</Text>
+        <Text style={[s.progSub, { color: t.onHero }]}>{live.paused ? '❙❙ en pause' : fmtDur(dur)} · {done}/{ex.length} exercice{ex.length > 1 ? 's' : ''} · {n} série{n > 1 ? 's' : ''}</Text>
+        <Pressable onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); openLive(); }} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Reprendre la séance ${live.name}`}>
+          <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Reprendre</Text>
+        </Pressable>
+      </View>
+    </ScrollView>
+  );
+}
+
 // Séance en cours, façon Hevy (maquette S1 validée par Vuthy le 06/12, à notre sauce) :
-//  · en-tête : ⌄ (réduire : revient à l'Accueil, la séance continue), titre + chrono (un tap = pause, durée, note, réglages, abandonner),
+//  · en-tête : ⌄ (réduire en pastille, la séance continue ; aussi en glissant l'écran vers le bas, 06/12), titre + chrono (un tap = pause,
+//    durée, note, réglages, abandonner),
 //    bouton minuteur, « Terminer » ; bandeau Durée · Volume · Séries ;
 //  · un bloc par exercice (exercise-block.tsx) avec le tableau SÉRIE | PRÉCÉDENT | KG | RÉPS | ✓ (règles : src/data/seance-rows.ts) ;
 //  · pavé numérique maison (numpad.tsx), repos lancé à la validation (pilule du bas : gros temps, −15 s / +15 s / Passer) ;
@@ -132,6 +178,19 @@ function Live({ t }: { t: Tokens }) {
   const awake = useSeance().vm?.keepAwake !== false;
   useEffect(() => { if (!awake) return; activateKeepAwakeAsync('seance').catch(() => {}); return () => { deactivateKeepAwake('seance').catch(() => {}); }; }, [awake]);
   const { vm } = useSeance(); const live = vm!.live!; const ins = useSafeAreaInsets();
+  // feuille de la séance (06/12, demande de Vuthy, idée Hevy) : elle monte du bas quand on la rouvre (pastille, « Reprendre ») et se
+  // réduit en pastille en la glissant vers le bas (en-tête, ou en tirant la liste tout en haut) ou avec ⌄, avec un petit retour haptique
+  const { rise } = useShell(), [rise0] = useState(rise), H = Dimensions.get('window').height;
+  const ty = useSharedValue(rise0 ? H : 0);
+  useEffect(() => { if (rise0) ty.set(withTiming(0, { duration: 280, easing: REasing.out(REasing.cubic) })); }, [rise0, ty]);
+  const closer = useRef<(() => void) | null>(null); // pavé ouvert : la valeur tapée est gardée avant de réduire
+  const reduceNow = () => { closer.current?.(); reduceLive(); };
+  const reduce = () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    ty.set(withTiming(H, { duration: 220, easing: REasing.in(REasing.cubic) }, done => { 'worklet'; if (done) scheduleOnRN(reduceNow); })); };
+  const pan = usePanGesture({ activeOffsetY: 8, failOffsetX: [-24, 24],
+    onUpdate: e => { 'worklet'; ty.set(Math.max(0, e.translationY)); },
+    onDeactivate: e => { 'worklet'; if (dragReduces(e.translationY, e.velocityY, H)) scheduleOnRN(reduce); else ty.set(withSpring(0, { damping: 22, stiffness: 240 })); } });
+  const sheetSt = useAnimatedStyle(() => ({ transform: [{ translateY: ty.get() }] }));
   const [now, setNow] = useState(() => Date.now());
   const [focus, setFocus] = useState<Focus>(null);
   const [pad, setPad] = useState<PadState | null>(null);
@@ -238,6 +297,7 @@ function Live({ t }: { t: Tokens }) {
     setUndo({ text: `${name} retirée`, run: () => { keep(i, e.sets, old); act('pend', { i, pend: old }); } });
   };
   const add = (i: number) => { if (focus) close(); const pend = addRow(rowsOf(i)); keep(i, exOf(i).sets, pend); act('pend', { i, pend }); Haptics.selectionAsync(); };
+  useEffect(() => { closer.current = focus ? close : null; });
 
   // ---- en-tête ----
   const base = live.durBase ?? live.start, durMs = (live.paused ?? now) - base;
@@ -282,9 +342,13 @@ function Live({ t }: { t: Tokens }) {
   const padH = usePadH();
 
   return (
-    <>
-      <View style={[s.hdr, { paddingTop: ins.top + 4, backgroundColor: t.page, borderColor: t.line }]}>
-        <Pressable onPress={() => showWebTab('home')} hitSlop={8} style={s.hBtn} accessibilityRole="button" accessibilityLabel="Réduire la séance (elle continue) et revenir à l’Accueil">
+    <Reanimated.View style={[StyleSheet.absoluteFill, s.sheet, { backgroundColor: t.page }, sheetSt]} onAccessibilityEscape={reduce}>
+      <GestureDetector gesture={pan}>
+      <View style={[s.hdrWrap, { paddingTop: ins.top, backgroundColor: t.page, borderColor: t.line }]}>
+      {/* poignée : la séance se glisse vers le bas (comme une feuille iOS) */}
+      <View style={[s.grab, { backgroundColor: t.line }]} />
+      <View style={s.hdr}>
+        <Pressable onPress={reduce} hitSlop={8} style={s.hBtn} accessibilityRole="button" accessibilityLabel="Réduire la séance (elle continue)" accessibilityHint="Elle reste en bas de l’écran, au-dessus des onglets. On peut aussi glisser l’écran vers le bas.">
           <SymbolView name="chevron.down" size={20} tintColor={t.text} fallback={<Text style={{ color: t.text, fontSize: 20 }}>⌄</Text>} />
         </Pressable>
         <Pressable onPress={more} style={s.hMid} accessibilityRole="button" accessibilityLabel={`${live.name}, ${fmtDur(durMs)}. Pause, durée, note, réglages`}>
@@ -298,7 +362,11 @@ function Live({ t }: { t: Tokens }) {
           <Text style={[s.hFinishTxt, { color: t.onAction }]}>Terminer</Text>
         </Pressable>
       </View>
-      <ScrollView ref={scroll} contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" contentContainerStyle={[s.list, { paddingBottom: (focus ? padH : 0) + 120 }]}>
+      </View>
+      </GestureDetector>
+      {/* tirer la liste vers le bas, tout en haut, puis lâcher : la séance se réduit aussi */}
+      <ScrollView ref={scroll} contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" contentContainerStyle={[s.list, { paddingBottom: (focus ? padH : 0) + 120 }]}
+        onScrollEndDrag={e => { if (e.nativeEvent.contentOffset.y < -80) reduce(); }}>
         <View style={[s.stats, { borderColor: t.line }]} accessible accessibilityLabel={`Durée ${fmtDur(durMs)}, volume ${tot.vol} kilos, ${tot.n} séries`}>
           <Stat t={t} k="Durée" v={fmtDur(durMs)} /><Stat t={t} k="Volume" v={`${tot.vol.toLocaleString('fr-FR')} kg`} /><Stat t={t} k="Séries" v={String(tot.n)} />
         </View>
@@ -309,10 +377,10 @@ function Live({ t }: { t: Tokens }) {
           </View>
         ) : ask ? (
           <View style={[s.ask, { backgroundColor: t.card, borderColor: t.roles.soft }]}>
-            <Text style={[s.pbT, { color: t.text }]}>Pas de série depuis {ask.min} min</Text><Text style={[s.pbS, { color: t.muted }]}>On met la séance en pause ?</Text>
+            <Text style={[s.pbT, { color: t.text }]}>Pas de série depuis {fmtDur(ask.min * 60000).replace(/ /g, '\u00a0')}</Text><Text style={[s.pbS, { color: t.muted }]}>On met la séance en pause ?</Text>
             <View style={s.askRow}>
-              <Pressable onPress={() => { Haptics.selectionAsync(); call('pause', ask.since).catch(() => {}); }} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, { color: t.onAction }]}>Pause depuis {ask.min} min</Text></Pressable>
-              <Pressable onPress={() => call('askOff').catch(() => {})} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, { color: t.text }]}>Je continue</Text></Pressable>
+              <Pressable onPress={() => { Haptics.selectionAsync(); call('pause', ask.since).catch(() => {}); }} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.onAction }]}>Pause depuis {fmtDur(ask.min * 60000).replace(/ /g, '\u00a0')}</Text></Pressable>
+              <Pressable onPress={() => call('askOff').catch(() => {})} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>Je continue</Text></Pressable>
             </View>
           </View>
         ) : null}
@@ -356,7 +424,7 @@ function Live({ t }: { t: Tokens }) {
         </View>
       )}
       {cap && <CapScreen t={t} kg={cap.kg} au={cap.au} onClose={() => setCap(null)} />}
-    </>
+    </Reanimated.View>
   );
 }
 
@@ -387,7 +455,10 @@ function CapScreen({ t, kg, au, onClose }: { t: Tokens; kg: number; au: string; 
 }
 
 const s = StyleSheet.create({
-  hdr: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[3], paddingBottom: space[2], borderBottomWidth: StyleSheet.hairlineWidth },
+  sheet: { shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: -4 } },
+  hdrWrap: { paddingBottom: space[2], borderBottomWidth: StyleSheet.hairlineWidth },
+  grab: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, marginTop: 2, marginBottom: 2 },
+  hdr: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[3] },
   hBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   hTimer: { borderRadius: radius.sm },
   hMid: { flex: 1, minHeight: 44, justifyContent: 'center' },
@@ -411,7 +482,10 @@ const s = StyleSheet.create({
   pbT: { fontSize: font.md, fontWeight: '700' }, pbS: { fontSize: font.sm, opacity: 0.9, marginTop: 2 },
   pbBtn: { borderRadius: radius.pill, paddingVertical: space[2], paddingHorizontal: space[4] }, pbBtnT: { fontSize: font.md, fontWeight: '700' },
   ask: { borderWidth: 1.5, borderRadius: radius.md, padding: space[3], marginBottom: space[3], gap: 2 },
-  askRow: { flexDirection: 'row', gap: space[2], marginTop: space[2] }, askBtn: { flex: 1, borderRadius: radius.md, paddingVertical: space[3], alignItems: 'center' },
+  // boutons de réponse (carte « Pas de série depuis… ») : texte centré dans la case, même sur 2 lignes ou avec le gros texte (06/12)
+  askRow: { flexDirection: 'row', gap: space[2], marginTop: space[2] },
+  askBtn: { flex: 1, minHeight: 48, borderRadius: radius.md, paddingVertical: space[2], paddingHorizontal: space[3], alignItems: 'center', justifyContent: 'center' },
+  askBtnT: { textAlign: 'center' },
   chip: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingVertical: space[2], paddingHorizontal: space[4] },
   chipTxt: { fontSize: font.md, fontWeight: '700' },
   sup: { fontSize: font.xs, fontWeight: '700', letterSpacing: 0.8, opacity: 0.85 },

@@ -2,28 +2,42 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { WebApp } from '@/components/web-app';
-import { call, useShell, useWebVersion } from '@/data/bridge';
+import { call, useLiveLite, useNavMark, useShell, useWebVersion } from '@/data/bridge';
 import { Rest } from '@/data/rest';
+import { NATIVE, pillShown } from '@/data/shell';
 import { Nutrition } from '@/screens/nutrition';
-import { Seance } from '@/screens/seance';
+import { EndedToast, Seance, SeanceSheet } from '@/screens/seance';
+import { LivePill, usePillSpace } from '@/screens/seance/live-pill';
 import { RestPill } from '@/screens/seance/rest-pill';
 import { space, useTokens } from '@/theme';
 
 // L'app : la version web (qui garde sa barre d'onglets), et par-dessus, à la place du contenu,
 // les onglets déjà refaits en natif (Nutrition, Séance). Pas de page à part ni de bouton « Retour ».
 // La pilule de repos est posée tout en haut de la pile : visible sur tous les onglets, au-dessus de la barre (29/11).
+// Séance réduite (06/12) : pastille « séance en cours » juste au-dessus de la barre, sur tous les onglets ; le repos se pose au-dessus.
 export default function Home() {
-  const { tab, nav } = useShell();
+  const sh = useShell(), { tab, nav } = sh;
   const t = useTokens('muscu');
+  const pill = pillShown(sh, !!useLiveLite()), lift = usePillSpace();
+  // séance ouverte par-dessus une autre page (pastille, « Reprendre ») : cette page reste affichée dessous (natif ou web)
+  const over = tab === 'seance' && sh.web !== 'workout', base = over ? NATIVE[sh.web] || null : tab;
+  // page web : un peu de place en bas pour que la pastille ne cache pas la fin de la page
+  useEffect(() => { call('pill', pill).catch(() => {}); }, [pill]);
+  // séance ouverte par-dessus une autre page (pastille, « Reprendre ») : « Séance » allumé dans la barre d'onglets
+  const mark = useNavMark();
+  useEffect(() => { call('mark', mark).catch(() => {}); }, [mark]);
   return (
     <View style={{ flex: 1 }}>
       <WebApp />
-      {tab && (
+      {base && (
         <View style={[StyleSheet.absoluteFill, { bottom: nav }]}>
-          {tab === 'nutrition' ? <Nutrition /> : <Seance />}
+          {base === 'nutrition' ? <Nutrition /> : <Seance />}
         </View>
       )}
-      <RestPill t={t} bottom={nav + space[2]} />
+      {over && <View style={[StyleSheet.absoluteFill, { bottom: nav }]} pointerEvents="box-none"><SeanceSheet /></View>}
+      <LivePill t={t} bottom={nav + space[2]} />
+      <RestPill t={t} bottom={nav + space[2] + lift} />
+      <EndedToast />
       <RestAlertSync />
     </View>
   );

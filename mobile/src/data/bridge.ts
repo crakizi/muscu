@@ -13,6 +13,7 @@ import { exlibInject } from './exlib-inject';
 import { recordPriorJs } from './record-inject';
 import { bestsJs, type Bests } from './records-live';
 import type { LSet, Pend, Sib } from './seance-rows';
+import { navMark, onTab, openSeance, reduceSeance, type Shell, SHELL0, type Via } from './shell';
 import type { MSet, Mt, Prior } from './measure';
 import type { Sug } from './sug';
 
@@ -242,6 +243,13 @@ export const INJECT = `(function(){
   // fin de séance : les lignes à faire ne sont pas enregistrées (rien à garder dans la séance terminée)
   if (typeof ACT !== 'undefined' && ACT.finishW && !ACT.__pendFin) { var fw0 = ACT.finishW; ACT.__pendFin = 1;
     ACT.finishW = function(){ var w = liveWorkout(); if (w && (w.ex || []).some(function(e){ return e.pend; })) updW(function(o){ o.ex.forEach(function(e){ delete e.pend; }); }); return fw0.apply(this, arguments); }; }
+  // durée de la séance = (maintenant ou début de la pause) − durBase ; durBase = début + pauses finies + correction
+  var durBaseOf = function(lw, now){ return lw.start + (typeof sxPausedMs === 'function' ? sxPausedMs(Object.assign({}, lw, { pauses: (lw.pauses || []).filter(function(p){ return p.b; }) }), now) : 0) + (lw.cut || 0); };
+  // onglet allumé dans la barre pendant que la séance de l'app iPhone est ouverte par-dessus une autre page (06/12)
+  var mark = null;
+  var markNav = function(){ if (!mark) return; var bs = document.querySelectorAll('#nav [data-act=tab]'); for (var k = 0; k < bs.length; k++) bs[k].classList.toggle('on', bs[k].getAttribute('data-v') === mark); };
+  // séance en cours en très court : pastille de l'app iPhone sur tous les onglets (06/12), sans recalculer toute la séance
+  var lite = function(){ var lw = typeof liveWorkout === 'function' ? liveWorkout() : null; return lw ? { id: lw._id, name: lw.name, durBase: durBaseOf(lw, Date.now()), paused: lw.paused || null } : null; };
   window.__mb = {
     vm: function(){
       var lw = liveWorkout(), P = program(), pr = profile();
@@ -266,10 +274,9 @@ export const INJECT = `(function(){
         var e = (w.ex || []).find(function(x){ return x.id === exId && x.note; }); if (e) return e.note; } return ''; };
       // calories de la séance (modèle Scott 2014, energy.js) : nettes par les séries + métabolisme de repos par minute
       var kcal = typeof workoutKcal === 'function' ? { net: workoutKcal(lw), bmrMin: bmr(pr, latestWeight()) / 1440 } : null;
-      var now = Date.now(), pz = typeof sxPausedMs === 'function', ask = typeof sxPauseAsk === 'function' ? sxPauseAsk(lw, now, 15) : null;
+      var now = Date.now(), ask = typeof sxPauseAsk === 'function' ? sxPauseAsk(lw, now, 15) : null;
       out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal,
-        // durée = (maintenant ou début de la pause) − durBase ; durBase = début + pauses finies + correction
-        durBase: lw.start + (pz ? sxPausedMs(Object.assign({}, lw, { pauses: (lw.pauses || []).filter(function(p){ return p.b; }) }), now) : 0) + (lw.cut || 0),
+        durBase: durBaseOf(lw, now),
         paused: lw.paused || null, ask: ask, notes: lw.notes || '', lastAct: typeof sxActAsk === 'function' ? sxActAsk(lw) : null, /* séries et reprises seulement (pas une note) */ askOff: lw.askOff || null,
         rirToday: lw.rir != null ? !!lw.rir : (typeof progAdv === 'function' ? progAdv().rir : true), light: lw.light != null ? !!lw.light : (typeof isDeload === 'function' ? isDeload() : false),
         ex: lw.ex.map(function(e, i){
@@ -393,6 +400,10 @@ export const INJECT = `(function(){
       },
       // ouvrir un onglet de l'app complète (fonctions pas encore refaites en natif)
       tab: function(v, k){ if (k) S.day = k; S.tab = v; S.sheet = null; render(); return true; },
+      // pastille « séance en cours » de l'app iPhone (06/12) : place en bas de la page pour ne pas cacher la fin
+      pill: function(on){ document.documentElement.style.setProperty('--mb-pill', on ? '72px' : '0px'); return true; },
+      // séance ouverte par-dessus une page : « Séance » allumé dans la barre (null : la barre telle que la page la dessine)
+      mark: function(v){ mark = v || null; if (mark) markNav(); else { var n = document.getElementById('nav'); if (n && typeof navHTML === 'function') n.innerHTML = navHTML(); } return true; },
       today: function(){ return todayKey(); },
       // fiche exercice (feuille du bas de l'app iPhone). « at » = place dans la séance en cours (nombre)
       // ou identifiant de l'exercice (texte) quand la fiche est ouverte hors séance, depuis l'aperçu (29/11).
@@ -428,28 +439,43 @@ export const INJECT = `(function(){
     }
   };
   function food(f){ var o = JSON.parse(JSON.stringify(f)); o.portions = portionsFor(f); return o; }
-  Store.on(function(){ send({ type: 'changed' }); });
-  // hauteur de la barre d'onglets du web (les écrans natifs s'affichent au-dessus, la barre reste visible)
-  var navH = function(){ var n = document.getElementById('nav'); return n ? Math.round(innerHeight - n.getBoundingClientRect().top) : 90; };
+  Store.on(function(){ send({ type: 'changed', live: lite() }); });
+  // hauteur de la barre d'onglets du web (les écrans natifs s'affichent au-dessus, la barre reste visible). La barre est fixée en bas :
+  // sa propre hauteur (06/12 ; avant : hauteur de la fenêtre − haut de la barre, faux au démarrage → −66, pastille et repos hors de l'écran)
+  var navH = function(){ var n = document.getElementById('nav'); return n ? Math.round(n.getBoundingClientRect().height) : 90; };
   var cur = function(){ return typeof S !== 'undefined' ? S.tab : 'home'; };
   // dans l'app iPhone : bouton Scanner aplati dans la barre (sinon l'écran natif couperait le rond qui dépasse)
   var st = document.createElement('style');
-  st.textContent = 'nav.tabs button.scanbtn{margin-top:0!important}nav.tabs button.scanbtn span{width:30px!important;height:30px!important;border:0!important;box-shadow:none!important;border-radius:9px!important}nav.tabs button.scanbtn svg{width:19px!important;height:19px!important}';
+  st.textContent = '#app::after{content:"";display:block;height:var(--mb-pill,0px)}nav.tabs button.scanbtn{margin-top:0!important}nav.tabs button.scanbtn span{width:30px!important;height:30px!important;border:0!important;box-shadow:none!important;border-radius:9px!important}nav.tabs button.scanbtn svg{width:19px!important;height:19px!important}';
   document.head.appendChild(st);
+  // changement d'onglet → l'app iPhone : un écran natif (Séance, Nutrition) tout de suite, il recouvre la page ; une page web seulement
+  // une fois dessinée (06/12 : sinon l'ancienne page, la séance web, se voyait un instant en revenant sur l'Accueil)
+  var sendTab = function(via){ var v = cur(), m = { type: 'tab', v: v, nav: navH(), via: via, live: lite() };
+    if (v === 'workout' || v === 'today') send(m); else requestAnimationFrame(function(){ setTimeout(function(){ send(m); }, 90); }); };
   document.addEventListener('click', function(e){
     var t = e.target && e.target.closest;
     var sc = t && e.target.closest('[data-act=scanHub]');
     if (sc) { e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: 'scanner' }); return; }
     var ad = t && e.target.closest('[data-act=openAdd][data-home]'); // « ＋ Noter » de l'Accueil (bloc 2) : écran natif « Ajouter »
     if (ad) { e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: 'ajout', meal: ad.dataset.v || '' }); return; }
+    // « Reprendre » de la séance en cours (carte de l'Accueil…) : la séance de l'app iPhone s'ouvre par-dessus la page, comme la
+    // pastille (06/12 ; la page web mettait plusieurs secondes à dessiner sa page Séance, et la réduire renvoyait ailleurs)
+    var rs = t && e.target.closest('[data-act=tab][data-v=workout]');
+    if (rs && !rs.closest('#nav') && !rs.getAttribute('data-start') && typeof liveWorkout === 'function' && liveWorkout()) { e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: 'seance' }); return; }
     var b = t && e.target.closest('[data-act=tab]');
-    if (b) setTimeout(function(){ send({ type: 'tab', v: cur(), nav: navH() }); }, 0); // le web change d'onglet, le natif suit
+    // le web change d'onglet, le natif suit ; « via » : barre d'onglets ou bouton d'une page (« La faire maintenant »…) : séance réduite (shell.ts)
+    var via = b && e.target.closest('#nav') ? 'nav' : 'act';
+    if (b) setTimeout(function(){ sendTab(via); }, 0);
   }, true);
-  addEventListener('resize', function(){ send({ type: 'tab', v: cur(), nav: navH() }); });
+  addEventListener('resize', function(){ send({ type: 'tab', v: cur(), nav: navH(), via: 'resize' }); });
+  // la barre change de hauteur après le chargement (marge du bas de l'iPhone ajoutée ensuite : 67 puis 101) : la suivre, sinon la
+  // pastille et la barre de repos chevauchaient les onglets (06/12)
+  var nv = document.getElementById('nav');
+  if (nv && typeof ResizeObserver === 'function') new ResizeObserver(function(){ send({ type: 'tab', v: cur(), nav: navH(), via: 'resize' }); }).observe(nv);
   // glisser entre onglets ou action qui change d'onglet (bloc 2) : le natif suit aussi (sinon l'écran natif restait caché)
   var lastTab = cur(), r0 = window.render;
-  if (typeof r0 === 'function') window.render = function(){ var x = r0.apply(this, arguments), v = cur(); if (v !== lastTab) { lastTab = v; send({ type: 'tab', v: v, nav: navH() }); } return x; };
-  send({ type: 'tab', v: cur(), nav: navH() });
+  if (typeof r0 === 'function') window.render = function(){ var x = r0.apply(this, arguments), v = cur(); if (v !== lastTab) { lastTab = v; sendTab('act'); } markNav(); return x; };
+  send({ type: 'tab', v: cur(), nav: navH(), via: 'init', live: lite() });
   send({ type: 'ready' });
   } catch (err) { send({ type: 'ready', error: 'pont : ' + String(err) }); }
   return true;
@@ -473,17 +499,36 @@ export function call<T>(name: string, ...args: unknown[]): Promise<T> {
     web.injectJavaScript(`window.__mb && window.__mb.call(${id}, ${JSON.stringify(name)}, ${JSON.stringify(args)}); true;`);
   });
 }
-// Onglet natif affiché par-dessus l'app web (la barre d'onglets du web reste visible en dessous)
-export type NativeTab = 'nutrition' | 'seance' | null;
-const NATIVE: Record<string, NativeTab> = { today: 'nutrition', workout: 'seance' };
-let shell = { tab: null as NativeTab, nav: 90 };
+// Onglet natif affiché par-dessus l'app web (la barre d'onglets du web reste visible en dessous) et séance réduite en pastille :
+// règles dans shell.ts (testées)
+export type { NativeTab } from './shell';
+let shell: Shell = SHELL0;
 const sListeners = new Set<() => void>();
 const sSub = (f: () => void) => { sListeners.add(f); return () => { sListeners.delete(f); }; };
 const sGet = () => shell;
-const setShell = (o: Partial<typeof shell>) => { shell = { ...shell, ...o }; sListeners.forEach(f => f()); };
+const setShell = (o: Partial<Shell>) => { shell = { ...shell, ...o }; sListeners.forEach(f => f()); };
 export function useShell() { return useSyncExternalStore(sSub, sGet, sGet); }
 // « Version complète » : montrer l'onglet web tel quel (jusqu'au prochain toucher dans la barre)
 export function showWebTab(v: string, k?: string | null) { setShell({ tab: null }); call('tab', v, k).catch(() => {}); }
+// séance en cours : la rouvrir (pastille, « Reprendre ») ou la réduire en pastille (⌄, glissé vers le bas) sans changer d'onglet tout seul
+export function openLive() { setShell(openSeance(shell)); }
+export function reduceLive() { const r = reduceSeance(shell); setShell(r.sh); if (r.go) call('tab', r.go).catch(() => {}); }
+// séance ouverte par-dessus une autre page : « Séance » allumé dans la barre du web
+export function useNavMark() { return navMark(useShell()); }
+// « Commencer » : la nouvelle séance s'affiche en grand (même si la précédente avait été réduite)
+export function showLive() { setShell({ open: true, rise: false }); }
+
+// séance en cours en très court (nom, durée, pause) : la pastille au-dessus des onglets la suit sur tous les onglets,
+// sans demander toute la séance au moteur web à chaque changement (06/12)
+export type LiveLite = { id: string; name: string; durBase: number; paused: number | null } | null;
+let liveLite: LiveLite = null;
+const lListeners = new Set<() => void>();
+const lSub = (f: () => void) => { lListeners.add(f); return () => { lListeners.delete(f); }; };
+const lGet = () => liveLite;
+const setLite = (x: LiveLite) => { if (JSON.stringify(x) === JSON.stringify(liveLite)) return; liveLite = x; lListeners.forEach(f => f());
+  // séance terminée ou abandonnée alors qu'elle était ouverte par-dessus une autre page : on revient sur cette page
+  if (!x && shell.tab === 'seance' && shell.web !== 'workout') setShell(reduceSeance(shell).sh); };
+export function useLiveLite() { return useSyncExternalStore(lSub, lGet, lGet); }
 
 // « version » des données : augmente à chaque changement dans l'app web → les écrans natifs se rechargent
 let version = 0;
@@ -493,7 +538,9 @@ const vGet = () => version;
 const bump = () => { version++; vListeners.forEach(f => f()); };
 export function useWebVersion() { return useSyncExternalStore(vSub, vGet, vGet); }
 
-export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; screen?: string; id?: number; value?: unknown }) {
+export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; screen?: string; id?: number; value?: unknown; live?: LiveLite }) {
+  if ('live' in m && (m.type === 'changed' || m.type === 'tab')) setLite(m.live ?? null);
+  if (m.type === 'vm' && m.vm) { const L = m.vm.live; setLite(L ? { id: L.id, name: L.name, durBase: L.durBase ?? L.start, paused: L.paused ?? null } : null); }
   if (m.type === 'res' && m.id != null) { const p = pending.get(m.id); if (p) { clearTimeout(p.to); pending.delete(m.id); if (m.error) p.ko(new Error(m.error)); else p.ok(m.value); } return; }
   if (__DEV__ && m.type !== 'vm' && m.type !== 'changed') console.log('[pont]', m.type, m.error || m.screen || '');
   if (m.type === 'ready') { ready = true; snap = { vm, ready }; emit(); pull(); bump(); }
@@ -501,9 +548,10 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
   else if (m.type === 'vm' && m.vm) { vm = m.vm; snap = { vm, ready }; emit(); }
   else if (m.type === 'vm' && m.error && __DEV__) console.log('[pont] vm', m.error); // résumé impossible à calculer : le dire (sinon l'écran reste figé)
   else if (m.type === 'tab') {
-    const v = String((m as { v?: string }).v || ''), nav = Number((m as { nav?: number }).nav) || shell.nav;
-    setShell({ tab: NATIVE[v] || null, nav }); // toucher un onglet : natif s'il existe, sinon la page web
+    const v = String((m as { v?: string }).v || ''), nav = Number((m as { nav?: number }).nav), via = (m as { via?: Via }).via || 'act';
+    setShell(onTab(shell, v, via, nav)); // toucher un onglet : natif s'il existe, sinon la page web ; la séance se réduit ou s'ouvre
   }
+  else if (m.type === 'open' && m.screen === 'seance') openLive();
   else if (m.type === 'open' && m.screen === 'scanner') call<string>('today').then(k => router.push({ pathname: '/scanner', params: { k } })).catch(() => {});
   else if (m.type === 'open' && m.screen === 'ajout') { const meal = String((m as { meal?: string }).meal || ''); call<string>('today').then(k => router.push({ pathname: '/ajout', params: { k, meal } })).catch(() => {}); }
 }

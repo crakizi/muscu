@@ -9,6 +9,7 @@ import { Ring, RingText } from '@/components/ring';
 import { ScreenHeader } from '@/components/screen-header';
 import { call, showWebTab } from '@/data/bridge';
 import { addDays, dayLabel, type DayData, type Entry, r0, useDay } from '@/data/nutrition';
+import { usePillSpace } from '@/screens/seance/live-pill';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
 
 // Écran Nutrition natif (étape 3) : un but = voir ce qu'il reste à manger et ajouter un aliment.
@@ -19,6 +20,7 @@ export function Nutrition() {
   const [k, setK] = useState<string | null>(null);
   const { data, err } = useDay(k);
   const key = data?.k || k;
+  const lift = usePillSpace(); // séance en cours réduite : le bouton « + Ajouter un aliment » passe au-dessus de sa pastille (06/12)
   const more = () => ActionSheetIOS.showActionSheetWithOptions(
     { options: ['Version complète (IA, micro-nutriments, copier hier…)', 'Annuler'], cancelButtonIndex: 1 },
     i => { if (i === 0) showWebTab('today', key); });
@@ -28,7 +30,7 @@ export function Nutrition() {
       {!data ? (
         <View style={{ flex: 1 }}><ScreenHeader title="Nutrition" t={t} /><View style={s.center}>{err ? <Text style={{ color: t.muted }}>{err}</Text> : <ActivityIndicator />}</View></View>
       ) : (
-        <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 100 }]}>
+        <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 100 + lift }]}>
           <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title={dayLabel(data.k, data.today)} t={t} action="Plus" onAction={more} /></View>
           <NutSeg t={t} />
           <DayBar data={data} t={t} onGo={d => setK(addDays(data.k, d))} onToday={() => setK(data.today)} />
@@ -37,7 +39,7 @@ export function Nutrition() {
         </ScrollView>
       )}
       {data && (
-        <Pressable onPress={() => router.push({ pathname: '/ajout', params: { k: data.k } })} style={[s.add, { bottom: space[3], backgroundColor: t.action }]} accessibilityRole="button" accessibilityLabel="Ajouter un aliment">
+        <Pressable onPress={() => router.push({ pathname: '/ajout', params: { k: data.k } })} style={[s.add, { bottom: space[3] + lift, backgroundColor: t.action }]} accessibilityRole="button" accessibilityLabel="Ajouter un aliment">
           <Text style={[s.addTxt, { color: t.onAction }]}>+ Ajouter un aliment</Text>
         </Pressable>
       )}
