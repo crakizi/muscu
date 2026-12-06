@@ -30,7 +30,8 @@ def source_part(): # iPhone : l'écran Séance natif suit la même règle pour �
   I = open(os.path.join(D, "..", "mobile", "src", "screens", "seance", "index.tsx"), encoding="utf-8").read()
   check("iPhone : « Nouveau record » = règle de Progrès (liveRecordKind : égalité exclue, séries de la séance comprises, échauffement selon le réglage ; cas communs testés dans measure.test.ts)", "liveRecordKind(v, wu, ex, mt)" in C and "recordLabel(rk, v)" in C)
   check("iPhone : pas de séance d'avant → prior null (jamais de record la 1re fois) ; maxima d'avant par recPrior (record-inject.ts, testé) ; réglage « Échauffement dans les stats » transmis", "var prior = null, dayOther = []" in B and "prior = recPrior(pool)" in B and "prior: prior, dayOther: dayOther" in B and "wuStats:" in B and "recordKindLive(v, ex.prior" in open(os.path.join(D, "..", "mobile", "src", "data", "measure.ts"), encoding="utf-8").read())
-  check("iPhone : le message dit le record battu (« 🏆 Nouveau record : charge max ! »)", "setRecord(`🏆 Nouveau record : ${lab} !`)" in I)
+  # 06/12 (séance façon Hevy) : le message « 🏆 Nouveau record : charge max ! » est remplacé par le bandeau doré, qui dit toujours le record battu
+  check("iPhone : le bandeau du record dit le record battu (« 🏆 Nouveau record ! » + nom · type en clair, ex. charge max)", "label: recordLabel(rk, full)" in I and "🏆 Nouveau record !" in I and "· {banner.label}" in I)
 
 async def main():
   source_part()
