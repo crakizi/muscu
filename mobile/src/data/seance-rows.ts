@@ -1,0 +1,204 @@
+// Écran de séance style Hevy (maquette S1 validée par Vuthy, 06/12) : règles du tableau SÉRIE | PRÉCÉDENT | KG | RÉPS | ✓.
+// Règles pures (testées : seance-rows.test.ts), utilisées par l'écran natif (src/screens/seance/) et par le pont (bridge.ts).
+//
+// Données (format additif, rien de renommé ni supprimé : les anciennes séances se lisent pareil) :
+//  · série notée (moteur web, w.ex[i].sets) : { w, r, rir, wu, t, sec?, km? } + NOUVEAU « k » facultatif : 'd' (drop set) | 'f' (à l'échec) ;
+//    sans « k » : série normale (ou échauffement si wu) — exactement comme avant ;
+//  · lignes pas encore validées (NOUVEAU, w.ex[i].pend, seulement pendant la séance, retiré à la fin) : [{ k, w?, r?, sec?, km?, cp? }]
+//    (valeurs tapées seulement ; sans pend : lignes de départ calculées = programme sinon la dernière fois).
+//
+// Règles PRÉCÉDENT (06/12, maquettes Prec0-6) : comparer par TYPE et par RANG avec la dernière séance du même exercice
+// (même variante) : W avec W, 1re série de travail avec la 1re, D avec D ; un échauffement en plus ne décale jamais rien ;
+// séries en plus = « — » ; séries pas faites retirées = pas enregistrées (pas « moins bien »), rappelées sur une ligne grise ;
+// série retirée au milieu = les suivantes remontent et se recomparent ; autre variante = « — » + charge proposée convertie.
+import { type MSet, type Mt, setCmp } from './measure.ts';
+
+export type Kind = 'w' | 'n' | 'd' | 'f'; // échauffement, normale, drop set, à l'échec
+export type Cls = 'w' | 'work' | 'd';      // classes comparées entre elles (F = une série de travail poussée à l'échec)
+export type LSet = MSet & { k?: string | null; rir?: number | null; t?: number; w?: number; r?: number };
+export type Pend = { k: Kind; w?: number; r?: number; sec?: number; km?: number; rir?: number | null; cp?: boolean }; // cp : « + Ajouter une série » (reprend la ligne du dessus)
+export type Vals = { w: number | null; r: number | null; sec?: number | null; km?: number | null };
+export type Row = {
+  logged: boolean; idx: number;        // place dans sets (validée) ou dans pend (pas validée)
+  kind: Kind; cls: Cls; rank: number;  // rang dans sa classe (0 = la 1re)
+  label: string;                       // '1', '2'… ; 'W', 'D', 'F'
+  prev: LSet | null;                   // la même série la dernière fois (même classe, même rang)
+  vals: Vals; rir: number | null;      // valeurs affichées (notées, tapées ou grises) ; RIR noté ou choisi
+  typed: { w: boolean; r: boolean; sec: boolean; km: boolean }; // pas validée : tapé (noir) ou proposé (gris)
+  up: boolean;                         // validée et mieux que la même série la dernière fois (▲ verte ; pareil ou moins bien : rien)
+};
+export type Sib = { name: string; eq: string | null; date: number; sets: LSet[] }; // la dernière fois avec une AUTRE variante
+export type RowsIn = {
+  sets: LSet[]; pend?: Pend[] | null; prev: LSet[] | null; // prev = la dernière séance, toutes ses séries (échauffements compris)
+  planK?: string[] | null; planN?: number;                // plan série par série du programme / séries prévues (décharge, rattrapage)
+  sug?: { w: number | null; up?: boolean } | null; rr: [number, number]; mt: Mt; step: number;
+  eq?: string | null; sib?: Sib | null; bw?: number; // poids du corps (lesté / assisté)
+};
+
+export const kindOf = (s: { wu?: boolean; k?: string | null }): Kind => (s.wu ? 'w' : s.k === 'd' ? 'd' : s.k === 'f' ? 'f' : 'n');
+export const clsOf = (k: Kind): Cls => (k === 'w' ? 'w' : k === 'd' ? 'd' : 'work');
+const asKind = (t: unknown): Kind => (t === 'w' || t === 'd' || t === 'f' ? t : 'n');
+const nz = (v: unknown) => { const x = +(v as number); return isFinite(x) ? x : 0; };
+const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
+export const roundTo = (v: number, step: number) => { const s = step > 0 ? step : 2.5; return Math.max(0, Math.round(Math.round(v / s) * s * 100) / 100); };
+
+// Lignes de départ : le programme (plan série par série, sinon le nombre de séries) sinon la dernière fois, sinon 3 normales
+export function defaultKinds(planK: string[] | null | undefined, planN: number | undefined, last: LSet[] | null | undefined): Kind[] {
+  const lastK = (last || []).map(kindOf), n = planN && planN > 0 ? Math.round(planN) : 0;
+  if (planK && planK.length) {
+    const K = planK.map(asKind), W = K.filter(k => k === 'w'), body = K.filter(k => k !== 'w');
+    const want = n || body.length, out = body.slice(0, want); while (out.length < want) out.push('n');
+    return [...W, ...out];
+  }
+  if (n) return [...lastK.filter(k => k === 'w'), ...Array<Kind>(n).fill('n')];
+  return lastK.length ? lastK : ['n', 'n', 'n'];
+}
+
+// Lignes pas encore validées : celles enregistrées (pend), sinon les lignes de départ moins les séries déjà notées (par classe) ;
+// un échauffement pas fait disparaît dès qu'une série de travail est notée (on l'a sauté, ce n'est pas une série « pas faite »)
+export function pendingOf(pend: Pend[] | null | undefined, kinds: Kind[], logged: LSet[]): Pend[] {
+  if (Array.isArray(pend)) return pend.map(p => ({ ...p, k: asKind(p.k) }));
+  const used: Record<Cls, number> = { w: 0, work: 0, d: 0 }; logged.forEach(s => { used[clsOf(kindOf(s))]++; });
+  const anyWork = logged.some(s => !s.wu), out: Pend[] = [];
+  kinds.forEach(k => { const c = clsOf(k); if (used[c] > 0) { used[c]--; return; } if (k === 'w' && anyWork) return; out.push({ k }); });
+  return out;
+}
+
+// séries de la dernière fois rangées par classe, dans l'ordre
+export function byCls(sets: LSet[] | null | undefined): Record<Cls, LSet[]> {
+  const o: Record<Cls, LSet[]> = { w: [], work: [], d: [] }; (sets || []).forEach(s => o[clsOf(kindOf(s))].push(s)); return o;
+}
+
+// Mot du matériel (« 1re fois en haltères · avec la barre, la dernière fois : … ») et conversion de charge entre variantes
+export const EQ_IN: Record<string, string> = { barre: 'avec la barre', halteres: 'en haltères', machine: 'à la machine', poulie: 'à la poulie', corps: 'au poids du corps' };
+// facteur appliqué à la charge de l'autre variante (haltères : par haltère). Estimation prudente, arrondie au pas du matériel.
+const CONV: Record<string, number> = {
+  'barre>halteres': 0.4, 'halteres>barre': 2.5, 'barre>machine': 1, 'machine>barre': 1, 'halteres>machine': 2, 'machine>halteres': 0.5,
+  'barre>poulie': 0.7, 'poulie>barre': 1.4, 'halteres>poulie': 1.6, 'poulie>halteres': 0.6, 'machine>poulie': 0.7, 'poulie>machine': 1.4,
+};
+export function convFactor(from: string | null | undefined, to: string | null | undefined): number | null {
+  if (!from || !to) return null; if (from === to) return 1; return CONV[`${from}>${to}`] ?? null;
+}
+// pas de −/+ du pavé : selon le matériel (barre : 2 × le plus petit disque s'il est réglé), sinon le réglage « incrément » (2,5 kg)
+export function stepFor(eq: string | null | undefined, inc: number, plateMin?: number | null): number {
+  if (eq === 'barre' && plateMin && plateMin > 0) return Math.round(2 * plateMin * 100) / 100;
+  if (eq === 'halteres') return 2; if (eq === 'machine') return 5;
+  return inc > 0 ? inc : 2.5;
+}
+
+const W_RAMP = [[0.5, 10], [0.7, 6], [0.85, 3]] as const; // échauffement sans « dernière fois » : 50 % × 10, 70 % × 6, 85 % × 3
+const valsOf = (s: LSet): Vals => ({ w: nz(s.w), r: nz(s.r), sec: s.sec != null ? nz(s.sec) : null, km: s.km != null ? nz(s.km) : null });
+
+// Le tableau complet : séries validées d'abord (dans l'ordre noté), puis les lignes à faire.
+export function buildRows(x: RowsIn): Row[] {
+  const { sets, mt, rr, step } = x, [lo, hi] = rr;
+  const pend = pendingOf(x.pend, defaultKinds(x.planK, x.planN, x.prev), sets);
+  const P = byCls(x.prev), cnt: Record<Cls, number> = { w: 0, work: 0, d: 0 };
+  const sibW = x.prev ? [] : byCls(x.sib?.sets).work, f = x.sib ? convFactor(x.sib.eq, x.eq) : null;
+  const rows: Row[] = [];
+  const head = (kind: Kind) => { const cls = clsOf(kind), rank = cnt[cls]++; return { kind, cls, rank, prev: P[cls][rank] ?? null,
+    label: kind === 'w' ? 'W' : kind === 'd' ? 'D' : kind === 'f' ? 'F' : String(rank + 1) }; };
+  sets.forEach((s, idx) => { const h = head(kindOf(s)); const g = h.cls !== 'w' && h.prev ? setCmp(s, h.prev, mt, x.bw || 75) : null;
+    rows.push({ ...h, logged: true, idx, vals: valsOf(s), rir: s.rir ?? null, typed: { w: true, r: true, sec: true, km: true }, up: g === 1 }); });
+  pend.forEach((p, idx) => {
+    const h = head(p.k), above = rows[rows.length - 1]?.vals ?? null;
+    const g = grey(h, p, above), typed = { w: p.w != null, r: p.r != null, sec: p.sec != null, km: p.km != null };
+    rows.push({ ...h, logged: false, idx, typed, up: false, rir: p.rir ?? null,
+      vals: { w: typed.w ? nz(p.w) : g.w, r: typed.r ? nz(p.r) : g.r, sec: typed.sec ? nz(p.sec) : g.sec ?? null, km: typed.km ? nz(p.km) : g.km ?? null } });
+  });
+  return rows;
+
+  // valeurs grises d'une ligne à faire : charge conseillée, sinon la dernière fois, sinon l'autre variante convertie, sinon la ligne du dessus
+  function grey(h: { cls: Cls; rank: number; prev: LSet | null }, p: Pend, above: Vals | null): Vals {
+    if (p.cp && above) return { ...above };
+    const pv = h.prev ? valsOf(h.prev) : null;
+    if (mt === 'time') return { w: 0, r: 0, sec: pv?.sec || above?.sec || 30, km: null };
+    if (mt === 'dist') return { w: 0, r: 0, km: pv?.km || above?.km || 1, sec: pv?.sec || above?.sec || 600 };
+    const repsNext = (r0: number | null | undefined) => (r0 ? (mt === 'r' ? Math.max(r0 + 1, lo) : clamp(r0 + 1, lo, hi)) : null);
+    if (h.cls === 'w') {
+      if (pv) return { w: pv.w, r: pv.r };
+      const top = x.sug?.w ?? byCls(x.prev).work[0]?.w ?? null, [k, r] = W_RAMP[Math.min(h.rank, 2)];
+      return { w: mt === 'r' ? 0 : top ? roundTo(nz(top) * k, step) : null, r };
+    }
+    if (h.cls === 'd') {
+      if (pv) return { w: pv.w, r: pv.r };
+      return above ? { w: mt === 'r' ? 0 : above.w != null ? roundTo(above.w * 0.75, step) : null, r: above.r } : { w: null, r: null };
+    }
+    // série de travail
+    const sw = sibW[h.rank] ?? sibW[sibW.length - 1];
+    const conv = sw && f != null && mt === 'wr' ? roundTo(nz(sw.w) * f, step) : null;
+    const w = mt === 'r' ? 0 : (mt === 'wr' && x.sug?.w != null ? x.sug.w : null) ?? pv?.w ?? conv ?? above?.w ?? null;
+    const r = mt !== 'r' && x.sug?.up ? lo : pv ? repsNext(pv.r) : sw ? clamp(nz(sw.r), lo, hi) : above?.r ?? hi;
+    return { w, r };
+  }
+}
+
+// Une ligne peut-elle être validée telle quelle ? (jamais « 0 kg × 8 » inventé : sans charge connue, il faut la taper)
+export function canLog(v: Vals, mt: Mt): boolean {
+  if (mt === 'time') return nz(v.sec) > 0;
+  if (mt === 'dist') return nz(v.km) > 0;
+  if (!(nz(v.r) > 0)) return false;
+  return mt === 'r' || mt === 'lest' || mt === 'assist' ? true : v.w != null;
+}
+
+// ✓ sur une ligne à faire : la série à noter et les lignes qui restent. Une série de travail notée efface les échauffements
+// pas faits placés AVANT elle (sautés) ; les autres lignes restent à leur place.
+export function afterLog(rows: Row[], at: number): { set: LSet; pend: Pend[] } {
+  const row = rows[at], todo = rows.filter(r => !r.logged), pos = todo.indexOf(row);
+  const set: LSet = { w: nz(row.vals.w), r: nz(row.vals.r), wu: row.kind === 'w' };
+  if (row.vals.sec != null && row.vals.sec > 0) set.sec = row.vals.sec; if (row.vals.km != null && row.vals.km > 0) set.km = row.vals.km;
+  if (row.kind === 'd' || row.kind === 'f') set.k = row.kind;
+  if (row.kind !== 'w' && row.rir != null) set.rir = row.rir;
+  const keep = todo.filter((r, k) => k !== pos && !(row.kind !== 'w' && r.kind === 'w' && k < pos));
+  return { set, pend: keep.map(toPend) };
+}
+// une ligne à faire telle qu'enregistrée (seulement ce qui a été tapé ; le gris est recalculé)
+export function toPend(r: Row): Pend {
+  const p: Pend = { k: r.kind };
+  if (r.typed.w && r.vals.w != null) p.w = r.vals.w; if (r.typed.r && r.vals.r != null) p.r = r.vals.r;
+  if (r.typed.sec && r.vals.sec != null) p.sec = r.vals.sec; if (r.typed.km && r.vals.km != null) p.km = r.vals.km;
+  if (r.rir != null) p.rir = r.rir;
+  return p;
+}
+export const pendOf = (rows: Row[]) => rows.filter(r => !r.logged).map(toPend);
+// « + Ajouter une série » : une ligne normale (drop set après un drop set) qui reprend en gris la ligne du dessus
+export function addRow(rows: Row[]): Pend[] {
+  const last = rows[rows.length - 1]; return [...pendOf(rows), { k: last && last.kind === 'd' ? 'd' : 'n', cp: true }];
+}
+// retirer une ligne à faire (glisser à gauche) : les suivantes remontent et se recomparent
+export function removePending(rows: Row[], at: number): Pend[] { return rows.filter((r, k) => !r.logged && k !== at).map(toPend); }
+// changer le type d'une ligne à faire (rangée du pavé) ; une ligne validée change par act('edit')
+export function setKindPending(rows: Row[], at: number, k: Kind): Pend[] { return rows.filter(r => !r.logged).map(r => (r === rows[at] ? { ...toPend(r), k } : toPend(r))); }
+// taper une valeur dans une ligne à faire : elle devient noire (les autres cases restent grises)
+export function typePending(rows: Row[], at: number, field: 'w' | 'r' | 'sec' | 'km' | 'rir', v: number | null): Pend[] {
+  return rows.filter(r => !r.logged).map(r => { if (r !== rows[at]) return toPend(r); const p = toPend(r); if (v == null) delete p[field]; else p[field] = v; return p; });
+}
+
+// séries pas faites (« 2 séries pas faites : Les faire / Les retirer ») : lignes à faire hors échauffement
+export const missing = (rows: Row[]) => rows.filter(r => !r.logged && r.kind !== 'w').length;
+
+// Ligne grise sous le tableau quand on fait moins de séries que la dernière fois :
+// « La dernière fois : 2 séries de plus · 85 × 7 · 85 × 6 » (séries de travail et drop sets sans ligne aujourd'hui)
+export function moreLastTime(rows: Row[], prev: LSet[] | null | undefined, fmt: (s: LSet) => string): string | null {
+  if (!prev || !prev.length) return null;
+  const P = byCls(prev), have: Record<Cls, number> = { w: 0, work: 0, d: 0 }; rows.forEach(r => { have[r.cls]++; });
+  const extra = [...P.work.slice(have.work).map(s => fmt(s)), ...P.d.slice(have.d).map(s => `D ${fmt(s)}`)];
+  if (!extra.length) return null;
+  return `La dernière fois : ${extra.length} série${extra.length > 1 ? 's' : ''} de plus · ${extra.join(' · ')}`;
+}
+// Autre variante : « 1re fois en haltères · avec la barre, la dernière fois : 85 × 8 · 85 × 8 · 85 × 7 »
+export function variantLine(sib: Sib | null | undefined, eq: string | null | undefined, prev: LSet[] | null | undefined, fmt: (s: LSet) => string): string | null {
+  if (!sib || (prev && prev.length)) return null;
+  const sets = byCls(sib.sets).work; if (!sets.length) return null;
+  const now = eq && EQ_IN[eq] ? `1re fois ${EQ_IN[eq]}` : '1re fois avec cette variante';
+  const was = sib.eq && EQ_IN[sib.eq] && sib.eq !== eq ? EQ_IN[sib.eq] : `en ${sib.name}`;
+  return `${now} · ${was}, la dernière fois : ${sets.map(fmt).join(' · ')}`;
+}
+
+// Bandeau Durée · Volume · Séries : séries de travail notées (échauffements hors volume), drop sets compris
+export function liveTotals(exs: { sets: LSet[]; mt?: Mt; hidden?: boolean }[]): { vol: number; n: number } {
+  let vol = 0, n = 0;
+  exs.forEach(e => (e.sets || []).forEach(s => { if (s.wu) return; if (!(nz(s.r) > 0 || nz(s.sec) > 0 || nz(s.km) > 0)) return; n++;
+    if ((e.mt ?? 'wr') === 'wr') vol += nz(s.w) * nz(s.r); }));
+  return { vol: Math.round(vol), n };
+}

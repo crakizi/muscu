@@ -1,0 +1,114 @@
+import * as Haptics from 'expo-haptics';
+import { useEffect, useSyncExternalStore } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { type Field, INT_FIELDS, fmtNum, stepLabel } from '@/data/pad';
+import { plateView } from '@/data/plates';
+import type { Kind } from '@/data/seance-rows';
+import { font, radius, space, type Tokens } from '@/theme';
+
+// Pavé numérique maison de la séance (maquette validée par Vuthy, 06/12 ; idée Hevy, à notre sauce) :
+// rangée des types de série (Normale par défaut, W · Échauffement, D · Drop set, F · Échec), RIR si le programme le demande,
+// 0-9, virgule, ⌫, « − 2,5 » / « + 2,5 » (pas du matériel), ⌄ fermer, → case suivante ; bulle « disques » pour la barre.
+// Couleurs des types : W orange, D bleu, F rouge (le rouge = l'échec, jamais « moins bien que la dernière fois »).
+export const kindColor = (k: Kind, t: Tokens) => (k === 'w' ? t.fn.warnFill : k === 'd' ? t.fn.info : k === 'f' ? t.fn.err : t.muted);
+const KINDS: [Kind, string, string][] = [['n', '1', 'Normale'], ['w', 'W', 'Échauffement'], ['d', 'D', 'Drop set'], ['f', 'F', 'Échec']];
+
+// hauteur du pavé ouvert (0 = fermé) : la pilule de repos et le message « Annuler » se posent au-dessus
+let padH = 0; const padL = new Set<() => void>();
+const setPadH = (h: number) => { if (h !== padH) { padH = h; padL.forEach(f => f()); } };
+export function usePadH() { return useSyncExternalStore(f => { padL.add(f); return () => { padL.delete(f); }; }, () => padH, () => padH); }
+
+export type PadProps = {
+  t: Tokens; field: Field; label: string; step: number; kind: Kind; showRir: boolean; rir: number | null;
+  plates: { total: number; bar: number | null } | null; bottom: number;
+  onKey: (k: string) => void; onStep: (dir: 1 | -1) => void; onKind: (k: Kind) => void; onRir: (v: number | null) => void; onNext: () => void; onClose: () => void;
+};
+export function NumPad(p: PadProps) {
+  const { t } = p, int = INT_FIELDS.includes(p.field);
+  const st = p.field === 'r' ? 1 : p.field === 'sec' ? 5 : p.field === 'km' ? 0.5 : p.step;
+  const key = (k: string) => { Haptics.selectionAsync(); p.onKey(k); };
+  const pv = p.plates ? plateView(p.plates.total, p.plates.bar) : null;
+  const plateTxt = !pv ? '' : pv.type === 'plates' ? `Par côté : ${pv.out.map(fmtNum).join(' + ')}${pv.rest > 0 ? ` (+${fmtNum(pv.rest)} à compléter)` : ''}`
+    : pv.type === 'bare' ? 'Barre seule' : pv.type === 'below' ? `Moins que la barre (${fmtNum(pv.bar)} kg)` : pv.type === 'unset' ? 'Poids de la barre pas réglé' : '';
+  useEffect(() => () => setPadH(0), []);
+  return (
+    <View onLayout={e => setPadH(Math.round(e.nativeEvent.layout.height))} style={[s.wrap, { bottom: p.bottom, backgroundColor: t.sunken, borderColor: t.line }]}>
+      <View style={s.top}>
+        <Text style={[s.topLab, { color: t.muted }]} numberOfLines={1}>{p.label}</Text>
+        {!!plateTxt && <View style={[s.bubble, { backgroundColor: t.card, borderColor: t.line }]}><Text style={[s.bubbleTxt, { color: t.text }]} numberOfLines={1}>{plateTxt}</Text></View>}
+      </View>
+      <View style={s.kinds} accessibilityRole="radiogroup">
+        {KINDS.map(([k, letter, name]) => {
+          const on = p.kind === k, c = kindColor(k, t);
+          return (
+            <Pressable key={k} onPress={() => { Haptics.selectionAsync(); p.onKind(k); }} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`Type de série : ${name}`}
+              style={[s.kind, { backgroundColor: on ? t.card : 'transparent', borderColor: on ? c : t.line }]}>
+              <Text style={[s.kindL, { color: k === 'n' ? t.text : c }]}>{letter}</Text>
+              <Text style={[s.kindN, { color: on ? t.text : t.muted }]} numberOfLines={1}>{name}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {p.showRir && p.kind !== 'w' && (
+        <View style={s.rirRow}>
+          <Text style={[s.rirLab, { color: t.muted }]}>RIR</Text>
+          {[0, 1, 2, 3, 4].map(v => (
+            <Pressable key={v} onPress={() => p.onRir(p.rir === v ? null : v)} accessibilityRole="radio" accessibilityState={{ checked: p.rir === v }}
+              accessibilityLabel={`${v === 4 ? '4 ou plus' : v} répétitions en réserve`} style={[s.rir, { backgroundColor: p.rir === v ? t.action : t.card }]}>
+              <Text style={[s.rirTxt, { color: p.rir === v ? t.onAction : t.text }]}>{v === 4 ? '4+' : v}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+      <View style={s.grid}>
+        <View style={s.col3}>
+          {[['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']].map(r => <View key={r[0]} style={s.row}>{r.map(k => <Key key={k} t={t} label={k} onPress={() => key(k)} />)}</View>)}
+          <View style={s.row}>
+            <Key t={t} label="," dim={int} a11y="virgule" onPress={() => key(',')} />
+            <Key t={t} label="0" onPress={() => key('0')} />
+            <Key t={t} label="⌫" a11y="effacer" onPress={() => key('⌫')} />
+          </View>
+        </View>
+        <View style={s.col1}>
+          <Key t={t} label="⌄" a11y="Fermer le pavé" onPress={p.onClose} />
+          <Key t={t} label={stepLabel(st, -1)} a11y={`moins ${fmtNum(st)}`} onPress={() => { Haptics.selectionAsync(); p.onStep(-1); }} />
+          <Key t={t} label={stepLabel(st, 1)} a11y={`plus ${fmtNum(st)}`} onPress={() => { Haptics.selectionAsync(); p.onStep(1); }} />
+          <Key t={t} label="→" a11y="Case suivante" on onPress={p.onNext} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+// une touche du pavé (composant à part : recréé à chaque frappe, il perdait les touches tapées vite à la suite)
+function Key({ t, label, on, dim, a11y, onPress }: { t: Tokens; label: string; on?: boolean; dim?: boolean; a11y?: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} disabled={dim} accessibilityRole="button" accessibilityLabel={a11y ?? label}
+      style={({ pressed }) => [s.key, { backgroundColor: on ? t.action : pressed ? t.line : t.card, opacity: dim ? 0.35 : 1 }]}>
+      <Text style={[s.keyTxt, { color: on ? t.onAction : t.text }, label.length > 3 && s.keySmall]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const s = StyleSheet.create({
+  wrap: { position: 'absolute', left: 0, right: 0, borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: space[2], paddingTop: space[2], paddingBottom: space[2], gap: space[2] },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: 24, paddingHorizontal: space[1] },
+  topLab: { fontSize: font.xs, fontWeight: '700', letterSpacing: 0.6, flexShrink: 0 },
+  bubble: { marginLeft: 'auto', borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: space[3], paddingVertical: 3, flexShrink: 1 },
+  bubbleTxt: { fontSize: font.xs, fontWeight: '600' },
+  kinds: { flexDirection: 'row', gap: space[1] },
+  kind: { flex: 1, borderWidth: 1.5, borderRadius: radius.sm, paddingVertical: 4, alignItems: 'center' },
+  kindL: { fontSize: font.md, fontWeight: '800' },
+  kindN: { fontSize: 11, fontWeight: '600' },
+  rirRow: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
+  rirLab: { fontSize: font.xs, fontWeight: '700', width: 34, textAlign: 'center' },
+  rir: { flex: 1, borderRadius: radius.sm, paddingVertical: 6, alignItems: 'center' },
+  rirTxt: { fontSize: font.sm, fontWeight: '700' },
+  grid: { flexDirection: 'row', gap: space[1] },
+  col3: { flex: 3, gap: space[1] }, col1: { flex: 1, gap: space[1] },
+  row: { flexDirection: 'row', gap: space[1] },
+  key: { flex: 1, height: 46, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  keyTxt: { fontSize: 22, fontWeight: '500' },
+  keySmall: { fontSize: font.md, fontWeight: '700' },
+});

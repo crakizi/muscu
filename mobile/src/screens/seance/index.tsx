@@ -2,21 +2,27 @@ import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useEffect, useState, useSyncExternalStore } from 'react';
-import { ActionSheetIOS, ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { ActionSheetIOS, ActivityIndicator, Alert, Animated, Dimensions, Easing, Pressable, ScrollView, type ScrollViewInstance, Share, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { act, call, showWebTab, useSeance } from '@/data/bridge';
+import { act, call, type LiveEx, type SetRow, showWebTab, useSeance } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
 import { Ended } from '@/data/ended';
+import { liveRecordKind, recordLabel, setScore } from '@/data/measure';
 import { navOnce } from '@/data/once';
+import { type Field, fmtNum, nextCell, padKey, padNum, type PadState, stepBy } from '@/data/pad';
 import { setPlateMin } from '@/data/plates';
+import { capCrossed, RECORD_CAPS } from '@/data/record-caps';
+import { recordFx } from '@/data/record-fx';
+import { recordBefore, recSet, rowRecords } from '@/data/records-live';
 import { Rest } from '@/data/rest';
-import { ExerciseCard } from '@/screens/seance/exercise-card';
+import { nextLabel } from '@/data/rest-logic';
+import { addRow, afterLog, buildRows, canLog, type Kind, liveTotals, missing, type Pend, pendOf, removePending, type Row, setKindPending, stepFor, typePending } from '@/data/seance-rows';
+import { colsOf, ExerciseBlock } from '@/screens/seance/exercise-block';
+import { NumPad, usePadH } from '@/screens/seance/numpad';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
-
-const dur = (ms: number) => { const m = Math.floor(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
 
 // Écran Séance natif (étape 2 de la migration). Les données et les calculs viennent de l'app web (src/data/bridge.ts).
 export function Seance() {
@@ -105,33 +111,142 @@ function Choose({ t }: { t: Tokens }) {
   );
 }
 
-// Séance en cours : chrono, cartes d'exercice, « Terminer » en bas
+// Séance en cours, façon Hevy (maquette S1 validée par Vuthy le 06/12, à notre sauce) :
+//  · en-tête : ⌄ (réduire : revient à l'Accueil, la séance continue), titre + chrono (un tap = pause, durée, note, réglages, abandonner),
+//    bouton minuteur, « Terminer » ; bandeau Durée · Volume · Séries ;
+//  · un bloc par exercice (exercise-block.tsx) avec le tableau SÉRIE | PRÉCÉDENT | KG | RÉPS | ✓ (règles : src/data/seance-rows.ts) ;
+//  · pavé numérique maison (numpad.tsx), repos lancé à la validation (pilule du bas : gros temps, −15 s / +15 s / Passer) ;
+//  · records : numéro → 🏆, son + vibration (Réglages muscu), bandeau doré 3 s, bulle au tap, très gros records en plein écran.
+// Retiré (décision de Vuthy, 06/12) : le résumé « Tu progresses… 1▲ 0＝ 0▼ · volume +17 % » et la grande carte − / +.
+// Déplacé : « Modifier » → ⋯ de l'exercice « Réorganiser les exercices » ; calories → menu du titre ; « Terminer la séance » → en-tête.
+type Focus = { i: number; row: number; field: Field } | null;
+type Banner = { name: string; label: string; before: string | null; after: string; ratio: number } | null;
+type Optim = Record<number, { sets: SetRow[]; pend: Pend[]; at: number }>;
+// valeur « optimiste » encore utile : la séance renvoyée par le moteur web ne la contient pas encore, et elle a moins de 1,5 s
+// (calculé pendant le rendu, rien à nettoyer : un état nettoyé dans un effet ou pendant le rendu gênait le glissement « Retirer »)
+const optimLive = (x: Optim[number] | undefined, e: LiveEx | undefined, now: number) =>
+  !!x && !!e && !(e.sets.length === x.sets.length && JSON.stringify(e.pend ?? null) === JSON.stringify(x.pend)) && now - x.at < 1500;
+const capShown = new Set<string>(); // très gros record : une fois par séance au plus
 function Live({ t }: { t: Tokens }) {
   // l'écran reste allumé pendant la séance (réglable : Profil › Réglages muscu, bloc 2, livraison D)
   const awake = useSeance().vm?.keepAwake !== false;
   useEffect(() => { if (!awake) return; activateKeepAwakeAsync('seance').catch(() => {}); return () => { deactivateKeepAwake('seance').catch(() => {}); }; }, [awake]);
   const { vm } = useSeance(); const live = vm!.live!; const ins = useSafeAreaInsets();
   const [now, setNow] = useState(() => Date.now());
-  const [record, setRecord] = useState<string | null>(null); // message du record (« 🏆 Nouveau record : charge max ! »)
-  useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(iv); }, []);
-  useEffect(() => { if (!record) return; const to = setTimeout(() => setRecord(null), 3500); return () => clearTimeout(to); }, [record]);
-  const shown = live.ex.filter(e => !e.hidden); // retirés par « Modifier » avec des séries : cachés (séries enregistrées à la fin)
-  const doneN = shown.filter(e => e.done).length;
-  // « Terminer la séance ? » : une seule fenêtre avec ce qui a changé (livraison 5, option B) — remplace l'ancienne question
-  const finish = () => { if (navOnce()) router.push('/terminer'); };
-  const cancel = () => Alert.alert('Abandonner la séance ?', 'Les séries notées seront supprimées.', [{ text: 'Non', style: 'cancel' }, { text: 'Oui, supprimer', style: 'destructive', onPress: () => { Rest.stop(); Chrono.clear(); act('cancel'); } }]);
-  // bloc 2, livraison C : durée sans les pauses ; « 32 min ▾ » = pause ou corriger la durée (B, comme Hevy et Fitbod) ; ⋯ = pause, note,
-  // réglages de cette séance, abandonner (maquette reglages-experts, écran 2) ; « Modifier » reste à côté du titre (pas en double)
+  const [focus, setFocus] = useState<Focus>(null);
+  const [pad, setPad] = useState<PadState | null>(null);
+  const [bubble, setBubble] = useState<{ i: number; row: number } | null>(null);
+  const [banner, setBanner] = useState<Banner>(null);
+  const [cap, setCap] = useState<{ kg: number; au: string } | null>(null);
+  const [undo, setUndo] = useState<{ text: string; run: () => void } | null>(null);
+  const [optim, setOptim] = useState<Optim>({});
+  const asked = useRef(new Set<string>());
+  const scroll = useRef<ScrollViewInstance>(null); const ys = useRef<Record<number, number>>({});
+  useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(iv); }, []);
+  useEffect(() => { if (!banner) return; const to = setTimeout(() => setBanner(null), 3000); return () => clearTimeout(to); }, [banner]);
+  useEffect(() => { if (!undo) return; const to = setTimeout(() => setUndo(null), 5000); return () => clearTimeout(to); }, [undo]);
+  // valeurs « optimistes » le temps que le moteur web renvoie la séance (évite de noter deux fois la même ligne en touchant vite)
+  const exOf = (i: number): LiveEx => (optimLive(optim[i], live.ex[i], now) ? { ...live.ex[i], sets: optim[i].sets, pend: optim[i].pend } : live.ex[i]);
+  const stepOf = (e: LiveEx) => stepFor(e.eq, vm!.inc, vm!.plateMin);
+  const rowsOf = (i: number, pend?: Pend[]) => { const e = exOf(i), mt = e.mt ?? 'wr';
+    return buildRows({ sets: e.sets, pend: pend ?? e.pend, prev: e.prev?.sets ?? null, planK: e.planK, planN: e.planN, sug: mt === 'wr' ? e.sug : null,
+      rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw }); };
+  const keep = (i: number, sets: SetRow[], pend: Pend[]) => setOptim(o => ({ ...o, [i]: { sets, pend, at: Date.now() } }));
+  const C = vm?.caps ?? {}; // ce que sait faire l'app web en ligne (pas de bouton qui ne ferait rien)
+
+  // ---- pavé ----
+  const colOf = (i: number, f: Field) => colsOf(exOf(i).mt).find(c => c.f === f);
+  // écrire la valeur du pavé dans la ligne ; renvoie les lignes à jour (pour un ✓ juste après)
+  const commit = (): { i: number; rows: Row[] } | null => {
+    if (!focus) return null; const { i, row, field } = focus, rows = rowsOf(i), r = rows[row];
+    if (!pad || pad.fresh || !r) return { i, rows };
+    const c = colOf(i, field), raw = padNum(pad.text), v = raw == null ? null : c?.div ? Math.round(raw * c.div) : raw;
+    const e = exOf(i);
+    if (r.logged) { const s0 = e.sets[r.idx]; if (!s0 || v == null) return { i, rows };
+      const nx = { w: s0.w, r: s0.r, sec: s0.sec, km: s0.km, [field]: v };
+      act('edit', { i, j: r.idx, w: nx.w, r: nx.r, sec: nx.sec, km: nx.km, rir: s0.rir, kind: r.kind });
+      const sets = e.sets.map((x, k) => (k === r.idx ? { ...x, [field]: v } : x)); keep(i, sets, pendOf(rows)); return { i, rows: rowsOf(i, pendOf(rows)) };
+    }
+    const pend = typePending(rows, row, field, v); keep(i, e.sets, pend); act('pend', { i, pend });
+    return { i, rows: rowsOf(i, pend) };
+  };
+  const openCell = (i: number, row: number, field: Field) => {
+    if (focus && (focus.i !== i || focus.row !== row || focus.field !== field)) commit();
+    const r = rowsOf(i)[row]; if (!r) return; const c = colOf(i, field), v = r.vals[field];
+    setFocus({ i, row, field }); setPad({ text: fmtNum(v == null ? null : c?.div ? Math.round(v / c.div * 10) / 10 : v), fresh: true }); setBubble(null);
+    setTimeout(() => { const y = ys.current[i]; if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y + 120 + row * 48 - 160), animated: true }); }, 50);
+  };
+  const close = () => { commit(); setFocus(null); setPad(null); };
+  const next = () => { if (!focus) return; const res = commit(); const rows = res?.rows ?? rowsOf(focus.i), fields = colsOf(exOf(focus.i).mt).map(c => c.f);
+    const todo = rows.map((r, k) => (!r.logged || k === focus.row ? k : -1)).filter(k => k >= 0), nx = nextCell(fields, todo, { row: focus.row, field: focus.field });
+    if (!nx) { setFocus(null); setPad(null); return; } openCell(focus.i, nx.row, nx.field); };
+  const padKind = (k: Kind) => { if (!focus) return; const res = commit(), { i, row } = focus, rows = res?.rows ?? rowsOf(i), r = rows[row], e = exOf(i); if (!r) return;
+    if (r.logged) { const s0 = e.sets[r.idx]; act('edit', { i, j: r.idx, w: s0.w, r: s0.r, sec: s0.sec, km: s0.km, rir: k === 'w' ? null : s0.rir, kind: k });
+      keep(i, e.sets.map((x, j) => (j === r.idx ? { ...x, wu: k === 'w', k: k === 'd' || k === 'f' ? k : undefined } : x)), pendOf(rows)); return; }
+    const pend = setKindPending(rows, row, k); keep(i, e.sets, pend); act('pend', { i, pend }); setPad(p => (p ? { ...p, fresh: true } : p)); };
+  const padRir = (v: number | null) => { if (!focus) return; const res = commit(), { i, row } = focus, rows = res?.rows ?? rowsOf(i), r = rows[row], e = exOf(i); if (!r) return;
+    if (r.logged) { const s0 = e.sets[r.idx]; act('edit', { i, j: r.idx, w: s0.w, r: s0.r, sec: s0.sec, km: s0.km, rir: v, kind: r.kind }); keep(i, e.sets.map((x, j) => (j === r.idx ? { ...x, rir: v } : x)), pendOf(rows)); return; }
+    const pend = typePending(rows, row, 'rir', v); keep(i, e.sets, pend); act('pend', { i, pend }); setPad(p => (p ? { ...p, fresh: true } : p)); };
+
+  // ---- ✓, retirer, ajouter ----
+  const askMissing = (k: number, title?: string) => {
+    const rows = rowsOf(k), n = missing(rows), e = exOf(k); if (!n) return false;
+    ActionSheetIOS.showActionSheetWithOptions({ title: title ?? `${n} série${n > 1 ? 's' : ''} pas faite${n > 1 ? 's' : ''}`, message: `${e.name} · retirées, elles ne sont pas enregistrées (ni comptées « moins bien »)`,
+      options: ['Les faire', 'Les retirer', 'Annuler'], destructiveButtonIndex: 1, cancelButtonIndex: 2 },
+      x => { if (x === 0) { const y = ys.current[k]; if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }
+        else if (x === 1) { keep(k, e.sets, []); act('pend', { i: k, pend: [] }); } });
+    return true;
+  };
+  const check = (i: number, at: number) => {
+    const res = focus?.i === i ? commit() : null, rows = res?.rows ?? rowsOf(i), row = rows[at], e = exOf(i), mt = e.mt ?? 'wr'; if (!row) return;
+    setFocus(null); setPad(null); setBubble(null);
+    if (row.logged) { // remettre à faire (la ligne garde ses valeurs, en noir)
+      const s0 = e.sets[row.idx], back: Pend = { k: row.kind, w: s0.w, r: s0.r, rir: s0.rir ?? null }; if (s0.sec) back.sec = s0.sec; if (s0.km) back.km = s0.km;
+      const pend = [back, ...pendOf(rows)]; keep(i, e.sets.filter((_, k) => k !== row.idx), pend); act('del', { i, j: row.idx, pend }); Haptics.selectionAsync(); return;
+    }
+    if (!canLog(row.vals, mt)) { openCell(i, at, colsOf(mt)[0].f); return; } // pas de charge connue : la taper d'abord
+    const first = !e.sets.length, { set, pend } = afterLog(rows, at);
+    const full: SetRow = { w: set.w ?? 0, r: set.r ?? 0, rir: set.wu ? null : set.rir ?? null, wu: !!set.wu, t: now, ...(set.sec ? { sec: set.sec } : {}), ...(set.km ? { km: set.km } : {}), ...(set.k ? { k: set.k as 'd' | 'f' } : {}) };
+    keep(i, [...e.sets, full], pend);
+    act('log', { i, w: full.w, r: full.r, sec: full.sec, km: full.km, rir: full.rir, wu: full.wu, k: full.k, pend });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    const nWork = e.sets.filter(x => !x.wu).length + (full.wu ? 0 : 1);
+    if (full.wu || e.ssRest !== false) Rest.start(e.id, full.wu ? 60 : e.rest, nextLabel(e.name, full.wu ? nWork + 1 : nWork + 1));
+    // records : très gros record (plein écran, une fois par séance), sinon bandeau doré
+    const todayMax = Math.max(0, ...[...(e.dayOther ?? []), ...e.sets].filter(x => !x.wu).map(x => +(x.w ?? 0) || 0));
+    const c = mt === 'wr' && !full.wu ? capCrossed(e.id, full.w, full.r, e.prior && e.prior.nR > 0 ? e.prior.maxW : null, todayMax) : null;
+    const rk = liveRecordKind(full, full.wu, e, mt);
+    if (c != null && !capShown.has(live.id)) { capShown.add(live.id); setCap({ kg: c, au: RECORD_CAPS[e.id].au }); recordFx({ snd: vm!.recSnd, vib: vm!.recVib }, true); }
+    else if (rk) {
+      const before = recordBefore(rk, e.best?.all ?? null, [...(e.dayOther ?? []), ...e.sets.filter(x => e.wuStats || !x.wu)]);
+      const sc = (x: { w?: number; r?: number; sec?: number; km?: number }) => setScore(x, mt, e.bw) || 0, a = sc(full), b = before ? sc(before) : 0;
+      setBanner({ name: e.name, label: recordLabel(rk, full), before: before ? recSet(before, mt) : null, after: recSet(full, mt), ratio: a > 0 && b > 0 ? Math.min(1, b / a) : 0.8 });
+      recordFx({ snd: vm!.recSnd, vib: vm!.recVib });
+    }
+    // séries pas faites de l'exercice d'avant : demandées en passant à l'exercice suivant (une fois par exercice)
+    if (first) for (let k = 0; k < i; k++) { const o = exOf(k), key = `${live.id}:${k}:${o.id}`;
+      if (o.hidden || o.dropped || asked.current.has(key) || !o.sets.length || (o.ss && o.ss === e.ss)) continue;
+      if (missing(rowsOf(k))) { asked.current.add(key); setTimeout(() => askMissing(k), 400); break; } }
+  };
+  const remove = (i: number, at: number) => {
+    const rows = rowsOf(i), row = rows[at], e = exOf(i); if (!row) return; setFocus(null); setPad(null); setBubble(null);
+    const name = row.kind === 'w' ? 'Échauffement' : row.kind === 'd' ? 'Drop set' : `Série ${row.kind === 'f' ? row.rank + 1 : row.label}`;
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    if (row.logged) { const s0 = e.sets[row.idx], pend = pendOf(rows); keep(i, e.sets.filter((_, k) => k !== row.idx), pend); act('del', { i, j: row.idx, pend });
+      setUndo({ text: `${name} retirée`, run: () => { keep(i, e.sets, pend); act('ins', { i, j: row.idx, set: s0, pend }); } }); return; }
+    const old = pendOf(rows), pend = removePending(rows, at); keep(i, e.sets, pend); act('pend', { i, pend });
+    setUndo({ text: `${name} retirée`, run: () => { keep(i, e.sets, old); act('pend', { i, pend: old }); } });
+  };
+  const add = (i: number) => { if (focus) close(); const pend = addRow(rowsOf(i)); keep(i, exOf(i).sets, pend); act('pend', { i, pend }); Haptics.selectionAsync(); };
+
+  // ---- en-tête ----
   const base = live.durBase ?? live.start, durMs = (live.paused ?? now) - base;
   const ask = !live.paused && live.lastAct && !(live.askOff && live.askOff >= live.lastAct) && now - live.lastAct >= 15 * 60000 ? { since: live.lastAct, min: Math.floor((now - live.lastAct) / 60000) } : live.ask ?? null;
-  const gross = live.kcal ? Math.round(live.kcal.net + live.kcal.bmrMin * Math.max(0, durMs / 60000)) : null; // sans les pauses (bloc 2)
   const pause = () => { Haptics.selectionAsync(); call('pause').catch(() => {}); };
   const resume = () => { Haptics.selectionAsync(); call('resume').catch(() => {}); };
+  const cancel = () => Alert.alert('Abandonner la séance ?', 'Les séries notées seront supprimées.', [{ text: 'Non', style: 'cancel' }, { text: 'Oui, supprimer', style: 'destructive', onPress: () => { Rest.stop(); Chrono.clear(); act('cancel'); } }]);
   const fixDur = () => Alert.prompt('Corriger la durée', 'Durée de la séance en minutes (les pauses restent enlevées)', [{ text: 'Annuler', style: 'cancel' },
     { text: 'Enregistrer', onPress: (v?: string) => { const m = parseFloat(String(v || '').replace(',', '.')); if (m >= 0) call('setDur', m).catch(() => {}); } }], 'plain-text', String(Math.round(durMs / 60000)), 'number-pad');
-  const C = vm?.caps ?? {}; // ce que sait faire l'app web en ligne (pas de bouton qui ne ferait rien)
-  const durMenu = !C.pause ? undefined : () => ActionSheetIOS.showActionSheetWithOptions({ title: dur(durMs), options: [live.paused ? 'Reprendre la séance' : 'Mettre en pause', 'Corriger la durée', 'Annuler'], cancelButtonIndex: 2 },
-    i => { if (i === 0) { if (live.paused) resume(); else pause(); } else if (i === 1) fixDur(); });
   const note = () => Alert.prompt('Note de séance', 'Sensations, douleurs, machine prise…', [{ text: 'Annuler', style: 'cancel' }, { text: 'Enregistrer', onPress: (v?: string) => { call('note', v ?? '').catch(() => {}); } }], 'plain-text', live.notes ?? '');
   const today = () => ActionSheetIOS.showActionSheetWithOptions({ title: 'Réglages de cette séance', message: 'Pour aujourd’hui seulement',
     options: [`Noter le RIR : ${live.rirToday === false ? 'non' : 'oui'}`, `Séance légère (décharge) : ${live.light ? 'oui' : 'non'}`, 'OK'], cancelButtonIndex: 2 },
@@ -139,22 +254,57 @@ function Live({ t }: { t: Tokens }) {
   const more = () => {
     const items: [string, () => void][] = [];
     if (C.pause) items.push([live.paused ? 'Reprendre la séance' : 'Mettre en pause', () => { if (live.paused) resume(); else pause(); }]);
+    if (C.pause) items.push(['Corriger la durée', fixDur]);
     items.push(['Note de séance', note]);
+    if (live.kcal) items.push(['Calories de la séance', () => router.push('/calories')]);
     if (C.today) items.push(['Réglages de cette séance', today]);
     items.push(['Abandonner la séance', cancel]);
-    ActionSheetIOS.showActionSheetWithOptions({ options: [...items.map(x => x[0]), 'Annuler'], destructiveButtonIndex: items.length - 1, cancelButtonIndex: items.length }, i => { if (i < items.length) items[i][1](); });
+    ActionSheetIOS.showActionSheetWithOptions({ title: `${live.name} · ${fmtDur(durMs)}`, options: [...items.map(x => x[0]), 'Annuler'], destructiveButtonIndex: items.length - 1, cancelButtonIndex: items.length }, i => { if (i < items.length) items[i][1](); });
   };
-  // calories de la séance (total seulement, choix de Vuthy le 29/11) : nettes par les séries + avec le métabolisme de repos
-  const net = live.kcal ? Math.round(live.kcal.net) : null;
+  const timer = () => { const T = [60, 90, 120, 180]; const r = Rest.stop;
+    ActionSheetIOS.showActionSheetWithOptions({ title: 'Minuteur de repos', options: [...T.map(x => (x % 60 ? `${Math.floor(x / 60)} min ${x % 60}` : `${x / 60} min`)), 'Arrêter le minuteur', 'Annuler'], destructiveButtonIndex: T.length, cancelButtonIndex: T.length + 1 },
+      k => { if (k < T.length) Rest.start('minuteur', T[k], 'Minuteur'); else if (k === T.length) r(); }); };
+  const shown = live.ex.map((e, i) => ({ e, i })).filter(x => !x.e.hidden);
+  const finish = () => {
+    if (focus) close();
+    const L = shown.map(({ i }) => ({ i, n: missing(rowsOf(i)) })).filter(x => x.n > 0), n = L.reduce((a, x) => a + x.n, 0);
+    const go = () => { if (navOnce()) router.push('/terminer'); };
+    if (!n) { go(); return; }
+    const opts = ['Les faire', 'Les retirer', ...(C.unchecked && vm!.prog ? ['Les garder pour la prochaine fois'] : []), 'Annuler'];
+    ActionSheetIOS.showActionSheetWithOptions({ title: `${n} série${n > 1 ? 's' : ''} pas faite${n > 1 ? 's' : ''}`, message: L.map(x => `${exOf(x.i).name} : ${x.n}`).join(' · '), options: opts, destructiveButtonIndex: 1, cancelButtonIndex: opts.length - 1 },
+      k => { if (k === 0) { const y = ys.current[L[0].i]; if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }
+        else if (k === 1) { L.forEach(x => { keep(x.i, exOf(x.i).sets, []); act('pend', { i: x.i, pend: [] }); }); setTimeout(go, 150); }
+        else if (k === 2 && opts.length === 4) go(); });
+  };
+  const tot = liveTotals(shown.map(({ i }) => exOf(i)));
+  const fe = focus ? exOf(focus.i) : null, frows = focus ? rowsOf(focus.i) : null, fr = frows && focus ? frows[focus.row] : null;
+  const fcol = focus ? colOf(focus.i, focus.field) : null;
+  const padH = usePadH();
 
   return (
     <>
-      <ScrollView contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets keyboardDismissMode="interactive" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 110 }]}>
-        <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title={live.name} sub={`${live.paused ? 'en pause' : dur(durMs)} · ${doneN}/${shown.length} exercices`} t={t} onSub={durMenu} onMore={more}
-          action="Modifier" onAction={() => { if (navOnce()) router.push('/modifier-seance'); }} /></View>
+      <View style={[s.hdr, { paddingTop: ins.top + 4, backgroundColor: t.page, borderColor: t.line }]}>
+        <Pressable onPress={() => showWebTab('home')} hitSlop={8} style={s.hBtn} accessibilityRole="button" accessibilityLabel="Réduire la séance (elle continue) et revenir à l’Accueil">
+          <SymbolView name="chevron.down" size={20} tintColor={t.text} fallback={<Text style={{ color: t.text, fontSize: 20 }}>⌄</Text>} />
+        </Pressable>
+        <Pressable onPress={more} style={s.hMid} accessibilityRole="button" accessibilityLabel={`${live.name}, ${fmtDur(durMs)}. Pause, durée, note, réglages`}>
+          <Text style={[s.hTitle, { color: t.text }]} numberOfLines={1}>{live.name} ▾</Text>
+          <Text style={[s.hClock, { color: live.paused ? t.fn.warn : t.muted }]}>{live.paused ? '❙❙ en pause' : clockOf(durMs)}</Text>
+        </Pressable>
+        <Pressable onPress={timer} hitSlop={8} style={[s.hBtn, s.hTimer, { backgroundColor: t.sunken }]} accessibilityRole="button" accessibilityLabel="Minuteur de repos">
+          <SymbolView name="timer" size={18} tintColor={t.text} fallback={<Text style={{ color: t.text }}>⏱</Text>} />
+        </Pressable>
+        <Pressable onPress={finish} style={[s.hFinish, { backgroundColor: t.action }]} accessibilityRole="button" accessibilityLabel="Terminer la séance">
+          <Text style={[s.hFinishTxt, { color: t.onAction }]}>Terminer</Text>
+        </Pressable>
+      </View>
+      <ScrollView ref={scroll} contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" contentContainerStyle={[s.list, { paddingBottom: (focus ? padH : 0) + 120 }]}>
+        <View style={[s.stats, { borderColor: t.line }]} accessible accessibilityLabel={`Durée ${fmtDur(durMs)}, volume ${tot.vol} kilos, ${tot.n} séries`}>
+          <Stat t={t} k="Durée" v={fmtDur(durMs)} /><Stat t={t} k="Volume" v={`${tot.vol.toLocaleString('fr-FR')} kg`} /><Stat t={t} k="Séries" v={String(tot.n)} />
+        </View>
         {live.paused ? (
           <View style={[s.pbanner, { backgroundColor: t.hero }]}>
-            <View style={{ flex: 1 }}><Text style={[s.pbT, { color: t.onHero }]}>❙❙ Séance en pause · {dur(now - live.paused)}</Text><Text style={[s.pbS, { color: t.onHero }]}>le chrono de la séance est arrêté · noter une série reprend toute seule</Text></View>
+            <View style={{ flex: 1 }}><Text style={[s.pbT, { color: t.onHero }]}>❙❙ Séance en pause · {fmtDur(now - live.paused)}</Text><Text style={[s.pbS, { color: t.onHero }]}>le chrono de la séance est arrêté · noter une série reprend toute seule</Text></View>
             <Pressable onPress={resume} style={[s.pbBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button"><Text style={[s.pbBtnT, { color: t.roles.hero }]}>Reprendre</Text></Pressable>
           </View>
         ) : ask ? (
@@ -166,28 +316,97 @@ function Live({ t }: { t: Tokens }) {
             </View>
           </View>
         ) : null}
-        {net != null && (
-          <Pressable onPress={() => router.push('/calories')} style={s.kcal} accessibilityRole="button"
-            accessibilityLabel={`Environ ${net} kilocalories dépensées par les séries, ${gross} avec le métabolisme de repos. Voir le calcul`}>
-            <SymbolView name="flame" size={15} tintColor={t.accent} fallback={<Text style={s.kcalTxt}>🔥</Text>} />
-            <Text style={[s.kcalTxt, { color: t.muted }]}>≈ <Text style={{ color: t.text, fontWeight: '700' }}>{net} kcal</Text> par les séries · ≈ {gross} avec le repos · <Text style={{ color: t.accent, fontWeight: '600' }}>calcul ›</Text></Text>
-          </Pressable>
-        )}
-        {/* la fourchette « Reps visées » fait partie de la clé : si on la change dans la fiche, kg / reps pré-remplis suivent le nouveau conseil */}
-        {live.ex.map((e, i) => e.hidden ? null : <ExerciseCard key={`${live.id}-${i}-${e.id}-${e.rr.join('-')}`} ex={e} i={i} wid={live.id} inc={vm!.inc} t={t} onRecord={lab => setRecord(`🏆 Nouveau record : ${lab} !`)} />)}
-        {/* toujours visible en bas de la séance (maquette « modifier la séance », option B, Vuthy 29/11) */}
+        {shown.map(({ e: e0, i }) => { const e = exOf(i), rows = rowsOf(i);
+          return (
+            <View key={`${live.id}-${i}-${e0.id}`} onLayout={ev => { ys.current[i] = ev.nativeEvent.layout.y; }}>
+              <ExerciseBlock ex={e} i={i} t={t} rows={rows} recs={rowRecords({ ...e, mt: e.mt })} all={live.ex} ssOk={!!C.ss}
+                focus={focus?.i === i ? { row: focus.row, field: focus.field } : null} pad={focus?.i === i ? pad : null} bubble={bubble?.i === i ? bubble.row : null}
+                onCell={(row, f) => openCell(i, row, f)} onCheck={row => check(i, row)} onRemove={row => remove(i, row)} onAdd={() => add(i)} onRec={row => setBubble(row == null ? null : { i, row })} />
+            </View>
+          );
+        })}
         <Pressable onPress={() => { if (navOnce()) router.push('/ajout-exercice'); }} style={[s.addEx, { borderColor: t.roles.soft }]} accessibilityRole="button">
           <Text style={[s.addExTxt, { color: t.accent }]}>+ Ajouter un exercice</Text>
         </Pressable>
-        <Pressable onPress={finish} style={[s.finish, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.finishTxt, { color: t.onAction }]}>Terminer la séance</Text></Pressable>
         {!!live.notes && <Pressable onPress={note} style={[s.ask, { backgroundColor: t.card, borderColor: t.line }]} accessibilityRole="button"><Text style={[s.pbS, { color: t.muted }]}>📝 Note de séance</Text><Text style={{ color: t.text }}>{live.notes}</Text></Pressable>}
       </ScrollView>
-      {record && <View style={[s.toast, { top: ins.top + 8, backgroundColor: t.text }]}><Text style={[s.toastTxt, { color: t.page }]}>{record}</Text></View>}
+      {focus && fe && fr && fcol && pad && (
+        <NumPad t={t} bottom={0} field={fcol.div ? 'km' : focus.field} label={`${fcol.lab} · ${fr.kind === 'w' ? 'échauffement' : fr.kind === 'd' ? 'drop set' : `série ${fr.kind === 'f' ? fr.rank + 1 : fr.label}`}`}
+          step={stepOf(fe)} kind={fr.kind} showRir={live.rirToday !== false && !fe.rirOff && (fe.mt ?? 'wr') !== 'time' && (fe.mt ?? 'wr') !== 'dist'} rir={fr.rir}
+          plates={(fe.mt ?? 'wr') === 'wr' && fe.bar && focus.field === 'w' ? { total: pad.fresh ? fr.vals.w ?? 0 : padNum(pad.text) ?? 0, bar: fe.bar.kg } : null}
+          onKey={k => setPad(p => (p ? padKey(p, k, fcol.div ? 'km' : focus.field) : p))}
+          onStep={d => setPad(p => { const cur = p && !p.fresh ? padNum(p.text) : fr.vals[focus.field] != null ? (fcol.div ? (fr.vals[focus.field] as number) / fcol.div : fr.vals[focus.field]) : 0;
+            return { text: fmtNum(stepBy(cur ?? 0, focus.field === 'r' ? 1 : focus.field === 'sec' ? 5 : fcol.div || focus.field === 'km' ? 0.5 : stepOf(fe), d)), fresh: false }; })}
+          onKind={padKind} onRir={padRir} onNext={next} onClose={close} />
+      )}
+      {banner && (
+        <View pointerEvents="none" style={[s.banner, { top: ins.top + 6, backgroundColor: t.fn.record }]} accessibilityLiveRegion="polite"
+          accessibilityLabel={`Nouveau record ! ${banner.name}, ${banner.label}. ${banner.before ? `Avant ${banner.before}, ` : ''}maintenant ${banner.after}`}>
+          <Text style={s.bnT}>🏆 Nouveau record !</Text>
+          {/* le type de record reste toujours visible : seul un nom d'exercice trop long est coupé */}
+          <View style={s.bnRow}><Text style={[s.bnS, { flexShrink: 1 }]} numberOfLines={1}>{banner.name}</Text><Text style={s.bnS}>· {banner.label}</Text></View>
+          {banner.before && <View style={s.bnRow}><Text style={s.bnK}>avant</Text><View style={[s.bnBar, { width: `${Math.round(banner.ratio * 62)}%`, opacity: 0.55 }]} /><Text style={s.bnV}>{banner.before}</Text></View>}
+          <View style={s.bnRow}><Text style={s.bnK}>maintenant</Text><View style={[s.bnBar, { width: '62%' }]} /><Text style={s.bnV}>{banner.after}</Text></View>
+        </View>
+      )}
+      {undo && (
+        <View style={[s.undo, { bottom: (focus ? padH : 0) + 84, backgroundColor: t.text }]} accessibilityLiveRegion="polite">
+          <Text style={[s.undoTxt, { color: t.page }]}>{undo.text}</Text>
+          <Pressable onPress={() => { undo.run(); setUndo(null); Haptics.selectionAsync(); }} hitSlop={10} accessibilityRole="button"><Text style={[s.undoBtn, { color: t.page }]}>Annuler</Text></Pressable>
+        </View>
+      )}
+      {cap && <CapScreen t={t} kg={cap.kg} au={cap.au} onClose={() => setCap(null)} />}
     </>
   );
 }
 
+const clockOf = (ms: number) => { const x = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60), sec = x % 60, p = (v: number) => String(v).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(sec)}` : `${m}:${p(sec)}`; };
+const fmtDur = (ms: number) => { const m = Math.max(0, Math.floor(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+function Stat({ t, k, v }: { t: Tokens; k: string; v: string }) {
+  return <View style={s.stat}><Text style={[s.statK, { color: t.muted }]}>{k}</Text><Text style={[s.statV, { color: t.text }]}>{v}</Text></View>;
+}
+
+// Très gros record (paliers ronds, src/data/record-caps.ts) : plein écran, confettis courts, Continuer / Partager
+const CONF = ['#E8C15A', '#F2867C', '#6CC495', '#8DB2F0', '#B99AEE', '#F0B44C'];
+function CapScreen({ t, kg, au, onClose }: { t: Tokens; kg: number; au: string; onClose: () => void }) {
+  // confettis tirés une seule fois (initialisation paresseuse de l'état : rien de recalculé à chaque rendu)
+  const W = Dimensions.get('window'), [bits] = useState(() => Array.from({ length: 36 }, (_, k) => ({ x: Math.random() * W.width, d: 900 + Math.random() * 900, c: CONF[k % CONF.length], r: Math.random() * 360, a: new Animated.Value(0) })));
+  useEffect(() => { Animated.stagger(25, bits.map(b => Animated.timing(b.a, { toValue: 1, duration: b.d, easing: Easing.out(Easing.quad), useNativeDriver: true }))).start(); }, [bits]);
+  return (
+    <View style={[StyleSheet.absoluteFill, s.cap, { backgroundColor: t.hero }]} accessibilityViewIsModal>
+      {bits.map((b, k) => <Animated.View key={k} style={[s.conf, { left: b.x, backgroundColor: b.c, transform: [{ translateY: b.a.interpolate({ inputRange: [0, 1], outputRange: [-30, W.height * 0.7] }) }, { rotate: `${b.r}deg` }], opacity: b.a.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }) }]} />)}
+      <Text style={[s.capSup, { color: t.fn.record }]}>PREMIÈRE FOIS</Text>
+      <Text style={[s.capBig, { color: t.onHero }]}>{kg} kg</Text>
+      <Text style={[s.capSub, { color: t.onHero }]}>{au}</Text>
+      <View style={s.capRow}>
+        <Pressable onPress={onClose} style={[s.capBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button"><Text style={[s.capBtnT, { color: t.roles.hero }]}>Continuer</Text></Pressable>
+        <Pressable onPress={() => Share.share({ message: `Première fois : ${kg} kg ${au} 🏆` }).catch(() => {})} style={[s.capBtn, { backgroundColor: '#ffffff22' }]} accessibilityRole="button"><Text style={[s.capBtnT, { color: t.onHero }]}>Partager</Text></Pressable>
+      </View>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  hdr: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[3], paddingBottom: space[2], borderBottomWidth: StyleSheet.hairlineWidth },
+  hBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  hTimer: { borderRadius: radius.sm },
+  hMid: { flex: 1, minHeight: 44, justifyContent: 'center' },
+  hTitle: { fontSize: font.lg, fontWeight: '800' },
+  hClock: { fontSize: font.sm, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  hFinish: { borderRadius: radius.pill, paddingHorizontal: space[4], paddingVertical: space[2] },
+  hFinishTxt: { fontSize: font.md, fontWeight: '800' },
+  stats: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, paddingBottom: space[3] },
+  stat: { flex: 1 }, statK: { fontSize: font.xs, fontWeight: '600' }, statV: { fontSize: font.lg, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  banner: { position: 'absolute', left: space[3], right: space[3], borderRadius: radius.lg, padding: space[3], gap: 3, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
+  bnT: { color: '#1F1400', fontSize: font.lg, fontWeight: '900' }, bnS: { color: '#1F1400', fontSize: font.sm, fontWeight: '600' },
+  bnRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] }, bnK: { color: '#1F1400', fontSize: 11, fontWeight: '700', width: 70 },
+  bnBar: { height: 8, borderRadius: 4, backgroundColor: '#1F1400' }, bnV: { color: '#1F1400', fontSize: font.sm, fontWeight: '800' },
+  undo: { position: 'absolute', left: space[4], right: space[4], borderRadius: radius.md, paddingHorizontal: space[4], paddingVertical: space[3], flexDirection: 'row', alignItems: 'center' },
+  undoTxt: { flex: 1, fontSize: font.md, fontWeight: '600' }, undoBtn: { fontSize: font.md, fontWeight: '800' },
+  cap: { alignItems: 'center', justifyContent: 'center', gap: space[2], zIndex: 10 },
+  conf: { position: 'absolute', top: 0, width: 8, height: 14, borderRadius: 2 },
+  capSup: { fontSize: font.md, fontWeight: '900', letterSpacing: 2 }, capBig: { fontSize: 64, fontWeight: '900' }, capSub: { fontSize: font.xl, fontWeight: '700' },
+  capRow: { flexDirection: 'row', gap: space[3], marginTop: space[6] }, capBtn: { borderRadius: radius.md, paddingVertical: space[3], paddingHorizontal: space[5] }, capBtnT: { fontSize: font.lg, fontWeight: '800' },
   pbanner: { flexDirection: 'row', alignItems: 'center', gap: space[3], borderRadius: radius.md, padding: space[3], marginBottom: space[3] },
   pbT: { fontSize: font.md, fontWeight: '700' }, pbS: { fontSize: font.sm, opacity: 0.9, marginTop: 2 },
   pbBtn: { borderRadius: radius.pill, paddingVertical: space[2], paddingHorizontal: space[4] }, pbBtnT: { fontSize: font.md, fontWeight: '700' },

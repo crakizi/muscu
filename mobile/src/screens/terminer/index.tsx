@@ -3,10 +3,12 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 
-import { call } from '@/data/bridge';
+import { call, useSeance } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
 import { Ended, endedText } from '@/data/ended';
 import { navOnce } from '@/data/once';
+import { DayRecords } from '@/data/record-fx';
+import { dayRecords } from '@/data/records-live';
 import { Rest } from '@/data/rest';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
 
@@ -24,14 +26,18 @@ export function FinishSeance() {
   const [opt, setOpt] = useState<Opt>('keep'); // séries pas cochées : rien n'est perdu sans ton choix (bloc 2, livraison C)
   const dark = useColorScheme() === 'dark'; // bouton secondaire : rose pâle en clair, sombre en sombre (sinon les deux boutons se ressemblent)
   useEffect(() => { call<Info | null>('endInfo').then(v => { if (v) setInfo({ ...v, at: Date.now() }); else router.back(); }).catch(() => router.back()); }, []);
+  const { vm } = useSeance();
   const finish = (keep: boolean) => {
     if (busy || !info || !navOnce()) return; // un seul toucher compte
     setBusy(true); Rest.stop(); Chrono.clear();
+    // « Records du jour » (06/12) : calculés avant que la séance ne soit enregistrée (après, elle n'est plus « en cours »)
+    const recs = vm?.live ? dayRecords(vm.live.ex.filter(e => !e.hidden)) : [];
     call<{ ok: boolean; kcal: number | null } | boolean>('finishLive', keep, opt).then(r => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       const kcal = r && typeof r === 'object' && r.kcal != null ? r.kcal : info.kcal; // après « Marquer faites » : les séries ajoutées comptent
       Ended.show(endedText(kcal, keep && !!info.lines, info.name));
       if (router.canGoBack()) router.back();
+      if (recs.length) { DayRecords.set({ name: info.name, recs }); setTimeout(() => router.push('/records-jour' as never), 450); }
     }).catch(() => setBusy(false));
   };
   if (!info) return <View style={[s.center, { backgroundColor: t.page }]}><ActivityIndicator /></View>;

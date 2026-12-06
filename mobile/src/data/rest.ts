@@ -16,9 +16,9 @@ import { isLateEnd, restoreRest, startTitle } from './rest-logic';
 const KEY = 'muscu_rest_live', KEY_ALERT = 'muscu_rest_alert', NID = 'muscu-rest';
 const R = { end: 0, total: 0, exId: '', label: '', alert: true, ended: false };
 const listeners = new Set<() => void>();
-// instantané remplacé à chaque changement (compatible React Compiler, voir bridge.ts)
-let snap = { end: 0, total: 0, alert: true };
-const emit = () => { snap = { end: R.end, total: R.total, alert: R.alert }; listeners.forEach(f => f()); };
+// instantané remplacé à chaque changement (compatible React Compiler, voir bridge.ts) ; at = l'heure du changement
+let snap = { end: 0, total: 0, alert: true, at: 0 };
+const emit = () => { snap = { end: R.end, total: R.total, alert: R.alert, at: Date.now() }; listeners.forEach(f => f()); };
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 const getSnap = () => snap;
 const save = () => { AsyncStorage.setItem(KEY, JSON.stringify(R.end ? { end: R.end, total: R.total, exId: R.exId, label: R.label } : null)).catch(() => {}); };
@@ -123,6 +123,9 @@ export function useRest() {
     const iv2 = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(iv2);
   }, [st.end]);
-  const left = st.end ? Math.max(0, Math.ceil((st.end - now) / 1000)) : 0;
-  return { on: !!st.end, left, total: st.total, over: !!st.end && now >= st.end, alert: st.alert };
+  // « now » peut dater du repos d'avant (l'horloge s'arrête entre deux repos) : sans ce max, un nouveau repos de 1:45
+  // s'affichait un instant 3:18 (1:45 + le temps écoulé depuis la fin du repos précédent)
+  const t = Math.max(now, st.at);
+  const left = st.end ? Math.max(0, Math.ceil((st.end - t) / 1000)) : 0;
+  return { on: !!st.end, left, total: st.total, over: !!st.end && t >= st.end, alert: st.alert };
 }

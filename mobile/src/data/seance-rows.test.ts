@@ -1,0 +1,150 @@
+/// <reference types="node" />
+// Règles du tableau de séance style Hevy (06/12) : un test par cas demandé (colonne PRÉCÉDENT, séries pas faites, variante…)
+// Lancer depuis mobile/ : node --test src/data/seance-rows.test.ts
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import {
+  addRow, afterLog, buildRows, canLog, convFactor, defaultKinds, kindOf, type LSet, liveTotals, missing, moreLastTime, pendingOf,
+  removePending, type RowsIn, setKindPending, stepFor, typePending, variantLine,
+} from './seance-rows.ts';
+
+const S = (w: number, r: number, o: Partial<LSet> = {}): LSet => ({ w, r, rir: null, wu: false, t: 1, ...o });
+const W = (w: number, r: number) => S(w, r, { wu: true });
+const fmt = (s: LSet) => `${String(s.w).replace('.', ',')} × ${s.r}`;
+const base = (o: Partial<RowsIn>): RowsIn => ({ sets: [], prev: null, rr: [6, 10], mt: 'wr', step: 2.5, sug: { w: null }, ...o });
+const prevOf = (rows: ReturnType<typeof buildRows>) => rows.map(r => (r.prev ? fmt(r.prev) : '—'));
+const tag = (rows: ReturnType<typeof buildRows>) => rows.map(r => r.label);
+
+test('ancien format (sans « k » ni « pend ») : se lit comme avant — normales et échauffements', () => {
+  assert.equal(kindOf({ wu: false }), 'n'); assert.equal(kindOf({ wu: true }), 'w');
+  assert.equal(kindOf({ wu: false, k: 'd' }), 'd'); assert.equal(kindOf({ wu: false, k: 'f' }), 'f');
+  assert.equal(kindOf({ wu: false, k: 'zz' }), 'n'); // valeur inconnue : série normale (jamais d'erreur)
+  const rows = buildRows(base({ sets: [W(40, 10), S(80, 8)], prev: [W(40, 10), S(80, 8), S(85, 8)] }));
+  assert.deepEqual(tag(rows), ['W', '1', '2']); assert.deepEqual(prevOf(rows), ['40 × 10', '80 × 8', '85 × 8']);
+});
+
+test('comparer par type et rang : W avec W, 1re série de travail avec la 1re, D avec D', () => {
+  const prev = [W(40, 10), S(80, 8), S(85, 8), S(85, 7), S(60, 12, { k: 'd' })];
+  const rows = buildRows(base({ prev, sets: [W(40, 10), S(82.5, 8)], planN: 0 }));
+  assert.deepEqual(tag(rows), ['W', '1', '2', '3', 'D']);
+  assert.deepEqual(prevOf(rows), ['40 × 10', '80 × 8', '85 × 8', '85 × 7', '60 × 12']);
+});
+
+test('un échauffement en plus ne décale jamais les séries de travail', () => {
+  const prev = [W(40, 10), S(80, 8), S(85, 8)];
+  const rows = buildRows(base({ prev, sets: [W(40, 10), W(60, 5), S(80, 9)] }));
+  assert.deepEqual(tag(rows), ['W', 'W', '1', '2']);
+  assert.deepEqual(prevOf(rows), ['40 × 10', '—', '80 × 8', '85 × 8']); // le 2e échauffement n'a pas d'équivalent : « — »
+});
+
+test('séries en plus de la dernière fois : « — »', () => {
+  const rows = buildRows(base({ prev: [S(80, 8), S(85, 8)], planN: 4 }));
+  assert.deepEqual(prevOf(rows), ['80 × 8', '85 × 8', '—', '—']);
+});
+
+test('nombre de séries de départ : programme (plan série par série ou nombre), sinon la dernière fois, sinon 3', () => {
+  assert.deepEqual(defaultKinds(['w', 'n', 'n', 'd'], 3, null), ['w', 'n', 'n', 'd']);
+  assert.deepEqual(defaultKinds(['n', 'n', 'n', 'd'], 2, null), ['n', 'n']); // décharge : moins de séries
+  assert.deepEqual(defaultKinds(['n', 'n'], 3, null), ['n', 'n', 'n']); // série à rattraper en plus
+  assert.deepEqual(defaultKinds(null, 4, [W(40, 10), S(80, 8)]), ['w', 'n', 'n', 'n', 'n']); // nombre du programme + échauffements de la dernière fois
+  assert.deepEqual(defaultKinds(null, 0, [W(40, 10), S(80, 8), S(60, 12, { k: 'd' })]), ['w', 'n', 'd']); // pas de programme : la dernière fois
+  assert.deepEqual(defaultKinds(null, 0, null), ['n', 'n', 'n']);
+});
+
+test('lignes à faire : départ moins les séries notées (par classe) ; un échauffement sauté disparaît', () => {
+  assert.deepEqual(pendingOf(null, ['w', 'n', 'n', 'n'], [W(40, 10), S(80, 8)]).map(p => p.k), ['n', 'n']);
+  assert.deepEqual(pendingOf(null, ['w', 'n', 'n'], [S(80, 8)]).map(p => p.k), ['n']); // W sauté : pas une série « pas faite »
+  assert.deepEqual(pendingOf([{ k: 'd', w: 50 }], ['n', 'n'], []), [{ k: 'd', w: 50 }]); // enregistré : fait foi
+});
+
+test('cases grises : charge conseillée, sinon la dernière fois ; reps : bas de la fourchette si on monte, sinon +1 rep', () => {
+  let rows = buildRows(base({ prev: [S(80, 8), S(85, 8)], sug: { w: 87.5, up: true } }));
+  assert.deepEqual(rows.map(r => [r.vals.w, r.vals.r]), [[87.5, 6], [87.5, 6]]);
+  assert.ok(rows.every(r => !r.typed.w && !r.typed.r && !r.logged));
+  rows = buildRows(base({ prev: [S(80, 8), S(85, 10)], sug: { w: null } }));
+  assert.deepEqual(rows.map(r => [r.vals.w, r.vals.r]), [[80, 9], [85, 10]]);
+});
+
+test('taper remplace directement le gris (cette case seulement) ; ✓ valide tel quel', () => {
+  let rows = buildRows(base({ prev: [S(80, 8), S(85, 8)] }));
+  const pend = typePending(rows, 0, 'w', 82.5);
+  rows = buildRows(base({ prev: [S(80, 8), S(85, 8)], pend }));
+  assert.equal(rows[0].vals.w, 82.5); assert.equal(rows[0].typed.w, true); assert.equal(rows[0].typed.r, false); assert.equal(rows[1].typed.w, false);
+  const r = afterLog(rows, 0);
+  assert.deepEqual(r.set, { w: 82.5, r: 9, wu: false }); assert.equal(r.pend.length, 1); assert.equal(r.pend[0].w, undefined); // la 2e reste grise
+});
+
+test('série validée : ▲ seulement si mieux que la même série la dernière fois (pareil ou moins bien : rien, jamais de rouge)', () => {
+  const rows = buildRows(base({ prev: [S(80, 8), S(85, 8), S(85, 8)], sets: [S(82.5, 8), S(85, 8), S(85, 6)] }));
+  assert.deepEqual(rows.map(r => r.up), [true, false, false]);
+  assert.ok(!('down' in rows[2]));
+});
+
+test('+ Ajouter une série : reprend en gris la ligne du dessus', () => {
+  let rows = buildRows(base({ prev: [S(80, 8)], sets: [S(90, 5)], pend: [] }));
+  const pend = addRow(rows); rows = buildRows(base({ prev: [S(80, 8)], sets: [S(90, 5)], pend }));
+  assert.equal(rows.length, 2); assert.deepEqual([rows[1].vals.w, rows[1].vals.r], [90, 5]); assert.equal(rows[1].typed.w, false);
+  assert.equal(rows[1].label, '2'); assert.equal(rows[1].prev, null);
+});
+
+test('séries pas faites : comptées hors échauffement ; retirées = pas enregistrées, rappelées sur une ligne grise', () => {
+  const prev = [S(80, 8), S(85, 8), S(85, 7), S(85, 6)];
+  let rows = buildRows(base({ prev, sets: [S(80, 8), S(85, 8)] }));
+  assert.equal(missing(rows), 2);
+  assert.equal(moreLastTime(rows, prev, fmt), null); // tant qu'elles sont à faire, pas de rappel
+  rows = buildRows(base({ prev, sets: [S(80, 8), S(85, 8)], pend: [] })); // « Les retirer »
+  assert.equal(missing(rows), 0); assert.equal(rows.length, 2);
+  assert.equal(moreLastTime(rows, prev, fmt), 'La dernière fois : 2 séries de plus · 85 × 7 · 85 × 6');
+  assert.ok(rows.every(r => r.logged)); // rien d'enregistré pour elles, donc rien de « moins bien »
+});
+
+test('série retirée au milieu : les suivantes remontent et se recomparent', () => {
+  const prev = [S(80, 8), S(85, 8), S(85, 7)];
+  let rows = buildRows(base({ prev, pend: [{ k: 'n' }, { k: 'n', w: 90 }, { k: 'n', w: 95 }] }));
+  const pend = removePending(rows, 1); rows = buildRows(base({ prev, pend }));
+  assert.deepEqual(rows.map(r => r.vals.w), [80, 95]); assert.deepEqual(prevOf(rows), ['80 × 8', '85 × 8']); assert.deepEqual(tag(rows), ['1', '2']);
+  // série validée retirée (act del) : même règle, la suivante prend son rang
+  rows = buildRows(base({ prev, sets: [S(80, 8), S(86, 8)], pend: [] }));
+  assert.deepEqual(prevOf(rows), ['80 × 8', '85 × 8']);
+});
+
+test('autre variante (barre → haltères) : « — », charge proposée convertie et ligne « 1re fois en haltères »', () => {
+  const sib = { name: 'Développé couché barre', eq: 'barre', date: 1, sets: [W(40, 10), S(85, 8), S(85, 8), S(85, 7)] };
+  const rows = buildRows(base({ prev: null, sib, eq: 'halteres', step: 2, planN: 3 }));
+  assert.deepEqual(prevOf(rows), ['—', '—', '—']);
+  assert.deepEqual(rows.map(r => r.vals.w), [34, 34, 34]); // 85 × 0,4 = 34 (pas de 2 kg)
+  assert.deepEqual(rows.map(r => r.vals.r), [8, 8, 7]);
+  assert.equal(variantLine(sib, 'halteres', null, fmt), '1re fois en haltères · avec la barre, la dernière fois : 85 × 8 · 85 × 8 · 85 × 7');
+  assert.equal(variantLine(sib, 'halteres', [S(30, 8)], fmt), null); // déjà fait avec cette variante : PRÉCÉDENT normal
+  assert.equal(convFactor('barre', 'halteres'), 0.4); assert.equal(convFactor('corps', 'barre'), null);
+});
+
+test('types de série : W / D / F donnent la lettre ; F reste une série de travail (numérotée et comparée comme les autres)', () => {
+  const prev = [S(80, 8), S(85, 8), S(85, 6)];
+  let rows = buildRows(base({ prev, pend: [{ k: 'n' }, { k: 'n' }, { k: 'n' }] }));
+  const pend = setKindPending(rows, 2, 'f'); rows = buildRows(base({ prev, pend }));
+  assert.deepEqual(tag(rows), ['1', '2', 'F']); assert.equal(fmt(rows[2].prev!), '85 × 6');
+  const r = afterLog(rows, 2); assert.equal(r.set.k, 'f'); assert.equal(r.set.wu, false);
+  const w = afterLog(buildRows(base({ pend: [{ k: 'w', w: 40, r: 10 }, { k: 'n', w: 80, r: 8 }] })), 0); assert.equal(w.set.wu, true); assert.equal(w.set.k, undefined);
+});
+
+test('✓ sur une série de travail : les échauffements pas faits placés avant sont effacés (sautés), le reste garde sa place', () => {
+  const rows = buildRows(base({ pend: [{ k: 'w', w: 40, r: 10 }, { k: 'n', w: 80, r: 8 }, { k: 'n', w: 80, r: 8 }] }));
+  const r = afterLog(rows, 1); assert.deepEqual(r.pend.map(p => p.k), ['n']);
+});
+
+test('jamais « 0 kg × 8 » inventé : sans charge connue il faut la taper', () => {
+  const rows = buildRows(base({ prev: null }));
+  assert.equal(rows[0].vals.w, null); assert.equal(canLog(rows[0].vals, 'wr'), false);
+  assert.equal(canLog({ w: null, r: 12 }, 'r'), true); assert.equal(canLog({ w: 0, r: 0, sec: 45 }, 'time'), true);
+});
+
+test('pas du pavé selon le matériel, sinon 2,5 kg', () => {
+  assert.equal(stepFor('halteres', 2.5), 2); assert.equal(stepFor('machine', 2.5), 5); assert.equal(stepFor('barre', 2.5, 1.25), 2.5);
+  assert.equal(stepFor('barre', 2.5, 0.5), 1); assert.equal(stepFor(null, 2.5), 2.5); assert.equal(stepFor('poulie', 0), 2.5);
+});
+
+test('bandeau : volume et séries sans les échauffements (drop sets comptés)', () => {
+  assert.deepEqual(liveTotals([{ sets: [W(40, 10), S(80, 8), S(60, 10, { k: 'd' })] }, { sets: [S(0, 12)], mt: 'r' }]), { vol: 1240, n: 3 });
+});

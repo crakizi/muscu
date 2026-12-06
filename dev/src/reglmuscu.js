@@ -1,7 +1,8 @@
 // ===================== BLOC 2 · LIVRAISON D (01/12) : Profil › Réglages muscu (maquette reglages-experts, écran 3) =====================
 // Valable pour toute l'app ; rangés dans le profil (document « profile » du Store, nouveaux champs seulement) :
 // plateMin (plus petit disque, kg par côté : nouveau), wuStats (échauffement dans les stats : nouveau), keepAwake (écran allumé en séance),
-// restAlert ("son" | "vibr" : la cloche de la pilule de repos, même réglage), autoClose (heures avant de fermer une séance oubliée, 0 = jamais).
+// restAlert ("son" | "vibr" : la cloche de la pilule de repos, même réglage), autoClose (heures avant de fermer une séance oubliée, 0 = jamais),
+// recSnd / recVib (06/12, séance style Hevy de l'app iPhone : son et vibration d'un nouveau record ; allumés par défaut, false = coupé).
 const PLATES_ALL = [25, 20, 15, 10, 5, 2.5, 1.25, 1, 0.5];
 const plateMinOf = () => { const v = +profile().plateMin; return v > 0 ? v : 1.25; };
 function platesList() { const m = plateMinOf(); return PLATES_ALL.filter(p => p >= m - 1e-9); }
@@ -22,12 +23,15 @@ function viewRegMuscu() {
       <div class="prow-in"><div class="grow"><div class="b sm">Écran allumé en séance</div></div>${tg("keepAwake", p.keepAwake !== false)}</div>
       <div class="prow-in"><div class="grow"><div class="b sm">Fin du repos</div><div class="xs mut">dans l'app iPhone : même réglage que la cloche de la pilule de repos</div></div>
         <div class="segtabs psegs"><button class="${p.restAlert !== "vibr" ? "on" : ""}" data-act="rmAlert" data-v="son">Son + vibr.</button><button class="${p.restAlert === "vibr" ? "on" : ""}" data-act="rmAlert" data-v="vibr">Vibr. seule</button></div></div>
+      <div class="prow-in"><div class="grow"><div class="b sm">Son du record</div><div class="xs mut">🏆 nouveau record pendant la séance (app iPhone)</div></div>${tg("recSnd", p.recSnd !== false)}</div>
+      <div class="prow-in"><div class="grow"><div class="b sm">Vibration</div><div class="xs mut">au nouveau record</div></div>${tg("recVib", p.recVib !== false)}</div>
       <div class="prow-in"><div class="grow"><div class="b sm">Fermeture auto</div><div class="xs mut">séance oubliée : fermée après ce temps sans série (« Annuler » au retour)</div></div>
         <select data-input="rmAuto" aria-label="Fermeture automatique" style="width:auto">${[[0, "Jamais"], [3, "3 h"], [5, "5 h"], [8, "8 h"]].map(([v, l]) => `<option value="${v}" ${v === ac ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     </div><p class="xs mut" style="margin:6px 4px">Valable pour toute l'app.</p>`;
 }
 Object.assign(ACT, {
-  rmTog: el => { const k = el.dataset.k, p = profile(); setProfileKeys({ [k]: k === "keepAwake" ? p.keepAwake === false : !p[k] }); if (k === "keepAwake" && typeof wakeSync === "function") wakeSync(); render(); },
+  rmTog: el => { const k = el.dataset.k, p = profile(), onByDefault = k === "keepAwake" || k === "recSnd" || k === "recVib"; // allumés tant qu'on ne les a pas coupés
+    setProfileKeys({ [k]: onByDefault ? p[k] === false : !p[k] }); if (k === "keepAwake" && typeof wakeSync === "function") wakeSync(); render(); },
   rmAlert: el => { setProfileKeys({ restAlert: el.dataset.v }); render(); }
 });
 document.addEventListener("change", ev => { const el = ev.target, k = el && el.dataset && el.dataset.input;

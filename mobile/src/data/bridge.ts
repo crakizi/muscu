@@ -11,10 +11,12 @@ import { editInject } from './edit-inject';
 import { endInject } from './end-inject';
 import { exlibInject } from './exlib-inject';
 import { recordPriorJs } from './record-inject';
+import { bestsJs, type Bests } from './records-live';
+import type { LSet, Pend, Sib } from './seance-rows';
 import type { MSet, Mt, Prior } from './measure';
 import type { Sug } from './sug';
 
-export type SetRow = { w: number; r: number; sec?: number; km?: number; rir: number | null; wu: boolean; t: number };
+export type SetRow = { w: number; r: number; sec?: number; km?: number; rir: number | null; wu: boolean; t: number; k?: 'd' | 'f' }; // k : drop set / à l'échec (06/12)
 export type LiveEx = {
   id: string; name: string; focus: string[]; done: boolean; sets: SetRow[];
   hidden?: boolean; // retiré par « Modifier » avec des séries : plus affiché, séries enregistrées à « Terminer » (livraison 4)
@@ -27,6 +29,10 @@ export type LiveEx = {
   bar?: { kind: BarKind; kg: number | null } | null; // exercice à la barre : type et poids de la barre (null = pas réglé)
   dropped?: boolean; swapped?: boolean; hint?: string; rirOff?: boolean; ss?: string | null; ssRest?: boolean; ssNext?: string | null; // supersets (livraison C)
   // bloc 2 : « /4 · dégressive 10-12 » (séance du programme), RIR non noté (réglage du programme)
+  // séance style Hevy (06/12) : la dernière fois complète (échauffements et types), plan du programme, lignes à faire, matériel,
+  // autre variante faite la dernière fois, meilleures séries d'avant (records : tous les temps / 12 derniers mois)
+  prev?: { date: number; sets: LSet[] } | null; planK?: string[] | null; planN?: number; pend?: Pend[] | null; eq?: string | null;
+  sib?: Sib | null; best?: { all: Bests | null; year: Bests | null } | null;
 };
 export type BarKind = 'barre' | 'ez' | 'smith';
 export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: string; desc: string; id: string | null; img: string | null; current: boolean };
@@ -34,11 +40,11 @@ export type Preview = { name: string; ex: { id: string; name: string; img: strin
 export type ExAt = number | string; // place dans la séance en cours, ou identifiant de l'exercice (hors séance)
 export type ExSheet = { i: number; live: boolean; id: string; name: string; desc: string; sets: number; cible: string[]; aussi: string[]; prim: string[]; sec: string[]; focus: string[];
   pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string>; rest: number; rr: [number, number];
-  custom?: boolean; note?: string; likeName?: string; mt?: Mt };
+  custom?: boolean; note?: string; likeName?: string; mt?: Mt; primN?: string[]; secN?: string[]; eqx?: string | null };
 // formulaire d'un exercice perso (créer / modifier)
 export type CustomForm = { id?: string; name: string; like: string | null; likeName?: string; eq: string; prim: string[]; sec: string[]; mt: string; note: string };
 export type ProgInfo = { id: string; name: string; days: number; week: number | null; deload: boolean; next: { name: string; ex: number; min: number | null; rest: number | null } | null; sessions: { name: string; n: number }[] };
-export type SeanceVM = { programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean }; plateMin?: number | null; autoClosed?: { id: string; name: string; min: number; h: number } | null;
+export type SeanceVM = { programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean }; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
     durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
@@ -210,6 +216,32 @@ export const INJECT = `(function(){
   var thumb = function(id){ var im = exImgOf(id); return im ? exImg(im, 0) : null; };
   // exercice désigné par sa place dans la séance en cours (nombre) ou par son identifiant (texte, hors séance)
   var exAt = function(at){ if (typeof at === 'string') return at ? { id: at, sets: [] } : null; var w = liveWorkout(); return w && w.ex[at] ? w.ex[at] : null; };
+  // ---- séance style Hevy (06/12, src/data/seance-rows.ts et records-live.ts) ----
+  var bestsF = ${bestsJs}; /* meilleures séries par type (records-live.ts, testée : records-live.test.ts) */
+  var setOut = function(s){ var o = { w: +s.w || 0, r: +s.r || 0, wu: !!s.wu }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.k === 'd' || s.k === 'f') o.k = s.k; if (s.rir != null) o.rir = s.rir; return o; };
+  // la dernière séance de cet exercice (même variante), avec TOUTES ses séries (échauffements et types compris) : colonne PRÉCÉDENT
+  var lastFull = function(all, exId, exclude, routine){ for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === exclude || (routine && w.name !== routine)) continue;
+    var e = (w.ex || []).find(function(x){ return x.id === exId && (x.sets || []).some(isWork); }); if (e) return { date: w.start, sets: e.sets.map(setOut) }; } return null; };
+  // matériel (pas du pavé, conversion entre variantes) : catalogue, sinon le nom
+  var eqOf = function(id){ var x = getEx(id) || {}, e = (typeof EX_EQ !== 'undefined' && EX_EQ[id]) || x.eq || null; if (e && e !== 'autre') return e;
+    var t = (x.name || '') + ' ' + id; if (/halt[eè]re|dumbbell|(^|_)db_/i.test(t)) return 'halteres'; if (/poulie|c[aâ]ble|cable/i.test(t)) return 'poulie';
+    if (/smith/i.test(t)) return 'barre'; if (/machine|presse/i.test(t)) return 'machine'; if (typeof barOf === 'function' && barOf(id)) return 'barre'; return e; };
+  // 1re fois avec cette variante : la dernière fois avec une AUTRE variante du même exercice (« 1re fois en haltères · avec la barre… »)
+  var sibOf = function(all, exId, exclude){ if (typeof varRoot !== 'function') return null; var root = varRoot(exId);
+    for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === exclude) continue;
+      var e = (w.ex || []).find(function(x){ return x.id !== exId && varRoot(x.id) === root && (x.sets || []).some(isWork); });
+      if (e) return { name: getEx(e.id).name, eq: eqOf(e.id), date: w.start, sets: e.sets.map(setOut) }; } return null; };
+  // plan série par série du programme (types w / n / d) pour les lignes de départ
+  var planKOf = function(lw, e){ var t = program()[lw.name] || {}, ex = t.ex || [], src = ex.indexOf(e.id) >= 0 ? e.id : e.from && ex.indexOf(e.from) >= 0 ? e.from : null;
+    return src && !e.swapped && t.plan && t.plan[src] ? t.plan[src].map(function(z){ return z.t || 'n'; }) : null; };
+  // séries prévues : avec des lignes à faire enregistrées (pend), ce sont elles qui comptent (séries pas cochées, fin de séance)
+  var plan0 = typeof sxPlanOf === 'function' ? sxPlanOf : null;
+  if (plan0) window.sxPlanOf = function(w){ var f = plan0(w); return function(id){
+    var e = (w.ex || []).find(function(x){ return x.id === id && !x.swapped && Array.isArray(x.pend); }); if (!e) return f(id);
+    return (e.sets || []).filter(function(z){ return !z.wu; }).length + e.pend.filter(function(p){ return p.k !== 'w'; }).length; }; };
+  // fin de séance : les lignes à faire ne sont pas enregistrées (rien à garder dans la séance terminée)
+  if (typeof ACT !== 'undefined' && ACT.finishW && !ACT.__pendFin) { var fw0 = ACT.finishW; ACT.__pendFin = 1;
+    ACT.finishW = function(){ var w = liveWorkout(); if (w && (w.ex || []).some(function(e){ return e.pend; })) updW(function(o){ o.ex.forEach(function(e){ delete e.pend; }); }); return fw0.apply(this, arguments); }; }
   window.__mb = {
     vm: function(){
       var lw = liveWorkout(), P = program(), pr = profile();
@@ -218,7 +250,7 @@ export const INJECT = `(function(){
       out.prog = typeof progInfo === 'function' ? progInfo() : null;
       // bloc 2, livraison D : Réglages muscu (Profil) — écran allumé, fin du repos, plus petit disque
       // fin du repos : telle qu'enregistrée (null = pas encore choisie : c'est l'iPhone qui garde son réglage et l'envoie)
-      out.keepAwake = pr.keepAwake !== false; out.restAlert = pr.restAlert === 'vibr' || pr.restAlert === 'son' ? pr.restAlert : null; out.plateMin = +pr.plateMin || null;
+      out.keepAwake = pr.keepAwake !== false; out.recSnd = pr.recSnd !== false; out.recVib = pr.recVib !== false; /* Réglages muscu : son et vibration du record (06/12) */ out.restAlert = pr.restAlert === 'vibr' || pr.restAlert === 'son' ? pr.restAlert : null; out.plateMin = +pr.plateMin || null;
       // ce que sait faire l'app web en ligne : pas de bouton qui ne ferait rien avec une version plus ancienne
       out.caps = { pause: typeof wPauseNow === 'function', today: typeof progRirOff === 'function', ss: typeof ssLinkLive === 'function', unchecked: typeof uncheckedInfo === 'function' };
       // bloc 2, livraison C : séance fermée toute seule (5 h sans série), avec « Annuler »
@@ -254,11 +286,14 @@ export const INJECT = `(function(){
         var prevH = (st ? exerciseHistory(e.id, lw._id, undefined, true) : hist(e.id, false)).filter(function(z){ return z.sets && z.sets.length; });
         var prior = null, dayOther = [];
         lw.ex.forEach(function(o, k){ if (k !== i && o.id === e.id) dayOther = dayOther.concat((st ? statSets(o) : work(o)).map(function(z){ return { w: z.w, r: z.r, sec: z.sec, km: z.km, wu: !!z.wu }; })); });
+        var best = null;
         if (prevH.length) {
-          var pool = [];
-          prevH.forEach(function(z){ pool = pool.concat(z.sets); });
+          var pool = [], dpool = [];
+          prevH.forEach(function(z){ pool = pool.concat(z.sets); z.sets.forEach(function(s){ dpool.push({ w: s.w, r: s.r, sec: s.sec, km: s.km, d: z.date }); }); });
           prior = recPrior(pool);
+          best = { all: bestsF(dpool), year: bestsF(dpool, Date.now() - 365 * 864e5) }; // « avant » des records, 🥇 / 🥈 (records-live.ts)
         }
+        var pf = lastFull(all, e.id, lw._id, routine), pn = typeof sxPlanOf === 'function' && plan0 ? plan0(lw)(e.id) : 0;
         // pré-remplissage (comme exDraft) : la série d'avant de cette séance, sinon le conseil de charge, sinon la même série la dernière fois
         var ws = work(e), lastW = ws[ws.length - 1], gs = last ? last.sets[ws.length] : null;
         var dw = lastW ? lastW.w : (sug.w != null ? sug.w : (gs ? gs.w : ''));
@@ -268,7 +303,8 @@ export const INJECT = `(function(){
           sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), prior: prior, dayOther: dayOther, wuStats: wuS, bar: barInfo(e.id), mt: mt, bw: bw,
           hint: typeof progSetHint === 'function' ? progSetHint(lw, e.id, ws.length) : '', rirOff: typeof progRirOff === 'function' ? !!progRirOff() : false,
           dropped: !!e.dropped, swapped: !!e.swapped, ss: e.ss || null, ssRest: typeof sxRestAfter === 'function' ? sxRestAfter(lw.ex, i) : true,
-          ssNext: (function(){ var k = typeof sxNextInGroup === 'function' ? sxNextInGroup(lw.ex, i) : null; return k != null ? getEx(lw.ex[k].id).name : null; })() };
+          ssNext: (function(){ var k = typeof sxNextInGroup === 'function' ? sxNextInGroup(lw.ex, i) : null; return k != null ? getEx(lw.ex[k].id).name : null; })(),
+          prev: pf, planK: planKOf(lw, e), planN: pn || 0, pend: Array.isArray(e.pend) ? e.pend : null, eq: eqOf(e.id), sib: pf ? null : sibOf(all, e.id, lw._id), best: best };
       }) };
       return out;
     },
@@ -277,10 +313,14 @@ export const INJECT = `(function(){
       var lw = liveWorkout();
       if (k === 'start') ACT.startW({ dataset: { v: a.name } });
       else if (k === 'log') { if (typeof wResume === 'function') wResume(); updW(function(w){ var s = { w: a.w == null ? 0 : a.w, r: a.r == null ? 0 : a.r, rir: a.wu ? null : (a.rir == null ? null : a.rir), wu: !!a.wu, t: Date.now() };
-          if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; w.ex[a.i].sets.push(s); }); // durée / distance (livraison 3b)
+          if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (a.k === 'd' || a.k === 'f') s.k = a.k; w.ex[a.i].sets.push(s); // durée / distance (3b), type (06/12)
+          if (Array.isArray(a.pend)) w.ex[a.i].pend = a.pend; }); // lignes qui restent à faire (séance style Hevy)
         if (typeof S !== 'undefined' && S.draft) { var d = S.draft[a.i] || (S.draft[a.i] = {}); d.w = a.w; d.r = a.r; if (a.sec != null) d.sec = a.sec; if (a.km != null) d.km = a.km; } }
-      else if (k === 'del') updW(function(w){ w.ex[a.i].sets.splice(a.j, 1); });
-      else if (k === 'edit') updW(function(w){ var s = w.ex[a.i].sets[a.j]; if (s) { s.w = a.w == null ? 0 : a.w; s.r = a.r == null ? 0 : a.r; if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; s.rir = s.wu ? null : (a.rir == null ? null : a.rir); } });
+      else if (k === 'del') updW(function(w){ w.ex[a.i].sets.splice(a.j, 1); if (Array.isArray(a.pend)) w.ex[a.i].pend = a.pend; });
+      else if (k === 'ins') updW(function(w){ var e = w.ex[a.i]; if (!e || !a.set) return; e.sets.splice(Math.min(a.j, e.sets.length), 0, a.set); if (Array.isArray(a.pend)) e.pend = a.pend; }); // « Annuler » une série retirée
+      else if (k === 'pend') updW(function(w){ if (w.ex[a.i]) w.ex[a.i].pend = Array.isArray(a.pend) ? a.pend : []; }); // lignes à faire (ajout, retrait, type, valeur tapée)
+      else if (k === 'edit') updW(function(w){ var s = w.ex[a.i].sets[a.j]; if (s) { s.w = a.w == null ? 0 : a.w; s.r = a.r == null ? 0 : a.r; if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (a.kind != null) { if (a.kind === 'w') { s.wu = true; delete s.k; } else { s.wu = false; if (a.kind === 'd' || a.kind === 'f') s.k = a.kind; else delete s.k; } } /* type (06/12) */
+          s.rir = s.wu ? null : (a.rir == null ? null : a.rir); } });
       else if (k === 'note') updW(function(w){ if (!w.ex[a.i]) return; if (a.note) w.ex[a.i].note = a.note; else delete w.ex[a.i].note; });
       else if (k === 'done') updW(function(w){ w.ex[a.i].done = true; });
       else if (k === 'reopen') updW(function(w){ w.ex[a.i].done = false; });
@@ -359,7 +399,7 @@ export const INJECT = `(function(){
       exSheet: function(at){ var w = liveWorkout(), e = exAt(at); if (!e) return null; var x = getEx(e.id), root = varRoot(e.id), im = exImgOf(e.id);
         var mn = function(m){ return (MUSCLES[m] || [m])[0]; }, also = x.prim.filter(function(m){ return x.focus.indexOf(m) < 0; }).concat(x.sec);
         return { i: typeof at === 'number' ? at : -1, live: typeof at === 'number', id: e.id, name: x.name, desc: x.desc || '', sets: (e.sets || []).length, cible: x.focus.map(mn), aussi: also.map(mn),
-          prim: x.prim, sec: x.sec, focus: x.focus, pat: patOf(e.id), view: bodyBestView(x.prim),
+          prim: x.prim, sec: x.sec, focus: x.focus, pat: patOf(e.id), view: bodyBestView(x.prim), primN: x.prim.map(mn), secN: x.sec.map(mn), eqx: eqOf(e.id),
           imgs: im ? [exImg(im, 0), exImg(im, 1)] : [], cues: (EX_CUES[e.id] || EX_CUES[root] || x.cues || []), variants: exVariants(e.id), eq: EQ_LABEL, rest: restDefault(e.id), rr: repRange(e.id),
           custom: /^c_/.test(e.id) && !!customEx()[e.id] && !customEx()[e.id].deleted, note: customEx()[e.id] ? (x.note || '') : '', likeName: x.like ? getEx(x.like).name : '', mt: mtOf(e.id) }; },
       setRest: function(at, sec){ var e = exAt(at); return e ? setRest(e.id, sec) : null; },
@@ -468,7 +508,7 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
   else if (m.type === 'open' && m.screen === 'ajout') { const meal = String((m as { meal?: string }).meal || ''); call<string>('today').then(k => router.push({ pathname: '/ajout', params: { k, meal } })).catch(() => {}); }
 }
 
-export function act(k: 'start' | 'log' | 'del' | 'edit' | 'note' | 'done' | 'reopen' | 'finish' | 'cancel' | 'bar', a: Record<string, unknown> = {}) {
+export function act(k: 'start' | 'log' | 'del' | 'ins' | 'pend' | 'edit' | 'note' | 'done' | 'reopen' | 'finish' | 'cancel' | 'bar', a: Record<string, unknown> = {}) {
   web?.injectJavaScript(`try { window.__mb && window.__mb.act(${JSON.stringify(k)}, ${JSON.stringify(a)}); } catch (e) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'act-error', error: ${JSON.stringify(k)} + ' : ' + String(e) })); } true;`);
 }
 

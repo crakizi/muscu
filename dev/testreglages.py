@@ -42,6 +42,12 @@ async def main():
       check("échauffement dans les stats : compté dans le volume et les records", await J("statSets({ sets: [{ w: 40, r: 8, wu: true }, { w: 80, r: 8, wu: false }] }).length") == 2)
       await click("[data-act=rmTog][data-k=keepAwake]")
       check("écran allumé : désactivable", await J("profile().keepAwake") is False)
+      # 06/12 : son et vibration du record (séance style Hevy de l'app iPhone), allumés par défaut
+      check("record : son et vibration allumés par défaut", await J("[profile().recSnd !== false, profile().recVib !== false, document.querySelector('[data-k=recSnd]').getAttribute('aria-checked'), document.querySelector('[data-k=recVib]').getAttribute('aria-checked')]") == [True, True, "true", "true"])
+      await click("[data-act=rmTog][data-k=recSnd]"); await click("[data-act=rmTog][data-k=recVib]")
+      check("record : son et vibration désactivables", await J("[profile().recSnd, profile().recVib]") == [False, False])
+      await click("[data-act=rmTog][data-k=recSnd]")
+      check("record : son rallumé, vibration toujours coupée", await J("[profile().recSnd, profile().recVib]") == [True, False])
       await click("[data-act=rmAlert][data-v=vibr]")
       check("fin du repos : vibration seule", await J("profile().restAlert") == "vibr")
       await pg.select_option("select[data-input=rmAuto]", "0"); await pg.wait_for_timeout(150)

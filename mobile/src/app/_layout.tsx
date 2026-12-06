@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useTokens } from '@/theme';
 
@@ -10,8 +11,9 @@ SplashScreen.preventAutoHideAsync();
 // Les écrans refaits en natif (Séance, Nutrition…) arriveront ici, un par un.
 export default function RootLayout() {
   const t = useTokens('commun'), tm = useTokens('muscu'); // tm : fond de la fenêtre « Terminer » (sinon une bande grise sous son contenu)
+  // GestureHandlerRootView : glisser une série à gauche → « Retirer » (séance style Hevy, 06/12)
   return (
-    <>
+    <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.page } }}>
         {/* la présentation (fenêtre, plein écran) se déclare ici : depuis l'écran lui-même, iOS l'ignore */}
@@ -32,7 +34,9 @@ export default function RootLayout() {
         <Stack.Screen name="terminer" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24, contentStyle: { backgroundColor: tm.page } }} />
         {/* exercice perso : créer (« Créer + ») ou modifier (depuis sa fiche), fenêtre iOS */}
         <Stack.Screen name="exercice-perso" options={{ presentation: 'modal', headerShown: false }} />
+        {/* « Records du jour » après « Terminer » (06/12) : avant → après, 🥇 / 🥈 */}
+        <Stack.Screen name="records-jour" options={{ presentation: 'modal', headerShown: false }} />
       </Stack>
-    </>
+    </GestureHandlerRootView>
   );
 }
