@@ -17,8 +17,8 @@ Tu travailles sur « Remplacer un exercice », le badge « conseillé » et les 
    7. le suivi « ça va mieux ? » (6), puis « Articulations sollicitées » dans la fiche › Instructions.
 
    Le questionnaire du début n'existe pas encore : ajoute juste ma question à sa liste dans la doc, ne le construis pas.
-4. C'est toi qui as fait le catalogue (`claude/catalogue-exercices`) : ce travail part de lui.
-   - Fusionne-le dans ta branche, ou pars de lui.
+4. Ce travail part du catalogue d'exercices, sur la branche `claude/catalogue-exercices` (fait ce soir, peut-être par toi).
+   - Récupère-le (git fetch) et pars de lui, ou fusionne-le dans ta branche. Si une autre session travaille encore dessus, dis-le-moi avant de toucher aux mêmes fichiers.
    - Réutilise le rang et le niveau de popularité, ainsi que la fiche Instructions (modèle B, que j'ai choisi), et ajoute « Articulations sollicitées » dans ce modèle.
    - Les nouvelles données (articulations, niveau de difficulté) vont dans les mêmes fichiers du catalogue.
 5. Pour l'app iPhone et pour le web :
