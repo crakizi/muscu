@@ -44,6 +44,10 @@ Le questionnaire du premier lancement n'existe pas encore ; chaque domaine y ajo
    « Non, tout va bien » sélectionné par défaut ; sinon les zones en pastilles (cou, épaule, coude, poignet, haut du dos, bas du dos, hanche, genou, cheville, autre…)
    puis « C'est comment ? » Légère / Moyenne / Forte ; « Passer cette question ». L'accord (donnée de santé) est demandé avant d'enregistrer ;
    enregistré avec `painAdd(zone, level, "questionnaire")` (`dev/src/douleurs.js`). Le bloc zones + intensité existe déjà : `painPickerHTML(st, act)` (`dev/src/remplacer.js`).
+3. **« Ton niveau en musculation ? »** (Muscu, décidé par Vuthy le 10/12 : « on le déterminera lors de l'inscription, au questionnaire, et on pourra changer dans le Profil ») :
+   Débutant · Intermédiaire · Confirmé → `profile().level` (1, 2 ou 3). Sert au badge « conseillé » de la fenêtre Remplacer (`userLevel()`, `dev/src/douleurs.js` : il lit déjà ce réglage) :
+   débutant = machines guidées d'abord, un exercice plus dur que son niveau passe derrière. Tant que le questionnaire n'existe pas, l'app devine avec le nombre de séances
+   (moins de 20 → débutant, 150 et plus → confirmé, sinon intermédiaire). Le réglage du Profil (« Mon niveau ») se fait avec le questionnaire, **maquette à montrer à Vuthy d'abord**.
 
 ## Plus tard
 - App native : remplacée par la migration Expo (priorité n°1 ci-dessus). Plus tard encore : Apple Watch autonome.
