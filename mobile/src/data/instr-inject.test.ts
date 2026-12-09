@@ -22,7 +22,7 @@ function page() {
     incline_press_machine: ['machine', null, [['libre', 'Barre inclinée', '', '', 'Barbell_Incline_Bench_Press_-_Medium_Grip']]] };
   const ctx: Record<string, any> = { EX, EX_DB, EX_CAT: {},
     getEx: (id: string) => EX[id] || { id, name: id }, customEx: () => ({}), exImgOf: (id: string) => (EX[id] && EX[id].img) || null,
-    varKey: (p: string, v: any[]) => v[3] || 'v_' + p + '_' + slug(v[1]), exFicheOf: (id: string) => (EX[id] && EX[id].fiche) || null };
+    varKey: (p: string, v: any[]) => v[3] || 'v_' + p + '_' + slug(v[1]), exFicheOf: (id: string) => (EX[id] && EX[id].fiche) || (id === 'v_incline_press_machine_barre_inclinee' ? { nom: 'Développé incliné (barre)' } : null) };
   ctx.window = ctx; vm.createContext(ctx); vm.runInContext(INSTR_JS, ctx); return ctx;
 }
 
@@ -37,10 +37,10 @@ test('variantes : nom court, variante pas encore créée, jamais l\'exercice lui
   assert.deepEqual(f.vars.map((v: any) => [v.id, v.short]), [['v_bench_press_halteres', 'Haltères'], ['f_cat_dc_pause', 'Avec pause (barre)'], ['f_cat_spoto', 'Spoto press (barre)']]);
 });
 
-test('alternatives : vignette, variante d\'un autre exercice précisée, inconnues écartées', () => {
+test('alternatives : nom de la fiche du catalogue, vignette, sans « variante de … », inconnues écartées', () => {
   const f = JSON.parse(JSON.stringify(page().exInstrInfo('bench_press')));
   assert.deepEqual(f.alts.map((a: any) => [a.id, a.name, a.img, a.sub]), [['f_Pushups', 'Pompes', 'Pushups', ''],
-    ['v_incline_press_machine_barre_inclinee', 'Barre inclinée', 'Barbell_Incline_Bench_Press_-_Medium_Grip', 'variante de Développé incliné machine']]);
+    ['v_incline_press_machine_barre_inclinee', 'Développé incliné (barre)', 'Barbell_Incline_Bench_Press_-_Medium_Grip', '']]);
 });
 
 test('sans fiche (exercice perso) : rien', () => { assert.equal(page().exInstrInfo('perso'), null); });

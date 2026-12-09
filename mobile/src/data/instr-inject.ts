@@ -20,5 +20,7 @@ export const INSTR_JS = String.raw`  if (typeof exInstrInfo !== 'function') {
       var used = {}; used[exId] = 1;
       var refs = function(ids){ return (ids || []).filter(function(id){ if (used[id]) return false; used[id] = 1; return true; }).map(exRefOf).filter(Boolean); };
       var vars = refs(f.vars).map(function(r){ r.short = /^v_/.test(r.id) && !EX[r.id] ? r.name : exShortName(fam(exId) || fam(r.id), r.name); return r; });
-      return { desc: f.desc || '', tips: f.tips || [], errs: f.errs || [], syn: syn, vars: vars, alts: refs(f.alts) }; };
+      // alternatives : le nom de leur fiche du catalogue, jamais l'ancien nom de variante ni « variante de … »
+      var alts = refs(f.alts).map(function(r){ r.name = (exFicheOf(r.id) || {}).nom || r.name; r.sub = ''; return r; });
+      return { desc: f.desc || '', tips: f.tips || [], errs: f.errs || [], syn: syn, vars: vars, alts: alts }; };
   }`;
