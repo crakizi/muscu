@@ -2,6 +2,11 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 09/12/2026 (soir) — Coordination : cahier des charges « Remplacer, conseillé, douleurs » (aucun code)
+- **Décisions de Vuthy sur maquettes** (06/12 et 09/12) : Remplacer = C5 → C6 → C7, sans « Pour de bon », recherche en haut, « Voir la fiche » retiré du ⋯ ; « conseillé » classé par critères (sécurité, muscles, salle, déjà fait, niveau, popularité, choix) avec sa raison ; douleurs : 1A (questionnaire), 2A (Profil › Mes douleurs, ⓘ, sans « Guéries »), 3 (création de programme), 4A (« J'ai mal à… » dans la fenêtre Remplacer), 4c, 5, 6, articulations dans la fiche.
+- **Fichiers** : `docs/superpowers/specs/2026-12-09-remplacer-conseille-douleurs-design.md` (cahier) et `docs/superpowers/plans/2026-12-09-prompt-remplacer-douleurs.md` (prompt pour Claude Code), branche `claude/remplacer-douleurs`. Maquettes privées : `.private/propositions/2026-12-09-*.jpg`.
+- **À savoir** : les données des exercices (articulations, niveau) touchent les mêmes fichiers que `claude/catalogue-exercices`.
+
 ## 06/12/2026 (soir, 2e) — Publication : séance de l'app iPhone réduite en pastille (Muscu)
 - **Accord de Vuthy** : « Publie », tapé à la Coordination après la planche avant/après (`.private/propositions/2026-12-06-seance-pastille.png`) et l'animation du geste (`2026-12-06-geste-glisser-seance.gif`).
 - **`main` avant publication** : `4de93dd` (pour revenir en arrière). Fusion `integ-2026-12-06b` = `origin/main` + `claude/muscu-7e5b82` (`134eb1b` code, `d954f95` docs et captures) en avance rapide, sans conflit ni correction. Publication : `23b5dca`, version `1796576084`.
