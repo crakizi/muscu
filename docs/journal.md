@@ -2,6 +2,11 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 10/12/2026 — Coordination : cahier des charges « Séance, sons, notifications, écran verrouillé et île dynamique » (aucun code)
+- **Décisions de Vuthy** (06/12 → 10/12, sur maquettes, après les autres applis et les avis) : fin de séance = une case par changement, toutes cochées ; carte d'exercice épurée + note épinglée ; superset relié par un trait ; son sorti des Notifications → Réglages muscu › « Sons et vibrations » (5 ajouts) ; Notifications = 3 profils (Discret, Normal, Coach) + « Personnaliser » en longue liste, rappel de séance au choix jour par jour, relance après 1 semaine (dans Normal), records et bilans dans Coach ; écran verrouillé = pendant la série −1 / +1 rep (toucher les kilos → −2,5 / +2,5), retour aux reps après ✓, repos avec la barre verte ; île fermée = anneau + chrono.
+- **Cahier des charges** : `docs/superpowers/specs/2026-12-10-seance-ecran-verrouille-notifications-sons-design.md` (4 lots, tests, 8 choix de la Coordination à confirmer, 6 points à vérifier avant l'écran verrouillé). **Prompt pour la session Muscu** : `docs/superpowers/plans/2026-12-10-prompt-seance-ecran-verrouille-notifications-sons.md`.
+- **Branche** : `claude/ecran-verrouille-notifications` (documents seulement). Rien n'est codé ni publié. Les notifications de la Nutrition et des Amis seront ajoutées quand on fera ces parties.
+
 ## 09/12/2026 (nuit, 2e) — Publication : catalogue de fiches complètes, « Ajouter un exercice » B1 et fiche Instructions B (Muscu)
 - **Accord de Vuthy** : « Publie », après le rapport et les captures (liste, feuille Filtres, fiche clair / sombre).
 - **`main` avant publication** : `7e93280` (pour revenir en arrière). Branche `claude/catalogue-exercices` (`b0ed08c`) fusionnée en avance rapide, sans conflit. Publication : `04d4c07`, version `1796850693`, vérifiée en ligne.
