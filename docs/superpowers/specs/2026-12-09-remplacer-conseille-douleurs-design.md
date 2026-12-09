@@ -113,7 +113,7 @@ Tests attendus : avec une douleur à l'épaule (moyenne), le développé couché
   - douleur légère → charge 3 ;
   - moyenne → charge 2 ou plus ;
   - forte → charge 1 ou plus.
-- ⚠ La branche `claude/catalogue-exercices` (1 000 fiches, cahier des charges du catalogue) touche les mêmes fichiers : ajouter `art` et `niv` **en partant de cette branche**, ou se coordonner avec la session qui la travaille.
+- ⚠ La branche `claude/catalogue-exercices` (1 000 fiches, rang et niveau de popularité déjà calculés, fiche Instructions modèle B choisie par Vuthy le 09/12) touche les mêmes fichiers : ajouter `art` et `niv` **en partant de cette branche**. « Articulations sollicitées » (§ 4.9) se place dans le modèle B de la fiche Instructions.
 
 ### 4.3 Questionnaire du début (1A)
 - Il n'existe pas encore (`accueil.js` parle du « futur questionnaire du début »). Ajouter cette question à sa liste dans la doc. Ne pas construire tout le questionnaire maintenant.

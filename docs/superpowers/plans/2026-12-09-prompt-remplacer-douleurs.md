@@ -17,7 +17,10 @@ Tu travailles sur « Remplacer un exercice », le badge « conseillé » et les 
    7. le suivi « ça va mieux ? » (6), puis « Articulations sollicitées » dans la fiche › Instructions.
 
    Le questionnaire du début n'existe pas encore : ajoute juste ma question à sa liste dans la doc, ne le construis pas.
-4. Attention, la branche `claude/catalogue-exercices` touche les mêmes fichiers du catalogue (`dev/tools/catalogue`, `exlib`). Pars d'elle pour les données des exercices, ou dis-moi comment tu t'organises si une autre session travaille dessus.
+4. C'est toi qui as fait le catalogue (`claude/catalogue-exercices`) : ce travail part de lui.
+   - Fusionne-le dans ta branche, ou pars de lui.
+   - Réutilise le rang et le niveau de popularité, ainsi que la fiche Instructions (modèle B, que j'ai choisi), et ajoute « Articulations sollicitées » dans ce modèle.
+   - Les nouvelles données (articulations, niveau de difficulté) vont dans les mêmes fichiers du catalogue.
 5. Pour l'app iPhone et pour le web :
    - tests (dont ceux du § 3 : avec une douleur à l'épaule, le développé couché barre n'est jamais conseillé) ;
    - `testscenarios.py` ;
