@@ -16,7 +16,8 @@ function render() {
   const views = { today: typeof viewTodayN === "function" ? viewTodayN : viewToday, fridge: viewKitchen, workout: viewWorkout, progress: viewProgress, coach: viewCoach, profile: viewProfile,
     explore: typeof viewExplore === "function" ? viewExplore : viewToday, amis: typeof viewAmis === "function" ? viewAmis : viewToday, // bloc 2 (accueil.js)
     progs: typeof viewProgs === "function" ? viewProgs : viewWorkout, // bloc 2, livraison B (progs.js)
-    rmuscu: typeof viewRegMuscu === "function" ? viewRegMuscu : viewProfile }; // bloc 2, livraison D (reglmuscu.js)
+    rmuscu: typeof viewRegMuscu === "function" ? viewRegMuscu : viewProfile, // bloc 2, livraison D (reglmuscu.js)
+    douleurs: typeof viewDouleurs === "function" ? viewDouleurs : viewProfile }; // Profil › Mes douleurs (09/12, remplacer.js)
   const sy = window.scrollY;
   $("#app").classList.toggle("wide", (S.tab === "workout" && S.wMode === "3d") || S.tab === "fridge"); $("#app").classList.toggle("full", S.tab === "workout" && S.wMode === "3d");
   $("#app").innerHTML = (views[S.tab] || viewToday)();
@@ -271,10 +272,10 @@ function viewWorkout() {
   // toutes les séances sont dans Progrès → Séances, rangées par mois, sans limite.
   const P = program();
   // bloc 2 (01/12) : le programme actif propose la prochaine séance dans l'ordre, « Changer de séance » dessous (progs.js)
-  if (typeof progSeanceHTML === "function") return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${progSeanceHTML()}${deloadCardHTML()}`; // carte « Récupération des muscles » retirée de l'affichage le 05/12 (Vuthy : « je ne veux pas voir le corps en 3D » pour l'instant) ; son code reste (recoveryCardHTML, recipes.js)
-  return `${statusBanner()}<h1>Séance</h1>${toggle}${deloadCardHTML()}
+  if (typeof progSeanceHTML === "function") return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof painFollowHTML === "function" ? painFollowHTML() : ""}${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${progSeanceHTML()}${deloadCardHTML()}`; // carte « Récupération des muscles » retirée de l'affichage le 05/12 (Vuthy : « je ne veux pas voir le corps en 3D » pour l'instant) ; son code reste (recoveryCardHTML, recipes.js)
+  return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof painFollowHTML === "function" ? painFollowHTML() : ""}${deloadCardHTML()}
     <div class="card"><h2>Démarrer</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(P).map(n => `<button data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
-    <p class="xs mut">Ton programme est préchargé. Pendant la séance, 🚫 remplace un exercice que tu ne veux pas faire.</p>
+    <p class="xs mut">Ton programme est préchargé. Pendant la séance, « Remplacer… » (fiche de l'exercice) change un exercice.</p>
     <button class="sec" style="width:100%;margin-top:6px" data-act="genOpen">✨ Créer un programme pour ma salle</button></div>`;
 }
 function liveView(w) {

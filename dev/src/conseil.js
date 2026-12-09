@@ -44,3 +44,62 @@ function altLineText(last, guess, bodyOnly) {
   if (guess != null) return `jamais fait · on part à ${String(guess).replace(".", ",")} kg`;
   return bodyOnly ? "poids du corps" : "jamais fait";
 }
+
+// ---------- données de la fenêtre Remplacer (C6) : web (remplacer.js) et iPhone (pont, « replaceView ») ----------
+// matériel précis (Smith d'après le nom) ; guidé = machine, poulie, Smith
+const eqKeyOf = id => { const x = getEx(id), n = x.name || ""; if (/smith/i.test(n)) return "smith"; if (/kettlebell/i.test(n)) return "kettlebell";
+  return x.eq || ((typeof EX_EQ !== "undefined" && EX_EQ[id]) || "autre"); };
+const GUIDED_EQ = { machine: 1, poulie: 1, smith: 1 };
+// dernière fois : séries de travail au meilleur poids → { n, txt « 36 kg × 8 » }, ou null ; + le poids le plus haut
+function altLast(id) {
+  const h = typeof exerciseHistory === "function" ? exerciseHistory(id) : []; if (!h.length) return null;
+  const sets = (h[0].sets || []).filter(s => !s.wu); if (!sets.length) return null; const mt = typeof mtOf === "function" ? mtOf(id) : "wr";
+  const top = Math.max(...sets.map(s => +s.w || 0)), at = sets.filter(s => (+s.w || 0) === top), best = at.reduce((a, s) => ((+s.r || 0) > (+a.r || 0) ? s : a), at[0]);
+  return { n: at.length, txt: fmtSet(best, mt), top: mt === "wr" ? top : null };
+}
+function altLine(id, from) {
+  const last = altLast(id); if (last) return altLineText(last, null);
+  const x = getEx(id), body = x.eq === "corps";
+  return altLineText(null, body ? null : startGuess(from && from.top, from && from.eq, eqKeyOf(id)), body);
+}
+// zones que l'exercice charge (pastilles de « J'ai mal à… », la plus chargée d'abord)
+const artZones = art => Object.keys(art).sort((a, b) => art[b] - art[a]);
+// réel identifiant d'un exercice à prendre : une variante pas encore prise est créée (comme « Ajouter un exercice »)
+function realExId(id) {
+  if (EX[id] || customEx()[id]) return customEx()[id]?.deleted ? null : id;
+  const root = /^v_/.test(id) ? Object.keys(EX_DB).find(r => id.startsWith("v_" + r + "_")) : null; return root ? ensureVariant(root, id) : null;
+}
+// candidats classés pour remplacer l'exercice id (hors ceux de la liste exclude) : { list, risky, best }
+function rankFor(id, exclude) {
+  const stats = exUseStats(), P = pains(), lvl = userLevel();
+  const cands = replacementsFor(id, exclude || []).map(k => { const x = getEx(k), f = typeof exFicheOf === "function" ? exFicheOf(k) : null;
+    return { id: k, sim: exSimilarity(id, k), art: artOf(k), guided: !!GUIDED_EQ[eqKeyOf(k)], done: !!stats[k], niv: +x.niv || 1, pop: x.popNiv ?? (f && f.popNiv) ?? 1 }; });
+  return rankAlts(cands, { pains: P, level: lvl, from: { art: artOf(id) } });
+}
+// i = place dans la séance en cours → tout ce que la fenêtre affiche (sauf Récents / Tous, cherchés à part)
+function replaceView(i) {
+  const w = liveWorkout(), e = w && w.ex[i]; if (!e) return null; const cur = e.id, x = getEx(cur), P = pains();
+  const last = altLast(cur), from = { top: last && last.top, eq: eqKeyOf(cur) }, r = rankFor(cur, w.ex.map(q => q.id));
+  const row = c => ({ id: c.id, name: getEx(c.id).name, img: exImgOf(c.id), line: altLine(c.id, from), why: c === r.best ? (c.why || "") : null, risk: c.risk[0] || null });
+  const zones = [...new Set(r.risky.flatMap(c => c.risk))];
+  return { i, id: cur, name: x.name, img: exImgOf(cur), sets: (e.sets || []).length, agreed: painsAgreed(),
+    pains: P.filter(p => p.zone !== "autre").map(p => ({ zone: p.zone, one: painZone(p.zone).one, ton: painZone(p.zone).ton, level: p.level })),
+    hurt: artZones(artOf(cur)).map(z => ({ zone: z, pill: painCap(painZone(z).one) })),
+    sug: r.list.slice(0, 8).map(row), risky: r.risky.map(row), riskTitle: zones.length ? "Peuvent charger " + zones.map(z => painZone(z).ton).join(" et ") : "" };
+}
+// Récents / Tous : risque de chaque exercice listé (seulement s'il y a des douleurs) → { id: zone }
+function riskMap(ids) { const P = pains(); if (!P.length) return {}; const out = {}; (ids || []).forEach(id => { const z = riskZones(artOf(id), P)[0]; if (z) out[id] = z; }); return out; }
+// « Prendre » : variante créée au besoin, puis la règle du 29/11 (takeAlt : avec des séries, l'ancien passe terminé et le nouveau s'ajoute dessous)
+function replaceTake(i, id) { const real = realExId(id); return real ? takeAlt(i, real, false) : null; }
+// C7 « Ne plus me le proposer » : masqué (Profil › Exercices masqués) et retiré de la séance (ses séries restent, terminé)
+function hideLive(i) { const w = liveWorkout(), e = w && w.ex[i]; if (!e) return null; return dropEx(i, true); }
+// « On évite / On privilégie » pour une douleur (Mes douleurs › ⋯) : exercices de tes programmes et des 30 derniers jours qui
+// chargent la zone au-dessus du seuil, et leur remplaçant conseillé ; 3 au plus chacun
+function painAvoidPrefer(zone) {
+  const p = pains().find(q => q.zone === zone); if (!p || zone === "autre") return { avoid: [], prefer: [] };
+  const since = Date.now() - 30 * 86400000, ids = new Set(Object.values(program()).flatMap(t => t.ex || []));
+  workouts().forEach(w => { if ((w.start || 0) >= since) (w.ex || []).forEach(e => { if ((e.sets || []).length) ids.add(e.id); }); });
+  const avoid = [...ids].filter(id => !customEx()[id]?.deleted && riskZones(artOf(id), [p]).length), prefer = [];
+  avoid.forEach(id => { const b = rankFor(id, []).best; if (b && !prefer.includes(b.id) && !avoid.includes(b.id)) prefer.push(b.id); });
+  return { avoid: avoid.slice(0, 3).map(id => getEx(id).name), prefer: prefer.slice(0, 3).map(id => getEx(id).name) };
+}
