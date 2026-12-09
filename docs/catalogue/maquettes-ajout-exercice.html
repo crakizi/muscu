@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Ajouter un exercice — 3 maquettes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--mu:#7b2a45;--mu2:#f3dfe6;--bg:#faf3f5;--ink:#1d1a1c;--mut:#7a6d73;--line:#ead7de}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 -apple-system,system-ui,sans-serif;background:#efe9eb;color:var(--ink);padding:24px}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:17px;margin:28px 0 8px}.intro{max-width:980px}
+.intro p,.intro li{color:#3b3438}.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin-top:18px}
+.opt{width:330px}.opt h3{margin:0 0 4px;font-size:16px}.opt .why{font-size:13px;color:var(--mut);margin:0 0 10px;min-height:54px}
+.ph{width:330px;height:640px;border-radius:38px;background:var(--bg);border:10px solid #1d1a1c;overflow:hidden;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 16px 4px}
+.top a{color:var(--mu);font-weight:600;font-size:14px}.creer{background:var(--mu2);color:var(--mu);border-radius:14px;padding:6px 12px;font-weight:700;font-size:13px}
+.ttl{font-size:20px;font-weight:800;padding:2px 16px 8px}
+.srch{display:flex;gap:8px;padding:0 16px 8px}.in{flex:1;border:1.5px solid var(--line);border-radius:14px;padding:9px 11px;color:#a5979d;font-size:13px;background:#fff}
+.btn{background:var(--mu);color:#fff;border-radius:14px;padding:9px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.btn.l{background:var(--mu2);color:var(--mu)}.badge{background:#fff;color:var(--mu);border-radius:9px;padding:0 6px;margin-left:4px;font-size:11px}
+.chips{display:flex;gap:6px;padding:0 16px 8px;overflow:hidden;white-space:nowrap}
+.c{background:var(--mu2);color:#5a3a46;border-radius:16px;padding:6px 11px;font-size:12.5px;font-weight:600}.c.on{background:var(--mu);color:#fff}
+.c.x{background:#e9d0da;color:var(--mu)}
+.tabs{display:flex;gap:16px;padding:2px 16px 6px;font-size:13px;font-weight:700;color:var(--mut)}.tabs .on{color:var(--mu);border-bottom:2.5px solid var(--mu);padding-bottom:3px}
+.cnt{font-size:12px;color:var(--mut);padding:0 16px 4px}
+.it{display:flex;gap:10px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)}
+.th{width:44px;height:44px;border-radius:11px;background:#ead2db;flex:none;display:grid;place-items:center;font-size:18px}
+.nm{font-weight:700;font-size:14px}.sub{font-size:11.5px;color:var(--mut)}.pop{color:#b5651d;font-weight:700}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:120px;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px #0003;padding:14px 16px}
+.grab{width:40px;height:5px;border-radius:3px;background:#ddd;margin:0 auto 10px}
+.sheet h4{margin:12px 0 6px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.wrap{display:flex;flex-wrap:wrap;gap:6px}
+.dim{position:absolute;inset:0;background:#0004}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:4px 16px}
+.tile{border-radius:16px;padding:12px;color:#fff;min-height:74px;font-weight:800;font-size:14px;position:relative}
+.tile small{display:block;font-weight:500;opacity:.85;font-size:11.5px;margin-top:3px}
+.tile.dk{background:#2a1d23}.tile.m{background:var(--mu)}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:6px 16px 8px;font-size:13px;font-weight:600}
+.sw{width:42px;height:24px;border-radius:12px;background:#4caf50;position:relative}.sw:after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.reco{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;max-width:980px;margin-top:22px}
+table{border-collapse:collapse;font-size:13.5px;margin-top:6px}td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top;background:#fff}
+.fil{display:flex;gap:6px;padding:0 16px 8px}.f{flex:1;background:#efe2e7;color:#4a3a41;border-radius:9px;padding:6px 4px;font-size:11.5px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f.on{background:var(--mu2);color:var(--mu);box-shadow:inset 0 0 0 1.5px var(--mu)}.f.sq{flex:none;width:34px}
+.in.w{flex:1}
+</style></head><body>
+<div class="intro">
+<h1>« Ajouter un exercice » : populaires d'abord + filtres (catégorie, maison, matériel, muscle)</h1>
+<p>09/12/2026 — 3 maquettes à comparer. Aujourd'hui, l'écran a : recherche, bouton « Muscle », pastilles de matériel, onglets Récents / Plus utilisés / Tous.
+Ce qui change : la liste <b>Tous</b> est triée par <b>popularité</b> (les exercices qu'on retrouve dans le plus d'applis d'abord), et on peut filtrer par <b>catégorie</b> (tes 7) et <b>lieu</b> (maison).</p>
+<h2>Ce que font les autres applis</h2>
+<table>
+<tr><th>Appli</th><th>Comment on trouve un exercice</th></tr>
+<tr><td>Hevy</td><td>Recherche + 2 boutons « Tout le matériel » / « Tous les muscles » ; récents en tête.</td></tr>
+<tr><td>Strong</td><td>2 menus « Toutes les parties du corps » / « Toutes les catégories », liste A-Z.</td></tr>
+<tr><td>Alpha Progression</td><td>Tri par défaut = <b>popularité</b> ; aussi « le plus utilisé », « le plus récent », A-Z ; filtres muscle, type, matériel.</td></tr>
+<tr><td>StrengthLog</td><td>Rangée de silhouettes cliquables ; catégories dépliables avec un compteur (« Dos 158 »).</td></tr>
+<tr><td>Lyfta</td><td>Filtres = silhouettes avec le muscle en rouge.</td></tr>
+<tr><td>Fitbod</td><td>Popularité affichée sur la fiche ; alternatives proposées.</td></tr>
+</table>
+<h2>Ce qu'en disent les utilisateurs</h2>
+<ul>
+<li>Le plus gros reproche : <b>ne pas trouver l'exercice</b> (noms qui varient, recherche faible) — Strong, Jefit.</li>
+<li>Demande qui revient : <b>filtrer selon son matériel</b> ou « ce que j'ai à la maison » — Jefit, Gravl, StrengthLog, Alpha.</li>
+<li>Les leaders (Hevy, Strong) gagnent avec des bases moyennes : ce qui compte, c'est de <b>trouver vite</b>, pas d'avoir le plus d'exercices.</li>
+</ul>
+</div>
+
+<div class="row">
+<!-- A -->
+<div class="opt"><h3>A. Deux rangées de pastilles</h3><p class="why">Inspiré de StrengthLog et de notre écran actuel. Tout est visible d'un coup, en un toucher. Plus chargé : 2 rangées en plus.</p>
+<div class="ph">
+<div class="top"><a>Annuler</a><span class="creer">Créer +</span></div><div class="ttl">Ajouter un exercice</div>
+<div class="srch"><div class="in">« développé », « bench »…</div><div class="btn">🧍 Muscle</div></div>
+<div class="chips"><span class="c on">Tout</span><span class="c">Musculation</span><span class="c">Poids du corps</span><span class="c">Cardio</span><span class="c">HIIT</span></div>
+<div class="chips"><span class="c x">🏠 Maison</span><span class="c">Barre</span><span class="c">Haltères</span><span class="c">Poulie</span><span class="c">Machine</span></div>
+<div class="tabs"><span>Récents</span><span>Plus utilisés</span><span class="on">Populaires</span></div>
+<div class="it"><div class="th">🏋️</div><div><div class="nm">Développé couché (barre)</div><div class="sub">Pectoraux · barre · <span class="pop">★ populaire</span></div></div></div>
+<div class="it"><div class="th">⬇️</div><div><div class="nm">Tirage vertical prise large (poulie)</div><div class="sub">Dos · poulie · <span class="pop">★ populaire</span></div></div></div>
+<div class="it"><div class="th">🏋️</div><div><div class="nm">Développé couché (haltères)</div><div class="sub">Pectoraux · haltères · <span class="pop">★ populaire</span></div></div></div>
+<div class="it"><div class="th">🦵</div><div><div class="nm">Leg extension (machine)</div><div class="sub">Quadriceps · machine</div></div></div>
+<div class="it"><div class="th">🦵</div><div><div class="nm">Squat (barre)</div><div class="sub">Quadriceps, fessiers · barre</div></div></div>
+</div></div>
+
+<!-- B -->
+<div class="opt"><h3>B. Un bouton « Filtres » (recommandé)</h3><p class="why">Inspiré de Hevy et Alpha Progression. L'écran reste comme aujourd'hui, avec 1 bouton en plus. Tous les filtres sont dans une feuille, avec le nombre de résultats.</p>
+<div class="ph">
+<div class="top"><a>Annuler</a><span class="creer">Créer +</span></div><div class="ttl">Ajouter un exercice</div>
+<div class="srch"><div class="in">« développé », « bench »…</div><div class="btn">🧍 Muscle</div><div class="btn l">Filtres<span class="badge">2</span></div></div>
+<div class="chips"><span class="c x">🏠 Maison ✕</span><span class="c x">Haltères ✕</span><span class="cnt" style="padding:6px 0">214 exercices</span></div>
+<div class="tabs"><span>Récents</span><span>Plus utilisés</span><span class="on">Populaires</span></div>
+<div class="it"><div class="th">🏋️</div><div><div class="nm">Développé couché (haltères)</div><div class="sub">Pectoraux · haltères · <span class="pop">★ populaire</span></div></div></div>
+<div class="it"><div class="th">💪</div><div><div class="nm">Élévations latérales (haltères)</div><div class="sub">Épaules · haltères · <span class="pop">★ populaire</span></div></div></div>
+<div class="it"><div class="th">💪</div><div><div class="nm">Curl (haltères, simultané)</div><div class="sub">Biceps · haltères · <span class="pop">★ populaire</span></div></div></div>
+<div class="it"><div class="th">🏋️</div><div><div class="nm">Développé épaules assis (haltères)</div><div class="sub">Épaules · haltères</div></div></div>
+<div class="it"><div class="th">💪</div><div><div class="nm">Curl marteau (haltères)</div><div class="sub">Avant-bras, biceps · haltères</div></div></div>
+</div>
+<p class="why" style="margin-top:12px">↓ Toucher « Filtres » ouvre :</p>
+<div class="ph"><div class="dim"></div>
+<div class="sheet"><div class="grab"></div><div style="display:flex;justify-content:space-between;font-weight:800"><span>Filtres</span><span style="color:var(--mu)">Tout effacer</span></div>
+<h4>Catégorie</h4><div class="wrap"><span class="c on">Tout</span><span class="c">Musculation</span><span class="c">Poids du corps</span><span class="c">Cardio</span><span class="c">HIIT / circuit</span><span class="c">Mobilité</span><span class="c">Haltérophilie</span><span class="c">Sports</span></div>
+<h4>Lieu</h4><div class="wrap"><span class="c">Partout</span><span class="c">Salle</span><span class="c on">🏠 Maison</span><span class="c">Sans matériel</span></div>
+<h4>Matériel</h4><div class="wrap"><span class="c">Barre</span><span class="c on">Haltères</span><span class="c">Kettlebell</span><span class="c">Poulie</span><span class="c">Machine</span><span class="c">Élastique</span><span class="c">Poids du corps</span><span class="c">Autre</span></div>
+<h4>Muscle</h4><div class="wrap"><span class="c">Pectoraux</span><span class="c">Dos</span><span class="c">Épaules</span><span class="c">Biceps</span><span class="c">Triceps</span><span class="c">Jambes</span><span class="c">Fessiers</span><span class="c">Abdos</span></div>
+<div class="btn" style="text-align:center;margin-top:18px;padding:12px">Voir 214 exercices</div>
+</div></div>
+</div>
+
+<!-- C -->
+<div class="opt"><h3>C. Les catégories d'abord</h3><p class="why">Inspiré de StrengthLog (catégories avec compteur) et de Nike Training Club. On choisit d'abord un domaine, puis on affine. Une étape de plus pour la muscu.</p>
+<div class="ph">
+<div class="top"><a>Annuler</a><span class="creer">Créer +</span></div><div class="ttl">Ajouter un exercice</div>
+<div class="srch"><div class="in">Chercher dans les 1 510 exercices</div><div class="btn">🧍 Muscle</div></div>
+<div class="tabs"><span>Récents</span><span>Plus utilisés</span><span class="on">Catégories</span></div>
+<div class="toggle"><span>🏠 Seulement ce que je peux faire à la maison</span><span class="sw"></span></div>
+<div class="grid">
+<div class="tile dk">Musculation<small>662 · populaires d'abord</small></div><div class="tile m">Poids du corps<small>124</small></div>
+<div class="tile m">Cardio<small>53</small></div><div class="tile m">HIIT / circuit<small>69</small></div>
+<div class="tile m">Mobilité<small>38</small></div><div class="tile m">Haltérophilie<small>41</small></div>
+<div class="tile m">Sports<small>13</small></div><div class="tile dk" style="background:#4a3640">Tout voir<small>par popularité</small></div>
+</div></div></div>
+</div>
+
+
+<h2 style="max-width:980px">Version 2 (09/12, après ta remarque « boutons trop gros ») : B en petit, comme Hevy et Strong</h2>
+<p class="intro" style="color:#3b3438">Chez <b>Hevy</b> : recherche sur toute la largeur, puis 2 petits boutons gris de même taille « Tous les équipements » · « Tous les muscles ». Chez <b>Strong</b> : pareil, « Toutes les parties du corps » · « Toutes les catégories » + un petit bouton de tri ⇅. Les boutons sont discrets : la liste prend presque tout l'écran.</p>
+<div class="row">
+<div class="opt"><h3>B1. Façon Hevy : 2 petits boutons</h3><p class="why">« Muscle ▾ » ouvre la silhouette (comme aujourd'hui) ; « Filtres ▾ » ouvre la feuille (catégorie, maison, matériel). Le plus simple.</p>
+<div class="ph">
+<div class="top"><a>Annuler</a><span class="creer">Créer +</span></div><div class="ttl">Ajouter un exercice</div>
+<div class="srch"><div class="in w">🔍 « développé », « bench »…</div></div>
+<div class="fil"><span class="f">Tous les muscles ▾</span><span class="f on">Filtres (2) ▾</span></div>
+<div class="chips"><span class="c x">🏠 Maison ✕</span><span class="c x">Haltères ✕</span><span class="cnt" style="padding:6px 0">214 exercices</span></div>
+<div class="tabs"><span>Récents</span><span>Plus utilisés</span><span class="on">Populaires</span></div>
+<div class="it"><div class="th">🏋️</div><div><div class="nm">Développé couché (haltères)</div><div class="sub">Pectoraux · haltères · <span class="pop">★ populaire</span></div></div></div>
+<div class="it"><div class="th">💪</div><div><div class="nm">Élévations latérales (haltères)</div><div class="sub">Épaules · haltères · <span class="pop">★ populaire</span></div></div></div>
+<div class="it"><div class="th">💪</div><div><div class="nm">Curl (haltères, simultané)</div><div class="sub">Biceps · haltères · <span class="pop">★ populaire</span></div></div></div>
+<div class="it"><div class="th">🏋️</div><div><div class="nm">Développé épaules assis (haltères)</div><div class="sub">Épaules · haltères</div></div></div>
+<div class="it"><div class="th">💪</div><div><div class="nm">Curl marteau (haltères)</div><div class="sub">Avant-bras, biceps · haltères</div></div></div>
+<div class="it"><div class="th">🦵</div><div><div class="nm">Fentes avant (haltères)</div><div class="sub">Quadriceps, fessiers · haltères</div></div></div>
+</div></div>
+<div class="opt"><h3>B2. Façon Strong : 3 petits boutons + maison</h3><p class="why">Chaque filtre a son bouton (Muscle, Matériel, Catégorie) et un petit 🏠 qui s'allume pour « maison ». Un toucher de moins, un bouton de plus.</p>
+<div class="ph">
+<div class="top"><a>Annuler</a><span class="creer">Créer +</span></div><div class="ttl">Ajouter un exercice</div>
+<div class="srch"><div class="in w">🔍 « développé », « bench »…</div></div>
+<div class="fil"><span class="f">Muscle ▾</span><span class="f on">Haltères ▾</span><span class="f">Catégorie ▾</span><span class="f sq on">🏠</span></div>
+<div class="cnt">214 exercices · maison · haltères</div>
+<div class="tabs"><span>Récents</span><span>Plus utilisés</span><span class="on">Populaires</span></div>
+<div class="it"><div class="th">🏋️</div><div><div class="nm">Développé couché (haltères)</div><div class="sub">Pectoraux · haltères · <span class="pop">★ populaire</span></div></div></div>
+<div class="it"><div class="th">💪</div><div><div class="nm">Élévations latérales (haltères)</div><div class="sub">Épaules · haltères · <span class="pop">★ populaire</span></div></div></div>
+<div class="it"><div class="th">💪</div><div><div class="nm">Curl (haltères, simultané)</div><div class="sub">Biceps · haltères · <span class="pop">★ populaire</span></div></div></div>
+<div class="it"><div class="th">🏋️</div><div><div class="nm">Développé épaules assis (haltères)</div><div class="sub">Épaules · haltères</div></div></div>
+<div class="it"><div class="th">💪</div><div><div class="nm">Curl marteau (haltères)</div><div class="sub">Avant-bras, biceps · haltères</div></div></div>
+<div class="it"><div class="th">🦵</div><div><div class="nm">Fentes avant (haltères)</div><div class="sub">Quadriceps, fessiers · haltères</div></div></div>
+</div></div>
+</div>
+<div class="reco"><b>Ma recommandation : B</b>. C'est la plus simple (une seule action en plus : « Filtres »), elle respecte la règle « 2-3 actions visibles », et les filtres actifs restent visibles en étiquettes « 🏠 Maison ✕ ».
+Le 3e onglet « Tous » devient <b>« Populaires »</b> (tri par popularité ; la recherche, elle, cherche toujours partout).
+<br><b>Retiré / déplacé</b> : les pastilles de matériel (Tout · Poulie · Haltères · Machine · Barre) passent de l'écran dans la feuille « Filtres ». <i>À valider avec toi : c'est une fonction que tu avais choisie le 29/11.</i>
+<br><b>Petit badge « ★ populaire »</b> sur les exercices « essentiels » (dans au moins 8 applis sur 11) : à garder ou à enlever, selon toi.</div>
+</body></html>

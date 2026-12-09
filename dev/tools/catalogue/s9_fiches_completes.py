@@ -6,6 +6,13 @@
 # Lot 1 = les 20 fiches les plus populaires (à valider par Vuthy avant la suite).
 
 FICHES = {}
+BRIEFS = {}  # brief image (§ 8) de chaque fiche, pour la session « Visuels »
+
+
+def IMG(nom, voir, depart, arrivee, angle, muscles):
+  """Brief image : ce qu'on doit voir (matériel, posture, prise, réglage), position de départ, position d'arrivée,
+  angle de caméra, muscles à colorer. Une phrase courte par champ."""
+  BRIEFS[nom] = dict(voir=voir, depart=depart, arrivee=arrivee, angle=angle, muscles=muscles)
 
 
 def FC(nom, description, astuces, erreurs, synonymes, alternatives, type_, unilateral=False):
@@ -24,7 +31,7 @@ FC('Développé couché (barre)',
     "Fesses qui décollent du banc pendant la poussée.",
     "Poignets cassés vers l'arrière : la barre doit reposer au-dessus de l'avant-bras."],
    ['DC', 'développé couché', 'bench', 'bench press', 'Barbell Bench Press'],
-   ['Pompes', 'Développé couché (machine guidée)', 'Écarté (pec deck / machine)'], 'poly')
+   ['Pompes', 'Chest press assis (machine guidée)', 'Développé incliné (barre)'], 'poly')
 
 FC('Tirage vertical prise large (poulie)',
    "L'exercice de base pour élargir le dos à la machine. La prise large vise surtout le grand dorsal, sans avoir à soulever son poids.",
@@ -48,7 +55,7 @@ FC('Développé couché (haltères)',
     "Laisser les haltères partir vers l'extérieur en bas.",
     "Lâcher les haltères sur le côté à la fin, au risque de se blesser l'épaule."],
    ['DC haltères', 'développé haltères', 'dumbbell bench', 'Dumbbell Bench Press'],
-   ['Pompes', 'Développé couché (machine guidée)', 'Écarté couché (haltères)'], 'poly')
+   ['Pompes', 'Chest press assis (machine guidée)', 'Développé incliné (haltères)'], 'poly')
 
 FC('Leg extension (machine)',
    "Le seul exercice qui isole vraiment les quadriceps. Idéal en fin de séance de jambes, ou pour échauffer les genoux.",
@@ -72,7 +79,7 @@ FC('Squat (barre)',
     "Talons qui décollent du sol.",
     "Fesses qui montent plus vite que les épaules : le dos fait tout le travail."],
    ['back squat', 'squat arrière', 'Barbell Back Squat', 'squat barre haute'],
-   ['Presse à cuisses à 45° (machine)', 'Squat goblet (haltère)', 'Hack squat (machine)'], 'poly')
+   ['Presse à cuisses à 45° (machine)', 'Fentes avant (barre)', 'Hack squat (machine)'], 'poly')
 
 FC('Élévations latérales (haltères)',
    "L'exercice le plus simple pour élargir les épaules. Il cible le côté de l'épaule, avec des charges légères.",
@@ -84,7 +91,7 @@ FC('Élévations latérales (haltères)',
     "Hausser les épaules vers les oreilles.",
     "Prendre trop lourd et ne plus monter jusqu'aux épaules."],
    ['élévations latérales', 'lat raise', 'side raise', 'Dumbbell Lateral Raise'],
-   ['Élévations latérales (machine)', 'Rowing menton (barre)', 'Développé épaules assis (haltères)'], 'iso')
+   ['Rowing menton (haltères)', 'Développé épaules assis (haltères)', 'Pompes piquées'], 'iso')
 
 FC('Curl (haltères, simultané)',
    "Le curl de base pour les biceps, les deux bras en même temps. Les haltères laissent tourner le poignet, ce qui fait bien contracter le biceps.",
@@ -96,7 +103,7 @@ FC('Curl (haltères, simultané)',
     "Avancer les coudes en haut du mouvement.",
     "Ne faire que la moitié du mouvement en bas."],
    ['curl biceps', 'curl haltères', 'dumbbell curl', 'Dumbbell Curl'],
-   ['Curl (barre droite)', 'Curl (poulie basse, barre)', 'Tractions supination (chin-up)'], 'iso')
+   ['Curl incliné (haltères)', 'Curl concentré (haltère)', 'Tractions supination (chin-up)'], 'iso')
 
 FC('Tirage horizontal prise serrée neutre (poulie basse, triangle)',
    "Le tirage assis à la poulie avec la poignée en triangle. Il épaissit le milieu du dos et le grand dorsal, sans charger le bas du dos.",
@@ -108,7 +115,7 @@ FC('Tirage horizontal prise serrée neutre (poulie basse, triangle)',
     "Hausser les épaules en tirant.",
     "Tirer seulement avec les bras, omoplates immobiles."],
    ['tirage horizontal', 'seated row', 'rowing assis poulie', 'Seated Cable Row'],
-   ['Rowing assis (machine guidée, poitrine appuyée)', 'Rowing unilatéral (haltère, appui sur banc)', 'Rowing penché (barre, pronation)'], 'poly')
+   ['Rowing unilatéral (haltère, appui sur banc)', 'Rowing penché (barre, pronation)', 'Rowing inversé (barre, australien)'], 'poly')
 
 FC('Développé épaules assis (haltères)',
    "Le développé pour les épaules, assis avec un dossier. Le dossier protège le bas du dos et les haltères laissent les épaules bouger librement.",
@@ -120,7 +127,7 @@ FC('Développé épaules assis (haltères)',
     "Descendre à moitié seulement.",
     "Cogner les haltères en haut."],
    ['développé épaules', 'shoulder press', 'développé militaire haltères', 'Seated Dumbbell Shoulder Press'],
-   ['Développé épaules (machine guidée)', 'Développé militaire debout (barre)', 'Pompes piquées'], 'poly')
+   ['Pompes piquées', 'Pompes en équilibre contre le mur (handstand push-up)', 'Épaulé-développé (haltères)'], 'poly')
 
 FC('Soulevé de terre (barre)',
    "Le mouvement le plus complet : soulever une barre du sol. Il fait travailler fessiers, ischios et tout le dos, et permet les charges les plus lourdes.",
@@ -168,7 +175,7 @@ FC('Curl (barre droite)',
     "Coudes qui partent vers l'avant en haut.",
     "Poignets pliés vers soi pour tricher."],
    ['curl barre', 'barbell curl', 'Barbell Curl'],
-   ['Curl (barre EZ)', 'Curl (haltères, simultané)', 'Curl (poulie basse, barre)'], 'iso')
+   ['Curl pupitre (barre EZ)', 'Curl incliné (haltères)', 'Tractions supination (chin-up)'], 'iso')
 
 FC('Élévations latérales unilatérales (poulie basse)',
    "Les élévations latérales un bras à la fois, à la poulie. La poulie garde la tension même en bas du mouvement, là où l'haltère n'en a presque plus.",
@@ -180,7 +187,7 @@ FC('Élévations latérales unilatérales (poulie basse)',
     "Hausser l'épaule vers l'oreille.",
     "Laisser la poignée retomber d'un coup."],
    ['élévation latérale poulie', 'cable lateral raise', 'Single-Arm Cable Lateral Raise'],
-   ['Élévations latérales (haltères)', 'Élévations latérales (machine)', 'Rowing menton (barre)'], 'iso', True)
+   ['Rowing menton (poulie basse)', 'Développé épaules assis (haltères)'], 'iso', True)
 
 FC('Écarté couché (haltères)',
    "Un exercice d'isolation des pectoraux : les bras s'ouvrent en grand arc. Il étire bien la poitrine avec des charges modérées.",
@@ -192,7 +199,7 @@ FC('Écarté couché (haltères)',
     "Descendre trop bas, au risque de tirer sur l'épaule.",
     "Prendre trop lourd et perdre le contrôle en bas."],
    ['écarté', 'fly', 'dumbbell fly', 'Dumbbell Fly'],
-   ['Écarté (pec deck / machine)', 'Écarté à la poulie vis-à-vis (poulies à mi-hauteur)', 'Développé couché (haltères)'], 'iso')
+   ['Développé couché (haltères)', 'Pompes', 'Chest press assis (machine guidée)'], 'iso')
 
 FC('Rowing penché (barre, pronation)',
    "Le grand exercice pour épaissir le dos, debout penché en avant. Il fait travailler tout le dos, le haut comme le bas, qui reste gainé.",
@@ -216,7 +223,7 @@ FC('Hip thrust (barre)',
     "Pieds trop loin : les ischios prennent le relais.",
     "Pousser avec la pointe des pieds au lieu des talons."],
    ['hip thrust', 'pont de hanches barre', 'Barbell Hip Thrust'],
-   ['Hip thrust (machine)', 'Soulevé de terre roumain (haltères)', 'Fente bulgare (haltères)'], 'poly')
+   ['Pont fessier au sol', 'Soulevé de terre roumain (haltères)', 'Fente bulgare (haltères)'], 'poly')
 
 FC('Curl incliné (haltères)',
    "Un curl assis sur un banc incliné, les bras qui pendent derrière le corps. Le biceps est très étiré au départ, surtout sa partie longue.",
@@ -240,7 +247,7 @@ FC('Écarté (pec deck / machine)',
     "Avancer les épaules en fermant.",
     "Laisser les poids claquer au retour."],
    ['pec deck', 'butterfly', 'écarté machine', 'Pec Deck Fly'],
-   ['Écarté couché (haltères)', 'Écarté à la poulie vis-à-vis (poulies à mi-hauteur)', 'Pompes'], 'iso')
+   ['Chest press assis (machine guidée)', 'Pompes', 'Développé couché (haltères)'], 'iso')
 
 FC('Leg curl assis (machine)',
    "Le leg curl assis isole les ischios. Assis, la cuisse est déjà pliée à la hanche, ce qui étire bien les ischios.",
@@ -252,4 +259,10 @@ FC('Leg curl assis (machine)',
     "Revenir trop vite et laisser la charge claquer.",
     "Ne plier qu'à moitié."],
    ['leg curl', 'ischios assis', 'Seated Leg Curl'],
-   ['Leg curl couché (machine)', 'Soulevé de terre roumain (haltères)', 'Leg curl nordique (nordic curl)'], 'iso')
+   ['Soulevé de terre roumain (haltères)', 'Good morning (barre)', 'Swing à deux mains (kettlebell)'], 'iso')
+
+
+# --- Lots suivants (familles dans l'ordre de popularité), un fichier par lot : s9_lot_<n>.py ------------------
+import glob as _glob, importlib as _il, os as _os
+for _p in sorted(_glob.glob(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 's9_lot_*.py'))):
+  _il.import_module(_os.path.basename(_p)[:-3])
