@@ -511,7 +511,9 @@ function exInstrInfo(exId) {
   const fam = id => (EX[id] && EX[id].fam) || (typeof EX_CAT !== "undefined" && EX_CAT[id] && EX_CAT[id][0]) || "";
   const used = new Set([exId]), refs = ids => (ids || []).filter(id => !used.has(id) && used.add(id)).map(exRefOf).filter(Boolean);
   const vars = refs(f.vars).map(r => Object.assign(r, { short: /^v_/.test(r.id) && !EX[r.id] ? r.name : exShortName(fam(exId) || fam(r.id), r.name) }));
-  return { desc: f.desc || "", tips: f.tips || [], errs: f.errs || [], syn, vars, alts: refs(f.alts) };
+  // alternatives : le nom de leur fiche du catalogue (« Développé incliné (barre) »), jamais l'ancien nom de variante ni « variante de … »
+  const alts = refs(f.alts).map(r => Object.assign(r, { name: (exFicheOf(r.id) || {}).nom || r.name, sub: "" }));
+  return { desc: f.desc || "", tips: f.tips || [], errs: f.errs || [], syn, vars, alts };
 }
 // le HTML du bloc « Bien le faire » ajouté par la maquette B (i : place dans la séance en cours si la fiche y est ouverte)
 function exInstrHTML(exId, i, live) {

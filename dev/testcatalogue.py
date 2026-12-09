@@ -106,6 +106,8 @@ async def main():
         await sh.locator(".exmore").click(); await pg.wait_for_timeout(100)
         check(P + "B : « + N » montre toutes les variantes", await J("[...document.querySelectorAll('#sheet .exvp')].filter(e => e.offsetParent).length") == nv)
         check(P + "B : pas de « Remplacer » hors séance", await sh.locator("text=Remplacer").count() == 0)
+        alt_txt = await sh.locator(".exalt").all_inner_texts()
+        check(P + "B : alternative = nom de la fiche du catalogue, sans « variante de … »", any("Développé incliné (barre)" in a for a in alt_txt) and not any("variante de" in a or "Barre inclinée" in a for a in alt_txt), alt_txt)
         await pg.screenshot(path=SH + ("fiche_b_sombre.png" if dark else "fiche_b.png"))
         await sh.locator(".exalt .exaltgo", has_text="Pompes").click(); await pg.wait_for_timeout(400)
         check(P + "B : toucher une alternative ouvre sa fiche", "Pompes" in await sh.locator("h2").first.inner_text())

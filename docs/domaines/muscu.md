@@ -230,7 +230,13 @@ Retiré ou replié (lot 1) :
 - **À valider avec Vuthy** : (1) sur le web, une fiche ouverte se redessine quand la séance change : les blocs dépliés se referment (comme « Bien le faire » avant) ; (2) le 4e « Aussi appelé » est souvent le nom anglais (« Barbell Bench Press »).
 
 
-## 21. Remplacer un exercice, badge « conseillé », mes douleurs (09/12/2026, branche `claude/muscu-7e5b82`)
+## 21. Popularité, catégories, fiches complètes et ajouts maison / yoga (09/12/2026, branche `claude/catalogue-exercices`)
+- **Popularité** : outils privés `.private/analyses/catalogue-sources/outils/presence_build.py` + `popularite.py` → `dev/tools/catalogue/popularite.json` (rang, niveau seulement). Niveaux : essentiel ≥ 8/11 applis, courant ≥ 3, spécialisé. Les 7 listes maison/yoga (Nike, Freeletics, FizzUp, Seven, GOWOD, Pliability, Alo) ne comptent pas encore (passer à 18 applis reclasserait tout : **à décider**).
+- **Catégorie** = champ `rubrique` (`base.py`, fonction `rubrique()`).
+- **Fiches** : `s9_fiches_completes.py` (20 validées) + `s9_lot_1…9.py` (chargés automatiquement), contrôle `check_fiches.py`. Famille `yoga` (« Postures de yoga ») dans `s8b_maison_hiit.py` ; option `id=` sur une variante pour garder l'id d'une fiche renommée (guerrier II).
+- **À valider** : doublons probables signalés à la relecture (curl vis-à-vis / curl poulie haute double, tirage bras tendus / pull-over poulie, hack squat Smith / squat pieds avancés Smith, sprint 4 temps / burpees sans pompe, gainage jacks / plank jacks, jackknife / V-up, squat + développé / thruster…), muscles ou matériel discutables (strongman tous en « yoke », drapeau humain sans barre, cou), pompes contre le mur et mobilité de la nuque (1 seule appli).
+
+## 22. Remplacer un exercice, badge « conseillé », mes douleurs (09/12/2026, branche `claude/muscu-7e5b82`)
 - **Cahier** : `docs/superpowers/specs/2026-12-09-remplacer-conseille-douleurs-design.md` ; plan : `docs/superpowers/plans/2026-12-09-remplacer-douleurs-plan.md`. Maquettes choisies par Vuthy (privées, `.private/propositions/2026-12-09-*.jpg`) : C5, C6, C7 ; 1A, 2A, 3, 4A, 4c, 5, 6 et bonus.
 - **Idées** : Hevy (Replace exercise, zones à risque, petit corps avec la zone en rouge), Fitbod (intensité, « Marquer comme non blessé »), Alpha (menu ⋯). **À notre sauce** : la raison du conseil écrite (« conseillé · doux pour l'épaule »), la douleur notée en 2 touches sans quitter la séance, le suivi toutes les 2 semaines, jamais « dangereux » (« peut charger »).
 - **Règles (sans écran)** : `dev/src/douleurs.js` (zones, accord, seuils : légère → charge 3, moyenne → ≥ 2, forte → ≥ 1 ; suivi 14 jours ; niveau de l'utilisateur) et `dev/src/conseil.js` (classement : sécurité › muscles › déjà fait › niveau › popularité, raison, poids de départ, ligne grise ; `replaceView`, `painSwaps`, `genPainFix`, `painCardHTML`, `hideLive`). Tests `testdouleurs.py` 26/26, `testconseil.py` 15/15.

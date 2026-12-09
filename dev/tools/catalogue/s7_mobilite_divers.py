@@ -99,9 +99,7 @@ F('etirement', 'Étirements', 'Stretching', 'mobilite', 'Corps entier', [], [],
    V('Étirement des adducteurs (papillon)', 'Butterfly Stretch', 'corps', mt='time', niv=1, prim=AD, rx=r'butterfly|papillon|adduct|groin'),
    V('Étirement des mollets (contre un mur)', 'Wall Calf Stretch', 'corps', mt='time', niv=1, prim=CA, rx=r'calf|mollet'),
    V('Étirement du bas du dos (genoux à la poitrine)', 'Knees-to-Chest Stretch', 'corps', mt='time', niv=1, prim=ER, rx=r'lower back|knees? to chest|lombaire'),
-   V('Posture de l\'enfant', 'Child\'s Pose', 'corps', mt='time', niv=1, prim=ER + LAT, rx=r'child|enfant'),
-   V('Chien tête en bas', 'Downward Dog', 'corps', mt='time', niv=1, prim=H + CA + LAT, rx=r'downward|chien tête'),
-   V('Cobra', 'Cobra Stretch', 'corps', mt='time', niv=1, prim=AB, rx=r'cobra'),
+   # Posture de l'enfant, chien tête en bas et cobra : déplacés dans « Postures de yoga » (s8b_maison_hiit, décision de Vuthy du 09/12)
    V('Torsion allongée', 'Supine Spinal Twist', 'corps', mt='time', niv=1, prim=OB + ER, rx=r'spinal twist|torsion'),
    V('Rouleau de massage (foam roller)', 'Foam Rolling', 'aucun', mt='time', niv=1, prim=Q + H + CA, rx=r'foam|roll(er|ing)|rouleau')],
   mt='time', niv=1, rx=r'stretch|étirement|etirement|pose|chien tête|cobra|foam|rouleau|yoga')
