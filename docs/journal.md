@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 09/12/2026 (nuit, 2e) — Publication : catalogue de fiches complètes, « Ajouter un exercice » B1 et fiche Instructions B (Muscu)
+- **Accord de Vuthy** : « Publie », après le rapport et les captures (liste, feuille Filtres, fiche clair / sombre).
+- **`main` avant publication** : `7e93280` (pour revenir en arrière). Branche `claude/catalogue-exercices` (`b0ed08c`) fusionnée en avance rapide, sans conflit. Publication : `04d4c07`, version `1796850693`, vérifiée en ligne.
+- **En ligne** : 1 027 fiches complètes hors ligne (`EX[id].fiche`), popularité et 7 catégories, ajouts maison / yoga ; « Ajouter un exercice » (2 petits boutons, feuille Filtres, onglet Populaires, badge ★) ; fiche › Instructions (aussi appelé, description, astuces, « Variantes et alternatives » replié, « Remplacer » en séance). Le code iPhone est dans `main` : il n'arrive sur l'iPhone qu'avec une nouvelle version de développement.
+- **Tests** : testscenarios 79/80 (« Copier hier », connu), testajout 65/65, testcatalogue 66/66, testexsearch 38/38, test_exlib 19 856, iPhone node 357/357 + tsc ; version racine chargée sans erreur JS (5 onglets). La page passe à 2,8 Mo (fiches : 1,1 Mo).
+
 ## 09/12/2026 (nuit) — Muscu : fiches complètes, popularité et 7 catégories du catalogue (prêt à fusionner)
 - **Popularité** de chaque fiche (11 applis : présence, puis usage réel Fitbod / Jefit / Boostcamp) : rang + niveau **194 essentiels** (≥ 8 applis), **403 courants**, **430 spécialisés**. Reconnaissance des noms refaite (un nom d'appli → une seule fiche, par mots communs) : fini « bicycle crunch » = course. Rangs publics seulement dans `dev/tools/catalogue/popularite.json` ; les listes des applis restent dans `.private/`.
 - **7 catégories validées par Vuthy** (« trop de catégories, rassemble ») : Musculation, Haltérophilie, Calisthénie / poids du corps, Cardio, HIIT / circuit, Mobilité, Sports ; « À la maison » reste un filtre. Champ `rubrique` (l'ancien `categorie` garde le volume et la récupération).
