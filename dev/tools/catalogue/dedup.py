@@ -73,7 +73,8 @@ def ptoks(name):
 def find_dups(fiches, repo):
   ex = existing(repo)
   idx_en, idx_fr = {}, {}
-  for k, n, ens in ex:
+  # à nom égal, nos exercices d'abord, puis leurs variantes, puis free-exercise-db
+  for k, n, ens in sorted(ex, key=lambda e: 2 if e[0].startswith('f_') else 1 if e[0].startswith('v_') else 0):
     idx_fr.setdefault(toks(n), k)
     for e in ens: idx_en.setdefault(toks(e), k)
   # 2e passe : même mouvement (mots hors matériel) et même matériel, pour nos exercices et leurs variantes
@@ -95,7 +96,35 @@ def find_dups(fiches, repo):
   for f in fiches:
     k = idx_en.get(toks(f['nom_en'])) or idx_fr.get(toks(f['nom'])) or idx_b.get((base(ptoks(f['nom'])), fine_eq(f['nom'], f['materiel'])))
     if k: dup[f['id']] = k
+  # nos exercices de départ passent en premier : la fiche qui leur correspond va sur NOTRE exercice
+  ours = {k for k, _, _ in ex if not k.startswith(('f_', 'v_'))}
+  for fid, k in NOS_EXERCICES.items():
+    if k in ours and any(f['id'] == fid for f in fiches): dup[fid] = k
   return dup, len(ex)
+
+
+# Fiches du catalogue = un de nos 40 exercices de départ (même mouvement, même matériel ; vérifié un par un le 09/12 :
+# nom, matériel et photo de free-exercise-db de EX_DB). Les règles de noms ci-dessus ne les trouvaient pas (pluriels,
+# précisions « – poulie basse (cuff) »…) ou les rangeaient sur l'exercice free-exercise-db du même nom anglais :
+# notre exercice restait alors sans fiche ni rang de popularité (il passait après son doublon dans « Populaires »).
+NOS_EXERCICES = {
+  'elevations_laterales_unilaterales_poulie_basse': 'lat_raise_cable',
+  'elevations_laterales_halteres': 'lat_raise_db',
+  'developpe_epaules_machine_guidee': 'shoulder_press',  # photo Machine_Shoulder_Military_Press, matériel machine
+  'face_pull_poulie_corde': 'face_pull',
+  'extension_au_dessus_de_la_tete_poulie_corde': 'tri_oh_cable',  # photo Cable_Rope_Overhead_Triceps_Extension
+  'extension_poulie_haute_unilaterale': 'tri_push_uni',
+  'extension_poulie_haute_corde': 'tri_push_rope',
+  'curl_derriere_le_corps_poulie_bayesian': 'bayesian_curl',
+  'developpe_incline_machine_guidee': 'incline_press_machine',
+  'ecarte_pec_deck_machine': 'pec_fly_machine',
+  'tirage_horizontal_prise_serree_neutre_poulie_basse_triangle': 'row_neutral_close',
+  'tirage_horizontal_prise_large_pronation_poulie_basse': 'row_pron_wide',
+  'presse_a_cuisses_a_45_machine': 'leg_press',
+  'fentes_avant_halteres': 'lunges',  # photo Dumbbell_Lunges
+  'adduction_assise_machine': 'adductor_machine',
+  'abduction_assise_machine': 'abductor_machine',
+}
 
 
 if __name__ == '__main__':

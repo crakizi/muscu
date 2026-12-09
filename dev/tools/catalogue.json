@@ -2683,7 +2683,7 @@
    "developpe_incline_prise_inversee_halteres",
    "developpe_incline_machine_a_disques"
   ],
-  "doublon_de": null
+  "doublon_de": "incline_press_machine"
  },
  {
   "id": "developpe_incline_machine_a_disques",
@@ -4409,7 +4409,7 @@
    "ecarte_unilateral_machine",
    "ecarte_couche_kettlebells"
   ],
-  "doublon_de": null
+  "doublon_de": "pec_fly_machine"
  },
  {
   "id": "ecarte_unilateral_machine",
@@ -15304,7 +15304,7 @@
    "tirage_horizontal_supination_poulie_basse",
    "rowing_a_genoux_unilateral_poulie"
   ],
-  "doublon_de": null
+  "doublon_de": "row_neutral_close"
  },
  {
   "id": "tirage_horizontal_prise_large_pronation_poulie_basse",
@@ -15387,7 +15387,7 @@
    "tirage_horizontal_supination_poulie_basse",
    "rowing_a_genoux_unilateral_poulie"
   ],
-  "doublon_de": null
+  "doublon_de": "row_pron_wide"
  },
  {
   "id": "tirage_horizontal_supination_poulie_basse",
@@ -22879,7 +22879,7 @@
    "developpe_epaules_smith_machine",
    "developpe_bradford_barre"
   ],
-  "doublon_de": "f_Leverage_Shoulder_Press"
+  "doublon_de": "shoulder_press"
  },
  {
   "id": "developpe_epaules_convergent_machine_a_disques",
@@ -24531,7 +24531,7 @@
    "elevations_laterales_partielles_halteres",
    "elevations_laterales_penche_en_avant_appui_incline_haltere"
   ],
-  "doublon_de": null
+  "doublon_de": "lat_raise_db"
  },
  {
   "id": "elevations_laterales_assis_halteres",
@@ -24699,7 +24699,7 @@
    "elevations_laterales_partielles_halteres",
    "elevations_laterales_penche_en_avant_appui_incline_haltere"
   ],
-  "doublon_de": null
+  "doublon_de": "lat_raise_cable"
  },
  {
   "id": "elevations_laterales_croisees_poulie_deux_bras",
@@ -27472,7 +27472,7 @@
    "face_pull_assis_poulie",
    "face_pull_sangles_trx"
   ],
-  "doublon_de": null
+  "doublon_de": "face_pull"
  },
  {
   "id": "face_pull_assis_poulie",
@@ -30128,7 +30128,7 @@
    "curl_au_poids_du_corps_sous_une_barre",
    "curl_triche_controle_barre"
   ],
-  "doublon_de": null
+  "doublon_de": "bayesian_curl"
  },
  {
   "id": "curl_poulie_haute_double_biceps",
@@ -33467,7 +33467,7 @@
    "extension_au_dessus_de_la_tete_kettlebell",
    "extension_au_dessus_de_la_tete_unilaterale_poulie"
   ],
-  "doublon_de": null
+  "doublon_de": "tri_oh_cable"
  },
  {
   "id": "extension_au_dessus_de_la_tete_unilaterale_poulie",
@@ -34164,7 +34164,7 @@
    "extension_poulie_haute_barre_en_v",
    "extension_poulie_haute_unilaterale_prise_inversee"
   ],
-  "doublon_de": null
+  "doublon_de": "tri_push_rope"
  },
  {
   "id": "extension_poulie_haute_unilaterale",
@@ -34241,7 +34241,7 @@
    "extension_poulie_haute_barre_en_v",
    "extension_poulie_haute_unilaterale_prise_inversee"
   ],
-  "doublon_de": null
+  "doublon_de": "tri_push_uni"
  },
  {
   "id": "extension_poulie_haute_prise_inversee",
@@ -41054,7 +41054,7 @@
    "presse_a_cuisses_pieds_bas_quadriceps",
    "presse_a_cuisses_pieds_hauts_fessiers_ischios"
   ],
-  "doublon_de": null
+  "doublon_de": "leg_press"
  },
  {
   "id": "presse_a_cuisses_horizontale_machine_guidee",
@@ -41870,7 +41870,7 @@
    "fentes_landmine_arriere",
    "fentes_avant_arriere_pendule"
   ],
-  "doublon_de": null
+  "doublon_de": "lunges"
  },
  {
   "id": "fentes_avant_barre",
@@ -48457,7 +48457,7 @@
    "abduction_assise_buste_penche_machine",
    "marche_du_monstre_elastique"
   ],
-  "doublon_de": null
+  "doublon_de": "abductor_machine"
  },
  {
   "id": "abduction_assise_buste_penche_machine",
@@ -49072,7 +49072,7 @@
    "adduction_couche_sur_le_cote",
    "serrage_de_ballon_entre_les_genoux"
   ],
-  "doublon_de": null
+  "doublon_de": "adductor_machine"
  },
  {
   "id": "adduction_debout_poulie_cheville",

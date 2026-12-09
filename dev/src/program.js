@@ -479,6 +479,59 @@ function ensureVariant(parentId, key) {
   doc.customEx[key] = { id: key, name: v[1], cat: px.cat, prim: px.prim.slice(), sec: px.sec.slice(), focus: px.focus.slice(), parent: root, img: v[4] || null, desc: v[2] };
   Store.set("program", doc); return key;
 }
+// ---------- fiche exercice › « Bien le faire » (= onglet Instructions de l'iPhone), maquette B validée par Vuthy le 09/12 ----------
+// « L'essentiel d'abord, le reste replié » : aussi appelé · description · étapes · astuces ✓ · erreurs fréquentes (celles validées
+// le 06/12 d'abord, sinon celles de la fiche) · « Variantes et alternatives » replié · « Pourquoi ça marche » replié.
+// Sans fiche du catalogue (exercice perso…) : rien de nouveau ne s'affiche.
+// exercice, ou variante pas encore créée (« v_… »), → { id, name, img, sub } ; inconnu ou supprimé → null
+function exRefOf(id) {
+  if (EX[id] || customEx()[id]) { const x = getEx(id); if (x.deleted) return null;
+    return { id, name: x.name, img: exImgOf(id), sub: x.parent && EX_DB[x.parent] ? "variante de " + getEx(x.parent).name : "" }; }
+  if (!/^v_/.test(id)) return null;
+  for (const r of Object.keys(EX_DB)) { if (!id.startsWith("v_" + r + "_")) continue;
+    const v = EX_DB[r][2].find(z => varKey(r, z) === id); if (v) return { id, name: v[1], img: v[4] || null, sub: "variante de " + getEx(r).name }; }
+  return null;
+}
+// nom court d'une variante (pastille) : la précision entre parenthèses, ou ce qui diffère du nom de la famille ; sinon le nom complet
+function exShortName(fam, name) {
+  const n = String(name || ""), base = String(fam || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+  if (!base || n.toLowerCase().indexOf(base.toLowerCase()) !== 0 || !/^[\s(–-]/.test(n.slice(base.length))) return n;
+  let rest = n.slice(base.length).trim().replace(/^[–-]\s*/, "");
+  const par = rest.match(/^\(([^)]+)\)$/); if (par) rest = par[1];
+  return rest && rest.length <= 28 ? rest.charAt(0).toUpperCase() + rest.slice(1) : n;
+}
+// textes de la fiche pour l'écran : null sans fiche du catalogue
+function exInstrInfo(exId) {
+  const f = typeof exFicheOf === "function" ? exFicheOf(exId) : null; if (!f) return null;
+  const x = getEx(exId), norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const nm = norm(x.name), seen = new Set([nm]), syn = [];
+  (f.syn || []).forEach(s => { const k = norm(s); if (k && !seen.has(k) && nm.indexOf(k) < 0 && syn.length < 4) { seen.add(k); syn.push(s); } });
+  const fam = id => (EX[id] && EX[id].fam) || (typeof EX_CAT !== "undefined" && EX_CAT[id] && EX_CAT[id][0]) || "";
+  const used = new Set([exId]), refs = ids => (ids || []).filter(id => !used.has(id) && used.add(id)).map(exRefOf).filter(Boolean);
+  const vars = refs(f.vars).map(r => Object.assign(r, { short: /^v_/.test(r.id) && !EX[r.id] ? r.name : exShortName(fam(exId) || fam(r.id), r.name) }));
+  return { desc: f.desc || "", tips: f.tips || [], errs: f.errs || [], syn, vars, alts: refs(f.alts) };
+}
+// le HTML du bloc « Bien le faire » ajouté par la maquette B (i : place dans la séance en cours si la fiche y est ouverte)
+function exInstrHTML(exId, i, live) {
+  const fi = exInstrInfo(exId), t = typeof exTipsFor === "function" ? exTipsFor(exId, varRoot(exId)) : null;
+  const errs = t && t.err.length ? t.err : fi ? fi.errs : [];
+  const ul = (cls, a) => `<ul class="exli ${cls}">${a.map(s => `<li>${esc(s)}</li>`).join("")}</ul>`;
+  const take = (act, id) => live ? `<button class="sec small" data-act="${act}" data-v="${esc(id)}" data-i="${i}">Remplacer</button>` : "";
+  let h = "";
+  if (fi && fi.tips.length) h += `<h4 class="exh">Astuces</h4>${ul("extips", fi.tips)}`;
+  if (errs.length) h += `<h4 class="exh">Erreurs fréquentes</h4>${ul("exerrs", errs)}`;
+  if (fi && (fi.vars.length || fi.alts.length)) {
+    const nv = fi.vars.length, na = fi.alts.length;
+    const cnt = [nv ? `${nv} variante${nv > 1 ? "s" : ""}` : "", na ? `${na} alternative${na > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
+    const pill = (v, k) => `<span class="exvp${k >= 8 ? " more" : ""}"><button class="chip" data-act="ficheOpen" data-v="${esc(v.id)}">${esc(v.short)}</button>${take("takeVar", v.id)}</span>`;
+    h += `<details class="exfold" data-fold="va"><summary><span><b>Variantes et alternatives</b><span class="xs mut">${cnt}</span></span></summary>
+      ${nv ? `<h4 class="exh">Variantes</h4><div class="exvps">${fi.vars.map(pill).join("")}${nv > 8 ? `<button class="chip exmore" data-act="ficheMore">+ ${nv - 8}</button>` : ""}</div>` : ""}
+      ${na ? `<h4 class="exh">Alternatives</h4>${fi.alts.map(a => `<div class="entry exv exalt"><button class="exaltgo" data-act="ficheOpen" data-v="${esc(a.id)}">${a.img ? `<span class="exvt"><img src="${exThumb(a.img)}" loading="lazy" alt="" onerror="this.parentNode.remove()"></span>` : ""}<span class="grow"><span class="sm b">${esc(a.name)}</span>${a.sub ? `<span class="xs mut">${esc(a.sub)}</span>` : ""}</span></button>${take("ficheAlt", a.id)}</div>`).join("")}` : ""}
+    </details>`;
+  }
+  if (t && t.why) h += `<details class="exfold" data-fold="why"><summary><span><b>Pourquoi ça marche</b></span></summary><p class="sm">${esc(t.why)}</p></details>`;
+  return { aka: fi && fi.syn.length ? `<p class="xs mut exaka">Aussi appelé : ${fi.syn.map(esc).join(" · ")}</p>` : "", desc: fi && fi.desc ? `<p class="sm exdesc">${esc(fi.desc)}</p>` : "", rest: h };
+}
 // prendre une variante pour l'exercice n° i de la séance en cours
 //  - aucune série faite : la variante remplace l'exercice
 //  - séries déjà faites : elles restent sur l'ancien (terminé) ; la variante s'ajoute juste en dessous
@@ -511,8 +564,8 @@ function exMuscleSheet(exId, i) {
     const cues = EX_CUES[exId] || EX_CUES[x.parent] || x.cues || [], roles = x.prim.concat(x.sec).filter((m, k, a) => a.indexOf(m) === k && MUSCLE_INFO[m]);
     const [lo, hi] = repRange(exId);
     // 2 onglets en haut (option B, décidé avec Vuthy le 29/11) : « Exercice » (l'existant) / « Historique » (record, courbe, toutes les séances)
-    const tb = S.exTab === "hist" ? "hist" : "ex";
-    return `<div class="row between"><h2 style="margin:0">${esc(x.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
+    const tb = S.exTab === "hist" ? "hist" : "ex", ins = exInstrHTML(exId, i, live);
+    return `<div class="row between"><h2 style="margin:0">${esc(x.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>${ins.aka}
       <div class="segtabs" role="tablist">${[["ex", "Exercice"], ["hist", "Historique"]].map(([k, l]) => `<button role="tab" aria-selected="${k === tb}" class="${k === tb ? "on" : ""}" data-act="exTab" data-v="${k}">${l}</button>`).join("")}</div>
       <div class="extp ${tb === "hist" ? "on" : ""}" data-p="hist">${exHistHTML(exId, w ? w._id : null)}</div>
       <div class="extp ${tb === "ex" ? "on" : ""}" data-p="ex">
@@ -524,8 +577,8 @@ function exMuscleSheet(exId, i) {
       <details class="exhow"><summary>Bien le faire</summary>
         ${img ? `<div class="phpair"><figure><img src="${exImg(img, 0)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>Début</figcaption></figure><figure><img src="${exImg(img, 1)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>Fin</figcaption></figure></div>` : ""}
         ${/^c_/.test(exId) && customEx()[exId] ? (setTimeout(() => typeof exMediaFill === "function" && exMediaFill(), 0), `<div class="exmine" data-exmedia="${esc(exId)}"></div>`) : ""}
-        ${cues.length ? `<ol class="sm">${cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol>` : ""}${x.note ? `<div class="reco sm">${esc(x.note)}</div>` : ""}
-        ${roles.map(m => `<p class="xs" style="margin:4px 0"><b>${mn(m)}</b> — ${esc(MUSCLE_INFO[m])}</p>`).join("")}${img ? `<p class="xs mut">Photos : free-exercise-db (domaine public).</p>` : ""}</details>
+        ${ins.desc}${cues.length ? `<ol class="sm">${cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol>` : ""}${x.note ? `<div class="reco sm">${esc(x.note)}</div>` : ""}
+        ${roles.map(m => `<p class="xs" style="margin:4px 0"><b>${mn(m)}</b> — ${esc(MUSCLE_INFO[m])}</p>`).join("")}${ins.rest}${img ? `<p class="xs mut">Photos : free-exercise-db (domaine public).</p>` : ""}</details>
       ${live ? `<div class="exacts"><label class="xs mut">Note (revient à la prochaine séance)<input data-act="exNote" data-i="${i}" maxlength="80" placeholder="ex. siège cran 4, prise neutre" value="${esc(w.ex[i].note || lastNote(exId, w._id))}"></label></div>` : ""}
       <div class="exacts"><label class="xs mut">Repos après chaque série <select data-act="restBase" data-v="${exId}">${Array.from({ length: 19 }, (_, k) => 30 + k * 15).map(v => `<option value="${v}" ${v === restDefault(exId) ? "selected" : ""}>${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}</option>`).join("")}</select></label>
         ${["time", "dist"].includes(mtOf(exId)) ? "" : `<label class="xs mut">Reps visées <select data-act="range" data-v="${exId}">${(REP_RANGES.some(([a, b]) => a === lo && b === hi) ? REP_RANGES : REP_RANGES.concat([[lo, hi]])).map(([a, b]) => `<option value="${a}-${b}" ${a === lo && b === hi ? "selected" : ""}>${a}-${b}</option>`).join("")}</select></label>`}</div>
@@ -649,12 +702,19 @@ Object.assign(PROG_ACT, {
   hcInfo: el => hcSet("info", !(S.hc && S.hc.info), el), hcAll: el => hcSet("all", true, el),
   exEq: el => { S.exEq = el.dataset.v; $$(".sheet [data-act=exEq]").forEach(b => b.classList.toggle("on", b === el)); $$(".sheet .exvar").forEach(d => d.classList.toggle("on", d.dataset.eq === S.exEq)); },
   takeVar: el => { const i = +el.dataset.i, key = el.dataset.v, w = liveWorkout(); if (!w || !w.ex[i]) return;
-    const n = (w.ex[i].sets || []).length, name = getEx(w.ex[i].id).name, vname = exVariants(w.ex[i].id).find(v => v.key === key)?.name || "";
+    const n = (w.ex[i].sets || []).length, name = getEx(w.ex[i].id).name, vname = exVariants(w.ex[i].id).find(v => v.key === key)?.name || exRefOf(key)?.name || "";
     const go = () => { const r = takeVar(i, key, false); closeSheet(); if (r) toast("Variante : " + getEx(r.id).name); }; // la question de fin remplace la case « Garder » (livraison 5)
     if (!n) { go(); return; }
     S.varGo = go; openSheet(() => `<h2>${n > 1 ? `Tes ${n} séries de ${esc(name)} restent notées.` : `Ta série de ${esc(name)} reste notée.`}</h2><p class="sm mut">On continue avec ${esc(vname)} ?</p>
       <div class="row"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="varGo">Continuer</button></div>`); },
   varGo: () => { const f = S.varGo; S.varGo = null; if (f) f(); },
+  // « Variantes et alternatives » (maquette B, 09/12) : un toucher ouvre la fiche (variante pas encore créée : créée comme en séance) ;
+  // « Remplacer » d'une alternative = le même chemin que « Pas envie » (takeAlt) ; d'une variante = « Prendre » (takeVar)
+  ficheOpen: el => { const id = EX[el.dataset.v] || customEx()[el.dataset.v] ? el.dataset.v : ensureVariant(el.dataset.v, el.dataset.v); if (!id) return;
+    openSheet(exMuscleSheet(id, null)); },
+  ficheMore: el => { const box = el.closest(".exvps"); if (box) box.classList.add("all"); el.remove(); },
+  ficheAlt: el => { const id = EX[el.dataset.v] || customEx()[el.dataset.v] ? el.dataset.v : ensureVariant(el.dataset.v, el.dataset.v); if (!id) return;
+    el.dataset.v = id; el.dataset.ctx = "live"; PROG_ACT.refusePick(el); },
   useVar: el => { const i = +el.dataset.i, id = el.dataset.v; updW(w => { const e = w.ex[i]; if (e.id !== id) { e.from = e.from || e.id; e.id = id; } }); delete S.draft[i]; closeSheet(); toast("Variante choisie : " + getEx(id).name); },
   exMove: el => { closeSheet(); ACT.exUp(el); },
   // « Retirer » de la fiche : même confirmation que « Modifier » (une série faite ne disparaît jamais)
