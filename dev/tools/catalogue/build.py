@@ -11,6 +11,7 @@ from dedup import find_dups
 from s0_etapes_materiel import STEPS_EQ
 from s0b_etapes_variantes import STEPS_ID
 from s0c_etapes_fiches import STEPS_NOM, ERR_NOM
+from s9_fiches_completes import FICHES, BRIEFS
 
 LIEU = {'S': 'salle', 'M': 'maison', 'D': 'dehors'}
 
@@ -28,6 +29,17 @@ def build():
                          famille=fam['nom'], famille_id=fam['id'], materiel=eq, materiel_libelle=EQ[eq][0], pastille=EQ[eq][1],
                          muscles=dict(principaux=prim, secondaires=sec), mesure=o.get('mt', fam['mt']), niveau=o.get('niv', fam['niv']),
                          lieux=[LIEU[c] for c in lieux], consignes=o.get('steps') or STEPS_ID.get(fid) or STEPS_NOM.get(nom) or STEPS_EQ.get((fam['id'], eq)) or fam['steps'], erreur=ERR_NOM.get(nom, fam['erreur']), image=None))
+  # fiches complètes (§ 7), brief image (§ 8), popularité (§ 3), variantes (même famille, par popularité) et alternatives (ids)
+  pop = json.load(open(os.path.join(HERE, 'popularite.json'), encoding='utf-8'))
+  by_nom = {f['nom']: f for f in fiches}
+  for f in fiches:
+    c = FICHES[f['nom']]; p = pop.get(f['id'], {'rang': 9999, 'niveau': 'specialise'})
+    f.update(description=c['description'], astuces=c['astuces'], erreurs=c['erreurs'], synonymes=c['synonymes'], type=c['type'],
+             unilateral=c['unilateral'], alternatives=[by_nom[a]['id'] for a in c['alternatives']], brief_image=BRIEFS.get(f['nom']),
+             popularite=p['rang'], niveau_pop=p['niveau'])
+  for f in fiches:
+    f['variantes'] = [g['id'] for g in sorted((g for g in fiches if g['famille_id'] == f['famille_id'] and g['id'] != f['id']),
+                                                key=lambda g: g['popularite'])]
   return fiches
 
 

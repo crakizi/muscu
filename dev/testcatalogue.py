@@ -23,6 +23,9 @@ async def main():
           try: return json.loads(await pg.evaluate(f"JSON.stringify({x})"))
           except Exception as e: return f"ERREUR {str(e)[:80]}"
         await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+        # fiches complètes (09/12) : description, astuces, erreurs, popularité et catégorie sur nos exercices et les nouveaux
+        fi = await J("[EX.bench_press.fiche && EX.bench_press.fiche.tips.length, EX.bench_press.pop, Object.keys(EX_FICHE).filter(function(k){return exFicheOf(k)}).length, (EX.f_cat_pompes_archer||{}).rub, (exFicheOf('v_bench_press_halteres')||{}).desc]")
+        check(f"{'[sombre] ' if dark else ''}fiches complètes chargées (astuces, rang 1, ~1 000 fiches, catégorie)", fi[0] >= 2 and fi[1] == 1 and fi[2] > 990 and fi[3] == "calisthenie" and bool(fi[4]), fi)
         if dark: await pg.evaluate("document.documentElement.classList.add('dark')")
         if not dark:
           # 1) données

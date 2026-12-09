@@ -10,6 +10,8 @@ import EXLIB from './exlib.json';
 import { editInject } from './edit-inject';
 import { endInject } from './end-inject';
 import { exlibInject } from './exlib-inject';
+import EXFICHES from './exfiches.json';
+import { exfichesInject } from './exfiches-inject';
 import { recordPriorJs } from './record-inject';
 import { bestsJs, type Bests } from './records-live';
 import type { LSet, Pend, Sib } from './seance-rows';
@@ -70,6 +72,8 @@ export const INJECT = `(function(){
   try {
   // Catalogue d'exercices free-exercise-db (768, noms FR) : injecté seulement si l'app web publiée ne l'a pas encore (30/11)
   ${exlibInject(EXLIB)}
+  // Fiches complètes du catalogue (09/12) : description, astuces, erreurs, alternatives, popularité
+  ${exfichesInject(EXFICHES)}
   // Moteur des variantes (copie de dev/src/program.js, utilisée seulement si l'app web en ligne est plus ancienne)
   if (typeof takeVar !== 'function') {
     window.slugVar = function(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40); };

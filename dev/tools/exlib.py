@@ -167,6 +167,44 @@ def catalogue():
   return rows, meta
 
 
+NIVPOP = {'essentiel': 0, 'courant': 1, 'specialise': 2}
+
+
+def fiches():
+  """Fiches complètes du catalogue (09/12), par id d'exercice de l'app : f_cat_<id> pour les nouvelles, l'id existant pour les
+  fiches déjà dans l'app. Ligne : [description, astuces, erreurs, synonymes, alternatives (ids), variantes (ids), type,
+  unilatéral 1/0, rang de popularité, niveau 0 essentiel / 1 courant / 2 spécialisé, rubrique (une des 7 catégories)]."""
+  p = os.path.join(HERE, 'catalogue.json')
+  if not os.path.exists(p): return {}
+  F = json.load(open(p, encoding='utf-8'))
+  app = {f['id']: (f.get('doublon_de') or 'f_cat_' + f['id']) for f in F}
+  out = {}
+  for f in F:
+    k = app[f['id']]
+    if k in out: continue  # deux fiches sur le même exercice déjà présent : la plus populaire garde la place
+    out[k] = [f['description'], f['astuces'], f['erreurs'], f['synonymes'], [app[a] for a in f['alternatives']],
+              [app[v] for v in f['variantes'] if app[v] != k], f['type'], 1 if f['unilateral'] else 0, f['popularite'],
+              NIVPOP[f['niveau_pop']], f['rubrique']]
+  return out
+
+
+FICHE_LOADER = r'''
+// fiches complètes (description, astuces, erreurs, synonymes, alternatives, variantes, popularité, catégorie) :
+// ajoutées dans EX[id].fiche, jamais à la place de ce qui existe ; les synonymes complètent la recherche
+window.exFicheLoad = function () {
+  var F = window.EX_FICHE || {}; Object.keys(F).forEach(function (k) { var x = EX[k], a = F[k]; if (!x || x.fiche) return;
+    x.fiche = { desc: a[0], tips: a[1], errs: a[2], syn: a[3], alts: a[4], vars: a[5], type: a[6], uni: !!a[7] };
+    x.pop = a[8]; x.popNiv = a[9]; x.rub = a[10];
+    var s = x.syn || []; a[3].forEach(function (w) { if (s.indexOf(w) < 0) s = s.concat([w]); }); x.syn = s; });
+};
+// fiche d'un exercice, y compris d'une variante pas encore créée (clé « v_… » : elle n'existe dans EX qu'une fois choisie)
+window.exFicheOf = function (id) { var x = EX[id], a = (window.EX_FICHE || {})[id];
+  if (x && x.fiche) return x.fiche; if (!a) return null;
+  return { desc: a[0], tips: a[1], errs: a[2], syn: a[3], alts: a[4], vars: a[5], type: a[6], uni: !!a[7], pop: a[8], popNiv: a[9], rub: a[10] }; };
+if (typeof EX === "object") exFicheLoad();
+'''
+
+
 LOADER = r'''
 // ajoute le catalogue dans EX (sans jamais remplacer un exercice déjà présent) ; rerender : relancer l'affichage (pont de l'iPhone)
 window.exLibLoad = function (rerender) {
@@ -204,6 +242,12 @@ def main():
         '// catalogue de fiches (tools/catalogue.json) : étiquettes [famille, niveau 1-3, lieux, catégorie] des exercices déjà présents\n'
         'window.EX_CAT = ' + json.dumps(cmeta, ensure_ascii=False, separators=(',', ':')) + ';' + LOADER)
   open(os.path.join(DEV, 'src', 'exlib.js'), 'w', encoding='utf-8').write(js)
+  fi = fiches()
+  open(os.path.join(DEV, 'src', 'exfiches.js'), 'w', encoding='utf-8').write(
+    '// Fiches complètes du catalogue d\'exercices (09/12/2026). GÉNÉRÉ par dev/tools/exlib.py depuis tools/catalogue.json : ne pas modifier.\n'
+    '// Ligne : [description, astuces, erreurs, synonymes, alternatives, variantes, type, unilatéral, rang de popularité, niveau, catégorie]\n'
+    'window.EX_FICHE = ' + json.dumps(fi, ensure_ascii=False, separators=(',', ':')) + ';' + FICHE_LOADER)
+  json.dump(fi, open(os.path.join(DEV, '..', 'mobile', 'src', 'data', 'exfiches.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
   mob = os.path.join(DEV, '..', 'mobile', 'src', 'data', 'exlib.json')
   json.dump({'lib': lib, 'en': en, 'eq': eqm, 'cat': cmeta}, open(mob, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
   print(f'exlib : {len(lib)} exercices (dont {len(crow)} fiches du catalogue sans image), {len(js) // 1024} Ko')
