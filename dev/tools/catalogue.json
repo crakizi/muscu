@@ -632,6 +632,179 @@
   "doublon_de": null
  },
  {
+  "id": "developpe_couche_prise_serree_halteres",
+  "nom": "Développé couché prise serrée (haltères)",
+  "nom_en": "Close-Grip Dumbbell Press",
+  "categorie": "muscu",
+  "groupe": "Pectoraux",
+  "famille": "Développé couché",
+  "famille_id": "dev_couche",
+  "materiel": "halteres",
+  "materiel_libelle": "Haltères",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "pec_mid",
+    "triceps_long",
+    "triceps_latmed"
+   ],
+   "secondaires": [
+    "delt_ant"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Allongé, haltères collés l'un contre l'autre au-dessus de la poitrine.",
+   "Descends-les ensemble vers le bas des pectoraux, coudes près du corps.",
+   "Pousse en gardant les haltères serrés."
+  ],
+  "erreur": "Coudes écartés à 90° et fesses qui décollent du banc : les épaules souffrent.",
+  "image": null,
+  "doublon_de": "f_Close-Grip_Dumbbell_Press"
+ },
+ {
+  "id": "developpe_larsen_barre",
+  "nom": "Développé Larsen (barre)",
+  "nom_en": "Larsen Press",
+  "categorie": "muscu",
+  "groupe": "Pectoraux",
+  "famille": "Développé couché",
+  "famille_id": "dev_couche",
+  "materiel": "barre",
+  "materiel_libelle": "Barre",
+  "pastille": "barre",
+  "muscles": {
+   "principaux": [
+    "pec_mid"
+   ],
+   "secondaires": [
+    "delt_ant",
+    "triceps_latmed"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 3,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Allongé, jambes tendues, pieds posés loin devant, sans pousser avec les jambes.",
+   "Descends la barre jusqu'au bas des pectoraux.",
+   "Pousse en gardant le corps gainé."
+  ],
+  "erreur": "Coudes écartés à 90° et fesses qui décollent du banc : les épaules souffrent.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "spoto_press_barre",
+  "nom": "Spoto press (barre)",
+  "nom_en": "Spoto Press",
+  "categorie": "muscu",
+  "groupe": "Pectoraux",
+  "famille": "Développé couché",
+  "famille_id": "dev_couche",
+  "materiel": "barre",
+  "materiel_libelle": "Barre",
+  "pastille": "barre",
+  "muscles": {
+   "principaux": [
+    "pec_mid"
+   ],
+   "secondaires": [
+    "delt_ant",
+    "triceps_latmed"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 3,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Descends la barre comme pour un développé couché.",
+   "Arrête-la 2 à 3 cm au-dessus de la poitrine et tiens une seconde.",
+   "Pousse jusqu'aux bras tendus."
+  ],
+  "erreur": "Coudes écartés à 90° et fesses qui décollent du banc : les épaules souffrent.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "developpe_couche_sur_planche_board_press",
+  "nom": "Développé couché sur planche (board press)",
+  "nom_en": "Board Press",
+  "categorie": "muscu",
+  "groupe": "Pectoraux",
+  "famille": "Développé couché",
+  "famille_id": "dev_couche",
+  "materiel": "barre",
+  "materiel_libelle": "Barre",
+  "pastille": "barre",
+  "muscles": {
+   "principaux": [
+    "pec_mid"
+   ],
+   "secondaires": [
+    "delt_ant",
+    "triceps_latmed"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 3,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Une planche ou un coussin posé sur la poitrine.",
+   "Descends la barre jusqu'à la planche.",
+   "Pousse jusqu'aux bras tendus."
+  ],
+  "erreur": "Coudes écartés à 90° et fesses qui décollent du banc : les épaules souffrent.",
+  "image": null,
+  "doublon_de": "f_Board_Press"
+ },
+ {
+  "id": "developpe_larsen_halteres",
+  "nom": "Développé Larsen (haltères)",
+  "nom_en": "Dumbbell Larsen Press",
+  "categorie": "muscu",
+  "groupe": "Pectoraux",
+  "famille": "Développé couché",
+  "famille_id": "dev_couche",
+  "materiel": "halteres",
+  "materiel_libelle": "Haltères",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "pec_mid"
+   ],
+   "secondaires": [
+    "delt_ant",
+    "triceps_latmed"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 3,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Allongé, jambes tendues, pieds posés loin devant, sans pousser avec les jambes.",
+   "Descends les haltères sur les côtés de la poitrine.",
+   "Pousse en gardant le corps gainé."
+  ],
+  "erreur": "Coudes écartés à 90° et fesses qui décollent du banc : les épaules souffrent.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
   "id": "floor_press_barre",
   "nom": "Floor press (barre)",
   "nom_en": "Barbell Floor Press",
@@ -2953,6 +3126,42 @@
   "doublon_de": null
  },
  {
+  "id": "pompes_sur_medecine_ball",
+  "nom": "Pompes sur médecine-ball",
+  "nom_en": "Medicine Ball Push-Up",
+  "categorie": "calisthenie",
+  "groupe": "Pectoraux",
+  "famille": "Pompes",
+  "famille_id": "pompe",
+  "materiel": "medecine_ball",
+  "materiel_libelle": "Médecine-ball",
+  "pastille": "autre",
+  "muscles": {
+   "principaux": [
+    "pec_mid"
+   ],
+   "secondaires": [
+    "delt_ant",
+    "triceps_latmed",
+    "abs"
+   ]
+  },
+  "mesure": "r",
+  "niveau": 2,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Une main sur le ballon, l'autre au sol, corps gainé.",
+   "Descends la poitrine près du sol.",
+   "Pousse pour remonter, puis change de main."
+  ],
+  "erreur": "Hanches qui tombent ou fesses en l'air : gaine les abdos et les fessiers.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
   "id": "dips_barres_paralleles",
   "nom": "Dips (barres parallèles)",
   "nom_en": "Parallel Bar Dips",
@@ -3660,6 +3869,41 @@
    "Élastique accroché en hauteur devant toi, bras tendus, buste penché.",
    "Ramène les mains vers les cuisses sans plier les coudes.",
    "Remonte lentement jusqu'à l'étirement des dorsaux."
+  ],
+  "erreur": "Plier les coudes à chaque répétition : ce sont les triceps qui prennent le relais.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "pull_over_barre",
+  "nom": "Pull-over (barre)",
+  "nom_en": "Barbell Pullover",
+  "categorie": "muscu",
+  "groupe": "Pectoraux",
+  "famille": "Pull-over",
+  "famille_id": "pullover",
+  "materiel": "barre",
+  "materiel_libelle": "Barre",
+  "pastille": "barre",
+  "muscles": {
+   "principaux": [
+    "lats",
+    "pec_mid"
+   ],
+   "secondaires": [
+    "triceps_long",
+    "teres"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Allongé, barre tenue bras presque tendus au-dessus de la poitrine.",
+   "Descends la barre derrière la tête, coudes fixes.",
+   "Ramène-la au-dessus de la poitrine."
   ],
   "erreur": "Plier les coudes à chaque répétition : ce sont les triceps qui prennent le relais.",
   "image": null,
@@ -5505,6 +5749,119 @@
   "doublon_de": null
  },
  {
+  "id": "rowing_penche_poulie",
+  "nom": "Rowing penché (poulie)",
+  "nom_en": "Cable Bent-Over Row",
+  "categorie": "muscu",
+  "groupe": "Dos",
+  "famille": "Rowing barre",
+  "famille_id": "rowing_barre",
+  "materiel": "poulie",
+  "materiel_libelle": "Poulie",
+  "pastille": "poulie",
+  "muscles": {
+   "principaux": [
+    "lats",
+    "traps_mid"
+   ],
+   "secondaires": [
+    "delt_post",
+    "biceps_long",
+    "biceps_short",
+    "erectors"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Face à la poulie basse, buste penché, dos plat, barre en main.",
+   "Tire vers le nombril en serrant les omoplates.",
+   "Reviens lentement bras tendus."
+  ],
+  "erreur": "Arrondir le bas du dos ou se redresser à chaque répétition.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "rowing_penche_elastique",
+  "nom": "Rowing penché (élastique)",
+  "nom_en": "Band Bent-Over Row",
+  "categorie": "muscu",
+  "groupe": "Dos",
+  "famille": "Rowing barre",
+  "famille_id": "rowing_barre",
+  "materiel": "elastique",
+  "materiel_libelle": "Élastique",
+  "pastille": "autre",
+  "muscles": {
+   "principaux": [
+    "lats",
+    "traps_mid"
+   ],
+   "secondaires": [
+    "delt_post",
+    "biceps_long",
+    "biceps_short",
+    "erectors"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Debout sur l'élastique, buste penché, dos plat.",
+   "Tire les poignées vers les hanches en serrant les omoplates.",
+   "Redescends lentement."
+  ],
+  "erreur": "Arrondir le bas du dos ou se redresser à chaque répétition.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "rowing_penche_trap_bar",
+  "nom": "Rowing penché (trap bar)",
+  "nom_en": "Trap Bar Bent-Over Row",
+  "categorie": "muscu",
+  "groupe": "Dos",
+  "famille": "Rowing barre",
+  "famille_id": "rowing_barre",
+  "materiel": "trap_bar",
+  "materiel_libelle": "Trap bar",
+  "pastille": "barre",
+  "muscles": {
+   "principaux": [
+    "lats",
+    "traps_mid"
+   ],
+   "secondaires": [
+    "delt_post",
+    "biceps_long",
+    "biceps_short",
+    "erectors"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Debout dans la trap bar, buste penché, dos plat.",
+   "Tire la barre vers les hanches, coudes près du corps.",
+   "Redescends lentement."
+  ],
+  "erreur": "Arrondir le bas du dos ou se redresser à chaque répétition.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
   "id": "rowing_unilateral_haltere_appui_sur_banc",
   "nom": "Rowing unilatéral (haltère, appui sur banc)",
   "nom_en": "Single-Arm Dumbbell Row",
@@ -6455,6 +6812,42 @@
   "doublon_de": null
  },
  {
+  "id": "rowing_unilateral_debout_a_la_poulie_shotgun_row",
+  "nom": "Rowing unilatéral debout à la poulie (shotgun row)",
+  "nom_en": "Shotgun Row",
+  "categorie": "muscu",
+  "groupe": "Dos",
+  "famille": "Tirage horizontal",
+  "famille_id": "rowing_assis",
+  "materiel": "poulie",
+  "materiel_libelle": "Poulie",
+  "pastille": "poulie",
+  "muscles": {
+   "principaux": [
+    "lats",
+    "traps_mid"
+   ],
+   "secondaires": [
+    "delt_post",
+    "biceps_long",
+    "biceps_short"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Debout face à la poulie basse, poignée dans une main, bras tendu.",
+   "Tire la poignée vers la hanche en tournant légèrement le buste.",
+   "Reviens lentement, puis change de bras."
+  ],
+  "erreur": "Se balancer d'avant en arrière avec le buste.",
+  "image": null,
+  "doublon_de": "f_Shotgun_Row"
+ },
+ {
   "id": "rowing_inverse_barre_australien",
   "nom": "Rowing inversé (barre, australien)",
   "nom_en": "Inverted Row",
@@ -6719,6 +7112,43 @@
    "Allonge-toi sous une barre basse, corps gainé, talons au sol.",
    "Tire la poitrine vers la barre en serrant les omoplates.",
    "Redescends lentement jusqu'aux bras tendus."
+  ],
+  "erreur": "Laisser les hanches tomber pendant la traction.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "rowing_a_la_serviette_towel_row",
+  "nom": "Rowing à la serviette (towel row)",
+  "nom_en": "Towel Row",
+  "categorie": "calisthenie",
+  "groupe": "Dos",
+  "famille": "Rowing inversé",
+  "famille_id": "row_inverse",
+  "materiel": "serviette",
+  "materiel_libelle": "Serviette",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "lats",
+    "traps_mid"
+   ],
+   "secondaires": [
+    "delt_post",
+    "biceps_long",
+    "biceps_short",
+    "abs"
+   ]
+  },
+  "mesure": "r",
+  "niveau": 1,
+  "lieux": [
+   "maison"
+  ],
+  "consignes": [
+   "Passe une serviette autour d'un poteau ou d'une poignée solide, un bout dans chaque main.",
+   "Penche-toi en arrière bras tendus, corps gainé.",
+   "Tire la poitrine vers tes mains, puis redescends."
   ],
   "erreur": "Laisser les hanches tomber pendant la traction.",
   "image": null,
@@ -7653,6 +8083,41 @@
   "doublon_de": null
  },
  {
+  "id": "souleve_de_terre_roumain_landmine",
+  "nom": "Soulevé de terre roumain (landmine)",
+  "nom_en": "Landmine Romanian Deadlift",
+  "categorie": "muscu",
+  "groupe": "Ischios",
+  "famille": "Soulevé de terre roumain",
+  "famille_id": "sdt_roumain",
+  "materiel": "landmine",
+  "materiel_libelle": "Landmine",
+  "pastille": "barre",
+  "muscles": {
+   "principaux": [
+    "hamstrings",
+    "glutes_max"
+   ],
+   "secondaires": [
+    "erectors",
+    "forearm"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Debout face au bout de la barre landmine, tenu à deux mains.",
+   "Recule les hanches, dos plat, barre près des jambes.",
+   "Remonte en poussant les hanches vers l'avant."
+  ],
+  "erreur": "Plier les genoux comme un squat ou arrondir le dos.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
   "id": "good_morning_barre",
   "nom": "Good morning (barre)",
   "nom_en": "Barbell Good Morning",
@@ -7853,6 +8318,110 @@
   ],
   "consignes": [
    "Mains derrière la tête, genoux souples.",
+   "Penche le buste en reculant les hanches, dos plat.",
+   "Remonte en poussant les hanches vers l'avant."
+  ],
+  "erreur": "Descendre trop bas en arrondissant le dos.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "good_morning_haltere",
+  "nom": "Good morning (haltère)",
+  "nom_en": "Dumbbell Good Morning",
+  "categorie": "muscu",
+  "groupe": "Ischios",
+  "famille": "Good morning",
+  "famille_id": "good_morning",
+  "materiel": "halteres",
+  "materiel_libelle": "Haltères",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "hamstrings",
+    "erectors"
+   ],
+   "secondaires": [
+    "glutes_max"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Haltère tenu contre la poitrine, genoux souples.",
+   "Penche le buste en reculant les hanches, dos plat.",
+   "Remonte en poussant les hanches vers l'avant."
+  ],
+  "erreur": "Descendre trop bas en arrondissant le dos.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "good_morning_machine",
+  "nom": "Good morning (machine)",
+  "nom_en": "Machine Good Morning",
+  "categorie": "muscu",
+  "groupe": "Ischios",
+  "famille": "Good morning",
+  "famille_id": "good_morning",
+  "materiel": "machine",
+  "materiel_libelle": "Machine guidée",
+  "pastille": "machine",
+  "muscles": {
+   "principaux": [
+    "hamstrings",
+    "erectors"
+   ],
+   "secondaires": [
+    "glutes_max"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Assis dans la machine, coussin calé sur le haut du dos.",
+   "Penche le buste vers l'avant, dos plat.",
+   "Remonte en contractant le bas du dos et les fessiers."
+  ],
+  "erreur": "Descendre trop bas en arrondissant le dos.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "good_morning_kettlebell",
+  "nom": "Good morning (kettlebell)",
+  "nom_en": "Kettlebell Good Morning",
+  "categorie": "muscu",
+  "groupe": "Ischios",
+  "famille": "Good morning",
+  "famille_id": "good_morning",
+  "materiel": "kettlebell",
+  "materiel_libelle": "Kettlebell",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "hamstrings",
+    "erectors"
+   ],
+   "secondaires": [
+    "glutes_max"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Kettlebell tenue contre la poitrine, genoux souples.",
    "Penche le buste en reculant les hanches, dos plat.",
    "Remonte en poussant les hanches vers l'avant."
   ],
@@ -9486,6 +10055,41 @@
   "doublon_de": null
  },
  {
+  "id": "developpe_landmine_a_genoux_un_bras",
+  "nom": "Développé landmine à genoux (un bras)",
+  "nom_en": "Half-Kneeling Landmine Press",
+  "categorie": "muscu",
+  "groupe": "Épaules",
+  "famille": "Développé épaules",
+  "famille_id": "dev_militaire",
+  "materiel": "landmine",
+  "materiel_libelle": "Landmine",
+  "pastille": "barre",
+  "muscles": {
+   "principaux": [
+    "delt_ant"
+   ],
+   "secondaires": [
+    "delt_lat",
+    "triceps_latmed",
+    "traps_up"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Un genou au sol, bout de la barre landmine à hauteur d'épaule.",
+   "Pousse vers le haut et l'avant, buste droit.",
+   "Redescends lentement, puis change de côté."
+  ],
+  "erreur": "Se cambrer pour finir la poussée : serre les abdos et les fessiers.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
   "id": "pompes_piquees",
   "nom": "Pompes piquées",
   "nom_en": "Pike Push-Up",
@@ -10159,6 +10763,112 @@
   "doublon_de": null
  },
  {
+  "id": "elevation_laterale_unilaterale_haltere",
+  "nom": "Élévation latérale unilatérale (haltère)",
+  "nom_en": "Single-Arm Dumbbell Lateral Raise",
+  "categorie": "muscu",
+  "groupe": "Épaules",
+  "famille": "Élévations latérales",
+  "famille_id": "elev_lat",
+  "materiel": "halteres",
+  "materiel_libelle": "Haltères",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "delt_lat"
+   ],
+   "secondaires": [
+    "delt_ant",
+    "traps_up"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Debout, haltère dans une main, l'autre sur un support.",
+   "Monte le bras sur le côté jusqu'à hauteur d'épaule.",
+   "Redescends lentement, puis change de bras."
+  ],
+  "erreur": "Lancer la charge avec le corps ou monter les épaules vers les oreilles.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "elevation_en_y_poulie",
+  "nom": "Élévation en Y (poulie)",
+  "nom_en": "Cable Y-Raise",
+  "categorie": "muscu",
+  "groupe": "Épaules",
+  "famille": "Élévations latérales",
+  "famille_id": "elev_lat",
+  "materiel": "poulie",
+  "materiel_libelle": "Poulie",
+  "pastille": "poulie",
+  "muscles": {
+   "principaux": [
+    "delt_lat",
+    "traps_low"
+   ],
+   "secondaires": [
+    "delt_ant",
+    "traps_up"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Entre deux poulies basses, câbles croisés devant toi.",
+   "Monte les bras en diagonale, en forme de Y.",
+   "Redescends lentement."
+  ],
+  "erreur": "Lancer la charge avec le corps ou monter les épaules vers les oreilles.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "elevations_3_directions_halteres",
+  "nom": "Élévations 3 directions (haltères)",
+  "nom_en": "3-Way Shoulder Raise",
+  "categorie": "muscu",
+  "groupe": "Épaules",
+  "famille": "Élévations latérales",
+  "famille_id": "elev_lat",
+  "materiel": "halteres",
+  "materiel_libelle": "Haltères",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "delt_ant",
+    "delt_lat",
+    "delt_post"
+   ],
+   "secondaires": [
+    "traps_up"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Monte les haltères devant toi jusqu'à hauteur d'épaules.",
+   "Ouvre les bras sur les côtés, puis redescends.",
+   "Enchaîne avec une élévation buste penché vers l'arrière."
+  ],
+  "erreur": "Lancer la charge avec le corps ou monter les épaules vers les oreilles.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
   "id": "elevations_frontales_halteres",
   "nom": "Élévations frontales (haltères)",
   "nom_en": "Dumbbell Front Raise",
@@ -10432,6 +11142,41 @@
    "Allongé sur le ventre sur un banc incliné, haltères bras tendus.",
    "Monte les bras devant toi jusqu'à l'horizontale.",
    "Redescends lentement."
+  ],
+  "erreur": "Se pencher en arrière pour monter la charge.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "iron_cross_halteres",
+  "nom": "Iron cross (haltères)",
+  "nom_en": "Dumbbell Iron Cross",
+  "categorie": "muscu",
+  "groupe": "Épaules",
+  "famille": "Élévations frontales",
+  "famille_id": "elev_front",
+  "materiel": "halteres",
+  "materiel_libelle": "Haltères",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "delt_ant",
+    "delt_lat"
+   ],
+   "secondaires": [
+    "pec_up"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Debout, haltères légers devant les cuisses.",
+   "Monte les bras devant toi à hauteur d'épaules, puis ouvre-les sur les côtés.",
+   "Redescends lentement par les côtés."
   ],
   "erreur": "Se pencher en arrière pour monter la charge.",
   "image": null,
@@ -11236,6 +11981,40 @@
   "doublon_de": null
  },
  {
+  "id": "elevation_en_w_halteres",
+  "nom": "Élévation en W (haltères)",
+  "nom_en": "Dumbbell W-Raise",
+  "categorie": "muscu",
+  "groupe": "Épaules",
+  "famille": "Rotation externe d'épaule",
+  "famille_id": "rot_ext",
+  "materiel": "halteres",
+  "materiel_libelle": "Haltères",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "delt_post",
+    "traps_mid",
+    "rot_cuff"
+   ],
+   "secondaires": []
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Buste penché ou allongé sur un banc incliné, haltères légers.",
+   "Monte les coudes pliés en forme de W en serrant le haut du dos.",
+   "Redescends lentement."
+  ],
+  "erreur": "Décoller le coude du corps ou charger trop lourd.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
   "id": "curl_barre_droite",
   "nom": "Curl (barre droite)",
   "nom_en": "Barbell Curl",
@@ -11941,6 +12720,43 @@
   "doublon_de": "f_High_Cable_Curls"
  },
  {
+  "id": "curl_au_poids_du_corps_sous_une_barre",
+  "nom": "Curl au poids du corps (sous une barre)",
+  "nom_en": "Bodyweight Curl",
+  "categorie": "calisthenie",
+  "groupe": "Biceps",
+  "famille": "Curl biceps",
+  "famille_id": "curl",
+  "materiel": "barre_traction",
+  "materiel_libelle": "Barre de traction",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "biceps_long",
+    "biceps_short"
+   ],
+   "secondaires": [
+    "brachialis",
+    "forearm"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Sous une barre basse, mains en supination, corps droit et penché en arrière.",
+   "Tire en pliant les coudes pour amener le front vers la barre.",
+   "Redescends lentement."
+  ],
+  "erreur": "Avancer les coudes ou se balancer pour monter la charge.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
   "id": "curl_incline_halteres",
   "nom": "Curl incliné (haltères)",
   "nom_en": "Incline Dumbbell Curl",
@@ -12244,6 +13060,40 @@
   "consignes": [
    "Aisselles calées en haut du pupitre, bras posés sur le coussin.",
    "Monte la charge en gardant les bras collés au pupitre.",
+   "Redescends lentement presque jusqu'aux bras tendus."
+  ],
+  "erreur": "Lâcher la charge en bas : c'est là que le coude est le plus fragile.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "curl_pupitre_barre_droite",
+  "nom": "Curl pupitre (barre droite)",
+  "nom_en": "Barbell Preacher Curl",
+  "categorie": "muscu",
+  "groupe": "Biceps",
+  "famille": "Curl pupitre",
+  "famille_id": "curl_pupitre",
+  "materiel": "barre",
+  "materiel_libelle": "Barre",
+  "pastille": "barre",
+  "muscles": {
+   "principaux": [
+    "biceps_short"
+   ],
+   "secondaires": [
+    "biceps_long",
+    "brachialis"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Aisselles calées en haut du pupitre, barre droite en supination.",
+   "Monte la barre en gardant les bras collés au pupitre.",
    "Redescends lentement presque jusqu'aux bras tendus."
   ],
   "erreur": "Lâcher la charge en bas : c'est là que le coude est le plus fragile.",
@@ -13122,6 +13972,76 @@
   "doublon_de": "f_Tate_Press"
  },
  {
+  "id": "extension_triceps_au_poids_du_corps_sur_barre",
+  "nom": "Extension triceps au poids du corps (sur barre)",
+  "nom_en": "Bodyweight Triceps Extension",
+  "categorie": "calisthenie",
+  "groupe": "Triceps",
+  "famille": "Extension couché (barre au front)",
+  "famille_id": "barre_front",
+  "materiel": "barre_traction",
+  "materiel_libelle": "Barre de traction",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "triceps_long"
+   ],
+   "secondaires": [
+    "triceps_latmed"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Mains sur une barre basse, corps gainé et penché vers l'avant.",
+   "Plie les coudes pour amener le front sous la barre.",
+   "Tends les bras pour revenir."
+  ],
+  "erreur": "Laisser les coudes s'écarter ou bouger les épaules.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "extension_triceps_sangles_trx",
+  "nom": "Extension triceps (sangles TRX)",
+  "nom_en": "Suspension Triceps Extension",
+  "categorie": "muscu",
+  "groupe": "Triceps",
+  "famille": "Extension couché (barre au front)",
+  "famille_id": "barre_front",
+  "materiel": "trx",
+  "materiel_libelle": "Sangles (TRX)",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "triceps_long"
+   ],
+   "secondaires": [
+    "triceps_latmed"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Dos à l'ancrage, poignées en main, bras tendus devant, corps penché.",
+   "Plie les coudes pour amener les mains vers le front.",
+   "Tends les bras pour revenir, coudes fixes."
+  ],
+  "erreur": "Laisser les coudes s'écarter ou bouger les épaules.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
   "id": "extension_au_dessus_de_la_tete_haltere_deux_mains",
   "nom": "Extension au-dessus de la tête (haltère, deux mains)",
   "nom_en": "Dumbbell Overhead Triceps Extension",
@@ -13423,6 +14343,39 @@
   "erreur": "Coudes qui s'ouvrent sur les côtés.",
   "image": null,
   "doublon_de": "f_Kettlebell_Overhead_Triceps_Extension"
+ },
+ {
+  "id": "extension_au_dessus_de_la_tete_barre",
+  "nom": "Extension au-dessus de la tête (barre)",
+  "nom_en": "Barbell Overhead Triceps Extension",
+  "categorie": "muscu",
+  "groupe": "Triceps",
+  "famille": "Extension au-dessus de la tête",
+  "famille_id": "ext_tete",
+  "materiel": "barre",
+  "materiel_libelle": "Barre",
+  "pastille": "barre",
+  "muscles": {
+   "principaux": [
+    "triceps_long"
+   ],
+   "secondaires": [
+    "triceps_latmed"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Assis ou debout, barre au-dessus de la tête, prise serrée.",
+   "Descends la barre derrière la tête en pliant seulement les coudes.",
+   "Tends les bras, coudes vers l'avant."
+  ],
+  "erreur": "Coudes qui s'ouvrent sur les côtés.",
+  "image": null,
+  "doublon_de": null
  },
  {
   "id": "extension_poulie_haute_barre_droite",
@@ -15481,6 +16434,333 @@
   "doublon_de": null
  },
  {
+  "id": "front_squat_halteres",
+  "nom": "Front squat (haltères)",
+  "nom_en": "Dumbbell Front Squat",
+  "categorie": "muscu",
+  "groupe": "Quadriceps",
+  "famille": "Squat",
+  "famille_id": "squat",
+  "materiel": "halteres",
+  "materiel_libelle": "Haltères",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "quads"
+   ],
+   "secondaires": [
+    "glutes_max",
+    "abs"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Haltères posés sur l'avant des épaules, coudes hauts.",
+   "Descends en gardant le buste droit.",
+   "Remonte en poussant le sol, coudes toujours hauts."
+  ],
+  "erreur": "Genoux qui rentrent vers l'intérieur ou talons qui décollent.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "front_squat_kettlebells",
+  "nom": "Front squat (kettlebells)",
+  "nom_en": "Kettlebell Front Squat",
+  "categorie": "muscu",
+  "groupe": "Quadriceps",
+  "famille": "Squat",
+  "famille_id": "squat",
+  "materiel": "kettlebell",
+  "materiel_libelle": "Kettlebell",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "quads"
+   ],
+   "secondaires": [
+    "glutes_max",
+    "abs"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Kettlebells en rack contre les épaules, coudes serrés.",
+   "Descends en gardant le buste droit.",
+   "Remonte en poussant le sol."
+  ],
+  "erreur": "Genoux qui rentrent vers l'intérieur ou talons qui décollent.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "front_squat_unilateral_kettlebell",
+  "nom": "Front squat unilatéral (kettlebell)",
+  "nom_en": "Single-Arm Kettlebell Front Squat",
+  "categorie": "muscu",
+  "groupe": "Quadriceps",
+  "famille": "Squat",
+  "famille_id": "squat",
+  "materiel": "kettlebell",
+  "materiel_libelle": "Kettlebell",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "quads"
+   ],
+   "secondaires": [
+    "glutes_max",
+    "abs",
+    "obliques"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Une kettlebell en rack contre une épaule, l'autre bras libre.",
+   "Descends en restant droit, sans pencher sur le côté.",
+   "Remonte, puis change de côté."
+  ],
+  "erreur": "Genoux qui rentrent vers l'intérieur ou talons qui décollent.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "squat_trap_bar",
+  "nom": "Squat (trap bar)",
+  "nom_en": "Trap Bar Squat",
+  "categorie": "muscu",
+  "groupe": "Quadriceps",
+  "famille": "Squat",
+  "famille_id": "squat",
+  "materiel": "trap_bar",
+  "materiel_libelle": "Trap bar",
+  "pastille": "barre",
+  "muscles": {
+   "principaux": [
+    "quads",
+    "glutes_max"
+   ],
+   "secondaires": [
+    "adductors",
+    "erectors",
+    "abs"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Debout dans la trap bar, mains sur les poignées hautes.",
+   "Descends en squat, buste droit, bras tendus.",
+   "Remonte en poussant le sol."
+  ],
+  "erreur": "Genoux qui rentrent vers l'intérieur ou talons qui décollent.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "squat_saute_trap_bar",
+  "nom": "Squat sauté (trap bar)",
+  "nom_en": "Trap Bar Jump Squat",
+  "categorie": "muscu",
+  "groupe": "Quadriceps",
+  "famille": "Squat",
+  "famille_id": "squat",
+  "materiel": "trap_bar",
+  "materiel_libelle": "Trap bar",
+  "pastille": "barre",
+  "muscles": {
+   "principaux": [
+    "quads",
+    "glutes_max"
+   ],
+   "secondaires": [
+    "adductors",
+    "erectors",
+    "abs"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 3,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Trap bar légère, poignées hautes.",
+   "Descends en quart de squat, puis saute.",
+   "Réceptionne-toi en douceur, genoux fléchis."
+  ],
+  "erreur": "Genoux qui rentrent vers l'intérieur ou talons qui décollent.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "pistol_squat_leste_kettlebell",
+  "nom": "Pistol squat lesté (kettlebell)",
+  "nom_en": "Kettlebell Pistol Squat",
+  "categorie": "calisthenie",
+  "groupe": "Quadriceps",
+  "famille": "Squat",
+  "famille_id": "squat",
+  "materiel": "kettlebell",
+  "materiel_libelle": "Kettlebell",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "quads",
+    "glutes_max"
+   ],
+   "secondaires": [
+    "adductors",
+    "erectors",
+    "abs"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 3,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Kettlebell tenue contre la poitrine, debout sur une jambe.",
+   "Descends le plus bas possible, l'autre jambe tendue devant.",
+   "Remonte sans poser l'autre pied."
+  ],
+  "erreur": "Genoux qui rentrent vers l'intérieur ou talons qui décollent.",
+  "image": null,
+  "doublon_de": "f_Kettlebell_Pistol_Squat"
+ },
+ {
+  "id": "squat_cosaque_haltere",
+  "nom": "Squat cosaque (haltère)",
+  "nom_en": "Dumbbell Cossack Squat",
+  "categorie": "muscu",
+  "groupe": "Quadriceps",
+  "famille": "Squat",
+  "famille_id": "squat",
+  "materiel": "halteres",
+  "materiel_libelle": "Haltères",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "quads",
+    "glutes_max"
+   ],
+   "secondaires": [
+    "adductors",
+    "erectors",
+    "abs"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Pieds très écartés, haltère contre la poitrine.",
+   "Descends sur une jambe en gardant l'autre tendue, pointe vers le haut.",
+   "Remonte et change de côté."
+  ],
+  "erreur": "Genoux qui rentrent vers l'intérieur ou talons qui décollent.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "squat_aerien_unilateral_kettlebell",
+  "nom": "Squat aérien unilatéral (kettlebell)",
+  "nom_en": "Single-Arm Overhead Squat",
+  "categorie": "muscu",
+  "groupe": "Quadriceps",
+  "famille": "Squat",
+  "famille_id": "squat",
+  "materiel": "kettlebell",
+  "materiel_libelle": "Kettlebell",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "quads",
+    "glutes_max"
+   ],
+   "secondaires": [
+    "abs",
+    "obliques",
+    "delt_ant"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 3,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Kettlebell bras tendu au-dessus de la tête.",
+   "Descends en squat en gardant le bras vertical.",
+   "Remonte sans plier le bras."
+  ],
+  "erreur": "Genoux qui rentrent vers l'intérieur ou talons qui décollent.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "squat_sangles_trx",
+  "nom": "Squat (sangles TRX)",
+  "nom_en": "Suspension Squat",
+  "categorie": "muscu",
+  "groupe": "Quadriceps",
+  "famille": "Squat",
+  "famille_id": "squat",
+  "materiel": "trx",
+  "materiel_libelle": "Sangles (TRX)",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "quads",
+    "glutes_max"
+   ],
+   "secondaires": [
+    "adductors",
+    "erectors",
+    "abs"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Face à l'ancrage, une poignée dans chaque main, bras tendus.",
+   "Descends en squat en reculant les hanches.",
+   "Remonte en t'aidant un peu des bras."
+  ],
+  "erreur": "Genoux qui rentrent vers l'intérieur ou talons qui décollent.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
   "id": "hack_squat_machine",
   "nom": "Hack squat (machine)",
   "nom_en": "Hack Squat Machine",
@@ -16707,6 +17987,44 @@
   "doublon_de": null
  },
  {
+  "id": "fente_arriere_sangles_trx",
+  "nom": "Fente arrière (sangles TRX)",
+  "nom_en": "Suspension Reverse Lunge",
+  "categorie": "muscu",
+  "groupe": "Quadriceps",
+  "famille": "Fentes",
+  "famille_id": "fente",
+  "materiel": "trx",
+  "materiel_libelle": "Sangles (TRX)",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "quads",
+    "glutes_max"
+   ],
+   "secondaires": [
+    "adductors",
+    "hamstrings",
+    "glutes_med"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Face à l'ancrage, poignées en main.",
+   "Recule une jambe et descends le genou près du sol.",
+   "Remonte en t'aidant un peu des bras."
+  ],
+  "erreur": "Genou avant qui rentre vers l'intérieur.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
   "id": "fente_bulgare_halteres",
   "nom": "Fente bulgare (haltères)",
   "nom_en": "Dumbbell Bulgarian Split Squat",
@@ -17405,6 +18723,39 @@
   "doublon_de": null
  },
  {
+  "id": "extension_terminale_du_genou_elastique",
+  "nom": "Extension terminale du genou (élastique)",
+  "nom_en": "Terminal Knee Extension",
+  "categorie": "muscu",
+  "groupe": "Quadriceps",
+  "famille": "Leg extension",
+  "famille_id": "leg_ext",
+  "materiel": "elastique",
+  "materiel_libelle": "Élastique",
+  "pastille": "autre",
+  "muscles": {
+   "principaux": [
+    "quads"
+   ],
+   "secondaires": []
+  },
+  "mesure": "r",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Élastique accroché devant toi, passé derrière le genou.",
+   "Genou légèrement plié, tends-le complètement contre l'élastique.",
+   "Relâche lentement."
+  ],
+  "erreur": "Lancer la charge et laisser retomber les poids.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
   "id": "leg_curl_couche_machine",
   "nom": "Leg curl couché (machine)",
   "nom_en": "Lying Leg Curl",
@@ -17775,6 +19126,41 @@
   "erreur": "Décoller les hanches du support pour aider.",
   "image": null,
   "doublon_de": "f_Glute_Ham_Raise"
+ },
+ {
+  "id": "leg_curl_nordique_assiste_elastique",
+  "nom": "Leg curl nordique assisté (élastique)",
+  "nom_en": "Band-Assisted Nordic Curl",
+  "categorie": "muscu",
+  "groupe": "Ischios",
+  "famille": "Leg curl",
+  "famille_id": "leg_curl",
+  "materiel": "elastique",
+  "materiel_libelle": "Élastique",
+  "pastille": "autre",
+  "muscles": {
+   "principaux": [
+    "hamstrings"
+   ],
+   "secondaires": [
+    "calves"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 2,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "À genoux, chevilles bloquées, élastique accroché devant toi passé sous la poitrine.",
+   "Penche-toi vers l'avant lentement, corps droit.",
+   "Remonte en tirant avec les ischios, aidé par l'élastique."
+  ],
+  "erreur": "Décoller les hanches du support pour aider.",
+  "image": null,
+  "doublon_de": null
  },
  {
   "id": "hip_thrust_barre",
@@ -18408,6 +19794,40 @@
   "erreur": "Pousser avec le bas du dos au lieu des fessiers.",
   "image": null,
   "doublon_de": null
+ },
+ {
+  "id": "pont_fessier_sur_swiss_ball",
+  "nom": "Pont fessier sur Swiss ball",
+  "nom_en": "Stability Ball Hip Bridge",
+  "categorie": "muscu",
+  "groupe": "Fessiers",
+  "famille": "Pont fessier",
+  "famille_id": "pont_fessier",
+  "materiel": "ballon",
+  "materiel_libelle": "Swiss ball",
+  "pastille": "autre",
+  "muscles": {
+   "principaux": [
+    "glutes_max"
+   ],
+   "secondaires": [
+    "hamstrings"
+   ]
+  },
+  "mesure": "r",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Allongé sur le dos, talons posés sur le ballon.",
+   "Monte les hanches en serrant les fessiers.",
+   "Redescends sans laisser rouler le ballon."
+  ],
+  "erreur": "Pousser avec le bas du dos au lieu des fessiers.",
+  "image": null,
+  "doublon_de": "f_Physioball_Hip_Bridge"
  },
  {
   "id": "kickback_fessier_poulie_cheville",
@@ -19530,6 +20950,37 @@
   "doublon_de": null
  },
  {
+  "id": "mollets_assis_barre_sur_les_genoux",
+  "nom": "Mollets assis (barre sur les genoux)",
+  "nom_en": "Barbell Seated Calf Raise",
+  "categorie": "muscu",
+  "groupe": "Mollets",
+  "famille": "Mollets",
+  "famille_id": "mollet",
+  "materiel": "barre",
+  "materiel_libelle": "Barre",
+  "pastille": "barre",
+  "muscles": {
+   "principaux": [
+    "calves"
+   ],
+   "secondaires": []
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Assis, avant des pieds sur une marche, barre posée sur les genoux avec un coussin.",
+   "Descends les talons au maximum.",
+   "Monte sur la pointe des pieds et tiens une seconde."
+  ],
+  "erreur": "Faire de petits rebonds rapides sans amplitude.",
+  "image": null,
+  "doublon_de": "f_Barbell_Seated_Calf_Raise"
+ },
+ {
   "id": "releve_de_pointes_contre_le_mur",
   "nom": "Relevé de pointes contre le mur",
   "nom_en": "Wall Tibialis Raise",
@@ -20205,6 +21656,41 @@
   "consignes": [
    "Allongé, plantes des pieds collées, genoux ouverts.",
    "Enroule le haut du dos vers les pieds.",
+   "Redescends lentement."
+  ],
+  "erreur": "Tirer sur la nuque avec les mains.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "toucher_des_orteils_toe_touches",
+  "nom": "Toucher des orteils (toe touches)",
+  "nom_en": "Toe Touches",
+  "categorie": "muscu",
+  "groupe": "Abdos",
+  "famille": "Crunch",
+  "famille_id": "crunch",
+  "materiel": "corps",
+  "materiel_libelle": "Poids du corps",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "abs"
+   ],
+   "secondaires": [
+    "obliques"
+   ]
+  },
+  "mesure": "r",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Allongé, jambes tendues vers le plafond.",
+   "Monte les mains vers les pieds en décollant les épaules.",
    "Redescends lentement."
   ],
   "erreur": "Tirer sur la nuque avec les mains.",
@@ -20937,6 +22423,41 @@
   "doublon_de": null
  },
  {
+  "id": "genoux_aux_coudes_suspendu",
+  "nom": "Genoux aux coudes (suspendu)",
+  "nom_en": "Knees to Elbows",
+  "categorie": "muscu",
+  "groupe": "Abdos",
+  "famille": "Relevé de jambes",
+  "famille_id": "releve_jambes",
+  "materiel": "barre_traction",
+  "materiel_libelle": "Barre de traction",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "abs"
+   ],
+   "secondaires": [
+    "obliques"
+   ]
+  },
+  "mesure": "r",
+  "niveau": 3,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Suspendu à la barre, bras tendus.",
+   "Monte les genoux jusqu'à toucher les coudes.",
+   "Redescends en contrôle."
+  ],
+  "erreur": "Se balancer et lancer les jambes sans contrôle.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
   "id": "gainage_planche_sur_les_avant_bras",
   "nom": "Gainage (planche sur les avant-bras)",
   "nom_en": "Plank",
@@ -21561,6 +23082,225 @@
   "doublon_de": null
  },
  {
+  "id": "pike_aux_sangles_trx",
+  "nom": "Pike aux sangles TRX",
+  "nom_en": "Suspension Pike",
+  "categorie": "muscu",
+  "groupe": "Abdos",
+  "famille": "Gainage",
+  "famille_id": "planche_gainage",
+  "materiel": "trx",
+  "materiel_libelle": "Sangles (TRX)",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "abs"
+   ],
+   "secondaires": [
+    "obliques",
+    "delt_ant",
+    "glutes_max"
+   ]
+  },
+  "mesure": "time",
+  "niveau": 3,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Pieds dans les sangles, en position de pompe bras tendus.",
+   "Monte les fesses vers le plafond, jambes tendues.",
+   "Redescends en contrôle en position de pompe."
+  ],
+  "erreur": "Hanches trop hautes ou qui s'affaissent.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "gainage_avec_passage_de_kettlebell",
+  "nom": "Gainage avec passage de kettlebell",
+  "nom_en": "Kettlebell Plank Pull-Through",
+  "categorie": "muscu",
+  "groupe": "Abdos",
+  "famille": "Gainage",
+  "famille_id": "planche_gainage",
+  "materiel": "kettlebell",
+  "materiel_libelle": "Kettlebell",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "abs"
+   ],
+   "secondaires": [
+    "obliques",
+    "delt_ant",
+    "glutes_max"
+   ]
+  },
+  "mesure": "time",
+  "niveau": 2,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Position de pompe bras tendus, kettlebell à côté de toi.",
+   "Avec la main opposée, fais passer la kettlebell sous ton corps.",
+   "Alterne sans bouger les hanches."
+  ],
+  "erreur": "Hanches trop hautes ou qui s'affaissent.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "posture_du_bateau_boat_pose",
+  "nom": "Posture du bateau (boat pose)",
+  "nom_en": "Boat Pose",
+  "categorie": "muscu",
+  "groupe": "Abdos",
+  "famille": "Gainage",
+  "famille_id": "planche_gainage",
+  "materiel": "corps",
+  "materiel_libelle": "Poids du corps",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "abs"
+   ],
+   "secondaires": [
+    "obliques",
+    "delt_ant",
+    "glutes_max"
+   ]
+  },
+  "mesure": "time",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Assis, penche-toi en arrière, dos droit.",
+   "Lève les jambes pour former un V, bras tendus devant.",
+   "Tiens en respirant."
+  ],
+  "erreur": "Hanches trop hautes ou qui s'affaissent.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "vacuum_abdominal",
+  "nom": "Vacuum abdominal",
+  "nom_en": "Stomach Vacuum",
+  "categorie": "muscu",
+  "groupe": "Abdos",
+  "famille": "Gainage",
+  "famille_id": "planche_gainage",
+  "materiel": "corps",
+  "materiel_libelle": "Poids du corps",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "abs"
+   ],
+   "secondaires": [
+    "obliques",
+    "delt_ant",
+    "glutes_max"
+   ]
+  },
+  "mesure": "time",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Debout ou à quatre pattes, vide tout l'air de tes poumons.",
+   "Rentre le ventre au maximum, nombril vers la colonne.",
+   "Tiens 10 à 20 secondes en respirant doucement, puis relâche."
+  ],
+  "erreur": "Hanches trop hautes ou qui s'affaissent.",
+  "image": null,
+  "doublon_de": "f_Stomach_Vacuum"
+ },
+ {
+  "id": "pike_sur_swiss_ball",
+  "nom": "Pike sur Swiss ball",
+  "nom_en": "Stability Ball Pike",
+  "categorie": "muscu",
+  "groupe": "Abdos",
+  "famille": "Gainage",
+  "famille_id": "planche_gainage",
+  "materiel": "ballon",
+  "materiel_libelle": "Swiss ball",
+  "pastille": "autre",
+  "muscles": {
+   "principaux": [
+    "abs"
+   ],
+   "secondaires": [
+    "obliques",
+    "delt_ant",
+    "glutes_max"
+   ]
+  },
+  "mesure": "time",
+  "niveau": 3,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Position de pompe, tibias sur le ballon.",
+   "Monte les fesses vers le plafond en faisant rouler le ballon vers les pieds.",
+   "Redescends en contrôle."
+  ],
+  "erreur": "Hanches trop hautes ou qui s'affaissent.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "genoux_a_la_poitrine_sur_swiss_ball",
+  "nom": "Genoux à la poitrine sur Swiss ball",
+  "nom_en": "Stability Ball Knee Tuck",
+  "categorie": "muscu",
+  "groupe": "Abdos",
+  "famille": "Gainage",
+  "famille_id": "planche_gainage",
+  "materiel": "ballon",
+  "materiel_libelle": "Swiss ball",
+  "pastille": "autre",
+  "muscles": {
+   "principaux": [
+    "abs"
+   ],
+   "secondaires": [
+    "obliques",
+    "delt_ant",
+    "glutes_max"
+   ]
+  },
+  "mesure": "time",
+  "niveau": 2,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Position de pompe, tibias sur le ballon.",
+   "Ramène les genoux vers la poitrine en faisant rouler le ballon.",
+   "Tends les jambes pour revenir, hanches stables."
+  ],
+  "erreur": "Hanches trop hautes ou qui s'affaissent.",
+  "image": null,
+  "doublon_de": "f_Exercise_Ball_Pull-In"
+ },
+ {
   "id": "roue_abdominale_a_genoux",
   "nom": "Roue abdominale à genoux",
   "nom_en": "Kneeling Ab Wheel Rollout",
@@ -21729,6 +23469,42 @@
   "consignes": [
    "Face à l'opposé de l'ancrage, mains dans les poignées, corps penché.",
    "Monte les bras tendus au-dessus de la tête en allongeant le corps.",
+   "Reviens en tirant avec les abdos."
+  ],
+  "erreur": "Aller trop loin et creuser le bas du dos.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "rollout_aux_anneaux",
+  "nom": "Rollout aux anneaux",
+  "nom_en": "Ring Ab Rollout",
+  "categorie": "muscu",
+  "groupe": "Abdos",
+  "famille": "Roue abdominale",
+  "famille_id": "roue_abdo",
+  "materiel": "anneaux",
+  "materiel_libelle": "Anneaux",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "abs"
+   ],
+   "secondaires": [
+    "lats",
+    "obliques"
+   ]
+  },
+  "mesure": "r",
+  "niveau": 3,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "À genoux, mains sur les anneaux bas, bras tendus.",
+   "Avance les bras devant toi en allongeant le corps.",
    "Reviens en tirant avec les abdos."
   ],
   "erreur": "Aller trop loin et creuser le bas du dos.",
@@ -22176,6 +23952,177 @@
   "doublon_de": null
  },
  {
+  "id": "rotation_du_buste_a_la_poulie_cable_twist",
+  "nom": "Rotation du buste à la poulie (cable twist)",
+  "nom_en": "Cable Twist",
+  "categorie": "muscu",
+  "groupe": "Abdos",
+  "famille": "Rotation du tronc",
+  "famille_id": "rotation_tronc",
+  "materiel": "poulie",
+  "materiel_libelle": "Poulie",
+  "pastille": "poulie",
+  "muscles": {
+   "principaux": [
+    "obliques"
+   ],
+   "secondaires": [
+    "abs"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "De profil à la poulie à hauteur de poitrine, poignée à deux mains, bras tendus.",
+   "Tourne le buste à l'opposé de la poulie, hanches fixes.",
+   "Reviens lentement."
+  ],
+  "erreur": "Tourner seulement avec les bras sans engager le tronc.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "bucheron_elastique",
+  "nom": "Bûcheron (élastique)",
+  "nom_en": "Band Wood Chop",
+  "categorie": "muscu",
+  "groupe": "Abdos",
+  "famille": "Rotation du tronc",
+  "famille_id": "rotation_tronc",
+  "materiel": "elastique",
+  "materiel_libelle": "Élastique",
+  "pastille": "autre",
+  "muscles": {
+   "principaux": [
+    "obliques"
+   ],
+   "secondaires": [
+    "abs"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Élastique accroché en hauteur ou en bas, tenu à deux mains.",
+   "Tire en diagonale vers la hanche ou l'épaule opposée en tournant le buste.",
+   "Reviens lentement."
+  ],
+  "erreur": "Tourner seulement avec les bras sans engager le tronc.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "bucheron_haltere",
+  "nom": "Bûcheron (haltère)",
+  "nom_en": "Dumbbell Wood Chop",
+  "categorie": "muscu",
+  "groupe": "Abdos",
+  "famille": "Rotation du tronc",
+  "famille_id": "rotation_tronc",
+  "materiel": "halteres",
+  "materiel_libelle": "Haltères",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "obliques"
+   ],
+   "secondaires": [
+    "abs"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Haltère à deux mains au-dessus d'une épaule.",
+   "Descends-le en diagonale vers le genou opposé.",
+   "Remonte en contrôle."
+  ],
+  "erreur": "Tourner seulement avec les bras sans engager le tronc.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "flexion_laterale_kettlebell",
+  "nom": "Flexion latérale (kettlebell)",
+  "nom_en": "Kettlebell Side Bend",
+  "categorie": "muscu",
+  "groupe": "Abdos",
+  "famille": "Rotation du tronc",
+  "famille_id": "rotation_tronc",
+  "materiel": "kettlebell",
+  "materiel_libelle": "Kettlebell",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "obliques"
+   ],
+   "secondaires": [
+    "abs"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Debout, kettlebell dans une main.",
+   "Penche-toi sur le côté de la kettlebell.",
+   "Remonte en contractant les obliques opposés."
+  ],
+  "erreur": "Tourner seulement avec les bras sans engager le tronc.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "flexion_laterale_elastique",
+  "nom": "Flexion latérale (élastique)",
+  "nom_en": "Band Side Bend",
+  "categorie": "muscu",
+  "groupe": "Abdos",
+  "famille": "Rotation du tronc",
+  "famille_id": "rotation_tronc",
+  "materiel": "elastique",
+  "materiel_libelle": "Élastique",
+  "pastille": "autre",
+  "muscles": {
+   "principaux": [
+    "obliques"
+   ],
+   "secondaires": [
+    "abs"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Debout sur l'élastique, poignée dans une main.",
+   "Penche-toi à l'opposé de l'élastique.",
+   "Reviens lentement."
+  ],
+  "erreur": "Tourner seulement avec les bras sans engager le tronc.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
   "id": "dead_bug",
   "nom": "Dead bug",
   "nom_en": "Dead Bug",
@@ -22345,6 +24292,41 @@
    "Position de pompe bras tendus.",
    "Amène lentement un genou vers la poitrine.",
    "Repose-le et alterne, hanches stables."
+  ],
+  "erreur": "Décoller le bas du dos du sol.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "le_cent_pilates",
+  "nom": "Le cent (Pilates)",
+  "nom_en": "The Hundred",
+  "categorie": "muscu",
+  "groupe": "Abdos",
+  "famille": "Dead bug et contrôle",
+  "famille_id": "dead_bug",
+  "materiel": "corps",
+  "materiel_libelle": "Poids du corps",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "abs"
+   ],
+   "secondaires": [
+    "obliques"
+   ]
+  },
+  "mesure": "time",
+  "niveau": 2,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Allongé, jambes levées, épaules décollées, bras tendus le long du corps.",
+   "Bats des bras de haut en bas, petits mouvements rapides.",
+   "Inspire sur 5 battements, expire sur 5, jusqu'à 100."
   ],
   "erreur": "Décoller le bas du dos du sol.",
   "image": null,
@@ -23531,6 +25513,43 @@
   "erreur": "Arrondir le dos en ramassant le ballon.",
   "image": null,
   "doublon_de": "f_Medicine_Ball_Chest_Pass"
+ },
+ {
+  "id": "lancer_de_medecine_ball_au_dessus_de_la_tete",
+  "nom": "Lancer de médecine-ball au-dessus de la tête",
+  "nom_en": "Medicine Ball Overhead Throw",
+  "categorie": "muscu",
+  "groupe": "Corps entier",
+  "famille": "Lancers et slams",
+  "famille_id": "slam",
+  "materiel": "medecine_ball",
+  "materiel_libelle": "Médecine-ball",
+  "pastille": "autre",
+  "muscles": {
+   "principaux": [
+    "abs",
+    "lats"
+   ],
+   "secondaires": [
+    "delt_ant",
+    "glutes_max",
+    "quads"
+   ]
+  },
+  "mesure": "r",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Ballon tenu à deux mains au-dessus de la tête.",
+   "Lance-le devant toi ou contre un mur en fléchissant le buste.",
+   "Rattrape-le et enchaîne."
+  ],
+  "erreur": "Arrondir le dos en ramassant le ballon.",
+  "image": null,
+  "doublon_de": null
  },
  {
   "id": "marche_du_fermier_halteres",
@@ -26940,6 +28959,81 @@
   "doublon_de": "f_Clean_and_Jerk"
  },
  {
+  "id": "jete_debout_power_jerk",
+  "nom": "Jeté debout (power jerk)",
+  "nom_en": "Power Jerk",
+  "categorie": "halterophilie",
+  "groupe": "Épaules",
+  "famille": "Jeté",
+  "famille_id": "jete",
+  "materiel": "barre",
+  "materiel_libelle": "Barre",
+  "pastille": "barre",
+  "muscles": {
+   "principaux": [
+    "delt_ant",
+    "quads",
+    "triceps_latmed"
+   ],
+   "secondaires": [
+    "glutes_max",
+    "traps_up",
+    "abs"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 3,
+  "lieux": [
+   "salle"
+  ],
+  "consignes": [
+   "Barre sur les épaules.",
+   "Petite flexion, poussée explosive, puis replonge légèrement sous la barre bras tendus.",
+   "Redresse-toi, barre au-dessus de la tête."
+  ],
+  "erreur": "Pousser avec les bras sans l'impulsion des jambes.",
+  "image": null,
+  "doublon_de": "f_Power_Jerk"
+ },
+ {
+  "id": "jete_kettlebell_un_bras",
+  "nom": "Jeté (kettlebell, un bras)",
+  "nom_en": "Single-Arm Kettlebell Jerk",
+  "categorie": "halterophilie",
+  "groupe": "Épaules",
+  "famille": "Jeté",
+  "famille_id": "jete",
+  "materiel": "kettlebell",
+  "materiel_libelle": "Kettlebell",
+  "pastille": "halteres",
+  "muscles": {
+   "principaux": [
+    "delt_ant",
+    "quads",
+    "triceps_latmed"
+   ],
+   "secondaires": [
+    "glutes_max",
+    "traps_up",
+    "abs"
+   ]
+  },
+  "mesure": "wr",
+  "niveau": 3,
+  "lieux": [
+   "salle",
+   "maison"
+  ],
+  "consignes": [
+   "Kettlebell en rack contre l'épaule.",
+   "Petite flexion, poussée explosive, puis replonge sous la kettlebell bras tendu.",
+   "Redresse-toi, bras verrouillé au-dessus de la tête."
+  ],
+  "erreur": "Pousser avec les bras sans l'impulsion des jambes.",
+  "image": null,
+  "doublon_de": "f_One-Arm_Kettlebell_Jerk"
+ },
+ {
   "id": "haussement_explosif_power_shrug",
   "nom": "Haussement explosif (power shrug)",
   "nom_en": "Power Shrug",
@@ -29724,6 +31818,42 @@
   "lieux": [
    "salle",
    "maison"
+  ],
+  "consignes": [
+   "Échauffe-toi 5 à 10 minutes avant de commencer.",
+   "Hydrate-toi régulièrement.",
+   "Note la durée de l'activité pour la compter dans ta semaine."
+  ],
+  "erreur": "Démarrer à fond sans échauffement.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "snowboard",
+  "nom": "Snowboard",
+  "nom_en": "Snowboarding",
+  "categorie": "cardio",
+  "groupe": "Cardio",
+  "famille": "Sports et activités",
+  "famille_id": "sports_coll",
+  "materiel": "aucun",
+  "materiel_libelle": "Aucun",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "quads",
+    "glutes_max",
+    "hamstrings",
+    "calves"
+   ],
+   "secondaires": [
+    "abs"
+   ]
+  },
+  "mesure": "time",
+  "niveau": 1,
+  "lieux": [
+   "dehors"
   ],
   "consignes": [
    "Échauffe-toi 5 à 10 minutes avant de commencer.",
@@ -32778,6 +34908,44 @@
   "doublon_de": null
  },
  {
+  "id": "salutation_au_soleil",
+  "nom": "Salutation au soleil",
+  "nom_en": "Sun Salutation",
+  "categorie": "mobilite",
+  "groupe": "Corps entier",
+  "famille": "Échauffement articulaire",
+  "famille_id": "echauffement",
+  "materiel": "corps",
+  "materiel_libelle": "Poids du corps",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "hamstrings",
+    "erectors"
+   ],
+   "secondaires": [
+    "calves",
+    "lats",
+    "delt_ant"
+   ]
+  },
+  "mesure": "time",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Debout, monte les bras, puis penche-toi pour poser les mains au sol.",
+   "Recule en planche, descends, puis monte en cobra et en chien tête en bas.",
+   "Reviens debout et enchaîne en respirant."
+  ],
+  "erreur": "Sauter l'échauffement avant une séance lourde.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
   "id": "etirement_des_pectoraux_contre_un_mur",
   "nom": "Étirement des pectoraux (contre un mur)",
   "nom_en": "Doorway Chest Stretch",
@@ -33340,6 +35508,152 @@
    "Pose le muscle à masser sur le rouleau.",
    "Roule lentement d'avant en arrière.",
    "Reste quelques secondes sur les points sensibles."
+  ],
+  "erreur": "Faire des à-coups pour aller plus loin.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "etirement_du_canape_couch_stretch",
+  "nom": "Étirement du canapé (couch stretch)",
+  "nom_en": "Couch Stretch",
+  "categorie": "mobilite",
+  "groupe": "Corps entier",
+  "famille": "Étirements",
+  "famille_id": "etirement",
+  "materiel": "corps",
+  "materiel_libelle": "Poids du corps",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "quads"
+   ],
+   "secondaires": [
+    "glutes_max"
+   ]
+  },
+  "mesure": "time",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Un genou au sol contre un mur, tibia remonté le long du mur.",
+   "Pose l'autre pied devant et redresse le buste.",
+   "Tiens 30 secondes à 2 minutes, puis change."
+  ],
+  "erreur": "Faire des à-coups pour aller plus loin.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "etirement_des_biceps_contre_un_mur",
+  "nom": "Étirement des biceps (contre un mur)",
+  "nom_en": "Biceps Stretch",
+  "categorie": "mobilite",
+  "groupe": "Corps entier",
+  "famille": "Étirements",
+  "famille_id": "etirement",
+  "materiel": "corps",
+  "materiel_libelle": "Poids du corps",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "biceps_long",
+    "biceps_short"
+   ],
+   "secondaires": [
+    "pec_mid",
+    "delt_ant"
+   ]
+  },
+  "mesure": "time",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Paume contre un mur, bras tendu à hauteur d'épaule.",
+   "Tourne doucement le corps à l'opposé.",
+   "Tiens 20 à 40 secondes, puis change de bras."
+  ],
+  "erreur": "Faire des à-coups pour aller plus loin.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "posture_du_guerrier_yoga",
+  "nom": "Posture du guerrier (yoga)",
+  "nom_en": "Warrior Pose",
+  "categorie": "mobilite",
+  "groupe": "Corps entier",
+  "famille": "Étirements",
+  "famille_id": "etirement",
+  "materiel": "corps",
+  "materiel_libelle": "Poids du corps",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "quads",
+    "glutes_max"
+   ],
+   "secondaires": [
+    "adductors",
+    "delt_ant"
+   ]
+  },
+  "mesure": "time",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Grande fente, pied arrière à plat et tourné vers l'extérieur.",
+   "Plie le genou avant au-dessus de la cheville, bras levés.",
+   "Tiens en respirant, puis change de côté."
+  ],
+  "erreur": "Faire des à-coups pour aller plus loin.",
+  "image": null,
+  "doublon_de": null
+ },
+ {
+  "id": "chien_tete_en_haut_yoga",
+  "nom": "Chien tête en haut (yoga)",
+  "nom_en": "Upward-Facing Dog",
+  "categorie": "mobilite",
+  "groupe": "Corps entier",
+  "famille": "Étirements",
+  "famille_id": "etirement",
+  "materiel": "corps",
+  "materiel_libelle": "Poids du corps",
+  "pastille": "corps",
+  "muscles": {
+   "principaux": [
+    "abs",
+    "pec_mid"
+   ],
+   "secondaires": [
+    "erectors",
+    "delt_ant"
+   ]
+  },
+  "mesure": "time",
+  "niveau": 1,
+  "lieux": [
+   "salle",
+   "maison",
+   "dehors"
+  ],
+  "consignes": [
+   "Allongé sur le ventre, mains sous les épaules.",
+   "Pousse pour monter la poitrine et décoller les cuisses du sol.",
+   "Tiens en respirant, épaules basses."
   ],
   "erreur": "Faire des à-coups pour aller plus loin.",
   "image": null,

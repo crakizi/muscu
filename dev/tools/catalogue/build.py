@@ -6,7 +6,7 @@
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from base import FAMILIES, EQ, slug
-import s1_pecs_dos, s2_epaules_bras, s3_jambes, s4_abdos_corps, s5_cali_halte, s6_cardio_aerobic, s7_mobilite_divers  # noqa
+import s1_pecs_dos, s2_epaules_bras, s3_jambes, s4_abdos_corps, s5_cali_halte, s6_cardio_aerobic, s7_mobilite_divers, s8_ajouts  # noqa
 from dedup import find_dups
 from s0_etapes_materiel import STEPS_EQ
 from s0b_etapes_variantes import STEPS_ID
