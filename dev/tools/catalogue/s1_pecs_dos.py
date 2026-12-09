@@ -221,7 +221,7 @@ F('muscle_up', 'Muscle-up', 'Muscle-Up', 'calisthenie', 'Dos', LAT + TRM, PEC + 
 
 F('tirage_vert', 'Tirage vertical', 'Lat Pulldown', 'muscu', 'Dos', LAT, BI + TM + TER,
   ['Cale les cuisses sous les boudins, buste légèrement penché en arrière.',
-   'Tire la barre vers le haut de la poitrine en abaissant les coudes.',
+   'Tire la poignée (barre, triangle ou corde) vers le haut de la poitrine en abaissant les coudes.',
    'Remonte lentement jusqu\'à l\'étirement des dorsaux.'],
   'Tirer derrière la nuque ou se balancer fortement en arrière.',
   [V('Tirage vertical prise large (poulie)', 'Wide-Grip Lat Pulldown', 'poulie', niv=1),

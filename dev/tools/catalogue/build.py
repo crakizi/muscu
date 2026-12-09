@@ -9,6 +9,8 @@ from base import FAMILIES, EQ, slug
 import s1_pecs_dos, s2_epaules_bras, s3_jambes, s4_abdos_corps, s5_cali_halte, s6_cardio_aerobic, s7_mobilite_divers  # noqa
 from dedup import find_dups
 from s0_etapes_materiel import STEPS_EQ
+from s0b_etapes_variantes import STEPS_ID
+from s0c_etapes_fiches import STEPS_NOM, ERR_NOM
 
 LIEU = {'S': 'salle', 'M': 'maison', 'D': 'dehors'}
 
@@ -24,7 +26,7 @@ def build():
       fiches.append(dict(id=fid, nom=nom, nom_en=en, categorie=o.get('cat', fam['cat']), groupe=fam['groupe'],
                          famille=fam['nom'], famille_id=fam['id'], materiel=eq, materiel_libelle=EQ[eq][0], pastille=EQ[eq][1],
                          muscles=dict(principaux=prim, secondaires=sec), mesure=o.get('mt', fam['mt']), niveau=o.get('niv', fam['niv']),
-                         lieux=[LIEU[c] for c in lieux], consignes=o.get('steps') or STEPS_EQ.get((fam['id'], eq)) or fam['steps'], erreur=fam['erreur'], image=None))
+                         lieux=[LIEU[c] for c in lieux], consignes=o.get('steps') or STEPS_ID.get(fid) or STEPS_NOM.get(nom) or STEPS_EQ.get((fam['id'], eq)) or fam['steps'], erreur=ERR_NOM.get(nom, fam['erreur']), image=None))
   return fiches
 
 
