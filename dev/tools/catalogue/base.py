@@ -53,3 +53,23 @@ def F(fid, nom, en, cat, groupe, prim, sec, steps, erreur, variants, mt='wr', ni
 
 def V(nom, en, eq, **o):
   return (nom, en, eq, o)
+
+
+# Les 7 catégories validées par Vuthy le 09/12 (pensées pour les programmes) ; « À la maison » reste un filtre (lieux).
+# Le champ « categorie » d'avant reste (sous-catégorie, sert au « genre » de l'app) ; « rubrique » = la catégorie affichée.
+RUBRIQUES = {'muscu': 'Musculation', 'halterophilie': 'Haltérophilie', 'calisthenie': 'Calisthénie / poids du corps',
+             'cardio': 'Cardio', 'hiit': 'HIIT / circuit', 'mobilite': 'Mobilité', 'sports': 'Sports'}
+_HIIT_FAM = {'Burpees', 'Mountain climbers', 'Montées de genoux et talons-fesses', 'Sauts (pliométrie)', 'Exercices HIIT au poids du corps',
+             'Jumping jacks', 'Boxe et sports de combat', 'Corde ondulatoire', 'Thruster', 'Lancers et slams', 'Épaulé-développé (corps entier)',
+             'Calisthénie : mouvements de base', 'Fentes', 'Mollets', 'Gainage', 'Épreuves strongman'}
+
+
+def rubrique(categorie, famille, nom=''):
+  """catégorie fine (s1…s8) + famille → une des 7 rubriques"""
+  if famille == 'Sports et activités' and categorie != 'mobilite' and nom not in ('Danse',): return 'sports'
+  if categorie in ('muscu', 'strongman'):
+    return 'hiit' if famille in ('Thruster', 'Lancers et slams') else 'muscu'
+  if categorie in ('halterophilie', 'calisthenie', 'mobilite'): return categorie
+  if categorie == 'cardio': return 'hiit' if famille in ('Boxe et sports de combat', 'Corde ondulatoire') else 'cardio'
+  if categorie == 'aerobic': return 'hiit' if famille in _HIIT_FAM else 'cardio'
+  return 'muscu'

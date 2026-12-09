@@ -5,7 +5,7 @@
 # Produit : tools/catalogue.json, lu par tools/exlib.py.
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from base import FAMILIES, EQ, slug
+from base import FAMILIES, EQ, slug, rubrique
 import s1_pecs_dos, s2_epaules_bras, s3_jambes, s4_abdos_corps, s5_cali_halte, s6_cardio_aerobic, s7_mobilite_divers, s8_ajouts  # noqa
 from dedup import find_dups
 from s0_etapes_materiel import STEPS_EQ
@@ -23,7 +23,8 @@ def build():
       if seen[fid] > 1: fid += f'_{seen[fid]}'
       prim = o.get('prim', fam['prim']); sec = [m for m in o.get('sec', fam['sec']) if m not in prim]
       lieux = o.get('lieux') or fam['lieux'] or EQ[eq][2]
-      fiches.append(dict(id=fid, nom=nom, nom_en=en, categorie=o.get('cat', fam['cat']), groupe=fam['groupe'],
+      cat = o.get('cat', fam['cat'])
+      fiches.append(dict(id=fid, nom=nom, nom_en=en, categorie=cat, rubrique=rubrique(cat, fam['nom'], nom), groupe=fam['groupe'],
                          famille=fam['nom'], famille_id=fam['id'], materiel=eq, materiel_libelle=EQ[eq][0], pastille=EQ[eq][1],
                          muscles=dict(principaux=prim, secondaires=sec), mesure=o.get('mt', fam['mt']), niveau=o.get('niv', fam['niv']),
                          lieux=[LIEU[c] for c in lieux], consignes=o.get('steps') or STEPS_ID.get(fid) or STEPS_NOM.get(nom) or STEPS_EQ.get((fam['id'], eq)) or fam['steps'], erreur=ERR_NOM.get(nom, fam['erreur']), image=None))
