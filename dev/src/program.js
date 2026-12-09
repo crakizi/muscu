@@ -65,7 +65,8 @@ function removeExLive(i) {
 function liveChanges() {
   const w = liveWorkout(); if (!w || w.name === "Séance libre") return null; const P = program()[w.name]; if (!P || !Array.isArray(P.ex)) return null;
   const ex = (w.ex || []).filter(e => !customEx()[e.id]?.deleted); // exercice perso supprimé : ses séries restent, mais il ne revient pas au programme
-  const r = sessionChanges(P.ex, ex); return r ? Object.assign(r, { lines: changeLines(r.changes, id => getEx(id).name) }) : null;
+  const tpl = w.subs ? P.ex.map(id => w.subs[id] || id) : P.ex; // « Ne plus me le proposer » pendant la séance (conseil.js, hideLive)
+  const r = sessionChanges(tpl, ex); return r ? Object.assign(r, { lines: changeLines(r.changes, id => getEx(id).name) }) : null;
 }
 // « Terminer et garder » (keep) : le modèle prend la nouvelle liste, puis la séance est enregistrée ; sinon seulement enregistrée
 // un exercice du modèle remplacé : ses séries, reps visées, repos, plan série par série et superset passent au remplaçant (bloc 2)
@@ -166,6 +167,7 @@ function genSheet() {
     <h3>Durée d'une séance</h3><div class="chips">${[45, 60, 75, 90].map(n => `<button class="chip ${G.minutes === n ? "on" : ""}" data-act="genSet" data-k="minutes" data-v="${n}">${n} min</button>`).join("")}</div>
     <h3>Muscles prioritaires</h3><div class="chips">${VOLUME_GROUPS.map(g => `<button class="chip ${G.prio.includes(g) ? "on" : ""}" data-act="genPrio" data-v="${esc(g)}">${esc(g)}</button>`).join("")}</div>
     <button style="width:100%;margin-top:12px" data-act="genGo">${prog ? "Régénérer" : "Proposer un programme"}</button>
+    ${prog && typeof painCardHTML === "function" ? `<div style="margin-top:12px">${painCardHTML(prog.pain)}</div>` : ""}
     ${prog ? `<div style="margin-top:12px">${prog.days.map((d, di) => `<div class="card"><div class="row between"><h3 style="margin:0">${esc(d.name)}</h3><span class="xs mut">${d.total} séries · ~${Math.round(d.total * 3.2 + 8)} min</span></div>
       ${d.ex.map((e, i) => { const x = getEx(e.id); return `<div class="entry"><div style="width:64px;flex:none">${bodyThumbHTML({ prim: x.prim, sec: x.sec, focus: x.focus })}</div><div class="grow"><div class="sm b">${esc(x.name)}</div><div class="xs mut">${e.sets} séries · ${x.prim.map(m => MUSCLES[m]?.[1]).filter((v, k, a) => a.indexOf(v) === k).join(", ")}</div></div><button class="ghost small" data-act="genRefuse" data-d="${di}" data-i="${i}" title="Je ne veux pas cet exercice">🚫</button></div>`; }).join("")}</div>`).join("")}
       <p class="xs mut">Volume = séries <b>par muscle et par semaine</b> (pas par séance) : ~10, 16-20 pour les prioritaires, 6 pour les petits muscles. Seules les séries dures comptent (0 à 3 répétitions en réserve). Un exercice compte 1 série pour ses muscles principaux et ½ pour les secondaires : un développé couché fait aussi travailler triceps et épaules avant (Schoenfeld 2017 ; Pelland 2024). Les gros exercices passent en premier.</p>
@@ -185,7 +187,7 @@ const PROG_ACT = {
   genOpen: () => { S.gen = null; openSheet(genSheet); },
   genSet: el => { S.genOpt[el.dataset.k] = +el.dataset.v; renderSheet(); },
   genPrio: el => { const g = el.dataset.v, p = S.genOpt.prio; const k = p.indexOf(g); k >= 0 ? p.splice(k, 1) : p.push(g); renderSheet(); },
-  genGo: () => { S.gen = genProgram(Object.assign({ keep: Object.values(program()).flatMap(t => t.ex) }, S.genOpt)); renderSheet(); },
+  genGo: () => { S.gen = genProgram(Object.assign({ keep: Object.values(program()).flatMap(t => t.ex) }, S.genOpt)); if (typeof genPainFix === "function") genPainFix(S.gen); renderSheet(); },
   genRefuse: el => { S.genDay = +el.dataset.d; openSheet(refuseSheet(+el.dataset.i, "gen")); },
   genSave: el => { const doc = clone(Store.get("program", {})); const t = {}; S.gen.days.forEach(d => t[d.name] = { warmup: true, ex: d.ex.map(e => e.id), sets: Object.fromEntries(d.ex.map(e => [e.id, e.sets])) });
     if (el.dataset.v === "replace") { doc.templates = t; doc.only = true; } else doc.templates = Object.assign(doc.templates || {}, t);
@@ -519,6 +521,7 @@ function exInstrHTML(exId, i, live) {
   const take = (act, id) => live ? `<button class="sec small" data-act="${act}" data-v="${esc(id)}" data-i="${i}">Remplacer</button>` : "";
   let h = "";
   if (fi && fi.tips.length) h += `<h4 class="exh">Astuces</h4>${ul("extips", fi.tips)}`;
+  if (typeof artBlockHTML === "function") h += artBlockHTML(exId, i, live); // « Articulations sollicitées » (09/12, cahier § 4.9)
   if (errs.length) h += `<h4 class="exh">Erreurs fréquentes</h4>${ul("exerrs", errs)}`;
   if (fi && (fi.vars.length || fi.alts.length)) {
     const nv = fi.vars.length, na = fi.alts.length;

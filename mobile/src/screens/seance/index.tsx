@@ -103,6 +103,23 @@ function Choose({ t }: { t: Tokens }) {
           </View>
         </View>
       )}
+      {/* suivi des douleurs (09/12, maquette 6 validée par Vuthy) : 14 jours après, une seule à la fois (la plus ancienne) ;
+          « Je n'ai plus mal » la retire de Mes douleurs, « Encore un peu » et ✕ redemandent dans 14 jours */}
+      {!!vm!.follow && (
+        <View style={[s.ask, { backgroundColor: t.card, borderColor: t.fn.warnFill + '80' }]}>
+          <View style={s.followHead}>
+            <View style={{ flex: 1 }}>
+              <Text style={[s.pbT, { color: t.text }]}>🩹 {vm!.follow.title}</Text>
+              <Text style={[s.pbS, { color: t.muted }]}>{vm!.follow.ago}</Text>
+            </View>
+            <Pressable onPress={() => call('painLater', vm!.follow!.zone).catch(() => {})} hitSlop={10} accessibilityRole="button" accessibilityLabel="Plus tard"><Text style={{ color: t.muted, fontSize: 17 }}>✕</Text></Pressable>
+          </View>
+          <View style={s.askRow}>
+            <Pressable onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); call('painRemove', vm!.follow!.zone).catch(() => {}); }} style={[s.askBtn, { backgroundColor: t.fn.ok }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: '#FFFFFF' }]}>Je n’ai plus mal</Text></Pressable>
+            <Pressable onPress={() => call('painLater', vm!.follow!.zone).catch(() => {})} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>Encore un peu</Text></Pressable>
+          </View>
+        </View>
+      )}
       {P && (
         <Pressable onPress={() => { if (navOnce()) showWebTab('progs'); }} style={[s.chip, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Programme actif : ${P.name}. Changer de programme`}>
           <Text style={[s.chipTxt, { color: t.roles.hero }]}>{P.name}{P.week ? ` · semaine ${P.week}` : ''} ⌄</Text>
@@ -483,6 +500,7 @@ const s = StyleSheet.create({
   pbBtn: { borderRadius: radius.pill, paddingVertical: space[2], paddingHorizontal: space[4] }, pbBtnT: { fontSize: font.md, fontWeight: '700' },
   ask: { borderWidth: 1.5, borderRadius: radius.md, padding: space[3], marginBottom: space[3], gap: 2 },
   // boutons de réponse (carte « Pas de série depuis… ») : texte centré dans la case, même sur 2 lignes ou avec le gros texte (06/12)
+  followHead: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
   askRow: { flexDirection: 'row', gap: space[2], marginTop: space[2] },
   askBtn: { flex: 1, minHeight: 48, borderRadius: radius.md, paddingVertical: space[2], paddingHorizontal: space[3], alignItems: 'center', justifyContent: 'center' },
   askBtnT: { textAlign: 'center' },

@@ -22,7 +22,8 @@ const painZone = k => PAIN_ZONES.find(z => z.k === k) || PAIN_ZONES[PAIN_ZONES.l
 const painName = p => (p.zone === "autre" ? (p.txt || "autre douleur") : painZone(p.zone).one);
 const painCap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 
-// ---------- charge des articulations d'un exercice (catalogue, colonne 11 de EX_FICHE : "e3c2p1", de 0 à 3) ----------
+// ---------- charge des articulations d'un exercice (catalogue, 13e colonne de EX_FICHE, après le nom : "e3c2p1", de 0 à 3) ----------
+const ART_COL = 12;
 function artParse(s) {
   const out = {}; if (typeof s !== "string") return out;
   s.replace(/([a-z])([0-3])/g, (m, a, n) => { if (ART_KEYS[a] && +n > 0) out[ART_KEYS[a]] = +n; return m; });
@@ -31,7 +32,7 @@ function artParse(s) {
 // exercice perso : la charge de l'exercice « comme » ; variante sans fiche : celle de l'exercice d'origine ; sinon rien (jamais ⚠)
 function artOf(exId, depth) {
   const F = (typeof window !== "undefined" && window.EX_FICHE) || {}, row = F[exId];
-  if (row && typeof row[11] === "string") return artParse(row[11]);
+  if (row && typeof row[ART_COL] === "string") return artParse(row[ART_COL]);
   if ((depth || 0) > 4) return {};
   const cx = typeof customEx === "function" ? customEx()[exId] : null; if (cx && cx.like) return artOf(cx.like, (depth || 0) + 1);
   const x = typeof EX !== "undefined" ? EX[exId] : null; if (x && x.parent) return artOf(x.parent, (depth || 0) + 1);

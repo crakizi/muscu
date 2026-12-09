@@ -176,7 +176,7 @@ function progActivate(id) {
   const before = (progRec(progActiveId()) || {}).name;
   progWrite(doc => {
     const R = doc.progs[id]; if (!R || doc.active === id) { if (R) R.removed = false; return; }
-    progStash(doc); doc.templates = progClean(clone(R.sessions || {}), doc.banned || []); doc.only = true; doc.active = id; R.actAt = todayKey(); R.removed = false; delete doc.skips; /* « Passer » : seulement pour le programme où on l'a fait */
+    progStash(doc); doc.templates = progClean(clone(R.sessions || {}), doc.banned || []); if (R.src === "cat" && typeof painSwaps === "function") painSwaps(doc.templates, true); /* douleurs (09/12, § 4.7) */ doc.only = true; doc.active = id; R.actAt = todayKey(); R.removed = false; delete doc.skips; /* « Passer » : seulement pour le programme où on l'a fait */
   });
   const now = (progRec(id) || {}).name;
   if (before && before !== now) toast(`Remplace ${before} dans Séance · ta progression est gardée`);
@@ -373,7 +373,7 @@ function progFicheHTML(id) {
   return `<div class="row between"><button class="ghost amback" data-act="progBack" aria-label="Retour">‹</button><button class="ghost hlink" data-u="muscu" data-act="progEdit" data-v="${esc(id)}">Modifier</button></div>
     <h1 style="margin:2px 0 4px">${esc(R.name)}</h1><div class="sm mut">${esc(progMeta(R))}${wk ? ` · semaine ${wk}` : ""}</div>
     <div class="plist" style="margin-top:12px">${names.map(n => `<div class="prow-in pses"><span class="pic">▲</span><div class="grow"><div class="b sm">${esc(n)}</div><div class="xs mut">${(R.sessions[n].ex || []).length} exercices${progMuscles(R.sessions[n]) ? ` · ${esc(progMuscles(R.sessions[n]))}` : ""}</div></div></div>`).join("") || `<p class="sm mut" style="padding:12px">Aucune séance.</p>`}</div>
-    ${on ? `<div class="pon">✓ Programme actif</div>` : `<button class="pgo2" data-act="progAct" data-v="${esc(id)}">Rendre actif</button>
+    ${on ? `<div class="pon">✓ Programme actif</div>` : `${R.src === "cat" && typeof painCardHTML === "function" ? painCardHTML(painSwaps(clone(R.sessions || {}), false)) : ""}<button class="pgo2" data-act="progAct" data-v="${esc(id)}">Rendre actif</button>
       ${inList ? "" : `<button class="sec pgo3" data-act="progAdd" data-v="${esc(id)}">＋ Ajouter à mes programmes</button><p class="xs mut c">« Rendre actif » l'ajoute aussi automatiquement</p>`}
       <p class="xs mut c">Remplace ${esc((progRec(a) || {}).name || "ton programme")} dans Séance · ta progression est gardée</p>`}`;
 }

@@ -1,0 +1,251 @@
+# Remplacer (C6, C7), badge « conseillé », douleurs (4A, 4c, 2A, suivi, création de programme, Articulations sollicitées) — web.
+# Cahier docs/superpowers/specs/2026-12-09-remplacer-conseille-douleurs-design.md. Lancer depuis dev/ : python3 testremplacer.py
+# (compile d'abord : python3 build.py --local). Captures 390 × 844 dans dev/shots/remplacer/ (clair, et sombre pour quelques écrans).
+# La charge des articulations vient du catalogue (13e colonne de EX_FICHE) ; si une fiche ne l'a pas, le test la complète
+# des exercices utilisés (valeurs de tools/catalogue/s10_articulations.py).
+import asyncio, html, os, subprocess, sys, time
+from playwright.async_api import async_playwright
+D = os.path.dirname(os.path.abspath(__file__)); PORT = 8893; SH = os.path.join(D, "shots", "remplacer") + "/"
+os.makedirs(SH, exist_ok=True)
+RES = {"ok": 0, "bad": []}
+def check(name, cond, info=""):
+  print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:300]})" if info != "" else ""))
+  if cond: RES["ok"] += 1
+  else: RES["bad"].append(name)
+ART = """(() => { const A = { bench_press: "e3c2p1", dips: "e3c2p1", db_incline_press: "e2c2p1", incline_press_machine: "e2c2p1", chest_press: "e1c1",
+  pec_fly_machine: "e2c1", shoulder_press: "e3c2p1b1", lat_raise_cable: "e2", lat_raise_db: "e2", tri_oh_cable: "e2c3", hammer_rope: "c2p1",
+  tri_push_uni: "c2p1", tri_push_rope: "c2p1", bayesian_curl: "c2p1", squat: "b2a2g3k1", leg_press: "b1a2g2", hack_squat: "b1a1g3" };
+  const miss = []; Object.entries(A).forEach(([k, v]) => { const r = (window.EX_FICHE || {})[k]; if (r) { if (typeof r[12] !== "string") r[12] = v; } else miss.push(k); }); return miss; })()"""
+
+async def main():
+  srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+  try:
+    async with async_playwright() as p:
+      b = await p.chromium.launch(executable_path="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args=["--headless=new"])
+      pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); errs = []
+      pg.on("pageerror", lambda e: errs.append(str(e)))
+      ev = pg.evaluate
+      async def wait(ms=250): await pg.wait_for_timeout(ms)
+      async def shot(name, sheet=False):
+        el = await pg.query_selector(".sheet") if sheet else None
+        await (el.screenshot(path=SH + name) if el else pg.screenshot(path=SH + name))
+      async def boot():
+        await pg.goto(f"http://localhost:{PORT}/index.local.html"); await wait(500)
+        await ev("localStorage.clear()"); await pg.reload(); await wait(500)
+        await pg.add_script_tag(path=os.path.join(D, "demo_seed.js")); await ev("demoSeed()"); await pg.reload(); await wait(700)
+        return await ev(ART)
+      async def start(name):
+        await ev(f"Store.set('profile', Object.assign({{}}, Store.get('profile', {{}}), {{ level: 2 }}))")
+        await ev("S.tab = 'workout'; render()"); await wait(200)
+        await ev(f"ACT.startW({{ dataset: {{ v: {name!r} }} }})"); await wait(400)
+        return await ev("liveWorkout() && liveWorkout().ex.map(e => e.id)")
+
+      miss = await boot()
+      check("charge des articulations posée sur les fiches du test", not miss, miss)
+      # ---------- A. sans douleur : fiche → « Remplacer… » → C6 ----------
+      ids = await start("Bras"); check("séance Bras commencée", bool(ids) and ids[1] == "tri_oh_cable", ids)
+      await pg.click("[data-act=exInfo][data-i='1']"); await wait(500)
+      ft = await pg.inner_text(".sheet")
+      check("fiche (séance) : « ⇄ Remplacer… », plus de « Pas envie »", "Remplacer…" in ft and "Pas envie" not in ft)
+      check("fiche : « Ne plus me le proposer » et « Retirer de la séance » à part", "Ne plus me le proposer" in ft and "Retirer de la séance" in ft)
+      await pg.click(".sheet button[data-act=rpOpen][data-i='1']"); await wait(400)
+      st = await pg.inner_text(".sheet")
+      check("C6 : « Remplacer » + nom + Annuler", "Remplacer" in st and "Triceps" in st or "Extension" in st, st[:120])
+      check("C6 : Chercher, Matériel, Muscle, onglets", await pg.locator(".sheet [data-input=rpQ]").count() == 1 and await pg.locator(".sheet [data-input=rpEq]").count() == 1
+            and await pg.locator(".sheet [data-input=rpMus]").count() == 1 and "Suggestions" in st and "Récents" in st and "Tous" in st)
+      check("C6 : pas de « Juste aujourd'hui / Pour de bon »", "Juste aujourd" not in st and "Pour de bon" not in st)
+      nb = await pg.locator(".sheet .rpbadge").count(); rows = await pg.locator(".sheet [data-act=rpTake]").count()
+      badge = await pg.inner_text(".sheet .rpbadge") if nb else ""
+      check("C6 : des remplaçants, un seul « conseillé · raison »", rows >= 1 and nb == 1 and badge.startswith("conseillé"), (rows, badge))
+      check("C6 : le conseillé est le 1er de la liste", nb == 1 and await ev("!!document.querySelector('.sheet .rprow').querySelector('.rpbadge')"))
+      check("C6 : « J'ai mal à… » fermée par défaut", await pg.locator(".sheet .rphurt[aria-expanded=false]").count() == 1)
+      await shot("02_c6_suggestions.png")
+      await pg.click(".sheet [data-act=rpTab][data-v=all]"); await wait(300)
+      n_all = await pg.locator(".sheet [data-act=rpTake]").count(); check("C6 › Tous : beaucoup d'exercices (40 au plus)", 10 <= n_all <= 40, n_all)
+      await pg.fill(".sheet [data-input=rpQ]", "curl"); await wait(300)
+      names = await ev("[...document.querySelectorAll('.sheet .rprow .b')].map(e => e.textContent)")
+      check("C6 : la recherche filtre (curl ; un synonyme peut répondre)", names and sum("curl" in n.lower() for n in names[:5]) >= 3, names[:5])
+      check("C6 : la recherche ne propose pas un exercice de la séance", not any(n == "Curl Bayesian" for n in names), names[:8])
+      await pg.fill(".sheet [data-input=rpQ]", ""); await wait(200)
+      await pg.select_option(".sheet [data-input=rpEq]", "halteres"); await wait(300)
+      check("C6 : filtre Matériel (haltères)", await pg.locator(".sheet [data-act=rpTake]").count() >= 1)
+      await pg.select_option(".sheet [data-input=rpEq]", ""); await wait(200)
+      await pg.click(".sheet [data-act=rpTab][data-v=recent]"); await wait(300)
+      check("C6 › Récents : des exercices déjà faits ou le message", await pg.locator(".sheet [data-act=rpTake]").count() >= 1 or "Pas encore" in await pg.inner_text(".sheet"))
+      await pg.click(".sheet [data-act=rpTab][data-v=sug]"); await wait(300)
+      first = await ev("document.querySelector('.sheet [data-act=rpTake]').dataset.v")
+      await pg.click(".sheet [data-act=rpTake] >> nth=0"); await wait(400)
+      ex1 = await ev("liveWorkout().ex[1]")
+      check("Prendre (sans série) : l'exercice est remplacé, sans question", ex1["id"] == first and await pg.locator(".sheet").count() == 0, ex1)
+      check("Prendre ne masque rien", "tri_oh_cable" not in (await ev("[...banned()]")))
+      # avec une série notée : on demande, puis l'ancien passe terminé et le nouveau s'ajoute dessous
+      await ev("updW(o => { o.ex[0].sets = [{ w: 10, r: 12 }]; })"); await wait(150)
+      await ev("rpOpen(0)"); await wait(300)
+      await pg.click(".sheet [data-act=rpTake] >> nth=0"); await wait(300)
+      ct = await pg.inner_text(".sheet")
+      check("Prendre (1 série) : « Ta série de … reste notée. »", "reste notée" in ct, ct[:120])
+      await pg.click(".sheet [data-act=varGo]"); await wait(400)
+      e0, e1 = await ev("[liveWorkout().ex[0], liveWorkout().ex[1]]")
+      check("… l'ancien terminé, le nouveau juste dessous", e0.get("done") and e0.get("swapped") and e1.get("from") == e0["id"], (e0, e1))
+      # ---------- C7 « Ne plus me le proposer » ----------
+      k = await ev("liveWorkout().ex.findIndex(e => e.id === 'hammer_rope')")
+      await ev(f"ACT.hideAsk({{ dataset: {{ i: '{k}' }} }})"); await wait(300)
+      c7 = await pg.inner_text(".sheet")
+      check("C7 : titre « Ne plus te proposer « … » ? »", "Ne plus te proposer «" in c7 and "» ?" in c7, c7[:80])
+      check("C7 : le texte de la maquette", "Il sera retiré de tes séances à venir et n'apparaîtra plus dans les suggestions. Tes anciennes séries restent dans l'historique. Tu peux le remettre dans Profil › Exercices masqués." in c7)
+      check("C7 : « Ne plus le proposer » / « Annuler »", "Ne plus le proposer" in c7 and "Annuler" in c7)
+      await shot("04_c7.png")
+      await pg.click(".sheet [data-act=hideOk]"); await wait(400)
+      r = await ev("[[...banned()], liveWorkout().ex.map(e => e.id), program()['Bras'].ex]")
+      check("C7 : masqué, retiré de la séance et du programme", "hammer_rope" in r[0] and "hammer_rope" not in r[1] and "hammer_rope" not in r[2], r)
+      lines = await ev("(liveChanges() || { lines: [] }).lines.map(l => l.sym + ' ' + l.text)")
+      sub = await ev("program()['Bras'].ex.filter(id => !['lat_raise_cable','tri_oh_cable','hammer_rope','tri_push_uni','bayesian_curl','cable_crunch'].includes(id))")
+      subn = await ev(f"{sub!r}.map(id => getEx(id).name)"); hn = await ev("getEx('hammer_rope').name")
+      check("fin de séance : pas de « − » pour le remplaçant jamais fait", sub and not any(l.startswith("−") and any(n in l for n in subn) for l in lines), (lines, subn))
+      check("fin de séance : « − » pour l'exercice masqué", any(l.startswith("−") and hn in l for l in lines), lines)
+      await ev("S.tab = 'profile'; render()"); await wait(300)
+      check("Profil : « Exercices masqués »", "Exercices masqués" in await pg.inner_text("#app") and "Exercices écartés" not in await pg.inner_text("#app"))
+      check("Profil : « 🩹 Mes douleurs › »", "Mes douleurs" in await pg.inner_text("#app"))
+      await ev("Store.del(liveWorkout()._id)"); await wait(150)
+
+      # ---------- D. « J'ai mal à… » (4A) : accord, ajout, Annuler ----------
+      ids = await start("Pecs/Dos"); check("séance Pecs/Dos commencée", ids and ids[0] == "incline_press_machine", ids)
+      check("sans douleur : pas de ligne ⚠", await pg.locator(".rpline").count() == 0)
+      check("pas de douleur enregistrée sans accord", await ev("painAdd('epaule', 2, 'seance')") is None and await ev("pains().length") == 0)
+      await ev("rpOpen(0)"); await wait(300)
+      await pg.click(".sheet [data-act=rpHurt]"); await wait(250)
+      pills = await ev("[...document.querySelectorAll('.sheet [data-act=rpPain]')].map(b => b.textContent)")
+      check("4A : pastilles = zones chargées par l'exercice, puis « Autre… »", pills[:1] == ["Épaule"] and "Autre…" in await pg.inner_text(".sheet .rphurt"), pills)
+      await shot("05_4a_jai_mal.png")
+      await pg.click(".sheet [data-act=rpPain][data-v=epaule]"); await wait(250)
+      ask = await pg.inner_text(".sheet .rpask")
+      check("4A : l'accord la 1re fois (texte du cahier)", "On enregistre cette douleur dans ton compte pour adapter tes exercices. D'accord ?" in ask and "Pas un avis médical" in ask)
+      await shot("06_accord.png")
+      await pg.click(".sheet [data-act=rpAgree]"); await wait(350)
+      P = await ev("pains()")
+      check("4A : épaule ajoutée (moyenne, depuis la séance)", len(P) == 1 and P[0]["zone"] == "epaule" and P[0]["level"] == 2 and P[0]["source"] == "seance", P)
+      st = await pg.inner_text(".sheet")
+      check("4A : « Épaule ajoutée à Mes douleurs · Annuler »", "Épaule ajoutée à Mes douleurs" in st and "Annuler" in st, st[-120:])
+      check("C6 : bande « On tient compte de ton épaule · Modifier »", "On tient compte de ton épaule" in st and "Modifier" in st)
+      await pg.click(".sheet [data-act=rpUndo]"); await wait(250)
+      check("Annuler : la douleur est retirée", await ev("pains().length") == 0)
+      await pg.click(".sheet [data-act=rpHurt]"); await wait(200); await pg.click(".sheet [data-act=rpPain][data-v=epaule]"); await wait(300)
+      check("2e fois : pas de nouvel accord, ajout direct (2 touches)", await ev("pains().length") == 1 and await pg.locator(".sheet .rpask").count() == 0)
+
+      # ---------- E. avec l'épaule (moyenne) : classement, section ⚠, ligne ⚠ ----------
+      sug = await ev("replaceView(0)")
+      conseil = [r for r in sug["sug"] if r["why"] is not None]
+      check("conseillé : jamais un exercice qui charge l'épaule", conseil and not conseil[0]["risk"], conseil)
+      check("conseillé : raison « doux pour l'épaule » (machine)", conseil and conseil[0]["why"] == "doux pour l'épaule", conseil)
+      check("section ⚠ « Peuvent charger ton épaule »", sug["riskTitle"] == "Peuvent charger ton épaule" and len(sug["risky"]) >= 1, (sug["riskTitle"], [r["id"] for r in sug["risky"]]))
+      st = await pg.inner_text(".sheet")
+      check("C6 : titre de la section ⚠ en majuscules", "PEUVENT CHARGER TON ÉPAULE" in st)
+      check("C6 : jamais « dangereux »", "dangereu" not in st.lower())
+      await shot("03_c6_douleur.png")
+      bad = []
+      for lvl in (1, 2, 3):
+        for inten in (1, 2, 3):
+          await ev(f"Store.set('profile', Object.assign({{}}, Store.get('profile', {{}}), {{ level: {lvl} }})); painSet('epaule', {inten})")
+          for src in ("incline_press_machine", "chest_press", "db_incline_press", "pec_fly_machine", "dips"):
+            best = await ev(f"(rankFor({src!r}, []).best || {{}}).id || null")
+            if best == "bench_press": bad.append((lvl, inten, src))
+          v = await ev("replaceView(0)")
+          if any(r["id"] == "bench_press" and r["why"] is not None for r in v["sug"]): bad.append((lvl, inten, "C6"))
+      check("§ 3 : avec l'épaule, développé couché barre jamais conseillé (3 niveaux × 3 intensités)", not bad, bad)
+      await ev("Store.set('profile', Object.assign({}, Store.get('profile', {}), { level: 2 })); painSet('epaule', 2)")
+      await ev("closeSheet(); render()"); await wait(300)
+      rl = await pg.locator(".rpline").count(); rtxt = await pg.inner_text(".rpline >> nth=0") if rl else ""
+      check("4c : « ⚠ Peut charger ton épaule · Remplacer › » sous l'exercice", rl >= 1 and "Peut charger ton épaule" in rtxt and "Remplacer" in rtxt, rtxt)
+      await ev("window.scrollTo(0, 0)"); await shot("07_4c_ligne.png")
+      await pg.click(".rpline >> nth=0"); await wait(300)
+      check("4c : la ligne ouvre Remplacer", await pg.locator(".sheet .rp").count() == 1)
+      await ev("closeSheet()"); await wait(150)
+      check("4c : le programme n'est pas réécrit tout seul", "incline_press_machine" in await ev("program()['Pecs/Dos'].ex"))
+      # fiche › Bien le faire : Articulations sollicitées
+      h = html.unescape(await ev("exInstrHTML('bench_press', 0, false).rest"))
+      check("fiche : « Articulations sollicitées » (épaule, coude, poignet)", "Articulations sollicitées" in h and all(z in h for z in ("Épaule", "Coude", "Poignet")))
+      check("fiche : cadre ambre « Tu as une douleur à l'épaule : … est plus doux »", "Tu as une douleur à l'épaule" in h and "est plus doux" in h, h[h.find("Articulations"):][:700])
+      h2 = await ev("exInstrHTML('leg_press', 0, false).rest")
+      check("fiche : pas de cadre si la douleur n'est pas chargée", "Articulations sollicitées" in h2 and "Tu as une douleur" not in h2)
+      await ev("S.exTab = 'ex'; ACT.ficheOpen ? ACT.ficheOpen({ dataset: { v: 'bench_press' } }) : 0"); await wait(700)
+      if await pg.locator(".sheet .artlist").count():
+        await ev("document.querySelector('.sheet .artlist').scrollIntoView({ block: 'center' })"); await wait(200); await shot("09_fiche_articulations.png")
+      await ev("closeSheet()"); await ev("Store.del(liveWorkout()._id)"); await wait(150)
+
+      # ---------- F. Profil › Mes douleurs (2A) ----------
+      await ev("S.tab = 'profile'; render()"); await wait(250)
+      pt = await pg.inner_text("#app"); check("Profil : « Mes douleurs · 1 en cours »", "Mes douleurs" in pt and "1 en cours" in pt)
+      await pg.click("[data-act=tab][data-v=douleurs]"); await wait(300)
+      dt = await pg.inner_text("#app")
+      check("Mes douleurs : la ligne « Épaule » et « moyenne · depuis le … »", "Épaule" in dt and "moyenne · depuis " in dt, dt[:200])
+      check("Mes douleurs : pied « 🔒 Donnée de santé … Pas un avis médical. »", "Donnée de santé : seulement avec ton accord, dans ton compte. Pas un avis médical." in dt)
+      await pg.click("[data-act=pnInfo]"); await wait(200)
+      check("ⓘ : « Ce que ça change » en 3 points", "Ce que ça change" in await pg.inner_text("#app") and await pg.locator(".pnbubble li").count() == 3)
+      await shot("08_mes_douleurs.png"); await pg.click("[data-act=pnInfo]"); await wait(150)
+      await pg.click("[data-act=pnMore][data-v=epaule]"); await wait(300)
+      mt = await pg.inner_text(".sheet")
+      check("⋯ : « On évite » / « On privilégie », Modifier, Je n'ai plus mal", "On évite" in mt and "Modifier (intensité)" in mt and "Je n'ai plus mal" in mt, mt[:200])
+      await shot("08b_douleur_menu.png", sheet=True)
+      await pg.click(".sheet [data-act=pnEdit]"); await wait(200); await pg.click(".sheet [data-act=pnLvlSet][data-l='3']"); await wait(250)
+      check("Modifier : intensité forte", await ev("pains()[0].level") == 3)
+      await pg.click(".sheet [data-act=pnGone]"); await wait(300)
+      check("Je n'ai plus mal : retirée, sans historique", await ev("pains().length") == 0 and await ev("JSON.stringify(Store.get('pains', {})).includes('epaule')") is False)
+      check("vide : « Aucune douleur » + « ＋ Ajouter une douleur »", "Aucune douleur" in await pg.inner_text("#app") and "Ajouter une douleur" in await pg.inner_text("#app"))
+      await shot("08c_mes_douleurs_vide.png")
+      await pg.click(".card [data-act=pnAdd]"); await wait(250)
+      at = await pg.inner_text("#app")
+      check("＋ : zones et « C'est comment ? » (Légère, Moyenne, Forte)", all(t in at for t in ("Où ?", "C'est comment ?", "Légère", "Moyenne", "Forte")))
+      await pg.click("[data-act=pnZone][data-v=genou]"); await wait(150); await pg.click("[data-act=pnLvl][data-v='1']"); await wait(150)
+      await shot("08d_ajouter.png")
+      await pg.click("[data-act=pnSave]"); await wait(250)
+      P = await ev("pains()"); check("＋ : genou légère enregistrée depuis le profil", len(P) == 1 and P[0]["zone"] == "genou" and P[0]["level"] == 1 and P[0]["source"] == "profil", P)
+      check("données de santé : dans le document « pains » du compte seulement", await ev("Object.keys(localStorage).filter(k => localStorage.getItem(k).includes('genou')).length") >= 1
+            and await ev("JSON.stringify(Store.get('profile', {})).includes('genou')") is False)
+
+      # ---------- G. le suivi « ça va mieux ? » (14 jours) ----------
+      await ev("(() => { const d = clone(Store.get('pains', {})); const old = new Date(Date.now() - 15 * 864e5).toISOString().slice(0, 10); d.list = [{ zone: 'epaule', level: 2, since: old, source: 'profil' }]; Store.set('pains', d); })()")
+      await ev("S.tab = 'workout'; render()"); await wait(300)
+      ft = await pg.inner_text("#app")
+      check("suivi : « 🩹 Ton épaule, ça va mieux ? · déclarée il y a 2 semaines »", "Ton épaule, ça va mieux ?" in ft and "il y a 2 semaines" in ft, ft[:200])
+      await ev("window.scrollTo(0, 0)"); await shot("10_suivi.png")
+      await pg.click(".pnfollow [data-act=pnLater] >> nth=-1"); await wait(250)
+      check("« Encore un peu » : redemandé dans 14 jours", await pg.locator(".pnfollow").count() == 0 and await ev("pains()[0].lastAsk") == await ev("todayKey()"))
+      await ev("(() => { const d = clone(Store.get('pains', {})); d.list[0].lastAsk = new Date(Date.now() - 15 * 864e5).toISOString().slice(0, 10); Store.set('pains', d); render(); })()"); await wait(250)
+      await pg.click(".pnfollow [data-act=pnGone]"); await wait(250)
+      check("« Je n'ai plus mal » : retirée", await ev("pains().length") == 0 and await pg.locator(".pnfollow").count() == 0)
+
+      # ---------- H. création d'un programme (3) ----------
+      await ev("painAdd('epaule', 2, 'profil')")
+      await ev("ACT.genOpen()"); await wait(250); await pg.click(".sheet [data-act=genGo]"); await wait(500)
+      gt = await pg.inner_text(".sheet")
+      check("générateur : « 🩹 On tient compte de : épaule (moyenne) · Modifier »", "On tient compte de : épaule (moyenne)" in gt and "Modifier" in gt, gt[:300])
+      gids = await ev("S.gen.days.flatMap(d => d.ex.map(e => e.id))")
+      check("générateur : ni développé couché barre ni dips", "bench_press" not in gids and "dips" not in gids, gids)
+      swaps = await ev("S.gen.pain")
+      check("générateur : les échanges sont notés (3 au plus affichés, puis « +N »)", isinstance(swaps, list) and (len(swaps) <= 3 or "+" in gt), swaps)
+      if await pg.locator(".sheet .pncard").count():
+        await ev("document.querySelector('.sheet .pncard').scrollIntoView({ block: 'center' })"); await wait(150); await shot("11_generateur.png")
+      await ev("closeSheet()"); await wait(150)
+      cat = await ev("PROG_CAT.find(c => JSON.stringify(c.sessions).includes('bench_press')).id")
+      fh = await ev(f"progFicheHTML('cat:{cat}')")
+      check("programme du catalogue : la carte avant « Rendre actif »", "On tient compte de : épaule (moyenne)" in fh and fh.index("pncard") < fh.index("Rendre actif"))
+      sw = await ev("painSwaps({ A: { ex: ['bench_press', 'lat_pulldown_pron'] } }, false)")
+      check("échange : développé couché barre → un exercice sans risque", len(sw) == 1 and sw[0]["from"] == "bench_press" and await ev(f"!exRisk({sw[0]['to']!r})"), sw)
+      await ev(f"progActivate('cat:{cat}')"); await wait(300)
+      tids = await ev("Object.values(program()).flatMap(t => t.ex)")
+      check("Rendre actif : le développé couché barre est échangé dans le programme", "bench_press" not in tids, tids)
+      await ev("S.tab = 'progs'; render()"); await wait(250)
+      await ev("painRemove('epaule')")
+      check("sans douleur : pas de carte", "On tient compte" not in await ev(f"progFicheHTML('cat:{cat}')"))
+
+      # ---------- I. sombre (2 écrans) ----------
+      await ev("painAgree(); painAdd('epaule', 2, 'profil')")
+      await ev("localStorage.setItem('muscu_theme', 'sombre'); applyTheme(); render()"); await wait(200)
+      await start("Pecs/Dos"); await ev("rpOpen(0)"); await wait(350); await shot("03_c6_douleur_sombre.png")
+      await ev("closeSheet(); S.tab = 'douleurs'; render()"); await wait(250); await shot("08_mes_douleurs_sombre.png")
+      check("0 erreur JavaScript", not errs, errs[:3])
+    await b.close()
+  finally: srv.terminate()
+  print(f"\nOK {RES['ok']}/{RES['ok'] + len(RES['bad'])}  ÉCHECS : {RES['bad']}")
+  sys.exit(1 if RES["bad"] else 0)
+asyncio.run(main())

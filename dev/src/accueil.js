@@ -219,7 +219,7 @@ function homeFinish() {
 // Le choix ne change QUE l'Accueil : les cartes de l'autre partie s'y cachent et reviennent avec « Les deux ». La barre du bas
 // garde ses 5 onglets, aucune donnée n'est cachée ni supprimée ailleurs. profile().appMode = "both" | "nutri" | "muscu"
 // (absent ou inconnu = "both", donc rien ne change pour un compte existant). Les autres domaines peuvent le lire
-// (typeof appMode === "function") ; le futur questionnaire du début le remplira.
+// (typeof appMode === "function") ; le futur questionnaire du début le remplira (ses questions : docs/feuille-de-route.md).
 const APP_MODES = [["nutri", "🥗 Nutrition"], ["both", "Les deux"], ["muscu", "🏋️ Muscu"]];
 function appMode() { const m = profile().appMode; return m === "nutri" || m === "muscu" ? m : "both"; }
 // Profil (ui.js, viewProfile, juste après l'en-tête) : 3 pastilles comme « Objectif », enregistré au toucher (action setAppMode)

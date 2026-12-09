@@ -36,6 +36,9 @@ export default function RootLayout() {
         <Stack.Screen name="exercice-perso" options={{ presentation: 'modal', headerShown: false }} />
         {/* « Records du jour » après « Terminer » (06/12) : avant → après, 🥇 / 🥈 */}
         <Stack.Screen name="records-jour" options={{ presentation: 'modal', headerShown: false }} />
+        {/* « Remplacer » (C6, 09/12) : feuille du bas, comme la fiche ; « Ne plus me le proposer » (C7) : feuille à la hauteur de son contenu */}
+        <Stack.Screen name="remplacer" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: [0.62, 1], sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
+        <Stack.Screen name="masquer" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
       </Stack>
     </GestureHandlerRootView>
   );

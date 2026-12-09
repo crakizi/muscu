@@ -83,7 +83,7 @@ function hideSheet(i) {
 
 // ---------- 4c · la ligne ⚠ sous le nom d'un exercice de la séance ----------
 function riskLineHTML(exId, i) { const z = exRisk(exId); if (!z) return "";
-  return `<button class="rpline xs" data-act="rpOpen" data-i="${i}">⚠ Peut charger ${esc(painZone(z).ton)} · <b>Remplacer ›</b></button>`; }
+  return `<button class="rpline xs" data-act="rpOpen" data-i="${i}" aria-label="Peut charger ${esc(painZone(z).ton)}. Remplacer"><span>⚠ Peut charger ${esc(painZone(z).ton)}</span><b>Remplacer ›</b></button>`; }
 
 // ---------- 2A · Profil › Mes douleurs ----------
 // S.pn = { info (bulle ⓘ), more (zone dont la feuille ⋯ est ouverte), add (bloc « ＋ »), ask (zone en attente d'accord) }
@@ -167,3 +167,20 @@ document.addEventListener("change", ev => { const el = ev.target, k = el && el.d
 (function () { const vp0 = viewProfile; viewProfile = function () { const n = pains().length;
   return vp0.apply(this, arguments).replace('<div class="card"><h2>Séance</h2>', `<div class="card"><h2>Séance</h2><button class="sec pnentry" style="width:100%;margin-bottom:10px" data-act="tab" data-v="douleurs">🩹 Mes douleurs${n ? ` <span class="xs mut">· ${n} en cours</span>` : ""} ›</button>`)
     .replace("Exercices écartés (« Ne plus jamais me proposer ») :", "Exercices masqués (« Ne plus me le proposer ») :"); }; })();
+
+// ---------- fiche › Bien le faire : « Articulations sollicitées » (cahier § 4.9, bonus) ----------
+// une ligne par zone chargée (barre de 1 à 3) ; avec une douleur sur l'une d'elles, un cadre ambre et le remplaçant conseillé
+// (en séance : « Voir les remplaçants › » ouvre Remplacer ; hors séance : sa fiche). Estimation pour trier, pas un avis médical.
+const ART_WORD = { 1: "un peu", 2: "moyennement", 3: "beaucoup" };
+const painAuLe = z => { const le = painZone(z).le; return le.indexOf("le ") === 0 ? "au " + le.slice(3) : "à " + le; };
+function artBlockHTML(exId, i, live) {
+  const a = artOf(exId), zones = Object.keys(a).filter(z => a[z] > 0); if (!zones.length) return "";
+  const order = PAIN_ZONES.map(z => z.k), Z = zones.sort((x, y) => order.indexOf(x) - order.indexOf(y)); // artOf : { epaule: 3, coude: 2… }
+  const hurt = riskZones(a, pains())[0] || null;
+  let warn = "";
+  if (hurt) { const w = live ? liveWorkout() : null, b = rankFor(exId, w ? w.ex.map(e => e.id) : []).best;
+    const go = live ? `<button class="linkbtn" data-act="rpOpen" data-i="${i}">Voir les remplaçants ›</button>` : b ? `<button class="linkbtn" data-act="ficheOpen" data-v="${esc(b.id)}">Voir sa fiche ›</button>` : "";
+    warn = `<div class="artwarn sm">Tu as une douleur ${esc(painAuLe(hurt))} : ${b ? `<b>${esc(getEx(b.id).name)}</b> est plus doux.` : "cet exercice peut la charger."} ${go}</div>`; }
+  return `<h4 class="exh">Articulations sollicitées</h4><div class="artlist">${Z.map(z => { const n = a[z];
+    return `<div class="artrow${z === hurt ? " hurt" : ""}"><span class="sm">${esc(painCap(painZone(z).one))}</span><span class="artbar" aria-label="${ART_WORD[n]}">${[1, 2, 3].map(k => `<i${k <= n ? ' class="on"' : ""}></i>`).join("")}</span><span class="xs mut">${ART_WORD[n]}</span></div>`; }).join("")}</div>${warn}`;
+}

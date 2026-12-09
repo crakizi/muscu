@@ -48,6 +48,8 @@ ART_FAM = {
   'step_aero': 'g1k1', 'hiit_divers': 'p1g1k1',
   # cou, échauffement, étirements : rien de chargé
   'cou': 'n2', 'echauffement': '', 'etirement': '',
+  # postures de yoga (catalogue du 09/12 soir) : appui sur les mains (chien tête en bas / en haut), jambes fléchies (guerriers, chaise) : un peu
+  'yoga': 'e1p1g1',
 }
 
 # développés et dips : le matériel change la charge de l'épaule (haltères, machines, poulie : trajet plus libre ou guidé)

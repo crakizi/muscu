@@ -92,7 +92,13 @@ function riskMap(ids) { const P = pains(); if (!P.length) return {}; const out =
 // « Prendre » : variante créée au besoin, puis la règle du 29/11 (takeAlt : avec des séries, l'ancien passe terminé et le nouveau s'ajoute dessous)
 function replaceTake(i, id) { const real = realExId(id); return real ? takeAlt(i, real, false) : null; }
 // C7 « Ne plus me le proposer » : masqué (Profil › Exercices masqués) et retiré de la séance (ses séries restent, terminé)
-function hideLive(i) { const w = liveWorkout(), e = w && w.ex[i]; if (!e) return null; return dropEx(i, true); }
+// banEx met un remplaçant à sa place dans les programmes, celui de la séance en cours compris : on le note (w.subs) pour que la
+// question de fin de séance compare au programme du début (« − Développé couché », pas « − <le remplaçant> » jamais fait)
+function hideLive(i) { const w = liveWorkout(), e = w && w.ex[i]; if (!e) return null;
+  const before = (program()[w.name] || {}).ex || [], old = e.id, r = dropEx(i, true), after = (program()[w.name] || {}).ex || [];
+  const subs = after.filter(id => !before.includes(id));
+  if (subs.length) updW(o => { o.subs = Object.assign({}, o.subs || {}); subs.forEach(id => { o.subs[id] = old; }); });
+  return r; }
 // « On évite / On privilégie » pour une douleur (Mes douleurs › ⋯) : exercices de tes programmes et des 30 derniers jours qui
 // chargent la zone au-dessus du seuil, et leur remplaçant conseillé ; 3 au plus chacun
 function painAvoidPrefer(zone) {
@@ -102,4 +108,33 @@ function painAvoidPrefer(zone) {
   const avoid = [...ids].filter(id => !customEx()[id]?.deleted && riskZones(artOf(id), [p]).length), prefer = [];
   avoid.forEach(id => { const b = rankFor(id, []).best; if (b && !prefer.includes(b.id) && !avoid.includes(b.id)) prefer.push(b.id); });
   return { avoid: avoid.slice(0, 3).map(id => getEx(id).name), prefer: prefer.slice(0, 3).map(id => getEx(id).name) };
+}
+
+// ---------- § 4.7 création d'un programme : « On tient compte de : épaule (moyenne) » ----------
+// chaque exercice qui peut charger une douleur prend son remplaçant conseillé (critères du § 3 : le 1er sans risque de la salle) ;
+// sans remplaçant sans risque, il reste (la séance le signale par la ligne ⚠). Séances { nom: { ex: [...] } } ;
+// apply = les modifie (ses réglages suivent le remplaçant, comme progClean). Renvoie [{ from, to }].
+function painSwaps(sessions, apply) {
+  const out = []; if (!pains().length) return out;
+  Object.keys(sessions || {}).forEach(n => { const t = sessions[n]; if (!t || !Array.isArray(t.ex)) return;
+    t.ex.slice().forEach(id => { if (!exRisk(id)) return; const b = rankFor(id, t.ex).best; if (!b || t.ex.includes(b.id)) return;
+      const to = apply ? realExId(b.id) : b.id; if (!to) return; out.push({ from: id, to });
+      if (apply) { t.ex[t.ex.indexOf(id)] = to; if (typeof tplCarry === "function") tplCarry(t, id, to); } }); });
+  return out;
+}
+// le générateur (jours { name, ex: [{ id, sets }] }) : mêmes échanges, notés dans gen.pain pour la carte
+function genPainFix(gen) {
+  const out = []; if (!gen || !pains().length) return out;
+  gen.days.forEach(d => { const ids = d.ex.map(e => e.id);
+    d.ex.forEach(e => { if (!exRisk(e.id)) return; const b = rankFor(e.id, ids).best; if (!b || ids.includes(b.id)) return;
+      out.push({ from: e.id, to: b.id }); ids.push(b.id); e.id = b.id; }); });
+  gen.pain = out; return out;
+}
+// la carte ambre (une seule) : les douleurs, puis 3 échanges au plus et « +N » ; « Modifier » → Profil › Mes douleurs
+function painCardHTML(swaps) {
+  const P = pains().filter(p => p.zone !== "autre"); if (!P.length) return "";
+  const seen = new Set(), L = (swaps || []).filter(s => { const k = s.from + ">" + s.to; if (seen.has(k)) return false; seen.add(k); return true; });
+  return `<div class="card pncard"><div class="row between" style="gap:8px;align-items:flex-start"><div class="sm b">🩹 On tient compte de : ${P.map(p => esc(painZone(p.zone).one + " (" + PAIN_LEVELS[p.level] + ")")).join(", ")}</div><button class="linkbtn sm" data-act="painsOpen">Modifier</button></div>
+    ${L.length ? `<div class="xs pnswaps">${L.slice(0, 3).map(s => `<div>${esc(getEx(s.from).name)} → <b>${esc(getEx(s.to).name)}</b></div>`).join("")}${L.length > 3 ? `<div class="mut">+${L.length - 3}</div>` : ""}</div>`
+      : `<div class="xs mut" style="margin-top:4px">Aucun exercice à changer.</div>`}</div>`;
 }

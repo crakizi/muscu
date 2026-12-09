@@ -37,6 +37,7 @@ export type LiveEx = {
   // autre variante faite la dernière fois, meilleures séries d'avant (records : tous les temps / 12 derniers mois)
   prev?: { date: number; sets: LSet[] } | null; planK?: string[] | null; planN?: number; pend?: Pend[] | null; eq?: string | null;
   sib?: Sib | null; best?: { all: Bests | null; year: Bests | null } | null;
+  risk?: string | null; // 4c (09/12) : « ton épaule » si l'exercice peut charger une zone douloureuse déclarée
 };
 export type BarKind = 'barre' | 'ez' | 'smith';
 export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: string; desc: string; id: string | null; img: string | null; current: boolean };
@@ -44,14 +45,20 @@ export type Preview = { name: string; ex: { id: string; name: string; img: strin
 export type ExAt = number | string; // place dans la séance en cours, ou identifiant de l'exercice (hors séance)
 export type ExSheet = { i: number; live: boolean; id: string; name: string; desc: string; sets: number; cible: string[]; aussi: string[]; prim: string[]; sec: string[]; focus: string[];
   pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string>; rest: number; rr: [number, number];
-  custom?: boolean; note?: string; likeName?: string; mt?: Mt; primN?: string[]; secN?: string[]; eqx?: string | null; fiche?: ExFiche | null };
+  custom?: boolean; note?: string; likeName?: string; mt?: Mt; primN?: string[]; secN?: string[]; eqx?: string | null; fiche?: ExFiche | null; art?: ExArt | null };
 // fiche du catalogue (onglet Instructions, maquette B du 09/12) : absente pour un exercice perso ou une ancienne version de l'app web
 export type ExRef = { id: string; name: string; short: string; sub: string; img: string | null };
 export type ExFiche = { desc: string; tips: string[]; errs: string[]; syn: string[]; alts: ExRef[]; vars: ExRef[] };
+// « Articulations sollicitées » (09/12) : hurt = « à l'épaule » si une douleur déclarée est chargée ; best = remplaçant conseillé plus doux
+export type ExArt = { rows: { zone: string; name: string; n: number; hurt: boolean }[]; hurt: string | null; best: { id: string; name: string } | null };
 // formulaire d'un exercice perso (créer / modifier)
 export type CustomForm = { id?: string; name: string; like: string | null; likeName?: string; eq: string; prim: string[]; sec: string[]; mt: string; note: string };
 export type ProgInfo = { id: string; name: string; days: number; week: number | null; deload: boolean; next: { name: string; ex: number; min: number | null; rest: number | null } | null; sessions: { name: string; n: number }[] };
-export type SeanceVM = { programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean }; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
+// Remplacer (C6, 09/12) : une ligne (why : raison du conseil, « » = conseillé sans raison, null = pas conseillé ; risk : « ton épaule »)
+export type Alt = { id: string; name: string; img: string | null; line: string; why: string | null; risk: string | null };
+export type Replace = { i: number; id: string; name: string; img: string | null; sets: number; agreed: boolean; old?: boolean; inW?: string[];
+  pains: { zone: string; one: string; ton: string; level: number }[]; hurt: { zone: string; pill: string }[]; sug: Alt[]; risky: Alt[]; riskTitle: string };
+export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean }; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
     durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
@@ -274,6 +281,9 @@ export const INJECT = `(function(){
       // bloc 2, livraison C : séance fermée toute seule (5 h sans série), avec « Annuler »
       var ac = typeof autoClosedW === 'function' ? autoClosedW() : null;
       out.autoClosed = ac ? { id: ac._id, name: ac.name, min: Math.round(wDurMs(ac) / 60000), h: autoCloseH() } : null;
+      // suivi des douleurs (09/12) : « Ton épaule, ça va mieux ? » 14 jours après (douleurs.js)
+      var fu = typeof painFollowUp === 'function' ? painFollowUp() : null;
+      out.follow = fu ? { zone: fu.zone, title: (fu.zone === 'autre' ? 'Ta douleur' : painCap(painZone(fu.zone).ton)) + ', ça va mieux ?', ago: painAgoTxt(fu) } : null;
       if (!lw) return out;
       // « Dernière fois » : n'importe quelle séance (défaut) ou même routine (Profil → Séance). Calculé ici pour marcher
       // aussi avec une app web pas encore mise à jour (mêmes règles que core.js : exerciseHistory, lastNote, exDraft).
@@ -321,7 +331,9 @@ export const INJECT = `(function(){
           hint: typeof progSetHint === 'function' ? progSetHint(lw, e.id, ws.length) : '', rirOff: typeof progRirOff === 'function' ? !!progRirOff() : false,
           dropped: !!e.dropped, swapped: !!e.swapped, ss: e.ss || null, ssRest: typeof sxRestAfter === 'function' ? sxRestAfter(lw.ex, i) : true,
           ssNext: (function(){ var k = typeof sxNextInGroup === 'function' ? sxNextInGroup(lw.ex, i) : null; return k != null ? getEx(lw.ex[k].id).name : null; })(),
-          prev: pf, planK: planKOf(lw, e), planN: pn || 0, pend: Array.isArray(e.pend) ? e.pend : null, eq: eqOf(e.id), sib: pf ? null : sibOf(all, e.id, lw._id), best: best };
+          prev: pf, planK: planKOf(lw, e), planN: pn || 0, pend: Array.isArray(e.pend) ? e.pend : null, eq: eqOf(e.id), sib: pf ? null : sibOf(all, e.id, lw._id), best: best,
+          // 4c (09/12) : « ⚠ Peut charger ton épaule » si une douleur est déclarée et que l'exercice dépasse le seuil (douleurs.js)
+          risk: typeof exRisk === 'function' ? (function(z){ return z ? painZone(z).ton : null; })(exRisk(e.id)) : null };
       }) };
       return out;
     },
@@ -357,6 +369,27 @@ export const INJECT = `(function(){
         return { name: x.name, sets: (w.ex[i].sets || []).length, alts: refuseAlts(i).map(function(id){ var y = getEx(id);
           return { id: id, name: y.name, focus: (y.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), img: thumb(id) }; }) }; },
       takeAlt: function(i, id, ban){ return takeAlt(i, id, !!ban); },
+      // Remplacer (C6, 09/12) : classement « conseillé » avec sa raison, section ⚠, « J'ai mal à… » (conseil.js, douleurs.js) ;
+      // avec une app web publiée plus ancienne : l'ancien classement (« Pas envie »), sans raison ni douleur
+      replace: function(i){ var v = typeof replaceView === 'function' ? replaceView(i) : null, w = liveWorkout();
+        if (v) { v.img = thumb(v.id); v.inW = w.ex.map(function(e){ return e.id; }); v.sug.concat(v.risky).forEach(function(r){ r.img = thumb(r.id); }); return v; }
+        if (!w || !w.ex[i]) return null; var x = getEx(w.ex[i].id);
+        return { i: i, id: w.ex[i].id, name: x.name, img: thumb(w.ex[i].id), sets: (w.ex[i].sets || []).length, agreed: false, pains: [], hurt: [], old: true,
+          inW: w.ex.map(function(e){ return e.id; }), sug: refuseAlts(i).map(function(id, k){ return { id: id, name: getEx(id).name, img: thumb(id), line: '', why: k === 0 ? '' : null, risk: null }; }), risky: [], riskTitle: '' }; },
+      // Récents / Tous : ligne grise des exercices déjà faits et exercices à risque (seulement s'il y a des douleurs)
+      replaceRows: function(i, ids){ var w = liveWorkout(), e = w && w.ex[i], out = {};
+        var last = e && typeof altLast === 'function' ? altLast(e.id) : null, from = e && typeof eqKeyOf === 'function' ? { top: last && last.top, eq: eqKeyOf(e.id) } : null;
+        var rk = typeof riskMap === 'function' ? riskMap(ids) : {};
+        (ids || []).forEach(function(id){ out[id] = { line: typeof altLine === 'function' ? altLine(id, from) : '', risk: rk[id] ? painZone(rk[id]).ton : null }; }); return out; },
+      replaceTake: function(i, id){ return typeof replaceTake === 'function' ? replaceTake(i, id) : takeAlt(i, id, false); },
+      // C7 « Ne plus me le proposer » : masqué et retiré de la séance (ses séries restent, terminé)
+      hideLive: function(i){ return typeof hideLive === 'function' ? hideLive(i) : dropEx(i, true); },
+      painAgree: function(){ return typeof painAgree === 'function' ? painAgree() : false; },
+      painAdd: function(zone, level, source){ return typeof painAdd === 'function' ? painAdd(zone, level || 2, source || 'seance') : null; },
+      painRemove: function(zone){ return typeof painRemove === 'function' ? painRemove(zone) : null; },
+      painLater: function(zone){ return typeof painAskLater === 'function' ? painAskLater(zone) : null; },
+      // Profil › Mes douleurs (page web) : « Modifier », « Autre… »
+      painsPage: function(add){ S.pn = add ? { add: true, zone: null, level: 2 } : {}; S.sheet = null; S.tab = typeof viewDouleurs === 'function' ? 'douleurs' : 'profile'; render(); return true; },
       dropEx: function(i, ban){ return dropEx(i, !!ban); },
       // « Modifier la séance » (livraison 4) : nouvel ordre complet, « − » confirmé
       order: function(order){ return setLiveOrder(order); },
@@ -426,7 +459,13 @@ export const INJECT = `(function(){
           // maquette B (09/12) : textes de la fiche du catalogue, vignettes en adresse ; null sans fiche (exercice perso…)
           fiche: (function(){ var f = typeof exInstrInfo === 'function' ? exInstrInfo(e.id) : null; if (!f) return null;
             var m = function(r){ return { id: r.id, name: r.name, short: r.short || r.name, sub: r.sub || '', img: r.img ? exImg(r.img, 0) : null }; };
-            return { desc: f.desc, tips: f.tips, errs: f.errs, syn: f.syn, vars: f.vars.map(m), alts: f.alts.map(m) }; })() }; },
+            return { desc: f.desc, tips: f.tips, errs: f.errs, syn: f.syn, vars: f.vars.map(m), alts: f.alts.map(m) }; })(),
+          // « Articulations sollicitées » (09/12, cahier § 4.9) : zones chargées 1 à 3, douleur touchée et remplaçant conseillé plus doux
+          art: (function(){ if (typeof artOf !== 'function' || typeof PAIN_ZONES === 'undefined') return null; var a = artOf(e.id), P = pains();
+            var rows = PAIN_ZONES.filter(function(z){ return a[z.k] > 0; }).map(function(z){ return { zone: z.k, name: painCap(z.one), n: a[z.k] }; }); if (!rows.length) return null;
+            var hz = riskZones(a, P)[0] || null, ids = typeof at === 'number' && w ? w.ex.map(function(q){ return q.id; }) : [], b = hz ? rankFor(e.id, ids).best : null;
+            var le = hz ? painZone(hz).le : ''; rows.forEach(function(r){ r.hurt = r.zone === hz; });
+            return { rows: rows, hurt: hz ? (le.indexOf('le ') === 0 ? 'au ' + le.slice(3) : 'à ' + le) : null, best: b ? { id: b.id, name: getEx(b.id).name } : null }; })() }; },
       setRest: function(at, sec){ var e = exAt(at); return e ? setRest(e.id, sec) : null; },
       setRange: function(at, lo, hi){ var e = exAt(at); return e ? setRange(e.id, lo, hi) : null; },
       // onglet « Historique » de la fiche : séances passées de cet exercice (séries de travail), plus récente d'abord ;

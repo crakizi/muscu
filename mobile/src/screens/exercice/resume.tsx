@@ -23,7 +23,7 @@ const EQ_ORDER: Variant['eq'][] = ['libre', 'machine', 'poulie'];
 //    hors séance (fiche ouverte depuis l'aperçu) le même bloc s'appelle « Réglages » et les variantes sont seulement affichées ;
 // 2. « La dernière fois » : les séries de la dernière fois en une ligne (sans l'échauffement) + la charge conseillée du jour ;
 // 3. les muscles (principal / secondaires) et le mannequin animé ;
-// 4. en bas : « Pas envie », « Lier en superset », et pour un exercice perso « Modifier l'exercice » / « Supprimer » (rouge = supprimer).
+// 4. en bas : « Remplacer… » (C6, 09/12 : remplace « Pas envie »), « Lier en superset », et pour un exercice perso « Modifier l'exercice » / « Supprimer » (rouge = supprimer).
 export function ResumeView({ x, at, i, live, t, dark, show3d, onRefus }: {
   x: ExSheet; at: ExAt; i: number; live: boolean; t: Tokens; dark: boolean; show3d: boolean; onRefus: () => void;
 }) {
@@ -61,7 +61,7 @@ export function ResumeView({ x, at, i, live, t, dark, show3d, onRefus }: {
 
   // actions du bas : 2 en séance (+ 2 pour un exercice perso), dans un seul bloc
   const acts: { k: string; label: string; a11y?: string; danger?: boolean; on: () => void }[] = [];
-  if (live) acts.push({ k: 'refus', label: '🚫  Pas envie', a11y: 'Pas envie de cet exercice : voir les remplaçants', on: onRefus });
+  if (live) acts.push({ k: 'refus', label: '⇄  Remplacer…', a11y: 'Remplacer cet exercice : voir les remplaçants conseillés', on: onRefus });
   if (live && vm?.caps?.ss) acts.push({ k: 'ss', label: me?.ss ? `⛓  Délier (superset ${me.ss})` : '⛓  Lier en superset', a11y: me?.ss ? 'Délier le superset' : 'Lier en superset avec un exercice de la séance', on: superset });
   if (x.custom) {
     acts.push({ k: 'edit', label: 'Modifier l’exercice', on: () => router.push({ pathname: '/exercice-perso', params: { id: x.id } }) });

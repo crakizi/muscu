@@ -4,7 +4,7 @@ import json, os, subprocess, sys
 D = os.path.dirname(os.path.abspath(__file__))
 NODE = next((p for p in ["/Users/vuthy/.local/node/bin/node", "/usr/local/bin/node", "/opt/homebrew/bin/node"] if os.path.exists(p)), "node")
 STUB = r"""
-const window = { EX_FICHE: { bench_press: [0,0,0,0,0,0,0,0,1,0,'muscu','e3c2p1'], db_neutral: [0,0,0,0,0,0,0,0,1,0,'muscu','e2c1'], squat: [0,0,0,0,0,0,0,0,1,0,'muscu','g3b2a2'] } };
+const window = { EX_FICHE: { bench_press: [0,0,0,0,0,0,0,0,1,0,'muscu','Développé couché','e3c2p1'], db_neutral: [0,0,0,0,0,0,0,0,1,0,'muscu','Développé haltères','e2c1'], squat: [0,0,0,0,0,0,0,0,1,0,'muscu','Squat','g3b2a2'] } };
 const EX = { bench_press: {}, db_neutral: {}, v_bench_x: { parent: 'bench_press' } };
 let DOCS = {}; const Store = { get(k, d) { return k in DOCS ? JSON.parse(JSON.stringify(DOCS[k])) : d; }, set(k, v) { DOCS[k] = JSON.parse(JSON.stringify(v)); } };
 let TODAY = '2026-12-09'; const todayKey = () => TODAY;
