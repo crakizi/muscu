@@ -196,3 +196,10 @@ Retiré ou replié (lot 1) :
   8. durées d'une heure ou plus écrites « 4 h 44 » (avant : « 288 min »).
 - **Pas fait** : pas d'essai sur le vrai iPhone (simulateur seulement, en mode développement : ouvrir la séance prend jusqu'à 2 s, et ~7 s la 1re fois après un rechargement).
 - **Observations** (pas corrigées, hors demande) : en texte d'accessibilité, l'en-tête de la séance coupe le nom et le chrono (« Bra… », « 4:47:1 / 7 ») et l'en-tête « SÉRIE » du tableau passe sur 2 lignes en très gros texte ; quand on glisse la séance, la marge du haut (zone de l'heure) descend avec elle, en bande unie au-dessus de la poignée.
+
+
+## 18. Catalogue de fiches d'exercices sans image (09/12/2026, branche `claude/catalogue-exercices`)
+- **Pourquoi** : Vuthy veut une app de sport en général (muscu d'abord + aérobic, cardio, calisthénie, maison, haltérophilie), avec les exercices communs à la plupart des applis et toutes leurs variantes de matériel. Images plus tard.
+- **Comment** : familles écrites à la main dans `dev/tools/catalogue/s1…s7` (base commune `base.py`), `build.py` → `dev/tools/catalogue.json` ; `dedup.py` repère les fiches déjà dans l'app ; `tools/exlib.py` ajoute les nouvelles (`cat_…`, sans photo) et pose les étiquettes sur les doublons (`EX_CAT`). Champs ajoutés aux exercices : `fam`, `niv` (1-3), `lieux`, `cat2`.
+- **Inspiré de** : ChestPower (fiche = niveau + muscles + description + étapes ; filtre « spécificité » calisthénie / cardio / haltéro / strongman), HubFit (niveau sur chaque exercice), Alpha Progression (catalogue propre, sans doublons « v. 2 »). **Mieux que** Lyfta et HubFit (5 000+ exercices avec doublons et gadgets) : un seul exemplaire par mouvement et par matériel, toutes les fiches en français avec des consignes.
+- **À valider avec Vuthy** : (1) filtres par catégorie et par lieu dans « Ajouter un exercice » (les données sont prêtes, l'écran ne change pas encore) ; (2) faut-il, plus tard, remplacer les 768 exercices de free-exercise-db par le catalogue (en gardant leurs photos) ; (3) choix des images (téléchargées, achetées ou créées).

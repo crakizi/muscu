@@ -147,6 +147,26 @@ def build(db, prog):
   return lib, en
 
 
+# Catalogue de fiches (09/12/2026) : tools/catalogue.json, généré par tools/catalogue/build.py.
+# Fiches nouvelles → lignes EX_LIB « cat_<id> » sans photo (place réservée à l'image) ; fiches déjà présentes dans l'app
+# → seulement leurs étiquettes (famille, niveau, lieux, catégorie) dans EX_CAT, sans rien changer d'autre.
+CAT_KIND = {'muscu': 'muscu', 'calisthenie': 'muscu', 'halterophilie': 'halterophilie', 'strongman': 'strongman',
+            'cardio': 'cardio', 'aerobic': 'cardio', 'mobilite': 'etirement'}
+
+
+def catalogue():
+  p = os.path.join(HERE, 'catalogue.json')
+  if not os.path.exists(p): return [], {}
+  rows, meta = [], {}
+  for f in json.load(open(p, encoding='utf-8')):
+    tags = [f['famille'], f['niveau'], f['lieux'], f['categorie']]
+    if f.get('doublon_de'): meta.setdefault(f['doublon_de'], tags); continue
+    m = f['muscles']
+    rows.append(['cat_' + f['id'], f['nom'], f['nom_en'], m['principaux'], m['secondaires'], f['pastille'], CAT_KIND[f['categorie']],
+                 f['mesure'], [f['famille']], f['consignes'] + ['À éviter : ' + f['erreur'][0].lower() + f['erreur'][1:]], 0] + tags)
+  return rows, meta
+
+
 LOADER = r'''
 // ajoute le catalogue dans EX (sans jamais remplacer un exercice déjà présent) ; rerender : relancer l'affichage (pont de l'iPhone)
 window.exLibLoad = function (rerender) {
@@ -156,7 +176,11 @@ window.exLibLoad = function (rerender) {
     abs: "Abdos", obliques: "Abdos" };
   EX_LIB.forEach(function (a) { var id = "f_" + a[0]; if (EX[id]) return;
     EX[id] = { id: id, name: a[1], en: a[2], cat: a[6] === "etirement" ? "Étirements" : a[6] === "cardio" ? "Cardio" : (G[a[3][0]] || "Jambes"),
-      prim: a[3], sec: a[4], focus: a[3].slice(0, 1), note: "", img: a[10] ? a[0] : null, eq: a[5], kind: a[6], mt: a[7], syn: a[8] || [], cues: a[9] || [], lib: true }; });
+      prim: a[3], sec: a[4], focus: a[3].slice(0, 1), note: "", img: a[10] ? a[0] : null, eq: a[5], kind: a[6], mt: a[7], syn: a[8] || [], cues: a[9] || [], lib: true };
+    if (a.length > 11) { EX[id].fam = a[11]; EX[id].niv = a[12]; EX[id].lieux = a[13]; EX[id].cat2 = a[14]; } });
+  // étiquettes du catalogue sur les exercices déjà présents (famille, niveau, lieux, catégorie) : ajoutées, jamais remplacées
+  var C = window.EX_CAT || {}; Object.keys(C).forEach(function (k) { var x = EX[k], t = C[k]; if (!x || x.fam) return;
+    x.fam = t[0]; x.niv = t[1]; x.lieux = t[2]; x.cat2 = t[3]; });
   if (rerender && typeof render === "function") try { render(); } catch (e) {}
 };
 exLibLoad();
@@ -167,18 +191,22 @@ def main():
   db = {x['id']: x for x in json.load(open(os.path.join(HERE, 'fedb-exercises.json'), encoding='utf-8'))}
   prog = open(os.path.join(DEV, 'src', 'program.js'), encoding='utf-8').read()
   lib, en = build(db, prog); eqm = our_eq(db, prog)
+  crow, cmeta = catalogue(); lib += crow
   js = ('// Catalogue d\'exercices free-exercise-db (domaine public, github.com/yuhonas/free-exercise-db @f00c92c).\n'
         '// GÉNÉRÉ par dev/tools/exlib.py : ne pas modifier à la main (noms FR : tools/exlib_fr.json, muscles : tools/exlib_muscles.json, consignes : tools/exlib_cues.json).\n'
-        '// Ligne : [id de la base, nom FR, nom EN, muscles principaux, secondaires, matériel, genre, mesure, synonymes, consignes, photo 1/0]\n'
+        '// Ligne : [id de la base, nom FR, nom EN, muscles principaux, secondaires, matériel, genre, mesure, synonymes, consignes, photo 1/0'
+        ' (+ pour les fiches du catalogue « cat_… » : famille, niveau 1-3, lieux, catégorie)]\n'
         'window.EX_LIB = ' + json.dumps(lib, ensure_ascii=False, separators=(',', ':')) + ';\n'
         '// noms anglais des doublons, rangés sur notre exercice ou notre variante (pour la recherche)\n'
         'window.EX_EN = ' + json.dumps(en, ensure_ascii=False, separators=(',', ':')) + ';\n'
         '// matériel de nos exercices et de leurs variantes (pastilles de la recherche)\n'
-        'window.EX_EQ = ' + json.dumps(eqm, ensure_ascii=False, separators=(',', ':')) + ';' + LOADER)
+        'window.EX_EQ = ' + json.dumps(eqm, ensure_ascii=False, separators=(',', ':')) + ';\n'
+        '// catalogue de fiches (tools/catalogue.json) : étiquettes [famille, niveau 1-3, lieux, catégorie] des exercices déjà présents\n'
+        'window.EX_CAT = ' + json.dumps(cmeta, ensure_ascii=False, separators=(',', ':')) + ';' + LOADER)
   open(os.path.join(DEV, 'src', 'exlib.js'), 'w', encoding='utf-8').write(js)
   mob = os.path.join(DEV, '..', 'mobile', 'src', 'data', 'exlib.json')
-  json.dump({'lib': lib, 'en': en, 'eq': eqm}, open(mob, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-  print(f'exlib : {len(lib)} exercices, {len(js) // 1024} Ko')
+  json.dump({'lib': lib, 'en': en, 'eq': eqm, 'cat': cmeta}, open(mob, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+  print(f'exlib : {len(lib)} exercices (dont {len(crow)} fiches du catalogue sans image), {len(js) // 1024} Ko')
 
 
 if __name__ == '__main__':

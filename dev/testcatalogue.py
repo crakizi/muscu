@@ -28,7 +28,12 @@ async def main():
           # 1) données
           bc = await J("getEx('f_Barbell_Curl')")
           check("Curl barre (f_Barbell_Curl) chargé, nom FR, marqué catalogue", bc.get("name") == "Curl barre" and bc.get("lib") is True and bc.get("en") == "Barbell Curl", bc.get("name"))
-          check("768 exercices f_ dans EX", await J("Object.keys(EX).filter(k => k.startsWith('f_')).length") == 768)
+          check("768 exercices f_ de la base dans EX", await J("Object.keys(EX).filter(k => k.startsWith('f_') && !k.startsWith('f_cat_')).length") == 768)
+          ncat = await J("Object.keys(EX).filter(k => k.startsWith('f_cat_')).length")
+          check("fiches du catalogue (09/12) chargées", isinstance(ncat, int) and ncat >= 650, ncat)
+          fp = await J("getEx('f_cat_fente_bulgare_halteres') && null || getEx('f_cat_pompes_archer')")
+          check("fiche « Pompes archer » : sans image, avancé, calisthénie", fp.get("img") is None and fp.get("niv") == 3 and fp.get("cat2") == "calisthenie", [fp.get("img"), fp.get("niv"), fp.get("cat2")])
+          check("étiquettes ajoutées à notre développé couché, nom inchangé", await J("[EX.bench_press.name, EX.bench_press.fam]") == ["Développé couché barre", "Développé couché"])
           check("nos 44 exercices toujours là, inchangés", await J("['lat_raise_cable','bench_press','squat'].map(k => EX[k].name)") == ["Élévation latérale unilatérale – poulie basse (cuff)", "Développé couché barre", "Squat barre"])
           check("muscles reliés aux nôtres + catégorie", await J("[getEx('f_Barbell_Curl').prim, getEx('f_Barbell_Curl').cat, getEx('f_Plank').cat, getEx('f_Hamstring_Stretch').cat]") == [["biceps_long", "biceps_short"], "Biceps", "Abdos", "Étirements"])
           check("doublon fusionné : la photo de « Side Lateral Raise » reste à notre exercice", await J("!EX.f_Side_Lateral_Raise && EX_EN.lat_raise_db.includes('Side Lateral Raise')"))
@@ -69,6 +74,10 @@ async def main():
         if not dark:
           await pg.evaluate("closeSheet(); openSheet(exMuscleSheet('f_Kettlebell_Halo'))"); await pg.wait_for_timeout(300)
           check("fiche d'un exercice sans photo : aucune photo ni mention de photos", await sh.locator("img[src*='free-exercise-db']").count() == 0 and "Photos : free-exercise-db" not in (await sh.text_content() or ""))
+          await pg.evaluate("closeSheet(); openSheet(exMuscleSheet('f_cat_pompes_archer'))"); await pg.wait_for_timeout(300)
+          txt = await sh.text_content() or ""
+          check("fiche du catalogue : titre, consignes et « À éviter », aucune photo", "Pompes archer" in txt and "À éviter" in txt and await sh.locator("img[src*='free-exercise-db']").count() == 0)
+          await pg.screenshot(path=SH + "fiche_catalogue.png")
           await pg.evaluate("closeSheet(); openSheet(exMuscleSheet('f_Barbell_Curl'))"); await pg.wait_for_timeout(300)
         check(("[sombre] " if dark else "") + "fiche : pas de boutons Pause / Lent sur un mannequin immobile", await sh.locator("[data-act=animSpeed]").count() == 0)
         cue0 = await J("getEx('f_Barbell_Curl').cues[0] || ''")

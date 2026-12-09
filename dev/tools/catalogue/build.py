@@ -1,0 +1,41 @@
+# Catalogue de fiches d'exercices (09/12/2026, demande de Vuthy) : muscu en priorité, + calisthénie, haltérophilie,
+# cardio, aérobic, strongman, mobilité ; toutes les variantes de matériel (barre, haltères, machines, poulie, Smith,
+# élastique, kettlebell, poids du corps…). Fiches SANS image : le champ « image » reste vide (place réservée).
+# Source : familles écrites à la main dans s1…s7 (consignes en français). Lancer : cd dev && python3 -I tools/catalogue/build.py
+# Produit : tools/catalogue.json, lu par tools/exlib.py.
+import json, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+from base import FAMILIES, EQ, slug
+import s1_pecs_dos, s2_epaules_bras, s3_jambes, s4_abdos_corps, s5_cali_halte, s6_cardio_aerobic, s7_mobilite_divers  # noqa
+from dedup import find_dups
+
+LIEU = {'S': 'salle', 'M': 'maison', 'D': 'dehors'}
+
+
+def build():
+  fiches, seen = [], {}
+  for fam in FAMILIES:
+    for nom, en, eq, o in fam['variants']:
+      fid = slug(nom); seen[fid] = seen.get(fid, 0) + 1
+      if seen[fid] > 1: fid += f'_{seen[fid]}'
+      prim = o.get('prim', fam['prim']); sec = [m for m in o.get('sec', fam['sec']) if m not in prim]
+      lieux = o.get('lieux') or fam['lieux'] or EQ[eq][2]
+      fiches.append(dict(id=fid, nom=nom, nom_en=en, categorie=o.get('cat', fam['cat']), groupe=fam['groupe'],
+                         famille=fam['nom'], famille_id=fam['id'], materiel=eq, materiel_libelle=EQ[eq][0], pastille=EQ[eq][1],
+                         muscles=dict(principaux=prim, secondaires=sec), mesure=o.get('mt', fam['mt']), niveau=o.get('niv', fam['niv']),
+                         lieux=[LIEU[c] for c in lieux], consignes=o.get('steps', fam['steps']), erreur=fam['erreur'], image=None))
+  return fiches
+
+
+def main():
+  F = build()
+  repo = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+  dup, _ = find_dups(F, repo)
+  for f in F: f['doublon_de'] = dup.get(f['id'])
+  out = os.path.join(os.path.dirname(HERE), 'catalogue.json')
+  json.dump(F, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+  print(f'catalogue : {len(F)} fiches ({len(FAMILIES)} familles), dont {len(dup)} déjà dans l\'app → {len(F) - len(dup)} nouvelles')
+
+
+if __name__ == '__main__':
+  main()
