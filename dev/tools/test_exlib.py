@@ -73,4 +73,36 @@ for k, want in [('v_leg_ext_poulie_basse_a_la_cheville', 'poulie'), ('v_adductor
   check(eqm.get(k) == want, f'matériel de {k} : {eqm.get(k)} au lieu de {want}')
 for k in [k for k in eqm if 'leg_curl_sur_ballon' in k]: check(eqm[k] != 'machine', f'{k} : machine')
 check(exlib.map_muscles(DB['Bent_Over_Low-Pulley_Side_Lateral'])[0] == ['delt_post'], 'oiseau poulie basse → arrière d\'épaule')
+
+# --- catalogue de fiches sans image (09/12/2026, tools/catalogue.json) ---
+crow, cmeta = exlib.catalogue()
+cat = json.load(open(os.path.join(HERE, 'catalogue.json'), encoding='utf-8'))
+check(len(cat) >= 900, f'{len(cat)} fiches seulement dans le catalogue')
+check(len(crow) + sum(1 for f in cat if f['doublon_de']) == len(cat), 'fiches perdues entre catalogue.json et EX_LIB')
+check(len(crow) >= 650, f'{len(crow)} fiches nouvelles seulement')
+check(len({f['id'] for f in cat}) == len(cat), 'identifiants en double dans le catalogue')
+check(len({f['nom'].lower() for f in cat}) == len(cat), 'noms en double dans le catalogue')
+CATS = {'muscu', 'calisthenie', 'halterophilie', 'strongman', 'cardio', 'aerobic', 'mobilite'}
+check({f['categorie'] for f in cat} == CATS, f"catégories : {sorted({f['categorie'] for f in cat})}")
+check(all(f['image'] is None for f in cat), 'une fiche a déjà une image (elles doivent toutes être vides pour l\'instant)')
+fedb_ids = {r[0] for r in lib}
+for r in crow:
+  fid, fr, enn, p, s, eq, kind, m, syn, cues, ph, fam, niv, lieux, c2 = r
+  check(fid.startswith('cat_') and fid not in fedb_ids, f'{fid} : identifiant')
+  check(fr and fr.strip() == fr and enn, f'{fid} : nom vide')
+  check(p and all(x in muscles for x in p + s), f'{fid} : muscle inconnu {p} {s}')
+  check(eq in ('poulie', 'halteres', 'machine', 'barre', 'corps', 'autre'), f'{fid} : matériel {eq}')
+  check(kind in ('muscu', 'etirement', 'cardio', 'sauts', 'halterophilie', 'strongman'), f'{fid} : genre {kind}')
+  check(m in ('wr', 'r', 'lest', 'assist', 'time', 'dist'), f'{fid} : mesure {m}')
+  check(ph == 0, f'{fid} : photo attendue vide')
+  check(4 <= len(cues) <= 5 and cues[-1].startswith('À éviter : '), f'{fid} : consignes {len(cues)}')
+  for c in cues: check(8 <= len(c) <= 130 and not EN_WORDS.search(c), f'{fid} : consigne ({c[:40]})')
+  check(niv in (1, 2, 3) and lieux and set(lieux) <= {'salle', 'maison', 'dehors'} and c2 in CATS and fam, f'{fid} : étiquettes')
+# tout le matériel demandé par Vuthy est représenté
+EQS = {f['materiel'] for f in cat}
+for e in ('barre', 'barre_ez', 'trap_bar', 'halteres', 'kettlebell', 'machine', 'machine_libre', 'smith', 'poulie', 'elastique', 'corps', 'trx', 'anneaux', 'landmine'):
+  check(e in EQS, f'matériel absent du catalogue : {e}')
+# les étiquettes des doublons pointent vers des exercices qui existent
+known = {'f_' + r[0] for r in lib} | set(re.findall(r'ex\("(\w+)"', data)) | set(en) | set(eqm)
+check(all(k in known for k in cmeta), f'étiquette sur un exercice inconnu : {[k for k in cmeta if k not in known][:3]}')
 print(f'test_exlib : {ok} vérifications OK')

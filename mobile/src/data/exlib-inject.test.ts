@@ -15,11 +15,12 @@ const run = (EX: Record<string, any>) => {
   return { win, renders };
 };
 
-test('ajoute les 768 exercices dans EX, en français, sans toucher aux nôtres', () => {
+test('ajoute tout le catalogue dans EX (768 de la base + fiches sans image), en français, sans toucher aux nôtres', () => {
   const ours = { id: 'lat_raise_db', name: 'Élévation latérale haltères', prim: ['delt_lat'] };
   const EX: Record<string, any> = { lat_raise_db: ours };
   const { win, renders } = run(EX);
-  assert.equal(Object.keys(EX).filter(k => k.startsWith('f_')).length, 768);
+  assert.equal(Object.keys(EX).filter(k => k.startsWith('f_') && !k.startsWith('f_cat_')).length, 768);
+  assert.equal(Object.keys(EX).filter(k => k.startsWith('f_')).length, data.lib.length);
   assert.equal(EX.lat_raise_db, ours);
   assert.equal(EX.f_Barbell_Curl.name, 'Curl barre');
   assert.deepEqual(EX.f_Barbell_Curl.prim, ['biceps_long', 'biceps_short']);
@@ -52,4 +53,25 @@ test('ne remplace jamais un exercice déjà présent avec le même id', () => {
 
 test('le code injecté est gardé par typeof EX_LIB (rien à faire si le web publié a déjà le catalogue)', () => {
   assert.match(exlibInject(data), /^try \{ if \(typeof EX_LIB === 'undefined'/);
+});
+
+test('fiches du catalogue (09/12) : sans image, avec consignes et étiquettes', () => {
+  const EX: Record<string, any> = {};
+  run(EX);
+  const cat = Object.keys(EX).filter(k => k.startsWith('f_cat_'));
+  assert.ok(cat.length >= 650, `${cat.length} fiches`);
+  for (const k of cat) {
+    const x = EX[k];
+    assert.equal(x.img, null); // place réservée à l'image : jamais de cadre cassé
+    assert.ok(x.cues.length >= 4 && x.cues[x.cues.length - 1].startsWith('À éviter'));
+    assert.ok([1, 2, 3].includes(x.niv) && x.fam && x.cat2 && x.lieux.length);
+  }
+});
+
+test('les étiquettes du catalogue s’ajoutent aux exercices déjà présents sans changer leur nom', () => {
+  const ours = { id: 'bench_press', name: 'Développé couché barre', prim: ['pec_mid'] };
+  const EX: Record<string, any> = { bench_press: ours };
+  run(EX);
+  assert.equal(EX.bench_press.name, 'Développé couché barre');
+  assert.equal(EX.bench_press.fam, 'Développé couché');
 });

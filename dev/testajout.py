@@ -1,6 +1,8 @@
 # « Ajouter un exercice » (bloc Exercices, livraison 2, maquette recherche décidée avec Vuthy le 29/11) :
 # 1) moteur : liste des exercices trouvables, statistiques d'usage, ajout à la séance en cours ;
-# 2) écran web : 3 lignes de commandes au plus, recherche, pastilles de matériel, feuille Muscle, étiquettes, onglets.
+# 2) écran web : 3 lignes de commandes au plus, recherche, feuille Muscle, étiquettes, onglets ;
+# 3) maquette B1 façon Hevy (validée par Vuthy le 09/12) : 2 petits boutons « Tous les muscles ▾ » · « Filtres ▾ », feuille Filtres
+#    (catégorie, lieu, matériel), onglet Populaires trié par popularité, badge « ★ populaire », étiquettes ✕, 0 résultat.
 # Lancer depuis dev/ après build.py --local : python3 testajout.py
 import asyncio, json, subprocess, os, time
 from playwright.async_api import async_playwright
@@ -42,6 +44,17 @@ async def main():
         check("liste : champs d'un exercice du catalogue", bc.get("name") == "Curl barre" and bc.get("en") == ["Barbell Curl"] and bc.get("eq") == "barre" and bc.get("img") == "Barbell_Curl" and bc.get("mine") is False and bc.get("anim") is False, bc)
         ld = next((x for x in items if x["id"] == "lat_raise_db"), {}) if ids else {}
         check("liste : nos exercices ont leurs noms anglais (doublons)", "Side Lateral Raise" in ld.get("en", []) and ld.get("mine") is True and ld.get("eq") == "halteres", ld)
+        # filtres B1 (09/12) : popularité, catégorie, lieux, matériel précis sur chaque exercice
+        meta = await J("(() => { const it = exPickItems(); return { pop: it.filter(x => typeof x.pop === 'number').length, n0: it.filter(x => x.popNiv === 0).length, rub: it.filter(x => x.rub).length, lieux: it.filter(x => x.lieux).length, kb: it.filter(x => x.eqx === 'kettlebell').length, el: it.filter(x => x.eqx === 'elastique').length, bench: it.find(x => x.id === 'bench_press') }; })()")
+        check("liste : popularité, catégorie, lieux des fiches (~1 000), matériel précis", isinstance(meta, dict) and meta["pop"] > 950 and meta["n0"] > 100 and meta["rub"] > 950 and meta["lieux"] > 950 and meta["kb"] > 30 and meta["el"] > 30
+          and meta["bench"]["pop"] == 1 and meta["bench"]["popNiv"] == 0 and meta["bench"]["rub"] == "muscu" and meta["bench"]["eq"] == "barre", {k: v for k, v in meta.items() if k != "bench"} if isinstance(meta, dict) else meta)
+        # pont de l'iPhone (mobile/src/data/bridge.ts, exPick) : mêmes champs que le web, même si l'app web publiée ne les a pas encore
+        br = open(os.path.join(D, "..", "mobile", "src", "data", "bridge.ts"), encoding="utf-8").read()
+        i0 = br.index("exPick: function(){"); i1 = br.index("stats: exUseStats() }; }", i0) + len("stats: exUseStats() }; }")
+        fn = br[i0 + len("exPick: "):i1].replace("\\\\", "\\")
+        same = await J("(() => { const nat = (" + fn + ")().items, web = {}; exPickItems().forEach(x => web[x.id] = x); const k = ['pop', 'popNiv', 'rub', 'lieux', 'eqx'];"
+          " const bad = nat.filter(x => k.some(f => JSON.stringify(x[f] ?? null) !== JSON.stringify(web[x.id][f] ?? null))); return { n: nat.length, bad: bad.length, ex: bad.slice(0, 2) }; })()")
+        check("pont iPhone : popularité, catégorie, lieux, matériel précis identiques au web", isinstance(same, dict) and same["n"] > 1000 and same["bad"] == 0, same)
         st = await J("exUseStats()")
         check("stats : une séance avec séries compte", isinstance(st, dict) and st.get("lat_raise_cable", {}).get("n") == 1 and st.get("f_Barbell_Curl", {}).get("n") == 1, st)
         check("stats : un exercice sans série ne compte pas", isinstance(st, dict) and "hammer_rope" not in st, st)
@@ -64,7 +77,13 @@ async def main():
         rows = await pg.evaluate("""(() => { const l = document.querySelector('#exList'); if (!l) return -1; const top = l.getBoundingClientRect().top;
           return [...document.querySelectorAll('#sheet .exctl')].filter(e => e.getBoundingClientRect().bottom <= top + 1).length; })()""")
         check("au plus 3 lignes de commandes au-dessus de la liste", 1 <= rows <= 3, rows)
-        check("onglets Récents / Plus utilisés / Tous", await sh.locator("[data-act=exTabSet]").count() == 3)
+        check("onglets Récents / Plus utilisés / Populaires", await J("[...document.querySelectorAll('#sheet [data-act=exTabSet]')].map(b => b.textContent)") == ["Récents", "Plus utilisés", "Populaires"])
+        geo = await J("""(() => { const r = e => e.getBoundingClientRect(), i = document.querySelector('#sheet input[data-input=exQ]'), bs = [...document.querySelectorAll('#sheet .exbtns button')], l = document.querySelector('#exList');
+          return { iw: r(i).width, lw: r(l).width, b: bs.map(b => [Math.round(r(b).width), Math.round(r(b).height), b.textContent.trim()]) }; })()""")
+        check("B1 : recherche sur toute la largeur", isinstance(geo, dict) and geo["iw"] >= geo["lw"] - 2, geo)
+        check("B1 : 2 petits boutons de même largeur « Tous les muscles ▾ » · « Filtres ▾ »", isinstance(geo, dict) and len(geo["b"]) == 2 and abs(geo["b"][0][0] - geo["b"][1][0]) <= 1
+          and max(h for _, h, _ in geo["b"]) <= 40 and geo["b"][0][2] == "Tous les muscles ▾" and geo["b"][1][2] == "Filtres ▾", geo)
+        check("B1 : plus de pastilles de matériel sur l'écran (déplacées dans Filtres)", await sh.locator(".expills, [data-act=exEqSet]").count() == 0)
         check("Récents par défaut : dernier fait en premier", await J("[...document.querySelectorAll('#exList .entry')].slice(0, 2).map(e => e.dataset.v)") == ["f_Barbell_Curl", "lat_raise_cable"])
         await sh.locator("input[data-input=exQ]").fill("lat raise"); await pg.wait_for_timeout(300)
         first = await J("[...document.querySelectorAll('#exList .entry')].slice(0, 3).map(e => e.dataset.v)")
@@ -73,7 +92,13 @@ async def main():
         await sh.locator("input[data-input=exQ]").fill("tricpes"); await pg.wait_for_timeout(300)
         check("faute tolérée : « tricpes »", await J("[...document.querySelectorAll('#exList .entry')].some(e => e.dataset.v === 'tri_oh_cable')"))
         await sh.locator("input[data-input=exQ]").fill(""); await pg.wait_for_timeout(200)
-        await sh.locator("[data-act=exEqSet][data-v=poulie]").click(); await pg.wait_for_timeout(200)
+        await sh.locator("[data-act=exFiltOpen]").click(); await pg.wait_for_timeout(200)
+        check("feuille Filtres : Catégorie (8) · Lieu (4) · Matériel (8)", [await sh.locator(f"[data-act={a}]").count() for a in ["exCatSet", "exLieuSet", "exEqSet"]] == [8, 4, 8])
+        check("feuille Filtres : « Voir N exercices » en bas", (await sh.locator("[data-act=exFiltOk]").inner_text()).startswith("Voir"))
+        await sh.locator("[data-act=exEqSet][data-v=poulie]").click(); await pg.wait_for_timeout(150)
+        check("feuille Filtres : « Tout effacer » en haut quand un filtre est actif", await sh.locator("[data-act=exFiltClear]").count() == 1)
+        await sh.locator("[data-act=exFiltOk]").click(); await pg.wait_for_timeout(200)
+        check("bouton « Filtres (1) ▾ » avec contour", (await sh.locator("[data-act=exFiltOpen]").inner_text()).strip() == "Filtres (1) ▾" and await sh.locator("[data-act=exFiltOpen].on").count() == 1)
         check("pastille Poulie → étiquette « Poulie ✕ » + nombre", "Poulie" in await sh.locator(".exfilt").inner_text() and "exercices" in await sh.locator(".exfilt").inner_text())
         check("pastille Poulie : seulement de la poulie", await J("[...document.querySelectorAll('#exList .entry')].every(e => e.dataset.eq === 'poulie')"))
         await sh.locator("[data-act=exMusOpen]").click(); await pg.wait_for_timeout(200)
@@ -84,6 +109,7 @@ async def main():
         await sh.locator("[data-act=exMusOk]").click(); await pg.wait_for_timeout(200)
         tags = await sh.locator(".exfilt").inner_text()
         check("étiquettes « Épaules ✕ · Poulie ✕ »", "Épaules" in tags and "Poulie" in tags, tags)
+        check("bouton muscle : affiche le muscle choisi « Épaules ▾ »", (await sh.locator("[data-act=exMusOpen]").inner_text()).strip() == "Épaules ▾")
         await pg.screenshot(path=SH + "filtres.png")
         await sh.locator("[data-act=exMusOpen]").click(); await pg.wait_for_timeout(200)
         await sh.locator(".exbody [data-act=exMusSet][data-v='Mollets']").first.click(); await pg.wait_for_timeout(100)
@@ -96,8 +122,11 @@ async def main():
         await sh.locator("[data-act=exMusSet][data-k=group][data-v=epaules]").click(); await pg.wait_for_timeout(150)
         check("puis toucher « Épaules » choisit le groupe entier (sans tout effacer)", await sh.locator("[data-act=exMusSet][data-k=group][data-v=epaules].on").count() == 1 and await J("S.exMus && S.exMus.muscles.length") == 4)
         await sh.locator("[data-act=exMusOk]").click(); await pg.wait_for_timeout(150)
+        await sh.locator("[data-act=exFiltOpen]").click(); await pg.wait_for_timeout(150)
         await sh.locator("[data-act=exEqSet][data-v=machine]").click(); await pg.wait_for_timeout(100)
-        await sh.locator("[data-act=exEqSet][data-v=corps]").click(); await pg.wait_for_timeout(200)
+        await sh.locator("[data-act=exEqSet][data-v=corps]").click(); await pg.wait_for_timeout(100)
+        check("matériel : une seule pastille à la fois", await sh.locator("[data-act=exEqSet].on").count() == 1)
+        await sh.locator("[data-act=exFiltOk]").click(); await pg.wait_for_timeout(200)
         nores = await sh.locator("#exList").inner_text()
         await sh.locator(".exfilt [data-act=exFilterDel][data-v=eq]").click(); await pg.wait_for_timeout(200)
         check("« ✕ » enlève le filtre matériel", "Poids du corps" not in await sh.locator(".exfilt").inner_text())
@@ -105,8 +134,58 @@ async def main():
         check("sans filtre : les onglets reviennent", await sh.locator("[data-act=exTabSet]").count() == 3)
         await sh.locator("[data-act=exTabSet][data-v=top]").click(); await pg.wait_for_timeout(200)
         check("Plus utilisés", await J("[...document.querySelectorAll('#exList .entry')].length") >= 2)
+        # onglet Populaires : tous les exercices, rang de popularité croissant, ceux sans rang après
+        await sh.locator("[data-act=exTabSet][data-v=all]").click(); await pg.wait_for_timeout(300)
+        pops = await J("""(() => { const by = {}; exAddData().items.forEach(x => by[x.id] = x); return [...document.querySelectorAll('#exList .entry')].map(e => by[e.dataset.v].pop); })()""")
+        fin = [x for x in pops if x is not None] if isinstance(pops, list) else []
+        check("Populaires : tous les exercices", isinstance(pops, list) and len(pops) == await J("exAddData().items.length"), len(pops) if isinstance(pops, list) else pops)
+        check("Populaires : le plus populaire (rang 1) en premier, rangs croissants, sans rang après", bool(fin) and pops[0] == 1 and fin == sorted(fin) and pops[:len(fin)] == fin, pops[:5] if isinstance(pops, list) else pops)
+        star = await J("""(() => { const by = {}; exAddData().items.forEach(x => by[x.id] = x); const r = [...document.querySelectorAll('#exList .entry')].slice(0, 400);
+          return { ok: r.every(e => !!e.querySelector('.expop') === (by[e.dataset.v].popNiv === 0)), n: r.filter(e => e.querySelector('.expop')).length, txt: (r.find(e => e.querySelector('.expop')) || {}).textContent || '' }; })()""")
+        check("badge « ★ populaire » seulement sur les exercices essentiels", isinstance(star, dict) and star["ok"] and star["n"] > 10 and "★ populaire" in star["txt"], star)
+        # filtres de la feuille : catégorie, lieu maison, matériel
+        async def filt(**k):
+          await pg.evaluate(f"S.exQ = ''; S.exMus = null; S.exCat = {json.dumps(k.get('cat'))}; S.exLieu = {json.dumps(k.get('lieu'))}; S.exEq = {json.dumps(k.get('eq'))}; renderSheet()"); await pg.wait_for_timeout(200)
+          return await J("""(() => { const by = {}; exAddData().items.forEach(x => by[x.id] = x); return [...document.querySelectorAll('#exList .entry')].map(e => by[e.dataset.v]); })()""")
+        r = await filt(cat="cardio")
+        check("catégorie Cardio : seulement du cardio", len(r) > 20 and all((x.get("rub") or {"etirement": "mobilite", "cardio": "cardio", "halterophilie": "halterophilie", "sauts": "hiit"}.get(x["kind"], "muscu")) == "cardio" for x in r), len(r))
+        r2 = await filt(cat="mobilite")
+        check("catégorie Mobilité : les étirements sans fiche y sont (genre)", any(x["kind"] == "etirement" and not x.get("rub") for x in r2), len(r2))
+        r = await filt(lieu="maison")
+        check("🏠 Maison : seulement des exercices faisables à la maison", len(r) > 100 and await J("(() => { const by = {}; exAddData().items.forEach(x => by[x.id] = x); return [...document.querySelectorAll('#exList .entry')].every(e => exLieuxOf(by[e.dataset.v]).includes('maison')); })()"), len(r))
+        check("🏠 Maison : pas de machine guidée ni de poulie", not any(x["eq"] in ("machine", "poulie") and not x.get("lieux") for x in r))
+        r = await filt(lieu="sans")
+        check("Sans matériel : poids du corps", len(r) > 50 and all(x["eq"] == "corps" for x in r), len(r))
+        r = await filt(eq="kettlebell")
+        check("matériel Kettlebell", len(r) > 20 and all("kettlebell" in (x["name"] + " ".join(x["en"])).lower() for x in r), len(r))
+        r = await filt(eq="elastique")
+        check("matériel Élastique", len(r) > 20 and all(x.get("eqx") == "elastique" for x in r), len(r))
+        r = await filt(cat="muscu", lieu="maison", eq="halteres")
+        tags = await sh.locator(".exfilt").inner_text()
+        check("3 filtres : étiquettes « Musculation ✕ · 🏠 Maison ✕ · Haltères ✕ » + nombre", all(t in tags for t in ["Musculation ✕", "🏠 Maison ✕", "Haltères ✕", f"{len(r)} exercices"]) and len(r) > 20, tags)
+        check("bouton « Filtres (3) ▾ »", (await sh.locator("[data-act=exFiltOpen]").inner_text()).strip() == "Filtres (3) ▾")
+        await sh.locator(".exfilt [data-act=exFilterDel][data-v=lieu]").click(); await pg.wait_for_timeout(200)
+        check("✕ sur « 🏠 Maison » : enlève seulement ce filtre", "Maison" not in await sh.locator(".exfilt").inner_text() and await J("S.exCat") == "muscu" and await J("S.exEq") == "halteres")
+        # 0 résultat : la phrase dit quel filtre enlever, et un bouton les enlève tous
+        await filt(cat="sports", eq="machine")
+        msg = await sh.locator("#exList").inner_text()
+        check("0 résultat : phrase pour enlever un filtre (nommés)", "Aucun exercice" in msg and "Enlève un filtre" in msg and "Sports" in msg and "Machine" in msg, msg)
+        await sh.locator("[data-act=exFiltAllDel]").click(); await pg.wait_for_timeout(200)
+        check("« Enlever les filtres » : tout revient (onglets)", await sh.locator("[data-act=exTabSet]").count() == 3 and await J("[S.exCat, S.exEq, S.exLieu, S.exMus]") == [None, None, None, None])
+        # « Tout effacer » de la feuille Filtres
+        await filt(cat="cardio", lieu="salle")
+        await sh.locator("[data-act=exFiltOpen]").click(); await pg.wait_for_timeout(150)
+        await sh.locator("[data-act=exFiltClear]").click(); await pg.wait_for_timeout(150)
+        check("« Tout effacer » : catégorie, lieu, matériel remis à zéro", await J("[S.exCat, S.exEq, S.exLieu]") == [None, None, None] and await sh.locator("[data-act=exCatSet][data-v=''].on").count() == 1)
+        await sh.locator("[data-act=exFiltOk]").click(); await pg.wait_for_timeout(150)
+        # recherche : cherche partout même avec l'onglet Populaires ; à pertinence égale, le plus populaire d'abord
+        await sh.locator("input[data-input=exQ]").fill("développé couché"); await pg.wait_for_timeout(300)
+        top = await J("[...document.querySelectorAll('#exList .entry')].slice(0, 3).map(e => e.dataset.v)")
+        check("« développé couché » : le développé couché barre en tête", isinstance(top, list) and top[0] == "bench_press", top)
+        await sh.locator("input[data-input=exQ]").fill(""); await pg.wait_for_timeout(200)
         await sh.locator("input[data-input=exQ]").fill("zzzz qqqq"); await pg.wait_for_timeout(200)
         check("aucun résultat : une phrase", "Aucun exercice" in await sh.locator("#exList").inner_text())
+        check("aucun résultat sans filtre : pas de bouton « Enlever les filtres »", await sh.locator("[data-act=exFiltAllDel]").count() == 0)
         check("exercice qui n'est pas dans la liste : « Créer + » en haut", await sh.locator("[data-act=exNewOpen]").count() == 1)
         await sh.locator("input[data-input=exQ]").fill("curl barre"); await pg.wait_for_timeout(200)
         n0 = await J("liveWorkout().ex.length")

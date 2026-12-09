@@ -53,6 +53,8 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
         <Text style={[s.title, { color: t.text }]} accessibilityRole="header">{x.name}</Text>
         <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button"><Text style={[s.close, { color: t.accent }]}>Fermer</Text></Pressable>
       </View>
+      {/* « Aussi appelé » (maquette B du 09/12) : les autres noms de la fiche du catalogue, 4 au plus */}
+      {!!x.fiche?.syn.length && <Text style={[s.aka, { color: t.muted }]} selectable>Aussi appelé : {x.fiche.syn.join(' · ')}</Text>}
 
       <Tabs tab={tab} onChange={onTab} t={t} />
 
@@ -94,6 +96,7 @@ const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: space[3] },
   title: { flex: 1, fontSize: font.xl, fontWeight: '800' },
   close: { fontSize: font.md, fontWeight: '600', paddingTop: 4 },
+  aka: { fontSize: font.sm, marginTop: -space[2] },
   msg: { fontSize: font.md, lineHeight: 22 },
   seg: { flexDirection: 'row', borderRadius: radius.md, padding: 3, gap: 2 },
   segBtn: { flex: 1, alignItems: 'center', borderRadius: radius.sm, paddingVertical: space[2], minHeight: 40, justifyContent: 'center' },

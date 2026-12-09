@@ -9,6 +9,7 @@ import type { ExSheet } from '@/data/bridge';
 import { tipsFor } from '@/data/ex-tips';
 import { type ExMedia, useExMedia } from '@/data/exmedia';
 import { BlockTitle, MusclesLines } from '@/screens/exercice/parts';
+import { VariantsFold } from '@/screens/exercice/variantes';
 import { font, radius, space, type Tokens } from '@/theme';
 
 // Onglet « Instructions » de la fiche exercice (l'ancien repli « Bien le faire » ; idée Hevy « How to », à notre sauce,
@@ -16,15 +17,20 @@ import { font, radius, space, type Tokens } from '@/theme';
 // (le mannequin animé à la place des photos), les muscles, les étapes numérotées, « Erreurs fréquentes » et
 // « Pourquoi ça marche » (replié, un tap le déplie). Ces deux dernières sections viennent de src/data/ex-tips.ts :
 // sans texte pour cet exercice, elles ne s'affichent pas (jamais de contenu inventé).
+// Maquette B validée par Vuthy le 09/12 (« L'essentiel d'abord, le reste replié ») : la fiche du catalogue ajoute la description
+// sous les photos, « Astuces » (coche verte), les erreurs de la fiche quand il n'y en a pas de validées le 06/12, et
+// « Variantes et alternatives » replié (variantes.tsx). Sans fiche (exercice perso…), ces ajouts ne s'affichent pas.
 // « d3 » = le 3D est choisi ; « show3d » = il est chargé (seulement quand cet onglet est à l'écran : un seul 3D à la fois).
 export function InstructionsView({ x, t, dark, d3, show3d, onD3 }: { x: ExSheet; t: Tokens; dark: boolean; d3: boolean; show3d: boolean; onD3: (on: boolean) => void }) {
   const mine = useExMedia(x.custom ? x.id : null);
   const [why, setWhy] = useState(false);
   // variante sans textes à elle : ceux de l'exercice d'origine (la « version de départ », 1re de la liste Variantes) s'ils lui vont
   const tips = tipsFor(x.id, x.variants[0]?.key);
+  const f = x.fiche;
+  const errs = tips?.err.length ? tips.err : f?.errs ?? []; // erreurs validées le 06/12 d'abord, sinon celles de la fiche
   const pill = { backgroundColor: dark ? t.sunken : t.soft }, pillTxt = { color: dark ? t.accent : t.roles.hero };
   const photos = !!x.imgs.length;
-  const nothing = !x.cues.length && !photos && !mine && !tips;
+  const nothing = !x.cues.length && !photos && !mine && !tips && !f;
   const toggle3d = () => { Haptics.selectionAsync(); onD3(!d3); };
   return (
     <View style={{ gap: space[3] }}>
@@ -46,6 +52,8 @@ export function InstructionsView({ x, t, dark, d3, show3d, onD3 }: { x: ExSheet;
         <Text style={[s.btnTxt, pillTxt]}>{d3 ? (photos ? 'Voir les photos' : 'Masquer le 3D') : 'Voir en 3D'}</Text>
       </Pressable>
 
+      {!!f?.desc && <Text style={[s.txt, s.desc, { color: t.text }]} selectable>{f.desc}</Text>}
+
       <View style={[s.block, { backgroundColor: t.page }]}>
         <BlockTitle label="Muscles" t={t} />
         <MusclesLines x={x} t={t} />
@@ -63,10 +71,22 @@ export function InstructionsView({ x, t, dark, d3, show3d, onD3 }: { x: ExSheet;
         </View>
       )}
 
-      {!!tips?.err.length && (
+      {!!f?.tips.length && (
+        <View style={[s.block, { backgroundColor: t.page }]}>
+          <BlockTitle label="Astuces" t={t} />
+          {f.tips.map((e, k) => (
+            <View key={k} style={s.step} accessible accessibilityLabel={`Astuce : ${e}`}>
+              <Text style={[s.dot, s.check, { color: t.fn.ok }]}>✓</Text>
+              <Text style={[s.txt, { color: t.text }]}>{e}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+
+      {!!errs.length && (
         <View style={[s.block, { backgroundColor: t.page }]}>
           <BlockTitle label="Erreurs fréquentes" t={t} />
-          {tips.err.map((e, k) => (
+          {errs.map((e, k) => (
             <View key={k} style={s.step} accessible accessibilityLabel={`Erreur fréquente : ${e}`}>
               <Text style={[s.dot, { color: t.muted }]}>•</Text>
               <Text style={[s.txt, { color: t.text }]}>{e}</Text>
@@ -74,6 +94,8 @@ export function InstructionsView({ x, t, dark, d3, show3d, onD3 }: { x: ExSheet;
           ))}
         </View>
       )}
+
+      <VariantsFold x={x} t={t} dark={dark} />
 
       {!!tips?.why && (
         <View style={[s.block, { backgroundColor: t.page }]}>
@@ -119,5 +141,7 @@ const s = StyleSheet.create({
   num: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginTop: -1 },
   numTxt: { fontSize: font.sm, fontWeight: '800' },
   dot: { width: 26, textAlign: 'center', fontSize: font.lg, lineHeight: 22 },
+  check: { fontSize: font.md, fontWeight: '800' },
+  desc: { flex: 0, paddingHorizontal: space[1] },
   txt: { flex: 1, fontSize: font.md, lineHeight: 22 },
 });

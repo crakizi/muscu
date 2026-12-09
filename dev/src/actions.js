@@ -162,9 +162,15 @@ const ACT = {
     updW(w => { const t = w.ex[i]; w.ex[i] = w.ex[j]; w.ex[j] = t; }); livePlacesChanged(); },
   swapEx: el => { S.exPickFor = null; openSheet(exPickerSheet("swap", +el.dataset.i)); },
   // ajout normal (jamais le mode choix « Ressemble à… » d'un formulaire abandonné)
-  addEx: () => { S.exPickFor = null; S.cxDelArm = null; S.exQ = ""; S.exEq = null; S.exMus = null; S.exTab = "recent"; S.exMusOpen = false; S.exItems = null; openSheet(exPickerSheet("add")); },
-  // « Ajouter un exercice » (livraison 2) : matériel, onglet, feuille Muscle, étiquettes
-  exEqSet: el => { S.exEq = el.dataset.v || null; renderSheet(); },
+  addEx: () => { S.exPickFor = null; S.cxDelArm = null; S.exQ = ""; S.exEq = null; S.exCat = null; S.exLieu = null; S.exMus = null; S.exTab = "recent"; S.exMusOpen = false; S.exFiltOpen = false; S.exItems = null; openSheet(exPickerSheet("add")); },
+  // « Ajouter un exercice » (livraison 2 ; B1 du 09/12) : feuille Filtres (catégorie, lieu, matériel), onglet, feuille Muscle, étiquettes
+  exEqSet: el => { const v = el.dataset.v || null; S.exEq = S.exEq === v ? null : v; renderSheet(); }, // retoucher la pastille allumée l'éteint
+  exCatSet: el => { S.exCat = el.dataset.v || null; renderSheet(); },
+  exLieuSet: el => { S.exLieu = el.dataset.v || null; renderSheet(); },
+  exFiltOpen: () => { S.exFiltOpen = true; renderSheet(); },
+  exFiltOk: () => { S.exFiltOpen = false; renderSheet(); },
+  exFiltClear: () => { S.exCat = null; S.exLieu = null; S.exEq = null; renderSheet(); },
+  exFiltAllDel: () => { S.exCat = null; S.exLieu = null; S.exEq = null; S.exMus = null; renderSheet(); },
   exTabSet: el => { S.exTab = el.dataset.v; renderSheet(); },
   exMusOpen: () => { S.exMusOpen = true; renderSheet(); },
   exMusSet: el => { const k = el.dataset.k, v = el.dataset.v;
@@ -180,7 +186,7 @@ const ACT = {
   cxCancel: () => { const c = S.cx; S.cx = null; if (c?.id) openSheet(exMuscleSheet(c.id)); else if (c?.add || S.exItems) openSheet(exPickerSheet("add")); else closeSheet(); },
   cxSugYes: el => { const it = exAddData().items.find(x => x.id === el.dataset.v); if (!it) return; Object.assign(S.cx, { like: it.id, likeName: it.name, noLike: false, err: "", eq: S.cx.eq || it.eq }); renderSheet(); },
   cxSugNo: () => { S.cx.noLike = true; renderSheet(); },
-  cxSugOther: () => { S.exPickFor = "cx"; S.exQ = ""; S.exEq = null; S.cxSavedMus = S.exMus; S.exMus = null; S.exTab = "all"; openSheet(exPickerSheet("add")); },
+  cxSugOther: () => { S.exPickFor = "cx"; S.exQ = ""; S.exEq = null; S.exCat = null; S.exLieu = null; S.exFiltOpen = false; S.cxSavedMus = S.exMus; S.exMus = null; S.exTab = "all"; openSheet(exPickerSheet("add")); },
   cxLikeDel: () => { Object.assign(S.cx, { like: null, likeName: "", noLike: true }); renderSheet(); },
   cxMusOpen: () => { S.cxSavedMus = S.exMus; S.exMus = S.cx.prim || null; S.cx.musOpen = true; renderSheet(); },
   cxMusOk: () => { S.cx.prim = S.exMus; S.cx.musOpen = false; S.cx.err = ""; S.exMus = S.cxSavedMus || null; renderSheet(); },
@@ -210,7 +216,7 @@ const ACT = {
   cxDel: el => { S.cxDelArm = el.dataset.v; renderSheet(); },
   cxDelNo: () => { S.cxDelArm = null; renderSheet(); },
   cxDelOk: el => { const id = el.dataset.v; S.cxDelArm = null; deleteCustomEx(id); if (typeof exMediaSet === "function") exMediaSet(id, null).catch(() => {}); toast("Exercice supprimé (tes séances passées le gardent)"); closeSheet(); },
-  exFilterDel: el => { if (el.dataset.v === "eq") S.exEq = null; else S.exMus = null; renderSheet(); },
+  exFilterDel: el => { const v = el.dataset.v; if (v === "eq") S.exEq = null; else if (v === "cat") S.exCat = null; else if (v === "lieu") S.exLieu = null; else S.exMus = null; renderSheet(); },
   pickEx: el => { const id = el.dataset.v;
     if (S.exPickFor === "cx" && !S.cx) S.exPickFor = null;
     if (S.exPickFor === "cx" && S.cx) { if (id === S.cx.id) return; /* pas son propre modèle */ const it = exAddData().items.find(x => x.id === id); S.exPickFor = null; S.exMus = S.cxSavedMus || null;

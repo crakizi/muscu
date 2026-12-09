@@ -1,0 +1,4002 @@
+{
+"developpe_couche_barre": {
+"rang": 1,
+"niveau": "essentiel"
+},
+"tirage_vertical_prise_large_poulie": {
+"rang": 2,
+"niveau": "essentiel"
+},
+"developpe_couche_halteres": {
+"rang": 3,
+"niveau": "essentiel"
+},
+"leg_extension_machine": {
+"rang": 4,
+"niveau": "essentiel"
+},
+"squat_barre": {
+"rang": 5,
+"niveau": "essentiel"
+},
+"elevations_laterales_halteres": {
+"rang": 6,
+"niveau": "essentiel"
+},
+"curl_halteres_simultane": {
+"rang": 7,
+"niveau": "essentiel"
+},
+"tirage_horizontal_prise_serree_neutre_poulie_basse_triangle": {
+"rang": 8,
+"niveau": "essentiel"
+},
+"developpe_epaules_assis_halteres": {
+"rang": 9,
+"niveau": "essentiel"
+},
+"souleve_de_terre_barre": {
+"rang": 10,
+"niveau": "essentiel"
+},
+"extension_poulie_haute_barre_droite": {
+"rang": 11,
+"niveau": "essentiel"
+},
+"curl_marteau_halteres": {
+"rang": 12,
+"niveau": "essentiel"
+},
+"curl_barre_droite": {
+"rang": 13,
+"niveau": "essentiel"
+},
+"elevations_laterales_unilaterales_poulie_basse": {
+"rang": 14,
+"niveau": "essentiel"
+},
+"ecarte_couche_halteres": {
+"rang": 15,
+"niveau": "essentiel"
+},
+"rowing_penche_barre_pronation": {
+"rang": 16,
+"niveau": "essentiel"
+},
+"hip_thrust_barre": {
+"rang": 17,
+"niveau": "essentiel"
+},
+"curl_incline_halteres": {
+"rang": 18,
+"niveau": "essentiel"
+},
+"ecarte_pec_deck_machine": {
+"rang": 19,
+"niveau": "essentiel"
+},
+"leg_curl_assis_machine": {
+"rang": 20,
+"niveau": "essentiel"
+},
+"curl_poulie_basse_barre": {
+"rang": 21,
+"niveau": "essentiel"
+},
+"mollets_debout_machine": {
+"rang": 22,
+"niveau": "essentiel"
+},
+"mollets_assis_machine": {
+"rang": 23,
+"niveau": "essentiel"
+},
+"souleve_de_terre_roumain_halteres": {
+"rang": 24,
+"niveau": "essentiel"
+},
+"crunch_a_la_poulie_haute_a_genoux": {
+"rang": 25,
+"niveau": "essentiel"
+},
+"developpe_couche_prise_serree_barre": {
+"rang": 26,
+"niveau": "essentiel"
+},
+"developpe_epaules_machine_guidee": {
+"rang": 27,
+"niveau": "essentiel"
+},
+"shrug_halteres": {
+"rang": 28,
+"niveau": "essentiel"
+},
+"fentes_avant_halteres": {
+"rang": 29,
+"niveau": "essentiel"
+},
+"crunch_machine": {
+"rang": 30,
+"niveau": "essentiel"
+},
+"squat_au_poids_du_corps": {
+"rang": 31,
+"niveau": "essentiel"
+},
+"tractions_supination_chin_up": {
+"rang": 32,
+"niveau": "essentiel"
+},
+"good_morning_barre": {
+"rang": 33,
+"niveau": "essentiel"
+},
+"adduction_assise_machine": {
+"rang": 34,
+"niveau": "essentiel"
+},
+"elevations_frontales_halteres": {
+"rang": 35,
+"niveau": "essentiel"
+},
+"montee_sur_banc_halteres": {
+"rang": 36,
+"niveau": "essentiel"
+},
+"elevations_laterales_machine": {
+"rang": 37,
+"niveau": "essentiel"
+},
+"abduction_assise_machine": {
+"rang": 38,
+"niveau": "essentiel"
+},
+"squat_halteres_le_long_du_corps": {
+"rang": 39,
+"niveau": "essentiel"
+},
+"curl_concentre_haltere": {
+"rang": 40,
+"niveau": "essentiel"
+},
+"developpe_arnold_halteres": {
+"rang": 41,
+"niveau": "essentiel"
+},
+"kickback_fessier_poulie_cheville": {
+"rang": 42,
+"niveau": "essentiel"
+},
+"fentes_au_poids_du_corps": {
+"rang": 43,
+"niveau": "essentiel"
+},
+"pull_through_poulie_basse_corde": {
+"rang": 44,
+"niveau": "essentiel"
+},
+"swing_a_deux_mains_kettlebell": {
+"rang": 45,
+"niveau": "essentiel"
+},
+"pull_over_haltere": {
+"rang": 46,
+"niveau": "essentiel"
+},
+"souleve_de_terre_trap_bar": {
+"rang": 47,
+"niveau": "essentiel"
+},
+"releve_de_genoux_suspendu_barre": {
+"rang": 48,
+"niveau": "essentiel"
+},
+"squat_saute": {
+"rang": 49,
+"niveau": "essentiel"
+},
+"rowing_inverse_barre_australien": {
+"rang": 50,
+"niveau": "essentiel"
+},
+"saut_sur_box_box_jump": {
+"rang": 51,
+"niveau": "essentiel"
+},
+"elevations_frontales_barre": {
+"rang": 52,
+"niveau": "essentiel"
+},
+"presse_a_cuisses_a_45_machine": {
+"rang": 53,
+"niveau": "essentiel"
+},
+"souleve_de_terre_roumain_barre": {
+"rang": 54,
+"niveau": "essentiel"
+},
+"elevations_laterales_croisees_poulie_deux_bras": {
+"rang": 55,
+"niveau": "essentiel"
+},
+"pompes": {
+"rang": 56,
+"niveau": "essentiel"
+},
+"ecarte_a_la_poulie_vis_a_vis_poulies_a_mi_hauteur": {
+"rang": 57,
+"niveau": "essentiel"
+},
+"rowing_menton_barre": {
+"rang": 58,
+"niveau": "essentiel"
+},
+"releve_de_jambes_suspendu_barre": {
+"rang": 59,
+"niveau": "essentiel"
+},
+"squat_machine_guidee": {
+"rang": 60,
+"niveau": "essentiel"
+},
+"crunch_decline": {
+"rang": 61,
+"niveau": "essentiel"
+},
+"shrug_barre": {
+"rang": 62,
+"niveau": "essentiel"
+},
+"squat_pieds_avances_smith_machine": {
+"rang": 63,
+"niveau": "essentiel"
+},
+"hip_thrust_au_poids_du_corps": {
+"rang": 64,
+"niveau": "essentiel"
+},
+"developpe_couche_smith_machine": {
+"rang": 65,
+"niveau": "essentiel"
+},
+"ecarte_incline_halteres": {
+"rang": 66,
+"niveau": "essentiel"
+},
+"rowing_menton_halteres": {
+"rang": 67,
+"niveau": "essentiel"
+},
+"roue_abdominale_a_genoux": {
+"rang": 68,
+"niveau": "essentiel"
+},
+"curl_machine": {
+"rang": 69,
+"niveau": "essentiel"
+},
+"squat_goblet_kettlebell": {
+"rang": 70,
+"niveau": "essentiel"
+},
+"fentes_avant_barre": {
+"rang": 71,
+"niveau": "essentiel"
+},
+"gainage_lateral": {
+"rang": 72,
+"niveau": "essentiel"
+},
+"pompes_inclinees_mains_surelevees": {
+"rang": 73,
+"niveau": "essentiel"
+},
+"tirage_vertical_supination_poulie": {
+"rang": 74,
+"niveau": "essentiel"
+},
+"rowing_poitrine_appuyee_sur_banc_incline_halteres": {
+"rang": 75,
+"niveau": "essentiel"
+},
+"souleve_de_terre_jambes_tendues_barre": {
+"rang": 76,
+"niveau": "essentiel"
+},
+"mountain_climbers": {
+"rang": 77,
+"niveau": "essentiel"
+},
+"souleve_de_terre_sumo_barre": {
+"rang": 78,
+"niveau": "essentiel"
+},
+"burpees": {
+"rang": 79,
+"niveau": "essentiel"
+},
+"superman_au_sol": {
+"rang": 80,
+"niveau": "essentiel"
+},
+"rowing_pendlay_barre": {
+"rang": 81,
+"niveau": "essentiel"
+},
+"pont_fessier_au_sol": {
+"rang": 82,
+"niveau": "essentiel"
+},
+"souleve_de_terre_halteres": {
+"rang": 83,
+"niveau": "essentiel"
+},
+"epaule_barre_complet_en_squat": {
+"rang": 84,
+"niveau": "essentiel"
+},
+"floor_press_barre": {
+"rang": 85,
+"niveau": "essentiel"
+},
+"elevations_frontales_poulie_basse": {
+"rang": 86,
+"niveau": "essentiel"
+},
+"squat_zercher_barre": {
+"rang": 87,
+"niveau": "essentiel"
+},
+"developpe_incline_halteres": {
+"rang": 88,
+"niveau": "essentiel"
+},
+"developpe_militaire_debout_barre": {
+"rang": 89,
+"niveau": "essentiel"
+},
+"developpe_incline_barre": {
+"rang": 90,
+"niveau": "essentiel"
+},
+"chest_press_assis_machine_guidee": {
+"rang": 91,
+"niveau": "essentiel"
+},
+"extension_poulie_haute_corde": {
+"rang": 92,
+"niveau": "essentiel"
+},
+"rowing_unilateral_haltere_appui_sur_banc": {
+"rang": 93,
+"niveau": "essentiel"
+},
+"curl_barre_ez": {
+"rang": 94,
+"niveau": "essentiel"
+},
+"gainage_planche_sur_les_avant_bras": {
+"rang": 95,
+"niveau": "essentiel"
+},
+"rowing_penche_deux_bras_halteres": {
+"rang": 96,
+"niveau": "essentiel"
+},
+"hack_squat_machine": {
+"rang": 97,
+"niveau": "essentiel"
+},
+"tractions_pronation": {
+"rang": 98,
+"niveau": "essentiel"
+},
+"split_squat_pied_arriere_au_sol_halteres": {
+"rang": 99,
+"niveau": "essentiel"
+},
+"sit_up": {
+"rang": 100,
+"niveau": "essentiel"
+},
+"extension_lombaire_banc_a_45": {
+"rang": 101,
+"niveau": "essentiel"
+},
+"extension_triceps_machine": {
+"rang": 102,
+"niveau": "essentiel"
+},
+"mollets_au_poids_du_corps": {
+"rang": 103,
+"niveau": "essentiel"
+},
+"squat_goblet_haltere": {
+"rang": 104,
+"niveau": "essentiel"
+},
+"tractions_assistees_machine": {
+"rang": 105,
+"niveau": "essentiel"
+},
+"tirage_vertical_prise_serree_neutre_poulie_triangle": {
+"rang": 106,
+"niveau": "essentiel"
+},
+"fentes_marchees_halteres": {
+"rang": 107,
+"niveau": "essentiel"
+},
+"dips_machine_guidee": {
+"rang": 108,
+"niveau": "essentiel"
+},
+"rowing_t_bar_landmine": {
+"rang": 109,
+"niveau": "essentiel"
+},
+"montee_sur_banc_au_poids_du_corps": {
+"rang": 110,
+"niveau": "essentiel"
+},
+"crunch_inverse": {
+"rang": 111,
+"niveau": "essentiel"
+},
+"russian_twist": {
+"rang": 112,
+"niveau": "essentiel"
+},
+"developpe_incline_smith_machine": {
+"rang": 113,
+"niveau": "essentiel"
+},
+"dead_bug": {
+"rang": 114,
+"niveau": "essentiel"
+},
+"tirage_vertical_unilateral_poulie": {
+"rang": 115,
+"niveau": "essentiel"
+},
+"pont_fessier_barre": {
+"rang": 116,
+"niveau": "essentiel"
+},
+"curl_pupitre_machine": {
+"rang": 117,
+"niveau": "essentiel"
+},
+"developpe_militaire_assis_barre": {
+"rang": 118,
+"niveau": "essentiel"
+},
+"developpe_decline_barre": {
+"rang": 119,
+"niveau": "essentiel"
+},
+"souleve_de_terre_jambes_tendues_halteres": {
+"rang": 120,
+"niveau": "essentiel"
+},
+"curl_poignets_barre": {
+"rang": 121,
+"niveau": "essentiel"
+},
+"dips_assistes_machine": {
+"rang": 122,
+"niveau": "essentiel"
+},
+"extension_couche_halteres": {
+"rang": 123,
+"niveau": "essentiel"
+},
+"developpe_pousse_push_press": {
+"rang": 124,
+"niveau": "essentiel"
+},
+"rowing_menton_poulie_basse": {
+"rang": 125,
+"niveau": "essentiel"
+},
+"curl_pupitre_haltere_un_bras": {
+"rang": 126,
+"niveau": "essentiel"
+},
+"crunch_au_sol": {
+"rang": 127,
+"niveau": "essentiel"
+},
+"dips_sur_banc": {
+"rang": 128,
+"niveau": "essentiel"
+},
+"fentes_arriere_halteres": {
+"rang": 129,
+"niveau": "essentiel"
+},
+"curl_allonge_sur_banc_plat_halteres_bras_pendants": {
+"rang": 130,
+"niveau": "essentiel"
+},
+"developpe_decline_halteres": {
+"rang": 131,
+"niveau": "essentiel"
+},
+"oiseau_aux_poulies_croisees": {
+"rang": 132,
+"niveau": "essentiel"
+},
+"oiseau_pec_deck_inverse": {
+"rang": 133,
+"niveau": "essentiel"
+},
+"mollets_a_la_presse_a_cuisses": {
+"rang": 134,
+"niveau": "essentiel"
+},
+"souleve_de_terre_partiel_depuis_les_blocs_rack_pull": {
+"rang": 135,
+"niveau": "essentiel"
+},
+"tractions_prise_large": {
+"rang": 136,
+"niveau": "essentiel"
+},
+"mollets_debout_barre": {
+"rang": 137,
+"niveau": "essentiel"
+},
+"souleve_de_terre_smith_machine": {
+"rang": 138,
+"niveau": "essentiel"
+},
+"mollets_debout_halteres": {
+"rang": 139,
+"niveau": "essentiel"
+},
+"pompes_sur_les_genoux": {
+"rang": 140,
+"niveau": "essentiel"
+},
+"curl_poignets_halteres": {
+"rang": 141,
+"niveau": "essentiel"
+},
+"kickback_poulie": {
+"rang": 142,
+"niveau": "essentiel"
+},
+"slam_ball_au_sol": {
+"rang": 143,
+"niveau": "essentiel"
+},
+"kickback_fessier_machine": {
+"rang": 144,
+"niveau": "essentiel"
+},
+"arrache_barre_complet_en_squat": {
+"rang": 145,
+"niveau": "essentiel"
+},
+"jumping_jacks": {
+"rang": 146,
+"niveau": "essentiel"
+},
+"squat_sur_box_barre": {
+"rang": 147,
+"niveau": "essentiel"
+},
+"arrache_kettlebell_un_bras": {
+"rang": 148,
+"niveau": "essentiel"
+},
+"squat_sur_une_jambe_pistol": {
+"rang": 149,
+"niveau": "essentiel"
+},
+"epaule_kettlebell": {
+"rang": 150,
+"niveau": "essentiel"
+},
+"jete_fente_split_jerk": {
+"rang": 151,
+"niveau": "essentiel"
+},
+"tirage_horizontal_prise_large_pronation_poulie_basse": {
+"rang": 152,
+"niveau": "essentiel"
+},
+"muscle_up_barre": {
+"rang": 153,
+"niveau": "essentiel"
+},
+"face_pull_poulie_corde": {
+"rang": 154,
+"niveau": "essentiel"
+},
+"rowing_assis_machine_guidee_poitrine_appuyee": {
+"rang": 155,
+"niveau": "essentiel"
+},
+"front_squat_barre": {
+"rang": 156,
+"niveau": "essentiel"
+},
+"kickback_haltere": {
+"rang": 157,
+"niveau": "essentiel"
+},
+"fentes_marchees_barre": {
+"rang": 158,
+"niveau": "essentiel"
+},
+"flexion_laterale_haltere": {
+"rang": 159,
+"niveau": "essentiel"
+},
+"chest_press_convergente_machine_a_disques": {
+"rang": 160,
+"niveau": "essentiel"
+},
+"curl_araignee_halteres_sur_banc_incline": {
+"rang": 161,
+"niveau": "essentiel"
+},
+"marche_du_fermier_halteres": {
+"rang": 162,
+"niveau": "essentiel"
+},
+"pallof_press_poulie": {
+"rang": 163,
+"niveau": "essentiel"
+},
+"curl_zottman_halteres": {
+"rang": 164,
+"niveau": "essentiel"
+},
+"fentes_laterales_haltere": {
+"rang": 165,
+"niveau": "essentiel"
+},
+"crunch_oblique": {
+"rang": 166,
+"niveau": "essentiel"
+},
+"pompes_prise_serree_triceps": {
+"rang": 167,
+"niveau": "essentiel"
+},
+"squat_sumo_kettlebell": {
+"rang": 168,
+"niveau": "essentiel"
+},
+"marche_rapide_exterieur": {
+"rang": 169,
+"niveau": "essentiel"
+},
+"barre_au_front_barre_droite": {
+"rang": 170,
+"niveau": "essentiel"
+},
+"pompes_declinees_pieds_sureleves": {
+"rang": 171,
+"niveau": "essentiel"
+},
+"jackknife_couteau_suisse": {
+"rang": 172,
+"niveau": "essentiel"
+},
+"dips_buste_droit_triceps": {
+"rang": 173,
+"niveau": "essentiel"
+},
+"developpe_couche_prise_large_barre": {
+"rang": 174,
+"niveau": "essentiel"
+},
+"tirage_vertical_machine_guidee": {
+"rang": 175,
+"niveau": "essentiel"
+},
+"shrug_smith_machine": {
+"rang": 176,
+"niveau": "essentiel"
+},
+"epaule_debout_power_clean": {
+"rang": 177,
+"niveau": "essentiel"
+},
+"abduction_debout_poulie_cheville": {
+"rang": 178,
+"niveau": "essentiel"
+},
+"rowing_renegat_halteres_position_pompe": {
+"rang": 179,
+"niveau": "essentiel"
+},
+"fentes_arriere_barre": {
+"rang": 180,
+"niveau": "essentiel"
+},
+"dragon_flag": {
+"rang": 181,
+"niveau": "essentiel"
+},
+"shrug_poulie_basse": {
+"rang": 182,
+"niveau": "essentiel"
+},
+"ecarte_debout_elastique": {
+"rang": 183,
+"niveau": "essentiel"
+},
+"shrug_machine": {
+"rang": 184,
+"niveau": "essentiel"
+},
+"arrache_haltere_un_bras": {
+"rang": 185,
+"niveau": "essentiel"
+},
+"extension_lombaire_machine_guidee": {
+"rang": 186,
+"niveau": "essentiel"
+},
+"developpe_incline_poulie": {
+"rang": 187,
+"niveau": "essentiel"
+},
+"elevations_laterales_elastique": {
+"rang": 188,
+"niveau": "essentiel"
+},
+"tractions_scapulaires": {
+"rang": 189,
+"niveau": "essentiel"
+},
+"epaule_jete_barre": {
+"rang": 190,
+"niveau": "essentiel"
+},
+"arrache_depuis_la_suspension_hang_snatch": {
+"rang": 191,
+"niveau": "essentiel"
+},
+"turkish_get_up_kettlebell": {
+"rang": 192,
+"niveau": "essentiel"
+},
+"thruster_barre": {
+"rang": 193,
+"niveau": "essentiel"
+},
+"tirage_d_arrache_snatch_pull": {
+"rang": 194,
+"niveau": "essentiel"
+},
+"extension_au_dessus_de_la_tete_poulie_corde": {
+"rang": 195,
+"niveau": "courant"
+},
+"extension_au_dessus_de_la_tete_haltere_deux_mains": {
+"rang": 196,
+"niveau": "courant"
+},
+"releve_de_jambes_au_sol": {
+"rang": 197,
+"niveau": "courant"
+},
+"curl_assis_halteres": {
+"rang": 198,
+"niveau": "courant"
+},
+"curl_pupitre_barre_ez": {
+"rang": 199,
+"niveau": "courant"
+},
+"split_squat_barre": {
+"rang": 200,
+"niveau": "courant"
+},
+"split_squat_au_poids_du_corps": {
+"rang": 201,
+"niveau": "courant"
+},
+"dips_barres_paralleles": {
+"rang": 202,
+"niveau": "courant"
+},
+"tirage_bras_tendus_poulie_barre": {
+"rang": 203,
+"niveau": "courant"
+},
+"leg_curl_couche_machine": {
+"rang": 204,
+"niveau": "courant"
+},
+"crunch_sur_swiss_ball": {
+"rang": 205,
+"niveau": "courant"
+},
+"tractions_prise_neutre": {
+"rang": 206,
+"niveau": "courant"
+},
+"crunch_leste_disque": {
+"rang": 207,
+"niveau": "courant"
+},
+"curl_pupitre_barre_droite": {
+"rang": 208,
+"niveau": "courant"
+},
+"chin_up_assistees_machine": {
+"rang": 209,
+"niveau": "courant"
+},
+"curl_couche_a_la_poulie_haute": {
+"rang": 210,
+"niveau": "courant"
+},
+"developpe_incline_machine_guidee": {
+"rang": 211,
+"niveau": "courant"
+},
+"reverse_hyperextension_machine": {
+"rang": 212,
+"niveau": "courant"
+},
+"l_sit_barres_paralleles": {
+"rang": 213,
+"niveau": "courant"
+},
+"crunch_bicyclette": {
+"rang": 214,
+"niveau": "courant"
+},
+"squat_sumo_haltere": {
+"rang": 215,
+"niveau": "courant"
+},
+"floor_press_halteres": {
+"rang": 216,
+"niveau": "courant"
+},
+"pont_fessier_unilateral": {
+"rang": 217,
+"niveau": "courant"
+},
+"developpe_couche_prise_serree_smith_machine": {
+"rang": 218,
+"niveau": "courant"
+},
+"sissy_squat": {
+"rang": 219,
+"niveau": "courant"
+},
+"sissy_squat_machine": {
+"rang": 220,
+"niveau": "courant"
+},
+"rowing_penche_smith_machine": {
+"rang": 221,
+"niveau": "courant"
+},
+"fentes_arriere_au_poids_du_corps": {
+"rang": 222,
+"niveau": "courant"
+},
+"souleve_de_terre_kettlebell": {
+"rang": 223,
+"niveau": "courant"
+},
+"hip_thrust_unilateral": {
+"rang": 224,
+"niveau": "courant"
+},
+"ecarte_incline_a_la_poulie": {
+"rang": 225,
+"niveau": "courant"
+},
+"glute_ham_raise_ghr": {
+"rang": 226,
+"niveau": "courant"
+},
+"elevations_laterales_assis_halteres": {
+"rang": 227,
+"niveau": "courant"
+},
+"tirage_horizontal_unilateral_poulie_basse": {
+"rang": 228,
+"niveau": "courant"
+},
+"mollets_smith_machine": {
+"rang": 229,
+"niveau": "courant"
+},
+"curl_marteau_assis_halteres": {
+"rang": 230,
+"niveau": "courant"
+},
+"ecarte_decline_halteres": {
+"rang": 231,
+"niveau": "courant"
+},
+"fentes_sautees": {
+"rang": 232,
+"niveau": "courant"
+},
+"tate_press_halteres": {
+"rang": 233,
+"niveau": "courant"
+},
+"saut_en_longueur_sans_elan": {
+"rang": 234,
+"niveau": "courant"
+},
+"pull_over_machine": {
+"rang": 235,
+"niveau": "courant"
+},
+"curl_inverse_poulie": {
+"rang": 236,
+"niveau": "courant"
+},
+"developpe_epaules_poulie": {
+"rang": 237,
+"niveau": "courant"
+},
+"curl_inverse_barre": {
+"rang": 238,
+"niveau": "courant"
+},
+"squat_landmine": {
+"rang": 239,
+"niveau": "courant"
+},
+"epaule_depuis_la_suspension_hang_clean": {
+"rang": 240,
+"niveau": "courant"
+},
+"squat_elastique": {
+"rang": 241,
+"niveau": "courant"
+},
+"developpe_couche_poulie": {
+"rang": 242,
+"niveau": "courant"
+},
+"tirage_vertical_elastique": {
+"rang": 243,
+"niveau": "courant"
+},
+"pompes_en_equilibre_contre_le_mur_handstand_push_up": {
+"rang": 244,
+"niveau": "courant"
+},
+"souleve_de_terre_en_deficit_barre": {
+"rang": 245,
+"niveau": "courant"
+},
+"leg_curl_debout_unilateral_machine": {
+"rang": 246,
+"niveau": "courant"
+},
+"thruster_kettlebells": {
+"rang": 247,
+"niveau": "courant"
+},
+"dips_buste_penche_pectoraux": {
+"rang": 248,
+"niveau": "courant"
+},
+"tractions_avec_elastique": {
+"rang": 249,
+"niveau": "courant"
+},
+"rouleau_a_poignets_wrist_roller": {
+"rang": 250,
+"niveau": "courant"
+},
+"arrache_debout_power_snatch": {
+"rang": 251,
+"niveau": "courant"
+},
+"face_pull_elastique": {
+"rang": 252,
+"niveau": "courant"
+},
+"squat_aerien_au_dessus_de_la_tete_barre": {
+"rang": 253,
+"niveau": "courant"
+},
+"dips_aux_anneaux": {
+"rang": 254,
+"niveau": "courant"
+},
+"curl_inverse_halteres": {
+"rang": 255,
+"niveau": "courant"
+},
+"presse_a_cuisses_horizontale_machine_guidee": {
+"rang": 256,
+"niveau": "courant"
+},
+"good_morning_au_poids_du_corps": {
+"rang": 257,
+"niveau": "courant"
+},
+"rowing_haut_coudes_ouverts_machine": {
+"rang": 258,
+"niveau": "courant"
+},
+"tractions_lestees": {
+"rang": 259,
+"niveau": "courant"
+},
+"curl_marteau_a_la_corde_poulie_basse": {
+"rang": 260,
+"niveau": "courant"
+},
+"pompes_lestees": {
+"rang": 261,
+"niveau": "courant"
+},
+"extension_poulie_haute_unilaterale": {
+"rang": 262,
+"niveau": "courant"
+},
+"bird_dog_quatre_pattes": {
+"rang": 263,
+"niveau": "courant"
+},
+"fentes_laterales_au_poids_du_corps": {
+"rang": 264,
+"niveau": "courant"
+},
+"cercles_de_bras": {
+"rang": 265,
+"niveau": "courant"
+},
+"curl_marteau_croise_devant_le_corps_haltere": {
+"rang": 266,
+"niveau": "courant"
+},
+"leg_extension_unilateral_machine": {
+"rang": 267,
+"niveau": "courant"
+},
+"ciseaux_scissor_kicks": {
+"rang": 268,
+"niveau": "courant"
+},
+"flexion_laterale_poulie": {
+"rang": 269,
+"niveau": "courant"
+},
+"battements_de_jambes_flutter_kicks": {
+"rang": 270,
+"niveau": "courant"
+},
+"extension_lombaire_lestee_banc_a_45": {
+"rang": 271,
+"niveau": "courant"
+},
+"mollets_unilateral_haltere": {
+"rang": 272,
+"niveau": "courant"
+},
+"squat_avec_pause_barre": {
+"rang": 273,
+"niveau": "courant"
+},
+"pull_over_a_la_poulie_haute_debout_bras_tendus": {
+"rang": 274,
+"niveau": "courant"
+},
+"corde_a_sauter": {
+"rang": 275,
+"niveau": "courant"
+},
+"curl_a_la_corde_poulie_basse": {
+"rang": 276,
+"niveau": "courant"
+},
+"pompes_piquees": {
+"rang": 277,
+"niveau": "courant"
+},
+"inchworm_chenille": {
+"rang": 278,
+"niveau": "courant"
+},
+"leg_curl_unilateral_couche_machine": {
+"rang": 279,
+"niveau": "courant"
+},
+"toucher_des_orteils_toe_touches": {
+"rang": 280,
+"niveau": "courant"
+},
+"extension_du_cou_couche_lestee": {
+"rang": 281,
+"niveau": "courant"
+},
+"course_sur_tapis": {
+"rang": 282,
+"niveau": "courant"
+},
+"gainage_leste_disque_sur_le_dos": {
+"rang": 283,
+"niveau": "courant"
+},
+"curl_drag_barre": {
+"rang": 284,
+"niveau": "courant"
+},
+"rotation_externe_poulie": {
+"rang": 285,
+"niveau": "courant"
+},
+"etirement_des_fessiers_figure_4_pigeon": {
+"rang": 286,
+"niveau": "courant"
+},
+"cobra": {
+"rang": 287,
+"niveau": "courant"
+},
+"shrug_trap_bar": {
+"rang": 288,
+"niveau": "courant"
+},
+"rowing_unilateral_kettlebell": {
+"rang": 289,
+"niveau": "courant"
+},
+"pallof_press_elastique": {
+"rang": 290,
+"niveau": "courant"
+},
+"extension_des_poignets_halteres": {
+"rang": 291,
+"niveau": "courant"
+},
+"squat_a_la_ceinture_belt_squat": {
+"rang": 292,
+"niveau": "courant"
+},
+"sit_up_leste_disque": {
+"rang": 293,
+"niveau": "courant"
+},
+"curl_elastique": {
+"rang": 294,
+"niveau": "courant"
+},
+"mollets_assis_haltere_sur_les_genoux": {
+"rang": 295,
+"niveau": "courant"
+},
+"rotation_interne_poulie": {
+"rang": 296,
+"niveau": "courant"
+},
+"rotation_landmine_arc_en_ciel": {
+"rang": 297,
+"niveau": "courant"
+},
+"cercles_de_chevilles": {
+"rang": 298,
+"niveau": "courant"
+},
+"rameur_endurance": {
+"rang": 299,
+"niveau": "courant"
+},
+"squat_sumo_barre": {
+"rang": 300,
+"niveau": "courant"
+},
+"curl_poignets_poulie": {
+"rang": 301,
+"niveau": "courant"
+},
+"chest_press_debout_poulie": {
+"rang": 302,
+"niveau": "courant"
+},
+"developpe_epaules_kettlebell": {
+"rang": 303,
+"niveau": "courant"
+},
+"developpe_decline_smith_machine": {
+"rang": 304,
+"niveau": "courant"
+},
+"curl_pupitre_marteau_haltere": {
+"rang": 305,
+"niveau": "courant"
+},
+"poussee_de_traineau": {
+"rang": 306,
+"niveau": "courant"
+},
+"pompes_diamant": {
+"rang": 307,
+"niveau": "courant"
+},
+"hip_thrust_elastique": {
+"rang": 308,
+"niveau": "courant"
+},
+"tirage_d_epaule_clean_pull": {
+"rang": 309,
+"niveau": "courant"
+},
+"releve_de_jambes_a_la_chaise_romaine": {
+"rang": 310,
+"niveau": "courant"
+},
+"souleve_de_terre_avec_elastique": {
+"rang": 311,
+"niveau": "courant"
+},
+"hip_thrust_machine": {
+"rang": 312,
+"niveau": "courant"
+},
+"souleve_de_terre_unilateral_haltere_une_jambe": {
+"rang": 313,
+"niveau": "courant"
+},
+"adduction_debout_poulie_cheville": {
+"rang": 314,
+"niveau": "courant"
+},
+"pistol_squat_leste_kettlebell": {
+"rang": 315,
+"niveau": "courant"
+},
+"developpe_incline_prise_serree_barre": {
+"rang": 316,
+"niveau": "courant"
+},
+"skips_montees_de_genoux_sautees": {
+"rang": 317,
+"niveau": "courant"
+},
+"pieds_a_la_barre_toes_to_bar": {
+"rang": 318,
+"niveau": "courant"
+},
+"hack_squat_barre_derriere_les_jambes": {
+"rang": 319,
+"niveau": "courant"
+},
+"developpe_pousse_kettlebell": {
+"rang": 320,
+"niveau": "courant"
+},
+"pompes_claquees": {
+"rang": 321,
+"niveau": "courant"
+},
+"elevations_frontales_elastique": {
+"rang": 322,
+"niveau": "courant"
+},
+"fentes_marchees_au_poids_du_corps": {
+"rang": 323,
+"niveau": "courant"
+},
+"oiseau_penche_halteres": {
+"rang": 324,
+"niveau": "courant"
+},
+"sit_up_decline": {
+"rang": 325,
+"niveau": "courant"
+},
+"barre_au_front_barre_ez": {
+"rang": 326,
+"niveau": "courant"
+},
+"dips_lestes": {
+"rang": 327,
+"niveau": "courant"
+},
+"marche_du_fermier_poignees_strongman": {
+"rang": 328,
+"niveau": "courant"
+},
+"curl_derriere_le_corps_poulie_bayesian": {
+"rang": 329,
+"niveau": "courant"
+},
+"souleve_de_terre_roumain_unilateral_haltere": {
+"rang": 330,
+"niveau": "courant"
+},
+"developpe_epaules_debout_halteres": {
+"rang": 331,
+"niveau": "courant"
+},
+"chat_vache_cat_cow": {
+"rang": 332,
+"niveau": "courant"
+},
+"flexion_laterale_elastique": {
+"rang": 333,
+"niveau": "courant"
+},
+"curl_unilateral_poulie_basse": {
+"rang": 334,
+"niveau": "courant"
+},
+"hip_thrust_haltere": {
+"rang": 335,
+"niveau": "courant"
+},
+"pont_fessier_haltere": {
+"rang": 336,
+"niveau": "courant"
+},
+"etirement_des_ischios_assis_ou_debout": {
+"rang": 337,
+"niveau": "courant"
+},
+"developpe_epaules_unilateral_haltere": {
+"rang": 338,
+"niveau": "courant"
+},
+"rowing_deltoides_arriere_halteres": {
+"rang": 339,
+"niveau": "courant"
+},
+"rowing_penche_supination_barre": {
+"rang": 340,
+"niveau": "courant"
+},
+"flexion_du_cou_couche_lestee": {
+"rang": 341,
+"niveau": "courant"
+},
+"rotations_du_buste": {
+"rang": 342,
+"niveau": "courant"
+},
+"balancements_de_jambes_lateraux": {
+"rang": 343,
+"niveau": "courant"
+},
+"elevation_laterale_unilaterale_haltere": {
+"rang": 344,
+"niveau": "courant"
+},
+"etirement_des_pectoraux_contre_un_mur": {
+"rang": 345,
+"niveau": "courant"
+},
+"bucheron_medecine_ball": {
+"rang": 346,
+"niveau": "courant"
+},
+"extension_au_dessus_de_la_tete_barre": {
+"rang": 347,
+"niveau": "courant"
+},
+"ecarte_unilateral_poulie": {
+"rang": 348,
+"niveau": "courant"
+},
+"course_a_pied_exterieur": {
+"rang": 349,
+"niveau": "courant"
+},
+"rouleau_de_massage_foam_roller": {
+"rang": 350,
+"niveau": "courant"
+},
+"machine_a_escaliers_stairmaster": {
+"rang": 351,
+"niveau": "courant"
+},
+"suspension_a_la_barre_dead_hang": {
+"rang": 352,
+"niveau": "courant"
+},
+"rowing_inverse_sangles_trx": {
+"rang": 353,
+"niveau": "courant"
+},
+"elliptique": {
+"rang": 354,
+"niveau": "courant"
+},
+"squat_safety_bar": {
+"rang": 355,
+"niveau": "courant"
+},
+"developpe_landmine_un_bras": {
+"rang": 356,
+"niveau": "courant"
+},
+"montee_sur_banc_barre": {
+"rang": 357,
+"niveau": "courant"
+},
+"curl_inverse_barre_ez": {
+"rang": 358,
+"niveau": "courant"
+},
+"front_squat_kettlebells": {
+"rang": 359,
+"niveau": "courant"
+},
+"gainage_avec_toucher_d_epaule": {
+"rang": 360,
+"niveau": "courant"
+},
+"curl_poulie_haute_double_biceps": {
+"rang": 361,
+"niveau": "courant"
+},
+"extension_poulie_haute_prise_inversee": {
+"rang": 362,
+"niveau": "courant"
+},
+"developpe_pousse_halteres": {
+"rang": 363,
+"niveau": "courant"
+},
+"ecarte_a_la_poulie_vis_a_vis_poulies_basses": {
+"rang": 364,
+"niveau": "courant"
+},
+"etirement_des_mollets_contre_un_mur": {
+"rang": 365,
+"niveau": "courant"
+},
+"curl_pupitre_poulie": {
+"rang": 366,
+"niveau": "courant"
+},
+"fente_bulgare_halteres": {
+"rang": 367,
+"niveau": "courant"
+},
+"tractions_prise_serree": {
+"rang": 368,
+"niveau": "courant"
+},
+"around_the_world_autour_de_la_taille": {
+"rang": 369,
+"niveau": "courant"
+},
+"extension_des_poignets_barre": {
+"rang": 370,
+"niveau": "courant"
+},
+"mollets_assis_barre_sur_les_genoux": {
+"rang": 371,
+"niveau": "courant"
+},
+"leg_curl_nordique_nordic_curl": {
+"rang": 372,
+"niveau": "courant"
+},
+"rowing_inverse_aux_anneaux": {
+"rang": 373,
+"niveau": "courant"
+},
+"rowing_penche_elastique": {
+"rang": 374,
+"niveau": "courant"
+},
+"leg_curl_sur_swiss_ball": {
+"rang": 375,
+"niveau": "courant"
+},
+"developpe_epaules_elastique": {
+"rang": 376,
+"niveau": "courant"
+},
+"elevations_laterales_couche_sur_banc_incline_haltere": {
+"rang": 377,
+"niveau": "courant"
+},
+"windmill_kettlebell": {
+"rang": 378,
+"niveau": "courant"
+},
+"gainage_dos_au_sol_reverse_plank": {
+"rang": 379,
+"niveau": "courant"
+},
+"elevations_laterales_en_y_halteres": {
+"rang": 380,
+"niveau": "courant"
+},
+"shrug_incline_buste_appuye_halteres": {
+"rang": 381,
+"niveau": "courant"
+},
+"crunch_croise_coude_genou": {
+"rang": 382,
+"niveau": "courant"
+},
+"gainage_creux_hollow_hold": {
+"rang": 383,
+"niveau": "courant"
+},
+"developpe_couche_prise_inversee_barre": {
+"rang": 384,
+"niveau": "courant"
+},
+"pull_over_barre": {
+"rang": 385,
+"niveau": "courant"
+},
+"ecartes_arriere_elastique_pull_apart": {
+"rang": 386,
+"niveau": "courant"
+},
+"mollets_a_l_ane_donkey_calf_raise": {
+"rang": 387,
+"niveau": "courant"
+},
+"montees_de_genoux_high_knees": {
+"rang": 388,
+"niveau": "courant"
+},
+"fentes_kettlebells": {
+"rang": 389,
+"niveau": "courant"
+},
+"pince_de_disques_plate_pinch": {
+"rang": 390,
+"niveau": "courant"
+},
+"curl_marteau_elastique": {
+"rang": 391,
+"niveau": "courant"
+},
+"clamshell_elastique": {
+"rang": 392,
+"niveau": "courant"
+},
+"squat_sangles_trx": {
+"rang": 393,
+"niveau": "courant"
+},
+"lancer_de_medecine_ball_a_la_poitrine": {
+"rang": 394,
+"niveau": "courant"
+},
+"tractions_archer": {
+"rang": 395,
+"niveau": "courant"
+},
+"pompes_avec_elastique": {
+"rang": 396,
+"niveau": "courant"
+},
+"curl_concentre_poulie": {
+"rang": 397,
+"niveau": "courant"
+},
+"squat_cosaque": {
+"rang": 398,
+"niveau": "courant"
+},
+"saut_en_contrebas_depth_jump": {
+"rang": 399,
+"niveau": "courant"
+},
+"squat_jefferson_barre_entre_les_jambes": {
+"rang": 400,
+"niveau": "courant"
+},
+"leg_extension_elastique": {
+"rang": 401,
+"niveau": "courant"
+},
+"rotation_du_buste_a_la_poulie_cable_twist": {
+"rang": 402,
+"niveau": "courant"
+},
+"ski": {
+"rang": 403,
+"niveau": "courant"
+},
+"touches_de_talons_heel_taps": {
+"rang": 404,
+"niveau": "courant"
+},
+"developpe_couche_machine_guidee": {
+"rang": 405,
+"niveau": "courant"
+},
+"extension_au_dessus_de_la_tete_assis_haltere": {
+"rang": 406,
+"niveau": "courant"
+},
+"curl_alterne_halteres": {
+"rang": 407,
+"niveau": "courant"
+},
+"oiseau_assis_penche_halteres": {
+"rang": 408,
+"niveau": "courant"
+},
+"presse_a_cuisses_unilaterale": {
+"rang": 409,
+"niveau": "courant"
+},
+"curl_incline_marteau_halteres": {
+"rang": 410,
+"niveau": "courant"
+},
+"marche_de_l_ours_bear_crawl": {
+"rang": 411,
+"niveau": "courant"
+},
+"developpe_couche_avec_pause_barre": {
+"rang": 412,
+"niveau": "courant"
+},
+"etirement_des_triceps_main_dans_le_dos": {
+"rang": 413,
+"niveau": "courant"
+},
+"posture_de_l_enfant": {
+"rang": 414,
+"niveau": "courant"
+},
+"curl_prise_large_barre": {
+"rang": 415,
+"niveau": "courant"
+},
+"chien_tete_en_bas": {
+"rang": 416,
+"niveau": "courant"
+},
+"rowing_gorilla_kettlebells": {
+"rang": 417,
+"niveau": "courant"
+},
+"rowing_inverse_sous_une_table": {
+"rang": 418,
+"niveau": "courant"
+},
+"talons_fesses_butt_kicks": {
+"rang": 419,
+"niveau": "courant"
+},
+"etirement_des_epaules_bras_croise": {
+"rang": 420,
+"niveau": "courant"
+},
+"swing_a_une_main_kettlebell": {
+"rang": 421,
+"niveau": "courant"
+},
+"etirement_du_canape_couch_stretch": {
+"rang": 422,
+"niveau": "courant"
+},
+"rowing_t_bar_poitrine_appuyee_machine": {
+"rang": 423,
+"niveau": "courant"
+},
+"etirement_des_flechisseurs_de_hanche_fente_a_genoux": {
+"rang": 424,
+"niveau": "courant"
+},
+"velo_d_appartement": {
+"rang": 425,
+"niveau": "courant"
+},
+"souleve_de_terre_d_epaule_clean_deadlift": {
+"rang": 426,
+"niveau": "courant"
+},
+"essuie_glaces_suspendu_windshield_wipers": {
+"rang": 427,
+"niveau": "courant"
+},
+"rowing_menton_smith_machine": {
+"rang": 428,
+"niveau": "courant"
+},
+"marche_du_fermier_kettlebells": {
+"rang": 429,
+"niveau": "courant"
+},
+"tirage_haut_kettlebell_sumo": {
+"rang": 430,
+"niveau": "courant"
+},
+"epaule_halteres": {
+"rang": 431,
+"niveau": "courant"
+},
+"gainage_sur_swiss_ball": {
+"rang": 432,
+"niveau": "courant"
+},
+"souleve_de_terre_roumain_trap_bar": {
+"rang": 433,
+"niveau": "courant"
+},
+"extension_lombaire_sur_swiss_ball": {
+"rang": 434,
+"niveau": "courant"
+},
+"souleve_de_terre_avec_pause_barre": {
+"rang": 435,
+"niveau": "courant"
+},
+"rotation_interne_elastique": {
+"rang": 436,
+"niveau": "courant"
+},
+"pompes_sur_medecine_ball": {
+"rang": 437,
+"niveau": "courant"
+},
+"cuban_press_halteres": {
+"rang": 438,
+"niveau": "courant"
+},
+"etirement_des_avant_bras_poignet": {
+"rang": 439,
+"niveau": "courant"
+},
+"shrug_derriere_le_dos_barre": {
+"rang": 440,
+"niveau": "courant"
+},
+"yoga": {
+"rang": 441,
+"niveau": "courant"
+},
+"pompes_prise_large": {
+"rang": 442,
+"niveau": "courant"
+},
+"frog_pump_pont_fessier_pieds_joints": {
+"rang": 443,
+"niveau": "courant"
+},
+"tirage_haut_high_pull_barre": {
+"rang": 444,
+"niveau": "courant"
+},
+"elevations_frontales_alternees_halteres": {
+"rang": 445,
+"niveau": "courant"
+},
+"rowing_deltoides_arriere_poulie_corde": {
+"rang": 446,
+"niveau": "courant"
+},
+"svend_press_disque": {
+"rang": 447,
+"niveau": "courant"
+},
+"pont_fessier_elastique_aux_genoux": {
+"rang": 448,
+"niveau": "courant"
+},
+"mollets_hack_squat": {
+"rang": 449,
+"niveau": "courant"
+},
+"etirement_des_adducteurs_papillon": {
+"rang": 450,
+"niveau": "courant"
+},
+"releve_de_jambes_sur_banc": {
+"rang": 451,
+"niveau": "courant"
+},
+"sauts_lateraux_par_dessus_un_obstacle": {
+"rang": 452,
+"niveau": "courant"
+},
+"developpe_derriere_la_nuque_barre": {
+"rang": 453,
+"niveau": "courant"
+},
+"rowing_menton_elastique": {
+"rang": 454,
+"niveau": "courant"
+},
+"pompes_sur_swiss_ball": {
+"rang": 455,
+"niveau": "courant"
+},
+"souleve_de_terre_machine_a_disques": {
+"rang": 456,
+"niveau": "courant"
+},
+"rowing_assis_elastique": {
+"rang": 457,
+"niveau": "courant"
+},
+"pas_chasses": {
+"rang": 458,
+"niveau": "courant"
+},
+"fentes_croisees_curtsy_halteres": {
+"rang": 459,
+"niveau": "courant"
+},
+"ecarte_couche_a_la_poulie_banc_plat": {
+"rang": 460,
+"niveau": "courant"
+},
+"kickback_fessier_a_quatre_pattes_elastique": {
+"rang": 461,
+"niveau": "courant"
+},
+"curl_sangles_trx": {
+"rang": 462,
+"niveau": "courant"
+},
+"pompes_spiderman": {
+"rang": 463,
+"niveau": "courant"
+},
+"releve_de_jambes_suspendu_oblique": {
+"rang": 464,
+"niveau": "courant"
+},
+"rotation_externe_couche_sur_le_cote_haltere": {
+"rang": 465,
+"niveau": "courant"
+},
+"developpe_epaules_alterne_halteres": {
+"rang": 466,
+"niveau": "courant"
+},
+"marche_laterale_elastique": {
+"rang": 467,
+"niveau": "courant"
+},
+"vagues_alternees": {
+"rang": 468,
+"niveau": "courant"
+},
+"halo_kettlebell_autour_de_la_tete": {
+"rang": 469,
+"niveau": "courant"
+},
+"good_morning_machine": {
+"rang": 470,
+"niveau": "courant"
+},
+"ecarte_sangles_trx": {
+"rang": 471,
+"niveau": "courant"
+},
+"floor_press_kettlebell": {
+"rang": 472,
+"niveau": "courant"
+},
+"epaule_debout_depuis_la_suspension": {
+"rang": 473,
+"niveau": "courant"
+},
+"crunch_elastique": {
+"rang": 474,
+"niveau": "courant"
+},
+"jete_debout_power_jerk": {
+"rang": 475,
+"niveau": "courant"
+},
+"releve_de_genoux_a_la_chaise_romaine": {
+"rang": 476,
+"niveau": "courant"
+},
+"thruster_halteres": {
+"rang": 477,
+"niveau": "courant"
+},
+"developpe_decline_poulie": {
+"rang": 478,
+"niveau": "courant"
+},
+"extension_croisee_a_la_poulie_cross_body": {
+"rang": 479,
+"niveau": "courant"
+},
+"pompes_sangles_trx": {
+"rang": 480,
+"niveau": "courant"
+},
+"chest_press_debout_elastique": {
+"rang": 481,
+"niveau": "courant"
+},
+"epaule_developpe_kettlebell": {
+"rang": 482,
+"niveau": "courant"
+},
+"epaule_developpe_halteres": {
+"rang": 483,
+"niveau": "courant"
+},
+"adduction_elastique": {
+"rang": 484,
+"niveau": "courant"
+},
+"extension_couche_poulie": {
+"rang": 485,
+"niveau": "courant"
+},
+"epaule_depuis_les_blocs": {
+"rang": 486,
+"niveau": "courant"
+},
+"equilibre_d_arrache_snatch_balance": {
+"rang": 487,
+"niveau": "courant"
+},
+"hack_squat_smith_machine": {
+"rang": 488,
+"niveau": "courant"
+},
+"front_squat_halteres": {
+"rang": 489,
+"niveau": "courant"
+},
+"shrug_elastique": {
+"rang": 490,
+"niveau": "courant"
+},
+"fractionne_court_sprints": {
+"rang": 491,
+"niveau": "courant"
+},
+"gainage_copenhagen_adducteurs": {
+"rang": 492,
+"niveau": "courant"
+},
+"squat_pendulaire_pendulum_machine": {
+"rang": 493,
+"niveau": "courant"
+},
+"squat_saute_barre": {
+"rang": 494,
+"niveau": "courant"
+},
+"genoux_aux_coudes_suspendu": {
+"rang": 495,
+"niveau": "courant"
+},
+"arrache_depuis_les_blocs": {
+"rang": 496,
+"niveau": "courant"
+},
+"tractions_sur_un_bras_assistees": {
+"rang": 497,
+"niveau": "courant"
+},
+"abduction_debout_elastique": {
+"rang": 498,
+"niveau": "courant"
+},
+"pompes_pseudo_planche": {
+"rang": 499,
+"niveau": "courant"
+},
+"rowing_penche_poulie": {
+"rang": 500,
+"niveau": "courant"
+},
+"extension_au_dessus_de_la_tete_barre_ez": {
+"rang": 501,
+"niveau": "courant"
+},
+"rowing_assis_convergent_machine_a_disques": {
+"rang": 502,
+"niveau": "courant"
+},
+"extension_au_dessus_de_la_tete_unilaterale_haltere": {
+"rang": 503,
+"niveau": "courant"
+},
+"flexion_laterale_kettlebell": {
+"rang": 504,
+"niveau": "courant"
+},
+"bucheron_poulie_basse_vers_le_haut": {
+"rang": 505,
+"niveau": "courant"
+},
+"bucheron_poulie_haute_wood_chop": {
+"rang": 506,
+"niveau": "courant"
+},
+"developpe_jm_barre": {
+"rang": 507,
+"niveau": "courant"
+},
+"rollout_barre_avec_disques": {
+"rang": 508,
+"niveau": "courant"
+},
+"curl_prise_serree_barre_ez": {
+"rang": 509,
+"niveau": "courant"
+},
+"marche_sur_tapis": {
+"rang": 510,
+"niveau": "courant"
+},
+"curl_marteau_alterne_halteres": {
+"rang": 511,
+"niveau": "courant"
+},
+"plus_grand_etirement_du_monde": {
+"rang": 512,
+"niveau": "courant"
+},
+"developpe_couche_prise_neutre_halteres": {
+"rang": 513,
+"niveau": "courant"
+},
+"barre_au_front_sur_banc_decline_barre_ez": {
+"rang": 514,
+"niveau": "courant"
+},
+"velo_exterieur": {
+"rang": 515,
+"niveau": "courant"
+},
+"releve_de_jambes_suspendu_leste": {
+"rang": 516,
+"niveau": "courant"
+},
+"squeeze_press_halteres": {
+"rang": 517,
+"niveau": "courant"
+},
+"superman_alterne_au_sol": {
+"rang": 518,
+"niveau": "courant"
+},
+"oiseau_couche_sur_banc_incline_halteres": {
+"rang": 519,
+"niveau": "courant"
+},
+"rowing_seal_barre_buste_a_plat": {
+"rang": 520,
+"niveau": "courant"
+},
+"velo_a_air_assault_echo_bike": {
+"rang": 521,
+"niveau": "courant"
+},
+"developpe_decline_machine_guidee": {
+"rang": 522,
+"niveau": "courant"
+},
+"sauts_genoux_poitrine_tuck_jumps": {
+"rang": 523,
+"niveau": "courant"
+},
+"developpe_couche_alterne_halteres": {
+"rang": 524,
+"niveau": "courant"
+},
+"rowing_menton_kettlebell": {
+"rang": 525,
+"niveau": "courant"
+},
+"curl_du_serveur_haltere_tenu_a_plat": {
+"rang": 526,
+"niveau": "courant"
+},
+"developpe_epaules_unilateral_kettlebell": {
+"rang": 527,
+"niveau": "courant"
+},
+"tirage_horizontal_a_la_corde_poulie_basse": {
+"rang": 528,
+"niveau": "courant"
+},
+"pompes_sur_halteres_poignees": {
+"rang": 529,
+"niveau": "courant"
+},
+"extension_vers_le_bas_elastique": {
+"rang": 530,
+"niveau": "courant"
+},
+"elevations_frontales_disque": {
+"rang": 531,
+"niveau": "courant"
+},
+"tirage_vertical_a_la_corde_poulie": {
+"rang": 532,
+"niveau": "courant"
+},
+"pull_through_elastique": {
+"rang": 533,
+"niveau": "courant"
+},
+"randonnee": {
+"rang": 534,
+"niveau": "courant"
+},
+"ouvertures_thoraciques_a_quatre_pattes": {
+"rang": 535,
+"niveau": "courant"
+},
+"curl_incline_poulie_basse": {
+"rang": 536,
+"niveau": "courant"
+},
+"leg_curl_poulie_cheville": {
+"rang": 537,
+"niveau": "courant"
+},
+"good_morning_elastique": {
+"rang": 538,
+"niveau": "courant"
+},
+"developpe_viking": {
+"rang": 539,
+"niveau": "courant"
+},
+"etirement_des_quadriceps_debout": {
+"rang": 540,
+"niveau": "courant"
+},
+"abduction_couche_sur_le_cote": {
+"rang": 541,
+"niveau": "courant"
+},
+"squat_barre_basse_barre": {
+"rang": 542,
+"niveau": "courant"
+},
+"rowing_penche_trap_bar": {
+"rang": 543,
+"niveau": "courant"
+},
+"star_jumps_sauts_en_etoile": {
+"rang": 544,
+"niveau": "courant"
+},
+"developpe_epaules_convergent_machine_a_disques": {
+"rang": 545,
+"niveau": "courant"
+},
+"sauts_lateraux_skaters": {
+"rang": 546,
+"niveau": "courant"
+},
+"extension_triceps_sangles_trx": {
+"rang": 547,
+"niveau": "courant"
+},
+"montee_sur_banc_laterale_halteres": {
+"rang": 548,
+"niveau": "courant"
+},
+"etirement_des_biceps_contre_un_mur": {
+"rang": 549,
+"niveau": "courant"
+},
+"souleve_de_terre_prise_arrache_barre": {
+"rang": 550,
+"niveau": "courant"
+},
+"jete_kettlebell_un_bras": {
+"rang": 551,
+"niveau": "courant"
+},
+"pike_sur_swiss_ball": {
+"rang": 552,
+"niveau": "courant"
+},
+"pompes_aux_anneaux": {
+"rang": 553,
+"niveau": "courant"
+},
+"lancer_de_medecine_ball_contre_le_mur_rotation": {
+"rang": 554,
+"niveau": "courant"
+},
+"rowing_penche_barre_ez": {
+"rang": 555,
+"niveau": "courant"
+},
+"good_morning_assis_barre": {
+"rang": 556,
+"niveau": "courant"
+},
+"developpe_incline_unilateral_haltere": {
+"rang": 557,
+"niveau": "courant"
+},
+"tirage_de_traineau_harnais_en_avant": {
+"rang": 558,
+"niveau": "courant"
+},
+"tirage_de_traineau_en_marchant_a_reculons": {
+"rang": 559,
+"niveau": "courant"
+},
+"wall_ball_medecine_ball_contre_le_mur": {
+"rang": 560,
+"niveau": "courant"
+},
+"pull_over_barre_ez": {
+"rang": 561,
+"niveau": "courant"
+},
+"curl_pupitre_inverse_barre_ez": {
+"rang": 562,
+"niveau": "courant"
+},
+"fire_hydrant_a_quatre_pattes": {
+"rang": 563,
+"niveau": "courant"
+},
+"marche_valise_une_seule_charge": {
+"rang": 564,
+"niveau": "courant"
+},
+"fente_arriere_sangles_trx": {
+"rang": 565,
+"niveau": "courant"
+},
+"squat_poussee_squat_thrust": {
+"rang": 566,
+"niveau": "courant"
+},
+"chien_tete_en_haut_yoga": {
+"rang": 567,
+"niveau": "courant"
+},
+"rotation_externe_elastique": {
+"rang": 568,
+"niveau": "courant"
+},
+"releve_de_pointes_contre_le_mur": {
+"rang": 569,
+"niveau": "courant"
+},
+"pike_aux_sangles_trx": {
+"rang": 570,
+"niveau": "courant"
+},
+"v_sit": {
+"rang": 571,
+"niveau": "courant"
+},
+"arrache_debout_depuis_la_suspension": {
+"rang": 572,
+"niveau": "courant"
+},
+"etirement_des_dorsaux_suspendu_ou_a_genoux": {
+"rang": 573,
+"niveau": "courant"
+},
+"mollets_elastique": {
+"rang": 574,
+"niveau": "courant"
+},
+"ecarte_au_sol_halteres": {
+"rang": 575,
+"niveau": "courant"
+},
+"rollout_sangles_trx": {
+"rang": 576,
+"niveau": "courant"
+},
+"retournement_de_pneu": {
+"rang": 577,
+"niveau": "courant"
+},
+"mountain_climbers_sangles_trx": {
+"rang": 578,
+"niveau": "courant"
+},
+"epaule_developpe_barre": {
+"rang": 579,
+"niveau": "courant"
+},
+"pompes_sur_un_bras": {
+"rang": 580,
+"niveau": "courant"
+},
+"pompes_scapulaires": {
+"rang": 581,
+"niveau": "courant"
+},
+"rowing_meadows_landmine_un_bras": {
+"rang": 582,
+"niveau": "courant"
+},
+"jete_en_squat_squat_jerk": {
+"rang": 583,
+"niveau": "courant"
+},
+"developpe_couche_sur_planche_board_press": {
+"rang": 584,
+"niveau": "courant"
+},
+"fentes_arriere_smith_machine": {
+"rang": 585,
+"niveau": "courant"
+},
+"leg_curl_haltere_entre_les_pieds": {
+"rang": 586,
+"niveau": "courant"
+},
+"leg_extension_poulie_cheville": {
+"rang": 587,
+"niveau": "courant"
+},
+"pompes_archer": {
+"rang": 588,
+"niveau": "courant"
+},
+"presse_a_cuisses_smith_machine_couche": {
+"rang": 589,
+"niveau": "courant"
+},
+"skin_the_cat_retournement": {
+"rang": 590,
+"niveau": "courant"
+},
+"tractions_kipping": {
+"rang": 591,
+"niveau": "courant"
+},
+"tractions_negatives": {
+"rang": 592,
+"niveau": "courant"
+},
+"ecarte_a_la_poulie_vis_a_vis_poulies_hautes": {
+"rang": 593,
+"niveau": "courant"
+},
+"elevation_en_y_poulie": {
+"rang": 594,
+"niveau": "courant"
+},
+"extension_poulie_haute_barre_en_v": {
+"rang": 595,
+"niveau": "specialise"
+},
+"pont_fessier_sur_swiss_ball": {
+"rang": 596,
+"niveau": "specialise"
+},
+"presse_a_cuisses_pieds_ecartes": {
+"rang": 597,
+"niveau": "specialise"
+},
+"glissements_au_mur_wall_slides": {
+"rang": 598,
+"niveau": "specialise"
+},
+"marche_du_crabe_crab_walk": {
+"rang": 599,
+"niveau": "specialise"
+},
+"fente_bulgare_au_poids_du_corps": {
+"rang": 600,
+"niveau": "specialise"
+},
+"rowing_kroc_haltere_lourd": {
+"rang": 601,
+"niveau": "specialise"
+},
+"developpe_epaules_prise_neutre_halteres": {
+"rang": 602,
+"niveau": "specialise"
+},
+"haussement_explosif_power_shrug": {
+"rang": 603,
+"niveau": "specialise"
+},
+"reverse_nordic_extension_des_genoux_a_genoux": {
+"rang": 604,
+"niveau": "specialise"
+},
+"etirement_du_bas_du_dos_genoux_a_la_poitrine": {
+"rang": 605,
+"niveau": "specialise"
+},
+"developpe_incline_prise_neutre_halteres": {
+"rang": 606,
+"niveau": "specialise"
+},
+"pompes_t_avec_rotation": {
+"rang": 607,
+"niveau": "specialise"
+},
+"velo_semi_allonge": {
+"rang": 608,
+"niveau": "specialise"
+},
+"swing_americain_au_dessus_de_la_tete": {
+"rang": 609,
+"niveau": "specialise"
+},
+"developpe_larsen_barre": {
+"rang": 610,
+"niveau": "specialise"
+},
+"mountain_climbers_croises": {
+"rang": 611,
+"niveau": "specialise"
+},
+"dips_sur_chaise": {
+"rang": 612,
+"niveau": "specialise"
+},
+"russian_twist_leste_disque_ou_medecine_ball": {
+"rang": 613,
+"niveau": "specialise"
+},
+"elevations_3_directions_halteres": {
+"rang": 614,
+"niveau": "specialise"
+},
+"rowing_debout_elastique": {
+"rang": 615,
+"niveau": "specialise"
+},
+"squat_avec_rebond_pulse_haltere": {
+"rang": 616,
+"niveau": "specialise"
+},
+"sauts_groupes_a_la_corde_pogo": {
+"rang": 617,
+"niveau": "specialise"
+},
+"spoto_press_barre": {
+"rang": 618,
+"niveau": "specialise"
+},
+"good_morning_haltere": {
+"rang": 619,
+"niveau": "specialise"
+},
+"squat_developpe_halteres_en_deux_temps": {
+"rang": 620,
+"niveau": "specialise"
+},
+"tirage_bras_tendus_elastique": {
+"rang": 621,
+"niveau": "specialise"
+},
+"cercles_de_hanches": {
+"rang": 622,
+"niveau": "specialise"
+},
+"balancements_de_jambes_avant_arriere": {
+"rang": 623,
+"niveau": "specialise"
+},
+"burpees_sans_pompe": {
+"rang": 624,
+"niveau": "specialise"
+},
+"souleve_de_terre_roumain_landmine": {
+"rang": 625,
+"niveau": "specialise"
+},
+"developpe_couche_unilateral_haltere": {
+"rang": 626,
+"niveau": "specialise"
+},
+"pilates": {
+"rang": 627,
+"niveau": "specialise"
+},
+"gainage_jacks_ecarts_de_pieds": {
+"rang": 628,
+"niveau": "specialise"
+},
+"planche_avec_saut_des_pieds_plank_jacks": {
+"rang": 629,
+"niveau": "specialise"
+},
+"curl_avec_disque": {
+"rang": 630,
+"niveau": "specialise"
+},
+"squat_trap_bar": {
+"rang": 631,
+"niveau": "specialise"
+},
+"pompes_explosives": {
+"rang": 632,
+"niveau": "specialise"
+},
+"squat_saute_halteres": {
+"rang": 633,
+"niveau": "specialise"
+},
+"fentes_elastique": {
+"rang": 634,
+"niveau": "specialise"
+},
+"kickback_elastique": {
+"rang": 635,
+"niveau": "specialise"
+},
+"natation_crawl": {
+"rang": 636,
+"niveau": "specialise"
+},
+"frog_hip_thrust_elastique": {
+"rang": 637,
+"niveau": "specialise"
+},
+"marche_du_fermier_trap_bar": {
+"rang": 638,
+"niveau": "specialise"
+},
+"le_cent_pilates": {
+"rang": 639,
+"niveau": "specialise"
+},
+"posture_du_bateau_boat_pose": {
+"rang": 640,
+"niveau": "specialise"
+},
+"coups_de_pied_avant_alternes": {
+"rang": 641,
+"niveau": "specialise"
+},
+"rowing_sur_banc_plat_a_plat_ventre_halteres": {
+"rang": 642,
+"niveau": "specialise"
+},
+"rotation_de_hanches_90_90": {
+"rang": 643,
+"niveau": "specialise"
+},
+"arrache_musculaire_muscle_snatch": {
+"rang": 644,
+"niveau": "specialise"
+},
+"jete_pousse_push_jerk": {
+"rang": 645,
+"niveau": "specialise"
+},
+"marche_serveur_charge_au_dessus_de_la_tete": {
+"rang": 646,
+"niveau": "specialise"
+},
+"tirage_vertical_derriere_la_nuque_poulie": {
+"rang": 647,
+"niveau": "specialise"
+},
+"torsion_allongee": {
+"rang": 648,
+"niveau": "specialise"
+},
+"rollout_sur_swiss_ball": {
+"rang": 649,
+"niveau": "specialise"
+},
+"squat_saute_trap_bar": {
+"rang": 650,
+"niveau": "specialise"
+},
+"sauts_sur_une_jambe": {
+"rang": 651,
+"niveau": "specialise"
+},
+"gainage_sangles_trx_pieds_suspendus": {
+"rang": 652,
+"niveau": "specialise"
+},
+"sauts_sur_step_montees_rapides": {
+"rang": 653,
+"niveau": "specialise"
+},
+"salutation_au_soleil": {
+"rang": 654,
+"niveau": "specialise"
+},
+"lancer_de_medecine_ball_au_dessus_de_la_tete": {
+"rang": 655,
+"niveau": "specialise"
+},
+"gainage_ours_bear_hold": {
+"rang": 656,
+"niveau": "specialise"
+},
+"squat_aerien_unilateral_kettlebell": {
+"rang": 657,
+"niveau": "specialise"
+},
+"equilibre_en_corbeau_crow_pose": {
+"rang": 658,
+"niveau": "specialise"
+},
+"tractions_de_corde_rope_climb": {
+"rang": 659,
+"niveau": "specialise"
+},
+"posture_du_guerrier_yoga": {
+"rang": 660,
+"niveau": "specialise"
+},
+"extension_couche_unilaterale_haltere": {
+"rang": 661,
+"niveau": "specialise"
+},
+"fentes_avec_deficit_halteres_pied_avant_sureleve": {
+"rang": 662,
+"niveau": "specialise"
+},
+"roller_patin": {
+"rang": 663,
+"niveau": "specialise"
+},
+"marche_sur_les_mains": {
+"rang": 664,
+"niveau": "specialise"
+},
+"arrache_en_fente_split_snatch": {
+"rang": 665,
+"niveau": "specialise"
+},
+"fente_bulgare_barre": {
+"rang": 666,
+"niveau": "specialise"
+},
+"presse_a_cuisses_elastique_couche": {
+"rang": 667,
+"niveau": "specialise"
+},
+"adduction_couche_sur_le_cote": {
+"rang": 668,
+"niveau": "specialise"
+},
+"corde_a_sauter_double_double_unders": {
+"rang": 669,
+"niveau": "specialise"
+},
+"coups_de_poing_directs_jab_cross": {
+"rang": 670,
+"niveau": "specialise"
+},
+"crunch_debout_a_la_poulie_un_bras": {
+"rang": 671,
+"niveau": "specialise"
+},
+"curl_araignee_barre_ez": {
+"rang": 672,
+"niveau": "specialise"
+},
+"curl_poignets_derriere_le_dos_barre": {
+"rang": 673,
+"niveau": "specialise"
+},
+"dead_bug_leste": {
+"rang": 674,
+"niveau": "specialise"
+},
+"dips_coreens": {
+"rang": 675,
+"niveau": "specialise"
+},
+"developpe_z_assis_au_sol_barre": {
+"rang": 676,
+"niveau": "specialise"
+},
+"developpe_couche_pieds_leves_barre": {
+"rang": 677,
+"niveau": "specialise"
+},
+"developpe_incline_elastique": {
+"rang": 678,
+"niveau": "specialise"
+},
+"developpe_incline_prise_inversee_halteres": {
+"rang": 679,
+"niveau": "specialise"
+},
+"escalade": {
+"rang": 680,
+"niveau": "specialise"
+},
+"extension_triceps_au_poids_du_corps_sur_barre": {
+"rang": 681,
+"niveau": "specialise"
+},
+"fente_bulgare_smith_machine": {
+"rang": 682,
+"niveau": "specialise"
+},
+"fentes_avant_poulie_basse": {
+"rang": 683,
+"niveau": "specialise"
+},
+"l_sit_au_sol": {
+"rang": 684,
+"niveau": "specialise"
+},
+"leg_curl_nordique_assiste_elastique": {
+"rang": 685,
+"niveau": "specialise"
+},
+"muscle_up_aux_anneaux": {
+"rang": 686,
+"niveau": "specialise"
+},
+"pistol_squat_assiste": {
+"rang": 687,
+"niveau": "specialise"
+},
+"planche_complete": {
+"rang": 688,
+"niveau": "specialise"
+},
+"pompes_en_planche_groupee": {
+"rang": 689,
+"niveau": "specialise"
+},
+"pompes_hindoues": {
+"rang": 690,
+"niveau": "specialise"
+},
+"pompes_sur_les_poings": {
+"rang": 691,
+"niveau": "specialise"
+},
+"pull_over_couche_a_la_poulie": {
+"rang": 692,
+"niveau": "specialise"
+},
+"rotation_du_tronc_machine": {
+"rang": 693,
+"niveau": "specialise"
+},
+"roue_abdominale_debout": {
+"rang": 694,
+"niveau": "specialise"
+},
+"rowing_debout_poulie": {
+"rang": 695,
+"niveau": "specialise"
+},
+"rowing_inverse_prise_supination": {
+"rang": 696,
+"niveau": "specialise"
+},
+"rowing_menton_barre_ez": {
+"rang": 697,
+"niveau": "specialise"
+},
+"rowing_unilateral_machine": {
+"rang": 698,
+"niveau": "specialise"
+},
+"rowing_a_la_serviette_towel_row": {
+"rang": 699,
+"niveau": "specialise"
+},
+"snowboard": {
+"rang": 700,
+"niveau": "specialise"
+},
+"souleve_de_terre_roumain_smith_machine": {
+"rang": 701,
+"niveau": "specialise"
+},
+"squat_avec_poussee_vers_le_haut_squat_row_poulie": {
+"rang": 702,
+"niveau": "specialise"
+},
+"squat_cosaque_haltere": {
+"rang": 703,
+"niveau": "specialise"
+},
+"squat_crevette_shrimp": {
+"rang": 704,
+"niveau": "specialise"
+},
+"squat_goblet_talons_sureleves_haltere": {
+"rang": 705,
+"niveau": "specialise"
+},
+"swing_haltere": {
+"rang": 706,
+"niveau": "specialise"
+},
+"tirage_bras_tendus_poulie_corde": {
+"rang": 707,
+"niveau": "specialise"
+},
+"tractions_aux_anneaux": {
+"rang": 708,
+"niveau": "specialise"
+},
+"uppercuts_rapides": {
+"rang": 709,
+"niveau": "specialise"
+},
+"elevations_laterales_kettlebells": {
+"rang": 710,
+"niveau": "specialise"
+},
+"equilibre_contre_le_mur_dos_au_mur": {
+"rang": 711,
+"niveau": "specialise"
+},
+"stepper": {
+"rang": 712,
+"niveau": "specialise"
+},
+"rowing_unilateral_debout_a_la_poulie_shotgun_row": {
+"rang": 713,
+"niveau": "specialise"
+},
+"pont_fessier_pieds_sureleves": {
+"rang": 714,
+"niveau": "specialise"
+},
+"presse_a_cuisses_pieds_serres": {
+"rang": 715,
+"niveau": "specialise"
+},
+"shadow_boxing": {
+"rang": 716,
+"niveau": "specialise"
+},
+"hack_squat_inverse_machine": {
+"rang": 717,
+"niveau": "specialise"
+},
+"trail": {
+"rang": 718,
+"niveau": "specialise"
+},
+"gainage_stir_the_pot_swiss_ball": {
+"rang": 719,
+"niveau": "specialise"
+},
+"bucheron_haltere": {
+"rang": 720,
+"niveau": "specialise"
+},
+"fire_hydrant_elastique": {
+"rang": 721,
+"niveau": "specialise"
+},
+"vacuum_abdominal": {
+"rang": 722,
+"niveau": "specialise"
+},
+"pompes_negatives_descente_lente": {
+"rang": 723,
+"niveau": "specialise"
+},
+"skierg": {
+"rang": 724,
+"niveau": "specialise"
+},
+"arch_hold_superman_tenu": {
+"rang": 725,
+"niveau": "specialise"
+},
+"elevations_laterales_derriere_le_dos_poulie": {
+"rang": 726,
+"niveau": "specialise"
+},
+"oiseau_unilateral_poulie": {
+"rang": 727,
+"niveau": "specialise"
+},
+"sac_de_frappe": {
+"rang": 728,
+"niveau": "specialise"
+},
+"slam_lateral_rotation": {
+"rang": 729,
+"niveau": "specialise"
+},
+"good_morning_kettlebell": {
+"rang": 730,
+"niveau": "specialise"
+},
+"rotation_externe_a_90_poulie": {
+"rang": 731,
+"niveau": "specialise"
+},
+"gainage_dynamique_planche_pompe_up_down": {
+"rang": 732,
+"niveau": "specialise"
+},
+"curl_halteres_en_supination_rotation": {
+"rang": 733,
+"niveau": "specialise"
+},
+"lu_raise_disques_ou_halteres": {
+"rang": 734,
+"niveau": "specialise"
+},
+"gainage_bras_tendus": {
+"rang": 735,
+"niveau": "specialise"
+},
+"pont_fessier_tenu_isometrique": {
+"rang": 736,
+"niveau": "specialise"
+},
+"souleve_de_terre_roumain_elastique": {
+"rang": 737,
+"niveau": "specialise"
+},
+"epaule_musculaire_muscle_clean": {
+"rang": 738,
+"niveau": "specialise"
+},
+"burpees_avec_saut_sur_box": {
+"rang": 739,
+"niveau": "specialise"
+},
+"burpees_saut_par_dessus_la_barre": {
+"rang": 740,
+"niveau": "specialise"
+},
+"tractions_butterfly": {
+"rang": 741,
+"niveau": "specialise"
+},
+"tirage_haut_d_epaule_clean_high_pull": {
+"rang": 742,
+"niveau": "specialise"
+},
+"sots_press_barre": {
+"rang": 743,
+"niveau": "specialise"
+},
+"tirage_haut_d_arrache_snatch_high_pull": {
+"rang": 744,
+"niveau": "specialise"
+},
+"genoux_a_la_poitrine_assis": {
+"rang": 745,
+"niveau": "specialise"
+},
+"genoux_a_la_poitrine_sur_swiss_ball": {
+"rang": 746,
+"niveau": "specialise"
+},
+"rowing_alterne_halteres": {
+"rang": 747,
+"niveau": "specialise"
+},
+"abduction_assise_buste_penche_machine": {
+"rang": 748,
+"niveau": "specialise"
+},
+"bucheron_elastique": {
+"rang": 749,
+"niveau": "specialise"
+},
+"cercles_a_la_corde": {
+"rang": 750,
+"niveau": "specialise"
+},
+"chest_press_unilaterale_machine": {
+"rang": 751,
+"niveau": "specialise"
+},
+"chin_up_lestees": {
+"rang": 752,
+"niveau": "specialise"
+},
+"corde_a_sauter_lestee": {
+"rang": 753,
+"niveau": "specialise"
+},
+"curl_kettlebell": {
+"rang": 754,
+"niveau": "specialise"
+},
+"curl_21_barre": {
+"rang": 755,
+"niveau": "specialise"
+},
+"curl_au_poids_du_corps_sous_une_barre": {
+"rang": 756,
+"niveau": "specialise"
+},
+"curl_marteau_barre_multiprise": {
+"rang": 757,
+"niveau": "specialise"
+},
+"curl_vis_a_vis_aux_deux_poulies_hautes": {
+"rang": 758,
+"niveau": "specialise"
+},
+"demi_turkish_get_up_jusqu_a_la_main": {
+"rang": 759,
+"niveau": "specialise"
+},
+"dips_avec_elastique": {
+"rang": 760,
+"niveau": "specialise"
+},
+"dips_negatifs": {
+"rang": 761,
+"niveau": "specialise"
+},
+"dips_a_la_barre_droite": {
+"rang": 762,
+"niveau": "specialise"
+},
+"donkey_kick_au_poids_du_corps": {
+"rang": 763,
+"niveau": "specialise"
+},
+"developpe_larsen_halteres": {
+"rang": 764,
+"niveau": "specialise"
+},
+"developpe_bottoms_up_kettlebell": {
+"rang": 765,
+"niveau": "specialise"
+},
+"developpe_couche_kettlebells": {
+"rang": 766,
+"niveau": "specialise"
+},
+"developpe_couche_machine_a_disques": {
+"rang": 767,
+"niveau": "specialise"
+},
+"developpe_couche_elastique": {
+"rang": 768,
+"niveau": "specialise"
+},
+"developpe_couche_avec_elastiques_barre": {
+"rang": 769,
+"niveau": "specialise"
+},
+"developpe_couche_prise_serree_halteres": {
+"rang": 770,
+"niveau": "specialise"
+},
+"developpe_incline_machine_a_disques": {
+"rang": 771,
+"niveau": "specialise"
+},
+"developpe_landmine_a_genoux_un_bras": {
+"rang": 772,
+"niveau": "specialise"
+},
+"developpe_epaules_smith_machine": {
+"rang": 773,
+"niveau": "specialise"
+},
+"extension_au_dessus_de_la_tete_machine": {
+"rang": 774,
+"niveau": "specialise"
+},
+"extension_au_dessus_de_la_tete_elastique": {
+"rang": 775,
+"niveau": "specialise"
+},
+"extension_poulie_haute_unilaterale_prise_inversee": {
+"rang": 776,
+"niveau": "specialise"
+},
+"face_pull_assis_poulie": {
+"rang": 777,
+"niveau": "specialise"
+},
+"fente_bulgare_kettlebell_en_goblet": {
+"rang": 778,
+"niveau": "specialise"
+},
+"fentes_landmine_arriere": {
+"rang": 779,
+"niveau": "specialise"
+},
+"flexion_laterale_du_cou_elastique": {
+"rang": 780,
+"niveau": "specialise"
+},
+"front_squat_unilateral_kettlebell": {
+"rang": 781,
+"niveau": "specialise"
+},
+"gainage_avec_passage_de_kettlebell": {
+"rang": 782,
+"niveau": "specialise"
+},
+"gainage_lateral_avec_rotation": {
+"rang": 783,
+"niveau": "specialise"
+},
+"good_morning_smith_machine": {
+"rang": 784,
+"niveau": "specialise"
+},
+"hip_thrust_smith_machine": {
+"rang": 785,
+"niveau": "specialise"
+},
+"hip_thrust_b_stance_barre": {
+"rang": 786,
+"niveau": "specialise"
+},
+"hollow_rock": {
+"rang": 787,
+"niveau": "specialise"
+},
+"jumping_jacks_croises": {
+"rang": 788,
+"niveau": "specialise"
+},
+"jumping_jacks_sans_saut_pas_lateraux": {
+"rang": 789,
+"niveau": "specialise"
+},
+"kickboxing": {
+"rang": 790,
+"niveau": "specialise"
+},
+"leg_curl_elastique": {
+"rang": 791,
+"niveau": "specialise"
+},
+"leg_curl_glisse_au_sol_serviette": {
+"rang": 792,
+"niveau": "specialise"
+},
+"marche_au_mur_wall_walk": {
+"rang": 793,
+"niveau": "specialise"
+},
+"marche_du_joug_yoke_walk": {
+"rang": 794,
+"niveau": "specialise"
+},
+"marche_du_monstre_elastique": {
+"rang": 795,
+"niveau": "specialise"
+},
+"montee_d_escaliers_exterieur": {
+"rang": 796,
+"niveau": "specialise"
+},
+"montee_sur_banc_kettlebell": {
+"rang": 797,
+"niveau": "specialise"
+},
+"montee_sur_chaise": {
+"rang": 798,
+"niveau": "specialise"
+},
+"muscle_up_assiste_elastique": {
+"rang": 799,
+"niveau": "specialise"
+},
+"oiseau_sangles_trx": {
+"rang": 800,
+"niveau": "specialise"
+},
+"passe_en_huit_entre_les_jambes_figure_8": {
+"rang": 801,
+"niveau": "specialise"
+},
+"pierre_d_atlas": {
+"rang": 802,
+"niveau": "specialise"
+},
+"pince_a_main_hand_gripper": {
+"rang": 803,
+"niveau": "specialise"
+},
+"planche_jambes_ecartees_straddle": {
+"rang": 804,
+"niveau": "specialise"
+},
+"poirier_tete_au_sol": {
+"rang": 805,
+"niveau": "specialise"
+},
+"pompes_en_equilibre_libre": {
+"rang": 806,
+"niveau": "specialise"
+},
+"pompes_sur_le_bout_des_doigts": {
+"rang": 807,
+"niveau": "specialise"
+},
+"port_de_sac_leste_sandbag_carry": {
+"rang": 808,
+"niveau": "specialise"
+},
+"press_under_developpe_barre_a_l_horizontale_sangles": {
+"rang": 809,
+"niveau": "specialise"
+},
+"presse_a_cuisses_verticale": {
+"rang": 810,
+"niveau": "specialise"
+},
+"pull_over_kettlebell": {
+"rang": 811,
+"niveau": "specialise"
+},
+"rollout_aux_anneaux": {
+"rang": 812,
+"niveau": "specialise"
+},
+"rowing_yates_barre": {
+"rang": 813,
+"niveau": "specialise"
+},
+"rowing_penche_prise_large_barre": {
+"rang": 814,
+"niveau": "specialise"
+},
+"sauts_de_grenouille_frog_jumps": {
+"rang": 815,
+"niveau": "specialise"
+},
+"shrugs_aux_barres_paralleles_dips_scapulaires": {
+"rang": 816,
+"niveau": "specialise"
+},
+"sit_up_papillon": {
+"rang": 817,
+"niveau": "specialise"
+},
+"souleve_de_terre_roumain_kettlebell": {
+"rang": 818,
+"niveau": "specialise"
+},
+"souleve_de_terre_roumain_unilateral_kettlebell": {
+"rang": 819,
+"niveau": "specialise"
+},
+"spinning_velo_de_biking": {
+"rang": 820,
+"niveau": "specialise"
+},
+"sprint_sur_place": {
+"rang": 821,
+"niveau": "specialise"
+},
+"squat_smith_machine": {
+"rang": 822,
+"niveau": "specialise"
+},
+"squat_jacks": {
+"rang": 823,
+"niveau": "specialise"
+},
+"support_aux_barres_paralleles_tenue_bras_tendus": {
+"rang": 824,
+"niveau": "specialise"
+},
+"suspension_a_un_bras": {
+"rang": 825,
+"niveau": "specialise"
+},
+"swing_alterne_kettlebell": {
+"rang": 826,
+"niveau": "specialise"
+},
+"tirage_horizontal_supination_poulie_basse": {
+"rang": 827,
+"niveau": "specialise"
+},
+"v_squat_machine": {
+"rang": 828,
+"niveau": "specialise"
+},
+"velo_a_bras_ergometre": {
+"rang": 829,
+"niveau": "specialise"
+},
+"ecarte_unilateral_machine": {
+"rang": 830,
+"niveau": "specialise"
+},
+"elevation_en_w_halteres": {
+"rang": 831,
+"niveau": "specialise"
+},
+"elevations_frontales_couche_sur_banc_incline_halteres": {
+"rang": 832,
+"niveau": "specialise"
+},
+"elevations_laterales_partielles_halteres": {
+"rang": 833,
+"niveau": "specialise"
+},
+"equilibre_libre": {
+"rang": 834,
+"niveau": "specialise"
+},
+"ab_coaster_machine": {
+"rang": 835,
+"niveau": "specialise"
+},
+"aquagym": {
+"rang": 836,
+"niveau": "specialise"
+},
+"arts_martiaux_mma": {
+"rang": 837,
+"niveau": "specialise"
+},
+"aviron_exterieur": {
+"rang": 838,
+"niveau": "specialise"
+},
+"back_lever_complet": {
+"rang": 839,
+"niveau": "specialise"
+},
+"back_lever_groupe_tuck": {
+"rang": 840,
+"niveau": "specialise"
+},
+"back_lever_jambes_ecartees": {
+"rang": 841,
+"niveau": "specialise"
+},
+"badminton": {
+"rang": 842,
+"niveau": "specialise"
+},
+"barre_au_front_sur_banc_incline_barre_ez": {
+"rang": 843,
+"niveau": "specialise"
+},
+"basket_ball": {
+"rang": 844,
+"niveau": "specialise"
+},
+"bonds_bounding": {
+"rang": 845,
+"niveau": "specialise"
+},
+"bottoms_up_carry_kettlebell_a_l_envers": {
+"rang": 846,
+"niveau": "specialise"
+},
+"boxe_avec_partenaire_pattes_d_ours": {
+"rang": 847,
+"niveau": "specialise"
+},
+"burpees_avec_traction": {
+"rang": 848,
+"niveau": "specialise"
+},
+"burpees_sans_saut_en_marchant": {
+"rang": 849,
+"niveau": "specialise"
+},
+"cardio_boxe_cours": {
+"rang": 850,
+"niveau": "specialise"
+},
+"chest_press_prise_haute_machine": {
+"rang": 851,
+"niveau": "specialise"
+},
+"corde_a_sauter_pas_de_boxeur": {
+"rang": 852,
+"niveau": "specialise"
+},
+"corde_a_sauter_sur_un_pied": {
+"rang": 853,
+"niveau": "specialise"
+},
+"coups_de_masse_sur_pneu": {
+"rang": 854,
+"niveau": "specialise"
+},
+"course_au_tapis_incurve_sans_moteur": {
+"rang": 855,
+"niveau": "specialise"
+},
+"course_en_cote": {
+"rang": 856,
+"niveau": "specialise"
+},
+"course_sur_piste_400_m": {
+"rang": 857,
+"niveau": "specialise"
+},
+"course_sur_place": {
+"rang": 858,
+"niveau": "specialise"
+},
+"crunch_inverse_sur_banc_incline": {
+"rang": 859,
+"niveau": "specialise"
+},
+"crunch_jambes_tendues_verticales": {
+"rang": 860,
+"niveau": "specialise"
+},
+"crunch_papillon_pieds_joints": {
+"rang": 861,
+"niveau": "specialise"
+},
+"curl_triche_controle_barre": {
+"rang": 862,
+"niveau": "specialise"
+},
+"danse": {
+"rang": 863,
+"niveau": "specialise"
+},
+"devil_press_halteres_burpee_arrache": {
+"rang": 864,
+"niveau": "specialise"
+},
+"dragon_flag_jambes_pliees_tuck": {
+"rang": 865,
+"niveau": "specialise"
+},
+"dragon_flag_negatif": {
+"rang": 866,
+"niveau": "specialise"
+},
+"drapeau_humain_complet": {
+"rang": 867,
+"niveau": "specialise"
+},
+"drapeau_humain_groupe_tuck": {
+"rang": 868,
+"niveau": "specialise"
+},
+"drapeau_humain_jambes_ecartees": {
+"rang": 869,
+"niveau": "specialise"
+},
+"developpe_bradford_barre": {
+"rang": 870,
+"niveau": "specialise"
+},
+"developpe_en_position_d_arrache_snatch_grip_push_press": {
+"rang": 871,
+"niveau": "specialise"
+},
+"developpe_log_rondin": {
+"rang": 872,
+"niveau": "specialise"
+},
+"developpe_ecrase_kettlebell": {
+"rang": 873,
+"niveau": "specialise"
+},
+"elliptique_fractionne": {
+"rang": 874,
+"niveau": "specialise"
+},
+"extension_au_dessus_de_la_tete_kettlebell": {
+"rang": 875,
+"niveau": "specialise"
+},
+"extension_au_dessus_de_la_tete_unilaterale_poulie": {
+"rang": 876,
+"niveau": "specialise"
+},
+"extension_fessiers_dos_rond_banc_a_45": {
+"rang": 877,
+"niveau": "specialise"
+},
+"extension_lombaire_banc_a_90_horizontal": {
+"rang": 878,
+"niveau": "specialise"
+},
+"extension_terminale_du_genou_elastique": {
+"rang": 879,
+"niveau": "specialise"
+},
+"face_pull_sangles_trx": {
+"rang": 880,
+"niveau": "specialise"
+},
+"fente_bulgare_poulie_basse": {
+"rang": 881,
+"niveau": "specialise"
+},
+"fente_bulgare_buste_penche_fessiers": {
+"rang": 882,
+"niveau": "specialise"
+},
+"fentes_avant_arriere_pendule": {
+"rang": 883,
+"niveau": "specialise"
+},
+"football": {
+"rang": 884,
+"niveau": "specialise"
+},
+"footing_lent_zone_2": {
+"rang": 885,
+"niveau": "specialise"
+},
+"fractionne_sur_tapis": {
+"rang": 886,
+"niveau": "specialise"
+},
+"fractionne_a_velo": {
+"rang": 887,
+"niveau": "specialise"
+},
+"front_lever_avec_elastique": {
+"rang": 888,
+"niveau": "specialise"
+},
+"front_lever_complet": {
+"rang": 889,
+"niveau": "specialise"
+},
+"front_lever_groupe_tuck": {
+"rang": 890,
+"niveau": "specialise"
+},
+"front_lever_groupe_avance_advanced_tuck": {
+"rang": 891,
+"niveau": "specialise"
+},
+"front_lever_jambes_ecartees_straddle": {
+"rang": 892,
+"niveau": "specialise"
+},
+"front_lever_raises_montees": {
+"rang": 893,
+"niveau": "specialise"
+},
+"front_lever_rows_tractions_horizontales": {
+"rang": 894,
+"niveau": "specialise"
+},
+"front_lever_une_jambe": {
+"rang": 895,
+"niveau": "specialise"
+},
+"gainage_rkc_contraction_maximale": {
+"rang": 896,
+"niveau": "specialise"
+},
+"gainage_commando_avant_bras_puis_mains": {
+"rang": 897,
+"niveau": "specialise"
+},
+"glute_drive_machine": {
+"rang": 898,
+"niveau": "specialise"
+},
+"good_morning_safety_bar": {
+"rang": 899,
+"niveau": "specialise"
+},
+"grapevine_pas_croises_lateraux": {
+"rang": 900,
+"niveau": "specialise"
+},
+"handball": {
+"rang": 901,
+"niveau": "specialise"
+},
+"harnais_de_cou_extension": {
+"rang": 902,
+"niveau": "specialise"
+},
+"hip_thrust_kettlebell": {
+"rang": 903,
+"niveau": "specialise"
+},
+"hip_thrust_avec_pause_barre": {
+"rang": 904,
+"niveau": "specialise"
+},
+"iron_cross_halteres": {
+"rang": 905,
+"niveau": "specialise"
+},
+"isometrie_du_cou_main_contre_la_tete": {
+"rang": 906,
+"niveau": "specialise"
+},
+"jete_derriere_la_nuque": {
+"rang": 907,
+"niveau": "specialise"
+},
+"kickback_fessier_smith_machine_a_quatre_pattes": {
+"rang": 908,
+"niveau": "specialise"
+},
+"l_sit_aux_anneaux": {
+"rang": 909,
+"niveau": "specialise"
+},
+"l_sit_jambes_pliees_tuck": {
+"rang": 910,
+"niveau": "specialise"
+},
+"l_sit_suspendu_barre": {
+"rang": 911,
+"niveau": "specialise"
+},
+"man_maker_halteres": {
+"rang": 912,
+"niveau": "specialise"
+},
+"marche_en_rack_charges_aux_epaules": {
+"rang": 913,
+"niveau": "specialise"
+},
+"marche_inclinee_sur_tapis_12_3_30": {
+"rang": 914,
+"niveau": "specialise"
+},
+"marche_lestee_sac_a_dos_rucking": {
+"rang": 915,
+"niveau": "specialise"
+},
+"marche_nordique": {
+"rang": 916,
+"niveau": "specialise"
+},
+"mollets_sautes_pogo_jumps": {
+"rang": 917,
+"niveau": "specialise"
+},
+"montee_d_escaliers_deux_par_deux": {
+"rang": 918,
+"niveau": "specialise"
+},
+"montee_de_corde_sans_jambes": {
+"rang": 919,
+"niveau": "specialise"
+},
+"mountain_climber_lent_controle": {
+"rang": 920,
+"niveau": "specialise"
+},
+"mountain_climbers_glisses_serviette": {
+"rang": 921,
+"niveau": "specialise"
+},
+"muscle_up_negatif": {
+"rang": 922,
+"niveau": "specialise"
+},
+"muscle_up_strict": {
+"rang": 923,
+"niveau": "specialise"
+},
+"natation_brasse": {
+"rang": 924,
+"niveau": "specialise"
+},
+"natation_dos_crawle": {
+"rang": 925,
+"niveau": "specialise"
+},
+"natation_papillon": {
+"rang": 926,
+"niveau": "specialise"
+},
+"navettes_shuttle_run": {
+"rang": 927,
+"niveau": "specialise"
+},
+"oiseau_unilateral_pec_deck_inverse": {
+"rang": 928,
+"niveau": "specialise"
+},
+"padel": {
+"rang": 929,
+"niveau": "specialise"
+},
+"pas_quotidiens": {
+"rang": 930,
+"niveau": "specialise"
+},
+"passage_de_baton_dislocations_d_epaules": {
+"rang": 931,
+"niveau": "specialise"
+},
+"patineur_skater_sans_saut": {
+"rang": 932,
+"niveau": "specialise"
+},
+"planche_groupee_tuck": {
+"rang": 933,
+"niveau": "specialise"
+},
+"planche_groupee_avancee": {
+"rang": 934,
+"niveau": "specialise"
+},
+"planche_penchee_planche_lean": {
+"rang": 935,
+"niveau": "specialise"
+},
+"planche_sur_parallettes": {
+"rang": 936,
+"niveau": "specialise"
+},
+"pompes_avec_pause_en_bas": {
+"rang": 937,
+"niveau": "specialise"
+},
+"pompes_en_equilibre_aux_barres_paralleles_90": {
+"rang": 938,
+"niveau": "specialise"
+},
+"pompes_en_equilibre_negatives": {
+"rang": 939,
+"niveau": "specialise"
+},
+"pompes_piquees_pieds_sureleves": {
+"rang": 940,
+"niveau": "specialise"
+},
+"pompes_typewriter": {
+"rang": 941,
+"niveau": "specialise"
+},
+"port_de_sac_zercher_sandbag": {
+"rang": 942,
+"niveau": "specialise"
+},
+"presse_a_cuisses_pieds_bas_quadriceps": {
+"rang": 943,
+"niveau": "specialise"
+},
+"presse_a_cuisses_pieds_hauts_fessiers_ischios": {
+"rang": 944,
+"niveau": "specialise"
+},
+"pull_over_elastique": {
+"rang": 945,
+"niveau": "specialise"
+},
+"rameur_fractionne": {
+"rang": 946,
+"niveau": "specialise"
+},
+"releve_de_buste_en_v_alterne": {
+"rang": 947,
+"niveau": "specialise"
+},
+"releve_de_genoux_machine": {
+"rang": 948,
+"niveau": "specialise"
+},
+"releve_de_jambes_aux_anneaux": {
+"rang": 949,
+"niveau": "specialise"
+},
+"releve_de_pointes_machine_tib_bar": {
+"rang": 950,
+"niveau": "specialise"
+},
+"rotation_au_sol_jambes_pliees_essuie_glaces": {
+"rang": 951,
+"niveau": "specialise"
+},
+"rotations_des_epaules": {
+"rang": 952,
+"niveau": "specialise"
+},
+"rowing_t_bar_prise_large_machine": {
+"rang": 953,
+"niveau": "specialise"
+},
+"rowing_au_traineau_corde_bras": {
+"rang": 954,
+"niveau": "specialise"
+},
+"rowing_inverse_smith_machine": {
+"rang": 955,
+"niveau": "specialise"
+},
+"rowing_inverse_pieds_sureleves": {
+"rang": 956,
+"niveau": "specialise"
+},
+"rowing_a_genoux_unilateral_poulie": {
+"rang": 957,
+"niveau": "specialise"
+},
+"rugby": {
+"rang": 958,
+"niveau": "specialise"
+},
+"seal_jacks_bras_devant": {
+"rang": 959,
+"niveau": "specialise"
+},
+"serrage_de_ballon_entre_les_genoux": {
+"rang": 960,
+"niveau": "specialise"
+},
+"shrug_kettlebells": {
+"rang": 961,
+"niveau": "specialise"
+},
+"sit_up_avec_lancer_medecine_ball": {
+"rang": 962,
+"niveau": "specialise"
+},
+"skierg_fractionne": {
+"rang": 963,
+"niveau": "specialise"
+},
+"slams_a_la_corde": {
+"rang": 964,
+"niveau": "specialise"
+},
+"souleve_de_terre_roumain_poulie_basse": {
+"rang": 965,
+"niveau": "specialise"
+},
+"souleve_de_terre_roumain_unilateral_poids_du_corps": {
+"rang": 966,
+"niveau": "specialise"
+},
+"spanish_squat_elastique_derriere_les_genoux": {
+"rang": 967,
+"niveau": "specialise"
+},
+"sprawl_burpee_sans_saut_final": {
+"rang": 968,
+"niveau": "specialise"
+},
+"sprint_4_temps_squat_planche_retour_saut": {
+"rang": 969,
+"niveau": "specialise"
+},
+"sprints_en_cote": {
+"rang": 970,
+"niveau": "specialise"
+},
+"squat_sac_leste_sandbag": {
+"rang": 971,
+"niveau": "specialise"
+},
+"squat_en_position_de_reception_pause_en_bas": {
+"rang": 972,
+"niveau": "specialise"
+},
+"squat_isometrique_contre_le_mur_chaise": {
+"rang": 973,
+"niveau": "specialise"
+},
+"squat_profond_tenu_deep_squat_hold": {
+"rang": 974,
+"niveau": "specialise"
+},
+"step_basique_montee_descente": {
+"rang": 975,
+"niveau": "specialise"
+},
+"step_en_v": {
+"rang": 976,
+"niveau": "specialise"
+},
+"step_genou_leve": {
+"rang": 977,
+"niveau": "specialise"
+},
+"step_touch_pas_lateral": {
+"rang": 978,
+"niveau": "specialise"
+},
+"support_aux_anneaux": {
+"rang": 979,
+"niveau": "specialise"
+},
+"suspension_active_omoplates_engagees": {
+"rang": 980,
+"niveau": "specialise"
+},
+"tennis": {
+"rang": 981,
+"niveau": "specialise"
+},
+"tenue_de_barre_lourde_static_hold": {
+"rang": 982,
+"niveau": "specialise"
+},
+"tirage_bras_tendus_unilateral_poulie": {
+"rang": 983,
+"niveau": "specialise"
+},
+"tirage_vertical_convergent_machine_a_disques": {
+"rang": 984,
+"niveau": "specialise"
+},
+"tirage_vertical_a_genoux_unilateral_poulie": {
+"rang": 985,
+"niveau": "specialise"
+},
+"touches_au_sol_en_fente_laterale": {
+"rang": 986,
+"niveau": "specialise"
+},
+"tractions_l_sit": {
+"rang": 987,
+"niveau": "specialise"
+},
+"tractions_explosives_poitrine_a_la_barre": {
+"rang": 988,
+"niveau": "specialise"
+},
+"tractions_typewriter": {
+"rang": 989,
+"niveau": "specialise"
+},
+"turkish_get_up_haltere": {
+"rang": 990,
+"niveau": "specialise"
+},
+"v_up_releve_jambes_et_buste": {
+"rang": 991,
+"niveau": "specialise"
+},
+"vtt": {
+"rang": 992,
+"niveau": "specialise"
+},
+"vagues_simultanees": {
+"rang": 993,
+"niveau": "specialise"
+},
+"volley_ball": {
+"rang": 994,
+"niveau": "specialise"
+},
+"y_t_w_au_sol_ou_sur_banc": {
+"rang": 995,
+"niveau": "specialise"
+},
+"ecarte_couche_kettlebells": {
+"rang": 996,
+"niveau": "specialise"
+},
+"elevations_frontales_kettlebell": {
+"rang": 997,
+"niveau": "specialise"
+},
+"elevations_laterales_penche_en_avant_appui_incline_haltere": {
+"rang": 998,
+"niveau": "specialise"
+},
+"epaule_sac_leste_sandbag": {
+"rang": 999,
+"niveau": "specialise"
+},
+"equilibre_face_au_mur_chest_to_wall": {
+"rang": 1000,
+"niveau": "specialise"
+}
+}

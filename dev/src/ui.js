@@ -301,8 +301,10 @@ function exPickerSheet(mode, idx) {
   };
 }
 // ===================== « AJOUTER UN EXERCICE » (bloc Exercices, livraison 2, maquette recherche décidée avec Vuthy le 29/11) =====================
-// 3 lignes de commandes au plus : recherche + « Muscle » ; matériel en pastilles ; onglets Récents / Plus utilisés / Tous,
-// remplacés par les filtres actifs en étiquettes (« Épaules ✕ · Poulie ✕ » + nombre) dès qu'on tape ou qu'on filtre.
+// 3 lignes de commandes au plus : recherche sur toute la largeur ; 2 petits boutons gris « Tous les muscles ▾ » · « Filtres ▾ »
+// (maquette B1 façon Hevy, validée par Vuthy le 09/12 : les anciens boutons étaient « beaucoup trop gros » ; les pastilles de matériel
+// sont déplacées dans la feuille Filtres avec la catégorie et le lieu) ; onglets Récents / Plus utilisés / Populaires,
+// remplacés par les filtres actifs en étiquettes (« 🏠 Maison ✕ · Haltères ✕ » + nombre) dès qu'on tape ou qu'on filtre.
 // Même écran que l'app iPhone (mobile/src/screens/ajout-exercice) ; recherche : exsearch.js.
 // silhouette face / dos (même dessin que mobile/src/screens/ajout-exercice/body-zones.ts, repère 100 × 200)
 const EX_BODY = {
@@ -316,24 +318,32 @@ const EX_BODY = {
     ["Avant-bras", ["brachioradialis", "forearm"], [[14, 76, 8, 25], [78, 76, 8, 25]]], ["Fessiers", ["glutes_max", "glutes_med"], [[33, 87, 34, 15]]],
     ["Ischios", ["hamstrings"], [[34, 104, 13, 38], [53, 104, 13, 38]]], ["Mollets", ["calves"], [[36, 148, 10, 32], [54, 148, 10, 32]]]],
 };
-const EX_EQ_TXT = { poulie: "poulie", halteres: "haltères", machine: "machine", barre: "barre", corps: "poids du corps", autre: "autre matériel" };
+const EX_EQ_TXT = { poulie: "poulie", halteres: "haltères", machine: "machine", barre: "barre", corps: "poids du corps", autre: "autre matériel", kettlebell: "kettlebell", elastique: "élastique" };
 function exAddData() { if (!S.exItems) { S.exItems = exPickItems(); S.exStats = exUseStats(); } return { items: S.exItems, stats: S.exStats }; }
-const exAddFilter = (mus = S.exMus) => ({ q: S.exQ || "", eq: S.exEq || null, mus: mus ? mus.muscles : null, tab: S.exTab || "recent" });
-const exAddFiltering = () => !!(S.exQ || "").trim() || !!S.exEq || !!S.exMus;
+const exAddFilter = (mus = S.exMus) => ({ q: S.exQ || "", eq: S.exEq || null, cat: S.exCat || null, lieu: S.exLieu || null, mus: mus ? mus.muscles : null, tab: S.exTab || "recent" });
+const exAddFiltering = () => !!(S.exQ || "").trim() || !!S.exEq || !!S.exCat || !!S.exLieu || !!S.exMus;
+const exAddNFilt = () => [S.exCat, S.exLieu, S.exEq].filter(Boolean).length; // filtres de la feuille Filtres (le muscle a son bouton)
+// étiquettes des filtres actifs : [clé pour ✕, nom]
+const exAddTags = () => [S.exMus && ["mus", S.exMus.label], S.exCat && ["cat", EX_CATS.find(p => p[0] === S.exCat)?.[1]],
+  S.exLieu && ["lieu", EX_LIEUX.find(p => p[0] === S.exLieu)?.[1]], S.exEq && ["eq", EX_EQ_PILLS.find(p => p[0] === S.exEq)?.[1]]].filter(Boolean);
 function exAddRow3HTML(n) {
-  if (!exAddFiltering()) return `<div class="segtabs" role="tablist">${[["recent", "Récents"], ["top", "Plus utilisés"], ["all", "Tous"]].map(([k, l]) =>
+  if (!exAddFiltering()) return `<div class="segtabs" role="tablist">${[["recent", "Récents"], ["top", "Plus utilisés"], ["all", "Populaires"]].map(([k, l]) =>
     `<button role="tab" aria-selected="${(S.exTab || "recent") === k}" class="${(S.exTab || "recent") === k ? "on" : ""}" data-act="exTabSet" data-v="${k}">${l}</button>`).join("")}</div>`;
-  const eqL = EX_EQ_PILLS.find(p => p[0] === S.exEq)?.[1];
-  return `<div class="exfilt">${S.exMus ? `<button class="extag" data-act="exFilterDel" data-v="mus" aria-label="Enlever le filtre ${esc(S.exMus.label)}">${esc(S.exMus.label)} ✕</button>` : ""}${S.exEq ? `<button class="extag" data-act="exFilterDel" data-v="eq" aria-label="Enlever le filtre ${esc(eqL)}">${esc(eqL)} ✕</button>` : ""}<span class="xs mut">${n} exercice${n > 1 ? "s" : ""}</span></div>`;
+  return `<div class="exfilt">${exAddTags().map(([k, l]) => `<button class="extag" data-act="exFilterDel" data-v="${k}" aria-label="Enlever le filtre ${esc(l)}">${esc(l)} ✕</button>`).join("")}<span class="xs mut">${n} exercice${n > 1 ? "s" : ""}</span></div>`;
 }
 function exAddListHTML(list) {
   const { stats } = exAddData();
-  if (!list.length) return `<p class="sm mut c" style="margin:24px 8px">${exAddFiltering() ? "Aucun exercice. Enlève un filtre ou vérifie l'orthographe." : (S.exTab || "recent") === "recent" ? "Tes exercices récents apparaîtront ici. Cherche un exercice, ou ouvre « Tous »." : "Aucun exercice pour l'instant."}</p>`;
+  if (!list.length) { const tags = exAddTags(); // 0 résultat avec des filtres : on dit lesquels enlever, et un bouton pour tous les enlever
+    if (tags.length) return `<p class="sm mut c exnone" style="margin:24px 8px 10px">Aucun exercice. Enlève un filtre (${tags.map(t => "« " + esc(t[1]) + " »").join(", ")})${(S.exQ || "").trim() ? " ou vérifie l'orthographe" : ""}.</p>
+      <div class="c"><button class="sec small" data-act="exFiltAllDel">Enlever les filtres</button></div>`;
+    return `<p class="sm mut c exnone" style="margin:24px 8px">${exAddFiltering() ? "Aucun exercice. Vérifie l'orthographe, ou crée-le avec « Créer + »." : (S.exTab || "recent") === "recent" ? "Tes exercices récents apparaîtront ici. Cherche un exercice, ou ouvre « Populaires »." : "Aucun exercice pour l'instant."}</p>`; }
   if (S.exPickFor === "cx" && S.cx?.id) list = list.filter(x => x.id !== S.cx.id); // pas son propre modèle
   return list.map(x => { const n = stats[x.id]?.n || 0;
-    const sub = x.sub || [MUSCLES[x.prim[0]]?.[1] || "", EX_EQ_TXT[x.eq] || ""].filter(Boolean).join(" · ") + (n ? ` · utilisé ${n} fois` : "");
-    return `<div class="entry exrow" data-act="pickEx" data-v="${esc(x.id)}" data-eq="${x.eq}" data-mode="add">${x.img ? `<div class="exvt"><img src="${exThumb(x.img)}" loading="lazy" alt="" onerror="this.remove()"></div>` : `<div class="exvt"></div>`}
-      <div class="grow"><div class="b">${esc(x.name)}</div><div class="xs mut">${esc(sub)}</div></div>${x.anim ? `<span class="exanim" title="mannequin animé">🎬</span>` : ""}</div>`; }).join("");
+    const sub = x.sub || [MUSCLES[x.prim[0]]?.[1] || "", EX_EQ_TXT[exEqOf(x)] || ""].filter(Boolean).join(" · ") + (n ? ` · utilisé ${n} fois` : "");
+    // « ★ populaire » : exercices essentiels du catalogue (popNiv 0), maquette B1 du 09/12
+    const star = x.popNiv === 0 ? ` · <span class="expop">★ populaire</span>` : "";
+    return `<div class="entry exrow" data-act="pickEx" data-v="${esc(x.id)}" data-eq="${exEqOf(x)}" data-mode="add">${x.img ? `<div class="exvt"><img src="${exThumb(x.img)}" loading="lazy" alt="" onerror="this.remove()"></div>` : `<div class="exvt"></div>`}
+      <div class="grow"><div class="b">${esc(x.name)}</div><div class="xs mut">${esc(sub)}${star}</div></div>${x.anim ? `<span class="exanim" title="mannequin animé">🎬</span>` : ""}</div>`; }).join("");
 }
 // ===================== EXERCICE PERSO (livraison 3a, maquette B + C, choix de Vuthy le 30/11) =====================
 // Nom → « Ressemble à … ? Oui / Autre… / Non » (exSuggest) ; « Non » : muscle principal sur la silhouette ; matériel ;
@@ -393,9 +403,18 @@ function exAddSheet() {
       <div class="chips">${EX_GROUPS.map(g => `<button class="chip ${S.exMus?.key === "g:" + g.key ? "on" : ""}" data-act="exMusSet" data-k="group" data-v="${g.key}">${g.label}</button>`).join("")}</div>
       ${S.exMus && S.exMus.key.startsWith("p:") ? `<p class="b c" style="color:var(--acc);margin:10px 0 0">${esc(S.exMus.label)}</p>` : ""}
       <button style="width:100%;margin-top:12px" data-act="exMusOk">Voir ${n} exercice${n > 1 ? "s" : ""}</button>`; }
-  return head + `<div class="exctl exrow1"><input placeholder="« élévation », « lat raise »…" value="${esc(S.exQ || "")}" data-input="exQ" autocomplete="off" aria-label="Chercher un exercice">
-      <button class="exmus ${S.exMus ? "on" : ""}" data-act="exMusOpen" aria-label="Choisir un muscle sur la silhouette">🧍 Muscle</button></div>
-    <div class="exctl expills">${EX_EQ_PILLS.map(([k, l]) => `<button class="chip ${(S.exEq || null) === k ? "on" : ""}" data-act="exEqSet" data-v="${k || ""}">${l}</button>`).join("")}</div>
+  // feuille « Filtres » (B1, 09/12) : catégorie, lieu, matériel ; « Tout effacer » en haut, « Voir N exercices » en bas
+  if (S.exFiltOpen) { const n = exSearch(items, Object.assign(exAddFilter(), { tab: "all" }), stats).length;
+    const pills = (L, act, cur) => `<div class="chips">${L.map(([k, l]) => `<button class="chip ${(cur || null) === k ? "on" : ""}" aria-pressed="${(cur || null) === k}" data-act="${act}" data-v="${k || ""}">${l}</button>`).join("")}</div>`;
+    return head + `<div class="row between exfhd"><h3 style="margin:12px 0 4px">Filtres</h3>${exAddNFilt() ? `<button class="ghost small" data-act="exFiltClear">Tout effacer</button>` : ""}</div>
+      <div class="xs mut exfsec">Catégorie</div>${pills(EX_CATS, "exCatSet", S.exCat)}
+      <div class="xs mut exfsec">Lieu</div>${pills(EX_LIEUX, "exLieuSet", S.exLieu)}
+      <div class="xs mut exfsec">Matériel</div>${pills(EX_EQ_PILLS, "exEqSet", S.exEq)}
+      <button style="width:100%;margin-top:16px" data-act="exFiltOk">Voir ${n} exercice${n > 1 ? "s" : ""}</button>`; }
+  const nf = exAddNFilt();
+  return head + `<div class="exctl exrow1"><input placeholder="🔍 « développé », « bench »…" value="${esc(S.exQ || "")}" data-input="exQ" autocomplete="off" aria-label="Chercher un exercice"></div>
+    <div class="exctl exbtns"><button class="exfbtn ${S.exMus ? "on" : ""}" data-act="exMusOpen" aria-label="${S.exMus ? "Muscle choisi : " + esc(S.exMus.label) + ". Changer de muscle" : "Choisir un muscle sur la silhouette"}">${S.exMus ? esc(S.exMus.label) : "Tous les muscles"} ▾</button>
+      <button class="exfbtn ${nf ? "on" : ""}" data-act="exFiltOpen" aria-label="Filtres : catégorie, lieu, matériel${nf ? ` (${nf} actif${nf > 1 ? "s" : ""})` : ""}">Filtres${nf ? ` (${nf})` : ""} ▾</button></div>
     <div class="exctl exrow3">${exAddRow3HTML(list.length)}</div>
     <div id="exList">${exAddListHTML(list)}</div>
 `;

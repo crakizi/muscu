@@ -510,5 +510,307 @@
       "kind": "muscu",
       "mine": true
     }
-  ]
+  ],
+  "filters": {
+    "_": "Feuille Filtres et onglet Populaires (maquette B1 validée par Vuthy le 09/12) : catégorie (rub, sinon d'après le genre), lieu, matériel précis, popularité.",
+    "items": [
+      {
+        "id": "a_bench",
+        "name": "Développé couché barre",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "pec_mid"
+        ],
+        "eq": "barre",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": false,
+        "pop": 1,
+        "popNiv": 0,
+        "rub": "muscu",
+        "lieux": [
+          "salle"
+        ]
+      },
+      {
+        "id": "b_pompes",
+        "name": "Pompes",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "pec_mid"
+        ],
+        "eq": "corps",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": false,
+        "pop": 3,
+        "popNiv": 0,
+        "rub": "calisthenie",
+        "lieux": [
+          "salle",
+          "maison",
+          "dehors"
+        ]
+      },
+      {
+        "id": "c_dc_halt",
+        "name": "Développé couché haltères",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "pec_mid"
+        ],
+        "eq": "halteres",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": false,
+        "pop": 2,
+        "popNiv": 1,
+        "rub": "muscu",
+        "lieux": [
+          "salle",
+          "maison"
+        ]
+      },
+      {
+        "id": "d_kb",
+        "name": "Swing kettlebell",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "glutes_max"
+        ],
+        "eq": "autre",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": false,
+        "pop": 10,
+        "popNiv": 1,
+        "rub": "hiit",
+        "lieux": [
+          "salle",
+          "maison"
+        ],
+        "eqx": "kettlebell"
+      },
+      {
+        "id": "e_old",
+        "name": "Développé couché prise large",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "pec_mid"
+        ],
+        "eq": "barre",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": false
+      },
+      {
+        "id": "f_etir",
+        "name": "Étirement des pectoraux",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "pec_mid"
+        ],
+        "eq": "autre",
+        "img": null,
+        "anim": false,
+        "kind": "etirement",
+        "mine": false
+      },
+      {
+        "id": "g_band",
+        "name": "Tirage à l'élastique",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "lats"
+        ],
+        "eq": "autre",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": false,
+        "eqx": "elastique"
+      },
+      {
+        "id": "h_corde",
+        "name": "Corde à sauter",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "calves"
+        ],
+        "eq": "autre",
+        "img": null,
+        "anim": false,
+        "kind": "cardio",
+        "mine": false,
+        "pop": 5,
+        "popNiv": 1,
+        "rub": "cardio",
+        "lieux": [
+          "salle",
+          "maison",
+          "dehors"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "why": "Populaires : rang du catalogue (1 = le plus populaire), puis les exercices sans rang par ordre alphabétique",
+        "f": {
+          "q": "",
+          "eq": null,
+          "mus": null,
+          "tab": "all"
+        },
+        "ids": [
+          "a_bench",
+          "c_dc_halt",
+          "b_pompes",
+          "h_corde",
+          "d_kb",
+          "e_old",
+          "f_etir",
+          "g_band"
+        ]
+      },
+      {
+        "why": "recherche : à pertinence égale, le plus populaire d'abord, ceux sans rang après",
+        "f": {
+          "q": "developpe couche",
+          "eq": null,
+          "mus": null,
+          "tab": "all"
+        },
+        "ids": [
+          "a_bench",
+          "c_dc_halt",
+          "e_old"
+        ]
+      },
+      {
+        "why": "catégorie Mobilité : un étirement sans fiche y est rangé d'après son genre",
+        "f": {
+          "q": "",
+          "eq": null,
+          "mus": null,
+          "tab": "all",
+          "cat": "mobilite"
+        },
+        "ids": [
+          "f_etir"
+        ]
+      },
+      {
+        "why": "catégorie Musculation : fiches « muscu » et anciens exercices de muscu sans fiche",
+        "f": {
+          "q": "",
+          "eq": null,
+          "mus": null,
+          "tab": "all",
+          "cat": "muscu"
+        },
+        "ids": [
+          "a_bench",
+          "c_dc_halt",
+          "e_old",
+          "g_band"
+        ]
+      },
+      {
+        "why": "lieu Maison : lieux des fiches, sinon déduits du matériel (élastique, étirement)",
+        "f": {
+          "q": "",
+          "eq": null,
+          "mus": null,
+          "tab": "all",
+          "lieu": "maison"
+        },
+        "ids": [
+          "c_dc_halt",
+          "b_pompes",
+          "h_corde",
+          "d_kb",
+          "g_band",
+          "f_etir"
+        ]
+      },
+      {
+        "why": "Sans matériel = poids du corps",
+        "f": {
+          "q": "",
+          "eq": null,
+          "mus": null,
+          "tab": "all",
+          "lieu": "sans"
+        },
+        "ids": [
+          "b_pompes"
+        ]
+      },
+      {
+        "why": "matériel Kettlebell (matériel précis eqx)",
+        "f": {
+          "q": "",
+          "eq": "kettlebell",
+          "mus": null,
+          "tab": "all"
+        },
+        "ids": [
+          "d_kb"
+        ]
+      },
+      {
+        "why": "matériel Autre : sans les kettlebells ni les élastiques reconnus",
+        "f": {
+          "q": "",
+          "eq": "autre",
+          "mus": null,
+          "tab": "all"
+        },
+        "ids": [
+          "h_corde",
+          "f_etir"
+        ]
+      },
+      {
+        "why": "filtres combinés : Musculation + Maison + Haltères",
+        "f": {
+          "q": "",
+          "eq": "halteres",
+          "mus": null,
+          "tab": "all",
+          "cat": "muscu",
+          "lieu": "maison"
+        },
+        "ids": [
+          "c_dc_halt"
+        ]
+      },
+      {
+        "why": "recherche + Maison",
+        "f": {
+          "q": "developpe",
+          "eq": null,
+          "mus": null,
+          "tab": "all",
+          "lieu": "maison"
+        },
+        "ids": [
+          "c_dc_halt"
+        ]
+      }
+    ]
+  }
 }

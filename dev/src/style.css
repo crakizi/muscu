@@ -189,6 +189,17 @@ nav.tabs button{min-width:0;flex:1;padding:6px 2px;font-size:10.5px}nav.tabs but
 .exmus{margin:10px 0 4px;line-height:2}.exmus .xs{margin-right:6px}.mtag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;margin:0 4px 0 0;background:rgba(255,138,0,.15);color:var(--txt);line-height:1.6}.mtag.p{background:rgba(217,4,41,.15);font-weight:600}
 .exvar{display:none;margin-top:4px}.exvar.on{display:block}.exv{align-items:center}.exvt{width:56px;height:38px;flex:none;border-radius:8px;overflow:hidden;background:var(--chip)}.exvt img{width:100%;height:100%;object-fit:cover}
 .exhow{margin-top:12px}.exhow summary{font-weight:600;cursor:pointer;padding:6px 0}
+/* fiche › « Bien le faire », maquette B (09/12) : aussi appelé, description, astuces ✓, blocs repliés */
+.exaka{margin:4px 0 0}.exdesc{margin:8px 0}.exh{font-size:14px;margin:12px 0 4px}
+.exli{list-style:none;padding:0;margin:0}.exli li{position:relative;padding:3px 0 3px 22px;font-size:14px;line-height:1.4}
+.exli li::before{content:"•";position:absolute;left:6px;color:var(--mut)}.extips li::before{content:"✓";left:2px;color:var(--ok);font-weight:800}
+.exfold{margin-top:12px;background:var(--chip);border-radius:14px;padding:10px 12px}.exfold summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}
+.exfold summary::-webkit-details-marker{display:none}.exfold summary::after{content:"⌄";color:var(--mut);font-size:18px}.exfold[open] summary::after{content:"⌃"}
+.exfold summary>span{display:flex;flex-direction:column}.exfold summary b{font-size:15px}.exfold .exh:first-of-type{margin-top:8px}
+.exvps{display:flex;flex-wrap:wrap;gap:6px}.exvp{display:inline-flex;gap:4px;align-items:center}.exvp.more{display:none}.exvps.all .exvp.more{display:inline-flex}
+.exvp .chip,.exvps .exmore{background:var(--bg);color:var(--txt);font-size:13px;font-weight:500;padding:6px 11px;border-radius:999px;border:1px solid var(--line)}.exvp .sec.small{padding:4px 8px;font-size:12px}
+.exalt{align-items:center;gap:8px}.exaltgo{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;flex:1;min-width:0}.exaltgo .grow{display:flex;flex-direction:column}
+.exaltgo:focus-visible{outline:2px solid var(--acc);border-radius:8px}
 .exacts{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;display:flex;flex-direction:column;gap:8px}.exacts select{width:auto;padding:4px 6px;margin-left:6px}.exacts .ghost.dangertxt{color:var(--red)}
 .plates{display:flex;align-items:center;gap:10px;margin-top:8px}.plates svg{flex:none}.plates b{font-size:15px}
 .plates .pl-h{fill:var(--action,var(--acc))}.plates .pl-l{fill:var(--mus-soft,var(--acc));opacity:1}.plates .pl-bar{fill:var(--mut)}.plates .pl-stop{fill:var(--txt)}
@@ -219,6 +230,11 @@ button.sugpill{display:inline-flex;align-items:center;gap:8px;max-width:100%;bac
 .exctl{margin:8px 0}.exrow1{display:flex;gap:8px}.exrow1 input{flex:1;margin:0}
 button.exmus{background:var(--card);color:var(--acc);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-weight:700;white-space:nowrap}button.exmus.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .expills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.expills::-webkit-scrollbar{display:none}.expills .chip{flex:none}
+/* « Ajouter un exercice » B1 façon Hevy (09/12) : 2 petits boutons gris discrets de même largeur ; contour couleur muscu quand un filtre est actif */
+.exbtns{display:flex;gap:8px}button.exfbtn{flex:1 1 0;min-width:0;min-height:34px;background:var(--chip);color:var(--txt);border:0;border-radius:10px;padding:6px 8px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.exfbtn.on{background:var(--acc2);color:var(--on-action-soft,var(--acc));box-shadow:inset 0 0 0 1.5px var(--acc)}
+.exfsec{margin:12px 0 6px;text-transform:uppercase;letter-spacing:.03em;font-weight:700}.exfhd{align-items:center}
+.expop{color:var(--acc);font-weight:700}
 .exrow3 .segtabs{margin:0}.exfilt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:34px}
 button.extag{background:var(--acc2);color:var(--on-action-soft,var(--acc));border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700}
 .exrow{align-items:center;cursor:pointer}.exrow .exvt{width:52px;height:52px;border-radius:12px}.exrow .exvt img{width:100%;height:100%;object-fit:cover}

@@ -10,6 +10,9 @@ import EXLIB from './exlib.json';
 import { editInject } from './edit-inject';
 import { endInject } from './end-inject';
 import { exlibInject } from './exlib-inject';
+import EXFICHES from './exfiches.json';
+import { exfichesInject } from './exfiches-inject';
+import { INSTR_JS } from './instr-inject';
 import { recordPriorJs } from './record-inject';
 import { bestsJs, type Bests } from './records-live';
 import type { LSet, Pend, Sib } from './seance-rows';
@@ -41,7 +44,10 @@ export type Preview = { name: string; ex: { id: string; name: string; img: strin
 export type ExAt = number | string; // place dans la séance en cours, ou identifiant de l'exercice (hors séance)
 export type ExSheet = { i: number; live: boolean; id: string; name: string; desc: string; sets: number; cible: string[]; aussi: string[]; prim: string[]; sec: string[]; focus: string[];
   pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string>; rest: number; rr: [number, number];
-  custom?: boolean; note?: string; likeName?: string; mt?: Mt; primN?: string[]; secN?: string[]; eqx?: string | null };
+  custom?: boolean; note?: string; likeName?: string; mt?: Mt; primN?: string[]; secN?: string[]; eqx?: string | null; fiche?: ExFiche | null };
+// fiche du catalogue (onglet Instructions, maquette B du 09/12) : absente pour un exercice perso ou une ancienne version de l'app web
+export type ExRef = { id: string; name: string; short: string; sub: string; img: string | null };
+export type ExFiche = { desc: string; tips: string[]; errs: string[]; syn: string[]; alts: ExRef[]; vars: ExRef[] };
 // formulaire d'un exercice perso (créer / modifier)
 export type CustomForm = { id?: string; name: string; like: string | null; likeName?: string; eq: string; prim: string[]; sec: string[]; mt: string; note: string };
 export type ProgInfo = { id: string; name: string; days: number; week: number | null; deload: boolean; next: { name: string; ex: number; min: number | null; rest: number | null } | null; sessions: { name: string; n: number }[] };
@@ -70,6 +76,8 @@ export const INJECT = `(function(){
   try {
   // Catalogue d'exercices free-exercise-db (768, noms FR) : injecté seulement si l'app web publiée ne l'a pas encore (30/11)
   ${exlibInject(EXLIB)}
+  // Fiches complètes du catalogue (09/12) : description, astuces, erreurs, alternatives, popularité
+  ${exfichesInject(EXFICHES)}
   // Moteur des variantes (copie de dev/src/program.js, utilisée seulement si l'app web en ligne est plus ancienne)
   if (typeof takeVar !== 'function') {
     window.slugVar = function(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40); };
@@ -93,6 +101,8 @@ export const INJECT = `(function(){
         if (k >= 0) { var doc = clone(Store.get('program', {})); doc.templates = doc.templates || {}; var ex = P.ex.slice(); ex[k] = id; doc.templates[w.name] = Object.assign({}, P, { ex: ex }); Store.set('program', doc); } }
       if (typeof S !== 'undefined') S.draft = {}; return { id: id, added: added }; };
   }
+  // Fiche › Instructions, maquette B (09/12) : copie de exRefOf / exShortName / exInstrInfo (dev/src/program.js) si l'app web publiée ne les a pas
+  ${INSTR_JS}
   // « Ajouter un exercice » (copie de dev/src/program.js, bloc Exercices livraison 2, 30/11) : liste trouvable, usage, ajout à la séance
   if (typeof hasAnim !== 'function') window.hasAnim = function(id){ var x = getEx(id); if (EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like])) return true;
     if (x.like && typeof likeRoot === 'function') { var r = likeRoot(x.like, id); if (r && EX_ANIM[r]) return true; }
@@ -216,7 +226,7 @@ export const INJECT = `(function(){
     return EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like]) || (r && EX_ANIM[r]) || 'still'; };
   var thumb = function(id){ var im = exImgOf(id); return im ? exImg(im, 0) : null; };
   // exercice désigné par sa place dans la séance en cours (nombre) ou par son identifiant (texte, hors séance)
-  var exAt = function(at){ if (typeof at === 'string') return at ? { id: at, sets: [] } : null; var w = liveWorkout(); return w && w.ex[at] ? w.ex[at] : null; };
+  var exAt = function(at){ if (typeof at === 'string') { if (at && /^v_/.test(at) && !EX[at] && !customEx()[at]) at = ensureVariant(at, at) || at; return at ? { id: at, sets: [] } : null; } var w = liveWorkout(); return w && w.ex[at] ? w.ex[at] : null; };
   // ---- séance style Hevy (06/12, src/data/seance-rows.ts et records-live.ts) ----
   var bestsF = ${bestsJs}; /* meilleures séries par type (records-live.ts, testée : records-live.test.ts) */
   var setOut = function(s){ var o = { w: +s.w || 0, r: +s.r || 0, wu: !!s.wu }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.k === 'd' || s.k === 'f') o.k = s.k; if (s.rir != null) o.rir = s.rir; return o; };
@@ -412,7 +422,11 @@ export const INJECT = `(function(){
         return { i: typeof at === 'number' ? at : -1, live: typeof at === 'number', id: e.id, name: x.name, desc: x.desc || '', sets: (e.sets || []).length, cible: x.focus.map(mn), aussi: also.map(mn),
           prim: x.prim, sec: x.sec, focus: x.focus, pat: patOf(e.id), view: bodyBestView(x.prim), primN: x.prim.map(mn), secN: x.sec.map(mn), eqx: eqOf(e.id),
           imgs: im ? [exImg(im, 0), exImg(im, 1)] : [], cues: (EX_CUES[e.id] || EX_CUES[root] || x.cues || []), variants: exVariants(e.id), eq: EQ_LABEL, rest: restDefault(e.id), rr: repRange(e.id),
-          custom: /^c_/.test(e.id) && !!customEx()[e.id] && !customEx()[e.id].deleted, note: customEx()[e.id] ? (x.note || '') : '', likeName: x.like ? getEx(x.like).name : '', mt: mtOf(e.id) }; },
+          custom: /^c_/.test(e.id) && !!customEx()[e.id] && !customEx()[e.id].deleted, note: customEx()[e.id] ? (x.note || '') : '', likeName: x.like ? getEx(x.like).name : '', mt: mtOf(e.id),
+          // maquette B (09/12) : textes de la fiche du catalogue, vignettes en adresse ; null sans fiche (exercice perso…)
+          fiche: (function(){ var f = typeof exInstrInfo === 'function' ? exInstrInfo(e.id) : null; if (!f) return null;
+            var m = function(r){ return { id: r.id, name: r.name, short: r.short || r.name, sub: r.sub || '', img: r.img ? exImg(r.img, 0) : null }; };
+            return { desc: f.desc, tips: f.tips, errs: f.errs, syn: f.syn, vars: f.vars.map(m), alts: f.alts.map(m) }; })() }; },
       setRest: function(at, sec){ var e = exAt(at); return e ? setRest(e.id, sec) : null; },
       setRange: function(at, lo, hi){ var e = exAt(at); return e ? setRange(e.id, lo, hi) : null; },
       // onglet « Historique » de la fiche : séances passées de cet exercice (séries de travail), plus récente d'abord ;
@@ -429,7 +443,14 @@ export const INJECT = `(function(){
         return { name: name, ex: (P.ex || []).map(function(id){ var x = getEx(id);
           return { id: id, name: x.name, img: thumb(id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), rr: repRange(id), rest: restDefault(id) }; }) }; },
       // « Ajouter un exercice » : tout ce qu'on peut trouver (photo de départ en adresse) + l'usage ; ajout à la fin de la séance
-      exPick: function(){ return { items: exPickItems().map(function(x){ return Object.assign({}, x, { img: x.img ? exImg(x.img, 0) : null }); }), stats: exUseStats() }; },
+      // popularité, catégorie, lieux et matériel précis (copie de exPickMeta, dev/src/program.js, 09/12) : ajoutés ici même si l'app web publiée ne les a pas encore
+      exPick: function(){ var F = typeof exFicheOf === 'function' ? exFicheOf : function(){ return null; }, C = typeof EX_CAT !== 'undefined' ? EX_CAT : {};
+        var nn = function(v){ return v === undefined ? null : v; };
+        return { items: exPickItems().map(function(x){ var e = EX[x.id] || {}, f = F(x.id) || {}, c = C[x.id] || [], t = x.name + ' ' + (x.en || []).join(' ');
+          return Object.assign({}, x, { img: x.img ? exImg(x.img, 0) : null,
+            pop: e.pop != null ? e.pop : nn(f.pop), popNiv: e.popNiv != null ? e.popNiv : nn(f.popNiv), rub: e.rub || f.rub || e.cat2 || c[3] || null, lieux: e.lieux || c[2] || null,
+            eqx: (x.eq === 'halteres' && /kettlebell/i.test(x.name)) || (x.eq === 'autre' && /kettlebell/i.test(t)) ? 'kettlebell'
+              : x.eq === 'autre' && /[ée]lastique|\\bbands?\\b/i.test(t) ? 'elastique' : null }); }), stats: exUseStats() }; },
       addEx: function(id){ return addExToLive(id); },
       // exercice perso : enregistrer (créer / modifier), supprimer (caché, l'historique reste), champs pour « Modifier »
       saveEx: function(d){ return saveCustomEx(d); },
