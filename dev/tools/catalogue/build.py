@@ -6,7 +6,7 @@
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from base import FAMILIES, EQ, slug, rubrique
-import s1_pecs_dos, s2_epaules_bras, s3_jambes, s4_abdos_corps, s5_cali_halte, s6_cardio_aerobic, s7_mobilite_divers, s8_ajouts  # noqa
+import s1_pecs_dos, s2_epaules_bras, s3_jambes, s4_abdos_corps, s5_cali_halte, s6_cardio_aerobic, s7_mobilite_divers, s8_ajouts, s8b_maison_hiit  # noqa
 from dedup import find_dups
 from s0_etapes_materiel import STEPS_EQ
 from s0b_etapes_variantes import STEPS_ID
@@ -20,7 +20,7 @@ def build():
   fiches, seen = [], {}
   for fam in FAMILIES:
     for nom, en, eq, o in fam['variants']:
-      fid = slug(nom); seen[fid] = seen.get(fid, 0) + 1
+      fid = o.get('id') or slug(nom); seen[fid] = seen.get(fid, 0) + 1  # id= : garde l'id d'app d'une fiche renommée
       if seen[fid] > 1: fid += f'_{seen[fid]}'
       prim = o.get('prim', fam['prim']); sec = [m for m in o.get('sec', fam['sec']) if m not in prim]
       lieux = o.get('lieux') or fam['lieux'] or EQ[eq][2]

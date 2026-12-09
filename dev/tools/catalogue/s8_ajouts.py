@@ -173,10 +173,7 @@ add('etirement',
     steps=['Un genou au sol contre un mur, tibia remonté le long du mur.', 'Pose l\'autre pied devant et redresse le buste.', 'Tiens 30 secondes à 2 minutes, puis change.']),
   V('Étirement des biceps (contre un mur)', 'Biceps Stretch', 'corps', mt='time', prim=BI, sec=PEC + DA, rx=r'biceps? stretch|étirement des biceps',
     steps=['Paume contre un mur, bras tendu à hauteur d\'épaule.', 'Tourne doucement le corps à l\'opposé.', 'Tiens 20 à 40 secondes, puis change de bras.']),
-  V('Posture du guerrier (yoga)', 'Warrior Pose', 'corps', mt='time', prim=Q + GM, sec=AD + DA, rx=r'warrior|guerrier',
-    steps=['Grande fente, pied arrière à plat et tourné vers l\'extérieur.', 'Plie le genou avant au-dessus de la cheville, bras levés.', 'Tiens en respirant, puis change de côté.']),
-  V('Chien tête en haut (yoga)', 'Upward-Facing Dog', 'corps', mt='time', prim=AB + PEC, sec=ER + DA, rx=r'upward.?facing|tête en haut',
-    steps=['Allongé sur le ventre, mains sous les épaules.', 'Pousse pour monter la poitrine et décoller les cuisses du sol.', 'Tiens en respirant, épaules basses.']),
+  # Posture du guerrier et chien tête en haut : déplacés dans « Postures de yoga » (s8b_maison_hiit, décision de Vuthy du 09/12)
 )
 
 add('echauffement',

@@ -1532,19 +1532,20 @@ IMG('Torsion allongée', voir="Allongé sur le dos sur un tapis, bras ouverts en
     depart="Genou droit plié, pied droit posé près du genou gauche.", arrivee="Genou droit basculé vers la gauche au sol, tête tournée à droite, épaules au sol.",
     angle=_A, muscles="Obliques et bas du dos en rouge vif.")
 
-FC('Posture du guerrier (yoga)',
-   "Grande fente, jambe avant pliée et bras tendus, tu tiens la position. Elle renforce les cuisses et ouvre les hanches en même temps.",
+FC('Posture du guerrier II (yoga)',
+   "Grande fente, buste de côté et bras tendus à l'horizontale, tu tiens la position. Elle renforce les cuisses et ouvre les hanches en même temps.",
    ["Le genou avant reste au-dessus de la cheville, pas plus loin.",
-    "Pousse le bord extérieur du pied arrière dans le sol.",
-    "Bras tendus à hauteur d'épaules, épaules basses.",
+    "Ouvre bien les hanches et le buste sur le côté, comme entre deux murs.",
+    "Bras tendus à hauteur d'épaules, épaules basses, regard au-dessus de la main avant.",
     "Respire lentement par le nez, cinq respirations par côté."],
    ["Genou avant qui rentre vers l'intérieur.",
-    "Buste penché vers l'avant."],
-   ['guerrier', 'guerrier 2', 'virabhadrasana', 'warrior pose', 'Warrior Pose'],
+    "Buste penché vers la jambe avant.",
+    "Bras qui retombent sous la hauteur des épaules."],
+   ['guerrier', 'guerrier 2', 'guerrier II', 'virabhadrasana 2', 'warrior 2', 'warrior pose', 'Warrior II'],
    ['Plus grand étirement du monde', 'Squat cosaque', 'Salutation au soleil'], 'mobilite', True)
-IMG('Posture du guerrier (yoga)', voir="Sur un tapis, grande fente, pied gauche devant, pied droit derrière tourné vers l'extérieur.",
-    depart="Jambes écartées, buste droit, bras le long du corps.", arrivee="Genou gauche plié au-dessus de la cheville, bras tendus à l'horizontale, regard devant.",
-    angle=_A, muscles="Quadriceps et fessiers en rouge vif, adducteurs et deltoïdes avant en rouge clair.")
+IMG('Posture du guerrier II (yoga)', voir="Sur un tapis, grande fente, pied gauche devant, pied droit derrière tourné vers l'extérieur.",
+    depart="Jambes écartées, buste droit de côté, bras le long du corps.", arrivee="Genou gauche plié au-dessus de la cheville, buste de côté, bras tendus à l'horizontale, regard vers la main gauche.",
+    angle="Vue de face, corps entier.", muscles="Quadriceps et fessiers en rouge vif, adducteurs et deltoïdes avant en rouge clair.")
 
 # --- Montées de genoux et éducatifs de course ------------------------------------------------------------
 _A = "Vue de trois quarts avant, corps entier."

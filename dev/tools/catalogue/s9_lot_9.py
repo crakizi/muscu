@@ -1,0 +1,471 @@
+# Fiches complètes, lot 9 : ajouts maison / HIIT / mobilité / yoga / prévention (variantes de s8b_maison_hiit.py),
+# et le guerrier I (le guerrier II est dans le lot 8). Validé par Vuthy le 09/12.
+# Écrit à la main, en français simple ; aucun texte copié d'une autre appli.
+from s9_fiches_completes import FC, IMG
+
+_A3 = "Vue de trois quarts avant, corps entier."
+_AP = "Vue de profil, côté gauche, corps entier."
+_AS = "Vue de trois quarts avant, caméra à hauteur du sol."
+
+# --- HIIT / circuit --------------------------------------------------------------------------------------
+FC('Sauts de grenouille en planche (pieds vers les mains)',
+   "Depuis la planche, tu sautes pour poser les pieds à côté des mains, puis tu repars en arrière. Un mouvement de circuit qui fait vite monter le cœur.",
+   ["Pose les pieds à l'extérieur des mains, hanches basses, comme une grenouille.",
+    "Garde les mains bien plantées sous les épaules pendant tout l'enchaînement.",
+    "Atterris sur l'avant des pieds pour amortir le saut.",
+    "Souffle à chaque saut vers l'avant, inspire en repartant en planche."],
+   ["Laisser le dos se creuser en revenant en planche.",
+    "Poser les pieds trop loin des mains, hanches en l'air.",
+    "Accélérer au point de perdre le contrôle des épaules."],
+   ['grenouille en planche', 'frogger', 'plank frog jumps', 'burpee frog', 'Plank Frog Jumps'],
+   ['Burpees sans pompe', 'Mountain climbers', 'Sauts de grenouille (frog jumps)'], 'cardio')
+IMG('Sauts de grenouille en planche (pieds vers les mains)',
+    "Sur un tapis, sans matériel, personne en tenue de sport.",
+    "Planche bras tendus, mains sous les épaules, corps aligné.",
+    "Pieds posés à l'extérieur des mains, hanches basses, poitrine relevée.",
+    _AP, "Quadriceps, grand fessier et abdos en rouge vif ; deltoïdes avant et mollets en rouge clair.")
+
+FC('Fente arrière + montée de genou (poids du corps)',
+   "Une fente arrière suivie d'une montée de genou devant toi, sans reposer le pied. Elle fait travailler cuisses, fessiers et équilibre en même temps.",
+   ["Garde le pied avant bien à plat : c'est lui qui te relève.",
+    "Monte le genou jusqu'à la hauteur de la hanche, buste droit.",
+    "Accélère seulement quand l'équilibre est stable en haut.",
+    "Inspire en descendant en fente, souffle en montant le genou."],
+   ["Poser le pied entre la fente et la montée de genou.",
+    "Pencher le buste vers l'avant pour se relever.",
+    "Genou avant qui rentre vers l'intérieur."],
+   ['fente genou', 'fente arrière genou haut', 'reverse lunge knee drive', 'lunge to high knee', 'Reverse Lunge to Knee Drive'],
+   ['Montées de genoux (high knees)', 'Montée sur chaise', 'Squat sauté'], 'cardio', unilateral=True)
+IMG('Fente arrière + montée de genou (poids du corps)',
+    "Sans matériel, sur un sol plat, personne en tenue de sport.",
+    "En fente arrière, genou droit près du sol, pied gauche devant.",
+    "Debout sur la jambe gauche, genou droit monté à hauteur de hanche.",
+    _A3, "Quadriceps et grand fessier en rouge vif ; abdos, moyen fessier et mollets en rouge clair.")
+
+# --- À la maison, poids du corps -----------------------------------------------------------------------
+FC('Fentes croisées au poids du corps (curtsy)',
+   "Une fente où la jambe arrière passe en diagonale derrière l'autre. Elle vise surtout les fessiers, y compris le côté de la hanche.",
+   ["Croise le pied loin derrière, en diagonale, pas juste derrière le talon avant.",
+    "Pense à garder le nombril face à l'avant pendant que la jambe croise.",
+    "Mains sur les hanches pour vérifier qu'elles restent à niveau.",
+    "Inspire en descendant, souffle en poussant pour remonter."],
+   ["Genou avant qui part vers l'intérieur.",
+    "Buste qui tourne avec la jambe croisée.",
+    "Descente trop courte, genou arrière loin du sol."],
+   ['fente croisée', 'fente révérence', 'curtsy lunge', 'Bodyweight Curtsy Lunge'],
+   ['Abduction couché sur le côté', 'Squat cosaque', 'Pont fessier au sol'], 'poly', unilateral=True)
+IMG('Fentes croisées au poids du corps (curtsy)',
+    "Sans matériel, mains sur les hanches, personne en tenue de sport.",
+    "Debout, pieds écartés de la largeur des hanches.",
+    "Jambe droite croisée en diagonale derrière la gauche, genou droit près du sol.",
+    "Vue de face, corps entier.", "Grand fessier et moyen fessier en rouge vif ; quadriceps et adducteurs en rouge clair.")
+
+FC('Squat assis sur chaise (poids du corps, débutant)',
+   "Le squat le plus simple : tu t'assois sur le bord d'une chaise et tu te relèves. Parfait pour apprendre le geste ou reprendre en douceur.",
+   ["Choisis une chaise stable, calée contre un mur.",
+    "Touche juste le siège avec les fesses, sans t'y laisser tomber.",
+    "Tends les bras devant toi pour t'aider à garder l'équilibre.",
+    "Inspire en t'asseyant, souffle en te relevant."],
+   ["Se laisser tomber lourdement sur la chaise.",
+    "Se relever en lançant le buste vers l'avant.",
+    "Genoux qui rentrent vers l'intérieur."],
+   ['squat chaise', 'assis-debout', 'chair squat', 'box squat poids du corps', 'Bodyweight Chair Squat'],
+   ['Montée sur chaise', 'Fentes au poids du corps', 'Pont fessier au sol'], 'poly')
+IMG('Squat assis sur chaise (poids du corps, débutant)',
+    "Une chaise stable derrière la personne, bras tendus devant.",
+    "Debout devant la chaise, pieds écartés de la largeur des épaules.",
+    "Fesses posées sur le bord de la chaise, buste légèrement penché.",
+    _AP, "Quadriceps et grand fessier en rouge vif ; adducteurs et abdos en rouge clair.")
+
+FC('Squat sumo au poids du corps',
+   "Un squat pieds très écartés, pointes vers l'extérieur. L'intérieur des cuisses et les fessiers travaillent plus qu'au squat classique.",
+   ["Tourne les pointes de pieds vers l'extérieur et suis cette direction avec les genoux.",
+    "Garde le buste bien vertical, la descente se fait tout droit.",
+    "Serre les fessiers en haut avant de redescendre.",
+    "Inspire en descendant, souffle en remontant."],
+   ["Genoux qui rentrent vers l'intérieur.",
+    "Talons qui décollent du sol.",
+    "Pieds trop écartés au point de perdre l'équilibre."],
+   ['squat sumo', 'squat pieds écartés', 'sumo squat', 'plié squat', 'Bodyweight Sumo Squat'],
+   ['Fentes latérales au poids du corps', 'Pont fessier au sol', 'Adduction couché sur le côté'], 'poly')
+IMG('Squat sumo au poids du corps',
+    "Sans matériel, mains jointes devant la poitrine.",
+    "Debout, pieds très écartés, pointes tournées vers l'extérieur.",
+    "Descendu, cuisses parallèles au sol, genoux au-dessus des pieds.",
+    "Vue de face, corps entier.", "Quadriceps, grand fessier et adducteurs en rouge vif ; abdos en rouge clair.")
+
+FC('Squat pulsé au poids du corps (petits rebonds en bas)',
+   "Tu restes en bas du squat et tu fais de petits rebonds sans te relever. Les cuisses brûlent vite, sans aucun matériel.",
+   ["Reste dans la moitié basse du mouvement, sans jamais tendre les jambes.",
+    "Fais des rebonds courts et réguliers, environ un par seconde.",
+    "Garde le poids sur les talons et le milieu du pied.",
+    "Respire court et régulier, sans bloquer l'air."],
+   ["Remonter trop haut à chaque rebond.",
+    "Dos qui s'arrondit à force de rester en bas.",
+    "Talons qui décollent."],
+   ['pulse squat', 'squat rebond', 'squat pulsé', 'Bodyweight Pulse Squat'],
+   ['Fentes arrière au poids du corps', 'Montée sur chaise', 'Pont fessier tenu (isométrique)'], 'poly')
+IMG('Squat pulsé au poids du corps (petits rebonds en bas)',
+    "Sans matériel, bras tendus devant, flèche courte montrant le petit rebond.",
+    "En bas du squat, cuisses presque parallèles au sol.",
+    "Remonté de quelques centimètres seulement, genoux toujours pliés.",
+    _AP, "Quadriceps et grand fessier en rouge vif ; adducteurs et abdos en rouge clair.")
+
+FC('Gainage latéral avec descente de hanche (hip dips)',
+   "Un gainage latéral en mouvement : la hanche descend vers le sol puis remonte. Il travaille les obliques plus fort que la tenue immobile.",
+   ["Garde le coude pile sous l'épaule pour ne pas forcer dessus.",
+    "Monte la hanche un peu plus haut que la ligne du corps à chaque répétition.",
+    "Ne laisse pas la hanche toucher le sol en bas.",
+    "Souffle en montant la hanche, inspire en descendant."],
+   ["Corps qui bascule vers l'avant ou l'arrière.",
+    "Épaule qui s'écrase vers l'oreille.",
+    "Aller trop vite en laissant tomber la hanche."],
+   ['gainage latéral dynamique', 'hip dips', 'side plank dips', 'Side Plank Hip Dips'],
+   ['Crunch oblique', 'Russian twist', 'Abduction couché sur le côté'], 'iso', unilateral=True)
+IMG('Gainage latéral avec descente de hanche (hip dips)',
+    "Sur un tapis, appui sur l'avant-bras gauche, pieds superposés.",
+    "Gainage latéral, corps aligné des pieds à la tête.",
+    "Hanche descendue près du sol, sans le toucher.",
+    _AS, "Obliques en rouge vif ; grands droits et moyen fessier en rouge clair.")
+
+FC('Crunch complet (genoux et buste se rejoignent)',
+   "Un crunch et un crunch inversé en même temps : le buste et les genoux se rejoignent au milieu. Tout le grand droit travaille d'un coup.",
+   ["Décolle les omoplates et le bassin ensemble, pas l'un après l'autre.",
+    "Garde le bas du dos plaqué au sol en redescendant.",
+    "Laisse les mains près des tempes sans tirer sur la nuque.",
+    "Souffle fort en te refermant, inspire en t'allongeant."],
+   ["Tirer sur la tête avec les mains.",
+    "Laisser les pieds retomber au sol entre deux répétitions.",
+    "Lancer les jambes avec élan."],
+   ['crunch double', 'crunch total', 'double crunch', 'full body crunch', 'Double Crunch'],
+   ['Genoux à la poitrine assis', 'V-up (relevé jambes et buste)', 'Relevé de jambes au sol'], 'iso')
+IMG('Crunch complet (genoux et buste se rejoignent)',
+    "Sur un tapis, personne allongée sur le dos.",
+    "Dos au sol, genoux pliés en l'air, mains près des tempes.",
+    "Buste enroulé et genoux ramenés, coudes et genoux proches.",
+    "De profil.", "Grands droits en rouge vif ; obliques en rouge clair.")
+
+# --- Mobilité / étirements ---------------------------------------------------------------------------
+FC('Cercles de poignets',
+   "De lents cercles avec les poignets pour les préparer. Indispensable avant les pompes, le gainage ou l'équilibre sur les mains.",
+   ["Fais des cercles les plus grands possible, sans bouger les coudes.",
+    "Tourne dans les deux sens, autant de tours de chaque côté.",
+    "Finis par quelques appuis doux mains au sol, doigts vers l'avant.",
+    "Respire calmement, le mouvement reste lent."],
+   ["Faire de petits cercles rapides.",
+    "Sauter l'échauffement des poignets avant les appuis sur les mains."],
+   ['rotations des poignets', 'échauffement poignets', 'wrist circles', 'wrist rolls', 'Wrist Circles'],
+   ['Étirement des avant-bras (poignet)', 'Curl poignets (haltères)'], 'mobilite')
+IMG('Cercles de poignets',
+    "Debout ou assis, doigts croisés devant la poitrine.",
+    "Avant-bras devant soi, poignets droits.",
+    "Poignets en fin de cercle, flèche circulaire autour des mains.",
+    "Vue de face, plan serré sur le buste et les mains.", "Avant-bras en rouge vif.")
+
+FC('Squat-to-stand (mains sous les pieds)',
+   "Mains accrochées aux orteils, tu passes du squat profond à la flexion avant jambes tendues. Il assouplit les ischios et ouvre les hanches.",
+   ["Garde les mains sous les orteils pendant tout le mouvement.",
+    "En bas, pousse les genoux vers l'extérieur avec les coudes.",
+    "Tends les jambes seulement jusqu'à sentir l'arrière des cuisses.",
+    "Inspire en levant la poitrine en bas, expire en tendant les jambes."],
+   ["Lâcher les pieds en tendant les jambes.",
+    "Talons qui décollent en bas du squat.",
+    "Aller vite au lieu de chercher l'amplitude."],
+   ['squat debout', 'squat to stand', 'squat-to-stand stretch', 'Squat to Stand'],
+   ['Étirement des ischios (assis ou debout)', 'Inchworm (chenille)', 'Squat au poids du corps'], 'mobilite')
+IMG('Squat-to-stand (mains sous les pieds)',
+    "Sans matériel, mains accrochées sous les orteils.",
+    "Squat profond, coudes à l'intérieur des genoux, poitrine relevée.",
+    "Jambes tendues, buste penché, mains toujours sous les orteils.",
+    _AP, "Ischios et adducteurs en rouge vif ; quadriceps et bas du dos en rouge clair.")
+
+FC('Étirement de la grenouille (adducteurs, à quatre pattes)',
+   "À quatre pattes, genoux très écartés, tu recules doucement les fesses. Un étirement profond de l'intérieur des cuisses.",
+   ["Garde chevilles et genoux sur la même ligne, pieds tournés vers l'extérieur.",
+    "Place un coussin ou une serviette sous les genoux si le sol est dur.",
+    "Fais de petits allers-retours vers l'arrière avant de tenir la position.",
+    "Respire lentement et recule un peu plus à chaque expiration."],
+   ["Écarter les genoux trop vite.",
+    "Creuser fort le bas du dos.",
+    "Forcer sur une douleur à l'aine."],
+   ['grenouille', 'étirement adducteurs', 'frog stretch', 'frog pose', 'Frog Stretch'],
+   ['Rotation de hanches 90/90', 'Squat profond tenu (deep squat hold)', 'Squat cosaque'], 'mobilite')
+IMG('Étirement de la grenouille (adducteurs, à quatre pattes)',
+    "Sur un tapis, appui sur les avant-bras, genoux très écartés.",
+    "À quatre pattes, genoux écartés, chevilles dans l'axe des genoux.",
+    "Fesses reculées vers les talons, buste bas.",
+    "Vue de trois quarts arrière, caméra à hauteur du sol.", "Adducteurs en rouge vif ; grand fessier en rouge clair.")
+
+FC('Écart facial assis (straddle, adducteurs)',
+   "Assis jambes tendues écartées, tu penches le buste vers l'avant. Il assouplit l'intérieur des cuisses et l'arrière des jambes.",
+   ["Pointes de pieds et genoux tournés vers le plafond, pas vers l'avant.",
+    "Assieds-toi sur un coussin si le dos s'arrondit dès le départ.",
+    "Avance les mains sur le sol en gardant la poitrine ouverte.",
+    "Respire profondément et avance un peu plus à chaque expiration."],
+   ["Arrondir le dos pour descendre plus bas.",
+    "Genoux qui roulent vers l'intérieur.",
+    "Faire des rebonds."],
+   ['écart facial', 'grand écart assis', 'straddle', 'seated straddle', 'Seated Straddle Stretch'],
+   ['Squat cosaque', 'Rotation de hanches 90/90', 'Balancements de jambes latéraux'], 'mobilite')
+IMG('Écart facial assis (straddle, adducteurs)',
+    "Sur un tapis, jambes écartées en V.",
+    "Assis, buste droit, mains au sol devant soi.",
+    "Buste penché vers l'avant dos long, mains avancées sur le sol.",
+    "Vue de face, caméra à hauteur du sol.", "Adducteurs et ischios en rouge vif ; bas du dos en rouge clair.")
+
+# --- Yoga : postures -------------------------------------------------------------------------------------
+FC('Posture du guerrier I (yoga)',
+   "Grande fente, hanches et buste face à l'avant, bras levés au-dessus de la tête. Elle renforce les cuisses et étire l'avant de la hanche arrière.",
+   ["Tourne les deux hanches vers l'avant, comme deux phares qui éclairent devant toi.",
+    "Pied arrière à plat, à peine tourné vers l'extérieur, talon bien posé.",
+    "Raccourcis un peu la fente si le talon arrière décolle.",
+    "Inspire en levant les bras, puis respire lentement cinq fois."],
+   ["Hanches qui s'ouvrent sur le côté comme au guerrier II.",
+    "Dos très creusé pour lever les bras.",
+    "Genou avant qui dépasse loin devant la cheville."],
+   ['guerrier 1', 'guerrier I', 'virabhadrasana 1', 'warrior 1', 'Warrior I'],
+   ['Étirement des fléchisseurs de hanche (fente à genoux)', 'Fentes au poids du corps', 'Salutation au soleil'], 'mobilite', unilateral=True)
+IMG('Posture du guerrier I (yoga)',
+    "Sur un tapis, pieds nus, grande fente, bras levés.",
+    "Debout, pied gauche devant, pied droit loin derrière, bras le long du corps.",
+    "Genou gauche plié au-dessus de la cheville, hanches et buste face à l'avant, bras tendus au-dessus de la tête.",
+    _AP, "Quadriceps et grand fessier en rouge vif ; adducteurs, épaules avant et bas du dos en rouge clair.")
+
+FC("Posture de l'arbre (yoga, équilibre)",
+   "Une posture d'équilibre sur une jambe, l'autre pied posé contre la jambe d'appui. Elle renforce la cheville et apprend à se stabiliser.",
+   ["Pose le pied sur le mollet ou la cuisse, jamais contre le genou.",
+    "Pousse le pied et la jambe l'un contre l'autre pour te stabiliser.",
+    "Fixe un point immobile devant toi.",
+    "Respire lentement par le nez, cinq respirations par côté."],
+   ["Pied posé sur le côté du genou.",
+    "Bassin qui part sur le côté de la jambe d'appui.",
+    "Bloquer la respiration pour tenir l'équilibre."],
+   ['arbre', 'vrksasana', 'tree pose', 'Tree Pose'],
+   ['Soulevé de terre roumain unilatéral (poids du corps)', 'Abduction couché sur le côté', 'Mollets au poids du corps'], 'tenue', unilateral=True)
+IMG("Posture de l'arbre (yoga, équilibre)",
+    "Sur un tapis, pieds nus, personne en tenue de yoga.",
+    "Debout, pieds joints, mains devant la poitrine.",
+    "Sur la jambe gauche, plante du pied droit contre l'intérieur de la cuisse gauche, mains jointes.",
+    "Vue de face, corps entier.", "Moyen fessier et mollets en rouge vif ; abdos et adducteurs en rouge clair.")
+
+FC('Posture de la chaise (yoga)',
+   "Genoux pliés comme pour t'asseoir, bras levés, tu tiens la position. Elle renforce les cuisses et réchauffe vite le corps.",
+   ["Recule les fesses comme si une chaise était derrière toi.",
+    "Garde le poids sur les talons, tu dois pouvoir bouger les orteils.",
+    "Bras dans le prolongement du buste, épaules loin des oreilles.",
+    "Respire calmement, cinq respirations dans la posture."],
+   ["Genoux qui dépassent loin devant les orteils.",
+    "Dos très creusé.",
+    "Épaules remontées vers les oreilles."],
+   ['chaise', 'utkatasana', 'chair pose', 'Chair Pose'],
+   ['Squat isométrique contre le mur (chaise)', 'Squat au poids du corps', 'Salutation au soleil'], 'tenue')
+IMG('Posture de la chaise (yoga)',
+    "Sur un tapis, pieds nus, bras levés.",
+    "Debout, pieds joints, bras le long du corps.",
+    "Genoux pliés, fesses reculées, bras tendus au-dessus de la tête.",
+    _AP, "Quadriceps et grand fessier en rouge vif ; épaules avant, bas du dos et abdos en rouge clair.")
+
+FC('Posture du triangle (yoga)',
+   "Jambes tendues et écartées, tu allonges le buste sur le côté au-dessus de la jambe avant. Elle étire l'arrière des cuisses et le flanc.",
+   ["Allonge d'abord le buste loin vers l'avant, puis descends la main.",
+    "Pose la main sur le tibia plutôt que de plier le genou pour toucher le sol.",
+    "Empile les épaules l'une au-dessus de l'autre, poitrine ouverte.",
+    "Respire dans le flanc du dessus pendant cinq respirations."],
+   ["Plier le genou avant pour descendre plus bas.",
+    "Buste qui tombe vers l'avant.",
+    "Appuyer de tout son poids sur la main du bas."],
+   ['triangle', 'trikonasana', 'triangle pose', 'Triangle Pose'],
+   ['Étirement des ischios (assis ou debout)', 'Fentes latérales au poids du corps', 'Étirement des adducteurs (papillon)'], 'mobilite', unilateral=True)
+IMG('Posture du triangle (yoga)',
+    "Sur un tapis, jambes tendues très écartées, pied gauche vers l'avant.",
+    "Debout jambes écartées, bras tendus à l'horizontale.",
+    "Buste penché au-dessus de la jambe gauche, main gauche sur le tibia, bras droit vers le plafond.",
+    "Vue de face, corps entier.", "Ischios, obliques et adducteurs en rouge vif ; moyen fessier en rouge clair.")
+
+FC('Posture du guerrier III (yoga, équilibre)',
+   "En équilibre sur une jambe, le buste et l'autre jambe forment une ligne à l'horizontale. Elle renforce fessiers, ischios et dos.",
+   ["Pointe le pied de la jambe levée vers le sol, hanches à la même hauteur.",
+    "Pense à pousser le talon arrière et la tête dans des directions opposées.",
+    "Garde le genou d'appui légèrement fléchi.",
+    "Respire lentement, regard fixé au sol devant toi."],
+   ["Hanche de la jambe levée qui s'ouvre vers le plafond.",
+    "Dos qui s'arrondit.",
+    "Genou d'appui bloqué en extension."],
+   ['guerrier 3', 'guerrier III', 'virabhadrasana 3', 'warrior 3', 'Warrior III'],
+   ['Soulevé de terre roumain unilatéral (poids du corps)', 'Pont fessier unilatéral', 'Bird dog (quatre pattes)'], 'tenue', unilateral=True)
+IMG('Posture du guerrier III (yoga, équilibre)',
+    "Sur un tapis, pieds nus, bras tendus devant.",
+    "Debout sur la jambe gauche, bras le long du corps.",
+    "Buste et jambe droite à l'horizontale, bras tendus devant, corps en T.",
+    _AP, "Grand fessier et ischios en rouge vif ; bas du dos, abdos et moyen fessier en rouge clair.")
+
+FC('Chandelle sur les épaules (yoga, posture inversée)',
+   "Allongé sur le dos, tu montes jambes et bassin à la verticale, appui sur les épaules. Une posture inversée qui demande un bon gainage.",
+   ["Rapproche les coudes sous toi pour bien soutenir le bas du dos.",
+    "Le poids repose sur les épaules et les bras, jamais sur la nuque.",
+    "Ne tourne pas la tête une fois en place.",
+    "Respire calmement par le nez, quelques respirations suffisent."],
+   ["Appuyer sur la nuque.",
+    "Tourner la tête pendant la posture.",
+    "Redescendre d'un coup au lieu de dérouler le dos."],
+   ['chandelle', 'sarvangasana', 'shoulder stand', 'Shoulder Stand'],
+   ['Poirier (tête au sol)', 'Relevé de jambes au sol', 'Étirement du bas du dos (genoux à la poitrine)'], 'tenue')
+IMG('Chandelle sur les épaules (yoga, posture inversée)',
+    "Sur un tapis plié sous les épaules, mains dans le bas du dos.",
+    "Allongé sur le dos, bras le long du corps, jambes tendues au sol.",
+    "Jambes et bassin à la verticale, appui sur les épaules et les bras.",
+    _AP, "Abdos et bas du dos en rouge vif ; trapèzes et triceps en rouge clair.")
+
+FC('Posture de la demi-lune (yoga, équilibre)',
+   "En appui sur une jambe et une main, l'autre jambe à l'horizontale, le buste ouvert sur le côté. Elle travaille l'équilibre et le côté de la hanche.",
+   ["Pose la main un peu devant le pied d'appui, ou sur un livre si le sol est loin.",
+    "Monte la jambe arrière à la hauteur de la hanche, pied fléchi.",
+    "Ouvre la poitrine vers le côté, épaules l'une au-dessus de l'autre.",
+    "Respire calmement, regard d'abord vers le sol, puis vers le côté."],
+   ["Charger tout son poids sur la main du bas.",
+    "Jambe levée qui descend sous la hanche.",
+    "Buste qui se referme vers le sol."],
+   ['demi-lune', 'ardha chandrasana', 'half moon', 'Half Moon Pose'],
+   ['Gainage latéral', 'Abduction couché sur le côté', 'Soulevé de terre roumain unilatéral (poids du corps)'], 'tenue', unilateral=True)
+IMG('Posture de la demi-lune (yoga, équilibre)',
+    "Sur un tapis, pieds nus, main gauche au sol.",
+    "En posture du triangle, jambes écartées.",
+    "Sur la jambe gauche et la main gauche, jambe droite à l'horizontale, bras droit vers le plafond.",
+    "Vue de face, corps entier.", "Moyen fessier et obliques en rouge vif ; ischios et abdos en rouge clair.")
+
+FC('Flexion avant debout (yoga)',
+   "Debout, tu laisses le buste pendre vers le sol, pieds joints ou un peu écartés. Elle détend le dos et étire l'arrière des jambes.",
+   ["Plie le buste au niveau des hanches, pas en arrondissant le dos.",
+    "Fléchis les genoux autant qu'il faut pour poser le ventre sur les cuisses.",
+    "Laisse la tête pendre, nuque relâchée.",
+    "Respire lentement et laisse le buste descendre à chaque expiration."],
+   ["Verrouiller les genoux pour toucher le sol.",
+    "Faire des rebonds.",
+    "Se relever d'un coup, tête la première."],
+   ['pince debout', 'uttanasana', 'standing forward fold', 'forward bend', 'Standing Forward Fold'],
+   ['Étirement des ischios (assis ou debout)', 'Inchworm (chenille)', 'Squat-to-stand (mains sous les pieds)'], 'mobilite')
+IMG('Flexion avant debout (yoga)',
+    "Sur un tapis, pieds nus, bras pendants.",
+    "Debout, pieds écartés de la largeur des hanches, bras le long du corps.",
+    "Buste plié vers le sol, ventre sur les cuisses, mains près des pieds, tête relâchée.",
+    _AP, "Ischios et bas du dos en rouge vif ; mollets en rouge clair.")
+
+FC("Posture de l'aigle (yoga)",
+   "Jambes et bras enroulés l'un autour de l'autre, genoux pliés, tu tiens l'équilibre. Elle étire le haut du dos et travaille la jambe d'appui.",
+   ["Plie bien le genou d'appui avant de croiser l'autre jambe par-dessus.",
+    "Si le pied ne passe pas derrière le mollet, pose juste les orteils au sol.",
+    "Monte les coudes à hauteur d'épaules pour étirer le haut du dos.",
+    "Respire calmement, regard fixé sur un point."],
+   ["Jambe d'appui tendue.",
+    "Épaules remontées vers les oreilles.",
+    "Buste penché sur le côté."],
+   ['aigle', 'garudasana', 'eagle pose', 'Eagle Pose'],
+   ['Étirement des épaules (bras croisé)', 'Abduction couché sur le côté', 'Étirement des fessiers (figure 4 / pigeon)'], 'tenue', unilateral=True)
+IMG("Posture de l'aigle (yoga)",
+    "Sur un tapis, pieds nus, bras croisés devant le visage.",
+    "Debout, genoux légèrement pliés, bras écartés.",
+    "Cuisse droite enroulée sur la gauche, bras croisés coudes à hauteur d'épaules.",
+    "Vue de face, corps entier.", "Moyen fessier, quadriceps et deltoïdes arrière en rouge vif ; adducteurs et trapèzes en rouge clair.")
+
+FC('Posture du croissant (yoga, fente bras levés)',
+   "Une grande fente, bras levés au-dessus de la tête, bassin qui descend. Elle ouvre l'avant de la hanche et renforce la jambe avant.",
+   ["Garde le genou avant au-dessus de la cheville, pas plus loin.",
+    "Rentre légèrement le bassin pour sentir l'étirement devant la hanche arrière.",
+    "Pose le genou arrière au sol si l'équilibre est difficile.",
+    "Respire lentement en montant les bras sur l'inspiration."],
+   ["Dos très creusé pour lever les bras.",
+    "Genou avant qui rentre vers l'intérieur.",
+    "Pieds alignés sur une seule ligne : l'équilibre devient instable."],
+   ['croissant de lune', 'fente basse', 'anjaneyasana', 'crescent lunge', 'low lunge', 'Crescent Lunge'],
+   ['Étirement des fléchisseurs de hanche (fente à genoux)', 'Étirement du canapé (couch stretch)', 'Fentes au poids du corps'], 'mobilite', unilateral=True)
+IMG('Posture du croissant (yoga, fente bras levés)',
+    "Sur un tapis, pieds nus, bras levés au-dessus de la tête.",
+    "Grande fente, pied gauche devant, mains au sol de chaque côté.",
+    "Buste droit, bras tendus vers le plafond, genou gauche plié au-dessus de la cheville.",
+    _AP, "Quadriceps et grand fessier en rouge vif ; adducteurs, abdos et épaules avant en rouge clair.")
+
+FC('Torsion assise (yoga)',
+   "Assis, une jambe pliée par-dessus l'autre, tu tournes le buste vers le genou plié. Elle assouplit le dos en rotation.",
+   ["Grandis-toi avant de tourner : la torsion part du bas du dos vers le haut.",
+    "Garde les deux fesses posées au sol.",
+    "Tourne la tête en dernier, sans forcer sur la nuque.",
+    "Inspire pour te grandir, expire pour tourner un peu plus."],
+   ["Dos arrondi pendant la torsion.",
+    "Forcer avec le bras pour tourner plus loin.",
+    "Une fesse qui décolle du sol."],
+   ['torsion', 'demi-seigneur des poissons', 'ardha matsyendrasana', 'seated twist', 'Seated Spinal Twist'],
+   ['Torsion allongée', 'Ouvertures thoraciques à quatre pattes', 'Rotations du buste'], 'mobilite', unilateral=True)
+IMG('Torsion assise (yoga)',
+    "Sur un tapis, personne assise au sol.",
+    "Assis, jambe gauche tendue, pied droit posé à l'extérieur du genou gauche.",
+    "Buste tourné vers la droite, coude gauche contre le genou droit, main droite au sol derrière.",
+    "Vue de face, caméra à hauteur du sol.", "Obliques et bas du dos en rouge vif ; grand fessier en rouge clair.")
+
+FC("Posture de l'arc (yoga)",
+   "Allongé sur le ventre, mains aux chevilles, tu soulèves poitrine et cuisses. Elle renforce le dos et ouvre l'avant du corps.",
+   ["C'est la poussée des pieds vers l'arrière qui soulève la poitrine, pas les bras.",
+    "Garde les genoux à peu près écartés de la largeur des hanches.",
+    "Regarde devant toi, nuque dans le prolongement du dos.",
+    "Respire régulièrement : le souffle est court mais ne s'arrête pas."],
+   ["Tirer avec les bras pour monter.",
+    "Genoux qui s'écartent beaucoup.",
+    "Rejeter la tête en arrière."],
+   ['arc', 'dhanurasana', 'bow pose', 'Bow Pose'],
+   ['Superman (au sol)', 'Arch hold (superman tenu)', 'Étirement des quadriceps (debout)'], 'mobilite')
+IMG("Posture de l'arc (yoga)",
+    "Sur un tapis, personne allongée sur le ventre.",
+    "À plat ventre, genoux pliés, mains qui attrapent les chevilles.",
+    "Poitrine et cuisses décollées du sol, corps en forme d'arc.",
+    _AP, "Bas du dos et grand fessier en rouge vif ; quadriceps, épaules avant et pectoraux en rouge clair.")
+
+# --- Prévention des blessures --------------------------------------------------------------------------
+FC('Anges inversés à plat ventre (épaules)',
+   "Allongé sur le ventre, tu fais glisser les bras en arc au-dessus du sol. Il renforce le haut du dos et protège les épaules.",
+   ["Garde les bras décollés du sol pendant tout le trajet.",
+    "Serre doucement les omoplates vers le bas et l'arrière.",
+    "Front près du sol, nuque longue, sans relever la tête.",
+    "Respire calmement, le mouvement reste lent."],
+   ["Relever la tête et creuser le bas du dos.",
+    "Laisser les mains traîner au sol.",
+    "Hausser les épaules vers les oreilles."],
+   ['anges inversés', 'anges au sol', 'reverse snow angels', 'floor angels', 'Prone Reverse Snow Angels'],
+   ['Y-T-W au sol ou sur banc', 'Écartés arrière (élastique, pull-apart)', 'Superman (au sol)'], 'mobilite')
+IMG('Anges inversés à plat ventre (épaules)',
+    "Sur un tapis, personne allongée sur le ventre, bras décollés du sol.",
+    "Bras le long du corps, paumes vers le sol.",
+    "Bras tendus au-dessus de la tête, toujours décollés, flèche en arc de cercle.",
+    "Vue de dessus, en plongée.", "Trapèzes moyens et inférieurs, deltoïdes arrière en rouge vif ; coiffe des rotateurs et bas du dos en rouge clair.")
+
+FC('Genou au mur (mobilité de cheville)',
+   "Face à un mur, tu avances le genou pour le toucher sans décoller le talon. Il redonne de la souplesse à la cheville, utile pour le squat.",
+   ["Le talon reste collé au sol, c'est toute la difficulté.",
+    "Pousse le genou dans l'axe du deuxième orteil.",
+    "Éloigne le pied d'un centimètre à chaque fois que tu touches le mur facilement.",
+    "Respire normalement, sans bloquer pendant l'effort."],
+   ["Talon qui décolle.",
+    "Genou qui part vers l'intérieur.",
+    "Faire des à-coups contre le mur."],
+   ['mobilité cheville', 'genou au mur', 'knee to wall', 'ankle mobilization', 'Knee-to-Wall Ankle Mobilization'],
+   ['Étirement des mollets (contre un mur)', 'Relevé de pointes contre le mur', 'Mollets au poids du corps'], 'mobilite', unilateral=True)
+IMG('Genou au mur (mobilité de cheville)',
+    "Face à un mur, un pied devant, mains contre le mur.",
+    "Debout en fente courte, genou avant plié, talon au sol.",
+    "Genou avant qui touche le mur, talon toujours posé.",
+    "Vue de profil, côté gauche, plan sur les jambes.", "Mollets en rouge vif.")
+
+FC('Équilibre sur une jambe (cheville et genou)',
+   "Debout sur un pied, tu tiens l'équilibre le plus stable possible. Il renforce la cheville et le genou et aide à éviter les entorses.",
+   ["Garde le genou d'appui très légèrement fléchi.",
+    "Écarte les orteils et sens tout le pied au sol.",
+    "Quand c'est facile, ferme les yeux ou tiens-toi sur un coussin.",
+    "Respire calmement, les épaules relâchées."],
+   ["Genou d'appui bloqué en extension.",
+    "Bassin qui penche du côté de la jambe levée.",
+    "Regarder ses pieds au lieu de fixer un point."],
+   ['équilibre unipodal', 'proprioception', 'tenue sur un pied', 'single leg balance', 'single leg stance', 'Single-Leg Balance'],
+   ['Soulevé de terre roumain unilatéral (poids du corps)', 'Mollets au poids du corps', 'Sauts sur une jambe'], 'tenue', unilateral=True)
+IMG('Équilibre sur une jambe (cheville et genou)',
+    "Sans matériel, pieds nus, mains sur les hanches.",
+    "Debout sur les deux pieds.",
+    "Debout sur la jambe gauche, genou droit plié devant, bassin à l'horizontale.",
+    "Vue de face, corps entier.", "Mollets et moyen fessier en rouge vif ; abdos et quadriceps en rouge clair.")
