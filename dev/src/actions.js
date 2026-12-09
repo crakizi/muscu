@@ -162,7 +162,7 @@ const ACT = {
     updW(w => { const t = w.ex[i]; w.ex[i] = w.ex[j]; w.ex[j] = t; }); livePlacesChanged(); },
   swapEx: el => { S.exPickFor = null; openSheet(exPickerSheet("swap", +el.dataset.i)); },
   // ajout normal (jamais le mode choix « Ressemble à… » d'un formulaire abandonné)
-  addEx: () => { S.exPickFor = null; S.cxDelArm = null; S.exQ = ""; S.exEq = null; S.exCat = null; S.exLieu = null; S.exMus = null; S.exTab = "recent"; S.exMusOpen = false; S.exFiltOpen = false; S.exItems = null; openSheet(exPickerSheet("add")); },
+  addEx: () => { S.exPickFor = null; S.cxDelArm = null; S.exQ = ""; S.exEq = null; S.exCat = null; S.exLieu = null; S.exMus = null; S.exTab = "recent"; S.exMusOpen = false; S.exFiltOpen = false; S.exSortOpen = false; S.exItems = null; openSheet(exPickerSheet("add")); },
   // « Ajouter un exercice » (livraison 2 ; B1 du 09/12) : feuille Filtres (catégorie, lieu, matériel), onglet, feuille Muscle, étiquettes
   exEqSet: el => { const v = el.dataset.v || null; S.exEq = S.exEq === v ? null : v; renderSheet(); }, // retoucher la pastille allumée l'éteint
   exCatSet: el => { S.exCat = el.dataset.v || null; renderSheet(); },
@@ -172,6 +172,11 @@ const ACT = {
   exFiltClear: () => { S.exCat = null; S.exLieu = null; S.exEq = null; renderSheet(); },
   exFiltAllDel: () => { S.exCat = null; S.exLieu = null; S.exEq = null; S.exMus = null; renderSheet(); },
   exTabSet: el => { S.exTab = el.dataset.v; renderSheet(); },
+  // tri ⇅ (maquette B, 09/12) : petit menu Populaires / A → Z ; le choix est retenu sur l'appareil et montre le 3e onglet
+  exSortOpen: () => { S.exSortOpen = !S.exSortOpen; renderSheet(); if (S.exSortOpen) document.querySelector(".exsortmenu [aria-checked=true]")?.focus(); },
+  exSortClose: () => { S.exSortOpen = false; renderSheet(); document.querySelector(".exsortbtn")?.focus(); },
+  exSortSet: el => { try { localStorage.setItem("muscu_exsort", el.dataset.v === "az" ? "az" : "pop"); } catch (e) {} S.exSortOpen = false; if (!exAddFiltering()) S.exTab = "all"; renderSheet(); },
+  exAzGo: el => exAzJump(el.dataset.v),
   exMusOpen: () => { S.exMusOpen = true; renderSheet(); },
   exMusSet: el => { const k = el.dataset.k, v = el.dataset.v;
     // un nom (groupe entier, clé « g: ») et une partie du corps (clé « p: ») peuvent se ressembler : on les distingue par la clé

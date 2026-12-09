@@ -233,6 +233,16 @@ button.exmus{background:var(--card);color:var(--acc);border:1px solid var(--line
 /* « Ajouter un exercice » B1 façon Hevy (09/12) : 2 petits boutons gris discrets de même largeur ; contour couleur muscu quand un filtre est actif */
 .exbtns{display:flex;gap:8px}button.exfbtn{flex:1 1 0;min-width:0;min-height:34px;background:var(--chip);color:var(--txt);border:0;border-radius:10px;padding:6px 8px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button.exfbtn.on{background:var(--acc2);color:var(--on-action-soft,var(--acc));box-shadow:inset 0 0 0 1.5px var(--acc)}
+/* tri ⇅ (maquette B, 09/12) : petit carré au bout de la rangée, menu Populaires / A → Z ; liste A → Z avec titres de lettres et colonne de lettres à droite */
+.exbtns{position:relative}button.exfbtn.exsortbtn{flex:0 0 36px;padding:0;font-size:16px}
+.exsortbg{position:fixed;inset:0;z-index:6;cursor:default}
+.exsortmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:7;min-width:180px;background:var(--card);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.22),0 0 0 1px var(--line);overflow:hidden}
+.exsortmenu button{display:flex;align-items:center;gap:8px;width:100%;background:none;color:var(--txt);text-align:left;padding:12px 14px;border-radius:0;font-weight:600;font-size:15px;min-height:44px}
+.exsortmenu button+button{border-top:1px solid var(--line)}.exsortmenu button[aria-checked=true]{color:var(--acc)}.exsortck{width:14px;display:inline-block}
+.exazwrap{display:flex;align-items:flex-start;gap:2px}.exazwrap>.grow{min-width:0}
+.exazh{font-weight:800;color:var(--acc);font-size:14px;padding:10px 0 4px;border-bottom:1px solid var(--line);scroll-margin-top:0}
+.exaz{position:sticky;top:8px;display:flex;flex-direction:column;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 0;flex:0 0 22px}
+.exaz button{background:none;color:var(--acc);font-size:11px;font-weight:700;line-height:1;padding:2px 0;min-height:0;width:22px;border-radius:4px}
 .exfsec{margin:12px 0 6px;text-transform:uppercase;letter-spacing:.03em;font-weight:700}.exfhd{align-items:center}
 .expop{color:var(--acc);font-weight:700}
 .exrow3 .segtabs{margin:0}.exfilt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:34px}

@@ -320,14 +320,17 @@ const EX_BODY = {
 };
 const EX_EQ_TXT = { poulie: "poulie", halteres: "haltères", machine: "machine", barre: "barre", corps: "poids du corps", autre: "autre matériel", kettlebell: "kettlebell", elastique: "élastique" };
 function exAddData() { if (!S.exItems) { S.exItems = exPickItems(); S.exStats = exUseStats(); } return { items: S.exItems, stats: S.exStats }; }
-const exAddFilter = (mus = S.exMus) => ({ q: S.exQ || "", eq: S.exEq || null, cat: S.exCat || null, lieu: S.exLieu || null, mus: mus ? mus.muscles : null, tab: S.exTab || "recent" });
+// tri de la liste (bouton ⇅, maquette B validée par Vuthy le 09/12, idée de Strong et Liftoff) : « Populaires » (défaut) ou « A → Z » ; retenu sur l'appareil
+const exAddSort = () => { try { return localStorage.getItem("muscu_exsort") === "az" ? "az" : "pop"; } catch (e) { return "pop"; } };
+const exAddAz = () => exAddSort() === "az" && !(S.exQ || "").trim() && ((S.exTab || "recent") === "all" || exAddFiltering()); // liste A → Z avec lettres (jamais pendant une recherche tapée)
+const exAddFilter = (mus = S.exMus) => ({ q: S.exQ || "", eq: S.exEq || null, cat: S.exCat || null, lieu: S.exLieu || null, mus: mus ? mus.muscles : null, tab: S.exTab || "recent", sort: exAddSort() });
 const exAddFiltering = () => !!(S.exQ || "").trim() || !!S.exEq || !!S.exCat || !!S.exLieu || !!S.exMus;
 const exAddNFilt = () => [S.exCat, S.exLieu, S.exEq].filter(Boolean).length; // filtres de la feuille Filtres (le muscle a son bouton)
 // étiquettes des filtres actifs : [clé pour ✕, nom]
 const exAddTags = () => [S.exMus && ["mus", S.exMus.label], S.exCat && ["cat", EX_CATS.find(p => p[0] === S.exCat)?.[1]],
   S.exLieu && ["lieu", EX_LIEUX.find(p => p[0] === S.exLieu)?.[1]], S.exEq && ["eq", EX_EQ_PILLS.find(p => p[0] === S.exEq)?.[1]]].filter(Boolean);
 function exAddRow3HTML(n) {
-  if (!exAddFiltering()) return `<div class="segtabs" role="tablist">${[["recent", "Récents"], ["top", "Plus utilisés"], ["all", "Populaires"]].map(([k, l]) =>
+  if (!exAddFiltering()) return `<div class="segtabs" role="tablist">${[["recent", "Récents"], ["top", "Plus utilisés"], ["all", exAddSort() === "az" ? "A → Z" : "Populaires"]].map(([k, l]) =>
     `<button role="tab" aria-selected="${(S.exTab || "recent") === k}" class="${(S.exTab || "recent") === k ? "on" : ""}" data-act="exTabSet" data-v="${k}">${l}</button>`).join("")}</div>`;
   return `<div class="exfilt">${exAddTags().map(([k, l]) => `<button class="extag" data-act="exFilterDel" data-v="${k}" aria-label="Enlever le filtre ${esc(l)}">${esc(l)} ✕</button>`).join("")}<span class="xs mut">${n} exercice${n > 1 ? "s" : ""}</span></div>`;
 }
@@ -336,15 +339,32 @@ function exAddListHTML(list) {
   if (!list.length) { const tags = exAddTags(); // 0 résultat avec des filtres : on dit lesquels enlever, et un bouton pour tous les enlever
     if (tags.length) return `<p class="sm mut c exnone" style="margin:24px 8px 10px">Aucun exercice. Enlève un filtre (${tags.map(t => "« " + esc(t[1]) + " »").join(", ")})${(S.exQ || "").trim() ? " ou vérifie l'orthographe" : ""}.</p>
       <div class="c"><button class="sec small" data-act="exFiltAllDel">Enlever les filtres</button></div>`;
-    return `<p class="sm mut c exnone" style="margin:24px 8px">${exAddFiltering() ? "Aucun exercice. Vérifie l'orthographe, ou crée-le avec « Créer + »." : (S.exTab || "recent") === "recent" ? "Tes exercices récents apparaîtront ici. Cherche un exercice, ou ouvre « Populaires »." : "Aucun exercice pour l'instant."}</p>`; }
+    return `<p class="sm mut c exnone" style="margin:24px 8px">${exAddFiltering() ? "Aucun exercice. Vérifie l'orthographe, ou crée-le avec « Créer + »." : (S.exTab || "recent") === "recent" ? `Tes exercices récents apparaîtront ici. Cherche un exercice, ou ouvre « ${exAddSort() === "az" ? "A → Z" : "Populaires"} ».` : "Aucun exercice pour l'instant."}</p>`; }
   if (S.exPickFor === "cx" && S.cx?.id) list = list.filter(x => x.id !== S.cx.id); // pas son propre modèle
-  return list.map(x => { const n = stats[x.id]?.n || 0;
+  const row = x => { const n = stats[x.id]?.n || 0;
     const sub = x.sub || [MUSCLES[x.prim[0]]?.[1] || "", EX_EQ_TXT[exEqOf(x)] || ""].filter(Boolean).join(" · ") + (n ? ` · utilisé ${n} fois` : "");
     // « ★ populaire » : exercices essentiels du catalogue (popNiv 0), maquette B1 du 09/12
     const star = x.popNiv === 0 ? ` · <span class="expop">★ populaire</span>` : "";
     return `<div class="entry exrow" data-act="pickEx" data-v="${esc(x.id)}" data-eq="${exEqOf(x)}" data-mode="add">${x.img ? `<div class="exvt"><img src="${exThumb(x.img)}" loading="lazy" alt="" onerror="this.remove()"></div>` : `<div class="exvt"></div>`}
-      <div class="grow"><div class="b">${esc(x.name)}</div><div class="xs mut">${esc(sub)}${star}</div></div>${x.anim ? `<span class="exanim" title="mannequin animé">🎬</span>` : ""}</div>`; }).join("");
+      <div class="grow"><div class="b">${esc(x.name)}</div><div class="xs mut">${esc(sub)}${star}</div></div>${x.anim ? `<span class="exanim" title="mannequin animé">🎬</span>` : ""}</div>`; };
+  if (!exAddAz()) return list.map(row).join("");
+  // A → Z (09/12) : un titre par lettre ; à droite, la colonne des lettres présentes (toucher ou glisser = sauter à la lettre, comme Strong).
+  // Le badge « ★ populaire » reste affiché (demande de Vuthy) : seul l'ordre change.
+  const secs = exAzSections(list);
+  return `<div class="exazwrap"><div class="grow">${secs.map(g => `<div class="exazh" id="exaz-${g.letter === "#" ? "num" : g.letter}" data-azl="${g.letter}" role="heading" aria-level="3">${g.letter}</div>${g.data.map(row).join("")}`).join("")}</div>
+    <nav class="exaz" aria-label="Aller à une lettre">${secs.map(g => `<button type="button" data-act="exAzGo" data-v="${g.letter}" aria-label="Lettre ${g.letter === "#" ? "chiffres" : g.letter}">${g.letter}</button>`).join("")}</nav></div>`;
 }
+// colonne de lettres : sauter à la section (le défilement se fait dans la feuille) ; glisser le doigt dessus = passer de lettre en lettre
+function exAzJump(l) { const h = [...document.querySelectorAll("#exList .exazh")].find(e => e.dataset.azl === l), sh = h && h.closest(".sheet"); if (!h || !sh) return;
+  sh.scrollTop += h.getBoundingClientRect().top - sh.getBoundingClientRect().top; }
+let exAzDrag = null; // { col, last }
+function exAzAt(col, y) { const bs = [...col.querySelectorAll("button")]; if (!bs.length) return null; const r = col.getBoundingClientRect();
+  const i = Math.max(0, Math.min(bs.length - 1, Math.floor((y - r.top) / (r.height / bs.length)))); return bs[i].dataset.v; }
+document.addEventListener("pointerdown", e => { const col = e.target.closest && e.target.closest(".exaz"); if (!col) return;
+  exAzDrag = { col, last: null }; try { col.setPointerCapture(e.pointerId); } catch (er) {} const l = exAzAt(col, e.clientY); if (l) { exAzDrag.last = l; exAzJump(l); } });
+document.addEventListener("pointermove", e => { if (!exAzDrag) return; const l = exAzAt(exAzDrag.col, e.clientY); if (l && l !== exAzDrag.last) { exAzDrag.last = l; exAzJump(l); } });
+["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, () => { exAzDrag = null; }));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && S.exSortOpen) { e.preventDefault(); e.stopPropagation(); S.exSortOpen = false; renderSheet(); document.querySelector(".exsortbtn")?.focus(); } }, true);
 // ===================== EXERCICE PERSO (livraison 3a, maquette B + C, choix de Vuthy le 30/11) =====================
 // Nom → « Ressemble à … ? Oui / Autre… / Non » (exSuggest) ; « Non » : muscle principal sur la silhouette ; matériel ;
 // « Plus d'options » replié : muscles secondaires, ce que je note, photo ou vidéo (sur l'appareil), note. Même écran que l'iPhone.
@@ -414,7 +434,10 @@ function exAddSheet() {
   const nf = exAddNFilt();
   return head + `<div class="exctl exrow1"><input placeholder="🔍 « développé », « bench »…" value="${esc(S.exQ || "")}" data-input="exQ" autocomplete="off" aria-label="Chercher un exercice"></div>
     <div class="exctl exbtns"><button class="exfbtn ${S.exMus ? "on" : ""}" data-act="exMusOpen" aria-label="${S.exMus ? "Muscle choisi : " + esc(S.exMus.label) + ". Changer de muscle" : "Choisir un muscle sur la silhouette"}">${S.exMus ? esc(S.exMus.label) : "Tous les muscles"} ▾</button>
-      <button class="exfbtn ${nf ? "on" : ""}" data-act="exFiltOpen" aria-label="Filtres : catégorie, lieu, matériel${nf ? ` (${nf} actif${nf > 1 ? "s" : ""})` : ""}">Filtres${nf ? ` (${nf})` : ""} ▾</button></div>
+      <button class="exfbtn ${nf ? "on" : ""}" data-act="exFiltOpen" aria-label="Filtres : catégorie, lieu, matériel${nf ? ` (${nf} actif${nf > 1 ? "s" : ""})` : ""}">Filtres${nf ? ` (${nf})` : ""} ▾</button>
+      <button class="exfbtn exsortbtn" data-act="exSortOpen" aria-label="Trier la liste" aria-haspopup="menu" aria-expanded="${!!S.exSortOpen}" title="Trier la liste">⇅</button>
+      ${S.exSortOpen ? `<div class="exsortbg" data-act="exSortClose"></div><div class="exsortmenu" role="menu" aria-label="Trier la liste">${[["pop", "Populaires"], ["az", "A → Z"]].map(([k, l]) =>
+        `<button role="menuitemradio" aria-checked="${exAddSort() === k}" data-act="exSortSet" data-v="${k}"><span class="exsortck" aria-hidden="true">${exAddSort() === k ? "✓" : ""}</span>${l}</button>`).join("")}</div>` : ""}</div>
     <div class="exctl exrow3">${exAddRow3HTML(list.length)}</div>
     <div id="exList">${exAddListHTML(list)}</div>
 `;

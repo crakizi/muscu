@@ -5,12 +5,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { CATS, EQ_PILLS, exNorm, exSearch, exSuggest, GROUPS, LIEUX, PARTS, type Filter, type PickItem, type Stats } from './exsearch.ts';
+import { azLetter, azSections, CATS, EQ_PILLS, exNorm, exSearch, exSuggest, GROUPS, LIEUX, PARTS, type Filter, type PickItem, type Stats } from './exsearch.ts';
 
 const C = JSON.parse(readFileSync(new URL('./exsearch.cases.json', import.meta.url), 'utf8')) as {
   items: PickItem[]; stats: Stats; cases: { why: string; f: Filter; ids: string[] }[]; noStats: { why: string; f: Filter; ids: string[] }[];
   suggest: { why: string; name: string; id: string | null; withExtra?: boolean }[]; suggestExtra: PickItem[];
-  filters: { items: PickItem[]; cases: { why: string; f: Filter; ids: string[] }[] } };
+  filters: { items: PickItem[]; cases: { why: string; f: Filter; ids: string[] }[] };
+  az: { items: PickItem[]; cases: { why: string; f: Filter; ids: string[] }[]; sections: [string, string[]][] } };
 
 test('texte normalisé : minuscules, sans accents ni tirets', () => {
   assert.equal(exNorm('Élévation latérale – poulie (cuff)'), 'elevation laterale poulie cuff');
@@ -20,6 +21,12 @@ test('texte normalisé : minuscules, sans accents ni tirets', () => {
 for (const c of C.cases) test(c.why, () => assert.deepEqual(exSearch(C.items, c.f, C.stats).map(x => x.id), c.ids));
 for (const c of C.suggest) test(c.why, () => assert.equal(exSuggest(c.withExtra ? C.items.concat(C.suggestExtra) : C.items, c.name, C.stats)?.id ?? null, c.id));
 for (const c of C.filters.cases) test(c.why, () => assert.deepEqual(exSearch(C.filters.items, c.f, {}).map(x => x.id), c.ids));
+for (const c of C.az.cases) test(c.why, () => assert.deepEqual(exSearch(C.az.items, c.f, {}).map(x => x.id), c.ids));
+test('A → Z : titres de lettres (une section par lettre, « # » pour les chiffres)', () => {
+  const l = exSearch(C.az.items, { q: '', eq: null, mus: null, tab: 'all', sort: 'az' }, {});
+  assert.deepEqual(azSections(l).map(x => [x.letter, x.data.map(y => y.id)]), C.az.sections);
+  assert.deepEqual(['Écarté', 'élévation', 'Œil', '21s', '  burpees', '(test)'].map(azLetter), ['E', 'E', 'O', '#', 'B', '#']);
+});
 for (const c of C.noStats) test(c.why, () => assert.deepEqual(exSearch(C.items, c.f, {}).map(x => x.id), c.ids));
 
 test('les 7 groupes de la feuille Muscle et les parties précises', () => {

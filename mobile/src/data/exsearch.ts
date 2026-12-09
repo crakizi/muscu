@@ -9,7 +9,9 @@ export type PickItem = { id: string; name: string; sub?: string; en: string[]; s
   pop?: number | null; popNiv?: number | null; rub?: string | null; lieux?: string[] | null; eqx?: Eq | null };
 export type Stats = Record<string, { n: number; last: number }>;
 // tab 'all' = onglet « Populaires » (09/12)
-export type Filter = { q: string; eq: Eq | null; mus: string[] | null; tab: 'recent' | 'top' | 'all'; cat?: Rub | null; lieu?: Lieu | null };
+// sort 'az' = tri A → Z (bouton ⇅, maquette B validée par Vuthy le 09/12) : l'onglet « Populaires » devient « A → Z »
+export type Sort = 'pop' | 'az';
+export type Filter = { q: string; eq: Eq | null; mus: string[] | null; tab: 'recent' | 'top' | 'all'; cat?: Rub | null; lieu?: Lieu | null; sort?: Sort };
 
 // groupe de volume de chaque muscle (MUSCLES[m][1] de dev/src/data.js) : sert à chercher par muscle et aux parties précises
 export const MUSCLE_GROUP: Record<string, string> = {
@@ -113,6 +115,8 @@ export function exSearch(items: PickItem[], f: Filter, stats: Stats): PickItem[]
   const n = (x: PickItem) => stats[x.id]?.n || 0;
   const alpha = (a: PickItem, b: PickItem) => { const p = exNorm(a.name), q = exNorm(b.name); return p < q ? -1 : p > q ? 1 : 0; };
   const pop = (a: PickItem, b: PickItem) => (popOf(a) - popOf(b)) || 0; // deux sans rang : égalité
+  if (f.sort === 'az' && !words.length && (f.tab === 'all' || f.eq || f.cat || f.lieu || mus)) // A → Z : tout (filtres et muscle respectés), ordre alphabétique français
+    return items.filter(x => filtOk(x, f) && (!mus || x.prim.some(m => mus.has(m)))).sort(azCmp);
   if (!words.length && !f.eq && !f.cat && !f.lieu && !mus) {
     if (f.tab === 'all') return items.slice().sort((a, b) => pop(a, b) || alpha(a, b)); // « Populaires » : rang du catalogue, puis les autres (alphabétique)
     const used = items.filter(x => stats[x.id]);
@@ -127,6 +131,18 @@ export function exSearch(items: PickItem[], f: Filter, stats: Stats): PickItem[]
   }
   return scored.sort((a, b) => b.s - a.s || n(b.x) - n(a.x) || Number(b.x.mine) - Number(a.x.mine) || pop(a.x, b.x) || Number(!!a.x.sub) - Number(!!b.x.sub) || kindRank(a.x.kind) - kindRank(b.x.kind)
     || (words.length ? a.x.name.length - b.x.name.length : 0) || alpha(a.x, b.x)).map(o => o.x);
+}
+
+// ---------- Tri A → Z (09/12) : accents ignorés (É avec E, Œ = OE), ordre alphabétique français ; même règle que dev/src/exsearch.js ----------
+const azKey = (s: string) => s.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+export const azCmp = (a: PickItem, b: PickItem) => azKey(a.name).localeCompare(azKey(b.name), 'fr') || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+// lettre de section : A…Z, « # » pour un nom qui commence par un chiffre ou un signe
+export const azLetter = (name: string) => { const c = azKey(name.trim()).charAt(0).toUpperCase(); return c >= 'A' && c <= 'Z' ? c : '#'; };
+// sections de la liste A → Z : [{ letter: 'A', data: [...] }, …] dans l'ordre de la liste (une seule section par lettre)
+export function azSections(list: PickItem[]): { letter: string; data: PickItem[] }[] {
+  const out: { letter: string; data: PickItem[] }[] = [], at = new Map<string, number>();
+  for (const x of list) { const l = azLetter(x.name); let i = at.get(l); if (i == null) { i = out.length; at.set(l, i); out.push({ letter: l, data: [] }); } out[i].data.push(x); }
+  return out;
 }
 
 // Exercice perso : « Ressemble à … ? » proposé d'après le nom tapé (choix B de Vuthy, 30/11 ; vu dans aucune app testée).

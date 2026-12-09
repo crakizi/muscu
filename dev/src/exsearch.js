@@ -67,12 +67,21 @@ function exQueryScore(words, toks) {
 // mots de chaque exercice (nom FR, anglais, synonymes, muscles), calculés une fois par exercice
 const EX_TOK = new WeakMap();
 const exTokens = x => { let t = EX_TOK.get(x); if (!t) { t = [...new Set(exNorm([x.name, x.sub || "", ...(x.en || []), ...(x.syn || []), ...x.prim.map(m => MUSCLES[m]?.[1] || "")].join(" ")).split(" ").filter(Boolean))]; EX_TOK.set(x, t); } return t; };
-// f = { q, eq, cat, lieu, mus (muscles acceptés) , tab: 'recent' | 'top' | 'all' (« Populaires ») } ; stats = { id: { n, last } }
+// ---------- Tri A → Z (maquette B validée par Vuthy le 09/12) : accents ignorés (É avec E, Œ = OE), ordre alphabétique français ; même règle que l'iPhone ----------
+const exAzKey = s => String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const exAzCmp = (a, b) => exAzKey(a.name).localeCompare(exAzKey(b.name), "fr") || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+const exAzLetter = name => { const c = exAzKey(String(name || "").trim()).charAt(0).toUpperCase(); return c >= "A" && c <= "Z" ? c : "#"; }; // « # » : chiffre ou signe
+function exAzSections(list) { const out = [], at = new Map();
+  for (const x of list) { const l = exAzLetter(x.name); let i = at.get(l); if (i == null) { i = out.length; at.set(l, i); out.push({ letter: l, data: [] }); } out[i].data.push(x); }
+  return out; }
+// f = { q, eq, cat, lieu, mus (muscles acceptés) , tab: 'recent' | 'top' | 'all' (« Populaires »), sort: 'pop' | 'az' } ; stats = { id: { n, last } }
 function exSearch(items, f, stats) {
   const words = exNorm(f.q).split(" ").filter(w => w && !EX_STOP.has(w));
   const mus = f.mus && f.mus.length ? new Set(f.mus) : null;
   const n = x => stats[x.id]?.n || 0, kr = k => (k === "muscu" ? 0 : 1), pop = (a, b) => (exPopOf(a) - exPopOf(b)) || 0; // deux sans rang : égalité
   const alpha = (a, b) => { const p = exNorm(a.name), q = exNorm(b.name); return p < q ? -1 : p > q ? 1 : 0; };
+  if (f.sort === "az" && !words.length && (f.tab === "all" || f.eq || f.cat || f.lieu || mus)) // A → Z (bouton ⇅, 09/12) : tout, filtres et muscle respectés
+    return items.filter(x => exFiltOk(x, f) && (!mus || x.prim.some(m => mus.has(m)))).sort(exAzCmp);
   if (!words.length && !f.eq && !f.cat && !f.lieu && !mus) {
     if (f.tab === "all") return items.slice().sort((a, b) => pop(a, b) || alpha(a, b)); // « Populaires » : rang du catalogue, puis les autres (alphabétique)
     const used = items.filter(x => stats[x.id]);

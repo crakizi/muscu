@@ -812,5 +812,251 @@
         ]
       }
     ]
+  },
+  "az": {
+    "_": "Tri A → Z (bouton ⇅, maquette B validée par Vuthy le 09/12) : accents et majuscules ignorés (É avec E), chiffres en « # » avant A ; filtres et muscle respectés ; la recherche tapée garde la pertinence.",
+    "items": [
+      {
+        "id": "e1",
+        "name": "Élévation latérale",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "delt_lat"
+        ],
+        "eq": "halteres",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": false,
+        "pop": 5,
+        "popNiv": 0
+      },
+      {
+        "id": "a1",
+        "name": "Abdos à la roue",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "abs"
+        ],
+        "eq": "autre",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": false,
+        "pop": null,
+        "popNiv": null
+      },
+      {
+        "id": "e2",
+        "name": "Écarté poulie",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "pec_mid"
+        ],
+        "eq": "poulie",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": false,
+        "pop": 2,
+        "popNiv": 0
+      },
+      {
+        "id": "b1",
+        "name": "Burpees",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "quads"
+        ],
+        "eq": "corps",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": false,
+        "pop": 9,
+        "popNiv": 1
+      },
+      {
+        "id": "e3",
+        "name": "Extension triceps à la poulie",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "triceps_long"
+        ],
+        "eq": "poulie",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": false,
+        "pop": 1,
+        "popNiv": 0
+      },
+      {
+        "id": "n1",
+        "name": "21s curl",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "biceps_long"
+        ],
+        "eq": "barre",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": false,
+        "pop": null,
+        "popNiv": null
+      },
+      {
+        "id": "d1",
+        "name": "développé couché",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "pec_mid"
+        ],
+        "eq": "barre",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": false,
+        "pop": null,
+        "popNiv": null
+      }
+    ],
+    "cases": [
+      {
+        "why": "A → Z : tout le catalogue, accents ignorés (Écarté entre développé et Élévation)",
+        "f": {
+          "q": "",
+          "eq": null,
+          "mus": null,
+          "tab": "all",
+          "sort": "az"
+        },
+        "ids": [
+          "n1",
+          "a1",
+          "b1",
+          "d1",
+          "e2",
+          "e1",
+          "e3"
+        ]
+      },
+      {
+        "why": "A → Z + muscle : seulement les pectoraux, toujours de A à Z",
+        "f": {
+          "q": "",
+          "eq": null,
+          "mus": [
+            "pec_mid"
+          ],
+          "tab": "all",
+          "sort": "az"
+        },
+        "ids": [
+          "d1",
+          "e2"
+        ]
+      },
+      {
+        "why": "A → Z + filtre (Poulie) : de A à Z même si l'onglet était Récents",
+        "f": {
+          "q": "",
+          "eq": "poulie",
+          "mus": null,
+          "tab": "recent",
+          "sort": "az"
+        },
+        "ids": [
+          "e2",
+          "e3"
+        ]
+      },
+      {
+        "why": "A → Z : une recherche tapée garde son tri par pertinence (puis popularité)",
+        "f": {
+          "q": "poulie",
+          "eq": null,
+          "mus": null,
+          "tab": "all",
+          "sort": "az"
+        },
+        "ids": [
+          "e3",
+          "e2"
+        ]
+      },
+      {
+        "why": "A → Z : Récents ne change pas",
+        "f": {
+          "q": "",
+          "eq": null,
+          "mus": null,
+          "tab": "recent",
+          "sort": "az"
+        },
+        "ids": []
+      },
+      {
+        "why": "Populaires (tri par défaut) : inchangé",
+        "f": {
+          "q": "",
+          "eq": null,
+          "mus": null,
+          "tab": "all",
+          "sort": "pop"
+        },
+        "ids": [
+          "e3",
+          "e2",
+          "e1",
+          "b1",
+          "n1",
+          "a1",
+          "d1"
+        ]
+      }
+    ],
+    "sections": [
+      [
+        "#",
+        [
+          "n1"
+        ]
+      ],
+      [
+        "A",
+        [
+          "a1"
+        ]
+      ],
+      [
+        "B",
+        [
+          "b1"
+        ]
+      ],
+      [
+        "D",
+        [
+          "d1"
+        ]
+      ],
+      [
+        "E",
+        [
+          "e2",
+          "e1",
+          "e3"
+        ]
+      ]
+    ]
   }
 }

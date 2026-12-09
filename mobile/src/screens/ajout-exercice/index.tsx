@@ -1,21 +1,25 @@
-import { Host, Picker, Text as SText } from '@expo/ui/swift-ui';
-import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
+import { Button as SButton, Host, Image as SImage, Menu, Picker, Text as SText } from '@expo/ui/swift-ui';
+import { accessibilityLabel, pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { type ComponentRef, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, Keyboard, PanResponder, Platform, Pressable, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ExThumb } from '@/components/ex-thumb';
 import { call } from '@/data/bridge';
 import { Pick } from '@/data/pick';
-import { CATS, EQ_PILLS, type Eq, eqOf, exSearch, type Filter, LIEUX, MUSCLE_GROUP, type PickItem, type Stats } from '@/data/exsearch';
+import { azSections, CATS, EQ_PILLS, type Eq, eqOf, exSearch, type Filter, LIEUX, MUSCLE_GROUP, type PickItem, type Sort, type Stats } from '@/data/exsearch';
 import { type Filt, FiltersSheet } from '@/screens/ajout-exercice/filters-sheet';
 import { MuscleSheet, type MusSel } from '@/screens/ajout-exercice/muscle-sheet';
 import { font, radius, space, type Tokens, useTokens } from '@/theme';
 
 type Tab = Filter['tab'];
-const TABS: [Tab, string][] = [['recent', 'Récents'], ['top', 'Plus utilisés'], ['all', 'Populaires']]; // « Tous » devenu « Populaires » (B1, 09/12)
+// « Tous » devenu « Populaires » (B1, 09/12) ; en tri A → Z, le 3e onglet s'appelle « A → Z » (maquette B, 09/12) : toujours 3 onglets
+const tabsOf = (sort: Sort): [Tab, string][] => [['recent', 'Récents'], ['top', 'Plus utilisés'], ['all', sort === 'az' ? 'A → Z' : 'Populaires']];
+const SORT_KEY = 'muscu_exsort'; // choix du tri retenu sur l'appareil (défaut : Populaires)
+const SORTS: [Sort, string][] = [['pop', 'Populaires'], ['az', 'A → Z']];
 const EQ_TXT: Record<Eq, string> = { poulie: 'poulie', halteres: 'haltères', machine: 'machine', barre: 'barre', corps: 'poids du corps', autre: 'autre matériel', kettlebell: 'kettlebell', elastique: 'élastique' };
 
 // « Ajouter un exercice » (bloc Exercices, livraison 2, maquette recherche décidée avec Vuthy le 29/11).
@@ -23,6 +27,8 @@ const EQ_TXT: Record<Eq, string> = { poulie: 'poulie', halteres: 'haltères', ma
 // (maquette B1 façon Hevy, validée par Vuthy le 09/12 : les anciens boutons étaient « beaucoup trop gros » ; les pastilles de matériel
 // sont déplacées dans la feuille Filtres avec la catégorie et le lieu) ; 3. onglets Récents / Plus utilisés / Populaires,
 // remplacés par les filtres actifs en étiquettes (« 🏠 Maison ✕ · Haltères ✕ » + nombre) dès qu'on tape ou qu'on filtre.
+// Tri ⇅ (maquette B validée par Vuthy le 09/12, idée de Strong et Liftoff) : petit carré au bout de la ligne 2, menu Populaires / A → Z ;
+// en A → Z le 3e onglet devient « A → Z » : titres de lettres, colonne de lettres à droite, « ★ populaire » toujours affiché.
 // Idées : Hevy (récents d'abord), Strong / JEFIT (recherche qui comprend l'anglais et les variantes), StrengthLog (fautes tolérées).
 export function AddExercise({ pick, not }: { pick?: boolean; not?: string }) {
   const t = useTokens('muscu');
@@ -34,14 +40,26 @@ export function AddExercise({ pick, not }: { pick?: boolean; not?: string }) {
   const [tab, setTab] = useState<Tab>('recent');
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [sort, setSortS] = useState<Sort>('pop');
+  useEffect(() => { AsyncStorage.getItem(SORT_KEY).then(v => { if (v === 'az') setSortS('az'); }).catch(() => {}); }, []);
+  // tri ⇅ (idée de Strong et Liftoff) : retenu sur l'appareil ; choisir un tri montre le 3e onglet
+  const setSort = (v: Sort) => { Haptics.selectionAsync(); setSortS(v); AsyncStorage.setItem(SORT_KEY, v).catch(() => {}); setTab('all'); };
   useEffect(() => { call<{ items: PickItem[]; stats: Stats }>('exPick').then(setData).catch(() => setData({ items: [], stats: {} })); }, []);
 
   const stats = data?.stats;
   const items = useMemo(() => (data && not ? data.items.filter(x => x.id !== not) : data?.items), [data, not]); // mode choix : pas son propre modèle
   const dq = useDeferredValue(q); // la liste suit la frappe sans bloquer le champ
-  const list = useMemo(() => (items && stats ? exSearch(items, { q: dq, ...flt, mus: mus?.muscles || null, tab }, stats) : []), [items, stats, dq, flt, mus, tab]);
+  const list = useMemo(() => (items && stats ? exSearch(items, { q: dq, ...flt, mus: mus?.muscles || null, tab, sort }, stats) : []), [items, stats, dq, flt, mus, tab, sort]);
   const nf = [flt.cat, flt.lieu, flt.eq].filter(Boolean).length; // filtres de la feuille Filtres (le muscle a son bouton)
   const filtering = !!q.trim() || nf > 0 || !!mus;
+  // A → Z (maquette B, 09/12) : titres de lettres + colonne de lettres ; jamais pendant une recherche tapée ; Récents et Plus utilisés ne changent pas
+  const az = sort === 'az' && !dq.trim() && (tab === 'all' || nf > 0 || !!mus);
+  const sections = useMemo(() => (az ? azSections(list).map(x => ({ letter: x.letter, data: x.data })) : []), [az, list]);
+  const secList = useRef<SectionList<PickItem, { letter: string; data: PickItem[] }>>(null);
+  const pending = useRef({ k: -1, tries: 0 });
+  const jump = (k: number, retry = false) => { if (!sections[k]) return; // la section k arrive en haut ; si elle n'est pas encore dessinée, on s'en approche puis on corrige
+    if (!retry) pending.current = { k, tries: 0 };
+    try { secList.current?.scrollToLocation({ sectionIndex: k, itemIndex: 0, viewPosition: 0, viewOffset: 0, animated: false }); } catch {} };
   // nombre d'exercices si on choisit ce muscle / ces filtres (bouton « Voir N exercices »)
   const count = (m: MusSel, f: Filt = flt) => (items && stats ? exSearch(items, { q: dq, ...f, mus: m?.muscles || null, tab: 'all' }, stats).length : 0);
   const fCount = useMemo(() => (fSheet ? count(mus, flt) : 0), [fSheet, flt, mus, items, stats, dq]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -85,6 +103,7 @@ export function AddExercise({ pick, not }: { pick?: boolean; not?: string }) {
           a11y={mus ? `Muscle choisi : ${mus.label}. Changer de muscle` : 'Choisir un muscle sur la silhouette'} />
         <SmallBtn label={`Filtres${nf ? ` (${nf})` : ''} ▾`} on={nf > 0} t={t} onPress={() => { Keyboard.dismiss(); setFSheet(true); }}
           a11y={`Filtres : catégorie, lieu, matériel${nf ? `, ${nf} actif${nf > 1 ? 's' : ''}` : ''}`} />
+        <SortBtn sort={sort} onPick={setSort} t={t} />
       </View>
       {/* ligne 3 : onglets, ou filtres actifs + nombre */}
       <View style={s.row3}>
@@ -93,14 +112,36 @@ export function AddExercise({ pick, not }: { pick?: boolean; not?: string }) {
             {tags.map(x => <Tag key={x.k} label={x.label} onDel={x.del} t={t} />)}
             <Text style={[s.count, { color: t.muted }]}>{list.length} exercice{list.length > 1 ? 's' : ''}</Text>
           </View>
-        ) : <Tabs tab={tab} onChange={setTab} t={t} />}
+        ) : <Tabs tab={tab} onChange={setTab} sort={sort} t={t} />}
       </View>
     </View>
   );
   return (
     <View style={{ flex: 1, backgroundColor: t.page }}>
       {header}
-      <FlatList
+      {az && sections.length ? (
+        <View style={{ flex: 1 }}>
+          <SectionList
+            ref={secList}
+            sections={sections}
+            keyExtractor={x => x.id}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            initialNumToRender={14}
+            stickySectionHeadersEnabled
+            contentContainerStyle={{ paddingBottom: 40, paddingRight: 18 }}
+            renderSectionHeader={({ section }) => (
+              <View style={[s.secHead, { backgroundColor: t.page, borderBottomColor: t.line }]}><Text style={[s.secTxt, { color: t.accent }]} accessibilityRole="header">{section.letter}</Text></View>)}
+            renderItem={({ item }) => <Row x={item} n={stats?.[item.id]?.n || 0} onPress={() => add(item)} t={t} />}
+            ItemSeparatorComponent={() => <View style={[s.sep, { backgroundColor: t.line }]} />}
+            onScrollToIndexFailed={info => { // ligne pas encore dessinée : on s'en approche, puis on recommence
+              secList.current?.getScrollResponder()?.scrollTo({ y: info.averageItemLength * info.index, animated: false });
+              const p0 = pending.current; if (p0.tries++ < 4) setTimeout(() => { if (pending.current === p0) jump(p0.k, true); }, 60);
+            }}
+          />
+          <LetterBar letters={sections.map(x => x.letter)} onLetter={jump} t={t} />
+        </View>
+      ) : <FlatList
         data={data ? list : []}
         keyExtractor={x => x.id}
         keyboardShouldPersistTaps="handled"
@@ -118,8 +159,9 @@ export function AddExercise({ pick, not }: { pick?: boolean; not?: string }) {
           </View>
         ) : <Text style={[s.empty, { color: t.muted }]}>{filtering
           ? 'Aucun exercice. Vérifie l’orthographe, ou crée-le avec « Créer + ».'
-          : tab === 'recent' ? 'Tes exercices récents apparaîtront ici. Cherche un exercice, ou ouvre « Populaires ».' : 'Aucun exercice pour l’instant.'}</Text>}
+          : tab === 'recent' ? `Tes exercices récents apparaîtront ici. Cherche un exercice, ou ouvre « ${sort === 'az' ? 'A → Z' : 'Populaires'} ».` : 'Aucun exercice pour l’instant.'}</Text>}
       />
+      }
       <MuscleSheet visible={sheet} sel={mus} onPick={setMus} onDone={() => setSheet(false)} count={m => count(m)} t={t} />
       <FiltersSheet visible={fSheet} f={flt} onChange={setFlt} onDone={() => setFSheet(false)} count={fCount} t={t} />
     </View>
@@ -152,6 +194,46 @@ function SmallBtn({ label, on, onPress, a11y, t }: { label: string; on: boolean;
   );
 }
 
+// petit carré « ⇅ » au bout de la rangée (maquette B, 09/12) : menu natif Populaires / A → Z, coche sur le tri actif
+function SortBtn({ sort, onPick, t }: { sort: Sort; onPick: (v: Sort) => void; t: Tokens }) {
+  if (Platform.OS === 'ios') return (
+    <View style={[s.sortBox, { backgroundColor: t.sunken }]}>
+      <Host matchContents style={s.sortHost}>
+        <Menu label={<SImage systemName="arrow.up.arrow.down" size={15} color={t.text} />} modifiers={[accessibilityLabel('Trier la liste')]}>
+          {SORTS.map(([k, l]) => <SButton key={k} label={l} systemImage={k === sort ? 'checkmark' : undefined} onPress={() => { if (k !== sort) onPick(k); }} />)}
+        </Menu>
+      </Host>
+    </View>
+  );
+  return (
+    <Pressable onPress={() => { Keyboard.dismiss(); Alert.alert('Trier la liste', undefined, [...SORTS.map(([k, l]) => ({ text: (k === sort ? '✓ ' : '') + l, onPress: () => { if (k !== sort) onPick(k); } })), { text: 'Annuler', style: 'cancel' as const }]); }}
+      accessibilityRole="button" accessibilityLabel="Trier la liste" style={({ pressed }) => [s.sortBox, { backgroundColor: t.sunken }, pressed && { opacity: 0.6 }]}>
+      <Text style={[s.smallTxt, { color: t.text, fontSize: 16 }]}>⇅</Text>
+    </Pressable>
+  );
+}
+
+// colonne de lettres à droite (Strong) : toucher ou glisser le doigt saute à la lettre, petit retour haptique à chaque lettre
+function LetterBar({ letters, onLetter, t }: { letters: string[]; onLetter: (k: number) => void; t: Tokens }) {
+  const box = useRef<ComponentRef<typeof View>>(null), geo = useRef({ y: 0, h: 1 }), last = useRef(-1);
+  const cb = useRef({ letters, onLetter }); cb.current = { letters, onLetter };
+  const at = (pageY: number) => { const n = cb.current.letters.length; const k = Math.max(0, Math.min(n - 1, Math.floor((pageY - geo.current.y) / (geo.current.h / n))));
+    if (k !== last.current) { last.current = k; Haptics.selectionAsync(); cb.current.onLetter(k); } };
+  const pan = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true, onMoveShouldSetPanResponder: () => true, onPanResponderTerminationRequest: () => false,
+    onPanResponderGrant: e => { last.current = -1; box.current?.measure((_x: number, _y: number, _w: number, h: number, _px: number, py: number) => { geo.current = { y: py, h: h || 1 }; at(e.nativeEvent.pageY); }); },
+    onPanResponderMove: e => at(e.nativeEvent.pageY),
+    onPanResponderRelease: () => { last.current = -1; },
+  })).current;
+  return (
+    <View ref={box} style={s.letters} {...pan.panHandlers} accessibilityRole="adjustable" accessibilityLabel="Aller à une lettre"
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={e => { const k = Math.max(0, Math.min(letters.length - 1, (last.current < 0 ? 0 : last.current) + (e.nativeEvent.actionName === 'increment' ? 1 : -1))); last.current = k; onLetter(k); }}>
+      {letters.map(l => <Text key={l} style={[s.letter, { color: t.accent }]}>{l}</Text>)}
+    </View>
+  );
+}
+
 function Tag({ label, onDel, t }: { label: string; onDel: () => void; t: Tokens }) {
   return (
     <Pressable onPress={onDel} style={[s.tag, { backgroundColor: t.soft }]} accessibilityRole="button" accessibilityLabel={`Enlever le filtre ${label}`}>
@@ -160,7 +242,8 @@ function Tag({ label, onDel, t }: { label: string; onDel: () => void; t: Tokens 
   );
 }
 
-function Tabs({ tab, onChange, t }: { tab: Tab; onChange: (v: Tab) => void; t: Tokens }) {
+function Tabs({ tab, onChange, sort, t }: { tab: Tab; onChange: (v: Tab) => void; sort: Sort; t: Tokens }) {
+  const TABS = tabsOf(sort);
   const pick = (v: Tab) => { if (v === tab) return; Haptics.selectionAsync(); onChange(v); };
   if (Platform.OS === 'ios') return (
     <Host matchContents={{ vertical: true }} style={{ alignSelf: 'stretch' }}>
@@ -192,6 +275,12 @@ const s = StyleSheet.create({
   small: { flex: 1, minHeight: 34, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1.5, paddingHorizontal: space[2] },
   smallTxt: { fontSize: font.sm, fontWeight: '600' },
   row3: { paddingHorizontal: space[4], paddingBottom: space[3], minHeight: 44, justifyContent: 'center' },
+  sortBox: { width: 36, minHeight: 34, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm },
+  sortHost: { width: 36, height: 34 },
+  secHead: { paddingHorizontal: space[4], paddingTop: space[3], paddingBottom: space[1], borderBottomWidth: StyleSheet.hairlineWidth },
+  secTxt: { fontSize: font.sm, fontWeight: '800' },
+  letters: { position: 'absolute', right: 0, top: 0, bottom: 0, width: 22, alignItems: 'center', justifyContent: 'center' },
+  letter: { fontSize: 11, fontWeight: '700', lineHeight: 15 },
   tags: { flexDirection: 'row', alignItems: 'center', gap: space[2], flexWrap: 'wrap' },
   tag: { borderRadius: radius.pill, paddingHorizontal: space[3], paddingVertical: 6 },
   tagTxt: { fontSize: font.sm, fontWeight: '700' },
