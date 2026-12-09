@@ -206,17 +206,28 @@ function hasAnim(exId) { const x = getEx(exId); if (EX_ANIM[exId] || (x.parent &
 // ---------- « Ajouter un exercice » (bloc Exercices, livraison 2, 30/11) ----------
 // tout ce qu'on peut trouver : nos exercices, le catalogue, les exercices perso (sauf supprimés),
 // et les variantes de nos exercices pas encore prises (clé « v_<origine>_<nom> », créées au moment de les ajouter)
+// popularité, catégorie, lieux (fiches du catalogue, 09/12) et matériel précis (kettlebell, élastique d'après le nom) : filtres et onglet Populaires.
+// Même règle dans le pont de l'iPhone (mobile/src/data/bridge.ts, exPick). Jamais à la place du matériel de base (eq) : à côté (eqx).
+function exPickMeta(o) {
+  const x = EX[o.id] || {}, f = typeof exFicheOf === "function" ? exFicheOf(o.id) : null, c = (typeof EX_CAT !== "undefined" && EX_CAT[o.id]) || null;
+  const t = o.name + " " + (o.en || []).join(" ");
+  o.pop = x.pop ?? f?.pop ?? null; o.popNiv = x.popNiv ?? f?.popNiv ?? null; o.rub = x.rub || f?.rub || x.cat2 || c?.[3] || null; o.lieux = x.lieux || c?.[2] || null;
+  // kettlebell : rangé avec les haltères ou « autre » dans la base ; élastique : rangé dans « autre »
+  o.eqx = (o.eq === "halteres" && /kettlebell/i.test(o.name)) || (o.eq === "autre" && /kettlebell/i.test(t)) ? "kettlebell"
+    : o.eq === "autre" && /[ée]lastique|\bbands?\b/i.test(t) ? "elastique" : null;
+  return o;
+}
 function exPickItems() {
   const EN = typeof EX_EN !== "undefined" ? EX_EN : {}, EQ = typeof EX_EQ !== "undefined" ? EX_EQ : {}, cust = customEx(), seen = new Set();
-  const item = (x, extra) => Object.assign({ id: x.id, name: x.name, en: [x.en].concat(EN[x.id] || []).filter(Boolean), syn: x.syn || [], prim: x.prim || [],
-    eq: x.eq || EQ[x.id] || "autre", img: exImgOf(x.id), anim: hasAnim(x.id), kind: x.kind || "muscu", mine: !x.lib, mt: x.mt || null }, extra || {});
+  const item = (x, extra) => exPickMeta(Object.assign({ id: x.id, name: x.name, en: [x.en].concat(EN[x.id] || []).filter(Boolean), syn: x.syn || [], prim: x.prim || [],
+    eq: x.eq || EQ[x.id] || "autre", img: exImgOf(x.id), anim: hasAnim(x.id), kind: x.kind || "muscu", mine: !x.lib, mt: x.mt || null }, extra || {}));
   const out = [];
   Object.values(EX).forEach(x => { seen.add(x.id); out.push(item(x)); });
   // exercice perso supprimé : ni listé, ni repris plus bas comme « variante pas encore prise »
   Object.values(cust).forEach(x => { if (seen.has(x.id)) return; seen.add(x.id); if (x.deleted) return; out.push(item(x, x.parent ? { sub: "variante de " + getEx(x.parent).name } : {})); });
   Object.keys(EX_DB).forEach(root => EX_DB[root][2].forEach(v => { const key = varKey(root, v); if (v[3] || seen.has(key)) return; seen.add(key);
-    out.push({ id: key, name: v[1], sub: "variante de " + getEx(root).name, en: EN[key] || [], syn: [], prim: getEx(root).prim, eq: EQ[key] || "autre",
-      img: v[4] || null, anim: !!EX_ANIM[root], kind: "muscu", mine: true }); }));
+    out.push(exPickMeta({ id: key, name: v[1], sub: "variante de " + getEx(root).name, en: EN[key] || [], syn: [], prim: getEx(root).prim, eq: EQ[key] || "autre",
+      img: v[4] || null, anim: !!EX_ANIM[root], kind: "muscu", mine: true })); }));
   return out;
 }
 // usage de chaque exercice (séances où il a au moins une série) : { id: { n: nombre de séances, last: date de la dernière } }

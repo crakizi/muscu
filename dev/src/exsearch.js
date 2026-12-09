@@ -11,7 +11,19 @@ const EX_GROUPS = [
   { key: "jambes", label: "Jambes", muscles: ["quads", "hamstrings", "glutes_max", "glutes_med", "adductors", "calves"] },
   { key: "abdos", label: "Abdos", muscles: ["abs", "obliques"] },
 ];
-const EX_EQ_PILLS = [[null, "Tout"], ["poulie", "Poulie"], ["halteres", "Haltères"], ["machine", "Machine"], ["barre", "Barre"], ["corps", "Poids du corps"]];
+// feuille « Filtres » (maquette B1 façon Hevy, validée par Vuthy le 09/12) : catégorie, lieu, matériel (les pastilles de matériel y sont déplacées)
+const EX_EQ_PILLS = [["barre", "Barre"], ["halteres", "Haltères"], ["kettlebell", "Kettlebell"], ["poulie", "Poulie"], ["machine", "Machine"], ["elastique", "Élastique"], ["corps", "Poids du corps"], ["autre", "Autre"]];
+const EX_CATS = [[null, "Tout"], ["muscu", "Musculation"], ["calisthenie", "Poids du corps"], ["cardio", "Cardio"], ["hiit", "HIIT / circuit"], ["mobilite", "Mobilité"], ["halterophilie", "Haltérophilie"], ["sports", "Sports"]];
+const EX_LIEUX = [[null, "Partout"], ["salle", "Salle"], ["maison", "🏠 Maison"], ["sans", "Sans matériel"]];
+// catégorie d'un exercice sans fiche du catalogue : déduite de son genre (anciens exercices de free-exercise-db, exercices perso)
+const EX_KIND_RUB = { muscu: "muscu", etirement: "mobilite", cardio: "cardio", halterophilie: "halterophilie", sauts: "hiit", strongman: "muscu" };
+const exRubOf = x => x.rub || EX_KIND_RUB[x.kind] || "muscu";
+const exEqOf = x => x.eqx || x.eq; // matériel précis (kettlebell, élastique) quand le nom le dit, sinon le matériel de base
+// lieux d'un exercice sans fiche : déduits du matériel (poids du corps et étirements partout ; haltères, kettlebell, élastique aussi à la maison)
+const exLieuxOf = x => (x.lieux && x.lieux.length ? x.lieux : x.eq === "corps" || x.kind === "etirement" ? ["salle", "maison", "dehors"] : ["halteres", "kettlebell", "elastique"].includes(exEqOf(x)) ? ["salle", "maison"] : ["salle"]);
+const exPopOf = x => (typeof x.pop === "number" ? x.pop : Infinity); // 1 = le plus populaire ; sans rang : après
+// filtre de la feuille Filtres (catégorie, lieu, matériel) : true = l'exercice passe
+const exFiltOk = (x, f) => (!f.cat || exRubOf(x) === f.cat) && (!f.lieu || (f.lieu === "sans" ? x.eq === "corps" : exLieuxOf(x).includes(f.lieu))) && (!f.eq || exEqOf(x) === f.eq);
 const exNorm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const EX_STOP = new Set(["de", "du", "des", "la", "le", "les", "l", "a", "au", "aux", "et", "en", "sur", "avec", "d", "the", "with", "on"]);
 const EX_SYN = {
@@ -55,25 +67,25 @@ function exQueryScore(words, toks) {
 // mots de chaque exercice (nom FR, anglais, synonymes, muscles), calculés une fois par exercice
 const EX_TOK = new WeakMap();
 const exTokens = x => { let t = EX_TOK.get(x); if (!t) { t = [...new Set(exNorm([x.name, x.sub || "", ...(x.en || []), ...(x.syn || []), ...x.prim.map(m => MUSCLES[m]?.[1] || "")].join(" ")).split(" ").filter(Boolean))]; EX_TOK.set(x, t); } return t; };
-// f = { q, eq, mus (muscles acceptés) , tab: 'recent' | 'top' | 'all' } ; stats = { id: { n, last } }
+// f = { q, eq, cat, lieu, mus (muscles acceptés) , tab: 'recent' | 'top' | 'all' (« Populaires ») } ; stats = { id: { n, last } }
 function exSearch(items, f, stats) {
   const words = exNorm(f.q).split(" ").filter(w => w && !EX_STOP.has(w));
   const mus = f.mus && f.mus.length ? new Set(f.mus) : null;
-  const n = x => stats[x.id]?.n || 0, kr = k => (k === "muscu" ? 0 : 1);
+  const n = x => stats[x.id]?.n || 0, kr = k => (k === "muscu" ? 0 : 1), pop = (a, b) => (exPopOf(a) - exPopOf(b)) || 0; // deux sans rang : égalité
   const alpha = (a, b) => { const p = exNorm(a.name), q = exNorm(b.name); return p < q ? -1 : p > q ? 1 : 0; };
-  if (!words.length && !f.eq && !mus) {
-    if (f.tab === "all") return items.slice().sort(alpha);
+  if (!words.length && !f.eq && !f.cat && !f.lieu && !mus) {
+    if (f.tab === "all") return items.slice().sort((a, b) => pop(a, b) || alpha(a, b)); // « Populaires » : rang du catalogue, puis les autres (alphabétique)
     const used = items.filter(x => stats[x.id]);
     return f.tab === "top" ? used.sort((a, b) => n(b) - n(a) || alpha(a, b)) : used.sort((a, b) => stats[b.id].last - stats[a.id].last);
   }
   const scored = [];
   for (const x of items) {
-    if (f.eq && x.eq !== f.eq) continue;
+    if (!exFiltOk(x, f)) continue;
     if (mus && !x.prim.some(m => mus.has(m))) continue;
     const s = words.length ? exQueryScore(words, exTokens(x)) : 1;
     if (s) scored.push({ x, s });
   }
-  return scored.sort((a, b) => b.s - a.s || n(b.x) - n(a.x) || Number(b.x.mine) - Number(a.x.mine) || Number(!!a.x.sub) - Number(!!b.x.sub) || kr(a.x.kind) - kr(b.x.kind)
+  return scored.sort((a, b) => b.s - a.s || n(b.x) - n(a.x) || Number(b.x.mine) - Number(a.x.mine) || pop(a.x, b.x) || Number(!!a.x.sub) - Number(!!b.x.sub) || kr(a.x.kind) - kr(b.x.kind)
     || (words.length ? a.x.name.length - b.x.name.length : 0) || alpha(a.x, b.x)).map(o => o.x);
 }
 // Exercice perso : « Ressemble à … ? » proposé d'après le nom tapé (même règle que mobile/src/data/exsearch.ts, mêmes cas)

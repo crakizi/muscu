@@ -433,7 +433,14 @@ export const INJECT = `(function(){
         return { name: name, ex: (P.ex || []).map(function(id){ var x = getEx(id);
           return { id: id, name: x.name, img: thumb(id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), rr: repRange(id), rest: restDefault(id) }; }) }; },
       // « Ajouter un exercice » : tout ce qu'on peut trouver (photo de départ en adresse) + l'usage ; ajout à la fin de la séance
-      exPick: function(){ return { items: exPickItems().map(function(x){ return Object.assign({}, x, { img: x.img ? exImg(x.img, 0) : null }); }), stats: exUseStats() }; },
+      // popularité, catégorie, lieux et matériel précis (copie de exPickMeta, dev/src/program.js, 09/12) : ajoutés ici même si l'app web publiée ne les a pas encore
+      exPick: function(){ var F = typeof exFicheOf === 'function' ? exFicheOf : function(){ return null; }, C = typeof EX_CAT !== 'undefined' ? EX_CAT : {};
+        var nn = function(v){ return v === undefined ? null : v; };
+        return { items: exPickItems().map(function(x){ var e = EX[x.id] || {}, f = F(x.id) || {}, c = C[x.id] || [], t = x.name + ' ' + (x.en || []).join(' ');
+          return Object.assign({}, x, { img: x.img ? exImg(x.img, 0) : null,
+            pop: e.pop != null ? e.pop : nn(f.pop), popNiv: e.popNiv != null ? e.popNiv : nn(f.popNiv), rub: e.rub || f.rub || e.cat2 || c[3] || null, lieux: e.lieux || c[2] || null,
+            eqx: (x.eq === 'halteres' && /kettlebell/i.test(x.name)) || (x.eq === 'autre' && /kettlebell/i.test(t)) ? 'kettlebell'
+              : x.eq === 'autre' && /[ée]lastique|\\bbands?\\b/i.test(t) ? 'elastique' : null }); }), stats: exUseStats() }; },
       addEx: function(id){ return addExToLive(id); },
       // exercice perso : enregistrer (créer / modifier), supprimer (caché, l'historique reste), champs pour « Modifier »
       saveEx: function(d){ return saveCustomEx(d); },

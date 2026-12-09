@@ -1,10 +1,15 @@
 // Recherche d'exercices (bloc « Exercices », livraison 2, maquette recherche décidée avec Vuthy le 29/11).
 // Idées : Strong / JEFIT (la recherche bute sur les noms qui varient → anglais + synonymes), StrengthLog (fautes tolérées),
 // Hevy (récents en premier). Même logique et mêmes cas de test que l'app web : dev/src/exsearch.js (exsearch.cases.json).
-export type Eq = 'poulie' | 'halteres' | 'machine' | 'barre' | 'corps' | 'autre';
-export type PickItem = { id: string; name: string; sub?: string; en: string[]; syn: string[]; prim: string[]; eq: Eq; img: string | null; anim: boolean; kind: string; mine: boolean; mt?: string | null };
+export type Eq = 'poulie' | 'halteres' | 'machine' | 'barre' | 'corps' | 'autre' | 'kettlebell' | 'elastique';
+export type Rub = 'muscu' | 'calisthenie' | 'cardio' | 'hiit' | 'mobilite' | 'halterophilie' | 'sports';
+export type Lieu = 'salle' | 'maison' | 'sans';
+// pop = rang de popularité (1 = le plus populaire), popNiv = 0 essentiel / 1 courant / 2 spécialisé, rub = catégorie, lieux, eqx = matériel précis
+export type PickItem = { id: string; name: string; sub?: string; en: string[]; syn: string[]; prim: string[]; eq: Eq; img: string | null; anim: boolean; kind: string; mine: boolean; mt?: string | null;
+  pop?: number | null; popNiv?: number | null; rub?: string | null; lieux?: string[] | null; eqx?: Eq | null };
 export type Stats = Record<string, { n: number; last: number }>;
-export type Filter = { q: string; eq: Eq | null; mus: string[] | null; tab: 'recent' | 'top' | 'all' };
+// tab 'all' = onglet « Populaires » (09/12)
+export type Filter = { q: string; eq: Eq | null; mus: string[] | null; tab: 'recent' | 'top' | 'all'; cat?: Rub | null; lieu?: Lieu | null };
 
 // groupe de volume de chaque muscle (MUSCLES[m][1] de dev/src/data.js) : sert à chercher par muscle et aux parties précises
 export const MUSCLE_GROUP: Record<string, string> = {
@@ -27,10 +32,28 @@ export const GROUPS: { key: string; label: string; muscles: string[] }[] = [
   { key: 'jambes', label: 'Jambes', muscles: ['quads', 'hamstrings', 'glutes_max', 'glutes_med', 'adductors', 'calves'] },
   { key: 'abdos', label: 'Abdos', muscles: ['abs', 'obliques'] },
 ];
-export const EQ_PILLS: { key: Eq | null; label: string }[] = [
-  { key: null, label: 'Tout' }, { key: 'poulie', label: 'Poulie' }, { key: 'halteres', label: 'Haltères' },
-  { key: 'machine', label: 'Machine' }, { key: 'barre', label: 'Barre' }, { key: 'corps', label: 'Poids du corps' },
+// feuille « Filtres » (maquette B1 façon Hevy, validée par Vuthy le 09/12) : catégorie, lieu, matériel (les pastilles de matériel y sont déplacées)
+export const EQ_PILLS: { key: Eq; label: string }[] = [
+  { key: 'barre', label: 'Barre' }, { key: 'halteres', label: 'Haltères' }, { key: 'kettlebell', label: 'Kettlebell' }, { key: 'poulie', label: 'Poulie' },
+  { key: 'machine', label: 'Machine' }, { key: 'elastique', label: 'Élastique' }, { key: 'corps', label: 'Poids du corps' }, { key: 'autre', label: 'Autre' },
 ];
+export const CATS: { key: Rub | null; label: string }[] = [
+  { key: null, label: 'Tout' }, { key: 'muscu', label: 'Musculation' }, { key: 'calisthenie', label: 'Poids du corps' }, { key: 'cardio', label: 'Cardio' },
+  { key: 'hiit', label: 'HIIT / circuit' }, { key: 'mobilite', label: 'Mobilité' }, { key: 'halterophilie', label: 'Haltérophilie' }, { key: 'sports', label: 'Sports' },
+];
+export const LIEUX: { key: Lieu | null; label: string }[] = [
+  { key: null, label: 'Partout' }, { key: 'salle', label: 'Salle' }, { key: 'maison', label: '🏠 Maison' }, { key: 'sans', label: 'Sans matériel' },
+];
+// catégorie d'un exercice sans fiche du catalogue : déduite de son genre (anciens exercices de free-exercise-db, exercices perso)
+const KIND_RUB: Record<string, Rub> = { muscu: 'muscu', etirement: 'mobilite', cardio: 'cardio', halterophilie: 'halterophilie', sauts: 'hiit', strongman: 'muscu' };
+export const rubOf = (x: PickItem): string => x.rub || KIND_RUB[x.kind] || 'muscu';
+export const eqOf = (x: PickItem): Eq => x.eqx || x.eq; // matériel précis (kettlebell, élastique) quand le nom le dit
+// lieux d'un exercice sans fiche : déduits du matériel (poids du corps et étirements partout ; haltères, kettlebell, élastique aussi à la maison)
+export const lieuxOf = (x: PickItem): string[] => (x.lieux && x.lieux.length ? x.lieux : x.eq === 'corps' || x.kind === 'etirement' ? ['salle', 'maison', 'dehors']
+  : ['halteres', 'kettlebell', 'elastique'].includes(eqOf(x)) ? ['salle', 'maison'] : ['salle']);
+const popOf = (x: PickItem) => (typeof x.pop === 'number' ? x.pop : Infinity); // 1 = le plus populaire ; sans rang : après
+export const filtOk = (x: PickItem, f: Filter) => (!f.cat || rubOf(x) === f.cat) && (!f.lieu || (f.lieu === 'sans' ? x.eq === 'corps' : lieuxOf(x).includes(f.lieu)))
+  && (!f.eq || eqOf(x) === f.eq);
 
 export const exNorm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const STOP = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'l', 'a', 'au', 'aux', 'et', 'en', 'sur', 'avec', 'd', 'the', 'with', 'on']);
@@ -82,26 +105,27 @@ const TOK = new WeakMap<PickItem, string[]>();
 const tokensOf = (x: PickItem) => { let t = TOK.get(x); if (!t) { t = [...new Set(exNorm([x.name, x.sub || '', ...x.en, ...x.syn, ...x.prim.map(m => MUSCLE_GROUP[m] || '')].join(' ')).split(' ').filter(Boolean))]; TOK.set(x, t); } return t; };
 const kindRank = (k: string) => (k === 'muscu' ? 0 : 1);
 
-// sans texte ni filtre : l'onglet (Récents = déjà faits, du plus récent ; Plus utilisés ; Tous = alphabétique) ;
-// sinon recherche sur tout : mots exacts d'abord, puis les plus utilisés, les nôtres, l'exercice avant ses variantes, la muscu, le nom le plus court
+// sans texte ni filtre : l'onglet (Récents = déjà faits, du plus récent ; Plus utilisés ; Populaires = rang du catalogue) ;
+// sinon recherche sur tout : mots exacts d'abord, puis les plus utilisés, les nôtres, les plus populaires, l'exercice avant ses variantes, la muscu, le nom le plus court
 export function exSearch(items: PickItem[], f: Filter, stats: Stats): PickItem[] {
   const words = exNorm(f.q).split(' ').filter(w => w && !STOP.has(w));
   const mus = f.mus && f.mus.length ? new Set(f.mus) : null;
   const n = (x: PickItem) => stats[x.id]?.n || 0;
   const alpha = (a: PickItem, b: PickItem) => { const p = exNorm(a.name), q = exNorm(b.name); return p < q ? -1 : p > q ? 1 : 0; };
-  if (!words.length && !f.eq && !mus) {
-    if (f.tab === 'all') return items.slice().sort(alpha);
+  const pop = (a: PickItem, b: PickItem) => (popOf(a) - popOf(b)) || 0; // deux sans rang : égalité
+  if (!words.length && !f.eq && !f.cat && !f.lieu && !mus) {
+    if (f.tab === 'all') return items.slice().sort((a, b) => pop(a, b) || alpha(a, b)); // « Populaires » : rang du catalogue, puis les autres (alphabétique)
     const used = items.filter(x => stats[x.id]);
     return f.tab === 'top' ? used.sort((a, b) => n(b) - n(a) || alpha(a, b)) : used.sort((a, b) => stats[b.id].last - stats[a.id].last);
   }
   const scored: { x: PickItem; s: number }[] = [];
   for (const x of items) {
-    if (f.eq && x.eq !== f.eq) continue;
+    if (!filtOk(x, f)) continue;
     if (mus && !x.prim.some(m => mus.has(m))) continue;
     const s = words.length ? queryScore(words, tokensOf(x)) : 1;
     if (s) scored.push({ x, s });
   }
-  return scored.sort((a, b) => b.s - a.s || n(b.x) - n(a.x) || Number(b.x.mine) - Number(a.x.mine) || Number(!!a.x.sub) - Number(!!b.x.sub) || kindRank(a.x.kind) - kindRank(b.x.kind)
+  return scored.sort((a, b) => b.s - a.s || n(b.x) - n(a.x) || Number(b.x.mine) - Number(a.x.mine) || pop(a.x, b.x) || Number(!!a.x.sub) - Number(!!b.x.sub) || kindRank(a.x.kind) - kindRank(b.x.kind)
     || (words.length ? a.x.name.length - b.x.name.length : 0) || alpha(a.x, b.x)).map(o => o.x);
 }
 
