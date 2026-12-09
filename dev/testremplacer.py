@@ -3,7 +3,7 @@
 # (compile d'abord : python3 build.py --local). Captures 390 × 844 dans dev/shots/remplacer/ (clair, et sombre pour quelques écrans).
 # La charge des articulations vient du catalogue (13e colonne de EX_FICHE) ; si une fiche ne l'a pas, le test la complète
 # des exercices utilisés (valeurs de tools/catalogue/s10_articulations.py).
-import asyncio, html, os, subprocess, sys, time
+import asyncio, html, json, os, subprocess, sys, time
 from playwright.async_api import async_playwright
 D = os.path.dirname(os.path.abspath(__file__)); PORT = 8893; SH = os.path.join(D, "shots", "remplacer") + "/"
 os.makedirs(SH, exist_ok=True)
@@ -230,7 +230,9 @@ async def main():
       fh = await ev(f"progFicheHTML('cat:{cat}')")
       check("programme du catalogue : la carte avant « Rendre actif »", "On tient compte de : épaule (moyenne)" in fh and fh.index("pncard") < fh.index("Rendre actif"))
       sw = await ev("painSwaps({ A: { ex: ['bench_press', 'lat_pulldown_pron'] } }, false)")
-      check("échange : développé couché barre → un exercice sans risque", len(sw) == 1 and sw[0]["from"] == "bench_press" and await ev(f"!exRisk({sw[0]['to']!r})"), sw)
+      # avec les vraies charges du catalogue, d'autres exercices peuvent aussi charger l'épaule (tirage vertical : épaule 2) : chacun a son échange
+      bp = [x for x in sw if x["from"] == "bench_press"]
+      check("échange : développé couché barre → un exercice sans risque", len(bp) == 1 and await ev(f"{json.dumps([x['to'] for x in sw])}.every(id => !exRisk(id))"), sw)
       await ev(f"progActivate('cat:{cat}')"); await wait(300)
       tids = await ev("Object.values(program()).flatMap(t => t.ex)")
       check("Rendre actif : le développé couché barre est échangé dans le programme", "bench_press" not in tids, tids)

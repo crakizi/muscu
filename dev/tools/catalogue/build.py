@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from base import FAMILIES, EQ, slug, rubrique
 import s1_pecs_dos, s2_epaules_bras, s3_jambes, s4_abdos_corps, s5_cali_halte, s6_cardio_aerobic, s7_mobilite_divers, s8_ajouts, s8b_maison_hiit  # noqa
 from dedup import find_dups
+from s10_articulations import art_of  # charge des articulations (09/12, cahier Remplacer / douleurs § 4.2)
 from s0_etapes_materiel import STEPS_EQ
 from s0b_etapes_variantes import STEPS_ID
 from s0c_etapes_fiches import STEPS_NOM, ERR_NOM
@@ -40,6 +41,7 @@ def build():
   for f in fiches:
     f['variantes'] = [g['id'] for g in sorted((g for g in fiches if g['famille_id'] == f['famille_id'] and g['id'] != f['id']),
                                                 key=lambda g: g['popularite'])]
+  for f in fiches: f['articulations'] = art_of(f)  # « e3c2p1 » : épaule 3, coude 2, poignet 1 (0 à 3 ; s10_articulations.py)
   return fiches
 
 
