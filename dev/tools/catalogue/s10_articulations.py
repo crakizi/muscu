@@ -14,7 +14,8 @@ ART_FAM = {
   'dev_couche': 'e3c2p1', 'floor_press': 'e2c2p1', 'dev_incline': 'e3c2p1', 'dev_decline': 'e2c2p1', 'chest_press': 'e1c1',
   'ecarte': 'e2c1', 'pompe': 'e1c1p2', 'dips_pecs': 'e3c2p1', 'pullover': 'e2c1', 'svend': 'e1c1p1',
   # dos
-  'traction': 'e2c2p1', 'muscle_up': 'e3c3p2', 'tirage_vert': 'e2c1', 'pulldown_bt': 'e1c1', 'rowing_barre': 'e1c1h1b2',
+  'traction': 'e2c2p1', 'muscle_up': 'e3c3p2', 'tirage_vert': 'e1c1',  # épaule 1 : le tirage vertical charge peu l'épaule (Vuthy, 09/12) ; derrière la nuque : 3 (règle plus bas)
+  'pulldown_bt': 'e1c1', 'rowing_barre': 'e1c1h1b2',
   'rowing_halteres': 'e1c1b1', 't_bar': 'e1c1h1b2', 'rowing_assis': 'e1c1b1', 'row_inverse': 'e1c1', 'souleve_terre': 'p1h1b3a2g2',
   'sdt_roumain': 'b2a2g1', 'good_morning': 'b3a2', 'hyperext': 'b2a1', 'shrug': 'n1e1p1h1',
   # épaules

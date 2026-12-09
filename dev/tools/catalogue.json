@@ -12380,7 +12380,7 @@
    "tirage_vertical_convergent_machine_a_disques",
    "tirage_vertical_a_genoux_unilateral_poulie"
   ],
-  "articulations": "e2c1",
+  "articulations": "e1c1",
   "doublon_de": "lat_pulldown_pron"
  },
  {
@@ -12466,7 +12466,7 @@
    "tirage_vertical_convergent_machine_a_disques",
    "tirage_vertical_a_genoux_unilateral_poulie"
   ],
-  "articulations": "e2c1",
+  "articulations": "e1c1",
   "doublon_de": null
  },
  {
@@ -12551,7 +12551,7 @@
    "tirage_vertical_convergent_machine_a_disques",
    "tirage_vertical_a_genoux_unilateral_poulie"
   ],
-  "articulations": "e2c1",
+  "articulations": "e1c1",
   "doublon_de": null
  },
  {
@@ -12634,7 +12634,7 @@
    "tirage_vertical_convergent_machine_a_disques",
    "tirage_vertical_a_genoux_unilateral_poulie"
   ],
-  "articulations": "e2c1",
+  "articulations": "e1c1",
   "doublon_de": "v_lat_pulldown_pron_un_bras"
  },
  {
@@ -12715,7 +12715,7 @@
    "tirage_vertical_derriere_la_nuque_poulie",
    "tirage_vertical_convergent_machine_a_disques"
   ],
-  "articulations": "e2c1",
+  "articulations": "e1c1",
   "doublon_de": null
  },
  {
@@ -12798,7 +12798,7 @@
    "tirage_vertical_convergent_machine_a_disques",
    "tirage_vertical_a_genoux_unilateral_poulie"
   ],
-  "articulations": "e2c1",
+  "articulations": "e1c1",
   "doublon_de": "v_lat_pulldown_pron_tirage_convergent"
  },
  {
@@ -12880,7 +12880,7 @@
    "tirage_vertical_derriere_la_nuque_poulie",
    "tirage_vertical_a_genoux_unilateral_poulie"
   ],
-  "articulations": "e2c1",
+  "articulations": "e1c1",
   "doublon_de": "v_lat_pulldown_pron_tirage_convergent"
  },
  {
@@ -12961,7 +12961,7 @@
    "tirage_vertical_convergent_machine_a_disques",
    "tirage_vertical_a_genoux_unilateral_poulie"
   ],
-  "articulations": "e2c1",
+  "articulations": "e1c1",
   "doublon_de": null
  },
  {
@@ -13045,7 +13045,7 @@
    "tirage_vertical_convergent_machine_a_disques",
    "tirage_vertical_a_genoux_unilateral_poulie"
   ],
-  "articulations": "e2c1",
+  "articulations": "e1c1",
   "doublon_de": null
  },
  {
