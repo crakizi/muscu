@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from base import FAMILIES, EQ, slug
 import s1_pecs_dos, s2_epaules_bras, s3_jambes, s4_abdos_corps, s5_cali_halte, s6_cardio_aerobic, s7_mobilite_divers  # noqa
 from dedup import find_dups
+from s0_etapes_materiel import STEPS_EQ
 
 LIEU = {'S': 'salle', 'M': 'maison', 'D': 'dehors'}
 
@@ -23,7 +24,7 @@ def build():
       fiches.append(dict(id=fid, nom=nom, nom_en=en, categorie=o.get('cat', fam['cat']), groupe=fam['groupe'],
                          famille=fam['nom'], famille_id=fam['id'], materiel=eq, materiel_libelle=EQ[eq][0], pastille=EQ[eq][1],
                          muscles=dict(principaux=prim, secondaires=sec), mesure=o.get('mt', fam['mt']), niveau=o.get('niv', fam['niv']),
-                         lieux=[LIEU[c] for c in lieux], consignes=o.get('steps', fam['steps']), erreur=fam['erreur'], image=None))
+                         lieux=[LIEU[c] for c in lieux], consignes=o.get('steps') or STEPS_EQ.get((fam['id'], eq)) or fam['steps'], erreur=fam['erreur'], image=None))
   return fiches
 
 
