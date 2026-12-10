@@ -29,19 +29,24 @@ function altWhy(b, P, lvl, fromArt) {
   if (b.pop === 0) return "le plus courant";
   return null;
 }
-// poids de départ d'un exercice jamais fait, d'après le dernier poids de l'exercice remplacé et le changement de matériel
-// (haltères : par main) ; 10 % de marge ; null si on ne peut pas savoir. À valider par Vuthy.
-const EQ_FACTOR = { barre: 1, smith: 0.9, machine: 1, poulie: 0.6, halteres: 0.4, kettlebell: 0.4 };
+// poids de départ d'un exercice jamais fait (règles de Vuthy, 10/12) : on part du poids des séries de travail de la dernière
+// séance de l'exercice remplacé, converti par matériel (haltères, kettlebell, poulie à une poignée par main : par main), puis
+// 10 % de marge — 20 % dès qu'une machine ou une poulie est en jeu (le chiffre dépend de chaque machine) ; arrondi vers le bas.
+// null si on ne peut pas savoir : matériel inconnu, ou d'une machine / poulie vers plus lourd (rien ne dit que ça se compare).
+const EQ_FACTOR = { barre: 1, smith: 0.9, machine: 1, poulie: 0.6, poulie1: 0.4, halteres: 0.4, kettlebell: 0.4 };
+const EQ_LOOSE = { machine: 1, poulie: 1, poulie1: 1 }, EQ_HAND = { poulie1: 1, halteres: 1, kettlebell: 1 };
 function startGuess(fromTop, fromEq, toEq, step) {
   const a = EQ_FACTOR[fromEq], b = EQ_FACTOR[toEq]; if (!(fromTop > 0) || !a || !b) return null;
+  if (EQ_LOOSE[fromEq] && b > a) return null;
   const st = step > 0 ? step : (toEq === "halteres" || toEq === "kettlebell" ? 2 : 2.5);
-  return Math.max(st, Math.floor((fromTop * b / a * 0.9) / st + 1e-9) * st);
+  const ratio = !EQ_HAND[fromEq] && EQ_HAND[toEq] ? Math.min(b / a, 0.5) : b / a; // à deux mains → par main : jamais plus de la moitié
+  return Math.max(st, Math.floor((fromTop * ratio * (EQ_LOOSE[fromEq] || EQ_LOOSE[toEq] ? 0.8 : 0.9)) / st + 1e-9) * st);
 }
-// la ligne grise sous le nom : « ta dernière fois : 2 × 36 kg × 8 », « jamais fait · on part à 60 kg », « poids du corps », « jamais fait »
+// la ligne grise sous le nom : « ta dernière fois : 2 × 36 kg × 8 », « jamais fait · on part à environ 60 kg », « poids du corps », « jamais fait »
 // last = { n (séries au meilleur poids), txt (« 36 kg × 8 ») } | null
 function altLineText(last, guess, bodyOnly) {
   if (last && last.txt) return "ta dernière fois : " + (last.n > 1 ? `${last.n} × ` : "") + last.txt;
-  if (guess != null) return `jamais fait · on part à ${String(guess).replace(".", ",")} kg`;
+  if (guess != null) return `jamais fait · on part à environ ${String(guess).replace(".", ",")} kg`;
   return bodyOnly ? "poids du corps" : "jamais fait";
 }
 
@@ -57,11 +62,38 @@ function altLast(id) {
   const top = Math.max(...sets.map(s => +s.w || 0)), at = sets.filter(s => (+s.w || 0) === top), best = at.reduce((a, s) => ((+s.r || 0) > (+a.r || 0) ? s : a), at[0]);
   return { n: at.length, txt: fmtSet(best, mt), top: mt === "wr" ? top : null };
 }
+// matériel pour le calcul : la poulie avec une poignée par main (un bras à la fois, deux poulies, développés et écartés) se lit par main
+const CABLE_HAND = /unilat|un bras|une main|vis-à-vis|crois|deux bras|double|développé|écarté/i;
+const loadKeyOf = id => { const k = eqKeyOf(id); if (k !== "poulie") return k; const f = typeof exFicheOf === "function" ? exFicheOf(id) : null;
+  return (f && f.uni) || CABLE_HAND.test((getEx(id).name || "") + " " + ((f && f.nom) || "")) ? "poulie1" : "poulie"; };
+const eqBase = k => (k === "poulie1" ? "poulie" : k);
+// même mouvement = une variante de la fiche (même famille du catalogue) ou une variante du même exercice de départ
+const moveRoot = id => { const x = getEx(id); if (x.parent && EX_DB[x.parent]) return x.parent;
+  return (!EX[id] && /^v_/.test(id) && Object.keys(EX_DB).find(r => id.startsWith("v_" + r + "_"))) || id; };
+function sameMove(a, b) {
+  if (!a || !b || a === b) return false; const ra = moveRoot(a), rb = moveRoot(b); if (ra === rb) return true;
+  const F = typeof exFicheOf === "function" ? exFicheOf : () => null, fam = id => getEx(id).fam || "";
+  const link = (x, y) => { const f = F(x); return !!(f && (f.vars || []).includes(y)); };
+  // l'exercice lui-même ou son exercice de départ (une variante pas encore prise n'a ni famille ni fiche à elle)
+  return [a, ra].some(x => [b, rb].some(y => x !== y && ((fam(x) && fam(x) === fam(y)) || link(x, y) || link(y, x))));
+}
+// poids des séries de travail de la dernière séance : la plus lourde, sans l'échauffement ni les séries de 1 à 3 répétitions (pas un record)
+function workTop(id) {
+  const h = typeof exerciseHistory === "function" ? exerciseHistory(id) : []; if (!h.length || (typeof mtOf === "function" ? mtOf(id) : "wr") !== "wr") return null;
+  const ws = (h[0].sets || []).filter(s => !s.wu && (+s.r || 0) >= 4).map(s => +s.w || 0).filter(n => n > 0);
+  return ws.length ? Math.max(...ws) : null;
+}
+// l'exercice remplacé, pour la ligne grise de ses remplaçants
+const altFrom = id => ({ id, top: workTop(id), eq: loadKeyOf(id) });
+// déjà fait : seulement ce qu'il a vraiment fait ; jamais fait : un poids de départ seulement pour le même mouvement avec un autre matériel
 function altLine(id, from) {
   const last = altLast(id); if (last) return altLineText(last, null);
-  const x = getEx(id), body = x.eq === "corps";
-  return altLineText(null, body ? null : startGuess(from && from.top, from && from.eq, eqKeyOf(id)), body);
+  const body = getEx(id).eq === "corps", to = loadKeyOf(id);
+  const ok = !body && from && from.id && eqBase(from.eq) !== eqBase(to) && sameMove(from.id, id);
+  return altLineText(null, ok ? startGuess(from.top, from.eq, to) : null, body);
 }
+// Récents / Tous : la ligne seulement si elle apprend quelque chose (« ta dernière fois… », « on part à environ… ») ; sinon muscle · matériel
+const altHint = (id, from) => { const t = altLine(id, from); return /^ta dernière fois|on part à/.test(t) ? t : ""; };
 // zones que l'exercice charge (pastilles de « J'ai mal à… », la plus chargée d'abord)
 const artZones = art => Object.keys(art).sort((a, b) => art[b] - art[a]);
 // réel identifiant d'un exercice à prendre : une variante pas encore prise est créée (comme « Ajouter un exercice »)
@@ -79,7 +111,7 @@ function rankFor(id, exclude) {
 // i = place dans la séance en cours → tout ce que la fenêtre affiche (sauf Récents / Tous, cherchés à part)
 function replaceView(i) {
   const w = liveWorkout(), e = w && w.ex[i]; if (!e) return null; const cur = e.id, x = getEx(cur), P = pains();
-  const last = altLast(cur), from = { top: last && last.top, eq: eqKeyOf(cur) }, r = rankFor(cur, w.ex.map(q => q.id));
+  const from = altFrom(cur), r = rankFor(cur, w.ex.map(q => q.id));
   const row = c => ({ id: c.id, name: getEx(c.id).name, img: exImgOf(c.id), line: altLine(c.id, from), why: c === r.best ? (c.why || "") : null, risk: c.risk[0] || null });
   const zones = [...new Set(r.risky.flatMap(c => c.risk))];
   return { i, id: cur, name: x.name, img: exImgOf(cur), sets: (e.sets || []).length, agreed: painsAgreed(),

@@ -376,11 +376,14 @@ export const INJECT = `(function(){
         if (!w || !w.ex[i]) return null; var x = getEx(w.ex[i].id);
         return { i: i, id: w.ex[i].id, name: x.name, img: thumb(w.ex[i].id), sets: (w.ex[i].sets || []).length, agreed: false, pains: [], hurt: [], old: true,
           inW: w.ex.map(function(e){ return e.id; }), sug: refuseAlts(i).map(function(id, k){ return { id: id, name: getEx(id).name, img: thumb(id), line: '', why: k === 0 ? '' : null, risk: null }; }), risky: [], riskTitle: '' }; },
-      // Récents / Tous : ligne grise des exercices déjà faits et exercices à risque (seulement s'il y a des douleurs)
+      // Récents / Tous : ligne grise seulement si elle apprend quelque chose (déjà fait, ou poids de départ d'une variante du même mouvement ;
+      // sinon '' : l'écran met muscle · matériel) et exercices à risque (seulement s'il y a des douleurs)
       replaceRows: function(i, ids){ var w = liveWorkout(), e = w && w.ex[i], out = {};
-        var last = e && typeof altLast === 'function' ? altLast(e.id) : null, from = e && typeof eqKeyOf === 'function' ? { top: last && last.top, eq: eqKeyOf(e.id) } : null;
+        var last = e && typeof altLast === 'function' ? altLast(e.id) : null;
+        // altFrom (10/12) : l'exercice remplacé ; app web plus ancienne : l'ancien calcul
+        var from = !e ? null : typeof altFrom === 'function' ? altFrom(e.id) : typeof eqKeyOf === 'function' ? { top: last && last.top, eq: eqKeyOf(e.id) } : null;
         var rk = typeof riskMap === 'function' ? riskMap(ids) : {};
-        (ids || []).forEach(function(id){ out[id] = { line: typeof altLine === 'function' ? altLine(id, from) : '', risk: rk[id] ? painZone(rk[id]).ton : null }; }); return out; },
+        (ids || []).forEach(function(id){ out[id] = { line: typeof altHint === 'function' ? altHint(id, from) : typeof altLine === 'function' ? altLine(id, from) : '', risk: rk[id] ? painZone(rk[id]).ton : null }; }); return out; },
       replaceTake: function(i, id){ return typeof replaceTake === 'function' ? replaceTake(i, id) : takeAlt(i, id, false); },
       // C7 « Ne plus me le proposer » : masqué et retiré de la séance (ses séries restent, terminé)
       hideLive: function(i){ return typeof hideLive === 'function' ? hideLive(i) : dropEx(i, true); },

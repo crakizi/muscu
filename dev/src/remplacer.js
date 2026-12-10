@@ -20,12 +20,12 @@ function rpRow(r, opt) {
 // Récents / Tous et toute recherche : moteur de « Ajouter un exercice » (exSearch), sans l'exercice remplacé ni ceux de la séance
 function rpSearchRows(v) {
   const { items, stats } = exAddData(), w = liveWorkout(), inW = new Set((w?.ex || []).map(e => e.id)), ban = banned();
-  const mus = v.mus ? (EX_GROUPS.find(g => g.key === v.mus) || {}).muscles : null;
+  const mus = S.rp.mus ? (EX_GROUPS.find(g => g.key === S.rp.mus) || {}).muscles : null;
   const q = (S.rp.q || "").trim(), tab = q || S.rp.eq || mus ? "all" : S.rp.tab === "recent" ? "recent" : "all";
   let list = exSearch(items, { q, eq: S.rp.eq || null, mus, tab }, stats).filter(x => !inW.has(x.id) && !ban.has(x.id));
   if (tab === "recent") list = list.filter(x => stats[x.id]);
-  list = list.slice(0, 40); const rk = riskMap(list.map(x => x.id));
-  return list.map(x => ({ id: x.id, name: x.name, img: x.img, line: stats[x.id] ? altLine(x.id, null) : [MUSCLES[x.prim[0]]?.[1] || "", EX_EQ_TXT[exEqOf(x)] || ""].filter(Boolean).join(" · "), why: null, risk: rk[x.id] || null }));
+  list = list.slice(0, 40); const rk = riskMap(list.map(x => x.id)), from = altFrom(v.id);
+  return list.map(x => ({ id: x.id, name: x.name, img: x.img, line: altHint(x.id, from) || [MUSCLES[x.prim[0]]?.[1] || "", EX_EQ_TXT[exEqOf(x)] || ""].filter(Boolean).join(" · "), why: null, risk: rk[x.id] || null }));
 }
 function rpListHTML(v) {
   const searching = !!((S.rp.q || "").trim() || S.rp.eq || S.rp.mus);
