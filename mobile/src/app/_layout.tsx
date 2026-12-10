@@ -37,7 +37,7 @@ export default function RootLayout() {
         {/* « Records du jour » après « Terminer » (06/12) : avant → après, 🥇 / 🥈 */}
         <Stack.Screen name="records-jour" options={{ presentation: 'modal', headerShown: false }} />
         {/* « Remplacer » (C6, 09/12) : fenêtre iOS comme « Ajouter un exercice » (10/12 : en feuille du bas à deux hauteurs, elle devenait
-            blanche et restait bloquée dès que le clavier de « Chercher » s'ouvrait) ; « Ne plus me le proposer » (C7) : feuille à la hauteur de son contenu */}
+            blanche et restait bloquée dès que le clavier de « Chercher » s'ouvrait ; gardé en grand, choix de Vuthy du 10/12) ; « Ne plus me le proposer » (C7) : feuille à la hauteur de son contenu */}
         <Stack.Screen name="remplacer" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="masquer" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
       </Stack>
