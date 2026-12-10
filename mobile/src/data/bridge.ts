@@ -26,6 +26,7 @@ export type LiveEx = {
   hidden?: boolean; // retiré par « Modifier » avec des séries : plus affiché, séries enregistrées à « Terminer » (livraison 4)
   last: { date: number; sets: SetRow[] } | null; sug: { text: string; w: number | null; up?: boolean } & Sug;
   rr: [number, number]; draft: { w: number | string; r: number | string }; rest: number; img?: string | null;
+  start?: number | null; // remplaçant jamais fait pris par « Prendre » : poids de départ « environ », proposé en gris dans la 1re série (10/12)
   prior: Prior | null; wuStats?: boolean; // record : maxima des séances d'avant (recordPrior ; null = 1re fois) et réglage « Échauffement dans les stats »
   dayOther?: MSet[]; // record : séries du même exercice dans les autres cartes de cette séance (comptées dans les maxima, pas dans « 1re fois »)
   mt: Mt; bw: number; // type de mesure (livraison 3b) et poids du corps (pour comparer lesté / assisté)
@@ -323,11 +324,14 @@ export const INJECT = `(function(){
         var pf = lastFull(all, e.id, lw._id, routine), pn = typeof sxPlanOf === 'function' && plan0 ? plan0(lw)(e.id) : 0;
         // pré-remplissage (comme exDraft) : la série d'avant de cette séance, sinon le conseil de charge, sinon la même série la dernière fois
         var ws = work(e), lastW = ws[ws.length - 1], gs = last ? last.sets[ws.length] : null;
-        var dw = lastW ? lastW.w : (sug.w != null ? sug.w : (gs ? gs.w : ''));
+        // remplaçant jamais fait (« Prendre ») : son poids de départ « environ », modifiable, et la pastille « Départ : environ … » tant qu'aucune série n'est notée
+        var st0 = mt === 'wr' && e.start > 0 ? e.start : null;
+        if (st0 != null && sug.kind === 'first' && !ws.length) sug = Object.assign({}, sug, { start: st0 });
+        var dw = lastW ? lastW.w : (sug.w != null ? sug.w : (gs ? gs.w : (st0 != null ? st0 : '')));
         var drr = lastW ? lastW.r : (sug.up ? rr[0] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);
         return { id: e.id, name: x.name, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, hidden: !!e.hidden, sets: e.sets || [],
           last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
-          sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), prior: prior, dayOther: dayOther, wuStats: wuS, bar: barInfo(e.id), mt: mt, bw: bw,
+          sug: sug, rr: rr, draft: { w: dw, r: drr }, start: st0, rest: restDefault(e.id), prior: prior, dayOther: dayOther, wuStats: wuS, bar: barInfo(e.id), mt: mt, bw: bw,
           hint: typeof progSetHint === 'function' ? progSetHint(lw, e.id, ws.length) : '', rirOff: typeof progRirOff === 'function' ? !!progRirOff() : false,
           dropped: !!e.dropped, swapped: !!e.swapped, ss: e.ss || null, ssRest: typeof sxRestAfter === 'function' ? sxRestAfter(lw.ex, i) : true,
           ssNext: (function(){ var k = typeof sxNextInGroup === 'function' ? sxNextInGroup(lw.ex, i) : null; return k != null ? getEx(lw.ex[k].id).name : null; })(),

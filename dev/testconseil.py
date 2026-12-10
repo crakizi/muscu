@@ -61,16 +61,20 @@ const EX = { bp: { name: 'Développé couché barre', eq: 'barre', fam: 'Dévelo
   pd: { name: 'Tirage vertical prise large (poulie)', eq: 'poulie', fam: 'Tirage vertical' }, pdm: { name: 'Tirage vertical (machine guidée)', eq: 'machine', fam: 'Tirage vertical' },
   pd1: { name: 'Tirage vertical unilatéral (poulie)', eq: 'poulie', fam: 'Tirage vertical' }, pu: { name: 'Pompes', eq: 'corps', fam: 'Pompes' },
   root: { name: 'Curl marteau corde', eq: 'poulie' }, v_root_halteres: { name: 'Curl marteau haltères', eq: 'halteres', parent: 'root' },
-  v_dbp_alterne: { name: 'Alterné', eq: 'halteres', parent: 'dbp' } };
-const EX_DB = { root: ['poulie', null, []], dbp: ['halteres', null, []] }, getEx = id => EX[id] || {}, exFicheOf = () => null, mtOf = () => 'wr', fmtSet = s => `${s.w} kg × ${s.r}`;
+  v_dbp_alterne: { name: 'Alterné', eq: 'halteres', parent: 'dbp' },
+  lr: { name: 'Élévation latérale unilatérale (poulie)', eq: 'poulie' }, v_lr_dos: { name: 'Câble derrière le dos', eq: 'poulie', parent: 'lr' }, v_root_dos: { name: 'Dos au câble', eq: 'poulie', parent: 'root' } };
+const EX_DB = { root: ['poulie', null, []], dbp: ['halteres', null, []], lr: ['poulie', null, []] }, getEx = id => EX[id] || {}, exFicheOf = () => null, mtOf = () => 'wr', fmtSet = s => `${s.w} kg × ${s.r}`;
 const HIST = { bp: [{ sets: [{ w: 40, r: 10, wu: true }, { w: 100, r: 2 }, { w: 80, r: 8 }, { w: 80, r: 7 }] }, { sets: [{ w: 90, r: 8 }] }], pd: [{ sets: [{ w: 60, r: 10 }] }],
   root: [{ sets: [{ w: 30, r: 10 }] }] };
 const exerciseHistory = id => HIST[id] || [];
-out.from = altFrom('bp'); out.keys = [loadKeyOf('cab'), loadKeyOf('pd'), loadKeyOf('pd1'), loadKeyOf('mach')];
+out.from = altFrom('bp'); out.keys = [loadKeyOf('cab'), loadKeyOf('pd'), loadKeyOf('pd1'), loadKeyOf('mach'), loadKeyOf('v_lr_dos'), loadKeyOf('v_root_dos')];
 out.same = [sameMove('bp', 'dbp'), sameMove('bp', 'fly'), sameMove('root', 'v_root_halteres'), sameMove('bp', 'bp'), sameMove('bp', 'pu'), sameMove('bp', 'v_dbp_alterne'), sameMove('fly', 'v_dbp_alterne')];
 out.alt = ['dbp', 'mach', 'cab', 'close', 'fly', 'pu'].map(id => altLine(id, altFrom('bp')));
 out.alt2 = [altLine('pdm', altFrom('pd')), altLine('pd1', altFrom('pd')), altLine('v_root_halteres', altFrom('root')), altLine('dbp', { top: 80, eq: 'barre' }), altLine('dbp', null)];
-HIST.dbp = [{ sets: [{ w: 30, r: 8 }, { w: 30, r: 8 }] }]; out.done = altLine('dbp', altFrom('bp'));
+// « Prendre » : le poids de départ posé sur la ligne de la séance (même mouvement, autre matériel ; sinon rien)
+out.start = [startFor('dbp', altFrom('bp')), startFor('fly', altFrom('bp')), startFor('close', altFrom('bp')), startFor('pu', altFrom('bp')), startFor('dbp', null)];
+out.live = [liveStart({ id: 'bp' }, 'dbp'), liveStart({ id: 'bp' }, 'fly'), liveStart({ id: 'mach', from: 'bp' }, 'dbp'), liveStart({ id: 'mach' }, 'dbp'), liveStart(null, 'dbp'), liveStart({ id: 'bp' }, null)];
+HIST.dbp = [{ sets: [{ w: 30, r: 8 }, { w: 30, r: 8 }] }]; out.done = altLine('dbp', altFrom('bp')); out.liveDone = liveStart({ id: 'bp' }, 'dbp');
 HIST.bp = [{ sets: [{ w: 100, r: 2 }, { w: 105, r: 1 }] }]; out.record = [altFrom('bp').top, altLine('mach', altFrom('bp'))];
 console.log(JSON.stringify(out));
 """
@@ -96,11 +100,17 @@ check("douleur au genou en remplaçant un développé : pas de « doux pour le g
 check("plus dur que son niveau : derrière", o["r9"] == ["easy", "hard"], o["r9"])
 check("« Autre » ne change pas le classement", o["r10"] is True)
 check("poids de départ (machine 67,5 : −20 % ; haltères 30 par main ; Smith 67,5 ; rien ; corps ; retour à la barre ; minimum)", o["guess"] == [67.5, 30, 67.5, None, None, 67.5, 2], o["guess"])
+check("« Prendre » : poids de départ seulement pour le même mouvement avec un autre matériel (haltères 28 ; écarté, prise serrée, pompes, sans origine : rien)",
+      o["start"] == [28, None, None, None, None], o["start"])
+check("« Prendre » : part de l'exercice remplacé (28), ou de celui d'origine s'il n'a jamais été fait (deux échanges de suite) ; sinon rien",
+      o["live"] == [28, None, 28, None, None, None], o["live"])
+check("« Prendre » : déjà fait une fois → plus de poids de départ", o["liveDone"] is None, o["liveDone"])
 check("poids de départ : poulie 40 (60 %, −20 %), poulie par main 25 (40 %, −20 %), machine → barre 80, poulie → machine rien, poulie → haltères 12 (la moitié au plus), poulie par main → haltères 8, → machine rien, haltères → machine 60",
       o["guess2"] == [40, 25, 80, None, 12, 8, None, 60], o["guess2"])
 check("ligne grise : « environ » devant le poids", o["line"] == ["ta dernière fois : 2 × 36 kg × 8", "ta dernière fois : 36 kg × 8", "jamais fait · on part à environ 67,5 kg", "poids du corps", "jamais fait"], o["line"])
 check("exercice remplacé : séries de travail de la dernière séance (80 kg), pas l'échauffement ni la série à 2 reps ni la séance d'avant", o["from"] == {"id": "bp", "top": 80, "eq": "barre"}, o["from"])
-check("poulie à une poignée par main (développé, unilatéral) ≠ poulie à une barre", o["keys"] == ["poulie1", "poulie", "poulie1", "machine"], o["keys"])
+check("poulie à une poignée par main (développé, unilatéral) ≠ poulie à une barre ; une variante sans nom parlant suit son exercice de départ",
+      o["keys"] == ["poulie1", "poulie", "poulie1", "machine", "poulie1", "poulie"], o["keys"])
 check("même mouvement : même famille, variante du même exercice, variante d'un exercice de la même famille ; pas un autre mouvement ni lui-même", o["same"] == [True, False, True, False, False, True, False], o["same"])
 check("même mouvement, autre matériel : « on part à environ … » (haltères 28, machine 62,5, poulie par main 25) ; même matériel ou autre mouvement : « jamais fait » ; poids du corps",
       o["alt"] == ["jamais fait · on part à environ 28 kg", "jamais fait · on part à environ 62,5 kg", "jamais fait · on part à environ 25 kg", "jamais fait", "jamais fait", "poids du corps"], o["alt"])

@@ -33,6 +33,7 @@ export type RowsIn = {
   planK?: string[] | null; planN?: number;                // plan série par série du programme / séries prévues (décharge, rattrapage)
   sug?: { w: number | null; up?: boolean } | null; rr: [number, number]; mt: Mt; step: number;
   eq?: string | null; sib?: Sib | null; bw?: number; // poids du corps (lesté / assisté)
+  start?: number | null; // remplaçant jamais fait pris par « Prendre » : son poids de départ « environ » (app web, conseil.js liveStart)
 };
 
 export const kindOf = (s: { wu?: boolean; k?: string | null }): Kind => (s.wu ? 'w' : s.k === 'd' ? 'd' : s.k === 'f' ? 'f' : 'n');
@@ -95,6 +96,8 @@ export function buildRows(x: RowsIn): Row[] {
   const pend = pendingOf(x.pend, defaultKinds(x.planK, x.planN, x.prev), sets);
   const P = byCls(x.prev), cnt: Record<Cls, number> = { w: 0, work: 0, d: 0 };
   const sibW = x.prev ? [] : byCls(x.sib?.sets).work, f = x.sib ? convFactor(x.sib.eq, x.eq) : null;
+  // poids de départ « environ » : proposé en gris tant qu'aucune série de travail n'est notée (ensuite : la ligne du dessus) ; il remplace la conversion entre variantes
+  const hasStart = mt === 'wr' && x.start != null && x.start > 0, st = hasStart && !sets.some(z => clsOf(kindOf(z)) === 'work') ? x.start! : null;
   const rows: Row[] = [];
   const head = (kind: Kind) => { const cls = clsOf(kind), rank = cnt[cls]++; return { kind, cls, rank, prev: P[cls][rank] ?? null,
     label: kind === 'w' ? 'W' : kind === 'd' ? 'D' : kind === 'f' ? 'F' : String(rank + 1) }; };
@@ -108,7 +111,8 @@ export function buildRows(x: RowsIn): Row[] {
   });
   return rows;
 
-  // valeurs grises d'une ligne à faire : charge conseillée, sinon la dernière fois, sinon l'autre variante convertie, sinon la ligne du dessus
+  // valeurs grises d'une ligne à faire : charge conseillée, sinon la dernière fois, sinon le poids de départ « environ » (« Prendre »),
+  // sinon l'autre variante convertie, sinon la ligne du dessus
   function grey(h: { cls: Cls; rank: number; prev: LSet | null }, p: Pend, above: Vals | null): Vals {
     if (p.cp && above) return { ...above };
     const pv = h.prev ? valsOf(h.prev) : null;
@@ -117,7 +121,7 @@ export function buildRows(x: RowsIn): Row[] {
     const repsNext = (r0: number | null | undefined) => (r0 ? (mt === 'r' ? Math.max(r0 + 1, lo) : clamp(r0 + 1, lo, hi)) : null);
     if (h.cls === 'w') {
       if (pv) return { w: pv.w, r: pv.r };
-      const top = x.sug?.w ?? byCls(x.prev).work[0]?.w ?? null, [k, r] = W_RAMP[Math.min(h.rank, 2)];
+      const top = x.sug?.w ?? byCls(x.prev).work[0]?.w ?? st ?? null, [k, r] = W_RAMP[Math.min(h.rank, 2)];
       return { w: mt === 'r' ? 0 : top ? roundTo(nz(top) * k, step) : null, r };
     }
     if (h.cls === 'd') {
@@ -126,8 +130,8 @@ export function buildRows(x: RowsIn): Row[] {
     }
     // série de travail
     const sw = sibW[h.rank] ?? sibW[sibW.length - 1];
-    const conv = sw && f != null && mt === 'wr' ? roundTo(nz(sw.w) * f, step) : null;
-    const w = mt === 'r' ? 0 : (mt === 'wr' && x.sug?.w != null ? x.sug.w : null) ?? pv?.w ?? conv ?? above?.w ?? null;
+    const conv = sw && f != null && mt === 'wr' && !hasStart ? roundTo(nz(sw.w) * f, step) : null;
+    const w = mt === 'r' ? 0 : (mt === 'wr' && x.sug?.w != null ? x.sug.w : null) ?? pv?.w ?? st ?? conv ?? above?.w ?? null;
     const r = mt !== 'r' && x.sug?.up ? lo : pv ? repsNext(pv.r) : sw ? clamp(nz(sw.r), lo, hi) : above?.r ?? hi;
     return { w, r };
   }
@@ -185,6 +189,12 @@ export function moreLastTime(rows: Row[], prev: LSet[] | null | undefined, fmt: 
   const extra = [...P.work.slice(have.work).map(s => fmt(s)), ...P.d.slice(have.d).map(s => `D ${fmt(s)}`)];
   if (!extra.length) return null;
   return `La dernière fois : ${extra.length} série${extra.length > 1 ? 's' : ''} de plus · ${extra.join(' · ')}`;
+}
+// Remplaçant jamais fait pris par « Prendre » : « Départ : environ 8 kg · change-le si besoin », tant qu'aucune série de travail
+// n'est notée (Vuthy, 10/12 : « environ » devant le chiffre, et il peut le changer)
+export function startLine(start: number | null | undefined, mt: Mt, sets: LSet[] | null | undefined, prev: LSet[] | null | undefined): string | null {
+  if (mt !== 'wr' || !start || !(start > 0) || (prev && prev.length) || (sets || []).some(z => clsOf(kindOf(z)) === 'work')) return null;
+  return `Départ : environ ${String(Math.round(start * 100) / 100).replace('.', ',')} kg · change-le si besoin`;
 }
 // Autre variante : « 1re fois en haltères · avec la barre, la dernière fois : 85 × 8 · 85 × 8 · 85 × 7 »
 export function variantLine(sib: Sib | null | undefined, eq: string | null | undefined, prev: LSet[] | null | undefined, fmt: (s: LSet) => string): string | null {

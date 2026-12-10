@@ -64,8 +64,10 @@ function altLast(id) {
 }
 // matériel pour le calcul : la poulie avec une poignée par main (un bras à la fois, deux poulies, développés et écartés) se lit par main
 const CABLE_HAND = /unilat|un bras|une main|vis-à-vis|crois|deux bras|double|développé|écarté/i;
-const loadKeyOf = id => { const k = eqKeyOf(id); if (k !== "poulie") return k; const f = typeof exFicheOf === "function" ? exFicheOf(id) : null;
-  return (f && f.uni) || CABLE_HAND.test((getEx(id).name || "") + " " + ((f && f.nom) || "")) ? "poulie1" : "poulie"; };
+// une variante pas encore créée (« Câble derrière le dos ») n'a ni fiche ni nom parlant : elle se lit comme son exercice de départ à la poulie
+const loadKeyOf = id => { const k = eqKeyOf(id); if (k !== "poulie") return k;
+  const hand = x => { const f = typeof exFicheOf === "function" ? exFicheOf(x) : null; return !!((f && f.uni) || CABLE_HAND.test((getEx(x).name || "") + " " + ((f && f.nom) || ""))); };
+  const r = moveRoot(id); return hand(id) || (r !== id && eqKeyOf(r) === "poulie" && hand(r)) ? "poulie1" : "poulie"; };
 const eqBase = k => (k === "poulie1" ? "poulie" : k);
 // même mouvement = une variante de la fiche (même famille du catalogue) ou une variante du même exercice de départ
 const moveRoot = id => { const x = getEx(id); if (x.parent && EX_DB[x.parent]) return x.parent;
@@ -85,12 +87,22 @@ function workTop(id) {
 }
 // l'exercice remplacé, pour la ligne grise de ses remplaçants
 const altFrom = id => ({ id, top: workTop(id), eq: loadKeyOf(id) });
-// déjà fait : seulement ce qu'il a vraiment fait ; jamais fait : un poids de départ seulement pour le même mouvement avec un autre matériel
+// poids de départ du remplaçant id, jamais fait, quand il prend la place de l'exercice from (altFrom) : seulement pour le même
+// mouvement avec un autre matériel, noté en poids × reps ; sinon null (« jamais fait », à lui de trouver la charge)
+function startFor(id, from) {
+  if (!from || !from.id || altLast(id) || getEx(id).eq === "corps" || (typeof mtOf === "function" && mtOf(id) !== "wr")) return null;
+  const to = loadKeyOf(id); return eqBase(from.eq) !== eqBase(to) && sameMove(from.id, id) ? startGuess(from.top, from.eq, to) : null;
+}
+// déjà fait : seulement ce qu'il a vraiment fait ; jamais fait : « on part à environ … » s'il y a un poids de départ
 function altLine(id, from) {
   const last = altLast(id); if (last) return altLineText(last, null);
-  const body = getEx(id).eq === "corps", to = loadKeyOf(id);
-  const ok = !body && from && from.id && eqBase(from.eq) !== eqBase(to) && sameMove(from.id, id);
-  return altLineText(null, ok ? startGuess(from.top, from.eq, to) : null, body);
+  return altLineText(null, startFor(id, from), getEx(id).eq === "corps");
+}
+// « Prendre » (fenêtre Remplacer, variantes de la fiche) : le poids de départ à pré-remplir dans la 1re série, modifiable (Vuthy, 10/12).
+// e = la ligne de la séance qu'on remplace ; si son exercice n'a jamais été fait (deux échanges de suite), on part de celui d'origine
+function liveStart(e, id) {
+  if (!e || !id) return null; const src = workTop(e.id) != null || !e.from ? e.id : e.from;
+  return startFor(id, altFrom(src));
 }
 // Récents / Tous : la ligne seulement si elle apprend quelque chose (« ta dernière fois… », « on part à environ… ») ; sinon muscle · matériel
 const altHint = (id, from) => { const t = altLine(id, from); return /^ta dernière fois|on part à/.test(t) ? t : ""; };

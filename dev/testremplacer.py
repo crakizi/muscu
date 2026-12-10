@@ -126,6 +126,41 @@ async def main():
       check("Profil : « 🩹 Mes douleurs › »", "Mes douleurs" in await pg.inner_text("#app"))
       await ev("Store.del(liveWorkout()._id)"); await wait(150)
 
+      # ---------- « Prendre » une variante jamais faite : son poids de départ pré-rempli, modifiable (Vuthy, 10/12) ----------
+      ids = await start("Bras"); k = ids.index("tri_oh_cable") if "tri_oh_cable" in ids else -1
+      await ev(f"rpOpen({k})"); await wait(300)
+      await pg.click(".sheet [data-act=rpTab][data-v=all]"); await wait(250)
+      await pg.fill(".sheet [data-input=rpQ]", "au-dessus de la tête"); await wait(300)
+      row = await ev("(() => { const r = [...document.querySelectorAll('.sheet .rprow')].find(r => /^Extension au-dessus de la tête/.test(r.querySelector('.b').textContent) && /haltère/.test(r.querySelector('.b').textContent)); return r ? [r.querySelector('[data-act=rpTake]').dataset.v, r.querySelector('.xs.mut').textContent] : null; })()")
+      g = float(row[1].split("environ ")[1].replace(" kg", "").replace(",", ".")) if row and "environ " in row[1] else None
+      await pg.click(f".sheet [data-act=rpTake][data-v='{row[0]}']"); await wait(450)
+      e = await ev(f"liveWorkout().ex[{k}]"); rr = await ev(f"repRange(liveWorkout().ex[{k}].id)")
+      check("Prendre une variante jamais faite : le poids de départ est noté sur la ligne de la séance", g is not None and e.get("start") == g and e["id"] != "tri_oh_cable", (g, e))
+      val = await ev(f"document.querySelector('input[data-input=draft][data-i=\"{k}\"][data-k=w]').value")
+      check("… la case kg de la 1re série est pré-remplie avec ce poids", g is not None and val != "" and float(val) == g, val)
+      pill = await ev(f"[...document.querySelectorAll('.sugpill')].map(b => b.textContent).find(t => t.startsWith('Départ')) || ''")
+      check("… la pastille dit « Départ : environ … kg × reps »", g is not None and pill.startswith(f"Départ : environ {str(g).rstrip('0').rstrip('.').replace('.', ',')} kg × {rr[0]}-{rr[1]}"), pill)
+      await pg.evaluate(f"document.querySelector('input[data-input=draft][data-i=\"{k}\"][data-k=w]').scrollIntoView({{ block: 'center' }})"); await wait(200)
+      await shot("13_prendre_poids_depart.png")
+      await pg.click(f"[data-act=dStep][data-i='{k}'][data-k=w][data-v^='-']"); await wait(250)
+      val2 = await ev(f"document.querySelector('input[data-input=draft][data-i=\"{k}\"][data-k=w]').value")
+      check("… il peut le changer (−)", val2 != "" and float(val2) < g, (val, val2))
+      await pg.click(f"[data-act=logSet][data-i='{k}']"); await wait(400)
+      e2 = await ev(f"liveWorkout().ex[{k}]")
+      check("… la série notée garde ce qu'il a vraiment fait", len(e2["sets"]) == 1 and e2["sets"][0]["w"] == float(val2), e2["sets"])
+      check("… une fois une série notée, la pastille ne parle plus du poids de départ", not await ev("[...document.querySelectorAll('.sugpill')].some(b => b.textContent.startsWith('Départ'))"))
+      # un autre mouvement : rien de pré-rempli, la pastille habituelle
+      j = await ev("liveWorkout().ex.findIndex(e => e.id === 'lat_raise_cable')")
+      await ev(f"rpOpen({j})"); await wait(300)
+      other = await ev("(() => { const r = [...document.querySelectorAll('.sheet .rprow')].find(r => r.querySelector('.xs.mut').textContent === 'jamais fait'); return r ? r.querySelector('[data-act=rpTake]').dataset.v : null; })()")
+      if other:
+        await pg.click(f".sheet [data-act=rpTake][data-v='{other}']"); await wait(450)
+        e3 = await ev(f"liveWorkout().ex[{j}]")
+        val3 = await ev(f"document.querySelector('input[data-input=draft][data-i=\"{j}\"][data-k=w]').value")
+        check("Prendre un autre mouvement jamais fait : rien de pré-rempli", "start" not in e3 and val3 == "", (e3, val3))
+      else: check("Prendre un autre mouvement jamais fait : rien de pré-rempli", True, "pas de ligne « jamais fait » dans les suggestions")
+      await ev("Store.del(liveWorkout()._id)"); await wait(150)
+
       # ---------- D. « J'ai mal à… » (4A) : accord, ajout, Annuler ----------
       ids = await start("Pecs/Dos"); check("séance Pecs/Dos commencée", ids and ids[0] == "incline_press_machine", ids)
       check("sans douleur : pas de ligne ⚠", await pg.locator(".rpline").count() == 0)

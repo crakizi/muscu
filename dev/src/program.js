@@ -32,10 +32,12 @@ function refuseSheet(i, ctx = "live") {
 // remplaçant pris depuis « Pas envie » : même règle que les variantes (Vuthy, 29/11) — sans série il prend la place ;
 // avec des séries, elles restent sur l'ancien exercice (terminé) et le remplaçant s'ajoute juste dessous
 function refuseAlts(i) { const w = liveWorkout(), cur = w?.ex[i]?.id; return cur ? replacementsFor(cur, w.ex.map(e => e.id)).slice(0, 4) : []; }
+// poids de départ du remplaçant (même mouvement, autre matériel ; conseil.js) : { start } à poser sur sa ligne, ou {}
+const liveStartOf = (e, id) => { const g = typeof liveStart === "function" ? liveStart(e, id) : null; return g > 0 ? { start: g } : {}; };
 function takeAlt(i, id, ban) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null; const old = w.ex[i].id; if (id === old) return { id, added: false };
-  const added = (w.ex[i].sets || []).length > 0;
-  updW(o => { const from = o.ex[i].from || old, ss = o.ex[i].ss; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; delete o.ex[i].ss; o.ex.splice(i + 1, 0, Object.assign({ id, sets: [], from: old }, ss ? { ss } : {})); } else o.ex[i] = Object.assign({ id, sets: [], from }, ss ? { ss } : {}); }); // « from » : question de fin ; ss : le superset suit
+  const added = (w.ex[i].sets || []).length > 0, st = liveStartOf(w.ex[i], id);
+  updW(o => { const from = o.ex[i].from || old, ss = o.ex[i].ss; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; delete o.ex[i].ss; o.ex.splice(i + 1, 0, Object.assign({ id, sets: [], from: old }, ss ? { ss } : {}, st)); } else o.ex[i] = Object.assign({ id, sets: [], from }, ss ? { ss } : {}, st); }); // « from » : question de fin ; ss : le superset suit
   if (ban) banEx(old); livePlacesChanged(); return { id, added };
 }
 // « Juste le retirer de la séance » : sans série il quitte la séance ; avec des séries il passe terminé (rien n'est effacé)
@@ -544,8 +546,8 @@ function exInstrHTML(exId, i, live) {
 function takeVar(i, key, keep) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null;
   const old = w.ex[i].id, id = ensureVariant(old, key); if (!id || id === old) return { id: old, added: false };
-  const added = (w.ex[i].sets || []).length > 0;
-  updW(o => { const from = o.ex[i].from || old, ss = o.ex[i].ss; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; delete o.ex[i].ss; o.ex.splice(i + 1, 0, Object.assign({ id, sets: [], from: old }, ss ? { ss } : {})); } else { o.ex[i] = Object.assign({ id, sets: [], from }, ss ? { ss } : {}); } }); // « from » : question de fin ; ss : le superset suit
+  const added = (w.ex[i].sets || []).length > 0, st = liveStartOf(w.ex[i], id);
+  updW(o => { const from = o.ex[i].from || old, ss = o.ex[i].ss; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; delete o.ex[i].ss; o.ex.splice(i + 1, 0, Object.assign({ id, sets: [], from: old }, ss ? { ss } : {}, st)); } else { o.ex[i] = Object.assign({ id, sets: [], from }, ss ? { ss } : {}, st); } }); // « from » : question de fin ; ss : le superset suit
   if (keep) { const P = program()[w.name]; const k = P ? P.ex.indexOf(old) : -1;
     if (k >= 0) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; const ex = P.ex.slice(); ex[k] = id; const t = Object.assign({}, P, { ex }); tplCarry(t, old, id); doc.templates[w.name] = t; Store.set("program", doc); } }
   livePlacesChanged();
@@ -604,7 +606,8 @@ function exDraft(w, e, i) {
   const [lo, hi] = repRange(e.id); const mt = mtOf(e.id); const sug = suggestion(e.id, w._id, routineOf(w)); const last = exerciseHistory(e.id, w._id, routineOf(w))[0];
   const ws = workSets(e), lastW = ws.slice(-1)[0], gs = last ? last.sets.filter(z => !z.wu)[ws.length] : null;
   const w0 = mt === "r" || mt === "time" || mt === "dist" ? 0 : mt === "wr" ? "" : 0;
-  const dr = S.draft[i] || (S.draft[i] = { w: lastW?.w ?? sug.w ?? gs?.w ?? w0, r: "", rir: null, wu: false });
+  const st = mt === "wr" && e.start > 0 ? e.start : null; // remplaçant jamais fait : son poids de départ « environ », modifiable (conseil.js, liveStart)
+  const dr = S.draft[i] || (S.draft[i] = { w: lastW?.w ?? sug.w ?? gs?.w ?? st ?? w0, r: "", rir: null, wu: false });
   if (mt === "time") { if (dr.sec === "" || dr.sec == null) dr.sec = lastW?.sec ?? sug.sec ?? gs?.sec ?? 30; return dr; }
   if (mt === "dist") { if (dr.km === "" || dr.km == null) dr.km = lastW?.km ?? gs?.km ?? 1; if (dr.min === "" || dr.min == null) dr.min = r1((lastW?.sec ?? gs?.sec ?? 600) / 60); return dr; }
   // reps toujours pré-remplies : la série précédente, sinon l'objectif du conseil (charge montée → bas de fourchette ; sinon +1 rep vs la dernière fois)
@@ -674,7 +677,7 @@ function exCard(w, e, i) {
   return `<div class="card">${dl}<div class="exhead" data-act="exInfo" data-v="${e.id}" data-i="${i}"><div class="exth">${bodyThumbHTML({ prim: x.prim, sec: x.sec, focus: x.focus })}</div>
       <div class="grow"><h3 style="margin:0">${esc(x.name)}</h3><div class="xs mut">${x.focus.map(m => MUSCLES[m][0]).join(", ")}</div>${note ? `<div class="xs mut exnote">✎ ${esc(note)}</div>` : ""}</div><span class="exmore" title="Détails, variantes, note">⋯</span></div>${typeof riskLineHTML === "function" ? riskLineHTML(e.id, i) : ""}
     ${last ? `<div class="xs mut exlast">Dernière fois (${fmtDay(dateKey(new Date(last.date)))}) : ${lastSets.map((s, k) => `<span class="${k === nW ? "nx" : ""}">${esc(fmtShort(s, mt))}${s.rir != null ? ` @${s.rir}` : ""}</span>`).join(" · ")}</div>` : ""}
-    ${sugPillHTML(sug, e.id)}
+    ${sugPillHTML(sug.kind === "first" && e.start > 0 && !nW ? Object.assign({}, sug, { start: e.start }) : sug, e.id)}
     ${prev.map((s, j) => { const rest = j > 0 ? s.t - prev[j - 1].t : null; const n = prev.slice(0, j + 1).filter(z => !z.wu).length; const ghostSet = !s.wu ? lastSets[n - 1] : null;
       return `<div class="set ${s.wu ? "wu" : ""} ${ed && ed.j === j ? "editing" : ""}" data-act="editSet" data-i="${i}" data-j="${j}" title="Corriger cette série"><span class="mut">${s.wu ? "É" : n}</span>${setTxt(s)}${s.wu ? "" : ghostBadge(ghostCmp(s, ghostSet, mt))}</span><span class="xs">${s.rir != null && !s.wu ? "RIR " + s.rir : ""}${rest ? ` · ${fmtDur(rest)}` : ""}</span><span class="xs mut">›</span></div>`; }).join("")}
     ${ghostSummary(e, last)}

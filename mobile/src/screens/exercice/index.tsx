@@ -28,7 +28,9 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
   const v = useWebVersion();
   const [x, setX] = useState<ExSheet | null | 'absent'>(null); // 'absent' : exercice introuvable (le dire plutôt que tourner sans fin)
   const [direct] = useState(live && p.open === 'refuse');
-  const [refus, setRefus] = useState(direct); // « Remplacer… » (C6) : la fenêtre Remplacer prend la place de la fiche
+  const [refus, setRefus] = useState(direct); // open=refuse (plus utilisé) : la fenêtre Remplacer prend la place de la fiche
+  // « Remplacer… » (C6) depuis la fiche : la fenêtre iOS s'ouvre par-dessus (10/12 : dans la feuille du bas, le clavier de « Chercher » la rendait blanche)
+  const openReplace = () => router.push({ pathname: '/remplacer', params: { i: String(i), fiche: '1' } });
   const [tab, setTab] = useState<Tab>(() => asTab(p.tab));
   // un onglet est chargé la 1re fois qu'on l'ouvre, puis reste chargé (caché) : période de l'Historique gardée, mannequin pas rechargé
   const [seen, setSeen] = useState<Tab[]>(() => [asTab(p.tab)]);
@@ -58,9 +60,9 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
 
       <Tabs tab={tab} onChange={onTab} t={t} />
 
-      {seen.includes('resume') && <View style={hide('resume')}><ResumeView x={x} at={at} i={i} live={live} t={t} dark={dark} show3d={!in3d} onRefus={() => setRefus(true)} /></View>}
+      {seen.includes('resume') && <View style={hide('resume')}><ResumeView x={x} at={at} i={i} live={live} t={t} dark={dark} show3d={!in3d} onRefus={openReplace} /></View>}
       {seen.includes('hist') && <View style={hide('hist')}><HistoriqueView at={at} t={t} dark={dark} /></View>}
-      {seen.includes('instr') && <View style={hide('instr')}><InstructionsView x={x} t={t} dark={dark} d3={d3} show3d={in3d} onD3={setD3} onReplace={live ? () => setRefus(true) : undefined} /></View>}
+      {seen.includes('instr') && <View style={hide('instr')}><InstructionsView x={x} t={t} dark={dark} d3={d3} show3d={in3d} onD3={setD3} onReplace={live ? openReplace : undefined} /></View>}
       {tab === 'classement' && <ClassementView x={x} t={t} />}
     </ScrollView>
   );

@@ -11,7 +11,7 @@ import type { RecKind } from '@/data/measure';
 import { navOnce } from '@/data/once';
 import { type Field, fmtNum, type PadState } from '@/data/pad';
 import { recGap, recLine, recordBefore, recSet, REC_WHY } from '@/data/records-live';
-import { moreLastTime, type Row, variantLine } from '@/data/seance-rows';
+import { moreLastTime, type Row, startLine, variantLine } from '@/data/seance-rows';
 import { kindColor } from '@/screens/seance/numpad';
 import { font, radius, space, type Tokens } from '@/theme';
 
@@ -43,6 +43,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
   const removeRow = (key: string, k: number) => { swipes.current[key]?.close(); setTimeout(() => onRemove(k), 250); };
   const fmt = (s: { w?: number; r?: number; sec?: number; km?: number }) => recSet(s as never, mt);
   const extra = moreLastTime(rows, ex.prev?.sets ?? null, fmt), vline = variantLine(ex.sib, ex.eq, ex.prev?.sets ?? null, fmt);
+  const sline = startLine(ex.start, mt, ex.sets, ex.prev?.sets ?? null); // remplaçant jamais fait : son poids de départ « environ » (10/12)
   const note = ex.note || ex.lastNote || '';
   const openSheet = () => { if (navOnce()) router.push({ pathname: '/exercice', params: { i: String(i) } }); };
   const setRest = () => ActionSheetIOS.showActionSheetWithOptions({ title: `Repos après ${ex.name}`, message: 'Pour cet exercice, à chaque séance', options: [...REST_OPTS.map(restTxt), 'Annuler'], cancelButtonIndex: REST_OPTS.length },
@@ -153,6 +154,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
           </View>
         );
       })}
+      {!!sline && <Text style={[s.grey, { color: t.muted }]}>{sline}</Text>}
       {!!vline && <Text style={[s.grey, { color: t.muted }]}>{vline}</Text>}
       {!!extra && <Text style={[s.grey, { color: t.muted }]}>{extra}</Text>}
       <Pressable onPress={onAdd} style={[s.add, { backgroundColor: t.sunken }]} accessibilityRole="button" accessibilityLabel="Ajouter une série">

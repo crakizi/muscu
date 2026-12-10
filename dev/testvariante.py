@@ -43,7 +43,10 @@ async def main():
       check("variante « sans fiche » créée comme vrai exercice (nom, muscles du parent)", x["name"] == noid["name"] and x["prim"] == p0["prim"] and x.get("parent") == ex0, x.get("name"))
       check("historique propre (vide) pour la nouvelle variante", await J(f"exerciseHistory('{vid}', liveWorkout()._id).length") == 0)
       dw = await J("exDraft(liveWorkout(), liveWorkout().ex[1], 1).w")
-      check("pas de recopie de la charge de l'ancien exercice", dw != 10, dw)
+      # 10/12 (Vuthy, « Oui, pré-remplir ») : jamais la charge de l'ancien recopiée telle quelle ; la case est vide, ou c'est le poids
+      # de départ « environ » calculé pour le même mouvement avec un autre matériel (haltères 10 kg → poulie par main : 8 kg)
+      st = await J("liveWorkout().ex[1].start || null")
+      check("pas de recopie de la charge de l'ancien exercice (case vide, ou le poids de départ calculé)", dw == (st if st else "") and dw != 10, (dw, st))
       check("le mannequin de la variante = celui de l'exercice d'origine", await J(f"animFor('{vid}') === animFor('{ex0}')"))
       # 3) même variante reprise : pas de doublon
       n1 = await J("Object.keys(customEx()).length")

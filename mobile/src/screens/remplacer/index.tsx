@@ -22,7 +22,8 @@ const TABS: [Tab, string][] = [['sug', 'Suggestions'], ['recent', 'Récents'], [
 type Extra = Record<string, { line: string; risk: string | null }>;
 
 // onCancel : « Annuler » quand la fenêtre a pris la place de la fiche (retour à la fiche) ; sinon Annuler ferme.
-export function ReplaceSheet({ i, onCancel }: { i: number; onCancel?: () => void }) {
+// pop : fenêtres à fermer quand on a fini (2 = ouverte par-dessus la fiche : la fiche se ferme aussi ; « Annuler » revient à la fiche).
+export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: () => void; pop?: number }) {
   const t = useTokens('muscu');
   const [v, setV] = useState<Replace | null>(null);
   const [pick, setPick] = useState<{ items: PickItem[]; stats: Stats } | null>(null);
@@ -36,6 +37,7 @@ export function ReplaceSheet({ i, onCancel }: { i: number; onCancel?: () => void
   useEffect(() => { if (!undo) return; const id = setTimeout(() => setUndo(null), 6000); return () => clearTimeout(id); }, [undo]); // « Annuler » visible 6 s, puis la barre s’efface (elle cachait une ligne de la liste)
   const [extra, setExtra] = useState<Extra>({});
   const [busy, setBusy] = useState(false);
+  const done = () => { if (pop > 1 && router.canDismiss()) router.dismiss(pop); else router.back(); };
   const load = useCallback(() => call<Replace | null>('replace', i).then(setV).catch(() => {}), [i]);
   useEffect(() => { load(); call<{ items: PickItem[]; stats: Stats }>('exPick').then(setPick).catch(() => setPick({ items: [], stats: {} })); }, [load]);
 
@@ -56,7 +58,7 @@ export function ReplaceSheet({ i, onCancel }: { i: number; onCancel?: () => void
   const take = (a: { id: string; name: string }) => {
     const go = async () => {
       setBusy(true);
-      try { await call('replaceTake', i, a.id); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); router.back(); }
+      try { await call('replaceTake', i, a.id); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); done(); }
       catch (e) { setBusy(false); Alert.alert('Ça n’a pas marché', e instanceof Error ? e.message : String(e)); }
     };
     if (!v.sets) { go(); return; }
@@ -71,7 +73,7 @@ export function ReplaceSheet({ i, onCancel }: { i: number; onCancel?: () => void
   const onZone = (zone: string) => { if (v.agreed) addPain(zone); else setAsk(zone); };
   const agree = async () => { const z = ask; await call('painAgree').catch(() => {}); if (z) addPain(z); };
   const cancelPain = async () => { const z = undo; setUndo(null); if (z) { await call('painRemove', z).catch(() => {}); setExtra({}); load(); } };
-  const pains = (add?: boolean) => { router.back(); setTimeout(() => { showWebTab('profile'); call('painsPage', !!add).catch(() => {}); }, 350); };
+  const pains = (add?: boolean) => { done(); setTimeout(() => { showWebTab('profile'); call('painsPage', !!add).catch(() => {}); }, 350); };
 
   const zoneName = (z: string) => v.hurt.find(h => h.zone === z)?.pill || z;
   const have = new Set(v.pains.map(p => p.zone));

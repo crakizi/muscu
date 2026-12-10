@@ -226,7 +226,7 @@ function Live({ t }: { t: Tokens }) {
   const stepOf = (e: LiveEx) => stepFor(e.eq, vm!.inc, vm!.plateMin);
   const rowsOf = (i: number, pend?: Pend[]) => { const e = exOf(i), mt = e.mt ?? 'wr';
     return buildRows({ sets: e.sets, pend: pend ?? e.pend, prev: e.prev?.sets ?? null, planK: e.planK, planN: e.planN, sug: mt === 'wr' ? e.sug : null,
-      rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw }); };
+      rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw, start: e.start }); };
   const keep = (i: number, sets: SetRow[], pend: Pend[]) => setOptim(o => ({ ...o, [i]: { sets, pend, at: Date.now() } }));
   const C = vm?.caps ?? {}; // ce que sait faire l'app web en ligne (pas de bouton qui ne ferait rien)
 
