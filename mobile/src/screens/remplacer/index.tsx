@@ -20,6 +20,10 @@ import { font, radius, space, type Tokens, useTokens } from '@/theme';
 type Tab = 'sug' | 'recent' | 'all';
 const TABS: [Tab, string][] = [['sug', 'Suggestions'], ['recent', 'Récents'], ['all', 'Tous']];
 type Extra = Record<string, { line: string; risk: string | null }>;
+// « Tout afficher » (option B choisie par Vuthy le 10/12, idée d'Alpha Progression « 64 similaires · Tout afficher ») : sous les onglets, la
+// ligne « 2 dans ta salle · Tout afficher › » ; un toucher ajoute dessous les exercices proches hors de sa salle (« pas dans ta salle »),
+// classés avec les mêmes règles ; « Ta salle seulement › » revient. Le choix est gardé d'un remplacement à l'autre tant que l'app reste ouverte.
+let showAll = false;
 
 // onCancel : « Annuler » quand la fenêtre a pris la place de la fiche (retour à la fiche) ; sinon Annuler ferme.
 // pop : fenêtres à fermer quand on a fini (2 = ouverte par-dessus la fiche : la fiche se ferme aussi ; « Annuler » revient à la fiche).
@@ -37,8 +41,9 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
   useEffect(() => { if (!undo) return; const id = setTimeout(() => setUndo(null), 6000); return () => clearTimeout(id); }, [undo]); // « Annuler » visible 6 s, puis la barre s’efface (elle cachait une ligne de la liste)
   const [extra, setExtra] = useState<Extra>({});
   const [busy, setBusy] = useState(false);
+  const [all, setAll] = useState(showAll);
   const done = () => { if (pop > 1 && router.canDismiss()) router.dismiss(pop); else router.back(); };
-  const load = useCallback(() => call<Replace | null>('replace', i).then(setV).catch(() => {}), [i]);
+  const load = useCallback(() => call<Replace | null>('replace', i, all).then(setV).catch(() => {}), [i, all]);
   useEffect(() => { load(); call<{ items: PickItem[]; stats: Stats }>('exPick').then(setPick).catch(() => setPick({ items: [], stats: {} })); }, [load]);
 
   const dq = useDeferredValue(q);
@@ -77,15 +82,18 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
 
   const zoneName = (z: string) => v.hurt.find(h => h.zone === z)?.pill || z;
   const have = new Set(v.pains.map(p => p.zone));
+  const toggleAll = () => { Haptics.selectionAsync(); showAll = !all; setAll(!all); };
   const rowsSug: { k: string; a: Alt; dim?: boolean; head?: string }[] = [
     ...v.sug.map(a => ({ k: 's' + a.id, a })),
+    ...(all ? v.out || [] : []).map(a => ({ k: 'o' + a.id, a })),
     ...v.risky.map((a, n) => ({ k: 'r' + a.id, a, dim: true, head: n === 0 ? '⚠ ' + v.riskTitle.toUpperCase() : undefined })),
   ];
   const rowsList = searching || tab !== 'sug'
     ? list.map(x => ({ k: 'l' + x.id, a: { id: x.id, name: x.name, img: x.img, line: extra[x.id]?.line || [MUSCLE_GROUP[x.prim[0]] || '', EQ_PILLS.find(p => p.key === eqOf(x))?.label || ''].filter(Boolean).join(' · '), why: null, risk: extra[x.id]?.risk || null } as Alt }))
     : rowsSug;
   const empty = searching ? 'Aucun exercice. Enlève un filtre ou change la recherche.' : tab === 'recent' ? 'Pas encore d’exercice récent.'
-    : `Aucun autre exercice de ta salle pour ces muscles${v.risky.length ? ' qui ménage ta douleur' : ''}. Cherche dans « Tous ».`;
+    : v.gym == null ? `Aucun autre exercice de ta salle pour ces muscles${v.risky.length ? ' qui ménage ta douleur' : ''}. Cherche dans « Tous ».`
+    : all ? 'Aucun exercice proche. Cherche dans « Tous ».' : `Aucun autre exercice de ta salle pour ces muscles${v.risky.length ? ' qui ménage ta douleur' : ''}. Touche « Tout afficher ».`;
 
   const header = (
     <View style={{ gap: space[2] }}>
@@ -153,6 +161,14 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
           </Picker>
         </Host>
       )}
+      {!searching && tab === 'sug' && v.gym != null && (
+        <View style={s.gym}>
+          <Text style={[s.small, { color: t.muted, flex: 1 }]}>{all ? 'Tous les exercices proches' : v.gym ? `${v.gym} dans ta salle` : 'Aucun dans ta salle'}</Text>
+          <Pressable onPress={toggleAll} hitSlop={12} accessibilityRole="button" accessibilityState={{ selected: all }}>
+            <Text style={[s.small, s.b, { color: t.text }]}>{all ? 'Ta salle seulement ›' : 'Tout afficher ›'}</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 
@@ -204,6 +220,7 @@ const s = StyleSheet.create({
   hurt: { borderRadius: radius.md, borderWidth: 1, paddingHorizontal: space[3], paddingVertical: space[2], gap: space[2] },
   hurtClosed: { borderStyle: 'dashed' },
   hurtHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  gym: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[1], paddingTop: space[1] },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   pill: { borderRadius: radius.pill, paddingHorizontal: space[3], paddingVertical: 7 },
   askBox: { borderRadius: radius.md, padding: space[3], gap: space[1] },

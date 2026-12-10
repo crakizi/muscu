@@ -6,6 +6,7 @@
 
 // ---------- C6 · la fenêtre « Remplacer » ----------
 // S.rp = { i, tab: "sug" | "recent" | "all", q, eq, mus, hurt (ligne « J'ai mal à… » ouverte), ask (zone en attente d'accord), undo (douleur ajoutée) }
+// S.rpAll = « Tout afficher » touché (aussi les exercices proches hors de sa salle) : gardé d'un remplacement à l'autre tant que l'app reste ouverte
 function rpOpen(i) { S.rp = { i, tab: "sug", q: "", eq: "", mus: "", hurt: false, ask: null, undo: null }; openSheet(rpSheet); }
 const rpThumb = (img, x) => img ? `<div class="exvt"><img src="${exThumb(img)}" loading="lazy" alt="" onerror="this.remove()"></div>`
   : `<div class="exvt">${x ? bodyThumbHTML({ prim: x.prim, sec: x.sec, focus: x.focus }) : ""}</div>`;
@@ -30,7 +31,10 @@ function rpSearchRows(v) {
 function rpListHTML(v) {
   const searching = !!((S.rp.q || "").trim() || S.rp.eq || S.rp.mus);
   if (!searching && S.rp.tab === "sug") {
-    const rows = v.sug.map(r => rpRow(r)).join("") || `<p class="sm mut c" style="margin:16px 8px">Aucun autre exercice de ta salle pour ces muscles${v.risky.length ? " qui ménage ta douleur" : ""}. Cherche dans « Tous ».</p>`;
+    // option B (Vuthy, 10/12) : sa salle d'abord ; « Tout afficher › » ajoute dessous les exercices proches hors de sa salle (« pas dans ta salle »)
+    const all = !!v.all, bar = `<div class="rpgym xs"><span class="mut">${all ? "Tous les exercices proches" : v.gym ? v.gym + " dans ta salle" : "Aucun dans ta salle"}</span><button class="linkbtn" data-act="rpAll" aria-pressed="${all}">${all ? "Ta salle seulement ›" : "Tout afficher ›"}</button></div>`;
+    const none = all ? "Aucun exercice proche. Cherche dans « Tous »." : `Aucun autre exercice de ta salle pour ces muscles${v.risky.length ? " qui ménage ta douleur" : ""}. Touche « Tout afficher ».`;
+    const rows = bar + (v.sug.concat(v.out || []).map(r => rpRow(r)).join("") || `<p class="sm mut c" style="margin:16px 8px">${none}</p>`);
     const risky = v.risky.length ? `<div class="rprisk"><div class="xs b rpwarn">⚠ ${esc(v.riskTitle.toUpperCase())}</div>${v.risky.map(r => rpRow(r, { dim: true })).join("")}</div>` : "";
     return rows + risky;
   }
@@ -38,7 +42,7 @@ function rpListHTML(v) {
   return rows.map(r => rpRow(r)).join("") || `<p class="sm mut c" style="margin:16px 8px">${S.rp.tab === "recent" && !searching ? "Pas encore d'exercice récent." : "Aucun exercice. Enlève un filtre ou change la recherche."}</p>`;
 }
 function rpSheet() {
-  const v = replaceView(S.rp.i); if (!v) { setTimeout(closeSheet, 0); return ""; } const x = getEx(v.id);
+  const v = replaceView(S.rp.i, !!S.rpAll); if (!v) { setTimeout(closeSheet, 0); return ""; } const x = getEx(v.id);
   const head = `<div class="row rphead">${rpThumb(v.img, x)}<div class="grow"><div class="xs mut">Remplacer</div><div class="b">${esc(v.name)}</div></div><button class="ghost small" data-act="closeSheet">Annuler</button></div>`;
   const ctl = `<div class="row rpctl"><input placeholder="🔍 Chercher" value="${esc(S.rp.q)}" data-input="rpQ" autocomplete="off" aria-label="Chercher un exercice">
     <select data-input="rpEq" aria-label="Matériel"><option value="">Matériel</option>${EX_EQ_PILLS.filter(p => p[0] !== "autre").map(([k, l]) => `<option value="${k}" ${S.rp.eq === k ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -135,6 +139,7 @@ function painFollowHTML() { if (typeof painFollowUp !== "function") return ""; c
 Object.assign(ACT, {
   rpOpen: el => rpOpen(+el.dataset.i),
   rpTab: el => { S.rp.tab = el.dataset.v; renderSheet(); },
+  rpAll: () => { S.rpAll = !S.rpAll; renderSheet(); }, // l'app s'en souvient tant qu'elle reste ouverte (pas enregistré)
   rpHurt: () => { S.rp.hurt = !S.rp.hurt; renderSheet(); },
   rpPain: el => { const z = el.dataset.v; if (!painsAgreed()) { S.rp.ask = z; renderSheet(); return; } rpAddPain(z); },
   rpAgree: el => { painAgree(); rpAddPain(el.dataset.v); },
@@ -159,7 +164,7 @@ Object.assign(ACT, {
   pnLater: el => { painAskLater(el.dataset.v); render(); },
 });
 document.addEventListener("input", ev => { const el = ev.target, k = el && el.dataset && el.dataset.input; if (!k) return;
-  if (k === "rpQ" && S.rp) { S.rp.q = el.value; const v = replaceView(S.rp.i), box = $("#rpList"); if (v && box) box.innerHTML = rpListHTML(v); }
+  if (k === "rpQ" && S.rp) { S.rp.q = el.value; const v = replaceView(S.rp.i, !!S.rpAll), box = $("#rpList"); if (v && box) box.innerHTML = rpListHTML(v); }
   else if (k === "pnTxt" && S.pn) S.pn.txt = el.value; });
 document.addEventListener("change", ev => { const el = ev.target, k = el && el.dataset && el.dataset.input; if (!k || !S.rp) return;
   if (k === "rpEq") { S.rp.eq = el.value; renderSheet(); } else if (k === "rpMus") { S.rp.mus = el.value; renderSheet(); } });

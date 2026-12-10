@@ -12,9 +12,10 @@ function exSimilarity(a, b) {
   if ((ALTERNATIVES[a] || []).includes(b)) s += 3;
   return s;
 }
-function replacementsFor(exId, exclude = []) {
+// out = true : les exercices proches qui ne sont PAS dans sa salle (fenêtre Remplacer › « Tout afficher », Vuthy 10/12)
+function replacementsFor(exId, exclude = [], out = false) {
   const ok = gymExIds(), ban = banned(), ex = new Set([exId, ...exclude]);
-  return allEx().filter(x => !ex.has(x.id) && !ban.has(x.id) && ok.has(x.id)).map(x => ({ id: x.id, s: exSimilarity(exId, x.id) })).filter(x => x.s >= 1).sort((p, q) => q.s - p.s).map(x => x.id);
+  return allEx().filter(x => !ex.has(x.id) && !ban.has(x.id) && ok.has(x.id) !== out).map(x => ({ id: x.id, s: exSimilarity(exId, x.id) })).filter(x => x.s >= 1).sort((p, q) => q.s - p.s).map(x => x.id);
 }
 // ---------- « Je ne veux pas faire cet exo » ----------
 function refuseSheet(i, ctx = "live") {

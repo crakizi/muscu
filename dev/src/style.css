@@ -270,6 +270,7 @@ button.extag{background:var(--acc2);color:var(--on-action-soft,var(--acc));borde
 .rphurt.open{background:color-mix(in srgb,var(--fn-warn-fill) 14%,var(--card));border-style:solid}.rphurt .chips{margin-top:6px}
 .rpask{background:var(--chip);border-radius:12px;padding:10px 12px;margin:6px 0}
 .rptabs{margin:8px 0 4px}
+.rpgym{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 6px 0}.rpgym .linkbtn{font-weight:700;padding:10px 0 10px 12px}
 .rprow{gap:10px;align-items:center}.rprow .rptake{flex:none;font-weight:700;color:var(--acc)}
 .rpbadge{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--acc);font-size:12px;font-weight:700}
 .rpwarn{color:var(--fn-warn)}.rprisk{margin-top:12px}.rprisk>.rpwarn{margin:6px 0 2px;letter-spacing:.02em}

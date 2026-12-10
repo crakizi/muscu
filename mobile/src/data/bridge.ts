@@ -58,7 +58,10 @@ export type ProgInfo = { id: string; name: string; days: number; week: number | 
 // Remplacer (C6, 09/12) : une ligne (why : raison du conseil, « » = conseillé sans raison, null = pas conseillé ; risk : « ton épaule »)
 export type Alt = { id: string; name: string; img: string | null; line: string; why: string | null; risk: string | null };
 export type Replace = { i: number; id: string; name: string; img: string | null; sets: number; agreed: boolean; old?: boolean; inW?: string[];
-  pains: { zone: string; one: string; ton: string; level: number }[]; hurt: { zone: string; pill: string }[]; sug: Alt[]; risky: Alt[]; riskTitle: string };
+  pains: { zone: string; one: string; ton: string; level: number }[]; hurt: { zone: string; pill: string }[]; sug: Alt[]; risky: Alt[]; riskTitle: string;
+  // « Tout afficher » (option B, Vuthy 10/12) : gym = nombre d'exercices de sa salle affichés ; out = les exercices proches hors de sa salle
+  // (seulement si demandés) ; absents avec une app web publiée plus ancienne : la ligne « N dans ta salle · Tout afficher › » ne s'affiche pas
+  gym?: number; all?: boolean; out?: Alt[] };
 export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean }; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
     durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; rirToday?: boolean; light?: boolean } };
@@ -376,8 +379,9 @@ export const INJECT = `(function(){
       takeAlt: function(i, id, ban){ return takeAlt(i, id, !!ban); },
       // Remplacer (C6, 09/12) : classement « conseillé » avec sa raison, section ⚠, « J'ai mal à… » (conseil.js, douleurs.js) ;
       // avec une app web publiée plus ancienne : l'ancien classement (« Pas envie »), sans raison ni douleur
-      replace: function(i){ var v = typeof replaceView === 'function' ? replaceView(i) : null, w = liveWorkout();
-        if (v) { v.img = thumb(v.id); v.inW = w.ex.map(function(e){ return e.id; }); v.sug.concat(v.risky).forEach(function(r){ r.img = thumb(r.id); }); return v; }
+      // all (10/12, option B « Tout afficher ») : aussi les exercices proches hors de sa salle (v.out, « pas dans ta salle »)
+      replace: function(i, all){ var v = typeof replaceView === 'function' ? replaceView(i, !!all) : null, w = liveWorkout();
+        if (v) { v.img = thumb(v.id); v.inW = w.ex.map(function(e){ return e.id; }); v.sug.concat(v.risky, v.out || []).forEach(function(r){ r.img = thumb(r.id); }); return v; }
         if (!w || !w.ex[i]) return null; var x = getEx(w.ex[i].id);
         return { i: i, id: w.ex[i].id, name: x.name, img: thumb(w.ex[i].id), sets: (w.ex[i].sets || []).length, agreed: false, pains: [], hurt: [], old: true,
           inW: w.ex.map(function(e){ return e.id; }), sug: refuseAlts(i).map(function(id, k){ return { id: id, name: getEx(id).name, img: thumb(id), line: '', why: k === 0 ? '' : null, risk: null }; }), risky: [], riskTitle: '' }; },

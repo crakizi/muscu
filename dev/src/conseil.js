@@ -127,21 +127,27 @@ function realExId(id) {
   const root = /^v_/.test(id) ? Object.keys(EX_DB).find(r => id.startsWith("v_" + r + "_")) : null; return root ? ensureVariant(root, id) : null;
 }
 // candidats classés pour remplacer l'exercice id (hors ceux de la liste exclude) : { list, risky, best }
-function rankFor(id, exclude) {
-  const stats = exUseStats(), P = pains(), lvl = userLevel();
-  const cands = replacementsFor(id, exclude || []).map(k => { const x = getEx(k), f = typeof exFicheOf === "function" ? exFicheOf(k) : null;
+// out = true : ceux qui ne sont pas dans sa salle (les 60 plus proches, bien assez pour en montrer 8)
+function rankFor(id, exclude, out) {
+  const stats = exUseStats(), P = pains(), lvl = userLevel(), ids = replacementsFor(id, exclude || [], !!out);
+  const cands = (out ? ids.slice(0, 60) : ids).map(k => { const x = getEx(k), f = typeof exFicheOf === "function" ? exFicheOf(k) : null;
     return { id: k, sim: exSimilarity(id, k), art: artOf(k), guided: !!GUIDED_EQ[eqKeyOf(k)], done: !!stats[k], niv: +x.niv || 1, pop: x.popNiv ?? (f && f.popNiv) ?? 1 }; });
   return rankAlts(cands, { pains: P, level: lvl, from: { art: artOf(id) } });
 }
 // i = place dans la séance en cours → tout ce que la fenêtre affiche (sauf Récents / Tous, cherchés à part)
-function replaceView(i) {
+// all (« Tout afficher », option B choisie par Vuthy le 10/12 ; idée d'Alpha Progression, « 64 similaires · Tout afficher ») : en plus,
+// out = jusqu'à 8 exercices proches hors de sa salle, classés avec les mêmes règles, marqués « pas dans ta salle » ; seulement ceux qui
+// ménagent ses douleurs (pas de 2e section ⚠). « conseillé » reste au meilleur de sa salle ; si sa salle n'a rien, au meilleur de ceux-là.
+function replaceView(i, all) {
   const w = liveWorkout(), e = w && w.ex[i]; if (!e) return null; const cur = e.id, x = getEx(cur), P = pains();
-  const from = altFrom(cur), r = rankFor(cur, w.ex.map(q => q.id));
+  const inW = w.ex.map(q => q.id), from = altFrom(cur), r = rankFor(cur, inW), o = all ? rankFor(cur, inW, true) : null, bestOut = o && !r.best ? o.best : null;
   const row = c => ({ id: c.id, name: getEx(c.id).name, img: exImgOf(c.id), line: altLine(c.id, from), why: c === r.best ? (c.why || "") : null, risk: c.risk[0] || null });
+  const rowOut = c => ({ id: c.id, name: getEx(c.id).name, img: exImgOf(c.id), line: [altLine(c.id, from), "pas dans ta salle"].filter(Boolean).join(" · "), why: c === bestOut ? (c.why || "") : null, risk: null, out: true });
   const zones = [...new Set(r.risky.flatMap(c => c.risk))];
   return { i, id: cur, name: x.name, img: exImgOf(cur), sets: (e.sets || []).length, agreed: painsAgreed(),
     pains: P.filter(p => p.zone !== "autre").map(p => ({ zone: p.zone, one: painZone(p.zone).one, ton: painZone(p.zone).ton, level: p.level })),
     hurt: artZones(artOf(cur)).map(z => ({ zone: z, pill: painCap(painZone(z).one) })),
+    gym: Math.min(r.list.length, 8) + r.risky.length, all: !!all, out: o ? o.list.slice(0, 8).map(rowOut) : [],
     sug: r.list.slice(0, 8).map(row), risky: r.risky.map(row), riskTitle: zones.length ? "Peuvent charger " + zones.map(z => painZone(z).ton).join(" et ") : "" };
 }
 // Récents / Tous : risque de chaque exercice listé (seulement s'il y a des douleurs) → { id: zone }
