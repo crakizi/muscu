@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 10/12/2026 (midi) — Coordination : cahier des charges « Conseil de charge » (aucun code)
+- **Demande de Vuthy** : un conseil de charge « personnalisé », qui ne propose pas des poids « n'importe comment », et le RIR « caché de base, donc dans le clavier aussi ».
+- **Décisions prises une par une avec lui** (10/12) : RIR caché de base ; page Profil › Réglages muscu › « Conseil de charge » (2 interrupteurs + « Avancé » replié) ; les séries suivantes suivent la série du jour (la charge seulement) ; une règle générale (monter par paliers avec un plafond de + 10 %, baisser quand aucune série n'atteint le bas de la fourchette, reprise après une pause en 4 paliers) ; stagnation proposée et non imposée ; une règle propre à certains programmes viendra plus tard.
+- **Documents** (branche `claude/conseil-de-charge`) : `docs/superpowers/specs/2026-12-10-conseil-de-charge-design.md` (cahier des charges, exemples chiffrés au § 11) et `docs/superpowers/plans/2026-12-10-prompt-conseil-de-charge.md` (prompt pour la session Muscu, 4 lots).
+- **Rien n'est codé, rien n'est publié.**
+
 ## 09/12/2026 (nuit, 2e) — Publication : catalogue de fiches complètes, « Ajouter un exercice » B1 et fiche Instructions B (Muscu)
 - **Accord de Vuthy** : « Publie », après le rapport et les captures (liste, feuille Filtres, fiche clair / sombre).
 - **`main` avant publication** : `7e93280` (pour revenir en arrière). Branche `claude/catalogue-exercices` (`b0ed08c`) fusionnée en avance rapide, sans conflit. Publication : `04d4c07`, version `1796850693`, vérifiée en ligne.
