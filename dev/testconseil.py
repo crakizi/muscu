@@ -74,7 +74,13 @@ out.alt2 = [altLine('pdm', altFrom('pd')), altLine('pd1', altFrom('pd')), altLin
 // « Prendre » : le poids de départ posé sur la ligne de la séance (même mouvement, autre matériel ; sinon rien)
 out.start = [startFor('dbp', altFrom('bp')), startFor('fly', altFrom('bp')), startFor('close', altFrom('bp')), startFor('pu', altFrom('bp')), startFor('dbp', null)];
 out.live = [liveStart({ id: 'bp' }, 'dbp'), liveStart({ id: 'bp' }, 'fly'), liveStart({ id: 'mach', from: 'bp' }, 'dbp'), liveStart({ id: 'mach' }, 'dbp'), liveStart(null, 'dbp'), liveStart({ id: 'bp' }, null)];
-HIST.dbp = [{ sets: [{ w: 30, r: 8 }, { w: 30, r: 8 }] }]; out.done = altLine('dbp', altFrom('bp')); out.liveDone = liveStart({ id: 'bp' }, 'dbp');
+// variante jamais faite déjà dans la séance (sans « Prendre ») : à partir de la variante du même mouvement faite le plus récemment
+const WK = [{ ex: [{ id: 'pd', sets: [{ w: 60, r: 10 }] }, { id: 'mach', sets: [] }] }, { ex: [{ id: 'bp', sets: [{ w: 80, r: 8 }] }, { id: 'root', sets: [{ w: 30, r: 10 }] }] }];
+const workouts = () => WK;
+out.sea = [seanceStart('dbp'), seanceStart('close'), seanceStart('pdm'), seanceStart('pu'), seanceStart('v_root_halteres'), seanceStart('fly'), seanceStart(null)];
+out.lineSt = [lineStart({ id: 'dbp' }), lineStart({ id: 'dbp', start: 22 }), lineStart({ id: 'dbp', from: 'fly' }), lineStart(null)];
+WK.unshift({ ex: [{ id: 'close', sets: [{ w: 60, r: 8 }] }] }); HIST.close = [{ sets: [{ w: 60, r: 8 }] }]; out.sea2 = seanceStart('dbp'); WK.shift(); delete HIST.close;
+HIST.dbp = [{ sets: [{ w: 30, r: 8 }, { w: 30, r: 8 }] }]; out.done = altLine('dbp', altFrom('bp')); out.liveDone = liveStart({ id: 'bp' }, 'dbp'); out.seaDone = [seanceStart('dbp'), lineStart({ id: 'dbp' })];
 HIST.bp = [{ sets: [{ w: 100, r: 2 }, { w: 105, r: 1 }] }]; out.record = [altFrom('bp').top, altLine('mach', altFrom('bp'))];
 console.log(JSON.stringify(out));
 """
@@ -105,6 +111,11 @@ check("« Prendre » : poids de départ seulement pour le même mouvement avec u
 check("« Prendre » : part de l'exercice remplacé (28), ou de celui d'origine s'il n'a jamais été fait (deux échanges de suite) ; sinon rien",
       o["live"] == [28, None, 28, None, None, None], o["live"])
 check("« Prendre » : déjà fait une fois → plus de poids de départ", o["liveDone"] is None, o["liveDone"])
+check("variante jamais faite déjà dans la séance : mêmes règles, à partir de la variante du même mouvement (barre 80 → haltères 28)",
+      o["sea"] == [28, None, None, None, 12, None, None], o["sea"])
+check("… la variante faite le plus récemment sert de départ (barre prise serrée 60 → haltères 20)", o["sea2"] == 20, o["sea2"])
+check("ligne de la séance : poids noté par « Prendre » d'abord ; un échange sans chiffre reste sans chiffre", o["lineSt"] == [28, 22, None, None], o["lineSt"])
+check("… déjà fait une fois → plus de poids de départ", o["seaDone"] == [None, None], o["seaDone"])
 check("poids de départ : poulie 40 (60 %, −20 %), poulie par main 25 (40 %, −20 %), machine → barre 80, poulie → machine rien, poulie → haltères 12 (la moitié au plus), poulie par main → haltères 8, → machine rien, haltères → machine 60",
       o["guess2"] == [40, 25, 80, None, 12, 8, None, 60], o["guess2"])
 check("ligne grise : « environ » devant le poids", o["line"] == ["ta dernière fois : 2 × 36 kg × 8", "ta dernière fois : 36 kg × 8", "jamais fait · on part à environ 67,5 kg", "poids du corps", "jamais fait"], o["line"])

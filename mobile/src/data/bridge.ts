@@ -26,7 +26,7 @@ export type LiveEx = {
   hidden?: boolean; // retiré par « Modifier » avec des séries : plus affiché, séries enregistrées à « Terminer » (livraison 4)
   last: { date: number; sets: SetRow[] } | null; sug: { text: string; w: number | null; up?: boolean } & Sug;
   rr: [number, number]; draft: { w: number | string; r: number | string }; rest: number; img?: string | null;
-  start?: number | null; // remplaçant jamais fait pris par « Prendre » : poids de départ « environ », proposé en gris dans la 1re série (10/12)
+  start?: number | null; // exercice jamais fait (pris par « Prendre », ou variante du programme) : poids de départ « environ », proposé en gris (10/12)
   prior: Prior | null; wuStats?: boolean; // record : maxima des séances d'avant (recordPrior ; null = 1re fois) et réglage « Échauffement dans les stats »
   dayOther?: MSet[]; // record : séries du même exercice dans les autres cartes de cette séance (comptées dans les maxima, pas dans « 1re fois »)
   mt: Mt; bw: number; // type de mesure (livraison 3b) et poids du corps (pour comparer lesté / assisté)
@@ -325,7 +325,8 @@ export const INJECT = `(function(){
         // pré-remplissage (comme exDraft) : la série d'avant de cette séance, sinon le conseil de charge, sinon la même série la dernière fois
         var ws = work(e), lastW = ws[ws.length - 1], gs = last ? last.sets[ws.length] : null;
         // remplaçant jamais fait (« Prendre ») : son poids de départ « environ », modifiable, et la pastille « Départ : environ … » tant qu'aucune série n'est notée
-        var st0 = mt === 'wr' && e.start > 0 ? e.start : null;
+        // poids de départ « environ » : noté par « Prendre », ou variante jamais faite du programme (lineStart, conseil.js, 10/12) ; app web plus ancienne : celui de la ligne
+        var st0 = mt === 'wr' ? (typeof lineStart === 'function' ? lineStart(e) : e.start) : null; if (!(st0 > 0)) st0 = null;
         if (st0 != null && sug.kind === 'first' && !ws.length) sug = Object.assign({}, sug, { start: st0 });
         var dw = lastW ? lastW.w : (sug.w != null ? sug.w : (gs ? gs.w : (st0 != null ? st0 : '')));
         var drr = lastW ? lastW.r : (sug.up ? rr[0] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);

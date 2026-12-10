@@ -105,6 +105,19 @@ function liveStart(e, id) {
   return startFor(id, altFrom(src));
 }
 // Récents / Tous : la ligne seulement si elle apprend quelque chose (« ta dernière fois… », « on part à environ… ») ; sinon muscle · matériel
+// variante jamais faite déjà dans la séance (programme, « Ajouter un exercice » ; pas « Prendre ») : mêmes règles, à partir de la variante
+// du même mouvement faite le plus récemment (Vuthy, 10/12 : « Oui, mêmes règles »)
+function seanceStart(id) {
+  if (!id || altLast(id)) return null; const seen = new Set(); let src = null;
+  for (const w of typeof workouts === "function" ? workouts() : []) {
+    for (const e of w.ex || []) { if (seen.has(e.id) || !(e.sets || []).length) continue; seen.add(e.id); if (sameMove(e.id, id)) { src = e.id; break; } }
+    if (src) break;
+  }
+  return src ? startFor(id, altFrom(src)) : null;
+}
+// poids de départ d'une ligne de la séance : celui noté par « Prendre » ; une ligne venue d'un échange sans chiffre reste sans chiffre
+// (l'autre mouvement, ou d'une machine vers plus lourd : « jamais fait », on laisse trouver la charge)
+const lineStart = e => (!e ? null : e.start > 0 ? e.start : e.from ? null : seanceStart(e.id));
 const altHint = (id, from) => { const t = altLine(id, from); return /^ta dernière fois|on part à/.test(t) ? t : ""; };
 // zones que l'exercice charge (pastilles de « J'ai mal à… », la plus chargée d'abord)
 const artZones = art => Object.keys(art).sort((a, b) => art[b] - art[a]);

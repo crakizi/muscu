@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  addRow, afterLog, buildRows, canLog, convFactor, defaultKinds, kindOf, type LSet, liveTotals, missing, moreLastTime, pendingOf,
+  addRow, afterLog, buildRows, canLog, defaultKinds, kindOf, type LSet, liveTotals, missing, moreLastTime, pendingOf,
   removePending, type RowsIn, setKindPending, startLine, stepFor, typePending, variantLine,
 } from './seance-rows.ts';
 
@@ -109,15 +109,19 @@ test('série retirée au milieu : les suivantes remontent et se recomparent', ()
   assert.deepEqual(prevOf(rows), ['80 × 8', '85 × 8']);
 });
 
-test('autre variante (barre → haltères) : « — », charge proposée convertie et ligne « 1re fois en haltères »', () => {
+test('autre variante (barre → haltères) : « — », poids de départ du moteur (règles du 10/12) et ligne « 1re fois en haltères »', () => {
   const sib = { name: 'Développé couché barre', eq: 'barre', date: 1, sets: [W(40, 10), S(85, 8), S(85, 8), S(85, 7)] };
-  const rows = buildRows(base({ prev: null, sib, eq: 'halteres', step: 2, planN: 3 }));
+  // le moteur donne le poids de départ (85 × 40 % − 10 % → 30) : proposé en gris ; l'ancienne conversion (85 × 0,4 = 34) n'existe plus
+  const rows = buildRows(base({ prev: null, sib, start: 30, eq: 'halteres', step: 2, planN: 3 }));
   assert.deepEqual(prevOf(rows), ['—', '—', '—']);
-  assert.deepEqual(rows.map(r => r.vals.w), [34, 34, 34]); // 85 × 0,4 = 34 (pas de 2 kg)
+  assert.deepEqual(rows.map(r => r.vals.w), [30, 30, 30]);
   assert.deepEqual(rows.map(r => r.vals.r), [8, 8, 7]);
+  // pas de poids de départ (même matériel, d'une poulie vers une machine, ou app web plus ancienne) : aucune charge inventée, il la tape
+  const none = buildRows(base({ prev: null, sib: { ...sib, eq: 'poulie' }, eq: 'machine', step: 2, planN: 3 }));
+  assert.deepEqual(none.map(r => r.vals.w), [null, null, null]);
+  assert.equal(canLog(none[0].vals, 'wr'), false);
   assert.equal(variantLine(sib, 'halteres', null, fmt), '1re fois en haltères · avec la barre, la dernière fois : 85 × 8 · 85 × 8 · 85 × 7');
   assert.equal(variantLine(sib, 'halteres', [S(30, 8)], fmt), null); // déjà fait avec cette variante : PRÉCÉDENT normal
-  assert.equal(convFactor('barre', 'halteres'), 0.4); assert.equal(convFactor('corps', 'barre'), null);
 });
 
 test('remplaçant jamais fait pris par « Prendre » : poids de départ « environ » en gris, modifiable (Vuthy, 10/12)', () => {
@@ -133,7 +137,7 @@ test('remplaçant jamais fait pris par « Prendre » : poids de départ « envir
   // échauffement : la rampe part du poids de départ (50 % × 10)
   const wu = buildRows(base({ start: 40, planK: ['w', 'n', 'n'], step: 2.5 }));
   assert.deepEqual(wu.map(r => [r.label, r.vals.w]), [['W', 20], ['1', 40], ['2', 40]]);
-  // le poids de départ remplace la conversion entre variantes (85 × 0,4 = 34) : une seule règle, celle de la fenêtre Remplacer
+  // avec une autre variante déjà faite : une seule règle, celle de la fenêtre Remplacer (pas de conversion à part)
   const sib = { name: 'Développé couché barre', eq: 'barre', date: 1, sets: [S(85, 8), S(85, 8)] };
   assert.deepEqual(buildRows(base({ start: 30, sib, eq: 'halteres', step: 2, planN: 2 })).map(r => r.vals.w), [30, 30]);
   // déjà fait (une dernière fois existe) ou conseil de charge : ils passent avant

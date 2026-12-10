@@ -161,6 +161,20 @@ async def main():
       else: check("Prendre un autre mouvement jamais fait : rien de pré-rempli", True, "pas de ligne « jamais fait » dans les suggestions")
       await ev("Store.del(liveWorkout()._id)"); await wait(150)
 
+      # ---------- une variante jamais faite déjà dans la séance, sans « Prendre » : mêmes règles (Vuthy, 10/12 : « Oui, mêmes règles ») ----------
+      vid = e["id"]; await start("Bras")
+      await ev(f"addExToLive({vid!r}); render()"); await wait(400)
+      m = await ev(f"liveWorkout().ex.findIndex(e => e.id === {vid!r})"); e4 = await ev(f"liveWorkout().ex[{m}]") if m >= 0 else {}
+      val4 = await ev(f"(document.querySelector('input[data-input=draft][data-i=\"{m}\"][data-k=w]') || {{}}).value || ''")
+      check("variante jamais faite ajoutée à la séance (sans « Prendre ») : le même poids de départ est pré-rempli", m >= 0 and "start" not in e4 and "from" not in e4 and g is not None and val4 != "" and float(val4) == g, (e4, val4, g))
+      pill4 = await ev("[...document.querySelectorAll('.sugpill')].map(b => b.textContent).find(t => t.startsWith('Départ')) || ''")
+      check("… avec la pastille « Départ : environ … kg × reps »", g is not None and pill4.startswith(f"Départ : environ {str(g).rstrip('0').rstrip('.').replace('.', ',')} kg × {rr[0]}-{rr[1]}"), pill4)
+      await pg.evaluate(f"document.querySelector('input[data-input=draft][data-i=\"{m}\"][data-k=w]').scrollIntoView({{ block: 'center' }})"); await wait(200)
+      await shot("14_variante_dans_la_seance.png")
+      await pg.click(f"[data-act=logSet][data-i='{m}']"); await wait(400)
+      check("… une fois une série notée, la pastille ne parle plus du poids de départ", not await ev("[...document.querySelectorAll('.sugpill')].some(b => b.textContent.startsWith('Départ'))"))
+      await ev("Store.del(liveWorkout()._id)"); await wait(150)
+
       # ---------- D. « J'ai mal à… » (4A) : accord, ajout, Annuler ----------
       ids = await start("Pecs/Dos"); check("séance Pecs/Dos commencée", ids and ids[0] == "incline_press_machine", ids)
       check("sans douleur : pas de ligne ⚠", await pg.locator(".rpline").count() == 0)
