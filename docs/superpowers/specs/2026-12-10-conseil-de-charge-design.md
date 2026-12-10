@@ -23,6 +23,7 @@ Conséquence : le conseil de charge doit marcher **sans le RIR**, avec les kilos
 | 6 | Baisser | Tout de suite quand aucune série n'atteint le bas de la fourchette. |
 | 7 | Reprise après une pause | 4 paliers selon la durée de la pause. |
 | 8 | Stagnation | Maquette **S2** : l'app **propose**, la personne décide. |
+| 9 | Progresser par les reps | « D'abord les reps, puis la charge » devient un choix à 2 niveaux : « Gros paliers seulement » (par défaut) ou « Toujours ». |
 
 ## 3. Mots utilisés dans ce document
 - **Fourchette** : les reps visées de l'exercice (exemple 6-8). **Bas** = 6, **haut** = 8.
@@ -47,7 +48,11 @@ Emplacement : Profil › Réglages muscu, une ligne « Conseil de charge ».
 
 **« Avancé », replié au départ (3 réglages)**
 1. **Séance de référence** : « La même séance » (par défaut : la même séance du programme) ou « Toutes mes séances ».
-2. **D'abord les reps, puis la charge** (allumé) : quand un palier représente plus de 10 % de la charge (petits haltères), l'app fait d'abord gagner des reps. On ne monte que lorsque toutes les séries de référence dépassent le haut de la fourchette de 2 reps.
+2. **D'abord les reps, puis la charge** : un choix à 2 niveaux. Quand la règle joue, on ne monte la charge que lorsque toutes les séries de référence dépassent le haut de la fourchette de 2 reps.
+   - **Gros paliers seulement** (par défaut) : la règle ne joue que lorsqu'un palier représente plus de 10 % de la charge (petits haltères).
+   - **Toujours** : la règle joue pour tous les exercices. La charge monte moins souvent, on progresse davantage par les reps.
+
+   Idée venue d'Alpha Progression, de RP et du réglage « Expand Rep Range » de MacroFactor Workouts. Ce qu'on améliore : la personne choisit son rythme, en deux mots simples.
 3. **Plus petit disque** : un lien vers le réglage qui existe déjà. Ce réglage reste aussi à sa place actuelle.
 
 En bas de page : « Le conseil part seulement de tes séries validées. Il marche sans le RIR. »
@@ -100,6 +105,7 @@ Si **toutes** les séries de référence atteignent le haut de la fourchette, on
 
 - **Jamais plus de + 10 %**, sauf si un seul palier fait déjà plus (alors : 1 palier, et le réglage « D'abord les reps » du § 5 s'applique).
 - Comme aujourd'hui, les reps visées repartent du bas de la fourchette.
+- Quand « D'abord les reps, puis la charge » joue (§ 5) : avec 0 ou 1 rep de trop, on garde la charge et on vise 1 rep de plus (les reps visées peuvent alors dépasser le haut de la fourchette, de 2 au plus) ; avec 2 reps de trop, + 1 palier ; le reste du tableau ne change pas.
 - Ligne, seulement à partir de + 2 paliers : « ▲ 55 kg · 15 reps au lieu de 8 la dernière fois : on monte de 10 % ».
 
 ### 7.4 Sinon
@@ -148,6 +154,7 @@ Exemples à mettre en tests (fourchette 6-8, palier 2,5 kg, sauf mention) :
 | Hausse de 2 paliers | 80 × 11, 11, 12 | 85, avec ligne |
 | Hausse de 10 % | 50 × 15, 15, 14 | 55, avec ligne |
 | Petits haltères (8 kg, palier 2 kg, fourchette 10-15) | 8 × 15, 15, 15 | 8 kg, viser 16 ; 10 kg seulement après 17, 17, 17 |
+| Réglage « Toujours » | 80 × 8, 8, 8 | 80, viser 9 ; 82,5 × 6 seulement après 10, 10, 10 |
 | On garde | 80 × 6, 5, 5 | 80 |
 | Baisse d'un palier | 80 × 5, 5, 4 | 77,5, avec ligne |
 | Baisse plus forte | 80 × 3, 3, 2 | 75, avec ligne |
@@ -165,7 +172,7 @@ Plus : `testscenarios.py`, les tests iPhone, des captures 390 × 844 avant / apr
 À appliquer tels quels, et à lui rappeler dans le rapport :
 1. Seule la charge suit la série du jour, pas les reps.
 2. « Conseil de charge » coupé : les cases montrent la dernière séance.
-3. « D'abord les reps, puis la charge » : palier de plus de 10 % → 2 reps au-dessus du haut de la fourchette sur toutes les séries avant de monter.
+3. « D'abord les reps, puis la charge » : 2 reps au-dessus du haut de la fourchette sur toutes les séries avant de monter ; « gros palier » = plus de 10 % de la charge ; réglé sur « Gros paliers seulement » par défaut ; pas de position « Jamais ».
 4. « Plus petit disque » reste à sa place actuelle ; la page n'a qu'un lien.
 5. Les lignes n'apparaissent que dans 4 cas (forte hausse, baisse, reprise, stagnation).
 6. Seuils de reprise en jours : 14, 28 et 90.
@@ -174,7 +181,7 @@ Plus : `testscenarios.py`, les tests iPhone, des captures 390 × 844 avant / apr
 9. Pas de hausse dans la même séance pour l'instant.
 
 Maquettes (Mac de Vuthy, `.private/propositions/`) :
-- `2026-12-10-conseil-de-charge-reglages.jpg` : la page « Conseil de charge », version M2 ;
+- `2026-12-10-conseil-de-charge-reglages-v2.jpg` : la page « Conseil de charge », version M2 à jour (choix « Gros paliers seulement » / « Toujours ») ;
 - `2026-12-10-stagnation-et-lignes-des-regles.jpg` : stagnation S2 (ligne, bouton, « Autres choix ») et les lignes de hausse, de baisse et de reprise ;
 - `2026-12-10-charge-trop-basse-adaptation.jpg` : la série du jour (aujourd'hui / proposé) ;
 - `2026-12-10-claviers-nous-et-les-autres.jpg` : notre clavier avec la rangée RIR à cacher.
@@ -183,6 +190,7 @@ Maquettes (Mac de Vuthy, `.private/propositions/`) :
 Les seuils sont une synthèse faite pour ce projet, à partir de références publiques. Aucune étude ne donne ces paliers tels quels.
 - **Monter** : l'ACSM (2009) conseille + 2 à 10 % quand on dépasse la cible d'une à deux reps ; la règle « 2 pour 2 » de la NSCA ; la méthode APRE (table des corrections selon les reps faites ; Mann et coll., 2010) ; les programmes Greyskull (palier doublé à 10 reps ou plus) et nSuns. Aucune de ces sources ne dépasse environ + 10 % ou + 10 kg d'un coup.
 - **Valeur d'une rep** (2 % par rep) : méta-régression de Nuzzo et coll. (2024, 269 études) ; au développé couché, environ 5 reps séparent 70 % et 80 % du maximum.
+- **Progresser par les reps** : dans un essai de 8 semaines sur 43 pratiquants (Plotkin et coll., 2022), ajouter des reps à charge égale a donné autant de muscle qu'ajouter de la charge ; la force a un peu plus progressé avec la charge.
 - **Les reps ne sont pas recopiées** : à charge égale, les reps baissent d'une série à l'autre, même avec 3 minutes de repos (Ratamess et coll., 2007 ; Senna et coll., 2011).
 - **Reprise** : la force maximale tient presque entièrement jusqu'à 4 semaines d'arrêt (méta-analyse de Bosquet et coll., 2013) ; les paliers choisis sont un peu plus prudents.
 - **Stagnation** : − 10 % puis on remonte est la règle de StrongLifts, Greyskull et Dr. Muscle ; une semaine d'arrêt n'améliore pas la force (Coleman et coll., 2024).

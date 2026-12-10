@@ -8,7 +8,7 @@ Tu travailles sur le conseil de charge de la séance : je veux un bon conseil pe
 
 1. Lis CLAUDE.md, docs/ETAT.md et docs/journal.md. Récupère la branche `claude/conseil-de-charge` (git fetch) et lis le cahier des charges qu'elle contient : `docs/superpowers/specs/2026-12-10-conseil-de-charge-design.md`. Toutes mes décisions y sont. Je les ai prises une par une, après avoir regardé les autres applis, les avis et les études.
 2. Regarde les maquettes sur mon Mac, dans `.private/propositions/` :
-   - `2026-12-10-conseil-de-charge-reglages.jpg` : la page « Conseil de charge » (je prends la version M2) ;
+   - `2026-12-10-conseil-de-charge-reglages-v2.jpg` : la page « Conseil de charge » (version M2 à jour, avec le choix « Gros paliers seulement » / « Toujours ») ;
    - `2026-12-10-stagnation-et-lignes-des-regles.jpg` : la stagnation (je prends S2) et les lignes de hausse, de baisse et de reprise ;
    - `2026-12-10-charge-trop-basse-adaptation.jpg` : les séries suivantes qui suivent la série du jour ;
    - `2026-12-10-claviers-nous-et-les-autres.jpg` : notre clavier, avec la rangée RIR à cacher.
