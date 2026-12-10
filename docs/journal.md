@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 11/12/2026 (nuit) — Coordination : cahier des charges « Ma salle » (aucun code)
+- **Demande de Vuthy** (réponse à une question de la session Muscu) : que l'app sache quels exercices sont faisables là où chacun s'entraîne, avec une liste qu'on personnalise jusqu'à chaque machine.
+- **Décisions prises une par une avec lui** (10 et 11/12) : le type de matériel et chaque machine ; la question du lieu puis la liste dans le questionnaire du début, modifiables dans le Profil ; une ligne = image de l'objet, nom, coche ronde ; tout coché de base ; 46 lignes + 4 rares ; une page à 3 onglets (Matériel, Machines, Cardio) avec un seul bouton ; un lieu habituel et un lieu changeable pour une séance ; images tirées de nos modèles 3D.
+- **En attente** : « l'app apprend » (« Pas dans ma salle »), pas encore validé.
+- **Documents** (branche `claude/ma-salle`) : `docs/superpowers/specs/2026-12-11-ma-salle-design.md` (cahier des charges, exemples à vérifier au § 14, choix de la Coordination au § 15) et `docs/superpowers/plans/2026-12-11-prompt-ma-salle.md` (prompt pour la session Muscu, 4 lots).
+- **Rien n'est codé, rien n'est publié.**
+
 ## 09/12/2026 (nuit, 2e) — Publication : catalogue de fiches complètes, « Ajouter un exercice » B1 et fiche Instructions B (Muscu)
 - **Accord de Vuthy** : « Publie », après le rapport et les captures (liste, feuille Filtres, fiche clair / sombre).
 - **`main` avant publication** : `7e93280` (pour revenir en arrière). Branche `claude/catalogue-exercices` (`b0ed08c`) fusionnée en avance rapide, sans conflit. Publication : `04d4c07`, version `1796850693`, vérifiée en ligne.
