@@ -19,7 +19,7 @@ function dsHex(name, fallback) {
   const m = (dsColor(name, "") || "").match(/(\d+),\s*(\d+),\s*(\d+)/);
   return m ? (+m[1] << 16) | (+m[2] << 8) | +m[3] : fallback;
 }
-const DS_UNIV = { today: "nutrition", fridge: "cuisine", workout: "muscu", progress: "progression", coach: "commun", profile: "commun", home: "commun", explore: "commun", amis: "commun", progs: "muscu" };
+const DS_UNIV = { today: "nutrition", fridge: "cuisine", workout: "muscu", progress: "progression", coach: "commun", profile: "commun", home: "commun", explore: "commun", amis: "commun", progs: "muscu", masalle: "muscu" };
 
 function dsSet(o) {
   Object.assign(DS.o, o || {});

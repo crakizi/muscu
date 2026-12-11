@@ -1,0 +1,95 @@
+// ===================== « MA SALLE » : l'écran « Ton matériel » et Profil › Ma salle (lot B) =====================
+// Cahier : docs/superpowers/specs/2026-12-11-ma-salle-design.md § 8.2, 8.3 et 9 ; maquette choisie par Vuthy : la B, à onglets.
+// Idée de MyoAdapt et de Liftoff (une image, le nom, une coche ronde ; tout est coché au départ), à notre sauce : trois onglets au
+// lieu d'une seule longue liste, nos propres images (nos modèles 3D rendus une fois : src/salleimg.js), et un lieu qui se change.
+// Les données et la règle « faisable » sont dans src/salle.js (lot A). Ici : seulement l'affichage.
+//   salleListeHTML(lieu, st)          les onglets et les lignes à cocher d'un lieu (sert aux deux écrans)
+//   salleEtapeMaterielHTML(lieu, st)  l'étape « Ton matériel » avec son bouton « C'est bon » : une étape réutilisable, faite pour
+//                                     entrer telle quelle dans le questionnaire du début (cahier § 8.5)
+//   viewMaSalle()                     Profil › Ma salle : le lieu affiché dans une pastille avec un menu, puis la même liste ;
+//                                     chaque case est gardée tout de suite, sans bouton « Enregistrer »
+// État : S.ms = { lieu (celui qu'on regarde), onglet, rare (les 4 lignes rares dépliées), q (dans l'étape du questionnaire), fin }
+const MS_EMO = { salle: "🏋️", maison: "🏠", dehors: "🌳" };
+const msSt = () => S.ms || (S.ms = { lieu: lieuHabituel(), onglet: "materiel", rare: false });
+const MS_COCHE = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.4 8.6l3 3 6.2-6.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// les images : posées une seule fois dans une feuille de style (une classe par ligne), pour ne pas les réécrire à chaque case cochée
+function msImgs() {
+  if (document.getElementById("msImgCss") || !window.SALLE_IMG) return;
+  const s = document.createElement("style"); s.id = "msImgCss";
+  s.textContent = Object.keys(window.SALLE_IMG).map(k => `.msi-${k}{background-image:url(${window.SALLE_IMG[k]})}`).join(""); document.head.appendChild(s);
+}
+// combien de lignes cochées dans un lieu : « 46 sur 46 » (les 4 lignes rares ne comptent dans le total que si on les a cochées)
+function salleCompte(lieu) {
+  const L = SALLE.lignes, on = L.filter(l => salleCoche(lieu, l.id));
+  return { n: on.length, tot: L.filter(l => !l.rare).length + on.filter(l => l.rare).length };
+}
+const msChange = lieu => Object.keys((salleDoc().c || {})[lieu] || {}).length > 0; // la personne a déjà touché à la liste de ce lieu
+function salleConseil(lieu) { return lieu === "salle" ? "Décoche seulement ce que ta salle n'a pas." : "Coche ce que tu as."; }
+// sous le titre de l'étape : « En salle · tout est déjà coché (46 sur 46). Décoche seulement ce que ta salle n'a pas. »
+function salleSousTitre(lieu) {
+  const c = salleCompte(lieu), nom = lieuNom(lieu, 1);
+  if (lieu === "salle") return `${nom} · ${c.n >= c.tot ? `tout est déjà coché (${c.n} sur ${c.tot})` : `${c.n} cochés sur ${c.tot}`}. ${salleConseil(lieu)}`;
+  return `${nom} · ${msChange(lieu) ? `${c.n} coché${c.n > 1 ? "s" : ""}` : "on a coché le plus courant"}. ${salleConseil(lieu)}`;
+}
+function salleListeHTML(lieu, st) {
+  msImgs();
+  const on = id => salleCoche(lieu, id), tab = SALLE.onglets.some(o => o[0] === st.onglet) ? st.onglet : "materiel";
+  const tabs = `<div class="segtabs mstabs" role="tablist" aria-label="Familles de matériel">${SALLE.onglets.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-act="msTab" data-v="${k}">${l} <span class="msn">${SALLE.lignes.filter(x => x.onglet === k && !x.rare).length}</span></button>`).join("")}</div>`;
+  const row = l => { const o = on(l.id); return `<button class="msrow${o ? "" : " off"}" role="checkbox" aria-checked="${o}" data-act="msToggle" data-v="${l.id}"><span class="msimg msi-${l.id}" aria-hidden="true"></span><span class="msnom">${esc(l.nom)}</span><span class="mschk" aria-hidden="true">${o ? MS_COCHE : ""}</span></button>`; };
+  const bloc = ([nom, ls]) => `<div class="mscat"><span>${esc(nom)}</span><span class="msct">${ls.filter(l => on(l.id)).length} sur ${ls.length}</span></div>${ls.map(row).join("")}`;
+  const cats = []; SALLE.lignes.filter(l => l.onglet === tab && !l.rare).forEach(l => { let c = cats.find(x => x[0] === l.cat); if (!c) cats.push(c = [l.cat, []]); c[1].push(l); });
+  // « Plus rare · 4 » : replié en bas de l'onglet Matériel, décoché partout au départ
+  const rares = SALLE.lignes.filter(l => l.onglet === tab && l.rare);
+  const rare = !rares.length ? "" : st.rare ? bloc(["Plus rare", rares]) + `<button class="linkbtn msmoins" data-act="msRare" aria-expanded="true">Replier</button>`
+    : `<button class="mscard" data-act="msRare" aria-expanded="false"><span class="grow"><b>Plus rare · ${rares.length}</b><span class="msx">${esc(rares.map((l, i) => (i ? l.nom.charAt(0).toLowerCase() + l.nom.slice(1) : l.nom)).join(", "))}</span></span><span class="mslink">Afficher ›</span></button>`;
+  const manque = `<button class="mscard" data-act="msChercher"><span class="grow"><b>Il manque quelque chose ?</b><span class="msx">Cherche-le dans les exercices et ajoute-le.</span></span><span class="mslink">Chercher ›</span></button>`;
+  return `${tabs}<div class="mslist" role="tabpanel">${cats.map(bloc).join("")}${rare}${manque}</div>`;
+}
+// l'étape « Ton matériel » (cahier § 8.2) : un seul bouton, collé en bas, qui valide les trois onglets
+function salleEtapeMaterielHTML(lieu, st) {
+  return `<div class="msetape" data-u="muscu"><h2 class="mstitre">Ton matériel</h2><p class="xs mut mssub" id="msSub">${esc(salleSousTitre(lieu))}</p>
+    <div id="msBody">${salleListeHTML(lieu, st)}</div>
+    <div class="msfoot"><button class="msok" data-act="msOk">C'est bon</button><p class="xs mut">Tu changes quand tu veux dans Profil › Ma salle.</p></div></div>`;
+}
+// Profil › Ma salle (cahier § 8.3)
+const msMention = (lieu, hab) => { const c = salleCompte(lieu); return lieu === hab ? `Lieu habituel · ${c.n} coché${c.n > 1 ? "s" : ""} sur ${c.tot}` : `${c.n} coché${c.n > 1 ? "s" : ""} · ton lieu habituel : ${lieuNom(hab, 2)}`; };
+function viewMaSalle() {
+  const st = msSt(); st.q = false; if (!lieuOk(st.lieu)) st.lieu = lieuHabituel();
+  const lieu = st.lieu, hab = lieuHabituel();
+  return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="profile" aria-label="Retour au profil">‹</button><h1 style="margin:0">Ma salle</h1></div>
+    <div class="card mslieu"><button class="mspast" data-act="msLieuMenu" aria-haspopup="dialog" aria-label="Lieu affiché : ${lieuNom(lieu, 2)}. Changer">${MS_EMO[lieu]} ${lieuNom(lieu, 1)} <span aria-hidden="true">▾</span></button>
+      <div class="b mslieu-t" id="msSub">${esc(msMention(lieu, hab))}</div><div class="xs mut">${salleConseil(lieu)}</div>
+      <button class="linkbtn mshab" data-act="msHabMenu">Changer de lieu habituel</button></div>
+    <div id="msBody">${salleListeHTML(lieu, st)}</div>`;
+}
+// la feuille des trois lieux : « voir » (quel lieu afficher dans Ma salle) ou « hab » (changer de lieu habituel)
+function msLieuSheet(mode) {
+  return () => { const hab = lieuHabituel(), cur = mode === "hab" ? hab : msSt().lieu;
+    return `<div data-u="muscu"><h2 style="margin:0 0 4px">${mode === "hab" ? "Ton lieu habituel" : "Quel lieu afficher ?"}</h2>
+      <p class="xs mut" style="margin:0 0 10px">${mode === "hab" ? "Celui où tu t'entraînes le plus souvent. Tu pourras toujours changer de lieu pour une séance." : "Chaque lieu a sa propre liste de matériel."}</p>
+      <div class="plist" role="radiogroup">${SALLE_LIEUX.map(([k, n]) => { const c = salleCompte(k).n; return `<button class="prow-in msopt" role="radio" aria-checked="${k === cur}" data-act="${mode === "hab" ? "msHab" : "msLieu"}" data-v="${k}"><span class="msem" aria-hidden="true">${MS_EMO[k]}</span><span class="grow"><b>${n}</b>${k === hab ? ` <span class="msbadge">habituel</span>` : ""}<span class="msx">${c} matériel${c > 1 ? "s" : ""} coché${c > 1 ? "s" : ""}</span></span><span class="msradio${k === cur ? " on" : ""}" aria-hidden="true"></span></button>`; }).join("")}</div>
+      <button class="sec" style="width:100%;margin-top:10px" data-act="closeSheet">Fermer</button></div>`; };
+}
+// après une case cochée ou un changement d'onglet : on ne refait que la liste (l'écran ne remonte pas)
+function msDraw() {
+  const st = msSt(), b = document.getElementById("msBody"), s = document.getElementById("msSub");
+  if (!b) { render(); return; }
+  b.innerHTML = salleListeHTML(st.lieu, st); if (s) s.textContent = st.q ? salleSousTitre(st.lieu) : msMention(st.lieu, lieuHabituel());
+}
+Object.assign(ACT, {
+  msOpen: () => { S.ms = { lieu: lieuHabituel(), onglet: "materiel", rare: false }; S.sheet = null; S.tab = "masalle"; window.scrollTo(0, 0); render(); },
+  msTab: el => { msSt().onglet = el.dataset.v; msDraw(); },
+  msToggle: el => { const st = msSt(), id = el.dataset.v; salleSet(st.lieu, id, !salleCoche(st.lieu, id)); msDraw(); },
+  msRare: () => { const st = msSt(); st.rare = !st.rare; msDraw(); },
+  msLieuMenu: () => openSheet(msLieuSheet("voir")),
+  msHabMenu: () => openSheet(msLieuSheet("hab")),
+  msLieu: el => { const st = msSt(); st.lieu = el.dataset.v; st.rare = false; closeSheet(); render(); },
+  msHab: el => { const l = el.dataset.v, st = msSt(); if (!setLieuHabituel(l)) return; st.lieu = l; st.rare = false; closeSheet(); render(); toast(`Ton lieu habituel : ${lieuNom(l, 2)}`); },
+  // « Il manque quelque chose ? » : la recherche d'exercices. Un exercice fait dans un lieu y compte ensuite comme faisable (cahier § 6).
+  msChercher: () => { const f = S.ms && S.ms.q && S.ms.fin; S.sheet = null; if (f) f("chercher"); S.tab = "workout"; window.scrollTo(0, 0); render();
+    if (liveWorkout()) ACT.addEx(); else toast("Lance une séance, puis touche « + Ajouter un exercice »"); },
+  msOk: () => { const f = S.ms && S.ms.fin; closeSheet(); if (f) f("ok"); },
+});
+// Profil : la ligne « Ma salle › » en haut de la carte Séance (ajoutée d'ici, comme « Mes douleurs » : le fichier du Profil ne change pas)
+(function () { const vp0 = viewProfile; viewProfile = function () { const h = lieuHabituel(), c = salleCompte(h);
+  return vp0.apply(this, arguments).replace('<div class="card"><h2>Séance</h2>', `<div class="card"><h2>Séance</h2><button class="sec msentry" style="width:100%;margin-bottom:10px" data-act="msOpen">${MS_EMO[h]} Ma salle <span class="xs mut">· ${lieuNom(h, 2)}, ${c.n} sur ${c.tot}</span> ›</button>`); }; })();

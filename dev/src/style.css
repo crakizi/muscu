@@ -297,3 +297,30 @@ button.extag{background:var(--acc2);color:var(--on-action-soft,var(--acc));borde
 .artrow.hurt .artbar i.on{background:var(--fn-warn-fill,#E9A23B)}.artrow.hurt .sm{color:var(--fn-warn,#9A5B00);font-weight:700}
 .artwarn{border:1px solid color-mix(in srgb,var(--fn-warn-fill,#E9A23B) 55%,transparent);background:color-mix(in srgb,var(--fn-warn-fill,#E9A23B) 12%,transparent);border-radius:12px;padding:10px 12px;margin:6px 0 10px}
 .artwarn .linkbtn{color:var(--fn-warn,#9A5B00)}
+/* ---------- MUSCU · « Ma salle » : l'écran « Ton matériel » et Profil › Ma salle (src/sallevue.js, lot B) ---------- */
+.mstabs{margin:10px 0 6px}.mstabs button.on{color:var(--accent,var(--acc))}.mstabs .msn{font-weight:500;font-size:12px;opacity:.75}
+.mscat{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 8px;padding-bottom:5px;border-bottom:2px solid color-mix(in srgb,var(--u-pastel,var(--line)) 70%,transparent);font-weight:700}
+.mscat .msct{font-size:12px;font-weight:500;color:var(--mut)}
+.msrow,.mscard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--txt);border-radius:14px;padding:6px 12px 6px 6px;margin:0 0 7px;min-height:56px;box-shadow:var(--shadow)}
+html.dark .msrow,html.dark .mscard{border:1px solid var(--line)}
+.msimg{flex:none;width:60px;height:48px;border-radius:10px;background-color:color-mix(in srgb,var(--u-pastel,#E7C9D3) 30%,#fff);background-size:46px 46px;background-position:center;background-repeat:no-repeat}
+/* en sombre la pastille reste claire : les objets noirs (disques, cadres) ne se verraient pas sur un fond foncé */
+html.dark .msimg{background-color:#DCD5D9}
+.msnom{flex:1;font-weight:700;font-size:15px}
+.mschk{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--u-hero,var(--acc));color:#fff}
+html.dark .mschk{background:var(--u-action-dk,var(--acc));color:var(--u-on-dk,#111)}
+.msrow.off .mschk,html.dark .msrow.off .mschk{background:transparent;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--mut) 55%,transparent)}
+.msrow.off .msimg{opacity:.4;filter:grayscale(1)}.msrow.off .msnom{color:var(--mut);font-weight:600}
+.mscard{padding:12px 14px;margin-top:12px}.mscard .grow{display:block}.msx{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-top:2px}
+.mslink{flex:none;font-weight:700;font-size:13px;color:var(--accent,var(--acc))}
+.msmoins{display:block;margin:2px auto 0;padding:8px 12px;color:var(--accent,var(--acc))}
+.mslieu{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.mspast{background:var(--chip);color:var(--txt);border-radius:999px;padding:8px 14px;font-weight:700;margin-bottom:4px}
+.mshab{margin-top:6px;padding:6px 0;text-decoration:underline;color:var(--acc)}
+.msopt{width:100%;text-align:left;border-radius:0;color:var(--txt);font-weight:500}.msem{font-size:22px;flex:none}
+.msbadge{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--accent,var(--acc));font-size:11px;font-weight:700;vertical-align:middle}
+.msradio{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--mut) 55%,transparent)}
+.msradio.on{box-shadow:inset 0 0 0 7px var(--accent,var(--acc))}
+.mstitre{margin:0 0 2px;font-size:22px}.mssub{margin:0}
+.msfoot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));background:var(--card);margin:6px -14px calc(-18px - env(safe-area-inset-bottom,0px));padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));text-align:center;box-shadow:0 -8px 14px -10px rgba(0,0,0,.25)}
+.msfoot .msok{width:100%;padding:13px;font-size:16px}.msfoot p{margin:8px 0 0}

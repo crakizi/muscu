@@ -17,7 +17,8 @@ function render() {
     explore: typeof viewExplore === "function" ? viewExplore : viewToday, amis: typeof viewAmis === "function" ? viewAmis : viewToday, // bloc 2 (accueil.js)
     progs: typeof viewProgs === "function" ? viewProgs : viewWorkout, // bloc 2, livraison B (progs.js)
     rmuscu: typeof viewRegMuscu === "function" ? viewRegMuscu : viewProfile, // bloc 2, livraison D (reglmuscu.js)
-    douleurs: typeof viewDouleurs === "function" ? viewDouleurs : viewProfile }; // Profil › Mes douleurs (09/12, remplacer.js)
+    douleurs: typeof viewDouleurs === "function" ? viewDouleurs : viewProfile, // Profil › Mes douleurs (09/12, remplacer.js)
+    masalle: typeof viewMaSalle === "function" ? viewMaSalle : viewProfile }; // Profil › Ma salle (11/12, sallevue.js)
   const sy = window.scrollY;
   $("#app").classList.toggle("wide", (S.tab === "workout" && S.wMode === "3d") || S.tab === "fridge"); $("#app").classList.toggle("full", S.tab === "workout" && S.wMode === "3d");
   $("#app").innerHTML = (views[S.tab] || viewToday)();
