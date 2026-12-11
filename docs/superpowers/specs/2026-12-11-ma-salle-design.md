@@ -133,7 +133,7 @@ Vérification de départ (catalogue du 10/12) : 31 exercices seulement ne sont p
 - À la maison et dehors : même écran, cases cochées selon le § 4, sous-titre « on a coché le plus courant. Coche ce que tu as. »
 
 ### 8.3 Profil › Ma salle
-- En haut : le lieu affiché, dans une pastille avec un menu (« En salle ▾ »), et la mention « lieu habituel » avec « Changer de lieu habituel ».
+- En haut, **sur une seule ligne** (décision de Vuthy, 11/12 à 13 h 10) : le lieu affiché dans une pastille avec un menu (« En salle ▾ »), « Lieu habituel · 46 sur 46 » et « Changer ». Pas de grande carte foncée : la liste commence tout de suite.
 - Dessous : le même écran que 8.2 (onglets, lignes, coches), pour le lieu affiché. Les changements sont gardés tout de suite, sans bouton « Enregistrer ».
 
 ### 8.4 Sur la séance : le lieu du jour
