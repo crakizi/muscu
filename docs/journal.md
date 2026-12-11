@@ -2,6 +2,15 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 11/12/2026 (midi) — Muscu : « Ma salle », lots D et E (le lieu du jour sur la séance ; « Pas cette machine ici ? ») — pas publié
+- **Lot D** : sous le titre de la séance, la pastille « Aujourd'hui : en salle ▾ » ; un toucher → « Où t'entraînes-tu aujourd'hui ? » (trois lieux, « habituel », « Seulement pour cette séance »). Les exercices pas faisables dans le lieu du jour portent « Pas faisable dehors · Remplacer › » ; rien n'est remplacé tout seul ; la séance suivante repart du lieu habituel. Remplacer parle du lieu (« 8 faisables dehors », « Dehors seulement › »).
+- **Lot E** : en bas de Remplacer, « Pas cette machine ici ? Décoche « Développé incliné » dans ta salle. · Décocher › » ; un toucher décoche la ligne dans le lieu du jour, bandeau « … décoché en salle. · Annuler », liste mise à jour tout de suite. Le menu ⋯ et « Ne plus te proposer » ne changent pas.
+- **Web et app iPhone** pour les deux lots. « Ma salle » est complet (lots A à E), les 18 exemples du cahier sont vérifiés.
+- **Fichier commun touché** : `dev/src/ui.js` (+ 1 ligne dans la séance : la pastille).
+- **Tests** : testsalle 147/147 (30 nouvelles vérifications), testconseil 30/30, testremplacer 104/104, testvariante 14/14, testscenarios 81/81, testfin 49, testmodifier 65, testajout 65, testseance2 61 (relancé seul : resté bloqué une fois dans la batterie, navigateur de test figé), testcharge 29/29, testmuscu 15/15 ; app iPhone : 359 tests réussis, 0 échec, types et style du code sans erreur.
+- **Captures** : `dev/shots/salle/d_*`, `e_*`, `de_iphone_*` (avant / après, clair et sombre). **À valider par Vuthy** : fiche Muscu § 26 (4 choix) et § 27 (3 choix).
+- **Astuce simulateur** : après l'ouverture ou la fermeture d'une feuille, le premier toucher envoyé au simulateur est souvent perdu ; regarder l'écran avant de toucher la suite (sinon le toucher tombe sur le bouton de l'écran d'en dessous).
+
 ## 11/12/2026 (fin de matinée) — Muscu : « Ma salle », lot C (la question du lieu, une seule fois au premier besoin) — pas publié
 - **Fait** : l'écran « Où t'entraînes-tu le plus souvent ? » (en salle, à la maison, dehors ; « Continuer », « Passer ») ; il s'ouvre une seule fois, au premier « Remplacer… » ou au premier générateur de programme, puis l'étape « Ton matériel », puis on arrive là où on allait. Web et app iPhone.
 - **Ce que la personne voit** : la première fois qu'elle remplace un exercice ou crée un programme, une question et, si elle veut, la liste de son matériel ; ensuite plus jamais (tout reste réglable dans Profil › Ma salle). Jamais de question au lancement.

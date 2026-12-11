@@ -23,6 +23,7 @@ import type { Sug } from './sug';
 export type SetRow = { w: number; r: number; sec?: number; km?: number; rir: number | null; wu: boolean; t: number; k?: 'd' | 'f' }; // k : drop set / à l'échec (06/12)
 export type LiveEx = {
   id: string; name: string; focus: string[]; done: boolean; sets: SetRow[];
+  nf?: string | null; // « Ma salle », lot D : « Pas faisable dehors » quand l'exercice ne se fait pas dans le lieu du jour (sinon null)
   hidden?: boolean; // retiré par « Modifier » avec des séries : plus affiché, séries enregistrées à « Terminer » (livraison 4)
   last: { date: number; sets: SetRow[] } | null; sug: { text: string; w: number | null; up?: boolean } & Sug;
   rr: [number, number]; draft: { w: number | string; r: number | string }; rest: number; img?: string | null;
@@ -61,10 +62,14 @@ export type Replace = { i: number; id: string; name: string; img: string | null;
   pains: { zone: string; one: string; ton: string; level: number }[]; hurt: { zone: string; pill: string }[]; sug: Alt[]; risky: Alt[]; riskTitle: string;
   // « Tout afficher » (option B, Vuthy 10/12) : gym = nombre d'exercices de sa salle affichés ; out = les exercices proches hors de sa salle
   // (seulement si demandés) ; absents avec une app web publiée plus ancienne : la ligne « N dans ta salle · Tout afficher › » ne s'affiche pas
-  gym?: number; all?: boolean; out?: Alt[] };
+  gym?: number; all?: boolean; out?: Alt[];
+  // « Ma salle », lots D et E : le lieu du jour, ses mots (« 8 faisables dehors », « Dehors seulement › ») et la ligne de matériel à décocher
+  // (« Pas cette machine ici ? ») ; absents avec une app web publiée plus ancienne : les mots « dans ta salle », pas de ligne
+  lieu?: string; txt?: { bar: string; seul: string; vide: string }; dec?: { id: string; nom: string; q: string; t: string } | null };
+export type SalleDec = { id: string; nom: string; lieu: string; lieuTxt: string; avant: unknown };
 export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean }; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
-    durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; rirToday?: boolean; light?: boolean } };
+    lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
 export type Energy = { height: number; weight: number; ex1: number; ex2: number };
 
@@ -299,7 +304,9 @@ export const INJECT = `(function(){
       // calories de la séance (modèle Scott 2014, energy.js) : nettes par les séries + métabolisme de repos par minute
       var kcal = typeof workoutKcal === 'function' ? { net: workoutKcal(lw), bmrMin: bmr(pr, latestWeight()) / 1440 } : null;
       var now = Date.now(), ask = typeof sxPauseAsk === 'function' ? sxPauseAsk(lw, now, 15) : null;
-      out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal,
+      // « Ma salle », lot D : le lieu du jour de la séance (pastille « Aujourd'hui : en salle ▾ ») et les exercices pas faisables dans ce lieu
+      var sctx = typeof salleCtx === 'function' && typeof lieuJourSet === 'function' ? salleCtx(lieuDuJour()) : null;
+      out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal, lieu: sctx ? { id: sctx.lieu, txt: lieuNom(sctx.lieu, 2), hab: lieuHabituel() } : null,
         durBase: durBaseOf(lw, now),
         paused: lw.paused || null, ask: ask, notes: lw.notes || '', lastAct: typeof sxActAsk === 'function' ? sxActAsk(lw) : null, /* séries et reprises seulement (pas une note) */ askOff: lw.askOff || null,
         rirToday: lw.rir != null ? !!lw.rir : (typeof progAdv === 'function' ? progAdv().rir : true), light: lw.light != null ? !!lw.light : (typeof isDeload === 'function' ? isDeload() : false),
@@ -341,7 +348,8 @@ export const INJECT = `(function(){
           ssNext: (function(){ var k = typeof sxNextInGroup === 'function' ? sxNextInGroup(lw.ex, i) : null; return k != null ? getEx(lw.ex[k].id).name : null; })(),
           prev: pf, planK: planKOf(lw, e), planN: pn || 0, pend: Array.isArray(e.pend) ? e.pend : null, eq: eqOf(e.id), sib: pf ? null : sibOf(all, e.id, lw._id), best: best,
           // 4c (09/12) : « ⚠ Peut charger ton épaule » si une douleur est déclarée et que l'exercice dépasse le seuil (douleurs.js)
-          risk: typeof exRisk === 'function' ? (function(z){ return z ? painZone(z).ton : null; })(exRisk(e.id)) : null };
+          risk: typeof exRisk === 'function' ? (function(z){ return z ? painZone(z).ton : null; })(exRisk(e.id)) : null,
+          nf: sctx && !exFaisable(e.id, sctx.lieu, sctx) ? lieuTxt(sctx.lieu).pas : null };
       }) };
       return out;
     },
@@ -380,6 +388,11 @@ export const INJECT = `(function(){
       // « Ma salle », lot C (11/12) : la question du lieu puis « Ton matériel », une seule fois, au premier « Remplacer… ». Ce sont des
       // feuilles de l'app web : l'iPhone ferme sa fenêtre Remplacer, montre la page web, et rouvre Remplacer quand c'est fini
       // (message « open remplacer »). App web publiée plus ancienne : jamais de question.
+      // lot D : le lieu du jour (cette séance seulement) ; lot E : décocher une ligne de matériel dans le lieu du jour, et « Annuler »
+      lieuSet: function(l){ return typeof lieuJourSet === 'function' ? lieuJourSet(l) : false; },
+      salleDec: function(id){ if (typeof salleBrut !== 'function') return null; var L = lieuDuJour(), l = SALLE.by[id]; if (!l || !salleCoche(L, id)) return null;
+        var avant = salleBrut(L, id); salleSet(L, id, false); return { id: id, nom: l.nom, lieu: L, lieuTxt: lieuNom(L, 2), avant: avant }; },
+      salleUndo: function(d){ return typeof salleRemet === 'function' && d ? salleRemet(d.lieu, d.id, d.avant) : false; },
       salleDue: function(){ return typeof salleQuestionDue === 'function' && typeof salleQuestionOuvrir === 'function' && !!salleQuestionDue(); },
       salleAsk: function(i){ if (typeof salleQuestionOuvrir !== 'function') return false;
         salleQuestionOuvrir(function(){ send({ type: 'open', screen: 'remplacer', i: i }); return true; }); return true; },

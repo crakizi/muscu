@@ -149,17 +149,22 @@ function rankFor(id, exclude, out, lieu) {
 // ménagent ses douleurs (pas de 2e section ⚠). « conseillé » reste au meilleur de sa salle ; si sa salle n'a rien, au meilleur de ceux-là.
 function replaceView(i, all) {
   const w = liveWorkout(), e = w && w.ex[i]; if (!e) return null; const cur = e.id, x = getEx(cur), P = pains();
-  const L = lieuDuJour(), inW = w.ex.map(q => q.id), from = altFrom(cur), r = rankFor(cur, inW, false, L), o = all ? rankFor(cur, inW, true, L) : null, bestOut = o && !r.best ? o.best : null;
+  const L = lieuDuJour(), T = lieuTxt(L), inW = w.ex.map(q => q.id), from = altFrom(cur), r = rankFor(cur, inW, false, L), o = all ? rankFor(cur, inW, true, L) : null, bestOut = o && !r.best ? o.best : null;
   r.risky = r.risky.slice(0, 8); // avec les variantes pas encore prises, la section ⚠ garde les 8 plus proches
   // nom : celui de la fiche du catalogue pour une variante (« Développé couché (Smith machine) », pas « Smith »)
   const nom = id => { const y = exAny(id), f = y.parent && typeof exFicheOf === "function" ? exFicheOf(id) : null; return (f && f.nom) || y.name; };
   const row = c => ({ id: c.id, name: nom(c.id), img: exImgOf(c.id), line: altLine(c.id, from), why: c === r.best ? (c.why || "") : null, risk: c.risk[0] || null });
-  const rowOut = c => ({ id: c.id, name: nom(c.id), img: exImgOf(c.id), line: [altLine(c.id, from), "pas dans ta salle"].filter(Boolean).join(" · "), why: c === bestOut ? (c.why || "") : null, risk: null, out: true });
+  const rowOut = c => ({ id: c.id, name: nom(c.id), img: exImgOf(c.id), line: [altLine(c.id, from), T.hors].filter(Boolean).join(" · "), why: c === bestOut ? (c.why || "") : null, risk: null, out: true });
   const zones = [...new Set(r.risky.flatMap(c => c.risk))];
-  return { i, id: cur, name: x.name, img: exImgOf(cur), sets: (e.sets || []).length, agreed: painsAgreed(), lieu: L,
+  // lot E (cahier § 8.6) : la ligne à décocher = le besoin coché le plus précis de l'exercice qu'on remplace (la machine d'abord)
+  const lg = exLigneCochee(cur, L), gymN = Math.min(r.list.length, 8) + r.risky.length;
+  const dec = lg ? { id: lg.id, nom: lg.nom, q: lg.onglet === "materiel" ? "Pas ce matériel ici ?" : "Pas cette machine ici ?", t: `Décoche « ${lg.nom} » ${T.dans}.` } : null;
+  return { i, id: cur, name: x.name, img: exImgOf(cur), sets: (e.sets || []).length, agreed: painsAgreed(), lieu: L, dec,
+    // les mots du lieu du jour (lot D), les mêmes sur le web et l'iPhone
+    txt: { bar: gymN ? T.n(gymN) : T.zero, seul: T.seul, vide: `Aucun autre exercice ${T.vide} pour ces muscles` },
     pains: P.filter(p => p.zone !== "autre").map(p => ({ zone: p.zone, one: painZone(p.zone).one, ton: painZone(p.zone).ton, level: p.level })),
     hurt: artZones(artOf(cur)).map(z => ({ zone: z, pill: painCap(painZone(z).one) })),
-    gym: Math.min(r.list.length, 8) + r.risky.length, all: !!all, out: o ? o.list.slice(0, 8).map(rowOut) : [],
+    gym: gymN, all: !!all, out: o ? o.list.slice(0, 8).map(rowOut) : [],
     sug: r.list.slice(0, 8).map(row), risky: r.risky.map(row), riskTitle: zones.length ? "Peuvent charger " + zones.map(z => painZone(z).ton).join(" et ") : "" };
 }
 // Récents / Tous : risque de chaque exercice listé (seulement s'il y a des douleurs) → { id: zone }

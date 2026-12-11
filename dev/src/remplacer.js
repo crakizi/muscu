@@ -32,8 +32,8 @@ function rpListHTML(v) {
   const searching = !!((S.rp.q || "").trim() || S.rp.eq || S.rp.mus);
   if (!searching && S.rp.tab === "sug") {
     // option B (Vuthy, 10/12) : sa salle d'abord ; « Tout afficher › » ajoute dessous les exercices proches hors de sa salle (« pas dans ta salle »)
-    const all = !!v.all, bar = `<div class="rpgym xs"><span class="mut">${all ? "Tous les exercices proches" : v.gym ? v.gym + " dans ta salle" : "Aucun dans ta salle"}</span><button class="linkbtn" data-act="rpAll" aria-pressed="${all}">${all ? "Ta salle seulement ›" : "Tout afficher ›"}</button></div>`;
-    const none = all ? "Aucun exercice proche. Cherche dans « Tous »." : `Aucun autre exercice de ta salle pour ces muscles${v.risky.length ? " qui ménage ta douleur" : ""}. Touche « Tout afficher ».`;
+    const all = !!v.all, bar = `<div class="rpgym xs"><span class="mut">${all ? "Tous les exercices proches" : v.txt.bar}</span><button class="linkbtn" data-act="rpAll" aria-pressed="${all}">${all ? v.txt.seul : "Tout afficher ›"}</button></div>`;
+    const none = all ? "Aucun exercice proche. Cherche dans « Tous »." : `${v.txt.vide}${v.risky.length ? " qui ménage ta douleur" : ""}. Touche « Tout afficher ».`;
     const rows = bar + (v.sug.concat(v.out || []).map(r => rpRow(r)).join("") || `<p class="sm mut c" style="margin:16px 8px">${none}</p>`);
     const risky = v.risky.length ? `<div class="rprisk"><div class="xs b rpwarn">⚠ ${esc(v.riskTitle.toUpperCase())}</div>${v.risky.map(r => rpRow(r, { dim: true })).join("")}</div>` : "";
     return rows + risky;
@@ -50,7 +50,7 @@ function rpSheet() {
   const band = v.pains.length ? `<div class="rpband xs">🩹 On tient compte de ${esc(v.pains.map(p => p.ton).join(" et "))} · <button class="linkbtn" data-act="painsOpen">Modifier</button></div>` : "";
   const hurt = rpHurtHTML(v);
   const tabs = `<div class="segtabs rptabs" role="tablist">${[["sug", "Suggestions"], ["recent", "Récents"], ["all", "Tous"]].map(([k, l]) => `<button role="tab" aria-selected="${S.rp.tab === k}" class="${S.rp.tab === k ? "on" : ""}" data-act="rpTab" data-v="${k}">${l}</button>`).join("")}</div>`;
-  return `<div class="rp">${head}${ctl}${band}${hurt}${tabs}<div id="rpList">${rpListHTML(v)}</div>${rpUndoHTML()}</div>`;
+  return `<div class="rp">${head}${ctl}${band}${hurt}${tabs}<div id="rpList">${rpListHTML(v)}</div>${rpUndoHTML()}${rpDecHTML(v)}</div>`;
 }
 // 4A · « 🩹 J'ai mal à… » : fermée par défaut ; pastilles = les zones que l'exercice charge, puis « Autre… » ; 1re fois : l'accord
 function rpHurtHTML(v) {
@@ -66,6 +66,18 @@ const painAskHTML = (zone, yes, no) => `<div class="rpask"><div class="sm b">On 
   <div class="row" style="gap:8px;margin-top:8px"><button class="sec small grow" data-act="${no}">Non merci</button><button class="small grow" data-act="${yes}" data-v="${zone}">D'accord</button></div></div>`;
 function rpUndoHTML() { const u = S.rp.undo; if (!u) return ""; const z = painZone(u.zone);
   return `<div class="rptoast sm">${esc(painCap(z.one))} ajouté${z.f ? "e" : ""} à Mes douleurs · <button class="linkbtn" data-act="rpUndo">Annuler</button></div>`; }
+// « Ma salle », lot E (cahier § 8.6) : collée en bas, « Pas cette machine ici ? Décoche « Développé incliné » dans ta salle. Décocher › ».
+// Un toucher décoche la ligne dans le lieu du jour seulement ; le bandeau « … décoché en salle. Annuler » la remet comme elle était.
+// S.rp.dec = { id, nom, lieu, avant } tant que le bandeau est là (la ligne ne se propose pas pendant ce temps).
+function rpDecHTML(v) {
+  const d = S.rp.dec;
+  if (d) return `<div class="rptoast rpdecok sm" role="status">« ${esc(d.nom)} » décoché ${lieuNom(d.lieu, 2)}. <button class="linkbtn" data-act="rpDecUndo">Annuler</button></div>`;
+  if (!v.dec || S.rp.undo) return "";
+  return `<div class="rpdec"><span class="grow sm"><b>${v.dec.q}</b> ${esc(v.dec.t)}</span><button class="linkbtn" data-act="rpDec" data-v="${esc(v.dec.id)}">Décocher ›</button></div>`;
+}
+function rpDec(id) { const L = lieuDuJour(), l = SALLE.by[id]; if (!l || !salleCoche(L, id)) return false;
+  const avant = salleBrut(L, id); salleSet(L, id, false); if (S.rp) S.rp.dec = { id, nom: l.nom, lieu: L, avant }; return true; }
+function rpDecUndo() { const d = S.rp && S.rp.dec; if (!d) return false; salleRemet(d.lieu, d.id, d.avant); S.rp.dec = null; return true; }
 function rpAddPain(zone) { const p = painAdd(zone, 2, "seance"); S.rp.ask = null; S.rp.hurt = false; S.rp.undo = p ? { zone } : null; renderSheet(); }
 // « Prendre » : même règle qu'avant (29/11) ; avec des séries notées on demande d'abord
 function rpTake(id) {
@@ -138,6 +150,8 @@ function painFollowHTML() { if (typeof painFollowUp !== "function") return ""; c
 // ---------- actions ----------
 Object.assign(ACT, {
   rpOpen: el => rpOpen(+el.dataset.i),
+  rpDec: el => { if (rpDec(el.dataset.v)) renderSheet(); },
+  rpDecUndo: () => { if (rpDecUndo()) renderSheet(); },
   rpTab: el => { S.rp.tab = el.dataset.v; renderSheet(); },
   rpAll: () => { S.rpAll = !S.rpAll; renderSheet(); }, // l'app s'en souvient tant qu'elle reste ouverte (pas enregistré)
   rpHurt: () => { S.rp.hurt = !S.rp.hurt; renderSheet(); },

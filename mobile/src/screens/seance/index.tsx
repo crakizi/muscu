@@ -328,6 +328,13 @@ function Live({ t }: { t: Tokens }) {
   const today = () => ActionSheetIOS.showActionSheetWithOptions({ title: 'Réglages de cette séance', message: 'Pour aujourd’hui seulement',
     options: [`Noter le RIR : ${live.rirToday === false ? 'non' : 'oui'}`, `Séance légère (décharge) : ${live.light ? 'oui' : 'non'}`, 'OK'], cancelButtonIndex: 2 },
     i => { if (i === 0) call('todaySet', 'rir', live.rirToday === false).catch(() => {}); else if (i === 1) call('todaySet', 'light', !live.light).catch(() => {}); });
+  // « Ma salle », lot D (11/12) : le lieu du jour. Feuille iOS « Où t'entraînes-tu aujourd'hui ? » : les trois lieux, « habituel » sur le lieu
+  // habituel, une coche sur celui d'aujourd'hui ; le choix vaut pour cette séance seulement
+  const lieuJour = () => { const L = live.lieu; if (!L) return; const O: [string, string][] = [['salle', 'En salle'], ['maison', 'À la maison'], ['dehors', 'Dehors']];
+    Haptics.selectionAsync();
+    ActionSheetIOS.showActionSheetWithOptions({ title: 'Où t’entraînes-tu aujourd’hui ?', message: 'Seulement pour cette séance. Ton lieu habituel ne change pas.',
+      options: [...O.map(([k, n]) => `${k === L.id ? '✓ ' : ''}${n}${k === L.hab ? ' · habituel' : ''}`), 'Annuler'], cancelButtonIndex: 3 },
+      i => { if (i < 3 && O[i][0] !== L.id) call('lieuSet', O[i][0]).catch(() => {}); }); };
   const more = () => {
     const items: [string, () => void][] = [];
     if (C.pause) items.push([live.paused ? 'Reprendre la séance' : 'Mettre en pause', () => { if (live.paused) resume(); else pause(); }]);
@@ -384,6 +391,11 @@ function Live({ t }: { t: Tokens }) {
       {/* tirer la liste vers le bas, tout en haut, puis lâcher : la séance se réduit aussi */}
       <ScrollView ref={scroll} contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" contentContainerStyle={[s.list, { paddingBottom: (focus ? padH : 0) + 120 }]}
         onScrollEndDrag={e => { if (e.nativeEvent.contentOffset.y < -80) reduce(); }}>
+        {!!live.lieu && (
+          <Pressable onPress={lieuJour} hitSlop={6} style={[s.lieu, { backgroundColor: t.sunken }]} accessibilityRole="button" accessibilityLabel={`Lieu d’aujourd’hui : ${live.lieu.txt}. Changer`}>
+            <Text style={[s.lieuTxt, { color: t.text }]}>{LIEU_EMO[live.lieu.id] || ''} Aujourd’hui : {live.lieu.txt} ▾</Text>
+          </Pressable>
+        )}
         <View style={[s.stats, { borderColor: t.line }]} accessible accessibilityLabel={`Durée ${fmtDur(durMs)}, volume ${tot.vol} kilos, ${tot.n} séries`}>
           <Stat t={t} k="Durée" v={fmtDur(durMs)} /><Stat t={t} k="Volume" v={`${tot.vol.toLocaleString('fr-FR')} kg`} /><Stat t={t} k="Séries" v={String(tot.n)} />
         </View>
@@ -452,6 +464,7 @@ function Stat({ t, k, v }: { t: Tokens; k: string; v: string }) {
 }
 
 // Très gros record (paliers ronds, src/data/record-caps.ts) : plein écran, confettis courts, Continuer / Partager
+const LIEU_EMO: Record<string, string> = { salle: '🏋️', maison: '🏠', dehors: '🌳' };
 const CONF = ['#E8C15A', '#F2867C', '#6CC495', '#8DB2F0', '#B99AEE', '#F0B44C'];
 function CapScreen({ t, kg, au, onClose }: { t: Tokens; kg: number; au: string; onClose: () => void }) {
   // confettis tirés une seule fois (initialisation paresseuse de l'état : rien de recalculé à chaque rendu)
@@ -484,6 +497,8 @@ const s = StyleSheet.create({
   hFinish: { borderRadius: radius.pill, paddingHorizontal: space[4], paddingVertical: space[2] },
   hFinishTxt: { fontSize: font.md, fontWeight: '800' },
   stats: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, paddingBottom: space[3] },
+  lieu: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: space[3], paddingVertical: 7, marginBottom: space[3], minHeight: 34, justifyContent: 'center' },
+  lieuTxt: { fontSize: font.sm, fontWeight: '700' },
   stat: { flex: 1 }, statK: { fontSize: font.xs, fontWeight: '600' }, statV: { fontSize: font.lg, fontWeight: '800', fontVariant: ['tabular-nums'] },
   banner: { position: 'absolute', left: space[3], right: space[3], borderRadius: radius.lg, padding: space[3], gap: 3, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
   bnT: { color: '#1F1400', fontSize: font.lg, fontWeight: '900' }, bnS: { color: '#1F1400', fontSize: font.sm, fontWeight: '600' },

@@ -6,7 +6,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'rea
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ExThumb } from '@/components/ex-thumb';
-import { type Alt, call, type Replace, showWeb, showWebTab } from '@/data/bridge';
+import { type Alt, call, type Replace, type SalleDec, showWeb, showWebTab } from '@/data/bridge';
 import { EQ_PILLS, type Eq, eqOf, exSearch, GROUPS, MUSCLE_GROUP, type PickItem, type Stats } from '@/data/exsearch';
 import { font, radius, space, type Tokens, useTokens } from '@/theme';
 
@@ -39,6 +39,8 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
   const [ask, setAsk] = useState<string | null>(null); // zone en attente d'accord (1re fois)
   const [undo, setUndo] = useState<string | null>(null);
   useEffect(() => { if (!undo) return; const id = setTimeout(() => setUndo(null), 6000); return () => clearTimeout(id); }, [undo]); // « Annuler » visible 6 s, puis la barre s’efface (elle cachait une ligne de la liste)
+  // « Ma salle », lot E (11/12) : la ligne « Pas cette machine ici ? Décocher › » ; dec = ce qu'on vient de décocher (bandeau « Annuler »)
+  const [dec, setDec] = useState<SalleDec | null>(null);
   const [extra, setExtra] = useState<Extra>({});
   const [busy, setBusy] = useState(false);
   const [all, setAll] = useState(showAll);
@@ -85,6 +87,9 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
   const onZone = (zone: string) => { if (v.agreed) addPain(zone); else setAsk(zone); };
   const agree = async () => { const z = ask; await call('painAgree').catch(() => {}); if (z) addPain(z); };
   const cancelPain = async () => { const z = undo; setUndo(null); if (z) { await call('painRemove', z).catch(() => {}); setExtra({}); load(); } };
+  const uncheck = async () => { const d = v.dec; if (!d) return; const r = await call<SalleDec | null>('salleDec', d.id).catch(() => null);
+    if (r) { Haptics.selectionAsync(); setDec(r); setExtra({}); load(); } };
+  const recheck = async () => { const d = dec; setDec(null); if (d) { await call('salleUndo', d).catch(() => {}); setExtra({}); load(); } };
   const pains = (add?: boolean) => { done(); setTimeout(() => { showWebTab('profile'); call('painsPage', !!add).catch(() => {}); }, 350); };
 
   const zoneName = (z: string) => v.hurt.find(h => h.zone === z)?.pill || z;
@@ -100,7 +105,7 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
     : rowsSug;
   const empty = searching ? 'Aucun exercice. Enlève un filtre ou change la recherche.' : tab === 'recent' ? 'Pas encore d’exercice récent.'
     : v.gym == null ? `Aucun autre exercice de ta salle pour ces muscles${v.risky.length ? ' qui ménage ta douleur' : ''}. Cherche dans « Tous ».`
-    : all ? 'Aucun exercice proche. Cherche dans « Tous ».' : `Aucun autre exercice de ta salle pour ces muscles${v.risky.length ? ' qui ménage ta douleur' : ''}. Touche « Tout afficher ».`;
+    : all ? 'Aucun exercice proche. Cherche dans « Tous ».' : `${v.txt?.vide || 'Aucun autre exercice de ta salle pour ces muscles'}${v.risky.length ? ' qui ménage ta douleur' : ''}. Touche « Tout afficher ».`;
 
   const header = (
     <View style={{ gap: space[2] }}>
@@ -170,9 +175,9 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
       )}
       {!searching && tab === 'sug' && v.gym != null && (
         <View style={s.gym}>
-          <Text style={[s.small, { color: t.muted, flex: 1 }]}>{all ? 'Tous les exercices proches' : v.gym ? `${v.gym} dans ta salle` : 'Aucun dans ta salle'}</Text>
+          <Text style={[s.small, { color: t.muted, flex: 1 }]}>{all ? 'Tous les exercices proches' : v.txt?.bar || (v.gym ? `${v.gym} dans ta salle` : 'Aucun dans ta salle')}</Text>
           <Pressable onPress={toggleAll} hitSlop={12} accessibilityRole="button" accessibilityState={{ selected: all }}>
-            <Text style={[s.small, s.b, { color: t.text }]}>{all ? 'Ta salle seulement ›' : 'Tout afficher ›'}</Text>
+            <Text style={[s.small, s.b, { color: t.text }]}>{all ? v.txt?.seul || 'Ta salle seulement ›' : 'Tout afficher ›'}</Text>
           </Pressable>
         </View>
       )}
@@ -181,9 +186,26 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
 
   return (
     <View style={{ flex: 1, backgroundColor: t.card }}>
-      <FlatList data={rowsList} keyExtractor={r => r.k} keyboardShouldPersistTaps="handled" contentContainerStyle={s.wrap} ListHeaderComponent={header}
+      <FlatList data={rowsList} keyExtractor={r => r.k} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.wrap, (!!v.dec || !!dec) && { paddingBottom: 110 }]} ListHeaderComponent={header}
         ListEmptyComponent={<Text style={[s.body, { color: t.muted, textAlign: 'center', marginTop: space[4] }]}>{empty}</Text>}
         renderItem={({ item: r }) => <AltRow r={r} t={t} busy={busy} onTake={take} />} />
+      {/* collé en bas de la fenêtre (cahier § 8.6) : la ligne, ou le bandeau « Annuler » juste après avoir décoché */}
+      {!!dec && !undo && (
+        <View style={[s.foot, { backgroundColor: t.card }]}>
+          <View style={[s.dec, { backgroundColor: t.hero }]} accessibilityLiveRegion="polite">
+            <Text style={[s.body, { color: t.onHero, flex: 1 }]}>« {dec.nom} » décoché {dec.lieuTxt}.</Text>
+            <Pressable onPress={recheck} hitSlop={10} accessibilityRole="button"><Text style={[s.body, s.b, { color: t.onHero, textDecorationLine: 'underline' }]}>Annuler</Text></Pressable>
+          </View>
+        </View>
+      )}
+      {!!v.dec && !dec && !undo && (
+        <View style={[s.foot, { backgroundColor: t.card }]}>
+          <View style={[s.dec, { backgroundColor: t.sunken }]}>
+            <Text style={[s.body, { color: t.text, flex: 1 }]}><Text style={s.b}>{v.dec.q}</Text> {v.dec.t}</Text>
+            <Pressable onPress={uncheck} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Décocher ${v.dec.nom}`}><Text style={[s.body, s.b, { color: t.accent }]}>Décocher ›</Text></Pressable>
+          </View>
+        </View>
+      )}
       {!!undo && (
         <View style={[s.toast, { backgroundColor: t.hero }]}>
           <Text style={[s.body, { color: t.onHero, flex: 1 }]}>{zoneName(undo)} ajouté{['epaule', 'hanche', 'cheville'].includes(undo) ? 'e' : ''} à Mes douleurs</Text>
@@ -241,5 +263,7 @@ const s = StyleSheet.create({
   tag: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: space[2], paddingVertical: 2, marginTop: 2 },
   tagTxt: { fontSize: font.xs, fontWeight: '700' },
   take: { fontSize: font.md, fontWeight: '700' },
+  foot: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space[4], paddingTop: space[2], paddingBottom: space[6] },
+  dec: { borderRadius: radius.md, padding: space[3], flexDirection: 'row', alignItems: 'center', gap: space[3] },
   toast: { position: 'absolute', left: space[4], right: space[4], bottom: space[6], borderRadius: radius.md, padding: space[3], flexDirection: 'row', alignItems: 'center', gap: space[2] },
 });

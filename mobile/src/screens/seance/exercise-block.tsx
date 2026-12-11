@@ -100,6 +100,12 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
           <Text style={[s.riskTxt, { color: t.fn.warn }]}>⚠ Peut charger {ex.risk}</Text><Text style={[s.riskTxt, { color: t.fn.warn, fontWeight: '700' }]}>Remplacer ›</Text>
         </Pressable>
       )}
+      {/* « Ma salle », lot D (11/12) : l'exercice ne se fait pas dans le lieu du jour ; la ligne ouvre « Remplacer » (rien n'est remplacé tout seul) */}
+      {!!ex.nf && (
+        <Pressable onPress={() => go('/remplacer', { i: String(i) })} style={[s.risk, { backgroundColor: t.sunken }]} accessibilityRole="button" accessibilityLabel={`${ex.nf}. Remplacer`}>
+          <Text style={[s.riskTxt, { color: t.text }]}>{ex.nf}</Text><Text style={[s.riskTxt, { color: t.text, fontWeight: '700' }]}>Remplacer ›</Text>
+        </Pressable>
+      )}
       {!!note && <Text style={[s.note, { color: t.muted }]} numberOfLines={2}>✎ {note}</Text>}
 
       {/* en-tête du tableau seulement s'il y a des lignes (exercice vidé : la ligne grise « La dernière fois… » suffit) */}

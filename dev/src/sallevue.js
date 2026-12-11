@@ -64,10 +64,10 @@ function viewMaSalle() {
 }
 // la feuille des trois lieux : « voir » (quel lieu afficher dans Ma salle) ou « hab » (changer de lieu habituel)
 function msLieuSheet(mode) {
-  return () => { const hab = lieuHabituel(), cur = mode === "hab" ? hab : msSt().lieu;
-    return `<div data-u="muscu"><h2 style="margin:0 0 4px">${mode === "hab" ? "Ton lieu habituel" : "Quel lieu afficher ?"}</h2>
-      <p class="xs mut" style="margin:0 0 10px">${mode === "hab" ? "Celui où tu t'entraînes le plus souvent. Tu pourras toujours changer de lieu pour une séance." : "Chaque lieu a sa propre liste de matériel."}</p>
-      <div class="plist" role="radiogroup">${SALLE_LIEUX.map(([k, n]) => { const c = salleCompte(k).n; return `<button class="prow-in msopt" role="radio" aria-checked="${k === cur}" data-act="${mode === "hab" ? "msHab" : "msLieu"}" data-v="${k}"><span class="msem" aria-hidden="true">${MS_EMO[k]}</span><span class="grow"><b>${n}</b>${k === hab ? ` <span class="msbadge">habituel</span>` : ""}<span class="msx">${c} matériel${c > 1 ? "s" : ""} coché${c > 1 ? "s" : ""}</span></span><span class="msradio${k === cur ? " on" : ""}" aria-hidden="true"></span></button>`; }).join("")}</div>
+  return () => { const hab = lieuHabituel(), jour = mode === "jour", cur = jour ? lieuDuJour() : mode === "hab" ? hab : msSt().lieu;
+    return `<div data-u="muscu"><h2 style="margin:0 0 4px">${jour ? "Où t'entraînes-tu aujourd'hui ?" : mode === "hab" ? "Ton lieu habituel" : "Quel lieu afficher ?"}</h2>
+      <p class="xs mut" style="margin:0 0 10px">${jour ? "Seulement pour cette séance. Ton lieu habituel ne change pas." : mode === "hab" ? "Celui où tu t'entraînes le plus souvent. Tu pourras toujours changer de lieu pour une séance." : "Chaque lieu a sa propre liste de matériel."}</p>
+      <div class="plist" role="radiogroup">${SALLE_LIEUX.map(([k, n]) => { const c = salleCompte(k).n; return `<button class="prow-in msopt" role="radio" aria-checked="${k === cur}" data-act="${jour ? "ljSet" : mode === "hab" ? "msHab" : "msLieu"}" data-v="${k}"><span class="msem" aria-hidden="true">${MS_EMO[k]}</span><span class="grow"><b>${n}</b>${k === hab ? ` <span class="msbadge">habituel</span>` : ""}<span class="msx">${c} matériel${c > 1 ? "s" : ""} coché${c > 1 ? "s" : ""}</span></span><span class="msradio${k === cur ? " on" : ""}" aria-hidden="true"></span></button>`; }).join("")}</div>
       <button class="sec" style="width:100%;margin-top:10px" data-act="closeSheet">Fermer</button></div>`; };
 }
 // après une case cochée ou un changement d'onglet : on ne refait que la liste (l'écran ne remonte pas)
@@ -130,3 +130,17 @@ Object.assign(ACT, {
 // les deux entrées « au premier besoin » : le bouton « Remplacer… » et l'ouverture du générateur de programme
 (function () { ["rpOpen", "genOpen"].forEach(k => { const a0 = ACT[k]; if (typeof a0 !== "function") return;
   ACT[k] = function (el) { if (salleQuestionDue()) { salleQuestionOuvrir(r => { if (r === "ok") a0(el); }); return; } return a0(el); }; }); })();
+
+// ===================== lot D : le lieu du jour sur la séance (§ 8.4) =====================
+// Sous le titre de la séance, la pastille « Aujourd'hui : en salle ▾ » ; un toucher ouvre « Où t'entraînes-tu aujourd'hui ? » (les trois lieux,
+// « habituel » sur le lieu habituel). Le choix vaut pour cette séance seulement (w.lieu) : la suivante repart du lieu habituel (startW).
+// Un exercice de la séance qui n'est pas faisable dans le lieu du jour porte la ligne « Pas faisable dehors · Remplacer › » ; rien n'est
+// jamais remplacé tout seul. Idée de MyoAdapt (« Training environment » sur la séance) ; chez nous : trois lieux fixes, et on signale au lieu de changer.
+const lieuJourHTML = w => w && w.live ? `<button class="mspast msjour" data-act="ljOpen" aria-haspopup="dialog" aria-label="Lieu d'aujourd'hui : ${lieuNom(lieuDuJour(), 2)}. Changer">${MS_EMO[lieuDuJour()]} Aujourd'hui : ${lieuNom(lieuDuJour(), 2)} <span aria-hidden="true">▾</span></button>` : "";
+function lieuLineHTML(exId, i) { const L = lieuDuJour(); if (exFaisable(exId, L)) return "";
+  return `<button class="rpline xs msnf" data-act="rpOpen" data-i="${i}" aria-label="${lieuTxt(L).pas}. Remplacer"><span>${lieuTxt(L).pas}</span><b>Remplacer ›</b></button>`; }
+function lieuJourSet(l) { const w = liveWorkout(); if (!w || !lieuOk(l)) return false; if (w.lieu !== l) updW(x => { x.lieu = l; }); return true; }
+Object.assign(ACT, {
+  ljOpen: () => openSheet(msLieuSheet("jour")),
+  ljSet: el => { if (!lieuJourSet(el.dataset.v)) return; closeSheet(); render(); },
+});

@@ -20,6 +20,12 @@ const SALLE = (() => {
 const salleDoc = () => Store.get("salle", {});
 const lieuOk = l => SALLE_LIEUX.some(x => x[0] === l);
 const lieuNom = (l, k = 1) => (SALLE_LIEUX.find(x => x[0] === l) || SALLE_LIEUX[0])[k];
+// les mots de chaque lieu (lot D) : en salle on garde « dans ta salle » ; ailleurs « faisable à la maison », « faisable dehors »
+const LIEU_TXT = {
+  salle: { n: n => `${n} dans ta salle`, zero: "Aucun dans ta salle", hors: "pas dans ta salle", seul: "Ta salle seulement ›", vide: "de ta salle", pas: "Pas dans ta salle", dans: "dans ta salle" },
+  maison: { n: n => `${n} faisable${n > 1 ? "s" : ""} à la maison`, zero: "Aucun faisable à la maison", hors: "pas faisable à la maison", seul: "À la maison seulement ›", vide: "faisable à la maison", pas: "Pas faisable à la maison", dans: "à la maison" },
+  dehors: { n: n => `${n} faisable${n > 1 ? "s" : ""} dehors`, zero: "Aucun faisable dehors", hors: "pas faisable dehors", seul: "Dehors seulement ›", vide: "faisable dehors", pas: "Pas faisable dehors", dans: "dehors" } };
+const lieuTxt = l => LIEU_TXT[lieuOk(l) ? l : "salle"];
 // lieu habituel : celui de la question du début (lot C) ; lieu du jour : celui de la séance en cours (il se choisit sur la séance, lot D)
 function lieuHabituel() { const l = salleDoc().lieu; return lieuOk(l) ? l : "salle"; }
 function lieuDuJour() { const w = typeof liveWorkout === "function" ? liveWorkout() : null; return w && lieuOk(w.lieu) ? w.lieu : lieuHabituel(); }
@@ -28,6 +34,13 @@ function setLieuHabituel(l) { if (!lieuOk(l)) return false; const d = Object.ass
 const salleDefaut = (lieu, id) => { const l = SALLE.by[id]; return !!l && (lieu === "salle" ? !l.rare : !!l[lieu]); };
 function salleCoche(lieu, id) { const v = ((salleDoc().c || {})[lieu] || {})[id]; return v ? !!v[0] : salleDefaut(lieu, id); }
 // cocher / décocher une ligne dans UN lieu (les autres lieux ne changent pas) ; l'heure sert à la règle « déjà fait » ci-dessous
+// remettre une case exactement comme elle était (« Annuler » du lot E) : avant = ce que salleBrut() avait rendu (rien = jamais touchée)
+const salleBrut = (lieu, id) => ((salleDoc().c || {})[lieu] || {})[id] || null;
+function salleRemet(lieu, id, avant) {
+  if (!lieuOk(lieu) || !SALLE.by[id]) return false;
+  const d = clone(salleDoc()); d.c = d.c || {}; d.c[lieu] = d.c[lieu] || {}; if (avant) d.c[lieu][id] = avant; else delete d.c[lieu][id];
+  if (!Object.keys(d.c[lieu]).length) delete d.c[lieu]; if (!Object.keys(d.c).length) delete d.c; Store.set("salle", d); return true;
+}
 function salleSet(lieu, id, on) {
   if (!lieuOk(lieu) || !SALLE.by[id]) return false;
   const d = clone(salleDoc()); d.c = d.c || {}; d.c[lieu] = d.c[lieu] || {}; d.c[lieu][id] = [on ? 1 : 0, Date.now()]; Store.set("salle", d); return true;
