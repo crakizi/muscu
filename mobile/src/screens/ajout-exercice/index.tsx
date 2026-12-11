@@ -4,8 +4,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { type ComponentRef, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Keyboard, Platform, Pressable, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 
 import { ExThumb } from '@/components/ex-thumb';
 import { call } from '@/data/bridge';
@@ -57,9 +58,15 @@ export function AddExercise({ pick, not }: { pick?: boolean; not?: string }) {
   const sections = useMemo(() => (az ? azSections(list).map(x => ({ letter: x.letter, data: x.data })) : []), [az, list]);
   const secList = useRef<SectionList<PickItem, { letter: string; data: PickItem[] }>>(null);
   const pending = useRef({ k: -1, tries: 0 });
+  // après un saut, le titre collé en haut (la lettre) ne se remet à sa place qu'au prochain défilement (défaut connu des listes à titres collés :
+  // en fin de liste il manquait, ou montrait une autre lettre). Une fois la liste posée, un aller-retour d'un pixel, invisible, le recale.
+  const off = useRef(0), settle = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const nudge = () => { const sr = secList.current?.getScrollResponder(), y = off.current; if (!sr) return;
+    sr.scrollTo({ y: y < 1 ? y + 1 : y - 1, animated: false }); requestAnimationFrame(() => sr.scrollTo({ y, animated: false })); };
   const jump = (k: number, retry = false) => { if (!sections[k]) return; // la section k arrive en haut ; si elle n'est pas encore dessinée, on s'en approche puis on corrige
     if (!retry) pending.current = { k, tries: 0 };
-    try { secList.current?.scrollToLocation({ sectionIndex: k, itemIndex: 1, /* 1 = première ligne : viser le titre (0) donnait une position fausse */ viewPosition: 0, viewOffset: 0, animated: false }); } catch {} };
+    try { secList.current?.scrollToLocation({ sectionIndex: k, itemIndex: 1, /* 1 = première ligne : viser le titre (0) donnait une position fausse */ viewPosition: 0, viewOffset: 0, animated: false }); } catch {}
+    settle.current.forEach(clearTimeout); settle.current = [150, 600].map(ms => setTimeout(nudge, ms)); };
   // nombre d'exercices si on choisit ce muscle / ces filtres (bouton « Voir N exercices »)
   const count = (m: MusSel, f: Filt = flt) => (items && stats ? exSearch(items, { q: dq, ...f, mus: m?.muscles || null, tab: 'all' }, stats).length : 0);
   const fCount = useMemo(() => (fSheet ? count(mus, flt) : 0), [fSheet, flt, mus, items, stats, dq]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -131,6 +138,8 @@ export function AddExercise({ pick, not }: { pick?: boolean; not?: string }) {
             maxToRenderPerBatch={60}
             updateCellsBatchingPeriod={10}
             stickySectionHeadersEnabled
+            onScroll={e => { off.current = e.nativeEvent.contentOffset.y; }}
+            onScrollBeginDrag={() => { settle.current.forEach(clearTimeout); settle.current = []; }}
             contentContainerStyle={{ paddingBottom: 40, paddingRight: 18 }}
             renderSectionHeader={({ section }) => (
               <View style={[s.secHead, { backgroundColor: t.page, borderBottomColor: t.line }]}><Text style={[s.secTxt, { color: t.accent }]} accessibilityRole="header">{section.letter}</Text></View>)}
@@ -223,22 +232,26 @@ const JUMP_TRIES = 300; // essais au plus pour atteindre une lettre lointaine (g
 
 // colonne de lettres à droite (Strong) : toucher ou glisser le doigt saute à la lettre, petit retour haptique à chaque lettre
 function LetterBar({ letters, onLetter, t }: { letters: string[]; onLetter: (k: number) => void; t: Tokens }) {
-  const box = useRef<ComponentRef<typeof View>>(null), geo = useRef({ y: 0, h: 1 }), last = useRef(-1);
-  // le geste passe par les fonctions « responder » de la vue (ce que PanResponder fait en dessous) : les refs ne sont lues qu'au moment
-  // du toucher, jamais pendant le rendu (règle react-hooks/refs), et la liste des lettres est toujours celle du dernier rendu
-  const at = (pageY: number) => { const n = letters.length, top = geo.current.y + (geo.current.h - n * LETTER_H) / 2; // les lettres sont centrées dans une colonne plus haute qu'elles
-    const k = Math.max(0, Math.min(n - 1, Math.floor((pageY - top) / LETTER_H)));
+  const [h, setH] = useState(0), last = useRef(-1);
+  // y = position du doigt dans la colonne ; les lettres sont centrées dans une colonne plus haute qu'elles
+  const at = (y: number) => { const n = letters.length, top = (h - n * LETTER_H) / 2;
+    const k = Math.max(0, Math.min(n - 1, Math.floor((y - top) / LETTER_H)));
     if (k !== last.current) { last.current = k; Haptics.selectionAsync(); onLetter(k); } };
+  // le geste passe par l'outil de gestes natif (comme « glisser la séance vers le bas ») : avec les fonctions « responder » de la vue,
+  // la fenêtre iOS (qui se tire vers le bas pour se fermer) prenait le doigt dès la 2e lettre et le glisser s'arrêtait là.
+  // minDistance 0 : le geste est à nous dès le premier millimètre, avant que la fenêtre ne s'en empare.
+  const pan = usePanGesture({ runOnJS: true, minDistance: 0, shouldCancelWhenOutside: false,
+    onBegin: e => { last.current = -1; at(e.y); }, // doigt posé : on saute tout de suite à la lettre touchée
+    onUpdate: e => at(e.y),
+    onFinalize: () => { last.current = -1; } });
   return (
-    <View ref={box} style={s.letters} accessibilityRole="adjustable" accessibilityLabel="Aller à une lettre"
-      onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderTerminationRequest={() => false}
-      onResponderGrant={e => { const pageY = e.nativeEvent.pageY; last.current = -1; box.current?.measure((_x: number, _y: number, _w: number, h: number, _px: number, py: number) => { geo.current = { y: py, h: h || 1 }; at(pageY); }); }}
-      onResponderMove={e => at(e.nativeEvent.pageY)}
-      onResponderRelease={() => { last.current = -1; }}
-      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-      onAccessibilityAction={e => { const k = Math.max(0, Math.min(letters.length - 1, (last.current < 0 ? 0 : last.current) + (e.nativeEvent.actionName === 'increment' ? 1 : -1))); last.current = k; onLetter(k); }}>
-      {letters.map(l => <Text key={l} style={[s.letter, { color: t.accent }]}>{l}</Text>)}
-    </View>
+    <GestureDetector gesture={pan}>
+      <View style={s.letters} onLayout={e => setH(e.nativeEvent.layout.height)} accessibilityRole="adjustable" accessibilityLabel="Aller à une lettre"
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        onAccessibilityAction={e => { const k = Math.max(0, Math.min(letters.length - 1, (last.current < 0 ? 0 : last.current) + (e.nativeEvent.actionName === 'increment' ? 1 : -1))); last.current = k; onLetter(k); }}>
+        {letters.map(l => <Text key={l} style={[s.letter, { color: t.accent }]}>{l}</Text>)}
+      </View>
+    </GestureDetector>
   );
 }
 
