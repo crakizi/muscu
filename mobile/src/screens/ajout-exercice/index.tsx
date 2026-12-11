@@ -59,7 +59,7 @@ export function AddExercise({ pick, not }: { pick?: boolean; not?: string }) {
   const pending = useRef({ k: -1, tries: 0 });
   const jump = (k: number, retry = false) => { if (!sections[k]) return; // la section k arrive en haut ; si elle n'est pas encore dessinée, on s'en approche puis on corrige
     if (!retry) pending.current = { k, tries: 0 };
-    try { secList.current?.scrollToLocation({ sectionIndex: k, itemIndex: 0, viewPosition: 0, viewOffset: 0, animated: false }); } catch {} };
+    try { secList.current?.scrollToLocation({ sectionIndex: k, itemIndex: 1, /* 1 = première ligne : viser le titre (0) donnait une position fausse */ viewPosition: 0, viewOffset: 0, animated: false }); } catch {} };
   // nombre d'exercices si on choisit ce muscle / ces filtres (bouton « Voir N exercices »)
   const count = (m: MusSel, f: Filt = flt) => (items && stats ? exSearch(items, { q: dq, ...f, mus: m?.muscles || null, tab: 'all' }, stats).length : 0);
   const fCount = useMemo(() => (fSheet ? count(mus, flt) : 0), [fSheet, flt, mus, items, stats, dq]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -128,15 +128,20 @@ export function AddExercise({ pick, not }: { pick?: boolean; not?: string }) {
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             initialNumToRender={14}
+            maxToRenderPerBatch={60}
+            updateCellsBatchingPeriod={10}
             stickySectionHeadersEnabled
             contentContainerStyle={{ paddingBottom: 40, paddingRight: 18 }}
             renderSectionHeader={({ section }) => (
               <View style={[s.secHead, { backgroundColor: t.page, borderBottomColor: t.line }]}><Text style={[s.secTxt, { color: t.accent }]} accessibilityRole="header">{section.letter}</Text></View>)}
             renderItem={({ item }) => <Row x={item} n={stats?.[item.id]?.n || 0} onPress={() => add(item)} t={t} />}
             ItemSeparatorComponent={() => <View style={[s.sep, { backgroundColor: t.line }]} />}
-            onScrollToIndexFailed={info => { // ligne pas encore dessinée : on s'en approche, puis on recommence
-              secList.current?.getScrollResponder()?.scrollTo({ y: info.averageItemLength * info.index, animated: false });
-              const p0 = pending.current; if (p0.tries++ < 4) setTimeout(() => { if (pending.current === p0) jump(p0.k, true); }, 60);
+            onScrollToIndexFailed={() => { // ligne pas encore dessinée : la liste ne se dessine que par morceaux, de haut en bas
+              // on va au bout de ce qui est déjà dessiné (la suite se dessine alors), puis on recommence, jusqu'à ce que la lettre soit là.
+              // Avant : on visait une position estimée ; trop courte, elle laissait la liste bloquée en route (M depuis A s'arrêtait à C).
+              // Un nouveau toucher remplace `pending` et arrête l'ancien saut.
+              secList.current?.getScrollResponder()?.scrollToEnd({ animated: false });
+              const p0 = pending.current; if (p0.tries++ < JUMP_TRIES) setTimeout(() => { if (pending.current === p0) jump(p0.k, true); }, 30);
             }}
           />
           <LetterBar letters={sections.map(x => x.letter)} onLetter={jump} t={t} />
@@ -213,12 +218,16 @@ function SortBtn({ sort, onPick, t }: { sort: Sort; onPick: (v: Sort) => void; t
   );
 }
 
+const LETTER_H = 15; // hauteur d'une lettre de la colonne (lineHeight de s.letter)
+const JUMP_TRIES = 300; // essais au plus pour atteindre une lettre lointaine (garde-fou : jamais de boucle sans fin)
+
 // colonne de lettres à droite (Strong) : toucher ou glisser le doigt saute à la lettre, petit retour haptique à chaque lettre
 function LetterBar({ letters, onLetter, t }: { letters: string[]; onLetter: (k: number) => void; t: Tokens }) {
   const box = useRef<ComponentRef<typeof View>>(null), geo = useRef({ y: 0, h: 1 }), last = useRef(-1);
   // le geste passe par les fonctions « responder » de la vue (ce que PanResponder fait en dessous) : les refs ne sont lues qu'au moment
   // du toucher, jamais pendant le rendu (règle react-hooks/refs), et la liste des lettres est toujours celle du dernier rendu
-  const at = (pageY: number) => { const n = letters.length; const k = Math.max(0, Math.min(n - 1, Math.floor((pageY - geo.current.y) / (geo.current.h / n))));
+  const at = (pageY: number) => { const n = letters.length, top = geo.current.y + (geo.current.h - n * LETTER_H) / 2; // les lettres sont centrées dans une colonne plus haute qu'elles
+    const k = Math.max(0, Math.min(n - 1, Math.floor((pageY - top) / LETTER_H)));
     if (k !== last.current) { last.current = k; Haptics.selectionAsync(); onLetter(k); } };
   return (
     <View ref={box} style={s.letters} accessibilityRole="adjustable" accessibilityLabel="Aller à une lettre"
