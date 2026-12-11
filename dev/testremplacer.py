@@ -310,7 +310,10 @@ async def main():
       # ---------- J. « Tout afficher » (option B choisie par Vuthy le 10/12) : sa salle d'abord, puis les exercices proches hors de sa salle ----------
       # on repart des données d'exemple : la section H a rendu actif un programme du catalogue, « Bras » et « Pecs/Dos » n'existaient plus
       # (la capture sombre de la section I montrait une séance vide au lieu de la fenêtre Remplacer)
-      await boot(); await ev("S.rpAll = false"); ids = await start("Bras"); k = ids.index("tri_oh_cable")
+      # « Ma salle » (11/12) : avec tout coché, presque tout le catalogue est « dans ta salle » ; pour avoir des exercices hors de sa salle,
+      # on décoche en salle les poids libres et les élastiques (une case décochée l'emporte, même sur un exercice déjà fait)
+      await boot(); await ev("S.rpAll = false"); await ev("['halteres', 'barre', 'barre_ez', 'kettlebell', 'elastiques'].forEach(l => salleSet('salle', l, false))")
+      ids = await start("Bras"); k = ids.index("tri_oh_cable")
       await ev(f"rpOpen({k})"); await wait(350)
       v0 = await ev(f"replaceView({k})"); bar = await pg.inner_text(".sheet .rpgym")
       check("B : ligne « N dans ta salle · Tout afficher › » sous les onglets", f"{v0['gym']} dans ta salle" in bar and "Tout afficher ›" in bar and v0["gym"] == len(v0["sug"]) + len(v0["risky"]) and v0["gym"] >= 1, bar)
@@ -349,7 +352,7 @@ async def main():
       check("B : avec une douleur, les exercices en plus la ménagent tous", len(vp["out"]) >= 1 and await ev(f"{json.dumps([r['id'] for r in vp['out']])}.every(id => !exRisk(id))"), [r["id"] for r in vp["out"]])
       await ev("painRemove('coude'); S.rpAll = false; closeSheet()"); await wait(150)
       # sa salle n'a rien : « Aucun dans ta salle », puis « conseillé » sur le meilleur des autres
-      ve = await ev("(() => { const g = gymExIds; gymExIds = () => new Set(); try { return [replaceView(0), replaceView(0, true)]; } finally { gymExIds = g; } })()")
+      ve = await ev("(() => { const g = exFaisable; exFaisable = () => false; try { return [replaceView(0), replaceView(0, true)]; } finally { exFaisable = g; } })()")
       check("B : sa salle n'a rien → 0 dans sa salle, et « conseillé » va au meilleur des autres", ve[0]["gym"] == 0 and ve[0]["sug"] == [] and len(ve[1]["out"]) >= 1
             and ve[1]["out"][0]["why"] is not None and all(r["why"] is None for r in ve[1]["out"][1:]), [(r["id"], r["why"]) for r in ve[1]["out"][:3]])
 

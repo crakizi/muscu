@@ -108,7 +108,7 @@ const ACT = {
   },
   // ----- séance
   startW: el => { const n = el.dataset.v; const P = program()[n] || { ex: [] }; const id = "w-" + Date.now(); S.draft = {}; S.warmOpen = !!P.warmup;
-    Store.set(id, { live: true, name: n, start: Date.now(), ex: P.ex.map(e => ({ id: e, sets: [] })), warm: {}, notes: "" }); scheduleTimer(); },
+    Store.set(id, { live: true, name: n, start: Date.now(), ex: P.ex.map(e => ({ id: e, sets: [] })), warm: {}, notes: "", lieu: lieuHabituel() }); scheduleTimer(); }, // lieu du jour (« Ma salle », 11/12) : chaque séance s'ouvre avec le lieu habituel
   toggleWarm: () => { S.warmOpen = !S.warmOpen; render(); },
   warmChk: el => updW(w => { w.warm = w.warm || {}; w.warm[el.dataset.v] = el.checked; }),
   showMusc: el => { S.bodyEx = el.dataset.v; openSheet(exMuscleSheet(el.dataset.v)); },
@@ -240,7 +240,7 @@ const ACT = {
   wMode: el => { S.wMode = el.dataset.v; render(); },
   gymPickEx: el => {
     const id = el.dataset.v; let w = liveWorkout();
-    if (!w) { const wid = "w-" + Date.now(); Store.set(wid, { live: true, name: "Séance", start: Date.now(), ex: [], warm: {}, notes: "" }); scheduleTimer(); w = liveWorkout(); }
+    if (!w) { const wid = "w-" + Date.now(); Store.set(wid, { live: true, name: "Séance", start: Date.now(), ex: [], warm: {}, notes: "", lieu: lieuHabituel() }); scheduleTimer(); w = liveWorkout(); }
     if (!(w.ex || []).some(e => e.id === id && !e.hidden)) { // retiré tout à l'heure (caché) : il revient avec ses séries, sinon on l'ajoute
       if ((w.ex || []).some(e => e.id === id && e.hidden)) addExToLive(id); else updW(o => o.ex.push({ id, sets: [] })); }
     openSheet(gymExSheet(id));

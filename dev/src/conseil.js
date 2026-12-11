@@ -52,7 +52,7 @@ function altLineText(last, guess, bodyOnly) {
 
 // ---------- données de la fenêtre Remplacer (C6) : web (remplacer.js) et iPhone (pont, « replaceView ») ----------
 // matériel précis (Smith d'après le nom) ; guidé = machine, poulie, Smith
-const eqKeyOf = id => { const x = getEx(id), n = x.name || ""; if (/smith/i.test(n)) return "smith"; if (/kettlebell/i.test(n)) return "kettlebell";
+const eqKeyOf = id => { const x = exAny(id), n = x.name || ""; if (/smith/i.test(n)) return "smith"; if (/kettlebell/i.test(n)) return "kettlebell";
   return x.eq || ((typeof EX_EQ !== "undefined" && EX_EQ[id]) || "autre"); };
 const GUIDED_EQ = { machine: 1, poulie: 1, smith: 1 };
 // dernière fois : séries de travail au meilleur poids → { n, txt « 36 kg × 8 » }, ou null ; + le poids le plus haut
@@ -90,13 +90,13 @@ const altFrom = id => ({ id, top: workTop(id), eq: loadKeyOf(id) });
 // poids de départ du remplaçant id, jamais fait, quand il prend la place de l'exercice from (altFrom) : seulement pour le même
 // mouvement avec un autre matériel, noté en poids × reps ; sinon null (« jamais fait », à lui de trouver la charge)
 function startFor(id, from) {
-  if (!from || !from.id || altLast(id) || getEx(id).eq === "corps" || (typeof mtOf === "function" && mtOf(id) !== "wr")) return null;
+  if (!from || !from.id || altLast(id) || exAny(id).eq === "corps" || (typeof mtOf === "function" && mtOf(id) !== "wr")) return null;
   const to = loadKeyOf(id); return eqBase(from.eq) !== eqBase(to) && sameMove(from.id, id) ? startGuess(from.top, from.eq, to) : null;
 }
 // déjà fait : seulement ce qu'il a vraiment fait ; jamais fait : « on part à environ … » s'il y a un poids de départ
 function altLine(id, from) {
   const last = altLast(id); if (last) return altLineText(last, null);
-  return altLineText(null, startFor(id, from), getEx(id).eq === "corps");
+  return altLineText(null, startFor(id, from), exAny(id).eq === "corps");
 }
 // « Prendre » (fenêtre Remplacer, variantes de la fiche) : le poids de départ à pré-remplir dans la 1re série, modifiable (Vuthy, 10/12).
 // e = la ligne de la séance qu'on remplace ; si son exercice n'a jamais été fait (deux échanges de suite), on part de celui d'origine
@@ -128,11 +128,20 @@ function realExId(id) {
 }
 // candidats classés pour remplacer l'exercice id (hors ceux de la liste exclude) : { list, risky, best }
 // out = true : ceux qui ne sont pas dans sa salle (les 60 plus proches, bien assez pour en montrer 8)
-function rankFor(id, exclude, out) {
-  const stats = exUseStats(), P = pains(), lvl = userLevel(), ids = replacementsFor(id, exclude || [], !!out);
-  const cands = (out ? ids.slice(0, 60) : ids).map(k => { const x = getEx(k), f = typeof exFicheOf === "function" ? exFicheOf(k) : null;
-    return { id: k, sim: exSimilarity(id, k), art: artOf(k), guided: !!GUIDED_EQ[eqKeyOf(k)], done: !!stats[k], niv: +x.niv || 1, pop: x.popNiv ?? (f && f.popNiv) ?? 1 }; });
-  return rankAlts(cands, { pains: P, level: lvl, from: { art: artOf(id) } });
+// lieu (« Ma salle », 11/12) : le lieu du jour pour la séance en cours ; sans lui, le lieu habituel
+function rankFor(id, exclude, out, lieu) {
+  const stats = exUseStats(), P = pains(), lvl = userLevel(), ids = replacementsFor(id, exclude || [], !!out, lieu, true);
+  // variante pas encore prise sans fiche à elle : la charge des articulations de son exercice de départ (jamais « sans risque » par défaut)
+  const cand = k => { const x = exAny(k), f = typeof exFicheOf === "function" ? exFicheOf(k) : null, F = (typeof window !== "undefined" && window.EX_FICHE) || {};
+    return { id: k, sim: exSimilarity(id, k), art: x.stub && !F[k] ? artOf(x.parent) : artOf(k), guided: !!GUIDED_EQ[eqKeyOf(k)], done: !!stats[k], niv: +x.niv || 1, pop: x.popNiv ?? (f && f.popNiv) ?? (x.lib ? 2 : 1) }; }; // exercice du catalogue sans fiche : après les « courants »
+  // nos exercices, ceux de la personne et ceux qu'elle a déjà faits : classés comme avant, en tête ; le reste du catalogue ensuite
+  // (les 60 plus proches, bien assez pour en montrer 8), classé avec les mêmes règles
+  const connu = k => !exAny(k).lib || !!stats[k], ctx = { pains: P, level: lvl, from: { art: artOf(id) } };
+  const a = rankAlts(ids.filter(connu).map(cand), ctx), b = rankAlts(ids.filter(k => !connu(k)).slice(0, 60).map(cand), ctx);
+  if (a.best && b.best) b.best.why = null;
+  // section ⚠ « Peuvent charger … » : seulement nos exercices et ceux qu'elle connaît, comme avant ; du reste du catalogue on ne garde
+  // que ce qui ménage ses douleurs (comme pour « Tout afficher »), sinon la section se remplit d'exercices éloignés (squat → arrachés)
+  return { list: a.list.concat(b.list), risky: a.risky, best: a.best || b.best };
 }
 // i = place dans la séance en cours → tout ce que la fenêtre affiche (sauf Récents / Tous, cherchés à part)
 // all (« Tout afficher », option B choisie par Vuthy le 10/12 ; idée d'Alpha Progression, « 64 similaires · Tout afficher ») : en plus,
@@ -140,11 +149,14 @@ function rankFor(id, exclude, out) {
 // ménagent ses douleurs (pas de 2e section ⚠). « conseillé » reste au meilleur de sa salle ; si sa salle n'a rien, au meilleur de ceux-là.
 function replaceView(i, all) {
   const w = liveWorkout(), e = w && w.ex[i]; if (!e) return null; const cur = e.id, x = getEx(cur), P = pains();
-  const inW = w.ex.map(q => q.id), from = altFrom(cur), r = rankFor(cur, inW), o = all ? rankFor(cur, inW, true) : null, bestOut = o && !r.best ? o.best : null;
-  const row = c => ({ id: c.id, name: getEx(c.id).name, img: exImgOf(c.id), line: altLine(c.id, from), why: c === r.best ? (c.why || "") : null, risk: c.risk[0] || null });
-  const rowOut = c => ({ id: c.id, name: getEx(c.id).name, img: exImgOf(c.id), line: [altLine(c.id, from), "pas dans ta salle"].filter(Boolean).join(" · "), why: c === bestOut ? (c.why || "") : null, risk: null, out: true });
+  const L = lieuDuJour(), inW = w.ex.map(q => q.id), from = altFrom(cur), r = rankFor(cur, inW, false, L), o = all ? rankFor(cur, inW, true, L) : null, bestOut = o && !r.best ? o.best : null;
+  r.risky = r.risky.slice(0, 8); // avec les variantes pas encore prises, la section ⚠ garde les 8 plus proches
+  // nom : celui de la fiche du catalogue pour une variante (« Développé couché (Smith machine) », pas « Smith »)
+  const nom = id => { const y = exAny(id), f = y.parent && typeof exFicheOf === "function" ? exFicheOf(id) : null; return (f && f.nom) || y.name; };
+  const row = c => ({ id: c.id, name: nom(c.id), img: exImgOf(c.id), line: altLine(c.id, from), why: c === r.best ? (c.why || "") : null, risk: c.risk[0] || null });
+  const rowOut = c => ({ id: c.id, name: nom(c.id), img: exImgOf(c.id), line: [altLine(c.id, from), "pas dans ta salle"].filter(Boolean).join(" · "), why: c === bestOut ? (c.why || "") : null, risk: null, out: true });
   const zones = [...new Set(r.risky.flatMap(c => c.risk))];
-  return { i, id: cur, name: x.name, img: exImgOf(cur), sets: (e.sets || []).length, agreed: painsAgreed(),
+  return { i, id: cur, name: x.name, img: exImgOf(cur), sets: (e.sets || []).length, agreed: painsAgreed(), lieu: L,
     pains: P.filter(p => p.zone !== "autre").map(p => ({ zone: p.zone, one: painZone(p.zone).one, ton: painZone(p.zone).ton, level: p.level })),
     hurt: artZones(artOf(cur)).map(z => ({ zone: z, pill: painCap(painZone(z).one) })),
     gym: Math.min(r.list.length, 8) + r.risky.length, all: !!all, out: o ? o.list.slice(0, 8).map(rowOut) : [],

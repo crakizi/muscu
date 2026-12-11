@@ -63,7 +63,7 @@ const EX = { bp: { name: 'Développé couché barre', eq: 'barre', fam: 'Dévelo
   root: { name: 'Curl marteau corde', eq: 'poulie' }, v_root_halteres: { name: 'Curl marteau haltères', eq: 'halteres', parent: 'root' },
   v_dbp_alterne: { name: 'Alterné', eq: 'halteres', parent: 'dbp' },
   lr: { name: 'Élévation latérale unilatérale (poulie)', eq: 'poulie' }, v_lr_dos: { name: 'Câble derrière le dos', eq: 'poulie', parent: 'lr' }, v_root_dos: { name: 'Dos au câble', eq: 'poulie', parent: 'root' } };
-const EX_DB = { root: ['poulie', null, []], dbp: ['halteres', null, []], lr: ['poulie', null, []] }, getEx = id => EX[id] || {}, exFicheOf = () => null, mtOf = () => 'wr', fmtSet = s => `${s.w} kg × ${s.r}`;
+const EX_DB = { root: ['poulie', null, []], dbp: ['halteres', null, []], lr: ['poulie', null, []] }, getEx = id => EX[id] || {}, exAny = getEx, exFicheOf = () => null, mtOf = () => 'wr', fmtSet = s => `${s.w} kg × ${s.r}`;
 const HIST = { bp: [{ sets: [{ w: 40, r: 10, wu: true }, { w: 100, r: 2 }, { w: 80, r: 8 }, { w: 80, r: 7 }] }, { sets: [{ w: 90, r: 8 }] }], pd: [{ sets: [{ w: 60, r: 10 }] }],
   root: [{ sets: [{ w: 30, r: 10 }] }] };
 const exerciseHistory = id => HIST[id] || [];

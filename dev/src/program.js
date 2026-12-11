@@ -1,11 +1,12 @@
 // ===================== PROGRAMMES, REMPLACEMENTS, SÉANCE FANTÔME =====================
-// exercices faisables dans TA salle = ceux des machines de la salle 3D (+ exercices perso)
-function gymExIds() { const s = new Set(); GYM_MACHINES.forEach(m => m.ex.forEach(id => s.add(id))); Object.entries(customEx()).forEach(([id, x]) => { if (!x.deleted) s.add(id); }); return s; }
+// exercices faisables dans TA salle : depuis le 11/12 (« Ma salle », salle.js), ceux dont le matériel est coché dans le lieu — plus les machines
+// de la salle 3D. Ancien nom gardé pour le pont des apps iPhone déjà installées (il l'enveloppe) : il renvoie le lieu habituel.
+function gymExIds() { return salleExIds(lieuHabituel()); }
 function banned() { return new Set(Store.get("program", {}).banned || []); }
 function allEx() { return Object.values(EX).concat(Object.values(customEx()).filter(x => !x.deleted)); } // exercice perso supprimé : plus proposé nulle part
 // note de proximité entre deux exercices (mêmes muscles principaux, même muscle ciblé…)
 function exSimilarity(a, b) {
-  const A = getEx(a), B = getEx(b); let s = 0;
+  const A = exAny(a), B = exAny(b); let s = 0;
   A.focus.forEach(m => { if (B.focus.includes(m)) s += 4; else if (B.prim.includes(m)) s += 2; });
   A.prim.forEach(m => { if (B.prim.includes(m)) s += 2; else if (B.sec.includes(m)) s += 0.5; });
   const gA = new Set(A.prim.map(m => MUSCLES[m]?.[1])); B.prim.forEach(m => { if (gA.has(MUSCLES[m]?.[1])) s += 1; });
@@ -13,9 +14,19 @@ function exSimilarity(a, b) {
   return s;
 }
 // out = true : les exercices proches qui ne sont PAS dans sa salle (fenêtre Remplacer › « Tout afficher », Vuthy 10/12)
-function replacementsFor(exId, exclude = [], out = false) {
-  const ok = gymExIds(), ban = banned(), ex = new Set([exId, ...exclude]);
-  return allEx().filter(x => !ex.has(x.id) && !ban.has(x.id) && ok.has(x.id) !== out).map(x => ({ id: x.id, s: exSimilarity(exId, x.id) })).filter(x => x.s >= 1).sort((p, q) => q.s - p.s).map(x => x.id);
+// lieu (« Ma salle », 11/12) : faisables dans ce lieu — le lieu du jour pour la séance en cours, sinon le lieu habituel.
+// Ordre : nos exercices et ceux de la personne d'abord, du plus proche au moins proche (l'ordre d'avant) ; puis le reste du catalogue,
+// par paliers de proximité (comme le badge « conseillé ») et, dans un palier, les plus courants d'abord (sallePref).
+// Jamais un exercice d'un autre genre : pas de cardio ni d'étirement pour remplacer de la musculation (salleGenre).
+// vars = true (fenêtre Remplacer seulement) : aussi les variantes pas encore prises de nos exercices qui ont leur fiche au catalogue
+// (« Développé couché (haltères) », « Squat (Smith machine) »…) — le même mouvement avec un autre matériel est souvent le meilleur
+// remplaçant ; prise, elle est créée (realExId). Les simples réglages (« Pieds serrés », « Assis »…) restent dans la fiche, sous « Variantes ».
+function replacementsFor(exId, exclude = [], out = false, lieu, vars = false) {
+  const C = salleCtx(lieu || lieuHabituel()), ban = banned(), ex = new Set([exId, ...exclude]), genre = salleGenre(exAny(exId)), cu = customEx();
+  const noms = new Set(), pool = vars ? allEx().concat(Object.values(varStubs()).filter(v => v.fiche && !cu[v.id] && !noms.has(v.name) && noms.add(v.name))) : allEx();
+  const c = pool.filter(x => !ex.has(x.id) && !ban.has(x.id) && salleGenre(x) === genre && exFaisable(x.id, null, C) !== out).map(x => ({ id: x.id, s: exSimilarity(exId, x.id), p: sallePref(x) })).filter(x => x.s >= 1);
+  const top = c.reduce((m, x) => (x.p ? Math.max(m, x.s) : m), 0), tier = x => (x.s >= top * 0.75 ? 0 : x.s >= top * 0.5 ? 1 : 2);
+  return c.sort((p, q) => (p.p ? 1 : 0) - (q.p ? 1 : 0) || (p.p ? tier(p) - tier(q) || p.p - q.p : 0) || q.s - p.s).map(x => x.id);
 }
 // ---------- « Je ne veux pas faire cet exo » ----------
 function refuseSheet(i, ctx = "live") {
@@ -32,7 +43,7 @@ function refuseSheet(i, ctx = "live") {
 }
 // remplaçant pris depuis « Pas envie » : même règle que les variantes (Vuthy, 29/11) — sans série il prend la place ;
 // avec des séries, elles restent sur l'ancien exercice (terminé) et le remplaçant s'ajoute juste dessous
-function refuseAlts(i) { const w = liveWorkout(), cur = w?.ex[i]?.id; return cur ? replacementsFor(cur, w.ex.map(e => e.id)).slice(0, 4) : []; }
+function refuseAlts(i) { const w = liveWorkout(), cur = w?.ex[i]?.id; return cur ? replacementsFor(cur, w.ex.map(e => e.id), false, lieuDuJour()).slice(0, 4) : []; }
 // poids de départ du remplaçant (même mouvement, autre matériel ; conseil.js) : { start } à poser sur sa ligne, ou {}
 // poids de départ « environ » d'une ligne de la séance (noté par « Prendre », ou variante jamais faite du programme ; conseil.js, lineStart)
 const lineStartOf = e => { const g = typeof lineStart === "function" ? lineStart(e) : e && e.start; return g > 0 ? g : null; };
@@ -126,11 +137,10 @@ const DAY_GROUPS = {
   all: ["Pectoraux", "Dos – largeur", "Dos – épaisseur", "Épaules latérales", "Biceps", "Triceps", "Quadriceps", "Ischios", "Fessiers", "Abdos"]
 };
 function genProgram(o) {
-  const split = SPLITS[o.days] || SPLITS[3]; const prio = new Set(o.prio || []); const ok = gymExIds(), ban = banned();
+  const split = SPLITS[o.days] || SPLITS[3]; const prio = new Set(o.prio || []); const lieu = lieuHabituel(), ok = salleExIds(lieu); // faisables dans le lieu habituel (« Ma salle », 11/12)
   const cnt = {}; split.forEach(([, k]) => DAY_GROUPS[k].forEach(g => cnt[g] = (cnt[g] || 0) + 1));
   const weekly = g => prio.has(g) ? 18 : ["Avant-bras", "Trapèzes", "Lombaires", "Adducteurs", "Abdos", "Mollets"].includes(g) ? 6 : 10;
   const maxSets = Math.max(8, Math.floor((o.minutes - 8) / 3.2));
-  const cands = allEx().filter(x => ok.has(x.id) && !ban.has(x.id));
   const isCompound = x => x.prim.length + x.sec.length >= 3;
   const used = {};
   const days = split.map(([name, k], di) => {
@@ -146,7 +156,8 @@ function genProgram(o) {
     const rem = {}; groups.forEach((g, gi) => rem[g] = needs[gi]);
     const grpOf = ms => [...new Set(ms.map(m => MUSCLES[m]?.[1]).filter(Boolean))];
     groups.forEach(g => {
-      const pool = cands.filter(x => grpOf(x.prim).includes(g))
+      // nos exercices et ceux de la personne ; moins de 4 pour ce muscle dans le lieu : complétés par les plus courants du catalogue (salleChoix)
+      const pool = salleChoix(x => grpOf(x.prim).includes(g), lieu, 4, ok)
         .sort((a, b) => ((used[a.id] || 0) - (used[b.id] || 0)) * 3 + (isCompound(b) - isCompound(a)) * 2 + ((o.keep || []).includes(b.id) - (o.keep || []).includes(a.id)));
       while (rem[g] >= 1.5 && pool.length) {
         const x = pool.shift(); if (ex.some(e => e.id === x.id)) continue;
@@ -167,7 +178,7 @@ function genSheet() {
   const G = S.genOpt || (S.genOpt = { days: 3, minutes: 60, prio: [], goal: "hyp" });
   const prog = S.gen;
   return `<div class="row between"><h2>Créer un programme</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-    <p class="sm mut">Seulement avec les machines de <b>ta salle</b> (UAX), sans les exercices que tu as refusés.</p>
+    <p class="sm mut">Avec ce qui est faisable <b>${lieuNom(lieuHabituel(), 2)}</b>, sans les exercices que tu as refusés.</p>
     <h3>Séances par semaine</h3><div class="chips">${[2, 3, 4, 5, 6].map(n => `<button class="chip ${G.days === n ? "on" : ""}" data-act="genSet" data-k="days" data-v="${n}">${n}</button>`).join("")}</div>
     <h3>Durée d'une séance</h3><div class="chips">${[45, 60, 75, 90].map(n => `<button class="chip ${G.minutes === n ? "on" : ""}" data-act="genSet" data-k="minutes" data-v="${n}">${n} min</button>`).join("")}</div>
     <h3>Muscles prioritaires</h3><div class="chips">${VOLUME_GROUPS.map(g => `<button class="chip ${G.prio.includes(g) ? "on" : ""}" data-act="genPrio" data-v="${esc(g)}">${esc(g)}</button>`).join("")}</div>
@@ -465,7 +476,7 @@ const EX_DB = {
 const slugVar = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
 const varRoot = id => { const x = getEx(id); return x.parent && EX_DB[x.parent] ? x.parent : x.like && EX_DB[x.like] ? x.like : id; }; // exercice perso : les variantes de son modèle
 const varKey = (parent, v) => v[3] || `v_${parent}_${slugVar(v[1])}`;
-function exImgOf(exId) { const x = getEx(exId); return EX_DB[exId]?.[1] || x.img || null; } // variante sans photo à elle : pas celle de l'origine (autre matériel)
+function exImgOf(exId) { const x = exAny(exId); return EX_DB[exId]?.[1] || x.img || null; } // variante sans photo à elle : pas celle de l'origine (autre matériel)
 // [{ key, eq, name, desc, id|null, img|null, current }] : la version de départ en tête, puis les variantes de l'exercice d'origine
 function exVariants(exId) {
   const root = varRoot(exId), db = EX_DB[root]; if (!db) return [];
@@ -491,6 +502,20 @@ function ensureVariant(parentId, key) {
 // le 06/12 d'abord, sinon celles de la fiche) · « Variantes et alternatives » replié · « Pourquoi ça marche » replié.
 // Sans fiche du catalogue (exercice perso…) : rien de nouveau ne s'affiche.
 // exercice, ou variante pas encore créée (« v_… »), → { id, name, img, sub } ; inconnu ou supprimé → null
+// variante pas encore prise vue comme un exercice (« Ma salle », 11/12), pour la proposer dans Remplacer comme les autres : muscles de son
+// exercice de départ ; nom de sa fiche du catalogue (« Développé couché (haltères) »), sinon « <famille> – <variante> »
+let _varStubs = null;
+function varStubs() {
+  if (_varStubs) return _varStubs; _varStubs = {};
+  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/s\b/g, "");
+  Object.keys(EX_DB).forEach(r => (EX_DB[r][2] || []).forEach(v => { const k = varKey(r, v), px = EX[r]; if (v[3] || !px || EX[k]) return;
+    const f = typeof exFicheOf === "function" ? exFicheOf(k) : null, fam = px.fam || px.name;
+    _varStubs[k] = { id: k, name: (f && f.nom) || (norm(v[1]).includes(norm(fam)) ? v[1] : fam + " – " + v[1]), cat: px.cat, prim: px.prim, sec: px.sec, focus: px.focus, parent: r,
+      img: v[4] || null, eq: (typeof EX_EQ !== "undefined" && EX_EQ[k]) || undefined, stub: true, fiche: !!(f && f.nom) }; }));
+  return _varStubs;
+}
+// un exercice ou, à défaut, une variante pas encore prise
+const exAny = id => EX[id] || customEx()[id] || varStubs()[id] || getEx(id);
 function exRefOf(id) {
   if (EX[id] || customEx()[id]) { const x = getEx(id); if (x.deleted) return null;
     return { id, name: x.name, img: exImgOf(id), sub: x.parent && EX_DB[x.parent] ? "variante de " + getEx(x.parent).name : "" }; }
