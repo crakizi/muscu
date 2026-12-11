@@ -54,6 +54,11 @@ export type ExFiche = { desc: string; tips: string[]; errs: string[]; syn: strin
 // « Articulations sollicitées » (09/12) : hurt = « à l'épaule » si une douleur déclarée est chargée ; best = remplaçant conseillé plus doux
 export type ExArt = { rows: { zone: string; name: string; n: number; hurt: boolean }[]; hurt: string | null; best: { id: string; name: string } | null };
 // formulaire d'un exercice perso (créer / modifier)
+// « Ma salle », § 18 : le matériel ajouté par la personne (« Nouvel exercice » le propose avant la liste)
+export type SalleMat = { id: string; nom: string };
+export type SalleMats = { items: SalleMat[]; sel: string[] } | null;
+export type SalleMatFound = { connus: { id: string; nom: string; n: number }[]; deja: { id: string; nom: string; perso: boolean }[] } | null;
+export type SalleMatAdded = { id?: string; nom?: string; n?: number; lieu?: string; error?: string };
 export type CustomForm = { id?: string; name: string; like: string | null; likeName?: string; eq: string; prim: string[]; sec: string[]; mt: string; note: string };
 export type ProgInfo = { id: string; name: string; days: number; week: number | null; deload: boolean; next: { name: string; ex: number; min: number | null; rest: number | null } | null; sessions: { name: string; n: number }[] };
 // Remplacer (C6, 09/12) : une ligne (why : raison du conseil, « » = conseillé sans raison, null = pas conseillé ; risk : « ton épaule »)
@@ -390,7 +395,7 @@ export const INJECT = `(function(){
       // (message « open remplacer »). App web publiée plus ancienne : jamais de question.
       // lot D : le lieu du jour (cette séance seulement) ; lot E : décocher une ligne de matériel dans le lieu du jour, et « Annuler »
       lieuSet: function(l){ return typeof lieuJourSet === 'function' ? lieuJourSet(l) : false; },
-      salleDec: function(id){ if (typeof salleBrut !== 'function') return null; var L = lieuDuJour(), l = SALLE.by[id]; if (!l || !salleCoche(L, id)) return null;
+      salleDec: function(id){ if (typeof salleBrut !== 'function') return null; var L = lieuDuJour(), l = typeof salleLigne === 'function' ? salleLigne(id) : SALLE.by[id]; if (!l || !salleCoche(L, id)) return null;
         var avant = salleBrut(L, id); salleSet(L, id, false); return { id: id, nom: l.nom, lieu: L, lieuTxt: lieuNom(L, 2), avant: avant }; },
       salleUndo: function(d){ return typeof salleRemet === 'function' && d ? salleRemet(d.lieu, d.id, d.avant) : false; },
       salleDue: function(){ return typeof salleQuestionDue === 'function' && typeof salleQuestionOuvrir === 'function' && !!salleQuestionDue(); },
@@ -526,14 +531,29 @@ export const INJECT = `(function(){
       saveEx: function(d){ return saveCustomEx(d); },
       delEx: function(id){ return deleteCustomEx(id); },
       exForm: function(id){ return customExForm(id); },
+      // « Ma salle », § 18 (11/12) : le matériel ajouté par la personne, pour « Nouvel exercice » (« Matériel · mes ajouts », avant la liste).
+      // mats : ses ajouts et ceux déjà reliés à cet exercice ; matCherche : ce que l'app connaît déjà sous ce nom ; matAjout : créer
+      // (coché dans le lieu du jour, décoché ailleurs) ; matLier : relier l'exercice enregistré. App web publiée plus ancienne : rien (null).
+      mats: function(exId){ if (typeof sallePerso !== 'function') return null;
+        return { items: sallePerso().map(function(l){ return { id: l.id, nom: l.nom }; }), sel: exId ? (salleLiens()[exId] || []) : [] }; },
+      matCherche: function(q){ if (typeof salleChercheMateriel !== 'function') return null; var r = salleChercheMateriel(q);
+        return { connus: r.connus.map(function(c){ return { id: c.id, nom: c.nom, n: c.n }; }), deja: r.liste.filter(function(l){ return salleNomCle(l.nom) === salleNomCle(q); }).map(function(l){ return { id: l.id, nom: l.nom, perso: !!l.perso }; }) }; },
+      matAjout: function(d){ if (typeof salleMatSave !== 'function') return { error: "Mets l'app à jour pour ajouter un matériel." };
+        var r = salleMatSave(d && d.k ? { k: d.k } : { nom: d && d.nom, onglet: d && d.onglet, ex: [] }, lieuDuJour()); if (r.error) return r;
+        var l = salleLigne(r.id); return { id: r.id, nom: l.nom, n: salleExNoms(l.ex).length, lieu: lieuNom(lieuDuJour(), 2) }; },
+      matLier: function(exId, mats){ return typeof salleLier === 'function' ? salleLier(exId, mats || []) : false; },
       takeVar: function(i, key, keep){ return takeVar(i, key, !!keep); }
     }
   };
   function food(f){ var o = JSON.parse(JSON.stringify(f)); o.portions = portionsFor(f); return o; }
   // « Ma salle » : pendant la question du lieu (une feuille de l'app web, ouverte aussi par le générateur de programme), la pastille
   // « séance en cours » de l'iPhone se cache : elle couvrait le bouton « Continuer »
+  // pq : la question du lieu est ouverte ; pm : la feuille « Ajouter un matériel » (§ 18) l'est — la pastille couvrait son champ « Nom »
+  var pq = false, pm = false, pillOff = function(){ send({ type: 'pill', off: pq || pm }); };
+  if (typeof msaOuvert === 'function' && typeof renderSheet === 'function') { var rs0 = renderSheet;
+    renderSheet = function(){ var x = rs0.apply(this, arguments), on = !!msaOuvert(); if (on !== pm) { pm = on; pillOff(); } return x; }; }
   if (typeof salleQuestionOuvrir === 'function') { var sq0 = salleQuestionOuvrir;
-    salleQuestionOuvrir = function(suite){ send({ type: 'pill', off: true }); return sq0(function(r){ send({ type: 'pill', off: false });
+    salleQuestionOuvrir = function(suite){ pq = true; pillOff(); return sq0(function(r){ pq = false; pillOff();
       // « Il manque quelque chose ? Chercher › » : la recherche d'exercices de la séance de l'iPhone (sans séance en cours : l'onglet Séance)
       if (r === 'chercher') { send({ type: 'open', screen: typeof liveWorkout === 'function' && liveWorkout() ? 'ajout-exercice' : 'seance' }); return true; }
       return suite ? suite(r) : undefined; }); }; }

@@ -6,8 +6,10 @@
 //   salleListeHTML(lieu, st)          les onglets et les lignes à cocher d'un lieu (sert aux deux écrans)
 //   salleEtapeMaterielHTML(lieu, st)  l'étape « Ton matériel » avec son bouton « C'est bon » : une étape réutilisable, faite pour
 //                                     entrer telle quelle dans le questionnaire du début (cahier § 8.5)
-//   viewMaSalle()                     Profil › Ma salle : le lieu affiché dans une pastille avec un menu, puis la même liste ;
-//                                     chaque case est gardée tout de suite, sans bouton « Enregistrer »
+//   viewMaSalle()                     Profil › Ma salle : une seule ligne en haut (la pastille du lieu avec son menu, « Lieu habituel ·
+//                                     46 sur 46 », « Changer » : décision de Vuthy du 11/12 à 13 h 10, la liste commence tout de suite),
+//                                     puis la même liste ; chaque case est gardée tout de suite, sans bouton « Enregistrer »
+// Le matériel ajouté par la personne (« Ajoutés par toi », cahier § 18) : src/sallemat.js.
 // État : S.ms = { lieu (celui qu'on regarde), onglet, rare (les 4 lignes rares dépliées), q (dans l'étape du questionnaire), fin }
 const MS_EMO = { salle: "🏋️", maison: "🏠", dehors: "🌳" };
 const msSt = () => S.ms || (S.ms = { lieu: lieuHabituel(), onglet: "materiel", rare: false });
@@ -20,7 +22,7 @@ function msImgs() {
 }
 // combien de lignes cochées dans un lieu : « 46 sur 46 » (les 4 lignes rares ne comptent dans le total que si on les a cochées)
 function salleCompte(lieu) {
-  const L = SALLE.lignes, on = L.filter(l => salleCoche(lieu, l.id));
+  const L = salleToutes(), on = L.filter(l => salleCoche(lieu, l.id)); // avec le matériel ajouté par la personne (cahier § 18.3)
   return { n: on.length, tot: L.filter(l => !l.rare).length + on.filter(l => l.rare).length };
 }
 const msChange = lieu => Object.keys((salleDoc().c || {})[lieu] || {}).length > 0; // la personne a déjà touché à la liste de ce lieu
@@ -33,17 +35,22 @@ function salleSousTitre(lieu) {
 }
 function salleListeHTML(lieu, st) {
   msImgs();
-  const on = id => salleCoche(lieu, id), tab = SALLE.onglets.some(o => o[0] === st.onglet) ? st.onglet : "materiel";
-  const tabs = `<div class="segtabs mstabs" role="tablist" aria-label="Familles de matériel">${SALLE.onglets.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-act="msTab" data-v="${k}">${l} <span class="msn">${SALLE.lignes.filter(x => x.onglet === k && !x.rare).length}</span></button>`).join("")}</div>`;
+  const on = id => salleCoche(lieu, id), tab = SALLE.onglets.some(o => o[0] === st.onglet) ? st.onglet : "materiel", perso = sallePerso();
+  const tabs = `<div class="segtabs mstabs" role="tablist" aria-label="Familles de matériel">${SALLE.onglets.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-act="msTab" data-v="${k}">${l} <span class="msn">${SALLE.lignes.filter(x => x.onglet === k && !x.rare).length + perso.filter(x => x.onglet === k).length}</span></button>`).join("")}</div>`;
   const row = l => { const o = on(l.id); return `<button class="msrow${o ? "" : " off"}" role="checkbox" aria-checked="${o}" data-act="msToggle" data-v="${l.id}"><span class="msimg msi-${l.id}" aria-hidden="true"></span><span class="msnom">${esc(l.nom)}</span><span class="mschk" aria-hidden="true">${o ? MS_COCHE : ""}</span></button>`; };
   const bloc = ([nom, ls]) => `<div class="mscat"><span>${esc(nom)}</span><span class="msct">${ls.filter(l => on(l.id)).length} sur ${ls.length}</span></div>${ls.map(row).join("")}`;
+  // « Ajoutés par toi » : en haut de l'onglet (cahier § 18.3). La ligne entière coche ; « Modifier » est un bouton à part, posé dessus.
+  const rowP = l => { const o = on(l.id), n = salleExNoms(l.ex).length;
+    return `<div class="msrow msp${o ? "" : " off"}"><button class="msp-t" role="checkbox" aria-checked="${o}" data-act="msToggle" data-v="${esc(l.id)}" aria-label="${esc(l.nom)}"></button>${msImgHTML(l)}<span class="msnom"><span class="msp-n">${esc(l.nom)}</span><span class="msx">ajouté par toi · ${n} exercice${n > 1 ? "s" : ""} · <button class="linkbtn msp-mod" data-act="msEdit" data-v="${esc(l.id)}" aria-label="Modifier ${esc(l.nom)}">Modifier</button></span></span><span class="mschk" aria-hidden="true">${o ? MS_COCHE : ""}</span></div>`; };
+  const miens = perso.filter(l => l.onglet === tab), blocP = miens.length ? `<div class="mscat"><span>Ajoutés par toi</span><span class="msct">${miens.filter(l => on(l.id)).length} sur ${miens.length}</span></div>${miens.map(rowP).join("")}` : "";
   const cats = []; SALLE.lignes.filter(l => l.onglet === tab && !l.rare).forEach(l => { let c = cats.find(x => x[0] === l.cat); if (!c) cats.push(c = [l.cat, []]); c[1].push(l); });
   // « Plus rare · 4 » : replié en bas de l'onglet Matériel, décoché partout au départ
   const rares = SALLE.lignes.filter(l => l.onglet === tab && l.rare);
   const rare = !rares.length ? "" : st.rare ? bloc(["Plus rare", rares]) + `<button class="linkbtn msmoins" data-act="msRare" aria-expanded="true">Replier</button>`
     : `<button class="mscard" data-act="msRare" aria-expanded="false"><span class="grow"><b>Plus rare · ${rares.length}</b><span class="msx">${esc(rares.map((l, i) => (i ? l.nom.charAt(0).toLowerCase() + l.nom.slice(1) : l.nom)).join(", "))}</span></span><span class="mslink">Afficher ›</span></button>`;
-  const manque = `<button class="mscard" data-act="msChercher"><span class="grow"><b>Il manque quelque chose ?</b><span class="msx">Cherche-le dans les exercices et ajoute-le.</span></span><span class="mslink">Chercher ›</span></button>`;
-  return `${tabs}<div class="mslist" role="tabpanel">${cats.map(bloc).join("")}${rare}${manque}</div>`;
+  // « Il manque quelque chose ? Ajouter › » : la feuille « Ajouter un matériel » (cahier § 18 ; avant : un renvoi vers la recherche d'exercices)
+  const manque = `<button class="mscard" data-act="msAjout" aria-haspopup="dialog"><span class="grow"><b>Il manque quelque chose ?</b><span class="msx">Ajoute ta machine ou ton matériel, avec tes exercices.</span></span><span class="mslink">Ajouter ›</span></button>`;
+  return `${tabs}<div class="mslist" role="tabpanel">${blocP}${cats.map(bloc).join("")}${rare}${manque}</div>`;
 }
 // l'étape « Ton matériel » (cahier § 8.2) : un seul bouton, collé en bas, qui valide les trois onglets
 function salleEtapeMaterielHTML(lieu, st) {
@@ -52,14 +59,13 @@ function salleEtapeMaterielHTML(lieu, st) {
     <div class="msfoot"><button class="msok" data-act="msOk">C'est bon</button><p class="xs mut">Tu changes quand tu veux dans Profil › Ma salle.</p></div></div>`;
 }
 // Profil › Ma salle (cahier § 8.3)
-const msMention = (lieu, hab) => { const c = salleCompte(lieu); return lieu === hab ? `Lieu habituel · ${c.n} coché${c.n > 1 ? "s" : ""} sur ${c.tot}` : `${c.n} coché${c.n > 1 ? "s" : ""} · ton lieu habituel : ${lieuNom(hab, 2)}`; };
+const msMention = (lieu, hab) => { const c = salleCompte(lieu); return lieu === hab ? `Lieu habituel · ${c.n} sur ${c.tot}` : `${c.n} coché${c.n > 1 ? "s" : ""} · habituel : ${lieuNom(hab, 2)}`; };
 function viewMaSalle() {
   const st = msSt(); st.q = false; if (!lieuOk(st.lieu)) st.lieu = lieuHabituel();
   const lieu = st.lieu, hab = lieuHabituel();
   return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="profile" aria-label="Retour au profil">‹</button><h1 style="margin:0">Ma salle</h1></div>
-    <div class="card mslieu"><button class="mspast" data-act="msLieuMenu" aria-haspopup="dialog" aria-label="Lieu affiché : ${lieuNom(lieu, 2)}. Changer">${MS_EMO[lieu]} ${lieuNom(lieu, 1)} <span aria-hidden="true">▾</span></button>
-      <div class="b mslieu-t" id="msSub">${esc(msMention(lieu, hab))}</div><div class="xs mut">${salleConseil(lieu)}</div>
-      <button class="linkbtn mshab" data-act="msHabMenu">Changer de lieu habituel</button></div>
+    <div class="msligne" data-u="muscu"><button class="mspast" data-act="msLieuMenu" aria-haspopup="dialog" aria-label="Lieu affiché : ${lieuNom(lieu, 2)}. Changer">${lieuNom(lieu, 1)} <span aria-hidden="true">▾</span></button>
+      <span class="msmention" id="msSub">${esc(msMention(lieu, hab))}</span><button class="linkbtn mschg" data-act="msHabMenu" aria-haspopup="dialog" aria-label="Changer de lieu habituel">Changer</button></div>
     <div id="msBody">${salleListeHTML(lieu, st)}</div>`;
 }
 // la feuille des trois lieux : « voir » (quel lieu afficher dans Ma salle) ou « hab » (changer de lieu habituel)
@@ -72,7 +78,8 @@ function msLieuSheet(mode) {
 }
 // après une case cochée ou un changement d'onglet : on ne refait que la liste (l'écran ne remonte pas)
 function msDraw() {
-  const st = msSt(), b = document.getElementById("msBody"), s = document.getElementById("msSub");
+  // dans une feuille (l'étape du questionnaire) d'abord : elle peut être ouverte par-dessus l'écran « Ma salle », qui a les mêmes cases
+  const st = msSt(), b = document.querySelector(".sheet #msBody") || document.getElementById("msBody"), s = document.querySelector(".sheet #msSub") || document.getElementById("msSub");
   if (!b) { render(); return; }
   b.innerHTML = salleListeHTML(st.lieu, st); if (s) s.textContent = st.q ? salleSousTitre(st.lieu) : msMention(st.lieu, lieuHabituel());
 }
@@ -85,9 +92,6 @@ Object.assign(ACT, {
   msHabMenu: () => openSheet(msLieuSheet("hab")),
   msLieu: el => { const st = msSt(); st.lieu = el.dataset.v; st.rare = false; closeSheet(); render(); },
   msHab: el => { const l = el.dataset.v, st = msSt(); if (!setLieuHabituel(l)) return; st.lieu = l; st.rare = false; closeSheet(); render(); toast(`Ton lieu habituel : ${lieuNom(l, 2)}`); },
-  // « Il manque quelque chose ? » : la recherche d'exercices. Un exercice fait dans un lieu y compte ensuite comme faisable (cahier § 6).
-  msChercher: () => { const f = S.ms && S.ms.q && S.ms.fin; if (S.sheet) closeSheet(); if (f && f("chercher") === true) return; S.tab = "workout"; window.scrollTo(0, 0); render();
-    if (liveWorkout()) ACT.addEx(); else toast("Lance une séance, puis touche « + Ajouter un exercice »"); },
   msOk: () => { const f = S.ms && S.ms.fin; closeSheet(); if (f) f("ok"); },
 });
 // Profil : la ligne « Ma salle › » en haut de la carte Séance (ajoutée d'ici, comme « Mes douleurs » : le fichier du Profil ne change pas)

@@ -324,9 +324,33 @@ html.dark .mschk{background:var(--u-action-dk,var(--acc));color:var(--u-on-dk,#1
 .mscard{padding:12px 14px;margin-top:12px}.mscard .grow{display:block}.msx{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-top:2px}
 .mslink{flex:none;font-weight:700;font-size:13px;color:var(--accent,var(--acc))}
 .msmoins{display:block;margin:2px auto 0;padding:8px 12px;color:var(--accent,var(--acc))}
-.mslieu{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .mspast{background:var(--chip);color:var(--txt);border-radius:999px;padding:8px 14px;font-weight:700;margin-bottom:4px}
-.mshab{margin-top:6px;padding:6px 0;text-decoration:underline;color:var(--acc)}
+/* Profil › Ma salle, le haut sur une seule ligne (décision de Vuthy, 11/12 à 13 h 10) : pastille du lieu, « Lieu habituel · 46 sur 46 », « Changer » */
+.msligne{display:flex;align-items:center;gap:10px;margin:8px 0 0}
+.msligne .mspast{flex:none;margin:0;background:var(--u-hero,var(--acc));color:#fff;white-space:nowrap}
+html.dark .msligne .mspast{background:var(--u-action-dk,var(--acc));color:var(--u-on-dk,#111)}
+.msmention{flex:1;min-width:0;font-size:13px;font-weight:500;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mschg{flex:none;font-size:14px;color:var(--accent,var(--acc));padding:10px 2px 10px 6px}
+/* « Ajoutés par toi » et la feuille « Ajouter un matériel » (src/sallemat.js, cahier § 18) */
+.msp{position:relative;box-shadow:var(--shadow),inset 0 0 0 1.5px color-mix(in srgb,var(--u-hero,var(--acc)) 55%,transparent)}
+.msp-t{position:absolute;inset:0;width:100%;height:100%;padding:0;background:transparent;border-radius:14px;box-shadow:none}
+.msp .msnom{min-width:0}.msp-n{display:block}.msp .msx{margin-top:0}
+.msp-mod{position:relative;z-index:1;font-size:12px;color:var(--accent,var(--acc));padding:7px 8px 7px 0;margin:-5px 0}
+.msphoto{background-size:cover}
+.msi-neutre{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%238E3A4F' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M9 17v14M15 12v24M33 12v24M39 17v14M15 24h18'/%3E%3C/svg%3E");background-size:34px 34px}
+.msplus{display:grid;place-items:center;font-size:22px;font-weight:500;color:var(--accent,var(--acc))}html.dark .msplus{color:#6B2737}
+.msa input{width:100%}.msa-haut{min-height:calc(88vh - 40px)}.msah{margin:8px 0 2px;font-size:20px}.msaaide{margin:10px 2px 0}
+.mslab{display:block;margin:14px 2px 6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.msarow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:var(--txt);border-radius:0;border-top:1px solid var(--line);padding:8px 2px;min-height:60px;font-weight:500}
+.msarow .grow{display:block;min-width:0}.msarow b{font-weight:700}.msadeja{opacity:.7}
+.msaong{margin:0}.msaphoto{display:flex;align-items:center;gap:12px}.msaphoto .msimg{width:90px;height:72px;border-radius:12px}.msaphoto .msi-neutre{background-size:44px 44px}
+.msafile,.msaret{flex:none;padding:10px 2px;cursor:pointer}.msaret{color:var(--mut);font-weight:600;font-size:13px}
+.msaliens{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.msaliens .linkbtn{padding:8px 0}
+.msasave{width:100%;padding:13px;font-size:16px;margin-top:10px}
+.msadel{display:block;margin:6px auto 0;padding:10px;color:var(--mut);font-weight:600;font-size:13px;text-decoration:underline}
+.msadelq{margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--line)}
+.msares{margin-top:8px}.msaex{min-height:50px}.msaex.off .mschk,html.dark .msaex.off .mschk{background:transparent;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--mut) 55%,transparent)}
+.cxmatadd{display:block;margin:10px 0 2px;padding:6px 0}
 .msopt{width:100%;text-align:left;border-radius:0;color:var(--txt);font-weight:500}.msem{font-size:22px;flex:none}
 .msbadge{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--accent,var(--acc));font-size:11px;font-weight:700;vertical-align:middle}
 .msradio{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--mut) 55%,transparent)}

@@ -75,7 +75,7 @@ function rpDecHTML(v) {
   if (!v.dec || S.rp.undo) return "";
   return `<div class="rpdec"><span class="grow sm"><b>${v.dec.q}</b> ${esc(v.dec.t)}</span><button class="linkbtn" data-act="rpDec" data-v="${esc(v.dec.id)}">Décocher ›</button></div>`;
 }
-function rpDec(id) { const L = lieuDuJour(), l = SALLE.by[id]; if (!l || !salleCoche(L, id)) return false;
+function rpDec(id) { const L = lieuDuJour(), l = salleLigne(id); if (!l || !salleCoche(L, id)) return false;
   const avant = salleBrut(L, id); salleSet(L, id, false); if (S.rp) S.rp.dec = { id, nom: l.nom, lieu: L, avant }; return true; }
 function rpDecUndo() { const d = S.rp && S.rp.dec; if (!d) return false; salleRemet(d.lieu, d.id, d.avant); S.rp.dec = null; return true; }
 function rpAddPain(zone) { const p = painAdd(zone, 2, "seance"); S.rp.ask = null; S.rp.hurt = false; S.rp.undo = p ? { zone } : null; renderSheet(); }

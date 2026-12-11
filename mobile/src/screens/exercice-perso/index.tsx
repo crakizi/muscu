@@ -3,10 +3,10 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ExThumb } from '@/components/ex-thumb';
-import { call, type CustomForm } from '@/data/bridge';
+import { call, type CustomForm, type SalleMat, type SalleMatAdded, type SalleMatFound, type SalleMats } from '@/data/bridge';
 import { type ExMedia, pickExMedia, setExMedia, useExMedia } from '@/data/exmedia';
 import { type Eq, exSuggest, MUSCLE_GROUP, PARTS, type PickItem, type Stats } from '@/data/exsearch';
 import { Pick } from '@/data/pick';
@@ -21,6 +21,8 @@ const label = (muscles: string[]) => [...new Set(muscles.map(m => MUSCLE_GROUP[m
 // Nom → l'app propose l'exercice le plus proche (« Ressemble à … ? Oui / Autre… / Non ») ; « Non » : muscle sur la silhouette.
 // Matériel. « Plus d'options » replié : muscles secondaires, ce que je note, photo ou vidéo (sur l'appareil), note.
 // Idées : Hevy (exercice perso avec photo / vidéo), StrengthLog (illimité) ; en mieux : le modèle reprend mannequin, muscles, repos.
+// « Ma salle », § 18 (11/12, idée de Vuthy) : « Matériel · mes ajouts » avant la liste — le matériel que la personne a ajouté à sa salle ;
+// l'exercice relié suit ensuite la case de ce matériel. « + Ajouter un matériel » : son nom (fenêtre iOS), puis ce que l'app connaît déjà.
 export function CustomExercise({ id, q, add }: { id?: string; q?: string; add?: boolean }) {
   const t = useTokens('muscu');
   const [data, setData] = useState<{ items: PickItem[]; stats: Stats } | null>(null);
@@ -39,10 +41,13 @@ export function CustomExercise({ id, q, add }: { id?: string; q?: string; add?: 
   const [media, setMedia] = useState<ExMedia | null | undefined>(undefined); // undefined = inchangée
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [mats, setMats] = useState<SalleMat[] | null>(null); // null = app web publiée plus ancienne : rien de plus à l'écran
+  const [matSel, setMatSel] = useState<string[]>([]);
   const saved = useExMedia(id);
   const shown = media === undefined ? saved : media;
 
   useEffect(() => { call<{ items: PickItem[]; stats: Stats }>('exPick').then(setData).catch(() => setData({ items: [], stats: {} })); }, []);
+  useEffect(() => { call<SalleMats>('mats', id || null).then(r => { if (r) { setMats(r.items); setMatSel(r.sel); } }).catch(() => {}); }, [id]);
   useEffect(() => {
     if (!id) return;
     call<CustomForm | null>('exForm', id).then(f => {
@@ -61,6 +66,28 @@ export function CustomExercise({ id, q, add }: { id?: string; q?: string; add?: 
   const other = () => { Pick.request(p => chooseLike(p)); router.push({ pathname: '/ajout-exercice', params: { pick: '1', not: id || '' } }); };
   const media0 = async () => { try { const m = await pickExMedia(); if (m) setMedia(m); } catch { Alert.alert('Galerie indisponible', 'Autorise l’accès aux photos dans les réglages de l’iPhone.'); } };
 
+  // « + Ajouter un matériel » : on demande son nom ; si l'app connaît déjà un objet de ce nom (machine à mollets, belt squat…), on le propose
+  // d'abord, avec ses exercices reliés tout seuls ; sinon on crée le sien. Il est coché dans le lieu du jour, et choisi pour cet exercice.
+  const matDone = (r: SalleMatAdded | null) => {
+    if (!r?.id) { Alert.alert('Matériel pas ajouté', r?.error || 'Impossible d’ajouter ce matériel.'); return; }
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setMats(m => [{ id: r.id!, nom: r.nom || '' }, ...(m || []).filter(x => x.id !== r.id)]); setMatSel(a => [...a.filter(x => x !== r.id), r.id!]);
+  };
+  const matCreate = (nom: string, k?: string) => call<SalleMatAdded>('matAjout', k ? { k } : { nom, onglet: (eq || likeItem?.eq) === 'machine' || (eq || likeItem?.eq) === 'poulie' ? 'machines' : 'materiel' }).then(matDone).catch(() => matDone(null));
+  const matAdd = () => Alert.prompt('Ajouter un matériel', 'Son nom : machine à mollets, belt squat… Tu pourras lui mettre une photo dans Profil › Ma salle.', [
+    { text: 'Annuler', style: 'cancel' },
+    { text: 'Continuer', onPress: async (v?: string) => {
+      const nom = (v || '').trim(); if (!nom) return;
+      const f = await call<SalleMatFound>('matCherche', nom).catch(() => null);
+      const deja = f?.deja.find(d => d.perso);
+      if (deja) { setMatSel(a => [...a.filter(x => x !== deja.id), deja.id]); return; }      // déjà dans ses ajouts : on le choisit
+      if (!f?.connus.length) { matCreate(nom); return; }
+      const opts = [...f.connus.map(c => `${c.nom} · ${c.n} exercice${c.n > 1 ? 's' : ''}`), `Créer « ${nom} »`, 'Annuler'];
+      ActionSheetIOS.showActionSheetWithOptions({ title: 'On connaît déjà', message: 'Ses exercices seront reliés tout seuls.', options: opts, cancelButtonIndex: opts.length - 1 },
+        i => { if (i < f.connus.length) matCreate(nom, f.connus[i].id); else if (i === f.connus.length) matCreate(nom); });
+    } },
+  ], 'plain-text');
+
   const save = async () => {
     if (busy) return;
     const d: Record<string, unknown> = { id, name: name.trim(), like: like?.id || null, prim: prim?.muscles || [], eq: eq || likeItem?.eq || 'autre', note };
@@ -73,6 +100,7 @@ export function CustomExercise({ id, q, add }: { id?: string; q?: string; add?: 
       const r = await call<{ id?: string; error?: string }>('saveEx', d);
       if (!r?.id) { setErr(r?.error || 'Impossible d’enregistrer.'); setBusy(false); return; }
       if (media !== undefined) setExMedia(r.id, media);
+      if (mats) await call('matLier', r.id, matSel).catch(() => {});
       if (add && !id) await call('addEx', r.id);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       if (add && !id) router.dismissAll(); else router.back();
@@ -135,8 +163,15 @@ export function CustomExercise({ id, q, add }: { id?: string; q?: string; add?: 
           </>
         )}
 
-        <Card label="Matériel" t={t}>
+        {!!mats?.length && (
+          <Card label="Matériel · mes ajouts" t={t}>
+            <View style={s.chips}>{mats.map(m => { const on = matSel.includes(m.id);
+              return <Chip key={m.id} label={m.nom} on={on} onPress={() => { Haptics.selectionAsync(); setMatSel(on ? matSel.filter(x => x !== m.id) : [...matSel, m.id]); }} t={t} />; })}</View>
+          </Card>
+        )}
+        <Card label={mats?.length ? 'Matériel · la liste' : 'Matériel'} t={t}>
           <View style={s.chips}>{EQS.map(([k, l]) => <Chip key={k} label={l} on={(eq || likeItem?.eq) === k} onPress={() => { Haptics.selectionAsync(); setEq(k); }} t={t} />)}</View>
+          {!!mats && <Pressable onPress={matAdd} hitSlop={8} accessibilityRole="button" style={s.matAdd}><Text style={[s.small, { color: t.accent }]}>+ Ajouter un matériel</Text></Pressable>}
         </Card>
 
         <Pressable onPress={() => setMore(!more)} style={[s.card, s.moreHead, { backgroundColor: t.card }]} accessibilityRole="button" accessibilityState={{ expanded: more }}>
@@ -209,6 +244,7 @@ const s = StyleSheet.create({
   value: { fontSize: font.md },
   hint: { fontSize: font.sm },
   small: { fontSize: font.sm, fontWeight: '600' },
+  matAdd: { alignSelf: 'flex-start', paddingVertical: space[2], marginTop: space[1] },
   sug: { borderRadius: radius.lg, padding: space[3], gap: space[2] },
   sugTxt: { fontSize: font.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },

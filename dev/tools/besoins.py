@@ -2,7 +2,8 @@
 # Cahier : docs/superpowers/specs/2026-12-11-ma-salle-design.md (§ 5 la liste, § 6 quel exercice est faisable).
 # Sources : tools/salle_lignes.json (les 50 lignes), tools/catalogue.json (matériel précis de chaque fiche),
 #           tools/fedb-exercises.json (matériel de la base libre), src/data.js + src/program.js (les 40 exercices de départ
-#           et leurs variantes), tools/besoins_corrections.json (ce qui a été relu et fixé à la main).
+#           et leurs variantes), tools/besoins_corrections.json (ce qui a été relu et fixé à la main),
+#           tools/salle_connus.json (les objets connus hors de la liste, proposés par « Ajouter un matériel », cahier § 18).
 # Produit : src/exbesoins.js (les lignes + les besoins de chaque exercice). Ne rien y modifier à la main.
 # Lancer  : cd dev && python3 -I tools/besoins.py            (écrit le fichier)
 #           cd dev && python3 -I tools/besoins.py --rapport  (en plus : le compte par ligne et les exercices pas devinés)
@@ -257,10 +258,20 @@ def main():
     s = sig(*out[i], idx)
     if s not in sigs: sigs.append(s)
     ex[i] = sigs.index(s)
+  # 5. les objets connus hors de la liste (cahier § 18 : « Ajouter un matériel » les propose d'abord) : chaque exercice doit exister,
+  #    être « hors de la liste », et n'attendre qu'un seul objet
+  connus = J('salle_connus.json')['connus']; vu = {}
+  for c in connus:
+    if not re.fullmatch(r'k_[a-z0-9_]+', c['id']) or c['id'] in idx or c['onglet'] not in [o[0] for o in conf['onglets']]: raise SystemExit(f"objet connu mal écrit : {c['id']}")
+    for i in c['ex']:
+      if i not in out or not out[i][1]: raise SystemExit(f"objet connu {c['id']} : « {i} » n'est pas un exercice hors de la liste")
+      if i in vu: raise SystemExit(f"« {i} » est relié à deux objets connus ({vu[i]}, {c['id']})")
+      vu[i] = c['id']
+  print(f"objets connus : {len(connus)} · exercices reliés : {len(vu)} sur {sum(1 for i in out if out[i][1])} hors de la liste")
   js = ('// « Ma salle » : les lignes de matériel et les besoins de chaque exercice (cahier docs/superpowers/specs/2026-12-11-ma-salle-design.md).\n'
         '// GÉNÉRÉ par dev/tools/besoins.py : ne pas modifier à la main (lignes : tools/salle_lignes.json, corrections : tools/besoins_corrections.json).\n'
         '// sig : « 1+8|9? » = la ligne n° 1 ET (la 8 OU la 9) ; « ? » = demande aussi quelque chose qui n\'est pas dans la liste. ex : exercice → n° de sig.\n'
-        'window.SALLE_DATA = ' + json.dumps({'onglets': conf['onglets'], 'lignes': L, 'sig': sigs, 'ex': ex}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+        'window.SALLE_DATA = ' + json.dumps({'onglets': conf['onglets'], 'lignes': L, 'sig': sigs, 'ex': ex, 'connus': connus}, ensure_ascii=False, separators=(',', ':')) + ';\n')
   open(os.path.join(DEV, 'src', 'exbesoins.js'), 'w', encoding='utf-8').write(js)
   print(f'besoins : {len(ex)} exercices, {len(sigs)} combinaisons, {len(js) // 1024} Ko')
   if any(a.startswith('--rapport') for a in sys.argv):

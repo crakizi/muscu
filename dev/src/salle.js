@@ -6,7 +6,9 @@
 //   { lieu: "salle" | "maison" | "dehors"   ← son lieu habituel (absent = en salle)
 //     avant: <lieu>                           ← où comptent ses séances d'avant cette fonction : le premier lieu habituel qu'elle a choisi
 //                                              (absent = le lieu habituel) ; changer de lieu habituel plus tard ne déplace pas son passé
-//     c: { <lieu>: { <ligne>: [1 coché / 0 décoché, quand] } } }
+//     c: { <lieu>: { <ligne>: [1 coché / 0 décoché, quand] } }
+//     m: { <id>: { nom, onglet, ex: [exercices reliés], t: créé quand, img: sa photo en petit (facultative), k: 1 si c'est un objet connu } } }
+//                                             ← le matériel ajouté par la personne (cahier § 18) ; sa photo n'est que dans son document
 // Sans rien de noté (personne qui avait déjà l'app) : lieu habituel = en salle, tout coché sauf les 4 lignes rares.
 const SALLE_LIEUX = [["salle", "En salle", "en salle"], ["maison", "À la maison", "à la maison"], ["dehors", "Dehors", "dehors"]];
 const SALLE = (() => {
@@ -15,7 +17,7 @@ const SALLE = (() => {
   // quelque chose qui n'est pas dans la liste (une machine pas listée, une chaise…)
   const sig = D.sig.map(s => { const inc = /\?$/.test(s), t = s.replace(/\?$/, ""); return { g: t ? t.split("+").map(g => g.split("|").map(n => D.lignes[+n].id)) : [], inc }; });
   const by = {}; D.lignes.forEach(l => { by[l.id] = l; });
-  return { onglets: D.onglets, lignes: D.lignes, by, need: id => (Object.prototype.hasOwnProperty.call(D.ex, id) ? sig[D.ex[id]] : null) };
+  return { onglets: D.onglets, lignes: D.lignes, by, connus: D.connus || [], need: id => (Object.prototype.hasOwnProperty.call(D.ex, id) ? sig[D.ex[id]] : null) };
 })();
 const salleDoc = () => Store.get("salle", {});
 const lieuOk = l => SALLE_LIEUX.some(x => x[0] === l);
@@ -32,27 +34,82 @@ function lieuDuJour() { const w = typeof liveWorkout === "function" ? liveWorkou
 function setLieuHabituel(l) { if (!lieuOk(l)) return false; const d = Object.assign({}, salleDoc(), { lieu: l }); if (!lieuOk(d.avant)) d.avant = l; Store.set("salle", d); return true; }
 // coché au départ : en salle, les 46 lignes (pas les 4 rares) ; à la maison, haltères, élastiques, banc ; dehors, barre de traction, barres de dips
 const salleDefaut = (lieu, id) => { const l = SALLE.by[id]; return !!l && (lieu === "salle" ? !l.rare : !!l[lieu]); };
+// ---------- le matériel ajouté par la personne (cahier § 18) ----------
+// Une ligne comme les autres, rangée dans son document : elle a sa case dans chaque lieu (décochée tant qu'on ne l'a pas cochée : elle est
+// créée cochée dans le lieu affiché seulement, choix 14) et des exercices reliés, qui suivent sa case (règle « faisable » plus bas).
+const SALLE_ONGLET_OK = o => SALLE.onglets.some(x => x[0] === o);
+const sallePersoLigne = (id, m) => ({ id, nom: m.nom, onglet: SALLE_ONGLET_OK(m.onglet) ? m.onglet : "materiel", cat: "Ajoutés par toi", perso: true, connu: !!m.k, ex: (m.ex || []).slice(), img: m.img || "", t: +m.t || 0, genre: m.onglet === "materiel" ? "" : "machine" });
+// toutes les lignes ajoutées, la plus récente d'abord
+function sallePerso() { const m = salleDoc().m || {}; return Object.keys(m).filter(id => m[id] && m[id].nom).map(id => sallePersoLigne(id, m[id])).sort((a, b) => b.t - a.t || (a.id < b.id ? -1 : 1)); }
+// une ligne, de la liste ou ajoutée
+function salleLigne(id) { if (SALLE.by[id]) return SALLE.by[id]; const m = (salleDoc().m || {})[id]; return m && m.nom ? sallePersoLigne(id, m) : null; }
+const salleToutes = () => SALLE.lignes.concat(sallePerso());
+// exercice → les lignes ajoutées auxquelles il est relié
+function salleLiens() { const o = {}; sallePerso().forEach(l => l.ex.forEach(e => { (o[e] = o[e] || []).push(l.id); })); return o; }
+const salleNomCle = s => String(s || "").toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+// « On connaît déjà » : les objets que le catalogue attend sans les avoir dans la liste, trouvés par un bout de leur nom (« mollets »)
+// → { connus: [objet + n exercices], liste: [lignes déjà dans la liste ou déjà ajoutées] }
+function salleChercheMateriel(q) {
+  const w = salleNomCle(q).split(" ").filter(x => x.length >= 2), deja = salleDoc().m || {};
+  if (!w.length) return { connus: [], liste: [] };
+  const ok = txt => { const t = salleNomCle(txt).split(" "); return w.every(x => t.some(y => y.startsWith(x) || (x.length >= 4 && x.startsWith(y) && y.length >= 4))); };
+  const connus = SALLE.connus.filter(c => !deja[c.id] && ok(c.nom + " " + (c.mots || ""))).map(c => Object.assign({}, c, { n: salleExNoms(c.ex).length }));
+  return { connus: connus.slice(0, 5), liste: salleToutes().filter(l => ok(l.nom)).slice(0, 2) };
+}
+// les noms des exercices reliés, sans doublon (trois variantes « Dips machine » = un seul nom à l'écran)
+function salleExNoms(ids) { const cu = customEx(), vu = new Set(), out = [];
+  (ids || []).forEach(id => { if (cu[id] && cu[id].deleted) return; const n = salleExNom(id); if (!n || n === id || vu.has(n)) return; vu.add(n); out.push({ id, nom: n }); }); return out; }
+// le nom à montrer : pour une variante, celui de sa fiche (« Squat à la Smith » plutôt que « Au Smith »)
+function salleExNom(id) { const x = exAny(id); if (!x) return ""; const f = x.parent && typeof exFicheOf === "function" ? exFicheOf(id) : null; return (f && f.nom) || x.name || ""; }
+// créer ou modifier une ligne ajoutée. d = { id (pour modifier), nom, onglet, ex, img ("" = sans photo), k (clé d'un objet connu) } ;
+// lieu = le lieu affiché : à la création, la ligne y est cochée (et nulle part ailleurs)
+function salleMatSave(d, lieu) {
+  d = d || {}; const D = clone(salleDoc()) || {}; D.m = D.m || {}; const old = d.id ? D.m[d.id] : null; if (d.id && !old) return { error: "Matériel introuvable." };
+  const connu = !old && d.k ? SALLE.connus.find(c => c.id === d.k) : null; if (d.k && !old && !connu) return { error: "Matériel introuvable." };
+  const nom = String(d.nom || (connu ? connu.nom : "")).trim().replace(/\s+/g, " ").slice(0, 60); if (!nom) return { error: "Donne un nom à ce matériel." };
+  const pris = salleToutes().find(l => l.id !== d.id && salleNomCle(l.nom) === salleNomCle(nom));
+  if (pris) return { error: `« ${pris.nom} » est déjà dans ta liste${pris.perso ? "" : ` (onglet ${(SALLE.onglets.find(o => o[0] === pris.onglet) || ["", ""])[1]})`}.` };
+  const id = old ? d.id : connu ? connu.id : "p_" + uid(); if (!old && D.m[id]) return { error: "Ce matériel est déjà dans ta liste." };
+  const ex = (Array.isArray(d.ex) ? d.ex : old ? old.ex || [] : connu ? connu.ex : []).filter((x, k, a) => typeof x === "string" && a.indexOf(x) === k);
+  const m = Object.assign({}, old || {}, { nom, onglet: SALLE_ONGLET_OK(d.onglet) ? d.onglet : old ? old.onglet : connu ? connu.onglet : "materiel", ex, t: old ? old.t : Date.now() });
+  if (connu) m.k = 1; if (d.img !== undefined) { if (d.img) m.img = d.img; else delete m.img; }
+  D.m[id] = m;
+  if (!old && lieuOk(lieu)) { D.c = D.c || {}; D.c[lieu] = D.c[lieu] || {}; D.c[lieu][id] = [1, Date.now()]; }
+  Store.set("salle", D); return { id };
+}
+// supprimer une ligne ajoutée : ses cases partent avec elle ; aucun exercice, aucune série ne change (ils reprennent leur rangement d'avant)
+function salleMatDel(id) {
+  const D = clone(salleDoc()); if (!D.m || !D.m[id]) return false; delete D.m[id]; if (!Object.keys(D.m).length) delete D.m;
+  Object.keys(D.c || {}).forEach(l => { delete D.c[l][id]; if (!Object.keys(D.c[l]).length) delete D.c[l]; }); if (D.c && !Object.keys(D.c).length) delete D.c;
+  Store.set("salle", D); return true;
+}
+// relier (ou délier) un exercice à des lignes ajoutées, depuis « Créer un exercice » (cahier § 18.5) : mats = les lignes voulues pour lui
+function salleLier(exId, mats) {
+  const D = clone(salleDoc()); if (!D.m) return false; const veut = new Set(mats || []); let ch = false;
+  Object.keys(D.m).forEach(id => { const m = D.m[id], a = m.ex || [], a1 = veut.has(id) ? (a.includes(exId) ? a : a.concat([exId])) : a.filter(x => x !== exId); if (a1.length !== a.length) { m.ex = a1; ch = true; } });
+  if (ch) Store.set("salle", D); return ch;
+}
 function salleCoche(lieu, id) { const v = ((salleDoc().c || {})[lieu] || {})[id]; return v ? !!v[0] : salleDefaut(lieu, id); }
 // cocher / décocher une ligne dans UN lieu (les autres lieux ne changent pas) ; l'heure sert à la règle « déjà fait » ci-dessous
 // remettre une case exactement comme elle était (« Annuler » du lot E) : avant = ce que salleBrut() avait rendu (rien = jamais touchée)
 const salleBrut = (lieu, id) => ((salleDoc().c || {})[lieu] || {})[id] || null;
 function salleRemet(lieu, id, avant) {
-  if (!lieuOk(lieu) || !SALLE.by[id]) return false;
+  if (!lieuOk(lieu) || !salleLigne(id)) return false;
   const d = clone(salleDoc()); d.c = d.c || {}; d.c[lieu] = d.c[lieu] || {}; if (avant) d.c[lieu][id] = avant; else delete d.c[lieu][id];
   if (!Object.keys(d.c[lieu]).length) delete d.c[lieu]; if (!Object.keys(d.c).length) delete d.c; Store.set("salle", d); return true;
 }
 function salleSet(lieu, id, on) {
-  if (!lieuOk(lieu) || !SALLE.by[id]) return false;
+  if (!lieuOk(lieu) || !salleLigne(id)) return false;
   const d = clone(salleDoc()); d.c = d.c || {}; d.c[lieu] = d.c[lieu] || {}; d.c[lieu][id] = [on ? 1 : 0, Date.now()]; Store.set("salle", d); return true;
 }
 // tout ce qu'il faut pour juger les exercices d'un lieu, lu une seule fois : cases cochées, cases décochées par la personne (et quand),
 // exercices déjà faits dans ce lieu (dernière série validée). Les séances d'avant cette fonction comptent pour le lieu habituel.
 function salleCtx(lieu) {
   const hab = lieuHabituel(), D = salleDoc(), av = lieuOk(D.avant) ? D.avant : hab, L = lieuOk(lieu) ? lieu : hab, c = (D.c || {})[L] || {}, coche = {}, off = {}, fait = {};
-  SALLE.lignes.forEach(l => { const v = c[l.id]; coche[l.id] = v ? !!v[0] : salleDefaut(L, l.id); if (v && !v[0]) off[l.id] = +v[1] || 0; });
+  salleToutes().forEach(l => { const v = c[l.id]; coche[l.id] = v ? !!v[0] : salleDefaut(L, l.id); if (v && !v[0]) off[l.id] = +v[1] || 0; });
   (typeof workouts === "function" ? workouts() : []).forEach(w => { if ((lieuOk(w.lieu) ? w.lieu : av) !== L) return;
     (w.ex || []).forEach(e => { const s = e.sets || []; if (!s.length) return; const t = s.reduce((m, q) => Math.max(m, +q.t || 0), +w.start || 0); if (t > (fait[e.id] || 0)) fait[e.id] = t; }); });
-  return { lieu: L, coche, off, fait };
+  return { lieu: L, coche, off, fait, liens: salleLiens() };
 }
 // le cardio et les sports (course dehors, natation, football…) ne sont jamais retirés à cause du lieu. Seule exception : un exercice de
 // cardio sur un appareil de la liste (tapis, vélo, rameur, corde à sauter…) suit sa case, sinon la décocher ne servirait à rien.
@@ -60,13 +117,16 @@ const salleRub = x => (typeof exRubOf === "function" ? exRubOf(x) : "");
 const salleLibre = x => ["cardio", "sports"].includes(salleRub(x));
 // faisable dans ce lieu ? (ctx : salleCtx(lieu), à passer quand on juge beaucoup d'exercices d'un coup)
 function exFaisable(id, lieu, ctx) {
-  const C = ctx || salleCtx(lieu), b = SALLE.need(id), cu = customEx()[id];
+  const C = ctx || salleCtx(lieu), b = SALLE.need(id), cu = customEx()[id], mats = (C.liens || {})[id] || null;
   if (cu && cu.deleted) return false;
-  if (cu && !b) return true;                                                 // créé par la personne : toujours faisable
+  if (cu && !b && !mats) return true;                                        // créé par la personne : toujours faisable
   const x = exAny(id), libre = salleLibre(x), ici = () => exLieuxOf(x).includes(C.lieu); // exAny : aussi une variante pas encore prise
-  if (salleRub(x) === "sports") return true;                                  // un sport ne se fait pas « avec le matériel de la salle »
-  if (!b) return libre || ici();                                             // pas dans la table : son rangement par lieu d'aujourd'hui
-  const manque = b.g.filter(g => !g.some(l => C.coche[l])), hors = b.inc && !libre && !ici();
+  if (!mats && salleRub(x) === "sports") return true;                         // un sport ne se fait pas « avec le matériel de la salle »
+  if (!b && !mats) return libre || ici();                                    // pas dans la table : son rangement par lieu d'aujourd'hui
+  // relié à un matériel ajouté (cahier § 18.4) : ce matériel devient un besoin de plus — il en faut un de coché dans ce lieu — et il
+  // remplace le besoin « hors de la liste » de l'exercice (on sait maintenant quel objet il attend)
+  const G = (b ? b.g : []).concat(mats ? [mats] : []);
+  const manque = G.filter(g => !g.some(l => C.coche[l])), hors = !mats && b.inc && !libre && !ici();
   if (!manque.length && !hors) return true;
   // déjà fait dans ce lieu : faisable quand même (la salle a une machine qui n'est pas dans la liste…), sauf si la personne a décoché
   // un de ses besoins APRÈS l'avoir fait — alors la case décochée compte, jusqu'à ce qu'elle refasse l'exercice dans ce lieu
@@ -77,7 +137,8 @@ function salleExIds(lieu) { const C = salleCtx(lieu), s = new Set(); allEx().for
 // la ligne à décocher quand on ne peut pas faire un exercice ici (lot E, « Pas cette machine ici ? ») : un de ses besoins cochés dans le
 // lieu, le plus précis d'abord (une machine avant un matériel) ; null s'il n'a aucun besoin coché
 function exLigneCochee(id, lieu) {
-  const b = SALLE.need(id); if (!b) return null; const C = salleCtx(lieu);
+  const C = salleCtx(lieu), p = ((C.liens || {})[id] || []).find(l => C.coche[l]); if (p) return salleLigne(p); // d'abord le matériel ajouté auquel il est relié
+  const b = SALLE.need(id); if (!b) return null;
   const ls = b.g.flatMap(g => g.filter(l => C.coche[l])); if (!ls.length) return null;
   return SALLE.by[ls.find(l => SALLE.by[l].onglet === "machines") || ls.find(l => SALLE.by[l].genre === "machine") || ls[0]];
 }

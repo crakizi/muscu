@@ -2,6 +2,16 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 11/12/2026 (après-midi, 2) — Muscu : « Ma salle », ajouter son propre matériel + le haut de l'écran sur une ligne — pas publié
+- **Demande de Vuthy** (cahier § 18 et § 8.3, relayée par la session Catalogue) : « Il manque quelque chose ? Ajouter › » ouvre « Ajouter un matériel » (plus de renvoi vers l'onglet Séance) ; l'app propose d'abord les 36 objets qu'elle connaît déjà (52 exercices reliés tout seuls), sinon on crée le sien (nom, onglet, photo facultative, exercices) ; il apparaît dans « Ajoutés par toi », avec sa coche ; « Nouvel exercice » propose « Mes ajouts » d'abord.
+- **Le haut de Profil › Ma salle** tient sur une ligne (pastille du lieu, « Lieu habituel · 46 sur 46 », « Changer ») : plus de carte foncée ni de phrase d'aide.
+- **Web et app iPhone**. Au simulateur, deux corrections : la feuille est haute (le clavier la recouvrait) et la pastille « séance en cours » se cache pendant l'ajout.
+- **Fichiers communs touchés** : `dev/build.py` (+ `sallemat.js`), `dev/src/style.css` (section « Ma salle »), `dev/src/remplacer.js` (1 ligne). `dev/src/exbesoins.js` est régénéré (`python3 -I tools/besoins.py`).
+- **La photo d'un matériel** reste dans le document de la personne (appareil + compte) ; rien dans le dépôt.
+- **Tests** : testsalle 187/187 (40 nouvelles vérifications), testconseil 30/30, testremplacer 104/104, testvariante 14/14, testscenarios 81/81, testfin 49, testmodifier 65, testajout 85, testseance2 61, testcharge 29/29, testmuscu 15/15, aucune erreur JS ; app iPhone : 366 tests réussis, 0 échec, types et style du code sans erreur ; vérifié au simulateur iPhone (données d'exemple) en clair et en sombre.
+- **Captures** : `dev/shots/salle/f_*` (avant / après, clair et sombre, web et iPhone). **À valider par Vuthy** : fiche Muscu § 28 (6 choix de la session) ; les choix 14 à 16 du cahier sont appliqués.
+- **Publication** : la branche `claude/muscu-7e5b82` est poussée, rien n'est en ligne. La session Catalogue a transmis un « publie » de Vuthy pour ce lot ; la session Muscu ne publie que sur un « publie » écrit par Vuthy lui-même ou donné par la Coordination.
+
 ## 11/12/2026 (après-midi) — Publication : « Ma salle », Remplacer un exercice, « conseillé », mes douleurs (Muscu)
 - **Accord de Vuthy** : « Publie », après les rapports et les captures des lots B à E de « Ma salle ». La publication a été faite depuis la session Muscu, en suivant la procédure `publier`.
 - **`main` avant publication** : `0c9e52d` (point de retour). Branche `claude/muscu-7e5b82` (`b9790fe`) fusionnée sur une branche d'intégration `integ-2026-12-11` (2 conflits, dans `docs/ETAT.md` et `docs/journal.md` seulement : les deux côtés gardés). Publication : `681077a`, version `1796989282`, **vérifiée en ligne**.
