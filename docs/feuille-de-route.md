@@ -37,6 +37,18 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 - Import Strong / Hevy, export CSV/JSON.
 - Échauffement jambes ; nom exact de l'exercice de rotation à 90°.
 
+## Questionnaire du début (pas encore construit : la liste de ses questions)
+Le questionnaire du premier lancement n'existe pas encore ; chaque domaine y ajoute sa question ici, il sera construit d'un coup.
+1. **« Mon app sert à »** : 🥗 Nutrition · Les deux · 🏋️ Muscu → `profile().appMode` (Accueil, décidé le 05/12, `docs/domaines/accueil.md`).
+2. **« Une douleur ou une blessure en ce moment ? »** (Muscu, maquette 1A choisie par Vuthy le 09/12, cahier `docs/superpowers/specs/2026-12-09-remplacer-conseille-douleurs-design.md` § 4.3) :
+   « Non, tout va bien » sélectionné par défaut ; sinon les zones en pastilles (cou, épaule, coude, poignet, haut du dos, bas du dos, hanche, genou, cheville, autre…)
+   puis « C'est comment ? » Légère / Moyenne / Forte ; « Passer cette question ». L'accord (donnée de santé) est demandé avant d'enregistrer ;
+   enregistré avec `painAdd(zone, level, "questionnaire")` (`dev/src/douleurs.js`). Le bloc zones + intensité existe déjà : `painPickerHTML(st, act)` (`dev/src/remplacer.js`).
+3. **« Ton niveau en musculation ? »** (Muscu, décidé par Vuthy le 10/12 : « on le déterminera lors de l'inscription, au questionnaire, et on pourra changer dans le Profil ») :
+   Débutant · Intermédiaire · Confirmé → `profile().level` (1, 2 ou 3). Sert au badge « conseillé » de la fenêtre Remplacer (`userLevel()`, `dev/src/douleurs.js` : il lit déjà ce réglage) :
+   débutant = machines guidées d'abord, un exercice plus dur que son niveau passe derrière. Tant que le questionnaire n'existe pas, l'app devine avec le nombre de séances
+   (moins de 20 → débutant, 150 et plus → confirmé, sinon intermédiaire). Le réglage du Profil (« Mon niveau ») se fait avec le questionnaire, **maquette à montrer à Vuthy d'abord**.
+
 ## Plus tard
 - App native : remplacée par la migration Expo (priorité n°1 ci-dessus). Plus tard encore : Apple Watch autonome.
 - Salle personnalisée par utilisateur (photos, matériel → programmes précis ; idée Gravl « trouvez votre salle »).

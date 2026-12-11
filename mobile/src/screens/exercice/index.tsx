@@ -9,7 +9,7 @@ import { call, type ExAt, type ExSheet, useWebVersion } from '@/data/bridge';
 import { ClassementView } from '@/screens/exercice/classement';
 import { HistoriqueView } from '@/screens/exercice/historique';
 import { InstructionsView } from '@/screens/exercice/instructions';
-import { RefusView } from '@/screens/exercice/refus';
+import { ReplaceSheet } from '@/screens/remplacer';
 import { ResumeView } from '@/screens/exercice/resume';
 import { font, radius, space, type Tokens, useTokens } from '@/theme';
 
@@ -20,7 +20,7 @@ import { font, radius, space, type Tokens, useTokens } from '@/theme';
 // « at » = n° de l'exercice dans la séance en cours, ou son identifiant hors séance (ouverte depuis l'aperçu, 29/11) :
 // hors séance, les variantes sont seulement affichées (choix de Vuthy) et « Pas envie » est caché (action de séance).
 // Paramètres de la route : tab = onglet ouvert au départ (resume · hist · instr · classement) ;
-// open=refuse = ouvrir directement « Pas envie » (« Remplacer l'exercice » du menu ⋯ de la séance) : « ‹ Retour » ferme alors la fiche.
+// open=refuse = ouvrir directement « Remplacer » (C6, 09/12 ; avant : « Pas envie », refus.tsx gardé mais plus utilisé) : « Annuler » ferme alors la fiche.
 export function ExerciceSheet({ at }: { at: ExAt }) {
   const i = typeof at === 'number' ? at : -1, live = typeof at === 'number';
   const p = useLocalSearchParams<{ tab?: string; open?: string }>();
@@ -28,7 +28,9 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
   const v = useWebVersion();
   const [x, setX] = useState<ExSheet | null | 'absent'>(null); // 'absent' : exercice introuvable (le dire plutôt que tourner sans fin)
   const [direct] = useState(live && p.open === 'refuse');
-  const [refus, setRefus] = useState(direct); // « 🚫 Pas envie » : la liste des remplaçants remplace la fiche
+  const [refus, setRefus] = useState(direct); // open=refuse (plus utilisé) : la fenêtre Remplacer prend la place de la fiche
+  // « Remplacer… » (C6) depuis la fiche : la fenêtre iOS s'ouvre par-dessus (10/12 : dans la feuille du bas, le clavier de « Chercher » la rendait blanche)
+  const openReplace = () => router.push({ pathname: '/remplacer', params: { i: String(i), fiche: '1' } });
   const [tab, setTab] = useState<Tab>(() => asTab(p.tab));
   // un onglet est chargé la 1re fois qu'on l'ouvre, puis reste chargé (caché) : période de l'Historique gardée, mannequin pas rechargé
   const [seen, setSeen] = useState<Tab[]>(() => [asTab(p.tab)]);
@@ -36,7 +38,7 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
   const onTab = (k: Tab) => { setTab(k); if (!seen.includes(k)) setSeen([...seen, k]); };
   useEffect(() => { let on = true; call<ExSheet | null>('exSheet', at).then(d => { if (on) setX(d || 'absent'); }).catch(() => { if (on) setX('absent'); }); return () => { on = false; }; }, [at, v]);
 
-  if (refus) return <RefusView i={i} t={t} dark={dark} onBack={() => (direct ? router.back() : setRefus(false))} />;
+  if (refus) return <ReplaceSheet i={i} onCancel={direct ? undefined : () => setRefus(false)} />;
   if (!x) return <View style={[s.center, { backgroundColor: t.card }]}><ActivityIndicator /></View>;
   if (x === 'absent') return (
     <View style={[s.center, { backgroundColor: t.card, padding: space[5], gap: space[3] }]}>
@@ -58,9 +60,9 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
 
       <Tabs tab={tab} onChange={onTab} t={t} />
 
-      {seen.includes('resume') && <View style={hide('resume')}><ResumeView x={x} at={at} i={i} live={live} t={t} dark={dark} show3d={!in3d} onRefus={() => setRefus(true)} /></View>}
+      {seen.includes('resume') && <View style={hide('resume')}><ResumeView x={x} at={at} i={i} live={live} t={t} dark={dark} show3d={!in3d} onRefus={openReplace} /></View>}
       {seen.includes('hist') && <View style={hide('hist')}><HistoriqueView at={at} t={t} dark={dark} /></View>}
-      {seen.includes('instr') && <View style={hide('instr')}><InstructionsView x={x} t={t} dark={dark} d3={d3} show3d={in3d} onD3={setD3} /></View>}
+      {seen.includes('instr') && <View style={hide('instr')}><InstructionsView x={x} t={t} dark={dark} d3={d3} show3d={in3d} onD3={setD3} onReplace={live ? openReplace : undefined} /></View>}
       {tab === 'classement' && <ClassementView x={x} t={t} />}
     </ScrollView>
   );

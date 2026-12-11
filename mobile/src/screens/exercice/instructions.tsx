@@ -2,10 +2,11 @@ import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useState } from 'react';
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BodyViewer } from '@/components/body-viewer';
-import type { ExSheet } from '@/data/bridge';
+import type { ExArt, ExSheet } from '@/data/bridge';
 import { tipsFor } from '@/data/ex-tips';
 import { type ExMedia, useExMedia } from '@/data/exmedia';
 import { BlockTitle, MusclesLines } from '@/screens/exercice/parts';
@@ -21,7 +22,8 @@ import { font, radius, space, type Tokens } from '@/theme';
 // sous les photos, « Astuces » (coche verte), les erreurs de la fiche quand il n'y en a pas de validées le 06/12, et
 // « Variantes et alternatives » replié (variantes.tsx). Sans fiche (exercice perso…), ces ajouts ne s'affichent pas.
 // « d3 » = le 3D est choisi ; « show3d » = il est chargé (seulement quand cet onglet est à l'écran : un seul 3D à la fois).
-export function InstructionsView({ x, t, dark, d3, show3d, onD3 }: { x: ExSheet; t: Tokens; dark: boolean; d3: boolean; show3d: boolean; onD3: (on: boolean) => void }) {
+// onReplace : en séance, « Voir les remplaçants › » du cadre ambre ouvre Remplacer (C6) à la place de la fiche
+export function InstructionsView({ x, t, dark, d3, show3d, onD3, onReplace }: { x: ExSheet; t: Tokens; dark: boolean; d3: boolean; show3d: boolean; onD3: (on: boolean) => void; onReplace?: () => void }) {
   const mine = useExMedia(x.custom ? x.id : null);
   const [why, setWhy] = useState(false);
   // variante sans textes à elle : ceux de l'exercice d'origine (la « version de départ », 1re de la liste Variantes) s'ils lui vont
@@ -83,6 +85,8 @@ export function InstructionsView({ x, t, dark, d3, show3d, onD3 }: { x: ExSheet;
         </View>
       )}
 
+      {!!x.art && <ArtBlock a={x.art} t={t} onReplace={onReplace} />}
+
       {!!errs.length && (
         <View style={[s.block, { backgroundColor: t.page }]}>
           <BlockTitle label="Erreurs fréquentes" t={t} />
@@ -113,6 +117,33 @@ export function InstructionsView({ x, t, dark, d3, show3d, onD3 }: { x: ExSheet;
   );
 }
 
+// « Articulations sollicitées » (09/12, cahier § 4.9) : une ligne par zone chargée (barre de 1 à 3) ; si une douleur déclarée
+// est chargée, la zone passe en ambre et un cadre propose le remplaçant conseillé plus doux. Estimation pour trier, pas un avis médical.
+const ART_WORD = ['', 'un peu', 'moyennement', 'beaucoup'];
+function ArtBlock({ a, t, onReplace }: { a: ExArt; t: Tokens; onReplace?: () => void }) {
+  const warn = t.fn.warnFill;
+  const go = onReplace ? { label: 'Voir les remplaçants ›', on: onReplace }
+    : a.best ? { label: 'Voir sa fiche ›', on: () => { Haptics.selectionAsync(); router.push({ pathname: '/exercice', params: { id: a.best!.id } }); } } : null;
+  return (
+    <View style={[s.block, { backgroundColor: t.page }]}>
+      <BlockTitle label="Articulations sollicitées" t={t} />
+      {a.rows.map(r => (
+        <View key={r.zone} style={s.artRow} accessible accessibilityLabel={`${r.name} : ${ART_WORD[r.n]}`}>
+          <Text style={[s.artName, { color: r.hurt ? t.fn.warn : t.text, fontWeight: r.hurt ? '700' : '500' }]}>{r.name}</Text>
+          <View style={s.artBar}>{[1, 2, 3].map(k => <View key={k} style={[s.artSeg, { backgroundColor: k <= r.n ? (r.hurt ? warn : t.roles.mid) : t.line }]} />)}</View>
+          <Text style={[s.artWord, { color: t.muted }]}>{ART_WORD[r.n]}</Text>
+        </View>
+      ))}
+      {!!a.hurt && (
+        <View style={[s.artWarn, { borderColor: warn + '8C', backgroundColor: warn + '1F' }]}>
+          <Text style={[s.txt, { color: t.text }]}>Tu as une douleur {a.hurt} : {a.best ? <Text style={{ fontWeight: '700' }}>{a.best.name}</Text> : null}{a.best ? ' est plus doux.' : 'cet exercice peut la charger.'}</Text>
+          {!!go && <Pressable onPress={go.on} hitSlop={8} accessibilityRole="button"><Text style={[s.txt, { color: t.fn.warn, fontWeight: '700', marginTop: space[1] }]}>{go.label}</Text></Pressable>}
+        </View>
+      )}
+    </View>
+  );
+}
+
 // photo ou vidéo d'un exercice perso (sur ce téléphone seulement)
 function MyMedia({ m, t }: { m: ExMedia; t: Tokens }) {
   const [gone, setGone] = useState(false); // fichier absent (autre appareil, effacé) : on n'affiche rien plutôt qu'un cadre vide
@@ -128,6 +159,12 @@ function MyVideo({ uri, t, onGone }: { uri: string; t: Tokens; onGone: () => voi
 
 const s = StyleSheet.create({
   block: { borderRadius: radius.lg, padding: space[4] },
+  artRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: 5 },
+  artName: { width: 104, fontSize: font.md },
+  artBar: { flexDirection: 'row', gap: 3 },
+  artSeg: { width: 22, height: 7, borderRadius: 4 },
+  artWord: { flex: 1, fontSize: font.sm },
+  artWarn: { borderWidth: 1, borderRadius: radius.md, padding: space[3], marginTop: space[2] },
   h: { flex: 1, fontSize: font.lg, fontWeight: '700' },
   chev: { fontSize: font.lg },
   foldHead: { flexDirection: 'row', alignItems: 'center', minHeight: 28 },

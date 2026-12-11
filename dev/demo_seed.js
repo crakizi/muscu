@@ -111,6 +111,7 @@
         { meal: "Dîner", name: "Saumon patate douce", kcal: 620, p: 38, c: 55, f: 24, ingredients: [{ name: "saumon", g: 150 }, { name: "patate douce", g: 250 }] }] }
     ], shopping: [] };
     docs.checkinSeen = { week: weekKey() };
+    docs.salle = { vu: Date.now() }; // « Ma salle » (Muscu, 11/12) : la personne d'exemple a déjà vu la question du lieu ; sans cette ligne elle s'ouvrirait au premier « Remplacer… » ou au premier générateur de chaque test
     Object.entries(docs).forEach(([k, v]) => Store.set(k, v));
     try { localStorage.setItem("muscu_onb_hide", "1"); } catch (e) {}
     return Object.keys(docs).length;

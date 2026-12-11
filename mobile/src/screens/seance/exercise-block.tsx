@@ -1,4 +1,4 @@
-import { Button as SButton, Host, Image as SImage, Menu } from '@expo/ui/swift-ui';
+import { Button as SButton, Host, Image as SImage, Menu, Section } from '@expo/ui/swift-ui';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { ActionSheetIOS, Alert, Pressable, Share, StyleSheet, Text, useColorScheme, View } from 'react-native';
@@ -11,7 +11,7 @@ import type { RecKind } from '@/data/measure';
 import { navOnce } from '@/data/once';
 import { type Field, fmtNum, type PadState } from '@/data/pad';
 import { recGap, recLine, recordBefore, recSet, REC_WHY } from '@/data/records-live';
-import { moreLastTime, type Row, variantLine } from '@/data/seance-rows';
+import { moreLastTime, type Row, startLine, variantLine } from '@/data/seance-rows';
 import { kindColor } from '@/screens/seance/numpad';
 import { font, radius, space, type Tokens } from '@/theme';
 
@@ -43,6 +43,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
   const removeRow = (key: string, k: number) => { swipes.current[key]?.close(); setTimeout(() => onRemove(k), 250); };
   const fmt = (s: { w?: number; r?: number; sec?: number; km?: number }) => recSet(s as never, mt);
   const extra = moreLastTime(rows, ex.prev?.sets ?? null, fmt), vline = variantLine(ex.sib, ex.eq, ex.prev?.sets ?? null, fmt);
+  const sline = startLine(ex.start, mt, ex.sets, ex.prev?.sets ?? null); // remplaçant jamais fait : son poids de départ « environ » (10/12)
   const note = ex.note || ex.lastNote || '';
   const openSheet = () => { if (navOnce()) router.push({ pathname: '/exercice', params: { i: String(i) } }); };
   const setRest = () => ActionSheetIOS.showActionSheetWithOptions({ title: `Repos après ${ex.name}`, message: 'Pour cet exercice, à chaque séance', options: [...REST_OPTS.map(restTxt), 'Annuler'], cancelButtonIndex: REST_OPTS.length },
@@ -70,14 +71,20 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
           <Text style={[s.name, { color: t.accent }]} numberOfLines={2}>{ex.name}</Text>
         </Pressable>
         <Host matchContents style={s.menuHost}>
+          {/* C5 (maquette validée par Vuthy, 06/12 et 09/12, idée de Hevy et Alpha) : le nom en titre ; « Voir la fiche » retiré
+              (la fiche s'ouvre en touchant la photo ou le nom) ; à part, en bas : « Ne plus me le proposer » (C7) et « Retirer de la séance » */}
           <Menu label={<SImage systemName="ellipsis" size={20} color={t.muted} />}>
-            <SButton label="Réorganiser les exercices" systemImage="arrow.up.arrow.down" onPress={() => go('/modifier-seance')} />
-            <SButton label="Remplacer l’exercice" systemImage="arrow.left.arrow.right" onPress={() => go('/exercice', { i: String(i), open: 'refuse' })} />
-            {ssOk ? <SButton label={ex.ss ? 'Retirer du superset' : 'Ajouter à un superset'} systemImage="link" onPress={superset} /> : <></>}
-            <SButton label="Repos de cet exercice" systemImage="timer" onPress={setRest} />
-            <SButton label={note ? 'Modifier la note' : 'Ajouter une note'} systemImage="note.text" onPress={addNote} />
-            <SButton label="Voir la fiche" systemImage="info.circle" onPress={openSheet} />
-            <SButton label="Retirer l’exercice" systemImage="trash" role="destructive" onPress={removeEx} />
+            <Section title={ex.name}>
+              <SButton label="Réorganiser" systemImage="arrow.up.arrow.down" onPress={() => go('/modifier-seance')} />
+              <SButton label="Remplacer…" systemImage="arrow.left.arrow.right" onPress={() => go('/remplacer', { i: String(i) })} />
+              {ssOk ? <SButton label={ex.ss ? 'Retirer du superset' : 'Ajouter à un superset'} systemImage="link" onPress={superset} /> : <></>}
+              <SButton label="Repos de cet exercice" systemImage="timer" onPress={setRest} />
+              <SButton label={note ? 'Modifier la note' : 'Ajouter une note'} systemImage="note.text" onPress={addNote} />
+            </Section>
+            <Section>
+              <SButton label="Ne plus me le proposer" systemImage="eye.slash" onPress={() => go('/masquer', { i: String(i), name: ex.name, id: ex.id, ...(ex.img ? { img: ex.img } : {}) })} />
+              <SButton label="Retirer de la séance" systemImage="xmark" role="destructive" onPress={removeEx} />
+            </Section>
           </Menu>
         </Host>
       </View>
@@ -87,6 +94,18 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
         </Pressable>
         {mt !== 'time' && mt !== 'dist' && <Text style={[s.subTxt, { color: t.muted }]}>{ex.rr[0]}-{ex.rr[1]} reps visées</Text>}
       </View>
+      {/* 4c (09/12) : ligne ambre si l'exercice peut charger une douleur déclarée ; elle ouvre « Remplacer » */}
+      {!!ex.risk && (
+        <Pressable onPress={() => go('/remplacer', { i: String(i) })} style={[s.risk, { backgroundColor: t.fn.warnFill + '26' }]} accessibilityRole="button" accessibilityLabel={`Peut charger ${ex.risk}. Remplacer`}>
+          <Text style={[s.riskTxt, { color: t.fn.warn }]}>⚠ Peut charger {ex.risk}</Text><Text style={[s.riskTxt, { color: t.fn.warn, fontWeight: '700' }]}>Remplacer ›</Text>
+        </Pressable>
+      )}
+      {/* « Ma salle », lot D (11/12) : l'exercice ne se fait pas dans le lieu du jour ; la ligne ouvre « Remplacer » (rien n'est remplacé tout seul) */}
+      {!!ex.nf && (
+        <Pressable onPress={() => go('/remplacer', { i: String(i) })} style={[s.risk, { backgroundColor: t.sunken }]} accessibilityRole="button" accessibilityLabel={`${ex.nf}. Remplacer`}>
+          <Text style={[s.riskTxt, { color: t.text }]}>{ex.nf}</Text><Text style={[s.riskTxt, { color: t.text, fontWeight: '700' }]}>Remplacer ›</Text>
+        </Pressable>
+      )}
       {!!note && <Text style={[s.note, { color: t.muted }]} numberOfLines={2}>✎ {note}</Text>}
 
       {/* en-tête du tableau seulement s'il y a des lignes (exercice vidé : la ligne grise « La dernière fois… » suffit) */}
@@ -141,6 +160,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
           </View>
         );
       })}
+      {!!sline && <Text style={[s.grey, { color: t.muted }]}>{sline}</Text>}
       {!!vline && <Text style={[s.grey, { color: t.muted }]}>{vline}</Text>}
       {!!extra && <Text style={[s.grey, { color: t.muted }]}>{extra}</Text>}
       <Pressable onPress={onAdd} style={[s.add, { backgroundColor: t.sunken }]} accessibilityRole="button" accessibilityLabel="Ajouter une série">
@@ -183,6 +203,8 @@ const s = StyleSheet.create({
   headMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[3] },
   name: { flex: 1, fontSize: font.lg, fontWeight: '700' },
   menuHost: { width: 44, height: 44 },
+  risk: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderRadius: radius.sm, paddingHorizontal: space[3], paddingVertical: 7, marginTop: space[2] },
+  riskTxt: { fontSize: font.sm, fontWeight: '600' },
   sub: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[3], marginTop: space[2] },
   pill: { borderRadius: radius.pill, paddingHorizontal: space[3], paddingVertical: 4 },
   pillTxt: { fontSize: font.sm, fontWeight: '700' },

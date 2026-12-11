@@ -103,6 +103,23 @@ function Choose({ t }: { t: Tokens }) {
           </View>
         </View>
       )}
+      {/* suivi des douleurs (09/12, maquette 6 validée par Vuthy) : 14 jours après, une seule à la fois (la plus ancienne) ;
+          « Je n'ai plus mal » la retire de Mes douleurs, « Encore un peu » et ✕ redemandent dans 14 jours */}
+      {!!vm!.follow && (
+        <View style={[s.ask, { backgroundColor: t.card, borderColor: t.fn.warnFill + '80' }]}>
+          <View style={s.followHead}>
+            <View style={{ flex: 1 }}>
+              <Text style={[s.pbT, { color: t.text }]}>🩹 {vm!.follow.title}</Text>
+              <Text style={[s.pbS, { color: t.muted }]}>{vm!.follow.ago}</Text>
+            </View>
+            <Pressable onPress={() => call('painLater', vm!.follow!.zone).catch(() => {})} hitSlop={10} accessibilityRole="button" accessibilityLabel="Plus tard"><Text style={{ color: t.muted, fontSize: 17 }}>✕</Text></Pressable>
+          </View>
+          <View style={s.askRow}>
+            <Pressable onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); call('painRemove', vm!.follow!.zone).catch(() => {}); }} style={[s.askBtn, { backgroundColor: t.fn.ok }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: '#FFFFFF' }]}>Je n’ai plus mal</Text></Pressable>
+            <Pressable onPress={() => call('painLater', vm!.follow!.zone).catch(() => {})} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>Encore un peu</Text></Pressable>
+          </View>
+        </View>
+      )}
       {P && (
         <Pressable onPress={() => { if (navOnce()) showWebTab('progs'); }} style={[s.chip, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Programme actif : ${P.name}. Changer de programme`}>
           <Text style={[s.chipTxt, { color: t.roles.hero }]}>{P.name}{P.week ? ` · semaine ${P.week}` : ''} ⌄</Text>
@@ -209,7 +226,7 @@ function Live({ t }: { t: Tokens }) {
   const stepOf = (e: LiveEx) => stepFor(e.eq, vm!.inc, vm!.plateMin);
   const rowsOf = (i: number, pend?: Pend[]) => { const e = exOf(i), mt = e.mt ?? 'wr';
     return buildRows({ sets: e.sets, pend: pend ?? e.pend, prev: e.prev?.sets ?? null, planK: e.planK, planN: e.planN, sug: mt === 'wr' ? e.sug : null,
-      rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw }); };
+      rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw, start: e.start }); };
   const keep = (i: number, sets: SetRow[], pend: Pend[]) => setOptim(o => ({ ...o, [i]: { sets, pend, at: Date.now() } }));
   const C = vm?.caps ?? {}; // ce que sait faire l'app web en ligne (pas de bouton qui ne ferait rien)
 
@@ -311,6 +328,13 @@ function Live({ t }: { t: Tokens }) {
   const today = () => ActionSheetIOS.showActionSheetWithOptions({ title: 'Réglages de cette séance', message: 'Pour aujourd’hui seulement',
     options: [`Noter le RIR : ${live.rirToday === false ? 'non' : 'oui'}`, `Séance légère (décharge) : ${live.light ? 'oui' : 'non'}`, 'OK'], cancelButtonIndex: 2 },
     i => { if (i === 0) call('todaySet', 'rir', live.rirToday === false).catch(() => {}); else if (i === 1) call('todaySet', 'light', !live.light).catch(() => {}); });
+  // « Ma salle », lot D (11/12) : le lieu du jour. Feuille iOS « Où t'entraînes-tu aujourd'hui ? » : les trois lieux, « habituel » sur le lieu
+  // habituel, une coche sur celui d'aujourd'hui ; le choix vaut pour cette séance seulement
+  const lieuJour = () => { const L = live.lieu; if (!L) return; const O: [string, string][] = [['salle', 'En salle'], ['maison', 'À la maison'], ['dehors', 'Dehors']];
+    Haptics.selectionAsync();
+    ActionSheetIOS.showActionSheetWithOptions({ title: 'Où t’entraînes-tu aujourd’hui ?', message: 'Seulement pour cette séance. Ton lieu habituel ne change pas.',
+      options: [...O.map(([k, n]) => `${k === L.id ? '✓ ' : ''}${n}${k === L.hab ? ' · habituel' : ''}`), 'Annuler'], cancelButtonIndex: 3 },
+      i => { if (i < 3 && O[i][0] !== L.id) call('lieuSet', O[i][0]).catch(() => {}); }); };
   const more = () => {
     const items: [string, () => void][] = [];
     if (C.pause) items.push([live.paused ? 'Reprendre la séance' : 'Mettre en pause', () => { if (live.paused) resume(); else pause(); }]);
@@ -367,6 +391,11 @@ function Live({ t }: { t: Tokens }) {
       {/* tirer la liste vers le bas, tout en haut, puis lâcher : la séance se réduit aussi */}
       <ScrollView ref={scroll} contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" contentContainerStyle={[s.list, { paddingBottom: (focus ? padH : 0) + 120 }]}
         onScrollEndDrag={e => { if (e.nativeEvent.contentOffset.y < -80) reduce(); }}>
+        {!!live.lieu && (
+          <Pressable onPress={lieuJour} hitSlop={6} style={[s.lieu, { backgroundColor: t.sunken }]} accessibilityRole="button" accessibilityLabel={`Lieu d’aujourd’hui : ${live.lieu.txt}. Changer`}>
+            <Text style={[s.lieuTxt, { color: t.text }]}>{LIEU_EMO[live.lieu.id] || ''} Aujourd’hui : {live.lieu.txt} ▾</Text>
+          </Pressable>
+        )}
         <View style={[s.stats, { borderColor: t.line }]} accessible accessibilityLabel={`Durée ${fmtDur(durMs)}, volume ${tot.vol} kilos, ${tot.n} séries`}>
           <Stat t={t} k="Durée" v={fmtDur(durMs)} /><Stat t={t} k="Volume" v={`${tot.vol.toLocaleString('fr-FR')} kg`} /><Stat t={t} k="Séries" v={String(tot.n)} />
         </View>
@@ -435,6 +464,7 @@ function Stat({ t, k, v }: { t: Tokens; k: string; v: string }) {
 }
 
 // Très gros record (paliers ronds, src/data/record-caps.ts) : plein écran, confettis courts, Continuer / Partager
+const LIEU_EMO: Record<string, string> = { salle: '🏋️', maison: '🏠', dehors: '🌳' };
 const CONF = ['#E8C15A', '#F2867C', '#6CC495', '#8DB2F0', '#B99AEE', '#F0B44C'];
 function CapScreen({ t, kg, au, onClose }: { t: Tokens; kg: number; au: string; onClose: () => void }) {
   // confettis tirés une seule fois (initialisation paresseuse de l'état : rien de recalculé à chaque rendu)
@@ -467,6 +497,8 @@ const s = StyleSheet.create({
   hFinish: { borderRadius: radius.pill, paddingHorizontal: space[4], paddingVertical: space[2] },
   hFinishTxt: { fontSize: font.md, fontWeight: '800' },
   stats: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, paddingBottom: space[3] },
+  lieu: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: space[3], paddingVertical: 7, marginBottom: space[3], minHeight: 34, justifyContent: 'center' },
+  lieuTxt: { fontSize: font.sm, fontWeight: '700' },
   stat: { flex: 1 }, statK: { fontSize: font.xs, fontWeight: '600' }, statV: { fontSize: font.lg, fontWeight: '800', fontVariant: ['tabular-nums'] },
   banner: { position: 'absolute', left: space[3], right: space[3], borderRadius: radius.lg, padding: space[3], gap: 3, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
   bnT: { color: '#1F1400', fontSize: font.lg, fontWeight: '900' }, bnS: { color: '#1F1400', fontSize: font.sm, fontWeight: '600' },
@@ -483,6 +515,7 @@ const s = StyleSheet.create({
   pbBtn: { borderRadius: radius.pill, paddingVertical: space[2], paddingHorizontal: space[4] }, pbBtnT: { fontSize: font.md, fontWeight: '700' },
   ask: { borderWidth: 1.5, borderRadius: radius.md, padding: space[3], marginBottom: space[3], gap: 2 },
   // boutons de réponse (carte « Pas de série depuis… ») : texte centré dans la case, même sur 2 lignes ou avec le gros texte (06/12)
+  followHead: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
   askRow: { flexDirection: 'row', gap: space[2], marginTop: space[2] },
   askBtn: { flex: 1, minHeight: 48, borderRadius: radius.md, paddingVertical: space[2], paddingHorizontal: space[3], alignItems: 'center', justifyContent: 'center' },
   askBtnT: { textAlign: 'center' },

@@ -269,3 +269,79 @@ button.extag{background:var(--acc2);color:var(--on-action-soft,var(--acc));borde
 .fint{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
 .finl{font-size:14px;margin-top:5px}.finl b{display:inline-block;width:16px;text-align:center}
 .finl .add{color:var(--grn)}.finl .rm{color:var(--red)}.finl .swap,.finl .order{color:var(--mut)}
+/* ===== Remplacer (C6, C7) et douleurs (09/12, remplacer.js) : ambre pour ⚠ et 🩹, vert pour « Je n'ai plus mal » ; jamais de rouge sauf la zone du petit corps ===== */
+.rp .rphead{gap:10px;align-items:center;margin-bottom:8px}.rp .rphead .b{font-size:17px}
+.rp .rpctl{gap:6px;align-items:center;margin-bottom:8px}.rp .rpctl input{flex:1;min-width:0;margin:0}.rp .rpctl select{width:auto;flex:none;margin:0;padding:8px 6px;font-size:13px}
+.rpband,.rpline{background:color-mix(in srgb,var(--fn-warn-fill) 18%,var(--card));color:var(--fn-warn);border-radius:10px;padding:7px 10px;margin:6px 0}
+.rpline{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;font-weight:600;margin:6px 0 2px}
+/* sur la carte foncée de l'exercice en cours : texte ambre clair, fond ambre léger (contraste) */
+.ds-hero .rpline,.dark .rpline{background:color-mix(in srgb,var(--fn-warn-fill) 22%,transparent);color:#F5C46B}
+.rphurt{display:block;width:100%;text-align:left;background:transparent;color:var(--fn-warn);border:1px dashed color-mix(in srgb,var(--fn-warn) 45%,transparent);border-radius:10px;padding:7px 10px;margin:6px 0;font-weight:600}
+.rphurt.open{background:color-mix(in srgb,var(--fn-warn-fill) 14%,var(--card));border-style:solid}.rphurt .chips{margin-top:6px}
+.rpask{background:var(--chip);border-radius:12px;padding:10px 12px;margin:6px 0}
+.rptabs{margin:8px 0 4px}
+.rpgym{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 6px 0}.rpgym .linkbtn{font-weight:700;padding:10px 0 10px 12px}
+.rprow{gap:10px;align-items:center}.rprow .rptake{flex:none;font-weight:700;color:var(--acc)}
+.rpbadge{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--acc);font-size:12px;font-weight:700}
+.rpwarn{color:var(--fn-warn)}.rprisk{margin-top:12px}.rprisk>.rpwarn{margin:6px 0 2px;letter-spacing:.02em}
+.rpdim .exvt,.rpdim .b,.rpdim .mut{opacity:.55}
+.rptoast{position:sticky;bottom:0;background:var(--mus-hero,#6B2737);color:#fff;border-radius:12px;padding:10px 12px;margin-top:10px}.rptoast .linkbtn{color:#fff;text-decoration:underline}
+.linkbtn{background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.exacts2{margin-top:6px;justify-content:space-between}
+.rpc7 h2{margin:10px 0 6px}.rpc7img{width:72px;height:72px;margin:0 auto}
+.pninfo,.pnplus{font-size:20px;padding:4px 8px}.pnbubble ul{margin:6px 0 0;padding-left:18px}
+.pnrow{gap:10px}.pnbody{flex:none}.pnmore{font-size:18px}
+.pnfoot{margin:14px 4px}.pnap{background:var(--chip);border-radius:12px;padding:10px 12px;margin:8px 0 10px;line-height:1.5}
+.pnok{color:var(--fn-ok)}
+.pnokbtn{background:color-mix(in srgb,var(--fn-ok) 16%,var(--card));color:var(--fn-ok);font-weight:700}
+.pnlvl{display:flex;gap:6px;margin-top:6px}.pnlv{flex:1;display:flex;flex-direction:column;gap:2px;background:var(--chip);color:var(--txt);border:2px solid transparent;border-radius:12px;padding:8px 6px;text-align:center}
+.pnlv.on{border-color:var(--acc);background:var(--card)}
+.pnpick .chips{margin-top:6px}.pnpick input{margin-top:8px}
+.pnfollow{border:1px solid color-mix(in srgb,var(--fn-warn-fill) 45%,transparent)}
+/* « On tient compte de… » (création d'un programme, 09/12) : une carte ambre, comme la ligne ⚠ de la séance */
+.pncard{background:color-mix(in srgb,var(--fn-warn-fill,#E9A23B) 14%,var(--card,#fff));border:1px solid color-mix(in srgb,var(--fn-warn-fill,#E9A23B) 45%,transparent);margin:10px 0}
+.pncard .b,.pncard .linkbtn{color:var(--fn-warn,#9A5B00)}.pnswaps{margin-top:6px;display:grid;gap:3px}
+/* « Articulations sollicitées » (fiche › Bien le faire, 09/12) : barre de 1 à 3, cadre ambre s'il y a une douleur */
+.artlist{display:grid;gap:6px;margin:4px 0 8px}.artrow{display:grid;grid-template-columns:110px auto 1fr;align-items:center;gap:10px}
+.artbar{display:inline-flex;gap:3px}.artbar i{width:22px;height:7px;border-radius:4px;background:var(--line,#E2E4E8)}.artbar i.on{background:var(--mus-mid,#8E3A4F)}
+.artrow.hurt .artbar i.on{background:var(--fn-warn-fill,#E9A23B)}.artrow.hurt .sm{color:var(--fn-warn,#9A5B00);font-weight:700}
+.artwarn{border:1px solid color-mix(in srgb,var(--fn-warn-fill,#E9A23B) 55%,transparent);background:color-mix(in srgb,var(--fn-warn-fill,#E9A23B) 12%,transparent);border-radius:12px;padding:10px 12px;margin:6px 0 10px}
+.artwarn .linkbtn{color:var(--fn-warn,#9A5B00)}
+/* ---------- MUSCU · « Ma salle » : l'écran « Ton matériel » et Profil › Ma salle (src/sallevue.js, lot B) ---------- */
+.mstabs{margin:10px 0 6px}.mstabs button.on{color:var(--accent,var(--acc))}.mstabs .msn{font-weight:500;font-size:12px;opacity:.75}
+.mscat{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 8px;padding-bottom:5px;border-bottom:2px solid color-mix(in srgb,var(--u-pastel,var(--line)) 70%,transparent);font-weight:700}
+.mscat .msct{font-size:12px;font-weight:500;color:var(--mut)}
+.msrow,.mscard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--txt);border-radius:14px;padding:6px 12px 6px 6px;margin:0 0 7px;min-height:56px;box-shadow:var(--shadow)}
+html.dark .msrow,html.dark .mscard{border:1px solid var(--line)}
+.msimg{flex:none;width:60px;height:48px;border-radius:10px;background-color:color-mix(in srgb,var(--u-pastel,#E7C9D3) 30%,#fff);background-size:46px 46px;background-position:center;background-repeat:no-repeat}
+/* en sombre la pastille reste claire : les objets noirs (disques, cadres) ne se verraient pas sur un fond foncé */
+html.dark .msimg{background-color:#DCD5D9}
+.msnom{flex:1;font-weight:700;font-size:15px}
+.mschk{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--u-hero,var(--acc));color:#fff}
+html.dark .mschk{background:var(--u-action-dk,var(--acc));color:var(--u-on-dk,#111)}
+.msrow.off .mschk,html.dark .msrow.off .mschk{background:transparent;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--mut) 55%,transparent)}
+.msrow.off .msimg{opacity:.4;filter:grayscale(1)}.msrow.off .msnom{color:var(--mut);font-weight:600}
+.mscard{padding:12px 14px;margin-top:12px}.mscard .grow{display:block}.msx{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-top:2px}
+.mslink{flex:none;font-weight:700;font-size:13px;color:var(--accent,var(--acc))}
+.msmoins{display:block;margin:2px auto 0;padding:8px 12px;color:var(--accent,var(--acc))}
+.mslieu{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.mspast{background:var(--chip);color:var(--txt);border-radius:999px;padding:8px 14px;font-weight:700;margin-bottom:4px}
+.mshab{margin-top:6px;padding:6px 0;text-decoration:underline;color:var(--acc)}
+.msopt{width:100%;text-align:left;border-radius:0;color:var(--txt);font-weight:500}.msem{font-size:22px;flex:none}
+.msbadge{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--accent,var(--acc));font-size:11px;font-weight:700;vertical-align:middle}
+.msradio{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--mut) 55%,transparent)}
+.msradio.on{box-shadow:inset 0 0 0 7px var(--accent,var(--acc))}
+.mstitre{margin:0 0 2px;font-size:22px}.mssub{margin:0}
+.msfoot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));background:var(--card);margin:6px -14px calc(-18px - env(safe-area-inset-bottom,0px));padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));text-align:center;box-shadow:0 -8px 14px -10px rgba(0,0,0,.25)}
+.msfoot .msok{width:100%;padding:13px;font-size:16px}.msfoot p{margin:8px 0 0}
+.msq{display:flex;flex-direction:column;gap:8px;margin:14px 0 10px}
+.msqopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--txt);border-radius:14px;padding:12px 14px;min-height:60px;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:500}
+.msqopt.on{box-shadow:inset 0 0 0 2px var(--accent,var(--acc))}
+.msnote{background:var(--chip);border-radius:12px;padding:10px 12px;margin:0 0 14px;color:var(--txt);line-height:1.45}
+.msetape>.msok{width:100%;padding:13px;font-size:16px}.msskip{width:100%;margin-top:8px;padding:12px}
+.msjour{margin:-2px 0 12px;font-size:14px;padding:7px 13px}
+.rpline.msnf,.ds-hero .rpline.msnf,.dark .rpline.msnf{background:var(--chip);color:var(--txt)}
+.ds-hero .rpline.msnf{background:rgba(255,255,255,.12);color:#fff}
+.rpdec{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;background:var(--chip);color:var(--txt);border-radius:12px;padding:10px 12px;margin-top:10px;line-height:1.35;box-shadow:0 -6px 12px -6px rgba(0,0,0,.18)}
+.rpdec .linkbtn{flex:none;font-weight:700}
+.rpdecok{position:sticky;bottom:0}

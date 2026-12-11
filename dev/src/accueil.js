@@ -8,7 +8,7 @@
 
 // ---------- onglets ----------
 const NAV_TABS = [["home", "Accueil"], ["nutrition", "Nutrition"], ["workout", "Séance"], ["progress", "Progrès"], ["explore", "Explorer"]];
-const NAV_OF = { today: "nutrition", fridge: "nutrition", coach: "home", profile: "home", amis: "home", friends: "home", progs: "workout", rmuscu: "home" }; // onglet allumé
+const NAV_OF = { today: "nutrition", fridge: "nutrition", coach: "home", profile: "home", amis: "home", friends: "home", progs: "workout", rmuscu: "home", douleurs: "home" }; // onglet allumé
 ICONS.nutrition = ICONS.today;
 ICONS.explore = '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M15.5 8.5l-2 5-5 2 2-5z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>';
 // dernier côté de Nutrition vu (réglage de l'appareil, comme le thème ; pas dans les données synchronisées)
@@ -219,7 +219,7 @@ function homeFinish() {
 // Le choix ne change QUE l'Accueil : les cartes de l'autre partie s'y cachent et reviennent avec « Les deux ». La barre du bas
 // garde ses 5 onglets, aucune donnée n'est cachée ni supprimée ailleurs. profile().appMode = "both" | "nutri" | "muscu"
 // (absent ou inconnu = "both", donc rien ne change pour un compte existant). Les autres domaines peuvent le lire
-// (typeof appMode === "function") ; le futur questionnaire du début le remplira.
+// (typeof appMode === "function") ; le futur questionnaire du début le remplira (ses questions : docs/feuille-de-route.md).
 const APP_MODES = [["nutri", "🥗 Nutrition"], ["both", "Les deux"], ["muscu", "🏋️ Muscu"]];
 function appMode() { const m = profile().appMode; return m === "nutri" || m === "muscu" ? m : "both"; }
 // Profil (ui.js, viewProfile, juste après l'en-tête) : 3 pastilles comme « Objectif », enregistré au toucher (action setAppMode)

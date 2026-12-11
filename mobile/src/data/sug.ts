@@ -4,7 +4,7 @@
 import { fmtKg } from './history.ts';
 
 export type SugKind = 'first' | 'up' | 'under' | 'keep';
-export type Sug = { w: number | null; kind: SugKind; top?: number; lo: number; hi: number };
+export type Sug = { w: number | null; kind: SugKind; top?: number; lo: number; hi: number; start?: number | null };
 export type Pill = { up: boolean; goal: string; why: string };
 
 export function sugPill(s: Sug): Pill {
@@ -13,5 +13,7 @@ export function sugPill(s: Sug): Pill {
   if (s.kind === 'up') return { up: true, goal: `▲ Objectif ${kg(s.w ?? 0)} × ${s.lo}+`, why: `Toutes tes séries ${at} ont atteint ${s.hi} reps : on monte d'un cran et on repart à ${s.lo}.` };
   if (s.kind === 'under') return { up: false, goal: top > 0 ? `Objectif ${kg(top)} × ${s.lo}-${s.hi}` : `Objectif ${s.lo}-${s.hi} reps`, why: `En dessous de ${s.lo} reps la dernière fois : on garde ${same} et on vise ${s.lo} à ${s.hi} reps.` };
   if (s.kind === 'keep') return { up: false, goal: top > 0 ? `Objectif ${kg(top)} × ${s.hi}` : `Objectif ${s.hi} reps`, why: `On garde ${same} et on fait +1 rep par série, jusqu'à ${s.hi} reps partout.` };
+  // remplaçant jamais fait, même mouvement avec un autre matériel : le poids de départ estimé, tant qu'aucune série n'est notée (Vuthy, 10/12)
+  if (s.start && s.start > 0) return { up: false, goal: `Départ : environ ${kg(s.start)} × ${s.lo}-${s.hi}`, why: "Première fois : poids estimé d'après l'exercice remplacé. Change-le pour garder 1 à 2 reps en réserve (RIR 1-2)." };
   return { up: false, goal: `Trouve une charge pour ${s.lo}-${s.hi} reps`, why: 'Première fois : choisis une charge qui te laisse 1 à 2 reps en réserve (RIR 1-2).' };
 }

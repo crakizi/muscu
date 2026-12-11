@@ -16,7 +16,9 @@ function render() {
   const views = { today: typeof viewTodayN === "function" ? viewTodayN : viewToday, fridge: viewKitchen, workout: viewWorkout, progress: viewProgress, coach: viewCoach, profile: viewProfile,
     explore: typeof viewExplore === "function" ? viewExplore : viewToday, amis: typeof viewAmis === "function" ? viewAmis : viewToday, // bloc 2 (accueil.js)
     progs: typeof viewProgs === "function" ? viewProgs : viewWorkout, // bloc 2, livraison B (progs.js)
-    rmuscu: typeof viewRegMuscu === "function" ? viewRegMuscu : viewProfile }; // bloc 2, livraison D (reglmuscu.js)
+    rmuscu: typeof viewRegMuscu === "function" ? viewRegMuscu : viewProfile, // bloc 2, livraison D (reglmuscu.js)
+    douleurs: typeof viewDouleurs === "function" ? viewDouleurs : viewProfile, // Profil › Mes douleurs (09/12, remplacer.js)
+    masalle: typeof viewMaSalle === "function" ? viewMaSalle : viewProfile }; // Profil › Ma salle (11/12, sallevue.js)
   const sy = window.scrollY;
   $("#app").classList.toggle("wide", (S.tab === "workout" && S.wMode === "3d") || S.tab === "fridge"); $("#app").classList.toggle("full", S.tab === "workout" && S.wMode === "3d");
   $("#app").innerHTML = (views[S.tab] || viewToday)();
@@ -271,10 +273,10 @@ function viewWorkout() {
   // toutes les séances sont dans Progrès → Séances, rangées par mois, sans limite.
   const P = program();
   // bloc 2 (01/12) : le programme actif propose la prochaine séance dans l'ordre, « Changer de séance » dessous (progs.js)
-  if (typeof progSeanceHTML === "function") return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${progSeanceHTML()}${deloadCardHTML()}`; // carte « Récupération des muscles » retirée de l'affichage le 05/12 (Vuthy : « je ne veux pas voir le corps en 3D » pour l'instant) ; son code reste (recoveryCardHTML, recipes.js)
-  return `${statusBanner()}<h1>Séance</h1>${toggle}${deloadCardHTML()}
+  if (typeof progSeanceHTML === "function") return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof painFollowHTML === "function" ? painFollowHTML() : ""}${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${progSeanceHTML()}${deloadCardHTML()}`; // carte « Récupération des muscles » retirée de l'affichage le 05/12 (Vuthy : « je ne veux pas voir le corps en 3D » pour l'instant) ; son code reste (recoveryCardHTML, recipes.js)
+  return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof painFollowHTML === "function" ? painFollowHTML() : ""}${deloadCardHTML()}
     <div class="card"><h2>Démarrer</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(P).map(n => `<button data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
-    <p class="xs mut">Ton programme est préchargé. Pendant la séance, 🚫 remplace un exercice que tu ne veux pas faire.</p>
+    <p class="xs mut">Ton programme est préchargé. Pendant la séance, « Remplacer… » (fiche de l'exercice) change un exercice.</p>
     <button class="sec" style="width:100%;margin-top:6px" data-act="genOpen">✨ Créer un programme pour ma salle</button></div>`;
 }
 function liveView(w) {
@@ -283,6 +285,7 @@ function liveView(w) {
     <details style="margin-top:6px"><summary class="xs mut">Voir le détail (poulie, unilatéral, ~8 reps léger)</summary><ul class="sm" style="margin:6px 0 0">${WARMUP_UPPER.map(([n]) => `<li>${esc(n)}</li>`).join("")}</ul></details></div>` : "";
   // « Modifier » à côté du titre (livraison 4, maquette B) : liste compacte ≡ − + OK ; les cartes n'ont aucun bouton en plus
   return `${statusBanner()}<div class="row between"><h1>${esc(w.name)}</h1><div class="row" style="gap:12px;align-items:center"><span class="mut" id="wTimer">${fmtDur(Date.now() - w.start)}</span><button class="ghost small wedit" data-act="editW">Modifier</button></div></div>
+    ${typeof lieuJourHTML === "function" ? lieuJourHTML(w) : "" /* « Ma salle », lot D : « Aujourd'hui : en salle ▾ » (sallevue.js) */}
     <div class="xs mut" style="margin:-6px 0 8px">🔥 Séance : ≈ <b>${r0(workoutKcal(w))} kcal</b> dépensées par les séries (≈ ${r0(workoutKcalGross(w))} kcal avec ton métabolisme de repos) · <a href="#" data-act="energyInfo" style="color:var(--acc)">calcul</a></div>
     <div class="row sm" style="margin:-4px 0 10px"><span class="mut">Date :</span><input type="date" id="wDate" value="${dateKey(new Date(w.start))}" style="width:auto;padding:5px 8px" max="${todayKey()}"><span class="xs mut">(change-la pour noter une séance passée)</span></div>
     ${warm}${(w.ex || []).map((e, i) => e.hidden ? "" : exCard(w, e, i)).join("")}

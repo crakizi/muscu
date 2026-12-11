@@ -56,11 +56,11 @@ async def main():
       check("web : après « Continuer », la série reste sur l'ancien", w[3][1] == 1 and w[3][2] and w[4][1] == 0, w[3:5])
       await pg.evaluate("S.tab = 'profile'; render()"); await pg.wait_for_timeout(300)
       card = pg.locator(".card:has(h2:text-is('Séance'))")
-      check("Profil → Séance : « Exercices écartés » avec le nom", "Exercices écartés" in await card.inner_text() and (await J(f"getEx('{old}').name")) in await card.inner_text())
+      check("Profil → Séance : « Exercices masqués » avec le nom (renommé le 09/12, C7)", "Exercices masqués" in await card.inner_text() and (await J(f"getEx('{old}').name")) in await card.inner_text())
       await pg.screenshot(path=SH + "profil_ecartes.png")
       await card.locator(f"[data-act=unban][data-v='{old}']").click(); await pg.wait_for_timeout(300)
       check("« Remettre » : l'exercice n'est plus écarté", old not in await J("[...banned()]"))
-      check("la liste disparaît quand il n'y en a plus", "Exercices écartés" not in await pg.locator(".card:has(h2:text-is('Séance'))").inner_text())
+      check("la liste disparaît quand il n'y en a plus", "Exercices masqués" not in await pg.locator(".card:has(h2:text-is('Séance'))").inner_text())
       check("aucune erreur JS", not errs, errs[:2])
       await b.close()
   finally:

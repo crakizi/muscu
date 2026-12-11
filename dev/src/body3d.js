@@ -201,8 +201,9 @@ function bodyInfo(p) {
   const el = $("#bodyInfo"); if (!el) return;
   if (!p || p.g === "_b") { el.innerHTML = p ? "Os" : ""; return; }
   if (!MUSCLES[p.g]) { el.innerHTML = `<b>${esc(bodyPartLabel(p))}</b>`; return; }
-  const ok = typeof gymExIds === "function" ? gymExIds() : null; const exs = Object.values(EX).filter(x => x.prim.includes(p.g) && (!ok || ok.has(x.id))).slice(0, 6);
-  el.innerHTML = `<b>${esc(MUSCLES[p.g][0])}</b>${MUSCLE_INFO[p.g] ? `<div class="xs" style="margin-top:3px">${esc(MUSCLE_INFO[p.g])}</div>` : ""}${exs.length ? `<div class="xs mut" style="margin-top:3px">Dans ta salle : ${exs.map(x => esc(x.name)).join(" · ")}</div>` : ""}`;
+  // exercices faisables dans son lieu habituel (« Ma salle », 11/12) : les nôtres d'abord, complétés par les plus courants du catalogue
+  const lieu = typeof lieuHabituel === "function" ? lieuHabituel() : "salle"; const exs = typeof salleChoix === "function" ? salleChoix(x => x.prim.includes(p.g), lieu, 6).slice(0, 6) : [];
+  el.innerHTML = `<b>${esc(MUSCLES[p.g][0])}</b>${MUSCLE_INFO[p.g] ? `<div class="xs" style="margin-top:3px">${esc(MUSCLE_INFO[p.g])}</div>` : ""}${exs.length ? `<div class="xs mut" style="margin-top:3px">${lieu === "salle" ? "Dans ta salle" : typeof lieuNom === "function" ? lieuNom(lieu) : ""} : ${exs.map(x => esc(x.name)).join(" · ")}</div>` : ""}`;
 }
 function bodyApplyToggles(S3) {
   const o = S3.opts || {}; const hl = new Set([...(o.prim || []), ...(o.sec || [])]);

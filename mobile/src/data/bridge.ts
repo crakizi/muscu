@@ -23,9 +23,11 @@ import type { Sug } from './sug';
 export type SetRow = { w: number; r: number; sec?: number; km?: number; rir: number | null; wu: boolean; t: number; k?: 'd' | 'f' }; // k : drop set / à l'échec (06/12)
 export type LiveEx = {
   id: string; name: string; focus: string[]; done: boolean; sets: SetRow[];
+  nf?: string | null; // « Ma salle », lot D : « Pas faisable dehors » quand l'exercice ne se fait pas dans le lieu du jour (sinon null)
   hidden?: boolean; // retiré par « Modifier » avec des séries : plus affiché, séries enregistrées à « Terminer » (livraison 4)
   last: { date: number; sets: SetRow[] } | null; sug: { text: string; w: number | null; up?: boolean } & Sug;
   rr: [number, number]; draft: { w: number | string; r: number | string }; rest: number; img?: string | null;
+  start?: number | null; // exercice jamais fait (pris par « Prendre », ou variante du programme) : poids de départ « environ », proposé en gris (10/12)
   prior: Prior | null; wuStats?: boolean; // record : maxima des séances d'avant (recordPrior ; null = 1re fois) et réglage « Échauffement dans les stats »
   dayOther?: MSet[]; // record : séries du même exercice dans les autres cartes de cette séance (comptées dans les maxima, pas dans « 1re fois »)
   mt: Mt; bw: number; // type de mesure (livraison 3b) et poids du corps (pour comparer lesté / assisté)
@@ -37,6 +39,7 @@ export type LiveEx = {
   // autre variante faite la dernière fois, meilleures séries d'avant (records : tous les temps / 12 derniers mois)
   prev?: { date: number; sets: LSet[] } | null; planK?: string[] | null; planN?: number; pend?: Pend[] | null; eq?: string | null;
   sib?: Sib | null; best?: { all: Bests | null; year: Bests | null } | null;
+  risk?: string | null; // 4c (09/12) : « ton épaule » si l'exercice peut charger une zone douloureuse déclarée
 };
 export type BarKind = 'barre' | 'ez' | 'smith';
 export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: string; desc: string; id: string | null; img: string | null; current: boolean };
@@ -44,16 +47,29 @@ export type Preview = { name: string; ex: { id: string; name: string; img: strin
 export type ExAt = number | string; // place dans la séance en cours, ou identifiant de l'exercice (hors séance)
 export type ExSheet = { i: number; live: boolean; id: string; name: string; desc: string; sets: number; cible: string[]; aussi: string[]; prim: string[]; sec: string[]; focus: string[];
   pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string>; rest: number; rr: [number, number];
-  custom?: boolean; note?: string; likeName?: string; mt?: Mt; primN?: string[]; secN?: string[]; eqx?: string | null; fiche?: ExFiche | null };
+  custom?: boolean; note?: string; likeName?: string; mt?: Mt; primN?: string[]; secN?: string[]; eqx?: string | null; fiche?: ExFiche | null; art?: ExArt | null };
 // fiche du catalogue (onglet Instructions, maquette B du 09/12) : absente pour un exercice perso ou une ancienne version de l'app web
 export type ExRef = { id: string; name: string; short: string; sub: string; img: string | null };
 export type ExFiche = { desc: string; tips: string[]; errs: string[]; syn: string[]; alts: ExRef[]; vars: ExRef[] };
+// « Articulations sollicitées » (09/12) : hurt = « à l'épaule » si une douleur déclarée est chargée ; best = remplaçant conseillé plus doux
+export type ExArt = { rows: { zone: string; name: string; n: number; hurt: boolean }[]; hurt: string | null; best: { id: string; name: string } | null };
 // formulaire d'un exercice perso (créer / modifier)
 export type CustomForm = { id?: string; name: string; like: string | null; likeName?: string; eq: string; prim: string[]; sec: string[]; mt: string; note: string };
 export type ProgInfo = { id: string; name: string; days: number; week: number | null; deload: boolean; next: { name: string; ex: number; min: number | null; rest: number | null } | null; sessions: { name: string; n: number }[] };
-export type SeanceVM = { programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean }; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
+// Remplacer (C6, 09/12) : une ligne (why : raison du conseil, « » = conseillé sans raison, null = pas conseillé ; risk : « ton épaule »)
+export type Alt = { id: string; name: string; img: string | null; line: string; why: string | null; risk: string | null };
+export type Replace = { i: number; id: string; name: string; img: string | null; sets: number; agreed: boolean; old?: boolean; inW?: string[];
+  pains: { zone: string; one: string; ton: string; level: number }[]; hurt: { zone: string; pill: string }[]; sug: Alt[]; risky: Alt[]; riskTitle: string;
+  // « Tout afficher » (option B, Vuthy 10/12) : gym = nombre d'exercices de sa salle affichés ; out = les exercices proches hors de sa salle
+  // (seulement si demandés) ; absents avec une app web publiée plus ancienne : la ligne « N dans ta salle · Tout afficher › » ne s'affiche pas
+  gym?: number; all?: boolean; out?: Alt[];
+  // « Ma salle », lots D et E : le lieu du jour, ses mots (« 8 faisables dehors », « Dehors seulement › ») et la ligne de matériel à décocher
+  // (« Pas cette machine ici ? ») ; absents avec une app web publiée plus ancienne : les mots « dans ta salle », pas de ligne
+  lieu?: string; txt?: { bar: string; seul: string; vide: string }; dec?: { id: string; nom: string; q: string; t: string } | null };
+export type SalleDec = { id: string; nom: string; lieu: string; lieuTxt: string; avant: unknown };
+export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean }; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
-    durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; rirToday?: boolean; light?: boolean } };
+    lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
 export type Energy = { height: number; weight: number; ex1: number; ex2: number };
 
@@ -274,6 +290,9 @@ export const INJECT = `(function(){
       // bloc 2, livraison C : séance fermée toute seule (5 h sans série), avec « Annuler »
       var ac = typeof autoClosedW === 'function' ? autoClosedW() : null;
       out.autoClosed = ac ? { id: ac._id, name: ac.name, min: Math.round(wDurMs(ac) / 60000), h: autoCloseH() } : null;
+      // suivi des douleurs (09/12) : « Ton épaule, ça va mieux ? » 14 jours après (douleurs.js)
+      var fu = typeof painFollowUp === 'function' ? painFollowUp() : null;
+      out.follow = fu ? { zone: fu.zone, title: (fu.zone === 'autre' ? 'Ta douleur' : painCap(painZone(fu.zone).ton)) + ', ça va mieux ?', ago: painAgoTxt(fu) } : null;
       if (!lw) return out;
       // « Dernière fois » : n'importe quelle séance (défaut) ou même routine (Profil → Séance). Calculé ici pour marcher
       // aussi avec une app web pas encore mise à jour (mêmes règles que core.js : exerciseHistory, lastNote, exDraft).
@@ -285,7 +304,9 @@ export const INJECT = `(function(){
       // calories de la séance (modèle Scott 2014, energy.js) : nettes par les séries + métabolisme de repos par minute
       var kcal = typeof workoutKcal === 'function' ? { net: workoutKcal(lw), bmrMin: bmr(pr, latestWeight()) / 1440 } : null;
       var now = Date.now(), ask = typeof sxPauseAsk === 'function' ? sxPauseAsk(lw, now, 15) : null;
-      out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal,
+      // « Ma salle », lot D : le lieu du jour de la séance (pastille « Aujourd'hui : en salle ▾ ») et les exercices pas faisables dans ce lieu
+      var sctx = typeof salleCtx === 'function' && typeof lieuJourSet === 'function' ? salleCtx(lieuDuJour()) : null;
+      out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal, lieu: sctx ? { id: sctx.lieu, txt: lieuNom(sctx.lieu, 2), hab: lieuHabituel() } : null,
         durBase: durBaseOf(lw, now),
         paused: lw.paused || null, ask: ask, notes: lw.notes || '', lastAct: typeof sxActAsk === 'function' ? sxActAsk(lw) : null, /* séries et reprises seulement (pas une note) */ askOff: lw.askOff || null,
         rirToday: lw.rir != null ? !!lw.rir : (typeof progAdv === 'function' ? progAdv().rir : true), light: lw.light != null ? !!lw.light : (typeof isDeload === 'function' ? isDeload() : false),
@@ -313,15 +334,22 @@ export const INJECT = `(function(){
         var pf = lastFull(all, e.id, lw._id, routine), pn = typeof sxPlanOf === 'function' && plan0 ? plan0(lw)(e.id) : 0;
         // pré-remplissage (comme exDraft) : la série d'avant de cette séance, sinon le conseil de charge, sinon la même série la dernière fois
         var ws = work(e), lastW = ws[ws.length - 1], gs = last ? last.sets[ws.length] : null;
-        var dw = lastW ? lastW.w : (sug.w != null ? sug.w : (gs ? gs.w : ''));
+        // remplaçant jamais fait (« Prendre ») : son poids de départ « environ », modifiable, et la pastille « Départ : environ … » tant qu'aucune série n'est notée
+        // poids de départ « environ » : noté par « Prendre », ou variante jamais faite du programme (lineStart, conseil.js, 10/12) ; app web plus ancienne : celui de la ligne
+        var st0 = mt === 'wr' ? (typeof lineStart === 'function' ? lineStart(e) : e.start) : null; if (!(st0 > 0)) st0 = null;
+        if (st0 != null && sug.kind === 'first' && !ws.length) sug = Object.assign({}, sug, { start: st0 });
+        var dw = lastW ? lastW.w : (sug.w != null ? sug.w : (gs ? gs.w : (st0 != null ? st0 : '')));
         var drr = lastW ? lastW.r : (sug.up ? rr[0] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);
         return { id: e.id, name: x.name, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, hidden: !!e.hidden, sets: e.sets || [],
           last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
-          sug: sug, rr: rr, draft: { w: dw, r: drr }, rest: restDefault(e.id), prior: prior, dayOther: dayOther, wuStats: wuS, bar: barInfo(e.id), mt: mt, bw: bw,
+          sug: sug, rr: rr, draft: { w: dw, r: drr }, start: st0, rest: restDefault(e.id), prior: prior, dayOther: dayOther, wuStats: wuS, bar: barInfo(e.id), mt: mt, bw: bw,
           hint: typeof progSetHint === 'function' ? progSetHint(lw, e.id, ws.length) : '', rirOff: typeof progRirOff === 'function' ? !!progRirOff() : false,
           dropped: !!e.dropped, swapped: !!e.swapped, ss: e.ss || null, ssRest: typeof sxRestAfter === 'function' ? sxRestAfter(lw.ex, i) : true,
           ssNext: (function(){ var k = typeof sxNextInGroup === 'function' ? sxNextInGroup(lw.ex, i) : null; return k != null ? getEx(lw.ex[k].id).name : null; })(),
-          prev: pf, planK: planKOf(lw, e), planN: pn || 0, pend: Array.isArray(e.pend) ? e.pend : null, eq: eqOf(e.id), sib: pf ? null : sibOf(all, e.id, lw._id), best: best };
+          prev: pf, planK: planKOf(lw, e), planN: pn || 0, pend: Array.isArray(e.pend) ? e.pend : null, eq: eqOf(e.id), sib: pf ? null : sibOf(all, e.id, lw._id), best: best,
+          // 4c (09/12) : « ⚠ Peut charger ton épaule » si une douleur est déclarée et que l'exercice dépasse le seuil (douleurs.js)
+          risk: typeof exRisk === 'function' ? (function(z){ return z ? painZone(z).ton : null; })(exRisk(e.id)) : null,
+          nf: sctx && !exFaisable(e.id, sctx.lieu, sctx) ? lieuTxt(sctx.lieu).pas : null };
       }) };
       return out;
     },
@@ -357,6 +385,42 @@ export const INJECT = `(function(){
         return { name: x.name, sets: (w.ex[i].sets || []).length, alts: refuseAlts(i).map(function(id){ var y = getEx(id);
           return { id: id, name: y.name, focus: (y.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), img: thumb(id) }; }) }; },
       takeAlt: function(i, id, ban){ return takeAlt(i, id, !!ban); },
+      // « Ma salle », lot C (11/12) : la question du lieu puis « Ton matériel », une seule fois, au premier « Remplacer… ». Ce sont des
+      // feuilles de l'app web : l'iPhone ferme sa fenêtre Remplacer, montre la page web, et rouvre Remplacer quand c'est fini
+      // (message « open remplacer »). App web publiée plus ancienne : jamais de question.
+      // lot D : le lieu du jour (cette séance seulement) ; lot E : décocher une ligne de matériel dans le lieu du jour, et « Annuler »
+      lieuSet: function(l){ return typeof lieuJourSet === 'function' ? lieuJourSet(l) : false; },
+      salleDec: function(id){ if (typeof salleBrut !== 'function') return null; var L = lieuDuJour(), l = SALLE.by[id]; if (!l || !salleCoche(L, id)) return null;
+        var avant = salleBrut(L, id); salleSet(L, id, false); return { id: id, nom: l.nom, lieu: L, lieuTxt: lieuNom(L, 2), avant: avant }; },
+      salleUndo: function(d){ return typeof salleRemet === 'function' && d ? salleRemet(d.lieu, d.id, d.avant) : false; },
+      salleDue: function(){ return typeof salleQuestionDue === 'function' && typeof salleQuestionOuvrir === 'function' && !!salleQuestionDue(); },
+      salleAsk: function(i){ if (typeof salleQuestionOuvrir !== 'function') return false;
+        salleQuestionOuvrir(function(){ send({ type: 'open', screen: 'remplacer', i: i }); return true; }); return true; },
+      // Remplacer (C6, 09/12) : classement « conseillé » avec sa raison, section ⚠, « J'ai mal à… » (conseil.js, douleurs.js) ;
+      // avec une app web publiée plus ancienne : l'ancien classement (« Pas envie »), sans raison ni douleur
+      // all (10/12, option B « Tout afficher ») : aussi les exercices proches hors de sa salle (v.out, « pas dans ta salle »)
+      replace: function(i, all){ var v = typeof replaceView === 'function' ? replaceView(i, !!all) : null, w = liveWorkout();
+        if (v) { v.img = thumb(v.id); v.inW = w.ex.map(function(e){ return e.id; }); v.sug.concat(v.risky, v.out || []).forEach(function(r){ r.img = thumb(r.id); }); return v; }
+        if (!w || !w.ex[i]) return null; var x = getEx(w.ex[i].id);
+        return { i: i, id: w.ex[i].id, name: x.name, img: thumb(w.ex[i].id), sets: (w.ex[i].sets || []).length, agreed: false, pains: [], hurt: [], old: true,
+          inW: w.ex.map(function(e){ return e.id; }), sug: refuseAlts(i).map(function(id, k){ return { id: id, name: getEx(id).name, img: thumb(id), line: '', why: k === 0 ? '' : null, risk: null }; }), risky: [], riskTitle: '' }; },
+      // Récents / Tous : ligne grise seulement si elle apprend quelque chose (déjà fait, ou poids de départ d'une variante du même mouvement ;
+      // sinon '' : l'écran met muscle · matériel) et exercices à risque (seulement s'il y a des douleurs)
+      replaceRows: function(i, ids){ var w = liveWorkout(), e = w && w.ex[i], out = {};
+        var last = e && typeof altLast === 'function' ? altLast(e.id) : null;
+        // altFrom (10/12) : l'exercice remplacé ; app web plus ancienne : l'ancien calcul
+        var from = !e ? null : typeof altFrom === 'function' ? altFrom(e.id) : typeof eqKeyOf === 'function' ? { top: last && last.top, eq: eqKeyOf(e.id) } : null;
+        var rk = typeof riskMap === 'function' ? riskMap(ids) : {};
+        (ids || []).forEach(function(id){ out[id] = { line: typeof altHint === 'function' ? altHint(id, from) : typeof altLine === 'function' ? altLine(id, from) : '', risk: rk[id] ? painZone(rk[id]).ton : null }; }); return out; },
+      replaceTake: function(i, id){ return typeof replaceTake === 'function' ? replaceTake(i, id) : takeAlt(i, id, false); },
+      // C7 « Ne plus me le proposer » : masqué et retiré de la séance (ses séries restent, terminé)
+      hideLive: function(i){ return typeof hideLive === 'function' ? hideLive(i) : dropEx(i, true); },
+      painAgree: function(){ return typeof painAgree === 'function' ? painAgree() : false; },
+      painAdd: function(zone, level, source){ return typeof painAdd === 'function' ? painAdd(zone, level || 2, source || 'seance') : null; },
+      painRemove: function(zone){ return typeof painRemove === 'function' ? painRemove(zone) : null; },
+      painLater: function(zone){ return typeof painAskLater === 'function' ? painAskLater(zone) : null; },
+      // Profil › Mes douleurs (page web) : « Modifier », « Autre… »
+      painsPage: function(add){ S.pn = add ? { add: true, zone: null, level: 2 } : {}; S.sheet = null; S.tab = typeof viewDouleurs === 'function' ? 'douleurs' : 'profile'; render(); return true; },
       dropEx: function(i, ban){ return dropEx(i, !!ban); },
       // « Modifier la séance » (livraison 4) : nouvel ordre complet, « − » confirmé
       order: function(order){ return setLiveOrder(order); },
@@ -426,7 +490,13 @@ export const INJECT = `(function(){
           // maquette B (09/12) : textes de la fiche du catalogue, vignettes en adresse ; null sans fiche (exercice perso…)
           fiche: (function(){ var f = typeof exInstrInfo === 'function' ? exInstrInfo(e.id) : null; if (!f) return null;
             var m = function(r){ return { id: r.id, name: r.name, short: r.short || r.name, sub: r.sub || '', img: r.img ? exImg(r.img, 0) : null }; };
-            return { desc: f.desc, tips: f.tips, errs: f.errs, syn: f.syn, vars: f.vars.map(m), alts: f.alts.map(m) }; })() }; },
+            return { desc: f.desc, tips: f.tips, errs: f.errs, syn: f.syn, vars: f.vars.map(m), alts: f.alts.map(m) }; })(),
+          // « Articulations sollicitées » (09/12, cahier § 4.9) : zones chargées 1 à 3, douleur touchée et remplaçant conseillé plus doux
+          art: (function(){ if (typeof artOf !== 'function' || typeof PAIN_ZONES === 'undefined') return null; var a = artOf(e.id), P = pains();
+            var rows = PAIN_ZONES.filter(function(z){ return a[z.k] > 0; }).map(function(z){ return { zone: z.k, name: painCap(z.one), n: a[z.k] }; }); if (!rows.length) return null;
+            var hz = riskZones(a, P)[0] || null, ids = typeof at === 'number' && w ? w.ex.map(function(q){ return q.id; }) : [], b = hz ? rankFor(e.id, ids).best : null;
+            var le = hz ? painZone(hz).le : ''; rows.forEach(function(r){ r.hurt = r.zone === hz; });
+            return { rows: rows, hurt: hz ? (le.indexOf('le ') === 0 ? 'au ' + le.slice(3) : 'à ' + le) : null, best: b ? { id: b.id, name: getEx(b.id).name } : null }; })() }; },
       setRest: function(at, sec){ var e = exAt(at); return e ? setRest(e.id, sec) : null; },
       setRange: function(at, lo, hi){ var e = exAt(at); return e ? setRange(e.id, lo, hi) : null; },
       // onglet « Historique » de la fiche : séances passées de cet exercice (séries de travail), plus récente d'abord ;
@@ -460,6 +530,13 @@ export const INJECT = `(function(){
     }
   };
   function food(f){ var o = JSON.parse(JSON.stringify(f)); o.portions = portionsFor(f); return o; }
+  // « Ma salle » : pendant la question du lieu (une feuille de l'app web, ouverte aussi par le générateur de programme), la pastille
+  // « séance en cours » de l'iPhone se cache : elle couvrait le bouton « Continuer »
+  if (typeof salleQuestionOuvrir === 'function') { var sq0 = salleQuestionOuvrir;
+    salleQuestionOuvrir = function(suite){ send({ type: 'pill', off: true }); return sq0(function(r){ send({ type: 'pill', off: false });
+      // « Il manque quelque chose ? Chercher › » : la recherche d'exercices de la séance de l'iPhone (sans séance en cours : l'onglet Séance)
+      if (r === 'chercher') { send({ type: 'open', screen: typeof liveWorkout === 'function' && liveWorkout() ? 'ajout-exercice' : 'seance' }); return true; }
+      return suite ? suite(r) : undefined; }); }; }
   Store.on(function(){ send({ type: 'changed', live: lite() }); });
   // hauteur de la barre d'onglets du web (les écrans natifs s'affichent au-dessus, la barre reste visible). La barre est fixée en bas :
   // sa propre hauteur (06/12 ; avant : hauteur de la fenêtre − haut de la barre, faux au démarrage → −66, pastille et repos hors de l'écran)
@@ -531,6 +608,8 @@ const setShell = (o: Partial<Shell>) => { shell = { ...shell, ...o }; sListeners
 export function useShell() { return useSyncExternalStore(sSub, sGet, sGet); }
 // « Version complète » : montrer l'onglet web tel quel (jusqu'au prochain toucher dans la barre)
 export function showWebTab(v: string, k?: string | null) { setShell({ tab: null }); call('tab', v, k).catch(() => {}); }
+// la page web telle qu'elle est (une feuille de l'app web va s'ouvrir dessus : la question du lieu de « Ma salle »)
+export function showWeb() { setPillOff(true); setShell({ tab: null }); }
 // séance en cours : la rouvrir (pastille, « Reprendre ») ou la réduire en pastille (⌄, glissé vers le bas) sans changer d'onglet tout seul
 export function openLive() { setShell(openSeance(shell)); }
 export function reduceLive() { const r = reduceSeance(shell); setShell(r.sh); if (r.go) call('tab', r.go).catch(() => {}); }
@@ -549,7 +628,11 @@ const lGet = () => liveLite;
 const setLite = (x: LiveLite) => { if (JSON.stringify(x) === JSON.stringify(liveLite)) return; liveLite = x; lListeners.forEach(f => f());
   // séance terminée ou abandonnée alors qu'elle était ouverte par-dessus une autre page : on revient sur cette page
   if (!x && shell.tab === 'seance' && shell.web !== 'workout') setShell(reduceSeance(shell).sh); };
-export function useLiveLite() { return useSyncExternalStore(lSub, lGet, lGet); }
+// pastille cachée le temps d'une feuille de l'app web ouverte par l'iPhone (la question du lieu de « Ma salle » : la pastille couvrait « Continuer »)
+let pillOff = false;
+const lGetShown = () => (pillOff ? null : lGet());
+const setPillOff = (v: boolean) => { if (pillOff === v) return; pillOff = v; lListeners.forEach(f => f()); };
+export function useLiveLite() { return useSyncExternalStore(lSub, lGetShown, lGetShown); }
 
 // « version » des données : augmente à chaque changement dans l'app web → les écrans natifs se rechargent
 let version = 0;
@@ -562,6 +645,8 @@ export function useWebVersion() { return useSyncExternalStore(vSub, vGet, vGet);
 export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; screen?: string; id?: number; value?: unknown; live?: LiveLite }) {
   if ('live' in m && (m.type === 'changed' || m.type === 'tab')) setLite(m.live ?? null);
   if (m.type === 'vm' && m.vm) { const L = m.vm.live; setLite(L ? { id: L.id, name: L.name, durBase: L.durBase ?? L.start, paused: L.paused ?? null } : null); }
+  if (m.type === 'tab' && (m as { via?: Via }).via !== 'resize') setPillOff(false); // on a changé de page : la pastille revient
+  if (m.type === 'pill') { setPillOff(!!(m as { off?: boolean }).off); return; }
   if (m.type === 'res' && m.id != null) { const p = pending.get(m.id); if (p) { clearTimeout(p.to); pending.delete(m.id); if (m.error) p.ko(new Error(m.error)); else p.ok(m.value); } return; }
   if (__DEV__ && m.type !== 'vm' && m.type !== 'changed') console.log('[pont]', m.type, m.error || m.screen || '');
   if (m.type === 'ready') { ready = true; snap = { vm, ready }; emit(); pull(); bump(); }
@@ -573,6 +658,12 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
     setShell(onTab(shell, v, via, nav)); // toucher un onglet : natif s'il existe, sinon la page web ; la séance se réduit ou s'ouvre
   }
   else if (m.type === 'open' && m.screen === 'seance') openLive();
+  // « Ma salle » : la question du lieu est finie, on rouvre la séance et la fenêtre Remplacer d'où l'on venait
+  // (« Il manque quelque chose ? Chercher › » de l'étape « Ton matériel » : la recherche d'exercices de la séance à la place)
+  else if (m.type === 'open' && (m.screen === 'remplacer' || m.screen === 'ajout-exercice')) {
+    const i = Number((m as { i?: number }).i), find = m.screen === 'ajout-exercice'; setPillOff(false); openLive();
+    setTimeout(() => { if (find) router.push('/ajout-exercice'); else if (i >= 0) router.push({ pathname: '/remplacer', params: { i: String(i) } }); }, 250);
+  }
   else if (m.type === 'open' && m.screen === 'scanner') call<string>('today').then(k => router.push({ pathname: '/scanner', params: { k } })).catch(() => {});
   else if (m.type === 'open' && m.screen === 'ajout') { const meal = String((m as { meal?: string }).meal || ''); call<string>('today').then(k => router.push({ pathname: '/ajout', params: { k, meal } })).catch(() => {}); }
 }

@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  addRow, afterLog, buildRows, canLog, convFactor, defaultKinds, kindOf, type LSet, liveTotals, missing, moreLastTime, pendingOf,
-  removePending, type RowsIn, setKindPending, stepFor, typePending, variantLine,
+  addRow, afterLog, buildRows, canLog, defaultKinds, kindOf, type LSet, liveTotals, missing, moreLastTime, pendingOf,
+  removePending, type RowsIn, setKindPending, startLine, stepFor, typePending, variantLine,
 } from './seance-rows.ts';
 
 const S = (w: number, r: number, o: Partial<LSet> = {}): LSet => ({ w, r, rir: null, wu: false, t: 1, ...o });
@@ -109,15 +109,49 @@ test('série retirée au milieu : les suivantes remontent et se recomparent', ()
   assert.deepEqual(prevOf(rows), ['80 × 8', '85 × 8']);
 });
 
-test('autre variante (barre → haltères) : « — », charge proposée convertie et ligne « 1re fois en haltères »', () => {
+test('autre variante (barre → haltères) : « — », poids de départ du moteur (règles du 10/12) et ligne « 1re fois en haltères »', () => {
   const sib = { name: 'Développé couché barre', eq: 'barre', date: 1, sets: [W(40, 10), S(85, 8), S(85, 8), S(85, 7)] };
-  const rows = buildRows(base({ prev: null, sib, eq: 'halteres', step: 2, planN: 3 }));
+  // le moteur donne le poids de départ (85 × 40 % − 10 % → 30) : proposé en gris ; l'ancienne conversion (85 × 0,4 = 34) n'existe plus
+  const rows = buildRows(base({ prev: null, sib, start: 30, eq: 'halteres', step: 2, planN: 3 }));
   assert.deepEqual(prevOf(rows), ['—', '—', '—']);
-  assert.deepEqual(rows.map(r => r.vals.w), [34, 34, 34]); // 85 × 0,4 = 34 (pas de 2 kg)
+  assert.deepEqual(rows.map(r => r.vals.w), [30, 30, 30]);
   assert.deepEqual(rows.map(r => r.vals.r), [8, 8, 7]);
+  // pas de poids de départ (même matériel, d'une poulie vers une machine, ou app web plus ancienne) : aucune charge inventée, il la tape
+  const none = buildRows(base({ prev: null, sib: { ...sib, eq: 'poulie' }, eq: 'machine', step: 2, planN: 3 }));
+  assert.deepEqual(none.map(r => r.vals.w), [null, null, null]);
+  assert.equal(canLog(none[0].vals, 'wr'), false);
   assert.equal(variantLine(sib, 'halteres', null, fmt), '1re fois en haltères · avec la barre, la dernière fois : 85 × 8 · 85 × 8 · 85 × 7');
   assert.equal(variantLine(sib, 'halteres', [S(30, 8)], fmt), null); // déjà fait avec cette variante : PRÉCÉDENT normal
-  assert.equal(convFactor('barre', 'halteres'), 0.4); assert.equal(convFactor('corps', 'barre'), null);
+});
+
+test('remplaçant jamais fait pris par « Prendre » : poids de départ « environ » en gris, modifiable (Vuthy, 10/12)', () => {
+  // jamais fait, pas de conseil de charge : le poids de départ remplit les séries de travail, en gris (pas tapé)
+  const rows = buildRows(base({ start: 8, eq: 'halteres', step: 2, planN: 3, rr: [10, 15] }));
+  assert.deepEqual(rows.map(r => r.vals.w), [8, 8, 8]);
+  assert.deepEqual(rows.map(r => r.typed.w), [false, false, false]);
+  assert.equal(canLog(rows[0].vals, 'wr'), true); // ✓ valide tel quel, ou il tape un autre poids
+  // il tape 6 kg : sa valeur remplace le gris de cette case
+  assert.equal(buildRows(base({ start: 8, planN: 3, pend: [{ k: 'n', w: 6 }, { k: 'n' }, { k: 'n' }] }))[0].vals.w, 6);
+  // une série de travail notée : on suit ce qu'il a fait (la ligne du dessus), plus l'estimation
+  assert.deepEqual(buildRows(base({ start: 8, planN: 3, sets: [S(6, 12)] })).map(r => r.vals.w), [6, 6, 6]);
+  // échauffement : la rampe part du poids de départ (50 % × 10)
+  const wu = buildRows(base({ start: 40, planK: ['w', 'n', 'n'], step: 2.5 }));
+  assert.deepEqual(wu.map(r => [r.label, r.vals.w]), [['W', 20], ['1', 40], ['2', 40]]);
+  // avec une autre variante déjà faite : une seule règle, celle de la fenêtre Remplacer (pas de conversion à part)
+  const sib = { name: 'Développé couché barre', eq: 'barre', date: 1, sets: [S(85, 8), S(85, 8)] };
+  assert.deepEqual(buildRows(base({ start: 30, sib, eq: 'halteres', step: 2, planN: 2 })).map(r => r.vals.w), [30, 30]);
+  // déjà fait (une dernière fois existe) ou conseil de charge : ils passent avant
+  assert.equal(buildRows(base({ start: 8, prev: [S(10, 12)], planN: 1 }))[0].vals.w, 10);
+  assert.equal(buildRows(base({ start: 8, sug: { w: 12.5 }, planN: 1 }))[0].vals.w, 12.5);
+  // la ligne grise sous l'exercice : « environ », tant qu'aucune série de travail n'est notée
+  assert.equal(startLine(8, 'wr', [], null), 'Départ : environ 8 kg · change-le si besoin');
+  assert.equal(startLine(12.5, 'wr', [W(5, 10)], null), 'Départ : environ 12,5 kg · change-le si besoin'); // un échauffement noté ne compte pas
+  assert.equal(startLine(8, 'wr', [S(6, 12)], null), null);
+  assert.equal(startLine(8, 'wr', [], [S(10, 12)]), null);
+  assert.equal(startLine(null, 'wr', [], null), null); assert.equal(startLine(8, 'r', [], null), null);
+  // pas de poids de départ, ou un exercice sans charge : rien ne change
+  assert.equal(buildRows(base({ start: null, planN: 1 }))[0].vals.w, null);
+  assert.equal(buildRows(base({ start: 8, mt: 'r', planN: 1 }))[0].vals.w, 0);
 });
 
 test('types de série : W / D / F donnent la lettre ; F reste une série de travail (numérotée et comparée comme les autres)', () => {

@@ -1,20 +1,32 @@
 // ===================== PROGRAMMES, REMPLACEMENTS, SÉANCE FANTÔME =====================
-// exercices faisables dans TA salle = ceux des machines de la salle 3D (+ exercices perso)
-function gymExIds() { const s = new Set(); GYM_MACHINES.forEach(m => m.ex.forEach(id => s.add(id))); Object.entries(customEx()).forEach(([id, x]) => { if (!x.deleted) s.add(id); }); return s; }
+// exercices faisables dans TA salle : depuis le 11/12 (« Ma salle », salle.js), ceux dont le matériel est coché dans le lieu — plus les machines
+// de la salle 3D. Ancien nom gardé pour le pont des apps iPhone déjà installées (il l'enveloppe) : il renvoie le lieu habituel.
+function gymExIds() { return salleExIds(lieuHabituel()); }
 function banned() { return new Set(Store.get("program", {}).banned || []); }
 function allEx() { return Object.values(EX).concat(Object.values(customEx()).filter(x => !x.deleted)); } // exercice perso supprimé : plus proposé nulle part
 // note de proximité entre deux exercices (mêmes muscles principaux, même muscle ciblé…)
 function exSimilarity(a, b) {
-  const A = getEx(a), B = getEx(b); let s = 0;
+  const A = exAny(a), B = exAny(b); let s = 0;
   A.focus.forEach(m => { if (B.focus.includes(m)) s += 4; else if (B.prim.includes(m)) s += 2; });
   A.prim.forEach(m => { if (B.prim.includes(m)) s += 2; else if (B.sec.includes(m)) s += 0.5; });
   const gA = new Set(A.prim.map(m => MUSCLES[m]?.[1])); B.prim.forEach(m => { if (gA.has(MUSCLES[m]?.[1])) s += 1; });
   if ((ALTERNATIVES[a] || []).includes(b)) s += 3;
   return s;
 }
-function replacementsFor(exId, exclude = []) {
-  const ok = gymExIds(), ban = banned(), ex = new Set([exId, ...exclude]);
-  return allEx().filter(x => !ex.has(x.id) && !ban.has(x.id) && ok.has(x.id)).map(x => ({ id: x.id, s: exSimilarity(exId, x.id) })).filter(x => x.s >= 1).sort((p, q) => q.s - p.s).map(x => x.id);
+// out = true : les exercices proches qui ne sont PAS dans sa salle (fenêtre Remplacer › « Tout afficher », Vuthy 10/12)
+// lieu (« Ma salle », 11/12) : faisables dans ce lieu — le lieu du jour pour la séance en cours, sinon le lieu habituel.
+// Ordre : nos exercices et ceux de la personne d'abord, du plus proche au moins proche (l'ordre d'avant) ; puis le reste du catalogue,
+// par paliers de proximité (comme le badge « conseillé ») et, dans un palier, les plus courants d'abord (sallePref).
+// Jamais un exercice d'un autre genre : pas de cardio ni d'étirement pour remplacer de la musculation (salleGenre).
+// vars = true (fenêtre Remplacer seulement) : aussi les variantes pas encore prises de nos exercices qui ont leur fiche au catalogue
+// (« Développé couché (haltères) », « Squat (Smith machine) »…) — le même mouvement avec un autre matériel est souvent le meilleur
+// remplaçant ; prise, elle est créée (realExId). Les simples réglages (« Pieds serrés », « Assis »…) restent dans la fiche, sous « Variantes ».
+function replacementsFor(exId, exclude = [], out = false, lieu, vars = false) {
+  const C = salleCtx(lieu || lieuHabituel()), ban = banned(), ex = new Set([exId, ...exclude]), genre = salleGenre(exAny(exId)), cu = customEx();
+  const noms = new Set(), pool = vars ? allEx().concat(Object.values(varStubs()).filter(v => v.fiche && !cu[v.id] && !noms.has(v.name) && noms.add(v.name))) : allEx();
+  const c = pool.filter(x => !ex.has(x.id) && !ban.has(x.id) && salleGenre(x) === genre && exFaisable(x.id, null, C) !== out).map(x => ({ id: x.id, s: exSimilarity(exId, x.id), p: sallePref(x) })).filter(x => x.s >= 1);
+  const top = c.reduce((m, x) => (x.p ? Math.max(m, x.s) : m), 0), tier = x => (x.s >= top * 0.75 ? 0 : x.s >= top * 0.5 ? 1 : 2);
+  return c.sort((p, q) => (p.p ? 1 : 0) - (q.p ? 1 : 0) || (p.p ? tier(p) - tier(q) || p.p - q.p : 0) || q.s - p.s).map(x => x.id);
 }
 // ---------- « Je ne veux pas faire cet exo » ----------
 function refuseSheet(i, ctx = "live") {
@@ -31,11 +43,15 @@ function refuseSheet(i, ctx = "live") {
 }
 // remplaçant pris depuis « Pas envie » : même règle que les variantes (Vuthy, 29/11) — sans série il prend la place ;
 // avec des séries, elles restent sur l'ancien exercice (terminé) et le remplaçant s'ajoute juste dessous
-function refuseAlts(i) { const w = liveWorkout(), cur = w?.ex[i]?.id; return cur ? replacementsFor(cur, w.ex.map(e => e.id)).slice(0, 4) : []; }
+function refuseAlts(i) { const w = liveWorkout(), cur = w?.ex[i]?.id; return cur ? replacementsFor(cur, w.ex.map(e => e.id), false, lieuDuJour()).slice(0, 4) : []; }
+// poids de départ du remplaçant (même mouvement, autre matériel ; conseil.js) : { start } à poser sur sa ligne, ou {}
+// poids de départ « environ » d'une ligne de la séance (noté par « Prendre », ou variante jamais faite du programme ; conseil.js, lineStart)
+const lineStartOf = e => { const g = typeof lineStart === "function" ? lineStart(e) : e && e.start; return g > 0 ? g : null; };
+const liveStartOf = (e, id) => { const g = typeof liveStart === "function" ? liveStart(e, id) : null; return g > 0 ? { start: g } : {}; };
 function takeAlt(i, id, ban) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null; const old = w.ex[i].id; if (id === old) return { id, added: false };
-  const added = (w.ex[i].sets || []).length > 0;
-  updW(o => { const from = o.ex[i].from || old, ss = o.ex[i].ss; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; delete o.ex[i].ss; o.ex.splice(i + 1, 0, Object.assign({ id, sets: [], from: old }, ss ? { ss } : {})); } else o.ex[i] = Object.assign({ id, sets: [], from }, ss ? { ss } : {}); }); // « from » : question de fin ; ss : le superset suit
+  const added = (w.ex[i].sets || []).length > 0, st = liveStartOf(w.ex[i], id);
+  updW(o => { const from = o.ex[i].from || old, ss = o.ex[i].ss; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; delete o.ex[i].ss; o.ex.splice(i + 1, 0, Object.assign({ id, sets: [], from: old }, ss ? { ss } : {}, st)); } else o.ex[i] = Object.assign({ id, sets: [], from }, ss ? { ss } : {}, st); }); // « from » : question de fin ; ss : le superset suit
   if (ban) banEx(old); livePlacesChanged(); return { id, added };
 }
 // « Juste le retirer de la séance » : sans série il quitte la séance ; avec des séries il passe terminé (rien n'est effacé)
@@ -65,7 +81,8 @@ function removeExLive(i) {
 function liveChanges() {
   const w = liveWorkout(); if (!w || w.name === "Séance libre") return null; const P = program()[w.name]; if (!P || !Array.isArray(P.ex)) return null;
   const ex = (w.ex || []).filter(e => !customEx()[e.id]?.deleted); // exercice perso supprimé : ses séries restent, mais il ne revient pas au programme
-  const r = sessionChanges(P.ex, ex); return r ? Object.assign(r, { lines: changeLines(r.changes, id => getEx(id).name) }) : null;
+  const tpl = w.subs ? P.ex.map(id => w.subs[id] || id) : P.ex; // « Ne plus me le proposer » pendant la séance (conseil.js, hideLive)
+  const r = sessionChanges(tpl, ex); return r ? Object.assign(r, { lines: changeLines(r.changes, id => getEx(id).name) }) : null;
 }
 // « Terminer et garder » (keep) : le modèle prend la nouvelle liste, puis la séance est enregistrée ; sinon seulement enregistrée
 // un exercice du modèle remplacé : ses séries, reps visées, repos, plan série par série et superset passent au remplaçant (bloc 2)
@@ -120,11 +137,10 @@ const DAY_GROUPS = {
   all: ["Pectoraux", "Dos – largeur", "Dos – épaisseur", "Épaules latérales", "Biceps", "Triceps", "Quadriceps", "Ischios", "Fessiers", "Abdos"]
 };
 function genProgram(o) {
-  const split = SPLITS[o.days] || SPLITS[3]; const prio = new Set(o.prio || []); const ok = gymExIds(), ban = banned();
+  const split = SPLITS[o.days] || SPLITS[3]; const prio = new Set(o.prio || []); const lieu = lieuHabituel(), ok = salleExIds(lieu); // faisables dans le lieu habituel (« Ma salle », 11/12)
   const cnt = {}; split.forEach(([, k]) => DAY_GROUPS[k].forEach(g => cnt[g] = (cnt[g] || 0) + 1));
   const weekly = g => prio.has(g) ? 18 : ["Avant-bras", "Trapèzes", "Lombaires", "Adducteurs", "Abdos", "Mollets"].includes(g) ? 6 : 10;
   const maxSets = Math.max(8, Math.floor((o.minutes - 8) / 3.2));
-  const cands = allEx().filter(x => ok.has(x.id) && !ban.has(x.id));
   const isCompound = x => x.prim.length + x.sec.length >= 3;
   const used = {};
   const days = split.map(([name, k], di) => {
@@ -140,7 +156,8 @@ function genProgram(o) {
     const rem = {}; groups.forEach((g, gi) => rem[g] = needs[gi]);
     const grpOf = ms => [...new Set(ms.map(m => MUSCLES[m]?.[1]).filter(Boolean))];
     groups.forEach(g => {
-      const pool = cands.filter(x => grpOf(x.prim).includes(g))
+      // nos exercices et ceux de la personne ; moins de 4 pour ce muscle dans le lieu : complétés par les plus courants du catalogue (salleChoix)
+      const pool = salleChoix(x => grpOf(x.prim).includes(g), lieu, 4, ok)
         .sort((a, b) => ((used[a.id] || 0) - (used[b.id] || 0)) * 3 + (isCompound(b) - isCompound(a)) * 2 + ((o.keep || []).includes(b.id) - (o.keep || []).includes(a.id)));
       while (rem[g] >= 1.5 && pool.length) {
         const x = pool.shift(); if (ex.some(e => e.id === x.id)) continue;
@@ -161,11 +178,12 @@ function genSheet() {
   const G = S.genOpt || (S.genOpt = { days: 3, minutes: 60, prio: [], goal: "hyp" });
   const prog = S.gen;
   return `<div class="row between"><h2>Créer un programme</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-    <p class="sm mut">Seulement avec les machines de <b>ta salle</b> (UAX), sans les exercices que tu as refusés.</p>
+    <p class="sm mut">Avec ce qui est faisable <b>${lieuNom(lieuHabituel(), 2)}</b>, sans les exercices que tu as refusés.</p>
     <h3>Séances par semaine</h3><div class="chips">${[2, 3, 4, 5, 6].map(n => `<button class="chip ${G.days === n ? "on" : ""}" data-act="genSet" data-k="days" data-v="${n}">${n}</button>`).join("")}</div>
     <h3>Durée d'une séance</h3><div class="chips">${[45, 60, 75, 90].map(n => `<button class="chip ${G.minutes === n ? "on" : ""}" data-act="genSet" data-k="minutes" data-v="${n}">${n} min</button>`).join("")}</div>
     <h3>Muscles prioritaires</h3><div class="chips">${VOLUME_GROUPS.map(g => `<button class="chip ${G.prio.includes(g) ? "on" : ""}" data-act="genPrio" data-v="${esc(g)}">${esc(g)}</button>`).join("")}</div>
     <button style="width:100%;margin-top:12px" data-act="genGo">${prog ? "Régénérer" : "Proposer un programme"}</button>
+    ${prog && typeof painCardHTML === "function" ? `<div style="margin-top:12px">${painCardHTML(prog.pain)}</div>` : ""}
     ${prog ? `<div style="margin-top:12px">${prog.days.map((d, di) => `<div class="card"><div class="row between"><h3 style="margin:0">${esc(d.name)}</h3><span class="xs mut">${d.total} séries · ~${Math.round(d.total * 3.2 + 8)} min</span></div>
       ${d.ex.map((e, i) => { const x = getEx(e.id); return `<div class="entry"><div style="width:64px;flex:none">${bodyThumbHTML({ prim: x.prim, sec: x.sec, focus: x.focus })}</div><div class="grow"><div class="sm b">${esc(x.name)}</div><div class="xs mut">${e.sets} séries · ${x.prim.map(m => MUSCLES[m]?.[1]).filter((v, k, a) => a.indexOf(v) === k).join(", ")}</div></div><button class="ghost small" data-act="genRefuse" data-d="${di}" data-i="${i}" title="Je ne veux pas cet exercice">🚫</button></div>`; }).join("")}</div>`).join("")}
       <p class="xs mut">Volume = séries <b>par muscle et par semaine</b> (pas par séance) : ~10, 16-20 pour les prioritaires, 6 pour les petits muscles. Seules les séries dures comptent (0 à 3 répétitions en réserve). Un exercice compte 1 série pour ses muscles principaux et ½ pour les secondaires : un développé couché fait aussi travailler triceps et épaules avant (Schoenfeld 2017 ; Pelland 2024). Les gros exercices passent en premier.</p>
@@ -185,7 +203,7 @@ const PROG_ACT = {
   genOpen: () => { S.gen = null; openSheet(genSheet); },
   genSet: el => { S.genOpt[el.dataset.k] = +el.dataset.v; renderSheet(); },
   genPrio: el => { const g = el.dataset.v, p = S.genOpt.prio; const k = p.indexOf(g); k >= 0 ? p.splice(k, 1) : p.push(g); renderSheet(); },
-  genGo: () => { S.gen = genProgram(Object.assign({ keep: Object.values(program()).flatMap(t => t.ex) }, S.genOpt)); renderSheet(); },
+  genGo: () => { S.gen = genProgram(Object.assign({ keep: Object.values(program()).flatMap(t => t.ex) }, S.genOpt)); if (typeof genPainFix === "function") genPainFix(S.gen); renderSheet(); },
   genRefuse: el => { S.genDay = +el.dataset.d; openSheet(refuseSheet(+el.dataset.i, "gen")); },
   genSave: el => { const doc = clone(Store.get("program", {})); const t = {}; S.gen.days.forEach(d => t[d.name] = { warmup: true, ex: d.ex.map(e => e.id), sets: Object.fromEntries(d.ex.map(e => [e.id, e.sets])) });
     if (el.dataset.v === "replace") { doc.templates = t; doc.only = true; } else doc.templates = Object.assign(doc.templates || {}, t);
@@ -458,7 +476,7 @@ const EX_DB = {
 const slugVar = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
 const varRoot = id => { const x = getEx(id); return x.parent && EX_DB[x.parent] ? x.parent : x.like && EX_DB[x.like] ? x.like : id; }; // exercice perso : les variantes de son modèle
 const varKey = (parent, v) => v[3] || `v_${parent}_${slugVar(v[1])}`;
-function exImgOf(exId) { const x = getEx(exId); return EX_DB[exId]?.[1] || x.img || null; } // variante sans photo à elle : pas celle de l'origine (autre matériel)
+function exImgOf(exId) { const x = exAny(exId); return EX_DB[exId]?.[1] || x.img || null; } // variante sans photo à elle : pas celle de l'origine (autre matériel)
 // [{ key, eq, name, desc, id|null, img|null, current }] : la version de départ en tête, puis les variantes de l'exercice d'origine
 function exVariants(exId) {
   const root = varRoot(exId), db = EX_DB[root]; if (!db) return [];
@@ -484,6 +502,20 @@ function ensureVariant(parentId, key) {
 // le 06/12 d'abord, sinon celles de la fiche) · « Variantes et alternatives » replié · « Pourquoi ça marche » replié.
 // Sans fiche du catalogue (exercice perso…) : rien de nouveau ne s'affiche.
 // exercice, ou variante pas encore créée (« v_… »), → { id, name, img, sub } ; inconnu ou supprimé → null
+// variante pas encore prise vue comme un exercice (« Ma salle », 11/12), pour la proposer dans Remplacer comme les autres : muscles de son
+// exercice de départ ; nom de sa fiche du catalogue (« Développé couché (haltères) »), sinon « <famille> – <variante> »
+let _varStubs = null;
+function varStubs() {
+  if (_varStubs) return _varStubs; _varStubs = {};
+  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/s\b/g, "");
+  Object.keys(EX_DB).forEach(r => (EX_DB[r][2] || []).forEach(v => { const k = varKey(r, v), px = EX[r]; if (v[3] || !px || EX[k]) return;
+    const f = typeof exFicheOf === "function" ? exFicheOf(k) : null, fam = px.fam || px.name;
+    _varStubs[k] = { id: k, name: (f && f.nom) || (norm(v[1]).includes(norm(fam)) ? v[1] : fam + " – " + v[1]), cat: px.cat, prim: px.prim, sec: px.sec, focus: px.focus, parent: r,
+      img: v[4] || null, eq: (typeof EX_EQ !== "undefined" && EX_EQ[k]) || undefined, stub: true, fiche: !!(f && f.nom) }; }));
+  return _varStubs;
+}
+// un exercice ou, à défaut, une variante pas encore prise
+const exAny = id => EX[id] || customEx()[id] || varStubs()[id] || getEx(id);
 function exRefOf(id) {
   if (EX[id] || customEx()[id]) { const x = getEx(id); if (x.deleted) return null;
     return { id, name: x.name, img: exImgOf(id), sub: x.parent && EX_DB[x.parent] ? "variante de " + getEx(x.parent).name : "" }; }
@@ -521,6 +553,7 @@ function exInstrHTML(exId, i, live) {
   const take = (act, id) => live ? `<button class="sec small" data-act="${act}" data-v="${esc(id)}" data-i="${i}">Remplacer</button>` : "";
   let h = "";
   if (fi && fi.tips.length) h += `<h4 class="exh">Astuces</h4>${ul("extips", fi.tips)}`;
+  if (typeof artBlockHTML === "function") h += artBlockHTML(exId, i, live); // « Articulations sollicitées » (09/12, cahier § 4.9)
   if (errs.length) h += `<h4 class="exh">Erreurs fréquentes</h4>${ul("exerrs", errs)}`;
   if (fi && (fi.vars.length || fi.alts.length)) {
     const nv = fi.vars.length, na = fi.alts.length;
@@ -541,8 +574,8 @@ function exInstrHTML(exId, i, live) {
 function takeVar(i, key, keep) {
   const w = liveWorkout(); if (!w || !w.ex[i]) return null;
   const old = w.ex[i].id, id = ensureVariant(old, key); if (!id || id === old) return { id: old, added: false };
-  const added = (w.ex[i].sets || []).length > 0;
-  updW(o => { const from = o.ex[i].from || old, ss = o.ex[i].ss; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; delete o.ex[i].ss; o.ex.splice(i + 1, 0, Object.assign({ id, sets: [], from: old }, ss ? { ss } : {})); } else { o.ex[i] = Object.assign({ id, sets: [], from }, ss ? { ss } : {}); } }); // « from » : question de fin ; ss : le superset suit
+  const added = (w.ex[i].sets || []).length > 0, st = liveStartOf(w.ex[i], id);
+  updW(o => { const from = o.ex[i].from || old, ss = o.ex[i].ss; if (added) { o.ex[i].done = true; o.ex[i].swapped = true; delete o.ex[i].ss; o.ex.splice(i + 1, 0, Object.assign({ id, sets: [], from: old }, ss ? { ss } : {}, st)); } else { o.ex[i] = Object.assign({ id, sets: [], from }, ss ? { ss } : {}, st); } }); // « from » : question de fin ; ss : le superset suit
   if (keep) { const P = program()[w.name]; const k = P ? P.ex.indexOf(old) : -1;
     if (k >= 0) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; const ex = P.ex.slice(); ex[k] = id; const t = Object.assign({}, P, { ex }); tplCarry(t, old, id); doc.templates[w.name] = t; Store.set("program", doc); } }
   livePlacesChanged();
@@ -588,7 +621,8 @@ function exMuscleSheet(exId, i) {
         ? `<div class="exacts card" style="padding:10px 12px"><div class="b sm">Supprimer « ${esc(x.name)} » ?</div><p class="xs mut" style="margin:4px 0 8px">Il disparaît de la recherche et des programmes. Tes séances passées le gardent.</p>
             <div class="row" style="gap:6px"><button class="sec small grow" data-act="cxDelNo">Annuler</button><button class="small grow" style="background:var(--red)" data-act="cxDelOk" data-v="${esc(exId)}">Supprimer</button></div></div>`
         : `<div class="exacts"><div class="row" style="gap:6px"><button class="sec small grow" data-act="cxEdit" data-v="${esc(exId)}">Modifier l'exercice</button><button class="ghost small" style="color:var(--red)" data-act="cxDel" data-v="${esc(exId)}">Supprimer</button></div></div>`) : ""}
-      ${live ? `<div class="exacts"><div class="row" style="gap:6px"><button class="ghost small" data-act="refuse" data-i="${i}">🚫 Pas envie</button>${typeof ssBtnHTML === "function" ? ssBtnHTML(i) : ""}${i > 0 ? `<button class="ghost small" data-act="exMove" data-i="${i}">↑ Monter</button>` : ""}<button class="ghost small dangertxt" data-act="exDrop" data-i="${i}">Retirer</button></div></div>` : ""}
+      ${live ? `<div class="exacts"><div class="row" style="gap:6px"><button class="ghost small" data-act="rpOpen" data-i="${i}">⇄ Remplacer…</button>${typeof ssBtnHTML === "function" ? ssBtnHTML(i) : ""}${i > 0 ? `<button class="ghost small" data-act="exMove" data-i="${i}">↑ Monter</button>` : ""}</div>
+        <div class="row exacts2" style="gap:6px"><button class="ghost small" data-act="hideAsk" data-i="${i}">Ne plus me le proposer</button><button class="ghost small dangertxt" data-act="exDrop" data-i="${i}">Retirer de la séance</button></div></div>` : ""}
       </div>`;
   };
 }
@@ -600,7 +634,8 @@ function exDraft(w, e, i) {
   const [lo, hi] = repRange(e.id); const mt = mtOf(e.id); const sug = suggestion(e.id, w._id, routineOf(w)); const last = exerciseHistory(e.id, w._id, routineOf(w))[0];
   const ws = workSets(e), lastW = ws.slice(-1)[0], gs = last ? last.sets.filter(z => !z.wu)[ws.length] : null;
   const w0 = mt === "r" || mt === "time" || mt === "dist" ? 0 : mt === "wr" ? "" : 0;
-  const dr = S.draft[i] || (S.draft[i] = { w: lastW?.w ?? sug.w ?? gs?.w ?? w0, r: "", rir: null, wu: false });
+  const st = mt === "wr" ? lineStartOf(e) : null; // exercice jamais fait : son poids de départ « environ », modifiable (conseil.js, liveStart, seanceStart)
+  const dr = S.draft[i] || (S.draft[i] = { w: lastW?.w ?? sug.w ?? gs?.w ?? st ?? w0, r: "", rir: null, wu: false });
   if (mt === "time") { if (dr.sec === "" || dr.sec == null) dr.sec = lastW?.sec ?? sug.sec ?? gs?.sec ?? 30; return dr; }
   if (mt === "dist") { if (dr.km === "" || dr.km == null) dr.km = lastW?.km ?? gs?.km ?? 1; if (dr.min === "" || dr.min == null) dr.min = r1((lastW?.sec ?? gs?.sec ?? 600) / 60); return dr; }
   // reps toujours pré-remplies : la série précédente, sinon l'objectif du conseil (charge montée → bas de fourchette ; sinon +1 rep vs la dernière fois)
@@ -668,9 +703,9 @@ function exCard(w, e, i) {
       ${mt === "wr" && barOf(e.id) ? `<div class="platebox">${dr.w ? plateHTML(dr.w, barOf(e.id)) : ""}</div>` : ""}
       <div class="row exrir">${noRir ? "" : `<span class="xs mut">RIR</span>${[0, 1, 2, 3, 4].map(v => `<button class="chip ${dr.rir === v && !dr.wu ? "on" : ""}" data-act="dRir" data-i="${i}" data-v="${v}">${v === 4 ? "4+" : v}</button>`).join("")}`}<button class="chip ${dr.wu ? "on" : ""}" data-act="dWu" data-i="${i}">Échauff.</button></div>`;
   return `<div class="card">${dl}<div class="exhead" data-act="exInfo" data-v="${e.id}" data-i="${i}"><div class="exth">${bodyThumbHTML({ prim: x.prim, sec: x.sec, focus: x.focus })}</div>
-      <div class="grow"><h3 style="margin:0">${esc(x.name)}</h3><div class="xs mut">${x.focus.map(m => MUSCLES[m][0]).join(", ")}</div>${note ? `<div class="xs mut exnote">✎ ${esc(note)}</div>` : ""}</div><span class="exmore" title="Détails, variantes, note">⋯</span></div>
+      <div class="grow"><h3 style="margin:0">${esc(x.name)}</h3><div class="xs mut">${x.focus.map(m => MUSCLES[m][0]).join(", ")}</div>${note ? `<div class="xs mut exnote">✎ ${esc(note)}</div>` : ""}</div><span class="exmore" title="Détails, variantes, note">⋯</span></div>${typeof riskLineHTML === "function" ? riskLineHTML(e.id, i) : ""}${typeof lieuLineHTML === "function" ? lieuLineHTML(e.id, i) : ""}
     ${last ? `<div class="xs mut exlast">Dernière fois (${fmtDay(dateKey(new Date(last.date)))}) : ${lastSets.map((s, k) => `<span class="${k === nW ? "nx" : ""}">${esc(fmtShort(s, mt))}${s.rir != null ? ` @${s.rir}` : ""}</span>`).join(" · ")}</div>` : ""}
-    ${sugPillHTML(sug, e.id)}
+    ${sugPillHTML(sug.kind === "first" && !nW && lineStartOf(e) ? Object.assign({}, sug, { start: lineStartOf(e) }) : sug, e.id)}
     ${prev.map((s, j) => { const rest = j > 0 ? s.t - prev[j - 1].t : null; const n = prev.slice(0, j + 1).filter(z => !z.wu).length; const ghostSet = !s.wu ? lastSets[n - 1] : null;
       return `<div class="set ${s.wu ? "wu" : ""} ${ed && ed.j === j ? "editing" : ""}" data-act="editSet" data-i="${i}" data-j="${j}" title="Corriger cette série"><span class="mut">${s.wu ? "É" : n}</span>${setTxt(s)}${s.wu ? "" : ghostBadge(ghostCmp(s, ghostSet, mt))}</span><span class="xs">${s.rir != null && !s.wu ? "RIR " + s.rir : ""}${rest ? ` · ${fmtDur(rest)}` : ""}</span><span class="xs mut">›</span></div>`; }).join("")}
     ${ghostSummary(e, last)}
