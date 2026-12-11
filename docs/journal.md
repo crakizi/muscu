@@ -2,7 +2,15 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
-## 11/12/2026 (soir) — App iPhone : la colonne de lettres « A → Z » de « Ajouter un exercice » corrigée (Muscu + Coordination) — sur branche, **pas encore dans `main`**
+## 11/12/2026 (soir, 2) — Publication : colonne de lettres « A → Z » de l'app iPhone corrigée (Muscu + Coordination), version `1797008980`
+- **Accord** : Vuthy, « Publie » (11/12, soir), après le rapport et les 3 captures du simulateur.
+- **Contenu** : `coord/colonne-lettres` (`337468f` = `7e7c62e` + `123f369` + la correction de la Coordination) — détail dans l'entrée juste en dessous. Seule l'app iPhone change (`mobile/src/screens/ajout-exercice/index.tsx`) ; **le site web est identique** (seul le numéro de version bouge).
+- **`main` avant publication** : `119316d` (point de retour). Avance simple, aucun conflit. Publication : `96029e9`, version `1797008980`, **vérifiée en ligne**.
+- **Tests avant publication** : `testscenarios.py` 81/81 ; app iPhone : 366 tests de données, types et style sans erreur ; version racine ouverte dans un navigateur de test, aucune erreur JS.
+- **Reste** : premier saut vers une lettre lointaine encore lent (1 à 3 s) ; fermeture de la fenêtre en la tirant peu fiable quand la liste est descendue (déjà le cas avant) ; rien essayé sur un vrai iPhone.
+- **Toutes les branches (`sec/*` et `claude/*`) doivent fusionner `origin/main` avant leur prochaine tâche.**
+
+## 11/12/2026 (soir) — App iPhone : la colonne de lettres « A → Z » de « Ajouter un exercice » corrigée (Muscu + Coordination) — **publiée le soir même (entrée au-dessus)**
 - **Demande de Vuthy** : « Oui, corrige » (11/12, à la Coordination), pour le saut vers une lettre lointaine qui s'arrêtait en route.
 - **4 défauts corrigés**, tous dans `mobile/src/screens/ajout-exercice/index.tsx` :
   1. Toucher une lettre lointaine s'arrêtait en route (M depuis A s'arrêtait à C) → la liste va au bout de ce qui est déjà dessiné, puis réessaie jusqu'à la lettre (`123f369`, Muscu).
@@ -12,7 +20,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Vérifié au simulateur** (iPhone 17, données d'exemple, journal de l'app à l'appui) : touchers A, M, T, Y ; glissers A → M, A → Y et T → C sans coupure ; titre collé bon à l'arrivée ; la liste défile toujours ; la fenêtre se ferme en la tirant vers le bas (liste en haut). iPhone : 366 tests, types et style sans erreur.
 - **Vu au passage, pas corrigé** (comparé avec la version d'avant, `123f369` : même comportement, donc pas dû à cette correction) : sur « A → Z », une fois la liste descendue, tirer la fenêtre vers le bas depuis son en-tête ne la ferme pas à tous les coups au simulateur (« Annuler » marche toujours ; sur « Récents » ou liste en haut, elle se ferme). À essayer sur un vrai iPhone avant d'y toucher.
 - **Reste** : le premier saut vers une lettre lointaine prend encore 1 à 3 s (liste blanche un instant) — pour un saut immédiat il faudrait des lignes de hauteur fixe, choix de design à voir avec Vuthy ; ouverte par lien direct juste après un rechargement de l'app, « A → Z » a affiché « Aucun exercice pour l'instant. » (pas revu en usage normal) ; pas essayé sur un vrai iPhone.
-- **Branches** : `claude/muscu-7e5b82` (`123f369`), puis `coord/colonne-lettres` posée dessus (points 3 et 4). **Muscu : fusionner `coord/colonne-lettres` avant sa prochaine tâche.** Rien publié.
+- **Branches** : `claude/muscu-7e5b82` (`123f369`), puis `coord/colonne-lettres` posée dessus (points 3 et 4). Fusionnée par Muscu, puis publiée (`96029e9`).
 
 ## 11/12/2026 (après-midi, 3) — Publication : « Ma salle », ajouter son propre matériel + le haut de l'écran sur une ligne (Muscu)
 - **Accord de Vuthy** : « Publie », écrit dans la session Muscu après le rapport et les captures du lot. Publication faite depuis la session Muscu, en suivant la procédure `publier`.
