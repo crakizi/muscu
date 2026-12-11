@@ -2,7 +2,15 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
-## 11/12/2026 (après-midi, 2) — Muscu : « Ma salle », ajouter son propre matériel + le haut de l'écran sur une ligne — pas publié
+## 11/12/2026 (après-midi, 3) — Publication : « Ma salle », ajouter son propre matériel + le haut de l'écran sur une ligne (Muscu)
+- **Accord de Vuthy** : « Publie », écrit dans la session Muscu après le rapport et les captures du lot. Publication faite depuis la session Muscu, en suivant la procédure `publier`.
+- **`main` avant publication** : `4e62e7f` (point de retour). `main` était déjà contenu dans la branche `claude/muscu-7e5b82` (`6f959a0`) : aucune fusion à faire, aucun conflit. Publication : `acddea1`, version `1796995147`, **vérifiée en ligne**.
+- **Ce qui arrive en ligne** : la feuille « Ajouter un matériel » (36 objets connus reliés tout seuls, ou créer le sien avec photo et exercices), la catégorie « Ajoutés par toi », « Matériel · mes ajouts » dans « Nouvel exercice », le haut de Profil › Ma salle sur une ligne.
+- **Tests** (même contenu que la branche) : testsalle 187/187, testconseil 30/30, testremplacer 104/104, testvariante 14/14, testscenarios 81/81, testfin 49, testmodifier 65, testajout 85, testseance2 61, testcharge 29/29, testmuscu 15/15 ; iPhone : 366 tests, types et style sans erreur ; version racine ouverte dans un navigateur : aucune erreur JS, les 5 onglets et « Ma salle » s'ouvrent.
+- **iPhone** : Profil › Ma salle (page web dans l'app) est à jour tout de suite ; l'écran natif « Nouvel exercice » (« Mes ajouts », « + Ajouter un matériel ») et la pastille cachée pendant l'ajout arrivent avec la prochaine version de développement de l'app.
+- **Encore ouverts** : les 6 choix « à valider » de la fiche Muscu § 28.
+
+## 11/12/2026 (après-midi, 2) — Muscu : « Ma salle », ajouter son propre matériel + le haut de l'écran sur une ligne — publié le jour même (entrée au-dessus)
 - **Demande de Vuthy** (cahier § 18 et § 8.3, relayée par la session Catalogue) : « Il manque quelque chose ? Ajouter › » ouvre « Ajouter un matériel » (plus de renvoi vers l'onglet Séance) ; l'app propose d'abord les 36 objets qu'elle connaît déjà (52 exercices reliés tout seuls), sinon on crée le sien (nom, onglet, photo facultative, exercices) ; il apparaît dans « Ajoutés par toi », avec sa coche ; « Nouvel exercice » propose « Mes ajouts » d'abord.
 - **Le haut de Profil › Ma salle** tient sur une ligne (pastille du lieu, « Lieu habituel · 46 sur 46 », « Changer ») : plus de carte foncée ni de phrase d'aide.
 - **Web et app iPhone**. Au simulateur, deux corrections : la feuille est haute (le clavier la recouvrait) et la pastille « séance en cours » se cache pendant l'ajout.
