@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- « Ma salle » : page de fabrication des images de la liste du matériel (cahier § 9). Ouverte par tools/salle_images.py
+     (serveur à la racine du dépôt). Pas dans l'app. Rend chaque objet seul, fond transparent, toujours sous le même angle. -->
+<meta charset="utf-8"><title>Images du matériel</title>
+<body style="margin:0;background:#f5e9ee;font:12px system-ui">
+<div id="planche" style="display:flex;flex-wrap:wrap;gap:6px;padding:8px"></div>
+<script src="../../vendor/three.min.js"></script>
+<script src="../src/scene3d.js"></script>
+<script src="salle_objets.js"></script>
+<script>
+// un objet → une image carrée (data URL WebP, fond transparent). `px` = côté final ; rendu 4 fois plus grand puis réduit (bords nets).
+// Par défaut vu de trois quarts, d'un peu haut ; `vue` : { az, el } en radians pour un objet qui se lit mieux autrement.
+const VUE = { az: 0.72, el: 0.42 };
+const VUES = { anneaux: { az: 0.35, el: 0.12 }, trx: { az: 0.3, el: 0.1 }, corde_grimper: { az: 0.5, el: 0.12 }, sac_frappe: { az: 0.55, el: 0.14 }, barre_traction: { az: 0.6, el: 0.2 },
+  elastiques: { az: 0.5, el: 0.75 }, corde_sauter: { az: 0.3, el: 0.8 }, chaines: { az: 0.2, el: 0.7 }, disques: { az: 0.6, el: 0.5 }, barre: { az: 0.5, el: 0.3 }, barre_ez: { az: 0.45, el: 0.5 },
+  trap_bar: { az: 0.5, el: 0.62 }, cordes_ondul: { az: 0.5, el: 0.5 }, rameur: { az: 1.05, el: 0.32 }, landmine: { az: 0.35, el: 0.3 } };
+let RENDU = null;
+function salleObjet(id) {
+  let g;
+  if (SALLE_OBJ[id]) g = SALLE_OBJ[id]();
+  else if (SALLE_MODELE[id]) { g = buildMachine(SALLE_MODELE[id]);
+    // jamais d'autocollant ni de nom de salle sur une image : on retire les petits panneaux à texture (cahier § 9)
+    const out = []; g.traverse(o => { if (o.isMesh && o.material && o.material.isMeshBasicMaterial && o.material.map) out.push(o); }); out.forEach(o => o.parent.remove(o)); }
+  else throw new Error("pas de modèle : " + id);
+  return g;
+}
+function salleRender(id, px) {
+  const N = px * 4;
+  if (!RENDU) { RENDU = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); RENDU.setPixelRatio(1); RENDU.outputEncoding = THREE.sRGBEncoding; RENDU.setClearColor(0x000000, 0); }
+  RENDU.setSize(N, N, false);
+  const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa0a8, 0.95));
+  const d1 = new THREE.DirectionalLight(0xffffff, 0.85); d1.position.set(2.5, 4, 3); scene.add(d1); const d2 = new THREE.DirectionalLight(0xffffff, 0.35); d2.position.set(-3, 2, -1.5); scene.add(d2);
+  const g = salleObjet(id); scene.add(g); scene.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(g), c = bb.getCenter(new THREE.Vector3()), v = VUES[id] || VUE;
+  const dir = new THREE.Vector3(Math.sin(v.az) * Math.cos(v.el), Math.sin(v.el), Math.cos(v.az) * Math.cos(v.el));
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 50); cam.position.copy(c).addScaledVector(dir, 12); cam.up.set(0, 1, 0); cam.lookAt(c); cam.updateMatrixWorld(true);
+  // cadrage : on projette les 8 coins de la boîte dans le repère de la caméra, et on serre le cadre dessus (marge 7 %)
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const inv = cam.matrixWorldInverse;
+  for (let i = 0; i < 8; i++) { const p = new THREE.Vector3(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(inv); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  const h = Math.max(x1 - x0, y1 - y0) / 2 * 1.07, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  cam.left = cx - h; cam.right = cx + h; cam.top = cy + h; cam.bottom = cy - h; cam.updateProjectionMatrix();
+  RENDU.render(scene, cam);
+  const k = document.createElement("canvas"); k.width = k.height = px; const x = k.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+  // réduction en deux temps (÷2 puis ÷2) : plus net qu'une seule réduction ÷4
+  const m = document.createElement("canvas"); m.width = m.height = px * 2; const mx = m.getContext("2d"); mx.imageSmoothingEnabled = true; mx.imageSmoothingQuality = "high"; mx.drawImage(RENDU.domElement, 0, 0, px * 2, px * 2);
+  x.drawImage(m, 0, 0, px, px);
+  return k.toDataURL("image/webp", 0.9);
+}
+// planche de contrôle : toutes les images, sur la pastille claire de la liste
+function sallePlanche(ids, px) { const P = document.getElementById("planche"); P.innerHTML = "";
+  return ids.map(id => { const u = salleRender(id, px); const d = document.createElement("div"); d.style.cssText = "width:112px;text-align:center";
+    d.innerHTML = `<div style="width:96px;height:96px;margin:0 auto;border-radius:16px;background:#f3ecef;display:grid;place-items:center"><img src="${u}" width="84" height="84"></div><div>${id}</div>`; P.appendChild(d); return [id, u]; }); }
+</script>
+</body>
