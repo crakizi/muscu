@@ -7,7 +7,8 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Décisions prises une par une avec lui** (10 et 11/12) : le type de matériel et chaque machine ; la question du lieu puis la liste dans le questionnaire du début, modifiables dans le Profil ; une ligne = image de l'objet, nom, coche ronde ; tout coché de base ; 46 lignes + 4 rares ; une page à 3 onglets (Matériel, Machines, Cardio) avec un seul bouton ; un lieu habituel et un lieu changeable pour une séance ; images tirées de nos modèles 3D.
 - **Décidé aussi (11/12, 1 h 51)** : pas de bouton « Pas dans ma salle » (un seul bouton retire un exercice, « Ne plus me le proposer ») ; à la place, dans Remplacer, une ligne « Pas cette machine ici ? Décocher › » qui corrige la liste ; un exercice déjà fait dans un lieu y compte comme faisable.
 - **Documents** (branche `claude/ma-salle`) : `docs/superpowers/specs/2026-12-11-ma-salle-design.md` (cahier des charges, 18 exemples à vérifier au § 14, 13 choix de la Coordination au § 15) et `docs/superpowers/plans/2026-12-11-prompt-ma-salle.md` (prompt pour la session Muscu, 5 lots).
-- **Rien n'est codé, rien n'est publié.**
+- **Ajout du 11/12 à 13 h 06** : § 18 du cahier, « Ajouter son propre matériel » (idée de Vuthy, maquette validée) et prompt `docs/superpowers/plans/2026-12-11-prompt-ma-salle-ajouter-materiel.md`.
+- **Rien n'est codé par la Coordination.**
 
 ## 09/12/2026 (nuit, 2e) — Publication : catalogue de fiches complètes, « Ajouter un exercice » B1 et fiche Instructions B (Muscu)
 - **Accord de Vuthy** : « Publie », après le rapport et les captures (liste, feuille Filtres, fiche clair / sombre).
