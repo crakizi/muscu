@@ -33,9 +33,12 @@ async def main():
         await ev("localStorage.clear()"); await pg.reload(); await wait(500)
         await pg.add_script_tag(path=os.path.join(D, "demo_seed.js")); await ev("demoSeed()"); await pg.reload(); await wait(700)
         await ev("Store.set('profile', Object.assign({}, Store.get('profile', {}), { level: 2 }))"); await ev(OUTILS)
+      # la personne d'exemple a déjà vu la question du lieu (demo_seed.js) ; neuf() : quelqu'un qui ne l'a jamais vue (document « salle » absent)
+      async def neuf():
+        await boot(); await ev("Store.del('salle')"); await pg.reload(); await wait(700); await ev(OUTILS)
 
       # ---------- 0. la liste et les cases de départ (§ 4, § 5) ----------
-      await boot()
+      await neuf()   # quelqu'un qui avait l'app avant « Ma salle » : aucun document « salle »
       L = await ev("SALLE.lignes.map(l => ({ id: l.id, nom: l.nom, onglet: l.onglet, rare: !!l.rare }))")
       n = lambda o: len([l for l in L if l["onglet"] == o and not l["rare"]])
       check("liste : 46 lignes + 4 rares, en 3 onglets (Matériel 24, Machines 17, Cardio 5)", len(L) == 50 and len([l for l in L if l["rare"]]) == 4 and (n("materiel"), n("machines"), n("cardio")) == (24, 17, 5),
@@ -240,6 +243,81 @@ async def main():
       lum = await ev("(() => { const m = getComputedStyle(document.querySelector('.msimg')).backgroundColor.match(/[\\d.]+/g).map(Number); return (m[0] + m[1] + m[2]) / 3; })()")
       check("en sombre, l'image reste sur une pastille claire (les objets noirs se voient)", lum > 180 or (lum <= 1 and lum > 0.7), lum)
       await ev("localStorage.setItem('muscu_theme', 'clair'); applyTheme()")
+
+      # ---------- le nom affiché et le besoin disent la même chose (défaut vu au simulateur le 11/12 : « Fentes marchées (barre) » sans besoin) ----------
+      ecarts = await ev("""(() => { const out = []; Object.keys(SALLE_DATA.ex).filter(k => k.startsWith('v_')).forEach(id => { const n = tNom(id) || '', m = n.match(/\\(([^)]*)\\)/), p = m ? m[1].toLowerCase() : '', f = SALLE.need(id).g.flat();
+        const w = /smith/.test(p) ? 'smith' : /barre ez/.test(p) ? 'barre_ez' : /barre/.test(p) ? 'barre' : /halt/.test(p) ? 'halteres' : /kettlebell/.test(p) ? 'kettlebell' : /élastique/.test(p) ? 'elastiques' : null;
+        if (w && !f.includes(w)) out.push(n); }); return out; })()""")
+      check("une variante dont le nom affiché dit « (barre) », « (haltères) »… demande bien ce matériel", ecarts == [], ecarts)
+      check("… « Fentes marchées (barre) » n'est plus proposée à la maison (pas de barre), « Fentes » oui", await ev("exFaisable('v_lunges_fentes_marchees', 'maison')") is False and await ev("exFaisable('lunges', 'maison')") is True and await ev("exFaisable('v_lunges_fentes_arriere', 'maison')") is True)
+
+      # ---------- lot C : la question du lieu (§ 8.1) et son ouverture au premier besoin (§ 8.5) ----------
+      Q = "document.querySelector('.sheet')?.innerText || ''"
+      async def seance():
+        await ev("S.tab = 'workout'; render()"); await ev("ACT.startW({ dataset: { v: 'Pecs/Dos' } })"); await wait(400)
+      async def remplacer(i=1):   # le vrai chemin : la fiche de l'exercice, puis son bouton « Remplacer »
+        await pg.click(f"[data-act=exInfo][data-i='{i}']"); await wait(300); await pg.click(f".sheet button[data-act=rpOpen][data-i='{i}']"); await wait(300)
+      await boot(); await seance(); await remplacer()
+      check("lot C : la personne d'exemple a déjà vu la question → Remplacer s'ouvre directement", await ev("!!S.rp && S.sheet === rpSheet") and "Où t'entraînes-tu" not in await ev(Q))
+      await neuf()
+      check("lot C : jamais vue → rien au lancement, la question attend le premier besoin", await ev("salleQuestionDue()") is True and not await ev("!!document.querySelector('.sheet')") and await ev("Store.get('salle', null)") is None)
+      await ev("S.tab = 'profile'; render()"); await pg.click("[data-act=msOpen]"); await wait(200)
+      check("… Profil › Ma salle reste ouvert à tout moment, sans déclencher la question", await ev("S.tab") == "masalle" and not await ev("!!document.querySelector('.sheet')") and await ev("salleQuestionDue()") is True)
+      await seance(); nom1 = await ev("getEx(liveWorkout().ex[1].id).name"); await remplacer()
+      t = await ev(Q)
+      check("ex. 8.1 : au premier « Remplacer… », la question du lieu s'ouvre à la place", "Où t'entraînes-tu le plus souvent ?" in t and "C'est juste ton lieu habituel." in t and not await ev("!!S.rp"), t[:80])
+      opts = await ev("[...document.querySelectorAll('.sheet .msqopt')].map(b => ({ v: b.dataset.v, n: b.querySelector('b').textContent, d: b.querySelector('.msx').textContent, on: b.getAttribute('aria-checked') }))")
+      check("… trois choix, avec leurs mots", [(o["v"], o["n"], o["d"]) for o in opts] == [("salle", "En salle", "machines, poulies, barres, haltères"), ("maison", "À la maison", "ton matériel à toi"), ("dehors", "Dehors", "poids du corps, barre de traction")], opts)
+      check("… « En salle » choisi d'avance", [o["on"] for o in opts] == ["true", "false", "false"])
+      check("… la phrase « plusieurs endroits »", "Tu t'entraînes à plusieurs endroits ? Choisis le plus fréquent. Tu pourras changer de lieu pour une séance, et la recherche montre toujours tous les exercices." in t.replace("\n", " "))
+      btn = await ev("[...document.querySelectorAll('.sheet .msetape > button')].map(b => b.textContent.trim())")
+      check("… deux boutons : « Continuer », « Passer »", btn == ["Continuer", "Passer"], btn)
+      check("… aucun nombre d'exercices sur cet écran", not any(ch.isdigit() for ch in t), t)
+      bas = await ev("document.querySelector('.sheet [data-act=msqPasser]').getBoundingClientRect().bottom")
+      check("… tout tient sur l'écran, sans défiler", bas <= 844, bas)
+      d = await ev("Store.get('salle', null)")
+      check("… notée comme vue, rien d'autre de noté", d and d.get("vu") and "lieu" not in d and "c" not in d, d)
+      await pg.click(".sheet [data-act=msqLieu][data-v=maison]"); await wait(150)
+      check("toucher « À la maison » le choisit (rien n'est encore noté)", await ev("[...document.querySelectorAll('.sheet .msqopt')].map(b => b.getAttribute('aria-checked')).join()") == "false,true,false" and await ev("lieuHabituel()") == "salle")
+      await pg.click(".sheet [data-act=msqOk]"); await wait(250); t = await ev(Q)
+      check("« Continuer » → l'étape « Ton matériel » du lieu choisi", "Ton matériel" in t and "À la maison · on a coché le plus courant. Coche ce que tu as." in t and "C'est bon" in t, t[:120])
+      check("… le lieu habituel est noté (et gardé comme lieu des séances d'avant)", await ev("lieuHabituel()") == "maison" and await ev("Store.get('salle').avant") == "maison")
+      check("… la séance en cours prend ce lieu", await ev("liveWorkout().lieu") == "maison" and await ev("lieuDuJour()") == "maison")
+      await pg.click(".sheet [data-act=msToggle][data-v=barre_traction]"); await wait(150)
+      check("… cocher dans l'étape est gardé tout de suite", await ev("salleCoche('maison', 'barre_traction')") is True and await ev("salleCoche('salle', 'barre_traction')") is True)
+      await pg.click(".sheet [data-act=msOk]"); await wait(300)
+      check("« C'est bon » → on arrive là où on allait : Remplacer, pour le même exercice", await ev("S.sheet === rpSheet && S.rp.i") == 1 and nom1 in await ev(Q), (await ev(Q))[:80])
+      check("… Remplacer suit déjà le nouveau lieu", await ev("replaceView(1).lieu") == "maison")
+      await ev("closeSheet()"); await remplacer()
+      check("la deuxième fois : Remplacer directement, plus de question", await ev("S.sheet === rpSheet") and "Où t'entraînes-tu" not in await ev(Q))
+      await ev("closeSheet(); ACT.genOpen()"); await wait(250)
+      check("… et le générateur aussi", await ev("S.sheet === genSheet") and "Où t'entraînes-tu" not in await ev(Q))
+      await pg.reload(); await wait(700); await ev(OUTILS)
+      check("… même après rechargement", await ev("salleQuestionDue()") is False and await ev("lieuHabituel()") == "maison")
+      # le générateur, et « Passer »
+      await neuf(); await ev("S.tab = 'explore'; render()"); await wait(200); await pg.click(".xcard[data-act=genOpen]"); await wait(300); t = await ev(Q)
+      check("première ouverture du générateur de programme : la question du lieu", "Où t'entraînes-tu le plus souvent ?" in t and await ev("S.sheet !== genSheet"), t[:60])
+      await pg.click(".sheet [data-act=msqPasser]"); await wait(300)
+      check("« Passer » → le générateur s'ouvre", await ev("S.sheet === genSheet") and "Où t'entraînes-tu" not in await ev(Q), (await ev(Q))[:60])
+      d = await ev("Store.get('salle', null)")
+      check("« Passer » = en salle, tout coché : aucun lieu ni case noté", "lieu" not in d and "c" not in d and await ev("lieuHabituel()") == "salle" and await ev("salleCompte('salle').n") == 46, d)
+      await ev("closeSheet(); ACT.genOpen()"); await wait(200)
+      check("… et elle ne revient pas", await ev("S.sheet === genSheet"))
+      # toucher à côté de la feuille = « Passer »
+      await neuf(); await seance(); await remplacer(); await pg.mouse.click(195, 20); await wait(300)
+      check("toucher à côté de la question = « Passer » : Remplacer s'ouvre quand même", await ev("S.sheet === rpSheet") and await ev("salleQuestionDue()") is False, (await ev(Q))[:60])
+      # « En salle » → « Continuer » : tout est déjà coché
+      await neuf(); await ev("ACT.genOpen()"); await wait(250); await pg.click(".sheet [data-act=msqOk]"); await wait(250); t = await ev(Q)
+      check("« Continuer » avec « En salle » : « tout est déjà coché (46 sur 46) »", "En salle · tout est déjà coché (46 sur 46). Décoche seulement ce que ta salle n'a pas." in t and await ev("Store.get('salle').lieu") == "salle", t[:120])
+      await pg.click(".sheet [data-act=msTab][data-v=machines]"); await wait(150); await pg.click(".sheet [data-act=msToggle][data-v=smith]") if await ev("!!document.querySelector('.sheet [data-act=msToggle][data-v=smith]')") else await ev("salleSet('salle', 'smith', false)"); await wait(150)
+      await pg.click(".sheet [data-act=msOk]"); await wait(300)
+      check("… « C'est bon » → le générateur, qui tient compte de la case décochée", await ev("S.sheet === genSheet") and await ev("salleCoche('salle', 'smith')") is False)
+      # quelqu'un qui a déjà réglé sa salle dans le Profil a déjà répondu
+      await neuf(); await ev("salleSet('salle', 'm_hack', false)")
+      check("déjà réglé dans Profil › Ma salle → pas de question", await ev("salleQuestionDue()") is False)
+      await neuf(); await ev("setLieuHabituel('dehors')")
+      check("lieu habituel déjà choisi dans le Profil → pas de question", await ev("salleQuestionDue()") is False)
+      check("les deux étapes sont réutilisables (fonctions à part, pour le futur questionnaire du début)", await ev("typeof salleEtapeLieuHTML === 'function' && typeof salleEtapeMaterielHTML === 'function' && /msqOk/.test(salleEtapeLieuHTML({ choix: 'dehors' }))"))
 
       # ---------- gardé hors ligne, prêt pour la synchro ----------
       await boot(); await ev("salleSet('salle', 'm_hack', false); setLieuHabituel('dehors')"); await wait(200)

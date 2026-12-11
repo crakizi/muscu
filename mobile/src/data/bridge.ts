@@ -377,6 +377,12 @@ export const INJECT = `(function(){
         return { name: x.name, sets: (w.ex[i].sets || []).length, alts: refuseAlts(i).map(function(id){ var y = getEx(id);
           return { id: id, name: y.name, focus: (y.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), img: thumb(id) }; }) }; },
       takeAlt: function(i, id, ban){ return takeAlt(i, id, !!ban); },
+      // « Ma salle », lot C (11/12) : la question du lieu puis « Ton matériel », une seule fois, au premier « Remplacer… ». Ce sont des
+      // feuilles de l'app web : l'iPhone ferme sa fenêtre Remplacer, montre la page web, et rouvre Remplacer quand c'est fini
+      // (message « open remplacer »). App web publiée plus ancienne : jamais de question.
+      salleDue: function(){ return typeof salleQuestionDue === 'function' && typeof salleQuestionOuvrir === 'function' && !!salleQuestionDue(); },
+      salleAsk: function(i){ if (typeof salleQuestionOuvrir !== 'function') return false;
+        salleQuestionOuvrir(function(){ send({ type: 'open', screen: 'remplacer', i: i }); return true; }); return true; },
       // Remplacer (C6, 09/12) : classement « conseillé » avec sa raison, section ⚠, « J'ai mal à… » (conseil.js, douleurs.js) ;
       // avec une app web publiée plus ancienne : l'ancien classement (« Pas envie »), sans raison ni douleur
       // all (10/12, option B « Tout afficher ») : aussi les exercices proches hors de sa salle (v.out, « pas dans ta salle »)
@@ -511,6 +517,13 @@ export const INJECT = `(function(){
     }
   };
   function food(f){ var o = JSON.parse(JSON.stringify(f)); o.portions = portionsFor(f); return o; }
+  // « Ma salle » : pendant la question du lieu (une feuille de l'app web, ouverte aussi par le générateur de programme), la pastille
+  // « séance en cours » de l'iPhone se cache : elle couvrait le bouton « Continuer »
+  if (typeof salleQuestionOuvrir === 'function') { var sq0 = salleQuestionOuvrir;
+    salleQuestionOuvrir = function(suite){ send({ type: 'pill', off: true }); return sq0(function(r){ send({ type: 'pill', off: false });
+      // « Il manque quelque chose ? Chercher › » : la recherche d'exercices de la séance de l'iPhone (sans séance en cours : l'onglet Séance)
+      if (r === 'chercher') { send({ type: 'open', screen: typeof liveWorkout === 'function' && liveWorkout() ? 'ajout-exercice' : 'seance' }); return true; }
+      return suite ? suite(r) : undefined; }); }; }
   Store.on(function(){ send({ type: 'changed', live: lite() }); });
   // hauteur de la barre d'onglets du web (les écrans natifs s'affichent au-dessus, la barre reste visible). La barre est fixée en bas :
   // sa propre hauteur (06/12 ; avant : hauteur de la fenêtre − haut de la barre, faux au démarrage → −66, pastille et repos hors de l'écran)
@@ -582,6 +595,8 @@ const setShell = (o: Partial<Shell>) => { shell = { ...shell, ...o }; sListeners
 export function useShell() { return useSyncExternalStore(sSub, sGet, sGet); }
 // « Version complète » : montrer l'onglet web tel quel (jusqu'au prochain toucher dans la barre)
 export function showWebTab(v: string, k?: string | null) { setShell({ tab: null }); call('tab', v, k).catch(() => {}); }
+// la page web telle qu'elle est (une feuille de l'app web va s'ouvrir dessus : la question du lieu de « Ma salle »)
+export function showWeb() { setPillOff(true); setShell({ tab: null }); }
 // séance en cours : la rouvrir (pastille, « Reprendre ») ou la réduire en pastille (⌄, glissé vers le bas) sans changer d'onglet tout seul
 export function openLive() { setShell(openSeance(shell)); }
 export function reduceLive() { const r = reduceSeance(shell); setShell(r.sh); if (r.go) call('tab', r.go).catch(() => {}); }
@@ -600,7 +615,11 @@ const lGet = () => liveLite;
 const setLite = (x: LiveLite) => { if (JSON.stringify(x) === JSON.stringify(liveLite)) return; liveLite = x; lListeners.forEach(f => f());
   // séance terminée ou abandonnée alors qu'elle était ouverte par-dessus une autre page : on revient sur cette page
   if (!x && shell.tab === 'seance' && shell.web !== 'workout') setShell(reduceSeance(shell).sh); };
-export function useLiveLite() { return useSyncExternalStore(lSub, lGet, lGet); }
+// pastille cachée le temps d'une feuille de l'app web ouverte par l'iPhone (la question du lieu de « Ma salle » : la pastille couvrait « Continuer »)
+let pillOff = false;
+const lGetShown = () => (pillOff ? null : lGet());
+const setPillOff = (v: boolean) => { if (pillOff === v) return; pillOff = v; lListeners.forEach(f => f()); };
+export function useLiveLite() { return useSyncExternalStore(lSub, lGetShown, lGetShown); }
 
 // « version » des données : augmente à chaque changement dans l'app web → les écrans natifs se rechargent
 let version = 0;
@@ -613,6 +632,8 @@ export function useWebVersion() { return useSyncExternalStore(vSub, vGet, vGet);
 export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; screen?: string; id?: number; value?: unknown; live?: LiveLite }) {
   if ('live' in m && (m.type === 'changed' || m.type === 'tab')) setLite(m.live ?? null);
   if (m.type === 'vm' && m.vm) { const L = m.vm.live; setLite(L ? { id: L.id, name: L.name, durBase: L.durBase ?? L.start, paused: L.paused ?? null } : null); }
+  if (m.type === 'tab' && (m as { via?: Via }).via !== 'resize') setPillOff(false); // on a changé de page : la pastille revient
+  if (m.type === 'pill') { setPillOff(!!(m as { off?: boolean }).off); return; }
   if (m.type === 'res' && m.id != null) { const p = pending.get(m.id); if (p) { clearTimeout(p.to); pending.delete(m.id); if (m.error) p.ko(new Error(m.error)); else p.ok(m.value); } return; }
   if (__DEV__ && m.type !== 'vm' && m.type !== 'changed') console.log('[pont]', m.type, m.error || m.screen || '');
   if (m.type === 'ready') { ready = true; snap = { vm, ready }; emit(); pull(); bump(); }
@@ -624,6 +645,12 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
     setShell(onTab(shell, v, via, nav)); // toucher un onglet : natif s'il existe, sinon la page web ; la séance se réduit ou s'ouvre
   }
   else if (m.type === 'open' && m.screen === 'seance') openLive();
+  // « Ma salle » : la question du lieu est finie, on rouvre la séance et la fenêtre Remplacer d'où l'on venait
+  // (« Il manque quelque chose ? Chercher › » de l'étape « Ton matériel » : la recherche d'exercices de la séance à la place)
+  else if (m.type === 'open' && (m.screen === 'remplacer' || m.screen === 'ajout-exercice')) {
+    const i = Number((m as { i?: number }).i), find = m.screen === 'ajout-exercice'; setPillOff(false); openLive();
+    setTimeout(() => { if (find) router.push('/ajout-exercice'); else if (i >= 0) router.push({ pathname: '/remplacer', params: { i: String(i) } }); }, 250);
+  }
   else if (m.type === 'open' && m.screen === 'scanner') call<string>('today').then(k => router.push({ pathname: '/scanner', params: { k } })).catch(() => {});
   else if (m.type === 'open' && m.screen === 'ajout') { const meal = String((m as { meal?: string }).meal || ''); call<string>('today').then(k => router.push({ pathname: '/ajout', params: { k, meal } })).catch(() => {}); }
 }

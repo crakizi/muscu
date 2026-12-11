@@ -6,7 +6,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'rea
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ExThumb } from '@/components/ex-thumb';
-import { type Alt, call, type Replace, showWebTab } from '@/data/bridge';
+import { type Alt, call, type Replace, showWeb, showWebTab } from '@/data/bridge';
 import { EQ_PILLS, type Eq, eqOf, exSearch, GROUPS, MUSCLE_GROUP, type PickItem, type Stats } from '@/data/exsearch';
 import { font, radius, space, type Tokens, useTokens } from '@/theme';
 
@@ -44,6 +44,13 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
   const [all, setAll] = useState(showAll);
   const done = () => { if (pop > 1 && router.canDismiss()) router.dismiss(pop); else router.back(); };
   const load = useCallback(() => call<Replace | null>('replace', i, all).then(setV).catch(() => {}), [i, all]);
+  // « Ma salle », lot C : au tout premier « Remplacer… », la question du lieu (feuilles de l'app web) passe d'abord ; la fenêtre se ferme,
+  // la page web s'affiche avec la question, puis Remplacer se rouvre tout seul (pont : salleAsk → « open remplacer »)
+  const [asked, setAsked] = useState(false);
+  useEffect(() => { let off = false;
+    call<boolean>('salleDue').catch(() => false).then(d => { if (off) return; if (!d) { setAsked(true); return; }
+      done(); setTimeout(() => { showWeb(); call('salleAsk', i).catch(() => {}); }, 350); });
+    return () => { off = true; }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { load(); call<{ items: PickItem[]; stats: Stats }>('exPick').then(setPick).catch(() => setPick({ items: [], stats: {} })); }, [load]);
 
   const dq = useDeferredValue(q);
@@ -58,7 +65,7 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
   }, [pick, v, dq, eq, mus, tab, searching]);
   useEffect(() => { const ids = list.map(x => x.id).filter(id => !extra[id]); if (ids.length) call<Extra>('replaceRows', i, ids).then(r => setExtra(e => ({ ...e, ...r }))).catch(() => {}); }, [list]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!v) return <View style={[s.center, { backgroundColor: t.card }]}><ActivityIndicator /></View>;
+  if (!v || !asked) return <View style={[s.center, { backgroundColor: t.card }]}><ActivityIndicator /></View>;
 
   const take = (a: { id: string; name: string }) => {
     const go = async () => {

@@ -86,10 +86,47 @@ Object.assign(ACT, {
   msLieu: el => { const st = msSt(); st.lieu = el.dataset.v; st.rare = false; closeSheet(); render(); },
   msHab: el => { const l = el.dataset.v, st = msSt(); if (!setLieuHabituel(l)) return; st.lieu = l; st.rare = false; closeSheet(); render(); toast(`Ton lieu habituel : ${lieuNom(l, 2)}`); },
   // « Il manque quelque chose ? » : la recherche d'exercices. Un exercice fait dans un lieu y compte ensuite comme faisable (cahier § 6).
-  msChercher: () => { const f = S.ms && S.ms.q && S.ms.fin; S.sheet = null; if (f) f("chercher"); S.tab = "workout"; window.scrollTo(0, 0); render();
+  msChercher: () => { const f = S.ms && S.ms.q && S.ms.fin; if (S.sheet) closeSheet(); if (f && f("chercher") === true) return; S.tab = "workout"; window.scrollTo(0, 0); render();
     if (liveWorkout()) ACT.addEx(); else toast("Lance une séance, puis touche « + Ajouter un exercice »"); },
   msOk: () => { const f = S.ms && S.ms.fin; closeSheet(); if (f) f("ok"); },
 });
 // Profil : la ligne « Ma salle › » en haut de la carte Séance (ajoutée d'ici, comme « Mes douleurs » : le fichier du Profil ne change pas)
 (function () { const vp0 = viewProfile; viewProfile = function () { const h = lieuHabituel(), c = salleCompte(h);
   return vp0.apply(this, arguments).replace('<div class="card"><h2>Séance</h2>', `<div class="card"><h2>Séance</h2><button class="sec msentry" style="width:100%;margin-bottom:10px" data-act="msOpen">${MS_EMO[h]} Ma salle <span class="xs mut">· ${lieuNom(h, 2)}, ${c.n} sur ${c.tot}</span> ›</button>`); }; })();
+
+// ===================== lot C : la question du lieu (§ 8.1) et son ouverture au premier besoin (§ 8.5) =====================
+// Le questionnaire du premier lancement n'existe pas encore. En attendant, les deux étapes (le lieu, puis « Ton matériel ») s'ouvrent
+// UNE SEULE FOIS, la première fois qu'on en a besoin : au premier « Remplacer… » ou à la première ouverture du générateur de programme.
+// « Passer » = en salle, tout coché (rien n'est noté). Ensuite on arrive là où on allait (Remplacer ou le générateur).
+// On note dans le document « salle » que la question a été vue (vu : la date), pour qu'elle ne revienne pas, ni sur un autre appareil.
+// Elle ne s'ouvre pas non plus pour quelqu'un qui a déjà réglé quelque chose dans Profil › Ma salle (il a déjà répondu).
+const MS_LIEUX_Q = [["salle", "En salle", "machines, poulies, barres, haltères"], ["maison", "À la maison", "ton matériel à toi"], ["dehors", "Dehors", "poids du corps, barre de traction"]];
+function salleQuestionDue() { const d = salleDoc(); return !d.vu && !lieuOk(d.lieu) && !Object.keys(d.c || {}).length; }
+function salleVu() { const d = clone(salleDoc()) || {}; if (d.vu) return false; d.vu = Date.now(); Store.set("salle", d); return true; }
+// l'étape « Où t'entraînes-tu le plus souvent ? » : une étape réutilisable (elle entrera telle quelle dans le questionnaire du début)
+function salleEtapeLieuHTML(st) {
+  const cur = lieuOk(st.choix) ? st.choix : "salle";
+  return `<div class="msetape" data-u="muscu"><h2 class="mstitre">Où t'entraînes-tu le plus souvent ?</h2><p class="xs mut mssub">C'est juste ton lieu habituel.</p>
+    <div class="msq" role="radiogroup" aria-label="Ton lieu habituel">${MS_LIEUX_Q.map(([k, n, d]) => `<button class="msqopt${k === cur ? " on" : ""}" role="radio" aria-checked="${k === cur}" data-act="msqLieu" data-v="${k}"><span class="msem" aria-hidden="true">${MS_EMO[k]}</span><span class="grow"><b>${n}</b><span class="msx">${d}</span></span><span class="msradio${k === cur ? " on" : ""}" aria-hidden="true"></span></button>`).join("")}</div>
+    <p class="msnote xs"><b>Tu t'entraînes à plusieurs endroits ?</b> Choisis le plus fréquent. Tu pourras changer de lieu pour une séance, et la recherche montre toujours tous les exercices.</p>
+    <button class="msok" data-act="msqOk">Continuer</button><button class="sec msskip" data-act="msqPasser">Passer</button></div>`;
+}
+const salleQuestionSheet = () => { const st = msSt(); return st.etape === 2 ? salleEtapeMaterielHTML(st.lieu, st) : salleEtapeLieuHTML(st); };
+// suite : ce qu'on allait faire (ouvrir Remplacer, ouvrir le générateur)
+function salleQuestionOuvrir(suite) {
+  S.ms = { q: true, etape: 1, choix: "salle", lieu: "salle", onglet: "materiel", rare: false, suite };
+  S.ms.fin = r => { const f = S.ms && S.ms.suite; S.ms = null; return f ? f(r) : undefined; };   // r : "ok" (« C'est bon », « Passer ») ou "chercher"; la suite rend true si elle s'occupe de tout (app iPhone)
+  salleVu(); openSheet(salleQuestionSheet);
+}
+Object.assign(ACT, {
+  msqLieu: el => { msSt().choix = el.dataset.v; renderSheet(); },
+  // « Continuer » : le lieu habituel est noté. Une séance déjà en cours le prend aussi (son lieu n'avait pas été choisi : c'était « en salle » par défaut).
+  msqOk: () => { const st = msSt(), l = lieuOk(st.choix) ? st.choix : "salle"; setLieuHabituel(l); if (liveWorkout()) updW(w => { w.lieu = l; });
+    st.lieu = l; st.etape = 2; renderSheet(); const sh = $(".sheet"); if (sh) sh.scrollTop = 0; },
+  msqPasser: () => { const f = S.ms && S.ms.fin; closeSheet(); if (f) f("ok"); },
+});
+// toucher à côté de la feuille = « Passer » (on arrive quand même là où on allait, au lieu de rester devant rien)
+(function () { const bg0 = ACT.closeSheetBg; ACT.closeSheetBg = function (el, ev) { if (ev.target === el && S.ms && S.ms.q && S.ms.suite && S.sheet === salleQuestionSheet) { ACT.msqPasser(); return; } return bg0.apply(this, arguments); }; })();
+// les deux entrées « au premier besoin » : le bouton « Remplacer… » et l'ouverture du générateur de programme
+(function () { ["rpOpen", "genOpen"].forEach(k => { const a0 = ACT[k]; if (typeof a0 !== "function") return;
+  ACT[k] = function (el) { if (salleQuestionDue()) { salleQuestionOuvrir(r => { if (r === "ok") a0(el); }); return; } return a0(el); }; }); })();

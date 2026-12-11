@@ -324,3 +324,8 @@ html.dark .mschk{background:var(--u-action-dk,var(--acc));color:var(--u-on-dk,#1
 .mstitre{margin:0 0 2px;font-size:22px}.mssub{margin:0}
 .msfoot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));background:var(--card);margin:6px -14px calc(-18px - env(safe-area-inset-bottom,0px));padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));text-align:center;box-shadow:0 -8px 14px -10px rgba(0,0,0,.25)}
 .msfoot .msok{width:100%;padding:13px;font-size:16px}.msfoot p{margin:8px 0 0}
+.msq{display:flex;flex-direction:column;gap:8px;margin:14px 0 10px}
+.msqopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--txt);border-radius:14px;padding:12px 14px;min-height:60px;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:500}
+.msqopt.on{box-shadow:inset 0 0 0 2px var(--accent,var(--acc))}
+.msnote{background:var(--chip);border-radius:12px;padding:10px 12px;margin:0 0 14px;color:var(--txt);line-height:1.45}
+.msetape>.msok{width:100%;padding:13px;font-size:16px}.msskip{width:100%;margin-top:8px;padding:12px}

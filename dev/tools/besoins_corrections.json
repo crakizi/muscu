@@ -26,9 +26,9 @@
  "v_db_row_machine_appui_poitrine": "m_rowing_iso|m_tirage_horizontal",
  "v_db_row_allonge_sur_banc_incline": "halteres+banc|rack",
  "v_squat_goblet_squat": "halteres|kettlebell",
- "v_lunges_fentes_arriere": "",
- "v_lunges_fentes_marchees": "",
- "v_hip_thrust_glute_bridge_au_sol": "",
+ "v_lunges_fentes_arriere": "halteres",
+ "v_lunges_fentes_marchees": "barre",
+ "v_hip_thrust_glute_bridge_au_sol": "barre",
  "v_back_ext_good_morning": "barre+rack",
  "v_adductor_machine_copenhagen_plank": "",
  "v_calf_standing_une_jambe_sur_une_marche": "",
@@ -55,5 +55,6 @@
  "f_Side_to_Side_Box_Shuffle": "box",
  "f_Single_Leg_Push-off": "box",
  "f_cat_lu_raise_disques_ou_halteres": "disques|halteres",
- "f_cat_sauts_groupes_a_la_corde_pogo": "corde_sauter"
+ "f_cat_sauts_groupes_a_la_corde_pogo": "corde_sauter",
+ "f_cat_russian_twist_leste_disque_ou_medecine_ball": "disques|medecine_ball"
 }

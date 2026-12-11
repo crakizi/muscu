@@ -2,6 +2,15 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 11/12/2026 (fin de matinée) — Muscu : « Ma salle », lot C (la question du lieu, une seule fois au premier besoin) — pas publié
+- **Fait** : l'écran « Où t'entraînes-tu le plus souvent ? » (en salle, à la maison, dehors ; « Continuer », « Passer ») ; il s'ouvre une seule fois, au premier « Remplacer… » ou au premier générateur de programme, puis l'étape « Ton matériel », puis on arrive là où on allait. Web et app iPhone.
+- **Ce que la personne voit** : la première fois qu'elle remplace un exercice ou crée un programme, une question et, si elle veut, la liste de son matériel ; ensuite plus jamais (tout reste réglable dans Profil › Ma salle). Jamais de question au lancement.
+- **Corrigé au passage** : trois variantes (« Fentes marchées (barre) », « Fentes arrière (haltères) », « Pont fessier (barre) ») étaient comptées sans matériel ; un test vérifie maintenant que le nom affiché et le besoin disent la même chose.
+- **Fichier commun touché** : `dev/demo_seed.js` (+ 1 ligne : la personne d'exemple des tests a déjà vu la question, sinon elle s'ouvrirait dans les tests de tous les domaines qui touchent « Remplacer… » ou le générateur).
+- **Tests** : testsalle 117/117 (33 nouvelles vérifications), testconseil 30/30, testremplacer 104/104, testvariante 14/14, testscenarios 81/81, testfin 49, testmodifier 65, testajout 65, testseance2 61, testcharge 29/29, testmuscu 15/15 ; app iPhone : 359 tests réussis, 0 échec, types et style du code sans erreur.
+- **Captures** : `dev/shots/salle/c_*` (web et iPhone, avant / après, clair et sombre). **À valider par Vuthy** : 5 petits choix, fiche Muscu § 25.
+- **Astuce simulateur** : Expo lancé avec `CI=1` ne relit pas le code de l'app iPhone modifié ; il faut arrêter et relancer son serveur après chaque changement dans `mobile/`.
+
 ## 11/12/2026 (matin) — Muscu : « Ma salle », lot B (l'écran « Ton matériel », les images, Profil › Ma salle) — pas publié
 - **Fait** : 50 images du matériel rendues une fois depuis nos modèles 3D (18 machines de la Salle 3D sans autocollant, 32 objets modélisés simplement), en petits fichiers (161 Ko les 50), les mêmes sur le site et l'iPhone ; la liste à trois onglets (« Matériel 24 », « Machines 17 », « Cardio 5 ») avec catégories, compteurs, coches rondes, « Plus rare · 4 » replié et « Il manque quelque chose ? » ; l'étape « Ton matériel » avec son bouton « C'est bon » (prête, ouverte au lot C) ; Profil › Ma salle (le lieu dans une pastille avec menu, « Changer de lieu habituel », la même liste, gardée tout de suite).
 - **Ce que la personne voit** : dans Profil, une ligne « Ma salle › » en haut de la carte Séance ; elle ouvre l'écran où l'on coche son matériel, lieu par lieu. Remplacer, le générateur et la fiche d'un muscle suivent tout de suite ces cases (lot A).
