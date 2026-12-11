@@ -244,3 +244,50 @@ Vuthy n'a pas tranché ces points un par un. Ils sont appliqués tels quels et r
 - Régler son matériel pendant la séance : MyoAdapt.
 - Un seul bouton pour retirer un exercice : MyoAdapt, Fitbod, Gravl.
 - Ce qu'on fait mieux : tout est coché d'avance et un seul bouton suffit ; une coche au lieu d'une croix ; des images qui sont nos propres machines ; le lieu ne cache jamais la recherche ; trois lieux prêts sans rien créer ; la liste se corrige en un toucher, au moment où on remplace.
+
+## 18. Ajouter son propre matériel (décision de Vuthy, 11/12 à 13 h 06)
+Idée de Vuthy : « l'utilisateur remplit lui-même et ajoute ce qu'il souhaite […] (et il peut même ajouter une photo), et ça aura une coïncidence directe avec un exercice, soit qui est déjà dispo avec la machine qu'il a rajoutée, soit un exo qu'il a créé lui-même, et inversement ». Maquette validée (« Très bien ») : `.private/propositions/2026-12-11-ma-salle-ajouter-un-materiel.jpg`.
+
+Ce que ça remplace : la ligne « Il manque quelque chose ? Cherche-le dans les exercices et ajoute-le. », qui menait à l'onglet Séance quand aucune séance n'était en cours. Elle devient « **Il manque quelque chose ? Ajouter ›** ».
+
+### 18.1 La feuille « Ajouter un matériel »
+- Un champ **Nom**. Dès qu'on tape, la feuille propose sous « On connaît déjà » les objets que le catalogue attend sans les avoir dans la liste (les besoins « hors de la liste » du lot A : machine à mollets, belt squat, machine à abdos…), avec le nombre d'exercices reliés. Un toucher sur « Ajouter » : la ligne est créée et ses exercices sont reliés tout seuls.
+- Sous « Sinon » : « Créer « <le nom tapé> » ».
+
+### 18.2 Créer le sien
+- **Nom** (obligatoire).
+- **Où le ranger** : Matériel, Machines ou Cardio.
+- **Photo** : facultative. Sans photo, une image neutre. La photo reste sur l'appareil et dans le compte de la personne, comme ses autres données ; elle n'est jamais dans le dépôt.
+- **« Tu fais quoi avec ? »** : zéro, un ou plusieurs exercices, choisis dans l'app (« + Choisir des exercices ») ou créés (« + Créer un exercice »).
+- Bouton « Ajouter à ma salle ».
+
+### 18.3 Dans la liste
+- Le matériel ajouté apparaît en haut de son onglet, dans une catégorie « **Ajoutés par toi** », avec sa photo, « ajouté par toi · N exercices · Modifier », et une coche comme les autres lignes.
+- Il est créé coché dans le lieu affiché, décoché dans les deux autres lieux.
+- Le compteur de l'onglet et « N cochés sur M » le comptent.
+- « Modifier » rouvre la feuille (renommer, changer la photo, les exercices) et permet de le supprimer, avec confirmation. Supprimer un matériel ne supprime aucun exercice ni aucune série.
+- Pas de limite de nombre.
+
+### 18.4 La règle « faisable »
+- Un exercice relié à un matériel ajouté a ce matériel pour besoin, en plus ou à la place de son besoin « hors de la liste » : il est faisable dans un lieu quand cette ligne y est cochée.
+- La ligne « Pas cette machine ici ? » de Remplacer (§ 8.6) fonctionne aussi pour un matériel ajouté.
+
+### 18.5 Dans l'autre sens : créer un exercice
+- Dans « Créer un exercice », le choix du matériel montre d'abord « Mes ajouts », puis la liste. Un lien « + Ajouter un matériel » ouvre la feuille 18.1.
+
+### 18.6 Pas maintenant
+- Les charges disponibles de ce matériel.
+- Le partage d'un matériel ajouté entre amis.
+
+### 18.7 Exemples à vérifier
+19. On tape « mollets » : la feuille propose au moins une machine à mollets avec son nombre d'exercices. « Ajouter » : la ligne apparaît dans « Ajoutés par toi », cochée, et ses exercices deviennent faisables dans ce lieu seulement.
+20. On crée « Belt squat de ma salle » dans Machines, sans photo, relié à un exercice : l'image neutre s'affiche ; l'exercice suit la coche de cette ligne.
+21. On décoche la ligne ajoutée : ses exercices ne sont plus proposés dans ce lieu.
+22. On supprime la ligne : les exercices et leurs séries sont intacts ; ils reprennent leur rangement d'avant.
+23. En créant un exercice, « Mes ajouts » est proposé avant la liste.
+24. Sans aucune séance en cours, « Il manque quelque chose ? Ajouter › » ouvre bien la feuille (plus de renvoi vers l'onglet Séance).
+
+### 18.8 Choix de la Coordination, à confirmer
+14. Le matériel ajouté est coché dans le lieu affiché et décoché ailleurs.
+15. Catégorie « Ajoutés par toi » en haut de l'onglet.
+16. Un matériel ajouté peut n'être relié à aucun exercice.
