@@ -5,7 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { type ComponentRef, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Keyboard, PanResponder, Platform, Pressable, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Keyboard, Platform, Pressable, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ExThumb } from '@/components/ex-thumb';
 import { call } from '@/data/bridge';
@@ -216,17 +216,16 @@ function SortBtn({ sort, onPick, t }: { sort: Sort; onPick: (v: Sort) => void; t
 // colonne de lettres à droite (Strong) : toucher ou glisser le doigt saute à la lettre, petit retour haptique à chaque lettre
 function LetterBar({ letters, onLetter, t }: { letters: string[]; onLetter: (k: number) => void; t: Tokens }) {
   const box = useRef<ComponentRef<typeof View>>(null), geo = useRef({ y: 0, h: 1 }), last = useRef(-1);
-  const cb = useRef({ letters, onLetter }); cb.current = { letters, onLetter };
-  const at = (pageY: number) => { const n = cb.current.letters.length; const k = Math.max(0, Math.min(n - 1, Math.floor((pageY - geo.current.y) / (geo.current.h / n))));
-    if (k !== last.current) { last.current = k; Haptics.selectionAsync(); cb.current.onLetter(k); } };
-  const pan = useRef(PanResponder.create({
-    onStartShouldSetPanResponder: () => true, onMoveShouldSetPanResponder: () => true, onPanResponderTerminationRequest: () => false,
-    onPanResponderGrant: e => { last.current = -1; box.current?.measure((_x: number, _y: number, _w: number, h: number, _px: number, py: number) => { geo.current = { y: py, h: h || 1 }; at(e.nativeEvent.pageY); }); },
-    onPanResponderMove: e => at(e.nativeEvent.pageY),
-    onPanResponderRelease: () => { last.current = -1; },
-  })).current;
+  // le geste passe par les fonctions « responder » de la vue (ce que PanResponder fait en dessous) : les refs ne sont lues qu'au moment
+  // du toucher, jamais pendant le rendu (règle react-hooks/refs), et la liste des lettres est toujours celle du dernier rendu
+  const at = (pageY: number) => { const n = letters.length; const k = Math.max(0, Math.min(n - 1, Math.floor((pageY - geo.current.y) / (geo.current.h / n))));
+    if (k !== last.current) { last.current = k; Haptics.selectionAsync(); onLetter(k); } };
   return (
-    <View ref={box} style={s.letters} {...pan.panHandlers} accessibilityRole="adjustable" accessibilityLabel="Aller à une lettre"
+    <View ref={box} style={s.letters} accessibilityRole="adjustable" accessibilityLabel="Aller à une lettre"
+      onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderTerminationRequest={() => false}
+      onResponderGrant={e => { const pageY = e.nativeEvent.pageY; last.current = -1; box.current?.measure((_x: number, _y: number, _w: number, h: number, _px: number, py: number) => { geo.current = { y: py, h: h || 1 }; at(pageY); }); }}
+      onResponderMove={e => at(e.nativeEvent.pageY)}
+      onResponderRelease={() => { last.current = -1; }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={e => { const k = Math.max(0, Math.min(letters.length - 1, (last.current < 0 ? 0 : last.current) + (e.nativeEvent.actionName === 'increment' ? 1 : -1))); last.current = k; onLetter(k); }}>
       {letters.map(l => <Text key={l} style={[s.letter, { color: t.accent }]}>{l}</Text>)}
