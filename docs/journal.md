@@ -2,6 +2,11 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 11/12/2026 — Publication : tri A → Z de « Ajouter un exercice » (Muscu)
+- **Accord de Vuthy** : « Publie », après les captures (menu ⇅, liste A → Z). Maquette B choisie le 09/12 (3 onglets maximum), avec sa demande : la ★ populaire reste affichée en A → Z.
+- **`main` avant publication** : `daf0294`. Branche `claude/catalogue-exercices` (`a762620`) en avance rapide. Publication : `62c5882`, version `1796983861`, vérifiée en ligne.
+- **Tests** : testscenarios 80/80, testajout 85/85, testexsearch 45/45, testcatalogue 66/66, iPhone node 364/364 + tsc ; version racine sans erreur JS. iPhone : arrive avec la prochaine version de développement.
+
 ## 09/12/2026 (nuit, 2e) — Publication : catalogue de fiches complètes, « Ajouter un exercice » B1 et fiche Instructions B (Muscu)
 - **Accord de Vuthy** : « Publie », après le rapport et les captures (liste, feuille Filtres, fiche clair / sombre).
 - **`main` avant publication** : `7e93280` (pour revenir en arrière). Branche `claude/catalogue-exercices` (`b0ed08c`) fusionnée en avance rapide, sans conflit. Publication : `04d4c07`, version `1796850693`, vérifiée en ligne.
