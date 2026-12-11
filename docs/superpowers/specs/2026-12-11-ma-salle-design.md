@@ -11,6 +11,7 @@
 - « il faut que de base, tout soit coché ».
 - « je pense qu'il manque du matériel » (médecine-ball, disques…).
 - « onglets parfait ».
+- « tu penses pas que ça fait trop entre pas dans ma salle et ne plus me le proposer ? […] au final ça fait le même résultat ».
 
 Le problème d'aujourd'hui : « ta salle » est la même liste pour tout le monde. Elle vient des machines de la Salle 3D (`gymExIds()` dans `dev/src/program.js`), soit une quarantaine d'exercices sur plus de 1 500. Le pire reproche fait aux applis de ce genre est de proposer un exercice qu'on ne peut pas faire là où on s'entraîne.
 
@@ -26,6 +27,7 @@ Le problème d'aujourd'hui : « ta salle » est la même liste pour tout le mond
 | 6 | Rangement | **Une seule page, 3 onglets** (Matériel, Machines, Cardio), un seul bouton « C'est bon ». |
 | 7 | Lieux | Un **lieu habituel**, et un bouton pour **changer de lieu le temps d'une séance**. |
 | 8 | Images | **Nos propres modèles 3D**, rendus en petites images. |
+| 9 | Corriger sa salle | **Pas de bouton « Pas dans ma salle ».** Un seul bouton retire un exercice : « Ne plus me le proposer », déjà là. Dans Remplacer, une ligne propose de **décocher la machine** (§ 8.6). Un exercice **déjà fait** dans un lieu y compte comme faisable (§ 6). |
 
 ## 3. Mots utilisés dans ce document
 - **Lieu** : En salle, À la maison ou Dehors. Chaque lieu a sa propre liste de matériel coché.
@@ -87,6 +89,10 @@ Pas dans la liste pour l'instant : le détail des charges (quels haltères, quel
 - Un exercice est **faisable** dans un lieu quand tous ses besoins y sont cochés.
 - Un exercice au poids du corps sans matériel n'a aucun besoin : il est faisable partout.
 - Un exercice créé par la personne est toujours faisable (comme aujourd'hui).
+- Un exercice que la personne a **déjà fait dans un lieu** (au moins une série validée avec ce lieu du jour) est faisable dans ce lieu, même si un de ses besoins n'y est pas coché. Aucun bouton, aucun écran : c'est une règle invisible. Elle sert quand la salle a une machine qui n'est pas dans la liste.
+- Exception : si la personne **décoche ensuite** un de ses besoins dans ce lieu, c'est la case décochée qui compte, jusqu'à ce qu'elle refasse l'exercice dans ce lieu.
+- Les séances d'avant cette fonction comptent pour le lieu habituel.
+- Quand un besoin ne correspond à aucune ligne du § 5 (une machine qu'on n'a pas listée), l'exercice garde son rangement par lieu d'aujourd'hui (`lieux`).
 - Le cardio et les sports (course dehors, natation, vélo dehors, football…) ne sont jamais retirés ni signalés à cause du lieu.
 
 Aujourd'hui le catalogue ne connaît que 8 matériels larges (`eq` : barre, haltères, kettlebell, poulie, machine, élastique, corps, autre) et un rangement par lieu (`lieux`). Il faut donc écrire les besoins de chaque exercice. La façon de le faire est laissée à la session Muscu (table générée par un outil à partir du matériel et du nom, puis relue), avec deux règles :
@@ -144,19 +150,27 @@ Le questionnaire du premier lancement n'est pas encore construit. En attendant :
 
 Pour une personne qui a déjà l'app : rien ne change tant qu'elle n'a pas répondu (lieu habituel = En salle, tout coché).
 
+### 8.6 Dans Remplacer : « Pas cette machine ici ? »
+Tout est coché de base : la liste sera fausse pour beaucoup de salles. Elle doit pouvoir se corriger au moment où on s'en aperçoit, sans aller dans le Profil.
+- Dans la fenêtre Remplacer, une ligne collée en bas : « **Pas cette machine ici ?** Décoche « Développé incliné » dans ta salle. » avec « Décocher › ».
+- Elle n'apparaît que si l'exercice qu'on remplace a un besoin **coché** dans le lieu du jour. Elle nomme la ligne du § 5 concernée. Pour un matériel qui n'est pas une machine, le texte devient « Pas ce matériel ici ? ».
+- Un toucher décoche cette ligne **dans le lieu du jour seulement**. Un bandeau confirme : « « Développé incliné » décoché en salle. » avec « Annuler ».
+- La liste de Remplacer se met à jour tout de suite : les exercices qui ont besoin de cette ligne passent sous « Tout afficher », avec « pas dans ta salle ».
+- Le menu ⋯ de l'exercice (7 lignes) et la feuille « Ne plus te proposer » **ne changent pas**.
+
 ## 9. Les images
 - Une image par ligne, **la même** sur le site et sur l'iPhone, lisible en clair et en sombre (fond transparent posé sur une pastille).
 - Elles viennent de nos modèles 3D. 24 modèles existent déjà (`buildMachine()` dans `dev/src/scene3d.js`). Les autres objets (haltères, barre, disques, barre EZ, kettlebell, trap bar, landmine, banc, Smith, barres de traction et de dips, anneaux, sangles, roue, élastiques, médecine-ball, ballon, box, cordes, rouleau, traîneau, machine assistée, les 5 appareils de cardio) sont à modéliser simplement, dans le même style.
 - Les images sont **fabriquées une fois** (à la compilation) et livrées comme de petits fichiers : la liste ne doit pas lancer le moteur 3D.
 - Aucun autocollant ni nom de la salle de Vuthy sur les images (règle « rien de propre à Vuthy en dur »).
 
-## 10. « L'app apprend » (en attente de l'accord de Vuthy)
-Proposé par la session Muscu et par la Coordination, pas encore validé :
-- « Pas dans ma salle » dans le menu d'un exercice proposé : il n'est plus proposé dans ce lieu ;
-- un exercice déjà fait dans un lieu compte comme faisable dans ce lieu ;
-- dans Profil › Ma salle, un bloc « Appris par l'app » qui liste ces exercices et permet de revenir en arrière.
+## 10. « Pas dans ma salle » : écarté (décision du 11/12)
+La première idée était un bouton « Pas dans ma salle » sur un exercice. Elle est écartée :
+- il ferait presque la même chose que « Ne plus me le proposer », qui existe déjà : un seul bouton retire un exercice ;
+- une seule chose décide de ce qui est faisable dans un lieu : la liste du matériel de ce lieu ;
+- ce qui était utile dans l'idée est gardé autrement : la ligne « Pas cette machine ici ? » dans Remplacer (§ 8.6), qui corrige la liste elle-même, et la règle invisible de l'exercice déjà fait (§ 6).
 
-À ne construire que si Vuthy dit oui (lot E).
+Il n'y a donc pas de liste « Appris par l'app » dans le Profil.
 
 ## 11. Pas maintenant
 - Le détail des charges disponibles (quels haltères, quels disques, le poids maximum d'une machine).
@@ -172,11 +186,11 @@ Proposé par la session Muscu et par la Coordination, pas encore validé :
 - Mêmes règles sur le site et sur l'iPhone.
 
 ## 13. Les lots
-1. **Lot A · Les données** : la liste du § 5, les trois lieux et leurs cases de départ, les besoins de chaque exercice, la règle « faisable », et le branchement de Remplacer, du générateur et des alternatives. Aucun nouvel écran : avec tout coché, l'app doit proposer plus d'exercices qu'avant, jamais moins.
+1. **Lot A · Les données** : la liste du § 5, les trois lieux et leurs cases de départ, les besoins de chaque exercice, la règle « faisable » (avec l'exercice déjà fait, § 6), et le branchement de Remplacer, du générateur et des alternatives. Aucun nouvel écran : avec tout coché, l'app doit proposer plus d'exercices qu'avant, jamais moins.
 2. **Lot B · « Ton matériel » et Profil › Ma salle** : l'écran à onglets, les images (§ 9), la page du Profil.
 3. **Lot C · La question du lieu** et l'ouverture au premier besoin (§ 8.5).
 4. **Lot D · Le lieu du jour** sur la séance, et la ligne « Pas faisable … · Remplacer › ».
-5. **Lot E · L'app apprend** : seulement après l'accord de Vuthy.
+5. **Lot E · Corriger sa salle dans Remplacer** : la ligne « Pas cette machine ici ? » (§ 8.6).
 
 ## 14. Exemples à vérifier (tests)
 1. En salle, tout coché : Remplacer « Développé couché (barre) » propose des variantes aux haltères, à la machine et à la Smith.
@@ -191,6 +205,12 @@ Proposé par la session Muscu et par la Coordination, pas encore validé :
 10. « Course à pied (extérieur) » avec le lieu « En salle » : jamais signalé.
 11. Recherche d'exercices : le même nombre de résultats quel que soit le lieu.
 12. Une personne qui avait l'app avant : aucune question au lancement ; ses séances, programmes et exercices perso sont intacts.
+13. En salle, on remplace « Développé incliné machine » : la ligne « Pas cette machine ici ? » nomme « Développé incliné ». Un toucher : la ligne est décochée en salle seulement, le bandeau propose « Annuler », et les exercices de cette machine passent sous « Tout afficher ».
+14. « Annuler » sur le bandeau : la ligne est recochée, la liste revient comme avant.
+15. On remplace « Pompes » (aucun besoin) : pas de ligne « Pas cette machine ici ? ».
+16. À la maison (machines décochées de base), la personne fait « Leg extension » avec le lieu du jour « À la maison » : cet exercice devient faisable à la maison ; les autres exercices de machines ne le deviennent pas.
+17. En salle, la personne a déjà fait « Squat à la Smith », puis décoche « Smith machine » : l'exercice n'est plus proposé. Si elle le refait en salle, il redevient faisable.
+18. Le menu ⋯ de l'exercice a les mêmes 7 lignes qu'avant.
 
 ## 15. Choix de la Coordination, à confirmer par Vuthy
 Vuthy n'a pas tranché ces points un par un. Ils sont appliqués tels quels et rappelés dans le rapport.
@@ -204,16 +224,23 @@ Vuthy n'a pas tranché ces points un par un. Ils sont appliqués tels quels et r
 8. Les besoins « l'une de ces lignes » (poulies, bancs) sont décidés par la session Muscu et listés dans son rapport.
 9. Les images sont des rendus fixes de nos modèles 3D, sans rien qui vienne de la salle de Vuthy.
 10. Les noms des lignes sont ceux du § 5.
+11. « Pas cette machine ici ? » : si l'exercice a plusieurs besoins, la ligne propose le plus précis (une machine avant un matériel) ; s'il n'en a aucun, elle n'apparaît pas.
+12. Une case décochée par la personne l'emporte sur « déjà fait », jusqu'à ce qu'elle refasse l'exercice dans ce lieu.
+13. Les séances d'avant comptent pour le lieu habituel ; un besoin sans ligne garde le rangement par lieu d'aujourd'hui.
 
 ## 16. Maquettes (Mac de Vuthy, `.private/propositions/`)
 - `2026-12-11-ma-salle-v3-ranger-la-liste.jpg` : l'écran « Ton matériel » à onglets (maquette **B**, celle qui est choisie), à côté des deux façons écartées.
 - `2026-12-11-ma-salle-v3-liste-complete.jpg` : les trois onglets en entier, avec les 46 lignes.
 - `2026-12-11-ma-salle-v2-liste-et-lieux.jpg` : la question du lieu, la version « À la maison », le lieu du jour sur la séance, Profil › Ma salle. La liste y est encore sur une seule page : c'est la version à onglets qui fait foi.
+- `2026-12-11-corriger-sa-salle-dans-remplacer.jpg` : la ligne « Pas cette machine ici ? » dans Remplacer, et le bandeau après le toucher.
+- `2026-12-11-pas-dans-ma-salle-menu-exercice.jpg` : le vrai menu ⋯ d'aujourd'hui et les deux façons **écartées** d'ajouter « Pas dans ma salle ».
 - `2026-12-11-machines-3d-vignettes.jpg` : les 24 modèles 3D existants rendus en images, et 6 petits objets d'essai.
-- `2026-12-10-ma-salle-maquettes.jpg` : les premières maquettes de la session Muscu (la feuille de la question du lieu, « Pas dans ma salle »).
+- `2026-12-10-ma-salle-maquettes.jpg` : les premières maquettes de la session Muscu (la feuille de la question du lieu ; « Pas dans ma salle » y figure encore, il est écarté).
 
 ## 17. D'où viennent les idées
 - La liste déjà cochée et les onglets : Liftoff.
 - La ligne avec l'image de l'objet seul, rangée par catégorie, et le lieu écrit sur la séance : MyoAdapt.
 - Une seule liste par catégorie : MacroFactor Workouts.
-- Ce qu'on fait mieux : tout est coché d'avance et un seul bouton suffit ; une coche au lieu d'une croix ; des images qui sont nos propres machines ; le lieu ne cache jamais la recherche ; trois lieux prêts sans rien créer.
+- Régler son matériel pendant la séance : MyoAdapt.
+- Un seul bouton pour retirer un exercice : MyoAdapt, Fitbod, Gravl.
+- Ce qu'on fait mieux : tout est coché d'avance et un seul bouton suffit ; une coche au lieu d'une croix ; des images qui sont nos propres machines ; le lieu ne cache jamais la recherche ; trois lieux prêts sans rien créer ; la liste se corrige en un toucher, au moment où on remplace.
