@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 12/12/2026 (soir, 2) — Organisation : Gemini fait aussi des images, pour chercher des pistes (catégorie F) ; l'app doit rester légère
+- **Décision** : Vuthy, après l'essai F et la comparaison avec les autres applis : « oui nous aussi faut faire ça il faut pas que ca prenne trop de place sinon l application sera trop lourde ».
+- **Essai F** (Kettle en 4 poses + écran vide « Aucune séance cette semaine ») : notre façon (SVG dessiné par Claude, 105 000 tokens) contre Gemini (Nano Banana 2, environ 15 000 tokens Claude pour la demande et la vérification). Vuthy préfère nettement les images de Gemini. Limites de Gemini : JPG seulement, pas de fond transparent, couleurs approximatives, pousse verte mal placée.
+- **Chemin retenu** (celui de Duolingo, confirmé par leur blog et par Rive) : pistes en image par Gemini → Vuthy choisit → redessin en vectoriel aux couleurs exactes → animation en Rive ou Lottie aux moments clés. Pas de vidéo ni de grosse image générée dans l'app ; poids de chaque visuel annoncé avant intégration.
+- **Règles** : `CLAUDE.md` (section « Délégation à Gemini », catégorie F) et `docs/regles.md`. Aucune image n'est entrée dans l'app.
+- **Reste** : aucune image de Kettle n'est encore choisie par Vuthy (les planches du 05/12 ne sont pas sur le Mac) ; produire un fichier Rive n'a jamais été essayé dans ce projet.
+
 ## 12/12/2026 — Organisation : délégation à Gemini 4 Neon (décision de Vuthy), rien de publié dans l'app
 - **Décision** : Vuthy, « Garder A, B et D » (12/12, soir), après le rapport de l'essai comparatif A à E.
 - **En place sur le Mac** : CLI officiel Google Antigravity `agy` 1.5.30 (connexion Google de Vuthy, abonnement AI Pro, aucune facturation, aucun outil tiers) ; copie en lecture `~/gemini-contexte/` sans secrets, refaite avant chaque tâche ; appels en bac à sable et en lecture seule.

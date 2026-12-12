@@ -54,7 +54,7 @@ Compiler, lancer son test + `dev/testscenarios.py`, captures 390×844 avant/apr�
 Après accord de Vuthy : fusionner dans `main`, tous les tests, `build.py --pwa`, copier `dev/dist/*` à la racine, vérifier le site en ligne, ajouter une entrée dans `docs/journal.md`, mettre à jour `docs/ETAT.md`.
 
 ## Délégation à Gemini
-Depuis le 12/12/2026, la Coordination peut confier à Gemini 4 Neon (CLI `agy`) trois catégories de tâches : gros résumés, deuxième avis de relecture, travail répétitif à format fixe. Gemini ne décide rien, n'écrit jamais dans le dépôt, ne touche ni au code sensible ni aux secrets ; Claude relit tout. Règles complètes : `CLAUDE.md`, section « Délégation à Gemini ». En cas de doute, Claude fait lui-même.
+Depuis le 12/12/2026, la Coordination peut confier à Gemini 4 Neon (CLI `agy`) quatre catégories de tâches : gros résumés, deuxième avis de relecture, travail répétitif à format fixe, et images pour chercher des pistes visuelles (ce qui entre dans l'app est ensuite redessiné en vectoriel et animé en Rive ou Lottie, pour que l'app reste légère). Gemini ne décide rien, n'écrit jamais dans le dépôt, ne touche ni au code sensible ni aux secrets ; Claude relit tout. Règles complètes : `CLAUDE.md`, section « Délégation à Gemini ». En cas de doute, Claude fait lui-même.
 
 ## Communication avec Vuthy
 - En français, simple, sans jargon : il ne programme pas. Ne jamais lui demander de taper une commande.
