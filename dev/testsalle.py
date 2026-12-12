@@ -583,6 +583,17 @@ async def main():
       check("… les variantes d'une même fiche font toujours une seule étiquette", r11 > 0, r11)
       await ev("S.msa = null; closeSheet(); 1")
 
+      # n° 2 (décision de Vuthy du 12/12) : un objet connu ajouté dans un lieu ne retire plus ses exercices des autres lieux
+      await boot(); ST = await ev("SALLE.connus.find(c => c.id === 'k_step').ex"); F4 = f"({json.dumps(ST)}).map(x => ['salle', 'maison', 'dehors'].map(l => exFaisable(x, l)))"
+      av = await ev(F4); n0 = await ev("['salle', 'maison', 'dehors'].map(l => salleExIds(l).size)"); await ev("salleMatSave({ k: 'k_step' }, 'maison')"); ap = await ev(F4); n1 = await ev("['salle', 'maison', 'dehors'].map(l => salleExIds(l).size)")
+      check("relecture 2 : « Step » ajouté à la maison → ses exercices restent proposés en salle et dehors comme avant, et le sont à la maison", ap == [[a[0], True, a[2]] for a in av] and n1[0] == n0[0] and n1[2] == n0[2] and n1[1] >= n0[1], (av, ap, n0, n1))
+      await ev("salleSet('salle', 'k_step', true); salleSet('salle', 'k_step', false); 1")
+      check("… dès qu'on touche sa case en salle (cochée puis décochée), elle compte : ses exercices ne sont plus proposés en salle, dehors rien ne change", await ev(F4) == [[False, True, a[2]] for a in av], await ev(F4))
+      await ev("salleSet('maison', 'k_step', false); 1"); check("… décochée à la maison : plus proposés à la maison (exemple 21, inchangé)", [a[1] for a in await ev(F4)] == [False] * len(ST))
+      g0 = await ev("['salle', 'maison', 'dehors'].map(l => exFaisable('goblet_squat', l))"); await ev("salleMatSave({ nom: 'Kettlebell du coin', onglet: 'materiel', ex: ['goblet_squat'] }, 'salle')")
+      g1 = await ev("['salle', 'maison', 'dehors'].map(l => exFaisable('goblet_squat', l))")
+      check("… un matériel créé à la main garde la règle stricte : son exercice n'est faisable que là où il est coché", g1[0] is True and g1[1:] == [False, False], (g0, g1))
+
       # ---------- gardé hors ligne, prêt pour la synchro ----------
       await boot(); await ev("salleSet('salle', 'm_hack', false); setLieuHabituel('dehors')"); await wait(200)
       check("rangé avec les réglages de la personne (document « salle », comme « program » et « profile » : gardé sur l'appareil, synchronisé)", await ev("Store.meta ? !!Store.meta.dirty.salle : true") and await ev("JSON.parse(localStorage.getItem('muscu_v1')).salle.lieu") == "dehors")

@@ -119,11 +119,13 @@ function salleSet(lieu, id, on) {
 // tout ce qu'il faut pour juger les exercices d'un lieu, lu une seule fois : cases cochées, cases décochées par la personne (et quand),
 // exercices déjà faits dans ce lieu (dernière série validée). Les séances d'avant cette fonction comptent pour le lieu habituel.
 function salleCtx(lieu) {
-  const hab = lieuHabituel(), D = salleDoc(), av = lieuOk(D.avant) ? D.avant : hab, L = lieuOk(lieu) ? lieu : hab, c = (D.c || {})[L] || {}, coche = {}, off = {}, fait = {};
-  salleToutes().forEach(l => { const v = c[l.id]; coche[l.id] = v ? !!v[0] : salleDefaut(L, l.id); if (v && !v[0]) off[l.id] = +v[1] || 0; });
+  const hab = lieuHabituel(), D = salleDoc(), av = lieuOk(D.avant) ? D.avant : hab, L = lieuOk(lieu) ? lieu : hab, c = (D.c || {})[L] || {}, coche = {}, off = {}, fait = {}, libres = {};
+  // libres : les objets « On connaît déjà » dont la case n'a jamais été touchée dans ce lieu → les exercices que l'app leur a reliés toute seule
+  // (décision de Vuthy du 12/12, voir exFaisable)
+  salleToutes().forEach(l => { const v = c[l.id]; coche[l.id] = v ? !!v[0] : salleDefaut(L, l.id); if (v && !v[0]) off[l.id] = +v[1] || 0; if (l.connu && !v) libres[l.id] = (SALLE.connus.find(k => k.id === l.id) || { ex: [] }).ex; });
   (typeof workouts === "function" ? workouts() : []).forEach(w => { if ((lieuOk(w.lieu) ? w.lieu : av) !== L) return;
     (w.ex || []).forEach(e => { const s = e.sets || []; if (!s.length) return; const t = s.reduce((m, q) => Math.max(m, +q.t || 0), +w.start || 0); if (t > (fait[e.id] || 0)) fait[e.id] = t; }); });
-  return { lieu: L, coche, off, fait, liens: salleLiens() };
+  return { lieu: L, coche, off, fait, libres, liens: salleLiens() };
 }
 // le cardio et les sports (course dehors, natation, football…) ne sont jamais retirés à cause du lieu. Seule exception : un exercice de
 // cardio sur un appareil de la liste (tapis, vélo, rameur, corde à sauter…) suit sa case, sinon la décocher ne servirait à rien.
@@ -131,7 +133,13 @@ const salleRub = x => (typeof exRubOf === "function" ? exRubOf(x) : "");
 const salleLibre = x => ["cardio", "sports"].includes(salleRub(x));
 // faisable dans ce lieu ? (ctx : salleCtx(lieu), à passer quand on juge beaucoup d'exercices d'un coup)
 function exFaisable(id, lieu, ctx) {
-  const C = ctx || salleCtx(lieu), b = SALLE.need(id), cu = customEx()[id], mats = (C.liens || {})[id] || null;
+  const C = ctx || salleCtx(lieu), b = SALLE.need(id), cu = customEx()[id];
+  // Un objet « On connaît déjà » relie ses exercices tout seul : dans un lieu où la personne n'a jamais touché sa case, il ne compte pas —
+  // ses exercices y gardent leur rangement d'avant (« Step » ajouté à la maison ne retire plus ses exercices de la salle). Dès qu'elle
+  // coche ou décoche sa case dans ce lieu, la case compte. Un matériel créé à la main, et un exercice qu'elle a relié elle-même à un objet
+  // connu, gardent la règle stricte : elle a choisi ces liens.
+  // (relecture du 12/12, n° 2 ; décision de Vuthy : « Oui, applique »)
+  let mats = ((C.liens || {})[id] || []).filter(l => !((C.libres || {})[l] || []).includes(id)); if (!mats.length) mats = null;
   if (cu && cu.deleted) return false;
   if (cu && !b && !mats) return true;                                        // créé par la personne : toujours faisable
   const x = exAny(id), libre = salleLibre(x), ici = () => exLieuxOf(x).includes(C.lieu); // exAny : aussi une variante pas encore prise

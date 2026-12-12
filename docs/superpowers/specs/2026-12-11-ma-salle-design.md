@@ -270,6 +270,7 @@ Ce que ça remplace : la ligne « Il manque quelque chose ? Cherche-le dans les 
 
 ### 18.4 La règle « faisable »
 - Un exercice relié à un matériel ajouté a ce matériel pour besoin, en plus ou à la place de son besoin « hors de la liste » : il est faisable dans un lieu quand cette ligne y est cochée.
+- **Décision de Vuthy du 12/12** (« Oui, applique ») : pour un objet « On connaît déjà », dans un lieu où la personne n'a jamais touché sa case, les exercices reliés tout seuls gardent leur rangement d'avant (ajouter « Step » à la maison ne retire pas ses exercices de la salle). Dès qu'elle touche la case dans ce lieu, la case compte. La règle ci-dessus reste entière pour un matériel créé à la main et pour un lien qu'elle a posé elle-même.
 - La ligne « Pas cette machine ici ? » de Remplacer (§ 8.6) fonctionne aussi pour un matériel ajouté.
 
 ### 18.5 Dans l'autre sens : créer un exercice
@@ -280,7 +281,7 @@ Ce que ça remplace : la ligne « Il manque quelque chose ? Cherche-le dans les 
 - Le partage d'un matériel ajouté entre amis.
 
 ### 18.7 Exemples à vérifier
-19. On tape « mollets » : la feuille propose au moins une machine à mollets avec son nombre d'exercices. « Ajouter » : la ligne apparaît dans « Ajoutés par toi », cochée, et ses exercices deviennent faisables dans ce lieu seulement.
+19. On tape « mollets » : la feuille propose au moins une machine à mollets avec son nombre d'exercices. « Ajouter » : la ligne apparaît dans « Ajoutés par toi », cochée, et ses exercices deviennent faisables dans ce lieu (ailleurs, rien ne change — décision du 12/12, § 18.4).
 20. On crée « Belt squat de ma salle » dans Machines, sans photo, relié à un exercice : l'image neutre s'affiche ; l'exercice suit la coche de cette ligne.
 21. On décoche la ligne ajoutée : ses exercices ne sont plus proposés dans ce lieu.
 22. On supprime la ligne : les exercices et leurs séries sont intacts ; ils reprennent leur rangement d'avant.
