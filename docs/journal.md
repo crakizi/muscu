@@ -2,6 +2,14 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 12/12/2026 (soir, 2) — Muscu : 9 défauts de « Ma salle — ajouter son matériel » corrigés après la relecture (pas publié)
+- **Branche** : `claude/muscu-7e5b82` (après fusion de `main` `9dbf843`). Demande : Coordination, après le « Oui, transmets » de Vuthy.
+- **Rejoué d'abord** dans l'app (données d'exemple) : 10 points sur 11 se reproduisent ; le n° 4 (deux appareils) est décrit, pas rejoué.
+- **Corrigé (9)** : exercice en cours écrasé par « + Créer un exercice » (n° 1) ; toucher à côté qui perdait le matériel en cours (n° 3) ; matériel déjà ajouté pas reconnu — « Banc », « Corde », « Poulie » (n° 5) ; « belt squat » créé à la main qui bloquait l'objet connu (n° 6) ; question du lieu sautée après un ajout depuis « Nouvel exercice » (n° 7) ; photo en retard posée sur un autre matériel (n° 8) ; nom avec « $ » ou apostrophe (n° 9) ; iPhone, « Créer « Barre » » qui échouait toujours (n° 10) ; deux exercices du même nom sous une seule étiquette (n° 11).
+- **Pas corrigé, décision de Vuthy attendue (2)** : n° 2 (un objet connu ajouté dans un lieu retire ses exercices des autres lieux : c'est la règle stricte « à valider » du § 28) ; n° 4 (matériel et photo écrasés entre deux appareils : mécanisme de `platform_pwa.js`, fichier commun). Propositions dans `docs/domaines/muscu.md` § 29.
+- **Tests** : testsalle 207/207 (20 nouvelles vérifications), testconseil 30/30, testremplacer 104/104, testvariante 14/14, testfin 49, testmodifier 65, testajout 85, testseance2 61, testcharge 29/29, testmuscu 15/15, aucune erreur JS ; testscenarios 80/81 — le seul échec est « [Nutrition] « Copier hier » retire du frigo (bœuf d'hier) », déjà connu sur `main` (journal du 12/12, deux correctifs d'essai en attente), sans rapport avec ce lot ; app iPhone : 366 tests réussis, 0 échec, types et style du code (tout `src`) sans erreur ; n° 10 vérifié au simulateur iPhone (données d'exemple).
+- **Fichiers** : `dev/src/salle.js`, `sallemat.js`, `sallevue.js`, `dev/testsalle.py`, `mobile/src/data/bridge.ts`, `mobile/src/screens/exercice-perso/index.tsx`. Aucun fichier commun. Captures `dev/shots/salle/g_*`.
+
 ## 12/12/2026 — Organisation : délégation à Gemini 4 Neon (décision de Vuthy), rien de publié dans l'app
 - **Décision** : Vuthy, « Garder A, B et D » (12/12, soir), après le rapport de l'essai comparatif A à E.
 - **En place sur le Mac** : CLI officiel Google Antigravity `agy` 1.5.30 (connexion Google de Vuthy, abonnement AI Pro, aucune facturation, aucun outil tiers) ; copie en lecture `~/gemini-contexte/` sans secrets, refaite avant chaque tâche ; appels en bac à sable et en lecture seule.

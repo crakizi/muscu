@@ -53,28 +53,42 @@ function salleChercheMateriel(q) {
   const w = salleNomCle(q).split(" ").filter(x => x.length >= 2), deja = salleDoc().m || {};
   if (!w.length) return { connus: [], liste: [] };
   const ok = txt => { const t = salleNomCle(txt).split(" "); return w.every(x => t.some(y => y.startsWith(x) || (x.length >= 4 && x.startsWith(y) && y.length >= 4))); };
-  const connus = SALLE.connus.filter(c => !deja[c.id] && ok(c.nom + " " + (c.mots || ""))).map(c => Object.assign({}, c, { n: salleExNoms(c.ex).length }));
-  return { connus: connus.slice(0, 5), liste: salleToutes().filter(l => ok(l.nom)).slice(0, 2) };
+  // le nom exact d'abord, puis ses ajouts, puis la liste : sans ça un ajout nommé « Banc » passait après « Banc réglable » et « Rack + banc »,
+  // n'était plus montré, et « Créer « Banc » » était proposé puis refusé (relecture du 12/12, n° 5)
+  const cle = salleNomCle(q), tous = sallePerso().concat(SALLE.lignes).filter(l => ok(l.nom)), exact = tous.filter(l => salleNomCle(l.nom) === cle);
+  // un objet connu qui porte le nom d'une ligne déjà là (un « belt squat » créé à la main) n'est plus proposé : il serait refusé (n° 6)
+  const noms = new Set(salleToutes().map(l => salleNomCle(l.nom)));
+  const connus = SALLE.connus.filter(c => !deja[c.id] && !noms.has(salleNomCle(c.nom)) && ok(c.nom + " " + (c.mots || ""))).map(c => Object.assign({}, c, { n: salleExNoms(c.ex).length }));
+  return { connus: connus.slice(0, 5), liste: exact.concat(tous.filter(l => !exact.includes(l))).slice(0, Math.max(2, exact.length)) };
 }
 // les noms des exercices reliés, sans doublon (trois variantes « Dips machine » = un seul nom à l'écran)
-function salleExNoms(ids) { const cu = customEx(), vu = new Set(), out = [];
-  (ids || []).forEach(id => { if (cu[id] && cu[id].deleted) return; const n = salleExNom(id); if (!n || n === id || vu.has(n)) return; vu.add(n); out.push({ id, nom: n }); }); return out; }
+// Deux exercices différents qui portent le même nom (un exercice créé par la personne avec le nom d'un exercice de l'app) gardent chacun
+// leur étiquette — avant, une seule s'affichait et la retirer retirait les deux (relecture du 12/12, n° 11).
+function salleExCle(id) { const x = exAny(id); return x && x.parent ? "v:" + salleExNom(id) : "i:" + id; }
+function salleExNoms(ids) { const cu = customEx(), vu = new Set(), noms = new Set(), out = [];
+  (ids || []).forEach(id => { if (cu[id] && cu[id].deleted) return; const n = salleExNom(id), k = salleExCle(id); if (!n || n === id || vu.has(k)) return; vu.add(k);
+    out.push({ id, nom: noms.has(n) && cu[id] ? n + " (créé par toi)" : n }); noms.add(n); }); return out; }
 // le nom à montrer : pour une variante, celui de sa fiche (« Squat à la Smith » plutôt que « Au Smith »)
 function salleExNom(id) { const x = exAny(id); if (!x) return ""; const f = x.parent && typeof exFicheOf === "function" ? exFicheOf(id) : null; return (f && f.nom) || x.name || ""; }
 // créer ou modifier une ligne ajoutée. d = { id (pour modifier), nom, onglet, ex, img ("" = sans photo), k (clé d'un objet connu) } ;
 // lieu = le lieu affiché : à la création, la ligne y est cochée (et nulle part ailleurs)
-function salleMatSave(d, lieu) {
+// auto : ajouté depuis « Nouvel exercice » — sa case est notée « posée toute seule », elle ne vaut pas réponse à la question du lieu
+// (salleQuestionDue, relecture du 12/12, n° 7)
+function salleMatSave(d, lieu, auto) {
   d = d || {}; const D = clone(salleDoc()) || {}; D.m = D.m || {}; const old = d.id ? D.m[d.id] : null; if (d.id && !old) return { error: "Matériel introuvable." };
-  const connu = !old && d.k ? SALLE.connus.find(c => c.id === d.k) : null; if (d.k && !old && !connu) return { error: "Matériel introuvable." };
+  let connu = !old && d.k ? SALLE.connus.find(c => c.id === d.k) : null; if (d.k && !old && !connu) return { error: "Matériel introuvable." };
   const nom = String(d.nom || (connu ? connu.nom : "")).trim().replace(/\s+/g, " ").slice(0, 60); if (!nom) return { error: "Donne un nom à ce matériel." };
+  // créé à la main avec le nom exact d'un objet que l'app connaît (« belt squat ») : c'est cet objet, ses exercices sont reliés aussi —
+  // sinon il bloquait ensuite l'objet connu du même nom (relecture du 12/12, n° 6)
+  const main = !old && !d.k; if (main) connu = SALLE.connus.find(c => !D.m[c.id] && salleNomCle(c.nom) === salleNomCle(nom)) || null;
   const pris = salleToutes().find(l => l.id !== d.id && salleNomCle(l.nom) === salleNomCle(nom));
   if (pris) return { error: `« ${pris.nom} » est déjà dans ta liste${pris.perso ? "" : ` (onglet ${(SALLE.onglets.find(o => o[0] === pris.onglet) || ["", ""])[1]})`}.` };
   const id = old ? d.id : connu ? connu.id : "p_" + uid(); if (!old && D.m[id]) return { error: "Ce matériel est déjà dans ta liste." };
-  const ex = (Array.isArray(d.ex) ? d.ex : old ? old.ex || [] : connu ? connu.ex : []).filter((x, k, a) => typeof x === "string" && a.indexOf(x) === k);
+  const ex = (Array.isArray(d.ex) ? d.ex.concat(main && connu ? connu.ex : []) : old ? old.ex || [] : connu ? connu.ex : []).filter((x, k, a) => typeof x === "string" && a.indexOf(x) === k);
   const m = Object.assign({}, old || {}, { nom, onglet: SALLE_ONGLET_OK(d.onglet) ? d.onglet : old ? old.onglet : connu ? connu.onglet : "materiel", ex, t: old ? old.t : Date.now() });
   if (connu) m.k = 1; if (d.img !== undefined) { if (d.img) m.img = d.img; else delete m.img; }
   D.m[id] = m;
-  if (!old && lieuOk(lieu)) { D.c = D.c || {}; D.c[lieu] = D.c[lieu] || {}; D.c[lieu][id] = [1, Date.now()]; }
+  if (!old && lieuOk(lieu)) { D.c = D.c || {}; D.c[lieu] = D.c[lieu] || {}; D.c[lieu][id] = auto ? [1, Date.now(), 1] : [1, Date.now()]; }
   Store.set("salle", D); return { id };
 }
 // supprimer une ligne ajoutée : ses cases partent avec elle ; aucun exercice, aucune série ne change (ils reprennent leur rangement d'avant)

@@ -24,7 +24,7 @@ async def main():
   try:
     async with async_playwright() as p:
       b = await p.chromium.launch(executable_path="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args=["--headless=new"])
-      pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); errs = []
+      pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); errs = []; pg.set_default_timeout(8000)
       pg.on("pageerror", lambda e: errs.append(str(e)))
       ev = pg.evaluate
       async def wait(ms=250): await pg.wait_for_timeout(ms)
@@ -506,6 +506,82 @@ async def main():
       check("les objets connus : chacun relie des exercices qui existent, aucun n'est déjà une ligne de la liste", await ev("SALLE.connus.length") >= 30 and await ev("SALLE.connus.every(c => !SALLE.by[c.id] && c.ex.length && c.ex.every(e => SALLE.need(e) && SALLE.need(e).inc && exAny(e) && exAny(e).name !== e))"))
       await pg.reload(); await wait(700)
       check("gardé après rechargement, dans le document « salle » de la personne (rien d'autre)", await ev("sallePerso().map(l => l.nom).sort()") == ["Belt squat", "Machine pull-over", "Vélo d'appartement"] and await ev("Object.keys(Store.get('salle')).sort().join()") in ("c,m,vu", "c,lieu,m,vu", "avant,c,lieu,m,vu"), await ev("Object.keys(Store.get('salle')).sort().join()"))
+
+      # ---------- relecture du 12/12 : les défauts de « Ajouter un matériel », un test par correction ----------
+      BG = "(() => { const bg = document.querySelector('.sheet-bg'); ACT.closeSheetBg(bg, { target: bg, preventDefault() {} }); return 1; })()"
+      ETAT = "({ sheet: S.sheet ? (S.sheet === msaSheet ? 'msa' : S.sheet === cxSheet ? 'cx' : S.sheet === salleQuestionSheet ? 'question' : 'autre') : null, msa: S.msa ? { pas: S.msa.pas, nom: S.msa.nom, ex: S.msa.ex.length } : null, cx: S.cx ? { name: S.cx.name, msa: !!S.cx.msa } : null })"
+      # n° 1 : « + Créer un exercice » depuis un matériel ouvert depuis « Nouvel exercice » ne perd plus ce premier exercice
+      await boot(); await ev("S.exQ = ''; ACT.exNewOpen(); 1"); await wait(200); await pg.fill("#cxName", "Mon exo A"); await ev("ACT.cxMatAdd(); 1"); await wait(200)
+      await pg.type("#msaNom", "Truc de ma salle"); await wait(150); await pg.click("[data-act=msaCreer]"); await wait(150); await pg.click("[data-act=msaCxNew]"); await wait(200)
+      e1 = await ev(ETAT); await pg.click("[data-act=cxCancel]"); await wait(200); e2 = await ev(ETAT); await pg.click("[data-act=msaSave]"); await wait(300); e3 = await ev(ETAT)
+      check("relecture 1 : « Nouvel exercice » → « + Ajouter un matériel » → « + Créer un exercice » → Annuler → « Ajouter à ma salle » : on retrouve le premier exercice, son nom gardé, le matériel choisi",
+            e1["cx"] == {"name": "", "msa": True} and e2["sheet"] == "msa" and e2["cx"] == {"name": "Mon exo A", "msa": False} and e3["sheet"] == "cx" and await ev("document.querySelector('#cxName').value") == "Mon exo A"
+            and await ev("[...document.querySelectorAll('.cxmats .chip.on')].map(b => b.textContent)") == ["Truc de ma salle"], (e1, e2, e3))
+      await ev("ACT.cxMatAdd(); 1"); await wait(150); await pg.type("#msaNom", "Truc bis"); await pg.click("[data-act=msaCreer]"); await wait(150); await pg.click("[data-act=msaCxNew]"); await wait(150)
+      await pg.fill("#cxName", "Exo du truc bis"); await ev("S.cx.like = allEx().find(x => !x.parent).id; ACT.cxSave(); 1"); await wait(250); e4 = await ev(ETAT)
+      check("… et si on crée vraiment cet exercice : il est relié au matériel en cours, et le premier exercice attend toujours", e4["sheet"] == "msa" and e4["msa"]["ex"] == 1 and e4["cx"] == {"name": "Mon exo A", "msa": False}, e4)
+      await ev("S.msa = null; S.cx = null; closeSheet(); 1")
+      # n° 3 : toucher à côté ne perd plus le matériel en cours
+      await ev("ACT.msOpen(); 1"); await wait(200); await ev("ACT.msAjout(); 1"); await wait(150); await pg.type("#msaNom", "Truc B"); await pg.click("[data-act=msaCreer]"); await wait(150)
+      await pg.click("[data-act=msaCxNew]"); await wait(150); await ev(BG); await wait(150); e = await ev(ETAT)
+      check("relecture 3 : toucher à côté du « Nouvel exercice » ouvert depuis un matériel → retour au matériel en cours (rien de perdu)", e == {"sheet": "msa", "msa": {"pas": "form", "nom": "Truc B", "ex": 0}, "cx": None}, e)
+      await pg.click("[data-act=msaExos]"); await wait(150); await pg.click("[data-act=msaExTog]"); await ev(BG); await wait(150); e = await ev(ETAT)
+      check("… toucher à côté pendant « Choisir des exercices » → retour au formulaire, l'exercice coché gardé", e == {"sheet": "msa", "msa": {"pas": "form", "nom": "Truc B", "ex": 1}, "cx": None}, e)
+      await ev(BG); await wait(150); e = await ev(ETAT); check("… toucher à côté du formulaire : comme « Fermer » (inchangé)", e["sheet"] is None and e["msa"] is None, e)
+      await neuf(); await ev("window.__fin = 0; salleQuestionOuvrir(r => { window.__fin = r; }); 1"); await wait(150); await pg.click("[data-act=msqOk]"); await wait(200)
+      await ev("ACT.msAjout(); 1"); await wait(150); await pg.type("#msaNom", "Truc D"); await pg.click("[data-act=msaCreer]"); await wait(150); await pg.click("[data-act=msaCxNew]"); await wait(150); await ev(BG); await wait(150); e = await ev(ETAT)
+      await ev(BG); await wait(150); e2 = await ev(ETAT)
+      check("… venu de la question du lieu : à côté du « Nouvel exercice » → le matériel, puis à côté → l'étape « Ton matériel » (la question n'est pas abandonnée)", e["sheet"] == "msa" and e["msa"]["nom"] == "Truc D" and e2["sheet"] == "question" and await ev("!!(S.ms && S.ms.fin)"), (e, e2))
+      # n° 5 : un matériel déjà ajouté est reconnu, même quand la liste a d'autres lignes qui commencent pareil
+      await boot(); await ev("['Banc', 'Corde', 'Poulie'].forEach(n => salleMatSave({ nom: n, onglet: 'materiel', ex: [] }, 'salle')); 1")
+      r5 = await ev("['banc', 'Corde', 'POULIE'].map(n => { const l = salleChercheMateriel(n).liste; return [l[0].nom, l[0].perso, l.length]; })")
+      check("relecture 5 : « Banc », « Corde », « Poulie » ajoutés → la recherche les montre en premier (avant « Banc réglable », « Rack + banc »…)", r5 == [["Banc", True, 2], ["Corde", True, 2], ["Poulie", True, 2]], r5)
+      await ev("ACT.msOpen(); 1"); await wait(200); await ev("ACT.msAjout(); 1"); await wait(150); await pg.type("#msaNom", "banc"); await wait(200)
+      dj = await ev("({ creer: !!document.querySelector('[data-act=msaCreer]'), t: document.querySelector('#msaSug').innerText.replace(/\\s+/g, ' ').trim() })")
+      check("… à l'écran : « Banc · déjà dans ta liste », et « Créer « banc » » n'est plus proposé (il était refusé)", not dj["creer"] and "Banc déjà dans ta liste · onglet Matériel" in dj["t"], dj)
+      r10 = await ev("['Barre', 'Vélo'].map(n => salleChercheMateriel(n).liste.filter(l => salleNomCle(l.nom) === salleNomCle(n)).map(l => [l.nom, !!l.perso]))")
+      check("relecture 10 : un nom de la liste de base (« Barre », « Vélo ») ressort comme déjà là, pas ajouté par la personne (l'app iPhone ne propose plus de le créer)", r10 == [[["Barre", False]], [["Vélo", False]]], r10)
+      await ev("S.msa = null; closeSheet(); 1")
+      # n° 6 : un objet connu créé à la main (« belt squat ») ne bloque plus l'objet connu
+      await ev("ACT.msAjout(); 1"); await wait(150); await pg.type("#msaNom", "ab coaster"); await wait(200)
+      dj = await ev("({ labs: [...document.querySelectorAll('#msaSug .mslab')].map(x => x.textContent), creer: !!document.querySelector('[data-act=msaCreer]') })")
+      check("relecture 6 : on tape « ab coaster » → seulement « On connaît déjà · Ab coaster », pas de « Créer » en double", dj == {"labs": ["On connaît déjà"], "creer": False}, dj)
+      await ev("S.msa = null; closeSheet(); 1")
+      r6 = await ev("salleMatSave({ nom: 'belt  squat', onglet: 'machines', ex: ['goblet_squat'] }, 'salle')"); l6 = await ev("(l => ({ nom: l.nom, connu: l.connu, ex: l.ex }))(salleLigne('k_belt_squat') || {})")
+      check("… « belt squat » créé à la main devient l'objet connu « Belt squat » : ses exercices sont reliés, plus ceux choisis", r6 == {"id": "k_belt_squat"} and l6.get("connu") and "goblet_squat" in l6["ex"] and set(await ev("SALLE.connus.find(c => c.id === 'k_belt_squat').ex")) <= set(l6["ex"]), (r6, l6))
+      await ev("(() => { salleMatDel('k_belt_squat'); const D = clone(salleDoc()); D.m = D.m || {}; D.m.p_vieux = { nom: 'belt squat', onglet: 'machines', ex: [], t: 1 }; Store.set('salle', D); return 1; })()")
+      r6 = await ev("(r => [r.connus.map(c => c.id), r.liste.map(l => l.id)])(salleChercheMateriel('belt squat'))")
+      check("… un « belt squat » déjà créé à la main avant cette correction : l'objet connu n'est plus proposé (il était refusé), la ligne est signalée", r6 == [[], ["p_vieux"]], r6)
+      # n° 7 : un matériel ajouté depuis « Nouvel exercice » ne vaut pas réponse à la question du lieu ; depuis Profil › Ma salle, si (choix du lot C)
+      await neuf(); await ev("S.exQ = ''; ACT.exNewOpen(); 1"); await wait(150); await ev("ACT.cxMatAdd(); 1"); await wait(150); await pg.type("#msaNom", "mollets"); await wait(200); await pg.click("[data-act=msaConnu]"); await wait(250)
+      r7 = [await ev("salleCoche('salle', 'k_mollets_assis')"), await ev("salleQuestionDue()"), await ev("exFaisable('calf_seated', 'salle')")]
+      check("relecture 7 : matériel ajouté depuis « Nouvel exercice » → coché dans le lieu du jour, et la question du lieu viendra quand même", r7 == [True, True, True], r7)
+      await ev("S.cx = null; closeSheet(); salleSet('salle', 'k_mollets_assis', false); 1"); check("… dès que la personne touche une case elle-même, elle a répondu", await ev("salleQuestionDue()") is False)
+      await neuf(); await ev("ACT.msOpen(); 1"); await wait(200); await ev("ACT.msAjout(); 1"); await wait(150); await pg.type("#msaNom", "mollets"); await wait(200); await pg.click("[data-act=msaConnu]"); await wait(250)
+      check("… ajouté depuis Profil › Ma salle : elle a déjà réglé sa salle, pas de question (inchangé)", await ev("salleQuestionDue()") is False)
+      # n° 8 : une photo qui arrive en retard ne se pose pas sur un autre matériel
+      await boot(); await ev("ACT.msOpen(); 1"); await wait(200); await ev("ACT.msAjout(); 1"); await wait(150); await pg.type("#msaNom", "Truc E"); await pg.click("[data-act=msaCreer]"); await wait(150)
+      FICHIER = "(() => { const i = document.querySelector('[data-msfile]'), dt = new DataTransfer(); dt.items.add(new File(['x'], 'a.png', { type: 'image/png' })); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()"
+      await ev("window.__go = null; window.msaPetite = () => new Promise(r => { window.__go = r; }); 1"); await ev(FICHIER)
+      await ev("ACT.msaClose(); 1"); await wait(100); await ev("ACT.msAjout(); 1"); await wait(100); await ev("window.__go('data:image/jpeg;base64,AAAA'); 1"); await wait(150)
+      check("relecture 8 : photo choisie pour un matériel, fermé avant qu'elle soit prête, un autre ouvert → elle ne se pose pas sur l'autre", await ev("!!S.msa && S.msa.img === undefined") is True)
+      await pg.type("#msaNom", "Truc G"); await pg.click("[data-act=msaCreer]"); await wait(150); await ev(FICHIER); await ev("window.__go('data:image/jpeg;base64,BBBB'); 1"); await wait(150)
+      check("… sur le matériel pour lequel on l'a choisie, elle arrive toujours", await ev("S.msa.img") == "data:image/jpeg;base64,BBBB" and await ev("!!document.querySelector('.msaphoto .msphoto')"))
+      await ev("S.msa = null; closeSheet(); 1")
+      # n° 9 : un nom avec « $ » ou une apostrophe
+      await ev("salleMatSave({ nom: \"Machine 5$' de Jo\", onglet: 'machines', ex: [] }, 'salle')"); await ev("S.exQ = ''; ACT.exNewOpen(); 1"); await wait(200)
+      r9 = [await ev("[...document.querySelectorAll('.cxmats .chip')].map(b => b.textContent)"), await ev("[...document.querySelectorAll('.sheet .xs.mut')].map(x => x.textContent).filter(t => t.startsWith('Matériel'))")]
+      check("relecture 9 : un matériel nommé « Machine 5$' de Jo » s'affiche tel quel dans « Nouvel exercice »", r9 == [["Machine 5$' de Jo"], ["Matériel · mes ajouts", "Matériel · la liste"]], r9)
+      await ev("S.cx = null; closeSheet(); 1")
+      # n° 11 : deux exercices différents du même nom gardent chacun leur étiquette
+      x = await ev("(() => { const x = allEx().find(x => !x.parent && !customEx()[x.id]); const s = saveCustomEx({ name: salleExNom(x.id), like: x.id, prim: [], eq: 'autre', note: '' }); return { id: x.id, nom: salleExNom(x.id), c: s.id }; })()")
+      mid = (await ev(f"salleMatSave({{ nom: 'Truc F', onglet: 'machines', ex: ['{x['id']}', '{x['c']}'] }}, 'salle')"))["id"]
+      await ev("ACT.msOpen(); 1"); await wait(200); await pg.click("[data-act=msTab][data-v=machines]"); await wait(150); await pg.click(f"[data-act=msEdit][data-v='{mid}']"); await wait(200)
+      ch = await ev("[...document.querySelectorAll('.msachips .chip')].map(b => b.textContent.replace('✕', '').trim())"); await pg.click(f"[data-act=msaExDel][data-v='{x['c']}']"); await wait(150); reste = await ev("S.msa.ex")
+      check("relecture 11 : un exercice créé avec le nom d'un exercice de l'app → deux étiquettes (la sienne dit « créé par toi »), et retirer l'une garde l'autre", ch == [x["nom"], x["nom"] + " (créé par toi)"] and reste == [x["id"]], (ch, reste))
+      r11 = await ev("SALLE.connus.map(c => [c.ex.length, salleExNoms(c.ex).length]).filter(a => a[1] < a[0]).length")
+      check("… les variantes d'une même fiche font toujours une seule étiquette", r11 > 0, r11)
+      await ev("S.msa = null; closeSheet(); 1")
 
       # ---------- gardé hors ligne, prêt pour la synchro ----------
       await boot(); await ev("salleSet('salle', 'm_hack', false); setLieuHabituel('dehors')"); await wait(200)

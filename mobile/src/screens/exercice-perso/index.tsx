@@ -81,10 +81,13 @@ export function CustomExercise({ id, q, add }: { id?: string; q?: string; add?: 
       const f = await call<SalleMatFound>('matCherche', nom).catch(() => null);
       const deja = f?.deja.find(d => d.perso);
       if (deja) { setMatSel(a => [...a.filter(x => x !== deja.id), deja.id]); return; }      // déjà dans ses ajouts : on le choisit
+      // ce nom est déjà une ligne de la liste de l'app (« Barre », « Vélo ») : rien à créer — « Créer « Barre » » était proposé et échouait toujours
+      const base = f?.deja.find(d => !d.perso);
+      if (base && !f?.connus.length) { Alert.alert(`« ${base.nom} » est déjà dans la liste`, 'Choisis-le dans « Matériel », juste en dessous.'); return; }
       if (!f?.connus.length) { matCreate(nom); return; }
-      const opts = [...f.connus.map(c => `${c.nom} · ${c.n} exercice${c.n > 1 ? 's' : ''}`), `Créer « ${nom} »`, 'Annuler'];
-      ActionSheetIOS.showActionSheetWithOptions({ title: 'On connaît déjà', message: 'Ses exercices seront reliés tout seuls.', options: opts, cancelButtonIndex: opts.length - 1 },
-        i => { if (i < f.connus.length) matCreate(nom, f.connus[i].id); else if (i === f.connus.length) matCreate(nom); });
+      const opts = [...f.connus.map(c => `${c.nom} · ${c.n} exercice${c.n > 1 ? 's' : ''}`), ...(base ? [] : [`Créer « ${nom} »`]), 'Annuler'];
+      ActionSheetIOS.showActionSheetWithOptions({ title: 'On connaît déjà', message: base ? `« ${base.nom} » est déjà dans la liste (« Matériel », juste en dessous). Sinon, ses exercices seront reliés tout seuls.` : 'Ses exercices seront reliés tout seuls.', options: opts, cancelButtonIndex: opts.length - 1 },
+        i => { if (i < f.connus.length) matCreate(nom, f.connus[i].id); else if (i === f.connus.length && !base) matCreate(nom); });
     } },
   ], 'plain-text');
 

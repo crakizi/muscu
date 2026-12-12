@@ -533,13 +533,13 @@ export const INJECT = `(function(){
       exForm: function(id){ return customExForm(id); },
       // « Ma salle », § 18 (11/12) : le matériel ajouté par la personne, pour « Nouvel exercice » (« Matériel · mes ajouts », avant la liste).
       // mats : ses ajouts et ceux déjà reliés à cet exercice ; matCherche : ce que l'app connaît déjà sous ce nom ; matAjout : créer
-      // (coché dans le lieu du jour, décoché ailleurs) ; matLier : relier l'exercice enregistré. App web publiée plus ancienne : rien (null).
+      // (coché dans le lieu du jour, décoché ailleurs ; « true » : cette case posée toute seule ne vaut pas réponse à la question du lieu) ; matLier : relier l'exercice enregistré. App web publiée plus ancienne : rien (null).
       mats: function(exId){ if (typeof sallePerso !== 'function') return null;
         return { items: sallePerso().map(function(l){ return { id: l.id, nom: l.nom }; }), sel: exId ? (salleLiens()[exId] || []) : [] }; },
       matCherche: function(q){ if (typeof salleChercheMateriel !== 'function') return null; var r = salleChercheMateriel(q);
         return { connus: r.connus.map(function(c){ return { id: c.id, nom: c.nom, n: c.n }; }), deja: r.liste.filter(function(l){ return salleNomCle(l.nom) === salleNomCle(q); }).map(function(l){ return { id: l.id, nom: l.nom, perso: !!l.perso }; }) }; },
       matAjout: function(d){ if (typeof salleMatSave !== 'function') return { error: "Mets l'app à jour pour ajouter un matériel." };
-        var r = salleMatSave(d && d.k ? { k: d.k } : { nom: d && d.nom, onglet: d && d.onglet, ex: [] }, lieuDuJour()); if (r.error) return r;
+        var r = salleMatSave(d && d.k ? { k: d.k } : { nom: d && d.nom, onglet: d && d.onglet, ex: [] }, lieuDuJour(), true); if (r.error) return r;
         var l = salleLigne(r.id); return { id: r.id, nom: l.nom, n: salleExNoms(l.ex).length, lieu: lieuNom(lieuDuJour(), 2) }; },
       matLier: function(exId, mats){ return typeof salleLier === 'function' ? salleLier(exId, mats || []) : false; },
       takeVar: function(i, key, keep){ return takeVar(i, key, !!keep); }
