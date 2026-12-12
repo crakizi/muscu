@@ -2,6 +2,14 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 12/12/2026 — Organisation : délégation à Gemini 4 Neon (décision de Vuthy), rien de publié dans l'app
+- **Décision** : Vuthy, « Garder A, B et D » (12/12, soir), après le rapport de l'essai comparatif A à E.
+- **En place sur le Mac** : CLI officiel Google Antigravity `agy` 1.5.30 (connexion Google de Vuthy, abonnement AI Pro, aucune facturation, aucun outil tiers) ; copie en lecture `~/gemini-contexte/` sans secrets, refaite avant chaque tâche ; appels en bac à sable et en lecture seule.
+- **Essai** (même tâche faite par Claude seul puis par Gemini + relecture, vérifiée à l'aveugle) : **A** résumé du journal : 0 erreur des deux côtés, Gemini oublie 1 publication ; **B** relecture du changement « Ma salle » : Claude 10 bugs vrais sur 10, Gemini 7 vrais et 2 faux dont 2 vrais que Claude n'avait pas vus ; **C** avis sur le web : Gemini ne rend rien en lecture seule ; **D** 15 fiches : 0 erreur grave des deux côtés ; **E** code (test « Copier hier ») : bon des deux côtés, mais presque 2 fois plus de tokens Claude avec Gemini.
+- **Gardé** : A (gros résumés), B (deuxième avis de relecture), D (travail répétitif à format fixe). **Pas gardé** : C et E.
+- **Règles** : `CLAUDE.md` (section « Délégation à Gemini »), `docs/regles.md`, fiches des sous-agents `.claude/agents/`. Seule la Coordination appelle Gemini.
+- **Reste** : les bugs réels de « Ma salle » relevés pendant l'essai B sont à transmettre à Muscu ; deux correctifs d'essai du test « Copier hier retire du frigo » attendent sur les branches locales `essai/copier-hier-claude` (`d14dca0`) et `gemini/copier-hier` (`bbe96f3`), non fusionnés ; réglage « Enable Telemetry » d'`agy` : décision de Vuthy en attente.
+
 ## 11/12/2026 (soir, 2) — Publication : colonne de lettres « A → Z » de l'app iPhone corrigée (Muscu + Coordination), version `1797008980`
 - **Accord** : Vuthy, « Publie » (11/12, soir), après le rapport et les 3 captures du simulateur.
 - **Contenu** : `coord/colonne-lettres` (`337468f` = `7e7c62e` + `123f369` + la correction de la Coordination) — détail dans l'entrée juste en dessous. Seule l'app iPhone change (`mobile/src/screens/ajout-exercice/index.tsx`) ; **le site web est identique** (seul le numéro de version bouge).

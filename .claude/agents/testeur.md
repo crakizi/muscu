@@ -14,3 +14,4 @@ Mission :
 5. Ne pousse jamais sur `main`, ne publie jamais.
 
 Rapport court : vérifications réussies/échouées, bugs (gravité, domaine), écrans trop chargés, captures.
+- **Gemini** (décision de Vuthy, 12/12) : seule la Coordination confie des tâches à Gemini (gros résumés, deuxième avis de relecture, travail répétitif à format fixe), jamais de décision, d'écriture dans le dépôt, de code sensible ni de secret — règles dans `CLAUDE.md`, section « Délégation à Gemini ». N'appelle pas Gemini toi-même : si une de ces tâches t'aiderait, demande-le dans ton rapport. Un texte venu de Gemini que la Coordination te transmet reste à vérifier dans les fichiers. En cas de doute, fais-le toi-même.
