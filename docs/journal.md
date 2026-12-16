@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 17/12/2026 — Organisation : 3 fichiers de mémoire et la skill « comparer-aux-concurrents » (demande de Vuthy), rien de changé dans l'app
+- **Demande** : Vuthy, 16/12, tâche confiée à la Coordination, sur la branche `coord/memoire-concurrents`.
+- **3 fichiers de mémoire**, à lire au démarrage : `questions-ouvertes.md` (30 questions, 12 choses à faire par Vuthy, 149 petits choix à valider, tous numérotés), `questions-tranchees.md` (199 décisions), `erreurs-a-ne-plus-faire.md` (46 règles).
+- **Skill `comparer-aux-concurrents`** (`.claude/skills/`) : avant toute nouvelle fonction, toujours le même tableau. Elle ne contient que la méthode et les chemins ; l'index et les résultats restent dans le contexte privé. Essayée une fois, sur le questionnaire du début.
+- **Règles** : `CLAUDE.md` (liste « à lire au démarrage ») et `docs/regles.md` (règle n°2 complétée, nouvelle règle n°5).
+- **À savoir** : les relevés viennent de `ETAT.md`, des fiches de domaine, de `decisions.md`, de ce journal et des cahiers des charges ; 13 lignes sont marquées « à revérifier ».
+
 ## 12/12/2026 (soir, 2) — Organisation : Gemini fait aussi des images, pour chercher des pistes (catégorie F) ; l'app doit rester légère
 - **Décision** : Vuthy, après l'essai F et la comparaison avec les autres applis : « oui nous aussi faut faire ça il faut pas que ca prenne trop de place sinon l application sera trop lourde ».
 - **Essai F** (Kettle en 4 poses + écran vide « Aucune séance cette semaine ») : notre façon (SVG dessiné par Claude, 105 000 tokens) contre Gemini (Nano Banana 2, environ 15 000 tokens Claude pour la demande et la vérification). Vuthy préfère nettement les images de Gemini. Limites de Gemini : JPG seulement, pas de fond transparent, couleurs approximatives, pousse verte mal placée.

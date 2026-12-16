@@ -1,0 +1,234 @@
+# Questions ouvertes — tout ce qui attend Vuthy
+
+_Relevé du 17/12/2026 : **30 questions**, **12 choses à faire par Vuthy**, **149 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+
+**Mode d'emploi**
+- Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
+- Avant de poser une question, regarder si elle est déjà ici ou dans `questions-tranchees.md`. Une seule question à la fois, concrète, en français simple.
+- Dès que Vuthy décide : retirer la ligne d'ici et l'ajouter dans `questions-tranchees.md`, datée (c'est un déplacement, rien n'est perdu).
+- Une ligne « à revérifier » : regarder d'abord le code et le journal avant de déranger Vuthy.
+
+## 1. Questions à poser
+
+| N° | Date | Domaine | Question | Source |
+|---|---|---|---|---|
+| Q1 | 17/12 | Accueil | Questionnaire du début : créer le compte à la fin, avec « Plus tard » (conseillé), ou au tout début ? Aujourd'hui : pas de questionnaire | `feuille-de-route.md` |
+| Q2 | 17/12 | Accueil | Questionnaire du début : est-ce Kettle qui pose les questions, ou des écrans sans mascotte ? | `feuille-de-route.md` |
+| Q3 | 17/12 | Accueil | Questionnaire du début : une personne qui a déjà des données dans l'app le voit une fois, ou jamais (conseillé : jamais) ? | `feuille-de-route.md` |
+| Q4 | 22/11 | Nutrition | Garder le raccourci « Recette avec mon frigo » dans le Journal ? Aujourd'hui : retiré | `ETAT.md`, `decisions.md` |
+| Q5 | date inconnue | Nutrition | « Mes besoins » doit revenir dans Nutrition (accord du 22/11) : que veux-tu savoir quand tu l'ouvres, pour choisir où le ranger ? Aujourd'hui : replié dans Cuisine › Plan | `ETAT.md`, `nutrition.md` |
+| Q6 | 12/12 | Cuisine | Test automatique « Copier hier » qui échoue : prendre la correction conseillée (`bbe96f3`) ? Aujourd'hui : deux corrections prêtes, aucune fusionnée | `journal.md` |
+| Q7 | 22/11 | Cuisine | Alléger le Frigo (65 boutons) : un toucher sur un aliment ouvre ses actions et le frigo 3D passe derrière une icône, d'accord ? Aujourd'hui : pas fait *(à revérifier : peut-être déjà réglé)* | `ETAT.md`, `feuille-de-route.md` |
+| Q8 | 12/12 | Muscu | Publier les 10 corrections de « Ma salle — ajouter son matériel » ? Prêtes, pas en ligne | `ETAT.md`, `muscu.md` |
+| Q9 | 12/12 | Muscu | Matériel ajouté qui peut être écrasé entre deux appareils : ranger chaque matériel à part (conseillé) ou fusionner à la réception ? Aujourd'hui : pas corrigé | `ETAT.md`, `muscu.md` |
+| Q10 | 11/12 | Muscu | Saut immédiat vers une lettre lointaine de la liste d'exercices : accepter des lignes de hauteur fixe ? Aujourd'hui : 1 à 3 secondes d'attente | `muscu.md`, `journal.md` |
+| Q11 | 11/12 | Muscu | Filtrer aussi les « Alternatives » d'une fiche d'exercice selon le lieu ? Aujourd'hui : pas filtrées | `muscu.md` |
+| Q12 | 10/12 | Muscu | Remplacer : écrire « variante de … » sous les noms courts (« Haltères », « Unilatéral ») et retirer les doublons ? Aujourd'hui : nom court seul, doublons possibles | `muscu.md`, `ETAT.md` |
+| Q13 | 09/12 | Muscu | Remplacer plus tard les 768 exercices de la base libre par notre catalogue, en gardant leurs photos ? Aujourd'hui : les deux ensemble | `muscu.md` |
+| Q14 | 09/12 | Muscu | Popularité des exercices calculée sur 11 applis : passer à 18, ce qui reclasse tout ? Aujourd'hui : 11 | `muscu.md` |
+| Q15 | 29/11 | Muscu | Séance iPhone : quelles fonctions du web refaire (échauffement en une case, notes et date, carte de décharge, générateur, salle 3D, musique) ? Aujourd'hui : seulement sur le web *(à revérifier : peut-être déjà réglé)* | `ETAT.md` |
+| Q16 | 20/11 | Muscu | Valider une série toute seule dès que la charge et les reps sont remplies ? *(à revérifier : peut-être déjà réglé)* | `feuille-de-route.md` |
+| Q17 | date inconnue | Muscu | Peux-tu décrire ton échauffement jambes, pour l'ajouter ? | `feuille-de-route.md`, `amis.md` |
+| Q18 | date inconnue | Muscu | Quel est le nom exact de l'exercice de rotation à 90° ? | `feuille-de-route.md`, `amis.md` |
+| Q19 | 12/12 | Programmes | Pilates et séances du même genre (idée du 12/12) : les ajouter au catalogue, et quand ? | `mes-idees.md` |
+| Q20 | 22/11 | Programmes | Quels programmes hors musculation faire en premier : cardio zone 2, HIIT, camp, abdos ? (idée élargie depuis à tous les types, liste pas encore choisie) | `ETAT.md`, `programmes.md` |
+| Q21 | 22/11 | Programmes | Ajouter un programme de course « de 0 à 5 km » ? Conseil : seulement si c'est utile | `ETAT.md`, `programmes.md` |
+| Q22 | 22/11 | Programmes | Veux-tu voir une maquette du minuteur des programmes avant le code ? | `ETAT.md`, `programmes.md` |
+| Q23 | 03/12 | Amis | Bouton 👏 sur le record d'un ami : un seul par ami et par record, visible par vous deux seulement, d'accord ? Aujourd'hui : pas créé *(à revérifier : peut-être déjà réglé)* | `ETAT.md`, `amis.md` |
+| Q24 | 12/12 | Design | Quelle image de Kettle (la mascotte) choisis-tu parmi les pistes montrées ? Aujourd'hui : aucune choisie | `journal.md` |
+| Q25 | 12/12 | Design | App iPhone, écran par écran : « fiche qu'on baisse » ou « page avec flèche retour » ? Conseil : page pour consulter (fiche exercice, réglages, Ma salle, séance passée), fiche pour une tâche courte (ajouter, remplacer, terminer) | `mes-idees.md` |
+| Q26 | 26/11 | Design | Quelle couleur de marque pour le logo, l'icône et la barre d'état ? Aujourd'hui : le bleu du logo | `design-system.md` |
+| Q27 | 26/11 | Design | Proposer un jour un réglage « Apparence » (palette, intensité des couleurs) ? Aujourd'hui : caché | `design-system.md` |
+| Q28 | 12/12 | Coordination | Réglage « Enable Telemetry » (envoi de statistiques d'usage) de l'outil Gemini : le laisser ou le couper ? | `journal.md` |
+| Q29 | 11/12 | Coordination | Vrai coach IA (conseils et suivi personnalisés) : lancer la recherche complète maintenant, ou plus tard ? Aujourd'hui : première réponse donnée, rien de conçu | `mes-idees.md` |
+| Q30 | 22/11 | Coordination | Vieux tests automatiques cassés : les supprimer ou les mettre à jour ? Aujourd'hui : laissés tels quels | `ETAT.md`, `tests.md` |
+
+## 2. À faire par Vuthy (guidé pas à pas)
+
+| N° | Date | Domaine | Action | Source |
+|---|---|---|---|---|
+| A1 | 27/11 | Nutrition | Essayer sur ton iPhone le vrai scanner de code-barres et la recherche d'aliments en ligne | `ETAT.md`, `nutrition.md` |
+| A2 | 21/11 | Cuisine | Coller la clé des photos de plats dans Profil → Photos des plats, puis vérifier une première vraie photo | `ETAT.md`, `amis.md` |
+| A3 | 11/12 | Muscu | Fermer puis rouvrir l'app (iPhone et Mac) pour avoir la nouvelle version *(à revérifier : peut-être déjà réglé)* | `ETAT.md` |
+| A4 | 09/12 | Muscu | Essayer sur ton iPhone le menu de tri ⇅ et la colonne de lettres | `muscu.md` |
+| A5 | 06/12 | Muscu | Essayer la nouvelle séance et sa pastille sur ton vrai iPhone (il faut d'abord une nouvelle version de développement) | `ETAT.md`, `muscu.md` |
+| A6 | 06/12 | Muscu | Relire les textes de conseils des 17 exercices de la fiche iPhone | `muscu.md`, `ETAT.md` |
+| A7 | 30/11 | Muscu | Essayer sur l'iPhone le choix d'une photo ou d'une vidéo pour un exercice perso | `journal.md` |
+| A8 | 29/11 | Muscu | Essayer sur l'iPhone le son et la vibration de fin de repos | `journal.md` |
+| A9 | 22/11 | Amis | Créer les tables Amis dans Supabase (partie AMIS de dev/schema.sql), guidé pas à pas | `ETAT.md`, `amis.md` |
+| A10 | 22/11 | Amis | Activer les inscriptions dans Supabase, guidé pas à pas | `ETAT.md`, `amis.md` |
+| A11 | 22/11 | Amis | Après l'activation : faire un test réel d'Amis, puis dire si on publie | `ETAT.md`, `amis.md` |
+| A12 | date inconnue | Coordination | Plus tard : créer l'application développeur Spotify pour brancher la musique | `feuille-de-route.md` |
+
+## 3. Petits choix faits par Claude, à valider
+
+_Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à montrer par groupe quand on retravaille l'écran, pas un par un._
+
+### Accueil (19)
+
+| N° | Date | Choix | Source |
+|---|---|---|---|
+| V1 | 05/12 | « Mon app sert à » : « Jours notés » compte un jour dès qu'il y a au moins un repas | `accueil.md` |
+| V2 | 05/12 | « Mon app sert à » : « Kcal moy. » ne prend que les jours d'au moins 800 kcal, jusqu'à aujourd'hui | `accueil.md` |
+| V3 | 05/12 | « Mon app sert à » : la case Séries porte « cette semaine » dessous | `accueil.md` |
+| V4 | 05/12 | « Mon app sert à » : l'écran « Voir plus » des Stats du jour reste le même dans les 3 modes (ligne Séance gardée en mode Nutrition) | `accueil.md` |
+| V5 | 05/12 | « Mon app sert à » : la colonne « AUJ. » de la semaine garde sa couleur en mode Nutrition | `accueil.md` |
+| V6 | 05/12 | Stats du jour : calories de la séance prises du calcul de fin de séance | `accueil.md`, `journal.md` |
+| V7 | 05/12 | Stats du jour : un sport noté à la main s'ajoute aux calories brûlées quand il n'y a pas de montre | `accueil.md`, `journal.md` |
+| V8 | 05/12 | Stats du jour : barres Semaine = 6 semaines et Mois = 6 mois, calories en moyenne des 7 / 30 derniers jours finis | `accueil.md`, `journal.md` |
+| V9 | 05/12 | Stats du jour : carte placée avant « à finir vite » *(à revérifier : peut-être déjà réglé)* | `accueil.md`, `journal.md` |
+| V10 | 05/12 | Records de la semaine : un exercice sans photo montre la 1re lettre de son nom dans un carré rose | `ETAT.md`, `accueil.md` |
+| V11 | 05/12 | La pastille grise d'un jour raté est pâle (teinte de la maquette) | `ETAT.md`, `accueil.md` |
+| V12 | 04/12 | Semaine de l'Accueil : le cardio a la même couleur de pastille que le sport | `accueil.md` |
+| V13 | 04/12 | Séance prévue un jour donné : semaine type du Profil, sinon devinée d'après tes habitudes | `accueil.md` |
+| V14 | 04/12 | Ligne « séance pas faite » : seulement le jour raté le plus récent des 6 derniers jours, et pas en mode jours fixes | `accueil.md` |
+| V15 | 04/12 | Accueil : « Annuler » reste visible 5 secondes | `accueil.md` |
+| V16 | 04/12 | « Ta semaine » : l'écart de poids est écrit en gris | `accueil.md` |
+| V17 | 04/12 | Accueil : pas de série de régularité (jours ou semaines d'affilée) *(à revérifier : peut-être déjà réglé)* | `accueil.md` |
+| V18 | 04/12 | Aucun jour marqué raté avant ta toute première séance | `accueil.md` |
+| V19 | 04/12 | « Ta semaine » toujours affichée, même quand tout est à 0 | `accueil.md` |
+
+### Nutrition (3)
+
+| N° | Date | Choix | Source |
+|---|---|---|---|
+| V20 | 04/12 | Sport ou cardio prévu mais pas fait : rien ne change (la règle « pas fait = repos » ne vise que la muscu) | `ETAT.md` |
+| V21 | 05/12 | Proposition de niveau d'activité d'après les pas : un jour à plus de 50 000 pas est ignoré (faute de frappe probable) | `ETAT.md` |
+| V22 | 05/12 | Proposition de niveau d'après les pas : un jour lu par Santé avant 20 h, ou sans heure de lecture, est ignoré | `ETAT.md` |
+
+### Muscu (122)
+
+| N° | Date | Choix | Source |
+|---|---|---|---|
+| V23 | 01/12 | Séries pas cochées à la fin : « Les garder pour la prochaine fois » proposé par défaut *(à revérifier : peut-être déjà réglé)* | `ETAT.md`, `journal.md` |
+| V24 | 03/12 | Records : ordre d'affichage choisi quand une seule série bat plusieurs records | `ETAT.md` |
+| V25 | 03/12 | Records : « 1 rep (vrai 1RM) » seulement pour les exercices poids × reps | `ETAT.md` |
+| V26 | 03/12 | Records : un exercice assisté fait sans assistance est noté « sans aide » | `ETAT.md` |
+| V27 | 03/12 | Records : record de durée ou de distance seulement s'il y avait déjà une durée ou une distance avant | `ETAT.md` |
+| V28 | 03/12 | Records : exercice assisté : « reps max » compte même avec plus d'aide | `ETAT.md` |
+| V29 | 03/12 | Records : bascule « 1RM estimé » seulement pour poids × reps (exercice lesté classé à la charge max) | `ETAT.md` |
+| V30 | 03/12 | Records : les exercices assistés sont retirés du classement | `ETAT.md` |
+| V31 | 03/12 | Records : un exercice noté à 0 kg affiche les reps (« 12 reps ») | `ETAT.md` |
+| V32 | 03/12 | Records : l'ancienne liste repliée écrit « 1RM estimé ≈ » | `ETAT.md` |
+| V33 | 03/12 | Records : un nom d'exercice long passe sur 2 lignes | `ETAT.md` |
+| V34 | 03/12 | Historique d'un exercice : période 3 mois par défaut (« Tout » s'il n'y a pas 2 séances en 3 mois) | `ETAT.md` |
+| V35 | 03/12 | Historique d'un exercice : 1 mois = 30 jours, 3 mois = 91 jours, 1 an = 365 jours | `ETAT.md` |
+| V36 | 03/12 | Historique d'un exercice : gros chiffre = dernière séance de la période, évolution = dernière moins première séance | `ETAT.md` |
+| V37 | 03/12 | Historique d'un exercice : records et tableau des reps de tous les temps (la période ne change que la courbe) | `ETAT.md` |
+| V38 | 03/12 | Historique d'un exercice : lignes à 0 kg cachées | `ETAT.md` |
+| V39 | 03/12 | Historique d'un exercice : tableau des reps aussi pour le lesté (« +20 kg »), pas pour l'assisté | `ETAT.md` |
+| V40 | 03/12 | Historique d'un exercice : « Toutes les séances › » se déplie sur place | `ETAT.md` |
+| V41 | 03/12 | Historique d'un exercice : « (vrai 1RM) » seulement pour une vraie série d'une rep en poids × reps | `ETAT.md` |
+| V42 | 03/12 | Historique d'un exercice : « nouveau » seulement s'il y avait déjà une charge pour ce nombre de reps | `ETAT.md` |
+| V43 | 03/12 | Historique d'un exercice : l'évolution passe sous le chiffre quand la place manque | `ETAT.md` |
+| V44 | 03/12 | Écran « Cette semaine » : 15 grands groupes de muscles (seuls Dos et Épaules sont réunis) | `ETAT.md` |
+| V45 | 03/12 | Écran « Cette semaine » : une série compte 1 ou ½ par grand groupe, jamais 1,5 | `ETAT.md` |
+| V46 | 03/12 | Écran « Cette semaine » : détail partagé à parts égales entre les parties travaillées au même niveau | `ETAT.md` |
+| V47 | 03/12 | Écran « Cette semaine » : les parties à 0 série sont écrites | `ETAT.md` |
+| V48 | 03/12 | Écran « Cette semaine » : sur le corps, chaque partie travaillée prend la couleur de son grand groupe | `ETAT.md` |
+| V49 | 03/12 | Écran « Cette semaine » : barre graduée de 0 à 22 séries | `ETAT.md` |
+| V50 | 03/12 | Écran « Cette semaine » : barre foncée dès 10 séries, pas de rouge au-dessus de 20 | `ETAT.md` |
+| V51 | 03/12 | Écran « Cette semaine » : à égalité, les muscles restent dans l'ordre habituel | `ETAT.md` |
+| V52 | 03/12 | Écran « Cette semaine » : légende et sous-titre gardés | `ETAT.md` |
+| V53 | 03/12 | Progrès : un seul record par exercice dans « Records récents » | `ETAT.md`, `muscu.md` |
+| V54 | 03/12 | Progrès : séries comptées comme dans la fiche d'une séance | `ETAT.md`, `muscu.md` |
+| V55 | 03/12 | Progrès › Mes exercices : meilleur de tous les temps et courbe des 12 dernières séances | `ETAT.md`, `muscu.md` |
+| V56 | 03/12 | Progrès : la séance en cours n'est pas comptée | `ETAT.md`, `muscu.md` |
+| V57 | 03/12 | Corps 3D : « un peu travaillé » en gris-bleu, assez proche de « rien » une fois éclairé | `ETAT.md`, `journal.md` |
+| V58 | 05/12 | Bilan de la semaine : « Dernier bilan : il y a … » gardé dans la bulle ⓘ *(à revérifier : peut-être déjà réglé)* | `muscu.md` |
+| V59 | 06/12 | Séance iPhone : paliers des « très gros records » (développé couché 100 / 140 kg, squat 140 / 180 / 200, soulevé de terre 180 / 200 / 250) *(à revérifier : peut-être déjà réglé)* | `muscu.md`, `ETAT.md` |
+| V60 | 06/12 | Séance iPhone : 🥈 « meilleur de l'année » = les 12 derniers mois | `muscu.md`, `ETAT.md` |
+| V61 | 06/12 | Séance iPhone : son et vibration du record allumés par défaut | `muscu.md`, `ETAT.md` |
+| V62 | 06/12 | Séance iPhone : « Annuler » visible 5 secondes ; « Retirer » une série validée enlève aussi la ligne | `muscu.md`, `ETAT.md` |
+| V63 | 06/12 | Séance iPhone : les séries pas faites sont aussi demandées en passant à l'exercice suivant *(à revérifier : peut-être déjà réglé)* | `muscu.md`, `ETAT.md` |
+| V64 | 06/12 | Séance iPhone : fiche : « Erreurs fréquentes » reprises seulement pour une liste fermée de variantes | `muscu.md`, `ETAT.md` |
+| V65 | 06/12 | Séance iPhone : fiche ouverte hors séance : le bloc s'appelle « Réglages » (variante, repos, reps visées) | `muscu.md`, `ETAT.md` |
+| V66 | 06/12 | Séance iPhone : Classement : phrase spéciale pour la poulie et les exercices sans charge, sans bouton « Ajouter des amis » | `muscu.md`, `ETAT.md` |
+| V67 | 06/12 | Séance iPhone : exercice perso : jusqu'à 4 actions en bas (plus que la règle des 2-3) | `muscu.md`, `ETAT.md` |
+| V68 | 06/12 | Séance iPhone : libellés des 4 onglets de la fiche en grand texte ou sur petit écran | `muscu.md`, `ETAT.md` |
+| V69 | 09/12 | Ajouter un exercice : pendant un filtre, les étiquettes remplacent les onglets | `muscu.md` |
+| V70 | 09/12 | Ajouter un exercice : exercices sans fiche : les sauts sont classés en HIIT et le lieu est déduit du matériel | `muscu.md` |
+| V71 | 09/12 | Ajouter un exercice : sur iPhone, la feuille Filtres ressemble à la feuille « Quel muscle ? », pas à une feuille du système | `muscu.md` |
+| V72 | 09/12 | Tri A → Z : choisir un tri dans le menu ouvre directement le 3e onglet | `muscu.md` |
+| V73 | 09/12 | Tri A → Z : avec un muscle ou un filtre, la liste suit aussi l'ordre A → Z avec les lettres | `muscu.md` |
+| V74 | 09/12 | Fiche › Instructions (web) : les blocs dépliés se referment quand la séance change | `muscu.md` |
+| V75 | 09/12 | Fiche › Instructions : le 4e nom de « Aussi appelé » est souvent en anglais | `muscu.md` |
+| V76 | 09/12 | Catalogue : doublons probables et muscles ou matériel discutables signalés à la relecture, laissés tels quels | `muscu.md` |
+| V77 | 10/12 | Remplacer : « Tout afficher » reste choisi tant que l'app est ouverte, puis s'oublie | `muscu.md`, `ETAT.md` |
+| V78 | 10/12 | Remplacer : au plus 8 exercices de plus avec « Tout afficher » | `muscu.md` |
+| V79 | 10/12 | Remplacer : si ta salle remplit déjà l'écran, les exercices en plus sont plus bas, il faut faire défiler | `muscu.md` |
+| V80 | 09/12 | Remplacer (iPhone) : boutons Matériel et Muscle bleus dans l'app de test | `muscu.md`, `ETAT.md` |
+| V81 | 11/12 | Ma salle, matériel nécessaire : un exercice à la barre ne demande pas les disques | `muscu.md` |
+| V82 | 11/12 | Ma salle, matériel nécessaire : « un banc » = banc réglable, ou rack + banc | `muscu.md` |
+| V83 | 11/12 | Ma salle, matériel nécessaire : « une poulie » = poulie double ou multi-poste | `muscu.md` |
+| V84 | 11/12 | Ma salle, matériel nécessaire : tirages vertical et horizontal = leur machine, la machine à bras séparés ou le multi-poste | `muscu.md` |
+| V85 | 11/12 | Ma salle, matériel nécessaire : tous les leg curl sont rattachés à « Leg curl assis » | `muscu.md` |
+| V86 | 11/12 | Ma salle, matériel nécessaire : un banc qui sert seulement d'appui n'est pas demandé ; fentes et mollets debout au poids du corps : rien | `muscu.md` |
+| V87 | 11/12 | Ma salle, matériel nécessaire : le lest n'est jamais demandé | `muscu.md` |
+| V88 | 11/12 | Ma salle, matériel nécessaire : le cardio sur appareil suit la case de l'appareil ; les sports sont toujours faisables | `muscu.md` |
+| V89 | 11/12 | Ma salle, matériel nécessaire : le générateur prend d'abord nos exercices et ne complète avec le catalogue que si le lieu en retire | `muscu.md` |
+| V90 | 11/12 | Ma salle : trois lieux fixes (salle, maison, dehors), pas de salle avec un nom | `2026-12-11-ma-salle-design.md`, `ETAT.md` |
+| V91 | 11/12 | Ma salle : cochés au départ : haltères, élastiques et banc à la maison ; barres de traction et de dips dehors | `2026-12-11-ma-salle-design.md`, `ETAT.md` |
+| V92 | 11/12 | Ma salle : les 4 lignes de matériel rares sont décochées partout au départ | `2026-12-11-ma-salle-design.md`, `ETAT.md` |
+| V93 | 11/12 | Ma salle : en attendant le questionnaire, la question s'ouvre une seule fois au premier besoin, avec « Passer » | `2026-12-11-ma-salle-design.md`, `ETAT.md` |
+| V94 | 11/12 | Ma salle : dans le Profil, le lieu est une pastille avec un menu et les familles sont en onglets | `2026-12-11-ma-salle-design.md`, `ETAT.md` |
+| V95 | 11/12 | Ma salle : le lieu ne filtre jamais la recherche ; cardio et sports jamais signalés | `2026-12-11-ma-salle-design.md`, `ETAT.md` |
+| V96 | 11/12 | Ma salle : un exercice infaisable dans le lieu du jour est signalé, jamais remplacé tout seul | `2026-12-11-ma-salle-design.md`, `ETAT.md` |
+| V97 | 11/12 | Ma salle : les besoins « l'un ou l'autre » (poulies, bancs) sont décidés par Claude | `2026-12-11-ma-salle-design.md`, `ETAT.md` |
+| V98 | 11/12 | Ma salle : les images sont des rendus fixes de nos modèles 3D | `2026-12-11-ma-salle-design.md`, `ETAT.md` |
+| V99 | 11/12 | Ma salle : noms des lignes de matériel : ceux de la liste du cahier (§ 5) | `2026-12-11-ma-salle-design.md`, `ETAT.md` |
+| V100 | 11/12 | Ma salle : « Pas cette machine ici ? » propose le besoin le plus précis, et n'apparaît pas s'il n'y en a aucun | `2026-12-11-ma-salle-design.md`, `ETAT.md` |
+| V101 | 11/12 | Ma salle : une case décochée l'emporte sur « déjà fait », jusqu'à ce que tu refasses l'exercice dans ce lieu | `2026-12-11-ma-salle-design.md`, `ETAT.md` |
+| V102 | 11/12 | Ma salle : les anciennes séances comptent pour le lieu habituel | `2026-12-11-ma-salle-design.md`, `ETAT.md` |
+| V103 | 11/12 | Ma salle, ajouter son matériel : un matériel ajouté est coché dans le lieu affiché et décoché ailleurs | `2026-12-11-ma-salle-design.md`, `muscu.md` |
+| V104 | 11/12 | Ma salle, ajouter son matériel : catégorie « Ajoutés par toi » en haut de l'onglet | `2026-12-11-ma-salle-design.md`, `muscu.md` |
+| V105 | 11/12 | Ma salle, ajouter son matériel : un matériel ajouté peut n'être relié à aucun exercice | `2026-12-11-ma-salle-design.md`, `muscu.md` |
+| V106 | 11/12 | Ma salle, liste du matériel : images incluses dans l'app (+0,2 Mo) pour marcher hors ligne | `muscu.md` |
+| V107 | 11/12 | Ma salle, liste du matériel : en mode sombre, la pastille derrière l'image reste claire | `muscu.md` |
+| V108 | 11/12 | Ma salle, liste du matériel : « 46 sur 46 » compte les lignes courantes ; une ligne rare cochée ajoute 1 des deux côtés | `muscu.md` |
+| V109 | 11/12 | Ma salle, liste du matériel : le sous-titre dit « 44 cochés sur 46 » dès qu'on décoche quelque chose | `muscu.md` |
+| V110 | 11/12 | Ma salle, liste du matériel : changer de lieu habituel dans le Profil affiche aussi ce lieu | `muscu.md` |
+| V111 | 11/12 | Ma salle, question du lieu : pas posée à quelqu'un qui a déjà réglé Profil › Ma salle | `muscu.md` |
+| V112 | 11/12 | Ma salle, question du lieu : toucher à côté de la feuille = « Passer » | `muscu.md` |
+| V113 | 11/12 | Ma salle, question du lieu : une séance en cours prend le lieu choisi | `muscu.md` |
+| V114 | 11/12 | Ma salle, question du lieu : sur iPhone, c'est la feuille du web qui s'ouvre (fenêtre vide un instant) | `muscu.md` |
+| V115 | 11/12 | Ma salle, lieu du jour : sur iPhone, feuille standard du système, sans images ni nombre de matériels | `muscu.md` |
+| V116 | 11/12 | Ma salle, lieu du jour : la ligne « pas faisable » est grise, pas ambre (l'ambre reste pour les douleurs) | `muscu.md` |
+| V117 | 11/12 | Ma salle, lieu du jour : en salle, la ligne dit « Pas dans ta salle · Remplacer › » | `muscu.md` |
+| V118 | 11/12 | Ma salle, lieu du jour : la pastille du lieu n'apparaît que sur une séance en cours | `muscu.md` |
+| V119 | 11/12 | Ma salle, « Pas cette machine ici ? » : « Annuler » reste affiché jusqu'à la fermeture de la fenêtre | `muscu.md` |
+| V120 | 11/12 | Ma salle, « Pas cette machine ici ? » : la ligne se cache pendant le bandeau « douleur ajoutée » | `muscu.md` |
+| V121 | 11/12 | Ma salle, « Pas cette machine ici ? » : si tu décoches sans rien prendre, la carte le signale, rien n'est remplacé tout seul | `muscu.md` |
+| V122 | 11/12 | Ma salle, ajouter son matériel : règle stricte pour un matériel créé à la main : ses exercices ne sont faisables que là où il est coché | `muscu.md` |
+| V123 | 11/12 | Ma salle, ajouter son matériel : image neutre quand il n'y a pas de photo | `muscu.md` |
+| V124 | 11/12 | Ma salle, ajouter son matériel : deux matériels ne peuvent pas avoir le même nom | `muscu.md` |
+| V125 | 11/12 | Ma salle, ajouter son matériel : feuille haute aux étapes où l'on tape | `muscu.md` |
+| V126 | 11/12 | Ma salle, ajouter son matériel : sur iPhone, « + Ajouter un matériel » depuis « Nouvel exercice » passe par une question simple du système | `muscu.md` |
+| V127 | 11/12 | Ma salle, ajouter son matériel : pastille du lieu sans emoji, et « Changer » ouvre le choix du lieu habituel | `muscu.md` |
+| V128 | 10/12 | Cahier « Écran verrouillé et notifications » : profil Discret = fin du repos seulement, sans la carte de l'écran verrouillé | `2026-12-10-seance-ecran-verrouille-notifications-sons-design.md` |
+| V129 | 10/12 | Cahier « Écran verrouillé et notifications » : à l'arrivée de la mise à jour, tout le monde est en Normal (le bandeau de record s'éteint tant qu'on ne l'allume pas) | `2026-12-10-seance-ecran-verrouille-notifications-sons-design.md` |
+| V130 | 10/12 | Cahier « Écran verrouillé et notifications » : après la relance d'une semaine, plus aucun rappel tant qu'on n'a pas refait une séance | `2026-12-10-seance-ecran-verrouille-notifications-sons-design.md` |
+| V131 | 10/12 | Cahier « Écran verrouillé et notifications » : un interrupteur changé à la main → le profil s'appelle « Personnalisé » | `2026-12-10-seance-ecran-verrouille-notifications-sons-design.md` |
+| V132 | 10/12 | Cahier « Écran verrouillé et notifications » : séance oubliée : 1 h, 2 h ou 3 h au choix, 3 h au départ | `2026-12-10-seance-ecran-verrouille-notifications-sons-design.md` |
+| V133 | 10/12 | Cahier « Écran verrouillé et notifications » : exercices à durée sur l'écran verrouillé : la durée visée et ✓, sans − / + | `2026-12-10-seance-ecran-verrouille-notifications-sons-design.md` |
+| V134 | 10/12 | Cahier « Écran verrouillé et notifications » : bips avant la fin du repos seulement quand l'app est ouverte, si c'est impossible autrement | `2026-12-10-seance-ecran-verrouille-notifications-sons-design.md` |
+| V135 | 10/12 | Cahier « Écran verrouillé et notifications » : « Un ami a fini sa séance » : éteint dans les 3 profils | `2026-12-10-seance-ecran-verrouille-notifications-sons-design.md` |
+| V136 | 10/12 | Cahier « Conseil de charge » : seule la charge suit la série du jour, pas les reps | `2026-12-10-conseil-de-charge-design.md` |
+| V137 | 10/12 | Cahier « Conseil de charge » : « Conseil de charge » coupé = les cases montrent la dernière séance | `2026-12-10-conseil-de-charge-design.md` |
+| V138 | 10/12 | Cahier « Conseil de charge » : « D'abord les reps » : 2 reps au-dessus de la fourchette sur toutes les séries avant de monter ; « gros palier » = plus de 10 % de la charge | `2026-12-10-conseil-de-charge-design.md` |
+| V139 | 10/12 | Cahier « Conseil de charge » : « Plus petit disque » reste à sa place actuelle, la page n'a qu'un lien | `2026-12-10-conseil-de-charge-design.md` |
+| V140 | 10/12 | Cahier « Conseil de charge » : les lignes d'explication n'apparaissent que dans 4 cas (forte hausse, baisse, reprise, stagnation) | `2026-12-10-conseil-de-charge-design.md` |
+| V141 | 10/12 | Cahier « Conseil de charge » : seuils de reprise après une pause : 14, 28 et 90 jours | `2026-12-10-conseil-de-charge-design.md` |
+| V142 | 10/12 | Cahier « Conseil de charge » : stagnation : « Garder » retire la ligne, qui revient après 2 séances sans progrès ; rien pendant une semaine légère | `2026-12-10-conseil-de-charge-design.md` |
+| V143 | 10/12 | Cahier « Conseil de charge » : le RIR passe à « caché » dans tous les programmes où il n'a pas été réglé à la main | `2026-12-10-conseil-de-charge-design.md` |
+| V144 | 10/12 | Cahier « Conseil de charge » : pas de hausse de charge dans la même séance pour l'instant | `2026-12-10-conseil-de-charge-design.md` |
+
+### Programmes (5)
+
+| N° | Date | Choix | Source |
+|---|---|---|---|
+| V145 | 01/12 | Catalogue de 4 programmes muscu : corps entier 3 jours, haut / bas 4 jours, pousser / tirer / jambes 6 jours, corps entier 2 jours | `ETAT.md` |
+| V146 | 01/12 | Semaine de décharge (plus légère) : moitié moins de séries, mêmes charges ; le principe est décidé, pas ces valeurs *(à revérifier : peut-être déjà réglé)* | `ETAT.md`, `journal.md` |
+| V147 | 01/12 | Reps « Progressif » : la fourchette visée bouge de +2, +1, 0 puis −1 rep sur 4 semaines *(à revérifier : peut-être déjà réglé)* | `ETAT.md`, `journal.md` |
+| V148 | 01/12 | Durée estimée d'une séance : séries × (repos + 40 s) + 1 min par exercice + 5 min | `ETAT.md`, `journal.md` |
+| V149 | 01/12 | Écran Explorer sans rangée « populaires » | `ETAT.md`, `journal.md` |

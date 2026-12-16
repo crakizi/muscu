@@ -10,6 +10,8 @@
 ## Règle n°2 : s'inspirer des meilleures apps, à notre sauce
 Avant de proposer ou de coder une fonction, regarder ce que font les meilleures apps (analyses dans le contexte privé `.private/analyses/`, voir `CLAUDE.local.md`). Dans chaque proposition : de quelle app vient l'idée, et ce qu'on améliore (plus simple, mieux relié sport ↔ nutrition).
 
+**Obligatoire : avant toute nouvelle fonction, ou avant d'en modifier une, lancer la skill `comparer-aux-concurrents`** (`.claude/skills/comparer-aux-concurrents/`). Elle donne toujours le même tableau : qui le fait et comment, ce que disent les avis, ce que personne ne fait bien, notre version. Pas de maquette ni de code avant. Le résultat reste dans `.private/analyses/comparaisons/` ; aucun nom d'appli ni chiffre d'avis nouveau dans le dépôt public. Pas nécessaire pour corriger un bug sans changer ce que la personne voit.
+
 ## Règle n°3 : respect de l'utilisateur
 Pas de pop-up, pas de pub, pas de pistage, jamais de rouge culpabilisant (« dépassé » en gris neutre), pas d'« IMC surpoids ». Rien de propre à Vuthy en dur dans le code : tout est un réglage (préparation du multi-comptes). Données hors ligne préservées. Clés jamais dans le code. Le dépôt est **public** : aucune donnée personnelle de Vuthy ni stratégie privée dans les fichiers commités.
 
@@ -18,6 +20,14 @@ Pas de pop-up, pas de pub, pas de pistage, jamais de rouge culpabilisant (« dé
 - Avant de retirer ou remplacer une fonction : lire `.private/projet/mes-idees.md` (privé, sur le Mac, jamais commité), puis **poser des questions à Vuthy**, une à la fois, concrètes, en français simple, pour comprendre ce qu'il voulait. On décide ensemble ; rien n'est retiré « pour simplifier » sans son accord.
 - Une fonction de l'app web pas encore refaite dans l'app iPhone n'est pas « retirée » : elle est **à refaire** (liste dans `docs/ETAT.md`).
 - Concevoir une fonction : d'abord les questions (skill `superpowers:brainstorming`), ensuite le code.
+
+## Règle n°5 : la mémoire du projet (3 fichiers, à lire au démarrage)
+- `docs/questions-tranchees.md` : les décisions de Vuthy. On ne repose jamais une question qui y est.
+- `docs/questions-ouvertes.md` : ce qui attend sa réponse, une ligne par question, avec un numéro.
+- `docs/erreurs-a-ne-plus-faire.md` : une règle par erreur déjà faite.
+- **Après chaque décision de Vuthy** : déplacer la question d'ouvertes vers tranchées, avec la date (ou ajouter la décision si elle n'était pas dans les ouvertes).
+- **Après chaque erreur** (vue par Vuthy, un test ou une relecture) : ajouter une ligne dans `erreurs-a-ne-plus-faire.md`.
+- Ces fichiers sont publics : aucune donnée personnelle, aucun nom d'appli concurrente. Un domaine les modifie sur sa branche ; en cas de conflit, garder les lignes des deux côtés.
 
 ## Domaines et fichiers
 Chaque domaine a sa fiche dans `docs/domaines/<domaine>.md` et son sous-agent dans `.claude/agents/<domaine>.md`.

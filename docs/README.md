@@ -9,6 +9,9 @@
 | `design-system.md` | Direction visuelle (Liftin'), jetons, composants, décisions en attente | Design |
 | `vision-produit.md` | Vision, positionnement, parties de l'app | Coordination |
 | `feuille-de-route.md` | Priorités : maintenant / ensuite / plus tard | Coordination |
+| `questions-ouvertes.md` | Tout ce qui attend une réponse de Vuthy : une ligne par question, numérotée, datée, par domaine | Tous, dès qu'une question apparaît ou se règle |
+| `questions-tranchees.md` | Les décisions déjà prises, une ligne courte chacune : ne jamais les reposer | Tous, après chaque décision de Vuthy |
+| `erreurs-a-ne-plus-faire.md` | Une règle par erreur déjà faite | Tous, après chaque erreur |
 | `decisions.md` | Décisions validées par Vuthy et idées abandonnées | Tous (seulement ce que Vuthy a validé) |
 | `domaines/*.md` | Contexte complet de chaque domaine (fonctions, décisions, bugs, état, prochaines étapes, astuces) | Le domaine |
 | `fiche-nutrition-cuisine.md` | Fiche d'origine Nutrition + Cuisine (lots 1-2) | — |

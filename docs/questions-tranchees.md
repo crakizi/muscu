@@ -1,0 +1,236 @@
+# Questions tranchées — ne jamais reposer
+
+_Relevé du 17/12/2026 : **199 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+
+**Mode d'emploi**
+- Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
+- Une décision par ligne, la plus récente en bas. Le détail est dans `decisions.md`, `journal.md` et les fiches de domaine.
+- Vuthy change d'avis : ajouter la nouvelle ligne datée avec « (remplace le choix du …) » et corriger l'ancienne. La plus récente gagne.
+- « Refusé : … » = idée écartée, ne pas la reproposer.
+- Décidé ne veut pas dire codé : pour savoir ce qui est en ligne, lire `ETAT.md`.
+
+## Produit (13)
+
+- (date inconnue) — Refusé : roue de réduction, compte à rebours, écran de paiement avant d'avoir essayé, demande de note trop tôt, « IMC surpoids »
+- 17/11 — L'app marche hors ligne, se synchronise avec Supabase, et la clé IA (Gemini) est saisie par la personne dans l'app
+- 22/11 — Une app de nutrition pour sportifs et une muscu détaillée, reliées, aussi soignées l'une que l'autre ; tout-en-un mais léger
+- 22/11 — Règle n°1 : la simplicité (« pas mille boutons, mille trucs à lire »)
+- 22/11 — Règle n°2 : s'inspirer des meilleures applis « en y ajoutant notre touche »
+- 27/11 — Refaire l'app en vraie app mobile avec Expo, iPhone d'abord, avec toutes les fonctions et les mêmes données Supabase
+- 27/11 — Ne rien supprimer de l'ancien code tant que la nouvelle app mobile ne fait pas tout
+- 27/11 — App Store plus tard ; en attendant, tests avec Expo Go, le simulateur et une installation par Xcode (compte Apple gratuit)
+- 05/12 — « Mon app sert à : Nutrition · Les deux · Muscu » se règle dans le Profil et ne change que l'Accueil ; par défaut « Les deux »
+- 06/12 — L'app web et l'app iPhone gardent chacune leur séance (« finalement change pas, c'est bien comme ça »)
+- 09/12 — Les notifications de Nutrition et d'Amis seront ajoutées aux mêmes réglages quand ces parties seront faites
+- 10/12 — Tout est gratuit pour l'instant ; ce qui sera payant se décide ensemble à la toute fin, avant l'App Store (remplace la règle du 22/11)
+- 12/12 — L'app doit rester légère : pas de vidéo ni de grosse image générée, et le poids de chaque visuel est annoncé avant de l'ajouter
+
+## Organisation (10)
+
+- (date inconnue) — Refusé : une conversation par section coordonnée à la main (trop de copier-coller)
+- (date inconnue) — Refusé : des tâches planifiées par section (bloquées sans accord, « galère »)
+- 22/11 — Économiser les tokens
+- 26/11 — Tout le développement se fait dans Claude Code, un spécialiste par domaine et une coordination centrale
+- 27/11 — Ordre de la migration vers l'app iPhone validé
+- 09/12 — Avant chaque conseil, montrer ce que font les autres applis et ce que disent les avis
+- 11/12 — Quand on analyse une appli, la parcourir en entier et tout relever, pas seulement le sujet du moment
+- 12/12 — Gemini aide pour 3 choses : gros résumés, deuxième avis de relecture, travail répétitif à format fixe
+- 12/12 — Refusé : confier à Gemini la recherche sur le web et l'écriture de code
+- 12/12 — Gemini sert aussi à chercher des pistes en image
+
+## Design (16)
+
+- (date inconnue) — Refusé : le design vert (« jaime pas le rendu »)
+- (date inconnue) — Refusé : l'orange comme couleur d'accent
+- 26/11 — Design inspiré d'une appli de muscu de référence, qu'il aime beaucoup
+- 26/11 — Une palette par univers : Nutrition Deep Ocean, Cuisine Warm Earth, Progrès Slate Blue (remplace l'accent bleu unique)
+- 26/11 — Palette de la musculation : Black Cherry
+- 26/11 — Couleurs affirmées : fonds teintés, grande carte foncée par univers, boutons pastel
+- 26/11 — Écrans communs neutres, avec la couleur de chaque univers en accent
+- 26/11 — App premium, ni toute blanche ni toute noire, pour hommes et femmes, avec des contrastes lisibles
+- 27/11 — Sur grand écran, l'app s'affiche dans un téléphone simulé, avec « Ouvrir en grand »
+- 30/11 — Barre du bas : Accueil, Nutrition, Séance, Progrès, Explorer (remplace celle du 27/11 avec Cuisine et Scanner)
+- 04/12 — Les couleurs de thème ne disparaissent jamais d'un écran, même si la maquette était grise
+- 04/12 — Progrès : carte foncée sur « Records récents », et sur la 1re carte de « Cette semaine » et de « Records »
+- 05/12 — Moins de texte gris visible : les explications vont derrière un petit ⓘ
+- 05/12 — Le ⓘ ouvre une petite bulle flottante juste au-dessus de lui (remplace le texte dans la carte et la case encadrée)
+- 12/12 — Visuels : pistes en image par Gemini, Vuthy choisit, redessin en vectoriel, puis animation Rive ou Lottie
+- 12/12 — Pour la mascotte Kettle, Vuthy préfère les images de Gemini au dessin vectoriel de Claude
+
+## Accueil (10)
+
+- 26/11 — L'Accueil est le premier onglet
+- 27/11 — Coach et Profil sont des icônes en haut de l'Accueil
+- 30/11 — Les calories en grand sur l'Accueil, avec le bouton scanner dans leur carte (remplace les 4 tuiles du 26/11)
+- 30/11 — « Aliments à finir vite » s'affiche seulement s'il y en a ; reconfirmé le 04/12 (« Je la garde »)
+- 04/12 — Accueil « C revue » validé : semaine, calories, séance du jour, Ta semaine, records, Communauté, Explorer l'app
+- 04/12 — Séance ratée : une simple ligne « pas faite » avec « La faire maintenant » ou « Passer »
+- 04/12 — Une séance faite un autre jour de la semaine rattrape un jour prévu
+- 05/12 — Records de la semaine : la photo de l'exercice avec une petite médaille (remplace le trophée seul)
+- 05/12 — « Stats du jour » garde ses 3 cases même quand aucun pas n'est noté
+- 05/12 — En mode Muscu, l'Accueil reste sans carte foncée (exception voulue)
+
+## Nutrition (14)
+
+- (date inconnue) — Refusé : choisir à la main une diète « jour ON / jour OFF » ; le type de jour est automatique
+- (date inconnue) — Refusé : les calories par photo comme méthode principale ; l'IA découpe le plat en aliments modifiables
+- (date inconnue) — Refusé : ajouter telles quelles les calories de la montre au budget du jour
+- 17/11 — L'objectif de calories s'ajuste chaque semaine selon le poids réel
+- 22/11 — La pastille du poids montre seulement la tendance
+- 22/11 — Une séance commencée suffit pour que le jour compte comme jour muscu
+- 22/11 — « Mes besoins » est dans Nutrition, pas dans Cuisine
+- 27/11 — Refusé : un écran Nutrition à part sur iPhone ; il s'affiche dans l'app, avec la barre d'onglets toujours visible
+- 04/12 — Séance prévue mais ratée : ce jour passe en repos et ses calories ne sont pas redonnées aux autres jours (règle C)
+- 05/12 — La cible garde le niveau d'activité du Profil ; les pas proposent un autre niveau, jamais appliqué tout seul
+- 05/12 — La proposition de niveau d'après les pas s'affiche dans le « Bilan de la semaine », pas dans le Journal
+- 05/12 — Le niveau proposé vient des pas seuls : les séances de muscu ne comptent pas en plus
+- 05/12 — Refusé : prendre la dépense mesurée par l'Accueil comme calories de départ
+- 05/12 — La digestion est comprise dans « Ton corps au repos » (10 % de ce qu'on doit manger), écrite en petit dessous
+
+## Cuisine (6)
+
+- 21/11 — Photos des plats créées avec Pollinations ; la clé se saisit dans le Profil
+- 22/11 — « Copier hier » retire aussi les aliments du frigo
+- 22/11 — Préparer un batch retire ses ingrédients du frigo ; « Mangé » ne retire ensuite plus rien et se note au jour affiché
+- 22/11 — La fiche de conception Nutrition + Cuisine est validée (« oui c'est bien »)
+- 22/11 — L'ancien écran Cuisine (`viewKitchen`) peut être supprimé
+- 30/11 — La Cuisine est dans l'onglet Nutrition, avec le choix « Journal / Cuisine » en haut (remplace l'onglet Cuisine du 27/11)
+
+## Muscu (119)
+
+- 22/11 — La fiche exercice allégée et la série notée en 1 tap sont validées
+- 28/11 — Fiche exercice : un mannequin animé dont les muscles qui travaillent clignotent
+- 28/11 — Les photos début / fin du mouvement vont avec les consignes, pas en haut de la fiche
+- 28/11 — Changer de variante après des séries : elles restent sur l'ancien exercice, la variante s'ajoute dessous
+- 28/11 — Chaque variante a son propre historique et ses propres charges
+- 29/11 — Remplacer un exercice suit la même règle que les variantes : les séries déjà faites restent sur l'ancien (web et iPhone)
+- 29/11 — Une liste dans le Profil montre les exercices que la personne ne veut plus, avec « Remettre »
+- 29/11 — Disques : la charge notée compte le poids de la barre, et l'écran montre une barre dessinée
+- 29/11 — Calories de la séance : le total seulement, pas de calories par série
+- 29/11 — Minuteur : −15 s / +15 s changent ce repos seulement ; la durée de base se règle dans la fiche de l'exercice
+- 29/11 — Les anciennes durées de repos sont mises de côté : on repart des nouvelles durées de base
+- 29/11 — Chrono de repos : la même pastille sur tous les onglets
+- 29/11 — Fin du repos : son de l'app et notification (heure de fin, puis fin), avec une cloche dans la pastille pour couper
+- 29/11 — Charge conseillée : une pastille courte « ▲ Objectif 12,5 kg × 6+ », la raison derrière un « ? »
+- 29/11 — La charge conseillée suit les « Reps visées » de chaque exercice, jamais 6-8 pour tous
+- 29/11 — Avant de commencer, « voir les exercices » ouvre l'aperçu de la séance
+- 29/11 — Refusé : une liste séparée « Mes exercices » pour ouvrir les fiches hors séance (l'aperçu de la séance suffit)
+- 29/11 — Hors séance, les variantes sont seulement affichées : on en change pendant la séance
+- 29/11 — Progrès a 3 onglets : Corps, Exercices, Séances (avec calendrier et toutes les séances)
+- 29/11 — Sur iPhone, Progrès reste la page web de l'app
+- 29/11 — La liste « Historique » de l'onglet Séance est retirée : tout est dans Progrès › Séances
+- 29/11 — Une séance oubliée se ferme toute seule après 5 h, avec « Annuler »
+- 29/11 — « Modifier » à côté du titre de la séance : déplacer, retirer (toujours confirmé), ajouter ; aucun bouton de plus sur les cartes
+- 30/11 — Chaque exercice du catalogue a ses consignes en français
+- 30/11 — Petites photos d'exercices dans l'app ; les grandes sont gardées sur l'appareil une fois vues
+- 30/11 — Pas de mouvement deviné : sans vraie animation, le mannequin reste immobile et ses muscles clignotent
+- 30/11 — Exercice perso : l'app propose le muscle principal d'après le nom
+- 30/11 — Exercice perso : « Créer + » en haut, « Plus d'options » replié, photo sur l'appareil, Modifier / Supprimer dans la fiche
+- 30/11 — En séance, les champs changent selon l'exercice (reps seules, lesté, aide, durée, distance), avec un chrono pour la durée
+- 30/11 — Refusé : deux questions à la suite en fin de séance, ou la question sur un écran de fin
+- 01/12 — Pause de séance : l'app la propose après 15 min sans série, jamais toute seule
+- 01/12 — Séries pas cochées à la fin : les marquer faites, les retirer ou les garder pour la prochaine fois
+- 01/12 — On peut lier deux exercices de la séance en superset
+- 01/12 — Onglet Nutrition dans Progrès : oui, à concevoir plus tard
+- 03/12 — Progrès › Exercices n'a que 3 cartes (Records récents, Cette semaine, Mes exercices) ; le reste est derrière les liens
+- 03/12 — « Cette semaine » va du lundi à aujourd'hui, comparée aux mêmes jours de la semaine d'avant
+- 03/12 — Couleur du corps par muscle : beaucoup = 10 séries ou plus, un peu = 1 à 9, rien = 0
+- 03/12 — Écran Records : une ligne par record ; une même série qui bat plusieurs records = une seule ligne
+- 03/12 — « Ma meilleure série par exercice » est repliée en bas de l'écran Records
+- 03/12 — Un record montre une vraie série (« 120 kg × 6 ») avec son type écrit en clair (remplace les pastilles 1RM / CHARGE / REPS)
+- 03/12 — Record « reps max » = le plus de reps en une série, toutes charges confondues
+- 03/12 — Le message de record en séance suit les mêmes règles que l'écran Records (web et iPhone)
+- 03/12 — Fiche › Historique : « Records personnels » remplace l'ancienne carte « Record »
+- 03/12 — Meilleure charge pour « 6 reps » = la charge la plus lourde faite pour 6 reps ou plus
+- 03/12 — Écran « Cette semaine » : grands groupes travaillés, du plus au moins travaillé ; les muscles à 0 sur une seule ligne grise
+- 05/12 — La carte « Récupération des muscles » (corps 3D) est retirée de Séance pour l'instant ; son code est gardé
+- 05/12 — Choix de « Passer » et de « Noter une séance passée » validés
+- 06/12 — Fin de séance : une seule fenêtre, une case par changement, toutes cochées au départ : garder ou juste pour aujourd'hui (précise le choix du 30/11)
+- 06/12 — Réduire la séance laisse où on était, avec une pastille « séance en cours » sur tous les onglets ; on peut naviguer librement
+- 06/12 — La séance se réduit aussi en la glissant vers le bas
+- 06/12 — Séance iPhone en tableau : Série, Précédent, Kg, Reps, ✓, avec la valeur proposée en gris (remplace la grande carte − / +)
+- 06/12 — Jamais de rouge quand on fait moins bien que la dernière fois (remplace le ▼ rouge du 29/11)
+- 06/12 — Record en séance : bandeau de 3 s et bulle sous la série ; plein écran seulement pour les très gros ; records du jour en fin de séance ; deux réglages, son et vibration
+- 06/12 — Fiche exercice iPhone à 4 onglets : Résumé, Historique, Instructions, Classement (remplace les 2 onglets du 29/11)
+- 06/12 — Séries prévues = celles du programme, sinon celles de la dernière fois, sinon 3
+- 06/12 — Écran de séance = liste de tous les exercices ; « un exercice à la fois » est gardé en idée
+- 06/12 — Pavé de chiffres maison, avec −2,5 / +2,5
+- 06/12 — Colonne « Précédent » toujours affichée, comparée par type de série (échauffement avec échauffement, travail avec travail)
+- 06/12 — Retirer une série : la glisser vers la gauche
+- 06/12 — Type de série : une rangée Normale / W / D / F sur le pavé, Normale au départ
+- 06/12 — Le menu ⋯ d'un exercice est un petit menu juste à côté
+- 06/12 — Carte d'exercice épurée, avec la note épinglée
+- 06/12 — Deux exercices en superset sont reliés par un trait
+- 09/12 — Le catalogue couvre le sport en général (muscu d'abord), avec les exercices courants et toutes leurs variantes
+- 09/12 — Les nouvelles fiches du catalogue sont sans image pour l'instant ; l'image viendra plus tard
+- 09/12 — Pour compléter le catalogue, comparer à toutes les applis, pas à 3 seulement
+- 09/12 — 7 catégories : Musculation, Haltérophilie, Calisthénie, Cardio, HIIT, Mobilité, Sports ; « À la maison » reste un filtre
+- 09/12 — Contenu des fiches validé sur 20 exemples (description, astuces, erreurs, variantes, alternatives)
+- 09/12 — Une famille « Postures de yoga » ; le guerrier est séparé en I et II
+- 09/12 — « Ajouter un exercice » : recherche large, 2 petits boutons « Tous les muscles » et « Filtres » (remplace les pastilles du 29/11)
+- 09/12 — « Ajouter un exercice » a 3 onglets au maximum ; le tri A → Z est dans un menu et garde l'étoile « populaire »
+- 09/12 — Remplacer : un seul bouton dans le menu ⋯, une fenêtre avec la recherche en haut (remplace « Pas envie »)
+- 09/12 — Refusé : l'option « Pour de bon » dans Remplacer
+- 09/12 — « Voir la fiche » est retiré du menu ⋯
+- 09/12 — « Conseillé » suit cet ordre : sécurité, muscles, salle, déjà fait, niveau, popularité, choix ; la raison est affichée
+- 09/12 — Douleurs : demandées au début, puis réglables dans Profil › Mes douleurs (sans section « Guéries »)
+- 09/12 — « J'ai mal à… » se trouve dans la fenêtre Remplacer, et un exercice à risque porte une ligne ⚠ dans la séance
+- 09/12 — L'app redemande régulièrement si la douleur va mieux
+- 09/12 — Les articulations sollicitées sont écrites dans la fiche de l'exercice
+- 09/12 — Séance réduite en pastille (iPhone) : les 8 choix validés
+- 09/12 — Carte « Pas de série depuis… », pause et fermeture automatique à 5 h gardées
+- 09/12 — Écran verrouillé : −/+ changent les reps ; toucher les kilos pour changer la charge ; après ✓ on revient aux reps
+- 09/12 — Écran verrouillé : pendant le repos, une barre qui se vide et la série ou l'exercice suivant
+- 09/12 — Île dynamique fermée : un anneau qui se vide et le chrono, rien d'autre
+- 09/12 — Notifications : 3 profils (Discret, Normal, Coach) et « Personnaliser » avec une longue liste
+- 09/12 — Notifications : la relance après 1 semaine sans séance est dans Normal ; records et bilans sont dans Coach
+- 09/12 — Rappel de séance : les jours et l'heure se choisissent jour par jour
+- 10/12 — Le tirage vertical charge « presque rien » l'épaule (niveau 1)
+- 10/12 — Douleur moyenne à l'épaule : le développé couché prise neutre aux haltères reste proposé, avec ⚠
+- 10/12 — Le niveau de la personne est demandé au questionnaire du début et modifiable dans le Profil
+- 10/12 — Poids de départ seulement pour le même mouvement avec un autre matériel, écrit « environ » ; machine et poulie −20 %
+- 10/12 — Le poids de départ est pré-rempli et modifiable (« Oui, pré-remplir »), textes « Départ : environ … » validés
+- 10/12 — Mêmes règles de poids de départ pour une variante jamais faite déjà présente dans la séance
+- 10/12 — La fenêtre Remplacer s'ouvre en grand sur iPhone (« Oui, en grand »)
+- 10/12 — Le lien « Voir sa fiche » reste dans le cadre ⚠ de la fiche, hors séance
+- 10/12 — Remplacer montre les exercices de sa salle ; « Tout afficher » ajoute les autres dessous (option B)
+- 10/12 — Un écran « À quoi servent les notifications ? » avant la question du téléphone
+- 10/12 — Les sons sont hors des Notifications : Profil › Réglages muscu › « Sons et vibrations » (choix du son, volume, bips, son et vibration au ✓)
+- 10/12 — RIR caché au départ, clavier compris ; il se rallume dans les réglages experts du programme
+- 10/12 — Page « Conseil de charge » : 2 interrupteurs allumés au départ, le reste dans « Avancé » replié
+- 10/12 — Pendant la séance, la charge proposée suit la série du jour (on peut le couper)
+- 10/12 — Conseil de charge : une règle générale pour tous, et plus tard une règle propre à certains programmes
+- 10/12 — Charge trop lourde : on baisse seulement si aucune série n'atteint le bas de la fourchette, d'environ 2 % par rep manquante, 10 % au plus
+- 10/12 — Reprise après une pause : même charge avant 2 semaines, puis −10 %, −20 % (après 1 mois), −30 % (après 3 mois)
+- 10/12 — 3 séances sans progrès : l'app propose, elle ne baisse jamais toute seule
+- 10/12 — « D'abord les reps, puis la charge » : « Gros paliers seulement » au départ, ou « Toujours »
+- 11/12 — « Ma salle » : on coche le type de matériel et chaque machine ; tout est coché de base (remplace la pause du 22/11)
+- 11/12 — « Ma salle » : question du lieu puis liste du matériel au questionnaire du début, modifiables dans le Profil
+- 11/12 — « Ma salle » : une seule page à 3 onglets (Matériel, Machines, Cardio) avec un seul bouton
+- 11/12 — « Ma salle » : chaque ligne = image de l'objet, nom, coche ronde ; les images viennent de nos modèles 3D
+- 11/12 — « Ma salle » : un lieu habituel, et un autre lieu possible pour une seule séance
+- 11/12 — Refusé : un bouton « Pas dans ma salle » ; un seul bouton retire un exercice, « Ne plus me le proposer »
+- 11/12 — Dans Remplacer, la ligne « Pas cette machine ici ? Décocher » corrige la liste du matériel
+- 11/12 — Un exercice déjà fait dans un lieu y compte comme faisable
+- 11/12 — On peut ajouter son propre matériel : l'app propose d'abord les objets qu'elle connaît, sinon on crée le sien
+- 11/12 — Le haut de Profil › Ma salle tient sur une ligne, sans carte foncée
+- 11/12 — « Chercher › » remplacé par « Ajouter › »
+- 12/12 — Ajouter un objet connu dans un lieu ne retire pas ses exercices des autres lieux tant qu'on n'a pas touché sa case
+- 12/12 — Images des exercices : nos vidéos 3D maison
+
+## Programmes (5)
+
+- 30/11 — « Mes programmes » : le programme actif en haut, les autres par dernière utilisation, sans favoris
+- 30/11 — La fiche d'un programme n'a pas de graphique du cycle
+- 30/11 — Un programme se modifie en détail : jours, séances, exercices, séries, reps, repos, et série par série
+- 01/12 — Les réglages experts (effort restant, décharge, reps progressives…) sont repliés en bas de « Modifier le programme »
+- 01/12 — Décharge : mélange de semaine prévue et de détection de la fatigue, avec interrupteur (principe ; les valeurs restent ouvertes)
+
+## Amis (6)
+
+- (date inconnue) — Refusé : un fil social imposé ; le social doit rester facultatif
+- 20/11 — Amis couvre la muscu et la nutrition ; tout est privé par défaut
+- 22/11 — Profil en 2 parties, Alimentation et Sport
+- 22/11 — Profil privé (code et acceptation) ou public (pseudo, sans validation), au choix
+- 22/11 — Copier la diète d'un ami la recalcule selon ses propres objectifs
+- 05/12 — Records partagés automatiquement dès qu'Amis est activé (remplace « éteint par défaut »)
