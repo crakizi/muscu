@@ -28,6 +28,8 @@ Pas de pop-up, pas de pub, pas de pistage, jamais de rouge culpabilisant (« dé
 - **Après chaque décision de Vuthy** : déplacer la question d'ouvertes vers tranchées, avec la date (ou ajouter la décision si elle n'était pas dans les ouvertes).
 - **Après chaque erreur** (vue par Vuthy, un test ou une relecture) : ajouter une ligne dans `erreurs-a-ne-plus-faire.md`.
 - Ces fichiers sont publics : aucune donnée personnelle, aucun nom d'appli concurrente. Un domaine les modifie sur sa branche ; en cas de conflit, garder les lignes des deux côtés.
+- **Revue de la mémoire** : la skill `revue-memoire` lance l'agent `memoire` chaque dimanche et après chaque « publie ». Il cherche les contradictions, les doublons, les fichiers perdus, les fausses règles et les oublis de livraison. Il propose, il ne décide pas et ne supprime rien.
+- **Une remarque n'est pas une règle** : une préférence dite une seule fois, sur un cas précis, se note avec ce cas. On ne l'applique partout qu'après l'avoir demandé à Vuthy.
 
 ## Domaines et fichiers
 Chaque domaine a sa fiche dans `docs/domaines/<domaine>.md` et son sous-agent dans `.claude/agents/<domaine>.md`.

@@ -1,6 +1,6 @@
 # Erreurs à ne plus faire
 
-_46 règles au 17/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_49 règles au 17/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi** : lire le bloc 1 au démarrage, puis le bloc qui correspond à sa tâche. Après chaque erreur (vue par Vuthy, un test ou une relecture), ajouter tout de suite une ligne : la règle à suivre, puis ce qui s'était passé.
 
@@ -12,7 +12,7 @@ _46 règles au 17/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | Relire la demande exacte de Vuthy avant d'écrire ou de livrer, et garder ses mots | Il avait demandé une **brique**, Claude avait écrit « pot » |
 | Ne jamais recopier dans un prompt une information non vérifiée : la contrôler à la source, ou écrire « à vérifier » | Une information fausse ou incertaine recopiée devient une consigne pour la session suivante |
 
-## 2. Comprendre la demande et vérifier ses informations (9)
+## 2. Comprendre la demande et vérifier ses informations (10)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -25,6 +25,7 @@ _46 règles au 17/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 30/11 | Ne pas deviner à partir d'une marque ou d'un muscle : s'appuyer sur un mot connu, sinon ne rien affirmer | Un exercice perso était rapproché d'un autre à cause de la même marque de machine ; des mouvements étaient devinés d'après le muscle |
 | 29/11 | Vérifier à qui sont les données avant de conclure à un problème de compte | Fausse alerte : une séance apparue au simulateur venait de Vuthy qui essayait l'app, pas d'un compte relié |
 | 27/11 | Demander avant de créer un écran à part, pas changer la navigation de soi-même | Nutrition s'ouvrait sur une page séparée sur iPhone ; Vuthy : « jamais demandé un écran à part pour Nutrition » |
+| 17/12 | Avant d'ajouter une question, chercher aussi dans les notes privées (idées, mémoire du centre de contrôle), pas seulement dans `docs/` | La question du compte au début ou à la fin a été posée alors que Vuthy avait répondu le 02/12 |
 
 ## 3. Design et écrans (8)
 
@@ -39,7 +40,7 @@ _46 règles au 17/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 29/11 | Vérifier que la photo montre le bon mouvement et le bon matériel, sinon mettre la silhouette | Une variante sans photo montrait celle d'un autre matériel ; une autre photo montrait le mauvais mouvement |
 | 27/11 | Vérifier l'affichage sur Mac avec le moteur de Safari, pas seulement avec Chrome | Bande blanche et barre d'onglets mal placée dans Safari et l'app Mac, signalées par Vuthy après la publication |
 
-## 4. Tests et captures (16)
+## 4. Tests et captures (17)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -59,8 +60,9 @@ _46 règles au 17/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 03/12 | Quand un écran change, adapter les tests qui le lisent et vérifier que la série va jusqu'au bout | La série de scénarios s'arrêtait sur l'ancien tableau : les scénarios suivants ne tournaient plus |
 | 01/12 | Vérifier les liens créés pendant les tests et le poids du dossier construit | Un lien qui pointait sur lui-même, créé par erreur, faisait copier 213 Mo en trop |
 | 01/12 | Ne jamais écrire de données personnelles en dur dans le code ni dans les captures de tests | Une relecture en a trouvé après une publication |
+| 11/12 | Essayer au simulateur iPhone toute nouveauté de l'app iPhone **avant** de publier, pas seulement les tests de données | La colonne de lettres est partie en ligne alors qu'une lettre lointaine tombait au mauvais endroit ; corrigé le soir même |
 
-## 5. Code, données et publication (10)
+## 5. Code, données et publication (11)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -74,3 +76,4 @@ _46 règles au 17/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 01/12 | Ajouter un programme déjà présent sans écraser la version modifiée par la personne | Ré-ajouter un programme du catalogue effaçait « ma version » ; trouvé à la relecture |
 | 01/12 | Relire la liste des décisions et vérifier que chacune est vraiment codée | La fermeture automatique après 5 h, décidée le 29/11, n'avait jamais été codée |
 | 01/12 | Relire le code autour d'un commentaire ajouté sur une ligne existante | Une ligne coupée par un commentaire avait cassé « Ressemble à… › Autre… » depuis une livraison précédente |
+| 17/12 | Quand on remplace un écran, lister toutes les fonctions de l'ancien et vérifier que chacune est reprise | Le chrono des exercices en durée a disparu de la séance iPhone le 06/12, sans que personne le note |

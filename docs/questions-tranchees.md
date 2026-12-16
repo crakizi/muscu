@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 17/12/2026 : **199 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 17/12/2026 : **213 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -9,7 +9,7 @@ _Relevé du 17/12/2026 : **199 décisions** de Vuthy. Fichier public : aucune do
 - « Refusé : … » = idée écartée, ne pas la reproposer.
 - Décidé ne veut pas dire codé : pour savoir ce qui est en ligne, lire `ETAT.md`.
 
-## Produit (13)
+## Produit (15)
 
 - (date inconnue) — Refusé : roue de réduction, compte à rebours, écran de paiement avant d'avoir essayé, demande de note trop tôt, « IMC surpoids »
 - 17/11 — L'app marche hors ligne, se synchronise avec Supabase, et la clé IA (Gemini) est saisie par la personne dans l'app
@@ -24,8 +24,10 @@ _Relevé du 17/12/2026 : **199 décisions** de Vuthy. Fichier public : aucune do
 - 09/12 — Les notifications de Nutrition et d'Amis seront ajoutées aux mêmes réglages quand ces parties seront faites
 - 10/12 — Tout est gratuit pour l'instant ; ce qui sera payant se décide ensemble à la toute fin, avant l'App Store (remplace la règle du 22/11)
 - 12/12 — L'app doit rester légère : pas de vidéo ni de grosse image générée, et le poids de chaque visuel est annoncé avant de l'ajouter
+- 02/12 — Le questionnaire du début vient avant la création du compte
+- 04/12 — L'app est pour tout le monde, personnalisée pour chacun ; Vuthy est le premier testeur (remplace « d'abord pour Vuthy seul » du 21/11)
 
-## Organisation (10)
+## Organisation (11)
 
 - (date inconnue) — Refusé : une conversation par section coordonnée à la main (trop de copier-coller)
 - (date inconnue) — Refusé : des tâches planifiées par section (bloquées sans accord, « galère »)
@@ -37,8 +39,9 @@ _Relevé du 17/12/2026 : **199 décisions** de Vuthy. Fichier public : aucune do
 - 12/12 — Gemini aide pour 3 choses : gros résumés, deuxième avis de relecture, travail répétitif à format fixe
 - 12/12 — Refusé : confier à Gemini la recherche sur le web et l'écriture de code
 - 12/12 — Gemini sert aussi à chercher des pistes en image
+- 17/12 — Un agent « memoire » et une revue chaque dimanche, programmée, et après chaque « publie » (exception au refus des tâches planifiées par section)
 
-## Design (16)
+## Design (19)
 
 - (date inconnue) — Refusé : le design vert (« jaime pas le rendu »)
 - (date inconnue) — Refusé : l'orange comme couleur d'accent
@@ -56,8 +59,11 @@ _Relevé du 17/12/2026 : **199 décisions** de Vuthy. Fichier public : aucune do
 - 05/12 — Le ⓘ ouvre une petite bulle flottante juste au-dessus de lui (remplace le texte dans la carte et la case encadrée)
 - 12/12 — Visuels : pistes en image par Gemini, Vuthy choisit, redessin en vectoriel, puis animation Rive ou Lottie
 - 12/12 — Pour la mascotte Kettle, Vuthy préfère les images de Gemini au dessin vectoriel de Claude
+- 05/12 — La mascotte est Kettle, avec sa pousse verte pour la nutrition
+- 05/12 — La mascotte apparaît aux moments clés, pas partout ; pas de série de jours ni de points imposés
+- 05/12 — Une appli normale, à onglets, avec un style qui se démarque
 
-## Accueil (10)
+## Accueil (11)
 
 - 26/11 — L'Accueil est le premier onglet
 - 27/11 — Coach et Profil sont des icônes en haut de l'Accueil
@@ -69,6 +75,7 @@ _Relevé du 17/12/2026 : **199 décisions** de Vuthy. Fichier public : aucune do
 - 05/12 — Records de la semaine : la photo de l'exercice avec une petite médaille (remplace le trophée seul)
 - 05/12 — « Stats du jour » garde ses 3 cases même quand aucun pas n'est noté
 - 05/12 — En mode Muscu, l'Accueil reste sans carte foncée (exception voulue)
+- 04/12 — Stats du jour sous la carte des calories : pas, calories brûlées, séance (ferme V9)
 
 ## Nutrition (14)
 
@@ -96,7 +103,7 @@ _Relevé du 17/12/2026 : **199 décisions** de Vuthy. Fichier public : aucune do
 - 22/11 — L'ancien écran Cuisine (`viewKitchen`) peut être supprimé
 - 30/11 — La Cuisine est dans l'onglet Nutrition, avec le choix « Journal / Cuisine » en haut (remplace l'onglet Cuisine du 27/11)
 
-## Muscu (119)
+## Muscu (121)
 
 - 22/11 — La fiche exercice allégée et la série notée en 1 tap sont validées
 - 28/11 — Fiche exercice : un mannequin animé dont les muscles qui travaillent clignotent
@@ -217,16 +224,21 @@ _Relevé du 17/12/2026 : **199 décisions** de Vuthy. Fichier public : aucune do
 - 11/12 — « Chercher › » remplacé par « Ajouter › »
 - 12/12 — Ajouter un objet connu dans un lieu ne retire pas ses exercices des autres lieux tant qu'on n'a pas touché sa case
 - 12/12 — Images des exercices : nos vidéos 3D maison
+- 05/12 — Bilan de la semaine : « Dernier bilan : il y a … » reste dans la bulle ⓘ (ferme V58)
+- 06/12 — Séance iPhone : les séries pas faites sont demandées en passant à l'exercice suivant ou en terminant (ferme V63)
 
-## Programmes (5)
+## Programmes (8)
 
 - 30/11 — « Mes programmes » : le programme actif en haut, les autres par dernière utilisation, sans favoris
 - 30/11 — La fiche d'un programme n'a pas de graphique du cycle
 - 30/11 — Un programme se modifie en détail : jours, séances, exercices, séries, reps, repos, et série par série
 - 01/12 — Les réglages experts (effort restant, décharge, reps progressives…) sont repliés en bas de « Modifier le programme »
 - 01/12 — Décharge : mélange de semaine prévue et de détection de la fatigue, avec interrupteur (principe ; les valeurs restent ouvertes)
+- 29/11 — Toujours plusieurs maquettes avant le code, donc aussi pour le minuteur des programmes (ferme Q22)
+- 04/12 — Plein de programmes de différents types, pas seulement la musculation
+- 14/12 — Récolter un maximum de programmes d'abord ; le choix vient après
 
-## Amis (6)
+## Amis (8)
 
 - (date inconnue) — Refusé : un fil social imposé ; le social doit rester facultatif
 - 20/11 — Amis couvre la muscu et la nutrition ; tout est privé par défaut
@@ -234,3 +246,5 @@ _Relevé du 17/12/2026 : **199 décisions** de Vuthy. Fichier public : aucune do
 - 22/11 — Profil privé (code et acceptation) ou public (pseudo, sans validation), au choix
 - 22/11 — Copier la diète d'un ami la recalcule selon ses propres objectifs
 - 05/12 — Records partagés automatiquement dès qu'Amis est activé (remplace « éteint par défaut »)
+- 05/12 — Réactions emoji, commentaires et réponses entre amis (ferme Q23, remplace le 👏 seul ; seul un fil « imposé » reste refusé)
+- 05/12 — Refusé : messagerie privée

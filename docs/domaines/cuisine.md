@@ -1,4 +1,4 @@
-> **État au 26/11/2026** : lot 2 **en ligne** (publié le 22/11). Bug ouvert : la vérification « Copier hier retire du frigo » échoue sur `main` (75/76). Fiche à tenir à jour par le domaine à chaque livraison (sections Fonctionnalités, Bugs, État, Prochaines étapes). Source : historique de la conversation claude.ai d'origine, lue en entier le 26/11.
+> **État au 26/11/2026** : lot 2 **en ligne** (publié le 22/11). La vérification « Copier hier retire du frigo » échoue certains jours : le test est faux, pas l'app (17/12). Fiche à tenir à jour par le domaine à chaque livraison (sections Fonctionnalités, Bugs, État, Prochaines étapes). Source : historique de la conversation claude.ai d'origine, lue en entier le 26/11.
 
 # Contexte — section Cuisine
 

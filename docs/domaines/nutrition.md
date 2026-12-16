@@ -1,4 +1,4 @@
-> **État au 04/12/2026** : lot 2 **en ligne** (publié le 22/11) ; **séance ratée = repos** prêt à fusionner (branche `claude/nutrition-2bbf64`, pas publié). Fiche à tenir à jour par le domaine à chaque livraison (sections Fonctionnalités, Bugs, État, Prochaines étapes). Source : historique de la conversation claude.ai d'origine, lue en entier le 26/11.
+> **État au 04/12/2026** : lot 2 **en ligne** (publié le 22/11) ; **séance ratée = repos** **en ligne** depuis le 05/12 (version `1796433892`). Fiche à tenir à jour par le domaine à chaque livraison (sections Fonctionnalités, Bugs, État, Prochaines étapes). Source : historique de la conversation claude.ai d'origine, lue en entier le 26/11.
 
 # Contexte — section Nutrition
 
@@ -25,13 +25,13 @@ Dans `nutrition.js` :
 - Point 3 du lot (séance commencée non finie = jour muscu) : fonctionnait déjà, test ajouté (`dayTypeInfo(todayKey())` = `{type:"muscu", src:"fait"}`).
 CSS ajouté : `.nmore`, `.nmore-in`, `.ndet`, `.wkrev .wkrev-l`.
 
-### Séance ratée = repos (04/12, règle C de Vuthy, pas publié)
+### Séance ratée = repos (04/12, règle C de Vuthy, en ligne depuis le 05/12)
 - `dayTypeInfo(k)` : jour **passé**, pas de type choisi à la main, pas de séance, pas d'activité, prévu « muscu » (`plannedType`, jours fixes compris) → `{ type: "repos", src: "raté" }`. Aujourd'hui et les jours à venir : inchangés. Sport / cardio prévus pas faits : inchangés.
 - `dayTargets(k)` : le jour raté prend l'objectif repos ; dans la moyenne de la semaine il compte comme « muscu » → les autres jours ne bougent pas, les calories de la séance ne sont pas redonnées.
 - `daySrcLabel(src)` : « séance pas faite » pour `raté` (pastille web, pont iPhone `bridge.ts`).
 - Tests : `dev/testrate.py` (port 8851).
 
-### Les pas proposent un niveau d'activité (05/12, choix C puis A de Vuthy, pas publié)
+### Les pas proposent un niveau d'activité (05/12, choix C puis A de Vuthy, en ligne depuis le 05/12)
 - `stepLevelSuggest()` (`nutrition.js`) : 14 derniers jours finis, seuls les jours avec pas notés comptent (`actSource(k).hasSteps` quand `activite.js` est là, sinon `day(k).steps`), il en faut 7 ; limites 7 500 / 10 000 / 12 500 pas (Peu actif / Modéré / Actif / Très actif) ; **les pas seuls** : la muscu ne compte pas (choix de Vuthy, 05/12) ; jour Santé lu avant 20 h ou sans heure ignoré (journée pas finie ; même règle que `actSource().partial` de l'Accueil) ; marge de 500 pas au-delà de la limite du niveau actuel ; seulement si pas de valeur manuelle et dépense réelle pas encore mesurée (`adaptiveTDEE().ok` faux) ; « Non » = 28 jours (`stepLvlNo`) ; jour à plus de 50 000 pas ignoré.
 - `stepLevelHTML()` : encadré sous « Objectif » dans le « Bilan de la semaine » (« Tes pas : 11 600 par jour (9 j notés). Plutôt « Actif » que « Modéré ». +250 kcal par jour » ; moyenne arrondie vers le bas, boutons « Passer à Actif » / « Non ») ; la carte s'affiche aussi sans pesée ni repas s'il y a une proposition.
 - « Passer à X » change seulement `profile.activity` ; la cible ne bouge jamais toute seule.
@@ -80,7 +80,7 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 - Statut : **prêt à fusionner**.
 
 ## 10. Prochaines étapes
-- Séance ratée = repos et « les pas proposent un niveau » : prêts à fusionner (avant l'Accueil). Question posée à Vuthy pour « Mes besoins » : ce qu'il veut savoir quand il l'ouvre (décide où le ranger).
+- Séance ratée = repos et « les pas proposent un niveau » : en ligne depuis le 05/12. Question posée à Vuthy pour « Mes besoins » : ce qu'il veut savoir quand il l'ouvre (décide où le ranger).
 - Tester avec Vuthy, sur son iPhone, le scanner réel et Open Food Facts (jamais essayés hors simulateur).
 - Demandes venues de Cuisine (Vuthy a dit « ooui » dans la conversation Cuisine) :
   1. Ramener l'écran « Mes besoins » (`needsHTML`) dans la partie Nutrition, à l'endroit le plus simple, puis prévenir Cuisine (qui le retirera de l'onglet Plan).

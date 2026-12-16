@@ -6,7 +6,7 @@ PWA en ligne sur https://crakizi.github.io/muscu (dépôt **public** `crakizi/mu
 1. `docs/ETAT.md` — état actuel : fonctions en ligne, tâches en cours par domaine, bugs, décisions en attente, dépendances. **Toujours à jour.**
 2. `docs/journal.md` — dernières modifications importantes (les 3 premières entrées suffisent).
 3. `docs/regles.md` — règles de travail, domaines, branches, conflits, livraison, publication.
-4. Les 3 fichiers de mémoire : `docs/questions-tranchees.md` (ne jamais reposer une question réglée), `docs/questions-ouvertes.md` (ce qui attend Vuthy), `docs/erreurs-a-ne-plus-faire.md` (au moins le bloc 1 et celui de sa tâche).
+4. Les 3 fichiers de mémoire. **À chaque démarrage de session, sans exception** : `docs/questions-ouvertes.md` (ce qui attend Vuthy ; au moins les parties 1 et 2) et `docs/erreurs-a-ne-plus-faire.md` (en entier). Puis `docs/questions-tranchees.md`, le bloc de son domaine (ne jamais reposer une question réglée).
 5. La skill `comparer-aux-concurrents` (`.claude/skills/`) : à lancer **avant toute nouvelle fonction ou modification d'une fonction**, avant les maquettes et le code. Ses résultats vont dans `.private/analyses/comparaisons/`, jamais dans le dépôt public.
 6. Selon la tâche : `docs/architecture.md`, `docs/design-system.md`, `docs/domaines/<domaine>.md`, `docs/vision-produit.md`, `docs/feuille-de-route.md`, `docs/decisions.md`.
 7. Contexte privé (sur le Mac de Vuthy seulement, jamais commité) : `CLAUDE.local.md` et `.private/` — profil de Vuthy, cahier des charges complet, analyses des concurrents, historique des anciennes conversations.
@@ -27,8 +27,9 @@ Claude reste le cerveau et le seul responsable ; Gemini 4 Neon (CLI officiel `ag
 - **Suivi** : chaque compte-rendu porte la ligne « Gemini : N tâches, X gardées telles quelles, Y corrigées, Z refaites par Claude ». Une catégorie qui donne un résultat moins bon deux fois de suite n'est plus confiée à Gemini et Vuthy est prévenu. Quota Gemini épuisé : continuer sans Gemini, sans bloquer Vuthy.
 
 ## Organisation
-- **Coordination** = la session principale : elle reçoit les demandes de Vuthy, les répartit aux sous-agents de domaine (`.claude/agents/` : nutrition, cuisine, muscu, programmes, amis, design, testeur), vérifie, fusionne et publie (skill `publier`).
+- **Coordination** = la session principale : elle reçoit les demandes de Vuthy, les répartit aux sous-agents de domaine (`.claude/agents/` : nutrition, cuisine, muscu, programmes, amis, design, testeur, memoire), vérifie, fusionne et publie (skill `publier`).
 - **Domaines** = un sous-agent ou une session par domaine, sur sa branche `sec/<domaine>` (worktree conseillé pour travailler en parallèle), qui livre avec la skill `livrer`.
+- **Revue de la mémoire** : la Coordination lance la skill `revue-memoire` (agent `memoire`) **chaque dimanche** et **après chaque « publie »** de Vuthy. L'agent propose ; rien n'est supprimé, et ce qui touche une décision attend l'accord de Vuthy. Rapports dans `.private/revues-memoire/`.
 - Toute modification importante est tracée dans `docs/journal.md` et `docs/ETAT.md` pour que les autres sessions la voient.
 
 ## Commandes utiles

@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 17/12/2026 (2) — Organisation : l'agent « memoire » et la skill « revue-memoire » (demande de Vuthy), première revue, rien de changé dans l'app
+- **Demande** : Vuthy, 17/12, sur la branche `coord/agent-memoire`. Juste avant, il a dit « Publie » pour l'entrée d'en dessous (`main` = `2035679`).
+- **Nouveau** : `.claude/agents/memoire.md` (cherche contradictions, doublons, fichiers perdus, fausses règles, oublis de livraison ; propose, ne décide pas, ne supprime rien) et `.claude/skills/revue-memoire/` (rapport court, privé). Revue complète chaque dimanche (tâche programmée sur le Mac), revue courte après chaque « publie » (`publier`, étape 10).
+- **Démarrage de session** : `questions-ouvertes.md` et `erreurs-a-ne-plus-faire.md` sont à lire à chaque fois (`CLAUDE.md`).
+- **Première revue, corrigé tout de suite** (des faits seulement) : états périmés d'`ETAT.md` et des fiches Nutrition, Cuisine, Amis, Muscu ; liste du travail fini ou décidé qui n'est pas sur `main` ; 5 questions fermées avec leur preuve (Q22, Q23, V9, V58, V63) ; 14 décisions ajoutées aux tranchées ; 3 règles ajoutées aux erreurs ; 7 nouvelles questions (Q31 à Q37).
+- **Pas touché, attend Vuthy** : `decisions.md`, `vision-produit.md`, les branches et les fichiers par domaine de `regles.md`.
+
 ## 17/12/2026 — Organisation : 3 fichiers de mémoire et la skill « comparer-aux-concurrents » (demande de Vuthy), rien de changé dans l'app
 - **Demande** : Vuthy, 16/12, tâche confiée à la Coordination, sur la branche `coord/memoire-concurrents`.
 - **3 fichiers de mémoire**, à lire au démarrage : `questions-ouvertes.md` (30 questions, 12 choses à faire par Vuthy, 149 petits choix à valider, tous numérotés), `questions-tranchees.md` (199 décisions), `erreurs-a-ne-plus-faire.md` (46 règles).

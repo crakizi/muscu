@@ -70,9 +70,9 @@ Retiré ou replié (lot 1) :
 
 ## 13. Progrès (bloc 3, depuis le 03/12/2026)
 - Fichier : `dev/src/progres.js` (dernier de la liste de `build.py`). Calculs sans affichage : `recordLog`, `recentRecords`, `pgWeekSummary`, `myExercises` ; affichage : `progExosHTML` (3 cartes), `progSubHTML` (sous-écrans `records`, `semaine`, `exos`, gardés dans `S.progSub`) ; actions `pgSub`, `pgBack`, `pgEx`.
-- Livraison A (03/12, `sec/mobile`, non publiée) : Records récents, Cette semaine (corps coloré `--vol-hi/mid/lo`), Mes exercices ; anciennes cartes derrière les liens. Test : `dev/testprogres.py`.
+- Livraison A (03/12, en ligne depuis le 03/12) : Records récents, Cette semaine (corps coloré `--vol-hi/mid/lo`), Mes exercices ; anciennes cartes derrière les liens. Test : `dev/testprogres.py`.
 - Règles à valider (voir `docs/ETAT.md`) : un record par exercice, séries comptées comme la fiche d'une séance, meilleur de tous les temps, séance en cours exclue.
-- Livraison B (03/12, `sec/mobile`, non publiée) : écran **Records** (`recordsHTML` : Moi | Amis). `recordLog` donne maintenant 3 types de records par exercice et par séance :
+- Livraison B (03/12, en ligne depuis le 03/12) : écran **Records** (`recordsHTML` : Moi | Amis). `recordLog` donne maintenant 3 types de records par exercice et par séance :
   - `top` : pastille 1RM (poids × reps, lesté, assisté ; REPS pour lesté sans lest ou assisté sans aide), REPS (reps seules), TEMPS (durée) ou DISTANCE (distance) ;
   - `charge` : la série la plus lourde jamais faite (poids × reps et lesté) ;
   - `reps` : plus de reps qu'avant à une charge **déjà faite** (assisté : la même aide), et pas moins que toute charge plus lourde ; parmi les séries qui n'ont pas déjà une ligne (relecture du 03/12).
@@ -91,7 +91,7 @@ Retiré ou replié (lot 1) :
   - Message de séance : `recordKindLive(set, base, today, mt)` (measure.js / measure.ts, cas communs « recLive ») : maxima = séances d'avant (`base`) + séries déjà notées aujourd'hui (`today`), mais « jamais la 1re fois » lu sur `base` seulement, comme `recordLog` (relecture du 03/12 au soir : changement de type de mesure). Web `logSet` (actions.js) ; iPhone : le pont `bridge.ts` envoie `prior` (séances d'avant, `recPrior` = `recordPriorJs` de `mobile/src/data/record-inject.ts`, copie ES5 testée) et `dayOther` (séries des autres cartes du même exercice) ; `liveRecordKind` y ajoute les séries de la carte → « 🏆 Nouveau record : <type> ! ». Web : avec un superset, « · Superset : enchaîne … » est ajouté au même message.
   - Classement des amis : `friendRanking(exId, by)` avec `by` = `charge` (série la plus lourde) ou `e1rm` (1RM estimé) ; bascule `S.pgRankBy` (action `pgRankBy`) seulement pour poids × reps ; assisté retiré du classement.
   - Tests : `dev/testrecords.py` (63), `dev/testprogresfix.py` (36, messages exacts).
-- **Livraison C (03/12, `sec/mobile`, non publiée) : fiche exercice › Historique** — écran 2 de la maquette v2 ; plan `docs/superpowers/plans/2026-12-03-bloc3-livraison-C.md`.
+- **Livraison C (03/12, en ligne depuis le 03/12) : fiche exercice › Historique** — écran 2 de la maquette v2 ; plan `docs/superpowers/plans/2026-12-03-bloc3-livraison-C.md`.
   - Calculs (sans affichage) : `dev/src/exhist.js` (web) et `mobile/src/data/history.ts` (iPhone), mêmes noms et mêmes cas (`mobile/src/data/history.cases.json`) :
     `hcMerge(rows)` (une ligne par séance : même `wid`, sinon même date ; séries mises bout à bout), `hcMetrics(mt)` (`rm`, `load`, `vol` pour poids × reps ; `rm` seul sinon), `hcMetLabel`, `hcInfoText`,
     `hcCurve(rows, mt, bw, met, per, now)` → `{ pts: [{ date, v }], cur, delta }` (points à 0 retirés ; `delta` = dernière − première séance de la période), `hcDefaultPer` (3M si 2 séances en 91 j, sinon Tout), `hcHasCurve` (carte cachée pour un exercice noté à 0 kg),
@@ -99,7 +99,7 @@ Retiré ou replié (lot 1) :
   - Écran web : `exHistHTML` (core.js), état `S.hc` (remis à zéro à chaque ouverture de fiche), actions `hcPer`, `hcMet`, `hcInfo`, `hcAll` (program.js, `hcSet` ne redessine que l'onglet), styles `.hc…` (theme.css). `exHistInfo` passe par `hcMerge` ; `histVerdict` ignore l'échauffement.
   - Écran iPhone : `mobile/src/screens/exercice/historique.tsx` (gardé chargé après la 1re ouverture de l'onglet, `index.tsx`) ; pont `exHist` (`statSets`, avec `wid` et `wu`).
   - Tests : `dev/testhistoc.py` (70), `dev/testhistorique.py` (29), `mobile/src/data/history.test.ts`.
-- **Livraison D (03/12, `sec/mobile`, non publiée) : écran « Cette semaine »** (`progSubHTML("semaine")`, ouvert par « Détail › ») — écran 5 de la maquette v2 ; plan `docs/superpowers/plans/2026-12-03-bloc3-livraison-D.md`.
+- **Livraison D (03/12, en ligne depuis le 03/12) : écran « Cette semaine »** (`progSubHTML("semaine")`, ouvert par « Détail › ») — écran 5 de la maquette v2 ; plan `docs/superpowers/plans/2026-12-03-bloc3-livraison-D.md`.
   - Grands groupes : `PG_BIG` (15 : les 18 groupes de `VOLUME_GROUPS`, sauf Dos = largeur + épaisseur et Épaules = avant + latérales + arrière ; noms courts du détail), `PG_BIG_OF` (groupe → grand groupe).
   - `pgBigVol(ws)` → `{ big, part, sub }` : `big` = séries par grand groupe (un exercice compte 1 s'il y travaille un muscle en principal, sinon ½ en secondaire, jamais 1,5) ; `part` = détail par groupe (la part de l'exercice partagée à parts égales entre ses groupes du même niveau dans ce grand groupe : le détail fait le total) ; `sub` = `volumeOf` (inchangé). Exercices sans charge musculaire (`noMuscleLoad` : cardio, étirements) ignorés.
   - `pgWeekSummary` donne aussi `big` et `part` ; `level[g]` (couleur du corps, ici et sur la carte de Progrès) = couleur du grand groupe (`hi` dès `PG_VOL_HI` = 10) si `part[g] > 0`, sinon `lo`.

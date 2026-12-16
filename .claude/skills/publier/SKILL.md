@@ -13,3 +13,4 @@ description: Procédure de la Coordination pour fusionner des branches de domain
 7. **Tracer** : ajouter une entrée datée en haut de `docs/journal.md` (domaines publiés, nouveautés, commits) et mettre `docs/ETAT.md` à jour (fonctions en ligne, lignes des domaines publiés → « en ligne », bugs).
 8. **Prévenir les domaines** : les branches `sec/*` doivent fusionner `origin/main` avant leur prochaine tâche (c'est écrit dans `docs/ETAT.md`).
 9. Rappeler à Vuthy de fermer puis rouvrir l'app sur l'iPhone et le Mac pour récupérer la mise à jour.
+10. **Revue de la mémoire** : lancer la skill `revue-memoire` (revue courte, sur ce qui vient d'être publié).

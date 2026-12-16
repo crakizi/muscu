@@ -1,4 +1,4 @@
-> **État au 26/11/2026** : branche `sec/amis` (`fcc2301`) **non fusionnée** ; SQL non appliqué dans Supabase. Fiche à tenir à jour par le domaine à chaque livraison (sections Fonctionnalités, Bugs, État, Prochaines étapes). Source : historique de la conversation claude.ai d'origine, lue en entier le 26/11.
+> **État au 17/12/2026** : **lot 2 prêt à fusionner** (05/12) sur `origin/sec/amis` (`b4f22c2`), avec la version à jour de cette fiche et de `dev/schema.sql` ; SQL non appliqué dans Supabase. Ce qui suit décrit encore le lot 1. Fiche à tenir à jour par le domaine à chaque livraison (sections Fonctionnalités, Bugs, État, Prochaines étapes). Source : historique de la conversation claude.ai d'origine, lue en entier le 26/11.
 
 # Contexte — section Amis (+ historique « Photos des plats » V1.8)
 
@@ -85,7 +85,7 @@ Source : conversation claude.ai « Amis » (99c60807-9ad1-41ad-a3a3-70905c3a1564
 ## 10. Prochaines étapes
 - **Proposition du bloc 3, livraison B (03/12, à valider par Vuthy, rien d'exécuté)** — l'écran Progrès › Records a un onglet « Amis » (derniers records des amis, classement entre amis par exercice) **prêt mais caché** : il n'apparaît que si Amis est actif et qu'un ami partage un record (`friendRecords()` dans `dev/src/progres.js`). Il manque côté Amis :
   1. **un type de partage `record`** dans `fr_shares` : `title` = nom de l'exercice, `summary` = « 150 kg × 3 », `payload` = `{ exId, mt, type, w, r, sec, km, e1rm, date }` (`type` = le type du record depuis la correction du 03/12 au soir : `charge`, `one`, `aid`, `reps`, `volume`, `time` ou `dist`, affiché en clair « charge max », « reps max »… ; `e1rm` = score de la série : 1RM estimé, avec le poids du corps pour lesté / assisté, utilisé par la bascule « 1RM estimé » du classement ; `w` × `r` = la série, utilisée par « Charge max »). Si l'exercice n'existe pas chez l'ami qui lit (exercice perso, variante), Progrès affiche le `title` et prend `mt` du partage ; un `name` dans le payload serait aussi lu (relecture du 03/12) ;
-  2. **un réglage « Partager mes records »** dans le profil Amis, **non par défaut** (privé par défaut) ; quand il est allumé, chaque nouveau record (écran Records) est partagé ; il reste visible seulement par ceux qui voient déjà le profil (`fr_can_see` : amis, ou tout le monde si profil public) ;
+  2. **un réglage « Partager mes records »** dans le profil Amis, ~~non par défaut~~ (**allumé dès qu'Amis est activé**, décidé le 05/12) ; quand il est allumé, chaque nouveau record (écran Records) est partagé ; il reste visible seulement par ceux qui voient déjà le profil (`fr_can_see` : amis, ou tout le monde si profil public) ;
   3. **le bouton 👏** (un tap par ami et par record, compteur visible par l'auteur) : nouvelle table `fr_cheers`.
   SQL proposé (à relire avec Vuthy avant de l'ajouter à `dev/schema.sql`) :
   ```sql

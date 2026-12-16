@@ -1,6 +1,6 @@
 # Design system
 
-_Référence pour toutes les sessions. Mis à jour le 27/11/2026 : design system 2 **intégré** sur la branche `sec/design-systeme` (actif par défaut), **pas encore publié** (attend le « publie » de Vuthy)._
+_Référence pour toutes les sessions. Mis à jour le 27/11/2026 : design system 2 **intégré** sur la branche `sec/design-systeme` (actif par défaut), **en ligne depuis le 27/11/2026**._
 
 ## 0. Où en est-on ?
 | Sujet | Statut |

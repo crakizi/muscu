@@ -17,7 +17,7 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 
 ## Maintenant (décisions de Vuthy attendues)
 1. **Design façon Liftin'** : accent bleu choisi (26/11), 2ᵉ passe (séance à grosses lignes, cartes illustrées, 5 onglets), puis publier.
-2. **Corriger** le bug « Copier hier retire du frigo ».
+2. **Corriger** le test « Copier hier retire du frigo » (l'app marche).
 3. **Alléger le Frigo** (65 boutons → un tap sur l'aliment ouvre ses actions, frigo 3D derrière une icône).
 4. **Nutrition** : « Mes besoins » ramené dans Nutrition ; supprimer l'ancienne `viewKitchen`.
 5. **Programmes** cardio / HIIT / camp / abdos (après validation de la liste) : un minuteur, 3 modes, 2 boutons visibles, séance comptée « cardio » pour la nutrition.
