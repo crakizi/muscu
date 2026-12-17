@@ -6,7 +6,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Quoi** : avant chaque envoi qui peut toucher `main`, Claude Code demande à Vuthy de cliquer sur « Autoriser ». Les autres branches et les autres projets passent sans question. Branche `coord/verrou-main`.
 - **Où** : dans les réglages de Claude Code sur le Mac (`~/.claude/hooks/verrou-main-muscu.py` et `~/.claude/settings.json`), donc valable pour toutes les copies de travail ; pas dans ce dépôt.
 - **Contrôle** : 42 commandes simulées, toutes justes ; envoi à blanc réel retenu jusqu'à l'autorisation (mode automatique).
-- **Limites** : il ne voit que les commandes lancées par Claude Code sur ce Mac ; un envoi caché dans un programme autre qu'un script shell, ou passé à un shell par un tube (`… | bash`), lui échappe ; non essayé dans les autres modes d'autorisation.
+- **Limites** : il ne voit que les commandes lancées par Claude Code sur ce Mac ; un envoi caché dans un programme autre qu'un script shell lui échappe (une commande passée à un shell par un tube est vue depuis la correction du 17/12, « Oui, corrige » de Vuthy : 60 cas simulés, tous justes) ; non essayé dans les autres modes d'autorisation.
 
 ## 17/12/2026 (3) — Organisation : rangement du Mac, sans rien supprimer (demande de Vuthy), rien de changé dans l'app — **publiée le 17/12** (« Publie » de Vuthy)
 - **Accord** : « tout ranger sans rien supprimer » (17/12). Branche `coord/rangement-mac`.
