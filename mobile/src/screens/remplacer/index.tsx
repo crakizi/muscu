@@ -3,7 +3,7 @@ import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ExThumb } from '@/components/ex-thumb';
 import { type Alt, call, type Replace, type SalleDec, showWeb, showWebTab } from '@/data/bridge';
@@ -43,6 +43,12 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
   const [dec, setDec] = useState<SalleDec | null>(null);
   const [extra, setExtra] = useState<Extra>({});
   const [busy, setBusy] = useState(false);
+  // exercices écartés (« Ne plus me le proposer ») : un lien discret en bas des suggestions, « Remettre » comme dans le Profil du web (17/12)
+  const [out, setOut] = useState<{ id: string; name: string }[]>([]);
+  const loadOut = useCallback(() => { call<{ id: string; name: string }[]>('banned').then(setOut).catch(() => {}); }, []);
+  useEffect(loadOut, [loadOut]);
+  const unban = () => ActionSheetIOS.showActionSheetWithOptions({ title: 'Exercices écartés', message: 'Touche un exercice pour qu’il soit de nouveau proposé.', options: [...out.map(x => `Remettre ${x.name}`), 'Annuler'], cancelButtonIndex: out.length },
+    k => { if (k < out.length) call('unban', out[k].id).then(() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); loadOut(); load(); }).catch(() => {}); });
   const [all, setAll] = useState(showAll);
   const done = () => { if (pop > 1 && router.canDismiss()) router.dismiss(pop); else router.back(); };
   const load = useCallback(() => call<Replace | null>('replace', i, all).then(setV).catch(() => {}), [i, all]);
@@ -188,6 +194,8 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
     <View style={{ flex: 1, backgroundColor: t.card }}>
       <FlatList data={rowsList} keyExtractor={r => r.k} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.wrap, (!!v.dec || !!dec) && { paddingBottom: 110 }]} ListHeaderComponent={header}
         ListEmptyComponent={<Text style={[s.body, { color: t.muted, textAlign: 'center', marginTop: space[4] }]}>{empty}</Text>}
+        ListFooterComponent={!searching && tab === 'sug' && out.length ? (
+          <Pressable onPress={unban} style={s.outs} accessibilityRole="button"><Text style={[s.small, { color: t.muted }]}>{out.length} exercice{out.length > 1 ? 's' : ''} écarté{out.length > 1 ? 's' : ''} · Remettre ›</Text></Pressable>) : undefined}
         renderItem={({ item: r }) => <AltRow r={r} t={t} busy={busy} onTake={take} />} />
       {/* collé en bas de la fenêtre (cahier § 8.6) : la ligne, ou le bandeau « Annuler » juste après avoir décoché */}
       {!!dec && !undo && (
@@ -238,6 +246,7 @@ function AltRow({ r, t, busy, onTake }: { r: { a: Alt; dim?: boolean; head?: str
 }
 
 const s = StyleSheet.create({
+  outs: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: space[2] },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   wrap: { padding: space[4], paddingTop: space[5], paddingBottom: space[6] * 2 },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[3] },

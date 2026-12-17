@@ -13,8 +13,10 @@ import { paceLine, type RecKind } from '@/data/measure';
 import { navOnce } from '@/data/once';
 import { cellTxt, type Field, fmtNum, type PadField, type PadState } from '@/data/pad';
 import { recGap, recLine, recordBefore, recSet, REC_WHY } from '@/data/records-live';
+import { goalTag } from '@/data/seance-extra';
 import { moreLastTime, type Row, startLine, variantLine } from '@/data/seance-rows';
 import { kindColor } from '@/screens/seance/numpad';
+import { BAR_LABEL } from '@/screens/seance/plate-bar';
 import { font, radius, space, type Tokens } from '@/theme';
 
 // Un exercice de la séance, façon Hevy (maquette S1 validée par Vuthy, 06/12) : petite photo + nom (un tap = la fiche), ⋯ à droite
@@ -36,11 +38,12 @@ type Props = {
   ex: LiveEx; i: number; t: Tokens; rows: Row[]; recs: (RecKind | null)[]; all: LiveEx[]; ssOk: boolean;
   focus: { row: number; field: Field } | null; pad: PadState | null; bubble: number | null;
   onCell: (row: number, field: Field) => void; onCheck: (row: number) => void; onRemove: (row: number) => void; onAdd: () => void; onRec: (row: number | null) => void;
+  onDone: () => void; // « Exercice fini » (menu ⋯) : la carte se replie
   // exercice en durée (17/12) : la ligne du chrono (en marche, ou arrêté et prêt à reprendre)
   chrono: ChronoOn | null; onChrono: (row: number) => void; onChronoStop: () => void; onChronoCancel: () => void;
 };
 type ChronoOn = { row: number; on: boolean; key: string; goal: number; sec: number };
-export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec, chrono, onChrono, onChronoStop, onChronoCancel }: Props) {
+export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec, onDone, chrono, onChrono, onChronoStop, onChronoCancel }: Props) {
   const mt = ex.mt ?? 'wr', cols = colsOf(mt), dark = useColorScheme() === 'dark';
   // « Retirer » : la ligne se referme d'abord, puis elle est retirée. Retirée tout de suite, elle disparaissait pendant que
   // le geste de glissement était encore en cours, et plus aucune ligne ne se laissait glisser ensuite (jusqu'au redémarrage)
@@ -66,7 +69,24 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
   const removeEx = () => Alert.alert(`Retirer ${ex.name} ?`, ex.sets.length ? 'Ses séries déjà notées sont gardées dans la séance.' : undefined, [{ text: 'Annuler', style: 'cancel' },
     { text: 'Retirer', style: 'destructive', onPress: () => { call('removeEx', i).then(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {}); } }]);
   const go = (pathname: string, params?: Record<string, string>) => { if (navOnce()) router.push(params ? { pathname: pathname as never, params } : (pathname as never)); };
+  // poids de la barre (type de barre de cet exercice) : sert aux disques et à l'échauffement proposé ; même réglage que le Profil web
+  const askBar = () => { const b = ex.bar; if (!b) return;
+    Alert.prompt(`Poids de la ${BAR_LABEL[b.kind]}`, 'En kilos, barre seule. 0 si tu ne sais pas : on compte alors juste les disques.', [{ text: 'Annuler', style: 'cancel' },
+      { text: 'Enregistrer', onPress: (v?: string) => { const kg = parseFloat(String(v ?? '').replace(',', '.')); if (kg >= 0 && kg <= 60) act('bar', { kind: b.kind, kg }); } }], 'plain-text', b.kg != null ? String(b.kg).replace('.', ',') : '', 'decimal-pad'); };
+  const worked = ex.sets.filter(z => !z.wu), tag = goalTag(ex.hint, ex.sets);
   const todo = rows.filter(r => !r.logged).map(r => rows.indexOf(r)), nextTodo = chrono && chrono.row >= 0 ? chrono.row : todo[0];
+
+  // « Exercice fini » : une seule ligne, un toucher la rouvre (le « Fini » / « Modifier » du web)
+  if (ex.done && worked.length) return (
+    <Pressable onPress={() => { Haptics.selectionAsync(); act('reopen', { i }); }} style={[s.card, s.folded, { backgroundColor: t.card }, ex.ss ? { borderLeftWidth: 4, borderLeftColor: t.roles.soft } : null]}
+      accessibilityRole="button" accessibilityLabel={`${ex.name}, fini, ${worked.length} série${worked.length > 1 ? 's' : ''}. Rouvrir`}>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={[s.name, { color: t.text }]} numberOfLines={1}><Text style={{ color: t.fn.ok }}>✓ </Text>{ex.name}</Text>
+        <Text style={[s.subTxt, { color: t.muted }]} numberOfLines={1}>{worked.length} série{worked.length > 1 ? 's' : ''} · {worked.map(z => fmt(z as never)).join(' · ')}</Text>
+      </View>
+      <Text style={[s.subTxt, { color: t.accent, fontWeight: '700' }]}>Modifier</Text>
+    </Pressable>
+  );
 
   return (
     <View style={[s.card, { backgroundColor: t.card }, ex.ss ? { borderLeftWidth: 4, borderLeftColor: t.roles.soft } : null]}>
@@ -86,6 +106,8 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
               {ssOk ? <SButton label={ex.ss ? 'Retirer du superset' : 'Ajouter à un superset'} systemImage="link" onPress={superset} /> : <></>}
               <SButton label="Repos de cet exercice" systemImage="timer" onPress={setRest} />
               <SButton label={note ? 'Modifier la note' : 'Ajouter une note'} systemImage="note.text" onPress={addNote} />
+              {ex.bar && mt === 'wr' ? <SButton label={`Poids de la ${BAR_LABEL[ex.bar.kind]}${ex.bar.kg ? ` : ${String(ex.bar.kg).replace('.', ',')} kg` : ''}`} systemImage="scalemass" onPress={askBar} /> : <></>}
+              {worked.length ? <SButton label="Exercice fini" systemImage="checkmark.circle" onPress={onDone} /> : <></>}
             </Section>
             <Section>
               <SButton label="Ne plus me le proposer" systemImage="eye.slash" onPress={() => go('/masquer', { i: String(i), name: ex.name, id: ex.id, ...(ex.img ? { img: ex.img } : {}) })} />
@@ -98,7 +120,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
         <Pressable onPress={setRest} style={[s.pill, { backgroundColor: t.soft }]} accessibilityRole="button" accessibilityLabel={`Repos ${restTxt(ex.rest)}. Changer`}>
           <Text style={[s.pillTxt, { color: dark ? t.accent : t.roles.hero }]}>⏱ {restTxt(ex.rest)}</Text>
         </Pressable>
-        {mt !== 'time' && mt !== 'dist' && <Text style={[s.subTxt, { color: t.muted }]}>{ex.rr[0]}-{ex.rr[1]} reps visées</Text>}
+        {mt !== 'time' && mt !== 'dist' && <Text style={[s.subTxt, { color: t.muted }]}>{ex.rr[0]}-{ex.rr[1]} reps visées{tag ? ` · ${tag}` : ''}</Text>}
         {!!pace && <Text style={[s.subTxt, { color: t.muted }]}>{pace}</Text>}
       </View>
       {/* 4c (09/12) : ligne ambre si l'exercice peut charger une douleur déclarée ; elle ouvre « Remplacer » */}
@@ -227,6 +249,7 @@ function RecBubble({ t, ex, i, row, kind, onClose }: { t: Tokens; ex: LiveEx; i:
 
 const s = StyleSheet.create({
   card: { borderRadius: radius.lg, paddingVertical: space[3], overflow: 'hidden' },
+  folded: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[4] },
   ssTag: { fontSize: font.xs, fontWeight: '700', paddingHorizontal: space[3], marginBottom: space[1] },
   head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space[3], gap: space[2] },
   headMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[3] },

@@ -33,6 +33,7 @@ export type RowsIn = {
   planK?: string[] | null; planN?: number;                // plan série par série du programme / séries prévues (décharge, rattrapage)
   sug?: { w: number | null; up?: boolean } | null; rr: [number, number]; mt: Mt; step: number;
   eq?: string | null; sib?: Sib | null; bw?: number; // poids du corps (lesté / assisté)
+  bar?: number | null; // poids de la barre réglé : l'échauffement proposé ne descend jamais dessous (17/12)
   start?: number | null; // remplaçant jamais fait pris par « Prendre » : son poids de départ « environ » (app web, conseil.js liveStart)
 };
 
@@ -115,7 +116,7 @@ export function buildRows(x: RowsIn): Row[] {
     if (h.cls === 'w') {
       if (pv) return { w: pv.w, r: pv.r };
       const top = x.sug?.w ?? byCls(x.prev).work[0]?.w ?? st ?? null, [k, r] = W_RAMP[Math.min(h.rank, 2)];
-      return { w: mt === 'r' ? 0 : top ? roundTo(nz(top) * k, step) : null, r };
+      return { w: mt === 'r' ? 0 : top ? Math.max(roundTo(nz(top) * k, step), Math.min(nz(x.bar), nz(top))) : null, r };
     }
     if (h.cls === 'd') {
       if (pv) return { w: pv.w, r: pv.r };

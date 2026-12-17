@@ -9,6 +9,7 @@ import { setExMedia } from '@/data/exmedia';
 import { fmtHistDay, hcMerge, type HRaw } from '@/data/history';
 import { isWorkSet, type MSet, sugM, sugPillM } from '@/data/measure';
 import { recSet } from '@/data/records-live';
+import { nextGoal, realRests, withRir } from '@/data/seance-extra';
 import { sugPill } from '@/data/sug';
 import { BlockTitle, GroupTitle, MusclesLines } from '@/screens/exercice/parts';
 import { RangeRow } from '@/screens/exercice/reps';
@@ -47,6 +48,14 @@ export function ResumeView({ x, at, i, live, t, dark, show3d, onRefus }: {
   // charge conseillée : le même conseil que la séance (poids × reps : sugPill ; autres types de mesure : sugPillM)
   const pill = live && me ? (mt === 'wr' ? sugPill(me.sug) : sugPillM(sugM(mt, me.last?.sets ?? null, me.rr, vm?.inc ?? 2.5), mt)) : null;
 
+  const rirOf = (z: MSet) => (z as { rir?: number | null }).rir ?? null;
+  const goal = live && me ? nextGoal(me.hint, me.sets) : null, rests = live && me ? realRests(me.sets) : [];
+  const today = [
+    ...(goal ? [goal] : []),
+    ...(live && me && vm?.live?.light ? [`🔋 Décharge : ${me.planN ? `${me.planN} série${me.planN > 1 ? 's' : ''}` : 'environ moitié moins de séries'} à la charge habituelle, 3-4 reps en réserve`] : []),
+    ...(rests.length ? [`Repos réels entre tes séries : ${rests.join(' · ')}`] : []),
+  ];
+
   // « Lier en superset » (bloc 2, livraison C) : choisir un exercice déjà dans la séance, sans recherche ; « Délier » pour annuler
   const superset = () => {
     if (me?.ss) { call('ssUnlink', i).then(() => router.back()).catch(() => {}); return; }
@@ -79,10 +88,19 @@ export function ResumeView({ x, at, i, live, t, dark, show3d, onRefus }: {
       <View style={[s.block, { backgroundColor: t.page }]}>
         <BlockTitle label="La dernière fois" right={last && work.length ? fmtHistDay(last.date) : undefined} t={t} />
         {work.length
-          ? <Text style={[s.sets, { color: t.text }]} accessibilityLabel={`La dernière fois, ${fmtHistDay(last!.date)} : ${work.map(z => recSet(z, mt)).join(', ')}`}>{work.map(z => recSet(z, mt)).join(' · ')}</Text>
+          ? <Text style={[s.sets, { color: t.text }]} accessibilityLabel={`La dernière fois, ${fmtHistDay(last!.date)} : ${work.map(z => recSet(z, mt) + (rirOf(z) != null ? `, RIR ${rirOf(z)}` : '')).join(', ')}`}>{work.map(z => withRir(recSet(z, mt), { rir: rirOf(z) })).join(' · ')}</Text>
           : known && <Text style={[s.small, { color: t.muted }]}>Pas encore de séance avec cet exercice.</Text>}
+        {work.some(z => rirOf(z) != null) && <Text style={[s.small, { color: t.muted }]}>@ : répétitions gardées en réserve (RIR)</Text>}
         {!!pill && <SugPill pill={pill} t={t} />}
       </View>
+
+      {/* ce que la carte web montre en plus (17/12) : rangé ici, la carte de la séance reste épurée */}
+      {!!today.length && (
+        <View style={[s.block, { backgroundColor: t.page }]}>
+          <BlockTitle label="Aujourd’hui" t={t} />
+          {today.map(x => <Text key={x} style={[s.small, { color: t.text, marginTop: space[1] }]}>{x}</Text>)}
+        </View>
+      )}
 
       <View style={[s.block, { backgroundColor: t.page }]}>
         <BlockTitle label="Muscles" t={t} />

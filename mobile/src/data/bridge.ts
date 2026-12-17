@@ -74,7 +74,8 @@ export type Replace = { i: number; id: string; name: string; img: string | null;
   // (« Pas cette machine ici ? ») ; absents avec une app web publiée plus ancienne : les mots « dans ta salle », pas de ligne
   lieu?: string; txt?: { bar: string; seul: string; vide: string }; dec?: { id: string; nom: string; q: string; t: string } | null };
 export type SalleDec = { id: string; nom: string; lieu: string; lieuTxt: string; avant: unknown };
-export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean }; lieuHab?: string | null; today?: string; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
+export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean }; deload?: { until?: string; weeks?: number; why?: string[] } | null; // décharge en cours (until) ou conseillée (lot 7, 17/12)
+  lieuHab?: string | null; today?: string; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
     lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; day?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
@@ -295,6 +296,8 @@ export const INJECT = `(function(){
       // ce que sait faire l'app web en ligne : pas de bouton qui ne ferait rien avec une version plus ancienne
       out.caps = { pause: typeof wPauseNow === 'function', today: typeof progRirOff === 'function', ss: typeof ssLinkLive === 'function', unchecked: typeof uncheckedInfo === 'function', day: typeof sxMoveDay === 'function', past: typeof pastGo === 'function' && typeof addDays === 'function',
         gen: typeof ACT.genOpen === 'function', salle: typeof ACT.msOpen === 'function', lieu: typeof lieuJourSet === 'function' }; out.today = todayKey();
+      // décharge en cours ou conseillée (deloadCardHTML du web, onglet Séance)
+      try { var da = !liveWorkout() && typeof deloadAdvice === 'function' && ACT.deloadStart ? deloadAdvice() : null; out.deload = !da ? null : da.active ? { until: da.until } : { weeks: da.weeks, why: da.why }; } catch (e) { out.deload = null; }
       out.lieuHab = typeof lieuHabituel === 'function' ? lieuHabituel() : null; // lieu proposé avant de commencer
       // bloc 2, livraison C : séance fermée toute seule (5 h sans série), avec « Annuler »
       var ac = typeof autoClosedW === 'function' ? autoClosedW() : null;
@@ -434,6 +437,10 @@ export const INJECT = `(function(){
       painAgree: function(){ return typeof painAgree === 'function' ? painAgree() : false; },
       painAdd: function(zone, level, source){ return typeof painAdd === 'function' ? painAdd(zone, level || 2, source || 'seance') : null; },
       painRemove: function(zone){ return typeof painRemove === 'function' ? painRemove(zone) : null; },
+      // décharge : 'Start' | 'Stop' | 'Snooze' (mêmes actions que la carte du web) ; exercices écartés : la liste, et « Remettre »
+      deload: function(k){ var f = ACT['deload' + k], t0 = toast; if (!f) return false; toast = function(){}; try { f(); } finally { toast = t0; } return true; }, // message du web coupé : il dépassait de la barre d'onglets
+      banned: function(){ return Array.from(banned()).map(function(id){ return { id: id, name: getEx(id).name }; }); },
+      unban: function(id){ unbanEx(id); return true; },
       painLater: function(zone){ return typeof painAskLater === 'function' ? painAskLater(zone) : null; },
       // Profil › Mes douleurs (page web) : « Modifier », « Autre… »
       painsPage: function(add){ S.pn = add ? { add: true, zone: null, level: 2 } : {}; S.sheet = null; S.tab = typeof viewDouleurs === 'function' ? 'douleurs' : 'profile'; render(); return true; },

@@ -77,7 +77,7 @@ function Loading({ t, ready }: { t: Tokens; ready: boolean }) {
 function Choose({ t }: { t: Tokens }) {
   const { vm } = useSeance();
   const [all, setAll] = useState(false);
-  const P = vm!.prog, nx = P?.next, C = vm!.caps ?? {}, hab = vm!.lieuHab;
+  const P = vm!.prog, nx = P?.next, D = vm!.deload, C = vm!.caps ?? {}, hab = vm!.lieuHab;
   // lieu de la prochaine séance, avant de commencer (17/12) ; « Ma salle » est dans la même feuille : pas de bouton en plus
   const pk = useSyncExternalStore(StartLieu.subscribe, StartLieu.snap, StartLieu.snap), lieu = C.lieu && hab ? lieuOf(pk, vm!.today, hab) : null;
   const lieuAsk = () => { Haptics.selectionAsync(); const o = [...LIEUX.map(([k, n]) => `${k === lieu ? '✓ ' : ''}${n}${k === hab ? ' · habituel' : ''}`), ...(C.salle ? ['Ma salle : mon matériel…'] : []), 'Annuler'];
@@ -152,6 +152,18 @@ function Choose({ t }: { t: Tokens }) {
           <Pressable onPress={() => { startSeance(nx.name); }} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${nx.name}`}>
             <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Commencer</Text>
           </Pressable>
+        </View>
+      )}
+      {/* décharge en cours ou conseillée (17/12, carte du web) ; jamais pendant une séance */}
+      {!!D && (
+        <View style={[s.ask, { backgroundColor: t.card, borderColor: D.until ? t.roles.soft : t.fn.warnFill + '80' }]}>
+          <Text style={[s.pbT, { color: t.text }]}>🔋 {D.until ? 'Semaine de décharge en cours' : 'Une semaine de décharge serait utile'}</Text>
+          <Text style={[s.pbS, { color: t.muted }]}>{D.until ? `Jusqu’au ${dayLabel(D.until, vm!.today || '')} : mêmes exercices et mêmes charges, environ moitié moins de séries, 3-4 reps en réserve.`
+            : `Ta fatigue s’accumule depuis ${(D.weeks ?? 0) >= 2 ? `${D.weeks} semaines` : 'plusieurs semaines'}${D.why?.length ? ` : ${D.why.join(' · ')}` : ''}. Pendant 7 jours : mêmes charges, moitié moins de séries.`}</Text>
+          <View style={s.askRow}>
+            <Pressable onPress={() => { Haptics.selectionAsync(); call('deload', D.until ? 'Stop' : 'Snooze').catch(() => {}); }} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>{D.until ? 'Arrêter la décharge' : 'Pas maintenant'}</Text></Pressable>
+            {!D.until && <Pressable onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); call('deload', 'Start').catch(() => {}); }} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.onAction }]}>Cette semaine</Text></Pressable>}
+          </View>
         </View>
       )}
       {P && nx ? (
@@ -253,7 +265,7 @@ function Live({ t }: { t: Tokens }) {
   const stepOf = (e: LiveEx) => stepFor(e.eq, vm!.inc, vm!.plateMin);
   const rowsOf = (i: number, pend?: Pend[]) => { const e = exOf(i), mt = e.mt ?? 'wr';
     return buildRows({ sets: e.sets, pend: pend ?? e.pend, prev: e.prev?.sets ?? null, planK: e.planK, planN: e.planN, sug: mt === 'wr' ? e.sug : null,
-      rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw, start: e.start }); };
+      rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw, start: e.start, bar: e.bar?.kg }); };
   const keep = (i: number, sets: SetRow[], pend: Pend[]) => setOptim(o => ({ ...o, [i]: { sets, pend, at: Date.now() } }));
   const C = vm?.caps ?? {}; // ce que sait faire l'app web en ligne (pas de bouton qui ne ferait rien)
 
@@ -406,7 +418,7 @@ function Live({ t }: { t: Tokens }) {
     if (!n) { go(); return; }
     const opts = ['Les faire', 'Les retirer', ...(C.unchecked && vm!.prog ? ['Les garder pour la prochaine fois'] : []), 'Annuler'];
     ActionSheetIOS.showActionSheetWithOptions({ title: `${n} série${n > 1 ? 's' : ''} pas faite${n > 1 ? 's' : ''}`, message: L.map(x => `${exOf(x.i).name} : ${x.n}`).join(' · '), options: opts, destructiveButtonIndex: 1, cancelButtonIndex: opts.length - 1 },
-      k => { if (k === 0) { const y = ys.current[L[0].i]; if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }
+      k => { if (k === 0) { const y = ys.current[L[0].i]; if (live.ex[L[0].i].done) act('reopen', { i: L[0].i }); if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }
         else if (k === 1) { Chrono.clear(); L.forEach(x => { keep(x.i, exOf(x.i).sets, []); act('pend', { i: x.i, pend: [], skip: x.n }); }); setTimeout(go, 150); }
         else if (k === 2 && opts.length === 4) go(); });
   };
@@ -480,7 +492,7 @@ function Live({ t }: { t: Tokens }) {
                 focus={focus?.i === i ? { row: focus.row, field: focus.field } : null} pad={focus?.i === i ? pad : null} bubble={bubble?.i === i ? bubble.row : null}
                 chrono={chi === i && chx ? { row: chronoRow(rows), on: !!chr.run, key: chx.key, goal: chx.goal, sec: chr.held?.sec ?? 0 } : null}
                 onChrono={row => chronoGo(i, row)} onChronoStop={chronoStop} onChronoCancel={chronoReset}
-                onCell={(row, f) => openCell(i, row, f)} onCheck={row => check(i, row)} onRemove={row => remove(i, row)} onAdd={() => add(i)} onRec={row => setBubble(row == null ? null : { i, row })} />
+                onCell={(row, f) => openCell(i, row, f)} onCheck={row => check(i, row)} onRemove={row => remove(i, row)} onAdd={() => add(i)} onRec={row => setBubble(row == null ? null : { i, row })} onDone={() => { if (focus?.i === i) close(); if (chi === i && chr.run) chronoStop(); act('done', { i }); Haptics.selectionAsync(); }} />
             </View>
           );
         })}
