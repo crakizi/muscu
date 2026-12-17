@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 17/12/2026 (7) — Publication : un seul chrono dans la barre du bas de l'iPhone (« Publie » de Vuthy)
+- **Publié** : `claude/chrono-barre` (`d885bcc`, choix B de Vuthy : le chrono d'une série en durée prend la place du repos en bas, jamais deux chronos ; détail `muscu.md` § 31) et la revue courte de la mémoire `coord/revue-2026-12-17-4` (docs seulement). Version en ligne `1797514292`, publication `947b420`. Retour possible : `c8c2287`.
+- **Tests juste avant** : iPhone 390 sur 390, types sans erreur ; `testfin` 102 sur 102, `testhistoc` 70 sur 70, `testcatalogue` 66 sur 66, `testscenarios` 81 sur 82 (« Copier hier », déjà connu) ; version compilée ouverte, 5 onglets, 0 erreur JS.
+- **Web** : aucun changement visible. **iPhone** : le nouveau chrono arrive avec la prochaine ouverture de l'app (la fermer puis la rouvrir).
+- **Autres sessions** : fusionner `origin/main` avant la prochaine tâche (fichiers touchés : `mobile/src/data/chrono.ts`, `mobile/src/screens/seance/`, `mobile/src/app/index.tsx`).
+
 ## 17/12/2026 (6) — Publication de la séance iPhone au niveau du web (« Publie » de Vuthy)
 - **Publié** : la branche `claude/seance-iphone-parite` (entrée ci-dessous), posée sur `main` sans conflit. Version en ligne `1797510026`, publication `4c55e00`. Retour possible : `7383a3f`.
 - **Tests juste avant** : iPhone 390 sur 390 ; `testfin` 102 sur 102, `testhistoc` 70 sur 70, `testcatalogue` 66 sur 66, `testscenarios` 81 sur 82 (« Copier hier », déjà connu) ; version compilée ouverte, 5 onglets sans erreur.
