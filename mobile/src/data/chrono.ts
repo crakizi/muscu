@@ -52,3 +52,16 @@ export function shiftIdx(idx: number, gone: number[], added = 0): number | null 
   return gone.includes(idx) ? null : idx - gone.filter(g => g < idx).length + added;
 }
 export const clockTxt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+// Barre du bas (choix B de Vuthy, 17/12 : « un seul chrono, en bas ») : le chrono de la série prend la place du repos.
+// La barre lit ces actions avec useSyncExternalStore (jamais un simple appel pendant le dessin : il serait gardé en mémoire et resterait vide).
+export type BarActs = { label: string; pause: () => void; resume: () => void; finish: () => void; reset: () => void };
+// label : le dernier nom affiché, gardé quand la séance est réduite (la barre montre alors le temps et « Voir »)
+export type BarState = { acts: BarActs | null; label: string };
+let bar: BarState = { acts: null, label: '' };
+const barSubs = new Set<() => void>();
+export const ChronoBar = {
+  set(a: BarActs | null) { if (a === bar.acts) return; bar = { acts: a, label: a?.label ?? bar.label }; barSubs.forEach(f => f()); },
+  get(): BarState { return bar; },
+  subscribe(f: () => void) { barSubs.add(f); return () => { barSubs.delete(f); }; },
+};

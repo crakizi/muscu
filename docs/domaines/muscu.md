@@ -520,3 +520,12 @@ V150 à V166 dans `docs/questions-ouvertes.md`.
 **À décider avec Vuthy** : 10 questions (montre, import, sauvegarde, carte à partager, minuteur d'intervalles, course, garde-fou, séries spéciales, widget ou Siri, livres). Déjà ouvertes et liées : Q16, Q17, Q19, Q20, Q21, Q34, Q40.
 
 **Limites** : pas d'essai sur un vrai iPhone ; boutons de la carte sur la montre pas vérifiés.
+
+## 31. Un seul chrono, dans la barre du bas (17/12/2026, branche `claude/chrono-barre`)
+- **Décision de Vuthy** (choix B parmi 3 maquettes, « B, un seul en bas ») : le chrono d'une série en durée (gainage…) ne s'affiche plus dans une bande sous l'exercice. Il prend la place de la barre de repos, en bas, avec le même look. Jamais deux chronos à l'écran.
+- **Comment ça marche** : ▶ sur la ligne lance la série (un repos en cours s'arrête). La barre montre l'exercice et la série, le temps en gros, « / objectif » et ■ + « Fini ». Arrêté : ▶ (reprendre), « Zéro » (repartir de zéro) et « Fini ». « Fini » note le temps fait, puis la même barre passe au repos. La barre devient verte quand l'objectif est atteint. Séance réduite : le temps, le nom et « Voir », qui rouvre la séance. Dans la ligne, la case montre le temps qui passe ; ▶/■ et ✓ de la ligne restent.
+- **Retiré** : la bande sous l'exercice (gros temps, objectif, « Annuler »). « Annuler » devient « Zéro » dans la barre.
+- **Piège corrigé** : sur l'iPhone, une valeur lue directement pendant le dessin est gardée en mémoire par l'outil qui optimise l'app. La barre lit donc ses actions par abonnement (`ChronoBar` dans `chrono.ts`) et relit les actions au moment du toucher. Sans ça, « Fini » notait l'objectif au lieu du temps.
+- **Fichiers** : `mobile/src/data/chrono.ts` (`ChronoBar`), `mobile/src/screens/seance/chrono-pill.tsx` (nouveau), `rest-pill.tsx`, `index.tsx`, `exercise-block.tsx`, `mobile/src/app/index.tsx`.
+- **Vérifié** : simulateur (données d'exemple) : lancer pendant un repos, ■, « Fini » après ■ (10 s notées), « Fini » en marche (28 s notées), séance réduite puis « Voir » ; tests iPhone 390/390, types et lint propres. **Pas vérifié** : « Zéro » et ▶ de la barre au simulateur (mêmes fonctions que la ligne), vrai iPhone (son, vibration). Le web ne change pas.
+

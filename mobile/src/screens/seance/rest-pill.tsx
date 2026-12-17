@@ -1,5 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useSyncExternalStore } from 'react';
+
+import { Chrono } from '@/data/chrono';
 import { Rest, useRest } from '@/data/rest';
 import { usePadH } from '@/screens/seance/numpad';
 import { font, radius, space, type Tokens } from '@/theme';
@@ -11,8 +14,8 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 // Notification quand l'app est en arrière-plan (rest.ts). La cloche (son / vibration) est passée dans Profil › Réglages muscu
 // « Fin du repos » (le même réglage, gardé) : la barre garde 3 boutons.
 export function RestPill({ t, bottom }: { t: Tokens; bottom: number }) {
-  const r = useRest(), ph = usePadH();
-  if (!r.on) return null;
+  const r = useRest(), ph = usePadH(), ch = useSyncExternalStore(Chrono.subscribe, Chrono.snap, Chrono.snap);
+  if (!r.on || ch.run || ch.held) return null; // le chrono d'une série prend cette place (chrono-pill.tsx) : jamais deux chronos
   const pct = r.total ? Math.min(1, 1 - r.left / r.total) : 1;
   const bg = r.over ? t.fn.ok : t.roles.hero;
   return (

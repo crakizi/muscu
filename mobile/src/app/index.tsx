@@ -8,6 +8,7 @@ import { NATIVE, pillShown } from '@/data/shell';
 import { Nutrition } from '@/screens/nutrition';
 import { EndedToast, Seance, SeanceSheet } from '@/screens/seance';
 import { LivePill, usePillSpace } from '@/screens/seance/live-pill';
+import { ChronoPill } from '@/screens/seance/chrono-pill';
 import { RestPill } from '@/screens/seance/rest-pill';
 import { space, useTokens } from '@/theme';
 
@@ -37,6 +38,7 @@ export default function Home() {
       {over && <View style={[StyleSheet.absoluteFill, { bottom: nav }]} pointerEvents="box-none"><SeanceSheet /></View>}
       <LivePill t={t} bottom={nav + space[2]} />
       <RestPill t={t} bottom={nav + space[2] + lift} />
+      <ChronoPill t={t} bottom={nav + space[2] + lift} />
       <EndedToast />
       <RestAlertSync />
     </View>

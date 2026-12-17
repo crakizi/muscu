@@ -11,7 +11,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { ScreenHeader } from '@/components/screen-header';
 import { act, call, type LiveEx, openLive, openSeanceWeb, reduceLive, type SetRow, showWebTab, startSeance, useSeance, useShell } from '@/data/bridge';
-import { Chrono, chronoAt } from '@/data/chrono';
+import { Chrono, ChronoBar, chronoAt } from '@/data/chrono';
 import '@/data/chrono-run';
 import { Ended } from '@/data/ended';
 import { fmtPace, liveRecordKind, recordLabel, setScore } from '@/data/measure';
@@ -280,6 +280,7 @@ function Live({ t }: { t: Tokens }) {
   const chronoStop = (from?: Edit | null): Edit | null => { if (!chr.run || chi < 0) return null; const same = from?.i === chi ? from : null, rows = same?.rows ?? rowsOf(chi), sets = same?.sets ?? exOf(chi).sets, at = chronoRow(rows), sec = Chrono.pause(); if (at < 0 || sec == null) return null;
     const pend = typePending(rows, at, 'sec', sec); keep(chi, sets, pend); act('pend', { i: chi, pend }); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); return { i: chi, sets, rows: rowsOf(chi, pend, sets) }; };
   const chronoGo = (i: number, at: number) => { const typed = focus ? commit() : null, stopped = chronoStop(typed); // un seul à la fois : le temps de l'autre n'est pas perdu
+    Rest.stop(); // la série commence : le repos est fini, le chrono prend sa place en bas
     const res = stopped?.i === i ? stopped : typed, rows = res?.i === i ? res.rows : rowsOf(i), row = rows[at]; if (!row || row.logged) return; setFocus(null); setPad(null); setBubble(null);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (chr.held && chi === i && chr.held.at?.idx === row.idx && chr.held.sec === row.vals.sec) { Chrono.resume(); return; }
@@ -383,6 +384,18 @@ function Live({ t }: { t: Tokens }) {
   const ask = !live.paused && live.lastAct && !(live.askOff && live.askOff >= live.lastAct) && now - live.lastAct >= 15 * 60000 ? { since: live.lastAct, min: Math.floor((now - live.lastAct) / 60000) } : live.ask ?? null;
   const pause = () => { Haptics.selectionAsync(); call('pause').catch(() => {}); };
   const resume = () => { Haptics.selectionAsync(); call('resume').catch(() => {}); };
+  // barre du bas (choix B, 17/12) : ses boutons font la même chose que ■ / ▶ / ✓ de la ligne
+  const barRows = chi >= 0 ? rowsOf(chi) : null, barAt = barRows ? chronoRow(barRows) : -1;
+  const barLabel = chi >= 0 && barAt >= 0 ? `${exOf(chi).name} · série ${barRows![barAt].label}` : '';
+  useEffect(() => {
+    if (!barLabel) { ChronoBar.set(null); return; }
+    ChronoBar.set({ label: barLabel,
+      pause: () => { chronoStop(focus ? close() : null); },
+      resume: () => { if (barAt >= 0) chronoGo(chi, barAt); },
+      finish: () => { if (barAt >= 0) check(chi, barAt); },
+      reset: chronoReset });
+  });
+  useEffect(() => () => ChronoBar.set(null), []);
   const cancel = () => Alert.alert('Abandonner la séance ?', 'Les séries notées seront supprimées.', [{ text: 'Non', style: 'cancel' }, { text: 'Oui, supprimer', style: 'destructive', onPress: () => { Rest.stop(); Chrono.clear(); act('cancel'); } }]);
   const fixDur = () => Alert.prompt('Corriger la durée', 'Durée de la séance en minutes (les pauses restent enlevées)', [{ text: 'Annuler', style: 'cancel' },
     { text: 'Enregistrer', onPress: (v?: string) => { const m = parseFloat(String(v || '').replace(',', '.')); if (m >= 0) call('setDur', m).catch(() => {}); } }], 'plain-text', String(Math.round(durMs / 60000)), 'number-pad');

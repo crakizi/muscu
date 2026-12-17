@@ -175,7 +175,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
                     <Pressable key={c.f} onPress={() => onCell(k, c.f)} disabled={!!ch?.on} style={mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : s.cVal} accessibilityRole="button"
                       accessibilityLabel={`${c.lab} : ${shown || 'vide'}${typed ? '' : ', proposé'}. Toucher pour taper`}>
                       <View style={[s.box, { backgroundColor: row.logged ? 'transparent' : t.sunken, borderColor: cellOn ? t.accent : 'transparent' }]}>
-                        <Text style={[s.val, { color: (typed && !ch?.on) || (cellOn && pad && !pad.fresh) ? t.text : t.muted + 'AA' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{shown || '–'}</Text>
+                        {ch?.on ? <LiveSec t={t} c={ch} /> : <Text style={[s.val, { color: typed || (cellOn && pad && !pad.fresh) ? t.text : t.muted + 'AA' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{shown || '–'}</Text>}
                         {row.up && ci === cols.length - 1 && <Text style={[s.up, { color: t.fn.ok }]} accessibilityLabel="mieux que la dernière fois">▲</Text>}
                       </View>
                     </Pressable>
@@ -192,7 +192,6 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
                 </Pressable>
               </View></View>
             </ReanimatedSwipeable>
-            {ch && (ch.on || held) && <ChronoBand t={t} c={ch} onCancel={onChronoCancel} />}
             {bubble === k && rec && <RecBubble t={t} ex={ex} i={i} row={row} kind={rec} onClose={() => onRec(null)} />}
           </View>
         );
@@ -208,18 +207,12 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
   );
 }
 
-// Sous la ligne du chrono : le temps en gros (lisible de loin), l'objectif, « Annuler » ; arrêté : le temps gardé et « Repartir de zéro »
-function ChronoBand({ t, c, onCancel }: { t: Tokens; c: ChronoOn; onCancel: () => void }) {
+// Chrono en marche : le temps qui passe dans la case de la ligne (le gros temps et les boutons sont dans la barre du bas, choix B du 17/12)
+function LiveSec({ t, c }: { t: Tokens; c: ChronoOn }) {
   const [now, setNow] = useState(() => Date.now());
-  useEffect(() => { if (!c.on) return; const iv = setInterval(() => setNow(Date.now()), 200); return () => clearInterval(iv); }, [c.on, c.key]);
-  const sec = c.on ? Chrono.elapsed(c.key, now) : c.sec, hit = !!c.goal && sec >= c.goal;
-  return (
-    <View style={[s.chr, { backgroundColor: t.sunken }]}>
-      <Text style={[s.chrT, { color: hit ? t.fn.ok : t.text }]} accessibilityRole="timer">{clockTxt(sec)}</Text>
-      <Text style={[s.chrG, { color: hit ? t.fn.ok : t.muted }]}>{c.on ? (c.goal ? `Objectif ${restTxt(c.goal)}${hit ? ' atteint' : ''}` : '') : '▶ reprend de là\n✓ note ce temps'}</Text>
-      <Pressable onPress={onCancel} hitSlop={10} accessibilityRole="button"><Text style={[s.chrB, { color: t.accent }]}>{c.on ? 'Annuler' : 'Repartir\nde zéro'}</Text></Pressable>
-    </View>
-  );
+  useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 200); return () => clearInterval(iv); }, [c.key]);
+  const sec = Chrono.elapsed(c.key, now), hit = !!c.goal && sec >= c.goal;
+  return <Text style={[s.val, { color: hit ? t.fn.ok : t.text }]} numberOfLines={1} accessibilityRole="timer">{clockTxt(sec)}</Text>;
 }
 
 // Bulle d'un record (tap sur 🏆) : le type en clair, « 85 × 8 (18 nov.) → 87,5 × 8 », l'écart, Voir l'historique, Partager.
