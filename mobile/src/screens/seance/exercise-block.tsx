@@ -2,11 +2,13 @@ import { Button as SButton, Host, Image as SImage, Menu, Section } from '@expo/u
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { ActionSheetIOS, Alert, Pressable, Share, StyleSheet, Text, useColorScheme, View } from 'react-native';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { SymbolView } from 'expo-symbols';
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 
 import { ExThumb } from '@/components/ex-thumb';
 import { act, call, type LiveEx } from '@/data/bridge';
+import { Chrono, clockTxt } from '@/data/chrono';
 import type { RecKind } from '@/data/measure';
 import { navOnce } from '@/data/once';
 import { type Field, fmtNum, type PadState } from '@/data/pad';
@@ -34,8 +36,11 @@ type Props = {
   ex: LiveEx; i: number; t: Tokens; rows: Row[]; recs: (RecKind | null)[]; all: LiveEx[]; ssOk: boolean;
   focus: { row: number; field: Field } | null; pad: PadState | null; bubble: number | null;
   onCell: (row: number, field: Field) => void; onCheck: (row: number) => void; onRemove: (row: number) => void; onAdd: () => void; onRec: (row: number | null) => void;
+  // exercice en durée (17/12) : la ligne du chrono (en marche, ou arrêté et prêt à reprendre)
+  chrono: ChronoOn | null; onChrono: (row: number) => void; onChronoStop: () => void; onChronoCancel: () => void;
 };
-export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec }: Props) {
+type ChronoOn = { row: number; on: boolean; key: string; goal: number; sec: number };
+export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec, chrono, onChrono, onChronoStop, onChronoCancel }: Props) {
   const mt = ex.mt ?? 'wr', cols = colsOf(mt), dark = useColorScheme() === 'dark';
   // « Retirer » : la ligne se referme d'abord, puis elle est retirée. Retirée tout de suite, elle disparaissait pendant que
   // le geste de glissement était encore en cours, et plus aucune ligne ne se laissait glisser ensuite (jusqu'au redémarrage)
@@ -60,7 +65,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
   const removeEx = () => Alert.alert(`Retirer ${ex.name} ?`, ex.sets.length ? 'Ses séries déjà notées sont gardées dans la séance.' : undefined, [{ text: 'Annuler', style: 'cancel' },
     { text: 'Retirer', style: 'destructive', onPress: () => { call('removeEx', i).then(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {}); } }]);
   const go = (pathname: string, params?: Record<string, string>) => { if (navOnce()) router.push(params ? { pathname: pathname as never, params } : (pathname as never)); };
-  const todo = rows.filter(r => !r.logged).map(r => rows.indexOf(r));
+  const todo = rows.filter(r => !r.logged).map(r => rows.indexOf(r)), nextTodo = chrono && chrono.row >= 0 ? chrono.row : todo[0];
 
   return (
     <View style={[s.card, { backgroundColor: t.card }, ex.ss ? { borderLeftWidth: 4, borderLeftColor: t.roles.soft } : null]}>
@@ -112,10 +117,12 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
       {rows.length > 0 && <View style={[s.tr, s.th]}>
         <Text style={[s.thTxt, s.cNum, { color: t.muted }]}>SÉRIE</Text>
         <Text style={[s.thTxt, s.cPrev, { color: t.muted }]}>PRÉCÉDENT</Text>
-        {cols.map(c => <Text key={c.f} style={[s.thTxt, cols.length === 1 ? s.cValWide : s.cVal, { color: t.muted, textAlign: 'center' }]}>{c.lab}</Text>)}
+        {cols.map(c => <Text key={c.f} style={[s.thTxt, mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : s.cVal, { color: t.muted, textAlign: 'center' }]}>{c.lab}</Text>)}
+        {mt === 'time' && <View style={s.cGo} />}
         <Text style={[s.thTxt, s.cOk, { color: t.muted, textAlign: 'center' }]}>✓</Text>
       </View>}
       {rows.map((row, k) => {
+        const ch = chrono && chrono.row === k ? chrono : null, held = !!ch && !ch.on && row.vals.sec === ch.sec;
         const rec = row.logged ? recs[row.idx] : null, kc = kindColor(row.kind, t), on = focus?.row === k;
         const prevTxt = row.prev ? fmt(row.prev) : '—';
         const a11yRow = `${row.kind === 'w' ? 'Échauffement' : row.kind === 'd' ? 'Drop set' : row.kind === 'f' ? `Série ${row.rank + 1} à l’échec` : `Série ${row.label}`}. La dernière fois : ${row.prev ? prevTxt : 'rien'}.`;
@@ -139,23 +146,29 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
                 {cols.map((c, ci) => {
                   const raw = row.vals[c.f], v = raw == null ? null : c.div ? Math.round(raw / c.div * 10) / 10 : raw;
                   const cellOn = on && focus?.field === c.f, typed = row.logged || row.typed[c.f];
-                  const shown = cellOn && pad && !pad.fresh ? pad.text : fmtNum(v);
+                  const shown = ch?.on ? fmtNum(ch.goal || v) : cellOn && pad && !pad.fresh ? pad.text : fmtNum(v); // chrono en marche : l'objectif
                   return (
-                    <Pressable key={c.f} onPress={() => onCell(k, c.f)} style={cols.length === 1 ? s.cValWide : s.cVal} accessibilityRole="button"
+                    <Pressable key={c.f} onPress={() => onCell(k, c.f)} disabled={!!ch?.on} style={mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : s.cVal} accessibilityRole="button"
                       accessibilityLabel={`${c.lab} : ${shown || 'vide'}${typed ? '' : ', proposé'}. Toucher pour taper`}>
                       <View style={[s.box, { backgroundColor: row.logged ? 'transparent' : t.sunken, borderColor: cellOn ? t.accent : 'transparent' }]}>
-                        <Text style={[s.val, { color: typed || (cellOn && pad && !pad.fresh) ? t.text : t.muted + 'AA' }]} numberOfLines={1}>{shown || '–'}</Text>
+                        <Text style={[s.val, { color: (typed && !ch?.on) || (cellOn && pad && !pad.fresh) ? t.text : t.muted + 'AA' }]} numberOfLines={1}>{shown || '–'}</Text>
                         {row.up && ci === cols.length - 1 && <Text style={[s.up, { color: t.fn.ok }]} accessibilityLabel="mieux que la dernière fois">▲</Text>}
                       </View>
                     </Pressable>
                   );
                 })}
+                {/* ▶ sur la prochaine ligne à faire seulement ; ■ arrête et garde le temps dans la ligne */}
+                {mt === 'time' && (!ch?.on && k !== nextTodo ? <View style={s.cGo} /> : (
+                  <Pressable onPress={() => (ch?.on ? onChronoStop() : onChrono(k))} style={s.cGo} hitSlop={6} accessibilityRole="button" accessibilityLabel={ch?.on ? 'Arrêter le chrono' : held ? 'Reprendre le chrono' : 'Lancer le chrono'}>
+                    <View style={[s.check, { backgroundColor: t.action }]}><SymbolView name={ch?.on ? 'stop.fill' : 'play.fill'} size={14} tintColor={t.onAction} fallback={<Text style={{ color: t.onAction }}>{ch?.on ? '■' : '▶'}</Text>} /></View>
+                  </Pressable>))}
                 <Pressable onPress={() => onCheck(k)} style={s.cOk} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: row.logged }}
-                  accessibilityLabel={row.logged ? 'Série validée. Toucher pour la remettre à faire' : 'Valider cette série telle quelle'}>
+                  accessibilityLabel={row.logged ? 'Série validée. Toucher pour la remettre à faire' : ch?.on ? 'Arrêter le chrono et noter la série' : 'Valider cette série telle quelle'}>
                   <View style={[s.check, { backgroundColor: row.logged ? t.fn.ok : t.sunken }]}><Text style={[s.checkTxt, { color: row.logged ? '#fff' : t.muted }]}>✓</Text></View>
                 </Pressable>
               </View></View>
             </ReanimatedSwipeable>
+            {ch && (ch.on || held) && <ChronoBand t={t} c={ch} onCancel={onChronoCancel} />}
             {bubble === k && rec && <RecBubble t={t} ex={ex} i={i} row={row} kind={rec} onClose={() => onRec(null)} />}
           </View>
         );
@@ -167,6 +180,20 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
         <Text style={[s.addTxt, { color: t.text }]}>+ Ajouter une série</Text>
       </Pressable>
       {todo.length === 0 && rows.length === 0 && !extra && !vline && <Text style={[s.grey, { color: t.muted }]}>Aucune série prévue</Text>}
+    </View>
+  );
+}
+
+// Sous la ligne du chrono : le temps en gros (lisible de loin), l'objectif, « Annuler » ; arrêté : le temps gardé et « Repartir de zéro »
+function ChronoBand({ t, c, onCancel }: { t: Tokens; c: ChronoOn; onCancel: () => void }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { if (!c.on) return; const iv = setInterval(() => setNow(Date.now()), 200); return () => clearInterval(iv); }, [c.on, c.key]);
+  const sec = c.on ? Chrono.elapsed(c.key, now) : c.sec, hit = !!c.goal && sec >= c.goal;
+  return (
+    <View style={[s.chr, { backgroundColor: t.sunken }]}>
+      <Text style={[s.chrT, { color: hit ? t.fn.ok : t.text }]} accessibilityRole="timer">{clockTxt(sec)}</Text>
+      <Text style={[s.chrG, { color: hit ? t.fn.ok : t.muted }]}>{c.on ? (c.goal ? `Objectif ${restTxt(c.goal)}${hit ? ' atteint' : ''}` : '') : '▶ reprend de là\n✓ note ce temps'}</Text>
+      <Pressable onPress={onCancel} hitSlop={10} accessibilityRole="button"><Text style={[s.chrB, { color: t.accent }]}>{c.on ? 'Annuler' : 'Repartir\nde zéro'}</Text></Pressable>
     </View>
   );
 }
@@ -215,7 +242,7 @@ const s = StyleSheet.create({
   thTxt: { fontSize: 11, fontWeight: '700', letterSpacing: 0.4 },
   row: { minHeight: 44, paddingVertical: 3 },
   cNum: { width: 44 }, cPrev: { flex: 1, paddingLeft: space[2], paddingRight: space[1] },
-  cVal: { width: 66, paddingHorizontal: 3 }, cValWide: { width: 132, paddingHorizontal: 3 }, cOk: { width: 44, alignItems: 'flex-end' },
+  cVal: { width: 66, paddingHorizontal: 3 }, cValWide: { width: 132, paddingHorizontal: 3 }, cValTime: { width: 88, paddingHorizontal: 3 }, cGo: { width: 44, alignItems: 'flex-end' }, cOk: { width: 44, alignItems: 'flex-end' },
   num: { width: 32, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   numTxt: { fontSize: font.md, fontWeight: '800' },
   prev: { fontSize: 13, fontWeight: '500' },
@@ -224,6 +251,8 @@ const s = StyleSheet.create({
   up: { position: 'absolute', right: 2, top: 0, fontSize: 10, fontWeight: '800' },
   check: { width: 34, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   checkTxt: { fontSize: font.md, fontWeight: '900' },
+  chr: { flexDirection: 'row', alignItems: 'center', gap: space[3], marginHorizontal: space[3], marginVertical: space[1], borderRadius: radius.md, paddingHorizontal: space[4], paddingVertical: space[2] },
+  chrT: { fontSize: 44, fontWeight: '800', fontVariant: ['tabular-nums'] }, chrG: { flex: 1, fontSize: font.sm, fontWeight: '600' }, chrB: { fontSize: font.sm, fontWeight: '700', textAlign: 'right' },
   del: { justifyContent: 'center', alignItems: 'center', width: 96 },
   delTxt: { color: '#fff', fontSize: font.md, fontWeight: '700' },
   grey: { fontSize: font.sm, paddingHorizontal: space[3], marginTop: space[2], lineHeight: 18 },

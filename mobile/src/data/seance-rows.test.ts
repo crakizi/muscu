@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  addRow, afterLog, buildRows, canLog, defaultKinds, kindOf, type LSet, liveTotals, missing, moreLastTime, pendingOf,
-  removePending, type RowsIn, setKindPending, startLine, stepFor, typePending, variantLine,
+  addRow, afterLog, buildRows, canLog, defaultKinds, type Kind, kindOf, type LSet, liveTotals, missing, moreLastTime, pendingOf,
+  goneAfterLog, removePending, type RowsIn, setKindPending, startLine, stepFor, typePending, variantLine,
 } from './seance-rows.ts';
 
 const S = (w: number, r: number, o: Partial<LSet> = {}): LSet => ({ w, r, rir: null, wu: false, t: 1, ...o });
@@ -181,4 +181,11 @@ test('pas du pavé selon le matériel, sinon 2,5 kg', () => {
 
 test('bandeau : volume et séries sans les échauffements (drop sets comptés)', () => {
   assert.deepEqual(liveTotals([{ sets: [W(40, 10), S(80, 8), S(60, 10, { k: 'd' })] }, { sets: [S(0, 12)], mt: 'r' }]), { vol: 1240, n: 3 });
+});
+
+test('lignes parties après une validation : la ligne validée et les échauffements sautés (places dans pend)', () => {
+  const mk = (kinds: Kind[]) => buildRows({ sets: [], pend: kinds.map(k => ({ k })), prev: null, rr: [6, 8], mt: 'time', step: 2.5 });
+  assert.deepEqual(goneAfterLog(mk(['w', 'n', 'n']), 1), [0, 1]);
+  assert.deepEqual(goneAfterLog(mk(['w', 'n', 'n']), 0), [0]);
+  assert.deepEqual(goneAfterLog(mk(['n', 'n', 'w']), 1), [1]);
 });

@@ -66,6 +66,9 @@ async function playEnd() {
   } catch {}
 }
 
+// objectif du chrono atteint (chrono-run.ts) : même vibration et même petit son que la fin du repos (cloche barrée : vibration seulement)
+export function ring() { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); if (R.alert) playEnd(); }
+
 // ---- horloge commune à toute l'app ----
 let iv: ReturnType<typeof setInterval> | null = null;
 function tick() {

@@ -148,6 +148,11 @@ export function afterLog(rows: Row[], at: number): { set: LSet; pend: Pend[] } {
   const keep = todo.filter((r, k) => k !== pos && !(row.kind !== 'w' && r.kind === 'w' && k < pos));
   return { set, pend: keep.map(toPend) };
 }
+// places (dans pend) des lignes qui partent avec ce ✓ : la ligne validée et les échauffements sautés (même règle qu'afterLog ; suivi du chrono)
+export function goneAfterLog(rows: Row[], at: number): number[] {
+  const row = rows[at], todo = rows.filter(r => !r.logged), pos = todo.indexOf(row);
+  return todo.map((r, k) => (k === pos || (row.kind !== 'w' && r.kind === 'w' && k < pos) ? k : -1)).filter(k => k >= 0);
+}
 // une ligne à faire telle qu'enregistrée (seulement ce qui a été tapé ; le gris est recalculé)
 export function toPend(r: Row): Pend {
   const p: Pend = { k: r.kind };
