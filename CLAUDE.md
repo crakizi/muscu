@@ -39,6 +39,7 @@ Claude reste le cerveau et le seul responsable ; Gemini 4 Neon (CLI officiel `ag
   - `analyses/` : `concurrents/`, `nutrition/`, `exercices/`, `marche-et-outils/` ; son `LISEZMOI.md` dit quoi est où ;
   - `contexte/` (anciennes conversations), `propositions/` (maquettes et planches), `captures/`, `references/`, `rapports/`, `revues-memoire/`, `outils/` (scripts) ;
   - `archive/` : ce qui est vieux ou remplacé. À lire seulement pour l'historique, jamais comme source à jour.
+- **`natif/`** (même endroit, pas dans git) : copie du projet Xcode de l'app Mac et de l'ancienne app iOS.
 - **Autres dossiers de `~/Applications`** : copies de travail git, outils et sauvegardes ; liste dans `docs/ETAT.md`, « Où sont les choses ».
 - **Ranger** : ne rien supprimer ; le vieux va dans `archive/` ; après un déplacement, corriger tous les chemins et vérifier par une recherche.
 

@@ -60,7 +60,7 @@ _49 règles au 17/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 03/12 | Quand un écran change, adapter les tests qui le lisent et vérifier que la série va jusqu'au bout | La série de scénarios s'arrêtait sur l'ancien tableau : les scénarios suivants ne tournaient plus |
 | 01/12 | Vérifier les liens créés pendant les tests et le poids du dossier construit | Un lien qui pointait sur lui-même, créé par erreur, faisait copier 213 Mo en trop |
 | 01/12 | Ne jamais écrire de données personnelles en dur dans le code ni dans les captures de tests | Une relecture en a trouvé après une publication |
-| 11/12 | Essayer au simulateur iPhone toute nouveauté de l'app iPhone **avant** de publier, pas seulement les tests de données | La colonne de lettres est partie en ligne alors qu'une lettre lointaine tombait au mauvais endroit ; corrigé le soir même |
+| 11/12 | Essayer au simulateur iPhone toute nouveauté de l'app iPhone **avant** de publier, pas seulement les tests de données | Tri A → Z publié sans essai au simulateur (`docs/domaines/muscu.md` § 19) : la colonne de lettres est partie en ligne alors qu'une lettre lointaine tombait au mauvais endroit ; corrigé le soir même |
 
 ## 5. Code, données et publication (11)
 

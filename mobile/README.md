@@ -3,7 +3,7 @@
 Décision du 27/11/2026 (voir `docs/decisions.md`, `docs/feuille-de-route.md`). L'app web (`dev/`, en ligne sur
 https://crakizi.github.io/muscu) reste la référence et n'est pas modifiée tant que cette app ne fait pas tout.
 
-- **SDK Expo 58**, Expo Router (`src/app` = routes seulement), TypeScript. Node.js sur le Mac : `~/Applications/node`.
+- **SDK Expo 58**, Expo Router (`src/app` = routes seulement), TypeScript. Node.js sur le Mac : `~/.local/node`.
 - **Étape 1 (faite)** : `src/app/index.tsx` affiche l'app web complète dans une vue web (`src/components/web-app.tsx`,
   version navigateur : `web-app.web.tsx`). Elle garde sa propre connexion (Profil → Compte).
 - **Étape 2 (faite)** : écran Séance natif (`src/app/seance.tsx`, `src/screens/seance/`), ouvert quand on touche « Séance » dans l'app. Minuteur `src/data/rest.ts` (vibration, notification).
@@ -26,7 +26,7 @@ https://crakizi.github.io/muscu) reste la référence et n'est pas modifiée tan
 
 ## Lancer (Coordination)
 ```
-export PATH="$HOME/Applications/node/bin:$PATH"; cd mobile
+export PATH="$HOME/.local/node/bin:$PATH"; cd mobile
 npx expo start            # puis « i » pour le simulateur, ou QR code avec Expo Go sur l'iPhone (même Wi-Fi)
 npx tsc --noEmit && npx expo lint
 node --test src/data/*.test.ts   # tests des calculs (séance fantôme…)
