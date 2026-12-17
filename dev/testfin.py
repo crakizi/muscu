@@ -173,7 +173,8 @@ async def engine_part(J, fresh):
   await J("finishLive(false, 'done')"); S1 = await J("workouts()[0].ex.find(e => e.id === 'f_Plank').sets.map(s => s.sec)"); check("« Les marquer faites » : le temps du chrono arrêté est noté", S1 == [30, 41], S1)
   # course : « Enregistrer » sans rien changer garde les secondes
   await fresh(); await J("addExToLive('f_Running_Treadmill')"); await J("updW(o => { o.ex[o.ex.length - 1].sets.push({ w: 0, r: 0, km: 2.35, sec: 765, wu: false, rir: null, t: 1 }); })"); n = await J("liveWorkout().ex.length - 1")
-  await J("(S.tab = 'workout', render(), ACT.editSet({ dataset: { i: " + str(n) + ", j: 0 } }), 0)"); await J("(document.querySelector(\"[data-act=logSet][data-i='" + str(n) + "']\").click(), 0)"); z = await J(f"liveWorkout().ex[{n}].sets[0]")
+  # onglet Séance pareil que l'iPhone (17/12) : on ouvre la case km de la ligne notée, puis on ferme le pavé sans rien taper
+  await J("(S.tab = 'workout', render(), ACT.svCell({ dataset: { i: " + str(n) + ", r: 0, f: 'km' } }), ACT.svPadClose(), 0)"); z = await J(f"liveWorkout().ex[{n}].sets[0]")
   check("course de 12:45 corrigée sans rien toucher : toujours 12:45", z["sec"] == 765 and z["km"] == 2.35, z)
   # sélecteur « Remplacer » et « Utiliser » : gardent aussi d'où vient l'exercice
   await fresh(); o0 = await J("liveWorkout().ex[0].id")
@@ -188,12 +189,12 @@ async def screen_part(J, pg, fresh):
   # sans changement : « Terminer la séance » finit tout de suite, comme avant (bloc 2 : toutes les séries prévues faites,
   # sinon la fenêtre propose les séries pas cochées — prévues = réglées, sinon celles de la dernière fois, sinon 3)
   await fresh(); await tab(); await J("updW(w => w.ex.forEach(e => { const n = planSets(program()[w.name], e.id); for (let k = 0; k < n; k++) e.sets.push({ w: 10, r: 8, rir: 1, wu: false, t: Date.now() }); }))"); nb = await J("workouts().length")
-  await pg.click("#app [data-act=finishAsk] >> nth=-1"); await pg.wait_for_timeout(300)
+  await pg.click("#app [data-act=svFinish]"); await pg.wait_for_timeout(300)
   check("sans changement ni série pas cochée : fin immédiate, pas de fenêtre", await J("!!liveWorkout()") is False and await J("S.sheet") is None and await J("workouts().length") == nb)
   # avec des changements : une seule fenêtre (maquette B)
   await fresh(); await tab(); await J("addExToLive('f_Plank')"); await J(LOG(0, 2)); k1 = await J(VAR(1)); await J(f"takeVar(1, '{k1}', false)")
   tpl = await J("program()['Bras'].ex.slice()")
-  await pg.click("#app [data-act=finishAsk] >> nth=-1"); await pg.wait_for_timeout(300)
+  await pg.click("#app [data-act=svFinish]"); await pg.wait_for_timeout(300)
   txt = await pg.inner_text(".sheet") if await pg.locator(".sheet").count() else ""
   check("fenêtre : « Terminer la séance ? » et « À garder pour les prochaines fois ? »", "Terminer la séance ?" in txt and "à garder pour les prochaines fois" in txt.lower(), txt[:160])
   check("fenêtre : la ligne « + Gainage… » et la variante « … → … »", "+" in txt and await J("getEx('f_Plank').name") in txt and "→" in txt, txt[:300])
@@ -208,7 +209,7 @@ async def screen_part(J, pg, fresh):
   await J("(localStorage.setItem('muscu_theme', 'clair'), applyTheme(), render(), 0)")
   await pg.click(".sheet >> text=Continuer la séance"); await pg.wait_for_timeout(200)
   check("« Continuer la séance » : fenêtre fermée, séance toujours en cours", await J("S.sheet") is None and await J("!!liveWorkout()") is True)
-  await pg.click("#app [data-act=finishAsk] >> nth=-1"); await pg.wait_for_timeout(250)
+  await pg.click("#app [data-act=svFinish]"); await pg.wait_for_timeout(250)
   nb = await J("workouts().length")
   await pg.dblclick(".sheet [data-act=finishKeep]"); await pg.wait_for_timeout(300)
   newtpl = await J("program()['Bras'].ex")
@@ -217,7 +218,7 @@ async def screen_part(J, pg, fresh):
   # « Terminer, juste aujourd'hui » : modèle inchangé
   await fresh(); await tab(); tpl = await J("program()['Bras'].ex.slice()")
   await J("addExToLive('f_Plank')"); await J(LOG(0, 1))
-  await pg.click("#app [data-act=finishAsk] >> nth=-1"); await pg.wait_for_timeout(250)
+  await pg.click("#app [data-act=svFinish]"); await pg.wait_for_timeout(250)
   await pg.click(".sheet [data-act=finTog]"); await pg.wait_for_timeout(150); await pg.screenshot(path=SH + "fenetre_decochee.png")
   check("une case se décoche", await pg.get_attribute(".sheet [data-act=finTog]", "aria-checked") == "false")
   await pg.click(".sheet [data-act=finishKeep]"); await pg.wait_for_timeout(300)
