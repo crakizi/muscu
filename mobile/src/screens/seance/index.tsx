@@ -263,8 +263,9 @@ function Live({ t }: { t: Tokens }) {
   // valeurs « optimistes » le temps que le moteur web renvoie la séance (évite de noter deux fois la même ligne en touchant vite)
   const exOf = (i: number): LiveEx => (optimLive(optim[i], live.ex[i], now) ? { ...live.ex[i], sets: optim[i].sets, pend: optim[i].pend } : live.ex[i]);
   const stepOf = (e: LiveEx) => stepFor(e.eq, vm!.inc, vm!.plateMin);
-  const rowsOf = (i: number, pend?: Pend[]) => { const e = exOf(i), mt = e.mt ?? 'wr';
-    return buildRows({ sets: e.sets, pend: pend ?? e.pend, prev: e.prev?.sets ?? null, planK: e.planK, planN: e.planN, sug: mt === 'wr' ? e.sug : null,
+  type Edit = { i: number; rows: Row[]; sets: SetRow[] };
+  const rowsOf = (i: number, pend?: Pend[], sets?: SetRow[]) => { const e = exOf(i), mt = e.mt ?? 'wr';
+    return buildRows({ sets: sets ?? e.sets, pend: pend ?? e.pend, prev: e.prev?.sets ?? null, planK: e.planK, planN: e.planN, sug: mt === 'wr' ? e.sug : null,
       rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw, start: e.start, bar: e.bar?.kg }); };
   const keep = (i: number, sets: SetRow[], pend: Pend[]) => setOptim(o => ({ ...o, [i]: { sets, pend, at: Date.now() } }));
   const C = vm?.caps ?? {}; // ce que sait faire l'app web en ligne (pas de bouton qui ne ferait rien)
@@ -275,10 +276,11 @@ function Live({ t }: { t: Tokens }) {
   useEffect(() => { if (chx && chi < 0) Chrono.clear(); }, [chx, chi]); // exercice retiré ou autre séance : rien n'est noté (comme le web)
   const chronoRow = (rows: Row[]) => (chx?.at ? rows.findIndex(r => !r.logged && r.idx === chx.at!.idx) : -1);
   // ■ : le temps s'écrit dans la ligne (en noir, pas validée) ; ▶ reprend de là, ✓ le note
-  const chronoStop = () => { if (!chr.run || chi < 0) return; const rows = rowsOf(chi), at = chronoRow(rows), sec = Chrono.pause(); if (at < 0 || sec == null) return;
-    const pend = typePending(rows, at, 'sec', sec); keep(chi, exOf(chi).sets, pend); act('pend', { i: chi, pend }); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); };
-  const chronoGo = (i: number, at: number) => { if (chr.run) chronoStop(); // un seul à la fois : le temps de l'autre n'est pas perdu
-    const res = focus ? commit() : null, rows = res?.i === i ? res.rows : rowsOf(i), row = rows[at]; if (!row || row.logged) return; setFocus(null); setPad(null); setBubble(null);
+  // from : lignes juste écrites par le pavé (l'état de l'écran ne les a pas encore) ; renvoie les lignes à jour
+  const chronoStop = (from?: Edit | null): Edit | null => { if (!chr.run || chi < 0) return null; const same = from?.i === chi ? from : null, rows = same?.rows ?? rowsOf(chi), sets = same?.sets ?? exOf(chi).sets, at = chronoRow(rows), sec = Chrono.pause(); if (at < 0 || sec == null) return null;
+    const pend = typePending(rows, at, 'sec', sec); keep(chi, sets, pend); act('pend', { i: chi, pend }); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); return { i: chi, sets, rows: rowsOf(chi, pend, sets) }; };
+  const chronoGo = (i: number, at: number) => { const typed = focus ? commit() : null, stopped = chronoStop(typed); // un seul à la fois : le temps de l'autre n'est pas perdu
+    const res = stopped?.i === i ? stopped : typed, rows = res?.i === i ? res.rows : rowsOf(i), row = rows[at]; if (!row || row.logged) return; setFocus(null); setPad(null); setBubble(null);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (chr.held && chi === i && chr.held.at?.idx === row.idx && chr.held.sec === row.vals.sec) { Chrono.resume(); return; }
     Chrono.start(`${live.id}:${live.ex[i].id}`, row.vals.sec ?? 0, undefined, { at: { i, exId: live.ex[i].id, idx: row.idx } }); };
@@ -290,18 +292,18 @@ function Live({ t }: { t: Tokens }) {
   // ---- pavé ----
   const colOf = (i: number, f: Field) => colsOf(exOf(i).mt).find(c => c.f === f);
   // écrire la valeur du pavé dans la ligne ; renvoie les lignes à jour (pour un ✓ juste après)
-  const commit = (): { i: number; rows: Row[] } | null => {
-    if (!focus) return null; const { i, row, field } = focus, rows = rowsOf(i), r = rows[row];
-    if (!pad || pad.fresh || !r) return { i, rows };
+  const commit = (): Edit | null => {
+    if (!focus) return null; const { i, row, field } = focus, rows = rowsOf(i), r = rows[row], same = { i, rows, sets: exOf(i).sets };
+    if (!pad || pad.fresh || !r) return same;
     const c = colOf(i, field), v = cellVal(c?.pf ?? field, pad.text);
     const e = exOf(i);
-    if (r.logged) { const s0 = e.sets[r.idx]; if (!s0 || v == null) return { i, rows };
+    if (r.logged) { const s0 = e.sets[r.idx]; if (!s0 || v == null) return same;
       const nx = { w: s0.w, r: s0.r, sec: s0.sec, km: s0.km, [field]: v };
       act('edit', { i, j: r.idx, w: nx.w, r: nx.r, sec: nx.sec, km: nx.km, rir: s0.rir, kind: r.kind });
-      const sets = e.sets.map((x, k) => (k === r.idx ? { ...x, [field]: v } : x)); keep(i, sets, pendOf(rows)); return { i, rows: rowsOf(i, pendOf(rows)) };
+      const sets = e.sets.map((x, k) => (k === r.idx ? { ...x, [field]: v } : x)); keep(i, sets, pendOf(rows)); return { i, sets, rows: rowsOf(i, pendOf(rows), sets) };
     }
     const pend = typePending(rows, row, field, v); keep(i, e.sets, pend); act('pend', { i, pend });
-    return { i, rows: rowsOf(i, pend) };
+    return { i, sets: e.sets, rows: rowsOf(i, pend) };
   };
   const openCell = (i: number, row: number, field: Field) => {
     if (focus && (focus.i !== i || focus.row !== row || focus.field !== field)) commit();
@@ -309,7 +311,7 @@ function Live({ t }: { t: Tokens }) {
     setFocus({ i, row, field }); setPad({ text: cellTxt(c?.pf ?? field, v), fresh: true }); setBubble(null);
     setTimeout(() => { const y = ys.current[i]; if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y + 120 + row * 48 - 160), animated: true }); }, 50);
   };
-  const close = () => { commit(); setFocus(null); setPad(null); };
+  const close = () => { const res = commit(); setFocus(null); setPad(null); return res; };
   const next = () => { if (!focus) return; const res = commit(); const rows = res?.rows ?? rowsOf(focus.i), fields = colsOf(exOf(focus.i).mt).map(c => c.f);
     const todo = rows.map((r, k) => (!r.logged || k === focus.row ? k : -1)).filter(k => k >= 0), nx = nextCell(fields, todo, { row: focus.row, field: focus.field });
     if (!nx) { setFocus(null); setPad(null); return; } openCell(focus.i, nx.row, nx.field); };
@@ -365,7 +367,7 @@ function Live({ t }: { t: Tokens }) {
       if (missing(rowsOf(k))) { asked.current.add(key); setTimeout(() => askMissing(k), 400); break; } }
   };
   const remove = (i: number, at: number) => {
-    const rows = rowsOf(i), row = rows[at], e = exOf(i); if (!row) return; setFocus(null); setPad(null); setBubble(null);
+    const typed = focus ? commit() : null, res = typed?.i === i ? typed : null, rows = res?.rows ?? rowsOf(i), row = rows[at], e = { ...exOf(i), sets: res?.sets ?? exOf(i).sets }; if (!row) return; setFocus(null); setPad(null); setBubble(null);
     const name = row.kind === 'w' ? 'Échauffement' : row.kind === 'd' ? 'Drop set' : `Série ${row.kind === 'f' ? row.rank + 1 : row.label}`;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     if (row.logged) { const s0 = e.sets[row.idx], pend = pendOf(rows); keep(i, e.sets.filter((_, k) => k !== row.idx), pend); act('del', { i, j: row.idx, pend });
@@ -373,7 +375,7 @@ function Live({ t }: { t: Tokens }) {
     const old = pendOf(rows), pend = removePending(rows, at), after = chi === i && chx?.at && chx.at.idx > row.idx ? chx.key : null; if (chi === i && chx) Chrono.move(chx.key, [row.idx]); keep(i, e.sets, pend); act('pend', { i, pend });
     setUndo({ text: `${name} retirée`, run: () => { if (after) Chrono.move(after, [], 1); keep(i, e.sets, old); act('pend', { i, pend: old }); } });
   };
-  const add = (i: number) => { if (focus) close(); const pend = addRow(rowsOf(i)); keep(i, exOf(i).sets, pend); act('pend', { i, pend }); Haptics.selectionAsync(); };
+  const add = (i: number) => { const res = focus ? close() : null, cur = res?.i === i ? res : null, pend = addRow(cur?.rows ?? rowsOf(i)); keep(i, cur?.sets ?? exOf(i).sets, pend); act('pend', { i, pend }); Haptics.selectionAsync(); };
   useEffect(() => { closer.current = focus ? close : null; });
 
   // ---- en-tête ----
@@ -412,7 +414,7 @@ function Live({ t }: { t: Tokens }) {
       k => { if (k < T.length) Rest.start('minuteur', T[k], 'Minuteur'); else if (k === T.length) r(); }); };
   const shown = live.ex.map((e, i) => ({ e, i })).filter(x => !x.e.hidden);
   const finish = () => {
-    if (focus) close(); if (chr.run) chronoStop(); // le temps du chrono est gardé dans sa ligne
+    chronoStop(focus ? close() : null); // ce qui est tapé et le temps du chrono sont gardés dans leurs lignes
     const L = shown.map(({ i }) => ({ i, n: missing(rowsOf(i)) })).filter(x => x.n > 0), n = L.reduce((a, x) => a + x.n, 0);
     const go = () => { if (navOnce()) router.push('/terminer'); };
     if (!n) { go(); return; }
@@ -491,8 +493,8 @@ function Live({ t }: { t: Tokens }) {
               <ExerciseBlock ex={e} i={i} t={t} rows={rows} recs={rowRecords({ ...e, mt: e.mt })} all={live.ex} ssOk={!!C.ss}
                 focus={focus?.i === i ? { row: focus.row, field: focus.field } : null} pad={focus?.i === i ? pad : null} bubble={bubble?.i === i ? bubble.row : null}
                 chrono={chi === i && chx ? { row: chronoRow(rows), on: !!chr.run, key: chx.key, goal: chx.goal, sec: chr.held?.sec ?? 0 } : null}
-                onChrono={row => chronoGo(i, row)} onChronoStop={chronoStop} onChronoCancel={chronoReset}
-                onCell={(row, f) => openCell(i, row, f)} onCheck={row => check(i, row)} onRemove={row => remove(i, row)} onAdd={() => add(i)} onRec={row => setBubble(row == null ? null : { i, row })} onDone={() => { if (focus?.i === i) close(); if (chi === i && chr.run) chronoStop(); act('done', { i }); Haptics.selectionAsync(); }} />
+                onChrono={row => chronoGo(i, row)} onChronoStop={() => { chronoStop(focus ? close() : null); }} onChronoCancel={chronoReset}
+                onCell={(row, f) => openCell(i, row, f)} onCheck={row => check(i, row)} onRemove={row => remove(i, row)} onAdd={() => add(i)} onRec={row => setBubble(row == null ? null : { i, row })} onDone={() => { const res = focus?.i === i ? close() : null; if (chi === i) chronoStop(res); act('done', { i }); Haptics.selectionAsync(); }} />
             </View>
           );
         })}
@@ -507,7 +509,7 @@ function Live({ t }: { t: Tokens }) {
           plates={(fe.mt ?? 'wr') === 'wr' && fe.bar && focus.field === 'w' ? { total: pad.fresh ? fr.vals.w ?? 0 : padNum(pad.text) ?? 0, bar: fe.bar.kg } : null}
           onKey={k => setPad(p => (p ? padKey(p, k, fpf) : p))}
           onStep={d => setPad(p => { const cur = p && !p.fresh ? cellVal(fpf, p.text) : fr.vals[focus.field];
-            return { text: cellTxt(fpf, stepBy(cur ?? 0, padStep(fpf, stepOf(fe)), d)), fresh: false }; })}
+            return { text: cellTxt(fpf, stepBy(cur ?? 0, padStep(fpf, stepOf(fe)), d)), fresh: false, man: fpf === 'min' }; })}
           onKind={padKind} onRir={padRir} onNext={next} onClose={close} />
       )}
       {banner && (

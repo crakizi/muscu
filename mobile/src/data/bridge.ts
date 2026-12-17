@@ -276,7 +276,7 @@ export const INJECT = `(function(){
     return (e.sets || []).filter(function(z){ return !z.wu; }).length + e.pend.filter(function(p){ return p.k !== 'w'; }).length; }; };
   // fin de séance : les lignes à faire ne sont pas enregistrées (rien à garder dans la séance terminée)
   if (typeof ACT !== 'undefined' && ACT.finishW && !ACT.__pendFin) { var fw0 = ACT.finishW; ACT.__pendFin = 1;
-    ACT.finishW = function(){ var w = liveWorkout(); if (w && (w.ex || []).some(function(e){ return e.pend || e.skip; })) updW(function(o){ o.ex.forEach(function(e){ delete e.pend; delete e.skip; }); }); return fw0.apply(this, arguments); }; }
+    ACT.finishW = function(){ var w = liveWorkout(); if (w && (w.pendV || (w.ex || []).some(function(e){ return e.pend || e.skip; }))) updW(function(o){ delete o.pendV; o.ex.forEach(function(e){ delete e.pend; delete e.skip; }); }); return fw0.apply(this, arguments); }; }
   // durée de la séance = (maintenant ou début de la pause) − durBase ; durBase = début + pauses finies + correction
   var durBaseOf = function(lw, now){ return lw.start + (typeof sxPausedMs === 'function' ? sxPausedMs(Object.assign({}, lw, { pauses: (lw.pauses || []).filter(function(p){ return p.b; }) }), now) : 0) + (lw.cut || 0); };
   // onglet allumé dans la barre pendant que la séance de l'app iPhone est ouverte par-dessus une autre page (06/12)
@@ -371,6 +371,8 @@ export const INJECT = `(function(){
     send: function(id){ try { send({ type: 'vm', id: id, vm: this.vm() }); } catch(e) { send({ type: 'vm', id: id, error: String(e) }); } },
     act: function(k, a){
       var lw = liveWorkout();
+      // marqueur : ce pont sait dire « pas faite » (skip) ; sans lui (app iPhone plus ancienne), une ligne disparue ne réduit jamais le programme
+      if (lw && a && Array.isArray(a.pend) && lw.pendV !== 2) updW(function(w){ w.pendV = 2; });
       if (k === 'start') { var had = !!liveWorkout(); ACT.startW({ dataset: { v: a.name } }); if (!had && a.lieu && typeof lieuJourSet === 'function') lieuJourSet(a.lieu); } // lieu choisi avant de commencer
       else if (k === 'log') { if (typeof wResume === 'function') wResume(); updW(function(w){ var s = { w: a.w == null ? 0 : a.w, r: a.r == null ? 0 : a.r, rir: a.wu ? null : (a.rir == null ? null : a.rir), wu: !!a.wu, t: Date.now() };
           if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (a.k === 'd' || a.k === 'f') s.k = a.k; w.ex[a.i].sets.push(s); // durée / distance (3b), type (06/12)

@@ -231,7 +231,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V154 | 17/12 | Séance iPhone : « Changer la date » rangé dans le menu du titre ; le jour n'est affiché en haut que si ce n'est pas aujourd'hui | `muscu.md` § 29 |
 | V155 | 17/12 | Séance iPhone : « + Noter une séance passée » en petit lien gris en bas de l'onglet Séance | `muscu.md` § 29 |
 | V156 | 17/12 | Séance iPhone : le repos se lance aussi quand on note une séance passée, comme sur le web | `muscu.md` § 29 |
-| V157 | 17/12 | Séance iPhone, course : le temps se tape en minutes:secondes (1245 = 12:45), pas de 30 s et de 0,1 km ; l'allure est une petite ligne grise | `muscu.md` § 29 |
+| V157 | 17/12 | Séance iPhone, course : le temps se tape sans « : », les deux derniers chiffres sont les secondes (930 = 9:30, 1245 = 12:45 ; 100 min et plus : « : »), pas de 30 s et de 0,1 km ; l'allure est une petite ligne grise | `muscu.md` § 29 |
 | V158 | 17/12 | Séance iPhone : le lieu choisi avant de commencer ne vaut que pour la prochaine séance du jour ; « Ma salle » est rangée dans la même feuille | `muscu.md` § 29 |
 | V159 | 17/12 | Séance iPhone : « Créer un programme fait pour moi » en petit lien gris sous « Changer de séance » | `muscu.md` § 29 |
 | V160 | 17/12 | Fin de séance : un seul bouton « Terminer » avec les cases, à la place des deux boutons d'avant ; rouvrir la fenêtre recoche tout | `muscu.md` § 29 |

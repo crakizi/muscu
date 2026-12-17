@@ -87,18 +87,22 @@ function liveChanges() {
 // séries écrites dans le programme (sans nombre écrit : la séance suit déjà la dernière fois, rien à garder) ; semaine de décharge : pas de comparaison
 function liveSetsPlan(w, P) {
   if (typeof sxPlanOf !== "function" || (typeof isDeload === "function" && isDeload())) return null;
-  const plan = {}, miss = {}; P.ex.forEach(id => { const n = P.plan && P.plan[id] ? P.plan[id].filter(z => z.t !== "w").length : +(P.sets || {})[id] || 0; if (n) plan[(w.subs && w.subs[id]) || id] = n; });
+  const plan = {}, miss = {}, drop = {}; P.ex.forEach(id => { const q = (w.subs && w.subs[id]) || id, n = P.plan && P.plan[id] ? P.plan[id].filter(z => z.t !== "w").length : +(P.sets || {})[id] || 0; if (n) plan[q] = n; if (n && P.plan && P.plan[id]) drop[q] = P.plan[id].filter(z => z.t === "d").length; });
   sxUnchecked(w.ex, sxPlanOf(w)).forEach(x => { miss[x.id] = (miss[x.id] || 0) + x.miss; });
-  return { plan, miss, extra: w.extra || {} };
+  return { plan, miss, drop, extra: w.extra || {}, less: !!w.pendV }; // pendV : pont iPhone qui distingue « retirée exprès » et « pas faite »
 }
+// la liste du modèle avec ce qui est gardé (K). Un exercice écarté pendant la séance (« Ne plus me le proposer ») n'y revient jamais :
+// ligne « − » décochée = son remplaçant (w.subs) reste à sa place
+function keptEx(w, r, K) { const to = {}; Object.keys(w.subs || {}).forEach(id => { to[w.subs[id]] = id; }); return [...new Set(applyChanges(r.tpl, r, K).map(id => to[id] || id))]; }
 // keep : true = tout garder, une liste de clés = les cases cochées (fenêtre de fin), false = juste aujourd'hui.
 // Le modèle prend ce qui est gardé, puis la séance est enregistrée
 // un exercice du modèle remplacé : ses séries, reps visées, repos, plan série par série et superset passent au remplaçant (bloc 2)
 function tplCarry(t, from, to) { ["sets", "reps", "rest", "plan", "ss"].forEach(q => { if (t[q] && t[q][from] != null) { t[q] = Object.assign({}, t[q]); if (t[q][to] == null) t[q][to] = clone(t[q][from]); delete t[q][from]; } }); }
 function finishLive(keep) {
   const w = liveWorkout(); if (!w) return false; const r = keep ? liveChanges() : null, K = keptOf(r, keep).filter(c => c.k !== "ss");
-  if (K.length) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; const t = Object.assign({}, program()[w.name], { ex: applyChanges(r.tpl, r, K) }); K.forEach(c => { if (c.k === "swap") tplCarry(t, c.from, c.id); });
-    const to = id => (K.find(c => c.k === "swap" && c.from === id) || { id }).id; if (t.plan) t.plan = clone(t.plan); K.forEach(c => { if (c.k === "sets") peSetPlanLen(t, to(c.id), c.n); });
+  if (K.length) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; const t = Object.assign({}, program()[w.name], { ex: keptEx(w, r, K) }); K.forEach(c => { if (c.k === "swap") tplCarry(t, c.from, c.id); });
+    const to = id => (K.find(c => c.k === "swap" && c.from === id) || { id }).id; if (t.plan) t.plan = clone(t.plan); K.forEach(c => { if (c.k !== "sets") return; const id = to(c.id);
+      for (let k = 0; k < 30; k++) { peSetPlanLen(t, id, c.n); if (planSets(t, id) === c.n) break; } }); // plan série par série : une série par appel
     doc.templates[w.name] = t; Store.set("program", doc); }
   ACT.finishW(); return true;
 }

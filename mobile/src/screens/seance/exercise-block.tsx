@@ -183,7 +183,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
                 })}
                 {/* ▶ sur la prochaine ligne à faire seulement ; ■ arrête et garde le temps dans la ligne */}
                 {mt === 'time' && (!ch?.on && k !== nextTodo ? <View style={s.cGo} /> : (
-                  <Pressable onPress={() => (ch?.on ? onChronoStop() : onChrono(k))} style={s.cGo} hitSlop={6} accessibilityRole="button" accessibilityLabel={ch?.on ? 'Arrêter le chrono' : held ? 'Reprendre le chrono' : 'Lancer le chrono'}>
+                  <Pressable onPress={() => (ch?.on ? onChronoStop() : onChrono(k))} style={s.cGo} hitSlop={{ top: 8, bottom: 8, left: 6 }} accessibilityRole="button" accessibilityLabel={ch?.on ? 'Arrêter le chrono' : held ? 'Reprendre le chrono' : 'Lancer le chrono'}>
                     <View style={[s.check, { backgroundColor: t.action }]}><SymbolView name={ch?.on ? 'stop.fill' : 'play.fill'} size={14} tintColor={t.onAction} fallback={<Text style={{ color: t.onAction }}>{ch?.on ? '■' : '▶'}</Text>} /></View>
                   </Pressable>))}
                 <Pressable onPress={() => onCheck(k)} style={s.cOk} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: row.logged }}

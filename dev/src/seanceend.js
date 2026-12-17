@@ -6,9 +6,12 @@
 // Une case par changement (décision du 06/12, codée le 17/12) : chaque changement a sa clé (chKey) ; applyChanges donne la liste du
 // modèle quand une partie seulement est gardée.
 // Nombre de séries (o, facultatif) : { plan: { exo: séries écrites dans le programme }, extra: { exo: séries à rattraper },
-//   miss: { exo: séries pas cochées } } ; « skip » sur l'entrée = séries pas faites, écartées en fin de séance (app iPhone).
-//   En plus : faites > prévues. En moins : seulement si une série a été vraiment retirée — une série pas faite, passée ou gardée pour
-//   la prochaine fois n'est jamais un changement du programme. Exercice pas fait du tout : rien.
+//   miss: { exo: séries pas cochées }, drop: { exo: drop sets écrits dans le programme }, less: « en moins » permis (marqueur pendV du
+//   pont iPhone : il sait dire « skip » ; sans lui, une ligne disparue peut être une série pas faite) } ; « skip » sur l'entrée =
+//   séries pas faites, écartées en fin de séance (app iPhone).
+//   En plus : faites > prévues ; un drop set ajouté n'est pas une série de plus ; le même exercice fait deux fois, ou fini puis remplacé :
+//   chacun compte pour lui. En moins : seulement si une série a été vraiment retirée — une série pas faite, passée ou gardée pour la
+//   prochaine fois n'est jamais un changement du programme. Exercice pas fait du tout : rien.
 // Copie pour une app web publiée plus ancienne (tout ou rien) : mobile/src/data/end-inject.ts (mêmes cas : seance-end.cases.json).
 const chKey = c => c.key || (c.k === "swap" ? `swap:${c.from}:${c.id}` : c.k === "order" ? "order" : `${c.k}:${c.id}`);
 function sessionChanges(tpl, ex, o) {
@@ -28,9 +31,11 @@ function sessionChanges(tpl, ex, o) {
   const order = a.some((id, k) => id !== b[k]) ? [{ k: "order" }] : [];
   const sets = !o || !o.plan ? [] : T.map(src => { const to = swapTo[src] || src, was = +o.plan[src] || 0; if (!was || !inN.has(to)) return null;
     const L = all.filter(e => !e.hidden && !e.dropped && (e.id === to ? true : e.swapped && root(e.id) === src));
-    const done = L.reduce((n, e) => n + (e.sets || []).filter(s => !s.wu).length, 0); if (!done) return null;
+    const work = e => (e.sets || []).filter(s => !s.wu), done = L.reduce((n, e) => n + work(e).length, 0); if (!done) return null;
+    const full = e => { const W = work(e), d = W.filter(s => s.k === "d").length; return W.length - d + Math.min(d, +(o.drop || {})[src] || 0); };
+    const old = L.filter(e => e.swapped).reduce((n, e) => n + full(e), 0), top = (old >= was ? 0 : old) + Math.max(0, ...L.filter(e => !e.swapped).map(full));
     const x = +((o.extra || {})[to] || (o.extra || {})[src]) || 0, left = (+(o.miss || {})[to] || 0) + L.reduce((n, e) => n + (+e.skip || 0), 0);
-    const n = done > was + x ? done - x : done + left < was ? done + left : was; return n === was ? null : { k: "sets", id: src, to, n, was }; }).filter(Boolean);
+    const n = top > was + x ? top - x : o.less && done + left < was ? done + left : was; return n === was ? null : { k: "sets", id: src, to, n, was }; }).filter(Boolean);
   const changes = [...sets, ...swaps, ...adds, ...rms, ...order];
   return changes.length ? { changes, next } : null;
 }

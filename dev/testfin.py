@@ -145,6 +145,36 @@ async def engine_part(J, fresh):
   check("superset retiré et remplacement : deux cases", len(K) == 2 and any(k.startswith("ss-") for k in K), K)
   await J("finishLive(" + json.dumps([k for k in K if k.startswith("ss-")]) + ")"); t1 = await J("program()['Haut A']")
   check("… superset retiré gardé, remplacement pas gardé", t1["ex"][2] == b and not (t1.get("ss") or {}), [t1["ex"], t1.get("ss")])
+  # ===== relecture neuve du 17/12 =====
+  # plan série par série : aller jusqu'au nombre fait (avant : une seule série ajoutée ou retirée)
+  def PLAN(n): return f"(() => {{ const d = clone(Store.get('program', {{}})); d.templates = d.templates || {{}}; const t = clone(program()['Bras']); t.plan = {{ [t.ex[0]]: Array.from({{ length: {n} }}, () => ({{ r: [8, 12], t: 'n' }})) }}; t.sets = {{}}; t.ex.forEach(x => {{ t.sets[x] = {n}; }}); d.templates['Bras'] = t; Store.set('program', d); ACT.startW({{ dataset: {{ v: 'Bras' }} }}); return 0; }})()"
+  async def plan(n): await fresh(); await J("(Store.del(liveWorkout()._id), 0)"); await J(PLAN(n)); return await J("program()['Bras']")
+  LEN = "(t => [t.plan[t.ex[0]].length, t.sets[t.ex[0]]])(program()['Bras'])"
+  await plan(3); await J(LOG(0, 5)); await J("finishLive(finKeys())"); check("plan série par série : 5 faites au lieu de 3 → 5 écrites", await J(LEN) == [5, 5], await J(LEN))
+  await plan(5); await J(LOG(0, 3)); await J("updW(o => { o.pendV = 2; o.ex[0].pend = []; })"); await J("(window._sp = sxPlanOf, sxPlanOf = w => { const f = _sp(w); return id => { const e = w.ex.find(x => x.id === id && x.pend); return e ? e.sets.length + e.pend.length : f(id); }; }, 0)")
+  K = await keys(); await J("finishLive(finKeys())"); check("plan série par série : 2 retirées exprès sur 5 → 3 écrites", len(K) == 1 and await J(LEN) == [3, 3], [K, await J(LEN)])
+  await plan(5); await J(LOG(0, 3)); await J("updW(o => { o.ex[0].pend = []; })"); await J("(window._sp = sxPlanOf, sxPlanOf = w => { const f = _sp(w); return id => { const e = w.ex.find(x => x.id === id && x.pend); return e ? e.sets.length + e.pend.length : f(id); }; }, 0)")
+  check("app iPhone plus ancienne (pas de marqueur), « Les retirer » : pas un changement du programme", await keys() == [], await keys())
+  # « Ne plus me le proposer » : jamais un exercice écarté remis, le remplaçant garde sa place
+  t = await plan(3); old = t["ex"][0]; await J(LOG(0, 2)); await J("hideLive(0)"); rep = (await J("program()['Bras'].ex"))[0]
+  await J("addExToLive('f_Plank')"); await J("updW(o => { o.ex[o.ex.length - 1].sets.push({ w: 0, r: 0, sec: 40, wu: false, t: 1 }); })"); K = await keys()
+  await J(f"finishLive({json.dumps([k for k in K if not k.startswith('rm:')])})"); ex = await J("program()['Bras'].ex")
+  check("écarté, ligne « − » décochée : le remplaçant reste à sa place, l'écarté ne revient pas", "rm:" + old in K and old not in ex and ex[0] == rep and "f_Plank" in ex and len(ex) == len(t["ex"]) + 1, [old, rep, ex])
+  # superset gardé avec un exercice ajouté mais décoché
+  t = await plan(3); await J("addExToLive('f_Plank')"); await J("ssLinkLive(1, liveWorkout().ex.length - 1)"); K = await keys()
+  await J(f"finishLive({json.dumps([k for k in K if k.startswith('ss+')])})"); t1 = await J("program()['Bras']")
+  check("superset avec un ajout décoché : rien qui ne soit pas dans la séance", any(k.startswith("add:") for k in K) and t1["ex"] == t["ex"] and not (t1.get("ss") or {}), [t1["ex"], t1.get("ss")])
+  # « Les marquer faites » : les valeurs de la ligne (chrono arrêté, kg / reps tapés), pas le brouillon du web
+  await plan(3); await J(LOG(0, 1)); await J("updW(o => { o.ex[0].pend = [{ k: 'n', w: 22.5, r: 11, rir: 1 }, { k: 'n' }]; })"); U = [x for x in await J("uncheckedInfo().items") if x["i"] == 0][0]
+  await J("finishLive(false, 'done')"); S1 = await J("workouts()[0].ex[0].sets.map(s => [s.w, s.r, s.rir])")
+  check("« Les marquer faites » : kg et reps tapés dans la ligne sont notés", S1[1] == [22.5, 11, 1] and len(S1) == 3 and "22,5" in U["txt"].replace(".", ","), [U["txt"], S1])
+  await plan(3); await J("addExToLive('f_Plank')"); await J("updW(o => { const e = o.ex[o.ex.length - 1]; e.sets.push({ w: 0, r: 0, sec: 30, wu: false, t: 1 }); e.pend = [{ k: 'n', sec: 41 }]; })")
+  n = await J("sxUnchecked([{ id: 'f_Plank', sets: [1] }], () => 2).length"); await J("(window._sp = sxPlanOf, sxPlanOf = w => { const f = _sp(w); return id => id === 'f_Plank' ? 2 : f(id); }, 0)")
+  await J("finishLive(false, 'done')"); S1 = await J("workouts()[0].ex.find(e => e.id === 'f_Plank').sets.map(s => s.sec)"); check("« Les marquer faites » : le temps du chrono arrêté est noté", S1 == [30, 41], S1)
+  # course : « Enregistrer » sans rien changer garde les secondes
+  await fresh(); await J("addExToLive('f_Running_Treadmill')"); await J("updW(o => { o.ex[o.ex.length - 1].sets.push({ w: 0, r: 0, km: 2.35, sec: 765, wu: false, rir: null, t: 1 }); })"); n = await J("liveWorkout().ex.length - 1")
+  await J("(S.tab = 'workout', render(), ACT.editSet({ dataset: { i: " + str(n) + ", j: 0 } }), 0)"); await J("(document.querySelector(\"[data-act=logSet][data-i='" + str(n) + "']\").click(), 0)"); z = await J(f"liveWorkout().ex[{n}].sets[0]")
+  check("course de 12:45 corrigée sans rien toucher : toujours 12:45", z["sec"] == 765 and z["km"] == 2.35, z)
   # sélecteur « Remplacer » et « Utiliser » : gardent aussi d'où vient l'exercice
   await fresh(); o0 = await J("liveWorkout().ex[0].id")
   await J("ACT.pickEx({ dataset: { v: 'f_Plank', mode: 'swap', i: '0' } })")

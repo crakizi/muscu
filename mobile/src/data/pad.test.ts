@@ -6,16 +6,19 @@ import { cellTxt, cellVal, fmtNum, fmtTime, padKey, padStep, parseTime, stepBy }
 import { fmtPace, paceLine } from './measure.ts';
 
 const type = (keys: string, f: 'min' | 'km') => [...keys].reduce((s, k) => padKey(s, k, f), { text: '9', fresh: true });
-test('temps d’une course : « 12:30 » se tape avec la touche « : »', () => {
-  assert.deepEqual(type('12,30', 'min'), { text: '12:30', fresh: false });
-  assert.equal(type('12,305', 'min').text, '12:30'); // deux chiffres de secondes, pas plus
-  assert.equal(type('12,7', 'min').text, '12:'); // jamais 70 secondes
-  assert.equal(type('1,,3', 'min').text, '1:3'); assert.equal(type(',45', 'min').text, '0:45');
-  assert.equal(type('12,3⌫⌫', 'min').text, '12');
+const typed = (keys: string) => fmtTime(parseTime(type(keys, 'min').text));
+test('temps d’une course : les deux derniers chiffres sont les secondes (930 = 9:30)', () => {
+  for (const [k, v] of [['930', '9:30'], ['530', '5:30'], ['0530', '5:30'], ['1245', '12:45'], ['1230', '12:30'], ['1205', '12:05'], ['959', '9:59'], ['12530', '125:30'], ['5', '5:00'], ['45', '45:00']]) assert.equal(typed(k), v, k);
+  assert.deepEqual([...'1245'].map((_, n) => type('1245'.slice(0, n + 1), 'min').text), ['1', '12', '1:24', '12:45']); // ce qu'on voit en tapant
+  assert.equal(type('175', 'min').text, '175'); assert.equal(typed('175'), '175:00'); assert.equal(type('1755', 'min').text, '17:55'); // jamais 75 secondes
+  assert.equal(type('1275', 'min').text, '1:27'); assert.equal(type('125305', 'min').text, '125:30'); // impossible ou trop long : touche refusée
+  assert.equal(type('1245⌫', 'min').text, '1:24'); assert.equal(type('1245⌫⌫⌫⌫', 'min').text, '');
 });
-test('temps sans « : » : « 1230 » = 12:30 ; plus de 100 minutes possible', () => {
-  assert.equal(type('1230', 'min').text, '12:30'); assert.equal(type('1205', 'min').text, '12:05');
-  assert.equal(type('125,00', 'min').text, '125:00'); assert.equal(type('127', 'min').text, '127');
+test('temps avec « : » : minutes avant, 100 minutes et plus comprises', () => {
+  assert.equal(type('12,30', 'min').text, '12:30'); assert.equal(type('12,305', 'min').text, '12:30'); // deux chiffres de secondes, pas plus
+  assert.equal(type('12,7', 'min').text, '12:'); assert.equal(type('1,,3', 'min').text, '1:3'); assert.equal(type(',45', 'min').text, '0:45');
+  assert.equal(type('100,', 'min').text, '100:'); assert.equal(typed('100,'), '100:00'); assert.equal(typed('125,30'), '125:30'); assert.equal(typed('100,05'), '100:05');
+  assert.equal(typed('9,30'), '9:30'); assert.equal(type('12,3⌫⌫', 'min').text, '12'); assert.equal(typed('1245,'), '12:45');
 });
 test('temps : lu en secondes, affiché en min:s (au-delà d’une heure aussi)', () => {
   assert.equal(parseTime('12:30'), 750); assert.equal(parseTime('12'), 720); assert.equal(parseTime('12:'), 720);

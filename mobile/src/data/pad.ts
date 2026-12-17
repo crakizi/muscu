@@ -3,7 +3,7 @@
 export type Field = 'w' | 'r' | 'sec' | 'km';
 export type PadField = Field | 'min'; // min : le temps d'une course, tapé « 12:30 » (la virgule devient « : ») et gardé en secondes
 export const INT_FIELDS: PadField[] = ['r', 'sec'];
-export type PadState = { text: string; fresh: boolean }; // fresh = la valeur affichée n'a pas encore été touchée (grise ou notée)
+export type PadState = { text: string; fresh: boolean; man?: boolean }; // fresh = la valeur affichée n'a pas encore été touchée (grise ou notée) ; man = temps avec « : » tapé à la main
 
 const MAXLEN = 6;
 export function padKey(st: PadState, key: string, field: PadField): PadState {
@@ -23,16 +23,17 @@ export function padKey(st: PadState, key: string, field: PadField): PadState {
   if (t.replace(',', '').length > MAXLEN) return st;
   return { text: t, fresh: false };
 }
-// minutes, puis « : », puis deux chiffres de secondes (jamais plus de 59). Sans toucher « : », le 3e chiffre passe aux secondes
-// (« 1230 » = 12:30) ; 100 minutes et plus : « : » après le 3e chiffre (« 125: »)
+// Sans « : » : les deux derniers chiffres sont les secondes dès le 3e chiffre (930 = 9:30, 1245 = 12:45, 12530 = 125:30) ; 1 ou 2 chiffres
+// = des minutes. Jamais de secondes impossibles : 175 reste « 175 » (minutes). Avec « : » (man) : ce qui est tapé avant = les minutes.
+const autoTime = (d: string) => (d.length < 3 || (d.length === 3 && +d.slice(-2) > 59) ? d : `${d.slice(0, -2)}:${d.slice(-2)}`);
 function padTime(st: PadState, key: string): PadState {
-  const t = st.fresh ? '' : st.text;
-  if (key === '⌫') return { text: t.slice(0, -1), fresh: false };
-  if (key === ',') return { text: t === '' ? '0:' : /^\d\d:\d$/.test(t) ? `${t.replace(':', '')}:` : t.includes(':') ? t : `${t}:`, fresh: false };
+  const t = st.fresh ? '' : st.text, man = !st.fresh && !!st.man, d = t.replace(':', '');
+  const auto = (x: string): PadState => ({ text: autoTime(x), fresh: false });
+  if (key === '⌫') return man && !t.endsWith(':') ? { text: t.slice(0, -1), fresh: false, man } : auto(man ? d : d.slice(0, -1));
+  if (key === ',') return man || d.length > 3 ? st : { text: `${d || '0'}:`, fresh: false, man: true };
   if (!/^[0-9]$/.test(key)) return st;
-  const [m, sec] = t.split(':');
-  if (sec == null) return { text: m === '0' ? key : m.length >= 3 ? m : m.length === 2 && +key <= 5 ? `${m}:${key}` : m + key, fresh: false };
-  return { text: sec.length >= 2 || (sec === '' && +key > 5) ? t : t + key, fresh: false };
+  if (man) { const sec = t.split(':')[1]; return sec.length >= 2 || (sec === '' && +key > 5) ? st : { text: t + key, fresh: false, man }; }
+  const n = d + key; return n.length > 5 || (n.length > 3 && +n.slice(-2) > 59) ? st : auto(n);
 }
 // « 12:30 » → 750 s ; « 12 » = 12 min ; « 12:3 » = 12 min 30
 export function parseTime(text: string): number | null {

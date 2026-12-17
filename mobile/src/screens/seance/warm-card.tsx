@@ -35,6 +35,6 @@ const s = StyleSheet.create({
   card: { borderRadius: radius.lg, paddingHorizontal: space[3], paddingVertical: space[2] },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 44 }, txt: { flex: 1, fontSize: font.lg, fontWeight: '700' },
   check: { width: 34, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' }, checkTxt: { fontSize: font.md, fontWeight: '900' },
-  more: { minHeight: 36, justifyContent: 'center' }, moreTxt: { fontSize: font.sm, fontWeight: '600' },
+  more: { minHeight: 44, justifyContent: 'center' }, moreTxt: { fontSize: font.sm, fontWeight: '600' },
   list: { gap: space[1], paddingBottom: space[2] }, item: { fontSize: font.sm, lineHeight: 20 },
 });

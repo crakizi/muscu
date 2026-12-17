@@ -464,10 +464,10 @@ _Décision de Vuthy du 17/12 : la séance de l'app iPhone au niveau du web. On p
 - **Captures** : `dev/shots/seance-parite/`.
 
 **Lots 4 à 7** (le lot 6 touche aussi `dev/src`)
-- **Lot 4, distance** : colonne TEMPS en minutes:secondes (taper 1245 donne 12:45), kilomètres au dixième ou au centième, allure « 5:00 /km » en gris. Lesté, assisté et poids du corps vérifiés, pas changés. Le web note toujours des minutes au dixième, sans allure.
+- **Lot 4, distance** : colonne TEMPS en minutes:secondes (930 donne 9:30, 1245 donne 12:45 ; « : » pour 100 minutes et plus), kilomètres au dixième ou au centième, allure « 5:00 /km » en gris. Lesté, assisté et poids du corps vérifiés, pas changés. Le web note toujours des minutes au dixième, sans allure.
 - **Lot 5, avant de commencer** : pastille du lieu à côté du programme (les trois lieux et « Ma salle : mon matériel… »), valable pour la prochaine séance du jour seulement ; lien « Créer un programme fait pour moi ». Générateur et Ma salle restent des pages web ; en les fermant, on revient sur l'onglet Séance.
 - **Lot 6, fin de séance (web et iPhone)** : une case par changement, toutes cochées au départ, un seul bouton « Terminer ». Décoché = juste pour aujourd'hui. Fermer la fenêtre ne perd rien. Avec une app web publiée plus ancienne, l'iPhone garde les deux boutons d'avant.
-  - **Règle « séries changées »** (`seanceend.js`, `program.js` liveSetsPlan) : seulement si le programme donne un nombre. En plus : séries de travail faites au-dessus du prévu, hors rattrapage. En moins : seulement une série retirée exprès (geste « Retirer », iPhone seulement). Rien pour une semaine de décharge, un exercice pas fait, une série pas faite, écartée ou gardée pour la prochaine fois.
+  - **Règle « séries changées »** (`seanceend.js`, `program.js` liveSetsPlan) : seulement si le programme donne un nombre. En plus : séries de travail faites au-dessus du prévu, hors rattrapage ; un drop set ajouté ne compte pas, et le même exercice fait deux fois, ou fini puis remplacé, ne s'additionne pas. En moins : seulement une série retirée exprès (geste « Retirer », iPhone seulement), et seulement si l'app iPhone a posé le marqueur `pendV`. Rien pour une semaine de décharge, un exercice pas fait, une série pas faite, écartée ou gardée pour la prochaine fois.
   - **Risque** : si on décoche et qu'on refait une série de plus à chaque fois, la question revient à chaque séance.
 - **Lot 7** : carte de décharge sur l'onglet Séance ; dans la fiche › Résumé, le RIR de la dernière fois et un bloc « Aujourd'hui » (série prévue, décharge, repos réels) ; menu ⋯ : « Poids de la barre » et « Exercice fini » (la carte se replie, un toucher la rouvre) ; en bas de Remplacer : « 2 exercices écartés · Remettre ». La carte ne gagne rien, sauf « série 2 : dégressive 10-12 » quand la série prévue diffère des autres.
   - **Corrigé** : l'échauffement proposé (50, 70, 85 %) pouvait tomber sous le poids de la barre ; il s'arrête maintenant à la barre réglée.
@@ -475,9 +475,14 @@ _Décision de Vuthy du 17/12 : la séance de l'app iPhone au niveau du web. On p
 - **Fichiers** : `mobile/src/data/` (`pad.ts`, `measure.ts`, `start-lieu.ts`, `seance-extra.ts`, `seance-rows.ts`, `bridge.ts`, `seance-end.cases.json` partagé avec le web), `mobile/src/screens/` (`seance/`, `terminer/`, `exercice/resume.tsx`, `remplacer/`), `dev/src/` (`seanceend.js`, `program.js`, `progs.js`, `seancec.js`, `style.css`).
 - **Vérifié** : 390 tests iPhone réussis ; web : `testfin` 88/88, `testscenarios` 81/82 (seul échec, déjà connu : « Copier hier »). Au simulateur, données d'exemple, boutons déclenchés par un script. **Pas vérifié** : le doigt (menu ⋯, glisser), un vrai iPhone, le thème sombre du lot 7.
 
+**Relecture neuve (17/12)**, défauts corrigés, chacun avec son test :
+- 5 séries faites sur 3 prévues écrivait 4 dans un plan série par série ; un exercice écarté pouvait revenir dans le programme ; une app iPhone plus ancienne pouvait réduire le programme avec « Les retirer ».
+- « Les marquer faites » note ce qui est écrit dans la ligne (chrono arrêté, kg ou reps tapés). « Terminer » et « Exercice fini » pendant un chrono ne perdent plus une valeur en cours de frappe.
+- Temps d'une course tapé sans « : » ; sur le web, « Enregistrer » sans rien changer garde les secondes (`actions.js`) ; un superset gardé n'a plus d'exercice absent de la séance ; ▶ / ■ plus faciles à toucher.
+
 ### 29.3 À valider
 V150 à V166 dans `docs/questions-ouvertes.md`.
 
 ### 29.4 Reste
 - **Plus tard (10 lignes)** : Mes programmes et son éditeur, échauffement automatique d'une séance, détail et suppression d'une séance passée (pages web dans l'app), salle 3D, corps 3D complet, musique, écran verrouillé ; sur le web, les types de série et le minuteur à la main.
-- **Vu en passant, pas changé** : en série dégressive, la ligne propose les reps de la série d'avant et pas celles du programme ; un message de la page web dépasse un instant au-dessus de la barre d'onglets à la fin d'une séance ; web : pas d'allure ni de secondes pour la course.
+- **Vu en passant, pas changé** : « Les marquer faites » note, pour une ligne grise jamais touchée, la valeur proposée par le web, qui peut différer du gris affiché sur l'iPhone ; en série dégressive, la ligne propose les reps de la série d'avant et pas celles du programme ; un message de la page web dépasse un instant au-dessus de la barre d'onglets à la fin d'une séance ; web : pas d'allure ni de secondes pour la course.
