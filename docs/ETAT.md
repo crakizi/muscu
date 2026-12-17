@@ -100,7 +100,7 @@ Décidé avec Vuthy le 29-30/11 (spec `docs/superpowers/specs/2026-11-30-bloc-ex
     - assisté : « Aide −kg » × reps (« Aide 20 kg × 8 ») ;
     - distance : km + min (« 2,5 km · 12:30 ») ;
     - durée : « Durée (s) » et un chrono dans la carte.
-  - **Chrono** : « ▶ Lancer le chrono » → gros compteur, vert et vibration quand l'objectif est passé → « Arrêter et noter » (le repos démarre) ou « Annuler » (rien n'est noté). « Noter 45 s sans chrono » reste possible. Le chrono continue si on ouvre la fiche. Idée Hevy / Strong (minuteur dans la série), en mieux : rien à taper.
+  - **Chrono** : « ▶ Lancer le chrono » → gros compteur, vert et vibration quand l'objectif est passé → « Arrêter et noter » (le repos démarre) ou « Annuler » (rien n'est noté). « Noter 45 s sans chrono » reste possible. Le chrono continue si on ouvre la fiche. Idée Hevy / Strong (minuteur dans la série), en mieux : rien à taper. (iPhone : remplacé le 17/12 par le chrono dans la barre du bas, ■ / ▶ / « Zéro » / « Fini », voir `muscu.md` § 31 ; le web ne change pas.)
   - **S'applique aussi** au catalogue (gainage = durée, pompes = reps seules, rameur = distance…), à nos tractions et dips (lesté) et à leurs variantes (« Tractions assistées » = assisté, « Dips machine » = poids × reps).
   - **Suit le type** : « Dernière fois », ▲ ＝ ▼ et le résumé (« durée +5 % »), le record, la courbe de l'historique (« Meilleur temps », « Force estimée »…), la charge conseillée (gainage : meilleur temps + 5 s ; assisté : un cran d'aide en moins ; lesté : un peu de lest en plus), le détail de séance et Progrès du web.
   - Lesté / assisté sont comparés avec le poids du corps (dernière pesée) : moins d'aide = mieux.

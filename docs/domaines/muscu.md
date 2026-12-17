@@ -386,7 +386,7 @@ _Décision de Vuthy du 17/12 : la séance de l'app iPhone au niveau du web. On p
 | Types drop set et à l'échec | ✗ | ✓ | pavé (`numpad.tsx`) | 2 | plus tard |
 | RIR par série, caché si réglé | ✓ | ✓ | dRir · pavé padRir | – | déjà fait |
 | Durée (gainage) : taper les secondes | ✓ | ✓ | exFieldsHTML · colsOf | – | déjà fait |
-| Durée : chrono lancer / arrêter et noter / annuler | ✓ | ✓ | chronoGo, chronoStop · `chrono.ts`, exercise-block | 2 | 1 ✓ |
+| Durée : chrono lancer / arrêter et noter / annuler | ✓ | ✓ | chronoGo, chronoStop · `chrono.ts`, `chrono-pill.tsx` (barre du bas, « Zéro » au lieu d'« Annuler » depuis le 17/12, § 31) | 2 | 1 ✓ |
 | Chrono : arrêter puis reprendre | ✗ | ✓ | `chrono.ts` | 2 | 1 ✓ |
 | Chrono : vibration et son à l'objectif | partiel (vibration) | ✓ (pas entendu au simulateur) | chronoTick · `rest.ts` | 2 | 1 ✓ |
 | Distance : km et minutes | ✓ | ✓ | exFieldsHTML · colsOf | – | déjà fait |
@@ -452,7 +452,7 @@ _Décision de Vuthy du 17/12 : la séance de l'app iPhone au niveau du web. On p
 ### 29.2 Fait
 
 **Lots 1, 2 et 3** (iPhone seulement, `dev/src` pas touché)
-- **Lot 1, chrono des exercices en durée** : ▶ sur la prochaine série à faire ; dessous, le temps en gros, l'objectif et « Annuler ». ■ arrête et écrit le temps dans la ligne sans la valider, ▶ reprend de là, « Repartir de zéro » remet l'objectif, ✓ pendant la marche arrête et note. Un seul chrono à la fois ; il continue quand la séance est réduite. À l'objectif : vibration et petit son (ceux du repos), une seule fois, jamais avec plus de 3 s de retard. Exercice retiré : rien n'est noté.
+- **Lot 1, chrono des exercices en durée** : ▶ sur la prochaine série à faire ; dessous, le temps en gros, l'objectif et « Annuler ». ■ arrête et écrit le temps dans la ligne sans la valider, ▶ reprend de là, « Repartir de zéro » remet l'objectif, ✓ pendant la marche arrête et note. Un seul chrono à la fois ; il continue quand la séance est réduite. À l'objectif : vibration et petit son (ceux du repos), une seule fois, jamais avec plus de 3 s de retard. Exercice retiré : rien n'est noté. (Affichage remplacé le 17/12 : plus de bande sous l'exercice, le chrono est dans la barre du bas, « Annuler » devient « Zéro » ; voir § 31. L'objectif, ■/▶ et le son restent valables.)
   - **D'où vient l'objectif** : le programme n'a pas de durée cible. C'est la durée affichée dans la ligne : celle de la même série la dernière fois, 30 s la 1re fois, ou la valeur tapée au pavé.
   - **Limites** : en mémoire seulement, comme sur le web (perdu si iOS ferme l'app) ; pas de notification si l'iPhone est verrouillé.
 - **Lot 2, échauffement en une case** : carte « Échauffement fait » au-dessus du 1er exercice, détail replié, seulement si la séance du programme prévoit un échauffement. Même donnée que le web (`warmDone`).
@@ -522,6 +522,7 @@ V150 à V166 dans `docs/questions-ouvertes.md`.
 **Limites** : pas d'essai sur un vrai iPhone ; boutons de la carte sur la montre pas vérifiés.
 
 ## 31. Un seul chrono, dans la barre du bas (17/12/2026, branche `claude/chrono-barre`)
+_Choix B de Vuthy du 17/12. Publié le 17/12 (version `1797514292`, publication `947b420`). Captures : `.private/propositions/2026-12-17-chrono-barre/` (sur le Mac)._
 - **Décision de Vuthy** (choix B parmi 3 maquettes, « B, un seul en bas ») : le chrono d'une série en durée (gainage…) ne s'affiche plus dans une bande sous l'exercice. Il prend la place de la barre de repos, en bas, avec le même look. Jamais deux chronos à l'écran.
 - **Comment ça marche** : ▶ sur la ligne lance la série (un repos en cours s'arrête). La barre montre l'exercice et la série, le temps en gros, « / objectif » et ■ + « Fini ». Arrêté : ▶ (reprendre), « Zéro » (repartir de zéro) et « Fini ». « Fini » note le temps fait, puis la même barre passe au repos. La barre devient verte quand l'objectif est atteint. Séance réduite : le temps, le nom et « Voir », qui rouvre la séance. Dans la ligne, la case montre le temps qui passe ; ▶/■ et ✓ de la ligne restent.
 - **Retiré** : la bande sous l'exercice (gros temps, objectif, « Annuler »). « Annuler » devient « Zéro » dans la barre.
