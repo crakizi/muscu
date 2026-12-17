@@ -2,7 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
-## 17/12/2026 (5, nuit) — Séance iPhone au niveau du web, une case par changement en fin de séance — **pas publiée** (branche `claude/seance-iphone-parite`)
+## 17/12/2026 (6) — Publication de la séance iPhone au niveau du web (« Publie » de Vuthy)
+- **Publié** : la branche `claude/seance-iphone-parite` (entrée ci-dessous), posée sur `main` sans conflit. Version en ligne `1797510026`, publication `4c55e00`. Retour possible : `7383a3f`.
+- **Tests juste avant** : iPhone 390 sur 390 ; `testfin` 102 sur 102, `testhistoc` 70 sur 70, `testcatalogue` 66 sur 66, `testscenarios` 81 sur 82 (« Copier hier », déjà connu) ; version compilée ouverte, 5 onglets sans erreur.
+- **Web** : la fenêtre de fin de séance est déjà en ligne. **iPhone** : les nouveautés arrivent avec la prochaine version installée sur le téléphone.
+- **Autres sessions** : fusionner `origin/main` avant la prochaine tâche (fichiers communs touchés : `actions.js`, `style.css`, `mobile/src/data/bridge.ts`).
+
+## 17/12/2026 (5, nuit) — Séance iPhone au niveau du web, une case par changement en fin de séance — **publiée le 17/12** (« Publie » de Vuthy, version `1797510026`)
 - **Demande** : Vuthy, 17/12, 3 h (« la séance de l'app iPhone au niveau du web ») ; travail de nuit, sans question.
 - **Inventaire** : 77 lignes ; 43 déjà faites, 20 portées, 2 propres à l'iPhone, 2 déjà décidées autrement, 10 plus tard (`muscu.md` § 29).
 - **iPhone** : chrono des exercices en durée, échauffement en une case, changer la date et noter une séance passée, course en minutes et secondes, lieu avant de commencer, Ma salle et générateur depuis l'onglet Séance, décharge, RIR et repos réels dans la fiche, poids de la barre, exercice fini.
