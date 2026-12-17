@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 18/12/2026 (1) — Langues, étape 1 : le web en anglais US et UK — **prête à fusionner, pas publiée**
+- **Demande** : Vuthy, 17/12 (« l'appli dans toutes les langues », puis « ce n'est pas une traduction »). Branche `claude/langues`.
+- **Fait** : la langue du téléphone par défaut, choix au premier lancement (« Détectée »), carte « Langue et unités » du Profil ; tout le web traduit à l'affichage (le code garde le français) : 2 176 textes d'écran, 1 834 noms d'exercices avec leurs autres noms (« RDL », « OHP »…), 10 670 phrases de fiches relues à 10 % (19 corrigées sur 1 066), dates, nombres, pluriels, initiales des jours et graphiques au format du pays. Le contenu anglais (432 Ko compressé) n'est téléchargé que par qui choisit l'anglais.
+- **Tests** : `dev/tools/i18n_test.py` 13/13 (rien d'oublié, rien de coupé sur 375 × 667) ; `testscenarios` 48 OK puis arrêt sur `startW Bras`, **le même arrêt sur `main`** (déjà là avant ce travail).
+- **Pour tous les domaines** : un nouveau texte affiché doit aussi entrer dans `dev/i18n/en.json` (le test le signale), puis lancer `python3 dev/tools/i18n_sync.py` pour l'iPhone.
+- **Pas encore** : écrans natifs de l'iPhone, livres et miles, dimanche aux États-Unis, aliments et portions du pays, notifications.
+
 ## 17/12/2026 (9) — Publication : onglet Séance du web pareil que l'iPhone (« Publie » de Vuthy)
 - **Publié** : `claude/seance-web-pareille` (`77d6543` : avant la séance comme l'iPhone, en-tête compact, tableau SÉRIE · PRÉCÉDENT · KG · RÉPS · ✓, pavé, repos et chrono dans la barre du bas ; ce que le web avait en plus est rangé, pas supprimé, choix V167 à V174 ; détail `muscu.md` § 33) et la revue courte de la mémoire `coord/revue-2026-12-17-6` (docs seulement). `main` avant : `1e5e7d5` ; publication `ad2b9eb`, version `1797521227`, vérifiée en ligne.
 - **Tests juste avant** : iPhone 390 sur 390 ; `testscenarios` 80 sur 81 (« Copier hier », déjà connu) ; `testfin` 102/102, `testhistoc` 70/70, `testcatalogue` 66/66, `testseance2` 61/61, `testremplacer` 104/104, `testconseil` 30/30, `testseanceweb` 14/14 ; version compilée ouverte, 5 onglets, 0 erreur.
