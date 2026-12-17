@@ -350,7 +350,7 @@ _Cahier § 18 (idée et accord de Vuthy, 11/12) et § 8.3 (sa décision : une se
 _Décision de Vuthy du 17/12 : la séance de l'app iPhone au niveau du web. On porte ce qui existe, rien de nouveau, rien de retiré. Pas publié._
 
 ### 29.1 Inventaire (lu dans le code)
-**77 lignes** : déjà fait 43 · propre à l'iPhone 2 · déjà décidé 1 · lot 1 3 · lot 2 1 · lot 3 2 · lot 4 1 · lot 5 3 · lot 6 1 · lot 7 10 · plus tard 10. Difficulté : 1 facile, 2 moyen, 3 gros. « partiel (page web) » : la fonction s'ouvre dans l'app iPhone, mais en page web et pas depuis l'onglet Séance. État **avant** les lots.
+**77 lignes** : déjà fait avant 43 · **fait par les lots 1 à 7 : 20** · propre à l'iPhone 2 · déjà décidé, pas à porter 2 · plus tard 10. Difficulté : 1 facile, 2 moyen, 3 gros. État **après** les lots (« 4 ✓ » = fait au lot 4). « partiel (page web) » : la fonction s'ouvre dans l'app iPhone, mais en page web et pas depuis l'onglet Séance.
 
 **Avant**
 
@@ -359,14 +359,14 @@ _Décision de Vuthy du 17/12 : la séance de l'app iPhone au niveau du web. On p
 | Programme actif (pastille), prochaine séance, « Commencer » | ✓ | ✓ | `progs.js` progSeanceHTML · `seance/index.tsx` Choose | – | déjà fait |
 | Changer de séance (les autres séances du programme) | ✓ | ✓ | `progs.js` pChg · Choose | – | déjà fait |
 | Semaine de décharge annoncée sur la carte | ✓ | ✓ | progSeanceHTML · Choose | – | déjà fait |
-| Carte « décharge conseillée » | ✓ | ✗ | `ui.js` deloadCardHTML · Choose | 2 | 7 |
+| Carte « décharge conseillée » | ✓ | ✓ | `ui.js` deloadCardHTML · Choose | 2 | 7 ✓ |
 | Séance fermée toute seule : Annuler / OK | ✓ | ✓ | `seancec.js` autoClosedHTML · Choose | – | déjà fait |
 | Suivi d'une douleur après 14 jours | ✓ | ✓ | `douleurs.js` painFollowHTML · Choose | – | déjà fait |
-| Noter une séance passée (jour + séance) | ✓ (Progrès › Séances) | partiel (page web) | `progres.js` pastSheet, pastGo · Choose | 2 | 3 |
-| Créer un programme pour ma salle (générateur) | ✓ | partiel (page web) | `program.js` genSheet, genSave · Choose | 3 | 5 |
+| Noter une séance passée (jour + séance) | ✓ (Progrès › Séances) | ✓ | `progres.js` pastSheet, pastGo · Choose | 2 | 3 ✓ |
+| Créer un programme pour ma salle (générateur) | ✓ | ✓ (page web ouverte depuis Séance) | `program.js` genSheet, genSave · Choose | 3 | 5 ✓ |
 | Mes programmes, créer, modifier, série par série | ✓ | partiel (page web) | `progs.js` viewProgs · showWebTab('progs') | 3 | plus tard |
-| Ma salle : mon matériel et mes lieux | ✓ | partiel (page web) | `sallevue.js` · aucun lien dans Choose | 2 | 5 |
-| Lieu du jour avant de commencer | ✗ | ✗ | lieuDuJour · Choose | 2 | 5 |
+| Ma salle : mon matériel et mes lieux | ✓ | ✓ (page web ouverte depuis Séance) | `sallevue.js` · aucun lien dans Choose | 2 | 5 ✓ |
+| Lieu du jour avant de commencer | ✗ | ✓ | lieuDuJour · Choose | 2 | 5 ✓ |
 | Salle 3D | ✓ | ✗ | `scene3d.js` | 3 | plus tard |
 
 **Pendant**
@@ -374,8 +374,8 @@ _Décision de Vuthy du 17/12 : la séance de l'app iPhone au niveau du web. On p
 | Fonction | Web | iPhone | Où (web · iPhone) | Diff. | Lot |
 |---|---|---|---|---|---|
 | Titre, durée qui tourne | ✓ | ✓ | `ui.js` liveView · Live | – | déjà fait |
-| Date de la séance, modifiable | ✓ | ✗ | `actions.js` wDate, `seancerules.js` sxMoveDay · Live (menu du titre) | 2 | 3 |
-| Échauffement en une case + détail replié | ✓ | ✗ | liveView, warmAll · Live | 1 | 2 |
+| Date de la séance, modifiable | ✓ | ✓ | `actions.js` wDate, `seancerules.js` sxMoveDay · Live (menu du titre) | 2 | 3 ✓ |
+| Échauffement en une case + détail replié | ✓ | ✓ | liveView, warmAll · Live | 1 | 2 ✓ |
 | Lieu du jour | ✓ | ✓ | `sallevue.js` lieuJourHTML · Live lieuJour | – | déjà fait |
 | Exercice pas faisable dans le lieu du jour | ✓ | ✓ | lieuLineHTML · exercise-block | – | déjà fait |
 | Avertissement douleur → Remplacer | ✓ | ✓ | riskLineHTML · exercise-block | – | déjà fait |
@@ -386,27 +386,27 @@ _Décision de Vuthy du 17/12 : la séance de l'app iPhone au niveau du web. On p
 | Types drop set et à l'échec | ✗ | ✓ | pavé (`numpad.tsx`) | 2 | plus tard |
 | RIR par série, caché si réglé | ✓ | ✓ | dRir · pavé padRir | – | déjà fait |
 | Durée (gainage) : taper les secondes | ✓ | ✓ | exFieldsHTML · colsOf | – | déjà fait |
-| Durée : chrono lancer / arrêter et noter / annuler | ✓ | ✗ | chronoGo, chronoStop · `chrono.ts`, exercise-block | 2 | 1 |
-| Chrono : arrêter puis reprendre | ✗ | ✗ | `chrono.ts` | 2 | 1 |
-| Chrono : vibration et son à l'objectif | partiel (vibration) | ✗ | chronoTick · `rest.ts` | 2 | 1 |
+| Durée : chrono lancer / arrêter et noter / annuler | ✓ | ✓ | chronoGo, chronoStop · `chrono.ts`, exercise-block | 2 | 1 ✓ |
+| Chrono : arrêter puis reprendre | ✗ | ✓ | `chrono.ts` | 2 | 1 ✓ |
+| Chrono : vibration et son à l'objectif | partiel (vibration) | ✓ (pas entendu au simulateur) | chronoTick · `rest.ts` | 2 | 1 ✓ |
 | Distance : km et minutes | ✓ | ✓ | exFieldsHTML · colsOf | – | déjà fait |
-| Distance : allure, kilomètres précis, secondes | partiel | partiel | `measure.js` fmtSet · colsOf (minutes entières, pas 0,5) | 2 | 4 |
+| Distance : allure, kilomètres précis, secondes | partiel | ✓ | `measure.js` fmtSet · colsOf (minutes entières, pas 0,5) | 2 | 4 ✓ |
 | Poids du corps, lesté, assisté | ✓ | ✓ | `measure.js` · colsOf (+KG, AIDE) | – | déjà fait |
 | Choisir le type de mesure d'un exercice | ✓ (exercice perso) | ✓ (exercice perso) | cxMt · `exercice-perso` | – | déjà fait |
 | La dernière fois, série par série | ✓ | ✓ | exCard · colonne PRÉCÉDENT | – | déjà fait |
-| Date et RIR de la dernière fois | ✓ | partiel | exCard exlast · exercise-block | 1 | 7 |
-| Conseil de charge (pastille « Objectif » et pourquoi) | ✓ | partiel | sugPillHTML, sugWhy · `sug-pill.tsx` (fiche › Résumé) | 2 | 7 |
+| Date et RIR de la dernière fois | ✓ | ✓ (fiche › Résumé) | exCard exlast · exercise-block | 1 | 7 ✓ |
+| Conseil de charge (pastille « Objectif » et pourquoi) | ✓ | ✓ (cases grises ; pastille et pourquoi dans la fiche) | sugPillHTML, sugWhy · `sug-pill.tsx` (fiche › Résumé) | 2 | 7 ✓ |
 | Mieux / pareil / moins bien à chaque série | ✓ (▲＝▼) | ✓ (▲ seul) | ghostBadge · Row.up | – | déjà fait |
 | Résumé « tu progresses » de l'exercice | ✓ | ✗ | ghostSummary | – | déjà décidé |
-| Objectif de la série du programme (« /4 · dégressive 10-12 ») | ✓ | ✗ | progSetHint · exercise-block | 1 | 7 |
-| Décharge : nombre de séries conseillé par exercice | ✓ | partiel | exCard dl · rows (planN) | 1 | 7 |
+| Objectif de la série du programme (« /4 · dégressive 10-12 ») | ✓ | ✓ (fiche ; ligne grise si la série diffère) | progSetHint · exercise-block | 1 | 7 ✓ |
+| Décharge : nombre de séries conseillé par exercice | ✓ | ✓ (lignes à faire ; phrase dans la fiche) | exCard dl · rows (planN) | 1 | 7 ✓ |
 | Disques à mettre sur la barre | ✓ (toujours) | ✓ (pavé ouvert) | `extras.js` plateHTML · `numpad.tsx` | – | déjà fait |
-| Poids de la barre réglable en séance | ✓ | ✗ | barKg · act('bar') | 1 | 7 |
+| Poids de la barre réglable en séance | ✓ | ✓ (menu ⋯) | barKg · act('bar') | 1 | 7 ✓ |
 | Repos automatique, −15 / +15, passer | ✓ | ✓ | `extras.js` restStart · `rest.ts` | – | déjà fait |
 | Minuteur de repos à la main | ✗ | ✓ | Live timer | 2 | plus tard |
-| Temps de repos réel entre deux séries | ✓ | ✗ | exCard fmtDur(rest) · exercise-block | 1 | 7 |
+| Temps de repos réel entre deux séries | ✓ | ✓ (fiche › Résumé) | exCard fmtDur(rest) · exercise-block | 1 | 7 ✓ |
 | Records pendant la séance | ✓ (message) | ✓ (bandeau, bulle) | logSet recordLabel · records-live | – | déjà fait |
-| Muscles visés sous le nom | ✓ | partiel (fiche) | exCard · exercise-block | 1 | 7 |
+| Muscles visés sous le nom | ✓ | partiel (fiche) | exCard · exercise-block | 1 | déjà décidé |
 | Fiche de l'exercice, variantes, historique | ✓ | ✓ | exMuscleSheet · `exercice/` | – | déjà fait |
 | Corps 3D de la fiche | ✓ | partiel | `body3d.js` | 3 | plus tard |
 | Note d'un exercice | ✓ | ✓ | exNote · addNote | – | déjà fait |
@@ -416,7 +416,7 @@ _Décision de Vuthy du 17/12 : la séance de l'app iPhone au niveau du web. On p
 | Ajouter un exercice, exercice perso | ✓ | ✓ | exAddSheet · `ajout-exercice`, `exercice-perso` | – | déjà fait |
 | Réordonner, retirer un exercice | ✓ | ✓ | editSheet · `modifier-seance` | – | déjà fait |
 | Supersets | ✓ | ✓ | `seancec.js` ssAsk · superset | – | déjà fait |
-| « Fini » : replier un exercice terminé | ✓ | ✗ | exDone, exReopen · exercise-block | 2 | 7 |
+| « Fini » : replier un exercice terminé | ✓ | ✓ (menu ⋯) | exDone, exReopen · exercise-block | 2 | 7 ✓ |
 | Pause, reprise, « pas de série depuis… » | ✓ | ✓ | `seancec.js` · Live | – | déjà fait |
 | Corriger la durée | ✓ | ✓ | durFix · fixDur | – | déjà fait |
 | Réglages de cette séance (RIR, séance légère) | ✓ | ✓ | wToday · today | – | déjà fait |
@@ -430,8 +430,8 @@ _Décision de Vuthy du 17/12 : la séance de l'app iPhone au niveau du web. On p
 | Fonction | Web | iPhone | Où (web · iPhone) | Diff. | Lot |
 |---|---|---|---|---|---|
 | Séries pas cochées : faites / retirer / garder | ✓ | ✓ | finOpt · `terminer/` | – | déjà fait |
-| Ce qui a changé : garder ou juste aujourd'hui | ✓ (tout ou rien) | ✓ (tout ou rien) | finishSheet, finishLive · `terminer/` | – | déjà fait |
-| Une case par changement | ✗ | ✗ | finishSheet · `terminer/` | 3 | 6 |
+| Ce qui a changé : garder ou juste aujourd'hui | ✓ (une case par changement) | ✓ (une case par changement) | finishSheet, finishLive · `terminer/` | – | déjà fait |
+| Une case par changement | ✓ | ✓ | finishSheet · `terminer/` | 3 | 6 ✓ |
 | Message « Séance enregistrée » avec les calories | ✓ | ✓ | finishLive · EndedToast | – | déjà fait |
 | Records du jour | ✗ | ✓ | `records-jour/` | – | propre à l'iPhone |
 | Détail d'une séance passée | ✓ | partiel (page web) | histSheet · Progrès (page web) | 3 | plus tard |
@@ -445,11 +445,13 @@ _Décision de Vuthy du 17/12 : la séance de l'app iPhone au niveau du web. On p
 | Échauffement dans les statistiques, fermeture automatique | ✓ | ✓ (page web, appliqués) | `reglmuscu.js` | – | déjà fait |
 | « Dernière fois » : toutes les séances ou la même | ✓ | ✓ (page web, appliqué) | lastScope · vm() | – | déjà fait |
 | Poids des barres, cran de charge | ✓ | ✓ (page web, appliqués) | profil · vm() | – | déjà fait |
-| Exercices écartés, « Remettre » | ✓ | partiel (page web) | unban | 1 | 7 |
+| Exercices écartés, « Remettre » | ✓ | ✓ (bas de Remplacer) | unban | 1 | 7 ✓ |
 | Repos et reps par exercice | ✓ | ✓ | restBase, range · `repos.tsx`, `reps.tsx` | – | déjà fait |
 | Échauffement auto d'une séance du programme | ✓ | partiel (page web) | `progs.js` éditeur | 2 | plus tard |
 
-### 29.2 Fait : lots 1, 2 et 3 (iPhone seulement, `dev/src` pas touché)
+### 29.2 Fait
+
+**Lots 1, 2 et 3** (iPhone seulement, `dev/src` pas touché)
 - **Lot 1, chrono des exercices en durée** : ▶ sur la prochaine série à faire ; dessous, le temps en gros, l'objectif et « Annuler ». ■ arrête et écrit le temps dans la ligne sans la valider, ▶ reprend de là, « Repartir de zéro » remet l'objectif, ✓ pendant la marche arrête et note. Un seul chrono à la fois ; il continue quand la séance est réduite. À l'objectif : vibration et petit son (ceux du repos), une seule fois, jamais avec plus de 3 s de retard. Exercice retiré : rien n'est noté.
   - **D'où vient l'objectif** : le programme n'a pas de durée cible. C'est la durée affichée dans la ligne : celle de la même série la dernière fois, 30 s la 1re fois, ou la valeur tapée au pavé.
   - **Limites** : en mémoire seulement, comme sur le web (perdu si iOS ferme l'app) ; pas de notification si l'iPhone est verrouillé.
@@ -461,8 +463,21 @@ _Décision de Vuthy du 17/12 : la séance de l'app iPhone au niveau du web. On p
 - **Vérifié** : 380 tests iPhone réussis (366 avant), types et style du code sans erreur. Au simulateur iPhone, données d'exemple, clair et sombre, pavé ouvert. Les boutons ont été déclenchés par un script, pas au doigt ; les menus iOS ont été répondus par le script. **Pas vérifié** : le son et la vibration (non entendus), le calendrier ouvert au doigt, un vrai iPhone.
 - **Captures** : `dev/shots/seance-parite/`.
 
+**Lots 4 à 7** (le lot 6 touche aussi `dev/src`)
+- **Lot 4, distance** : colonne TEMPS en minutes:secondes (taper 1245 donne 12:45), kilomètres au dixième ou au centième, allure « 5:00 /km » en gris. Lesté, assisté et poids du corps vérifiés, pas changés. Le web note toujours des minutes au dixième, sans allure.
+- **Lot 5, avant de commencer** : pastille du lieu à côté du programme (les trois lieux et « Ma salle : mon matériel… »), valable pour la prochaine séance du jour seulement ; lien « Créer un programme fait pour moi ». Générateur et Ma salle restent des pages web ; en les fermant, on revient sur l'onglet Séance.
+- **Lot 6, fin de séance (web et iPhone)** : une case par changement, toutes cochées au départ, un seul bouton « Terminer ». Décoché = juste pour aujourd'hui. Fermer la fenêtre ne perd rien. Avec une app web publiée plus ancienne, l'iPhone garde les deux boutons d'avant.
+  - **Règle « séries changées »** (`seanceend.js`, `program.js` liveSetsPlan) : seulement si le programme donne un nombre. En plus : séries de travail faites au-dessus du prévu, hors rattrapage. En moins : seulement une série retirée exprès (geste « Retirer », iPhone seulement). Rien pour une semaine de décharge, un exercice pas fait, une série pas faite, écartée ou gardée pour la prochaine fois.
+  - **Risque** : si on décoche et qu'on refait une série de plus à chaque fois, la question revient à chaque séance.
+- **Lot 7** : carte de décharge sur l'onglet Séance ; dans la fiche › Résumé, le RIR de la dernière fois et un bloc « Aujourd'hui » (série prévue, décharge, repos réels) ; menu ⋯ : « Poids de la barre » et « Exercice fini » (la carte se replie, un toucher la rouvre) ; en bas de Remplacer : « 2 exercices écartés · Remettre ». La carte ne gagne rien, sauf « série 2 : dégressive 10-12 » quand la série prévue diffère des autres.
+  - **Corrigé** : l'échauffement proposé (50, 70, 85 %) pouvait tomber sous le poids de la barre ; il s'arrête maintenant à la barre réglée.
+  - **Pas porté** : les muscles sous le nom et une pastille « Objectif » toujours visible (contraires à la carte épurée du 06/12).
+- **Fichiers** : `mobile/src/data/` (`pad.ts`, `measure.ts`, `start-lieu.ts`, `seance-extra.ts`, `seance-rows.ts`, `bridge.ts`, `seance-end.cases.json` partagé avec le web), `mobile/src/screens/` (`seance/`, `terminer/`, `exercice/resume.tsx`, `remplacer/`), `dev/src/` (`seanceend.js`, `program.js`, `progs.js`, `seancec.js`, `style.css`).
+- **Vérifié** : 390 tests iPhone réussis ; web : `testfin` 88/88, `testscenarios` 81/82 (seul échec, déjà connu : « Copier hier »). Au simulateur, données d'exemple, boutons déclenchés par un script. **Pas vérifié** : le doigt (menu ⋯, glisser), un vrai iPhone, le thème sombre du lot 7.
+
 ### 29.3 À valider
-V150 à V156 dans `docs/questions-ouvertes.md`.
+V150 à V166 dans `docs/questions-ouvertes.md`.
 
 ### 29.4 Reste
-Lots 4 (distance et autres mesures), 5 (générateur et Ma salle depuis l'onglet Séance), 6 (une case par changement à la fin, web et iPhone), 7 (le reste de difficulté 1-2).
+- **Plus tard (10 lignes)** : Mes programmes et son éditeur, échauffement automatique d'une séance, détail et suppression d'une séance passée (pages web dans l'app), salle 3D, corps 3D complet, musique, écran verrouillé ; sur le web, les types de série et le minuteur à la main.
+- **Vu en passant, pas changé** : en série dégressive, la ligne propose les reps de la série d'avant et pas celles du programme ; un message de la page web dépasse un instant au-dessus de la barre d'onglets à la fin d'une séance ; web : pas d'allure ni de secondes pour la course.

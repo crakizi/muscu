@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **153 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **163 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -100,7 +100,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V21 | 05/12 | Proposition de niveau d'activité d'après les pas : un jour à plus de 50 000 pas est ignoré (faute de frappe probable) | `ETAT.md` |
 | V22 | 05/12 | Proposition de niveau d'après les pas : un jour lu par Santé avant 20 h, ou sans heure de lecture, est ignoré | `ETAT.md` |
 
-### Muscu (127)
+### Muscu (137)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -231,6 +231,16 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V154 | 17/12 | Séance iPhone : « Changer la date » rangé dans le menu du titre ; le jour n'est affiché en haut que si ce n'est pas aujourd'hui | `muscu.md` § 29 |
 | V155 | 17/12 | Séance iPhone : « + Noter une séance passée » en petit lien gris en bas de l'onglet Séance | `muscu.md` § 29 |
 | V156 | 17/12 | Séance iPhone : le repos se lance aussi quand on note une séance passée, comme sur le web | `muscu.md` § 29 |
+| V157 | 17/12 | Séance iPhone, course : le temps se tape en minutes:secondes (1245 = 12:45), pas de 30 s et de 0,1 km ; l'allure est une petite ligne grise | `muscu.md` § 29 |
+| V158 | 17/12 | Séance iPhone : le lieu choisi avant de commencer ne vaut que pour la prochaine séance du jour ; « Ma salle » est rangée dans la même feuille | `muscu.md` § 29 |
+| V159 | 17/12 | Séance iPhone : « Créer un programme fait pour moi » en petit lien gris sous « Changer de séance » | `muscu.md` § 29 |
+| V160 | 17/12 | Fin de séance : un seul bouton « Terminer » avec les cases, à la place des deux boutons d'avant ; rouvrir la fenêtre recoche tout | `muscu.md` § 29 |
+| V161 | 17/12 | Fin de séance : « séries changées » = séries en plus du programme, ou série retirée exprès ; une série juste pas faite n'est pas un changement | `muscu.md` § 29 |
+| V162 | 17/12 | Fin de séance : un remplacement dans un superset compte pour une seule case | `muscu.md` § 29 |
+| V163 | 17/12 | Séance iPhone : carte de décharge sous la prochaine séance, boutons « Pas maintenant » et « Cette semaine » | `muscu.md` § 29 |
+| V164 | 17/12 | Séance iPhone : RIR de la dernière fois, série prévue, décharge et repos réels rangés dans la fiche, pas sur la carte ; muscles sous le nom pas portés (carte épurée du 06/12) | `muscu.md` § 29 |
+| V165 | 17/12 | Séance iPhone : « Poids de la barre » et « Exercice fini » dans le menu ⋯ ; un exercice fini tient sur une ligne | `muscu.md` § 29 |
+| V166 | 17/12 | Séance iPhone : « exercices écartés · Remettre » en bas de la fenêtre Remplacer | `muscu.md` § 29 |
 
 ### Programmes (5)
 
