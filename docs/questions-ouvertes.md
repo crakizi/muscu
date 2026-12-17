@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 17/12/2026 : **36 questions**, **12 choses à faire par Vuthy**, **146 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **146 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -26,7 +26,6 @@ _Relevé du 17/12/2026 : **36 questions**, **12 choses à faire par Vuthy**, **1
 | Q12 | 10/12 | Muscu | Remplacer : écrire « variante de … » sous les noms courts (« Haltères », « Unilatéral ») et retirer les doublons ? Aujourd'hui : nom court seul, doublons possibles | `muscu.md`, `ETAT.md` |
 | Q13 | 09/12 | Muscu | Remplacer plus tard les 768 exercices de la base libre par notre catalogue, en gardant leurs photos ? Aujourd'hui : les deux ensemble | `muscu.md` |
 | Q14 | 09/12 | Muscu | Popularité des exercices calculée sur 11 applis : passer à 18, ce qui reclasse tout ? Aujourd'hui : 11 | `muscu.md` |
-| Q15 | 29/11 | Muscu | Séance iPhone : toutes les fonctions du web doivent y venir (27/11) ; par laquelle commencer (échauffement en une case, date de la séance, générateur, salle 3D, musique) ? Aujourd'hui : seulement sur le web | `ETAT.md` |
 | Q16 | 20/11 | Muscu | Valider une série toute seule dès que la charge et les reps sont remplies ? | `feuille-de-route.md` |
 | Q17 | date inconnue | Muscu | Peux-tu décrire ton échauffement jambes, pour l'ajouter ? | `feuille-de-route.md`, `amis.md` |
 | Q18 | date inconnue | Muscu | Quel est le nom exact de l'exercice de rotation à 90° ? | `feuille-de-route.md`, `amis.md` |
@@ -40,7 +39,6 @@ _Relevé du 17/12/2026 : **36 questions**, **12 choses à faire par Vuthy**, **1
 | Q28 | 12/12 | Coordination | Réglage « Enable Telemetry » (envoi de statistiques d'usage) de l'outil Gemini : le laisser ou le couper ? | `journal.md` |
 | Q29 | 11/12 | Coordination | Vrai coach IA (conseils et suivi personnalisés) : lancer la recherche complète maintenant, ou plus tard ? Aujourd'hui : première réponse donnée, rien de conçu | `mes-idees.md` |
 | Q30 | 22/11 | Coordination | Vieux tests automatiques cassés : les supprimer ou les mettre à jour ? Aujourd'hui : laissés tels quels | `ETAT.md`, `tests.md` |
-| Q31 | 17/12 | Muscu | Séance iPhone : remettre le chrono pour les exercices en durée (gainage…) ? Il a disparu avec la nouvelle séance du 06/12 ; aujourd'hui : on tape les secondes à la main (conseillé : le remettre) | `ETAT.md` |
 | Q32 | 17/12 | Amis | Profil public : possible au choix (dit le 22/11) ou supprimé, seulement amis ou moi seul (lot 2 du 05/12) ? | `amis.md` |
 | Q33 | 17/12 | Coordination | Règle à confirmer : « 5 programmes maximum ». A) partout · B) seulement pour la première liste de novembre · C) l'enlever (conseillé) | `programmes.md` |
 | Q34 | 17/12 | Coordination | Règle à confirmer : « pas de vidéo ni de grosse image dans l'app ». A) partout · B) seulement pour la mascotte et les illustrations, les vidéos d'exercices restent (conseillé) · C) l'enlever | `CLAUDE.md` |
@@ -48,6 +46,7 @@ _Relevé du 17/12/2026 : **36 questions**, **12 choses à faire par Vuthy**, **1
 | Q36 | 17/12 | Coordination | Règle à confirmer : « 2 ou 3 actions visibles au plus ». A) limite stricte · B) un repère, la simplicité reste la règle (conseillé) · C) enlever le chiffre | `regles.md` |
 | Q37 | 17/12 | Coordination | Règle à confirmer : « les données personnelles dans le code, ce n'est pas grave pour l'instant » (01/12). A) garder · B) jusqu'à l'ouverture à d'autres personnes · C) les remplacer maintenant par un profil d'exemple (conseillé) | `ETAT.md` |
 | Q39 | 17/12 | Coordination | Les 6 points à trancher avant l'App Store (S1 à S6) : d'accord avec ce qui est proposé ? | `decisions.md` |
+| Q40 | 17/12 | Muscu | Remettre les boutons − / + directs sur kg et reps dans la séance iPhone ? A) oui, à côté du pavé · B) oui, à la place du pavé · C) non. Aujourd'hui : le pavé seul (− / + retirés de l'iPhone le 06/12, toujours sur le web) | `muscu.md` |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 

@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 17/12/2026 : **214 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 17/12/2026 : **217 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -104,7 +104,7 @@ _Relevé du 17/12/2026 : **214 décisions** de Vuthy. Fichier public : aucune do
 - 22/11 — L'ancien écran Cuisine (`viewKitchen`) peut être supprimé
 - 30/11 — La Cuisine est dans l'onglet Nutrition, avec le choix « Journal / Cuisine » en haut (remplace l'onglet Cuisine du 27/11)
 
-## Muscu (121)
+## Muscu (124)
 
 - 22/11 — La fiche exercice allégée et la série notée en 1 tap sont validées
 - 28/11 — Fiche exercice : un mannequin animé dont les muscles qui travaillent clignotent
@@ -227,6 +227,9 @@ _Relevé du 17/12/2026 : **214 décisions** de Vuthy. Fichier public : aucune do
 - 12/12 — Images des exercices : nos vidéos 3D maison
 - 05/12 — Bilan de la semaine : « Dernier bilan : il y a … » reste dans la bulle ⓘ (ferme V58)
 - 06/12 — Séance iPhone : les séries pas faites sont demandées en passant à l'exercice suivant ou en terminant (ferme V63)
+- 17/12 — « La séance de l'app iPhone au niveau du web » : tout porter, dans cet ordre : chrono, échauffement en une case, date et séance passée, autres types de mesure, générateur et Ma salle, fin de séance par cases, le reste ; musique, salle 3D, corps 3D et écran verrouillé plus tard (ancienne Q15)
+- 17/12 — Séance iPhone : remettre le chrono des exercices en durée (ancienne Q31 : oui)
+- 17/12 — Le questionnaire du début se fait à la fin : il dépend de la séance, des programmes et de la nutrition
 
 ## Programmes (8)
 

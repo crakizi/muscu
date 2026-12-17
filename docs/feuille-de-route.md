@@ -15,6 +15,8 @@ Refaire toute l'app en vraie app iPhone avec Expo, gratuitement (Expo Go, simula
    - **Santé / Health Connect (05/12)** : l'app Expo lira les pas et les kcal actives (Apple Santé sur iPhone, Health Connect sur Android) et les écrira dans le jour (`steps`, `health: { active, at }`) ; tout le reste passe déjà par `dev/src/activite.js` (« Stats du jour » à l'Accueil, carte « Santé · bientôt » dans le Profil à activer ce jour-là).
 Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier n'est supprimé.
 
+**Décisions du 17/12 (Vuthy)** : d'abord « la séance de l'app iPhone au niveau du web » (étape 2, inventaire et lots dans `docs/domaines/muscu.md`, « Parité séance web / iPhone ») ; le questionnaire du début est repoussé **à la fin**, parce qu'il dépend de la séance, des programmes et de la nutrition.
+
 ## Maintenant (décisions de Vuthy attendues)
 1. **Design façon Liftin'** : accent bleu choisi (26/11), 2ᵉ passe (séance à grosses lignes, cartes illustrées, 5 onglets), puis publier.
 2. **Corriger** le test « Copier hier retire du frigo » (l'app marche).
@@ -38,7 +40,7 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 - Échauffement jambes ; nom exact de l'exercice de rotation à 90°.
 
 ## Questionnaire du début (pas encore construit : la liste de ses questions)
-Le questionnaire du premier lancement n'existe pas encore ; chaque domaine y ajoute sa question ici, il sera construit d'un coup.
+**À faire en dernier** (décision de Vuthy, 17/12). Le questionnaire du premier lancement n'existe pas encore ; chaque domaine y ajoute sa question ici, il sera construit d'un coup.
 1. **« Mon app sert à »** : 🥗 Nutrition · Les deux · 🏋️ Muscu → `profile().appMode` (Accueil, décidé le 05/12, `docs/domaines/accueil.md`).
 2. **« Une douleur ou une blessure en ce moment ? »** (Muscu, maquette 1A choisie par Vuthy le 09/12, cahier `docs/superpowers/specs/2026-12-09-remplacer-conseille-douleurs-design.md` § 4.3) :
    « Non, tout va bien » sélectionné par défaut ; sinon les zones en pastilles (cou, épaule, coude, poignet, haut du dos, bas du dos, hanche, genou, cheville, autre…)
