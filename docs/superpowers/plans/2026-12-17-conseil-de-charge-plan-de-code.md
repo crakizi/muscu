@@ -13,7 +13,7 @@
 | Palier | `incOf()` dans `dev/src/reglmuscu.js` | barre = 2 × plus petit disque si réglé, sinon `profile().increment` (2,5). **Écart avec le cahier** (haltères 2 kg, machine 5 kg) : l'iPhone le fait déjà dans le pavé (`stepFor`, `seance-rows.ts`), pas le moteur |
 | Stagnation | `stalled()` dans `core.js` | les 3 dernières séances ne dépassent pas la 4e : c'est bien « 3 séances sans progrès » |
 | Reps grises et échauffement 50 / 70 / 85 % | `mobile/src/data/seance-rows.ts` | l'échauffement peut tomber sous le poids de la barre : à borner |
-| Conversion entre matériels | `dev/src/conseil.js` (poids de départ) et `seance-rows.ts` (autre variante) | deux tables : n'en garder qu'une, celle du moteur |
+| Conversion entre matériels | `dev/src/conseil.js` (poids de départ) | **déjà réglé** : la 2e table de `seance-rows.ts` a été retirée le 10/12, le point 2 du § 10 du cahier est fait |
 | RIR | `progRirOff()` et `progAdv().rir` dans `dev/src/progs.js` | allumé au départ aujourd'hui |
 
 ## Une seule écriture des règles
