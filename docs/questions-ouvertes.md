@@ -100,7 +100,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V21 | 05/12 | Proposition de niveau d'activité d'après les pas : un jour à plus de 50 000 pas est ignoré (faute de frappe probable) | `ETAT.md` |
 | V22 | 05/12 | Proposition de niveau d'après les pas : un jour lu par Santé avant 20 h, ou sans heure de lecture, est ignoré | `ETAT.md` |
 
-### Muscu (137)
+### Muscu (145)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -239,6 +239,14 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V164 | 17/12 | Séance iPhone : RIR de la dernière fois, série prévue, décharge et repos réels rangés dans la fiche, pas sur la carte ; muscles sous le nom pas portés (carte épurée du 06/12) | `muscu.md` § 29 |
 | V165 | 17/12 | Séance iPhone : « Poids de la barre » et « Exercice fini » dans le menu ⋯ ; un exercice fini tient sur une ligne | `muscu.md` § 29 |
 | V166 | 17/12 | Séance iPhone : « exercices écartés · Remettre » en bas de la fenêtre Remplacer | `muscu.md` § 29 |
+| V167 | 17/12 | Séance web pareille que l'iPhone : le bouton « Liste / Salle 3D » du haut est retiré de l'écran ; la Salle 3D s'ouvre depuis le menu du titre (pendant) et depuis la feuille du lieu (avant) | `muscu.md` § 33 |
+| V168 | 17/12 | Séance web : la case « Date », la ligne des calories, « Modifier » et la durée « N min ▾ » rangés dans le menu du titre « Nom ▾ » (Changer la date, Calories de la séance, Corriger la durée…) | `muscu.md` § 33 |
+| V169 | 17/12 | Séance web : le mannequin des muscles, « Dernière fois (date) @RIR » et la pastille « Objectif » ne sont plus sur la carte : colonne PRÉCÉDENT, chiffres proposés en gris et fiche de l'exercice | `muscu.md` § 33 |
+| V170 | 17/12 | Séance web : les boutons − / + , le dessin des disques et les pastilles RIR / Échauff. passent dans le pavé (− / + , « Par côté : … », types de série, RIR) | `muscu.md` § 33 |
+| V171 | 17/12 | Séance web : le gros bouton « ✓ 105 kg × 8 » remplacé par un ✓ sur chaque ligne ; « Fini » dans le menu ⋯ ; « Terminer la séance » du bas remonté dans l'en-tête | `muscu.md` § 33 |
+| V172 | 17/12 | Séance web : ▲ seulement quand c'est mieux que la dernière fois (les ＝ et ▼ du web retirés de l'affichage) | `muscu.md` § 33 |
+| V173 | 17/12 | Séance web : repos dans la barre du bas comme l'iPhone (« Repos », gros temps, −15 s, +15 s, « Passer » ; à la fin « C'est reparti ! » + « OK ») ; le ✕ devient « Passer » | `muscu.md` § 33 |
+| V174 | 17/12 | Séance web : le web n'a pas « ⌄ réduire la séance » (pastille de l'iPhone) ; la barre Musique reste en haut de l'onglet | `muscu.md` § 33 |
 
 ### Programmes (5)
 
