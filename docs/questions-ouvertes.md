@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **146 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 17/12/2026 : **37 questions**, **12 choses à faire par Vuthy**, **146 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -47,6 +47,8 @@ _Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **1
 | Q35 | 17/12 | Coordination | Règle à confirmer : « une carte principale foncée sur chaque écran ». A) partout · B) garder les couleurs partout, la carte foncée seulement où elle aide (conseillé) · C) l'enlever | `design-system.md` |
 | Q36 | 17/12 | Coordination | Règle à confirmer : « 2 ou 3 actions visibles au plus ». A) limite stricte · B) un repère, la simplicité reste la règle (conseillé) · C) enlever le chiffre | `regles.md` |
 | Q37 | 17/12 | Coordination | Règle à confirmer : « les données personnelles dans le code, ce n'est pas grave pour l'instant » (01/12). A) garder · B) jusqu'à l'ouverture à d'autres personnes · C) les remplacer maintenant par un profil d'exemple (conseillé) | `ETAT.md` |
+| Q38 | 17/12 | Coordination | Verrou contre l'envoi sur `main` : A) ton clic « Autoriser » à chaque envoi (conseillé) · B) tout bloquer, même après « publie » · C) pas de verrou. Aujourd'hui : seulement une règle écrite | `CLAUDE.md` |
+| Q39 | 17/12 | Coordination | Les 6 points à trancher avant l'App Store (S1 à S6) : d'accord avec ce qui est proposé ? | `decisions.md` |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 

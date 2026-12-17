@@ -1,6 +1,6 @@
 # Décisions validées et idées abandonnées
 
-_Ne contient que ce que Vuthy a réellement validé (sa réponse entre guillemets quand elle est connue). Les simples propositions de Claude sont dans `docs/ETAT.md` (« en attente ») ou les fiches de domaine._
+_Sauf la section « À trancher avant la sortie App Store », ne contient que ce que Vuthy a réellement validé (sa réponse entre guillemets quand elle est connue). Les simples propositions de Claude sont dans `docs/ETAT.md` (« en attente ») ou les fiches de domaine._
 
 ## Produit
 | Date | Décision | Réponse de Vuthy |
@@ -33,6 +33,18 @@ _Ne contient que ce que Vuthy a réellement validé (sa réponse entre guillemet
 | 27/11 | **Migration vers une vraie app mobile Expo** (iPhone d'abord), gratuite pour l'instant : refaire toutes les fonctions (Nutrition, Cuisine, Muscu, Progrès, Coach, Profil, IA, synchro Supabase, 3D) avec le design system actuel et le style Liftin', puis les fonctions iPhone (minuteur sur l'écran verrouillé, vibrations, Apple Santé, notifications). Tests avec Expo Go, simulateur iPhone, version web sur le Mac ; installation sur l'iPhone par Xcode avec le compte Apple gratuit ; App Store (99 $/an ≈ 92 €) plus tard. La nouvelle app retrouve toutes les données Supabase (même table `docs`, mêmes documents). **Aucune suppression de l'ancien code** tant que la nouvelle app ne fait pas tout. Méthode : pack Expo (`expo-overview`, `expo-web-to-native`) + règles de CLAUDE.md | message de Vuthy du 27/11 |
 | 27/11 | Sur grand écran, l'app s'affiche **en format téléphone** (iPhone simulé) ; « Ouvrir en grand » pour l'écran entier | « je veux que l'appli soit format téléphone, une sorte de simulation téléphone » |
 | 26/11 | Migrer tout le développement vers Claude Code, spécialisation par domaine et coordination centrale | demande du 26/11 |
+
+## À trancher avant la sortie App Store
+_Ajouté le 17/12/2026 à la demande de Vuthy, d'après une recherche. **Rien n'est encore décidé** : la colonne « Proposé » est à valider point par point. Les règles d'Apple et de la loi sont à revérifier dans les textes officiels au moment de la sortie._
+
+| N° | Sujet | Proposé | Pourquoi | Aujourd'hui |
+|---|---|---|---|---|
+| S1 | Suppression de compte | Un bouton dans l'app qui efface vraiment le compte et les données | Apple 5.1.1(v) : obligatoire si l'app permet de créer un compte | Pas de bouton trouvé dans le code |
+| S2 | Accord avant l'IA | Avant le premier envoi : dire quelle IA reçoit quoi, et demander un oui clair ; refuser laisse l'app utilisable | RGPD art. 9 (données de santé) et Apple 5.1.2(i) | Pas d'écran d'accord trouvé dans le code |
+| S3 | Vocabulaire médical | Aucun mot médical dans l'app, la fiche du magasin et la consigne du coach IA | Risque d'être classé comme dispositif médical ou refusé (Apple 1.4.1) | À relire écran par écran |
+| S4 | Scanner de codes-barres | Toujours gratuit | Le rendre payant est très mal vécu par les utilisateurs | Gratuit, comme toute l'app |
+| S5 | Abonnements | Passer par RevenueCat, s'il y a un jour un abonnement | Évite de coder soi-même les achats et leur vérification | Rien de payant ; le découpage gratuit / payant se décide à la fin (10/12) |
+| S6 | Pause de la base Supabase | Une parade : appel automatique régulier, ou offre payante à la sortie | L'offre gratuite met un projet en pause après 7 jours sans activité | Pas de parade trouvée dans le dépôt |
 
 ## Idées abandonnées ou refusées
 | Idée | Raison |

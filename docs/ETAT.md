@@ -233,6 +233,8 @@ Ces fonctions existent dans l'app web et font partie de l'identité de l'app (id
 Autres écarts relevés en comparant les deux écrans (moins centraux, à confirmer avec Vuthy) : échauffement en une case (`warmAll`) ; ajouter / remplacer / créer un exercice (`addEx`, `swapEx`, `createEx`) ; notes et date de la séance (`wNotes`, `wDate`) ; carte de décharge ; historique des séances (`openHist`) ; générateur de programme (`genOpen`) ; salle 3D (`wMode`, `gym…`) ; barre Spotify. En attendant, ces fonctions restent accessibles dans l'app web.
 | Ancienne app web (PWA) | Reste en ligne et **intacte** jusqu'à ce que l'app Expo fasse tout |
 
+**Note pour plus tard (17/12, demande de Vuthy)** : quand on retravaillera l'app `mobile/`, mettre en place des **tests Maestro** (parcours complets rejoués tout seuls au simulateur) et **Expo MCP** (Claude voit l'app et fait les captures lui-même). Vérifier d'abord que c'est gratuit et compatible avec notre version d'Expo. Pas commencé.
+
 ## Où sont les choses (17/12/2026)
 Le rangement de `.private/` est décrit dans `CLAUDE.md`, « Où sont les choses ». Dans `~/Applications` du Mac :
 

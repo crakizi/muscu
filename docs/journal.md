@@ -7,6 +7,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Déplacé** : 1 049 fichiers privés (38 éléments). `.private/analyses/` est rangé en `concurrents/`, `nutrition/`, `exercices/`, `marche-et-outils/` ; nouveau `.private/archive/` pour la copie du 12/12 du centre de contrôle et 4 vieux fichiers de projet.
 - **Contrôle** : empreinte de chaque fichier avant et après, aucun perdu ; les 10 761 images liées s'ouvrent toujours ; scripts privés adaptés et relancés.
 - **Documents** : chemins corrigés partout ; « Où sont les choses » ajouté à `CLAUDE.md` et `ETAT.md`.
+- **Ajouté ensuite (Vuthy, 17/12)** : 6 points à trancher avant l'App Store dans `decisions.md` (S1 à S6), note Maestro et Expo MCP dans `ETAT.md`, questions Q38 (verrou sur `main`) et Q39.
 - **Pas touché** : `~/Applications` (presque tout est relié à git, Xcode ou un outil ; proposition faite à Vuthy) et `_a_supprimer`.
 - **Autres sessions** : fusionner `origin/main` avant la prochaine tâche, sinon les anciens chemins restent dans votre copie.
 
