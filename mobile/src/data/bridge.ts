@@ -8,12 +8,14 @@ import type { WebView } from 'react-native-webview';
 
 import EXLIB from './exlib.json';
 import { editInject } from './edit-inject';
+import { Ended } from './ended';
 import { endInject } from './end-inject';
 import { exlibInject } from './exlib-inject';
 import EXFICHES from './exfiches.json';
 import { exfichesInject } from './exfiches-inject';
 import { INSTR_JS } from './instr-inject';
 import { recordPriorJs } from './record-inject';
+import { StartLieu } from './start-lieu';
 import { bestsJs, type Bests } from './records-live';
 import type { LSet, Pend, Sib } from './seance-rows';
 import { navMark, onTab, openSeance, reduceSeance, type Shell, SHELL0, type Via } from './shell';
@@ -72,7 +74,7 @@ export type Replace = { i: number; id: string; name: string; img: string | null;
   // (« Pas cette machine ici ? ») ; absents avec une app web publiée plus ancienne : les mots « dans ta salle », pas de ligne
   lieu?: string; txt?: { bar: string; seul: string; vide: string }; dec?: { id: string; nom: string; q: string; t: string } | null };
 export type SalleDec = { id: string; nom: string; lieu: string; lieuTxt: string; avant: unknown };
-export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean }; today?: string; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
+export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean }; lieuHab?: string | null; today?: string; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
     lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; day?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
@@ -291,7 +293,9 @@ export const INJECT = `(function(){
       // fin du repos : telle qu'enregistrée (null = pas encore choisie : c'est l'iPhone qui garde son réglage et l'envoie)
       out.keepAwake = pr.keepAwake !== false; out.recSnd = pr.recSnd !== false; out.recVib = pr.recVib !== false; /* Réglages muscu : son et vibration du record (06/12) */ out.restAlert = pr.restAlert === 'vibr' || pr.restAlert === 'son' ? pr.restAlert : null; out.plateMin = +pr.plateMin || null;
       // ce que sait faire l'app web en ligne : pas de bouton qui ne ferait rien avec une version plus ancienne
-      out.caps = { pause: typeof wPauseNow === 'function', today: typeof progRirOff === 'function', ss: typeof ssLinkLive === 'function', unchecked: typeof uncheckedInfo === 'function', day: typeof sxMoveDay === 'function', past: typeof pastGo === 'function' && typeof addDays === 'function' }; out.today = todayKey();
+      out.caps = { pause: typeof wPauseNow === 'function', today: typeof progRirOff === 'function', ss: typeof ssLinkLive === 'function', unchecked: typeof uncheckedInfo === 'function', day: typeof sxMoveDay === 'function', past: typeof pastGo === 'function' && typeof addDays === 'function',
+        gen: typeof ACT.genOpen === 'function', salle: typeof ACT.msOpen === 'function', lieu: typeof lieuJourSet === 'function' }; out.today = todayKey();
+      out.lieuHab = typeof lieuHabituel === 'function' ? lieuHabituel() : null; // lieu proposé avant de commencer
       // bloc 2, livraison C : séance fermée toute seule (5 h sans série), avec « Annuler »
       var ac = typeof autoClosedW === 'function' ? autoClosedW() : null;
       out.autoClosed = ac ? { id: ac._id, name: ac.name, min: Math.round(wDurMs(ac) / 60000), h: autoCloseH() } : null;
@@ -364,7 +368,7 @@ export const INJECT = `(function(){
     send: function(id){ try { send({ type: 'vm', id: id, vm: this.vm() }); } catch(e) { send({ type: 'vm', id: id, error: String(e) }); } },
     act: function(k, a){
       var lw = liveWorkout();
-      if (k === 'start') ACT.startW({ dataset: { v: a.name } });
+      if (k === 'start') { var had = !!liveWorkout(); ACT.startW({ dataset: { v: a.name } }); if (!had && a.lieu && typeof lieuJourSet === 'function') lieuJourSet(a.lieu); } // lieu choisi avant de commencer
       else if (k === 'log') { if (typeof wResume === 'function') wResume(); updW(function(w){ var s = { w: a.w == null ? 0 : a.w, r: a.r == null ? 0 : a.r, rir: a.wu ? null : (a.rir == null ? null : a.rir), wu: !!a.wu, t: Date.now() };
           if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (a.k === 'd' || a.k === 'f') s.k = a.k; w.ex[a.i].sets.push(s); // durée / distance (3b), type (06/12)
           if (Array.isArray(a.pend)) w.ex[a.i].pend = a.pend; }); // lignes qui restent à faire (séance style Hevy)
@@ -403,6 +407,9 @@ export const INJECT = `(function(){
         var avant = salleBrut(L, id); salleSet(L, id, false); return { id: id, nom: l.nom, lieu: L, lieuTxt: lieuNom(L, 2), avant: avant }; },
       salleUndo: function(d){ return typeof salleRemet === 'function' && d ? salleRemet(d.lieu, d.id, d.avant) : false; },
       salleDue: function(){ return typeof salleQuestionDue === 'function' && typeof salleQuestionOuvrir === 'function' && !!salleQuestionDue(); },
+      // depuis l'onglet Séance natif (17/12) : le générateur (feuille web) ou Ma salle (page web) ; les fermer ramène à l'onglet Séance
+      seanceWeb: function(v){ if (v === 'salle') { if (typeof ACT.msOpen !== 'function') return false; back = 'salle'; ACT.msOpen(); return true; }
+        if (typeof ACT.genOpen !== 'function') return false; document.querySelectorAll('.toast').forEach(function(x){ x.remove(); }); S.tab = 'workout'; lastTab = 'workout'; render(); ACT.genOpen(); back = 'gen'; return true; },
       salleAsk: function(i){ if (typeof salleQuestionOuvrir !== 'function') return false;
         salleQuestionOuvrir(function(){ send({ type: 'open', screen: 'remplacer', i: i }); return true; }); return true; },
       // Remplacer (C6, 09/12) : classement « conseillé » avec sa raison, section ⚠, « J'ai mal à… » (conseil.js, douleurs.js) ;
@@ -558,6 +565,7 @@ export const INJECT = `(function(){
   // « Ma salle » : pendant la question du lieu (une feuille de l'app web, ouverte aussi par le générateur de programme), la pastille
   // « séance en cours » de l'iPhone se cache : elle couvrait le bouton « Continuer »
   // pq : la question du lieu est ouverte ; pm : la feuille « Ajouter un matériel » (§ 18) l'est — la pastille couvrait son champ « Nom »
+  var back = null; // 'gen' ou 'salle' : ouvert depuis l'onglet Séance natif
   var pq = false, pm = false, pillOff = function(){ send({ type: 'pill', off: pq || pm }); };
   if (typeof msaOuvert === 'function' && typeof renderSheet === 'function') { var rs0 = renderSheet;
     renderSheet = function(){ var x = rs0.apply(this, arguments), on = !!msaOuvert(); if (on !== pm) { pm = on; pillOff(); } return x; }; }
@@ -575,6 +583,11 @@ export const INJECT = `(function(){
   var st = document.createElement('style');
   st.textContent = '#app::after{content:"";display:block;height:var(--mb-pill,0px)}nav.tabs button.scanbtn{margin-top:0!important}nav.tabs button.scanbtn span{width:30px!important;height:30px!important;border:0!important;box-shadow:none!important;border-radius:9px!important}nav.tabs button.scanbtn svg{width:19px!important;height:19px!important}';
   document.head.appendChild(st);
+  // retour à l'onglet Séance après le générateur ou Ma salle (seanceWeb) : feuille vraiment fermée (pas l'instant entre deux étapes),
+  // avec le message de l'app web (« Programme créé… »), caché sinon par l'écran natif
+  var goSeance = function(){ back = null; var m = document.querySelector('.toast'), x = m ? m.textContent : ''; S.tab = 'workout'; lastTab = 'workout'; render(); sendTab('nav'); if (x) send({ type: 'toast', text: x }); };
+  if (typeof renderSheet === 'function') { var rs1 = renderSheet;
+    renderSheet = function(){ var x = rs1.apply(this, arguments); if (back === 'gen' && !S.sheet) setTimeout(function(){ if (back === 'gen' && !S.sheet) { if (cur() === 'workout') goSeance(); else back = null; } }, 60); return x; }; }
   // changement d'onglet → l'app iPhone : un écran natif (Séance, Nutrition) tout de suite, il recouvre la page ; une page web seulement
   // une fois dessinée (06/12 : sinon l'ancienne page, la séance web, se voyait un instant en revenant sur l'Accueil)
   var sendTab = function(via){ var v = cur(), m = { type: 'tab', v: v, nav: navH(), via: via, live: lite() };
@@ -590,6 +603,7 @@ export const INJECT = `(function(){
     var rs = t && e.target.closest('[data-act=tab][data-v=workout]');
     if (rs && !rs.closest('#nav') && !rs.getAttribute('data-start') && typeof liveWorkout === 'function' && liveWorkout()) { e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: 'seance' }); return; }
     var b = t && e.target.closest('[data-act=tab]');
+    if (b && back === 'salle') { if (!b.closest('#nav') && b.getAttribute('data-v') === 'profile') { e.preventDefault(); e.stopPropagation(); goSeance(); return; } back = null; } // ‹ de Ma salle
     // le web change d'onglet, le natif suit ; « via » : barre d'onglets ou bouton d'une page (« La faire maintenant »…) : séance réduite (shell.ts)
     var via = b && e.target.closest('#nav') ? 'nav' : 'act';
     if (b) setTimeout(function(){ sendTab(via); }, 0);
@@ -601,7 +615,9 @@ export const INJECT = `(function(){
   if (nv && typeof ResizeObserver === 'function') new ResizeObserver(function(){ send({ type: 'tab', v: cur(), nav: navH(), via: 'resize' }); }).observe(nv);
   // glisser entre onglets ou action qui change d'onglet (bloc 2) : le natif suit aussi (sinon l'écran natif restait caché)
   var lastTab = cur(), r0 = window.render;
-  if (typeof r0 === 'function') window.render = function(){ var x = r0.apply(this, arguments), v = cur(); if (v !== lastTab) { lastTab = v; sendTab('act'); } markNav(); return x; };
+  if (typeof r0 === 'function') window.render = function(){ var x = r0.apply(this, arguments), v = cur(); if (v !== lastTab) { lastTab = v; sendTab('act'); } markNav();
+    if (back === 'salle' && v !== 'masalle') back = null;
+    if (back === 'salle') { var bk = document.querySelector('.amback'); if (bk) bk.setAttribute('aria-label', 'Retour à la séance'); } return x; };
   send({ type: 'tab', v: cur(), nav: navH(), via: 'init', live: lite() });
   send({ type: 'ready' });
   } catch (err) { send({ type: 'ready', error: 'pont : ' + String(err) }); }
@@ -639,6 +655,8 @@ export function useShell() { return useSyncExternalStore(sSub, sGet, sGet); }
 export function showWebTab(v: string, k?: string | null) { setShell({ tab: null }); call('tab', v, k).catch(() => {}); }
 // la page web telle qu'elle est (une feuille de l'app web va s'ouvrir dessus : la question du lieu de « Ma salle »)
 export function showWeb() { setPillOff(true); setShell({ tab: null }); }
+// générateur de programme ou Ma salle, ouverts depuis l'onglet Séance : l'écran web ; le fermer ramène à l'onglet Séance
+export function openSeanceWeb(v: 'gen' | 'salle') { if (v === 'gen') showWeb(); call<boolean>('seanceWeb', v).then(ok => { if (!ok && v === 'gen') setShell({ tab: 'seance' }); }, () => setShell({ tab: 'seance' })); }
 // séance en cours : la rouvrir (pastille, « Reprendre ») ou la réduire en pastille (⌄, glissé vers le bas) sans changer d'onglet tout seul
 export function openLive() { setShell(openSeance(shell)); }
 export function reduceLive() { const r = reduceSeance(shell); setShell(r.sh); if (r.go) call('tab', r.go).catch(() => {}); }
@@ -646,6 +664,8 @@ export function reduceLive() { const r = reduceSeance(shell); setShell(r.sh); if
 export function useNavMark() { return navMark(useShell()); }
 // « Commencer » : la nouvelle séance s'affiche en grand (même si la précédente avait été réduite)
 export function showLive() { setShell({ open: true, rise: false }); }
+// « Commencer » une séance, avec le lieu choisi juste avant s'il y en a un
+export function startSeance(name: string) { showLive(); const lieu = StartLieu.take(vm?.today); act('start', lieu ? { name, lieu } : { name }); }
 
 // séance en cours en très court (nom, durée, pause) : la pastille au-dessus des onglets la suit sur tous les onglets,
 // sans demander toute la séance au moteur web à chaque changement (06/12)
@@ -686,6 +706,7 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
     const v = String((m as { v?: string }).v || ''), nav = Number((m as { nav?: number }).nav), via = (m as { via?: Via }).via || 'act';
     setShell(onTab(shell, v, via, nav)); // toucher un onglet : natif s'il existe, sinon la page web ; la séance se réduit ou s'ouvre
   }
+  else if (m.type === 'toast') { const x = String((m as { text?: string }).text || ''); if (x) Ended.show(x); } // message de l'app web caché par l'écran natif
   else if (m.type === 'open' && m.screen === 'seance') openLive();
   // « Ma salle » : la question du lieu est finie, on rouvre la séance et la fenêtre Remplacer d'où l'on venait
   // (« Il manque quelque chose ? Chercher › » de l'étape « Ton matériel » : la recherche d'exercices de la séance à la place)

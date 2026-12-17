@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { act, call, type LiveEx, openLive, reduceLive, type SetRow, showLive, showWebTab, useSeance, useShell } from '@/data/bridge';
+import { act, call, type LiveEx, openLive, openSeanceWeb, reduceLive, type SetRow, showWebTab, startSeance, useSeance, useShell } from '@/data/bridge';
 import { Chrono, chronoAt } from '@/data/chrono';
 import '@/data/chrono-run';
 import { Ended } from '@/data/ended';
@@ -25,6 +25,7 @@ import { recordBefore, recSet, rowRecords } from '@/data/records-live';
 import { Rest } from '@/data/rest';
 import { nextLabel } from '@/data/rest-logic';
 import { dragReduces } from '@/data/shell';
+import { LIEU_EMO, lieuOf, LIEUX, StartLieu } from '@/data/start-lieu';
 import { addRow, afterLog, buildRows, canLog, goneAfterLog, type Kind, liveTotals, missing, type Pend, pendOf, removePending, type Row, setKindPending, stepFor, typePending } from '@/data/seance-rows';
 import { colsOf, ExerciseBlock } from '@/screens/seance/exercise-block';
 import { NumPad, usePadH } from '@/screens/seance/numpad';
@@ -76,7 +77,12 @@ function Loading({ t, ready }: { t: Tokens; ready: boolean }) {
 function Choose({ t }: { t: Tokens }) {
   const { vm } = useSeance();
   const [all, setAll] = useState(false);
-  const P = vm!.prog, nx = P?.next;
+  const P = vm!.prog, nx = P?.next, C = vm!.caps ?? {}, hab = vm!.lieuHab;
+  // lieu de la prochaine séance, avant de commencer (17/12) ; « Ma salle » est dans la même feuille : pas de bouton en plus
+  const pk = useSyncExternalStore(StartLieu.subscribe, StartLieu.snap, StartLieu.snap), lieu = C.lieu && hab ? lieuOf(pk, vm!.today, hab) : null;
+  const lieuAsk = () => { Haptics.selectionAsync(); const o = [...LIEUX.map(([k, n]) => `${k === lieu ? '✓ ' : ''}${n}${k === hab ? ' · habituel' : ''}`), ...(C.salle ? ['Ma salle : mon matériel…'] : []), 'Annuler'];
+    ActionSheetIOS.showActionSheetWithOptions({ title: 'Où t’entraînes-tu aujourd’hui ?', message: 'Pour ta prochaine séance. Ton lieu habituel ne change pas.', options: o, cancelButtonIndex: o.length - 1 },
+      i => { if (i < LIEUX.length) StartLieu.set(LIEUX[i][0], vm!.today!); else if (i < o.length - 1) openSeanceWeb('salle'); }); };
   const cards = vm!.programs.map(p => (
     <View key={p.name} style={[s.prog, { backgroundColor: t.hero }]}>
       <Text style={[s.progName, { color: t.onHero }]}>{p.name}</Text>
@@ -87,7 +93,7 @@ function Choose({ t }: { t: Tokens }) {
           <Text style={[s.progSub, { color: t.onHero }]}>{p.n} exercice{p.n > 1 ? 's' : ''} · <Text style={s.progLink}>voir les exercices ›</Text></Text>
         </Pressable>
       ) : <Text style={[s.progSub, { color: t.onHero }]}>0 exercice</Text>}
-      <Pressable onPress={() => { showLive(); act('start', { name: p.name }); }} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${p.name}`}>
+      <Pressable onPress={() => { startSeance(p.name); }} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${p.name}`}>
         <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Commencer</Text>
       </Pressable>
     </View>
@@ -123,11 +129,18 @@ function Choose({ t }: { t: Tokens }) {
           </View>
         </View>
       )}
+      <View style={s.pills}>
       {P && (
         <Pressable onPress={() => { if (navOnce()) showWebTab('progs'); }} style={[s.chip, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Programme actif : ${P.name}. Changer de programme`}>
           <Text style={[s.chipTxt, { color: t.roles.hero }]}>{P.name}{P.week ? ` · semaine ${P.week}` : ''} ⌄</Text>
         </Pressable>
       )}
+      {!!lieu && (
+        <Pressable onPress={lieuAsk} hitSlop={6} style={[s.lieu, { backgroundColor: t.sunken }]} accessibilityRole="button" accessibilityLabel={`Lieu de la prochaine séance : ${lieuName(lieu)}. Changer`}>
+          <Text style={[s.lieuTxt, { color: t.text }]}>{LIEU_EMO[lieu] || ''} {lieuName(lieu)} ▾</Text>
+        </Pressable>
+      )}
+      </View>
       {P && nx && (
         <View style={[s.prog, { backgroundColor: t.hero }]}>
           <Text style={[s.sup, { color: t.onHero }]}>{when.toUpperCase()}</Text>
@@ -136,7 +149,7 @@ function Choose({ t }: { t: Tokens }) {
             <Text style={[s.progSub, { color: t.onHero }]}>{nx.ex} exercice{nx.ex > 1 ? 's' : ''}{nx.min ? ` · ~${nx.min} min` : ''}{P.week ? ` · semaine ${P.week}` : ''} · <Text style={s.progLink}>voir ›</Text></Text>
           </Pressable>
           {P.deload && <Text style={[s.progSub, { color: t.onHero }]}>🔋 Semaine de décharge : environ moitié moins de séries</Text>}
-          <Pressable onPress={() => { showLive(); act('start', { name: nx.name }); }} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${nx.name}`}>
+          <Pressable onPress={() => { startSeance(nx.name); }} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${nx.name}`}>
             <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Commencer</Text>
           </Pressable>
         </View>
@@ -149,6 +162,11 @@ function Choose({ t }: { t: Tokens }) {
           {all && cards}
         </>
       ) : cards}
+      {!!C.gen && (
+        <Pressable onPress={() => { if (navOnce()) openSeanceWeb('gen'); }} style={[s.past, s.gen]} accessibilityRole="button">
+          <Text style={[s.pastTxt, { color: t.muted }]}>✨ Créer un programme fait pour moi</Text>
+        </Pressable>
+      )}
       {/* séance oubliée (17/12, comme Progrès › Séances du web) : lien discret, sous le reste */}
       {!!vm!.caps?.past && (
         <Pressable onPress={() => { if (navOnce()) router.push('/jour-seance'); }} style={s.past} accessibilityRole="button">
@@ -360,7 +378,7 @@ function Live({ t }: { t: Tokens }) {
     i => { if (i === 0) call('todaySet', 'rir', live.rirToday === false).catch(() => {}); else if (i === 1) call('todaySet', 'light', !live.light).catch(() => {}); });
   // « Ma salle », lot D (11/12) : le lieu du jour. Feuille iOS « Où t'entraînes-tu aujourd'hui ? » : les trois lieux, « habituel » sur le lieu
   // habituel, une coche sur celui d'aujourd'hui ; le choix vaut pour cette séance seulement
-  const lieuJour = () => { const L = live.lieu; if (!L) return; const O: [string, string][] = [['salle', 'En salle'], ['maison', 'À la maison'], ['dehors', 'Dehors']];
+  const lieuJour = () => { const L = live.lieu; if (!L) return; const O = LIEUX;
     Haptics.selectionAsync();
     ActionSheetIOS.showActionSheetWithOptions({ title: 'Où t’entraînes-tu aujourd’hui ?', message: 'Seulement pour cette séance. Ton lieu habituel ne change pas.',
       options: [...O.map(([k, n]) => `${k === L.id ? '✓ ' : ''}${n}${k === L.hab ? ' · habituel' : ''}`), 'Annuler'], cancelButtonIndex: 3 },
@@ -501,6 +519,7 @@ function Live({ t }: { t: Tokens }) {
   );
 }
 
+const lieuName = (k: string) => LIEUX.find(x => x[0] === k)?.[1] ?? k;
 const clockOf = (ms: number) => { const x = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60), sec = x % 60, p = (v: number) => String(v).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(sec)}` : `${m}:${p(sec)}`; };
 const fmtDur = (ms: number) => { const m = Math.max(0, Math.floor(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
 function Stat({ t, k, v }: { t: Tokens; k: string; v: string }) {
@@ -508,7 +527,6 @@ function Stat({ t, k, v }: { t: Tokens; k: string; v: string }) {
 }
 
 // Très gros record (paliers ronds, src/data/record-caps.ts) : plein écran, confettis courts, Continuer / Partager
-const LIEU_EMO: Record<string, string> = { salle: '🏋️', maison: '🏠', dehors: '🌳' };
 const CONF = ['#E8C15A', '#F2867C', '#6CC495', '#8DB2F0', '#B99AEE', '#F0B44C'];
 function CapScreen({ t, kg, au, onClose }: { t: Tokens; kg: number; au: string; onClose: () => void }) {
   // confettis tirés une seule fois (initialisation paresseuse de l'état : rien de recalculé à chaque rendu)
@@ -569,6 +587,7 @@ const s = StyleSheet.create({
   sup: { fontSize: font.xs, fontWeight: '700', letterSpacing: 0.8, opacity: 0.85 },
   more: { alignSelf: 'center', paddingVertical: space[2] },
   moreTxt: { fontSize: font.md, fontWeight: '700' },
+  gen: { marginBottom: -space[3] },
   past: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: space[3] }, pastTxt: { fontSize: font.sm, fontWeight: '600' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[3] },
   muted: { fontSize: font.sm },
@@ -587,6 +606,6 @@ const s = StyleSheet.create({
   finish: { borderRadius: radius.md, paddingVertical: space[4], alignItems: 'center', marginTop: space[2] },
   finishTxt: { fontSize: font.lg, fontWeight: '700' },
   cancel: { textAlign: 'center', fontSize: font.sm, paddingVertical: space[3] },
-  toast: { position: 'absolute', alignSelf: 'center', borderRadius: radius.pill, paddingHorizontal: space[4], paddingVertical: space[3] },
+  toast: { position: 'absolute', alignSelf: 'center', maxWidth: '92%', borderRadius: 24, paddingHorizontal: space[4], paddingVertical: space[3] },
   toastTxt: { fontSize: font.sm, fontWeight: '600' },
 });

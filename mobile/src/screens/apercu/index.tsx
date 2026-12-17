@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { act, call, type Preview, useWebVersion } from '@/data/bridge';
+import { call, type Preview, startSeance, useWebVersion } from '@/data/bridge';
 import { fmtRest } from '@/screens/exercice/repos';
 import { ExThumb } from '@/components/ex-thumb';
 import { font, radius, space, useTokens } from '@/theme';
@@ -18,7 +18,7 @@ export function ApercuSheet({ name }: { name: string }) {
   useEffect(() => { let on = true; call<Preview | null>('preview', name).then(d => { if (on) setP(d); }).catch(() => {}); return () => { on = false; }; }, [name, v]);
 
   if (!p) return <View style={[s.center, { backgroundColor: t.card }]}><ActivityIndicator /></View>;
-  const start = () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); router.back(); act('start', { name: p.name }); };
+  const start = () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); router.back(); startSeance(p.name); };
   return (
     <ScrollView style={{ backgroundColor: t.card }} contentContainerStyle={s.wrap}>
       <View style={s.top}>
