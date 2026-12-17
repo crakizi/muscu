@@ -72,9 +72,9 @@ export type Replace = { i: number; id: string; name: string; img: string | null;
   // (« Pas cette machine ici ? ») ; absents avec une app web publiée plus ancienne : les mots « dans ta salle », pas de ligne
   lieu?: string; txt?: { bar: string; seul: string; vide: string }; dec?: { id: string; nom: string; q: string; t: string } | null };
 export type SalleDec = { id: string; nom: string; lieu: string; lieuTxt: string; avant: unknown };
-export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean }; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
+export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean }; today?: string; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
-    lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean } };
+    lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; day?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
 export type Energy = { height: number; weight: number; ex1: number; ex2: number };
 
@@ -291,7 +291,7 @@ export const INJECT = `(function(){
       // fin du repos : telle qu'enregistrée (null = pas encore choisie : c'est l'iPhone qui garde son réglage et l'envoie)
       out.keepAwake = pr.keepAwake !== false; out.recSnd = pr.recSnd !== false; out.recVib = pr.recVib !== false; /* Réglages muscu : son et vibration du record (06/12) */ out.restAlert = pr.restAlert === 'vibr' || pr.restAlert === 'son' ? pr.restAlert : null; out.plateMin = +pr.plateMin || null;
       // ce que sait faire l'app web en ligne : pas de bouton qui ne ferait rien avec une version plus ancienne
-      out.caps = { pause: typeof wPauseNow === 'function', today: typeof progRirOff === 'function', ss: typeof ssLinkLive === 'function', unchecked: typeof uncheckedInfo === 'function' };
+      out.caps = { pause: typeof wPauseNow === 'function', today: typeof progRirOff === 'function', ss: typeof ssLinkLive === 'function', unchecked: typeof uncheckedInfo === 'function', day: typeof sxMoveDay === 'function', past: typeof pastGo === 'function' && typeof addDays === 'function' }; out.today = todayKey();
       // bloc 2, livraison C : séance fermée toute seule (5 h sans série), avec « Annuler »
       var ac = typeof autoClosedW === 'function' ? autoClosedW() : null;
       out.autoClosed = ac ? { id: ac._id, name: ac.name, min: Math.round(wDurMs(ac) / 60000), h: autoCloseH() } : null;
@@ -313,6 +313,7 @@ export const INJECT = `(function(){
       var sctx = typeof salleCtx === 'function' && typeof lieuJourSet === 'function' ? salleCtx(lieuDuJour()) : null;
       out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal, lieu: sctx ? { id: sctx.lieu, txt: lieuNom(sctx.lieu, 2), hab: lieuHabituel() } : null,
         durBase: durBaseOf(lw, now),
+        day: dateKey(new Date(lw.start)), // jour de la séance (modifiable, comme le champ « Date » du web)
         /* échauffement en une case (17/12) : seulement si la séance du programme en prévoit un ; même case que la séance web (warmDone) */
         warm: (P[lw.name] || {}).warmup ? { done: !!lw.warmDone, items: typeof WARMUP_UPPER !== 'undefined' ? WARMUP_UPPER.map(function(x){ return x[0]; }) : [] } : null,
         paused: lw.paused || null, ask: ask, notes: lw.notes || '', lastAct: typeof sxActAsk === 'function' ? sxActAsk(lw) : null, /* séries et reprises seulement (pas une note) */ askOff: lw.askOff || null,
@@ -444,6 +445,11 @@ export const INJECT = `(function(){
       pause: function(since){ return typeof wPauseNow === 'function' ? wPauseNow(since) : false; },
       resume: function(){ return typeof wResume === 'function' ? wResume() : false; },
       askOff: function(){ if (typeof wAskOff === 'function') wAskOff(); return true; },
+      // date de la séance et « Noter une séance passée » (parité web, lot 3, 17/12) : mêmes règles que la page web (sxMoveDay, pastGo)
+      moveDay: function(k){ if (typeof sxMoveDay !== 'function' || !liveWorkout() || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(k || '') || k > todayKey()) return false;
+        updW(function(o){ sxMoveDay(o, k, Date.now()); }); return true; },
+      pastInfo: function(){ var nx = typeof progNext === 'function' ? progNext() : null; return { today: todayKey(), next: nx ? nx.name : null, names: Object.keys(program()), live: !!liveWorkout() }; },
+      pastGo: function(n, k){ return typeof pastGo === 'function' ? !!pastGo(n, k) : false; },
       setDur: function(min){ if (typeof wSetDur === 'function') wSetDur(min); return true; },
       note: function(v){ updW(function(o){ o.notes = String(v || ''); }); return true; },
       todaySet: function(k, v){ if (k === 'rir' || k === 'light') updW(function(o){ o[k] = !!v; }); return true; }, // « today » existe déjà (la date du jour)
