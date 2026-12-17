@@ -448,3 +448,21 @@ _Décision de Vuthy du 17/12 : la séance de l'app iPhone au niveau du web. On p
 | Exercices écartés, « Remettre » | ✓ | partiel (page web) | unban | 1 | 7 |
 | Repos et reps par exercice | ✓ | ✓ | restBase, range · `repos.tsx`, `reps.tsx` | – | déjà fait |
 | Échauffement auto d'une séance du programme | ✓ | partiel (page web) | `progs.js` éditeur | 2 | plus tard |
+
+### 29.2 Fait : lots 1, 2 et 3 (iPhone seulement, `dev/src` pas touché)
+- **Lot 1, chrono des exercices en durée** : ▶ sur la prochaine série à faire ; dessous, le temps en gros, l'objectif et « Annuler ». ■ arrête et écrit le temps dans la ligne sans la valider, ▶ reprend de là, « Repartir de zéro » remet l'objectif, ✓ pendant la marche arrête et note. Un seul chrono à la fois ; il continue quand la séance est réduite. À l'objectif : vibration et petit son (ceux du repos), une seule fois, jamais avec plus de 3 s de retard. Exercice retiré : rien n'est noté.
+  - **D'où vient l'objectif** : le programme n'a pas de durée cible. C'est la durée affichée dans la ligne : celle de la même série la dernière fois, 30 s la 1re fois, ou la valeur tapée au pavé.
+  - **Limites** : en mémoire seulement, comme sur le web (perdu si iOS ferme l'app) ; pas de notification si l'iPhone est verrouillé.
+- **Lot 2, échauffement en une case** : carte « Échauffement fait » au-dessus du 1er exercice, détail replié, seulement si la séance du programme prévoit un échauffement. Même donnée que le web (`warmDone`).
+- **Lot 3, date** : menu du titre › « Changer la date » (aujourd'hui ou avant ; l'heure et la durée ne changent pas) ; le jour s'affiche en haut si ce n'est pas aujourd'hui. Onglet Séance › « + Noter une séance passée » : le jour (hier au départ) puis la séance, qui s'ouvre à cette date avec sa durée habituelle.
+- **App web publiée plus ancienne** : « Changer la date » et « Noter une séance passée » ne s'affichent pas si le web ne sait pas les faire.
+- **Fichiers** : `mobile/src/data/chrono.ts`, `chrono-run.ts`, `past-day.ts`, `seance-rows.ts` (`goneAfterLog`), `rest.ts` (`ring`), `bridge.ts` (`warm`, `moveDay`, `pastInfo`, `pastGo`) ; `mobile/src/screens/seance/` (`index.tsx`, `exercise-block.tsx`, `warm-card.tsx`), `mobile/src/screens/jour-seance/`.
+- **Simplicité** : + 1 bouton par exercice en durée, + 1 carte repliée, + 1 ligne de menu, + 1 lien discret. Rien de retiré.
+- **Vérifié** : 380 tests iPhone réussis (366 avant), types et style du code sans erreur. Au simulateur iPhone, données d'exemple, clair et sombre, pavé ouvert. Les boutons ont été déclenchés par un script, pas au doigt ; les menus iOS ont été répondus par le script. **Pas vérifié** : le son et la vibration (non entendus), le calendrier ouvert au doigt, un vrai iPhone.
+- **Captures** : `dev/shots/seance-parite/`.
+
+### 29.3 À valider
+V150 à V156 dans `docs/questions-ouvertes.md`.
+
+### 29.4 Reste
+Lots 4 (distance et autres mesures), 5 (générateur et Ma salle depuis l'onglet Séance), 6 (une case par changement à la fin, web et iPhone), 7 (le reste de difficulté 1-2).

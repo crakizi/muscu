@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **146 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **153 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -100,7 +100,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V21 | 05/12 | Proposition de niveau d'activité d'après les pas : un jour à plus de 50 000 pas est ignoré (faute de frappe probable) | `ETAT.md` |
 | V22 | 05/12 | Proposition de niveau d'après les pas : un jour lu par Santé avant 20 h, ou sans heure de lecture, est ignoré | `ETAT.md` |
 
-### Muscu (120)
+### Muscu (127)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -224,6 +224,13 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V142 | 10/12 | Cahier « Conseil de charge » : stagnation : « Garder » retire la ligne, qui revient après 2 séances sans progrès ; rien pendant une semaine légère | `2026-12-10-conseil-de-charge-design.md` |
 | V143 | 10/12 | Cahier « Conseil de charge » : le RIR passe à « caché » dans tous les programmes où il n'a pas été réglé à la main | `2026-12-10-conseil-de-charge-design.md` |
 | V144 | 10/12 | Cahier « Conseil de charge » : pas de hausse de charge dans la même séance pour l'instant | `2026-12-10-conseil-de-charge-design.md` |
+| V150 | 17/12 | Séance iPhone : objectif du chrono = la durée affichée dans la ligne (la même série la dernière fois, 30 s la 1re fois) ; le web, lui, vise le meilleur temps + 5 s | `muscu.md` § 29 |
+| V151 | 17/12 | Séance iPhone : ■ arrête le chrono et garde le temps dans la ligne sans valider, ▶ reprend de là, ✓ note ; le web a seulement « Arrêter et noter » | `muscu.md` § 29 |
+| V152 | 17/12 | Séance iPhone : à l'objectif du chrono, même son et même vibration que la fin du repos (cloche coupée : vibration seule) | `muscu.md` § 29 |
+| V153 | 17/12 | Séance iPhone : ▶ seulement sur la prochaine série à faire, pas sur toutes | `muscu.md` § 29 |
+| V154 | 17/12 | Séance iPhone : « Changer la date » rangé dans le menu du titre ; le jour n'est affiché en haut que si ce n'est pas aujourd'hui | `muscu.md` § 29 |
+| V155 | 17/12 | Séance iPhone : « + Noter une séance passée » en petit lien gris en bas de l'onglet Séance | `muscu.md` § 29 |
+| V156 | 17/12 | Séance iPhone : le repos se lance aussi quand on note une séance passée, comme sur le web | `muscu.md` § 29 |
 
 ### Programmes (5)
 
