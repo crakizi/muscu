@@ -9,9 +9,9 @@ import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture
 import { ExThumb } from '@/components/ex-thumb';
 import { act, call, type LiveEx } from '@/data/bridge';
 import { Chrono, clockTxt } from '@/data/chrono';
-import type { RecKind } from '@/data/measure';
+import { paceLine, type RecKind } from '@/data/measure';
 import { navOnce } from '@/data/once';
-import { type Field, fmtNum, type PadState } from '@/data/pad';
+import { cellTxt, type Field, fmtNum, type PadField, type PadState } from '@/data/pad';
 import { recGap, recLine, recordBefore, recSet, REC_WHY } from '@/data/records-live';
 import { moreLastTime, type Row, startLine, variantLine } from '@/data/seance-rows';
 import { kindColor } from '@/screens/seance/numpad';
@@ -22,11 +22,11 @@ import { font, radius, space, type Tokens } from '@/theme';
 // (largeurs fixes : le numéro et PRÉCÉDENT ne se touchent jamais). Cases grises = proposées (✓ les valide telles quelles),
 // noires = tapées ou notées. Ligne validée en vert ; ▲ verte si mieux que la même série la dernière fois (sinon rien, jamais de rouge).
 // Glisser une ligne à gauche → « Retirer » (rouge = supprimer). « + Ajouter une série » reprend en gris la ligne du dessus.
-export type Col = { f: Field; lab: string; div?: number }; // div : minutes affichées pour une durée en secondes (distance)
+export type Col = { f: Field; lab: string; pf?: PadField }; // pf : la façon de taper et d'afficher (temps d'une course : min:s)
 export function colsOf(mt: LiveEx['mt']): Col[] {
   if (mt === 'r') return [{ f: 'r', lab: 'RÉPS' }];
   if (mt === 'time') return [{ f: 'sec', lab: 'SEC' }];
-  if (mt === 'dist') return [{ f: 'km', lab: 'KM' }, { f: 'sec', lab: 'MIN', div: 60 }];
+  if (mt === 'dist') return [{ f: 'km', lab: 'KM' }, { f: 'sec', lab: 'TEMPS', pf: 'min' }];
   return [{ f: 'w', lab: mt === 'lest' ? '+KG' : mt === 'assist' ? 'AIDE' : 'KG' }, { f: 'r', lab: 'RÉPS' }];
 }
 const restTxt = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s} s`);
@@ -49,6 +49,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
   const fmt = (s: { w?: number; r?: number; sec?: number; km?: number }) => recSet(s as never, mt);
   const extra = moreLastTime(rows, ex.prev?.sets ?? null, fmt), vline = variantLine(ex.sib, ex.eq, ex.prev?.sets ?? null, fmt);
   const sline = startLine(ex.start, mt, ex.sets, ex.prev?.sets ?? null); // remplaçant jamais fait : son poids de départ « environ » (10/12)
+  const pace = mt === 'dist' ? paceLine(ex.sets) : null;
   const note = ex.note || ex.lastNote || '';
   const openSheet = () => { if (navOnce()) router.push({ pathname: '/exercice', params: { i: String(i) } }); };
   const setRest = () => ActionSheetIOS.showActionSheetWithOptions({ title: `Repos après ${ex.name}`, message: 'Pour cet exercice, à chaque séance', options: [...REST_OPTS.map(restTxt), 'Annuler'], cancelButtonIndex: REST_OPTS.length },
@@ -98,6 +99,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
           <Text style={[s.pillTxt, { color: dark ? t.accent : t.roles.hero }]}>⏱ {restTxt(ex.rest)}</Text>
         </Pressable>
         {mt !== 'time' && mt !== 'dist' && <Text style={[s.subTxt, { color: t.muted }]}>{ex.rr[0]}-{ex.rr[1]} reps visées</Text>}
+        {!!pace && <Text style={[s.subTxt, { color: t.muted }]}>{pace}</Text>}
       </View>
       {/* 4c (09/12) : ligne ambre si l'exercice peut charger une douleur déclarée ; elle ouvre « Remplacer » */}
       {!!ex.risk && (
@@ -144,14 +146,14 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
                 </Pressable>
                 <Text style={[s.cPrev, s.prev, { color: t.muted }]} numberOfLines={1}>{prevTxt}</Text>
                 {cols.map((c, ci) => {
-                  const raw = row.vals[c.f], v = raw == null ? null : c.div ? Math.round(raw / c.div * 10) / 10 : raw;
+                  const v = row.vals[c.f];
                   const cellOn = on && focus?.field === c.f, typed = row.logged || row.typed[c.f];
-                  const shown = ch?.on ? fmtNum(ch.goal || v) : cellOn && pad && !pad.fresh ? pad.text : fmtNum(v); // chrono en marche : l'objectif
+                  const shown = ch?.on ? fmtNum(ch.goal || v) : cellOn && pad && !pad.fresh ? pad.text : cellTxt(c.pf ?? c.f, v); // chrono en marche : l'objectif
                   return (
                     <Pressable key={c.f} onPress={() => onCell(k, c.f)} disabled={!!ch?.on} style={mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : s.cVal} accessibilityRole="button"
                       accessibilityLabel={`${c.lab} : ${shown || 'vide'}${typed ? '' : ', proposé'}. Toucher pour taper`}>
                       <View style={[s.box, { backgroundColor: row.logged ? 'transparent' : t.sunken, borderColor: cellOn ? t.accent : 'transparent' }]}>
-                        <Text style={[s.val, { color: (typed && !ch?.on) || (cellOn && pad && !pad.fresh) ? t.text : t.muted + 'AA' }]} numberOfLines={1}>{shown || '–'}</Text>
+                        <Text style={[s.val, { color: (typed && !ch?.on) || (cellOn && pad && !pad.fresh) ? t.text : t.muted + 'AA' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{shown || '–'}</Text>
                         {row.up && ci === cols.length - 1 && <Text style={[s.up, { color: t.fn.ok }]} accessibilityLabel="mieux que la dernière fois">▲</Text>}
                       </View>
                     </Pressable>

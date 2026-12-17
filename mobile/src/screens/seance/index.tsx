@@ -14,9 +14,9 @@ import { act, call, type LiveEx, openLive, reduceLive, type SetRow, showLive, sh
 import { Chrono, chronoAt } from '@/data/chrono';
 import '@/data/chrono-run';
 import { Ended } from '@/data/ended';
-import { liveRecordKind, recordLabel, setScore } from '@/data/measure';
+import { fmtPace, liveRecordKind, recordLabel, setScore } from '@/data/measure';
 import { navOnce } from '@/data/once';
-import { type Field, fmtNum, nextCell, padKey, padNum, type PadState, stepBy } from '@/data/pad';
+import { cellTxt, cellVal, type Field, nextCell, padKey, padNum, padStep, type PadState, stepBy } from '@/data/pad';
 import { dayLabel } from '@/data/past-day';
 import { setPlateMin } from '@/data/plates';
 import { capCrossed, RECORD_CAPS } from '@/data/record-caps';
@@ -263,7 +263,7 @@ function Live({ t }: { t: Tokens }) {
   const commit = (): { i: number; rows: Row[] } | null => {
     if (!focus) return null; const { i, row, field } = focus, rows = rowsOf(i), r = rows[row];
     if (!pad || pad.fresh || !r) return { i, rows };
-    const c = colOf(i, field), raw = padNum(pad.text), v = raw == null ? null : c?.div ? Math.round(raw * c.div) : raw;
+    const c = colOf(i, field), v = cellVal(c?.pf ?? field, pad.text);
     const e = exOf(i);
     if (r.logged) { const s0 = e.sets[r.idx]; if (!s0 || v == null) return { i, rows };
       const nx = { w: s0.w, r: s0.r, sec: s0.sec, km: s0.km, [field]: v };
@@ -276,7 +276,7 @@ function Live({ t }: { t: Tokens }) {
   const openCell = (i: number, row: number, field: Field) => {
     if (focus && (focus.i !== i || focus.row !== row || focus.field !== field)) commit();
     const r = rowsOf(i)[row]; if (!r) return; const c = colOf(i, field), v = r.vals[field];
-    setFocus({ i, row, field }); setPad({ text: fmtNum(v == null ? null : c?.div ? Math.round(v / c.div * 10) / 10 : v), fresh: true }); setBubble(null);
+    setFocus({ i, row, field }); setPad({ text: cellTxt(c?.pf ?? field, v), fresh: true }); setBubble(null);
     setTimeout(() => { const y = ys.current[i]; if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y + 120 + row * 48 - 160), animated: true }); }, 50);
   };
   const close = () => { commit(); setFocus(null); setPad(null); };
@@ -395,6 +395,7 @@ function Live({ t }: { t: Tokens }) {
   const tot = liveTotals(shown.map(({ i }) => exOf(i)));
   const fe = focus ? exOf(focus.i) : null, frows = focus ? rowsOf(focus.i) : null, fr = frows && focus ? frows[focus.row] : null;
   const fcol = focus ? colOf(focus.i, focus.field) : null;
+  const fpf = fcol?.pf ?? focus?.field ?? 'w', fval = !focus || !fr ? null : pad && !pad.fresh ? cellVal(fpf, pad.text) : fr.vals[focus.field] ?? null; // valeur affichée dans la case ouverte
   const padH = usePadH();
 
   return (
@@ -471,12 +472,12 @@ function Live({ t }: { t: Tokens }) {
         {!!live.notes && <Pressable onPress={note} style={[s.ask, { backgroundColor: t.card, borderColor: t.line }]} accessibilityRole="button"><Text style={[s.pbS, { color: t.muted }]}>📝 Note de séance</Text><Text style={{ color: t.text }}>{live.notes}</Text></Pressable>}
       </ScrollView>
       {focus && fe && fr && fcol && pad && (
-        <NumPad t={t} bottom={0} field={fcol.div ? 'km' : focus.field} label={`${fcol.lab} · ${fr.kind === 'w' ? 'échauffement' : fr.kind === 'd' ? 'drop set' : `série ${fr.kind === 'f' ? fr.rank + 1 : fr.label}`}`}
+        <NumPad t={t} bottom={0} field={fpf} info={fe.mt === 'dist' ? fmtPace(focus.field === 'km' ? fval : fr.vals.km, focus.field === 'sec' ? fval : fr.vals.sec) : null} label={`${fcol.lab} · ${fr.kind === 'w' ? 'échauffement' : fr.kind === 'd' ? 'drop set' : `série ${fr.kind === 'f' ? fr.rank + 1 : fr.label}`}`}
           step={stepOf(fe)} kind={fr.kind} showRir={live.rirToday !== false && !fe.rirOff && (fe.mt ?? 'wr') !== 'time' && (fe.mt ?? 'wr') !== 'dist'} rir={fr.rir}
           plates={(fe.mt ?? 'wr') === 'wr' && fe.bar && focus.field === 'w' ? { total: pad.fresh ? fr.vals.w ?? 0 : padNum(pad.text) ?? 0, bar: fe.bar.kg } : null}
-          onKey={k => setPad(p => (p ? padKey(p, k, fcol.div ? 'km' : focus.field) : p))}
-          onStep={d => setPad(p => { const cur = p && !p.fresh ? padNum(p.text) : fr.vals[focus.field] != null ? (fcol.div ? (fr.vals[focus.field] as number) / fcol.div : fr.vals[focus.field]) : 0;
-            return { text: fmtNum(stepBy(cur ?? 0, focus.field === 'r' ? 1 : focus.field === 'sec' ? 5 : fcol.div || focus.field === 'km' ? 0.5 : stepOf(fe), d)), fresh: false }; })}
+          onKey={k => setPad(p => (p ? padKey(p, k, fpf) : p))}
+          onStep={d => setPad(p => { const cur = p && !p.fresh ? cellVal(fpf, p.text) : fr.vals[focus.field];
+            return { text: cellTxt(fpf, stepBy(cur ?? 0, padStep(fpf, stepOf(fe)), d)), fresh: false }; })}
           onKind={padKind} onRir={padRir} onNext={next} onClose={close} />
       )}
       {banner && (

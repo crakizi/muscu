@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { type Field, INT_FIELDS, fmtNum, stepLabel } from '@/data/pad';
+import { INT_FIELDS, fmtNum, type PadField, padStep, stepLabel } from '@/data/pad';
 import { plateView } from '@/data/plates';
 import type { Kind } from '@/data/seance-rows';
 import { font, radius, space, type Tokens } from '@/theme';
@@ -20,16 +20,16 @@ const setPadH = (h: number) => { if (h !== padH) { padH = h; padL.forEach(f => f
 export function usePadH() { return useSyncExternalStore(f => { padL.add(f); return () => { padL.delete(f); }; }, () => padH, () => padH); }
 
 export type PadProps = {
-  t: Tokens; field: Field; label: string; step: number; kind: Kind; showRir: boolean; rir: number | null;
-  plates: { total: number; bar: number | null } | null; bottom: number;
+  t: Tokens; field: PadField; label: string; step: number; kind: Kind; showRir: boolean; rir: number | null;
+  plates: { total: number; bar: number | null } | null; bottom: number; info?: string | null; // info : allure d'une course, recalculée pendant la frappe
   onKey: (k: string) => void; onStep: (dir: 1 | -1) => void; onKind: (k: Kind) => void; onRir: (v: number | null) => void; onNext: () => void; onClose: () => void;
 };
 export function NumPad(p: PadProps) {
   const { t } = p, int = INT_FIELDS.includes(p.field);
-  const st = p.field === 'r' ? 1 : p.field === 'sec' ? 5 : p.field === 'km' ? 0.5 : p.step;
+  const st = padStep(p.field, p.step), sl = (d: 1 | -1) => (p.field === 'min' ? `${d < 0 ? '−' : '+'} ${st} s` : stepLabel(st, d));
   const key = (k: string) => { Haptics.selectionAsync(); p.onKey(k); };
   const pv = p.plates ? plateView(p.plates.total, p.plates.bar) : null;
-  const plateTxt = !pv ? '' : pv.type === 'plates' ? `Par côté : ${pv.out.map(fmtNum).join(' + ')}${pv.rest > 0 ? ` (+${fmtNum(pv.rest)} à compléter)` : ''}`
+  const plateTxt = !pv ? (p.info ? `Allure ${p.info}` : '') : pv.type === 'plates' ? `Par côté : ${pv.out.map(fmtNum).join(' + ')}${pv.rest > 0 ? ` (+${fmtNum(pv.rest)} à compléter)` : ''}`
     : pv.type === 'bare' ? 'Barre seule' : pv.type === 'below' ? `Moins que la barre (${fmtNum(pv.bar)} kg)` : pv.type === 'unset' ? 'Poids de la barre pas réglé' : '';
   useEffect(() => () => setPadH(0), []);
   return (
@@ -65,15 +65,15 @@ export function NumPad(p: PadProps) {
         <View style={s.col3}>
           {[['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']].map(r => <View key={r[0]} style={s.row}>{r.map(k => <Key key={k} t={t} label={k} onPress={() => key(k)} />)}</View>)}
           <View style={s.row}>
-            <Key t={t} label="," dim={int} a11y="virgule" onPress={() => key(',')} />
+            <Key t={t} label={p.field === 'min' ? ':' : ','} dim={int} a11y={p.field === 'min' ? 'deux points, puis les secondes' : 'virgule'} onPress={() => key(',')} />
             <Key t={t} label="0" onPress={() => key('0')} />
             <Key t={t} label="⌫" a11y="effacer" onPress={() => key('⌫')} />
           </View>
         </View>
         <View style={s.col1}>
           <Key t={t} label="⌄" a11y="Fermer le pavé" onPress={p.onClose} />
-          <Key t={t} label={stepLabel(st, -1)} a11y={`moins ${fmtNum(st)}`} onPress={() => { Haptics.selectionAsync(); p.onStep(-1); }} />
-          <Key t={t} label={stepLabel(st, 1)} a11y={`plus ${fmtNum(st)}`} onPress={() => { Haptics.selectionAsync(); p.onStep(1); }} />
+          <Key t={t} label={sl(-1)} a11y={`moins ${fmtNum(st)}`} onPress={() => { Haptics.selectionAsync(); p.onStep(-1); }} />
+          <Key t={t} label={sl(1)} a11y={`plus ${fmtNum(st)}`} onPress={() => { Haptics.selectionAsync(); p.onStep(1); }} />
           <Key t={t} label="→" a11y="Case suivante" on onPress={p.onNext} />
         </View>
       </View>

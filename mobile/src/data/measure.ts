@@ -26,6 +26,12 @@ export function fmtSec(sec: number) {
   return h ? `${h}:${p(m)}:${p(x)}` : `${m}:${p(x)}`;
 }
 
+// allure d'une course : « 5:00 /km » (null sans distance ou sans temps)
+const paceMin = (km: unknown, sec: unknown) => { if (!(n(km) > 0 && n(sec) > 0)) return null; const p = Math.round(n(sec) / n(km)); return `${Math.floor(p / 60)}:${String(p % 60).padStart(2, '0')}`; };
+export const fmtPace = (km: unknown, sec: unknown) => { const p = paceMin(km, sec); return p && `${p} /km`; };
+// allures des séries notées : « Allure 5:00 · 4:50 /km »
+export const paceLine = (sets: MSet[]) => { const L = sets.filter(s => !s.wu).map(s => paceMin(s.km, s.sec)).filter(Boolean); return L.length ? `Allure ${L.join(' · ')} /km` : null; };
+
 export const isWorkSet = (s: MSet) => !s.wu && (n(s.r) > 0 || n(s.sec) > 0 || n(s.km) > 0);
 
 export function fmtSet(s: MSet, mt: Mt) {
