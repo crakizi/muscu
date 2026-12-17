@@ -530,7 +530,7 @@ _Choix B de Vuthy du 17/12. Publié le 17/12 (version `1797514292`, publication 
 - **Fichiers** : `mobile/src/data/chrono.ts` (`ChronoBar`), `mobile/src/screens/seance/chrono-pill.tsx` (nouveau), `rest-pill.tsx`, `index.tsx`, `exercise-block.tsx`, `mobile/src/app/index.tsx`.
 - **Vérifié** : simulateur (données d'exemple) : lancer pendant un repos, ■, « Fini » après ■ (10 s notées), « Fini » en marche (28 s notées), séance réduite puis « Voir » ; tests iPhone 390/390, types et lint propres. **Pas vérifié** : « Zéro » et ▶ de la barre au simulateur (mêmes fonctions que la ligne), vrai iPhone (son, vibration). Le web ne change pas.
 
-## 32. Onglet Séance avant de commencer (17/12/2026, branche `claude/onglet-seance`)
+## 32. Onglet Séance avant de commencer (17/12/2026, branche `claude/onglet-seance`, **en ligne** version `1797517363`)
 - **Décision de Vuthy** (maquettes A/B/C puis 3 tailles) : le haut de la maquette C, le calendrier de la B, la ligne colorée avec la phrase de la petite carte.
 - **Ce qui change sur l'iPhone** : « Changer de séance » devient une ligne blanche avec « N autres › » ; dépliée, elle ne montre que les autres séances. À côté de « Commencer », un bouton calendrier ouvre « Noter une séance passée ». « Programme fait pour moi » devient une ligne rose avec le badge PLUS et « Ton matériel, tes jours, ton niveau ». Sans programme, « Noter une séance passée » reste une ligne.
 - **Retiré** : les deux petits liens gris du bas. Le badge PLUS ne bloque rien : tout reste gratuit jusqu'à la décision sur le prix.

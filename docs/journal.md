@@ -2,6 +2,11 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 17/12/2026 (8) — Publication : onglet Séance de l'iPhone avant de commencer (« Publie » de Vuthy)
+- **Publié** : `claude/onglet-seance` (`54033bf`, choix de Vuthy : « Changer de séance » en vraie ligne avec « N autres », bouton calendrier à côté de « Commencer » pour noter une séance passée, ligne rose « Programme fait pour moi » avec badge PLUS et une phrase ; les deux petits liens gris retirés ; détail `muscu.md` § 32) et la revue courte de la mémoire `coord/revue-2026-12-17-5` (docs seulement). `main` avant : `2603563` ; publication `54a5b85`, version `1797517363`, vérifiée en ligne.
+- **Tests juste avant** : iPhone 390 sur 390, types sans erreur ; `testfin` 102 sur 102, `testhistoc` 70 sur 70, `testcatalogue` 66 sur 66, `testscenarios` 81 sur 82 (« Copier hier », déjà connu) ; version compilée ouverte, 5 onglets, 0 erreur dans l'app.
+- **Web** : aucun changement visible. **iPhone** : fermer puis rouvrir l'app. Pas vérifié : mode sombre, très grand texte, vrai iPhone.
+
 ## 17/12/2026 (7) — Publication : un seul chrono dans la barre du bas de l'iPhone (« Publie » de Vuthy)
 - **Publié** : `claude/chrono-barre` (`d885bcc`, choix B de Vuthy : le chrono d'une série en durée prend la place du repos en bas, jamais deux chronos ; détail `muscu.md` § 31) et la revue courte de la mémoire `coord/revue-2026-12-17-4` (docs seulement). Version en ligne `1797514292`, publication `947b420`. Retour possible : `c8c2287`.
 - **Tests juste avant** : iPhone 390 sur 390, types sans erreur ; `testfin` 102 sur 102, `testhistoc` 70 sur 70, `testcatalogue` 66 sur 66, `testscenarios` 81 sur 82 (« Copier hier », déjà connu) ; version compilée ouverte, 5 onglets, 0 erreur JS.
