@@ -27,6 +27,7 @@ import { dragReduces } from '@/data/shell';
 import { addRow, afterLog, buildRows, canLog, goneAfterLog, type Kind, liveTotals, missing, type Pend, pendOf, removePending, type Row, setKindPending, stepFor, typePending } from '@/data/seance-rows';
 import { colsOf, ExerciseBlock } from '@/screens/seance/exercise-block';
 import { NumPad, usePadH } from '@/screens/seance/numpad';
+import { WarmCard } from '@/screens/seance/warm-card';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
 
 // Écran Séance natif (étape 2 de la migration). Les données et les calculs viennent de l'app web (src/data/bridge.ts).
@@ -435,6 +436,7 @@ function Live({ t }: { t: Tokens }) {
             </View>
           </View>
         ) : null}
+        {!!live.warm && <WarmCard warm={live.warm} t={t} />}
         {shown.map(({ e: e0, i }) => { const e = exOf(i), rows = rowsOf(i);
           return (
             <View key={`${live.id}-${i}-${e0.id}`} onLayout={ev => { ys.current[i] = ev.nativeEvent.layout.y; }}>
