@@ -268,6 +268,10 @@ button.extag{background:var(--acc2);color:var(--on-action-soft,var(--acc));borde
 .finbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:12px}
 .fint{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
 .finl{font-size:14px;margin-top:5px}.finl b{display:inline-block;width:16px;text-align:center}
+.fink{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;color:var(--txt);border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 0;min-height:44px;font-size:14px;font-weight:400}.fink:first-of-type{margin-top:8px}
+.finck{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--mut);display:flex;align-items:center;justify-content:center;color:#fff}
+.finck.on{background:var(--mus-accent,#6B2737);border-color:var(--mus-accent,#6B2737)}:where(html.dark) .finck.on{background:var(--mus-accent-dk);border-color:var(--mus-accent-dk);color:#1b1e23}
+.fink .add{color:var(--grn)}.fink .rm{color:var(--red)}.fink .swap,.fink .order{color:var(--mut)}
 .finl .add{color:var(--grn)}.finl .rm{color:var(--red)}.finl .swap,.finl .order{color:var(--mut)}
 /* ===== Remplacer (C6, C7) et douleurs (09/12, remplacer.js) : ambre pour ⚠ et 🩹, vert pour « Je n'ai plus mal » ; jamais de rouge sauf la zone du petit corps ===== */
 .rp .rphead{gap:10px;align-items:center;margin-bottom:8px}.rp .rphead .b{font-size:17px}

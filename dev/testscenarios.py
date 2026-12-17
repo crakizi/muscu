@@ -210,7 +210,11 @@ async def main():
       # terminer → lien nutrition
       # « Terminer la séance » (livraison 5) : s'il y a des changements, une fenêtre propose « Terminer, juste aujourd'hui »
       await pg.click("#app button[data-act=finishAsk] >> nth=-1"); await pg.wait_for_timeout(400)
-      if await pg.locator(".sheet [data-act=finishOnly]").count(): await pg.click(".sheet [data-act=finishOnly]"); await pg.wait_for_timeout(400)
+      # une case par changement (17/12) : « juste aujourd'hui » = tout décocher puis « Terminer » ; le programme ne doit pas bouger
+      tpl0 = await pg.evaluate("JSON.stringify(program())"); n = await pg.locator(".sheet [data-act=finTog]").count()
+      for k in range(n): await pg.click(f".sheet [data-act=finTog] >> nth={k}")
+      await pg.click(".sheet [data-act=finishKeep]" if n else ".sheet [data-act=finishOnly]"); await pg.wait_for_timeout(400)
+      check("fin de séance, tout décoché : programme inchangé", n > 0 and await pg.evaluate("JSON.stringify(program())") == tpl0 and not await pg.evaluate("!!liveWorkout()"), n)
       post = await ev("[dayTypeInfo(todayKey()), dayTargets(todayKey()).kcal, workouts()[0]]")
       check("séance terminée et enregistrée", not post[2]["live"] and post[2]["end"] and len(post[2]["ex"]) == 1)
       check("séance faite → jour muscu (fait)", post[0] == {"type": "muscu", "src": "fait"}, f"avant {pre[0]}")

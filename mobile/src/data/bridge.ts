@@ -275,7 +275,7 @@ export const INJECT = `(function(){
     return (e.sets || []).filter(function(z){ return !z.wu; }).length + e.pend.filter(function(p){ return p.k !== 'w'; }).length; }; };
   // fin de séance : les lignes à faire ne sont pas enregistrées (rien à garder dans la séance terminée)
   if (typeof ACT !== 'undefined' && ACT.finishW && !ACT.__pendFin) { var fw0 = ACT.finishW; ACT.__pendFin = 1;
-    ACT.finishW = function(){ var w = liveWorkout(); if (w && (w.ex || []).some(function(e){ return e.pend; })) updW(function(o){ o.ex.forEach(function(e){ delete e.pend; }); }); return fw0.apply(this, arguments); }; }
+    ACT.finishW = function(){ var w = liveWorkout(); if (w && (w.ex || []).some(function(e){ return e.pend || e.skip; })) updW(function(o){ o.ex.forEach(function(e){ delete e.pend; delete e.skip; }); }); return fw0.apply(this, arguments); }; }
   // durée de la séance = (maintenant ou début de la pause) − durBase ; durBase = début + pauses finies + correction
   var durBaseOf = function(lw, now){ return lw.start + (typeof sxPausedMs === 'function' ? sxPausedMs(Object.assign({}, lw, { pauses: (lw.pauses || []).filter(function(p){ return p.b; }) }), now) : 0) + (lw.cut || 0); };
   // onglet allumé dans la barre pendant que la séance de l'app iPhone est ouverte par-dessus une autre page (06/12)
@@ -375,7 +375,7 @@ export const INJECT = `(function(){
         if (typeof S !== 'undefined' && S.draft) { var d = S.draft[a.i] || (S.draft[a.i] = {}); d.w = a.w; d.r = a.r; if (a.sec != null) d.sec = a.sec; if (a.km != null) d.km = a.km; } }
       else if (k === 'del') updW(function(w){ w.ex[a.i].sets.splice(a.j, 1); if (Array.isArray(a.pend)) w.ex[a.i].pend = a.pend; });
       else if (k === 'ins') updW(function(w){ var e = w.ex[a.i]; if (!e || !a.set) return; e.sets.splice(Math.min(a.j, e.sets.length), 0, a.set); if (Array.isArray(a.pend)) e.pend = a.pend; }); // « Annuler » une série retirée
-      else if (k === 'pend') updW(function(w){ if (w.ex[a.i]) w.ex[a.i].pend = Array.isArray(a.pend) ? a.pend : []; }); // lignes à faire (ajout, retrait, type, valeur tapée)
+      else if (k === 'pend') updW(function(w){ if (w.ex[a.i]) { w.ex[a.i].pend = Array.isArray(a.pend) ? a.pend : []; if (a.skip > 0) w.ex[a.i].skip = (w.ex[a.i].skip || 0) + a.skip; } }); // skip : séries pas faites, écartées (pas un changement du programme, seanceend.js) ; lignes à faire (ajout, retrait, type, valeur tapée)
       else if (k === 'edit') updW(function(w){ var s = w.ex[a.i].sets[a.j]; if (s) { s.w = a.w == null ? 0 : a.w; s.r = a.r == null ? 0 : a.r; if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (a.kind != null) { if (a.kind === 'w') { s.wu = true; delete s.k; } else { s.wu = false; if (a.kind === 'd' || a.kind === 'f') s.k = a.kind; else delete s.k; } } /* type (06/12) */
           s.rir = s.wu ? null : (a.rir == null ? null : a.rir); } });
       else if (k === 'note') updW(function(w){ if (!w.ex[a.i]) return; if (a.note) w.ex[a.i].note = a.note; else delete w.ex[a.i].note; });
@@ -446,7 +446,7 @@ export const INJECT = `(function(){
         (w.ex || []).forEach(function(e){ (e.sets || []).forEach(function(s){ if (!s.wu) n++; }); });
         return { name: w.name, start: w.start, sets: n, kcal: typeof workoutKcal === 'function' ? Math.round(workoutKcal(w)) : null, lines: r ? r.lines : null,
           dur: typeof wDurMs === 'function' ? wDurMs(w) : null, unchecked: typeof uncheckedInfo === 'function' ? uncheckedInfo() : null }; },
-      finishLive: function(keep, opt){ var w0 = liveWorkout(), id = w0 && w0._id, ok = finishLive(!!keep, opt), f = id ? Store.get(id) : null; // kcal après « Marquer faites »
+      finishLive: function(keep, opt){ var w0 = liveWorkout(), id = w0 && w0._id, ok = finishLive(Array.isArray(keep) && typeof applyChanges === 'function' ? keep : !!keep && keep.length !== 0, opt), f = id ? Store.get(id) : null; // keep : cases cochées (liste de clés), sinon oui / non ; kcal après « Marquer faites »
         return { ok: !!ok, kcal: f && typeof workoutKcal === 'function' ? Math.round(workoutKcal(f)) : null }; },
       // livraison C : pause, durée, proposition de pause, note, réglages de cette séance, supersets, séance fermée toute seule
       pause: function(since){ return typeof wPauseNow === 'function' ? wPauseNow(since) : false; },

@@ -66,20 +66,24 @@ function uncheckedInfo() {
   liveChanges = function () {
     const r = lc0.apply(this, arguments), w = liveWorkout(); if (!w || w.name === "Séance libre") return r;
     const t = program()[w.name]; if (!t) return r;
-    const live = sxMap(w.ex), d = sxDiff(sxTplSS(t), live, id => getEx(id).name); if (!d.length) return r;
-    const base = r || { changes: [], next: [...new Set(w.ex.filter(e => !e.hidden && !e.dropped && !e.swapped).map(e => e.id))], lines: [] };
-    return Object.assign({}, base, { changes: base.changes.concat([{ k: "ss" }]), lines: (base.lines || []).concat(d), ss: live });
+    // un exercice remplacé garde sa place dans le superset : ce n'est pas un superset « changé » (le remplacement a déjà sa case)
+    const sw = Object.assign({}, w.subs || {}); (r ? r.changes : []).forEach(c => { if (c.k === "swap") sw[c.from] = c.id; });
+    const tm = {}, T0 = sxTplSS(t); Object.keys(T0).forEach(id => { tm[sw[id] || id] = T0[id]; });
+    const live = sxMap(w.ex), d = sxDiff(tm, live, id => getEx(id).name); if (!d.length) return r;
+    const A = sxGroups(tm), B = sxGroups(live), ch = [...B.filter(x => !A.includes(x)).map(g => ({ k: "ss", g, add: true, key: "ss+" + g })), ...A.filter(x => !B.includes(x)).map(g => ({ k: "ss", g, add: false, key: "ss-" + g }))]; // même ordre que sxDiff
+    const base = r || { changes: [], tpl: t.ex, next: [...new Set(w.ex.filter(e => !e.hidden && !e.dropped && !e.swapped).map(e => e.id))], lines: [] };
+    return Object.assign({}, base, { changes: base.changes.concat(ch), lines: (base.lines || []).concat(d.map((l, i) => Object.assign({ key: ch[i].key }, l))), ss: live, ssTpl: tm });
   };
   const fl0 = finishLive;
   // opt (séries pas cochées) : "done" = les marquer faites avec les valeurs affichées, "rm" = les retirer, "keep" = pour la prochaine fois
   finishLive = function (keep, opt) {
-    const w = liveWorkout(); if (!w) return fl0.apply(this, arguments);
+    const w = liveWorkout(); if (!w) return fl0.apply(this, arguments); if (Array.isArray(keep) && !keep.length) keep = false; // aucune case cochée
     const U = uncheckedInfo();
     if (U && opt === "done") updW(o => U.items.forEach(x => { const e = o.ex[x.i]; if (!e || !x.ok) return; /* sans valeur affichée : pas noté */ for (let k = 0; k < x.miss; k++) e.sets.push({ w: x.w, r: x.r, sec: x.sec || undefined, km: x.km || undefined, rir: null, wu: false, t: Date.now(), filled: true }); }));
     // seulement les séries du plan de base manquées (celles reprises de la dernière fois ne s'accumulent pas)
     if (U && opt === "keep") updW(o => { const c = {}; U.items.forEach(x => { const m = x.miss - ((o.extra && o.extra[x.id]) || 0); if (m > 0) c[x.id] = m; }); if (Object.keys(c).length) o.carryOut = c; else delete o.carryOut; });
-    const r = keep ? liveChanges() : null;
-    if (r && r.ss) { S._ssKept = true; const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; doc.templates[w.name] = Object.assign({}, program()[w.name], { ss: r.ss }); Store.set("program", doc); }
+    const r = keep ? liveChanges() : null, K = keptOf(r, keep), KS = K.filter(c => c.k === "ss");
+    if (KS.length) { S._ssKept = true; const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; doc.templates[w.name] = Object.assign({}, program()[w.name], { ss: sxKeep(r, K) }); Store.set("program", doc); }
     return fl0.call(this, keep);
   };
   // séance d'un jour passé terminée (web et iPhone : act('finish') et finishLive passent par ici) : sa fin revient ce jour-là (sxSettle)
@@ -106,6 +110,15 @@ function carryFor(w) {
   const id = w.prog || progActiveId(), R = (progDocR().progs || {})[id] || {}, ids = [id].concat(R.alias || []);
   const last = workouts().find(x => !x.live && x._id !== w._id && (x.prog ? ids.includes(x.prog) : id === "mine") && progSesName(R, x.name) === w.name);
   return last && last.carryOut && Object.keys(last.carryOut).length ? clone(last.carryOut) : null;
+}
+// supersets du programme avec seulement les changements gardés (tous : ceux de la séance) ; un remplaçant pas gardé rend sa place à l'exercice d'origine
+function sxKeep(r, K) {
+  const S0 = r.changes.filter(c => c.k === "ss"), KS = K.filter(c => c.k === "ss"), back = {}; r.changes.forEach(c => { if (c.k === "swap" && !K.includes(c)) back[c.id] = c.from; });
+  let o = r.ss; if (KS.length < S0.length) {
+    let G = sxGroups(r.ssTpl).filter(g => !KS.some(c => !c.add && c.g === g)).map(g => g.split("+"));
+    KS.filter(c => c.add).forEach(c => { const ids = c.g.split("+"); G = G.map(x => x.filter(id => !ids.includes(id))).filter(x => x.length > 1); G.push(ids); });
+    o = {}; G.forEach((g, i) => g.forEach(id => { o[id] = "ABCDEFGHIJ"[i] || "J"; })); }
+  const out = {}; Object.keys(o).forEach(id => { out[back[id] || id] = o[id]; }); return out;
 }
 function carryRestore() { return false; } // (ancien report dans le document programme : plus rien à rendre ; gardé pour le pont iPhone)
 // repos après une série : seulement après le dernier exercice du superset (sinon on enchaîne)
@@ -195,8 +208,8 @@ function ssSheet() {
   };
 })();
 Object.assign(ACT, {
-  finishAsk: () => { if (liveChanges() || uncheckedInfo()) { S.finOpt = "keep"; openSheet(finishSheet); } else ACT.finishW(); },
-  finishKeep: () => { const w = liveWorkout(); closeSheet(); if (w && finishLive(true, S.finOpt)) toast(`Séance enregistrée 💪 · prochaines séances ${w.name} mises à jour`); },
+  finishAsk: () => { if (liveChanges() || uncheckedInfo()) { S.finOpt = "keep"; S.finOff = {}; openSheet(finishSheet); } else ACT.finishW(); },
+  finishKeep: () => { const w = liveWorkout(), K = w ? finKeys() : []; closeSheet(); if (w && finishLive(K, S.finOpt) && K.length) toast(`Séance enregistrée 💪 · prochaines séances ${w.name} mises à jour`); },
   finishOnly: () => { closeSheet(); finishLive(false, S.finOpt); },
   finOpt: el => { S.finOpt = el.dataset.v; renderSheet(); },
   durMenu: () => { S.durFix = false; openSheet(durSheet); },

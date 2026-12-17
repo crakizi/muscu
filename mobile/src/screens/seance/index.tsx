@@ -315,7 +315,7 @@ function Live({ t }: { t: Tokens }) {
     ActionSheetIOS.showActionSheetWithOptions({ title: title ?? `${n} série${n > 1 ? 's' : ''} pas faite${n > 1 ? 's' : ''}`, message: `${e.name} · retirées, elles ne sont pas enregistrées (ni comptées « moins bien »)`,
       options: ['Les faire', 'Les retirer', 'Annuler'], destructiveButtonIndex: 1, cancelButtonIndex: 2 },
       x => { if (x === 0) { const y = ys.current[k]; if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }
-        else if (x === 1) { if (chi === k) Chrono.clear(); keep(k, e.sets, []); act('pend', { i: k, pend: [] }); } });
+        else if (x === 1) { if (chi === k) Chrono.clear(); keep(k, e.sets, []); act('pend', { i: k, pend: [], skip: n }); } });
     return true;
   };
   const check = (i: number, at: number) => {
@@ -407,7 +407,7 @@ function Live({ t }: { t: Tokens }) {
     const opts = ['Les faire', 'Les retirer', ...(C.unchecked && vm!.prog ? ['Les garder pour la prochaine fois'] : []), 'Annuler'];
     ActionSheetIOS.showActionSheetWithOptions({ title: `${n} série${n > 1 ? 's' : ''} pas faite${n > 1 ? 's' : ''}`, message: L.map(x => `${exOf(x.i).name} : ${x.n}`).join(' · '), options: opts, destructiveButtonIndex: 1, cancelButtonIndex: opts.length - 1 },
       k => { if (k === 0) { const y = ys.current[L[0].i]; if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }
-        else if (k === 1) { Chrono.clear(); L.forEach(x => { keep(x.i, exOf(x.i).sets, []); act('pend', { i: x.i, pend: [] }); }); setTimeout(go, 150); }
+        else if (k === 1) { Chrono.clear(); L.forEach(x => { keep(x.i, exOf(x.i).sets, []); act('pend', { i: x.i, pend: [], skip: x.n }); }); setTimeout(go, 150); }
         else if (k === 2 && opts.length === 4) go(); });
   };
   const tot = liveTotals(shown.map(({ i }) => exOf(i)));

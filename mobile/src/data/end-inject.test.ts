@@ -12,7 +12,7 @@ import { endInject } from './end-inject.ts';
 type Ex = { id: string; sets: unknown[]; done?: boolean; hidden?: boolean; dropped?: boolean; from?: string; swapped?: boolean };
 const C = JSON.parse(readFileSync(new URL('./seance-end.cases.json', import.meta.url), 'utf8')) as {
   tpl: string[]; changes: { why: string; ex: Ex[]; got: unknown }[]; tplDup: { why: string; tpl: string[]; ex: Ex[]; got: unknown };
-  names: Record<string, string>; lines: { changes: unknown[]; got: unknown };
+  names: Record<string, string>; lines: { changes: { k: string }[]; got: { sym: string; text: string }[] };
 };
 const plain = (x: unknown) => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
 
@@ -43,7 +43,7 @@ function engine(ex: Ex[], opts: { name?: string; already?: boolean } = {}) {
 const D = ['a', 'b', 'c', 'd'].map(id => ({ id, sets: [] as unknown[] }));
 for (const c of C.changes) test(`règle : ${c.why}`, () => assert.deepEqual(engine([]).run(`sessionChanges(${JSON.stringify(C.tpl)}, ${JSON.stringify(c.ex)})`), c.got));
 test(`règle : ${C.tplDup.why}`, () => assert.deepEqual(engine([]).run(`sessionChanges(${JSON.stringify(C.tplDup.tpl)}, ${JSON.stringify(C.tplDup.ex)})`), C.tplDup.got));
-test('lignes : « ⇄ A → B », « + », « − », « Ordre changé »', () => assert.deepEqual(engine([]).run(`changeLines(${JSON.stringify(C.lines.changes)}, id => (${JSON.stringify(C.names)})[id] || id)`), C.lines.got));
+test('lignes : « ⇄ A → B », « + », « − », « Ordre changé »', () => assert.deepEqual(engine([]).run(`changeLines(${JSON.stringify(C.lines.changes.filter(c => c.k !== 'sets'))}, id => (${JSON.stringify(C.names)})[id] || id)`), C.lines.got.filter(l => l.text.indexOf('série') < 0).map(l => ({ sym: l.sym, text: l.text })))); // copie « tout ou rien » : pas de clés, pas de séries
 
 test('variante après des séries (moteur publié) : le nouveau garde « from »', () => {
   const e = engine([D[0], { id: 'b', sets: [1, 2] }, D[2], D[3]]);

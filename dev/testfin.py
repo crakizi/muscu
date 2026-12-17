@@ -18,13 +18,19 @@ def module_part():
   cases = json.load(open(CASES, encoding="utf-8"))
   js = open(path, encoding="utf-8").read() + "\nconst C = " + json.dumps(cases) + """;
 console.log(JSON.stringify({ ch: C.changes.map(c => sessionChanges(C.tpl, c.ex)), dup: sessionChanges(C.tplDup.tpl, C.tplDup.ex),
-  lines: changeLines(C.lines.changes, id => C.names[id] || id) }));"""
+  lines: changeLines(C.lines.changes, id => C.names[id] || id),
+  sets: C.sets.map(c => (sessionChanges(C.tpl, c.ex, c.o) || { changes: [] }).changes),
+  keep: C.keep.map(c => { const r = sessionChanges(C.tpl, c.ex); return applyChanges(C.tpl, r, keptOf(r, c.keys)); }),
+  all: C.changes.concat(C.sets).every(c => { const r = sessionChanges(C.tpl, c.ex, c.o); return !r || (JSON.stringify(applyChanges(C.tpl, r, keptOf(r, true))) === JSON.stringify(r.next) && JSON.stringify(applyChanges(C.tpl, r, keptOf(r, []))) === JSON.stringify(C.tpl)); }) }));"""
   r = subprocess.run([NODE, "-e", js], capture_output=True, text=True)
   if r.returncode: print(r.stderr[-800:]); check("seanceend.js se charge dans Node", False); return
   o = json.loads(r.stdout)
   for c, got in zip(cases["changes"], o["ch"]): check(c["why"], got == c["got"], got)
   check(cases["tplDup"]["why"], o["dup"] == cases["tplDup"]["got"], o["dup"])
-  check("lignes : « ⇄ A → B », « + », « − », « Ordre changé »", o["lines"] == cases["lines"]["got"], o["lines"])
+  check("lignes : « ⇄ A → B », « + », « − », « Ordre changé », « 4 séries au lieu de 3 »", o["lines"] == cases["lines"]["got"], o["lines"])
+  for c, got in zip(cases["sets"], o["sets"]): check("séries : " + c["why"], got == c["got"], got)
+  for c, got in zip(cases["keep"], o["keep"]): check("une case par changement : " + c["why"], got == c["got"], got)
+  check("tout coché = la séance du jour ; rien de coché = le programme d'avant (tous les cas)", o["all"])
 
 PORT = int(os.environ.get("PORT", "8823")); SH = f"{D}/shots/fin/"; os.makedirs(SH, exist_ok=True)
 CHROME = os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None)
@@ -102,6 +108,43 @@ async def engine_part(J, fresh):
   # Séance libre : jamais de question
   await fresh("Séance libre"); await J("addExToLive('f_Plank')")
   check("Séance libre : pas de question", await J("liveChanges()") is None)
+  # ===== une case par changement (décision du 06/12, codée le 17/12) =====
+  HB = "progAddCat('hb4'); progActivate('cat_hb4')"; FULL = "updW(w => w.ex.forEach(e => { const n = planSets(program()[w.name], e.id); for (let k = 0; k < n; k++) e.sets.push({ w: 40, r: 8, rir: 2, wu: false, t: Date.now() }); }))"
+  async def hb(): await fresh(); await J("(Store.del(liveWorkout()._id), " + HB.replace('; ', ', ') + ", ACT.startW({ dataset: { v: 'Haut A' } }), 0)"); await J(FULL + " || 0")
+  async def keys(): return [l["key"] for l in ((await J("liveChanges()")) or {}).get("lines", [])]
+  await hb(); ids = await J("liveWorkout().ex.map(e => e.id)"); t0 = await J("program()['Haut A']")
+  check("programme du catalogue, séries faites = prévues : pas de question", await J("liveChanges()") is None, await J("liveChanges()"))
+  await J(LOG(0, 1)); ch = await J("liveChanges()")
+  check("une série en plus : « … : 4 séries au lieu de 3 »", [l["text"] for l in ch["lines"]] == [f"{await J(f'getEx({json.dumps(ids[0])}).name')} : 4 séries au lieu de 3"], ch["lines"])
+  await J("addExToLive('f_Plank')"); await J(LOG(len(ids), 1)); await J("updW(o => { o.ex.splice(5, 1); })"); await J("takeAlt(1, 'f_Pushups', false)")
+  K = await keys(); check("4 changements, 4 clés différentes", len(set(K)) == 4 and len(K) == 4, K)
+  swap = next(k for k in K if k.startswith("swap:"))
+  await J(f"finishLive({json.dumps([swap, 'sets:' + ids[0]])})"); t1 = await J("program()['Haut A']")
+  check("remplacement et séries gardés ; ajout et retrait pas gardés", t1["ex"] == [swap.split(":")[2] if i == swap.split(":")[1] else i for i in ids] and t1["sets"][ids[0]] == 4, [t1["ex"], t1["sets"]])
+  check("les séries prévues du remplacé suivent le remplaçant", t1["sets"].get(swap.split(":")[2]) == t0["sets"][swap.split(":")[1]], t1["sets"])
+  a = await J("(d => [d.active, d.progs[d.active].name, d.progs[d.active].src])(Store.get('program'))")
+  check("programme du catalogue : devient « ma version »", a[0] != "cat_hb4" and a[1].endswith("(ma version)") and a[2] == "perso", a)
+  await hb(); doc0 = await J("JSON.stringify(Store.get('program'))"); await J(LOG(0, 1)); await J("addExToLive('f_Plank')"); await J("finishLive([])")
+  check("aucune case cochée : le programme n'est pas touché (ni « ma version »)", await J("JSON.stringify(Store.get('program'))") == doc0 and await J("!!liveWorkout()") is False)
+  await hb(); await J(LOG(0, 1)); await J("todaySet && todaySet('light', true)") if await J("typeof todaySet") == "function" else await J("updW(o => { o.light = true; })")
+  check("semaine de décharge : les séries ne comptent pas comme un changement", await keys() == [], await keys())
+  await hb(); await J("updW(o => { o.ex[0].sets.pop(); o.ex[1].sets = []; })")
+  check("séries pas faites : jamais « 2 au lieu de 3 » (elles sont dans « pas cochées »)", await keys() == [] and (await J("uncheckedInfo().n")) >= 3, await keys())
+  await J("finishLive([], 'keep')"); await J("ACT.startW({ dataset: { v: 'Haut A' } })"); await J(FULL + " || 0"); await J("updW(o => { const x = o.extra || {}; o.ex.forEach(e => { for (let k = 0; k < (x[e.id] || 0); k++) e.sets.push({ w: 40, r: 8, rir: 2, wu: false, t: Date.now() }); }); })")
+  check("séries à rattraper faites la fois suivante : pas un changement", (await J("Object.keys(liveWorkout().extra || {}).length")) >= 2 and await keys() == [], [await J("liveWorkout().extra"), await keys()])
+  # supersets : une case à part, et un remplaçant dans un superset n'est pas un superset « changé »
+  await hb(); await J("ssLinkLive(2, 3)"); await J("addExToLive('f_Plank')"); K = await keys()
+  check("superset + ajout : deux cases", len(K) == 2 and any(k.startswith("ss+") for k in K), K)
+  await J(f"finishLive({json.dumps([k for k in K if k.startswith('ss+')])})"); t1 = await J("program()['Haut A']")
+  check("superset gardé, ajout pas gardé", t1["ex"] == ids and sorted((t1.get("ss") or {}).keys()) == sorted(ids[2:4]), [t1["ex"], t1.get("ss")])
+  await J("ACT.startW({ dataset: { v: 'Haut A' } })"); await J("takeAlt(2, 'f_Pushups', false)"); K = await keys()
+  check("remplacer dans un superset : une seule case (le remplacement)", len(K) == 1 and K[0].startswith("swap:"), K)
+  await J(f"finishLive({json.dumps(K)})"); t1 = await J("program()['Haut A']"); b = t1["ex"][2]
+  check("… gardé : le remplaçant prend sa place dans le superset", b != ids[2] and sorted(t1["ss"].keys()) == sorted([b, ids[3]]), t1.get("ss"))
+  await J("ACT.startW({ dataset: { v: 'Haut A' } })"); await J("ssUnlinkLive(2)"); await J("takeAlt(2, " + json.dumps(ids[2]) + ", false)"); K = await keys()
+  check("superset retiré et remplacement : deux cases", len(K) == 2 and any(k.startswith("ss-") for k in K), K)
+  await J("finishLive(" + json.dumps([k for k in K if k.startswith("ss-")]) + ")"); t1 = await J("program()['Haut A']")
+  check("… superset retiré gardé, remplacement pas gardé", t1["ex"][2] == b and not (t1.get("ss") or {}), [t1["ex"], t1.get("ss")])
   # sélecteur « Remplacer » et « Utiliser » : gardent aussi d'où vient l'exercice
   await fresh(); o0 = await J("liveWorkout().ex[0].id")
   await J("ACT.pickEx({ dataset: { v: 'f_Plank', mode: 'swap', i: '0' } })")
@@ -122,10 +165,12 @@ async def screen_part(J, pg, fresh):
   tpl = await J("program()['Bras'].ex.slice()")
   await pg.click("#app [data-act=finishAsk] >> nth=-1"); await pg.wait_for_timeout(300)
   txt = await pg.inner_text(".sheet") if await pg.locator(".sheet").count() else ""
-  check("fenêtre : « Terminer la séance ? » et « Changé aujourd'hui »", "Terminer la séance ?" in txt and "changé aujourd'hui" in txt.lower(), txt[:160])
+  check("fenêtre : « Terminer la séance ? » et « À garder pour les prochaines fois ? »", "Terminer la séance ?" in txt and "à garder pour les prochaines fois" in txt.lower(), txt[:160])
   check("fenêtre : la ligne « + Gainage… » et la variante « … → … »", "+" in txt and await J("getEx('f_Plank').name") in txt and "→" in txt, txt[:300])
-  check("fenêtre : « Les garder pour tes prochaines séances Bras ? »", "Les garder pour tes prochaines séances Bras ?" in txt)
-  check("fenêtre : les deux boutons et « Continuer la séance »", "Terminer et garder" in txt and "Terminer, juste aujourd'hui" in txt and "Continuer la séance" in txt)
+  box = ".sheet [data-act=finTog]"; on = lambda: pg.eval_on_selector_all(box, "L => L.map(e => e.getAttribute('aria-checked'))")
+  check("fenêtre : une case par changement, toutes cochées au départ", await on() == ["true", "true"], await on())
+  check("fenêtre : « Décoché : juste pour aujourd'hui », « Terminer » et « Continuer la séance », c'est tout", "juste pour aujourd'hui" in txt and await pg.locator(".sheet [data-act=finishKeep]").inner_text() == "Terminer" and "Continuer la séance" in txt and await pg.locator(".sheet [data-act=finishOnly]").count() == 0)
+  check("fenêtre : cases faciles à toucher (44 px)", min(await pg.eval_on_selector_all(box, "L => L.map(e => e.getBoundingClientRect().height)")) >= 44)
   await pg.screenshot(path=SH + "fenetre.png")
   await J("(localStorage.setItem('muscu_theme', 'sombre'), applyTheme(), render(), 0)"); await pg.wait_for_timeout(2600)
   check("mode sombre actif pour la capture", await J("isDark()") is True)
@@ -137,14 +182,16 @@ async def screen_part(J, pg, fresh):
   nb = await J("workouts().length")
   await pg.dblclick(".sheet [data-act=finishKeep]"); await pg.wait_for_timeout(300)
   newtpl = await J("program()['Bras'].ex")
-  check("« Terminer et garder » : le modèle a l'exercice ajouté et la variante", "f_Plank" in newtpl and newtpl != tpl, newtpl)
+  check("tout coché puis « Terminer » : le modèle a l'exercice ajouté et la variante", "f_Plank" in newtpl and newtpl != tpl, newtpl)
   check("double toucher : une seule séance enregistrée", await J("workouts().length") == nb and await J("!!liveWorkout()") is False)
   # « Terminer, juste aujourd'hui » : modèle inchangé
   await fresh(); await tab(); tpl = await J("program()['Bras'].ex.slice()")
   await J("addExToLive('f_Plank')"); await J(LOG(0, 1))
   await pg.click("#app [data-act=finishAsk] >> nth=-1"); await pg.wait_for_timeout(250)
-  await pg.click(".sheet [data-act=finishOnly]"); await pg.wait_for_timeout(300)
-  check("« Terminer, juste aujourd'hui » : modèle inchangé, séance enregistrée", await J("program()['Bras'].ex") == tpl and await J("!!liveWorkout()") is False)
+  await pg.click(".sheet [data-act=finTog]"); await pg.wait_for_timeout(150); await pg.screenshot(path=SH + "fenetre_decochee.png")
+  check("une case se décoche", await pg.get_attribute(".sheet [data-act=finTog]", "aria-checked") == "false")
+  await pg.click(".sheet [data-act=finishKeep]"); await pg.wait_for_timeout(300)
+  check("tout décoché puis « Terminer » : modèle inchangé, séance enregistrée", await J("program()['Bras'].ex") == tpl and await J("!!liveWorkout()") is False)
   # la fiche n'a plus la case « Garder pour mes prochaines séances »
   await fresh(); await tab()
   await J("(openSheet(exMuscleSheet(liveWorkout().ex[0].id, 0)), 0)"); await pg.wait_for_timeout(300)

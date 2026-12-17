@@ -2,9 +2,16 @@
 // Compare la séance au modèle : ajoutés, retirés, variante ou remplaçant pris (champ « from » de l'entrée), ordre.
 // Retiré = caché (« Modifier », avec séries), « Juste le retirer » avec séries (dropped) ou plus dans la séance.
 // Remplacé après ses séries = « swapped » (marqué au moment du remplacement : un retour à l'exercice d'origine reste visible).
-// → { changes, next } (next = la nouvelle liste du modèle si Vuthy répond « Terminer et garder »), ou null si rien n'a changé.
-// Copie pour l'app web publiée : mobile/src/data/end-inject.ts (mêmes cas : seance-end.cases.json).
-function sessionChanges(tpl, ex) {
+// → { changes, next } (next = la nouvelle liste du modèle si tout est gardé), ou null si rien n'a changé.
+// Une case par changement (décision du 06/12, codée le 17/12) : chaque changement a sa clé (chKey) ; applyChanges donne la liste du
+// modèle quand une partie seulement est gardée.
+// Nombre de séries (o, facultatif) : { plan: { exo: séries écrites dans le programme }, extra: { exo: séries à rattraper },
+//   miss: { exo: séries pas cochées } } ; « skip » sur l'entrée = séries pas faites, écartées en fin de séance (app iPhone).
+//   En plus : faites > prévues. En moins : seulement si une série a été vraiment retirée — une série pas faite, passée ou gardée pour
+//   la prochaine fois n'est jamais un changement du programme. Exercice pas fait du tout : rien.
+// Copie pour une app web publiée plus ancienne (tout ou rien) : mobile/src/data/end-inject.ts (mêmes cas : seance-end.cases.json).
+const chKey = c => c.key || (c.k === "swap" ? `swap:${c.from}:${c.id}` : c.k === "order" ? "order" : `${c.k}:${c.id}`);
+function sessionChanges(tpl, ex, o) {
   const T = [...new Set(tpl || [])], inT = new Set(T), all = ex || [];
   const vis = all.filter(e => !e.hidden && !e.dropped && !e.swapped);
   const fromOf = {}; all.forEach(e => { if (e.from && e.from !== e.id) fromOf[e.id] = e.from; });
@@ -19,11 +26,33 @@ function sessionChanges(tpl, ex) {
   const mapped = T.map(id => swapTo[id] || id), mSet = new Set(mapped), nSet = new Set(next);
   const a = mapped.filter(id => nSet.has(id)), b = next.filter(id => mSet.has(id));
   const order = a.some((id, k) => id !== b[k]) ? [{ k: "order" }] : [];
-  const changes = [...swaps, ...adds, ...rms, ...order];
+  const sets = !o || !o.plan ? [] : T.map(src => { const to = swapTo[src] || src, was = +o.plan[src] || 0; if (!was || !inN.has(to)) return null;
+    const L = all.filter(e => !e.hidden && !e.dropped && (e.id === to ? true : e.swapped && root(e.id) === src));
+    const done = L.reduce((n, e) => n + (e.sets || []).filter(s => !s.wu).length, 0); if (!done) return null;
+    const x = +((o.extra || {})[to] || (o.extra || {})[src]) || 0, left = (+(o.miss || {})[to] || 0) + L.reduce((n, e) => n + (+e.skip || 0), 0);
+    const n = done > was + x ? done - x : done + left < was ? done + left : was; return n === was ? null : { k: "sets", id: src, to, n, was }; }).filter(Boolean);
+  const changes = [...sets, ...swaps, ...adds, ...rms, ...order];
   return changes.length ? { changes, next } : null;
 }
-// lignes de la fenêtre « Terminer la séance ? » (maquette B) : « + Crunch », « − Curl Bayesian », « ⇄ A → B », « Ordre changé »
+// la nouvelle liste du modèle avec seulement les changements gardés (kept : ceux dont la case est cochée) ; tous gardés = r.next
+function applyChanges(tpl, r, kept) {
+  const T = [...new Set(tpl || [])], at = id => r.next.indexOf(id), to = {}, rm = new Set(); let order = false;
+  r.changes.forEach(c => { if (c.k === "swap") to[c.from] = { id: c.id, keep: false }; });
+  kept.forEach(c => { if (c.k === "swap") to[c.from].keep = true; else if (c.k === "rm") rm.add(c.id); else if (c.k === "order") order = true; });
+  // place de chacun dans la séance (s) ; un exercice retiré aujourd'hui mais gardé au programme n'en a pas : il reste où il était
+  let L = T.filter(id => !rm.has(id)).map(id => ({ id: to[id] && to[id].keep ? to[id].id : id, s: at(to[id] ? to[id].id : id) }));
+  if (order) { const M = L.filter(x => x.s >= 0).sort((a, b) => a.s - b.s); let k = 0; L = L.map(x => (x.s >= 0 ? M[k++] : x)); }
+  // ajouts gardés : juste après l'exercice qui les précède dans la séance (sinon au début)
+  kept.filter(c => c.k === "add").map(c => ({ id: c.id, s: at(c.id) })).sort((a, b) => a.s - b.s).forEach(x => {
+    for (let s = x.s - 1; s >= 0; s--) { const k = L.findIndex(y => y.s === s); if (k >= 0) { L.splice(k + 1, 0, x); return; } }
+    L.unshift(x); });
+  return L.map(x => x.id);
+}
+// changements gardés : true = tous, une liste de clés = les cases cochées, sinon aucun
+const keptOf = (r, keep) => (!r || !keep ? [] : keep === true ? r.changes : r.changes.filter(c => keep.includes(chKey(c))));
+// lignes de la fenêtre « Terminer la séance ? » (maquette B) : « + Crunch », « − Curl Bayesian », « ⇄ A → B », « Ordre changé », « Curl : 4 séries au lieu de 3 »
 function changeLines(changes, nameOf) {
-  return (changes || []).map(c => c.k === "swap" ? { sym: "⇄", text: `${nameOf(c.from)} → ${nameOf(c.id)}` }
-    : c.k === "add" ? { sym: "+", text: nameOf(c.id) } : c.k === "rm" ? { sym: "−", text: nameOf(c.id) } : { sym: "↕", text: "Ordre changé" });
+  return (changes || []).map(c => Object.assign({ key: chKey(c) }, c.k === "swap" ? { sym: "⇄", text: `${nameOf(c.from)} → ${nameOf(c.id)}` }
+    : c.k === "add" ? { sym: "+", text: nameOf(c.id) } : c.k === "rm" ? { sym: "−", text: nameOf(c.id) }
+    : c.k === "sets" ? { sym: "", text: `${nameOf(c.to)} : ${c.n} série${c.n > 1 ? "s" : ""} au lieu de ${c.was}` } : { sym: "↕", text: "Ordre changé" }));
 }

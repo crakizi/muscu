@@ -82,14 +82,24 @@ function liveChanges() {
   const w = liveWorkout(); if (!w || w.name === "Séance libre") return null; const P = program()[w.name]; if (!P || !Array.isArray(P.ex)) return null;
   const ex = (w.ex || []).filter(e => !customEx()[e.id]?.deleted); // exercice perso supprimé : ses séries restent, mais il ne revient pas au programme
   const tpl = w.subs ? P.ex.map(id => w.subs[id] || id) : P.ex; // « Ne plus me le proposer » pendant la séance (conseil.js, hideLive)
-  const r = sessionChanges(tpl, ex); return r ? Object.assign(r, { lines: changeLines(r.changes, id => getEx(id).name) }) : null;
+  const r = sessionChanges(tpl, ex, liveSetsPlan(w, P)); return r ? Object.assign(r, { tpl, lines: changeLines(r.changes, id => getEx(id).name) }) : null;
 }
-// « Terminer et garder » (keep) : le modèle prend la nouvelle liste, puis la séance est enregistrée ; sinon seulement enregistrée
+// séries écrites dans le programme (sans nombre écrit : la séance suit déjà la dernière fois, rien à garder) ; semaine de décharge : pas de comparaison
+function liveSetsPlan(w, P) {
+  if (typeof sxPlanOf !== "function" || (typeof isDeload === "function" && isDeload())) return null;
+  const plan = {}, miss = {}; P.ex.forEach(id => { const n = P.plan && P.plan[id] ? P.plan[id].filter(z => z.t !== "w").length : +(P.sets || {})[id] || 0; if (n) plan[(w.subs && w.subs[id]) || id] = n; });
+  sxUnchecked(w.ex, sxPlanOf(w)).forEach(x => { miss[x.id] = (miss[x.id] || 0) + x.miss; });
+  return { plan, miss, extra: w.extra || {} };
+}
+// keep : true = tout garder, une liste de clés = les cases cochées (fenêtre de fin), false = juste aujourd'hui.
+// Le modèle prend ce qui est gardé, puis la séance est enregistrée
 // un exercice du modèle remplacé : ses séries, reps visées, repos, plan série par série et superset passent au remplaçant (bloc 2)
 function tplCarry(t, from, to) { ["sets", "reps", "rest", "plan", "ss"].forEach(q => { if (t[q] && t[q][from] != null) { t[q] = Object.assign({}, t[q]); if (t[q][to] == null) t[q][to] = clone(t[q][from]); delete t[q][from]; } }); }
 function finishLive(keep) {
-  const w = liveWorkout(); if (!w) return false; const r = keep ? liveChanges() : null;
-  if (r) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; const t = Object.assign({}, program()[w.name], { ex: r.next }); r.changes.forEach(c => { if (c.k === "swap") tplCarry(t, c.from, c.id); }); doc.templates[w.name] = t; Store.set("program", doc); }
+  const w = liveWorkout(); if (!w) return false; const r = keep ? liveChanges() : null, K = keptOf(r, keep).filter(c => c.k !== "ss");
+  if (K.length) { const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {}; const t = Object.assign({}, program()[w.name], { ex: applyChanges(r.tpl, r, K) }); K.forEach(c => { if (c.k === "swap") tplCarry(t, c.from, c.id); });
+    const to = id => (K.find(c => c.k === "swap" && c.from === id) || { id }).id; if (t.plan) t.plan = clone(t.plan); K.forEach(c => { if (c.k === "sets") peSetPlanLen(t, to(c.id), c.n); });
+    doc.templates[w.name] = t; Store.set("program", doc); }
   ACT.finishW(); return true;
 }
 // Profil → Séance → Exercices écartés → « Remettre » : de nouveau proposé (les programmes ne changent pas)
@@ -813,24 +823,28 @@ document.addEventListener("pointerdown", ev => {
   h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
 });
 // ---------- « Terminer la séance ? » (bloc Exercices, livraison 5, option B choisie par Vuthy le 30/11) ----------
-// Une seule fenêtre : ce qui a changé + « Terminer et garder » / « Terminer, juste aujourd'hui » + « Continuer la séance ».
+// Une seule fenêtre : une case par changement, toutes cochées au départ (option 2, décision de Vuthy du 06/12) : cochée = gardée pour
+// les prochaines séances, décochée = juste aujourd'hui ; puis « Terminer » et « Continuer la séance ».
 // Sans changement (ou Séance libre), « Terminer la séance » finit tout de suite, comme avant. Moteur : liveChanges / finishLive.
 const FIN_SYM = { "+": "add", "−": "rm", "⇄": "swap", "↕": "order" };
+const finOff = () => S.finOff || (S.finOff = {}); // cases décochées
+const finLine = l => l.sym ? `<b class="${FIN_SYM[l.sym] || ""}">${l.sym}</b> ${esc(l.text)}` : esc(l.text).replace(/^(.*) : /, "<b>$1</b> : ");
+const finKeys = () => { const r = liveChanges(); return r ? r.lines.map(l => l.key).filter(k => !finOff()[k]) : []; };
 function finishSheet() {
   const w = liveWorkout(); if (!w) return `<h2>Pas de séance en cours</h2><button style="width:100%" data-act="closeSheet">OK</button>`;
   const r = liveChanges(), n = (w.ex || []).reduce((k, e) => k + workSets(e).length, 0), m = Math.max(1, Math.round(sxDurMs(w, Date.now()) / 60000)); /* sans les pauses (bloc 2) */
   const meta = `${m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`} · ${n} série${n > 1 ? "s" : ""} · ≈ ${r0(workoutKcal(w))} kcal`;
   return `<h2 style="margin:0">Terminer la séance ?</h2><div class="xs mut" style="margin-top:2px">${meta}</div>
-    ${r ? `<div class="finbox"><div class="fint">Changé aujourd'hui</div>${r.lines.map(l => `<div class="finl"><b class="${FIN_SYM[l.sym] || ""}">${l.sym}</b> ${esc(l.text)}</div>`).join("")}</div>
-      <div class="b" style="margin:12px 2px 0">Les garder pour tes prochaines séances ${esc(w.name)} ?</div>
-      <button style="width:100%;margin-top:10px" data-act="finishKeep">Terminer et garder</button>
-      <button class="sec" style="width:100%;margin-top:8px" data-act="finishOnly">Terminer, juste aujourd'hui</button>`
+    ${r ? `<div class="finbox"><div class="fint">À garder pour les prochaines fois ?</div><div class="xs mut" style="margin-top:2px">Décoché : juste pour aujourd'hui.</div>
+        ${r.lines.map(l => { const on = !finOff()[l.key]; return `<button class="fink" role="checkbox" aria-checked="${on}" data-act="finTog" data-v="${esc(l.key)}"><span class="finck${on ? " on" : ""}" aria-hidden="true">${on ? MS_COCHE : ""}</span><span class="grow">${finLine(l)}</span></button>`; }).join("")}</div>
+      <button style="width:100%;margin-top:12px" data-act="finishKeep">Terminer</button>`
     : `<p class="xs mut">Les exercices sans série ne seront pas gardés.</p><button style="width:100%" data-act="finishOnly">Terminer</button>`}
     <button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Continuer la séance</button>`;
 }
 Object.assign(PROG_ACT, {
-  finishAsk: () => { if (liveChanges()) openSheet(finishSheet); else ACT.finishW(); },
+  finishAsk: () => { if (liveChanges()) { S.finOff = {}; openSheet(finishSheet); } else ACT.finishW(); },
+  finTog: el => { const o = finOff(), k = el.dataset.v; if (o[k]) delete o[k]; else o[k] = true; renderSheet(); },
   // un double toucher ne finit qu'une fois : au 2e, il n'y a plus de séance en cours (finishLive ne fait rien)
-  finishKeep: () => { const w = liveWorkout(); closeSheet(); if (w && finishLive(true)) toast(`Séance enregistrée 💪 · prochaines séances ${w.name} mises à jour`); },
+  finishKeep: () => { const w = liveWorkout(), K = w ? finKeys() : []; closeSheet(); if (w && finishLive(K) && K.length) toast(`Séance enregistrée 💪 · prochaines séances ${w.name} mises à jour`); },
   finishOnly: () => { closeSheet(); finishLive(false); },
 });
