@@ -44,6 +44,7 @@ function restBeep() {
 }
 function restTick() {
   if (!REST.end) return; let el = document.getElementById("restBar");
+  if (typeof svChCur === "function" && svChCur()) { if (el) el.remove(); return; } // le chrono d'une série prend cette place : jamais deux chronos (17/12)
   if (!el) { el = document.createElement("div"); el.id = "restBar"; el.className = "restbar"; document.body.appendChild(el);
     el.addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (!b) return; const k = b.dataset.r;
       if (k === "x") return restStop();
@@ -52,8 +53,10 @@ function restTick() {
   if (left === 0 && !REST.done) { REST.done = true; restBeep(); setTimeout(restStop, 4000); }
   const pct = REST.total ? Math.min(100, 100 * (1 - left / REST.total)) : 100;
   el.classList.toggle("over", left === 0);
-  el.innerHTML = `<div class="restfill" style="width:${pct}%"></div><div class="restin"><span>${left === 0 ? "C'est reparti 💪" : "Repos"}</span><b>${fmtDur(left * 1000)}</b>
-    <button data-r="-15">−15 s</button><button data-r="15">+15 s</button><button data-r="x" aria-label="Fermer">✕</button></div>`;
+  // barre du bas comme l'app iPhone (rest-pill.tsx, 17/12) : « Repos » + gros temps, −15 s / +15 s, « Passer » ; à la fin « C'est reparti ! » + « OK »
+  // (avant : « ✕ » pour fermer ; même action, rien d'autre ne change)
+  el.innerHTML = `<div class="restfill" style="width:${pct}%"></div><div class="restin"><div class="svrl"><span>${left === 0 ? "C'est reparti !" : "Repos"}</span><b aria-label="Repos, ${left} secondes">${fmtDur(left * 1000)}</b></div>
+    ${left === 0 ? "" : `<button data-r="-15" aria-label="Moins 15 secondes">−15 s</button><button data-r="15" aria-label="Plus 15 secondes">+15 s</button>`}<button class="main" data-r="x" aria-label="${left === 0 ? "Fermer" : "Passer le repos"}">${left === 0 ? "OK" : "Passer"}</button></div>`;
 }
 // écran allumé pendant la séance
 let WAKE = null;
