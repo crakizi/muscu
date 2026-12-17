@@ -98,6 +98,7 @@ function Choose({ t }: { t: Tokens }) {
       </Pressable>
     </View>
   ));
+  const others = nx ? vm!.programs.filter(p => p.name !== nx.name).length : 0;
   const when = nx?.rest ? `Repos aujourd’hui · prochaine séance ${nx.rest === 1 ? 'demain' : `dans ${nx.rest} jours`}` : 'Prochaine séance';
   return (
     <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0 }]}>
@@ -149,9 +150,17 @@ function Choose({ t }: { t: Tokens }) {
             <Text style={[s.progSub, { color: t.onHero }]}>{nx.ex} exercice{nx.ex > 1 ? 's' : ''}{nx.min ? ` · ~${nx.min} min` : ''}{P.week ? ` · semaine ${P.week}` : ''} · <Text style={s.progLink}>voir ›</Text></Text>
           </Pressable>
           {P.deload && <Text style={[s.progSub, { color: t.onHero }]}>🔋 Semaine de décharge : environ moitié moins de séries</Text>}
-          <Pressable onPress={() => { startSeance(nx.name); }} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${nx.name}`}>
-            <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Commencer</Text>
-          </Pressable>
+          {/* onglet Séance (choix de Vuthy, 17/12) : à côté de « Commencer », le calendrier note une séance passée */}
+          <View style={s.startRow}>
+            <Pressable onPress={() => { startSeance(nx.name); }} style={[s.progBtn, { flex: 1, backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${nx.name}`}>
+              <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Commencer</Text>
+            </Pressable>
+            {!!C.past && (
+              <Pressable onPress={() => { Haptics.selectionAsync(); if (navOnce()) router.push('/jour-seance'); }} style={[s.progBtn, s.pastBtn]} accessibilityRole="button" accessibilityLabel="Noter une séance passée" hitSlop={4}>
+                <SymbolView name="calendar" tintColor={t.onHero} size={20} fallback={<Text style={{ color: t.onHero, fontSize: 18 }}>📅</Text>} />
+              </Pressable>
+            )}
+          </View>
         </View>
       )}
       {/* décharge en cours ou conseillée (17/12, carte du web) ; jamais pendant une séance */}
@@ -168,21 +177,35 @@ function Choose({ t }: { t: Tokens }) {
       )}
       {P && nx ? (
         <>
-          <Pressable onPress={() => setAll(v => !v)} style={s.more} accessibilityRole="button" accessibilityState={{ expanded: all }}>
-            <Text style={[s.moreTxt, { color: t.accent }]}>Changer de séance {all ? '▴' : '▾'}</Text>
+          {/* « Changer de séance » : une vraie ligne bien visible (choix de Vuthy, 17/12) */}
+          <Pressable onPress={() => { Haptics.selectionAsync(); setAll(v => !v); }} style={[s.line, { backgroundColor: t.card }]} accessibilityRole="button" accessibilityState={{ expanded: all }}
+            accessibilityLabel={`Changer de séance, ${others} autre${others > 1 ? 's' : ''}`}>
+            <Text style={[s.lineT, { color: t.text }]}>⇄  Changer de séance</Text>
+            <Text style={[s.lineS, { color: t.muted }]}>{others > 0 ? `${others} autre${others > 1 ? 's' : ''} ` : ''}{all ? '▴' : '›'}</Text>
           </Pressable>
-          {all && cards}
+          {/* seulement les autres : la prochaine séance est déjà dans la grande carte au-dessus */}
+          {all && cards.filter((_, i) => vm!.programs[i].name !== nx.name)}
         </>
       ) : cards}
-      {!!C.gen && (
-        <Pressable onPress={() => { if (navOnce()) openSeanceWeb('gen'); }} style={[s.past, s.gen]} accessibilityRole="button">
-          <Text style={[s.pastTxt, { color: t.muted }]}>✨ Créer un programme fait pour moi</Text>
+      {/* séance passée sans programme : pas de carte « prochaine séance », donc une ligne */}
+      {!(P && nx) && !!C.past && (
+        <Pressable onPress={() => { if (navOnce()) router.push('/jour-seance'); }} style={[s.line, { backgroundColor: t.card }]} accessibilityRole="button">
+          <Text style={[s.lineT, { color: t.text }]}>Noter une séance passée</Text>
+          <Text style={[s.lineS, { color: t.muted }]}>›</Text>
         </Pressable>
       )}
-      {/* séance oubliée (17/12, comme Progrès › Séances du web) : lien discret, sous le reste */}
-      {!!vm!.caps?.past && (
-        <Pressable onPress={() => { if (navOnce()) router.push('/jour-seance'); }} style={s.past} accessibilityRole="button">
-          <Text style={[s.pastTxt, { color: t.muted }]}>+ Noter une séance passée</Text>
+      {/* « Programme fait pour moi » : ligne rose + une phrase qui précise (choix de Vuthy, 17/12) ; le badge ne bloque rien, tout reste gratuit */}
+      {!!C.gen && (
+        <Pressable onPress={() => { Haptics.selectionAsync(); if (navOnce()) openSeanceWeb('gen'); }} style={[s.line, { backgroundColor: t.roles.pastel }]} accessibilityRole="button"
+          accessibilityLabel="Programme fait pour moi. Ton matériel, tes jours, ton niveau">
+          <View style={{ flex: 1, gap: 2 }}>
+            <View style={s.genHead}>
+              <Text style={[s.lineT, { color: t.roles.hero }]}>✨ Programme fait pour moi</Text>
+              <View style={[s.badge, { backgroundColor: t.roles.deep }]}><Text style={s.badgeT}>PLUS</Text></View>
+            </View>
+            <Text style={[s.lineS, { color: t.roles.hero, opacity: 0.75 }]}>Ton matériel, tes jours, ton niveau</Text>
+          </View>
+          <Text style={[s.lineT, { color: t.roles.hero }]}>›</Text>
         </Pressable>
       )}
     </ScrollView>
@@ -613,6 +636,12 @@ const s = StyleSheet.create({
   chipTxt: { fontSize: font.md, fontWeight: '700' },
   sup: { fontSize: font.xs, fontWeight: '700', letterSpacing: 0.8, opacity: 0.85 },
   more: { alignSelf: 'center', paddingVertical: space[2] },
+  startRow: { flexDirection: 'row', gap: space[2], alignItems: 'stretch' },
+  pastBtn: { width: 56, backgroundColor: '#ffffff22', justifyContent: 'center' },
+  line: { minHeight: 48, borderRadius: radius.md, paddingHorizontal: space[4], paddingVertical: space[3], flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[2] },
+  lineT: { fontSize: font.md, fontWeight: '700' }, lineS: { fontSize: font.sm, fontWeight: '600' },
+  genHead: { flexDirection: 'row', alignItems: 'center', gap: space[2], flexWrap: 'wrap' },
+  badge: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 }, badgeT: { color: '#FFFFFF', fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
   moreTxt: { fontSize: font.md, fontWeight: '700' },
   gen: { marginBottom: -space[3] },
   past: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: space[3] }, pastTxt: { fontSize: font.sm, fontWeight: '600' },

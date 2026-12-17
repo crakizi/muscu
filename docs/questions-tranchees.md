@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 17/12/2026 : **218 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 17/12/2026 : **219 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -104,7 +104,7 @@ _Relevé du 17/12/2026 : **218 décisions** de Vuthy. Fichier public : aucune do
 - 22/11 — L'ancien écran Cuisine (`viewKitchen`) peut être supprimé
 - 30/11 — La Cuisine est dans l'onglet Nutrition, avec le choix « Journal / Cuisine » en haut (remplace l'onglet Cuisine du 27/11)
 
-## Muscu (125)
+## Muscu (126)
 
 - 22/11 — La fiche exercice allégée et la série notée en 1 tap sont validées
 - 28/11 — Fiche exercice : un mannequin animé dont les muscles qui travaillent clignotent
@@ -230,6 +230,7 @@ _Relevé du 17/12/2026 : **218 décisions** de Vuthy. Fichier public : aucune do
 - 17/12 — « La séance de l'app iPhone au niveau du web » : tout porter, dans cet ordre : chrono, échauffement en une case, date et séance passée, autres types de mesure, générateur et Ma salle, fin de séance par cases, le reste ; musique, salle 3D, corps 3D et écran verrouillé plus tard (ancienne Q15)
 - 17/12 — Séance iPhone : remettre le chrono des exercices en durée (ancienne Q31 : oui)
 - 17/12 — Séance iPhone : un seul chrono, dans la barre du bas. Le chrono d'une série en durée prend la place du repos (jamais les deux) ; « Fini » note la série et la barre passe au repos (choix B, « B, un seul en bas » ; remplace la bande sous l'exercice de la nuit du 17/12)
+- 17/12 — Onglet Séance de l'iPhone, avant de commencer : « Changer de séance » en vraie ligne bien visible (« 3 autres », la liste n'affiche que les autres) ; un bouton calendrier à côté de « Commencer » pour noter une séance passée ; « Programme fait pour moi » en ligne rose avec badge PLUS et la phrase « Ton matériel, tes jours, ton niveau ». Les deux petits liens gris sont retirés (règle Q41, V155 et V159). Refusé : une grosse carte pour le programme sur mesure (« beaucoup trop gros »)
 - 17/12 — Le questionnaire du début se fait à la fin : il dépend de la séance, des programmes et de la nutrition
 
 ## Programmes (8)
