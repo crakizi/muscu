@@ -47,7 +47,7 @@ Chaque domaine a sa fiche dans `docs/domaines/<domaine>.md` et son sous-agent da
 Fichiers partagés (`ui.js`, `core.js`, `actions.js`, `data.js`, `build.py`, `style.css`) : seulement de **petits points d'accroche**, protégés par `typeof f === "function"`. CSS d'un domaine ajouté **à la fin** de `style.css`, dans une section à son nom. Contrats entre domaines : voir `docs/architecture.md` (ne jamais les renommer).
 
 ## Branches, sessions et worktrees
-- `main` = ce qui est en ligne. **Personne ne pousse sur `main`** sauf la Coordination, après accord de Vuthy.
+- `main` = ce qui est en ligne. **Personne ne pousse sur `main`** sauf la Coordination, après accord de Vuthy. **Verrou (17/12)** : sur le Mac de Vuthy, tout `git push` qui peut toucher `main` ouvre une demande qu'il doit autoriser lui-même. Son clic ne remplace pas le « publie » ; ne jamais contourner le verrou ; écrire la commande `git push origin main` en clair, seule.
 - Une branche par domaine (`sec/<domaine>`), toujours mise à jour depuis `main` avant de commencer (`git fetch && git merge origin/main`).
 - Pour travailler sur plusieurs domaines en même temps sur le Mac : un **worktree** par domaine (`git worktree add ../muscu-<domaine> sec/<domaine>`), une session Claude Code par worktree. Sinon, la session Coordination délègue aux **sous-agents** (`.claude/agents/`), chacun dans son worktree.
 - Ne jamais supprimer une branche ni réécrire l'historique (pas de `push --force`, pas de `reset --hard` sur une branche poussée).

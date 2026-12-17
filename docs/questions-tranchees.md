@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 17/12/2026 : **213 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 17/12/2026 : **214 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -27,7 +27,7 @@ _Relevé du 17/12/2026 : **213 décisions** de Vuthy. Fichier public : aucune do
 - 02/12 — Le questionnaire du début vient avant la création du compte
 - 04/12 — L'app est pour tout le monde, personnalisée pour chacun ; Vuthy est le premier testeur (remplace « d'abord pour Vuthy seul » du 21/11)
 
-## Organisation (11)
+## Organisation (12)
 
 - (date inconnue) — Refusé : une conversation par section coordonnée à la main (trop de copier-coller)
 - (date inconnue) — Refusé : des tâches planifiées par section (bloquées sans accord, « galère »)
@@ -40,6 +40,7 @@ _Relevé du 17/12/2026 : **213 décisions** de Vuthy. Fichier public : aucune do
 - 12/12 — Refusé : confier à Gemini la recherche sur le web et l'écriture de code
 - 12/12 — Gemini sert aussi à chercher des pistes en image
 - 17/12 — Un agent « memoire » et une revue chaque dimanche, programmée, et après chaque « publie » (exception au refus des tâches planifiées par section)
+- 17/12 — Verrou sur `main` : Vuthy clique « Autoriser » avant chaque envoi (« Oui, installe », ancienne Q38) ; refusé : tout bloquer, ou pas de verrou
 
 ## Design (19)
 
