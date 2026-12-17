@@ -347,7 +347,7 @@ _Cahier § 18 (idée et accord de Vuthy, 11/12) et § 8.3 (sa décision : une se
 - **Pour plus tard** (§ 18.6) : les charges disponibles par matériel, le partage d'un matériel entre amis.
 
 ## 29. Parité séance web / iPhone (17/12/2026, branche `claude/seance-iphone-parite`)
-_Décision de Vuthy du 17/12 : la séance de l'app iPhone au niveau du web. On porte ce qui existe, rien de nouveau, rien de retiré. Pas publié._
+_Décision de Vuthy du 17/12 : la séance de l'app iPhone au niveau du web. On porte ce qui existe, rien de nouveau, rien de retiré. Publié le 17/12 (version `1797510026`, publication `4c55e00`)._
 
 ### 29.1 Inventaire (lu dans le code)
 **77 lignes** : déjà fait avant 43 · **fait par les lots 1 à 7 : 20** · propre à l'iPhone 2 · déjà décidé, pas à porter 2 · plus tard 10. Difficulté : 1 facile, 2 moyen, 3 gros. État **après** les lots (« 4 ✓ » = fait au lot 4). « partiel (page web) » : la fonction s'ouvre dans l'app iPhone, mais en page web et pas depuis l'onglet Séance.
