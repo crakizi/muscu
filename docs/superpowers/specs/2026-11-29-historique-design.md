@@ -1,6 +1,6 @@
 # Historique (point 4) — conception courte (29/11/2026)
 
-Demande de Vuthy du 29/11 (maquette `.private/analyses/analyses-2026-11-28/planches/maquette-historique.png` : option B en haut, option 3 en bas). Domaine Muscu + Progrès, branche `sec/mobile`.
+Demande de Vuthy du 29/11 (maquette `.private/analyses/concurrents/analyses-2026-11-28/planches/maquette-historique.png` : option B en haut, option 3 en bas). Domaine Muscu + Progrès, branche `sec/mobile`.
 
 ## Décidé avec Vuthy (29/11)
 1. **Pendant la séance (option B)** : la fiche de l'exercice a 2 onglets en haut, « Exercice » (l'existant) et « Historique » : carte Record (meilleure série + 1RM estimé + date), graphique du 1RM estimé sur tout l'historique (même calcul que Progrès), toutes les séances de cet exercice de la plus récente à la plus ancienne (date, séries, ▲ ＝ ▼ vs la fois d'avant, même calcul que la séance fantôme). Les variantes ont leur propre historique. App iPhone (natif) + web.

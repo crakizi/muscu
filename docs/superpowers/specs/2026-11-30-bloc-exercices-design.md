@@ -1,6 +1,6 @@
 # Bloc « Exercices » : catalogue, recherche, exercice perso, modifier la séance, question de fin
 
-_Décidé avec Vuthy le 29/11/2026 (maquettes `maquette-recherche.png`, `maquette-exo-perso.png`, `maquette-modifier-seance.png` dans `.private/analyses/analyses-2026-11-28/planches/`, idées dans `.private/projet/mes-idees.md` section 9). Design écrit le 30/11/2026. Branche `sec/mobile`, app iPhone + web._
+_Décidé avec Vuthy le 29/11/2026 (maquettes `maquette-recherche.png`, `maquette-exo-perso.png`, `maquette-modifier-seance.png` dans `.private/analyses/concurrents/analyses-2026-11-28/planches/`, idées dans `.private/projet/mes-idees.md` section 9). Design écrit le 30/11/2026. Branche `sec/mobile`, app iPhone + web._
 
 ## Pourquoi
 

@@ -8,7 +8,7 @@
 
 **Tech Stack:** JS (app web), Expo SDK 58 + `@expo/ui/swift-ui`, node:test, Playwright (Chrome).
 
-**Spec:** `docs/superpowers/specs/2026-11-30-bloc-exercices-design.md` (objectif 4 et « Modifier la séance »), maquette B `.private/analyses/analyses-2026-11-28/planches/maquette-modifier-seance.png`, idée de Vuthy `.private/projet/mes-idees.md` (29/11).
+**Spec:** `docs/superpowers/specs/2026-11-30-bloc-exercices-design.md` (objectif 4 et « Modifier la séance »), maquette B `.private/analyses/concurrents/analyses-2026-11-28/planches/maquette-modifier-seance.png`, idée de Vuthy `.private/projet/mes-idees.md` (29/11).
 
 ## Global Constraints
 

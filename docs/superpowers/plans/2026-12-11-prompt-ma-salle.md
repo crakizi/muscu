@@ -20,7 +20,7 @@ En court :
    - `2026-12-11-corriger-sa-salle-dans-remplacer.jpg` : la ligne « Pas cette machine ici ? » dans Remplacer ;
    - `2026-12-11-machines-3d-vignettes.jpg` : nos machines 3D rendues en petites images.
 
-   Lis aussi `.private/projet/mes-idees.md` (entrées du 10/12 à 15 h 38 jusqu'au 11/12) et `.private/analyses/2026-12-10-ma-salle-avis-et-conseil.md`.
+   Lis aussi `.private/projet/mes-idees.md` (entrées du 10/12 à 15 h 38 jusqu'au 11/12) et `.private/analyses/concurrents/2026-12-10-ma-salle-avis-et-conseil.md`.
 3. Pars de ta branche actuelle (`claude/muscu-7e5b82`). Ne touche pas à ce qui est déjà prêt à fusionner, sauf si le cahier le demande. Garde « Tout afficher » dans Remplacer. Ne change pas le menu ⋯ de l'exercice ni la feuille « Ne plus te proposer ».
 4. Fais les lots dans l'ordre du § 13 du cahier, avec un rapport à la fin de chaque lot :
    1. **Lot A** : les données (la liste, les trois lieux, les besoins de chaque exercice, la règle « faisable » avec l'exercice déjà fait) et le branchement de Remplacer, du générateur et des alternatives de la fiche. Aucun nouvel écran. Dans ton rapport : pour chaque ligne de la liste, combien d'exercices en ont besoin, et les exercices dont tu n'as pas pu deviner le besoin ;

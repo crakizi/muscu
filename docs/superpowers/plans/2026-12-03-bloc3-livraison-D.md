@@ -3,10 +3,10 @@
 > Exécution native dans la session de coordination (Vuthy : « Oui, livraison D », 03/12/2026).
 
 **But :** l'écran « Détail › » de la carte « Cette semaine » (Progrès › Exercices) devient l'écran 5 de la maquette corrigée
-(`.private/analyses/analyses-2026-11-28/planches/maquette-progres-finale-v2.png`) : « ‹ Cette semaine », le résumé de la semaine,
+(`.private/analyses/concurrents/analyses-2026-11-28/planches/maquette-progres-finale-v2.png`) : « ‹ Cette semaine », le résumé de la semaine,
 le corps en couleur, puis les **séries par muscle** avec la zone **10 à 20** en pointillés.
 
-**Spec :** `.private/projet/message-bloc3-progres.md` (livraison D : « C'est l'écran Volume par muscle existant : réutilise-le »)
+**Spec :** `.private/archive/message-bloc3-progres.md` (livraison D : « C'est l'écran Volume par muscle existant : réutilise-le »)
 + réponse de Vuthy du 03/12 : **comme la maquette** — grands groupes (Dos, Épaules…), seulement ceux travaillés, du plus au moins
 travaillé, le détail en petit gris dessous, les muscles à 0 sur une seule ligne grise en bas. Rien n'est perdu.
 

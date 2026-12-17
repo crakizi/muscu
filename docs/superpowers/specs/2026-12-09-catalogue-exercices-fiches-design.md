@@ -36,7 +36,7 @@
 | Étapes propres | 395 fiches ont leurs propres étapes (`s0b`, `s0c`), 86 couples famille + matériel (`s0_etapes_materiel.py`) |
 | Comparaison | 11 listes complètes : Strong, Hevy, Liftoff, Caliber (A→M), Lyfta, ChestPower, Jefit, Liftosaur, StrengthLog, Fitbod, Boostcamp |
 | Popularité réelle | Fitbod (séries enregistrées par ses utilisateurs), Jefit (popularité), Boostcamp (apparitions dans 133 programmes) |
-| Fichiers privés (Mac, jamais dans le dépôt) | `.private/analyses/catalogue-sources/` : listes des applis, `catalogue_prive.json` (présence par appli), `catalogue-fiches.csv` (= la Sheet), `outils/` (calcul de la présence, des manques, du CSV) |
+| Fichiers privés (Mac, jamais dans le dépôt) | `.private/analyses/concurrents/catalogue-sources/` : listes des applis, `catalogue_prive.json` (présence par appli), `catalogue-fiches.csv` (= la Sheet), `outils/` (calcul de la présence, des manques, du CSV) |
 | Pas encore relevé | Alpha Progression, MacroFactor Workouts, Gravl, Setgraph, HeavySet, MyoAdapt, Liftin', Caliber N→Z (listes seulement dans les applis : à faire quand l'iPhone est connecté) |
 | Tests | `test_exlib` 19 702, `exlib-inject` 7/7, `testcatalogue` 34/34, `testexsearch` 27/27, `testscenarios` 79/80 (échec « Copier hier » déjà sur `main`) |
 
@@ -155,7 +155,7 @@ Règles d'écriture :
 ## 9. La Sheet (tableau de bord du catalogue)
 - **Colonnes actuelles** (16) : Exercice, Catégorie, Groupe, Matériel, Niveau, Applis qui l'ont (sur N), Lieux, Muscles principaux, Muscles secondaires, Mesure, Famille, Nom anglais, Dans l'app, Étapes, À éviter, Image.
 - **À ajouter** : Popularité (rang et niveau), Description, Astuces, Synonymes, Variantes / Alternatives, Brief image, Image vérifiée.
-- **Source de vérité** : les fichiers du dépôt (`dev/tools/catalogue/`). La Sheet est **régénérée** à partir d'eux, avec `.private/analyses/catalogue-sources/outils/sheet_csv.py`, puis importée par la Coordination. Les remarques de Vuthy dans la Sheet sont reportées dans le code.
+- **Source de vérité** : les fichiers du dépôt (`dev/tools/catalogue/`). La Sheet est **régénérée** à partir d'eux, avec `.private/analyses/concurrents/catalogue-sources/outils/sheet_csv.py`, puis importée par la Coordination. Les remarques de Vuthy dans la Sheet sont reportées dans le code.
 
 ## 10. Dans l'app
 - Toutes les fiches sont dans la bibliothèque d'exercices, avec leur fiche complète, en hors ligne.

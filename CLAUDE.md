@@ -7,7 +7,7 @@ PWA en ligne sur https://crakizi.github.io/muscu (dépôt **public** `crakizi/mu
 2. `docs/journal.md` — dernières modifications importantes (les 3 premières entrées suffisent).
 3. `docs/regles.md` — règles de travail, domaines, branches, conflits, livraison, publication.
 4. Les 3 fichiers de mémoire. **À chaque démarrage de session, sans exception** : `docs/questions-ouvertes.md` (ce qui attend Vuthy ; au moins les parties 1 et 2) et `docs/erreurs-a-ne-plus-faire.md` (en entier). Puis `docs/questions-tranchees.md`, le bloc de son domaine (ne jamais reposer une question réglée).
-5. La skill `comparer-aux-concurrents` (`.claude/skills/`) : à lancer **avant toute nouvelle fonction ou modification d'une fonction**, avant les maquettes et le code. Ses résultats vont dans `.private/analyses/comparaisons/`, jamais dans le dépôt public.
+5. La skill `comparer-aux-concurrents` (`.claude/skills/`) : à lancer **avant toute nouvelle fonction ou modification d'une fonction**, avant les maquettes et le code. Ses résultats vont dans `.private/analyses/concurrents/comparaisons/`, jamais dans le dépôt public.
 6. Selon la tâche : `docs/architecture.md`, `docs/design-system.md`, `docs/domaines/<domaine>.md`, `docs/vision-produit.md`, `docs/feuille-de-route.md`, `docs/decisions.md`.
 7. Contexte privé (sur le Mac de Vuthy seulement, jamais commité) : `CLAUDE.local.md` et `.private/` — profil de Vuthy, cahier des charges complet, analyses des concurrents, historique des anciennes conversations.
 
@@ -31,6 +31,16 @@ Claude reste le cerveau et le seul responsable ; Gemini 4 Neon (CLI officiel `ag
 - **Domaines** = un sous-agent ou une session par domaine, sur sa branche `sec/<domaine>` (worktree conseillé pour travailler en parallèle), qui livre avec la skill `livrer`.
 - **Revue de la mémoire** : la Coordination lance la skill `revue-memoire` (agent `memoire`) **chaque dimanche** et **après chaque « publie »** de Vuthy. L'agent propose ; rien n'est supprimé, et ce qui touche une décision attend l'accord de Vuthy. Rapports dans `.private/revues-memoire/`.
 - Toute modification importante est tracée dans `docs/journal.md` et `docs/ETAT.md` pour que les autres sessions la voient.
+
+## Où sont les choses (rangé le 17/12/2026)
+- **Ce dépôt** : `dev/src` (code de l'app web), `mobile/` (app iPhone), `docs/` (documents publics), `.claude/` (agents et skills).
+- **`.private/`** (sur le Mac seulement, dans `~/Applications/Muscu-projet/`, absent des autres dossiers de travail) :
+  - `projet/` : les idées de Vuthy (`mes-idees.md`) et les cahiers en cours ;
+  - `analyses/` : `concurrents/`, `nutrition/`, `exercices/`, `marche-et-outils/` ; son `LISEZMOI.md` dit quoi est où ;
+  - `contexte/` (anciennes conversations), `propositions/` (maquettes et planches), `captures/`, `references/`, `rapports/`, `revues-memoire/`, `outils/` (scripts) ;
+  - `archive/` : ce qui est vieux ou remplacé. À lire seulement pour l'historique, jamais comme source à jour.
+- **Autres dossiers de `~/Applications`** : copies de travail git, outils et sauvegardes ; liste dans `docs/ETAT.md`, « Où sont les choses ».
+- **Ranger** : ne rien supprimer ; le vieux va dans `archive/` ; après un déplacement, corriger tous les chemins et vérifier par une recherche.
 
 ## Commandes utiles
 - Compiler : `cd dev && python3 build.py --local` (copier/lier `../vendor`, `../icons` dans `dev/` si absents).

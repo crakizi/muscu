@@ -3,9 +3,9 @@
 > Exécution native dans la session de coordination (Vuthy : « Oui, livraison C », 03/12/2026).
 
 **But :** réorganiser l'onglet « Historique » de la fiche exercice (web et app iPhone) comme l'écran 2 de la maquette corrigée
-(`.private/analyses/analyses-2026-11-28/planches/maquette-progres-finale-v2.png`).
+(`.private/analyses/concurrents/analyses-2026-11-28/planches/maquette-progres-finale-v2.png`).
 
-**Spec :** `.private/projet/message-bloc3-progres.md` (livraison C) + maquette v2 écran 2 + réponses de Vuthy du 03/12 :
+**Spec :** `.private/archive/message-bloc3-progres.md` (livraison C) + maquette v2 écran 2 + réponses de Vuthy du 03/12 :
 1. la carte « Record » est **remplacée** par « Records personnels » ;
 2. « 6 reps » = la charge la plus lourde soulevée pour **6 reps ou plus** (100×6 puis 105×8 → 105 kg).
 

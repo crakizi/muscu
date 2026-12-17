@@ -5,7 +5,7 @@ Tu travailles sur le catalogue d'exercices de mon app (domaine Muscu).
 
 Ce que je veux, dans l'ordre :
 1. Popularité :
-   - calcule le score de chaque fiche (§ 3), avec les listes des applis dans `.private/analyses/catalogue-sources/` ;
+   - calcule le score de chaque fiche (§ 3), avec les listes des applis dans `.private/analyses/concurrents/catalogue-sources/` ;
    - l'outil privé est dans `outils/presence_build.py` (le CSV de la Sheet : `outils/sheet_csv.py`).
 2. Catégories (§ 4) :
    - propose-moi la liste finale, une question à la fois, en français simple ;

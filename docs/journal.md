@@ -2,6 +2,14 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 17/12/2026 (3) — Organisation : rangement du Mac, sans rien supprimer (demande de Vuthy), rien de changé dans l'app
+- **Accord** : « tout ranger sans rien supprimer » (17/12). Branche `coord/rangement-mac`.
+- **Déplacé** : 1 049 fichiers privés (38 éléments). `.private/analyses/` est rangé en `concurrents/`, `nutrition/`, `exercices/`, `marche-et-outils/` ; nouveau `.private/archive/` pour la copie du 12/12 du centre de contrôle et 4 vieux fichiers de projet.
+- **Contrôle** : empreinte de chaque fichier avant et après, aucun perdu ; les 10 761 images liées s'ouvrent toujours ; scripts privés adaptés et relancés.
+- **Documents** : chemins corrigés partout ; « Où sont les choses » ajouté à `CLAUDE.md` et `ETAT.md`.
+- **Pas touché** : `~/Applications` (presque tout est relié à git, Xcode ou un outil ; proposition faite à Vuthy) et `_a_supprimer`.
+- **Autres sessions** : fusionner `origin/main` avant la prochaine tâche, sinon les anciens chemins restent dans votre copie.
+
 ## 17/12/2026 (2) — Organisation : l'agent « memoire » et la skill « revue-memoire » (demande de Vuthy), première revue, rien de changé dans l'app — **publiée le 17/12** (« Publie » de Vuthy)
 - **Demande** : Vuthy, 17/12, sur la branche `coord/agent-memoire`. Juste avant, il a dit « Publie » pour l'entrée d'en dessous (`main` = `2035679`).
 - **Nouveau** : `.claude/agents/memoire.md` (cherche contradictions, doublons, fichiers perdus, fausses règles, oublis de livraison ; propose, ne décide pas, ne supprime rien) et `.claude/skills/revue-memoire/` (rapport court, privé). Revue complète chaque dimanche (tâche programmée sur le Mac), revue courte après chaque « publie » (`publier`, étape 10).
@@ -737,7 +745,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - `docs/ETAT.md` : tableau des 7 fonctions de l'app web absentes de l'écran Séance de l'app iPhone (animation, corps 3D, fiche exercice, séance fantôme, disques, calories par série, refus 🚫) + autres écarts. Rien n'est codé à ce stade : l'animation attend les réponses de Vuthy.
 
 ## 28/11/2026 — Saisir une série en un geste (branche `sec/mobile`, non publié)
-- Source : analyse concurrentielle du 28/11 (`.private/analyses/analyses-2026-11-28/`, point 1, ligne « Saisie rapide d'une série » du comparatif ; fiches Hevy, Strong, Liftin'). Idées reprises : colonne « Précédent » par série (Hevy, Strong, solidité forte), validation en 1 tap (Liftin'), réglage « Précédent = même routine » (aide Hevy). Ce qu'on améliore : la note d'exercice qui revient (manque chez Hevy et Strong) et la correction d'une série par un simple tap.
+- Source : analyse concurrentielle du 28/11 (`.private/analyses/concurrents/analyses-2026-11-28/`, point 1, ligne « Saisie rapide d'une série » du comparatif ; fiches Hevy, Strong, Liftin'). Idées reprises : colonne « Précédent » par série (Hevy, Strong, solidité forte), validation en 1 tap (Liftin'), réglage « Précédent = même routine » (aide Hevy). Ce qu'on améliore : la note d'exercice qui revient (manque chez Hevy et Strong) et la correction d'une série par un simple tap.
 - **Repère série par série** : au-dessus du bouton Valider, « Série 2 · la dernière fois 80 × 8 » (même série de la séance précédente). Pré-remplissage : la série d'avant de la séance, sinon le conseil de charge, sinon la même série la dernière fois ; plus de 0 kg quand une valeur existe. Après une série sans conseil de charge, l'app iPhone pré-remplit la série suivante avec la même série de la dernière fois.
 - **Corriger une série** : tap sur une série validée → elle se surligne (`t.soft`), les champs kg/reps la reprennent, boutons « ✓ Enregistrer » / « Supprimer » (texte rouge + mot) / « Annuler ». L'appui long pour supprimer est **retiré** (pas découvrable). Web : même chose (la croix ✕ sur chaque série est **retirée**).
 - **Note d'exercice** : dans « Options » (app iPhone) ou la fiche « ⋯ » (web), champ « Note » ; la dernière note s'affiche sous le nom à la séance suivante (icône + texte discret). Données : champ `note` sur l'exercice de la séance (`w-…`), rien d'autre ne change.

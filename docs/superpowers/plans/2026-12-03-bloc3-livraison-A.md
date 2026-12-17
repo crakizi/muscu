@@ -16,7 +16,7 @@
 
 **Tech :** JS sans framework (fichiers concaténés), Chart.js (courbe existante), SVG (mini-courbes), tests Playwright Python.
 
-**Spec :** `.private/projet/message-bloc3-progres.md` (privé, sur le Mac de Vuthy), maquette `.private/analyses/analyses-2026-11-28/planches/maquette-progres-finale.png` écran 1. Carte du code : `docs/superpowers/plans/` (cette page) + lecture du 03/12.
+**Spec :** `.private/archive/message-bloc3-progres.md` (privé, sur le Mac de Vuthy), maquette `.private/analyses/concurrents/analyses-2026-11-28/planches/maquette-progres-finale.png` écran 1. Carte du code : `docs/superpowers/plans/` (cette page) + lecture du 03/12.
 
 ## Décisions de Vuthy (03/12, questions posées avant le plan)
 - **Semaine** : de lundi à aujourd'hui (comme la tuile « Semaine » de l'Accueil). Le « ↑ % » compare avec **les mêmes jours de la semaine d'avant** (lundi → même jour).

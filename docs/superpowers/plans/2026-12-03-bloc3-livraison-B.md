@@ -12,7 +12,7 @@
 - `dev/src/core.js` : `workoutRecords()` compte les lignes de `recordLog`. Le badge « N records » d'une séance et la tuile Records de l'Accueil donnent ainsi le même nombre que l'écran Records.
 - Sur l'iPhone, Progrès est la page web dans la WebView : il n'y a rien de natif à faire.
 
-**Spec :** `.private/projet/message-bloc3-progres.md` (livraison B), maquette `maquette-progres-finale.png`, écrans 3 et 4.
+**Spec :** `.private/archive/message-bloc3-progres.md` (livraison B), maquette `maquette-progres-finale.png`, écrans 3 et 4.
 
 ## Décisions de Vuthy (03/12)
 - **Plusieurs records le même jour sur le même exercice** : une ligne par record (1RM, CHARGE, REPS). Si la même série bat plusieurs records, elle n'a qu'une seule ligne.

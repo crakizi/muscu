@@ -8,7 +8,7 @@
 
 **Tech Stack:** JS (app web), Expo SDK 58, node:test, Playwright.
 
-**Spec:** `docs/superpowers/specs/2026-11-30-bloc-exercices-design.md` (objectif 5, « Question de fin », « Livraison 5 : décidé ») ; maquette `.private/analyses/analyses-2026-11-28/planches/maquette-question-fin.png` (option B).
+**Spec:** `docs/superpowers/specs/2026-11-30-bloc-exercices-design.md` (objectif 5, « Question de fin », « Livraison 5 : décidé ») ; maquette `.private/analyses/concurrents/analyses-2026-11-28/planches/maquette-question-fin.png` (option B).
 
 ## Global Constraints
 
