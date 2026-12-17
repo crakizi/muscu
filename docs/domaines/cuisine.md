@@ -64,3 +64,30 @@ Source : conversation claude.ai « Cuisine » (2bde4a18-2ca0-4dc2-bad0-2a16cc03d
 - `normN` est défini dans `fridge.js` (pas de bug).
 - `Store.set` déclenche un rendu sauf si un champ est en cours d'édition (`isEditing`) : penser au `blur()` sur les cases à cocher.
 - Tests : `dev/testcuisine.py`, `dev/testscenarios.py` ; build `python3 build.py --local`.
+
+## 13. De A à Z : où on en est, et la suite (17/12/2026)
+Relecture complète du code Cuisine, sans rien changer. **Sur iPhone, toute la Cuisine est la page web affichée dans l'app** : aucun écran natif.
+
+**État (web)**
+| Fonction | État |
+|---|---|
+| Frigo | fait : 3D, dates, « À finir vite », baisse quand on mange ; trop chargé (Q7) |
+| « Avec ce que j'ai » | fait : ingrédients présents et manquants, coût, reste du jour |
+| Mes recettes | fait : poids cru et cuit, portions ; pas d'étapes |
+| Recettes toutes faites, import par lien, cuisine pas à pas | absent (étapes en texte seulement pour les idées IA et le plan) |
+| Recettes par pays | une seule catégorie d'idées IA |
+| Plan de repas | fait par IA sur 3, 5 ou 7 jours ; ne suit pas les jours d'entraînement ; pas de repas à remplacer, pas de recalcul |
+| Courses, budget, batch | fait ; prix à taper à la main |
+| Photos de plats par IA | fait ; première vraie photo à vérifier (A2) |
+
+**Défauts à corriger sans décision**
+- Le plan utilise `targets()` au lieu de `dayTargets()` : il ignore le type de jour, contrairement à la fiche validée.
+- « Mangé » dans le plan note toujours sur aujourd'hui, pas sur le jour affiché (le batch est correct).
+- Plan et batch : fibres, sucres et sel notés 0 au lieu de « inconnu ».
+- Ancien écran `viewKitchen` : à supprimer (accord du 22/11).
+
+**Écart à connaître** : « plan recalculé quand on ne le suit pas » est noté comme fait dans les idées, mais il n'est pas dans le code. Questions déjà ouvertes : Q4, Q6, Q7.
+
+**Ordre conseillé** : 1. défauts, Q6 et Q7 ; 2. étapes dans les recettes et texte collé ; 3. petite sélection de recettes écrites par nous, valeurs recalculées (après la base d'aliments) ; 4. plan ajustable ; 5. plus tard : prix moyens déjà remplis, liste de courses à deux.
+
+**À décider avec Vuthy** (conseil entre parenthèses) : recettes toutes faites (40 à 60, écrites par nous) ; import (lien de site ou texte collé d'abord) ; cuisine pas à pas (une étape en grand, minuteur, écran allumé) ; plan non suivi (l'app propose d'ajuster, jamais toute seule).

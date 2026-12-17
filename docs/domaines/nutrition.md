@@ -111,3 +111,31 @@ Un seul endroit dans le code : `dev/src/activite.js` (`actSource`, `actBurn`, `a
 - **Semaine / Mois** : moyenne par jour des 7 / 30 derniers jours finis ; un jour sans pas notés compte 0 pour les pas (l'écran dit « pas notés 3 j sur 7 », `actAvg(n).withSteps`). **Pour une cible, ne pas prendre cette moyenne telle quelle** (filtrer sur les jours notés ou garder la formule).
 - « Ta dépense de la semaine » affiche `targets().tdee` (adaptative quand il y a assez de données, sinon repos × activité du profil).
 - Calories de départ (choix C de Vuthy, 05/12) : la cible garde « repos × activité du profil » ; après 7 jours avec des pas notés, Nutrition proposera de changer de niveau en un toucher, jamais tout seul. Elle lit `actSource(k).steps` / `hasSteps` et `actAvg(n).withSteps`.
+
+## 14. De A à Z : où on en est, et la suite (17/12/2026)
+Relecture complète du code Nutrition, web et iPhone, sans rien changer. Ce qui manque, dans l'ordre conseillé.
+
+**État**
+| Fonction | Web | iPhone |
+|---|---|---|
+| Journal du jour, anneaux | fait | écran natif ; manquent : changer le type de jour, la semaine, l'objectif du prochain repas |
+| Chercher un aliment, récents, portions | fait | natif |
+| Scanner | fait, avec photo de l'étiquette si le produit est inconnu | natif ; produit inconnu = seulement « Réessayer » ; à essayer sur un vrai iPhone (A1) |
+| Copier hier, favoris, ajout rapide, portion calculée | fait | page web affichée dans l'app |
+| Objectifs, ajustement du lundi, poids, bilan de la semaine | fait | page web |
+| IA photo et texte | fait, clé personnelle à coller | page web |
+| Vitamines et minéraux | en partie : remplis seulement par l'IA, repères d'homme adulte | page web |
+| Base d'aliments | 86 aliments de base, plus une base libre en ligne sans tri | la même |
+| Choix homme / femme, goûts, allergies, régime | absent | absent |
+| Eau, jeûne, widgets, rappels | absent | absent |
+| Santé, pas | pas tapés à la main | absent de la nouvelle app |
+
+**Défauts à corriger sans décision**
+- Scanner iPhone : produit inconnu sans issue ; reprendre la solution du web (photo de l'étiquette, saisie à la main).
+- Fibres : objectif de 30 g dans `targets()` et le Journal, 25 g dans « Mes besoins ».
+
+**Décidé, pas encore codé** : Santé / Health Connect (04/12), onglet Nutrition dans Progrès (01/12), notifications Nutrition (09/12), goûts et exclusions réglables par chacun, repères de vitamines personnalisés. Questions déjà ouvertes : Q4, Q5, Q37.
+
+**Ordre conseillé** : 1. défauts ; 2. profil pour tous (homme / femme, « je ne mange pas », allergies) ; 3. base d'aliments (une fiche par aliment, cru ou cuit, source visible, pays réglable) ; 4. le quotidien en natif sur iPhone (favoris, copier hier, ajout rapide, poids), puis Santé ; 5. IA sans clé à coller, avec accord avant l'envoi (Q39, point S2) ; 6. options : eau, widget.
+
+**À décider avec Vuthy** (conseil entre parenthèses) : pays de la base en premier (France + États-Unis) ; ce que demande le profil (l'essentiel seulement) ; quoi porter d'abord sur iPhone (le quotidien) ; quand retirer la clé d'IA (dès qu'une autre personne teste) ; eau et jeûne (eau facultative, pas de jeûne) ; poids visé et rythme doux (oui, facultatif).
