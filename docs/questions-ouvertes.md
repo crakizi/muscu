@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **163 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 17/12/2026 : **36 questions**, **12 choses à faire par Vuthy**, **163 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -47,6 +47,7 @@ _Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **1
 | Q37 | 17/12 | Coordination | Règle à confirmer : « les données personnelles dans le code, ce n'est pas grave pour l'instant » (01/12). A) garder · B) jusqu'à l'ouverture à d'autres personnes · C) les remplacer maintenant par un profil d'exemple (conseillé) | `ETAT.md` |
 | Q39 | 17/12 | Coordination | Les 6 points à trancher avant l'App Store (S1 à S6) : d'accord avec ce qui est proposé ? | `decisions.md` |
 | Q40 | 17/12 | Muscu | Remettre les boutons − / + directs sur kg et reps dans la séance iPhone ? A) oui, à côté du pavé · B) oui, à la place du pavé · C) non. Aujourd'hui : le pavé seul (− / + retirés de l'iPhone le 06/12, toujours sur le web) | `muscu.md` |
+| Q41 | 17/12 | Muscu | Onglet Séance de l'iPhone : 6 choses à toucher depuis la nuit du 17/12 (programme, lieu, Commencer, Changer de séance, Créer un programme, Noter une séance passée). A) ranger les deux liens gris dans « Changer de séance » (conseillé) · B) laisser comme ça | `muscu.md` § 29 |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 

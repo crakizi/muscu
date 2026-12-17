@@ -486,3 +486,37 @@ V150 à V166 dans `docs/questions-ouvertes.md`.
 ### 29.4 Reste
 - **Plus tard (10 lignes)** : Mes programmes et son éditeur, échauffement automatique d'une séance, détail et suppression d'une séance passée (pages web dans l'app), salle 3D, corps 3D complet, musique, écran verrouillé ; sur le web, les types de série et le minuteur à la main.
 - **Vu en passant, pas changé** : « Les marquer faites » note, pour une ligne grise jamais touchée, la valeur proposée par le web, qui peut différer du gris affiché sur l'iPhone ; en série dégressive, la ligne propose les reps de la série d'avant et pas celles du programme ; un message de la page web dépasse un instant au-dessus de la barre d'onglets à la fin d'une séance ; web : pas d'allure ni de secondes pour la course.
+
+## 30. Séance de A à Z : ce qui manque encore (analyse du 17/12/2026, rien de codé)
+
+**Comment** : 36 points comparés entre notre code (web et iPhone) et les principales applis de musculation. Le détail et les sources restent dans les analyses privées.
+
+**En bref** : noter une série est au niveau des meilleures applis. Les manques sont autour : écran verrouillé, données, cardio, montre, sécurité de saisie.
+
+**Les 5 manques les plus importants**
+1. **Écran verrouillé** : décidé le 10/12, cahier écrit, pas codé.
+2. **Données** : la sauvegarde est un texte à copier ; pas de fichier, pas d'import depuis une autre appli.
+3. **Cardio et séances au temps** : km et minutes se notent, mais il n'y a pas de minuteur d'intervalles.
+4. **Montre** : rien. La carte de l'écran verrouillé s'affiche toute seule sur l'Apple Watch (iOS 18, watchOS 11) : premier pas presque gratuit.
+5. **Sécurité de saisie** : aucune limite sur la charge ou les reps.
+
+**Défauts vus dans le code**
+- iPhone : l'échauffement proposé pouvait être plus léger que la barre : **corrigé la même nuit** (§ 29, lot 7).
+- iPhone : le pavé accepte 6 chiffres et `canLog` ne vérifie pas de maximum.
+- iPhone : en très grand texte, l'en-tête de la séance coupe le nom et le chrono (déjà noté au § 17) ; l'écran « Terminer » a un seul libellé vocal.
+
+**Ce qu'on fait déjà bien** : records avec le vrai 1RM séparé de l'estimé, douleurs, calcul des disques, supersets, types de mesure, hors ligne.
+
+**Ordre proposé**
+1. Séance iPhone au niveau du web (faite la même nuit, § 29), puis le conseil de charge avec le plancher et un garde-fou contre les fautes de frappe.
+2. Écran verrouillé, sons, notifications.
+3. Sauvegarde en fichier, puis import.
+4. Carte à partager, activation d'Amis.
+5. Un seul minuteur d'intervalles pour HIIT, yoga et pilates, puis le cardio.
+6. Widget « Séance du jour », livres (lb). Plus tard : vraie appli montre, Siri.
+
+**Pas conseillé pour l'instant** : RPE (même information que le RIR), tempo sonore, GPS maison, types rest-pause et myo-reps, curseurs de ressenti en fin de séance.
+
+**À décider avec Vuthy** : 10 questions (montre, import, sauvegarde, carte à partager, minuteur d'intervalles, course, garde-fou, séries spéciales, widget ou Siri, livres). Déjà ouvertes et liées : Q16, Q17, Q19, Q20, Q21, Q34, Q40.
+
+**Limites** : pas d'essai sur un vrai iPhone ; boutons de la carte sur la montre pas vérifiés.

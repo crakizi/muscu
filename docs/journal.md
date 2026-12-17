@@ -2,6 +2,17 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 17/12/2026 (5, nuit) — Séance iPhone au niveau du web, une case par changement en fin de séance — **pas publiée** (branche `claude/seance-iphone-parite`)
+- **Demande** : Vuthy, 17/12, 3 h (« la séance de l'app iPhone au niveau du web ») ; travail de nuit, sans question.
+- **Inventaire** : 77 lignes ; 43 déjà faites, 20 portées, 2 propres à l'iPhone, 2 déjà décidées autrement, 10 plus tard (`muscu.md` § 29).
+- **iPhone** : chrono des exercices en durée, échauffement en une case, changer la date et noter une séance passée, course en minutes et secondes, lieu avant de commencer, Ma salle et générateur depuis l'onglet Séance, décharge, RIR et repos réels dans la fiche, poids de la barre, exercice fini.
+- **Web et iPhone** : à la fin, une case par changement (remplacé, ajouté, retiré, ordre, superset, nombre de séries), toutes cochées ; décoché = juste aujourd'hui. Rien n'est retiré, sauf les deux anciens boutons de cette fenêtre, remplacés par un seul.
+- **Relecture neuve** : 4 défauts importants et 6 petits trouvés, tous corrigés avec un test.
+- **Tests** : iPhone 390 sur 390 (366 avant) ; web : 35 séries lancées avant et après, aucun nouvel échec ; `testfin` 102 sur 102, `testscenarios` 81 sur 82 (« Copier hier », déjà connu) ; `testprog.py` ne démarre pas sur ce Mac (chemin de Chrome écrit en dur, pareil avant).
+- **Pas vérifié** : vrai iPhone, gestes au doigt, son et vibration.
+- **Rapports de A à Z** (séance, nutrition, cuisine) : résumés dans `muscu.md` § 30, `nutrition.md` § 14, `cuisine.md` § 13. Plan du conseil de charge : `docs/superpowers/plans/2026-12-17-conseil-de-charge-plan-de-code.md`.
+- **Autres sessions** : touche `actions.js` (2 lignes), `program.js`, `progs.js`, `seancec.js`, `seanceend.js`, `style.css` et `mobile/src/data/bridge.ts`.
+
 ## 17/12/2026 (4) — Organisation : un verrou sur `main` (« Oui, installe » de Vuthy), rien de changé dans l'app — **publiée le 17/12** (« Publie » de Vuthy)
 - **Quoi** : avant chaque envoi qui peut toucher `main`, Claude Code demande à Vuthy de cliquer sur « Autoriser ». Les autres branches et les autres projets passent sans question. Branche `coord/verrou-main`.
 - **Où** : dans les réglages de Claude Code sur le Mac (`~/.claude/hooks/verrou-main-muscu.py` et `~/.claude/settings.json`), donc valable pour toutes les copies de travail ; pas dans ce dépôt.
