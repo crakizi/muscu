@@ -2,7 +2,7 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
-## 17/12/2026 (4) — Organisation : un verrou sur `main` (« Oui, installe » de Vuthy), rien de changé dans l'app
+## 17/12/2026 (4) — Organisation : un verrou sur `main` (« Oui, installe » de Vuthy), rien de changé dans l'app — **publiée le 17/12** (« Publie » de Vuthy)
 - **Quoi** : avant chaque envoi qui peut toucher `main`, Claude Code demande à Vuthy de cliquer sur « Autoriser ». Les autres branches et les autres projets passent sans question. Branche `coord/verrou-main`.
 - **Où** : dans les réglages de Claude Code sur le Mac (`~/.claude/hooks/verrou-main-muscu.py` et `~/.claude/settings.json`), donc valable pour toutes les copies de travail ; pas dans ce dépôt.
 - **Contrôle** : 42 commandes simulées, toutes justes ; envoi à blanc réel retenu jusqu'à l'autorisation (mode automatique).
