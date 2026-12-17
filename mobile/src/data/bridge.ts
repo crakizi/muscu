@@ -2,6 +2,7 @@
 // Pendant la migration, l'app web reste le « moteur » : mêmes données, mêmes calculs (suggestions, records,
 // historique), même synchro Supabase. Les écrans natifs lisent un résumé (« vm ») et envoient des actions.
 // Avantage : une seule connexion, une seule synchro, aucune donnée dupliquée.
+import { setLang } from './i18n';
 import { router } from 'expo-router';
 import { useSyncExternalStore } from 'react';
 import type { WebView } from 'react-native-webview';
@@ -704,6 +705,7 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
   if ('live' in m && (m.type === 'changed' || m.type === 'tab')) setLite(m.live ?? null);
   if (m.type === 'vm' && m.vm) { const L = m.vm.live; setLite(L ? { id: L.id, name: L.name, durBase: L.durBase ?? L.start, paused: L.paused ?? null } : null); }
   if (m.type === 'tab' && (m as { via?: Via }).via !== 'resize') setPillOff(false); // on a changé de page : la pastille revient
+  const lg = (m as { lang?: unknown }).lang; if (m.type === 'lang' && typeof lg === 'string') { setLang(lg); return; } // langue choisie dans l'app web (18/12)
   if (m.type === 'pill') { setPillOff(!!(m as { off?: boolean }).off); return; }
   if (m.type === 'res' && m.id != null) { const p = pending.get(m.id); if (p) { clearTimeout(p.to); pending.delete(m.id); if (m.error) p.ko(new Error(m.error)); else p.ok(m.value); } return; }
   if (__DEV__ && m.type !== 'vm' && m.type !== 'changed') console.log('[pont]', m.type, m.error || m.screen || '');

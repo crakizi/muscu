@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 17/12/2026 : **219 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 17/12/2026 : **221 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -9,7 +9,7 @@ _Relevé du 17/12/2026 : **219 décisions** de Vuthy. Fichier public : aucune do
 - « Refusé : … » = idée écartée, ne pas la reproposer.
 - Décidé ne veut pas dire codé : pour savoir ce qui est en ligne, lire `ETAT.md`.
 
-## Produit (15)
+## Produit (17)
 
 - (date inconnue) — Refusé : roue de réduction, compte à rebours, écran de paiement avant d'avoir essayé, demande de note trop tôt, « IMC surpoids »
 - 17/11 — L'app marche hors ligne, se synchronise avec Supabase, et la clé IA (Gemini) est saisie par la personne dans l'app
@@ -26,6 +26,8 @@ _Relevé du 17/12/2026 : **219 décisions** de Vuthy. Fichier public : aucune do
 - 12/12 — L'app doit rester légère : pas de vidéo ni de grosse image générée, et le poids de chaque visuel est annoncé avant de l'ajouter
 - 02/12 — Le questionnaire du début vient avant la création du compte
 - 04/12 — L'app est pour tout le monde, personnalisée pour chacun ; Vuthy est le premier testeur (remplace « d'abord pour Vuthy seul » du 21/11)
+- 17/12 — L'app existe dans plusieurs langues (« je veux vraiment que ça soit disponible pour tous ») : français et anglais d'abord, puis espagnol, allemand, néerlandais, portugais, italien ; les mots de la salle de chaque pays, pas du mot à mot
+- 17/12 — Choix de la langue : celle du téléphone par défaut, mais on peut en choisir une autre dès le premier lancement (la langue du téléphone y est marquée « Détectée »), puis la changer dans le Profil, avec les unités (exemples de Vuthy : apprendre une langue, expatrié, téléphone acheté dans un autre pays)
 
 ## Organisation (12)
 

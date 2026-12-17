@@ -22,7 +22,15 @@ src='src/'
 css=open(src+'style.css').read()
 if os.path.exists(src+'theme.css'): css+='\n'+open(src+'theme.css').read()  # design system 2 (inactif sans <html data-ds>)
 plat=['platform_pwa.js','spotify.js'] if target=='pwa' else ['platform_claude.js']
-js='\n'.join(open(src+f).read() for f in ['phone.js','data.js','exlib.js','exfiches.js','exbesoins.js','extips.js','exsearch.js','measure.js','exhist.js','seanceedit.js','seanceend.js','progrules.js','seancerules.js','coachdata.js','core.js','dishimg.js',*plat,'scene3d.js','body3d.js','anim.js','scanner.js','ui.js','fridge.js','nutrition.js','nutri2.js','recipes.js','cuisine2.js','extras.js','energy.js','activite.js','program.js','salle.js','photos.js','bilan.js','fatigue.js','actions.js','theme.js','accueil.js','progs.js','seancec.js','reglmuscu.js','progres.js','douleurs.js','conseil.js','remplacer.js','salleimg.js','sallevue.js','sallemat.js','seancerows.js','seancetab.js'])
+js='\n'.join(open(src+f).read() for f in ['phone.js','i18n.js','data.js','exlib.js','exfiches.js','exbesoins.js','extips.js','exsearch.js','measure.js','exhist.js','seanceedit.js','seanceend.js','progrules.js','seancerules.js','coachdata.js','core.js','dishimg.js',*plat,'scene3d.js','body3d.js','anim.js','scanner.js','ui.js','fridge.js','nutrition.js','nutri2.js','recipes.js','cuisine2.js','extras.js','energy.js','activite.js','program.js','salle.js','photos.js','bilan.js','fatigue.js','actions.js','theme.js','accueil.js','progs.js','seancec.js','reglmuscu.js','progres.js','douleurs.js','conseil.js','remplacer.js','salleimg.js','sallevue.js','sallemat.js','seancerows.js','seancetab.js','langue.js'])
+# langues (17/12) : dictionnaires « texte français → texte traduit », dev/i18n/<langue>[.<partie>].json
+# (en.json = textes de l'app, dans la page ; en.contenu.json = exercices, fiches, aliments : fichier à part,
+#  chargé seulement par qui choisit cette langue, pour garder l'app légère)
+I18N_D={}
+if os.path.isdir('i18n'):
+  for f in sorted(os.listdir('i18n')):
+    if f.endswith('.json') and not f.startswith('_') and '.contenu.' not in f: I18N_D.setdefault(f.split('.')[0],{}).update({k:v for k,v in json.load(open('i18n/'+f,encoding='utf-8')).items() if not k.startswith('_')})
+js='const I18N_DICTS = '+json.dumps(I18N_D,ensure_ascii=False)+';\n'+js
 logo=base64.b64encode(open('brand/logo-180.png','rb').read()).decode()
 if target=='pwa':
   cfg=json.load(open('pwa_config.json')) if os.path.exists('pwa_config.json') else {"url":"","anon":""}
@@ -55,6 +63,10 @@ if target=='pwa':
   d='dist'; os.makedirs(d+'/icons',exist_ok=True); os.makedirs(d+'/vendor',exist_ok=True)
   open(d+'/index.html','w').write(html)
   for f in ['three.min.js','OrbitControls.js','chart.umd.min.js','zxing.min.js']: shutil.copy('vendor/'+f, d+'/vendor/'+f)
+  # langues : contenu traduit (fiches, aliments…), un fichier par langue, gardé en cache une fois chargé
+  os.makedirs(d+'/i18n',exist_ok=True)
+  for f in sorted(os.listdir('i18n')):
+    if '.contenu.' in f: json.dump({k:v for k,v in json.load(open('i18n/'+f,encoding='utf-8')).items() if not k.startswith('_')},open(d+'/i18n/'+f,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
   os.makedirs(d+'/anatomy',exist_ok=True)
   for f in ['body2.json','body2.bin','LICENSE.txt']: shutil.copy('anatomy/'+f, d+'/anatomy/'+f)
   # vignettes des exercices (192 px, free-exercise-db, domaine public) : mêmes fichiers que l'app iPhone

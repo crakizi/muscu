@@ -469,3 +469,14 @@ body:has(.svpad) .svundo{bottom:350px}body:has(.svpad) .restbar{bottom:342px}
 html.dark .svpills .pchip,html.dark .svrest,html.dark .svgen{background:color-mix(in srgb,var(--mus-accent-dk) 18%,var(--card));color:var(--mus-accent-dk)}
 html.dark .svname,html.dark .svacc,html.dark .svaddex{color:var(--mus-accent-dk)}html.dark .svgenh i{background:var(--mus-accent-dk);color:var(--mus-on-dk)}
 html.dark .svfin,html.dark .svplay,html.dark .svkey.go,html.dark .svrir button.on{background:var(--mus-action-dk);color:var(--mus-on-dk)}
+
+/* ===================== LANGUES (17/12, langue.js) ===================== */
+.langfirst h1{font-size:30px;margin:6px 0 4px}.langfirst>p{margin:0 0 16px}
+.langlist{display:flex;flex-direction:column;gap:8px;margin:8px 0 16px}
+.langopt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--txt);border:2px solid transparent;border-radius:16px;padding:12px 14px;font-size:17px}
+.langopt.on{border-color:var(--txt)}.langopt small{display:block;font-size:13px;color:var(--mut);font-weight:400}
+.langtag{margin-left:auto;font-size:12px;font-weight:700;background:var(--chip);border-radius:99px;padding:3px 9px}.langck{margin-left:auto;font-weight:800}.langtag+.langck{margin-left:8px}
+.langgo{width:100%;border-radius:99px;padding:15px;font-size:17px;font-weight:700}
+.langcard .langrow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 0;background:none;color:var(--txt);border:0;border-bottom:1px solid var(--line);text-align:left;font-size:16px}
+.langcard .langrow small{display:block;font-size:13px;color:var(--mut);font-weight:400}
+.langcard .seg{display:flex;background:var(--chip);border-radius:10px;padding:2px}.langcard .seg button{background:none;color:var(--mut);border:0;border-radius:8px;padding:5px 14px;font-size:15px}.langcard .seg button.on{background:var(--card);color:var(--txt);font-weight:700}

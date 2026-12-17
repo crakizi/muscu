@@ -10,6 +10,7 @@ import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTyp
 
 import { INJECT, onWebMessage, setWeb, webLoading } from '@/data/bridge';
 import { WEB_APP_URL } from '@/data/config';
+import { useT } from '@/data/i18n';
 import { font, radius, space, useTokens } from '@/theme';
 
 const HOST = new URL(WEB_APP_URL).host;
@@ -20,6 +21,7 @@ const BEFORE = `window.MUSCU_EXPO = true; true;`;
 
 export function WebApp() {
   const t = useTokens('commun');
+  const tx = useT();
   const ref = useRef<WebView>(null);
   const [failed, setFailed] = useState(false);
 
@@ -34,10 +36,10 @@ export function WebApp() {
   if (failed) {
     return (
       <View style={[s.center, { backgroundColor: t.page }]}>
-        <Text style={[s.title, { color: t.text }]}>Pas de connexion</Text>
-        <Text style={[s.sub, { color: t.muted }]}>Pour l’instant, l’app a besoin d’internet pour s’ouvrir.</Text>
+        <Text style={[s.title, { color: t.text }]}>{tx('Pas de connexion')}</Text>
+        <Text style={[s.sub, { color: t.muted }]}>{tx('Pour l’instant, l’app a besoin d’internet pour s’ouvrir.')}</Text>
         <Pressable onPress={() => { setFailed(false); ref.current?.reload(); }} style={[s.btn, { backgroundColor: t.action }]}>
-          <Text style={[s.btnTxt, { color: t.onAction }]}>Réessayer</Text>
+          <Text style={[s.btnTxt, { color: t.onAction }]}>{tx('Réessayer')}</Text>
         </Pressable>
       </View>
     );

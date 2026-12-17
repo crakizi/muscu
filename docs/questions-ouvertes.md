@@ -47,6 +47,8 @@ _Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **1
 | Q37 | 17/12 | Coordination | Règle à confirmer : « les données personnelles dans le code, ce n'est pas grave pour l'instant » (01/12). A) garder · B) jusqu'à l'ouverture à d'autres personnes · C) les remplacer maintenant par un profil d'exemple (conseillé) | `ETAT.md` |
 | Q39 | 17/12 | Coordination | Les 6 points à trancher avant l'App Store (S1 à S6) : d'accord avec ce qui est proposé ? | `decisions.md` |
 | Q40 | 17/12 | Muscu | Remettre les boutons − / + directs sur kg et reps dans la séance iPhone ? A) oui, à côté du pavé · B) oui, à la place du pavé · C) non. Aujourd'hui : le pavé seul (− / + retirés de l'iPhone le 06/12, toujours sur le web) | `muscu.md` |
+| Q41 | 18/12 | Langues | Ton de l'app dans chaque pays : tutoiement ou vouvoiement, et dose d'humour. Réponse après la recherche « Langue native par pays », avec 2-3 maquettes par langue (l'anglais n'a pas cette question) | `superpowers/specs/2026-12-17-langues-design.md` |
+| Q42 | 18/12 | Langues | Confirmer la liste des langues en 3 niveaux (niveau 1 : français, anglais US et UK ; niveau 2 avant l'App Store : espagnol d'Espagne et d'Amérique latine, portugais du Brésil, allemand, italien, néerlandais ; niveau 3 : le reste) | `superpowers/specs/2026-12-17-langues-design.md` |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 
@@ -247,6 +249,15 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V172 | 17/12 | Séance web : ▲ seulement quand c'est mieux que la dernière fois (les ＝ et ▼ du web retirés de l'affichage) | `muscu.md` § 33 |
 | V173 | 17/12 | Séance web : repos dans la barre du bas comme l'iPhone (« Repos », gros temps, −15 s, +15 s, « Passer » ; à la fin « C'est reparti ! » + « OK ») ; le ✕ devient « Passer » | `muscu.md` § 33 |
 | V174 | 17/12 | Séance web : le web n'a pas « ⌄ réduire la séance » (pastille de l'iPhone) ; la barre Musique reste en haut de l'onglet | `muscu.md` § 33 |
+
+### Langues (4)
+
+| N° | Date | Choix | Source |
+|---|---|---|---|
+| V175 | 18/12 | Une personne qui a déjà des données garde la langue de son téléphone sans voir l'écran « Choisis ta langue » (seule une app neuve le montre) | `superpowers/specs/2026-12-17-langues-design.md` |
+| V176 | 18/12 | Langue et unités gardées sur l'appareil, comme le thème (pas dans le compte) : un 2ᵉ appareil reprend la langue de son téléphone | idem |
+| V177 | 18/12 | Unités : livres et miles prévus par défaut aux États-Unis (miles aussi au Royaume-Uni) ; tant que la conversion n'est pas livrée, le Profil montre « lb · bientôt » et « mi · bientôt » et toute l'app reste en kg et km | idem |
+| V178 | 18/12 | Les données tapées par la personne (ses aliments, ses notes, le nom de ses recettes) ne sont jamais traduites | idem |
 
 ### Programmes (5)
 
