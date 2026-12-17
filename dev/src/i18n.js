@@ -203,15 +203,20 @@ const I18N_WK = ["L", "M", "M", "J", "V", "S", "D"];
 function i18nWeek(root) {
   if (!root || !root.querySelectorAll || !I18N.chain.length) return;
   const narrow = [1, 2, 3, 4, 5, 6, 0].map(d => new Date(2023, 0, 1 + d).toLocaleDateString(I18N.lang, { weekday: "narrow" }));
+  // dans un élément : le texte qui vaut l'initiale j (« M », ou « M15 »)
+  const letterNode = (el, j) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) { const v = n.nodeValue.trim();
+      if (new RegExp("^" + I18N_WK[j] + "(\\d{1,2})?$").test(v)) return n;
+      if (v === "AUJ." || v === i18nTr("AUJ.", I18N.chain, I18N.lang)) return "auj"; } // aujourd'hui : « AUJ. » à la place de l'initiale
+    return null; };
   const seen = new Set();
   root.querySelectorAll("*").forEach(el => {
     const p = el.parentElement; if (!p || seen.has(p)) return; seen.add(p);
     const kids = [...p.children]; if (kids.length < 7) return;
     for (let i = 0; i + 7 <= kids.length; i++) {
-      const row = kids.slice(i, i + 7), tx = row.map(k => k.textContent.trim());
-      if (!tx.every((x, j) => new RegExp("^" + I18N_WK[j] + "(\\d{1,2})?$").test(x))) continue;
-      row.forEach((k, j) => { const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT);
-        for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim().startsWith(I18N_WK[j])) { n.nodeValue = n.nodeValue.replace(I18N_WK[j], narrow[j]); break; } });
+      const nodes = kids.slice(i, i + 7).map((k, j) => letterNode(k, j)); if (nodes.some(n => !n)) continue;
+      if (nodes.every(n => n === "auj")) continue;
+      nodes.forEach((n, j) => { if (n !== "auj") n.nodeValue = n.nodeValue.replace(I18N_WK[j], narrow[j]); });
       i += 6;
     }
   });
@@ -253,4 +258,18 @@ function i18nApply() {
 function fmtNum(x, dec) { return Number(x).toLocaleString(I18N.lang, { maximumFractionDigits: dec == null ? 1 : dec, minimumFractionDigits: 0 }); }
 function weekStart() { const w = langInfo(I18N.lang).wk; return w === undefined ? 1 : w; } // 1 = lundi, 0 = dimanche
 function fmtDate(d, opt) { return new Date(d).toLocaleDateString(I18N.lang, opt || { day: "numeric", month: "short" }); }
+// Recherche d'exercices : le nom traduit et les « autres noms » de la langue (« bench », « BP »…), rangés dans le
+// contenu sous la clé « § » + nom français. Vide en français (la recherche garde ses noms français et anglais).
+function exAltNames(name) {
+  if (!I18N.chain.length || !name) return [];
+  const out = []; I18N.chain.forEach(d => { if (d[name]) out.push(d[name]); if (d["§" + name]) out.push(...d["§" + name].split(" | ")); });
+  return out;
+}
+// Graphiques (Chart.js, dessinés dans un canvas : l'observateur ne les voit pas) : étiquettes traduites avant chaque dessin.
+if (typeof Chart !== "undefined" && Chart.register) Chart.register({ id: "i18n", beforeUpdate(c) {
+  if (!I18N.chain.length || !c.data) return; const tr = x => typeof x === "string" ? i18nTr(x, I18N.chain, I18N.lang) : Array.isArray(x) ? x.map(tr) : x;
+  if (c.data.labels) c.data.labels = c.data.labels.map(tr);
+  (c.data.datasets || []).forEach(d => { if (typeof d.label === "string") d.label = tr(d.label); });
+  const sc = c.options && c.options.scales; if (sc) Object.values(sc).forEach(a => { if (a && a.title && typeof a.title.text === "string") a.title.text = tr(a.title.text); });
+} });
 if (typeof document !== "undefined") { i18nApply(); if (!document.body) document.addEventListener("DOMContentLoaded", i18nApply); }

@@ -66,7 +66,7 @@ function exQueryScore(words, toks) {
 }
 // mots de chaque exercice (nom FR, anglais, synonymes, muscles), calculés une fois par exercice
 const EX_TOK = new WeakMap();
-const exTokens = x => { let t = EX_TOK.get(x); if (!t) { t = [...new Set(exNorm([x.name, x.sub || "", ...(x.en || []), ...(x.syn || []), ...x.prim.map(m => MUSCLES[m]?.[1] || "")].join(" ")).split(" ").filter(Boolean))]; EX_TOK.set(x, t); } return t; };
+const exTokens = x => { let t = EX_TOK.get(x); if (!t) { t = [...new Set(exNorm([x.name, x.sub || "", ...(x.en || []), ...(x.syn || []), ...(typeof exAltNames === "function" ? exAltNames(x.name) : []), ...x.prim.map(m => MUSCLES[m]?.[1] || "")].join(" ")).split(" ").filter(Boolean))]; EX_TOK.set(x, t); } return t; };
 // ---------- Tri A → Z (maquette B validée par Vuthy le 09/12) : accents ignorés (É avec E, Œ = OE), ordre alphabétique français ; même règle que l'iPhone ----------
 const exAzKey = s => String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const exAzCmp = (a, b) => exAzKey(a.name).localeCompare(exAzKey(b.name), "fr") || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
