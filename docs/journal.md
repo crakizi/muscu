@@ -2,7 +2,7 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
-## 17/12/2026 (2) — Organisation : l'agent « memoire » et la skill « revue-memoire » (demande de Vuthy), première revue, rien de changé dans l'app
+## 17/12/2026 (2) — Organisation : l'agent « memoire » et la skill « revue-memoire » (demande de Vuthy), première revue, rien de changé dans l'app — **publiée le 17/12** (« Publie » de Vuthy)
 - **Demande** : Vuthy, 17/12, sur la branche `coord/agent-memoire`. Juste avant, il a dit « Publie » pour l'entrée d'en dessous (`main` = `2035679`).
 - **Nouveau** : `.claude/agents/memoire.md` (cherche contradictions, doublons, fichiers perdus, fausses règles, oublis de livraison ; propose, ne décide pas, ne supprime rien) et `.claude/skills/revue-memoire/` (rapport court, privé). Revue complète chaque dimanche (tâche programmée sur le Mac), revue courte après chaque « publie » (`publier`, étape 10).
 - **Démarrage de session** : `questions-ouvertes.md` et `erreurs-a-ne-plus-faire.md` sont à lire à chaque fois (`CLAUDE.md`).
