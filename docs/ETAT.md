@@ -31,7 +31,7 @@ Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26
 | Cahier « Conseil de charge » (10/12), avec le RIR caché au départ | `origin/claude/conseil-de-charge` (`7c334ac`) | Cahier écrit, **pas codé** ; dans l'app le RIR est encore affiché au départ |
 | Cahier « Écran verrouillé, notifications, sons » (10/12) | `origin/claude/ecran-verrouille-notifications` (`5bcc92d`) | Cahier écrit, **pas codé** |
 | Nettoyage des contradictions (04/12) | `origin/coord/nettoyage-docs` (`bf0a8a0`) | Jamais fusionné ; à recopier à la main (la branche est trop ancienne) |
-| Séance web pareille que l'app iPhone (06/12) | `idee/web-pareil-iphone` (`a730d47`) | Idée mise de côté au début du lot 1 |
+| Séance web pareille que l'app iPhone (06/12) | `idee/web-pareil-iphone` (`a730d47`) | Idée mise de côté au début du lot 1 ; **reprise autrement et en ligne le 17/12** (`claude/seance-web-pareille`, version `1797521227`, `muscu.md` § 33) |
 | Fin de séance : une case par changement (décidé le 06/12) | `claude/seance-iphone-parite` | **En ligne le 17/12** (version `1797510026`), web et iPhone |
 
 ## Migration vers l'app mobile Expo (décidée le 27/11)
