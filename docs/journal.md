@@ -2,7 +2,7 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
-## 17/12/2026 (3) — Organisation : rangement du Mac, sans rien supprimer (demande de Vuthy), rien de changé dans l'app
+## 17/12/2026 (3) — Organisation : rangement du Mac, sans rien supprimer (demande de Vuthy), rien de changé dans l'app — **publiée le 17/12** (« Publie » de Vuthy)
 - **Accord** : « tout ranger sans rien supprimer » (17/12). Branche `coord/rangement-mac`.
 - **Déplacé** : 1 049 fichiers privés (38 éléments). `.private/analyses/` est rangé en `concurrents/`, `nutrition/`, `exercices/`, `marche-et-outils/` ; nouveau `.private/archive/` pour la copie du 12/12 du centre de contrôle et 4 vieux fichiers de projet.
 - **Contrôle** : empreinte de chaque fichier avant et après, aucun perdu ; les 10 761 images liées s'ouvrent toujours ; scripts privés adaptés et relancés.
