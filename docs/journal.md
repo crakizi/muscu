@@ -2,6 +2,11 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 17/12/2026 (9) — Publication : onglet Séance du web pareil que l'iPhone (« Publie » de Vuthy)
+- **Publié** : `claude/seance-web-pareille` (`77d6543` : avant la séance comme l'iPhone, en-tête compact, tableau SÉRIE · PRÉCÉDENT · KG · RÉPS · ✓, pavé, repos et chrono dans la barre du bas ; ce que le web avait en plus est rangé, pas supprimé, choix V167 à V174 ; détail `muscu.md` § 33) et la revue courte de la mémoire `coord/revue-2026-12-17-6` (docs seulement). `main` avant : `1e5e7d5` ; publication `ad2b9eb`, version `1797521227`, vérifiée en ligne.
+- **Tests juste avant** : iPhone 390 sur 390 ; `testscenarios` 80 sur 81 (« Copier hier », déjà connu) ; `testfin` 102/102, `testhistoc` 70/70, `testcatalogue` 66/66, `testseance2` 61/61, `testremplacer` 104/104, `testconseil` 30/30, `testseanceweb` 14/14 ; version compilée ouverte, 5 onglets, 0 erreur.
+- **Web** : nouvel onglet Séance. **iPhone** : rien de changé. Pas vérifié : vrai iPhone et Mac, glisser au doigt, très grand texte.
+
 ## 17/12/2026 (8) — Publication : onglet Séance de l'iPhone avant de commencer (« Publie » de Vuthy)
 - **Publié** : `claude/onglet-seance` (`54033bf`, choix de Vuthy : « Changer de séance » en vraie ligne avec « N autres », bouton calendrier à côté de « Commencer » pour noter une séance passée, ligne rose « Programme fait pour moi » avec badge PLUS et une phrase ; les deux petits liens gris retirés ; détail `muscu.md` § 32) et la revue courte de la mémoire `coord/revue-2026-12-17-5` (docs seulement). `main` avant : `2603563` ; publication `54a5b85`, version `1797517363`, vérifiée en ligne.
 - **Tests juste avant** : iPhone 390 sur 390, types sans erreur ; `testfin` 102 sur 102, `testhistoc` 70 sur 70, `testcatalogue` 66 sur 66, `testscenarios` 81 sur 82 (« Copier hier », déjà connu) ; version compilée ouverte, 5 onglets, 0 erreur dans l'app.
