@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 17/12/2026 : **221 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 17/12/2026 : **222 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -9,7 +9,7 @@ _Relevé du 17/12/2026 : **221 décisions** de Vuthy. Fichier public : aucune do
 - « Refusé : … » = idée écartée, ne pas la reproposer.
 - Décidé ne veut pas dire codé : pour savoir ce qui est en ligne, lire `ETAT.md`.
 
-## Produit (17)
+## Produit (18)
 
 - (date inconnue) — Refusé : roue de réduction, compte à rebours, écran de paiement avant d'avoir essayé, demande de note trop tôt, « IMC surpoids »
 - 17/11 — L'app marche hors ligne, se synchronise avec Supabase, et la clé IA (Gemini) est saisie par la personne dans l'app
@@ -20,7 +20,7 @@ _Relevé du 17/12/2026 : **221 décisions** de Vuthy. Fichier public : aucune do
 - 27/11 — Ne rien supprimer de l'ancien code tant que la nouvelle app mobile ne fait pas tout
 - 27/11 — App Store plus tard ; en attendant, tests avec Expo Go, le simulateur et une installation par Xcode (compte Apple gratuit)
 - 05/12 — « Mon app sert à : Nutrition · Les deux · Muscu » se règle dans le Profil et ne change que l'Accueil ; par défaut « Les deux »
-- 06/12 — L'app web et l'app iPhone gardent chacune leur séance (« finalement change pas, c'est bien comme ça »)
+- 06/12 — L'app web et l'app iPhone gardent chacune leur séance (« finalement change pas, c'est bien comme ça ») — **remplacé le 17/12** (ligne plus bas)
 - 09/12 — Les notifications de Nutrition et d'Amis seront ajoutées aux mêmes réglages quand ces parties seront faites
 - 10/12 — Tout est gratuit pour l'instant ; ce qui sera payant se décide ensemble à la toute fin, avant l'App Store (remplace la règle du 22/11)
 - 12/12 — L'app doit rester légère : pas de vidéo ni de grosse image générée, et le poids de chaque visuel est annoncé avant de l'ajouter
@@ -28,6 +28,7 @@ _Relevé du 17/12/2026 : **221 décisions** de Vuthy. Fichier public : aucune do
 - 04/12 — L'app est pour tout le monde, personnalisée pour chacun ; Vuthy est le premier testeur (remplace « d'abord pour Vuthy seul » du 21/11)
 - 17/12 — L'app existe dans plusieurs langues (« je veux vraiment que ça soit disponible pour tous ») : français et anglais d'abord, puis espagnol, allemand, néerlandais, portugais, italien ; les mots de la salle de chaque pays, pas du mot à mot
 - 17/12 — Choix de la langue : celle du téléphone par défaut, mais on peut en choisir une autre dès le premier lancement (la langue du téléphone y est marquée « Détectée »), puis la changer dans le Profil, avec les unités (exemples de Vuthy : apprendre une langue, expatrié, téléphone acheté dans un autre pays)
+- 17/12 — L'onglet Séance du web est pareil que celui de l'app iPhone (« je préfère que tout soit pareil », pour suivre l'avancement sur le web) ; ce que le web avait en plus est rangé, à revoir avec V167 à V174 (remplace le choix du 06/12 ; `muscu.md` § 33)
 
 ## Organisation (12)
 
