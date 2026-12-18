@@ -105,7 +105,7 @@ ${weekStripHTML(k)}
       <div class="xs mut">${r0(t.kcal)} / ${T.kcal} kcal${t.actKcal ? ` · sport +${r0(t.actKcal)} kcal` : ""}</div>
       ${macroBar("Protéines", t.p, T.p, "var(--p)")}${macroBar("Glucides", t.c, T.c, "var(--c)")}${macroBar("Lipides", t.f, T.f, "var(--f)")}
     </div></div>`}
-    <div class="chips" style="margin-top:10px">${mini("Fibres", t.fib, 30)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>
+    <div class="chips" style="margin-top:10px">${mini("Fibres", t.fib, FIB_GOAL)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>
     ${Object.keys(t.micro).length ? `<details style="margin-top:8px"><summary class="xs mut">Micronutriments (estimés pour les aliments analysés par l'IA)</summary><div class="chips" style="margin-top:6px">${Object.entries(MICRO_REFS).map(([m, [l, u, ref]]) => t.micro[m] != null ? `<span class="tag ${t.micro[m] >= ref ? "grn" : ""}">${l} ${r0(t.micro[m])}/${ref} ${u}</span>` : "").join("")}</div><p class="xs mut">Repères EFSA pour un homme adulte.</p></details>` : ""}
     <div class="row" style="margin-top:10px;gap:6px"><button class="chip" data-act="aiFinish">💡 Que manger ensuite ?</button><button class="chip" data-act="aiFridge">🧊 Recette avec mon frigo</button></div>
     ${S.aiOut.today ? `<div class="ai-out">${aiRich(S.aiOut.today)}</div>` : ""}
@@ -175,9 +175,7 @@ function addSheet() {
       <button style="margin-top:8px;width:100%" data-act="aiPhoto" ${!A.blob || A.busy ? "disabled" : ""}>${A.busy ? '<span class="spin"></span> Analyse…' : "Estimer les calories"}</button>`;
   } else if (A.tab === "scan") {
     const sc = A.scan || {};
-    body = sc.step === "label" ? `<div class="banner">Code ${esc(sc.barcode || "?")} introuvable (ni dans tes aliments ni dans Open Food Facts). Prends en photo le <b>tableau nutritionnel</b> (et l'avant du paquet si tu veux) : il sera enregistré pour les prochaines fois.</div>
-        <label class="btn" style="display:block;text-align:center">📸 Photo(s) de l'étiquette<input type="file" accept="image/*" multiple data-file="prodphotos" style="display:none"></label>
-        ${A.busy ? `<p class="c"><span class="spin"></span> Lecture de l'étiquette…</p>` : ""}`
+    body = sc.step === "label" ? labelStepHTML(sc, A) // produit inconnu : saisie à la main + photo IA (scanner.js, lot L0)
       : `${A.busy ? `<p class="c"><span class="spin"></span> Recherche du produit…</p>` : ""}
         <button style="width:100%;font-size:17px;padding:16px" data-act="scanLive">📷 Scanner le code-barres</button>
         <p class="xs mut c" style="margin:6px 0 14px">La caméra s'ouvre et lit le code toute seule.</p>

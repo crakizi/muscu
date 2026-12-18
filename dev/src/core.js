@@ -16,6 +16,7 @@ const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août"
 const fmtDay = k => { const d = parseKey(k); return `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`; };
 const fmtDur = ms => { const s = Math.max(0, Math.round(ms / 1000)); const m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${pad(m % 60)}` : `${m}:${pad(s % 60)}`; };
 const NUTR_KEYS = ["kcal", "p", "c", "f", "fib", "sugar", "satfat", "salt"];
+const FIB_GOAL = 30; // objectif de fibres, le même partout (Journal, Mes besoins, plan de repas) — à valider par Vuthy (avant : 25 g dans « Mes besoins »)
 
 // ===================== PROFIL & OBJECTIFS =====================
 const PROFILE_DEFAULT = { sex: "m", age: 26, height: 176.5, weight: 80, activity: 1.55, goal: "recomp", protPerKg: 2.0, fatPerKg: 0.9, manualKcal: null, increment: 2.5 };
@@ -82,7 +83,7 @@ function targets() {
   if (p.manualKcal) { kcal = +p.manualKcal; source = "valeur manuelle"; }
   const prot = p.protPerKg * w, fat = Math.max(p.fatPerKg * w, kcal * 0.2 / 9);
   const carb = Math.max(0, (kcal - prot * 4 - fat * 9) / 4);
-  return { kcal: r0(kcal), p: r0(prot), f: r0(fat), c: r0(carb), fib: 30, tdee: r0(tdee), formula: r0(formula), adaptive: ad, source, weight: w };
+  return { kcal: r0(kcal), p: r0(prot), f: r0(fat), c: r0(carb), fib: FIB_GOAL, tdee: r0(tdee), formula: r0(formula), adaptive: ad, source, weight: w };
 }
 
 // ===================== ALIMENTS =====================

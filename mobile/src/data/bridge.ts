@@ -489,6 +489,10 @@ export const INJECT = `(function(){
       search: function(q){ return searchFoods(q).map(food); },
       off: function(q){ return offSearch(q).then(function(r){ return r.map(food); }); },
       barcode: function(code){ var mine = myFoods()['bc' + code]; if (mine) return food(mine); return offBarcode(code).then(function(f){ return f ? food(f) : null; }); },
+      // produit inconnu : « Saisir l'étiquette » (lot L0) — vérifié par labelCheck (label.ts), enregistré comme le web
+      // (saveMyFood, clé « bc » + code) : retrouvé au prochain scan et dans « Mes aliments », synchronisé
+      label: function(code, name, per100){ var c = String(code || '').replace(/\D/g, '');
+        return food(saveMyFood({ name: String(name || 'Produit'), brand: '', barcode: c || null, per100: per100, unit: null })); },
       add: function(k, f, g, meal){
         var d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || [];
         if (f.src === 'off' && f.barcode && !myFoods()['bc' + f.barcode]) saveMyFood(f);

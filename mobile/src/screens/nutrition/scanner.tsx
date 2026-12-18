@@ -7,15 +7,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { call } from '@/data/bridge';
 import type { Food } from '@/data/nutrition';
+import { LabelForm } from '@/screens/nutrition/label-form';
 import { Quantity } from '@/screens/nutrition/quantity';
 import { font, radius, space, useTokens } from '@/theme';
 
 // Scanner natif (caméra de l'iPhone) : code-barres → ta base perso, sinon Open Food Facts → quantité → ajouter.
+// Produit inconnu (lot L0, 18/12) : « Saisir l'étiquette » (nom + valeurs pour 100 g) ou « Réessayer ».
 export function Scanner({ k, meal = '' }: { k: string; meal?: string }) {
   const t = useTokens('nutrition'); const ins = useSafeAreaInsets();
   const [perm, ask] = useCameraPermissions();
   const [food, setFood] = useState<Food | null>(null);
-  const [state, setState] = useState<'scan' | 'busy' | 'unknown'>('scan');
+  const [state, setState] = useState<'scan' | 'busy' | 'unknown' | 'label'>('scan');
   const [code, setCode] = useState('');
   const lock = useRef(false);
 
@@ -27,9 +29,16 @@ export function Scanner({ k, meal = '' }: { k: string; meal?: string }) {
   };
   const again = () => { lock.current = false; setState('scan'); setFood(null); };
 
+  if (state === 'label' && !food) return (
+    <View style={{ flex: 1, backgroundColor: t.page }}>
+      <Bar title="Saisir l’étiquette" t={t} top={ins.top} />
+      <LabelForm code={code} t={t} onBack={again} onSaved={f => setFood(f)} />
+    </View>
+  );
+
   if (food) return (
     <View style={{ flex: 1, backgroundColor: t.page }}>
-      <Stack.Screen options={{ title: 'Produit trouvé', headerShown: true, headerStyle: { backgroundColor: t.page }, headerTintColor: t.accent, headerTitleStyle: { color: t.text } }} />
+      <Bar title={state === 'label' ? 'Produit enregistré' : 'Produit trouvé'} t={t} top={ins.top} />
       <Quantity food={food} k={k} t={t} meal={meal} onBack={again} onDone={() => { router.dismissAll(); }} />
     </View>
   );
@@ -57,8 +66,11 @@ export function Scanner({ k, meal = '' }: { k: string; meal?: string }) {
         {state === 'busy' && <View style={s.rowC}><ActivityIndicator color="#fff" /><Text style={s.white}>Recherche du produit {code}…</Text></View>}
         {state === 'unknown' && (
           <View style={{ gap: space[2], alignItems: 'center' }}>
-            <Text style={s.white}>Produit {code} introuvable (ni dans ta base, ni sur Open Food Facts).</Text>
-            <Pressable onPress={again} style={[s.btn, { backgroundColor: t.roles.pastel }]}><Text style={[s.btnTxt, { color: t.roles.hero }]}>Réessayer</Text></Pressable>
+            <Text style={s.white}>Produit {code} inconnu (ni dans tes aliments, ni sur Open Food Facts).</Text>
+            <Text style={s.hint}>Recopie le tableau nutritionnel une fois : il sera reconnu au prochain scan.</Text>
+            <Pressable onPress={() => setState('label')} style={[s.btn, s.wide, { backgroundColor: t.roles.pastel }]} accessibilityRole="button">
+              <Text style={[s.btnTxt, { color: t.roles.hero }]}>Saisir l’étiquette</Text></Pressable>
+            <Pressable onPress={again} style={[s.btn, s.wide, s.ghost]} accessibilityRole="button"><Text style={[s.btnTxt, { color: '#fff' }]}>Réessayer</Text></Pressable>
           </View>
         )}
         {state === 'scan' && (
@@ -73,7 +85,21 @@ export function Scanner({ k, meal = '' }: { k: string; meal?: string }) {
   );
 }
 
+// Barre du haut des étapes « Saisir l'étiquette » et « Produit trouvé ». Pas l'en-tête de la pile : changer sa visibilité
+// dans une fenêtre plein écran recrée l'écran et perd tout (code tapé, produit trouvé) — vu au simulateur le 18/12.
+function Bar({ title, t, top }: { title: string; t: ReturnType<typeof useTokens>; top: number }) {
+  return (
+    <View style={[s.bar, { paddingTop: top + space[2] }]}>
+      <Text style={[s.barTitle, { color: t.text }]} accessibilityRole="header">{title}</Text>
+      <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Fermer le scanner"><Text style={[s.barClose, { color: t.accent }]}>Fermer</Text></Pressable>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  bar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space[4], paddingBottom: space[2] },
+  barTitle: { fontSize: font.lg, fontWeight: '700' },
+  barClose: { fontSize: font.md, fontWeight: '600' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[4], padding: space[5] },
   white: { color: '#fff', fontSize: font.md, textAlign: 'center' },
   title: { color: '#fff', fontSize: font.lg, fontWeight: '700' },
@@ -86,4 +112,7 @@ const s = StyleSheet.create({
   input: { flex: 1, color: '#fff', backgroundColor: '#ffffff26', borderRadius: radius.md, paddingHorizontal: space[3], fontSize: font.md },
   btn: { borderRadius: radius.md, paddingHorizontal: space[4], paddingVertical: space[3], alignItems: 'center' },
   btnTxt: { fontSize: font.md, fontWeight: '700' },
+  wide: { alignSelf: 'stretch' },
+  ghost: { borderWidth: 1, borderColor: '#ffffff80' },
+  hint: { color: '#ffffffcc', fontSize: font.sm, textAlign: 'center' },
 });
