@@ -1,6 +1,6 @@
 # Erreurs à ne plus faire
 
-_49 règles au 17/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_51 règles au 18/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi** : lire le bloc 1 au démarrage, puis le bloc qui correspond à sa tâche. Après chaque erreur (vue par Vuthy, un test ou une relecture), ajouter tout de suite une ligne : la règle à suivre, puis ce qui s'était passé.
 
@@ -62,7 +62,7 @@ _49 règles au 17/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 01/12 | Ne jamais écrire de données personnelles en dur dans le code ni dans les captures de tests | Une relecture en a trouvé après une publication |
 | 11/12 | Essayer au simulateur iPhone toute nouveauté de l'app iPhone **avant** de publier, pas seulement les tests de données | Tri A → Z publié sans essai au simulateur (`docs/domaines/muscu.md` § 19) : la colonne de lettres est partie en ligne alors qu'une lettre lointaine tombait au mauvais endroit ; corrigé le soir même |
 
-## 5. Code, données et publication (11)
+## 5. Code, données et publication (13)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -78,3 +78,4 @@ _49 règles au 17/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 01/12 | Relire le code autour d'un commentaire ajouté sur une ligne existante | Une ligne coupée par un commentaire avait cassé « Ressemble à… › Autre… » depuis une livraison précédente |
 | 17/12 | Quand on remplace un écran, lister toutes les fonctions de l'ancien et vérifier que chacune est reprise | Le chrono des exercices en durée a disparu de la séance iPhone le 06/12, sans que personne le note |
 | 17/12 | Quand une demande peut se lire dans les deux sens (« A au niveau de B »), relire ce qui a déjà été demandé avant, et dans le doute poser la question avant de coder | « La séance de l'app iPhone au niveau du web » a été lue comme « ajouter le web dans l'iPhone » ; on voulait le web au niveau de l'iPhone, comme le 06/12. Une nuit de travail est partie dans l'autre sens |
+| 18/12 | Quand les noms d'une liste changent (nouvelle base d'aliments, exercices renommés), chercher tous les endroits qui retrouvent un élément par son nom (frigo, recettes, favoris, récents) et les tester avec l'ancien et le nouveau nom | La base d'aliments du lot L2 donnait de nouveaux noms : manger la fiche « Poulet, filet… grillé/poêlé » ne retirait plus le « Blanc de poulet (cuit) » rangé au frigo ; vu au lot L5 et corrigé avant la publication |
