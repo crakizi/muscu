@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **161 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **169 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
