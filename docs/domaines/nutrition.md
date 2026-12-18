@@ -67,6 +67,7 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 - Partir de `integ-lot1` (et non de `main`) pour créer `sec/nutrition`.
 
 ## 8. Bugs connus et limites
+- Base d'aliments (lot L1, 18/12) : points à relire listés au § 15.
 - Bug trouvé et corrigé : le menu « ⋯ » se refermait tout seul à chaque redessin (synchro toutes les 60 s).
 - Environnement : sur `integ-lot1`, `testscenarios.py` plante si `vendor/` n'est pas accessible depuis `dev/` (à signaler à la Coordination).
 - Fausse alerte notée : `normN` existe bien (dans `fridge.js`).
@@ -80,6 +81,7 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 - Statut : **prêt à fusionner**.
 
 ## 10. Prochaines étapes
+- Base d'aliments : lot L1 fait (fichiers prêts, pas branchés) ; ensuite lot L2, la brancher dans la recherche (§ 15).
 - Séance ratée = repos et « les pas proposent un niveau » : en ligne depuis le 05/12. Question posée à Vuthy pour « Mes besoins » : ce qu'il veut savoir quand il l'ouvre (décide où le ranger).
 - Tester avec Vuthy, sur son iPhone, le scanner réel et Open Food Facts (jamais essayés hors simulateur).
 - Demandes venues de Cuisine (Vuthy a dit « ooui » dans la conversation Cuisine) :
@@ -139,3 +141,42 @@ Relecture complète du code Nutrition, web et iPhone, sans rien changer. Ce qui 
 **Ordre conseillé** : 1. défauts ; 2. profil pour tous (homme / femme, « je ne mange pas », allergies) ; 3. base d'aliments (une fiche par aliment, cru ou cuit, source visible, pays réglable) ; 4. le quotidien en natif sur iPhone (favoris, copier hier, ajout rapide, poids), puis Santé ; 5. IA sans clé à coller, avec accord avant l'envoi (Q39, point S2) ; 6. options : eau, widget.
 
 **À décider avec Vuthy** (conseil entre parenthèses) : pays de la base en premier (France + États-Unis) ; ce que demande le profil (l'essentiel seulement) ; quoi porter d'abord sur iPhone (le quotidien) ; quand retirer la clé d'IA (dès qu'une autre personne teste) ; eau et jeûne (eau facultative, pas de jeûne) ; poids visé et rythme doux (oui, facultatif).
+
+## 15. Base d'aliments : sources et licences (lot L1, 18/12/2026)
+
+Décision Nutrition/Cuisine n° 1 du 18/12 : une base France + États-Unis tirée des tables officielles gratuites. Le lot L1 fabrique les fichiers ; **rien n'est branché dans l'app** (lot L2). Branche `claude/nutrition-l1`.
+
+**Sources et licences** (pages officielles relues le 18/12/2026)
+| Source | Fichier utilisé | Licence | Liens |
+|---|---|---|---|
+| Anses, Table de composition nutritionnelle des aliments Ciqual 2025 (mise à jour du 03/11/2025) | `Table_Ciqual_2025_FR_2025_11_03.xlsx` | Licence Ouverte 2.0 (Etalab) : usage commercial et modification permis, citer la source et la date de mise à jour | https://ciqual.anses.fr/ · https://doi.org/10.57745/RDMHWY · licence : https://www.data.gouv.fr/pages/legal/licences/etalab-2.0 |
+| USDA, FoodData Central, Foundation Foods (version du 29/10/2026) | `FoodData_Central_foundation_food_json_2026-10-29.zip` | Domaine public, CC0 1.0 (crédit demandé) | https://fdc.nal.usda.gov/ (page d'accueil : licence CC0) · licence : https://creativecommons.org/publicdomain/zero/1.0/ |
+| USDA, FoodData Central, SR Legacy (avril 2018) | `FoodData_Central_sr_legacy_food_csv_2018-04.zip` | Domaine public, CC0 1.0 | mêmes liens |
+
+Les fichiers bruts restent sur le Mac (dossier privé), jamais dans le dépôt ; le script vérifie leur empreinte SHA-256 avant de les lire. Chaque fichier produit porte la citation, la licence et la date de chaque source (clé `sources`).
+
+**Fait (18/12)**
+- `dev/tools/aliments.py` : fabrique `dev/aliments/fr.json`, `us.json` et `es.json`, plus `dev/tools/aliments_corresp.json` et `dev/tools/aliments_a_verifier.json`. Lancer : `cd dev && python3 -I tools/aliments.py --brut <dossier des fichiers bruts>`.
+- **France** : 3 323 fiches Ciqual, 561 Ko (150 Ko compressé). **États-Unis** : 1 500 fiches (195 Foundation, 1 305 SR Legacy) avec un nom français traduit, 300 Ko (76 Ko compressé). **Espagnol** : 406 fiches françaises avec leur nom espagnol + `es.json` (10 Ko, 327 mots espagnols vers le mot français cherché).
+- Une fiche = identifiant de source (`ciq:…`, `usda:…`), nom français, nom espagnol si sûr, état (cru, cuit ou vide), famille (26), les 8 valeurs du Journal (kcal, protéines, glucides, lipides, fibres, sucres, AG saturés, sel) et 12 vitamines et minéraux, pour 100 g. Valeur inconnue = `null`, jamais 0 inventé.
+- Les 86 aliments actuels (`FOODS_BASE` de `data.js`, non modifié) : 75 ont leur fiche Ciqual identique, 8 une fiche « proche », 3 aucune (queso fresco de Burgos, whey, créatine : ils restent tels quels).
+- Contrôles par programme : pas de doublon nom + état, kcal ≈ 4P + 4G + 9L (écart > 15 % et > 8 kcal noté, valeur officielle gardée), plafond de 1,5 Mo par pays, les 86 retrouvés. `dev/tools/test_aliments.py` : 43 532 vérifications OK.
+- Traductions faites à la main par Claude (Gemini : 0 tâche) : `aliments_trad_en.txt` (morceaux de noms USDA vers le français, avec accord) et `aliments_trad_es.txt` (noms Ciqual vers l'espagnol d'Espagne, et mots de recherche repris du lexique de 100 aliments relu).
+
+**Choix « à valider » par Vuthy**
+1. États-Unis : 1 500 aliments courants (Foundation d'abord, puis les noms les plus simples) ; les morceaux de viande très précis, les marques et les plats de chaînes sont laissés de côté.
+2. Noms américains traduits morceau par morceau (« Poulet, blanc, viande seule, rôti ») : exacts mais un peu « catalogue ».
+3. Nom espagnol seulement quand toute la traduction est sûre (406 fiches) ; sinon la recherche passe par `es.json` (« pollo » trouve toutes les fiches « Poulet »).
+4. « traces » et « < x » de Ciqual comptés 0 ; aliments sans kcal ou sans une des 3 macros écartés (161, listés).
+5. Un produit « à cuire » (frites surgelées, gnocchis, semoule précuite) est marqué **cru** : on le pèse avant de le cuire.
+6. Les 8 correspondances « proches » (skyr → spécialité laitière riche en protéines, galletas María → petit beurre, frites, soupe, poêlée de légumes, sauce tomate, kebab, cola) et les 3 sans fiche.
+
+**Bugs et limites connus**
+- 225 lignes dans `aliments_a_verifier.json` : 161 aliments Ciqual écartés faute de valeur, 39 écarts de calories (fruits secs, édulcorants, sons de céréales, graines germées : c'est la source, valeur gardée), 25 cru ou cuit douteux (8 relus à la main).
+- Ciqual : le steak grillé (128 kcal) est plus bas que le steak cru (229 kcal) ; valeur officielle gardée, à relire (b6).
+- Quelques noms américains restent lourds (« Pommes de terre à chair jaune, en galettes râpées, râpées »).
+
+**Prochaines étapes**
+- Lot L2 : brancher `fr.json` / `us.json` dans la recherche (pays réglable), garder les 3 aliments sans fiche, ne jamais recalculer un journal déjà noté.
+- Relire avec Vuthy les choix ci-dessus et un échantillon de noms (deuxième avis possible par la Coordination).
+
