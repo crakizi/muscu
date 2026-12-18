@@ -26,6 +26,14 @@ Claude reste le cerveau et le seul responsable ; Gemini 4 Neon (CLI officiel `ag
 - **Comment l'appeler** : refaire la copie en lecture `~/gemini-contexte/` (script privé `.private/outils/gemini-sync.sh` : tout le projet, `.private/` et la mémoire, secrets remplacés par `[SECRET RETIRÉ]`, consignes dans `GEMINI.md`), puis `agy -p "…" --model gemini-4-neon-high --sandbox --mode plan` lancé dans `~/gemini-contexte/`. Écrire dans la question « seulement lire des fichiers, aucune commande de terminal » (sinon l'appel revient vide). Jamais `--dangerously-skip-permissions`. Seule la Coordination appelle Gemini ; un domaine qui en a besoin le demande dans son rapport.
 - **Suivi** : chaque compte-rendu porte la ligne « Gemini : N tâches, X gardées telles quelles, Y corrigées, Z refaites par Claude ». Une catégorie qui donne un résultat moins bon deux fois de suite n'est plus confiée à Gemini et Vuthy est prévenu. Quota Gemini épuisé : continuer sans Gemini, sans bloquer Vuthy.
 
+## Photos de plats avec ChatGPT (décidé par Vuthy le 18/12/2026)
+Pour les photos des recettes et des diètes (vraies photos réalistes, Q47), Claude se sert de l'outil d'images de l'appli ChatGPT du Mac, **avec l'abonnement déjà payé : jamais de clé API ni de facturation** (si on en demande une, s'arrêter et demander à Vuthy). Claude reste le seul responsable, comme pour Gemini.
+- **Comment** : Claude pilote l'appli sur le Mac (écran déverrouillé), dans une conversation réservée aux photos de plats. Il ne lit ni ne note rien des autres conversations du compte, et remet l'appli comme il l'a trouvée. Pour récupérer une image : l'ouvrir en grand et la capturer sans les boutons (ne jamais rogner le bas, ça décentre le plat).
+- **Style** : la règle de style privée (`.private/propositions/2026-12-18-photos-plats/REGLE-DE-STYLE.md`) et les 6 photos modèles validées le 18/12. Claude vérifie chaque image : plat fidèle et bien centré, bols et assiettes vraiment ronds (mesurés), pas de rendu « IA », aucun texte, aucune personne ni main, aucune marque.
+- **Jamais** : aucune décision (Vuthy choisit chaque image ; rien n'entre dans l'app sans son choix), aucun secret ni donnée personnelle dans les demandes, pas de code. Poids annoncé avant d'intégrer (≈ 30 à 60 Ko par photo en WebP 600×600).
+- Gemini (catégorie F) reste en renfort pour chercher des pistes de visuels.
+- **Suivi** : le compte-rendu porte la ligne « ChatGPT : N images, X gardées, Y refaites ».
+
 ## Organisation
 - **Coordination** = la session principale : elle reçoit les demandes de Vuthy, les répartit aux sous-agents de domaine (`.claude/agents/` : nutrition, cuisine, muscu, programmes, amis, design, testeur, memoire), vérifie, fusionne et publie (skill `publier`).
 - **Domaines** = un sous-agent ou une session par domaine, sur sa branche `sec/<domaine>` (worktree conseillé pour travailler en parallèle), qui livre avec la skill `livrer`.
