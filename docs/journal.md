@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 18/12/2026 — Décisions Séance 1-10 et Nutrition / Cuisine 1-10 enregistrées (Coordination)
+- **Reçu de Vuthy** (projet « Mon app ») : les 10 décisions de la séance (montre, import, sauvegarde, cartes, minuteur, course reportée, garde-fou, types de série, widgets, livres) et les décisions Nutrition / Cuisine (base France + États-Unis, profil, diètes, recettes, frigo, prix, coach, courses, ordre de construction). Définitives.
+- **Rangé** : `decisions.md` (deux tableaux), `questions-tranchees.md` (+23 lignes, 243 décisions), `questions-ouvertes.md` (Q7 et Q40 fermées, Q19 / Q21 / Q29 complétées, Q41 à Q46 ajoutées), `domaines/muscu.md` § 30 et nouveau § 30 bis, `nutrition.md` § 14, `cuisine.md` § 13, `feuille-de-route.md` (ordre Nutrition / Cuisine, idées gardées dans « Plus tard »), `ETAT.md` (où on en est pour chaque décision).
+- **Relevés du code (sans rien changer)** : séance 7, 8, 10 ; plan de l'étape 1 Nutrition (6 lots) ; plan Cuisine étapes 2-3 et avis sur la diète liée à l'entraînement. Écart trouvé : l'objectif de calories change tout seul chaque lundi (contraire à la décision du coach).
+- **Rien de codé, rien publié.** Branche `coord/decisions-2026-12-18` (part de `coord/revue-2026-12-17-7`).
+
 ## 17/12/2026 (9) — Publication : onglet Séance du web pareil que l'iPhone (« Publie » de Vuthy)
 - **Publié** : `claude/seance-web-pareille` (`77d6543` : avant la séance comme l'iPhone, en-tête compact, tableau SÉRIE · PRÉCÉDENT · KG · RÉPS · ✓, pavé, repos et chrono dans la barre du bas ; ce que le web avait en plus est rangé, pas supprimé, choix V167 à V174 ; détail `muscu.md` § 33) et la revue courte de la mémoire `coord/revue-2026-12-17-6` (docs seulement). `main` avant : `1e5e7d5` ; publication `ad2b9eb`, version `1797521227`, vérifiée en ligne.
 - **Tests juste avant** : iPhone 390 sur 390 ; `testscenarios` 80 sur 81 (« Copier hier », déjà connu) ; `testfin` 102/102, `testhistoc` 70/70, `testcatalogue` 66/66, `testseance2` 61/61, `testremplacer` 104/104, `testconseil` 30/30, `testseanceweb` 14/14 ; version compilée ouverte, 5 onglets, 0 erreur.

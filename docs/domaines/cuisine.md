@@ -65,7 +65,7 @@ Source : conversation claude.ai « Cuisine » (2bde4a18-2ca0-4dc2-bad0-2a16cc03d
 - `Store.set` déclenche un rendu sauf si un champ est en cours d'édition (`isEditing`) : penser au `blur()` sur les cases à cocher.
 - Tests : `dev/testcuisine.py`, `dev/testscenarios.py` ; build `python3 build.py --local`.
 
-## 13. De A à Z : où on en est, et la suite (17/12/2026)
+## 13. De A à Z : où on en est, et la suite (17/12/2026 ; décidé le 18/12)
 Relecture complète du code Cuisine, sans rien changer. **Sur iPhone, toute la Cuisine est la page web affichée dans l'app** : aucun écran natif.
 
 **État (web)**
@@ -90,4 +90,4 @@ Relecture complète du code Cuisine, sans rien changer. **Sur iPhone, toute la C
 
 **Ordre conseillé** : 1. défauts, Q6 et Q7 ; 2. étapes dans les recettes et texte collé ; 3. petite sélection de recettes écrites par nous, valeurs recalculées (après la base d'aliments) ; 4. plan ajustable ; 5. plus tard : prix moyens déjà remplis, liste de courses à deux.
 
-**À décider avec Vuthy** (conseil entre parenthèses) : recettes toutes faites (40 à 60, écrites par nous) ; import (lien de site ou texte collé d'abord) ; cuisine pas à pas (une étape en grand, minuteur, écran allumé) ; plan non suivi (l'app propose d'ajuster, jamais toute seule).
+**Décidé le 18/12** (tableau complet dans `decisions.md`, « Nutrition et Cuisine de A à Z ») : recettes de trois sources avec une étiquette visible (« testée », « importée », « adaptée IA ») et valeurs toujours recalculées par notre base ; import des vidéos des réseaux gardé pour toujours ; mode cuisine une étape à la fois, minuteur, écran allumé ; frigo en liste avec des gestes (Frigo / Congélo / Placard, glisser pour congeler ou « mangé », bouton « jeté »), Q7 fermée ; 3 tickets de caisse gratuits par mois ; prix moyens marqués « ≈ » par pays ; liste de courses par rayon avec mode magasin ; diètes : toutes faites ou personnalisée, liée à l'entraînement seulement si la partie sport est cochée. Ordre : recettes (étape 2), courses + frigo + prix (étape 3), diètes (étape 4), IA en Pro (étape 5).

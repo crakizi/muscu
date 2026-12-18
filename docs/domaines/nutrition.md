@@ -112,7 +112,7 @@ Un seul endroit dans le code : `dev/src/activite.js` (`actSource`, `actBurn`, `a
 - « Ta dépense de la semaine » affiche `targets().tdee` (adaptative quand il y a assez de données, sinon repos × activité du profil).
 - Calories de départ (choix C de Vuthy, 05/12) : la cible garde « repos × activité du profil » ; après 7 jours avec des pas notés, Nutrition proposera de changer de niveau en un toucher, jamais tout seul. Elle lit `actSource(k).steps` / `hasSteps` et `actAvg(n).withSteps`.
 
-## 14. De A à Z : où on en est, et la suite (17/12/2026)
+## 14. De A à Z : où on en est, et la suite (17/12/2026 ; décidé le 18/12)
 Relecture complète du code Nutrition, web et iPhone, sans rien changer. Ce qui manque, dans l'ordre conseillé.
 
 **État**
@@ -138,4 +138,4 @@ Relecture complète du code Nutrition, web et iPhone, sans rien changer. Ce qui 
 
 **Ordre conseillé** : 1. défauts ; 2. profil pour tous (homme / femme, « je ne mange pas », allergies) ; 3. base d'aliments (une fiche par aliment, cru ou cuit, source visible, pays réglable) ; 4. le quotidien en natif sur iPhone (favoris, copier hier, ajout rapide, poids), puis Santé ; 5. IA sans clé à coller, avec accord avant l'envoi (Q39, point S2) ; 6. options : eau, widget.
 
-**À décider avec Vuthy** (conseil entre parenthèses) : pays de la base en premier (France + États-Unis) ; ce que demande le profil (l'essentiel seulement) ; quoi porter d'abord sur iPhone (le quotidien) ; quand retirer la clé d'IA (dès qu'une autre personne teste) ; eau et jeûne (eau facultative, pas de jeûne) ; poids visé et rythme doux (oui, facultatif).
+**Décidé le 18/12** (tableau complet dans `decisions.md`, « Nutrition et Cuisine de A à Z ») : base France + États-Unis, une fiche par aliment, cru ou cuit, source visible, hors ligne, pays réglable ; profil nutrition complet, ce qu'on demande au début se décide avec le questionnaire, à la fin ; toute l'IA est payante ; bilan du lundi gratuit sans IA, rien ne change sans « Accepter » ; un seul coach en Pro pour le sport et la nutrition. **Ordre de construction** : 1) suivi de base (journal, base France + États-Unis, code-barres, profil, bilan du lundi) ; 2) recettes ; 3) courses + frigo + prix « ≈ » ; 4) diètes ; 5) IA en Pro ; 6) plus tard. Pas encore décidé : eau et jeûne, poids visé, quand retirer la clé d'IA (le plan de l'étape 1 est dans `ETAT.md`).

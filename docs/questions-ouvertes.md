@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **169 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 18/12/2026 : **39 questions**, **12 choses à faire par Vuthy**, **169 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -18,7 +18,6 @@ _Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **1
 | Q4 | 22/11 | Nutrition | Garder le raccourci « Recette avec mon frigo » dans le Journal ? Aujourd'hui : retiré | `ETAT.md`, `decisions.md` |
 | Q5 | date inconnue | Nutrition | « Mes besoins » doit revenir dans Nutrition (accord du 22/11) : que veux-tu savoir quand tu l'ouvres, pour choisir où le ranger ? Aujourd'hui : replié dans Cuisine › Plan | `ETAT.md`, `nutrition.md` |
 | Q6 | 12/12 | Cuisine | Test automatique « Copier hier » qui échoue : prendre la correction conseillée (`bbe96f3`) ? Aujourd'hui : deux corrections prêtes, aucune fusionnée | `journal.md` |
-| Q7 | 22/11 | Cuisine | Alléger le Frigo (65 boutons) : un toucher sur un aliment ouvre ses actions et le frigo 3D passe derrière une icône, d'accord ? Aujourd'hui : pas fait | `ETAT.md`, `feuille-de-route.md` |
 | Q8 | 12/12 | Muscu | Publier les 10 corrections de « Ma salle — ajouter son matériel » ? Prêtes, pas en ligne | `ETAT.md`, `muscu.md` |
 | Q9 | 12/12 | Muscu | Matériel ajouté qui peut être écrasé entre deux appareils : ranger chaque matériel à part (conseillé) ou fusionner à la réception ? Aujourd'hui : pas corrigé | `ETAT.md`, `muscu.md` |
 | Q10 | 11/12 | Muscu | Saut immédiat vers une lettre lointaine de la liste d'exercices : accepter des lignes de hauteur fixe ? Aujourd'hui : 1 à 3 secondes d'attente | `muscu.md`, `journal.md` |
@@ -29,15 +28,15 @@ _Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **1
 | Q16 | 20/11 | Muscu | Valider une série toute seule dès que la charge et les reps sont remplies ? | `feuille-de-route.md` |
 | Q17 | date inconnue | Muscu | Peux-tu décrire ton échauffement jambes, pour l'ajouter ? | `feuille-de-route.md`, `amis.md` |
 | Q18 | date inconnue | Muscu | Quel est le nom exact de l'exercice de rotation à 90° ? | `feuille-de-route.md`, `amis.md` |
-| Q19 | 12/12 | Programmes | Pilates et séances du même genre (idée du 12/12) : les ajouter au catalogue, et quand ? | `mes-idees.md` |
+| Q19 | 12/12 | Programmes | Pilates et séances du même genre (idée du 12/12) : les ajouter au catalogue, et quand ? (18/12 : d'abord un seul minuteur « effort / repos » pour HIIT, yoga et pilates ; le mode guidé plus tard — reste à dire quand les ajouter au catalogue) | `mes-idees.md`, `decisions.md` |
 | Q20 | 22/11 | Programmes | Quels programmes hors musculation faire en premier : cardio zone 2, HIIT, camp, abdos ? (idée élargie depuis à tous les types, liste pas encore choisie) | `ETAT.md`, `programmes.md` |
-| Q21 | 22/11 | Programmes | Ajouter un programme de course « de 0 à 5 km » ? Conseil : seulement si c'est utile | `ETAT.md`, `programmes.md` |
+| Q21 | 22/11 | Programmes | Ajouter un programme de course « de 0 à 5 km » ? Conseil : seulement si c'est utile (18/12 : la course est reportée, d'abord une étude du marché des applis de course) | `ETAT.md`, `programmes.md`, `decisions.md` |
 | Q24 | 12/12 | Design | Quelle image de Kettle (la mascotte) choisis-tu parmi les pistes montrées ? Aujourd'hui : aucune choisie | `journal.md` |
 | Q25 | 12/12 | Design | App iPhone, écran par écran : « fiche qu'on baisse » ou « page avec flèche retour » ? Conseil : page pour consulter (fiche exercice, réglages, Ma salle, séance passée), fiche pour une tâche courte (ajouter, remplacer, terminer) | `mes-idees.md` |
 | Q26 | 26/11 | Design | Quelle couleur de marque pour le logo, l'icône et la barre d'état ? Aujourd'hui : le bleu du logo | `design-system.md` |
 | Q27 | 26/11 | Design | Proposer un jour un réglage « Apparence » (palette, intensité des couleurs) ? Aujourd'hui : caché | `design-system.md` |
 | Q28 | 12/12 | Coordination | Réglage « Enable Telemetry » (envoi de statistiques d'usage) de l'outil Gemini : le laisser ou le couper ? | `journal.md` |
-| Q29 | 11/12 | Coordination | Vrai coach IA (conseils et suivi personnalisés) : lancer la recherche complète maintenant, ou plus tard ? Aujourd'hui : première réponse donnée, rien de conçu | `mes-idees.md` |
+| Q29 | 11/12 | Coordination | Vrai coach IA (conseils et suivi personnalisés) : lancer la recherche complète maintenant, ou plus tard ? Aujourd'hui : première réponse donnée, rien de conçu (18/12 : décidé qu'il y aura un seul coach, en Pro, pour le sport et la nutrition, et un bilan du lundi gratuit sans IA ; reste : quand lancer la recherche complète) | `mes-idees.md`, `decisions.md` |
 | Q30 | 22/11 | Coordination | Vieux tests automatiques cassés : les supprimer ou les mettre à jour ? Aujourd'hui : laissés tels quels | `ETAT.md`, `tests.md` |
 | Q32 | 17/12 | Amis | Profil public : possible au choix (dit le 22/11) ou supprimé, seulement amis ou moi seul (lot 2 du 05/12) ? | `amis.md` |
 | Q33 | 17/12 | Coordination | Règle à confirmer : « 5 programmes maximum ». A) partout · B) seulement pour la première liste de novembre · C) l'enlever (conseillé) | `programmes.md` |
@@ -46,7 +45,12 @@ _Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **1
 | Q36 | 17/12 | Coordination | Règle à confirmer : « 2 ou 3 actions visibles au plus ». A) limite stricte · B) un repère, la simplicité reste la règle (conseillé) · C) enlever le chiffre | `regles.md` |
 | Q37 | 17/12 | Coordination | Règle à confirmer : « les données personnelles dans le code, ce n'est pas grave pour l'instant » (01/12). A) garder · B) jusqu'à l'ouverture à d'autres personnes · C) les remplacer maintenant par un profil d'exemple (conseillé) | `ETAT.md` |
 | Q39 | 17/12 | Coordination | Les 6 points à trancher avant l'App Store (S1 à S6) : d'accord avec ce qui est proposé ? | `decisions.md` |
-| Q40 | 17/12 | Muscu | Remettre les boutons − / + directs sur kg et reps dans la séance iPhone ? A) oui, à côté du pavé · B) oui, à la place du pavé · C) non. Aujourd'hui : le pavé seul (− / + retirés de l'iPhone le 06/12, toujours sur le web) | `muscu.md` |
+| Q41 | 18/12 | Nutrition | Base États-Unis : une sélection d'environ 1 500 aliments courants avec des noms français vérifiés, plutôt que 8 000 lignes brutes en anglais ? (conseil : oui) | `ETAT.md`, plan nutrition du 18/12 |
+| Q42 | 18/12 | Nutrition | Pays des aliments deviné d'après la région du téléphone, puis modifiable dans le Profil ; en Espagne, valeurs françaises avec les noms espagnols reconnus dans la recherche ? (conseil : oui) | `ETAT.md` |
+| Q43 | 18/12 | Nutrition | Allergie : montrer les aliments concernés en bas de la liste avec « contient : … », plutôt que les cacher ? (conseil : montrer, jamais cacher en silence) | `ETAT.md` |
+| Q44 | 18/12 | Cuisine | Import de recettes des réseaux : gratuit pour le texte (description ou texte collé), Pro pour lire la vidéo elle-même ? (conseil : oui) | `ETAT.md` |
+| Q45 | 18/12 | Cuisine | Frigo, glisser à gauche « mangé » : retirer seulement le produit, avec un bouton « Noter au journal » dans la barre « Annuler » ? (conseil : oui) | `ETAT.md` |
+| Q46 | 18/12 | Cuisine | Diètes : seulement nos recettes « testées », ouvertes à partir d'environ 150 recettes ? (conseil : oui) | `ETAT.md` |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 
@@ -142,7 +146,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V59 | 06/12 | Séance iPhone : paliers des « très gros records » (développé couché 100 / 140 kg, squat 140 / 180 / 200, soulevé de terre 180 / 200 / 250) ; 100, 140, 180 et 200 viennent de Vuthy, les autres valeurs de Claude | `muscu.md`, `ETAT.md` |
 | V60 | 06/12 | Séance iPhone : 🥈 « meilleur de l'année » = les 12 derniers mois | `muscu.md`, `ETAT.md` |
 | V61 | 06/12 | Séance iPhone : son et vibration du record allumés par défaut | `muscu.md`, `ETAT.md` |
-| V62 | 06/12 | Séance iPhone : « Annuler » visible 5 secondes ; « Retirer » une série validée enlève aussi la ligne | `muscu.md`, `ETAT.md` |
+| V62 | 06/12 | Séance iPhone : « Annuler » visible 5 secondes ; « Retirer » une série validée enlève aussi la ligne (« Annuler » 5 s confirmé par la décision 7 du 18/12) | `muscu.md`, `ETAT.md` |
 | V64 | 06/12 | Séance iPhone : fiche : « Erreurs fréquentes » reprises seulement pour une liste fermée de variantes | `muscu.md`, `ETAT.md` |
 | V65 | 06/12 | Séance iPhone : fiche ouverte hors séance : le bloc s'appelle « Réglages » (variante, repos, reps visées) | `muscu.md`, `ETAT.md` |
 | V66 | 06/12 | Séance iPhone : Classement : phrase spéciale pour la poulie et les exercices sans charge, sans bouton « Ajouter des amis » | `muscu.md`, `ETAT.md` |
@@ -242,7 +246,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V167 | 17/12 | Séance web pareille que l'iPhone : le bouton « Liste / Salle 3D » du haut est retiré de l'écran ; la Salle 3D s'ouvre depuis le menu du titre (pendant) et depuis la feuille du lieu (avant) | `muscu.md` § 33 |
 | V168 | 17/12 | Séance web : la case « Date », la ligne des calories, « Modifier » et la durée « N min ▾ » rangés dans le menu du titre « Nom ▾ » (Changer la date, Calories de la séance, Corriger la durée…) | `muscu.md` § 33 |
 | V169 | 17/12 | Séance web : le mannequin des muscles, « Dernière fois (date) @RIR » et la pastille « Objectif » ne sont plus sur la carte : colonne PRÉCÉDENT, chiffres proposés en gris et fiche de l'exercice | `muscu.md` § 33 |
-| V170 | 17/12 | Séance web : les boutons − / + , le dessin des disques et les pastilles RIR / Échauff. passent dans le pavé (− / + , « Par côté : … », types de série, RIR) | `muscu.md` § 33 |
+| V170 | 17/12 | Séance web : les boutons − / + , le dessin des disques et les pastilles RIR / Échauff. passent dans le pavé (− / + , « Par côté : … », types de série, RIR) (types de série : remplacé le 18/12, décision 8, ils sortent du pavé) | `muscu.md` § 33 |
 | V171 | 17/12 | Séance web : le gros bouton « ✓ 105 kg × 8 » remplacé par un ✓ sur chaque ligne ; « Fini » dans le menu ⋯ ; « Terminer la séance » du bas remonté dans l'en-tête | `muscu.md` § 33 |
 | V172 | 17/12 | Séance web : ▲ seulement quand c'est mieux que la dernière fois (les ＝ et ▼ du web retirés de l'affichage) | `muscu.md` § 33 |
 | V173 | 17/12 | Séance web : repos dans la barre du bas comme l'iPhone (« Repos », gros temps, −15 s, +15 s, « Passer » ; à la fin « C'est reparti ! » + « OK ») ; le ✕ devient « Passer » | `muscu.md` § 33 |

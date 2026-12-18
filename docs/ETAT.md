@@ -34,6 +34,30 @@ Sauvegarde de l'état au 26/11 : bundle git complet `muscu-sauvegarde-2026-11-26
 | Séance web pareille que l'app iPhone (06/12) | `idee/web-pareil-iphone` (`a730d47`) | Idée mise de côté au début du lot 1 ; **reprise autrement et en ligne le 17/12** (`claude/seance-web-pareille`, version `1797521227`, `muscu.md` § 33) |
 | Fin de séance : une case par changement (décidé le 06/12) | `claude/seance-iphone-parite` | **En ligne le 17/12** (version `1797510026`), web et iPhone |
 
+## Décisions du 18/12 (Séance 1-10, Nutrition et Cuisine 1-10) : où on en est
+_Décisions définitives de Vuthy, tableaux dans `decisions.md`. Rien n'est encore codé pour elles le 18/12. Branche des documents : `coord/decisions-2026-12-18` (pas sur `main`)._
+
+**Séance** (détail et pièges : `domaines/muscu.md` § 30 bis)
+| Décision | Fait | Reste à faire | Taille |
+|---|---|---|---|
+| 1 Carte de l'écran verrouillé (aussi sur la montre) | cahier du 10/12 | tout : module natif et build de développement | gros |
+| 2 Import de l'historique | rien | import des deux grandes applis, puis n'importe quel tableau | moyen |
+| 3 Sauvegarder / Tableau pour Excel | copier-coller d'un texte dans le Profil web | fichier et tableau | petit à moyen |
+| 4 Cartes à partager | rien | résumé, record, fond transparent | moyen |
+| 5 Minuteur effort / repos | rien (chrono d'une série et repos seulement) | un minuteur pour HIIT, yoga, pilates, avec Programmes | moyen |
+| 6 Course et vélo | — | reporté : étude du marché d'abord | — |
+| 7 « C'est bon ? » + « Annuler » 5 s | « Annuler » 5 s après le retrait d'une série (iPhone et web) | le garde-fou (aucune limite aujourd'hui) ; « Annuler » après le retrait d'un exercice et après « Les retirer » | petit à moyen |
+| 8 Types de série | 4 types (normale, W, D, F), rangée dans le pavé | retirer la rangée, feuille au toucher du numéro, 7 techniques avancées, saisie « 6+3+2 » | moyen à gros |
+| 9 Widgets | rien | 8 widgets + écran verrouillé (module natif) | gros |
+| 10 Livres (lb) | rien, tout en kg | Profil › Unités (charges et poids du corps séparés), affichage converti partout, disques en lb, proposition en voyage (fuseau horaire seulement : le pays du réseau n'est plus lisible sur iPhone) | gros |
+
+**Nutrition et Cuisine**
+- **Étape 1 (suivi de base sur iPhone), plan du 18/12, pas commencé** : L0 défauts (scanner iPhone sans issue pour un produit inconnu, fibres 30 / 25 g) ; L1 fabrication de la base France + États-Unis (Ciqual, sélection USDA, cru/cuit, source, moins de 1 Mo par pays, hors ligne) ; L2 la base dans l'app (pastille CRU/CUIT, source, Profil › Pays des aliments) ; L3 profil nutrition ; L4 bilan du lundi avec « Accepter » ; L5 journal complet en natif. Plan détaillé : privé, `.private/rapports/2026-12-18-plans/nutrition.md`.
+- **Écart avec la décision 8 (coach)** : aujourd'hui l'objectif change **tout seul** chaque lundi (`weeklyAdjust`, `dev/src/nutrition.js:33`, appelé par `targets()` dans `core.js:81`) ; la décision dit « rien ne change sans Accepter ». Corrigé au lot L4.
+- **Étapes 2-3 (recettes, courses, frigo, prix)**, plan du 18/12, pas commencé : 2.0 défauts du plan de repas (il utilise `targets()` et ignore le type de jour) ; 2.1 recettes natives avec étapes et étiquette ; 2.2 mode cuisine ; 2.3 base de confiance (30 recettes d'abord) ; 2.4 import ; 3.1 frigo en liste avec gestes ; 3.2 rappels ; 3.3 courses par rayon ; 3.4 mode magasin ; 3.5 prix « ≈ » ; 3.6 liste partagée (en dernier). Plan : `.private/rapports/2026-12-18-plans/cuisine.md`.
+- **Diète liée à l'entraînement** : le lien lui-même est facile (`dayTargets()` existe ; il faut le couper quand la partie sport n'est pas cochée). Le difficile est la variété sans erreur : il faut environ 150 recettes marquées (allergènes, féculent, cuisine) ; choix et portions calculés sans IA, puis revérifiés par notre base.
+- **Questions de ces plans pour Vuthy** : voir `questions-ouvertes.md`, Q41 à Q46.
+
 ## Migration vers l'app mobile Expo (décidée le 27/11)
 | Étape | Statut |
 |---|---|
@@ -263,6 +287,7 @@ Le rangement de `.private/` est décrit dans `CLAUDE.md`, « Où sont les choses
 | Gravité | Domaine | Bug |
 |---|---|---|
 | Moyenne | Muscu / app iPhone | Relevé le 17/12 : en fin de séance, « Les marquer faites » peut noter, pour une ligne grise jamais touchée, une autre valeur que celle affichée dans la ligne (la fenêtre montre bien la valeur qui sera notée) |
+| Moyenne | Nutrition | Relevé le 18/12 (lu dans le code) : l'objectif de calories change tout seul chaque lundi (`weeklyAdjust`), alors que la décision du 18/12 dit « rien ne change sans Accepter » ; prévu au lot L4 de l'étape 1 |
 | Faible | Nutrition | Relevé le 17/12 (lu dans le code) : objectif de fibres 30 g dans le Journal (`core.js`) et 25 g dans « Mes besoins » (`nutrition.js`) |
 | Faible | Cuisine | Relevé le 17/12 (lu dans le code) : « Mangé » dans le plan note toujours sur aujourd'hui ; fibres, sucres et sel notés 0 au lieu d'« inconnu » dans le plan et le batch |
 | Moyenne | Muscu / app iPhone | « Ajouter un exercice » › A → Z, colonne de lettres (dans `main`) : toucher une lettre lointaine s'arrête en route, la lettre touchée n'est pas la bonne (A donne E), glisser le doigt s'arrête dès la 2e lettre. ✅ **Corrigé et publié le 11/12 (soir, version `1797008980`, publication `96029e9`)** — venait de `coord/colonne-lettres` (posée sur `claude/muscu-7e5b82`), vérifié au simulateur. Reste : premier saut lointain lent (1 à 3 s) ; pas essayé sur un vrai iPhone. Détail : journal du 11/12 (soir). |
