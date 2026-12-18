@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 18/12/2026 : **247 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 18/12/2026 : **249 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -28,7 +28,7 @@ _Relevé du 18/12/2026 : **247 décisions** de Vuthy. Fichier public : aucune do
 - 04/12 — L'app est pour tout le monde, personnalisée pour chacun ; Vuthy est le premier testeur (remplace « d'abord pour Vuthy seul » du 21/11)
 - 17/12 — L'onglet Séance du web est pareil que celui de l'app iPhone (« je préfère que tout soit pareil », pour suivre l'avancement sur le web) ; ce que le web avait en plus est rangé, à revoir avec V167 à V174 (remplace le choix du 06/12 ; `muscu.md` § 33)
 
-## Organisation (12)
+## Organisation (13)
 
 - (date inconnue) — Refusé : une conversation par section coordonnée à la main (trop de copier-coller)
 - (date inconnue) — Refusé : des tâches planifiées par section (bloquées sans accord, « galère »)
@@ -40,6 +40,7 @@ _Relevé du 18/12/2026 : **247 décisions** de Vuthy. Fichier public : aucune do
 - 12/12 — Gemini aide pour 3 choses : gros résumés, deuxième avis de relecture, travail répétitif à format fixe
 - 12/12 — Refusé : confier à Gemini la recherche sur le web et l'écriture de code
 - 12/12 — Gemini sert aussi à chercher des pistes en image
+- 18/12 — Exception à la règle du 12/12 : le **ramassage de diètes et de recettes sur Internet** (sites, blogs, réseaux sociaux, vidéos, applis) peut être confié à Gemini (gros du travail), Claude vérifie ; la recherche sur le web reste sinon faite par Claude
 - 17/12 — Un agent « memoire » et une revue chaque dimanche, programmée, et après chaque « publie » (exception au refus des tâches planifiées par section)
 - 17/12 — Verrou sur `main` : Vuthy clique « Autoriser » avant chaque envoi (« Oui, installe », ancienne Q38) ; refusé : tout bloquer, ou pas de verrou
 
@@ -102,7 +103,7 @@ _Relevé du 18/12/2026 : **247 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Coach : un bilan du lundi gratuit, calculé sans IA (poids tendance, objectif ajusté, rien ne change sans « Accepter ») ; un seul coach à qui on parle, en Pro, pour le sport et la nutrition (connaît séance, frigo, budget, profil ; propose, ne change rien sans « oui » ; aucun conseil médical ; si seule la nutrition est cochée, il ne parle que de nutrition)
 - 18/12 — Ordre de construction : 1) suivi de base (journal, base France + États-Unis, code-barres, profil, bilan du lundi) ; 2) recettes ; 3) courses + frigo + prix « ≈ » ; 4) diètes ; 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach) ; 6) plus tard : drive, frigo dessiné, mascotte
 
-## Cuisine (16)
+## Cuisine (17)
 
 - 21/11 — Photos des plats créées avec Pollinations ; la clé se saisit dans le Profil
 - 22/11 — « Copier hier » retire aussi les aliments du frigo
@@ -120,6 +121,7 @@ _Relevé du 18/12/2026 : **247 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Frigo, glisser à gauche (ferme Q45) : frigo **personnel** (pas de frigo partagé pour l'instant) ; un produit utilisé dans une recette sort du frigo tout seul et n'est **jamais compté deux fois** au journal ; toucher un produit ouvre « Combien en as-tu pris ? » (Tout · ½ · grammes · Autre…), le reste reste au frigo avec sa date ; « 🗑 Jeté » à côté de « ✓ Mangé » (gaspillage, jamais au journal) ; glisser jusqu'au bout = tout mangé ; barre épurée : un titre puis deux boutons « Noter au journal » · « Annuler », 5 s
 - 18/12 — Diètes, beaucoup plus large (ferme Q46, remplace « seulement nos recettes testées, ~150 recettes ») : environ 40 diètes en 6 familles (Sport · Poids et équilibre · Cuisines du monde, dont française, italienne, marocaine, portugaise, méditerranéenne… · Façons de manger · Choix et croyances · Santé), pour sportifs et non-sportifs ; programmes de 7, 14, 21 ou 28 jours et diètes sans fin dont les repas changent ; on peut reprendre plats, ingrédients et quantités trouvés sur Internet en réécrivant les textes, jamais de photos copiées ; recettes vérifiées par nous (« testée », calories recalculées) ; **la diète personnalisée d'abord et très aboutie** (sportif ou non, objectif, goûts, allergies, régime, budget, temps, matériel, liée à l'entraînement si le sport est coché) ; beaucoup d'images à nous, chargées à la demande ; **toute la bibliothèque de diètes en Pro** (ce qui reste gratuit : à proposer)
 - 18/12 — Diètes « santé » (diabète de type 2, cholestérol, tension, cœliaque, sans lactose, pauvre en FODMAP, grossesse) : **oui**, d'après les recommandations officielles avec la source affichée, phrase en tête « à faire avec ton médecin, cette diète ne remplace pas un traitement », jamais de promesse de soigner, relecture par une diététicienne avant la sortie si possible
+- 18/12 — Diètes et recettes : récupérées partout sur Internet (sites, blogs, réseaux sociaux, vidéos, applis) en gardant plats, ingrédients et quantités, textes réécrits, jamais de photos ni de données d'utilisateurs copiées ; **chacun voit d'abord celles de son pays** (deviné comme « Pays des aliments », modifiable), avec des ingrédients trouvables dans ses magasins ; les cuisines des autres pays restent accessibles
 
 ## Muscu (137)
 
