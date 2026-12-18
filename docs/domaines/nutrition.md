@@ -230,10 +230,45 @@ Décision Nutrition/Cuisine n° 1 du 18/12 et conseil Q42. Branche `claude/nutri
 **Bugs et limites connus**
 - L'app iPhone a toujours besoin d'internet pour s'ouvrir (écran « Pas de connexion », déjà connu) : la base marche hors ligne une fois l'app ouverte, et au lancement si la page vient du cache ; testé au simulateur avec les fichiers de la base inaccessibles (base relue sur le téléphone).
 - Navigateur ou téléphone réglé en anglais américain → base américaine (noms traduits « catalogue », § 15).
-- Le frigo retire un aliment par son nom : un aliment du frigo noté sous un ancien nom n'est pas retiré quand on mange la fiche Ciqual (nom différent).
+- ~~Le frigo retire un aliment par son nom : un aliment du frigo noté sous un ancien nom n'est pas retiré quand on mange la fiche Ciqual (nom différent).~~ Corrigé le 18/12 (lot L5, § 17).
 - Pas d'autre pays que France, États-Unis, Espagne.
 
 **Prochaines étapes**
 - Vuthy : essayer « riz », « poulet », « pollo » sur son iPhone, dire si l'ordre des résultats lui va et valider V212 à V219.
-- Lot L5 : journal complet en natif.
+- ~~Lot L5 : journal complet en natif.~~ Fait (§ 17).
+
+## 17. Le journal complet en natif sur iPhone (lot L5, 18/12/2026, nuit)
+
+Dernier lot de l'étape 1 Nutrition. Branche `claude/nutrition-l5` (contient L0, L4, L3, L1, L2 et le correctif des scénarios). **Prêt, pas publié.**
+
+**Fait (18/12)**
+- **Correctif du frigo (régression de L2)** : noter une fiche de la base (« Poulet, filet sans peau grillé/poêlé ») retire aussi du frigo l'aliment rangé sous l'ancien nom (« Blanc de poulet (cuit) »), et l'inverse. `fridgeFind` (`fridge.js`, petit point d'accroche) essaie d'abord le nom, puis l'autre nom donné par `alSameFood` (`aliments.js`, d'après les 83 correspondances `AL_ANCIENS`). Rien n'est renommé (frigo et journal gardent leurs noms). Vaut pour l'ajout, « Copier hier », les favoris, les recettes, la préparation (batch) et le pont de l'iPhone. Test : `dev/testfrigonoms.py` (16 contrôles, dont les 83 paires dans les deux sens).
+- **iPhone, écrans natifs** (les calculs restent ceux du web, par le pont `bridge.ts` : `dayTypes`, `dtSet`, `copyInfo`, `copyGo`, `favs`, `favAdd`, `favDel`, `favSave`, `quick`, `weight`, `setWeight` ; `day` donne en plus la veille, le poids du jour et `l5`) :
+  - **Type du jour** : toucher la pastille « 🏋️ Jour muscu · prévu ▾ » ouvre une feuille : « Auto » (ce que l'app déduit, avec la raison) puis Muscu, Sport, Cardio, Repos ; toucher une ligne enregistre et ferme ; une phrase dit ce que ça change (glucides ±N %). Même champ que la pastille du web (`dayType`). Web : `dayTypeInfo` coupé en deux (`dayTypeAuto`), rien ne change à l'écran.
+  - **Copier un jour** : « Plus » › « Copier hier », ou « ↺ Même chose qu'hier (N kcal) » quand la journée est vide. Feuille : la liste d'hier, tout coché, ‹ › pour prendre un autre jour, « Copier N aliments · X kcal » ; ce qui est au frigo en est retiré (`entriesConsume`, comme le web).
+  - **Favoris** : dans « Ajouter », bouton « ★ Favoris » sous la recherche (visible seulement quand le champ est vide) : un toucher ajoute tout le favori au repas choisi (et retire du frigo), appui long = supprimer. On en crée par « Plus » › « Enregistrer en favori » (nom proposé : le repas si tout y est, sinon « Ma journée »). Même format que les favoris du web.
+  - **Ajout rapide** : dans « Ajouter », bouton « ⚡ Ajout rapide » : nom, kcal, ou seulement protéines / glucides / lipides (kcal calculées P×4 + G×4 + L×9, affichées dans le bouton « Ajouter 540 kcal »), repas facultatif. Jamais d'IA ici.
+  - **Poids** : « Plus » › « Noter mon poids » (ou « Mon poids (80,2 kg) ») : fenêtre iOS avec le clavier des chiffres, le conseil « au réveil, à jeun… » et le poids tendance ; 30 à 300 kg, vide = effacer ; jamais un jour à venir. Même champ que le web (`weight` du jour).
+  - Dans la liste « Mangé », une ligne d'ajout rapide affiche « ajout rapide » au lieu de « 100 g » (comme le web).
+  - « Plus » ne montre que ce qui sert ce jour-là (pas de « Copier hier » si hier est vide, pas de poids pour demain, pas de favori sur une journée vide).
+- Fichiers iPhone : `src/data/journal.ts` (+ `journal.test.ts`, 7 tests), `src/screens/nutrition/day-type.tsx`, `copy-day.tsx`, `favorites.tsx`, `quick-add.tsx`, routes `src/app/type-jour.tsx`, `copier-jour.tsx` (feuilles à la hauteur du contenu, sans clavier), `add.tsx` (deux boutons + modes), `index.tsx` (pastille, « Plus », « Même chose qu'hier »), `nutrition.ts` (type `DayData`), `_layout.tsx` (2 lignes).
+- Tests : `dev/testjournalnatif.py` (nouveau, 30 contrôles) lance les fonctions du pont dans l'app web et compare au web ; `dev/testfrigonoms.py` (nouveau, 16).
+- Comparaison aux concurrents (version courte) : `.private/analyses/concurrents/comparaisons/journal-copier-favoris-ajout-rapide.md`.
+
+**Écarts web / iPhone (le web n'a pas changé)**
+- Copier : l'iPhone montre la liste à cocher et permet un autre jour ; le web copie tout hier d'un toucher.
+- Poids : le web a une pastille « ⚖️ » dans la ligne du suivi du jour ; l'iPhone le range dans « Plus » (V221).
+
+**Choix « à valider »** : V220 à V226 (`docs/questions-ouvertes.md`).
+
+**Bugs et limites connus**
+- Le poids, le favori et l'ajout ne montrent pas de message de confirmation sur l'iPhone (pas de « toast » natif) : vibration + l'écran se met à jour.
+- Si la base d'aliments n'est pas encore chargée au moment où l'on note (premières secondes après l'ouverture), le frigo ne retrouve que les mêmes noms (comme avant le correctif).
+- Pas vérifié sur un vrai iPhone (simulateur seulement).
+- Sur le simulateur, une fenêtre iOS (poids, favori) ouverte depuis le menu « Plus » apparaît parfois avec un temps de retard ; à surveiller sur le vrai iPhone.
+- Toucher une ligne d'ajout rapide ouvre l'écran des grammes (comme les autres aliments) : changer les grammes change les kcal en proportion (base 100 g).
+
+**Prochaines étapes**
+- Vuthy : essayer sur son iPhone (type du jour, copier hier, favoris, ajout rapide, poids) et valider V220 à V226.
+- Après l'étape 1 : santé et pas (hors étape 1).
 

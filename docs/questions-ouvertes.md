@@ -92,7 +92,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V18 | 04/12 | Aucun jour marqué raté avant ta toute première séance | `accueil.md` |
 | V19 | 04/12 | « Ta semaine » toujours affichée, même quand tout est à 0 | `accueil.md` |
 
-### Nutrition (17)
+### Nutrition (32)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -121,6 +121,13 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V217 | 18/12 | Pastilles CRU (vert pâle) / CUIT (orange pâle), rien quand l'état est sans objet (huile, fromage) ; « Source : … » sous les calories de la fiche ; « produit de marque » dans la liste pour Open Food Facts | `domaines/nutrition.md` § 16 |
 | V218 | 18/12 | Bouton « Produits de marque (en ligne) : « riz » » à la place de « Chercher … sur Open Food Facts » (iPhone : à partir de 3 lettres) | `domaines/nutrition.md` § 16 |
 | V219 | 18/12 | « Sources des données » : feuille sur le web, liste dépliée sur place sur l'iPhone | `domaines/nutrition.md` § 16 |
+| V220 | 18/12 | iPhone, Journal : la pastille « 🏋️ Jour muscu · prévu ▾ » s'ouvre en feuille « Type du jour » : « Auto » (ce que l'app déduit) puis Muscu, Sport, Cardio, Repos ; toucher une ligne enregistre et ferme | `domaines/nutrition.md` § 17 |
+| V221 | 18/12 | iPhone : le poids se note par « Plus » › « Noter mon poids » (fenêtre iOS avec le clavier des chiffres), pas de pastille poids sur le journal iPhone (le web en a une) | `domaines/nutrition.md` § 17 |
+| V222 | 18/12 | iPhone, « Copier hier » : feuille avec la liste d'hier tout cochée (on peut décocher), ‹ › pour un autre jour, bouton « Copier N aliments · X kcal » ; « Même chose qu'hier » ouvre la même feuille (sur le web, un toucher copie tout) | `domaines/nutrition.md` § 17 |
+| V223 | 18/12 | iPhone, « Ajouter » : deux boutons « ★ Favoris » et « ⚡ Ajout rapide » sous la recherche, seulement quand le champ est vide (pas d'onglets comme sur le web) | `domaines/nutrition.md` § 17 |
+| V224 | 18/12 | iPhone, favoris : un toucher ajoute tout le favori au repas choisi (sans confirmation) ; appui long = supprimer ; créé par « Plus » › « Enregistrer en favori » pour toute la journée, nom proposé = le repas si tout y est, sinon « Ma journée » | `domaines/nutrition.md` § 17 |
+| V225 | 18/12 | « Plus » du Journal iPhone ne montre que ce qui sert ce jour-là : Copier hier (si hier a des aliments), poids (jamais pour un jour à venir), Enregistrer en favori (si la journée n'est pas vide), Profil nutrition, Version complète | `domaines/nutrition.md` § 17 |
+| V226 | 18/12 | Frigo : un aliment noté sous le nom d'une fiche de la base retire aussi ce qui est rangé sous l'ancien nom de l'app (et l'inverse) ; comme avant, « Blanc de poulet (cru) » au frigo est aussi retiré quand on mange du poulet cuit (le frigo ne distingue pas cru / cuit) | `domaines/nutrition.md` § 17 |
 
 ### Muscu (145)
 

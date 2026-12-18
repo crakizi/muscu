@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 18/12/2026 — Nutrition lot L5 : le journal complet en natif sur iPhone (prêt, pas publié)
+- **Branche** `claude/nutrition-l5` (contient L0, L4, L3, L1, L2). Dernier lot de l'étape 1 Nutrition.
+- **Correctif** : le frigo retrouve un aliment rangé sous l'ancien nom quand on note la fiche de la base (et l'inverse) ; `fridgeFind` (`fridge.js`, point d'accroche) + `alSameFood` (`aliments.js`). Test `dev/testfrigonoms.py`.
+- **iPhone natif** : type du jour (feuille), copier un jour (feuille à cocher), favoris et ajout rapide (dans « Ajouter »), poids du jour et « Enregistrer en favori » (dans « Plus »). Calculs par le pont `bridge.ts` ; web : `dayTypeAuto` séparé de `dayTypeInfo`, rien de visible. Test `dev/testjournalnatif.py`.
+- **Tests** : scénarios 81/81, iPhone 418/418 + tsc + lint, testjournalnatif 30/30, testfrigonoms 16/16. Choix V220 à V226 (`nutrition.md` § 17).
+
 ## 18/12/2026 — Nutrition lot L2 : la base d'aliments dans l'app (prêt, pas publié)
 - **Branche** `claude/nutrition-l2` (contient L0, L4, L3, L1). iPhone natif et web : recherche dans la base officielle du pays (France 3 323 fiches Ciqual, États-Unis 1 500 USDA, Espagne = valeurs françaises + mots espagnols), pastille CRU / CUIT, « Source : Anses, Table Ciqual 2025 » sur la fiche, Profil › Mon profil nutrition › « Pays des aliments » et « Sources des données », bouton « Produits de marque (en ligne) ».
 - **Rien ne se perd** : lignes notées, mes aliments, favoris, récents et produits scannés inchangés ; base gardée sur l'appareil (IndexedDB), jamais dans le compte ; 86 anciens aliments en secours. Nouveau fichier `dev/src/aliments.js` ; petits points d'accroche dans `core.js`, `ui.js`, `actions.js`, `style.css`, `build.py`, `profilnut.js`.
