@@ -113,6 +113,14 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V209 | 18/12 | Allergies repliées sous une ligne qui les résume (« aucune » / « Lait, Gluten ») ; repérées d'après le nom et l'étiquette Open Food Facts ; « ⚠︎ contient : … » en couleur d'alerte | `domaines/nutrition.md` |
 | V210 | 18/12 | Courses et cuisine (replié) : budget « par semaine / par mois » dans la monnaie du pays du téléphone ; magasins proposés selon le pays (France, Espagne, États-Unis, Royaume-Uni, sinon une liste courte) + ajout libre ; 10 appareils de cuisine | `domaines/nutrition.md` |
 | V211 | 18/12 | iPhone : « Profil nutrition » en fenêtre, depuis le Profil et « Plus » du Journal ; chaque choix enregistré tout de suite (pas de bouton « Enregistrer ») | `domaines/nutrition.md` |
+| V212 | 18/12 | « Pays des aliments » rangé dans Profil › Mon profil nutrition (avant « Courses et cuisine »), pas sur la page Profil ; même réglage que le pays des magasins et de la monnaie | `domaines/nutrition.md` § 16 |
+| V213 | 18/12 | Pays deviné d'après la région du téléphone : États-Unis → base américaine, Espagne → Espagne, tout autre pays → France ; modifiable | `domaines/nutrition.md` § 16 |
+| V214 | 18/12 | Espagne : noms affichés en français, mots espagnols reconnus dans la recherche (« pollo », « arroz blanco », « pechuga de pollo ») | `domaines/nutrition.md` § 16 |
+| V215 | 18/12 | Ancien « Steak de bœuf (cuit) » (200 kcal) relié à « Boeuf, steak ou bifteck grillé/poêlé » (128 kcal) ; « Boeuf, faux-filet grillé/poêlé » (182 kcal) est plus proche mais ne contient pas « steak » ; les lignes déjà notées gardent 200 kcal | `domaines/nutrition.md` § 16 |
+| V216 | 18/12 | Ordre de la recherche : récents, mes aliments, puis la base (nom qui commence par le mot, aliments bruts avant les plats, noms courts d'abord), 50 au plus ; les 83 anciens aliments en double ne sont plus proposés (gardés pour le frigo et les recettes) ; whey, créatine, queso fresco gardés | `domaines/nutrition.md` § 16 |
+| V217 | 18/12 | Pastilles CRU (vert pâle) / CUIT (orange pâle), rien quand l'état est sans objet (huile, fromage) ; « Source : … » sous les calories de la fiche ; « produit de marque » dans la liste pour Open Food Facts | `domaines/nutrition.md` § 16 |
+| V218 | 18/12 | Bouton « Produits de marque (en ligne) : « riz » » à la place de « Chercher … sur Open Food Facts » (iPhone : à partir de 3 lettres) | `domaines/nutrition.md` § 16 |
+| V219 | 18/12 | « Sources des données » : feuille sur le web, liste dépliée sur place sur l'iPhone | `domaines/nutrition.md` § 16 |
 
 ### Muscu (145)
 

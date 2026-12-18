@@ -2,6 +2,11 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 18/12/2026 — Nutrition lot L2 : la base d'aliments dans l'app (prêt, pas publié)
+- **Branche** `claude/nutrition-l2` (contient L0, L4, L3, L1). iPhone natif et web : recherche dans la base officielle du pays (France 3 323 fiches Ciqual, États-Unis 1 500 USDA, Espagne = valeurs françaises + mots espagnols), pastille CRU / CUIT, « Source : Anses, Table Ciqual 2025 » sur la fiche, Profil › Mon profil nutrition › « Pays des aliments » et « Sources des données », bouton « Produits de marque (en ligne) ».
+- **Rien ne se perd** : lignes notées, mes aliments, favoris, récents et produits scannés inchangés ; base gardée sur l'appareil (IndexedDB), jamais dans le compte ; 86 anciens aliments en secours. Nouveau fichier `dev/src/aliments.js` ; petits points d'accroche dans `core.js`, `ui.js`, `actions.js`, `style.css`, `build.py`, `profilnut.js`.
+- **Tests** : testaliments 39/39, scénarios 81/81, iPhone 411/411 + tsc. Choix V212 à V219 (`nutrition.md` § 16).
+
 ## 17/12/2026 (9) — Publication : onglet Séance du web pareil que l'iPhone (« Publie » de Vuthy)
 - **Publié** : `claude/seance-web-pareille` (`77d6543` : avant la séance comme l'iPhone, en-tête compact, tableau SÉRIE · PRÉCÉDENT · KG · RÉPS · ✓, pavé, repos et chrono dans la barre du bas ; ce que le web avait en plus est rangé, pas supprimé, choix V167 à V174 ; détail `muscu.md` § 33) et la revue courte de la mémoire `coord/revue-2026-12-17-6` (docs seulement). `main` avant : `1e5e7d5` ; publication `ad2b9eb`, version `1797521227`, vérifiée en ligne.
 - **Tests juste avant** : iPhone 390 sur 390 ; `testscenarios` 80 sur 81 (« Copier hier », déjà connu) ; `testfin` 102/102, `testhistoc` 70/70, `testcatalogue` 66/66, `testseance2` 61/61, `testremplacer` 104/104, `testconseil` 30/30, `testseanceweb` 14/14 ; version compilée ouverte, 5 onglets, 0 erreur.

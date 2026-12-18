@@ -209,3 +209,31 @@ Les fichiers bruts restent sur le Mac (dossier privé), jamais dans le dépôt ;
 - Lot L2 : brancher `fr.json` / `us.json` dans la recherche (pays réglable), garder les 3 aliments sans fiche, ne jamais recalculer un journal déjà noté.
 - Relire avec Vuthy les choix ci-dessus et un échantillon de noms (deuxième avis possible par la Coordination).
 
+## 16. La base d'aliments dans l'app (lot L2, 18/12/2026, nuit)
+
+Décision Nutrition/Cuisine n° 1 du 18/12 et conseil Q42. Branche `claude/nutrition-l2` (contient L0, L4, L3, L1). **Prêt, pas publié.**
+
+**Fait (18/12)**
+- `dev/src/aliments.js` (nouveau, inclus dans la page juste avant `profilnut.js`) : charge `aliments/<pays>.json` une seule fois, puis le garde sur l'appareil (IndexedDB `muscu_aliments`, comme les photos) ; relit l'appareil au lancement suivant, sans réseau ; nouveau téléchargement seulement si `AL_VERSION` change (= « fabrique » des fichiers, vérifié par `test_aliments.py`). Seul le pays choisi est chargé (Espagne : `fr.json` + `es.json`).
+- Pays : `profile.country` (le même champ que les magasins et la monnaie du lot L3), sinon la région du téléphone (`pnRegion`). Profil › Mon profil nutrition › carte « Pays des aliments » (France, États-Unis, Espagne) avec une ligne d'état (« 3 323 aliments · Anses, Table Ciqual 2025 · gardée sur ton appareil · deviné d'après ton téléphone ») et « Sources des données » (citation, licence et date de chaque source, Open Food Facts ODbL).
+- Recherche (`searchFoods` enveloppée, puis `pnSort` du L3 par-dessus : « je ne mange pas » et allergies toujours en bas, jamais cachés) : récents, mes aliments, puis la base notée (nom qui commence par le mot, aliments bruts avant les plats, noms courts) ; « cuit » trouve aussi « grillé/poêlé » ; pluriels ; ancien nom de l'app comme mot de recherche (« blanc de poulet » → « Poulet, filet sans peau grillé/poêlé »), sa portion type suit (œuf = 60 g). Espagne : nom espagnol de la fiche (406) et mots de `es.json`.
+- Fiche : pastille CRU / CUIT (liste et fiche), « Source : Anses, Table Ciqual 2025 » / « USDA FoodData Central » / « Open Food Facts (licence ODbL) » / « Mes aliments ». Un récent garde sa source (`osrc`, ajouté dans `recentFoods`, `core.js`).
+- Les 86 anciens aliments : secours tant que la base n'est pas là ; ensuite les 83 qui ont une fiche ne sont plus proposés (doublons) mais restent dans `allFoods()` pour le frigo et les recettes (mêmes noms qu'avant) ; whey, créatine, queso fresco gardés partout.
+- Rien ne se perd (testé) : jour déjà noté identique, « Mes aliments » identique, aucune clé ajoutée au compte, le récent « Steak de bœuf (cuit) » garde 200 kcal. Une nouvelle ligne garde les valeurs de la fiche, sa source et ses micronutriments.
+- `build.py` : `aliments.js` dans la page ; `dev/aliments/` copié dans la version publiée ; le service worker laisse passer `/aliments/` (gardé une seule fois, dans IndexedDB).
+- iPhone natif : `add.tsx` (pastille, bouton « Produits de marque (en ligne) »), `quantity.tsx` (pastille, ligne « Source »), `profile.tsx` (carte « Pays des aliments » et sources dépliées), `nutrition.ts` (type `Food` : `etat`, `source`), `bridge.ts` (`alState`, `alSet`, `food()` ajoute `etat` et `source`), `aliments.ts` + test.
+- Tests : `testaliments.py` (nouveau, 39) dont rechargement sans accès aux fichiers et version publiée en mode avion ; `testprofilnut.py` rendu indépendant des noms exacts (58) ; `test_aliments.py` vérifie `AL_VERSION`, `AL_ANCIENS` et `build.py`.
+- Poids : page d'entrée +17 Ko (+6 Ko compressé) ; fichiers à part (fr 561 Ko, 150 Ko compressé ; us 300 Ko, 76 Ko ; es 10 Ko) ; app iPhone +0.
+
+**Choix « à valider »** : V212 à V219 (`docs/questions-ouvertes.md`).
+
+**Bugs et limites connus**
+- L'app iPhone a toujours besoin d'internet pour s'ouvrir (écran « Pas de connexion », déjà connu) : la base marche hors ligne une fois l'app ouverte, et au lancement si la page vient du cache ; testé au simulateur avec les fichiers de la base inaccessibles (base relue sur le téléphone).
+- Navigateur ou téléphone réglé en anglais américain → base américaine (noms traduits « catalogue », § 15).
+- Le frigo retire un aliment par son nom : un aliment du frigo noté sous un ancien nom n'est pas retiré quand on mange la fiche Ciqual (nom différent).
+- Pas d'autre pays que France, États-Unis, Espagne.
+
+**Prochaines étapes**
+- Vuthy : essayer « riz », « poulet », « pollo » sur son iPhone, dire si l'ordre des résultats lui va et valider V212 à V219.
+- Lot L5 : journal complet en natif.
+
