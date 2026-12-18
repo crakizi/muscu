@@ -1,4 +1,4 @@
-> **État au 04/12/2026** : lot 2 **en ligne** (publié le 22/11) ; **séance ratée = repos** **en ligne** depuis le 05/12 (version `1796433892`). Fiche à tenir à jour par le domaine à chaque livraison (sections Fonctionnalités, Bugs, État, Prochaines étapes). Source : historique de la conversation claude.ai d'origine, lue en entier le 26/11.
+> **État au 04/12/2026** (complété le 18/12 : **étape 1, lots L0 à L5, en ligne le 18/12**, version `1797565133`, § 14 à 17) : lot 2 **en ligne** (publié le 22/11) ; **séance ratée = repos** **en ligne** depuis le 05/12 (version `1796433892`). Fiche à tenir à jour par le domaine à chaque livraison (sections Fonctionnalités, Bugs, État, Prochaines étapes). Source : historique de la conversation claude.ai d'origine, lue en entier le 26/11.
 
 # Contexte — section Nutrition
 
@@ -38,7 +38,7 @@ CSS ajouté : `.nmore`, `.nmore-in`, `.ndet`, `.wkrev .wkrev-l`.
 - Idée : l'Apple Watch (nouvel objectif « Bouger » proposé chaque lundi) et le bilan de MacroFactor ; en mieux : l'écart en kcal est dit avant de toucher.
 - Tests : `dev/teststeps.py` (port 8859). Spec : `docs/superpowers/specs/2026-12-05-pas-proposent-niveau-design.md`.
 
-### Bilan du lundi avec « Accepter » (18/12, lot L4 de l'étape 1, décision de Vuthy n° 8 du 18/12, pas publié)
+### Bilan du lundi avec « Accepter » (18/12, lot L4 de l'étape 1, décision de Vuthy n° 8 du 18/12, ~~pas publié~~ en ligne le 18/12, version `1797565133`)
 - L'objectif ne change plus tout seul le lundi. `weeklyAdjust()` (`nutrition.js`) ne fait plus que **lire** l'objectif accepté (`adjust`, mêmes champs qu'avant : `week`, `kcal`, `tdee`, `prev`, `slope`, `hist`) ; sans objectif accepté : la formule de départ. Branchement `core.js` : `targets()` passe `formula`, `adaptiveTDEE(endK)` accepte un dernier jour (défaut : hier).
 - `adjProposal()` : objectif proposé, calculé sans IA, avec la dépense **arrêtée au dimanche** (le chiffre ne bouge pas de la semaine) et le même calcul que `targets()` ; rien si déjà répondu cette semaine, écart < 50 kcal (`ADJ_MIN`, V190), réglage coupé (`autoAdjust` false) ou objectif à la main. Plancher `kcalFloor` (1 500 / 1 200 kcal, V191) : avertissement, jamais un blocage.
 - `weekReviewData()` (web et pont iPhone) + `checkinCardHTML()` : 3 lignes (poids tendance, apport moyen, **objectif proposé** et écart), la raison en une phrase (« Tu dépenses ≈ X kcal par jour d'après N j de repas et M pesées, − 5 % pour ton objectif » ; + « C'est ta moyenne… » quand les objectifs selon le jour sont activés), boutons « Accepter » / « Garder N kcal ». ✕ = pas de réponse.
@@ -48,7 +48,7 @@ CSS ajouté : `.nmore`, `.nmore-in`, `.ndet`, `.wkrev .wkrev-l`.
 - Tests : `dev/testbilan.py` (port 8857, 42 contrôles : mêmes données → même objectif qu'avant ; sans réponse rien ne change ; Accepter, Garder, ✕ ; plancher ; pas de question quand il ne faut pas), `mobile/src/data/review.test.ts` (5). `teststats.py` : phrase de l'Accueil mise à jour.
 - Comparaison aux concurrents : `.private/analyses/concurrents/comparaisons/bilan-hebdo-ajustement-objectif.md`.
 
-### Profil nutrition (18/12, lot L3 de l'étape 1, décision de Vuthy n° 2 du 18/12, pas publié)
+### Profil nutrition (18/12, lot L3 de l'étape 1, décision de Vuthy n° 2 du 18/12, ~~pas publié~~ en ligne le 18/12, version `1797565133`)
 - Profil › « Mon profil nutrition › » (au-dessus d'« Objectif », avec un résumé ou « À compléter ») ouvre un écran : **Sexe** (Homme / Femme / Non précisé), **Régime**, **Je ne mange pas** (10 choix + « Autre » en mots libres) visibles ; **Allergies** (les 14 allergènes européens) et **Courses et cuisine** (budget avec la monnaie du pays, magasins, matériel de cuisine) repliés. Chaque choix est enregistré tout de suite.
 - Effets dès maintenant : le sexe sert à la dépense au repos (`bmr`, non précisé = entre les deux) et au repère minimum ; « Je ne mange pas » et le régime rangent ces aliments **en bas** de la recherche (jamais retirés) avec « tu ne manges pas : porc » ; une allergie met l'aliment tout en bas avec « ⚠︎ contient : lait » (d'après le nom, et l'étiquette Open Food Facts quand elle existe : `allergens_tags` ajouté à `offToFood`). Repère, jamais une garantie, pas d'avis médical (écrit à l'écran). Budget, magasins, matériel : enregistrés pour les recettes et les courses.
 - Code : `dev/src/profilnut.js` (listes, repérage `pnFlags` / `pnWarn` / `pnSort`, état `pnState`, enregistrement `pnSave`, écran `viewProfilNut`, entrée du Profil) ; accroches : une ligne `ui.js` (vue `profilnut`) + la marque dans `foodList`, `core.js` (`PROFILE_NEUTRAL`, `profile()` via `profileBase()`, moyennes dans `bmr` et `latestWeight`), `build.py` (fichier ajouté), `platform_pwa.js` (allergènes de l'étiquette), `style.css`. Nouveaux champs du document `profile` seulement : `diet`, `avoid`, `avoidTxt`, `allergies`, `budget`, `stores`, `kitchen`, `pv` ; aucune clé renommée.
@@ -106,9 +106,9 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 - Statut : **prêt à fusionner**.
 
 ## 10. Prochaines étapes
-- (18/12) L3 profil nutrition : prêt sur `claude/nutrition-l3` (contient L0 et L4), pas publié. À vérifier sur un vrai iPhone : l'entrée du Profil ouvre l'écran natif, la synchro du profil vers le Mac, et que les objectifs de Vuthy n'ont pas bougé après la mise à jour. Le pays des aliments (L1) pourra remplir `profile.country` : la monnaie et les magasins le suivent déjà.
-- (18/12) L4 bilan du lundi : prêt sur `claude/nutrition-l4`, pas publié. Ensuite L5 (Journal complet en natif). À vérifier sur un vrai iPhone un lundi : la carte, « Accepter », la synchro vers le Mac.
-- Base d'aliments : lot L1 fait (fichiers prêts, pas branchés) ; ensuite lot L2, la brancher dans la recherche (§ 15).
+- (18/12) L3 profil nutrition : prêt sur `claude/nutrition-l3` (contient L0 et L4), ~~pas publié~~ **en ligne le 18/12** (version `1797565133`). À vérifier sur un vrai iPhone : l'entrée du Profil ouvre l'écran natif, la synchro du profil vers le Mac, et que les objectifs de Vuthy n'ont pas bougé après la mise à jour. Le pays des aliments (L1) pourra remplir `profile.country` : la monnaie et les magasins le suivent déjà.
+- (18/12) L4 bilan du lundi : prêt sur `claude/nutrition-l4`, ~~pas publié~~ **en ligne le 18/12** (version `1797565133`). Ensuite L5 (Journal complet en natif) : fait et en ligne le 18/12 (§ 17). À vérifier sur un vrai iPhone un lundi : la carte, « Accepter », la synchro vers le Mac.
+- Base d'aliments : lot L1 fait (fichiers prêts, pas branchés) ; ensuite lot L2, la brancher dans la recherche (§ 15). → Fait (L2, § 16), **en ligne le 18/12** (version `1797565133`).
 - Séance ratée = repos et « les pas proposent un niveau » : en ligne depuis le 05/12. Question posée à Vuthy pour « Mes besoins » : ce qu'il veut savoir quand il l'ouvre (décide où le ranger).
 - Tester avec Vuthy, sur son iPhone, le scanner réel et Open Food Facts (jamais essayés hors simulateur).
 - Demandes venues de Cuisine (Vuthy a dit « ooui » dans la conversation Cuisine) :
@@ -160,7 +160,7 @@ Relecture complète du code Nutrition, web et iPhone, sans rien changer. Ce qui 
 | Eau, jeûne, widgets, rappels | absent | absent |
 | Santé, pas | pas tapés à la main | absent de la nouvelle app |
 
-**Défauts à corriger sans décision** — corrigés par le lot L0 (18/12, branche `claude/nutrition-l0`, pas publié) :
+**Défauts à corriger sans décision** — corrigés par le lot L0 (18/12, branche `claude/nutrition-l0`, ~~pas publié~~ **en ligne le 18/12**, version `1797565133`) :
 - Scanner, produit inconnu : « Saisir l'étiquette » sur iPhone et sur le web (nom + calories, protéines, glucides, lipides pour 100 g ; fibres, sucres, sel repliés). Enregistré comme la photo de l'étiquette (`saveMyFood`, clé `bc` + code) : retrouvé au prochain scan, dans la recherche, synchronisé. Règles de vérification identiques : `mobile/src/data/label.ts` (testé) et `labelCheck` dans `dev/src/scanner.js` (testé par `dev/testetiquette.py`). La photo de l'étiquette reste sur le web seulement (IA = Pro plus tard).
 - Fibres : un seul objectif, `FIB_GOAL = 30` (`core.js`), utilisé par `targets()`, le Journal, « Mes besoins » et le plan de repas (à valider, V175).
 - Trouvé en route : l'écran du scanner iPhone changeait la visibilité de l'en-tête (fenêtre plein écran), ce qui recréait l'écran et perdait le produit trouvé ; remplacé par une barre du haut fixe (« Produit trouvé » / « Saisir l'étiquette » / « Fermer »).
@@ -173,7 +173,7 @@ Relecture complète du code Nutrition, web et iPhone, sans rien changer. Ce qui 
 
 ## 15. Base d'aliments : sources et licences (lot L1, 18/12/2026)
 
-Décision Nutrition/Cuisine n° 1 du 18/12 : une base France + États-Unis tirée des tables officielles gratuites. Le lot L1 fabrique les fichiers ; **rien n'est branché dans l'app** (lot L2). Branche `claude/nutrition-l1`.
+Décision Nutrition/Cuisine n° 1 du 18/12 : une base France + États-Unis tirée des tables officielles gratuites. Le lot L1 fabrique les fichiers ; **rien n'est branché dans l'app** (lot L2). Branche `claude/nutrition-l1`. (Mis à jour le 18/12 : branché par L2, § 16, **en ligne le 18/12**, version `1797565133`.)
 
 **Sources et licences** (pages officielles relues le 18/12/2026)
 | Source | Fichier utilisé | Licence | Liens |
@@ -206,12 +206,12 @@ Les fichiers bruts restent sur le Mac (dossier privé), jamais dans le dépôt ;
 - Quelques noms américains restent lourds (« Pommes de terre à chair jaune, en galettes râpées, râpées »).
 
 **Prochaines étapes**
-- Lot L2 : brancher `fr.json` / `us.json` dans la recherche (pays réglable), garder les 3 aliments sans fiche, ne jamais recalculer un journal déjà noté.
+- ~~Lot L2 : brancher `fr.json` / `us.json` dans la recherche (pays réglable), garder les 3 aliments sans fiche, ne jamais recalculer un journal déjà noté.~~ Fait (§ 16).
 - Relire avec Vuthy les choix ci-dessus et un échantillon de noms (deuxième avis possible par la Coordination).
 
 ## 16. La base d'aliments dans l'app (lot L2, 18/12/2026, nuit)
 
-Décision Nutrition/Cuisine n° 1 du 18/12 et conseil Q42. Branche `claude/nutrition-l2` (contient L0, L4, L3, L1). **Prêt, pas publié.**
+Décision Nutrition/Cuisine n° 1 du 18/12 et conseil Q42. Branche `claude/nutrition-l2` (contient L0, L4, L3, L1). ~~Prêt, pas publié.~~ **En ligne le 18/12** (version `1797565133`).
 
 **Fait (18/12)**
 - `dev/src/aliments.js` (nouveau, inclus dans la page juste avant `profilnut.js`) : charge `aliments/<pays>.json` une seule fois, puis le garde sur l'appareil (IndexedDB `muscu_aliments`, comme les photos) ; relit l'appareil au lancement suivant, sans réseau ; nouveau téléchargement seulement si `AL_VERSION` change (= « fabrique » des fichiers, vérifié par `test_aliments.py`). Seul le pays choisi est chargé (Espagne : `fr.json` + `es.json`).
@@ -239,7 +239,7 @@ Décision Nutrition/Cuisine n° 1 du 18/12 et conseil Q42. Branche `claude/nutri
 
 ## 17. Le journal complet en natif sur iPhone (lot L5, 18/12/2026, nuit)
 
-Dernier lot de l'étape 1 Nutrition. Branche `claude/nutrition-l5` (contient L0, L4, L3, L1, L2 et le correctif des scénarios). **Prêt, pas publié.**
+Dernier lot de l'étape 1 Nutrition. Branche `claude/nutrition-l5` (contient L0, L4, L3, L1, L2 et le correctif des scénarios). ~~Prêt, pas publié.~~ **En ligne le 18/12** (version `1797565133`).
 
 **Fait (18/12)**
 - **Correctif du frigo (régression de L2)** : noter une fiche de la base (« Poulet, filet sans peau grillé/poêlé ») retire aussi du frigo l'aliment rangé sous l'ancien nom (« Blanc de poulet (cuit) »), et l'inverse. `fridgeFind` (`fridge.js`, petit point d'accroche) essaie d'abord le nom, puis l'autre nom donné par `alSameFood` (`aliments.js`, d'après les 83 correspondances `AL_ANCIENS`). Rien n'est renommé (frigo et journal gardent leurs noms). Vaut pour l'ajout, « Copier hier », les favoris, les recettes, la préparation (batch) et le pont de l'iPhone. Test : `dev/testfrigonoms.py` (16 contrôles, dont les 83 paires dans les deux sens).
