@@ -2,6 +2,19 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 18/12/2026 (nuit) — Publication : Nutrition étape 1 complète, lots L0 à L5 (accord de Vuthy pour toute la partie nutrition)
+- **Accord** : vers 2 h 45, Vuthy a écrit « publie sans mon accord pour toute la partie nutrition car je vais dormir… au pire si qqlchose me plait pas demain je pourrai toujours changer ». Le verrou de `main` demande quand même son clic : la publication part quand il clique.
+- **Publié** (`integ-2026-12-18-nutrition`, version `1797565133`, `main` d'avant `c5de157`) :
+  - **L0** : scanner, produit inconnu → « Saisir l'étiquette » (iPhone et web) ; fibres 30 g partout.
+  - **L4** : bilan du lundi avec « Accepter » / « Garder » ; l'objectif ne change plus jamais tout seul.
+  - **L3** : profil nutrition (sexe, régime, « je ne mange pas », allergies, courses et cuisine) ; aliments concernés en bas de la recherche, jamais cachés ; les anciens comptes gardent leurs objectifs.
+  - **L1 + L2** : base d'aliments France (3 323 fiches Ciqual 2025) + États-Unis (1 500 fiches USDA, noms en français) + recherche en espagnol ; pastille CRU / CUIT, source visible, pays réglable, hors ligne ; nouveau dossier `aliments/` à la racine du site.
+  - **L5** : journal complet en natif sur iPhone (type du jour, copier un jour, favoris, ajout rapide, poids) ; correctif du frigo pour les anciens noms.
+  - Avec : les décisions du 18/12 dans les documents (`coord/decisions-2026-12-18`) et le correctif du test des scénarios (`coord/revue-2026-12-17-7`).
+- **Tests juste avant (branche d'intégration)** : iPhone 418/418 + tsc ; `testscenarios` 81/81, `testaliments` 39/39, `testprofilnut` 58, `testbilan` 42, `testcalories` 5, `testetiquette` 16, `testsemaine` 42, `testfrigonoms` 16, `testjournalnatif` 30, `testajout` 85, `teststats` 101, `teststeps` 44, `testfin` 102, `testhistoc` 70, `testcatalogue` 66, `testseance2` 61, `testremplacer` 104, `testconseil` 30, `testseanceweb` 14, `test_aliments` 43 536 ; version compilée ouverte dans Chrome : 0 erreur, recherche « riz » dans la nouvelle base.
+- **Pas vérifié** : vrai iPhone et Mac, caméra réelle, synchro Supabase réelle, un vrai lundi. Choix à valider : V175-V176, V190-V194, V205-V226 (`questions-ouvertes.md`).
+- **Publication** : copier aussi `dev/dist/aliments/` à la racine (nouveau), en plus de `index.html`, `sw.js`, `version.json`.
+
 ## 18/12/2026 — Nutrition lot L5 : le journal complet en natif sur iPhone (prêt, pas publié)
 - **Branche** `claude/nutrition-l5` (contient L0, L4, L3, L1, L2). Dernier lot de l'étape 1 Nutrition.
 - **Correctif** : le frigo retrouve un aliment rangé sous l'ancien nom quand on note la fiche de la base (et l'inverse) ; `fridgeFind` (`fridge.js`, point d'accroche) + `alSameFood` (`aliments.js`). Test `dev/testfrigonoms.py`.
