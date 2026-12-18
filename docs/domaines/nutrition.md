@@ -67,6 +67,8 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 - Partir de `integ-lot1` (et non de `main`) pour créer `sec/nutrition`.
 
 ## 8. Bugs connus et limites
+- (18/12, L0) Scanner iPhone : quand le clavier numérique est ouvert, le champ « ou tape le code » et « OK » sont cachés dessous (déjà le cas avant L0). La touche « Search » du clavier valide quand même.
+- (18/12, L0) `testscenarios.py` s'arrête à 48 contrôles sur `main` comme sur la branche : il attend un ancien bouton de la Séance web (`.svcard … startW`), remplacé le 17/12. À mettre à jour par Muscu.
 - Bug trouvé et corrigé : le menu « ⋯ » se refermait tout seul à chaque redessin (synchro toutes les 60 s).
 - Environnement : sur `integ-lot1`, `testscenarios.py` plante si `vendor/` n'est pas accessible depuis `dev/` (à signaler à la Coordination).
 - Fausse alerte notée : `normN` existe bien (dans `fridge.js`).
@@ -120,7 +122,7 @@ Relecture complète du code Nutrition, web et iPhone, sans rien changer. Ce qui 
 |---|---|---|
 | Journal du jour, anneaux | fait | écran natif ; manquent : changer le type de jour, la semaine, l'objectif du prochain repas |
 | Chercher un aliment, récents, portions | fait | natif |
-| Scanner | fait, avec photo de l'étiquette si le produit est inconnu | natif ; produit inconnu = seulement « Réessayer » ; à essayer sur un vrai iPhone (A1) |
+| Scanner | fait ; produit inconnu : saisie de l'étiquette à la main (L0, 18/12) ou photo lue par l'IA | natif ; produit inconnu : « Saisir l'étiquette » ou « Réessayer » (L0, 18/12) ; à essayer sur un vrai iPhone (A1) |
 | Copier hier, favoris, ajout rapide, portion calculée | fait | page web affichée dans l'app |
 | Objectifs, ajustement du lundi, poids, bilan de la semaine | fait | page web |
 | IA photo et texte | fait, clé personnelle à coller | page web |
@@ -130,9 +132,10 @@ Relecture complète du code Nutrition, web et iPhone, sans rien changer. Ce qui 
 | Eau, jeûne, widgets, rappels | absent | absent |
 | Santé, pas | pas tapés à la main | absent de la nouvelle app |
 
-**Défauts à corriger sans décision**
-- Scanner iPhone : produit inconnu sans issue ; reprendre la solution du web (photo de l'étiquette, saisie à la main).
-- Fibres : objectif de 30 g dans `targets()` et le Journal, 25 g dans « Mes besoins ».
+**Défauts à corriger sans décision** — corrigés par le lot L0 (18/12, branche `claude/nutrition-l0`, pas publié) :
+- Scanner, produit inconnu : « Saisir l'étiquette » sur iPhone et sur le web (nom + calories, protéines, glucides, lipides pour 100 g ; fibres, sucres, sel repliés). Enregistré comme la photo de l'étiquette (`saveMyFood`, clé `bc` + code) : retrouvé au prochain scan, dans la recherche, synchronisé. Règles de vérification identiques : `mobile/src/data/label.ts` (testé) et `labelCheck` dans `dev/src/scanner.js` (testé par `dev/testetiquette.py`). La photo de l'étiquette reste sur le web seulement (IA = Pro plus tard).
+- Fibres : un seul objectif, `FIB_GOAL = 30` (`core.js`), utilisé par `targets()`, le Journal, « Mes besoins » et le plan de repas (à valider, V175).
+- Trouvé en route : l'écran du scanner iPhone changeait la visibilité de l'en-tête (fenêtre plein écran), ce qui recréait l'écran et perdait le produit trouvé ; remplacé par une barre du haut fixe (« Produit trouvé » / « Saisir l'étiquette » / « Fermer »).
 
 **Décidé, pas encore codé** : Santé / Health Connect (04/12), onglet Nutrition dans Progrès (01/12), notifications Nutrition (09/12), goûts et exclusions réglables par chacun, repères de vitamines personnalisés. Questions déjà ouvertes : Q4, Q5, Q37.
 

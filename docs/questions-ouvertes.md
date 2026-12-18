@@ -92,13 +92,15 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V18 | 04/12 | Aucun jour marqué raté avant ta toute première séance | `accueil.md` |
 | V19 | 04/12 | « Ta semaine » toujours affichée, même quand tout est à 0 | `accueil.md` |
 
-### Nutrition (3)
+### Nutrition (5)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
 | V20 | 04/12 | Sport ou cardio prévu mais pas fait : rien ne change (la règle « pas fait = repos » ne vise que la muscu) | `ETAT.md` |
 | V21 | 05/12 | Proposition de niveau d'activité d'après les pas : un jour à plus de 50 000 pas est ignoré (faute de frappe probable) | `ETAT.md` |
 | V22 | 05/12 | Proposition de niveau d'après les pas : un jour lu par Santé avant 20 h, ou sans heure de lecture, est ignoré | `ETAT.md` |
+| V175 | 18/12 | Objectif de fibres : 30 g partout (avant : 30 dans le Journal, 25 dans Mes besoins) | `domaines/nutrition.md` |
+| V176 | 18/12 | Scanner, produit inconnu : nom + calories, protéines, glucides, lipides obligatoires (0 accepté) ; fibres, sucres, sel facultatifs et repliés ; chiffres impossibles refusés (plus de 900 kcal, plus de 100 g, sucres plus grands que les glucides) | `domaines/nutrition.md` |
 
 ### Muscu (145)
 
