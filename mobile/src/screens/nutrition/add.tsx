@@ -49,10 +49,11 @@ export function AddFood({ k, initial, meal = '' }: { k: string; initial?: Food |
             contentContainerStyle={{ paddingHorizontal: space[4], paddingBottom: 40 }}
             ListHeaderComponent={!q ? <Text style={[s.head, { color: t.muted }]}>Récents</Text> : undefined}
             renderItem={({ item }) => (
-              <Pressable onPress={() => setSel(item)} style={[s.row, { borderColor: t.line }]} accessibilityLabel={`${item.name}, ${r0(item.per100?.kcal || 0)} kilocalories pour 100 grammes`}>
+              <Pressable onPress={() => setSel(item)} style={[s.row, { borderColor: t.line }]} accessibilityLabel={`${item.name}, ${r0(item.per100?.kcal || 0)} kilocalories pour 100 grammes${item.warn ? `, ${item.warn.txt}` : ''}`}>
                 <View style={{ flex: 1 }}>
                   <Text style={[s.name, { color: t.text }]} numberOfLines={1}>{item.name}</Text>
                   <Text style={[s.sub, { color: t.muted }]} numberOfLines={1}>{[item.brand, `${r0(item.per100?.kcal || 0)} kcal / 100 g`, item.src === 'off' ? 'Open Food Facts' : item.src].filter(Boolean).join(' · ')}</Text>
+                  {!!item.warn && <Text style={[s.sub, { color: item.warn.al ? t.fn.warn : t.muted, fontWeight: item.warn.al ? '600' : '400' }]} numberOfLines={1}>{item.warn.al ? '⚠︎ ' : ''}{item.warn.txt}</Text>}
                 </View>
                 <Text style={[s.chev, { color: t.muted }]}>›</Text>
               </Pressable>

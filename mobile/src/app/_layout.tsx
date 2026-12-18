@@ -41,6 +41,8 @@ export default function RootLayout() {
         {/* « Remplacer » (C6, 09/12) : fenêtre iOS comme « Ajouter un exercice » (10/12 : en feuille du bas à deux hauteurs, elle devenait
             blanche et restait bloquée dès que le clavier de « Chercher » s'ouvrait ; gardé en grand, choix de Vuthy du 10/12) ; « Ne plus me le proposer » (C7) : feuille à la hauteur de son contenu */}
         <Stack.Screen name="remplacer" options={{ presentation: 'modal', headerShown: false }} />
+        {/* Profil › Profil nutrition (lot L3, 18/12) : fenêtre iOS, comme « Ajouter » */}
+        <Stack.Screen name="profil-nutrition" options={{ presentation: 'modal', headerShown: true, title: 'Profil nutrition' }} />
         <Stack.Screen name="masquer" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
       </Stack>
     </GestureHandlerRootView>

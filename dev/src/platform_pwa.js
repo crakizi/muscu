@@ -131,15 +131,16 @@ function offToFood(p, code) {
   if (kcal == null && g("proteins") == null) return null;
   return { name: (p.product_name_fr || p.product_name_es || p.product_name || "Produit").trim(), brand: (p.brands || "").split(",")[0].trim(), barcode: code || p.code || null,
     per100: { kcal: kcal || 0, p: g("proteins") || 0, c: g("carbohydrates") || 0, f: g("fat") || 0, fib: g("fiber") || 0, sugar: g("sugars") || 0, satfat: g("saturated-fat") || 0, salt: g("salt") || 0 },
-    unit: p.serving_quantity ? Math.round(+p.serving_quantity) || null : null, src: "off" };
+    unit: p.serving_quantity ? Math.round(+p.serving_quantity) || null : null, src: "off",
+    ...(Array.isArray(p.allergens_tags) && p.allergens_tags.length ? { allergens: p.allergens_tags.slice(0, 20) } : {}) }; // allergènes de l'étiquette (profil nutrition, lot L3)
 }
 async function offBarcode(code) {
   if (!navigator.onLine) return null;
-  try { const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=code,product_name,product_name_fr,product_name_es,brands,nutriments,serving_quantity`); const j = await r.json(); return j.status === 1 ? offToFood(j.product, code) : null; } catch (e) { return null; }
+  try { const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=code,product_name,product_name_fr,product_name_es,brands,nutriments,serving_quantity,allergens_tags`); const j = await r.json(); return j.status === 1 ? offToFood(j.product, code) : null; } catch (e) { return null; }
 }
 async function offSearch(q) {
   if (!navigator.onLine) return [];
-  try { const r = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=20&fields=code,product_name,product_name_fr,product_name_es,brands,nutriments,serving_quantity`);
+  try { const r = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=20&fields=code,product_name,product_name_fr,product_name_es,brands,nutriments,serving_quantity,allergens_tags`);
     const j = await r.json(); return (j.products || []).map(p => offToFood(p, p.code)).filter(Boolean); } catch (e) { return []; }
 }
 const HAS_OFF = true;

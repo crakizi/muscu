@@ -8,7 +8,8 @@ export type Macros = { kcal: number; p: number; c: number; f: number };
 export type Entry = Macros & { id: string; meal: string; name: string; brand: string; g: number; t: number };
 export type DayData = { k: string; today: string; totals: Macros; targets: Macros; type: { emoji: string; label: string; src: string }; meals: string[]; entries: Entry[] };
 export type Food = { id?: string; name: string; brand?: string; barcode?: string; src?: string; unit?: number | null; lastG?: number;
-  per100: Partial<Macros> & Record<string, number>; portions: [string, number][] };
+  per100: Partial<Macros> & Record<string, number>; portions: [string, number][];
+  warn?: { txt: string; al: boolean } | null }; // profil nutrition (lot L3) : « contient : lait » (al = allergie) ou « tu ne manges pas : porc »
 
 // Date du jour sous la forme AAAA-MM-JJ (comme le web)
 export function addDays(k: string, n: number) { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
@@ -41,11 +42,11 @@ export function useReview(on: boolean) {
   const v = useWebVersion();
   const [data, setData] = useState<ReviewIn | null>(null);
   useEffect(() => {
+    if (!on) return;
     let live = true;
-    if (!on) { setData(null); return; }
     call<ReviewIn | null>('review').then(d => { if (live) setData(d || null); }).catch(() => { if (live) setData(null); });
     return () => { live = false; };
   }, [on, v]);
-  return data;
+  return on ? data : null; // pas d'écriture dans l'effet quand la carte n'a pas lieu d'être (règle react-hooks)
 }
 export const answerReview = (a: 'ok' | 'keep' | 'close') => call<boolean>('reviewAnswer', a);

@@ -490,6 +490,9 @@ export const INJECT = `(function(){
       // réponse : 'ok' (Accepter), 'keep' (Garder), 'close' (✕) ; rien ne change sans 'ok'
       review: function(){ return typeof weekReviewData === 'function' ? weekReviewData() : null; },
       reviewAnswer: function(a){ return typeof weekReviewAnswer === 'function' ? weekReviewAnswer(a === 'ok' || a === 'keep' ? a : 'close') : false; },
+      // profil nutrition (lot L3, 18/12) : état et enregistrement du web (profilnut.js) ; null avec une app web plus ancienne
+      pnState: function(){ return typeof pnState === 'function' ? pnState() : null; },
+      pnSave: function(o){ return typeof pnSave === 'function' ? pnSave(o) : false; },
       search: function(q){ return searchFoods(q).map(food); },
       off: function(q){ return offSearch(q).then(function(r){ return r.map(food); }); },
       barcode: function(code){ var mine = myFoods()['bc' + code]; if (mine) return food(mine); return offBarcode(code).then(function(f){ return f ? food(f) : null; }); },
@@ -578,7 +581,8 @@ export const INJECT = `(function(){
       takeVar: function(i, key, keep){ return takeVar(i, key, !!keep); }
     }
   };
-  function food(f){ var o = JSON.parse(JSON.stringify(f)); o.portions = portionsFor(f); return o; }
+  // warn (lot L3) : « contient : lait » (allergie) ou « tu ne manges pas : porc » d'après le profil nutrition ; null sinon
+  function food(f){ var o = JSON.parse(JSON.stringify(f)); o.portions = portionsFor(f); o.warn = typeof pnWarn === 'function' ? pnWarn(f) : null; return o; }
   // « Ma salle » : pendant la question du lieu (une feuille de l'app web, ouverte aussi par le générateur de programme), la pastille
   // « séance en cours » de l'iPhone se cache : elle couvrait le bouton « Continuer »
   // pq : la question du lieu est ouverte ; pm : la feuille « Ajouter un matériel » (§ 18) l'est — la pastille couvrait son champ « Nom »
@@ -613,6 +617,8 @@ export const INJECT = `(function(){
     var t = e.target && e.target.closest;
     var sc = t && e.target.closest('[data-act=scanHub]');
     if (sc) { e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: 'scanner' }); return; }
+    var pn = t && e.target.closest('[data-act=tab][data-v=profilnut]'); // Profil › « Mon profil nutrition » : écran natif (lot L3)
+    if (pn) { e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: 'profil-nutrition' }); return; }
     var ad = t && e.target.closest('[data-act=openAdd][data-home]'); // « ＋ Noter » de l'Accueil (bloc 2) : écran natif « Ajouter »
     if (ad) { e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: 'ajout', meal: ad.dataset.v || '' }); return; }
     // « Reprendre » de la séance en cours (carte de l'Accueil…) : la séance de l'app iPhone s'ouvre par-dessus la page, comme la
@@ -732,6 +738,7 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
     setTimeout(() => { if (find) router.push('/ajout-exercice'); else if (i >= 0) router.push({ pathname: '/remplacer', params: { i: String(i) } }); }, 250);
   }
   else if (m.type === 'open' && m.screen === 'scanner') call<string>('today').then(k => router.push({ pathname: '/scanner', params: { k } })).catch(() => {});
+  else if (m.type === 'open' && m.screen === 'profil-nutrition') router.push('/profil-nutrition');
   else if (m.type === 'open' && m.screen === 'ajout') { const meal = String((m as { meal?: string }).meal || ''); call<string>('today').then(k => router.push({ pathname: '/ajout', params: { k, meal } })).catch(() => {}); }
 }
 

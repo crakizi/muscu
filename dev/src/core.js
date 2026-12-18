@@ -19,23 +19,26 @@ const NUTR_KEYS = ["kcal", "p", "c", "f", "fib", "sugar", "satfat", "salt"];
 const FIB_GOAL = 30; // objectif de fibres, le même partout (Journal, Mes besoins, plan de repas) — à valider par Vuthy (avant : 25 g dans « Mes besoins »)
 
 // ===================== PROFIL & OBJECTIFS =====================
+// valeurs par défaut utilisées jusqu'au 18/12 : gardées seulement pour les comptes d'avant (recopiées dans leur profil, profilnut.js)
 const PROFILE_DEFAULT = { sex: "m", age: 26, height: 176.5, weight: 80, activity: 1.55, goal: "recomp", protPerKg: 2.0, fatPerKg: 0.9, manualKcal: null, increment: 2.5 };
+// nouveaux comptes (lot L3 Nutrition, 18/12) : rien de personnel ; âge, taille, poids vides (moyennes 30 ans, 170 cm, 70 kg dans les calculs)
+const PROFILE_NEUTRAL = { sex: "", age: null, height: null, weight: null, activity: 1.55, goal: "maintien", protPerKg: 2.0, fatPerKg: 0.9, manualKcal: null, increment: 2.5 };
 const GOALS = {
   maintien: { label: "Maintien", factor: 0, rate: [-0.15, 0.15] },
   recomp: { label: "Recomposition (un peu plus sec + muscle)", factor: -0.05, rate: [-0.3, 0.05] },
   masse: { label: "Prise de masse", factor: 0.08, rate: [0.15, 0.5] },
   seche: { label: "Sèche", factor: -0.2, rate: [-1.0, -0.4] }
 };
-const profile = () => Object.assign({}, PROFILE_DEFAULT, Store.get("profile", {}));
+const profile = () => Object.assign({}, typeof profileBase === "function" ? profileBase() : PROFILE_DEFAULT, Store.get("profile", {})); // profileBase : profilnut.js
 const day = k => Store.get("d-" + k, null) || { entries: [], acts: [] };
 const saveDay = (k, d) => Store.set("d-" + k, d);
 
 function latestWeight() {
   const ks = Store.ids("d-").map(x => x.slice(2)).sort();
   for (let i = ks.length - 1; i >= 0; i--) { const w = Store.get("d-" + ks[i]).weight; if (w) return w; }
-  return profile().weight;
+  return profile().weight || 70;
 }
-function bmr(p, w) { return 10 * w + 6.25 * p.height - 5 * p.age + (p.sex === "f" ? -161 : 5); }
+function bmr(p, w) { return 10 * (w || 70) + 6.25 * (p.height || 170) - 5 * (p.age || 30) + (p.sex === "f" ? -161 : p.sex === "m" ? 5 : -78); } // sexe non précisé : entre les deux
 
 // Série de poids lissée (tendance, moyenne mobile exponentielle)
 function weightSeries(days = 120) {

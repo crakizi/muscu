@@ -1,0 +1,263 @@
+// ===================== NUTRITION · LOT L3 (18/12) : Profil › Mon profil nutrition =====================
+// Décision de Vuthy du 18/12 (Nutrition 2) : sexe, « Je ne mange pas », allergies, régime, budget, magasins, matériel de cuisine.
+// Dès maintenant : le sexe sert aux besoins (dépense au repos, repères) ; « Je ne mange pas » et le régime rangent ces aliments en bas
+// de la recherche ; les allergies marquent les aliments (« contient : lait ») — jamais cachés en silence (conseil Q43), un repère,
+// jamais une garantie, aucun conseil médical. Budget, magasins, matériel : enregistrés, repliés (recettes et courses plus tard).
+// Données : document « profile » du Store, nouveaux champs seulement (diet, avoid, avoidTxt, allergies, budget, stores, kitchen, pv) ;
+// aucune clé renommée.
+//
+// Profil de départ (point sensible) : jusqu'ici, un champ absent prenait les chiffres de PROFILE_DEFAULT (core.js).
+// - Compte d'avant la mise à jour (profil déjà enregistré, ou jours notés avant le 19/12) : ces valeurs sont recopiées une fois dans son
+//   profil (pnMigrate), après la 1re synchro, pour que rien ne bouge ; ensuite « pv: 2 » marque le profil.
+// - Nouveau compte : valeurs neutres (PROFILE_NEUTRAL, core.js) et une invitation à remplir ; sa 1re écriture du profil reçoit « pv: 2 ».
+// Les listes et le texte sont ici ; l'écran natif de l'app iPhone les lit par le pont (pnState / pnSave).
+
+// ---------- profil de départ ----------
+// Fonctions seulement en haut de ce fichier (pas de const) : le 1er dessin de l'app (actions.js) passe avant la fin de ce fichier.
+function profileBase() {
+  const sp = Store.get("profile", null);
+  if (sp && sp.pv) return PROFILE_NEUTRAL;
+  if (sp && Object.keys(sp).length) return PROFILE_DEFAULT; // profil d'avant la mise à jour
+  return Store.ids("d-").some(k => k < "d-2026-12-19") ? PROFILE_DEFAULT : PROFILE_NEUTRAL; // jours notés avant : compte d'avant
+}
+// Recopie des valeurs utilisées jusque-là dans le profil d'un compte d'avant. Jamais avant la 1re synchro (un téléphone neuf écraserait
+// le profil du compte), jamais sur un appareil sans compte qui n'a pas encore de profil (il écraserait celui du compte à la connexion).
+function pnMigrate() {
+  try {
+    const sp = Store.get("profile", null);
+    if ((sp && sp.pv) || profileBase() !== PROFILE_DEFAULT) return false;
+    if (Store.loaded === false || Store.offline) return false;
+    if (Store.mode === "cloud") { if (Store.syncing || (Store.meta && !Store.meta.lastPull)) return false; }
+    else if (!sp) return false;
+    Store.set("profile", Object.assign({}, PROFILE_DEFAULT, sp || {}, { pv: 2 }));
+    return true;
+  } catch (e) { return false; }
+}
+// champs de base pas encore remplis (pour l'invitation) : ceux du profil enregistré, pas les valeurs par défaut
+function pnMissing() {
+  const sp = Store.get("profile", {}) || {};
+  if (!sp.pv && profileBase() === PROFILE_DEFAULT) return []; // compte d'avant : les valeurs d'avant comptent comme remplies
+  return [["sex", "sexe"], ["age", "âge"], ["height", "taille"], ["weight", "poids"]].filter(([k]) => !sp[k]).map(([, l]) => l);
+}
+
+// ---------- listes ----------
+// mots cherchés dans le nom de l'aliment, sans accents : « mot » = mot entier, « mot* » = début de mot, « deux mots » = expression ;
+// x = expressions retirées avant de chercher (« lait de coco » n'est pas du lait) ; « !expr » = le nom annonce l'absence (« sans gluten »).
+function PN() {
+  if (PN.d) return PN.d;
+  const POISSON = ["poisson*", "thon*", "saumon*", "sardine*", "cabillaud*", "colin*", "merlu*", "maquereau*", "truite*", "anchois", "hareng*", "dorade*", "daurade*", "surimi*", "espadon*", "tilapia", "flétan", "atun", "salmon*", "bacalao", "merluza", "pescado*", "sardina*", "lubina", "sole"];
+  const CRUST = ["crevette*", "crabe*", "homard*", "langoustine*", "langouste*", "gambas", "gamba", "ecrevisse*", "langostino*", "cangrejo*", "bogavante"];
+  const MOLL = ["moule*", "huitre*", "calamar*", "encornet*", "poulpe*", "seiche*", "saint jacques", "escargot*", "palourde*", "bulot*", "bigorneau*", "pulpo", "sepia", "mejillon*", "almeja*", "chipiron*"];
+  const OEUF = ["oeuf*", "omelette*", "mayonnaise*", "mayo", "brioche*", "meringue*", "huevo*", "tortilla espanola", "tortilla de patata*", "flan"];
+  const LAIT = ["lait*", "laitier*", "fromage*", "yaourt*", "yoghourt*", "yogourt*", "yogur*", "skyr", "beurre", "creme*", "emmental", "mozzarella", "parmesan", "feta", "ricotta", "mascarpone", "comte", "camembert", "brie", "raclette", "gruyere", "cheddar", "chevre", "burrata", "gouda", "roquefort", "whey", "lactoserum", "caseine*", "kefir", "cottage", "petit suisse", "petits suisses", "queso*", "leche*", "latte", "cappuccino", "glace*", "nata", "mantequilla"];
+  const LAIT_X = ["lait de coco", "lait d amande", "lait de soja", "lait d avoine", "lait de riz", "beurre de cacahuete", "beurre de cacahouete", "beurre d amande", "beurre de noix", "creme de coco", "leche de coco", "leche de almendra*", "leche de soja", "leche de avena", "sans lait", "the glace", "cafe glace", "creme de marron*", "creme de coco"];
+  const PORC = ["porc*", "jambon*", "lardon*", "bacon", "chorizo*", "saucisson*", "jamon", "serrano", "salami*", "rillette*", "pancetta", "lard", "saucisse*", "boudin*", "andouille*", "rosette", "coppa", "prosciutto", "cochon*", "cerdo", "chistorra", "sobrasada", "fuet", "mortadelle", "cervelas"];
+  const PORC_X = ["jambon de dinde", "jambon de poulet", "jambon de volaille", "blanc de dinde", "blanc de poulet", "saucisse de volaille", "saucisse de poulet", "saucisse vegetale*"];
+  const BOEUF_X = ["steak vegetal*", "steak vegetarien*", "steak de soja", "steak de thon", "steak de saumon", "steak de tofu"];
+  const BOEUF = ["boeuf*", "steak*", "bavette*", "entrecote*", "veau*", "rumsteck", "faux filet", "viande hachee", "ternera", "vacuno", "carne picada", "hamburguesa*"];
+  const VOL = ["poulet*", "dinde*", "volaille*", "canard*", "magret*", "pintade*", "pollo", "pavo", "pato"];
+  const VIANDE = [...PORC, ...BOEUF, ...VOL, "agneau*", "mouton*", "lapin*", "viande*", "kebab*", "burger*", "cheval", "gibier", "cordero", "carne*", "conejo"];
+  const ALCOOL = ["biere*", "vin", "vins", "cerveza*", "alcool*", "whisky", "vodka", "rhum", "cidre", "champagne", "cocktail*", "gin", "tequila", "sangria", "vino", "pastis", "liqueur*", "kir"];
+  const d = {
+    sexes: [["m", "Homme"], ["f", "Femme"], ["", "Non précisé"]],
+    diets: [["tout", "De tout"], ["vege", "Végétarien"], ["vegan", "Végétalien"], ["pesco", "Pescétarien"], ["halal", "Halal"]],
+    // régime → aliments rangés en bas (comme « Je ne mange pas »)
+    dietAvoid: { vege: ["viande", "poisson", "mer"], vegan: ["viande", "poisson", "mer", "oeufs", "laitiers", "miel"], pesco: ["viande"], halal: ["porc", "alcool"] },
+    avoid: [
+      { id: "porc", l: "Porc", w: PORC, x: PORC_X }, { id: "boeuf", l: "Bœuf", w: BOEUF, x: BOEUF_X }, { id: "volaille", l: "Volaille", w: VOL },
+      { id: "viande", l: "Toute viande", w: VIANDE, x: ["saucisse vegetale*", ...BOEUF_X] },
+      { id: "poisson", l: "Poisson", w: POISSON }, { id: "mer", l: "Fruits de mer", w: [...CRUST, ...MOLL] },
+      { id: "oeufs", l: "Œufs", w: OEUF }, { id: "laitiers", l: "Produits laitiers", w: LAIT, x: LAIT_X },
+      { id: "champignons", l: "Champignons", w: ["champignon*", "setas", "champinon*", "cepe*", "girolle*"] },
+      { id: "alcool", l: "Alcool", w: ALCOOL }, { id: "miel", l: "Miel", w: ["miel"], hide: true }
+    ],
+    // les 14 allergènes à déclarer en Europe (règlement UE 1169/2011, annexe II) ; o = étiquette d'Open Food Facts
+    allergens: [
+      { id: "gluten", l: "Gluten", o: "en:gluten", w: ["ble", "bles", "farine*", "pain*", "pates", "semoule*", "couscous", "boulgour", "bulgur", "seigle", "orge", "epeautre", "avoine", "biscuit*", "gateau*", "pizza*", "croissant*", "brioche*", "baguette*", "cereale*", "muesli*", "granola", "chapelure", "crepe*", "quiche*", "biere*", "seitan", "wrap*", "nouille*", "lasagne*", "spaghetti*", "macaroni*", "ravioli*", "gnocchi*", "burger*", "sandwich*", "kebab*", "cookie*", "madeleine*", "galleta*", "pan", "pasta*", "cerveza*", "tarte*", "gaufre*", "panure", "pane*", "tortilla de ble", "trigo", "harina*"], x: ["!sans gluten", "!sin gluten", "!gluten free"] },
+      { id: "crustaces", l: "Crustacés", o: "en:crustaceans", w: CRUST },
+      { id: "oeufs", l: "Œufs", o: "en:eggs", w: OEUF },
+      { id: "poisson", l: "Poisson", o: "en:fish", w: POISSON },
+      { id: "arachides", l: "Arachides", o: "en:peanuts", w: ["arachide*", "cacahuete*", "cacahouete*", "cacahuate*", "mani", "peanut*"] },
+      { id: "soja", l: "Soja", o: "en:soybeans", w: ["soja", "soy*", "tofu", "tempeh", "edamame", "miso"] },
+      { id: "lait", l: "Lait", o: "en:milk", w: LAIT, x: LAIT_X },
+      { id: "coque", l: "Fruits à coque", o: "en:nuts", w: ["amande*", "noisette*", "noix", "cajou", "pistache*", "pecan", "macadamia", "praline*", "pate a tartiner", "almendra*", "nuez", "nueces", "avellana*", "anacardo*", "pistacho*"], x: ["noix de coco", "noix de muscade", "noix de saint jacques", "nuez de coco", "nuez moscada"] },
+      { id: "celeri", l: "Céleri", o: "en:celery", w: ["celeri*", "apio"] },
+      { id: "moutarde", l: "Moutarde", o: "en:mustard", w: ["moutarde*", "mostaza"] },
+      { id: "sesame", l: "Sésame", o: "en:sesame-seeds", w: ["sesame*", "tahin*", "houmous", "hummus", "humus"] },
+      { id: "sulfites", l: "Sulfites", o: "en:sulphur-dioxide-and-sulphites", w: ["vin", "vins", "vino", "abricot sec", "abricots secs", "raisins secs", "sulfite*"] },
+      { id: "lupin", l: "Lupin", o: "en:lupin", w: ["lupin*", "altramuz*"] },
+      { id: "mollusques", l: "Mollusques", o: "en:molluscs", w: MOLL }
+    ],
+    kitchen: [["plaques", "Plaques"], ["four", "Four"], ["microondes", "Micro-ondes"], ["airfryer", "Friteuse sans huile"], ["mixeur", "Mixeur"], ["robot", "Robot cuiseur"], ["autocuiseur", "Autocuiseur"], ["riz", "Cuiseur à riz"], ["grillepain", "Grille-pain"], ["barbecue", "Barbecue"]],
+    stores: {
+      FR: ["Lidl", "Aldi", "Carrefour", "E.Leclerc", "Intermarché", "Auchan", "Super U", "Monoprix", "Picard", "Marché"],
+      ES: ["Mercadona", "Lidl", "Carrefour", "Dia", "Alcampo", "Aldi", "Eroski", "Mercado"],
+      US: ["Walmart", "Costco", "Trader Joe's", "Kroger", "Target", "Aldi", "Whole Foods"],
+      GB: ["Tesco", "Sainsbury's", "Asda", "Aldi", "Lidl", "Morrisons"],
+      _: ["Lidl", "Aldi", "Carrefour", "Marché"]
+    },
+    cur: { US: "USD", GB: "GBP", CH: "CHF", CA: "CAD", MX: "MXN", AU: "AUD", JP: "JPY", BR: "BRL", MA: "MAD", DZ: "DZD", TN: "TND", SN: "XOF", CI: "XOF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN" }
+  };
+  return (PN.d = d);
+}
+// pays : réglage du profil s'il existe (lot L1, pays des aliments), sinon la région du téléphone (« fr-FR » → FR)
+function pnRegion() {
+  const c = (Store.get("profile", {}) || {}).country; if (c && /^[A-Z]{2}$/.test(c)) return c;
+  const m = String((typeof navigator !== "undefined" && navigator.language) || "fr-FR").match(/[-_]([A-Za-z]{2})\b/);
+  return m ? m[1].toUpperCase() : "FR";
+}
+function pnCurrency() { return PN().cur[pnRegion()] || "EUR"; }
+function pnCurSymbol(cur) { try { return (0).toLocaleString("fr-FR", { style: "currency", currency: cur, minimumFractionDigits: 0 }).replace(/[\d\s\u00a0\u202f,.]/g, "") || cur; } catch (e) { return cur; } }
+
+// ---------- repérer les aliments ----------
+function pnNorm(s) { return String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+function pnHit(norm, w, x) {
+  let s = " " + norm + " ";
+  if ((x || []).some(e => e[0] === "!" && s.includes(" " + e.slice(1) + " "))) return false; // « !sans gluten » : annonce l'absence
+  (x || []).filter(e => e[0] !== "!").forEach(e => { if (e.endsWith("*")) { const b = e.slice(0, -1); s = s.replace(new RegExp(" " + b + "[a-z0-9]*(?= )", "g"), " "); } else s = s.split(" " + e + " ").join("  "); });
+  const toks = s.split(" ").filter(Boolean);
+  return w.some(e => {
+    if (e.includes(" ")) { if (e.endsWith("*")) { const b = e.slice(0, -1); return new RegExp(" " + b + "[a-z0-9]*(?= )").test(s); } return s.includes(" " + e + " "); }
+    if (e.endsWith("*")) { const b = e.slice(0, -1); return toks.some(t => t.startsWith(b)); }
+    return toks.includes(e);
+  });
+}
+// réglages actifs : groupes « je ne mange pas » (choisis + venant du régime), mots libres, allergies
+function pnPrefs() {
+  const sp = Store.get("profile", {}) || {}, P = PN();
+  const av = new Set([...(sp.avoid || []), ...((P.dietAvoid[sp.diet] || []))]);
+  const words = String(sp.avoidTxt || "").split(/[,;\n]+/).map(pnNorm).filter(w => w.length >= 3);
+  return { av, words, al: new Set(sp.allergies || []), sig: JSON.stringify([sp.diet, sp.avoid, sp.avoidTxt, sp.allergies]) };
+}
+var _pnMemo = { sig: null, m: null }; // var : utilisable même pendant le 1er dessin
+// { al: ["Lait", "Gluten"], av: "Porc" } ou null : seulement ce que la personne a coché
+function pnFlags(f) {
+  if (!f || !f.name) return null;
+  const pr = pnPrefs(); if (!pr.av.size && !pr.words.length && !pr.al.size) return null;
+  if (!_pnMemo || _pnMemo.sig !== pr.sig || !_pnMemo.m) _pnMemo = { sig: pr.sig, m: new Map() };
+  const key = f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",");
+  if (_pnMemo.m.has(key)) return _pnMemo.m.get(key);
+  const P = PN(), n = pnNorm(f.name + " " + (f.brand || "")), tags = new Set(f.allergens || []);
+  const al = P.allergens.filter(a => pr.al.has(a.id) && (tags.has(a.o) || pnHit(n, a.w, a.x))).map(a => a.l);
+  let av = P.avoid.find(g => pr.av.has(g.id) && pnHit(n, g.w, g.x));
+  av = av ? av.l : (pr.words.find(w => pnHit(n, [w.includes(" ") ? w : w + "*"])) || null);
+  const r = al.length || av ? { al, av } : null;
+  if (_pnMemo.m.size > 3000) _pnMemo.m.clear();
+  _pnMemo.m.set(key, r); return r;
+}
+// texte pour l'app iPhone : { txt, al } ; al = allergie (couleur d'alerte)
+function pnWarn(f) {
+  const r = pnFlags(f); if (!r) return null;
+  return r.al.length ? { txt: "contient : " + r.al.join(", ").toLowerCase(), al: true } : { txt: "tu ne manges pas : " + String(r.av).toLowerCase(), al: false };
+}
+function pnFoodTag(f) { const w = pnWarn(f); return w ? ` · <span class="pnwarn${w.al ? " al" : ""}">${w.al ? "⚠︎ " : ""}${esc(w.txt)}</span>` : ""; }
+// recherche : les aliments repérés passent en bas (jamais retirés) ; allergies tout en bas
+function pnSort(res) {
+  if (!Array.isArray(res) || res.length < 2) return res;
+  const pr = pnPrefs(); if (!pr.av.size && !pr.words.length && !pr.al.size) return res;
+  const ok = [], av = [], al = [];
+  res.forEach(f => { const r = pnFlags(f); (r ? (r.al.length ? al : av) : ok).push(f); });
+  return ok.concat(av, al);
+}
+
+// ---------- état et enregistrement (web et app iPhone) ----------
+function pnState() {
+  const sp = Store.get("profile", {}) || {}, p = profile(), P = PN(), reg = pnRegion(), cur = (sp.budget && sp.budget.cur) || pnCurrency();
+  return { sex: p.sex || "", diet: sp.diet || "tout", avoid: sp.avoid || [], avoidTxt: sp.avoidTxt || "", allergies: sp.allergies || [],
+    budget: sp.budget || null, stores: sp.stores || [], kitchen: sp.kitchen || [], missing: pnMissing(), cur, curSym: pnCurSymbol(cur),
+    lists: { sexes: P.sexes, diets: P.diets, avoid: P.avoid.filter(g => !g.hide).map(g => [g.id, g.l]), allergens: P.allergens.map(a => [a.id, a.l]),
+      kitchen: P.kitchen, stores: P.stores[reg] || P.stores._ } };
+}
+// seulement les champs du profil nutrition, vérifiés ; le reste du profil est gardé tel quel
+function pnSave(o) {
+  if (!o || typeof o !== "object") return false;
+  const P = PN(), ids = l => new Set(l.map(x => Array.isArray(x) ? x[0] : x.id)), arr = (v, ok) => Array.isArray(v) ? [...new Set(v.filter(x => ok ? ok.has(x) : typeof x === "string" && x.trim()).map(x => String(x).trim().slice(0, 40)))].slice(0, 30) : [];
+  const out = {};
+  if ("sex" in o) out.sex = o.sex === "m" || o.sex === "f" ? o.sex : "";
+  if ("diet" in o) out.diet = ids(P.diets).has(o.diet) ? o.diet : "tout";
+  if ("avoid" in o) out.avoid = arr(o.avoid, ids(P.avoid));
+  if ("avoidTxt" in o) out.avoidTxt = String(o.avoidTxt || "").slice(0, 200);
+  if ("allergies" in o) out.allergies = arr(o.allergies, ids(P.allergens));
+  if ("kitchen" in o) out.kitchen = arr(o.kitchen, ids(P.kitchen));
+  if ("stores" in o) out.stores = arr(o.stores);
+  if ("budget" in o) { const b = o.budget, a = b && +String(b.amount).replace(",", "."); out.budget = a > 0 ? { amount: Math.round(a * 100) / 100, per: b.per === "mois" ? "mois" : "semaine", cur: /^[A-Z]{3}$/.test(b.cur || "") ? b.cur : pnCurrency() } : null; }
+  if (!Object.keys(out).length) return false;
+  Store.set("profile", Object.assign(clone(Store.get("profile", {}) || {}), out));
+  return true;
+}
+// une ligne de résumé (entrée du Profil)
+function pnSummary() {
+  const s = pnState(), P = PN(), lab = (l, id) => (l.find(x => x[0] === id) || [, id])[1];
+  const bits = [];
+  if (s.diet !== "tout") bits.push(lab(P.diets, s.diet));
+  if (s.avoid.length || s.avoidTxt) bits.push("ne mange pas : " + [...s.avoid.map(id => lab(s.lists.avoid, id)), ...String(s.avoidTxt).split(/[,;]+/).map(x => x.trim()).filter(Boolean)].join(", ").toLowerCase());
+  if (s.allergies.length) bits.push("allergies : " + s.allergies.map(id => lab(s.lists.allergens, id)).join(", ").toLowerCase());
+  return bits.join(" · ");
+}
+
+// ---------- écran web ----------
+function viewProfilNut() {
+  const s = pnState(), o = S.pnOpen || (S.pnOpen = {}), on = (list, id) => list.includes(id);
+  const chips = (k, list, sel) => `<div class="chips">${list.map(([id, l]) => `<button class="chip ${on(sel, id) ? "on" : ""}" data-act="pnTog" data-k="${k}" data-v="${esc(id)}" aria-pressed="${on(sel, id)}">${esc(l)}</button>`).join("")}</div>`;
+  const fold = (k, title, sub, body) => `<div class="card pnfold"><button class="pnhead" data-act="pnFold" data-v="${k}" aria-expanded="${!!o[k]}"><span class="grow"><b>${title}</b><span class="xs mut">${sub}</span></span><span class="mut">${o[k] ? "⌃" : "⌄"}</span></button>${o[k] ? `<div class="pnbody">${body}</div>` : ""}</div>`;
+  const alSub = s.allergies.length ? s.allergies.map(id => (s.lists.allergens.find(a => a[0] === id) || [, id])[1]).join(", ") : "aucune";
+  const extra = [s.budget ? `${String(s.budget.amount).replace(".", ",")} ${s.curSym} par ${s.budget.per}` : "", s.stores.length ? s.stores.length + " magasin" + (s.stores.length > 1 ? "s" : "") : "", s.kitchen.length ? s.kitchen.length + " appareil" + (s.kitchen.length > 1 ? "s" : "") : ""].filter(Boolean).join(" · ") || "budget, magasins, matériel";
+  const sugg = s.lists.stores, others = s.stores.filter(x => !sugg.includes(x));
+  return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="profile" aria-label="Retour au profil">‹</button><h1 style="margin:0">Profil nutrition</h1></div>
+    <p class="sm mut" style="margin:4px 4px 12px">Pour des objectifs justes et une recherche d'aliments qui te ressemble.</p>
+    ${s.missing.length ? `<div class="card pninvite"><b>Tes objectifs utilisent des valeurs moyennes.</b><p class="xs" style="margin:4px 0 8px">Indique ton ${s.missing.join(", ")} pour qu'ils soient calculés pour toi.</p>${s.missing.some(m => m !== "sexe") ? `<button class="sec small" data-act="tab" data-v="profile">Mes infos ›</button>` : ""}</div>` : ""}
+    <div class="card"><h2>Sexe</h2><div class="segtabs" role="radiogroup" aria-label="Sexe">${s.lists.sexes.map(([id, l]) => `<button class="${s.sex === id ? "on" : ""}" role="radio" aria-checked="${s.sex === id}" data-act="pnSex" data-v="${id}">${l}</button>`).join("")}</div>
+      <p class="xs mut" style="margin:0">Sert à calculer ta dépense au repos et tes repères (minimum conseillé).</p></div>
+    <div class="card"><h2>Régime</h2><div class="chips">${s.lists.diets.map(([id, l]) => `<button class="chip ${s.diet === id ? "on" : ""}" data-act="pnDiet" data-v="${id}" aria-pressed="${s.diet === id}">${l}</button>`).join("")}</div></div>
+    <div class="card"><h2>Je ne mange pas</h2>${chips("avoid", s.lists.avoid, s.avoid)}
+      <label class="xs mut" for="pnAvoidTxt" style="display:block;margin-top:8px">Autre (sépare par des virgules)</label><input id="pnAvoidTxt" data-input="pnAvoidTxt" value="${esc(s.avoidTxt)}" placeholder="ex : olives, avocat" autocomplete="off">
+      <p class="xs mut" style="margin:8px 0 0">Ces aliments passent en bas de la recherche. Rien n'est caché.</p></div>
+    ${fold("al", "Allergies", alSub, `${chips("allergies", s.lists.allergens, s.allergies)}
+      <p class="xs mut" style="margin:8px 0 0">Les aliments concernés restent visibles, en bas, avec « contient : … ». C'est un repère d'après le nom et l'étiquette, jamais une garantie : vérifie toujours l'emballage. Ce n'est pas un avis médical.</p>`)}
+    ${fold("plus", "Courses et cuisine", extra, `<p class="xs mut" style="margin:0 0 8px">Gardé pour les recettes et la liste de courses (bientôt).</p>
+      <label class="sm b" for="pnBudget">Budget courses</label><div class="row" style="gap:8px;align-items:center"><input id="pnBudget" data-input="pnBudget" type="number" inputmode="decimal" min="0" step="1" value="${s.budget ? s.budget.amount : ""}" placeholder="ex : 50" style="width:110px"><span class="b">${esc(s.curSym)}</span>
+        <div class="segtabs" style="margin:0;flex:1">${["semaine", "mois"].map(v => `<button class="${(s.budget ? s.budget.per : S.pnPer || "semaine") === v ? "on" : ""}" data-act="pnPer" data-v="${v}">par ${v}</button>`).join("")}</div></div>
+      <p class="sm b" style="margin:14px 0 6px">Mes magasins</p>${chips("stores", [...sugg, ...others].map(x => [x, x]), s.stores)}
+      <input id="pnStoreTxt" data-input="pnStoreTxt" placeholder="Ajouter un magasin" autocomplete="off" style="margin-top:8px">
+      <p class="sm b" style="margin:14px 0 6px">Mon matériel de cuisine</p>${chips("kitchen", s.lists.kitchen, s.kitchen)}`)}
+    <p class="xs mut" style="margin:6px 4px">Ces infos restent dans ton compte et servent seulement dans l'app. Tu peux les changer ou les retirer quand tu veux.</p>`;
+}
+Object.assign(ACT, {
+  pnSex: el => { pnSave({ sex: el.dataset.v }); toast(`Objectif : ${targets().kcal} kcal`); render(); },
+  pnDiet: el => { pnSave({ diet: el.dataset.v }); render(); },
+  pnTog: el => { const k = el.dataset.k, v = el.dataset.v, cur = pnState()[k] || []; pnSave({ [k]: cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v] }); render(); },
+  pnFold: el => { const o = S.pnOpen || (S.pnOpen = {}); o[el.dataset.v] = !o[el.dataset.v]; render(); },
+  pnPer: el => { const b = pnState().budget; if (b) pnSave({ budget: Object.assign({}, b, { per: el.dataset.v }) }); else { S.pnPer = el.dataset.v; } render(); }
+});
+document.addEventListener("change", ev => {
+  const el = ev.target, k = el && el.dataset && el.dataset.input; if (!k || !/^pn/.test(k)) return;
+  if (k === "pnAvoidTxt") pnSave({ avoidTxt: el.value.trim() });
+  else if (k === "pnBudget") { const b = pnState().budget; pnSave({ budget: { amount: el.value, per: b ? b.per : (S.pnPer || "semaine"), cur: b ? b.cur : pnCurrency() } }); }
+  else if (k === "pnStoreTxt") { const v = el.value.trim(); if (v) pnSave({ stores: [...pnState().stores, v] }); }
+  render();
+});
+
+// ---------- accroches ----------
+// Profil : l'entrée « Mon profil nutrition › » (avec son résumé, ou « à compléter »), au-dessus de « Objectif »
+(function () {
+  const vp0 = viewProfile;
+  viewProfile = function () {
+    const h = vp0.apply(this, arguments), miss = pnMissing().length, sum = pnSummary();
+    return h.replace('<div class="card"><h2>Objectif</h2>', `<div class="card"><h2>Nutrition</h2><button class="sec pnutentry" style="width:100%;text-align:left" data-act="tab" data-v="profilnut">🥗 Mon profil nutrition ›<span class="xs ${miss ? "pnmiss" : "mut"}" style="display:block;font-weight:400">${miss ? "À compléter : tes objectifs utilisent des valeurs moyennes" : esc(sum || "sexe, régime, je ne mange pas, allergies")}</span></button></div><div class="card"><h2>Objectif</h2>`);
+  };
+})();
+// recherche d'aliments (web et app iPhone) : aliments repérés en bas, jamais retirés
+(function () { const sf0 = searchFoods; searchFoods = function () { return pnSort(sf0.apply(this, arguments)); }; })();
+if (typeof NAV_OF === "object" && NAV_OF) NAV_OF.profilnut = "home";
+if (typeof DS_UNIV === "object" && DS_UNIV) DS_UNIV.profilnut = "commun";
+// nouveau compte : sa 1re écriture du profil reçoit « pv: 2 » (sinon un profil enregistré sans marque passerait pour un compte d'avant)
+(function () {
+  const set0 = Store.set;
+  Store.set = function (id, obj) {
+    if (id === "profile" && obj && typeof obj === "object" && !obj.pv && profileBase() === PROFILE_NEUTRAL) obj = Object.assign({}, obj, { pv: 2 });
+    return set0.apply(this, [id, obj, ...[].slice.call(arguments, 2)]);
+  };
+})();
+// recopie des valeurs d'avant : maintenant si possible, puis à chaque changement des données (fin de la 1re synchro)
+if (Store.on) Store.on(() => { pnMigrate(); });
+setTimeout(pnMigrate, 0);

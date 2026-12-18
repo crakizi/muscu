@@ -24,8 +24,8 @@ export function Nutrition() {
   const review = useReview(!!data && data.k === data.today); // bilan du lundi (lot L4) : seulement sur la page d'aujourd'hui, comme le web
   const lift = usePillSpace(); // séance en cours réduite : le bouton « + Ajouter un aliment » passe au-dessus de sa pastille (06/12)
   const more = () => ActionSheetIOS.showActionSheetWithOptions(
-    { options: ['Version complète (IA, micro-nutriments, copier hier…)', 'Annuler'], cancelButtonIndex: 1 },
-    i => { if (i === 0) showWebTab('today', key); });
+    { options: ['Profil nutrition (régime, allergies…)', 'Version complète (IA, micro-nutriments, copier hier…)', 'Annuler'], cancelButtonIndex: 2 },
+    i => { if (i === 0) router.push('/profil-nutrition'); if (i === 1) showWebTab('today', key); });
 
   return (
     <View style={{ flex: 1, backgroundColor: t.page }}>
