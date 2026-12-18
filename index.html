@@ -174,6 +174,15 @@ nav.tabs button{min-width:0;flex:1;padding:6px 2px;font-size:10.5px}nav.tabs but
 .nmore-in{position:absolute;right:0;top:calc(100% + 4px);z-index:5;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--card,#fff);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);white-space:nowrap}
 .ndet{margin-top:8px}.ndet>summary{cursor:pointer}
 .wkrev .wkrev-l{display:grid;gap:3px;margin-top:6px;font-size:14px;cursor:pointer}
+.wkrev .wkrev-why{margin-top:8px;font-size:13px;color:var(--mut,#6b7280)}
+.wkrev .wkrev-warn{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--chip);font-size:13px;color:var(--fn-warn,#9a5b00)}
+/* Profil nutrition (lot L3, 18/12, profilnut.js) */
+.alpill{display:inline-block;vertical-align:2px;margin-left:6px;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.04em;background:var(--chip);color:var(--txt)}.alpill.cru{background:color-mix(in srgb,var(--grn,#16a34a) 16%,var(--card));color:var(--txt)}.alpill.cuit{background:color-mix(in srgb,var(--org,#ea580c) 16%,var(--card));color:var(--txt)}.alsrc{margin-top:2px}
+.pnwarn{color:var(--mut)}.pnwarn.al{color:var(--fn-warn,#9a5b00);font-weight:600}
+.pnfold{padding:0;overflow:hidden}.pnhead{display:flex;align-items:center;gap:10px;width:100%;background:transparent;color:var(--txt);padding:14px 16px;text-align:left;border-radius:0}
+.pnhead b{display:block;font-size:17px}.pnhead .xs{display:block;margin-top:2px;font-weight:400}.pnbody{padding:0 16px 14px}
+.pninvite{border:1px solid color-mix(in srgb,var(--fn-warn-fill,#f59e0b) 45%,transparent);background:color-mix(in srgb,var(--fn-warn-fill,#f59e0b) 9%,var(--card))}
+.pnutentry .pnmiss{color:var(--fn-warn,#9a5b00)}
 .wkrev .wkrev-step{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--chip);font-size:14px}
 /* ===================== Cuisine (lot 2) : une seule navigation ===================== */
 .cztabs .ktab{position:relative}
@@ -1092,7 +1101,7 @@ html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A))
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1797521227";
+const BUILD_VERSION = "1797565133";
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -2140,25 +2149,29 @@ const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août"
 const fmtDay = k => { const d = parseKey(k); return `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`; };
 const fmtDur = ms => { const s = Math.max(0, Math.round(ms / 1000)); const m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${pad(m % 60)}` : `${m}:${pad(s % 60)}`; };
 const NUTR_KEYS = ["kcal", "p", "c", "f", "fib", "sugar", "satfat", "salt"];
+const FIB_GOAL = 30; // objectif de fibres, le même partout (Journal, Mes besoins, plan de repas) — à valider par Vuthy (avant : 25 g dans « Mes besoins »)
 
 // ===================== PROFIL & OBJECTIFS =====================
+// valeurs par défaut utilisées jusqu'au 18/12 : gardées seulement pour les comptes d'avant (recopiées dans leur profil, profilnut.js)
 const PROFILE_DEFAULT = { sex: "m", age: 26, height: 176.5, weight: 80, activity: 1.55, goal: "recomp", protPerKg: 2.0, fatPerKg: 0.9, manualKcal: null, increment: 2.5 };
+// nouveaux comptes (lot L3 Nutrition, 18/12) : rien de personnel ; âge, taille, poids vides (moyennes 30 ans, 170 cm, 70 kg dans les calculs)
+const PROFILE_NEUTRAL = { sex: "", age: null, height: null, weight: null, activity: 1.55, goal: "maintien", protPerKg: 2.0, fatPerKg: 0.9, manualKcal: null, increment: 2.5 };
 const GOALS = {
   maintien: { label: "Maintien", factor: 0, rate: [-0.15, 0.15] },
   recomp: { label: "Recomposition (un peu plus sec + muscle)", factor: -0.05, rate: [-0.3, 0.05] },
   masse: { label: "Prise de masse", factor: 0.08, rate: [0.15, 0.5] },
   seche: { label: "Sèche", factor: -0.2, rate: [-1.0, -0.4] }
 };
-const profile = () => Object.assign({}, PROFILE_DEFAULT, Store.get("profile", {}));
+const profile = () => Object.assign({}, typeof profileBase === "function" ? profileBase() : PROFILE_DEFAULT, Store.get("profile", {})); // profileBase : profilnut.js
 const day = k => Store.get("d-" + k, null) || { entries: [], acts: [] };
 const saveDay = (k, d) => Store.set("d-" + k, d);
 
 function latestWeight() {
   const ks = Store.ids("d-").map(x => x.slice(2)).sort();
   for (let i = ks.length - 1; i >= 0; i--) { const w = Store.get("d-" + ks[i]).weight; if (w) return w; }
-  return profile().weight;
+  return profile().weight || 70;
 }
-function bmr(p, w) { return 10 * w + 6.25 * p.height - 5 * p.age + (p.sex === "f" ? -161 : 5); }
+function bmr(p, w) { return 10 * (w || 70) + 6.25 * (p.height || 170) - 5 * (p.age || 30) + (p.sex === "f" ? -161 : p.sex === "m" ? 5 : -78); } // sexe non précisé : entre les deux
 
 // Série de poids lissée (tendance, moyenne mobile exponentielle)
 function weightSeries(days = 120) {
@@ -2180,8 +2193,8 @@ function dayTotals(k) {
   return t;
 }
 // Estimation adaptative de la dépense (type MacroFactor) : apports réels vs évolution du poids
-function adaptiveTDEE() {
-  const end = addDays(todayKey(), -1); const N = 28; const intake = []; const pts = [];
+function adaptiveTDEE(endK) { // endK : dernier jour compté (défaut : hier) ; le bilan du lundi s'arrête au dimanche (nutrition.js)
+  const end = endK || addDays(todayKey(), -1); const N = 28; const intake = []; const pts = [];
   for (let i = N - 1; i >= 0; i--) {
     const k = addDays(end, -i); const t = dayTotals(k); const d = Store.get("d-" + k);
     if (t.kcal >= 1200 && !(d && d.incomplete)) intake.push(t.kcal);
@@ -2202,11 +2215,11 @@ function targets() {
   let tdee = formula, source = "formule (Mifflin-St Jeor × activité)";
   if (ad.ok) { tdee = Math.min(formula * 1.25, Math.max(formula * 0.75, ad.tdee)); source = `adaptative : tes apports réels et l'évolution de ton poids sur ${ad.days} j`; }
   let kcal = tdee * (1 + GOALS[p.goal].factor);
-  if (ad.ok && p.autoAdjust !== false && typeof weeklyAdjust === "function") { const A = weeklyAdjust(tdee, GOALS[p.goal].factor, ad); kcal = A.kcal; source = `ajustée chaque lundi d'après tes vraies données (${ad.days} j)`; }
+  if (ad.ok && p.autoAdjust !== false && typeof weeklyAdjust === "function") { const A = weeklyAdjust(tdee, GOALS[p.goal].factor, ad, formula); kcal = A.kcal; source = A.source; } // objectif accepté au bilan du lundi (nutrition.js), jamais changé tout seul
   if (p.manualKcal) { kcal = +p.manualKcal; source = "valeur manuelle"; }
   const prot = p.protPerKg * w, fat = Math.max(p.fatPerKg * w, kcal * 0.2 / 9);
   const carb = Math.max(0, (kcal - prot * 4 - fat * 9) / 4);
-  return { kcal: r0(kcal), p: r0(prot), f: r0(fat), c: r0(carb), fib: 30, tdee: r0(tdee), formula: r0(formula), adaptive: ad, source, weight: w };
+  return { kcal: r0(kcal), p: r0(prot), f: r0(fat), c: r0(carb), fib: FIB_GOAL, tdee: r0(tdee), formula: r0(formula), adaptive: ad, source, weight: w };
 }
 
 // ===================== ALIMENTS =====================
@@ -2230,7 +2243,7 @@ function recentFoods() {
   const ks = Store.ids("d-").sort().reverse().slice(0, 21); const seen = new Set(); const out = [];
   ks.forEach(k => (Store.get(k).entries || []).slice().reverse().forEach(e => {
     if (!e.per100 || seen.has(e.name)) return; seen.add(e.name);
-    out.push({ id: "r-" + e.name, name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", lastG: e.g });
+    out.push({ id: "r-" + e.name, name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", osrc: e.src || "", lastG: e.g }); // osrc : source de la fiche (« Source : … », aliments.js)
   }));
   return out;
 }
@@ -2703,15 +2716,16 @@ function offToFood(p, code) {
   if (kcal == null && g("proteins") == null) return null;
   return { name: (p.product_name_fr || p.product_name_es || p.product_name || "Produit").trim(), brand: (p.brands || "").split(",")[0].trim(), barcode: code || p.code || null,
     per100: { kcal: kcal || 0, p: g("proteins") || 0, c: g("carbohydrates") || 0, f: g("fat") || 0, fib: g("fiber") || 0, sugar: g("sugars") || 0, satfat: g("saturated-fat") || 0, salt: g("salt") || 0 },
-    unit: p.serving_quantity ? Math.round(+p.serving_quantity) || null : null, src: "off" };
+    unit: p.serving_quantity ? Math.round(+p.serving_quantity) || null : null, src: "off",
+    ...(Array.isArray(p.allergens_tags) && p.allergens_tags.length ? { allergens: p.allergens_tags.slice(0, 20) } : {}) }; // allergènes de l'étiquette (profil nutrition, lot L3)
 }
 async function offBarcode(code) {
   if (!navigator.onLine) return null;
-  try { const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=code,product_name,product_name_fr,product_name_es,brands,nutriments,serving_quantity`); const j = await r.json(); return j.status === 1 ? offToFood(j.product, code) : null; } catch (e) { return null; }
+  try { const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=code,product_name,product_name_fr,product_name_es,brands,nutriments,serving_quantity,allergens_tags`); const j = await r.json(); return j.status === 1 ? offToFood(j.product, code) : null; } catch (e) { return null; }
 }
 async function offSearch(q) {
   if (!navigator.onLine) return [];
-  try { const r = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=20&fields=code,product_name,product_name_fr,product_name_es,brands,nutriments,serving_quantity`);
+  try { const r = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=20&fields=code,product_name,product_name_fr,product_name_es,brands,nutriments,serving_quantity,allergens_tags`);
     const j = await r.json(); return (j.products || []).map(p => offToFood(p, p.code)).filter(Boolean); } catch (e) { return []; }
 }
 const HAS_OFF = true;
@@ -3876,6 +3890,55 @@ async function aiProductPhotos(blobs) {
 Réponds UNIQUEMENT en JSON : {"name":"","brand":"","barcode":"chiffres ou vide","servingG":nombre ou null,"estime":false,"per100":{"kcal":n,"p":n,"c":n,"f":n,"fib":n,"sugar":n,"satfat":n,"salt":n}}`, blobs);
 }
 
+// ===================== PRODUIT INCONNU : « SAISIR L'ÉTIQUETTE » (lot L0, 18/12) =====================
+// Recopier le tableau « pour 100 g » à la main : nom + calories, protéines, glucides, lipides ; fibres, sucres, sel repliés.
+// Enregistré comme la photo de l'étiquette (saveMyFood, clé « bc » + code) : reconnu au prochain scan, dans « Mes aliments », synchronisé.
+// Mêmes règles que l'iPhone (mobile/src/data/label.ts, testé par label.test.ts).
+const LABEL_MAIN = [["kcal", "Calories", "kcal", 900], ["p", "Protéines", "g", 100], ["c", "Glucides", "g", 100], ["f", "Lipides", "g", 100]];
+const LABEL_MORE = [["fib", "Fibres", "g"], ["sugar", "dont sucres", "g"], ["salt", "Sel", "g"]];
+function labelNum(v) { const s = String(v ?? "").trim().replace(",", "."); if (!s) return null; return /^\d*\.?\d+$|^\d+\.$/.test(s) ? parseFloat(s) : NaN; }
+function labelCheck(d) {
+  const name = String(d.name || "").trim().slice(0, 80);
+  if (!name) return { ok: false, field: "name", msg: "Donne un nom au produit." };
+  const v = {}, lab = { kcal: "les calories", p: "les protéines", c: "les glucides", f: "les lipides", fib: "les fibres", sugar: "les sucres", salt: "le sel" };
+  for (const [k, , , max] of LABEL_MAIN) {
+    const n = labelNum(d[k]);
+    if (n === null) return { ok: false, field: k, msg: `Recopie ${lab[k]} (pour 100 g). Mets 0 s’il n’y en a pas.` };
+    if (isNaN(n) || n > max) return { ok: false, field: k, msg: `Vérifie ${lab[k]} : entre 0 et ${max} pour 100 g.` };
+    v[k] = n;
+  }
+  if (v.p + v.c + v.f > 101) return { ok: false, field: "p", msg: "Protéines + glucides + lipides dépassent 100 g pour 100 g : vérifie les chiffres." };
+  for (const [k] of LABEL_MORE) {
+    const n = labelNum(d[k]);
+    if (n !== null && (isNaN(n) || n > 100)) return { ok: false, field: k, msg: `Vérifie ${lab[k]} : entre 0 et 100 pour 100 g.` };
+    v[k] = n ?? 0;
+  }
+  if (v.sugar > v.c + 0.5) return { ok: false, field: "sugar", msg: "Les sucres font partie des glucides : ils ne peuvent pas être plus grands." };
+  return { ok: true, name, per100: { kcal: v.kcal, p: v.p, c: v.c, f: v.f, fib: v.fib, sugar: v.sugar, satfat: 0, salt: v.salt } };
+}
+// étape « produit inconnu » de la feuille Ajouter › Scanner : la saisie à la main d'abord, la photo de l'étiquette (IA) en dessous
+function labelStepHTML(sc, A) {
+  const L = sc.lab || {}, bad = k => sc.labField === k ? ' style="border-color:var(--fn-err,#dc2626)"' : "";
+  const cell = ([k, l, u]) => `<label class="xs">${l} (${u})<input id="lab_${k}" inputmode="decimal" value="${esc(L[k] || "")}"${bad(k)}></label>`;
+  const more = LABEL_MORE.some(([k]) => L[k]) || LABEL_MORE.some(([k]) => sc.labField === k);
+  return `<div class="banner">Code ${esc(sc.barcode || "?")} inconnu (ni dans tes aliments ni dans Open Food Facts). Recopie le tableau « pour 100 g » du paquet : il sera reconnu au prochain scan.</div>
+    <label class="xs">Nom du produit<input id="lab_name" placeholder="ex. Yaourt grec nature" maxlength="80" value="${esc(L.name || "")}"${bad("name")}></label>
+    <div class="grid2" style="margin-top:6px">${LABEL_MAIN.map(cell).join("")}</div>
+    <details class="ndet" style="margin-top:6px"${more ? " open" : ""}><summary class="xs" style="color:var(--acc)">Fibres, sucres, sel (facultatif)</summary><div class="grid2" style="margin-top:6px">${LABEL_MORE.map(cell).join("")}</div></details>
+    <button style="width:100%;margin-top:10px" data-act="labelSave">Enregistrer</button>
+    <p class="xs mut c" style="margin:12px 0 6px">ou, avec ta clé IA :</p>
+    <label class="btn" style="display:block;text-align:center;background:var(--chip);color:var(--txt)">📸 Photo(s) de l'étiquette<input type="file" accept="image/*" multiple data-file="prodphotos" style="display:none"></label>
+    ${A.busy ? `<p class="c"><span class="spin"></span> Lecture de l'étiquette…</p>` : ""}`;
+}
+function labelSaveWeb() {
+  const sc = S.add.scan; if (!sc) return;
+  const d = {}; ["name", ...LABEL_MAIN.map(x => x[0]), ...LABEL_MORE.map(x => x[0])].forEach(k => { const i = document.getElementById("lab_" + k); if (i) d[k] = i.value; });
+  sc.lab = d; const r = labelCheck(d);
+  if (!r.ok) { sc.labField = r.field; S.add.err = r.msg; renderSheet(); setTimeout(() => document.getElementById("lab_" + r.field)?.focus(), 0); return; }
+  const food = saveMyFood({ name: r.name, brand: "", barcode: String(sc.barcode || "").replace(/\D/g, "") || null, per100: r.per100, unit: null });
+  toast("Produit enregistré dans tes aliments"); S.add.err = ""; S.add.sel = food; S.add.g = 100; S.add.scan = null; renderSheet();
+}
+
 // ===================== THÈME =====================
 function themePref() { try { return localStorage.getItem("muscu_theme") || "clair"; } catch (e) { return "clair"; } }
 function applyTheme() { const p = themePref(); const dark = p === "sombre" || (p === "auto" && matchMedia("(prefers-color-scheme: dark)").matches); document.documentElement.classList.toggle("dark", dark); }
@@ -3896,7 +3959,8 @@ function render() {
     progs: typeof viewProgs === "function" ? viewProgs : viewWorkout, // bloc 2, livraison B (progs.js)
     rmuscu: typeof viewRegMuscu === "function" ? viewRegMuscu : viewProfile, // bloc 2, livraison D (reglmuscu.js)
     douleurs: typeof viewDouleurs === "function" ? viewDouleurs : viewProfile, // Profil › Mes douleurs (09/12, remplacer.js)
-    masalle: typeof viewMaSalle === "function" ? viewMaSalle : viewProfile }; // Profil › Ma salle (11/12, sallevue.js)
+    masalle: typeof viewMaSalle === "function" ? viewMaSalle : viewProfile, // Profil › Ma salle (11/12, sallevue.js)
+    profilnut: typeof viewProfilNut === "function" ? viewProfilNut : viewProfile }; // Profil › Mon profil nutrition (lot L3, 18/12, profilnut.js)
   const sy = window.scrollY;
   $("#app").classList.toggle("wide", (S.tab === "workout" && S.wMode === "3d") || S.tab === "fridge"); $("#app").classList.toggle("full", S.tab === "workout" && S.wMode === "3d");
   $("#app").innerHTML = (views[S.tab] || viewToday)();
@@ -3983,7 +4047,7 @@ ${weekStripHTML(k)}
       <div class="xs mut">${r0(t.kcal)} / ${T.kcal} kcal${t.actKcal ? ` · sport +${r0(t.actKcal)} kcal` : ""}</div>
       ${macroBar("Protéines", t.p, T.p, "var(--p)")}${macroBar("Glucides", t.c, T.c, "var(--c)")}${macroBar("Lipides", t.f, T.f, "var(--f)")}
     </div></div>`}
-    <div class="chips" style="margin-top:10px">${mini("Fibres", t.fib, 30)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>
+    <div class="chips" style="margin-top:10px">${mini("Fibres", t.fib, FIB_GOAL)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>
     ${Object.keys(t.micro).length ? `<details style="margin-top:8px"><summary class="xs mut">Micronutriments (estimés pour les aliments analysés par l'IA)</summary><div class="chips" style="margin-top:6px">${Object.entries(MICRO_REFS).map(([m, [l, u, ref]]) => t.micro[m] != null ? `<span class="tag ${t.micro[m] >= ref ? "grn" : ""}">${l} ${r0(t.micro[m])}/${ref} ${u}</span>` : "").join("")}</div><p class="xs mut">Repères EFSA pour un homme adulte.</p></details>` : ""}
     <div class="row" style="margin-top:10px;gap:6px"><button class="chip" data-act="aiFinish">💡 Que manger ensuite ?</button><button class="chip" data-act="aiFridge">🧊 Recette avec mon frigo</button></div>
     ${S.aiOut.today ? `<div class="ai-out">${aiRich(S.aiOut.today)}</div>` : ""}
@@ -4039,9 +4103,9 @@ function addSheet() {
   else if (A.tab === "search") {
     const res = A.offRes || searchFoods(A.q);
     body = `<input id="q" placeholder="ex. poulet, riz, skyr…" value="${esc(A.q)}" autocomplete="off" data-input="q">
-      <div class="mut xs" style="margin:6px 0">${A.q ? res.length + " résultat(s)" : "Récents"}</div>
+      <div class="mut xs" style="margin:6px 0" id="qcount">${A.q ? res.length + " résultat(s)" : "Récents"}</div>
       <div id="qres">${foodList(res)}</div>
-      ${HAS_OFF && A.q ? `<button class="sec small" style="margin-top:8px;width:100%" data-act="offSearch" ${A.offBusy ? "disabled" : ""}>${A.offBusy ? '<span class="spin"></span>' : "🔎 Chercher « " + esc(A.q) + " » dans les produits du supermarché (Open Food Facts)"}</button>` : ""}
+      ${HAS_OFF && A.q ? `<button class="sec small" style="margin-top:8px;width:100%" data-act="offSearch" ${A.offBusy ? "disabled" : ""}>${A.offBusy ? '<span class="spin"></span>' : "🔎 Produits de marque (en ligne) : « " + esc(A.q) + " »"}</button>` : ""}
       <div class="mut xs" style="margin-top:8px">Pas trouvé ? Utilise « Décrire (IA) » ou « Code-barres » : l'aliment sera ensuite enregistré dans tes aliments.</div>`;
   } else if (A.tab === "ia") {
     body = `<label>Décris ce que tu as mangé (utilise le micro du clavier pour dicter)</label><textarea id="iaTxt" placeholder="ex. 200 g de riz, un blanc de poulet, une cuillère d'huile d'olive et un skyr">${esc(A.note)}</textarea>
@@ -4053,9 +4117,7 @@ function addSheet() {
       <button style="margin-top:8px;width:100%" data-act="aiPhoto" ${!A.blob || A.busy ? "disabled" : ""}>${A.busy ? '<span class="spin"></span> Analyse…' : "Estimer les calories"}</button>`;
   } else if (A.tab === "scan") {
     const sc = A.scan || {};
-    body = sc.step === "label" ? `<div class="banner">Code ${esc(sc.barcode || "?")} introuvable (ni dans tes aliments ni dans Open Food Facts). Prends en photo le <b>tableau nutritionnel</b> (et l'avant du paquet si tu veux) : il sera enregistré pour les prochaines fois.</div>
-        <label class="btn" style="display:block;text-align:center">📸 Photo(s) de l'étiquette<input type="file" accept="image/*" multiple data-file="prodphotos" style="display:none"></label>
-        ${A.busy ? `<p class="c"><span class="spin"></span> Lecture de l'étiquette…</p>` : ""}`
+    body = sc.step === "label" ? labelStepHTML(sc, A) // produit inconnu : saisie à la main + photo IA (scanner.js, lot L0)
       : `${A.busy ? `<p class="c"><span class="spin"></span> Recherche du produit…</p>` : ""}
         <button style="width:100%;font-size:17px;padding:16px" data-act="scanLive">📷 Scanner le code-barres</button>
         <p class="xs mut c" style="margin:6px 0 14px">La caméra s'ouvre et lit le code toute seule.</p>
@@ -4075,12 +4137,12 @@ function addSheet() {
     ${A.err ? `<div class="banner err">${esc(A.err)}</div>` : ""}${body}`;
 }
 function foodList(res) {
-  return res.map((f, i) => `<div class="entry" data-act="selFood" data-i="${i}"><div><div>${esc(f.name)}${f.brand ? ` <span class="mut xs">${esc(f.brand)}</span>` : ""}</div><div class="mut xs">${r0(f.per100.kcal)} kcal · P ${r1(f.per100.p)} · G ${r1(f.per100.c)} · L ${r1(f.per100.f)} /100 g${f.src === "perso" ? " · mes aliments" : f.src === "récent" ? " · récent" : ""}</div></div><div class="mut">›</div></div>`).join("") || `<p class="mut sm">Aucun résultat.</p>`;
+  return res.map((f, i) => `<div class="entry" data-act="selFood" data-i="${i}"><div><div>${esc(f.name)}${typeof alPill === "function" ? alPill(f) : ""}${f.brand ? ` <span class="mut xs">${esc(f.brand)}</span>` : ""}</div><div class="mut xs">${r0(f.per100.kcal)} kcal · P ${r1(f.per100.p)} · G ${r1(f.per100.c)} · L ${r1(f.per100.f)} /100 g${f.src === "perso" ? " · mes aliments" : f.src === "récent" ? " · récent" : f.src === "off" ? " · produit de marque" : ""}${typeof pnFoodTag === "function" ? pnFoodTag(f) : ""}</div></div><div class="mut">›</div></div>`).join("") || `<p class="mut sm">Aucun résultat.</p>`;
 }
 function selFoodHTML() {
   const f = S.add.sel, g = +S.add.g || 0, n = scaleNutr(f.per100, g);
   const ports = portionsFor(f);
-  return `<h3>${esc(f.name)}</h3><div class="mut xs">${r0(f.per100.kcal)} kcal / 100 g${f.brand ? " · " + esc(f.brand) : ""}</div>
+  return `<h3>${esc(f.name)}${typeof alPill === "function" ? alPill(f) : ""}</h3><div class="mut xs">${r0(f.per100.kcal)} kcal / 100 g${f.brand ? " · " + esc(f.brand) : ""}</div>${typeof alSourceLine === "function" ? alSourceLine(f) : ""}
     <label>Portion</label><div class="chips">${ports.map(([l, v]) => `<button class="chip ${+S.add.g === v ? "on" : ""}" data-act="gSet" data-v="${v}">${esc(l)} <span class="xs" style="opacity:.7">${v} g</span></button>`).join("")}</div>
     <label>Quantité (g)</label><div class="stepper"><button data-act="gStep" data-v="-10">−</button><input id="gIn" type="number" inputmode="decimal" value="${g}" data-input="g"><button data-act="gStep" data-v="10">+</button></div>
     <div class="row xs" style="gap:6px;margin-top:6px"><span class="mut">Nombre :</span>${[0.5, 1, 2, 3].map(k => `<button class="chip" data-act="gMul" data-v="${k}">×${k}</button>`).join("")}</div>
@@ -4606,7 +4668,15 @@ const fridgeItems = () => (fridgeDoc().items || []).filter(i => i && i.qty > 0);
 function saveFridgeItems(items) { const d = clone(fridgeDoc()) || {}; d.items = items; Store.set("fridge", d); }
 const normN = s => (s || "").toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\(.*?\)/g, "").trim();
 const qtyTxt = it => it.unit === "pc" ? `${r1(it.qty)} pièce${it.qty > 1 ? "s" : ""}` : it.qty >= 1000 ? `${r1(it.qty / 1000)} kg` : `${r0(it.qty)} g`;
+// Un aliment noté sous le nom d'une fiche de la base (« Riz blanc, cuit, sans sel ajouté ») retrouve aussi ce qui est rangé
+// sous l'ancien nom de l'app (« Riz blanc (cuit) »), et l'inverse (aliments.js, alSameFood). Rien n'est renommé.
 function fridgeFind(name) {
+  const it = fridgeFindName(name); if (it) return it;
+  const alt = typeof alSameFood === "function" ? alSameFood(name) : [];
+  for (const a of alt) { const x = fridgeFindName(a); if (x) return x; }
+  return null;
+}
+function fridgeFindName(name) {
   const n = normN(name); if (!n) return null;
   const items = fridgeItems();
   const W = s => s.split(/[^a-z0-9]+/).filter(w => w.length > 2 && !["les", "des", "aux", "avec", "cuit", "cru", "crue", "cuite"].includes(w));
@@ -4769,14 +4839,41 @@ const DRV_MALE = [
   ["omega3", "Oméga-3 EPA + DHA", "mg", 250, "AI", "saumon, sardine, maquereau ; complément d'huile de poisson"],
 ];
 function drvValue(d, kcal) { if (d[3] != null) return d[3]; const mj = (kcal || 2500) * 0.004184; return d[0] === "thiamin" ? r1(0.1 * mj) : r1(1.6 * mj); }
-// ---- ajustement automatique de l'objectif chaque lundi (méthode « dépense adaptative ») ----
+// ---- objectif du lundi : proposé au bilan, jamais changé tout seul (lot L4, décision de Vuthy du 18/12) ----
+// « adjust » = l'objectif accepté { week, kcal, tdee, prev, slope, hist } : il ne change que par « Accepter » ou « Garder »
+// (weekReviewAnswer). Jusqu'au 18/12 il était recalculé et écrit tout seul chaque lundi : la valeur déjà écrite reste celle affichée.
 function weekKey(d = new Date()) { const t = new Date(d); t.setHours(0, 0, 0, 0); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return dateKey(t); }
-function weeklyAdjust(tdee, factor, ad) {
-  const wk = weekKey(); const A = Store.get("adjust", {}) || {};
-  if (A.week === wk && A.kcal) return A;
-  const kcal = r0(tdee * (1 + factor));
-  const N = { week: wk, kcal, tdee: r0(tdee), prev: A.kcal || null, slope: ad?.slopeWeek != null ? Math.round(ad.slopeWeek * 100) / 100 : null, hist: [...(A.hist || []), ...(A.kcal ? [[A.week, A.kcal]] : [])].slice(-12) };
-  setTimeout(() => Store.set("adjust", N), 0); return N;
+const ADJ_MIN = 50; // moins de 50 kcal d'écart : « on garde », pas de question (choix à valider V190)
+const kcalFloor = p => p.sex === "f" ? 1200 : 1500; // repère minimum : avertissement, jamais un blocage (décision du 18/12 ; valeurs à valider V191)
+// appelé par targets() (core.js) quand la dépense adaptative est connue et que les propositions du lundi sont activées : ne fait que lire
+function weeklyAdjust(tdee, factor, ad, formula) {
+  const A = Store.get("adjust", {}) || {};
+  if (A.kcal) return { kcal: A.kcal, source: `ton objectif, d'après tes vraies données : il ne change qu'avec ton accord, au bilan du lundi` };
+  return { kcal: (formula || tdee) * (1 + factor), source: "formule de départ (Mifflin-St Jeor × activité) : le bilan du lundi te propose un objectif d'après tes vraies données" };
+}
+// objectif proposé cette semaine, ou null (déjà répondu, écart trop petit, pas assez de données, réglage coupé, objectif à la main).
+// Dépense arrêtée au dimanche : le chiffre proposé ne bouge pas de la semaine. Même calcul que targets() (core.js).
+function adjProposal() {
+  const p = profile(); if (p.manualKcal || p.autoAdjust === false) return null;
+  const wk = weekKey(), A = Store.get("adjust", {}) || {}, seen = Store.get("checkinSeen", {}) || {};
+  if (A.week === wk || (seen.week === wk && seen.ans)) return null;
+  const ad = adaptiveTDEE(addDays(wk, -1)); if (!ad.ok) return null;
+  const G = GOALS[p.goal] || GOALS.maintien, formula = bmr(p, latestWeight()) * p.activity;
+  const tdee = Math.min(formula * 1.25, Math.max(formula * 0.75, ad.tdee)), kcal = r0(tdee * (1 + G.factor)), cur = targets().kcal;
+  if (Math.abs(kcal - cur) < ADJ_MIN) return null;
+  const pct = Math.round(G.factor * 100), floor = kcalFloor(p);
+  return { kcal, cur, diff: kcal - cur, tdee: r0(tdee), slope: Math.round(ad.slopeWeek * 100) / 100, days: ad.days, weighs: ad.weighs, pct, low: kcal < floor ? floor : 0,
+    why: `Tu dépenses ≈ ${r0(tdee)} kcal par jour d'après ${ad.days} j de repas et ${ad.weighs} pesées${pct ? `, ${pct > 0 ? "+" : "−"} ${Math.abs(pct)} % pour ton objectif` : ""}.${typeof nutCfg === "function" && nutCfg().on ? " C'est ta moyenne : les jours d'entraînement et de repos gardent leur écart." : ""}` };
+}
+// réponse au bilan : "ok" (Accepter), "keep" (Garder), "close" (✕ : pas de réponse, rien ne change, carte cachée jusqu'à lundi prochain)
+function weekReviewAnswer(a) {
+  const wk = weekKey(), P = a === "close" ? null : adjProposal(), A = Store.get("adjust", {}) || {};
+  if (a === "ok" && !P) return false;
+  if (a === "ok") Store.set("adjust", { week: wk, kcal: P.kcal, tdee: P.tdee, prev: P.cur, slope: P.slope, hist: [...(A.hist || []), ...(A.kcal ? [[A.week, A.kcal]] : [])].slice(-12) });
+  // « Garder N kcal » sans objectif accepté (formule de départ) : N est gardé tel quel, il ne suit plus la formule
+  if (a === "keep" && P && !A.kcal) Store.set("adjust", { week: wk, kcal: P.cur, tdee: P.tdee, prev: null, slope: P.slope, hist: A.hist || [] });
+  Store.set("checkinSeen", a === "close" ? { week: wk } : { week: wk, ans: a === "ok" ? "ok" : "keep" });
+  return true;
 }
 // ---- vue Cuisine ----
 function viewKitchen() {
@@ -4812,7 +4909,7 @@ async function mealPlanGo() {
   S.busy.mp = true; render();
   try {
     const res = await aiJSON(`${USER_CTX()}
-Crée un PLAN DE REPAS de ${o.days} jours, ${o.meals} repas par jour, qui atteint chaque jour ≈ ${T.kcal} kcal (±5 %), protéines ≥ ${T.p} g, glucides ≈ ${T.c} g, lipides ≈ ${T.f} g, fibres ≥ 25 g, et des légumes chaque jour (soupes, veloutés, poêlées de surgelés, sauces mixées).
+Crée un PLAN DE REPAS de ${o.days} jours, ${o.meals} repas par jour, qui atteint chaque jour ≈ ${T.kcal} kcal (±5 %), protéines ≥ ${T.p} g, glucides ≈ ${T.c} g, lipides ≈ ${T.f} g, fibres ≥ ${FIB_GOAL} g, et des légumes chaque jour (soupes, veloutés, poêlées de surgelés, sauces mixées).
 Temps de cuisine max ${o.time} min par repas. ${o.batch ? "Organise-le en BATCH COOKING : 1 ou 2 sessions de cuisine (dimanche/mercredi) et des restes réutilisés." : ""} Utilise en priorité ce qu'il a : ${fridgeText() || "inconnu"}. Produits faciles à trouver chez Mercadona / Alcampo / Ahorramas. ${o.likes ? "Contraintes : " + o.likes + "." : ""}
 Valeurs nutritionnelles réalistes (tables Ciqual/USDA), ingrédients pesés CRUS en grammes.
 Réponds UNIQUEMENT en JSON : {"days":[{"day":"Lundi","meals":[{"meal":"Petit-déjeuner","name":"...","kcal":0,"p":0,"c":0,"f":0,"prep_min":10,"photo_en":"short English visual description of the finished dish (main ingredients, plating)","ingredients":[{"name":"flocons d'avoine","g":80}],"steps":"1. ... 2. ... (temps, feu/four °C)"}]}],"shopping":[{"aisle":"Viandes","items":[{"name":"blanc de poulet","qty":"1,2 kg"}]}],"batch":"plan de la session batch cooking, étape par étape"}`);
@@ -4846,22 +4943,23 @@ function needsHTML() {
     ${row("Protéines", t.p, T.p, "g", `· ${p.protPerKg} g/kg × ${w} kg`)}
     ${row("Glucides", t.c, T.c, "g", "· le reste de l'énergie")}
     ${row("Lipides", t.f, T.f, "g", `· ≥ 20 % des kcal`)}
-    ${row("Fibres", t.fib, 25, "g", "· EFSA ≥ 25 g")}
+    ${row("Fibres", t.fib, FIB_GOAL, "g", "· EFSA ≥ 25 g, visé 30 g")}
     ${row("Eau", null, 2.5, "L", "· EFSA, boissons + aliments")}
     <details style="margin-top:8px"><summary class="xs" style="color:var(--acc)">D'où viennent ces chiffres ?</summary><ul class="xs">
       <li><b>Protéines</b> : chez les pratiquants de musculation, le gain de masse maigre plafonne autour de 1,6 g/kg/j (méta-analyse de Morton et al. 2018, Br J Sports Med), avec une marge jusqu'à 2,2 g/kg. Tu es à ${p.protPerKg} g/kg (réglable dans Profil).</li>
       <li><b>Lipides</b> : EFSA 20-35 % de l'énergie ; je garde au moins ${p.fatPerKg} g/kg pour les hormones.</li>
       <li><b>Glucides</b> : EFSA 45-60 % de l'énergie ; ici c'est le reste une fois protéines et lipides placés, pour alimenter l'entraînement.</li>
       <li><b>Énergie</b> : Mifflin-St Jeor × activité, puis corrigée par tes vraies données (apports + évolution du poids).</li></ul></details></div>
-    <div class="card"><h2>Ajustement automatique</h2>
-      <label class="row" style="gap:10px"><input type="checkbox" data-act="autoAdj" ${p.autoAdjust !== false ? "checked" : ""} style="width:22px;height:22px"><span class="sm">Recalculer mon objectif chaque lundi</span></label>
-      ${A ? `<p class="sm">Semaine du ${fmtDay(A.week)} : <b>${A.kcal} kcal/j</b>${A.prev ? ` (avant : ${A.prev})` : ""}. Dépense réelle estimée ≈ ${A.tdee} kcal${A.slope != null ? `, poids ${A.slope >= 0 ? "+" : ""}${A.slope} kg/sem` : ""}.</p>` : `<p class="sm mut">Il faut environ 10 jours de repas notés et 4 pesées pour lancer l'ajustement. En attendant, j'utilise la formule.</p>`}
-      <p class="xs mut">Même principe que MacroFactor : ta vraie dépense = ce que tu manges − (variation de poids × 7 700 kcal/kg). L'objectif reste fixe toute la semaine pour éviter le yoyo.</p></div>
+    <div class="card"><h2>Objectif du lundi</h2>
+      <label class="row" style="gap:10px"><input type="checkbox" data-act="autoAdj" ${p.autoAdjust !== false ? "checked" : ""} style="width:22px;height:22px"><span class="sm">Me proposer un nouvel objectif chaque lundi</span></label>
+      ${A ? `<p class="sm">Depuis la semaine du ${fmtDay(A.week)} : <b>${A.kcal} kcal/j</b>${A.prev ? ` (avant : ${A.prev})` : ""}. Dépense réelle estimée ≈ ${A.tdee} kcal${A.slope != null ? `, poids ${A.slope >= 0 ? "+" : ""}${A.slope} kg/sem` : ""}.</p>` : `<p class="sm mut">Il faut environ 10 jours de repas notés et 4 pesées pour un premier objectif proposé. En attendant, j'utilise la formule.</p>`}
+      <p class="xs mut">Ta vraie dépense = ce que tu manges − (variation de poids × 7 700 kcal/kg). Chaque lundi, le bilan de la semaine te propose un objectif : il ne change que si tu touches « Accepter ».</p></div>
     <div class="card"><h2>Vitamines et minéraux</h2><p class="xs mut">Repères officiels EFSA pour un homme adulte (PRI = couvre 97,5 % des gens ; AI = apport jugé suffisant). Barre = ce que tu as mangé aujourd'hui (aliments dont la composition est connue).</p>
       ${DRV_MALE.map(d => { const v = drvValue(d, T.kcal); const cur = t.micro?.[d[0]]; return `<div style="margin:7px 0"><div class="row between sm"><span><b>${d[1]}</b> <span class="xs mut">${d[4]}</span></span><span>${cur != null ? r1(cur) + " / " : ""}${v} ${d[2]}</span></div>${cur != null ? `<div class="bar"><i style="width:${Math.min(100, cur / v * 100)}%;background:${cur >= v ? "#16a34a" : "var(--acc)"}"></i></div>` : ""}<div class="xs mut">${d[5]}</div></div>`; }).join("")}
       <p class="xs mut">Source : EFSA, Dietary Reference Values for nutrients — Summary report (2017, mis à jour), tableaux 2, 5 et 9. Sodium : l'OMS recommande moins de 5 g de sel/jour.</p></div>`;
 }
 const NUT_ACT = {
+  labelSave: () => labelSaveWeb(), // scanner, produit inconnu : « Enregistrer » l'étiquette saisie à la main (scanner.js, lot L0)
   kTab: el => { S.kTab = el.dataset.v; render(); },
   mpSet: el => { S.mpOpt.likes = $("#mpLikes")?.value || S.mpOpt.likes; S.mpOpt[el.dataset.k] = +el.dataset.v; render(); },
   mpBatch: () => { S.mpOpt.likes = $("#mpLikes")?.value || S.mpOpt.likes; S.mpOpt.batch = !S.mpOpt.batch; render(); },
@@ -4925,15 +5023,24 @@ function stepLevelHTML(s) {
     <div class="xs mut">${s.dKcal >= 0 ? "+" : "−"}${nb(Math.abs(s.dKcal))} kcal par jour</div>
     <div class="row" style="gap:8px;margin-top:8px"><button class="small" data-act="stepLvlYes">Passer à ${s.toL}</button><button class="sec small" data-act="stepLvlNo">Non</button></div></div>`;
 }
+// données de la carte, pour le web et pour l'app iPhone (pont : mobile/src/data/bridge.ts, « review ») ; null = pas de carte
+function weekReviewData() {
+  const seen = Store.get("checkinSeen", {}) || {}; if (seen.week === weekKey()) return null;
+  const R = weekReview(), SL = stepLevelSuggest(), P = adjProposal(); if (!R.n && !R.I.n && !SL && !P) return null;
+  return { w1: R.w1, dW: R.dW, avg: R.I.avg, n: R.I.n, kcal: R.T.kcal, diff: R.diff, why: R.why, prop: P, steps: SL };
+}
 function checkinCardHTML() {
-  const seen = Store.get("checkinSeen", {}) || {}; if (seen.week === weekKey()) return "";
-  const R = weekReview(), SL = stepLevelSuggest(); if (!R.n && !R.I.n && !SL) return "";
-  const sg = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v);
+  const D = weekReviewData(); if (!D) return "";
+  const nb = v => String(v).replace(".", ","), sg = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + nb(Math.abs(v)), P = D.prop;
+  // bilan du lundi (lot L4) : un objectif proposé, rien ne change sans « Accepter » ; « Garder » ou ✕ : on garde
+  const ask = P ? `<div class="wkrev-why">${esc(P.why)}</div>${P.low ? `<div class="wkrev-warn">C'est moins de ${P.low} kcal par jour, le repère minimum conseillé. Tu peux l'accepter quand même.</div>` : ""}
+    <div class="row" style="gap:8px;margin-top:10px"><button class="small" data-act="adjOk">Accepter</button><button class="sec small" data-act="adjKeep">Garder ${D.kcal} kcal</button></div>` : "";
   return `<div class="card wkrev"><div class="row between"><b class="sm">Bilan de la semaine</b><button class="ghost small" data-act="checkinSeen" aria-label="Fermer">✕</button></div>
     <div class="wkrev-l" data-act="checkinHist">
-      <div>Poids tendance <b>${R.w1 != null ? R.w1 + " kg" : "—"}</b>${R.dW != null ? ` <span class="mut">${sg(R.dW)} kg</span>` : ""}</div>
-      <div>Apport moyen <b>${R.I.avg != null ? R.I.avg + " kcal" : "—"}</b> <span class="mut">sur ${R.I.n} j</span></div>
-      <div>Objectif <b>${R.T.kcal} kcal</b>${R.diff ? ` <span class="mut">(${sg(R.diff)})</span>` : ""} <span class="mut">· ${R.why}</span></div></div>${stepLevelHTML(SL)}</div>`;
+      <div>Poids tendance <b>${D.w1 != null ? nb(D.w1) + " kg" : "—"}</b>${D.dW != null ? ` <span class="mut">${sg(D.dW)} kg</span>` : ""}</div>
+      <div>Apport moyen <b>${D.avg != null ? D.avg + " kcal" : "—"}</b> <span class="mut">sur ${D.n} j</span></div>
+      ${P ? `<div>Objectif proposé <b>${P.kcal} kcal</b> <span class="mut">(${sg(P.diff)})</span></div>`
+        : `<div>Objectif <b>${D.kcal} kcal</b>${D.diff ? ` <span class="mut">(${sg(D.diff)})</span>` : ""} <span class="mut">· ${D.why}</span></div>`}</div>${ask}${stepLevelHTML(D.steps)}</div>`;
 }
 function checkinHistSheet() {
   const cur = weekKey(); const A = Store.get("adjust", {}) || {}; const hist = Object.fromEntries((A.hist || []).concat(A.kcal ? [[A.week, A.kcal]] : []));
@@ -4945,7 +5052,9 @@ function checkinHistSheet() {
       return `<tr style="border-top:1px solid var(--line,#e5e7eb)"><td>${fmtDay(r.w).replace(/^\w+ /, "")}</td><td><b>${r.W.avg ?? "—"}</b> <span class="xs mut">(${r.W.n})</span></td><td>${d == null ? "" : (d > 0 ? "+" : "") + d}</td><td>${r.I.avg ?? "—"}</td><td>${r.k ?? ""}</td></tr>`; }).join("")}</table>` : `<p class="mut">Pas encore de semaine complète.</p>`}`;
 }
 Object.assign(NUT_ACT, {
-  checkinSeen: () => { Store.set("checkinSeen", { week: weekKey() }); render(); },
+  checkinSeen: () => { weekReviewAnswer("close"); render(); },
+  adjOk: () => { const P = adjProposal(); if (P && weekReviewAnswer("ok")) toast(`Nouvel objectif : ${P.kcal} kcal par jour ✓`); render(); },
+  adjKeep: () => { const k = targets().kcal; weekReviewAnswer("keep"); toast(`Objectif gardé : ${k} kcal par jour`); render(); },
   checkinHist: () => openSheet(checkinHistSheet),
   stepLvlYes: () => { const s = stepLevelSuggest(); if (!s) return; Store.set("profile", Object.assign({}, Store.get("profile", {}), { activity: s.to })); toast(`Niveau d'activité : ${s.toL}. Objectif ${targets().kcal} kcal`); render(); },
   stepLvlNo: () => { Store.set("stepLvlNo", { at: todayKey() }); render(); },
@@ -4976,6 +5085,11 @@ function guessWeek(I) {
 function dayTypeInfo(k, I) {
   I = I || doneIndex(); const d = day(k);
   if (d.dayType && DAY_TYPES[d.dayType]) return { type: d.dayType, src: "manuel" };
+  return dayTypeAuto(k, I);
+}
+// type « Auto » (sans le choix manuel) : séance faite, sport noté, sinon prévu ; aussi montré dans le choix du type (iPhone, lot L5)
+function dayTypeAuto(k, I) {
+  I = I || doneIndex(); const d = day(k);
   if (I[k]) return { type: "muscu", src: "fait" };
   const a = actType(d); if (a) return { type: a, src: "fait" };
   const p = plannedType(k, I);
@@ -5131,7 +5245,7 @@ function viewTodayN() {
   ${k > today ? "" : dailyStripN(d, k)}
   ${dayTypePillHTML(k)}
   <div class="card" style="margin-top:4px">${remainHTML(t, T)}
-    <details class="ndet"><summary class="xs mut">Fibres, sucres, sel…</summary><div class="chips" style="margin-top:6px">${mini("Fibres", t.fib, 30)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>${micro}</details>
+    <details class="ndet"><summary class="xs mut">Fibres, sucres, sel…</summary><div class="chips" style="margin-top:6px">${mini("Fibres", t.fib, FIB_GOAL)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>${micro}</details>
     ${k === today ? `<button class="chip" style="margin-top:8px" data-act="aiFinish">💡 Que manger ensuite ?</button>` : ""}
     ${S.aiOut.today ? `<div class="ai-out">${aiRich(S.aiOut.today)}</div>` : ""}
   </div>
@@ -7531,7 +7645,7 @@ document.addEventListener("change", ev => {
 });
 document.addEventListener("input", ev => {
   const el = ev.target; const k = el.dataset.input; if (!k) return;
-  if (k === "q") { S.add.q = el.value; S.add.offRes = null; _searchRes = searchFoods(el.value); $("#qres").innerHTML = foodList(_searchRes); }
+  if (k === "q") { S.add.q = el.value; S.add.offRes = null; _searchRes = searchFoods(el.value); $("#qres").innerHTML = foodList(_searchRes); const qc = $("#qcount"); if (qc) qc.textContent = el.value ? _searchRes.length + " résultat(s)" : "Récents"; }
   else if (k === "g") { S.add.g = +el.value; const f = S.add.sel, n = scaleNutr(f.per100, +el.value || 0); $("#selN").innerHTML = `<b>${r0(n.kcal)} kcal</b> · P ${r1(n.p)} g · G ${r1(n.c)} g · L ${r1(n.f)} g`; }
   else if (k === "itemG") { S.add.items[+el.dataset.i].grams = +el.value || 0; }
   else if (k === "fq") { S.fq = el.value; const res = searchFoods(el.value).slice(0, 12); S._fres = res; $("#fres").innerHTML = fridgeResHTML(res, el.value); }
@@ -8090,10 +8204,10 @@ function hstKcal(per) {
 function hstDepHTML() {
   const p = profile(), T = targets(), ad = T.adaptive && T.adaptive.ok;
   const how = p.manualKcal ? "Ton objectif est réglé à la main (Profil) : il ne change pas tout seul."
-    : !ad && p.autoAdjust === false ? "Estimation de départ (ton corps au repos × ton activité habituelle). L'ajustement du lundi est coupé dans tes réglages."
-    : !ad ? "Estimation de départ (ton corps au repos × ton activité habituelle). Elle se précise toute seule avec tes pesées et tes repas notés ; l'ajustement du lundi viendra ensuite."
-    : p.autoAdjust === false ? "Calculée avec ton poids et ce que tu manges. L'ajustement du lundi est coupé dans tes réglages."
-    : "Calculée avec ton poids et ce que tu manges. Ton objectif sera ajusté <b>lundi</b> si besoin.";
+    : !ad && p.autoAdjust === false ? "Estimation de départ (ton corps au repos × ton activité habituelle). Les propositions du lundi sont coupées dans tes réglages."
+    : !ad ? "Estimation de départ (ton corps au repos × ton activité habituelle). Avec tes pesées et tes repas notés, le bilan du lundi te proposera un objectif plus juste."
+    : p.autoAdjust === false ? "Calculée avec ton poids et ce que tu manges. Les propositions du lundi sont coupées dans tes réglages."
+    : "Calculée avec ton poids et ce que tu manges. Le bilan du <b>lundi</b> te proposera un nouvel objectif si besoin : rien ne change sans ton accord.";
   return `<div class="hst-dep"><div class="hst-dt">Ta dépense de la semaine</div><div class="hst-dv">≈ ${nbFr(T.tdee)} kcal / jour</div><p class="hst-ds">${how} Les calories brûlées ne s'ajoutent pas à ce que tu peux manger.</p></div>`;
 }
 function statsScreenHTML() {
@@ -10926,5 +11040,476 @@ Object.assign(ACT, {
     d.rw.classList.toggle("open", d.dx < -48); S._svNoClick = Date.now(); });
   document.addEventListener("click", ev => { if (S._svNoClick && Date.now() - S._svNoClick < 300 && ev.target.closest && ev.target.closest(".svrow")) { ev.stopPropagation(); ev.preventDefault(); } }, true);
 })();
+
+// ===================== BASE D'ALIMENTS (lot L2 Nutrition, 18/12) =====================
+// Tables officielles fabriquées au lot L1 (dev/tools/aliments.py) : dev/aliments/fr.json (Anses, Table Ciqual 2025),
+// us.json (USDA FoodData Central) et es.json (mots espagnols → mots français). Seul le pays choisi est chargé, une fois,
+// puis gardé sur l'appareil (IndexedDB, comme les photos des plats) : la recherche marche hors ligne.
+// Tant que la base n'est pas là (1er lancement sans réseau, app hors http), les 86 aliments de data.js servent de secours.
+// Rien ne se perd : les lignes déjà notées gardent leurs valeurs (rien n'est recalculé), « Mes aliments », favoris, récents
+// et produits scannés ne changent pas ; la base n'est jamais écrite dans Store, donc jamais envoyée dans Supabase.
+const AL_VERSION = "2026-12-18"; // = « fabrique » des fichiers de dev/aliments/ (vérifié par dev/tools/test_aliments.py)
+const AL = { key: null, state: "idle", foods: null, hay: null, byName: null, es: null, pays: null, n: 0, p: null, mem: {} };
+// les 86 anciens aliments (data.js) → leur fiche Ciqual (dev/tools/aliments_corresp.json) : « b6 » ↔ « ciq:6200 ».
+// L'ancien nom reste un mot de recherche de la nouvelle fiche, et sa portion type (œuf = 60 g…) la suit.
+// Sans fiche (gardés tels quels partout) : b41 queso fresco de Burgos, b42 whey, b43 créatine.
+const AL_ANCIENS = "0:36018,1:36017,2:36004,3:36306,4:6250,5:6254,6:6200,7:28203,8:28900,9:28845,10:30315,11:26039,12:26180,13:26036,14:26034,15:22000,16:22001,17:9100,18:9104,19:9125,20:9810,21:9811,22:4003,23:4102,24:4032,25:32140,26:7001,27:7110,28:7200,29:7815,30:20360,31:20507,32:20503,33:9341,34:19033,35:19016,36:19593,37:19724,38:19644,39:19590,40:12115,44:16400,45:17270,46:15202,47:15000,48:15005,49:13005,50:13039,51:13034,52:13014,53:13021,54:13028,55:13004,56:20351,57:20059,58:20061,59:20385,60:20019,61:20009,62:20020,63:20041,64:20034,65:25604,66:20056,67:25018,68:25967,69:25903,70:20262,71:11207,72:25621,73:25404,74:25413,75:25428,76:22510,77:7603,78:31074,79:18018,80:5001,81:2070,82:31008,83:30999,84:32005,85:24015";
+const AL_PAYS = [["FR", "France"], ["US", "États-Unis"], ["ES", "Espagne"]];
+// texte de la ligne « Source : … » de la fiche (citation demandée par la licence de chaque source)
+const AL_SRC_TXT = { ciq: "Anses, Table Ciqual 2025", "usda-ff": "USDA FoodData Central", "usda-sr": "USDA FoodData Central", off: "Open Food Facts (licence ODbL)", perso: "Mes aliments" };
+// page « Sources des données » (web et app iPhone)
+const AL_SOURCES = [
+  { t: "Aliments courants (France, Espagne)", l: ["Anses. 2025. Table de composition nutritionnelle des aliments Ciqual.", "Mise à jour du 03/11/2025 · Licence Ouverte 2.0 (Etalab).", "Choix des aliments, familles, état cru ou cuit et noms espagnols : faits par l'app."], url: "https://ciqual.anses.fr/" },
+  { t: "Aliments courants (États-Unis)", l: ["USDA FoodData Central : Foundation Foods (29/10/2026) et SR Legacy (avril 2018).", "U.S. Department of Agriculture, Agricultural Research Service · domaine public (CC0 1.0).", "Sélection de 1 500 aliments et noms traduits en français par l'app."], url: "https://fdc.nal.usda.gov/" },
+  { t: "Produits de marque (scan, recherche en ligne)", l: ["Open Food Facts, base ouverte faite par ses contributeurs.", "Licence ODbL (Open Database License). Ces produits ne sont jamais mélangés à la base ci-dessus."], url: "https://world.openfoodfacts.org/" }
+];
+const AL_NOTE = "Valeurs pour 100 g de partie comestible. Une valeur inconnue n'est pas comptée. Les aliments déjà notés gardent leurs valeurs.";
+const alNorm = s => String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const alToks = s => alNorm(s).split(/[^a-z0-9%]+/).filter(Boolean);
+const AL_ON = () => typeof fetch === "function" && typeof location !== "undefined" && /^https?:$/.test(location.protocol);
+
+// ---------- pays ----------
+// réglage du profil (profile.country, déjà lu par profilnut.js pour les magasins et la monnaie), sinon la région du téléphone
+function alCountry() {
+  const c = (Store.get("profile", {}) || {}).country; if (c === "FR" || c === "US" || c === "ES") return c;
+  const r = typeof pnRegion === "function" ? pnRegion() : "FR"; return r === "US" || r === "ES" ? r : "FR";
+}
+const alGuessed = () => !/^(FR|US|ES)$/.test((Store.get("profile", {}) || {}).country || "");
+const alBaseOf = c => c === "US" ? "us" : "fr"; // Espagne : valeurs françaises (Ciqual) + noms espagnols reconnus
+function alSet(c) {
+  if (!AL_PAYS.some(p => p[0] === c)) return false;
+  Store.set("profile", Object.assign(clone(Store.get("profile", {}) || {}), { country: c }));
+  alLoad(); return true;
+}
+
+// ---------- appareil (IndexedDB) ----------
+function alDB() {
+  if (AL.db) return AL.db;
+  return (AL.db = new Promise((res, rej) => { if (!window.indexedDB) { rej("no idb"); return; }
+    const r = indexedDB.open("muscu_aliments", 1); r.onupgradeneeded = () => r.result.createObjectStore("a"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+}
+async function alGet(k) { try { const db = await alDB(); return await new Promise(res => { const q = db.transaction("a").objectStore("a").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
+async function alPut(k, v) { try { const db = await alDB(); await new Promise(res => { const tx = db.transaction("a", "readwrite"); tx.objectStore("a").put(v, k); tx.oncomplete = res; tx.onerror = res; }); } catch (e) {} }
+async function alFetch(f) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
+  try { const r = await fetch("aliments/" + f + ".json?v=" + AL_VERSION); if (!r.ok) return null; return await r.json(); } catch (e) { return null; }
+}
+// fichier du pays : celui de l'appareil s'il est à jour ; sinon téléchargé une fois puis gardé ; ancien fichier gardé si pas de réseau
+async function alFile(f) {
+  const kept = await alGet(f);
+  if (kept && kept.v === AL_VERSION) return kept.doc;
+  const fresh = await alFetch(f);
+  if (fresh) { await alPut(f, { v: AL_VERSION, doc: fresh, at: Date.now() }); return fresh; }
+  return kept ? kept.doc : null;
+}
+
+// ---------- chargement ----------
+function alLoad() {
+  if (!AL_ON()) { AL.state = "off"; return Promise.resolve(); }
+  const c = alCountry(), b = alBaseOf(c), want = b + (c === "ES" ? "+es" : "");
+  if (AL.key === want && (AL.state === "ok" || AL.state === "loading")) return AL.p;
+  AL.key = want; AL.state = "loading";
+  AL.p = (async () => {
+    const doc = await alFile(b), es = c === "ES" ? await alFile("es") : null;
+    if (AL.key !== want) return;
+    if (!doc || !Array.isArray(doc.aliments)) { AL.state = "err"; return; }
+    alBuild(doc, es, c); AL.state = "ok";
+  })().catch(() => { if (AL.key === want) AL.state = "err"; }).then(alChanged);
+  return AL.p;
+}
+function alBuild(doc, es, c) {
+  const ix = {}; doc.champs.forEach((k, i) => ix[k] = i);
+  const old = {}; if (doc.pays === "fr") AL_ANCIENS.split(",").forEach(x => { const [b, q] = x.split(":"); const f = FOODS_BASE[+b]; if (f) old["ciq:" + q] = f; });
+  const micro = Object.keys(typeof MICRO_REFS === "object" ? MICRO_REFS : {}).filter(k => ix[k] != null);
+  const foods = [], hay = [], byName = new Map();
+  doc.aliments.forEach(r => {
+    const per100 = {}; NUTR_KEYS.forEach(k => { const v = ix[k] != null ? r[ix[k]] : null; if (v != null) per100[k] = v; });
+    const m = {}; micro.forEach(k => { const v = r[ix[k]]; if (v != null) m[k] = v; });
+    const o = { id: r[ix.id], name: r[ix.nom], per100, unit: null, src: r[ix.src], etat: r[ix.etat] || "", fam: r[ix.famille] || "" };
+    if (Object.keys(m).length) o.micro100 = m;
+    const a = old[o.id]; if (a) { o.ancien = a.name; if (a.unit) o.unit = a.unit; }
+    const esName = c === "ES" && ix.es != null ? r[ix.es] : null;
+    const et = o.etat === "cuit" ? " cuit cuite" : o.etat === "cru" ? " cru crue" : "";
+    hay.push({ t: alToks(o.name + et), a: a ? alToks(a.name) : null, e: esName ? alToks(esName) : null, n: alNorm(o.name), len: o.name.length });
+    foods.push(o); byName.set(o.name, o);
+  });
+  let mots = null; if (es && es.mots) { mots = {}; Object.keys(es.mots).forEach(k => mots[alNorm(k)] = es.mots[k]); }
+  Object.assign(AL, { foods, hay, byName, es: mots, pays: c, n: foods.length, srcName: doc.pays === "us" ? "USDA FoodData Central" : "Anses, Table Ciqual 2025", mem: {}, byOld: null });
+}
+// frigo (fridge.js) : l'autre nom du même aliment — fiche de la base → ancien nom de l'app, ancien nom → fiche de la base.
+// Sert seulement à retrouver ce qui est rangé au frigo ; aucun nom n'est changé dans les données.
+function alSameFood(name) {
+  if (AL.state !== "ok" || !AL.byName || !name) return [];
+  const f = AL.byName.get(name); if (f && f.ancien) return [f.ancien];
+  if (!AL.byOld) { AL.byOld = new Map(); AL.foods.forEach(x => { if (x.ancien) AL.byOld.set(x.ancien.toLowerCase().trim(), x.name); }); }
+  const n = AL.byOld.get(String(name).toLowerCase().trim()); return n ? [n] : [];
+}
+// base chargée : la recherche ouverte se met à jour (sans redessiner le champ, pour garder le clavier) ; profil nutrition redessiné
+function alChanged() {
+  try {
+    if (typeof S === "undefined") return;
+    if (S.sheet === addSheet && S.add && !S.add.sel && !S.add.items && S.add.tab === "search" && !S.add.offRes) {
+      const box = $("#qres"); if (box) { _searchRes = searchFoods(S.add.q); box.innerHTML = foodList(_searchRes); const c = $("#qcount"); if (c && S.add.q) c.textContent = _searchRes.length + " résultat(s)"; }
+    }
+    if (S.tab === "profilnut" && !S.sheet) render();
+    if (S.sheet === alSourcesSheet) renderSheet();
+  } catch (e) {}
+}
+
+// ---------- recherche ----------
+const AL_FAM_BASE = { viande: 1, volaille: 1, poisson: 1, oeuf: 1, feculent: 1, legume: 1, fruit: 1, laitier: 1, legumineuse: 1, pdt: 1, pain: 1, mg: 1, oleagineux: 1, fromage: 1 };
+const alHit = (toks, words) => words.every(w => toks.some(x => x.startsWith(w) || (w.length > 3 && w.endsWith("s") && x.startsWith(w.slice(0, -1)))));
+// mots espagnols (pays Espagne) : la phrase entière (« pechuga de pollo », « pol… ») et mot à mot (« pollo asado » → « poulet asado »)
+function alEsVariants(q, words) {
+  const M = AL.es; if (!M) return [];
+  const qn = words.join(" "), out = [];
+  Object.keys(M).forEach(k => { if (k === qn || (qn.length >= 3 && k.startsWith(qn))) M[k].forEach(fr => out.push(alToks(fr))); });
+  if (words.length > 1 && words.some(w => M[w])) out.push([].concat(...words.map(w => M[w] ? alToks(M[w][0]) : [w])));
+  const seen = new Set(); return out.filter(v => { const s = v.join(" "); if (!v.length || seen.has(s)) return false; seen.add(s); return true; }).slice(0, 8);
+}
+// note d'un nom trouvé : le nom commence par la recherche (+40), son 1er mot aussi (+30, +10 si mot entier : « lait » avant « laitue ») ; bonus selon le chemin
+const alRank = (toks, ws, bonus) => (toks.join(" ").startsWith(ws.join(" ")) ? 40 : 0) + (toks[0] && toks[0].startsWith(ws[0]) ? 30 : 0) + (toks[0] === ws[0] ? 10 : 0) + bonus;
+function alSearchBase(words, max) {
+  const vars = alEsVariants(words.join(" "), words), H = AL.hay, out = [];
+  AL.foods.forEach((f, i) => {
+    const h = H[i]; let best = null;
+    const tryHit = (toks, ws, bonus) => { if (toks && alHit(toks, ws)) { const r = alRank(toks, ws, bonus); if (best === null || r > best) best = r; } };
+    tryHit(h.t, words, 0); tryHit(h.a, words, 25); tryHit(h.e, words, 20); // nom, ancien nom de l'app, nom espagnol
+    vars.forEach(v => { tryHit(h.t, v, 0); tryHit(h.a, v, 25); }); // mots espagnols traduits
+    if (best === null) return;
+    let s = best;
+    if (AL_FAM_BASE[f.fam]) s += 15; else if (f.fam === "bebe") s -= 40;
+    s -= h.len / 8;
+    out.push([s, f]);
+  });
+  return out.sort((a, b) => b[0] - a[0]).slice(0, max).map(x => x[1]);
+}
+const alOldIds = () => { if (!AL.oldSet) { AL.oldSet = new Set(AL_ANCIENS.split(",").map(x => "b" + x.split(":")[0])); } return AL.oldSet; };
+// aliments de secours encore utiles une fois la base là : ceux sans fiche (whey, créatine, queso fresco de Burgos)
+const alKeep = () => FOODS_BASE.filter(f => !alOldIds().has(f.id));
+(function () {
+  const sf0 = searchFoods, af0 = allFoods;
+  searchFoods = function (q) {
+    if (AL.state !== "ok" || !AL.foods) return sf0.apply(this, arguments);
+    const words = alToks(q), recents = recentFoods();
+    if (!words.length) return recents.slice(0, 15);
+    const seen = new Set(), res = [], push = f => { const k = f.name + "|" + (f.brand || ""); if (seen.has(k)) return; seen.add(k); res.push(f); };
+    const mineHit = f => alHit(alToks(f.name + " " + (f.brand || "") + " " + (f.barcode || "")), words);
+    recents.filter(mineHit).forEach(push);
+    [...Object.values(myFoods()), ...alKeep()].filter(mineHit).forEach(push);
+    alSearchBase(words, 60).forEach(push);
+    return res.slice(0, 50);
+  };
+  // autres domaines (frigo, recettes) : les anciens aliments d'abord (mêmes noms qu'avant), puis la base
+  allFoods = function () { return AL.state === "ok" && AL.foods ? [...af0.apply(this, arguments), ...AL.foods] : af0.apply(this, arguments); };
+})();
+
+// ---------- fiche : pastille CRU / CUIT et source ----------
+function alInfo(f) {
+  if (!f || !f.name) return { etat: "", source: null };
+  let etat = f.etat, src = f.osrc || f.src;
+  const b = (etat == null || !AL_SRC_TXT[src]) && AL.byName ? AL.byName.get(f.name) : null;
+  if (b && (f.src === "récent" || f.src === b.src)) { if (etat == null) etat = b.etat; if (!AL_SRC_TXT[src]) src = b.src; }
+  if (etat == null) etat = /\(cuite?s?\)/i.test(f.name) ? "cuit" : /\(crue?s?\)/i.test(f.name) ? "cru" : "";
+  return { etat: etat === "cru" || etat === "cuit" ? etat : "", source: AL_SRC_TXT[src] || null };
+}
+const alPill = f => { const e = alInfo(f).etat; return e ? ` <span class="alpill ${e}">${e === "cru" ? "CRU" : "CUIT"}</span>` : ""; };
+function alSourceLine(f) { const s = alInfo(f).source; return s ? `<div class="xs mut alsrc">Source : ${esc(s)}</div>` : ""; }
+
+// ---------- profil : pays des aliments, sources des données ----------
+function alLine() {
+  const c = alCountry(), n = AL.state === "ok" ? AL.n : 0;
+  if (AL.state === "ok") return `${n.toLocaleString("fr-FR")} aliments · ${AL.srcName}${c === "ES" ? " · noms espagnols reconnus" : ""} · gardée sur ton appareil`;
+  if (AL.state === "loading") return "Chargement de la base d'aliments…";
+  if (AL.state === "off") return "Base complète disponible dans l'app en ligne.";
+  return "Base pas encore chargée : elle arrive dès que tu as internet (en attendant, 86 aliments courants).";
+}
+function alState() {
+  return { pays: alCountry(), devine: alGuessed(), etat: AL.state, n: AL.state === "ok" ? AL.n : 0, ligne: alLine(), choix: AL_PAYS.map(x => x.slice()),
+    sources: AL_SOURCES.map(s => ({ t: s.t, l: s.l.slice(), url: s.url })), note: AL_NOTE };
+}
+function alProfileCard() {
+  const c = alCountry();
+  return `<div class="card alcard"><h2>Pays des aliments</h2><div class="segtabs" role="radiogroup" aria-label="Pays des aliments">${AL_PAYS.map(([id, l]) => `<button class="${c === id ? "on" : ""}" role="radio" aria-checked="${c === id}" data-act="alPays" data-v="${id}">${l}</button>`).join("")}</div>
+    <p class="xs mut" style="margin:0">${esc(alLine())}${alGuessed() ? " · deviné d'après ton téléphone" : ""}</p>
+    <button class="ghost small" style="margin-top:6px;padding-left:0" data-act="alSources">Sources des données ›</button></div>`;
+}
+function alSourcesSheet() {
+  return `<div class="row between"><h2>Sources des données</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
+    ${AL_SOURCES.map(s => `<div class="card"><b>${esc(s.t)}</b>${s.l.map(x => `<p class="xs" style="margin:4px 0 0">${esc(x)}</p>`).join("")}<p class="xs mut" style="margin:4px 0 0">${esc(s.url)}</p></div>`).join("")}
+    <p class="xs mut">${esc(AL_NOTE)} La base est gardée sur ton appareil et marche sans réseau ; elle n'est jamais envoyée dans ton compte.</p>`;
+}
+Object.assign(ACT, {
+  alPays: el => { alSet(el.dataset.v); render(); },
+  alSources: () => openSheet(alSourcesSheet)
+});
+// 1er chargement après le 1er dessin (la page d'entrée ne bouge pas), puis à chaque changement du pays (profil synchronisé)
+if (typeof Store !== "undefined" && Store.on) Store.on(() => { if (AL.key && AL.state !== "off") { const c = alCountry(); if (alBaseOf(c) + (c === "ES" ? "+es" : "") !== AL.key) alLoad(); } });
+setTimeout(alLoad, 900);
+
+// ===================== NUTRITION · LOT L3 (18/12) : Profil › Mon profil nutrition =====================
+// Décision de Vuthy du 18/12 (Nutrition 2) : sexe, « Je ne mange pas », allergies, régime, budget, magasins, matériel de cuisine.
+// Dès maintenant : le sexe sert aux besoins (dépense au repos, repères) ; « Je ne mange pas » et le régime rangent ces aliments en bas
+// de la recherche ; les allergies marquent les aliments (« contient : lait ») — jamais cachés en silence (conseil Q43), un repère,
+// jamais une garantie, aucun conseil médical. Budget, magasins, matériel : enregistrés, repliés (recettes et courses plus tard).
+// Données : document « profile » du Store, nouveaux champs seulement (diet, avoid, avoidTxt, allergies, budget, stores, kitchen, pv) ;
+// aucune clé renommée.
+//
+// Profil de départ (point sensible) : jusqu'ici, un champ absent prenait les chiffres de PROFILE_DEFAULT (core.js).
+// - Compte d'avant la mise à jour (profil déjà enregistré, ou jours notés avant le 19/12) : ces valeurs sont recopiées une fois dans son
+//   profil (pnMigrate), après la 1re synchro, pour que rien ne bouge ; ensuite « pv: 2 » marque le profil.
+// - Nouveau compte : valeurs neutres (PROFILE_NEUTRAL, core.js) et une invitation à remplir ; sa 1re écriture du profil reçoit « pv: 2 ».
+// Les listes et le texte sont ici ; l'écran natif de l'app iPhone les lit par le pont (pnState / pnSave).
+
+// ---------- profil de départ ----------
+// Fonctions seulement en haut de ce fichier (pas de const) : le 1er dessin de l'app (actions.js) passe avant la fin de ce fichier.
+function profileBase() {
+  const sp = Store.get("profile", null);
+  if (sp && sp.pv) return PROFILE_NEUTRAL;
+  if (sp && Object.keys(sp).length) return PROFILE_DEFAULT; // profil d'avant la mise à jour
+  return Store.ids("d-").some(k => k < "d-2026-12-19") ? PROFILE_DEFAULT : PROFILE_NEUTRAL; // jours notés avant : compte d'avant
+}
+// Recopie des valeurs utilisées jusque-là dans le profil d'un compte d'avant. Jamais avant la 1re synchro (un téléphone neuf écraserait
+// le profil du compte), jamais sur un appareil sans compte qui n'a pas encore de profil (il écraserait celui du compte à la connexion).
+function pnMigrate() {
+  try {
+    const sp = Store.get("profile", null);
+    if ((sp && sp.pv) || profileBase() !== PROFILE_DEFAULT) return false;
+    if (Store.loaded === false || Store.offline) return false;
+    if (Store.mode === "cloud") { if (Store.syncing || (Store.meta && !Store.meta.lastPull)) return false; }
+    else if (!sp) return false;
+    Store.set("profile", Object.assign({}, PROFILE_DEFAULT, sp || {}, { pv: 2 }));
+    return true;
+  } catch (e) { return false; }
+}
+// champs de base pas encore remplis (pour l'invitation) : ceux du profil enregistré, pas les valeurs par défaut
+function pnMissing() {
+  const sp = Store.get("profile", {}) || {};
+  if (!sp.pv && profileBase() === PROFILE_DEFAULT) return []; // compte d'avant : les valeurs d'avant comptent comme remplies
+  return [["sex", "sexe"], ["age", "âge"], ["height", "taille"], ["weight", "poids"]].filter(([k]) => !sp[k]).map(([, l]) => l);
+}
+
+// ---------- listes ----------
+// mots cherchés dans le nom de l'aliment, sans accents : « mot » = mot entier, « mot* » = début de mot, « deux mots » = expression ;
+// x = expressions retirées avant de chercher (« lait de coco » n'est pas du lait) ; « !expr » = le nom annonce l'absence (« sans gluten »).
+function PN() {
+  if (PN.d) return PN.d;
+  const POISSON = ["poisson*", "thon*", "saumon*", "sardine*", "cabillaud*", "colin*", "merlu*", "maquereau*", "truite*", "anchois", "hareng*", "dorade*", "daurade*", "surimi*", "espadon*", "tilapia", "flétan", "atun", "salmon*", "bacalao", "merluza", "pescado*", "sardina*", "lubina", "sole"];
+  const CRUST = ["crevette*", "crabe*", "homard*", "langoustine*", "langouste*", "gambas", "gamba", "ecrevisse*", "langostino*", "cangrejo*", "bogavante"];
+  const MOLL = ["moule*", "huitre*", "calamar*", "encornet*", "poulpe*", "seiche*", "saint jacques", "escargot*", "palourde*", "bulot*", "bigorneau*", "pulpo", "sepia", "mejillon*", "almeja*", "chipiron*"];
+  const OEUF = ["oeuf*", "omelette*", "mayonnaise*", "mayo", "brioche*", "meringue*", "huevo*", "tortilla espanola", "tortilla de patata*", "flan"];
+  const LAIT = ["lait*", "laitier*", "fromage*", "yaourt*", "yoghourt*", "yogourt*", "yogur*", "skyr", "beurre", "creme*", "emmental", "mozzarella", "parmesan", "feta", "ricotta", "mascarpone", "comte", "camembert", "brie", "raclette", "gruyere", "cheddar", "chevre", "burrata", "gouda", "roquefort", "whey", "lactoserum", "caseine*", "kefir", "cottage", "petit suisse", "petits suisses", "queso*", "leche*", "latte", "cappuccino", "glace*", "nata", "mantequilla"];
+  const LAIT_X = ["lait de coco", "lait d amande", "lait de soja", "lait d avoine", "lait de riz", "beurre de cacahuete", "beurre de cacahouete", "beurre d amande", "beurre de noix", "creme de coco", "leche de coco", "leche de almendra*", "leche de soja", "leche de avena", "sans lait", "the glace", "cafe glace", "creme de marron*", "creme de coco"];
+  const PORC = ["porc*", "jambon*", "lardon*", "bacon", "chorizo*", "saucisson*", "jamon", "serrano", "salami*", "rillette*", "pancetta", "lard", "saucisse*", "boudin*", "andouille*", "rosette", "coppa", "prosciutto", "cochon*", "cerdo", "chistorra", "sobrasada", "fuet", "mortadelle", "cervelas"];
+  const PORC_X = ["jambon de dinde", "jambon de poulet", "jambon de volaille", "blanc de dinde", "blanc de poulet", "saucisse de volaille", "saucisse de poulet", "saucisse vegetale*"];
+  const BOEUF_X = ["steak vegetal*", "steak vegetarien*", "steak de soja", "steak de thon", "steak de saumon", "steak de tofu"];
+  const BOEUF = ["boeuf*", "steak*", "bavette*", "entrecote*", "veau*", "rumsteck", "faux filet", "viande hachee", "ternera", "vacuno", "carne picada", "hamburguesa*"];
+  const VOL = ["poulet*", "dinde*", "volaille*", "canard*", "magret*", "pintade*", "pollo", "pavo", "pato"];
+  const VIANDE = [...PORC, ...BOEUF, ...VOL, "agneau*", "mouton*", "lapin*", "viande*", "kebab*", "burger*", "cheval", "gibier", "cordero", "carne*", "conejo"];
+  const ALCOOL = ["biere*", "vin", "vins", "cerveza*", "alcool*", "whisky", "vodka", "rhum", "cidre", "champagne", "cocktail*", "gin", "tequila", "sangria", "vino", "pastis", "liqueur*", "kir"];
+  const d = {
+    sexes: [["m", "Homme"], ["f", "Femme"], ["", "Non précisé"]],
+    diets: [["tout", "De tout"], ["vege", "Végétarien"], ["vegan", "Végétalien"], ["pesco", "Pescétarien"], ["halal", "Halal"]],
+    // régime → aliments rangés en bas (comme « Je ne mange pas »)
+    dietAvoid: { vege: ["viande", "poisson", "mer"], vegan: ["viande", "poisson", "mer", "oeufs", "laitiers", "miel"], pesco: ["viande"], halal: ["porc", "alcool"] },
+    avoid: [
+      { id: "porc", l: "Porc", w: PORC, x: PORC_X }, { id: "boeuf", l: "Bœuf", w: BOEUF, x: BOEUF_X }, { id: "volaille", l: "Volaille", w: VOL },
+      { id: "viande", l: "Toute viande", w: VIANDE, x: ["saucisse vegetale*", ...BOEUF_X] },
+      { id: "poisson", l: "Poisson", w: POISSON }, { id: "mer", l: "Fruits de mer", w: [...CRUST, ...MOLL] },
+      { id: "oeufs", l: "Œufs", w: OEUF }, { id: "laitiers", l: "Produits laitiers", w: LAIT, x: LAIT_X },
+      { id: "champignons", l: "Champignons", w: ["champignon*", "setas", "champinon*", "cepe*", "girolle*"] },
+      { id: "alcool", l: "Alcool", w: ALCOOL }, { id: "miel", l: "Miel", w: ["miel"], hide: true }
+    ],
+    // les 14 allergènes à déclarer en Europe (règlement UE 1169/2011, annexe II) ; o = étiquette d'Open Food Facts
+    allergens: [
+      { id: "gluten", l: "Gluten", o: "en:gluten", w: ["ble", "bles", "farine*", "pain*", "pates", "semoule*", "couscous", "boulgour", "bulgur", "seigle", "orge", "epeautre", "avoine", "biscuit*", "gateau*", "pizza*", "croissant*", "brioche*", "baguette*", "cereale*", "muesli*", "granola", "chapelure", "crepe*", "quiche*", "biere*", "seitan", "wrap*", "nouille*", "lasagne*", "spaghetti*", "macaroni*", "ravioli*", "gnocchi*", "burger*", "sandwich*", "kebab*", "cookie*", "madeleine*", "galleta*", "pan", "pasta*", "cerveza*", "tarte*", "gaufre*", "panure", "pane*", "tortilla de ble", "trigo", "harina*"], x: ["!sans gluten", "!sin gluten", "!gluten free"] },
+      { id: "crustaces", l: "Crustacés", o: "en:crustaceans", w: CRUST },
+      { id: "oeufs", l: "Œufs", o: "en:eggs", w: OEUF },
+      { id: "poisson", l: "Poisson", o: "en:fish", w: POISSON },
+      { id: "arachides", l: "Arachides", o: "en:peanuts", w: ["arachide*", "cacahuete*", "cacahouete*", "cacahuate*", "mani", "peanut*"] },
+      { id: "soja", l: "Soja", o: "en:soybeans", w: ["soja", "soy*", "tofu", "tempeh", "edamame", "miso"] },
+      { id: "lait", l: "Lait", o: "en:milk", w: LAIT, x: LAIT_X },
+      { id: "coque", l: "Fruits à coque", o: "en:nuts", w: ["amande*", "noisette*", "noix", "cajou", "pistache*", "pecan", "macadamia", "praline*", "pate a tartiner", "almendra*", "nuez", "nueces", "avellana*", "anacardo*", "pistacho*"], x: ["noix de coco", "noix de muscade", "noix de saint jacques", "nuez de coco", "nuez moscada"] },
+      { id: "celeri", l: "Céleri", o: "en:celery", w: ["celeri*", "apio"] },
+      { id: "moutarde", l: "Moutarde", o: "en:mustard", w: ["moutarde*", "mostaza"] },
+      { id: "sesame", l: "Sésame", o: "en:sesame-seeds", w: ["sesame*", "tahin*", "houmous", "hummus", "humus"] },
+      { id: "sulfites", l: "Sulfites", o: "en:sulphur-dioxide-and-sulphites", w: ["vin", "vins", "vino", "abricot sec", "abricots secs", "raisins secs", "sulfite*"] },
+      { id: "lupin", l: "Lupin", o: "en:lupin", w: ["lupin*", "altramuz*"] },
+      { id: "mollusques", l: "Mollusques", o: "en:molluscs", w: MOLL }
+    ],
+    kitchen: [["plaques", "Plaques"], ["four", "Four"], ["microondes", "Micro-ondes"], ["airfryer", "Friteuse sans huile"], ["mixeur", "Mixeur"], ["robot", "Robot cuiseur"], ["autocuiseur", "Autocuiseur"], ["riz", "Cuiseur à riz"], ["grillepain", "Grille-pain"], ["barbecue", "Barbecue"]],
+    stores: {
+      FR: ["Lidl", "Aldi", "Carrefour", "E.Leclerc", "Intermarché", "Auchan", "Super U", "Monoprix", "Picard", "Marché"],
+      ES: ["Mercadona", "Lidl", "Carrefour", "Dia", "Alcampo", "Aldi", "Eroski", "Mercado"],
+      US: ["Walmart", "Costco", "Trader Joe's", "Kroger", "Target", "Aldi", "Whole Foods"],
+      GB: ["Tesco", "Sainsbury's", "Asda", "Aldi", "Lidl", "Morrisons"],
+      _: ["Lidl", "Aldi", "Carrefour", "Marché"]
+    },
+    cur: { US: "USD", GB: "GBP", CH: "CHF", CA: "CAD", MX: "MXN", AU: "AUD", JP: "JPY", BR: "BRL", MA: "MAD", DZ: "DZD", TN: "TND", SN: "XOF", CI: "XOF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN" }
+  };
+  return (PN.d = d);
+}
+// pays : réglage du profil s'il existe (lot L1, pays des aliments), sinon la région du téléphone (« fr-FR » → FR)
+function pnRegion() {
+  const c = (Store.get("profile", {}) || {}).country; if (c && /^[A-Z]{2}$/.test(c)) return c;
+  const m = String((typeof navigator !== "undefined" && navigator.language) || "fr-FR").match(/[-_]([A-Za-z]{2})\b/);
+  return m ? m[1].toUpperCase() : "FR";
+}
+function pnCurrency() { return PN().cur[pnRegion()] || "EUR"; }
+function pnCurSymbol(cur) { try { return (0).toLocaleString("fr-FR", { style: "currency", currency: cur, minimumFractionDigits: 0 }).replace(/[\d\s\u00a0\u202f,.]/g, "") || cur; } catch (e) { return cur; } }
+
+// ---------- repérer les aliments ----------
+function pnNorm(s) { return String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+function pnHit(norm, w, x) {
+  let s = " " + norm + " ";
+  if ((x || []).some(e => e[0] === "!" && s.includes(" " + e.slice(1) + " "))) return false; // « !sans gluten » : annonce l'absence
+  (x || []).filter(e => e[0] !== "!").forEach(e => { if (e.endsWith("*")) { const b = e.slice(0, -1); s = s.replace(new RegExp(" " + b + "[a-z0-9]*(?= )", "g"), " "); } else s = s.split(" " + e + " ").join("  "); });
+  const toks = s.split(" ").filter(Boolean);
+  return w.some(e => {
+    if (e.includes(" ")) { if (e.endsWith("*")) { const b = e.slice(0, -1); return new RegExp(" " + b + "[a-z0-9]*(?= )").test(s); } return s.includes(" " + e + " "); }
+    if (e.endsWith("*")) { const b = e.slice(0, -1); return toks.some(t => t.startsWith(b)); }
+    return toks.includes(e);
+  });
+}
+// réglages actifs : groupes « je ne mange pas » (choisis + venant du régime), mots libres, allergies
+function pnPrefs() {
+  const sp = Store.get("profile", {}) || {}, P = PN();
+  const av = new Set([...(sp.avoid || []), ...((P.dietAvoid[sp.diet] || []))]);
+  const words = String(sp.avoidTxt || "").split(/[,;\n]+/).map(pnNorm).filter(w => w.length >= 3);
+  return { av, words, al: new Set(sp.allergies || []), sig: JSON.stringify([sp.diet, sp.avoid, sp.avoidTxt, sp.allergies]) };
+}
+var _pnMemo = { sig: null, m: null }; // var : utilisable même pendant le 1er dessin
+// { al: ["Lait", "Gluten"], av: "Porc" } ou null : seulement ce que la personne a coché
+function pnFlags(f) {
+  if (!f || !f.name) return null;
+  const pr = pnPrefs(); if (!pr.av.size && !pr.words.length && !pr.al.size) return null;
+  if (!_pnMemo || _pnMemo.sig !== pr.sig || !_pnMemo.m) _pnMemo = { sig: pr.sig, m: new Map() };
+  const key = f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",");
+  if (_pnMemo.m.has(key)) return _pnMemo.m.get(key);
+  const P = PN(), n = pnNorm(f.name + " " + (f.brand || "")), tags = new Set(f.allergens || []);
+  const al = P.allergens.filter(a => pr.al.has(a.id) && (tags.has(a.o) || pnHit(n, a.w, a.x))).map(a => a.l);
+  let av = P.avoid.find(g => pr.av.has(g.id) && pnHit(n, g.w, g.x));
+  av = av ? av.l : (pr.words.find(w => pnHit(n, [w.includes(" ") ? w : w + "*"])) || null);
+  const r = al.length || av ? { al, av } : null;
+  if (_pnMemo.m.size > 3000) _pnMemo.m.clear();
+  _pnMemo.m.set(key, r); return r;
+}
+// texte pour l'app iPhone : { txt, al } ; al = allergie (couleur d'alerte)
+function pnWarn(f) {
+  const r = pnFlags(f); if (!r) return null;
+  return r.al.length ? { txt: "contient : " + r.al.join(", ").toLowerCase(), al: true } : { txt: "tu ne manges pas : " + String(r.av).toLowerCase(), al: false };
+}
+function pnFoodTag(f) { const w = pnWarn(f); return w ? ` · <span class="pnwarn${w.al ? " al" : ""}">${w.al ? "⚠︎ " : ""}${esc(w.txt)}</span>` : ""; }
+// recherche : les aliments repérés passent en bas (jamais retirés) ; allergies tout en bas
+function pnSort(res) {
+  if (!Array.isArray(res) || res.length < 2) return res;
+  const pr = pnPrefs(); if (!pr.av.size && !pr.words.length && !pr.al.size) return res;
+  const ok = [], av = [], al = [];
+  res.forEach(f => { const r = pnFlags(f); (r ? (r.al.length ? al : av) : ok).push(f); });
+  return ok.concat(av, al);
+}
+
+// ---------- état et enregistrement (web et app iPhone) ----------
+function pnState() {
+  const sp = Store.get("profile", {}) || {}, p = profile(), P = PN(), reg = pnRegion(), cur = (sp.budget && sp.budget.cur) || pnCurrency();
+  return { sex: p.sex || "", diet: sp.diet || "tout", avoid: sp.avoid || [], avoidTxt: sp.avoidTxt || "", allergies: sp.allergies || [],
+    budget: sp.budget || null, stores: sp.stores || [], kitchen: sp.kitchen || [], missing: pnMissing(), cur, curSym: pnCurSymbol(cur),
+    lists: { sexes: P.sexes, diets: P.diets, avoid: P.avoid.filter(g => !g.hide).map(g => [g.id, g.l]), allergens: P.allergens.map(a => [a.id, a.l]),
+      kitchen: P.kitchen, stores: P.stores[reg] || P.stores._ } };
+}
+// seulement les champs du profil nutrition, vérifiés ; le reste du profil est gardé tel quel
+function pnSave(o) {
+  if (!o || typeof o !== "object") return false;
+  const P = PN(), ids = l => new Set(l.map(x => Array.isArray(x) ? x[0] : x.id)), arr = (v, ok) => Array.isArray(v) ? [...new Set(v.filter(x => ok ? ok.has(x) : typeof x === "string" && x.trim()).map(x => String(x).trim().slice(0, 40)))].slice(0, 30) : [];
+  const out = {};
+  if ("sex" in o) out.sex = o.sex === "m" || o.sex === "f" ? o.sex : "";
+  if ("diet" in o) out.diet = ids(P.diets).has(o.diet) ? o.diet : "tout";
+  if ("avoid" in o) out.avoid = arr(o.avoid, ids(P.avoid));
+  if ("avoidTxt" in o) out.avoidTxt = String(o.avoidTxt || "").slice(0, 200);
+  if ("allergies" in o) out.allergies = arr(o.allergies, ids(P.allergens));
+  if ("kitchen" in o) out.kitchen = arr(o.kitchen, ids(P.kitchen));
+  if ("stores" in o) out.stores = arr(o.stores);
+  if ("budget" in o) { const b = o.budget, a = b && +String(b.amount).replace(",", "."); out.budget = a > 0 ? { amount: Math.round(a * 100) / 100, per: b.per === "mois" ? "mois" : "semaine", cur: /^[A-Z]{3}$/.test(b.cur || "") ? b.cur : pnCurrency() } : null; }
+  if (!Object.keys(out).length) return false;
+  Store.set("profile", Object.assign(clone(Store.get("profile", {}) || {}), out));
+  return true;
+}
+// une ligne de résumé (entrée du Profil)
+function pnSummary() {
+  const s = pnState(), P = PN(), lab = (l, id) => (l.find(x => x[0] === id) || [, id])[1];
+  const bits = [];
+  if (s.diet !== "tout") bits.push(lab(P.diets, s.diet));
+  if (s.avoid.length || s.avoidTxt) bits.push("ne mange pas : " + [...s.avoid.map(id => lab(s.lists.avoid, id)), ...String(s.avoidTxt).split(/[,;]+/).map(x => x.trim()).filter(Boolean)].join(", ").toLowerCase());
+  if (s.allergies.length) bits.push("allergies : " + s.allergies.map(id => lab(s.lists.allergens, id)).join(", ").toLowerCase());
+  return bits.join(" · ");
+}
+
+// ---------- écran web ----------
+function viewProfilNut() {
+  const s = pnState(), o = S.pnOpen || (S.pnOpen = {}), on = (list, id) => list.includes(id);
+  const chips = (k, list, sel) => `<div class="chips">${list.map(([id, l]) => `<button class="chip ${on(sel, id) ? "on" : ""}" data-act="pnTog" data-k="${k}" data-v="${esc(id)}" aria-pressed="${on(sel, id)}">${esc(l)}</button>`).join("")}</div>`;
+  const fold = (k, title, sub, body) => `<div class="card pnfold"><button class="pnhead" data-act="pnFold" data-v="${k}" aria-expanded="${!!o[k]}"><span class="grow"><b>${title}</b><span class="xs mut">${sub}</span></span><span class="mut">${o[k] ? "⌃" : "⌄"}</span></button>${o[k] ? `<div class="pnbody">${body}</div>` : ""}</div>`;
+  const alSub = s.allergies.length ? s.allergies.map(id => (s.lists.allergens.find(a => a[0] === id) || [, id])[1]).join(", ") : "aucune";
+  const extra = [s.budget ? `${String(s.budget.amount).replace(".", ",")} ${s.curSym} par ${s.budget.per}` : "", s.stores.length ? s.stores.length + " magasin" + (s.stores.length > 1 ? "s" : "") : "", s.kitchen.length ? s.kitchen.length + " appareil" + (s.kitchen.length > 1 ? "s" : "") : ""].filter(Boolean).join(" · ") || "budget, magasins, matériel";
+  const sugg = s.lists.stores, others = s.stores.filter(x => !sugg.includes(x));
+  return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="profile" aria-label="Retour au profil">‹</button><h1 style="margin:0">Profil nutrition</h1></div>
+    <p class="sm mut" style="margin:4px 4px 12px">Pour des objectifs justes et une recherche d'aliments qui te ressemble.</p>
+    ${s.missing.length ? `<div class="card pninvite"><b>Tes objectifs utilisent des valeurs moyennes.</b><p class="xs" style="margin:4px 0 8px">Indique ton ${s.missing.join(", ")} pour qu'ils soient calculés pour toi.</p>${s.missing.some(m => m !== "sexe") ? `<button class="sec small" data-act="tab" data-v="profile">Mes infos ›</button>` : ""}</div>` : ""}
+    <div class="card"><h2>Sexe</h2><div class="segtabs" role="radiogroup" aria-label="Sexe">${s.lists.sexes.map(([id, l]) => `<button class="${s.sex === id ? "on" : ""}" role="radio" aria-checked="${s.sex === id}" data-act="pnSex" data-v="${id}">${l}</button>`).join("")}</div>
+      <p class="xs mut" style="margin:0">Sert à calculer ta dépense au repos et tes repères (minimum conseillé).</p></div>
+    <div class="card"><h2>Régime</h2><div class="chips">${s.lists.diets.map(([id, l]) => `<button class="chip ${s.diet === id ? "on" : ""}" data-act="pnDiet" data-v="${id}" aria-pressed="${s.diet === id}">${l}</button>`).join("")}</div></div>
+    <div class="card"><h2>Je ne mange pas</h2>${chips("avoid", s.lists.avoid, s.avoid)}
+      <label class="xs mut" for="pnAvoidTxt" style="display:block;margin-top:8px">Autre (sépare par des virgules)</label><input id="pnAvoidTxt" data-input="pnAvoidTxt" value="${esc(s.avoidTxt)}" placeholder="ex : olives, avocat" autocomplete="off">
+      <p class="xs mut" style="margin:8px 0 0">Ces aliments passent en bas de la recherche. Rien n'est caché.</p></div>
+    ${fold("al", "Allergies", alSub, `${chips("allergies", s.lists.allergens, s.allergies)}
+      <p class="xs mut" style="margin:8px 0 0">Les aliments concernés restent visibles, en bas, avec « contient : … ». C'est un repère d'après le nom et l'étiquette, jamais une garantie : vérifie toujours l'emballage. Ce n'est pas un avis médical.</p>`)}
+    ${typeof alProfileCard === "function" ? alProfileCard() : ""}
+    ${fold("plus", "Courses et cuisine", extra, `<p class="xs mut" style="margin:0 0 8px">Gardé pour les recettes et la liste de courses (bientôt).</p>
+      <label class="sm b" for="pnBudget">Budget courses</label><div class="row" style="gap:8px;align-items:center"><input id="pnBudget" data-input="pnBudget" type="number" inputmode="decimal" min="0" step="1" value="${s.budget ? s.budget.amount : ""}" placeholder="ex : 50" style="width:110px"><span class="b">${esc(s.curSym)}</span>
+        <div class="segtabs" style="margin:0;flex:1">${["semaine", "mois"].map(v => `<button class="${(s.budget ? s.budget.per : S.pnPer || "semaine") === v ? "on" : ""}" data-act="pnPer" data-v="${v}">par ${v}</button>`).join("")}</div></div>
+      <p class="sm b" style="margin:14px 0 6px">Mes magasins</p>${chips("stores", [...sugg, ...others].map(x => [x, x]), s.stores)}
+      <input id="pnStoreTxt" data-input="pnStoreTxt" placeholder="Ajouter un magasin" autocomplete="off" style="margin-top:8px">
+      <p class="sm b" style="margin:14px 0 6px">Mon matériel de cuisine</p>${chips("kitchen", s.lists.kitchen, s.kitchen)}`)}
+    <p class="xs mut" style="margin:6px 4px">Ces infos restent dans ton compte et servent seulement dans l'app. Tu peux les changer ou les retirer quand tu veux.</p>`;
+}
+Object.assign(ACT, {
+  pnSex: el => { pnSave({ sex: el.dataset.v }); toast(`Objectif : ${targets().kcal} kcal`); render(); },
+  pnDiet: el => { pnSave({ diet: el.dataset.v }); render(); },
+  pnTog: el => { const k = el.dataset.k, v = el.dataset.v, cur = pnState()[k] || []; pnSave({ [k]: cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v] }); render(); },
+  pnFold: el => { const o = S.pnOpen || (S.pnOpen = {}); o[el.dataset.v] = !o[el.dataset.v]; render(); },
+  pnPer: el => { const b = pnState().budget; if (b) pnSave({ budget: Object.assign({}, b, { per: el.dataset.v }) }); else { S.pnPer = el.dataset.v; } render(); }
+});
+document.addEventListener("change", ev => {
+  const el = ev.target, k = el && el.dataset && el.dataset.input; if (!k || !/^pn/.test(k)) return;
+  if (k === "pnAvoidTxt") pnSave({ avoidTxt: el.value.trim() });
+  else if (k === "pnBudget") { const b = pnState().budget; pnSave({ budget: { amount: el.value, per: b ? b.per : (S.pnPer || "semaine"), cur: b ? b.cur : pnCurrency() } }); }
+  else if (k === "pnStoreTxt") { const v = el.value.trim(); if (v) pnSave({ stores: [...pnState().stores, v] }); }
+  render();
+});
+
+// ---------- accroches ----------
+// Profil : l'entrée « Mon profil nutrition › » (avec son résumé, ou « à compléter »), au-dessus de « Objectif »
+(function () {
+  const vp0 = viewProfile;
+  viewProfile = function () {
+    const h = vp0.apply(this, arguments), miss = pnMissing().length, sum = pnSummary();
+    return h.replace('<div class="card"><h2>Objectif</h2>', `<div class="card"><h2>Nutrition</h2><button class="sec pnutentry" style="width:100%;text-align:left" data-act="tab" data-v="profilnut">🥗 Mon profil nutrition ›<span class="xs ${miss ? "pnmiss" : "mut"}" style="display:block;font-weight:400">${miss ? "À compléter : tes objectifs utilisent des valeurs moyennes" : esc(sum || "sexe, régime, je ne mange pas, allergies")}</span></button></div><div class="card"><h2>Objectif</h2>`);
+  };
+})();
+// recherche d'aliments (web et app iPhone) : aliments repérés en bas, jamais retirés
+(function () { const sf0 = searchFoods; searchFoods = function () { return pnSort(sf0.apply(this, arguments)); }; })();
+if (typeof NAV_OF === "object" && NAV_OF) NAV_OF.profilnut = "home";
+if (typeof DS_UNIV === "object" && DS_UNIV) DS_UNIV.profilnut = "commun";
+// nouveau compte : sa 1re écriture du profil reçoit « pv: 2 » (sinon un profil enregistré sans marque passerait pour un compte d'avant)
+(function () {
+  const set0 = Store.set;
+  Store.set = function (id, obj) {
+    if (id === "profile" && obj && typeof obj === "object" && !obj.pv && profileBase() === PROFILE_NEUTRAL) obj = Object.assign({}, obj, { pv: 2 });
+    return set0.apply(this, [id, obj, ...[].slice.call(arguments, 2)]);
+  };
+})();
+// recopie des valeurs d'avant : maintenant si possible, puis à chaque changement des données (fin de la 1re synchro)
+if (Store.on) Store.on(() => { pnMigrate(); });
+setTimeout(pnMigrate, 0);
 
 </script></body></html>
