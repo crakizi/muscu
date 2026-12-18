@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 18/12/2026 : **36 questions**, **12 choses à faire par Vuthy**, **198 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 18/12/2026 : **39 questions**, **12 choses à faire par Vuthy**, **198 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -48,6 +48,9 @@ _Relevé du 18/12/2026 : **36 questions**, **12 choses à faire par Vuthy**, **1
 | Q41 | 18/12 | Nutrition | Base États-Unis : une sélection d'environ 1 500 aliments courants avec des noms français vérifiés, plutôt que 8 000 lignes brutes en anglais ? (conseil : oui) — **fait, à valider** : appliqué et en ligne le 18/12 (version `1797565133`, 1 500 fiches, `nutrition.md` § 15) | `ETAT.md`, plan nutrition du 18/12 |
 | Q42 | 18/12 | Nutrition | Pays des aliments deviné d'après la région du téléphone, puis modifiable dans le Profil ; en Espagne, valeurs françaises avec les noms espagnols reconnus dans la recherche ? (conseil : oui) — **fait, à valider** : appliqué et en ligne le 18/12 (version `1797565133`, `nutrition.md` § 16, V213-V214) | `ETAT.md` |
 | Q43 | 18/12 | Nutrition | Allergie : montrer les aliments concernés en bas de la liste avec « contient : … », plutôt que les cacher ? (conseil : montrer, jamais cacher en silence) — **fait, à valider** : appliqué et en ligne le 18/12 (version `1797565133`, profil nutrition L3, V209) | `ETAT.md` |
+| Q47 | 18/12 | Cuisine | Images des diètes et recettes : photos réalistes faites par IA (≈ 45 Ko chacune) ou dessins dans le style de l'app (≈ 5 Ko) ? (conseil : à montrer en 2-3 pistes d'images avant de choisir) | plan Cuisine du 18/12 |
+| Q48 | 18/12 | Cuisine | Diètes santé : si aucune diététicienne n'a pu les relire, on les garde cachées ou on les sort avec la source officielle et « à faire avec ton médecin » ? | plan Cuisine du 18/12 |
+| Q49 | 18/12 | Cuisine | Gratuit avec les diètes en Pro : la page de chaque diète, le jour 1 complet, les recettes « testées » une par une et la 1re semaine de la diète personnalisée (une seule fois) ? (conseil : oui) | plan Cuisine du 18/12 |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 
