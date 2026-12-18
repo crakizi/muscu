@@ -4,7 +4,15 @@ const fridgeItems = () => (fridgeDoc().items || []).filter(i => i && i.qty > 0);
 function saveFridgeItems(items) { const d = clone(fridgeDoc()) || {}; d.items = items; Store.set("fridge", d); }
 const normN = s => (s || "").toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\(.*?\)/g, "").trim();
 const qtyTxt = it => it.unit === "pc" ? `${r1(it.qty)} pièce${it.qty > 1 ? "s" : ""}` : it.qty >= 1000 ? `${r1(it.qty / 1000)} kg` : `${r0(it.qty)} g`;
+// Un aliment noté sous le nom d'une fiche de la base (« Riz blanc, cuit, sans sel ajouté ») retrouve aussi ce qui est rangé
+// sous l'ancien nom de l'app (« Riz blanc (cuit) »), et l'inverse (aliments.js, alSameFood). Rien n'est renommé.
 function fridgeFind(name) {
+  const it = fridgeFindName(name); if (it) return it;
+  const alt = typeof alSameFood === "function" ? alSameFood(name) : [];
+  for (const a of alt) { const x = fridgeFindName(a); if (x) return x; }
+  return null;
+}
+function fridgeFindName(name) {
   const n = normN(name); if (!n) return null;
   const items = fridgeItems();
   const W = s => s.split(/[^a-z0-9]+/).filter(w => w.length > 2 && !["les", "des", "aux", "avec", "cuit", "cru", "crue", "cuite"].includes(w));

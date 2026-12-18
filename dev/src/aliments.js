@@ -91,7 +91,15 @@ function alBuild(doc, es, c) {
     foods.push(o); byName.set(o.name, o);
   });
   let mots = null; if (es && es.mots) { mots = {}; Object.keys(es.mots).forEach(k => mots[alNorm(k)] = es.mots[k]); }
-  Object.assign(AL, { foods, hay, byName, es: mots, pays: c, n: foods.length, srcName: doc.pays === "us" ? "USDA FoodData Central" : "Anses, Table Ciqual 2025", mem: {} });
+  Object.assign(AL, { foods, hay, byName, es: mots, pays: c, n: foods.length, srcName: doc.pays === "us" ? "USDA FoodData Central" : "Anses, Table Ciqual 2025", mem: {}, byOld: null });
+}
+// frigo (fridge.js) : l'autre nom du même aliment — fiche de la base → ancien nom de l'app, ancien nom → fiche de la base.
+// Sert seulement à retrouver ce qui est rangé au frigo ; aucun nom n'est changé dans les données.
+function alSameFood(name) {
+  if (AL.state !== "ok" || !AL.byName || !name) return [];
+  const f = AL.byName.get(name); if (f && f.ancien) return [f.ancien];
+  if (!AL.byOld) { AL.byOld = new Map(); AL.foods.forEach(x => { if (x.ancien) AL.byOld.set(x.ancien.toLowerCase().trim(), x.name); }); }
+  const n = AL.byOld.get(String(name).toLowerCase().trim()); return n ? [n] : [];
 }
 // base chargée : la recherche ouverte se met à jour (sans redessiner le champ, pour garder le clavier) ; profil nutrition redessiné
 function alChanged() {
