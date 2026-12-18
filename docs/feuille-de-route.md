@@ -17,6 +17,8 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 
 **Décisions du 17/12 (Vuthy)** : d'abord « la séance de l'app iPhone au niveau du web » (étape 2, inventaire et lots dans `docs/domaines/muscu.md`, « Parité séance web / iPhone ») ; le questionnaire du début est repoussé **à la fin**, parce qu'il dépend de la séance, des programmes et de la nutrition.
 
+**Ordre de la Nutrition et de la Cuisine (décidé le 18/12, `decisions.md`)** : 1) suivi de base sur iPhone (journal, base France + États-Unis, code-barres, profil, bilan du lundi) ; 2) recettes (base de confiance, mode cuisine, import) ; 3) courses + frigo + prix « ≈ » ; 4) diètes ; 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach) ; 6) plus tard (ci-dessous).
+
 ## Maintenant (décisions de Vuthy attendues)
 1. **Design façon Liftin'** : accent bleu choisi (26/11), 2ᵉ passe (séance à grosses lignes, cartes illustrées, 5 onglets), puis publier.
 2. **Corriger** le test « Copier hier retire du frigo » (l'app marche).
@@ -35,8 +37,8 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 - Charge conseillée selon la dernière fois et le RIR ; décharge automatique (Alpha, RP).
 - Retours pump / courbatures / fatigue par muscle pour ajuster le volume (RP).
 - Supersets et exercice alternatif prévu (FitSelf).
-- Bouton « ? » d'aide par écran ; « Annuler » après suppression.
-- Import Strong / Hevy, export CSV/JSON.
+- Bouton « ? » d'aide par écran ; « Annuler » après suppression (→ **décidé le 18/12**, séance 7 : « Annuler » 5 s).
+- Import Strong / Hevy, export CSV/JSON. → **décidé le 18/12** (`decisions.md`, séance 2 et 3) : import avant l'App Store, Profil › « Sauvegarder » et « Tableau pour Excel ».
 - Échauffement jambes ; nom exact de l'exercice de rotation à 90°.
 
 ## Questionnaire du début (pas encore construit : la liste de ses questions)
@@ -56,3 +58,6 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 - Salle personnalisée par utilisateur (photos, matériel → programmes précis ; idée Gravl « trouvez votre salle »).
 - Multi-comptes et ouverture au public : serveur intermédiaire (Edge Function Supabase) qui garde les clés IA, quotas, abonnement (~3,99 €/mois ou 30-35 €/an, essai sans piège), mentions légales et RGPD (données de santé), signalement et blocage.
 - Spotify (app développeur à créer par Vuthy).
+- **Gardé de côté le 18/12 (séance)** : les types de série dans le clavier de chiffres ; d'autres widgets (poids, records, récupération, programme, mon mois, minuteur HIIT) ; un personnage animé (ours ou Kettle) ; des boutons − / + directs sur les kg et les reps ; Siri.
+- **Après la sortie sur l'App Store (séance)** : la vraie appli montre (choisir la séance, noter avec la couronne, repos et cœur) ; le mode guidé (voix, postures) pour toutes les disciplines ; kilomètres course et vélo, après une étude du marché des applis de course.
+- **Gardé de côté le 18/12 (nutrition et cuisine)** : photo de la carte du restaurant (IA) ; saisie par photo, description, voix et étiquette ; défi « 30 plantes par semaine » ; calories programmées (option) ; envoi au drive avec les légumes à l'unité ; prix des enseignes en direct (partenariats) ; frigo dessiné ; mascotte.

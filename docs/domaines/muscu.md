@@ -487,7 +487,7 @@ V150 à V166 dans `docs/questions-ouvertes.md`.
 - **Plus tard (10 lignes)** : Mes programmes et son éditeur, échauffement automatique d'une séance, détail et suppression d'une séance passée (pages web dans l'app), salle 3D, corps 3D complet, musique, écran verrouillé ; sur le web, les types de série et le minuteur à la main.
 - **Vu en passant, pas changé** : « Les marquer faites » note, pour une ligne grise jamais touchée, la valeur proposée par le web, qui peut différer du gris affiché sur l'iPhone ; en série dégressive, la ligne propose les reps de la série d'avant et pas celles du programme ; un message de la page web dépasse un instant au-dessus de la barre d'onglets à la fin d'une séance ; web : pas d'allure ni de secondes pour la course.
 
-## 30. Séance de A à Z : ce qui manque encore (analyse du 17/12/2026, rien de codé)
+## 30. Séance de A à Z : ce qui manque encore (analyse du 17/12/2026 ; les 10 questions décidées le 18/12)
 
 **Comment** : 36 points comparés entre notre code (web et iPhone) et les principales applis de musculation. Le détail et les sources restent dans les analyses privées.
 
@@ -517,9 +517,28 @@ V150 à V166 dans `docs/questions-ouvertes.md`.
 
 **Pas conseillé pour l'instant** : RPE (même information que le RIR), tempo sonore, GPS maison, types rest-pause et myo-reps, curseurs de ressenti en fin de séance.
 
-**À décider avec Vuthy** : 10 questions (montre, import, sauvegarde, carte à partager, minuteur d'intervalles, course, garde-fou, séries spéciales, widget ou Siri, livres). Déjà ouvertes et liées : Q16, Q17, Q19, Q20, Q21, Q34, Q40.
+**Décidé le 17-18/12 (les 10 questions)** : tableau complet dans `decisions.md`, « Séance de A à Z ». En bref : 1 montre = d'abord la carte de l'écran verrouillé, la vraie appli montre après l'App Store ; 2 import depuis les deux grandes applis de musculation avant l'App Store, puis n'importe quel tableau ; 3 Profil › « Sauvegarder » (fichier) et « Tableau pour Excel » ; 4 plusieurs cartes à partager (résumé, record, fond transparent) ; 5 un seul minuteur « effort / repos » pour HIIT, yoga, pilates ; 6 course et vélo reportés (étude du marché d'abord) ; 7 « C'est bon ? » seulement pour un chiffre énorme + « Annuler » 5 s après une suppression ; 8 types de série hors du pavé, choisis en touchant le numéro de la série ; 9 huit widgets, jamais sport et nutrition mélangés ; 10 livres (lb) réglées dans Profil › Unités, rien de plus sur l'écran de séance. Gardé de côté : types dans le pavé, autres widgets, personnage animé, − / + directs (Q40 fermée).
+Ce qui reste à faire pour 7, 8 et 10 : § 30 bis ci-dessous et `ETAT.md`. Ce choix remplace « Pas conseillé : types rest-pause et myo-reps » ci-dessus : ils arrivent, rangés en bas de la feuille des types.
 
 **Limites** : pas d'essai sur un vrai iPhone ; boutons de la carte sur la montre pas vérifiés.
+
+## 30 bis. Décisions 7, 8 et 10 du 18/12 : ce qui est fait, ce qui manque (relevé du code, 18/12, rien de codé)
+Données des séances : documents JSON dans la table `docs`, donc un champ de plus ne demande aucun changement de la base.
+
+| Décision | Déjà fait | Manque | Taille |
+|---|---|---|---|
+| 7 « C'est bon ? » + « Annuler » 5 s | « Annuler » 5 s après le retrait d'une série, iPhone (`mobile/src/screens/seance/index.tsx:285`, `:393-401`) et web (`dev/src/seancetab.js:242-255`) pareils | Le garde-fou : `canLog` ne vérifie que « reps > 0 » et « charge connue » (`mobile/src/data/seance-rows.ts:134`, `dev/src/seancerows.js:83`), le pavé accepte 6 chiffres ; à brancher avant la note dans `check` / `svCheck`, avec `prior.maxW`, `best`, `prev.sets`. « Annuler » manque aussi après le retrait d'un exercice (seulement une confirmation) et après « Les retirer » | petit (garde-fou) à moyen (« Annuler » d'un exercice) |
+| 8 Types de série | 4 types (normale, W, D, F) ; la rangée est dans le pavé (`numpad.tsx:15`, web `SV_KINDS` `seancetab.js:169`) ; toucher le numéro ouvre aujourd'hui la première case ou la bulle du record | Retirer la rangée du pavé ; feuille ouverte en touchant le numéro ; les 7 techniques avancées ; la saisie « 6+3+2 » | moyen (feuille, 4 types) ; gros (techniques + « 6+3+2 ») |
+| 10 Livres (lb) | Rien : tout est en kg | Réglages charges / poids du corps séparés ; Profil › Unités (page web) ; kg/lb coché à l'inscription ; proposition en voyage ; affichage converti partout (≈ 190 « kg » dans 12 fichiers web, ≈ 160 dans 25 fichiers iPhone) ; disques et barre en lb (45/35/25/10/5/2,5 lb, barre 45 lb), pas de 5 lb | gros |
+
+**Pièges à régler avant de coder**
+- Garde-fou : seuils à fixer (proposé : plus de 1,5 fois le maximum habituel ; la première fois, plus de 500 kg ou plus de 100 reps) ; même seuil web et iPhone, avec tests ; règle à part pour l'échauffement et le poids du corps ; la question passe avant la note affichée, sinon la ligne clignote.
+- « 6+3+2 » : garder `r` = le total en nombre (records, 1RM, volume, Progrès, Amis le lisent) et ajouter un champ à part (ex. `rp:[6,3,2]`), sinon les versions déjà publiées cassent ; exclure ces séries du 1RM estimé et des records de reps ; le pavé n'a qu'une case reps (touche « + » ou saisie à part).
+- Toucher le numéro ouvre aujourd'hui la bulle du record (🏆) : la feuille doit reprendre « Voir le record ».
+- L'éditeur de programmes a sa propre liste de types (`dev/src/progs.js:440`, domaine Programmes) à aligner. Les captures `dev/shots/seance2` montrent la rangée et seront à refaire ; aucun test n'utilise la rangée.
+- Livres : stocker en kg avec 2 décimales (225 lb doit se réafficher 225) ; le poids du corps est chez Nutrition et les charges d'un ami chez Amis ; `ui.js` et `core.js` sont sensibles. **Le pays du réseau n'est plus lisible sur iPhone** (vide depuis iOS 16) : la proposition en voyage ne peut venir que du fuseau horaire. Le pays du téléphone demande `expo-localization` (pas installé). La future sauvegarde Excel devra avoir une colonne d'unité.
+
+**Autres décisions, en une ligne** : 1 carte de l'écran verrouillé : rien de codé (module natif et build de développement nécessaires, pas de dossier `mobile/modules`) ; 3 sortir ses données : seulement « Copier une sauvegarde » / « Restaurer » en texte (`dev/src/ui.js:668`) ; 5 minuteur effort / repos : rien (seulement le chrono d'une série au temps et le repos), à partager avec Programmes.
 
 ## 31. Un seul chrono, dans la barre du bas (17/12/2026, branche `claude/chrono-barre`)
 _Choix B de Vuthy du 17/12. Publié le 17/12 (version `1797514292`, publication `947b420`). Captures : `.private/propositions/2026-12-17-chrono-barre/` (sur le Mac)._

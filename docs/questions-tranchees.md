@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 17/12/2026 : **220 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 18/12/2026 : **243 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -79,7 +79,7 @@ _Relevé du 17/12/2026 : **220 décisions** de Vuthy. Fichier public : aucune do
 - 05/12 — En mode Muscu, l'Accueil reste sans carte foncée (exception voulue)
 - 04/12 — Stats du jour sous la carte des calories : pas, calories brûlées, séance (ferme V9)
 
-## Nutrition (14)
+## Nutrition (20)
 
 - (date inconnue) — Refusé : choisir à la main une diète « jour ON / jour OFF » ; le type de jour est automatique
 - (date inconnue) — Refusé : les calories par photo comme méthode principale ; l'IA découpe le plat en aliments modifiables
@@ -95,8 +95,14 @@ _Relevé du 17/12/2026 : **220 décisions** de Vuthy. Fichier public : aucune do
 - 05/12 — Le niveau proposé vient des pas seuls : les séances de muscu ne comptent pas en plus
 - 05/12 — Refusé : prendre la dépense mesurée par l'Accueil comme calories de départ
 - 05/12 — La digestion est comprise dans « Ton corps au repos » (10 % de ce qu'on doit manger), écrite en petit dessous
+- 18/12 — Base d'aliments : France + États-Unis (bases publiques des deux pays) ; une seule fiche par aliment, « cru » ou « cuit » écrit, source visible, hors ligne ; produits emballés de tous les pays par le scanner (base ouverte des produits) ; pays des aliments selon le pays, réglable dans le Profil ; Espagne : aliments de base traduits en attendant, et demande d'autorisation à la base espagnole
+- 18/12 — Profil nutrition complet (sexe, « je ne mange pas », allergies, régime, budget, magasins, matériel de cuisine), qui sert partout ; ce qu'on demande au début sera décidé avec le questionnaire du début, à la fin
+- 18/12 — Idées gardées : photo de la carte du restaurant (IA) ; saisie par photo, description, voix, code-barres et étiquette ; « 30 plantes par semaine » = un défi ; calories programmées = une option ; plancher de sécurité = un avertissement, jamais un blocage
+- 18/12 — Payant : toute l'IA ; ticket de caisse : quelques scans gratuits, puis payant par mois
+- 18/12 — Coach : un bilan du lundi gratuit, calculé sans IA (poids tendance, objectif ajusté, rien ne change sans « Accepter ») ; un seul coach à qui on parle, en Pro, pour le sport et la nutrition (connaît séance, frigo, budget, profil ; propose, ne change rien sans « oui » ; aucun conseil médical ; si seule la nutrition est cochée, il ne parle que de nutrition)
+- 18/12 — Ordre de construction : 1) suivi de base (journal, base France + États-Unis, code-barres, profil, bilan du lundi) ; 2) recettes ; 3) courses + frigo + prix « ≈ » ; 4) diètes ; 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach) ; 6) plus tard : drive, frigo dessiné, mascotte
 
-## Cuisine (6)
+## Cuisine (12)
 
 - 21/11 — Photos des plats créées avec Pollinations ; la clé se saisit dans le Profil
 - 22/11 — « Copier hier » retire aussi les aliments du frigo
@@ -104,8 +110,14 @@ _Relevé du 17/12/2026 : **220 décisions** de Vuthy. Fichier public : aucune do
 - 22/11 — La fiche de conception Nutrition + Cuisine est validée (« oui c'est bien »)
 - 22/11 — L'ancien écran Cuisine (`viewKitchen`) peut être supprimé
 - 30/11 — La Cuisine est dans l'onglet Nutrition, avec le choix « Journal / Cuisine » en haut (remplace l'onglet Cuisine du 27/11)
+- 18/12 — Diètes, deux portes : des diètes toutes faites de toutes les cuisines (peut-être payantes) et une diète personnalisée avec un petit questionnaire ; les deux donnent la semaine et la liste de courses ; la personnalisée suit l'entraînement (plus de glucides les jours d'entraînement) seulement si la partie sport est cochée ; grande variété, pas de répétition, pas d'erreurs
+- 18/12 — Recettes, trois sources avec une étiquette visible : « testée » (base de confiance réécrite à notre façon, étapes une par une, temps, repères visuels, ingrédients dans l'ordre d'utilisation, sources), « importée » (vidéos des réseaux, gardée dans les données de la personne, ne disparaît jamais toute seule ; si elle est incomplète, l'IA propose d'ajouter ce qui manque), « adaptée IA » (Pro) ; calories et macros toujours recalculées par notre base ; mode cuisine : une étape à la fois, minuteur, écran allumé
+- 18/12 — Frigo : toujours gratuit (frigo, ajout à la main, code-barres, rappels) ; 3 tickets de caisse gratuits par mois (peut-être 2 plus tard) ; Pro : tickets illimités et photo du frigo ; après un scan, une liste à vérifier, une ligne douteuse est signalée, jamais ajoutée en silence
+- 18/12 — Affichage du frigo : une liste avec des gestes (onglets Frigo / Congélo / Placard ; à finir vite en haut, couleurs selon l'urgence ; glisser à droite = congeler, date recalculée et rappel de décongélation ; glisser à gauche = mangé ; bouton « jeté » qui compte le gaspillage ; stats de l'argent sauvé ; petite animation à chaque geste) ; date limite demandée quand un produit passe des courses au frigo ; frigo dessiné plus tard (ferme Q7)
+- 18/12 — Prix et budget, trois étages : prix moyen par pays toujours marqué « ≈ », jamais le prix d'un pays dans un autre, toujours sa monnaie ; puis les vrais prix de la personne appris de ses tickets ; plus tard, les prix des enseignes en direct ; ce qui est déjà au frigo n'est pas compté
+- 18/12 — Liste de courses par rayon avec des icônes ; quantités des recettes additionnées, recette d'origine visible, ce qui est déjà chez soi barré, budget « ≈ » ; mode magasin (gros texte, écran allumé, liste partagée avec le foyer, ordre des rayons appris par magasin) ; à la fin tout passe au frigo ; plus tard, envoi au drive
 
-## Muscu (126)
+## Muscu (137)
 
 - 22/11 — La fiche exercice allégée et la série notée en 1 tap sont validées
 - 28/11 — Fiche exercice : un mannequin animé dont les muscles qui travaillent clignotent
@@ -233,6 +245,17 @@ _Relevé du 17/12/2026 : **220 décisions** de Vuthy. Fichier public : aucune do
 - 17/12 — Séance iPhone : un seul chrono, dans la barre du bas. Le chrono d'une série en durée prend la place du repos (jamais les deux) ; « Fini » note la série et la barre passe au repos (choix B, « B, un seul en bas » ; remplace la bande sous l'exercice de la nuit du 17/12)
 - 17/12 — Onglet Séance de l'iPhone, avant de commencer : « Changer de séance » en vraie ligne bien visible (« 3 autres », la liste n'affiche que les autres) ; un bouton calendrier à côté de « Commencer » pour noter une séance passée ; « Programme fait pour moi » en ligne rose avec badge PLUS et la phrase « Ton matériel, tes jours, ton niveau ». Les deux petits liens gris sont retirés (règle Q41, V155 et V159). Refusé : une grosse carte pour le programme sur mesure (« beaucoup trop gros »)
 - 17/12 — Le questionnaire du début se fait à la fin : il dépend de la séance, des programmes et de la nutrition
+- 18/12 — Montre : d'abord la carte de l'écran verrouillé, qui s'affiche aussi sur la montre (« −1 rep · ✓ Série faite · +1 rep », charge exacte) ; la vraie appli montre après la sortie sur l'App Store (choisir la séance, noter avec la couronne, repos et cœur)
+- 18/12 — Récupérer son historique : import depuis les deux grandes applis de musculation (leurs fichiers d'export) en premier, avant l'App Store ; ensuite n'importe quel tableau, la personne choisit les colonnes
+- 18/12 — Sortir ses données : dans le Profil, « Sauvegarder » (un fichier à remettre plus tard) et « Tableau pour Excel »
+- 18/12 — Carte à partager : plusieurs cartes (résumé, record, fond transparent) ; le détail sera revu plus tard
+- 18/12 — HIIT, yoga, pilates : d'abord un seul minuteur « effort / repos » pour tous ; le mode guidé (voix, postures) plus tard, pour toutes les disciplines ; la source des images et vidéos sera décidée plus tard
+- 18/12 — Kilomètres course et vélo : reporté ; d'abord une vraie étude du marché des applis de course
+- 18/12 — Faute de frappe : une petite question « C'est bon ? » seulement si le chiffre est énorme par rapport à d'habitude (ou impossible la première fois) ; plus un bouton « Annuler » pendant 5 s après une suppression
+- 18/12 — Types de série : la rangée des types sort du clavier de chiffres ; le type se choisit en touchant le numéro de la série (feuille : chaque type écrit en entier avec une phrase d'explication ; techniques avancées rest-pause, myo-reps, pause, tempo, partielles, AMRAP, négatives rangées en bas) ; rest-pause et myo-reps s'écrivent « 6+3+2 »
+- 18/12 — Widgets : 8 widgets, jamais de mélange sport et nutrition (maquette : planche 7 « Version finale ») ; Sport : A Aujourd'hui (petit ou moyen), B Ma série (petit, place pour le personnage), C Course (km de la semaine + « Courir ») ; Nutrition et cuisine : D Calories (petit : chiffre + 3 macros, ou moyen), E Ajout rapide (photo, code-barres, voix, +250 ml d'eau), F Repas conseillé (moyen), H Mon frigo « à finir vite » ; Général : G Mes amis (petit ou moyen) ; écran verrouillé : 3 ronds + la carte « séance en cours » ; un widget ne montre que les parties activées dans le profil (sinon « Active la nutrition ») ; Siri plus tard
+- 18/12 — Livres (lb), avant l'App Store, rien de plus sur l'écran de séance : kg ou lb déjà coché à l'inscription selon le pays du téléphone ; Profil › Unités, charges et poids du corps réglés séparément, seul endroit où on les change ; en voyage (fuseau horaire ou pays du réseau), une seule proposition au début d'une séance (« Passer en lb ? », puis « Revenir en kg ? ») ; tout stocké en kg, lb arrondi aux vrais disques ; pas de choix par exercice
+- 18/12 — Gardé de côté (pas maintenant) : les types de série dans le clavier ; d'autres widgets (poids, records, récupération, programme, mon mois, minuteur HIIT) ; un personnage animé ; les boutons − / + directs sur kg et reps (ferme Q40)
 
 ## Programmes (8)
 
