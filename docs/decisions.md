@@ -70,6 +70,16 @@ _Même origine et même règle (définitives). Ce qui est codé ou non : `ETAT.m
 | 9 | Liste de courses | **Par rayon, avec des icônes.** Quantités des recettes additionnées, recette d'origine visible, ce qui est déjà chez soi barré, budget « ≈ ». **Mode magasin** : gros texte, écran allumé, liste partagée avec le foyer, ordre des rayons appris pour chaque magasin. À la fin, tout passe au frigo. Plus tard : l'envoi au drive, avec les légumes à l'unité. |
 | 10 | Ordre de construction | 1) Suivi de base (journal, base France + États-Unis, code-barres, profil, bilan du lundi). 2) Recettes (base, mode cuisine, import). 3) Courses + frigo + prix « ≈ ». 4) Diètes. 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach). 6) Plus tard : drive, frigo dessiné, mascotte. |
 
+### Réponses aux questions Q44 à Q46 (18/12/2026, après-midi)
+| N° | Sujet | Décision |
+|---|---|---|
+| Q44 | Import de recettes | 3 imports gratuits **par mois**, puis Pro. Les recettes déjà importées restent pour toujours. |
+| Q45 | Frigo, glisser à gauche | Frigo personnel. Une recette retire ses produits du frigo, rien n'est compté deux fois au journal. Toucher un produit : « Combien en as-tu pris ? » (Tout · ½ · grammes · Autre…), le reste garde sa date. « ✓ Mangé » et « 🗑 Jeté » (gaspillage, jamais au journal) ; glisser jusqu'au bout = tout mangé. Barre épurée : un titre, puis « Noter au journal » · « Annuler », 5 s. |
+| Q46 | Diètes | Environ 40 diètes en 6 familles, de tous les pays, pour sportifs et non-sportifs ; programmes de 7 à 28 jours et diètes sans fin qui changent ; plats repris d'Internet mais textes réécrits, jamais de photos copiées, recettes vérifiées par nous ; **diète personnalisée d'abord, très aboutie** ; beaucoup d'images à nous, légères ; **toute la bibliothèque en Pro**. |
+| Q46 bis | Diètes santé | Oui (diabète de type 2, cholestérol, tension, cœliaque, sans lactose, FODMAP, grossesse) : recommandations officielles et source affichée, « à faire avec ton médecin… », jamais de promesse de soigner, relecture par une diététicienne si possible. |
+
+Q41 à Q43 (Nutrition) : appliquées le 18/12 selon le conseil, Vuthy n'a rien demandé de changer ; restent « à confirmer » dans `questions-ouvertes.md`.
+
 ## À trancher avant la sortie App Store
 _Ajouté le 17/12/2026 à la demande de Vuthy, d'après une recherche. **Rien n'est encore décidé** : la colonne « Proposé » est à valider point par point. Les règles d'Apple et de la loi sont à revérifier dans les textes officiels au moment de la sortie._
 

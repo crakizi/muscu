@@ -171,6 +171,8 @@ Relecture complète du code Nutrition, web et iPhone, sans rien changer. Ce qui 
 
 **Décidé le 18/12** (tableau complet dans `decisions.md`, « Nutrition et Cuisine de A à Z ») : base France + États-Unis, une fiche par aliment, cru ou cuit, source visible, hors ligne, pays réglable ; profil nutrition complet, ce qu'on demande au début se décide avec le questionnaire, à la fin ; toute l'IA est payante ; bilan du lundi gratuit sans IA, rien ne change sans « Accepter » ; un seul coach en Pro pour le sport et la nutrition. **Ordre de construction** : 1) suivi de base (journal, base France + États-Unis, code-barres, profil, bilan du lundi) ; 2) recettes ; 3) courses + frigo + prix « ≈ » ; 4) diètes ; 5) IA en Pro ; 6) plus tard. Pas encore décidé : eau et jeûne, poids visé, quand retirer la clé d'IA (le plan de l'étape 1 est dans `ETAT.md`).
 
+**Réponses du 18/12 (après-midi)** : Q41 à Q43 sont appliquées et en ligne, Vuthy n'a rien demandé de changer (à confirmer de son côté). La **diète personnalisée** (chantier Cuisine, décidée « très aboutie ») lira le profil nutrition (L3) et `dayTargets()` quand la partie sport est cochée.
+
 ## 15. Base d'aliments : sources et licences (lot L1, 18/12/2026)
 
 Décision Nutrition/Cuisine n° 1 du 18/12 : une base France + États-Unis tirée des tables officielles gratuites. Le lot L1 fabrique les fichiers ; **rien n'est branché dans l'app** (lot L2). Branche `claude/nutrition-l1`. (Mis à jour le 18/12 : branché par L2, § 16, **en ligne le 18/12**, version `1797565133`.)

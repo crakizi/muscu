@@ -17,7 +17,7 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 
 **Décisions du 17/12 (Vuthy)** : d'abord « la séance de l'app iPhone au niveau du web » (étape 2, inventaire et lots dans `docs/domaines/muscu.md`, « Parité séance web / iPhone ») ; le questionnaire du début est repoussé **à la fin**, parce qu'il dépend de la séance, des programmes et de la nutrition.
 
-**Ordre de la Nutrition et de la Cuisine (décidé le 18/12, `decisions.md`)** : 1) suivi de base sur iPhone (journal, base France + États-Unis, code-barres, profil, bilan du lundi) → **fait et en ligne le 18/12** (version `1797565133`, lots L0 à L5) ; 2) recettes (base de confiance, mode cuisine, import) ; 3) courses + frigo + prix « ≈ » ; 4) diètes ; 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach) ; 6) plus tard (ci-dessous).
+**Ordre de la Nutrition et de la Cuisine (décidé le 18/12, `decisions.md`)** : 1) suivi de base sur iPhone (journal, base France + États-Unis, code-barres, profil, bilan du lundi) → **fait et en ligne le 18/12** (version `1797565133`, lots L0 à L5) ; 2) recettes (base de confiance, mode cuisine, import) ; 3) courses + frigo + prix « ≈ » ; 4) diètes (**agrandi le 18/12** : environ 40 diètes en 6 familles, programmes de 7 à 28 jours et diètes sans fin, diètes santé, la diète personnalisée en premier, toute la bibliothèque en Pro ; plan par lots à refaire) ; 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach) ; 6) plus tard (ci-dessous).
 
 ## Maintenant (décisions de Vuthy attendues)
 1. **Design façon Liftin'** : accent bleu choisi (26/11), 2ᵉ passe (séance à grosses lignes, cartes illustrées, 5 onglets), puis publier.

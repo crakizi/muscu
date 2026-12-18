@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 18/12/2026 : **243 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 18/12/2026 : **247 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -102,7 +102,7 @@ _Relevé du 18/12/2026 : **243 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Coach : un bilan du lundi gratuit, calculé sans IA (poids tendance, objectif ajusté, rien ne change sans « Accepter ») ; un seul coach à qui on parle, en Pro, pour le sport et la nutrition (connaît séance, frigo, budget, profil ; propose, ne change rien sans « oui » ; aucun conseil médical ; si seule la nutrition est cochée, il ne parle que de nutrition)
 - 18/12 — Ordre de construction : 1) suivi de base (journal, base France + États-Unis, code-barres, profil, bilan du lundi) ; 2) recettes ; 3) courses + frigo + prix « ≈ » ; 4) diètes ; 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach) ; 6) plus tard : drive, frigo dessiné, mascotte
 
-## Cuisine (12)
+## Cuisine (16)
 
 - 21/11 — Photos des plats créées avec Pollinations ; la clé se saisit dans le Profil
 - 22/11 — « Copier hier » retire aussi les aliments du frigo
@@ -116,6 +116,10 @@ _Relevé du 18/12/2026 : **243 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Affichage du frigo : une liste avec des gestes (onglets Frigo / Congélo / Placard ; à finir vite en haut, couleurs selon l'urgence ; glisser à droite = congeler, date recalculée et rappel de décongélation ; glisser à gauche = mangé ; bouton « jeté » qui compte le gaspillage ; stats de l'argent sauvé ; petite animation à chaque geste) ; date limite demandée quand un produit passe des courses au frigo ; frigo dessiné plus tard (ferme Q7)
 - 18/12 — Prix et budget, trois étages : prix moyen par pays toujours marqué « ≈ », jamais le prix d'un pays dans un autre, toujours sa monnaie ; puis les vrais prix de la personne appris de ses tickets ; plus tard, les prix des enseignes en direct ; ce qui est déjà au frigo n'est pas compté
 - 18/12 — Liste de courses par rayon avec des icônes ; quantités des recettes additionnées, recette d'origine visible, ce qui est déjà chez soi barré, budget « ≈ » ; mode magasin (gros texte, écran allumé, liste partagée avec le foyer, ordre des rayons appris par magasin) ; à la fin tout passe au frigo ; plus tard, envoi au drive
+- 18/12 — Import de recettes des réseaux : **3 imports gratuits par mois** (comme les tickets de caisse), puis Pro ; les recettes déjà importées restent gardées pour toujours, même après la limite (ferme Q44 ; remplace « gratuit pour le texte, Pro pour la vidéo »)
+- 18/12 — Frigo, glisser à gauche (ferme Q45) : frigo **personnel** (pas de frigo partagé pour l'instant) ; un produit utilisé dans une recette sort du frigo tout seul et n'est **jamais compté deux fois** au journal ; toucher un produit ouvre « Combien en as-tu pris ? » (Tout · ½ · grammes · Autre…), le reste reste au frigo avec sa date ; « 🗑 Jeté » à côté de « ✓ Mangé » (gaspillage, jamais au journal) ; glisser jusqu'au bout = tout mangé ; barre épurée : un titre puis deux boutons « Noter au journal » · « Annuler », 5 s
+- 18/12 — Diètes, beaucoup plus large (ferme Q46, remplace « seulement nos recettes testées, ~150 recettes ») : environ 40 diètes en 6 familles (Sport · Poids et équilibre · Cuisines du monde, dont française, italienne, marocaine, portugaise, méditerranéenne… · Façons de manger · Choix et croyances · Santé), pour sportifs et non-sportifs ; programmes de 7, 14, 21 ou 28 jours et diètes sans fin dont les repas changent ; on peut reprendre plats, ingrédients et quantités trouvés sur Internet en réécrivant les textes, jamais de photos copiées ; recettes vérifiées par nous (« testée », calories recalculées) ; **la diète personnalisée d'abord et très aboutie** (sportif ou non, objectif, goûts, allergies, régime, budget, temps, matériel, liée à l'entraînement si le sport est coché) ; beaucoup d'images à nous, chargées à la demande ; **toute la bibliothèque de diètes en Pro** (ce qui reste gratuit : à proposer)
+- 18/12 — Diètes « santé » (diabète de type 2, cholestérol, tension, cœliaque, sans lactose, pauvre en FODMAP, grossesse) : **oui**, d'après les recommandations officielles avec la source affichée, phrase en tête « à faire avec ton médecin, cette diète ne remplace pas un traitement », jamais de promesse de soigner, relecture par une diététicienne avant la sortie si possible
 
 ## Muscu (137)
 

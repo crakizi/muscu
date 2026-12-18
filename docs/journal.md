@@ -2,6 +2,11 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 18/12/2026 (après-midi) — Réponses de Vuthy aux questions Q44 à Q46 (Cuisine et diètes)
+- **Tranché** : import de recettes 3 par mois gratuits puis Pro (déjà importées gardées) ; frigo personnel, « Combien en as-tu pris ? », « Mangé » et « Jeté », rien compté deux fois, barre épurée ; **diètes beaucoup plus larges** (environ 40 diètes en 6 familles, de tous les pays, programmes de 7 à 28 jours et diètes sans fin, diètes santé avec recommandations officielles, diète personnalisée d'abord, images à nous et légères, toute la bibliothèque en Pro).
+- **Rangé** : `questions-tranchees.md` (+4, 247 décisions), `questions-ouvertes.md` (Q44 à Q46 déplacées, 36 questions ; Q41 à Q43 restent « à confirmer »), `decisions.md`, `domaines/cuisine.md` § 13, `domaines/nutrition.md` § 14, `feuille-de-route.md`, `ETAT.md`.
+- **Ensuite** : comparaison aux concurrents sur les diètes et nouveau plan Cuisine et Diètes par lots (privé). Rien de codé, rien publié. Branche `coord/decisions-q44-46` (part de `coord/revue-2026-12-18`).
+
 ## 18/12/2026 (nuit) — Publication : Nutrition étape 1 complète, lots L0 à L5 (accord de Vuthy pour toute la partie nutrition)
 - **Accord** : vers 2 h 45, Vuthy a écrit « publie sans mon accord pour toute la partie nutrition car je vais dormir… au pire si qqlchose me plait pas demain je pourrai toujours changer ». Le verrou de `main` demande quand même son clic : la publication part quand il clique.
 - **Publié** (`integ-2026-12-18-nutrition`, version `1797565133`, `main` d'avant `c5de157`) :
