@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 
 import { call, useWebVersion } from '@/data/bridge';
+import type { ReviewIn } from '@/data/review';
 
 export type Macros = { kcal: number; p: number; c: number; f: number };
 export type Entry = Macros & { id: string; meal: string; name: string; brand: string; g: number; t: number };
@@ -33,3 +34,18 @@ export function useDay(k: string | null) {
   }, [k, v]);
   return { data, err };
 }
+
+// Bilan du lundi (lot L4, 18/12) : carte du Journal, mêmes données que le web (weekReviewData, dev/src/nutrition.js).
+// prop = objectif proposé ; rien ne change sans « Accepter » (reviewAnswer 'ok'). null = pas de carte cette semaine.
+export function useReview(on: boolean) {
+  const v = useWebVersion();
+  const [data, setData] = useState<ReviewIn | null>(null);
+  useEffect(() => {
+    let live = true;
+    if (!on) { setData(null); return; }
+    call<ReviewIn | null>('review').then(d => { if (live) setData(d || null); }).catch(() => { if (live) setData(null); });
+    return () => { live = false; };
+  }, [on, v]);
+  return data;
+}
+export const answerReview = (a: 'ok' | 'keep' | 'close') => call<boolean>('reviewAnswer', a);

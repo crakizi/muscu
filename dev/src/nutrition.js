@@ -28,14 +28,41 @@ const DRV_MALE = [
   ["omega3", "Oméga-3 EPA + DHA", "mg", 250, "AI", "saumon, sardine, maquereau ; complément d'huile de poisson"],
 ];
 function drvValue(d, kcal) { if (d[3] != null) return d[3]; const mj = (kcal || 2500) * 0.004184; return d[0] === "thiamin" ? r1(0.1 * mj) : r1(1.6 * mj); }
-// ---- ajustement automatique de l'objectif chaque lundi (méthode « dépense adaptative ») ----
+// ---- objectif du lundi : proposé au bilan, jamais changé tout seul (lot L4, décision de Vuthy du 18/12) ----
+// « adjust » = l'objectif accepté { week, kcal, tdee, prev, slope, hist } : il ne change que par « Accepter » ou « Garder »
+// (weekReviewAnswer). Jusqu'au 18/12 il était recalculé et écrit tout seul chaque lundi : la valeur déjà écrite reste celle affichée.
 function weekKey(d = new Date()) { const t = new Date(d); t.setHours(0, 0, 0, 0); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return dateKey(t); }
-function weeklyAdjust(tdee, factor, ad) {
-  const wk = weekKey(); const A = Store.get("adjust", {}) || {};
-  if (A.week === wk && A.kcal) return A;
-  const kcal = r0(tdee * (1 + factor));
-  const N = { week: wk, kcal, tdee: r0(tdee), prev: A.kcal || null, slope: ad?.slopeWeek != null ? Math.round(ad.slopeWeek * 100) / 100 : null, hist: [...(A.hist || []), ...(A.kcal ? [[A.week, A.kcal]] : [])].slice(-12) };
-  setTimeout(() => Store.set("adjust", N), 0); return N;
+const ADJ_MIN = 50; // moins de 50 kcal d'écart : « on garde », pas de question (choix à valider V177)
+const kcalFloor = p => p.sex === "f" ? 1200 : 1500; // repère minimum : avertissement, jamais un blocage (décision du 18/12 ; valeurs à valider V178)
+// appelé par targets() (core.js) quand la dépense adaptative est connue et que les propositions du lundi sont activées : ne fait que lire
+function weeklyAdjust(tdee, factor, ad, formula) {
+  const A = Store.get("adjust", {}) || {};
+  if (A.kcal) return { kcal: A.kcal, source: `ton objectif, d'après tes vraies données : il ne change qu'avec ton accord, au bilan du lundi` };
+  return { kcal: (formula || tdee) * (1 + factor), source: "formule de départ (Mifflin-St Jeor × activité) : le bilan du lundi te propose un objectif d'après tes vraies données" };
+}
+// objectif proposé cette semaine, ou null (déjà répondu, écart trop petit, pas assez de données, réglage coupé, objectif à la main).
+// Dépense arrêtée au dimanche : le chiffre proposé ne bouge pas de la semaine. Même calcul que targets() (core.js).
+function adjProposal() {
+  const p = profile(); if (p.manualKcal || p.autoAdjust === false) return null;
+  const wk = weekKey(), A = Store.get("adjust", {}) || {}, seen = Store.get("checkinSeen", {}) || {};
+  if (A.week === wk || (seen.week === wk && seen.ans)) return null;
+  const ad = adaptiveTDEE(addDays(wk, -1)); if (!ad.ok) return null;
+  const G = GOALS[p.goal] || GOALS.maintien, formula = bmr(p, latestWeight()) * p.activity;
+  const tdee = Math.min(formula * 1.25, Math.max(formula * 0.75, ad.tdee)), kcal = r0(tdee * (1 + G.factor)), cur = targets().kcal;
+  if (Math.abs(kcal - cur) < ADJ_MIN) return null;
+  const pct = Math.round(G.factor * 100), floor = kcalFloor(p);
+  return { kcal, cur, diff: kcal - cur, tdee: r0(tdee), slope: Math.round(ad.slopeWeek * 100) / 100, days: ad.days, weighs: ad.weighs, pct, low: kcal < floor ? floor : 0,
+    why: `Tu dépenses ≈ ${r0(tdee)} kcal par jour d'après ${ad.days} j de repas et ${ad.weighs} pesées${pct ? `, ${pct > 0 ? "+" : "−"} ${Math.abs(pct)} % pour ton objectif` : ""}.${typeof nutCfg === "function" && nutCfg().on ? " C'est ta moyenne : les jours d'entraînement et de repos gardent leur écart." : ""}` };
+}
+// réponse au bilan : "ok" (Accepter), "keep" (Garder), "close" (✕ : pas de réponse, rien ne change, carte cachée jusqu'à lundi prochain)
+function weekReviewAnswer(a) {
+  const wk = weekKey(), P = a === "close" ? null : adjProposal(), A = Store.get("adjust", {}) || {};
+  if (a === "ok" && !P) return false;
+  if (a === "ok") Store.set("adjust", { week: wk, kcal: P.kcal, tdee: P.tdee, prev: P.cur, slope: P.slope, hist: [...(A.hist || []), ...(A.kcal ? [[A.week, A.kcal]] : [])].slice(-12) });
+  // « Garder N kcal » sans objectif accepté (formule de départ) : N est gardé tel quel, il ne suit plus la formule
+  if (a === "keep" && P && !A.kcal) Store.set("adjust", { week: wk, kcal: P.cur, tdee: P.tdee, prev: null, slope: P.slope, hist: A.hist || [] });
+  Store.set("checkinSeen", a === "close" ? { week: wk } : { week: wk, ans: a === "ok" ? "ok" : "keep" });
+  return true;
 }
 // ---- vue Cuisine ----
 function viewKitchen() {
@@ -112,10 +139,10 @@ function needsHTML() {
       <li><b>Lipides</b> : EFSA 20-35 % de l'énergie ; je garde au moins ${p.fatPerKg} g/kg pour les hormones.</li>
       <li><b>Glucides</b> : EFSA 45-60 % de l'énergie ; ici c'est le reste une fois protéines et lipides placés, pour alimenter l'entraînement.</li>
       <li><b>Énergie</b> : Mifflin-St Jeor × activité, puis corrigée par tes vraies données (apports + évolution du poids).</li></ul></details></div>
-    <div class="card"><h2>Ajustement automatique</h2>
-      <label class="row" style="gap:10px"><input type="checkbox" data-act="autoAdj" ${p.autoAdjust !== false ? "checked" : ""} style="width:22px;height:22px"><span class="sm">Recalculer mon objectif chaque lundi</span></label>
-      ${A ? `<p class="sm">Semaine du ${fmtDay(A.week)} : <b>${A.kcal} kcal/j</b>${A.prev ? ` (avant : ${A.prev})` : ""}. Dépense réelle estimée ≈ ${A.tdee} kcal${A.slope != null ? `, poids ${A.slope >= 0 ? "+" : ""}${A.slope} kg/sem` : ""}.</p>` : `<p class="sm mut">Il faut environ 10 jours de repas notés et 4 pesées pour lancer l'ajustement. En attendant, j'utilise la formule.</p>`}
-      <p class="xs mut">Même principe que MacroFactor : ta vraie dépense = ce que tu manges − (variation de poids × 7 700 kcal/kg). L'objectif reste fixe toute la semaine pour éviter le yoyo.</p></div>
+    <div class="card"><h2>Objectif du lundi</h2>
+      <label class="row" style="gap:10px"><input type="checkbox" data-act="autoAdj" ${p.autoAdjust !== false ? "checked" : ""} style="width:22px;height:22px"><span class="sm">Me proposer un nouvel objectif chaque lundi</span></label>
+      ${A ? `<p class="sm">Depuis la semaine du ${fmtDay(A.week)} : <b>${A.kcal} kcal/j</b>${A.prev ? ` (avant : ${A.prev})` : ""}. Dépense réelle estimée ≈ ${A.tdee} kcal${A.slope != null ? `, poids ${A.slope >= 0 ? "+" : ""}${A.slope} kg/sem` : ""}.</p>` : `<p class="sm mut">Il faut environ 10 jours de repas notés et 4 pesées pour un premier objectif proposé. En attendant, j'utilise la formule.</p>`}
+      <p class="xs mut">Ta vraie dépense = ce que tu manges − (variation de poids × 7 700 kcal/kg). Chaque lundi, le bilan de la semaine te propose un objectif : il ne change que si tu touches « Accepter ».</p></div>
     <div class="card"><h2>Vitamines et minéraux</h2><p class="xs mut">Repères officiels EFSA pour un homme adulte (PRI = couvre 97,5 % des gens ; AI = apport jugé suffisant). Barre = ce que tu as mangé aujourd'hui (aliments dont la composition est connue).</p>
       ${DRV_MALE.map(d => { const v = drvValue(d, T.kcal); const cur = t.micro?.[d[0]]; return `<div style="margin:7px 0"><div class="row between sm"><span><b>${d[1]}</b> <span class="xs mut">${d[4]}</span></span><span>${cur != null ? r1(cur) + " / " : ""}${v} ${d[2]}</span></div>${cur != null ? `<div class="bar"><i style="width:${Math.min(100, cur / v * 100)}%;background:${cur >= v ? "#16a34a" : "var(--acc)"}"></i></div>` : ""}<div class="xs mut">${d[5]}</div></div>`; }).join("")}
       <p class="xs mut">Source : EFSA, Dietary Reference Values for nutrients — Summary report (2017, mis à jour), tableaux 2, 5 et 9. Sodium : l'OMS recommande moins de 5 g de sel/jour.</p></div>`;
@@ -185,15 +212,24 @@ function stepLevelHTML(s) {
     <div class="xs mut">${s.dKcal >= 0 ? "+" : "−"}${nb(Math.abs(s.dKcal))} kcal par jour</div>
     <div class="row" style="gap:8px;margin-top:8px"><button class="small" data-act="stepLvlYes">Passer à ${s.toL}</button><button class="sec small" data-act="stepLvlNo">Non</button></div></div>`;
 }
+// données de la carte, pour le web et pour l'app iPhone (pont : mobile/src/data/bridge.ts, « review ») ; null = pas de carte
+function weekReviewData() {
+  const seen = Store.get("checkinSeen", {}) || {}; if (seen.week === weekKey()) return null;
+  const R = weekReview(), SL = stepLevelSuggest(), P = adjProposal(); if (!R.n && !R.I.n && !SL && !P) return null;
+  return { w1: R.w1, dW: R.dW, avg: R.I.avg, n: R.I.n, kcal: R.T.kcal, diff: R.diff, why: R.why, prop: P, steps: SL };
+}
 function checkinCardHTML() {
-  const seen = Store.get("checkinSeen", {}) || {}; if (seen.week === weekKey()) return "";
-  const R = weekReview(), SL = stepLevelSuggest(); if (!R.n && !R.I.n && !SL) return "";
-  const sg = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v);
+  const D = weekReviewData(); if (!D) return "";
+  const nb = v => String(v).replace(".", ","), sg = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + nb(Math.abs(v)), P = D.prop;
+  // bilan du lundi (lot L4) : un objectif proposé, rien ne change sans « Accepter » ; « Garder » ou ✕ : on garde
+  const ask = P ? `<div class="wkrev-why">${esc(P.why)}</div>${P.low ? `<div class="wkrev-warn">C'est moins de ${P.low} kcal par jour, le repère minimum conseillé. Tu peux l'accepter quand même.</div>` : ""}
+    <div class="row" style="gap:8px;margin-top:10px"><button class="small" data-act="adjOk">Accepter</button><button class="sec small" data-act="adjKeep">Garder ${D.kcal} kcal</button></div>` : "";
   return `<div class="card wkrev"><div class="row between"><b class="sm">Bilan de la semaine</b><button class="ghost small" data-act="checkinSeen" aria-label="Fermer">✕</button></div>
     <div class="wkrev-l" data-act="checkinHist">
-      <div>Poids tendance <b>${R.w1 != null ? R.w1 + " kg" : "—"}</b>${R.dW != null ? ` <span class="mut">${sg(R.dW)} kg</span>` : ""}</div>
-      <div>Apport moyen <b>${R.I.avg != null ? R.I.avg + " kcal" : "—"}</b> <span class="mut">sur ${R.I.n} j</span></div>
-      <div>Objectif <b>${R.T.kcal} kcal</b>${R.diff ? ` <span class="mut">(${sg(R.diff)})</span>` : ""} <span class="mut">· ${R.why}</span></div></div>${stepLevelHTML(SL)}</div>`;
+      <div>Poids tendance <b>${D.w1 != null ? nb(D.w1) + " kg" : "—"}</b>${D.dW != null ? ` <span class="mut">${sg(D.dW)} kg</span>` : ""}</div>
+      <div>Apport moyen <b>${D.avg != null ? D.avg + " kcal" : "—"}</b> <span class="mut">sur ${D.n} j</span></div>
+      ${P ? `<div>Objectif proposé <b>${P.kcal} kcal</b> <span class="mut">(${sg(P.diff)})</span></div>`
+        : `<div>Objectif <b>${D.kcal} kcal</b>${D.diff ? ` <span class="mut">(${sg(D.diff)})</span>` : ""} <span class="mut">· ${D.why}</span></div>`}</div>${ask}${stepLevelHTML(D.steps)}</div>`;
 }
 function checkinHistSheet() {
   const cur = weekKey(); const A = Store.get("adjust", {}) || {}; const hist = Object.fromEntries((A.hist || []).concat(A.kcal ? [[A.week, A.kcal]] : []));
@@ -205,7 +241,9 @@ function checkinHistSheet() {
       return `<tr style="border-top:1px solid var(--line,#e5e7eb)"><td>${fmtDay(r.w).replace(/^\w+ /, "")}</td><td><b>${r.W.avg ?? "—"}</b> <span class="xs mut">(${r.W.n})</span></td><td>${d == null ? "" : (d > 0 ? "+" : "") + d}</td><td>${r.I.avg ?? "—"}</td><td>${r.k ?? ""}</td></tr>`; }).join("")}</table>` : `<p class="mut">Pas encore de semaine complète.</p>`}`;
 }
 Object.assign(NUT_ACT, {
-  checkinSeen: () => { Store.set("checkinSeen", { week: weekKey() }); render(); },
+  checkinSeen: () => { weekReviewAnswer("close"); render(); },
+  adjOk: () => { const P = adjProposal(); if (P && weekReviewAnswer("ok")) toast(`Nouvel objectif : ${P.kcal} kcal par jour ✓`); render(); },
+  adjKeep: () => { const k = targets().kcal; weekReviewAnswer("keep"); toast(`Objectif gardé : ${k} kcal par jour`); render(); },
   checkinHist: () => openSheet(checkinHistSheet),
   stepLvlYes: () => { const s = stepLevelSuggest(); if (!s) return; Store.set("profile", Object.assign({}, Store.get("profile", {}), { activity: s.to })); toast(`Niveau d'activité : ${s.toL}. Objectif ${targets().kcal} kcal`); render(); },
   stepLvlNo: () => { Store.set("stepLvlNo", { at: todayKey() }); render(); },

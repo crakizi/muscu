@@ -57,8 +57,8 @@ function dayTotals(k) {
   return t;
 }
 // Estimation adaptative de la dépense (type MacroFactor) : apports réels vs évolution du poids
-function adaptiveTDEE() {
-  const end = addDays(todayKey(), -1); const N = 28; const intake = []; const pts = [];
+function adaptiveTDEE(endK) { // endK : dernier jour compté (défaut : hier) ; le bilan du lundi s'arrête au dimanche (nutrition.js)
+  const end = endK || addDays(todayKey(), -1); const N = 28; const intake = []; const pts = [];
   for (let i = N - 1; i >= 0; i--) {
     const k = addDays(end, -i); const t = dayTotals(k); const d = Store.get("d-" + k);
     if (t.kcal >= 1200 && !(d && d.incomplete)) intake.push(t.kcal);
@@ -79,7 +79,7 @@ function targets() {
   let tdee = formula, source = "formule (Mifflin-St Jeor × activité)";
   if (ad.ok) { tdee = Math.min(formula * 1.25, Math.max(formula * 0.75, ad.tdee)); source = `adaptative : tes apports réels et l'évolution de ton poids sur ${ad.days} j`; }
   let kcal = tdee * (1 + GOALS[p.goal].factor);
-  if (ad.ok && p.autoAdjust !== false && typeof weeklyAdjust === "function") { const A = weeklyAdjust(tdee, GOALS[p.goal].factor, ad); kcal = A.kcal; source = `ajustée chaque lundi d'après tes vraies données (${ad.days} j)`; }
+  if (ad.ok && p.autoAdjust !== false && typeof weeklyAdjust === "function") { const A = weeklyAdjust(tdee, GOALS[p.goal].factor, ad, formula); kcal = A.kcal; source = A.source; } // objectif accepté au bilan du lundi (nutrition.js), jamais changé tout seul
   if (p.manualKcal) { kcal = +p.manualKcal; source = "valeur manuelle"; }
   const prot = p.protPerKg * w, fat = Math.max(p.fatPerKg * w, kcal * 0.2 / 9);
   const carb = Math.max(0, (kcal - prot * 4 - fat * 9) / 4);

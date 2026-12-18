@@ -417,10 +417,10 @@ function hstKcal(per) {
 function hstDepHTML() {
   const p = profile(), T = targets(), ad = T.adaptive && T.adaptive.ok;
   const how = p.manualKcal ? "Ton objectif est réglé à la main (Profil) : il ne change pas tout seul."
-    : !ad && p.autoAdjust === false ? "Estimation de départ (ton corps au repos × ton activité habituelle). L'ajustement du lundi est coupé dans tes réglages."
-    : !ad ? "Estimation de départ (ton corps au repos × ton activité habituelle). Elle se précise toute seule avec tes pesées et tes repas notés ; l'ajustement du lundi viendra ensuite."
-    : p.autoAdjust === false ? "Calculée avec ton poids et ce que tu manges. L'ajustement du lundi est coupé dans tes réglages."
-    : "Calculée avec ton poids et ce que tu manges. Ton objectif sera ajusté <b>lundi</b> si besoin.";
+    : !ad && p.autoAdjust === false ? "Estimation de départ (ton corps au repos × ton activité habituelle). Les propositions du lundi sont coupées dans tes réglages."
+    : !ad ? "Estimation de départ (ton corps au repos × ton activité habituelle). Avec tes pesées et tes repas notés, le bilan du lundi te proposera un objectif plus juste."
+    : p.autoAdjust === false ? "Calculée avec ton poids et ce que tu manges. Les propositions du lundi sont coupées dans tes réglages."
+    : "Calculée avec ton poids et ce que tu manges. Le bilan du <b>lundi</b> te proposera un nouvel objectif si besoin : rien ne change sans ton accord.";
   return `<div class="hst-dep"><div class="hst-dt">Ta dépense de la semaine</div><div class="hst-dv">≈ ${nbFr(T.tdee)} kcal / jour</div><p class="hst-ds">${how} Les calories brûlées ne s'ajoutent pas à ce que tu peux manger.</p></div>`;
 }
 function statsScreenHTML() {

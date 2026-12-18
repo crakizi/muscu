@@ -8,7 +8,8 @@ import { ActionSheetIOS, ActivityIndicator, Alert, Platform, Pressable, ScrollVi
 import { Ring, RingText } from '@/components/ring';
 import { ScreenHeader } from '@/components/screen-header';
 import { call, showWebTab } from '@/data/bridge';
-import { addDays, dayLabel, type DayData, type Entry, r0, useDay } from '@/data/nutrition';
+import { addDays, dayLabel, type DayData, type Entry, r0, useDay, useReview } from '@/data/nutrition';
+import { WeekReview } from '@/screens/nutrition/bilan';
 import { usePillSpace } from '@/screens/seance/live-pill';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
 
@@ -20,6 +21,7 @@ export function Nutrition() {
   const [k, setK] = useState<string | null>(null);
   const { data, err } = useDay(k);
   const key = data?.k || k;
+  const review = useReview(!!data && data.k === data.today); // bilan du lundi (lot L4) : seulement sur la page d'aujourd'hui, comme le web
   const lift = usePillSpace(); // séance en cours réduite : le bouton « + Ajouter un aliment » passe au-dessus de sa pastille (06/12)
   const more = () => ActionSheetIOS.showActionSheetWithOptions(
     { options: ['Version complète (IA, micro-nutriments, copier hier…)', 'Annuler'], cancelButtonIndex: 1 },
@@ -35,6 +37,7 @@ export function Nutrition() {
           <NutSeg t={t} />
           <DayBar data={data} t={t} onGo={d => setK(addDays(data.k, d))} onToday={() => setK(data.today)} />
           <Hero data={data} t={t} />
+          {review && <WeekReview d={review} t={t} />}
           <Eaten data={data} t={t} />
         </ScrollView>
       )}

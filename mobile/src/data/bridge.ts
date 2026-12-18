@@ -486,6 +486,10 @@ export const INJECT = `(function(){
           type: { emoji: lab[0], label: lab[1], src: typeof daySrcLabel === 'function' ? daySrcLabel(ti.src) : ti.src }, meals: MEALS,
           entries: (d.entries || []).map(function(e){ var n = e.n || {}; return { id: e.id, meal: e.meal || '', name: e.name, brand: e.brand || '', g: e.g, kcal: n.kcal || 0, p: n.p || 0, c: n.c || 0, f: n.f || 0, t: e.t || 0 }; }) };
       },
+      // bilan du lundi (lot L4, 18/12) : mêmes données que la carte du web ; null avec une app web plus ancienne (pas de carte)
+      // réponse : 'ok' (Accepter), 'keep' (Garder), 'close' (✕) ; rien ne change sans 'ok'
+      review: function(){ return typeof weekReviewData === 'function' ? weekReviewData() : null; },
+      reviewAnswer: function(a){ return typeof weekReviewAnswer === 'function' ? weekReviewAnswer(a === 'ok' || a === 'keep' ? a : 'close') : false; },
       search: function(q){ return searchFoods(q).map(food); },
       off: function(q){ return offSearch(q).then(function(r){ return r.map(food); }); },
       barcode: function(code){ var mine = myFoods()['bc' + code]; if (mine) return food(mine); return offBarcode(code).then(function(f){ return f ? food(f) : null; }); },
