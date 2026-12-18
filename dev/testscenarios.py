@@ -176,7 +176,8 @@ async def main():
       pre = await ev("[dayTypeInfo(todayKey()), dayTargets(todayKey()).kcal]")
       await tab("workout"); await shot("09_seance_accueil.png")
       # onglet Séance pareil que l'iPhone (17/12) : « ⇄ Changer de séance » ouvre les autres séances ; tableau SÉRIE · PRÉCÉDENT · KG · RÉPS · ✓ et pavé
-      await (pg.click(".svline[data-act=pChg]") if not await pg.locator(".svcard button[data-act=startW][data-v=Bras]").count() else pg.wait_for_timeout(0)); await pg.click(".svcard button[data-act=startW][data-v=Bras]"); await pg.wait_for_timeout(400)
+      # Bras peut être la prochaine séance (grande carte) ou dans « Changer de séance », selon le jour (18/12)
+      await (pg.click(".svline[data-act=pChg]") if not await pg.locator("button[data-act=startW][data-v=Bras]").count() else pg.wait_for_timeout(0)); await pg.click("button[data-act=startW][data-v=Bras]"); await pg.wait_for_timeout(400)
       w = await ev("liveWorkout()"); check("séance Bras démarrée (6 exos)", w and len(w["ex"]) == 6)
       check("séance commencée, pas finie → déjà jour muscu", await ev("dayTypeInfo(todayKey())") == {"type": "muscu", "src": "fait"})
       k0 = await ev("svRows(0).findIndex(r => r.kind !== 'w')")
