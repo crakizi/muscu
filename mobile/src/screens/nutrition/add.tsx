@@ -5,18 +5,22 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, Vi
 import { call } from '@/data/bridge';
 import { srcWord } from '@/data/aliments';
 import { type Food, r0 } from '@/data/nutrition';
+import { Favorites } from '@/screens/nutrition/favorites';
 import { EtatPill, Quantity } from '@/screens/nutrition/quantity';
+import { QuickAdd } from '@/screens/nutrition/quick-add';
 import { font, radius, space, useTokens } from '@/theme';
 
 // Ajouter un aliment : chercher (récents quand le champ est vide) dans la base du pays
 // (tables officielles, lot L2 : pastille CRU / CUIT), scanner le code-barres, ou « Produits de marque (en ligne) » (Open Food Facts,
 // seulement quand on touche le bouton, jamais à chaque lettre). Puis quantité + repas.
-export function AddFood({ k, initial, meal = '' }: { k: string; initial?: Food | null; meal?: string }) {
+// Lot L5 : « ★ Favoris » et « ⚡ Ajout rapide » sous la recherche, seulement quand le champ est vide (ils disparaissent dès qu'on tape).
+export function AddFood({ k, initial, meal = '', mode: mode0 = '' }: { k: string; initial?: Food | null; meal?: string; mode?: '' | 'fav' | 'quick' }) {
   const t = useTokens('nutrition');
   const [q, setQ] = useState('');
   const [res, setRes] = useState<Food[]>([]);
   const [off, setOff] = useState<'idle' | 'busy' | 'done'>('idle');
   const [sel, setSel] = useState<Food | null>(initial || null);
+  const [mode, setMode] = useState<'' | 'fav' | 'quick'>(mode0);
   useEffect(() => {
     let live = true;
     const to = setTimeout(() => { call<Food[]>('search', q).then(r => { if (live) { setRes(r || []); setOff('idle'); } }).catch(() => {}); }, 120);
@@ -35,6 +39,10 @@ export function AddFood({ k, initial, meal = '' }: { k: string; initial?: Food |
         headerLeft: () => <Pressable onPress={() => router.back()} hitSlop={10}><Text style={{ color: t.accent, fontSize: font.md }}>Fermer</Text></Pressable> }} />
       {sel ? (
         <Quantity food={sel} k={k} t={t} meal={meal} onBack={() => setSel(null)} onDone={done} />
+      ) : mode === 'fav' ? (
+        <Favorites k={k} t={t} meal={meal} onBack={() => setMode('')} onDone={done} />
+      ) : mode === 'quick' ? (
+        <QuickAdd k={k} t={t} meal={meal} onBack={() => setMode('')} onDone={done} />
       ) : (
         <>
           <View style={s.top}>
@@ -49,7 +57,15 @@ export function AddFood({ k, initial, meal = '' }: { k: string; initial?: Food |
             keyExtractor={(f, i) => (f.id || f.name) + i}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ paddingHorizontal: space[4], paddingBottom: 40 }}
-            ListHeaderComponent={!q ? <Text style={[s.head, { color: t.muted }]}>Récents</Text> : undefined}
+            ListHeaderComponent={!q ? (
+              <View>
+                <View style={s.short}>
+                  <Pressable onPress={() => setMode('fav')} style={[s.shortBtn, { backgroundColor: t.card }]} accessibilityRole="button" accessibilityLabel="Favoris"><Text style={[s.shortTxt, { color: t.text }]}>★ Favoris</Text></Pressable>
+                  <Pressable onPress={() => setMode('quick')} style={[s.shortBtn, { backgroundColor: t.card }]} accessibilityRole="button" accessibilityLabel="Ajout rapide en kilocalories"><Text style={[s.shortTxt, { color: t.text }]}>⚡ Ajout rapide</Text></Pressable>
+                </View>
+                <Text style={[s.head, { color: t.muted }]}>Récents</Text>
+              </View>
+            ) : undefined}
             renderItem={({ item }) => (
               <Pressable onPress={() => setSel(item)} style={[s.row, { borderColor: t.line }]} accessibilityLabel={`${item.name}${item.etat ? `, ${item.etat}` : ''}, ${r0(item.per100?.kcal || 0)} kilocalories pour 100 grammes${item.warn ? `, ${item.warn.txt}` : ''}`}>
                 <View style={{ flex: 1 }}>
@@ -81,6 +97,9 @@ const s = StyleSheet.create({
   input: { flex: 1, borderRadius: radius.md, paddingHorizontal: space[3], paddingVertical: space[3], fontSize: font.md },
   scan: { borderRadius: radius.md, paddingHorizontal: space[4], justifyContent: 'center' },
   scanTxt: { fontSize: font.md, fontWeight: '700' },
+  short: { flexDirection: 'row', gap: space[2], marginTop: space[1], marginBottom: space[2] },
+  shortBtn: { flex: 1, borderRadius: radius.md, paddingVertical: space[3], alignItems: 'center' },
+  shortTxt: { fontSize: font.sm, fontWeight: '700' },
   head: { fontSize: font.xs, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: space[2], marginBottom: space[1] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], borderBottomWidth: StyleSheet.hairlineWidth },
   name: { fontSize: font.md, fontWeight: '500' },

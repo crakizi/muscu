@@ -43,6 +43,9 @@ export default function RootLayout() {
         <Stack.Screen name="remplacer" options={{ presentation: 'modal', headerShown: false }} />
         {/* Profil › Profil nutrition (lot L3, 18/12) : fenêtre iOS, comme « Ajouter » */}
         <Stack.Screen name="profil-nutrition" options={{ presentation: 'modal', headerShown: true, title: 'Profil nutrition' }} />
+        {/* Journal (lot L5, 18/12) : « Type du jour » et « Copier un jour » en feuilles à la hauteur de leur contenu (sans clavier) */}
+        <Stack.Screen name="type-jour" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
+        <Stack.Screen name="copier-jour" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
         <Stack.Screen name="masquer" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
       </Stack>
     </GestureHandlerRootView>

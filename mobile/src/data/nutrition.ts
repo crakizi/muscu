@@ -5,8 +5,9 @@ import { call, useWebVersion } from '@/data/bridge';
 import type { ReviewIn } from '@/data/review';
 
 export type Macros = { kcal: number; p: number; c: number; f: number };
-export type Entry = Macros & { id: string; meal: string; name: string; brand: string; g: number; t: number };
-export type DayData = { k: string; today: string; totals: Macros; targets: Macros; type: { emoji: string; label: string; src: string }; meals: string[]; entries: Entry[] };
+export type Entry = Macros & { id: string; meal: string; name: string; brand: string; g: number; t: number; quick?: boolean };
+export type DayData = { k: string; today: string; totals: Macros; targets: Macros; type: { emoji: string; label: string; src: string }; meals: string[]; entries: Entry[];
+  prev?: { n: number; kcal: number }; weight?: number | null; l5?: boolean }; // lot L5 : veille notée, poids du jour, app web qui connaît le type « Auto »
 export type Food = { id?: string; name: string; brand?: string; barcode?: string; src?: string; unit?: number | null; lastG?: number;
   per100: Partial<Macros> & Record<string, number>; portions: [string, number][];
   warn?: { txt: string; al: boolean } | null; // profil nutrition (lot L3) : « contient : lait » (al = allergie) ou « tu ne manges pas : porc »

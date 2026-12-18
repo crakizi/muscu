@@ -484,7 +484,9 @@ export const INJECT = `(function(){
         k = k || todayKey(); var d = day(k), t = dayTotals(k), T = Object.assign(targets(), dayTargets(k)), ti = dayTypeInfo(k), lab = DAY_TYPES[ti.type] || ['', ti.type];
         return { k: k, today: todayKey(), totals: { kcal: t.kcal, p: t.p, c: t.c, f: t.f }, targets: { kcal: T.kcal, p: T.p, c: T.c, f: T.f },
           type: { emoji: lab[0], label: lab[1], src: typeof daySrcLabel === 'function' ? daySrcLabel(ti.src) : ti.src }, meals: MEALS,
-          entries: (d.entries || []).map(function(e){ var n = e.n || {}; return { id: e.id, meal: e.meal || '', name: e.name, brand: e.brand || '', g: e.g, kcal: n.kcal || 0, p: n.p || 0, c: n.c || 0, f: n.f || 0, t: e.t || 0 }; }) };
+          // lot L5 : veille notée (« Même chose qu'hier »), poids du jour ; « l5 » = l'app web connaît le type « Auto » (choix du type du jour)
+          prev: { n: (day(addDays(k, -1)).entries || []).length, kcal: dayTotals(addDays(k, -1)).kcal }, weight: d.weight || null, l5: typeof dayTypeAuto === 'function',
+          entries: (d.entries || []).map(function(e){ var n = e.n || {}; return { id: e.id, meal: e.meal || '', name: e.name, brand: e.brand || '', g: e.g, kcal: n.kcal || 0, p: n.p || 0, c: n.c || 0, f: n.f || 0, t: e.t || 0, quick: e.src === 'rapide' || e.src === 'estim' }; }) };
       },
       // bilan du lundi (lot L4, 18/12) : mêmes données que la carte du web ; null avec une app web plus ancienne (pas de carte)
       // réponse : 'ok' (Accepter), 'keep' (Garder), 'close' (✕) ; rien ne change sans 'ok'
@@ -516,6 +518,47 @@ export const INJECT = `(function(){
         if (e.micro100) { e.micro = {}; Object.keys(e.micro100).forEach(function(m){ e.micro[m] = (+e.micro100[m] || 0) * g / 100; }); }
         saveDay(k, d); return true;
       },
+      // Journal complet en natif (lot L5, 18/12) : type de jour, copier un jour, favoris, ajout rapide, poids.
+      // Mêmes données et mêmes calculs que le web (nutri2.js, recipes.js, actions.js) ; null avec une app web plus ancienne.
+      dayTypes: function(k){ k = k || todayKey(); if (typeof dayTypeAuto !== 'function') return null;
+        var a = dayTypeAuto(k), C = typeof nutCfg === 'function' ? nutCfg() : { on: false, pct: 0 };
+        return { k: k, today: todayKey(), cur: day(k).dayType && DAY_TYPES[day(k).dayType] ? day(k).dayType : '', cycle: !!(C.on && C.pct), pct: C.pct || 0,
+          auto: { v: a.type, emoji: DAY_TYPES[a.type][0], label: DAY_TYPES[a.type][1], src: daySrcLabel(a.src) },
+          opts: Object.keys(DAY_TYPES).map(function(v){ return { v: v, emoji: DAY_TYPES[v][0], label: DAY_TYPES[v][1] }; }) };
+      },
+      dtSet: function(k, v){ var d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || []; if (v && DAY_TYPES[v]) d.dayType = v; else delete d.dayType; saveDay(k, d); return true; },
+      copyInfo: function(from, to){ var es = day(from).entries || [];
+        return { from: from, to: to, today: todayKey(), entries: es.map(function(e, i){ var n = e.n || {}; return { i: i, name: e.name, brand: e.brand || '', g: e.g, meal: e.meal || '', kcal: n.kcal || 0, quick: e.src === 'rapide' || e.src === 'estim' }; }) };
+      },
+      // copie (nouveaux id, heure de maintenant, comme « Copier hier » du web) puis retire du frigo ce qui y est (entriesConsume)
+      copyGo: function(from, to, idx){ var all = day(from).entries || [], es = all.filter(function(e, i){ return (idx || []).indexOf(i) >= 0; }); if (!es.length) return { n: 0, fridge: 0 };
+        var d = clone(day(to)); d.entries = d.entries || []; d.acts = d.acts || [];
+        es.forEach(function(e){ d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })); }); saveDay(to, d);
+        var out = typeof entriesConsume === 'function' ? entriesConsume(es) : 0; return { n: es.length, fridge: out };
+      },
+      favs: function(){ return ((Store.get('favs', { items: [] }) || {}).items || []).map(function(f){ var es = f.entries || [];
+        return { id: f.id, name: f.name, n: es.length, kcal: es.reduce(function(t, e){ return t + (scaleNutr(e.per100 || {}, e.g).kcal || 0); }, 0), names: es.map(function(e){ return e.name; }).slice(0, 4) }; }); },
+      favAdd: function(k, id, meal){ var f = ((Store.get('favs', { items: [] }) || {}).items || []).find(function(x){ return x.id === id; }); if (!f) return null;
+        var d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || [];
+        f.entries.forEach(function(e){ d.entries.push(makeEntry(e, e.g, meal || '')); }); saveDay(k, d);
+        var out = 0; f.entries.forEach(function(e){ if (typeof fridgeConsume === 'function' && fridgeConsume(e.name, e.g)) out++; }); return { n: f.entries.length, fridge: out };
+      },
+      favDel: function(id){ var doc = clone(Store.get('favs', { items: [] })) || {}; doc.items = (doc.items || []).filter(function(x){ return x.id !== id; }); Store.set('favs', doc); return true; },
+      // enregistrer en favori : toute la journée (meal null) ou un repas ; mêmes champs que favSave du web
+      favSave: function(k, name, meal){ var es = (day(k).entries || []).filter(function(e){ return meal == null || (e.meal || '') === meal; }); if (!es.length) return false;
+        var doc = clone(Store.get('favs', { items: [] })) || {}; doc.items = doc.items || [];
+        doc.items.unshift({ id: uid(), name: String(name || '').trim() || 'Favori', entries: es.map(function(e){ return { name: e.name, brand: e.brand, g: e.g, per100: e.per100, micro100: e.micro100, unit: e.unit }; }) });
+        Store.set('favs', doc); return true;
+      },
+      // ajout rapide : kcal, ou seulement les macros (kcal = P×4 + G×4 + L×9), comme qaSave du web
+      quick: function(k, name, kcal, p, c, f, meal){ p = +p || 0; c = +c || 0; f = +f || 0; kcal = +kcal || 0; if (!kcal) kcal = p * 4 + c * 4 + f * 9; if (!(kcal > 0) || typeof quickEntry !== 'function') return null;
+        var nm = String(name || '').trim() || 'Ajout rapide', d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || [];
+        d.entries.push(quickEntry(nm, Math.round(kcal), p, c, f, meal || '')); saveDay(k, d); return { name: nm, kcal: Math.round(kcal) };
+      },
+      // poids du jour (pesée brute) et poids tendance lissé (weightTrendAt, nutri2.js) ; w vide = effacer la pesée du jour
+      weight: function(k){ k = k || todayKey(); var W = typeof weightTrendAt === 'function' ? weightTrendAt(k) : { trend: null, raw: null, rawK: null }; return { k: k, today: todayKey(), w: day(k).weight || null, trend: W.trend, raw: W.raw, rawK: W.rawK }; },
+      setWeight: function(k, w){ w = +w || 0; if (w && (w < 30 || w > 300)) return false; if (k > todayKey()) return false;
+        var d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || []; d.weight = w > 0 ? Math.round(w * 10) / 10 : null; saveDay(k, d); return true; },
       // ouvrir un onglet de l'app complète (fonctions pas encore refaites en natif)
       tab: function(v, k){ if (k) S.day = k; S.tab = v; S.sheet = null; render(); return true; },
       // pastille « séance en cours » de l'app iPhone (06/12) : place en bas de la page pour ne pas cacher la fin
