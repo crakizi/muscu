@@ -1,0 +1,1714 @@
+{
+ "fabrique": "2026-12-18",
+ "note": "Les 86 aliments de FOODS_BASE (dev/src/data.js) et leur fiche Ciqual. Sert au lot L2 ; le journal garde toujours ses valeurs (rien n'est recalculé).",
+ "total": 86,
+ "avec_fiche": 83,
+ "sans_fiche": 3,
+ "aliments": [
+  {
+   "ancien": "b0",
+   "nom": "Blanc de poulet (cuit)",
+   "avant": {
+    "kcal": 165.0,
+    "p": 31.0,
+    "c": 0.0,
+    "f": 3.6
+   },
+   "nouveau": "ciq:36018",
+   "nom_nouveau": "Poulet, filet sans peau grillé/poêlé",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 141,
+    "p": 30.1,
+    "c": 0,
+    "f": 2
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b1",
+   "nom": "Blanc de poulet (cru)",
+   "avant": {
+    "kcal": 110.0,
+    "p": 23.0,
+    "c": 0.0,
+    "f": 1.5
+   },
+   "nouveau": "ciq:36017",
+   "nom_nouveau": "Poulet, filet sans peau cru",
+   "etat": "cru",
+   "apres": {
+    "kcal": 110,
+    "p": 23.4,
+    "c": 0,
+    "f": 1.5
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b2",
+   "nom": "Cuisse de poulet (cuite)",
+   "avant": {
+    "kcal": 210.0,
+    "p": 26.0,
+    "c": 0.0,
+    "f": 11.0
+   },
+   "nouveau": "ciq:36004",
+   "nom_nouveau": "Poulet, cuisse, viande et peau rôtie/cuite au four",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 205,
+    "p": 25.9,
+    "c": 0,
+    "f": 11.3
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b3",
+   "nom": "Blanc de dinde (cuit)",
+   "avant": {
+    "kcal": 135.0,
+    "p": 29.0,
+    "c": 0.0,
+    "f": 1.5
+   },
+   "nouveau": "ciq:36306",
+   "nom_nouveau": "Dinde, escalope grillée/poêlée",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 124,
+    "p": 28.5,
+    "c": 0,
+    "f": 1.09
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b4",
+   "nom": "Bœuf haché 5% (cru)",
+   "avant": {
+    "kcal": 121.0,
+    "p": 21.0,
+    "c": 0.0,
+    "f": 5.0
+   },
+   "nouveau": "ciq:6250",
+   "nom_nouveau": "Boeuf, steak haché 5% MG cru",
+   "etat": "cru",
+   "apres": {
+    "kcal": 130,
+    "p": 21.9,
+    "c": 0.3,
+    "f": 4.59
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b5",
+   "nom": "Bœuf haché 15% (cru)",
+   "avant": {
+    "kcal": 215.0,
+    "p": 18.5,
+    "c": 0.0,
+    "f": 15.0
+   },
+   "nouveau": "ciq:6254",
+   "nom_nouveau": "Boeuf, steak haché 15% MG cru",
+   "etat": "cru",
+   "apres": {
+    "kcal": 215,
+    "p": 20.2,
+    "c": 0.47,
+    "f": 14.8
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b6",
+   "nom": "Steak de bœuf (cuit)",
+   "avant": {
+    "kcal": 200.0,
+    "p": 30.0,
+    "c": 0.0,
+    "f": 8.0
+   },
+   "nouveau": "ciq:6200",
+   "nom_nouveau": "Boeuf, steak ou bifteck grillé/poêlé",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 128,
+    "p": 27.6,
+    "c": 0,
+    "f": 1.95
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b7",
+   "nom": "Filet de porc (cuit)",
+   "avant": {
+    "kcal": 165.0,
+    "p": 29.0,
+    "c": 0.0,
+    "f": 5.0
+   },
+   "nouveau": "ciq:28203",
+   "nom_nouveau": "Porc, filet mignon cuit",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 168,
+    "p": 26.1,
+    "c": 0,
+    "f": 7.1
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b8",
+   "nom": "Jambon blanc",
+   "avant": {
+    "kcal": 110.0,
+    "p": 20.0,
+    "c": 1.0,
+    "f": 3.0
+   },
+   "nouveau": "ciq:28900",
+   "nom_nouveau": "Jambon cuit, supérieur",
+   "etat": "",
+   "apres": {
+    "kcal": 113,
+    "p": 21,
+    "c": 0.76,
+    "f": 2.83
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b9",
+   "nom": "Jamón serrano",
+   "avant": {
+    "kcal": 240.0,
+    "p": 30.0,
+    "c": 0.0,
+    "f": 13.0
+   },
+   "nouveau": "ciq:28845",
+   "nom_nouveau": "Jambon sec Serrano",
+   "etat": "",
+   "apres": {
+    "kcal": 235,
+    "p": 30.4,
+    "c": 0.76,
+    "f": 12.3
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b10",
+   "nom": "Chorizo",
+   "avant": {
+    "kcal": 450.0,
+    "p": 24.0,
+    "c": 2.0,
+    "f": 38.0
+   },
+   "nouveau": "ciq:30315",
+   "nom_nouveau": "Chorizo",
+   "etat": "",
+   "apres": {
+    "kcal": 425,
+    "p": 23.5,
+    "c": 1.24,
+    "f": 36.1
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b11",
+   "nom": "Thon au naturel (boîte)",
+   "avant": {
+    "kcal": 110.0,
+    "p": 25.0,
+    "c": 0.0,
+    "f": 1.0
+   },
+   "nouveau": "ciq:26039",
+   "nom_nouveau": "Thon, au naturel, appertisé, égoutté",
+   "etat": "",
+   "apres": {
+    "kcal": 143,
+    "p": 26.8,
+    "c": 0,
+    "f": 3.94
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b12",
+   "nom": "Thon à l'huile égoutté",
+   "avant": {
+    "kcal": 190.0,
+    "p": 26.0,
+    "c": 0.0,
+    "f": 9.0
+   },
+   "nouveau": "ciq:26180",
+   "nom_nouveau": "Thon à l'huile de tournesol, entier, appertisé, égoutté",
+   "etat": "",
+   "apres": {
+    "kcal": 206,
+    "p": 23.3,
+    "c": 0.76,
+    "f": 12.2
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b13",
+   "nom": "Saumon (cru)",
+   "avant": {
+    "kcal": 200.0,
+    "p": 20.0,
+    "c": 0.0,
+    "f": 13.0
+   },
+   "nouveau": "ciq:26036",
+   "nom_nouveau": "Saumon, élevage, cru",
+   "etat": "cru",
+   "apres": {
+    "kcal": 193,
+    "p": 20.5,
+    "c": 0,
+    "f": 12.4
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b14",
+   "nom": "Sardines à l'huile égouttées",
+   "avant": {
+    "kcal": 210.0,
+    "p": 24.0,
+    "c": 0.0,
+    "f": 12.0
+   },
+   "nouveau": "ciq:26034",
+   "nom_nouveau": "Sardine, à l'huile, appertisée, égouttée",
+   "etat": "",
+   "apres": {
+    "kcal": 217,
+    "p": 23.3,
+    "c": 0.31,
+    "f": 13.7
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b15",
+   "nom": "Œuf entier",
+   "avant": {
+    "kcal": 145.0,
+    "p": 12.5,
+    "c": 0.7,
+    "f": 10.0
+   },
+   "nouveau": "ciq:22000",
+   "nom_nouveau": "Oeuf cru",
+   "etat": "cru",
+   "apres": {
+    "kcal": 140,
+    "p": 12.8,
+    "c": 0.06,
+    "f": 9.83
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b16",
+   "nom": "Blanc d'œuf",
+   "avant": {
+    "kcal": 50.0,
+    "p": 11.0,
+    "c": 0.7,
+    "f": 0.2
+   },
+   "nouveau": "ciq:22001",
+   "nom_nouveau": "Oeuf, blanc (blanc d'oeuf), cru",
+   "etat": "cru",
+   "apres": {
+    "kcal": 48.1,
+    "p": 10.9,
+    "c": 0.73,
+    "f": 0.17
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b17",
+   "nom": "Riz blanc (cru)",
+   "avant": {
+    "kcal": 355.0,
+    "p": 7.0,
+    "c": 79.0,
+    "f": 0.6
+   },
+   "nouveau": "ciq:9100",
+   "nom_nouveau": "Riz blanc, cru",
+   "etat": "cru",
+   "apres": {
+    "kcal": 350,
+    "p": 7.38,
+    "c": 77.5,
+    "f": 0.79
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b18",
+   "nom": "Riz blanc (cuit)",
+   "avant": {
+    "kcal": 130.0,
+    "p": 2.7,
+    "c": 28.0,
+    "f": 0.3
+   },
+   "nouveau": "ciq:9104",
+   "nom_nouveau": "Riz blanc, cuit, sans sel ajouté",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 155,
+    "p": 3.31,
+    "c": 33.2,
+    "f": 0.7
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b19",
+   "nom": "Riz basmati (cuit)",
+   "avant": {
+    "kcal": 120.0,
+    "p": 3.0,
+    "c": 26.0,
+    "f": 0.4
+   },
+   "nouveau": "ciq:9125",
+   "nom_nouveau": "Riz basmati, cuit, sans sel ajouté",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 148,
+    "p": 3.19,
+    "c": 32.9,
+    "f": 0.4
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b20",
+   "nom": "Pâtes (crues)",
+   "avant": {
+    "kcal": 355.0,
+    "p": 12.5,
+    "c": 71.0,
+    "f": 1.5
+   },
+   "nouveau": "ciq:9810",
+   "nom_nouveau": "Pâtes sèches, standard, crues",
+   "etat": "cru",
+   "apres": {
+    "kcal": 364,
+    "p": 13.1,
+    "c": 72.7,
+    "f": 1.6
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b21",
+   "nom": "Pâtes (cuites)",
+   "avant": {
+    "kcal": 155.0,
+    "p": 5.5,
+    "c": 30.0,
+    "f": 0.9
+   },
+   "nouveau": "ciq:9811",
+   "nom_nouveau": "Pâtes sèches, standard, cuites, sans sel ajouté",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 167,
+    "p": 6.69,
+    "c": 31.4,
+    "f": 1.1
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b22",
+   "nom": "Pomme de terre (cuite)",
+   "avant": {
+    "kcal": 85.0,
+    "p": 2.0,
+    "c": 18.0,
+    "f": 0.1
+   },
+   "nouveau": "ciq:4003",
+   "nom_nouveau": "Pomme de terre, bouillie/cuite à l'eau",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 81,
+    "p": 1.8,
+    "c": 16.8,
+    "f": 0.34
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b23",
+   "nom": "Patate douce (cuite)",
+   "avant": {
+    "kcal": 90.0,
+    "p": 2.0,
+    "c": 20.0,
+    "f": 0.1
+   },
+   "nouveau": "ciq:4102",
+   "nom_nouveau": "Patate douce, cuite",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 79.1,
+    "p": 1.69,
+    "c": 16.3,
+    "f": 0.15
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b24",
+   "nom": "Frites",
+   "avant": {
+    "kcal": 310.0,
+    "p": 3.5,
+    "c": 40.0,
+    "f": 15.0
+   },
+   "nouveau": "ciq:4032",
+   "nom_nouveau": "Frites de pommes de terre, surgelées, cuites en friteuse",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 258,
+    "p": 3.28,
+    "c": 32.7,
+    "f": 11.9
+   },
+   "note": "proche : frites cuites en friteuse"
+  },
+  {
+   "ancien": "b25",
+   "nom": "Flocons d'avoine",
+   "avant": {
+    "kcal": 375.0,
+    "p": 13.0,
+    "c": 60.0,
+    "f": 7.0
+   },
+   "nouveau": "ciq:32140",
+   "nom_nouveau": "Flocons d'avoine",
+   "etat": "",
+   "apres": {
+    "kcal": 369,
+    "p": 11.4,
+    "c": 57.7,
+    "f": 7.82
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b26",
+   "nom": "Baguette / pain blanc",
+   "avant": {
+    "kcal": 270.0,
+    "p": 9.0,
+    "c": 55.0,
+    "f": 1.5
+   },
+   "nouveau": "ciq:7001",
+   "nom_nouveau": "Pain blanc (par ex. : baguette, boule…)",
+   "etat": "",
+   "apres": {
+    "kcal": 287,
+    "p": 9.06,
+    "c": 58.3,
+    "f": 1.4
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b27",
+   "nom": "Pain complet",
+   "avant": {
+    "kcal": 245.0,
+    "p": 10.0,
+    "c": 42.0,
+    "f": 3.5
+   },
+   "nouveau": "ciq:7110",
+   "nom_nouveau": "Pain complet ou intégral (à la farine T150)",
+   "etat": "",
+   "apres": {
+    "kcal": 234,
+    "p": 9.5,
+    "c": 41.2,
+    "f": 1.7
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b28",
+   "nom": "Pain de mie",
+   "avant": {
+    "kcal": 265.0,
+    "p": 8.0,
+    "c": 48.0,
+    "f": 4.0
+   },
+   "nouveau": "ciq:7200",
+   "nom_nouveau": "Pain de mie blanc, préemballé",
+   "etat": "",
+   "apres": {
+    "kcal": 279,
+    "p": 7.74,
+    "c": 50.4,
+    "f": 4.37
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b29",
+   "nom": "Tortilla de blé (wrap)",
+   "avant": {
+    "kcal": 310.0,
+    "p": 8.0,
+    "c": 52.0,
+    "f": 7.5
+   },
+   "nouveau": "ciq:7815",
+   "nom_nouveau": "Tortilla souple (à garnir), à base de blé",
+   "etat": "",
+   "apres": {
+    "kcal": 320,
+    "p": 8.79,
+    "c": 53,
+    "f": 7.48
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b30",
+   "nom": "Lentilles (cuites)",
+   "avant": {
+    "kcal": 115.0,
+    "p": 9.0,
+    "c": 17.0,
+    "f": 0.4
+   },
+   "nouveau": "ciq:20360",
+   "nom_nouveau": "Lentille, bouillie/cuite à l'eau (aliment moyen)",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 125,
+    "p": 10.1,
+    "c": 16.2,
+    "f": 0.57
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b31",
+   "nom": "Pois chiches (cuits)",
+   "avant": {
+    "kcal": 140.0,
+    "p": 7.5,
+    "c": 19.0,
+    "f": 2.5
+   },
+   "nouveau": "ciq:20507",
+   "nom_nouveau": "Pois chiche, bouilli/cuit à l'eau",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 148,
+    "p": 8.31,
+    "c": 17.7,
+    "f": 3
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b32",
+   "nom": "Haricots rouges (cuits)",
+   "avant": {
+    "kcal": 125.0,
+    "p": 8.5,
+    "c": 17.0,
+    "f": 0.5
+   },
+   "nouveau": "ciq:20503",
+   "nom_nouveau": "Haricot rouge, bouilli/cuit à l'eau",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 116,
+    "p": 9.63,
+    "c": 12.3,
+    "f": 0.6
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b33",
+   "nom": "Quinoa (cuit)",
+   "avant": {
+    "kcal": 120.0,
+    "p": 4.4,
+    "c": 21.0,
+    "f": 1.9
+   },
+   "nouveau": "ciq:9341",
+   "nom_nouveau": "Quinoa, bouilli/cuit à l'eau, sans sel ajouté",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 149,
+    "p": 5,
+    "c": 27.9,
+    "f": 1.1
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b34",
+   "nom": "Lait demi-écrémé",
+   "avant": {
+    "kcal": 46.0,
+    "p": 3.3,
+    "c": 4.8,
+    "f": 1.6
+   },
+   "nouveau": "ciq:19033",
+   "nom_nouveau": "Lait demi-écrémé (aliment moyen)",
+   "etat": "",
+   "apres": {
+    "kcal": 47.5,
+    "p": 3.38,
+    "c": 4.97,
+    "f": 1.55
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b35",
+   "nom": "Lait entier",
+   "avant": {
+    "kcal": 64.0,
+    "p": 3.2,
+    "c": 4.7,
+    "f": 3.6
+   },
+   "nouveau": "ciq:19016",
+   "nom_nouveau": "Lait entier (aliment moyen)",
+   "etat": "",
+   "apres": {
+    "kcal": 63.9,
+    "p": 3.35,
+    "c": 4.78,
+    "f": 3.49
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b36",
+   "nom": "Yaourt nature",
+   "avant": {
+    "kcal": 60.0,
+    "p": 4.0,
+    "c": 5.0,
+    "f": 3.0
+   },
+   "nouveau": "ciq:19593",
+   "nom_nouveau": "Yaourt ou lait fermenté, nature",
+   "etat": "",
+   "apres": {
+    "kcal": 50.1,
+    "p": 3.75,
+    "c": 4.26,
+    "f": 1.68
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b37",
+   "nom": "Skyr / yaourt protéiné",
+   "avant": {
+    "kcal": 60.0,
+    "p": 10.5,
+    "c": 4.0,
+    "f": 0.2
+   },
+   "nouveau": "ciq:19724",
+   "nom_nouveau": "Spécialité laitière riche en protéines, nature",
+   "etat": "",
+   "apres": {
+    "kcal": 74.5,
+    "p": 9.1,
+    "c": 3.45,
+    "f": 2.7
+   },
+   "note": "proche : « spécialité laitière riche en protéines », pas de skyr dans Ciqual"
+  },
+  {
+   "ancien": "b38",
+   "nom": "Fromage blanc 0%",
+   "avant": {
+    "kcal": 47.0,
+    "p": 7.5,
+    "c": 4.0,
+    "f": 0.1
+   },
+   "nouveau": "ciq:19644",
+   "nom_nouveau": "Fromage blanc, nature, 0% MG",
+   "etat": "",
+   "apres": {
+    "kcal": 48.4,
+    "p": 7.19,
+    "c": 4.22,
+    "f": 0
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b39",
+   "nom": "Mozzarella",
+   "avant": {
+    "kcal": 250.0,
+    "p": 18.0,
+    "c": 2.0,
+    "f": 19.0
+   },
+   "nouveau": "ciq:19590",
+   "nom_nouveau": "Mozzarella au lait de vache",
+   "etat": "",
+   "apres": {
+    "kcal": 227,
+    "p": 16.1,
+    "c": 0.7,
+    "f": 17.7
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b40",
+   "nom": "Emmental",
+   "avant": {
+    "kcal": 380.0,
+    "p": 28.0,
+    "c": 0.0,
+    "f": 29.0
+   },
+   "nouveau": "ciq:12115",
+   "nom_nouveau": "Emmental ou emmenthal",
+   "etat": "",
+   "apres": {
+    "kcal": 373,
+    "p": 27.3,
+    "c": 0,
+    "f": 28.8
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b41",
+   "nom": "Queso fresco (Burgos)",
+   "avant": {
+    "kcal": 190.0,
+    "p": 12.0,
+    "c": 3.0,
+    "f": 14.0
+   },
+   "nouveau": null,
+   "nom_nouveau": null,
+   "etat": null,
+   "apres": null,
+   "note": "aucun : pas de queso fresco de Burgos dans Ciqual"
+  },
+  {
+   "ancien": "b42",
+   "nom": "Whey protéine",
+   "avant": {
+    "kcal": 380.0,
+    "p": 78.0,
+    "c": 7.0,
+    "f": 5.0
+   },
+   "nouveau": null,
+   "nom_nouveau": null,
+   "etat": null,
+   "apres": null,
+   "note": "aucun : pas de whey dans Ciqual"
+  },
+  {
+   "ancien": "b43",
+   "nom": "Créatine",
+   "avant": {
+    "kcal": 0.0,
+    "p": 0.0,
+    "c": 0.0,
+    "f": 0.0
+   },
+   "nouveau": null,
+   "nom_nouveau": null,
+   "etat": null,
+   "apres": null,
+   "note": "aucun : pas de créatine dans Ciqual"
+  },
+  {
+   "ancien": "b44",
+   "nom": "Beurre",
+   "avant": {
+    "kcal": 745.0,
+    "p": 0.7,
+    "c": 0.6,
+    "f": 82.0
+   },
+   "nouveau": "ciq:16400",
+   "nom_nouveau": "Beurre à 80% MG minimum, doux",
+   "etat": "",
+   "apres": {
+    "kcal": 753,
+    "p": 0.63,
+    "c": 0.71,
+    "f": 83
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b45",
+   "nom": "Huile d'olive",
+   "avant": {
+    "kcal": 900.0,
+    "p": 0.0,
+    "c": 0.0,
+    "f": 100.0
+   },
+   "nouveau": "ciq:17270",
+   "nom_nouveau": "Huile d'olive vierge extra",
+   "etat": "",
+   "apres": {
+    "kcal": 899,
+    "p": 0.25,
+    "c": 0,
+    "f": 99.9
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b46",
+   "nom": "Beurre de cacahuète",
+   "avant": {
+    "kcal": 600.0,
+    "p": 25.0,
+    "c": 14.0,
+    "f": 50.0
+   },
+   "nouveau": "ciq:15202",
+   "nom_nouveau": "Beurre de cacahuète ou pâte d'arachide",
+   "etat": "",
+   "apres": {
+    "kcal": 643,
+    "p": 25.4,
+    "c": 17.3,
+    "f": 51.4
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b47",
+   "nom": "Amandes",
+   "avant": {
+    "kcal": 600.0,
+    "p": 21.0,
+    "c": 9.0,
+    "f": 52.0
+   },
+   "nouveau": "ciq:15000",
+   "nom_nouveau": "Amande, avec peau, sans sel ajouté",
+   "etat": "",
+   "apres": {
+    "kcal": 615,
+    "p": 22.6,
+    "c": 9.51,
+    "f": 51.3
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b48",
+   "nom": "Noix",
+   "avant": {
+    "kcal": 690.0,
+    "p": 15.0,
+    "c": 7.0,
+    "f": 65.0
+   },
+   "nouveau": "ciq:15005",
+   "nom_nouveau": "Noix, cerneau, séchée",
+   "etat": "",
+   "apres": {
+    "kcal": 709,
+    "p": 15.7,
+    "c": 6.88,
+    "f": 67.3
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b49",
+   "nom": "Banane",
+   "avant": {
+    "kcal": 90.0,
+    "p": 1.1,
+    "c": 21.0,
+    "f": 0.3
+   },
+   "nouveau": "ciq:13005",
+   "nom_nouveau": "Banane, chair sans peau, crue",
+   "etat": "cru",
+   "apres": {
+    "kcal": 87.6,
+    "p": 1.06,
+    "c": 19.7,
+    "f": 0
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b50",
+   "nom": "Pomme",
+   "avant": {
+    "kcal": 52.0,
+    "p": 0.3,
+    "c": 12.0,
+    "f": 0.2
+   },
+   "nouveau": "ciq:13039",
+   "nom_nouveau": "Pomme, chair et peau, crue",
+   "etat": "cru",
+   "apres": {
+    "kcal": 54,
+    "p": 0.25,
+    "c": 11.6,
+    "f": 0.25
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b51",
+   "nom": "Orange",
+   "avant": {
+    "kcal": 47.0,
+    "p": 0.9,
+    "c": 10.0,
+    "f": 0.1
+   },
+   "nouveau": "ciq:13034",
+   "nom_nouveau": "Orange, chair sans peau, sans pépins, crue",
+   "etat": "cru",
+   "apres": {
+    "kcal": 42,
+    "p": 0.75,
+    "c": 8.03,
+    "f": 0
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b52",
+   "nom": "Fraises",
+   "avant": {
+    "kcal": 33.0,
+    "p": 0.7,
+    "c": 6.0,
+    "f": 0.3
+   },
+   "nouveau": "ciq:13014",
+   "nom_nouveau": "Fraise, crue",
+   "etat": "cru",
+   "apres": {
+    "kcal": 35.1,
+    "p": 0.63,
+    "c": 6.03,
+    "f": 0
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b53",
+   "nom": "Kiwi",
+   "avant": {
+    "kcal": 61.0,
+    "p": 1.1,
+    "c": 12.0,
+    "f": 0.5
+   },
+   "nouveau": "ciq:13021",
+   "nom_nouveau": "Kiwi, chair sans peau, avec pépins, cru",
+   "etat": "cru",
+   "apres": {
+    "kcal": 60.9,
+    "p": 0.88,
+    "c": 11,
+    "f": 0.6
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b54",
+   "nom": "Myrtilles",
+   "avant": {
+    "kcal": 57.0,
+    "p": 0.7,
+    "c": 12.0,
+    "f": 0.3
+   },
+   "nouveau": "ciq:13028",
+   "nom_nouveau": "Myrtille, crue",
+   "etat": "cru",
+   "apres": {
+    "kcal": 57.7,
+    "p": 0.87,
+    "c": 10.6,
+    "f": 0.33
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b55",
+   "nom": "Avocat",
+   "avant": {
+    "kcal": 160.0,
+    "p": 2.0,
+    "c": 2.0,
+    "f": 15.0
+   },
+   "nouveau": "ciq:13004",
+   "nom_nouveau": "Avocat, chair sans peau, sans noyau, cru",
+   "etat": "cru",
+   "apres": {
+    "kcal": 203,
+    "p": 1.56,
+    "c": 0,
+    "f": 20.6
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b56",
+   "nom": "Brocoli (cuit)",
+   "avant": {
+    "kcal": 35.0,
+    "p": 2.4,
+    "c": 4.0,
+    "f": 0.4
+   },
+   "nouveau": "ciq:20351",
+   "nom_nouveau": "Brocoli, cuit (aliment moyen)",
+   "etat": "cuit",
+   "apres": {
+    "kcal": 30,
+    "p": 3.17,
+    "c": 1.79,
+    "f": 0.6
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b57",
+   "nom": "Épinards",
+   "avant": {
+    "kcal": 23.0,
+    "p": 2.9,
+    "c": 1.4,
+    "f": 0.4
+   },
+   "nouveau": "ciq:20059",
+   "nom_nouveau": "Épinard, cru",
+   "etat": "cru",
+   "apres": {
+    "kcal": 33.3,
+    "p": 2.68,
+    "c": 3.06,
+    "f": 0.39
+   },
+   "note": "état à préciser : ancien aliment sans « cru » ni « cuit », valeurs proches du cru"
+  },
+  {
+   "ancien": "b58",
+   "nom": "Haricots verts",
+   "avant": {
+    "kcal": 31.0,
+    "p": 1.8,
+    "c": 4.5,
+    "f": 0.2
+   },
+   "nouveau": "ciq:20061",
+   "nom_nouveau": "Haricot vert, cru",
+   "etat": "cru",
+   "apres": {
+    "kcal": 31.9,
+    "p": 1.83,
+    "c": 4.14,
+    "f": 0.22
+   },
+   "note": "état à préciser : ancien aliment sans « cru » ni « cuit », valeurs proches du cru"
+  },
+  {
+   "ancien": "b59",
+   "nom": "Tomate",
+   "avant": {
+    "kcal": 18.0,
+    "p": 0.9,
+    "c": 2.9,
+    "f": 0.2
+   },
+   "nouveau": "ciq:20385",
+   "nom_nouveau": "Tomate sans précision, crue (aliment moyen)",
+   "etat": "cru",
+   "apres": {
+    "kcal": 19.2,
+    "p": 0.6,
+    "c": 3.69,
+    "f": 0
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b60",
+   "nom": "Concombre",
+   "avant": {
+    "kcal": 15.0,
+    "p": 0.7,
+    "c": 2.6,
+    "f": 0.1
+   },
+   "nouveau": "ciq:20019",
+   "nom_nouveau": "Concombre, chair et peau, cru",
+   "etat": "cru",
+   "apres": {
+    "kcal": 16.8,
+    "p": 0.65,
+    "c": 2.87,
+    "f": 0.11
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b61",
+   "nom": "Carotte",
+   "avant": {
+    "kcal": 41.0,
+    "p": 0.9,
+    "c": 7.6,
+    "f": 0.2
+   },
+   "nouveau": "ciq:20009",
+   "nom_nouveau": "Carotte, crue",
+   "etat": "cru",
+   "apres": {
+    "kcal": 30.2,
+    "p": 0.78,
+    "c": 5.16,
+    "f": 0
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b62",
+   "nom": "Courgette",
+   "avant": {
+    "kcal": 17.0,
+    "p": 1.2,
+    "c": 2.2,
+    "f": 0.3
+   },
+   "nouveau": "ciq:20020",
+   "nom_nouveau": "Courgette, chair et peau, crue",
+   "etat": "cru",
+   "apres": {
+    "kcal": 16.7,
+    "p": 1.21,
+    "c": 1.75,
+    "f": 0.32
+   },
+   "note": "état à préciser : ancien aliment sans « cru » ni « cuit », valeurs proches du cru"
+  },
+  {
+   "ancien": "b63",
+   "nom": "Poivron",
+   "avant": {
+    "kcal": 26.0,
+    "p": 1.0,
+    "c": 4.5,
+    "f": 0.3
+   },
+   "nouveau": "ciq:20041",
+   "nom_nouveau": "Poivron, vert, jaune ou rouge, cru",
+   "etat": "cru",
+   "apres": {
+    "kcal": 22.6,
+    "p": 0.8,
+    "c": 3.5,
+    "f": 0.27
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b64",
+   "nom": "Oignon",
+   "avant": {
+    "kcal": 40.0,
+    "p": 1.1,
+    "c": 7.6,
+    "f": 0.1
+   },
+   "nouveau": "ciq:20034",
+   "nom_nouveau": "Oignon, cru",
+   "etat": "cru",
+   "apres": {
+    "kcal": 39,
+    "p": 1.1,
+    "c": 6.25,
+    "f": 0.62
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b65",
+   "nom": "Salade verte",
+   "avant": {
+    "kcal": 15.0,
+    "p": 1.3,
+    "c": 1.5,
+    "f": 0.2
+   },
+   "nouveau": "ciq:25604",
+   "nom_nouveau": "Salade verte, crue, sans assaisonnement",
+   "etat": "cru",
+   "apres": {
+    "kcal": 13.5,
+    "p": 1.01,
+    "c": 1.5,
+    "f": 0.1
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b66",
+   "nom": "Champignons",
+   "avant": {
+    "kcal": 22.0,
+    "p": 3.1,
+    "c": 0.5,
+    "f": 0.3
+   },
+   "nouveau": "ciq:20056",
+   "nom_nouveau": "Champignon de Paris ou champignon de couche, cru",
+   "etat": "cru",
+   "apres": {
+    "kcal": 21,
+    "p": 2.11,
+    "c": 1.83,
+    "f": 0.36
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b67",
+   "nom": "Ratatouille",
+   "avant": {
+    "kcal": 60.0,
+    "p": 1.3,
+    "c": 6.0,
+    "f": 3.0
+   },
+   "nouveau": "ciq:25018",
+   "nom_nouveau": "Ratatouille cuisinée, préemballée",
+   "etat": "",
+   "apres": {
+    "kcal": 57.1,
+    "p": 1.22,
+    "c": 4.97,
+    "f": 3.15
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b68",
+   "nom": "Gazpacho",
+   "avant": {
+    "kcal": 45.0,
+    "p": 0.9,
+    "c": 4.5,
+    "f": 2.5
+   },
+   "nouveau": "ciq:25967",
+   "nom_nouveau": "Soupe froide type gaspacho ou gazpacho, préemballée",
+   "etat": "",
+   "apres": {
+    "kcal": 40.2,
+    "p": 0.81,
+    "c": 3.21,
+    "f": 2.33
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b69",
+   "nom": "Velouté / soupe de légumes",
+   "avant": {
+    "kcal": 40.0,
+    "p": 1.0,
+    "c": 5.0,
+    "f": 1.5
+   },
+   "nouveau": "ciq:25903",
+   "nom_nouveau": "Soupe aux légumes variés, préemballée à réchauffer",
+   "etat": "",
+   "apres": {
+    "kcal": 36.8,
+    "p": 0.84,
+    "c": 4.5,
+    "f": 1.45
+   },
+   "note": "proche : soupe aux légumes variés préemballée"
+  },
+  {
+   "ancien": "b70",
+   "nom": "Légumes surgelés poêlés",
+   "avant": {
+    "kcal": 45.0,
+    "p": 2.0,
+    "c": 6.0,
+    "f": 1.5
+   },
+   "nouveau": "ciq:20262",
+   "nom_nouveau": "Poêlée de légumes assaisonnés sans champignon, surgelée, crue",
+   "etat": "",
+   "apres": {
+    "kcal": 50.4,
+    "p": 2.6,
+    "c": 5,
+    "f": 1.5
+   },
+   "note": "proche : poêlée de légumes surgelée, crue"
+  },
+  {
+   "ancien": "b71",
+   "nom": "Sauce tomate",
+   "avant": {
+    "kcal": 50.0,
+    "p": 1.5,
+    "c": 7.0,
+    "f": 1.5
+   },
+   "nouveau": "ciq:11207",
+   "nom_nouveau": "Sauce tomate aux petits légumes, préemballée",
+   "etat": "",
+   "apres": {
+    "kcal": 66.8,
+    "p": 1.54,
+    "c": 7.57,
+    "f": 2.9
+   },
+   "note": "proche : sauce tomate aux petits légumes"
+  },
+  {
+   "ancien": "b72",
+   "nom": "Houmous",
+   "avant": {
+    "kcal": 250.0,
+    "p": 7.0,
+    "c": 14.0,
+    "f": 18.0
+   },
+   "nouveau": "ciq:25621",
+   "nom_nouveau": "Houmous, préemballé",
+   "etat": "",
+   "apres": {
+    "kcal": 258,
+    "p": 8.06,
+    "c": 9,
+    "f": 19.9
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b73",
+   "nom": "Pizza margherita",
+   "avant": {
+    "kcal": 250.0,
+    "p": 11.0,
+    "c": 30.0,
+    "f": 9.0
+   },
+   "nouveau": "ciq:25404",
+   "nom_nouveau": "Pizza au fromage ou pizza margherita, préemballée",
+   "etat": "",
+   "apres": {
+    "kcal": 224,
+    "p": 8.7,
+    "c": 29.6,
+    "f": 7.41
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b74",
+   "nom": "Burger (sandwich)",
+   "avant": {
+    "kcal": 260.0,
+    "p": 13.0,
+    "c": 28.0,
+    "f": 11.0
+   },
+   "nouveau": "ciq:25413",
+   "nom_nouveau": "Hamburger, de restauration rapide",
+   "etat": "",
+   "apres": {
+    "kcal": 251,
+    "p": 13.3,
+    "c": 29.5,
+    "f": 8.44
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b75",
+   "nom": "Kebab (sandwich)",
+   "avant": {
+    "kcal": 230.0,
+    "p": 12.0,
+    "c": 22.0,
+    "f": 10.0
+   },
+   "nouveau": "ciq:25428",
+   "nom_nouveau": "Sandwich grec ou kebab, pita, crudités",
+   "etat": "",
+   "apres": {
+    "kcal": 232,
+    "p": 15.2,
+    "c": 17,
+    "f": 10.9
+   },
+   "note": "proche : sandwich grec ou kebab, pita"
+  },
+  {
+   "ancien": "b76",
+   "nom": "Tortilla española",
+   "avant": {
+    "kcal": 190.0,
+    "p": 6.5,
+    "c": 13.0,
+    "f": 12.5
+   },
+   "nouveau": "ciq:22510",
+   "nom_nouveau": "Tortilla espagnole aux oignons (omelette aux pommes de terre et oignons), préemballée",
+   "etat": "",
+   "apres": {
+    "kcal": 165,
+    "p": 5.56,
+    "c": 11.7,
+    "f": 9.9
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b77",
+   "nom": "Croissant",
+   "avant": {
+    "kcal": 410.0,
+    "p": 8.0,
+    "c": 45.0,
+    "f": 21.0
+   },
+   "nouveau": "ciq:7603",
+   "nom_nouveau": "Croissant, sans précision (aliment moyen)",
+   "etat": "",
+   "apres": {
+    "kcal": 417,
+    "p": 7.19,
+    "c": 46.2,
+    "f": 22.1
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b78",
+   "nom": "Chocolat noir 70%",
+   "avant": {
+    "kcal": 580.0,
+    "p": 8.0,
+    "c": 34.0,
+    "f": 42.0
+   },
+   "nouveau": "ciq:31074",
+   "nom_nouveau": "Chocolat noir 70 % de cacao environ, de dégustation, tablette",
+   "etat": "",
+   "apres": {
+    "kcal": 591,
+    "p": 10.4,
+    "c": 26.9,
+    "f": 46.3
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b79",
+   "nom": "Coca-Cola",
+   "avant": {
+    "kcal": 42.0,
+    "p": 0.0,
+    "c": 10.6,
+    "f": 0.0
+   },
+   "nouveau": "ciq:18018",
+   "nom_nouveau": "Cola, sucré",
+   "etat": "",
+   "apres": {
+    "kcal": 40.1,
+    "p": 0,
+    "c": 10,
+    "f": 0
+   },
+   "note": "proche : cola sucré (sans marque)"
+  },
+  {
+   "ancien": "b80",
+   "nom": "Bière",
+   "avant": {
+    "kcal": 43.0,
+    "p": 0.5,
+    "c": 3.6,
+    "f": 0.0
+   },
+   "nouveau": "ciq:5001",
+   "nom_nouveau": "Bière \"coeur de marché\" (4-5° alcool)",
+   "etat": "",
+   "apres": {
+    "kcal": 39,
+    "p": 0.39,
+    "c": 3.12,
+    "f": 0
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b81",
+   "nom": "Jus d'orange",
+   "avant": {
+    "kcal": 45.0,
+    "p": 0.7,
+    "c": 10.0,
+    "f": 0.2
+   },
+   "nouveau": "ciq:2070",
+   "nom_nouveau": "Jus d'orange, pur jus",
+   "etat": "",
+   "apres": {
+    "kcal": 45.4,
+    "p": 0.61,
+    "c": 9.61,
+    "f": 0.11
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b82",
+   "nom": "Miel",
+   "avant": {
+    "kcal": 304.0,
+    "p": 0.3,
+    "c": 82.0,
+    "f": 0.0
+   },
+   "nouveau": "ciq:31008",
+   "nom_nouveau": "Miel",
+   "etat": "",
+   "apres": {
+    "kcal": 331,
+    "p": 0.65,
+    "c": 82.1,
+    "f": 0
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b83",
+   "nom": "Confiture",
+   "avant": {
+    "kcal": 250.0,
+    "p": 0.4,
+    "c": 60.0,
+    "f": 0.1
+   },
+   "nouveau": "ciq:30999",
+   "nom_nouveau": "Confiture ou marmelade, tout type de fruits, sans précision sur la teneur en sucres (aliment moyen)",
+   "etat": "",
+   "apres": {
+    "kcal": 235,
+    "p": 0.36,
+    "c": 57.1,
+    "f": 0.27
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b84",
+   "nom": "Céréales corn flakes",
+   "avant": {
+    "kcal": 375.0,
+    "p": 7.0,
+    "c": 84.0,
+    "f": 0.9
+   },
+   "nouveau": "ciq:32005",
+   "nom_nouveau": "Pétales de maïs nature, enrichis en vitamines et minéraux",
+   "etat": "",
+   "apres": {
+    "kcal": 368,
+    "p": 6.88,
+    "c": 80,
+    "f": 1
+   },
+   "note": "même aliment"
+  },
+  {
+   "ancien": "b85",
+   "nom": "Galletas María",
+   "avant": {
+    "kcal": 440.0,
+    "p": 7.0,
+    "c": 76.0,
+    "f": 11.0
+   },
+   "nouveau": "ciq:24015",
+   "nom_nouveau": "Biscuit sec petit beurre",
+   "etat": "",
+   "apres": {
+    "kcal": 450,
+    "p": 7.78,
+    "c": 73.4,
+    "f": 13.3
+   },
+   "note": "proche : biscuit sec petit beurre, pas de « galletas María » dans Ciqual"
+  }
+ ]
+}

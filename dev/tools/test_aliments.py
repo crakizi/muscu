@@ -1,0 +1,87 @@
+# Tests de la base d'aliments (Nutrition, lot L1) : règles de traduction et fichiers produits.
+# Lancer : cd dev && python3 -I tools/test_aliments.py  (après python3 -I tools/aliments.py, qui fabrique dev/aliments/)
+import json, os, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import aliments as A  # noqa: E402
+
+ok = 0
+def check(cond, msg):
+  global ok
+  if not cond: raise AssertionError(msg)
+  ok += 1
+
+# --- accord des adjectifs français ---
+for mot, genre, attendu in [('cuit', 'f', 'cuite'), ('cuit', 'mp', 'cuits'), ('cuit', 'fp', 'cuites'), ('frais', 'f', 'fraîche'),
+                            ('sec', 'f', 'sèche'), ('industriel', 'f', 'industrielle'), ('léger', 'f', 'légère'),
+                            ('crémeux', 'f', 'crémeuse'), ('frais', 'mp', 'frais'), ('blanc', 'fp', 'blanches')]:
+  check(A.accorde(mot, genre) == attendu, f'accorde({mot}, {genre}) = {A.accorde(mot, genre)} au lieu de {attendu}')
+
+# --- traduction des noms USDA ---
+trad, ctx = A.charger_trad(os.path.join(HERE, 'aliments_trad_en.txt'))
+def tr(en): return A.traduire_en(en, trad, ctx)
+for en, nom, etat in [('Kale, raw', 'Chou kale, cru', 'cru'),
+                      ('Fish, salmon, Atlantic, wild, raw', "Saumon de l'Atlantique, sauvage, cru", 'cru'),
+                      ('Egg, whole, cooked, scrambled', 'Œuf, entier, cuit, brouillé', 'cuit'),
+                      ('Lentils, sprouted, raw', 'Lentilles, germées, crues', 'cru')]:
+  r = tr(en)
+  check(r[0] == nom and r[1] == etat, f'{en} → {r} au lieu de ({nom}, {etat})')
+check(tr('Babyfood, cereal, rice')[0] is None or 'bébé' in (tr('Babyfood, cereal, rice')[0] or '').lower(), 'aliment bébé écarté ou nommé')
+check(tr('Zzzfood, unknown')[0] is None, 'un morceau inconnu ne doit jamais donner un nom inventé')
+
+# --- cru / cuit sur les noms Ciqual ---
+for nom, fam, etat in [('Poulet, filet sans peau cru', 'volaille', 'cru'), ('Riz blanc, cuit, sans sel ajouté', 'feculent', 'cuit'),
+                       ('Lentille verte, sèche', 'legumineuse', 'cru'), ('Pois chiche, appertisé, égoutté', 'legumineuse', 'cuit'),
+                       ('Croquette de pomme de terre, surgelée, à cuire', 'pdt', 'cru'), ('Yaourt, nature', 'laitier', '')]:
+  check(A.etat_fr(nom, fam)[0] == etat, f'etat_fr({nom}) = {A.etat_fr(nom, fam)} au lieu de {etat}')
+
+# --- contrôle des calories ---
+v = {'kcal': 165, 'p': 31, 'c': 0, 'f': 3.6, 'fib': 0}
+check(A.kcal_ecart(v, 'ciq') < 0.15, 'poulet : 4P+4G+9L cohérent')
+check(A.kcal_ecart({'kcal': 400, 'p': 10, 'c': 10, 'f': 10, 'fib': 0}, 'ciq') > 0.15, 'écart de 230 kcal repéré')
+
+# --- fichiers produits ---
+OUT = os.path.join(os.path.dirname(HERE), 'aliments')
+pays = {}
+for p in ('fr', 'us'):
+  path = os.path.join(OUT, p + '.json')
+  check(os.path.isfile(path), f'{path} absent : lancer d\'abord tools/aliments.py')
+  check(os.path.getsize(path) <= A.PLAFOND, f'{p}.json pèse {os.path.getsize(path)} octets, plafond {A.PLAFOND:.0f}')
+  d = json.load(open(path, encoding='utf-8'))
+  pays[p] = d
+  champs = d['champs']
+  check(champs[:len(A.CHAMPS)] == A.CHAMPS, f'{p} : champs inattendus {champs}')
+  check(d['sources'] and all(s.get('licence') and s.get('licence_url') and s.get('citation') for s in d['sources'].values()),
+        f'{p} : chaque source doit avoir sa citation et sa licence')
+  vus = set()
+  for a in d['aliments']:
+    f = dict(zip(champs, a))
+    check(len(a) == len(champs), f'{p} : ligne de mauvaise longueur {a[:2]}')
+    check(re.match(r'^(ciq|usda):\d+$', f['id']), f'{p} : identifiant {f["id"]}')
+    check(f['src'] in d['sources'], f'{p} : source {f["src"]} non décrite')
+    check(f['famille'] in d['familles'], f'{p} : famille {f["famille"]} non décrite')
+    check(f['etat'] in ('', 'cru', 'cuit'), f'{p} : état {f["etat"]}')
+    check(all(isinstance(f[k], (int, float)) for k in ('kcal', 'p', 'c', 'f')), f'{p} : {f["nom"]} sans kcal ou macros')
+    check(0 <= f['kcal'] <= 905 and all(0 <= f[k] <= 100 for k in ('p', 'c', 'f')), f'{p} : valeurs impossibles pour {f["nom"]}')
+    cle = (A.norm(f['nom']), f['etat'])
+    check(cle not in vus, f'{p} : doublon {f["nom"]} ({f["etat"]})')
+    vus.add(cle)
+    check(p == 'fr' or not A.MARQUE.search(f['nom']), f'{p} : nom en capitales (marque ?) {f["nom"]}')
+check(len(pays['fr']['aliments']) > 3000, 'France : plus de 3 000 fiches attendues')
+check(1000 <= len(pays['us']['aliments']) <= A.US_MAX, 'États-Unis : entre 1 000 et 1 500 fiches')
+check(all(a[-1] for a in pays['us']['aliments']), 'États-Unis : nom anglais d\'origine gardé')
+
+es = json.load(open(os.path.join(OUT, 'es.json'), encoding='utf-8'))
+check(es['mots'].get('pollo') == ['poulet'], 'es.json : pollo → poulet')
+noms_fr = {A.norm(a[1]) for a in pays['fr']['aliments']}
+check(sum(1 for a in pays['fr']['aliments'] if a[2]) > 300, 'plus de 300 fiches françaises avec leur nom espagnol')
+
+co = json.load(open(os.path.join(HERE, 'aliments_corresp.json'), encoding='utf-8'))
+check(co['total'] == 86 and len(co['aliments']) == 86, 'les 86 aliments de data.js sont tous listés')
+ids_fr = {a[0] for a in pays['fr']['aliments']}
+for l in co['aliments']:
+  check(l['nouveau'] is None or l['nouveau'] in ids_fr, f'{l["ancien"]} → {l["nouveau"]} absent de fr.json')
+check(sorted(l['ancien'] for l in co['aliments'] if l['nouveau'] is None) == ['b41', 'b42', 'b43'],
+      'seuls queso fresco, whey et créatine restent sans fiche')
+
+print(f'test_aliments : {ok} vérifications OK')
