@@ -92,7 +92,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V18 | 04/12 | Aucun jour marqué raté avant ta toute première séance | `accueil.md` |
 | V19 | 04/12 | « Ta semaine » toujours affichée, même quand tout est à 0 | `accueil.md` |
 
-### Nutrition (5)
+### Nutrition (10)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -101,6 +101,11 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V22 | 05/12 | Proposition de niveau d'après les pas : un jour lu par Santé avant 20 h, ou sans heure de lecture, est ignoré | `ETAT.md` |
 | V175 | 18/12 | Objectif de fibres : 30 g partout (avant : 30 dans le Journal, 25 dans Mes besoins) | `domaines/nutrition.md` |
 | V176 | 18/12 | Scanner, produit inconnu : nom + calories, protéines, glucides, lipides obligatoires (0 accepté) ; fibres, sucres, sel facultatifs et repliés ; chiffres impossibles refusés (plus de 900 kcal, plus de 100 g, sucres plus grands que les glucides) | `domaines/nutrition.md` |
+| V190 | 18/12 | Bilan du lundi : écart de moins de 50 kcal entre l'objectif proposé et l'actuel = pas de question, la carte dit seulement l'objectif | `domaines/nutrition.md` |
+| V191 | 18/12 | Bilan du lundi : repère minimum 1 500 kcal (homme) / 1 200 kcal (femme) ; en dessous, un avertissement sous le chiffre, « Accepter » reste possible | `domaines/nutrition.md` |
+| V192 | 18/12 | Bilan du lundi, premier objectif (rien d'accepté encore) : la formule de départ reste affichée jusqu'à « Accepter » ; « Garder N kcal » garde ce chiffre tel quel (il ne suit plus la formule) | `domaines/nutrition.md` |
+| V193 | 18/12 | Bilan du lundi sur iPhone : carte sous la grande carte du Journal (sur le web elle reste en haut) ; ✕ gardé = pas de réponse, rien ne change, la question revient lundi prochain | `domaines/nutrition.md` |
+| V194 | 18/12 | Pas touché : sans assez de repas notés ou de pesées (moins de 10 jours / 4 pesées), l'objectif revient à la formule comme avant, même après un « Accepter » | `domaines/nutrition.md` |
 
 ### Muscu (145)
 

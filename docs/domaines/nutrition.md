@@ -38,6 +38,16 @@ CSS ajouté : `.nmore`, `.nmore-in`, `.ndet`, `.wkrev .wkrev-l`.
 - Idée : l'Apple Watch (nouvel objectif « Bouger » proposé chaque lundi) et le bilan de MacroFactor ; en mieux : l'écart en kcal est dit avant de toucher.
 - Tests : `dev/teststeps.py` (port 8859). Spec : `docs/superpowers/specs/2026-12-05-pas-proposent-niveau-design.md`.
 
+### Bilan du lundi avec « Accepter » (18/12, lot L4 de l'étape 1, décision de Vuthy n° 8 du 18/12, pas publié)
+- L'objectif ne change plus tout seul le lundi. `weeklyAdjust()` (`nutrition.js`) ne fait plus que **lire** l'objectif accepté (`adjust`, mêmes champs qu'avant : `week`, `kcal`, `tdee`, `prev`, `slope`, `hist`) ; sans objectif accepté : la formule de départ. Branchement `core.js` : `targets()` passe `formula`, `adaptiveTDEE(endK)` accepte un dernier jour (défaut : hier).
+- `adjProposal()` : objectif proposé, calculé sans IA, avec la dépense **arrêtée au dimanche** (le chiffre ne bouge pas de la semaine) et le même calcul que `targets()` ; rien si déjà répondu cette semaine, écart < 50 kcal (`ADJ_MIN`, V190), réglage coupé (`autoAdjust` false) ou objectif à la main. Plancher `kcalFloor` (1 500 / 1 200 kcal, V191) : avertissement, jamais un blocage.
+- `weekReviewData()` (web et pont iPhone) + `checkinCardHTML()` : 3 lignes (poids tendance, apport moyen, **objectif proposé** et écart), la raison en une phrase (« Tu dépenses ≈ X kcal par jour d'après N j de repas et M pesées, − 5 % pour ton objectif » ; + « C'est ta moyenne… » quand les objectifs selon le jour sont activés), boutons « Accepter » / « Garder N kcal ». ✕ = pas de réponse.
+- `weekReviewAnswer(a)` : `ok` écrit le nouvel objectif (ancien gardé dans `hist`) ; `keep` ne change rien (sauf premier objectif : le chiffre affiché est gardé tel quel, V192) ; `close` cache la carte jusqu'à lundi prochain. Réponse notée dans `checkinSeen` (`{ week, ans }`, aucune clé renommée).
+- iPhone : `mobile/src/screens/nutrition/bilan.tsx` (carte sous la grande carte du Journal, page d'aujourd'hui seulement, V193), textes dans `mobile/src/data/review.ts` (testés), pont `review` / `reviewAnswer` (`bridge.ts`), hook `useReview` (`nutrition.ts`). Avec l'app web publiée plus ancienne : pas de carte.
+- Textes : Accueil (« Le bilan du lundi te proposera un nouvel objectif si besoin : rien ne change sans ton accord »), Mes besoins (« Objectif du lundi », « Me proposer un nouvel objectif chaque lundi »).
+- Tests : `dev/testbilan.py` (port 8857, 42 contrôles : mêmes données → même objectif qu'avant ; sans réponse rien ne change ; Accepter, Garder, ✕ ; plancher ; pas de question quand il ne faut pas), `mobile/src/data/review.test.ts` (5). `teststats.py` : phrase de l'Accueil mise à jour.
+- Comparaison aux concurrents : `.private/analyses/concurrents/comparaisons/bilan-hebdo-ajustement-objectif.md`.
+
 ## 3. Décisions validées par Vuthy
 - Consignes lot 2 (Vuthy) : ménage de l'écran Aujourd'hui avec avant/après ; bilan de semaine en carte courte et neutre (≤ 3 lignes) ; « Une séance commencée mais pas finie compte déjà comme jour muscu (garder comme ça) » ; « Propose-moi avant de coder ce qui n'est pas dans cette liste ».
 - 04/12 : jour de séance ratée = **règle C** (« C : pas redonnées ») : le jour passe en repos, les autres jours gardent leurs objectifs (comme MyFitnessPal / Lose It!, où le sport non noté n'ajoute rien). 05/12 : le mot de la pastille « séance pas faite » est **validé par Vuthy** (choix A ; les autres applis marquent le jour raté en gris sans mot : point gris chez Liftosaur / Alpha, trait gris chez Liftoff, rien chez MacroFactor / Carbon / MyFitnessPal). 05/12 : phrase de Profil › Objectifs selon le jour remplacée par la **version courte choisie par Vuthy** : « Mêmes protéines tous les jours. En moyenne sur la semaine, tu restes à ton objectif. Séance prévue pas faite = jour repos ; les autres jours ne changent pas. » (retiré : « (et l'ajustement du lundi) », déjà expliqué par le bilan du lundi).
@@ -67,6 +77,8 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 - Partir de `integ-lot1` (et non de `main`) pour créer `sec/nutrition`.
 
 ## 8. Bugs connus et limites
+- (18/12, L4) Une vieille version de l'app encore ouverte (web ou iPhone avec le site publié avant la fusion) peut encore changer l'objectif toute seule un lundi : fermer et rouvrir les apps après la publication.
+- (18/12, L4) Pas touché : avec trop peu de données (moins de 10 jours de repas / 4 pesées sur 28 jours), l'objectif revient à la formule comme avant, même après un « Accepter » (V194).
 - (18/12, L0) Scanner iPhone : quand le clavier numérique est ouvert, le champ « ou tape le code » et « OK » sont cachés dessous (déjà le cas avant L0). La touche « Search » du clavier valide quand même.
 - (18/12, L0) `testscenarios.py` s'arrête à 48 contrôles sur `main` comme sur la branche : il attend un ancien bouton de la Séance web (`.svcard … startW`), remplacé le 17/12. À mettre à jour par Muscu.
 - Bug trouvé et corrigé : le menu « ⋯ » se refermait tout seul à chaque redessin (synchro toutes les 60 s).
@@ -82,6 +94,7 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 - Statut : **prêt à fusionner**.
 
 ## 10. Prochaines étapes
+- (18/12) L4 bilan du lundi : prêt sur `claude/nutrition-l4`, pas publié. Ensuite L5 (Journal complet en natif). À vérifier sur un vrai iPhone un lundi : la carte, « Accepter », la synchro vers le Mac.
 - Séance ratée = repos et « les pas proposent un niveau » : en ligne depuis le 05/12. Question posée à Vuthy pour « Mes besoins » : ce qu'il veut savoir quand il l'ouvre (décide où le ranger).
 - Tester avec Vuthy, sur son iPhone, le scanner réel et Open Food Facts (jamais essayés hors simulateur).
 - Demandes venues de Cuisine (Vuthy a dit « ooui » dans la conversation Cuisine) :

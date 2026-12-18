@@ -32,8 +32,8 @@ function drvValue(d, kcal) { if (d[3] != null) return d[3]; const mj = (kcal || 
 // « adjust » = l'objectif accepté { week, kcal, tdee, prev, slope, hist } : il ne change que par « Accepter » ou « Garder »
 // (weekReviewAnswer). Jusqu'au 18/12 il était recalculé et écrit tout seul chaque lundi : la valeur déjà écrite reste celle affichée.
 function weekKey(d = new Date()) { const t = new Date(d); t.setHours(0, 0, 0, 0); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return dateKey(t); }
-const ADJ_MIN = 50; // moins de 50 kcal d'écart : « on garde », pas de question (choix à valider V177)
-const kcalFloor = p => p.sex === "f" ? 1200 : 1500; // repère minimum : avertissement, jamais un blocage (décision du 18/12 ; valeurs à valider V178)
+const ADJ_MIN = 50; // moins de 50 kcal d'écart : « on garde », pas de question (choix à valider V190)
+const kcalFloor = p => p.sex === "f" ? 1200 : 1500; // repère minimum : avertissement, jamais un blocage (décision du 18/12 ; valeurs à valider V191)
 // appelé par targets() (core.js) quand la dépense adaptative est connue et que les propositions du lundi sont activées : ne fait que lire
 function weeklyAdjust(tdee, factor, ad, formula) {
   const A = Store.get("adjust", {}) || {};
