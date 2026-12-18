@@ -48,6 +48,15 @@ CSS ajouté : `.nmore`, `.nmore-in`, `.ndet`, `.wkrev .wkrev-l`.
 - Tests : `dev/testbilan.py` (port 8857, 42 contrôles : mêmes données → même objectif qu'avant ; sans réponse rien ne change ; Accepter, Garder, ✕ ; plancher ; pas de question quand il ne faut pas), `mobile/src/data/review.test.ts` (5). `teststats.py` : phrase de l'Accueil mise à jour.
 - Comparaison aux concurrents : `.private/analyses/concurrents/comparaisons/bilan-hebdo-ajustement-objectif.md`.
 
+### Profil nutrition (18/12, lot L3 de l'étape 1, décision de Vuthy n° 2 du 18/12, pas publié)
+- Profil › « Mon profil nutrition › » (au-dessus d'« Objectif », avec un résumé ou « À compléter ») ouvre un écran : **Sexe** (Homme / Femme / Non précisé), **Régime**, **Je ne mange pas** (10 choix + « Autre » en mots libres) visibles ; **Allergies** (les 14 allergènes européens) et **Courses et cuisine** (budget avec la monnaie du pays, magasins, matériel de cuisine) repliés. Chaque choix est enregistré tout de suite.
+- Effets dès maintenant : le sexe sert à la dépense au repos (`bmr`, non précisé = entre les deux) et au repère minimum ; « Je ne mange pas » et le régime rangent ces aliments **en bas** de la recherche (jamais retirés) avec « tu ne manges pas : porc » ; une allergie met l'aliment tout en bas avec « ⚠︎ contient : lait » (d'après le nom, et l'étiquette Open Food Facts quand elle existe : `allergens_tags` ajouté à `offToFood`). Repère, jamais une garantie, pas d'avis médical (écrit à l'écran). Budget, magasins, matériel : enregistrés pour les recettes et les courses.
+- Code : `dev/src/profilnut.js` (listes, repérage `pnFlags` / `pnWarn` / `pnSort`, état `pnState`, enregistrement `pnSave`, écran `viewProfilNut`, entrée du Profil) ; accroches : une ligne `ui.js` (vue `profilnut`) + la marque dans `foodList`, `core.js` (`PROFILE_NEUTRAL`, `profile()` via `profileBase()`, moyennes dans `bmr` et `latestWeight`), `build.py` (fichier ajouté), `platform_pwa.js` (allergènes de l'étiquette), `style.css`. Nouveaux champs du document `profile` seulement : `diet`, `avoid`, `avoidTxt`, `allergies`, `budget`, `stores`, `kitchen`, `pv` ; aucune clé renommée.
+- **Profil de départ** : les valeurs par défaut étaient celles du créateur. Un compte d'avant (profil déjà enregistré, ou jours notés avant le 19/12) reçoit une fois ces valeurs dans son profil (`pnMigrate`, `pv: 2`), jamais avant la 1re synchro ni sur un appareil sans compte qui n'a pas encore de profil : **mêmes objectifs à la calorie près** (testé contre l'ancienne version). Un nouveau compte : valeurs neutres (`PROFILE_NEUTRAL` : sexe non précisé, âge, taille, poids vides — moyennes 30 ans, 170 cm, 70 kg dans les calculs —, « Maintien ») + invitation à remplir ; sa 1re écriture du profil reçoit `pv: 2`.
+- iPhone : écran natif `mobile/src/screens/nutrition/profile.tsx` (route `profil-nutrition`, fenêtre iOS), ouvert depuis le Profil (le pont intercepte le bouton du web) et « Plus » du Journal ; données par le pont (`pnState` / `pnSave`) ; textes dans `mobile/src/data/profil-nut.ts` (testés). Recherche « Ajouter » : la ligne « contient : … » / « tu ne manges pas : … » sous l'aliment (`warn` du pont). Avec l'app web publiée plus ancienne : « Mets à jour l'app ».
+- Tests : `dev/testprofilnut.py` (ports 8893-8894, 58 contrôles), `mobile/src/data/profil-nut.test.ts` (6).
+- Comparaison aux concurrents (version courte) : `.private/analyses/concurrents/comparaisons/profil-nutrition-allergies-je-ne-mange-pas.md`.
+
 ## 3. Décisions validées par Vuthy
 - Consignes lot 2 (Vuthy) : ménage de l'écran Aujourd'hui avec avant/après ; bilan de semaine en carte courte et neutre (≤ 3 lignes) ; « Une séance commencée mais pas finie compte déjà comme jour muscu (garder comme ça) » ; « Propose-moi avant de coder ce qui n'est pas dans cette liste ».
 - 04/12 : jour de séance ratée = **règle C** (« C : pas redonnées ») : le jour passe en repos, les autres jours gardent leurs objectifs (comme MyFitnessPal / Lose It!, où le sport non noté n'ajoute rien). 05/12 : le mot de la pastille « séance pas faite » est **validé par Vuthy** (choix A ; les autres applis marquent le jour raté en gris sans mot : point gris chez Liftosaur / Alpha, trait gris chez Liftoff, rien chez MacroFactor / Carbon / MyFitnessPal). 05/12 : phrase de Profil › Objectifs selon le jour remplacée par la **version courte choisie par Vuthy** : « Mêmes protéines tous les jours. En moyenne sur la semaine, tu restes à ton objectif. Séance prévue pas faite = jour repos ; les autres jours ne changent pas. » (retiré : « (et l'ajustement du lundi) », déjà expliqué par le bilan du lundi).
@@ -77,6 +86,8 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 - Partir de `integ-lot1` (et non de `main`) pour créer `sec/nutrition`.
 
 ## 8. Bugs connus et limites
+- (18/12, L3) Repérage des allergènes et des aliments refusés d'après les mots du nom : un aliment au nom vague (« plat préparé ») n'est pas repéré, et un mot peut se tromper (« crème » de marrons exclue, mais d'autres cas existent). Écrit à l'écran : repère, jamais garantie.
+- (18/12, L3) Hors de mes fichiers, laissé tel quel : le texte envoyé à l'IA (`USER_CTX`, `core.js`) dit encore « homme, muscu depuis 7 ans » en dur, et l'en-tête du Profil affiche « Vuthy » en dur (à voir par la Coordination).
 - (18/12, L4) Une vieille version de l'app encore ouverte (web ou iPhone avec le site publié avant la fusion) peut encore changer l'objectif toute seule un lundi : fermer et rouvrir les apps après la publication.
 - (18/12, L4) Pas touché : avec trop peu de données (moins de 10 jours de repas / 4 pesées sur 28 jours), l'objectif revient à la formule comme avant, même après un « Accepter » (V194).
 - (18/12, L0) Scanner iPhone : quand le clavier numérique est ouvert, le champ « ou tape le code » et « OK » sont cachés dessous (déjà le cas avant L0). La touche « Search » du clavier valide quand même.
@@ -94,6 +105,7 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 - Statut : **prêt à fusionner**.
 
 ## 10. Prochaines étapes
+- (18/12) L3 profil nutrition : prêt sur `claude/nutrition-l3` (contient L0 et L4), pas publié. À vérifier sur un vrai iPhone : l'entrée du Profil ouvre l'écran natif, la synchro du profil vers le Mac, et que les objectifs de Vuthy n'ont pas bougé après la mise à jour. Le pays des aliments (L1) pourra remplir `profile.country` : la monnaie et les magasins le suivent déjà.
 - (18/12) L4 bilan du lundi : prêt sur `claude/nutrition-l4`, pas publié. Ensuite L5 (Journal complet en natif). À vérifier sur un vrai iPhone un lundi : la carte, « Accepter », la synchro vers le Mac.
 - Séance ratée = repos et « les pas proposent un niveau » : en ligne depuis le 05/12. Question posée à Vuthy pour « Mes besoins » : ce qu'il veut savoir quand il l'ouvre (décide où le ranger).
 - Tester avec Vuthy, sur son iPhone, le scanner réel et Open Food Facts (jamais essayés hors simulateur).
@@ -109,6 +121,7 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 - Design : apparence de l'écran Aujourd'hui, barre de navigation.
 
 ## 12. Astuces techniques
+- (18/12, L3) Simulateur avec un nouvel écran (`src/app/…`) dans un worktree dont `mobile/node_modules` est un lien : lancer Expo avec `NODE_PRESERVE_SYMLINKS=1` (et `--clear`), sinon le routeur lit les écrans de l'autre dossier (« Unmatched Route »). Web local pour l'app : `python3 build.py --pwa`, servir `dev/dist`, `EXPO_PUBLIC_WEB_URL=http://localhost:<port>/`.
 - Build : `cd dev && python3 build.py --local` ; `node --check /tmp/all.js`.
 - `testnut2.py` attend un serveur sur 8771 : `(python3 -m http.server 8771 &)` depuis `dev/`.
 - Lien local non commité : `ln -s ../vendor vendor; ln -s ../anatomy anatomy; ln -s ../icons icons` dans `dev/`.

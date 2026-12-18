@@ -92,7 +92,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V18 | 04/12 | Aucun jour marqué raté avant ta toute première séance | `accueil.md` |
 | V19 | 04/12 | « Ta semaine » toujours affichée, même quand tout est à 0 | `accueil.md` |
 
-### Nutrition (10)
+### Nutrition (17)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -106,6 +106,13 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V192 | 18/12 | Bilan du lundi, premier objectif (rien d'accepté encore) : la formule de départ reste affichée jusqu'à « Accepter » ; « Garder N kcal » garde ce chiffre tel quel (il ne suit plus la formule) | `domaines/nutrition.md` |
 | V193 | 18/12 | Bilan du lundi sur iPhone : carte sous la grande carte du Journal (sur le web elle reste en haut) ; ✕ gardé = pas de réponse, rien ne change, la question revient lundi prochain | `domaines/nutrition.md` |
 | V194 | 18/12 | Pas touché : sans assez de repas notés ou de pesées (moins de 10 jours / 4 pesées), l'objectif revient à la formule comme avant, même après un « Accepter » | `domaines/nutrition.md` |
+| V205 | 18/12 | Nouveau compte : valeurs neutres (sexe non précisé = entre homme et femme ; âge, taille, poids vides, moyennes 30 ans, 170 cm, 70 kg dans les calculs ; objectif « Maintien ») et invitation « À compléter » dans le Profil | `domaines/nutrition.md` |
+| V206 | 18/12 | Compte d'avant = profil déjà enregistré ou jours notés avant le 19/12 : les valeurs d'avant sont recopiées une fois dans son profil, après la 1re synchro (objectifs identiques) | `domaines/nutrition.md` |
+| V207 | 18/12 | Régimes : De tout, Végétarien, Végétalien, Pescétarien, Halal (céto et paléo pas proposés) ; ils rangent en bas comme « Je ne mange pas » (halal : porc et alcool) | `domaines/nutrition.md` |
+| V208 | 18/12 | « Je ne mange pas » : porc, bœuf, volaille, toute viande, poisson, fruits de mer, œufs, produits laitiers, champignons, alcool + « Autre » ; dans la recherche : d'abord les autres aliments, puis « je ne mange pas », puis les allergies tout en bas | `domaines/nutrition.md` |
+| V209 | 18/12 | Allergies repliées sous une ligne qui les résume (« aucune » / « Lait, Gluten ») ; repérées d'après le nom et l'étiquette Open Food Facts ; « ⚠︎ contient : … » en couleur d'alerte | `domaines/nutrition.md` |
+| V210 | 18/12 | Courses et cuisine (replié) : budget « par semaine / par mois » dans la monnaie du pays du téléphone ; magasins proposés selon le pays (France, Espagne, États-Unis, Royaume-Uni, sinon une liste courte) + ajout libre ; 10 appareils de cuisine | `domaines/nutrition.md` |
+| V211 | 18/12 | iPhone : « Profil nutrition » en fenêtre, depuis le Profil et « Plus » du Journal ; chaque choix enregistré tout de suite (pas de bouton « Enregistrer ») | `domaines/nutrition.md` |
 
 ### Muscu (145)
 
