@@ -23,6 +23,11 @@ function guessWeek(I) {
 function dayTypeInfo(k, I) {
   I = I || doneIndex(); const d = day(k);
   if (d.dayType && DAY_TYPES[d.dayType]) return { type: d.dayType, src: "manuel" };
+  return dayTypeAuto(k, I);
+}
+// type « Auto » (sans le choix manuel) : séance faite, sport noté, sinon prévu ; aussi montré dans le choix du type (iPhone, lot L5)
+function dayTypeAuto(k, I) {
+  I = I || doneIndex(); const d = day(k);
   if (I[k]) return { type: "muscu", src: "fait" };
   const a = actType(d); if (a) return { type: a, src: "fait" };
   const p = plannedType(k, I);
