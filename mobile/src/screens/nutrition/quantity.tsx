@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { call } from '@/data/bridge';
+import { etatPill } from '@/data/aliments';
 import { type Food, r0 } from '@/data/nutrition';
 import { font, radius, space, type Tokens } from '@/theme';
 
@@ -27,9 +28,13 @@ export function Quantity({ food, k, t, meal: meal0 = '', onBack, onDone }: { foo
   };
   return (
     <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
-      <Text style={[s.name, { color: t.text }]}>{food.name}</Text>
+      <View style={s.title}>
+        <Text style={[s.name, { color: t.text, flexShrink: 1 }]}>{food.name}</Text>
+        <EtatPill etat={food.etat} t={t} />
+      </View>
       {!!food.brand && <Text style={[s.sub, { color: t.muted }]}>{food.brand}</Text>}
       <Text style={[s.sub, { color: t.muted }]}>{r0(per.kcal || 0)} kcal pour 100 g</Text>
+      {!!food.source && <Text style={[s.src, { color: t.muted }]} accessibilityLabel={`Source des valeurs : ${food.source}`}>Source : {food.source}</Text>}
 
       <View style={s.chips}>
         {food.portions.map(([l, pg]) => (
@@ -71,8 +76,17 @@ export function Quantity({ food, k, t, meal: meal0 = '', onBack, onDone }: { foo
   );
 }
 
+// pastille CRU / CUIT (lot L2) : dans la liste de recherche et sur la fiche, comme le web
+export function EtatPill({ etat, t }: { etat?: string | null; t: Tokens }) {
+  const l = etatPill(etat); if (!l) return null;
+  return <Text style={[s.pill, { backgroundColor: (etat === 'cru' ? t.fn.ok : t.fn.warnFill) + '2E', color: t.text }]} accessibilityLabel={etat === 'cru' ? 'cru' : 'cuit'}>{l}</Text>;
+}
+
 const s = StyleSheet.create({
   wrap: { padding: space[4], gap: space[3] },
+  pill: { fontSize: 11, fontWeight: '800', letterSpacing: 0.4, borderRadius: 6, overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 2, borderCurve: 'continuous' },
+  title: { flexDirection: 'row', alignItems: 'center', gap: space[2], flexWrap: 'wrap' },
+  src: { fontSize: font.xs },
   name: { fontSize: font.xl, fontWeight: '700' },
   sub: { fontSize: font.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },

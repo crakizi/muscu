@@ -5,6 +5,7 @@ import { router, Stack } from 'expo-router';
 import { type ReactNode, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { type AlState, paysLine } from '@/data/aliments';
 import { call, useWebVersion } from '@/data/bridge';
 import { allergySummary, extraSummary, fmtAmount, inviteText, type Pair, parseAmount, type PnPatch, type PnState, storeChoices, toggle } from '@/data/profil-nut';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
@@ -69,6 +70,7 @@ export function ProfilNutrition() {
             <Chips list={s.lists.allergens} sel={s.allergies} t={t} onTap={id => tap({ allergies: toggle(s.allergies, id) })} />
             <Text style={[st.small, { color: t.muted, marginTop: space[3] }]}>Les aliments concernés restent visibles, en bas, avec « contient : … ». C’est un repère d’après le nom et l’étiquette, jamais une garantie : vérifie toujours l’emballage. Ce n’est pas un avis médical.</Text>
           </Fold>
+          <PaysCard t={t} v={v} />
           <Fold title="Courses et cuisine" sub={extraSummary(s)} on={!!open.plus} t={t} onToggle={() => setOpen(o => ({ ...o, plus: !o.plus }))}>
             <Text style={[st.small, { color: t.muted }]}>Gardé pour les recettes et la liste de courses (bientôt).</Text>
             <Text style={[st.sub, { color: t.text }]}>Budget courses</Text>
@@ -90,6 +92,46 @@ export function ProfilNutrition() {
           </Fold>
           <Text style={[st.small, { color: t.muted, marginHorizontal: space[1] }]}>Ces infos restent dans ton compte et servent seulement dans l’app. Tu peux les changer ou les retirer quand tu veux.</Text>
         </ScrollView>
+      )}
+    </View>
+  );
+}
+
+// Pays des aliments (lot L2, 18/12) : France, États-Unis, Espagne (valeurs françaises, noms espagnols reconnus) ; deviné d'après
+// la région du téléphone tant qu'on n'a pas choisi. « Sources des données » : licences et dates, dépliées sur place.
+// Absent avec une app web publiée plus ancienne (alState = null).
+function PaysCard({ t, v }: { t: Tokens; v: number }) {
+  const [a, setA] = useState<AlState | null>(null);
+  const [n, setN] = useState(0); // relire l'état pendant le chargement de la base (le chargement ne change pas les données du compte)
+  const [src, setSrc] = useState(false);
+  useEffect(() => {
+    let live = true;
+    call<AlState | null>('alState').then(d => { if (live) setA(d || null); }).catch(() => {});
+    return () => { live = false; };
+  }, [v, n]);
+  useEffect(() => { if (a?.etat !== 'loading') return; const to = setTimeout(() => setN(x => x + 1), 700); return () => clearTimeout(to); }, [a, n]);
+  if (!a) return null;
+  const pick = (c: string) => { Haptics.selectionAsync(); setA({ ...a, pays: c as AlState['pays'], devine: false, etat: 'loading', ligne: 'Chargement de la base d’aliments…' });
+    call<boolean>('alSet', c).then(() => setN(x => x + 1)).catch(() => Alert.alert('Pas enregistré', 'Réessaie dans un instant.')); };
+  return (
+    <View style={[st.card, { backgroundColor: t.card }]}>
+      <Text style={[st.h, { color: t.text }]}>Pays des aliments</Text>
+      <Chips list={a.choix} sel={[a.pays]} t={t} onTap={pick} />
+      <Text style={[st.small, { color: t.muted, marginTop: space[2] }]}>{paysLine(a)}</Text>
+      <Pressable onPress={() => { Haptics.selectionAsync(); setSrc(x => !x); }} hitSlop={8} accessibilityRole="button" accessibilityState={{ expanded: src }} style={{ marginTop: space[2] }}>
+        <Text style={[st.small, { color: t.accent, fontWeight: '700' }]}>Sources des données {src ? '⌃' : '›'}</Text>
+      </Pressable>
+      {src && (
+        <View style={{ gap: space[3], marginTop: space[2] }}>
+          {a.sources.map(x => (
+            <View key={x.t} style={{ gap: 2 }}>
+              <Text style={[st.small, { color: t.text, fontWeight: '700' }]}>{x.t}</Text>
+              {x.l.map(l => <Text key={l} selectable style={[st.small, { color: t.text }]}>{l}</Text>)}
+              <Text selectable style={[st.small, { color: t.muted }]}>{x.url}</Text>
+            </View>
+          ))}
+          <Text style={[st.small, { color: t.muted }]}>{a.note} La base est gardée sur ton téléphone et marche sans réseau ; elle n’est jamais envoyée dans ton compte.</Text>
+        </View>
       )}
     </View>
   );

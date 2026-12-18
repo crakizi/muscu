@@ -104,12 +104,16 @@ async def main():
       base = await J("searchFoods('blanc').map(f => f.name)")
       await A("pnSave({ avoid: ['porc'] })")
       r = await J("searchFoods('blanc').map(f => f.name)")
-      check("je ne mange pas « porc » : le jambon passe en bas, rien n'est retiré", r[-1] == "Jambon blanc" and sorted(r) == sorted(base), " / ".join(r))
+      # base d'aliments (lot L2) : noms de la table officielle ou les 86 de secours ; on vérifie l'ordre, pas les noms exacts
+      fl = await J("searchFoods('blanc').map(f => { const x = pnFlags(f); return x ? (x.al.length ? 'al' : 'av') : 'ok'; })")
+      tail = fl[fl.index("av"):] if "av" in fl else []
+      check("je ne mange pas « porc » : le jambon passe en bas, rien n'est retiré", "av" in fl and all(x == "av" for x in tail) and any("ambon" in x for x in r[-len(tail):]) and sorted(r) == sorted(base), " / ".join(r[-4:]))
       check("  … marqué « tu ne manges pas : porc »", await J("pnWarn({ name: 'Jambon blanc' }).txt") == "tu ne manges pas : porc")
       check("  … le jambon de dinde n'est pas du porc", await J("pnWarn({ name: 'Jambon de dinde' })") is None)
       await A("pnSave({ allergies: ['lait'] })")
       r = await J("searchFoods('blanc').map(f => f.name)")
-      check("allergie au lait : fromage blanc tout en bas, après le porc", r[-1] == "Fromage blanc 0%" and r[-2] == "Jambon blanc", " / ".join(r))
+      fl = await J("searchFoods('blanc').map(f => { const x = pnFlags(f); return x ? (x.al.length ? 'al' : 'av') : 'ok'; })")
+      check("allergie au lait : fromage blanc tout en bas, après le porc", fl[-1] == "al" and "av" in fl and fl.index("av") < fl.index("al") and fl[fl.index("al"):] == ["al"] * (len(fl) - fl.index("al")) and any("romage blanc" in x for x in r[fl.index("al"):]), " / ".join(r[-3:]))
       check("  … « contient : lait » (alerte)", await J("pnWarn({ name: 'Fromage blanc 0%' })") == {"txt": "contient : lait", "al": True})
       for nm, exp in [("Lait de coco", None), ("Beurre de cacahuète", None), ("Skyr / yaourt protéiné", "contient : lait"), ("Biscuit X", None)]:
         w = await J(f"pnWarn({{ name: {json.dumps(nm)} }})")
@@ -126,7 +130,7 @@ async def main():
       check("  … les lentilles et le tofu restent en haut", await J("!pnFlags({ name: 'Lentilles (cuites)' }) && !pnFlags({ name: 'Tofu nature' })"))
       check("  … le steak de thon compte comme poisson, pas comme bœuf", await J("pnWarn({ name: 'Steak de thon' }).txt") == "tu ne manges pas : poisson")
       await A("pnSave({ diet: 'tout', avoidTxt: 'olives, avocat' })")
-      check("« Autre » : avocat rangé en bas", await J("pnWarn({ name: 'Avocat' }).txt") == "tu ne manges pas : avocat" and (await J("searchFoods('avo').map(f => f.name)"))[-1] == "Avocat")
+      check("« Autre » : avocat rangé en bas", await J("pnWarn({ name: 'Avocat' }).txt") == "tu ne manges pas : avocat" and "avocat" in (await J("searchFoods('avo').map(f => f.name)"))[-1].lower())
       check("pnSave : refuse un allergène inconnu, garde le reste du profil", await J("(pnSave({ allergies: ['lait', 'xxx'] }), Store.get('profile').allergies.join() === 'lait' && Store.get('profile').age === 30)"))
       check("budget : nombre et monnaie du pays", await J("(pnSave({ budget: { amount: '45,5', per: 'semaine' } }), JSON.stringify(Store.get('profile').budget))") == json.dumps({"amount": 45.5, "per": "semaine", "cur": "EUR"}, separators=(",", ":")))
 
@@ -148,7 +152,7 @@ async def main():
       await pg.fill("#pnAvoidTxt", "olives"); await pg.locator("#pnAvoidTxt").blur(); await pg.wait_for_timeout(250)
       check("« Autre » enregistré en quittant le champ", await J("Store.get('profile').avoidTxt") == "olives")
       check("allergies et courses repliées au départ", await pg.locator(".pnbody").count() == 0)
-      check("écran simple : 3 cartes visibles + 2 lignes repliées", await pg.locator("#app .card").count() == 5, await pg.locator("#app .card").count())
+      check("écran simple : 4 cartes visibles (avec « Pays des aliments », lot L2) + 2 lignes repliées", await pg.locator("#app .card").count() == 6, await pg.locator("#app .card").count())
       await pg.screenshot(path=SH + "web-profil-nutrition.png", full_page=True)
       await pg.click("[data-act=pnFold][data-v=al]"); await pg.wait_for_timeout(150)
       await pg.click("[data-act=pnTog][data-k=allergies][data-v=lait]"); await pg.wait_for_timeout(150)

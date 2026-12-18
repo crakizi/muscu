@@ -3,12 +3,14 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { call } from '@/data/bridge';
+import { srcWord } from '@/data/aliments';
 import { type Food, r0 } from '@/data/nutrition';
-import { Quantity } from '@/screens/nutrition/quantity';
+import { EtatPill, Quantity } from '@/screens/nutrition/quantity';
 import { font, radius, space, useTokens } from '@/theme';
 
-// Ajouter un aliment : chercher (récents quand le champ est vide, idée MyFitnessPal / MacroFactor),
-// scanner le code-barres, ou chercher sur Open Food Facts. Puis quantité + repas.
+// Ajouter un aliment : chercher (récents quand le champ est vide) dans la base du pays
+// (tables officielles, lot L2 : pastille CRU / CUIT), scanner le code-barres, ou « Produits de marque (en ligne) » (Open Food Facts,
+// seulement quand on touche le bouton, jamais à chaque lettre). Puis quantité + repas.
 export function AddFood({ k, initial, meal = '' }: { k: string; initial?: Food | null; meal?: string }) {
   const t = useTokens('nutrition');
   const [q, setQ] = useState('');
@@ -49,10 +51,13 @@ export function AddFood({ k, initial, meal = '' }: { k: string; initial?: Food |
             contentContainerStyle={{ paddingHorizontal: space[4], paddingBottom: 40 }}
             ListHeaderComponent={!q ? <Text style={[s.head, { color: t.muted }]}>Récents</Text> : undefined}
             renderItem={({ item }) => (
-              <Pressable onPress={() => setSel(item)} style={[s.row, { borderColor: t.line }]} accessibilityLabel={`${item.name}, ${r0(item.per100?.kcal || 0)} kilocalories pour 100 grammes${item.warn ? `, ${item.warn.txt}` : ''}`}>
+              <Pressable onPress={() => setSel(item)} style={[s.row, { borderColor: t.line }]} accessibilityLabel={`${item.name}${item.etat ? `, ${item.etat}` : ''}, ${r0(item.per100?.kcal || 0)} kilocalories pour 100 grammes${item.warn ? `, ${item.warn.txt}` : ''}`}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[s.name, { color: t.text }]} numberOfLines={1}>{item.name}</Text>
-                  <Text style={[s.sub, { color: t.muted }]} numberOfLines={1}>{[item.brand, `${r0(item.per100?.kcal || 0)} kcal / 100 g`, item.src === 'off' ? 'Open Food Facts' : item.src].filter(Boolean).join(' · ')}</Text>
+                  <View style={s.nameRow}>
+                    <Text style={[s.name, { color: t.text, flexShrink: 1 }]} numberOfLines={1}>{item.name}</Text>
+                    <EtatPill etat={item.etat} t={t} />
+                  </View>
+                  <Text style={[s.sub, { color: t.muted }]} numberOfLines={1}>{[item.brand, `${r0(item.per100?.kcal || 0)} kcal / 100 g`, srcWord(item.src)].filter(Boolean).join(' · ')}</Text>
                   {!!item.warn && <Text style={[s.sub, { color: item.warn.al ? t.fn.warn : t.muted, fontWeight: item.warn.al ? '600' : '400' }]} numberOfLines={1}>{item.warn.al ? '⚠︎ ' : ''}{item.warn.txt}</Text>}
                 </View>
                 <Text style={[s.chev, { color: t.muted }]}>›</Text>
@@ -61,7 +66,7 @@ export function AddFood({ k, initial, meal = '' }: { k: string; initial?: Food |
             ListEmptyComponent={<Text style={[s.empty, { color: t.muted }]}>{q ? 'Rien dans ta base.' : 'Tes aliments récents apparaîtront ici.'}</Text>}
             ListFooterComponent={q.trim().length >= 3 && off !== 'done' ? (
               <Pressable onPress={searchOff} disabled={off === 'busy'} style={[s.offBtn, { backgroundColor: t.soft }]}>
-                {off === 'busy' ? <ActivityIndicator /> : <Text style={[s.offTxt, { color: t.roles.hero }]}>Chercher « {q.trim()} » sur Open Food Facts</Text>}
+                {off === 'busy' ? <ActivityIndicator /> : <Text style={[s.offTxt, { color: t.roles.hero }]}>Produits de marque (en ligne) : « {q.trim()} »</Text>}
               </Pressable>
             ) : undefined}
           />
@@ -79,6 +84,7 @@ const s = StyleSheet.create({
   head: { fontSize: font.xs, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: space[2], marginBottom: space[1] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], borderBottomWidth: StyleSheet.hairlineWidth },
   name: { fontSize: font.md, fontWeight: '500' },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   sub: { fontSize: font.xs, marginTop: 2 },
   chev: { fontSize: 22 },
   empty: { fontSize: font.sm, paddingVertical: space[4], textAlign: 'center' },

@@ -84,4 +84,15 @@ for l in co['aliments']:
 check(sorted(l['ancien'] for l in co['aliments'] if l['nouveau'] is None) == ['b41', 'b42', 'b43'],
       'seuls queso fresco, whey et créatine restent sans fiche')
 
+# --- lot L2 : l'app (dev/src/aliments.js) suit les fichiers ---
+js = open(os.path.join(HERE, '..', 'src', 'aliments.js'), encoding='utf-8').read()
+ver = re.search(r'const AL_VERSION = "([^"]+)"', js).group(1)
+for code in ('fr', 'us'):
+  check(pays[code]['fabrique'] == ver, f'{code}.json fabriqué le {pays[code]["fabrique"]} mais AL_VERSION = {ver} (changer AL_VERSION pour que les appareils rechargent)')
+anc = dict(x.split(':') for x in re.search(r'const AL_ANCIENS = "([^"]+)"', js).group(1).split(','))
+attendu = {l['ancien'][1:]: l['nouveau'].split(':')[1] for l in co['aliments'] if l['nouveau']}
+check(anc == attendu, 'AL_ANCIENS (aliments.js) = aliments_corresp.json')
+bp = open(os.path.join(HERE, '..', 'build.py'), encoding='utf-8').read()
+check("'aliments.js'" in bp and "shutil.copy('aliments/'+f, d+'/aliments/'+f)" in bp, 'build.py : aliments.js dans la page, dev/aliments/ copié dans la version publiée')
+
 print(f'test_aliments : {ok} vérifications OK')

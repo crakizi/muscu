@@ -494,6 +494,9 @@ export const INJECT = `(function(){
       pnState: function(){ return typeof pnState === 'function' ? pnState() : null; },
       pnSave: function(o){ return typeof pnSave === 'function' ? pnSave(o) : false; },
       search: function(q){ return searchFoods(q).map(food); },
+      // base d'aliments (lot L2, 18/12) : pays des aliments et sources (aliments.js) ; null avec une app web plus ancienne
+      alState: function(){ return typeof alState === 'function' ? alState() : null; },
+      alSet: function(c){ return typeof alSet === 'function' ? alSet(c) : false; },
       off: function(q){ return offSearch(q).then(function(r){ return r.map(food); }); },
       barcode: function(code){ var mine = myFoods()['bc' + code]; if (mine) return food(mine); return offBarcode(code).then(function(f){ return f ? food(f) : null; }); },
       // produit inconnu : « Saisir l'étiquette » (lot L0) — vérifié par labelCheck (label.ts), enregistré comme le web
@@ -582,7 +585,9 @@ export const INJECT = `(function(){
     }
   };
   // warn (lot L3) : « contient : lait » (allergie) ou « tu ne manges pas : porc » d'après le profil nutrition ; null sinon
-  function food(f){ var o = JSON.parse(JSON.stringify(f)); o.portions = portionsFor(f); o.warn = typeof pnWarn === 'function' ? pnWarn(f) : null; return o; }
+  // etat / source (lot L2) : pastille CRU / CUIT et « Source : Anses, Table Ciqual 2025 » ; absents avec une app web plus ancienne
+  function food(f){ var o = JSON.parse(JSON.stringify(f)); o.portions = portionsFor(f); o.warn = typeof pnWarn === 'function' ? pnWarn(f) : null;
+    if (typeof alInfo === 'function') { var a = alInfo(f); o.etat = a.etat; o.source = a.source; } return o; }
   // « Ma salle » : pendant la question du lieu (une feuille de l'app web, ouverte aussi par le générateur de programme), la pastille
   // « séance en cours » de l'iPhone se cache : elle couvrait le bouton « Continuer »
   // pq : la question du lieu est ouverte ; pm : la feuille « Ajouter un matériel » (§ 18) l'est — la pastille couvrait son champ « Nom »

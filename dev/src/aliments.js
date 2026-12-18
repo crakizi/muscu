@@ -1,0 +1,197 @@
+// ===================== BASE D'ALIMENTS (lot L2 Nutrition, 18/12) =====================
+// Tables officielles fabriquées au lot L1 (dev/tools/aliments.py) : dev/aliments/fr.json (Anses, Table Ciqual 2025),
+// us.json (USDA FoodData Central) et es.json (mots espagnols → mots français). Seul le pays choisi est chargé, une fois,
+// puis gardé sur l'appareil (IndexedDB, comme les photos des plats) : la recherche marche hors ligne.
+// Tant que la base n'est pas là (1er lancement sans réseau, app hors http), les 86 aliments de data.js servent de secours.
+// Rien ne se perd : les lignes déjà notées gardent leurs valeurs (rien n'est recalculé), « Mes aliments », favoris, récents
+// et produits scannés ne changent pas ; la base n'est jamais écrite dans Store, donc jamais envoyée dans Supabase.
+const AL_VERSION = "2026-12-18"; // = « fabrique » des fichiers de dev/aliments/ (vérifié par dev/tools/test_aliments.py)
+const AL = { key: null, state: "idle", foods: null, hay: null, byName: null, es: null, pays: null, n: 0, p: null, mem: {} };
+// les 86 anciens aliments (data.js) → leur fiche Ciqual (dev/tools/aliments_corresp.json) : « b6 » ↔ « ciq:6200 ».
+// L'ancien nom reste un mot de recherche de la nouvelle fiche, et sa portion type (œuf = 60 g…) la suit.
+// Sans fiche (gardés tels quels partout) : b41 queso fresco de Burgos, b42 whey, b43 créatine.
+const AL_ANCIENS = "0:36018,1:36017,2:36004,3:36306,4:6250,5:6254,6:6200,7:28203,8:28900,9:28845,10:30315,11:26039,12:26180,13:26036,14:26034,15:22000,16:22001,17:9100,18:9104,19:9125,20:9810,21:9811,22:4003,23:4102,24:4032,25:32140,26:7001,27:7110,28:7200,29:7815,30:20360,31:20507,32:20503,33:9341,34:19033,35:19016,36:19593,37:19724,38:19644,39:19590,40:12115,44:16400,45:17270,46:15202,47:15000,48:15005,49:13005,50:13039,51:13034,52:13014,53:13021,54:13028,55:13004,56:20351,57:20059,58:20061,59:20385,60:20019,61:20009,62:20020,63:20041,64:20034,65:25604,66:20056,67:25018,68:25967,69:25903,70:20262,71:11207,72:25621,73:25404,74:25413,75:25428,76:22510,77:7603,78:31074,79:18018,80:5001,81:2070,82:31008,83:30999,84:32005,85:24015";
+const AL_PAYS = [["FR", "France"], ["US", "États-Unis"], ["ES", "Espagne"]];
+// texte de la ligne « Source : … » de la fiche (citation demandée par la licence de chaque source)
+const AL_SRC_TXT = { ciq: "Anses, Table Ciqual 2025", "usda-ff": "USDA FoodData Central", "usda-sr": "USDA FoodData Central", off: "Open Food Facts (licence ODbL)", perso: "Mes aliments" };
+// page « Sources des données » (web et app iPhone)
+const AL_SOURCES = [
+  { t: "Aliments courants (France, Espagne)", l: ["Anses. 2025. Table de composition nutritionnelle des aliments Ciqual.", "Mise à jour du 03/11/2025 · Licence Ouverte 2.0 (Etalab).", "Choix des aliments, familles, état cru ou cuit et noms espagnols : faits par l'app."], url: "https://ciqual.anses.fr/" },
+  { t: "Aliments courants (États-Unis)", l: ["USDA FoodData Central : Foundation Foods (29/10/2026) et SR Legacy (avril 2018).", "U.S. Department of Agriculture, Agricultural Research Service · domaine public (CC0 1.0).", "Sélection de 1 500 aliments et noms traduits en français par l'app."], url: "https://fdc.nal.usda.gov/" },
+  { t: "Produits de marque (scan, recherche en ligne)", l: ["Open Food Facts, base ouverte faite par ses contributeurs.", "Licence ODbL (Open Database License). Ces produits ne sont jamais mélangés à la base ci-dessus."], url: "https://world.openfoodfacts.org/" }
+];
+const AL_NOTE = "Valeurs pour 100 g de partie comestible. Une valeur inconnue n'est pas comptée. Les aliments déjà notés gardent leurs valeurs.";
+const alNorm = s => String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const alToks = s => alNorm(s).split(/[^a-z0-9%]+/).filter(Boolean);
+const AL_ON = () => typeof fetch === "function" && typeof location !== "undefined" && /^https?:$/.test(location.protocol);
+
+// ---------- pays ----------
+// réglage du profil (profile.country, déjà lu par profilnut.js pour les magasins et la monnaie), sinon la région du téléphone
+function alCountry() {
+  const c = (Store.get("profile", {}) || {}).country; if (c === "FR" || c === "US" || c === "ES") return c;
+  const r = typeof pnRegion === "function" ? pnRegion() : "FR"; return r === "US" || r === "ES" ? r : "FR";
+}
+const alGuessed = () => !/^(FR|US|ES)$/.test((Store.get("profile", {}) || {}).country || "");
+const alBaseOf = c => c === "US" ? "us" : "fr"; // Espagne : valeurs françaises (Ciqual) + noms espagnols reconnus
+function alSet(c) {
+  if (!AL_PAYS.some(p => p[0] === c)) return false;
+  Store.set("profile", Object.assign(clone(Store.get("profile", {}) || {}), { country: c }));
+  alLoad(); return true;
+}
+
+// ---------- appareil (IndexedDB) ----------
+function alDB() {
+  if (AL.db) return AL.db;
+  return (AL.db = new Promise((res, rej) => { if (!window.indexedDB) { rej("no idb"); return; }
+    const r = indexedDB.open("muscu_aliments", 1); r.onupgradeneeded = () => r.result.createObjectStore("a"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+}
+async function alGet(k) { try { const db = await alDB(); return await new Promise(res => { const q = db.transaction("a").objectStore("a").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
+async function alPut(k, v) { try { const db = await alDB(); await new Promise(res => { const tx = db.transaction("a", "readwrite"); tx.objectStore("a").put(v, k); tx.oncomplete = res; tx.onerror = res; }); } catch (e) {} }
+async function alFetch(f) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
+  try { const r = await fetch("aliments/" + f + ".json?v=" + AL_VERSION); if (!r.ok) return null; return await r.json(); } catch (e) { return null; }
+}
+// fichier du pays : celui de l'appareil s'il est à jour ; sinon téléchargé une fois puis gardé ; ancien fichier gardé si pas de réseau
+async function alFile(f) {
+  const kept = await alGet(f);
+  if (kept && kept.v === AL_VERSION) return kept.doc;
+  const fresh = await alFetch(f);
+  if (fresh) { await alPut(f, { v: AL_VERSION, doc: fresh, at: Date.now() }); return fresh; }
+  return kept ? kept.doc : null;
+}
+
+// ---------- chargement ----------
+function alLoad() {
+  if (!AL_ON()) { AL.state = "off"; return Promise.resolve(); }
+  const c = alCountry(), b = alBaseOf(c), want = b + (c === "ES" ? "+es" : "");
+  if (AL.key === want && (AL.state === "ok" || AL.state === "loading")) return AL.p;
+  AL.key = want; AL.state = "loading";
+  AL.p = (async () => {
+    const doc = await alFile(b), es = c === "ES" ? await alFile("es") : null;
+    if (AL.key !== want) return;
+    if (!doc || !Array.isArray(doc.aliments)) { AL.state = "err"; return; }
+    alBuild(doc, es, c); AL.state = "ok";
+  })().catch(() => { if (AL.key === want) AL.state = "err"; }).then(alChanged);
+  return AL.p;
+}
+function alBuild(doc, es, c) {
+  const ix = {}; doc.champs.forEach((k, i) => ix[k] = i);
+  const old = {}; if (doc.pays === "fr") AL_ANCIENS.split(",").forEach(x => { const [b, q] = x.split(":"); const f = FOODS_BASE[+b]; if (f) old["ciq:" + q] = f; });
+  const micro = Object.keys(typeof MICRO_REFS === "object" ? MICRO_REFS : {}).filter(k => ix[k] != null);
+  const foods = [], hay = [], byName = new Map();
+  doc.aliments.forEach(r => {
+    const per100 = {}; NUTR_KEYS.forEach(k => { const v = ix[k] != null ? r[ix[k]] : null; if (v != null) per100[k] = v; });
+    const m = {}; micro.forEach(k => { const v = r[ix[k]]; if (v != null) m[k] = v; });
+    const o = { id: r[ix.id], name: r[ix.nom], per100, unit: null, src: r[ix.src], etat: r[ix.etat] || "", fam: r[ix.famille] || "" };
+    if (Object.keys(m).length) o.micro100 = m;
+    const a = old[o.id]; if (a) { o.ancien = a.name; if (a.unit) o.unit = a.unit; }
+    const esName = c === "ES" && ix.es != null ? r[ix.es] : null;
+    const et = o.etat === "cuit" ? " cuit cuite" : o.etat === "cru" ? " cru crue" : "";
+    hay.push({ t: alToks(o.name + et), a: a ? alToks(a.name) : null, e: esName ? alToks(esName) : null, n: alNorm(o.name), len: o.name.length });
+    foods.push(o); byName.set(o.name, o);
+  });
+  let mots = null; if (es && es.mots) { mots = {}; Object.keys(es.mots).forEach(k => mots[alNorm(k)] = es.mots[k]); }
+  Object.assign(AL, { foods, hay, byName, es: mots, pays: c, n: foods.length, srcName: doc.pays === "us" ? "USDA FoodData Central" : "Anses, Table Ciqual 2025", mem: {} });
+}
+// base chargée : la recherche ouverte se met à jour (sans redessiner le champ, pour garder le clavier) ; profil nutrition redessiné
+function alChanged() {
+  try {
+    if (typeof S === "undefined") return;
+    if (S.sheet === addSheet && S.add && !S.add.sel && !S.add.items && S.add.tab === "search" && !S.add.offRes) {
+      const box = $("#qres"); if (box) { _searchRes = searchFoods(S.add.q); box.innerHTML = foodList(_searchRes); const c = $("#qcount"); if (c && S.add.q) c.textContent = _searchRes.length + " résultat(s)"; }
+    }
+    if (S.tab === "profilnut" && !S.sheet) render();
+    if (S.sheet === alSourcesSheet) renderSheet();
+  } catch (e) {}
+}
+
+// ---------- recherche ----------
+const AL_FAM_BASE = { viande: 1, volaille: 1, poisson: 1, oeuf: 1, feculent: 1, legume: 1, fruit: 1, laitier: 1, legumineuse: 1, pdt: 1, pain: 1, mg: 1, oleagineux: 1, fromage: 1 };
+const alHit = (toks, words) => words.every(w => toks.some(x => x.startsWith(w) || (w.length > 3 && w.endsWith("s") && x.startsWith(w.slice(0, -1)))));
+// mots espagnols (pays Espagne) : la phrase entière (« pechuga de pollo », « pol… ») et mot à mot (« pollo asado » → « poulet asado »)
+function alEsVariants(q, words) {
+  const M = AL.es; if (!M) return [];
+  const qn = words.join(" "), out = [];
+  Object.keys(M).forEach(k => { if (k === qn || (qn.length >= 3 && k.startsWith(qn))) M[k].forEach(fr => out.push(alToks(fr))); });
+  if (words.length > 1 && words.some(w => M[w])) out.push([].concat(...words.map(w => M[w] ? alToks(M[w][0]) : [w])));
+  const seen = new Set(); return out.filter(v => { const s = v.join(" "); if (!v.length || seen.has(s)) return false; seen.add(s); return true; }).slice(0, 8);
+}
+// note d'un nom trouvé : le nom commence par la recherche (+40), son 1er mot aussi (+30, +10 si mot entier : « lait » avant « laitue ») ; bonus selon le chemin
+const alRank = (toks, ws, bonus) => (toks.join(" ").startsWith(ws.join(" ")) ? 40 : 0) + (toks[0] && toks[0].startsWith(ws[0]) ? 30 : 0) + (toks[0] === ws[0] ? 10 : 0) + bonus;
+function alSearchBase(words, max) {
+  const vars = alEsVariants(words.join(" "), words), H = AL.hay, out = [];
+  AL.foods.forEach((f, i) => {
+    const h = H[i]; let best = null;
+    const tryHit = (toks, ws, bonus) => { if (toks && alHit(toks, ws)) { const r = alRank(toks, ws, bonus); if (best === null || r > best) best = r; } };
+    tryHit(h.t, words, 0); tryHit(h.a, words, 25); tryHit(h.e, words, 20); // nom, ancien nom de l'app, nom espagnol
+    vars.forEach(v => { tryHit(h.t, v, 0); tryHit(h.a, v, 25); }); // mots espagnols traduits
+    if (best === null) return;
+    let s = best;
+    if (AL_FAM_BASE[f.fam]) s += 15; else if (f.fam === "bebe") s -= 40;
+    s -= h.len / 8;
+    out.push([s, f]);
+  });
+  return out.sort((a, b) => b[0] - a[0]).slice(0, max).map(x => x[1]);
+}
+const alOldIds = () => { if (!AL.oldSet) { AL.oldSet = new Set(AL_ANCIENS.split(",").map(x => "b" + x.split(":")[0])); } return AL.oldSet; };
+// aliments de secours encore utiles une fois la base là : ceux sans fiche (whey, créatine, queso fresco de Burgos)
+const alKeep = () => FOODS_BASE.filter(f => !alOldIds().has(f.id));
+(function () {
+  const sf0 = searchFoods, af0 = allFoods;
+  searchFoods = function (q) {
+    if (AL.state !== "ok" || !AL.foods) return sf0.apply(this, arguments);
+    const words = alToks(q), recents = recentFoods();
+    if (!words.length) return recents.slice(0, 15);
+    const seen = new Set(), res = [], push = f => { const k = f.name + "|" + (f.brand || ""); if (seen.has(k)) return; seen.add(k); res.push(f); };
+    const mineHit = f => alHit(alToks(f.name + " " + (f.brand || "") + " " + (f.barcode || "")), words);
+    recents.filter(mineHit).forEach(push);
+    [...Object.values(myFoods()), ...alKeep()].filter(mineHit).forEach(push);
+    alSearchBase(words, 60).forEach(push);
+    return res.slice(0, 50);
+  };
+  // autres domaines (frigo, recettes) : les anciens aliments d'abord (mêmes noms qu'avant), puis la base
+  allFoods = function () { return AL.state === "ok" && AL.foods ? [...af0.apply(this, arguments), ...AL.foods] : af0.apply(this, arguments); };
+})();
+
+// ---------- fiche : pastille CRU / CUIT et source ----------
+function alInfo(f) {
+  if (!f || !f.name) return { etat: "", source: null };
+  let etat = f.etat, src = f.osrc || f.src;
+  const b = (etat == null || !AL_SRC_TXT[src]) && AL.byName ? AL.byName.get(f.name) : null;
+  if (b && (f.src === "récent" || f.src === b.src)) { if (etat == null) etat = b.etat; if (!AL_SRC_TXT[src]) src = b.src; }
+  if (etat == null) etat = /\(cuite?s?\)/i.test(f.name) ? "cuit" : /\(crue?s?\)/i.test(f.name) ? "cru" : "";
+  return { etat: etat === "cru" || etat === "cuit" ? etat : "", source: AL_SRC_TXT[src] || null };
+}
+const alPill = f => { const e = alInfo(f).etat; return e ? ` <span class="alpill ${e}">${e === "cru" ? "CRU" : "CUIT"}</span>` : ""; };
+function alSourceLine(f) { const s = alInfo(f).source; return s ? `<div class="xs mut alsrc">Source : ${esc(s)}</div>` : ""; }
+
+// ---------- profil : pays des aliments, sources des données ----------
+function alLine() {
+  const c = alCountry(), n = AL.state === "ok" ? AL.n : 0;
+  if (AL.state === "ok") return `${n.toLocaleString("fr-FR")} aliments · ${AL.srcName}${c === "ES" ? " · noms espagnols reconnus" : ""} · gardée sur ton appareil`;
+  if (AL.state === "loading") return "Chargement de la base d'aliments…";
+  if (AL.state === "off") return "Base complète disponible dans l'app en ligne.";
+  return "Base pas encore chargée : elle arrive dès que tu as internet (en attendant, 86 aliments courants).";
+}
+function alState() {
+  return { pays: alCountry(), devine: alGuessed(), etat: AL.state, n: AL.state === "ok" ? AL.n : 0, ligne: alLine(), choix: AL_PAYS.map(x => x.slice()),
+    sources: AL_SOURCES.map(s => ({ t: s.t, l: s.l.slice(), url: s.url })), note: AL_NOTE };
+}
+function alProfileCard() {
+  const c = alCountry();
+  return `<div class="card alcard"><h2>Pays des aliments</h2><div class="segtabs" role="radiogroup" aria-label="Pays des aliments">${AL_PAYS.map(([id, l]) => `<button class="${c === id ? "on" : ""}" role="radio" aria-checked="${c === id}" data-act="alPays" data-v="${id}">${l}</button>`).join("")}</div>
+    <p class="xs mut" style="margin:0">${esc(alLine())}${alGuessed() ? " · deviné d'après ton téléphone" : ""}</p>
+    <button class="ghost small" style="margin-top:6px;padding-left:0" data-act="alSources">Sources des données ›</button></div>`;
+}
+function alSourcesSheet() {
+  return `<div class="row between"><h2>Sources des données</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
+    ${AL_SOURCES.map(s => `<div class="card"><b>${esc(s.t)}</b>${s.l.map(x => `<p class="xs" style="margin:4px 0 0">${esc(x)}</p>`).join("")}<p class="xs mut" style="margin:4px 0 0">${esc(s.url)}</p></div>`).join("")}
+    <p class="xs mut">${esc(AL_NOTE)} La base est gardée sur ton appareil et marche sans réseau ; elle n'est jamais envoyée dans ton compte.</p>`;
+}
+Object.assign(ACT, {
+  alPays: el => { alSet(el.dataset.v); render(); },
+  alSources: () => openSheet(alSourcesSheet)
+});
+// 1er chargement après le 1er dessin (la page d'entrée ne bouge pas), puis à chaque changement du pays (profil synchronisé)
+if (typeof Store !== "undefined" && Store.on) Store.on(() => { if (AL.key && AL.state !== "off") { const c = alCountry(); if (alBaseOf(c) + (c === "ES" ? "+es" : "") !== AL.key) alLoad(); } });
+setTimeout(alLoad, 900);

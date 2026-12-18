@@ -171,6 +171,7 @@ nav.tabs button{min-width:0;flex:1;padding:6px 2px;font-size:10.5px}nav.tabs but
 .wkrev .wkrev-why{margin-top:8px;font-size:13px;color:var(--mut,#6b7280)}
 .wkrev .wkrev-warn{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--chip);font-size:13px;color:var(--fn-warn,#9a5b00)}
 /* Profil nutrition (lot L3, 18/12, profilnut.js) */
+.alpill{display:inline-block;vertical-align:2px;margin-left:6px;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.04em;background:var(--chip);color:var(--txt)}.alpill.cru{background:color-mix(in srgb,var(--grn,#16a34a) 16%,var(--card));color:var(--txt)}.alpill.cuit{background:color-mix(in srgb,var(--org,#ea580c) 16%,var(--card));color:var(--txt)}.alsrc{margin-top:2px}
 .pnwarn{color:var(--mut)}.pnwarn.al{color:var(--fn-warn,#9a5b00);font-weight:600}
 .pnfold{padding:0;overflow:hidden}.pnhead{display:flex;align-items:center;gap:10px;width:100%;background:transparent;color:var(--txt);padding:14px 16px;text-align:left;border-radius:0}
 .pnhead b{display:block;font-size:17px}.pnhead .xs{display:block;margin-top:2px;font-weight:400}.pnbody{padding:0 16px 14px}

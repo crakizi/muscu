@@ -9,7 +9,9 @@ export type Entry = Macros & { id: string; meal: string; name: string; brand: st
 export type DayData = { k: string; today: string; totals: Macros; targets: Macros; type: { emoji: string; label: string; src: string }; meals: string[]; entries: Entry[] };
 export type Food = { id?: string; name: string; brand?: string; barcode?: string; src?: string; unit?: number | null; lastG?: number;
   per100: Partial<Macros> & Record<string, number>; portions: [string, number][];
-  warn?: { txt: string; al: boolean } | null }; // profil nutrition (lot L3) : « contient : lait » (al = allergie) ou « tu ne manges pas : porc »
+  warn?: { txt: string; al: boolean } | null; // profil nutrition (lot L3) : « contient : lait » (al = allergie) ou « tu ne manges pas : porc »
+  etat?: 'cru' | 'cuit' | ''; source?: string | null; // base d'aliments (lot L2) : pastille CRU / CUIT, « Source : Anses, Table Ciqual 2025 »
+  ancien?: string }; // ancien nom de l'app (avant la base), reconnu dans la recherche
 
 // Date du jour sous la forme AAAA-MM-JJ (comme le web)
 export function addDays(k: string, n: number) { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
