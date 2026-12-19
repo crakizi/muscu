@@ -487,3 +487,9 @@ html.dark .svfin,html.dark .svplay,html.dark .svkey.go,html.dark .svrir button.o
 .oilopts{margin-top:12px;padding:4px 14px}.oilopt{display:flex;align-items:center;width:100%;gap:8px;background:transparent;color:var(--txt);font:inherit;font-size:15px;padding:12px 0;border-bottom:1px solid var(--line);text-align:left}.oilopts .oilopt:last-of-type{border-bottom:0}
 .oilq b{font-size:20px}
 .entry.oilrow-j{padding:5px 0 7px 14px;border-top:0;margin-top:-6px;color:var(--mut)}.entry.oilrow-j .grow{color:var(--mut)}
+/* Nutrition — lisser un écart (ecart.js, 19/12) : couleurs du domaine, jamais de rouge */
+.ecoffer{background:color-mix(in srgb,var(--org,#f59e0b) 9%,var(--card));border:1px solid color-mix(in srgb,var(--org,#f59e0b) 30%,var(--line))}
+.ecoffer p{margin:6px 0 12px}
+.ecline{margin-top:10px;text-align:center;font-weight:600;color:var(--txt)}
+.ecplan{background:color-mix(in srgb,var(--kc,#0d9488) 8%,var(--card));border:1px solid color-mix(in srgb,var(--kc,#0d9488) 25%,var(--line))}
+.ecplan p{margin:4px 0 0}.ecplan .ghost{color:var(--kc,#0d9488);font-weight:700}

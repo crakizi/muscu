@@ -38,7 +38,9 @@ const DAY_SRC_LABEL = { "raté": "séance pas faite" };
 function daySrcLabel(src) { return DAY_SRC_LABEL[src] || src; }
 function dayType(k) { return dayTypeInfo(k || todayKey()).type; }
 // Objectifs du jour : même moyenne sur la semaine (lun→dim) que l'objectif actuel, glucides déplacés vers les jours d'entraînement.
-function dayTargets(k) {
+// « Lisser un écart » (ecart.js, 19/12) : pendant un lissage accepté, l'objectif du jour baisse (glucides et lipides seulement).
+function dayTargets(k) { const T = dayTargetsBase(k); return typeof ecApply === "function" ? ecApply(k || todayKey(), T) : T; }
+function dayTargetsBase(k) {
   k = k || todayKey(); const T = targets(); const C = nutCfg(); const I = doneIndex();
   const type = dayTypeInfo(k, I).type;
   const base = { kcal: T.kcal, p: T.p, g: T.c, l: T.f, c: T.c, f: T.f, type, cycle: false };
@@ -183,15 +185,16 @@ function viewTodayN() {
        ${k <= today ? `<button class="ghost small" style="width:100%" data-act="estimOpen">Journée oubliée ? Estimer les kcal</button>` : ""}`
     : S.byMeal ? mealGroupsHTML(k, all, nutEntryRow, T) : all.map(nutEntryRow).join("") + nextMealLine(k, T);
   return `${statusBanner()}
-  ${k === today ? `${onboardingHTML()}${checkinCardHTML()}${deloadAdvice() && !isDeloadReal() ? deloadCardHTML() : ""}${bilans().length && bilanDue() ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="blOpen">📸 Bilan photo de la semaine</button>` : ""}` : ""}
+  ${k === today ? `${onboardingHTML()}${typeof ecOfferHTML === "function" ? ecOfferHTML() : ""}${checkinCardHTML()}${deloadAdvice() && !isDeloadReal() ? deloadCardHTML() : ""}${bilans().length && bilanDue() ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="blOpen">📸 Bilan photo de la semaine</button>` : ""}` : ""}
   ${weekStripHTML(k)}
   ${k > today ? "" : dailyStripN(d, k)}
   ${dayTypePillHTML(k)}
-  <div class="card" style="margin-top:4px">${remainHTML(t, T)}
+  <div class="card" style="margin-top:4px">${remainHTML(t, T)}${typeof ecLineHTML === "function" ? ecLineHTML(T) : ""}
     <details class="ndet"><summary class="xs mut">Fibres, sucres, sel…</summary><div class="chips" style="margin-top:6px">${mini("Fibres", t.fib, FIB_GOAL)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>${micro}</details>
     ${k === today ? `<button class="chip" style="margin-top:8px" data-act="aiFinish">💡 Que manger ensuite ?</button>` : ""}
     ${S.aiOut.today ? `<div class="ai-out">${aiRich(S.aiOut.today)}</div>` : ""}
   </div>
+  ${k === today && typeof ecPlanHTML === "function" ? ecPlanHTML() : ""}
   <div class="card"><div class="row between"><h3 style="margin:0">Mangé <span class="mut sm">${r0(t.kcal)} kcal</span></h3><div class="row" style="gap:6px">${more}<button class="small" data-act="openAdd" data-v="">+ Ajouter</button></div></div>
     ${list}</div>`;
 }
