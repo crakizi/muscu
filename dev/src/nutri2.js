@@ -122,8 +122,8 @@ function weightTrendAt(k) {
   for (let i = 180; i >= 0; i--) { const x = addDays(k, -i), w = +(Store.get("d-" + x)?.weight || 0); if (w) { tr = tr == null ? w : tr + WT_ALPHA * (w - tr); raw = w; rawK = x; } }
   return { trend: tr == null ? null : r1(tr), raw, rawK };
 }
-function weightPillVal(d, k) { if (!d.weight) return ""; const W = weightTrendAt(k); return `${W.trend ?? r1(d.weight)} kg`; } // pesée brute : dans la fiche détail
-function weightLineHTML() { const W = weightTrendAt(); return W.trend == null ? "" : `<div class="row" style="gap:14px;align-items:baseline;margin-bottom:6px"><div><span class="big">${W.trend}</span> <span class="sm">kg</span><div class="xs mut">tendance lissée</div></div><div class="sm mut">dernière pesée : ${r1(W.raw)} kg<div class="xs">${fmtDay(W.rawK)}</div></div></div>`; }
+function weightPillVal(d, k) { if (!d.weight) return ""; const W = weightTrendAt(k); return uBk(W.trend ?? r1(d.weight)); } // pesée brute : dans la fiche détail
+function weightLineHTML() { const W = weightTrendAt(); return W.trend == null ? "" : `<div class="row" style="gap:14px;align-items:baseline;margin-bottom:6px"><div><span class="big">${uBn(W.trend)}</span> <span class="sm">${uB()}</span><div class="xs mut">tendance lissée</div></div><div class="sm mut">dernière pesée : ${uBk(r1(W.raw))}<div class="xs">${fmtDay(W.rawK)}</div></div></div>`; }
 
 // ---- réglages (profil) ----
 function dayTypeCardHTML() {

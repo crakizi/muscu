@@ -120,14 +120,14 @@ ${weekStripHTML(k)}
 function dailyStripHTML(d) {
   const p = profile(); const sport = (d.acts || []).reduce((t, a) => t + a.min, 0);
   const pill = (ico, val, ph) => `<button class="dpill ${val ? "" : "empty"}" data-act="openDaily">${ico} ${val || ph}</button>`;
-  return `<div class="dstrip">${pill("⚖️", typeof weightPillVal === "function" ? weightPillVal(d, S.day) : d.weight ? r1(d.weight) + " kg" : "", "Poids")}${pill("👣", d.steps ? d.steps.toLocaleString("fr-FR") : "", "Pas")}${pill("😴", d.sleep ? d.sleep + " h" : "", "Sommeil")}${pill("⚽", sport ? sport + " min" : "", "Sport")}${p.moodTrack ? pill("🙂", d.mood ? d.mood + "/5" : "", "Humeur") : ""}</div>`;
+  return `<div class="dstrip">${pill("⚖️", typeof weightPillVal === "function" ? weightPillVal(d, S.day) : d.weight ? uBk(r1(d.weight)) : "", "Poids")}${pill("👣", d.steps ? d.steps.toLocaleString("fr-FR") : "", "Pas")}${pill("😴", d.sleep ? d.sleep + " h" : "", "Sommeil")}${pill("⚽", sport ? sport + " min" : "", "Sport")}${p.moodTrack ? pill("🙂", d.mood ? d.mood + "/5" : "", "Humeur") : ""}</div>`;
 }
 function dailySheet() {
   const d = day(S.day); const p = profile();
   const scale = (key, lab) => `<div><div class="xs mut">${lab}</div><div class="scale">${[1, 2, 3, 4, 5].map(i => `<button class="${d[key] === i ? "on" : ""}" data-act="setScale" data-k="${key}" data-v="${i}">${i}</button>`).join("")}</div></div>`;
   return `<div class="row between"><h2>Suivi du jour</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     ${d.health ? `<div class="banner health">❤️ Apple Santé : ${d.steps ? d.steps.toLocaleString("fr-FR") + " pas · " : ""}${d.health.active} kcal actives${d.sleep ? " · sommeil " + d.sleep + " h" : ""}</div>` : ""}
-    <div class="row"><div class="grow"><label>Poids (au réveil, à jeun, après les toilettes)</label><input id="inW" type="number" step="0.1" inputmode="decimal" value="${d.weight || ""}" placeholder="80.2"></div>
+    <div class="row"><div class="grow"><label>Poids (au réveil, à jeun, après les toilettes)</label><input id="inW" type="number" step="0.1" inputmode="decimal" value="${uBVal(d.weight) || ""}" placeholder="${uB() === "lb" ? "176.4" : "80.2"}"></div>
     <div class="grow"><label>Pas</label><input id="inSteps" type="number" inputmode="numeric" value="${d.steps || ""}" placeholder="8500"></div>
     <div class="grow"><label>Sommeil (h)</label><input id="inSleep" type="number" step="0.25" inputmode="decimal" value="${d.sleep || ""}" placeholder="7.5"></div></div>
     <button style="width:100%;margin-top:8px" data-act="saveDaily">Enregistrer</button>
@@ -564,8 +564,8 @@ function drawCharts() {
   const CC = cv => typeof dsChartColors === "function" ? dsChartColors(cv) : { point: "#94a3b8", trend: "#2563eb", bars: "#60a5fa", target: "#f59e0b", rm: "#e5484d" };
   const ws = weightSeries(90);
   if ($("#chW")) charts.push(new Chart($("#chW"), { type: "line", data: { labels: ws.map(x => fmtDay(x.k)), datasets: [
-    { label: "Pesée", data: ws.map(x => x.w), showLine: false, pointRadius: 3, borderColor: CC($("#chW")).point, backgroundColor: CC($("#chW")).point, _ds: { borderColor: "point", backgroundColor: "point" } },
-    { label: "Tendance", data: ws.map(x => r1(x.t)), pointRadius: 0, borderColor: CC($("#chW")).trend, tension: .3, _ds: { borderColor: "trend" } }] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 6 } } } } }));
+    { label: "Pesée", data: ws.map(x => (uB() === "lb" ? uBShow(x.w) : x.w)) /* livres : unites.js */, showLine: false, pointRadius: 3, borderColor: CC($("#chW")).point, backgroundColor: CC($("#chW")).point, _ds: { borderColor: "point", backgroundColor: "point" } },
+    { label: "Tendance", data: ws.map(x => uB() === "lb" ? uBShow(x.t) : r1(x.t)), pointRadius: 0, borderColor: CC($("#chW")).trend, tension: .3, _ds: { borderColor: "trend" } }] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 6 } } } } }));
   const ks = [...Array(14)].map((_, i) => addDays(todayKey(), i - 13)); const T = targets();
   if ($("#chK")) charts.push(new Chart($("#chK"), { type: "bar", data: { labels: ks.map(k => fmtDay(k).split(" ").slice(0, 2).join(" ")), datasets: [
     { label: "Apports", data: ks.map(k => r0(dayTotals(k).kcal)), backgroundColor: CC($("#chK")).bars, borderRadius: 4, _ds: { backgroundColor: "bars" } },
@@ -643,20 +643,20 @@ function viewProfile() {
   const nDays = Store.ids("d-").filter(k => (Store.get(k)?.entries || []).length).length;
   return `${statusBanner()}<h1>Profil</h1>
     <div class="card profhead"><div class="row" style="gap:14px;align-items:center"><div class="avatar">V</div><div><div class="b" style="font-size:20px">Vuthy</div>
-      <div class="xs mut">${p.age || "?"} ans · ${p.height || "?"} cm · ${typeof weightTrendAt === "function" && weightTrendAt().trend != null ? `${weightTrendAt().trend} kg tendance · pesée ${r1(weightTrendAt().raw)}` : `${wk.avg ?? r1(latestWeight())} kg${wk.avg ? " (moyenne de la semaine)" : ""}`}</div><div class="xs">🎯 ${esc(GOALS[p.goal].label)} · ${T.kcal} kcal</div></div></div>
+      <div class="xs mut">${p.age || "?"} ans · ${p.height || "?"} cm · ${typeof weightTrendAt === "function" && weightTrendAt().trend != null ? `${uBk(weightTrendAt().trend)} tendance · pesée ${uBn(r1(weightTrendAt().raw))}` : `${uBk(wk.avg ?? r1(latestWeight()))}${wk.avg ? " (moyenne de la semaine)" : ""}`}</div><div class="xs">🎯 ${esc(GOALS[p.goal].label)} · ${T.kcal} kcal</div></div></div>
       <div class="pstats"><div><b>${nW}</b><span>séances</span></div><div><b>${nDays}</b><span>jours notés</span></div><div><b>🔥 ${typeof streakDays === "function" ? streakDays() : 0}</b><span>d'affilée</span></div><div><b>${nB}</b><span>bilans</span></div></div>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="sec small" data-act="blOpen">📸 Bilan de la semaine</button><button class="sec small" data-act="checkinHist">📋 Check-ins</button><button class="sec small" data-act="quickWeight">⚖️ Mon poids</button></div></div>
     ${typeof appModeCardHTML === "function" ? appModeCardHTML() : ""}
     <div class="card"><h2>Séance</h2><p class="xs mut" style="margin:0 0 6px">« Dernière fois » montre la même série de ta séance précédente :</p>
       <div class="chips">${[["any", "N'importe quelle séance"], ["routine", "Même routine"]].map(([k, l]) => `<button class="chip ${(p.lastScope || "any") === k ? "on" : ""}" data-act="lastScope" data-v="${k}">${l}</button>`).join("")}</div>
       <p class="xs mut" style="margin:12px 0 6px">Poids des barres, pour le calculateur de disques (la charge notée compte la barre) :</p>
-      <div class="barkg">${[["barre", "Barre droite"], ["ez", "Barre EZ"], ["smith", "Smith"]].map(([k, l]) => `<label>${l}<span><input type="number" step="0.5" min="0" inputmode="decimal" data-act="barKg" data-v="${k}" value="${barKg(k) ?? ""}" placeholder="?"> kg</span></label>`).join("")}</div>
+      <div class="barkg">${[["barre", "Barre droite"], ["ez", "Barre EZ"], ["smith", "Smith"]].map(([k, l]) => `<label>${l}<span><input type="number" step="0.5" min="0" inputmode="decimal" data-act="barKg" data-v="${k}" value="${uWVal(barKg(k)) ?? ""}" placeholder="?"> ${uW()}</span></label>`).join("")}</div>
       <p class="xs mut" style="margin:6px 0 0">Smith : regarde l'étiquette de la machine ; mets 0 si tu ne sais pas (on compte alors juste les disques).</p>
       ${banned().size ? `<p class="xs mut" style="margin:12px 0 6px">Exercices écartés (« Ne plus jamais me proposer ») :</p>${[...banned()].map(id => `<div class="row between" style="align-items:center;margin:4px 0"><span class="sm">${esc(getEx(id).name)}</span><button class="ghost small" data-act="unban" data-v="${id}">Remettre</button></div>`).join("")}` : ""}</div>
     <div class="card"><h2>Objectif</h2><div class="chips">${Object.entries(GOALS).map(([k, g]) => `<button class="chip ${p.goal === k ? "on" : ""}" data-act="setGoal" data-v="${k}">${g.label}</button>`).join("")}</div>
       <p class="xs mut">Change quand tu veux : les cibles se recalculent tout de suite. Maintien = 0 %, Recomposition = −5 %, Masse = +8 %, Sèche = −20 % par rapport à ta dépense.</p></div>
     <div class="card"><h2>Mes infos</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">
-      ${f("age", "Âge", p.age)}${f("height", "Taille (cm)", p.height, "0.5")}${f("weight", "Poids de départ (kg)", p.weight, "0.1")}
+      ${f("age", "Âge", p.age)}${f("height", "Taille (cm)", p.height, "0.5")}${f("weight", `Poids de départ (${uB()})`, uBVal(p.weight), "0.1")}
       <div><label>Activité hors muscu</label><select id="p_activity">${[[1.4, "Peu actif (assis)"], [1.55, "Modéré (étudiant + muscu)"], [1.7, "Actif"], [1.85, "Très actif"]].map(([v, l]) => `<option value="${v}" ${+p.activity === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       ${f("protPerKg", "Protéines (g/kg)", p.protPerKg, "0.1")}${f("fatPerKg", "Lipides (g/kg)", p.fatPerKg, "0.1")}
       ${f("manualKcal", "Kcal manuelles (vide = auto)", p.manualKcal, "10")}${f("increment", "Cran de charge (kg)", p.increment, "0.5")}</div>

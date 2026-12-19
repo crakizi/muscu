@@ -5,6 +5,7 @@
 // Mêmes types de record que Progrès et l'app web (measure.ts : charge max, 1 rep (vrai 1RM), reps max, volume max (série),
 // moins d'aide, durée max, distance max) ; jamais la 1re fois ; échauffements seulement avec « Échauffement dans les stats ».
 // Règles pures, testées : records-live.test.ts (copie injectée dans la page web : bestsJs, mêmes cas).
+import { isLb, LB } from './unites.ts';
 import { fmtSet, type MSet, type Mt, type Prior, type RecKind, recordKindLive, recordLabel, repsText, recView } from './measure.ts';
 
 export type DSet = MSet & { d?: number }; // série d'avant avec sa date
@@ -106,10 +107,11 @@ export const REC_WHY: Record<RecKind, string> = {
 export function recGap(k: RecKind, before: BestSet | null, after: BestSet | MSet): string {
   if (!before) return '';
   const d = (v: number, u: string) => `${v > 0 ? '+' : '−'}${num(Math.abs(v))}${u}`;
-  if (k === 'charge' || k === 'one') return d(nz(after.w) - before.w, ' kg');
+  const L = isLb() ? 1 / LB : 1, U = isLb() ? ' lb' : ' kg'; // livres : Profil › Unités
+  if (k === 'charge' || k === 'one') return d((nz(after.w) - before.w) * L, U);
   if (k === 'reps') return d(nz(after.r) - before.r, ' rep' + (Math.abs(nz(after.r) - before.r) > 1 ? 's' : ''));
-  if (k === 'volume') return d(nz(after.w) * nz(after.r) - before.w * before.r, ' kg de volume');
-  if (k === 'aid') return `${num(before.w - nz(after.w))} kg d’aide en moins`;
+  if (k === 'volume') return d((nz(after.w) * nz(after.r) - before.w * before.r) * L, `${U} de volume`);
+  if (k === 'aid') return `${num((before.w - nz(after.w)) * L)}${U} d’aide en moins`;
   if (k === 'time') return d(nz(after.sec) - nz(before.sec), ' s');
   return d(nz(after.km) - nz(before.km), ' km');
 }

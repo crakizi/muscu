@@ -18,6 +18,7 @@ import { navOnce } from '@/data/once';
 import { cellTxt, cellVal, type Field, nextCell, padKey, padNum, padStep, type PadState, stepBy } from '@/data/pad';
 import { dayLabel } from '@/data/past-day';
 import { setPlateMin } from '@/data/plates';
+import { isLb, LB, setUnits, STEP_LB, wIn, wNum, wShow, wSnap, wTxt, wVol } from '@/data/unites';
 import { capCrossed, RECORD_CAPS } from '@/data/record-caps';
 import { Feel, Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { recordFx } from '@/data/record-fx';
@@ -41,7 +42,7 @@ export function Seance() {
   const { vm, ready } = useSeance();
   const live = vm?.live; const { open } = useShell();
   // Réglages muscu (Profil, livraison D) : plus petit disque = calcul des disques (la cloche : app/index.tsx, sur tous les onglets)
-  setPlateMin(vm?.plateMin);
+  setPlateMin(vm?.plateMin); setUnits(vm?.uW, vm?.uB); // livres : Profil › Unités (20/12)
   return (
     <View style={{ flex: 1, backgroundColor: t.page }}>
       {/* séance en cours : en grand (Live) par-dessus la page de l'onglet Séance (LiveIdle), qu'on voit en la glissant vers le bas ;
@@ -56,7 +57,7 @@ export function Seance() {
 export function SeanceSheet() {
   const t = useTokens('muscu');
   const { vm, ready } = useSeance();
-  setPlateMin(vm?.plateMin);
+  setPlateMin(vm?.plateMin); setUnits(vm?.uW, vm?.uB);
   if (!vm) return <View style={[StyleSheet.absoluteFill, { backgroundColor: t.page }]}><Loading t={t} ready={ready} /></View>;
   return vm.live ? <Live t={t} /> : null;
 }
@@ -290,11 +291,15 @@ function Live({ t }: { t: Tokens }) {
   useEffect(() => { if (!undo) return; const to = setTimeout(() => setUndo(null), 5000); return () => clearTimeout(to); }, [undo]);
   // valeurs « optimistes » le temps que le moteur web renvoie la séance (évite de noter deux fois la même ligne en touchant vite)
   const exOf = (i: number): LiveEx => (optimLive(optim[i], live.ex[i], now) ? { ...live.ex[i], sets: optim[i].sets, pend: optim[i].pend } : live.ex[i]);
-  const stepOf = (e: LiveEx) => stepFor(e.eq, vm!.inc, vm!.plateMin);
+  // livres : cran de 5 lb (en kg pour les règles du tableau) ; le pavé, lui, compte en lb (padStepOf)
+  const stepOf = (e: LiveEx) => (isLb() ? STEP_LB * LB : stepFor(e.eq, vm!.inc, vm!.plateMin));
+  const padStepOf = (e: LiveEx, f: string) => (isLb() && f === 'w' ? STEP_LB : stepOf(e));
   type Edit = { i: number; rows: Row[]; sets: SetRow[] };
   const rowsOf = (i: number, pend?: Pend[], sets?: SetRow[]) => { const e = exOf(i), mt = e.mt ?? 'wr';
-    return buildRows({ sets: sets ?? e.sets, pend: pend ?? e.pend, prev: e.prev?.sets ?? null, planK: e.planK, planN: e.planN, sug: mt === 'wr' ? e.sug : null,
-      rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw, start: e.start, bar: e.bar?.kg }); };
+    const rows = buildRows({ sets: sets ?? e.sets, pend: pend ?? e.pend, prev: e.prev?.sets ?? null, planK: e.planK, planN: e.planN, sug: mt === 'wr' ? e.sug : null,
+      rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw, start: e.start, bar: e.bar?.kg });
+    if (isLb()) rows.forEach(r => { if (!r.logged && !r.typed.w && r.vals.w != null && r.vals.w > 0) r.vals.w = wSnap(r.vals.w); }); // livres : vraies charges en lb (unites.ts)
+    return rows; };
   const keep = (i: number, sets: SetRow[], pend: Pend[]) => setOptim(o => ({ ...o, [i]: { sets, pend, at: Date.now() } }));
   const C = vm?.caps ?? {}; // ce que sait faire l'app web en ligne (pas de bouton qui ne ferait rien)
 
@@ -331,7 +336,7 @@ function Live({ t }: { t: Tokens }) {
         const sets = e.sets.map((x, k) => { if (k !== r.idx) return x; const o: SetRow = { ...x, r: p.r }; if (p.rp) o.rp = p.rp; else delete o.rp; return o; });
         keep(i, sets, pendOf(rows)); return { i, sets, rows: rowsOf(i, pendOf(rows), sets) }; }
       const pend = typeReps(rows, row, p); keep(i, e.sets, pend); act('pend', { i, pend }); return { i, sets: e.sets, rows: rowsOf(i, pend) }; }
-    const v = cellVal(c?.pf ?? field, pad.text);
+    const v0 = cellVal(c?.pf ?? field, pad.text), v = field === 'w' && v0 != null && isLb() ? wIn(v0) ?? v0 : v0; // lb tapé → kg en précision pleine
     if (r.logged) { const s0 = e.sets[r.idx]; if (!s0 || v == null) return same;
       const nx = { w: s0.w, r: s0.r, sec: s0.sec, km: s0.km, [field]: v };
       act('edit', { i, j: r.idx, w: nx.w, r: nx.r, sec: nx.sec, km: nx.km, rir: s0.rir, kind: r.kind });
@@ -343,7 +348,7 @@ function Live({ t }: { t: Tokens }) {
   const openCell = (i: number, row: number, field: Field) => {
     if (focus && (focus.i !== i || focus.row !== row || focus.field !== field)) commit();
     const r = rowsOf(i)[row]; if (!r) return; const c = colOf(i, field), v = r.vals[field];
-    setFocus({ i, row, field }); setPad({ text: field === 'r' && r.vals.rp ? repsTxt(v, r.vals.rp) : cellTxt(c?.pf ?? field, v), fresh: true }); setBubble(null);
+    setFocus({ i, row, field }); setPad({ text: field === 'r' && r.vals.rp ? repsTxt(v, r.vals.rp) : field === 'w' && isLb() ? (v == null ? '' : wNum(v)) : cellTxt(c?.pf ?? field, v), fresh: true }); setBubble(null);
     setTimeout(() => { const y = ys.current[i]; if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y + 120 + row * 48 - 160), animated: true }); }, 50);
   };
   const close = () => { const res = commit(); setFocus(null); setPad(null); return res; };
@@ -378,7 +383,7 @@ function Live({ t }: { t: Tokens }) {
   };
   // faute de frappe (décision 7, 18/12) : « C'est bon ? » avant de noter un chiffre énorme (règle bigAsk, la même que le web)
   const askBig = (i: number, at: number, a: NonNullable<ReturnType<typeof bigAsk>>) => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    Alert.alert('C’est bon ?', `${exOf(i).name}\n${bigMsg(a)}`, [{ text: 'Corriger', style: 'cancel', onPress: () => openCell(i, at, a.f) }, { text: 'Oui, c’est bon', onPress: () => check(i, at, true) }]); };
+    Alert.alert('C’est bon ?', `${exOf(i).name}\n${bigMsg(a, isLb() ? wTxt : undefined)}`, [{ text: 'Corriger', style: 'cancel', onPress: () => openCell(i, at, a.f) }, { text: 'Oui, c’est bon', onPress: () => check(i, at, true) }]); };
   const check = (i: number, at: number, ok = false) => {
     const res = focus?.i === i ? commit() : null, e = exOf(i), mt = e.mt ?? 'wr'; let rows = res?.rows ?? rowsOf(i), row = rows[at]; if (!row) return;
     // ✓ pendant le chrono : arrêter et noter (le bouton « Arrêter et noter » du web)
@@ -532,8 +537,8 @@ function Live({ t }: { t: Tokens }) {
           </Pressable>
         )}
         </View>
-        <View style={[s.stats, { borderColor: t.line }]} accessible accessibilityLabel={`Durée ${fmtDur(durMs)}, volume ${tot.vol} kilos, ${tot.n} séries`}>
-          <Stat t={t} k="Durée" v={fmtDur(durMs)} /><Stat t={t} k="Volume" v={`${tot.vol.toLocaleString('fr-FR')} kg`} /><Stat t={t} k="Séries" v={String(tot.n)} />
+        <View style={[s.stats, { borderColor: t.line }]} accessible accessibilityLabel={`Durée ${fmtDur(durMs)}, volume ${isLb() ? `${wVol(tot.vol)} livres` : `${tot.vol} kilos`}, ${tot.n} séries`}>
+          <Stat t={t} k="Durée" v={fmtDur(durMs)} /><Stat t={t} k="Volume" v={isLb() ? `${wVol(tot.vol).toLocaleString('fr-FR')} lb` : `${tot.vol.toLocaleString('fr-FR')} kg`} /><Stat t={t} k="Séries" v={String(tot.n)} />
         </View>
         {live.paused ? (
           <View style={[s.pbanner, { backgroundColor: t.hero }]}>
@@ -569,13 +574,13 @@ function Live({ t }: { t: Tokens }) {
       </ScrollView>
       {focus && fe && fr && fcol && pad && (
         <NumPad t={t} bottom={0} field={fpf} info={fe.mt === 'dist' ? fmtPace(focus.field === 'km' ? fval : fr.vals.km, focus.field === 'sec' ? fval : fr.vals.sec) : null} label={`${fcol.lab} · ${kindName(fr)}`}
-          step={stepOf(fe)} kind={fr.kind} showRir={live.rirToday !== false && !fe.rirOff && (fe.mt ?? 'wr') !== 'time' && (fe.mt ?? 'wr') !== 'dist'} rir={fr.rir}
-          plates={(fe.mt ?? 'wr') === 'wr' && fe.bar && focus.field === 'w' ? { total: pad.fresh ? fr.vals.w ?? 0 : padNum(pad.text) ?? 0, bar: fe.bar.kg } : null}
+          step={padStepOf(fe, focus.field)} kind={fr.kind} showRir={live.rirToday !== false && !fe.rirOff && (fe.mt ?? 'wr') !== 'time' && (fe.mt ?? 'wr') !== 'dist'} rir={fr.rir}
+          plates={(fe.mt ?? 'wr') === 'wr' && fe.bar && focus.field === 'w' ? { total: pad.fresh ? (isLb() ? wShow(fr.vals.w ?? 0) ?? 0 : fr.vals.w ?? 0) : padNum(pad.text) ?? 0, bar: fe.bar.kg == null ? null : isLb() ? wShow(fe.bar.kg) ?? null : fe.bar.kg } : null}
           onKey={k => setPad(p => (p ? padKey(p, k, fpf) : p))}
           onStep={d => setPad(p => { if (fpf === 'rp') { const q = parseReps(p && !p.fresh ? p.text : repsTxt(fr.vals.r, fr.vals.rp)), L = q ? q.rp ?? [q.r] : [0]; // − / + : la dernière mini-série
               L[L.length - 1] = Math.max(0, L[L.length - 1] + d); return { text: L.join('+'), fresh: false }; }
-            const cur = p && !p.fresh ? cellVal(fpf, p.text) : fr.vals[focus.field];
-            return { text: cellTxt(fpf, stepBy(cur ?? 0, padStep(fpf, stepOf(fe)), d)), fresh: false, man: fpf === 'min' }; })}
+            const lb = fpf === 'w' && isLb(), cur = p && !p.fresh ? cellVal(fpf, p.text) : lb ? wShow(fr.vals.w) : fr.vals[focus.field];
+            return { text: cellTxt(fpf, stepBy(cur ?? 0, padStep(fpf, padStepOf(fe, focus.field)), d)), fresh: false, man: fpf === 'min' }; })}
           onRir={padRir} onNext={next} onClose={close} />
       )}
       {banner && (

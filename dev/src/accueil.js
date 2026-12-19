@@ -298,7 +298,7 @@ function homeSeaHTML(s, M) {
 // selon le mode : Les deux = Séances · Records · Poids moy. ; Nutrition = Jours notés · Kcal moy. · Poids moy. ;
 // Muscu = Séances · Records · Séries (de la semaine)
 function homeWkHTML(N, M) {
-  const W = N.w, d = W.diff, wsub = W.avg == null ? "pas de pesée" : d == null ? "kg" : d === 0 ? "=" : `${d > 0 ? "+" : "−"}${hDec(Math.abs(d))} kg`;
+  const W = N.w, d = W.diff, wsub = W.avg == null ? "pas de pesée" : d == null ? uB() : d === 0 ? "=" : `${d > 0 ? "+" : "−"}${hDec(Math.abs(uB() === "lb" ? uBShow(d) : d))} ${uB()}`; // livres : unites.js
   const c = (k, act, l, v, sub) => `<button class="hwk-c" data-k="${k}" ${act}><span class="hwk-l">${l}</span><span class="hwk-v">${v}</span><span class="hwk-s">${sub}</span></button>`;
   const poids = c("poids", 'data-act="tab" data-v="progress" data-sub="corps"', "Poids moy.", W.avg == null ? "—" : hDec(W.avg), wsub);
   if (M === "nutri") return `<h2 class="hsect">Ta semaine</h2><div class="hwk">

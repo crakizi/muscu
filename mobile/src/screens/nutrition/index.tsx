@@ -9,7 +9,7 @@ import { Ring, RingText } from '@/components/ring';
 import { ScreenHeader } from '@/components/screen-header';
 import { call, showWebTab } from '@/data/bridge';
 import { nestOil } from '@/data/huile';
-import { favDefaultName, moreMenu, parseWeight, weightMsg, type WeightInfo } from '@/data/journal';
+import { favDefaultName, moreMenu, parseWeightU, weightMsg, weightShown, type WeightInfo } from '@/data/journal';
 import { dayLabel, type DayData, type Entry, r0, useDay, useReview } from '@/data/nutrition';
 import { canNextWeek, weekCells, weekGo } from '@/data/week-strip';
 import { WeekReview } from '@/screens/nutrition/bilan';
@@ -95,10 +95,10 @@ function askWeight(k: string) {
   call<WeightInfo>('weight', k).then(W => Alert.prompt(k === W.today ? 'Poids du jour' : 'Poids', weightMsg(W), [
     { text: 'Annuler', style: 'cancel' },
     { text: 'Enregistrer', onPress: (v?: string) => {
-      const r = parseWeight(String(v ?? ''));
-      if (!r.ok) { Alert.alert('Poids', 'Indique un poids entre 30 et 300 kg (ex. 80,2).'); return; }
-      call<boolean>('setWeight', k, r.w).then(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
-    } }], 'plain-text', W.w ? String(W.w).replace('.', ',') : '', 'decimal-pad')).catch(() => {});
+      const r = parseWeightU(String(v ?? ''), W.u, W.w); // livres : Profil › Unités (20/12)
+      if (!r.ok) { Alert.alert('Poids', W.u === 'lb' ? 'Indique un poids entre 66 et 660 lb (ex. 176,4).' : 'Indique un poids entre 30 et 300 kg (ex. 80,2).'); return; }
+      call<boolean>('setWeight', k, r.w, r.exact).then(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
+    } }], 'plain-text', weightShown(W.w, W.u), 'decimal-pad')).catch(() => {});
 }
 // Enregistrer la journée en favori (lot L5) : nom proposé = le repas si tout est dans le même, sinon « Ma journée »
 function askFav(data: DayData) {

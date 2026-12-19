@@ -3,6 +3,7 @@
 // historique), même synchro Supabase. Les écrans natifs lisent un résumé (« vm ») et envoient des actions.
 // Avantage : une seule connexion, une seule synchro, aucune donnée dupliquée.
 import { router } from 'expo-router';
+import { Alert } from 'react-native';
 import { useSyncExternalStore } from 'react';
 import type { WebView } from 'react-native-webview';
 
@@ -77,7 +78,7 @@ export type Replace = { i: number; id: string; name: string; img: string | null;
   lieu?: string; txt?: { bar: string; seul: string; vide: string }; dec?: { id: string; nom: string; q: string; t: string } | null };
 export type SalleDec = { id: string; nom: string; lieu: string; lieuTxt: string; avant: unknown };
 export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean }; deload?: { until?: string; weeks?: number; why?: string[] } | null; // décharge en cours (until) ou conseillée (lot 7, 17/12)
-  lieuHab?: string | null; today?: string; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
+  lieuHab?: string | null; today?: string; plateMin?: number | null; uW?: 'kg' | 'lb'; uB?: 'kg' | 'lb'; /* livres : Profil › Unités (20/12) */ recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   creat?: { id: string; title: string; ok: string; later: string } | null; // compléments (19/12) : carte créatine après la séance
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
     lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; day?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean } };
@@ -301,6 +302,8 @@ export const INJECT = `(function(){
       // bloc 2, livraison D : Réglages muscu (Profil) — écran allumé, fin du repos, plus petit disque
       // fin du repos : telle qu'enregistrée (null = pas encore choisie : c'est l'iPhone qui garde son réglage et l'envoie)
       out.keepAwake = pr.keepAwake !== false; out.recSnd = pr.recSnd !== false; out.recVib = pr.recVib !== false; /* Réglages muscu : son et vibration du record (06/12) */ out.restAlert = pr.restAlert === 'vibr' || pr.restAlert === 'son' ? pr.restAlert : null; out.plateMin = +pr.plateMin || null;
+      // livres (Profil › Unités, 20/12) : unité des charges et du poids du corps ; kg avec une app web plus ancienne (tout reste stocké en kg)
+      out.uW = typeof uW === 'function' ? uW() : 'kg'; out.uB = typeof uB === 'function' ? uB() : 'kg';
       // ce que sait faire l'app web en ligne : pas de bouton qui ne ferait rien avec une version plus ancienne
       out.caps = { pause: typeof wPauseNow === 'function', today: typeof progRirOff === 'function', ss: typeof ssLinkLive === 'function', unchecked: typeof uncheckedInfo === 'function', day: typeof sxMoveDay === 'function', past: typeof pastGo === 'function' && typeof addDays === 'function',
         gen: typeof ACT.genOpen === 'function', salle: typeof ACT.msOpen === 'function', lieu: typeof lieuJourSet === 'function' }; out.today = todayKey();
@@ -508,7 +511,7 @@ export const INJECT = `(function(){
         return { k: k, today: todayKey(), totals: { kcal: t.kcal, p: t.p, c: t.c, f: t.f }, targets: { kcal: T.kcal, p: T.p, c: T.c, f: T.f },
           type: { emoji: lab[0], label: lab[1], src: typeof daySrcLabel === 'function' ? daySrcLabel(ti.src) : ti.src }, meals: MEALS,
           // lot L5 : veille notée (« Même chose qu'hier »), poids du jour ; « l5 » = l'app web connaît le type « Auto » (choix du type du jour)
-          prev: { n: (day(addDays(k, -1)).entries || []).length, kcal: dayTotals(addDays(k, -1)).kcal }, weight: d.weight || null, l5: typeof dayTypeAuto === 'function',
+          prev: { n: (day(addDays(k, -1)).entries || []).length, kcal: dayTotals(addDays(k, -1)).kcal }, weight: d.weight || null, l5: typeof dayTypeAuto === 'function', uB: typeof uB === 'function' ? uB() : 'kg', // livres : poids du corps
           // lisser un écart (19/12) : carte du lendemain, plan en cours, ligne sous l'anneau ; absent avec une app web plus ancienne
           ec: typeof ecState === 'function' ? ecState(k) : null,
           // compléments (19/12, Pro essai) : ligne « Mes compléments » ; null si éteint, jour à venir, liste vide ou app web plus ancienne
@@ -612,9 +615,12 @@ export const INJECT = `(function(){
         d.entries.push(quickEntry(nm, Math.round(kcal), p, c, f, meal || '')); saveDay(k, d); return { name: nm, kcal: Math.round(kcal) };
       },
       // poids du jour (pesée brute) et poids tendance lissé (weightTrendAt, nutri2.js) ; w vide = effacer la pesée du jour
-      weight: function(k){ k = k || todayKey(); var W = typeof weightTrendAt === 'function' ? weightTrendAt(k) : { trend: null, raw: null, rawK: null }; return { k: k, today: todayKey(), w: day(k).weight || null, trend: W.trend, raw: W.raw, rawK: W.rawK }; },
-      setWeight: function(k, w){ w = +w || 0; if (w && (w < 30 || w > 300)) return false; if (k > todayKey()) return false;
-        var d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || []; d.weight = w > 0 ? Math.round(w * 10) / 10 : null; saveDay(k, d); return true; },
+      weight: function(k){ k = k || todayKey(); var W = typeof weightTrendAt === 'function' ? weightTrendAt(k) : { trend: null, raw: null, rawK: null }; return { k: k, today: todayKey(), w: day(k).weight || null, trend: W.trend, raw: W.raw, rawK: W.rawK, u: typeof uB === 'function' ? uB() : 'kg' }; },
+      setWeight: function(k, w, exact){ w = +w || 0; if (w && (w < 30 || w > 300)) return false; if (k > todayKey()) return false; // exact : tapé en livres, kg gardé en précision pleine (pas de dérive 180 lb → 179,9)
+        var d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || []; d.weight = w > 0 ? (exact ? w : Math.round(w * 10) / 10) : null; saveDay(k, d); return true; },
+      // livres : la proposition du voyage au début d'une séance (unites.js) ; rien avec une app web plus ancienne
+      uTrip: function(){ return typeof uTripAsk === 'function' ? uTripAsk() : null; },
+      uTripAnswer: function(yes, to, back){ return typeof uTripAnswer === 'function' ? uTripAnswer(!!yes, to, !!back) : false; },
       // ouvrir un onglet de l'app complète (fonctions pas encore refaites en natif)
       tab: function(v, k){ if (k) S.day = k; S.tab = v; S.sheet = null; render(); return true; },
       // pastille « séance en cours » de l'app iPhone (06/12) : place en bas de la page pour ne pas cacher la fin
@@ -794,7 +800,15 @@ export function useNavMark() { return navMark(useShell()); }
 // « Commencer » : la nouvelle séance s'affiche en grand (même si la précédente avait été réduite)
 export function showLive() { setShell({ open: true, rise: false }); }
 // « Commencer » une séance, avec le lieu choisi juste avant s'il y en a un
-export function startSeance(name: string) { showLive(); const lieu = StartLieu.take(vm?.today); act('start', lieu ? { name, lieu } : { name }); }
+export function startSeance(name: string) { showLive(); const lieu = StartLieu.take(vm?.today); act('start', lieu ? { name, lieu } : { name }); tripAsk(); }
+// livres (décision Séance 10 du 18/12) : en voyage, une seule proposition au début d'une séance (« Passer en lb ? », puis au retour
+// « Revenir en kg ? ») ; la règle et l'état sont dans l'app web (unites.js : uTripAsk, uTripAnswer), d'après le fuseau horaire
+type TripAsk = { to: 'kg' | 'lb'; from: 'kg' | 'lb'; back: boolean; title: string; msg: string };
+function tripAsk() {
+  setTimeout(() => { call<TripAsk | null>('uTrip').then(a => { if (!a || !a.to) return;
+    Alert.alert(a.title, a.msg, [{ text: 'Non merci', style: 'cancel' }, { text: `Oui, en ${a.to}`, onPress: () => { call('uTripAnswer', true, a.to, a.back).catch(() => {}); } }]);
+  }).catch(() => {}); }, 700);
+}
 
 // séance en cours en très court (nom, durée, pause) : la pastille au-dessus des onglets la suit sur tous les onglets,
 // sans demander toute la séance au moteur web à chaque changement (06/12)

@@ -17,6 +17,7 @@ import { goalTag } from '@/data/seance-extra';
 import { kindSay, moreLastTime, repsTxt, type Row, startLine, variantLine } from '@/data/seance-rows';
 import { kindColor } from '@/screens/seance/numpad';
 import { BAR_LABEL } from '@/screens/seance/plate-bar';
+import { isLb, wIn, wNum, wTxt } from '@/data/unites';
 import { font, radius, space, type Tokens } from '@/theme';
 
 // Un exercice de la séance, façon Hevy (maquette S1 validée par Vuthy, 06/12) : petite photo + nom (un tap = la fiche), ⋯ à droite
@@ -29,7 +30,7 @@ export function colsOf(mt: LiveEx['mt']): Col[] {
   if (mt === 'r') return [{ f: 'r', lab: 'RÉPS' }];
   if (mt === 'time') return [{ f: 'sec', lab: 'SEC' }];
   if (mt === 'dist') return [{ f: 'km', lab: 'KM' }, { f: 'sec', lab: 'TEMPS', pf: 'min' }];
-  return [{ f: 'w', lab: mt === 'lest' ? '+KG' : mt === 'assist' ? 'AIDE' : 'KG' }, { f: 'r', lab: 'RÉPS' }];
+  return [{ f: 'w', lab: mt === 'lest' ? (isLb() ? '+LB' : '+KG') : mt === 'assist' ? 'AIDE' : isLb() ? 'LB' : 'KG' }, { f: 'r', lab: 'RÉPS' }]; // livres : Profil › Unités
 }
 const restTxt = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s} s`);
 const REST_OPTS = [60, 90, 105, 120, 150, 180, 240];
@@ -53,7 +54,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
   const removeRow = (key: string, k: number) => { swipes.current[key]?.close(); setTimeout(() => onRemove(k), 250); };
   const fmt = (s: { w?: number; r?: number; sec?: number; km?: number }) => recSet(s as never, mt);
   const extra = moreLastTime(rows, ex.prev?.sets ?? null, fmt), vline = variantLine(ex.sib, ex.eq, ex.prev?.sets ?? null, fmt);
-  const sline = startLine(ex.start, mt, ex.sets, ex.prev?.sets ?? null); // remplaçant jamais fait : son poids de départ « environ » (10/12)
+  const sline = startLine(ex.start, mt, ex.sets, ex.prev?.sets ?? null, isLb() ? wTxt : undefined); // remplaçant jamais fait : son poids de départ « environ » (10/12)
   const pace = mt === 'dist' ? paceLine(ex.sets) : null;
   const note = ex.note || ex.lastNote || '';
   const openSheet = () => { if (navOnce()) router.push({ pathname: '/exercice', params: { i: String(i) } }); };
@@ -73,8 +74,8 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
   const go = (pathname: string, params?: Record<string, string>) => { if (navOnce()) router.push(params ? { pathname: pathname as never, params } : (pathname as never)); };
   // poids de la barre (type de barre de cet exercice) : sert aux disques et à l'échauffement proposé ; même réglage que le Profil web
   const askBar = () => { const b = ex.bar; if (!b) return;
-    Alert.prompt(`Poids de la ${BAR_LABEL[b.kind]}`, 'En kilos, barre seule. 0 si tu ne sais pas : on compte alors juste les disques.', [{ text: 'Annuler', style: 'cancel' },
-      { text: 'Enregistrer', onPress: (v?: string) => { const kg = parseFloat(String(v ?? '').replace(',', '.')); if (kg >= 0 && kg <= 60) act('bar', { kind: b.kind, kg }); } }], 'plain-text', b.kg != null ? String(b.kg).replace('.', ',') : '', 'decimal-pad'); };
+    Alert.prompt(`Poids de la ${BAR_LABEL[b.kind]}`, `En ${isLb() ? 'livres' : 'kilos'}, barre seule. 0 si tu ne sais pas : on compte alors juste les disques.`, [{ text: 'Annuler', style: 'cancel' },
+      { text: 'Enregistrer', onPress: (v?: string) => { const x = parseFloat(String(v ?? '').replace(',', '.')), kg = wIn(x) ?? x; if (kg >= 0 && kg <= 60) act('bar', { kind: b.kind, kg }); } }], 'plain-text', b.kg != null ? (isLb() ? wNum(b.kg) : String(b.kg).replace('.', ',')) : '', 'decimal-pad'); };
   const worked = ex.sets.filter(z => !z.wu), tag = goalTag(ex.hint, ex.sets);
   const todo = rows.filter(r => !r.logged).map(r => rows.indexOf(r)), nextTodo = chrono && chrono.row >= 0 ? chrono.row : todo[0];
 
@@ -108,7 +109,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
               {ssOk ? <SButton label={ex.ss ? 'Retirer du superset' : 'Ajouter à un superset'} systemImage="link" onPress={superset} /> : <></>}
               <SButton label="Repos de cet exercice" systemImage="timer" onPress={setRest} />
               <SButton label={note ? 'Modifier la note' : 'Ajouter une note'} systemImage="note.text" onPress={addNote} />
-              {ex.bar && mt === 'wr' ? <SButton label={`Poids de la ${BAR_LABEL[ex.bar.kind]}${ex.bar.kg ? ` : ${String(ex.bar.kg).replace('.', ',')} kg` : ''}`} systemImage="scalemass" onPress={askBar} /> : <></>}
+              {ex.bar && mt === 'wr' ? <SButton label={`Poids de la ${BAR_LABEL[ex.bar.kind]}${ex.bar.kg ? ` : ${isLb() ? wTxt(ex.bar.kg) : `${String(ex.bar.kg).replace('.', ',')} kg`}` : ''}`} systemImage="scalemass" onPress={askBar} /> : <></>}
               {worked.length ? <SButton label="Exercice fini" systemImage="checkmark.circle" onPress={onDone} /> : <></>}
             </Section>
             <Section>
@@ -172,7 +173,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
                 {cols.map((c, ci) => {
                   const v = row.vals[c.f];
                   const cellOn = on && focus?.field === c.f, typed = row.logged || row.typed[c.f];
-                  const shown = ch?.on ? fmtNum(ch.goal || v) : cellOn && pad && !pad.fresh ? pad.text : c.f === 'r' && row.vals.rp ? repsTxt(v, row.vals.rp) : cellTxt(c.pf ?? c.f, v); // chrono en marche : l'objectif ; « 6+3+2 »
+                  const shown = ch?.on ? fmtNum(ch.goal || v) : cellOn && pad && !pad.fresh ? pad.text : c.f === 'r' && row.vals.rp ? repsTxt(v, row.vals.rp) : c.f === 'w' && isLb() ? (v == null ? '' : wNum(v)) : cellTxt(c.pf ?? c.f, v); // chrono en marche : l'objectif ; « 6+3+2 »
                   return (
                     <Pressable key={c.f} onPress={() => onCell(k, c.f)} disabled={!!ch?.on} style={mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : s.cVal} accessibilityRole="button"
                       accessibilityLabel={`${c.lab} : ${shown || 'vide'}${typed ? '' : ', proposé'}. Toucher pour taper`}>

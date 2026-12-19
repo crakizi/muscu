@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { INT_FIELDS, fmtNum, type PadField, padStep, stepLabel } from '@/data/pad';
 import { plateView } from '@/data/plates';
+import { wLab } from '@/data/unites';
 import { isTech, type Kind } from '@/data/seance-rows';
 import { font, radius, space, type Tokens } from '@/theme';
 
@@ -31,7 +32,7 @@ export function NumPad(p: PadProps) {
   const key = (k: string) => { Haptics.selectionAsync(); p.onKey(k); };
   const pv = p.plates ? plateView(p.plates.total, p.plates.bar) : null;
   const plateTxt = p.field === 'rp' ? 'Exemple : 6+3+2' : !pv ? (p.info ? `Allure ${p.info}` : '') : pv.type === 'plates' ? `Par côté : ${pv.out.map(fmtNum).join(' + ')}${pv.rest > 0 ? ` (+${fmtNum(pv.rest)} à compléter)` : ''}`
-    : pv.type === 'bare' ? 'Barre seule' : pv.type === 'below' ? `Moins que la barre (${fmtNum(pv.bar)} kg)` : pv.type === 'unset' ? 'Poids de la barre pas réglé' : '';
+    : pv.type === 'bare' ? 'Barre seule' : pv.type === 'below' ? `Moins que la barre (${fmtNum(pv.bar)} ${wLab()})` : pv.type === 'unset' ? 'Poids de la barre pas réglé' : '';
   useEffect(() => () => setPadH(0), []);
   return (
     <View onLayout={e => setPadH(Math.round(e.nativeEvent.layout.height))} style={[s.wrap, { bottom: p.bottom, backgroundColor: t.sunken, borderColor: t.line }]}>

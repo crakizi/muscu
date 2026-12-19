@@ -2,6 +2,7 @@
 // record (meilleure série au 1RM estimé), courbe du 1RM estimé de chaque séance, chaque séance avec ▲ ＝ ▼ par rapport
 // à la fois d'avant (verdict du résumé de la séance fantôme). Mêmes règles que l'app web (dev/src/core.js exHistInfo).
 import { ghostSummary } from './ghost.ts';
+import { isLb, LB, wNum, wTxt } from './unites.ts';
 import { curveLabel, fmtSec, type Mt, recView, scoreUnit, setScore } from './measure.ts';
 
 export type HSet = { w: number; r: number; sec?: number; km?: number; wu?: boolean }; // wu : échauffement (« Échauffement dans les stats »)
@@ -64,7 +65,8 @@ const n0 = (v: unknown) => +(v as number) || 0;
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const num = (v: number) => String(r2(v)).replace('.', ',');
-const kg = (v: number) => `${num(v)} kg`;
+const kg = (v: number) => (isLb() ? wTxt(v) : `${num(v)} kg`); // livres : Profil › Unités (20/12)
+const volU = (v: number) => (isLb() ? `${hcBig(v / LB)} lb` : `${hcBig(v)} kg`);
 const reps = (r: number) => `${r} rep${r > 1 ? 's' : ''}`;
 // « 2 040 » (espace fine insécable des milliers), « 787,5 »
 export const hcBig = (v: number) => { const x = Math.round(n0(v)); return x >= 1000 ? String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') : num(v); };
@@ -112,7 +114,7 @@ export function hcCurve(rows: HRaw[], mt: Mt, bw: number, met: HcMet, per: HcPer
 export const hcDefaultPer = (rows: { date: number }[], now: number): HcPer => (rows.filter(x => x.date >= now - 91 * 864e5).length >= 2 ? '3M' : 'Tout');
 export function hcValText(v: number | null, mt: Mt, met: HcMet) {
   if (v == null) return '';
-  if (met === 'vol') return `${hcBig(v)} kg`;
+  if (met === 'vol') return volU(v);
   if (met === 'load') return kg(v);
   return scoreUnit(v, mt);
 }
@@ -121,7 +123,7 @@ export function hcDeltaText(d: number | null, mt: Mt, met: HcMet) {
   if (d == null) return '';
   if (!d) return '＝';
   const a = Math.abs(d);
-  const t = met === 'vol' ? `${hcBig(a)} kg` : met === 'load' ? kg(a) : mt === 'r' ? reps(Math.round(a)) : mt === 'time' ? fmtSec(a) : mt === 'dist' ? `${num(a)} km` : kg(r1(a));
+  const t = met === 'vol' ? volU(a) : met === 'load' ? kg(a) : mt === 'r' ? reps(Math.round(a)) : mt === 'time' ? fmtSec(a) : mt === 'dist' ? `${num(a)} km` : kg(r1(a));
   return `${d > 0 ? '↑' : '↓'} ${t}`;
 }
 type PS = { w: number; r: number; sec: number; km: number; date: number };
@@ -157,9 +159,9 @@ export function hcPRs(rows: HRaw[], mt: Mt, bw: number, now: number): HcPR[] {
   }
   if (mt === 'wr') {
     const v = bestOf(rs.filter(s => s.w > 0), (s, o) => s.w * s.r > o.w * o.r);
-    if (v) add('volS', 'Volume max (série)', `${hcBig(v.w * v.r)} kg`, `${num(v.w)} × ${v.r}`);
+    if (v) add('volS', 'Volume max (série)', volU(v.w * v.r), `${isLb() ? wNum(v.w) : num(v.w)} × ${v.r}`);
     const j = bestOf(rows.map(x => ({ v: r1(x.sets.reduce((t, s) => t + n0(s.w) * n0(s.r), 0)), date: x.date })).filter(x => x.v > 0), (s, o) => s.v > o.v);
-    if (j) add('volJ', 'Volume max (séance)', `${hcBig(j.v)} kg`, hcDay(j.date, now));
+    if (j) add('volJ', 'Volume max (séance)', volU(j.v), hcDay(j.date, now));
   }
   return out;
 }

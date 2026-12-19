@@ -1,5 +1,6 @@
 // Sons et vibrations, notifications, voix du coach (Q62, décidé par Vuthy le 19/12) : règles sans dépendance à l'iPhone (testées : sons.test.ts).
 // Les réglages vivent dans le profil (app web, dev/src/sons.js : sndCfg, notifData) ; l'iPhone les lit par le pont et joue ses propres sons.
+import { isLb, wNum } from './unites.ts';
 export type SoundId = 'classique' | 'gong' | 'cloche' | 'bip' | 'carillon';
 export type SndCfg = {
   off: boolean; alert: 'son' | 'vibr'; sound: SoundId; vol: 'faible' | 'moyen' | 'fort'; count: boolean; voice: boolean; voiceAsked: boolean;
@@ -33,7 +34,7 @@ export const countShown = (left: number, over: boolean, c: Pick<SndCfg, 'off' | 
 // « Repos fini. Développé couché, série 3 : 87,5 kilos, 8 répétitions. »
 export function restSpeech(name: string, nextSet: number, w?: number | null, r?: number | null) {
   if (!name) return 'Repos fini.';
-  const charge = w && w > 0 && r && r > 0 ? ` : ${String(w).replace('.', ',')} kilos, ${r} répétitions` : '';
+  const charge = w && w > 0 && r && r > 0 ? ` : ${isLb() ? `${wNum(w)} livres` : `${String(w).replace('.', ',')} kilos`}, ${r} répétitions` : ''; // livres : Profil › Unités
   return `Repos fini. ${name}, série ${nextSet}${charge}.`;
 }
 

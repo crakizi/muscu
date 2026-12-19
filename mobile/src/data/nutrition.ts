@@ -12,7 +12,7 @@ export type Macros = { kcal: number; p: number; c: number; f: number };
 export type Entry = Macros & { id: string; meal: string; name: string; brand: string; g: number; t: number; quick?: boolean;
   oilTxt?: string; ico?: string; under?: string }; // huile de cuisson (19/12) : « Huile d'olive · Moyen », sous l'aliment « under »
 export type DayData = { k: string; today: string; totals: Macros; targets: Macros; type: { emoji: string; label: string; src: string }; meals: string[]; entries: Entry[];
-  prev?: { n: number; kcal: number }; weight?: number | null; l5?: boolean; // lot L5 : veille notée, poids du jour, app web qui connaît le type « Auto »
+  prev?: { n: number; kcal: number }; weight?: number | null; l5?: boolean; uB?: 'kg' | 'lb'; // uB : unité du poids du corps (livres, 20/12) // lot L5 : veille notée, poids du jour, app web qui connaît le type « Auto »
   ec?: EcState | null; // lisser un écart (19/12) : absent avec une app web plus ancienne
   su?: SuDay | null; // compléments (19/12, Pro essai) : null si éteint, jour à venir ou liste vide
   wk?: WkIn | null }; // bande des jours (19/12) : repères des 7 jours de la semaine ; absent avec une app web plus ancienne

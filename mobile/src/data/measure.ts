@@ -3,6 +3,7 @@
 // Mêmes règles et mêmes cas que l'app web : dev/src/measure.js (cas communs : measure.cases.json).
 //   wr Poids × reps · r Reps seules · lest Lesté (+kg) · assist Assisté (−kg) · time Durée · dist Distance
 // Série : { w, r } (w = charge, 0, lest ou aide) ; durée { w: 0, r: 0, sec } ; distance { w: 0, r: 0, km, sec }.
+import { isLb, wNum, wTxt } from './unites.ts';
 export type Mt = 'wr' | 'r' | 'lest' | 'assist' | 'time' | 'dist';
 export type MSet = { w?: number; r?: number; sec?: number; km?: number; wu?: boolean; k?: string | null; rp?: number[] }; // k, rp : types de série (18/12)
 export type MSug = { kind: 'first' | 'up' | 'under' | 'keep'; w: number | null; sec: number | null; km: number | null; top: number; lo: number; hi: number };
@@ -11,7 +12,9 @@ export type MPill = { up: boolean; goal: string; why: string };
 const n = (v: unknown) => +(v as number) || 0;
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const num = (v: number) => String(Math.round(v * 100) / 100).replace('.', ',');
-const kg = (v: number) => `${num(v)} kg`;
+// charges en livres (Profil › Unités, 20/12) : seulement l'affichage ; en kg, exactement comme avant
+const kg = (v: number) => (isLb() ? wTxt(v) : `${num(v)} kg`);
+const wn = (v: number) => (isLb() ? wNum(v) : num(v));
 const e1rm = (w: number, r: number) => w * (1 + r / 30); // Epley, comme le reste de l'app
 const reps = (r: number) => `${r} rep${r > 1 ? 's' : ''}`;
 // Types de série (décision Séance 8 du 18/12) : rest-pause et myo-reps s'écrivent « 6+3+2 » (rp = [6, 3, 2], r = 11 le total, compté
@@ -59,12 +62,12 @@ export function fmtSet(s: MSet, mt: Mt) {
 export function fmtShort(s: MSet, mt: Mt) {
   const w = n(s.w), r = repsText(s);
   if (mt === 'r') return repsS(s);
-  if (mt === 'lest') return w > 0 ? `+${num(w)}×${r}` : repsS(s);
-  if (mt === 'assist') return w > 0 ? `−${num(w)}×${r}` : repsS(s);
-  if ((mt === 'time' && !(n(s.sec) > 0)) || (mt === 'dist' && !(n(s.km) > 0))) return w > 0 ? `${num(w)}×${r}` : repsS(s);
+  if (mt === 'lest') return w > 0 ? `+${wn(w)}×${r}` : repsS(s);
+  if (mt === 'assist') return w > 0 ? `−${wn(w)}×${r}` : repsS(s);
+  if ((mt === 'time' && !(n(s.sec) > 0)) || (mt === 'dist' && !(n(s.km) > 0))) return w > 0 ? `${wn(w)}×${r}` : repsS(s);
   if (mt === 'time') return fmtSec(n(s.sec));
   if (mt === 'dist') return `${num(n(s.km))} km`;
-  return `${num(w)}×${r}`;
+  return `${wn(w)}×${r}`;
 }
 
 // score d'une série (record, courbe) : lesté / assisté comptent le poids du corps, pour que moins d'aide = mieux

@@ -226,7 +226,7 @@ function checkinCardHTML() {
     <div class="row" style="gap:8px;margin-top:10px"><button class="small" data-act="adjOk">Accepter</button><button class="sec small" data-act="adjKeep">Garder ${D.kcal} kcal</button></div>` : "";
   return `<div class="card wkrev"><div class="row between"><b class="sm">Bilan de la semaine</b><button class="ghost small" data-act="checkinSeen" aria-label="Fermer">✕</button></div>
     <div class="wkrev-l" data-act="checkinHist">
-      <div>Poids tendance <b>${D.w1 != null ? nb(D.w1) + " kg" : "—"}</b>${D.dW != null ? ` <span class="mut">${sg(D.dW)} kg</span>` : ""}</div>
+      <div>Poids tendance <b>${D.w1 != null ? nb(uBShow(D.w1)) + " " + uB() : "—"}</b>${D.dW != null ? ` <span class="mut">${sg(uBShow(D.dW))} ${uB()}</span>` : ""}</div>
       <div>Apport moyen <b>${D.avg != null ? D.avg + " kcal" : "—"}</b> <span class="mut">sur ${D.n} j</span></div>
       ${P ? `<div>Objectif proposé <b>${P.kcal} kcal</b> <span class="mut">(${sg(P.diff)})</span></div>`
         : `<div>Objectif <b>${D.kcal} kcal</b>${D.diff ? ` <span class="mut">(${sg(D.diff)})</span>` : ""} <span class="mut">· ${D.why}</span></div>`}</div>${ask}${stepLevelHTML(D.steps)}</div>`;

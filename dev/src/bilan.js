@@ -55,8 +55,8 @@ function bilanSheet() {
     <h3>Photos (${nPh})</h3><div class="poses">${POSES.filter(p => p.main).map(slot).join("")}</div>
     <details ${POSES.some(p => !p.main && B.photos?.[p.k]) ? "open" : ""}><summary class="sm b" style="margin:8px 0">+ Poses bonus (double biceps, abdos)</summary><div class="poses">${POSES.filter(p => !p.main).map(slot).join("")}</div></details>
     <h3>Petit bilan</h3>
-    <div class="row" style="gap:8px;align-items:center"><span class="sm">Poids à jeun</span><input type="number" step="0.1" inputmode="decimal" data-bl="weight" value="${B.weight ?? ""}" placeholder="kg" style="width:90px">
-      <span class="xs mut">${weekAvgWeight(B.date) ? `moyenne 7 j : ${weekAvgWeight(B.date)} kg` : ""}</span></div>
+    <div class="row" style="gap:8px;align-items:center"><span class="sm">Poids à jeun</span><input type="number" step="0.1" inputmode="decimal" data-bl="weight" value="${uBVal(B.weight) ?? ""}" placeholder="${uB()}" style="width:90px">
+      <span class="xs mut">${weekAvgWeight(B.date) ? `moyenne 7 j : ${uBk(weekAvgWeight(B.date))}` : ""}</span></div>
     ${BL_SCALES.map(([k, l]) => `<div style="margin-top:8px"><div class="xs mut">${l} cette semaine</div><div class="scale">${[1, 2, 3, 4, 5].map(i => `<button class="${B[k] === i ? "on" : ""}" data-act="blScale" data-k="${k}" data-v="${i}">${i}</button>`).join("")}</div></div>`).join("")}
     <textarea data-bl="notes" rows="2" placeholder="Note (ressenti, écarts, douleur, ce que tu veux changer…)" style="margin-top:10px">${esc(B.notes || "")}</textarea>
     <details ${Object.keys(B.m || {}).length ? "open" : ""}><summary class="sm b" style="margin:10px 0">Mensurations (optionnel, en cm)</summary>
@@ -71,7 +71,7 @@ function cmpBlock(cur, ref, label) {
   const goal = profile().goal; const lossGood = goal === "cut" || goal === "recomp";
   const mRows = MEASURES.filter(([k]) => cur.m?.[k] && ref.m?.[k]).map(([k, l]) => { const d = r1(cur.m[k] - ref.m[k]); const good = k === "taille" ? d <= 0 : d >= 0; return `<span class="tag ${d === 0 ? "" : good ? "grn" : "red"}">${l} ${d > 0 ? "+" : ""}${d} cm</span>`; }).join(" ");
   return `<div class="card"><div class="row between"><h3 style="margin:0">${label}</h3><span class="xs mut">${agoText(n)}</span></div>
-    <div class="xs mut">${fmtDay(ref.date)} → ${fmtDay(cur.date)}${dW !== null ? ` · poids <b style="color:var(--${(lossGood ? dW <= 0 : dW >= 0) ? "ok,#16a34a" : "txt"})">${dW > 0 ? "+" : ""}${dW} kg</b> (${ref.weight} → ${cur.weight} kg)` : ""}</div>
+    <div class="xs mut">${fmtDay(ref.date)} → ${fmtDay(cur.date)}${dW !== null ? ` · poids <b style="color:var(--${(lossGood ? dW <= 0 : dW >= 0) ? "ok,#16a34a" : "txt"})">${dW > 0 ? "+" : ""}${uBk(dW)}</b> (${uBn(ref.weight)} → ${uBk(cur.weight)})` : ""}</div>
     ${mRows ? `<div style="margin-top:6px">${mRows}</div>` : ""}
     ${poses.length ? poses.map(p => `<div class="xs b" style="margin-top:10px">${p.l}</div><div class="phpair"><figure><img src="${phURL(photoOf(ref, p.k))}"><figcaption>${fmtDay(ref.date)}</figcaption></figure><figure><img src="${phURL(photoOf(cur, p.k))}"><figcaption>${fmtDay(cur.date)}</figcaption></figure></div>`).join("") : `<p class="xs mut">Pas de photo de la même pose à comparer.</p>`}</div>`;
 }
@@ -95,7 +95,7 @@ function bilanCardHTML() {
 function blReadForm() {
   document.querySelectorAll("[data-bl]").forEach(i => { const k = i.dataset.bl, v = i.value.trim();
     if (k.startsWith("m.")) { S.bl.m = S.bl.m || {}; const mk = k.slice(2); if (v) S.bl.m[mk] = +v.replace(",", "."); else delete S.bl.m[mk]; }
-    else if (k === "weight") S.bl.weight = v ? +v.replace(",", ".") : null; else S.bl[k] = v; });
+    else if (k === "weight") S.bl.weight = v ? uBRead(+v.replace(",", "."), S.bl.weight) /* livres : unites.js */ : null; else S.bl[k] = v; });
 }
 async function onPoseFile(pose, file) {
   if (!file) return; blReadForm();
