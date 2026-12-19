@@ -80,8 +80,13 @@ _Relevé du 18/12/2026 : **250 décisions** de Vuthy. Fichier public : aucune do
 - 05/12 — En mode Muscu, l'Accueil reste sans carte foncée (exception voulue)
 - 04/12 — Stats du jour sous la carte des calories : pas, calories brûlées, séance (ferme V9)
 
-## Nutrition (20)
+## Nutrition (25)
 
+- 19/12 — Lisser un écart : proposé le lendemain matin, une seule fois, dès +300 kcal, sur 3 jours (4 au-delà de 1 000 kcal), au plus −300 kcal par jour, protéines intactes, jamais obligé (Q53 B, Q54, Q55 B)
+- 19/12 — Huile de cuisson : ligne déjà remplie sous un aliment cuit nature, départ Moyen et « Rien » pour le cuit à l'eau (Q50 C), habitude retenue par famille d'aliments (Q51 B), ligne à part dans le journal (Q52 A), une seule information par cran du curseur ; pas de ligne quand le gras est déjà compté
+- 19/12 — Calories cachées après la photo IA (Pro) : une seule pastille « Huile et sauce cachées ? », jamais en silence ; avec l'étape 5 (Q63 A)
+- 19/12 — Compléments : Pro et caché jusqu'à l'activation, interrupteur « Pro (essai) » en attendant les abonnements (Q56 A) ; journal : un bouton « Tout pris ✓ » et le détail replié aux cases modifiables (Q57) ; whey comptée dans les protéines ; rappel de créatine en fin de séance, même case que le journal
+- 19/12 — Notifications « Nutrition et cuisine » : un groupe dans Personnaliser, contenu à décider plus tard avec Vuthy, rien de codé avant
 - (date inconnue) — Refusé : choisir à la main une diète « jour ON / jour OFF » ; le type de jour est automatique
 - (date inconnue) — Refusé : les calories par photo comme méthode principale ; l'IA découpe le plat en aliments modifiables
 - (date inconnue) — Refusé : ajouter telles quelles les calories de la montre au budget du jour
@@ -124,8 +129,12 @@ _Relevé du 18/12/2026 : **250 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Diètes et recettes : récupérées partout sur Internet (sites, blogs, réseaux sociaux, vidéos, applis) en gardant plats, ingrédients et quantités, textes réécrits, jamais de photos ni de données d'utilisateurs copiées ; **chacun voit d'abord celles de son pays** (deviné comme « Pays des aliments », modifiable), avec des ingrédients trouvables dans ses magasins ; les cuisines des autres pays restent accessibles
 - 18/12 — Images des diètes et recettes (ferme Q47) : **vraies photos réalistes** faites par IA, jamais de dessins ; on **alterne au hasard** les vues (de dessus, de 3/4, de côté) et on **change le décor** (tables, nappes, planches, couverts, assiettes, petits objets ou ingrédients derrière), parfois très épuré ; jamais de personnes, de mains, de texte ni de logo ; aucune image n'entre dans l'app sans le choix de Vuthy, poids annoncé (≈ 45 à 65 Ko par photo sur iPhone)
 
-## Muscu (137)
+## Muscu (141)
 
+- 19/12 — Salles connues dans Ma salle : choix de l'enseigne en haut de Profil › Ma salle (Q59 A), matériel annoncé par le site coché avec « Vérifie dans ta salle » (Q60 A), pour tous les pays grâce au type de salle (remplace Q61)
+- 19/12 — Voix du coach : éteinte au départ, proposée une fois à la fin de la 1re séance ; musique jamais en pause, baissée 2 s ; jamais plus forte que la musique
+- 19/12 — « Sons et vibrations » devient une case à part dans Profil › Réglages, sous Notifications, rangée par catégorie (Séance, Nutrition et cuisine, Général) avec « Couper tous les sons et vibrations » en bas ; décompte 5-4-3-2-1 au lieu des bips à 10 s et 5 s ; « Sons de la séance › » dans Réglages muscu (remplace la décision du 10/12) ; pas codé le 19/12, à ne pas oublier (Q62)
+- 19/12 — Notifications : « Couper toutes les notifications » en bas, petit et gris, avec confirmation ; profils inchangés
 - 22/11 — La fiche exercice allégée et la série notée en 1 tap sont validées
 - 28/11 — Fiche exercice : un mannequin animé dont les muscles qui travaillent clignotent
 - 28/11 — Les photos début / fin du mouvement vont avec les consignes, pas en haut de la fiche
@@ -223,7 +232,7 @@ _Relevé du 18/12/2026 : **250 décisions** de Vuthy. Fichier public : aucune do
 - 10/12 — Le lien « Voir sa fiche » reste dans le cadre ⚠ de la fiche, hors séance
 - 10/12 — Remplacer montre les exercices de sa salle ; « Tout afficher » ajoute les autres dessous (option B)
 - 10/12 — Un écran « À quoi servent les notifications ? » avant la question du téléphone
-- 10/12 — Les sons sont hors des Notifications : Profil › Réglages muscu › « Sons et vibrations » (choix du son, volume, bips, son et vibration au ✓)
+- 10/12 — ~~Les sons sont hors des Notifications : Profil › Réglages muscu › « Sons et vibrations »~~ (remplacé le 19/12 : case à part dans Profil › Réglages) (choix du son, volume, bips, son et vibration au ✓)
 - 10/12 — RIR caché au départ, clavier compris ; il se rallume dans les réglages experts du programme
 - 10/12 — Page « Conseil de charge » : 2 interrupteurs allumés au départ, le reste dans « Avancé » replié
 - 10/12 — Pendant la séance, la charge proposée suit la série du jour (on peut le couper)

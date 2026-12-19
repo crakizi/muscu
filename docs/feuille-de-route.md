@@ -28,6 +28,8 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 6. **Amis** : activer les comptes dans Supabase, tester en vrai, fusionner.
 
 ## Ensuite (idées validées ou issues des analyses, à proposer à Vuthy une par une)
+- **Décidé le 19/12 (`decisions.md`, « Idées des applis d'Asie… »)** : étape 1 de la nutrition → huile de cuisson, lisser un écart, compléments (Pro) ; étape 5 → pastille « Huile et sauce cachées ? » après la photo IA ; Ma salle → salles connues de tous les pays.
+- **À ne pas oublier (Vuthy, 19/12)** : lot « sons et notifications » de la séance → case « Sons et vibrations » à part et rangée par catégorie, décompte 5-4-3-2-1, ligne Voix, « Couper tous les sons et vibrations », « Couper toutes les notifications », voix du coach proposée à la fin de la 1re séance, musique jamais en pause ; vérifier la vibration en mode silencieux et en Concentration. Le groupe de notifications « Nutrition et cuisine » attend les choix de Vuthy.
 - Bilan hebdo expliqué avec historique des décisions (Carbon) ; phases de diète avec date de fin (Carbon).
 - Base d'aliments Ciqual (France) et BEDCA (Espagne), en plus d'Open Food Facts. → **Ciqual (France) et USDA (États-Unis) en ligne le 18/12** ; Espagne : valeurs françaises avec les noms espagnols en attendant (BEDCA pas fait).
 - Saisie IA en langage naturel découpée en aliments modifiables, partout (MacrosFirst).

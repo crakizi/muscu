@@ -19,6 +19,7 @@ Source : conversation claude.ai « Muscu » (f8ba5116-cae9-4260-b681-9bf2a6783f0
 - Nouveau test `dev/testmuscu.py` (14 vérifications).
 
 ## 3. Décisions validées par Vuthy
+- **19/12/2026** — salles connues dans Ma salle (tous les pays, type de salle), voix du coach (éteinte, proposée une fois), « Sons et vibrations » case à part rangée par catégorie avec décompte 5-4-3-2-1 (pas encore codé, à ne pas oublier), « Couper toutes les notifications » : détail dans `decisions.md`, section « Idées des applis d'Asie… ».
 - Consigne lot 1 (Vuthy) : « Rends la base d'exercices plus détaillée, sans alourdir l'écran : muscles ciblés et variantes en poids libre, machine et poulie, avec ce que chaque variante change. Pour les images, tu peux utiliser free-exercise-db (domaine public). La saisie d'une série doit se faire en 1 à 2 taps. Laisse la salle personnalisée de côté (en pause). Montre-moi des captures avant de pousser. »
 - Après les captures, **Vuthy : « oui »** (≈ 22/11/2026) → branche poussée.
 
