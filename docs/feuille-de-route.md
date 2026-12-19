@@ -17,7 +17,7 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 
 **Décisions du 17/12 (Vuthy)** : d'abord « la séance de l'app iPhone au niveau du web » (étape 2, inventaire et lots dans `docs/domaines/muscu.md`, « Parité séance web / iPhone ») ; le questionnaire du début est repoussé **à la fin**, parce qu'il dépend de la séance, des programmes et de la nutrition.
 
-**Ordre de la Nutrition et de la Cuisine (décidé le 18/12, `decisions.md`)** : 1) suivi de base sur iPhone (journal, base France + États-Unis, code-barres, profil, bilan du lundi) → **fait et en ligne le 18/12** (version `1797565133`, lots L0 à L5) ; 2) recettes (base de confiance, mode cuisine, import) ; 3) courses + frigo + prix « ≈ » ; 4) diètes ; 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach) ; 6) plus tard (ci-dessous).
+**Ordre de la Nutrition et de la Cuisine (décidé le 18/12, `decisions.md`)** : 1) suivi de base sur iPhone (journal, base France + États-Unis, code-barres, profil, bilan du lundi) → **fait et en ligne le 18/12** (version `1797565133`, lots L0 à L5) ; 2) recettes (base de confiance, mode cuisine, import) ; 3) courses + frigo + prix « ≈ » ; 4) diètes (**agrandi le 18/12** : environ 40 diètes en 6 familles, programmes de 7 à 28 jours et diètes sans fin, diètes santé, la diète personnalisée en premier, toute la bibliothèque en Pro ; plan par lots à refaire) ; 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach) ; 6) plus tard (ci-dessous).
 
 ## Maintenant (décisions de Vuthy attendues)
 1. **Design façon Liftin'** : accent bleu choisi (26/11), 2ᵉ passe (séance à grosses lignes, cartes illustrées, 5 onglets), puis publier.
@@ -28,6 +28,8 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 6. **Amis** : activer les comptes dans Supabase, tester en vrai, fusionner.
 
 ## Ensuite (idées validées ou issues des analyses, à proposer à Vuthy une par une)
+- **Décidé le 19/12 (`decisions.md`, « Idées des applis d'Asie… »)** : étape 1 de la nutrition → huile de cuisson, lisser un écart, compléments (Pro) ; étape 5 → pastille « Huile et sauce cachées ? » après la photo IA ; Ma salle → salles connues de tous les pays.
+- **À ne pas oublier (Vuthy, 19/12)** : lot « sons et notifications » de la séance → case « Sons et vibrations » à part et rangée par catégorie, décompte 5-4-3-2-1, ligne Voix, « Couper tous les sons et vibrations », « Couper toutes les notifications », voix du coach proposée à la fin de la 1re séance, musique jamais en pause ; vérifier la vibration en mode silencieux et en Concentration. Le groupe de notifications « Nutrition et cuisine » attend les choix de Vuthy.
 - Bilan hebdo expliqué avec historique des décisions (Carbon) ; phases de diète avec date de fin (Carbon).
 - Base d'aliments Ciqual (France) et BEDCA (Espagne), en plus d'Open Food Facts. → **Ciqual (France) et USDA (États-Unis) en ligne le 18/12** ; Espagne : valeurs françaises avec les noms espagnols en attendant (BEDCA pas fait).
 - Saisie IA en langage naturel découpée en aliments modifiables, partout (MacrosFirst).

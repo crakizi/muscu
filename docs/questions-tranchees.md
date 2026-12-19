@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 18/12/2026 : **243 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 18/12/2026 : **250 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -28,7 +28,7 @@ _Relevé du 18/12/2026 : **243 décisions** de Vuthy. Fichier public : aucune do
 - 04/12 — L'app est pour tout le monde, personnalisée pour chacun ; Vuthy est le premier testeur (remplace « d'abord pour Vuthy seul » du 21/11)
 - 17/12 — L'onglet Séance du web est pareil que celui de l'app iPhone (« je préfère que tout soit pareil », pour suivre l'avancement sur le web) ; ce que le web avait en plus est rangé, à revoir avec V167 à V174 (remplace le choix du 06/12 ; `muscu.md` § 33)
 
-## Organisation (12)
+## Organisation (13)
 
 - (date inconnue) — Refusé : une conversation par section coordonnée à la main (trop de copier-coller)
 - (date inconnue) — Refusé : des tâches planifiées par section (bloquées sans accord, « galère »)
@@ -40,6 +40,7 @@ _Relevé du 18/12/2026 : **243 décisions** de Vuthy. Fichier public : aucune do
 - 12/12 — Gemini aide pour 3 choses : gros résumés, deuxième avis de relecture, travail répétitif à format fixe
 - 12/12 — Refusé : confier à Gemini la recherche sur le web et l'écriture de code
 - 12/12 — Gemini sert aussi à chercher des pistes en image
+- 18/12 — Exception à la règle du 12/12 : le **ramassage de diètes et de recettes sur Internet** (sites, blogs, réseaux sociaux, vidéos, applis) peut être confié à Gemini (gros du travail), Claude vérifie ; la recherche sur le web reste sinon faite par Claude
 - 17/12 — Un agent « memoire » et une revue chaque dimanche, programmée, et après chaque « publie » (exception au refus des tâches planifiées par section)
 - 17/12 — Verrou sur `main` : Vuthy clique « Autoriser » avant chaque envoi (« Oui, installe », ancienne Q38) ; refusé : tout bloquer, ou pas de verrou
 
@@ -79,8 +80,13 @@ _Relevé du 18/12/2026 : **243 décisions** de Vuthy. Fichier public : aucune do
 - 05/12 — En mode Muscu, l'Accueil reste sans carte foncée (exception voulue)
 - 04/12 — Stats du jour sous la carte des calories : pas, calories brûlées, séance (ferme V9)
 
-## Nutrition (20)
+## Nutrition (25)
 
+- 19/12 — Lisser un écart : proposé le lendemain matin, une seule fois, dès +300 kcal, sur 3 jours (4 au-delà de 1 000 kcal), au plus −300 kcal par jour, protéines intactes, jamais obligé (Q53 B, Q54, Q55 B)
+- 19/12 — Huile de cuisson : ligne déjà remplie sous un aliment cuit nature, départ Moyen et « Rien » pour le cuit à l'eau (Q50 C), habitude retenue par famille d'aliments (Q51 B), ligne à part dans le journal (Q52 A), une seule information par cran du curseur ; pas de ligne quand le gras est déjà compté
+- 19/12 — Calories cachées après la photo IA (Pro) : une seule pastille « Huile et sauce cachées ? », jamais en silence ; avec l'étape 5 (Q63 A)
+- 19/12 — Compléments : Pro et caché jusqu'à l'activation, interrupteur « Pro (essai) » en attendant les abonnements (Q56 A) ; journal : un bouton « Tout pris ✓ » et le détail replié aux cases modifiables (Q57) ; whey comptée dans les protéines ; rappel de créatine en fin de séance, même case que le journal
+- 19/12 — Notifications « Nutrition et cuisine » : un groupe dans Personnaliser, contenu à décider plus tard avec Vuthy, rien de codé avant
 - (date inconnue) — Refusé : choisir à la main une diète « jour ON / jour OFF » ; le type de jour est automatique
 - (date inconnue) — Refusé : les calories par photo comme méthode principale ; l'IA découpe le plat en aliments modifiables
 - (date inconnue) — Refusé : ajouter telles quelles les calories de la montre au budget du jour
@@ -102,7 +108,7 @@ _Relevé du 18/12/2026 : **243 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Coach : un bilan du lundi gratuit, calculé sans IA (poids tendance, objectif ajusté, rien ne change sans « Accepter ») ; un seul coach à qui on parle, en Pro, pour le sport et la nutrition (connaît séance, frigo, budget, profil ; propose, ne change rien sans « oui » ; aucun conseil médical ; si seule la nutrition est cochée, il ne parle que de nutrition)
 - 18/12 — Ordre de construction : 1) suivi de base (journal, base France + États-Unis, code-barres, profil, bilan du lundi) ; 2) recettes ; 3) courses + frigo + prix « ≈ » ; 4) diètes ; 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach) ; 6) plus tard : drive, frigo dessiné, mascotte
 
-## Cuisine (12)
+## Cuisine (18)
 
 - 21/11 — Photos des plats créées avec Pollinations ; la clé se saisit dans le Profil
 - 22/11 — « Copier hier » retire aussi les aliments du frigo
@@ -116,9 +122,19 @@ _Relevé du 18/12/2026 : **243 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Affichage du frigo : une liste avec des gestes (onglets Frigo / Congélo / Placard ; à finir vite en haut, couleurs selon l'urgence ; glisser à droite = congeler, date recalculée et rappel de décongélation ; glisser à gauche = mangé ; bouton « jeté » qui compte le gaspillage ; stats de l'argent sauvé ; petite animation à chaque geste) ; date limite demandée quand un produit passe des courses au frigo ; frigo dessiné plus tard (ferme Q7)
 - 18/12 — Prix et budget, trois étages : prix moyen par pays toujours marqué « ≈ », jamais le prix d'un pays dans un autre, toujours sa monnaie ; puis les vrais prix de la personne appris de ses tickets ; plus tard, les prix des enseignes en direct ; ce qui est déjà au frigo n'est pas compté
 - 18/12 — Liste de courses par rayon avec des icônes ; quantités des recettes additionnées, recette d'origine visible, ce qui est déjà chez soi barré, budget « ≈ » ; mode magasin (gros texte, écran allumé, liste partagée avec le foyer, ordre des rayons appris par magasin) ; à la fin tout passe au frigo ; plus tard, envoi au drive
+- 18/12 — Import de recettes des réseaux : **3 imports gratuits par mois** (comme les tickets de caisse), puis Pro ; les recettes déjà importées restent gardées pour toujours, même après la limite (ferme Q44 ; remplace « gratuit pour le texte, Pro pour la vidéo »)
+- 18/12 — Frigo, glisser à gauche (ferme Q45) : frigo **personnel** (pas de frigo partagé pour l'instant) ; un produit utilisé dans une recette sort du frigo tout seul et n'est **jamais compté deux fois** au journal ; toucher un produit ouvre « Combien en as-tu pris ? » (Tout · ½ · grammes · Autre…), le reste reste au frigo avec sa date ; « 🗑 Jeté » à côté de « ✓ Mangé » (gaspillage, jamais au journal) ; glisser jusqu'au bout = tout mangé ; barre épurée : un titre puis deux boutons « Noter au journal » · « Annuler », 5 s
+- 18/12 — Diètes, beaucoup plus large (ferme Q46, remplace « seulement nos recettes testées, ~150 recettes ») : environ 40 diètes en 6 familles (Sport · Poids et équilibre · Cuisines du monde, dont française, italienne, marocaine, portugaise, méditerranéenne… · Façons de manger · Choix et croyances · Santé), pour sportifs et non-sportifs ; programmes de 7, 14, 21 ou 28 jours et diètes sans fin dont les repas changent ; on peut reprendre plats, ingrédients et quantités trouvés sur Internet en réécrivant les textes, jamais de photos copiées ; recettes vérifiées par nous (« testée », calories recalculées) ; **la diète personnalisée d'abord et très aboutie** (sportif ou non, objectif, goûts, allergies, régime, budget, temps, matériel, liée à l'entraînement si le sport est coché) ; beaucoup d'images à nous, chargées à la demande ; **toute la bibliothèque de diètes en Pro** (ce qui reste gratuit : à proposer)
+- 18/12 — Diètes « santé » (diabète de type 2, cholestérol, tension, cœliaque, sans lactose, pauvre en FODMAP, grossesse) : **oui**, d'après les recommandations officielles avec la source affichée, phrase en tête « à faire avec ton médecin, cette diète ne remplace pas un traitement », jamais de promesse de soigner, relecture par une diététicienne avant la sortie si possible
+- 18/12 — Diètes et recettes : récupérées partout sur Internet (sites, blogs, réseaux sociaux, vidéos, applis) en gardant plats, ingrédients et quantités, textes réécrits, jamais de photos ni de données d'utilisateurs copiées ; **chacun voit d'abord celles de son pays** (deviné comme « Pays des aliments », modifiable), avec des ingrédients trouvables dans ses magasins ; les cuisines des autres pays restent accessibles
+- 18/12 — Images des diètes et recettes (ferme Q47) : **vraies photos réalistes** faites par IA, jamais de dessins ; on **alterne au hasard** les vues (de dessus, de 3/4, de côté) et on **change le décor** (tables, nappes, planches, couverts, assiettes, petits objets ou ingrédients derrière), parfois très épuré ; jamais de personnes, de mains, de texte ni de logo ; aucune image n'entre dans l'app sans le choix de Vuthy, poids annoncé (≈ 45 à 65 Ko par photo sur iPhone)
 
-## Muscu (137)
+## Muscu (141)
 
+- 19/12 — Salles connues dans Ma salle : choix de l'enseigne en haut de Profil › Ma salle (Q59 A), matériel annoncé par le site coché avec « Vérifie dans ta salle » (Q60 A), pour tous les pays grâce au type de salle (remplace Q61)
+- 19/12 — Voix du coach : éteinte au départ, proposée une fois à la fin de la 1re séance ; musique jamais en pause, baissée 2 s ; jamais plus forte que la musique
+- 19/12 — « Sons et vibrations » devient une case à part dans Profil › Réglages, sous Notifications, rangée par catégorie (Séance, Nutrition et cuisine, Général) avec « Couper tous les sons et vibrations » en bas ; décompte 5-4-3-2-1 au lieu des bips à 10 s et 5 s ; « Sons de la séance › » dans Réglages muscu (remplace la décision du 10/12) ; pas codé le 19/12, à ne pas oublier (Q62)
+- 19/12 — Notifications : « Couper toutes les notifications » en bas, petit et gris, avec confirmation ; profils inchangés
 - 22/11 — La fiche exercice allégée et la série notée en 1 tap sont validées
 - 28/11 — Fiche exercice : un mannequin animé dont les muscles qui travaillent clignotent
 - 28/11 — Les photos début / fin du mouvement vont avec les consignes, pas en haut de la fiche
@@ -216,7 +232,7 @@ _Relevé du 18/12/2026 : **243 décisions** de Vuthy. Fichier public : aucune do
 - 10/12 — Le lien « Voir sa fiche » reste dans le cadre ⚠ de la fiche, hors séance
 - 10/12 — Remplacer montre les exercices de sa salle ; « Tout afficher » ajoute les autres dessous (option B)
 - 10/12 — Un écran « À quoi servent les notifications ? » avant la question du téléphone
-- 10/12 — Les sons sont hors des Notifications : Profil › Réglages muscu › « Sons et vibrations » (choix du son, volume, bips, son et vibration au ✓)
+- 10/12 — ~~Les sons sont hors des Notifications : Profil › Réglages muscu › « Sons et vibrations »~~ (remplacé le 19/12 : case à part dans Profil › Réglages) (choix du son, volume, bips, son et vibration au ✓)
 - 10/12 — RIR caché au départ, clavier compris ; il se rallume dans les réglages experts du programme
 - 10/12 — Page « Conseil de charge » : 2 interrupteurs allumés au départ, le reste dans « Avancé » replié
 - 10/12 — Pendant la séance, la charge proposée suit la série du jour (on peut le couper)

@@ -27,6 +27,7 @@ Source : conversation claude.ai « Disign » (38b23fca-94bc-43b4-ba73-15621ecd6a
 - Page d'aperçu publiée (artifact « Aperçu design vert — Muscu & Nutrition ») : build PWA + `demo_seed.js` injecté, bannière masquée, données fictives (synchro/IA/scan inactifs).
 
 ## 3. Décisions validées par Vuthy
+- **19/12/2026** — Profil › Réglages : « Sons et vibrations » devient une case à part sous « Notifications », rangée par catégorie (Séance, Nutrition et cuisine, Général) ; « Couper tous les sons et vibrations » et « Couper toutes les notifications » tout en bas, petits et gris, pour qu'on ne les touche pas par erreur (détail : `decisions.md`, 19/12). Pas encore codé.
 - « on va s'inspirer des designs des meilleures applis avec l'avis des gens, vasy change tout les design » (demande initiale, ≈ 22/11/2026).
 - Question « quelle couleur ? » → Claude propose le vert → **Vuthy : « vasy on essaye »** (≈ 22/11) : essai du vert validé (essai, pas validation finale).
 - **Vuthy : « non ya pas sur l appli »** (il ne voyait pas le changement dans l'app) → Claude code l'essai dans l'app.
