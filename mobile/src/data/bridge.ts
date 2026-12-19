@@ -486,6 +486,8 @@ export const INJECT = `(function(){
           type: { emoji: lab[0], label: lab[1], src: typeof daySrcLabel === 'function' ? daySrcLabel(ti.src) : ti.src }, meals: MEALS,
           // lot L5 : veille notée (« Même chose qu'hier »), poids du jour ; « l5 » = l'app web connaît le type « Auto » (choix du type du jour)
           prev: { n: (day(addDays(k, -1)).entries || []).length, kcal: dayTotals(addDays(k, -1)).kcal }, weight: d.weight || null, l5: typeof dayTypeAuto === 'function',
+          // lisser un écart (19/12) : carte du lendemain, plan en cours, ligne sous l'anneau ; absent avec une app web plus ancienne
+          ec: typeof ecState === 'function' ? ecState(k) : null,
           // huile de cuisson (19/12) : « under » = l'aliment au-dessus duquel elle s'affiche, « oilTxt » = « Huile d'olive · Moyen »
           entries: (function(){ var P = typeof oilPairs === 'function' ? oilPairs(d.entries || []) : { kids: {} }, up = {};
             Object.keys(P.kids).forEach(function(pid){ P.kids[pid].forEach(function(o){ up[o.id] = pid; }); });
@@ -526,6 +528,9 @@ export const INJECT = `(function(){
       oilSave: function(k, id, set){ return typeof oilSaveEdit === 'function' ? oilSaveEdit(k, id, set) : false; },
       oilStop: function(){ if (typeof oilStop !== 'function') return false; oilStop(true); return true; },
       oilKeep: function(){ if (typeof oilKeep !== 'function') return false; oilKeep(); return true; },
+      // lisser un écart (19/12) : « Répartir » ('ok') ou « Non merci » ('no'), « Arrêter » ; calculs et écriture du web (ecart.js)
+      ecAnswer: function(a){ return typeof ecAnswer === 'function' ? ecAnswer(a === 'ok' ? 'ok' : 'no') : false; },
+      ecStop: function(){ return typeof ecStop === 'function' ? ecStop() : false; },
       grams: function(k, id, g){
         var d = clone(day(k)), e = (d.entries || []).find(function(x){ return x.id === id; }); if (!e) return false;
         e.g = Math.round(g); e.n = scaleNutr(e.per100 || {}, g);

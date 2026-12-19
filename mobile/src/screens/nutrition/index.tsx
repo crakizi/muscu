@@ -12,6 +12,7 @@ import { nestOil } from '@/data/huile';
 import { favDefaultName, moreMenu, parseWeight, weightMsg, type WeightInfo } from '@/data/journal';
 import { addDays, dayLabel, type DayData, type Entry, r0, useDay, useReview } from '@/data/nutrition';
 import { WeekReview } from '@/screens/nutrition/bilan';
+import { EcartOffer, EcartPlan } from '@/screens/nutrition/ecart';
 import { usePillSpace } from '@/screens/seance/live-pill';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
 
@@ -49,7 +50,9 @@ export function Nutrition() {
           <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title={dayLabel(data.k, data.today)} t={t} action="Plus" onAction={more} /></View>
           <NutSeg t={t} />
           <DayBar data={data} t={t} onGo={d => setK(addDays(data.k, d))} onToday={() => setK(data.today)} onType={data.l5 ? () => router.push({ pathname: '/type-jour', params: { k: data.k } }) : undefined} />
+          {data.ec?.offer && <EcartOffer o={data.ec.offer} t={t} />}
           <Hero data={data} t={t} />
+          {data.ec?.plan && <EcartPlan p={data.ec.plan} t={t} />}
           {review && <WeekReview d={review} t={t} />}
           <Eaten data={data} t={t} />
         </ScrollView>
@@ -144,6 +147,7 @@ function Hero({ data, t }: { data: DayData; t: Tokens }) {
           <View style={s.macs}>{M('Protéines', data.totals.p, data.targets.p, mac.p)}{M('Glucides', data.totals.c, data.targets.c, mac.c)}{M('Lipides', data.totals.f, data.targets.f, mac.f)}</View>
         </View>
       </View>
+      {!!data.ec?.line && <Text style={[s.ecLine, { color: on }]}>{data.ec.line}</Text>}
     </View>
   );
 }
@@ -209,6 +213,7 @@ const s = StyleSheet.create({
   hero: { borderRadius: radius.lg, padding: space[4] },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   heroSub: { fontSize: font.xs, textAlign: 'center' },
+  ecLine: { fontSize: font.sm, fontWeight: '600', textAlign: 'center', marginTop: space[3], fontVariant: ['tabular-nums'] }, // lisser un écart (19/12)
   macs: { flexDirection: 'row', justifyContent: 'space-between' },
   mac: { alignItems: 'center', flex: 1, gap: 2 },
   macVal: { fontSize: 14, fontWeight: '700' },
