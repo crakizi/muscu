@@ -478,6 +478,8 @@ html.dark .msverif{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix
 .svundo{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;max-width:528px;margin:0 auto;display:flex;align-items:center;background:var(--txt);color:var(--bg);border-radius:var(--r-md,12px);padding:12px 16px;font-weight:600}
 .svundo span{flex:1}.svundo button{background:none;color:var(--bg);font-weight:800;padding:0 0 0 12px}
 body:has(.svpad) .svundo{bottom:350px}body:has(.svpad) .restbar{bottom:342px}
+/* « Annuler » au-dessus de la barre de repos ou du chrono quand elle est là (sinon la barre le cache), comme sur l'iPhone (19/12) */
+body:has(.restbar) .svundo{bottom:calc(160px + env(safe-area-inset-bottom))}body:has(.svpad):has(.restbar) .svundo{bottom:418px}
 /* barre du bas : repos et chrono, même place et même look (choix B de Vuthy, 17/12) */
 .restbar .restin{gap:8px;padding:12px 16px}.restbar .restin .svrl{display:flex;flex-direction:column;margin-right:auto}
 .restbar .restin .svrl span{font-size:14px;color:rgba(255,255,255,.8);opacity:1}.restbar .restin .svrl b{font-size:34px;font-weight:800;line-height:38px;margin:0;font-variant-numeric:tabular-nums}

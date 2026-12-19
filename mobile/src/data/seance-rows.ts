@@ -138,6 +138,32 @@ export function canLog(v: Vals, mt: Mt): boolean {
   return mt === 'r' || mt === 'lest' || mt === 'assist' ? true : v.w != null;
 }
 
+// Faute de frappe (décision 7 du 18/12) : « C'est bon ? » seulement si un chiffre est énorme par rapport à d'habitude pour cet
+// exercice (maxima des séances d'avant + séries du jour, comme les records), ou impossible la 1re fois. Choix à valider (V301) :
+// charge > 1,5 × l'habitude et au moins 10 kg de plus ; reps > 2 × et au moins 10 de plus ; durée > 3 × et au moins 1 min de plus ;
+// distance > 3 × et au moins 5 km de plus. Sans habitude : plus de 500 kg, 100 reps, 1 h ou 100 km. Copie web : SVR.bigAsk (seancerows.js).
+export type Big = { f: 'w' | 'r' | 'sec' | 'km'; v: number; h: number | null };
+type PriorLike = { nR: number; maxW: number; maxR: number; maxSec: number; maxKm: number } | null | undefined;
+const BIG: Record<Big['f'], [number, number, number]> = { w: [1.5, 10, 500], r: [2, 10, 100], sec: [3, 60, 3600], km: [3, 5, 100] }; // [fois l'habitude, écart minimum, plafond sans habitude]
+export function bigAsk(v: { w?: number | null; r?: number | null; sec?: number | null; km?: number | null }, mt: Mt, p: PriorLike): Big | null {
+  const reps = !!p && p.nR > 0, L: [Big['f'], number, number][] = [];
+  if (mt === 'wr' || mt === 'lest' || mt === 'assist') L.push(['w', nz(v.w), reps ? p!.maxW : 0]);
+  if (mt !== 'time' && mt !== 'dist') L.push(['r', nz(v.r), reps ? p!.maxR : 0]);
+  if (mt === 'dist') L.push(['km', nz(v.km), p ? nz(p.maxKm) : 0]);
+  if (mt === 'time' || mt === 'dist') L.push(['sec', nz(v.sec), p ? nz(p.maxSec) : 0]);
+  for (const [f, x, h] of L) {
+    const [k, gap, cap] = BIG[f];
+    if (x > 0 && (h > 0 ? x > h * k && x - h >= gap : x > cap)) return { f, v: x, h: h > 0 ? h : null };
+  }
+  return null;
+}
+const bigTxt = (f: Big['f'], x: number) => {
+  if (f === 'sec') { const s = Math.round(x); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+  const n = String(Math.round(x * 100) / 100).replace('.', ',');
+  return f === 'w' ? `${n} kg` : f === 'km' ? `${n} km` : `${n} reps`;
+};
+export const bigMsg = (a: Big) => (a.h != null ? `${bigTxt(a.f, a.v)} : beaucoup plus que d'habitude (au plus ${bigTxt(a.f, a.h)}).` : `${bigTxt(a.f, a.v)} : c'est énorme pour une première fois.`);
+
 // ✓ sur une ligne à faire : la série à noter et les lignes qui restent. Une série de travail notée efface les échauffements
 // pas faits placés AVANT elle (sautés) ; les autres lignes restent à leur place.
 export function afterLog(rows: Row[], at: number): { set: LSet; pend: Pend[] } {
