@@ -341,3 +341,34 @@ Décision de Vuthy : Q53 B (le lendemain matin), Q54 **+300 kcal**, Q55 (3 jours
 
 **Prochaines étapes**
 - Vuthy : essayer (noter un gros repas hier, ouvrir le journal le lendemain, « Répartir », puis « Arrêter ») et valider V241 à V246.
+
+## 20. Compléments (19/12/2026, nuit)
+
+Décision de Vuthy : planche 3, Q56 A, avec sa précision — un seul bouton « Tout pris », le détail replié et chaque case modifiable une par une ; caché derrière un interrupteur « Pro (essai) » — `.private/propositions/2026-12-19-nuit/DECISIONS-NUIT.md` § 3, maquette `3-complements.png` (variante B modifiée). Comparaison : `.private/analyses/concurrents/comparaisons/complements.md`. Branche `claude/nutrition-nuit-1219`. **Prêt, pas publié.**
+
+**Fait (19/12), pareil sur le web et l'iPhone**
+- **Pro (essai)** : petite case tout en bas de Profil (page web, aussi affichée dans l'app iPhone), éteinte au départ. Éteinte : rien des compléments n'apparaît nulle part.
+- **Profil › Nutrition › « Compléments » (badge PRO)** : « Suivre mes compléments » (éteint au départ), puis la liste. Liste vide au départ ; « ＋ Ajouter un complément » propose Créatine (5 g), Whey (30 g), Vitamine D, Oméga-3, Magnésium, Multivitamine et « Autre » (nom libre). Toucher une ligne l'ouvre : dose (créatine et whey seulement), « Me le rappeler après la séance » (créatine seulement, allumé par défaut), « Retirer de ma liste ». Texte fixe : « C'est toi qui choisis ce que tu prends et combien : l'app ne donne aucun conseil de dose. » Aucun conseil de dose ni de santé.
+- **Journal** (aujourd'hui et jours passés, pas les jours à venir) : ligne « 💊 Mes compléments — Créatine, whey, vitamine D › » + « Tout pris ✓ ». Le détail replié s'ouvre en touchant la ligne : une case par complément, chacune modifiable ; la whey a « ½ · 1 dose · ×2 ». Quand tout est coché et le détail fermé : petite ligne « 💊 Compléments ✓ ».
+- **Whey** : cochée, elle devient une vraie ligne du journal (« Whey », 30 g = 114 kcal, 23,4 g de protéines, valeurs de l'aliment « Whey protéine » de l'app : 380 kcal et 78 g de protéines pour 100 g) ; décochée, la ligne disparaît. ½ = 15 g, ×2 = 60 g. Les autres comptent 0 kcal (simple case du jour).
+- **Fin de séance** : sur l'onglet Séance, après une séance commencée et terminée aujourd'hui, petite carte « 💊 Créatine prise aujourd'hui ? » [Oui ✓] [Plus tard]. Seulement si Pro + suivi allumés, créatine dans la liste, rappel allumé et créatine pas encore cochée aujourd'hui (c'est la réponse à la question de Vuthy : si elle est déjà cochée, la carte ne vient pas). « Oui » coche la même case que le journal ; « Plus tard » la cache pour la journée. Pas de notification.
+- « Copier un jour », « Même chose qu'hier », favoris et aliments récents ignorent la whey cochée (elle se coche chaque jour).
+- Données : `profile.proTrial` ; `profile.supp = { on, list: [{ id, kind, name, dose?, remind? }] }` (réglages nutrition : hors ligne, synchronisé) ; par jour `d.supp = { id: 1 }` et `d.suLater` ; la whey = ligne du journal avec `suppOf` et `src: "complement"`. Rien ne change dans les données existantes.
+- Fichiers web : `dev/src/complements.js` (nouveau, ajouté à `build.py` après `ecart.js`) ; points d'accroche dans `nutri2.js` (ligne du journal), `profilnut.js` (carte du profil), `seancetab.js` (carte créatine), `core.js` (récents), `actions.js`, `cuisine2.js`, `recipes.js` (copier un jour, favoris) ; fin de `style.css`. La carte créatine n'a pas la classe `card` (sinon le thème la prend pour la grande carte foncée de la page).
+- Fichiers iPhone : `src/data/complements.ts` (+ test), `src/screens/nutrition/complements.tsx` (ligne du journal, carte du profil, carte créatine), `index.tsx`, `profile.tsx`, `screens/seance/index.tsx`, `nutrition.ts`, pont `bridge.ts` (`day` donne `su` ; nouveaux `suTick`, `suAll`, `suState`, `suSave`, `suCreat` ; `vm` donne `creat` ; copier un jour et favoris sans la whey). Les calculs restent dans le moteur web. Avec l'app web publiée plus ancienne : rien ne s'affiche.
+- Tests : `dev/testcomplements.py` (nouveau, port 8786, 60 contrôles avec les résultats écrits à la main). `testscenarios.py` : le compte « 20 contrôles visibles au plus » ne compte plus la carte du matin de « Lisser un écart » (`.ecoffer`, carte temporaire, décision de la Coordination du 19/12).
+
+**Choix « à valider »** : V247 à V250 (rapport de la nuit du 19/12, à reporter dans `docs/questions-ouvertes.md` par la Coordination).
+- V247 : liste vide au départ avec des exemples à toucher (Créatine 5 g avec rappel, Whey 30 g, Vitamine D, Oméga-3, Magnésium, Multivitamine, « Autre ») ; dose seulement pour la créatine et la whey.
+- V248 : la whey cochée va dans le journal « sans repas » (pas dans Collation, pour ne pas fausser les repas restants) ; copier un jour, favoris et récents l'ignorent.
+- V249 : ligne visible aujourd'hui et les jours passés, pas les jours à venir ; carte créatine après une séance commencée aujourd'hui et terminée, jusqu'à « Oui » ou « Plus tard » ; le rappel n'existe que pour la créatine.
+- V250 : « Pro (essai) » est une petite case tout en bas du Profil (`profile.proTrial`, synchronisé) ; « Compléments PRO » est une carte du Profil nutrition, pas un écran à part.
+
+**Bugs et limites connus**
+- La case « Pro (essai) » n'existe que sur la page Profil (web, aussi dans l'app iPhone) ; pas d'interrupteur natif.
+- Le nombre affiché sur « Même chose qu'hier (N kcal) » compte encore les kcal de la whey d'hier, alors que la copie l'ignore.
+- Pas vérifié sur un vrai iPhone (parcours fait sur le simulateur).
+
+**Prochaines étapes**
+- Vuthy : essayer (Profil › Pro (essai), Profil nutrition › Compléments, « Tout pris », décocher la whey, finir une séance) et valider V247 à V250.
+- Quand l'abonnement existera : brancher « Pro (essai) » sur le vrai statut Pro.
