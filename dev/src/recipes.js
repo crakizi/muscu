@@ -57,7 +57,7 @@ function entriesConsume(es) {
   return out;
 }
 function copyDaySheet() {
-  const k = S.copyFrom || addDays(S.day, -1); const es = day(k).entries || [];
+  const k = S.copyFrom || addDays(S.day, -1); const es = suCopyable(day(k).entries); // sans les compléments cochés (complements.js)
   if (!S.copySel || S.copySelDay !== k) { S.copySel = es.map(() => true); S.copySelDay = k; }
   return `<div class="row between"><h2>Copier depuis un autre jour</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     <div class="row"><button class="sec small" data-act="copyNav" data-v="-1">‹</button><input type="date" id="copyDate" value="${k}" max="${todayKey()}" style="text-align:center"><button class="sec small" data-act="copyNav" data-v="1">›</button></div>
@@ -110,5 +110,5 @@ const RECIPE_ACT = {
     toast(`${r.name} ajouté (${p} portion${p > 1 ? "s" : ""})`); closeSheet(); },
   copyOpen: () => { S.copyFrom = addDays(S.day, -1); S.copySel = null; openSheet(copyDaySheet); },
   copyNav: el => { const k = addDays(S.copyFrom || addDays(S.day, -1), +el.dataset.v); if (k > todayKey()) return; S.copyFrom = k; S.copySel = null; renderSheet(); },
-  copyGo: () => { const es = (day(S.copyFrom).entries || []).filter((e, i) => S.copySel[i]); updDay(d => es.forEach(e => d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })))); const out = entriesConsume(es); toast(`${es.length} aliment(s) copié(s)` + (out ? ` · ${out} retiré(s) du frigo` : "")); closeSheet(); }
+  copyGo: () => { const es = suCopyable(day(S.copyFrom).entries).filter((e, i) => S.copySel[i]); updDay(d => es.forEach(e => d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })))); const out = entriesConsume(es); toast(`${es.length} aliment(s) copié(s)` + (out ? ` · ${out} retiré(s) du frigo` : "")); closeSheet(); }
 };

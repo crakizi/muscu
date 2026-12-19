@@ -195,6 +195,7 @@ function viewTodayN() {
     ${S.aiOut.today ? `<div class="ai-out">${aiRich(S.aiOut.today)}</div>` : ""}
   </div>
   ${k === today && typeof ecPlanHTML === "function" ? ecPlanHTML() : ""}
+  ${typeof suJournalHTML === "function" ? suJournalHTML(k) : ""}
   <div class="card"><div class="row between"><h3 style="margin:0">Mangé <span class="mut sm">${r0(t.kcal)} kcal</span></h3><div class="row" style="gap:6px">${more}<button class="small" data-act="openAdd" data-v="">+ Ajouter</button></div></div>
     ${list}</div>`;
 }
