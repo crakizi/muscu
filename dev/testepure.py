@@ -190,9 +190,11 @@ async def web_part():
       check("Séance : pas de carte « Récupération des muscles »", "Récupération des muscles" not in t and await J("!document.querySelector('#app [data-act=bodyRecovery], #app [data-act=bodyAtlas]')"), t[:120])
       check("Séance : la prochaine séance est toujours là", "Commencer" in t)
       await shot("apres-seance-clair.png")
-      # chemin de secours (sans progs.js) : pas de carte non plus
-      t2 = await J("(() => { const f = window.progSeanceHTML; window.progSeanceHTML = undefined; const h = viewWorkout(); window.progSeanceHTML = f; return h; })()")
-      check("Séance (chemin sans programme actif) : pas de carte Récupération, « Démarrer » reste", isinstance(t2, str) and "Récupération des muscles" not in t2 and "Démarrer" in t2, str(t2)[:80])
+      # chemin de secours, sans programme actif : depuis l'écran de séance du 17/12 (pareil que l'iPhone, seancetab.js), c'est la liste des séances,
+      # chacune avec « Commencer » (avant : la carte « Démarrer » de l'ancien écran, qui ne s'affiche plus nulle part) ; pas de carte non plus
+      t2 = await J("(() => { const f = window.progInfo; window.progInfo = undefined; const h = viewWorkout(); window.progInfo = f; return h; })()")
+      nses = await J("Object.keys(program()).length")
+      check("Séance (chemin sans programme actif) : pas de carte Récupération, « Démarrer » reste", isinstance(t2, str) and "Récupération des muscles" not in t2 and t2.count('data-act="startW"') == nses and nses >= 1 and "Commencer" in t2, [nses, str(t2)[:80]])
       check("le code de la carte est gardé (recoveryCardHTML)", "Récupération des muscles" in (await J("typeof recoveryCardHTML === 'function' ? recoveryCardHTML() : ''") or ""))
       # nulle part ailleurs : tous les écrans de l'app (et les 3 onglets de Progrès) sans la carte ; personne n'appelle recoveryCardHTML (vérifié aussi dans le code)
       check("nulle part ailleurs : aucun écran n'affiche la carte", await J("(() => { const out = [], fs = {}; ['viewToday', 'viewTodayN', 'viewKitchen', 'viewCoach', 'viewProfile', 'viewExplore', 'viewAmis', 'viewProgs', 'viewRegMuscu'].forEach(n => { if (typeof window[n] === 'function') fs[n] = window[n]; }); ['corps', 'exos', 'seances'].forEach(k => { fs['viewProgress:' + k] = () => { S.progTab = k; return viewProgress(); }; }); Object.entries(fs).forEach(([n, f]) => { try { if (String(f()).includes('Récupération des muscles')) out.push(n); } catch (e) { out.push(n + ' : ' + e.message); } }); S.progTab = 'corps'; return out; })()") == [])
