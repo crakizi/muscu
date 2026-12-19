@@ -388,6 +388,17 @@ html.dark .msligne .mspast{background:var(--u-action-dk,var(--acc));color:var(--
 .rpdec{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;background:var(--chip);color:var(--txt);border-radius:12px;padding:10px 12px;margin-top:10px;line-height:1.35;box-shadow:0 -6px 12px -6px rgba(0,0,0,.18)}
 .rpdec .linkbtn{flex:none;font-weight:700}
 .rpdecok{position:sticky;bottom:0}
+/* « Ma salle » : les salles connues (19/12, src/salleens.js) — la ligne « Ta salle », la carte « Vérifie… », l'écran « Ton enseigne » */
+.msens{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--txt);border-radius:14px;padding:12px 14px;margin:12px 0 0;min-height:56px;box-shadow:var(--shadow)}html.dark .msens{border:1px solid var(--line)}
+.msens .grow{display:block}.msens .msem{font-size:24px}.msens .mslink{padding:10px 2px 10px 8px}
+.msverif{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--u-pastel,var(--chip)) 45%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--u-hero,var(--acc)) 25%,transparent)}
+html.dark .msverif{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--u-pastel,var(--acc)) 55%,transparent)}
+.msverif .grow{display:block}.msverif .mslink{padding:10px 4px}
+.msensq{width:100%;font-size:16px;margin:0 0 4px}
+.msenslist{background:var(--card);border-radius:14px;padding:0 14px;box-shadow:var(--shadow)}html.dark .msenslist{border:1px solid var(--line)}
+.msenslist .msensrow:first-child{border-top:0}.msensrow{min-height:52px}.msenspays{flex:none;font-weight:600;letter-spacing:.02em}
+.msensrow .mschk{width:22px;height:22px}
+.msensautre{margin:12px 0 4px}.msensautre .mslink{font-size:20px}.msensvide{margin:14px 2px 6px}
 
 /* ===================== Muscu — onglet Séance du web pareil que l'app iPhone (17/12/2026, seancetab.js) =====================
    Mêmes écrans que mobile/src/screens/seance (index.tsx, exercise-block.tsx, numpad.tsx, rest-pill.tsx, chrono-pill.tsx).
@@ -484,6 +495,36 @@ body:has(.svpad) .svundo{bottom:350px}body:has(.svpad) .restbar{bottom:342px}
 html.dark .svpills .pchip,html.dark .svrest,html.dark .svgen{background:color-mix(in srgb,var(--mus-accent-dk) 18%,var(--card));color:var(--mus-accent-dk)}
 html.dark .svname,html.dark .svacc,html.dark .svaddex{color:var(--mus-accent-dk)}html.dark .svgenh i{background:var(--mus-accent-dk);color:var(--mus-on-dk)}
 html.dark .svfin,html.dark .svplay,html.dark .svkey.go,html.dark .svrir button.on{background:var(--mus-action-dk);color:var(--mus-on-dk)}
+/* Nutrition — huile de cuisson (huile.js, 19/12) : couleurs neutres, jamais de rouge */
+.oilrow{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;text-align:left;font:inherit;font-size:15px;color:var(--txt);background:color-mix(in srgb,var(--org,#f59e0b) 9%,var(--card));border:1px solid color-mix(in srgb,var(--org,#f59e0b) 30%,var(--line))}
+.oilrow .oilk{font-weight:700;color:var(--txt);white-space:nowrap}
+.oilask{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:6px 2px 0}.oilask .ghost{padding:4px 8px}
+.oilslide{margin:14px 2px 6px}.oilslide input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-color:var(--kc,#0d9488)}.oilslide.off input{opacity:.45}
+.oilwords{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:4px}.oilwords button{background:transparent;color:var(--mut);font-size:12px;font-weight:600;padding:4px 0;border-radius:8px}.oilwords button.on{color:var(--txt);background:var(--chip)}
+.oilopts{margin-top:12px;padding:4px 14px}.oilopt{display:flex;align-items:center;width:100%;gap:8px;background:transparent;color:var(--txt);font:inherit;font-size:15px;padding:12px 0;border-bottom:1px solid var(--line);text-align:left}.oilopts .oilopt:last-of-type{border-bottom:0}
+.oilq b{font-size:20px}
+.entry.oilrow-j{padding:5px 0 7px 14px;border-top:0;margin-top:-6px;color:var(--mut)}.entry.oilrow-j .grow{color:var(--mut)}
+/* Nutrition — lisser un écart (ecart.js, 19/12) : couleurs du domaine, jamais de rouge */
+.ecoffer{background:color-mix(in srgb,var(--org,#f59e0b) 9%,var(--card));border:1px solid color-mix(in srgb,var(--org,#f59e0b) 30%,var(--line))}
+.ecoffer p{margin:6px 0 12px}
+.ecline{margin-top:10px;text-align:center;font-weight:600;color:var(--txt)}
+.ecplan{background:color-mix(in srgb,var(--kc,#0d9488) 8%,var(--card));border:1px solid color-mix(in srgb,var(--kc,#0d9488) 25%,var(--line))}
+.ecplan p{margin:4px 0 0}.ecplan .ghost{color:var(--kc,#0d9488);font-weight:700}
+/* Nutrition — compléments (complements.js, 19/12) : fonction Pro (essai), couleurs du domaine */
+.sucard{padding:12px 14px}.suhead{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:transparent;color:var(--txt);font:inherit;text-align:left;padding:2px 0;min-width:0}
+.suhead .xs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.suok{color:var(--kc);font-size:18px;padding:0 6px}
+.suitems{margin-top:8px;border-top:1px solid var(--line)}.suit{border-bottom:1px solid var(--line);padding:2px 0}.suit:last-child{border-bottom:0}
+.suck{display:flex;align-items:center;gap:10px;width:100%;background:transparent;color:var(--txt);font:inherit;font-size:15px;text-align:left;padding:10px 0;min-height:44px}
+.sucard .finck.on,.sucreat .finck.on{background:var(--kc);border-color:var(--kc);color:var(--on-action,#fff)}
+.sumult{margin:0 0 8px 34px}.sumult .chip{min-height:32px}
+.suline{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 10px;padding:8px 14px;border-radius:12px;background:var(--card);color:var(--mut);font:inherit;font-size:13px;font-weight:600;text-align:left;border:1px solid var(--line)}
+.supro{display:inline-block;vertical-align:middle;margin-left:6px;padding:1px 7px;border-radius:6px;background:var(--kc);color:var(--on-action,#fff);font-size:11px;font-weight:800;letter-spacing:.04em}
+.surow{border-bottom:1px solid var(--line)}.suprow{display:flex;align-items:center;gap:8px;width:100%;background:transparent;color:var(--txt);font:inherit;text-align:left;padding:12px 0;min-height:44px}
+.suedit{padding:0 0 12px}.suedit input[type=number]{max-width:120px}.suaddb{margin-top:8px;color:var(--kc);font-weight:700;padding-left:0}.suadd{margin-top:10px}
+.sucreat{margin:0 0 12px;padding:14px 16px;border-radius:var(--r-lg,16px);background:color-mix(in srgb,var(--nut-accent,#1A6F75) 9%,var(--surface-card,#fff));border:1.5px solid color-mix(in srgb,var(--nut-accent,#1A6F75) 30%,var(--line));color:var(--txt)}
+.sucreat button:not(.sec){background:var(--nut-deep,#0f3d40);color:var(--nut-on,#fff)}.sucreat button.sec{background:var(--surface-card,#fff);color:var(--txt);border:1px solid var(--line)}
+html.dark .sucreat{background:color-mix(in srgb,var(--nut-accent-dk,#6EB2B7) 14%,var(--surface-card,#1b1e23))}html.dark .sucreat button:not(.sec){background:var(--nut-action-dk);color:var(--nut-on-dk)}
+.prorow{margin:18px 6px 28px;font-size:12px;color:var(--mut);opacity:.75}.prorow input{width:16px;height:16px}
 
 /* =====================================================================
    DESIGN SYSTEM 2 (section Design) — APERÇU, NON PUBLIÉ
@@ -1101,7 +1142,7 @@ html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A))
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1797565133";
+const BUILD_VERSION = "1797654591";
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -2242,7 +2283,7 @@ function searchFoods(q) {
 function recentFoods() {
   const ks = Store.ids("d-").sort().reverse().slice(0, 21); const seen = new Set(); const out = [];
   ks.forEach(k => (Store.get(k).entries || []).slice().reverse().forEach(e => {
-    if (!e.per100 || seen.has(e.name)) return; seen.add(e.name);
+    if (!e.per100 || e.oilOf || e.suppOf || seen.has(e.name)) return; seen.add(e.name); // oilOf : huile de cuisson liée à un aliment (huile.js) ; suppOf : whey cochée (complements.js)
     out.push({ id: "r-" + e.name, name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", osrc: e.src || "", lastG: e.g }); // osrc : source de la fiche (« Source : … », aliments.js)
   }));
   return out;
@@ -2256,7 +2297,11 @@ function saveMyFood(f) {
 function makeEntry(food, g, meal) {
   const micro = {};
   if (food.micro100) Object.entries(food.micro100).forEach(([m, v]) => micro[m] = (+v || 0) * g / 100);
-  return { id: uid(), meal, name: food.name, brand: food.brand || "", g: r0(g), per100: food.per100, unit: food.unit || null, micro100: food.micro100 || null, n: scaleNutr(food.per100, g), micro, src: food.src || "", t: Date.now() };
+  // huile de cuisson : grammes à une décimale (13,35 g → 13,4 g), sinon un favori recalculé perdrait 3 kcal ; les autres aliments : grammes entiers
+  const dec = food.src === "huile" || food.gDec;
+  const e = { id: uid(), meal, name: food.name, brand: food.brand || "", g: dec ? Math.round(g * 10) / 10 : r0(g), per100: food.per100, unit: food.unit || null, micro100: food.micro100 || null, n: scaleNutr(food.per100, g), micro, src: food.src || "", t: Date.now() };
+  if (dec && food.src !== "huile") e.gDec = 1;
+  return e;
 }
 function defaultMeal() { return ""; } // par défaut : ajouté à la journée, sans repas (comme demandé)
 const mealLabel = m => m || "Sans repas";
@@ -4096,6 +4141,7 @@ function LS_get(k) { try { return localStorage.getItem(k); } catch (e) { return 
 // ---------- Feuille d'ajout ----------
 function addSheet() {
   const A = S.add;
+  if (A.sel && A.oilEdit && typeof oilPanelHTML === "function" && oilState()) return oilPanelHTML(); // huile de cuisson (huile.js)
   const tabs = [["search", "Rechercher"], ["scan", "📷 Scanner"], ["photo", "Photo du plat"], ["ia", "Décrire (IA)"], ["recipes", "Recettes"], ["fav", "Favoris"], ["quick", "⚡ Rapide"]];
   let body = "";
   if (A.items) body = pendingItemsHTML();
@@ -4147,8 +4193,9 @@ function selFoodHTML() {
     <label>Quantité (g)</label><div class="stepper"><button data-act="gStep" data-v="-10">−</button><input id="gIn" type="number" inputmode="decimal" value="${g}" data-input="g"><button data-act="gStep" data-v="10">+</button></div>
     <div class="row xs" style="gap:6px;margin-top:6px"><span class="mut">Nombre :</span>${[0.5, 1, 2, 3].map(k => `<button class="chip" data-act="gMul" data-v="${k}">×${k}</button>`).join("")}</div>
     ${typeof portionGoalHTML === "function" ? portionGoalHTML(f) : ""}
-    <div class="card" style="margin-top:10px" id="selN"><b>${r0(n.kcal)} kcal</b> · P ${r1(n.p)} g · G ${r1(n.c)} g · L ${r1(n.f)} g</div>
-    <div class="row"><button class="sec grow" data-act="selBack">Retour</button><button class="grow" data-act="selAdd">Ajouter</button></div>`;
+    ${typeof oilLineHTML === "function" ? oilLineHTML() : ""}
+    <div class="card" style="margin-top:10px" id="selN">${typeof oilSelN === "function" ? oilSelN() : `<b>${r0(n.kcal)} kcal</b> · P ${r1(n.p)} g · G ${r1(n.c)} g · L ${r1(n.f)} g`}</div>
+    <div class="row"><button class="sec grow" data-act="selBack">Retour</button><button class="grow" data-act="selAdd">${typeof oilAddLabel === "function" ? oilAddLabel() : "Ajouter"}</button></div>`;
 }
 function pendingItemsHTML() {
   const A = S.add; const it = A.items;
@@ -5100,7 +5147,9 @@ const DAY_SRC_LABEL = { "raté": "séance pas faite" };
 function daySrcLabel(src) { return DAY_SRC_LABEL[src] || src; }
 function dayType(k) { return dayTypeInfo(k || todayKey()).type; }
 // Objectifs du jour : même moyenne sur la semaine (lun→dim) que l'objectif actuel, glucides déplacés vers les jours d'entraînement.
-function dayTargets(k) {
+// « Lisser un écart » (ecart.js, 19/12) : pendant un lissage accepté, l'objectif du jour baisse (glucides et lipides seulement).
+function dayTargets(k) { const T = dayTargetsBase(k); return typeof ecApply === "function" ? ecApply(k || todayKey(), T) : T; }
+function dayTargetsBase(k) {
   k = k || todayKey(); const T = targets(); const C = nutCfg(); const I = doneIndex();
   const type = dayTypeInfo(k, I).type;
   const base = { kcal: T.kcal, p: T.p, g: T.c, l: T.f, c: T.c, f: T.f, type, cycle: false };
@@ -5152,7 +5201,8 @@ function mealHintLine(k, T) { const M = mealShares(k, T); const ks = Object.keys
 function mealGroupsHTML(k, all, entryRow, T) {
   const M = mealShares(k, T);
   return ["", ...MEALS].map(m => { const es = all.filter(e => (e.meal || "") === m); if (!es.length && !(m && M[m])) return "";
-    return `<div class="xs b mut" style="margin-top:10px">${esc(mealLabel(m))}${es.length ? ` · ${r0(es.reduce((s, e) => s + e.n.kcal, 0))} kcal` : ""}</div>` + (es.length ? es.map(entryRow).join("") : `<div class="mhint xs mut row between"><span>Objectif : ${shareTxt(M[m])}</span><button class="ghost small" data-act="openAdd" data-v="${esc(m)}">+ Ajouter</button></div>`); }).join("");
+    const kc = e => e.n.kcal + (typeof oilKidsOf === "function" && e.oilK ? oilKidsOf(e).reduce((s, o) => s + o.n.kcal, 0) : 0);
+    return `<div class="xs b mut" style="margin-top:10px">${esc(mealLabel(m))}${es.length ? ` · ${r0(es.reduce((s, e) => s + kc(e), 0))} kcal` : ""}</div>` + (es.length ? es.map(entryRow).join("") : `<div class="mhint xs mut row between"><span>Objectif : ${shareTxt(M[m])}</span><button class="ghost small" data-act="openAdd" data-v="${esc(m)}">+ Ajouter</button></div>`); }).join("");
 }
 
 // ---- portion automatique (fiche d'ajout d'un aliment) ----
@@ -5212,6 +5262,10 @@ Object.assign(NUT_ACT, {
 // ===================== NUTRITION — LOT 2 : écran Aujourd'hui épuré =====================
 // Un seul but : voir ce qui reste et noter ce qu'on mange. Le reste est replié.
 function nutEntryRow(e) {
+  const kids = typeof oilKidsOf === "function" && e.oilK ? oilKidsOf(e) : []; // huile de cuisson sous l'aliment (huile.js)
+  return nutEntryRow0(e) + kids.map(oilRowHTML).join("");
+}
+function nutEntryRow0(e) {
   return `<div class="entry" data-act="editEntry" data-v="${e.id}">${e.src === "plan" || e.src === "recette" ? dishImg(e.name, { size: "mini" }) : ""}<div class="grow"><div>${esc(e.name)}${e.brand ? ` <span class="mut xs">${esc(e.brand)}</span>` : ""}</div><div class="mut xs">${e.src === "estim" ? "estimation" : e.src === "rapide" ? "ajout rapide" : e.g + " g"} · P ${r0(e.n.p)} · G ${r0(e.n.c)} · L ${r0(e.n.f)}${e.meal ? " · " + esc(e.meal) : ""}</div></div><div class="b">${r0(e.n.kcal)}</div></div>`;
 }
 // suivi du jour : pastilles remplies seulement, les vides regroupées en une seule
@@ -5225,7 +5279,7 @@ function dailyStripN(d, k) {
 function nextMealLine(k, T) { const M = mealShares(k, T); const m = Object.keys(M).find(x => M[x].kcal); return m ? `<div class="mhint xs mut">Prochain repas · ${esc(m)} ${shareTxt(M[m])}</div>` : ""; }
 function viewTodayN() {
   const k = S.day, d = day(k), t = dayTotals(k), T = Object.assign(targets(), dayTargets(k)), today = todayKey();
-  const all = (d.entries || []).slice().sort((x, y) => (y.t || 0) - (x.t || 0));
+  const all = (typeof oilMain === "function" ? oilMain(d.entries || []) : (d.entries || []).slice()).sort((x, y) => (y.t || 0) - (x.t || 0));
   const prevN = (day(addDays(k, -1)).entries || []).length;
   const sugarMax = r0(T.kcal * 0.1 / 4), satMax = r0(T.kcal * 0.1 / 9);
   const mini = (lab, v, ref, max) => `<span class="tag">${lab} ${r1(v)}/${ref} g</span>`;
@@ -5240,15 +5294,17 @@ function viewTodayN() {
        ${k <= today ? `<button class="ghost small" style="width:100%" data-act="estimOpen">Journée oubliée ? Estimer les kcal</button>` : ""}`
     : S.byMeal ? mealGroupsHTML(k, all, nutEntryRow, T) : all.map(nutEntryRow).join("") + nextMealLine(k, T);
   return `${statusBanner()}
-  ${k === today ? `${onboardingHTML()}${checkinCardHTML()}${deloadAdvice() && !isDeloadReal() ? deloadCardHTML() : ""}${bilans().length && bilanDue() ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="blOpen">📸 Bilan photo de la semaine</button>` : ""}` : ""}
+  ${k === today ? `${onboardingHTML()}${typeof ecOfferHTML === "function" ? ecOfferHTML() : ""}${checkinCardHTML()}${deloadAdvice() && !isDeloadReal() ? deloadCardHTML() : ""}${bilans().length && bilanDue() ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="blOpen">📸 Bilan photo de la semaine</button>` : ""}` : ""}
   ${weekStripHTML(k)}
   ${k > today ? "" : dailyStripN(d, k)}
   ${dayTypePillHTML(k)}
-  <div class="card" style="margin-top:4px">${remainHTML(t, T)}
+  <div class="card" style="margin-top:4px">${remainHTML(t, T)}${typeof ecLineHTML === "function" ? ecLineHTML(T) : ""}
     <details class="ndet"><summary class="xs mut">Fibres, sucres, sel…</summary><div class="chips" style="margin-top:6px">${mini("Fibres", t.fib, FIB_GOAL)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>${micro}</details>
     ${k === today ? `<button class="chip" style="margin-top:8px" data-act="aiFinish">💡 Que manger ensuite ?</button>` : ""}
     ${S.aiOut.today ? `<div class="ai-out">${aiRich(S.aiOut.today)}</div>` : ""}
   </div>
+  ${k === today && typeof ecPlanHTML === "function" ? ecPlanHTML() : ""}
+  ${typeof suJournalHTML === "function" ? suJournalHTML(k) : ""}
   <div class="card"><div class="row between"><h3 style="margin:0">Mangé <span class="mut sm">${r0(t.kcal)} kcal</span></h3><div class="row" style="gap:6px">${more}<button class="small" data-act="openAdd" data-v="">+ Ajouter</button></div></div>
     ${list}</div>`;
 }
@@ -5312,7 +5368,7 @@ function entriesConsume(es) {
   return out;
 }
 function copyDaySheet() {
-  const k = S.copyFrom || addDays(S.day, -1); const es = day(k).entries || [];
+  const k = S.copyFrom || addDays(S.day, -1); const es = suCopyable(day(k).entries); // sans les compléments cochés (complements.js)
   if (!S.copySel || S.copySelDay !== k) { S.copySel = es.map(() => true); S.copySelDay = k; }
   return `<div class="row between"><h2>Copier depuis un autre jour</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     <div class="row"><button class="sec small" data-act="copyNav" data-v="-1">‹</button><input type="date" id="copyDate" value="${k}" max="${todayKey()}" style="text-align:center"><button class="sec small" data-act="copyNav" data-v="1">›</button></div>
@@ -5365,7 +5421,7 @@ const RECIPE_ACT = {
     toast(`${r.name} ajouté (${p} portion${p > 1 ? "s" : ""})`); closeSheet(); },
   copyOpen: () => { S.copyFrom = addDays(S.day, -1); S.copySel = null; openSheet(copyDaySheet); },
   copyNav: el => { const k = addDays(S.copyFrom || addDays(S.day, -1), +el.dataset.v); if (k > todayKey()) return; S.copyFrom = k; S.copySel = null; renderSheet(); },
-  copyGo: () => { const es = (day(S.copyFrom).entries || []).filter((e, i) => S.copySel[i]); updDay(d => es.forEach(e => d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })))); const out = entriesConsume(es); toast(`${es.length} aliment(s) copié(s)` + (out ? ` · ${out} retiré(s) du frigo` : "")); closeSheet(); }
+  copyGo: () => { const es = suCopyable(day(S.copyFrom).entries).filter((e, i) => S.copySel[i]); updDay(d => es.forEach(e => d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })))); const out = entriesConsume(es); toast(`${es.length} aliment(s) copié(s)` + (out ? ` · ${out} retiré(s) du frigo` : "")); closeSheet(); }
 };
 
 // ===================== CUISINE (lot 1) : avec ce que j'ai, courses, budget, batch =====================
@@ -5599,7 +5655,7 @@ const CZ_ACT = {
   czSub: el => { S.kTab = CZ_OLD[el.dataset.v] || el.dataset.v; S.czShare = false; window.scrollTo(0, 0); render(); },
   czFold: el => { S.czFold = S.czFold || {}; S.czFold[el.dataset.v] = !S.czFold[el.dataset.v]; render(); },
   // « Copier hier » (bouton du journal) : remplace la version d'actions.js pour retirer aussi du frigo ce qui y est
-  copyYesterday: () => { const es = day(addDays(S.day, -1)).entries || []; if (!es.length) { toast("Rien de noté la veille"); return; }
+  copyYesterday: () => { const es = suCopyable(day(addDays(S.day, -1)).entries); /* sans les compléments cochés (complements.js) */ if (!es.length) { toast("Rien de noté la veille"); return; }
     updDay(d => es.forEach(e => d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })))); const out = entriesConsume(es);
     toast(`${es.length} aliment(s) copiés d'hier` + (out ? ` · ${out} retiré(s) du frigo` : "")); render(); },
   czRecShop: el => { const r = czRecipes().find(x => x.id === el.dataset.v); if (!r) return; const n = shopAddMissing(r.ings, r.name); toast(n ? `${n} article(s) ajouté(s) à la liste` : "Tout est déjà dans ton frigo"); },
@@ -6567,6 +6623,7 @@ function exMuscleSheet(exId, i) {
       <div class="segtabs" role="tablist">${[["ex", "Exercice"], ["hist", "Historique"]].map(([k, l]) => `<button role="tab" aria-selected="${k === tb}" class="${k === tb ? "on" : ""}" data-act="exTab" data-v="${k}">${l}</button>`).join("")}</div>
       <div class="extp ${tb === "hist" ? "on" : ""}" data-p="hist">${exHistHTML(exId, w ? w._id : null)}</div>
       <div class="extp ${tb === "ex" ? "on" : ""}" data-p="ex">
+      ${live ? exSugHTML(w, i) : ""}
       ${body3DHolderHTML("min(46vh, 420px)", !animFor(exId).still)}
       <div class="exmus"><span class="xs mut">Ciblé</span>${x.focus.map(m => `<span class="mtag p">${mn(m)}</span>`).join("")}${also.length ? `<br><span class="xs mut">Aussi</span>${also.map(m => `<span class="mtag">${mn(m)}</span>`).join("")}` : ""}</div>
       ${groups.length ? `<h3>Variantes</h3><div class="chips">${groups.map(k => `<button class="chip ${k === cur ? "on" : ""}" data-act="exEq" data-v="${k}">${EQ_LABEL[k]}</button>`).join("")}</div>
@@ -6640,6 +6697,13 @@ function sugPillHTML(sug, exId) {
   const p = sugPill(sug), open = !!(S.sugWhy || {})[exId];
   return `<div class="sugp"><button class="sugpill" data-act="sugWhy" data-v="${esc(exId)}" aria-expanded="${open}" aria-label="${esc(p.goal.replace("▲", "On monte :"))}. Pourquoi ?"><span>${esc(p.goal)}</span><span class="sugq" aria-hidden="true">?</span></button></div>
     <div class="sugwhy xs" ${open ? "" : "hidden"}>${esc(p.why)}</div>`;
+}
+// fiche de l'exercice ouverte depuis la séance : la charge conseillée (pastille « Objectif … » + « ? ») et sa raison, comme l'iPhone (fiche › Résumé,
+// SugPill) ; le bloc de l'exercice dans l'onglet Séance reste épuré (inventaire du 17/12, V169). Même conseil que la carte de la Salle 3D (exCard).
+function exSugHTML(w, i) {
+  const e = w && w.ex[i]; if (!e || typeof suggestion !== "function") return "";
+  const sug = suggestion(e.id, w._id, routineOf(w)), nW = (e.sets || []).filter(s => !s.wu).length;
+  return sugPillHTML(sug.kind === "first" && !nW && lineStartOf(e) ? Object.assign({}, sug, { start: lineStartOf(e) }) : sug, e.id);
 }
 function exCard(w, e, i) {
   const mt = mtOf(e.id), noRir = mt === "time" || mt === "dist" || (typeof progRirOff === "function" && progRirOff()); // RIR : réglage du programme (bloc 2)
@@ -6837,7 +6901,9 @@ function lieuHabituel() { const l = salleDoc().lieu; return lieuOk(l) ? l : "sal
 function lieuDuJour() { const w = typeof liveWorkout === "function" ? liveWorkout() : null; return w && lieuOk(w.lieu) ? w.lieu : lieuHabituel(); }
 function setLieuHabituel(l) { if (!lieuOk(l)) return false; const d = Object.assign({}, salleDoc(), { lieu: l }); if (!lieuOk(d.avant)) d.avant = l; Store.set("salle", d); return true; }
 // coché au départ : en salle, les 46 lignes (pas les 4 rares) ; à la maison, haltères, élastiques, banc ; dehors, barre de traction, barres de dips
-const salleDefaut = (lieu, id) => { const l = SALLE.by[id]; return !!l && (lieu === "salle" ? !l.rare : !!l[lieu]); };
+// en salle avec une enseigne choisie (salles connues, 19/12 : src/salleens.js) : le matériel habituel de cette enseigne ; sans enseigne, comme avant
+const salleDefaut = (lieu, id) => { const l = SALLE.by[id]; if (!l) return false; if (lieu !== "salle") return !!l[lieu];
+  const e = typeof salleEnsSet === "function" ? salleEnsSet() : null; return e ? e.has(id) : !l.rare; };
 // ---------- le matériel ajouté par la personne (cahier § 18) ----------
 // Une ligne comme les autres, rangée dans son document : elle a sa case dans chaque lieu (décochée tant qu'on ne l'a pas cochée : elle est
 // créée cochée dans le lieu affiché seulement, choix 14) et des exercices reliés, qui suivent sa case (règle « faisable » plus bas).
@@ -7257,7 +7323,7 @@ const ACT = {
     const per100 = { kcal, p: r1(p), c: r1(rest * cs / 4), f: r1(rest * (1 - cs) / 9), fib: 0, sugar: 0, satfat: 0, salt: 0 };
     updDay(d => d.entries.push(makeEntry({ name: "Estimation de la journée" + ($("#estN").value.trim() ? " · " + $("#estN").value.trim() : ""), per100, src: "estim" }, 100, "")));
     closeSheet(); toast("Estimation ajoutée"); render(); },
-  copyYesterday: () => { const es = day(addDays(S.day, -1)).entries || []; if (!es.length) { toast("Rien de noté la veille"); return; } updDay(d => es.forEach(e => d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })))); toast(`${es.length} aliment(s) copiés d'hier`); render(); },
+  copyYesterday: () => { const es = suCopyable(day(addDays(S.day, -1)).entries); /* sans les compléments cochés (complements.js) */ if (!es.length) { toast("Rien de noté la veille"); return; } updDay(d => es.forEach(e => d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })))); toast(`${es.length} aliment(s) copiés d'hier`); render(); },
   // ----- ajout repas
   openAdd: el => { S.sheet = null; resetAdd(el.dataset.v || defaultMeal()); openSheet(addSheet); },
   addMeal: el => { S.add.meal = el.dataset.v; renderSheet(); },
@@ -7307,8 +7373,8 @@ const ACT = {
     const es = day(S.day).entries.filter(e => el.dataset.v === "__all" || e.meal === el.dataset.v); if (!es.length) return;
     openSheet(() => `<h2>Enregistrer en favori</h2><input id="favName" value="${esc(es.map(e => e.name).slice(0, 3).join(", "))}"><div class="row" style="margin-top:10px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="favSave" data-v="${el.dataset.v}">Enregistrer</button></div>`);
   },
-  favSave: el => { const es = day(S.day).entries.filter(e => el.dataset.v === "__all" || e.meal === el.dataset.v); const doc = clone(Store.get("favs", { items: [] })); doc.items = doc.items || [];
-    doc.items.unshift({ id: uid(), name: $("#favName").value || "Favori", entries: es.map(e => ({ name: e.name, brand: e.brand, g: e.g, per100: e.per100, micro100: e.micro100, unit: e.unit })) }); Store.set("favs", doc); toast("Favori enregistré"); closeSheet(); },
+  favSave: el => { const es = suCopyable(day(S.day).entries).filter(e => el.dataset.v === "__all" || e.meal === el.dataset.v); const doc = clone(Store.get("favs", { items: [] })); doc.items = doc.items || [];
+    doc.items.unshift({ id: uid(), name: $("#favName").value || "Favori", entries: es.map(e => Object.assign({ name: e.name, brand: e.brand, g: e.g, per100: e.per100, micro100: e.micro100, unit: e.unit }, e.src === "huile" || e.gDec ? { gDec: 1 } : {})) }); Store.set("favs", doc); toast("Favori enregistré"); closeSheet(); },
   addFav: el => { const f = (Store.get("favs", { items: [] }).items || []).find(x => x.id === el.dataset.v); if (!f) return; updDay(d => f.entries.forEach(e => d.entries.push(makeEntry(e, e.g, S.add.meal)))); f.entries.forEach(e => fridgeConsume(e.name, e.g)); toast("Favori ajouté"); closeSheet(); },
   delFav: el => { const doc = clone(Store.get("favs", { items: [] })); doc.items = (doc.items || []).filter(x => x.id !== el.dataset.v); Store.set("favs", doc); renderSheet(); },
   // ----- suivi du jour
@@ -7646,7 +7712,7 @@ document.addEventListener("change", ev => {
 document.addEventListener("input", ev => {
   const el = ev.target; const k = el.dataset.input; if (!k) return;
   if (k === "q") { S.add.q = el.value; S.add.offRes = null; _searchRes = searchFoods(el.value); $("#qres").innerHTML = foodList(_searchRes); const qc = $("#qcount"); if (qc) qc.textContent = el.value ? _searchRes.length + " résultat(s)" : "Récents"; }
-  else if (k === "g") { S.add.g = +el.value; const f = S.add.sel, n = scaleNutr(f.per100, +el.value || 0); $("#selN").innerHTML = `<b>${r0(n.kcal)} kcal</b> · P ${r1(n.p)} g · G ${r1(n.c)} g · L ${r1(n.f)} g`; }
+  else if (k === "g") { S.add.g = +el.value; const f = S.add.sel, n = scaleNutr(f.per100, +el.value || 0); $("#selN").innerHTML = `<b>${r0(n.kcal)} kcal</b> · P ${r1(n.p)} g · G ${r1(n.c)} g · L ${r1(n.f)} g`; if (typeof oilLive === "function") oilLive(); }
   else if (k === "itemG") { S.add.items[+el.dataset.i].grams = +el.value || 0; }
   else if (k === "fq") { S.fq = el.value; const res = searchFoods(el.value).slice(0, 12); S._fres = res; $("#fres").innerHTML = fridgeResHTML(res, el.value); }
   else if (k === "shopQ") { S.shop.items[+el.dataset.i].qty = +el.value || 0; }
@@ -10215,7 +10281,7 @@ Object.assign(ACT, {
 // On note dans le document « salle » que la question a été vue (vu : la date), pour qu'elle ne revienne pas, ni sur un autre appareil.
 // Elle ne s'ouvre pas non plus pour quelqu'un qui a déjà réglé quelque chose dans Profil › Ma salle (il a déjà répondu).
 const MS_LIEUX_Q = [["salle", "En salle", "machines, poulies, barres, haltères"], ["maison", "À la maison", "ton matériel à toi"], ["dehors", "Dehors", "poids du corps, barre de traction"]];
-function salleQuestionDue() { const d = salleDoc(); return !d.vu && !lieuOk(d.lieu) && !Object.keys(d.c || {}).length; }
+function salleQuestionDue() { const d = salleDoc(); return !d.vu && !lieuOk(d.lieu) && !Object.keys(d.c || {}).length && !d.e; } // d.e : enseigne déjà choisie (19/12)
 function salleVu() { const d = clone(salleDoc()) || {}; if (d.vu) return false; d.vu = Date.now(); Store.set("salle", d); return true; }
 // l'étape « Où t'entraînes-tu le plus souvent ? » : une étape réutilisable (elle entrera telle quelle dans le questionnaire du début)
 function salleEtapeLieuHTML(st) {
@@ -10258,6 +10324,226 @@ Object.assign(ACT, {
   ljOpen: () => openSheet(msLieuSheet("jour")),
   ljSet: el => { if (!lieuJourSet(el.dataset.v)) return; closeSheet(); render(); },
 });
+
+// ===================== « MA SALLE » : les salles connues (nuit du 19/12/2026, décision de Vuthy Q59 A · Q60 A) =====================
+// « Je veux que cette option soit possible pour tout le monde » : on choisit son enseigne (Basic-Fit, PureGym, Planet Fitness, Smart Fit…)
+// ou « Salle indépendante / autre » ; le matériel habituel se coche tout seul dans le lieu « en salle ». Idée d'une appli coréenne (sa vraie
+// salle) et des types de salle d'autres applis ; à notre sauce : de vraies enseignes de nombreux pays, chacune avec un TYPE (ce qui marche
+// partout, même pour une salle de Chicago ou de Casablanca qui n'est pas dans la liste) plus le matériel que SON SITE OFFICIEL annonce
+// (sources privées : .private/analyses/concurrents/comparaisons/salles-connues-sources.md). Jamais de chiffre inventé.
+// La règle : l'enseigne ne change que le « coché au départ » du lieu « en salle » (salleDefaut, src/salle.js). Ce que la personne a coché ou
+// décoché à la main (document « salle », c.salle, daté) passe toujours avant : il reste quand elle change d'enseigne. Sans enseigne : la
+// liste d'avant, exactement (tout coché sauf les 4 lignes rares).
+// Gardé dans le document « salle » (hors ligne, synchronisé) : e = { id: <enseigne> | "autre", ty: <type>, t: quand, ok: 1 = carte « Vérifie… » fermée }
+// Types : la liste des lignes cochées (ids de tools/salle_lignes.json). « complete » = null = toutes les lignes sauf les rares (comme avant).
+// Choix prudent : en cas de doute, une machine peu courante n'est pas cochée (la personne la coche si sa salle l'a).
+const SALLE_TYPES = [
+  ["complete", "Grande salle complète", "Plusieurs plateaux : poids libres, machines, cardio", null],
+  ["quartier", "Salle de quartier ou à bas prix", "Machines guidées, poids libres, cardio",
+    "halteres barre disques barre_ez kettlebell banc rack smith banc_lombaires barre_traction barres_dips medecine_ball ballon m_dev_couche m_dev_epaules m_pec_fly m_tirage_vertical m_tirage_horizontal m_presse m_leg_ext m_leg_curl m_adducteurs m_pupitre poulie_double m_assiste tapis velo rameur elliptique"],
+  ["force", "Salle de force", "Racks, barres, haltères, peu de machines",
+    "halteres barre disques barre_ez kettlebell trap_bar landmine banc rack banc_lombaires barre_traction barres_dips elastiques m_presse m_leg_ext m_leg_curl m_tirage_vertical m_tirage_horizontal poulie_double velo rameur"],
+  ["cross", "Box de cross-training", "Barres, kettlebells, anneaux, rameur",
+    "halteres barre disques kettlebell rack barre_traction anneaux elastiques medecine_ball box corde_sauter cordes_ondul rameur velo"],
+  ["hotel", "Petite salle (hôtel, résidence, travail)", "Haltères, un banc, un peu de cardio",
+    "halteres banc tapis velo elliptique"]];
+// [id, nom, pays (codes ISO), type, matériel annoncé par le site officiel (en plus du type)] — relevé du 19/12/2026
+const SALLE_ENS = [
+  ["24-hour-fitness", "24 Hour Fitness", "US", "complete", ""],
+  ["activ-fitness", "ACTIV FITNESS", "CH", "quartier", "halteres poulie_double"],
+  ["altafit", "Altafit", "ES", "quartier", ""],
+  ["anytime-fitness", "Anytime Fitness", "US CA MX GB IE FR ES IT DE NL MA", "quartier", ""],
+  ["athletic", "Athletic", "CO", "quartier", ""],
+  ["basic-fit", "Basic-Fit", "FR BE LU NL ES DE", "quartier", "banc_lombaires barre box disques elliptique escalier halteres m_dev_couche m_dev_epaules m_leg_ext m_presse m_tirage_vertical poulie_double rack tapis traineau velo"],
+  ["bd-gyms", "BD Gyms", "IE", "quartier", ""],
+  ["better", "Better", "GB", "quartier", ""],
+  ["bio-ritmo", "Bio Ritmo", "BR", "complete", ""],
+  ["bluefit", "Bluefit", "BR", "quartier", ""],
+  ["bodytech-br", "Bodytech", "BR", "complete", ""],
+  ["bodytech-co", "Bodytech", "CO", "complete", ""],
+  ["california-gym", "California Gym", "TN DZ", "complete", ""],
+  ["calypso-fitness", "Calypso Fitness", "PL", "quartier", ""],
+  ["chuze-fitness", "Chuze Fitness", "US", "quartier", "elliptique escalier rameur tapis"],
+  ["city-club", "City Club", "MA", "quartier", ""],
+  ["cityfit", "CityFit", "PL", "quartier", ""],
+  ["clever-fit", "clever fit", "DE AT CH", "quartier", ""],
+  ["crunch-fitness", "Crunch Fitness", "US CA", "quartier", ""],
+  ["david-lloyd-clubs", "David Lloyd Clubs", "NL BE GB IE", "complete", ""],
+  ["dir", "DiR", "ES", "complete", "halteres"],
+  ["easyfitness", "EASYFITNESS", "DE", "quartier", "elliptique escalier rameur tapis trx velo"],
+  ["elancia", "Elancia", "FR", "quartier", ""],
+  ["element-gyms", "Element Gyms", "PT", "quartier", "banc elliptique halteres tapis velo"],
+  ["eos-fitness", "EoS Fitness", "US", "quartier", ""],
+  ["equinox", "Equinox", "US", "complete", ""],
+  ["everlast-gyms", "Everlast Gyms", "GB", "quartier", ""],
+  ["fit-express", "Fit Express", "IT ES", "quartier", ""],
+  ["fit-one", "FIT/One", "DE", "quartier", ""],
+  ["fit4less", "Fit4Less", "CA", "quartier", ""],
+  ["fitactive", "FitActive", "IT", "quartier", ""],
+  ["fitinn", "FITINN", "AT", "quartier", "banc disques elliptique halteres tapis"],
+  ["fitness-first", "Fitness First", "DE GB", "complete", "barre halteres poulie_double rack"],
+  ["fitness-park", "Fitness Park", "ES FR MA", "complete", "corde_sauter elliptique escalier rameur tapis velo"],
+  ["fitness-up", "Fitness UP", "PT", "quartier", "elliptique rameur tapis velo"],
+  ["fitnesspark", "Fitnesspark", "CH", "complete", "ballon elliptique escalier poulie_double rack rameur tapis trx velo"],
+  ["fitx", "FitX", "DE", "quartier", "cordes_ondul halteres m_presse tapis"],
+  ["flyefit", "Flyefit", "IE", "quartier", ""],
+  ["forus", "Forus", "ES PT", "complete", ""],
+  ["getfit", "GetFIT", "IT", "complete", ""],
+  ["gofit", "GOfit", "ES PT", "complete", ""],
+  ["gold-s-gym", "Gold's Gym", "US DE IT", "complete", ""],
+  ["goodlife-fitness", "GoodLife Fitness", "CA", "complete", ""],
+  ["healthcity", "HealthCity", "NL", "complete", ""],
+  ["holmes-place", "Holmes Place", "DE AT PT", "complete", "halteres rameur tapis velo"],
+  ["indigo-fitness", "INDIGO Fitness", "CH", "complete", ""],
+  ["jd-gyms", "JD Gyms", "GB", "quartier", "banc disques escalier tapis velo"],
+  ["jims", "Jims", "BE LU", "quartier", ""],
+  ["john-harris-fitness", "John Harris Fitness", "AT", "complete", "barre disques halteres"],
+  ["john-reed", "John Reed", "DE AT", "complete", ""],
+  ["keepcool", "Keepcool", "FR", "quartier", ""],
+  ["kineo", "Kineo", "BE", "complete", ""],
+  ["l-appart-fitness", "L'Appart Fitness", "FR", "quartier", "barre_traction cordes_ondul halteres kettlebell"],
+  ["l-orange-bleue", "L'Orange Bleue", "FR", "quartier", "tapis velo"],
+  ["la-fitness", "LA Fitness", "US CA", "complete", ""],
+  ["lemonfit", "Lemonfit", "PT", "complete", ""],
+  ["let-s-go-fitness", "Let's Go Fitness", "CH", "quartier", "elliptique escalier rameur tapis"],
+  ["liberty-gym", "Liberty GYM", "FR", "quartier", "barre elliptique escalier halteres rameur tapis velo"],
+  ["life-time", "Life Time", "US", "complete", "ballon banc barre box disques elastiques elliptique escalier halteres kettlebell medecine_ball poulie_double rack rameur sac_frappe tapis traineau trx velo"],
+  ["magic-form", "Magic Form", "FR", "quartier", ""],
+  ["mcfit", "McFIT", "DE AT PL IT", "quartier", "barre disques elliptique escalier halteres rameur tapis velo"],
+  ["metropolitan", "Metropolitan", "ES", "complete", ""],
+  ["neoness", "Neoness", "FR", "quartier", ""],
+  ["nuffield-health", "Nuffield Health", "GB", "complete", ""],
+  ["on-air", "ON AIR", "FR MA", "complete", ""],
+  ["orange-palestre-italiane", "Orange Palestre Italiane", "IT", "complete", ""],
+  ["panobianco", "Panobianco", "BR MX", "quartier", ""],
+  ["planet-fitness", "Planet Fitness", "US CA ES", "quartier", "smith"],
+  ["puregym", "PureGym", "GB US", "quartier", "banc elliptique escalier kettlebell m_adducteurs m_dev_couche m_dev_epaules m_presse m_pupitre m_tirage_vertical medecine_ball rack rameur tapis velo"],
+  ["selfit", "Selfit", "BR", "quartier", ""],
+  ["skyfit-academia", "Skyfit Academia", "BR", "quartier", ""],
+  ["smart-fit", "Smart Fit", "BR MX CO MA AR CL PE EC GT CR PA DO SV HN PY UY VE", "quartier", "barre disques elliptique halteres rameur tapis"],
+  ["snap-fitness", "Snap Fitness", "US CA IE ES", "quartier", ""],
+  ["solinca", "Solinca", "PT", "complete", ""],
+  ["spinning-center-gym", "Spinning Center Gym", "CO", "quartier", ""],
+  ["sport-city", "Sport City", "MX", "complete", ""],
+  ["sportcity", "SportCity", "NL", "quartier", "elliptique halteres rameur tapis velo"],
+  ["sportoase", "Sportoase", "BE", "complete", ""],
+  ["sports-world", "Sports World", "MX", "complete", ""],
+  ["stark-smart-gym", "Stark Smart Gym", "CO", "quartier", ""],
+  ["supera", "Supera", "ES PT", "complete", ""],
+  ["superfit", "SUPERFIT", "DE", "quartier", ""],
+  ["synergym", "Synergym", "ES", "quartier", "elliptique escalier tapis velo"],
+  ["the-gym-group", "The Gym Group", "GB", "quartier", ""],
+  ["trainmore", "TrainMore", "NL", "quartier", ""],
+  ["ufc-gym", "UFC Gym", "MA", "complete", ""],
+  ["unique-fitness-clubs", "Unique Fitness Clubs", "MA", "complete", ""],
+  ["update-fitness", "update Fitness", "CH", "quartier", ""],
+  ["vasa-fitness", "VASA Fitness", "US", "quartier", "barre disques poulie_double rack"],
+  ["virgin-active", "Virgin Active", "IT GB", "complete", ""],
+  ["vita-liberte", "Vita Liberté", "FR", "quartier", ""],
+  ["vivagym", "VivaGym", "ES PT", "quartier", "banc barre elliptique escalier halteres poulie_double rameur tapis velo"],
+  ["we-on", "We/On", "ES", "complete", ""],
+  ["wellness-sport-club", "Wellness Sport Club", "FR", "complete", "escalier m_dev_couche m_hack rameur tapis"],
+  ["west-wood-club", "West Wood Club", "IE", "complete", "elliptique escalier rack rameur tapis velo"],
+  ["ymca", "YMCA", "US CA", "complete", ""],
+  ["zdrofit", "Zdrofit", "PL", "quartier", ""],
+  ["econofitness", "Éconofitness", "CA", "quartier", ""],
+  ["energie-cardio", "Énergie Cardio", "CA", "quartier", ""]
+];
+const SALLE_PAYS = {"FR": "France", "ES": "Espagne", "DE": "Allemagne", "PT": "Portugal", "MA": "Maroc", "US": "États-Unis", "GB": "Royaume-Uni", "IT": "Italie", "BE": "Belgique", "CH": "Suisse", "LU": "Luxembourg", "NL": "Pays-Bas", "AT": "Autriche", "PL": "Pologne", "IE": "Irlande", "CA": "Canada", "MX": "Mexique", "BR": "Brésil", "CO": "Colombie", "DZ": "Algérie", "TN": "Tunisie", "AR": "Argentine", "CL": "Chili", "PE": "Pérou", "EC": "Équateur", "GT": "Guatemala", "CR": "Costa Rica", "PA": "Panama", "DO": "République dominicaine", "SV": "Salvador", "HN": "Honduras", "PY": "Paraguay", "UY": "Uruguay", "VE": "Venezuela"};
+const salleType = ty => SALLE_TYPES.find(t => t[0] === ty) || null;
+const salleEnsById = id => { const r = SALLE_ENS.find(e => e[0] === id); return r ? { id: r[0], nom: r[1], pays: r[2].split(" "), ty: r[3], lignes: r[4] ? r[4].split(" ") : [] } : null; };
+// l'enseigne choisie : { id, nom, ty, autre, lignes } ou null (aucune). Une enseigne retirée de la liste plus tard garde le type noté au choix.
+function salleEns() {
+  const e = salleDoc().e; if (!e || !e.id) return null;
+  if (e.id === "autre") return salleType(e.ty) ? { id: "autre", nom: salleType(e.ty)[1], ty: e.ty, autre: true, lignes: [] } : null;
+  const x = salleEnsById(e.id); if (x) return x;
+  return salleType(e.ty) ? { id: e.id, nom: salleType(e.ty)[1], ty: e.ty, autre: true, lignes: [] } : null;
+}
+// les lignes cochées au départ « en salle » avec cette enseigne (type + matériel annoncé), ou null sans enseigne ; gardé tant que e ne change pas
+let _salleEnsMemo = { k: "", s: null };
+function salleEnsSet() {
+  const e = salleDoc().e, k = e ? `${e.id}|${e.ty}` : ""; if (k === _salleEnsMemo.k) return _salleEnsMemo.s;
+  const x = salleEns(); let s = null;
+  if (x) { const t = salleType(x.ty); s = new Set(t[3] ? t[3].split(" ") : SALLE.lignes.filter(l => !l.rare).map(l => l.id)); x.lignes.forEach(l => { if (SALLE.by[l]) s.add(l); }); }
+  _salleEnsMemo = { k, s }; return s;
+}
+// choisir son enseigne (id d'une enseigne de la liste) ou « autre » avec un type. Les cases changées à la main (c) ne bougent pas.
+function salleEnsChoisir(id, ty) {
+  const x = id === "autre" ? null : salleEnsById(id); if (id !== "autre" && !x) return false; const t = x ? x.ty : ty; if (!salleType(t)) return false;
+  const D = clone(salleDoc()) || {}; D.e = { id, ty: t, t: Date.now() }; Store.set("salle", D); return true;
+}
+function salleEnsOk() { const D = clone(salleDoc()) || {}; if (!D.e || D.e.ok) return false; D.e = Object.assign({}, D.e, { ok: 1 }); Store.set("salle", D); return true; }
+// le pays de la personne : réglage du profil, sinon la région du téléphone (« fr-FR » → FR) ; seulement la langue (« es ») → son pays principal
+function sallePays() {
+  if (typeof pnRegion === "function") { const r = pnRegion(); const nav = String((typeof navigator !== "undefined" && navigator.language) || "");
+    if (r && (/[-_][A-Za-z]{2}\b/.test(nav) || (Store.get("profile", {}) || {}).country)) return r; }
+  const m = String((typeof navigator !== "undefined" && navigator.language) || "fr").match(/^([a-z]{2})(?:[-_]([A-Za-z]{2}))?/i);
+  if (m && m[2]) return m[2].toUpperCase();
+  return ({ fr: "FR", es: "ES", de: "DE", pt: "PT", it: "IT", nl: "NL", pl: "PL", en: "US" })[(m ? m[1] : "fr").toLowerCase()] || "FR";
+}
+const salleEnsCle = s => (typeof salleNomCle === "function" ? salleNomCle(s) : String(s || "").toLowerCase());
+// la liste à montrer : { ici: [enseignes du pays de la personne], autres: [les autres] } (ordre alphabétique) ; avec une recherche,
+// seulement celles dont le nom (ou le nom d'un de leurs pays) commence par les mots tapés (« basic » → Basic-Fit, « espagne » → les salles d'Espagne)
+function salleEnsListe(q, pays) {
+  const P = pays || sallePays(), w = salleEnsCle(q).split(" ").filter(Boolean), tout = SALLE_ENS.map(r => salleEnsById(r[0]));
+  const ok = x => { if (!w.length) return true; const nom = salleEnsCle(x.nom), mots = (nom + " " + x.pays.map(p => salleEnsCle(SALLE_PAYS[p] || "")).join(" ")).split(" "), colle = nom.replace(/ /g, "");
+    return w.every(m => mots.some(y => y.startsWith(m))) || colle.includes(w.join("")); };
+  const L = tout.filter(ok).sort((a, b) => a.nom.localeCompare(b.nom, "fr", { sensitivity: "base" }));
+  return { pays: P, ici: L.filter(x => x.pays.includes(P)), autres: L.filter(x => !x.pays.includes(P)) };
+}
+
+// ---------- l'écran ----------
+// Profil › Ma salle, lieu « en salle » : la ligne « 🏢 Ta salle · Choisir › » (ou l'enseigne choisie et « Changer »), puis la carte « Vérifie… »
+function salleEnsLigneHTML() {
+  const x = salleEns(), e = salleDoc().e || {};
+  const ligne = x ? `<div class="msens" data-u="muscu"><span class="msem" aria-hidden="true">🏢</span><span class="grow"><b>${esc(x.nom)}</b><span class="msx">${x.autre ? "Salle indépendante · matériel habituel coché" : "Matériel habituel coché"}</span></span><button class="linkbtn mslink" data-act="msEnsOpen" aria-label="Changer d'enseigne (${esc(x.nom)})">Changer</button></div>`
+    : `<button class="msens" data-u="muscu" data-act="msEnsOpen"><span class="msem" aria-hidden="true">🏢</span><span class="grow"><b>Ta salle</b><span class="msx">Choisis ton enseigne : le matériel se coche tout seul</span></span><span class="mslink">Choisir ›</span></button>`;
+  const verif = x && !e.ok ? `<div class="msverif" role="note"><span class="grow"><b>Vérifie dans ta salle</b><span class="msx">Chaque club est un peu différent : décoche ce qui manque, coche ce qui est en plus.</span></span><button class="linkbtn mslink" data-act="msEnsVu" aria-label="OK, j'ai compris : fermer ce conseil">OK</button></div>` : "";
+  return ligne + verif;
+}
+// les pays d'une enseigne, celui de la personne en premier : « FR · US · CA +8 »
+const msEnsPaysTxt = (x, P) => { const p = x.pays.includes(P) ? [P].concat(x.pays.filter(c => c !== P)) : x.pays; return p.length > 3 ? p.slice(0, 3).join(" · ") + " +" + (p.length - 3) : p.join(" · "); };
+function msEnsListeHTML(q) {
+  const cur = salleEns(), L = salleEnsListe(q), P = L.pays, nomP = SALLE_PAYS[P] || P;
+  const row = x => { const on = !!cur && !cur.autre && cur.id === x.id;
+    return `<button class="msarow msensrow" role="radio" aria-checked="${on}" data-act="msEnsPick" data-v="${esc(x.id)}"><span class="grow"><b>${esc(x.nom)}</b></span><span class="xs mut msenspays">${esc(msEnsPaysTxt(x, P))}</span>${on ? `<span class="mschk" aria-hidden="true">${MS_COCHE}</span>` : ""}</button>`; };
+  const autreOn = !!cur && !!cur.autre; // choix « Salle indépendante » visible en rouvrant la liste (relecture du 19/12)
+  const autre = `<button class="mscard msensautre" role="radio" aria-checked="${autreOn}" data-act="msEnsAutre"><span class="grow"><b>Salle indépendante / autre</b><span class="msx">Tu choisis seulement le genre de salle</span></span>${autreOn ? `<span class="mschk" aria-hidden="true">${MS_COCHE}</span>` : ""}<span class="mslink" aria-hidden="true">›</span></button>`;
+  const bloc = (titre, ls) => ls.length ? `<span class="mslab">${esc(titre)}</span><div class="msenslist" role="group" aria-label="${esc(titre)}">${ls.map(row).join("")}</div>` : "";
+  if (!L.ici.length && !L.autres.length) return `<p class="xs mut msensvide">Aucune enseigne trouvée. Choisis « Salle indépendante / autre » : on coche le matériel selon le genre de salle.</p>${autre}`;
+  return q ? bloc(nomP, L.ici) + bloc(L.ici.length ? "Autres pays" : "Enseignes", L.autres) + autre
+    : bloc(nomP, L.ici) + autre + bloc("Autres pays", L.autres);
+}
+// l'écran « Ton enseigne » : une page entière (pas une feuille du bas : recherche + liste, clavier ouvert sur iPhone)
+function viewMsEns() {
+  const st = msSt(), E = st.ens;
+  if (E.etape === "type") { const x = salleEns(), cur = x && x.autre ? x.ty : "";
+    return `${statusBanner()}<div class="row" style="gap:6px;align-items:center" data-u="muscu"><button class="ghost amback" data-act="msEnsRetour" aria-label="Retour à la liste des enseignes">‹</button><h1 style="margin:0">Ta salle</h1></div>
+      <p class="xs mut" style="margin:4px 0 10px">Quel genre de salle ? On coche le matériel le plus courant, tu corriges ensuite.</p>
+      <div class="msq" role="radiogroup" aria-label="Genre de salle" data-u="muscu">${SALLE_TYPES.map(([k, n, d]) => `<button class="msqopt${k === cur ? " on" : ""}" role="radio" aria-checked="${k === cur}" data-act="msEnsType" data-v="${k}"><span class="grow"><b>${esc(n)}</b><span class="msx">${esc(d)}</span></span><span class="msradio${k === cur ? " on" : ""}" aria-hidden="true"></span></button>`).join("")}</div>`; }
+  return `${statusBanner()}<div class="row" style="gap:6px;align-items:center" data-u="muscu"><button class="ghost amback" data-act="msEnsFerme" aria-label="Retour à Ma salle">‹</button><h1 style="margin:0">Ton enseigne</h1></div>
+    <p class="xs mut" style="margin:4px 0 10px">Le matériel habituel de ta salle se coche tout seul. Ce que tu as changé à la main reste.</p>
+    <input type="search" class="msensq" placeholder="🔍 Chercher une salle" value="${esc(E.q || "")}" data-input="msEnsQ" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Chercher une salle">
+    <div id="msEnsList" data-u="muscu" role="radiogroup" aria-label="Enseignes">${msEnsListeHTML(E.q || "")}</div>`;
+}
+// le haut de Profil › Ma salle passe par ici : l'écran « Ton enseigne » quand il est ouvert, sinon Ma salle avec la ligne de l'enseigne (lieu « en salle »)
+(function () { const v0 = viewMaSalle; viewMaSalle = function () { const st = msSt(); if (st.ens) return viewMsEns();
+  const h = v0.apply(this, arguments); return st.lieu === "salle" ? h.replace('<div id="msBody">', `<div id="msEns">${salleEnsLigneHTML()}</div><div id="msBody">`) : h; }; })();
+// le champ de recherche a encore le clavier : render() attendrait qu'on le quitte (isEditing) ; on le quitte d'abord
+const msEnsBlur = () => { const a = document.activeElement; if (a && a.blur && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) a.blur(); };
+function msEnsFin() { msEnsBlur(); const st = msSt(); st.ens = null; st.lieu = "salle"; st.rare = false; window.scrollTo(0, 0); render(); }
+Object.assign(ACT, {
+  msEnsOpen: () => { const st = msSt(); st.ens = { q: "", etape: "liste" }; window.scrollTo(0, 0); render(); },
+  msEnsFerme: () => { msEnsBlur(); msSt().ens = null; window.scrollTo(0, 0); render(); },
+  msEnsRetour: () => { const st = msSt(); if (st.ens) st.ens.etape = "liste"; window.scrollTo(0, 0); render(); },
+  msEnsPick: el => { if (!salleEnsChoisir(el.dataset.v)) return; msEnsFin(); },
+  msEnsAutre: () => { msEnsBlur(); const st = msSt(); if (st.ens) st.ens.etape = "type"; window.scrollTo(0, 0); render(); },
+  msEnsType: el => { if (!salleEnsChoisir("autre", el.dataset.v)) return; msEnsFin(); },
+  msEnsVu: () => { salleEnsOk(); render(); },
+});
+// la recherche : on ne refait que la liste (le clavier reste ouvert)
+document.addEventListener("input", ev => { const el = ev.target; if (!el || !el.dataset || el.dataset.input !== "msEnsQ") return; const st = msSt(); if (!st.ens) return;
+  st.ens.q = el.value; const b = document.getElementById("msEnsList"); if (b) b.innerHTML = msEnsListeHTML(el.value); });
 
 // ===================== « MA SALLE » : ajouter son propre matériel (cahier § 18, décision de Vuthy du 11/12 à 13 h 06) =====================
 // Cahier : docs/superpowers/specs/2026-12-11-ma-salle-design.md § 18 ; maquette validée par Vuthy (4 écrans).
@@ -10695,7 +10981,7 @@ function svChooseHTML() {
   const chg = I && nx ? `<button class="svline" data-act="pChg" aria-expanded="${!!S.pChg}" aria-label="Changer de séance, ${others.length} autre${others.length > 1 ? "s" : ""}"><b>⇄&nbsp; Changer de séance</b><span>${others.length ? `${others.length} autre${others.length > 1 ? "s" : ""} ` : ""}${S.pChg ? "▴" : "›"}</span></button>${S.pChg ? others.map(card).join("") : ""}`
     : names.map(card).join("") + `<button class="svline" data-act="pastOpen"><b>Noter une séance passée</b><span>›</span></button>`;
   const gen = ACT.genOpen ? `<button class="svline svgen" data-act="genOpen" aria-label="Programme fait pour moi. Ton matériel, tes jours, ton niveau"><span class="grow"><span class="svgenh"><b>✨ Programme fait pour moi</b><i>PLUS</i></span><span class="svgens">Ton matériel, tes jours, ton niveau</span></span><b>›</b></button>` : "";
-  return `${statusBanner()}${typeof spBarHTML === "function" ? spBarHTML() : ""}<h1 class="svh1">Séance</h1>${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${typeof painFollowHTML === "function" ? painFollowHTML() : ""}
+  return `${statusBanner()}${typeof spBarHTML === "function" ? spBarHTML() : ""}<h1 class="svh1">Séance</h1>${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${typeof suCreatHTML === "function" ? suCreatHTML() : ""}${typeof painFollowHTML === "function" ? painFollowHTML() : ""}
     ${pills}${hero}${deloadCardHTML()}${chg}${gen}`; // carte « Récupération des muscles » : retirée de l'affichage le 05/12, code gardé (recoveryCardHTML)
 }
 // aperçu d'une séance sans la commencer (iPhone : /apercu)
@@ -10791,7 +11077,8 @@ function svPadHTML(w) {
   let plate = "";
   if (X.mt === "wr" && X.bar && f.field === "w") { const bar = X.bar.kg;
     if (bar == null) plate = "Poids de la barre pas réglé"; else if (total < bar) plate = total > 0 ? `Moins que la barre (${SVR.fmtNum(bar)} kg)` : "";
-    else { const p = platesFor(total, bar); plate = !p ? "" : p.out.length ? `Par côté : ${p.out.map(SVR.fmtNum).join(" + ")}${p.rest > 0 ? ` (+${SVR.fmtNum(p.rest)} à compléter)` : ""}` : "Barre seule"; } }
+    else if (total === bar) plate = "Barre seule"; // comme l'iPhone (plateView) : « Barre seule » seulement si charge = barre
+    else { const p = platesFor(total, bar); plate = !p ? "" : `Par côté :${p.out.length ? " " + p.out.map(SVR.fmtNum).join(" + ") : ""}${p.rest > 0 ? ` (+${SVR.fmtNum(p.rest)} à compléter)` : ""}`; } } // 21 kg sur 20 : « Par côté : (+0,5 à compléter) »
   const showRir = (w.rir != null ? !!w.rir : progAdv().rir) && !(typeof progRirOff === "function" && progRirOff()) && X.mt !== "time" && X.mt !== "dist";
   const kname = r.kind === "w" ? "échauffement" : r.kind === "d" ? "drop set" : `série ${r.kind === "f" ? r.rank + 1 : r.label}`;
   const key = (k, lab, a11y, cls) => `<button class="svkey ${cls || ""}" data-act="svKey" data-v="${k}" aria-label="${a11y || lab}">${lab}</button>`;
@@ -11414,10 +11701,12 @@ function pnState() {
   const sp = Store.get("profile", {}) || {}, p = profile(), P = PN(), reg = pnRegion(), cur = (sp.budget && sp.budget.cur) || pnCurrency();
   return { sex: p.sex || "", diet: sp.diet || "tout", avoid: sp.avoid || [], avoidTxt: sp.avoidTxt || "", allergies: sp.allergies || [],
     budget: sp.budget || null, stores: sp.stores || [], kitchen: sp.kitchen || [], missing: pnMissing(), cur, curSym: pnCurSymbol(cur),
+    oilOn: !(sp.oil && sp.oil.off), // Cuisson : proposer l'huile sous les aliments cuits (huile.js, 19/12)
     lists: { sexes: P.sexes, diets: P.diets, avoid: P.avoid.filter(g => !g.hide).map(g => [g.id, g.l]), allergens: P.allergens.map(a => [a.id, a.l]),
       kitchen: P.kitchen, stores: P.stores[reg] || P.stores._ } };
 }
 // seulement les champs du profil nutrition, vérifiés ; le reste du profil est gardé tel quel
+const sp0 = () => Store.get("profile", {}) || {};
 function pnSave(o) {
   if (!o || typeof o !== "object") return false;
   const P = PN(), ids = l => new Set(l.map(x => Array.isArray(x) ? x[0] : x.id)), arr = (v, ok) => Array.isArray(v) ? [...new Set(v.filter(x => ok ? ok.has(x) : typeof x === "string" && x.trim()).map(x => String(x).trim().slice(0, 40)))].slice(0, 30) : [];
@@ -11430,6 +11719,7 @@ function pnSave(o) {
   if ("kitchen" in o) out.kitchen = arr(o.kitchen, ids(P.kitchen));
   if ("stores" in o) out.stores = arr(o.stores);
   if ("budget" in o) { const b = o.budget, a = b && +String(b.amount).replace(",", "."); out.budget = a > 0 ? { amount: Math.round(a * 100) / 100, per: b.per === "mois" ? "mois" : "semaine", cur: /^[A-Z]{3}$/.test(b.cur || "") ? b.cur : pnCurrency() } : null; }
+  if ("oilOn" in o) out.oil = Object.assign({ hab: {} }, sp0().oil || {}, { off: !o.oilOn, rien: 0 });
   if (!Object.keys(out).length) return false;
   Store.set("profile", Object.assign(clone(Store.get("profile", {}) || {}), out));
   return true;
@@ -11464,6 +11754,8 @@ function viewProfilNut() {
     ${fold("al", "Allergies", alSub, `${chips("allergies", s.lists.allergens, s.allergies)}
       <p class="xs mut" style="margin:8px 0 0">Les aliments concernés restent visibles, en bas, avec « contient : … ». C'est un repère d'après le nom et l'étiquette, jamais une garantie : vérifie toujours l'emballage. Ce n'est pas un avis médical.</p>`)}
     ${typeof alProfileCard === "function" ? alProfileCard() : ""}
+    ${typeof oilProfileCard === "function" ? oilProfileCard() : ""}
+    ${typeof suProfileCard === "function" ? suProfileCard() : ""}
     ${fold("plus", "Courses et cuisine", extra, `<p class="xs mut" style="margin:0 0 8px">Gardé pour les recettes et la liste de courses (bientôt).</p>
       <label class="sm b" for="pnBudget">Budget courses</label><div class="row" style="gap:8px;align-items:center"><input id="pnBudget" data-input="pnBudget" type="number" inputmode="decimal" min="0" step="1" value="${s.budget ? s.budget.amount : ""}" placeholder="ex : 50" style="width:110px"><span class="b">${esc(s.curSym)}</span>
         <div class="segtabs" style="margin:0;flex:1">${["semaine", "mois"].map(v => `<button class="${(s.budget ? s.budget.per : S.pnPer || "semaine") === v ? "on" : ""}" data-act="pnPer" data-v="${v}">par ${v}</button>`).join("")}</div></div>
@@ -11511,5 +11803,589 @@ if (typeof DS_UNIV === "object" && DS_UNIV) DS_UNIV.profilnut = "commun";
 // recopie des valeurs d'avant : maintenant si possible, puis à chaque changement des données (fin de la 1re synchro)
 if (Store.on) Store.on(() => { pnMigrate(); });
 setTimeout(pnMigrate, 0);
+
+// ===================== HUILE DE CUISSON (Nutrition, nuit du 19/12, décision de Vuthy : Q50 C · Q51 B · Q52 A) =====================
+// Sous un aliment CUIT nature de la base, la fiche d'ajout montre une ligne « 🫒 Huile · Moyen   +120 kcal › » déjà remplie :
+// on appuie juste sur « Ajouter » (le bouton montre le total avec l'huile). Toucher la ligne ouvre le curseur à 5 crans.
+// Une seule information par cran (remarque de Vuthy) : le mot (Rien… Très gras), les kcal une seule fois ; les cuillères
+// seulement dans « Autre quantité ». Jamais de rouge, aucun mot qui juge.
+// Données : l'huile est une vraie ligne du journal (src « huile »), liée à son aliment (parent.oilK = huile.oilOf) ;
+// effacer l'aliment efface son huile. Habitude par famille, compteur « Rien » et réglage : profile.oil (synchronisé, hors ligne).
+// Seulement écrit quand la personne ajoute ou touche un réglage, jamais tout seul.
+// « var » et non « const » : le 1er dessin de l app (actions.js) a lieu avant ce fichier ; typeof d une « const » pas encore créée plante.
+var OIL_WORDS = ["Rien", "Un peu", "Moyen", "Beaucoup", "Très gras"];
+// kcal de chaque cran : huile 40 / 120 / 240 / 360 (1 c. à café, 1, 2, 3 c. à soupe), beurre ≈ 100 la c. à soupe, spray ≈ 5 la pulvérisation
+// valeurs pour 100 g : Anses, Table Ciqual 2025 (huile d'olive vierge extra 17270, beurre doux 16400)
+var OIL_OLIVE = { kcal: 899, p: 0.25, c: 0, f: 99.9, satfat: 15.2, salt: 0 };
+var OIL_T = {
+  huile: { l: "Huile", nom: "Huile d'olive", ico: "🫒", kc: [0, 40, 120, 240, 360], per100: OIL_OLIVE },
+  beurre: { l: "Beurre", nom: "Beurre", ico: "🧈", kc: [0, 33, 100, 200, 300], per100: { kcal: 753, p: 0.63, c: 0.71, f: 83, satfat: 60, salt: 0.04 } },
+  spray: { l: "Spray", nom: "Huile en spray", ico: "🫒", kc: [0, 5, 10, 20, 30], per100: OIL_OLIVE }
+};
+var OIL_C = [["poele", "Poêle"], ["friture", "Friture"], ["four", "Four / air fryer"]];
+var OIL_FOUR = 0.5; // four / air fryer : environ la moitié de la poêle (à valider, V234)
+var OIL_U = [["cc", "c. à café"], ["cs", "c. à soupe"], ["g", "g"]];
+// « Autre quantité » ouvert sans quantité : on part du cran choisi (Moyen = 1 c. à soupe…), en cuillères ; spray en grammes
+var OIL_LQ = [{ n: 0, u: "cs" }, { n: 1, u: "cc" }, { n: 1, u: "cs" }, { n: 2, u: "cs" }, { n: 3, u: "cs" }];
+function oilQFrom(set) { if (set.q) return set.q; const l = Math.max(0, Math.min(4, +set.l || 0)); return set.t === "spray" ? { n: Math.round(OIL_T.spray.kc[l] / 9 * 10) / 10, u: "g" } : Object.assign({}, OIL_LQ[l]); }
+var OIL_RIEN_MAX = 3; // « Rien » 3 fois de suite → proposer « Ne plus proposer »
+
+var oilN = s => String(s || "").toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+// le gras est déjà compté : le nom dit la cuisson grasse. « grillé/poêlé » et « sauté/poêlé » de la table officielle = sans matière
+// grasse (vérifié dans les valeurs : poulet grillé/poêlé 2 g de lipides, cru 1,5 g) → la ligne reste (V232)
+var OIL_GRAS = /\b(frit|frite|frites|frits|friture|pane|panee|panes|panees|rissolee?s?|prefrite?s?|chips|confite?s?|beignets?|tempura|gratine?e?s?|gratin|cuisinee?s?|huile|beurre|graisse|saindoux|margarine)\b/;
+var OIL_POELE = /\b(poelee?s?|sautee?s?)\b/;
+function oilGrasNom(name) {
+  const n = oilN(name);
+  if (OIL_GRAS.test(n.replace(/sans matiere grasse/g, ""))) return true;
+  if (/matiere grasse/.test(n.replace(/sans matiere grasse/g, ""))) return true;
+  return OIL_POELE.test(n.replace(/(grillee?s?|sautee?s?)\/poelee?s?/g, "").replace(/sans matiere grasse/g, ""));
+}
+// plat préparé, conserve, produit tout prêt : le gras (s'il y en a) est déjà dans ses valeurs → pas de ligne (relecture du 19/12, V272)
+var OIL_PREP = /\b(appertisee?s?|conserves?|preemballee?s?|en sauce|sauces?|dauphines?|duchesses?|noisettes?|wedges|potatoes|croquettes?|nuggets?|cordon bleu|farcie?s?|brouillee?s?|omelettes?|purees?|compotes?|coulis|concentre|plats? (cuisines?|prepares?))\b/;
+// lipides pour 100 g au-dessus desquels le gras est déjà là (V271, à valider) : végétaux cuits nature ≤ 3 g dans la table
+// (pois chiche 3 g), plats tout prêts au-dessus (wedges 5,8, noisette 6,6, pâte à pizza 7,1) ; viandes et poissons gras
+// nature jusqu'à ~19 g (saumon 13,5, steak haché 20 % 19,2), au-dessus surtout peau, travers, bacon (21 à 43 g)
+var OIL_F_VEG = 5, OIL_F_ANI = 20;
+var OIL_VEG = { legume: 1, legumineuse: 1, feculent: 1, pdt: 1, fruit: 1 };
+function oilPrep(f) {
+  if (OIL_PREP.test(oilN(f.name))) return true;
+  const b = oilBaseOf(f), fam = b ? b.fam : null;
+  // fruits cuits (compote, pomme rôtie, rhubarbe, fruits mijotés) : pas de ligne (V273) ; le plantain reste un féculent
+  if (fam === "fruit" && !/plantain/.test(oilN(f.name))) return true;
+  const veg = fam ? !!OIL_VEG[fam] : ["legume", "feculent"].includes(oilFam(f)), lip = +(f.per100 && f.per100.f);
+  return lip > (veg ? OIL_F_VEG : OIL_F_ANI);
+}
+// la fiche de la base derrière un aliment (récent, ancien nom de l'app)
+function oilBaseOf(f) {
+  if (!f) return null;
+  if (f.fam != null && f.etat != null) return f;
+  if (typeof AL === "undefined" || !AL.byName) return null;
+  const b = AL.byName.get(f.name); if (b) return b;
+  const o = typeof alSameFood === "function" ? alSameFood(f.name)[0] : null; return o ? AL.byName.get(o) || null : null;
+}
+// famille pour l'habitude (Q51 B : viande, poisson, œufs, légumes, féculents…)
+var OIL_FAM = { viande: "viande", volaille: "viande", charcuterie: "viande", poisson: "poisson", oeuf: "oeuf", legume: "legume", fruit: "legume", feculent: "feculent", pdt: "feculent", legumineuse: "feculent" };
+function oilFam(f) {
+  const b = oilBaseOf(f); if (b && OIL_FAM[b.fam]) return OIL_FAM[b.fam];
+  const n = oilN(f && f.name);
+  if (/poulet|dinde|boeuf|porc|veau|agneau|steak|canard|lapin|jambon/.test(n)) return "viande";
+  if (/saumon|thon|cabillaud|poisson|crevette|merlu|colin|sardine|truite/.test(n)) return "poisson";
+  if (/\boeufs?\b/.test(n)) return "oeuf";
+  if (/\briz\b|pates|semoule|quinoa|boulgour|lentille|pois chiche|haricot|pomme de terre|patate/.test(n)) return "feculent";
+  return "autre";
+}
+// bouilli / cuit à l'eau (Q50 C) : départ « Rien »
+function oilBoiled(f) {
+  const n = oilN(f && f.name), b = oilBaseOf(f);
+  if (/bouilli|cuite? a l'eau|cuits? a l'eau|cuites? a l'eau|vapeur|poche|\bdurs?\b|haricot/.test(n)) return true;
+  if (b && (b.fam === "feculent" || b.fam === "legumineuse" || b.fam === "pdt")) return true; // pommes de terre, patate douce, manioc, taro… (relecture du 19/12)
+  if (/plantain|pommes? de terre|patates?|manioc|taro\b|igname/.test(n)) return true;
+  return !b && /\briz\b|pates|semoule|quinoa|boulgour|lentille|pois chiche/.test(n);
+}
+var oilKey = f => oilFam(f) + (oilBoiled(f) ? "-eau" : "");
+function oilCfg() { const o = (Store.get("profile", {}) || {}).oil; return o && typeof o === "object" ? o : {}; }
+function oilSetCfg(fn) { const pr = clone(Store.get("profile", {}) || {}) || {}; const o = Object.assign({ hab: {} }, pr.oil || {}); o.hab = Object.assign({}, o.hab || {}); fn(o); pr.oil = o; Store.set("profile", pr); }
+var OIL_NO_SRC = /^(off|perso|recette|plan|batch|ia|estim|rapide|huile)$/;
+// la ligne est-elle proposée pour cet aliment ? (CUIT nature de la base, pas scanné, pas de marque, pas une recette, pas d'huile dedans)
+function oilShow(f) {
+  if (!f || !f.name || !f.per100 || oilCfg().off) return false;
+  if (f.brand || f.barcode || f.oilOf) return false;
+  const src = f.src === "récent" ? f.osrc || "" : f.src || "";
+  if (OIL_NO_SRC.test(src)) return false;
+  if (typeof alInfo !== "function" || alInfo(f).etat !== "cuit") return false;
+  return !oilGrasNom(f.name) && !oilPrep(f);
+}
+function oilDefault(f) {
+  const h = (oilCfg().hab || {})[oilKey(f)];
+  if (h && OIL_T[h.t]) return { t: h.t, l: h.q ? null : Math.max(0, Math.min(4, +h.l || 0)), c: OIL_C.some(c => c[0] === h.c) ? h.c : "poele", q: h.q ? { n: +h.q.n || 0, u: h.q.u } : null };
+  return { t: "huile", l: oilBoiled(f) ? 0 : 2, c: "poele", q: null };
+}
+// friture : ce que l'aliment absorbe = écart de lipides entre sa version frite et celle-ci (même table), sinon « Beaucoup » (V233)
+function oilFritF(f) {
+  const b = oilBaseOf(f); if (!b || typeof AL === "undefined" || !AL.foods) return null;
+  if (b._fritF !== undefined) return b._fritF;
+  const head = oilN(b.name.split(",")[0]).trim(); let best = null;
+  AL.foods.forEach(x => { if (x === b || x.fam !== b.fam) return; const n = oilN(x.name); if (oilN(x.name.split(",")[0]).trim() !== head) return;
+    if (!/\b(frit|frite|frits|frites)\b/.test(n) || /pane|beignet|prefrit/.test(n)) return; if (!best) best = x; });
+  const d = best && best.per100.f != null && b.per100.f != null ? best.per100.f - b.per100.f : null;
+  return (b._fritF = d > 0 ? Math.round(d * 100) / 100 : null);
+}
+// kcal d'une cuillère pour l'unité choisie
+var oilUnitKcal = (t, u) => { const T = OIL_T[t === "spray" ? "huile" : t] || OIL_T.huile; return u === "cc" ? T.kc[1] : u === "cs" ? T.kc[2] : T.per100.kcal / 100; };
+// calcul : kcal, grammes de matière grasse, valeurs pour 100 g, nom de la ligne du journal
+function oilCalc(f, g, set) {
+  set = set || {}; let T = OIL_T[set.t] || OIL_T.huile, kcal;
+  if (set.c === "friture") {
+    T = OIL_T.huile; const fr = oilFritF(f);
+    kcal = fr != null ? fr * (+g || 0) / 100 * T.per100.kcal / 100 : T.kc[3];
+  } else {
+    kcal = set.q ? (+set.q.n || 0) * oilUnitKcal(set.t, set.q.u) : T.kc[Math.max(0, Math.min(4, +set.l || 0))];
+    if (set.c === "four") kcal *= OIL_FOUR;
+  }
+  kcal = Math.max(0, kcal);
+  return { kcal: Math.round(kcal), g: kcal / (T.per100.kcal / 100), per100: T.per100, nom: set.c === "friture" ? "Huile de friture" : T.nom, ico: T.ico };
+}
+var oilNum = n => String(Math.round(n * 10) / 10).replace(".", ",");
+// la seule information du cran : le mot, ou la quantité choisie dans « Autre quantité »
+function oilWord(set) {
+  if (!set) return "";
+  if (set.c === "friture") return "friture";
+  const w = set.q ? `${oilNum(+set.q.n || 0)} ${(OIL_U.find(u => u[0] === set.q.u) || OIL_U[2])[1]}` : OIL_WORDS[Math.max(0, Math.min(4, +set.l || 0))];
+  return set.c === "four" ? w + " · four" : w;
+}
+var oilLineLabel = set => `${(OIL_T[set.t] || OIL_T.huile).l} · ${oilWord(set)}`;
+// ligne du journal : « 🫒 Huile d'olive · Moyen »
+function oilEntryLabel(e) { const set = e.oil || {}; return `${e.name}${e.oil ? " · " + oilWord(set) : ""}`; }
+var oilIco = e => ((e.oil && OIL_T[e.oil.c === "friture" ? "huile" : e.oil.t]) || OIL_T.huile).ico;
+var oilClean = set => ({ t: OIL_T[set.t] ? set.t : "huile", l: set.q || set.c === "friture" ? null : Math.max(0, Math.min(4, +set.l || 0)), c: OIL_C.some(c => c[0] === set.c) ? set.c : "poele", q: set.q && set.c !== "friture" ? { n: Math.max(0, Math.round((+set.q.n || 0) * 10) / 10), u: OIL_U.some(u => u[0] === set.q.u) ? set.q.u : "cs" } : null });
+
+// ---------- écrire ----------
+// ligne d'huile liée à l'aliment (rien si 0 kcal)
+function oilEntryFor(parent, f, g, set) {
+  const c = oilCalc(f, g, set); if (!(c.kcal > 0)) return null;
+  return Object.assign(makeEntry({ name: c.nom, per100: c.per100, src: "huile" }, c.g, parent.meal || ""), { oilOf: parent.oilK, oil: oilClean(set), t: (parent.t || Date.now()) - 1 });
+}
+function oilAttach(d, parent, f, g, set) {
+  if (!set || !oilShow(f)) return null;
+  const c = oilCalc(f, g, set); if (!(c.kcal > 0)) return null;
+  parent.oilK = parent.oilK || uid();
+  const e = oilEntryFor(parent, f, g, set); if (e) d.entries.push(e); return e;
+}
+// habitude par famille (Q51 B) et compteur « Rien » (seulement pour ce qui n'est pas cuit à l'eau : le riz nature ne compte pas)
+function oilCommit(f, set, opt) {
+  if (!set || !oilShow(f)) return;
+  const k = oilKey(f), cur = (oilCfg().hab || {})[k], s = oilClean(set), zero = oilCalc(f, 100, s).kcal === 0;
+  const same = cur && JSON.stringify(oilClean(cur)) === JSON.stringify(s);
+  const R = oilCfg().rien || 0, rien = opt && opt.edit ? R : oilBoiled(f) ? R : zero ? R + 1 : 0;
+  if (same && rien === R) return;
+  oilSetCfg(o => { o.hab[k] = s; o.rien = rien; });
+}
+var oilAskStop = f => oilShow(f) && !oilBoiled(f) && (oilCfg().rien || 0) >= OIL_RIEN_MAX;
+function oilStop(off) { oilSetCfg(o => { o.off = !!off; o.rien = 0; }); }
+function oilKeep() { oilSetCfg(o => { o.rien = 0; }); }
+
+// ---------- journal : chaque huile sous son aliment ----------
+// oils liées à leur aliment (même clé ; si un aliment a été copié deux fois, la n-ième huile va au n-ième aliment)
+function oilPairs(es) {
+  const kids = {}, linked = new Set(), byK = {};
+  (es || []).forEach(e => { if (e.oilK && e.src !== "huile") (byK[e.oilK] = byK[e.oilK] || []).push(e); });
+  const used = {};
+  (es || []).forEach(o => { if (!o.oilOf || !byK[o.oilOf]) return; const i = used[o.oilOf] || 0, p = byK[o.oilOf][i % byK[o.oilOf].length]; used[o.oilOf] = i + 1;
+    (kids[p.id] = kids[p.id] || []).push(o); linked.add(o.id); });
+  return { kids, linked };
+}
+var oilMain = es => { const P = oilPairs(es); return es.filter(e => !P.linked.has(e.id)); };
+var oilKidsOf = (e, es) => oilPairs(es || day(S.day).entries || []).kids[e.id] || [];
+// à effacer avec l'aliment : ses huiles
+function oilDropIds(es, id) { return [id, ...((oilPairs(es).kids[id]) || []).map(o => o.id)]; }
+function oilRowHTML(o) {
+  return `<div class="entry oilrow-j" data-act="editEntry" data-v="${o.id}" role="button" tabindex="0" aria-label="${esc(oilEntryLabel(o))}, ${r0(o.n.kcal)} kilocalories. Toucher pour modifier"><div class="grow xs"><span class="mut" aria-hidden="true">↳</span> ${oilIco(o)} ${esc(oilEntryLabel(o))}</div><div class="xs b">${r0(o.n.kcal)}</div></div>`;
+}
+
+// ---------- fiche d'ajout (web) ----------
+function oilState() { const A = S.add, f = A && A.sel; if (!f || !oilShow(f)) return null; if (A.oilFor !== f) { A.oilFor = f; A.oil = oilDefault(f); } return A.oil; }
+function oilTotals(f, g, set) { const n = scaleNutr(f.per100, g); if (set) { const c = oilCalc(f, g, set), o = scaleNutr(c.per100, c.g); NUTR_KEYS.forEach(k => { if (o[k] != null) n[k] = (n[k] || 0) + o[k]; }); } return n; }
+function oilSelN() { const f = S.add.sel, g = +S.add.g || 0, n = oilTotals(f, g, oilState()); return `<b>${r0(n.kcal)} kcal</b> · P ${r1(n.p)} g · G ${r1(n.c)} g · L ${r1(n.f)} g`; }
+function oilLineHTML() {
+  const set = oilState(); if (!set) return "";
+  const f = S.add.sel, c = oilCalc(f, +S.add.g || 0, set);
+  const ask = oilAskStop(f) && !S.add.oilAskDone ? `<div class="oilask xs"><span class="mut">Tu mets souvent « Rien ».</span> <button class="ghost small" data-act="oilStopAsk">Ne plus proposer</button><button class="ghost small" data-act="oilKeepAsk">Garder</button></div>` : "";
+  return `<button class="oilrow" id="oilRow" data-act="oilOpen" aria-label="${esc(oilLineLabel(set))}, plus ${c.kcal} kilocalories. Toucher pour changer"><span class="grow"><span aria-hidden="true">${(OIL_T[set.t] || OIL_T.huile).ico}</span> <b>${esc(oilLineLabel(set))}</b></span><span class="oilk">+${c.kcal} kcal ›</span></button>${ask}`;
+}
+var oilAddLabel = () => { const set = oilState(); if (!set) return "Ajouter"; const n = oilTotals(S.add.sel, +S.add.g || 0, set); return `Ajouter · ${r0(n.kcal)} kcal`; };
+// quantité tapée : la ligne, le total et le bouton suivent (sans redessiner le champ, pour garder le clavier)
+function oilLive() {
+  if (!oilState()) return; const n = $("#selN"); if (n) n.innerHTML = oilSelN();
+  const r = $("#oilRow"); if (r) { const tmp = document.createElement("div"); tmp.innerHTML = oilLineHTML(); const nr = tmp.querySelector("#oilRow"); if (nr) r.innerHTML = nr.innerHTML; }
+  const b = $(".sheet [data-act=selAdd]"); if (b) b.textContent = oilAddLabel();
+}
+
+// ---------- panneau « Huile pour la cuisson » (fiche d'ajout et ligne du journal) ----------
+var oilCur = () => S.oilEd ? S.oilEd.set : S.add && S.add.oil;
+var oilCtx = () => S.oilEd ? { f: S.oilEd.f, g: S.oilEd.g } : { f: S.add.sel, g: +S.add.g || 0 };
+function oilPanelHTML() {
+  const set = oilCur(), { f, g } = oilCtx(), c = oilCalc(f, g, set), fr = set.c === "friture";
+  const lv = set.q ? -1 : +set.l || 0, open = S.oilMore || {};
+  const ed = !!S.oilEd;
+  return `<div class="row between"><h2 style="margin:0"><span aria-hidden="true">${(OIL_T[fr ? "huile" : set.t] || OIL_T.huile).ico}</span> Huile pour la cuisson</h2>${ed ? `<button class="sec small" data-act="closeSheet">Fermer</button>` : ""}</div>
+    ${fr ? "" : `<div class="segtabs" role="radiogroup" aria-label="Matière grasse">${Object.entries(OIL_T).map(([k, T]) => `<button class="${set.t === k ? "on" : ""}" role="radio" aria-checked="${set.t === k}" data-act="oilT" data-v="${k}">${T.l}</button>`).join("")}</div>`}
+    ${fr ? `<p class="sm" style="margin:12px 0">L'app compte ce que l'aliment absorbe à la friture.</p>`
+      : `<div class="oilslide${set.q ? " off" : ""}"><input type="range" min="0" max="4" step="1" value="${lv < 0 ? 2 : lv}" data-input="oilL" aria-label="Quantité de matière grasse" aria-valuetext="${esc(set.q ? oilWord(set) : OIL_WORDS[lv])}">
+      <div class="oilwords" role="radiogroup" aria-label="Quantité de matière grasse">${OIL_WORDS.map((w, i) => `<button class="${lv === i ? "on" : ""}" role="radio" aria-checked="${lv === i}" data-act="oilL" data-v="${i}">${w}</button>`).join("")}</div></div>`}
+    <div class="card oilopts">
+      <button class="oilopt" data-act="oilMore" data-v="c" aria-expanded="${!!open.c}"><span class="grow">Cuisson</span><b>${esc((OIL_C.find(x => x[0] === set.c) || OIL_C[0])[1])} ▾</b></button>
+      ${open.c ? `<div class="chips" style="margin:4px 0 8px">${OIL_C.map(([k, l]) => `<button class="chip ${set.c === k ? "on" : ""}" aria-pressed="${set.c === k}" data-act="oilC" data-v="${k}">${l}</button>`).join("")}</div>` : ""}
+      ${fr ? "" : `<button class="oilopt" data-act="oilMore" data-v="q" aria-expanded="${!!(open.q || set.q)}"><span class="grow">Autre quantité</span><b>${set.q ? esc(oilWord(Object.assign({}, set, { c: "poele" }))) : "›"}</b></button>
+      ${open.q || set.q ? `<div class="row oilq" style="gap:6px;margin:4px 0 6px"><button class="sec small" data-act="oilQ" data-v="-1" aria-label="Moins">−</button><b class="grow c${set.q ? "" : " mut"}" id="oilQv">${oilNum(+oilQFrom(set).n || 0)} ${esc((OIL_U.find(u => u[0] === oilQFrom(set).u) || OIL_U[2])[1])}</b><button class="sec small" data-act="oilQ" data-v="1" aria-label="Plus">+</button></div>
+        <div class="segtabs" style="margin:0" role="radiogroup" aria-label="Unité">${OIL_U.map(([k, l]) => `<button class="${oilQFrom(set).u === k ? "on" : ""}" role="radio" aria-checked="${oilQFrom(set).u === k}" data-act="oilU" data-v="${k}">${l}</button>`).join("")}</div>` : ""}`}
+    </div>
+    <div class="row" style="margin-top:12px">${ed ? `<button class="sec grow" data-act="oilDel">Supprimer</button>` : ""}<button class="grow" id="oilOk" data-act="oilOk">OK · +${c.kcal} kcal</button></div>`;
+}
+var oilRefresh = () => renderSheet();
+function oilEditSheet() { return oilPanelHTML(); }
+document.addEventListener("input", ev => {
+  const el = ev.target; if (!el || !el.dataset || el.dataset.input !== "oilL") return;
+  const set = oilCur(); if (!set) return; set.l = +el.value; set.q = null;
+  const { f, g } = oilCtx(); $$(".oilwords button").forEach((b, i) => { b.classList.toggle("on", i === set.l); b.setAttribute("aria-checked", String(i === set.l)); });
+  el.setAttribute("aria-valuetext", OIL_WORDS[set.l]); const ok = $("#oilOk"); if (ok) ok.textContent = `OK · +${oilCalc(f, g, set).kcal} kcal`;
+  const sl = $(".oilslide"); if (sl) sl.classList.remove("off");
+});
+document.addEventListener("change", ev => { const el = ev.target; if (el && el.dataset && el.dataset.input === "oilL" && S.sheet) renderSheet(); });
+
+Object.assign(ACT, {
+  oilOpen: () => { if (!oilState()) return; S.oilEd = null; S.add.oilEdit = true; S.oilMore = {}; renderSheet(); },
+  oilT: el => { const s = oilCur(); s.t = el.dataset.v; if (s.q && s.t === "spray" && s.q.u !== "g") s.q.u = "g"; oilRefresh(); },
+  oilL: el => { const s = oilCur(); s.l = +el.dataset.v; s.q = null; oilRefresh(); },
+  oilC: el => { const s = oilCur(); s.c = el.dataset.v; if (s.c === "friture") s.q = null; oilRefresh(); },
+  oilMore: el => { S.oilMore = S.oilMore || {}; S.oilMore[el.dataset.v] = !S.oilMore[el.dataset.v]; oilRefresh(); },
+  oilQ: el => { const s = oilCur(); if (!s.q) s.q = oilQFrom(s); const st = s.q.u === "g" ? 1 : 0.5;
+    s.q.n = Math.max(0, Math.min(s.q.u === "g" ? 200 : 20, Math.round(((+s.q.n || 0) + st * +el.dataset.v) * 10) / 10)); s.l = null; oilRefresh(); },
+  oilU: el => { const s = oilCur(); if (!s.q) s.q = oilQFrom(s); if (s.q.u !== el.dataset.v) { const k = (+s.q.n || 0) * oilUnitKcal(s.t, s.q.u); s.q = { n: Math.round(k / oilUnitKcal(s.t, el.dataset.v) * (el.dataset.v === "g" ? 1 : 2)) / (el.dataset.v === "g" ? 1 : 2), u: el.dataset.v }; } s.l = null; oilRefresh(); },
+  oilOk: () => {
+    if (S.oilEd) { const E = S.oilEd; S.oilEd = null; oilSaveEdit(S.day, E.id, E.set); closeSheet(); return; }
+    S.add.oilEdit = false; renderSheet();
+  },
+  oilDel: () => { const E = S.oilEd; S.oilEd = null; if (E) updDay(d => d.entries = d.entries.filter(x => x.id !== E.id)); closeSheet(); },
+  oilStopAsk: () => { oilStop(true); S.add.oilFor = null; toast("L'huile n'est plus proposée. Tu peux la remettre dans Profil nutrition › Cuisson."); renderSheet(); },
+  oilKeepAsk: () => { oilKeep(); S.add.oilAskDone = true; renderSheet(); },
+  oilProfil: el => { oilStop(!el.checked); }
+});
+// modifier une huile du journal : mêmes réglages ; « Rien » l'efface ; l'habitude suit
+function oilSaveEdit(k, id, set) {
+  const d0 = day(k), es = d0.entries || [], o = es.find(x => x.id === id); if (!o) return false;
+  const P = oilPairs(es); const pid = Object.keys(P.kids).find(p => P.kids[p].some(x => x.id === id)); const p = pid ? es.find(x => x.id === pid) : null;
+  const f = p ? oilParentFood(p) : { name: "", per100: {} };
+  const d = clone(d0); d.entries = d.entries || []; d.acts = d.acts || [];
+  const i = d.entries.findIndex(x => x.id === id), c = oilCalc(f, p ? p.g : 0, set);
+  if (!(c.kcal > 0)) d.entries.splice(i, 1);
+  else { const ne = makeEntry({ name: c.nom, per100: c.per100, src: "huile" }, c.g, o.meal || ""); Object.assign(d.entries[i], ne, { id: o.id, t: o.t, oilOf: o.oilOf, oil: oilClean(set) }); }
+  saveDay(k, d); if (p) oilCommit(f, set, { edit: true }); return true;
+}
+// l'aliment d'une ligne du journal, comme une fiche (pour la friture et l'habitude)
+function oilParentFood(e) { return { name: e.name, per100: e.per100 || {}, src: e.src || "", osrc: e.src || "", brand: e.brand || "" }; }
+
+// ---------- accroches ----------
+(function () {
+  const sel0 = ACT.selAdd, edit0 = ACT.editEntry, del0 = ACT.delEntry, save0 = ACT.saveEntry;
+  ACT.selAdd = () => {
+    const f = S.add.sel, set = oilState(); if (!set) return sel0();
+    const g = +($("#gIn")?.value || S.add.g); if (!g) return;
+    updDay(d => { const e = makeEntry(f, g, S.add.meal); d.entries.push(e); oilAttach(d, e, f, g, set); });
+    oilCommit(f, set); const fx = fridgeConsume(f.name, g); const c = oilCalc(f, g, set);
+    toast(`${f.name} ajouté${c.kcal ? ` · huile +${c.kcal} kcal` : ""}${fx ? " · retiré du frigo" : ""}`); S.add.sel = null; S.add.q = ""; S.add.oilEdit = false; closeSheet();
+  };
+  ACT.editEntry = el => { const e = (day(S.day).entries || []).find(x => x.id === el.dataset.v);
+    if (e && e.src === "huile") { const es = day(S.day).entries || [], P = oilPairs(es), pid = Object.keys(P.kids).find(p => P.kids[p].some(x => x.id === e.id)), p = pid && es.find(x => x.id === pid);
+      S.oilEd = { id: e.id, set: e.oil ? oilClean(e.oil) : { t: "huile", l: 2, c: "poele", q: null }, f: p ? oilParentFood(p) : { name: "", per100: {} }, g: p ? p.g : 0 }; S.oilMore = {}; openSheet(oilEditSheet); return; }
+    return edit0(el); };
+  ACT.delEntry = el => { const ids = new Set(oilDropIds(day(S.day).entries || [], el.dataset.v)); updDay(d => d.entries = d.entries.filter(x => !ids.has(x.id))); closeSheet(); };
+  // le repas de l'aliment change : son huile suit
+  ACT.saveEntry = el => { save0(el); const es = day(S.day).entries || [], p = es.find(x => x.id === el.dataset.v), kids = p ? oilKidsOf(p, es) : [];
+    if (kids.length && kids.some(o => (o.meal || "") !== (p.meal || ""))) updDay(d => d.entries.forEach(x => { if (kids.some(o => o.id === x.id)) x.meal = p.meal || ""; })); };
+})();
+
+// ---------- Profil nutrition › Cuisson ----------
+function oilProfileCard() {
+  const on = !oilCfg().off;
+  return `<div class="card"><h2>Cuisson</h2><label class="row" style="gap:10px"><input type="checkbox" data-act="oilProfil" ${on ? "checked" : ""} style="width:22px;height:22px"><span class="sm">Proposer l'huile de cuisson sous les aliments cuits</span></label>
+    <p class="xs mut" style="margin:6px 0 0">Une ligne « Huile » déjà remplie avec ton habitude. Jamais sous un produit scanné, une recette ou un plat préparé.</p></div>`;
+}
+// pont de l'app iPhone : tout ce qu'il faut pour la ligne et le curseur (les calculs restent ceux-ci)
+var oilTables = () => ({ four: OIL_FOUR, words: OIL_WORDS.slice(), cuissons: OIL_C.map(x => x.slice()), units: OIL_U.map(x => x.slice()),
+  types: Object.fromEntries(Object.entries(OIL_T).map(([k, T]) => [k, { l: T.l, nom: T.nom, ico: T.ico, kc: T.kc.slice(), kcal100: T.per100.kcal, f100: T.per100.f }])) });
+function oilInfo(f, g) {
+  if (!oilShow(f)) return null;
+  return Object.assign(oilTables(), { set: oilDefault(f), ask: oilAskStop(f), fritF: oilFritF(f), kcal: oilCalc(f, g || 100, oilDefault(f)).kcal });
+}
+// modifier une huile du journal depuis l'iPhone : ses réglages, l'aliment au-dessus (grammes, friture)
+function oilEditInfo(k, id) {
+  const es = day(k).entries || [], o = es.find(x => x.id === id); if (!o || o.src !== "huile") return null;
+  const P = oilPairs(es), pid = Object.keys(P.kids).find(p => P.kids[p].some(x => x.id === id)), p = pid ? es.find(x => x.id === pid) : null;
+  const f = p ? oilParentFood(p) : { name: "", per100: {} };
+  return Object.assign(oilTables(), { set: o.oil ? oilClean(o.oil) : { t: "huile", l: 2, c: "poele", q: null }, fritF: oilFritF(f), g: p ? p.g : 0, parent: p ? p.name : "", kcal: r0(o.n.kcal) });
+}
+
+// ===================== LISSER UN ÉCART (Nutrition, nuit du 19/12, décision de Vuthy : Q53 B · Q54 +300 kcal · Q55) =====================
+// Le lendemain matin (journée d'hier finie), si hier a dépassé l'objectif d'au moins 300 kcal, une carte en haut du journal
+// propose de répartir l'écart sur les 3 prochains jours (4 si l'écart dépasse 1 000 kcal), au plus −300 kcal par jour,
+// jamais sous le repère minimum de l'app (kcalFloor, nutrition.js). Ce qui ne rentre pas est laissé de côté.
+// Seuls les glucides et les lipides baissent ; les protéines ne bougent jamais. Pas proposé en prise de masse.
+// Proposé une seule fois par écart (« Non merci » = plus jamais pour cet écart), jamais pendant la saisie.
+// Une fois accepté, le plan ne bouge plus tout seul (baisses fixées le jour de « Répartir ») ; « Arrêter » rend l'objectif
+// normal dès aujourd'hui. Le bilan du lundi compare à l'objectif de base (targets(), jamais touché ici).
+// Données : profile.ecart = { plan: { from, start, cuts: [kcal…], ex, stop }, seen: { jour: "ok" | "no" } } — rangé avec les
+// réglages nutrition (profil : hors ligne, synchronisé). Écrit seulement quand la personne touche un bouton, jamais tout seul.
+// Jamais de rouge, aucun mot qui juge.
+// « var » et non « const » : le 1er dessin de l'app (actions.js) a lieu avant ce fichier.
+var EC_MIN = 300;      // Q54 : hier au moins +300 kcal au-dessus de l'objectif
+var EC_DAYS = 3;       // Q55 : 3 jours…
+var EC_DAYS_BIG = 4;   // … 4 si l'écart dépasse 1 000 kcal
+var EC_BIG = 1000;
+var EC_MAX = 300;      // Q55 : au plus −300 kcal par jour
+var ecNb = n => Math.round(+n || 0).toLocaleString("fr-FR");
+
+function ecCfg() { const o = (Store.get("profile", {}) || {}).ecart; return o && typeof o === "object" ? o : {}; }
+function ecSetCfg(fn) { const pr = clone(Store.get("profile", {}) || {}) || {}; const o = Object.assign({}, pr.ecart || {}); o.seen = Object.assign({}, o.seen || {}); fn(o);
+  const ks = Object.keys(o.seen).sort(); ks.slice(0, Math.max(0, ks.length - 30)).forEach(x => delete o.seen[x]); // on garde les 30 dernières réponses
+  pr.ecart = o; Store.set("profile", pr); }
+// objectif « de base » d'un jour (sans lissage), le même que celui du journal sans plan
+var ecBase = k => typeof dayTargetsBase === "function" ? dayTargetsBase(k) : Object.assign({}, targets());
+// place du jour dans le plan (0 = jour 1), ou -1
+function ecIdx(P, k) { if (!P || !P.start || !Array.isArray(P.cuts)) return -1; for (let i = 0; i < P.cuts.length; i++) if (addDays(P.start, i) === k) return i; return -1; }
+// baisse prévue pour ce jour (0 si pas de plan, jour hors plan ou plan arrêté avant ce jour)
+function ecCutAt(k) { const P = ecCfg().plan, i = ecIdx(P, k); if (i < 0 || (P.stop && k >= P.stop)) return 0; return Math.max(0, Math.round(+P.cuts[i] || 0)); }
+// objectif du jour pendant le lissage : kcal − baisse (jamais sous le repère minimum), glucides et lipides baissés en proportion,
+// protéines intactes. Appelé par dayTargets (nutri2.js) ; « ecBase » = l'objectif de base, pour « au lieu de ».
+function ecApply(k, T) {
+  const G = GOALS[profile().goal] || GOALS.maintien; if (G.factor > 0) return T; // passé en prise de masse pendant un plan : plus de baisse (relecture du 19/12)
+  const cut0 = ecCutAt(k); if (!cut0 || !T || !T.kcal) return T;
+  const cut = Math.min(cut0, Math.max(0, T.kcal - kcalFloor(profile()))); if (cut <= 0) return T;
+  const c = +(T.c ?? T.g) || 0, f = +(T.f ?? T.l) || 0, cK = c * 4, fK = f * 9, s = cK + fK; if (s <= 0) return T;
+  const nc = Math.max(0, r0(c - cut * cK / s / 4)), nf = Math.max(0, r0(f - cut * fK / s / 9));
+  const P = ecCfg().plan, i = ecIdx(P, k);
+  return Object.assign({}, T, { kcal: T.kcal - cut, c: nc, g: nc, f: nf, l: nf, ecBase: T.kcal, ecCut: cut, ecDay: i + 1, ecOf: P.cuts.length });
+}
+// plan en cours aujourd'hui (pas fini, pas arrêté)
+function ecActive(k) { k = k || todayKey(); const P = ecCfg().plan; if (!P || !P.start) return false; const i = ecIdx(P, k); return i >= 0 && !(P.stop && k >= P.stop) && !((GOALS[profile().goal] || GOALS.maintien).factor > 0); }
+// écart d'hier à proposer, ou null. Calcul fait au moment où on regarde : les baisses sont fixées seulement par « Répartir ».
+function ecOffer() {
+  const p = profile(), G = GOALS[p.goal] || GOALS.maintien; if (G.factor > 0) return null; // pas en prise de masse (à valider, V242)
+  const T0 = todayKey(), y = addDays(T0, -1), C = ecCfg();
+  if (C.seen && C.seen[y]) return null;           // déjà répondu pour cet écart (« Répartir » ou « Non merci »)
+  if (ecActive(T0)) return null;                  // pas de 2e plan pendant un lissage en cours (à valider, V243)
+  if (ecIdx(C.plan, y) >= 0) return null;         // hier faisait partie d'un plan (en cours, fini ou arrêté) : jamais de nouvelle carte (relecture du 19/12)
+  const d = day(y); if (d.incomplete || !(d.entries || []).length) return null; // rien noté ou journée mal notée : rien
+  const base = ecBase(y).kcal, ex = Math.round(dayTotals(y).kcal - base); if (!(ex >= EC_MIN)) return null;
+  const n = ex > EC_BIG ? EC_DAYS_BIG : EC_DAYS, per = Math.min(EC_MAX, Math.round(ex / n)), floor = kcalFloor(p);
+  const cuts = []; for (let i = 0; i < n; i++) cuts.push(Math.max(0, Math.min(per, ecBase(addDays(T0, i)).kcal - floor)));
+  const used = cuts.reduce((a, b) => a + b, 0); if (used <= 0) return null; // déjà au repère minimum : rien à proposer
+  return { from: y, start: T0, ex, n, per, cuts, used, floor, low: cuts.some(c => c < per) };
+}
+// textes (les mêmes sur l'iPhone, envoyés par le pont)
+function ecOfferTxt(O) {
+  const same = O.cuts.every(c => c === O.cuts[0]), mx = Math.max(...O.cuts);
+  const part = O.used < O.ex - O.n ? `en répartir ${ecNb(O.used)} sur les ${O.n} prochains jours` : `les répartir sur les ${O.n} prochains jours`;
+  return { title: `Hier : +${ecNb(O.ex)} kcal`, body: `Tu veux ${part} ? ${same ? "" : "Jusqu'à "}−${ecNb(mx)}\u00a0kcal par jour, tes protéines ne bougent pas.`,
+    ok: "Répartir", no: "Non merci" };
+}
+function ecPlanTxt(k) {
+  k = k || todayKey(); if (!ecActive(k)) return null; const P = ecCfg().plan, i = ecIdx(P, k), n = P.cuts.length;
+  let left = 0; for (let j = i + 1; j < n; j++) left += Math.max(0, +P.cuts[j] || 0);
+  return { title: `Écart lissé · jour ${i + 1} sur ${n}`, stop: "Arrêter",
+    body: left > 0 ? `Encore ${ecNb(left)} kcal à répartir. Jamais plus de ${EC_MAX} kcal en moins par jour.` : "Dernier jour : demain, ton objectif habituel revient.", left, day: i + 1, of: n };
+}
+// réponse à la carte : "ok" (Répartir : baisses fixées maintenant), "no" (Non merci : plus jamais pour cet écart)
+function ecAnswer(a) {
+  const O = ecOffer(); if (!O) return false;
+  ecSetCfg(o => { o.seen[O.from] = a === "ok" ? "ok" : "no"; if (a === "ok") o.plan = { from: O.from, start: O.start, cuts: O.cuts, ex: O.ex }; });
+  return true;
+}
+// « Arrêter » : l'objectif redevient normal dès aujourd'hui (les jours passés gardent leur objectif)
+function ecStop() { if (!ecActive()) return false; const T0 = todayKey();
+  ecSetCfg(o => { o.plan = Object.assign({}, o.plan, { stop: T0 });
+    for (let i = 0; i < o.plan.cuts.length; i++) { const k = addDays(o.plan.start, i); if (k > T0) break; if (!o.seen[k]) o.seen[k] = "plan"; } }); // jours du plan : déjà vus
+  return true; }
+// état pour l'iPhone (pont « day ») : carte proposée (aujourd'hui seulement), plan du jour, ligne sous l'anneau
+function ecState(k) {
+  k = k || todayKey(); const T0 = todayKey(), O = k === T0 ? ecOffer() : null, T = dayTargets(k);
+  return { offer: O ? ecOfferTxt(O) : null, plan: k === T0 ? ecPlanTxt(k) : null, line: T && T.ecBase ? `Objectif ${ecNb(T.kcal)} au lieu de ${ecNb(T.ecBase)}` : "" };
+}
+// ---- web ----
+function ecOfferHTML() {
+  const O = ecOffer(); if (!O) return ""; const X = ecOfferTxt(O);
+  return `<div class="card ecoffer"><b>${esc(X.title)}</b><p class="sm">${esc(X.body)}</p>
+    <div class="row" style="gap:8px"><button class="grow" data-act="ecOk">${X.ok}</button><button class="sec grow" data-act="ecNo">${X.no}</button></div></div>`;
+}
+function ecLineHTML(T) { return T && T.ecBase ? `<div class="ecline sm">Objectif ${ecNb(T.kcal)} au lieu de ${ecNb(T.ecBase)}</div>` : ""; }
+function ecPlanHTML() {
+  const X = ecPlanTxt(); if (!X) return "";
+  return `<div class="card ecplan"><div class="row between"><b class="sm">${esc(X.title)}</b><button class="ghost small" data-act="ecStop" aria-label="Arrêter le lissage de l'écart">${X.stop}</button></div><p class="xs mut">${esc(X.body)}</p></div>`;
+}
+Object.assign(ACT, {
+  ecOk: () => { const O = ecOffer(); if (O && ecAnswer("ok")) toast(`Réparti : −${ecNb(O.cuts[0])} kcal aujourd'hui`); render(); },
+  ecNo: () => { ecAnswer("no"); render(); },
+  ecStop: () => { if (ecStop()) toast("Objectif habituel dès aujourd'hui"); render(); },
+});
+
+// ===================== COMPLÉMENTS (Nutrition, nuit du 19/12, décision de Vuthy : Q56 A · Q57 B modifié · rappel créatine) =====================
+// Fonction « Pro » : le Pro n'existe pas encore, un interrupteur « Pro (essai) » caché en bas du Profil l'allume (éteint au départ).
+// Sans lui, rien n'est visible nulle part (ni ligne dans le journal, ni réglage, ni carte de fin de séance).
+// Avec lui : Profil › Profil nutrition › « Compléments PRO » : « Suivre mes compléments » (éteint au départ) et la liste réglable
+// (exemples prêts : créatine, whey, vitamine D, oméga-3, magnésium, multivitamine, « Autre »). Aucun conseil de dose ni avis santé.
+// Journal (Q57, demande de Vuthy) : une ligne « 💊 Mes compléments » avec un seul bouton « Tout pris ✓ » ; le détail replié s'ouvre
+// et chaque case reste modifiable (pris / pas pris, un par un). Tout pris : la ligne devient petite « 💊 Compléments ✓ ».
+// La whey cochée est une vraie entrée du journal (comptée dans les protéines et les kcal), effacée si on la décoche ; dose ½ / 1 / ×2.
+// Créatine, vitamines… : une case du jour à 0 kcal, aussi les jours sans séance.
+// Rappel créatine : petite carte sur la page Séance après une séance terminée aujourd'hui, si la créatine est dans la liste avec
+// « Me le rappeler après la séance » et pas encore cochée ; « Oui ✓ » coche la même case que le journal. Pas de notification.
+// Données : profile.proTrial (interrupteur), profile.supp = { on, list: [{ id, kind, name, dose?, remind? }] } (réglages nutrition,
+// hors ligne, synchronisés) ; par jour : d.supp = { id: 1 } (cases cochées), d.suLater = 1 (« Plus tard » de la carte), et la whey
+// = une entrée du journal marquée « suppOf: id ». « Copier un jour » ne copie pas les compléments (la liste revient vide chaque jour).
+// Fonctions seulement (pas de const en haut) : le 1er dessin de l'app (actions.js) passe avant ce fichier.
+
+// exemples prêts : [genre, nom, dose de départ (g, seulement créatine et whey)]
+var SU_EX = [["creat", "Créatine", 5], ["whey", "Whey", 30], ["vitd", "Vitamine D", 0], ["omega3", "Oméga-3", 0], ["magn", "Magnésium", 0], ["multi", "Multivitamine", 0]];
+var SU_MULTS = [[0.5, "½"], [1, "1 dose"], [2, "×2"]];
+
+function proOn() { return !!(Store.get("profile", {}) || {}).proTrial; }
+function proSet(on) { Store.set("profile", Object.assign(clone(Store.get("profile", {}) || {}) || {}, { proTrial: !!on })); return true; }
+function suCfg() {
+  const o = (Store.get("profile", {}) || {}).supp;
+  return o && typeof o === "object" ? { on: !!o.on, list: (Array.isArray(o.list) ? o.list : []).filter(x => x && x.id && x.name) } : { on: false, list: [] };
+}
+function suSetCfg(fn) { const pr = clone(Store.get("profile", {}) || {}) || {}, o = suCfg(); fn(o); pr.supp = { on: !!o.on, list: o.list }; Store.set("profile", pr); return true; }
+function suOn() { return proOn() && suCfg().on; }
+function suItem(id) { return suCfg().list.find(x => x.id === id) || null; }
+// valeurs de la whey : l'aliment « Whey protéine » de l'app (data.js), pour 100 g
+function suWhey100() { const f = (typeof FOODS_BASE !== "undefined" ? FOODS_BASE : []).find(x => x.name === "Whey protéine"); return Object.assign({}, f ? f.per100 : { kcal: 380, p: 78, c: 7, f: 5, fib: 0 }); }
+function suDose(it) { const d = +it.dose; return d > 0 ? d : it.kind === "whey" ? 30 : it.kind === "creat" ? 5 : 0; }
+function suFmt(n) { return String(Math.round(n * 10) / 10).replace(".", ","); }
+// « Copier un jour », favoris : sans la whey cochée (les compléments se cochent chaque jour)
+function suCopyable(es) { return (es || []).filter(e => !e.suppOf); }
+
+// ---------- un jour ----------
+function suWheyEntry(d, id) { return (d.entries || []).find(e => e.suppOf === id) || null; }
+function suIsDone(d, it) { return it.kind === "whey" ? !!suWheyEntry(d, it.id) : !!(d.supp && d.supp[it.id]); }
+// coche / décoche dans une copie du jour (mult : ½, 1 ou 2 doses de whey)
+function suApply(d, it, on, mult) {
+  d.entries = d.entries || []; d.acts = d.acts || [];
+  if (it.kind === "whey") {
+    const e = suWheyEntry(d, it.id);
+    if (!on) { d.entries = d.entries.filter(x => x.suppOf !== it.id); return; }
+    const g = suDose(it) * (mult || (e ? e.g / suDose(it) : 1)), per = e && e.per100 ? e.per100 : suWhey100();
+    if (e) { e.g = Math.round(g * 10) / 10; e.n = scaleNutr(per, e.g); }
+    else d.entries.push(Object.assign(makeEntry({ name: it.name, per100: per, src: "complement" }, g, ""), { g: Math.round(g * 10) / 10, suppOf: it.id }));
+  } else { d.supp = Object.assign({}, d.supp || {}); if (on) d.supp[it.id] = 1; else delete d.supp[it.id]; }
+}
+function suTick(k, id, on, mult) {
+  const it = suItem(id); if (!it || !k || k > todayKey()) return false;
+  const d = clone(day(k)); suApply(d, it, !!on, mult); saveDay(k, d); return true;
+}
+// « Tout pris ✓ » : coche tout ce qui ne l'est pas (la whey à 1 dose)
+function suAll(k) {
+  if (!k || k > todayKey()) return false; const d = clone(day(k)); let n = 0;
+  suCfg().list.forEach(it => { if (!suIsDone(d, it)) { suApply(d, it, true, 1); n++; } });
+  if (n) saveDay(k, d); return n > 0;
+}
+// état du jour (journal web et iPhone) ; null si la fonction est éteinte, jour à venir ou liste vide
+// « Vitamine D » → « vitamine D » au milieu de la liste ; un sigle (« BCAA », « D3 ») garde ses majuscules (relecture du 19/12)
+function suLow(x) { const w = String(x).split(/\s/)[0], r = w.slice(1); return /\p{Ll}/u.test(r) && r === r.toLowerCase() ? x.charAt(0).toLowerCase() + x.slice(1) : x; }
+function suDay(k) {
+  k = k || todayKey(); if (!suOn() || k > todayKey()) return null;
+  const L = suCfg().list; if (!L.length) return null; const d = day(k);
+  const items = L.map(it => {
+    const done = suIsDone(d, it), o = { id: it.id, kind: it.kind, name: it.name, done, sub: "" };
+    if (it.kind === "whey") {
+      const e = suWheyEntry(d, it.id), g = e ? e.g : suDose(it), n = e ? e.n : scaleNutr(suWhey100(), g);
+      Object.assign(o, { mult: e ? Math.round(e.g / suDose(it) * 2) / 2 : 1, kcal: r0(n.kcal), p: r0(n.p), sub: `${suFmt(g)} g · +${r0(n.p)} g prot.` });
+    } else if (it.kind === "creat") o.sub = `${suFmt(suDose(it))} g`;
+    return o;
+  });
+  const nDone = items.filter(x => x.done).length, nm = items.map(x => x.name);
+  return { k, items, n: items.length, nDone, all: nDone === items.length,
+    names: nm.map((x, i) => i ? suLow(x) : x).join(", "),
+    title: "Mes compléments", allBtn: "Tout pris ✓", doneTitle: "Compléments ✓" };
+}
+
+// ---------- réglages (Profil nutrition) ----------
+function suState() {
+  const C = suCfg();
+  return { pro: proOn(), on: C.on,
+    list: C.list.map(it => ({ id: it.id, kind: it.kind, name: it.name, dose: it.kind === "creat" || it.kind === "whey" ? suDose(it) : null, remind: it.kind === "creat" ? it.remind !== false : null, sub: suSub(it) })),
+    ex: SU_EX.filter(([k]) => !C.list.some(x => x.kind === k)).map(([k, n]) => ({ kind: k, name: n })),
+    note: "C'est toi qui choisis ce que tu prends et combien : l'app ne donne aucun conseil de dose." };
+}
+function suSub(it) {
+  if (it.kind === "whey") { const g = suDose(it); return `${suFmt(g)} g · ${r0(scaleNutr(suWhey100(), g).p)} g de protéines comptées`; }
+  if (it.kind === "creat") return `${suFmt(suDose(it))} g · chaque jour${it.remind !== false ? " · rappel après la séance" : ""}`;
+  return "chaque jour";
+}
+// o : { on } | { add: genre, name? } | { del: id } | { id, dose?, remind?, name? }
+function suSave(o) {
+  if (!o || typeof o !== "object") return false;
+  if ("on" in o && !("id" in o)) return suSetCfg(C => { C.on = !!o.on; });
+  if (o.add) {
+    const ex = SU_EX.find(x => x[0] === o.add), name = String(o.name || (ex ? ex[1] : "")).trim().slice(0, 40); if (!name) return false;
+    return suSetCfg(C => {
+      if (ex && C.list.some(x => x.kind === ex[0])) return;
+      const it = { id: ex ? ex[0] : "a" + uid(), kind: ex ? ex[0] : "autre", name };
+      if (ex && ex[2]) it.dose = ex[2]; if (it.kind === "creat") it.remind = true;
+      C.list.push(it);
+    });
+  }
+  if (o.del) return suSetCfg(C => { C.list = C.list.filter(x => x.id !== o.del); });
+  if (o.id) return suSetCfg(C => { const it = C.list.find(x => x.id === o.id); if (!it) return;
+    if ("dose" in o) { const v = parseFloat(String(o.dose).replace(",", ".")); if (v > 0 && v <= 500) it.dose = Math.round(v * 10) / 10; }
+    if ("remind" in o) it.remind = !!o.remind;
+    if ("name" in o && it.kind === "autre") { const n = String(o.name || "").trim().slice(0, 40); if (n) it.name = n; } });
+  return false;
+}
+
+// ---------- rappel créatine (page Séance, après une séance terminée aujourd'hui) ----------
+function suCreatAsk() {
+  if (!suOn()) return null; const it = suCfg().list.find(x => x.kind === "creat"); if (!it || it.remind === false) return null;
+  const T0 = todayKey(), d = day(T0); if (suIsDone(d, it) || d.suLater) return null;
+  const done = (typeof workouts === "function" ? workouts() : []).some(w => !w.live && w.end && w.start && dateKey(new Date(w.start)) === T0);
+  return done ? { id: it.id, title: `💊 ${it.name} prise aujourd'hui ?`, ok: "Oui ✓", later: "Plus tard" } : null;
+}
+function suCreatAnswer(a) {
+  const A = suCreatAsk(); if (!A) return false; const T0 = todayKey();
+  if (a === "ok") return suTick(T0, A.id, true);
+  const d = clone(day(T0)); d.entries = d.entries || []; d.acts = d.acts || []; d.suLater = 1; saveDay(T0, d); return true;
+}
+
+// ---------- web ----------
+function suJournalHTML(k) {
+  const D = suDay(k); if (!D) return ""; const open = S.suOpen === k;
+  if (D.all && !open) return `<button class="suline sudone" data-act="suOpen" aria-expanded="false">💊 ${D.doneTitle}<span class="mut">›</span></button>`;
+  const rows = !open ? "" : `<div class="suitems">${D.items.map(x => `<div class="suit"><button class="suck" role="checkbox" aria-checked="${x.done}" data-act="suTog" data-v="${esc(x.id)}"><span class="finck${x.done ? " on" : ""}" aria-hidden="true">${x.done ? MS_COCHE : ""}</span><span class="grow">${esc(x.name)}${x.sub ? ` <span class="xs mut">${esc(x.sub)}</span>` : ""}</span></button>
+      ${x.kind === "whey" ? `<div class="chips sumult">${SU_MULTS.map(([m, l]) => `<button class="chip ${x.done && x.mult === m ? "on" : ""}" data-act="suMult" data-v="${esc(x.id)}" data-m="${m}" aria-pressed="${x.done && x.mult === m}">${l}</button>`).join("")}</div>` : ""}</div>`).join("")}</div>`;
+  return `<div class="card sucard"><div class="row between" style="gap:8px"><button class="suhead grow" data-act="suOpen" aria-expanded="${open}"><b>💊 ${D.title}</b><span class="xs mut">${D.nDone && !D.all ? `${D.nDone} sur ${D.n} · ` : ""}${esc(D.names)} ${open ? "⌃" : "›"}</span></button>
+    ${D.all ? `<span class="suok b">✓</span>` : `<button class="small" data-act="suAll">${D.allBtn}</button>`}</div>${rows}</div>`;
+}
+function suProfileCard() {
+  if (!proOn()) return ""; const s = suState(), ed = S.suEdit;
+  const row = it => { const op = ed === it.id;
+    return `<div class="surow"><button class="suprow" data-act="suEdit" data-v="${esc(it.id)}" aria-expanded="${op}"><span class="grow"><span class="sm b">${esc(it.name)}</span><span class="xs mut" style="display:block">${esc(it.sub)}</span></span><span class="mut">${op ? "⌃" : "›"}</span></button>
+      ${op ? `<div class="suedit">${it.dose != null ? `<label class="xs mut" for="suDose">Dose (g)${it.kind === "whey" ? " · = 1 dose, ½ ou ×2 dans le journal" : ""}</label><input id="suDose" data-input="suDose" data-v="${esc(it.id)}" type="number" inputmode="decimal" min="0" step="0.5" value="${it.dose}">` : ""}
+        ${it.remind != null ? `<label class="row" style="gap:10px;margin-top:10px"><input type="checkbox" data-act="suRemind" data-v="${esc(it.id)}" ${it.remind ? "checked" : ""} style="width:22px;height:22px"><span class="sm">Me le rappeler après la séance</span></label>` : ""}
+        <button class="ghost small" style="margin-top:8px" data-act="suDel" data-v="${esc(it.id)}">Retirer de ma liste</button></div>` : ""}</div>`; };
+  const add = !s.on ? "" : S.suAdd ? `<div class="suadd"><div class="chips">${s.ex.map(x => `<button class="chip" data-act="suAddGo" data-v="${x.kind}">＋ ${esc(x.name)}</button>`).join("")}</div>
+      <div class="row" style="gap:8px;margin-top:8px"><input id="suOther" placeholder="Autre (ex : zinc)" autocomplete="off" maxlength="40"><button class="sec small" data-act="suAddOther">Ajouter</button></div></div>`
+    : `<button class="ghost small suaddb" data-act="suAddOpen">＋ Ajouter un complément</button>`;
+  return `<div class="card sucfg"><h2>Compléments <span class="supro">PRO</span></h2>
+    <label class="row" style="gap:10px"><input type="checkbox" data-act="suOnTog" ${s.on ? "checked" : ""} style="width:22px;height:22px"><span class="sm">Suivre mes compléments</span></label>
+    ${s.on ? `${s.list.map(row).join("")}${add}<p class="xs mut" style="margin:8px 0 0">${esc(s.note)} La whey cochée compte dans tes protéines ; le reste compte 0 kcal.</p>`
+      : `<p class="xs mut" style="margin:6px 0 0">Une ligne dans le journal pour cocher ce que tu prends chaque jour. La whey compte dans tes protéines.</p>`}</div>`;
+}
+function suCreatHTML() {
+  const A = suCreatAsk(); if (!A) return "";
+  return `<div class="sucreat" role="group" aria-label="Rappel des compléments"><b>${esc(A.title)}</b><div class="row" style="gap:8px;margin-top:10px"><button class="grow" data-act="suCreatOk">${A.ok}</button><button class="sec grow" data-act="suCreatLater">${A.later}</button></div></div>`;
+}
+function proRowHTML() {
+  return `<div class="prorow"><label class="row" style="gap:8px"><input type="checkbox" data-act="proTog" ${proOn() ? "checked" : ""}><span>Pro (essai)</span></label></div>`;
+}
+Object.assign(ACT, {
+  suOpen: () => { S.suOpen = S.suOpen === S.day ? null : S.day; render(); },
+  suAll: () => { if (suAll(S.day)) { toast("Compléments cochés ✓"); S.suOpen = null; } render(); },
+  suTog: el => { const D = suDay(S.day), x = D && D.items.find(i => i.id === el.dataset.v); if (x) suTick(S.day, x.id, !x.done, 1); render(); },
+  suMult: el => { suTick(S.day, el.dataset.v, true, +el.dataset.m); render(); },
+  suEdit: el => { S.suEdit = S.suEdit === el.dataset.v ? null : el.dataset.v; render(); },
+  suDel: el => { suSave({ del: el.dataset.v }); S.suEdit = null; render(); },
+  suAddOpen: () => { S.suAdd = true; render(); },
+  suAddGo: el => { suSave({ add: el.dataset.v }); S.suAdd = false; render(); },
+  suAddOther: () => { const v = ($("#suOther")?.value || "").trim(); if (!v) return; suSave({ add: "autre", name: v }); S.suAdd = false; render(); },
+  suOnTog: el => { suSave({ on: el.checked }); render(); },
+  suRemind: el => { suSave({ id: el.dataset.v, remind: el.checked }); render(); },
+  proTog: el => { proSet(el.checked); render(); },
+  suCreatOk: () => { const it = suCfg().list.find(x => x.kind === "creat"); if (suCreatAnswer("ok")) toast(`${it ? it.name : "Créatine"} cochée ✓`); render(); },
+  suCreatLater: () => { suCreatAnswer("later"); render(); },
+});
+document.addEventListener("change", ev => { const el = ev.target; if (el && el.dataset && el.dataset.input === "suDose") { suSave({ id: el.dataset.v, dose: el.value }); render(); } });
+
+// ---------- accroches ----------
+// Profil : « Pro (essai) » tout en bas, discret
+(function () { const vp0 = viewProfile; viewProfile = function () { return vp0.apply(this, arguments) + proRowHTML(); }; })();
 
 </script></body></html>

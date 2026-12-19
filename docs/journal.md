@@ -2,6 +2,19 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 19/12/2026 (nuit) — Publication : huile de cuisson, lisser un écart, compléments (Pro), salles connues, tests remis au vert (« publie » donné à l'avance par Vuthy, si tous les tests sont verts)
+- **Accord** : vers 2 h 25, Vuthy a écrit « Je donne mon « publie » à l'avance pour tout ce travail : publie à la fin, seulement si tous les tests sont verts ». Le verrou de `main` demande quand même son clic.
+- **Publié** (`integ-2026-12-19`, version `1797654591`, `main` d'avant `dbb8230`) :
+  - **Huile de cuisson** (web + iPhone) : ligne pré-remplie sous un aliment cuit nature, curseur Rien / Un peu / Moyen / Beaucoup / Très gras, Huile / Beurre / Spray, « Autre quantité », « Ne plus proposer » ; pas de ligne sous les plats tout prêts ni quand le gras est déjà compté (`domaines/nutrition.md` § 18).
+  - **Lisser un écart** (web + iPhone) : le lendemain d'un surplus d'au moins 300 kcal, proposer de le répartir sur 3 jours (4 au-delà de 1 000 kcal), au plus −300 kcal par jour, protéines intactes, plancher ; le bilan du lundi garde l'objectif de base (§ 19).
+  - **Compléments** derrière « Pro (essai) » (web + iPhone) : « Tout pris ✓ » avec le détail modifiable, whey comptée dans les protéines, carte « Créatine prise aujourd'hui ? » après la séance (§ 20).
+  - **Salles connues** dans Ma salle : 99 enseignes dans 34 pays, 5 genres de salle, matériel pré-coché, carte « Vérifie dans ta salle » (`domaines/muscu.md` § 34).
+  - **Séance web** : 2 régressions du 17/12 corrigées comme sur l'iPhone (reste impossible à charger sur la barre, pastille « Objectif » dans la fiche de l'exercice) (§ 35).
+  - **Tests** : Copier hier (correction Q6), bilan du lundi, Ma salle et 7 tests de la séance adaptés au nouvel écran ; testcuisine marche sur le Mac.
+  - Documents : décisions du 18-19/12 (Q50 à Q63) rangées, choix à valider V231 à V278.
+- **Relectures** : 2e relecteur sur les salles (6 petits défauts, corrigés) et sur la nutrition (1 grave, 2 moyens, 4 petits, tous corrigés avec un test).
+- **Tests sur la branche publiée** : testscenarios 82/82 et 30 tests de domaine sans échec (huile 137, écart 94, compléments 62, salles connues 47, Ma salle 187, mesures 159…) ; iPhone : tsc propre, 429/429. Les très vieux tests (Q30) ne tournent plus, comme avant.
+
 ## 18/12/2026 (après-midi) — Réponses de Vuthy aux questions Q44 à Q46 (Cuisine et diètes)
 - **Tranché** : import de recettes 3 par mois gratuits puis Pro (déjà importées gardées) ; frigo personnel, « Combien en as-tu pris ? », « Mangé » et « Jeté », rien compté deux fois, barre épurée ; **diètes beaucoup plus larges** (environ 40 diètes en 6 familles, de tous les pays, programmes de 7 à 28 jours et diètes sans fin, diètes santé avec recommandations officielles, diète personnalisée d'abord, images à nous et légères, toute la bibliothèque en Pro). **Complément** : diètes et recettes ramassées partout sur Internet (textes réécrits, ni photos ni données d'utilisateurs), gros du ramassage par Gemini (exception à la règle « pas de recherche web par Gemini »), Claude vérifie ; chacun voit d'abord celles de son pays, avec des ingrédients de ses magasins.
 - **Rangé** : `questions-tranchees.md` (+6, 249 décisions), `CLAUDE.md` (exception Gemini), `questions-ouvertes.md` (Q44 à Q46 déplacées, 36 questions ; Q41 à Q43 restent « à confirmer »), `decisions.md`, `domaines/cuisine.md` § 13, `domaines/nutrition.md` § 14, `feuille-de-route.md`, `ETAT.md`.
