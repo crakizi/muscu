@@ -60,7 +60,9 @@ async def main():
       check("pastille type de jour", await pg.locator(".dtpill").count() == 1)
       # lot 2 : écran épuré + bilan de la semaine en 3 lignes
       # le sélecteur « Journal | Cuisine » (bloc 2, 01/12) compte comme la navigation : il remplace les boutons Cuisine et Scanner de la barre
-      vis = await ev("[...document.querySelectorAll('#app button, #app summary')].filter(b=>b.offsetParent&&b.getBoundingClientRect().width>0&&!b.closest('.nseg')).length")
+      # La carte du matin « Hier : +N kcal » (lisser un écart, classe .ecoffer) ne compte pas : elle est passagère (une seule fois par
+      # écart, elle se ferme dès qu'on répond) ; décision de la Coordination du 19/12. Les données d'exemple ont hier à +525 kcal.
+      vis = await ev("[...document.querySelectorAll('#app button, #app summary')].filter(b=>b.offsetParent&&b.getBoundingClientRect().width>0&&!b.closest('.nseg')&&!b.closest('.ecoffer')).length")
       check("Aujourd'hui : 20 contrôles visibles au plus", vis <= 20, vis)
       check("Aujourd'hui : tuiles raccourcis et salutation retirées", await pg.locator("#app .qa, #app .hello").count() == 0)
       await pg.evaluate("Store.set('checkinSeen',{}); render()")
