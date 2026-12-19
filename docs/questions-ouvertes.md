@@ -17,7 +17,7 @@ _Relevé du 18/12/2026 : **38 questions**, **12 choses à faire par Vuthy**, **1
 | Q3 | 17/12 | Accueil | Questionnaire du début : une personne qui a déjà des données dans l'app le voit une fois, ou jamais (conseillé : jamais) ? | `feuille-de-route.md` |
 | Q4 | 22/11 | Nutrition | Garder le raccourci « Recette avec mon frigo » dans le Journal ? Aujourd'hui : retiré | `ETAT.md`, `decisions.md` |
 | Q5 | date inconnue | Nutrition | « Mes besoins » doit revenir dans Nutrition (accord du 22/11) : que veux-tu savoir quand tu l'ouvres, pour choisir où le ranger ? Aujourd'hui : replié dans Cuisine › Plan | `ETAT.md`, `nutrition.md` |
-| Q6 | 12/12 | Cuisine | Test automatique « Copier hier » qui échoue : prendre la correction conseillée (`bbe96f3`) ? Aujourd'hui : deux corrections prêtes, aucune fusionnée | `journal.md` |
+| Q6 | 12/12 | Cuisine | Test automatique « Copier hier » qui échoue : prendre la correction conseillée (`bbe96f3`) ? Aujourd'hui : la correction conseillée a été appliquée la nuit du 19/12 (le test passe tous les jours de la semaine) ; à confirmer | `journal.md` |
 | Q8 | 12/12 | Muscu | Publier les 10 corrections de « Ma salle — ajouter son matériel » ? Prêtes, pas en ligne | `ETAT.md`, `muscu.md` |
 | Q9 | 12/12 | Muscu | Matériel ajouté qui peut être écrasé entre deux appareils : ranger chaque matériel à part (conseillé) ou fusionner à la réception ? Aujourd'hui : pas corrigé | `ETAT.md`, `muscu.md` |
 | Q10 | 11/12 | Muscu | Saut immédiat vers une lettre lointaine de la liste d'exercices : accepter des lignes de hauteur fixe ? Aujourd'hui : 1 à 3 secondes d'attente | `muscu.md`, `journal.md` |
@@ -95,7 +95,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V18 | 04/12 | Aucun jour marqué raté avant ta toute première séance | `accueil.md` |
 | V19 | 04/12 | « Ta semaine » toujours affichée, même quand tout est à 0 | `accueil.md` |
 
-### Nutrition (32)
+### Nutrition (57)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -131,8 +131,33 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V224 | 18/12 | iPhone, favoris : un toucher ajoute tout le favori au repas choisi (sans confirmation) ; appui long = supprimer ; créé par « Plus » › « Enregistrer en favori » pour toute la journée, nom proposé = le repas si tout y est, sinon « Ma journée » | `domaines/nutrition.md` § 17 |
 | V225 | 18/12 | « Plus » du Journal iPhone ne montre que ce qui sert ce jour-là : Copier hier (si hier a des aliments), poids (jamais pour un jour à venir), Enregistrer en favori (si la journée n'est pas vide), Profil nutrition, Version complète | `domaines/nutrition.md` § 17 |
 | V226 | 18/12 | Frigo : un aliment noté sous le nom d'une fiche de la base retire aussi ce qui est rangé sous l'ancien nom de l'app (et l'inverse) ; comme avant, « Blanc de poulet (cru) » au frigo est aussi retiré quand on mange du poulet cuit (le frigo ne distingue pas cru / cuit) | `domaines/nutrition.md` § 17 |
+| V231 | 19/12 | Huile : un seul mot par cran du curseur (Rien, Un peu, Moyen, Beaucoup, Très gras) ; les cuillères ne s'affichent que dans « Autre quantité » (remarque de Vuthy sur la maquette 1) | `domaines/nutrition.md` § 18 |
+| V232 | 19/12 | Huile : un aliment « grillé/poêlé » de la table officielle garde la ligne Huile (la table compte la viande sans matière grasse) | `domaines/nutrition.md` § 18 |
+| V233 | 19/12 | Huile, friture : on compte l'écart de la table officielle entre la version frite et la version nature ; sans cette donnée, « Beaucoup » | `domaines/nutrition.md` § 18 |
+| V234 | 19/12 | Huile : four ou air fryer = moitié de la quantité de la poêle | `domaines/nutrition.md` § 18 |
+| V235 | 19/12 | Huile : la ligne est toujours notée « Huile d'olive » (les huiles ont presque les mêmes calories) | `domaines/nutrition.md` § 18 |
+| V236 | 19/12 | Spray : 5 kcal par pulvérisation ; beurre : 33 / 100 / 200 / 300 kcal selon le cran | `domaines/nutrition.md` § 18 |
+| V237 | 19/12 | « Ne plus proposer » après « Rien » 3 fois : le compteur ignore ce qui est cuit à l'eau (riz, pâtes…) | `domaines/nutrition.md` § 18 |
+| V238 | 19/12 | Huile : les aliments sont regroupés par familles (viande, poisson, œufs, légumes, féculents…) pour choisir le cran de départ | `domaines/nutrition.md` § 18 |
+| V239 | 19/12 | Huile : changer les grammes de l'aliment ne change pas l'huile ; un favori enregistré garde l'huile mais perd le lien avec l'aliment | `domaines/nutrition.md` § 18 |
+| V240 | 19/12 | Huile : pas de ligne sous un ajout rapide en kcal ni sous « Mes aliments » | `domaines/nutrition.md` § 18 |
+| V241 | 19/12 | Lisser un écart : glucides et lipides baissent au prorata, les protéines ne bougent pas | `domaines/nutrition.md` § 19 |
+| V242 | 19/12 | Lisser un écart : jamais proposé en prise de masse | `domaines/nutrition.md` § 19 |
+| V243 | 19/12 | Lisser un écart : pas de nouvelle carte pendant un lissage en cours | `domaines/nutrition.md` § 19 |
+| V244 | 19/12 | Lisser un écart : l'objectif du jour ne descend jamais sous 1 500 kcal (homme) ou 1 200 kcal (femme) | `domaines/nutrition.md` § 19 |
+| V245 | 19/12 | Lisser un écart : « Arrêter » sans confirmation (on peut toujours recommencer) | `domaines/nutrition.md` § 19 |
+| V246 | 19/12 | Lisser un écart : la carte reste visible toute la journée du lendemain | `domaines/nutrition.md` § 19 |
+| V247 | 19/12 | Compléments : liste vide au départ, avec des exemples à toucher (Créatine 5 g avec rappel, Whey 30 g, Vitamine D, Oméga-3, Magnésium, Multivitamine, « Autre ») ; dose seulement pour la créatine et la whey | `domaines/nutrition.md` § 20 |
+| V248 | 19/12 | Compléments : la whey cochée va dans le journal « sans repas » (pour ne pas fausser les repas restants), avec les valeurs de l'aliment « Whey protéine » de l'app | `domaines/nutrition.md` § 20 |
+| V249 | 19/12 | Compléments : la ligne s'affiche aujourd'hui et les jours passés, pas les jours à venir ; la carte « Créatine prise aujourd'hui ? » reste jusqu'à « Oui » ou « Plus tard » ; seule la créatine a un rappel | `domaines/nutrition.md` § 20 |
+| V250 | 19/12 | Compléments : « Pro (essai) » est une case tout en bas du Profil ; les compléments sont une carte du Profil nutrition ; la carte créatine est sur l'onglet Séance après une séance finie (pas dans l'écran de fin de séance) | `domaines/nutrition.md` § 20 |
+| V271 | 19/12 | Huile : pas de ligne quand l'aliment cuit a déjà plus de 5 g de lipides pour 100 g (légumes, légumineuses, féculents) ou plus de 20 g (viandes, poissons, œufs) : le gras est déjà compté | `domaines/nutrition.md` § 18 |
+| V272 | 19/12 | Huile : pas de ligne sous les produits tout prêts (appertisé, conserve, préemballé, en sauce, dauphine, wedges, croquette, purée, plat cuisiné…) ; les surgelés nature gardent la ligne | `domaines/nutrition.md` § 18 |
+| V273 | 19/12 | Huile : pas de ligne sous les fruits cuits (compote, pomme rôtie…) ; la banane plantain reste un féculent | `domaines/nutrition.md` § 18 |
+| V274 | 19/12 | Huile : toutes les pommes de terre et racines cuites (patate douce, manioc, igname…) partent de « Rien », même rôties | `domaines/nutrition.md` § 18 |
+| V275 | 19/12 | Lisser un écart : si l'objectif passe en prise de masse pendant un lissage, le lissage est mis de côté (pas effacé) et reprend si on revient en maintien ou en sèche pendant les jours prévus | `domaines/nutrition.md` § 19 |
 
-### Muscu (143)
+### Muscu (155)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -279,6 +304,18 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V172 | 17/12 | Séance web : ▲ seulement quand c'est mieux que la dernière fois (les ＝ et ▼ du web retirés de l'affichage) | `muscu.md` § 33 |
 | V173 | 17/12 | Séance web : repos dans la barre du bas comme l'iPhone (« Repos », gros temps, −15 s, +15 s, « Passer » ; à la fin « C'est reparti ! » + « OK ») ; le ✕ devient « Passer » | `muscu.md` § 33 |
 | V174 | 17/12 | Séance web : le web n'a pas « ⌄ réduire la séance » (pastille de l'iPhone) ; la barre Musique reste en haut de l'onglet | `muscu.md` § 33 |
+| V251 | 19/12 | Salles connues : le matériel coché pour chaque genre de salle (complète, quartier, force, cross-training, petite salle) | `domaines/muscu.md` § 34 |
+| V252 | 19/12 | Salles connues : ce qui n'existe que « dans certains clubs » d'une enseigne n'est pas coché | `domaines/muscu.md` § 34 |
+| V253 | 19/12 | Salles connues : Planet Fitness rangée en « salle de quartier » | `domaines/muscu.md` § 34 |
+| V254 | 19/12 | Salles connues : une chaîne présente dans plusieurs pays = une seule entrée | `domaines/muscu.md` § 34 |
+| V255 | 19/12 | Salles connues : la carte « Vérifie dans ta salle » reste jusqu'au « OK » | `domaines/muscu.md` § 34 |
+| V256 | 19/12 | Salles connues : le pays proposé d'abord vient de la langue du téléphone (anglais → États-Unis) | `domaines/muscu.md` § 34 |
+| V257 | 19/12 | Salles connues : « Salle indépendante / autre » placée en bas de la liste | `domaines/muscu.md` § 34 |
+| V258 | 19/12 | Salles connues : pas de bouton « Aucune » | `domaines/muscu.md` § 34 |
+| V259 | 19/12 | Salles connues : choisir une enseigne vaut réponse à la question « où t'entraînes-tu ? » | `domaines/muscu.md` § 34 |
+| V260 | 19/12 | Salles connues : la ligne du Profil n'affiche pas le nom de l'enseigne | `domaines/muscu.md` § 34 |
+| V261 | 19/12 | Salles connues : clever fit en « salle de quartier », Fitness Park en « salle complète » | `domaines/muscu.md` § 34 |
+| V262 | 19/12 | Salles connues : deux « Changer » sur Ma salle (l'enseigne et le matériel) | `domaines/muscu.md` § 34 |
 
 ### Programmes (5)
 
