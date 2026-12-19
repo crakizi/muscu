@@ -10,7 +10,8 @@ import { ScreenHeader } from '@/components/screen-header';
 import { call, showWebTab } from '@/data/bridge';
 import { nestOil } from '@/data/huile';
 import { favDefaultName, moreMenu, parseWeight, weightMsg, type WeightInfo } from '@/data/journal';
-import { addDays, dayLabel, type DayData, type Entry, r0, useDay, useReview } from '@/data/nutrition';
+import { dayLabel, type DayData, type Entry, r0, useDay, useReview } from '@/data/nutrition';
+import { canNextWeek, weekCells, weekGo } from '@/data/week-strip';
 import { WeekReview } from '@/screens/nutrition/bilan';
 import { SuLine } from '@/screens/nutrition/complements';
 import { EcartOffer, EcartPlan } from '@/screens/nutrition/ecart';
@@ -50,7 +51,8 @@ export function Nutrition() {
         <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 100 + lift }]}>
           <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title={dayLabel(data.k, data.today)} t={t} action="Plus" onAction={more} /></View>
           <NutSeg t={t} />
-          <DayBar data={data} t={t} onGo={d => setK(addDays(data.k, d))} onToday={() => setK(data.today)} onType={data.l5 ? () => router.push({ pathname: '/type-jour', params: { k: data.k } }) : undefined} />
+          <WeekStrip data={data} t={t} onPick={setK} />
+          <DayBar data={data} t={t} onToday={() => setK(data.today)} onType={data.l5 ? () => router.push({ pathname: '/type-jour', params: { k: data.k } }) : undefined} />
           {data.ec?.offer && <EcartOffer o={data.ec.offer} t={t} />}
           <Hero data={data} t={t} />
           {data.ec?.plan && <EcartPlan p={data.ec.plan} t={t} />}
@@ -106,16 +108,42 @@ function askFav(data: DayData) {
   ], 'plain-text', favDefaultName(data.entries));
 }
 
-function DayBar({ data, t, onGo, onToday, onType }: { data: DayData; t: Tokens; onGo: (d: number) => void; onToday: () => void; onType?: () => void }) {
+// Bande des jours (19/12, « pareil que le web », weekStripHTML de dev/src/ui.js) : semaine du lundi au dimanche, toucher un jour l'ouvre,
+// ‹ › = semaine d'avant / d'après (jusqu'à la fin de la semaine prochaine), aujourd'hui entouré, repères ✓ • ○ sous le chiffre.
+// Elle remplace les flèches « jour d'avant / jour d'après » de la pastille (V279, à valider). Règles et dates : data/week-strip.ts (testé).
+function WeekStrip({ data, t, onPick }: { data: DayData; t: Tokens; onPick: (k: string) => void }) {
+  const go = (k: string) => { if (k === data.k) return; Haptics.selectionAsync(); onPick(k); };
+  const next = canNextWeek(data.k, data.today);
+  return (
+    <View style={s.week}>
+      <Pressable onPress={() => go(weekGo(data.k, -1, data.today))} style={s.weekNav} hitSlop={6} accessibilityRole="button" accessibilityLabel="Semaine précédente">
+        <Text style={[s.dayArrow, { color: t.accent }]}>‹</Text>
+      </Pressable>
+      {weekCells(data.k, data.today, data.wk).map(c => (
+        <Pressable key={c.k} onPress={() => go(c.k)} disabled={c.dis}
+          style={[s.wd, { backgroundColor: c.on ? t.action : t.card, borderColor: c.today ? t.accent : 'transparent', opacity: c.dis ? 0.3 : c.fut && !c.on ? 0.75 : 1 }]}
+          accessibilityRole="button" accessibilityState={{ selected: c.on, disabled: c.dis }} accessibilityLabel={c.label}>
+          <Text style={[s.wdLetter, { color: c.on ? t.onAction : t.muted }]}>{c.letter}</Text>
+          <Text style={[s.wdNum, { color: c.on ? t.onAction : t.text }]}>{c.num}</Text>
+          <Text style={[s.wdMark, { color: c.on ? t.onAction : t.accent }]}>{c.mark}</Text>
+        </Pressable>
+      ))}
+      <Pressable onPress={() => go(weekGo(data.k, 1, data.today))} disabled={!next} style={[s.weekNav, { opacity: next ? 1 : 0.3 }]} hitSlop={6}
+        accessibilityRole="button" accessibilityState={{ disabled: !next }} accessibilityLabel="Semaine suivante">
+        <Text style={[s.dayArrow, { color: t.accent }]}>›</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function DayBar({ data, t, onToday, onType }: { data: DayData; t: Tokens; onToday: () => void; onType?: () => void }) {
   return (
     <View style={s.dayBar}>
-      <Pressable onPress={() => onGo(-1)} style={[s.dayBtn, { backgroundColor: t.card }]} accessibilityLabel="Jour précédent"><Text style={[s.dayArrow, { color: t.text }]}>‹</Text></Pressable>
       <Pressable onPress={onType} disabled={!onType} style={[s.pill, { backgroundColor: t.card }]} accessibilityRole={onType ? 'button' : undefined}
         accessibilityLabel={`Jour ${data.type.label.toLowerCase()}, ${data.type.src}`} accessibilityHint={onType ? 'Changer le type du jour' : undefined}>
         <Text style={[s.pillTxt, { color: t.text }]} numberOfLines={1}>{data.type.emoji} Jour {data.type.label.toLowerCase()} <Text style={{ color: t.muted }}>· {data.type.src}</Text>{onType ? <Text style={{ color: t.muted }}> ▾</Text> : null}</Text>
       </Pressable>
-      {data.k !== data.today && <Pressable onPress={onToday} style={[s.dayBtn, { backgroundColor: t.card, paddingHorizontal: space[3] }]}><Text style={[s.pillTxt, { color: t.accent }]}>Aujourd’hui</Text></Pressable>}
-      <Pressable onPress={() => onGo(1)} style={[s.dayBtn, { backgroundColor: t.card }]} accessibilityLabel="Jour suivant"><Text style={[s.dayArrow, { color: t.text }]}>›</Text></Pressable>
+      {data.k !== data.today && <Pressable onPress={onToday} style={[s.dayBtn, { backgroundColor: t.card, paddingHorizontal: space[3] }]} accessibilityRole="button"><Text style={[s.pillTxt, { color: t.accent }]}>Aujourd’hui</Text></Pressable>}
     </View>
   );
 }
@@ -210,6 +238,12 @@ const s = StyleSheet.create({
   dayBar: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   dayBtn: { borderRadius: radius.pill, paddingHorizontal: space[4], paddingVertical: space[2] },
   dayArrow: { fontSize: 20, fontWeight: '600' },
+  week: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  weekNav: { paddingHorizontal: 4, paddingVertical: space[2] },
+  wd: { flex: 1, minWidth: 0, alignItems: 'center', gap: 1, paddingVertical: 6, borderRadius: radius.md, borderCurve: 'continuous', borderWidth: 2 },
+  wdLetter: { fontSize: 11, fontWeight: '600' },
+  wdNum: { fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  wdMark: { fontSize: 11, height: 14, lineHeight: 14 },
   pill: { flex: 1, borderRadius: radius.pill, paddingHorizontal: space[3], paddingVertical: space[2] + 2, alignItems: 'center' },
   pillTxt: { fontSize: font.sm, fontWeight: '600' },
   hero: { borderRadius: radius.lg, padding: space[4] },

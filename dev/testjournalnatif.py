@@ -70,6 +70,13 @@ async def main():
       check("copier : hier n'a pas bougé", await J(f"day('{Y}').entries.length") == 3)
       check("copier : rien de coché = rien", await J(f"__nat.copyGo('{Y}', '{T}', [])") == {"n": 0, "fridge": 0} and await J(f"day('{T}').entries.length") == 2)
 
+      # 2 bis. bande des jours (19/12) : mêmes jours et mêmes repères (✓ • ○) que la bande du web (weekStripHTML)
+      wk = (await J(f"__nat.day('{T}')")).get("wk")
+      web = await J(f"(() => {{ const el = document.createElement('div'); el.innerHTML = weekStripHTML('{T}'); return [...el.querySelectorAll('.wd')].map(b => [b.dataset.v, b.querySelector('i').textContent]); }})()")
+      def mk(d): return "" if not d["n"] else ("○" if d["k"] > T else ("✓" if wk["tk"] and abs(d["kcal"] - wk["tk"]) <= wk["tk"] * 0.1 else "•"))
+      check("bande des jours : les 7 jours du lundi au dimanche, comme le web", isinstance(wk, dict) and [d["k"] for d in wk["days"]] == [w[0] for w in web] and len(web) == 7, (wk, web))
+      check("bande des jours : mêmes repères que le web (jours notés, jours vides)", isinstance(wk, dict) and [mk(d) for d in wk["days"]] == [w[1] for w in web] and any(w[1] for w in web), (wk and [mk(d) for d in wk["days"]], web))
+
       # 3. favoris
       check("favoris : enregistrer la journée", await J(f"__nat.favSave('{T}', '  Midi  ', null)") is True)
       fv = await J("__nat.favs()")

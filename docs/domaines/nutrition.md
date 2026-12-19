@@ -257,6 +257,7 @@ Dernier lot de l'étape 1 Nutrition. Branche `claude/nutrition-l5` (contient L0,
 - Fichiers iPhone : `src/data/journal.ts` (+ `journal.test.ts`, 7 tests), `src/screens/nutrition/day-type.tsx`, `copy-day.tsx`, `favorites.tsx`, `quick-add.tsx`, routes `src/app/type-jour.tsx`, `copier-jour.tsx` (feuilles à la hauteur du contenu, sans clavier), `add.tsx` (deux boutons + modes), `index.tsx` (pastille, « Plus », « Même chose qu'hier »), `nutrition.ts` (type `DayData`), `_layout.tsx` (2 lignes).
 - Tests : `dev/testjournalnatif.py` (nouveau, 30 contrôles) lance les fonctions du pont dans l'app web et compare au web ; `dev/testfrigonoms.py` (nouveau, 16).
 - Comparaison aux concurrents (version courte) : `.private/analyses/concurrents/comparaisons/journal-copier-favoris-ajout-rapide.md`.
+- **Bande des jours sur l'iPhone (19/12, « pareil que le web »)** : semaine du lundi au dimanche au-dessus de la pastille du type de jour, toucher un jour l'ouvre, ‹ › = semaine d'avant / d'après (jusqu'à la fin de la semaine prochaine), aujourd'hui entouré, repères ✓ • ○ du web ; elle remplace les flèches jour par jour de la pastille. Pont `day` → `wk` ; règles et dates dans `mobile/src/data/week-strip.ts` (+ `week-strip.test.ts`, 5 tests) ; `testjournalnatif.py` + 2 contrôles. Branche `claude/journal-bande-jours`, à valider V279-V280.
 
 **Écarts web / iPhone (le web n'a pas changé)**
 - Copier : l'iPhone montre la liste à cocher et permet un autre jour ; le web copie tout hier d'un toucher.
