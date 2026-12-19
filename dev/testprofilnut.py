@@ -152,7 +152,7 @@ async def main():
       await pg.fill("#pnAvoidTxt", "olives"); await pg.locator("#pnAvoidTxt").blur(); await pg.wait_for_timeout(250)
       check("« Autre » enregistré en quittant le champ", await J("Store.get('profile').avoidTxt") == "olives")
       check("allergies et courses repliées au départ", await pg.locator(".pnbody").count() == 0)
-      check("écran simple : 4 cartes visibles (avec « Pays des aliments », lot L2) + 2 lignes repliées", await pg.locator("#app .card").count() == 6, await pg.locator("#app .card").count())
+      check("écran simple : 5 cartes visibles (avec « Pays des aliments », lot L2, et « Cuisson », 19/12) + 2 lignes repliées", await pg.locator("#app .card").count() == 7, await pg.locator("#app .card").count())
       await pg.screenshot(path=SH + "web-profil-nutrition.png", full_page=True)
       await pg.click("[data-act=pnFold][data-v=al]"); await pg.wait_for_timeout(150)
       await pg.click("[data-act=pnTog][data-k=allergies][data-v=lait]"); await pg.wait_for_timeout(150)

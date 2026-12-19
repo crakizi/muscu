@@ -60,7 +60,7 @@ async def main():
       await A("S.day = todayKey(); Store.set('d-' + todayKey(), { entries: [], acts: [] }); render(); resetAdd(''); S.add.sel = AL.byName.get('Poulet, filet sans peau grillé/poêlé'); S.add.g = 150; openSheet(addSheet); const gi = $('#gIn'); if (gi) gi.value = 150")
       await pg.wait_for_timeout(150)
       await A("ACT.selAdd()"); await pg.wait_for_timeout(100)
-      ent = await J("day(todayKey()).entries.map(e => e.name)")
+      ent = await J("day(todayKey()).entries.filter(e => e.src !== 'huile').map(e => e.name)") # huile de cuisson (19/12) : sa propre ligne, testée dans testhuile.py
       check("ajout d'une fiche : noté sous le nom de la fiche, 150 g retirés du frigo", ent == ["Poulet, filet sans peau grillé/poêlé"] and await qty("Blanc de poulet (cuit)") == 850, (ent, await qty("Blanc de poulet (cuit)")))
       y = "addDays(todayKey(), -1)"
       await A(f"Store.set('d-' + {y}, {{ entries: [makeEntry(AL.byName.get('Riz blanc, cuit, sans sel ajouté'), 200, 'Déjeuner'), makeEntry(AL.byName.get('Poulet, filet sans peau grillé/poêlé'), 100, 'Déjeuner')], acts: [] }}); render()")
@@ -71,7 +71,7 @@ async def main():
       await A("Store.set('recipes', { items: [] })")
       n = await J("entriesConsume([{ name: 'Riz blanc, cuit, sans sel ajouté', g: 50, src: '' }, { name: 'Poulet, filet sans peau grillé/poêlé', g: 50, src: 'batch' }])")
       check("lignes copiées (entriesConsume) : portion de batch jamais retirée deux fois", n == 1 and await qty("Riz blanc (cuit)") == 600 and await qty("Blanc de poulet (cuit)") == 750, (n, await qty("Riz blanc (cuit)")))
-      check("journal : les noms notés ne changent pas", await J("day(todayKey()).entries.map(e => e.name).sort()") == sorted(["Poulet, filet sans peau grillé/poêlé", "Riz blanc, cuit, sans sel ajouté", "Poulet, filet sans peau grillé/poêlé", "Riz blanc, cuit, sans sel ajouté"]))
+      check("journal : les noms notés ne changent pas", await J("day(todayKey()).entries.filter(e => e.src !== 'huile').map(e => e.name).sort()") == sorted(["Poulet, filet sans peau grillé/poêlé", "Riz blanc, cuit, sans sel ajouté", "Poulet, filet sans peau grillé/poêlé", "Riz blanc, cuit, sans sel ajouté"]))
 
       # 4. base pas encore chargée (ou pays États-Unis) : comme avant, rien ne casse
       st = await J("(() => { const s = AL.state; AL.state = 'loading'; const r = alSameFood('Riz blanc, cuit, sans sel ajouté'); AL.state = s; return r; })()")
