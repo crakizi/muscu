@@ -307,3 +307,37 @@ Décision de Vuthy : Q50 C · Q51 B · Q52 A, avec sa remarque sur la maquette �
 
 **Prochaines étapes**
 - Vuthy : essayer (fiche d'ajout d'un poulet grillé, curseur, journal, Profil nutrition › Cuisson) et valider V231 à V240.
+
+## 19. Lisser un écart (19/12/2026, nuit)
+
+Décision de Vuthy : Q53 B (le lendemain matin), Q54 **+300 kcal**, Q55 (3 jours, 4 au-delà de 1 000 kcal, au plus −300 kcal par jour, jamais sous le plancher) — `.private/propositions/2026-12-19-nuit/DECISIONS-NUIT.md` § 2, maquette `2-ecart.png` (« Moment B » et « Pendant les 3 jours »). Comparaison : `.private/analyses/concurrents/comparaisons/lisser-un-ecart.md`. Branche `claude/nutrition-nuit-1219`. **Prêt, pas publié.**
+
+**Fait (19/12), pareil sur le web et l'iPhone**
+- **Le lendemain** (sur la page d'aujourd'hui seulement, jamais pendant la saisie), si hier a dépassé son objectif du jour d'au moins 300 kcal : carte en haut du journal « Hier : +850 kcal — Tu veux les répartir sur les 3 prochains jours ? −283 kcal par jour, tes protéines ne bougent pas. » [Répartir] [Non merci]. L'écart est mesuré sur l'objectif **de base** d'hier (sans lissage), avec le type du jour.
+- **Répartition** : 3 jours à partir d'aujourd'hui, 4 si l'écart dépasse 1 000 kcal ; baisse égale (850 → 3 × 283, arrondi) ; au plus −300 kcal par jour ; jamais sous le repère minimum de l'app (`kcalFloor` : 1 500 homme / 1 200 femme, V191) ; ce qui ne rentre pas est laissé de côté et la carte le dit (« Tu veux en répartir 900 sur les 3 prochains jours ? »). Déjà au repère minimum : pas de carte.
+- **Pendant** : l'objectif du jour baisse (anneau, macros, repas restants, Accueil, plan de repas de la Cuisine : tout ce qui lit `dayTargets`) ; sous l'anneau « Objectif 2 117 au lieu de 2 400 » ; sous la grande carte « Écart lissé · jour 1 sur 3 — Encore 566 kcal à répartir. Jamais plus de 300 kcal en moins par jour. » + « Arrêter » ; le dernier jour : « Dernier jour : demain, ton objectif habituel revient. »
+- Seuls **les glucides et les lipides** baissent, en proportion de leurs kcal ; **les protéines ne bougent jamais**.
+- Une fois accepté, **le plan ne bouge plus tout seul** : les baisses sont fixées au moment de « Répartir » (le repère minimum est revérifié chaque jour, il ne peut que réduire la baisse). « **Arrêter** » rend l'objectif normal dès aujourd'hui ; les jours passés gardent leur objectif.
+- **Une seule fois par écart** : « Répartir » ou « Non merci » est noté pour ce jour-là ; plus de carte pour lui, même si on modifie hier ensuite. Pas de nouvelle carte pendant un lissage en cours.
+- Pas de carte : en **prise de masse**, si hier est vide (rien noté) ou marqué « journée mal notée », pour la journée en cours (pas finie).
+- **Bilan du lundi** : compare toujours à l'objectif de base (`targets()`, jamais touché par le lissage), sinon il corrigerait deux fois.
+- Jamais de rouge, aucun mot qui juge. Carte du matin aux couleurs chaudes et douces (comme la ligne d'huile), carte du plan aux couleurs du domaine.
+- Données : `profile.ecart = { plan: { from, start, cuts: [kcal…], ex, stop? }, seen: { jour: "ok" | "no" } }` (30 dernières réponses gardées), rangé avec les réglages nutrition (profil : hors ligne, synchronisé). Écrit seulement quand on touche « Répartir », « Non merci » ou « Arrêter ». Rien d'autre ne change dans les données existantes.
+- Fichiers web : `dev/src/ecart.js` (nouveau, ajouté à `build.py` après `huile.js`) ; `nutri2.js` : `dayTargets` = `dayTargetsBase` + lissage (`ecApply`), carte du matin, ligne sous l'anneau, carte du plan (3 points d'accroche) ; fin de `style.css`.
+- Fichiers iPhone : `src/data/ecart.ts` (types, `ecAnswer`, `ecStop`), `src/screens/nutrition/ecart.tsx` (cartes « Hier » et « Écart lissé »), `index.tsx` (cartes au-dessus et au-dessous de la grande carte, ligne dans la grande carte), `nutrition.ts` (type `ec`), pont `bridge.ts` (`day` donne `ec` : textes de la carte, du plan et de la ligne, faits par le web ; nouveaux `ecAnswer`, `ecStop`). Le calcul est fait une seule fois, dans le moteur web : mêmes chiffres et mêmes mots des deux côtés. Avec l'app web publiée plus ancienne : rien ne s'affiche.
+- Tests : `dev/testecart.py` (nouveau, port 8783, 85 contrôles avec les résultats écrits à la main : seuil 299 / 300, 850 → 3 × 283, 1 000 → 3 × 300, 1 200 → 4 × 300, 1 500 → 4 × 300, plancher homme et femme, protéines intactes, prise de masse, journée vide, « Non merci », « Arrêter », jours 2 et 3, bilan du lundi sur la base, pont de l'iPhone, écran du web, 9 dates fixées du lundi au dimanche et la nuit).
+
+**Choix « à valider »** : V241 à V246 (rapport de la nuit du 19/12, à reporter dans `docs/questions-ouvertes.md` par la Coordination).
+- V241 : glucides et lipides baissent en proportion de leurs kcal (ex. −283 : glucides 278 → 233 g, lipides 72 → 60 g).
+- V242 : pas de carte en prise de masse ; carte en maintien, recomposition et sèche.
+- V243 : pas de nouvelle carte pendant un lissage en cours (un nouvel écart pendant le plan n'est pas proposé).
+- V244 : le plancher est le repère minimum déjà dans l'app (1 500 homme / 1 200 femme, non précisé = 1 500) ; s'il réduit la baisse, la carte dit combien on répartit.
+- V245 : « Arrêter » sans fenêtre de confirmation (un toucher, l'objectif revient tout de suite).
+- V246 : la carte est montrée toute la journée du lendemain dès minuit (pas seulement le matin) tant qu'on n'a pas répondu ; le jour d'après elle n'apparaît plus.
+
+**Bugs et limites connus**
+- La dépense de digestion de l'Accueil (10 % de ce qu'on doit manger ce jour-là) suit l'objectif lissé : elle baisse d'environ 28 kcal un jour à −283.
+- Pas vérifié sur un vrai iPhone.
+
+**Prochaines étapes**
+- Vuthy : essayer (noter un gros repas hier, ouvrir le journal le lendemain, « Répartir », puis « Arrêter ») et valider V241 à V246.
