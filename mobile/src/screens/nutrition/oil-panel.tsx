@@ -26,7 +26,7 @@ export function OilPanel({ I, set, g, t, onChange, onOk, onDelete }: { I: OilInf
         </Host>
       ) : (
         <View style={[s.seg, { backgroundColor: t.sunken }]}>
-          {types.map(k => <Pressable key={k} onPress={() => ch(oilType(set, k))} style={[s.segB, set.t === k && { backgroundColor: t.card }]}><Text style={[s.segT, { color: t.text }]}>{I.types[k].l}</Text></Pressable>)}
+          {types.map(k => <Pressable key={k} onPress={() => ch(oilType(set, k))} style={[s.segB, set.t === k && { backgroundColor: t.card }]} accessibilityRole="button" accessibilityState={{ selected: set.t === k }}><Text style={[s.segT, { color: t.text }]}>{I.types[k].l}</Text></Pressable>)}
         </View>
       ))}
       {fr ? <Text style={[s.note, { color: t.text }]}>L’app compte ce que l’aliment absorbe à la friture.</Text> : (
@@ -54,7 +54,7 @@ export function OilPanel({ I, set, g, t, onChange, onOk, onDelete }: { I: OilInf
         {open.c && (
           <View style={s.chips}>
             {I.cuissons.map(([k, l]) => (
-              <Pressable key={k} onPress={() => ch(oilCook(set, k as OilSet['c']))} style={[s.chip, { backgroundColor: set.c === k ? t.action : t.sunken }]}>
+              <Pressable key={k} onPress={() => ch(oilCook(set, k as OilSet['c']))} style={[s.chip, { backgroundColor: set.c === k ? t.action : t.sunken }]} accessibilityRole="button" accessibilityState={{ selected: set.c === k }}>
                 <Text style={[s.chipT, { color: set.c === k ? t.onAction : t.text }]}>{l}</Text>
               </Pressable>
             ))}
@@ -69,9 +69,9 @@ export function OilPanel({ I, set, g, t, onChange, onOk, onDelete }: { I: OilInf
             {(open.q || !!set.q) && (
               <View style={{ gap: space[2], paddingBottom: space[3] }}>
                 <View style={[s.stepper, { backgroundColor: t.sunken }]}>
-                  <Pressable onPress={() => ch(oilStep(I, set, -1))} style={s.stepB} accessibilityLabel="Moins"><Text style={[s.stepS, { color: t.text }]}>−</Text></Pressable>
+                  <Pressable onPress={() => ch(oilStep(I, set, -1))} style={s.stepB} accessibilityRole="button" accessibilityLabel="Moins"><Text style={[s.stepS, { color: t.text }]}>−</Text></Pressable>
                   <Text style={[s.stepV, { color: set.q ? t.text : t.muted }]}>{oilQText(I, set)}</Text>
-                  <Pressable onPress={() => ch(oilStep(I, set, 1))} style={s.stepB} accessibilityLabel="Plus"><Text style={[s.stepS, { color: t.text }]}>+</Text></Pressable>
+                  <Pressable onPress={() => ch(oilStep(I, set, 1))} style={s.stepB} accessibilityRole="button" accessibilityLabel="Plus"><Text style={[s.stepS, { color: t.text }]}>+</Text></Pressable>
                 </View>
                 <View style={[s.seg, { backgroundColor: t.sunken }]}>
                   {I.units.map(([k, l]) => {

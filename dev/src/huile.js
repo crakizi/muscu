@@ -35,6 +35,21 @@ function oilGrasNom(name) {
   if (/matiere grasse/.test(n.replace(/sans matiere grasse/g, ""))) return true;
   return OIL_POELE.test(n.replace(/(grillee?s?|sautee?s?)\/poelee?s?/g, "").replace(/sans matiere grasse/g, ""));
 }
+// plat préparé, conserve, produit tout prêt : le gras (s'il y en a) est déjà dans ses valeurs → pas de ligne (relecture du 19/12, V272)
+var OIL_PREP = /\b(appertisee?s?|conserves?|preemballee?s?|en sauce|sauces?|dauphines?|duchesses?|noisettes?|wedges|potatoes|croquettes?|nuggets?|cordon bleu|farcie?s?|brouillee?s?|omelettes?|purees?|compotes?|coulis|concentre|plats? (cuisines?|prepares?))\b/;
+// lipides pour 100 g au-dessus desquels le gras est déjà là (V271, à valider) : végétaux cuits nature ≤ 3 g dans la table
+// (pois chiche 3 g), plats tout prêts au-dessus (wedges 5,8, noisette 6,6, pâte à pizza 7,1) ; viandes et poissons gras
+// nature jusqu'à ~19 g (saumon 13,5, steak haché 20 % 19,2), au-dessus surtout peau, travers, bacon (21 à 43 g)
+var OIL_F_VEG = 5, OIL_F_ANI = 20;
+var OIL_VEG = { legume: 1, legumineuse: 1, feculent: 1, pdt: 1, fruit: 1 };
+function oilPrep(f) {
+  if (OIL_PREP.test(oilN(f.name))) return true;
+  const b = oilBaseOf(f), fam = b ? b.fam : null;
+  // fruits cuits (compote, pomme rôtie, rhubarbe, fruits mijotés) : pas de ligne (V273) ; le plantain reste un féculent
+  if (fam === "fruit" && !/plantain/.test(oilN(f.name))) return true;
+  const veg = fam ? !!OIL_VEG[fam] : ["legume", "feculent"].includes(oilFam(f)), lip = +(f.per100 && f.per100.f);
+  return lip > (veg ? OIL_F_VEG : OIL_F_ANI);
+}
 // la fiche de la base derrière un aliment (récent, ancien nom de l'app)
 function oilBaseOf(f) {
   if (!f) return null;
@@ -58,7 +73,8 @@ function oilFam(f) {
 function oilBoiled(f) {
   const n = oilN(f && f.name), b = oilBaseOf(f);
   if (/bouilli|cuite? a l'eau|cuits? a l'eau|cuites? a l'eau|vapeur|poche|\bdurs?\b|haricot/.test(n)) return true;
-  if (b && (b.fam === "feculent" || b.fam === "legumineuse")) return true;
+  if (b && (b.fam === "feculent" || b.fam === "legumineuse" || b.fam === "pdt")) return true; // pommes de terre, patate douce, manioc, taro… (relecture du 19/12)
+  if (/plantain|pommes? de terre|patates?|manioc|taro\b|igname/.test(n)) return true;
   return !b && /\briz\b|pates|semoule|quinoa|boulgour|lentille|pois chiche/.test(n);
 }
 var oilKey = f => oilFam(f) + (oilBoiled(f) ? "-eau" : "");
@@ -72,7 +88,7 @@ function oilShow(f) {
   const src = f.src === "récent" ? f.osrc || "" : f.src || "";
   if (OIL_NO_SRC.test(src)) return false;
   if (typeof alInfo !== "function" || alInfo(f).etat !== "cuit") return false;
-  return !oilGrasNom(f.name);
+  return !oilGrasNom(f.name) && !oilPrep(f);
 }
 function oilDefault(f) {
   const h = (oilCfg().hab || {})[oilKey(f)];
@@ -190,10 +206,10 @@ function oilPanelHTML() {
     ${fr ? "" : `<div class="segtabs" role="radiogroup" aria-label="Matière grasse">${Object.entries(OIL_T).map(([k, T]) => `<button class="${set.t === k ? "on" : ""}" role="radio" aria-checked="${set.t === k}" data-act="oilT" data-v="${k}">${T.l}</button>`).join("")}</div>`}
     ${fr ? `<p class="sm" style="margin:12px 0">L'app compte ce que l'aliment absorbe à la friture.</p>`
       : `<div class="oilslide${set.q ? " off" : ""}"><input type="range" min="0" max="4" step="1" value="${lv < 0 ? 2 : lv}" data-input="oilL" aria-label="Quantité de matière grasse" aria-valuetext="${esc(set.q ? oilWord(set) : OIL_WORDS[lv])}">
-      <div class="oilwords">${OIL_WORDS.map((w, i) => `<button class="${lv === i ? "on" : ""}" data-act="oilL" data-v="${i}">${w}</button>`).join("")}</div></div>`}
+      <div class="oilwords" role="radiogroup" aria-label="Quantité de matière grasse">${OIL_WORDS.map((w, i) => `<button class="${lv === i ? "on" : ""}" role="radio" aria-checked="${lv === i}" data-act="oilL" data-v="${i}">${w}</button>`).join("")}</div></div>`}
     <div class="card oilopts">
       <button class="oilopt" data-act="oilMore" data-v="c" aria-expanded="${!!open.c}"><span class="grow">Cuisson</span><b>${esc((OIL_C.find(x => x[0] === set.c) || OIL_C[0])[1])} ▾</b></button>
-      ${open.c ? `<div class="chips" style="margin:4px 0 8px">${OIL_C.map(([k, l]) => `<button class="chip ${set.c === k ? "on" : ""}" data-act="oilC" data-v="${k}">${l}</button>`).join("")}</div>` : ""}
+      ${open.c ? `<div class="chips" style="margin:4px 0 8px">${OIL_C.map(([k, l]) => `<button class="chip ${set.c === k ? "on" : ""}" aria-pressed="${set.c === k}" data-act="oilC" data-v="${k}">${l}</button>`).join("")}</div>` : ""}
       ${fr ? "" : `<button class="oilopt" data-act="oilMore" data-v="q" aria-expanded="${!!(open.q || set.q)}"><span class="grow">Autre quantité</span><b>${set.q ? esc(oilWord(Object.assign({}, set, { c: "poele" }))) : "›"}</b></button>
       ${open.q || set.q ? `<div class="row oilq" style="gap:6px;margin:4px 0 6px"><button class="sec small" data-act="oilQ" data-v="-1" aria-label="Moins">−</button><b class="grow c${set.q ? "" : " mut"}" id="oilQv">${oilNum(+oilQFrom(set).n || 0)} ${esc((OIL_U.find(u => u[0] === oilQFrom(set).u) || OIL_U[2])[1])}</b><button class="sec small" data-act="oilQ" data-v="1" aria-label="Plus">+</button></div>
         <div class="segtabs" style="margin:0" role="radiogroup" aria-label="Unité">${OIL_U.map(([k, l]) => `<button class="${oilQFrom(set).u === k ? "on" : ""}" role="radio" aria-checked="${oilQFrom(set).u === k}" data-act="oilU" data-v="${k}">${l}</button>`).join("")}</div>` : ""}`}
@@ -205,7 +221,7 @@ function oilEditSheet() { return oilPanelHTML(); }
 document.addEventListener("input", ev => {
   const el = ev.target; if (!el || !el.dataset || el.dataset.input !== "oilL") return;
   const set = oilCur(); if (!set) return; set.l = +el.value; set.q = null;
-  const { f, g } = oilCtx(); $$(".oilwords button").forEach((b, i) => b.classList.toggle("on", i === set.l));
+  const { f, g } = oilCtx(); $$(".oilwords button").forEach((b, i) => { b.classList.toggle("on", i === set.l); b.setAttribute("aria-checked", String(i === set.l)); });
   el.setAttribute("aria-valuetext", OIL_WORDS[set.l]); const ok = $("#oilOk"); if (ok) ok.textContent = `OK · +${oilCalc(f, g, set).kcal} kcal`;
   const sl = $(".oilslide"); if (sl) sl.classList.remove("off");
 });

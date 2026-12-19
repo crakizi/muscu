@@ -579,7 +579,7 @@ export const INJECT = `(function(){
       // enregistrer en favori : toute la journée (meal null) ou un repas ; mêmes champs que favSave du web
       favSave: function(k, name, meal){ var es = (day(k).entries || []).filter(function(e){ return !e.suppOf && (meal == null || (e.meal || '') === meal); }); if (!es.length) return false;
         var doc = clone(Store.get('favs', { items: [] })) || {}; doc.items = doc.items || [];
-        doc.items.unshift({ id: uid(), name: String(name || '').trim() || 'Favori', entries: es.map(function(e){ return { name: e.name, brand: e.brand, g: e.g, per100: e.per100, micro100: e.micro100, unit: e.unit }; }) });
+        doc.items.unshift({ id: uid(), name: String(name || '').trim() || 'Favori', entries: es.map(function(e){ var o = { name: e.name, brand: e.brand, g: e.g, per100: e.per100, micro100: e.micro100, unit: e.unit }; if (e.src === 'huile' || e.gDec) o.gDec = 1; return o; }) });
         Store.set('favs', doc); return true;
       },
       // ajout rapide : kcal, ou seulement les macros (kcal = P×4 + G×4 + L×9), comme qaSave du web

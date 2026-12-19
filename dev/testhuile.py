@@ -30,7 +30,7 @@ def bridge_plain(name):  # function food(f){ … } (fonction simple du pont)
     elif BR[x] == "}":
       depth -= 1
       if depth == 0: return BR[i:x + 1]
-NAMES = ["day", "add", "del", "oilEdit", "oilSave", "oilStop", "oilKeep"]
+NAMES = ["day", "add", "del", "oilEdit", "oilSave", "oilStop", "oilKeep", "favAdd", "favSave"]
 NAT = bridge_plain("food").replace("function food(", "window.__food = function(") + ";window.__nat = {" + ",".join(f"{n}: {bridge_fn(n)}" for n in NAMES) + "};"
 
 POULET = "Poulet, filet sans peau grillé/poêlé"  # 141 kcal, 2 g lipides /100 g
@@ -73,11 +73,43 @@ async def main():
       check("ancien aliment « Blanc de poulet (cuit) » : ligne proposée", await J("oilShow({ name: 'Blanc de poulet (cuit)', per100: { kcal: 165, p: 31, c: 0, f: 3.6 }, src: 'base' })") is True)
       check("récent pris dans la base : ligne proposée", await J(f"oilShow(Object.assign({{}}, {fd(POULET)}, {{ src: 'récent', osrc: 'ciq' }}))") is True)
 
+      # 1 bis. relecture du 19/12 : pas de ligne sous un plat préparé, une conserve, ni quand le gras est déjà compté (V271, V272)
+      EXCL = [("conserve (concentré de tomate)", "Tomate, concentré, appertisé"), ("conserve en sauce", "Maquereau, filet grillé, appertisé, en sauce, égoutté"),
+              ("conserve au naturel", "Maquereau, filet (grillé ou non), au naturel, appertisé, égoutté"), ("conserve de légume sec", "Haricot rouge, appertisé, égoutté"),
+              ("préemballé", "Crevettes, décortiquées, cuites, réfrigérées, préemballées"), ("pâte préemballée", "Pâte brisée, préemballée, cuite (aliment moyen)"),
+              ("pâte à pizza préemballée", "Pâte à pizza, préemballée, cuite"), ("dauphine surgelée", "Pomme de terre dauphine, surgelée, cuite"),
+              ("duchesse surgelée", "Pomme de terre duchesse, surgelée, cuite"), ("noisette surgelée", "Pomme de terre noisette, surgelée, cuite"),
+              ("wedges surgelées", "Potatoes ou wedges ou quartiers de pommes de terre épicés, surgelées, cuites"),
+              ("viande très grasse (travers 26,6 g de lipides)", "Porc, travers braisé"), ("viande et peau très grasses (canard 28,4 g)", "Canard, viande et peau rôties/cuites au four"),
+              ("fruit cuit (rhubarbe)", "Rhubarbe, tige, cuite"), ("fruit cuit (pomme rôtie)", "Pomme, chair sans peau, rôtie/cuite au four")]
+      for lab, n in EXCL:
+        check(f"pas de ligne : {lab}", await J(f"!!{fd(n)} && oilShow({fd(n)}) === false"), n)
+      KEEP = [POULET, STEAK, SAUMON, "Boeuf, steak haché 20% MG cuit", "Agneau, côtelette grillée/poêlée", "Haricot vert, surgelé, cuit", "Brocoli, cuit à la vapeur",
+              "Poivron rouge, sauté/poêlé", "Pois chiche, bouilli/cuit à l'eau", "Banane plantain, cuite", "Pomme de terre, rôtie/cuite au four", "Oeuf, blanc (blanc d'oeuf), cuit"]
+      for n in KEEP:
+        check(f"ligne gardée (cuit nature) : {n}", await J(f"!!{fd(n)} && oilShow({fd(n)}) === true"), n)
+      # seuil de lipides (V271) : légumes, légumes secs, féculents, pommes de terre au-dessus de 5 g pour 100 g ; viandes, poissons, œufs au-dessus de 20 g
+      syn = lambda fam, f, nom="Aliment test, cuit": f"oilShow({{ name: {json.dumps(nom)}, fam: '{fam}', etat: 'cuit', per100: {{ kcal: 100, p: 5, c: 10, f: {f} }}, src: 'ciq' }})"
+      check("seuil légume : 4,9 g → ligne ; 5,1 g → pas de ligne", await J(f"[{syn('legume', 4.9)}, {syn('legume', 5.1)}]") == [True, False])
+      check("seuil pomme de terre : 5,1 g → pas de ligne", await J(syn('pdt', 5.1)) is False)
+      check("seuil viande : 19,5 g → ligne ; 20,5 g → pas de ligne", await J(f"[{syn('viande', 19.5)}, {syn('viande', 20.5)}]") == [True, False])
+      check("seuil poisson : 15,8 g (maquereau rôti) → ligne", await J(syn('poisson', 15.8)) is True)
+      for lab, nom in [("nuggets", "Nuggets de poulet (cuits)"), ("croquettes", "Croquettes de pomme de terre (cuites)"), ("plat en sauce", "Poulet en sauce (cuit)"),
+                       ("œufs brouillés", "Oeufs brouillés (cuits)"), ("purée", "Purée de pommes de terre (cuite)"), ("compote", "Compote de pommes (cuite)"), ("conserve", "Thon en conserve (cuit)")]:
+        check(f"pas de ligne (ancien aliment) : {lab}", await J(f"oilShow({{ name: {json.dumps(nom)}, per100: {{ kcal: 120, p: 10, c: 5, f: 2 }}, src: 'base' }})") is False, nom)
+      # sur toute la base Ciqual de l'app : 444 aliments CUIT, 422 avec la ligne avant la relecture ; 368 après (54 retirés, comptés à la main sur la liste : 41 conserves ou préemballés, 4 pommes de terre toutes prêtes, 3 fruits cuits, 6 au-dessus de 20 g de lipides : agneau collier, travers et échine de porc, canard et oie avec la peau, jaune d’œuf)
+      cnt = await J("[AL.foods.filter(f => alInfo(f).etat === 'cuit').length, AL.foods.filter(f => alInfo(f).etat === 'cuit' && oilShow(f)).length]")
+      check("base Ciqual : 444 aliments cuits, 368 avec la ligne (422 avant)", cnt == [444, 368], cnt)
+
       # 2. départ (Q50 C) : Moyen, Rien pour ce qui est cuit à l'eau
       check("départ poulet = Moyen (huile, poêle)", await J(f"oilDefault({fd(POULET)})") == {"t": "huile", "l": 2, "c": "poele", "q": None})
       for n in [RIZ, "Lentille verte, bouillie/cuite à l'eau", "Brocoli, cuit à la vapeur"]:
         check(f"départ « Rien » : {n}", await J(f"oilDefault({fd(n)}).l") == 0)
       check("départ saumon grillé/poêlé = Moyen", await J(f"oilDefault({fd(SAUMON)}).l") == 2)
+      # relecture du 19/12 : pommes de terre, patate douce, manioc, taro, plantain cuits partent de « Rien » comme le riz
+      for n in ["Pomme de terre, rôtie/cuite au four", "Pomme de terre, cuite (aliment moyen)", "Patate douce, cuite", "Manioc, racine cuite", "Taro, tubercule, cuit", "Banane plantain, cuite"]:
+        check(f"départ « Rien » : {n}", await J(f"oilDefault({fd(n)}).l") == 0, await J(f"oilDefault({fd(n)})"))
+      check("départ « Rien » : ancien aliment « Pommes de terre (cuites) »", await J("oilDefault({ name: 'Pommes de terre (cuites)', per100: { kcal: 80, p: 2, c: 17, f: 0.1 }, src: 'base' }).l") == 0)
 
       # 3. kcal de chaque cran (huile 0/40/120/240/360, beurre 100 la c. à soupe, spray 5)
       kc = await J(f"[0,1,2,3,4].map(l => oilCalc({fd(POULET)}, 150, {{ t: 'huile', l, c: 'poele' }}).kcal)")
@@ -110,10 +142,13 @@ async def main():
       check("toucher la ligne : panneau « Huile pour la cuisson »", await J("!!$('.oilslide') && $('.sheet h2').textContent.includes('Huile pour la cuisson')"))
       words = await J("$$('.oilwords button').map(b => b.textContent)")
       check("curseur : 5 crans, un mot chacun", words == ["Rien", "Un peu", "Moyen", "Beaucoup", "Très gras"], words)
+      ar = await J("[$('.oilwords').getAttribute('role'), $$('.oilwords button').map(b => [b.getAttribute('role'), b.getAttribute('aria-checked')])]")
+      check("accessibilité : mots du curseur = boutons radio, « Moyen » coché", ar == ["radiogroup", [["radio", "false"], ["radio", "false"], ["radio", "true"], ["radio", "false"], ["radio", "false"]]], ar)
       check("panneau : aucun rouge", await J("!$('.sheet .danger') && !/red/.test($('.sheet').innerHTML)"))
       if SH: await pg.screenshot(path=f"{SH}/web-curseur.png")
       await pg.click(".oilwords button:nth-child(4)")
       check("Beaucoup → « OK · +240 kcal »", await J("$('#oilOk').textContent") == "OK · +240 kcal")
+      check("accessibilité : « Beaucoup » coché après le toucher", await J("$$('.oilwords button').map(b => b.getAttribute('aria-checked'))") == ["false", "false", "false", "true", "false"])
       await pg.click("[data-act=oilMore][data-v=q]")
       check("autre quantité : part du cran (Beaucoup → « 2 c. à soupe »)", (await J("$('#oilQv').textContent")) == "2 c. à soupe")
       await pg.click("[data-act=oilQ][data-v='1']")
@@ -226,6 +261,26 @@ async def main():
       first = await J(f"day('{T}').entries.find(e => e.src !== 'huile').id")
       await A(f"openSheet(editEntrySheet('{first}')); ACT.delEntry({{ dataset: {{ v: '{first}' }} }})")
       check("en effacer un : l'autre garde son huile", await J(f"(() => {{ const es = day('{T}').entries; return [es.length, oilPairs(es).linked.size]; }})()") == [2, 1])
+
+      # 11 bis. relecture du 19/12 : un favori avec huile garde l'énergie exacte de l'huile (120 kcal, pas 117) ; les autres aliments ne changent pas
+      await A(f"Store.set('favs', {{ items: [] }}); S.day = todayKey(); updDay(d => {{ d.entries = []; const e = makeEntry({fd(POULET)}, 150, ''); d.entries.push(e); oilAttach(d, e, {fd(POULET)}, 150, {{ t: 'huile', l: 2, c: 'poele', q: null }}); }})")
+      await A("openSheet(() => '<input id=favName value=Test>'); ACT.favSave({ dataset: { v: '__all' } })")
+      fid = await J("Store.get('favs').items[0].id")
+      await A(f"updDay(d => d.entries = []); S.add = S.add || {{}}; S.add.meal = ''; ACT.addFav({{ dataset: {{ v: '{fid}' }} }})")
+      fv = await J(f"day('{T}').entries.map(e => [e.name, e.g, Math.round(e.n.kcal * 10) / 10])")
+      # 120 kcal / 8,99 = 13,35 g → 13,3 g gardés × 8,99 = 119,6 kcal (affiché 120) ; avant : 13 g × 8,99 = 116,9 (affiché 117)
+      check("favori web : huile 13,3 g = 119,6 kcal, affiché 120 (avant : 13 g = 117), poulet 150 g = 211,5 kcal", sorted(fv) == sorted([["Huile d'olive", 13.3, 119.6], [POULET, 150, 211.5]]), fv)
+      await A(f"updDay(d => d.entries = [])")
+      await J(f"__nat.favAdd('{T}', '{fid}', '')")
+      fv = await J(f"day('{T}').entries.filter(e => e.name === \"Huile d'olive\").map(e => Math.round(e.n.kcal))")
+      check("favori iPhone (pont) : huile 120 kcal", fv == [120], fv)
+      await A(f"updDay(d => {{ d.entries = []; const e = makeEntry({fd(POULET)}, 150, ''); d.entries.push(e); oilAttach(d, e, {fd(POULET)}, 150, {{ t: 'beurre', l: 2, c: 'poele', q: null }}); }}); Store.set('favs', {{ items: [] }})")
+      await J(f"__nat.favSave('{T}', 'Test', null)")
+      fid2 = await J("Store.get('favs').items[0].id"); await A("updDay(d => d.entries = [])"); await J(f"__nat.favAdd('{T}', '{fid2}', '')")
+      fv = await J(f"day('{T}').entries.filter(e => e.name === 'Beurre').map(e => [e.g, Math.round(e.n.kcal)])")
+      check("favori enregistré sur l'iPhone : beurre 13,3 g = 100 kcal", fv == [[13.3, 100]], fv)
+      check("autres aliments : grammes toujours entiers (makeEntry 150,4 g → 150)", await J(f"makeEntry({fd(POULET)}, 150.4, '').g") == 150)
+      await A(f"updDay(d => d.entries = []); Store.set('favs', {{ items: [] }})")
 
       # 12. rien ne casse : un jour d'avant sans huile s'affiche pareil, pas d'erreur
       old = {"entries": [{"id": "a1", "meal": "", "name": "Riz blanc (cuit)", "brand": "", "g": 200, "per100": {"kcal": 130, "p": 2.7, "c": 28, "f": 0.3}, "n": {"kcal": 260, "p": 5.4, "c": 56, "f": 0.6}, "src": "base", "t": 1}], "acts": []}
