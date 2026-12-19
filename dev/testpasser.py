@@ -27,7 +27,7 @@ async def web_part():
       async def txt(sel="#app"): return await pg.inner_text(sel) if await pg.locator(sel).count() else ""
       async def click(sel, wait=250): await pg.click(sel); await pg.wait_for_timeout(wait)
       async def shot(n): await pg.evaluate("document.querySelectorAll('.toast').forEach(x => x.remove())"); await pg.screenshot(path=SH + n)  # sans message d'une étape d'avant
-      await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+      await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400); await pg.add_init_script("window.addEventListener('load', () => { try { if (!sndCfg().voiceAsked) setSndKeys({ voiceAsked: true }); } catch (e) {} })"); await pg.reload(); await pg.wait_for_timeout(300)  # la question de la voix (une seule fois, fin de séance) est hors sujet ici
       await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(600)
       has = await J("['progSkipNext', 'progUnskip', 'progSkipInfo'].map(f => typeof window[f])")
       check("les 3 fonctions du contrat existent (noms exacts)", has == ["function"] * 3, has)
