@@ -1,7 +1,7 @@
 # Calculateur de disques (décidé avec Vuthy le 29/11) : barre droite 20 kg, EZ, Smith ; charge notée = barre comprise ;
 # barre dessinée sous le champ kg ; poids des barres réglés dans Profil → Séance (Smith sans valeur par défaut).
 # Lancer depuis dev/ après build.py --local : python3 testdisques.py   (captures dans shots/disques/)
-import asyncio, json, subprocess, os, time
+import asyncio, json, subprocess, os, sys, time
 from playwright.async_api import async_playwright
 D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8803")); SH = f"{D}/shots/disques/"; os.makedirs(SH, exist_ok=True)
 CHROME = os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None)
@@ -117,3 +117,4 @@ async def main():
     srv.terminate()
   print(f"\nOK {RES['ok']}/{RES['ok'] + len(RES['bad'])}  ÉCHECS : {RES['bad']}")
 asyncio.run(main())
+sys.exit(1 if RES["bad"] else 0)  # code non nul en cas d'échec (pour les lancements en chaîne)
