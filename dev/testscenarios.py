@@ -90,16 +90,20 @@ async def main():
       e = await ev("day(todayKey()).entries.find(e=>e.name==='Bocadillo')"); check("ajout rapide 4/4/9 = 540 kcal", e and round(e["n"]["kcal"]) == 540)
       # copier hier
       await pg.evaluate("S.day = addDays(todayKey(), -1); render()"); await pg.wait_for_timeout(100)
+      y0 = await J("day(addDays(todayKey(),-1)).entries")  # la veille avant la ligne de bœuf ajoutée pour le test
+      await pg.evaluate("updDay(d => d.entries.push(Object.assign(makeEntry({name: DEMO.foods.boeuf[0], per100: DEMO.foods.boeuf[1]}, 150, 'Déjeuner'), {id: 'tCopyBeef'}))); render()")
       ny = await pg.evaluate("day(addDays(todayKey(),-1)).entries.length"); n0 = await pg.evaluate("day(todayKey()).entries.length")
       await pg.evaluate("S.day = todayKey(); render()"); await pg.wait_for_timeout(100)
       fz0 = await pg.evaluate("JSON.stringify(Store.get('fridge'))"); bf0 = await pg.evaluate("pantryList().find(i=>i.name==='bœuf haché 5%').qty")
       await pg.click(".nmore summary"); await pg.click("button[data-act=copyYesterday] >> nth=0"); await pg.wait_for_timeout(250)
       n1 = await pg.evaluate("day(todayKey()).entries.length"); check("« Copier hier » ajoute tout hier", ny > 0 and n1 == n0 + ny, f"{n0}+{ny}→{n1}")
       bf1 = await pg.evaluate("pantryList().find(i=>i.name==='bœuf haché 5%').qty"); gy = await pg.evaluate("day(addDays(todayKey(),-1)).entries.filter(e=>e.name.startsWith('Bœuf')).reduce((t,e)=>t+e.g,0)")
-      check("« Copier hier » retire du frigo (bœuf d'hier)", gy > 0 and bf1 == bf0 - gy, f"{bf0}-{gy}→{bf1}")
+      check("« Copier hier » retire du frigo (bœuf d'hier)", gy >= 150 and bf1 == bf0 - gy, f"{bf0}-{gy}→{bf1}")
       await pg.evaluate(f"Store.set('fridge', {fz0})")  # frigo remis comme avant : la suite du scénario garde ses chiffres
       ids = await ev("day(todayKey()).entries.map(e=>e.id)"); check("copies avec des id neufs", len(set(ids)) == len(ids))
       await pg.evaluate("updDay(d=>d.entries=d.entries.slice(0," + str(n0) + ")); render()")
+      await pg.evaluate("S.day = addDays(todayKey(), -1); updDay(d => d.entries = d.entries.filter(e => e.id !== 'tCopyBeef')); S.day = todayKey(); render()")
+      ny1 = await pg.evaluate("day(addDays(todayKey(),-1)).entries.length"); check("veille remise comme avant", ny1 == ny - 1 and await J("day(addDays(todayKey(),-1)).entries") == y0, f"{ny}→{ny1}")
       # journée oubliée
       fk = DEMO["forgotten"][0]
       await pg.evaluate(f"S.day='{fk}'; render()"); await pg.wait_for_timeout(150)
