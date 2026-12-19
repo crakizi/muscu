@@ -36,7 +36,7 @@ async def main():
       base = f"http://localhost:{PORT}/index.local.html"
 
       # ---------- premier lancement, aucune donnée ----------
-      await pg.goto(base); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500)
+      await pg.goto(base); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500); await pg.add_init_script("window.addEventListener('load', () => { try { if (!sndCfg().voiceAsked) setSndKeys({ voiceAsked: true }); } catch (e) {} })"); await pg.reload(); await pg.wait_for_timeout(300)  # la question de la voix (une seule fois, fin de séance) est hors sujet ici
       t0 = await txt()
       check("vide : l'app s'ouvre sur l'Accueil « Aujourd'hui »", await J("S.tab") == "home" and "Aujourd" in t0, t0[:80])
       check("vide : ni NaN ni undefined", "NaN" not in t0 and "undefined" not in t0, t0[:300])
