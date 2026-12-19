@@ -27,6 +27,7 @@ import { nextLabel } from '@/data/rest-logic';
 import { dragReduces } from '@/data/shell';
 import { LIEU_EMO, lieuOf, LIEUX, StartLieu } from '@/data/start-lieu';
 import { addRow, afterLog, buildRows, canLog, goneAfterLog, type Kind, liveTotals, missing, type Pend, pendOf, removePending, type Row, setKindPending, stepFor, typePending } from '@/data/seance-rows';
+import { CreatCard } from '@/screens/nutrition/complements';
 import { colsOf, ExerciseBlock } from '@/screens/seance/exercise-block';
 import { NumPad, usePadH } from '@/screens/seance/numpad';
 import { WarmCard } from '@/screens/seance/warm-card';
@@ -113,6 +114,8 @@ function Choose({ t }: { t: Tokens }) {
           </View>
         </View>
       )}
+      {/* compléments (19/12, Pro essai) : « 💊 Créatine prise aujourd'hui ? » après une séance terminée aujourd'hui (complements.js) */}
+      {!!vm!.creat && <CreatCard c={vm!.creat} />}
       {/* suivi des douleurs (09/12, maquette 6 validée par Vuthy) : 14 jours après, une seule à la fois (la plus ancienne) ;
           « Je n'ai plus mal » la retire de Mes douleurs, « Encore un peu » et ✕ redemandent dans 14 jours */}
       {!!vm!.follow && (

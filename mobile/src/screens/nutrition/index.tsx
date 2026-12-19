@@ -12,6 +12,7 @@ import { nestOil } from '@/data/huile';
 import { favDefaultName, moreMenu, parseWeight, weightMsg, type WeightInfo } from '@/data/journal';
 import { addDays, dayLabel, type DayData, type Entry, r0, useDay, useReview } from '@/data/nutrition';
 import { WeekReview } from '@/screens/nutrition/bilan';
+import { SuLine } from '@/screens/nutrition/complements';
 import { EcartOffer, EcartPlan } from '@/screens/nutrition/ecart';
 import { usePillSpace } from '@/screens/seance/live-pill';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
@@ -54,6 +55,7 @@ export function Nutrition() {
           <Hero data={data} t={t} />
           {data.ec?.plan && <EcartPlan p={data.ec.plan} t={t} />}
           {review && <WeekReview d={review} t={t} />}
+          {data.su && <SuLine key={data.k} d={data.su} t={t} />}
           <Eaten data={data} t={t} />
         </ScrollView>
       )}

@@ -76,6 +76,7 @@ export type Replace = { i: number; id: string; name: string; img: string | null;
 export type SalleDec = { id: string; nom: string; lieu: string; lieuTxt: string; avant: unknown };
 export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean }; deload?: { until?: string; weeks?: number; why?: string[] } | null; // décharge en cours (until) ou conseillée (lot 7, 17/12)
   lieuHab?: string | null; today?: string; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
+  creat?: { id: string; title: string; ok: string; later: string } | null; // compléments (19/12) : carte créatine après la séance
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
     lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; day?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
@@ -302,6 +303,8 @@ export const INJECT = `(function(){
       // bloc 2, livraison C : séance fermée toute seule (5 h sans série), avec « Annuler »
       var ac = typeof autoClosedW === 'function' ? autoClosedW() : null;
       out.autoClosed = ac ? { id: ac._id, name: ac.name, min: Math.round(wDurMs(ac) / 60000), h: autoCloseH() } : null;
+      // compléments (19/12, Pro essai) : « 💊 Créatine prise aujourd'hui ? » après une séance terminée aujourd'hui (complements.js)
+      out.creat = typeof suCreatAsk === 'function' ? suCreatAsk() : null;
       // suivi des douleurs (09/12) : « Ton épaule, ça va mieux ? » 14 jours après (douleurs.js)
       var fu = typeof painFollowUp === 'function' ? painFollowUp() : null;
       out.follow = fu ? { zone: fu.zone, title: (fu.zone === 'autre' ? 'Ta douleur' : painCap(painZone(fu.zone).ton)) + ', ça va mieux ?', ago: painAgoTxt(fu) } : null;
@@ -488,6 +491,8 @@ export const INJECT = `(function(){
           prev: { n: (day(addDays(k, -1)).entries || []).length, kcal: dayTotals(addDays(k, -1)).kcal }, weight: d.weight || null, l5: typeof dayTypeAuto === 'function',
           // lisser un écart (19/12) : carte du lendemain, plan en cours, ligne sous l'anneau ; absent avec une app web plus ancienne
           ec: typeof ecState === 'function' ? ecState(k) : null,
+          // compléments (19/12, Pro essai) : ligne « Mes compléments » ; null si éteint, jour à venir, liste vide ou app web plus ancienne
+          su: typeof suDay === 'function' ? suDay(k) : null,
           // huile de cuisson (19/12) : « under » = l'aliment au-dessus duquel elle s'affiche, « oilTxt » = « Huile d'olive · Moyen »
           entries: (function(){ var P = typeof oilPairs === 'function' ? oilPairs(d.entries || []) : { kids: {} }, up = {};
             Object.keys(P.kids).forEach(function(pid){ P.kids[pid].forEach(function(o){ up[o.id] = pid; }); });
@@ -531,6 +536,13 @@ export const INJECT = `(function(){
       // lisser un écart (19/12) : « Répartir » ('ok') ou « Non merci » ('no'), « Arrêter » ; calculs et écriture du web (ecart.js)
       ecAnswer: function(a){ return typeof ecAnswer === 'function' ? ecAnswer(a === 'ok' ? 'ok' : 'no') : false; },
       ecStop: function(){ return typeof ecStop === 'function' ? ecStop() : false; },
+      // compléments (19/12, Pro essai) : cocher un complément (whey : ½, 1 ou 2 doses), « Tout pris ✓ », réglages (Profil nutrition),
+      // carte créatine de la page Séance ('ok' = Oui, sinon Plus tard) ; calculs et écriture du web (complements.js)
+      suTick: function(k, id, on, m){ return typeof suTick === 'function' ? suTick(k, id, !!on, +m || 1) : false; },
+      suAll: function(k){ return typeof suAll === 'function' ? suAll(k) : false; },
+      suState: function(){ return typeof suState === 'function' ? suState() : null; },
+      suSave: function(o){ return typeof suSave === 'function' ? suSave(o) : false; },
+      suCreat: function(a){ return typeof suCreatAnswer === 'function' ? suCreatAnswer(a === 'ok' ? 'ok' : 'later') : false; },
       grams: function(k, id, g){
         var d = clone(day(k)), e = (d.entries || []).find(function(x){ return x.id === id; }); if (!e) return false;
         e.g = Math.round(g); e.n = scaleNutr(e.per100 || {}, g);
@@ -547,10 +559,11 @@ export const INJECT = `(function(){
       },
       dtSet: function(k, v){ var d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || []; if (v && DAY_TYPES[v]) d.dayType = v; else delete d.dayType; saveDay(k, d); return true; },
       copyInfo: function(from, to){ var es = day(from).entries || [];
-        return { from: from, to: to, today: todayKey(), entries: es.map(function(e, i){ var n = e.n || {}; return { i: i, name: e.name, brand: e.brand || '', g: e.g, meal: e.meal || '', kcal: n.kcal || 0, quick: e.src === 'rapide' || e.src === 'estim' }; }) };
+        return { from: from, to: to, today: todayKey(), entries: es.map(function(e, i){ var n = e.n || {}; return { i: i, supp: !!e.suppOf, name: e.name, brand: e.brand || '', g: e.g, meal: e.meal || '', kcal: n.kcal || 0, quick: e.src === 'rapide' || e.src === 'estim' }; })
+          .filter(function(x){ return !x.supp; }) }; // compléments cochés (whey) : pas copiés
       },
       // copie (nouveaux id, heure de maintenant, comme « Copier hier » du web) puis retire du frigo ce qui y est (entriesConsume)
-      copyGo: function(from, to, idx){ var all = day(from).entries || [], es = all.filter(function(e, i){ return (idx || []).indexOf(i) >= 0; }); if (!es.length) return { n: 0, fridge: 0 };
+      copyGo: function(from, to, idx){ var all = day(from).entries || [], es = all.filter(function(e, i){ return (idx || []).indexOf(i) >= 0 && !e.suppOf; }); if (!es.length) return { n: 0, fridge: 0 };
         var d = clone(day(to)); d.entries = d.entries || []; d.acts = d.acts || [];
         es.forEach(function(e){ d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })); }); saveDay(to, d);
         var out = typeof entriesConsume === 'function' ? entriesConsume(es) : 0; return { n: es.length, fridge: out };
@@ -564,7 +577,7 @@ export const INJECT = `(function(){
       },
       favDel: function(id){ var doc = clone(Store.get('favs', { items: [] })) || {}; doc.items = (doc.items || []).filter(function(x){ return x.id !== id; }); Store.set('favs', doc); return true; },
       // enregistrer en favori : toute la journée (meal null) ou un repas ; mêmes champs que favSave du web
-      favSave: function(k, name, meal){ var es = (day(k).entries || []).filter(function(e){ return meal == null || (e.meal || '') === meal; }); if (!es.length) return false;
+      favSave: function(k, name, meal){ var es = (day(k).entries || []).filter(function(e){ return !e.suppOf && (meal == null || (e.meal || '') === meal); }); if (!es.length) return false;
         var doc = clone(Store.get('favs', { items: [] })) || {}; doc.items = doc.items || [];
         doc.items.unshift({ id: uid(), name: String(name || '').trim() || 'Favori', entries: es.map(function(e){ return { name: e.name, brand: e.brand, g: e.g, per100: e.per100, micro100: e.micro100, unit: e.unit }; }) });
         Store.set('favs', doc); return true;

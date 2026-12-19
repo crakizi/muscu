@@ -8,6 +8,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, Te
 import { type AlState, paysLine } from '@/data/aliments';
 import { call, useWebVersion } from '@/data/bridge';
 import { allergySummary, extraSummary, fmtAmount, inviteText, type Pair, parseAmount, type PnPatch, type PnState, storeChoices, toggle } from '@/data/profil-nut';
+import { SuProfileCard } from '@/screens/nutrition/complements';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
 
 // Profil › Profil nutrition (lot L3, décision de Vuthy du 18/12). Un but : dire ce que tu manges.
@@ -82,6 +83,7 @@ export function ProfilNutrition() {
               <Text style={[st.small, { color: t.muted, marginTop: space[2] }]}>Une ligne « Huile » déjà remplie avec ton habitude. Jamais sous un produit scanné, une recette ou un plat préparé.</Text>
             </View>
           )}
+          <SuProfileCard t={t} />
           <Fold title="Courses et cuisine" sub={extraSummary(s)} on={!!open.plus} t={t} onToggle={() => setOpen(o => ({ ...o, plus: !o.plus }))}>
             <Text style={[st.small, { color: t.muted }]}>Gardé pour les recettes et la liste de courses (bientôt).</Text>
             <Text style={[st.sub, { color: t.text }]}>Budget courses</Text>
