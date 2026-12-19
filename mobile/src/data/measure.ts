@@ -4,7 +4,7 @@
 //   wr Poids × reps · r Reps seules · lest Lesté (+kg) · assist Assisté (−kg) · time Durée · dist Distance
 // Série : { w, r } (w = charge, 0, lest ou aide) ; durée { w: 0, r: 0, sec } ; distance { w: 0, r: 0, km, sec }.
 export type Mt = 'wr' | 'r' | 'lest' | 'assist' | 'time' | 'dist';
-export type MSet = { w?: number; r?: number; sec?: number; km?: number; wu?: boolean };
+export type MSet = { w?: number; r?: number; sec?: number; km?: number; wu?: boolean; k?: string | null; rp?: number[] }; // k, rp : types de série (18/12)
 export type MSug = { kind: 'first' | 'up' | 'under' | 'keep'; w: number | null; sec: number | null; km: number | null; top: number; lo: number; hi: number };
 export type MPill = { up: boolean; goal: string; why: string };
 
@@ -14,6 +14,17 @@ const num = (v: number) => String(Math.round(v * 100) / 100).replace('.', ',');
 const kg = (v: number) => `${num(v)} kg`;
 const e1rm = (w: number, r: number) => w * (1 + r / 30); // Epley, comme le reste de l'app
 const reps = (r: number) => `${r} rep${r > 1 ? 's' : ''}`;
+// Types de série (décision Séance 8 du 18/12) : rest-pause et myo-reps s'écrivent « 6+3+2 » (rp = [6, 3, 2], r = 11 le total, compté
+// dans le volume). Pour les records, le 1RM estimé et la charge conseillée, une série « 6+3+2 » compte comme sa plus longue mini-série,
+// et les partielles / négatives ne comptent pas (choix prudents V311, V312). Copie web : mRecView (dev/src/measure.js).
+const NOREC = ['pt', 'ng'];
+const rpOf = (s: MSet | null | undefined) => (s && Array.isArray(s.rp) && s.rp.length > 1 ? s.rp.map(n) : null);
+export function recView<T extends MSet>(s: T | null | undefined): T | null {
+  if (!s) return null; if (!s.wu && s.k && NOREC.includes(s.k)) return null;
+  const rp = rpOf(s); return rp ? { ...s, r: Math.max(...rp) } : s;
+}
+export const repsText = (s: MSet) => { const rp = rpOf(s); return rp ? rp.join('+') : String(n(s.r)); };
+const repsS = (s: MSet) => (rpOf(s) ? `${repsText(s)} reps` : reps(n(s.r)));
 
 export const MT_LABEL: Record<Mt, string> = { wr: 'Poids × reps', r: 'Reps seules', lest: 'Lesté (+kg)', assist: 'Assisté (−kg)', time: 'Durée', dist: 'Distance' };
 export const asMt = (v: unknown): Mt => (typeof v === 'string' && v in MT_LABEL ? v as Mt : 'wr');
@@ -35,29 +46,30 @@ export const paceLine = (sets: MSet[]) => { const L = sets.filter(s => !s.wu).ma
 export const isWorkSet = (s: MSet) => !s.wu && (n(s.r) > 0 || n(s.sec) > 0 || n(s.km) > 0);
 
 export function fmtSet(s: MSet, mt: Mt) {
-  const w = n(s.w), r = n(s.r);
-  if (mt === 'r') return reps(r);
-  if (mt === 'lest') return w > 0 ? `+${kg(w)} × ${r}` : reps(r);
-  if (mt === 'assist') return w > 0 ? `Aide ${kg(w)} × ${r}` : reps(r);
+  const w = n(s.w), r = repsText(s);
+  if (mt === 'r') return repsS(s);
+  if (mt === 'lest') return w > 0 ? `+${kg(w)} × ${r}` : repsS(s);
+  if (mt === 'assist') return w > 0 ? `Aide ${kg(w)} × ${r}` : repsS(s);
   // série notée avant la 3b avec la carte poids × reps (pas de durée / distance) : on l'affiche telle quelle
-  if ((mt === 'time' && !(n(s.sec) > 0)) || (mt === 'dist' && !(n(s.km) > 0))) return w > 0 ? `${kg(w)} × ${r}` : reps(r);
+  if ((mt === 'time' && !(n(s.sec) > 0)) || (mt === 'dist' && !(n(s.km) > 0))) return w > 0 ? `${kg(w)} × ${r}` : repsS(s);
   if (mt === 'time') return fmtSec(n(s.sec));
   if (mt === 'dist') return n(s.sec) > 0 ? `${num(n(s.km))} km · ${fmtSec(n(s.sec))}` : `${num(n(s.km))} km`;
   return `${kg(w)} × ${r}`;
 }
 export function fmtShort(s: MSet, mt: Mt) {
-  const w = n(s.w), r = n(s.r);
-  if (mt === 'r') return reps(r);
-  if (mt === 'lest') return w > 0 ? `+${num(w)}×${r}` : reps(r);
-  if (mt === 'assist') return w > 0 ? `−${num(w)}×${r}` : reps(r);
-  if ((mt === 'time' && !(n(s.sec) > 0)) || (mt === 'dist' && !(n(s.km) > 0))) return w > 0 ? `${num(w)}×${r}` : reps(r);
+  const w = n(s.w), r = repsText(s);
+  if (mt === 'r') return repsS(s);
+  if (mt === 'lest') return w > 0 ? `+${num(w)}×${r}` : repsS(s);
+  if (mt === 'assist') return w > 0 ? `−${num(w)}×${r}` : repsS(s);
+  if ((mt === 'time' && !(n(s.sec) > 0)) || (mt === 'dist' && !(n(s.km) > 0))) return w > 0 ? `${num(w)}×${r}` : repsS(s);
   if (mt === 'time') return fmtSec(n(s.sec));
   if (mt === 'dist') return `${num(n(s.km))} km`;
   return `${num(w)}×${r}`;
 }
 
 // score d'une série (record, courbe) : lesté / assisté comptent le poids du corps, pour que moins d'aide = mieux
-export function setScore(s: MSet, mt: Mt, bw: number) {
+export function setScore(s0: MSet, mt: Mt, bw: number) {
+  const s = recView(s0); if (!s) return 0; // partielles, négatives : pas de score ; « 6+3+2 » : sa plus longue mini-série
   const w = n(s.w), r = n(s.r), b = n(bw) || 75;
   if (mt === 'r') return r;
   if (mt === 'time') return n(s.sec);
@@ -80,7 +92,8 @@ export type Prior = { nR: number; maxW: number; maxR: number; maxVol: number; mi
 export const REC_LABELS: Record<RecKind, string> = { charge: 'charge max', one: '1 rep (vrai 1RM)', aid: "moins d'aide", reps: 'reps max', volume: 'volume max (série)', time: 'durée max', dist: 'distance max' };
 export function recordPrior(sets: MSet[], base?: Prior | null): Prior {
   const p: Prior = base ? { ...base } : { nR: 0, maxW: 0, maxR: 0, maxVol: 0, minAid: null, maxSec: 0, maxKm: 0 };
-  (sets || []).forEach(s => {
+  (sets || []).forEach(s0 => {
+    const s = recView(s0); if (!s) return;
     const w = n(s.w), r = n(s.r);
     if (r > 0) { p.nR++; p.maxW = Math.max(p.maxW, w); p.maxR = Math.max(p.maxR, r); p.maxVol = Math.max(p.maxVol, w * r); p.minAid = p.minAid == null ? w : Math.min(p.minAid, w); }
     p.maxSec = Math.max(p.maxSec, n(s.sec)); p.maxKm = Math.max(p.maxKm, n(s.km));
@@ -88,8 +101,9 @@ export function recordPrior(sets: MSet[], base?: Prior | null): Prior {
   return p;
 }
 // tous les records battus par une série, dans l'ordre de la liste
-export function recordKinds(s: MSet, p: Prior | null | undefined, mt: Mt): RecKind[] {
-  const out: RecKind[] = [], E = 1e-9, w = n(s.w), r = n(s.r);
+export function recordKinds(s0: MSet, p: Prior | null | undefined, mt: Mt): RecKind[] {
+  const out: RecKind[] = [], s = recView(s0); if (!s) return out;
+  const E = 1e-9, w = n(s.w), r = n(s.r);
   if (!p) return out;
   if (mt === 'time') return n(s.sec) > 0 && p.maxSec > 0 && n(s.sec) > p.maxSec + E ? ['time'] : out;
   if (mt === 'dist') return n(s.km) > 0 && p.maxKm > 0 && n(s.km) > p.maxKm + E ? ['dist'] : out;

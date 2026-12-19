@@ -3,6 +3,8 @@
 //
 // Données (format additif, rien de renommé ni supprimé : les anciennes séances se lisent pareil) :
 //  · série notée (moteur web, w.ex[i].sets) : { w, r, rir, wu, t, sec?, km? } + NOUVEAU « k » facultatif : 'd' (drop set) | 'f' (à l'échec) ;
+//    depuis le 19/12 (décision Séance 8 du 18/12) aussi les techniques avancées (TECH) et « rp » = les mini-séries d'un rest-pause /
+//    myo-reps (« 6+3+2 » : rp [6, 3, 2], r = 11 le total) ; une ancienne app les lit comme des séries normales ;
 //    sans « k » : série normale (ou échauffement si wu) — exactement comme avant ;
 //  · lignes pas encore validées (NOUVEAU, w.ex[i].pend, seulement pendant la séance, retiré à la fin) : [{ k, w?, r?, sec?, km?, cp? }]
 //    (valeurs tapées seulement ; sans pend : lignes de départ calculées = programme sinon la dernière fois).
@@ -13,11 +15,11 @@
 // série retirée au milieu = les suivantes remontent et se recomparent ; autre variante = « — » + charge proposée convertie.
 import { type MSet, type Mt, setCmp } from './measure.ts';
 
-export type Kind = 'w' | 'n' | 'd' | 'f'; // échauffement, normale, drop set, à l'échec
+export type Kind = 'w' | 'n' | 'd' | 'f' | 'rp' | 'my' | 'pa' | 'tp' | 'pt' | 'am' | 'ng'; // échauffement, normale, drop set, à l'échec + techniques avancées
 export type Cls = 'w' | 'work' | 'd';      // classes comparées entre elles (F = une série de travail poussée à l'échec)
-export type LSet = MSet & { k?: string | null; rir?: number | null; t?: number; w?: number; r?: number };
-export type Pend = { k: Kind; w?: number; r?: number; sec?: number; km?: number; rir?: number | null; cp?: boolean }; // cp : « + Ajouter une série » (reprend la ligne du dessus)
-export type Vals = { w: number | null; r: number | null; sec?: number | null; km?: number | null };
+export type LSet = MSet & { k?: string | null; rir?: number | null; t?: number; w?: number; r?: number; rp?: number[] };
+export type Pend = { k: Kind; w?: number; r?: number; rp?: number[]; sec?: number; km?: number; rir?: number | null; cp?: boolean }; // cp : « + Ajouter une série » (reprend la ligne du dessus)
+export type Vals = { w: number | null; r: number | null; sec?: number | null; km?: number | null; rp?: number[] }; // rp : « 6+3+2 »
 export type Row = {
   logged: boolean; idx: number;        // place dans sets (validée) ou dans pend (pas validée)
   kind: Kind; cls: Cls; rank: number;  // rang dans sa classe (0 = la 1re)
@@ -37,9 +39,38 @@ export type RowsIn = {
   start?: number | null; // remplaçant jamais fait pris par « Prendre » : son poids de départ « environ » (app web, conseil.js liveStart)
 };
 
-export const kindOf = (s: { wu?: boolean; k?: string | null }): Kind => (s.wu ? 'w' : s.k === 'd' ? 'd' : s.k === 'f' ? 'f' : 'n');
+// Types de série (décision Séance 8 du 18/12) : [code, lettre de la colonne SÉRIE, nom en entier, phrase d'explication].
+// Copie web : SVR.TYPES / SVR.TECH (dev/src/seancerows.js), mêmes textes (dev/testtypesserie.py compare les deux).
+export type TypeDef = [Kind, string, string, string];
+export const TYPES: TypeDef[] = [['n', '1', 'Normale', 'Une série de travail classique.'],
+  ['w', 'W', 'Échauffement', 'Une série légère pour préparer le muscle. Pas comptée dans le volume ni les records.'],
+  ['d', 'D', 'Drop set', 'Juste après une série, tu baisses la charge et tu repars sans repos.'],
+  ['f', 'F', "À l'échec", "Tu vas jusqu'à ne plus pouvoir faire une seule rep de plus."]];
+export const TECH: TypeDef[] = [['rp', 'RP', 'Rest-pause', 'Une série, 10 à 20 s de pause, puis encore quelques reps. Note les reps comme ça : 6+3+2.'],
+  ['my', 'M', 'Myo-reps', 'Une grosse série, puis de petites séries avec 3 à 5 respirations de pause. Note les reps comme ça : 12+4+4.'],
+  ['pa', 'P', 'Pause', 'Tu marques un arrêt de 1 à 2 s au point le plus dur de chaque rep.'],
+  ['tp', 'T', 'Tempo', 'Chaque rep à une vitesse fixée, souvent une descente lente de 3 à 4 s.'],
+  ['pt', '½', 'Partielles', 'Des reps sur une partie du mouvement seulement. Pas comptées dans les records.'],
+  ['am', 'A', 'AMRAP', 'Le plus de reps possible à cette charge, en gardant une bonne technique.'],
+  ['ng', 'N', 'Négatives', "Seulement la descente, lente ; on t'aide à remonter. Pas comptées dans les records."]];
+const KNOWN = [...TYPES, ...TECH].map(x => x[0]).filter(k => k !== 'n' && k !== 'w') as string[], MULTI: string[] = ['rp', 'my'];
+export const typeOf = (k: string): TypeDef => [...TYPES, ...TECH].find(x => x[0] === k) ?? TYPES[0];
+export const isMulti = (k: string) => MULTI.includes(k);
+export const isTech = (k: string) => TECH.some(x => x[0] === k);
+export const kindOf = (s: { wu?: boolean; k?: string | null }): Kind => (s.wu ? 'w' : s.k && KNOWN.includes(s.k) ? s.k as Kind : 'n');
 export const clsOf = (k: Kind): Cls => (k === 'w' ? 'w' : k === 'd' ? 'd' : 'work');
-const asKind = (t: unknown): Kind => (t === 'w' || t === 'd' || t === 'f' ? t : 'n');
+const asKind = (t: unknown): Kind => (t === 'w' || (typeof t === 'string' && KNOWN.includes(t)) ? t as Kind : 'n');
+type KRow = { kind: Kind; label: string; rank: number };
+// « série 2 », « échauffement », « série 2 · Rest-pause » (haut du pavé, feuille) ; « Série 2 en Rest-pause » (lecteur d'écran, « … retirée »)
+export const kindName = (r: KRow) => (r.kind === 'w' ? 'échauffement' : r.kind === 'd' ? 'drop set' : r.kind === 'n' ? `série ${r.label}` : r.kind === 'f' ? `série ${r.rank + 1}` : `série ${r.rank + 1} · ${typeOf(r.kind)[2]}`);
+export const kindSay = (r: KRow) => (r.kind === 'w' ? 'Échauffement' : r.kind === 'd' ? 'Drop set' : r.kind === 'n' ? `Série ${r.label}` : r.kind === 'f' ? `Série ${r.rank + 1} à l'échec` : `Série ${r.rank + 1} en ${typeOf(r.kind)[2]}`);
+// « 6+3+2 » → { r: 11, rp: [6, 3, 2] } ; « 8 » → { r: 8, rp: null } ; vide → null
+export function parseReps(text: string | null | undefined): { r: number; rp: number[] | null } | null {
+  const parts = String(text == null ? '' : text).split('+').filter(x => x !== '').map(x => parseInt(x, 10)).filter(x => isFinite(x) && x >= 0);
+  if (!parts.length) return null; if (parts.length === 1) return { r: parts[0], rp: null };
+  return { r: parts.reduce((a, b) => a + b, 0), rp: parts };
+}
+export const repsTxt = (r: number | null | undefined, rp?: number[] | null) => (Array.isArray(rp) && rp.length > 1 ? rp.join('+') : r == null ? '' : String(Math.round(r * 100) / 100).replace('.', ','));
 const nz = (v: unknown) => { const x = +(v as number); return isFinite(x) ? x : 0; };
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 export const roundTo = (v: number, step: number) => { const s = step > 0 ? step : 2.5; return Math.max(0, Math.round(Math.round(v / s) * s * 100) / 100); };
@@ -82,7 +113,8 @@ export function stepFor(eq: string | null | undefined, inc: number, plateMin?: n
 }
 
 const W_RAMP = [[0.5, 10], [0.7, 6], [0.85, 3]] as const; // échauffement sans « dernière fois » : 50 % × 10, 70 % × 6, 85 % × 3
-const valsOf = (s: LSet): Vals => ({ w: nz(s.w), r: nz(s.r), sec: s.sec != null ? nz(s.sec) : null, km: s.km != null ? nz(s.km) : null });
+const valsOf = (s: LSet): Vals => { const v: Vals = { w: nz(s.w), r: nz(s.r), sec: s.sec != null ? nz(s.sec) : null, km: s.km != null ? nz(s.km) : null };
+  if (Array.isArray(s.rp) && s.rp.length > 1) v.rp = s.rp.map(nz); return v; };
 
 // Le tableau complet : séries validées d'abord (dans l'ordre noté), puis les lignes à faire.
 export function buildRows(x: RowsIn): Row[] {
@@ -94,7 +126,7 @@ export function buildRows(x: RowsIn): Row[] {
   const hasStart = mt === 'wr' && x.start != null && x.start > 0, st = hasStart && !sets.some(z => clsOf(kindOf(z)) === 'work') ? x.start! : null;
   const rows: Row[] = [];
   const head = (kind: Kind) => { const cls = clsOf(kind), rank = cnt[cls]++; return { kind, cls, rank, prev: P[cls][rank] ?? null,
-    label: kind === 'w' ? 'W' : kind === 'd' ? 'D' : kind === 'f' ? 'F' : String(rank + 1) }; };
+    label: kind === 'n' ? String(rank + 1) : typeOf(kind)[1] }; };
   sets.forEach((s, idx) => { const h = head(kindOf(s)); const g = h.cls !== 'w' && h.prev ? setCmp(s, h.prev, mt, x.bw || 75) : null;
     rows.push({ ...h, logged: true, idx, vals: valsOf(s), rir: s.rir ?? null, typed: { w: true, r: true, sec: true, km: true }, up: g === 1 }); });
   pend.forEach((p, idx) => {
@@ -102,12 +134,13 @@ export function buildRows(x: RowsIn): Row[] {
     const g = grey(h, p, above), typed = { w: p.w != null, r: p.r != null, sec: p.sec != null, km: p.km != null };
     rows.push({ ...h, logged: false, idx, typed, up: false, rir: p.rir ?? null,
       vals: { w: typed.w ? nz(p.w) : g.w, r: typed.r ? nz(p.r) : g.r, sec: typed.sec ? nz(p.sec) : g.sec ?? null, km: typed.km ? nz(p.km) : g.km ?? null } });
+    const rp = !isMulti(h.kind) ? null : typed.r ? (Array.isArray(p.rp) && p.rp.length > 1 ? p.rp.map(nz) : null) : g.rp || null; if (rp) rows[rows.length - 1].vals.rp = rp; // « 6+3+2 »
   });
   return rows;
 
   // valeurs grises d'une ligne à faire : charge conseillée, sinon la dernière fois, sinon le poids de départ « environ »
   // (« Prendre », ou variante jamais faite du programme), sinon la ligne du dessus
-  function grey(h: { cls: Cls; rank: number; prev: LSet | null }, p: Pend, above: Vals | null): Vals {
+  function grey(h: { kind: Kind; cls: Cls; rank: number; prev: LSet | null }, p: Pend, above: Vals | null): Vals {
     if (p.cp && above) return { ...above };
     const pv = h.prev ? valsOf(h.prev) : null;
     if (mt === 'time') return { w: 0, r: 0, sec: pv?.sec || above?.sec || 30, km: null };
@@ -125,6 +158,7 @@ export function buildRows(x: RowsIn): Row[] {
     // série de travail
     const sw = sibW[h.rank] ?? sibW[sibW.length - 1];
     const w = mt === 'r' ? 0 : (mt === 'wr' && x.sug?.w != null ? x.sug.w : null) ?? pv?.w ?? st ?? above?.w ?? null;
+    if (isMulti(h.kind) && pv?.rp) return { w, r: pv.r, rp: pv.rp }; // rest-pause, myo-reps : les mêmes mini-séries que la dernière fois
     const r = mt !== 'r' && x.sug?.up ? lo : pv ? repsNext(pv.r) : sw ? clamp(nz(sw.r), lo, hi) : above?.r ?? hi;
     return { w, r };
   }
@@ -170,7 +204,8 @@ export function afterLog(rows: Row[], at: number): { set: LSet; pend: Pend[] } {
   const row = rows[at], todo = rows.filter(r => !r.logged), pos = todo.indexOf(row);
   const set: LSet = { w: nz(row.vals.w), r: nz(row.vals.r), wu: row.kind === 'w' };
   if (row.vals.sec != null && row.vals.sec > 0) set.sec = row.vals.sec; if (row.vals.km != null && row.vals.km > 0) set.km = row.vals.km;
-  if (row.kind === 'd' || row.kind === 'f') set.k = row.kind;
+  if (row.kind !== 'n' && row.kind !== 'w') set.k = row.kind;
+  if (isMulti(row.kind) && row.vals.rp) set.rp = row.vals.rp.slice();
   if (row.kind !== 'w' && row.rir != null) set.rir = row.rir;
   const keep = todo.filter((r, k) => k !== pos && !(row.kind !== 'w' && r.kind === 'w' && k < pos));
   return { set, pend: keep.map(toPend) };
@@ -185,6 +220,7 @@ export function toPend(r: Row): Pend {
   const p: Pend = { k: r.kind };
   if (r.typed.w && r.vals.w != null) p.w = r.vals.w; if (r.typed.r && r.vals.r != null) p.r = r.vals.r;
   if (r.typed.sec && r.vals.sec != null) p.sec = r.vals.sec; if (r.typed.km && r.vals.km != null) p.km = r.vals.km;
+  if (r.typed.r && isMulti(r.kind) && r.vals.rp) p.rp = r.vals.rp.slice();
   if (r.rir != null) p.rir = r.rir;
   return p;
 }
@@ -196,7 +232,19 @@ export function addRow(rows: Row[]): Pend[] {
 // retirer une ligne à faire (glisser à gauche) : les suivantes remontent et se recomparent
 export function removePending(rows: Row[], at: number): Pend[] { return rows.filter((r, k) => !r.logged && k !== at).map(toPend); }
 // changer le type d'une ligne à faire (rangée du pavé) ; une ligne validée change par act('edit')
-export function setKindPending(rows: Row[], at: number, k: Kind): Pend[] { return rows.filter(r => !r.logged).map(r => (r === rows[at] ? { ...toPend(r), k } : toPend(r))); }
+export function setKindPending(rows: Row[], at: number, k: Kind): Pend[] {
+  return rows.filter(r => !r.logged).map(r => { if (r !== rows[at]) return toPend(r); const p: Pend = { ...toPend(r), k }; if (!isMulti(k)) delete p.rp; return p; });
+}
+// reps tapées « 6+3+2 » (rest-pause, myo-reps) : r = le total, rp = les mini-séries ; un seul nombre efface rp
+export function typeReps(rows: Row[], at: number, v: { r: number; rp: number[] | null } | null): Pend[] {
+  return rows.filter(r => !r.logged).map(r => { if (r !== rows[at]) return toPend(r); const p = toPend(r); delete p.rp;
+    if (v == null) delete p.r; else { p.r = v.r; if (v.rp && isMulti(r.kind)) p.rp = v.rp.slice(); } return p; });
+}
+// type d'une série déjà notée : { wu, k, rp } à écrire (rp gardé seulement en rest-pause / myo-reps)
+export function kindPatch<T extends LSet>(s: T, k: Kind): T {
+  const o: T = { ...s }; if (k === 'w') { o.wu = true; o.rir = null; delete o.k; } else { o.wu = false; if (k === 'n') delete o.k; else o.k = k; }
+  if (!isMulti(k)) delete o.rp; return o;
+}
 // taper une valeur dans une ligne à faire : elle devient noire (les autres cases restent grises)
 export function typePending(rows: Row[], at: number, field: 'w' | 'r' | 'sec' | 'km' | 'rir', v: number | null): Pend[] {
   return rows.filter(r => !r.logged).map(r => { if (r !== rows[at]) return toPend(r); const p = toPend(r); if (v == null) delete p[field]; else p[field] = v; return p; });

@@ -2,7 +2,7 @@
 // record (meilleure série au 1RM estimé), courbe du 1RM estimé de chaque séance, chaque séance avec ▲ ＝ ▼ par rapport
 // à la fois d'avant (verdict du résumé de la séance fantôme). Mêmes règles que l'app web (dev/src/core.js exHistInfo).
 import { ghostSummary } from './ghost.ts';
-import { curveLabel, fmtSec, type Mt, scoreUnit, setScore } from './measure.ts';
+import { curveLabel, fmtSec, type Mt, recView, scoreUnit, setScore } from './measure.ts';
 
 export type HSet = { w: number; r: number; sec?: number; km?: number; wu?: boolean }; // wu : échauffement (« Échauffement dans les stats »)
 export type HRaw = { date: number; wid?: string; sets: HSet[] }; // une séance (séries de travail, ou stats), plus récente d'abord
@@ -129,7 +129,7 @@ function bestOf<T>(arr: T[], better: (s: T, o: T) => boolean): T | null { return
 // records personnels de tous les temps ; à égalité, la série la plus récente
 export function hcPRs(rows: HRaw[], mt: Mt, bw: number, now: number): HcPR[] {
   const all: PS[] = [], out: HcPR[] = [], add = (k: string, label: string, val: string, note: string) => { out.push({ k, label, val, note }); };
-  rows.forEach(x => x.sets.forEach(s => all.push({ w: n0(s.w), r: n0(s.r), sec: n0(s.sec), km: n0(s.km), date: x.date })));
+  rows.forEach(x => x.sets.forEach(s0 => { const s = recView(s0); if (s) all.push({ w: n0(s.w), r: n0(s.r), sec: n0(s.sec), km: n0(s.km), date: x.date }); })); // types de série (18/12) : comme dev/src/exhist.js
   const rs = all.filter(s => s.r > 0);
   if (mt === 'time') { const b = bestOf(all.filter(s => s.sec > 0), (s, o) => s.sec > o.sec); if (b) add('time', 'Durée max', fmtSec(b.sec), hcDay(b.date, now)); return out; }
   if (mt === 'dist') {
@@ -170,7 +170,7 @@ export function hcPRs(rows: HRaw[], mt: Mt, bw: number, now: number): HcPR[] {
 export function hcRepBest(rows: HRaw[], mt: Mt): HcRep[] {
   if (mt !== 'wr' && mt !== 'lest') return [];
   const sets: { w: number; r: number; k: number }[] = [], E = 1e-9;
-  rows.forEach((x, k) => x.sets.forEach(s => { if (n0(s.r) > 0) sets.push({ w: n0(s.w), r: n0(s.r), k }); }));
+  rows.forEach((x, k) => x.sets.forEach(s0 => { const s = recView(s0); if (s && n0(s.r) > 0) sets.push({ w: n0(s.w), r: n0(s.r), k }); }));
   const ns = [...new Set(sets.map(s => s.r))].sort((a, b) => a - b);
   return ns.map(n => {
     const ok = sets.filter(s => s.r >= n), w = Math.max(...ok.map(s => s.w)), prev = Math.max(0, ...ok.filter(s => s.k > 0).map(s => s.w));

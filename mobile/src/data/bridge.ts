@@ -24,7 +24,7 @@ import { navMark, onTab, openSeance, reduceSeance, type Shell, SHELL0, type Via 
 import type { MSet, Mt, Prior } from './measure';
 import type { Sug } from './sug';
 
-export type SetRow = { w: number; r: number; sec?: number; km?: number; rir: number | null; wu: boolean; t: number; k?: 'd' | 'f' }; // k : drop set / à l'échec (06/12)
+export type SetRow = { w: number; r: number; sec?: number; km?: number; rir: number | null; wu: boolean; t: number; k?: string; rp?: number[] }; // k : drop set / à l'échec (06/12), techniques avancées et rp « 6+3+2 » (19/12)
 export type LiveEx = {
   id: string; name: string; focus: string[]; done: boolean; sets: SetRow[];
   nf?: string | null; // « Ma salle », lot D : « Pas faisable dehors » quand l'exercice ne se fait pas dans le lieu du jour (sinon null)
@@ -256,7 +256,12 @@ export const INJECT = `(function(){
   var exAt = function(at){ if (typeof at === 'string') { if (at && /^v_/.test(at) && !EX[at] && !customEx()[at]) at = ensureVariant(at, at) || at; return at ? { id: at, sets: [] } : null; } var w = liveWorkout(); return w && w.ex[at] ? w.ex[at] : null; };
   // ---- séance style Hevy (06/12, src/data/seance-rows.ts et records-live.ts) ----
   var bestsF = ${bestsJs}; /* meilleures séries par type (records-live.ts, testée : records-live.test.ts) */
-  var setOut = function(s){ var o = { w: +s.w || 0, r: +s.r || 0, wu: !!s.wu }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.k === 'd' || s.k === 'f') o.k = s.k; if (s.rir != null) o.rir = s.rir; return o; };
+  // types de série (décision Séance 8 du 18/12) : 'd', 'f' + techniques avancées ; « rp » = mini-séries d'un rest-pause / myo-reps (« 6+3+2 »)
+  var KOK = ['d', 'f', 'rp', 'my', 'pa', 'tp', 'pt', 'am', 'ng'];
+  /* records et maxima : « 6+3+2 » compte comme sa plus longue mini-série, partielles et négatives ne comptent pas (recView, measure.ts) */
+  var recV = function(s){ if (!s) return null; if (!s.wu && (s.k === 'pt' || s.k === 'ng')) return null; if (s.rp && s.rp.length > 1) { var o = {}; for (var q in s) o[q] = s[q]; o.r = Math.max.apply(null, s.rp.map(function(x){ return +x || 0; })); return o; } return s; };
+  var recVs = function(L){ return (L || []).map(recV).filter(Boolean); };
+  var setOut = function(s){ var o = { w: +s.w || 0, r: +s.r || 0, wu: !!s.wu }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (KOK.indexOf(s.k) >= 0) o.k = s.k; if (s.rp && s.rp.length > 1) o.rp = s.rp.slice(); if (s.rir != null) o.rir = s.rir; return o; };
   // la dernière séance de cet exercice (même variante), avec TOUTES ses séries (échauffements et types compris) : colonne PRÉCÉDENT
   var lastFull = function(all, exId, exclude, routine){ for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === exclude || (routine && w.name !== routine)) continue;
     var e = (w.ex || []).find(function(x){ return x.id === exId && (x.sets || []).some(isWork); }); if (e) return { date: w.start, sets: e.sets.map(setOut) }; } return null; };
@@ -343,11 +348,11 @@ export const INJECT = `(function(){
         var mt = mtOf(e.id), st = typeof statSets === 'function' && typeof exerciseHistory === 'function', wuS = st && typeof profile === 'function' && !!profile().wuStats;
         var prevH = (st ? exerciseHistory(e.id, lw._id, undefined, true) : hist(e.id, false)).filter(function(z){ return z.sets && z.sets.length; });
         var prior = null, dayOther = [];
-        lw.ex.forEach(function(o, k){ if (k !== i && o.id === e.id) dayOther = dayOther.concat((st ? statSets(o) : work(o)).map(function(z){ return { w: z.w, r: z.r, sec: z.sec, km: z.km, wu: !!z.wu }; })); });
+        lw.ex.forEach(function(o, k){ if (k !== i && o.id === e.id) dayOther = dayOther.concat((st ? statSets(o) : work(o)).map(function(z){ var d = { w: z.w, r: z.r, sec: z.sec, km: z.km, wu: !!z.wu }; if (z.k) d.k = z.k; if (z.rp) d.rp = z.rp; return d; })); });
         var best = null;
         if (prevH.length) {
           var pool = [], dpool = [];
-          prevH.forEach(function(z){ pool = pool.concat(z.sets); z.sets.forEach(function(s){ dpool.push({ w: s.w, r: s.r, sec: s.sec, km: s.km, d: z.date }); }); });
+          prevH.forEach(function(z){ pool = pool.concat(recVs(z.sets)); recVs(z.sets).forEach(function(s){ dpool.push({ w: s.w, r: s.r, sec: s.sec, km: s.km, d: z.date }); }); });
           prior = recPrior(pool);
           best = { all: bestsF(dpool), year: bestsF(dpool, Date.now() - 365 * 864e5) }; // « avant » des records, 🥇 / 🥈 (records-live.ts)
         }
@@ -380,13 +385,13 @@ export const INJECT = `(function(){
       if (lw && a && Array.isArray(a.pend) && lw.pendV !== 2) updW(function(w){ w.pendV = 2; });
       if (k === 'start') { var had = !!liveWorkout(); ACT.startW({ dataset: { v: a.name } }); if (!had && a.lieu && typeof lieuJourSet === 'function') lieuJourSet(a.lieu); } // lieu choisi avant de commencer
       else if (k === 'log') { if (typeof wResume === 'function') wResume(); updW(function(w){ var s = { w: a.w == null ? 0 : a.w, r: a.r == null ? 0 : a.r, rir: a.wu ? null : (a.rir == null ? null : a.rir), wu: !!a.wu, t: Date.now() };
-          if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (a.k === 'd' || a.k === 'f') s.k = a.k; w.ex[a.i].sets.push(s); // durée / distance (3b), type (06/12)
+          if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (KOK.indexOf(a.k) >= 0) s.k = a.k; if (a.rp && a.rp.length > 1 && (a.k === 'rp' || a.k === 'my')) s.rp = a.rp; w.ex[a.i].sets.push(s); // durée / distance (3b), type (06/12)
           if (Array.isArray(a.pend)) w.ex[a.i].pend = a.pend; }); // lignes qui restent à faire (séance style Hevy)
         if (typeof S !== 'undefined' && S.draft) { var d = S.draft[a.i] || (S.draft[a.i] = {}); d.w = a.w; d.r = a.r; if (a.sec != null) d.sec = a.sec; if (a.km != null) d.km = a.km; } }
       else if (k === 'del') updW(function(w){ w.ex[a.i].sets.splice(a.j, 1); if (Array.isArray(a.pend)) w.ex[a.i].pend = a.pend; });
       else if (k === 'ins') updW(function(w){ var e = w.ex[a.i]; if (!e || !a.set) return; e.sets.splice(Math.min(a.j, e.sets.length), 0, a.set); if (Array.isArray(a.pend)) e.pend = a.pend; }); // « Annuler » une série retirée
       else if (k === 'pend') updW(function(w){ if (w.ex[a.i]) { w.ex[a.i].pend = Array.isArray(a.pend) ? a.pend : []; if (a.skip > 0) w.ex[a.i].skip = (w.ex[a.i].skip || 0) + a.skip; if (a.unskip > 0) { var sk = Math.max(0, (w.ex[a.i].skip || 0) - a.unskip); if (sk) w.ex[a.i].skip = sk; else delete w.ex[a.i].skip; } } }); // skip : séries pas faites, écartées (pas un changement du programme, seanceend.js) ; lignes à faire (ajout, retrait, type, valeur tapée)
-      else if (k === 'edit') updW(function(w){ var s = w.ex[a.i].sets[a.j]; if (s) { s.w = a.w == null ? 0 : a.w; s.r = a.r == null ? 0 : a.r; if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (a.kind != null) { if (a.kind === 'w') { s.wu = true; delete s.k; } else { s.wu = false; if (a.kind === 'd' || a.kind === 'f') s.k = a.kind; else delete s.k; } } /* type (06/12) */
+      else if (k === 'edit') updW(function(w){ var s = w.ex[a.i].sets[a.j]; if (s) { s.w = a.w == null ? 0 : a.w; s.r = a.r == null ? 0 : a.r; if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (a.kind != null) { if (a.kind === 'w') { s.wu = true; delete s.k; } else { s.wu = false; if (KOK.indexOf(a.kind) >= 0) s.k = a.kind; else delete s.k; } if (a.kind !== 'rp' && a.kind !== 'my') delete s.rp; } if (a.rp !== undefined) { if (a.rp && a.rp.length > 1) s.rp = a.rp; else delete s.rp; } /* type (06/12) */
           s.rir = s.wu ? null : (a.rir == null ? null : a.rir); } });
       else if (k === 'note') updW(function(w){ if (!w.ex[a.i]) return; if (a.note) w.ex[a.i].note = a.note; else delete w.ex[a.i].note; });
       else if (k === 'warm') updW(function(w){ w.warmDone = !!a.on; }); // « Échauffement fait » (warmAll du web)

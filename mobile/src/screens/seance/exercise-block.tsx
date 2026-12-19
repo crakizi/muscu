@@ -14,7 +14,7 @@ import { navOnce } from '@/data/once';
 import { cellTxt, type Field, fmtNum, type PadField, type PadState } from '@/data/pad';
 import { recGap, recLine, recordBefore, recSet, REC_WHY } from '@/data/records-live';
 import { goalTag } from '@/data/seance-extra';
-import { moreLastTime, type Row, startLine, variantLine } from '@/data/seance-rows';
+import { kindSay, moreLastTime, repsTxt, type Row, startLine, variantLine } from '@/data/seance-rows';
 import { kindColor } from '@/screens/seance/numpad';
 import { BAR_LABEL } from '@/screens/seance/plate-bar';
 import { font, radius, space, type Tokens } from '@/theme';
@@ -38,13 +38,14 @@ type Props = {
   ex: LiveEx; i: number; t: Tokens; rows: Row[]; recs: (RecKind | null)[]; all: LiveEx[]; ssOk: boolean;
   focus: { row: number; field: Field } | null; pad: PadState | null; bubble: number | null;
   onCell: (row: number, field: Field) => void; onCheck: (row: number) => void; onRemove: (row: number) => void; onAdd: () => void; onRec: (row: number | null) => void;
+  onNum: (row: number) => void; // toucher le numéro : feuille « Type de série » (décision Séance 8 du 18/12)
   onDone: () => void; // « Exercice fini » (menu ⋯) : la carte se replie
   // exercice en durée (17/12) : la ligne du chrono (en marche, ou arrêté et prêt à reprendre)
   chrono: ChronoOn | null; onChrono: (row: number) => void; onChronoStop: () => void; onChronoCancel: () => void;
   onRemoved?: (text: string) => void; // exercice retiré de la séance : bandeau « Annuler » 5 s (décision 7, 18/12)
 };
 type ChronoOn = { row: number; on: boolean; key: string; goal: number; sec: number };
-export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec, onDone, chrono, onChrono, onChronoStop, onChronoCancel, onRemoved }: Props) {
+export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec, onNum, onDone, chrono, onChrono, onChronoStop, onChronoCancel, onRemoved }: Props) {
   const mt = ex.mt ?? 'wr', cols = colsOf(mt), dark = useColorScheme() === 'dark';
   // « Retirer » : la ligne se referme d'abord, puis elle est retirée. Retirée tout de suite, elle disparaissait pendant que
   // le geste de glissement était encore en cours, et plus aucune ligne ne se laissait glisser ensuite (jusqu'au redémarrage)
@@ -150,7 +151,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
         const ch = chrono && chrono.row === k ? chrono : null, held = !!ch && !ch.on && row.vals.sec === ch.sec;
         const rec = row.logged ? recs[row.idx] : null, kc = kindColor(row.kind, t), on = focus?.row === k;
         const prevTxt = row.prev ? fmt(row.prev) : '—';
-        const a11yRow = `${row.kind === 'w' ? 'Échauffement' : row.kind === 'd' ? 'Drop set' : row.kind === 'f' ? `Série ${row.rank + 1} à l’échec` : `Série ${row.label}`}. La dernière fois : ${row.prev ? prevTxt : 'rien'}.`;
+        const a11yRow = `${kindSay(row).replace("'", '’')}. La dernière fois : ${row.prev ? prevTxt : 'rien'}.`;
         return (
           <View key={`${row.logged ? 'l' : 'p'}${row.idx}`}>
             <ReanimatedSwipeable ref={r => { swipes.current[`${row.logged ? 'l' : 'p'}${row.idx}`] = r; }} friction={2} rightThreshold={40} overshootRight={false}
@@ -161,17 +162,17 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
               )}>
               {/* fond opaque (carte) sous la teinte verte : le bouton « Retirer » ne doit pas se voir à travers la ligne */}
               <View style={{ backgroundColor: t.card }}><View style={[s.tr, s.row, { backgroundColor: row.logged ? t.fn.ok + '2E' : t.card }]} accessibilityLabel={a11yRow}>
-                <Pressable onPress={() => (rec ? onRec(bubble === k ? null : k) : onCell(k, cols[0].f))} style={s.cNum} hitSlop={4}
-                  accessibilityRole="button" accessibilityLabel={rec ? `Record : ${REC_WHY[rec]}. Voir le détail` : `${a11yRow} Changer le type de série`}>
+                <Pressable onPress={() => onNum(k)} style={s.cNum} hitSlop={4}
+                  accessibilityRole="button" accessibilityLabel={`${a11yRow}${rec ? ` Record : ${REC_WHY[rec]}.` : ''} Type de série${rec ? ' et record' : ''}`}>
                   <View style={[s.num, row.kind !== 'n' && { backgroundColor: kc + '26' }]}>
-                    <Text style={[s.numTxt, { color: row.kind === 'n' ? t.text : kc }]}>{rec ? '🏆' : row.label}</Text>
+                    <Text style={[s.numTxt, { color: row.kind === 'n' ? t.text : kc }, row.label.length > 1 && !rec && s.numTxt2]}>{rec ? '🏆' : row.label}</Text>
                   </View>
                 </Pressable>
                 <Text style={[s.cPrev, s.prev, { color: t.muted }]} numberOfLines={1}>{prevTxt}</Text>
                 {cols.map((c, ci) => {
                   const v = row.vals[c.f];
                   const cellOn = on && focus?.field === c.f, typed = row.logged || row.typed[c.f];
-                  const shown = ch?.on ? fmtNum(ch.goal || v) : cellOn && pad && !pad.fresh ? pad.text : cellTxt(c.pf ?? c.f, v); // chrono en marche : l'objectif
+                  const shown = ch?.on ? fmtNum(ch.goal || v) : cellOn && pad && !pad.fresh ? pad.text : c.f === 'r' && row.vals.rp ? repsTxt(v, row.vals.rp) : cellTxt(c.pf ?? c.f, v); // chrono en marche : l'objectif ; « 6+3+2 »
                   return (
                     <Pressable key={c.f} onPress={() => onCell(k, c.f)} disabled={!!ch?.on} style={mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : s.cVal} accessibilityRole="button"
                       accessibilityLabel={`${c.lab} : ${shown || 'vide'}${typed ? '' : ', proposé'}. Toucher pour taper`}>
@@ -264,6 +265,7 @@ const s = StyleSheet.create({
   cVal: { width: 66, paddingHorizontal: 3 }, cValWide: { width: 132, paddingHorizontal: 3 }, cValTime: { width: 88, paddingHorizontal: 3 }, cGo: { width: 44, alignItems: 'flex-end' }, cOk: { width: 44, alignItems: 'flex-end' },
   num: { width: 32, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   numTxt: { fontSize: font.md, fontWeight: '800' },
+  numTxt2: { fontSize: font.sm }, // « RP » : deux lettres dans la même case
   prev: { fontSize: 13, fontWeight: '500' },
   box: { height: 34, borderRadius: 8, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   val: { fontSize: font.md, fontWeight: '700', fontVariant: ['tabular-nums'] },

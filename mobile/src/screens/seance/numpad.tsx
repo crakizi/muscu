@@ -4,15 +4,16 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { INT_FIELDS, fmtNum, type PadField, padStep, stepLabel } from '@/data/pad';
 import { plateView } from '@/data/plates';
-import type { Kind } from '@/data/seance-rows';
+import { isTech, type Kind } from '@/data/seance-rows';
 import { font, radius, space, type Tokens } from '@/theme';
 
 // Pavé numérique maison de la séance (maquette validée par Vuthy, 06/12 ; idée Hevy, à notre sauce) :
-// rangée des types de série (Normale par défaut, W · Échauffement, D · Drop set, F · Échec), RIR si le programme le demande,
-// 0-9, virgule, ⌫, « − 2,5 » / « + 2,5 » (pas du matériel), ⌄ fermer, → case suivante ; bulle « disques » pour la barre.
-// Couleurs des types : W orange, D bleu, F rouge (le rouge = l'échec, jamais « moins bien que la dernière fois »).
-export const kindColor = (k: Kind, t: Tokens) => (k === 'w' ? t.fn.warnFill : k === 'd' ? t.fn.info : k === 'f' ? t.fn.err : t.muted);
-const KINDS: [Kind, string, string][] = [['n', '1', 'Normale'], ['w', 'W', 'Échauffement'], ['d', 'D', 'Drop set'], ['f', 'F', 'Échec']];
+// RIR si le programme le demande, 0-9, virgule, ⌫, « − 2,5 » / « + 2,5 » (pas du matériel), ⌄ fermer, → case suivante ; bulle « disques » pour la barre.
+// Les types de série ne sont plus dans le pavé (décision Séance 8 du 18/12) : on les choisit en touchant le numéro de la série
+// (feuille « Type de série », src/screens/type-serie). Reps d'un rest-pause / myo-reps : la virgule devient « + » (6+3+2).
+// Couleurs des types : W orange, D bleu, F rouge (le rouge = l'échec, jamais « moins bien que la dernière fois »), techniques avancées
+// en gris neutre (jamais de rouge).
+export const kindColor = (k: Kind, t: Tokens) => (k === 'w' ? t.fn.warnFill : k === 'd' ? t.fn.info : k === 'f' ? t.fn.err : isTech(k) ? t.text : t.muted);
 
 // hauteur du pavé ouvert (0 = fermé) : la pilule de repos et le message « Annuler » se posent au-dessus
 let padH = 0; const padL = new Set<() => void>();
@@ -22,14 +23,14 @@ export function usePadH() { return useSyncExternalStore(f => { padL.add(f); retu
 export type PadProps = {
   t: Tokens; field: PadField; label: string; step: number; kind: Kind; showRir: boolean; rir: number | null;
   plates: { total: number; bar: number | null } | null; bottom: number; info?: string | null; // info : allure d'une course, recalculée pendant la frappe
-  onKey: (k: string) => void; onStep: (dir: 1 | -1) => void; onKind: (k: Kind) => void; onRir: (v: number | null) => void; onNext: () => void; onClose: () => void;
+  onKey: (k: string) => void; onStep: (dir: 1 | -1) => void; onRir: (v: number | null) => void; onNext: () => void; onClose: () => void;
 };
 export function NumPad(p: PadProps) {
   const { t } = p, int = INT_FIELDS.includes(p.field);
   const st = padStep(p.field, p.step), sl = (d: 1 | -1) => (p.field === 'min' ? `${d < 0 ? '−' : '+'} ${st} s` : stepLabel(st, d));
   const key = (k: string) => { Haptics.selectionAsync(); p.onKey(k); };
   const pv = p.plates ? plateView(p.plates.total, p.plates.bar) : null;
-  const plateTxt = !pv ? (p.info ? `Allure ${p.info}` : '') : pv.type === 'plates' ? `Par côté : ${pv.out.map(fmtNum).join(' + ')}${pv.rest > 0 ? ` (+${fmtNum(pv.rest)} à compléter)` : ''}`
+  const plateTxt = p.field === 'rp' ? 'Exemple : 6+3+2' : !pv ? (p.info ? `Allure ${p.info}` : '') : pv.type === 'plates' ? `Par côté : ${pv.out.map(fmtNum).join(' + ')}${pv.rest > 0 ? ` (+${fmtNum(pv.rest)} à compléter)` : ''}`
     : pv.type === 'bare' ? 'Barre seule' : pv.type === 'below' ? `Moins que la barre (${fmtNum(pv.bar)} kg)` : pv.type === 'unset' ? 'Poids de la barre pas réglé' : '';
   useEffect(() => () => setPadH(0), []);
   return (
@@ -37,18 +38,6 @@ export function NumPad(p: PadProps) {
       <View style={s.top}>
         <Text style={[s.topLab, { color: t.muted }]} numberOfLines={1}>{p.label}</Text>
         {!!plateTxt && <View style={[s.bubble, { backgroundColor: t.card, borderColor: t.line }]}><Text style={[s.bubbleTxt, { color: t.text }]} numberOfLines={1}>{plateTxt}</Text></View>}
-      </View>
-      <View style={s.kinds} accessibilityRole="radiogroup">
-        {KINDS.map(([k, letter, name]) => {
-          const on = p.kind === k, c = kindColor(k, t);
-          return (
-            <Pressable key={k} onPress={() => { Haptics.selectionAsync(); p.onKind(k); }} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`Type de série : ${name}`}
-              style={[s.kind, { backgroundColor: on ? t.card : 'transparent', borderColor: on ? c : t.line }]}>
-              <Text style={[s.kindL, { color: k === 'n' ? t.text : c }]}>{letter}</Text>
-              <Text style={[s.kindN, { color: on ? t.text : t.muted }]} numberOfLines={1}>{name}</Text>
-            </Pressable>
-          );
-        })}
       </View>
       {p.showRir && p.kind !== 'w' && (
         <View style={s.rirRow}>
@@ -65,7 +54,8 @@ export function NumPad(p: PadProps) {
         <View style={s.col3}>
           {[['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']].map(r => <View key={r[0]} style={s.row}>{r.map(k => <Key key={k} t={t} label={k} onPress={() => key(k)} />)}</View>)}
           <View style={s.row}>
-            <Key t={t} label={p.field === 'min' ? ':' : ','} dim={int} a11y={p.field === 'min' ? 'deux points, puis les secondes' : 'virgule'} onPress={() => key(',')} />
+            {p.field === 'rp' ? <Key t={t} label="+" a11y="plus : mini-série suivante" onPress={() => key('+')} />
+              : <Key t={t} label={p.field === 'min' ? ':' : ','} dim={int} a11y={p.field === 'min' ? 'deux points, puis les secondes' : 'virgule'} onPress={() => key(',')} />}
             <Key t={t} label="0" onPress={() => key('0')} />
             <Key t={t} label="⌫" a11y="effacer" onPress={() => key('⌫')} />
           </View>
@@ -97,10 +87,6 @@ const s = StyleSheet.create({
   topLab: { fontSize: font.xs, fontWeight: '700', letterSpacing: 0.6, flexShrink: 0 },
   bubble: { marginLeft: 'auto', borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: space[3], paddingVertical: 3, flexShrink: 1 },
   bubbleTxt: { fontSize: font.xs, fontWeight: '600' },
-  kinds: { flexDirection: 'row', gap: space[1] },
-  kind: { flex: 1, borderWidth: 1.5, borderRadius: radius.sm, paddingVertical: 4, alignItems: 'center' },
-  kindL: { fontSize: font.md, fontWeight: '800' },
-  kindN: { fontSize: 11, fontWeight: '600' },
   rirRow: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
   rirLab: { fontSize: font.xs, fontWeight: '700', width: 34, textAlign: 'center' },
   rir: { flex: 1, borderRadius: radius.sm, paddingVertical: 6, alignItems: 'center' },

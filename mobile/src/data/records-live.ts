@@ -5,7 +5,7 @@
 // Mêmes types de record que Progrès et l'app web (measure.ts : charge max, 1 rep (vrai 1RM), reps max, volume max (série),
 // moins d'aide, durée max, distance max) ; jamais la 1re fois ; échauffements seulement avec « Échauffement dans les stats ».
 // Règles pures, testées : records-live.test.ts (copie injectée dans la page web : bestsJs, mêmes cas).
-import { fmtSet, type MSet, type Mt, type Prior, type RecKind, recordKindLive, recordLabel } from './measure.ts';
+import { fmtSet, type MSet, type Mt, type Prior, type RecKind, recordKindLive, recordLabel, repsText, recView } from './measure.ts';
 
 export type DSet = MSet & { d?: number }; // série d'avant avec sa date
 export type BestSet = { w: number; r: number; sec?: number; km?: number; d: number | null }; // d = null : plus tôt dans cette séance
@@ -16,7 +16,8 @@ const bs = (s: DSet): BestSet => { const o: BestSet = { w: nz(s.w), r: nz(s.r), 
 // meilleures séries par type (à égalité : la plus ancienne, celle qui tenait le record)
 export function bestsOf(sets: DSet[], since?: number): Bests {
   const b: Bests = { n: 0, charge: null, reps: null, volume: null, aid: null, time: null, dist: null };
-  (sets || []).forEach(s => {
+  (sets || []).forEach(s0 => {
+    const s = recView(s0); if (!s) return; // « 6+3+2 » : sa plus longue mini-série ; partielles, négatives : pas de record (18/12)
     if (since != null && !(nz(s.d) >= since)) return;
     const w = nz(s.w), r = nz(s.r), sec = nz(s.sec), km = nz(s.km);
     if (r > 0) { b.n++;
@@ -91,7 +92,7 @@ export function dayRecords(exs: LiveEx[]): DayRec[] {
 // ---- textes ----
 const num = (v: number) => String(Math.round(v * 100) / 100).replace('.', ',');
 export function recSet(s: BestSet | MSet, mt: Mt = 'wr'): string {
-  const w = nz(s.w), r = nz(s.r);
+  const w = nz(s.w), r = repsText(s); // « 6+3+2 » en rest-pause / myo-reps
   if (mt === 'time') return `${nz(s.sec)} s`; if (mt === 'dist') return fmtSet({ km: nz(s.km), sec: nz(s.sec) }, 'dist');
   if (mt === 'r') return `${r} reps`; if (mt === 'lest') return `+${num(w)} × ${r}`; if (mt === 'assist') return w > 0 ? `aide ${num(w)} × ${r}` : `${r} reps sans aide`;
   return `${num(w)} × ${r}`;
