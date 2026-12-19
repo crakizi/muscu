@@ -109,7 +109,7 @@ function searchFoods(q) {
 function recentFoods() {
   const ks = Store.ids("d-").sort().reverse().slice(0, 21); const seen = new Set(); const out = [];
   ks.forEach(k => (Store.get(k).entries || []).slice().reverse().forEach(e => {
-    if (!e.per100 || seen.has(e.name)) return; seen.add(e.name);
+    if (!e.per100 || e.oilOf || seen.has(e.name)) return; seen.add(e.name); // oilOf : huile de cuisson liée à un aliment (huile.js)
     out.push({ id: "r-" + e.name, name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", osrc: e.src || "", lastG: e.g }); // osrc : source de la fiche (« Source : … », aliments.js)
   }));
   return out;

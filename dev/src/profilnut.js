@@ -165,10 +165,12 @@ function pnState() {
   const sp = Store.get("profile", {}) || {}, p = profile(), P = PN(), reg = pnRegion(), cur = (sp.budget && sp.budget.cur) || pnCurrency();
   return { sex: p.sex || "", diet: sp.diet || "tout", avoid: sp.avoid || [], avoidTxt: sp.avoidTxt || "", allergies: sp.allergies || [],
     budget: sp.budget || null, stores: sp.stores || [], kitchen: sp.kitchen || [], missing: pnMissing(), cur, curSym: pnCurSymbol(cur),
+    oilOn: !(sp.oil && sp.oil.off), // Cuisson : proposer l'huile sous les aliments cuits (huile.js, 19/12)
     lists: { sexes: P.sexes, diets: P.diets, avoid: P.avoid.filter(g => !g.hide).map(g => [g.id, g.l]), allergens: P.allergens.map(a => [a.id, a.l]),
       kitchen: P.kitchen, stores: P.stores[reg] || P.stores._ } };
 }
 // seulement les champs du profil nutrition, vérifiés ; le reste du profil est gardé tel quel
+const sp0 = () => Store.get("profile", {}) || {};
 function pnSave(o) {
   if (!o || typeof o !== "object") return false;
   const P = PN(), ids = l => new Set(l.map(x => Array.isArray(x) ? x[0] : x.id)), arr = (v, ok) => Array.isArray(v) ? [...new Set(v.filter(x => ok ? ok.has(x) : typeof x === "string" && x.trim()).map(x => String(x).trim().slice(0, 40)))].slice(0, 30) : [];
@@ -181,6 +183,7 @@ function pnSave(o) {
   if ("kitchen" in o) out.kitchen = arr(o.kitchen, ids(P.kitchen));
   if ("stores" in o) out.stores = arr(o.stores);
   if ("budget" in o) { const b = o.budget, a = b && +String(b.amount).replace(",", "."); out.budget = a > 0 ? { amount: Math.round(a * 100) / 100, per: b.per === "mois" ? "mois" : "semaine", cur: /^[A-Z]{3}$/.test(b.cur || "") ? b.cur : pnCurrency() } : null; }
+  if ("oilOn" in o) out.oil = Object.assign({ hab: {} }, sp0().oil || {}, { off: !o.oilOn, rien: 0 });
   if (!Object.keys(out).length) return false;
   Store.set("profile", Object.assign(clone(Store.get("profile", {}) || {}), out));
   return true;
@@ -215,6 +218,7 @@ function viewProfilNut() {
     ${fold("al", "Allergies", alSub, `${chips("allergies", s.lists.allergens, s.allergies)}
       <p class="xs mut" style="margin:8px 0 0">Les aliments concernés restent visibles, en bas, avec « contient : … ». C'est un repère d'après le nom et l'étiquette, jamais une garantie : vérifie toujours l'emballage. Ce n'est pas un avis médical.</p>`)}
     ${typeof alProfileCard === "function" ? alProfileCard() : ""}
+    ${typeof oilProfileCard === "function" ? oilProfileCard() : ""}
     ${fold("plus", "Courses et cuisine", extra, `<p class="xs mut" style="margin:0 0 8px">Gardé pour les recettes et la liste de courses (bientôt).</p>
       <label class="sm b" for="pnBudget">Budget courses</label><div class="row" style="gap:8px;align-items:center"><input id="pnBudget" data-input="pnBudget" type="number" inputmode="decimal" min="0" step="1" value="${s.budget ? s.budget.amount : ""}" placeholder="ex : 50" style="width:110px"><span class="b">${esc(s.curSym)}</span>
         <div class="segtabs" style="margin:0;flex:1">${["semaine", "mois"].map(v => `<button class="${(s.budget ? s.budget.per : S.pnPer || "semaine") === v ? "on" : ""}" data-act="pnPer" data-v="${v}">par ${v}</button>`).join("")}</div></div>

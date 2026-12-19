@@ -90,7 +90,8 @@ function mealHintLine(k, T) { const M = mealShares(k, T); const ks = Object.keys
 function mealGroupsHTML(k, all, entryRow, T) {
   const M = mealShares(k, T);
   return ["", ...MEALS].map(m => { const es = all.filter(e => (e.meal || "") === m); if (!es.length && !(m && M[m])) return "";
-    return `<div class="xs b mut" style="margin-top:10px">${esc(mealLabel(m))}${es.length ? ` · ${r0(es.reduce((s, e) => s + e.n.kcal, 0))} kcal` : ""}</div>` + (es.length ? es.map(entryRow).join("") : `<div class="mhint xs mut row between"><span>Objectif : ${shareTxt(M[m])}</span><button class="ghost small" data-act="openAdd" data-v="${esc(m)}">+ Ajouter</button></div>`); }).join("");
+    const kc = e => e.n.kcal + (typeof oilKidsOf === "function" && e.oilK ? oilKidsOf(e).reduce((s, o) => s + o.n.kcal, 0) : 0);
+    return `<div class="xs b mut" style="margin-top:10px">${esc(mealLabel(m))}${es.length ? ` · ${r0(es.reduce((s, e) => s + kc(e), 0))} kcal` : ""}</div>` + (es.length ? es.map(entryRow).join("") : `<div class="mhint xs mut row between"><span>Objectif : ${shareTxt(M[m])}</span><button class="ghost small" data-act="openAdd" data-v="${esc(m)}">+ Ajouter</button></div>`); }).join("");
 }
 
 // ---- portion automatique (fiche d'ajout d'un aliment) ----
@@ -150,6 +151,10 @@ Object.assign(NUT_ACT, {
 // ===================== NUTRITION — LOT 2 : écran Aujourd'hui épuré =====================
 // Un seul but : voir ce qui reste et noter ce qu'on mange. Le reste est replié.
 function nutEntryRow(e) {
+  const kids = typeof oilKidsOf === "function" && e.oilK ? oilKidsOf(e) : []; // huile de cuisson sous l'aliment (huile.js)
+  return nutEntryRow0(e) + kids.map(oilRowHTML).join("");
+}
+function nutEntryRow0(e) {
   return `<div class="entry" data-act="editEntry" data-v="${e.id}">${e.src === "plan" || e.src === "recette" ? dishImg(e.name, { size: "mini" }) : ""}<div class="grow"><div>${esc(e.name)}${e.brand ? ` <span class="mut xs">${esc(e.brand)}</span>` : ""}</div><div class="mut xs">${e.src === "estim" ? "estimation" : e.src === "rapide" ? "ajout rapide" : e.g + " g"} · P ${r0(e.n.p)} · G ${r0(e.n.c)} · L ${r0(e.n.f)}${e.meal ? " · " + esc(e.meal) : ""}</div></div><div class="b">${r0(e.n.kcal)}</div></div>`;
 }
 // suivi du jour : pastilles remplies seulement, les vides regroupées en une seule
@@ -163,7 +168,7 @@ function dailyStripN(d, k) {
 function nextMealLine(k, T) { const M = mealShares(k, T); const m = Object.keys(M).find(x => M[x].kcal); return m ? `<div class="mhint xs mut">Prochain repas · ${esc(m)} ${shareTxt(M[m])}</div>` : ""; }
 function viewTodayN() {
   const k = S.day, d = day(k), t = dayTotals(k), T = Object.assign(targets(), dayTargets(k)), today = todayKey();
-  const all = (d.entries || []).slice().sort((x, y) => (y.t || 0) - (x.t || 0));
+  const all = (typeof oilMain === "function" ? oilMain(d.entries || []) : (d.entries || []).slice()).sort((x, y) => (y.t || 0) - (x.t || 0));
   const prevN = (day(addDays(k, -1)).entries || []).length;
   const sugarMax = r0(T.kcal * 0.1 / 4), satMax = r0(T.kcal * 0.1 / 9);
   const mini = (lab, v, ref, max) => `<span class="tag">${lab} ${r1(v)}/${ref} g</span>`;
