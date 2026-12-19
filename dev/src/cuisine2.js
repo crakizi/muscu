@@ -229,7 +229,7 @@ const CZ_ACT = {
   czSub: el => { S.kTab = CZ_OLD[el.dataset.v] || el.dataset.v; S.czShare = false; window.scrollTo(0, 0); render(); },
   czFold: el => { S.czFold = S.czFold || {}; S.czFold[el.dataset.v] = !S.czFold[el.dataset.v]; render(); },
   // « Copier hier » (bouton du journal) : remplace la version d'actions.js pour retirer aussi du frigo ce qui y est
-  copyYesterday: () => { const es = day(addDays(S.day, -1)).entries || []; if (!es.length) { toast("Rien de noté la veille"); return; }
+  copyYesterday: () => { const es = suCopyable(day(addDays(S.day, -1)).entries); /* sans les compléments cochés (complements.js) */ if (!es.length) { toast("Rien de noté la veille"); return; }
     updDay(d => es.forEach(e => d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })))); const out = entriesConsume(es);
     toast(`${es.length} aliment(s) copiés d'hier` + (out ? ` · ${out} retiré(s) du frigo` : "")); render(); },
   czRecShop: el => { const r = czRecipes().find(x => x.id === el.dataset.v); if (!r) return; const n = shopAddMissing(r.ings, r.name); toast(n ? `${n} article(s) ajouté(s) à la liste` : "Tout est déjà dans ton frigo"); },

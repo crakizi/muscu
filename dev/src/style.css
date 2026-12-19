@@ -489,3 +489,33 @@ body:has(.svpad) .svundo{bottom:350px}body:has(.svpad) .restbar{bottom:342px}
 html.dark .svpills .pchip,html.dark .svrest,html.dark .svgen{background:color-mix(in srgb,var(--mus-accent-dk) 18%,var(--card));color:var(--mus-accent-dk)}
 html.dark .svname,html.dark .svacc,html.dark .svaddex{color:var(--mus-accent-dk)}html.dark .svgenh i{background:var(--mus-accent-dk);color:var(--mus-on-dk)}
 html.dark .svfin,html.dark .svplay,html.dark .svkey.go,html.dark .svrir button.on{background:var(--mus-action-dk);color:var(--mus-on-dk)}
+/* Nutrition — huile de cuisson (huile.js, 19/12) : couleurs neutres, jamais de rouge */
+.oilrow{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;text-align:left;font:inherit;font-size:15px;color:var(--txt);background:color-mix(in srgb,var(--org,#f59e0b) 9%,var(--card));border:1px solid color-mix(in srgb,var(--org,#f59e0b) 30%,var(--line))}
+.oilrow .oilk{font-weight:700;color:var(--txt);white-space:nowrap}
+.oilask{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:6px 2px 0}.oilask .ghost{padding:4px 8px}
+.oilslide{margin:14px 2px 6px}.oilslide input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-color:var(--kc,#0d9488)}.oilslide.off input{opacity:.45}
+.oilwords{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:4px}.oilwords button{background:transparent;color:var(--mut);font-size:12px;font-weight:600;padding:4px 0;border-radius:8px}.oilwords button.on{color:var(--txt);background:var(--chip)}
+.oilopts{margin-top:12px;padding:4px 14px}.oilopt{display:flex;align-items:center;width:100%;gap:8px;background:transparent;color:var(--txt);font:inherit;font-size:15px;padding:12px 0;border-bottom:1px solid var(--line);text-align:left}.oilopts .oilopt:last-of-type{border-bottom:0}
+.oilq b{font-size:20px}
+.entry.oilrow-j{padding:5px 0 7px 14px;border-top:0;margin-top:-6px;color:var(--mut)}.entry.oilrow-j .grow{color:var(--mut)}
+/* Nutrition — lisser un écart (ecart.js, 19/12) : couleurs du domaine, jamais de rouge */
+.ecoffer{background:color-mix(in srgb,var(--org,#f59e0b) 9%,var(--card));border:1px solid color-mix(in srgb,var(--org,#f59e0b) 30%,var(--line))}
+.ecoffer p{margin:6px 0 12px}
+.ecline{margin-top:10px;text-align:center;font-weight:600;color:var(--txt)}
+.ecplan{background:color-mix(in srgb,var(--kc,#0d9488) 8%,var(--card));border:1px solid color-mix(in srgb,var(--kc,#0d9488) 25%,var(--line))}
+.ecplan p{margin:4px 0 0}.ecplan .ghost{color:var(--kc,#0d9488);font-weight:700}
+/* Nutrition — compléments (complements.js, 19/12) : fonction Pro (essai), couleurs du domaine */
+.sucard{padding:12px 14px}.suhead{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:transparent;color:var(--txt);font:inherit;text-align:left;padding:2px 0;min-width:0}
+.suhead .xs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.suok{color:var(--kc);font-size:18px;padding:0 6px}
+.suitems{margin-top:8px;border-top:1px solid var(--line)}.suit{border-bottom:1px solid var(--line);padding:2px 0}.suit:last-child{border-bottom:0}
+.suck{display:flex;align-items:center;gap:10px;width:100%;background:transparent;color:var(--txt);font:inherit;font-size:15px;text-align:left;padding:10px 0;min-height:44px}
+.sucard .finck.on,.sucreat .finck.on{background:var(--kc);border-color:var(--kc);color:var(--on-action,#fff)}
+.sumult{margin:0 0 8px 34px}.sumult .chip{min-height:32px}
+.suline{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 10px;padding:8px 14px;border-radius:12px;background:var(--card);color:var(--mut);font:inherit;font-size:13px;font-weight:600;text-align:left;border:1px solid var(--line)}
+.supro{display:inline-block;vertical-align:middle;margin-left:6px;padding:1px 7px;border-radius:6px;background:var(--kc);color:var(--on-action,#fff);font-size:11px;font-weight:800;letter-spacing:.04em}
+.surow{border-bottom:1px solid var(--line)}.suprow{display:flex;align-items:center;gap:8px;width:100%;background:transparent;color:var(--txt);font:inherit;text-align:left;padding:12px 0;min-height:44px}
+.suedit{padding:0 0 12px}.suedit input[type=number]{max-width:120px}.suaddb{margin-top:8px;color:var(--kc);font-weight:700;padding-left:0}.suadd{margin-top:10px}
+.sucreat{margin:0 0 12px;padding:14px 16px;border-radius:var(--r-lg,16px);background:color-mix(in srgb,var(--nut-accent,#1A6F75) 9%,var(--surface-card,#fff));border:1.5px solid color-mix(in srgb,var(--nut-accent,#1A6F75) 30%,var(--line));color:var(--txt)}
+.sucreat button:not(.sec){background:var(--nut-deep,#0f3d40);color:var(--nut-on,#fff)}.sucreat button.sec{background:var(--surface-card,#fff);color:var(--txt);border:1px solid var(--line)}
+html.dark .sucreat{background:color-mix(in srgb,var(--nut-accent-dk,#6EB2B7) 14%,var(--surface-card,#1b1e23))}html.dark .sucreat button:not(.sec){background:var(--nut-action-dk);color:var(--nut-on-dk)}
+.prorow{margin:18px 6px 28px;font-size:12px;color:var(--mut);opacity:.75}.prorow input{width:16px;height:16px}

@@ -3,11 +3,12 @@ import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { router, Stack } from 'expo-router';
 import { type ReactNode, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { type AlState, paysLine } from '@/data/aliments';
 import { call, useWebVersion } from '@/data/bridge';
 import { allergySummary, extraSummary, fmtAmount, inviteText, type Pair, parseAmount, type PnPatch, type PnState, storeChoices, toggle } from '@/data/profil-nut';
+import { SuProfileCard } from '@/screens/nutrition/complements';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
 
 // Profil › Profil nutrition (lot L3, décision de Vuthy du 18/12). Un but : dire ce que tu manges.
@@ -71,6 +72,18 @@ export function ProfilNutrition() {
             <Text style={[st.small, { color: t.muted, marginTop: space[3] }]}>Les aliments concernés restent visibles, en bas, avec « contient : … ». C’est un repère d’après le nom et l’étiquette, jamais une garantie : vérifie toujours l’emballage. Ce n’est pas un avis médical.</Text>
           </Fold>
           <PaysCard t={t} v={v} />
+          {s.oilOn !== undefined && (
+            <View style={[st.card, { backgroundColor: t.card }]}>
+              <Text style={[st.h, { color: t.text }]}>Cuisson</Text>
+              {/* toute la ligne est l'interrupteur : au simulateur, l'interrupteur seul (SwiftUI comme React Native) ne recevait pas le toucher dans cette feuille (19/12) */}
+              <Pressable onPress={() => tap({ oilOn: !s.oilOn })} style={st.oilRow} accessibilityRole="switch" accessibilityState={{ checked: s.oilOn }}>
+                <Text style={[st.oilLab, { color: t.text }]}>Proposer l’huile de cuisson sous les aliments cuits</Text>
+                <View pointerEvents="none"><Switch value={s.oilOn} trackColor={{ true: t.accent }} /></View>
+              </Pressable>
+              <Text style={[st.small, { color: t.muted, marginTop: space[2] }]}>Une ligne « Huile » déjà remplie avec ton habitude. Jamais sous un produit scanné, une recette ou un plat préparé.</Text>
+            </View>
+          )}
+          <SuProfileCard t={t} />
           <Fold title="Courses et cuisine" sub={extraSummary(s)} on={!!open.plus} t={t} onToggle={() => setOpen(o => ({ ...o, plus: !o.plus }))}>
             <Text style={[st.small, { color: t.muted }]}>Gardé pour les recettes et la liste de courses (bientôt).</Text>
             <Text style={[st.sub, { color: t.text }]}>Budget courses</Text>
@@ -180,6 +193,8 @@ function Fold({ title, sub, on, t, onToggle, children }: { title: string; sub: s
 }
 
 const st = StyleSheet.create({
+  oilRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  oilLab: { flex: 1, fontSize: font.md },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space[5] },
   list: { padding: space[4], gap: space[3], paddingBottom: 60 },
   lead: { fontSize: font.sm, marginHorizontal: space[1] },

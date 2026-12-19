@@ -46,6 +46,7 @@ export default function RootLayout() {
         {/* Journal (lot L5, 18/12) : « Type du jour » et « Copier un jour » en feuilles à la hauteur de leur contenu (sans clavier) */}
         <Stack.Screen name="type-jour" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
         <Stack.Screen name="copier-jour" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
+        <Stack.Screen name="huile" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
         <Stack.Screen name="masquer" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
       </Stack>
     </GestureHandlerRootView>

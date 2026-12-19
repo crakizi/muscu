@@ -38,7 +38,9 @@ const DAY_SRC_LABEL = { "raté": "séance pas faite" };
 function daySrcLabel(src) { return DAY_SRC_LABEL[src] || src; }
 function dayType(k) { return dayTypeInfo(k || todayKey()).type; }
 // Objectifs du jour : même moyenne sur la semaine (lun→dim) que l'objectif actuel, glucides déplacés vers les jours d'entraînement.
-function dayTargets(k) {
+// « Lisser un écart » (ecart.js, 19/12) : pendant un lissage accepté, l'objectif du jour baisse (glucides et lipides seulement).
+function dayTargets(k) { const T = dayTargetsBase(k); return typeof ecApply === "function" ? ecApply(k || todayKey(), T) : T; }
+function dayTargetsBase(k) {
   k = k || todayKey(); const T = targets(); const C = nutCfg(); const I = doneIndex();
   const type = dayTypeInfo(k, I).type;
   const base = { kcal: T.kcal, p: T.p, g: T.c, l: T.f, c: T.c, f: T.f, type, cycle: false };
@@ -90,7 +92,8 @@ function mealHintLine(k, T) { const M = mealShares(k, T); const ks = Object.keys
 function mealGroupsHTML(k, all, entryRow, T) {
   const M = mealShares(k, T);
   return ["", ...MEALS].map(m => { const es = all.filter(e => (e.meal || "") === m); if (!es.length && !(m && M[m])) return "";
-    return `<div class="xs b mut" style="margin-top:10px">${esc(mealLabel(m))}${es.length ? ` · ${r0(es.reduce((s, e) => s + e.n.kcal, 0))} kcal` : ""}</div>` + (es.length ? es.map(entryRow).join("") : `<div class="mhint xs mut row between"><span>Objectif : ${shareTxt(M[m])}</span><button class="ghost small" data-act="openAdd" data-v="${esc(m)}">+ Ajouter</button></div>`); }).join("");
+    const kc = e => e.n.kcal + (typeof oilKidsOf === "function" && e.oilK ? oilKidsOf(e).reduce((s, o) => s + o.n.kcal, 0) : 0);
+    return `<div class="xs b mut" style="margin-top:10px">${esc(mealLabel(m))}${es.length ? ` · ${r0(es.reduce((s, e) => s + kc(e), 0))} kcal` : ""}</div>` + (es.length ? es.map(entryRow).join("") : `<div class="mhint xs mut row between"><span>Objectif : ${shareTxt(M[m])}</span><button class="ghost small" data-act="openAdd" data-v="${esc(m)}">+ Ajouter</button></div>`); }).join("");
 }
 
 // ---- portion automatique (fiche d'ajout d'un aliment) ----
@@ -150,6 +153,10 @@ Object.assign(NUT_ACT, {
 // ===================== NUTRITION — LOT 2 : écran Aujourd'hui épuré =====================
 // Un seul but : voir ce qui reste et noter ce qu'on mange. Le reste est replié.
 function nutEntryRow(e) {
+  const kids = typeof oilKidsOf === "function" && e.oilK ? oilKidsOf(e) : []; // huile de cuisson sous l'aliment (huile.js)
+  return nutEntryRow0(e) + kids.map(oilRowHTML).join("");
+}
+function nutEntryRow0(e) {
   return `<div class="entry" data-act="editEntry" data-v="${e.id}">${e.src === "plan" || e.src === "recette" ? dishImg(e.name, { size: "mini" }) : ""}<div class="grow"><div>${esc(e.name)}${e.brand ? ` <span class="mut xs">${esc(e.brand)}</span>` : ""}</div><div class="mut xs">${e.src === "estim" ? "estimation" : e.src === "rapide" ? "ajout rapide" : e.g + " g"} · P ${r0(e.n.p)} · G ${r0(e.n.c)} · L ${r0(e.n.f)}${e.meal ? " · " + esc(e.meal) : ""}</div></div><div class="b">${r0(e.n.kcal)}</div></div>`;
 }
 // suivi du jour : pastilles remplies seulement, les vides regroupées en une seule
@@ -163,7 +170,7 @@ function dailyStripN(d, k) {
 function nextMealLine(k, T) { const M = mealShares(k, T); const m = Object.keys(M).find(x => M[x].kcal); return m ? `<div class="mhint xs mut">Prochain repas · ${esc(m)} ${shareTxt(M[m])}</div>` : ""; }
 function viewTodayN() {
   const k = S.day, d = day(k), t = dayTotals(k), T = Object.assign(targets(), dayTargets(k)), today = todayKey();
-  const all = (d.entries || []).slice().sort((x, y) => (y.t || 0) - (x.t || 0));
+  const all = (typeof oilMain === "function" ? oilMain(d.entries || []) : (d.entries || []).slice()).sort((x, y) => (y.t || 0) - (x.t || 0));
   const prevN = (day(addDays(k, -1)).entries || []).length;
   const sugarMax = r0(T.kcal * 0.1 / 4), satMax = r0(T.kcal * 0.1 / 9);
   const mini = (lab, v, ref, max) => `<span class="tag">${lab} ${r1(v)}/${ref} g</span>`;
@@ -178,15 +185,17 @@ function viewTodayN() {
        ${k <= today ? `<button class="ghost small" style="width:100%" data-act="estimOpen">Journée oubliée ? Estimer les kcal</button>` : ""}`
     : S.byMeal ? mealGroupsHTML(k, all, nutEntryRow, T) : all.map(nutEntryRow).join("") + nextMealLine(k, T);
   return `${statusBanner()}
-  ${k === today ? `${onboardingHTML()}${checkinCardHTML()}${deloadAdvice() && !isDeloadReal() ? deloadCardHTML() : ""}${bilans().length && bilanDue() ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="blOpen">📸 Bilan photo de la semaine</button>` : ""}` : ""}
+  ${k === today ? `${onboardingHTML()}${typeof ecOfferHTML === "function" ? ecOfferHTML() : ""}${checkinCardHTML()}${deloadAdvice() && !isDeloadReal() ? deloadCardHTML() : ""}${bilans().length && bilanDue() ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="blOpen">📸 Bilan photo de la semaine</button>` : ""}` : ""}
   ${weekStripHTML(k)}
   ${k > today ? "" : dailyStripN(d, k)}
   ${dayTypePillHTML(k)}
-  <div class="card" style="margin-top:4px">${remainHTML(t, T)}
+  <div class="card" style="margin-top:4px">${remainHTML(t, T)}${typeof ecLineHTML === "function" ? ecLineHTML(T) : ""}
     <details class="ndet"><summary class="xs mut">Fibres, sucres, sel…</summary><div class="chips" style="margin-top:6px">${mini("Fibres", t.fib, FIB_GOAL)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>${micro}</details>
     ${k === today ? `<button class="chip" style="margin-top:8px" data-act="aiFinish">💡 Que manger ensuite ?</button>` : ""}
     ${S.aiOut.today ? `<div class="ai-out">${aiRich(S.aiOut.today)}</div>` : ""}
   </div>
+  ${k === today && typeof ecPlanHTML === "function" ? ecPlanHTML() : ""}
+  ${typeof suJournalHTML === "function" ? suJournalHTML(k) : ""}
   <div class="card"><div class="row between"><h3 style="margin:0">Mangé <span class="mut sm">${r0(t.kcal)} kcal</span></h3><div class="row" style="gap:6px">${more}<button class="small" data-act="openAdd" data-v="">+ Ajouter</button></div></div>
     ${list}</div>`;
 }

@@ -272,3 +272,103 @@ Dernier lot de l'étape 1 Nutrition. Branche `claude/nutrition-l5` (contient L0,
 - Vuthy : essayer sur son iPhone (type du jour, copier hier, favoris, ajout rapide, poids) et valider V220 à V226.
 - Après l'étape 1 : santé et pas (hors étape 1).
 
+## 18. Huile de cuisson (19/12/2026, nuit)
+
+Décision de Vuthy : Q50 C · Q51 B · Q52 A, avec sa remarque sur la maquette « une seule information par cran » (`.private/propositions/2026-12-19-nuit/DECISIONS-NUIT.md` § 1, maquette `1-huile.png` « Journal A »). Comparaison : `.private/analyses/concurrents/comparaisons/huile-de-cuisson.md`. Branche `claude/nutrition-nuit-1219`. **Prêt, pas publié.**
+
+**Fait (19/12), pareil sur le web et l'iPhone**
+- **Fiche d'ajout** : sous un aliment CUIT nature de la base, une ligne déjà remplie « 🫒 Huile · Moyen   +120 kcal › » ; le bouton montre le total (« Ajouter · 332 kcal ») et les lipides de l'huile comptent dans les macros de la fiche. Pas de ligne sous : produit scanné ou de marque, « Mes aliments », recette, plan, batch, ajout rapide, estimation IA, aliment cru, l'huile elle-même, nom qui dit déjà le gras (frit, frites, pané, rissolé, chips, confit, sauté, poêlé…).
+- **Départ** : « Rien » pour ce qui est cuit à l'eau (riz, pâtes, semoule, lentilles, pois chiches, haricots, quinoa, pommes de terre à l'eau, œufs durs, « bouilli », « vapeur », « poché »…), « Moyen » pour le reste. **Habitude par famille** (viande, poisson, œufs, légumes, féculents, autre) : le dernier choix sert de départ la fois suivante.
+- **Toucher la ligne** : « Huile pour la cuisson » — Huile / Beurre / Spray, curseur à 5 crans avec un seul mot par cran (Rien, Un peu, Moyen, Beaucoup, Très gras), « Cuisson Poêle ▾ » replié (Poêle, Friture, Four / air fryer), « Autre quantité › » replié (− / + par ½ cuillère ou 1 g, en c. à café, c. à soupe ou g ; part du cran choisi : Moyen = 1 c. à soupe), « OK · +X kcal ».
+- Kcal : huile 0 / 40 / 120 / 240 / 360 ; beurre 0 / 33 / 100 / 200 / 300 ; spray 0 / 5 / 10 / 20 / 30 ; four = moitié ; friture = ce que l'aliment absorbe (écart de lipides Ciqual entre sa version frite et nature, ex. sole 150 g → 13 kcal), sinon « Beaucoup ». Valeurs : Ciqual huile d'olive (899 kcal, 99,9 g de lipides) et beurre doux (753 kcal, 83 g).
+- **« Rien » 3 fois de suite** (hors aliments cuits à l'eau) : « Tu mets souvent « Rien ». Ne plus proposer · Garder » ; la ligne se remet dans **Profil nutrition › Cuisson** (case « Proposer l'huile de cuisson sous les aliments cuits »).
+- **Journal** : l'huile est une vraie ligne à part, juste sous son aliment (« ↳ 🫒 Huile d'olive · Moyen   120 »), comptée dans les totaux, les macros et le total du repas ; modifiable seule (même panneau, « Rien » l'efface) ou effaçable seule ; effacer l'aliment efface son huile ; changer le repas de l'aliment déplace son huile. « Copier hier » garde le lien.
+- Données : `profile.oil = { off, hab: { famille: réglage }, rien }`, gardé hors ligne et synchronisé comme le reste du profil ; la ligne d'huile du journal porte `oilOf` (lien vers `oilK` de l'aliment). Les anciennes journées ne changent pas.
+- Fichiers web : `dev/src/huile.js` (nouveau, ajouté à `build.py` après `profilnut.js`), points d'accroche d'une ligne dans `ui.js` (fiche d'ajout), `actions.js` (saisie des grammes), `core.js` (l'huile n'entre pas dans « Récents »), `nutri2.js` (lignes du journal), `profilnut.js` (carte Cuisson, `oilOn`), fin de `style.css`.
+- Fichiers iPhone : `src/data/huile.ts` (+ `huile.test.ts`, 7 tests), `src/screens/nutrition/oil-panel.tsx` (panneau et ligne), `oil-edit.tsx` + route `src/app/huile.tsx` (feuille « Changer l'huile »), `quantity.tsx` (ligne, bouton, « Ne plus proposer »), `index.tsx` (lignes d'huile sous l'aliment, « Changer l'huile / Supprimer »), `profile.tsx` (carte Cuisson), `nutrition.ts`, `profil-nut.ts`, `_layout.tsx` (1 ligne), pont `bridge.ts` (`food` donne `oil`, `add` reçoit le réglage, `day` donne `oilTxt` / `under`, `del` efface l'huile liée, nouveaux `oilEdit`, `oilSave`, `oilStop`, `oilKeep`).
+- Tests : `dev/testhuile.py` (nouveau, 85 contrôles avec les résultats écrits à la main) ; `testfrigonoms.py` et `testprofilnut.py` adaptés (la ligne d'huile, la carte Cuisson).
+
+**Choix « à valider »** : V231 à V240 (rapport de la nuit du 19/12, à reporter dans `docs/questions-ouvertes.md` par la Coordination).
+- V231 : un seul mot par cran ; les kcal une fois (ligne et bouton) ; les cuillères seulement dans « Autre quantité ».
+- V232 : « grillé/poêlé » et « sauté/poêlé » de Ciqual gardent la ligne (Ciqual les donne sans matière grasse) ; « poêlé » ou « sauté » seuls ne l'ont pas.
+- V233 : friture = écart de lipides Ciqual frit / nature ; pas d'écart trouvé (ou écart nul) = « Beaucoup ».
+- V234 : four / air fryer = moitié de la poêle.
+- V235 : le nom noté est « Huile d'olive » (on ne demande pas quelle huile : toutes ont presque les mêmes kcal).
+- V236 : spray 5 kcal par pulvérisation (5 / 10 / 20 / 30) ; beurre 33 / 100 / 200 / 300.
+- V237 : le compteur « Rien » ignore les aliments cuits à l'eau ; une modification dans le journal change l'habitude mais pas le compteur ; « Garder » remet le compteur à zéro.
+- V238 : familles regroupées (volaille et charcuterie avec la viande ; pommes de terre et légumineuses avec les féculents ; fruits avec les légumes) + une habitude à part pour ce qui est cuit à l'eau.
+- V239 : changer les grammes de l'aliment ne change pas son huile ; un favori ne garde pas le lien (l'huile y devient une ligne « Huile d'olive » normale) ; « Rien » dans la modification efface la ligne d'huile.
+- V240 : pas de ligne sous un ajout rapide ni sous « Mes aliments ».
+
+**Bugs et limites connus**
+- iPhone : l'interrupteur seul (SwiftUI comme React Native) ne recevait pas le toucher dans la feuille Profil nutrition au simulateur ; toute la ligne sert donc d'interrupteur. À revoir sur le vrai iPhone.
+- Pas vérifié sur un vrai iPhone (simulateur seulement). Le curseur SwiftUI a été essayé au toucher des mots ; le glissé du doigt sur le curseur n'a pas été essayé au simulateur.
+- La ligne d'huile d'un favori perd son lien (V239).
+
+**Prochaines étapes**
+- Vuthy : essayer (fiche d'ajout d'un poulet grillé, curseur, journal, Profil nutrition › Cuisson) et valider V231 à V240.
+
+## 19. Lisser un écart (19/12/2026, nuit)
+
+Décision de Vuthy : Q53 B (le lendemain matin), Q54 **+300 kcal**, Q55 (3 jours, 4 au-delà de 1 000 kcal, au plus −300 kcal par jour, jamais sous le plancher) — `.private/propositions/2026-12-19-nuit/DECISIONS-NUIT.md` § 2, maquette `2-ecart.png` (« Moment B » et « Pendant les 3 jours »). Comparaison : `.private/analyses/concurrents/comparaisons/lisser-un-ecart.md`. Branche `claude/nutrition-nuit-1219`. **Prêt, pas publié.**
+
+**Fait (19/12), pareil sur le web et l'iPhone**
+- **Le lendemain** (sur la page d'aujourd'hui seulement, jamais pendant la saisie), si hier a dépassé son objectif du jour d'au moins 300 kcal : carte en haut du journal « Hier : +850 kcal — Tu veux les répartir sur les 3 prochains jours ? −283 kcal par jour, tes protéines ne bougent pas. » [Répartir] [Non merci]. L'écart est mesuré sur l'objectif **de base** d'hier (sans lissage), avec le type du jour.
+- **Répartition** : 3 jours à partir d'aujourd'hui, 4 si l'écart dépasse 1 000 kcal ; baisse égale (850 → 3 × 283, arrondi) ; au plus −300 kcal par jour ; jamais sous le repère minimum de l'app (`kcalFloor` : 1 500 homme / 1 200 femme, V191) ; ce qui ne rentre pas est laissé de côté et la carte le dit (« Tu veux en répartir 900 sur les 3 prochains jours ? »). Déjà au repère minimum : pas de carte.
+- **Pendant** : l'objectif du jour baisse (anneau, macros, repas restants, Accueil, plan de repas de la Cuisine : tout ce qui lit `dayTargets`) ; sous l'anneau « Objectif 2 117 au lieu de 2 400 » ; sous la grande carte « Écart lissé · jour 1 sur 3 — Encore 566 kcal à répartir. Jamais plus de 300 kcal en moins par jour. » + « Arrêter » ; le dernier jour : « Dernier jour : demain, ton objectif habituel revient. »
+- Seuls **les glucides et les lipides** baissent, en proportion de leurs kcal ; **les protéines ne bougent jamais**.
+- Une fois accepté, **le plan ne bouge plus tout seul** : les baisses sont fixées au moment de « Répartir » (le repère minimum est revérifié chaque jour, il ne peut que réduire la baisse). « **Arrêter** » rend l'objectif normal dès aujourd'hui ; les jours passés gardent leur objectif.
+- **Une seule fois par écart** : « Répartir » ou « Non merci » est noté pour ce jour-là ; plus de carte pour lui, même si on modifie hier ensuite. Pas de nouvelle carte pendant un lissage en cours.
+- Pas de carte : en **prise de masse**, si hier est vide (rien noté) ou marqué « journée mal notée », pour la journée en cours (pas finie).
+- **Bilan du lundi** : compare toujours à l'objectif de base (`targets()`, jamais touché par le lissage), sinon il corrigerait deux fois.
+- Jamais de rouge, aucun mot qui juge. Carte du matin aux couleurs chaudes et douces (comme la ligne d'huile), carte du plan aux couleurs du domaine.
+- Données : `profile.ecart = { plan: { from, start, cuts: [kcal…], ex, stop? }, seen: { jour: "ok" | "no" } }` (30 dernières réponses gardées), rangé avec les réglages nutrition (profil : hors ligne, synchronisé). Écrit seulement quand on touche « Répartir », « Non merci » ou « Arrêter ». Rien d'autre ne change dans les données existantes.
+- Fichiers web : `dev/src/ecart.js` (nouveau, ajouté à `build.py` après `huile.js`) ; `nutri2.js` : `dayTargets` = `dayTargetsBase` + lissage (`ecApply`), carte du matin, ligne sous l'anneau, carte du plan (3 points d'accroche) ; fin de `style.css`.
+- Fichiers iPhone : `src/data/ecart.ts` (types, `ecAnswer`, `ecStop`), `src/screens/nutrition/ecart.tsx` (cartes « Hier » et « Écart lissé »), `index.tsx` (cartes au-dessus et au-dessous de la grande carte, ligne dans la grande carte), `nutrition.ts` (type `ec`), pont `bridge.ts` (`day` donne `ec` : textes de la carte, du plan et de la ligne, faits par le web ; nouveaux `ecAnswer`, `ecStop`). Le calcul est fait une seule fois, dans le moteur web : mêmes chiffres et mêmes mots des deux côtés. Avec l'app web publiée plus ancienne : rien ne s'affiche.
+- Tests : `dev/testecart.py` (nouveau, port 8783, 85 contrôles avec les résultats écrits à la main : seuil 299 / 300, 850 → 3 × 283, 1 000 → 3 × 300, 1 200 → 4 × 300, 1 500 → 4 × 300, plancher homme et femme, protéines intactes, prise de masse, journée vide, « Non merci », « Arrêter », jours 2 et 3, bilan du lundi sur la base, pont de l'iPhone, écran du web, 9 dates fixées du lundi au dimanche et la nuit).
+
+**Choix « à valider »** : V241 à V246 (rapport de la nuit du 19/12, à reporter dans `docs/questions-ouvertes.md` par la Coordination).
+- V241 : glucides et lipides baissent en proportion de leurs kcal (ex. −283 : glucides 278 → 233 g, lipides 72 → 60 g).
+- V242 : pas de carte en prise de masse ; carte en maintien, recomposition et sèche.
+- V243 : pas de nouvelle carte pendant un lissage en cours (un nouvel écart pendant le plan n'est pas proposé).
+- V244 : le plancher est le repère minimum déjà dans l'app (1 500 homme / 1 200 femme, non précisé = 1 500) ; s'il réduit la baisse, la carte dit combien on répartit.
+- V245 : « Arrêter » sans fenêtre de confirmation (un toucher, l'objectif revient tout de suite).
+- V246 : la carte est montrée toute la journée du lendemain dès minuit (pas seulement le matin) tant qu'on n'a pas répondu ; le jour d'après elle n'apparaît plus.
+
+**Bugs et limites connus**
+- La dépense de digestion de l'Accueil (10 % de ce qu'on doit manger ce jour-là) suit l'objectif lissé : elle baisse d'environ 28 kcal un jour à −283.
+- Pas vérifié sur un vrai iPhone.
+
+**Prochaines étapes**
+- Vuthy : essayer (noter un gros repas hier, ouvrir le journal le lendemain, « Répartir », puis « Arrêter ») et valider V241 à V246.
+
+## 20. Compléments (19/12/2026, nuit)
+
+Décision de Vuthy : planche 3, Q56 A, avec sa précision — un seul bouton « Tout pris », le détail replié et chaque case modifiable une par une ; caché derrière un interrupteur « Pro (essai) » — `.private/propositions/2026-12-19-nuit/DECISIONS-NUIT.md` § 3, maquette `3-complements.png` (variante B modifiée). Comparaison : `.private/analyses/concurrents/comparaisons/complements.md`. Branche `claude/nutrition-nuit-1219`. **Prêt, pas publié.**
+
+**Fait (19/12), pareil sur le web et l'iPhone**
+- **Pro (essai)** : petite case tout en bas de Profil (page web, aussi affichée dans l'app iPhone), éteinte au départ. Éteinte : rien des compléments n'apparaît nulle part.
+- **Profil › Nutrition › « Compléments » (badge PRO)** : « Suivre mes compléments » (éteint au départ), puis la liste. Liste vide au départ ; « ＋ Ajouter un complément » propose Créatine (5 g), Whey (30 g), Vitamine D, Oméga-3, Magnésium, Multivitamine et « Autre » (nom libre). Toucher une ligne l'ouvre : dose (créatine et whey seulement), « Me le rappeler après la séance » (créatine seulement, allumé par défaut), « Retirer de ma liste ». Texte fixe : « C'est toi qui choisis ce que tu prends et combien : l'app ne donne aucun conseil de dose. » Aucun conseil de dose ni de santé.
+- **Journal** (aujourd'hui et jours passés, pas les jours à venir) : ligne « 💊 Mes compléments — Créatine, whey, vitamine D › » + « Tout pris ✓ ». Le détail replié s'ouvre en touchant la ligne : une case par complément, chacune modifiable ; la whey a « ½ · 1 dose · ×2 ». Quand tout est coché et le détail fermé : petite ligne « 💊 Compléments ✓ ».
+- **Whey** : cochée, elle devient une vraie ligne du journal (« Whey », 30 g = 114 kcal, 23,4 g de protéines, valeurs de l'aliment « Whey protéine » de l'app : 380 kcal et 78 g de protéines pour 100 g) ; décochée, la ligne disparaît. ½ = 15 g, ×2 = 60 g. Les autres comptent 0 kcal (simple case du jour).
+- **Fin de séance** : sur l'onglet Séance, après une séance commencée et terminée aujourd'hui, petite carte « 💊 Créatine prise aujourd'hui ? » [Oui ✓] [Plus tard]. Seulement si Pro + suivi allumés, créatine dans la liste, rappel allumé et créatine pas encore cochée aujourd'hui (c'est la réponse à la question de Vuthy : si elle est déjà cochée, la carte ne vient pas). « Oui » coche la même case que le journal ; « Plus tard » la cache pour la journée. Pas de notification.
+- « Copier un jour », « Même chose qu'hier », favoris et aliments récents ignorent la whey cochée (elle se coche chaque jour).
+- Données : `profile.proTrial` ; `profile.supp = { on, list: [{ id, kind, name, dose?, remind? }] }` (réglages nutrition : hors ligne, synchronisé) ; par jour `d.supp = { id: 1 }` et `d.suLater` ; la whey = ligne du journal avec `suppOf` et `src: "complement"`. Rien ne change dans les données existantes.
+- Fichiers web : `dev/src/complements.js` (nouveau, ajouté à `build.py` après `ecart.js`) ; points d'accroche dans `nutri2.js` (ligne du journal), `profilnut.js` (carte du profil), `seancetab.js` (carte créatine), `core.js` (récents), `actions.js`, `cuisine2.js`, `recipes.js` (copier un jour, favoris) ; fin de `style.css`. La carte créatine n'a pas la classe `card` (sinon le thème la prend pour la grande carte foncée de la page).
+- Fichiers iPhone : `src/data/complements.ts` (+ test), `src/screens/nutrition/complements.tsx` (ligne du journal, carte du profil, carte créatine), `index.tsx`, `profile.tsx`, `screens/seance/index.tsx`, `nutrition.ts`, pont `bridge.ts` (`day` donne `su` ; nouveaux `suTick`, `suAll`, `suState`, `suSave`, `suCreat` ; `vm` donne `creat` ; copier un jour et favoris sans la whey). Les calculs restent dans le moteur web. Avec l'app web publiée plus ancienne : rien ne s'affiche.
+- Tests : `dev/testcomplements.py` (nouveau, port 8786, 60 contrôles avec les résultats écrits à la main). `testscenarios.py` : le compte « 20 contrôles visibles au plus » ne compte plus la carte du matin de « Lisser un écart » (`.ecoffer`, carte temporaire, décision de la Coordination du 19/12).
+
+**Choix « à valider »** : V247 à V250 (rapport de la nuit du 19/12, à reporter dans `docs/questions-ouvertes.md` par la Coordination).
+- V247 : liste vide au départ avec des exemples à toucher (Créatine 5 g avec rappel, Whey 30 g, Vitamine D, Oméga-3, Magnésium, Multivitamine, « Autre ») ; dose seulement pour la créatine et la whey.
+- V248 : la whey cochée va dans le journal « sans repas » (pas dans Collation, pour ne pas fausser les repas restants) ; copier un jour, favoris et récents l'ignorent.
+- V249 : ligne visible aujourd'hui et les jours passés, pas les jours à venir ; carte créatine après une séance commencée aujourd'hui et terminée, jusqu'à « Oui » ou « Plus tard » ; le rappel n'existe que pour la créatine.
+- V250 : « Pro (essai) » est une petite case tout en bas du Profil (`profile.proTrial`, synchronisé) ; « Compléments PRO » est une carte du Profil nutrition, pas un écran à part.
+
+**Bugs et limites connus**
+- La case « Pro (essai) » n'existe que sur la page Profil (web, aussi dans l'app iPhone) ; pas d'interrupteur natif.
+- Le nombre affiché sur « Même chose qu'hier (N kcal) » compte encore les kcal de la whey d'hier, alors que la copie l'ignore.
+- Pas vérifié sur un vrai iPhone (parcours fait sur le simulateur).
+
+**Prochaines étapes**
+- Vuthy : essayer (Profil › Pro (essai), Profil nutrition › Compléments, « Tout pris », décocher la whey, finir une séance) et valider V247 à V250.
+- Quand l'abonnement existera : brancher « Pro (essai) » sur le vrai statut Pro.
