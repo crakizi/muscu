@@ -105,7 +105,7 @@ Object.assign(ACT, {
 // On note dans le document « salle » que la question a été vue (vu : la date), pour qu'elle ne revienne pas, ni sur un autre appareil.
 // Elle ne s'ouvre pas non plus pour quelqu'un qui a déjà réglé quelque chose dans Profil › Ma salle (il a déjà répondu).
 const MS_LIEUX_Q = [["salle", "En salle", "machines, poulies, barres, haltères"], ["maison", "À la maison", "ton matériel à toi"], ["dehors", "Dehors", "poids du corps, barre de traction"]];
-function salleQuestionDue() { const d = salleDoc(); return !d.vu && !lieuOk(d.lieu) && !Object.keys(d.c || {}).length; }
+function salleQuestionDue() { const d = salleDoc(); return !d.vu && !lieuOk(d.lieu) && !Object.keys(d.c || {}).length && !d.e; } // d.e : enseigne déjà choisie (19/12)
 function salleVu() { const d = clone(salleDoc()) || {}; if (d.vu) return false; d.vu = Date.now(); Store.set("salle", d); return true; }
 // l'étape « Où t'entraînes-tu le plus souvent ? » : une étape réutilisable (elle entrera telle quelle dans le questionnaire du début)
 function salleEtapeLieuHTML(st) {
