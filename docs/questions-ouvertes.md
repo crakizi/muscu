@@ -157,7 +157,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V274 | 19/12 | Huile : toutes les pommes de terre et racines cuites (patate douce, manioc, igname…) partent de « Rien », même rôties | `domaines/nutrition.md` § 18 |
 | V275 | 19/12 | Lisser un écart : si l'objectif passe en prise de masse pendant un lissage, le lissage est mis de côté (pas effacé) et reprend si on revient en maintien ou en sèche pendant les jours prévus | `domaines/nutrition.md` § 19 |
 
-### Muscu (155)
+### Muscu (158)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -316,6 +316,9 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V260 | 19/12 | Salles connues : la ligne du Profil n'affiche pas le nom de l'enseigne | `domaines/muscu.md` § 34 |
 | V261 | 19/12 | Salles connues : clever fit en « salle de quartier », Fitness Park en « salle complète » | `domaines/muscu.md` § 34 |
 | V262 | 19/12 | Salles connues : deux « Changer » sur Ma salle (l'enseigne et le matériel) | `domaines/muscu.md` § 34 |
+| V276 | 19/12 | Pavé de la séance web : quand aucun disque ne rentre (21 kg sur une barre de 20 kg), « Par côté : (+0,5 à compléter) », comme l'iPhone ; « Barre seule » seulement si la charge est égale à la barre | `domaines/muscu.md` § 35 |
+| V277 | 19/12 | Séance web : la pastille « Objectif … » et son « ? » sont en haut de l'onglet « Exercice » de la fiche, au-dessus du mannequin (sur l'iPhone, sous « La dernière fois ») | `domaines/muscu.md` § 35 |
+| V278 | 19/12 | La pastille « Objectif … » n'apparaît dans la fiche de l'exercice que pendant une séance, comme sur l'iPhone | `domaines/muscu.md` § 35 |
 
 ### Programmes (5)
 
