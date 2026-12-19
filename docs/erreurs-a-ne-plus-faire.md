@@ -1,6 +1,6 @@
 # Erreurs à ne plus faire
 
-_51 règles au 18/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_53 règles au 19/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi** : lire le bloc 1 au démarrage, puis le bloc qui correspond à sa tâche. Après chaque erreur (vue par Vuthy, un test ou une relecture), ajouter tout de suite une ligne : la règle à suivre, puis ce qui s'était passé.
 
@@ -40,7 +40,7 @@ _51 règles au 18/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 29/11 | Vérifier que la photo montre le bon mouvement et le bon matériel, sinon mettre la silhouette | Une variante sans photo montrait celle d'un autre matériel ; une autre photo montrait le mauvais mouvement |
 | 27/11 | Vérifier l'affichage sur Mac avec le moteur de Safari, pas seulement avec Chrome | Bande blanche et barre d'onglets mal placée dans Safari et l'app Mac, signalées par Vuthy après la publication |
 
-## 4. Tests et captures (17)
+## 4. Tests et captures (18)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -61,8 +61,9 @@ _51 règles au 18/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 01/12 | Vérifier les liens créés pendant les tests et le poids du dossier construit | Un lien qui pointait sur lui-même, créé par erreur, faisait copier 213 Mo en trop |
 | 01/12 | Ne jamais écrire de données personnelles en dur dans le code ni dans les captures de tests | Une relecture en a trouvé après une publication |
 | 11/12 | Essayer au simulateur iPhone toute nouveauté de l'app iPhone **avant** de publier, pas seulement les tests de données | Tri A → Z publié sans essai au simulateur (`docs/domaines/muscu.md` § 19) : la colonne de lettres est partie en ligne alors qu'une lettre lointaine tombait au mauvais endroit ; corrigé le soir même |
+| 19/12 | Un test doit sortir avec un code d'erreur quand un contrôle échoue, sinon une série de tests lancée d'un coup peut le croire vert | `testdisques.py` et `testcharge.py` finissaient sans code d'erreur même en échec ; corrigé le 19/12, le jour où le testeur a trouvé deux fonctions perdues de la séance web qu'ils vérifient |
 
-## 5. Code, données et publication (13)
+## 5. Code, données et publication (14)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -76,6 +77,7 @@ _51 règles au 18/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 01/12 | Ajouter un programme déjà présent sans écraser la version modifiée par la personne | Ré-ajouter un programme du catalogue effaçait « ma version » ; trouvé à la relecture |
 | 01/12 | Relire la liste des décisions et vérifier que chacune est vraiment codée | La fermeture automatique après 5 h, décidée le 29/11, n'avait jamais été codée |
 | 01/12 | Relire le code autour d'un commentaire ajouté sur une ligne existante | Une ligne coupée par un commentaire avait cassé « Ressemble à… › Autre… » depuis une livraison précédente |
-| 17/12 | Quand on remplace un écran, lister toutes les fonctions de l'ancien et vérifier que chacune est reprise | Le chrono des exercices en durée a disparu de la séance iPhone le 06/12, sans que personne le note |
+| 17/12 | Quand on remplace un écran, lister toutes les fonctions de l'ancien et vérifier que chacune est reprise | Le chrono des exercices en durée a disparu de la séance iPhone le 06/12, sans que personne le note. Encore arrivé avec la séance web du 17/12 : deux fonctions décidées par Vuthy le 29/11 (reste impossible à charger sur la barre, pastille « Objectif ») avaient disparu ; trouvé par le testeur, corrigé le 19/12 |
 | 17/12 | Quand une demande peut se lire dans les deux sens (« A au niveau de B »), relire ce qui a déjà été demandé avant, et dans le doute poser la question avant de coder | « La séance de l'app iPhone au niveau du web » a été lue comme « ajouter le web dans l'iPhone » ; on voulait le web au niveau de l'iPhone, comme le 06/12. Une nuit de travail est partie dans l'autre sens |
 | 18/12 | Quand les noms d'une liste changent (nouvelle base d'aliments, exercices renommés), chercher tous les endroits qui retrouvent un élément par son nom (frigo, recettes, favoris, récents) et les tester avec l'ancien et le nouveau nom | La base d'aliments du lot L2 donnait de nouveaux noms : manger la fiche « Poulet, filet… grillé/poêlé » ne retirait plus le « Blanc de poulet (cuit) » rangé au frigo ; vu au lot L5 et corrigé avant la publication |
+| 19/12 | Une règle appliquée à toute une base (ex. la ligne d'huile sous les aliments cuits) : la passer sur toute la base et relire la liste des cas touchés, pas seulement quelques exemples | La ligne d'huile apparaissait sous 54 conserves, plats tout prêts et produits déjà gras (concentré de tomate : +120 kcal sous 20 kcal) ; trouvé par la 2e relecture et corrigé avant la publication (`nutrition.md` § 18) |
