@@ -3,12 +3,39 @@
 //  · mobile/src/data/seance-rows.ts (tableau SÉRIE | PRÉCÉDENT | KG | RÉPS | ✓, lignes à faire, valeurs grises) ;
 //  · mobile/src/data/pad.ts (pavé numérique maison) ; goalTag de mobile/src/data/seance-extra.ts.
 // Ne pas changer une règle d'un seul côté : le test dev/testseanceweb.py compare les deux copies sur les mêmes cas.
-// Données : rien de nouveau. Série notée + « k » facultatif ('d' drop set, 'f' à l'échec) ; w.ex[i].pend = lignes pas encore
+// Données : série notée + « k » facultatif ('d' drop set, 'f' à l'échec ; depuis le 19/12 les techniques avancées, voir TECH) et, pour
+// rest-pause / myo-reps, « rp » = les mini-séries ([6, 3, 2], r = le total) ; w.ex[i].pend = lignes pas encore
 // validées (écrit par l'app iPhone depuis le 06/12, retiré à la fin de la séance). Tout est rangé dans un seul nom global (SVR).
 const SVR = (() => {
-  const kindOf = s => (s.wu ? "w" : s.k === "d" ? "d" : s.k === "f" ? "f" : "n");
+  // types de série (décision Séance 8 du 18/12) : [code, lettre de la colonne SÉRIE, nom en entier, phrase d'explication]
+  // (copie de mobile/src/data/seance-rows.ts : mêmes textes, testés par testtypesserie.py)
+  const TYPES = [["n", "1", "Normale", "Une série de travail classique."],
+    ["w", "W", "Échauffement", "Une série légère pour préparer le muscle. Pas comptée dans le volume ni les records."],
+    ["d", "D", "Drop set", "Juste après une série, tu baisses la charge et tu repars sans repos."],
+    ["f", "F", "À l'échec", "Tu vas jusqu'à ne plus pouvoir faire une seule rep de plus."]];
+  const TECH = [["rp", "RP", "Rest-pause", "Une série, 10 à 20 s de pause, puis encore quelques reps. Note les reps comme ça : 6+3+2."],
+    ["my", "M", "Myo-reps", "Une grosse série, puis de petites séries avec 3 à 5 respirations de pause. Note les reps comme ça : 12+4+4."],
+    ["pa", "P", "Pause", "Tu marques un arrêt de 1 à 2 s au point le plus dur de chaque rep."],
+    ["tp", "T", "Tempo", "Chaque rep à une vitesse fixée, souvent une descente lente de 3 à 4 s."],
+    ["pt", "½", "Partielles", "Des reps sur une partie du mouvement seulement. Pas comptées dans les records."],
+    ["am", "A", "AMRAP", "Le plus de reps possible à cette charge, en gardant une bonne technique."],
+    ["ng", "N", "Négatives", "Seulement la descente, lente ; on t'aide à remonter. Pas comptées dans les records."]];
+  const KNOWN = [...TYPES, ...TECH].map(x => x[0]).filter(k => k !== "n" && k !== "w"), MULTI = ["rp", "my"];
+  const typeOf = k => [...TYPES, ...TECH].find(x => x[0] === k) || TYPES[0];
+  const isMulti = k => MULTI.includes(k);
+  const kindOf = s => (s.wu ? "w" : KNOWN.includes(s.k) ? s.k : "n");
   const clsOf = k => (k === "w" ? "w" : k === "d" ? "d" : "work");
-  const asKind = t => (t === "w" || t === "d" || t === "f" ? t : "n");
+  const asKind = t => (t === "w" || KNOWN.includes(t) ? t : "n");
+  // « série 2 », « échauffement », « série 2 · Rest-pause » (haut du pavé, menus, « … retirée »)
+  const kindName = r => (r.kind === "w" ? "échauffement" : r.kind === "d" ? "drop set" : r.kind === "n" ? `série ${r.label}` : r.kind === "f" ? `série ${r.rank + 1}` : `série ${r.rank + 1} · ${typeOf(r.kind)[2]}`);
+  const kindSay = r => (r.kind === "w" ? "Échauffement" : r.kind === "d" ? "Drop set" : r.kind === "n" ? `Série ${r.label}` : r.kind === "f" ? `Série ${r.rank + 1} à l'échec` : `Série ${r.rank + 1} en ${typeOf(r.kind)[2]}`);
+  // « 6+3+2 » → { r: 11, rp: [6, 3, 2] } ; « 8 » → { r: 8, rp: null } ; vide → null
+  function parseReps(text) {
+    const parts = String(text == null ? "" : text).split("+").filter(x => x !== "").map(x => parseInt(x, 10)).filter(x => isFinite(x) && x >= 0);
+    if (!parts.length) return null; if (parts.length === 1) return { r: parts[0], rp: null };
+    return { r: parts.reduce((a, b) => a + b, 0), rp: parts };
+  }
+  const repsTxt = (r, rp) => (Array.isArray(rp) && rp.length > 1 ? rp.join("+") : r == null ? "" : String(Math.round(r * 100) / 100).replace(".", ","));
   const nz = v => { const x = +v; return isFinite(x) ? x : 0; };
   const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
   const roundTo = (v, step) => { const s = step > 0 ? step : 2.5; return Math.max(0, Math.round(Math.round(v / s) * s * 100) / 100); };
@@ -38,7 +65,8 @@ const SVR = (() => {
     return inc > 0 ? inc : 2.5;
   }
   const W_RAMP = [[0.5, 10], [0.7, 6], [0.85, 3]];
-  const valsOf = s => ({ w: nz(s.w), r: nz(s.r), sec: s.sec != null ? nz(s.sec) : null, km: s.km != null ? nz(s.km) : null });
+  const valsOf = s => { const v = { w: nz(s.w), r: nz(s.r), sec: s.sec != null ? nz(s.sec) : null, km: s.km != null ? nz(s.km) : null };
+    if (Array.isArray(s.rp) && s.rp.length > 1) v.rp = s.rp.map(nz); return v; };
 
   // x : { sets, pend, prev, planK, planN, sug, rr, mt, step, eq, sib, bw, bar, start }
   function buildRows(x) {
@@ -49,7 +77,7 @@ const SVR = (() => {
     const hasStart = mt === "wr" && x.start != null && x.start > 0, st = hasStart && !sets.some(z => clsOf(kindOf(z)) === "work") ? x.start : null;
     const rows = [];
     const head = kind => { const cls = clsOf(kind), rank = cnt[cls]++; return { kind, cls, rank, prev: P[cls][rank] ?? null,
-      label: kind === "w" ? "W" : kind === "d" ? "D" : kind === "f" ? "F" : String(rank + 1) }; };
+      label: kind === "n" ? String(rank + 1) : typeOf(kind)[1] }; };
     sets.forEach((s, idx) => { const h = head(kindOf(s)); const g = h.cls !== "w" && h.prev ? setCmp(s, h.prev, mt, x.bw || 75) : null;
       rows.push(Object.assign({}, h, { logged: true, idx, vals: valsOf(s), rir: s.rir ?? null, typed: { w: true, r: true, sec: true, km: true }, up: g === 1, cmp: g })); });
     pend.forEach((p, idx) => {
@@ -57,6 +85,7 @@ const SVR = (() => {
       const g = grey(h, p, above), typed = { w: p.w != null, r: p.r != null, sec: p.sec != null, km: p.km != null };
       rows.push(Object.assign({}, h, { logged: false, idx, typed, up: false, cmp: null, rir: p.rir ?? null,
         vals: { w: typed.w ? nz(p.w) : g.w, r: typed.r ? nz(p.r) : g.r, sec: typed.sec ? nz(p.sec) : g.sec ?? null, km: typed.km ? nz(p.km) : g.km ?? null } }));
+      const rp = !isMulti(h.kind) ? null : typed.r ? (Array.isArray(p.rp) && p.rp.length > 1 ? p.rp.map(nz) : null) : g.rp || null; if (rp) rows[rows.length - 1].vals.rp = rp; // « 6+3+2 »
     });
     return rows;
     function grey(h, p, above) {
@@ -76,6 +105,7 @@ const SVR = (() => {
       }
       const sw = sibW[h.rank] ?? sibW[sibW.length - 1];
       const w = mt === "r" ? 0 : (mt === "wr" && x.sug && x.sug.w != null ? x.sug.w : null) ?? (pv && pv.w) ?? st ?? (above && above.w) ?? null;
+      if (isMulti(h.kind) && pv && pv.rp) return { w, r: pv.r, rp: pv.rp }; // rest-pause, myo-reps : les mêmes mini-séries que la dernière fois
       const r = mt !== "r" && x.sug && x.sug.up ? lo : pv ? repsNext(pv.r) : sw ? clamp(nz(sw.r), lo, hi) : (above && above.r) ?? hi;
       return { w, r };
     }
@@ -105,6 +135,7 @@ const SVR = (() => {
     const p = { k: r.kind };
     if (r.typed.w && r.vals.w != null) p.w = r.vals.w; if (r.typed.r && r.vals.r != null) p.r = r.vals.r;
     if (r.typed.sec && r.vals.sec != null) p.sec = r.vals.sec; if (r.typed.km && r.vals.km != null) p.km = r.vals.km;
+    if (r.typed.r && isMulti(r.kind) && r.vals.rp) p.rp = r.vals.rp.slice();
     if (r.rir != null) p.rir = r.rir;
     return p;
   }
@@ -112,7 +143,8 @@ const SVR = (() => {
     const row = rows[at], todo = rows.filter(r => !r.logged), pos = todo.indexOf(row);
     const set = { w: nz(row.vals.w), r: nz(row.vals.r), wu: row.kind === "w" };
     if (row.vals.sec != null && row.vals.sec > 0) set.sec = row.vals.sec; if (row.vals.km != null && row.vals.km > 0) set.km = row.vals.km;
-    if (row.kind === "d" || row.kind === "f") set.k = row.kind;
+    if (row.kind !== "n" && row.kind !== "w") set.k = row.kind;
+    if (isMulti(row.kind) && row.vals.rp) set.rp = row.vals.rp.slice();
     if (row.kind !== "w" && row.rir != null) set.rir = row.rir;
     const keep = todo.filter((r, k) => k !== pos && !(row.kind !== "w" && r.kind === "w" && k < pos));
     return { set, pend: keep.map(toPend) };
@@ -120,7 +152,17 @@ const SVR = (() => {
   const pendOf = rows => rows.filter(r => !r.logged).map(toPend);
   function addRow(rows) { const last = rows[rows.length - 1]; return [...pendOf(rows), { k: last && last.kind === "d" ? "d" : "n", cp: true }]; }
   function removePending(rows, at) { return rows.filter((r, k) => !r.logged && k !== at).map(toPend); }
-  function setKindPending(rows, at, k) { return rows.filter(r => !r.logged).map(r => (r === rows[at] ? Object.assign(toPend(r), { k }) : toPend(r))); }
+  function setKindPending(rows, at, k) { return rows.filter(r => !r.logged).map(r => { if (r !== rows[at]) return toPend(r); const p = Object.assign(toPend(r), { k }); if (!isMulti(k)) delete p.rp; return p; }); }
+  // reps tapées « 6+3+2 » (rest-pause, myo-reps) : r = le total, rp = les mini-séries ; un seul nombre efface rp
+  function typeReps(rows, at, v) {
+    return rows.filter(r => !r.logged).map(r => { if (r !== rows[at]) return toPend(r); const p = toPend(r); delete p.rp;
+      if (v == null) delete p.r; else { p.r = v.r; if (v.rp && isMulti(r.kind)) p.rp = v.rp.slice(); } return p; });
+  }
+  // type d'une série déjà notée : { wu, k, rp } à écrire (rp gardé seulement en rest-pause / myo-reps)
+  function kindPatch(s, k) {
+    const o = Object.assign({}, s); if (k === "w") { o.wu = true; o.rir = null; delete o.k; } else { o.wu = false; if (k === "n") delete o.k; else o.k = k; }
+    if (!isMulti(k)) delete o.rp; return o;
+  }
   function typePending(rows, at, field, v) {
     return rows.filter(r => !r.logged).map(r => { if (r !== rows[at]) return toPend(r); const p = toPend(r); if (v == null) delete p[field]; else p[field] = v; return p; });
   }
@@ -166,6 +208,7 @@ const SVR = (() => {
   const INT_FIELDS = ["r", "sec"], MAXLEN = 6;
   function padKey(st, key, field) {
     if (field === "min") return padTime(st, key);
+    if (field === "rp") return padReps(st, key);
     const int = INT_FIELDS.includes(field), dec = 2;
     if (key === "⌫") return st.fresh ? { text: "", fresh: false } : { text: st.text.slice(0, -1), fresh: false };
     if (key === ",") {
@@ -173,12 +216,23 @@ const SVR = (() => {
       if (st.fresh || st.text === "") return { text: "0,", fresh: false };
       return st.text.includes(",") ? st : { text: st.text + ",", fresh: false };
     }
+    if (key === "+") return st;
     if (!/^[0-9]$/.test(key)) return st;
     if (st.fresh) return { text: key, fresh: false };
     const t = st.text === "0" ? key : st.text + key, parts = t.split(",");
     if (parts[1] != null && parts[1].length > dec) return st;
     if (t.replace(",", "").length > MAXLEN) return st;
     return { text: t, fresh: false };
+  }
+  // reps « 6+3+2 » : « + » entre les mini-séries (au plus 8), 3 chiffres au plus par mini-série ; « + » sur une case grise garde son nombre
+  function padReps(st, key) {
+    const t = st.fresh ? "" : st.text, last = t.split("+").pop();
+    if (key === "⌫") return st.fresh ? { text: "", fresh: false } : { text: t.slice(0, -1), fresh: false };
+    if (key === "+" || key === ",") { const b = st.fresh ? st.text : t; return b === "" || b.endsWith("+") || b.split("+").length >= 8 ? (st.fresh ? { text: b, fresh: false } : st) : { text: b + "+", fresh: false }; }
+    if (!/^[0-9]$/.test(key)) return st;
+    if (st.fresh) return { text: key, fresh: false };
+    if (last === "0") return { text: t.slice(0, -1) + key, fresh: false };
+    return last.length >= 3 ? st : { text: t + key, fresh: false };
   }
   const autoTime = d => (d.length < 3 || (d.length === 3 && +d.slice(-2) > 59) ? d : `${d.slice(0, -2)}:${d.slice(-2)}`);
   function padTime(st, key) {
@@ -195,8 +249,10 @@ const SVR = (() => {
   const fmtNum = v => (v == null ? "" : String(Math.round(v * 100) / 100).replace(".", ","));
   function padNum(text) { if (text === "" || text === "0,") return text === "0," ? 0 : null; const v = parseFloat(text.replace(",", ".")); return isFinite(v) ? v : null; }
   const cellTxt = (f, v) => (f === "min" ? fmtTime(v) : fmtNum(v));
-  const cellVal = (f, text) => (f === "min" ? parseTime(text) : padNum(text));
-  const padStep = (f, kg) => (f === "r" ? 1 : f === "sec" ? 5 : f === "km" ? 0.1 : f === "min" ? 30 : kg);
+  const cellVal = (f, text) => (f === "min" ? parseTime(text) : f === "rp" ? (p => (p ? p.r : null))(parseReps(text)) : padNum(text));
+  // texte d'une case du tableau (reps « 6+3+2 » en rest-pause / myo-reps)
+  const cellShow = (row, f, pf) => (f === "r" && row.vals.rp ? repsTxt(row.vals.r, row.vals.rp) : cellTxt(pf || f, row.vals[f]));
+  const padStep = (f, kg) => (f === "r" || f === "rp" ? 1 : f === "sec" ? 5 : f === "km" ? 0.1 : f === "min" ? 30 : kg);
   const stepBy = (v, step, dir) => Math.max(0, Math.round(((v ?? 0) + dir * step) * 100) / 100);
   const stepLabel = (step, dir) => `${dir < 0 ? "−" : "+"} ${fmtNum(step)}`;
   function nextCell(fields, rows, at) {
@@ -211,6 +267,6 @@ const SVR = (() => {
     if (mt === "dist") return [{ f: "km", lab: "KM" }, { f: "sec", lab: "TEMPS", pf: "min" }];
     return [{ f: "w", lab: mt === "lest" ? "+KG" : mt === "assist" ? "AIDE" : "KG" }, { f: "r", lab: "RÉPS" }];
   }
-  return { kindOf, clsOf, byCls, defaultKinds, pendingOf, stepFor, buildRows, canLog, bigAsk, bigMsg, afterLog, toPend, pendOf, addRow, removePending, setKindPending, typePending,
+  return { TYPES, TECH, typeOf, isMulti, kindName, kindSay, parseReps, repsTxt, typeReps, kindPatch, cellShow, kindOf, clsOf, byCls, defaultKinds, pendingOf, stepFor, buildRows, canLog, bigAsk, bigMsg, afterLog, toPend, pendOf, addRow, removePending, setKindPending, typePending,
     missing, moreLastTime, startLine, variantLine, liveTotals, nextGoal, goalTag, padKey, parseTime, fmtTime, fmtNum, padNum, cellTxt, cellVal, padStep, stepBy, stepLabel, nextCell, colsOf, roundTo };
 })();

@@ -153,7 +153,7 @@ function workouts() { return Store.ids("w-").map(k => Object.assign({ _id: k }, 
 const liveWorkout = () => workouts().find(w => w.live);
 // série de travail : pas l'échauffement, et des reps, une durée ou une distance (types de mesure, measure.js, 30/11)
 const workSets = e => (e.sets || []).filter(isWorkSet);
-const e1rm = s => s.w * (1 + s.r / 30); // Epley
+const e1rm = s => { const v = mRecView(s); return v ? v.w * (1 + v.r / 30) : 0; }; // Epley ; « 6+3+2 », partielles, négatives : measure.js (types de série, 18/12)
 // « Dernière fois » : n'importe quelle séance (défaut) ou la même routine (réglage Profil → Séance, idée Hevy « Précédent »)
 const lastScope = () => profile().lastScope === "routine" ? "routine" : "any";
 const routineOf = w => lastScope() === "routine" && w ? w.name : undefined;
@@ -248,7 +248,7 @@ function suggestion(exId, excludeId, routine) {
   if (mt !== "wr") { const s = sugM(mt, h.length ? h[0].sets : null, [lo, hi], inc || 2.5); return Object.assign(s, { mt, up: s.kind === "up", text: sugPillM(s, mt).goal }); }
   // kind / top / lo / hi : seulement pour écrire la pastille (sugPill) ; le calcul du conseil est inchangé
   if (!h.length) return { text: `Première fois : trouve une charge pour ${lo}-${hi} reps à RIR 1-2.`, w: null, kind: "first", lo, hi };
-  const last = h[0].sets; const topW = Math.max(...last.map(s => s.w));
+  const last = (L => (L.length ? L : h[0].sets))(h[0].sets.map(mRecView).filter(Boolean)); /* types de série (18/12) : « 6+3+2 » = sa plus longue mini-série ; partielles, négatives à part */ const topW = Math.max(...last.map(s => s.w));
   const atTop = last.filter(s => s.w === topW);
   if (atTop.every(s => s.r >= hi)) return { text: `Toutes tes séries à ${topW} kg ont atteint ${hi} reps → monte à ${r1(topW + inc)} kg (ou le cran suivant) et vise ${lo}+ reps.`, w: r1(topW + inc), up: true, kind: "up", top: topW, lo, hi };
   if (atTop.some(s => s.r < lo)) return { text: `En dessous de ${lo} reps la dernière fois : garde ${topW} kg et vise ${lo}-${hi} reps.`, w: topW, kind: "under", top: topW, lo, hi };

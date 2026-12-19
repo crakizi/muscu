@@ -10,6 +10,19 @@ const mNum = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
 const mKg = (v) => `${mNum(v)} kg`;
 const mE1rm = (w, r) => w * (1 + r / 30); // Epley, comme le reste de l'app
 const mReps = (r) => `${r} rep${r > 1 ? 's' : ''}`;
+// Types de série (décision Séance 8 du 18/12) : « k » facultatif d'une série = 'd' drop set, 'f' à l'échec, et les techniques avancées
+// 'rp' rest-pause, 'my' myo-reps, 'pa' pause, 'tp' tempo, 'pt' partielles, 'am' AMRAP, 'ng' négatives. Rest-pause et myo-reps s'écrivent
+// « 6+3+2 » : r = le total (11, compté dans le volume et les reps de la séance) + rp = [6, 3, 2]. Pour les records, le 1RM estimé
+// et la charge conseillée, une série « 6+3+2 » compte comme sa plus longue mini-série (6), et les partielles / négatives ne comptent
+// pas (choix prudents V311, V312). Même règle dans l'app iPhone : mobile/src/data/measure.ts (recView), cas communs measure.cases.json.
+const M_NOREC = ['pt', 'ng'];
+const mRpOf = (s) => (s && Array.isArray(s.rp) && s.rp.length > 1 ? s.rp.map(mN) : null);
+function mRecView(s) {
+  if (!s) return null; if (!s.wu && M_NOREC.includes(s.k)) return null;
+  const rp = mRpOf(s); return rp ? Object.assign({}, s, { r: Math.max(...rp) }) : s;
+}
+const mRepsTxt = (s) => { const rp = mRpOf(s); return rp ? rp.join('+') : String(mN(s && s.r)); };
+const mRepsS = (s) => (mRpOf(s) ? `${mRepsTxt(s)} reps` : mReps(mN(s.r)));
 
 const MT_LABEL = { wr: 'Poids × reps', r: 'Reps seules', lest: 'Lesté (+kg)', assist: 'Assisté (−kg)', time: 'Durée', dist: 'Distance' };
 const asMt = v => (typeof v === 'string' && v in MT_LABEL ? v : 'wr');
@@ -25,22 +38,22 @@ function fmtSec(sec) {
 const isWorkSet = (s) => !s.wu && (mN(s.r) > 0 || mN(s.sec) > 0 || mN(s.km) > 0);
 
 function fmtSet(s, mt) {
-  const w = mN(s.w), r = mN(s.r);
-  if (mt === 'r') return mReps(r);
-  if (mt === 'lest') return w > 0 ? `+${mKg(w)} × ${r}` : mReps(r);
-  if (mt === 'assist') return w > 0 ? `Aide ${mKg(w)} × ${r}` : mReps(r);
+  const w = mN(s.w), r = mRepsTxt(s);
+  if (mt === 'r') return mRepsS(s);
+  if (mt === 'lest') return w > 0 ? `+${mKg(w)} × ${r}` : mRepsS(s);
+  if (mt === 'assist') return w > 0 ? `Aide ${mKg(w)} × ${r}` : mRepsS(s);
   // série notée avant la 3b avec la carte poids × reps (pas de durée / distance) : on l'affiche telle quelle
-  if ((mt === 'time' && !(mN(s.sec) > 0)) || (mt === 'dist' && !(mN(s.km) > 0))) return w > 0 ? `${mKg(w)} × ${r}` : mReps(r);
+  if ((mt === 'time' && !(mN(s.sec) > 0)) || (mt === 'dist' && !(mN(s.km) > 0))) return w > 0 ? `${mKg(w)} × ${r}` : mRepsS(s);
   if (mt === 'time') return fmtSec(mN(s.sec));
   if (mt === 'dist') return mN(s.sec) > 0 ? `${mNum(mN(s.km))} km · ${fmtSec(mN(s.sec))}` : `${mNum(mN(s.km))} km`;
   return `${mKg(w)} × ${r}`;
 }
 function fmtShort(s, mt) {
-  const w = mN(s.w), r = mN(s.r);
-  if (mt === 'r') return mReps(r);
-  if (mt === 'lest') return w > 0 ? `+${mNum(w)}×${r}` : mReps(r);
-  if (mt === 'assist') return w > 0 ? `−${mNum(w)}×${r}` : mReps(r);
-  if ((mt === 'time' && !(mN(s.sec) > 0)) || (mt === 'dist' && !(mN(s.km) > 0))) return w > 0 ? `${mNum(w)}×${r}` : mReps(r);
+  const w = mN(s.w), r = mRepsTxt(s);
+  if (mt === 'r') return mRepsS(s);
+  if (mt === 'lest') return w > 0 ? `+${mNum(w)}×${r}` : mRepsS(s);
+  if (mt === 'assist') return w > 0 ? `−${mNum(w)}×${r}` : mRepsS(s);
+  if ((mt === 'time' && !(mN(s.sec) > 0)) || (mt === 'dist' && !(mN(s.km) > 0))) return w > 0 ? `${mNum(w)}×${r}` : mRepsS(s);
   if (mt === 'time') return fmtSec(mN(s.sec));
   if (mt === 'dist') return `${mNum(mN(s.km))} km`;
   return `${mNum(w)}×${r}`;
@@ -48,6 +61,7 @@ function fmtShort(s, mt) {
 
 // score d'une série (record, courbe) : lesté / assisté comptent le poids du corps, pour que moins d'aide = mieux
 function setScore(s, mt, bw) {
+  s = mRecView(s); if (!s) return 0; // partielles, négatives : pas de score ; « 6+3+2 » : sa plus longue mini-série
   const w = mN(s.w), r = mN(s.r), b = mN(bw) || 75;
   if (mt === 'r') return r;
   if (mt === 'time') return mN(s.sec);
@@ -68,7 +82,8 @@ function setScore(s, mt, bw) {
 const REC_LABELS = { charge: 'charge max', one: '1 rep (vrai 1RM)', aid: "moins d'aide", reps: 'reps max', volume: 'volume max (série)', time: 'durée max', dist: 'distance max' };
 function recordPrior(sets, base) {
   const p = base ? Object.assign({}, base) : { nR: 0, maxW: 0, maxR: 0, maxVol: 0, minAid: null, maxSec: 0, maxKm: 0 };
-  (sets || []).forEach((s) => {
+  (sets || []).forEach((s0) => {
+    const s = mRecView(s0); if (!s) return;
     const w = mN(s.w), r = mN(s.r);
     if (r > 0) { p.nR++; p.maxW = Math.max(p.maxW, w); p.maxR = Math.max(p.maxR, r); p.maxVol = Math.max(p.maxVol, w * r); p.minAid = p.minAid == null ? w : Math.min(p.minAid, w); }
     p.maxSec = Math.max(p.maxSec, mN(s.sec)); p.maxKm = Math.max(p.maxKm, mN(s.km));
@@ -77,7 +92,8 @@ function recordPrior(sets, base) {
 }
 // tous les records battus par une série, dans l'ordre de la liste
 function recordKinds(s, p, mt) {
-  const out = [], E = 1e-9, w = mN(s.w), r = mN(s.r);
+  const out = []; s = mRecView(s); if (!s) return out;
+  const E = 1e-9, w = mN(s.w), r = mN(s.r);
   if (!p) return out;
   if (mt === 'time') return mN(s.sec) > 0 && p.maxSec > 0 && mN(s.sec) > p.maxSec + E ? ['time'] : out;
   if (mt === 'dist') return mN(s.km) > 0 && p.maxKm > 0 && mN(s.km) > p.maxKm + E ? ['dist'] : out;

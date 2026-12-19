@@ -45,7 +45,7 @@ const DON = (() => {
   const two = n => String(n).padStart(2, "0");
   const dFr = d => `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()}`, hFr = d => `${two(d.getHours())}:${two(d.getMinutes())}`;
   const csv = rows => "\uFEFF" + rows.map(r => r.map(cell).join(";")).join("\r\n") + "\r\n";
-  const KIND = s => (s.wu ? "Échauffement" : s.k === "d" ? "Dégressive" : s.k === "f" ? "Échec" : "Normale");
+  const KIND = s => (s.wu ? "Échauffement" : s.k === "d" ? "Dégressive" : s.k === "f" ? "Échec" : typeof SVR !== "undefined" && SVR.kindOf(s) !== "n" ? `${SVR.typeOf(s.k)[2]}${Array.isArray(s.rp) && s.rp.length > 1 ? ` (${s.rp.join("+")})` : ""}` : "Normale"); // techniques avancées (18/12) : nom en entier, mini-séries entre parenthèses
   function csvSeances(docs, nameOf, mtOf) {
     const rows = [["Date", "Heure", "Séance", "Exercice", "N°", "Type", "Charge", "Unité", "Reps", "Durée (s)", "Distance (km)", "RIR", "Note de séance"]];
     Object.keys(docs).filter(k => k.startsWith("w-") && isObj(docs[k]) && !docs[k].live).map(k => docs[k]).sort((a, b) => (a.start || 0) - (b.start || 0)).forEach(w => {

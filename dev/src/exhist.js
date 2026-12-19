@@ -70,7 +70,7 @@ function hcDeltaText(d, mt, met) {
 // records personnels de tous les temps : [{ k, label, val, note }] ; à égalité, la série la plus récente
 function hcPRs(rows, mt, bw, now) {
   const all = [], out = [], add = (k, label, val, note) => out.push({ k, label, val, note });
-  rows.forEach((x) => x.sets.forEach((s) => all.push({ w: mN(s.w), r: mN(s.r), sec: mN(s.sec), km: mN(s.km), date: x.date })));
+  rows.forEach((x) => x.sets.forEach((s0) => { const s = mRecView(s0); if (s) all.push({ w: mN(s.w), r: mN(s.r), sec: mN(s.sec), km: mN(s.km), date: x.date }); })); // types de série (18/12) : « 6+3+2 » = sa plus longue mini-série ; partielles, négatives à part
   const best = (arr, better) => arr.reduce((b, s) => (!b || better(s, b) ? s : b), null);
   const reps = all.filter((s) => s.r > 0);
   if (mt === 'time') { const b = best(all.filter((s) => s.sec > 0), (s, o) => s.sec > o.sec); if (b) add('time', 'Durée max', fmtSec(b.sec), hcDay(b.date, now)); return out; }
@@ -112,7 +112,7 @@ function hcPRs(rows, mt, bw, now) {
 function hcRepBest(rows, mt) {
   if (mt !== 'wr' && mt !== 'lest') return [];
   const sets = [], E = 1e-9;
-  rows.forEach((x, k) => x.sets.forEach((s) => { if (mN(s.r) > 0) sets.push({ w: mN(s.w), r: mN(s.r), k }); }));
+  rows.forEach((x, k) => x.sets.forEach((s0) => { const s = mRecView(s0); if (s && mN(s.r) > 0) sets.push({ w: mN(s.w), r: mN(s.r), k }); }));
   const ns = [...new Set(sets.map((s) => s.r))].sort((a, b) => a - b);
   return ns.map((n) => {
     const ok = sets.filter((s) => s.r >= n), w = Math.max(...ok.map((s) => s.w)), prev = Math.max(0, ...ok.filter((s) => s.k > 0).map((s) => s.w));

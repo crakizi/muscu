@@ -9,7 +9,7 @@
 
 // ---------- données d'un exercice (copie de ce que le pont iPhone calcule, mobile/src/data/bridge.ts) ----------
 const svIsWork = s => !s.wu && ((+s.r || 0) > 0 || (+s.sec || 0) > 0 || (+s.km || 0) > 0);
-const svSetOut = s => { const o = { w: +s.w || 0, r: +s.r || 0, wu: !!s.wu }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.k === "d" || s.k === "f") o.k = s.k; if (s.rir != null) o.rir = s.rir; return o; };
+const svSetOut = s => { const o = { w: +s.w || 0, r: +s.r || 0, wu: !!s.wu }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.k && SVR.kindOf(s) === s.k) o.k = s.k; if (Array.isArray(s.rp) && s.rp.length > 1) o.rp = s.rp.slice(); if (s.rir != null) o.rir = s.rir; return o; };
 // la dernière séance de cet exercice (même variante), toutes ses séries : colonne PRÉCÉDENT
 function svLastFull(all, exId, exclude, routine) {
   for (const w of all) { if (w._id === exclude || w.live || (routine && w.name !== routine)) continue;
@@ -132,16 +132,16 @@ function svBlockHTML(w, i) {
   const head = rows.length ? `<div class="svtr svthd"><span class="svcn">SÉRIE</span><span class="svcp">PRÉCÉDENT</span>${cols.map(c => `<span class="svcv ${mt === "time" ? "t" : cols.length === 1 ? "wide" : ""}">${c.lab}</span>`).join("")}${mt === "time" ? `<span class="svcg"></span>` : ""}<span class="svco">✓</span></div>` : "";
   const body = rows.map((row, k) => {
     const rec = row.logged ? recs[row.idx] : null, on = st.focus && st.focus.i === i && st.focus.row === k, chr = ch && ch.row === k ? ch : null;
-    const prevTxt = row.prev ? fmt(row.prev) : "—", kl = row.kind === "w" ? "Échauffement" : row.kind === "d" ? "Drop set" : row.kind === "f" ? `Série ${row.rank + 1} à l'échec` : `Série ${row.label}`;
+    const prevTxt = row.prev ? fmt(row.prev) : "—", kl = SVR.kindSay(row);
     const cells = cols.map((c, ci) => { const cellOn = on && st.focus.field === c.f, typed = row.logged || row.typed[c.f], v = row.vals[c.f];
-      const txt = chr && chr.on ? SVR.fmtNum(chr.goal || v) : cellOn && st.pad && !st.pad.fresh ? st.pad.text : SVR.cellTxt(c.pf || c.f, v);
+      const txt = chr && chr.on ? SVR.fmtNum(chr.goal || v) : cellOn && st.pad && !st.pad.fresh ? st.pad.text : SVR.cellShow(row, c.f, c.pf);
       return `<button class="svcv ${mt === "time" ? "t" : cols.length === 1 ? "wide" : ""}" data-act="svCell" data-i="${i}" data-r="${k}" data-f="${c.f}" ${chr && chr.on ? "disabled" : ""} aria-label="${c.lab} : ${esc(txt || "vide")}${typed ? "" : ", proposé"}. Toucher pour taper"><span class="svbox ${row.logged ? "lg" : ""} ${cellOn ? "on" : ""} ${typed || (cellOn && st.pad && !st.pad.fresh) ? "typed" : ""}">${chr && chr.on ? `<span class="svchrlive" data-t0="${chr.t0}" data-goal="${chr.goal || 0}">${svClock((Date.now() - chr.t0))}</span>` : esc(txt || "–")}${row.up && ci === cols.length - 1 ? `<i class="svup" aria-label="mieux que la dernière fois">▲</i>` : ""}</span></button>`; }).join("");
     const go = mt === "time" ? (!(chr && chr.on) && k !== nextTodo ? `<span class="svcg"></span>` : `<button class="svcg" data-act="${chr && chr.on ? "svChStop" : "svChGo"}" data-i="${i}" data-r="${k}" aria-label="${chr && chr.on ? "Arrêter le chrono" : chr ? "Reprendre le chrono" : "Lancer le chrono"}"><span class="svplay">${chr && chr.on ? "■" : "▶"}</span></button>`) : "";
     return `<div class="svrw" data-i="${i}" data-r="${k}"><div class="svtr svrow ${row.logged ? "ok" : ""}" aria-label="${esc(kl)}. La dernière fois : ${esc(row.prev ? prevTxt : "rien")}.">
-      <button class="svcn" data-act="svNum" data-i="${i}" data-r="${k}" aria-label="${rec ? `Record : ${esc(recordLabel(rec, sets[row.idx]))}. Voir le détail` : `${esc(kl)}. Changer le type de série`}"><span class="svnum k-${row.kind}">${rec ? "🏆" : row.label}</span></button>
+      <button class="svcn" data-act="svNum" data-i="${i}" data-r="${k}" aria-label="${esc(kl)}${rec ? ` · record : ${esc(recordLabel(rec, sets[row.idx]))}` : ""}. Type de série${rec ? " et record" : ""}"><span class="svnum k-${row.kind}${SVR.TECH.some(x => x[0] === row.kind) ? " kt" : ""}">${rec ? "🏆" : esc(row.label)}</span></button>
       <span class="svcp svprev">${esc(prevTxt)}</span>${cells}${go}
       <button class="svco" data-act="svOk" data-i="${i}" data-r="${k}" role="checkbox" aria-checked="${row.logged}" aria-label="${row.logged ? "Série validée. Toucher pour la remettre à faire" : chr && chr.on ? "Arrêter le chrono et noter la série" : "Valider cette série telle quelle"}"><span class="svok ${row.logged ? "on" : ""}">✓</span></button></div>
-      <button class="svdel" data-act="svDel" data-i="${i}" data-r="${k}" aria-label="Retirer la série ${row.label}" tabindex="-1">Retirer</button></div>
+      <button class="svdel" data-act="svDel" data-i="${i}" data-r="${k}" aria-label="Retirer la série ${esc(row.label)}" tabindex="-1">Retirer</button></div>
       ${st.bubble && st.bubble.i === i && st.bubble.row === k && rec ? svBubbleHTML(X, row, rec) : ""}`;
   }).join("");
   return `<div class="svblk ${e.ss ? "ss" : ""}">${ss}<div class="svexh"><button class="svexn" data-act="exInfo" data-v="${esc(e.id)}" data-i="${i}" aria-label="${esc(X.name)} : ouvrir la fiche"><span class="svth">${svThumb(e.id, X.img)}</span><span class="svname">${esc(X.name)}</span></button>
@@ -166,11 +166,13 @@ function svBubbleHTML(X, row, rec) {
 }
 
 // ---------- pavé numérique (iPhone : NumPad) ----------
-const SV_KINDS = [["n", "1", "Normale"], ["w", "W", "Échauffement"], ["d", "D", "Drop set"], ["f", "F", "Échec"]];
+// types de série : plus dans le pavé (décision Séance 8 du 18/12) ; ils se choisissent en touchant le numéro de la série (svTypeSheet)
+// case des reps d'une série en rest-pause / myo-reps : « rp » (la touche « , » devient « + » : 6+3+2)
+const svPfOf = (r, col) => (col.f === "r" && r && SVR.isMulti(r.kind) ? "rp" : col.pf || col.f);
 function svPadHTML(w) {
   const st = svSt(), f = st.focus; if (!f || !st.pad || !w.ex[f.i]) return "";
   const X = svEx(w, f.i), rows = svRowsOf(X), r = rows[f.row]; if (!r) return "";
-  const col = SVR.colsOf(X.mt).find(c => c.f === f.field) || { f: f.field, lab: "" }, pf = col.pf || col.f, step = SVR.padStep(pf, X.step);
+  const col = SVR.colsOf(X.mt).find(c => c.f === f.field) || { f: f.field, lab: "" }, pf = svPfOf(r, col), step = SVR.padStep(pf, X.step);
   const sl = d => (pf === "min" ? `${d < 0 ? "−" : "+"} ${step} s` : SVR.stepLabel(step, d)), int = pf === "r" || pf === "sec";
   const total = st.pad.fresh ? r.vals.w || 0 : SVR.padNum(st.pad.text) || 0;
   let plate = "";
@@ -179,20 +181,24 @@ function svPadHTML(w) {
     else if (total === bar) plate = "Barre seule"; // comme l'iPhone (plateView) : « Barre seule » seulement si charge = barre
     else { const p = platesFor(total, bar); plate = !p ? "" : `Par côté :${p.out.length ? " " + p.out.map(SVR.fmtNum).join(" + ") : ""}${p.rest > 0 ? ` (+${SVR.fmtNum(p.rest)} à compléter)` : ""}`; } } // 21 kg sur 20 : « Par côté : (+0,5 à compléter) »
   const showRir = (w.rir != null ? !!w.rir : progAdv().rir) && !(typeof progRirOff === "function" && progRirOff()) && X.mt !== "time" && X.mt !== "dist";
-  const kname = r.kind === "w" ? "échauffement" : r.kind === "d" ? "drop set" : `série ${r.kind === "f" ? r.rank + 1 : r.label}`;
+  const kname = SVR.kindName(r); if (pf === "rp") plate = "Exemple : 6+3+2";
   const key = (k, lab, a11y, cls) => `<button class="svkey ${cls || ""}" data-act="svKey" data-v="${k}" aria-label="${a11y || lab}">${lab}</button>`;
   return `<div class="svpad" data-u="muscu" role="group" aria-label="Pavé numérique"><div class="svpadtop"><span>${col.lab} · ${esc(kname)}</span>${plate ? `<span class="svplate">${esc(plate)}</span>` : ""}</div>
-    <div class="svkinds" role="radiogroup">${SV_KINDS.map(([k, l, n]) => `<button class="svkind k-${k} ${r.kind === k ? "on" : ""}" data-act="svKind" data-v="${k}" role="radio" aria-checked="${r.kind === k}" aria-label="Type de série : ${n}"><b>${l}</b><span>${n}</span></button>`).join("")}</div>
     ${showRir && r.kind !== "w" ? `<div class="svrir"><span>RIR</span>${[0, 1, 2, 3, 4].map(v => `<button class="${r.rir === v ? "on" : ""}" data-act="svRir" data-v="${v}" role="radio" aria-checked="${r.rir === v}" aria-label="${v === 4 ? "4 ou plus" : v} répétitions en réserve">${v === 4 ? "4+" : v}</button>`).join("")}</div>` : ""}
-    <div class="svgrid"><div class="svcol3">${["1", "2", "3", "4", "5", "6", "7", "8", "9"].map(k => key(k, k)).join("")}${int ? `<button class="svkey dim" disabled aria-label="virgule">,</button>` : key(",", pf === "min" ? ":" : ",", pf === "min" ? "deux points, puis les secondes" : "virgule")}${key("0", "0")}${key("⌫", "⌫", "effacer")}</div>
+    <div class="svgrid"><div class="svcol3">${["1", "2", "3", "4", "5", "6", "7", "8", "9"].map(k => key(k, k)).join("")}${pf === "rp" ? key("+", "+", "plus : mini-série suivante") : int ? `<button class="svkey dim" disabled aria-label="virgule">,</button>` : key(",", pf === "min" ? ":" : ",", pf === "min" ? "deux points, puis les secondes" : "virgule")}${key("0", "0")}${key("⌫", "⌫", "effacer")}</div>
       <div class="svcol1"><button class="svkey" data-act="svPadClose" aria-label="Fermer le pavé">⌄</button><button class="svkey sm" data-act="svStep" data-v="-1" aria-label="moins ${SVR.fmtNum(step)}">${sl(-1)}</button><button class="svkey sm" data-act="svStep" data-v="1" aria-label="plus ${SVR.fmtNum(step)}">${sl(1)}</button><button class="svkey go" data-act="svNext" aria-label="Case suivante">→</button></div></div></div>`;
 }
 function svCol(i, field) { const w = liveWorkout(); return SVR.colsOf(mtOf(w.ex[i].id)).find(c => c.f === field) || { f: field }; }
+const svPf = (i, row, field) => svPfOf(svRows(i)[row], svCol(i, field));
 // écrire la valeur du pavé dans la ligne ; renvoie les lignes à jour
 function svCommit() {
   const st = svSt(), f = st.focus; if (!f) return null; const w = liveWorkout(); if (!w || !w.ex[f.i]) return null;
   const rows = svRows(f.i), r = rows[f.row]; if (!st.pad || st.pad.fresh || !r) return { i: f.i, rows };
-  const c = svCol(f.i, f.field), v = SVR.cellVal(c.pf || c.f, st.pad.text); st.pad = { text: st.pad.text, fresh: true };
+  const c = svCol(f.i, f.field), pf = svPfOf(r, c), v = SVR.cellVal(pf, st.pad.text); st.pad = { text: st.pad.text, fresh: true };
+  if (pf === "rp") { const p = SVR.parseReps(st.pad.text); // « 6+3+2 » : r = le total, rp = les mini-séries
+    if (r.logged) { if (!p) return { i: f.i, rows }; updW(o => { const s = o.ex[f.i] && o.ex[f.i].sets[r.idx]; if (!s) return; s.r = p.r; if (p.rp) s.rp = p.rp; else delete s.rp; }); }
+    else svPend(f.i, SVR.typeReps(rows, f.row, p));
+    return { i: f.i, rows: svRows(f.i) }; }
   if (r.logged) { if (v == null) return { i: f.i, rows }; updW(o => { const s = o.ex[f.i] && o.ex[f.i].sets[r.idx]; if (s) s[f.field] = v; }); }
   else svPend(f.i, SVR.typePending(rows, f.row, f.field, v));
   return { i: f.i, rows: svRows(f.i) };
@@ -200,7 +206,7 @@ function svCommit() {
 function svOpenCell(i, row, field) {
   const st = svSt(); if (st.focus && (st.focus.i !== i || st.focus.row !== row || st.focus.field !== field)) svCommit();
   const rows = svRows(i), r = rows[row]; if (!r) return; const c = svCol(i, field);
-  st.focus = { i, row, field }; st.pad = { text: SVR.cellTxt(c.pf || c.f, r.vals[field]), fresh: true }; st.bubble = null; render();
+  st.focus = { i, row, field }; st.pad = { text: SVR.cellShow(r, field, c.pf), fresh: true }; st.bubble = null; render();
   setTimeout(() => { const el = document.querySelector(`.svrw[data-i="${i}"][data-r="${row}"]`); if (el) { const y = el.getBoundingClientRect().top, low = 330 + (document.getElementById("restBar") || document.getElementById("chronoBar") ? 110 : 0) + 60; if (y > window.innerHeight - low || y < 90) window.scrollBy({ top: y - 140, behavior: "smooth" }); /* la ligne reste au-dessus du pavé et de la barre du bas */ } }, 30);
 }
 function svClose() { const res = svCommit(); const st = svSt(); st.focus = null; st.pad = null; render(); return res; }
@@ -215,7 +221,7 @@ function svLog(i, at) {
   if (byChrono) { const sec = Math.max(1, Math.round((Date.now() - C.t0) / 1000)); svPend(i, SVR.typePending(rows, at, "sec", sec)); S.chrono = null; rows = svRows(i); row = rows[at]; }
   st.focus = null; st.pad = null; st.bubble = null;
   if (row.logged) { // remettre à faire (la ligne garde ses valeurs, en noir)
-    const s0 = e.sets[row.idx], back = { k: row.kind, w: s0.w, r: s0.r, rir: s0.rir ?? null }; if (s0.sec) back.sec = s0.sec; if (s0.km) back.km = s0.km;
+    const s0 = e.sets[row.idx], back = { k: row.kind, w: s0.w, r: s0.r, rir: s0.rir ?? null }; if (s0.sec) back.sec = s0.sec; if (s0.km) back.km = s0.km; if (Array.isArray(s0.rp) && s0.rp.length > 1) back.rp = s0.rp.slice();
     if (C && C.i === i) C.idx += 1;
     updW(o => { o.ex[i].sets.splice(row.idx, 1); o.ex[i].pend = [back, ...SVR.pendOf(rows)]; o.pendV = 2; }); return;
   }
@@ -225,7 +231,7 @@ function svLog(i, at) {
   if (!okd && !byChrono) { const big = SVR.bigAsk(row.vals, mt, svPrior(w, e)); if (big) { S.svBig = { i, at, a: big }; openSheet(svBigSheet); return; } }
   const first = !(e.sets || []).length, { set, pend } = SVR.afterLog(rows, at);
   svChAfterGone(i, rows, at);
-  const full = Object.assign({ w: set.w ?? 0, r: set.r ?? 0, rir: set.wu || mt === "time" || mt === "dist" ? null : set.rir ?? null, wu: !!set.wu, t: Date.now() }, set.sec ? { sec: set.sec } : {}, set.km ? { km: set.km } : {}, set.k ? { k: set.k } : {});
+  const full = Object.assign({ w: set.w ?? 0, r: set.r ?? 0, rir: set.wu || mt === "time" || mt === "dist" ? null : set.rir ?? null, wu: !!set.wu, t: Date.now() }, set.sec ? { sec: set.sec } : {}, set.km ? { km: set.km } : {}, set.k ? { k: set.k } : {}, set.rp ? { rp: set.rp } : {});
   if (w.paused && typeof wResume === "function") wResume();
   const ssSkip = typeof ssSkipRest === "function" && ssSkipRest(w, i, full.wu); if (!ssSkip) restStart(e.id, full.wu);
   if (typeof sndSetDone === "function") sndSetDone(); // son / vibration quand je coche une série (Profil › Sons et vibrations, 19/12)
@@ -256,7 +262,7 @@ function svAskMissing(k) {
 function svRemove(i, at) {
   const st = svSt(); if (st.focus) svCommit(); st.focus = null; st.pad = null; st.bubble = null;
   const w = liveWorkout(); if (!w || !w.ex[i]) return; const rows = svRows(i), row = rows[at]; if (!row) return; const e = w.ex[i];
-  const name = row.kind === "w" ? "Échauffement" : row.kind === "d" ? "Drop set" : `Série ${row.kind === "f" ? row.rank + 1 : row.label}`;
+  const name = SVR.kindSay(row);
   if (row.logged) { const s0 = clone(e.sets[row.idx]), pend = SVR.pendOf(rows);
     updW(o => { o.ex[i].sets.splice(row.idx, 1); o.ex[i].pend = pend; o.pendV = 2; });
     svUndoShow(`${name} retirée`, () => updW(o => { const x = o.ex[i]; if (!x) return; x.sets.splice(Math.min(row.idx, x.sets.length), 0, s0); x.pend = pend; })); return; }
@@ -327,6 +333,27 @@ function svChTick() {
   draw(); window._svch = setInterval(draw, 250);
 }
 
+// ---------- feuille « Type de série » (décision Séance 8 du 18/12 ; iPhone : app/type-serie.tsx) ----------
+// chaque type écrit en entier avec une phrase ; les techniques avancées rangées en bas ; « Voir le record » et « Retirer la série »
+function svTypeSheet() {
+  const t = S.svType, w = liveWorkout(); if (!t || !w || !w.ex[t.i]) return ""; const rows = svRows(t.i), row = rows[t.row]; if (!row) return "";
+  const rec = row.logged ? svRecs(w, t.i, mtOf(w.ex[t.i].id))[row.idx] : null;
+  const item = ([k, l, n, why]) => `<button class="svtype${row.kind === k ? " on" : ""}" data-act="svType" data-v="${k}" role="radio" aria-checked="${row.kind === k}"><span class="svnum k-${k}${SVR.TECH.some(x => x[0] === k) ? " kt" : ""}">${esc(l)}</span><span class="grow"><b>${esc(n)}</b><span class="xs mut">${esc(why)}</span></span>${row.kind === k ? `<span class="svtyok" aria-hidden="true">✓</span>` : ""}</button>`;
+  return `<div data-u="muscu" class="svtypes"><h2 style="margin:0">Type de série</h2><p class="xs mut" style="margin:2px 0 10px">${esc(getEx(w.ex[t.i].id).name)} · ${esc(SVR.kindName(row))}</p>
+    ${rec ? `<button class="svtyrec" data-act="svTypeRec">🏆 Voir le record <span class="xs mut">· ${esc(recordLabel(rec, w.ex[t.i].sets[row.idx]))}</span></button>` : ""}
+    <div role="radiogroup" aria-label="Type de série">${SVR.TYPES.map(item).join("")}</div>
+    <h3 class="svtyh">Techniques avancées</h3><div role="radiogroup" aria-label="Techniques avancées">${SVR.TECH.map(item).join("")}</div>
+    <div class="wmenu" style="margin-top:12px"><button class="dangertxt" data-act="svTypeDel">Retirer la série</button></div><button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Annuler</button></div>`;
+}
+// type choisi : la série déjà notée garde ses chiffres ; une ligne à faire en rest-pause / myo-reps ouvre ses reps (« 6+3+2 »)
+function svSetType(k) {
+  const t = S.svType; S.svType = null; closeSheet(); if (!t) return; const w = liveWorkout(); if (!w || !w.ex[t.i]) return;
+  const rows = svRows(t.i), r = rows[t.row]; if (!r || r.kind === k) return;
+  if (r.logged) { updW(o => { const s = o.ex[t.i] && o.ex[t.i].sets[r.idx]; if (s) o.ex[t.i].sets[r.idx] = SVR.kindPatch(s, k); }); return; }
+  svPend(t.i, SVR.setKindPending(rows, t.row, k));
+  if (SVR.isMulti(k) && SVR.colsOf(mtOf(w.ex[t.i].id)).some(c => c.f === "r")) svOpenCell(t.i, t.row, "r");
+}
+
 // ---------- menus (iPhone : feuilles iOS) ----------
 const svMenuSheet = (title, items, sub) => () => `<div data-u="muscu"><h2 style="margin:0 0 ${sub ? 2 : 10}px">${esc(title)}</h2>${sub ? `<p class="xs mut" style="margin:0 0 10px">${esc(sub)}</p>` : ""}<div class="wmenu">${items.join("")}</div><button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Annuler</button></div>`;
 function svMenuOpen() {
@@ -371,10 +398,12 @@ Object.assign(ACT, {
   svWarm: () => updW(o => { o.warmDone = !o.warmDone; }),
   svWarmMore: () => { const st = svSt(); st.warmOpen = !st.warmOpen; render(); },
   svCell: el => svOpenCell(+el.dataset.i, +el.dataset.r, el.dataset.f),
-  svNum: el => { const i = +el.dataset.i, k = +el.dataset.r, w = liveWorkout(), rows = svRows(i), row = rows[k]; if (!row) return;
-    const rec = row.logged ? svRecs(w, i, mtOf(w.ex[i].id))[row.idx] : null, st = svSt();
-    if (rec) { st.bubble = st.bubble && st.bubble.i === i && st.bubble.row === k ? null : { i, row: k }; render(); return; }
-    svOpenCell(i, k, SVR.colsOf(mtOf(w.ex[i].id))[0].f); },
+  // toucher le numéro d'une série : la feuille « Type de série » (décision Séance 8 du 18/12), avec « Voir le record » si la ligne en a un
+  svNum: el => { const i = +el.dataset.i, k = +el.dataset.r, rows = svRows(i); if (!rows[k]) return; const st = svSt(); if (st.focus) svClose(); st.bubble = null;
+    S.svType = { i, row: k }; openSheet(svTypeSheet); },
+  svType: el => svSetType(el.dataset.v),
+  svTypeRec: () => { const t = S.svType; S.svType = null; closeSheet(); if (t) { svSt().bubble = { i: t.i, row: t.row }; render(); } },
+  svTypeDel: () => { const t = S.svType; S.svType = null; closeSheet(); if (t) svRemove(t.i, t.row); },
   svBubble: () => { svSt().bubble = null; render(); },
   svOk: el => svLog(+el.dataset.i, +el.dataset.r),
   svDel: el => svRemove(+el.dataset.i, +el.dataset.r),
@@ -382,11 +411,13 @@ Object.assign(ACT, {
   svBigFix: () => { const b = S.svBig; S.svBig = null; closeSheet(); if (b) svOpenCell(b.i, b.at, b.a.f); },
   svBigOk: () => { const b = S.svBig; S.svBig = null; closeSheet(); if (b) { S.svBigOk = { i: b.i, at: b.at }; svLog(b.i, b.at); } },
   svUndo: () => { const u = S.svUndo; S.svUndo = null; if (u) u.run(); render(); },
-  svKey: el => { const st = svSt(); if (!st.focus || !st.pad) return; const c = svCol(st.focus.i, st.focus.field); st.pad = SVR.padKey(st.pad, el.dataset.v, c.pf || c.f); render(); },
-  svStep: el => { const st = svSt(), f = st.focus; if (!f) return; const w = liveWorkout(), X = svEx(w, f.i), rows = svRowsOf(X), r = rows[f.row], c = svCol(f.i, f.field), pf = c.pf || c.f;
+  svKey: el => { const st = svSt(); if (!st.focus || !st.pad) return; st.pad = SVR.padKey(st.pad, el.dataset.v, svPf(st.focus.i, st.focus.row, st.focus.field)); render(); },
+  svStep: el => { const st = svSt(), f = st.focus; if (!f) return; const w = liveWorkout(), X = svEx(w, f.i), rows = svRowsOf(X), r = rows[f.row], c = svCol(f.i, f.field), pf = svPfOf(r, c);
+    if (pf === "rp") { const p = SVR.parseReps(st.pad && !st.pad.fresh ? st.pad.text : SVR.cellShow(r, "r")), L = p ? (p.rp || [p.r]) : [0]; // − / + : la dernière mini-série
+      L[L.length - 1] = Math.max(0, L[L.length - 1] + +el.dataset.v); st.pad = { text: L.join("+"), fresh: false }; render(); return; }
     const cur = st.pad && !st.pad.fresh ? SVR.cellVal(pf, st.pad.text) : r.vals[f.field]; st.pad = { text: SVR.cellTxt(pf, SVR.stepBy(cur ?? 0, SVR.padStep(pf, X.step), +el.dataset.v)), fresh: false, man: pf === "min" }; render(); },
   svKind: el => { const st = svSt(), f = st.focus; if (!f) return; const res = svCommit(), rows = res ? res.rows : svRows(f.i), r = rows[f.row], k = el.dataset.v; if (!r) return;
-    if (r.logged) { updW(o => { const s = o.ex[f.i].sets[r.idx]; if (!s) return; if (k === "w") { s.wu = true; s.rir = null; delete s.k; } else { s.wu = false; if (k === "d" || k === "f") s.k = k; else delete s.k; } }); return; }
+    if (r.logged) { updW(o => { const s = o.ex[f.i].sets[r.idx]; if (s) o.ex[f.i].sets[r.idx] = SVR.kindPatch(s, k); }); return; }
     svPend(f.i, SVR.setKindPending(rows, f.row, k)); },
   svRir: el => { const st = svSt(), f = st.focus; if (!f) return; const res = svCommit(), rows = res ? res.rows : svRows(f.i), r = rows[f.row]; if (!r) return; const v = r.rir === +el.dataset.v ? null : +el.dataset.v;
     if (r.logged) { updW(o => { const s = o.ex[f.i].sets[r.idx]; if (s) s.rir = v; }); return; } svPend(f.i, SVR.typePending(rows, f.row, "rir", v)); },
@@ -436,7 +467,7 @@ Object.assign(ACT, {
   const r0_ = render; render = function () { const out = r0_.apply(this, arguments); if (svChCur()) svChTick(); else { const el = document.getElementById("chronoBar"); if (el) el.remove(); } return out; };
   // clavier de l'ordinateur sur le pavé : chiffres, virgule, effacer, Entrée (case suivante), Échap (fermer)
   document.addEventListener("keydown", ev => { const st = S.sv; if (!st || !st.focus || S.tab !== "workout" || isEditing() || S.sheet) return; const k = ev.key;
-    if (/^[0-9]$/.test(k) || k === "," || k === "." || k === ":") { ACT.svKey({ dataset: { v: /[.:]/.test(k) ? "," : k } }); ev.preventDefault(); }
+    if (/^[0-9]$/.test(k) || k === "," || k === "." || k === ":" || k === "+") { ACT.svKey({ dataset: { v: /[.:]/.test(k) ? "," : k } }); ev.preventDefault(); }
     else if (k === "Backspace") { ACT.svKey({ dataset: { v: "⌫" } }); ev.preventDefault(); }
     else if (k === "Enter" || k === "Tab") { ACT.svNext(); ev.preventDefault(); } else if (k === "Escape") { svClose(); ev.preventDefault(); } });
   // glisser une ligne vers la gauche → « Retirer » (iPhone : ReanimatedSwipeable)
