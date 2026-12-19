@@ -26,8 +26,9 @@ window.TB = {
   data(kcal, w0, slope) { const t = todayKey(); for (let i = 1; i <= 35; i++) { const k = addDays(t, -i);
     Store.set('d-' + k, { entries: [quickEntry('Repas', kcal, 150, 250, 70, '')], acts: [], weight: Math.round((w0 + slope * (35 - i)) * 10) / 10 }); } },
   lastWeek() { return addDays(weekKey(), -7); },
-  // ancien calcul (avant le 18/12, sans l'écriture du lundi) : pour vérifier que les mêmes données donnent le même objectif
-  oldKcal() { const p = profile(), w = latestWeight(), formula = bmr(p, w) * p.activity, ad = adaptiveTDEE(); let tdee = formula;
+  // ancien calcul (avant le 18/12, sans l'écriture du lundi) : pour vérifier que les mêmes données donnent le même objectif.
+  // endK : dernier jour compté (défaut : hier, comme l'ancienne app) ; addDays(weekKey(), -1) = ce que l'ancienne app écrivait en l'ouvrant le lundi
+  oldKcal(endK) { const p = profile(), w = latestWeight(), formula = bmr(p, w) * p.activity, ad = adaptiveTDEE(endK); let tdee = formula;
     if (ad.ok) tdee = Math.min(formula * 1.25, Math.max(formula * 0.75, ad.tdee));
     let kcal = tdee * (1 + GOALS[p.goal].factor);
     if (ad.ok && p.autoAdjust !== false) { const A = Store.get('adjust', {}) || {}; kcal = A.week === weekKey() && A.kcal ? A.kcal : Math.round(tdee * (1 + GOALS[p.goal].factor)); }
@@ -75,7 +76,11 @@ async def main():
       await pg.wait_for_timeout(300); await A("render()"); await A("targets(); render()"); await pg.wait_for_timeout(200)
       check("sans réponse : l'objectif reste 2500", await J("targets().kcal") == 2500)
       check("sans réponse : rien n'est écrit (adjust identique)", await J("Store.get('adjust')") == before)
-      check("l'ancien calcul aurait changé l'objectif tout seul", await J("TB.oldKcal()") == P["kcal"])
+      # l'ancienne app écrivait l'objectif à la première ouverture de la semaine, d'après les repas et pesées jusqu'à la veille :
+      # ouverte le lundi, elle comptait jusqu'au dimanche, comme le chiffre proposé. Un autre jour, la fenêtre de 28 j glisse et les pesées
+      # arrondies à 0,1 kg font varier la pente : quelques kcal d'écart (2834 / 2837 selon le jour), d'où la comparaison à fenêtre égale.
+      old = await J("TB.oldKcal(addDays(weekKey(), -1))")
+      check("l'ancien calcul aurait changé l'objectif tout seul", old != 2500 and old == P["kcal"], f"ancien {old} / proposé {P['kcal']}")
       txt = await card()
       check("carte : 3 lignes (poids tendance, apport moyen, objectif proposé)", await pg.locator(".wkrev-l > div").count() == 3 and "Poids tendance" in txt and "Apport moyen" in txt and f"Objectif proposé {P['kcal']} kcal" in txt, txt)
       check("carte : la raison en une phrase", "Tu dépenses ≈" in txt and "pesées" in txt, txt)
