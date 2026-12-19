@@ -277,7 +277,7 @@ Dernier lot de l'étape 1 Nutrition. Branche `claude/nutrition-l5` (contient L0,
 
 ## 18. Huile de cuisson (19/12/2026, nuit)
 
-Décision de Vuthy : Q50 C · Q51 B · Q52 A, avec sa remarque sur la maquette « une seule information par cran » (`.private/propositions/2026-12-19-nuit/DECISIONS-NUIT.md` § 1, maquette `1-huile.png` « Journal A »). Comparaison : `.private/analyses/concurrents/comparaisons/huile-de-cuisson.md`. Branche `claude/nutrition-nuit-1219`. **Prêt, pas publié.**
+Décision de Vuthy : Q50 C · Q51 B · Q52 A, avec sa remarque sur la maquette « une seule information par cran » (`.private/propositions/2026-12-19-nuit/DECISIONS-NUIT.md` § 1, maquette `1-huile.png` « Journal A »). Comparaison : `.private/analyses/concurrents/comparaisons/huile-de-cuisson.md`. Branche `claude/nutrition-nuit-1219`. ~~Prêt, pas publié.~~ **En ligne le 19/12** (version `1797654591`).
 
 **Fait (19/12), pareil sur le web et l'iPhone**
 - **Fiche d'ajout** : sous un aliment CUIT nature de la base, une ligne déjà remplie « 🫒 Huile · Moyen   +120 kcal › » ; le bouton montre le total (« Ajouter · 332 kcal ») et les lipides de l'huile comptent dans les macros de la fiche. Pas de ligne sous : produit scanné ou de marque, « Mes aliments », recette, plan, batch, ajout rapide, estimation IA, aliment cru, l'huile elle-même, nom qui dit déjà le gras (frit, frites, pané, rissolé, chips, confit, sauté, poêlé…).
@@ -291,7 +291,7 @@ Décision de Vuthy : Q50 C · Q51 B · Q52 A, avec sa remarque sur la maquette �
 - Fichiers iPhone : `src/data/huile.ts` (+ `huile.test.ts`, 7 tests), `src/screens/nutrition/oil-panel.tsx` (panneau et ligne), `oil-edit.tsx` + route `src/app/huile.tsx` (feuille « Changer l'huile »), `quantity.tsx` (ligne, bouton, « Ne plus proposer »), `index.tsx` (lignes d'huile sous l'aliment, « Changer l'huile / Supprimer »), `profile.tsx` (carte Cuisson), `nutrition.ts`, `profil-nut.ts`, `_layout.tsx` (1 ligne), pont `bridge.ts` (`food` donne `oil`, `add` reçoit le réglage, `day` donne `oilTxt` / `under`, `del` efface l'huile liée, nouveaux `oilEdit`, `oilSave`, `oilStop`, `oilKeep`).
 - Tests : `dev/testhuile.py` (nouveau, 85 contrôles avec les résultats écrits à la main) ; `testfrigonoms.py` et `testprofilnut.py` adaptés (la ligne d'huile, la carte Cuisson).
 
-**Choix « à valider »** : V231 à V240 (rapport de la nuit du 19/12, à reporter dans `docs/questions-ouvertes.md` par la Coordination).
+**Choix « à valider »** : V231 à V240 (rapport de la nuit du 19/12, reportés dans `docs/questions-ouvertes.md` le 19/12).
 - V231 : un seul mot par cran ; les kcal une fois (ligne et bouton) ; les cuillères seulement dans « Autre quantité ».
 - V232 : « grillé/poêlé » et « sauté/poêlé » de Ciqual gardent la ligne (Ciqual les donne sans matière grasse) ; « poêlé » ou « sauté » seuls ne l'ont pas.
 - V233 : friture = écart de lipides Ciqual frit / nature ; pas d'écart trouvé (ou écart nul) = « Beaucoup ».
@@ -321,7 +321,7 @@ Décision de Vuthy : Q50 C · Q51 B · Q52 A, avec sa remarque sur la maquette �
 
 ## 19. Lisser un écart (19/12/2026, nuit)
 
-Décision de Vuthy : Q53 B (le lendemain matin), Q54 **+300 kcal**, Q55 (3 jours, 4 au-delà de 1 000 kcal, au plus −300 kcal par jour, jamais sous le plancher) — `.private/propositions/2026-12-19-nuit/DECISIONS-NUIT.md` § 2, maquette `2-ecart.png` (« Moment B » et « Pendant les 3 jours »). Comparaison : `.private/analyses/concurrents/comparaisons/lisser-un-ecart.md`. Branche `claude/nutrition-nuit-1219`. **Prêt, pas publié.**
+Décision de Vuthy : Q53 B (le lendemain matin), Q54 **+300 kcal**, Q55 (3 jours, 4 au-delà de 1 000 kcal, au plus −300 kcal par jour, jamais sous le plancher) — `.private/propositions/2026-12-19-nuit/DECISIONS-NUIT.md` § 2, maquette `2-ecart.png` (« Moment B » et « Pendant les 3 jours »). Comparaison : `.private/analyses/concurrents/comparaisons/lisser-un-ecart.md`. Branche `claude/nutrition-nuit-1219`. ~~Prêt, pas publié.~~ **En ligne le 19/12** (version `1797654591`).
 
 **Fait (19/12), pareil sur le web et l'iPhone**
 - **Le lendemain** (sur la page d'aujourd'hui seulement, jamais pendant la saisie), si hier a dépassé son objectif du jour d'au moins 300 kcal : carte en haut du journal « Hier : +850 kcal — Tu veux les répartir sur les 3 prochains jours ? −283 kcal par jour, tes protéines ne bougent pas. » [Répartir] [Non merci]. L'écart est mesuré sur l'objectif **de base** d'hier (sans lissage), avec le type du jour.
@@ -338,7 +338,7 @@ Décision de Vuthy : Q53 B (le lendemain matin), Q54 **+300 kcal**, Q55 (3 jours
 - Fichiers iPhone : `src/data/ecart.ts` (types, `ecAnswer`, `ecStop`), `src/screens/nutrition/ecart.tsx` (cartes « Hier » et « Écart lissé »), `index.tsx` (cartes au-dessus et au-dessous de la grande carte, ligne dans la grande carte), `nutrition.ts` (type `ec`), pont `bridge.ts` (`day` donne `ec` : textes de la carte, du plan et de la ligne, faits par le web ; nouveaux `ecAnswer`, `ecStop`). Le calcul est fait une seule fois, dans le moteur web : mêmes chiffres et mêmes mots des deux côtés. Avec l'app web publiée plus ancienne : rien ne s'affiche.
 - Tests : `dev/testecart.py` (nouveau, port 8783, 85 contrôles avec les résultats écrits à la main : seuil 299 / 300, 850 → 3 × 283, 1 000 → 3 × 300, 1 200 → 4 × 300, 1 500 → 4 × 300, plancher homme et femme, protéines intactes, prise de masse, journée vide, « Non merci », « Arrêter », jours 2 et 3, bilan du lundi sur la base, pont de l'iPhone, écran du web, 9 dates fixées du lundi au dimanche et la nuit).
 
-**Choix « à valider »** : V241 à V246 (rapport de la nuit du 19/12, à reporter dans `docs/questions-ouvertes.md` par la Coordination).
+**Choix « à valider »** : V241 à V246 (rapport de la nuit du 19/12, reportés dans `docs/questions-ouvertes.md` le 19/12).
 - V241 : glucides et lipides baissent en proportion de leurs kcal (ex. −283 : glucides 278 → 233 g, lipides 72 → 60 g).
 - V242 : pas de carte en prise de masse ; carte en maintien, recomposition et sèche.
 - V243 : pas de nouvelle carte pendant un lissage en cours (un nouvel écart pendant le plan n'est pas proposé).
@@ -361,7 +361,7 @@ Décision de Vuthy : Q53 B (le lendemain matin), Q54 **+300 kcal**, Q55 (3 jours
 
 ## 20. Compléments (19/12/2026, nuit)
 
-Décision de Vuthy : planche 3, Q56 A, avec sa précision — un seul bouton « Tout pris », le détail replié et chaque case modifiable une par une ; caché derrière un interrupteur « Pro (essai) » — `.private/propositions/2026-12-19-nuit/DECISIONS-NUIT.md` § 3, maquette `3-complements.png` (variante B modifiée). Comparaison : `.private/analyses/concurrents/comparaisons/complements.md`. Branche `claude/nutrition-nuit-1219`. **Prêt, pas publié.**
+Décision de Vuthy : planche 3, Q56 A, avec sa précision — un seul bouton « Tout pris », le détail replié et chaque case modifiable une par une ; caché derrière un interrupteur « Pro (essai) » — `.private/propositions/2026-12-19-nuit/DECISIONS-NUIT.md` § 3, maquette `3-complements.png` (variante B modifiée). Comparaison : `.private/analyses/concurrents/comparaisons/complements.md`. Branche `claude/nutrition-nuit-1219`. ~~Prêt, pas publié.~~ **En ligne le 19/12** (version `1797654591`).
 
 **Fait (19/12), pareil sur le web et l'iPhone**
 - **Pro (essai)** : petite case tout en bas de Profil (page web, aussi affichée dans l'app iPhone), éteinte au départ. Éteinte : rien des compléments n'apparaît nulle part.
@@ -375,7 +375,7 @@ Décision de Vuthy : planche 3, Q56 A, avec sa précision — un seul bouton « 
 - Fichiers iPhone : `src/data/complements.ts` (+ test), `src/screens/nutrition/complements.tsx` (ligne du journal, carte du profil, carte créatine), `index.tsx`, `profile.tsx`, `screens/seance/index.tsx`, `nutrition.ts`, pont `bridge.ts` (`day` donne `su` ; nouveaux `suTick`, `suAll`, `suState`, `suSave`, `suCreat` ; `vm` donne `creat` ; copier un jour et favoris sans la whey). Les calculs restent dans le moteur web. Avec l'app web publiée plus ancienne : rien ne s'affiche.
 - Tests : `dev/testcomplements.py` (nouveau, port 8786, 60 contrôles avec les résultats écrits à la main). `testscenarios.py` : le compte « 20 contrôles visibles au plus » ne compte plus la carte du matin de « Lisser un écart » (`.ecoffer`, carte temporaire, décision de la Coordination du 19/12).
 
-**Choix « à valider »** : V247 à V250 (rapport de la nuit du 19/12, à reporter dans `docs/questions-ouvertes.md` par la Coordination).
+**Choix « à valider »** : V247 à V250 (rapport de la nuit du 19/12, reportés dans `docs/questions-ouvertes.md` le 19/12).
 - V247 : liste vide au départ avec des exemples à toucher (Créatine 5 g avec rappel, Whey 30 g, Vitamine D, Oméga-3, Magnésium, Multivitamine, « Autre ») ; dose seulement pour la créatine et la whey.
 - V248 : la whey cochée va dans le journal « sans repas » (pas dans Collation, pour ne pas fausser les repas restants) ; copier un jour, favoris et récents l'ignorent.
 - V249 : ligne visible aujourd'hui et les jours passés, pas les jours à venir ; carte créatine après une séance commencée aujourd'hui et terminée, jusqu'à « Oui » ou « Plus tard » ; le rappel n'existe que pour la créatine.
