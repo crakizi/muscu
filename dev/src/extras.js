@@ -94,7 +94,7 @@ function barOf(exId) {
   if (BARBELL.has(exId) || /barbell/i.test(img)) return "barre";
   return null;
 }
-const barKg = kind => { const b = Object.assign({}, BAR_DEFAULT, profile().bars || {}); return b[kind] ?? null; };
+const barKg = kind => { const b = Object.assign({}, BAR_DEFAULT, profile().bars || {}); const v = b[kind] ?? null; return typeof uBarLb === "function" ? uBarLb(kind, v) : v; }; // livres : barre 45 lb (unites.js)
 function setBarKg(kind, kg) {
   const p = Store.get("profile", {});
   Store.set("profile", Object.assign({}, p, { bars: Object.assign({}, BAR_DEFAULT, p.bars || {}, { [kind]: kg }) }));

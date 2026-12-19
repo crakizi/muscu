@@ -258,7 +258,7 @@ function suggestion(exId, excludeId, routine) {
 // en une phrase. Mêmes textes dans l'app iPhone : mobile/src/data/sug.ts.
 function sugPill(s) {
   if (s.mt && s.mt !== "wr") return sugPillM(s, s.mt);
-  const kg = n => `${fmtKg(n)} kg`, at = s.top > 0 ? `à ${kg(s.top)}` : "au poids du corps", same = s.top > 0 ? kg(s.top) : "la même charge";
+  const kg = n => (typeof uW === "function" && uW() === "lb" ? uWTxt(n) : `${fmtKg(n)} kg`) /* livres : unites.js */, at = s.top > 0 ? `à ${kg(s.top)}` : "au poids du corps", same = s.top > 0 ? kg(s.top) : "la même charge";
   if (s.kind === "up") return { up: true, goal: `▲ Objectif ${kg(s.w)} × ${s.lo}+`, why: `Toutes tes séries ${at} ont atteint ${s.hi} reps : on monte d'un cran et on repart à ${s.lo}.` };
   if (s.kind === "under") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.lo}-${s.hi}` : `Objectif ${s.lo}-${s.hi} reps`, why: `En dessous de ${s.lo} reps la dernière fois : on garde ${same} et on vise ${s.lo} à ${s.hi} reps.` };
   if (s.kind === "keep") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.hi}` : `Objectif ${s.hi} reps`, why: `On garde ${same} et on fait +1 rep par série, jusqu'à ${s.hi} reps partout.` };

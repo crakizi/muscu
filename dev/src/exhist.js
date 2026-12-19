@@ -55,7 +55,7 @@ function hcCurve(rows, mt, bw, met, per, now) {
 const hcDefaultPer = (rows, now) => (rows.filter((x) => x.date >= now - HC_PER['3M'] * 864e5).length >= 2 ? '3M' : 'Tout');
 function hcValText(v, mt, met) {
   if (v == null) return '';
-  if (met === 'vol') return `${hcBig(v)} kg`;
+  if (met === 'vol') return mVolU(v, hcBig);
   if (met === 'load') return mKg(v);
   return scoreUnit(v, mt);
 }
@@ -64,7 +64,7 @@ function hcDeltaText(d, mt, met) {
   if (d == null) return '';
   if (!d) return '＝';
   const a = Math.abs(d);
-  const t = met === 'vol' ? `${hcBig(a)} kg` : met === 'load' ? mKg(a) : mt === 'r' ? mReps(Math.round(a)) : mt === 'time' ? fmtSec(a) : mt === 'dist' ? `${mNum(a)} km` : mKg(mR1(a));
+  const t = met === 'vol' ? mVolU(a, hcBig) : met === 'load' ? mKg(a) : mt === 'r' ? mReps(Math.round(a)) : mt === 'time' ? fmtSec(a) : mt === 'dist' ? `${mNum(a)} km` : mKg(mR1(a));
   return `${d > 0 ? '↑' : '↓'} ${t}`;
 }
 // records personnels de tous les temps : [{ k, label, val, note }] ; à égalité, la série la plus récente
@@ -99,9 +99,9 @@ function hcPRs(rows, mt, bw, now) {
   }
   if (mt === 'wr') {
     const v = best(reps.filter((s) => s.w > 0), (s, o) => s.w * s.r > o.w * o.r);
-    if (v) add('volS', 'Volume max (série)', `${hcBig(v.w * v.r)} kg`, `${mNum(v.w)} × ${v.r}`);
+    if (v) add('volS', 'Volume max (série)', mVolU(v.w * v.r, hcBig), `${mWN(v.w)} × ${v.r}`);
     const j = best(rows.map((x) => ({ v: mR1(x.sets.reduce((t, s) => t + mN(s.w) * mN(s.r), 0)), date: x.date })).filter((x) => x.v > 0), (s, o) => s.v > o.v);
-    if (j) add('volJ', 'Volume max (séance)', `${hcBig(j.v)} kg`, hcDay(j.date, now));
+    if (j) add('volJ', 'Volume max (séance)', mVolU(j.v, hcBig), hcDay(j.date, now));
   }
   return out;
 }

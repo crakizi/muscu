@@ -46,7 +46,7 @@ function startGuess(fromTop, fromEq, toEq, step) {
 // last = { n (séries au meilleur poids), txt (« 36 kg × 8 ») } | null
 function altLineText(last, guess, bodyOnly) {
   if (last && last.txt) return "ta dernière fois : " + (last.n > 1 ? `${last.n} × ` : "") + last.txt;
-  if (guess != null) return `jamais fait · on part à environ ${String(guess).replace(".", ",")} kg`;
+  if (guess != null) return `jamais fait · on part à environ ${mLb() ? uWTxt(uWSnap(guess)) : `${String(guess).replace(".", ",")} kg`}`;
   return bodyOnly ? "poids du corps" : "jamais fait";
 }
 

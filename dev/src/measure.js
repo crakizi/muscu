@@ -7,7 +7,11 @@
 const mN = (v) => +(v) || 0;
 const mR1 = (v) => Math.round(v * 10) / 10;
 const mNum = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
-const mKg = (v) => `${mNum(v)} kg`;
+// charges en livres (Profil › Unités, 20/12, unites.js) : seulement l'affichage ; en kg, exactement comme avant
+const mLb = () => typeof uW === 'function' && uW() === 'lb';
+const mKg = (v) => (mLb() ? uWTxt(v) : `${mNum(v)} kg`);
+const mWN = (v) => (mLb() ? uWNum(v) : mNum(v));
+const mVolU = (v, f) => (mLb() ? `${f(v / 0.45359237)} lb` : `${f(v)} kg`); // volume (kg soulevés) : en livres si les charges sont en lb
 const mE1rm = (w, r) => w * (1 + r / 30); // Epley, comme le reste de l'app
 const mReps = (r) => `${r} rep${r > 1 ? 's' : ''}`;
 // Types de série (décision Séance 8 du 18/12) : « k » facultatif d'une série = 'd' drop set, 'f' à l'échec, et les techniques avancées
@@ -51,12 +55,12 @@ function fmtSet(s, mt) {
 function fmtShort(s, mt) {
   const w = mN(s.w), r = mRepsTxt(s);
   if (mt === 'r') return mRepsS(s);
-  if (mt === 'lest') return w > 0 ? `+${mNum(w)}×${r}` : mRepsS(s);
-  if (mt === 'assist') return w > 0 ? `−${mNum(w)}×${r}` : mRepsS(s);
-  if ((mt === 'time' && !(mN(s.sec) > 0)) || (mt === 'dist' && !(mN(s.km) > 0))) return w > 0 ? `${mNum(w)}×${r}` : mRepsS(s);
+  if (mt === 'lest') return w > 0 ? `+${mWN(w)}×${r}` : mRepsS(s);
+  if (mt === 'assist') return w > 0 ? `−${mWN(w)}×${r}` : mRepsS(s);
+  if ((mt === 'time' && !(mN(s.sec) > 0)) || (mt === 'dist' && !(mN(s.km) > 0))) return w > 0 ? `${mWN(w)}×${r}` : mRepsS(s);
   if (mt === 'time') return fmtSec(mN(s.sec));
   if (mt === 'dist') return `${mNum(mN(s.km))} km`;
-  return `${mNum(w)}×${r}`;
+  return `${mWN(w)}×${r}`;
 }
 
 // score d'une série (record, courbe) : lesté / assisté comptent le poids du corps, pour que moins d'aide = mieux

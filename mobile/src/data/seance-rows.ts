@@ -191,12 +191,13 @@ export function bigAsk(v: { w?: number | null; r?: number | null; sec?: number |
   }
   return null;
 }
-const bigTxt = (f: Big['f'], x: number) => {
+// fw : écriture d'une charge (livres : Profil › Unités, 20/12) ; sans fw, en kg comme avant
+const bigTxt = (f: Big['f'], x: number, fw?: (kg: number) => string) => {
   if (f === 'sec') { const s = Math.round(x); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
   const n = String(Math.round(x * 100) / 100).replace('.', ',');
-  return f === 'w' ? `${n} kg` : f === 'km' ? `${n} km` : `${n} reps`;
+  return f === 'w' ? (fw ? fw(x) : `${n} kg`) : f === 'km' ? `${n} km` : `${n} reps`;
 };
-export const bigMsg = (a: Big) => (a.h != null ? `${bigTxt(a.f, a.v)} : beaucoup plus que d'habitude (au plus ${bigTxt(a.f, a.h)}).` : `${bigTxt(a.f, a.v)} : c'est énorme pour une première fois.`);
+export const bigMsg = (a: Big, fw?: (kg: number) => string) => (a.h != null ? `${bigTxt(a.f, a.v, fw)} : beaucoup plus que d'habitude (au plus ${bigTxt(a.f, a.h, fw)}).` : `${bigTxt(a.f, a.v, fw)} : c'est énorme pour une première fois.`);
 
 // ✓ sur une ligne à faire : la série à noter et les lignes qui restent. Une série de travail notée efface les échauffements
 // pas faits placés AVANT elle (sautés) ; les autres lignes restent à leur place.
@@ -264,9 +265,9 @@ export function moreLastTime(rows: Row[], prev: LSet[] | null | undefined, fmt: 
 }
 // Remplaçant jamais fait pris par « Prendre » : « Départ : environ 8 kg · change-le si besoin », tant qu'aucune série de travail
 // n'est notée (Vuthy, 10/12 : « environ » devant le chiffre, et il peut le changer)
-export function startLine(start: number | null | undefined, mt: Mt, sets: LSet[] | null | undefined, prev: LSet[] | null | undefined): string | null {
+export function startLine(start: number | null | undefined, mt: Mt, sets: LSet[] | null | undefined, prev: LSet[] | null | undefined, fw?: (kg: number) => string): string | null {
   if (mt !== 'wr' || !start || !(start > 0) || (prev && prev.length) || (sets || []).some(z => clsOf(kindOf(z)) === 'work')) return null;
-  return `Départ : environ ${String(Math.round(start * 100) / 100).replace('.', ',')} kg · change-le si besoin`;
+  return `Départ : environ ${fw ? fw(start) : `${String(Math.round(start * 100) / 100).replace('.', ',')} kg`} · change-le si besoin`;
 }
 // Autre variante : « 1re fois en haltères · avec la barre, la dernière fois : 85 × 8 · 85 × 8 · 85 × 7 »
 export function variantLine(sib: Sib | null | undefined, eq: string | null | undefined, prev: LSet[] | null | undefined, fmt: (s: LSet) => string): string | null {

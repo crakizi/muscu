@@ -20,7 +20,8 @@ function render() {
     douleurs: typeof viewDouleurs === "function" ? viewDouleurs : viewProfile, // Profil › Mes douleurs (09/12, remplacer.js)
     masalle: typeof viewMaSalle === "function" ? viewMaSalle : viewProfile, // Profil › Ma salle (11/12, sallevue.js)
     profilnut: typeof viewProfilNut === "function" ? viewProfilNut : viewProfile, // Profil › Mon profil nutrition (lot L3, 18/12, profilnut.js)
-    sons: typeof viewSons === "function" ? viewSons : viewProfile, notifs: typeof viewNotifs === "function" ? viewNotifs : viewProfile, rappel: typeof viewRappel === "function" ? viewRappel : viewProfile }; // Profil › Sons et vibrations, Notifications, Rappel de séance (19/12, sons.js)
+    sons: typeof viewSons === "function" ? viewSons : viewProfile, notifs: typeof viewNotifs === "function" ? viewNotifs : viewProfile, rappel: typeof viewRappel === "function" ? viewRappel : viewProfile, // Profil › Sons et vibrations, Notifications, Rappel de séance (19/12, sons.js)
+    unites: typeof viewUnites === "function" ? viewUnites : viewProfile }; // Profil › Unités (livres, 20/12, unites.js)
   const sy = window.scrollY;
   $("#app").classList.toggle("wide", (S.tab === "workout" && S.wMode === "3d") || S.tab === "fridge"); $("#app").classList.toggle("full", S.tab === "workout" && S.wMode === "3d");
   $("#app").innerHTML = (views[S.tab] || viewToday)();

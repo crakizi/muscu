@@ -84,7 +84,7 @@ function restNextTxt() {
     const w = liveWorkout(); if (!w || !REST.exId) return "Repos fini.";
     const k = [...w.ex.keys()].reverse().find(j => w.ex[j].id === REST.exId); const e = k == null ? null : w.ex[k]; if (!e) return "Repos fini.";
     const n = (e.sets || []).filter(s => !s.wu).length + 1, p = (e.pend || []).find(x => x && x.k !== "w"), name = getEx(e.id).name;
-    const charge = p && +p.w > 0 && +p.r > 0 ? ` : ${String(p.w).replace(".", ",")} kilos, ${p.r} répétitions` : "";
+    const charge = p && +p.w > 0 && +p.r > 0 ? ` : ${typeof uW === "function" && uW() === "lb" ? `${uWNum(p.w)} livres` : `${String(p.w).replace(".", ",")} kilos`}, ${p.r} répétitions` : ""; // livres : unites.js
     return `Repos fini. ${name}, série ${n}${charge}.`;
   } catch (e) { return "Repos fini."; }
 }

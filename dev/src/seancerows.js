@@ -128,9 +128,10 @@ const SVR = (() => {
       if (x > 0 && (h > 0 ? x > h * k && x - h >= gap : x > cap)) return { f, v: x, h: h > 0 ? h : null }; }
     return null;
   }
-  const bigTxt = (f, x) => { if (f === "sec") { const s = Math.round(x); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
-    const n = String(Math.round(x * 100) / 100).replace(".", ","); return f === "w" ? `${n} kg` : f === "km" ? `${n} km` : `${n} reps`; };
-  const bigMsg = a => (a.h != null ? `${bigTxt(a.f, a.v)} : beaucoup plus que d'habitude (au plus ${bigTxt(a.f, a.h)}).` : `${bigTxt(a.f, a.v)} : c'est énorme pour une première fois.`);
+  // fw : écriture d'une charge (livres : Profil › Unités, 20/12) ; sans fw, en kg comme avant
+  const bigTxt = (f, x, fw) => { if (f === "sec") { const s = Math.round(x); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+    const n = String(Math.round(x * 100) / 100).replace(".", ","); return f === "w" ? (fw ? fw(x) : `${n} kg`) : f === "km" ? `${n} km` : `${n} reps`; };
+  const bigMsg = (a, fw) => (a.h != null ? `${bigTxt(a.f, a.v, fw)} : beaucoup plus que d'habitude (au plus ${bigTxt(a.f, a.h, fw)}).` : `${bigTxt(a.f, a.v, fw)} : c'est énorme pour une première fois.`);
   function toPend(r) {
     const p = { k: r.kind };
     if (r.typed.w && r.vals.w != null) p.w = r.vals.w; if (r.typed.r && r.vals.r != null) p.r = r.vals.r;
@@ -174,9 +175,9 @@ const SVR = (() => {
     if (!extra.length) return null;
     return `La dernière fois : ${extra.length} série${extra.length > 1 ? "s" : ""} de plus · ${extra.join(" · ")}`;
   }
-  function startLine(start, mt, sets, prev) {
+  function startLine(start, mt, sets, prev, fw) {
     if (mt !== "wr" || !start || !(start > 0) || (prev && prev.length) || (sets || []).some(z => clsOf(kindOf(z)) === "work")) return null;
-    return `Départ : environ ${String(Math.round(start * 100) / 100).replace(".", ",")} kg · change-le si besoin`;
+    return `Départ : environ ${fw ? fw(start) : `${String(Math.round(start * 100) / 100).replace(".", ",")} kg`} · change-le si besoin`;
   }
   function variantLine(sib, eq, prev, fmt) {
     if (!sib || (prev && prev.length)) return null;
