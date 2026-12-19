@@ -171,7 +171,7 @@ function salleEnsLigneHTML() {
   const x = salleEns(), e = salleDoc().e || {};
   const ligne = x ? `<div class="msens" data-u="muscu"><span class="msem" aria-hidden="true">🏢</span><span class="grow"><b>${esc(x.nom)}</b><span class="msx">${x.autre ? "Salle indépendante · matériel habituel coché" : "Matériel habituel coché"}</span></span><button class="linkbtn mslink" data-act="msEnsOpen" aria-label="Changer d'enseigne (${esc(x.nom)})">Changer</button></div>`
     : `<button class="msens" data-u="muscu" data-act="msEnsOpen"><span class="msem" aria-hidden="true">🏢</span><span class="grow"><b>Ta salle</b><span class="msx">Choisis ton enseigne : le matériel se coche tout seul</span></span><span class="mslink">Choisir ›</span></button>`;
-  const verif = x && !e.ok ? `<div class="msverif" role="note"><span class="grow"><b>Vérifie dans ta salle</b><span class="msx">Chaque club est un peu différent : décoche ce qui manque, coche ce qui est en plus.</span></span><button class="linkbtn mslink" data-act="msEnsVu">OK</button></div>` : "";
+  const verif = x && !e.ok ? `<div class="msverif" role="note"><span class="grow"><b>Vérifie dans ta salle</b><span class="msx">Chaque club est un peu différent : décoche ce qui manque, coche ce qui est en plus.</span></span><button class="linkbtn mslink" data-act="msEnsVu" aria-label="OK, j'ai compris : fermer ce conseil">OK</button></div>` : "";
   return ligne + verif;
 }
 // les pays d'une enseigne, celui de la personne en premier : « FR · US · CA +8 »
@@ -180,8 +180,9 @@ function msEnsListeHTML(q) {
   const cur = salleEns(), L = salleEnsListe(q), P = L.pays, nomP = SALLE_PAYS[P] || P;
   const row = x => { const on = !!cur && !cur.autre && cur.id === x.id;
     return `<button class="msarow msensrow" role="radio" aria-checked="${on}" data-act="msEnsPick" data-v="${esc(x.id)}"><span class="grow"><b>${esc(x.nom)}</b></span><span class="xs mut msenspays">${esc(msEnsPaysTxt(x, P))}</span>${on ? `<span class="mschk" aria-hidden="true">${MS_COCHE}</span>` : ""}</button>`; };
-  const autre = `<button class="mscard msensautre" data-act="msEnsAutre"><span class="grow"><b>Salle indépendante / autre</b><span class="msx">Tu choisis seulement le genre de salle</span></span><span class="mslink">›</span></button>`;
-  const bloc = (titre, ls) => ls.length ? `<span class="mslab">${esc(titre)}</span><div class="msenslist" role="radiogroup" aria-label="${esc(titre)}">${ls.map(row).join("")}</div>` : "";
+  const autreOn = !!cur && !!cur.autre; // choix « Salle indépendante » visible en rouvrant la liste (relecture du 19/12)
+  const autre = `<button class="mscard msensautre" role="radio" aria-checked="${autreOn}" data-act="msEnsAutre"><span class="grow"><b>Salle indépendante / autre</b><span class="msx">Tu choisis seulement le genre de salle</span></span>${autreOn ? `<span class="mschk" aria-hidden="true">${MS_COCHE}</span>` : ""}<span class="mslink" aria-hidden="true">›</span></button>`;
+  const bloc = (titre, ls) => ls.length ? `<span class="mslab">${esc(titre)}</span><div class="msenslist" role="group" aria-label="${esc(titre)}">${ls.map(row).join("")}</div>` : "";
   if (!L.ici.length && !L.autres.length) return `<p class="xs mut msensvide">Aucune enseigne trouvée. Choisis « Salle indépendante / autre » : on coche le matériel selon le genre de salle.</p>${autre}`;
   return q ? bloc(nomP, L.ici) + bloc(L.ici.length ? "Autres pays" : "Enseignes", L.autres) + autre
     : bloc(nomP, L.ici) + autre + bloc("Autres pays", L.autres);
@@ -196,7 +197,7 @@ function viewMsEns() {
   return `${statusBanner()}<div class="row" style="gap:6px;align-items:center" data-u="muscu"><button class="ghost amback" data-act="msEnsFerme" aria-label="Retour à Ma salle">‹</button><h1 style="margin:0">Ton enseigne</h1></div>
     <p class="xs mut" style="margin:4px 0 10px">Le matériel habituel de ta salle se coche tout seul. Ce que tu as changé à la main reste.</p>
     <input type="search" class="msensq" placeholder="🔍 Chercher une salle" value="${esc(E.q || "")}" data-input="msEnsQ" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Chercher une salle">
-    <div id="msEnsList" data-u="muscu">${msEnsListeHTML(E.q || "")}</div>`;
+    <div id="msEnsList" data-u="muscu" role="radiogroup" aria-label="Enseignes">${msEnsListeHTML(E.q || "")}</div>`;
 }
 // le haut de Profil › Ma salle passe par ici : l'écran « Ton enseigne » quand il est ouvert, sinon Ma salle avec la ligne de l'enseigne (lieu « en salle »)
 (function () { const v0 = viewMaSalle; viewMaSalle = function () { const st = msSt(); if (st.ens) return viewMsEns();

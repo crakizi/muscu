@@ -688,7 +688,7 @@ export const INJECT = `(function(){
   var lastTab = cur(), r0 = window.render;
   if (typeof r0 === 'function') window.render = function(){ var x = r0.apply(this, arguments), v = cur(); if (v !== lastTab) { lastTab = v; sendTab('act'); } markNav();
     if (back === 'salle' && v !== 'masalle') back = null;
-    if (back === 'salle') { var bk = document.querySelector('.amback'); if (bk) bk.setAttribute('aria-label', 'Retour à la séance'); } return x; };
+    if (back === 'salle') { var bk = document.querySelector('.amback'); if (bk && !/^msEns/.test(bk.getAttribute('data-act') || '')) bk.setAttribute('aria-label', 'Retour à la séance'); } return x; };
   send({ type: 'tab', v: cur(), nav: navH(), via: 'init', live: lite() });
   send({ type: 'ready' });
   } catch (err) { send({ type: 'ready', error: 'pont : ' + String(err) }); }
