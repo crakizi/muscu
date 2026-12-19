@@ -493,6 +493,10 @@ export const INJECT = `(function(){
           ec: typeof ecState === 'function' ? ecState(k) : null,
           // compléments (19/12, Pro essai) : ligne « Mes compléments » ; null si éteint, jour à venir, liste vide ou app web plus ancienne
           su: typeof suDay === 'function' ? suDay(k) : null,
+          // bande des jours (19/12) : la semaine du lundi au dimanche du jour ouvert, nombre d'aliments et kcal de chaque jour, objectif de base
+          // (repères ✓ • ○ du web, weekStripHTML) ; null avec une app web plus ancienne (bande sans repères)
+          wk: typeof weekStart === 'function' ? { tk: targets().kcal, days: [0, 1, 2, 3, 4, 5, 6].map(function(i){ var dk = addDays(weekStart(k), i), es = day(dk).entries || [];
+            return { k: dk, n: es.length, kcal: es.length ? dayTotals(dk).kcal : 0 }; }) } : null,
           // huile de cuisson (19/12) : « under » = l'aliment au-dessus duquel elle s'affiche, « oilTxt » = « Huile d'olive · Moyen »
           entries: (function(){ var P = typeof oilPairs === 'function' ? oilPairs(d.entries || []) : { kids: {} }, up = {};
             Object.keys(P.kids).forEach(function(pid){ P.kids[pid].forEach(function(o){ up[o.id] = pid; }); });
