@@ -385,7 +385,7 @@ export const INJECT = `(function(){
         if (typeof S !== 'undefined' && S.draft) { var d = S.draft[a.i] || (S.draft[a.i] = {}); d.w = a.w; d.r = a.r; if (a.sec != null) d.sec = a.sec; if (a.km != null) d.km = a.km; } }
       else if (k === 'del') updW(function(w){ w.ex[a.i].sets.splice(a.j, 1); if (Array.isArray(a.pend)) w.ex[a.i].pend = a.pend; });
       else if (k === 'ins') updW(function(w){ var e = w.ex[a.i]; if (!e || !a.set) return; e.sets.splice(Math.min(a.j, e.sets.length), 0, a.set); if (Array.isArray(a.pend)) e.pend = a.pend; }); // « Annuler » une série retirée
-      else if (k === 'pend') updW(function(w){ if (w.ex[a.i]) { w.ex[a.i].pend = Array.isArray(a.pend) ? a.pend : []; if (a.skip > 0) w.ex[a.i].skip = (w.ex[a.i].skip || 0) + a.skip; } }); // skip : séries pas faites, écartées (pas un changement du programme, seanceend.js) ; lignes à faire (ajout, retrait, type, valeur tapée)
+      else if (k === 'pend') updW(function(w){ if (w.ex[a.i]) { w.ex[a.i].pend = Array.isArray(a.pend) ? a.pend : []; if (a.skip > 0) w.ex[a.i].skip = (w.ex[a.i].skip || 0) + a.skip; if (a.unskip > 0) { var sk = Math.max(0, (w.ex[a.i].skip || 0) - a.unskip); if (sk) w.ex[a.i].skip = sk; else delete w.ex[a.i].skip; } } }); // skip : séries pas faites, écartées (pas un changement du programme, seanceend.js) ; lignes à faire (ajout, retrait, type, valeur tapée)
       else if (k === 'edit') updW(function(w){ var s = w.ex[a.i].sets[a.j]; if (s) { s.w = a.w == null ? 0 : a.w; s.r = a.r == null ? 0 : a.r; if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (a.kind != null) { if (a.kind === 'w') { s.wu = true; delete s.k; } else { s.wu = false; if (a.kind === 'd' || a.kind === 'f') s.k = a.kind; else delete s.k; } } /* type (06/12) */
           s.rir = s.wu ? null : (a.rir == null ? null : a.rir); } });
       else if (k === 'note') updW(function(w){ if (!w.ex[a.i]) return; if (a.note) w.ex[a.i].note = a.note; else delete w.ex[a.i].note; });
@@ -454,7 +454,13 @@ export const INJECT = `(function(){
       dropEx: function(i, ban){ return dropEx(i, !!ban); },
       // « Modifier la séance » (livraison 4) : nouvel ordre complet, « − » confirmé
       order: function(order){ return setLiveOrder(order); },
-      removeEx: function(i){ return removeExLive(i); },
+      // « Annuler » 5 s après le retrait d'un exercice (décision 7, 18/12) : l'exercice retiré est gardé ici, unremoveEx le remet à sa place
+      removeEx: function(i){ var w = liveWorkout(), x = w && w.ex[i] ? clone(w.ex[i]) : null, r = removeExLive(i); window.__mbRmEx = r && x ? { wid: w._id, i: i, ex: x, kind: r.kind } : null; return r; },
+      unremoveEx: function(){ var u = window.__mbRmEx, w = liveWorkout(); window.__mbRmEx = null; if (!u || !w || w._id !== u.wid) return false;
+        updW(function(o){ if (u.kind === 'hide') { var x = o.ex[u.i]; if (x && x.id === u.ex.id) delete x.hidden; } else o.ex.splice(Math.min(u.i, o.ex.length), 0, u.ex); });
+        if (typeof livePlacesChanged === 'function') livePlacesChanged(); return true; },
+      // Profil › Mes données (décision 3, 18/12) : texte du fichier choisi dans le sélecteur de l'iPhone → même résumé que sur le web
+      restoreText: function(t){ return typeof donRestoreText === 'function' ? donRestoreText(String(t || '')) : false; },
       // « Terminer la séance ? » (livraison 5) : durée, séries, kcal et ce qui a changé ; puis terminer (garder ou non)
       endInfo: function(){ var w = liveWorkout(); if (!w) return null; var r = liveChanges(), n = 0;
         (w.ex || []).forEach(function(e){ (e.sets || []).forEach(function(s){ if (!s.wu) n++; }); });

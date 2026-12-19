@@ -10,13 +10,15 @@ import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTyp
 
 import { INJECT, onWebMessage, setWeb, webLoading } from '@/data/bridge';
 import { WEB_APP_URL } from '@/data/config';
+import { onFileMessage } from '@/data/files';
 import { font, radius, space, useTokens } from '@/theme';
 
 const HOST = new URL(WEB_APP_URL).host;
 // Les types de react-native-webview ne suivent pas encore React 19.3 (props vues comme « never ») : on les précise.
 const Web = WebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebView> }>;
 // Signale à l'app web qu'elle tourne dans l'app iPhone (pour de futurs ponts : vibrations, notifications…)
-const BEFORE = `window.MUSCU_EXPO = true; true;`;
+// MUSCU_FILES : l'app sait recevoir un fichier à partager et ouvrir le sélecteur de fichiers (Profil › Mes données, data/files.ts)
+const BEFORE = `window.MUSCU_EXPO = true; window.MUSCU_FILES = true; true;`;
 
 export function WebApp() {
   const t = useTokens('commun');
@@ -27,6 +29,7 @@ export function WebApp() {
     try {
       const m = JSON.parse(e.nativeEvent.data);
       onWebMessage(m);
+      onFileMessage(m);
       if (m.type === 'haptic') Haptics.impactAsync(m.style === 'heavy' ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light);
     } catch {}
   };

@@ -13,7 +13,7 @@ import { act, call, type LiveEx, openLive, openSeanceWeb, reduceLive, type SetRo
 import { Chrono, ChronoBar, chronoAt } from '@/data/chrono';
 import '@/data/chrono-run';
 import { Ended } from '@/data/ended';
-import { fmtPace, liveRecordKind, recordLabel, setScore } from '@/data/measure';
+import { fmtPace, liveRecordKind, recordLabel, recordPrior, setScore } from '@/data/measure';
 import { navOnce } from '@/data/once';
 import { cellTxt, cellVal, type Field, nextCell, padKey, padNum, padStep, type PadState, stepBy } from '@/data/pad';
 import { dayLabel } from '@/data/past-day';
@@ -27,7 +27,7 @@ import { nextLabel } from '@/data/rest-logic';
 import { restSpeech } from '@/data/sons';
 import { dragReduces } from '@/data/shell';
 import { LIEU_EMO, lieuOf, LIEUX, StartLieu } from '@/data/start-lieu';
-import { addRow, afterLog, buildRows, canLog, goneAfterLog, type Kind, liveTotals, missing, type Pend, pendOf, removePending, type Row, setKindPending, stepFor, typePending } from '@/data/seance-rows';
+import { addRow, afterLog, bigAsk, bigMsg, buildRows, canLog, goneAfterLog, type Kind, liveTotals, missing, type Pend, pendOf, removePending, type Row, setKindPending, stepFor, typePending } from '@/data/seance-rows';
 import { CreatCard } from '@/screens/nutrition/complements';
 import { colsOf, ExerciseBlock } from '@/screens/seance/exercise-block';
 import { NumPad, usePadH } from '@/screens/seance/numpad';
@@ -357,19 +357,25 @@ function Live({ t }: { t: Tokens }) {
     ActionSheetIOS.showActionSheetWithOptions({ title: title ?? `${n} série${n > 1 ? 's' : ''} pas faite${n > 1 ? 's' : ''}`, message: `${e.name} · retirées, elles ne sont pas enregistrées (ni comptées « moins bien »)`,
       options: ['Les faire', 'Les retirer', 'Annuler'], destructiveButtonIndex: 1, cancelButtonIndex: 2 },
       x => { if (x === 0) { const y = ys.current[k]; if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }
-        else if (x === 1) { if (chi === k) Chrono.clear(); keep(k, e.sets, []); act('pend', { i: k, pend: [], skip: n }); } });
+        else if (x === 1) { const old = pendOf(rows); if (chi === k) Chrono.clear(); keep(k, e.sets, []); act('pend', { i: k, pend: [], skip: n });
+          setUndo({ text: `${n} série${n > 1 ? 's' : ''} retirée${n > 1 ? 's' : ''}`, run: () => { keep(k, e.sets, old); act('pend', { i: k, pend: old, unskip: n }); } }); } }); // « Annuler » 5 s (décision 7)
     return true;
   };
-  const check = (i: number, at: number) => {
+  // faute de frappe (décision 7, 18/12) : « C'est bon ? » avant de noter un chiffre énorme (règle bigAsk, la même que le web)
+  const askBig = (i: number, at: number, a: NonNullable<ReturnType<typeof bigAsk>>) => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    Alert.alert('C’est bon ?', `${exOf(i).name}\n${bigMsg(a)}`, [{ text: 'Corriger', style: 'cancel', onPress: () => openCell(i, at, a.f) }, { text: 'Oui, c’est bon', onPress: () => check(i, at, true) }]); };
+  const check = (i: number, at: number, ok = false) => {
     const res = focus?.i === i ? commit() : null, e = exOf(i), mt = e.mt ?? 'wr'; let rows = res?.rows ?? rowsOf(i), row = rows[at]; if (!row) return;
     // ✓ pendant le chrono : arrêter et noter (le bouton « Arrêter et noter » du web)
-    if (chr.run && chi === i && !row.logged && chronoRow(rows) === at) { const sec = Chrono.stop(chr.run.key); if (sec != null) { rows = rowsOf(i, typePending(rows, at, 'sec', sec)); row = rows[at]; } }
+    const byChrono = !!(chr.run && chi === i && !row.logged && chronoRow(rows) === at);
+    if (byChrono && chr.run) { const sec = Chrono.stop(chr.run.key); if (sec != null) { rows = rowsOf(i, typePending(rows, at, 'sec', sec)); row = rows[at]; } }
     setFocus(null); setPad(null); setBubble(null);
     if (row.logged) { // remettre à faire (la ligne garde ses valeurs, en noir)
       const s0 = e.sets[row.idx], back: Pend = { k: row.kind, w: s0.w, r: s0.r, rir: s0.rir ?? null }; if (s0.sec) back.sec = s0.sec; if (s0.km) back.km = s0.km;
       const pend = [back, ...pendOf(rows)]; if (chi === i && chx) Chrono.move(chx.key, [], 1); keep(i, e.sets.filter((_, k) => k !== row.idx), pend); act('del', { i, j: row.idx, pend }); Haptics.selectionAsync(); return;
     }
     if (!canLog(row.vals, mt)) { openCell(i, at, colsOf(mt)[0].f); return; } // pas de charge connue : la taper d'abord
+    if (!ok && !byChrono) { const big = bigAsk(row.vals, mt, recordPrior([...(e.dayOther ?? []), ...e.sets], e.prior)); if (big) { askBig(i, at, big); return; } }
     const first = !e.sets.length, { set, pend } = afterLog(rows, at);
     if (chi === i && chx) Chrono.move(chx.key, goneAfterLog(rows, at));
     const full: SetRow = { w: set.w ?? 0, r: set.r ?? 0, rir: set.wu ? null : set.rir ?? null, wu: !!set.wu, t: now, ...(set.sec ? { sec: set.sec } : {}), ...(set.km ? { km: set.km } : {}), ...(set.k ? { k: set.k as 'd' | 'f' } : {}) };
@@ -462,7 +468,8 @@ function Live({ t }: { t: Tokens }) {
     const opts = ['Les faire', 'Les retirer', ...(C.unchecked && vm!.prog ? ['Les garder pour la prochaine fois'] : []), 'Annuler'];
     ActionSheetIOS.showActionSheetWithOptions({ title: `${n} série${n > 1 ? 's' : ''} pas faite${n > 1 ? 's' : ''}`, message: L.map(x => `${exOf(x.i).name} : ${x.n}`).join(' · '), options: opts, destructiveButtonIndex: 1, cancelButtonIndex: opts.length - 1 },
       k => { if (k === 0) { const y = ys.current[L[0].i]; if (live.ex[L[0].i].done) act('reopen', { i: L[0].i }); if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }
-        else if (k === 1) { Chrono.clear(); L.forEach(x => { keep(x.i, exOf(x.i).sets, []); act('pend', { i: x.i, pend: [], skip: x.n }); }); setTimeout(go, 150); }
+        else if (k === 1) { const olds = L.map(x => ({ ...x, sets: exOf(x.i).sets, pend: pendOf(rowsOf(x.i)) })); Chrono.clear(); L.forEach(x => { keep(x.i, exOf(x.i).sets, []); act('pend', { i: x.i, pend: [], skip: x.n }); });
+          setUndo({ text: `${n} série${n > 1 ? 's' : ''} retirée${n > 1 ? 's' : ''}`, run: () => olds.forEach(x => { keep(x.i, x.sets, x.pend); act('pend', { i: x.i, pend: x.pend, unskip: x.n }); }) }); setTimeout(go, 150); }
         else if (k === 2 && opts.length === 4) go(); });
   };
   const tot = liveTotals(shown.map(({ i }) => exOf(i)));
@@ -535,6 +542,7 @@ function Live({ t }: { t: Tokens }) {
                 focus={focus?.i === i ? { row: focus.row, field: focus.field } : null} pad={focus?.i === i ? pad : null} bubble={bubble?.i === i ? bubble.row : null}
                 chrono={chi === i && chx ? { row: chronoRow(rows), on: !!chr.run, key: chx.key, goal: chx.goal, sec: chr.held?.sec ?? 0 } : null}
                 onChrono={row => chronoGo(i, row)} onChronoStop={() => { chronoStop(focus ? close() : null); }} onChronoCancel={chronoReset}
+                onRemoved={text => setUndo({ text, run: () => { call('unremoveEx').catch(() => {}); } })}
                 onCell={(row, f) => openCell(i, row, f)} onCheck={row => check(i, row)} onRemove={row => remove(i, row)} onAdd={() => add(i)} onRec={row => setBubble(row == null ? null : { i, row })} onDone={() => { const res = focus?.i === i ? close() : null; if (chi === i) chronoStop(res); act('done', { i }); Haptics.selectionAsync(); }} />
             </View>
           );

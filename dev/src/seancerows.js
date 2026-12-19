@@ -86,6 +86,21 @@ const SVR = (() => {
     if (!(nz(v.r) > 0)) return false;
     return mt === "r" || mt === "lest" || mt === "assist" ? true : v.w != null;
   }
+  // faute de frappe (décision 7 du 18/12, seance-rows.ts bigAsk / bigMsg) : « C'est bon ? » seulement pour un chiffre énorme (V301)
+  const BIG = { w: [1.5, 10, 500], r: [2, 10, 100], sec: [3, 60, 3600], km: [3, 5, 100] };
+  function bigAsk(v, mt, p) {
+    const reps = !!p && p.nR > 0, L = [];
+    if (mt === "wr" || mt === "lest" || mt === "assist") L.push(["w", nz(v.w), reps ? p.maxW : 0]);
+    if (mt !== "time" && mt !== "dist") L.push(["r", nz(v.r), reps ? p.maxR : 0]);
+    if (mt === "dist") L.push(["km", nz(v.km), p ? nz(p.maxKm) : 0]);
+    if (mt === "time" || mt === "dist") L.push(["sec", nz(v.sec), p ? nz(p.maxSec) : 0]);
+    for (const [f, x, h] of L) { const [k, gap, cap] = BIG[f];
+      if (x > 0 && (h > 0 ? x > h * k && x - h >= gap : x > cap)) return { f, v: x, h: h > 0 ? h : null }; }
+    return null;
+  }
+  const bigTxt = (f, x) => { if (f === "sec") { const s = Math.round(x); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+    const n = String(Math.round(x * 100) / 100).replace(".", ","); return f === "w" ? `${n} kg` : f === "km" ? `${n} km` : `${n} reps`; };
+  const bigMsg = a => (a.h != null ? `${bigTxt(a.f, a.v)} : beaucoup plus que d'habitude (au plus ${bigTxt(a.f, a.h)}).` : `${bigTxt(a.f, a.v)} : c'est énorme pour une première fois.`);
   function toPend(r) {
     const p = { k: r.kind };
     if (r.typed.w && r.vals.w != null) p.w = r.vals.w; if (r.typed.r && r.vals.r != null) p.r = r.vals.r;
@@ -196,6 +211,6 @@ const SVR = (() => {
     if (mt === "dist") return [{ f: "km", lab: "KM" }, { f: "sec", lab: "TEMPS", pf: "min" }];
     return [{ f: "w", lab: mt === "lest" ? "+KG" : mt === "assist" ? "AIDE" : "KG" }, { f: "r", lab: "RÉPS" }];
   }
-  return { kindOf, clsOf, byCls, defaultKinds, pendingOf, stepFor, buildRows, canLog, afterLog, toPend, pendOf, addRow, removePending, setKindPending, typePending,
+  return { kindOf, clsOf, byCls, defaultKinds, pendingOf, stepFor, buildRows, canLog, bigAsk, bigMsg, afterLog, toPend, pendOf, addRow, removePending, setKindPending, typePending,
     missing, moreLastTime, startLine, variantLine, liveTotals, nextGoal, goalTag, padKey, parseTime, fmtTime, fmtNum, padNum, cellTxt, cellVal, padStep, stepBy, stepLabel, nextCell, colsOf, roundTo };
 })();

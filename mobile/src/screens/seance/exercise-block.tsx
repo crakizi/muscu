@@ -41,9 +41,10 @@ type Props = {
   onDone: () => void; // « Exercice fini » (menu ⋯) : la carte se replie
   // exercice en durée (17/12) : la ligne du chrono (en marche, ou arrêté et prêt à reprendre)
   chrono: ChronoOn | null; onChrono: (row: number) => void; onChronoStop: () => void; onChronoCancel: () => void;
+  onRemoved?: (text: string) => void; // exercice retiré de la séance : bandeau « Annuler » 5 s (décision 7, 18/12)
 };
 type ChronoOn = { row: number; on: boolean; key: string; goal: number; sec: number };
-export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec, onDone, chrono, onChrono, onChronoStop, onChronoCancel }: Props) {
+export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec, onDone, chrono, onChrono, onChronoStop, onChronoCancel, onRemoved }: Props) {
   const mt = ex.mt ?? 'wr', cols = colsOf(mt), dark = useColorScheme() === 'dark';
   // « Retirer » : la ligne se referme d'abord, puis elle est retirée. Retirée tout de suite, elle disparaissait pendant que
   // le geste de glissement était encore en cours, et plus aucune ligne ne se laissait glisser ensuite (jusqu'au redémarrage)
@@ -67,7 +68,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
   const addNote = () => Alert.prompt('Note de l’exercice', 'Elle revient à la prochaine séance (ex. siège cran 4, prise neutre)', [{ text: 'Annuler', style: 'cancel' },
     { text: 'Enregistrer', onPress: (v?: string) => act('note', { i, note: String(v ?? '').trim() }) }], 'plain-text', ex.note || ex.lastNote || '');
   const removeEx = () => Alert.alert(`Retirer ${ex.name} ?`, ex.sets.length ? 'Ses séries déjà notées sont gardées dans la séance.' : undefined, [{ text: 'Annuler', style: 'cancel' },
-    { text: 'Retirer', style: 'destructive', onPress: () => { call('removeEx', i).then(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {}); } }]);
+    { text: 'Retirer', style: 'destructive', onPress: () => { call<{ kind: string } | null>('removeEx', i).then(r => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); if (r) onRemoved?.(r.kind === 'hide' ? `${ex.name} retiré · séries gardées` : `${ex.name} retiré`); }).catch(() => {}); } }]);
   const go = (pathname: string, params?: Record<string, string>) => { if (navOnce()) router.push(params ? { pathname: pathname as never, params } : (pathname as never)); };
   // poids de la barre (type de barre de cet exercice) : sert aux disques et à l'échauffement proposé ; même réglage que le Profil web
   const askBar = () => { const b = ex.bar; if (!b) return;

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  addRow, afterLog, buildRows, canLog, defaultKinds, type Kind, kindOf, type LSet, liveTotals, missing, moreLastTime, pendingOf,
+  addRow, afterLog, bigAsk, bigMsg, buildRows, canLog, defaultKinds, type Kind, kindOf, type LSet, liveTotals, missing, moreLastTime, pendingOf,
   goneAfterLog, removePending, type RowsIn, setKindPending, startLine, stepFor, typePending, variantLine,
 } from './seance-rows.ts';
 
@@ -188,4 +188,18 @@ test('lignes parties après une validation : la ligne validée et les échauffem
   assert.deepEqual(goneAfterLog(mk(['w', 'n', 'n']), 1), [0, 1]);
   assert.deepEqual(goneAfterLog(mk(['w', 'n', 'n']), 0), [0]);
   assert.deepEqual(goneAfterLog(mk(['n', 'n', 'w']), 1), [1]);
+});
+
+// faute de frappe (décision 7, 18/12) : « C'est bon ? » seulement pour un chiffre énorme (mêmes cas que dev/testfautes.py côté web)
+test('« C\'est bon ? » : seulement pour un chiffre énorme par rapport à d\'habitude', () => {
+  const P = (o: Partial<{ nR: number; maxW: number; maxR: number; maxSec: number; maxKm: number }>) => ({ nR: 0, maxW: 0, maxR: 0, maxSec: 0, maxKm: 0, ...o });
+  assert.equal(bigAsk({ w: 80, r: 8 }, 'wr', P({ nR: 9, maxW: 80, maxR: 10 })), null);
+  assert.deepEqual(bigAsk({ w: 800, r: 8 }, 'wr', P({ nR: 9, maxW: 80, maxR: 10 })), { f: 'w', v: 800, h: 80 });
+  assert.equal(bigAsk({ w: 85, r: 8 }, 'wr', P({ nR: 9, maxW: 60, maxR: 10 })), null);
+  assert.deepEqual(bigAsk({ w: 600, r: 5 }, 'wr', null), { f: 'w', v: 600, h: null });
+  assert.equal(bigAsk({ w: 450, r: 5 }, 'wr', null), null);
+  assert.deepEqual(bigAsk({ w: 20, r: 150 }, 'wr', null), { f: 'r', v: 150, h: null });
+  assert.equal(bigAsk({ sec: 90 }, 'time', P({ maxSec: 60 })), null);
+  assert.equal(bigMsg({ f: 'w', v: 102.5, h: 60 }), '102,5 kg : beaucoup plus que d\'habitude (au plus 60 kg).');
+  assert.equal(bigMsg({ f: 'r', v: 150, h: null }), '150 reps : c\'est énorme pour une première fois.');
 });

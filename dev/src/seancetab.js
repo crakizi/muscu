@@ -211,7 +211,8 @@ function svLog(i, at) {
   let rows = res && res.i === i ? res.rows : svRows(i), row = rows[at]; if (!row) return;
   const e = w.ex[i], mt = mtOf(e.id), C = svChCur();
   // ✓ pendant le chrono : arrêter et noter
-  if (C && C.run && C.i === i && !row.logged && C.idx === row.idx) { const sec = Math.max(1, Math.round((Date.now() - C.t0) / 1000)); svPend(i, SVR.typePending(rows, at, "sec", sec)); S.chrono = null; rows = svRows(i); row = rows[at]; }
+  const byChrono = !!(C && C.run && C.i === i && !row.logged && C.idx === row.idx);
+  if (byChrono) { const sec = Math.max(1, Math.round((Date.now() - C.t0) / 1000)); svPend(i, SVR.typePending(rows, at, "sec", sec)); S.chrono = null; rows = svRows(i); row = rows[at]; }
   st.focus = null; st.pad = null; st.bubble = null;
   if (row.logged) { // remettre à faire (la ligne garde ses valeurs, en noir)
     const s0 = e.sets[row.idx], back = { k: row.kind, w: s0.w, r: s0.r, rir: s0.rir ?? null }; if (s0.sec) back.sec = s0.sec; if (s0.km) back.km = s0.km;
@@ -219,6 +220,9 @@ function svLog(i, at) {
     updW(o => { o.ex[i].sets.splice(row.idx, 1); o.ex[i].pend = [back, ...SVR.pendOf(rows)]; o.pendV = 2; }); return;
   }
   if (!SVR.canLog(row.vals, mt)) { svOpenCell(i, at, SVR.colsOf(mt)[0].f); return; } // pas de charge connue : la taper d'abord
+  // faute de frappe (décision 7, 18/12) : « C'est bon ? » avant de noter un chiffre énorme (pas pour un temps mesuré par le chrono)
+  const okd = S.svBigOk && S.svBigOk.i === i && S.svBigOk.at === at; S.svBigOk = null;
+  if (!okd && !byChrono) { const big = SVR.bigAsk(row.vals, mt, svPrior(w, e)); if (big) { S.svBig = { i, at, a: big }; openSheet(svBigSheet); return; } }
   const first = !(e.sets || []).length, { set, pend } = SVR.afterLog(rows, at);
   svChAfterGone(i, rows, at);
   const full = Object.assign({ w: set.w ?? 0, r: set.r ?? 0, rir: set.wu || mt === "time" || mt === "dist" ? null : set.rir ?? null, wu: !!set.wu, t: Date.now() }, set.sec ? { sec: set.sec } : {}, set.km ? { km: set.km } : {}, set.k ? { k: set.k } : {});
@@ -236,6 +240,14 @@ function svLog(i, at) {
     if (o.hidden || o.dropped || S.svAsked[key] || !(o.sets || []).length || (o.ss && o.ss === e.ss)) continue;
     if (SVR.missing(svRows(k))) { S.svAsked[key] = 1; setTimeout(() => svAskMissing(k), 400); break; } } }
 }
+// maxima d'avant pour cet exercice (comme les records) + séries du jour de ce même exercice : « d'habitude »
+function svPrior(w, e) {
+  const h = exerciseHistory(e.id, w._id, undefined, true).filter(x => x.sets.length), today = w.ex.flatMap(x => (x.id === e.id ? x.sets || [] : []));
+  const p = h.length ? recordPrior(h.flatMap(x => x.sets)) : null; return today.length ? recordPrior(today, p) : p;
+}
+const svBigSheet = () => { const b = S.svBig, w = liveWorkout(), e = b && w && w.ex[b.i]; if (!e) return "";
+  return `<div data-u="muscu"><h2 style="margin:0 0 4px">C'est bon ?</h2><p class="sm" style="margin:0 0 2px"><b>${esc(getEx(e.id).name)}</b></p><p class="sm mut" style="margin:0 0 14px">${esc(SVR.bigMsg(b.a))}</p>
+    <div class="row" style="gap:8px"><button class="sec grow" data-act="svBigFix">Corriger</button><button class="grow" data-act="svBigOk">Oui, c'est bon</button></div></div>`; };
 function svAskMissing(k) {
   const w = liveWorkout(); if (!w || !w.ex[k]) return; const n = SVR.missing(svRows(k)); if (!n) return;
   S.svMiss = k; openSheet(() => `<div data-u="muscu"><h2 style="margin:0">${n} série${n > 1 ? "s" : ""} pas faite${n > 1 ? "s" : ""}</h2><p class="xs mut">${esc(getEx(w.ex[k].id).name)} · retirées, elles ne sont pas enregistrées (ni comptées « moins bien »)</p>
@@ -252,6 +264,12 @@ function svRemove(i, at) {
   svPend(i, SVR.removePending(rows, at)); svUndoShow(`${name} retirée`, () => svPend(i, old));
 }
 function svAddRow(i) { const st = svSt(); const res = st.focus ? svClose() : null; const rows = res && res.i === i ? res.rows : svRows(i); svPend(i, SVR.addRow(rows)); }
+// « Annuler » après le retrait d'un exercice : remis à sa place (caché → visible, ou réinséré tel quel) si la séance est la même
+function svUnremoveEx(wid, i, x0, kind) {
+  const w = liveWorkout(); if (!w || w._id !== wid) return;
+  updW(o => { if (kind === "hide") { const x = o.ex[i]; if (x && x.id === x0.id) delete x.hidden; } else o.ex.splice(Math.min(i, o.ex.length), 0, x0); });
+  if (typeof livePlacesChanged === "function") livePlacesChanged();
+}
 // « Annuler » quelques secondes après « Retirer » (iPhone : bandeau du bas)
 function svUndoShow(text, run) { S.svUndo = { text, run, at: Date.now() }; render(); clearTimeout(window._svUndo); window._svUndo = setTimeout(() => { S.svUndo = null; const u = document.getElementById("svUndo"); if (u) u.remove(); }, 5000); }
 const svUndoHTML = () => S.svUndo && Date.now() - S.svUndo.at < 5000 ? `<div id="svUndo" class="svundo" role="status"><span>${esc(S.svUndo.text)}</span><button data-act="svUndo">Annuler</button></div>` : "";
@@ -361,6 +379,8 @@ Object.assign(ACT, {
   svOk: el => svLog(+el.dataset.i, +el.dataset.r),
   svDel: el => svRemove(+el.dataset.i, +el.dataset.r),
   svAddRow: el => svAddRow(+el.dataset.i),
+  svBigFix: () => { const b = S.svBig; S.svBig = null; closeSheet(); if (b) svOpenCell(b.i, b.at, b.a.f); },
+  svBigOk: () => { const b = S.svBig; S.svBig = null; closeSheet(); if (b) { S.svBigOk = { i: b.i, at: b.at }; svLog(b.i, b.at); } },
   svUndo: () => { const u = S.svUndo; S.svUndo = null; if (u) u.run(); render(); },
   svKey: el => { const st = svSt(); if (!st.focus || !st.pad) return; const c = svCol(st.focus.i, st.focus.field); st.pad = SVR.padKey(st.pad, el.dataset.v, c.pf || c.f); render(); },
   svStep: el => { const st = svSt(), f = st.focus; if (!f) return; const w = liveWorkout(), X = svEx(w, f.i), rows = svRowsOf(X), r = rows[f.row], c = svCol(f.i, f.field), pf = c.pf || c.f;
@@ -388,9 +408,12 @@ Object.assign(ACT, {
   svBarOk: el => { const kg = parseFloat((($("#svBarIn") || {}).value || "").replace(",", ".")); if (kg >= 0 && kg <= 60) setBarKg(el.dataset.v, kg); closeSheet(); },
   svRmEx: el => { const i = +el.dataset.i, e = liveWorkout().ex[i], n = (e.sets || []).length;
     openSheet(svMenuSheet(`Retirer ${getEx(e.id).name} ?`, [`<button class="dangertxt" data-act="svRmExOk" data-i="${i}">Retirer</button>`], n ? "Ses séries déjà notées sont gardées dans la séance." : "")); },
-  svRmExOk: el => { const i = +el.dataset.i, name = getEx(liveWorkout().ex[i].id).name, r = removeExLive(i); closeSheet(); toast(!r ? "Exercice terminé : il reste dans la séance" : r.kind === "hide" ? `${name} retiré · tes séries restent notées` : `${name} retiré`); },
+  svRmExOk: el => { const i = +el.dataset.i, w0 = liveWorkout(), x0 = clone(w0.ex[i]), name = getEx(x0.id).name, r = removeExLive(i); closeSheet();
+    if (!r) { toast("Exercice terminé : il reste dans la séance"); return; }
+    svUndoShow(r.kind === "hide" ? `${name} retiré · séries gardées` : `${name} retiré`, () => svUnremoveEx(w0._id, i, x0, r.kind)); }, // « Annuler » 5 s (décision 7, 18/12)
   svMissDo: () => { closeSheet(); const el = document.querySelector(`.svrw[data-i="${S.svMiss}"]`); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); },
-  svMissRm: () => { const k = S.svMiss, n = SVR.missing(svRows(k)); closeSheet(); updW(o => { if (!o.ex[k]) return; o.ex[k].pend = []; o.pendV = 2; o.ex[k].skip = (o.ex[k].skip || 0) + n; }); },
+  svMissRm: () => { const k = S.svMiss, n = SVR.missing(svRows(k)), x = liveWorkout().ex[k], old = x && x.pend ? clone(x.pend) : null, sk = x && x.skip; closeSheet(); updW(o => { if (!o.ex[k]) return; o.ex[k].pend = []; o.pendV = 2; o.ex[k].skip = (o.ex[k].skip || 0) + n; });
+    if (n) svUndoShow(`${n} série${n > 1 ? "s" : ""} retirée${n > 1 ? "s" : ""}`, () => updW(o => { const e = o.ex[k]; if (!e) return; if (old) e.pend = old; else delete e.pend; if (sk) e.skip = sk; else delete e.skip; })); },
   // chrono
   svChGo: el => svChGo(+el.dataset.i, +el.dataset.r),
   svChStop: () => svChStop(),
