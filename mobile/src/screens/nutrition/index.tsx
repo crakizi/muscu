@@ -8,6 +8,7 @@ import { ActionSheetIOS, ActivityIndicator, Alert, Platform, Pressable, ScrollVi
 import { Ring, RingText } from '@/components/ring';
 import { ScreenHeader } from '@/components/screen-header';
 import { call, showWebTab } from '@/data/bridge';
+import { nestOil } from '@/data/huile';
 import { favDefaultName, moreMenu, parseWeight, weightMsg, type WeightInfo } from '@/data/journal';
 import { addDays, dayLabel, type DayData, type Entry, r0, useDay, useReview } from '@/data/nutrition';
 import { WeekReview } from '@/screens/nutrition/bilan';
@@ -149,7 +150,14 @@ function Hero({ data, t }: { data: DayData; t: Tokens }) {
 
 function Eaten({ data, t }: { data: DayData; t: Tokens }) {
   const groups = ['', ...data.meals].map(m => ({ m, list: data.entries.filter(e => (e.meal || '') === m).sort((a, b) => (b.t || 0) - (a.t || 0)) })).filter(g => g.list.length);
-  const tap = (e: Entry) => ActionSheetIOS.showActionSheetWithOptions(
+  // huile de cuisson (19/12) : modifiable et effaçable seule ; « Supprimer » sur l'aliment efface aussi son huile (pont « del »)
+  const tapOil = (e: Entry) => ActionSheetIOS.showActionSheetWithOptions(
+    { title: e.oilTxt || e.name, options: ['Changer l’huile', 'Supprimer', 'Annuler'], destructiveButtonIndex: 1, cancelButtonIndex: 2 },
+    i => {
+      if (i === 0) router.push({ pathname: '/huile', params: { k: data.k, id: e.id } });
+      if (i === 1) { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); call('del', data.k, e.id).catch(() => {}); }
+    });
+  const tap = (e: Entry) => e.oilTxt ? tapOil(e) : ActionSheetIOS.showActionSheetWithOptions(
     { title: `${e.name} · ${r0(e.g)} g`, options: ['Changer la quantité', 'Supprimer', 'Annuler'], destructiveButtonIndex: 1, cancelButtonIndex: 2 },
     i => {
       if (i === 0) Alert.prompt('Quantité (g)', e.name, [{ text: 'Annuler', style: 'cancel' }, { text: 'OK', onPress: (v?: string) => { const g = parseFloat(String(v).replace(',', '.')); if (g > 0) call('grams', data.k, e.id, g).catch(() => {}); } }], 'plain-text', String(r0(e.g)), 'decimal-pad');
@@ -167,10 +175,15 @@ function Eaten({ data, t }: { data: DayData; t: Tokens }) {
       {groups.map(g => (
         <View key={g.m || 'none'}>
           {groups.length > 1 || g.m ? <Text style={[s.meal, { color: t.accent }]}>{g.m || 'Sans repas'}</Text> : null}
-          {g.list.map(e => (
-            <Pressable key={e.id} onPress={() => tap(e)} style={[s.row, { borderColor: t.line }]} accessibilityLabel={`${e.name}, ${e.quick ? 'ajout rapide' : `${r0(e.g)} grammes`}, ${r0(e.kcal)} kilocalories. Toucher pour modifier`}>
+          {nestOil(g.list).map(({ e, oil }, i, rows) => oil ? (
+            <Pressable key={e.id} onPress={() => tap(e)} style={[s.oilRow, { borderColor: rows[i + 1]?.oil ? 'transparent' : t.line }]} accessibilityLabel={`${e.oilTxt}, ${r0(e.kcal)} kilocalories. Toucher pour modifier`}>
+              <Text style={[s.oilTxt, { color: t.muted }]} numberOfLines={1}><Text aria-hidden>↳ </Text>{e.ico} {e.oilTxt}</Text>
+              <Text style={[s.oilK, { color: t.muted }]}>{r0(e.kcal)}</Text>
+            </Pressable>
+          ) : (
+            <Pressable key={e.id} onPress={() => tap(e)} style={[s.row, { borderColor: rows[i + 1]?.oil ? 'transparent' : t.line }]} accessibilityLabel={`${e.name}, ${e.quick ? 'ajout rapide' : `${r0(e.g)} grammes`}, ${r0(e.kcal)} kilocalories. Toucher pour modifier`}>
               <View style={{ flex: 1 }}>
-                <Text style={[s.rowName, { color: t.text }]} numberOfLines={1}>{e.name}</Text>
+                <Text style={[s.rowName, { color: t.text }]} numberOfLines={1}>{e.oilTxt ? `${e.ico} ${e.oilTxt}` : e.name}</Text>
                 <Text style={[s.rowSub, { color: t.muted }]}>{e.quick ? 'ajout rapide' : `${r0(e.g)} g`} · P {r0(e.p)} · G {r0(e.c)} · L {r0(e.f)}</Text>
               </View>
               <Text style={[s.rowKcal, { color: t.text }]}>{r0(e.kcal)}</Text>
@@ -212,6 +225,9 @@ const s = StyleSheet.create({
   rowName: { fontSize: font.md, fontWeight: '500' },
   rowSub: { fontSize: font.xs, marginTop: 2 },
   rowKcal: { fontSize: font.md, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  oilRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingLeft: space[3], paddingTop: 0, paddingBottom: space[3], marginTop: -space[2], borderBottomWidth: StyleSheet.hairlineWidth },
+  oilTxt: { flex: 1, fontSize: font.sm },
+  oilK: { fontSize: font.sm, fontWeight: '600', fontVariant: ['tabular-nums'] },
   add: { position: 'absolute', left: space[4], right: space[4], borderRadius: radius.md, paddingVertical: space[4], alignItems: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
   addTxt: { fontSize: font.lg, fontWeight: '700' },
 });

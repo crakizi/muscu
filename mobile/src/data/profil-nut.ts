@@ -7,8 +7,9 @@ export type PnState = {
   sex: '' | 'm' | 'f'; diet: string; avoid: string[]; avoidTxt: string; allergies: string[];
   budget: Budget | null; stores: string[]; kitchen: string[]; missing: string[]; cur: string; curSym: string;
   lists: { sexes: Pair[]; diets: Pair[]; avoid: Pair[]; allergens: Pair[]; kitchen: Pair[]; stores: string[] };
+  oilOn?: boolean; // Cuisson (19/12) : proposer l'huile sous les aliments cuits ; absent avec une app web plus ancienne
 };
-export type PnPatch = Partial<Pick<PnState, 'sex' | 'diet' | 'avoid' | 'avoidTxt' | 'allergies' | 'stores' | 'kitchen'>> & { budget?: { amount: number | string; per: string; cur?: string } | null };
+export type PnPatch = Partial<Pick<PnState, 'sex' | 'diet' | 'avoid' | 'avoidTxt' | 'allergies' | 'stores' | 'kitchen' | 'oilOn'>> & { budget?: { amount: number | string; per: string; cur?: string } | null };
 
 // ajouter ou retirer un choix
 export const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter(x => x !== id) : [...list, id]);

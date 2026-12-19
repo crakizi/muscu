@@ -486,7 +486,11 @@ export const INJECT = `(function(){
           type: { emoji: lab[0], label: lab[1], src: typeof daySrcLabel === 'function' ? daySrcLabel(ti.src) : ti.src }, meals: MEALS,
           // lot L5 : veille notée (« Même chose qu'hier »), poids du jour ; « l5 » = l'app web connaît le type « Auto » (choix du type du jour)
           prev: { n: (day(addDays(k, -1)).entries || []).length, kcal: dayTotals(addDays(k, -1)).kcal }, weight: d.weight || null, l5: typeof dayTypeAuto === 'function',
-          entries: (d.entries || []).map(function(e){ var n = e.n || {}; return { id: e.id, meal: e.meal || '', name: e.name, brand: e.brand || '', g: e.g, kcal: n.kcal || 0, p: n.p || 0, c: n.c || 0, f: n.f || 0, t: e.t || 0, quick: e.src === 'rapide' || e.src === 'estim' }; }) };
+          // huile de cuisson (19/12) : « under » = l'aliment au-dessus duquel elle s'affiche, « oilTxt » = « Huile d'olive · Moyen »
+          entries: (function(){ var P = typeof oilPairs === 'function' ? oilPairs(d.entries || []) : { kids: {} }, up = {};
+            Object.keys(P.kids).forEach(function(pid){ P.kids[pid].forEach(function(o){ up[o.id] = pid; }); });
+            return (d.entries || []).map(function(e){ var n = e.n || {}; var o = { id: e.id, meal: e.meal || '', name: e.name, brand: e.brand || '', g: e.g, kcal: n.kcal || 0, p: n.p || 0, c: n.c || 0, f: n.f || 0, t: e.t || 0, quick: e.src === 'rapide' || e.src === 'estim' };
+              if (e.src === 'huile' && typeof oilEntryLabel === 'function') { o.oilTxt = oilEntryLabel(e); o.ico = oilIco(e); if (up[e.id]) o.under = up[e.id]; } return o; }); })() };
       },
       // bilan du lundi (lot L4, 18/12) : mêmes données que la carte du web ; null avec une app web plus ancienne (pas de carte)
       // réponse : 'ok' (Accepter), 'keep' (Garder), 'close' (✕) ; rien ne change sans 'ok'
@@ -505,13 +509,23 @@ export const INJECT = `(function(){
       // (saveMyFood, clé « bc » + code) : retrouvé au prochain scan et dans « Mes aliments », synchronisé
       label: function(code, name, per100){ var c = String(code || '').replace(/\D/g, '');
         return food(saveMyFood({ name: String(name || 'Produit'), brand: '', barcode: c || null, per100: per100, unit: null })); },
-      add: function(k, f, g, meal){
+      // oil : réglage de la ligne « Huile » (huile.js) ; la ligne d'huile est liée à l'aliment, l'habitude retenue par famille
+      add: function(k, f, g, meal, oil){
         var d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || [];
         if (f.src === 'off' && f.barcode && !myFoods()['bc' + f.barcode]) saveMyFood(f);
-        d.entries.push(makeEntry(f, g, meal || '')); saveDay(k, d);
-        var fx = typeof fridgeConsume === 'function' ? fridgeConsume(f.name, g) : null; return { fridge: !!fx };
+        var e = makeEntry(f, g, meal || ''); d.entries.push(e);
+        var oe = oil && typeof oilAttach === 'function' ? oilAttach(d, e, f, g, oil) : null; saveDay(k, d);
+        if (oil && typeof oilCommit === 'function') oilCommit(f, oil);
+        var fx = typeof fridgeConsume === 'function' ? fridgeConsume(f.name, g) : null; return { fridge: !!fx, oil: oe ? Math.round(oe.n.kcal) : 0 };
       },
-      del: function(k, id){ var d = clone(day(k)); d.entries = (d.entries || []).filter(function(e){ return e.id !== id; }); saveDay(k, d); return true; },
+      // effacer un aliment efface aussi son huile de cuisson
+      del: function(k, id){ var d = clone(day(k)), ids = typeof oilDropIds === 'function' ? oilDropIds(d.entries || [], id) : [id];
+        d.entries = (d.entries || []).filter(function(e){ return ids.indexOf(e.id) < 0; }); saveDay(k, d); return true; },
+      // huile de cuisson (19/12) : modifier une ligne d'huile du journal, « Ne plus proposer », « Garder »
+      oilEdit: function(k, id){ return typeof oilEditInfo === 'function' ? oilEditInfo(k, id) : null; },
+      oilSave: function(k, id, set){ return typeof oilSaveEdit === 'function' ? oilSaveEdit(k, id, set) : false; },
+      oilStop: function(){ if (typeof oilStop !== 'function') return false; oilStop(true); return true; },
+      oilKeep: function(){ if (typeof oilKeep !== 'function') return false; oilKeep(); return true; },
       grams: function(k, id, g){
         var d = clone(day(k)), e = (d.entries || []).find(function(x){ return x.id === id; }); if (!e) return false;
         e.g = Math.round(g); e.n = scaleNutr(e.per100 || {}, g);
@@ -629,7 +643,9 @@ export const INJECT = `(function(){
   };
   // warn (lot L3) : « contient : lait » (allergie) ou « tu ne manges pas : porc » d'après le profil nutrition ; null sinon
   // etat / source (lot L2) : pastille CRU / CUIT et « Source : Anses, Table Ciqual 2025 » ; absents avec une app web plus ancienne
+  // oil (19/12) : ligne « Huile » de la fiche d'ajout (huile.js) ; null quand elle n'est pas proposée ou avec une app web plus ancienne
   function food(f){ var o = JSON.parse(JSON.stringify(f)); o.portions = portionsFor(f); o.warn = typeof pnWarn === 'function' ? pnWarn(f) : null;
+    o.oil = typeof oilInfo === 'function' ? oilInfo(f) : null;
     if (typeof alInfo === 'function') { var a = alInfo(f); o.etat = a.etat; o.source = a.source; } return o; }
   // « Ma salle » : pendant la question du lieu (une feuille de l'app web, ouverte aussi par le générateur de programme), la pastille
   // « séance en cours » de l'iPhone se cache : elle couvrait le bouton « Continuer »
