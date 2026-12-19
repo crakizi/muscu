@@ -1,6 +1,6 @@
 import { Button, Host, HStack, Image, List, RNHostView, Section, Spacer, Text as SText, VStack } from '@expo/ui/swift-ui';
 import { buttonStyle, deleteDisabled, environment, font as sfont, foregroundStyle, listRowBackground, scrollContentBackground, tint } from '@expo/ui/swift-ui/modifiers';
-import * as Haptics from 'expo-haptics';
+import { Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { router } from 'expo-router';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 

@@ -1,6 +1,6 @@
 import { Host, Picker, Slider, Text as SText } from '@expo/ui/swift-ui';
 import { pickerStyle, tag, tint } from '@expo/ui/swift-ui/modifiers';
-import * as Haptics from 'expo-haptics';
+import { Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 

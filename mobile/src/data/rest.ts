@@ -5,16 +5,18 @@
 // - repris au relancement si iOS a fermé l'app pendant le repos.
 // Durée de base par exercice : réglée dans la fiche (moteur web, program.rest). −15 s / +15 s ne valent que pour ce repos.
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { type AudioPlayer, createAudioPlayer, setAudioModeAsync, setIsAudioActiveAsync } from 'expo-audio';
-import * as Haptics from 'expo-haptics';
 import * as Notifications from 'expo-notifications';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
+import { Feel } from './feel';
+import { Notifs } from './notifs';
 import { isLateEnd, restoreRest, startTitle } from './rest-logic';
+import { countBeat, restNotif } from './sons';
 
 const KEY = 'muscu_rest_live', KEY_ALERT = 'muscu_rest_alert', NID = 'muscu-rest';
-const R = { end: 0, total: 0, exId: '', label: '', alert: true, ended: false };
+// say : la phrase de la voix à la fin (« Repos fini. Développé couché, série 3… ») ; cd : dernier chiffre du décompte joué
+const R = { end: 0, total: 0, exId: '', label: '', alert: true, ended: false, say: '', cd: null as number | null };
 const listeners = new Set<() => void>();
 // instantané remplacé à chaque changement (compatible React Compiler, voir bridge.ts) ; at = l'heure du changement
 let snap = { end: 0, total: 0, alert: true, at: 0 };
@@ -37,14 +39,17 @@ async function clearNotifs() {
 }
 async function doSync() {
   await clearNotifs();
-  if (!R.end || !R.alert || R.ended || R.end <= Date.now() + 1000) return;
+  // Profil › Notifications (19/12) : la notification suit son interrupteur et « Couper toutes les notifications » ; la cloche
+  // (son / vibration seule) ne décide plus que du son
+  if (!R.end || !restNotif(Notifs.data()) || R.ended || R.end <= Date.now() + 1000) return;
+  const snd = R.alert && !Feel.get().off;
   try {
     if (!asked) { asked = true; const p = await Notifications.getPermissionsAsync(); if (!p.granted) await Notifications.requestPermissionsAsync(); }
     await Notifications.scheduleNotificationAsync({ identifier: NID, content: { title: startTitle(R.end), body: R.label || 'Série suivante ensuite', sound: false, data: { kind: 'start' } }, trigger: null });
     await new Promise(r => setTimeout(r, 400)); // la notif du début est livrée avant de programmer la fin (même identifiant)
     if (!R.end || R.ended) return;
     await Notifications.scheduleNotificationAsync({
-      identifier: NID, content: { title: 'Repos terminé', body: 'C’est reparti pour la série suivante 💪', sound: true, data: { kind: 'end' } },
+      identifier: NID, content: { title: 'Repos terminé', body: 'C’est reparti pour la série suivante 💪', sound: snd, data: { kind: 'end' } },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: Math.max(1, Math.round((R.end - Date.now()) / 1000)) },
     });
   } catch {} // autorisation refusée : la pilule, la vibration et le son dans l'app suffisent
@@ -52,33 +57,22 @@ async function doSync() {
 let chain: Promise<void> = Promise.resolve();
 const syncNotifs = () => { chain = chain.then(doSync, doSync); };
 
-// ---- petit son de fin (assets/sounds/repos-fin.wav, créé pour l'app) : passe même en mode silencieux, baisse la musique un instant ----
-let player: AudioPlayer | null = null;
-async function playEnd() {
-  try {
-    if (!player) {
-      await setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers' });
-      player = createAudioPlayer(require('../../assets/sounds/repos-fin.wav'));
-    }
-    await setIsAudioActiveAsync(true);
-    await player.seekTo(0); player.play();
-    setTimeout(() => { setIsAudioActiveAsync(false).catch(() => {}); }, 1400); // la musique (Spotify…) reprend son volume
-  } catch {}
-}
-
-// objectif du chrono atteint (chrono-run.ts) : même vibration et même petit son que la fin du repos (cloche barrée : vibration seulement)
-export function ring() { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); if (R.alert) playEnd(); }
+// ---- sons, vibrations et voix : feel.ts (Profil › Sons et vibrations, 19/12) ----
+// objectif du chrono atteint (chrono-run.ts) : même vibration et même son que la fin du repos (vibration seule : pas de son)
+export function ring() { Feel.ring(R.alert); }
 
 // ---- horloge commune à toute l'app ----
 let iv: ReturnType<typeof setInterval> | null = null;
 function tick() {
   if (!R.end || R.ended) return;
   const t = Date.now();
-  if (t < R.end) return;
+  if (t < R.end) { // décompte 5-4-3-2-1 (éteint au départ) : un bip par seconde, chiffres en grand dans la barre (rest-pill.tsx)
+    const n = countBeat(Math.ceil((R.end - t) / 1000), R.cd, Feel.get()); if (n != null) { R.cd = n; Feel.countBeat(n, R.alert); }
+    return;
+  }
   R.ended = true;
   if (isLateEnd(t, R.end)) { Rest.stop(); return; } // fini pendant que l'app était fermée : la notification a déjà sonné
-  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-  if (R.alert) playEnd();
+  Feel.restEnd(R.alert, R.say);
   clearNotifs(); // app ouverte : pas besoin de la notification
   emit();
   setTimeout(() => { if (R.end && R.ended) Rest.stop(); }, 4500); // « C'est reparti ! » quelques secondes, puis la pilule se ferme
@@ -88,24 +82,26 @@ const halt = () => { if (iv) { clearInterval(iv); iv = null; } };
 AppState.addEventListener('change', s => { if (s === 'active') tick(); });
 
 export const Rest = {
-  start(exId: string, sec: number, label = '') {
-    Object.assign(R, { exId, label, total: sec, end: Date.now() + sec * 1000, ended: false });
+  start(exId: string, sec: number, label = '', say = '') {
+    Object.assign(R, { exId, label, say, total: sec, end: Date.now() + sec * 1000, ended: false, cd: null });
     emit(); save(); run(); syncNotifs();
   },
   add(d: number) {
     if (!R.end || R.ended) return;
-    R.end += d * 1000; R.total = Math.max(15, R.total + d); // seulement ce repos : la durée de base de l'exercice ne change pas
+    R.end += d * 1000; R.total = Math.max(15, R.total + d); R.cd = null; // seulement ce repos : la durée de base de l'exercice ne change pas
     emit(); save(); syncNotifs(); tick();
   },
   stop() { R.end = 0; R.ended = false; halt(); emit(); save(); chain = chain.then(clearNotifs, clearNotifs); },
   // cloche de la pilule : son + notifications (allumée) ou vibration seulement (barrée)
   toggleAlert() {
     R.alert = !R.alert; AsyncStorage.setItem(KEY_ALERT, R.alert ? '1' : '0').catch(() => {});
-    Haptics.selectionAsync(); emit(); syncNotifs(); Rest.onAlertChange?.(R.alert);
+    emit(); syncNotifs(); Rest.onAlertChange?.(R.alert);
   },
   // Profil › Réglages muscu « Fin du repos » (bloc 2, livraison D) : le même réglage que la cloche, dans les deux sens
   setAlert(on: boolean) { if (R.alert === on) return; R.alert = on; AsyncStorage.setItem(KEY_ALERT, on ? '1' : '0').catch(() => {}); emit(); syncNotifs(); },
   onAlertChange: null as null | ((on: boolean) => void),
+  // réglages de notifications changés (Profil › Notifications) : la notification du repos en cours suit
+  resync() { if (R.end && !R.ended) syncNotifs(); },
 };
 
 // au lancement : réglage de la cloche, et repos encore en cours si iOS a fermé l'app

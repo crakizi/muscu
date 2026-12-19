@@ -1,9 +1,13 @@
+import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 
 import { WebApp } from '@/components/web-app';
 import { call, useLiveLite, useNavMark, useShell, useWebVersion } from '@/data/bridge';
+import { Feel } from '@/data/feel';
+import { Notifs } from '@/data/notifs';
 import { Rest } from '@/data/rest';
+import type { NotifData } from '@/data/sons';
 import { NATIVE, pillShown } from '@/data/shell';
 import { Nutrition } from '@/screens/nutrition';
 import { EndedToast, Seance, SeanceSheet } from '@/screens/seance';
@@ -54,6 +58,21 @@ function RestAlertSync() {
   useEffect(() => {
     if (!ver) return; // app web pas encore prête
     call<'son' | 'vibr' | null>('restAlertGet').then(v => { if (v === 'son' || v === 'vibr') Rest.setAlert(v !== 'vibr'); }).catch(() => {}); // jamais choisi : l'iPhone garde le sien
+    // Profil › Sons et vibrations et Notifications (19/12) : réglages, relance et rappels de séance reprogrammés à chaque changement
+    // (séance faite, réglage changé) ; rien avec une app web publiée plus ancienne
+    call<unknown>('sndGet').then(x => { if (x) Feel.set(x); }).catch(() => {});
+    call<NotifData | null>('notifGet').then(d => { if (d) { Notifs.sync(d); Rest.resync(); } }).catch(() => {});
   }, [ver]);
+  // autorisation des notifications : l'écran Notifications affiche un bandeau si elle est refusée (relue au retour des Réglages de l'iPhone)
+  useEffect(() => {
+    const tell = () => { Notifs.perm().then(v => call('notifPerm', v)).catch(() => {}); };
+    const sub = AppState.addEventListener('change', st => { if (st === 'active') tell(); }); tell();
+    return () => sub.remove();
+  }, [ver > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  // toucher un rappel ou la relance : l'app s'ouvre sur l'onglet Séance
+  useEffect(() => {
+    const sub = Notifications.addNotificationResponseReceivedListener(r => { const k = r.notification.request.content.data?.kind; if (k === 'rappel' || k === 'relance') call('tab', 'workout').catch(() => {}); });
+    return () => sub.remove();
+  }, []);
   return null;
 }

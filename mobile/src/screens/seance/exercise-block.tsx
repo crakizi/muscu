@@ -1,5 +1,5 @@
 import { Button as SButton, Host, Image as SImage, Menu, Section } from '@expo/ui/swift-ui';
-import * as Haptics from 'expo-haptics';
+import { Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { router } from 'expo-router';
 import { ActionSheetIOS, Alert, Pressable, Share, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { useEffect, useRef, useState } from 'react';

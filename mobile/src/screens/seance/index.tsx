@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
@@ -20,10 +19,12 @@ import { cellTxt, cellVal, type Field, nextCell, padKey, padNum, padStep, type P
 import { dayLabel } from '@/data/past-day';
 import { setPlateMin } from '@/data/plates';
 import { capCrossed, RECORD_CAPS } from '@/data/record-caps';
+import { Feel, Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { recordFx } from '@/data/record-fx';
 import { recordBefore, recSet, rowRecords } from '@/data/records-live';
 import { Rest } from '@/data/rest';
 import { nextLabel } from '@/data/rest-logic';
+import { restSpeech } from '@/data/sons';
 import { dragReduces } from '@/data/shell';
 import { LIEU_EMO, lieuOf, LIEUX, StartLieu } from '@/data/start-lieu';
 import { addRow, afterLog, buildRows, canLog, goneAfterLog, type Kind, liveTotals, missing, type Pend, pendOf, removePending, type Row, setKindPending, stepFor, typePending } from '@/data/seance-rows';
@@ -374,9 +375,10 @@ function Live({ t }: { t: Tokens }) {
     const full: SetRow = { w: set.w ?? 0, r: set.r ?? 0, rir: set.wu ? null : set.rir ?? null, wu: !!set.wu, t: now, ...(set.sec ? { sec: set.sec } : {}), ...(set.km ? { km: set.km } : {}), ...(set.k ? { k: set.k as 'd' | 'f' } : {}) };
     keep(i, [...e.sets, full], pend);
     act('log', { i, w: full.w, r: full.r, sec: full.sec, km: full.km, rir: full.rir, wu: full.wu, k: full.k, pend });
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    const nWork = e.sets.filter(x => !x.wu).length + (full.wu ? 0 : 1);
-    if (full.wu || e.ssRest !== false) Rest.start(e.id, full.wu ? 60 : e.rest, nextLabel(e.name, full.wu ? nWork + 1 : nWork + 1));
+    Feel.setDone(); // son / vibration quand je coche une série (Profil › Sons et vibrations, 19/12)
+    const nWork = e.sets.filter(x => !x.wu).length + (full.wu ? 0 : 1), nx = pend.find(x => x.k !== 'w');
+    // la voix (si elle est allumée) annonce à la fin du repos la série suivante, avec la charge prévue si on la connaît
+    if (full.wu || e.ssRest !== false) Rest.start(e.id, full.wu ? 60 : e.rest, nextLabel(e.name, full.wu ? nWork + 1 : nWork + 1), restSpeech(e.name, nWork + 1, nx ? +(nx.w ?? 0) : null, nx ? +(nx.r ?? 0) : null));
     // records : très gros record (plein écran, une fois par séance), sinon bandeau doré
     const todayMax = Math.max(0, ...[...(e.dayOther ?? []), ...e.sets].filter(x => !x.wu).map(x => +(x.w ?? 0) || 0));
     const c = mt === 'wr' && !full.wu ? capCrossed(e.id, full.w, full.r, e.prior && e.prior.nR > 0 ? e.prior.maxW : null, todayMax) : null;
