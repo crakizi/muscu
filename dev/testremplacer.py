@@ -5,7 +5,7 @@
 # des exercices utilisés (valeurs de tools/catalogue/s10_articulations.py).
 import asyncio, html, json, os, subprocess, sys, time
 from playwright.async_api import async_playwright
-D = os.path.dirname(os.path.abspath(__file__)); PORT = 8893; SH = os.path.join(D, "shots", "remplacer") + "/"
+D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8893")); SH = os.path.join(D, "shots", "remplacer") + "/"
 os.makedirs(SH, exist_ok=True)
 RES = {"ok": 0, "bad": []}
 def check(name, cond, info=""):
