@@ -281,7 +281,7 @@ Décision de Vuthy : Q50 C · Q51 B · Q52 A, avec sa remarque sur la maquette �
 
 **Fait (19/12), pareil sur le web et l'iPhone**
 - **Fiche d'ajout** : sous un aliment CUIT nature de la base, une ligne déjà remplie « 🫒 Huile · Moyen   +120 kcal › » ; le bouton montre le total (« Ajouter · 332 kcal ») et les lipides de l'huile comptent dans les macros de la fiche. Pas de ligne sous : produit scanné ou de marque, « Mes aliments », recette, plan, batch, ajout rapide, estimation IA, aliment cru, l'huile elle-même, nom qui dit déjà le gras (frit, frites, pané, rissolé, chips, confit, sauté, poêlé…).
-- **Départ** : « Rien » pour ce qui est cuit à l'eau (riz, pâtes, semoule, lentilles, pois chiches, haricots, quinoa, pommes de terre à l'eau, œufs durs, « bouilli », « vapeur », « poché »…), « Moyen » pour le reste. **Habitude par famille** (viande, poisson, œufs, légumes, féculents, autre) : le dernier choix sert de départ la fois suivante.
+- **Départ** : « Rien » pour ce qui est cuit à l'eau (riz, pâtes, semoule, lentilles, pois chiches, haricots, quinoa, pommes de terre et racines cuites — patate douce, manioc, taro, plantain —, œufs durs, « bouilli », « vapeur », « poché »…), « Moyen » pour le reste. **Habitude par famille** (viande, poisson, œufs, légumes, féculents, autre) : le dernier choix sert de départ la fois suivante.
 - **Toucher la ligne** : « Huile pour la cuisson » — Huile / Beurre / Spray, curseur à 5 crans avec un seul mot par cran (Rien, Un peu, Moyen, Beaucoup, Très gras), « Cuisson Poêle ▾ » replié (Poêle, Friture, Four / air fryer), « Autre quantité › » replié (− / + par ½ cuillère ou 1 g, en c. à café, c. à soupe ou g ; part du cran choisi : Moyen = 1 c. à soupe), « OK · +X kcal ».
 - Kcal : huile 0 / 40 / 120 / 240 / 360 ; beurre 0 / 33 / 100 / 200 / 300 ; spray 0 / 5 / 10 / 20 / 30 ; four = moitié ; friture = ce que l'aliment absorbe (écart de lipides Ciqual entre sa version frite et nature, ex. sole 150 g → 13 kcal), sinon « Beaucoup ». Valeurs : Ciqual huile d'olive (899 kcal, 99,9 g de lipides) et beurre doux (753 kcal, 83 g).
 - **« Rien » 3 fois de suite** (hors aliments cuits à l'eau) : « Tu mets souvent « Rien ». Ne plus proposer · Garder » ; la ligne se remet dans **Profil nutrition › Cuisson** (case « Proposer l'huile de cuisson sous les aliments cuits »).
@@ -303,13 +303,21 @@ Décision de Vuthy : Q50 C · Q51 B · Q52 A, avec sa remarque sur la maquette �
 - V239 : changer les grammes de l'aliment ne change pas son huile ; un favori ne garde pas le lien (l'huile y devient une ligne « Huile d'olive » normale) ; « Rien » dans la modification efface la ligne d'huile.
 - V240 : pas de ligne sous un ajout rapide ni sous « Mes aliments ».
 
+**Corrections après la 2e relecture (19/12, nuit)** — chaque défaut d'abord par un contrôle rouge dans `testhuile.py`, puis corrigé (137 contrôles, tous verts)
+- **Grave, corrigé** : la ligne d'huile apparaissait sous des plats préparés, des conserves et des produits déjà gras (concentré de tomate +120 kcal sous 20 kcal, maquereau en sauce, crevettes préemballées, pommes dauphine, duchesse, noisette, wedges…). Règle retenue (`oilPrep`, `huile.js`) : pas de ligne si le nom dit conserve ou produit tout prêt (appertisé, conserve, préemballé, en sauce, dauphine, duchesse, noisette, wedges, potatoes, croquette, nuggets, cordon bleu, farci, brouillé, omelette, purée, compote, coulis, concentré, plat cuisiné ou préparé ; en plus des mots déjà exclus : frit, pané, cuisiné, huile, beurre…), si c'est un fruit cuit, ou si les lipides pour 100 g dépassent **5 g** (légumes, légumes secs, féculents, pommes de terre) ou **20 g** (viandes, poissons, œufs). Les surgelés nature (haricots verts, petits pois) gardent la ligne. Sur la base Ciqual de l'app : 444 aliments CUIT, **422 avec la ligne avant, 368 après** (54 retirés : 41 conserves ou préemballés, 4 pommes de terre toutes prêtes, 3 fruits cuits, 6 au-dessus de 20 g) ; base USDA : 337 CUIT, 283 → 252.
+- **Moyen, corrigé** : pommes de terre (même rôties au four), patate douce, manioc, taro, igname, plantain cuits partent de « Rien » comme le riz (famille `pdt` oubliée). Fruits cuits : pas de ligne du tout (le plus simple et sans risque).
+- **Petit, corrigé** : un favori avec huile perdait 3 kcal (13,35 g arrondis à 13 g). Les grammes de l'huile sont gardés à une décimale (13,3 g = 119,6 kcal, affiché 120), aussi quand le favori est enregistré sur l'iPhone ; les autres aliments restent en grammes entiers (`makeEntry`, `core.js` ; `favSave` web et pont).
+- **Accessibilité** : web, les 5 mots du curseur sont des boutons radio (`role="radio"`, `aria-checked` suivi au glissé), les choix de cuisson ont `aria-pressed` ; iPhone (`oil-panel.tsx`), Huile / Beurre / Spray (Android), choix de cuisson et − / + avec `accessibilityRole` et `accessibilityState={{ selected }}`.
+- Nouveaux choix « à valider » : **V271** (seuils 5 g / 20 g de lipides), **V272** (liste des mots « tout prêt » ; surgelés nature gardés), **V273** (fruits cuits sans ligne ; le plantain reste un féculent), **V274** (toutes les pommes de terre et racines cuites partent de « Rien », même rôties au four).
+
 **Bugs et limites connus**
+- Les seuils de lipides ne voient pas le gras ajouté d'une viande ou d'un poisson déjà gras (ex. un saumon poêlé à l'huile reste sous 20 g) : c'est voulu, la ligne reste proposée.
 - iPhone : l'interrupteur seul (SwiftUI comme React Native) ne recevait pas le toucher dans la feuille Profil nutrition au simulateur ; toute la ligne sert donc d'interrupteur. À revoir sur le vrai iPhone.
 - Pas vérifié sur un vrai iPhone (simulateur seulement). Le curseur SwiftUI a été essayé au toucher des mots ; le glissé du doigt sur le curseur n'a pas été essayé au simulateur.
 - La ligne d'huile d'un favori perd son lien (V239).
 
 **Prochaines étapes**
-- Vuthy : essayer (fiche d'ajout d'un poulet grillé, curseur, journal, Profil nutrition › Cuisson) et valider V231 à V240.
+- Vuthy : essayer (fiche d'ajout d'un poulet grillé, curseur, journal, Profil nutrition › Cuisson) et valider V231 à V240, V271 à V274.
 
 ## 19. Lisser un écart (19/12/2026, nuit)
 
@@ -338,12 +346,18 @@ Décision de Vuthy : Q53 B (le lendemain matin), Q54 **+300 kcal**, Q55 (3 jours
 - V245 : « Arrêter » sans fenêtre de confirmation (un toucher, l'objectif revient tout de suite).
 - V246 : la carte est montrée toute la journée du lendemain dès minuit (pas seulement le matin) tant qu'on n'a pas répondu ; le jour d'après elle n'apparaît plus.
 
+**Corrections après la 2e relecture (19/12, nuit)** — d'abord un contrôle rouge dans `testecart.py`, puis corrigé (94 contrôles, tous verts)
+- **Moyen, corrigé** : juste après « Arrêter », une nouvelle carte apparaissait pour hier, alors qu'hier faisait partie du plan. Un jour qui fait partie d'un plan (en cours, fini ou arrêté) ne déclenche plus jamais de carte (`ecOffer`) ; « Arrêter » marque aussi les jours du plan jusqu'à aujourd'hui comme vus (`seen: "plan"`).
+- **Petit, corrigé** : si l'objectif passe en prise de masse pendant un plan, le plan ne baisse plus l'objectif (ni carte « Écart lissé », ni ligne sous l'anneau) tant que l'objectif est en prise de masse (`ecApply`, `ecActive`).
+- **Accessibilité** : « Arrêter » du web a l'étiquette « Arrêter le lissage de l'écart » (l'iPhone en avait déjà une).
+- Nouveau choix « à valider » : **V275** — en prise de masse le plan est mis de côté, pas effacé : si on revient en maintien ou sèche pendant les jours prévus, les baisses restantes reprennent.
+
 **Bugs et limites connus**
 - La dépense de digestion de l'Accueil (10 % de ce qu'on doit manger ce jour-là) suit l'objectif lissé : elle baisse d'environ 28 kcal un jour à −283.
 - Pas vérifié sur un vrai iPhone.
 
 **Prochaines étapes**
-- Vuthy : essayer (noter un gros repas hier, ouvrir le journal le lendemain, « Répartir », puis « Arrêter ») et valider V241 à V246.
+- Vuthy : essayer (noter un gros repas hier, ouvrir le journal le lendemain, « Répartir », puis « Arrêter ») et valider V241 à V246, V275.
 
 ## 20. Compléments (19/12/2026, nuit)
 
@@ -366,6 +380,9 @@ Décision de Vuthy : planche 3, Q56 A, avec sa précision — un seul bouton « 
 - V248 : la whey cochée va dans le journal « sans repas » (pas dans Collation, pour ne pas fausser les repas restants) ; copier un jour, favoris et récents l'ignorent.
 - V249 : ligne visible aujourd'hui et les jours passés, pas les jours à venir ; carte créatine après une séance commencée aujourd'hui et terminée, jusqu'à « Oui » ou « Plus tard » ; le rappel n'existe que pour la créatine.
 - V250 : « Pro (essai) » est une petite case tout en bas du Profil (`profile.proTrial`, synchronisé) ; « Compléments PRO » est une carte du Profil nutrition, pas un écran à part.
+
+**Correction après la 2e relecture (19/12, nuit)** — d'abord un contrôle rouge dans `testcomplements.py`, puis corrigé (62 contrôles, tous verts)
+- **Petit, corrigé** : la ligne du journal mettait en minuscule la 1re lettre de chaque nom après le premier (« BCAA » → « bCAA »). Maintenant seulement si le reste du mot est en minuscules (« Vitamine D » → « vitamine D », « BCAA » et « D3 » gardés) (`suLow`, `complements.js` ; l'iPhone reçoit le même texte par le pont).
 
 **Bugs et limites connus**
 - La case « Pro (essai) » n'existe que sur la page Profil (web, aussi dans l'app iPhone) ; pas d'interrupteur natif.

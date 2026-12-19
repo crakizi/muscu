@@ -123,7 +123,11 @@ function saveMyFood(f) {
 function makeEntry(food, g, meal) {
   const micro = {};
   if (food.micro100) Object.entries(food.micro100).forEach(([m, v]) => micro[m] = (+v || 0) * g / 100);
-  return { id: uid(), meal, name: food.name, brand: food.brand || "", g: r0(g), per100: food.per100, unit: food.unit || null, micro100: food.micro100 || null, n: scaleNutr(food.per100, g), micro, src: food.src || "", t: Date.now() };
+  // huile de cuisson : grammes à une décimale (13,35 g → 13,4 g), sinon un favori recalculé perdrait 3 kcal ; les autres aliments : grammes entiers
+  const dec = food.src === "huile" || food.gDec;
+  const e = { id: uid(), meal, name: food.name, brand: food.brand || "", g: dec ? Math.round(g * 10) / 10 : r0(g), per100: food.per100, unit: food.unit || null, micro100: food.micro100 || null, n: scaleNutr(food.per100, g), micro, src: food.src || "", t: Date.now() };
+  if (dec && food.src !== "huile") e.gDec = 1;
+  return e;
 }
 function defaultMeal() { return ""; } // par défaut : ajouté à la journée, sans repas (comme demandé)
 const mealLabel = m => m || "Sans repas";

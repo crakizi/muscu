@@ -198,6 +198,13 @@ async def main():
       check("iPhone : suivi éteint = rien dans le journal", await J(f"__nat.day('{T}').su") is None)
       await J("__nat.suSave({ on: true })")
 
+      # 9 bis. noms en majuscules gardés (relecture du 19/12) : « BCAA » ne devient pas « bCAA » ; les autres en minuscule après le 1er
+      await J("__nat.suSave({ add: 'autre', name: 'BCAA' })"); await J("__nat.suSave({ add: 'autre', name: 'Zinc' })")
+      nm = await J(f"suDay('{T}').names")
+      check("noms : « Créatine, whey, vitamine D, BCAA, zinc » (sigle gardé en majuscules)", nm == "Créatine, whey, vitamine D, BCAA, zinc", nm)
+      for it in (await J("suCfg().list"))[3:]: await J(f"__nat.suSave({{ del: '{it['id']}' }})")
+      check("noms : retour à 3 compléments", len(await J("suCfg().list")) == 3)
+
       # 10. captures
       if SH:
         os.makedirs(SH, exist_ok=True)

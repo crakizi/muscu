@@ -59,6 +59,8 @@ function suAll(k) {
   if (n) saveDay(k, d); return n > 0;
 }
 // état du jour (journal web et iPhone) ; null si la fonction est éteinte, jour à venir ou liste vide
+// « Vitamine D » → « vitamine D » au milieu de la liste ; un sigle (« BCAA », « D3 ») garde ses majuscules (relecture du 19/12)
+function suLow(x) { const w = String(x).split(/\s/)[0], r = w.slice(1); return /\p{Ll}/u.test(r) && r === r.toLowerCase() ? x.charAt(0).toLowerCase() + x.slice(1) : x; }
 function suDay(k) {
   k = k || todayKey(); if (!suOn() || k > todayKey()) return null;
   const L = suCfg().list; if (!L.length) return null; const d = day(k);
@@ -72,7 +74,7 @@ function suDay(k) {
   });
   const nDone = items.filter(x => x.done).length, nm = items.map(x => x.name);
   return { k, items, n: items.length, nDone, all: nDone === items.length,
-    names: nm.map((x, i) => i ? x.charAt(0).toLowerCase() + x.slice(1) : x).join(", "),
+    names: nm.map((x, i) => i ? suLow(x) : x).join(", "),
     title: "Mes compléments", allBtn: "Tout pris ✓", doneTitle: "Compléments ✓" };
 }
 
