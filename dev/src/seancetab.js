@@ -176,7 +176,8 @@ function svPadHTML(w) {
   let plate = "";
   if (X.mt === "wr" && X.bar && f.field === "w") { const bar = X.bar.kg;
     if (bar == null) plate = "Poids de la barre pas réglé"; else if (total < bar) plate = total > 0 ? `Moins que la barre (${SVR.fmtNum(bar)} kg)` : "";
-    else { const p = platesFor(total, bar); plate = !p ? "" : p.out.length ? `Par côté : ${p.out.map(SVR.fmtNum).join(" + ")}${p.rest > 0 ? ` (+${SVR.fmtNum(p.rest)} à compléter)` : ""}` : "Barre seule"; } }
+    else if (total === bar) plate = "Barre seule"; // comme l'iPhone (plateView) : « Barre seule » seulement si charge = barre
+    else { const p = platesFor(total, bar); plate = !p ? "" : `Par côté :${p.out.length ? " " + p.out.map(SVR.fmtNum).join(" + ") : ""}${p.rest > 0 ? ` (+${SVR.fmtNum(p.rest)} à compléter)` : ""}`; } } // 21 kg sur 20 : « Par côté : (+0,5 à compléter) »
   const showRir = (w.rir != null ? !!w.rir : progAdv().rir) && !(typeof progRirOff === "function" && progRirOff()) && X.mt !== "time" && X.mt !== "dist";
   const kname = r.kind === "w" ? "échauffement" : r.kind === "d" ? "drop set" : `série ${r.kind === "f" ? r.rank + 1 : r.label}`;
   const key = (k, lab, a11y, cls) => `<button class="svkey ${cls || ""}" data-act="svKey" data-v="${k}" aria-label="${a11y || lab}">${lab}</button>`;

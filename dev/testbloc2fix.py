@@ -177,14 +177,21 @@ async def main():
       # ===== petits points =====
       check("« fait hier » compte les jours du calendrier", await J("agoFr(parseKey(addDays(todayKey(), -1)).getTime() + 23 * 36e5)") == "fait hier")
       check("même durée estimée sur la fiche du catalogue et dans Séance", await J("(() => { const c = progCat('hb4'); const s = progCatSessions(c); const m = Object.values(s).map(progEstMin); return Math.round(m.reduce((a, b) => a + b, 0) / m.length / 5) * 5 === progCatMin(c); })()"))
+      # la dernière séance faite est « Bras » (les séances d'exemple changent selon le jour de la semaine : le samedi, la dernière est « Jambes »
+      # et la prochaine est alors vraiment la 1re, « Bras 2 ») ; renommée, elle doit rester reconnue : la prochaine est celle d'après « Bras »
+      await A("Store.set('w-alias', { live: false, name: 'Bras', start: Date.now() - 2 * 36e5, end: Date.now() - 36e5, warm: {}, notes: '', ex: [{ id: program().Bras.ex[0], sets: [{ w: 10, r: 8, wu: false, t: Date.now() - 2 * 36e5 }] }] })")
+      nx0 = await J("progNext().name")
       await A("progEditStart('mine'); S.pe.sel = 'Bras'; ACT.tab({ dataset: { v: 'progs' } })")
       await pg.fill("#peSName", "Bras 2"); await pg.dispatch_event("#peSName", "change"); await pg.wait_for_timeout(100)
       check("renommer une séance ne redessine pas sous le doigt (le prochain toucher marche)", await J("S.pe.sel") in ("Bras", "Bras 2") and await pg.locator("#peSName").count() == 1)
       await A("ACT.peUp(); ACT.peSave()")
-      check("séance renommée : la prochaine séance reste dans l'ordre (alias)", await J("progNext().name") != "Bras 2" or await J("workouts().find(w => !w.live).name") == "Bras")
+      check("séance renommée : la prochaine séance reste dans l'ordre (alias)", await J("workouts().find(w => !w.live).name") == "Bras" and nx0 not in (None, "Bras", "Bras 2") and await J("progNext().name") == nx0, [nx0, await J("progNext().name")])
+      await A("Store.del('w-alias')")
       await A("ACT.startW({ dataset: { v: 'Pecs/Dos' } }); ACT.tab({ dataset: { v: 'workout' } }); wPauseNow(Date.now() - 3 * 60000)"); await pg.wait_for_selector(".pbanner", timeout=4000); await pg.wait_for_timeout(200)
       check("bandeau « en pause » : les minutes avancent (3 min)", "3 min" in await txt(".pbanner"), await txt(".pbanner"))
-      check("en-tête de séance sur une ligne (durée sans retour à la ligne)", await J("getComputedStyle(document.querySelector('.wdur')).whiteSpace") == "nowrap")
+      # écran de séance du 17/12 (pareil que l'iPhone) : l'en-tête est « Nom ▾ » + temps dessous (#svClock), ⏱ et « Terminer » sur la même rangée
+      hd = await J("(() => { const c = document.querySelector('#svClock'), h = document.querySelector('.svhdr'), lh = parseFloat(getComputedStyle(c).fontSize) * 1.5, kids = [...h.children].map(e => e.getBoundingClientRect()); return { clock: c.textContent, uneLigne: c.getBoundingClientRect().height <= lh, titreNowrap: getComputedStyle(document.querySelector('.svtitle b')).whiteSpace === 'nowrap', rangee: kids.every(r => r.top < kids[0].bottom && r.bottom > kids[0].top) }; })()")
+      check("en-tête de séance sur une ligne (durée sans retour à la ligne)", isinstance(hd, dict) and hd["uneLigne"] and hd["titreNowrap"] and hd["rangee"] and "en pause" in hd["clock"], hd)
       await A("S.wMode = '3d'; render()"); await pg.wait_for_timeout(300)
       check("Salle 3D en pause : « Reprendre » présent", await pg.locator("[data-act=wResume]").count() >= 1)
       await A("S.wMode = 'list'; wResume(); Store.del(liveWorkout()._id); ACT.tab({ dataset: { v: 'workout' } })"); await pg.wait_for_timeout(200)
@@ -207,8 +214,9 @@ async def main():
       await A("(() => { const id = program()['Pecs/Dos'].ex[0]; Store.set('w-test5', { _id: 'w-test5', start: Date.now() - 60000, end: Date.now() - 30000, name: 'Pecs/Dos', live: false, ex: [{ id, sets: Array.from({ length: 5 }, () => ({ w: 60, r: 8, wu: false, t: Date.now() - 60000 })) }] }); })()")
       await A("Store.set('deload', { until: addDays(todayKey(), 3), last: todayKey() }); ACT.startW({ dataset: { v: 'Pecs/Dos' } }); ACT.tab({ dataset: { v: 'workout' } })"); await pg.wait_for_timeout(200)
       nd = await J("prDeloadSets(planSets(program()['Pecs/Dos'], liveWorkout().ex[0].id))")
-      t = await txt()
-      check("décharge : la carte dit le même nombre de séries que le repère (séries prévues partout pareil)", f"environ {nd} série(s)" in t, [nd, t[t.find('Décharge'):t.find('Décharge') + 60]])
+      # écran de séance du 17/12 (pareil que l'iPhone) : la ligne « 🔋 Décharge : environ N séries » de l'ancienne carte devient le nombre de lignes à faire
+      nr = await J("document.querySelectorAll('#app .svblk')[0].querySelectorAll('.svrw').length")
+      check("décharge : la carte dit le même nombre de séries que le repère (séries prévues partout pareil)", await J("isDeload()") is True and isinstance(nd, int) and 0 < nd < await J("planSets(program()['Pecs/Dos'], liveWorkout().ex[0].id)") and nr == nd, [nd, nr])
       await A("Store.del(liveWorkout()._id); Store.del('w-test5'); Store.set('deload', {})")
       await A("(() => { const id = program()['Bras'].ex[0]; Store.set('w-test12', { _id: 'w-test12', start: Date.now() - 60000, end: Date.now() - 30000, name: 'Bras', live: false, ex: [{ id, sets: Array.from({ length: 12 }, () => ({ w: 10, r: 10, wu: false, t: Date.now() - 60000 })) }] }); })()")
       await A("progEditStart('mine'); S.pe.sel = 'Bras'; S.pe.exi = 0; ACT.peSetsN({ dataset: { v: '-1' } })")

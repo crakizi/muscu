@@ -618,6 +618,7 @@ function exMuscleSheet(exId, i) {
       <div class="segtabs" role="tablist">${[["ex", "Exercice"], ["hist", "Historique"]].map(([k, l]) => `<button role="tab" aria-selected="${k === tb}" class="${k === tb ? "on" : ""}" data-act="exTab" data-v="${k}">${l}</button>`).join("")}</div>
       <div class="extp ${tb === "hist" ? "on" : ""}" data-p="hist">${exHistHTML(exId, w ? w._id : null)}</div>
       <div class="extp ${tb === "ex" ? "on" : ""}" data-p="ex">
+      ${live ? exSugHTML(w, i) : ""}
       ${body3DHolderHTML("min(46vh, 420px)", !animFor(exId).still)}
       <div class="exmus"><span class="xs mut">Ciblé</span>${x.focus.map(m => `<span class="mtag p">${mn(m)}</span>`).join("")}${also.length ? `<br><span class="xs mut">Aussi</span>${also.map(m => `<span class="mtag">${mn(m)}</span>`).join("")}` : ""}</div>
       ${groups.length ? `<h3>Variantes</h3><div class="chips">${groups.map(k => `<button class="chip ${k === cur ? "on" : ""}" data-act="exEq" data-v="${k}">${EQ_LABEL[k]}</button>`).join("")}</div>
@@ -691,6 +692,13 @@ function sugPillHTML(sug, exId) {
   const p = sugPill(sug), open = !!(S.sugWhy || {})[exId];
   return `<div class="sugp"><button class="sugpill" data-act="sugWhy" data-v="${esc(exId)}" aria-expanded="${open}" aria-label="${esc(p.goal.replace("▲", "On monte :"))}. Pourquoi ?"><span>${esc(p.goal)}</span><span class="sugq" aria-hidden="true">?</span></button></div>
     <div class="sugwhy xs" ${open ? "" : "hidden"}>${esc(p.why)}</div>`;
+}
+// fiche de l'exercice ouverte depuis la séance : la charge conseillée (pastille « Objectif … » + « ? ») et sa raison, comme l'iPhone (fiche › Résumé,
+// SugPill) ; le bloc de l'exercice dans l'onglet Séance reste épuré (inventaire du 17/12, V169). Même conseil que la carte de la Salle 3D (exCard).
+function exSugHTML(w, i) {
+  const e = w && w.ex[i]; if (!e || typeof suggestion !== "function") return "";
+  const sug = suggestion(e.id, w._id, routineOf(w)), nW = (e.sets || []).filter(s => !s.wu).length;
+  return sugPillHTML(sug.kind === "first" && !nW && lineStartOf(e) ? Object.assign({}, sug, { start: lineStartOf(e) }) : sug, e.id);
 }
 function exCard(w, e, i) {
   const mt = mtOf(e.id), noRir = mt === "time" || mt === "dist" || (typeof progRirOff === "function" && progRirOff()); // RIR : réglage du programme (bloc 2)
