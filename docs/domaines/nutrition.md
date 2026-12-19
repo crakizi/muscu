@@ -272,3 +272,38 @@ Dernier lot de l'étape 1 Nutrition. Branche `claude/nutrition-l5` (contient L0,
 - Vuthy : essayer sur son iPhone (type du jour, copier hier, favoris, ajout rapide, poids) et valider V220 à V226.
 - Après l'étape 1 : santé et pas (hors étape 1).
 
+## 18. Huile de cuisson (19/12/2026, nuit)
+
+Décision de Vuthy : Q50 C · Q51 B · Q52 A, avec sa remarque sur la maquette « une seule information par cran » (`.private/propositions/2026-12-19-nuit/DECISIONS-NUIT.md` § 1, maquette `1-huile.png` « Journal A »). Comparaison : `.private/analyses/concurrents/comparaisons/huile-de-cuisson.md`. Branche `claude/nutrition-nuit-1219`. **Prêt, pas publié.**
+
+**Fait (19/12), pareil sur le web et l'iPhone**
+- **Fiche d'ajout** : sous un aliment CUIT nature de la base, une ligne déjà remplie « 🫒 Huile · Moyen   +120 kcal › » ; le bouton montre le total (« Ajouter · 332 kcal ») et les lipides de l'huile comptent dans les macros de la fiche. Pas de ligne sous : produit scanné ou de marque, « Mes aliments », recette, plan, batch, ajout rapide, estimation IA, aliment cru, l'huile elle-même, nom qui dit déjà le gras (frit, frites, pané, rissolé, chips, confit, sauté, poêlé…).
+- **Départ** : « Rien » pour ce qui est cuit à l'eau (riz, pâtes, semoule, lentilles, pois chiches, haricots, quinoa, pommes de terre à l'eau, œufs durs, « bouilli », « vapeur », « poché »…), « Moyen » pour le reste. **Habitude par famille** (viande, poisson, œufs, légumes, féculents, autre) : le dernier choix sert de départ la fois suivante.
+- **Toucher la ligne** : « Huile pour la cuisson » — Huile / Beurre / Spray, curseur à 5 crans avec un seul mot par cran (Rien, Un peu, Moyen, Beaucoup, Très gras), « Cuisson Poêle ▾ » replié (Poêle, Friture, Four / air fryer), « Autre quantité › » replié (− / + par ½ cuillère ou 1 g, en c. à café, c. à soupe ou g ; part du cran choisi : Moyen = 1 c. à soupe), « OK · +X kcal ».
+- Kcal : huile 0 / 40 / 120 / 240 / 360 ; beurre 0 / 33 / 100 / 200 / 300 ; spray 0 / 5 / 10 / 20 / 30 ; four = moitié ; friture = ce que l'aliment absorbe (écart de lipides Ciqual entre sa version frite et nature, ex. sole 150 g → 13 kcal), sinon « Beaucoup ». Valeurs : Ciqual huile d'olive (899 kcal, 99,9 g de lipides) et beurre doux (753 kcal, 83 g).
+- **« Rien » 3 fois de suite** (hors aliments cuits à l'eau) : « Tu mets souvent « Rien ». Ne plus proposer · Garder » ; la ligne se remet dans **Profil nutrition › Cuisson** (case « Proposer l'huile de cuisson sous les aliments cuits »).
+- **Journal** : l'huile est une vraie ligne à part, juste sous son aliment (« ↳ 🫒 Huile d'olive · Moyen   120 »), comptée dans les totaux, les macros et le total du repas ; modifiable seule (même panneau, « Rien » l'efface) ou effaçable seule ; effacer l'aliment efface son huile ; changer le repas de l'aliment déplace son huile. « Copier hier » garde le lien.
+- Données : `profile.oil = { off, hab: { famille: réglage }, rien }`, gardé hors ligne et synchronisé comme le reste du profil ; la ligne d'huile du journal porte `oilOf` (lien vers `oilK` de l'aliment). Les anciennes journées ne changent pas.
+- Fichiers web : `dev/src/huile.js` (nouveau, ajouté à `build.py` après `profilnut.js`), points d'accroche d'une ligne dans `ui.js` (fiche d'ajout), `actions.js` (saisie des grammes), `core.js` (l'huile n'entre pas dans « Récents »), `nutri2.js` (lignes du journal), `profilnut.js` (carte Cuisson, `oilOn`), fin de `style.css`.
+- Fichiers iPhone : `src/data/huile.ts` (+ `huile.test.ts`, 7 tests), `src/screens/nutrition/oil-panel.tsx` (panneau et ligne), `oil-edit.tsx` + route `src/app/huile.tsx` (feuille « Changer l'huile »), `quantity.tsx` (ligne, bouton, « Ne plus proposer »), `index.tsx` (lignes d'huile sous l'aliment, « Changer l'huile / Supprimer »), `profile.tsx` (carte Cuisson), `nutrition.ts`, `profil-nut.ts`, `_layout.tsx` (1 ligne), pont `bridge.ts` (`food` donne `oil`, `add` reçoit le réglage, `day` donne `oilTxt` / `under`, `del` efface l'huile liée, nouveaux `oilEdit`, `oilSave`, `oilStop`, `oilKeep`).
+- Tests : `dev/testhuile.py` (nouveau, 85 contrôles avec les résultats écrits à la main) ; `testfrigonoms.py` et `testprofilnut.py` adaptés (la ligne d'huile, la carte Cuisson).
+
+**Choix « à valider »** : V231 à V240 (rapport de la nuit du 19/12, à reporter dans `docs/questions-ouvertes.md` par la Coordination).
+- V231 : un seul mot par cran ; les kcal une fois (ligne et bouton) ; les cuillères seulement dans « Autre quantité ».
+- V232 : « grillé/poêlé » et « sauté/poêlé » de Ciqual gardent la ligne (Ciqual les donne sans matière grasse) ; « poêlé » ou « sauté » seuls ne l'ont pas.
+- V233 : friture = écart de lipides Ciqual frit / nature ; pas d'écart trouvé (ou écart nul) = « Beaucoup ».
+- V234 : four / air fryer = moitié de la poêle.
+- V235 : le nom noté est « Huile d'olive » (on ne demande pas quelle huile : toutes ont presque les mêmes kcal).
+- V236 : spray 5 kcal par pulvérisation (5 / 10 / 20 / 30) ; beurre 33 / 100 / 200 / 300.
+- V237 : le compteur « Rien » ignore les aliments cuits à l'eau ; une modification dans le journal change l'habitude mais pas le compteur ; « Garder » remet le compteur à zéro.
+- V238 : familles regroupées (volaille et charcuterie avec la viande ; pommes de terre et légumineuses avec les féculents ; fruits avec les légumes) + une habitude à part pour ce qui est cuit à l'eau.
+- V239 : changer les grammes de l'aliment ne change pas son huile ; un favori ne garde pas le lien (l'huile y devient une ligne « Huile d'olive » normale) ; « Rien » dans la modification efface la ligne d'huile.
+- V240 : pas de ligne sous un ajout rapide ni sous « Mes aliments ».
+
+**Bugs et limites connus**
+- iPhone : l'interrupteur seul (SwiftUI comme React Native) ne recevait pas le toucher dans la feuille Profil nutrition au simulateur ; toute la ligne sert donc d'interrupteur. À revoir sur le vrai iPhone.
+- Pas vérifié sur un vrai iPhone (simulateur seulement). Le curseur SwiftUI a été essayé au toucher des mots ; le glissé du doigt sur le curseur n'a pas été essayé au simulateur.
+- La ligne d'huile d'un favori perd son lien (V239).
+
+**Prochaines étapes**
+- Vuthy : essayer (fiche d'ajout d'un poulet grillé, curseur, journal, Profil nutrition › Cuisson) et valider V231 à V240.
