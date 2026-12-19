@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 18/12/2026 : **39 questions**, **12 choses à faire par Vuthy**, **169 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 18/12/2026 : **39 questions**, **12 choses à faire par Vuthy**, **198 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -45,9 +45,9 @@ _Relevé du 18/12/2026 : **39 questions**, **12 choses à faire par Vuthy**, **1
 | Q36 | 17/12 | Coordination | Règle à confirmer : « 2 ou 3 actions visibles au plus ». A) limite stricte · B) un repère, la simplicité reste la règle (conseillé) · C) enlever le chiffre | `regles.md` |
 | Q37 | 17/12 | Coordination | Règle à confirmer : « les données personnelles dans le code, ce n'est pas grave pour l'instant » (01/12). A) garder · B) jusqu'à l'ouverture à d'autres personnes · C) les remplacer maintenant par un profil d'exemple (conseillé) | `ETAT.md` |
 | Q39 | 17/12 | Coordination | Les 6 points à trancher avant l'App Store (S1 à S6) : d'accord avec ce qui est proposé ? | `decisions.md` |
-| Q41 | 18/12 | Nutrition | Base États-Unis : une sélection d'environ 1 500 aliments courants avec des noms français vérifiés, plutôt que 8 000 lignes brutes en anglais ? (conseil : oui) | `ETAT.md`, plan nutrition du 18/12 |
-| Q42 | 18/12 | Nutrition | Pays des aliments deviné d'après la région du téléphone, puis modifiable dans le Profil ; en Espagne, valeurs françaises avec les noms espagnols reconnus dans la recherche ? (conseil : oui) | `ETAT.md` |
-| Q43 | 18/12 | Nutrition | Allergie : montrer les aliments concernés en bas de la liste avec « contient : … », plutôt que les cacher ? (conseil : montrer, jamais cacher en silence) | `ETAT.md` |
+| Q41 | 18/12 | Nutrition | Base États-Unis : une sélection d'environ 1 500 aliments courants avec des noms français vérifiés, plutôt que 8 000 lignes brutes en anglais ? (conseil : oui) — **fait, à valider** : appliqué et en ligne le 18/12 (version `1797565133`, 1 500 fiches, `nutrition.md` § 15) | `ETAT.md`, plan nutrition du 18/12 |
+| Q42 | 18/12 | Nutrition | Pays des aliments deviné d'après la région du téléphone, puis modifiable dans le Profil ; en Espagne, valeurs françaises avec les noms espagnols reconnus dans la recherche ? (conseil : oui) — **fait, à valider** : appliqué et en ligne le 18/12 (version `1797565133`, `nutrition.md` § 16, V213-V214) | `ETAT.md` |
+| Q43 | 18/12 | Nutrition | Allergie : montrer les aliments concernés en bas de la liste avec « contient : … », plutôt que les cacher ? (conseil : montrer, jamais cacher en silence) — **fait, à valider** : appliqué et en ligne le 18/12 (version `1797565133`, profil nutrition L3, V209) | `ETAT.md` |
 | Q44 | 18/12 | Cuisine | Import de recettes des réseaux : gratuit pour le texte (description ou texte collé), Pro pour lire la vidéo elle-même ? (conseil : oui) | `ETAT.md` |
 | Q45 | 18/12 | Cuisine | Frigo, glisser à gauche « mangé » : retirer seulement le produit, avec un bouton « Noter au journal » dans la barre « Annuler » ? (conseil : oui) | `ETAT.md` |
 | Q46 | 18/12 | Cuisine | Diètes : seulement nos recettes « testées », ouvertes à partir d'environ 150 recettes ? (conseil : oui) | `ETAT.md` |
@@ -133,7 +133,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V225 | 18/12 | « Plus » du Journal iPhone ne montre que ce qui sert ce jour-là : Copier hier (si hier a des aliments), poids (jamais pour un jour à venir), Enregistrer en favori (si la journée n'est pas vide), Profil nutrition, Version complète | `domaines/nutrition.md` § 17 |
 | V226 | 18/12 | Frigo : un aliment noté sous le nom d'une fiche de la base retire aussi ce qui est rangé sous l'ancien nom de l'app (et l'inverse) ; comme avant, « Blanc de poulet (cru) » au frigo est aussi retiré quand on mange du poulet cuit (le frigo ne distingue pas cru / cuit) | `domaines/nutrition.md` § 17 |
 
-### Muscu (145)
+### Muscu (143)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
