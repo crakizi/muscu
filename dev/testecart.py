@@ -113,6 +113,23 @@ async def main():
       check("Arrêter : plus de carte « Écart lissé »", await J(f"ecPlanTxt('{T}')") is None and await J(f"ecState('{T}').line") == "")
       check("Arrêter : sans plan en cours = rien", await J("ecStop()") is False)
 
+      # 4 bis. relecture du 19/12 : juste après « Arrêter », pas de nouvelle carte pour hier (jour du plan)
+      await A(f"setP(); Store.set('profile', Object.assign(clone(Store.get('profile')), {{ ecart: {{ plan: {{ from: addDays('{T}', -2), start: '{Y}', cuts: [283, 283, 283], ex: 850 }}, seen: {{ [addDays('{T}', -2)]: 'ok' }} }} }})); hier(3250)")
+      check("plan en cours, hier (jour 1 du plan) à +850 : pas de carte", await J("ecOffer()") is None)
+      check("Arrêter (plan commencé hier)", await J("ecStop()") is True)
+      check("après « Arrêter » : pas de nouvelle carte pour hier, jour du plan", await J("ecOffer()") is None, await J("ecOffer()"))
+      check("après « Arrêter » : les jours du plan jusqu'à aujourd'hui sont marqués vus", (await J("Store.get('profile').ecart.seen")).get(Y) is not None, await J("Store.get('profile').ecart.seen"))
+      await A(f"setP(); Store.set('profile', Object.assign(clone(Store.get('profile')), {{ ecart: {{ plan: {{ from: addDays('{T}', -4), start: addDays('{T}', -3), cuts: [283, 283, 283], ex: 850 }}, seen: {{}} }} }})); hier(3250)")
+      check("plan fini hier (dernier jour du plan à +850) : pas de carte", await J("ecOffer()") is None)
+      await A(f"setP(); Store.set('profile', Object.assign(clone(Store.get('profile')), {{ ecart: {{ plan: {{ from: addDays('{T}', -11), start: addDays('{T}', -10), cuts: [283, 283, 283], ex: 850 }}, seen: {{}} }} }})); hier(3250)")
+      check("plan fini il y a une semaine : l'écart d'hier est proposé normalement", isinstance(await J("ecOffer()"), dict))
+      # relecture du 19/12 : l'objectif passe en prise de masse pendant un plan → le plan ne baisse plus l'objectif
+      await A(f"setP(); Store.set('profile', Object.assign(clone(Store.get('profile')), {{ goal: 'masse', ecart: {{ plan: {{ from: '{Y}', start: '{T}', cuts: [283, 283, 283], ex: 850 }}, seen: {{ '{Y}': 'ok' }} }} }}))")
+      tm = await J(f"dayTargets('{T}')"); bm = await J(f"dayTargetsBase('{T}')")
+      check("prise de masse pendant un plan : objectif du jour = objectif de base (aucune baisse)", tm["kcal"] == bm["kcal"] and not tm.get("ecBase"), (tm.get("kcal"), bm.get("kcal"), tm.get("ecBase")))
+      check("prise de masse pendant un plan : pas de carte « Écart lissé »", await J(f"ecPlanTxt('{T}')") is None and await J(f"ecState('{T}').line") == "")
+      await A("setP()")
+
       # 5. 1 000 / 1 200 / 1 500
       await A("setP(); hier(3400)"); O = await J("ecOffer()")
       check("+1 000 : 3 jours (pas plus de 1 000), au plus −300 → 900", O["n"] == 3 and O["cuts"] == [300, 300, 300] and O["used"] == 900, O)
@@ -194,6 +211,7 @@ async def main():
       await A("render()"); await pg.reload(); await pg.wait_for_timeout(500); await A(NAT); await A(SETP)
       await A("S.day = todayKey(); S.tab = 'today'; render()"); await pg.wait_for_timeout(150)
       check("web : après rechargement, le plan est toujours là (hors ligne)", await pg.locator(".ecplan").count() == 1)
+      check("web : « Arrêter » a une étiquette claire (lecteur d'écran)", await J("$('[data-act=ecStop]').getAttribute('aria-label')") == "Arrêter le lissage de l'écart")
       await pg.click("[data-act=ecStop]"); await pg.wait_for_timeout(200)
       txt = sp(await pg.inner_text("#app"))
       check("web : « Arrêter » → objectif 2 400, plus de carte ni de ligne", await pg.locator(".ecplan").count() == 0 and "au lieu de" not in txt and "/ 2400 kcal" in txt)

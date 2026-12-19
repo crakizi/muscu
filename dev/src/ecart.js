@@ -30,6 +30,7 @@ function ecCutAt(k) { const P = ecCfg().plan, i = ecIdx(P, k); if (i < 0 || (P.s
 // objectif du jour pendant le lissage : kcal − baisse (jamais sous le repère minimum), glucides et lipides baissés en proportion,
 // protéines intactes. Appelé par dayTargets (nutri2.js) ; « ecBase » = l'objectif de base, pour « au lieu de ».
 function ecApply(k, T) {
+  const G = GOALS[profile().goal] || GOALS.maintien; if (G.factor > 0) return T; // passé en prise de masse pendant un plan : plus de baisse (relecture du 19/12)
   const cut0 = ecCutAt(k); if (!cut0 || !T || !T.kcal) return T;
   const cut = Math.min(cut0, Math.max(0, T.kcal - kcalFloor(profile()))); if (cut <= 0) return T;
   const c = +(T.c ?? T.g) || 0, f = +(T.f ?? T.l) || 0, cK = c * 4, fK = f * 9, s = cK + fK; if (s <= 0) return T;
@@ -38,13 +39,14 @@ function ecApply(k, T) {
   return Object.assign({}, T, { kcal: T.kcal - cut, c: nc, g: nc, f: nf, l: nf, ecBase: T.kcal, ecCut: cut, ecDay: i + 1, ecOf: P.cuts.length });
 }
 // plan en cours aujourd'hui (pas fini, pas arrêté)
-function ecActive(k) { k = k || todayKey(); const P = ecCfg().plan; if (!P || !P.start) return false; const i = ecIdx(P, k); return i >= 0 && !(P.stop && k >= P.stop); }
+function ecActive(k) { k = k || todayKey(); const P = ecCfg().plan; if (!P || !P.start) return false; const i = ecIdx(P, k); return i >= 0 && !(P.stop && k >= P.stop) && !((GOALS[profile().goal] || GOALS.maintien).factor > 0); }
 // écart d'hier à proposer, ou null. Calcul fait au moment où on regarde : les baisses sont fixées seulement par « Répartir ».
 function ecOffer() {
   const p = profile(), G = GOALS[p.goal] || GOALS.maintien; if (G.factor > 0) return null; // pas en prise de masse (à valider, V242)
   const T0 = todayKey(), y = addDays(T0, -1), C = ecCfg();
   if (C.seen && C.seen[y]) return null;           // déjà répondu pour cet écart (« Répartir » ou « Non merci »)
   if (ecActive(T0)) return null;                  // pas de 2e plan pendant un lissage en cours (à valider, V243)
+  if (ecIdx(C.plan, y) >= 0) return null;         // hier faisait partie d'un plan (en cours, fini ou arrêté) : jamais de nouvelle carte (relecture du 19/12)
   const d = day(y); if (d.incomplete || !(d.entries || []).length) return null; // rien noté ou journée mal notée : rien
   const base = ecBase(y).kcal, ex = Math.round(dayTotals(y).kcal - base); if (!(ex >= EC_MIN)) return null;
   const n = ex > EC_BIG ? EC_DAYS_BIG : EC_DAYS, per = Math.min(EC_MAX, Math.round(ex / n)), floor = kcalFloor(p);
@@ -72,7 +74,10 @@ function ecAnswer(a) {
   return true;
 }
 // « Arrêter » : l'objectif redevient normal dès aujourd'hui (les jours passés gardent leur objectif)
-function ecStop() { if (!ecActive()) return false; const T0 = todayKey(); ecSetCfg(o => { o.plan = Object.assign({}, o.plan, { stop: T0 }); }); return true; }
+function ecStop() { if (!ecActive()) return false; const T0 = todayKey();
+  ecSetCfg(o => { o.plan = Object.assign({}, o.plan, { stop: T0 });
+    for (let i = 0; i < o.plan.cuts.length; i++) { const k = addDays(o.plan.start, i); if (k > T0) break; if (!o.seen[k]) o.seen[k] = "plan"; } }); // jours du plan : déjà vus
+  return true; }
 // état pour l'iPhone (pont « day ») : carte proposée (aujourd'hui seulement), plan du jour, ligne sous l'anneau
 function ecState(k) {
   k = k || todayKey(); const T0 = todayKey(), O = k === T0 ? ecOffer() : null, T = dayTargets(k);
@@ -87,7 +92,7 @@ function ecOfferHTML() {
 function ecLineHTML(T) { return T && T.ecBase ? `<div class="ecline sm">Objectif ${ecNb(T.kcal)} au lieu de ${ecNb(T.ecBase)}</div>` : ""; }
 function ecPlanHTML() {
   const X = ecPlanTxt(); if (!X) return "";
-  return `<div class="card ecplan"><div class="row between"><b class="sm">${esc(X.title)}</b><button class="ghost small" data-act="ecStop">${X.stop}</button></div><p class="xs mut">${esc(X.body)}</p></div>`;
+  return `<div class="card ecplan"><div class="row between"><b class="sm">${esc(X.title)}</b><button class="ghost small" data-act="ecStop" aria-label="Arrêter le lissage de l'écart">${X.stop}</button></div><p class="xs mut">${esc(X.body)}</p></div>`;
 }
 Object.assign(ACT, {
   ecOk: () => { const O = ecOffer(); if (O && ecAnswer("ok")) toast(`Réparti : −${ecNb(O.cuts[0])} kcal aujourd'hui`); render(); },
