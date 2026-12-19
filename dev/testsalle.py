@@ -4,7 +4,7 @@
 # Lancer depuis dev/ : python3 testsalle.py (compile d'abord : python3 build.py --local).
 import asyncio, json, os, subprocess, sys, time
 from playwright.async_api import async_playwright
-D = os.path.dirname(os.path.abspath(__file__)); PORT = 8898
+D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8898"))
 RES = {"ok": 0, "bad": []}
 def check(name, cond, info=""):
   print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:400]})" if info != "" else ""))
@@ -324,25 +324,28 @@ async def main():
       check("les deux étapes sont réutilisables (fonctions à part, pour le futur questionnaire du début)", await ev("typeof salleEtapeLieuHTML === 'function' && typeof salleEtapeMaterielHTML === 'function' && /msqOk/.test(salleEtapeLieuHTML({ choix: 'dehors' }))"))
 
       # ---------- lot D : le lieu du jour sur la séance (§ 8.4 ; exemples 7 et 8) ----------
+      # écran de séance web du 17/12 (pareil que l'iPhone, seancetab.js) : la pastille est dans la rangée sous l'en-tête (.svpills), même texte,
+      # même action (ljOpen) ; les exercices sont des blocs .svblk (nom dans .svname) au lieu des cartes .card / h3 de l'ancien écran (gardé pour la Salle 3D)
+      LJ = "#app [data-act=ljOpen]"
       await boot(); await seance(); await ev("updW(w => { w.ex.unshift({ id: 'bench_press', sets: [] }); })"); await wait(250)
-      pj = await ev("(() => { const b = document.querySelector('.msjour'), h = document.querySelector('#app h1'); return b ? { t: b.innerText.replace(/\\s+/g, ' ').trim(), sous: b.getBoundingClientRect().top >= h.getBoundingClientRect().bottom - 2, h: b.getBoundingClientRect().height } : null; })()")
+      pj = await ev("(() => { const b = document.querySelector('#app [data-act=ljOpen]'), h = document.querySelector('#app .svhdr'); return b ? { t: b.innerText.replace(/\\s+/g, ' ').trim(), sous: b.getBoundingClientRect().top >= h.getBoundingClientRect().bottom - 2, h: b.getBoundingClientRect().height } : null; })()")
       check("lot D : sous le titre de la séance, la pastille « Aujourd'hui : en salle ▾ »", pj and "Aujourd'hui : en salle ▾" in pj["t"] and pj["sous"] and pj["h"] >= 30, pj)
       check("… en salle, tout coché : aucune carte ne porte « Pas faisable »", await ev("document.querySelectorAll('.msnf').length") == 0)
-      await pg.click(".msjour"); await wait(250); t = await ev(Q)
+      await pg.click(LJ); await wait(250); t = await ev(Q)
       check("un toucher : « Où t'entraînes-tu aujourd'hui ? » et la phrase « Seulement pour cette séance »", "Où t'entraînes-tu aujourd'hui ?" in t and "Seulement pour cette séance. Ton lieu habituel ne change pas." in t, t[:120])
       opts = await ev("[...document.querySelectorAll('.sheet .msopt')].map(b => ({ v: b.dataset.v, hab: !!b.querySelector('.msbadge'), on: b.getAttribute('aria-checked') }))")
       check("… les trois lieux, « habituel » sur le lieu habituel, le lieu du jour coché", [(o["v"], o["hab"], o["on"]) for o in opts] == [("salle", True, "true"), ("maison", False, "false"), ("dehors", False, "false")], opts)
       ids0 = await ev("liveWorkout().ex.map(e => e.id)")
       await pg.click(".sheet .msopt[data-v=dehors]"); await wait(300)
-      check("choisir « Dehors » : la pastille dit « Aujourd'hui : dehors », la feuille se ferme", "Aujourd'hui : dehors" in await ev("document.querySelector('.msjour').innerText") and not await ev("!!document.querySelector('.sheet')"))
+      check("choisir « Dehors » : la pastille dit « Aujourd'hui : dehors », la feuille se ferme", "Aujourd'hui : dehors" in await ev("document.querySelector('#app [data-act=ljOpen]').innerText") and not await ev("!!document.querySelector('.sheet')"))
       check("… pour cette séance seulement : le lieu habituel ne change pas", await ev("liveWorkout().lieu") == "dehors" and await ev("lieuHabituel()") == "salle" and await ev("Store.get('salle').lieu === undefined"))
-      cartes = await ev("""[...document.querySelectorAll('#app .card')].filter(c => c.querySelector('h3')).map(c => ({ n: c.querySelector('h3').textContent, nf: c.querySelector('.msnf') ? c.querySelector('.msnf').innerText.replace(/\\s+/g, ' ').trim() : null }))""")
+      cartes = await ev("""[...document.querySelectorAll('#app .svblk')].filter(c => c.querySelector('.svname')).map(c => ({ n: c.querySelector('.svname').textContent, nf: c.querySelector('.msnf') ? c.querySelector('.msnf').innerText.replace(/\\s+/g, ' ').trim() : null }))""")
       att = await ev("liveWorkout().ex.map(e => ({ n: getEx(e.id).name, nf: !exFaisable(e.id, 'dehors') }))")
       nfs = [c for c in cartes if c["nf"]]
       check("ex. 7 : la carte de « Développé couché (barre) » porte « Pas faisable dehors · Remplacer › »", any(c["n"].startswith("Développé couché") and c["nf"] == "Pas faisable dehors Remplacer ›" for c in cartes), cartes[:3])
       check("… seulement les exercices qui ne se font pas dehors (ni plus, ni moins)", sorted(c["n"] for c in nfs) == sorted(a["n"] for a in att if a["nf"]) and len(nfs) >= 1, (nfs, att))
       check("… rien n'est remplacé tout seul", await ev("liveWorkout().ex.map(e => e.id)") == ids0)
-      await pg.click("#app .card .msnf"); await wait(300); vd = await ev("replaceView(S.rp.i)")
+      await pg.click("#app .svblk .msnf"); await wait(300); vd = await ev("replaceView(S.rp.i)")
       check("… la ligne ouvre Remplacer, qui propose du faisable dehors", await ev("S.sheet === rpSheet") and vd["id"] == "bench_press" and vd["lieu"] == "dehors" and len(vd["sug"]) >= 3 and await ev(f"{json.dumps([r['id'] for r in vd['sug']])}.every(id => exFaisable(id, 'dehors'))"), [r["name"] for r in vd["sug"]])
       bar = await ev("document.querySelector('.rpgym').innerText.replace(/\\s+/g, ' ').trim()")
       check("… avec les mots du lieu : « 8 faisables dehors · Tout afficher › »", bar == f"{vd['gym']} faisables dehors Tout afficher ›", bar)
@@ -352,9 +355,9 @@ async def main():
       await ev("updW(w => { const c = allEx().find(x => /^Course à pied \\(extérieur\\)/.test(x.name)); w.lieu = 'salle'; w.ex.push({ id: c.id, sets: [] }); })"); await wait(250)
       check("ex. 10 : « Course à pied (extérieur) » dans une séance en salle : jamais signalée", await ev("document.querySelectorAll('.msnf').length") == 0 and "Course à pied" in await ev("document.querySelector('#app').innerText"))
       await ev("updW(w => { w.lieu = 'dehors'; const e = w.ex.find(x => x.id === 'bench_press'); e.sets.push({ w: 40, r: 10, t: Date.now() }); })"); await wait(250)
-      check("un exercice fait dans le lieu du jour (une série validée) n'est plus signalé (règle « déjà fait ici »)", await ev("exFaisable('bench_press', 'dehors')") is True and not await ev("[...document.querySelectorAll('#app .card')].some(c => c.querySelector('h3') && c.querySelector('h3').textContent.startsWith('Développé couché') && c.querySelector('.msnf'))"))
+      check("un exercice fait dans le lieu du jour (une série validée) n'est plus signalé (règle « déjà fait ici »)", await ev("exFaisable('bench_press', 'dehors')") is True and not await ev("[...document.querySelectorAll('#app .svblk')].some(c => c.querySelector('.svname') && c.querySelector('.svname').textContent.startsWith('Développé couché') && c.querySelector('.msnf'))") and await ev("[...document.querySelectorAll('#app .svname')].some(n => n.textContent.startsWith('Développé couché'))"))
       await ev("Store.del(liveWorkout()._id)"); await wait(150); await seance()
-      check("ex. 8 : la séance suivante s'ouvre avec le lieu habituel", await ev("liveWorkout().lieu") == "salle" and "Aujourd'hui : en salle" in await ev("document.querySelector('.msjour').innerText"))
+      check("ex. 8 : la séance suivante s'ouvre avec le lieu habituel", await ev("liveWorkout().lieu") == "salle" and "Aujourd'hui : en salle" in await ev("document.querySelector('#app [data-act=ljOpen]').innerText"))
       await ev("updW(w => { w.lieu = 'maison'; })"); await wait(200); await remplacer()
       bar = await ev("document.querySelector('.rpgym').innerText.replace(/\\s+/g, ' ').trim()")
       check("à la maison, Remplacer dit « N faisables à la maison » (plus « dans ta salle »)", "à la maison" in bar and "dans ta salle" not in await ev(Q), bar)
@@ -382,7 +385,7 @@ async def main():
       await pg.click(".rpdecok [data-act=rpDecUndo]"); await wait(300); v2 = await ev(f"replaceView({ki})")
       check("ex. 14 : « Annuler » → la ligne est recochée, la liste revient comme avant", await ev("salleCoche('salle', 'm_dev_incline')") is True and [r["id"] for r in v2["sug"]] == [r["id"] for r in v0["sug"]] and await ev("JSON.stringify(Store.get('salle', null))") == doc0 and await ev("!!document.querySelector('.rpdec')"))
       await ev("closeSheet()"); await ev("salleSet('salle', 'm_dev_incline', false); render()"); await wait(250)
-      lc = await ev(f"(() => {{ const c = [...document.querySelectorAll('#app .card')].filter(c => c.querySelector('h3'))[{ki}], l = c && c.querySelector('.msnf'); return l ? l.innerText.replace(/\\s+/g, ' ').trim() : null; }})()")
+      lc = await ev(f"(() => {{ const n = [...document.querySelectorAll('#app .svexn')].find(b => b.dataset.i === '{ki}'), c = n && n.closest('.svblk'), l = c && c.querySelector('.msnf'); return l ? l.innerText.replace(/\\s+/g, ' ').trim() : null; }})()")
       check("fermer sans rien prendre après avoir décoché : la carte dit « Pas dans ta salle · Remplacer › » (rien n'est remplacé tout seul)", lc == "Pas dans ta salle Remplacer ›", lc)
       await ev("salleRemet('salle', 'm_dev_incline', null); render()"); await wait(200)
       check("… et la case remise comme avant : plus de ligne, plus rien de noté", await ev("document.querySelectorAll('.msnf').length") == 0 and await ev("JSON.stringify(Store.get('salle', null))") == doc0)
