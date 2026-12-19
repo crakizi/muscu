@@ -47,6 +47,8 @@ export default function RootLayout() {
         <Stack.Screen name="type-jour" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
         <Stack.Screen name="copier-jour" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
         <Stack.Screen name="huile" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
+        {/* voix du coach proposée une fois à la fin d'une séance (19/12) : feuille à la hauteur de son contenu */}
+        <Stack.Screen name="voix" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24, contentStyle: { backgroundColor: tm.page } }} />
         <Stack.Screen name="masquer" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
       </Stack>
     </GestureHandlerRootView>

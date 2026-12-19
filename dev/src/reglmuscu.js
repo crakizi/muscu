@@ -3,6 +3,7 @@
 // plateMin (plus petit disque, kg par côté : nouveau), wuStats (échauffement dans les stats : nouveau), keepAwake (écran allumé en séance),
 // restAlert ("son" | "vibr" : la cloche de la pilule de repos, même réglage), autoClose (heures avant de fermer une séance oubliée, 0 = jamais),
 // recSnd / recVib (06/12, séance style Hevy de l'app iPhone : son et vibration d'un nouveau record ; allumés par défaut, false = coupé).
+// 19/12 (Q62) : fin du repos, son et vibration du record sont passés dans Profil › Sons et vibrations (sons.js) ; ici, « Sons de la séance › ».
 const PLATES_ALL = [25, 20, 15, 10, 5, 2.5, 1.25, 1, 0.5];
 const plateMinOf = () => { const v = +profile().plateMin; return v > 0 ? v : 1.25; };
 function platesList() { const m = plateMinOf(); return PLATES_ALL.filter(p => p >= m - 1e-9); }
@@ -21,10 +22,7 @@ function viewRegMuscu() {
       <div class="prow-in"><div class="grow"><div class="b sm">Unités</div><div class="xs mut">les livres viendront plus tard</div></div><span class="sm b">kg</span></div>
       <div class="prow-in"><div class="grow"><div class="b sm">Échauffement dans les stats</div><div class="xs mut">compter ou non volume et records</div></div>${tg("wuStats", !!p.wuStats)}</div>
       <div class="prow-in"><div class="grow"><div class="b sm">Écran allumé en séance</div></div>${tg("keepAwake", p.keepAwake !== false)}</div>
-      <div class="prow-in"><div class="grow"><div class="b sm">Fin du repos</div><div class="xs mut">dans l'app iPhone : même réglage que la cloche de la pilule de repos</div></div>
-        <div class="segtabs psegs"><button class="${p.restAlert !== "vibr" ? "on" : ""}" data-act="rmAlert" data-v="son">Son + vibr.</button><button class="${p.restAlert === "vibr" ? "on" : ""}" data-act="rmAlert" data-v="vibr">Vibr. seule</button></div></div>
-      <div class="prow-in"><div class="grow"><div class="b sm">Son du record</div><div class="xs mut">🏆 nouveau record pendant la séance (app iPhone)</div></div>${tg("recSnd", p.recSnd !== false)}</div>
-      <div class="prow-in"><div class="grow"><div class="b sm">Vibration</div><div class="xs mut">au nouveau record</div></div>${tg("recVib", p.recVib !== false)}</div>
+      ${typeof viewSons === "function" ? `<div class="prow-in" data-act="sndGo" data-v="rmuscu"><div class="grow"><div class="b sm">Sons de la séance ›</div><div class="xs mut">fin du repos, décompte, voix, série cochée, record (Profil › Sons et vibrations)</div></div></div>` : ""}
       <div class="prow-in"><div class="grow"><div class="b sm">Fermeture auto</div><div class="xs mut">séance oubliée : fermée après ce temps sans série (« Annuler » au retour)</div></div>
         <select data-input="rmAuto" aria-label="Fermeture automatique" style="width:auto">${[[0, "Jamais"], [3, "3 h"], [5, "5 h"], [8, "8 h"]].map(([v, l]) => `<option value="${v}" ${v === ac ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     </div><p class="xs mut" style="margin:6px 4px">Valable pour toute l'app.</p>`;

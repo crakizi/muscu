@@ -1,7 +1,7 @@
 // L'app web actuelle (https://crakizi.github.io/muscu) affichée en plein écran dans l'app iPhone.
 // Elle garde sa propre connexion et sa propre synchro Supabase (on se connecte une fois dans Profil → Compte) :
 // partager la connexion de l'app iPhone ferait renouveler le même jeton des deux côtés, ce que Supabase refuse.
-import * as Haptics from 'expo-haptics';
+import { Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import * as SplashScreen from 'expo-splash-screen';
 import { type ComponentType, type Ref, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';

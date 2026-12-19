@@ -9,6 +9,8 @@ import type { WebView } from 'react-native-webview';
 import EXLIB from './exlib.json';
 import { editInject } from './edit-inject';
 import { Ended } from './ended';
+import { Feel } from './feel';
+import { Notifs } from './notifs';
 import { endInject } from './end-inject';
 import { exlibInject } from './exlib-inject';
 import EXFICHES from './exfiches.json';
@@ -477,6 +479,13 @@ export const INJECT = `(function(){
       autoUndo: function(id){ return typeof autoReopen === 'function' ? autoReopen(id) : false; },
       autoOk: function(id){ if (typeof autoSeen === 'function') autoSeen(id); return true; },
       // la cloche de la pilule de repos et Profil › Réglages muscu : le même réglage (livraison D)
+      // Profil › Sons et vibrations et Notifications (19/12, dev/src/sons.js) ; null avec une app web publiée plus ancienne
+      sndGet: function(){ return typeof sndCfg === 'function' ? sndCfg() : null; },
+      notifGet: function(){ return typeof notifData === 'function' ? notifData() : null; },
+      notifPerm: function(v){ window.MUSCU_NOTIF_PERM = v; if (typeof S !== 'undefined' && S.tab === 'notifs' && !S.sheet) render(); return true; },
+      // voix du coach : proposée une seule fois, à la fin d'une séance (écran natif « voix ») ; réponse enregistrée dans le profil
+      voiceDue: function(){ return typeof voiceDue === 'function' ? !!voiceDue() : false; },
+      voiceAnswer: function(yes){ if (typeof setProfileKeys !== 'function') return false; setProfileKeys(yes ? { voice: true, voiceAsked: true } : { voiceAsked: true }); return true; },
       restAlertGet: function(){ var v = (Store.get('profile', {}) || {}).restAlert; return v === 'vibr' || v === 'son' ? v : null; },
       setRestAlert: function(v){ Store.set('profile', Object.assign(clone(Store.get('profile', {}) || {}), { restAlert: v === 'vibr' ? 'vibr' : 'son' })); return true; },
       // explication des calories (mêmes chiffres que energyExplainSheet du web)
@@ -815,6 +824,9 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
     const v = String((m as { v?: string }).v || ''), nav = Number((m as { nav?: number }).nav), via = (m as { via?: Via }).via || 'act';
     setShell(onTab(shell, v, via, nav)); // toucher un onglet : natif s'il existe, sinon la page web ; la séance se réduit ou s'ouvre
   }
+  else if (m.type === 'sndTest') Feel.test(String((m as { v?: string }).v || ''), (m as { cfg?: unknown }).cfg); // « ▶ » de Sons et vibrations
+  else if (m.type === 'notifAsk') Notifs.ask().then(v => call('notifPerm', v)).catch(() => {}); // on règle ses notifications : le bon moment pour demander
+  else if (m.type === 'openSettings') Notifs.openSettings();
   else if (m.type === 'toast') { const x = String((m as { text?: string }).text || ''); if (x) Ended.show(x); } // message de l'app web caché par l'écran natif
   else if (m.type === 'open' && m.screen === 'seance') openLive();
   // « Ma salle » : la question du lieu est finie, on rouvre la séance et la fenêtre Remplacer d'où l'on venait

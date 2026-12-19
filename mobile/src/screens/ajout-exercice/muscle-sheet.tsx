@@ -1,4 +1,4 @@
-import * as Haptics from 'expo-haptics';
+import { Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { Modal, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import Svg, { Circle, G, Rect } from 'react-native-svg';
 
