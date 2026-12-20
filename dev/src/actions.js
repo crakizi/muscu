@@ -112,7 +112,7 @@ const ACT = {
   toggleWarm: () => { S.warmOpen = !S.warmOpen; render(); },
   warmChk: el => updW(w => { w.warm = w.warm || {}; w.warm[el.dataset.v] = el.checked; }),
   showMusc: el => { S.bodyEx = el.dataset.v; openSheet(exMuscleSheet(el.dataset.v)); },
-  dStep: el => { const i = +el.dataset.i, k = el.dataset.k; const dr = drOf(i); const inp = $(`input[data-input=draft][data-i="${i}"][data-k="${k}"]`); let cur = parseFloat(inp?.value); if (isNaN(cur)) cur = k === "r" ? repRange(liveWorkout().ex[i].id)[1] - +el.dataset.v : 0; dr[k] = Math.max(0, r1(cur + +el.dataset.v)); render(); },
+  dStep: el => { const i = +el.dataset.i, k = el.dataset.k; const dr = drOf(i); const inp = $(`input[data-input=draft][data-i="${i}"][data-k="${k}"]`); let cur = parseFloat(inp?.value); if (isNaN(cur)) cur = k === "r" ? repRange(liveWorkout().ex[i].id)[1] - +el.dataset.v : 0; const nv = Math.max(0, r1(cur + +el.dataset.v)); dr[k] = k === "w" ? cardIn(nv) : nv; render(); }, // charge : case dans l'unité affichée, gardée en kg (livres)
   dRir: el => { const dr = drOf(+el.dataset.i); const v = +el.dataset.v; dr.rir = dr.rir === v ? null : v; dr.wu = false; render(); },
   dWu: el => { const dr = drOf(+el.dataset.i); dr.wu = !dr.wu; render(); },
   exDone: el => { const i = +el.dataset.i; updW(w => { w.ex[i].done = true; }); setTimeout(() => { const n = document.querySelectorAll("#app .card")[0]; const nx = [...document.querySelectorAll('[data-act="logSet"]')][0]; if (nx) nx.closest(".card").scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); },
@@ -127,7 +127,7 @@ const ACT = {
     let v; // les champs de la série, ou null si incomplet
     if (mt === "time") { const sec = Math.round(el.dataset.sec != null ? +el.dataset.sec : val("sec")); v = sec > 0 ? { w: 0, r: 0, sec } : null; }
     else if (mt === "dist") { const km = val("km"), mn = val("min"); v = km > 0 ? { w: 0, r: 0, km: Math.round(km * 100) / 100, sec: mn > 0 ? Math.round(mn * 60) : 0 } : null; }
-    else { const rv = parseInt(val("r")), wv = mt === "r" ? 0 : val("w"); v = rv > 0 && !isNaN(wv) ? { w: wv, r: rv } : null; }
+    else { const rv = parseInt(val("r")), wv = mt === "r" ? 0 : typeof uWRead === "function" ? uWRead(val("w"), (drOf(i) || {}).w) : val("w"); /* livres : case pas retouchée = kg d'origine (unites.js) */ v = rv > 0 && !isNaN(wv) ? { w: wv, r: rv } : null; }
     if (!v) { toast(mt === "time" ? "Indique la durée" : mt === "dist" ? "Indique la distance" : mt === "r" ? "Indique les reps" : "Indique la charge et les reps"); return; }
     if (S.editSet && S.editSet.i === i) { // correction d'une série déjà validée : mêmes champs, « Enregistrer »
       const j = S.editSet.j, d = S.editSet.d, s0 = w0.ex[i].sets[j];
@@ -135,7 +135,8 @@ const ACT = {
       S.editSet = null; updW(w => Object.assign(w.ex[i].sets[j], v, { rir: d.wu || mt === "time" || mt === "dist" ? null : d.rir ?? null })); toast("Série corrigée"); return; }
     const dr = S.draft[i] || (S.draft[i] = {});
     Object.assign(dr, { w: v.w, sec: v.sec ?? dr.sec, km: v.km ?? dr.km, min: v.km != null ? (v.sec ? r1(v.sec / 60) : dr.min) : dr.min });
-    dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; const ssSkip = typeof ssSkipRest === "function" && ssSkipRest(w0, i, !!dr.wu); if (!ssSkip) restStart(w0.ex[i].id, !!dr.wu); // superset : repos après le dernier (bloc 2) if (typeof sndSetDone === "function") sndSetDone(); /* Sons et vibrations (19/12) */
+    dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; const ssSkip = typeof ssSkipRest === "function" && ssSkipRest(w0, i, !!dr.wu); if (!ssSkip) restStart(w0.ex[i].id, !!dr.wu); // superset : repos après le dernier (bloc 2)
+    if (typeof sndSetDone === "function") sndSetDone(); /* Sons et vibrations (19/12) ; sur sa ligne (relecture du 20/12) */
     updW(w => w.ex[i].sets.push(Object.assign(v, { rir: dr.wu || mt === "time" || mt === "dist" ? null : rirDone ?? null, wu: !!dr.wu, t: Date.now() })));
     const wasWu = !!dr.wu; if (dr.wu) dr.wu = false;
     // même règle que les records de Progrès (maquette corrigée du 03/12 au soir, choix de Vuthy : le message suit les nouveaux
@@ -310,7 +311,7 @@ const ACT = {
     ["age", "height", "weight", "protPerKg", "fatPerKg", "increment"].forEach(k => { const v0 = parseFloat($("#p_" + k).value), v = k === "weight" ? uBRead(v0, p.weight) : v0; if (v > 0) p[k] = v; }); // poids en livres : unites.js
     const mk = parseFloat($("#p_manualKcal").value); p.manualKcal = mk > 0 ? mk : null; p.activity = parseFloat($("#p_activity").value);
     Store.set("profile", p); toast("Profil enregistré"); },
-  exportData: async () => { try { await navigator.clipboard.writeText(JSON.stringify(Store.docs)); toast("Sauvegarde copiée : colle-la dans une note"); } catch (e) { toast("Copie refusée par le navigateur"); } },
+  exportData: async () => { try { await navigator.clipboard.writeText(JSON.stringify(typeof DON === "object" ? DON.pack(Store.docs).docs : Store.docs)); /* sans les clés secrètes, comme le fichier (donnees.js, relecture du 20/12) */ toast("Sauvegarde copiée : colle-la dans une note"); } catch (e) { toast("Copie refusée par le navigateur"); } },
   importData: () => typeof ACT.donRestore === "function" ? ACT.donRestore() : openSheet(() => `<h2>Restaurer une sauvegarde</h2><p class="sm mut">Colle le texte copié avec « Copier une sauvegarde ». Les documents existants avec le même nom seront remplacés.</p><textarea id="impTxt"></textarea><div class="row" style="margin-top:8px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="importGo">Restaurer</button></div>`),
   importGo: () => { if (typeof donRestoreText === "function") { donRestoreText(($("#impTxt") || {}).value || ""); return; } /* même résumé que le fichier, rien d'écrasé sans le demander (donnees.js) */ try { const o = JSON.parse($("#impTxt").value); Object.entries(o).forEach(([k, v]) => { if (v && typeof v === "object") Store.set(k, v); }); toast("Restauré"); closeSheet(); } catch (e) { toast("Texte invalide"); } },
 };
@@ -425,10 +426,10 @@ document.addEventListener("input", ev => {
   else if (k === "recG") { S.rec.ings[+el.dataset.i].g = +el.value || 0; }
   else if (k === "recP") { S.recPortions = parseFloat(el.value) || 1; }
   else if (k === "phSplit") { S.phSplit = +el.value; const t = $("#phTop"), l = $("#phLine"); if (t) t.style.clipPath = `inset(0 0 0 ${el.value}%)`; if (l) l.style.left = el.value + "%"; }
-  else if (k === "draft") { const dr = S.draft[+el.dataset.i]; if (dr) dr[el.dataset.k] = el.value;
+  else if (k === "draft") { const dr = S.draft[+el.dataset.i]; if (dr) dr[el.dataset.k] = el.dataset.k === "w" ? cardIn(el.value) : el.value; // charge gardée en kg (livres)
     // barre dessinée mise à jour pendant la frappe (sans redessiner la carte, pour garder le clavier)
     const box = el.dataset.k === "w" && el.closest(".card")?.querySelector(".platebox"), ex = liveWorkout()?.ex[+el.dataset.i];
-    if (box && ex) box.innerHTML = plateHTML(el.value, barOf(ex.id)); }
+    if (box && ex) box.innerHTML = plateHTML(cardIn(el.value), barOf(ex.id)); }
   else if (k === "cxName") { if (!S.cx) return; S.cx.name = el.value; S.cx.err = ""; // le champ garde le clavier : seule la proposition change
     const box = $(".cxsugwrap"); if (box) box.innerHTML = cxSugHTML(); const er = $(".cxerr"); if (er) er.textContent = ""; }
   else if (k === "cxNote") { if (S.cx) S.cx.note = el.value; }

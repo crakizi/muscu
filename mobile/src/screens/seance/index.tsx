@@ -395,7 +395,7 @@ function Live({ t }: { t: Tokens }) {
       const pend = [back, ...pendOf(rows)]; if (chi === i && chx) Chrono.move(chx.key, [], 1); keep(i, e.sets.filter((_, k) => k !== row.idx), pend); act('del', { i, j: row.idx, pend }); Haptics.selectionAsync(); return;
     }
     if (!canLog(row.vals, mt)) { openCell(i, at, colsOf(mt)[0].f); return; } // pas de charge connue : la taper d'abord
-    if (!ok && !byChrono) { const big = bigAsk(row.vals, mt, recordPrior([...(e.dayOther ?? []), ...e.sets], e.prior)); if (big) { askBig(i, at, big); return; } }
+    if (!ok && !byChrono) { const big = bigAsk(row.vals, mt, recordPrior([...(e.dayOther ?? []), ...e.sets].filter(s => !s.wu), e.prior)); if (big) { askBig(i, at, big); return; } } // sans l’échauffement du jour (relecture du 20/12)
     const first = !e.sets.length, { set, pend } = afterLog(rows, at);
     if (chi === i && chx) Chrono.move(chx.key, goneAfterLog(rows, at));
     const full: SetRow = { w: set.w ?? 0, r: set.r ?? 0, rir: set.wu ? null : set.rir ?? null, wu: !!set.wu, t: now, ...(set.sec ? { sec: set.sec } : {}), ...(set.km ? { km: set.km } : {}), ...(set.k ? { k: set.k } : {}), ...(set.rp ? { rp: set.rp } : {}) };

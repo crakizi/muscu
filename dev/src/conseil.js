@@ -82,7 +82,7 @@ function sameMove(a, b) {
 // poids des séries de travail de la dernière séance : la plus lourde, sans l'échauffement ni les séries de 1 à 3 répétitions (pas un record)
 function workTop(id) {
   const h = typeof exerciseHistory === "function" ? exerciseHistory(id) : []; if (!h.length || (typeof mtOf === "function" ? mtOf(id) : "wr") !== "wr") return null;
-  const ws = (h[0].sets || []).filter(s => !s.wu && (+s.r || 0) >= 4).map(s => +s.w || 0).filter(n => n > 0);
+  const ws = (h[0].sets || []).filter(s => !s.wu).map(s => (typeof mRecView === "function" ? mRecView(s) : s)).filter(s => s && (+s.r || 0) >= 4).map(s => +s.w || 0).filter(n => n > 0); // sans négatives ni partielles (vue record, relecture du 20/12)
   return ws.length ? Math.max(...ws) : null;
 }
 // l'exercice remplacé, pour la ligne grise de ses remplaçants

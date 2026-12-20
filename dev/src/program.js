@@ -659,13 +659,18 @@ function exDraft(w, e, i) {
   if (dr.r === "" || dr.r == null) dr.r = lastW?.r ?? (sug.up ? lo : gs ? Math.min(Math.max(gs.r + 1, lo), hi) : hi);
   return dr;
 }
+// livres (Profil › Unités, relecture du 20/12) : la carte de la Salle 3D montre et prend la charge dans l'unité choisie, tout reste en kg ;
+// cardKg : charge (kg) écrite ; cardIn : valeur d'une case (unité affichée) → kg. En kg, exactement comme avant.
+const cardLb = () => typeof uW === "function" && uW() === "lb";
+const cardKg = v => (cardLb() ? uWTxt(+v || 0) : `${v} kg`);
+const cardIn = x => (cardLb() && x !== "" && x != null && !isNaN(parseFloat(x)) ? uWIn(parseFloat(x)) : x);
 // texte du bouton « Valider » : « 80 kg × 8 », « 12 reps », « +10 kg × 8 », « 45 s », « 2,5 km · 12:30 »
 function setLbl(dr, mt) {
   const has = v => v !== "" && v != null && !isNaN(parseFloat(v));
   if (mt === "time") return has(dr.sec) ? fmtSec(+dr.sec) : "";
   if (mt === "dist") return has(dr.km) ? fmtSet({ km: +dr.km, sec: Math.round((parseFloat(dr.min) || 0) * 60) }, "dist") : "";
   if (mt === "r" || mt === "lest" || mt === "assist") return has(dr.r) ? fmtSet({ w: parseFloat(dr.w) || 0, r: +dr.r }, mt) : "";
-  return dr.w !== "" && dr.r !== "" ? `${dr.w} kg × ${dr.r}` : "";
+  return dr.w !== "" && dr.r !== "" ? `${cardKg(dr.w)} × ${dr.r}` : "";
 }
 // champ avec − / + (k = clé du brouillon, pas = valeur d'un tap)
 const stepHTML = (i, k, label, val, step, mode) => `<div class="grow"><div class="xs mut">${label}</div><div class="stepper"><button data-act="dStep" data-i="${i}" data-k="${k}" data-v="-${step}" aria-label="Moins, ${label}">−</button><input type="number" inputmode="${mode || "decimal"}" value="${val}" data-input="draft" data-i="${i}" data-k="${k}" aria-label="${label}"><button data-act="dStep" data-i="${i}" data-k="${k}" data-v="${step}" aria-label="Plus, ${label}">+</button></div></div>`;
@@ -675,7 +680,8 @@ function exFieldsHTML(i, mt, dr) {
   if (mt === "dist") return stepHTML(i, "km", "km", dr.km, 0.5) + stepHTML(i, "min", "min", dr.min, 1);
   const reps = stepHTML(i, "r", "Reps", dr.r, 1, "numeric");
   if (mt === "r") return reps;
-  return stepHTML(i, "w", mt === "lest" ? "Lest +kg" : mt === "assist" ? "Aide −kg" : "kg", dr.w, inc) + reps;
+  const lb = cardLb(), u = lb ? "lb" : "kg"; // livres : case et pas de 5 lb (unites.js)
+  return stepHTML(i, "w", mt === "lest" ? `Lest +${u}` : mt === "assist" ? `Aide −${u}` : u, lb ? uWVal(dr.w) : dr.w, lb ? UNI.STEP : inc) + reps;
 }
 // chrono de la carte (durée) : compteur m:ss, gardé dans S.chrono (survit aux nouveaux dessins), vibration à l'objectif.
 // Il suit l'exercice (exId), pas la place de la carte : monter / retirer un exercice ne le déplace pas sur un autre.
@@ -712,7 +718,7 @@ function exCard(w, e, i) {
   const note = e.note || lastNote(e.id, w._id), gs = lastSets[nW];
   const ch = !ed && mt === "time" && chronoIdx(w) === i ? S.chrono : null; // chrono en marche sur cette carte
   const dl = isDeload() ? `<div class="reco xs" style="margin:6px 0">🔋 Décharge : environ <b>${typeof planSets === "function" ? prDeloadSets(planSets(program()[w.name] || {}, e.id)) : Math.max(1, Math.round((program()[w.name]?.sets?.[e.id] || 3) / 2))} série(s)</b> à la charge habituelle, 3-4 reps en réserve.</div>` : "";
-  const setTxt = s => mt === "wr" ? `<span class="b">${s.w} kg</span><span class="b">× ${s.r} ` : `<span class="b setm">${esc(fmtSet(s, mt))}</span><span class="b">`;
+  const setTxt = s => mt === "wr" ? `<span class="b">${esc(cardKg(s.w))}</span><span class="b">× ${s.r} ` : `<span class="b setm">${esc(fmtSet(s, mt))}</span><span class="b">`;
   const fini = nW ? `<button class="sec small" style="flex:none;padding:8px 12px" data-act="exDone" data-i="${i}" title="Replier l'exercice">Fini</button>` : "";
   let btns;
   if (ed) btns = `<div class="row" style="margin-top:8px;gap:8px"><button class="grow" data-act="logSet" data-i="${i}" data-mt="${mt}">✓ <span class="vl">Enregistrer ${setLbl(dr, mt)}</span></button><button class="danger small" style="flex:none" data-act="delSet" data-i="${i}" data-j="${ed.j}">Supprimer</button><button class="ghost small" style="flex:none" data-act="editCancel">Annuler</button></div>`;
@@ -733,13 +739,13 @@ function exCard(w, e, i) {
     ${ghostSummary(e, last)}
     <div class="exin">${fields}
       ${ed ? `<div class="xs mut exnext">Correction de la série ${prev[ed.j].wu ? "d'échauffement" : prev.slice(0, ed.j + 1).filter(z => !z.wu).length}</div>`
-        : ch ? "" : `<div class="xs mut exnext">Série ${nW + 1}${typeof progSetHint === "function" ? esc(progSetHint(w, e.id, nW)) : ""}${gs ? ` · la dernière fois ${mt === "wr" ? `${gs.w} × ${gs.r}` : esc(fmtSet(gs, mt))}` : ""}</div>`}
+        : ch ? "" : `<div class="xs mut exnext">Série ${nW + 1}${typeof progSetHint === "function" ? esc(progSetHint(w, e.id, nW)) : ""}${gs ? ` · la dernière fois ${mt === "wr" ? `${cardLb() ? uWNum(gs.w) : gs.w} × ${gs.r}` : esc(fmtSet(gs, mt))}` : ""}</div>`}
       ${btns}</div></div>`;
 }
 // le bouton Valider suit ce qu'on tape au clavier
 document.addEventListener("input", ev => { const el = ev.target; if (el.dataset?.input !== "draft") return; const i = el.dataset.i;
   const v = k => $(`input[data-input=draft][data-i="${i}"][data-k="${k}"]`)?.value ?? ""; const btn = $(`[data-act=logSet][data-i="${i}"]`), b = btn && btn.querySelector(".vl");
-  if (!b) return; const mt = btn.dataset.mt || "wr", lbl = setLbl({ w: v("w"), r: v("r"), sec: v("sec"), km: v("km"), min: v("min") }, mt);
+  if (!b) return; const mt = btn.dataset.mt || "wr", lbl = setLbl({ w: cardIn(v("w")), r: v("r"), sec: v("sec"), km: v("km"), min: v("min") }, mt);
   b.textContent = mt === "time" && !(S.editSet && S.editSet.i === +i) ? lbl : (S.editSet && S.editSet.i === +i ? "Enregistrer " : "") + (lbl || "Valider la série"); });
 function hcSet(key, v, el) {
   if (!S.hc) return; S.hc[key] = v;

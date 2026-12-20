@@ -121,7 +121,8 @@ const SVR = (() => {
   function bigAsk(v, mt, p) {
     const reps = !!p && p.nR > 0, L = [];
     if (mt === "wr" || mt === "lest" || mt === "assist") L.push(["w", nz(v.w), reps ? p.maxW : 0]);
-    if (mt !== "time" && mt !== "dist") L.push(["r", nz(v.r), reps ? p.maxR : 0]);
+    const rv = typeof mRecView === "function" ? mRecView(v) || v : v; // rest-pause / myo-reps : la plus longue mini-série, comme maxR (relecture du 20/12)
+    if (mt !== "time" && mt !== "dist") L.push(["r", nz(rv.r), reps ? p.maxR : 0]);
     if (mt === "dist") L.push(["km", nz(v.km), p ? nz(p.maxKm) : 0]);
     if (mt === "time" || mt === "dist") L.push(["sec", nz(v.sec), p ? nz(p.maxSec) : 0]);
     for (const [f, x, h] of L) { const [k, gap, cap] = BIG[f];

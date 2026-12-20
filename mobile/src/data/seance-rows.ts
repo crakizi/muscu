@@ -13,7 +13,7 @@
 // (même variante) : W avec W, 1re série de travail avec la 1re, D avec D ; un échauffement en plus ne décale jamais rien ;
 // séries en plus = « — » ; séries pas faites retirées = pas enregistrées (pas « moins bien »), rappelées sur une ligne grise ;
 // série retirée au milieu = les suivantes remontent et se recomparent ; autre variante = « — » + charge proposée convertie.
-import { type MSet, type Mt, setCmp } from './measure.ts';
+import { type MSet, type Mt, recView, setCmp } from './measure.ts';
 
 export type Kind = 'w' | 'n' | 'd' | 'f' | 'rp' | 'my' | 'pa' | 'tp' | 'pt' | 'am' | 'ng'; // échauffement, normale, drop set, à l'échec + techniques avancées
 export type Cls = 'w' | 'work' | 'd';      // classes comparées entre elles (F = une série de travail poussée à l'échec)
@@ -179,10 +179,11 @@ export function canLog(v: Vals, mt: Mt): boolean {
 export type Big = { f: 'w' | 'r' | 'sec' | 'km'; v: number; h: number | null };
 type PriorLike = { nR: number; maxW: number; maxR: number; maxSec: number; maxKm: number } | null | undefined;
 const BIG: Record<Big['f'], [number, number, number]> = { w: [1.5, 10, 500], r: [2, 10, 100], sec: [3, 60, 3600], km: [3, 5, 100] }; // [fois l'habitude, écart minimum, plafond sans habitude]
-export function bigAsk(v: { w?: number | null; r?: number | null; sec?: number | null; km?: number | null }, mt: Mt, p: PriorLike): Big | null {
+export function bigAsk(v: { w?: number | null; r?: number | null; sec?: number | null; km?: number | null; rp?: number[] | null }, mt: Mt, p: PriorLike): Big | null {
   const reps = !!p && p.nR > 0, L: [Big['f'], number, number][] = [];
+  const rv = recView({ r: nz(v.r), rp: v.rp ?? undefined }); // rest-pause / myo-reps : la plus longue mini-série, comme maxR (relecture du 20/12)
   if (mt === 'wr' || mt === 'lest' || mt === 'assist') L.push(['w', nz(v.w), reps ? p!.maxW : 0]);
-  if (mt !== 'time' && mt !== 'dist') L.push(['r', nz(v.r), reps ? p!.maxR : 0]);
+  if (mt !== 'time' && mt !== 'dist') L.push(['r', nz(rv?.r), reps ? p!.maxR : 0]);
   if (mt === 'dist') L.push(['km', nz(v.km), p ? nz(p.maxKm) : 0]);
   if (mt === 'time' || mt === 'dist') L.push(['sec', nz(v.sec), p ? nz(p.maxSec) : 0]);
   for (const [f, x, h] of L) {

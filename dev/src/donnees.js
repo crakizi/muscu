@@ -125,7 +125,7 @@ function donDone(nAdd, nRep) { S.don = null; closeSheet(); toast(`Restauré : ${
 Object.assign(ACT, {
   donSave: () => {
     const f = DON.pack(Store.docs), ok = donFile(`muscu-sauvegarde-${todayKey()}.json`, "application/json", JSON.stringify(f, null, 1));
-    if (!ok) { navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(Store.docs)).catch(() => {}); toast("Mets à jour l'app iPhone pour un fichier · sauvegarde copiée en texte"); return; }
+    if (!ok) { navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(f.docs)).catch(() => {}); /* sans les clés secrètes (relecture du 20/12) */ toast("Mets à jour l'app iPhone pour un fichier · sauvegarde copiée en texte"); return; }
     if (!donInApp()) toast("Sauvegarde enregistrée");
   },
   donRestore: () => openSheet(() => `<div><h2 style="margin:0 0 4px">Restaurer une sauvegarde</h2><p class="xs mut" style="margin:0 0 12px">Choisis le fichier enregistré avec « Sauvegarder ». Rien de ce que tu as déjà n'est effacé sans te le demander.</p>

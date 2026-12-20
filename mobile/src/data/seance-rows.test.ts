@@ -203,3 +203,10 @@ test('« C\'est bon ? » : seulement pour un chiffre énorme par rapport à d\'h
   assert.equal(bigMsg({ f: 'w', v: 102.5, h: 60 }), '102,5 kg : beaucoup plus que d\'habitude (au plus 60 kg).');
   assert.equal(bigMsg({ f: 'r', v: 150, h: null }), '150 reps : c\'est énorme pour une première fois.');
 });
+// relecture du 20/12 : rest-pause / myo-reps comparés par leur plus longue mini-série (comme maxR), pas par le total
+test('« C\'est bon ? » en myo-reps : la plus longue mini-série, pas le total', () => {
+  const P = { nR: 3, maxW: 60, maxR: 15, maxSec: 0, maxKm: 0 };
+  assert.equal(bigAsk({ w: 60, r: 35, rp: [15, 5, 5, 5, 5] }, 'wr', P), null);
+  assert.deepEqual(bigAsk({ w: 60, r: 45, rp: [40, 5] }, 'wr', P), { f: 'r', v: 40, h: 15 });
+  assert.deepEqual(bigAsk({ w: 60, r: 35 }, 'wr', P), { f: 'r', v: 35, h: 15 });
+});

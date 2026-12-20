@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { copyButton, copyTotal, dayRows, dayTypeNote, entrySub, favDefaultName, favSub, kg, moreMenu, num, parseWeight, quickKcal, weightMsg, type CopyEntry, type DayTypes } from './journal.ts';
+import { copyButton, copyTotal, dayRows, dayTypeNote, entrySub, favDefaultName, favSub, kg, moreMenu, num, parseWeight, parseWeightU, quickKcal, weightMsg, weightShown, type CopyEntry, type DayTypes } from './journal.ts';
 
 const DT: DayTypes = { k: '2026-12-18', today: '2026-12-18', cur: '', cycle: true, pct: 10, auto: { v: 'muscu', emoji: '🏋️', label: 'Muscu', src: 'prévu' },
   opts: [{ v: 'muscu', emoji: '🏋️', label: 'Muscu' }, { v: 'sport', emoji: '⚽', label: 'Sport' }, { v: 'cardio', emoji: '🏃', label: 'Cardio' }, { v: 'repos', emoji: '😌', label: 'Repos' }] };
@@ -47,4 +47,15 @@ test('favoris : nom proposé et ligne', () => {
   assert.equal(favDefaultName([{ meal: 'Déjeuner' }, { meal: 'Déjeuner' }]), 'Déjeuner');
   assert.equal(favDefaultName([{ meal: 'Déjeuner' }, { meal: '' }]), 'Ma journée'); assert.equal(favDefaultName([{ meal: '' }]), 'Ma journée');
   assert.equal(favSub({ id: 'a', name: 'x', n: 1, kcal: 99.6, names: [] }), '1 aliment · 100 kcal');
+});
+
+// relecture du 20/12 : poids tapé en lb puis retour en kg → affiché au dixième, donnée inchangée si on ne touche à rien
+test('poids du corps en kg : affiché au dixième, pas retouché = gardé', () => {
+  const w = 180 * 0.45359237;
+  assert.equal(weightShown(w, 'kg'), '81,6');
+  assert.equal(weightShown(80.2, 'kg'), '80,2');
+  assert.equal(weightShown(w, 'lb'), '180');
+  assert.deepEqual(parseWeightU('81,6', 'kg', w), { ok: true, w, exact: true });
+  assert.deepEqual(parseWeightU('82', 'kg', w), { ok: true, w: 82, exact: false });
+  assert.deepEqual(parseWeightU('80,2', 'kg', null), { ok: true, w: 80.2, exact: false });
 });

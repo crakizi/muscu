@@ -58,13 +58,13 @@ export function weightMsg(W: WeightInfo) {
 }
 // en livres : 66 à 660 lb ; une valeur pas retouchée garde son kg d'origine ; une valeur tapée → kg en précision pleine (exact)
 export function parseWeightU(v: string, u: Unit | null | undefined, orig: number | null): { ok: boolean; w: number; exact: boolean } {
-  if (u !== 'lb') return { ...parseWeight(v), exact: false };
+  if (u !== 'lb') { const r = parseWeight(v); return r.ok && r.w && orig && Math.round(orig * 10) / 10 === r.w ? { ok: true, w: orig, exact: true } : { ...r, exact: false }; } // kg pas retouché : gardé (relecture du 20/12)
   if (!String(v || '').trim()) return { ok: true, w: 0, exact: false };
   const x = num(v), w = x * LB; if (!(w >= 30 && w <= 300)) return { ok: false, w: 0, exact: false };
   if (orig && Math.abs(Math.round(orig / LB * 10) / 10 - x) < 1e-9) return { ok: true, w: orig, exact: true };
   return { ok: true, w, exact: true };
 }
-export const weightShown = (w: number | null, u?: Unit | null) => (!w ? '' : u === 'lb' ? String(Math.round(w / LB * 10) / 10).replace('.', ',') : String(w).replace('.', ','));
+export const weightShown = (w: number | null, u?: Unit | null) => (!w ? '' : u === 'lb' ? String(Math.round(w / LB * 10) / 10).replace('.', ',') : String(Math.round(w * 10) / 10).replace('.', ',')); // kg : au dixième à l'affichage (un poids tapé en lb ne s'écrit pas 81,6466266)
 
 // ---- « Plus » du journal : ce qui sert ce jour-là, puis le profil et la version complète ----
 export type MoreKey = 'copy' | 'weight' | 'fav' | 'profile' | 'web';

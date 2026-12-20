@@ -255,7 +255,7 @@ function svLog(i, at) {
 }
 // maxima d'avant pour cet exercice (comme les records) + séries du jour de ce même exercice : « d'habitude »
 function svPrior(w, e) {
-  const h = exerciseHistory(e.id, w._id, undefined, true).filter(x => x.sets.length), today = w.ex.flatMap(x => (x.id === e.id ? x.sets || [] : []));
+  const h = exerciseHistory(e.id, w._id, undefined, true).filter(x => x.sets.length), today = w.ex.flatMap(x => (x.id === e.id ? (x.sets || []).filter(s => !s.wu) : [])); // sans l'échauffement du jour (relecture du 20/12)
   const p = h.length ? recordPrior(h.flatMap(x => x.sets)) : null; return today.length ? recordPrior(today, p) : p;
 }
 const svBigSheet = () => { const b = S.svBig, w = liveWorkout(), e = b && w && w.ex[b.i]; if (!e) return "";
