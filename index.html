@@ -1150,7 +1150,7 @@ html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A))
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1797728745";
+const BUILD_VERSION = "1797728865";
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -12988,7 +12988,7 @@ function ntCutSheet() {
   return `<h2 style="margin-top:4px">Tu ne recevras plus rien, même la fin du repos. Couper ?</h2>
     <div class="row" style="gap:8px;margin-top:14px"><button class="sec" style="flex:1" data-act="closeSheet">Annuler</button><button style="flex:1;background:var(--red);color:#fff" data-act="ntCutYes">Couper</button></div>`;
 }
-// ---------- l'écran « Rappel de séance » (Coach ; idée de Lyfta et Jefit : une heure par jour) ----------
+// ---------- l'écran « Rappel de séance » (Coach ; idée reprise de deux applis de muscu : une heure par jour) ----------
 function viewRappel() {
   const c = notifCfg(), r = c.rappel, prog = r.mode === "prog", pd = rappelProgDays();
   let nx = null; try { nx = typeof progNext === "function" ? progNext() : null; } catch (e) {}

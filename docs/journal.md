@@ -4,7 +4,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 
 ## 20/12/2026 — Publication : sons, notifications et voix ; Sortir ses données et « C'est bon ? » ; types de série ; livres (lb) ; bande des jours sur l'iPhone (« publie sans que je te dise » de Vuthy, si tous les tests sont verts)
 - **Accord** : le 20/12, Vuthy a écrit « publie sans que je te dise » pendant le dernier tour de tests. Le verrou de `main` demande quand même son clic.
-- **Publié** (`integ-2026-12-20`, version `1797728745`, `main` d'avant `15fb063`) :
+- **Publié** (`integ-2026-12-20`, version `1797728865`, `main` d'avant `15fb063`) :
   - **Sons, vibrations, notifications, voix du coach** (Q62, web + iPhone) : Profil › Réglages › Notifications (Discret / Normal / Coach, « Personnaliser », rappel de séance, relance après 1 semaine, « Couper toutes ») et Sons et vibrations (5 sons, volume, décompte 5-4-3-2-1, voix, son et vibration à la série cochée et au record, vibration des boutons, « Couper tous ») ; voix proposée une fois après « Terminer » ; permission demandée au premier usage, jamais au lancement (`domaines/muscu.md` § 36).
   - **Sortir ses données + « C'est bon ? »** (décisions Séance 3 et 7, web + iPhone) : Profil › Mes données (Sauvegarder sans clés, Restaurer avec résumé, Tableau pour Excel), question au ✓ si un chiffre est énorme, « Annuler » 5 s après le retrait d'un exercice et après « Les retirer » (§ 37).
   - **Types de série** (décision 8, web + iPhone) : feuille au toucher du numéro, 4 types + 7 techniques avancées, saisie « 6+3+2 » ; records sur la plus longue mini-série, partielles et négatives hors records (§ 38).
