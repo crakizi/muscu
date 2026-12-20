@@ -279,9 +279,9 @@ export function variantLine(sib: Sib | null | undefined, eq: string | null | und
 }
 
 // Bandeau Durée · Volume · Séries : séries de travail notées (échauffements hors volume), drop sets compris
-export function liveTotals(exs: { sets: LSet[]; mt?: Mt; hidden?: boolean }[]): { vol: number; n: number } {
+export function liveTotals(exs: { sets: LSet[]; mt?: Mt; hidden?: boolean }[]): { vol: number; n: number; raw: number } {
   let vol = 0, n = 0;
   exs.forEach(e => (e.sets || []).forEach(s => { if (s.wu) return; if (!(nz(s.r) > 0 || nz(s.sec) > 0 || nz(s.km) > 0)) return; n++;
     if ((e.mt ?? 'wr') === 'wr') vol += nz(s.w) * nz(s.r); }));
-  return { vol: Math.round(vol), n };
+  return { vol: Math.round(vol), n, raw: vol }; // raw : volume exact, pour l'afficher en lb sans double arrondi
 }

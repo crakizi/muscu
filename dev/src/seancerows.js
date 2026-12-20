@@ -190,7 +190,7 @@ const SVR = (() => {
     let vol = 0, n = 0;
     exs.forEach(e => (e.sets || []).forEach(s => { if (s.wu) return; if (!(nz(s.r) > 0 || nz(s.sec) > 0 || nz(s.km) > 0)) return; n++;
       if ((e.mt || "wr") === "wr") vol += nz(s.w) * nz(s.r); }));
-    return { vol: Math.round(vol), n };
+    return { vol: Math.round(vol), n, raw: vol }; // raw : volume exact, pour l'afficher en lb sans double arrondi
   }
   // seance-extra.ts : « série 2 : dégressive 10-12 » seulement si la série prévue diffère
   function nextGoal(hint, sets) {

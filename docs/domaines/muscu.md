@@ -679,3 +679,30 @@ _Décision Séance 8 du 18/12 (`decisions.md`, § 30 bis). Comparaison (privée)
 - **Pas vérifié** : simulateur iPhone (aucun allumé ; pas lancé, la mémoire du Mac étant juste) : la feuille iOS et le pavé « + » sont vérifiés par tsc, eslint et les tests, pas à l'œil.
 - **Limites** : l'éditeur de programme (`progs.js`, domaine Programmes) a encore sa propre liste de types (4) ; les techniques n'y sont pas proposées.
 - **Prochaines étapes** : essai au simulateur (feuille, « + », « Voir le record ») ; aligner la liste des types de l'éditeur de programme (Programmes).
+
+## 39. Livres (lb) (20/12/2026, branche `claude/livres`, pas publié)
+_Décision Séance 10 du 18/12 : kg ou lb selon le pays à l'inscription, Profil › Unités (charges et poids du corps à part, seul endroit où on les change), une seule proposition en voyage ; tout reste stocké en kg ; rien de plus sur l'écran de séance. Comparaison (privée) : `.private/analyses/concurrents/comparaisons/choisir-kg-ou-lb.md`. Idée venue des grandes applis de muscu (un réglage d'unité, lb par défaut aux États-Unis) ; à notre sauce : poids du corps réglé à part, historique jamais réécrit ni arrondi, disques en livres, proposition en voyage d'après le fuseau horaire._
+- **Fait (web et iPhone)** :
+  - Règles (une seule source par côté, mêmes cas testés) : web `dev/src/unites.js` (`UNI`, chargé tôt), iPhone `mobile/src/data/unites.ts`. 1 lb = 0,45359237 kg exactement.
+  - **Profil › Unités** (web, donc aussi dans l'app iPhone) : « Charges » (séance, disques, records, programmes) et « Poids du corps » (pesée, bilan, objectifs), deux choix kg | lb ; phrase « Tout reste enregistré en kg… ». Ligne « ⚖️ Unités » dans la carte Réglages du Profil, sous Sons et vibrations ; Réglages muscu renvoie vers elle (`dev/src/unitesvue.js`).
+  - **Inscription** : un compte neuf prend lb si le téléphone est réglé sur les États-Unis (et PR, LR, MM), sinon kg ; le choix est écrit au premier enregistrement du profil. **Compte existant : rien n'est écrit, tout reste en kg** (aucun changement pour Vuthy).
+  - **Séance en lb** (web et iPhone) : colonne LB / +LB, cases, pavé, ± 5 lb, charge proposée et gris arrondis aux vrais disques (multiples de 5 lb), disques par côté en 45, 35, 25, 10, 5, 2,5 lb avec barre 45 lb (EZ 25 lb), poids de la barre tapé en livres, volume, records, 1RM, charge conseillée, « C'est bon ? », voix du coach (« … livres »), fiche de l'exercice (historique, records).
+  - **Poids du corps en lb** : pesée du jour (web et iPhone), courbe et tendance, bilan de la semaine, accueil, bilan photo, poids de départ du profil.
+  - **Voyage** (fuseau horaire seulement) : au début d'une séance, une fois : « Passer en lb ? » (zone en livres) puis au retour « Revenir en kg ? » ; « Non merci » = plus reposé dans cette zone. Web : feuille ; iPhone : fenêtre iOS (pont `uTrip`, `uTripAnswer`).
+  - **Aucune perte ni dérive** : une valeur tapée en lb est gardée en kg en pleine précision (230 lb → 104,3262451 kg → relue 230) ; une valeur pas retouchée n'est jamais réécrite ; changer d'unité ne modifie aucune donnée. Synchro, ancienne app iPhone et tableau pour Excel lisent toujours des kg.
+- **Tests** : nouveau `dev/testlivres.py` (107/107 : 33 règles × iPhone et web contre des attendus écrits à la main, dont 2 000 aller-retours sans dérive ; puis l'écran web : compte existant inchangé, Profil › Unités, séance en lb, pavé, disques, ± 5 lb, valeur exacte, retour en kg sans changement, pesée en lb, Excel en kg, voyage Paris → New York → Paris, nouveaux comptes en-US / fr-FR / en-GB). iPhone : tsc, eslint, 475 tests node.
+- **Captures** (privées, à recopier dans `.private/propositions/2026-12-20-livres/`, web 390 × 844, clair et sombre) : `1-profil-unites`, `2-seance-en-lb`, `3-disques-en-lb`, `4-proposition-voyage`.
+- **Choix à valider** :
+  - V321 : stockage en kg pleine précision ; affichage lb au centième si la valeur a été tapée en lb, sinon au dixième ; un champ pas retouché n'est jamais réenregistré.
+  - V322 : pays en livres : États-Unis, Porto Rico, Liberia, Birmanie (Royaume-Uni en kg, pas de « stones »).
+  - V323 : les charges venues des kg (gris, charge conseillée, échauffement) sont arrondies à 5 lb, sauf si déjà « propres » au demi-livre ; au moins 2,5 lb.
+  - V324 : barre EZ 25 lb par défaut en lb ; Smith toujours à régler.
+  - V325 : en lb, ± 5 lb pour tout le matériel ; « Plus petit disque » des Réglages muscu remplacé par « 2,5 lb ».
+  - V326 : proposition du voyage dans les deux sens (un compte en lb en Europe reçoit « Passer en kg ? ») ; seules les charges changent, jamais le poids du corps.
+  - V327 : ligne « Unités » dans Réglages du Profil, sous Sons et vibrations ; Réglages muscu y renvoie.
+  - V328 : tableau pour Excel toujours en kg (colonne Unité), arrondi au centième.
+  - V329 : l'ancienne carte d'exercice web (`program.js`) et le champ « Cran de charge (kg) » ne sont pas convertis.
+  - V330 : compte neuf = pas de version de profil et profil encore neutre ; son unité est écrite au premier enregistrement du profil.
+- **Pas vérifié** : simulateur iPhone (non lancé) : séance en lb, disques et fenêtre du voyage sur iPhone vérifiés par tsc, eslint et les tests, pas à l'œil.
+- **Limites** : textes d'exemple en kg (écran Calories, Voix du coach, types de mesure « Lesté (+kg) ») ; anciens composants iPhone inutilisés (`exercise-card.tsx`, `plate-bar.tsx`) pas convertis ; le partage aux amis montre les textes déjà convertis de l'écran.
+- **Prochaines étapes** : essai au simulateur (séance en lb, ± 5 lb, disques, fenêtre du voyage) ; textes d'exemple selon l'unité si Vuthy le veut.

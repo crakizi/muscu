@@ -180,7 +180,7 @@ test('pas du pavé selon le matériel, sinon 2,5 kg', () => {
 });
 
 test('bandeau : volume et séries sans les échauffements (drop sets comptés)', () => {
-  assert.deepEqual(liveTotals([{ sets: [W(40, 10), S(80, 8), S(60, 10, { k: 'd' })] }, { sets: [S(0, 12)], mt: 'r' }]), { vol: 1240, n: 3 });
+  assert.deepEqual(liveTotals([{ sets: [W(40, 10), S(80, 8), S(60, 10, { k: 'd' })] }, { sets: [S(0, 12)], mt: 'r' }]), { vol: 1240, n: 3, raw: 1240 });
 });
 
 test('lignes parties après une validation : la ligne validée et les échauffements sautés (places dans pend)', () => {

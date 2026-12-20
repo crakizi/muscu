@@ -537,8 +537,8 @@ function Live({ t }: { t: Tokens }) {
           </Pressable>
         )}
         </View>
-        <View style={[s.stats, { borderColor: t.line }]} accessible accessibilityLabel={`Durée ${fmtDur(durMs)}, volume ${isLb() ? `${wVol(tot.vol)} livres` : `${tot.vol} kilos`}, ${tot.n} séries`}>
-          <Stat t={t} k="Durée" v={fmtDur(durMs)} /><Stat t={t} k="Volume" v={isLb() ? `${wVol(tot.vol).toLocaleString('fr-FR')} lb` : `${tot.vol.toLocaleString('fr-FR')} kg`} /><Stat t={t} k="Séries" v={String(tot.n)} />
+        <View style={[s.stats, { borderColor: t.line }]} accessible accessibilityLabel={`Durée ${fmtDur(durMs)}, volume ${isLb() ? `${wVol(tot.raw)} livres` : `${tot.vol} kilos`}, ${tot.n} séries`}>
+          <Stat t={t} k="Durée" v={fmtDur(durMs)} /><Stat t={t} k="Volume" v={isLb() ? `${wVol(tot.raw).toLocaleString('fr-FR')} lb` : `${tot.vol.toLocaleString('fr-FR')} kg`} /><Stat t={t} k="Séries" v={String(tot.n)} />
         </View>
         {live.paused ? (
           <View style={[s.pbanner, { backgroundColor: t.hero }]}>

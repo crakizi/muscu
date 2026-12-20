@@ -19,6 +19,7 @@ import { exfichesInject } from './exfiches-inject';
 import { INSTR_JS } from './instr-inject';
 import { recordPriorJs } from './record-inject';
 import { StartLieu } from './start-lieu';
+import { setUnits } from './unites';
 import { bestsJs, type Bests } from './records-live';
 import type { LSet, Pend, Sib } from './seance-rows';
 import { navMark, onTab, openSeance, reduceSeance, type Shell, SHELL0, type Via } from './shell';
@@ -843,7 +844,7 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
   if (__DEV__ && m.type !== 'vm' && m.type !== 'changed') console.log('[pont]', m.type, m.error || m.screen || '');
   if (m.type === 'ready') { ready = true; snap = { vm, ready }; emit(); pull(); bump(); }
   else if (m.type === 'changed') { if (listeners.size) pull(); bump(); }
-  else if (m.type === 'vm' && m.vm) { vm = m.vm; snap = { vm, ready }; emit(); }
+  else if (m.type === 'vm' && m.vm) { vm = m.vm; setUnits(vm.uW, vm.uB); snap = { vm, ready }; emit(); } // livres : l'unité suit le profil sur tous les écrans (fiche, records, fin)
   else if (m.type === 'vm' && m.error && __DEV__) console.log('[pont] vm', m.error); // résumé impossible à calculer : le dire (sinon l'écran reste figé)
   else if (m.type === 'tab') {
     const v = String((m as { v?: string }).v || ''), nav = Number((m as { nav?: number }).nav), via = (m as { via?: Via }).via || 'act';
