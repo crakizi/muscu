@@ -133,8 +133,8 @@ _Relevé du 19/12/2026 : **259 décisions** de Vuthy. Fichier public : aucune do
 
 - 19/12 — Salles connues dans Ma salle : choix de l'enseigne en haut de Profil › Ma salle (Q59 A), matériel annoncé par le site coché avec « Vérifie dans ta salle » (Q60 A), pour tous les pays grâce au type de salle (remplace Q61)
 - 19/12 — Voix du coach : éteinte au départ, proposée une fois à la fin de la 1re séance ; musique jamais en pause, baissée 2 s ; jamais plus forte que la musique
-- 19/12 — « Sons et vibrations » devient une case à part dans Profil › Réglages, sous Notifications, rangée par catégorie (Séance, Nutrition et cuisine, Général) avec « Couper tous les sons et vibrations » en bas ; décompte 5-4-3-2-1 au lieu des bips à 10 s et 5 s ; « Sons de la séance › » dans Réglages muscu (remplace la décision du 10/12) ; pas codé le 19/12, à ne pas oublier (Q62)
-- 19/12 — Notifications : « Couper toutes les notifications » en bas, petit et gris, avec confirmation ; profils inchangés
+- 19/12 — « Sons et vibrations » devient une case à part dans Profil › Réglages, sous Notifications, rangée par catégorie (Séance, Nutrition et cuisine, Général) avec « Couper tous les sons et vibrations » en bas ; décompte 5-4-3-2-1 au lieu des bips à 10 s et 5 s ; « Sons de la séance › » dans Réglages muscu (remplace la décision du 10/12) ; pas codé le 19/12, à ne pas oublier (Q62) — **codé et en ligne le 20/12** (version `1797728865`, `domaines/muscu.md` § 36 ; partie « Nutrition et cuisine » : titre seul, Q64)
+- 19/12 — Notifications : « Couper toutes les notifications » en bas, petit et gris, avec confirmation ; profils inchangés (codé et en ligne le 20/12)
 - 22/11 — La fiche exercice allégée et la série notée en 1 tap sont validées
 - 28/11 — Fiche exercice : un mannequin animé dont les muscles qui travaillent clignotent
 - 28/11 — Les photos début / fin du mouvement vont avec les consignes, pas en haut de la fiche
