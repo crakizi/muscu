@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 20/12/2026 : **40 questions**, **12 choses à faire par Vuthy**, **284 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 20/12/2026 : **42 questions**, **12 choses à faire par Vuthy**, **284 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -52,6 +52,8 @@ _Relevé du 20/12/2026 : **40 questions**, **12 choses à faire par Vuthy**, **2
 | Q49 | 18/12 | Cuisine | Gratuit avec les diètes en Pro : la page de chaque diète, le jour 1 complet, les recettes « testées » une par une et la 1re semaine de la diète personnalisée (une seule fois) ? (conseil : oui) | plan Cuisine du 18/12 |
 | Q58 | 19/12 | Nutrition | Rappel de la créatine (compléments, Pro) : garder la carte « Créatine prise aujourd'hui ? » sur l'onglet Séance après une séance finie (elle ne vient pas si la créatine est déjà cochée, pas de notification), ou l'enlever puisque la case existe déjà dans le journal ? Aujourd'hui : la carte, choix de Claude (V249, V250), en ligne depuis le 19/12 | `domaines/nutrition.md` § 20 |
 | Q64 | 20/12 | Nutrition | Sons et notifications « Nutrition et cuisine » : que veux-tu dedans (bip du scanner, vibration à l'ajout et à l'objectif, gestes du frigo ; notifications : bilan du lundi, repas pas noté, pesée, frigo à finir, compléments) ? Décision du 19/12 : à décider plus tard avec toi, ne rien coder avant. Aujourd'hui : titre « bientôt » seul dans les deux écrans (en ligne le 20/12) | `decisions.md` (sons et notifications, lignes 7 et 8), `domaines/muscu.md` § 36 |
+| Q65 | 19/12 | Nutrition | Fiche « Ajouter un aliment » (tu l'as trouvée trop compliquée) : laquelle des 3 maquettes du 19/12, A, B ou C (conseil : C) ? Et replier × et « Pour… » dans « Plus », repas en pastille ? (ajoutée par la revue du 20/12 : oubliée) | comparaison privée du 19/12 |
+| Q66 | 19/12 | Muscu | Fiche d'exercice en séance (tu l'as trouvée moche) : laquelle des 3 maquettes du 19/12, A, B ou C (conseil : B) ? Dans B, le mannequin en vignette te suffit-il ? Liée à Q25 (ajoutée par la revue du 20/12 : oubliée) | comparaison privée du 19/12 |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 
@@ -152,7 +154,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V247 | 19/12 | Compléments : liste vide au départ, avec des exemples à toucher (Créatine 5 g avec rappel, Whey 30 g, Vitamine D, Oméga-3, Magnésium, Multivitamine, « Autre ») ; dose seulement pour la créatine et la whey | `domaines/nutrition.md` § 20 |
 | V248 | 19/12 | Compléments : la whey cochée va dans le journal « sans repas » (pour ne pas fausser les repas restants), avec les valeurs de l'aliment « Whey protéine » de l'app | `domaines/nutrition.md` § 20 |
 | V249 | 19/12 | Compléments : la ligne s'affiche aujourd'hui et les jours passés, pas les jours à venir ; la carte « Créatine prise aujourd'hui ? » reste jusqu'à « Oui » ou « Plus tard » ; seule la créatine a un rappel | `domaines/nutrition.md` § 20 |
-| V250 | 19/12 | Compléments : « Pro (essai) » est une case tout en bas du Profil ; les compléments sont une carte du Profil nutrition ; la carte créatine est sur l'onglet Séance après une séance finie (pas dans l'écran de fin de séance) | `domaines/nutrition.md` § 20 |
+| V250 | 19/12 | Compléments : « Pro (essai) » est une case tout en bas du Profil ; les compléments sont une carte du Profil nutrition ; la carte créatine est sur l'onglet Séance après une séance finie (pas dans l'écran de fin de séance) — dernière phrase remise en question le 19/12 par Q58 | `domaines/nutrition.md` § 20 |
 | V271 | 19/12 | Huile : pas de ligne quand l'aliment cuit a déjà plus de 5 g de lipides pour 100 g (légumes, légumineuses, féculents) ou plus de 20 g (viandes, poissons, œufs) : le gras est déjà compté | `domaines/nutrition.md` § 18 |
 | V272 | 19/12 | Huile : pas de ligne sous les produits tout prêts (appertisé, conserve, préemballé, en sauce, dauphine, wedges, croquette, purée, plat cuisiné…) ; les surgelés nature gardent la ligne | `domaines/nutrition.md` § 18 |
 | V273 | 19/12 | Huile : pas de ligne sous les fruits cuits (compote, pomme rôtie…) ; la banane plantain reste un féculent | `domaines/nutrition.md` § 18 |
