@@ -42,6 +42,7 @@ _Relevé du 19/12/2026 : **259 décisions** de Vuthy. Fichier public : aucune do
 - 12/12 — Gemini sert aussi à chercher des pistes en image
 - 18/12 — Exception à la règle du 12/12 : le **ramassage de diètes et de recettes sur Internet** (sites, blogs, réseaux sociaux, vidéos, applis) peut être confié à Gemini (gros du travail), Claude vérifie ; la recherche sur le web reste sinon faite par Claude
 - 17/12 — Un agent « memoire » et une revue chaque dimanche, programmée, et après chaque « publie » (exception au refus des tâches planifiées par section)
+- 20/12 — Verrou sur `main` : « bah j'ai pas besoin du verrou » ; il reste installé tel quel (en mode automatique il ne lui demande rien), pas de réparation ; seul le « publie » de Vuthy autorise une publication (remplace la décision du 17/12)
 - 17/12 — Verrou sur `main` : Vuthy clique « Autoriser » avant chaque envoi (« Oui, installe », ancienne Q38) ; refusé : tout bloquer, ou pas de verrou
 
 ## Design (19)
