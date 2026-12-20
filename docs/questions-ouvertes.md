@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 20/12/2026 : **39 questions**, **12 choses à faire par Vuthy**, **282 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 20/12/2026 : **40 questions**, **12 choses à faire par Vuthy**, **284 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -51,6 +51,7 @@ _Relevé du 20/12/2026 : **39 questions**, **12 choses à faire par Vuthy**, **2
 | Q48 | 18/12 | Cuisine | Diètes santé : si aucune diététicienne n'a pu les relire, on les garde cachées ou on les sort avec la source officielle et « à faire avec ton médecin » ? | plan Cuisine du 18/12 |
 | Q49 | 18/12 | Cuisine | Gratuit avec les diètes en Pro : la page de chaque diète, le jour 1 complet, les recettes « testées » une par une et la 1re semaine de la diète personnalisée (une seule fois) ? (conseil : oui) | plan Cuisine du 18/12 |
 | Q58 | 19/12 | Nutrition | Rappel de la créatine (compléments, Pro) : garder la carte « Créatine prise aujourd'hui ? » sur l'onglet Séance après une séance finie (elle ne vient pas si la créatine est déjà cochée, pas de notification), ou l'enlever puisque la case existe déjà dans le journal ? Aujourd'hui : la carte, choix de Claude (V249, V250), en ligne depuis le 19/12 | `domaines/nutrition.md` § 20 |
+| Q64 | 20/12 | Nutrition | Sons et notifications « Nutrition et cuisine » : que veux-tu dedans (bip du scanner, vibration à l'ajout et à l'objectif, gestes du frigo ; notifications : bilan du lundi, repas pas noté, pesée, frigo à finir, compléments) ? Décision du 19/12 : à décider plus tard avec toi, ne rien coder avant. Aujourd'hui : titre « bientôt » seul dans les deux écrans (en ligne le 20/12) | `decisions.md` (sons et notifications, lignes 7 et 8), `domaines/muscu.md` § 36 |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 
@@ -339,7 +340,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V295 | 19/12 | l'iPhone garde les sons comme avant **même en mode silencieux** quand l'app est ouverte (réglage audio déjà en place depuis le 29/11). | `domaines/muscu.md` § 36 |
 | V301 | 19/12 | seuils du « C'est bon ? » : charge > 1,5 × l'habitude et au moins 10 kg de plus ; reps > 2 × et au moins 10 de plus ; durée > 3 × et au moins 1 min de plus ; distance > 3 × et au moins 5 km de plus ; sans habitude : plus de 500 kg, 100 reps, 1 h ou 100 km. Une charge ajoutée (lesté) sans habitude suit les plafonds. Pas de question en corrigeant une série déjà notée, ni dans « Noter une séance passée » / « Modifier la séance ». | `domaines/muscu.md` § 37 |
 | V302 | 19/12 | carte « Mes données » : 3 boutons visibles ; l'ancien « Copier une sauvegarde » devient le lien « Copier en texte ». | `domaines/muscu.md` § 37 |
-| V303 | 19/12 | les clés secrètes (clé IA, clé des photos, jetons Spotify) ne vont jamais dans le fichier ; à la restauration, celles de l'app restent. « Copier en texte » les contient toujours, comme avant. | `domaines/muscu.md` § 37 |
+| V303 | 19/12 | les clés secrètes (clé IA, clé des photos, jetons Spotify) ne vont jamais dans le fichier ; à la restauration, celles de l'app restent. « Copier en texte » les contient toujours, comme avant. **Dernière phrase remplacée le 20/12 par V331** (le texte copié n'a plus les clés). | `domaines/muscu.md` § 37 |
 | V304 | 19/12 | restaurer ajoute ce qui manque ; un élément différent garde la version de l'app, sauf « Remplacer aussi » + confirmation. Pas de mélange à l'intérieur d'un même jour (le jour est gardé ou remplacé en entier). | `domaines/muscu.md` § 37 |
 | V305 | 19/12 | deux tableaux au choix (séances, repas) plutôt qu'un seul ; la séance en cours n'y est pas ; la note de séance sur la 1re ligne de chaque séance ; Unité « kg », « kg (lest) », « kg (aide) ». | `domaines/muscu.md` § 37 |
 | V306 | 19/12 | une séance en cours dans le fichier n'est pas remise si une séance est déjà en cours. | `domaines/muscu.md` § 37 |
@@ -359,7 +360,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V326 | 20/12 | proposition du voyage dans les deux sens (un compte en lb en Europe reçoit « Passer en kg ? ») ; seules les charges changent, jamais le poids du corps. | `domaines/muscu.md` § 39 |
 | V327 | 20/12 | ligne « Unités » dans Réglages du Profil, sous Sons et vibrations ; Réglages muscu y renvoie. | `domaines/muscu.md` § 39 |
 | V328 | 20/12 | tableau pour Excel toujours en kg (colonne Unité), arrondi au centième. | `domaines/muscu.md` § 39 |
-| V329 | 20/12 | l'ancienne carte d'exercice web (`program.js`) et le champ « Cran de charge (kg) » ne sont pas convertis. | `domaines/muscu.md` § 39 |
+| V329 | 20/12 | l'ancienne carte d'exercice web (`program.js`) et le champ « Cran de charge (kg) » ne sont pas convertis. **En partie remplacé le 20/12 par V334** (la carte passe en lb ; le cran reste en kg). | `domaines/muscu.md` § 39 |
 | V330 | 20/12 | compte neuf = pas de version de profil et profil encore neutre ; son unité est écrite au premier enregistrement du profil. | `domaines/muscu.md` § 39 |
 | V331 | 20/12 | « Copier en texte » et le texte de secours de « Sauvegarder » sans les clés secrètes, comme le fichier (remplace V303, où le texte les contenait encore). | `domaines/muscu.md` § 40 |
 | V332 | 20/12 | « C'est bon ? » ignore l'échauffement du jour ; les séances d'avant suivent toujours le réglage « Échauffement dans les stats ». | `domaines/muscu.md` § 40 |
