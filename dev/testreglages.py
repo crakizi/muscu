@@ -42,7 +42,7 @@ async def main():
       check("échauffement dans les stats : compté dans le volume et les records", await J("statSets({ sets: [{ w: 40, r: 8, wu: true }, { w: 80, r: 8, wu: false }] }).length") == 2)
       await click("[data-act=rmTog][data-k=keepAwake]")
       check("écran allumé : désactivable", await J("profile().keepAwake") is False)
-      # 06/12 : son et vibration du record (séance style Hevy de l'app iPhone), allumés par défaut ; depuis le 19/12 dans Profil › Sons et vibrations
+      # 06/12 : son et vibration du record (séance de l'app iPhone), allumés par défaut ; depuis le 19/12 dans Profil › Sons et vibrations
       await click("[data-act=sndGo][data-v=rmuscu]")
       check("« Sons de la séance › » ouvre Sons et vibrations", await J("S.tab") == "sons")
       check("record : son et vibration allumés par défaut", await J("[profile().recSnd !== false, profile().recVib !== false, document.querySelector('[data-act=sndTog][data-k=recSnd]').getAttribute('aria-checked'), document.querySelector('[data-act=sndTog][data-k=recVib]').getAttribute('aria-checked')]") == [True, True, "true", "true"])

@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 19/12/2026 : **39 questions**, **12 choses à faire par Vuthy**, **238 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 20/12/2026 : **39 questions**, **12 choses à faire par Vuthy**, **282 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -160,7 +160,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V279 | 19/12 | Journal iPhone : la bande des jours remplace les flèches ‹ › « jour d'avant / jour d'après » de la pastille du type de jour (comme le web, où la pastille n'a pas de flèches) ; le bouton « Aujourd'hui » reste à côté de la pastille | `domaines/nutrition.md` § 17 |
 | V280 | 19/12 | Journal iPhone : seulement la bande ; la ligne au-dessus de la bande du web (🔥 jours notés d'affilée, 📊 « Ma semaine », calendrier en touchant le titre) n'est pas reprise sur l'iPhone, pour rester simple | `domaines/nutrition.md` § 17 |
 
-### Muscu (158)
+### Muscu (202)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -322,6 +322,50 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V276 | 19/12 | Pavé de la séance web : quand aucun disque ne rentre (21 kg sur une barre de 20 kg), « Par côté : (+0,5 à compléter) », comme l'iPhone ; « Barre seule » seulement si la charge est égale à la barre | `domaines/muscu.md` § 35 |
 | V277 | 19/12 | Séance web : la pastille « Objectif … » et son « ? » sont en haut de l'onglet « Exercice » de la fiche, au-dessus du mannequin (sur l'iPhone, sous « La dernière fois ») | `domaines/muscu.md` § 35 |
 | V278 | 19/12 | La pastille « Objectif … » n'apparaît dans la fiche de l'exercice que pendant une séance, comme sur l'iPhone | `domaines/muscu.md` § 35 |
+| V281 | 19/12 | la voix compte le décompte **à la place** des bips (pas les deux en même temps). | `domaines/muscu.md` § 36 |
+| V282 | 19/12 | vibration seule → pas de bip ni de voix, seulement une petite vibration par seconde. | `domaines/muscu.md` § 36 |
+| V283 | 19/12 | les 5 sons : Classique (le son actuel), Gong doux, Cloche, Bip, Carillon ; créés pour l'app. | `domaines/muscu.md` § 36 |
+| V284 | 19/12 | volumes 35 / 60 / 90 % du son de l'app ; Moyen au départ. | `domaines/muscu.md` § 36 |
+| V285 | 19/12 | allumer le décompte, la voix, changer de son ou de volume le fait entendre tout de suite. | `domaines/muscu.md` § 36 |
+| V286 | 19/12 | « Couper tous les sons et vibrations » et « Couper toutes les notifications » se remettent d'un toucher (« Remettre ») sans confirmation ; seule la coupure des notifications demande confirmation (décision). | `domaines/muscu.md` § 36 |
+| V287 | 19/12 | profils : Discret = fin du repos ; Normal = + relance ; Coach = + rappels de séance. Ils ne citent que ce qui marche (records, bilans, pesée, repas, amis viendront avec leur fonction). | `domaines/muscu.md` § 36 |
+| V288 | 19/12 | Rappel de séance : 18 h par défaut, heures de 5 h à 23 h 30 par demi-heure ; en « jours du programme », les heures restent réglables jour par jour. | `domaines/muscu.md` § 36 |
+| V289 | 19/12 | relance à 18 h, 7 jours après la dernière séance ; texte « Ça fait une semaine. On reprend en douceur ? ». | `domaines/muscu.md` § 36 |
+| V290 | 19/12 | la voix est proposée **à la fin de la prochaine séance terminée** si elle n'a jamais été proposée (les gens qui ont déjà des séances la verront aussi une fois), web et iPhone ; « Oui, essayer » la fait entendre. | `domaines/muscu.md` § 36 |
+| V291 | 19/12 | notification de fin du repos : elle dépend maintenant de « Fin du repos » (Notifications) ; avec « Vibration seule », elle arrive **sans son** (avant : pas de notification du tout). | `domaines/muscu.md` § 36 |
+| V292 | 19/12 | « Vibration des boutons » éteinte coupe aussi les petites vibrations des écrans natifs (Nutrition, fiche, Remplacer…), pas celles de la fin du repos, de la série cochée ni du record (réglées à part). | `domaines/muscu.md` § 36 |
+| V293 | 19/12 | web : la voix et les bips passent par-dessus la musique sans la baisser (le navigateur ne le permet pas) ; vibrations seulement sur Android. | `domaines/muscu.md` § 36 |
+| V294 | 19/12 | la case « Réglages » du Profil web est placée avant la carte Séance (pas de liste « Réglages » complète comme sur la planche : Compte, Langue… n'existent pas encore). | `domaines/muscu.md` § 36 |
+| V295 | 19/12 | l'iPhone garde les sons comme avant **même en mode silencieux** quand l'app est ouverte (réglage audio déjà en place depuis le 29/11). | `domaines/muscu.md` § 36 |
+| V301 | 19/12 | seuils du « C'est bon ? » : charge > 1,5 × l'habitude et au moins 10 kg de plus ; reps > 2 × et au moins 10 de plus ; durée > 3 × et au moins 1 min de plus ; distance > 3 × et au moins 5 km de plus ; sans habitude : plus de 500 kg, 100 reps, 1 h ou 100 km. Une charge ajoutée (lesté) sans habitude suit les plafonds. Pas de question en corrigeant une série déjà notée, ni dans « Noter une séance passée » / « Modifier la séance ». | `domaines/muscu.md` § 37 |
+| V302 | 19/12 | carte « Mes données » : 3 boutons visibles ; l'ancien « Copier une sauvegarde » devient le lien « Copier en texte ». | `domaines/muscu.md` § 37 |
+| V303 | 19/12 | les clés secrètes (clé IA, clé des photos, jetons Spotify) ne vont jamais dans le fichier ; à la restauration, celles de l'app restent. « Copier en texte » les contient toujours, comme avant. | `domaines/muscu.md` § 37 |
+| V304 | 19/12 | restaurer ajoute ce qui manque ; un élément différent garde la version de l'app, sauf « Remplacer aussi » + confirmation. Pas de mélange à l'intérieur d'un même jour (le jour est gardé ou remplacé en entier). | `domaines/muscu.md` § 37 |
+| V305 | 19/12 | deux tableaux au choix (séances, repas) plutôt qu'un seul ; la séance en cours n'y est pas ; la note de séance sur la 1re ligne de chaque séance ; Unité « kg », « kg (lest) », « kg (aide) ». | `domaines/muscu.md` § 37 |
+| V306 | 19/12 | une séance en cours dans le fichier n'est pas remise si une séance est déjà en cours. | `domaines/muscu.md` § 37 |
+| V307 | 19/12 | la confirmation « Retirer … ? » reste avant le retrait d'un exercice ; « Annuler » s'ajoute après. | `domaines/muscu.md` § 37 |
+| V308 | 19/12 | iPhone, « Terminer » › « Les retirer » : « Annuler » aussi, visible si on revient à la séance dans les 5 s. | `domaines/muscu.md` § 37 |
+| V311 | 20/12 | rest-pause / myo-reps : records et 1RM comptent la **plus longue mini-série** (6+3+2 = un 6), pas le total ; le volume compte le total. | `domaines/muscu.md` § 38 |
+| V312 | 20/12 | partielles et négatives : jamais de record, de 1RM ni de base pour la charge conseillée (comptées dans le volume et le nombre de séries). | `domaines/muscu.md` § 38 |
+| V313 | 20/12 | lettres RP, M, P, T, ½, A, N dans la colonne SÉRIE, en gris neutre (jamais de rouge) ; W orange, D bleu, F rouge restent comme avant. | `domaines/muscu.md` § 38 |
+| V314 | 20/12 | toucher le numéro ouvre toujours la feuille (avant : 1re case ou bulle du record) ; « Voir le record » est dans la feuille. | `domaines/muscu.md` § 38 |
+| V315 | 20/12 | choisir rest-pause / myo-reps sur une ligne à faire ouvre directement ses reps. | `domaines/muscu.md` § 38 |
+| V316 | 20/12 | au plus 8 mini-séries de 3 chiffres ; une série normale tapée « 6+3+2 » garde seulement le total. | `domaines/muscu.md` § 38 |
+| V321 | 20/12 | stockage en kg pleine précision ; affichage lb au centième si la valeur a été tapée en lb, sinon au dixième ; un champ pas retouché n'est jamais réenregistré. | `domaines/muscu.md` § 39 |
+| V322 | 20/12 | pays en livres : États-Unis, Porto Rico, Liberia, Birmanie (Royaume-Uni en kg, pas de « stones »). | `domaines/muscu.md` § 39 |
+| V323 | 20/12 | les charges venues des kg (gris, charge conseillée, échauffement) sont arrondies à 5 lb, sauf si déjà « propres » au demi-livre ; au moins 2,5 lb. | `domaines/muscu.md` § 39 |
+| V324 | 20/12 | barre EZ 25 lb par défaut en lb ; Smith toujours à régler. | `domaines/muscu.md` § 39 |
+| V325 | 20/12 | en lb, ± 5 lb pour tout le matériel ; « Plus petit disque » des Réglages muscu remplacé par « 2,5 lb ». | `domaines/muscu.md` § 39 |
+| V326 | 20/12 | proposition du voyage dans les deux sens (un compte en lb en Europe reçoit « Passer en kg ? ») ; seules les charges changent, jamais le poids du corps. | `domaines/muscu.md` § 39 |
+| V327 | 20/12 | ligne « Unités » dans Réglages du Profil, sous Sons et vibrations ; Réglages muscu y renvoie. | `domaines/muscu.md` § 39 |
+| V328 | 20/12 | tableau pour Excel toujours en kg (colonne Unité), arrondi au centième. | `domaines/muscu.md` § 39 |
+| V329 | 20/12 | l'ancienne carte d'exercice web (`program.js`) et le champ « Cran de charge (kg) » ne sont pas convertis. | `domaines/muscu.md` § 39 |
+| V330 | 20/12 | compte neuf = pas de version de profil et profil encore neutre ; son unité est écrite au premier enregistrement du profil. | `domaines/muscu.md` § 39 |
+| V331 | 20/12 | « Copier en texte » et le texte de secours de « Sauvegarder » sans les clés secrètes, comme le fichier (remplace V303, où le texte les contenait encore). | `domaines/muscu.md` § 40 |
+| V332 | 20/12 | « C'est bon ? » ignore l'échauffement du jour ; les séances d'avant suivent toujours le réglage « Échauffement dans les stats ». | `domaines/muscu.md` § 40 |
+| V333 | 20/12 | rest-pause / myo-reps comparés à « d'habitude » par la plus longue mini-série (même règle que les records). | `domaines/muscu.md` § 40 |
+| V334 | 20/12 | la carte de la Salle 3D passe en lb (remplace V329 pour cette carte ; le champ « Cran de charge (kg) » reste en kg) ; sur cette carte, les disques dessinés restent en kg (l'onglet Séance montre les disques en livres). | `domaines/muscu.md` § 40 |
+| V335 | 20/12 | poids du corps en kg arrondi au dixième à l'affichage seulement ; sur iPhone, enregistrer sans retoucher garde maintenant la valeur exacte (avant : arrondie au dixième). | `domaines/muscu.md` § 40 |
 
 ### Programmes (5)
 

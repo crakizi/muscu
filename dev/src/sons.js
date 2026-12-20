@@ -173,7 +173,7 @@ function ntCutSheet() {
   return `<h2 style="margin-top:4px">Tu ne recevras plus rien, même la fin du repos. Couper ?</h2>
     <div class="row" style="gap:8px;margin-top:14px"><button class="sec" style="flex:1" data-act="closeSheet">Annuler</button><button style="flex:1;background:var(--red);color:#fff" data-act="ntCutYes">Couper</button></div>`;
 }
-// ---------- l'écran « Rappel de séance » (Coach ; idée de Lyfta et Jefit : une heure par jour) ----------
+// ---------- l'écran « Rappel de séance » (Coach ; idée reprise de deux applis de muscu : une heure par jour) ----------
 function viewRappel() {
   const c = notifCfg(), r = c.rappel, prog = r.mode === "prog", pd = rappelProgDays();
   let nx = null; try { nx = typeof progNext === "function" ? progNext() : null; } catch (e) {}

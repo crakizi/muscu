@@ -2,6 +2,20 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 20/12/2026 — Publication : sons, notifications et voix ; Sortir ses données et « C'est bon ? » ; types de série ; livres (lb) ; bande des jours sur l'iPhone (« publie sans que je te dise » de Vuthy, si tous les tests sont verts)
+- **Accord** : le 20/12, Vuthy a écrit « publie sans que je te dise » pendant le dernier tour de tests. Le verrou de `main` demande quand même son clic.
+- **Publié** (`integ-2026-12-20`, version `1797728745`, `main` d'avant `15fb063`) :
+  - **Sons, vibrations, notifications, voix du coach** (Q62, web + iPhone) : Profil › Réglages › Notifications (Discret / Normal / Coach, « Personnaliser », rappel de séance, relance après 1 semaine, « Couper toutes ») et Sons et vibrations (5 sons, volume, décompte 5-4-3-2-1, voix, son et vibration à la série cochée et au record, vibration des boutons, « Couper tous ») ; voix proposée une fois après « Terminer » ; permission demandée au premier usage, jamais au lancement (`domaines/muscu.md` § 36).
+  - **Sortir ses données + « C'est bon ? »** (décisions Séance 3 et 7, web + iPhone) : Profil › Mes données (Sauvegarder sans clés, Restaurer avec résumé, Tableau pour Excel), question au ✓ si un chiffre est énorme, « Annuler » 5 s après le retrait d'un exercice et après « Les retirer » (§ 37).
+  - **Types de série** (décision 8, web + iPhone) : feuille au toucher du numéro, 4 types + 7 techniques avancées, saisie « 6+3+2 » ; records sur la plus longue mini-série, partielles et négatives hors records (§ 38).
+  - **Livres (lb)** (décision 10, web + iPhone) : Profil › Unités, charges et poids du corps séparés, disques et barre en lb, proposition en voyage ; tout reste stocké en kg, les comptes existants restent en kg (§ 39).
+  - **Bande des jours du journal Nutrition sur l'iPhone** (retour de Vuthy du 19/12, `domaines/nutrition.md`).
+  - **Corrections de la relecture du 20/12** : 7 défauts (historique iPhone des techniques avancées, clés retirées du texte copié, deux faux « C'est bon ? », départ d'un remplaçant, carte de la Salle 3D, poids du corps au dixième) (§ 40).
+- **Tests** : tour complet sur la branche publiée, tout vert (détail dans le rapport à Vuthy) ; nouveaux tests `testsons`, `testdonnees`, `testfautes`, `testtypesserie`, `testlivres`, `testrelecture1220`.
+- **Relecture** : un 2e relecteur indépendant (lecture seule) sur tout le diff : 7 défauts, aucun grave, aucune perte de données, tous corrigés avec un test.
+- **À savoir** : l'app iPhone doit être reconstruite pour avoir les sons, les notifications, la voix et les écrans natifs à jour ; une app iPhone d'avant ce lot lit une série « 6+3+2 » comme 11 reps. Pas vérifié au simulateur (mémoire du Mac trop juste).
+- **Choix à valider** : V279-V280 (bande des jours), V281-V295, V301-V308, V311-V316, V321-V335 dans `questions-ouvertes.md`.
+
 ## 19/12/2026 (nuit) — Publication : huile de cuisson, lisser un écart, compléments (Pro), salles connues, tests remis au vert (« publie » donné à l'avance par Vuthy, si tous les tests sont verts)
 - **Accord** : vers 2 h 25, Vuthy a écrit « Je donne mon « publie » à l'avance pour tout ce travail : publie à la fin, seulement si tous les tests sont verts ». Le verrou de `main` demande quand même son clic.
 - **Publié** (`integ-2026-12-19`, version `1797654591`, `main` d'avant `dbb8230`) :
