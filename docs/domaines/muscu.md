@@ -706,3 +706,22 @@ _Décision Séance 10 du 18/12 : kg ou lb selon le pays à l'inscription, Profil
 - **Pas vérifié** : simulateur iPhone (non lancé) : séance en lb, disques et fenêtre du voyage sur iPhone vérifiés par tsc, eslint et les tests, pas à l'œil.
 - **Limites** : textes d'exemple en kg (écran Calories, Voix du coach, types de mesure « Lesté (+kg) ») ; anciens composants iPhone inutilisés (`exercise-card.tsx`, `plate-bar.tsx`) pas convertis ; le partage aux amis montre les textes déjà convertis de l'écran.
 - **Prochaines étapes** : essai au simulateur (séance en lb, ± 5 lb, disques, fenêtre du voyage) ; textes d'exemple selon l'unité si Vuthy le veut.
+
+## 40. Corrections de la relecture du 20/12 (20/12/2026, branche `claude/corrections-1220` partie de `claude/livres`, pas publié)
+_Relecture indépendante des 5 chantiers pas publiés (§ 36 à 39 et bande des jours) : 7 défauts, tous vérifiés dans le code puis corrigés avec un test qui échouait avant._
+- **Fait** :
+  1. iPhone, fiche › Historique : le pont (`exHist`, `mobile/src/data/bridge.ts`) garde le type de série et les mini-séries → « 6+3+2 » à 100 kg compte 6 reps (1RM 120), négatives et partielles hors des records (comme `dayOther`).
+  2. « Copier en texte » (Profil › Données) et le repli de « Sauvegarder » (vieille app iPhone) ne copient plus les clés secrètes (clé IA, clé des photos, jetons Spotify), comme le fichier ; elles restent dans l'app.
+  3. « C'est bon ? » : l'échauffement du jour ne compte plus comme « d'habitude » (20 kg × 10 d'échauffement puis 60 kg × 8 ne demande plus rien), web (`svPrior`) et iPhone.
+  4. « C'est bon ? » en rest-pause / myo-reps : la plus longue mini-série, pas le total (« 15+5+5+5+5 » ne demande plus à chaque fois), web et iPhone.
+  5. Poids de départ d'un remplaçant (`workTop`, lu aussi par l'iPhone) : sans négatives ni partielles.
+  6. Carte d'exercice de la Salle 3D (`exCard`, `ACT.logSet`) : le son / la vibration de la série coche (l'appel était caché derrière un commentaire) ; en lb, la carte montre et prend des livres (séries, case, ± 5 lb, bouton, « la dernière fois ») ; case pas retouchée = kg d'origine gardé.
+  7. Poids du corps en kg : affiché au dixième (un poids tapé en lb puis retour en kg ne s'écrit plus 81,6466266) ; la donnée ne change pas, case pas retouchée = valeur d'origine gardée (web `unites.js`, iPhone `journal.ts`).
+- **Tests** : nouveau `dev/testrelecture1220.py` (30 vérifications) ; iPhone : `seance-rows.test.ts` (myo-reps), `journal.test.ts` (poids au dixième).
+- **Choix à valider** :
+  - V331 : « Copier en texte » et le texte de secours de « Sauvegarder » sans les clés secrètes, comme le fichier (remplace V303, où le texte les contenait encore).
+  - V332 : « C'est bon ? » ignore l'échauffement du jour ; les séances d'avant suivent toujours le réglage « Échauffement dans les stats ».
+  - V333 : rest-pause / myo-reps comparés à « d'habitude » par la plus longue mini-série (même règle que les records).
+  - V334 : la carte de la Salle 3D passe en lb (remplace V329 pour cette carte ; le champ « Cran de charge (kg) » reste en kg) ; sur cette carte, les disques dessinés restent en kg (l'onglet Séance montre les disques en livres).
+  - V335 : poids du corps en kg arrondi au dixième à l'affichage seulement ; sur iPhone, enregistrer sans retoucher garde maintenant la valeur exacte (avant : arrondie au dixième).
+- **Remarque, pas changé** : en lb, la colonne « Précédent » montre la valeur exacte (105 kg → 231,5 lb) alors que la charge proposée est arrondie aux vrais disques (230 lb).
