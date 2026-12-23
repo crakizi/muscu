@@ -276,7 +276,8 @@ _Relevé du 19/12/2026 : **264 décisions** de Vuthy. Fichier public : aucune do
 - 23/12 — Import, valeurs bizarres : « L'ajouter quand même », la personne peut changer quand elle veut ; « La laisser de côté » à un toucher
 - 23/12 — Import, écran 1 : un seul gros bouton « Choisir mon fichier » ; pas une ligne par appli puisque le format est le même ; la liste des applis passe derrière « Je n'ai pas encore mon fichier » ; plus de badge « Gratuit »
 - 23/12 — Import : l'app devine toute seule les colonnes, l'unité et la date ; la personne peut corriger ensuite (remplace « la personne choisit les colonnes » du 18/12)
-- 23/12 — Il faut pouvoir modifier n'importe quelle séance de l'historique, quand on veut, importée ou non (fonction à part, pas encore faite)
+- 23/12 — Il faut pouvoir modifier n'importe quelle séance de l'historique, quand on veut, importée ou non (fait sur la branche `claude/modifier-seance-finie`, pas publié)
+- 23/12 — Modifier une séance terminée : façon « bouton Modifier » (lire d'abord, puis « Annuler » / « Enregistrer »), et tout ce qui dépend de la séance doit suivre
 
 ## Programmes (8)
 

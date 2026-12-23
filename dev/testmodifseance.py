@@ -50,6 +50,18 @@ SEED = r"""() => {
   };
 }"""
 
+# le vrai pont de l'app iPhone (INJECT de mobile/src/data/bridge.ts), fabriqué par Node avec ses vrais morceaux : joué dans la page web
+def pont():
+  M = os.path.join(D, "..", "mobile", "src", "data"); src = open(os.path.join(M, "bridge.ts"), encoding="utf-8").read()
+  i = src.index("export const INJECT = `") + len("export const INJECT = "); j = src.index("})(); true;`;", i) + len("})(); true;`")
+  js = f"""import {{ readFileSync as R }} from 'node:fs';
+import {{ editInject }} from '{M}/edit-inject.ts'; import {{ endInject }} from '{M}/end-inject.ts'; import {{ exlibInject }} from '{M}/exlib-inject.ts'; import {{ exfichesInject }} from '{M}/exfiches-inject.ts';
+import {{ INSTR_JS }} from '{M}/instr-inject.ts'; import {{ recordPriorJs }} from '{M}/record-inject.ts'; import {{ bestsJs }} from '{M}/records-live.ts';
+const EXLIB = JSON.parse(R('{M}/exlib.json', 'utf8')), EXFICHES = JSON.parse(R('{M}/exfiches.json', 'utf8'));
+process.stdout.write({src[i:j]});"""
+  r = subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True); assert r.returncode == 0, r.stderr[-800:]
+  return r.stdout
+
 async def main():
   srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
   from playwright.async_api import async_playwright
@@ -77,6 +89,7 @@ async def main():
       async def save(): await click("[data-act=mfSave]", 250)
       async def shot(n, sel=""): # textes trop pâles déjà là avant ce lot : « ＋ Noter une séance passée » (Progrès, sombre), mis à part
         await pg.mouse.move(1, 1)
+        if n[:2] not in ("05", "25"): await pg.evaluate("document.querySelectorAll('.toast').forEach(e => e.remove())") # message d'une étape d'avant (le test va plus vite qu'une personne)
         if sel: await pg.evaluate("s => { const e = document.querySelector(s); if (e) e.scrollIntoView({ block: 'center' }); }", sel)
         if SHOTS: os.makedirs(SHOTS, exist_ok=True)
         for dark in (False, True):
@@ -262,6 +275,20 @@ async def main():
       await edit("c"); await cell(0, 0, "r", "8"); await click(".svpad [data-act=svPadClose]"); await A("Store.del(ID.c)"); await save(); check("séance supprimée ailleurs : on demande", "supprimée ailleurs" in await sheet()); await click("[data-act=mfOther]"); check("« La laisser supprimée »", await doc("c") is None)
       check("notifications et compléments : lisent la dernière séance", await J("notifData().last === Store.get(ID.d).end"))
       check("aucun texte de l'écran ne parle d'« IA »", not re.search(r"\bIA\b", re.sub(r"//.*", "", open(os.path.join(D, "src", "modifseance.js"), encoding="utf-8").read())))
+
+      print("\n===== 12 bis. app iPhone : la même page, avec le vrai pont =====")
+      await fresh(); await A("Store.set('profile', Object.assign({}, Store.get('profile', {}), { lastScope: 'routine' })); ACT.startW({ dataset: { v: 'Pecs/Dos' } }); if (S.sheet) closeSheet(); if (!liveWorkout().ex.some(e => e.id === 'bench_press')) addExToLive('bench_press'); window.MUSCU_EXPO = true; window.__msgs = []; window.ReactNativeWebView = { postMessage: m => window.__msgs.push(JSON.parse(m)) }")
+      await pg.evaluate(pont()); await pg.wait_for_timeout(300); LV = "(() => { const e = window.__mb.vm().live.ex.find(x => x.id === 'bench_press'); return JSON.stringify([e, e.sug && e.sug.w]); })()"
+      v0 = await J(LV); check("séance native : « Dernière fois » lit la dernière séance de la même routine (82,5)", "82.5" in v0, v0)
+      await A("ACT.tab({ dataset: { v: 'progress', sub: 'seances' } })"); await pg.wait_for_timeout(250); await A("window.__msgs = []"); await pg.locator("#app .entry[data-act=openHist]").first.click(); await pg.wait_for_timeout(300)
+      check("une séance de l'historique s'ouvre dans la page web, avec « Modifier »", "Modifier" in await app() and await J("S.tab") == "histw"); m = await J("window.__msgs.filter(x => x.type === 'tab').map(x => x.v)"); check("l'app iPhone garde la page web affichée (jamais l'écran Séance natif)", all(x not in ("workout", "today") for x in m), m)
+      await A("window.__msgs = []"); await click("[data-act=mfEdit]", 350); m = await J("window.__msgs.filter(x => x.type === 'pill' || x.type === 'tab').map(x => [x.type, x.off, x.v])"); check("« Modifier » : la pastille de la séance en cours s'efface, après le changement de page", m and m[-1][:2] == ["pill", True], m)
+      for r in range(3): await cell(0, r, "w", "95"); await click(".svpad [data-act=svPadClose]", 60)
+      await click("[data-act=mfNote]"); await pg.fill("#mfNm", "Séance libre"); await click("[data-act=mfNoteOk]"); await A("window.__msgs = []"); await save(); await pg.wait_for_timeout(200); m = await J("window.__msgs.filter(x => x.type === 'pill' || x.type === 'tab').map(x => [x.type, x.off, x.v])")
+      check("après « Enregistrer » : la pastille revient", any(x[0] == "pill" and x[1] is False for x in m) and not any(x[0] == "pill" and x[1] for x in m), m)
+      v1 = await J(LV); check("séance native : « Dernière fois » et charge conseillée suivent la correction, même renommée", "95" in v1 and "82.5" not in v1, v1)
+      check("la séance en cours est toujours là, sans changement", await J("!!liveWorkout() && liveWorkout().name === 'Pecs/Dos'"))
+      await pg.reload(); await pg.wait_for_timeout(400)
 
       if PWA:
         print("\n===== 13. synchro (version en ligne, faux serveur) =====")

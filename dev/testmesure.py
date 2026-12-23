@@ -2,7 +2,7 @@
 # Partie module : dev/src/measure.js dans Node, mêmes cas que l'app iPhone (mobile/src/data/measure.cases.json).
 # Partie moteur et partie écran : l'app web (Playwright), après build.py --local.
 # Lancer depuis dev/ : python3 testmesure.py [module] [moteur] [ecran]   (sans argument : tout)
-import asyncio, json, os, subprocess, sys, time
+import asyncio, json, os, re, subprocess, sys, time
 D = os.path.dirname(os.path.abspath(__file__))
 NODE = next((p for p in ["/Users/vuthy/.local/node/bin/node", "/usr/local/bin/node", "/opt/homebrew/bin/node"] if os.path.exists(p)), "node")
 RES = {"ok": 0, "bad": []}

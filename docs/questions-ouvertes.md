@@ -377,6 +377,17 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V344 | 23/12 | chiffres sans nom de colonne clair : l'app ne devine pas charge ou reps, elle demande ; date et exercice sont devinés aussi par le contenu. | `domaines/muscu.md` § 41 |
 | V345 | 23/12 | l'assistant a le fond rose de la Séance, et la barre du bas allume Progrès (là où vit l'historique). | `domaines/muscu.md` § 41 |
 | V346 | 23/12 | tableau pour Excel : deux colonnes ajoutées à la fin (début et fin de la séance) pour pouvoir le relire sans perte. | `domaines/muscu.md` § 41 |
+| V347 | 23/12 | la séance ouverte est une page (plus une feuille du bas), avec « ‹ Historique » ou « ‹ Accueil » pour revenir. | `domaines/muscu.md` § 42 |
+| V348 | 23/12 | échauffement marqué « W », comme dans la séance en cours (la maquette montrait « É »). | `domaines/muscu.md` § 42 |
+| V349 | 23/12 | phrase de fin : « Ton record « exercice » passe de 800 à 85 kg (et N autres records changent). » ; un record de charge est nommé en premier. | `domaines/muscu.md` § 42 |
+| V350 | 23/12 | « Annuler cet import » garde les séances corrigées à la main, et la fenêtre dit combien restent. | `domaines/muscu.md` § 42 |
+| V351 | 23/12 | une séance du programme à qui on donne un nom libre reste cette séance du programme (prochaine séance, durée habituelle, « même routine ») ; lui donner le nom d'une autre séance du programme la change vraiment, et la phrase de fin le dit. | `domaines/muscu.md` § 42 |
+| V352 | 23/12 | remplacer par un exercice qui se note autrement (durée au lieu de poids × reps) : prévenu avant, puis les séries sont vidées et à remplir. | `domaines/muscu.md` § 42 |
+| V353 | 23/12 | séries gardées pour la prochaine fois : ajouter après coup une série à cet exercice en retire une du reste à faire. | `domaines/muscu.md` § 42 |
+| V354 | 23/12 | séance changée ou supprimée sur un autre appareil pendant la correction : l'app demande « L'autre version » ou « Ma correction », elle ne fusionne pas. | `domaines/muscu.md` § 42 |
+| V355 | 23/12 | série ajoutée mais pas remplie : « Compléter » ou « Enregistrer sans elle ». | `domaines/muscu.md` § 42 |
+| V356 | 23/12 | brouillon gardé seulement sur l'appareil où on l'a commencé, sans limite de temps, un par séance. | `domaines/muscu.md` § 42 |
+| V357 | 23/12 | changer la date garde l'heure des séries par rapport au début ; changer la durée oublie les pauses notées (la durée tapée est la durée affichée). | `domaines/muscu.md` § 42 |
 
 ### Programmes (5)
 

@@ -754,4 +754,59 @@ _Décision 2 de la Séance (18/12), précisée par Vuthy le 23/12 (`questions-tr
   - V346 : tableau pour Excel : deux colonnes ajoutées à la fin (début et fin de la séance) pour pouvoir le relire sans perte.
 - **Pas vérifié** : rien n'a été vu sur iPhone (pas de Xcode trouvé sur le Mac, donc pas de simulateur) : sélecteur de fichiers et étiquette « importée » contrôlés seulement par les types et les tests. Aucun vrai fichier d'export d'une personne essayé, seulement des fichiers inventés sur le modèle des vrais.
 - **Prochaines étapes** : essai avec un vrai export et sur un vrai iPhone ; lecture des captures, PDF et notes (Pro) ; montres plus tard ; l'étape pour le questionnaire du début est écrite et testée, mais affichée nulle part (le questionnaire n'existe pas encore).
-- **À part, demandé par Vuthy le 23/12** : modifier n'importe quelle séance passée. Aujourd'hui l'historique (web et iPhone, même page) montre la séance et permet seulement de la supprimer.
+- **À part, demandé par Vuthy le 23/12** : modifier n'importe quelle séance passée : fait, § 42.
+
+## 42. Modifier une séance terminée (23/12/2026, branche `claude/modifier-seance-finie`, prêt, pas publié)
+_Demande de Vuthy du 23/12 : pouvoir changer n'importe quoi, quand on veut, dans n'importe quelle séance ; choix du bouton « Modifier », sans oublier tout ce que ça modifie._
+- **Lecture** : une page par séance (Progrès › Séances, calendrier, Accueil) : « Modifier », ⋯ › « Supprimer la séance » (confirmation, puis « Annuler » 7 s). Toucher une série ouvre la modification sur cette case.
+- **Modification** : « Annuler » / « Enregistrer » (gris tant que rien n'a changé), sans chrono, repos, son ni voix. Nom, note, jour, début, durée (jamais dans le futur) ; séries (charge, reps, RIR, type, ajouter, retirer) ; exercices (ajouter, remplacer, déplacer, superset, note, retirer). Tous les types de mesure, kg et lb. Même pavé et mêmes feuilles que la séance en cours.
+- **Sécurité** : rien n'est écrit avant « Enregistrer » ; brouillon gardé sur l'appareil (« Tu avais commencé à modifier cette séance ») ; question avant de quitter ; « C'est bon ? » sur un chiffre énorme ; la séance en cours, son chrono et son repos ne bougent jamais.
+- **Après** : « Séance corrigée », avec le record qui bouge et la prochaine séance si elle change, en une phrase.
+- **Ce qui dépend d'une séance terminée** :
+
+| Ce qui en dépend | Recalculé ou stocké | Ce qui a été fait | Test |
+|---|---|---|---|
+| Records, 1RM estimé et leurs dates | recalculé tout seul | rien | record 800 → 85, 1RM |
+| Badge « N records » des autres séances | recalculé tout seul | rien | badge d'une autre séance de 0 à 1 |
+| Courbes de Progrès, « Cette semaine », volume par muscle | recalculé tout seul | rien | valeurs lues avant / après |
+| « Dernière fois / Précédent », charge conseillée | recalculé tout seul | séance renommée librement : reste reliée à sa séance du programme (`ses`), web et iPhone | 82,5 → 90 ; vrai pont iPhone |
+| Note d'exercice qui revient | recalculé tout seul | rien | note relue |
+| Récupération des muscles | recalculé tout seul | rien | série ajoutée |
+| Fatigue sur 12 semaines | gardé 60 s en mémoire | remis à zéro à l'enregistrement | séries comptées tout de suite |
+| Calendrier, semaine de l'Accueil, régularité | recalculé tout seul | rien | séance déplacée d'un jour |
+| Durée, durée habituelle | début, fin et pauses stockés | début, fin et heure des séries déplacés ensemble | 52 min → 1 h 15 |
+| Prochaine séance du programme | recalculé tout seul | ne change que si le nom ou la date la change vraiment ; dit dans la phrase de fin | nom libre, nom d'une autre séance, retour |
+| Semaine du programme, décharge | dépend de la date d'activation | rien à faire : ne bouge jamais | par le code |
+| Séries gardées pour la prochaine fois (`carryOut`) | stocké à « Terminer » | diminué si des séries sont ajoutées | 2 → 1 |
+| Séance fermée toute seule, son « Annuler » (`autoEx`) | copie stockée | retirée : « Annuler » n'écrase plus la correction | oui |
+| Calories de la séance, dépense du jour | recalculé tout seul | rien | ancien et nouveau jour |
+| Type de jour et objectifs nutrition du jour | recalculé tout seul, sauf type choisi à la main | code Nutrition pas touché | ancien et nouveau jour |
+| Bilans et ajustements nutrition déjà acceptés | stocké | **ne suit pas** (code Nutrition, à voir dans sa refonte) | par le code |
+| Question « Créatine prise ? », notifications, relance | recalculé tout seul | rien | dernière séance lue |
+| « Déjà fait » de Ma salle, plus utilisés, conseils, douleurs | recalculé tout seul | rien | par le code |
+| Ce que voient les amis | copie envoyée au moment du partage | **ne suit pas** : une séance ou un record déjà partagé reste comme il était | par le code |
+| Synchro entre appareils | version locale contre version du serveur | défaut corrigé : une correction faite pendant un envoi n'est plus écrasée ; question si la séance a changé ailleurs | faux serveur |
+| Hors ligne | stocké sur l'appareil | rien | corrigé hors ligne, envoyé au retour |
+| Import (doublons, annulation) | date de début et numéro de lot stockés | date d'origine gardée (`start0`) ; séances corrigées gardées (`fix`) | oui |
+| Tableau pour Excel, sauvegarde | fabriqués à la demande | brouillon jamais dans la sauvegarde ; un fichier déjà exporté ne change pas | oui |
+| Apple Santé | l'app lit seulement, n'y écrit aucune séance | rien à corriger | par le code |
+
+- **Fichiers** : `dev/src/modifseance.js` (nouveau) ; accroches dans `seancetab.js` (le pavé travaille sur le brouillon), `ui.js`, `actions.js`, `accueil.js`, `core.js`, `progs.js`, `seancec.js`, `program.js`, `recupvue.js`, `extras.js`, `theme.js`, `platform_pwa.js`, `style.css` ; iPhone : `bridge.ts`.
+- **Données** : `fix` (date de la correction), `start0` (début d'origine d'une séance importée déplacée), `ses` (séance du programme quand le nom est libre). L'identifiant de la séance ne change jamais.
+- **Tests** : `testmodifseance` (chiffre final à la livraison) ; testimport 131/131, testdonnees 45/45, testscenarios 82/82, testlivres 107/107, testtypesserie 84/84, testseance2 61/61, teststats 101/101, testaccueil 86/86, testpasser 74/74, testhistorique 29/29, testmesure 172/172, testseanceweb 14/14 ; iPhone : 492 tests node, tsc, eslint.
+- **Captures** (privées) : `.private/propositions/2026-12-23-modifier-seance/captures/` (29 écrans, clair et sombre).
+- **Choix à valider** :
+  - V347 : la séance ouverte est une page (plus une feuille du bas), avec « ‹ Historique » ou « ‹ Accueil » pour revenir.
+  - V348 : échauffement marqué « W », comme dans la séance en cours (la maquette montrait « É »).
+  - V349 : phrase de fin : « Ton record « exercice » passe de 800 à 85 kg (et N autres records changent). » ; un record de charge est nommé en premier.
+  - V350 : « Annuler cet import » garde les séances corrigées à la main, et la fenêtre dit combien restent.
+  - V351 : une séance du programme à qui on donne un nom libre reste cette séance du programme (prochaine séance, durée habituelle, « même routine ») ; lui donner le nom d'une autre séance du programme la change vraiment, et la phrase de fin le dit.
+  - V352 : remplacer par un exercice qui se note autrement (durée au lieu de poids × reps) : prévenu avant, puis les séries sont vidées et à remplir.
+  - V353 : séries gardées pour la prochaine fois : ajouter après coup une série à cet exercice en retire une du reste à faire.
+  - V354 : séance changée ou supprimée sur un autre appareil pendant la correction : l'app demande « L'autre version » ou « Ma correction », elle ne fusionne pas.
+  - V355 : série ajoutée mais pas remplie : « Compléter » ou « Enregistrer sans elle ».
+  - V356 : brouillon gardé seulement sur l'appareil où on l'a commencé, sans limite de temps, un par séance.
+  - V357 : changer la date garde l'heure des séries par rapport au début ; changer la durée oublie les pauses notées (la durée tapée est la durée affichée).
+- **Pas vérifié** : pas vu sur iPhone (pas de simulateur sur le Mac) ; la page a été jouée avec le vrai pont de l'app iPhone, dans Chrome. La pastille de la séance en cours qui s'efface pendant la correction, et « même routine » après un nom libre, demandent une nouvelle version de l'app iPhone.
+- **Limites connues** : « ＋ Noter une séance passée » a un contraste de 4,05 en sombre (déjà là avant).
+- **Prochaines étapes** : essai au doigt sur un vrai iPhone ; décider si une séance déjà partagée aux amis doit être mise à jour (domaine Amis).
