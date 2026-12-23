@@ -726,7 +726,7 @@ _Relecture indépendante des 5 chantiers pas publiés (§ 36 à 39 et bande des 
   - V335 : poids du corps en kg arrondi au dixième à l'affichage seulement ; sur iPhone, enregistrer sans retoucher garde maintenant la valeur exacte (avant : arrondie au dixième).
 - **Remarque, pas changé** : en lb, la colonne « Précédent » montre la valeur exacte (105 kg → 231,5 lb) alors que la charge proposée est arrondie aux vrais disques (230 lb).
 
-## 41. Récupérer mon historique (23/12/2026, branche `claude/import-historique`, prêt, pas publié)
+## 41. Récupérer mon historique (23/12/2026, branche `claude/import-historique`, en ligne le 23/12, version `1798061183`)
 _Décision 2 de la Séance (18/12), précisée par Vuthy le 23/12 (`questions-tranchees.md`)._
 - **Fait** (web, et iPhone par la même page web avec le sélecteur de fichiers du téléphone) :
   - **Entrées** : Profil › Mes données › « Récupérer mon historique » ; carte dans Progrès › Séances quand l'historique est vide.
@@ -756,7 +756,7 @@ _Décision 2 de la Séance (18/12), précisée par Vuthy le 23/12 (`questions-tr
 - **Prochaines étapes** : essai avec un vrai export et sur un vrai iPhone ; lecture des captures, PDF et notes (Pro) ; montres plus tard ; l'étape pour le questionnaire du début est écrite et testée, mais affichée nulle part (le questionnaire n'existe pas encore).
 - **À part, demandé par Vuthy le 23/12** : modifier n'importe quelle séance passée : fait, § 42.
 
-## 42. Modifier une séance terminée (23/12/2026, branche `claude/modifier-seance-finie`, prêt, pas publié)
+## 42. Modifier une séance terminée (23/12/2026, branche `claude/modifier-seance-finie`, en ligne le 23/12, version `1798061183`)
 _Demande de Vuthy du 23/12 : pouvoir changer n'importe quoi, quand on veut, dans n'importe quelle séance ; choix du bouton « Modifier », sans oublier tout ce que ça modifie._
 - **Lecture** : une page par séance (Progrès › Séances, calendrier, Accueil) : « Modifier », ⋯ › « Supprimer la séance » (confirmation, puis « Annuler » 7 s). Toucher une série ouvre la modification sur cette case.
 - **Modification** : « Annuler » / « Enregistrer » (gris tant que rien n'a changé), sans chrono, repos, son ni voix. Nom, note, jour, début, durée (jamais dans le futur) ; séries (charge, reps, RIR, type, ajouter, retirer) ; exercices (ajouter, remplacer, déplacer, superset, note, retirer). Tous les types de mesure, kg et lb. Même pavé et mêmes feuilles que la séance en cours.

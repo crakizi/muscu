@@ -533,6 +533,54 @@ html.dark .svfin,html.dark .svplay,html.dark .svkey.go,html.dark .svrir button.o
 .sucreat button:not(.sec){background:var(--nut-deep,#0f3d40);color:var(--nut-on,#fff)}.sucreat button.sec{background:var(--surface-card,#fff);color:var(--txt);border:1px solid var(--line)}
 html.dark .sucreat{background:color-mix(in srgb,var(--nut-accent-dk,#6EB2B7) 14%,var(--surface-card,#1b1e23))}html.dark .sucreat button:not(.sec){background:var(--nut-action-dk);color:var(--nut-on-dk)}
 .prorow{margin:18px 6px 28px;font-size:12px;color:var(--mut);opacity:.75}.prorow input{width:16px;height:16px}
+/* Récupérer mon historique (23/12, recupvue.js) : couleur de la Séance, carte principale foncée */
+.impbars{display:flex;gap:6px;margin:8px 0 14px}.impbars i{flex:1;height:4px;border-radius:2px;background:var(--line)}.impbars i.on{background:var(--mus-deep,#6B2737)}
+.imph{margin:0 0 4px;font-size:22px}.impsub{margin:0 0 12px}.impok{color:color-mix(in srgb,var(--ok,#15803d) 78%,#000);font-weight:700;margin:0 0 4px}
+.improw{width:100%;text-align:left;font:inherit;color:var(--txt);border-radius:0;box-shadow:none}.impsrc.on .impsrcrow{border-bottom:0}
+.impic{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:8px;background:color-mix(in srgb,var(--mus-pastel,#f3c6cf) 45%,var(--card));color:var(--mus-deep,#6B2737);font-weight:800}
+.impbadge{font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:6px;padding:2px 6px;background:color-mix(in srgb,#d4a017 20%,var(--card));color:#6f5000;flex:none}
+.imphow{padding:0 12px 12px 52px;border-bottom:1px solid var(--line)}.imphow ol{margin:0 0 10px;padding-left:18px}.imphow li{margin:3px 0}
+.card.imperr{border-left:4px solid var(--red)}.imperrtxt{color:var(--red)}
+.imphero{background:var(--mus-hero,#3b1520);color:#fff;border-radius:var(--r-md,16px);padding:16px;margin-bottom:10px}.imphn{font-size:30px;font-weight:800;line-height:1.1}.imphp{opacity:.85;margin-top:2px}
+.imptiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.imptiles div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px}.imptiles b{display:block;font-size:18px}.imptiles span{font-size:11px;opacity:.85}
+.impline{display:flex;gap:10px;align-items:flex-start}.impic2{flex:none;width:22px;text-align:center;font-weight:800;color:var(--mus-deep,#6B2737)}.impweird .impic2{color:var(--red)}
+.impseg{margin:8px 0 0}.impseg button{font-size:12px}
+.improw.impex{gap:8px}.impfrom{flex:1 1 40%;min-width:0;overflow-wrap:anywhere}.impto{flex:1 1 50%;min-width:0}.impnew{color:var(--mus-deep,#6B2737);font-weight:700;font-size:13px}
+.impok2{margin-top:12px}.impok2 summary{margin-bottom:6px}.impres{max-height:46vh;overflow:auto}.impres button.on{color:var(--mus-deep,#6B2737)}
+.impcols .impcol{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}.impcols select{width:68%;flex:none}.impcols details{margin-top:8px}
+.impcol.need select{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.impcolseg{width:68%;margin:0 0 4px auto}.impcolex{text-align:right;margin:0 0 8px}.impfix{display:block;margin:6px auto 0;padding:10px 8px;font-size:13px;font-weight:500;color:var(--txt)}
+.impundo{display:block;margin:12px auto 4px;padding:12px 8px;font-size:14px;color:var(--acc)}.impneed{margin:0 0 10px;font-weight:600}
+@media (hover:hover){.imp button.improw:not(:disabled):hover{filter:none;background:color-mix(in srgb,var(--mus-pastel,#f3c6cf) 35%,var(--card))}} /* sans l'éclaircissement commun, qui rendait blanche la ligne survolée */
+.impbig{margin:4px 0 18px}.impbig button{padding:18px 16px;font-size:17px}.impsub2{display:block;line-height:1.4;margin-top:2px}.impline .linkbtn{padding:8px 0;margin:-8px 0;color:var(--acc);text-decoration:underline}.impdone .impcup{font-size:46px;text-align:center;margin:8px 0}
+.impempty .b{font-size:17px}.impempty p{opacity:.9;margin:6px 0 12px}.imponhero{width:100%;background:#fff;color:var(--mus-hero,#3b1520);font-weight:700}
+.imptag{display:inline-block;vertical-align:middle;font-size:10px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--chip);color:var(--mut);margin-left:4px}
+html.dark .impbars i.on,html.dark .impnew,html.dark .impic2,html.dark .impres button.on{color:var(--mus-accent-dk,#e48a9c)}html.dark .impbars i.on{background:var(--mus-accent-dk,#e48a9c)}html.dark .impic{background:color-mix(in srgb,var(--mus-accent-dk,#e48a9c) 16%,var(--card));color:var(--mus-accent-dk,#e48a9c)}
+html.dark .impok{color:var(--ok,#6CC495)}html.dark .impbadge{color:#e8c15a}html:not(.dark) .imp .mut{color:color-mix(in srgb,var(--txt) 76%,var(--card))}
+html.dark .impseg button.on{background:color-mix(in srgb,var(--mus-accent-dk,#e48a9c) 26%,var(--card))}
+button.impred{background:var(--red);color:#fff}html.dark button.impred{color:#2a0d0a}
+/* ---------- séance terminée : lire et modifier (23/12, modifseance.js) ; tableau et pavé : ceux de la séance (.sv…) ---------- */
+.mftop{display:flex;align-items:center;gap:8px;margin-bottom:6px}.mfback{margin-right:auto;background:none;color:var(--mus-deep,var(--acc));font-weight:700;font-size:16px;padding:10px 8px 10px 0;min-height:44px}
+.mfgo{background:var(--action,var(--mus-deep));color:var(--on-action,#fff);border-radius:999px;padding:9px 18px;min-height:44px;font-size:16px;font-weight:800}
+.mfdots{background:var(--card);color:var(--txt);border-radius:999px;width:52px;min-height:44px;font-size:20px;font-weight:800;padding:0}
+.mfh{font-size:30px;font-weight:800;margin:2px 0 2px;overflow-wrap:anywhere}.mfwhen{font-weight:600;margin-bottom:12px}
+.mfnums{display:flex;margin-bottom:12px}.mfnums>div{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center}.mfnums b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.mfnums span{font-size:13px;opacity:.85}
+.mf .mfname{display:block;flex:1;min-width:0;width:100%;background:none;color:var(--txt);text-align:left;font-size:17px;font-weight:800;padding:4px 12px;min-height:32px;overflow-wrap:anywhere}
+.mfexh{display:flex;align-items:center}.mfexh .svdots{margin-right:4px}
+.mfr{width:100%;background:none;color:var(--txt);text-align:left;gap:6px}.mfr .svcn{width:46px}.mfr .svcv{flex:1;width:auto;min-width:0;font-size:16px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}.svthd.mfr .svcv{font-size:11px;font-weight:700}.mfr .mfodd{text-align:left}
+.svrow.mfr{background:var(--card);min-height:44px}.mfr .svbox{height:38px;font-weight:700}
+.mfadd{display:block;width:100%;background:none;color:var(--acc);font-size:16px;font-weight:700;min-height:44px;margin-top:4px;padding:8px}
+.mfnote{border:0}.mfwait{border:1.5px solid var(--mus-soft)}.mfwaitl{border:1.5px solid var(--mus-soft)}.mfwaitl .grow{display:flex;flex-direction:column;gap:2px}
+.mfhdr b{flex:1;text-align:center;font-size:16px;font-weight:800;white-space:nowrap}.mfhdr .mflink{background:none;color:var(--mus-deep,var(--acc));font-size:16px;font-weight:700;min-height:44px;padding:0 2px}.mfhdr .mfsave{font-weight:800}.mfhdr .mflink:disabled{color:var(--mut);opacity:.75}
+.mfcut{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mfedit .mftxt{color:var(--txt);font-size:15px;font-weight:600}.mfedit .svline span{flex:none}.mfedit .svline .grow{flex:1;min-width:0}
+.svpad .mfrir button{min-height:52px;font-size:18px}.svpad .mfok{width:100%;font-size:17px;font-weight:800}
+.mfrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;background:var(--chip);color:var(--txt);border-radius:var(--r-md,12px);padding:4px 14px;margin:0 0 8px;font-size:16px}.mfrow input{width:auto;background:none;border:0;color:var(--txt);font-weight:700;font-size:16px;text-align:right;min-height:44px;padding:0 2px}
+.mfdur{display:flex;align-items:center;gap:6px;font-weight:700}.mfdur input{width:52px;background:var(--card);border-radius:8px;text-align:center}
+.mferr{color:var(--fn-err,var(--red));font-weight:700;margin:4px 2px 8px}.mfarr{width:44px;min-height:44px;flex:none;background:var(--chip);color:var(--txt);border-radius:10px;font-size:18px;font-weight:800;padding:0}.mfarr:disabled{opacity:.35}
+.mfbtns{align-items:stretch}.mfbtns button{min-height:48px}body:has(.mfhdr) .svpadtop>span:first-child{flex:none;white-space:nowrap}.toast.mftoast{width:min(528px,calc(100% - 32px));max-width:none;box-sizing:border-box;line-height:1.35}.mftoast span{flex:1}.mftoast button{min-height:44px}
+body:has(.mfhdr) nav.tabs{display:none}body:has(.mfhdr) .svundo{bottom:calc(24px + env(safe-area-inset-bottom))}body:has(.mfhdr):has(.svpad) .svundo{bottom:calc(264px + env(safe-area-inset-bottom))}
+body:has(.mfhdr) .restbar{bottom:calc(16px + env(safe-area-inset-bottom))}body:has(.mfhdr):has(.svpad) .restbar{bottom:calc(256px + env(safe-area-inset-bottom))}body:has(.mfhdr):has(.restbar) .svundo{bottom:calc(100px + env(safe-area-inset-bottom))}body:has(.mfhdr):has(.svpad):has(.restbar) .svundo{bottom:calc(340px + env(safe-area-inset-bottom))}
+html.dark .mfrow input{color-scheme:dark}html.dark .mfback,html.dark .mfhdr .mflink,html.dark .mfadd{color:var(--mus-accent-dk)}html.dark .mfgo{background:var(--mus-action-dk);color:var(--mus-on-dk)}html.dark .mfhdr .mflink:disabled{color:var(--mut)}
+html:not(.dark) .mf .mut,html:not(.dark) .mfwhen,html:not(.dark) .mfwaitl .mut,html:not(.dark) body:has(.mfhdr) #sheet .mut,html:not(.dark) body:has(.mfhdr) .svpadtop,html:not(.dark) body:has(.mftop) #sheet .mut,html:not(.dark) body:has(.mfhdr) .svtyh{color:color-mix(in srgb,var(--txt) 76%,var(--card))}
 
 /* =====================================================================
    DESIGN SYSTEM 2 (section Design) — APERÇU, NON PUBLIÉ
@@ -1150,7 +1198,7 @@ html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A))
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1797728865";
+const BUILD_VERSION = "1798061183";
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -2455,10 +2503,12 @@ const workSets = e => (e.sets || []).filter(isWorkSet);
 const e1rm = s => { const v = mRecView(s); return v ? v.w * (1 + v.r / 30) : 0; }; // Epley ; « 6+3+2 », partielles, négatives : measure.js (types de série, 18/12)
 // « Dernière fois » : n'importe quelle séance (défaut) ou la même routine (réglage Profil → Séance, idée Hevy « Précédent »)
 const lastScope = () => profile().lastScope === "routine" ? "routine" : "any";
-const routineOf = w => lastScope() === "routine" && w ? w.name : undefined;
+const routineOf = w => lastScope() === "routine" && w ? wSes(w) : undefined;
+// séance du programme faite ce jour-là : son nom, même si on a donné un autre nom à la séance après coup (« Modifier », modifseance.js)
+const wSes = w => (w ? w.ses || w.name : undefined);
 function exerciseHistory(exId, excludeId, routine, forStats) {
   const out = [], ws = e => (forStats && typeof statSets === "function" ? statSets(e) : workSets(e)); /* forStats : records / courbes (échauffement dans les stats, bloc 2) */
-  workouts().forEach(w => { if (w._id === excludeId || (routine && w.name !== routine)) return; (w.ex || []).forEach(e => { if (e.id === exId && ws(e).length) out.push({ date: w.start, sets: ws(e), wid: w._id }); }); });
+  workouts().forEach(w => { if (w._id === excludeId || (routine && wSes(w) !== routine)) return; (w.ex || []).forEach(e => { if (e.id === exId && ws(e).length) out.push({ date: w.start, sets: ws(e), wid: w._id }); }); });
   return out; // plus récent d'abord
 }
 // Historique d'un exercice (point 4, décidé avec Vuthy le 29/11) : record (meilleure série au 1RM estimé), courbe du 1RM
@@ -2833,14 +2883,16 @@ const Sync = {
       }
       if (Store.meta.firstSync) { Object.keys(Store.docs).forEach(k => { if (!remoteIds.has(k) && Store.docs[k]) { Store.meta.dirty[k] = true; Store.meta.upd[k] = Store.meta.upd[k] || Date.now(); } }); Store.meta.firstSync = false; }
       // 2) envoyer ce qui a été modifié ici
-      const ids = Object.keys(Store.meta.dirty);
+      const ids = Object.keys(Store.meta.dirty); let again = false;
       for (let i = 0; i < ids.length; i += 100) {
         const chunk = ids.slice(i, i + 100);
         const rows = chunk.map(id => ({ user_id: sess.user.id, id, data: Store.docs[id] ?? null, deleted: Store.docs[id] == null, updated_at: new Date(Store.meta.upd[id] || Date.now()).toISOString() }));
+        const sent = {}; chunk.forEach(id => { sent[id] = [Store.meta.upd[id], Store.docs[id]]; });
         await this.api("/rest/v1/docs?on_conflict=user_id,id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(rows) });
-        chunk.forEach(id => { delete Store.meta.dirty[id]; if (Store.docs[id] === null) delete Store.docs[id]; });
+        // modifié pendant l'envoi (correction d'une séance…) : reste à envoyer, sinon la version d'avant revenait par-dessus (23/12)
+        chunk.forEach(id => { if (Store.meta.upd[id] !== sent[id][0] || Store.docs[id] !== sent[id][1]) { again = true; return; } delete Store.meta.dirty[id]; if (Store.docs[id] === null) delete Store.docs[id]; });
       }
-      Store.syncErr = ""; Store.lastSync = Date.now(); Store.persist(); if (changed || ids.length) Store.emit();
+      Store.syncErr = ""; Store.lastSync = Date.now(); Store.persist(); if (changed || ids.length) Store.emit(); if (again) this.soon();
     } catch (e) { Store.syncErr = e.message || "erreur réseau"; Store.emit(); }
     finally { Store.syncing = false; }
   }
@@ -2938,7 +2990,7 @@ async function checkUpdate() {
     const j = await (await fetch("version.json?t=" + Date.now(), { cache: "no-store" })).json();
     if (j.v && j.v !== BUILD_VERSION) {
       const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await reg.update().catch(() => {});
-      if (S.sheet || isEditing() || liveWorkout()) { window._updReady = true; Store.emit(); return; }
+      if (S.sheet || isEditing() || liveWorkout() || S.tab === "modif") { window._updReady = true; Store.emit(); return; }
       toast("Mise à jour de l'app…"); setTimeout(() => (typeof PHONE !== "undefined" && PHONE.inPhone ? window.top : window).location.reload(), 800); // format téléphone : recharger aussi le cadre
     }
   } catch (e) {}
@@ -4132,7 +4184,9 @@ function render() {
     masalle: typeof viewMaSalle === "function" ? viewMaSalle : viewProfile, // Profil › Ma salle (11/12, sallevue.js)
     profilnut: typeof viewProfilNut === "function" ? viewProfilNut : viewProfile, // Profil › Mon profil nutrition (lot L3, 18/12, profilnut.js)
     sons: typeof viewSons === "function" ? viewSons : viewProfile, notifs: typeof viewNotifs === "function" ? viewNotifs : viewProfile, rappel: typeof viewRappel === "function" ? viewRappel : viewProfile, // Profil › Sons et vibrations, Notifications, Rappel de séance (19/12, sons.js)
-    unites: typeof viewUnites === "function" ? viewUnites : viewProfile }; // Profil › Unités (livres, 20/12, unites.js)
+    unites: typeof viewUnites === "function" ? viewUnites : viewProfile, // Profil › Unités (livres, 20/12, unites.js)
+    histw: typeof viewHistW === "function" ? viewHistW : viewProgress, modif: typeof viewModif === "function" ? viewModif : viewProgress, // une séance terminée : lire, modifier (23/12, modifseance.js)
+    recup: typeof viewRecup === "function" ? viewRecup : viewProfile }; // Profil › Mes données › Récupérer mon historique (23/12, recupvue.js)
   const sy = window.scrollY;
   $("#app").classList.toggle("wide", (S.tab === "workout" && S.wMode === "3d") || S.tab === "fridge"); $("#app").classList.toggle("full", S.tab === "workout" && S.wMode === "3d");
   $("#app").innerHTML = (views[S.tab] || viewToday)();
@@ -4532,8 +4586,8 @@ function exBodySVG(zones, label) {
 function exAddSheet() {
   const { items, stats } = exAddData(), list = exSearch(items, exAddFilter(), stats);
   // « Créer + » (livraison 3a) ; en mode choix (« Ressemble à… → Autre… » du formulaire) : « Exercice proche »
-  const head = `<div class="row between"><button class="ghost small" data-act="exAddCancel">Annuler</button>${S.exPickFor && S.exPickFor !== "pedit" ? "" : `<button class="sec small" data-act="exNewOpen">Créer +</button>`}</div>
-    <h2 style="margin:6px 0 0">${S.exPickFor === "cx" ? "Exercice proche" : "Ajouter un exercice"}</h2>`;
+  const head = `<div class="row between"><button class="ghost small" data-act="exAddCancel">Annuler</button>${S.exPickFor && S.exPickFor !== "pedit" && S.exPickFor !== "mf" ? "" : `<button class="sec small" data-act="exNewOpen">Créer +</button>`}</div>
+    <h2 style="margin:6px 0 0">${S.exPickFor === "cx" ? "Exercice proche" : S.exPickFor === "mf" ? esc(mfPickTitle()) : "Ajouter un exercice"}</h2>`;
   if (S.exMusOpen) { const n = exSearch(items, Object.assign(exAddFilter(), { tab: "all" }), stats).length;
     return head + `<h3 style="margin:12px 0 4px">Quel muscle ?</h3><div class="exbody">${exBodySVG(EX_BODY.front, "Face")}${exBodySVG(EX_BODY.back, "Dos")}</div>
       <p class="xs mut c" style="margin:4px 0 8px">Touche un muscle, ou son nom dessous</p>
@@ -4559,18 +4613,7 @@ function exAddSheet() {
     <div id="exList">${exAddListHTML(list)}</div>
 `;
 }
-function histSheet(id) {
-  return () => {
-    const w = Store.get(id); if (!w) return "";
-    // séries, kg soulevés et calories : ici (ils ne sont plus sur la ligne de la liste, Progrès → Séances, 29/11)
-    const ss = e => (typeof statSets === "function" ? statSets(e) : workSets(e)); /* échauffement dans les stats (Réglages muscu) */ const sets = (w.ex || []).reduce((s, e) => s + ss(e).length, 0), vol = (w.ex || []).reduce((s, e) => s + ss(e).reduce((a, x) => a + x.w * x.r, 0), 0);
-    return `<div class="row between"><h2>${esc(w.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-      <p class="mut sm">${fmtDay(dateKey(new Date(w.start)))} · ${fmtDurH(w.end ? sxDurMs(w, w.end) : 0)} · ${sets} série${sets > 1 ? "s" : ""} · ${r0(vol)} kg soulevés · ≈ ${r0(workoutKcal(w))} kcal</p>
-      ${(w.ex || []).map(e => `<div class="card"><h3>${esc(getEx(e.id).name)}</h3>${(e.sets || []).map(s => `<div class="sm ${s.wu ? "mut" : ""}">${s.wu ? "Échauff. " : ""}${esc(fmtSet(s, mtOf(e.id)))}${s.rir != null && !s.wu ? ` · RIR ${s.rir}` : ""}</div>`).join("")}</div>`).join("")}
-      ${w.notes ? `<div class="reco">${esc(w.notes)}</div>` : ""}
-      <button class="danger" data-act="delW" data-v="${id}">Supprimer cette séance</button>`;
-  };
-}
+// une séance terminée : la lire, la modifier, la supprimer → modifseance.js (23/12 ; avant : la feuille histSheet)
 
 // ---------- ⓘ : bulle d'aide (05/12, demande de Vuthy : épurer les cartes) — composant partagé, à réutiliser sur toute carte ----------
 // infoHeadHTML(titre, clé, explication) = titre de la carte + petit ⓘ gris discret en haut à droite. Un tap ouvre l'explication dans une petite
@@ -4626,7 +4669,7 @@ function viewProgress() {
   const cal = tab === "seances" && workouts().some(w => !w.live) ? `<button class="icobtn" data-act="progCal" aria-label="${S.progCal ? "Voir la liste des séances" : "Voir le calendrier du mois"}" title="${S.progCal ? "Liste" : "Calendrier"}">${S.progCal ? ICON_LIST : ICON_CAL}</button>` : "";
   const head = `${statusBanner()}<div class="row between"><h1>Progrès</h1>${cal}</div>
     <div class="segtabs" role="tablist">${PROG_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-act="progTab" data-v="${k}">${l}</button>`).join("")}</div>`;
-  if (tab === "seances") return head + (typeof pastBtnHTML === "function" ? pastBtnHTML() : "") + (S.progCal ? sessionsCalHTML() : sessionsListHTML()); // « ＋ Noter une séance passée » (progres.js, 04/12)
+  if (tab === "seances") return head + (typeof mfWaitHTML === "function" ? mfWaitHTML() : "") + (typeof pastBtnHTML === "function" ? pastBtnHTML() : "") + (S.progCal ? sessionsCalHTML() : sessionsListHTML()); // « ＋ Noter une séance passée » (progres.js, 04/12)
   if (tab === "corps") return `${head}
     ${bilanCardHTML()}
     <div class="card"><h2>Poids</h2>${typeof weightLineHTML === "function" ? weightLineHTML() : ""}<canvas id="chW" height="180"></canvas><p class="xs mut">Points = pesées · ligne = tendance lissée (moins sensible à l'eau et au sel).</p></div>
@@ -4641,12 +4684,13 @@ const monthLabel = mk => { const [y, m] = mk.split("-").map(Number); return `${M
 // une séance dans la liste : nom, date, durée, séries, records battus ; un tap l'ouvre (comme avant)
 function wRowHTML(h, rec) {
   const sets = (h.ex || []).reduce((s, e) => s + workSets(e).length, 0), n = rec[h._id] || 0;
-  return `<div class="entry" data-act="openHist" data-v="${h._id}"><div><div class="b">${esc(h.name)}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${fmtDurH(h.end ? sxDurMs(h, h.end) : 0)} · ${sets} série${sets > 1 ? "s" : ""}</div></div>
+  // séance importée d'une autre appli (recupvue.js) : petite étiquette ; durée inconnue (début = fin) : pas de « 0 min »
+  return `<div class="entry" data-act="openHist" data-v="${h._id}"><div><div class="b">${esc(h.name)}${h.imp ? ' <span class="imptag">importée</span>' : ""}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${h.imp && !(h.end > h.start) ? "" : fmtDurH(h.end ? sxDurMs(h, h.end) : 0) + " · "}${sets} série${sets > 1 ? "s" : ""}</div></div>
     <div class="row" style="gap:8px;flex:none">${n ? `<span class="xs recn">${n} record${n > 1 ? "s" : ""}</span>` : ""}<span class="mut">›</span></div></div>`;
 }
 function sessionsListHTML() {
   const ws = workouts().filter(w => !w.live), rec = workoutRecords();
-  if (!ws.length) return `<div class="card"><p class="mut sm">Aucune séance enregistrée. Tes séances apparaîtront ici, rangées par mois.</p></div>`;
+  if (!ws.length) return `${typeof recupEmptyHTML === "function" ? recupEmptyHTML() : ""}<div class="card"><p class="mut sm">Aucune séance enregistrée. Tes séances apparaîtront ici, rangées par mois.</p></div>`; // « Retrouve tes records d'avant » (23/12)
   const groups = []; ws.forEach(w => { const mk = monthOf(w.start), g = groups[groups.length - 1]; if (g && g.mk === mk) g.ws.push(w); else groups.push({ mk, ws: [w] }); });
   return groups.map(g => `<h3 class="mhead">${monthLabel(g.mk)} · ${g.ws.length} séance${g.ws.length > 1 ? "s" : ""}</h3><div class="card">${g.ws.map(w => wRowHTML(w, rec)).join("")}</div>`).join("");
 }
@@ -5977,7 +6021,7 @@ document.addEventListener("touchend", () => { if (!SW.on) return; SW.on = false;
   else { app.style.transition = "transform .2s ease-out"; app.style.transform = ""; } });
 // Mac : glisser à deux doigts sur le trackpad
 let wheelAcc = 0, wheelLock = 0, wheelT = 0;
-document.addEventListener("wheel", e => { if (Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.5 || swipeBlocked(e.target)) return;
+document.addEventListener("wheel", e => { if (!SWIPE_TABS.includes(S.tab) || Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.5 || swipeBlocked(e.target)) return;
   const now = performance.now(); if (now < wheelLock) return; if (now - wheelT > 250) wheelAcc = 0; wheelT = now; wheelAcc += e.deltaX;
   if (Math.abs(wheelAcc) > 140) { wheelLock = now + 700; swipeGo(wheelAcc > 0 ? 1 : -1); wheelAcc = 0; } }, { passive: true });
 
@@ -6970,8 +7014,8 @@ document.addEventListener("pointerdown", ev => {
   const up = () => {
     h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
     rows.forEach(r => { r.style.transform = ""; }); row.classList.remove("drag"); S.dragging = false;
-    const w = liveWorkout(), order = w ? orderAfterMove(w.ex, from, k <= from ? k : k + 1) : null;
-    if (order && order.some((v, j) => v !== j)) setLiveOrder(order); // enregistre et redessine
+    const mf = typeof mfMoveSheet === "function" && S.sheet === mfMoveSheet && !!S.mf /* séance terminée (modifseance.js) */, w = mf ? S.mf.w : liveWorkout(), order = w ? orderAfterMove(w.ex, from, k <= from ? k : k + 1) : null;
+    if (order && order.some((v, j) => v !== j)) (mf ? mfOrder : setLiveOrder)(order); // enregistre et redessine
     else if (pendingRender) render(); // un rafraîchissement arrivé pendant le geste
   };
   h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
@@ -7667,14 +7711,13 @@ const ACT = {
   finishW: () => { const id0 = (liveWorkout() || {})._id; /* le message donne les kcal de CETTE séance (séance passée notée après une plus récente, 05/12) */ S.chrono = null; clearInterval(window._chr); const nEl = $("#wNotes"), notes = nEl ? nEl.value : (liveWorkout()?.notes || ""); /* note : menu ⋯ (bloc 2) */ updW(w => { w.live = false; w.end = Date.now(); w.notes = notes; w.ex = w.ex.filter(e => (e.sets || []).length); w.ex.forEach(e => { delete e.hidden; }); }); /* retirés avec séries (livraison 4) : enregistrés normalement */ clearInterval(window._wt); S.draft = {}; restStop(); const lw = workouts().find(x => !x.live && x.end && (!id0 || x._id === id0)); toast("Séance enregistrée 💪" + (lw ? ` · ≈ ${r0(workoutKcal(lw))} kcal` : "")); },
   cancelW: () => openSheet(() => `<h2>Abandonner la séance ?</h2><p class="sm mut">Les séries notées seront supprimées.</p><div class="row"><button class="sec grow" data-act="closeSheet">Non</button><button class="grow" style="background:var(--red)" data-act="cancelWok">Oui, supprimer</button></div>`),
   cancelWok: () => { S.chrono = null; clearInterval(window._chr); restStop(); clearInterval(window._wt); /* la pilule de repos s'arrête aussi (03/12) */ const w = liveWorkout(); if (w) Store.del(w._id); S.draft = {}; closeSheet(); },
-  openHist: el => openSheet(histSheet(el.dataset.v)),
+  // openHist, delW : modifseance.js (23/12)
   // Progrès : onglets Corps / Exercices / Séances, calendrier du mois (29/11)
   progTab: el => { S.progTab = el.dataset.v; render(); window.scrollTo(0, 0); },
   progCal: () => { S.progCal = !S.progCal; S.calDay = null; render(); },
   calNav: el => { const [y, m] = (S.calMonth || monthOf(Date.now())).split("-").map(Number); S.calMonth = monthOf(new Date(y, m - 1 + +el.dataset.v, 1).getTime()); S.calDay = null; render(); },
   calDay: el => { const k = el.dataset.v, ws = workouts().filter(w => !w.live && dateKey(new Date(w.start)) === k); S.calDay = k;
-    if (ws.length === 1) openSheet(histSheet(ws[0]._id)); else render(); },
-  delW: el => { Store.del(el.dataset.v); closeSheet(); },
+    if (ws.length === 1) mfRead(ws[0]._id); else render(); },
   cam: el => { const S3 = V3.scenes[el.dataset.k]; if (S3) camMove(S3, el.dataset.v); },
   wMode: el => { S.wMode = el.dataset.v; render(); },
   gymPickEx: el => {
@@ -7899,7 +7942,7 @@ function dsHex(name, fallback) {
   const m = (dsColor(name, "") || "").match(/(\d+),\s*(\d+),\s*(\d+)/);
   return m ? (+m[1] << 16) | (+m[2] << 8) | +m[3] : fallback;
 }
-const DS_UNIV = { today: "nutrition", fridge: "cuisine", workout: "muscu", progress: "progression", coach: "commun", profile: "commun", home: "commun", explore: "commun", amis: "commun", progs: "muscu", masalle: "muscu" };
+const DS_UNIV = { today: "nutrition", fridge: "cuisine", workout: "muscu", progress: "progression", coach: "commun", profile: "commun", home: "commun", explore: "commun", amis: "commun", progs: "muscu", masalle: "muscu", recup: "muscu", histw: "muscu", modif: "muscu" };
 
 function dsSet(o) {
   Object.assign(DS.o, o || {});
@@ -7919,6 +7962,8 @@ function dsAfter() {
   document.querySelectorAll(".ds-hero").forEach(e => e.classList.remove("ds-hero"));
   const app = document.getElementById("app"); let hero = null;
   if (S.tab === "home" || S.tab === "explore" || S.tab === "amis" || S.tab === "progs") hero = null; // ces écrans ont leurs propres cartes profondes
+  else if (S.tab === "recup") hero = null; // sa carte foncée est .imphero (le nombre de séances) ; les autres cartes sont des notes claires (recupvue.js)
+  else if (S.tab === "histw" || S.tab === "modif") hero = null; // la carte foncée est .mfnums (modifseance.js)
   else if (S.tab === "today") hero = app.querySelector(".ring")?.closest(".card");
   // Progrès (choix de Vuthy du 04/12, après la publication du bloc 3 où la carte foncée avait disparu) : « Records récents » sur
   // Exercices ; la carte du graphique sur Corps et Mes exercices (comme avant) ; la 1re carte sur les autres sous-écrans
@@ -8058,9 +8103,9 @@ function homeNextSession() {
   if (typeof progNext === "function") return progNext(); // livraison B : programme actif, jours fixes
   const P = program(), names = Object.keys(P).filter(n => n !== "Séance libre" && (P[n].ex || []).length);
   if (!names.length) return null;
-  const ws = workouts().filter(w => !w.live), last = ws.find(w => names.includes(w.name));
-  const name = names[last ? (names.indexOf(last.name) + 1) % names.length : 0];
-  const durs = ws.filter(w => w.name === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
+  const ws = workouts().filter(w => !w.live), last = ws.find(w => names.includes(wSes(w)));
+  const name = names[last ? (names.indexOf(wSes(last)) + 1) % names.length : 0];
+  const durs = ws.filter(w => wSes(w) === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
   const min = durs.length ? Math.max(5, Math.round(durs.reduce((a, b) => a + b, 0) / durs.length / 3e5) * 5) : null;
   return { name, ex: P[name].ex.length, min };
 }
@@ -8333,7 +8378,7 @@ function hstSrcHTML(S0, screen, montre) {
 }
 // durée habituelle d'une séance (moyenne des 5 dernières du même nom, sans les pauses), sinon 60 min
 function hstUsualMin(name) {
-  const d = workouts().filter(w => !w.live && w.name === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end) / 60000);
+  const d = workouts().filter(w => !w.live && wSes(w) === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end) / 60000);
   return d.length ? d.reduce((a, b) => a + b, 0) / d.length : 60;
 }
 // 3e case : séance(s) du jour, en cours (même commencée la veille), sport noté, jour sans séance, ou séance prévue pas encore faite
@@ -8454,7 +8499,7 @@ Object.assign(ACT, {
   // mode Nutrition : toujours le Journal de ce jour-là (la semaine n'y montre que les repas)
   homeDay: el => {
     const k = el.dataset.v, ids = appMode() === "nutri" ? [] : homeIdx().by[k] || [];
-    if (ids.length === 1) return openSheet(histSheet(ids[0]));
+    if (ids.length === 1) return mfRead(ids[0]);
     if (ids.length > 1) { Object.assign(S, { tab: "progress", progTab: "seances", progSub: null, progCal: true, calMonth: monthOf(parseKey(k).getTime()), calDay: k, sheet: null }); window.scrollTo(0, 0); return render(); }
     S.day = k; ACT.tab({ dataset: { v: "today" } });
   },
@@ -8654,9 +8699,9 @@ function progSesName(R, n) { const m = (R && R.renamed) || {}; let k = 0; while 
 // prochaine séance : jours fixes (séance du jour, sinon repos jusqu'à la prochaine) ou dans l'ordre (après la dernière faite)
 function progNext() {
   const S_ = progCur(), names = Object.keys(S_).filter(n => (S_[n].ex || []).length); if (!names.length) return null;
-  const A = progAdv(), R_ = (progDocR().progs || {})[progActiveId()], lastN = (workouts().find(w => !w.live && names.includes(progSesName(R_, w.name))) || {}).name, lastName = lastN && progSesName(R_, lastN); let name, rest = null;
+  const A = progAdv(), R_ = (progDocR().progs || {})[progActiveId()], lastN = wSes(workouts().find(w => !w.live && names.includes(progSesName(R_, wSes(w))))), lastName = lastN && progSesName(R_, lastN); let name, rest = null;
   if (progFixedOn(A)) {
-    const wd = (new Date().getDay() + 6) % 7, doneToday = workouts().some(w => !w.live && dateKey(new Date(w.start)) === todayKey() && names.includes(progSesName((progDocR().progs || {})[progActiveId()], w.name)));
+    const wd = (new Date().getDay() + 6) % 7, doneToday = workouts().some(w => !w.live && dateKey(new Date(w.start)) === todayKey() && names.includes(progSesName((progDocR().progs || {})[progActiveId()], wSes(w))));
     let f = prFixed(A.fdays, names, wd);
     if (f.today && doneToday) { const g = prFixed(A.fdays, names, (wd + 1) % 7); f = { today: null, next: g.next, inDays: g.inDays == null ? null : g.inDays + 1 }; } // séance du jour déjà faite
     if (!f.next) name = prNext(names, lastName);
@@ -8666,7 +8711,7 @@ function progNext() {
 }
 // durée habituelle d'une séance (min) : la moyenne de tes 5 dernières (sans les pauses), sinon l'estimation du modèle ; null si inconnue
 function progSesMin(name) {
-  const ws = workouts().filter(w => !w.live && w.name === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
+  const ws = workouts().filter(w => !w.live && wSes(w) === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
   const t = progCur()[name] || program()[name];
   return ws.length ? Math.max(5, Math.round(ws.reduce((a, b) => a + b, 0) / ws.length / 3e5) * 5) : t && (t.ex || []).length ? progEstMin(t) : null;
 }
@@ -8677,7 +8722,7 @@ function progSesMin(name) {
 function progSkips() {
   const d = progDocR(), L = Array.isArray(d.skips) ? d.skips : []; if (!L.length || progFixedOn(progAdv())) return [];
   const id = progActiveId(), R = (d.progs || {})[id], ids = [id].concat((R && R.alias) || []), names = Object.keys(progCur());
-  const last = workouts().filter(w => !w.live && names.includes(progSesName(R, w.name))).reduce((t, w) => Math.max(t, w.start || 0), 0);
+  const last = workouts().filter(w => !w.live && names.includes(progSesName(R, wSes(w)))).reduce((t, w) => Math.max(t, w.start || 0), 0);
   return L.filter(x => x && ids.includes(x.prog) && typeof x.name === "string" && +x.at > last).sort((a, b) => a.at - b.at);
 }
 // écrire le document program seulement avec la dernière version : pas pendant une synchro, ni avant la 1re synchro de ce lancement
@@ -9250,7 +9295,7 @@ function uncheckedInfo() {
 // même séance (renommée comprise) ; une séance faite entre-temps les a déjà reprises (rien n'est écrit dans le programme)
 function carryFor(w) {
   const id = w.prog || progActiveId(), R = (progDocR().progs || {})[id] || {}, ids = [id].concat(R.alias || []);
-  const last = workouts().find(x => !x.live && x._id !== w._id && (x.prog ? ids.includes(x.prog) : id === "mine") && progSesName(R, x.name) === w.name);
+  const last = workouts().find(x => !x.live && x._id !== w._id && (x.prog ? ids.includes(x.prog) : id === "mine") && progSesName(R, wSes(x)) === w.name);
   return last && last.carryOut && Object.keys(last.carryOut).length ? clone(last.carryOut) : null;
 }
 // supersets du programme avec seulement les changements gardés (tous : ceux de la séance) ; un remplaçant pas gardé rend sa place à l'exercice d'origine
@@ -11122,7 +11167,7 @@ const svIsWork = s => !s.wu && ((+s.r || 0) > 0 || (+s.sec || 0) > 0 || (+s.km |
 const svSetOut = s => { const o = { w: +s.w || 0, r: +s.r || 0, wu: !!s.wu }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.k && SVR.kindOf(s) === s.k) o.k = s.k; if (Array.isArray(s.rp) && s.rp.length > 1) o.rp = s.rp.slice(); if (s.rir != null) o.rir = s.rir; return o; };
 // la dernière séance de cet exercice (même variante), toutes ses séries : colonne PRÉCÉDENT
 function svLastFull(all, exId, exclude, routine) {
-  for (const w of all) { if (w._id === exclude || w.live || (routine && w.name !== routine)) continue;
+  for (const w of all) { if (w._id === exclude || w.live || (routine && wSes(w) !== routine)) continue;
     const e = (w.ex || []).find(x => x.id === exId && (x.sets || []).some(svIsWork)); if (e) return { date: w.start, sets: e.sets.map(svSetOut) }; }
   return null;
 }
@@ -11153,6 +11198,7 @@ if (ACT.finishW && !ACT.__pendFin) { const fw0 = ACT.finishW; ACT.__pendFin = 1;
   ACT.finishW = function () { const w = liveWorkout(); if (w && (w.pendV || (w.ex || []).some(e => e.pend || e.skip))) updW(o => { delete o.pendV; o.ex.forEach(e => { delete e.pend; delete e.skip; }); }); return fw0.apply(this, arguments); }; }
 
 function svEx(w, i) {
+  if (svEdit()) return mfEx(w, i); // séance terminée : seulement ses séries, sans conseil ni « La dernière fois »
   const e = w.ex[i], x = getEx(e.id), mt = mtOf(e.id), rr = repRange(e.id), routine = routineOf(w), all = workouts(), pr = profile();
   const sug = suggestion(e.id, w._id, routine), prev = svLastFull(all, e.id, w._id, routine), eq = svEqOf(e.id), bk = typeof barOf === "function" ? barOf(e.id) : null;
   const st0 = mt === "wr" ? lineStartOf(e) : null;
@@ -11166,8 +11212,14 @@ function svRowsOf(X, sets, pend) {
   if (svLb()) rows.forEach(r => { if (!r.logged && !r.typed.w && r.vals.w > 0) r.vals.w = uWSnap(r.vals.w); }); // livres : vraies charges en lb (unites.js)
   return rows;
 }
-const svRows = i => { const w = liveWorkout(); return w && w.ex[i] ? svRowsOf(svEx(w, i)) : []; };
-const svSt = () => S.sv || (S.sv = { focus: null, pad: null, bubble: null });
+// Séance que touchent le tableau et le pavé (23/12) : la séance en cours, ou le brouillon d'une séance terminée ouverte avec « Modifier »
+// (modifseance.js). svL(f) : f travaille toujours sur la séance en cours (✓, chrono), même pendant qu'on corrige une vieille séance.
+const svEdit = () => !S._svL && S.tab === "modif" && !!S.mf;
+const svW = () => (svEdit() ? S.mf.w : liveWorkout());
+const svUp = fn => (svEdit() ? mfUp(fn) : updW(fn));
+const svL = f => function () { const p = S._svL; S._svL = true; try { return f.apply(this, arguments); } finally { S._svL = p; } };
+const svRows = i => { const w = svW(); return w && w.ex[i] ? svRowsOf(svEx(w, i)) : []; };
+const svSt = () => (svEdit() ? S.mf.sv : S.sv || (S.sv = { focus: null, pad: null, bubble: null }));
 const svFmt = (s, mt) => typeof fmtSet === "function" ? fmtSet(Object.assign({ wu: false }, s), mt).replace(/ (kg|lb) × /, " × ") : `${s.w} × ${s.r}`;
 // charges en livres (Profil › Unités, 20/12, unites.js) : seulement l'affichage et la saisie ; tout reste en kg dans la séance
 const svLb = () => typeof uW === "function" && uW() === "lb";
@@ -11175,7 +11227,7 @@ const svCellShow = (r, f, pf) => (f === "w" && svLb() ? (r.vals.w == null ? "" :
 const svCols = mt => (svLb() ? SVR.colsOf(mt).map(c => Object.assign({}, c, { lab: c.lab.replace("KG", "LB") })) : SVR.colsOf(mt));
 const svWTxt = v => (svLb() ? uWTxt(v) : `${String(Math.round(v * 100) / 100).replace(".", ",")} kg`);
 // écrire dans la séance (même format que l'app iPhone : lignes à faire dans pend, marqueur pendV = 2)
-const svPend = (i, pend, extra) => updW(o => { if (!o.ex[i]) return; o.ex[i].pend = pend; o.pendV = 2; if (extra) extra(o); });
+const svPend = (i, pend, extra) => svUp(o => { if (!o.ex[i]) return; o.ex[i].pend = pend; o.pendV = 2; if (extra) extra(o); });
 
 // ---------- écran avant la séance (iPhone : Choose) ----------
 function svChooseHTML() {
@@ -11297,7 +11349,7 @@ function svPadHTML(w) {
     if (bar == null) plate = "Poids de la barre pas réglé"; else if (total < bar) plate = total > 0 ? `Moins que la barre (${SVR.fmtNum(bar)} ${lb ? "lb" : "kg"})` : "";
     else if (total === bar) plate = "Barre seule"; // comme l'iPhone (plateView) : « Barre seule » seulement si charge = barre
     else { const p = lb ? UNI.plates(total, bar) : platesFor(total, bar); plate = !p ? "" : `Par côté :${p.out.length ? " " + p.out.map(SVR.fmtNum).join(" + ") : ""}${p.rest > 0 ? ` (+${SVR.fmtNum(p.rest)} à compléter)` : ""}`; } } // 21 kg sur 20 : « Par côté : (+0,5 à compléter) »
-  const showRir = (w.rir != null ? !!w.rir : progAdv().rir) && !(typeof progRirOff === "function" && progRirOff()) && X.mt !== "time" && X.mt !== "dist";
+  const showRir = !svEdit() && (w.rir != null ? !!w.rir : progAdv().rir) && !(typeof progRirOff === "function" && progRirOff()) && X.mt !== "time" && X.mt !== "dist";
   const kname = SVR.kindName(r); if (pf === "rp") plate = "Exemple : 6+3+2";
   const key = (k, lab, a11y, cls) => `<button class="svkey ${cls || ""}" data-act="svKey" data-v="${k}" aria-label="${a11y || lab}">${lab}</button>`;
   return `<div class="svpad" data-u="muscu" role="group" aria-label="Pavé numérique"><div class="svpadtop"><span>${col.lab} · ${esc(kname)}</span>${plate ? `<span class="svplate">${esc(plate)}</span>` : ""}</div>
@@ -11305,18 +11357,18 @@ function svPadHTML(w) {
     <div class="svgrid"><div class="svcol3">${["1", "2", "3", "4", "5", "6", "7", "8", "9"].map(k => key(k, k)).join("")}${pf === "rp" ? key("+", "+", "plus : mini-série suivante") : int ? `<button class="svkey dim" disabled aria-label="virgule">,</button>` : key(",", pf === "min" ? ":" : ",", pf === "min" ? "deux points, puis les secondes" : "virgule")}${key("0", "0")}${key("⌫", "⌫", "effacer")}</div>
       <div class="svcol1"><button class="svkey" data-act="svPadClose" aria-label="Fermer le pavé">⌄</button><button class="svkey sm" data-act="svStep" data-v="-1" aria-label="moins ${SVR.fmtNum(step)}">${sl(-1)}</button><button class="svkey sm" data-act="svStep" data-v="1" aria-label="plus ${SVR.fmtNum(step)}">${sl(1)}</button><button class="svkey go" data-act="svNext" aria-label="Case suivante">→</button></div></div></div>`;
 }
-function svCol(i, field) { const w = liveWorkout(); return SVR.colsOf(mtOf(w.ex[i].id)).find(c => c.f === field) || { f: field }; }
+function svCol(i, field) { const w = svW(); return SVR.colsOf(mtOf(w.ex[i].id)).find(c => c.f === field) || { f: field }; }
 const svPf = (i, row, field) => svPfOf(svRows(i)[row], svCol(i, field));
 // écrire la valeur du pavé dans la ligne ; renvoie les lignes à jour
 function svCommit() {
-  const st = svSt(), f = st.focus; if (!f) return null; const w = liveWorkout(); if (!w || !w.ex[f.i]) return null;
+  const st = svSt(), f = st.focus; if (!f) return null; const w = svW(); if (!w || !w.ex[f.i]) return null;
   const rows = svRows(f.i), r = rows[f.row]; if (!st.pad || st.pad.fresh || !r) return { i: f.i, rows };
   const c = svCol(f.i, f.field), pf = svPfOf(r, c), v0 = SVR.cellVal(pf, st.pad.text), v = f.field === "w" && v0 != null ? (svLb() ? uWIn(v0) : v0) : v0; st.pad = { text: st.pad.text, fresh: true };
   if (pf === "rp") { const p = SVR.parseReps(st.pad.text); // « 6+3+2 » : r = le total, rp = les mini-séries
-    if (r.logged) { if (!p) return { i: f.i, rows }; updW(o => { const s = o.ex[f.i] && o.ex[f.i].sets[r.idx]; if (!s) return; s.r = p.r; if (p.rp) s.rp = p.rp; else delete s.rp; }); }
+    if (r.logged) { if (!p) return { i: f.i, rows }; svUp(o => { const s = o.ex[f.i] && o.ex[f.i].sets[r.idx]; if (!s) return; s.r = p.r; if (p.rp) s.rp = p.rp; else delete s.rp; }); if (svEdit()) mfBig(f.i, f.row, "r"); }
     else svPend(f.i, SVR.typeReps(rows, f.row, p));
     return { i: f.i, rows: svRows(f.i) }; }
-  if (r.logged) { if (v == null) return { i: f.i, rows }; updW(o => { const s = o.ex[f.i] && o.ex[f.i].sets[r.idx]; if (s) s[f.field] = v; }); }
+  if (r.logged) { if (v == null) return { i: f.i, rows }; svUp(o => { const s = o.ex[f.i] && o.ex[f.i].sets[r.idx]; if (s) s[f.field] = v; }); if (svEdit()) mfBig(f.i, f.row, f.field); }
   else svPend(f.i, SVR.typePending(rows, f.row, f.field, v));
   return { i: f.i, rows: svRows(f.i) };
 }
@@ -11368,7 +11420,7 @@ function svPrior(w, e) {
   const h = exerciseHistory(e.id, w._id, undefined, true).filter(x => x.sets.length), today = w.ex.flatMap(x => (x.id === e.id ? (x.sets || []).filter(s => !s.wu) : [])); // sans l'échauffement du jour (relecture du 20/12)
   const p = h.length ? recordPrior(h.flatMap(x => x.sets)) : null; return today.length ? recordPrior(today, p) : p;
 }
-const svBigSheet = () => { const b = S.svBig, w = liveWorkout(), e = b && w && w.ex[b.i]; if (!e) return "";
+const svBigSheet = () => { const b = S.svBig, w = svW(), e = b && w && w.ex[b.i]; if (!e) return "";
   return `<div data-u="muscu"><h2 style="margin:0 0 4px">C'est bon ?</h2><p class="sm" style="margin:0 0 2px"><b>${esc(getEx(e.id).name)}</b></p><p class="sm mut" style="margin:0 0 14px">${esc(SVR.bigMsg(b.a, svWTxt))}</p>
     <div class="row" style="gap:8px"><button class="sec grow" data-act="svBigFix">Corriger</button><button class="grow" data-act="svBigOk">Oui, c'est bon</button></div></div>`; };
 function svAskMissing(k) {
@@ -11378,11 +11430,11 @@ function svAskMissing(k) {
 }
 function svRemove(i, at) {
   const st = svSt(); if (st.focus) svCommit(); st.focus = null; st.pad = null; st.bubble = null;
-  const w = liveWorkout(); if (!w || !w.ex[i]) return; const rows = svRows(i), row = rows[at]; if (!row) return; const e = w.ex[i];
+  const w = svW(); if (!w || !w.ex[i]) return; const rows = svRows(i), row = rows[at]; if (!row) return; const e = w.ex[i];
   const name = SVR.kindSay(row);
   if (row.logged) { const s0 = clone(e.sets[row.idx]), pend = SVR.pendOf(rows);
-    updW(o => { o.ex[i].sets.splice(row.idx, 1); o.ex[i].pend = pend; o.pendV = 2; });
-    svUndoShow(`${name} retirée`, () => updW(o => { const x = o.ex[i]; if (!x) return; x.sets.splice(Math.min(row.idx, x.sets.length), 0, s0); x.pend = pend; })); return; }
+    svUp(o => { o.ex[i].sets.splice(row.idx, 1); o.ex[i].pend = pend; o.pendV = 2; });
+    svUndoShow(`${name} retirée`, () => svUp(o => { const x = o.ex[i]; if (!x) return; x.sets.splice(Math.min(row.idx, x.sets.length), 0, s0); x.pend = pend; })); return; }
   const old = SVR.pendOf(rows), C = svChCur(); if (C && C.i === i) { if (C.idx === row.idx) S.chrono = null; else if (C.idx > row.idx) C.idx -= 1; }
   svPend(i, SVR.removePending(rows, at)); svUndoShow(`${name} retirée`, () => svPend(i, old));
 }
@@ -11453,8 +11505,8 @@ function svChTick() {
 // ---------- feuille « Type de série » (décision Séance 8 du 18/12 ; iPhone : app/type-serie.tsx) ----------
 // chaque type écrit en entier avec une phrase ; les techniques avancées rangées en bas ; « Voir le record » et « Retirer la série »
 function svTypeSheet() {
-  const t = S.svType, w = liveWorkout(); if (!t || !w || !w.ex[t.i]) return ""; const rows = svRows(t.i), row = rows[t.row]; if (!row) return "";
-  const rec = row.logged ? svRecs(w, t.i, mtOf(w.ex[t.i].id))[row.idx] : null;
+  const t = S.svType, w = svW(); if (!t || !w || !w.ex[t.i]) return ""; const rows = svRows(t.i), row = rows[t.row]; if (!row) return "";
+  const rec = row.logged && !svEdit() ? svRecs(w, t.i, mtOf(w.ex[t.i].id))[row.idx] : null;
   const item = ([k, l, n, why]) => `<button class="svtype${row.kind === k ? " on" : ""}" data-act="svType" data-v="${k}" role="radio" aria-checked="${row.kind === k}"><span class="svnum k-${k}${SVR.TECH.some(x => x[0] === k) ? " kt" : ""}">${esc(l)}</span><span class="grow"><b>${esc(n)}</b><span class="xs mut">${esc(why)}</span></span>${row.kind === k ? `<span class="svtyok" aria-hidden="true">✓</span>` : ""}</button>`;
   return `<div data-u="muscu" class="svtypes"><h2 style="margin:0">Type de série</h2><p class="xs mut" style="margin:2px 0 10px">${esc(getEx(w.ex[t.i].id).name)} · ${esc(SVR.kindName(row))}</p>
     ${rec ? `<button class="svtyrec" data-act="svTypeRec">🏆 Voir le record <span class="xs mut">· ${esc(recordLabel(rec, w.ex[t.i].sets[row.idx]))}</span></button>` : ""}
@@ -11464,9 +11516,9 @@ function svTypeSheet() {
 }
 // type choisi : la série déjà notée garde ses chiffres ; une ligne à faire en rest-pause / myo-reps ouvre ses reps (« 6+3+2 »)
 function svSetType(k) {
-  const t = S.svType; S.svType = null; closeSheet(); if (!t) return; const w = liveWorkout(); if (!w || !w.ex[t.i]) return;
+  const t = S.svType; S.svType = null; closeSheet(); if (!t) return; const w = svW(); if (!w || !w.ex[t.i]) return;
   const rows = svRows(t.i), r = rows[t.row]; if (!r || r.kind === k) return;
-  if (r.logged) { updW(o => { const s = o.ex[t.i] && o.ex[t.i].sets[r.idx]; if (s) o.ex[t.i].sets[r.idx] = SVR.kindPatch(s, k); }); return; }
+  if (r.logged) { svUp(o => { const s = o.ex[t.i] && o.ex[t.i].sets[r.idx]; if (s) o.ex[t.i].sets[r.idx] = SVR.kindPatch(s, k); }); return; }
   svPend(t.i, SVR.setKindPending(rows, t.row, k));
   if (SVR.isMulti(k) && SVR.colsOf(mtOf(w.ex[t.i].id)).some(c => c.f === "r")) svOpenCell(t.i, t.row, "r");
 }
@@ -11525,31 +11577,31 @@ Object.assign(ACT, {
   svOk: el => svLog(+el.dataset.i, +el.dataset.r),
   svDel: el => svRemove(+el.dataset.i, +el.dataset.r),
   svAddRow: el => svAddRow(+el.dataset.i),
-  svBigFix: () => { const b = S.svBig; S.svBig = null; closeSheet(); if (b) svOpenCell(b.i, b.at, b.a.f); },
-  svBigOk: () => { const b = S.svBig; S.svBig = null; closeSheet(); if (b) { S.svBigOk = { i: b.i, at: b.at }; svLog(b.i, b.at); } },
+  svBigFix: () => { const b = S.svBig; S.svBig = null; if (S.mf) S.mf.then = null; closeSheet(); if (b) svOpenCell(b.i, b.at, b.a.f); },
+  svBigOk: () => { const b = S.svBig; S.svBig = null; closeSheet(); if (b && svEdit()) { mfBigOk(b); return; } if (b) { S.svBigOk = { i: b.i, at: b.at }; svLog(b.i, b.at); } },
   svUndo: () => { const u = S.svUndo; S.svUndo = null; if (u) u.run(); render(); },
   svKey: el => { const st = svSt(); if (!st.focus || !st.pad) return; st.pad = SVR.padKey(st.pad, el.dataset.v, svPf(st.focus.i, st.focus.row, st.focus.field)); render(); },
-  svStep: el => { const st = svSt(), f = st.focus; if (!f) return; const w = liveWorkout(), X = svEx(w, f.i), rows = svRowsOf(X), r = rows[f.row], c = svCol(f.i, f.field), pf = svPfOf(r, c);
+  svStep: el => { const st = svSt(), f = st.focus; if (!f) return; const w = svW(), X = svEx(w, f.i), rows = svRowsOf(X), r = rows[f.row], c = svCol(f.i, f.field), pf = svPfOf(r, c);
     if (pf === "rp") { const p = SVR.parseReps(st.pad && !st.pad.fresh ? st.pad.text : SVR.cellShow(r, "r")), L = p ? (p.rp || [p.r]) : [0]; // − / + : la dernière mini-série
       L[L.length - 1] = Math.max(0, L[L.length - 1] + +el.dataset.v); st.pad = { text: L.join("+"), fresh: false }; render(); return; }
     const lb = pf === "w" && svLb(), cur = st.pad && !st.pad.fresh ? SVR.cellVal(pf, st.pad.text) : lb ? uWShow(r.vals[f.field]) : r.vals[f.field]; st.pad = { text: SVR.cellTxt(pf, SVR.stepBy(cur ?? 0, lb ? UNI.STEP : SVR.padStep(pf, X.step), +el.dataset.v)), fresh: false, man: pf === "min" }; render(); },
   svKind: el => { const st = svSt(), f = st.focus; if (!f) return; const res = svCommit(), rows = res ? res.rows : svRows(f.i), r = rows[f.row], k = el.dataset.v; if (!r) return;
-    if (r.logged) { updW(o => { const s = o.ex[f.i].sets[r.idx]; if (s) o.ex[f.i].sets[r.idx] = SVR.kindPatch(s, k); }); return; }
+    if (r.logged) { svUp(o => { const s = o.ex[f.i].sets[r.idx]; if (s) o.ex[f.i].sets[r.idx] = SVR.kindPatch(s, k); }); return; }
     svPend(f.i, SVR.setKindPending(rows, f.row, k)); },
   svRir: el => { const st = svSt(), f = st.focus; if (!f) return; const res = svCommit(), rows = res ? res.rows : svRows(f.i), r = rows[f.row]; if (!r) return; const v = r.rir === +el.dataset.v ? null : +el.dataset.v;
-    if (r.logged) { updW(o => { const s = o.ex[f.i].sets[r.idx]; if (s) s.rir = v; }); return; } svPend(f.i, SVR.typePending(rows, f.row, "rir", v)); },
-  svNext: () => { const st = svSt(), f = st.focus; if (!f) return; const res = svCommit(), rows = res ? res.rows : svRows(f.i), fields = SVR.colsOf(mtOf(liveWorkout().ex[f.i].id)).map(c => c.f);
-    const todo = rows.map((r, k) => (!r.logged || k === f.row ? k : -1)).filter(k => k >= 0), nx = SVR.nextCell(fields, todo, { row: f.row, field: f.field });
+    if (r.logged) { svUp(o => { const s = o.ex[f.i].sets[r.idx]; if (s) s.rir = v; }); return; } svPend(f.i, SVR.typePending(rows, f.row, "rir", v)); },
+  svNext: () => { const st = svSt(), f = st.focus; if (!f) return; const res = svCommit(), rows = res ? res.rows : svRows(f.i), fields = SVR.colsOf(mtOf(svW().ex[f.i].id)).map(c => c.f);
+    const todo = rows.map((r, k) => (!r.logged || k === f.row || svEdit() ? k : -1)).filter(k => k >= 0), nx = SVR.nextCell(fields, todo, { row: f.row, field: f.field });
     if (!nx) { st.focus = null; st.pad = null; render(); return; } svOpenCell(f.i, nx.row, nx.field); },
   svPadClose: () => svClose(),
   svExMenu: el => svExMenuOpen(+el.dataset.i),
   svRestAsk: el => { const i = +el.dataset.i, e = liveWorkout().ex[i], cur = restDefault(e.id);
     openSheet(svMenuSheet(`Repos après ${getEx(e.id).name}`, SV_REST.map(v => `<button data-act="svRestSet" data-i="${i}" data-v="${v}">${v === cur ? "✓ " : ""}${svRestTxt(v)}</button>`), "Pour cet exercice, à chaque séance")); },
   svRestSet: el => { const e = liveWorkout().ex[+el.dataset.i]; const v = setRest(e.id, +el.dataset.v); closeSheet(); toast(`Repos : ${svRestTxt(v)} pour cet exercice`); render(); },
-  svExNote: el => { const i = +el.dataset.i, w = liveWorkout(), e = w.ex[i];
-    openSheet(() => `<div data-u="muscu"><h2 style="margin:0 0 4px">Note de l'exercice</h2><p class="xs mut" style="margin:0 0 10px">Elle revient à la prochaine séance (ex. siège cran 4, prise neutre)</p><input id="svExNoteIn" maxlength="80" value="${esc(e.note || lastNote(e.id, w._id) || "")}">
+  svExNote: el => { const i = +el.dataset.i, w = svW(), e = w.ex[i], ed = svEdit();
+    openSheet(() => `<div data-u="muscu"><h2 style="margin:0 0 4px">Note de l'exercice</h2><p class="xs mut" style="margin:0 0 10px">Elle revient à la prochaine séance (ex. siège cran 4, prise neutre)</p><input id="svExNoteIn" maxlength="80" aria-label="Note de l'exercice" value="${esc(e.note || (ed ? "" : lastNote(e.id, w._id)) || "")}">
       <div class="row" style="gap:8px;margin-top:12px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="svExNoteOk" data-i="${i}">Enregistrer</button></div></div>`); },
-  svExNoteOk: el => { const i = +el.dataset.i, v = (($("#svExNoteIn") || {}).value || "").trim(); updW(o => { if (!o.ex[i]) return; if (v) o.ex[i].note = v; else delete o.ex[i].note; }); closeSheet(); },
+  svExNoteOk: el => { const i = +el.dataset.i, v = (($("#svExNoteIn") || {}).value || "").trim(); svUp(o => { if (!o.ex[i]) return; if (v) o.ex[i].note = v; else delete o.ex[i].note; }); closeSheet(); },
   svBarAsk: el => { const e = liveWorkout().ex[+el.dataset.i], bk = barOf(e.id), kg = barKg(bk);
     openSheet(() => `<div data-u="muscu"><h2 style="margin:0 0 4px">Poids de la ${BAR_LABEL[bk]}</h2><p class="xs mut" style="margin:0 0 10px">En ${svLb() ? "livres" : "kilos"}, barre seule. 0 si tu ne sais pas : on compte alors juste les disques.</p><input id="svBarIn" inputmode="decimal" value="${kg != null ? (svLb() ? uWNum(kg) : kgFr(kg)) : ""}">
       <div class="row" style="gap:8px;margin-top:12px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="svBarOk" data-v="${bk}">Enregistrer</button></div></div>`); },
@@ -11566,10 +11618,13 @@ Object.assign(ACT, {
   svChGo: el => svChGo(+el.dataset.i, +el.dataset.r),
   svChStop: () => svChStop(),
   svChStopBar: () => svChStop(),
-  svChResume: () => { const C = svChCur(); if (!C) return; const rows = svRows(C.i), at = rows.findIndex(r => !r.logged && r.idx === C.idx); if (at >= 0) svChGo(C.i, at); },
+  svChResume: svL(() => { const C = svChCur(); if (!C) return; const rows = svRows(C.i), at = rows.findIndex(r => !r.logged && r.idx === C.idx); if (at >= 0) svChGo(C.i, at); }),
   svChReset: () => svChReset(),
   svChFini: () => svChFini(),
 });
+
+// ✓ et chrono : toujours la séance en cours, même si une vieille séance est ouverte avec « Modifier » (modifseance.js)
+svLog = svL(svLog); svAskMissing = svL(svAskMissing); svChCur = svL(svChCur); svChGo = svL(svChGo); svChStop = svL(svChStop); svChReset = svL(svChReset); svChFini = svL(svChFini); svChBarHTML = svL(svChBarHTML);
 
 // l'onglet Séance : l'écran de l'app iPhone ; la Salle 3D garde son ancien écran (avec « Liste » pour revenir)
 (function () {
@@ -11583,7 +11638,7 @@ Object.assign(ACT, {
   // le chrono (barre du bas) se redessine après chaque rendu de la page
   const r0_ = render; render = function () { const out = r0_.apply(this, arguments); if (svChCur()) svChTick(); else { const el = document.getElementById("chronoBar"); if (el) el.remove(); } return out; };
   // clavier de l'ordinateur sur le pavé : chiffres, virgule, effacer, Entrée (case suivante), Échap (fermer)
-  document.addEventListener("keydown", ev => { const st = S.sv; if (!st || !st.focus || S.tab !== "workout" || isEditing() || S.sheet) return; const k = ev.key;
+  document.addEventListener("keydown", ev => { const st = svEdit() ? S.mf.sv : S.sv; if (!st || !st.focus || (S.tab !== "workout" && !svEdit()) || (st.focus.field === "rir" && ev.key !== "Escape") || isEditing() || S.sheet) return; const k = ev.key;
     if (/^[0-9]$/.test(k) || k === "," || k === "." || k === ":" || k === "+") { ACT.svKey({ dataset: { v: /[.:]/.test(k) ? "," : k } }); ev.preventDefault(); }
     else if (k === "Backspace") { ACT.svKey({ dataset: { v: "⌫" } }); ev.preventDefault(); }
     else if (k === "Enter" || k === "Tab") { ACT.svNext(); ev.preventDefault(); } else if (k === "Escape") { svClose(); ev.preventDefault(); } });
@@ -12708,14 +12763,15 @@ const DON = (() => {
   const csv = rows => "\uFEFF" + rows.map(r => r.map(cell).join(";")).join("\r\n") + "\r\n";
   const KIND = s => (s.wu ? "Échauffement" : s.k === "d" ? "Dégressive" : s.k === "f" ? "Échec" : typeof SVR !== "undefined" && SVR.kindOf(s) !== "n" ? `${SVR.typeOf(s.k)[2]}${Array.isArray(s.rp) && s.rp.length > 1 ? ` (${s.rp.join("+")})` : ""}` : "Normale"); // techniques avancées (18/12) : nom en entier, mini-séries entre parenthèses
   function csvSeances(docs, nameOf, mtOf) {
-    const rows = [["Date", "Heure", "Séance", "Exercice", "N°", "Type", "Charge", "Unité", "Reps", "Durée (s)", "Distance (km)", "RIR", "Note de séance"]];
+    // « Début de la séance » et « Fin de la séance » (23/12) : pour que notre import (recuperer.js) relise le tableau à l'identique
+    const rows = [["Date", "Heure", "Séance", "Exercice", "N°", "Type", "Charge", "Unité", "Reps", "Durée (s)", "Distance (km)", "RIR", "Note de séance", "Début de la séance", "Fin de la séance"]];
     Object.keys(docs).filter(k => k.startsWith("w-") && isObj(docs[k]) && !docs[k].live).map(k => docs[k]).sort((a, b) => (a.start || 0) - (b.start || 0)).forEach(w => {
-      const d0 = new Date(w.start || 0); let first = true;
+      const d0 = new Date(w.start || 0), d1 = new Date(w.end || w.start || 0), deb = `${hFr(d0)}:${two(d0.getSeconds())}`, fin = `${dFr(d1)} ${hFr(d1)}:${two(d1.getSeconds())}`; let first = true;
       (w.ex || []).forEach(e => (e.sets || []).forEach((s, j) => {
         const mt = mtOf(e.id) || "wr", hasW = mt === "wr" || mt === "lest" || mt === "assist" || +s.w > 0, ch = hasW ? num(s.w || 0, 2) : "";
         rows.push([dFr(d0), hFr(new Date(s.t || w.start || 0)), txt(w.name || "Séance"), txt(nameOf(e.id)), j + 1, KIND(s), ch,
           ch === "" ? "" : mt === "lest" ? "kg (lest)" : mt === "assist" ? "kg (aide)" : "kg", +s.r > 0 ? String(s.r) : "", +s.sec > 0 ? String(Math.round(s.sec)) : "",
-          +s.km > 0 ? num(s.km, 2) : "", s.rir != null && !s.wu ? String(s.rir) : "", first ? txt(w.notes || "") : ""]);
+          +s.km > 0 ? num(s.km, 2) : "", s.rir != null && !s.wu ? String(s.rir) : "", first ? txt(w.notes || "") : "", deb, fin]);
         first = false;
       }));
     });
@@ -12743,7 +12799,7 @@ function donFile(name, mime, text) {
 }
 // boutons de la carte « Mes données » (ui.js, profileView)
 const donButtonsHTML = () => `<div class="row" style="gap:8px"><button class="sec grow" data-act="donSave">Sauvegarder</button><button class="sec grow" data-act="donRestore">Restaurer</button></div>
-  <button class="sec" style="width:100%;margin-top:8px" data-act="donCsv">Tableau pour Excel</button>
+  <button class="sec" style="width:100%;margin-top:8px" data-act="donCsv">Tableau pour Excel</button>${typeof recupProfilHTML === "function" ? recupProfilHTML() : ""}
   <p class="xs mut" style="margin:8px 0 0">« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi. <button class="linkbtn" data-act="exportData">Copier en texte</button></p>`;
 const DON_LAB = { profile: "ton profil", program: "ton programme", settings: "tes réglages" };
 function donLabel(k, v) {
@@ -12812,6 +12868,432 @@ Object.assign(ACT, {
 document.addEventListener("change", ev => { const el = ev.target; if (!el || !el.dataset || el.dataset.don !== "file") return;
   const f = el.files && el.files[0]; el.value = ""; if (!f) return;
   const r = new FileReader(); r.onload = () => donRestoreText(String(r.result || "")); r.onerror = () => toast("Fichier illisible"); r.readAsText(f); });
+
+// ===================== RÉCUPÉRER MON HISTORIQUE : RÈGLES (décision de Vuthy du 23/12/2026) =====================
+// Importer ses séances d'une autre appli (fichier d'export CSV) ou d'un tableau. Règles pures, sans écran ni données de l'app :
+// testées par dev/testimport.py (dans la page) et par mobile/src/data/import-histo.test.ts (Node, mêmes fichiers d'exemple).
+// Écrans : recupvue.js. Fichiers d'exemple : dev/exemples-import/.
+//  · on lit le fichier (UTF-8, UTF-16 ou ancien codage Windows), on trouve le séparateur (« , » « ; » tabulation) et les guillemets ;
+//  · on devine toujours d'abord (Vuthy, 23/12) : forme connue par ses colonnes (lecteurs ci-dessous), sinon colonnes devinées par leur nom puis par
+//    leur contenu ; date + exercice + un chiffre trouvés = droit à l'aperçu ;
+//  · « Corriger » (reread) : la personne change une colonne, l'unité ou l'ordre de la date, pour un tableau comme pour une forme connue ;
+//  · une ligne = une série ; les séries d'un même début et d'un même nom de séance forment une séance ;
+//  · RIEN n'est corrigé en silence : l'unité lue est montrée (avec la question « C'était en lb ? »), les valeurs bizarres sont montrées,
+//    les doublons (séance qui commence à moins d'une minute d'une séance déjà là) sont laissés ;
+//  · tout est gardé en kg en pleine précision (1 lb = 0,45359237 kg, comme unites.js).
+// Les lecteurs portent un nom neutre (la forme du fichier) ; la liste des applis montrée à la personne est dans recupvue.js.
+var IMP = (() => {
+  const LB = 0.45359237;
+  // ---------- 1. octets → texte ----------
+  // UTF-8 (avec ou sans BOM), UTF-16 (BOM), sinon l'ancien codage Windows (cp1252) : jamais de lettres cassées comme « DÃ©veloppÃ© »
+  const CP = { 128: 8364, 130: 8218, 131: 402, 132: 8222, 133: 8230, 134: 8224, 135: 8225, 136: 710, 137: 8240, 138: 352, 139: 8249, 140: 338, 142: 381,
+    145: 8216, 146: 8217, 147: 8220, 148: 8221, 149: 8226, 150: 8211, 151: 8212, 152: 732, 153: 8482, 154: 353, 155: 8250, 156: 339, 158: 382, 159: 376 };
+  function utf8(b, i0) {
+    let s = "", i = i0;
+    while (i < b.length) {
+      const c = b[i];
+      if (c < 0x80) { s += String.fromCharCode(c); i++; continue; }
+      const n = c >= 0xc2 && c <= 0xdf ? 1 : c >= 0xe0 && c <= 0xef ? 2 : c >= 0xf0 && c <= 0xf4 ? 3 : -1;
+      if (n < 0 || i + n >= b.length) return null;
+      let cp = c & (n === 1 ? 0x1f : n === 2 ? 0x0f : 0x07);
+      for (let k = 1; k <= n; k++) { const d = b[i + k]; if (d === undefined || (d & 0xc0) !== 0x80) return null; cp = (cp << 6) | (d & 0x3f); }
+      if ((n === 2 && cp < 0x800) || (n === 3 && (cp < 0x10000 || cp > 0x10ffff)) || (cp >= 0xd800 && cp <= 0xdfff)) return null;
+      s += String.fromCodePoint(cp); i += n + 1;
+    }
+    return s;
+  }
+  function utf16(b, i0, le) { let s = ""; for (let i = i0; i + 1 < b.length; i += 2) s += String.fromCharCode(le ? b[i] | (b[i + 1] << 8) : (b[i] << 8) | b[i + 1]); return s; }
+  function decode(bytes) {
+    const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
+    if (b[0] === 0xff && b[1] === 0xfe) return utf16(b, 2, true);
+    if (b[0] === 0xfe && b[1] === 0xff) return utf16(b, 2, false);
+    const bom = b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf ? 3 : 0, u = utf8(b, bom);
+    if (u != null) return u;
+    let s = ""; for (let i = 0; i < b.length; i++) s += String.fromCharCode(CP[b[i]] || b[i]); return s;
+  }
+  // ---------- 2. texte → lignes et colonnes ----------
+  function sepOf(text) {
+    const line = String(text).split(/\r?\n/).find(l => l.trim()) || ""; const n = { ",": 0, ";": 0, "\t": 0 }; let q = false;
+    for (const c of line) { if (c === '"') q = !q; else if (!q && c in n) n[c]++; }
+    return n["\t"] > n[";"] && n["\t"] > n[","] ? "\t" : n[";"] > n[","] ? ";" : ",";
+  }
+  function parseCSV(text) {
+    const t = String(text || "").replace(/^\uFEFF/, ""), sep = sepOf(t), rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; continue; }
+      if (c === '"' && cell.trim() === "") { q = true; cell = ""; }
+      else if (c === sep) { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+      else cell += c;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    return rows.map(r => r.map(x => x.trim())).filter(r => r.some(x => x !== ""));
+  }
+  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, " ").trim();
+  // ---------- 3. nombres, durées, dates ----------
+  // « 80 » « 80,5 » « 80.5 » « 1 234,5 » « 80 kg » → nombre ; vide ou illisible → null
+  function num(v) {
+    let s = String(v ?? "").trim().replace(/[\s\u00a0\u202f]/g, "").replace(/(kg|kgs|lbs?|km|mi|s|sec|reps?)$/i, ""); if (!s) return null;
+    if (/^-?\d{1,3}(\.\d{3})+,\d+$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); // 1.234,5
+    else if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, ""); // 1,234.5
+    else s = s.replace(",", ".");
+    const x = Number(s); return isFinite(x) ? x : null;
+  }
+  // durée → secondes : « 44m » « 1h 5m » « 1h05 » « 45:30 » « 1:02:03 » « 3600 » (nombre seul : secondes, sauf `min` = minutes)
+  function dur(v, min) {
+    const s = String(v ?? "").trim().toLowerCase(); if (!s) return null;
+    if (/^\d+(\.\d+)?$/.test(s)) return min ? +s * 60 : +s;
+    let m = s.match(/^(\d+):(\d{2})(?::(\d{2}))?$/); if (m) return m[3] != null ? +m[1] * 3600 + +m[2] * 60 + +m[3] : min ? +m[1] * 3600 + +m[2] * 60 : +m[1] * 60 + +m[2];
+    let t = 0, ok = false; const re = /(\d+(?:[.,]\d+)?)\s*(h|hr|hrs|hours?|heures?|min|mins|minutes?|m|s|sec|secs|seconds?|secondes?)\b/g;
+    while ((m = re.exec(s))) { ok = true; const x = +m[1].replace(",", "."), u = m[2][0]; t += u === "h" ? x * 3600 : u === "m" ? x * 60 : x; }
+    if (!ok && (m = s.match(/^(\d+)\s*h\s*(\d{1,2})$/))) return +m[1] * 3600 + +m[2] * 60;
+    return ok ? Math.round(t) : null;
+  }
+  const MOIS = { jan: 0, janv: 0, ene: 0, enero: 0, feb: 1, fev: 1, fevr: 1, febr: 1, mar: 2, mars: 2, marz: 2, apr: 3, avr: 3, avril: 3, abr: 3, abril: 3, may: 4, mai: 4, mayo: 4,
+    jun: 5, juin: 5, junio: 5, jul: 6, juil: 6, juillet: 6, julio: 6, aug: 7, aou: 7, aout: 7, ago: 7, agosto: 7, sep: 8, sept: 8, set: 8, septembre: 8, septiembre: 8, oct: 9, octobre: 9, octubre: 9,
+    nov: 10, novembre: 10, noviembre: 10, dec: 11, decembre: 11, dic: 11, diciembre: 11 };
+  const monthOf = w => { w = norm(w); if (w in MOIS) return MOIS[w]; const k = Object.keys(MOIS).find(x => x.length >= 3 && w.startsWith(x)); return k != null ? MOIS[k] : null; };
+  const hm = (h, ap) => (ap === "pm" && h < 12 ? h + 12 : ap === "am" && h === 12 ? 0 : h);
+  // « 2023-07-30 16:49:28 » « 2023-07-30T16:49:28Z » « 30/07/2023 » « 07/30/2023 6:30 PM » « 15 Dec 2024, 18:30 » « Dec 15, 2024 6:30 PM »
+  // → { t (ms, heure locale ; UTC si le texte a un fuseau), time (l'heure était écrite) } ; null si illisible. dayFirst : jj/mm (sinon mm/jj)
+  function date(v, dayFirst) {
+    const s = String(v ?? "").trim(); if (!s) return null; let m;
+    if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i))) {
+      const [y, mo, d, h, mi, se, z] = [+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0), m[7]];
+      if (mo > 11 || d < 1 || d > 31) return null;
+      if (z) { const off = z.toUpperCase() === "Z" ? 0 : (z[0] === "-" ? -1 : 1) * (+z.slice(1, 3) * 60 + +z.replace(":", "").slice(3, 5)); return { t: Date.UTC(y, mo, d, h, mi, se) - off * 60000, time: m[4] != null }; }
+      return { t: new Date(y, mo, d, h, mi, se).getTime(), time: m[4] != null };
+    }
+    if ((m = s.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})(?:[ ,T]+(\d{1,2})[:h](\d{2})(?::(\d{2}))?\s*(am|pm)?)?$/i))) {
+      let a = +m[1], b = +m[2], y = +m[3]; if (y < 100) y += 2000; const [d, mo] = dayFirst === false ? [b, a] : [a, b];
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+      return { t: new Date(y, mo - 1, d, hm(+(m[4] || 0), (m[7] || "").toLowerCase()), +(m[5] || 0), +(m[6] || 0)).getTime(), time: m[4] != null };
+    }
+    // mois en lettres (anglais, français, espagnol)
+    const tm = s.match(/(\d{1,2})[:h](\d{2})(?::(\d{2}))?\s*(am|pm)?/i), rest = (tm ? s.replace(tm[0], " ") : s).replace(/[,.]/g, " ");
+    const words = rest.split(/\s+/).filter(Boolean); let d = null, mo = null, y = null;
+    for (const w of words) { if (/^\d{4}$/.test(w)) y = +w; else if (/^\d{1,2}(st|nd|rd|th|er)?$/i.test(w)) d = parseInt(w, 10); else if (/^[a-zéû]+$/i.test(w) && mo == null) mo = monthOf(w); }
+    if (y == null || mo == null || d == null || d < 1 || d > 31) return null;
+    return { t: new Date(y, mo, d, tm ? hm(+tm[1], (tm[4] || "").toLowerCase()) : 0, tm ? +tm[2] : 0, tm && tm[3] ? +tm[3] : 0).getTime(), time: !!tm };
+  }
+  // jj/mm ou mm/jj : d'après toutes les dates du fichier (un 1er nombre > 12 = jour d'abord ; un 2e > 12 = mois d'abord) ; sinon jour d'abord
+  function dayFirstOf(values) {
+    let a = false, b = false;
+    values.forEach(v => { const m = String(v || "").trim().match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-]\d{2,4}/); if (!m) return; if (+m[1] > 12) a = true; if (+m[2] > 12) b = true; });
+    return a || !b;
+  }
+  // la date d'une colonne : { ex (un exemple en chiffres, si possible un qui se lit dans les deux sens), df (jour d'abord ?) } ; ex null : ordre sans doute (2023-07-30, « 15 Dec 2024 »)
+  function dateInfo(values) {
+    const N = values.map(v => String(v || "").trim()).map(v => [v, v.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-]\d{2,4}/)]).filter(x => x[1]);
+    const amb = N.find(([, m]) => +m[1] <= 12 && +m[2] <= 12 && +m[1] !== +m[2]);
+    return { ex: N.length ? (amb || N[0])[0] : null, df: dayFirstOf(values) };
+  }
+  // ---------- 4. les lecteurs (un par forme de fichier) ----------
+  // H : en-tête normalisé → index ; col(...noms) = 1re colonne trouvée
+  const head = hdr => { const H = {}; hdr.forEach((h, i) => { const k = norm(h); if (k && !(k in H)) H[k] = i; }); return H; };
+  const pick = (H, names) => { for (const n of names) if (n in H) return H[n]; return -1; };
+  const has = (H, ...names) => names.every(n => n in H);
+  const cellOf = (r, i) => (i >= 0 ? r[i] ?? "" : "");
+  const unitOf = v => { const u = norm(v); return /^(lb|lbs|livres?|pounds?|libras?)$/.test(u) ? "lb" : /^(kg|kgs|kilos?|kilogrammes?|kilogramos?)/.test(u) ? "kg" : null; };
+  // type de série écrit dans le fichier → { wu, k } (échauffement, dégressive, échec)
+  function kindOf(v) {
+    const s = norm(v);
+    if (/^(w|wu|warm ?up|warmup|echauffement|echauff|calentamiento)$/.test(s)) return { wu: true };
+    if (/^(d|drop ?set|dropset|degressive|drop)$/.test(s)) return { k: "d" };
+    if (/^(f|failure|echec|al fallo|fallo)$/.test(s)) return { k: "f" };
+    return {};
+  }
+  const READERS = [
+    { // séries par ligne, colonnes « Date · Workout Name · Exercise Name · Set Order · Weight · Reps… » (deux versions : « , » ou « ; », avec ou sans « Weight Unit »)
+      id: "csvSeriesNomExercice",
+      cols: { date: ["date"], seance: ["workout name"], exercice: ["exercise name"], charge: ["weight", "weight kg", "weight kgs", "weight lbs", "weight lb"], unite: ["weight unit"], reps: ["reps"], serie: ["set order"], duree: ["seconds", "duration seconds"], distance: ["distance", "distance km", "distance mi", "distance miles"], note: ["notes"] },
+      test: H => has(H, "exercise name", "set order") && ("date" in H || "workout name" in H),
+      read(rows, H, ctx) {
+        const c = { date: pick(H, ["date"]), name: pick(H, ["workout name"]), dur: pick(H, ["workout duration", "duration"]), ex: pick(H, ["exercise name"]), set: pick(H, ["set order"]),
+          w: pick(H, ["weight", "weight kg", "weight kgs", "weight lbs", "weight lb"]), wu: pick(H, ["weight unit"]), r: pick(H, ["reps"]), km: pick(H, ["distance", "distance km", "distance mi", "distance miles"]),
+          ku: pick(H, ["distance unit"]), sec: pick(H, ["seconds", "duration seconds"]), note: pick(H, ["notes"]), wnote: pick(H, ["workout notes"]), rpe: pick(H, ["rpe"]) };
+        const hu = "weight lbs" in H || "weight lb" in H ? "lb" : "weight kg" in H || "weight kgs" in H ? "kg" : null, hk = "distance mi" in H || "distance miles" in H ? "mi" : null;
+        const df = ctx.df ?? dayFirstOf(rows.map(r => cellOf(r, c.date)));
+        return rows.map(r => {
+          const so = cellOf(r, c.set), kd = /^\d+$/.test(so) ? {} : kindOf(so); if (so && !/^\d+$/.test(so) && !kd.wu && !kd.k) return null; // « Rest Timer » et autres lignes qui ne sont pas des séries
+          const d = date(cellOf(r, c.date), df); const du = cellOf(r, c.dur);
+          return { d, key: cellOf(r, c.date) + "|" + cellOf(r, c.name), name: cellOf(r, c.name), durS: du ? dur(du, false) : null, ex: cellOf(r, c.ex), n: /^\d+$/.test(so) ? +so : null, ...kd,
+            w: num(cellOf(r, c.w)), u: unitOf(cellOf(r, c.wu)) || hu, r: num(cellOf(r, c.r)), sec: num(cellOf(r, c.sec)), km: num(cellOf(r, c.km)),
+            ku: hk || (norm(cellOf(r, c.ku)).startsWith("mi") ? "mi" : norm(cellOf(r, c.ku)) === "m" ? "m" : null), note: cellOf(r, c.note), wnote: cellOf(r, c.wnote), rpe: num(cellOf(r, c.rpe)) };
+        });
+      },
+    },
+    { // séries par ligne, colonnes « title · start_time · end_time · exercise_title · set_index · set_type · weight_kg | weight_lbs · reps… »
+      id: "csvSeriesTitreDebut",
+      cols: { date: ["start time"], seance: ["title"], exercice: ["exercise title"], charge: ["weight kg", "weight lbs", "weight lb", "weight"], reps: ["reps"], serie: ["set index"], type: ["set type"], duree: ["duration seconds", "duration"], distance: ["distance km", "distance miles", "distance mi", "distance"], note: ["exercise notes"] },
+      test: H => has(H, "exercise title", "start time") && ("set index" in H || "set type" in H),
+      read(rows, H, ctx) {
+        const c = { name: pick(H, ["title"]), st: pick(H, ["start time"]), en: pick(H, ["end time"]), desc: pick(H, ["description"]), ex: pick(H, ["exercise title"]), set: pick(H, ["set index"]),
+          typ: pick(H, ["set type"]), w: pick(H, ["weight kg", "weight lbs", "weight lb", "weight"]), r: pick(H, ["reps"]), km: pick(H, ["distance km", "distance miles", "distance mi", "distance"]),
+          sec: pick(H, ["duration seconds", "duration"]), note: pick(H, ["exercise notes"]), rpe: pick(H, ["rpe"]) };
+        const hu = "weight lbs" in H || "weight lb" in H ? "lb" : "weight kg" in H ? "kg" : null, hk = "distance miles" in H || "distance mi" in H ? "mi" : null;
+        const df = ctx.df ?? dayFirstOf(rows.map(r => cellOf(r, c.st)));
+        return rows.map(r => { const d = date(cellOf(r, c.st), df), e = date(cellOf(r, c.en), df);
+          return { d, key: cellOf(r, c.st) + "|" + cellOf(r, c.name), name: cellOf(r, c.name), end: e ? e.t : null, ex: cellOf(r, c.ex), n: num(cellOf(r, c.set)), ...kindOf(cellOf(r, c.typ)),
+            w: num(cellOf(r, c.w)), u: hu, r: num(cellOf(r, c.r)), sec: num(cellOf(r, c.sec)), km: num(cellOf(r, c.km)), ku: hk, note: cellOf(r, c.note), wnote: cellOf(r, c.desc), rpe: num(cellOf(r, c.rpe)) }; });
+      },
+    },
+    { // séries par ligne, colonnes « Workout DateTime · Day Name · Exercise · Is Warmup Set? · Completed Reps · Completed Weight Value · Completed Weight Unit… »
+      id: "csvSeriesFaitPrevu",
+      cols: { date: ["workout datetime"], seance: ["day name"], exercice: ["exercise"], charge: ["completed weight value"], unite: ["completed weight unit"], reps: ["completed reps"], note: ["notes"] },
+      test: H => has(H, "workout datetime", "exercise") && ("completed reps" in H || "completed weight value" in H),
+      read(rows, H, ctx) {
+        const c = { st: pick(H, ["workout datetime"]), name: pick(H, ["day name"]), prog: pick(H, ["program"]), ex: pick(H, ["exercise"]), wu: pick(H, ["is warmup set"]), r: pick(H, ["completed reps"]),
+          w: pick(H, ["completed weight value"]), u: pick(H, ["completed weight unit"]), rpe: pick(H, ["completed rpe"]), t: pick(H, ["completed reps time"]), note: pick(H, ["notes"]) };
+        const df = ctx.df ?? dayFirstOf(rows.map(r => cellOf(r, c.st)));
+        return rows.map(r => { const d = date(cellOf(r, c.st), df), st = date(cellOf(r, c.t), df), wu = /^(1|true|yes|oui|y)$/i.test(cellOf(r, c.wu));
+          return { d, key: cellOf(r, c.st), name: cellOf(r, c.name) || cellOf(r, c.prog), ex: cellOf(r, c.ex), n: null, wu: wu || undefined, setT: st && st.time ? st.t : null,
+            w: num(cellOf(r, c.w)), u: unitOf(cellOf(r, c.u)), r: num(cellOf(r, c.r)), note: cellOf(r, c.note), rpe: num(cellOf(r, c.rpe)) }; });
+      },
+    },
+    { // notre « Tableau pour Excel » (donnees.js) : relu à l'identique (aller-retour testé)
+      id: "csvNotreTableau",
+      cols: { date: ["date"], heure: ["heure"], seance: ["seance"], exercice: ["exercice"], charge: ["charge"], unite: ["unite"], reps: ["reps"], serie: ["n", "no"], type: ["type"], duree: ["duree s"], distance: ["distance km"] },
+      test: H => has(H, "date", "heure", "seance", "exercice", "charge", "unite", "reps") && ("n" in H || "no" in H),
+      read(rows, H, ctx) {
+        const c = { date: pick(H, ["date"]), h: pick(H, ["heure"]), name: pick(H, ["seance"]), ex: pick(H, ["exercice"]), n: pick(H, ["n", "no"]), typ: pick(H, ["type"]), w: pick(H, ["charge"]),
+          u: pick(H, ["unite"]), r: pick(H, ["reps"]), sec: pick(H, ["duree s"]), km: pick(H, ["distance km"]), rir: pick(H, ["rir"]), wnote: pick(H, ["note de seance"]),
+          deb: pick(H, ["debut de la seance"]), fin: pick(H, ["fin de la seance"]) }, df = ctx.df ?? true;
+        return rows.map(r => { const day = cellOf(r, c.date), deb = cellOf(r, c.deb), d = date(day + (deb ? " " + deb : ""), df), fin = cellOf(r, c.fin), st = date(day + " " + cellOf(r, c.h), df);
+          const typ = cellOf(r, c.typ), un = norm(cellOf(r, c.u)), k = typeOfOurs(typ);
+          let e = fin ? date(fin, df) : null; if (e && d && e.t < d.t) e = null;
+          return { d, key: day + "|" + (deb || "") + "|" + cellOf(r, c.name), name: unq(cellOf(r, c.name)), end: e ? e.t : null, ex: unq(cellOf(r, c.ex)), n: num(cellOf(r, c.n)), ...k,
+            w: num(cellOf(r, c.w)), u: un.startsWith("lb") ? "lb" : un ? "kg" : null, mt: un.includes("lest") ? "lest" : un.includes("aide") ? "assist" : null, r: num(cellOf(r, c.r)),
+            sec: num(cellOf(r, c.sec)), km: num(cellOf(r, c.km)), rir: num(cellOf(r, c.rir)), wnote: unq(cellOf(r, c.wnote)), setT: st && st.time ? st.t : null }; });
+      },
+    },
+  ];
+  const unq = v => (/^'[=+\-@\t\r]/.test(v) ? v.slice(1) : v); // notre tableau protège les textes qui ressemblent à une formule (« '-Push ») : on retire l'apostrophe
+  // colonne Type de notre tableau : « Échauffement », « Dégressive », « Échec », « Rest-pause (6+3+2) »… (noms de seancerows.js)
+  const OUR_TECH = { "rest pause": "rp", "myo reps": "my", "pause": "pa", "tempo": "tp", "partielles": "pt", "amrap": "am", "negatives": "ng" };
+  function typeOfOurs(v) {
+    const s = String(v || ""), base = norm(s.replace(/\(.*\)/, "")), rp = (s.match(/\(([\d+\s]+)\)/) || [])[1];
+    if (base === "echauffement") return { wu: true };
+    if (base === "degressive") return { k: "d" };
+    if (base === "echec") return { k: "f" };
+    if (OUR_TECH[base]) { const o = { k: OUR_TECH[base] }; if (rp) { const a = rp.split("+").map(x => +x.trim()).filter(x => x > 0); if (a.length > 1) o.rp = a; } return o; }
+    return {};
+  }
+  // « Un tableau » : la personne dit quelle colonne contient quoi ; on propose d'après les noms des colonnes (FR, EN, ES)
+  const FIELDS = [
+    ["date", "Date", ["date", "jour", "fecha", "day", "dia", "datum", "workout date", "start time", "workout datetime"]],
+    ["heure", "Heure", ["heure", "time", "hora", "debut", "start"]],
+    ["seance", "Séance", ["seance", "workout", "workout name", "session", "entrainement", "entreno", "rutina", "routine", "title", "titre", "programme", "day name"]],
+    ["exercice", "Exercice", ["exercice", "exercise", "exercise name", "exercise title", "ejercicio", "exo", "mouvement", "movement", "lift"]],
+    ["charge", "Charge", ["charge", "poids", "weight", "peso", "kg", "lbs", "lb", "load", "carga", "weight kg", "weight lbs"]],
+    ["unite", "Unité", ["unite", "unit", "unidad", "weight unit"]],
+    ["reps", "Reps", ["reps", "rep", "repetitions", "repeticiones", "repetition"]],
+    ["nbs", "Nombre de séries", ["series", "sets", "nb series", "nombre de series", "nb sets", "set count"]],
+    ["serie", "N° de série", ["serie", "set", "n", "no", "set order", "set index", "numero"]],
+    ["type", "Type de série", ["type", "set type", "tipo"]],
+    ["duree", "Durée (s)", ["duree", "duration", "seconds", "secondes", "tiempo", "duree s"]],
+    ["distance", "Distance (km)", ["distance", "distancia", "km", "distance km"]],
+    ["note", "Note", ["note", "notes", "commentaire", "comment", "nota", "notas"]],
+  ];
+  function guessCols(hdr, rows) {
+    const H = hdr.map(norm), used = new Set(), out = {};
+    FIELDS.forEach(([k, , al]) => { const i = H.findIndex((h, j) => !used.has(j) && al.includes(h)); if (i >= 0) { out[k] = i; used.add(i); } });
+    FIELDS.forEach(([k, , al]) => { if (k in out) return; const i = H.findIndex((h, j) => !used.has(j) && al.some(a => a.length > 3 && h.includes(a))); if (i >= 0) { out[k] = i; used.add(i); } });
+    if (rows && rows.length) guessByContent(hdr, rows.slice(0, 200), out);
+    return out;
+  }
+  // ce que le nom ne dit pas (ou dit mal : « Jour » = « Lundi »), le contenu le dit : une colonne de dates, une colonne de noms d'exercices connus.
+  // Des chiffres sans nom de colonne ne sont pas devinés : charge ou reps, on demande.
+  function guessByContent(hdr, rows, out) {
+    const part = (i, ok) => { const v = rows.map(r => cellOf(r, i)).filter(x => String(x).trim()); return v.length ? v.filter(ok).length / v.length : 0; };
+    const best = (ok, min) => { let b = null, m = min; hdr.forEach((h, i) => { const p = part(i, ok); if (p > m) { b = i; m = p; } }); return b; };
+    const put = (k, i) => { Object.keys(out).forEach(x => { if (out[x] === i) delete out[x]; }); out[k] = i; };
+    const isDate = v => !!date(v), isEx = v => !!tableId(v);
+    if (out.date == null || part(out.date, isDate) < 0.2) { const i = best(isDate, 0.8); if (i != null) put("date", i); }
+    if (out.exercice == null) { const i = best(isEx, 0.3); if (i != null) put("exercice", i); }
+  }
+  const colsOk = c => c && c.date != null && c.exercice != null && (c.reps != null || c.charge != null || c.duree != null || c.distance != null);
+  // ce qui manque pour lire le fichier : « date », « exercice », « chiffre » (charge, reps, durée ou distance)
+  const colsMissing = c => [c.date == null && "date", c.exercice == null && "exercice", c.reps == null && c.charge == null && c.duree == null && c.distance == null && "chiffre"].filter(Boolean);
+  function readTable(rows, cols, hdr, ctx) {
+    const c = k => (cols[k] != null ? cols[k] : -1), hu = c("charge") >= 0 ? unitOf((norm(hdr[c("charge")]).match(/\b(kg|kgs|lb|lbs)\b/) || [])[0]) : null;
+    const df = ctx.df ?? dayFirstOf(rows.map(r => cellOf(r, c("date"))));
+    const out = [];
+    rows.forEach(r => { const ds = cellOf(r, c("date")), hs = cellOf(r, c("heure")), d = date(ds + (hs && !/\d:\d/.test(ds) ? " " + hs : ""), df);
+      const base = { d, key: ds + "|" + hs + "|" + cellOf(r, c("seance")), name: cellOf(r, c("seance")), ex: cellOf(r, c("exercice")), n: num(cellOf(r, c("serie"))), ...kindOf(cellOf(r, c("type"))),
+        w: num(cellOf(r, c("charge"))), u: unitOf(cellOf(r, c("unite"))) || hu, r: num(cellOf(r, c("reps"))), sec: num(cellOf(r, c("duree"))), km: num(cellOf(r, c("distance"))), note: cellOf(r, c("note")) };
+      const nb = num(cellOf(r, c("nbs"))); // « 3 séries de 10 » sur une ligne → 3 séries
+      if (nb > 1 && nb <= 20 && Number.isInteger(nb)) for (let j = 0; j < nb; j++) out.push(Object.assign({}, base, { n: j + 1 })); else out.push(base); });
+    return out;
+  }
+  // ---------- 5. lire un fichier : forme reconnue + séances ----------
+  // → { ok, reader (id ou "tableau"), hdr, rows (données brutes), cols (champ → n° de colonne), fields (champs qu'on peut corriger), sets } ;
+  // ok = false : il manque une colonne indispensable
+  function read(text) {
+    const all = parseCSV(text); if (all.length < 2) return { ok: false, why: "vide", hdr: all[0] || [], rows: [], cols: {}, fields: [], sets: [] };
+    const H = head(all[0]), known = READERS.find(x => x.test(H));
+    // un tableau sans ligne de titres : la 1re ligne contient déjà une date → colonnes « Colonne 1, 2, 3… »
+    const bare = !known && all[0].some(v => date(v)), hdr = bare ? all[0].map((_, i) => "Colonne " + (i + 1)) : all[0], rows = bare ? all : all.slice(1);
+    const cols = {}; if (known) Object.keys(known.cols).forEach(k => { const i = pick(H, known.cols[k]); if (i >= 0) cols[k] = i; });
+    return reread({ reader: known ? known.id : "tableau", hdr, rows, cols: known ? cols : guessCols(hdr, rows) });
+  }
+  // relire le même fichier avec des choix de la personne : fix = { cols (champ → n° de colonne), df (jour d'abord ? null = deviné) } ; l'unité se choisit dans group
+  function reread(R, fix) {
+    const cols = Object.assign({}, (fix && fix.cols) || R.cols), ctx = { df: fix && fix.df != null ? fix.df : null }, K = READERS.find(x => x.id === R.reader), ok = colsOk(cols);
+    const o = { ok, reader: R.reader, hdr: R.hdr, rows: R.rows, cols, fields: K ? Object.keys(K.cols) : FIELDS.map(f => f[0]), sets: [] };
+    if (!ok) return o;
+    if (!K) { o.sets = readTable(R.rows, cols, R.hdr, ctx); return o; }
+    // forme connue : le lecteur garde ses règles (échauffement, fin de séance, effort…) ; chaque champ changé reçoit la colonne choisie
+    const H = head(R.hdr), moved = []; let W = R.hdr.length;
+    Object.keys(K.cols).forEach(k => { const at = pick(H, K.cols[k]), to = cols[k] != null ? cols[k] : -1; if (at === to) return; let slot = at; if (slot < 0) { slot = W++; H[K.cols[k][0]] = slot; } moved.push([slot, to]); });
+    const rows = moved.length ? R.rows.map(r => { const x = Array.from({ length: W }, (_, i) => r[i] ?? ""); moved.forEach(([slot, to]) => { x[slot] = cellOf(r, to); }); return x; }) : R.rows;
+    o.sets = K.read(rows, H, ctx).filter(Boolean); return o;
+  }
+  // ---------- 6. séries → séances ----------
+  // une série gardée : il faut une date lisible, un exercice et au moins un chiffre (charge, reps, durée ou distance)
+  const useful = s => s && s.d && s.ex && [s.w, s.r, s.sec, s.km].some(x => x != null && x !== 0);
+  // unité de la charge : celle du fichier si elle y est ; sinon « ? » (kg par défaut). opt.unit = « kg » ou « lb » : choisie par la personne pour tout le fichier
+  function unitInfo(sets) { const u = new Set(sets.filter(useful).filter(s => s.w).map(s => s.u || "?")); return { said: !u.has("?"), units: [...u] }; }
+  const toKm = (x, ku) => (x == null ? null : ku === "mi" ? x * 1.609344 : ku === "m" ? x / 1000 : x);
+  // RPE (effort sur 10) → RIR (reps en réserve) : 10 − RPE, de 0 à 5 ; rien sinon
+  const rirOf = (s) => (s.rir != null ? s.rir : s.rpe != null && s.rpe >= 5 && s.rpe <= 10 ? Math.min(5, Math.max(0, Math.round(10 - s.rpe))) : null);
+  function group(sets, opt) {
+    opt = opt || {}; const by = new Map();
+    sets.filter(useful).forEach(s => {
+      let g = by.get(s.key); if (!g) { g = { key: s.key, name: s.name, start: s.d.t, time: s.d.time, end: s.end || null, durS: s.durS || null, notes: "", ex: [], exAt: new Map() }; by.set(s.key, g); }
+      if (s.wnote && !g.notes) g.notes = s.wnote;
+      if (s.end && !g.end) g.end = s.end; if (s.durS && !g.durS) g.durS = s.durS;
+      let e = g.exAt.get(s.ex); if (!e) { e = { name: s.ex, sets: [] }; g.exAt.set(s.ex, e); g.ex.push(e); }
+      const u = opt.unit || s.u || "kg";
+      const o = {}; if (s.w != null) o.w = u === "lb" ? s.w * LB : s.w; else o.w = 0;
+      if (s.r != null) o.r = s.r; if (s.sec) o.sec = s.sec; const km = toKm(s.km, s.ku); if (km) o.km = km;
+      if (s.wu) o.wu = true; if (s.k) o.k = s.k; if (s.rp) o.rp = s.rp; const rir = rirOf(s); if (rir != null && !s.wu) o.rir = rir; if (s.setT) o.t = s.setT;
+      o._n = s.n; o._u = u; o._raw = s.w; o._d = s.d.t; e.sets.push(o);
+    });
+    const ws = [...by.values()].map(g => { g.ex.forEach(e => { if (e.sets.every(x => x._n != null)) e.sets.sort((a, b) => a._n - b._n); }); delete g.exAt;
+      const last = Math.max(...g.ex.flatMap(e => e.sets.map(x => x.t || 0)));
+      g.end = g.end && g.end > g.start ? g.end : g.durS ? g.start + g.durS * 1000 : last > g.start ? last : g.start; // durée inconnue : début = fin (rien d'inventé)
+      g.name = g.name || "Séance"; return g; });
+    return ws.sort((a, b) => a.start - b.start);
+  }
+  // doublons : une séance déjà là qui commence à moins d'une minute (même règle pour une séance importée deux fois)
+  function dups(ws, existingStarts) {
+    const ex = existingStarts.slice().sort((a, b) => a - b), near = t => { let lo = 0, hi = ex.length - 1; while (lo <= hi) { const m = (lo + hi) >> 1; if (Math.abs(ex[m] - t) < 60000) return true; if (ex[m] < t) lo = m + 1; else hi = m - 1; } return false; };
+    return ws.filter(w => near(w.start));
+  }
+  // valeurs bizarres : montrées, jamais corrigées en silence (règle « C'est bon ? » du 18/12) → [{ w (séance), e (exercice), s (série), why }]
+  function weird(ws, now) {
+    const out = [], lim = (now || Date.now()) + 864e5;
+    ws.forEach(w => {
+      if (w.start > lim || new Date(w.start).getFullYear() < 1990) out.push({ w, why: "date" });
+      w.ex.forEach(e => e.sets.forEach(s => { const why = s.w > 500 || s.w < 0 ? "charge" : s.r > 100 || s.r < 0 ? "reps" : s.sec > 3 * 3600 ? "duree" : s.km > 100 ? "distance" : null; if (why) out.push({ w, e, s, why }); }));
+    });
+    return out;
+  }
+  // ---------- 7. exercices : nom d'origine → notre exercice ----------
+  // noms courants (anglais des grandes applis, français, espagnol), écrits normalisés (minuscules, sans accents ni signes) → notre id
+  const TABLE = {
+    bench_press: ["bench press barbell", "bench press", "barbell bench press", "flat bench press", "developpe couche", "developpe couche barre", "press banca", "press de banca", "press banca barra"],
+    v_bench_press_halteres: ["bench press dumbbell", "dumbbell bench press", "developpe couche halteres", "press banca mancuernas"],
+    v_bench_press_smith: ["bench press smith machine", "smith machine bench press"],
+    v_bench_press_prise_serree: ["close grip bench press", "close grip bench press barbell", "bench press close grip barbell", "bench press close grip"],
+    db_incline_press: ["incline bench press dumbbell", "incline dumbbell press", "incline press dumbbell", "developpe incline halteres", "press inclinado mancuernas"],
+    v_incline_press_machine_barre_inclinee: ["incline bench press barbell", "incline barbell bench press", "developpe incline barre", "press inclinado barra"],
+    incline_press_machine: ["incline chest press machine", "incline press machine"],
+    chest_press: ["chest press machine", "chest press", "seated chest press machine"],
+    f_Decline_Barbell_Bench_Press: ["decline bench press barbell", "decline barbell bench press"],
+    pec_fly_machine: ["chest fly machine", "butterfly pec deck", "pec deck machine", "butterfly", "pec deck", "pec fly"],
+    v_pec_fly_machine_ecarte_halteres_couche: ["chest fly dumbbell", "dumbbell fly", "dumbbell flyes", "ecarte halteres", "aperturas mancuernas"],
+    v_pec_fly_machine_poulies_vis_a_vis: ["cable crossover", "cable fly", "cable fly crossovers", "chest fly cable", "vis a vis poulie"],
+    squat: ["squat barbell", "back squat barbell", "barbell squat", "squat", "back squat", "squat barre", "sentadilla", "sentadilla barra", "sentadilla con barra"],
+    v_squat_front_squat: ["front squat barbell", "front squat", "sentadilla frontal"],
+    v_squat_goblet_squat: ["goblet squat", "goblet squat dumbbell", "goblet squat kettlebell"],
+    v_squat_smith: ["squat smith machine", "smith machine squat"],
+    hack_squat: ["hack squat", "hack squat machine"],
+    leg_press: ["leg press", "leg press machine", "presse a cuisses", "presse", "prensa", "prensa de piernas"],
+    leg_ext: ["leg extension machine", "leg extension", "leg extensions", "extension de jambes", "extension de piernas"],
+    lying_leg_curl: ["lying leg curl machine", "lying leg curl", "leg curl couche", "curl femoral tumbado"],
+    seated_leg_curl: ["seated leg curl machine", "seated leg curl", "leg curl assis", "curl femoral sentado"],
+    f_Barbell_Deadlift: ["deadlift barbell", "deadlift", "conventional deadlift", "souleve de terre", "peso muerto"],
+    f_Sumo_Deadlift: ["sumo deadlift barbell", "sumo deadlift", "souleve de terre sumo"],
+    rdl: ["romanian deadlift barbell", "romanian deadlift", "rdl", "souleve de terre roumain", "peso muerto rumano"],
+    v_rdl_halteres: ["romanian deadlift dumbbell", "stiff leg deadlift dumbbell"],
+    hip_thrust: ["hip thrust barbell", "hip thrust", "barbell hip thrust", "hip thrust machine"],
+    lunges: ["lunge dumbbell", "lunges", "dumbbell lunge", "lunge", "fentes", "fentes halteres", "zancadas"],
+    v_lunges_fentes_marchees: ["walking lunge", "walking lunge dumbbell", "walking lunge barbell", "fentes marchees"],
+    bulgarian: ["bulgarian split squat", "bulgarian split squat dumbbell", "split squat dumbbell", "fente bulgare", "sentadilla bulgara"],
+    calf_standing: ["standing calf raise machine", "standing calf raise", "calf raise standing", "mollets debout", "elevacion de talones de pie"],
+    calf_seated: ["seated calf raise", "seated calf raise machine", "seated calf raise plate loaded", "mollets assis"],
+    v_calf_standing_presse_a_cuisses: ["calf press machine", "calf press on leg press", "calf press"],
+    adductor_machine: ["hip adduction machine", "hip adductor machine", "adductor machine", "machine adducteurs", "aductores maquina"],
+    abductor_machine: ["hip abduction machine", "hip abductor machine", "abductor machine", "machine abducteurs", "abductores maquina"],
+    back_ext: ["back extension", "back extension hyperextension", "hyperextension", "back extension machine", "extension lombaire"],
+    v_shoulder_press_barre_debout_militaire: ["overhead press barbell", "overhead press", "military press", "strict military press barbell", "standing military press", "developpe militaire", "press militar"],
+    v_shoulder_press_halteres_assis: ["shoulder press dumbbell", "seated overhead press dumbbell", "overhead press dumbbell", "seated shoulder press dumbbell", "dumbbell shoulder press", "developpe epaules halteres", "press hombro mancuernas"],
+    shoulder_press: ["shoulder press machine", "overhead press machine", "seated shoulder press machine", "press hombro maquina"],
+    f_Arnold_Dumbbell_Press: ["arnold press dumbbell", "arnold press"],
+    lat_raise_db: ["lateral raise dumbbell", "lateral raise", "side lateral raise", "dumbbell lateral raise", "elevations laterales", "elevation laterale", "elevaciones laterales"],
+    lat_raise_cable: ["lateral raise cable", "cable lateral raise", "single arm lateral raise cable"],
+    face_pull: ["face pull cable", "face pull"],
+    rear_delt_fly: ["reverse fly machine", "rear delt reverse fly machine", "reverse machine fly", "rear delt fly machine"],
+    v_rear_delt_fly_oiseau_halteres_penche: ["reverse fly dumbbell", "rear delt reverse fly dumbbell", "bent over reverse fly dumbbell", "oiseau halteres"],
+    f_Upright_Barbell_Row: ["upright row barbell", "upright row"],
+    shrug: ["shrug dumbbell", "dumbbell shrug", "shrugs"],
+    v_shrug_barre: ["shrug barbell", "barbell shrug"],
+    lat_pulldown_pron: ["lat pulldown cable", "lat pulldown", "lat pulldown machine", "wide grip lat pulldown", "tirage vertical", "jalon al pecho", "jalon"],
+    v_lat_pulldown_pron_prise_neutre_serree: ["lat pulldown close grip cable", "close grip lat pulldown", "lat pulldown v bar"],
+    pull_up: ["pull up", "pull ups", "pullup", "pullups", "tractions", "traction", "dominadas"],
+    v_pull_up_chin_up_supination: ["chin up", "chin ups", "chinup"],
+    v_pull_up_tractions_assistees: ["pull up assisted", "assisted pull up", "pull up assisted machine"],
+    v_pull_up_lestees: ["weighted pull up", "pull up weighted"],
+    row_neutral_close: ["seated row cable", "seated cable row", "seated cable row v grip cable", "cable row", "tirage horizontal", "remo sentado polea"],
+    row_pron_wide: ["seated cable row bar wide grip", "seated wide grip row cable"],
+    v_row_neutral_close_rowing_barre_penche: ["bent over row barbell", "barbell row", "bent over barbell row", "pendlay row barbell", "rowing barre", "remo con barra"],
+    db_row: ["bent over one arm row dumbbell", "dumbbell row", "one arm dumbbell row", "single arm dumbbell row", "rowing haltere", "remo con mancuerna"],
+    "f_T-Bar_Row_with_Handle": ["t bar row", "t bar row machine"],
+    v_lat_pulldown_pron_bras_tendus_pull_over: ["straight arm pulldown cable", "straight arm pulldown", "straight arm lat pulldown cable"],
+    f_Barbell_Curl: ["bicep curl barbell", "barbell curl", "biceps curl barbell", "curl barre", "curl con barra"],
+    f_Dumbbell_Bicep_Curl: ["bicep curl dumbbell", "dumbbell curl", "biceps curl dumbbell", "dumbbell bicep curl", "curl halteres", "curl biceps", "curl de biceps", "curl con mancuernas"],
+    v_hammer_rope_curl_marteau_halteres: ["hammer curl dumbbell", "hammer curl", "hammer curls", "curl marteau", "curl martillo"],
+    hammer_rope: ["hammer curl cable", "rope hammer curl"],
+    preacher_curl: ["preacher curl barbell", "preacher curl ez bar", "preacher curl", "curl pupitre"],
+    v_preacher_curl_machine_pupitre: ["preacher curl machine"],
+    incline_db_curl: ["incline curl dumbbell", "incline dumbbell curl"],
+    f_Concentration_Curls: ["concentration curl dumbbell", "concentration curl"],
+    bayesian_curl: ["bayesian curl cable", "bayesian curl"],
+    tri_push_uni: ["triceps pushdown cable straight bar", "triceps pushdown", "tricep pushdown", "triceps pushdown cable"],
+    tri_push_rope: ["triceps rope pushdown", "triceps pushdown cable rope", "rope pushdown", "tricep rope pushdown", "pushdown corde"],
+    tri_oh_cable: ["triceps extension cable", "overhead triceps extension cable", "overhead tricep extension cable"],
+    v_tri_oh_cable_haltere_a_deux_mains: ["triceps extension dumbbell", "overhead triceps extension dumbbell", "overhead tricep extension dumbbell"],
+    v_tri_oh_cable_barre_ez_couche_skull_crusher: ["skullcrusher barbell", "skullcrusher ez bar", "skull crusher barbell", "skull crusher", "skullcrusher", "barre au front", "press frances"],
+    dips: ["triceps dip", "dip", "dips", "fondos"],
+    v_dips_buste_penche: ["chest dip"],
+    v_dips_lestes: ["triceps dip weighted", "weighted dip", "dips lestes"],
+    cable_crunch: ["cable crunch", "crunch cable", "kneeling cable crunch", "crunch poulie"],
+    f_Crunches: ["crunch", "crunches", "crunch au sol", "abdominales"],
+    f_Plank: ["plank", "gainage", "planche", "plancha"],
+    f_Hanging_Leg_Raise: ["hanging leg raise", "releve de jambes suspendu"],
+    f_Pushups: ["push up", "push ups", "pushup", "pompes", "flexiones"],
+    f_Ab_Roller: ["ab wheel", "ab roller", "ab wheel rollout", "roue abdominale"],
+    f_Russian_Twist: ["russian twist"],
+    f_Running_Treadmill: ["running treadmill", "treadmill", "treadmill running", "tapis de course", "cinta de correr"],
+    f_Bicycling_Stationary: ["cycling indoor", "stationary bike", "cycling stationary", "velo d appartement", "bicicleta estatica"],
+    f_Rowing_Stationary: ["rowing machine", "rower", "rameur", "remo maquina"],
+    f_Power_Clean: ["power clean"],
+    f_Good_Morning: ["good morning barbell", "good morning"],
+    f_Overhead_Squat: ["overhead squat barbell", "overhead squat"],
+    f_Box_Jump_Multiple_Response: ["box jump"],
+    f_Mountain_Climbers: ["mountain climber", "mountain climbers"],
+    f_cat_burpees: ["burpee", "burpees"],
+    f_cat_swing_a_deux_mains_kettlebell: ["kettlebell swing", "swing kettlebell"],
+  };
+  const T_IDX = {}; Object.keys(TABLE).forEach(id => TABLE[id].forEach(n => { if (!(n in T_IDX)) T_IDX[n] = id; }));
+  // nom d'origine → id de la table (nom complet, puis sans « (matériel) ») ; null sinon
+  function tableId(name) { const n = norm(name); if (T_IDX[n]) return T_IDX[n]; const b = norm(String(name || "").replace(/\([^)]*\)/g, " ")); return T_IDX[b] || null; }
+  return { LB, decode, parseCSV, sepOf, norm, num, dur, date, dayFirstOf, dateInfo, read, reread, guessCols, colsOk, colsMissing, FIELDS, READERS, unitInfo, useful, group, dups, weird, tableId, TABLE, rirOf };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = IMP;
 
 // ===================== SONS ET VIBRATIONS, NOTIFICATIONS, VOIX DU COACH (Q62, décidé par Vuthy le 19/12) =====================
 // Décisions : docs/decisions.md, « sons et notifications (18-19/12) », lignes 6 à 8 ; planche privée 2026-12-18-notifications-sons-ajouts-v2.
@@ -13146,5 +13628,692 @@ if (ACT.startW) { const sw0 = ACT.startW; ACT.startW = function () { const had =
   if (!had && liveWorkout() && !(typeof inExpo === "function" && inExpo())) { const a = uTripAsk(); if (a) setTimeout(() => openSheet(() => `<div data-u="muscu"><h2 style="margin:0 0 4px">${esc(a.title)}</h2><p class="sm mut" style="margin:0 0 14px">${esc(a.msg)}</p>
     <div class="row" style="gap:8px"><button class="sec grow" data-act="uTripNo">Non merci</button><button class="grow" data-act="uTripYes" data-v="${a.to}" data-b="${a.back ? 1 : 0}">Oui, en ${a.to}</button></div></div>`), 350); }
   return r; }; }
+
+// ===================== RÉCUPÉRER MON HISTORIQUE : ÉCRANS (décision de Vuthy du 23/12/2026, option A + portes de C + reconnaissance de B) =====================
+// Profil › Mes données › « Récupérer mon historique ». Un assistant en 3 étapes, un bouton principal par écran :
+//  1 « Récupère tes anciennes séances » (version simplifiée, Vuthy, 23/12) : un gros bouton « Choisir mon fichier » pour tous les fichiers ;
+//    « Je n'ai pas encore mon fichier » → la feuille des applis (3 étapes chacune) ; « Captures, PDF, notes, carnet » (Pro) → « Bientôt ».
+//    L'app devine toujours d'abord (appli connue ou tableau) et va droit à 2 ; « Quelle colonne contient quoi ? » ne s'ouvre tout seul que s'il
+//    manque une colonne indispensable ; fichier non accepté → un message qui dit quoi faire.
+//  2 « Voici ce qu'on a trouvé » : séances, période, exercices reconnus / à vérifier, unité lue avec un exemple (« C'était en lb ? »),
+//    doublons laissés, valeurs bizarres montrées (jamais corrigées en silence). RIEN n'est enregistré avant la fin.
+//    « Quelque chose ne va pas ? Corriger » (tout fichier) : colonnes, unité, ordre de la date, déjà remplis avec ce qu'on a deviné ;
+//    « Voir le résultat » relit le fichier, « Remettre comme deviné » annule les changements.
+//    État : I.R0 (lecture devinée), I.fix (corrections appliquées : { cols, df, unit }), I.dr (corrections en cours sur l'écran), I.R (lecture montrée).
+//  3 « Exercices à vérifier » : seulement ceux-là, « nom d'origine → notre exercice », toucher = changer, « Créer le mien ».
+//  Résultat : records retrouvés, courbes ; « Annuler cet import » pendant 30 jours (tout le lot d'un coup).
+// L'import AJOUTE sans jamais écraser ; chaque séance importée porte imp = id du lot (étiquette « importée » dans l'historique) ;
+// tout est en kg pleine précision. Les lots et les choix d'exercices sont gardés dans le document « imports » (synchronisé) :
+// { lots: [{ id, at, n, src, ids, cx }], map: { nom normalisé: id } }.
+// Portes d'entrée : carte « Retrouve tes records d'avant » sur l'historique vide (ui.js) ; étape « Tu viens d'une autre appli ? »
+// prête pour le questionnaire du début (recupEtapeHTML, il n'existe pas encore).
+// Dans l'app iPhone (window.MUSCU_IMPORT, posé par l'app) : « Choisir le fichier » ouvre le sélecteur de l'iPhone (message « pickImport ») ;
+// l'app décode le fichier et rappelle recupText (pont importText). Tests : dev/testimport.py.
+const RECUP_JOURS = 30;
+// la liste montrée à la personne (texte d'interface) : nom de l'appli → mode d'emploi pour sortir le fichier
+const RECUP_SRC = [
+  { k: "a", t: "Strong", sub: "fichier CSV", how: ["Dans Strong : Profil › ⚙ Réglages › « Export Strong Data » (sur Android : « Export Data »).", "Enregistre le fichier dans Fichiers, ou envoie-le toi par e-mail.", "Reviens ici et choisis ce fichier."] },
+  { k: "b", t: "Hevy", sub: "fichier CSV", how: ["Dans Hevy : Profil › ⚙ Réglages › « Export & Import Data » › « Export Workouts ».", "Enregistre le fichier dans Fichiers, ou envoie-le toi par e-mail.", "Reviens ici et choisis ce fichier."] },
+  { k: "c", t: "Une autre appli", sub: "Liftosaur, ou le fichier CSV de ton appli", how: ["Liftosaur : Me › Import / Export › exporte l'historique en CSV.", "Une autre appli : cherche « Exporter » dans ses réglages et prends le fichier CSV (tableur).", "Choisis-le ici : on devine les colonnes, tu corriges si besoin."] },
+  { k: "t", t: "Un tableau", sub: "Excel, Numbers, Google Sheets", how: ["Une ligne par série (ou par exercice avec un nombre de séries).", "Enregistre-le en CSV : Fichier › Exporter (ou Télécharger) › CSV.", "Choisis-le ici : on devine les colonnes, tu corriges si besoin."] },
+  { k: "p", t: "Captures, PDF, notes, carnet", sub: "on lit tes séances pour toi", pro: true },
+];
+const recupDoc = () => Store.get("imports", {}) || {};
+const recupInApp = () => !!(window.MUSCU_IMPORT && window.ReactNativeWebView);
+const RECUP_MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const recupMois = t => { const d = new Date(t); return `${RECUP_MOIS[d.getMonth()]} ${d.getFullYear()}`; };
+const recupDate = t => new Date(t).toLocaleDateString("fr-FR");
+const recupPl = (n, a, b) => `${n} ${n > 1 ? b : a}`;
+const recupKg = kg => (typeof UNI !== "undefined" && typeof uW === "function" ? UNI.txt(kg, uW()) : `${fmtKg(kg)} kg`);
+const recupNum = x => String(Math.round(x * 100) / 100).replace(".", ",");
+
+// ---------- règles qui touchent les données de l'app (exercices, séances déjà là) ----------
+// tous les exercices qu'on peut proposer (les nôtres, le catalogue, les perso, les variantes) ; index des noms exacts (FR, EN, synonymes)
+function recupItems() {
+  if (S.impItems) return S.impItems; const items = typeof exPickItems === "function" ? exPickItems() : Object.values(EX), idx = {};
+  items.forEach(x => [x.name, ...(x.en || []), ...(x.syn || [])].forEach(n => { const k = IMP.norm(n); if (k && !(k in idx)) idx[k] = x.id; }));
+  return (S.impItems = { items, idx, byId: Object.fromEntries(items.map(x => [x.id, x])) });
+}
+const recupExists = id => !!(id && (EX[id] || customEx()[id] || recupItems().byId[id]));
+// nom d'origine → { id, sure } : choix déjà fait lors d'un import d'avant, table des noms courants, nom exact ; sinon une proposition à vérifier
+function recupMatch(name) {
+  const n = IMP.norm(name), I = recupItems(), mem = (recupDoc().map || {})[n];
+  if (mem && recupExists(mem) && !customEx()[mem]?.deleted) return { id: mem, sure: true };
+  const t = IMP.tableId(name); if (t && recupExists(t)) return { id: t, sure: true };
+  if (I.idx[n] && !customEx()[I.idx[n]]?.deleted) return { id: I.idx[n], sure: true };
+  const b = IMP.norm(String(name).replace(/\([^)]*\)/g, " ")); if (b !== n && I.idx[b]) return { id: I.idx[b], sure: false };
+  const sug = typeof exSuggest === "function" ? exSuggest(I.items, name, typeof exUseStats === "function" ? exUseStats() : {}) : null;
+  return { id: sug ? sug.id : null, sure: false };
+}
+const recupExName = id => (recupItems().byId[id] || getEx(id)).name;
+// les séances du fichier, avec l'unité choisie ; doublons et valeurs bizarres
+function recupPlan() {
+  const I = S.imp, ws = IMP.group(I.R.sets, { unit: I.fix && I.fix.unit }), starts = workouts().filter(w => !w.live && w.start).flatMap(w => (w.start0 ? [w.start, w.start0] : [w.start])); // start0 : date d'origine d'une séance importée dont on a changé la date (modifseance.js)
+  const dup = new Set(IMP.dups(ws, starts)), add = ws.filter(w => !dup.has(w)), weird = IMP.weird(add);
+  const names = []; add.forEach(w => w.ex.forEach(e => { if (!names.includes(e.name)) names.push(e.name); }));
+  I.map = I.map || {}; names.forEach(n => { if (!I.map[n]) I.map[n] = recupMatch(n); });
+  return (I.plan = { ws, add, dup: [...dup], weird, names });
+}
+
+// ---------- écrans ----------
+function recupHead(step, back) {
+  const bars = [1, 2, 3].map(k => `<i class="${k <= step ? "on" : ""}"></i>`).join("");
+  return `${statusBanner()}<div class="row imphd" style="gap:6px;align-items:center"><button class="ghost amback" data-act="${back}" aria-label="Retour">‹</button><h1 style="margin:0">Récupérer</h1></div>
+    <div class="impbars" role="img" aria-label="Étape ${Math.min(step, 3)} sur 3">${bars}</div>`;
+}
+// un vrai bouton partout (clavier compris) : sélecteur de l'iPhone dans l'app, sinon il ouvre le champ de fichier caché juste à côté ;
+// tous les fichiers se laissent choisir (sinon un tableau Excel serait grisé sans explication) : recupErrTxt dit quoi faire
+const recupFileBtn = (label, cls) => `<button class="${cls || ""}" style="width:100%" data-act="recupPick">${label}</button>${recupInApp() ? "" : `<input type="file" data-recup="file" aria-label="${label}" hidden>`}`;
+function viewRecup() {
+  const I = S.imp || (S.imp = { step: 1 });
+  const body = I.step === "bientot" ? recupBientotHTML() : I.step === "cols" ? recupColsHTML() : I.step === 2 ? recupStep2HTML() : I.step === 3 ? recupStep3HTML() : I.step === 4 ? recupDoneHTML() : recupStep1HTML();
+  return `<div class="imp" data-u="muscu">${body}</div>`;
+}
+// étape 1 simplifiée (Vuthy, 23/12) : UN gros bouton pour tous les fichiers (appli connue → aperçu, autre tableau → « Quelle colonne contient
+// quoi ? ») ; « Je n'ai pas encore mon fichier » ouvre la feuille des applis (3 étapes chacune) ; captures, PDF, notes, carnet : Pro, « Bientôt »
+const recupLink = (act, ic, t, sub, badge) => `<button class="prow-in improw" data-act="${act}"><span class="impic" aria-hidden="true">${ic}</span><span class="grow"><span class="b sm" style="display:block">${esc(t)}</span><span class="xs mut impsub2">${esc(sub)}</span></span>${badge || ""}<span class="mut" aria-hidden="true">›</span></button>`;
+function recupStep1HTML() {
+  const I = S.imp, pro = RECUP_SRC.find(s => s.pro);
+  return `${recupHead(1, "recupBack")}<h2 class="imph">Récupère tes anciennes séances</h2><p class="xs mut impsub">Choisis le fichier de ton ancienne appli, ou ton tableau. Rien n'est effacé : on ajoute à ton historique.</p>
+    ${I.err ? `<div class="card imperr" role="alert"><b class="sm">${esc(I.err)}</b>${I.errSub ? `<p class="xs mut" style="margin:4px 0 0">${esc(I.errSub)}</p>` : ""}</div>` : ""}
+    <div class="impbig">${recupFileBtn("Choisir mon fichier")}</div>
+    <div class="plist">${recupLink("recupApps", "?", "Je n'ai pas encore mon fichier", "Comment le sortir de ton appli, en 3 étapes")}
+      ${recupLink("recupPro", "✦", pro.t, pro.sub, `<span class="impbadge pro">PRO</span>`)}</div>`;
+}
+// la feuille « Je n'ai pas encore mon fichier » : toucher une appli montre ses 3 étapes
+function recupAppsSheet() {
+  const I = S.imp || {};
+  const rows = RECUP_SRC.filter(s => !s.pro).map(s => { const on = I.open === s.k;
+    return `<div class="impsrc${on ? " on" : ""}"><button class="prow-in improw impsrcrow" data-act="recupSrc" data-v="${s.k}" aria-expanded="${on}"><span class="impic" aria-hidden="true">${s.k === "t" ? "▦" : s.k === "c" ? "＋" : esc(s.t[0])}</span>
+      <span class="grow"><span class="b sm" style="display:block">${esc(s.t)}</span><span class="xs mut impsub2">${esc(s.sub)}</span></span><span class="mut" aria-hidden="true">${on ? "⌄" : "›"}</span></button>
+      ${on ? `<div class="imphow"><ol>${s.how.map(h => `<li class="sm">${esc(h)}</li>`).join("")}</ol>${recupFileBtn("Choisir le fichier")}</div>` : ""}</div>`; }).join("");
+  return `<div class="imp" data-u="muscu"><h2 style="margin:0 0 2px">D'où viennent tes séances ?</h2><p class="xs mut" style="margin:0 0 10px">Touche ton ancienne appli : on te dit comment sortir le fichier.</p>
+    <div class="plist impsrcs">${rows}</div>
+    <button class="ghost" style="width:100%;margin-top:8px" data-act="closeSheet">Fermer</button></div>`;
+}
+function recupBientotHTML() {
+  return `${recupHead(1, "recupHome")}<h2 class="imph">Captures, PDF, notes, carnet <span class="impbadge pro">PRO</span></h2>
+    <div class="card"><p class="sm" style="margin:0 0 6px"><b>Bientôt.</b> Cette façon de récupérer tes séances n'est pas encore prête.</p>
+    <p class="xs mut" style="margin:0">En attendant : si ton ancienne appli sait sortir un fichier, choisis-le. Un tableau marche aussi.</p></div>
+    <button class="sec" style="width:100%;margin-top:10px" data-act="recupHome">Retour</button>`;
+}
+// « Quelle colonne contient quoi ? » : rempli avec ce qu'on a deviné, chaque colonne avec un exemple tiré du fichier. Ouvert par « Corriger » (aperçu),
+// ou tout seul s'il manque une colonne indispensable (elle est alors mise en avant).
+const recupDraft = () => { const I = S.imp, f = I.fix || {}; return { cols: Object.assign({}, f.cols || I.R0.cols), df: f.df ?? null, unit: f.unit || null }; };
+// une correction par rapport à ce qu'on a deviné ? (« Remettre comme deviné » ne s'affiche que dans ce cas)
+const recupChanged = d => { const g = S.imp.R0.cols; return d.df != null || !!d.unit || Object.keys(Object.assign({}, g, d.cols)).some(k => g[k] !== d.cols[k]); };
+function recupColsHTML() {
+  const I = S.imp, R = I.R0, d = I.dr || (I.dr = recupDraft()), c = d.cols;
+  const sample = i => { const r = R.rows.find(x => String(x[i] ?? "").trim()); return r ? String(r[i]).trim() : ""; };
+  const miss = IMP.colsMissing(c), need = k => miss.includes(k) || (miss.includes("chiffre") && (k === "charge" || k === "reps"));
+  const opt = k => `<select data-recup="col" data-k="${k}" aria-label="Colonne ${esc(IMP.FIELDS.find(f => f[0] === k)[1])}"${need(k) ? ' aria-invalid="true"' : ""}><option value="">—</option>${R.hdr.map((h, i) => { const x = sample(i); return `<option value="${i}" ${c[k] === i ? "selected" : ""}>${esc(h || `Colonne ${i + 1}`)}${x ? ` · ${esc(x.slice(0, 18))}` : ""}</option>`; }).join("")}</select>`;
+  const seg = (k, lab, opts) => `<div class="segtabs impseg impcolseg" role="radiogroup" aria-label="${lab}">${opts.map(([v, l, on]) => `<button role="radio" aria-checked="${on}" class="${on ? "on" : ""}" data-act="recupFixSet" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div>`;
+  // ordre de la date : seulement quand elle est écrite en chiffres (03/04/2024), avec ce que ça donne
+  const di = c.date != null ? IMP.dateInfo(R.rows.map(r => r[c.date])) : { ex: null }, df = d.df ?? (R.reader === "csvNotreTableau" ? true : di.df), dd = di.ex && IMP.date(di.ex, df);
+  const dateSeg = di.ex ? seg("df", "Ordre de la date", [["1", "jour / mois", df], ["0", "mois / jour", !df]]) + `<p class="xs mut impcolex">${esc(di.ex.split(/[ ,T]/)[0])} = ${dd ? new Date(dd.t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "pas une date"}</p>` : "";
+  // unité : ce que dit le fichier (kg si rien n'est écrit), ou le choix de la personne pour tout le fichier
+  const ui = IMP.unitInfo(IMP.reread(Object.assign({}, R, { rows: R.rows.slice(0, 300) }), { cols: c }).sets), mix = ui.units.length > 1, u = d.unit || (mix ? "" : ui.units[0] === "lb" ? "lb" : "kg");
+  const unitSeg = c.charge != null ? seg("unit", "Unité des poids", [...(mix ? [["", "comme écrit", !u]] : []), ["kg", "kg", u === "kg"], ["lb", "lb", u === "lb"]]) : "";
+  I.g = { df: di.ex ? (R.reader === "csvNotreTableau" ? true : di.df) : null, unit: mix ? "" : ui.units[0] === "lb" ? "lb" : "kg" }; // ce qu'on a deviné : le re-choisir n'est pas une correction
+  const row = ([k, l]) => `<label class="impcol${need(k) ? " need" : ""}"><span class="sm b">${esc(l)}</span>${opt(k)}</label>${k === "date" ? dateSeg : k === "charge" ? unitSeg : ""}`;
+  const F = IMP.FIELDS.filter(f => R.fields.includes(f[0])), isMain = f => ["date", "exercice", "charge", "reps"].includes(f[0]), main = F.filter(isMain), more = F.filter(f => !isMain(f));
+  const set = more.filter(f => c[f[0]] != null); // repliées par défaut : la ligne dit lesquelles sont déjà remplies
+  const lack = [miss.includes("date") && "la date", miss.includes("exercice") && "l'exercice", miss.includes("chiffre") && "la charge ou les reps"].filter(Boolean);
+  return `${recupHead(I.plan ? 2 : 1, "recupColsBack")}<h2 class="imph">Quelle colonne contient quoi ?</h2>
+    ${lack.length ? `<p class="sm impneed" role="alert">Il nous manque ${lack.length > 1 ? lack.slice(0, -1).join(", ") + " et " + lack[lack.length - 1] : lack[0]} : montre-nous la bonne colonne.</p>` : `<p class="xs mut impsub">Voici ce qu'on a deviné dans « ${esc(I.file || "ton fichier")} ». Change ce qui ne va pas.</p>`}
+    <div class="card impcols">${main.map(row).join("")}<details class="impmore"${I.more ? " open" : ""}><summary class="xs mut">Autres colonnes${set.length ? ` · déjà ${set.length > 1 ? "trouvées" : "trouvée"} : ${set.map(f => esc(f[1].toLowerCase())).join(", ")}` : ""}</summary>${more.map(row).join("")}</details></div>
+    <button style="width:100%;margin-top:10px" data-act="recupColsOk" ${miss.length ? "disabled" : ""}>Voir le résultat</button>
+    ${recupChanged(d) ? `<button class="ghost" style="width:100%;margin-top:6px" data-act="recupFixReset">Remettre comme deviné</button>` : ""}`;
+}
+// aperçu, pour tout fichier : une ligne discrète vers les colonnes déjà remplies
+const recupFixLink = `<button class="linkbtn impfix" data-act="recupFix">Quelque chose ne va pas ? <u>Corriger</u></button>`;
+function recupStep2HTML() {
+  const I = S.imp, P = I.plan || recupPlan(), add = P.add, n = add.length;
+  const sure = P.names.filter(x => I.map[x] && I.map[x].sure).length, todo = P.names.length - sure;
+  const known = I.R.reader !== "tableau";
+  if (!n) return `${recupHead(2, "recupHome")}<h2 class="imph">Voici ce qu'on a trouvé</h2>
+    <div class="card"><p class="sm" style="margin:0">${P.dup.length ? `${P.dup.length > 1 ? `Les ${P.dup.length} séances de ce fichier sont` : "La séance de ce fichier est"} déjà dans ton historique : rien à ajouter.` : "On n'a trouvé aucune séance avec une date et des chiffres dans ce fichier."}</p></div>
+    ${P.dup.length ? "" : recupFixLink}<button class="sec" style="width:100%;margin-top:10px" data-act="recupHome">Choisir un autre fichier</button>`;
+  const t0 = add[0].start, t1 = add[n - 1].start, per = recupMois(t0) === recupMois(t1) ? `en ${recupMois(t0)}` : `de ${recupMois(t0)} à ${recupMois(t1)}`;
+  // unité : un exemple concret, pris sur l'exercice le plus fréquent (sa série la plus lourde)
+  const cnt = {}; add.forEach(w => w.ex.forEach(e => { cnt[e.name] = (cnt[e.name] || 0) + e.sets.length; }));
+  const exs = add.flatMap(w => w.ex).filter(e => e.sets.some(s => s._raw > 0)).sort((a, b) => cnt[b.name] - cnt[a.name]);
+  const top = exs[0], ss = top ? top.sets.filter(s => s._raw > 0).sort((a, b) => b._raw - a._raw)[0] : null, ui = IMP.unitInfo(I.R.sets), u = ss ? ss._u : "kg";
+  const exTxt = ss ? `${esc(top.name)}, ${recupNum(ss._raw)}${u === "lb" ? " lb" : ""} × ${ss.r || 0}${u === "lb" ? ` = ${recupNum(ss.w)} kg` : ""}` : "";
+  const unitCard = ss ? `<div class="card impline"><span class="impic2" aria-hidden="true">⚖️</span><p class="sm" style="margin:0">Poids lus en <b>${u === "lb" ? "lb" : "kg"}</b>${ui.said && !(I.fix && I.fix.unit) ? ", comme écrit dans le fichier" : ""}. Exemple : ${exTxt}. <button class="linkbtn" data-act="recupFlip" data-v="${u === "lb" ? "kg" : "lb"}">${u === "lb" ? "C'était en kg ?" : "C'était en lb ?"}</button></p></div>` : "";
+  const dupCard = P.dup.length ? `<div class="card impline"><span class="impic2" aria-hidden="true">↺</span><p class="sm" style="margin:0"><b>${recupPl(P.dup.length, "séance est", "séances sont")}</b> déjà dans ton historique : on ${P.dup.length > 1 ? "les" : "la"} laisse, pas de doublon.</p></div>` : "";
+  const W = P.weird, wtxt = x => x.why === "date" ? `séance « ${esc(x.w.name)} », datée du ${recupDate(x.w.start)}` : `${esc(x.e.name)}, ${x.why === "charge" ? recupKg(x.s.w) : x.why === "reps" ? `${x.s.r} reps` : x.why === "duree" ? `${Math.round(x.s.sec / 60)} min` : `${recupNum(x.s.km)} km`} le ${recupDate(x.w.start)}`;
+  const weirdCard = W.length ? `<div class="card impline impweird"><span class="impic2" aria-hidden="true">?</span><div class="grow"><p class="sm" style="margin:0"><b>${recupPl(W.length, "valeur bizarre", "valeurs bizarres")}</b> : ${wtxt(W[0])}${W.length > 1 ? "…" : "."} On ne corrige rien tout seul.</p>
+      ${W.length > 1 ? `<details><summary class="xs mut">Voir les ${W.length}</summary><ul class="xs">${W.slice(0, 30).map(x => `<li>${wtxt(x)}</li>`).join("")}</ul></details>` : ""}
+      <div class="segtabs impseg" role="radiogroup" aria-label="Valeurs bizarres"><button role="radio" aria-checked="${!I.weirdSkip}" class="${I.weirdSkip ? "" : "on"}" data-act="recupWeird" data-v="0">${W.length > 1 ? "Les ajouter telles quelles" : "L'ajouter telle quelle"}</button><button role="radio" aria-checked="${!!I.weirdSkip}" class="${I.weirdSkip ? "on" : ""}" data-act="recupWeird" data-v="1">${W.length > 1 ? "Les" : "La"} laisser de côté</button></div></div></div>` : "";
+  const nSets = add.reduce((a, w) => a + w.ex.reduce((b, e) => b + e.sets.length, 0), 0), nWu = add.reduce((a, w) => a + w.ex.reduce((b, e) => b + e.sets.filter(s => s.wu).length, 0), 0);
+  const skipped = I.R.sets.filter(s => !IMP.useful(s)).length;
+  return `${recupHead(2, "recupHome")}${known ? `<p class="xs impok">✓ Fichier reconnu</p>` : ""}<h2 class="imph">Voici ce qu'on a trouvé</h2>
+    <div class="imphero"><div class="imphn">${recupPl(n, "séance", "séances")}</div><div class="xs imphp">${per} · ${recupPl(nSets, "série", "séries")}${nWu ? ` dont ${nWu} d'échauffement` : ""}</div>
+      <div class="imptiles"><div><b>${P.names.length}</b><span>exercice${P.names.length > 1 ? "s" : ""}</span></div><div><b>${sure}</b><span>reconnu${sure > 1 ? "s" : ""}</span></div><div><b>${todo}</b><span>à vérifier</span></div></div></div>
+    ${unitCard}${dupCard}${weirdCard}
+    ${skipped ? `<p class="xs mut" style="margin:6px 4px">${recupPl(skipped, "ligne sans date ou sans chiffre est laissée", "lignes sans date ou sans chiffre sont laissées")} de côté.</p>` : ""}
+    ${recupFixLink}<p class="xs mut c" style="margin:4px 0 6px">Rien n'est encore ajouté.</p><button style="width:100%" data-act="recupNext">Continuer</button>`;
+}
+function recupExRow(name, i) {
+  const m = S.imp.map[name], g = m.create && EX_GROUPS.find(x => x.key === m.create.grp), to = m.create ? `<span class="impnew">✓ Créer le mien</span><span class="xs mut" style="display:block">${esc(g ? g.label : `comme ${recupExName(m.create.like)}`)}</span>` : m.id ? `<b class="sm">${esc(recupExName(m.id))}</b>` : `<span class="impnew">＋ Créer le mien</span>`;
+  return `<button class="prow-in improw impex" data-act="recupEx" data-v="${i}"><span class="grow xs mut impfrom">${esc(name)}</span><span class="mut" aria-hidden="true">→</span><span class="grow impto">${to}</span></button>`;
+}
+function recupStep3HTML() {
+  const I = S.imp, P = I.plan, names = P.names, miss = names.filter(n => !I.map[n].id && !I.map[n].create).length, todo = names.map((n, i) => [n, i]).filter(([n]) => !I.map[n].sure), ok = names.map((n, i) => [n, i]).filter(([n]) => I.map[n].sure);
+  return `${recupHead(3, "recupBack2")}<h2 class="imph">${todo.length ? recupPl(todo.length, "exercice à vérifier", "exercices à vérifier") : "Tous tes exercices sont reconnus"}</h2>
+    <p class="xs mut impsub">${miss === todo.length && miss ? `On ne ${miss > 1 ? "les" : "l'"}${miss > 1 ? " " : ""}a pas chez nous : touche ${miss > 1 ? "chaque" : "la"} ligne pour choisir un exercice ou créer le tien.` : miss ? "On a proposé les nôtres. Touche les lignes « ＋ Créer le mien » pour les régler ; garde ou change les autres." : todo.length ? "On a proposé les nôtres. Touche une ligne pour changer, ou garde tout." : "Tu peux quand même changer une ligne."}</p>
+    ${todo.length ? `<div class="plist">${todo.map(([n, i]) => recupExRow(n, i)).join("")}</div>` : ""}
+    ${ok.length ? `<details class="impok2"${todo.length ? "" : " open"}><summary class="xs mut">${ok.length > 1 ? `Voir les ${ok.length} reconnus` : "Voir celui qu'on a reconnu"}</summary><div class="plist">${ok.map(([n, i]) => recupExRow(n, i)).join("")}</div></details>` : ""}
+    <p class="xs mut c" style="margin:12px 0 6px">${recupPl(P.add.length, "séance sera ajoutée", "séances seront ajoutées")} à ton historique, avec l'étiquette « importée ».</p>
+    <button style="width:100%" data-act="recupAdd">Ajouter à mon historique</button>`;
+}
+// feuille « changer l'exercice » : recherche dans tout le catalogue, ou « Créer le mien »
+function recupExSheet() {
+  const I = S.imp, name = I.plan.names[I.exAt], m = I.map[name];
+  if (I.exCreate) {
+    const sug = m.id && !m.create ? m.id : (recupMatch(name).id || null);
+    return `<div><h2 style="margin:0 0 4px">Créer « ${esc(name)} »</h2><p class="xs mut" style="margin:0 0 12px">Il sera dans tes exercices, avec son historique. Il travaille surtout :</p>
+      ${sug ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="recupCreate" data-v="like">Comme ${esc(recupExName(sug))}</button>` : ""}
+      <div class="chips">${EX_GROUPS.map(g => `<button class="chip" data-act="recupCreate" data-v="${g.key}">${esc(g.label)}</button>`).join("")}</div>
+      <button class="ghost" style="width:100%;margin-top:12px" data-act="recupExBack">Retour</button></div>`;
+  }
+  return `<div><h2 style="margin:0 0 2px">${esc(name)}</h2><p class="xs mut" style="margin:0 0 10px">C'est lequel chez nous ?</p>${I.need ? `<p class="sm impneed" role="alert">Il manque celui-là : choisis un exercice, ou crée le tien.</p>` : ""}
+    <input id="impq" placeholder="Cherche un exercice" autocomplete="off" data-recup="q" value="${esc(I.q || "")}">
+    <div class="wmenu impres" id="impres" style="margin-top:6px">${recupResHTML()}</div>
+    <button class="sec" style="width:100%;margin-top:10px" data-act="recupExNew">＋ Créer « ${esc(name)} »</button>
+    <button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Annuler</button></div>`;
+}
+function recupResHTML() {
+  const I = S.imp, name = I.plan.names[I.exAt], q = (I.q || "").trim() || String(name).replace(/\([^)]*\)/g, " ");
+  const list = exSearch(recupItems().items, { q, tab: "all" }, typeof exUseStats === "function" ? exUseStats() : {}).slice(0, 25);
+  const cur = I.map[name] && I.map[name].id;
+  return list.length ? list.map(x => `<button data-act="recupExPick" data-v="${esc(x.id)}" class="${x.id === cur ? "on" : ""}">${esc(x.name)}${x.sub ? ` <span class="xs mut">· ${esc(x.sub)}</span>` : ""}${x.id === cur ? " ✓" : ""}</button>`).join("")
+    : `<p class="xs mut">Rien trouvé : essaie un autre mot, ou crée le tien.</p>`;
+}
+function recupDoneHTML() {
+  const L = S.imp.done || {};
+  return `<div class="impdone"><h2 class="c" style="margin:6px 0 0">C'est fait</h2><div class="impcup" aria-hidden="true">🏆</div>
+    <div class="imphn c" style="color:var(--txt)">${recupPl(L.n || 0, "séance ajoutée", "séances ajoutées")}</div>
+    <p class="xs mut c" style="margin:4px 12px 14px">Tes records et tes courbes sont recalculés. ${L.n > 1 ? "Chaque séance" : "Elle"} porte la petite étiquette « importée ».</p>
+    <div class="plist"><button class="prow-in improw" data-act="recupRecs"><span class="impic" aria-hidden="true">🏆</span><span class="grow"><span class="sm b" style="display:block">${L.rec ? recupPl(L.rec, "record retrouvé", "records retrouvés") : "Tes records sont recalculés"}</span>${L.recEx ? `<span class="xs mut">dont ${esc(L.recEx)}</span>` : ""}</span><span class="mut" aria-hidden="true">›</span></button>
+      <button class="prow-in improw" data-act="recupCurves"><span class="impic" aria-hidden="true">📈</span><span class="grow sm b">Voir mes courbes</span><span class="mut" aria-hidden="true">›</span></button></div></div>
+    <button class="linkbtn impundo" data-act="recupUndo" data-v="${esc(L.id || "")}">Annuler cet import (possible ${RECUP_JOURS} jours)</button>
+    <button style="width:100%" data-act="recupSeeHist">Voir mon historique</button>`;
+}
+// porte d'entrée (option C) : carte sur l'historique vide (ui.js, sessionsListHTML)
+const recupEmptyHTML = () => `<div class="imphero impempty" data-u="muscu"><div class="b">Retrouve tes records d'avant</div><p class="xs">Ajoute le fichier de ton ancienne appli : tes séances, records et courbes arrivent ici.</p><button class="imponhero" data-act="recupGo" data-v="hist">Récupérer mon historique</button></div>`;
+// porte d'entrée (option C) : l'étape « Tu viens d'une autre appli ? », prête pour le questionnaire du début (il n'existe pas encore)
+const recupEtapeHTML = () => `<div class="msetape" data-u="muscu"><h2 class="mstitre">Tu viens d'une autre appli ?</h2><p class="xs mut mssub">On récupère tes anciennes séances pour garder tes records.</p>
+  <div class="msq" role="list">${[...RECUP_SRC.slice(0, 2).map(x => [x.k, "Oui, " + x.t]), ["t", "Oui, une autre / un tableau"], ["", "Non, je commence ici"]].map(([k, l]) => `<button class="msqopt" data-act="recupEtape" data-v="${k}">${esc(l)}</button>`).join("")}</div></div>`;
+// Profil › Mes données : l'entrée et le dernier import qu'on peut encore annuler
+function recupProfilHTML() {
+  const now = Date.now(), L = (recupDoc().lots || []).filter(l => !l.undone && now - l.at < RECUP_JOURS * 864e5).slice(-1)[0];
+  return `<button class="sec" style="width:100%;margin-top:8px" data-act="recupGo" data-v="profile">Récupérer mon historique</button>
+    ${L ? `<p class="xs mut" style="margin:6px 0 0">Import du ${recupDate(L.at)} : ${recupPl(L.n, "séance", "séances")}. <button class="linkbtn" data-act="recupUndo" data-v="${esc(L.id)}">Annuler cet import</button></p>` : ""}`;
+}
+
+// ---------- lire un fichier ----------
+// fichier non lisible : ce que c'est, et quoi faire (jamais « erreur » tout court)
+function recupErrTxt(t, name, lu) { // lu : la lecture a été essayée et n'a rien donné
+  const ext = (/\.([a-z0-9]+)$/i.exec(name || "") || [])[1]; const x = (ext || "").toLowerCase();
+  if (/^(xlsx?|numbers|ods)$/.test(x) || (/^PK\x03\x04/.test(t) && x !== "zip")) return ["Ce tableau n'est pas encore en CSV", "Ouvre-le dans Excel, Numbers ou Google Sheets, puis Fichier › Exporter (ou Télécharger) › CSV. Choisis ensuite le fichier CSV ici."];
+  if (x === "zip") return ["Ce fichier est compressé (zip)", "Touche-le dans Fichiers pour l'ouvrir, puis choisis ici le fichier CSV qui est dedans."];
+  if (x === "pdf" || /^%PDF/.test(t) || /^(png|jpe?g|heic|webp|gif)$/.test(x)) return ["On ne lit pas encore les PDF ni les images", "Choisis plutôt le fichier CSV sorti de ton appli. Tu ne l'as pas ? Touche « Je n'ai pas encore mon fichier »."];
+  if (!lu) return null;
+  if (!t.trim()) return ["Ce fichier est vide", "Refais l'export dans ton ancienne appli, puis choisis le nouveau fichier."];
+  return ["On n'a pas trouvé de séances dans ce fichier", "Il faut un fichier CSV avec une ligne par série : une date, un exercice et des chiffres. Tu ne l'as pas ? Touche « Je n'ai pas encore mon fichier »."];
+}
+function recupText(text, name) {
+  const I = S.imp || (S.imp = { step: 1 }); I.file = name || ""; I.err = I.errSub = null; I.map = null; I.plan = null; I.fix = null; I.dr = null; I.more = false; I.weirdSkip = false; S.impItems = null;
+  const t = String(text || "");
+  if (/^\s*[{[]/.test(t) && typeof DON !== "undefined" && DON.unpack(t)) { I.err = "C'est une sauvegarde de l'app"; I.errSub = "Pour la remettre : Profil › Mes données › « Restaurer »."; I.step = 1; S.tab = "recup"; render(); return false; }
+  const bad = recupErrTxt(t, I.file); if (bad) { [I.err, I.errSub] = bad; I.step = 1; S.tab = "recup"; S.sheet = null; window.scrollTo(0, 0); render(); return false; } // PDF, image, Excel, zip : jamais lus comme un tableau
+  const R = IMP.read(t); I.R = I.R0 = R; // la lecture devinée reste en mémoire le temps de l'assistant (« Corriger », « Remettre comme deviné »)
+  if (R.ok) { I.step = 2; recupPlan(); } // deviné : droit à l'aperçu, appli connue ou tableau
+  else if (R.hdr.length >= 2 && R.rows.length && (R.cols.date != null || R.cols.exercice != null || R.cols.charge != null || R.cols.reps != null)) I.step = "cols"; // il manque une colonne indispensable
+  else { I.step = 1; [I.err, I.errSub] = recupErrTxt(t, I.file, true); }
+  S.tab = "recup"; S.sheet = null; window.scrollTo(0, 0); render(); return true;
+}
+function recupReadFile(f) {
+  if (!f) return; if (f.size > 30 * 1024 * 1024) { toast("Fichier trop gros (plus de 30 Mo)"); return; }
+  const r = new FileReader(); r.onload = () => recupText(IMP.decode(new Uint8Array(r.result)), f.name); r.onerror = () => toast("Fichier illisible"); r.readAsArrayBuffer(f);
+}
+
+// ---------- ajouter à l'historique (en une fois), annuler ----------
+// écrit plusieurs documents d'un coup (null = retiré), marqués à synchroniser ; même chemin que « Restaurer » (donnees.js, donWrite) :
+// un seul enregistrement sur l'appareil quand le stockage le permet, sinon document par document
+function recupPut(docs) {
+  const ids = Object.keys(docs), now = Date.now();
+  if (!Store.meta || typeof Store.persist !== "function") { ids.forEach(k => (docs[k] == null ? Store.del(k) : Store.set(k, docs[k]))); return; }
+  ids.forEach(k => { Store.docs[k] = docs[k]; Store.meta.upd[k] = now; Store.meta.dirty[k] = true; });
+  Store.persist(); Store.emit(); if (typeof Sync !== "undefined") Sync.soon();
+}
+function recupCommit() {
+  const I = S.imp, P = I.plan, lot = "imp-" + uid(), now = Date.now(), ids = [], cx = [], idOf = {};
+  const doc = clone(recupDoc()) || {}; doc.map = Object.assign({}, doc.map || {}); doc.lots = (doc.lots || []).slice();
+  P.names.forEach(n => {
+    const m = I.map[n]; let id = m.id;
+    if (m.create) { const c = m.create, like = c.like || null, grp = EX_GROUPS.find(g => g.key === c.grp);
+      const r = saveCustomEx({ name: String(n).slice(0, 80), like: like || undefined, prim: like ? undefined : [(grp || EX_GROUPS[0]).muscles[0]] });
+      id = r.id || null; if (id) cx.push(id); }
+    else if (/^v_/.test(id) && !EX[id] && !customEx()[id] && typeof ensureVariant === "function") id = ensureVariant(id, id) || id;
+    idOf[n] = id; if (id) doc.map[IMP.norm(n)] = id;
+  });
+  const skip = I.weirdSkip ? new Set(P.weird.filter(x => x.s).map(x => x.s)) : new Set(), skipW = I.weirdSkip ? new Set(P.weird.filter(x => !x.s).map(x => x.w)) : new Set();
+  const taken = new Set(Object.keys(Store.docs)), put = {};
+  P.add.forEach(w => { if (skipW.has(w)) return;
+    const ex = w.ex.map(e => ({ id: idOf[e.name], sets: e.sets.filter(s => !skip.has(s)).map(s => { const o = Object.assign({}, s); delete o._n; delete o._u; delete o._raw; delete o._d; return o; }) })).filter(e => e.id && e.sets.length);
+    if (!ex.length) return;
+    let t = w.start, k = "w-" + t; while (taken.has(k) || put[k]) { t++; k = "w-" + t; } // jamais par-dessus une séance déjà là
+    put[k] = { name: String(w.name).slice(0, 80), start: w.start, end: Math.max(w.start, w.end || w.start), ex, warm: {}, notes: String(w.notes || "").slice(0, 2000), imp: lot }; ids.push(k); });
+  doc.lots.push({ id: lot, at: now, n: ids.length, src: I.R.reader, ids, cx });
+  recupPut(Object.assign({}, put, { imports: doc }));
+  // records retrouvés : exercices dont la meilleure série (1RM estimé) vient de cet import
+  let rec = 0, recEx = "", recN = -1; [...new Set(Object.values(idOf).filter(Boolean))].forEach(id => { if (mtOf(id) !== "wr") return;
+    let best = null, bw = null; exerciseHistory(id, null, null, true).forEach(h => h.sets.forEach(s => { const v = e1rm(s); if (!s.wu && v > 0 && (!best || v > best.v)) { best = { v, s }; bw = h.wid; } }));
+    if (best && put[bw]) { rec++; const n = ids.reduce((a, k) => a + (put[k].ex.some(e => e.id === id) ? 1 : 0), 0); if (n > recN) { recN = n; recEx = `${getEx(id).name} ${recupKg(best.s.w)}`; } } });
+  S.impItems = null; I.done = { id: lot, n: ids.length, rec, recEx }; I.step = 4;
+  return I.done;
+}
+function recupUndoGo(id) {
+  const doc = clone(recupDoc()) || {}, L = (doc.lots || []).find(l => l.id === id); if (!L) return 0;
+  const now = Date.now(), gone = Object.keys(Store.docs).filter(k => k.startsWith("w-") && Store.docs[k] && Store.docs[k].imp === id && !Store.docs[k].fix), out = {}; // corrigées à la main (« Modifier », 23/12) : gardées
+  gone.forEach(k => { out[k] = null; });
+  // exercices créés par cet import : retirés s'ils ne servent plus nulle part (leurs séances viennent de partir)
+  const used = new Set(); Object.keys(Store.docs).forEach(k => { const w = Store.docs[k]; if (k.startsWith("w-") && w && !(k in out)) (w.ex || []).forEach(e => used.add(e.id)); });
+  const prog = clone(Store.get("program", {})); let pc = false;
+  // … ni ajoutés depuis à une séance du programme, à un autre programme ou à des réglages
+  const ailleurs = JSON.stringify(Object.keys(Store.docs).filter(k => !k.startsWith("w-") && k !== "imports").map(k => k === "program" ? Object.assign({}, prog, { customEx: null }) : Store.docs[k]));
+  (L.cx || []).forEach(c => { if (!used.has(c) && !ailleurs.includes(`"${c}"`) && prog.customEx && prog.customEx[c]) { prog.customEx[c] = Object.assign({}, prog.customEx[c], { deleted: true }); pc = true; } });
+  if (pc) out.program = prog;
+  Object.keys(doc.map || {}).forEach(k => { if ((L.cx || []).includes(doc.map[k])) delete doc.map[k]; });
+  L.undone = now; out.imports = doc; recupPut(out);
+  S.impItems = null; return gone.length;
+}
+
+Object.assign(ACT, {
+  recupGo: el => { S.imp = { step: 1, from: (el && el.dataset && el.dataset.v) || "profile" }; S.impItems = null; S.sheet = null; S.tab = "recup"; window.scrollTo(0, 0); render(); },
+  recupEtape: el => { const k = el.dataset.v; if (!k) { toast("D'accord : tu commences ici"); return; } S.imp = { step: 1, open: k, from: "profile" }; S.tab = "recup"; S.sheet = recupAppsSheet; render(); },
+  recupBack: () => { const f = S.imp && S.imp.from; S.imp = null; if (f === "hist") ACT.tab({ dataset: { v: "progress", sub: "seances" } }); else ACT.tab({ dataset: { v: "profile" } }); },
+  recupHome: () => { const I = S.imp || {}; S.imp = { step: 1, from: I.from }; window.scrollTo(0, 0); render(); },
+  recupBack2: () => { S.imp.step = 2; window.scrollTo(0, 0); render(); },
+  recupApps: () => { S.imp.open = null; openSheet(recupAppsSheet); },
+  recupSrc: el => { const I = S.imp, k = el.dataset.v; I.open = I.open === k ? null : k; renderSheet(); },
+  recupPro: () => { S.imp.err = null; S.imp.step = "bientot"; window.scrollTo(0, 0); render(); },
+  recupPick: el => { if (recupInApp()) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: "pickImport" })); return; }
+    const f = el && el.nextElementSibling && el.nextElementSibling.matches("input[type=file]") ? el.nextElementSibling : document.querySelector("input[data-recup=file]"); if (f) f.click(); },
+  // « C'était en lb ? » : tout le fichier dans l'autre unité ; un 2e toucher revient à ce qui était lu
+  recupFlip: el => { const I = S.imp, f = Object.assign({ cols: null, df: null }, I.fix); f.unit = f.unit ? null : el.dataset.v; I.fix = f; recupPlan(); render(); },
+  recupWeird: el => { S.imp.weirdSkip = el.dataset.v === "1"; render(); },
+  recupFix: () => { const I = S.imp; I.dr = null; I.more = false; I.step = "cols"; window.scrollTo(0, 0); render(); },
+  recupFixSet: el => { const d = S.imp.dr, k = el.dataset.k, v = el.dataset.v; recupMoreSave(); if (k === "df") d.df = (v === "1") === S.imp.g.df ? null : v === "1"; else d.unit = v === S.imp.g.unit || !v ? null : v; render(); },
+  recupFixReset: () => { const I = S.imp; recupMoreSave(); I.dr = { cols: Object.assign({}, I.R0.cols), df: null, unit: null }; render(); },
+  recupColsBack: () => { const I = S.imp; I.dr = null; if (!I.plan) { ACT.recupHome(); return; } I.step = 2; window.scrollTo(0, 0); render(); }, // ‹ : rien n'est changé
+  recupColsOk: () => { const I = S.imp, d = I.dr; if (!d || !IMP.colsOk(d.cols)) return; I.fix = recupChanged(d) ? d : null; I.dr = null; I.R = I.fix ? IMP.reread(I.R0, I.fix) : I.R0; I.step = 2; recupPlan(); window.scrollTo(0, 0); render(); },
+  recupNext: () => { S.imp.step = 3; window.scrollTo(0, 0); render(); },
+  recupEx: el => { const I = S.imp; I.exAt = +el.dataset.v; I.need = !!el.dataset.need; I.q = ""; I.exCreate = false; openSheet(recupExSheet); setTimeout(() => { const q = document.getElementById("impq"); if (q && !("ontouchstart" in window)) q.focus(); }, 50); },
+  recupExPick: el => { const I = S.imp, n = I.plan.names[I.exAt]; I.map[n] = { id: el.dataset.v, sure: true }; closeSheet(); render(); },
+  recupExNew: () => { S.imp.exCreate = true; openSheet(recupExSheet); },
+  recupExBack: () => { S.imp.exCreate = false; openSheet(recupExSheet); },
+  recupCreate: el => { const I = S.imp, n = I.plan.names[I.exAt], m = I.map[n], v = el.dataset.v;
+    const like = v === "like" ? (m.id && !m.create ? m.id : recupMatch(n).id) : null;
+    I.map[n] = { id: null, sure: true, create: like ? { like } : { grp: v } }; I.exCreate = false; closeSheet(); render(); },
+  recupAdd: () => { const I = S.imp, at = I.plan.names.findIndex(n => !I.map[n].id && !I.map[n].create); // pas de proposition : la personne choisit (rien d'inventé)
+    if (at >= 0) { ACT.recupEx({ dataset: { v: String(at), need: "1" } }); return; } // la feuille dit ce qui manque (avant : un message passager qui cachait ses boutons)
+    recupCommit(); window.scrollTo(0, 0); render(); },
+  recupRecs: () => { S.imp = null; S.progSub = "records"; S.recTab = "moi"; ACT.tab({ dataset: { v: "progress", sub: "exos" } }); S.progSub = "records"; render(); },
+  recupCurves: () => { S.imp = null; S.progSub = null; ACT.tab({ dataset: { v: "progress", sub: "exos" } }); },
+  recupSeeHist: () => { S.imp = null; S.progSub = null; S.progCal = false; ACT.tab({ dataset: { v: "progress", sub: "seances" } }); },
+  recupUndo: el => { const id = el.dataset.v, L = (recupDoc().lots || []).find(l => l.id === id); if (!L || L.undone) return;
+    const mine = Object.keys(Store.docs).filter(k => k.startsWith("w-") && Store.docs[k] && Store.docs[k].imp === id), kept = mine.filter(k => Store.docs[k].fix).length, out = kept ? mine.length - kept : L.n;
+    openSheet(() => `<div><h2 style="margin:0 0 4px">Annuler cet import ?</h2><p class="sm" style="margin:0 0 6px">${!out ? "Tu as corrigé toutes les séances de cet import : elles restent dans ton historique." : out > 1 ? `${kept ? out : `Les ${out}`} séances importées le ${recupDate(L.at)} seront retirées de ton historique, avec leurs records.` : `La séance importée le ${recupDate(L.at)} sera retirée de ton historique, avec ses records.`}</p>${out && kept ? `<p class="sm" style="margin:0 0 6px"><b>${kept > 1 ? `Les ${kept} séances que tu as corrigées restent` : "La séance que tu as corrigée reste"}</b> dans ton historique.</p>` : ""}
+      <p class="xs mut" style="margin:0 0 12px">Tes autres séances ne bougent pas. ${out ? "Tu pourras refaire l'import avec le même fichier." : ""}</p>
+      <div class="row" style="gap:8px"><button class="sec grow" data-act="closeSheet">Garder</button><button class="grow impred" data-act="recupUndoOk" data-v="${esc(id)}">Retirer</button></div></div>`); },
+  recupUndoOk: el => { const n = recupUndoGo(el.dataset.v); closeSheet(); S.imp = null; toast(`Import annulé : ${recupPl(n, "séance retirée", "séances retirées")}`); if (S.tab === "recup") ACT.tab({ dataset: { v: "profile" } }); else render(); },
+});
+if (typeof NAV_OF !== "undefined") NAV_OF.recup = "progress"; // onglet allumé : Progrès, là où vit l'historique (et où l'on arrive à la fin)
+// « Autres colonnes » reste ouvert si la personne l'a ouvert
+function recupMoreSave() { const d = document.querySelector(".impmore"); if (S.imp) S.imp.more = !!(d && d.open); }
+// fichier choisi (web), colonnes du tableau, recherche d'un exercice
+document.addEventListener("change", ev => { const el = ev.target; if (!el || !el.dataset) return;
+  if (el.dataset.recup === "file") { const f = el.files && el.files[0]; el.value = ""; recupReadFile(f); }
+  else if (el.dataset.recup === "col" && S.imp && S.imp.dr) { const k = el.dataset.k, c = S.imp.dr.cols; if (el.value === "") delete c[k]; else c[k] = +el.value;
+    recupMoreSave();
+    // blur : render() attend tant qu'une liste a le focus (sans lui, « Voir le résultat » ne se mettait à jour qu'après un toucher ailleurs)
+    el.blur(); render(); if (!("ontouchstart" in window)) { const s = document.querySelector(`select[data-recup=col][data-k="${k}"]`); if (s) s.focus(); } } });
+document.addEventListener("input", ev => { const el = ev.target; if (!el || !el.dataset || el.dataset.recup !== "q" || !S.imp) return; S.imp.q = el.value; const r = document.getElementById("impres"); if (r) r.innerHTML = recupResHTML(); });
+
+// ===================== MODIFIER UNE SÉANCE TERMINÉE (23/12, façon 2 choisie par Vuthy : un bouton « Modifier ») =====================
+// Deux écrans, ouverts depuis l'historique, le calendrier et l'Accueil :
+//  · « histw » : la séance en lecture (« Modifier », ⋯ « Supprimer la séance ») ; toucher une série ouvre la modification sur sa case ;
+//  · « modif » : tout se change (nom, note, jour, heure, durée, séries, exercices) sur un BROUILLON (S.mf.w) ; rien n'est écrit avant
+//    « Enregistrer ». Le brouillon est gardé sur l'appareil seulement (localStorage « muscu_modif » : ni synchro, ni sauvegarde).
+// Le tableau, le pavé et les types de série sont ceux de la séance en cours (seancetab.js : svW / svUp visent le brouillon quand « modif »
+// est ouvert). La séance en cours, son chrono et son repos ne bougent jamais.
+// Ce qui dépend de la séance est recalculé depuis elle ; ce qui est gardé à la fin d'une séance est corrigé dans mfWrite
+// (tableau complet : docs/domaines/muscu.md, « Modifier une séance terminée »).
+// Champs ajoutés au document d'une séance : fix (date de la correction), start0 (date d'origine d'une séance importée), ses (nom de la
+// séance du programme quand on lui a donné un autre nom ; lu par wSes, core.js).
+const MF_KEY = "muscu_modif";
+let mfMem = {};
+const mfAll = () => { try { const o = JSON.parse(localStorage.getItem(MF_KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return mfMem; } };
+const mfPut = o => { mfMem = o; try { if (Object.keys(o).length) localStorage.setItem(MF_KEY, JSON.stringify(o)); else localStorage.removeItem(MF_KEY); } catch (e) { /* stockage plein ou bloqué : gardé en mémoire */ } };
+const mfDraft = id => { const d = mfAll()[id]; return d && d.w && Array.isArray(d.w.ex) && Store.get(id) ? d : null; };
+const mfDrop = id => { const o = mfAll(); if (o[id]) { delete o[id]; mfPut(o); } };
+let mfWaitHTML = () => "";
+const mfPl = (n, un, pl) => `${n} ${n > 1 ? pl : un}`;
+const mfName = id => (getEx(id) || {}).name || id;
+
+// ---------- règles pures ----------
+// ce qui compte pour savoir si quelque chose a changé (pas les champs de travail)
+const mfSig = w => JSON.stringify([w.name || "", w.notes || "", w.start, w.end || 0, sxDurMs(w, w.end || w.start), (w.ex || []).map(e => [e.id, e.note || "", e.ss || "",
+  (e.sets || []).map(s => [s.w ?? null, s.r ?? null, s.sec || 0, s.km || 0, s.rir ?? null, !!s.wu, s.k || "", s.rp || 0])])]);
+// une copie de travail : pas de ligne « à faire », pas d'exercice caché ; odd = série déjà incomplète à l'origine (on n'embête pas avec elle)
+function mfPrep(doc, id) {
+  const w = clone(doc); w._id = id; delete w.pendV; w.ex = (w.ex || []).map(e => { const o = Object.assign({}, e, { pend: [], sets: (e.sets || []).map(s => Object.assign({}, s)) }); delete o.skip; delete o.hidden;
+    const mt = mtOf(o.id); o.sets.forEach(s => { if (!SVR.canLog(s, mt)) s.odd = true; }); return o; });
+  return w;
+}
+const mfKnown = w => !!(w.end && w.end > w.start && sxDurMs(w, w.end) >= 30000); // durée connue (importée sans durée : début = fin)
+const mfMin = w => (mfKnown(w) ? Math.round(sxDurMs(w, w.end) / 60000) : 0);
+// nouveau début et / ou nouvelle durée (en minutes ; null = pas changée). Les séries, les pauses et la fin suivent le début.
+function mfMove(w, start, min) {
+  const d = start - w.start;
+  if (d) { w.start = start; if (w.end) w.end += d; (w.pauses || []).forEach(p => { if (p.a) p.a += d; if (p.b) p.b += d; }); (w.ex || []).forEach(e => (e.sets || []).forEach(s => { if (s.t) s.t += d; })); }
+  if (min != null && min !== mfMin(w)) { w.end = w.start + min * 60000; delete w.cut; delete w.pauses; delete w.paused; }
+  if (!w.end) w.end = w.start;
+}
+const mfHM = t => { const d = new Date(t); return `${d.getHours()} h ${pad(d.getMinutes())}`; };
+function mfWhen(w) {
+  const d = new Date(w.start), y = d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : "";
+  const hm = w.imp && !d.getHours() && !d.getMinutes() ? "" : ` · ${mfHM(w.start)}`; // importée sans heure (rangée à 0 h) : rien d'inventé
+  return `${fmtDay(dateKey(d))}${y}${hm} · ${mfKnown(w) ? fmtDurH(sxDurMs(w, w.end)) : "durée inconnue"}`;
+}
+// colonne RIR : seulement si ça se note (réglage du programme) ou s'il y en a déjà dans la séance ; jamais pour un temps ou une distance
+const mfRir = (w, i) => { const mt = mtOf(w.ex[i].id); return mt !== "time" && mt !== "dist" && (!!progAdv().rir || w.ex.some(e => (e.sets || []).some(s => s.rir != null))); };
+// superset d'un seul exercice : plus un superset
+const mfSS = w => { const n = {}; w.ex.forEach(e => { if (e.ss) n[e.ss] = (n[e.ss] || 0) + 1; }); w.ex.forEach(e => { if (e.ss && n[e.ss] < 2) delete e.ss; }); };
+// ce dont le tableau et le pavé ont besoin (svEx, sans conseil de charge ni « La dernière fois » : la séance est finie)
+function mfEx(w, i) {
+  const e = w.ex[i], x = getEx(e.id), eq = svEqOf(e.id), bk = typeof barOf === "function" ? barOf(e.id) : null, pr = profile();
+  return { e, i, id: e.id, name: x.name, mt: mtOf(e.id), rr: repRange(e.id), sug: {}, prev: null, eq, sib: null, bw: bwNow(), bar: bk ? { kind: bk, kg: barKg(bk) } : null, start: null, planK: null, planN: 0,
+    step: svLb() ? UNI.STEP * U_LB : SVR.stepFor(eq, pr.increment || 2.5, +pr.plateMin || null), rest: 0, img: exImgOf(e.id), hint: "" };
+}
+
+// ---------- message du bas (plus long que toast, avec un bouton facultatif) ----------
+let mfT = 0, mfUndoFn = null;
+function mfToast(msg, undo) {
+  $$(".toast").forEach(x => x.remove()); clearTimeout(mfT); mfUndoFn = undo || null;
+  const t = document.createElement("div"); t.className = "toast htoast mftoast"; t.setAttribute("role", "status");
+  t.innerHTML = `<span>${esc(msg).replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»")}</span>${undo ? `<button data-act="mfUndo">Annuler</button>` : ""}`; document.body.appendChild(t);
+  mfT = setTimeout(() => { t.remove(); mfUndoFn = null; }, undo ? 7000 : 6000);
+  if (!undo) setTimeout(() => document.addEventListener("click", () => t.remove(), { once: true, capture: true })); // sans « Annuler » : le geste suivant l'efface (il cachait la fenêtre ouverte juste après)
+}
+const mfAsk = (title, text, a, b) => () => `<div data-u="muscu"><h2 style="margin:0 0 4px">${esc(title)}</h2>${text ? `<p class="sm mut" style="margin:0 0 14px">${esc(text)}</p>` : ""}
+    <div class="row mfbtns" style="gap:8px">${a}${b}</div></div>`;
+const mfB = (act, label, cls, extra) => `<button class="grow ${cls || ""}" data-act="${act}"${extra || ""}>${esc(label)}</button>`;
+
+// ---------- lecture ----------
+// tableau d'un exercice ; edit : cases du pavé, sinon simple lecture (toucher une ligne = « Modifier » sur cette case)
+function mfTable(w, i, edit) {
+  const X = mfEx(w, i), mt = X.mt, e = X.e, sets = e.sets || [], rows = svRowsOf(X, sets, []), cols = svCols(mt).concat(mfRir(w, i) ? [{ f: "rir", lab: "RIR" }] : []), st = edit ? S.mf.sv : null;
+  if (!rows.length) return "";
+  const cell = (row, c) => { const s = sets[row.idx]; if (c.f === "rir") return row.kind === "w" || s.rir == null ? "" : s.rir >= 4 ? "4+" : String(s.rir); return s[c.f] == null ? "" : svCellShow(row, c.f, c.pf); };
+  const head = `<div class="svtr svthd mfr"><span class="svcn">SÉRIE</span>${cols.map(c => `<span class="svcv">${c.lab}</span>`).join("")}</div>`;
+  return head + rows.map((row, k) => {
+    const s = sets[row.idx], kl = SVR.kindSay(row), num = `<span class="svnum k-${row.kind}${SVR.TECH.some(x => x[0] === row.kind) ? " kt" : ""}">${esc(row.label)}</span>`;
+    // vieille série notée en poids × reps sur un exercice en durée ou en distance : écrite en entier, comme avant
+    const odd = (mt === "time" && !(+s.sec > 0)) || (mt === "dist" && !(+s.km > 0)), txt = odd && s.odd ? fmtSet(s, mt) : "";
+    if (!edit) return `<button class="svtr svrow mfr mfread" data-act="mfCell" data-i="${i}" data-r="${k}" data-f="${cols[0].f}" aria-label="${esc(kl)} : ${esc(fmtSet(s, mt))}${row.kind !== "w" && s.rir != null ? `, RIR ${s.rir}` : ""}. Toucher pour corriger"><span class="svcn">${num}</span>${txt ? `<span class="svcv mfodd">${esc(txt)}</span>` : cols.map(c => `<span class="svcv" data-f="${c.f}">${esc(cell(row, c) || "–")}</span>`).join("")}</button>`;
+    const on = st.focus && st.focus.i === i && st.focus.row === k;
+    return `<div class="svrw" data-i="${i}" data-r="${k}"><div class="svtr svrow mfr"><button class="svcn" data-act="svNum" data-i="${i}" data-r="${k}" aria-label="${esc(kl)}. Changer le type ou retirer la série">${num}</button>
+      ${cols.map(c => { const cOn = on && st.focus.field === c.f, t = cOn && st.pad && !st.pad.fresh ? st.pad.text : cell(row, c), off = c.f === "rir" && row.kind === "w";
+        return `<button class="svcv" data-act="${c.f === "rir" ? "mfRirCell" : "svCell"}" data-i="${i}" data-r="${k}" data-f="${c.f}"${off ? " disabled" : ""} aria-label="${esc(kl)}, ${c.lab} : ${esc(t || "vide")}${off ? "" : ". Toucher pour changer"}"><span class="svbox typed ${cOn ? "on" : ""}">${esc(t || "–")}</span></button>`; }).join("")}</div>
+      <button class="svdel" data-act="svDel" data-i="${i}" data-r="${k}" aria-label="Retirer la série ${esc(row.label)}" tabindex="-1">Retirer</button></div>`;
+  }).join("");
+}
+const mfSSTag = e => (e.ss ? `<div class="sstag">⛓ Superset ${esc(e.ss)}</div>` : "");
+function mfNums(w) { // mêmes règles qu'avant (échauffement compté selon le réglage)
+  const ss = e => (typeof statSets === "function" ? statSets(e) : workSets(e)), ex = w.ex || [];
+  const sets = ex.reduce((s, e) => s + ss(e).length, 0), vol = ex.reduce((s, e) => s + ss(e).reduce((a, x) => a + (+x.w || 0) * (+x.r || 0), 0), 0);
+  return { sets, vol, kcal: r0(workoutKcal(w)) };
+}
+function mfDraftHTML(id) {
+  return mfDraft(id) ? `<div class="card mfwait" role="status"><b>Tu avais commencé à modifier cette séance</b><div class="row" style="gap:8px;margin-top:10px"><button class="sec grow" data-act="mfForget" data-v="${esc(id)}">Oublier</button><button class="grow" data-act="mfEdit" data-v="${esc(id)}">Reprendre</button></div></div>` : "";
+}
+function mfReadHTML(id) {
+  const doc = Store.get(id); if (!doc) return "";
+  const w = mfPrep(doc, id), N = mfNums(doc), lb = svLb();
+  const top = `<div class="mftop"><button class="mfback" data-act="mfBack">‹ ${S.hw && S.hw.from === "home" ? "Accueil" : "Historique"}</button><button class="mfgo" data-act="mfEdit" data-v="${esc(id)}">Modifier</button><button class="mfdots" data-act="mfMenu" data-v="${esc(id)}" aria-label="Autres actions" aria-haspopup="dialog">⋯</button></div>`;
+  return `${top}<div class="mf" data-u="muscu"><h1 class="mfh">${esc(doc.name || "Séance")}${doc.imp ? ' <span class="imptag">importée</span>' : ""}</h1><div class="mut sm mfwhen">${esc(mfWhen(w))}</div>
+    ${mfDraftHTML(id)}
+    <div class="phero mfnums"><div><b>${N.sets}</b><span>série${N.sets > 1 ? "s" : ""}</span></div><div><b>${lb ? uWVol(N.vol).toLocaleString("fr-FR") : r0(N.vol).toLocaleString("fr-FR")}</b><span>${lb ? "lb soulevées" : "kg soulevés"}</span></div><div><b>≈ ${N.kcal}</b><span>kcal</span></div></div>
+    ${w.ex.map((e, i) => `<div class="svblk ${e.ss ? "ss" : ""}">${mfSSTag(e)}<button class="mfname" data-act="ficheOpen" data-v="${esc(e.id)}" aria-label="${esc(mfName(e.id))} : ouvrir la fiche">${esc(mfName(e.id))}</button>${mfTable(w, i, false)}${e.note ? `<div class="svnoteex xs mut">✎ ${esc(e.note)}</div>` : ""}</div>`).join("")}
+    ${doc.notes ? `<div class="svnote mfnote"><span class="xs mut">📝 Note de séance</span><span>${esc(doc.notes)}</span></div>` : ""}</div>`;
+}
+function viewHistW() {
+  const id = S.hw && S.hw.id, doc = id && Store.get(id);
+  if (!doc) { S.tab = "progress"; return viewProgress(); } // retirée entre-temps (synchro)
+  return statusBanner() + mfReadHTML(id);
+}
+// ouvrir la séance (historique, calendrier, Accueil) : une page, avec le retour à l'endroit d'où l'on vient
+function mfRead(id) {
+  const w = Store.get(id); if (!w) return; if (w.live) { ACT.tab({ dataset: { v: "workout" } }); return; }
+  if (S.tab !== "histw" && S.tab !== "modif") S.hw = { id, from: S.tab === "home" ? "home" : "progress", y: window.scrollY };
+  else S.hw = Object.assign({ from: "progress", y: 0 }, S.hw, { id });
+  S.sheet = null; S.tab = "histw"; render(); window.scrollTo(0, 0);
+}
+function mfLeave() { const h = S.hw || {}; S.tab = h.from || "progress"; if (S.tab === "progress") { S.progTab = S.progTab || "seances"; } render(); window.scrollTo(0, h.y || 0); }
+
+// ---------- modification ----------
+function mfOpen(id, at) {
+  const doc = Store.get(id); if (!doc || doc.live) return; const d = mfDraft(id), base = d ? d.base : JSON.stringify(doc);
+  S.mf = { id, base, w: d ? Object.assign(d.w, { _id: id }) : mfPrep(doc, id), sig: mfSig(mfPrep(JSON.parse(base), id)), sv: { focus: null, pad: null, bubble: null }, ok: {}, big: {}, then: null };
+  if (!S.hw || S.hw.id !== id) S.hw = { id, from: S.tab === "home" ? "home" : "progress", y: window.scrollY };
+  S.svUndo = null; S.svBig = null; S.svType = null; S.sheet = null; S.tab = "modif"; render(); if (!at) { window.scrollTo(0, 0); return; }
+  if (at.f === "rir") mfRirOpen(at.i, at.r); else svOpenCell(at.i, at.r, at.f);
+}
+// changer le brouillon : gardé tout de suite sur l'appareil (l'app peut être fermée), jamais dans les données de l'app
+function mfUp(fn) {
+  const m = S.mf; if (!m) return; fn(m.w); const all = mfAll(), id = m.id;
+  if (mfSig(m.w) === m.sig) delete all[id]; else { const w = clone(m.w); delete w._id; all[id] = { w, base: m.base, at: Date.now() }; }
+  mfPut(all); render();
+}
+const mfDirty = () => { const m = S.mf; return !!m && (mfSig(m.w) !== m.sig || !!(m.sv.pad && !m.sv.pad.fresh)); };
+function mfRirOpen(i, row) { const st = S.mf.sv; if (st.focus) svCommit(); st.focus = { i, row, field: "rir" }; st.pad = { text: "", fresh: true }; render(); }
+function mfPadHTML(w) {
+  const st = S.mf.sv, f = st.focus; if (!f || f.field !== "rir") return svPadHTML(w);
+  const rows = svRows(f.i), r = rows[f.row]; if (!r) return "";
+  return `<div class="svpad" data-u="muscu" role="group" aria-label="Répétitions en réserve"><div class="svpadtop"><span>RIR · ${esc(SVR.kindName(r))}</span><span class="svplate">Reps que tu aurais encore pu faire</span></div>
+    <div class="svrir mfrir">${[0, 1, 2, 3, 4].map(v => `<button class="${r.rir === v ? "on" : ""}" data-act="svRir" data-v="${v}" role="radio" aria-checked="${r.rir === v}" aria-label="${v === 4 ? "4 ou plus" : v} répétitions en réserve">${v === 4 ? "4+" : v}</button>`).join("")}</div>
+    <button class="svkey go mfok" data-act="svPadClose">OK</button></div>`;
+}
+function mfCard(w, i) {
+  const e = w.ex[i], n = mfName(e.id);
+  return `<div class="svblk ${e.ss ? "ss" : ""}" data-mfex="${i}">${mfSSTag(e)}<div class="mfexh"><b class="mfname">${esc(n)}</b><button class="svdots" data-act="mfExMenu" data-i="${i}" aria-label="Options de ${esc(n)}" aria-haspopup="dialog">⋯</button></div>
+    ${mfTable(w, i, true)}${e.note ? `<div class="svnoteex xs mut">✎ ${esc(e.note)}</div>` : ""}<button class="mfadd" data-act="mfAddRow" data-i="${i}" aria-label="Ajouter une série à ${esc(n)}">+ Ajouter une série</button></div>`;
+}
+function viewModif() {
+  const m = S.mf; if (!m) { S.tab = "histw"; return viewHistW(); }
+  const p = S._svL; S._svL = false; // dessiné aussi pendant un ✓ de la séance en cours (chrono) : ici, toujours le brouillon
+  try {
+    const w = m.w, on = mfDirty();
+    return `<div class="svhdr mfhdr" data-u="muscu"><button class="mflink" data-act="mfCancel">Annuler</button><b>Modifier la séance</b><button class="mflink mfsave" data-act="mfSave"${on ? "" : " disabled"}>Enregistrer</button></div>
+      <div class="mf mfedit" data-u="muscu"><button class="svline" data-act="mfNote" aria-haspopup="dialog"><b class="mfcut">${esc(w.name || "Séance")}</b><span>Nom et note ›</span></button>
+      <button class="svline" data-act="mfWhen" aria-haspopup="dialog" aria-label="Date et durée : ${esc(mfWhen(w))}"><span class="grow mftxt">${esc(mfWhen(w))}</span><span>›</span></button>
+      ${w.ex.map((e, i) => mfCard(w, i)).join("")}
+      <button class="svaddex" data-act="mfAddEx">+ Ajouter un exercice</button>${m.sv.focus ? `<div style="height:400px" aria-hidden="true"></div>` : ""}</div>${mfPadHTML(w)}${svUndoHTML()}`;
+  } finally { S._svL = p; }
+}
+// « C'est bon ? » : même question que pendant la séance, pour la case qu'on vient de taper (comparée aux autres séances et aux autres séries)
+function mfBig(i, at, f) {
+  const m = S.mf, e = m.w.ex[i], s = e && e.sets[at]; if (!s) return false; const mt = mtOf(e.id), key = `${i}:${at}:${f}:${s[f]}`; if (m.ok[key]) return false;
+  const others = m.w.ex.flatMap((x, k) => (x.id === e.id ? (x.sets || []).filter((z, j) => !z.wu && !(k === i && j === at)) : [])), h = exerciseHistory(e.id, m.id, undefined, true).filter(x => x.sets.length);
+  const p = h.length ? recordPrior(h.flatMap(x => x.sets)) : null, v = { [f]: s[f] }; if (f === "r" && s.rp) v.rp = s.rp;
+  const big = SVR.bigAsk(v, mt, others.length ? recordPrior(others, p) : p); if (!big || big.f !== f) return false;
+  S.svBig = m.big[key] = { i, at, a: big, key, id: e.id, v: s[f] }; S.sheet = svBigSheet; render(); return true;
+}
+// la question est-elle encore ouverte (pas répondue, et la case n'a pas changé depuis) ?
+function mfBigWait() { const m = S.mf, b = Object.values(m.big).find(x => { const e = m.w.ex[x.i], s = e && e.id === x.id && e.sets[x.at]; return s && s[x.a.f] === x.v && !m.ok[x.key]; }); S.svBig = b || null; return !!b; }
+function mfBigOk(b) { const m = S.mf, th = m.then; m.ok[b.key] = 1; m.then = null; render(); if (th) mfSave(); }
+
+// ---------- nom et note, date et durée ----------
+function mfNoteSheet() {
+  const f = S.mf.nm; return `<div data-u="muscu"><h2 style="margin:0 0 10px">Nom et note</h2><label for="mfNm">Nom</label><input id="mfNm" maxlength="60" value="${esc(f.name)}" autocomplete="off" enterkeyhint="done">
+    ${f.err ? `<p class="xs mferr" role="alert">${esc(f.err)}</p>` : ""}<label for="mfNt">Note de séance</label><textarea id="mfNt" rows="4" maxlength="2000" placeholder="Facultatif">${esc(f.notes)}</textarea><button style="width:100%;margin-top:12px" data-act="mfNoteOk">OK</button></div>`;
+}
+function mfWhenSheet() {
+  const f = S.mf.dt; return `<div data-u="muscu"><h2 style="margin:0 0 10px">Date et durée</h2>
+    <label class="mfrow" for="mfDay"><span>Jour</span><input type="date" id="mfDay" value="${esc(f.day)}" max="${todayKey()}"></label>
+    <label class="mfrow" for="mfTime"><span>Début</span><input type="time" id="mfTime" value="${esc(f.time)}"></label>
+    ${f.known ? `<div class="mfrow" role="group" aria-label="Durée"><span>Durée</span><span class="mfdur"><input id="mfH" inputmode="numeric" maxlength="2" value="${esc(f.h)}" aria-label="Heures"> h <input id="mfM" inputmode="numeric" maxlength="3" value="${esc(f.m)}" aria-label="Minutes"> min</span></div>`
+      : `<div class="mfrow"><span>Durée inconnue</span><button class="ghost small" data-act="mfDurAdd">Ajouter une durée</button></div>`}
+    ${f.err ? `<p class="xs mferr" role="alert">${esc(f.err)}</p>` : ""}<button style="width:100%;margin-top:12px" data-act="mfWhenOk">OK</button></div>`;
+}
+function mfWhenRead() { // valeurs tapées → { start, min } ou une erreur en clair
+  const w = S.mf.w, f = S.mf.dt, [y, mo, d] = String(f.day || "").split("-").map(Number), [hh, mi] = String(f.time || "").split(":").map(Number), now = Date.now();
+  if (!(y >= 1970) || !mo || !d) return { err: "Choisis un jour." }; if (!isFinite(hh) || !isFinite(mi)) return { err: "Choisis une heure de début." };
+  const o = new Date(w.start), same = dateKey(o) === f.day && o.getHours() === hh && o.getMinutes() === mi, start = same ? w.start : new Date(y, mo - 1, d, hh, mi).getTime();
+  let min = null;
+  if (f.known) { const a = String(f.h).trim(), b = String(f.m).trim(); if (!/^\d*$/.test(a + b)) return { err: "La durée s'écrit en chiffres : heures et minutes." };
+    min = (+a || 0) * 60 + (+b || 0); if (!min) { if (mfKnown(w)) return { err: "Indique une durée." }; min = null; } else if (min > 1439) return { err: "Une séance dure moins de 24 heures." }; }
+  if (start > now) return { err: "Cette séance commencerait dans le futur." };
+  const len = min != null ? min * 60000 : w.end ? w.end - w.start : 0; if (start + len > now + 60000) return { err: "Avec cette durée, la séance finirait dans le futur." };
+  return { start, min };
+}
+
+// ---------- exercices ----------
+function mfExMenu(i) {
+  const e = S.mf.w.ex[i]; if (!e) return; const n = S.mf.w.ex.length;
+  openSheet(svMenuSheet(mfName(e.id), [`<button data-act="mfSwap" data-i="${i}">Remplacer l'exercice</button>`, n > 1 ? `<button data-act="mfMoveAsk">Déplacer</button>` : "", `<button data-act="svExNote" data-i="${i}">${e.note ? "Modifier la note" : "Ajouter une note"}</button>`,
+    e.ss ? `<button data-act="mfSSOff" data-i="${i}">Retirer du superset</button>` : n > 1 ? `<button data-act="mfSSAsk" data-i="${i}">Ajouter à un superset</button>` : "", `<button class="dangertxt" data-act="mfRmEx" data-i="${i}">Retirer l'exercice</button>`].filter(Boolean)));
+}
+// « Déplacer » : la même liste à glisser (≡) que pendant la séance (program.js) ; ↑ et ↓ pour le clavier et la lecture d'écran
+function mfMoveSheet() {
+  if (!S.mf) return ""; const ex = S.mf.w.ex;
+  return `<div data-u="muscu"><div class="row between"><h2 style="margin:0">Déplacer</h2><button class="small" data-act="closeSheet">OK</button></div><div class="editl" style="margin-top:8px">${ex.map((e, i) => { const n = mfName(e.id), k = (e.sets || []).length;
+    return `<div class="editrow" data-v="${i}"><div class="grow"><div class="b sm">${esc(n)}</div><div class="xs mut">${mfPl(k, "série", "séries")}</div></div><button class="mfarr" data-act="mfUpDown" data-i="${i}" data-v="-1"${i ? "" : " disabled"} aria-label="Monter ${esc(n)}">↑</button><button class="mfarr" data-act="mfUpDown" data-i="${i}" data-v="1"${i < ex.length - 1 ? "" : " disabled"} aria-label="Descendre ${esc(n)}">↓</button><span class="edith" aria-hidden="true">≡</span></div>`; }).join("")}</div></div>`;
+}
+function mfOrder(order) { const n = S.mf ? S.mf.w.ex.length : -1; if (!Array.isArray(order) || order.length !== n || new Set(order).size !== n) return false; S.mf.sv.focus = null; S.mf.sv.pad = null; mfUp(w => { w.ex = order.map(i => w.ex[i]); }); return true; }
+// l'écran « Ajouter un exercice » de la séance, pour le brouillon (ajouter ou remplacer)
+function mfPick(o) { if (S.mf.sv.focus) svClose(); ACT.addEx(); S.exPickFor = "mf"; S.mfPick = o; renderSheet(); }
+const mfPicking = () => S.exPickFor === "mf" && !!S.mf && S.tab === "modif" && !!S.sheet;
+const mfPickTitle = () => { const p = S.mfPick || {}; return p.i != null && S.mf && S.mf.w.ex[p.i] ? `Remplacer « ${mfName(S.mf.w.ex[p.i].id)} » par…` : "Ajouter un exercice"; };
+const mfEmpty = (s, w) => { const o = { w: null, r: null, rir: null, wu: !!(s && s.wu) }; const t = (s && s.t) || sxLastSet(w) || w.start; if (t) o.t = t; return o; };
+function mfPicked(id) {
+  const m = S.mf, p = S.mfPick || {}; S.exPickFor = null; S.mfPick = null; S.exItems = null; closeSheet();
+  if (p.i == null) { const at = m.w.ex.findIndex(e => e.id === id);
+    if (at >= 0) { toast(`${mfName(id)} est déjà dans la séance`); mfShow(at); return; }
+    mfUp(w => { w.ex.push({ id, sets: [mfEmpty(null, w)], pend: [] }); }); const i = m.w.ex.length - 1; svOpenCell(i, 0, SVR.colsOf(mtOf(id))[0].f); return; }
+  const e = m.w.ex[p.i]; if (!e || e.id === id) return; const a = mtOf(e.id), b = mtOf(id), n = (e.sets || []).length;
+  if (a === b || !n) { mfSwapDo(p.i, id, false); return; }
+  S.mfSwapTo = { i: p.i, id }; openSheet(mfAsk(`Remplacer par ${mfName(id)} ?`, `Il ne se note pas pareil (${MT_LABEL[b].toLowerCase()} au lieu de ${MT_LABEL[a].toLowerCase()}) : ${n > 1 ? `les ${n} séries seront vidées, à toi de les remplir` : "la série sera vidée, à toi de la remplir"}.`, mfB("closeSheet", "Garder", "sec"), mfB("mfSwapOk", "Remplacer", "")));
+}
+function mfSwapDo(i, id, empty) {
+  const old = S.mf.w.ex[i].id, ex0 = clone(S.mf.w.ex), mid = S.mf.id;
+  mfUp(w => { const e = w.ex[i]; e.id = id; ["from", "swapped", "dropped", "start"].forEach(k => delete e[k]); if (empty) e.sets = e.sets.map(s => mfEmpty(s, w)); });
+  svUndoShow(`${mfName(old)} remplacé`, () => mfBackTo(mid, ex0)); if (empty) svOpenCell(i, 0, SVR.colsOf(mtOf(id))[0].f);
+}
+const mfBackTo = (id, ex) => { if (S.mf && S.mf.id === id) { S.mf.sv.focus = null; S.mf.sv.pad = null; mfUp(w => { w.ex = ex; }); } };
+const mfShow = i => setTimeout(() => { const el = document.querySelector(`[data-mfex="${i}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 40);
+
+// ---------- enregistrer ----------
+const mfHole = (s, mt) => !s.odd && !SVR.canLog(s, mt); // série pas remplie (pas une vieille série déjà incomplète)
+function mfSave(force) {
+  const m = S.mf; if (!m) return; m.then = "save"; if (m.sv.focus) svCommit(); if (mfBigWait()) { S.sheet = svBigSheet; render(); return; } m.then = null; m.sv.focus = null; m.sv.pad = null;
+  const holes = m.w.ex.flatMap((e, i) => (e.sets || []).map((s, r) => (mfHole(s, mtOf(e.id)) ? { i, r } : null)).filter(Boolean));
+  const left = m.w.ex.reduce((n, e) => n + (e.sets || []).filter(s => !mfHole(s, mtOf(e.id))).length, 0);
+  if (!left) { openSheet(mfAsk("Supprimer cette séance ?", "Elle n'a plus aucune série. Elle sera retirée de ton historique et de tes records.", mfB("closeSheet", "Continuer à modifier", "sec"), mfB("mfDelOk", "Supprimer", "impred", ` data-v="${esc(m.id)}"`))); render(); return; }
+  if (holes.length && !force) { S.mfHole = holes[0]; const n = holes.length; openSheet(mfAsk(n > 1 ? `${n} séries ne sont pas remplies` : "Une série n'est pas remplie", `${mfName(m.w.ex[holes[0].i].id)}${n > 1 ? " et d'autres" : ""}. Sans chiffre, ${n > 1 ? "elles ne seront pas gardées" : "elle ne sera pas gardée"}.`, mfB("mfFill", "Compléter", "sec"), mfB("mfSaveForce", n > 1 ? "Enregistrer sans elles" : "Enregistrer sans elle", ""))); render(); return; }
+  const now = Store.get(m.id);
+  if (now && now.live) { openSheet(mfAsk("Cette séance a repris", "Elle est de nouveau en cours : change-la dans l'onglet Séance. Ta correction n'est pas enregistrée.", mfB("closeSheet", "OK", ""), "")); render(); return; }
+  if (!m.sure && (now ? JSON.stringify(now) !== m.base : true)) { openSheet(mfAsk(now ? "Cette séance a changé ailleurs" : "Cette séance a été supprimée ailleurs", now ? "Elle a été modifiée sur un autre appareil depuis que tu as commencé. Tu gardes laquelle ?" : "Elle a été retirée sur un autre appareil. Tu la gardes avec ta correction ?", mfB("mfOther", now ? "L'autre version" : "La laisser supprimée", "sec"), mfB("mfSure", "Ma correction", ""))); render(); return; }
+  mfWrite();
+}
+// l'écriture, et tout ce qui est gardé à la fin d'une séance (le reste se recalcule tout seul)
+function mfWrite() {
+  const m = S.mf, id = m.id, old = JSON.parse(m.base), o = clone(m.w), A = mfSnap(); delete o._id; delete o.pendV;
+  o.ex.forEach(e => { const mt = mtOf(e.id); e.sets = (e.sets || []).filter(s => !mfHole(s, mt)).map(s => { const z = Object.assign({}, s); delete z.odd; if (z.w == null) z.w = 0; if (z.r == null) z.r = 0; return z; }); delete e.pend; });
+  o.ex = o.ex.filter(e => e.sets.length); mfSS(o); o.live = false; if (!o.end) o.end = o.start;
+  if (o.imp && o.start !== old.start && o.start0 == null) o.start0 = old.start; // réimporter le même fichier : pas de doublon (recupPlan)
+  if (o.name !== old.name) { const was = wSes(old), R = (progDocR().progs || {})[progActiveId()], isSes = n => Object.keys(progCur()).includes(progSesName(R, n)); // nom libre : elle reste la même séance du programme
+    if (o.name === was || isSes(o.name)) delete o.ses; else if (was && was !== "Séance libre") o.ses = was; }
+  if (o.autoEx) { delete o.autoEx; o.autoSeen = true; } // fermée toute seule : « Annuler » remettrait les séries d'avant la correction
+  if (o.carryOut) { const n = (w, x) => (w.ex || []).reduce((t, e) => t + (e.id === x ? workSets(e).length : 0), 0); Object.keys(o.carryOut).forEach(x => { const add = n(o, x) - n(old, x); if (add > 0) o.carryOut[x] -= add; if (!(o.carryOut[x] > 0)) delete o.carryOut[x]; }); if (!Object.keys(o.carryOut).length) delete o.carryOut; } // série ajoutée ici : plus « à rattraper »
+  o.fix = Date.now();
+  mfDrop(id); S.mf = null; S.svUndo = null; S.sheet = null; S.tab = "histw"; mfFresh(); Store.set(id, o); mfFresh(); render(); window.scrollTo(0, 0);
+  mfToast(mfSay(A, mfSnap(), [...new Set((old.ex || []).concat(o.ex).map(e => e.id))]));
+}
+const mfFresh = () => { if (typeof FAT !== "undefined") FAT.cache = null; }; // fatigue : seul calcul gardé en mémoire (60 s)
+function mfSnap() { let nx = null; try { nx = progNext(); } catch (e) { /* pas de programme */ } return { best: recordLog(pgDone()).best, next: nx && nx.name }; }
+// « Séance corrigée. Ton record « … » passe de 800 à 80 kg. » : le record de charge s'il bouge, sinon la meilleure série
+function mfRecDiff(a, b, id) {
+  if (!a || !a.set) return null; const mt = mtOf(id), n = `Ton record « ${mfName(id)} »`; if (!b || !b.set) return { p: 0, t: `${n} est retiré` };
+  if ((mt === "wr" || mt === "lest") && a.hv && b.hv && +a.hv.w !== +b.hv.w) return { p: 0, t: `${n} passe de ${mWN(+a.hv.w)} à ${mKg(+b.hv.w)}` };
+  const x = fmtSet(a.set, mt), y = fmtSet(b.set, mt); return x === y ? null : { p: 1, t: `${n} passe de ${x} à ${y}` };
+}
+function mfSay(A, B, ids) {
+  const L = ids.map(id => mfRecDiff(A.best[id], B.best[id], id)).filter(Boolean).sort((a, b) => a.p - b.p), k = L.length - 1;
+  return `Séance corrigée.${L.length ? ` ${L[0].t}${k > 0 ? ` (et ${mfPl(k, "autre record change", "autres records changent")})` : ""}.` : ""}${B.next && A.next !== B.next ? ` Ta prochaine séance devient « ${B.next} ».` : ""}`;
+}
+
+// ---------- supprimer (toujours confirmé, puis « Annuler » quelques secondes) ----------
+const mfDelAsk = id => openSheet(mfAsk("Supprimer cette séance ?", "Elle sera retirée de ton historique et de tes records.", mfB("closeSheet", "Annuler", "sec"), mfB("mfDelOk", "Supprimer", "impred", ` data-v="${esc(id)}"`)));
+function mfDelete(id) {
+  const doc = Store.get(id); if (!doc) return; const back = clone(doc), dr = mfAll()[id], hw = S.hw, A = mfSnap(); mfDrop(id); S.mf = null; S.svUndo = null; S.sheet = null;
+  S.tab = (hw && hw.from) || "progress"; mfFresh(); Store.del(id); mfFresh(); render(); window.scrollTo(0, (hw && hw.y) || 0); const B = mfSnap();
+  mfToast(`Séance supprimée.${B.next && A.next !== B.next ? ` Ta prochaine séance devient « ${B.next} ».` : ""}`, () => { mfFresh(); Store.set(id, back); if (dr) { const o = mfAll(); o[id] = dr; mfPut(o); } mfFresh(); render(); toast("Séance remise"); });
+}
+
+Object.assign(ACT, {
+  openHist: el => mfRead(el.dataset.v),
+  delW: el => mfDelAsk(el.dataset.v),
+  mfBack: () => mfLeave(),
+  mfMenu: el => openSheet(svMenuSheet((Store.get(el.dataset.v) || {}).name || "Séance", [`<button class="dangertxt" data-act="delW" data-v="${esc(el.dataset.v)}">Supprimer la séance</button>`])),
+  mfDelOk: el => mfDelete(el.dataset.v),
+  mfUndo: () => { const f = mfUndoFn; mfUndoFn = null; clearTimeout(mfT); $$(".toast").forEach(x => x.remove()); if (f) f(); },
+  mfEdit: el => mfOpen(el.dataset.v),
+  mfForget: el => { const id = el.dataset.v, d = mfAll()[id]; mfDrop(id); render(); mfToast("Modification oubliée", () => { const o = mfAll(); if (d) o[id] = d; mfPut(o); render(); }); },
+  mfCell: (el, ev) => { const c = ev && ev.target && ev.target.closest && ev.target.closest(".svcv[data-f]"), i = +el.dataset.i, r = +el.dataset.r, id = S.hw && S.hw.id; if (!id) return; if (mfDraft(id)) { mfOpen(id); return; } // un brouillon attend : le reprendre
+    const w = Store.get(id), s = w && w.ex[i] && w.ex[i].sets[r]; let f = c ? c.dataset.f : el.dataset.f; if (f === "rir" && s && s.wu) f = el.dataset.f; mfOpen(id, { i, r, f }); },
+  mfCancel: () => { if (mfDirty()) openSheet(mfAsk("Quitter sans enregistrer ?", "Tes changements seront perdus.", mfB("closeSheet", "Continuer à modifier", "sec"), mfB("mfQuit", "Quitter sans enregistrer", "impred"))); else ACT.mfQuit(); },
+  mfQuit: () => { const id = S.mf && S.mf.id; if (id) mfDrop(id); S.mf = null; S.svUndo = null; S.sheet = null; S.tab = "histw"; render(); window.scrollTo(0, 0); },
+  mfSave: () => mfSave(), mfSaveForce: () => { closeSheet(); mfSave(true); }, mfSure: () => { S.mf.sure = true; closeSheet(); mfSave(true); },
+  mfOther: () => ACT.mfQuit(), mfFill: () => { const h = S.mfHole; closeSheet(); if (h) { const s = S.mf.w.ex[h.i].sets[h.r], C = SVR.colsOf(mtOf(S.mf.w.ex[h.i].id)), c = C.find(x => s[x.f] == null || !(+s[x.f] > 0)) || C[0]; svOpenCell(h.i, h.r, c.f); } },
+  mfRirCell: el => mfRirOpen(+el.dataset.i, +el.dataset.r),
+  mfAddRow: el => { const i = +el.dataset.i; if (S.mf.sv.focus) svCommit(); if (S.svBig && S.sheet) return; const L = S.mf.w.ex[i].sets, z = L[L.length - 1], full = z && SVR.canLog(z, mtOf(S.mf.w.ex[i].id));
+    mfUp(w => { const s = full ? Object.assign({}, z, { rir: null }) : mfEmpty(z, w); delete s.odd; if (full && s.wu) s.wu = false; w.ex[i].sets.push(s); }); svOpenCell(i, S.mf.w.ex[i].sets.length - 1, SVR.colsOf(mtOf(S.mf.w.ex[i].id))[0].f); },
+  mfNote: () => { if (S.mf.sv.focus) svClose(); if (S.svBig && S.sheet) return; S.mf.nm = { name: S.mf.w.name || "", notes: S.mf.w.notes || "" }; openSheet(mfNoteSheet); },
+  mfNoteOk: () => { const f = S.mf.nm, n = f.name.trim(); if (!n) { f.err = "Donne un nom à la séance."; renderSheet(); const a = $("#mfNm"); if (a) a.focus(); return; } closeSheet(); mfUp(w => { w.name = n; w.notes = f.notes.trim(); }); },
+  mfWhen: () => { if (S.mf.sv.focus) svClose(); if (S.svBig && S.sheet) return; const w = S.mf.w, d = new Date(w.start), n = mfMin(w); S.mf.dt = { day: dateKey(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}`, known: mfKnown(w), h: String(Math.floor(n / 60)), m: String(n % 60) }; openSheet(mfWhenSheet); },
+  mfDurAdd: () => { Object.assign(S.mf.dt, { known: true, h: "", m: "" }); renderSheet(); const a = $("#mfH"); if (a) a.focus(); },
+  mfWhenOk: () => { const r = mfWhenRead(); if (r.err) { S.mf.dt.err = r.err; renderSheet(); return; } closeSheet(); mfUp(w => mfMove(w, r.start, r.min)); },
+  mfExMenu: el => { if (S.mf.sv.focus) svClose(); if (S.svBig && S.sheet) return; mfExMenu(+el.dataset.i); },
+  mfMoveAsk: () => openSheet(mfMoveSheet),
+  mfUpDown: el => { const i = +el.dataset.i, j = i + +el.dataset.v, o = S.mf.w.ex.map((x, k) => k); if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; mfOrder(o); const b = document.querySelector(`#sheet .mfarr[data-i="${j}"][data-v="${el.dataset.v}"]`); if (b && !b.disabled) b.focus(); },
+  mfSSAsk: el => { const i = +el.dataset.i, w = S.mf.w; openSheet(svMenuSheet(`Superset avec ${mfName(w.ex[i].id)}`, w.ex.map((e, j) => (j === i ? "" : `<button data-act="mfSSOk" data-i="${i}" data-v="${j}">${esc(mfName(e.id))}${e.ss ? ` <span class="xs mut">· superset ${esc(e.ss)}</span>` : ""}</button>`)).filter(Boolean))); },
+  mfSSOk: el => { closeSheet(); mfUp(w => { sxLink(w.ex, +el.dataset.i, +el.dataset.v); }); },
+  mfSSOff: el => { closeSheet(); mfUp(w => { sxUnlink(w.ex, +el.dataset.i); }); },
+  mfRmEx: el => { const i = +el.dataset.i, e = S.mf.w.ex[i], n = e.sets.length; openSheet(mfAsk(`Retirer ${mfName(e.id)} ?`, n ? `${n > 1 ? `Ses ${n} séries seront effacées` : "Sa série sera effacée"} de cette séance.` : "", mfB("closeSheet", "Garder", "sec"), mfB("mfRmExOk", "Retirer", "impred", ` data-i="${i}"`))); },
+  mfRmExOk: el => { const i = +el.dataset.i, ex0 = clone(S.mf.w.ex), id = S.mf.id; closeSheet(); S.mf.sv.focus = null; S.mf.sv.pad = null; mfUp(w => { w.ex.splice(i, 1); mfSS(w); }); svUndoShow("Exercice retiré", () => mfBackTo(id, ex0)); },
+  mfAddEx: () => mfPick({}), mfSwap: el => mfPick({ i: +el.dataset.i }), mfSwapOk: () => { const t = S.mfSwapTo; closeSheet(); if (t) mfSwapDo(t.i, t.id, true); }
+});
+if (typeof NAV_OF !== "undefined") Object.assign(NAV_OF, { histw: "progress", modif: "progress" });
+(function () {
+  // choix d'un exercice et « Créer + » : dans le brouillon, jamais dans la séance en cours
+  const pk0 = ACT.pickEx; ACT.pickEx = function (el) { if (!mfPicking()) return pk0.apply(this, arguments); let id = el.dataset.v;
+    if (!EX[id] && !customEx()[id]) { const root = /^v_/.test(id) ? Object.keys(EX_DB).find(r => id.startsWith("v_" + r + "_")) : null; id = root ? ensureVariant(root, id) : null; } if (!id || (customEx()[id] || {}).deleted) return; mfPicked(id); };
+  const ca0 = ACT.exAddCancel; ACT.exAddCancel = function () { if (S.exPickFor === "mf") { S.exPickFor = null; S.mfPick = null; closeSheet(); return; } return ca0.apply(this, arguments); };
+  const xn0 = ACT.exNewOpen; ACT.exNewOpen = function () { const p = mfPicking() ? S.mfPick || {} : null, r = xn0.apply(this, arguments); if (p && S.cx) { S.cx.add = false; S.cx.mf = p; } return r; };
+  const cs0 = ACT.cxSave; ACT.cxSave = function () { const c = S.cx, p = c && !c.id && c.mf, had = new Set(Object.keys(customEx())), r = cs0.apply(this, arguments);
+    if (p && !S.cx && S.mf && S.tab === "modif") { const C = customEx(), id = Object.keys(C).find(k => !had.has(k)) || Object.keys(C).find(k => C[k].name === c.name && !C[k].deleted); if (id) { S.mfPick = p; mfPicked(id); } } return r; };
+  // ce qu'on tape dans les feuilles « Nom et note » et « Date et durée » : gardé si l'écran se redessine (synchro)
+  const F = { mfNm: ["nm", "name"], mfNt: ["nm", "notes"], mfDay: ["dt", "day"], mfTime: ["dt", "time"], mfH: ["dt", "h"], mfM: ["dt", "m"] };
+  const keep = ev => { const f = ev.target && F[ev.target.id]; if (f && S.mf && S.mf[f[0]]) S.mf[f[0]][f[1]] = ev.target.value; };
+  document.addEventListener("input", keep, true); document.addEventListener("change", keep, true);
+  // brouillons en attente : rappelés en haut de l'historique (l'app a pu se fermer au milieu)
+  mfWaitHTML = () => Object.keys(mfAll()).filter(mfDraft).map(id => `<button class="svline mfwaitl" data-act="mfEdit" data-v="${esc(id)}"><span class="grow"><b>Modification pas finie</b><span class="xs mut">${esc(Store.get(id).name || "Séance")} · ${esc(fmtDay(dateKey(new Date(Store.get(id).start))))}</span></span><span>Reprendre ›</span></button>`).join("");
+})();
 
 </script></body></html>
