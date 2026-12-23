@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 19/12/2026 : **264 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 23/12/2026 : **266 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -28,7 +28,7 @@ _Relevé du 19/12/2026 : **264 décisions** de Vuthy. Fichier public : aucune do
 - 04/12 — L'app est pour tout le monde, personnalisée pour chacun ; Vuthy est le premier testeur (remplace « d'abord pour Vuthy seul » du 21/11)
 - 17/12 — L'onglet Séance du web est pareil que celui de l'app iPhone (« je préfère que tout soit pareil », pour suivre l'avancement sur le web) ; ce que le web avait en plus est rangé, à revoir avec V167 à V174 (remplace le choix du 06/12 ; `muscu.md` § 33)
 
-## Organisation (13)
+## Organisation (14)
 
 - (date inconnue) — Refusé : une conversation par section coordonnée à la main (trop de copier-coller)
 - (date inconnue) — Refusé : des tâches planifiées par section (bloquées sans accord, « galère »)
@@ -130,7 +130,7 @@ _Relevé du 19/12/2026 : **264 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Diètes et recettes : récupérées partout sur Internet (sites, blogs, réseaux sociaux, vidéos, applis) en gardant plats, ingrédients et quantités, textes réécrits, jamais de photos ni de données d'utilisateurs copiées ; **chacun voit d'abord celles de son pays** (deviné comme « Pays des aliments », modifiable), avec des ingrédients trouvables dans ses magasins ; les cuisines des autres pays restent accessibles
 - 18/12 — Images des diètes et recettes (ferme Q47) : **vraies photos réalistes** faites par IA, jamais de dessins ; on **alterne au hasard** les vues (de dessus, de 3/4, de côté) et on **change le décor** (tables, nappes, planches, couverts, assiettes, petits objets ou ingrédients derrière), parfois très épuré ; jamais de personnes, de mains, de texte ni de logo ; aucune image n'entre dans l'app sans le choix de Vuthy, poids annoncé (≈ 45 à 65 Ko par photo sur iPhone)
 
-## Muscu (146)
+## Muscu (147)
 
 - 19/12 — Salles connues dans Ma salle : choix de l'enseigne en haut de Profil › Ma salle (Q59 A), matériel annoncé par le site coché avec « Vérifie dans ta salle » (Q60 A), pour tous les pays grâce au type de salle (remplace Q61)
 - 19/12 — Voix du coach : éteinte au départ, proposée une fois à la fin de la 1re séance ; musique jamais en pause, baissée 2 s ; jamais plus forte que la musique
@@ -277,7 +277,7 @@ _Relevé du 19/12/2026 : **264 décisions** de Vuthy. Fichier public : aucune do
 - 23/12 — Import, valeurs bizarres : « L'ajouter quand même », la personne peut changer quand elle veut ; « La laisser de côté » à un toucher
 - 23/12 — Import, écran 1 : un seul gros bouton « Choisir mon fichier » ; pas une ligne par appli puisque le format est le même ; la liste des applis passe derrière « Je n'ai pas encore mon fichier » ; plus de badge « Gratuit »
 - 23/12 — Import : l'app devine toute seule les colonnes, l'unité et la date ; la personne peut corriger ensuite (remplace « la personne choisit les colonnes » du 18/12)
-- 23/12 — Il faut pouvoir modifier n'importe quelle séance de l'historique, quand on veut, importée ou non (fait sur la branche `claude/modifier-seance-finie`, pas publié)
+- 23/12 — Il faut pouvoir modifier n'importe quelle séance de l'historique, quand on veut, importée ou non (~~pas publié~~ fait et en ligne le 23/12, version `1798061183`, `domaines/muscu.md` § 42)
 - 23/12 — Modifier une séance terminée : façon « bouton Modifier » (lire d'abord, puis « Annuler » / « Enregistrer »), et tout ce qui dépend de la séance doit suivre
 
 ## Programmes (8)

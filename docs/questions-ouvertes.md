@@ -161,7 +161,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V279 | 19/12 | Journal iPhone : la bande des jours remplace les flèches ‹ › « jour d'avant / jour d'après » de la pastille du type de jour (comme le web, où la pastille n'a pas de flèches) ; le bouton « Aujourd'hui » reste à côté de la pastille | `domaines/nutrition.md` § 17 |
 | V280 | 19/12 | Journal iPhone : seulement la bande ; la ligne au-dessus de la bande du web (🔥 jours notés d'affilée, 📊 « Ma semaine », calendrier en touchant le titre) n'est pas reprise sur l'iPhone, pour rester simple | `domaines/nutrition.md` § 17 |
 
-### Muscu (213)
+### Muscu (224)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|

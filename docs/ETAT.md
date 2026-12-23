@@ -49,7 +49,7 @@ _Décisions définitives de Vuthy, tableaux dans `decisions.md`. Rien n'est enco
 | Décision | Fait | Reste à faire | Taille |
 |---|---|---|---|
 | 1 Carte de l'écran verrouillé (aussi sur la montre) | cahier du 10/12 | tout : module natif et build de développement | gros |
-| 2 Import de l'historique | rien | import des deux grandes applis, puis n'importe quel tableau | moyen |
+| 2 Import de l'historique | **en ligne le 23/12** (version `1798061183`) : « Récupérer mon historique », fichiers des deux grandes applis et n'importe quel tableau, l'app devine puis on corrige (`domaines/muscu.md` § 41) | lecture des captures, PDF et notes (Pro, « Bientôt ») ; essai avec un vrai fichier d'export et sur un vrai iPhone | moyen |
 | 3 Sauvegarder / Tableau pour Excel | **en ligne le 20/12** : Profil › Mes données, « Sauvegarder » (fichier sans clés), « Restaurer » avec résumé (ajoute ce qui manque, « Remplacer aussi » confirmé), « Tableau pour Excel » (séances, repas), « Copier en texte » sans clés (`domaines/muscu.md` § 37, § 40) | rien | — |
 | 4 Cartes à partager | rien | résumé, record, fond transparent | moyen |
 | 5 Minuteur effort / repos | rien (chrono d'une série et repos seulement) | un minuteur pour HIIT, yoga, pilates, avec Programmes | moyen |
