@@ -1,0 +1,386 @@
+// ===================== RÉCUPÉRER MON HISTORIQUE : RÈGLES (décision de Vuthy du 23/12/2026) =====================
+// Importer ses séances d'une autre appli (fichier d'export CSV) ou d'un tableau. Règles pures, sans écran ni données de l'app :
+// testées par dev/testimport.py (dans la page) et par mobile/src/data/import-histo.test.ts (Node, mêmes fichiers d'exemple).
+// Écrans : recupvue.js. Fichiers d'exemple : dev/exemples-import/.
+//  · on lit le fichier (UTF-8, UTF-16 ou ancien codage Windows), on trouve le séparateur (« , » « ; » tabulation) et les guillemets ;
+//  · on reconnaît la forme du fichier par ses colonnes (lecteurs ci-dessous) : reconnu = l'étape « D'où viennent tes séances ? » est sautée ;
+//  · une ligne = une série ; les séries d'un même début et d'un même nom de séance forment une séance ;
+//  · RIEN n'est corrigé en silence : l'unité lue est montrée (avec la question « C'était en lb ? »), les valeurs bizarres sont montrées,
+//    les doublons (séance qui commence à moins d'une minute d'une séance déjà là) sont laissés ;
+//  · tout est gardé en kg en pleine précision (1 lb = 0,45359237 kg, comme unites.js).
+// Les lecteurs portent un nom neutre (la forme du fichier) ; la liste des applis montrée à la personne est dans recupvue.js.
+var IMP = (() => {
+  const LB = 0.45359237;
+  // ---------- 1. octets → texte ----------
+  // UTF-8 (avec ou sans BOM), UTF-16 (BOM), sinon l'ancien codage Windows (cp1252) : jamais de lettres cassées comme « DÃ©veloppÃ© »
+  const CP = { 128: 8364, 130: 8218, 131: 402, 132: 8222, 133: 8230, 134: 8224, 135: 8225, 136: 710, 137: 8240, 138: 352, 139: 8249, 140: 338, 142: 381,
+    145: 8216, 146: 8217, 147: 8220, 148: 8221, 149: 8226, 150: 8211, 151: 8212, 152: 732, 153: 8482, 154: 353, 155: 8250, 156: 339, 158: 382, 159: 376 };
+  function utf8(b, i0) {
+    let s = "", i = i0;
+    while (i < b.length) {
+      const c = b[i];
+      if (c < 0x80) { s += String.fromCharCode(c); i++; continue; }
+      const n = c >= 0xc2 && c <= 0xdf ? 1 : c >= 0xe0 && c <= 0xef ? 2 : c >= 0xf0 && c <= 0xf4 ? 3 : -1;
+      if (n < 0 || i + n >= b.length) return null;
+      let cp = c & (n === 1 ? 0x1f : n === 2 ? 0x0f : 0x07);
+      for (let k = 1; k <= n; k++) { const d = b[i + k]; if (d === undefined || (d & 0xc0) !== 0x80) return null; cp = (cp << 6) | (d & 0x3f); }
+      if ((n === 2 && cp < 0x800) || (n === 3 && (cp < 0x10000 || cp > 0x10ffff)) || (cp >= 0xd800 && cp <= 0xdfff)) return null;
+      s += String.fromCodePoint(cp); i += n + 1;
+    }
+    return s;
+  }
+  function utf16(b, i0, le) { let s = ""; for (let i = i0; i + 1 < b.length; i += 2) s += String.fromCharCode(le ? b[i] | (b[i + 1] << 8) : (b[i] << 8) | b[i + 1]); return s; }
+  function decode(bytes) {
+    const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
+    if (b[0] === 0xff && b[1] === 0xfe) return utf16(b, 2, true);
+    if (b[0] === 0xfe && b[1] === 0xff) return utf16(b, 2, false);
+    const bom = b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf ? 3 : 0, u = utf8(b, bom);
+    if (u != null) return u;
+    let s = ""; for (let i = 0; i < b.length; i++) s += String.fromCharCode(CP[b[i]] || b[i]); return s;
+  }
+  // ---------- 2. texte → lignes et colonnes ----------
+  function sepOf(text) {
+    const line = String(text).split(/\r?\n/).find(l => l.trim()) || ""; const n = { ",": 0, ";": 0, "\t": 0 }; let q = false;
+    for (const c of line) { if (c === '"') q = !q; else if (!q && c in n) n[c]++; }
+    return n["\t"] > n[";"] && n["\t"] > n[","] ? "\t" : n[";"] > n[","] ? ";" : ",";
+  }
+  function parseCSV(text) {
+    const t = String(text || "").replace(/^\uFEFF/, ""), sep = sepOf(t), rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; continue; }
+      if (c === '"' && cell.trim() === "") { q = true; cell = ""; }
+      else if (c === sep) { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+      else cell += c;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    return rows.map(r => r.map(x => x.trim())).filter(r => r.some(x => x !== ""));
+  }
+  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, " ").trim();
+  // ---------- 3. nombres, durées, dates ----------
+  // « 80 » « 80,5 » « 80.5 » « 1 234,5 » « 80 kg » → nombre ; vide ou illisible → null
+  function num(v) {
+    let s = String(v ?? "").trim().replace(/[\s\u00a0\u202f]/g, "").replace(/(kg|kgs|lbs?|km|mi|s|sec|reps?)$/i, ""); if (!s) return null;
+    if (/^-?\d{1,3}(\.\d{3})+,\d+$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); // 1.234,5
+    else if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, ""); // 1,234.5
+    else s = s.replace(",", ".");
+    const x = Number(s); return isFinite(x) ? x : null;
+  }
+  // durée → secondes : « 44m » « 1h 5m » « 1h05 » « 45:30 » « 1:02:03 » « 3600 » (nombre seul : secondes, sauf `min` = minutes)
+  function dur(v, min) {
+    const s = String(v ?? "").trim().toLowerCase(); if (!s) return null;
+    if (/^\d+(\.\d+)?$/.test(s)) return min ? +s * 60 : +s;
+    let m = s.match(/^(\d+):(\d{2})(?::(\d{2}))?$/); if (m) return m[3] != null ? +m[1] * 3600 + +m[2] * 60 + +m[3] : min ? +m[1] * 3600 + +m[2] * 60 : +m[1] * 60 + +m[2];
+    let t = 0, ok = false; const re = /(\d+(?:[.,]\d+)?)\s*(h|hr|hrs|hours?|heures?|min|mins|minutes?|m|s|sec|secs|seconds?|secondes?)\b/g;
+    while ((m = re.exec(s))) { ok = true; const x = +m[1].replace(",", "."), u = m[2][0]; t += u === "h" ? x * 3600 : u === "m" ? x * 60 : x; }
+    if (!ok && (m = s.match(/^(\d+)\s*h\s*(\d{1,2})$/))) return +m[1] * 3600 + +m[2] * 60;
+    return ok ? Math.round(t) : null;
+  }
+  const MOIS = { jan: 0, janv: 0, ene: 0, enero: 0, feb: 1, fev: 1, fevr: 1, febr: 1, mar: 2, mars: 2, marz: 2, apr: 3, avr: 3, avril: 3, abr: 3, abril: 3, may: 4, mai: 4, mayo: 4,
+    jun: 5, juin: 5, junio: 5, jul: 6, juil: 6, juillet: 6, julio: 6, aug: 7, aou: 7, aout: 7, ago: 7, agosto: 7, sep: 8, sept: 8, set: 8, septembre: 8, septiembre: 8, oct: 9, octobre: 9, octubre: 9,
+    nov: 10, novembre: 10, noviembre: 10, dec: 11, decembre: 11, dic: 11, diciembre: 11 };
+  const monthOf = w => { w = norm(w); if (w in MOIS) return MOIS[w]; const k = Object.keys(MOIS).find(x => x.length >= 3 && w.startsWith(x)); return k != null ? MOIS[k] : null; };
+  const hm = (h, ap) => (ap === "pm" && h < 12 ? h + 12 : ap === "am" && h === 12 ? 0 : h);
+  // « 2023-07-30 16:49:28 » « 2023-07-30T16:49:28Z » « 30/07/2023 » « 07/30/2023 6:30 PM » « 15 Dec 2024, 18:30 » « Dec 15, 2024 6:30 PM »
+  // → { t (ms, heure locale ; UTC si le texte a un fuseau), time (l'heure était écrite) } ; null si illisible. dayFirst : jj/mm (sinon mm/jj)
+  function date(v, dayFirst) {
+    const s = String(v ?? "").trim(); if (!s) return null; let m;
+    if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i))) {
+      const [y, mo, d, h, mi, se, z] = [+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0), m[7]];
+      if (mo > 11 || d < 1 || d > 31) return null;
+      if (z) { const off = z.toUpperCase() === "Z" ? 0 : (z[0] === "-" ? -1 : 1) * (+z.slice(1, 3) * 60 + +z.replace(":", "").slice(3, 5)); return { t: Date.UTC(y, mo, d, h, mi, se) - off * 60000, time: m[4] != null }; }
+      return { t: new Date(y, mo, d, h, mi, se).getTime(), time: m[4] != null };
+    }
+    if ((m = s.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})(?:[ ,T]+(\d{1,2})[:h](\d{2})(?::(\d{2}))?\s*(am|pm)?)?$/i))) {
+      let a = +m[1], b = +m[2], y = +m[3]; if (y < 100) y += 2000; const [d, mo] = dayFirst === false ? [b, a] : [a, b];
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+      return { t: new Date(y, mo - 1, d, hm(+(m[4] || 0), (m[7] || "").toLowerCase()), +(m[5] || 0), +(m[6] || 0)).getTime(), time: m[4] != null };
+    }
+    // mois en lettres (anglais, français, espagnol)
+    const tm = s.match(/(\d{1,2})[:h](\d{2})(?::(\d{2}))?\s*(am|pm)?/i), rest = (tm ? s.replace(tm[0], " ") : s).replace(/[,.]/g, " ");
+    const words = rest.split(/\s+/).filter(Boolean); let d = null, mo = null, y = null;
+    for (const w of words) { if (/^\d{4}$/.test(w)) y = +w; else if (/^\d{1,2}(st|nd|rd|th|er)?$/i.test(w)) d = parseInt(w, 10); else if (/^[a-zéû]+$/i.test(w) && mo == null) mo = monthOf(w); }
+    if (y == null || mo == null || d == null || d < 1 || d > 31) return null;
+    return { t: new Date(y, mo, d, tm ? hm(+tm[1], (tm[4] || "").toLowerCase()) : 0, tm ? +tm[2] : 0, tm && tm[3] ? +tm[3] : 0).getTime(), time: !!tm };
+  }
+  // jj/mm ou mm/jj : d'après toutes les dates du fichier (un 1er nombre > 12 = jour d'abord ; un 2e > 12 = mois d'abord) ; sinon jour d'abord
+  function dayFirstOf(values) {
+    let a = false, b = false;
+    values.forEach(v => { const m = String(v || "").trim().match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-]\d{2,4}/); if (!m) return; if (+m[1] > 12) a = true; if (+m[2] > 12) b = true; });
+    return a || !b;
+  }
+  // ---------- 4. les lecteurs (un par forme de fichier) ----------
+  // H : en-tête normalisé → index ; col(...noms) = 1re colonne trouvée
+  const head = hdr => { const H = {}; hdr.forEach((h, i) => { const k = norm(h); if (k && !(k in H)) H[k] = i; }); return H; };
+  const pick = (H, names) => { for (const n of names) if (n in H) return H[n]; return -1; };
+  const has = (H, ...names) => names.every(n => n in H);
+  const cellOf = (r, i) => (i >= 0 ? r[i] ?? "" : "");
+  const unitOf = v => { const u = norm(v); return /^(lb|lbs|livres?|pounds?|libras?)$/.test(u) ? "lb" : /^(kg|kgs|kilos?|kilogrammes?|kilogramos?)/.test(u) ? "kg" : null; };
+  // type de série écrit dans le fichier → { wu, k } (échauffement, dégressive, échec)
+  function kindOf(v) {
+    const s = norm(v);
+    if (/^(w|wu|warm ?up|warmup|echauffement|echauff|calentamiento)$/.test(s)) return { wu: true };
+    if (/^(d|drop ?set|dropset|degressive|drop)$/.test(s)) return { k: "d" };
+    if (/^(f|failure|echec|al fallo|fallo)$/.test(s)) return { k: "f" };
+    return {};
+  }
+  const READERS = [
+    { // séries par ligne, colonnes « Date · Workout Name · Exercise Name · Set Order · Weight · Reps… » (deux versions : « , » ou « ; », avec ou sans « Weight Unit »)
+      id: "csvSeriesNomExercice",
+      test: H => has(H, "exercise name", "set order") && ("date" in H || "workout name" in H),
+      read(rows, H, ctx) {
+        const c = { date: pick(H, ["date"]), name: pick(H, ["workout name"]), dur: pick(H, ["workout duration", "duration"]), ex: pick(H, ["exercise name"]), set: pick(H, ["set order"]),
+          w: pick(H, ["weight", "weight kg", "weight kgs", "weight lbs", "weight lb"]), wu: pick(H, ["weight unit"]), r: pick(H, ["reps"]), km: pick(H, ["distance", "distance km", "distance mi", "distance miles"]),
+          ku: pick(H, ["distance unit"]), sec: pick(H, ["seconds", "duration seconds"]), note: pick(H, ["notes"]), wnote: pick(H, ["workout notes"]), rpe: pick(H, ["rpe"]) };
+        const hu = "weight lbs" in H || "weight lb" in H ? "lb" : "weight kg" in H || "weight kgs" in H ? "kg" : null, hk = "distance mi" in H || "distance miles" in H ? "mi" : null;
+        const df = dayFirstOf(rows.map(r => cellOf(r, c.date)));
+        return rows.map(r => {
+          const so = cellOf(r, c.set), kd = /^\d+$/.test(so) ? {} : kindOf(so); if (so && !/^\d+$/.test(so) && !kd.wu && !kd.k) return null; // « Rest Timer » et autres lignes qui ne sont pas des séries
+          const d = date(cellOf(r, c.date), df); const du = cellOf(r, c.dur);
+          return { d, key: cellOf(r, c.date) + "|" + cellOf(r, c.name), name: cellOf(r, c.name), durS: du ? dur(du, false) : null, ex: cellOf(r, c.ex), n: /^\d+$/.test(so) ? +so : null, ...kd,
+            w: num(cellOf(r, c.w)), u: unitOf(cellOf(r, c.wu)) || hu, r: num(cellOf(r, c.r)), sec: num(cellOf(r, c.sec)), km: num(cellOf(r, c.km)),
+            ku: hk || (norm(cellOf(r, c.ku)).startsWith("mi") ? "mi" : norm(cellOf(r, c.ku)) === "m" ? "m" : null), note: cellOf(r, c.note), wnote: cellOf(r, c.wnote), rpe: num(cellOf(r, c.rpe)) };
+        });
+      },
+    },
+    { // séries par ligne, colonnes « title · start_time · end_time · exercise_title · set_index · set_type · weight_kg | weight_lbs · reps… »
+      id: "csvSeriesTitreDebut",
+      test: H => has(H, "exercise title", "start time") && ("set index" in H || "set type" in H),
+      read(rows, H) {
+        const c = { name: pick(H, ["title"]), st: pick(H, ["start time"]), en: pick(H, ["end time"]), desc: pick(H, ["description"]), ex: pick(H, ["exercise title"]), set: pick(H, ["set index"]),
+          typ: pick(H, ["set type"]), w: pick(H, ["weight kg", "weight lbs", "weight lb", "weight"]), r: pick(H, ["reps"]), km: pick(H, ["distance km", "distance miles", "distance mi", "distance"]),
+          sec: pick(H, ["duration seconds", "duration"]), note: pick(H, ["exercise notes"]), rpe: pick(H, ["rpe"]) };
+        const hu = "weight lbs" in H || "weight lb" in H ? "lb" : "weight kg" in H ? "kg" : null, hk = "distance miles" in H || "distance mi" in H ? "mi" : null;
+        const df = dayFirstOf(rows.map(r => cellOf(r, c.st)));
+        return rows.map(r => { const d = date(cellOf(r, c.st), df), e = date(cellOf(r, c.en), df);
+          return { d, key: cellOf(r, c.st) + "|" + cellOf(r, c.name), name: cellOf(r, c.name), end: e ? e.t : null, ex: cellOf(r, c.ex), n: num(cellOf(r, c.set)), ...kindOf(cellOf(r, c.typ)),
+            w: num(cellOf(r, c.w)), u: hu, r: num(cellOf(r, c.r)), sec: num(cellOf(r, c.sec)), km: num(cellOf(r, c.km)), ku: hk, note: cellOf(r, c.note), wnote: cellOf(r, c.desc), rpe: num(cellOf(r, c.rpe)) }; });
+      },
+    },
+    { // séries par ligne, colonnes « Workout DateTime · Day Name · Exercise · Is Warmup Set? · Completed Reps · Completed Weight Value · Completed Weight Unit… »
+      id: "csvSeriesFaitPrevu",
+      test: H => has(H, "workout datetime", "exercise") && ("completed reps" in H || "completed weight value" in H),
+      read(rows, H) {
+        const c = { st: pick(H, ["workout datetime"]), name: pick(H, ["day name"]), prog: pick(H, ["program"]), ex: pick(H, ["exercise"]), wu: pick(H, ["is warmup set"]), r: pick(H, ["completed reps"]),
+          w: pick(H, ["completed weight value"]), u: pick(H, ["completed weight unit"]), rpe: pick(H, ["completed rpe"]), t: pick(H, ["completed reps time"]), note: pick(H, ["notes"]) };
+        const df = dayFirstOf(rows.map(r => cellOf(r, c.st)));
+        return rows.map(r => { const d = date(cellOf(r, c.st), df), st = date(cellOf(r, c.t), df), wu = /^(1|true|yes|oui|y)$/i.test(cellOf(r, c.wu));
+          return { d, key: cellOf(r, c.st), name: cellOf(r, c.name) || cellOf(r, c.prog), ex: cellOf(r, c.ex), n: null, wu: wu || undefined, setT: st && st.time ? st.t : null,
+            w: num(cellOf(r, c.w)), u: unitOf(cellOf(r, c.u)), r: num(cellOf(r, c.r)), note: cellOf(r, c.note), rpe: num(cellOf(r, c.rpe)) }; });
+      },
+    },
+    { // notre « Tableau pour Excel » (donnees.js) : relu à l'identique (aller-retour testé)
+      id: "csvNotreTableau",
+      test: H => has(H, "date", "heure", "seance", "exercice", "charge", "unite", "reps") && ("n" in H || "no" in H),
+      read(rows, H) {
+        const c = { date: pick(H, ["date"]), h: pick(H, ["heure"]), name: pick(H, ["seance"]), ex: pick(H, ["exercice"]), n: pick(H, ["n", "no"]), typ: pick(H, ["type"]), w: pick(H, ["charge"]),
+          u: pick(H, ["unite"]), r: pick(H, ["reps"]), sec: pick(H, ["duree s"]), km: pick(H, ["distance km"]), rir: pick(H, ["rir"]), wnote: pick(H, ["note de seance"]),
+          deb: pick(H, ["debut de la seance"]), fin: pick(H, ["fin de la seance"]) };
+        return rows.map(r => { const day = cellOf(r, c.date), deb = cellOf(r, c.deb), d = date(day + (deb ? " " + deb : ""), true), fin = cellOf(r, c.fin), st = date(day + " " + cellOf(r, c.h), true);
+          const typ = cellOf(r, c.typ), un = norm(cellOf(r, c.u)), k = typeOfOurs(typ);
+          let e = fin ? date(fin, true) : null; if (e && d && e.t < d.t) e = null;
+          return { d, key: day + "|" + (deb || "") + "|" + cellOf(r, c.name), name: unq(cellOf(r, c.name)), end: e ? e.t : null, ex: unq(cellOf(r, c.ex)), n: num(cellOf(r, c.n)), ...k,
+            w: num(cellOf(r, c.w)), u: un.startsWith("lb") ? "lb" : un ? "kg" : null, mt: un.includes("lest") ? "lest" : un.includes("aide") ? "assist" : null, r: num(cellOf(r, c.r)),
+            sec: num(cellOf(r, c.sec)), km: num(cellOf(r, c.km)), rir: num(cellOf(r, c.rir)), wnote: unq(cellOf(r, c.wnote)), setT: st && st.time ? st.t : null }; });
+      },
+    },
+  ];
+  const unq = v => (/^'[=+\-@\t\r]/.test(v) ? v.slice(1) : v); // notre tableau protège les textes qui ressemblent à une formule (« '-Push ») : on retire l'apostrophe
+  // colonne Type de notre tableau : « Échauffement », « Dégressive », « Échec », « Rest-pause (6+3+2) »… (noms de seancerows.js)
+  const OUR_TECH = { "rest pause": "rp", "myo reps": "my", "pause": "pa", "tempo": "tp", "partielles": "pt", "amrap": "am", "negatives": "ng" };
+  function typeOfOurs(v) {
+    const s = String(v || ""), base = norm(s.replace(/\(.*\)/, "")), rp = (s.match(/\(([\d+\s]+)\)/) || [])[1];
+    if (base === "echauffement") return { wu: true };
+    if (base === "degressive") return { k: "d" };
+    if (base === "echec") return { k: "f" };
+    if (OUR_TECH[base]) { const o = { k: OUR_TECH[base] }; if (rp) { const a = rp.split("+").map(x => +x.trim()).filter(x => x > 0); if (a.length > 1) o.rp = a; } return o; }
+    return {};
+  }
+  // « Un tableau » : la personne dit quelle colonne contient quoi ; on propose d'après les noms des colonnes (FR, EN, ES)
+  const FIELDS = [
+    ["date", "Date", ["date", "jour", "fecha", "day", "dia", "datum", "workout date", "start time", "workout datetime"]],
+    ["heure", "Heure", ["heure", "time", "hora", "debut", "start"]],
+    ["seance", "Séance", ["seance", "workout", "workout name", "session", "entrainement", "entreno", "rutina", "routine", "title", "titre", "programme", "day name"]],
+    ["exercice", "Exercice", ["exercice", "exercise", "exercise name", "exercise title", "ejercicio", "exo", "mouvement", "movement", "lift"]],
+    ["charge", "Charge", ["charge", "poids", "weight", "peso", "kg", "lbs", "lb", "load", "carga", "weight kg", "weight lbs"]],
+    ["unite", "Unité", ["unite", "unit", "unidad", "weight unit"]],
+    ["reps", "Reps", ["reps", "rep", "repetitions", "repeticiones", "repetition"]],
+    ["nbs", "Nombre de séries", ["series", "sets", "nb series", "nombre de series", "nb sets", "set count"]],
+    ["serie", "N° de série", ["serie", "set", "n", "no", "set order", "set index", "numero"]],
+    ["type", "Type de série", ["type", "set type", "tipo"]],
+    ["duree", "Durée (s)", ["duree", "duration", "seconds", "secondes", "tiempo", "duree s"]],
+    ["distance", "Distance (km)", ["distance", "distancia", "km", "distance km"]],
+    ["note", "Note", ["note", "notes", "commentaire", "comment", "nota", "notas"]],
+  ];
+  function guessCols(hdr) {
+    const H = hdr.map(norm), used = new Set(), out = {};
+    FIELDS.forEach(([k, , al]) => { const i = H.findIndex((h, j) => !used.has(j) && al.includes(h)); if (i >= 0) { out[k] = i; used.add(i); } });
+    FIELDS.forEach(([k, , al]) => { if (k in out) return; const i = H.findIndex((h, j) => !used.has(j) && al.some(a => a.length > 3 && h.includes(a))); if (i >= 0) { out[k] = i; used.add(i); } });
+    return out;
+  }
+  const colsOk = c => c && c.date != null && c.exercice != null && (c.reps != null || c.charge != null || c.duree != null || c.distance != null);
+  function readTable(rows, cols, hdr) {
+    const c = k => (cols[k] != null ? cols[k] : -1), hu = c("charge") >= 0 ? unitOf((norm(hdr[c("charge")]).match(/\b(kg|kgs|lb|lbs)\b/) || [])[0]) : null;
+    const df = dayFirstOf(rows.map(r => cellOf(r, c("date"))));
+    const out = [];
+    rows.forEach(r => { const ds = cellOf(r, c("date")), hs = cellOf(r, c("heure")), d = date(ds + (hs && !/\d:\d/.test(ds) ? " " + hs : ""), df);
+      const base = { d, key: ds + "|" + hs + "|" + cellOf(r, c("seance")), name: cellOf(r, c("seance")), ex: cellOf(r, c("exercice")), n: num(cellOf(r, c("serie"))), ...kindOf(cellOf(r, c("type"))),
+        w: num(cellOf(r, c("charge"))), u: unitOf(cellOf(r, c("unite"))) || hu, r: num(cellOf(r, c("reps"))), sec: num(cellOf(r, c("duree"))), km: num(cellOf(r, c("distance"))), note: cellOf(r, c("note")) };
+      const nb = num(cellOf(r, c("nbs"))); // « 3 séries de 10 » sur une ligne → 3 séries
+      if (nb > 1 && nb <= 20 && Number.isInteger(nb)) for (let j = 0; j < nb; j++) out.push(Object.assign({}, base, { n: j + 1 })); else out.push(base); });
+    return out;
+  }
+  // ---------- 5. lire un fichier : forme reconnue + séances ----------
+  // → { ok, reader (id ou "tableau"), hdr, rows (données brutes), cols (tableau : colonnes proposées), sets } ; ok = false : forme inconnue
+  function read(text, cols) {
+    const all = parseCSV(text); if (all.length < 2) return { ok: false, why: "vide", hdr: all[0] || [], rows: [] };
+    const hdr = all[0], rows = all.slice(1), H = head(hdr);
+    if (!cols) { const R = READERS.find(x => x.test(H)); if (R) return { ok: true, reader: R.id, hdr, rows, sets: R.read(rows, H).filter(Boolean) }; }
+    const g = cols || guessCols(hdr);
+    return { ok: colsOk(g), reader: "tableau", hdr, rows, cols: g, sets: colsOk(g) ? readTable(rows, g, hdr) : [] };
+  }
+  // ---------- 6. séries → séances ----------
+  // une série gardée : il faut une date lisible, un exercice et au moins un chiffre (charge, reps, durée ou distance)
+  const useful = s => s && s.d && s.ex && [s.w, s.r, s.sec, s.km].some(x => x != null && x !== 0);
+  // unité de la charge : celle du fichier si elle y est ; sinon « ? » (on demande, kg par défaut). flip = « C'était en lb ? » (ou en kg)
+  function unitInfo(sets) { const u = new Set(sets.filter(useful).filter(s => s.w).map(s => s.u || "?")); return { said: !u.has("?"), units: [...u] }; }
+  const toKm = (x, ku) => (x == null ? null : ku === "mi" ? x * 1.609344 : ku === "m" ? x / 1000 : x);
+  // RPE (effort sur 10) → RIR (reps en réserve) : 10 − RPE, de 0 à 5 ; rien sinon
+  const rirOf = (s) => (s.rir != null ? s.rir : s.rpe != null && s.rpe >= 5 && s.rpe <= 10 ? Math.min(5, Math.max(0, Math.round(10 - s.rpe))) : null);
+  function group(sets, opt) {
+    opt = opt || {}; const flip = !!opt.flip, by = new Map();
+    sets.filter(useful).forEach(s => {
+      let g = by.get(s.key); if (!g) { g = { key: s.key, name: s.name, start: s.d.t, time: s.d.time, end: s.end || null, durS: s.durS || null, notes: "", ex: [], exAt: new Map() }; by.set(s.key, g); }
+      if (s.wnote && !g.notes) g.notes = s.wnote;
+      if (s.end && !g.end) g.end = s.end; if (s.durS && !g.durS) g.durS = s.durS;
+      let e = g.exAt.get(s.ex); if (!e) { e = { name: s.ex, sets: [] }; g.exAt.set(s.ex, e); g.ex.push(e); }
+      let u = s.u || "kg"; if (flip) u = u === "lb" ? "kg" : "lb";
+      const o = {}; if (s.w != null) o.w = u === "lb" ? s.w * LB : s.w; else o.w = 0;
+      if (s.r != null) o.r = s.r; if (s.sec) o.sec = s.sec; const km = toKm(s.km, s.ku); if (km) o.km = km;
+      if (s.wu) o.wu = true; if (s.k) o.k = s.k; if (s.rp) o.rp = s.rp; const rir = rirOf(s); if (rir != null && !s.wu) o.rir = rir; if (s.setT) o.t = s.setT;
+      o._n = s.n; o._u = u; o._raw = s.w; o._d = s.d.t; e.sets.push(o);
+    });
+    const ws = [...by.values()].map(g => { g.ex.forEach(e => { if (e.sets.every(x => x._n != null)) e.sets.sort((a, b) => a._n - b._n); }); delete g.exAt;
+      const last = Math.max(...g.ex.flatMap(e => e.sets.map(x => x.t || 0)));
+      g.end = g.end && g.end > g.start ? g.end : g.durS ? g.start + g.durS * 1000 : last > g.start ? last : g.start; // durée inconnue : début = fin (rien d'inventé)
+      g.name = g.name || "Séance"; return g; });
+    return ws.sort((a, b) => a.start - b.start);
+  }
+  // doublons : une séance déjà là qui commence à moins d'une minute (même règle pour une séance importée deux fois)
+  function dups(ws, existingStarts) {
+    const ex = existingStarts.slice().sort((a, b) => a - b), near = t => { let lo = 0, hi = ex.length - 1; while (lo <= hi) { const m = (lo + hi) >> 1; if (Math.abs(ex[m] - t) < 60000) return true; if (ex[m] < t) lo = m + 1; else hi = m - 1; } return false; };
+    return ws.filter(w => near(w.start));
+  }
+  // valeurs bizarres : montrées, jamais corrigées en silence (règle « C'est bon ? » du 18/12) → [{ w (séance), e (exercice), s (série), why }]
+  function weird(ws, now) {
+    const out = [], lim = (now || Date.now()) + 864e5;
+    ws.forEach(w => {
+      if (w.start > lim || new Date(w.start).getFullYear() < 1990) out.push({ w, why: "date" });
+      w.ex.forEach(e => e.sets.forEach(s => { const why = s.w > 500 || s.w < 0 ? "charge" : s.r > 100 || s.r < 0 ? "reps" : s.sec > 3 * 3600 ? "duree" : s.km > 100 ? "distance" : null; if (why) out.push({ w, e, s, why }); }));
+    });
+    return out;
+  }
+  // ---------- 7. exercices : nom d'origine → notre exercice ----------
+  // noms courants (anglais des grandes applis, français, espagnol), écrits normalisés (minuscules, sans accents ni signes) → notre id
+  const TABLE = {
+    bench_press: ["bench press barbell", "bench press", "barbell bench press", "flat bench press", "developpe couche", "developpe couche barre", "press banca", "press de banca", "press banca barra"],
+    v_bench_press_halteres: ["bench press dumbbell", "dumbbell bench press", "developpe couche halteres", "press banca mancuernas"],
+    v_bench_press_smith: ["bench press smith machine", "smith machine bench press"],
+    v_bench_press_prise_serree: ["close grip bench press", "close grip bench press barbell", "bench press close grip barbell", "bench press close grip"],
+    db_incline_press: ["incline bench press dumbbell", "incline dumbbell press", "incline press dumbbell", "developpe incline halteres", "press inclinado mancuernas"],
+    v_incline_press_machine_barre_inclinee: ["incline bench press barbell", "incline barbell bench press", "developpe incline barre", "press inclinado barra"],
+    incline_press_machine: ["incline chest press machine", "incline press machine"],
+    chest_press: ["chest press machine", "chest press", "seated chest press machine"],
+    f_Decline_Barbell_Bench_Press: ["decline bench press barbell", "decline barbell bench press"],
+    pec_fly_machine: ["chest fly machine", "butterfly pec deck", "pec deck machine", "butterfly", "pec deck", "pec fly"],
+    v_pec_fly_machine_ecarte_halteres_couche: ["chest fly dumbbell", "dumbbell fly", "dumbbell flyes", "ecarte halteres", "aperturas mancuernas"],
+    v_pec_fly_machine_poulies_vis_a_vis: ["cable crossover", "cable fly", "cable fly crossovers", "chest fly cable", "vis a vis poulie"],
+    squat: ["squat barbell", "back squat barbell", "barbell squat", "squat", "back squat", "squat barre", "sentadilla", "sentadilla barra", "sentadilla con barra"],
+    v_squat_front_squat: ["front squat barbell", "front squat", "sentadilla frontal"],
+    v_squat_goblet_squat: ["goblet squat", "goblet squat dumbbell", "goblet squat kettlebell"],
+    v_squat_smith: ["squat smith machine", "smith machine squat"],
+    hack_squat: ["hack squat", "hack squat machine"],
+    leg_press: ["leg press", "leg press machine", "presse a cuisses", "presse", "prensa", "prensa de piernas"],
+    leg_ext: ["leg extension machine", "leg extension", "leg extensions", "extension de jambes", "extension de piernas"],
+    lying_leg_curl: ["lying leg curl machine", "lying leg curl", "leg curl couche", "curl femoral tumbado"],
+    seated_leg_curl: ["seated leg curl machine", "seated leg curl", "leg curl assis", "curl femoral sentado"],
+    f_Barbell_Deadlift: ["deadlift barbell", "deadlift", "conventional deadlift", "souleve de terre", "peso muerto"],
+    f_Sumo_Deadlift: ["sumo deadlift barbell", "sumo deadlift", "souleve de terre sumo"],
+    rdl: ["romanian deadlift barbell", "romanian deadlift", "rdl", "souleve de terre roumain", "peso muerto rumano"],
+    v_rdl_halteres: ["romanian deadlift dumbbell", "stiff leg deadlift dumbbell"],
+    hip_thrust: ["hip thrust barbell", "hip thrust", "barbell hip thrust", "hip thrust machine"],
+    lunges: ["lunge dumbbell", "lunges", "dumbbell lunge", "lunge", "fentes", "fentes halteres", "zancadas"],
+    v_lunges_fentes_marchees: ["walking lunge", "walking lunge dumbbell", "walking lunge barbell", "fentes marchees"],
+    bulgarian: ["bulgarian split squat", "bulgarian split squat dumbbell", "split squat dumbbell", "fente bulgare", "sentadilla bulgara"],
+    calf_standing: ["standing calf raise machine", "standing calf raise", "calf raise standing", "mollets debout", "elevacion de talones de pie"],
+    calf_seated: ["seated calf raise", "seated calf raise machine", "seated calf raise plate loaded", "mollets assis"],
+    v_calf_standing_presse_a_cuisses: ["calf press machine", "calf press on leg press", "calf press"],
+    adductor_machine: ["hip adduction machine", "hip adductor machine", "adductor machine", "machine adducteurs", "aductores maquina"],
+    abductor_machine: ["hip abduction machine", "hip abductor machine", "abductor machine", "machine abducteurs", "abductores maquina"],
+    back_ext: ["back extension", "back extension hyperextension", "hyperextension", "back extension machine", "extension lombaire"],
+    v_shoulder_press_barre_debout_militaire: ["overhead press barbell", "overhead press", "military press", "strict military press barbell", "standing military press", "developpe militaire", "press militar"],
+    v_shoulder_press_halteres_assis: ["shoulder press dumbbell", "seated overhead press dumbbell", "overhead press dumbbell", "seated shoulder press dumbbell", "dumbbell shoulder press", "developpe epaules halteres", "press hombro mancuernas"],
+    shoulder_press: ["shoulder press machine", "overhead press machine", "seated shoulder press machine", "press hombro maquina"],
+    f_Arnold_Dumbbell_Press: ["arnold press dumbbell", "arnold press"],
+    lat_raise_db: ["lateral raise dumbbell", "lateral raise", "side lateral raise", "dumbbell lateral raise", "elevations laterales", "elevation laterale", "elevaciones laterales"],
+    lat_raise_cable: ["lateral raise cable", "cable lateral raise", "single arm lateral raise cable"],
+    face_pull: ["face pull cable", "face pull"],
+    rear_delt_fly: ["reverse fly machine", "rear delt reverse fly machine", "reverse machine fly", "rear delt fly machine"],
+    v_rear_delt_fly_oiseau_halteres_penche: ["reverse fly dumbbell", "rear delt reverse fly dumbbell", "bent over reverse fly dumbbell", "oiseau halteres"],
+    f_Upright_Barbell_Row: ["upright row barbell", "upright row"],
+    shrug: ["shrug dumbbell", "dumbbell shrug", "shrugs"],
+    v_shrug_barre: ["shrug barbell", "barbell shrug"],
+    lat_pulldown_pron: ["lat pulldown cable", "lat pulldown", "lat pulldown machine", "wide grip lat pulldown", "tirage vertical", "jalon al pecho", "jalon"],
+    v_lat_pulldown_pron_prise_neutre_serree: ["lat pulldown close grip cable", "close grip lat pulldown", "lat pulldown v bar"],
+    pull_up: ["pull up", "pull ups", "pullup", "pullups", "tractions", "traction", "dominadas"],
+    v_pull_up_chin_up_supination: ["chin up", "chin ups", "chinup"],
+    v_pull_up_tractions_assistees: ["pull up assisted", "assisted pull up", "pull up assisted machine"],
+    v_pull_up_lestees: ["weighted pull up", "pull up weighted"],
+    row_neutral_close: ["seated row cable", "seated cable row", "seated cable row v grip cable", "cable row", "tirage horizontal", "remo sentado polea"],
+    row_pron_wide: ["seated cable row bar wide grip", "seated wide grip row cable"],
+    v_row_neutral_close_rowing_barre_penche: ["bent over row barbell", "barbell row", "bent over barbell row", "pendlay row barbell", "rowing barre", "remo con barra"],
+    db_row: ["bent over one arm row dumbbell", "dumbbell row", "one arm dumbbell row", "single arm dumbbell row", "rowing haltere", "remo con mancuerna"],
+    "f_T-Bar_Row_with_Handle": ["t bar row", "t bar row machine"],
+    v_lat_pulldown_pron_bras_tendus_pull_over: ["straight arm pulldown cable", "straight arm pulldown", "straight arm lat pulldown cable"],
+    f_Barbell_Curl: ["bicep curl barbell", "barbell curl", "biceps curl barbell", "curl barre", "curl con barra"],
+    f_Dumbbell_Bicep_Curl: ["bicep curl dumbbell", "dumbbell curl", "biceps curl dumbbell", "dumbbell bicep curl", "curl halteres", "curl biceps", "curl de biceps", "curl con mancuernas"],
+    v_hammer_rope_curl_marteau_halteres: ["hammer curl dumbbell", "hammer curl", "hammer curls", "curl marteau", "curl martillo"],
+    hammer_rope: ["hammer curl cable", "rope hammer curl"],
+    preacher_curl: ["preacher curl barbell", "preacher curl ez bar", "preacher curl", "curl pupitre"],
+    v_preacher_curl_machine_pupitre: ["preacher curl machine"],
+    incline_db_curl: ["incline curl dumbbell", "incline dumbbell curl"],
+    f_Concentration_Curls: ["concentration curl dumbbell", "concentration curl"],
+    bayesian_curl: ["bayesian curl cable", "bayesian curl"],
+    tri_push_uni: ["triceps pushdown cable straight bar", "triceps pushdown", "tricep pushdown", "triceps pushdown cable"],
+    tri_push_rope: ["triceps rope pushdown", "triceps pushdown cable rope", "rope pushdown", "tricep rope pushdown", "pushdown corde"],
+    tri_oh_cable: ["triceps extension cable", "overhead triceps extension cable", "overhead tricep extension cable"],
+    v_tri_oh_cable_haltere_a_deux_mains: ["triceps extension dumbbell", "overhead triceps extension dumbbell", "overhead tricep extension dumbbell"],
+    v_tri_oh_cable_barre_ez_couche_skull_crusher: ["skullcrusher barbell", "skullcrusher ez bar", "skull crusher barbell", "skull crusher", "skullcrusher", "barre au front", "press frances"],
+    dips: ["triceps dip", "dip", "dips", "fondos"],
+    v_dips_buste_penche: ["chest dip"],
+    v_dips_lestes: ["triceps dip weighted", "weighted dip", "dips lestes"],
+    cable_crunch: ["cable crunch", "crunch cable", "kneeling cable crunch", "crunch poulie"],
+    f_Crunches: ["crunch", "crunches", "crunch au sol", "abdominales"],
+    f_Plank: ["plank", "gainage", "planche", "plancha"],
+    f_Hanging_Leg_Raise: ["hanging leg raise", "releve de jambes suspendu"],
+    f_Pushups: ["push up", "push ups", "pushup", "pompes", "flexiones"],
+    f_Ab_Roller: ["ab wheel", "ab roller", "ab wheel rollout", "roue abdominale"],
+    f_Russian_Twist: ["russian twist"],
+    f_Running_Treadmill: ["running treadmill", "treadmill", "treadmill running", "tapis de course", "cinta de correr"],
+    f_Bicycling_Stationary: ["cycling indoor", "stationary bike", "cycling stationary", "velo d appartement", "bicicleta estatica"],
+    f_Rowing_Stationary: ["rowing machine", "rower", "rameur", "remo maquina"],
+    f_Power_Clean: ["power clean"],
+    f_Good_Morning: ["good morning barbell", "good morning"],
+    f_Overhead_Squat: ["overhead squat barbell", "overhead squat"],
+    f_Box_Jump_Multiple_Response: ["box jump"],
+    f_Mountain_Climbers: ["mountain climber", "mountain climbers"],
+    f_cat_burpees: ["burpee", "burpees"],
+    f_cat_swing_a_deux_mains_kettlebell: ["kettlebell swing", "swing kettlebell"],
+  };
+  const T_IDX = {}; Object.keys(TABLE).forEach(id => TABLE[id].forEach(n => { if (!(n in T_IDX)) T_IDX[n] = id; }));
+  // nom d'origine → id de la table (nom complet, puis sans « (matériel) ») ; null sinon
+  function tableId(name) { const n = norm(name); if (T_IDX[n]) return T_IDX[n]; const b = norm(String(name || "").replace(/\([^)]*\)/g, " ")); return T_IDX[b] || null; }
+  return { LB, decode, parseCSV, sepOf, norm, num, dur, date, dayFirstOf, read, guessCols, colsOk, FIELDS, READERS, unitInfo, useful, group, dups, weird, tableId, TABLE, rirOf };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = IMP;
