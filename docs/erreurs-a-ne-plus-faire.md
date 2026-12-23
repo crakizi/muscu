@@ -1,6 +1,6 @@
 # Erreurs à ne plus faire
 
-_56 règles au 20/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_57 règles au 23/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi** : lire le bloc 1 au démarrage, puis le bloc qui correspond à sa tâche. Après chaque erreur (vue par Vuthy, un test ou une relecture), ajouter tout de suite une ligne : la règle à suivre, puis ce qui s'était passé.
 
@@ -45,7 +45,7 @@ _56 règles au 20/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
 | 12/12 | Regarder la liste des fichiers avant d'enregistrer le lot, pas y laisser ceux que les tests régénèrent | Le rapport d'accessibilité régénéré par les tests avait été ajouté par erreur ; il a fallu le retirer du lot |
-| 11/12 | Si un test ne rend pas la main, chercher un processus du Chrome de test resté ouvert, pas conclure à un échec | Un petit processus de rapport de plantage gardait la sortie du navigateur et bloquait le test |
+| 11/12 | Si un test ne rend pas la main, chercher un processus du Chrome de test resté ouvert, pas conclure à un échec | Un petit processus de rapport de plantage gardait la sortie du navigateur et bloquait le test (revu le 23/12 sur 5 tests : dans tout test, limiter la fermeture à 15 s, comme `testimport.py`) |
 | 11/12 | Relancer le serveur Expo après chaque changement dans `mobile/` quand il est lancé avec `CI=1` | Dans ce mode, Expo ne relit pas le code modifié : on regarde l'ancienne version |
 | 11/12 | Au simulateur, regarder l'écran avant le toucher suivant, pas enchaîner à l'aveugle | Après l'ouverture ou la fermeture d'une feuille, le premier toucher est souvent perdu et le suivant tombe sur l'écran d'en dessous |
 | 10/12 | Remettre les données d'exemple avant chaque série de captures, puis regarder les captures | Les captures sombres de la fenêtre Remplacer montraient une séance vide |
@@ -63,10 +63,11 @@ _56 règles au 20/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 11/12 | Essayer au simulateur iPhone toute nouveauté de l'app iPhone **avant** de publier, pas seulement les tests de données | Tri A → Z publié sans essai au simulateur (`docs/domaines/muscu.md` § 19) : la colonne de lettres est partie en ligne alors qu'une lettre lointaine tombait au mauvais endroit ; corrigé le soir même |
 | 19/12 | Un test doit sortir avec un code d'erreur quand un contrôle échoue, sinon une série de tests lancée d'un coup peut le croire vert | `testdisques.py` et `testcharge.py` finissaient sans code d'erreur même en échec ; corrigé le 19/12, le jour où le testeur a trouvé deux fonctions perdues de la séance web qu'ils vérifient |
 
-## 5. Code, données et publication (17)
+## 5. Code, données et publication (18)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
+| 23/12 | Si `git merge` répond « stash failed » alors que rien n'est modifié, vérifier avec `git status`, puis relancer avec `git -c core.trustctime=false merge …` ; ne rien forcer ni effacer | Les dates des fichiers avaient changé sans que leur contenu change, et git refusait la fusion |
 | 12/12 | Faire relire un gros lot par un deuxième relecteur avant de publier, pas après | La relecture de « Ma salle » faite après la publication a trouvé 10 défauts à corriger ; Claude seul en avait manqué 2 |
 | 09/12 | Écrire les étapes pour le matériel de chaque variante, pas recopier celles de la barre | Les étapes écrites pour la barre se retrouvaient sur les variantes haltères, machine et poulie |
 | 05/12 | Vérifier qu'un élément n'est pas déjà compté avant de l'ajouter à un calcul | La proposition de niveau ajoutait un cran pour la muscu, déjà comptée dans le niveau d'activité |

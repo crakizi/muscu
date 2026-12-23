@@ -287,7 +287,10 @@ async def main():
       await tab("today"); await shot("17_apres_rechargement.png")
       check("aucune erreur JS", not errs, errs[:3])
       check("aucune erreur console", not cons, cons[:3])
-      await b.close()
+      try: await asyncio.wait_for(b.close(), 15) # Chrome ne finit pas toujours de se fermer (rapport de plantage) : sans effet sur le résultat
+      except Exception: # Playwright attendrait encore Chrome en sortant : bilan, puis on quitte
+        srv.terminate(); print("(Chrome ne s'est pas fermé tout seul : sans effet sur le résultat)")
+        print(f"\n{len(RES['ok'])} OK, {len(RES['bad'])} échec(s)", *[f"  - {x}" for x in RES["bad"]], sep="\n", flush=True); os._exit(1 if RES["bad"] else 0)
   finally:
     srv.terminate()
   print(f"\nOK {len(RES['ok'])}/{len(RES['ok']) + len(RES['bad'])}  ÉCHECS : {RES['bad']}")

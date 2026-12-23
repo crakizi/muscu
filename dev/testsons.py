@@ -196,7 +196,10 @@ async def main():
       await A("openSheet(voiceSheet)"); await pg.wait_for_timeout(300); await shot("web_6_voix_sombre"); await A("closeSheet()")
       await A("ACT.tab({ dataset: { v: 'profile' } })"); await shot("web_0_profil_reglages_sombre")
       check("aucune erreur JS", not errs, errs[:3])
-      await b.close()
+      try: await asyncio.wait_for(b.close(), 15) # Chrome ne finit pas toujours de se fermer (rapport de plantage) : sans effet sur le résultat
+      except Exception: # Playwright attendrait encore Chrome en sortant : bilan, puis on quitte
+        srv.terminate(); print("(Chrome ne s'est pas fermé tout seul : sans effet sur le résultat)")
+        print(f"\n{RES['ok']} OK, {len(RES['bad'])} échec(s)", *[f"  - {x}" for x in RES["bad"]], sep="\n", flush=True); os._exit(1 if RES["bad"] else 0)
   finally: srv.terminate()
   print(f"\n{RES['ok']} OK, {len(RES['bad'])} échec(s)"); [print(" -", x) for x in RES["bad"]]
 

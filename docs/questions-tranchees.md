@@ -43,7 +43,7 @@ _Relevé du 23/12/2026 : **266 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Exception à la règle du 12/12 : le **ramassage de diètes et de recettes sur Internet** (sites, blogs, réseaux sociaux, vidéos, applis) peut être confié à Gemini (gros du travail), Claude vérifie ; la recherche sur le web reste sinon faite par Claude
 - 17/12 — Un agent « memoire » et une revue chaque dimanche, programmée, et après chaque « publie » (exception au refus des tâches planifiées par section)
 - 20/12 — Verrou sur `main` : « bah j'ai pas besoin du verrou » ; il reste installé tel quel (en mode automatique il ne lui demande rien), pas de réparation ; seul le « publie » de Vuthy autorise une publication (remplace la décision du 17/12)
-- 17/12 — Verrou sur `main` : Vuthy clique « Autoriser » avant chaque envoi (« Oui, installe », ancienne Q38) ; refusé : tout bloquer, ou pas de verrou
+- 17/12 — Verrou sur `main` : Vuthy clique « Autoriser » avant chaque envoi (« Oui, installe », ancienne Q38) ; refusé : tout bloquer, ou pas de verrou — remplacé le 20/12 (ligne du dessus)
 
 ## Design (19)
 
@@ -195,7 +195,7 @@ _Relevé du 23/12/2026 : **266 décisions** de Vuthy. Fichier public : aucune do
 - 06/12 — Pavé de chiffres maison, avec −2,5 / +2,5
 - 06/12 — Colonne « Précédent » toujours affichée, comparée par type de série (échauffement avec échauffement, travail avec travail)
 - 06/12 — Retirer une série : la glisser vers la gauche
-- 06/12 — Type de série : une rangée Normale / W / D / F sur le pavé, Normale au départ
+- 06/12 — Type de série : une rangée Normale / W / D / F sur le pavé, Normale au départ — remplacé le 18/12 (Muscu, ligne du 18/12 « Types de série »)
 - 06/12 — Le menu ⋯ d'un exercice est un petit menu juste à côté
 - 06/12 — Carte d'exercice épurée, avec la note épinglée
 - 06/12 — Deux exercices en superset sont reliés par un trait
