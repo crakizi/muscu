@@ -87,9 +87,9 @@ function progSesName(R, n) { const m = (R && R.renamed) || {}; let k = 0; while 
 // prochaine séance : jours fixes (séance du jour, sinon repos jusqu'à la prochaine) ou dans l'ordre (après la dernière faite)
 function progNext() {
   const S_ = progCur(), names = Object.keys(S_).filter(n => (S_[n].ex || []).length); if (!names.length) return null;
-  const A = progAdv(), R_ = (progDocR().progs || {})[progActiveId()], lastN = (workouts().find(w => !w.live && names.includes(progSesName(R_, w.name))) || {}).name, lastName = lastN && progSesName(R_, lastN); let name, rest = null;
+  const A = progAdv(), R_ = (progDocR().progs || {})[progActiveId()], lastN = wSes(workouts().find(w => !w.live && names.includes(progSesName(R_, wSes(w))))), lastName = lastN && progSesName(R_, lastN); let name, rest = null;
   if (progFixedOn(A)) {
-    const wd = (new Date().getDay() + 6) % 7, doneToday = workouts().some(w => !w.live && dateKey(new Date(w.start)) === todayKey() && names.includes(progSesName((progDocR().progs || {})[progActiveId()], w.name)));
+    const wd = (new Date().getDay() + 6) % 7, doneToday = workouts().some(w => !w.live && dateKey(new Date(w.start)) === todayKey() && names.includes(progSesName((progDocR().progs || {})[progActiveId()], wSes(w))));
     let f = prFixed(A.fdays, names, wd);
     if (f.today && doneToday) { const g = prFixed(A.fdays, names, (wd + 1) % 7); f = { today: null, next: g.next, inDays: g.inDays == null ? null : g.inDays + 1 }; } // séance du jour déjà faite
     if (!f.next) name = prNext(names, lastName);
@@ -99,7 +99,7 @@ function progNext() {
 }
 // durée habituelle d'une séance (min) : la moyenne de tes 5 dernières (sans les pauses), sinon l'estimation du modèle ; null si inconnue
 function progSesMin(name) {
-  const ws = workouts().filter(w => !w.live && w.name === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
+  const ws = workouts().filter(w => !w.live && wSes(w) === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
   const t = progCur()[name] || program()[name];
   return ws.length ? Math.max(5, Math.round(ws.reduce((a, b) => a + b, 0) / ws.length / 3e5) * 5) : t && (t.ex || []).length ? progEstMin(t) : null;
 }
@@ -110,7 +110,7 @@ function progSesMin(name) {
 function progSkips() {
   const d = progDocR(), L = Array.isArray(d.skips) ? d.skips : []; if (!L.length || progFixedOn(progAdv())) return [];
   const id = progActiveId(), R = (d.progs || {})[id], ids = [id].concat((R && R.alias) || []), names = Object.keys(progCur());
-  const last = workouts().filter(w => !w.live && names.includes(progSesName(R, w.name))).reduce((t, w) => Math.max(t, w.start || 0), 0);
+  const last = workouts().filter(w => !w.live && names.includes(progSesName(R, wSes(w)))).reduce((t, w) => Math.max(t, w.start || 0), 0);
   return L.filter(x => x && ids.includes(x.prog) && typeof x.name === "string" && +x.at > last).sort((a, b) => a.at - b.at);
 }
 // écrire le document program seulement avec la dernière version : pas pendant une synchro, ni avant la 1re synchro de ce lancement

@@ -257,9 +257,9 @@ async def main():
       seen = await J("[...document.querySelectorAll('.imptag')].some(e => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < document.getElementById('nav').getBoundingClientRect().top; })")
       check("la capture montre bien l'étiquette « importée »", seen is True)
       wid = [k for k in await J(WS) if k not in w0][0]
-      await A(f"openSheet(histSheet({json.dumps(wid)}))"); await pg.wait_for_timeout(250)
-      check("la séance ouverte porte aussi l'étiquette", "importée" in await sheet_txt())
-      await A("closeSheet()")
+      await A(f"mfRead({json.dumps(wid)})"); await pg.wait_for_timeout(250)
+      check("la séance ouverte porte aussi l'étiquette", "importée" in await app_txt())
+      await A("ACT.mfBack()")
       dmin = await J(f"wRowHTML(Store.get({json.dumps(wid)}) && Object.assign({{ _id: {json.dumps(wid)} }}, Store.get({json.dumps(wid)}), {{ end: Store.get({json.dumps(wid)}).start }}), {{}})")
       check("durée inconnue : pas de « 0 min » affiché", "0 min" not in dmin, dmin[:200])
       doc = await J("Store.docs.imports")

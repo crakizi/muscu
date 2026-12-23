@@ -22,6 +22,7 @@ function render() {
     profilnut: typeof viewProfilNut === "function" ? viewProfilNut : viewProfile, // Profil › Mon profil nutrition (lot L3, 18/12, profilnut.js)
     sons: typeof viewSons === "function" ? viewSons : viewProfile, notifs: typeof viewNotifs === "function" ? viewNotifs : viewProfile, rappel: typeof viewRappel === "function" ? viewRappel : viewProfile, // Profil › Sons et vibrations, Notifications, Rappel de séance (19/12, sons.js)
     unites: typeof viewUnites === "function" ? viewUnites : viewProfile, // Profil › Unités (livres, 20/12, unites.js)
+    histw: typeof viewHistW === "function" ? viewHistW : viewProgress, modif: typeof viewModif === "function" ? viewModif : viewProgress, // une séance terminée : lire, modifier (23/12, modifseance.js)
     recup: typeof viewRecup === "function" ? viewRecup : viewProfile }; // Profil › Mes données › Récupérer mon historique (23/12, recupvue.js)
   const sy = window.scrollY;
   $("#app").classList.toggle("wide", (S.tab === "workout" && S.wMode === "3d") || S.tab === "fridge"); $("#app").classList.toggle("full", S.tab === "workout" && S.wMode === "3d");
@@ -422,8 +423,8 @@ function exBodySVG(zones, label) {
 function exAddSheet() {
   const { items, stats } = exAddData(), list = exSearch(items, exAddFilter(), stats);
   // « Créer + » (livraison 3a) ; en mode choix (« Ressemble à… → Autre… » du formulaire) : « Exercice proche »
-  const head = `<div class="row between"><button class="ghost small" data-act="exAddCancel">Annuler</button>${S.exPickFor && S.exPickFor !== "pedit" ? "" : `<button class="sec small" data-act="exNewOpen">Créer +</button>`}</div>
-    <h2 style="margin:6px 0 0">${S.exPickFor === "cx" ? "Exercice proche" : "Ajouter un exercice"}</h2>`;
+  const head = `<div class="row between"><button class="ghost small" data-act="exAddCancel">Annuler</button>${S.exPickFor && S.exPickFor !== "pedit" && S.exPickFor !== "mf" ? "" : `<button class="sec small" data-act="exNewOpen">Créer +</button>`}</div>
+    <h2 style="margin:6px 0 0">${S.exPickFor === "cx" ? "Exercice proche" : S.exPickFor === "mf" ? esc(mfPickTitle()) : "Ajouter un exercice"}</h2>`;
   if (S.exMusOpen) { const n = exSearch(items, Object.assign(exAddFilter(), { tab: "all" }), stats).length;
     return head + `<h3 style="margin:12px 0 4px">Quel muscle ?</h3><div class="exbody">${exBodySVG(EX_BODY.front, "Face")}${exBodySVG(EX_BODY.back, "Dos")}</div>
       <p class="xs mut c" style="margin:4px 0 8px">Touche un muscle, ou son nom dessous</p>
@@ -449,18 +450,7 @@ function exAddSheet() {
     <div id="exList">${exAddListHTML(list)}</div>
 `;
 }
-function histSheet(id) {
-  return () => {
-    const w = Store.get(id); if (!w) return "";
-    // séries, kg soulevés et calories : ici (ils ne sont plus sur la ligne de la liste, Progrès → Séances, 29/11)
-    const ss = e => (typeof statSets === "function" ? statSets(e) : workSets(e)); /* échauffement dans les stats (Réglages muscu) */ const sets = (w.ex || []).reduce((s, e) => s + ss(e).length, 0), vol = (w.ex || []).reduce((s, e) => s + ss(e).reduce((a, x) => a + x.w * x.r, 0), 0);
-    return `<div class="row between"><h2>${esc(w.name)}${w.imp ? ' <span class="imptag">importée</span>' : ""}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-      <p class="mut sm">${fmtDay(dateKey(new Date(w.start)))} · ${fmtDurH(w.end ? sxDurMs(w, w.end) : 0)} · ${sets} série${sets > 1 ? "s" : ""} · ${r0(vol)} kg soulevés · ≈ ${r0(workoutKcal(w))} kcal</p>
-      ${(w.ex || []).map(e => `<div class="card"><h3>${esc(getEx(e.id).name)}</h3>${(e.sets || []).map(s => `<div class="sm ${s.wu ? "mut" : ""}">${s.wu ? "Échauff. " : ""}${esc(fmtSet(s, mtOf(e.id)))}${s.rir != null && !s.wu ? ` · RIR ${s.rir}` : ""}</div>`).join("")}</div>`).join("")}
-      ${w.notes ? `<div class="reco">${esc(w.notes)}</div>` : ""}
-      <button class="danger" data-act="delW" data-v="${id}">Supprimer cette séance</button>`;
-  };
-}
+// une séance terminée : la lire, la modifier, la supprimer → modifseance.js (23/12 ; avant : la feuille histSheet)
 
 // ---------- ⓘ : bulle d'aide (05/12, demande de Vuthy : épurer les cartes) — composant partagé, à réutiliser sur toute carte ----------
 // infoHeadHTML(titre, clé, explication) = titre de la carte + petit ⓘ gris discret en haut à droite. Un tap ouvre l'explication dans une petite
@@ -516,7 +506,7 @@ function viewProgress() {
   const cal = tab === "seances" && workouts().some(w => !w.live) ? `<button class="icobtn" data-act="progCal" aria-label="${S.progCal ? "Voir la liste des séances" : "Voir le calendrier du mois"}" title="${S.progCal ? "Liste" : "Calendrier"}">${S.progCal ? ICON_LIST : ICON_CAL}</button>` : "";
   const head = `${statusBanner()}<div class="row between"><h1>Progrès</h1>${cal}</div>
     <div class="segtabs" role="tablist">${PROG_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-act="progTab" data-v="${k}">${l}</button>`).join("")}</div>`;
-  if (tab === "seances") return head + (typeof pastBtnHTML === "function" ? pastBtnHTML() : "") + (S.progCal ? sessionsCalHTML() : sessionsListHTML()); // « ＋ Noter une séance passée » (progres.js, 04/12)
+  if (tab === "seances") return head + (typeof mfWaitHTML === "function" ? mfWaitHTML() : "") + (typeof pastBtnHTML === "function" ? pastBtnHTML() : "") + (S.progCal ? sessionsCalHTML() : sessionsListHTML()); // « ＋ Noter une séance passée » (progres.js, 04/12)
   if (tab === "corps") return `${head}
     ${bilanCardHTML()}
     <div class="card"><h2>Poids</h2>${typeof weightLineHTML === "function" ? weightLineHTML() : ""}<canvas id="chW" height="180"></canvas><p class="xs mut">Points = pesées · ligne = tendance lissée (moins sensible à l'eau et au sel).</p></div>

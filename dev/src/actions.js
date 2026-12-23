@@ -235,14 +235,13 @@ const ACT = {
   finishW: () => { const id0 = (liveWorkout() || {})._id; /* le message donne les kcal de CETTE séance (séance passée notée après une plus récente, 05/12) */ S.chrono = null; clearInterval(window._chr); const nEl = $("#wNotes"), notes = nEl ? nEl.value : (liveWorkout()?.notes || ""); /* note : menu ⋯ (bloc 2) */ updW(w => { w.live = false; w.end = Date.now(); w.notes = notes; w.ex = w.ex.filter(e => (e.sets || []).length); w.ex.forEach(e => { delete e.hidden; }); }); /* retirés avec séries (livraison 4) : enregistrés normalement */ clearInterval(window._wt); S.draft = {}; restStop(); const lw = workouts().find(x => !x.live && x.end && (!id0 || x._id === id0)); toast("Séance enregistrée 💪" + (lw ? ` · ≈ ${r0(workoutKcal(lw))} kcal` : "")); },
   cancelW: () => openSheet(() => `<h2>Abandonner la séance ?</h2><p class="sm mut">Les séries notées seront supprimées.</p><div class="row"><button class="sec grow" data-act="closeSheet">Non</button><button class="grow" style="background:var(--red)" data-act="cancelWok">Oui, supprimer</button></div>`),
   cancelWok: () => { S.chrono = null; clearInterval(window._chr); restStop(); clearInterval(window._wt); /* la pilule de repos s'arrête aussi (03/12) */ const w = liveWorkout(); if (w) Store.del(w._id); S.draft = {}; closeSheet(); },
-  openHist: el => openSheet(histSheet(el.dataset.v)),
+  // openHist, delW : modifseance.js (23/12)
   // Progrès : onglets Corps / Exercices / Séances, calendrier du mois (29/11)
   progTab: el => { S.progTab = el.dataset.v; render(); window.scrollTo(0, 0); },
   progCal: () => { S.progCal = !S.progCal; S.calDay = null; render(); },
   calNav: el => { const [y, m] = (S.calMonth || monthOf(Date.now())).split("-").map(Number); S.calMonth = monthOf(new Date(y, m - 1 + +el.dataset.v, 1).getTime()); S.calDay = null; render(); },
   calDay: el => { const k = el.dataset.v, ws = workouts().filter(w => !w.live && dateKey(new Date(w.start)) === k); S.calDay = k;
-    if (ws.length === 1) openSheet(histSheet(ws[0]._id)); else render(); },
-  delW: el => { Store.del(el.dataset.v); closeSheet(); },
+    if (ws.length === 1) mfRead(ws[0]._id); else render(); },
   cam: el => { const S3 = V3.scenes[el.dataset.k]; if (S3) camMove(S3, el.dataset.v); },
   wMode: el => { S.wMode = el.dataset.v; render(); },
   gymPickEx: el => {

@@ -78,14 +78,16 @@ const Sync = {
       }
       if (Store.meta.firstSync) { Object.keys(Store.docs).forEach(k => { if (!remoteIds.has(k) && Store.docs[k]) { Store.meta.dirty[k] = true; Store.meta.upd[k] = Store.meta.upd[k] || Date.now(); } }); Store.meta.firstSync = false; }
       // 2) envoyer ce qui a été modifié ici
-      const ids = Object.keys(Store.meta.dirty);
+      const ids = Object.keys(Store.meta.dirty); let again = false;
       for (let i = 0; i < ids.length; i += 100) {
         const chunk = ids.slice(i, i + 100);
         const rows = chunk.map(id => ({ user_id: sess.user.id, id, data: Store.docs[id] ?? null, deleted: Store.docs[id] == null, updated_at: new Date(Store.meta.upd[id] || Date.now()).toISOString() }));
+        const sent = {}; chunk.forEach(id => { sent[id] = [Store.meta.upd[id], Store.docs[id]]; });
         await this.api("/rest/v1/docs?on_conflict=user_id,id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(rows) });
-        chunk.forEach(id => { delete Store.meta.dirty[id]; if (Store.docs[id] === null) delete Store.docs[id]; });
+        // modifié pendant l'envoi (correction d'une séance…) : reste à envoyer, sinon la version d'avant revenait par-dessus (23/12)
+        chunk.forEach(id => { if (Store.meta.upd[id] !== sent[id][0] || Store.docs[id] !== sent[id][1]) { again = true; return; } delete Store.meta.dirty[id]; if (Store.docs[id] === null) delete Store.docs[id]; });
       }
-      Store.syncErr = ""; Store.lastSync = Date.now(); Store.persist(); if (changed || ids.length) Store.emit();
+      Store.syncErr = ""; Store.lastSync = Date.now(); Store.persist(); if (changed || ids.length) Store.emit(); if (again) this.soon();
     } catch (e) { Store.syncErr = e.message || "erreur réseau"; Store.emit(); }
     finally { Store.syncing = false; }
   }
@@ -183,7 +185,7 @@ async function checkUpdate() {
     const j = await (await fetch("version.json?t=" + Date.now(), { cache: "no-store" })).json();
     if (j.v && j.v !== BUILD_VERSION) {
       const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await reg.update().catch(() => {});
-      if (S.sheet || isEditing() || liveWorkout()) { window._updReady = true; Store.emit(); return; }
+      if (S.sheet || isEditing() || liveWorkout() || S.tab === "modif") { window._updReady = true; Store.emit(); return; }
       toast("Mise à jour de l'app…"); setTimeout(() => (typeof PHONE !== "undefined" && PHONE.inPhone ? window.top : window).location.reload(), 800); // format téléphone : recharger aussi le cadre
     }
   } catch (e) {}

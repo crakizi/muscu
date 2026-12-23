@@ -217,9 +217,9 @@ async def screen_part(J, pg, errs):
   await pg.evaluate("closeSheet()")
   await pg.evaluate("ACT.finishW()"); await pg.wait_for_timeout(300)
   wid = await J("workouts().find(w => !w.live && w.ex.some(e => e.id === 'f_Plank') && w.start > Date.now() - 3600e3)._id")
-  await pg.evaluate(f"openSheet(histSheet('{wid}'))"); await pg.wait_for_timeout(200)
-  t = await pg.locator(".sheet").inner_text()
-  check("détail de séance : « 51 s », « Aide 20 kg × 8 », pas de « 0 kg × 0 »", "51 s" in t and "Aide 20 kg × 8" in t and "0 kg × 0" not in t, t[:300])
+  await pg.evaluate(f"mfRead('{wid}')"); await pg.wait_for_timeout(200)
+  t = " ".join((await pg.locator("#app").inner_text()).split()) # tableau depuis le 23/12 (« Modifier », modifseance.js)
+  check("détail de séance : colonnes SEC (51) et AIDE (20, 8), pas de poids pour le gainage", "SÉRIE SEC 1 51" in t and re.search(r"SÉRIE AIDE RÉPS( RIR)? 1 20 8", t) is not None, t[:600])
   # bloc 3 (03/12) : la liste des records est derrière « Tous les records › », la courbe derrière « Tous mes exercices › »
   await pg.evaluate("closeSheet(); S.tab = 'progress'; S.progTab = 'exos'; S.progSub = null; render()"); await pg.wait_for_timeout(500)
   t0 = await pg.locator("#app").inner_text()

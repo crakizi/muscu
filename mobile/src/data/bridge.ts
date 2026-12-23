@@ -249,7 +249,8 @@ export const INJECT = `(function(){
   var score = function(s, mt, bw){ var w = +s.w || 0, r = +s.r || 0;
     return mt === 'r' ? r : mt === 'time' ? (+s.sec || 0) : mt === 'dist' ? (+s.km || 0) : mt === 'lest' ? e1(bw + w, r) : mt === 'assist' ? e1(Math.max(0, bw - w), r) : e1(w, r); };
   // séances passées d'un exercice (séries de travail), plus récente d'abord ; all = workouts()
-  var histOf = function(all, exId, excludeId, routine){ var o = []; all.forEach(function(w){ if (w._id === excludeId || (routine && w.name !== routine)) return;
+  // w.ses : séance du programme quand la séance a reçu un autre nom après coup (« Modifier », app web : modifseance.js, 23/12)
+  var histOf = function(all, exId, excludeId, routine){ var o = []; all.forEach(function(w){ if (w._id === excludeId || (routine && (w.ses || w.name) !== routine)) return;
     (w.ex || []).forEach(function(e){ if (e.id !== exId) return; var ws = (e.sets || []).filter(isWork); if (ws.length) o.push({ date: w.start, sets: ws, wid: w._id }); }); }); return o; };
   var patOf = function(id){ var x = getEx(id), r = x.like && typeof likeRoot === 'function' ? likeRoot(x.like, id) : null;
     return EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like]) || (r && EX_ANIM[r]) || 'still'; };
@@ -265,7 +266,7 @@ export const INJECT = `(function(){
   var recVs = function(L){ return (L || []).map(recV).filter(Boolean); };
   var setOut = function(s){ var o = { w: +s.w || 0, r: +s.r || 0, wu: !!s.wu }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (KOK.indexOf(s.k) >= 0) o.k = s.k; if (s.rp && s.rp.length > 1) o.rp = s.rp.slice(); if (s.rir != null) o.rir = s.rir; return o; };
   // la dernière séance de cet exercice (même variante), avec TOUTES ses séries (échauffements et types compris) : colonne PRÉCÉDENT
-  var lastFull = function(all, exId, exclude, routine){ for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === exclude || (routine && w.name !== routine)) continue;
+  var lastFull = function(all, exId, exclude, routine){ for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === exclude || (routine && (w.ses || w.name) !== routine)) continue;
     var e = (w.ex || []).find(function(x){ return x.id === exId && (x.sets || []).some(isWork); }); if (e) return { date: w.start, sets: e.sets.map(setOut) }; } return null; };
   // matériel (pas du pavé, conversion entre variantes) : catalogue, sinon le nom
   var eqOf = function(id){ var x = getEx(id) || {}, e = (typeof EX_EQ !== 'undefined' && EX_EQ[id]) || x.eq || null; if (e && e !== 'autre') return e;
@@ -702,7 +703,8 @@ export const INJECT = `(function(){
   // « séance en cours » de l'iPhone se cache : elle couvrait le bouton « Continuer »
   // pq : la question du lieu est ouverte ; pm : la feuille « Ajouter un matériel » (§ 18) l'est — la pastille couvrait son champ « Nom »
   var back = null; // 'gen' ou 'salle' : ouvert depuis l'onglet Séance natif
-  var pq = false, pm = false, pillOff = function(){ send({ type: 'pill', off: pq || pm }); };
+  // md : une séance terminée est ouverte avec « Modifier » (23/12) : la pastille couvrait son pavé de chiffres
+  var pq = false, pm = false, md = false, pillOff = function(){ send({ type: 'pill', off: pq || pm || md }); };
   if (typeof msaOuvert === 'function' && typeof renderSheet === 'function') { var rs0 = renderSheet;
     renderSheet = function(){ var x = rs0.apply(this, arguments), on = !!msaOuvert(); if (on !== pm) { pm = on; pillOff(); } return x; }; }
   if (typeof salleQuestionOuvrir === 'function') { var sq0 = salleQuestionOuvrir;
@@ -727,7 +729,7 @@ export const INJECT = `(function(){
   // changement d'onglet → l'app iPhone : un écran natif (Séance, Nutrition) tout de suite, il recouvre la page ; une page web seulement
   // une fois dessinée (06/12 : sinon l'ancienne page, la séance web, se voyait un instant en revenant sur l'Accueil)
   var sendTab = function(via){ var v = cur(), m = { type: 'tab', v: v, nav: navH(), via: via, live: lite() };
-    if (v === 'workout' || v === 'today') send(m); else requestAnimationFrame(function(){ setTimeout(function(){ send(m); }, 90); }); };
+    if (v === 'workout' || v === 'today') send(m); else requestAnimationFrame(function(){ setTimeout(function(){ send(m); if (md) pillOff(); /* après « tab », qui remet la pastille */ }, 90); }); };
   document.addEventListener('click', function(e){
     var t = e.target && e.target.closest;
     var sc = t && e.target.closest('[data-act=scanHub]');
@@ -754,6 +756,7 @@ export const INJECT = `(function(){
   // glisser entre onglets ou action qui change d'onglet (bloc 2) : le natif suit aussi (sinon l'écran natif restait caché)
   var lastTab = cur(), r0 = window.render;
   if (typeof r0 === 'function') window.render = function(){ var x = r0.apply(this, arguments), v = cur(); if (v !== lastTab) { lastTab = v; sendTab('act'); } markNav();
+    if ((v === 'modif') !== md) { md = v === 'modif'; if (!md) pillOff(); }
     if (back === 'salle' && v !== 'masalle') back = null;
     if (back === 'salle') { var bk = document.querySelector('.amback'); if (bk && !/^msEns/.test(bk.getAttribute('data-act') || '')) bk.setAttribute('aria-label', 'Retour à la séance'); } return x; };
   send({ type: 'tab', v: cur(), nav: navH(), via: 'init', live: lite() });

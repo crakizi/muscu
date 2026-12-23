@@ -154,6 +154,6 @@ document.addEventListener("touchend", () => { if (!SW.on) return; SW.on = false;
   else { app.style.transition = "transform .2s ease-out"; app.style.transform = ""; } });
 // Mac : glisser à deux doigts sur le trackpad
 let wheelAcc = 0, wheelLock = 0, wheelT = 0;
-document.addEventListener("wheel", e => { if (Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.5 || swipeBlocked(e.target)) return;
+document.addEventListener("wheel", e => { if (!SWIPE_TABS.includes(S.tab) || Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.5 || swipeBlocked(e.target)) return;
   const now = performance.now(); if (now < wheelLock) return; if (now - wheelT > 250) wheelAcc = 0; wheelT = now; wheelAcc += e.deltaX;
   if (Math.abs(wheelAcc) > 140) { wheelLock = now + 700; swipeGo(wheelAcc > 0 ? 1 : -1); wheelAcc = 0; } }, { passive: true });

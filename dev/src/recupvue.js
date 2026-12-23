@@ -57,7 +57,7 @@ function recupMatch(name) {
 const recupExName = id => (recupItems().byId[id] || getEx(id)).name;
 // les séances du fichier, avec l'unité choisie ; doublons et valeurs bizarres
 function recupPlan() {
-  const I = S.imp, ws = IMP.group(I.R.sets, { unit: I.fix && I.fix.unit }), starts = workouts().filter(w => !w.live && w.start).map(w => w.start);
+  const I = S.imp, ws = IMP.group(I.R.sets, { unit: I.fix && I.fix.unit }), starts = workouts().filter(w => !w.live && w.start).flatMap(w => (w.start0 ? [w.start, w.start0] : [w.start])); // start0 : date d'origine d'une séance importée dont on a changé la date (modifseance.js)
   const dup = new Set(IMP.dups(ws, starts)), add = ws.filter(w => !dup.has(w)), weird = IMP.weird(add);
   const names = []; add.forEach(w => w.ex.forEach(e => { if (!names.includes(e.name)) names.push(e.name); }));
   I.map = I.map || {}; names.forEach(n => { if (!I.map[n]) I.map[n] = recupMatch(n); });
@@ -287,7 +287,7 @@ function recupCommit() {
 }
 function recupUndoGo(id) {
   const doc = clone(recupDoc()) || {}, L = (doc.lots || []).find(l => l.id === id); if (!L) return 0;
-  const now = Date.now(), gone = Object.keys(Store.docs).filter(k => k.startsWith("w-") && Store.docs[k] && Store.docs[k].imp === id), out = {};
+  const now = Date.now(), gone = Object.keys(Store.docs).filter(k => k.startsWith("w-") && Store.docs[k] && Store.docs[k].imp === id && !Store.docs[k].fix), out = {}; // corrigées à la main (« Modifier », 23/12) : gardées
   gone.forEach(k => { out[k] = null; });
   // exercices créés par cet import : retirés s'ils ne servent plus nulle part (leurs séances viennent de partir)
   const used = new Set(); Object.keys(Store.docs).forEach(k => { const w = Store.docs[k]; if (k.startsWith("w-") && w && !(k in out)) (w.ex || []).forEach(e => used.add(e.id)); });
@@ -335,8 +335,9 @@ Object.assign(ACT, {
   recupCurves: () => { S.imp = null; S.progSub = null; ACT.tab({ dataset: { v: "progress", sub: "exos" } }); },
   recupSeeHist: () => { S.imp = null; S.progSub = null; S.progCal = false; ACT.tab({ dataset: { v: "progress", sub: "seances" } }); },
   recupUndo: el => { const id = el.dataset.v, L = (recupDoc().lots || []).find(l => l.id === id); if (!L || L.undone) return;
-    openSheet(() => `<div><h2 style="margin:0 0 4px">Annuler cet import ?</h2><p class="sm" style="margin:0 0 6px">${L.n > 1 ? `Les ${L.n} séances importées le ${recupDate(L.at)} seront retirées de ton historique, avec leurs records.` : `La séance importée le ${recupDate(L.at)} sera retirée de ton historique, avec ses records.`}</p>
-      <p class="xs mut" style="margin:0 0 12px">Tes autres séances ne bougent pas. Tu pourras refaire l'import avec le même fichier.</p>
+    const mine = Object.keys(Store.docs).filter(k => k.startsWith("w-") && Store.docs[k] && Store.docs[k].imp === id), kept = mine.filter(k => Store.docs[k].fix).length, out = kept ? mine.length - kept : L.n;
+    openSheet(() => `<div><h2 style="margin:0 0 4px">Annuler cet import ?</h2><p class="sm" style="margin:0 0 6px">${!out ? "Tu as corrigé toutes les séances de cet import : elles restent dans ton historique." : out > 1 ? `${kept ? out : `Les ${out}`} séances importées le ${recupDate(L.at)} seront retirées de ton historique, avec leurs records.` : `La séance importée le ${recupDate(L.at)} sera retirée de ton historique, avec ses records.`}</p>${out && kept ? `<p class="sm" style="margin:0 0 6px"><b>${kept > 1 ? `Les ${kept} séances que tu as corrigées restent` : "La séance que tu as corrigée reste"}</b> dans ton historique.</p>` : ""}
+      <p class="xs mut" style="margin:0 0 12px">Tes autres séances ne bougent pas. ${out ? "Tu pourras refaire l'import avec le même fichier." : ""}</p>
       <div class="row" style="gap:8px"><button class="sec grow" data-act="closeSheet">Garder</button><button class="grow impred" data-act="recupUndoOk" data-v="${esc(id)}">Retirer</button></div></div>`); },
   recupUndoOk: el => { const n = recupUndoGo(el.dataset.v); closeSheet(); S.imp = null; toast(`Import annulé : ${recupPl(n, "séance retirée", "séances retirées")}`); if (S.tab === "recup") ACT.tab({ dataset: { v: "profile" } }); else render(); },
 });

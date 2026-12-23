@@ -834,8 +834,8 @@ document.addEventListener("pointerdown", ev => {
   const up = () => {
     h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
     rows.forEach(r => { r.style.transform = ""; }); row.classList.remove("drag"); S.dragging = false;
-    const w = liveWorkout(), order = w ? orderAfterMove(w.ex, from, k <= from ? k : k + 1) : null;
-    if (order && order.some((v, j) => v !== j)) setLiveOrder(order); // enregistre et redessine
+    const mf = typeof mfMoveSheet === "function" && S.sheet === mfMoveSheet && !!S.mf /* séance terminée (modifseance.js) */, w = mf ? S.mf.w : liveWorkout(), order = w ? orderAfterMove(w.ex, from, k <= from ? k : k + 1) : null;
+    if (order && order.some((v, j) => v !== j)) (mf ? mfOrder : setLiveOrder)(order); // enregistre et redessine
     else if (pendingRender) render(); // un rafraîchissement arrivé pendant le geste
   };
   h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);

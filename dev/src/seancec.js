@@ -111,7 +111,7 @@ function uncheckedInfo() {
 // même séance (renommée comprise) ; une séance faite entre-temps les a déjà reprises (rien n'est écrit dans le programme)
 function carryFor(w) {
   const id = w.prog || progActiveId(), R = (progDocR().progs || {})[id] || {}, ids = [id].concat(R.alias || []);
-  const last = workouts().find(x => !x.live && x._id !== w._id && (x.prog ? ids.includes(x.prog) : id === "mine") && progSesName(R, x.name) === w.name);
+  const last = workouts().find(x => !x.live && x._id !== w._id && (x.prog ? ids.includes(x.prog) : id === "mine") && progSesName(R, wSes(x)) === w.name);
   return last && last.carryOut && Object.keys(last.carryOut).length ? clone(last.carryOut) : null;
 }
 // supersets du programme avec seulement les changements gardés (tous : ceux de la séance) ; un remplaçant pas gardé rend sa place à l'exercice d'origine

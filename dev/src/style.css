@@ -552,3 +552,26 @@ html.dark .impbars i.on,html.dark .impnew,html.dark .impic2,html.dark .impres bu
 html.dark .impok{color:var(--ok,#6CC495)}html.dark .impbadge{color:#e8c15a}html:not(.dark) .imp .mut{color:color-mix(in srgb,var(--txt) 76%,var(--card))}
 html.dark .impseg button.on{background:color-mix(in srgb,var(--mus-accent-dk,#e48a9c) 26%,var(--card))}
 button.impred{background:var(--red);color:#fff}html.dark button.impred{color:#2a0d0a}
+/* ---------- séance terminée : lire et modifier (23/12, modifseance.js) ; tableau et pavé : ceux de la séance (.sv…) ---------- */
+.mftop{display:flex;align-items:center;gap:8px;margin-bottom:6px}.mfback{margin-right:auto;background:none;color:var(--mus-deep,var(--acc));font-weight:700;font-size:16px;padding:10px 8px 10px 0;min-height:44px}
+.mfgo{background:var(--action,var(--mus-deep));color:var(--on-action,#fff);border-radius:999px;padding:9px 18px;min-height:44px;font-size:16px;font-weight:800}
+.mfdots{background:var(--card);color:var(--txt);border-radius:999px;width:52px;min-height:44px;font-size:20px;font-weight:800;padding:0}
+.mfh{font-size:30px;font-weight:800;margin:2px 0 2px;overflow-wrap:anywhere}.mfwhen{font-weight:600;margin-bottom:12px}
+.mfnums{display:flex;margin-bottom:12px}.mfnums>div{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center}.mfnums b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.mfnums span{font-size:13px;opacity:.85}
+.mf .mfname{display:block;flex:1;min-width:0;width:100%;background:none;color:var(--txt);text-align:left;font-size:17px;font-weight:800;padding:4px 12px;min-height:32px;overflow-wrap:anywhere}
+.mfexh{display:flex;align-items:center}.mfexh .svdots{margin-right:4px}
+.mfr{width:100%;background:none;color:var(--txt);text-align:left;gap:6px}.mfr .svcn{width:46px}.mfr .svcv{flex:1;width:auto;min-width:0;font-size:16px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}.svthd.mfr .svcv{font-size:11px;font-weight:700}.mfr .mfodd{text-align:left}
+.svrow.mfr{background:var(--card);min-height:44px}.mfr .svbox{height:38px;font-weight:700}
+.mfadd{display:block;width:100%;background:none;color:var(--acc);font-size:16px;font-weight:700;min-height:44px;margin-top:4px;padding:8px}
+.mfnote{border:0}.mfwait{border:1.5px solid var(--mus-soft)}.mfwaitl{border:1.5px solid var(--mus-soft)}.mfwaitl .grow{display:flex;flex-direction:column;gap:2px}
+.mfhdr b{flex:1;text-align:center;font-size:16px;font-weight:800;white-space:nowrap}.mfhdr .mflink{background:none;color:var(--mus-deep,var(--acc));font-size:16px;font-weight:700;min-height:44px;padding:0 2px}.mfhdr .mfsave{font-weight:800}.mfhdr .mflink:disabled{color:var(--mut);opacity:.75}
+.mfcut{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mfedit .mftxt{color:var(--txt);font-size:15px;font-weight:600}.mfedit .svline span{flex:none}.mfedit .svline .grow{flex:1;min-width:0}
+.svpad .mfrir button{min-height:52px;font-size:18px}.svpad .mfok{width:100%;font-size:17px;font-weight:800}
+.mfrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;background:var(--chip);color:var(--txt);border-radius:var(--r-md,12px);padding:4px 14px;margin:0 0 8px;font-size:16px}.mfrow input{width:auto;background:none;border:0;color:var(--txt);font-weight:700;font-size:16px;text-align:right;min-height:44px;padding:0 2px}
+.mfdur{display:flex;align-items:center;gap:6px;font-weight:700}.mfdur input{width:52px;background:var(--card);border-radius:8px;text-align:center}
+.mferr{color:var(--fn-err,var(--red));font-weight:700;margin:4px 2px 8px}.mfarr{width:44px;min-height:44px;flex:none;background:var(--chip);color:var(--txt);border-radius:10px;font-size:18px;font-weight:800;padding:0}.mfarr:disabled{opacity:.35}
+.mfbtns{align-items:stretch}.mfbtns button{min-height:48px}body:has(.mfhdr) .svpadtop>span:first-child{flex:none;white-space:nowrap}.toast.mftoast{width:min(528px,calc(100% - 32px));max-width:none;box-sizing:border-box;line-height:1.35}.mftoast span{flex:1}.mftoast button{min-height:44px}
+body:has(.mfhdr) nav.tabs{display:none}body:has(.mfhdr) .svundo{bottom:calc(24px + env(safe-area-inset-bottom))}body:has(.mfhdr):has(.svpad) .svundo{bottom:calc(264px + env(safe-area-inset-bottom))}
+body:has(.mfhdr) .restbar{bottom:calc(16px + env(safe-area-inset-bottom))}body:has(.mfhdr):has(.svpad) .restbar{bottom:calc(256px + env(safe-area-inset-bottom))}body:has(.mfhdr):has(.restbar) .svundo{bottom:calc(100px + env(safe-area-inset-bottom))}body:has(.mfhdr):has(.svpad):has(.restbar) .svundo{bottom:calc(340px + env(safe-area-inset-bottom))}
+html.dark .mfback,html.dark .mfhdr .mflink,html.dark .mfadd{color:var(--mus-accent-dk)}html.dark .mfgo{background:var(--mus-action-dk);color:var(--mus-on-dk)}html.dark .mfhdr .mflink:disabled{color:var(--mut)}
+html:not(.dark) .mf .mut,html:not(.dark) .mfwhen,html:not(.dark) .mfwaitl .mut,html:not(.dark) body:has(.mfhdr) #sheet .mut,html:not(.dark) body:has(.mfhdr) .svpadtop,html:not(.dark) body:has(.mftop) #sheet .mut,html:not(.dark) body:has(.mfhdr) .svtyh{color:color-mix(in srgb,var(--txt) 76%,var(--card))}

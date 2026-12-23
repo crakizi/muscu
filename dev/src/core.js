@@ -156,10 +156,12 @@ const workSets = e => (e.sets || []).filter(isWorkSet);
 const e1rm = s => { const v = mRecView(s); return v ? v.w * (1 + v.r / 30) : 0; }; // Epley ; « 6+3+2 », partielles, négatives : measure.js (types de série, 18/12)
 // « Dernière fois » : n'importe quelle séance (défaut) ou la même routine (réglage Profil → Séance, idée Hevy « Précédent »)
 const lastScope = () => profile().lastScope === "routine" ? "routine" : "any";
-const routineOf = w => lastScope() === "routine" && w ? w.name : undefined;
+const routineOf = w => lastScope() === "routine" && w ? wSes(w) : undefined;
+// séance du programme faite ce jour-là : son nom, même si on a donné un autre nom à la séance après coup (« Modifier », modifseance.js)
+const wSes = w => (w ? w.ses || w.name : undefined);
 function exerciseHistory(exId, excludeId, routine, forStats) {
   const out = [], ws = e => (forStats && typeof statSets === "function" ? statSets(e) : workSets(e)); /* forStats : records / courbes (échauffement dans les stats, bloc 2) */
-  workouts().forEach(w => { if (w._id === excludeId || (routine && w.name !== routine)) return; (w.ex || []).forEach(e => { if (e.id === exId && ws(e).length) out.push({ date: w.start, sets: ws(e), wid: w._id }); }); });
+  workouts().forEach(w => { if (w._id === excludeId || (routine && wSes(w) !== routine)) return; (w.ex || []).forEach(e => { if (e.id === exId && ws(e).length) out.push({ date: w.start, sets: ws(e), wid: w._id }); }); });
   return out; // plus récent d'abord
 }
 // Historique d'un exercice (point 4, décidé avec Vuthy le 29/11) : record (meilleure série au 1RM estimé), courbe du 1RM

@@ -67,9 +67,9 @@ function homeNextSession() {
   if (typeof progNext === "function") return progNext(); // livraison B : programme actif, jours fixes
   const P = program(), names = Object.keys(P).filter(n => n !== "Séance libre" && (P[n].ex || []).length);
   if (!names.length) return null;
-  const ws = workouts().filter(w => !w.live), last = ws.find(w => names.includes(w.name));
-  const name = names[last ? (names.indexOf(last.name) + 1) % names.length : 0];
-  const durs = ws.filter(w => w.name === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
+  const ws = workouts().filter(w => !w.live), last = ws.find(w => names.includes(wSes(w)));
+  const name = names[last ? (names.indexOf(wSes(last)) + 1) % names.length : 0];
+  const durs = ws.filter(w => wSes(w) === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
   const min = durs.length ? Math.max(5, Math.round(durs.reduce((a, b) => a + b, 0) / durs.length / 3e5) * 5) : null;
   return { name, ex: P[name].ex.length, min };
 }
@@ -342,7 +342,7 @@ function hstSrcHTML(S0, screen, montre) {
 }
 // durée habituelle d'une séance (moyenne des 5 dernières du même nom, sans les pauses), sinon 60 min
 function hstUsualMin(name) {
-  const d = workouts().filter(w => !w.live && w.name === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end) / 60000);
+  const d = workouts().filter(w => !w.live && wSes(w) === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end) / 60000);
   return d.length ? d.reduce((a, b) => a + b, 0) / d.length : 60;
 }
 // 3e case : séance(s) du jour, en cours (même commencée la veille), sport noté, jour sans séance, ou séance prévue pas encore faite
@@ -463,7 +463,7 @@ Object.assign(ACT, {
   // mode Nutrition : toujours le Journal de ce jour-là (la semaine n'y montre que les repas)
   homeDay: el => {
     const k = el.dataset.v, ids = appMode() === "nutri" ? [] : homeIdx().by[k] || [];
-    if (ids.length === 1) return openSheet(histSheet(ids[0]));
+    if (ids.length === 1) return mfRead(ids[0]);
     if (ids.length > 1) { Object.assign(S, { tab: "progress", progTab: "seances", progSub: null, progCal: true, calMonth: monthOf(parseKey(k).getTime()), calDay: k, sheet: null }); window.scrollTo(0, 0); return render(); }
     S.day = k; ACT.tab({ dataset: { v: "today" } });
   },
