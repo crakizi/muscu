@@ -6,7 +6,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Fait** (web, et iPhone par la même page) : bouton « Modifier » sur toute séance de l'historique ; nom, note, date, durée, séries, types et exercices ; brouillon, « Annuler », suppression confirmée avec retour ; la séance en cours ne bouge jamais.
 - **Ce que ça modifie** : inventaire complet dans `domaines/muscu.md` § 42. Ne suivent pas : une séance déjà partagée aux amis, les bilans nutrition déjà acceptés.
 - **Défaut ancien corrigé** : une séance changée pendant un envoi vers le serveur pouvait être écrasée par l'ancienne version.
-- **Tests** : `testmodifseance` (chiffre final à la livraison) ; testimport 131/131, testdonnees 45/45, testscenarios 82/82, testlivres 107/107, testtypesserie 84/84, testseance2 61/61, teststats 101/101, testaccueil 86/86, testpasser 74/74, testhistorique 29/29, testmesure 172/172, testseanceweb 14/14 ; iPhone : 492 tests node, tsc, eslint.
+- **Tests** : `testmodifseance` 133/133 en local, 141/141 avec la synchro (`PWA=1`, faux serveur) ; testimport 131/131, testdonnees 45/45, testscenarios 82/82, testlivres 107/107, testtypesserie 84/84, testseance2 61/61, teststats 101/101, testaccueil 86/86, testpasser 74/74, testhistorique 29/29, testmesure 172/172, testseanceweb 14/14 ; iPhone : 492 tests node, tsc, eslint.
 - **Pas vérifié** : pas vu sur iPhone. Choix à valider : V347 à V357.
 
 ## 23/12/2026 — Récupérer mon historique, prêt, pas publié (branche `claude/import-historique`)

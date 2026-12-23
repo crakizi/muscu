@@ -4,7 +4,7 @@
 # La séance en cours ne bouge jamais. Suppression confirmée, avec « Annuler » quelques secondes.
 # Lancer : cd dev && python3 build.py --local && PORT=8841 python3 testmodifseance.py   (captures : SHOTS=<dossier>)
 #          et l'app telle qu'en ligne (faux serveur, aucun vrai réseau) : python3 build.py --pwa && PWA=1 PORT=8841 python3 testmodifseance.py
-import asyncio, json, os, re, subprocess, sys, time
+import asyncio, json, os, re, socket, subprocess, sys, time
 
 D = os.path.dirname(os.path.abspath(__file__)); PWA = bool(os.environ.get("PWA")); PAGE = "dist/index.html" if PWA else "index.local.html"
 PORT = int(os.environ.get("PORT", "8841")); SHOTS = os.environ.get("SHOTS", ""); CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -63,6 +63,8 @@ process.stdout.write({src[i:j]});"""
   return r.stdout
 
 async def main():
+  with socket.socket() as k: # port déjà pris par une autre session : on testerait une autre copie de l'app sans le voir (arrivé le 23/12)
+    if k.connect_ex(("127.0.0.1", PORT)) == 0: sys.exit(f"Port {PORT} déjà pris : relancer avec PORT=<un autre>")
   srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
   from playwright.async_api import async_playwright
   try:

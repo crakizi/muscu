@@ -793,7 +793,7 @@ _Demande de Vuthy du 23/12 : pouvoir changer n'importe quoi, quand on veut, dans
 
 - **Fichiers** : `dev/src/modifseance.js` (nouveau) ; accroches dans `seancetab.js` (le pavé travaille sur le brouillon), `ui.js`, `actions.js`, `accueil.js`, `core.js`, `progs.js`, `seancec.js`, `program.js`, `recupvue.js`, `extras.js`, `theme.js`, `platform_pwa.js`, `style.css` ; iPhone : `bridge.ts`.
 - **Données** : `fix` (date de la correction), `start0` (début d'origine d'une séance importée déplacée), `ses` (séance du programme quand le nom est libre). L'identifiant de la séance ne change jamais.
-- **Tests** : `testmodifseance` (chiffre final à la livraison) ; testimport 131/131, testdonnees 45/45, testscenarios 82/82, testlivres 107/107, testtypesserie 84/84, testseance2 61/61, teststats 101/101, testaccueil 86/86, testpasser 74/74, testhistorique 29/29, testmesure 172/172, testseanceweb 14/14 ; iPhone : 492 tests node, tsc, eslint.
+- **Tests** : `testmodifseance` 133/133 en local, 141/141 avec la synchro (`PWA=1`, faux serveur) ; testimport 131/131, testdonnees 45/45, testscenarios 82/82, testlivres 107/107, testtypesserie 84/84, testseance2 61/61, teststats 101/101, testaccueil 86/86, testpasser 74/74, testhistorique 29/29, testmesure 172/172, testseanceweb 14/14 ; iPhone : 492 tests node, tsc, eslint.
 - **Captures** (privées) : `.private/propositions/2026-12-23-modifier-seance/captures/` (29 écrans, clair et sombre).
 - **Choix à valider** :
   - V347 : la séance ouverte est une page (plus une feuille du bas), avec « ‹ Historique » ou « ‹ Accueil » pour revenir.
