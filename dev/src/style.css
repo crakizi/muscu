@@ -529,20 +529,26 @@ html.dark .sucreat{background:color-mix(in srgb,var(--nut-accent-dk,#6EB2B7) 14%
 .prorow{margin:18px 6px 28px;font-size:12px;color:var(--mut);opacity:.75}.prorow input{width:16px;height:16px}
 /* Récupérer mon historique (23/12, recupvue.js) : couleur de la Séance, carte principale foncée */
 .impbars{display:flex;gap:6px;margin:8px 0 14px}.impbars i{flex:1;height:4px;border-radius:2px;background:var(--line)}.impbars i.on{background:var(--mus-deep,#6B2737)}
-.imph{margin:0 0 4px;font-size:22px}.impsub{margin:0 0 12px}.impok{color:var(--ok,#15803d);font-weight:700;margin:0 0 4px}
-.impsrc .impsrcrow{width:100%;text-align:left;font:inherit;color:var(--txt);border-radius:0}.impsrc.on .impsrcrow{border-bottom:0}
+.imph{margin:0 0 4px;font-size:22px}.impsub{margin:0 0 12px}.impok{color:color-mix(in srgb,var(--ok,#15803d) 78%,#000);font-weight:700;margin:0 0 4px}
+.improw{width:100%;text-align:left;font:inherit;color:var(--txt);border-radius:0;box-shadow:none}.impsrc.on .impsrcrow{border-bottom:0}
 .impic{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:8px;background:color-mix(in srgb,var(--mus-pastel,#f3c6cf) 45%,var(--card));color:var(--mus-deep,#6B2737);font-weight:800}
-.impbadge{font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:6px;padding:2px 6px;background:color-mix(in srgb,var(--ok,#15803d) 14%,var(--card));color:var(--ok,#15803d);flex:none}.impbadge.pro{background:color-mix(in srgb,#d4a017 20%,var(--card));color:#8a6400}
+.impbadge{font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:6px;padding:2px 6px;background:color-mix(in srgb,#d4a017 20%,var(--card));color:#6f5000;flex:none}
 .imphow{padding:0 12px 12px 52px;border-bottom:1px solid var(--line)}.imphow ol{margin:0 0 10px;padding-left:18px}.imphow li{margin:3px 0}
-.imperr{border-left:4px solid var(--red)}.imperrtxt{color:var(--red)}
+.card.imperr{border-left:4px solid var(--red)}.imperrtxt{color:var(--red)}
 .imphero{background:var(--mus-hero,#3b1520);color:#fff;border-radius:var(--r-md,16px);padding:16px;margin-bottom:10px}.imphn{font-size:30px;font-weight:800;line-height:1.1}.imphp{opacity:.85;margin-top:2px}
 .imptiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.imptiles div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px}.imptiles b{display:block;font-size:18px}.imptiles span{font-size:11px;opacity:.85}
 .impline{display:flex;gap:10px;align-items:flex-start}.impic2{flex:none;width:22px;text-align:center;font-weight:800;color:var(--mus-deep,#6B2737)}.impweird .impic2{color:var(--red)}
-.impseg{margin-top:8px}.impseg button{font-size:12px}
-.impex{width:100%;text-align:left;font:inherit;color:var(--txt);border-radius:0;gap:8px}.impfrom{flex:1 1 40%;min-width:0;overflow-wrap:anywhere}.impto{flex:1 1 50%;min-width:0}.impnew{color:var(--mus-deep,#6B2737);font-weight:700;font-size:13px}
+.impseg{margin:8px 0 0}.impseg button{font-size:12px}
+.improw.impex{gap:8px}.impfrom{flex:1 1 40%;min-width:0;overflow-wrap:anywhere}.impto{flex:1 1 50%;min-width:0}.impnew{color:var(--mus-deep,#6B2737);font-weight:700;font-size:13px}
 .impok2{margin-top:12px}.impok2 summary{margin-bottom:6px}.impres{max-height:46vh;overflow:auto}.impres button.on{color:var(--mus-deep,#6B2737)}
-.impcols .impcol{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}.impcols select{max-width:62%}.impcols details{margin-top:8px}
-.impdone .impcup{font-size:46px;text-align:center;margin:8px 0}
+.impcols .impcol{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}.impcols select{width:68%;flex:none}.impcols details{margin-top:8px}
+.impcol.need select{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.impcolseg{width:68%;margin:0 0 4px auto}.impcolex{text-align:right;margin:0 0 8px}.impfix{display:block;margin:6px auto 0;padding:10px 8px;font-size:13px;font-weight:500;color:var(--txt)}
+.impundo{display:block;margin:12px auto 4px;padding:12px 8px;font-size:14px;color:var(--acc)}.impneed{margin:0 0 10px;font-weight:600}
+@media (hover:hover){.imp button.improw:not(:disabled):hover{filter:none;background:color-mix(in srgb,var(--mus-pastel,#f3c6cf) 35%,var(--card))}} /* sans l'éclaircissement commun, qui rendait blanche la ligne survolée */
+.impbig{margin:4px 0 18px}.impbig button{padding:18px 16px;font-size:17px}.impsub2{display:block;line-height:1.4;margin-top:2px}.impline .linkbtn{padding:8px 0;margin:-8px 0;color:var(--acc);text-decoration:underline}.impdone .impcup{font-size:46px;text-align:center;margin:8px 0}
 .impempty .b{font-size:17px}.impempty p{opacity:.9;margin:6px 0 12px}.imponhero{width:100%;background:#fff;color:var(--mus-hero,#3b1520);font-weight:700}
 .imptag{display:inline-block;vertical-align:middle;font-size:10px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--chip);color:var(--mut);margin-left:4px}
-html.dark .impbars i.on,html.dark .impnew,html.dark .impic2,html.dark .impres button.on{color:var(--mus-accent-dk,#e48a9c)}html.dark .impbars i.on{background:var(--mus-accent-dk,#e48a9c)}html.dark .impic{color:var(--mus-accent-dk,#e48a9c)}
+html.dark .impbars i.on,html.dark .impnew,html.dark .impic2,html.dark .impres button.on{color:var(--mus-accent-dk,#e48a9c)}html.dark .impbars i.on{background:var(--mus-accent-dk,#e48a9c)}html.dark .impic{background:color-mix(in srgb,var(--mus-accent-dk,#e48a9c) 16%,var(--card));color:var(--mus-accent-dk,#e48a9c)}
+html.dark .impok{color:var(--ok,#6CC495)}html.dark .impbadge{color:#e8c15a}html:not(.dark) .imp .mut{color:color-mix(in srgb,var(--txt) 76%,var(--card))}
+html.dark .impseg button.on{background:color-mix(in srgb,var(--mus-accent-dk,#e48a9c) 26%,var(--card))}
+button.impred{background:var(--red);color:#fff}html.dark button.impred{color:#2a0d0a}

@@ -1,9 +1,14 @@
 // ===================== RÉCUPÉRER MON HISTORIQUE : ÉCRANS (décision de Vuthy du 23/12/2026, option A + portes de C + reconnaissance de B) =====================
 // Profil › Mes données › « Récupérer mon historique ». Un assistant en 3 étapes, un bouton principal par écran :
-//  1 « D'où viennent tes séances ? » : liste courte (mode d'emploi de 3 lignes par appli), « Un tableau », « Captures, PDF, notes, carnet » (Pro,
-//    écran « Bientôt » pour l'instant). Un fichier reconnu tout seul par ses colonnes saute cette étape.
+//  1 « Récupère tes anciennes séances » (version simplifiée, Vuthy, 23/12) : un gros bouton « Choisir mon fichier » pour tous les fichiers ;
+//    « Je n'ai pas encore mon fichier » → la feuille des applis (3 étapes chacune) ; « Captures, PDF, notes, carnet » (Pro) → « Bientôt ».
+//    L'app devine toujours d'abord (appli connue ou tableau) et va droit à 2 ; « Quelle colonne contient quoi ? » ne s'ouvre tout seul que s'il
+//    manque une colonne indispensable ; fichier non accepté → un message qui dit quoi faire.
 //  2 « Voici ce qu'on a trouvé » : séances, période, exercices reconnus / à vérifier, unité lue avec un exemple (« C'était en lb ? »),
 //    doublons laissés, valeurs bizarres montrées (jamais corrigées en silence). RIEN n'est enregistré avant la fin.
+//    « Quelque chose ne va pas ? Corriger » (tout fichier) : colonnes, unité, ordre de la date, déjà remplis avec ce qu'on a deviné ;
+//    « Voir le résultat » relit le fichier, « Remettre comme deviné » annule les changements.
+//    État : I.R0 (lecture devinée), I.fix (corrections appliquées : { cols, df, unit }), I.dr (corrections en cours sur l'écran), I.R (lecture montrée).
 //  3 « Exercices à vérifier » : seulement ceux-là, « nom d'origine → notre exercice », toucher = changer, « Créer le mien ».
 //  Résultat : records retrouvés, courbes ; « Annuler cet import » pendant 30 jours (tout le lot d'un coup).
 // L'import AJOUTE sans jamais écraser ; chaque séance importée porte imp = id du lot (étiquette « importée » dans l'historique) ;
@@ -16,10 +21,10 @@
 const RECUP_JOURS = 30;
 // la liste montrée à la personne (texte d'interface) : nom de l'appli → mode d'emploi pour sortir le fichier
 const RECUP_SRC = [
-  { k: "a", t: "Strong", sub: "fichier CSV", free: true, how: ["Dans Strong : Profil › ⚙ Réglages › « Export Strong Data » (sur Android : « Export Data »).", "Enregistre le fichier dans Fichiers, ou envoie-le toi par e-mail.", "Reviens ici et choisis ce fichier."] },
-  { k: "b", t: "Hevy", sub: "fichier CSV", free: true, how: ["Dans Hevy : Profil › ⚙ Réglages › « Export & Import Data » › « Export Workouts ».", "Enregistre le fichier dans Fichiers, ou envoie-le toi par e-mail.", "Reviens ici et choisis ce fichier."] },
-  { k: "c", t: "Une autre appli", sub: "Liftosaur, ou le fichier CSV de ton appli", free: true, how: ["Liftosaur : Me › Import / Export › exporte l'historique en CSV.", "Une autre appli : cherche « Exporter » dans ses réglages et prends le fichier CSV (tableur).", "Choisis-le ici : on le lit, sinon tu nous dis quelle colonne contient quoi."] },
-  { k: "t", t: "Un tableau", sub: "Excel, Numbers, Google Sheets : tu choisis les colonnes", free: true, how: ["Une ligne par série (ou par exercice avec un nombre de séries).", "Enregistre-le en CSV : Fichier › Exporter (ou Télécharger) › CSV.", "Choisis-le ici, puis dis-nous quelle colonne contient quoi."] },
+  { k: "a", t: "Strong", sub: "fichier CSV", how: ["Dans Strong : Profil › ⚙ Réglages › « Export Strong Data » (sur Android : « Export Data »).", "Enregistre le fichier dans Fichiers, ou envoie-le toi par e-mail.", "Reviens ici et choisis ce fichier."] },
+  { k: "b", t: "Hevy", sub: "fichier CSV", how: ["Dans Hevy : Profil › ⚙ Réglages › « Export & Import Data » › « Export Workouts ».", "Enregistre le fichier dans Fichiers, ou envoie-le toi par e-mail.", "Reviens ici et choisis ce fichier."] },
+  { k: "c", t: "Une autre appli", sub: "Liftosaur, ou le fichier CSV de ton appli", how: ["Liftosaur : Me › Import / Export › exporte l'historique en CSV.", "Une autre appli : cherche « Exporter » dans ses réglages et prends le fichier CSV (tableur).", "Choisis-le ici : on devine les colonnes, tu corriges si besoin."] },
+  { k: "t", t: "Un tableau", sub: "Excel, Numbers, Google Sheets", how: ["Une ligne par série (ou par exercice avec un nombre de séries).", "Enregistre-le en CSV : Fichier › Exporter (ou Télécharger) › CSV.", "Choisis-le ici : on devine les colonnes, tu corriges si besoin."] },
   { k: "p", t: "Captures, PDF, notes, carnet", sub: "on lit tes séances pour toi", pro: true },
 ];
 const recupDoc = () => Store.get("imports", {}) || {};
@@ -52,7 +57,7 @@ function recupMatch(name) {
 const recupExName = id => (recupItems().byId[id] || getEx(id)).name;
 // les séances du fichier, avec l'unité choisie ; doublons et valeurs bizarres
 function recupPlan() {
-  const I = S.imp, ws = IMP.group(I.R.sets, { flip: I.flip }), starts = workouts().filter(w => !w.live && w.start).map(w => w.start);
+  const I = S.imp, ws = IMP.group(I.R.sets, { unit: I.fix && I.fix.unit }), starts = workouts().filter(w => !w.live && w.start).map(w => w.start);
   const dup = new Set(IMP.dups(ws, starts)), add = ws.filter(w => !dup.has(w)), weird = IMP.weird(add);
   const names = []; add.forEach(w => w.ex.forEach(e => { if (!names.includes(e.name)) names.push(e.name); }));
   I.map = I.map || {}; names.forEach(n => { if (!I.map[n]) I.map[n] = recupMatch(n); });
@@ -63,64 +68,93 @@ function recupPlan() {
 function recupHead(step, back) {
   const bars = [1, 2, 3].map(k => `<i class="${k <= step ? "on" : ""}"></i>`).join("");
   return `${statusBanner()}<div class="row imphd" style="gap:6px;align-items:center"><button class="ghost amback" data-act="${back}" aria-label="Retour">‹</button><h1 style="margin:0">Récupérer</h1></div>
-    <div class="impbars" aria-label="Étape ${Math.min(step, 3)} sur 3">${bars}</div>`;
+    <div class="impbars" role="img" aria-label="Étape ${Math.min(step, 3)} sur 3">${bars}</div>`;
 }
-const recupFileBtn = (label, cls) => recupInApp() ? `<button class="${cls || ""}" style="width:100%" data-act="recupPick">${label}</button>`
-  : `<label class="btn ${cls || ""}" style="display:block;text-align:center">${label}<input type="file" accept=".csv,.txt,.tsv,text/csv,text/plain,text/tab-separated-values" data-recup="file" hidden></label>`;
+// un vrai bouton partout (clavier compris) : sélecteur de l'iPhone dans l'app, sinon il ouvre le champ de fichier caché juste à côté ;
+// tous les fichiers se laissent choisir (sinon un tableau Excel serait grisé sans explication) : recupErrTxt dit quoi faire
+const recupFileBtn = (label, cls) => `<button class="${cls || ""}" style="width:100%" data-act="recupPick">${label}</button>${recupInApp() ? "" : `<input type="file" data-recup="file" aria-label="${label}" hidden>`}`;
 function viewRecup() {
   const I = S.imp || (S.imp = { step: 1 });
   const body = I.step === "bientot" ? recupBientotHTML() : I.step === "cols" ? recupColsHTML() : I.step === 2 ? recupStep2HTML() : I.step === 3 ? recupStep3HTML() : I.step === 4 ? recupDoneHTML() : recupStep1HTML();
   return `<div class="imp" data-u="muscu">${body}</div>`;
 }
+// étape 1 simplifiée (Vuthy, 23/12) : UN gros bouton pour tous les fichiers (appli connue → aperçu, autre tableau → « Quelle colonne contient
+// quoi ? ») ; « Je n'ai pas encore mon fichier » ouvre la feuille des applis (3 étapes chacune) ; captures, PDF, notes, carnet : Pro, « Bientôt »
+const recupLink = (act, ic, t, sub, badge) => `<button class="prow-in improw" data-act="${act}"><span class="impic" aria-hidden="true">${ic}</span><span class="grow"><span class="b sm" style="display:block">${esc(t)}</span><span class="xs mut impsub2">${esc(sub)}</span></span>${badge || ""}<span class="mut" aria-hidden="true">›</span></button>`;
 function recupStep1HTML() {
-  const I = S.imp;
-  const rows = RECUP_SRC.map(s => { const on = I.open === s.k;
-    const badge = s.pro ? `<span class="impbadge pro">PRO</span>` : s.free ? `<span class="impbadge">GRATUIT</span>` : "";
-    return `<div class="impsrc${on ? " on" : ""}"><button class="prow-in impsrcrow" data-act="recupSrc" data-v="${s.k}" aria-expanded="${on}"><span class="impic">${s.pro ? "✦" : s.k === "t" ? "▦" : s.k === "c" ? "＋" : esc(s.t[0])}</span>
-      <span class="grow"><span class="b sm" style="display:block">${esc(s.t)}</span><span class="xs mut">${esc(s.sub)}</span></span>${badge}<span class="mut">${on ? "⌄" : "›"}</span></button>
-      ${on && s.how ? `<div class="imphow"><ol>${s.how.map(h => `<li class="sm">${esc(h)}</li>`).join("")}</ol>${recupFileBtn("Choisir le fichier")}</div>` : ""}</div>`; }).join("");
-  return `${recupHead(1, "recupBack")}<h2 class="imph">D'où viennent tes séances ?</h2><p class="xs mut impsub">Choisis ton ancienne appli : on te dit en 3 lignes comment sortir le fichier. Rien n'est effacé : on ajoute à ton historique.</p>
-    <div class="plist impsrcs">${rows}</div>
+  const I = S.imp, pro = RECUP_SRC.find(s => s.pro);
+  return `${recupHead(1, "recupBack")}<h2 class="imph">Récupère tes anciennes séances</h2><p class="xs mut impsub">Choisis le fichier de ton ancienne appli, ou ton tableau. Rien n'est effacé : on ajoute à ton historique.</p>
     ${I.err ? `<div class="card imperr" role="alert"><b class="sm">${esc(I.err)}</b>${I.errSub ? `<p class="xs mut" style="margin:4px 0 0">${esc(I.errSub)}</p>` : ""}</div>` : ""}
-    <p class="xs mut c" style="margin:14px 0 6px">Tu as déjà ton fichier ? On le reconnaît tout seul.</p>${recupFileBtn("Choisir mon fichier", "sec")}`;
+    <div class="impbig">${recupFileBtn("Choisir mon fichier")}</div>
+    <div class="plist">${recupLink("recupApps", "?", "Je n'ai pas encore mon fichier", "Comment le sortir de ton appli, en 3 étapes")}
+      ${recupLink("recupPro", "✦", pro.t, pro.sub, `<span class="impbadge pro">PRO</span>`)}</div>`;
+}
+// la feuille « Je n'ai pas encore mon fichier » : toucher une appli montre ses 3 étapes
+function recupAppsSheet() {
+  const I = S.imp || {};
+  const rows = RECUP_SRC.filter(s => !s.pro).map(s => { const on = I.open === s.k;
+    return `<div class="impsrc${on ? " on" : ""}"><button class="prow-in improw impsrcrow" data-act="recupSrc" data-v="${s.k}" aria-expanded="${on}"><span class="impic" aria-hidden="true">${s.k === "t" ? "▦" : s.k === "c" ? "＋" : esc(s.t[0])}</span>
+      <span class="grow"><span class="b sm" style="display:block">${esc(s.t)}</span><span class="xs mut impsub2">${esc(s.sub)}</span></span><span class="mut" aria-hidden="true">${on ? "⌄" : "›"}</span></button>
+      ${on ? `<div class="imphow"><ol>${s.how.map(h => `<li class="sm">${esc(h)}</li>`).join("")}</ol>${recupFileBtn("Choisir le fichier")}</div>` : ""}</div>`; }).join("");
+  return `<div class="imp" data-u="muscu"><h2 style="margin:0 0 2px">D'où viennent tes séances ?</h2><p class="xs mut" style="margin:0 0 10px">Touche ton ancienne appli : on te dit comment sortir le fichier.</p>
+    <div class="plist impsrcs">${rows}</div>
+    <button class="ghost" style="width:100%;margin-top:8px" data-act="closeSheet">Fermer</button></div>`;
 }
 function recupBientotHTML() {
   return `${recupHead(1, "recupHome")}<h2 class="imph">Captures, PDF, notes, carnet <span class="impbadge pro">PRO</span></h2>
     <div class="card"><p class="sm" style="margin:0 0 6px"><b>Bientôt.</b> Cette façon de récupérer tes séances n'est pas encore prête.</p>
-    <p class="xs mut" style="margin:0">En attendant : si ton ancienne appli sait sortir un fichier, choisis-la dans la liste. Un tableau marche aussi.</p></div>
-    <button class="sec" style="width:100%;margin-top:10px" data-act="recupHome">Retour à la liste</button>`;
+    <p class="xs mut" style="margin:0">En attendant : si ton ancienne appli sait sortir un fichier, choisis-le. Un tableau marche aussi.</p></div>
+    <button class="sec" style="width:100%;margin-top:10px" data-act="recupHome">Retour</button>`;
 }
-// « Un tableau » : quelle colonne contient quoi (proposé d'après les noms des colonnes)
+// « Quelle colonne contient quoi ? » : rempli avec ce qu'on a deviné, chaque colonne avec un exemple tiré du fichier. Ouvert par « Corriger » (aperçu),
+// ou tout seul s'il manque une colonne indispensable (elle est alors mise en avant).
+const recupDraft = () => { const I = S.imp, f = I.fix || {}; return { cols: Object.assign({}, f.cols || I.R0.cols), df: f.df ?? null, unit: f.unit || null }; };
+// une correction par rapport à ce qu'on a deviné ? (« Remettre comme deviné » ne s'affiche que dans ce cas)
+const recupChanged = d => { const g = S.imp.R0.cols; return d.df != null || !!d.unit || Object.keys(Object.assign({}, g, d.cols)).some(k => g[k] !== d.cols[k]); };
 function recupColsHTML() {
-  const I = S.imp, R = I.R, c = I.cols || {}, ex1 = R.rows[0] || [];
-  const opt = (k) => `<select data-recup="col" data-k="${k}" aria-label="Colonne ${esc(IMP.FIELDS.find(f => f[0] === k)[1])}"><option value="">—</option>${R.hdr.map((h, i) => `<option value="${i}" ${c[k] === i ? "selected" : ""}>${esc(h || `Colonne ${i + 1}`)}${ex1[i] ? ` · ${esc(String(ex1[i]).slice(0, 18))}` : ""}</option>`).join("")}</select>`;
-  const row = ([k, l]) => `<label class="impcol"><span class="sm b">${esc(l)}${k === "date" || k === "exercice" ? " *" : ""}</span>${opt(k)}</label>`;
-  const main = IMP.FIELDS.filter(f => ["date", "exercice", "charge", "reps", "seance"].includes(f[0])), more = IMP.FIELDS.filter(f => !main.includes(f));
-  const ok = IMP.colsOk(c);
-  return `${recupHead(1, "recupHome")}<h2 class="imph">Quelle colonne contient quoi ?</h2><p class="xs mut impsub">On a deviné d'après les noms des colonnes de « ${esc(I.file || "ton fichier")} » : corrige si besoin. Une ligne = une série.</p>
-    <div class="card impcols">${main.map(row).join("")}<details${more.some(f => c[f[0]] != null) ? " open" : ""}><summary class="xs mut">Autres colonnes (heure, unité, nombre de séries, durée…)</summary>${more.map(row).join("")}</details></div>
-    ${ok ? "" : `<p class="xs imperrtxt" role="alert">Il faut au moins la date, l'exercice et un chiffre (charge, reps, durée ou distance).</p>`}
-    <button style="width:100%;margin-top:10px" data-act="recupColsOk" ${ok ? "" : "disabled"}>Continuer</button>`;
+  const I = S.imp, R = I.R0, d = I.dr || (I.dr = recupDraft()), c = d.cols;
+  const sample = i => { const r = R.rows.find(x => String(x[i] ?? "").trim()); return r ? String(r[i]).trim() : ""; };
+  const miss = IMP.colsMissing(c), need = k => miss.includes(k) || (miss.includes("chiffre") && (k === "charge" || k === "reps"));
+  const opt = k => `<select data-recup="col" data-k="${k}" aria-label="Colonne ${esc(IMP.FIELDS.find(f => f[0] === k)[1])}"${need(k) ? ' aria-invalid="true"' : ""}><option value="">—</option>${R.hdr.map((h, i) => { const x = sample(i); return `<option value="${i}" ${c[k] === i ? "selected" : ""}>${esc(h || `Colonne ${i + 1}`)}${x ? ` · ${esc(x.slice(0, 18))}` : ""}</option>`; }).join("")}</select>`;
+  const seg = (k, lab, opts) => `<div class="segtabs impseg impcolseg" role="radiogroup" aria-label="${lab}">${opts.map(([v, l, on]) => `<button role="radio" aria-checked="${on}" class="${on ? "on" : ""}" data-act="recupFixSet" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div>`;
+  // ordre de la date : seulement quand elle est écrite en chiffres (03/04/2024), avec ce que ça donne
+  const di = c.date != null ? IMP.dateInfo(R.rows.map(r => r[c.date])) : { ex: null }, df = d.df ?? (R.reader === "csvNotreTableau" ? true : di.df), dd = di.ex && IMP.date(di.ex, df);
+  const dateSeg = di.ex ? seg("df", "Ordre de la date", [["1", "jour / mois", df], ["0", "mois / jour", !df]]) + `<p class="xs mut impcolex">${esc(di.ex.split(/[ ,T]/)[0])} = ${dd ? new Date(dd.t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "pas une date"}</p>` : "";
+  // unité : ce que dit le fichier (kg si rien n'est écrit), ou le choix de la personne pour tout le fichier
+  const ui = IMP.unitInfo(IMP.reread(Object.assign({}, R, { rows: R.rows.slice(0, 300) }), { cols: c }).sets), mix = ui.units.length > 1, u = d.unit || (mix ? "" : ui.units[0] === "lb" ? "lb" : "kg");
+  const unitSeg = c.charge != null ? seg("unit", "Unité des poids", [...(mix ? [["", "comme écrit", !u]] : []), ["kg", "kg", u === "kg"], ["lb", "lb", u === "lb"]]) : "";
+  I.g = { df: di.ex ? (R.reader === "csvNotreTableau" ? true : di.df) : null, unit: mix ? "" : ui.units[0] === "lb" ? "lb" : "kg" }; // ce qu'on a deviné : le re-choisir n'est pas une correction
+  const row = ([k, l]) => `<label class="impcol${need(k) ? " need" : ""}"><span class="sm b">${esc(l)}</span>${opt(k)}</label>${k === "date" ? dateSeg : k === "charge" ? unitSeg : ""}`;
+  const F = IMP.FIELDS.filter(f => R.fields.includes(f[0])), isMain = f => ["date", "exercice", "charge", "reps"].includes(f[0]), main = F.filter(isMain), more = F.filter(f => !isMain(f));
+  const set = more.filter(f => c[f[0]] != null); // repliées par défaut : la ligne dit lesquelles sont déjà remplies
+  const lack = [miss.includes("date") && "la date", miss.includes("exercice") && "l'exercice", miss.includes("chiffre") && "la charge ou les reps"].filter(Boolean);
+  return `${recupHead(I.plan ? 2 : 1, "recupColsBack")}<h2 class="imph">Quelle colonne contient quoi ?</h2>
+    ${lack.length ? `<p class="sm impneed" role="alert">Il nous manque ${lack.length > 1 ? lack.slice(0, -1).join(", ") + " et " + lack[lack.length - 1] : lack[0]} : montre-nous la bonne colonne.</p>` : `<p class="xs mut impsub">Voici ce qu'on a deviné dans « ${esc(I.file || "ton fichier")} ». Change ce qui ne va pas.</p>`}
+    <div class="card impcols">${main.map(row).join("")}<details class="impmore"${I.more ? " open" : ""}><summary class="xs mut">Autres colonnes${set.length ? ` · déjà ${set.length > 1 ? "trouvées" : "trouvée"} : ${set.map(f => esc(f[1].toLowerCase())).join(", ")}` : ""}</summary>${more.map(row).join("")}</details></div>
+    <button style="width:100%;margin-top:10px" data-act="recupColsOk" ${miss.length ? "disabled" : ""}>Voir le résultat</button>
+    ${recupChanged(d) ? `<button class="ghost" style="width:100%;margin-top:6px" data-act="recupFixReset">Remettre comme deviné</button>` : ""}`;
 }
+// aperçu, pour tout fichier : une ligne discrète vers les colonnes déjà remplies
+const recupFixLink = `<button class="linkbtn impfix" data-act="recupFix">Quelque chose ne va pas ? <u>Corriger</u></button>`;
 function recupStep2HTML() {
   const I = S.imp, P = I.plan || recupPlan(), add = P.add, n = add.length;
   const sure = P.names.filter(x => I.map[x] && I.map[x].sure).length, todo = P.names.length - sure;
   const known = I.R.reader !== "tableau";
   if (!n) return `${recupHead(2, "recupHome")}<h2 class="imph">Voici ce qu'on a trouvé</h2>
-    <div class="card"><p class="sm" style="margin:0">${P.dup.length ? `Les ${recupPl(P.dup.length, "séance de ce fichier est", "séances de ce fichier sont")} déjà dans ton historique : rien à ajouter.` : "On n'a trouvé aucune séance avec une date et des chiffres dans ce fichier."}</p></div>
-    <button class="sec" style="width:100%;margin-top:10px" data-act="recupHome">Choisir un autre fichier</button>`;
+    <div class="card"><p class="sm" style="margin:0">${P.dup.length ? `${P.dup.length > 1 ? `Les ${P.dup.length} séances de ce fichier sont` : "La séance de ce fichier est"} déjà dans ton historique : rien à ajouter.` : "On n'a trouvé aucune séance avec une date et des chiffres dans ce fichier."}</p></div>
+    ${P.dup.length ? "" : recupFixLink}<button class="sec" style="width:100%;margin-top:10px" data-act="recupHome">Choisir un autre fichier</button>`;
   const t0 = add[0].start, t1 = add[n - 1].start, per = recupMois(t0) === recupMois(t1) ? `en ${recupMois(t0)}` : `de ${recupMois(t0)} à ${recupMois(t1)}`;
   // unité : un exemple concret, pris sur l'exercice le plus fréquent (sa série la plus lourde)
   const cnt = {}; add.forEach(w => w.ex.forEach(e => { cnt[e.name] = (cnt[e.name] || 0) + e.sets.length; }));
   const exs = add.flatMap(w => w.ex).filter(e => e.sets.some(s => s._raw > 0)).sort((a, b) => cnt[b.name] - cnt[a.name]);
   const top = exs[0], ss = top ? top.sets.filter(s => s._raw > 0).sort((a, b) => b._raw - a._raw)[0] : null, ui = IMP.unitInfo(I.R.sets), u = ss ? ss._u : "kg";
-  const exTxt = ss ? `${esc(top.name)} ${recupNum(ss._raw)}${u === "lb" ? " lb" : ""} × ${ss.r || 0}${u === "lb" ? ` = ${recupNum(ss.w)} kg` : ""}` : "";
-  const unitCard = ss ? `<div class="card impline"><span class="impic2" aria-hidden="true">⚖️</span><p class="sm" style="margin:0">Poids lus en <b>${u === "lb" ? "lb" : "kg"}</b>${ui.said && !I.flip ? " (écrit dans le fichier)" : ""} (ex. : ${exTxt}). <button class="linkbtn" data-act="recupFlip">${u === "lb" ? "C'était en kg ?" : "C'était en lb ?"}</button></p></div>` : "";
-  const dupCard = P.dup.length ? `<div class="card impline"><span class="impic2" aria-hidden="true">↺</span><p class="sm" style="margin:0"><b>${recupPl(P.dup.length, "séance est", "séances sont")}</b> déjà dans ton historique : on les laisse, pas de doublon.</p></div>` : "";
-  const W = P.weird, wtxt = x => x.why === "date" ? `séance « ${esc(x.w.name)} » datée du ${recupDate(x.w.start)}` : `${esc(x.e.name)} ${x.why === "charge" ? recupKg(x.s.w) : x.why === "reps" ? `${x.s.r} reps` : x.why === "duree" ? `${Math.round(x.s.sec / 60)} min` : `${recupNum(x.s.km)} km`} (${recupDate(x.w.start)})`;
-  const weirdCard = W.length ? `<div class="card impline impweird"><span class="impic2" aria-hidden="true">?</span><div class="grow"><p class="sm" style="margin:0"><b>${recupPl(W.length, "valeur bizarre", "valeurs bizarres")}</b> (${wtxt(W[0])}) : on te ${W.length > 1 ? "les" : "la"} montre, on ne corrige rien tout seul.</p>
-      ${W.length > 1 ? `<details><summary class="xs mut">Voir ${W.length > 1 ? "les " + W.length : ""}</summary><ul class="xs">${W.slice(0, 30).map(x => `<li>${wtxt(x)}</li>`).join("")}</ul></details>` : ""}
-      <div class="segtabs impseg" role="radiogroup" aria-label="Valeurs bizarres"><button role="radio" aria-checked="${!I.weirdSkip}" class="${I.weirdSkip ? "" : "on"}" data-act="recupWeird" data-v="0">Les ajouter telles quelles</button><button role="radio" aria-checked="${!!I.weirdSkip}" class="${I.weirdSkip ? "on" : ""}" data-act="recupWeird" data-v="1">Les laisser de côté</button></div></div></div>` : "";
+  const exTxt = ss ? `${esc(top.name)}, ${recupNum(ss._raw)}${u === "lb" ? " lb" : ""} × ${ss.r || 0}${u === "lb" ? ` = ${recupNum(ss.w)} kg` : ""}` : "";
+  const unitCard = ss ? `<div class="card impline"><span class="impic2" aria-hidden="true">⚖️</span><p class="sm" style="margin:0">Poids lus en <b>${u === "lb" ? "lb" : "kg"}</b>${ui.said && !(I.fix && I.fix.unit) ? ", comme écrit dans le fichier" : ""}. Exemple : ${exTxt}. <button class="linkbtn" data-act="recupFlip" data-v="${u === "lb" ? "kg" : "lb"}">${u === "lb" ? "C'était en kg ?" : "C'était en lb ?"}</button></p></div>` : "";
+  const dupCard = P.dup.length ? `<div class="card impline"><span class="impic2" aria-hidden="true">↺</span><p class="sm" style="margin:0"><b>${recupPl(P.dup.length, "séance est", "séances sont")}</b> déjà dans ton historique : on ${P.dup.length > 1 ? "les" : "la"} laisse, pas de doublon.</p></div>` : "";
+  const W = P.weird, wtxt = x => x.why === "date" ? `séance « ${esc(x.w.name)} », datée du ${recupDate(x.w.start)}` : `${esc(x.e.name)}, ${x.why === "charge" ? recupKg(x.s.w) : x.why === "reps" ? `${x.s.r} reps` : x.why === "duree" ? `${Math.round(x.s.sec / 60)} min` : `${recupNum(x.s.km)} km`} le ${recupDate(x.w.start)}`;
+  const weirdCard = W.length ? `<div class="card impline impweird"><span class="impic2" aria-hidden="true">?</span><div class="grow"><p class="sm" style="margin:0"><b>${recupPl(W.length, "valeur bizarre", "valeurs bizarres")}</b> : ${wtxt(W[0])}${W.length > 1 ? "…" : "."} On ne corrige rien tout seul.</p>
+      ${W.length > 1 ? `<details><summary class="xs mut">Voir les ${W.length}</summary><ul class="xs">${W.slice(0, 30).map(x => `<li>${wtxt(x)}</li>`).join("")}</ul></details>` : ""}
+      <div class="segtabs impseg" role="radiogroup" aria-label="Valeurs bizarres"><button role="radio" aria-checked="${!I.weirdSkip}" class="${I.weirdSkip ? "" : "on"}" data-act="recupWeird" data-v="0">${W.length > 1 ? "Les ajouter telles quelles" : "L'ajouter telle quelle"}</button><button role="radio" aria-checked="${!!I.weirdSkip}" class="${I.weirdSkip ? "on" : ""}" data-act="recupWeird" data-v="1">${W.length > 1 ? "Les" : "La"} laisser de côté</button></div></div></div>` : "";
   const nSets = add.reduce((a, w) => a + w.ex.reduce((b, e) => b + e.sets.length, 0), 0), nWu = add.reduce((a, w) => a + w.ex.reduce((b, e) => b + e.sets.filter(s => s.wu).length, 0), 0);
   const skipped = I.R.sets.filter(s => !IMP.useful(s)).length;
   return `${recupHead(2, "recupHome")}${known ? `<p class="xs impok">✓ Fichier reconnu</p>` : ""}<h2 class="imph">Voici ce qu'on a trouvé</h2>
@@ -128,19 +162,19 @@ function recupStep2HTML() {
       <div class="imptiles"><div><b>${P.names.length}</b><span>exercice${P.names.length > 1 ? "s" : ""}</span></div><div><b>${sure}</b><span>reconnu${sure > 1 ? "s" : ""}</span></div><div><b>${todo}</b><span>à vérifier</span></div></div></div>
     ${unitCard}${dupCard}${weirdCard}
     ${skipped ? `<p class="xs mut" style="margin:6px 4px">${recupPl(skipped, "ligne sans date ou sans chiffre est laissée", "lignes sans date ou sans chiffre sont laissées")} de côté.</p>` : ""}
-    <p class="xs mut c" style="margin:12px 0 6px">Rien n'est encore ajouté.</p><button style="width:100%" data-act="recupNext">Continuer</button>`;
+    ${recupFixLink}<p class="xs mut c" style="margin:4px 0 6px">Rien n'est encore ajouté.</p><button style="width:100%" data-act="recupNext">Continuer</button>`;
 }
 function recupExRow(name, i) {
-  const m = S.imp.map[name], to = m.create ? `<span class="impnew">＋ Créer le mien</span>` : m.id ? `<b class="sm">${esc(recupExName(m.id))}</b>` : `<span class="impnew">＋ Créer le mien</span>`;
-  return `<button class="prow-in impex" data-act="recupEx" data-v="${i}"><span class="grow xs mut impfrom">${esc(name)}</span><span class="mut" aria-hidden="true">→</span><span class="grow impto">${to}</span></button>`;
+  const m = S.imp.map[name], g = m.create && EX_GROUPS.find(x => x.key === m.create.grp), to = m.create ? `<span class="impnew">✓ Créer le mien</span><span class="xs mut" style="display:block">${esc(g ? g.label : `comme ${recupExName(m.create.like)}`)}</span>` : m.id ? `<b class="sm">${esc(recupExName(m.id))}</b>` : `<span class="impnew">＋ Créer le mien</span>`;
+  return `<button class="prow-in improw impex" data-act="recupEx" data-v="${i}"><span class="grow xs mut impfrom">${esc(name)}</span><span class="mut" aria-hidden="true">→</span><span class="grow impto">${to}</span></button>`;
 }
 function recupStep3HTML() {
-  const I = S.imp, P = I.plan, names = P.names, todo = names.map((n, i) => [n, i]).filter(([n]) => !I.map[n].sure), ok = names.map((n, i) => [n, i]).filter(([n]) => I.map[n].sure);
+  const I = S.imp, P = I.plan, names = P.names, miss = names.filter(n => !I.map[n].id && !I.map[n].create).length, todo = names.map((n, i) => [n, i]).filter(([n]) => !I.map[n].sure), ok = names.map((n, i) => [n, i]).filter(([n]) => I.map[n].sure);
   return `${recupHead(3, "recupBack2")}<h2 class="imph">${todo.length ? recupPl(todo.length, "exercice à vérifier", "exercices à vérifier") : "Tous tes exercices sont reconnus"}</h2>
-    <p class="xs mut impsub">${todo.length ? "On a proposé les nôtres. Touche une ligne pour changer, ou garde tout." : "Tu peux quand même changer une ligne."}</p>
+    <p class="xs mut impsub">${miss === todo.length && miss ? `On ne ${miss > 1 ? "les" : "l'"}${miss > 1 ? " " : ""}a pas chez nous : touche ${miss > 1 ? "chaque" : "la"} ligne pour choisir un exercice ou créer le tien.` : miss ? "On a proposé les nôtres. Touche les lignes « ＋ Créer le mien » pour les régler ; garde ou change les autres." : todo.length ? "On a proposé les nôtres. Touche une ligne pour changer, ou garde tout." : "Tu peux quand même changer une ligne."}</p>
     ${todo.length ? `<div class="plist">${todo.map(([n, i]) => recupExRow(n, i)).join("")}</div>` : ""}
-    ${ok.length ? `<details class="impok2"${todo.length ? "" : " open"}><summary class="xs mut">Voir les ${recupPl(ok.length, "reconnu", "reconnus")}</summary><div class="plist">${ok.map(([n, i]) => recupExRow(n, i)).join("")}</div></details>` : ""}
-    <p class="xs mut c" style="margin:12px 0 6px">${recupPl(P.add.length, "séance sera ajoutée", "séances seront ajoutées")} à ton historique, avec l'étiquette « importée ».</p>
+    ${ok.length ? `<details class="impok2"${todo.length ? "" : " open"}><summary class="xs mut">${ok.length > 1 ? `Voir les ${ok.length} reconnus` : "Voir celui qu'on a reconnu"}</summary><div class="plist">${ok.map(([n, i]) => recupExRow(n, i)).join("")}</div></details>` : ""}
+    <p class="xs mut c" style="margin:12px 0 6px">${recupPl(P.add.length, "séance sera ajoutée", "séances seront ajoutées")} à ton historique, avec l'étiquette « importée ».</p>
     <button style="width:100%" data-act="recupAdd">Ajouter à mon historique</button>`;
 }
 // feuille « changer l'exercice » : recherche dans tout le catalogue, ou « Créer le mien »
@@ -153,7 +187,7 @@ function recupExSheet() {
       <div class="chips">${EX_GROUPS.map(g => `<button class="chip" data-act="recupCreate" data-v="${g.key}">${esc(g.label)}</button>`).join("")}</div>
       <button class="ghost" style="width:100%;margin-top:12px" data-act="recupExBack">Retour</button></div>`;
   }
-  return `<div><h2 style="margin:0 0 2px">${esc(name)}</h2><p class="xs mut" style="margin:0 0 10px">C'est lequel chez nous ?</p>
+  return `<div><h2 style="margin:0 0 2px">${esc(name)}</h2><p class="xs mut" style="margin:0 0 10px">C'est lequel chez nous ?</p>${I.need ? `<p class="sm impneed" role="alert">Il manque celui-là : choisis un exercice, ou crée le tien.</p>` : ""}
     <input id="impq" placeholder="Cherche un exercice" autocomplete="off" data-recup="q" value="${esc(I.q || "")}">
     <div class="wmenu impres" id="impres" style="margin-top:6px">${recupResHTML()}</div>
     <button class="sec" style="width:100%;margin-top:10px" data-act="recupExNew">＋ Créer « ${esc(name)} »</button>
@@ -170,10 +204,10 @@ function recupDoneHTML() {
   const L = S.imp.done || {};
   return `<div class="impdone"><h2 class="c" style="margin:6px 0 0">C'est fait</h2><div class="impcup" aria-hidden="true">🏆</div>
     <div class="imphn c" style="color:var(--txt)">${recupPl(L.n || 0, "séance ajoutée", "séances ajoutées")}</div>
-    <p class="xs mut c" style="margin:4px 12px 14px">Tes records et tes courbes sont recalculés. Chaque séance porte la petite étiquette « importée ».</p>
-    <div class="plist"><button class="prow-in" data-act="recupRecs"><span aria-hidden="true">🏆</span><span class="grow"><span class="sm b" style="display:block">${L.rec ? recupPl(L.rec, "record retrouvé", "records retrouvés") : "Tes records sont recalculés"}</span>${L.recEx ? `<span class="xs mut">dont ${esc(L.recEx)}</span>` : ""}</span><span class="mut">›</span></button>
-      <button class="prow-in" data-act="recupCurves"><span aria-hidden="true">📈</span><span class="grow sm b">Voir mes courbes</span><span class="mut">›</span></button></div></div>
-    <button class="linkbtn imperrtxt" style="display:block;margin:18px auto 8px" data-act="recupUndo" data-v="${esc(L.id || "")}">Annuler cet import (possible ${RECUP_JOURS} jours)</button>
+    <p class="xs mut c" style="margin:4px 12px 14px">Tes records et tes courbes sont recalculés. ${L.n > 1 ? "Chaque séance" : "Elle"} porte la petite étiquette « importée ».</p>
+    <div class="plist"><button class="prow-in improw" data-act="recupRecs"><span class="impic" aria-hidden="true">🏆</span><span class="grow"><span class="sm b" style="display:block">${L.rec ? recupPl(L.rec, "record retrouvé", "records retrouvés") : "Tes records sont recalculés"}</span>${L.recEx ? `<span class="xs mut">dont ${esc(L.recEx)}</span>` : ""}</span><span class="mut" aria-hidden="true">›</span></button>
+      <button class="prow-in improw" data-act="recupCurves"><span class="impic" aria-hidden="true">📈</span><span class="grow sm b">Voir mes courbes</span><span class="mut" aria-hidden="true">›</span></button></div></div>
+    <button class="linkbtn impundo" data-act="recupUndo" data-v="${esc(L.id || "")}">Annuler cet import (possible ${RECUP_JOURS} jours)</button>
     <button style="width:100%" data-act="recupSeeHist">Voir mon historique</button>`;
 }
 // porte d'entrée (option C) : carte sur l'historique vide (ui.js, sessionsListHTML)
@@ -189,14 +223,25 @@ function recupProfilHTML() {
 }
 
 // ---------- lire un fichier ----------
+// fichier non lisible : ce que c'est, et quoi faire (jamais « erreur » tout court)
+function recupErrTxt(t, name, lu) { // lu : la lecture a été essayée et n'a rien donné
+  const ext = (/\.([a-z0-9]+)$/i.exec(name || "") || [])[1]; const x = (ext || "").toLowerCase();
+  if (/^(xlsx?|numbers|ods)$/.test(x) || (/^PK\x03\x04/.test(t) && x !== "zip")) return ["Ce tableau n'est pas encore en CSV", "Ouvre-le dans Excel, Numbers ou Google Sheets, puis Fichier › Exporter (ou Télécharger) › CSV. Choisis ensuite le fichier CSV ici."];
+  if (x === "zip") return ["Ce fichier est compressé (zip)", "Touche-le dans Fichiers pour l'ouvrir, puis choisis ici le fichier CSV qui est dedans."];
+  if (x === "pdf" || /^%PDF/.test(t) || /^(png|jpe?g|heic|webp|gif)$/.test(x)) return ["On ne lit pas encore les PDF ni les images", "Choisis plutôt le fichier CSV sorti de ton appli. Tu ne l'as pas ? Touche « Je n'ai pas encore mon fichier »."];
+  if (!lu) return null;
+  if (!t.trim()) return ["Ce fichier est vide", "Refais l'export dans ton ancienne appli, puis choisis le nouveau fichier."];
+  return ["On n'a pas trouvé de séances dans ce fichier", "Il faut un fichier CSV avec une ligne par série : une date, un exercice et des chiffres. Tu ne l'as pas ? Touche « Je n'ai pas encore mon fichier »."];
+}
 function recupText(text, name) {
-  const I = S.imp || (S.imp = { step: 1 }); I.file = name || ""; I.err = I.errSub = null; I.map = null; I.plan = null; I.flip = false; I.weirdSkip = false; S.impItems = null;
+  const I = S.imp || (S.imp = { step: 1 }); I.file = name || ""; I.err = I.errSub = null; I.map = null; I.plan = null; I.fix = null; I.dr = null; I.more = false; I.weirdSkip = false; S.impItems = null;
   const t = String(text || "");
   if (/^\s*[{[]/.test(t) && typeof DON !== "undefined" && DON.unpack(t)) { I.err = "C'est une sauvegarde de l'app"; I.errSub = "Pour la remettre : Profil › Mes données › « Restaurer »."; I.step = 1; S.tab = "recup"; render(); return false; }
-  const R = IMP.read(t); R._text = t; I.R = R; // le texte reste en mémoire le temps de l'assistant (relire le tableau avec d'autres colonnes)
-  if (R.ok && R.reader !== "tableau") { I.step = 2; recupPlan(); } // fichier reconnu tout seul : l'étape 1 est sautée (même si une autre appli était choisie)
-  else if ((R.hdr || []).length >= 2 && R.rows.length) { I.cols = R.reader === "tableau" ? Object.assign({}, R.cols) : IMP.guessCols(R.hdr); I.step = "cols"; }
-  else { I.step = 1; I.err = "On n'a pas pu lire ce fichier"; I.errSub = "Choisis le fichier CSV (tableur) sorti de ton appli. Un PDF ou une capture : bientôt."; }
+  const bad = recupErrTxt(t, I.file); if (bad) { [I.err, I.errSub] = bad; I.step = 1; S.tab = "recup"; S.sheet = null; window.scrollTo(0, 0); render(); return false; } // PDF, image, Excel, zip : jamais lus comme un tableau
+  const R = IMP.read(t); I.R = I.R0 = R; // la lecture devinée reste en mémoire le temps de l'assistant (« Corriger », « Remettre comme deviné »)
+  if (R.ok) { I.step = 2; recupPlan(); } // deviné : droit à l'aperçu, appli connue ou tableau
+  else if (R.hdr.length >= 2 && R.rows.length && (R.cols.date != null || R.cols.exercice != null || R.cols.charge != null || R.cols.reps != null)) I.step = "cols"; // il manque une colonne indispensable
+  else { I.step = 1; [I.err, I.errSub] = recupErrTxt(t, I.file, true); }
   S.tab = "recup"; S.sheet = null; window.scrollTo(0, 0); render(); return true;
 }
 function recupReadFile(f) {
@@ -247,7 +292,9 @@ function recupUndoGo(id) {
   // exercices créés par cet import : retirés s'ils ne servent plus nulle part (leurs séances viennent de partir)
   const used = new Set(); Object.keys(Store.docs).forEach(k => { const w = Store.docs[k]; if (k.startsWith("w-") && w && !(k in out)) (w.ex || []).forEach(e => used.add(e.id)); });
   const prog = clone(Store.get("program", {})); let pc = false;
-  (L.cx || []).forEach(c => { if (!used.has(c) && prog.customEx && prog.customEx[c]) { prog.customEx[c] = Object.assign({}, prog.customEx[c], { deleted: true }); pc = true; } });
+  // … ni ajoutés depuis à une séance du programme, à un autre programme ou à des réglages
+  const ailleurs = JSON.stringify(Object.keys(Store.docs).filter(k => !k.startsWith("w-") && k !== "imports").map(k => k === "program" ? Object.assign({}, prog, { customEx: null }) : Store.docs[k]));
+  (L.cx || []).forEach(c => { if (!used.has(c) && !ailleurs.includes(`"${c}"`) && prog.customEx && prog.customEx[c]) { prog.customEx[c] = Object.assign({}, prog.customEx[c], { deleted: true }); pc = true; } });
   if (pc) out.program = prog;
   Object.keys(doc.map || {}).forEach(k => { if ((L.cx || []).includes(doc.map[k])) delete doc.map[k]; });
   L.undone = now; out.imports = doc; recupPut(out);
@@ -256,17 +303,25 @@ function recupUndoGo(id) {
 
 Object.assign(ACT, {
   recupGo: el => { S.imp = { step: 1, from: (el && el.dataset && el.dataset.v) || "profile" }; S.impItems = null; S.sheet = null; S.tab = "recup"; window.scrollTo(0, 0); render(); },
-  recupEtape: el => { const k = el.dataset.v; if (!k) { toast("D'accord : tu commences ici"); return; } S.imp = { step: 1, open: k, from: "profile" }; S.tab = "recup"; render(); },
+  recupEtape: el => { const k = el.dataset.v; if (!k) { toast("D'accord : tu commences ici"); return; } S.imp = { step: 1, open: k, from: "profile" }; S.tab = "recup"; S.sheet = recupAppsSheet; render(); },
   recupBack: () => { const f = S.imp && S.imp.from; S.imp = null; if (f === "hist") ACT.tab({ dataset: { v: "progress", sub: "seances" } }); else ACT.tab({ dataset: { v: "profile" } }); },
-  recupHome: () => { const I = S.imp || {}; S.imp = { step: 1, from: I.from, open: I.open }; window.scrollTo(0, 0); render(); },
+  recupHome: () => { const I = S.imp || {}; S.imp = { step: 1, from: I.from }; window.scrollTo(0, 0); render(); },
   recupBack2: () => { S.imp.step = 2; window.scrollTo(0, 0); render(); },
-  recupSrc: el => { const I = S.imp, k = el.dataset.v; I.err = null; if (k === "p") { I.step = "bientot"; render(); return; } I.open = I.open === k ? null : k; I.src = k; render(); },
-  recupPick: () => { if (recupInApp()) window.ReactNativeWebView.postMessage(JSON.stringify({ type: "pickImport" })); },
-  recupFlip: () => { const I = S.imp; I.flip = !I.flip; recupPlan(); render(); },
+  recupApps: () => { S.imp.open = null; openSheet(recupAppsSheet); },
+  recupSrc: el => { const I = S.imp, k = el.dataset.v; I.open = I.open === k ? null : k; renderSheet(); },
+  recupPro: () => { S.imp.err = null; S.imp.step = "bientot"; window.scrollTo(0, 0); render(); },
+  recupPick: el => { if (recupInApp()) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: "pickImport" })); return; }
+    const f = el && el.nextElementSibling && el.nextElementSibling.matches("input[type=file]") ? el.nextElementSibling : document.querySelector("input[data-recup=file]"); if (f) f.click(); },
+  // « C'était en lb ? » : tout le fichier dans l'autre unité ; un 2e toucher revient à ce qui était lu
+  recupFlip: el => { const I = S.imp, f = Object.assign({ cols: null, df: null }, I.fix); f.unit = f.unit ? null : el.dataset.v; I.fix = f; recupPlan(); render(); },
   recupWeird: el => { S.imp.weirdSkip = el.dataset.v === "1"; render(); },
-  recupColsOk: () => { const I = S.imp; if (!IMP.colsOk(I.cols)) return; const R = IMP.read(I.R._text, I.cols); R._text = I.R._text; I.R = R; I.map = null; I.step = 2; recupPlan(); window.scrollTo(0, 0); render(); },
+  recupFix: () => { const I = S.imp; I.dr = null; I.more = false; I.step = "cols"; window.scrollTo(0, 0); render(); },
+  recupFixSet: el => { const d = S.imp.dr, k = el.dataset.k, v = el.dataset.v; recupMoreSave(); if (k === "df") d.df = (v === "1") === S.imp.g.df ? null : v === "1"; else d.unit = v === S.imp.g.unit || !v ? null : v; render(); },
+  recupFixReset: () => { const I = S.imp; recupMoreSave(); I.dr = { cols: Object.assign({}, I.R0.cols), df: null, unit: null }; render(); },
+  recupColsBack: () => { const I = S.imp; I.dr = null; if (!I.plan) { ACT.recupHome(); return; } I.step = 2; window.scrollTo(0, 0); render(); }, // ‹ : rien n'est changé
+  recupColsOk: () => { const I = S.imp, d = I.dr; if (!d || !IMP.colsOk(d.cols)) return; I.fix = recupChanged(d) ? d : null; I.dr = null; I.R = I.fix ? IMP.reread(I.R0, I.fix) : I.R0; I.step = 2; recupPlan(); window.scrollTo(0, 0); render(); },
   recupNext: () => { S.imp.step = 3; window.scrollTo(0, 0); render(); },
-  recupEx: el => { const I = S.imp; I.exAt = +el.dataset.v; I.q = ""; I.exCreate = false; openSheet(recupExSheet); setTimeout(() => { const q = document.getElementById("impq"); if (q && !("ontouchstart" in window)) q.focus(); }, 50); },
+  recupEx: el => { const I = S.imp; I.exAt = +el.dataset.v; I.need = !!el.dataset.need; I.q = ""; I.exCreate = false; openSheet(recupExSheet); setTimeout(() => { const q = document.getElementById("impq"); if (q && !("ontouchstart" in window)) q.focus(); }, 50); },
   recupExPick: el => { const I = S.imp, n = I.plan.names[I.exAt]; I.map[n] = { id: el.dataset.v, sure: true }; closeSheet(); render(); },
   recupExNew: () => { S.imp.exCreate = true; openSheet(recupExSheet); },
   recupExBack: () => { S.imp.exCreate = false; openSheet(recupExSheet); },
@@ -274,20 +329,25 @@ Object.assign(ACT, {
     const like = v === "like" ? (m.id && !m.create ? m.id : recupMatch(n).id) : null;
     I.map[n] = { id: null, sure: true, create: like ? { like } : { grp: v } }; I.exCreate = false; closeSheet(); render(); },
   recupAdd: () => { const I = S.imp, at = I.plan.names.findIndex(n => !I.map[n].id && !I.map[n].create); // pas de proposition : la personne choisit (rien d'inventé)
-    if (at >= 0) { toast(`Choisis d'abord pour « ${I.plan.names[at]} »`); ACT.recupEx({ dataset: { v: String(at) } }); return; }
+    if (at >= 0) { ACT.recupEx({ dataset: { v: String(at), need: "1" } }); return; } // la feuille dit ce qui manque (avant : un message passager qui cachait ses boutons)
     recupCommit(); window.scrollTo(0, 0); render(); },
   recupRecs: () => { S.imp = null; S.progSub = "records"; S.recTab = "moi"; ACT.tab({ dataset: { v: "progress", sub: "exos" } }); S.progSub = "records"; render(); },
   recupCurves: () => { S.imp = null; S.progSub = null; ACT.tab({ dataset: { v: "progress", sub: "exos" } }); },
   recupSeeHist: () => { S.imp = null; S.progSub = null; S.progCal = false; ACT.tab({ dataset: { v: "progress", sub: "seances" } }); },
   recupUndo: el => { const id = el.dataset.v, L = (recupDoc().lots || []).find(l => l.id === id); if (!L || L.undone) return;
-    openSheet(() => `<div><h2 style="margin:0 0 4px">Annuler cet import ?</h2><p class="sm" style="margin:0 0 6px">Les ${recupPl(L.n, "séance importée", "séances importées")} le ${recupDate(L.at)} seront retirées de ton historique, avec leurs records.</p>
+    openSheet(() => `<div><h2 style="margin:0 0 4px">Annuler cet import ?</h2><p class="sm" style="margin:0 0 6px">${L.n > 1 ? `Les ${L.n} séances importées le ${recupDate(L.at)} seront retirées de ton historique, avec leurs records.` : `La séance importée le ${recupDate(L.at)} sera retirée de ton historique, avec ses records.`}</p>
       <p class="xs mut" style="margin:0 0 12px">Tes autres séances ne bougent pas. Tu pourras refaire l'import avec le même fichier.</p>
-      <div class="row" style="gap:8px"><button class="sec grow" data-act="closeSheet">Garder</button><button class="grow" style="background:var(--red);color:#fff" data-act="recupUndoOk" data-v="${esc(id)}">Retirer</button></div></div>`); },
+      <div class="row" style="gap:8px"><button class="sec grow" data-act="closeSheet">Garder</button><button class="grow impred" data-act="recupUndoOk" data-v="${esc(id)}">Retirer</button></div></div>`); },
   recupUndoOk: el => { const n = recupUndoGo(el.dataset.v); closeSheet(); S.imp = null; toast(`Import annulé : ${recupPl(n, "séance retirée", "séances retirées")}`); if (S.tab === "recup") ACT.tab({ dataset: { v: "profile" } }); else render(); },
 });
-if (typeof NAV_OF !== "undefined") NAV_OF.recup = "home";
+if (typeof NAV_OF !== "undefined") NAV_OF.recup = "progress"; // onglet allumé : Progrès, là où vit l'historique (et où l'on arrive à la fin)
+// « Autres colonnes » reste ouvert si la personne l'a ouvert
+function recupMoreSave() { const d = document.querySelector(".impmore"); if (S.imp) S.imp.more = !!(d && d.open); }
 // fichier choisi (web), colonnes du tableau, recherche d'un exercice
 document.addEventListener("change", ev => { const el = ev.target; if (!el || !el.dataset) return;
   if (el.dataset.recup === "file") { const f = el.files && el.files[0]; el.value = ""; recupReadFile(f); }
-  else if (el.dataset.recup === "col" && S.imp) { const k = el.dataset.k, I = S.imp; I.cols = Object.assign({}, I.cols); if (el.value === "") delete I.cols[k]; else I.cols[k] = +el.value; render(); } });
+  else if (el.dataset.recup === "col" && S.imp && S.imp.dr) { const k = el.dataset.k, c = S.imp.dr.cols; if (el.value === "") delete c[k]; else c[k] = +el.value;
+    recupMoreSave();
+    // blur : render() attend tant qu'une liste a le focus (sans lui, « Voir le résultat » ne se mettait à jour qu'après un toucher ailleurs)
+    el.blur(); render(); if (!("ontouchstart" in window)) { const s = document.querySelector(`select[data-recup=col][data-k="${k}"]`); if (s) s.focus(); } } });
 document.addEventListener("input", ev => { const el = ev.target; if (!el || !el.dataset || el.dataset.recup !== "q" || !S.imp) return; S.imp.q = el.value; const r = document.getElementById("impres"); if (r) r.innerHTML = recupResHTML(); });

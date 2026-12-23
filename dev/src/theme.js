@@ -19,7 +19,7 @@ function dsHex(name, fallback) {
   const m = (dsColor(name, "") || "").match(/(\d+),\s*(\d+),\s*(\d+)/);
   return m ? (+m[1] << 16) | (+m[2] << 8) | +m[3] : fallback;
 }
-const DS_UNIV = { today: "nutrition", fridge: "cuisine", workout: "muscu", progress: "progression", coach: "commun", profile: "commun", home: "commun", explore: "commun", amis: "commun", progs: "muscu", masalle: "muscu" };
+const DS_UNIV = { today: "nutrition", fridge: "cuisine", workout: "muscu", progress: "progression", coach: "commun", profile: "commun", home: "commun", explore: "commun", amis: "commun", progs: "muscu", masalle: "muscu", recup: "muscu" };
 
 function dsSet(o) {
   Object.assign(DS.o, o || {});
@@ -39,6 +39,7 @@ function dsAfter() {
   document.querySelectorAll(".ds-hero").forEach(e => e.classList.remove("ds-hero"));
   const app = document.getElementById("app"); let hero = null;
   if (S.tab === "home" || S.tab === "explore" || S.tab === "amis" || S.tab === "progs") hero = null; // ces écrans ont leurs propres cartes profondes
+  else if (S.tab === "recup") hero = null; // sa carte foncée est .imphero (le nombre de séances) ; les autres cartes sont des notes claires (recupvue.js)
   else if (S.tab === "today") hero = app.querySelector(".ring")?.closest(".card");
   // Progrès (choix de Vuthy du 04/12, après la publication du bloc 3 où la carte foncée avait disparu) : « Records récents » sur
   // Exercices ; la carte du graphique sur Corps et Mes exercices (comme avant) ; la 1re carte sur les autres sous-écrans
