@@ -18,7 +18,8 @@ const HOST = new URL(WEB_APP_URL).host;
 const Web = WebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebView> }>;
 // Signale à l'app web qu'elle tourne dans l'app iPhone (pour de futurs ponts : vibrations, notifications…)
 // MUSCU_FILES : l'app sait recevoir un fichier à partager et ouvrir le sélecteur de fichiers (Profil › Mes données, data/files.ts)
-const BEFORE = `window.MUSCU_EXPO = true; window.MUSCU_FILES = true; true;`;
+// MUSCU_IMPORT : l'app sait ouvrir le sélecteur pour « Récupérer mon historique » (message pickImport, 23/12)
+const BEFORE = `window.MUSCU_EXPO = true; window.MUSCU_FILES = true; window.MUSCU_IMPORT = true; true;`;
 
 export function WebApp() {
   const t = useTokens('commun');
