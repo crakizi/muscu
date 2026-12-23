@@ -47,14 +47,15 @@ const DON = (() => {
   const csv = rows => "\uFEFF" + rows.map(r => r.map(cell).join(";")).join("\r\n") + "\r\n";
   const KIND = s => (s.wu ? "Échauffement" : s.k === "d" ? "Dégressive" : s.k === "f" ? "Échec" : typeof SVR !== "undefined" && SVR.kindOf(s) !== "n" ? `${SVR.typeOf(s.k)[2]}${Array.isArray(s.rp) && s.rp.length > 1 ? ` (${s.rp.join("+")})` : ""}` : "Normale"); // techniques avancées (18/12) : nom en entier, mini-séries entre parenthèses
   function csvSeances(docs, nameOf, mtOf) {
-    const rows = [["Date", "Heure", "Séance", "Exercice", "N°", "Type", "Charge", "Unité", "Reps", "Durée (s)", "Distance (km)", "RIR", "Note de séance"]];
+    // « Début de la séance » et « Fin de la séance » (23/12) : pour que notre import (recuperer.js) relise le tableau à l'identique
+    const rows = [["Date", "Heure", "Séance", "Exercice", "N°", "Type", "Charge", "Unité", "Reps", "Durée (s)", "Distance (km)", "RIR", "Note de séance", "Début de la séance", "Fin de la séance"]];
     Object.keys(docs).filter(k => k.startsWith("w-") && isObj(docs[k]) && !docs[k].live).map(k => docs[k]).sort((a, b) => (a.start || 0) - (b.start || 0)).forEach(w => {
-      const d0 = new Date(w.start || 0); let first = true;
+      const d0 = new Date(w.start || 0), d1 = new Date(w.end || w.start || 0), deb = `${hFr(d0)}:${two(d0.getSeconds())}`, fin = `${dFr(d1)} ${hFr(d1)}:${two(d1.getSeconds())}`; let first = true;
       (w.ex || []).forEach(e => (e.sets || []).forEach((s, j) => {
         const mt = mtOf(e.id) || "wr", hasW = mt === "wr" || mt === "lest" || mt === "assist" || +s.w > 0, ch = hasW ? num(s.w || 0, 2) : "";
         rows.push([dFr(d0), hFr(new Date(s.t || w.start || 0)), txt(w.name || "Séance"), txt(nameOf(e.id)), j + 1, KIND(s), ch,
           ch === "" ? "" : mt === "lest" ? "kg (lest)" : mt === "assist" ? "kg (aide)" : "kg", +s.r > 0 ? String(s.r) : "", +s.sec > 0 ? String(Math.round(s.sec)) : "",
-          +s.km > 0 ? num(s.km, 2) : "", s.rir != null && !s.wu ? String(s.rir) : "", first ? txt(w.notes || "") : ""]);
+          +s.km > 0 ? num(s.km, 2) : "", s.rir != null && !s.wu ? String(s.rir) : "", first ? txt(w.notes || "") : "", deb, fin]);
         first = false;
       }));
     });
@@ -82,7 +83,7 @@ function donFile(name, mime, text) {
 }
 // boutons de la carte « Mes données » (ui.js, profileView)
 const donButtonsHTML = () => `<div class="row" style="gap:8px"><button class="sec grow" data-act="donSave">Sauvegarder</button><button class="sec grow" data-act="donRestore">Restaurer</button></div>
-  <button class="sec" style="width:100%;margin-top:8px" data-act="donCsv">Tableau pour Excel</button>
+  <button class="sec" style="width:100%;margin-top:8px" data-act="donCsv">Tableau pour Excel</button>${typeof recupProfilHTML === "function" ? recupProfilHTML() : ""}
   <p class="xs mut" style="margin:8px 0 0">« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi. <button class="linkbtn" data-act="exportData">Copier en texte</button></p>`;
 const DON_LAB = { profile: "ton profil", program: "ton programme", settings: "tes réglages" };
 function donLabel(k, v) {
