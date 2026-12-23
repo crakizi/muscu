@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 23/12/2026 — Récupérer mon historique, prêt, pas publié (branche `claude/import-historique`)
+- **Fait** (web et iPhone) : importer ses séances depuis le fichier d'une autre appli ou un tableau. L'app devine le format, les colonnes, l'unité et la date, montre un aperçu, puis ajoute ; « Corriger » change une colonne, kg / lb ou jour / mois. Doublons laissés de côté, annulation pendant 30 jours. Tableau pour Excel : deux colonnes de plus à la fin (début et fin de la séance).
+- **Décisions de Vuthy** : écran 1 à un seul gros bouton, valeurs bizarres ajoutées telles quelles, deviner puis corriger ; et, à part, pouvoir modifier n'importe quelle séance passée (pas commencé).
+- **Tests** : import 131/131 en local, 134/134 avec la synchro ; 8 autres suites web et 492 tests iPhone verts.
+- **Pas vérifié** : rien vu sur iPhone (pas de simulateur sur le Mac) ; pas de vrai fichier d'export essayé. Détail : `domaines/muscu.md` § 41.
+
 ## 20/12/2026 — Publication : sons, notifications et voix ; Sortir ses données et « C'est bon ? » ; types de série ; livres (lb) ; bande des jours sur l'iPhone (« publie sans que je te dise » de Vuthy, si tous les tests sont verts)
 - **Accord** : le 20/12, Vuthy a écrit « publie sans que je te dise » pendant le dernier tour de tests. Le verrou de `main` demande quand même son clic.
 - **Publié** (`integ-2026-12-20`, version `1797728865`, `main` d'avant `15fb063`) :

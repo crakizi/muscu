@@ -725,3 +725,33 @@ _Relecture indépendante des 5 chantiers pas publiés (§ 36 à 39 et bande des 
   - V334 : la carte de la Salle 3D passe en lb (remplace V329 pour cette carte ; le champ « Cran de charge (kg) » reste en kg) ; sur cette carte, les disques dessinés restent en kg (l'onglet Séance montre les disques en livres).
   - V335 : poids du corps en kg arrondi au dixième à l'affichage seulement ; sur iPhone, enregistrer sans retoucher garde maintenant la valeur exacte (avant : arrondie au dixième).
 - **Remarque, pas changé** : en lb, la colonne « Précédent » montre la valeur exacte (105 kg → 231,5 lb) alors que la charge proposée est arrondie aux vrais disques (230 lb).
+
+## 41. Récupérer mon historique (23/12/2026, branche `claude/import-historique`, prêt, pas publié)
+_Décision 2 de la Séance (18/12), précisée par Vuthy le 23/12 (`questions-tranchees.md`)._
+- **Fait** (web, et iPhone par la même page web avec le sélecteur de fichiers du téléphone) :
+  - **Entrées** : Profil › Mes données › « Récupérer mon historique » ; carte dans Progrès › Séances quand l'historique est vide.
+  - **Écran 1** : un gros bouton « Choisir mon fichier » pour tous les fichiers. « Je n'ai pas encore mon fichier » ouvre la liste des applis, chacune avec ses 3 étapes. « Captures, PDF, notes, carnet » (PRO) mène à un écran « Bientôt ». Fichier non accepté (Excel non converti, zip, PDF, image, vide, sans séances) : un message dit ce que c'est et quoi faire.
+  - **L'app devine d'abord** : 3 formes d'export connues, notre propre tableau pour Excel, ou n'importe quel tableau (colonnes trouvées par leur nom, puis date et exercice par leur contenu). Elle va droit à l'aperçu ; « Quelle colonne contient quoi ? » ne s'ouvre seul que s'il manque la date, l'exercice, ou à la fois la charge et les reps.
+  - **Aperçu** : séances, séries, exercices, unité avec un exemple, valeurs bizarres (ajoutées telles quelles par défaut), doublons laissés. « Quelque chose ne va pas ? Corriger » : colonnes déjà remplies avec un exemple du fichier, ordre de la date, kg ou lb ; « Voir le résultat » relit, « Remettre comme deviné » annule. Rien n'est écrit avant « Ajouter à mon historique ».
+  - **Exercices** : noms courants reliés aux nôtres (français, anglais, espagnol) ; les autres se choisissent ou se créent. Les choix sont gardés pour le prochain import.
+  - **Résultat** : records et courbes recalculés, étiquette « importée », « Annuler cet import » pendant 30 jours (résultat et Profil).
+- **Défauts corrigés avant livraison** : résultat illisible, 2e carte foncée, écran des colonnes trop chargé, onglet Accueil allumé, « Les 1 séance… », parenthèses en trop, ligne blanche sous la souris, contrastes trop faibles (clair et sombre), « Choisir mon fichier » inaccessible au clavier.
+- **Fichiers** : `dev/src/recuperer.js` (règles, `IMP`), `dev/src/recupvue.js` (écrans), accroches dans `ui.js`, `donnees.js`, `theme.js`, `style.css`, `build.py` ; iPhone : `import-file.ts`, `files.ts`, `bridge.ts`, `history.ts`, `web-app.tsx`, `historique.tsx`. Fichiers d'essai inventés : `dev/exemples-import/`.
+- **Données** : chaque séance importée porte le numéro de son lot ; document `imports` (lots et choix d'exercices). Tout en kg pleine précision.
+- **Tests** : `dev/testimport.py` 131/131 (aperçu local) et 134/134 (`PWA=1`, stockage avec synchro) : une vérification par défaut corrigé, contraste, largeur et une seule carte foncée sur 38 écrans, corrections (colonnes échangées, 03/04, lb, « Remettre comme deviné », colonne absente), fichiers non acceptés, gros fichier inventé de 299 séances et 7 176 séries sur 6 ans (lu en 0,11 s, ajouté en 0,9 s, écrans sous 30 ms, annulation complète en 0,7 s). Non-régression : testscenarios 82/82, testdonnees 45/45, testlivres 107/107, testtypesserie 84/84, testseance2 61/61, teststats 101/101, testaccueil 86/86, testpasser 74/74. iPhone : 492 tests node, tsc, eslint.
+- **Captures** (privées) : `.private/propositions/2026-12-23-import-historique/captures/` (19 écrans, clair et sombre).
+- **Choix à valider** :
+  - V336 : fichier sans unité écrite = kg ; la question « C'était en lb ? » reste toujours visible dans l'aperçu (un toucher), le réglage kg / lb de « Corriger » pilote la même chose.
+  - V337 : date en chiffres (03/04/2024) : l'ordre se décide sur tout le fichier ; si rien ne tranche, jour d'abord ; « Corriger » montre ce que ça donne (« = 3 avril 2024 »).
+  - V338 : doublon = une séance déjà là qui commence à moins d'une minute : laissée de côté, jamais remplacée ; une séance de tableau sans heure commence à minuit.
+  - V339 : durée absente du fichier : aucune durée affichée (rien d'inventé).
+  - V340 : effort noté en RPE dans le fichier : reps en réserve = 10 − RPE, entre 0 et 5 ; rien pour un échauffement.
+  - V341 : valeur « bizarre » : plus de 500 kg, 100 reps, 3 h ou 100 km, date future ou avant 1990.
+  - V342 : exercice inconnu sans proposition : il faut en choisir un ou créer le sien avant « Ajouter ».
+  - V343 : annuler (30 jours) retire les séances et les exercices créés par l'import, sauf ceux utilisés ailleurs depuis ; les variantes créées restent dans la liste.
+  - V344 : chiffres sans nom de colonne clair : l'app ne devine pas charge ou reps, elle demande ; date et exercice sont devinés aussi par le contenu.
+  - V345 : l'assistant a le fond rose de la Séance, et la barre du bas allume Progrès (là où vit l'historique).
+  - V346 : tableau pour Excel : deux colonnes ajoutées à la fin (début et fin de la séance) pour pouvoir le relire sans perte.
+- **Pas vérifié** : rien n'a été vu sur iPhone (pas de Xcode trouvé sur le Mac, donc pas de simulateur) : sélecteur de fichiers et étiquette « importée » contrôlés seulement par les types et les tests. Aucun vrai fichier d'export d'une personne essayé, seulement des fichiers inventés sur le modèle des vrais.
+- **Prochaines étapes** : essai avec un vrai export et sur un vrai iPhone ; lecture des captures, PDF et notes (Pro) ; montres plus tard ; l'étape pour le questionnaire du début est écrite et testée, mais affichée nulle part (le questionnaire n'existe pas encore).
+- **À part, demandé par Vuthy le 23/12** : modifier n'importe quelle séance passée. Aujourd'hui l'historique (web et iPhone, même page) montre la séance et permet seulement de la supprimer.

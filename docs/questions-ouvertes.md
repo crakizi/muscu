@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 20/12/2026 : **39 questions**, **12 choses à faire par Vuthy**, **282 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 23/12/2026 : **39 questions**, **12 choses à faire par Vuthy**, **293 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -160,7 +160,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V279 | 19/12 | Journal iPhone : la bande des jours remplace les flèches ‹ › « jour d'avant / jour d'après » de la pastille du type de jour (comme le web, où la pastille n'a pas de flèches) ; le bouton « Aujourd'hui » reste à côté de la pastille | `domaines/nutrition.md` § 17 |
 | V280 | 19/12 | Journal iPhone : seulement la bande ; la ligne au-dessus de la bande du web (🔥 jours notés d'affilée, 📊 « Ma semaine », calendrier en touchant le titre) n'est pas reprise sur l'iPhone, pour rester simple | `domaines/nutrition.md` § 17 |
 
-### Muscu (202)
+### Muscu (213)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -366,6 +366,17 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V333 | 20/12 | rest-pause / myo-reps comparés à « d'habitude » par la plus longue mini-série (même règle que les records). | `domaines/muscu.md` § 40 |
 | V334 | 20/12 | la carte de la Salle 3D passe en lb (remplace V329 pour cette carte ; le champ « Cran de charge (kg) » reste en kg) ; sur cette carte, les disques dessinés restent en kg (l'onglet Séance montre les disques en livres). | `domaines/muscu.md` § 40 |
 | V335 | 20/12 | poids du corps en kg arrondi au dixième à l'affichage seulement ; sur iPhone, enregistrer sans retoucher garde maintenant la valeur exacte (avant : arrondie au dixième). | `domaines/muscu.md` § 40 |
+| V336 | 23/12 | fichier sans unité écrite = kg ; la question « C'était en lb ? » reste toujours visible dans l'aperçu (un toucher), le réglage kg / lb de « Corriger » pilote la même chose. | `domaines/muscu.md` § 41 |
+| V337 | 23/12 | date en chiffres (03/04/2024) : l'ordre se décide sur tout le fichier ; si rien ne tranche, jour d'abord ; « Corriger » montre ce que ça donne (« = 3 avril 2024 »). | `domaines/muscu.md` § 41 |
+| V338 | 23/12 | doublon = une séance déjà là qui commence à moins d'une minute : laissée de côté, jamais remplacée ; une séance de tableau sans heure commence à minuit. | `domaines/muscu.md` § 41 |
+| V339 | 23/12 | durée absente du fichier : aucune durée affichée (rien d'inventé). | `domaines/muscu.md` § 41 |
+| V340 | 23/12 | effort noté en RPE dans le fichier : reps en réserve = 10 − RPE, entre 0 et 5 ; rien pour un échauffement. | `domaines/muscu.md` § 41 |
+| V341 | 23/12 | valeur « bizarre » : plus de 500 kg, 100 reps, 3 h ou 100 km, date future ou avant 1990. | `domaines/muscu.md` § 41 |
+| V342 | 23/12 | exercice inconnu sans proposition : il faut en choisir un ou créer le sien avant « Ajouter ». | `domaines/muscu.md` § 41 |
+| V343 | 23/12 | annuler (30 jours) retire les séances et les exercices créés par l'import, sauf ceux utilisés ailleurs depuis ; les variantes créées restent dans la liste. | `domaines/muscu.md` § 41 |
+| V344 | 23/12 | chiffres sans nom de colonne clair : l'app ne devine pas charge ou reps, elle demande ; date et exercice sont devinés aussi par le contenu. | `domaines/muscu.md` § 41 |
+| V345 | 23/12 | l'assistant a le fond rose de la Séance, et la barre du bas allume Progrès (là où vit l'historique). | `domaines/muscu.md` § 41 |
+| V346 | 23/12 | tableau pour Excel : deux colonnes ajoutées à la fin (début et fin de la séance) pour pouvoir le relire sans perte. | `domaines/muscu.md` § 41 |
 
 ### Programmes (5)
 

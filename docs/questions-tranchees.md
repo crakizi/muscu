@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 19/12/2026 : **259 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 19/12/2026 : **264 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -129,7 +129,7 @@ _Relevé du 19/12/2026 : **259 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Diètes et recettes : récupérées partout sur Internet (sites, blogs, réseaux sociaux, vidéos, applis) en gardant plats, ingrédients et quantités, textes réécrits, jamais de photos ni de données d'utilisateurs copiées ; **chacun voit d'abord celles de son pays** (deviné comme « Pays des aliments », modifiable), avec des ingrédients trouvables dans ses magasins ; les cuisines des autres pays restent accessibles
 - 18/12 — Images des diètes et recettes (ferme Q47) : **vraies photos réalistes** faites par IA, jamais de dessins ; on **alterne au hasard** les vues (de dessus, de 3/4, de côté) et on **change le décor** (tables, nappes, planches, couverts, assiettes, petits objets ou ingrédients derrière), parfois très épuré ; jamais de personnes, de mains, de texte ni de logo ; aucune image n'entre dans l'app sans le choix de Vuthy, poids annoncé (≈ 45 à 65 Ko par photo sur iPhone)
 
-## Muscu (141)
+## Muscu (146)
 
 - 19/12 — Salles connues dans Ma salle : choix de l'enseigne en haut de Profil › Ma salle (Q59 A), matériel annoncé par le site coché avec « Vérifie dans ta salle » (Q60 A), pour tous les pays grâce au type de salle (remplace Q61)
 - 19/12 — Voix du coach : éteinte au départ, proposée une fois à la fin de la 1re séance ; musique jamais en pause, baissée 2 s ; jamais plus forte que la musique
@@ -262,7 +262,7 @@ _Relevé du 19/12/2026 : **259 décisions** de Vuthy. Fichier public : aucune do
 - 17/12 — Onglet Séance de l'iPhone, avant de commencer : « Changer de séance » en vraie ligne bien visible (« 3 autres », la liste n'affiche que les autres) ; un bouton calendrier à côté de « Commencer » pour noter une séance passée ; « Programme fait pour moi » en ligne rose avec badge PLUS et la phrase « Ton matériel, tes jours, ton niveau ». Les deux petits liens gris sont retirés (règle Q41, V155 et V159). Refusé : une grosse carte pour le programme sur mesure (« beaucoup trop gros »)
 - 17/12 — Le questionnaire du début se fait à la fin : il dépend de la séance, des programmes et de la nutrition
 - 18/12 — Montre : d'abord la carte de l'écran verrouillé, qui s'affiche aussi sur la montre (« −1 rep · ✓ Série faite · +1 rep », charge exacte) ; la vraie appli montre après la sortie sur l'App Store (choisir la séance, noter avec la couronne, repos et cœur)
-- 18/12 — Récupérer son historique : import depuis les deux grandes applis de musculation (leurs fichiers d'export) en premier, avant l'App Store ; ensuite n'importe quel tableau, la personne choisit les colonnes
+- 18/12 — Récupérer son historique : import depuis les deux grandes applis de musculation (leurs fichiers d'export) en premier, avant l'App Store ; ensuite n'importe quel tableau, ~~la personne choisit les colonnes~~ (remplacé le 23/12 : l'app devine, la personne corrige)
 - 18/12 — Sortir ses données : dans le Profil, « Sauvegarder » (un fichier à remettre plus tard) et « Tableau pour Excel »
 - 18/12 — Carte à partager : plusieurs cartes (résumé, record, fond transparent) ; le détail sera revu plus tard
 - 18/12 — HIIT, yoga, pilates : d'abord un seul minuteur « effort / repos » pour tous ; le mode guidé (voix, postures) plus tard, pour toutes les disciplines ; la source des images et vidéos sera décidée plus tard
@@ -272,6 +272,11 @@ _Relevé du 19/12/2026 : **259 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Widgets : 8 widgets, jamais de mélange sport et nutrition (maquette : planche 7 « Version finale ») ; Sport : A Aujourd'hui (petit ou moyen), B Ma série (petit, place pour le personnage), C Course (km de la semaine + « Courir ») ; Nutrition et cuisine : D Calories (petit : chiffre + 3 macros, ou moyen), E Ajout rapide (photo, code-barres, voix, +250 ml d'eau), F Repas conseillé (moyen), H Mon frigo « à finir vite » ; Général : G Mes amis (petit ou moyen) ; écran verrouillé : 3 ronds + la carte « séance en cours » ; un widget ne montre que les parties activées dans le profil (sinon « Active la nutrition ») ; Siri plus tard
 - 18/12 — Livres (lb), avant l'App Store, rien de plus sur l'écran de séance : kg ou lb déjà coché à l'inscription selon le pays du téléphone ; Profil › Unités, charges et poids du corps réglés séparément, seul endroit où on les change ; en voyage (fuseau horaire ou pays du réseau), une seule proposition au début d'une séance (« Passer en lb ? », puis « Revenir en kg ? ») ; tout stocké en kg, lb arrondi aux vrais disques ; pas de choix par exercice
 - 18/12 — Gardé de côté (pas maintenant) : les types de série dans le clavier ; d'autres widgets (poids, records, récupération, programme, mon mois, minuteur HIIT) ; un personnage animé ; les boutons − / + directs sur kg et reps (ferme Q40)
+- 23/12 — Récupérer son historique, le parcours : un fichier, un aperçu, les exercices à vérifier, le résultat ; import d'un fichier gratuit ; lecture des captures, PDF, notes et carnets en Pro (« Bientôt » pour l'instant) ; montres plus tard ; ne pas dire dans l'app que c'est automatique par « IA »
+- 23/12 — Import, valeurs bizarres : « L'ajouter quand même », la personne peut changer quand elle veut ; « La laisser de côté » à un toucher
+- 23/12 — Import, écran 1 : un seul gros bouton « Choisir mon fichier » ; pas une ligne par appli puisque le format est le même ; la liste des applis passe derrière « Je n'ai pas encore mon fichier » ; plus de badge « Gratuit »
+- 23/12 — Import : l'app devine toute seule les colonnes, l'unité et la date ; la personne peut corriger ensuite (remplace « la personne choisit les colonnes » du 18/12)
+- 23/12 — Il faut pouvoir modifier n'importe quelle séance de l'historique, quand on veut, importée ou non (fonction à part, pas encore faite)
 
 ## Programmes (8)
 

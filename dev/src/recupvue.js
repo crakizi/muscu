@@ -214,7 +214,7 @@ function recupDoneHTML() {
 const recupEmptyHTML = () => `<div class="imphero impempty" data-u="muscu"><div class="b">Retrouve tes records d'avant</div><p class="xs">Ajoute le fichier de ton ancienne appli : tes séances, records et courbes arrivent ici.</p><button class="imponhero" data-act="recupGo" data-v="hist">Récupérer mon historique</button></div>`;
 // porte d'entrée (option C) : l'étape « Tu viens d'une autre appli ? », prête pour le questionnaire du début (il n'existe pas encore)
 const recupEtapeHTML = () => `<div class="msetape" data-u="muscu"><h2 class="mstitre">Tu viens d'une autre appli ?</h2><p class="xs mut mssub">On récupère tes anciennes séances pour garder tes records.</p>
-  <div class="msq" role="list">${[["a", "Oui, Strong"], ["b", "Oui, Hevy"], ["t", "Oui, une autre / un tableau"], ["", "Non, je commence ici"]].map(([k, l]) => `<button class="msqopt" data-act="recupEtape" data-v="${k}">${esc(l)}</button>`).join("")}</div></div>`;
+  <div class="msq" role="list">${[...RECUP_SRC.slice(0, 2).map(x => [x.k, "Oui, " + x.t]), ["t", "Oui, une autre / un tableau"], ["", "Non, je commence ici"]].map(([k, l]) => `<button class="msqopt" data-act="recupEtape" data-v="${k}">${esc(l)}</button>`).join("")}</div></div>`;
 // Profil › Mes données : l'entrée et le dernier import qu'on peut encore annuler
 function recupProfilHTML() {
   const now = Date.now(), L = (recupDoc().lots || []).filter(l => !l.undone && now - l.at < RECUP_JOURS * 864e5).slice(-1)[0];
