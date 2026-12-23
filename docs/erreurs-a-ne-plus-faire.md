@@ -1,6 +1,6 @@
 # Erreurs à ne plus faire
 
-_53 règles au 19/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_55 règles au 20/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi** : lire le bloc 1 au démarrage, puis le bloc qui correspond à sa tâche. Après chaque erreur (vue par Vuthy, un test ou une relecture), ajouter tout de suite une ligne : la règle à suivre, puis ce qui s'était passé.
 
@@ -63,7 +63,7 @@ _53 règles au 19/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 11/12 | Essayer au simulateur iPhone toute nouveauté de l'app iPhone **avant** de publier, pas seulement les tests de données | Tri A → Z publié sans essai au simulateur (`docs/domaines/muscu.md` § 19) : la colonne de lettres est partie en ligne alors qu'une lettre lointaine tombait au mauvais endroit ; corrigé le soir même |
 | 19/12 | Un test doit sortir avec un code d'erreur quand un contrôle échoue, sinon une série de tests lancée d'un coup peut le croire vert | `testdisques.py` et `testcharge.py` finissaient sans code d'erreur même en échec ; corrigé le 19/12, le jour où le testeur a trouvé deux fonctions perdues de la séance web qu'ils vérifient |
 
-## 5. Code, données et publication (14)
+## 5. Code, données et publication (16)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -76,8 +76,11 @@ _53 règles au 19/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 01/12 | N'écrire dans le profil que lorsque la personne touche un réglage, jamais tout seul au démarrage | Un téléphone neuf pouvait écraser des données du profil en synchronisant la cloche |
 | 01/12 | Ajouter un programme déjà présent sans écraser la version modifiée par la personne | Ré-ajouter un programme du catalogue effaçait « ma version » ; trouvé à la relecture |
 | 01/12 | Relire la liste des décisions et vérifier que chacune est vraiment codée | La fermeture automatique après 5 h, décidée le 29/11, n'avait jamais été codée |
-| 01/12 | Relire le code autour d'un commentaire ajouté sur une ligne existante | Une ligne coupée par un commentaire avait cassé « Ressemble à… › Autre… » depuis une livraison précédente |
+| 01/12 | Relire le code autour d'un commentaire ajouté sur une ligne existante | Une ligne coupée par un commentaire avait cassé « Ressemble à… › Autre… » depuis une livraison précédente. Encore arrivé le 19/12 : le son de la série cochée a été ajouté après un commentaire `//` sur la même ligne (carte de la Salle 3D), il ne jouait jamais ; trouvé par la relecture du 20/12, corrigé avant la publication |
 | 17/12 | Quand on remplace un écran, lister toutes les fonctions de l'ancien et vérifier que chacune est reprise | Le chrono des exercices en durée a disparu de la séance iPhone le 06/12, sans que personne le note. Encore arrivé avec la séance web du 17/12 : deux fonctions décidées par Vuthy le 29/11 (reste impossible à charger sur la barre, pastille « Objectif ») avaient disparu ; trouvé par le testeur, corrigé le 19/12 |
 | 17/12 | Quand une demande peut se lire dans les deux sens (« A au niveau de B »), relire ce qui a déjà été demandé avant, et dans le doute poser la question avant de coder | « La séance de l'app iPhone au niveau du web » a été lue comme « ajouter le web dans l'iPhone » ; on voulait le web au niveau de l'iPhone, comme le 06/12. Une nuit de travail est partie dans l'autre sens |
 | 18/12 | Quand les noms d'une liste changent (nouvelle base d'aliments, exercices renommés), chercher tous les endroits qui retrouvent un élément par son nom (frigo, recettes, favoris, récents) et les tester avec l'ancien et le nouveau nom | La base d'aliments du lot L2 donnait de nouveaux noms : manger la fiche « Poulet, filet… grillé/poêlé » ne retirait plus le « Blanc de poulet (cuit) » rangé au frigo ; vu au lot L5 et corrigé avant la publication |
 | 19/12 | Une règle appliquée à toute une base (ex. la ligne d'huile sous les aliments cuits) : la passer sur toute la base et relire la liste des cas touchés, pas seulement quelques exemples | La ligne d'huile apparaissait sous 54 conserves, plats tout prêts et produits déjà gras (concentré de tomate : +120 kcal sous 20 kcal) ; trouvé par la 2e relecture et corrigé avant la publication (`nutrition.md` § 18) |
+| 20/12 | Quand une série reçoit un nouveau champ ou un nouveau type, chercher toutes les fonctions qui lisent les séries (records, 1RM, historique de la fiche, poids de départ, garde-fous) et tester chacune, web et iPhone | Les techniques avancées (« 6+3+2 », partielles, négatives) étaient mal comptées à 3 endroits oubliés : historique de la fiche sur l'iPhone, poids de départ d'un remplaçant, « C'est bon ? » ; trouvé par la relecture du 20/12, corrigé avant la publication (`domaines/muscu.md` § 40) |
+| 20/12 | Avant de pousser, chercher les noms d'autres applis dans tout ce qui part dans le dépôt public, commentaires du code et des tests compris, pas seulement dans `docs/` | Deux commentaires de code et une ligne de la fiche Muscu citaient des applis par leur nom ; retirés juste avant la publication du 20/12 (`bd041ea`) |
+| 20/12 | Ne jamais dire à Vuthy qu'il a fait quelque chose (cliqué, validé, essayé) sans l'avoir vu : dire « l'envoi est passé, je ne vois pas qui l'a validé » | Après la publication du 20/12, Claude a écrit « Tu as cliqué sur le verrou, merci » ; ce n'était pas lui : en mode automatique, la demande du verrou est validée sans lui |

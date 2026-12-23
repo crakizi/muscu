@@ -524,7 +524,7 @@ Ce qui reste à faire pour 7, 8 et 10 : § 30 bis ci-dessous et `ETAT.md`. Ce ch
 **Limites** : pas d'essai sur un vrai iPhone ; boutons de la carte sur la montre pas vérifiés.
 
 ## 30 bis. Décisions 7, 8 et 10 du 18/12 : ce qui est fait, ce qui manque (relevé du code, 18/12, rien de codé)
-_Mis à jour le 19/12 : décision 7 (« C'est bon ? » + « Annuler ») et décision 3 (sortir ses données) codées, § 36._
+_Mis à jour le 19/12 : décision 7 (« C'est bon ? » + « Annuler ») et décision 3 (sortir ses données) codées, ~~§ 36~~ § 37. Mis à jour le 20/12 (revue de la mémoire) : décisions 8 (§ 38) et 10 (§ 39) codées ; 3, 7, 8 et 10 en ligne le 20/12 (version `1797728865`) ; le tableau ci-dessous décrit l'état du 18/12._
 Données des séances : documents JSON dans la table `docs`, donc un champ de plus ne demande aucun changement de la base.
 
 | Décision | Déjà fait | Manque | Taille |
@@ -601,7 +601,7 @@ _Décision de Vuthy (Q59 A · Q60 A) : « je veux que cette option soit possible
 - **Tests** : `testdisques.py` et `testcharge.py` sortent maintenant avec un code d'erreur quand un contrôle échoue. Captures avant / après (clair et sombre) : `.private/propositions/2026-12-19-nuit/captures-regressions/`.
 - **À valider (V276 à V278)** : V276 texte quand aucun disque ne rentre (21 kg : « Par côté : (+0,5 à compléter) », comme l'iPhone) ; V277 place de la pastille dans la fiche du web (en haut de l'onglet « Exercice », au-dessus du mannequin, pour la voir sans faire défiler ; sur l'iPhone elle est sous « La dernière fois ») ; V278 la pastille n'apparaît dans la fiche qu'en séance (comme l'iPhone).
 
-## 36. Sons et vibrations, notifications, voix du coach (19/12/2026, branche `claude/sons-notifications`, pas publié)
+## 36. Sons et vibrations, notifications, voix du coach (19/12/2026, branche `claude/sons-notifications`, ~~pas publié~~ en ligne le 20/12, version `1797728865`)
 _Décisions de Vuthy du 18-19/12 (Q62, `docs/decisions.md` « sons et notifications », lignes 6 à 8 ; planche privée `2026-12-18-notifications-sons-ajouts-v2.png`) ; cahier du 10/12 (branche `claude/ecran-verrouille-notifications`, lots 2 et 3) là où le 19/12 ne le contredit pas. Idées venues d'autres applis de muscu : bips du décompte + vibration à chaque bip, voix qui guide, son au choix ; à notre sauce : son et vibration réglés à part à 3 moments, tout couper reste possible (discret, en bas), la voix proposée sans être imposée, la musique jamais en pause._
 - **Fait (web, et donc iPhone : les écrans de réglages sont la page web dans l'app)** :
   - Profil : nouvelle case **« Réglages »** avec **« 🔔 Notifications · Normal › »** puis, juste dessous, **« 🔊 Sons et vibrations › »** (avant la carte Séance).
@@ -636,7 +636,7 @@ _Décisions de Vuthy du 18-19/12 (Q62, `docs/decisions.md` « sons et notificati
 - **Captures** (privées, `.private/propositions/2026-12-19-sons-notifications/`, 390 × 844, clair et sombre) : `web_*` (Profil › Réglages, Sons et vibrations, décompte en grand, Notifications, confirmation « Couper ? », voix proposée) et `iphone-app_*` (les mêmes pages telles qu'affichées dans l'app iPhone : textes « la musique baisse 2 s », Personnaliser ouvert, Rappel de séance). **Simulateur iPhone pas vu** : l'« iPhone 17e » n'a pas fini de démarrer en 25 min (mémoire du Mac pleine, un autre simulateur tournait) ; la feuille native « voix » et le chiffre animé de la barre de repos native restent à regarder au simulateur.
 - **Pas dans ce lot** : carte de l'écran verrouillé, Live Activity, montre, widgets ; notifications Nutrition et cuisine, records, bilans, amis ; sons Nutrition et cuisine.
 
-## 37. Sortir ses données et fautes de frappe (19/12/2026, branche `claude/donnees-et-fautes`, pas publié)
+## 37. Sortir ses données et fautes de frappe (19/12/2026, branche `claude/donnees-et-fautes`, ~~pas publié~~ en ligne le 20/12, version `1797728865`)
 _Décisions 3 et 7 de la Séance (18/12, `decisions.md`). Comparaison courte (privée) : `.private/analyses/concurrents/comparaisons/sauvegarde-excel-et-fautes.md`. Idée venue de la page d'export à deux boutons des grandes applis de muscu ; à notre sauce : leur export ne se réimporte pas, le nôtre se remet dans l'app sans rien perdre, et le tableau s'ouvre tel quel dans Excel en français._
 - **Fait — Sortir ses données (web, donc aussi l'app iPhone : le Profil y est la page web)** : la carte « Données » du Profil devient « Mes données » : « Sauvegarder » · « Restaurer » · « Tableau pour Excel », et une phrase « … contient tes données de santé : garde-le pour toi » avec le lien « Copier en texte » (l'ancien « Copier une sauvegarde », gardé).
   - « Sauvegarder » : fichier `muscu-sauvegarde-AAAA-MM-JJ.json` = tous les documents du compte (`{ app, type, v: 1, date, n, docs }`), sans les clés secrètes des réglages.
@@ -650,7 +650,7 @@ _Décisions 3 et 7 de la Séance (18/12, `decisions.md`). Comparaison courte (pr
 - **Choix à valider** :
   - V301 : seuils du « C'est bon ? » : charge > 1,5 × l'habitude et au moins 10 kg de plus ; reps > 2 × et au moins 10 de plus ; durée > 3 × et au moins 1 min de plus ; distance > 3 × et au moins 5 km de plus ; sans habitude : plus de 500 kg, 100 reps, 1 h ou 100 km. Une charge ajoutée (lesté) sans habitude suit les plafonds. Pas de question en corrigeant une série déjà notée, ni dans « Noter une séance passée » / « Modifier la séance ».
   - V302 : carte « Mes données » : 3 boutons visibles ; l'ancien « Copier une sauvegarde » devient le lien « Copier en texte ».
-  - V303 : les clés secrètes (clé IA, clé des photos, jetons Spotify) ne vont jamais dans le fichier ; à la restauration, celles de l'app restent. « Copier en texte » les contient toujours, comme avant.
+  - V303 : les clés secrètes (clé IA, clé des photos, jetons Spotify) ne vont jamais dans le fichier ; à la restauration, celles de l'app restent. « Copier en texte » les contient toujours, comme avant. **Dernière phrase remplacée le 20/12 par V331** (§ 40).
   - V304 : restaurer ajoute ce qui manque ; un élément différent garde la version de l'app, sauf « Remplacer aussi » + confirmation. Pas de mélange à l'intérieur d'un même jour (le jour est gardé ou remplacé en entier).
   - V305 : deux tableaux au choix (séances, repas) plutôt qu'un seul ; la séance en cours n'y est pas ; la note de séance sur la 1re ligne de chaque séance ; Unité « kg », « kg (lest) », « kg (aide) ».
   - V306 : une séance en cours dans le fichier n'est pas remise si une séance est déjà en cours.
@@ -659,7 +659,7 @@ _Décisions 3 et 7 de la Séance (18/12, `decisions.md`). Comparaison courte (pr
 - **Pas vérifié** : simulateur iPhone 17 : l'app (Expo Go + web local) s'ouvre, la séance native et son pavé marchent avec ces changements, mais le simulateur a été éteint de l'extérieur avant la fin de l'essai : l'alerte « C'est bon ? », le bandeau « Annuler » natif, le partage iOS et le sélecteur de fichiers ne sont vérifiés que par les types, le lint, les tests node et le chemin iPhone simulé dans `testdonnees.py`. Vrai Excel pas ouvert (fichier relu par programme avec les réglages d'Excel français). Sur l'iPhone, il faut le web publié **et** l'app iPhone à jour.
 - **Prochaines étapes** : essai au simulateur (partage, sélecteur, alerte) ; import depuis les deux grandes applis (décision 2) ; colonne d'unité en livres quand la décision 10 sera codée.
 
-## 38. Types de série (20/12/2026, branche `claude/types-de-serie`, pas publié)
+## 38. Types de série (20/12/2026, branche `claude/types-de-serie`, ~~pas publié~~ en ligne le 20/12, version `1797728865`)
 _Décision Séance 8 du 18/12 (`decisions.md`, § 30 bis). Comparaison (privée) : `.private/analyses/concurrents/comparaisons/types-de-serie.md`. Idée venue des grandes applis de muscu (toucher le numéro de la série → une feuille de types) ; à notre sauce : une phrase visible sous chaque nom (pas de « ? » à toucher), les techniques avancées rangées en bas de la même feuille, et le rest-pause / les myo-reps notés dans **une seule** série « 6+3+2 » au lieu de plusieurs lignes._
 - **Fait (web et iPhone pareils)** : la rangée « 1 Normale · W · D · F » est **retirée du pavé** (il ne garde que RIR, chiffres, − / +, ⌄, →). Toucher le **numéro** d'une série ouvre la feuille « Type de série » (sous-titre : exercice · série) : « 🏆 Voir le record » en premier si la série en a un (remplace la bulle qui s'ouvrait au toucher du 🏆), puis Normale, Échauffement, Drop set, À l'échec, chacun avec sa phrase ; titre « Techniques avancées » : Rest-pause (RP), Myo-reps (M), Pause (P), Tempo (T), Partielles (½), AMRAP (A), Négatives (N) ; « Retirer la série » ; « Annuler » (web). Le type actuel est coché. iPhone : feuille iOS (`formSheet`, deux hauteurs, défilement).
   - Rest-pause et myo-reps : la case RÉPS s'ouvre toute seule après le choix ; la virgule du pavé devient « + » (« Exemple : 6+3+2 » dans la bulle) ; − / + change la dernière mini-série ; le gris de la ligne reprend les mini-séries de la dernière fois. Donnée : `r` = le total (11), `rp` = [6, 3, 2], `k` = 'rp' | 'my'. Les autres techniques : `k` = 'pa' | 'tp' | 'pt' | 'am' | 'ng'.
@@ -680,7 +680,7 @@ _Décision Séance 8 du 18/12 (`decisions.md`, § 30 bis). Comparaison (privée)
 - **Limites** : l'éditeur de programme (`progs.js`, domaine Programmes) a encore sa propre liste de types (4) ; les techniques n'y sont pas proposées.
 - **Prochaines étapes** : essai au simulateur (feuille, « + », « Voir le record ») ; aligner la liste des types de l'éditeur de programme (Programmes).
 
-## 39. Livres (lb) (20/12/2026, branche `claude/livres`, pas publié)
+## 39. Livres (lb) (20/12/2026, branche `claude/livres`, ~~pas publié~~ en ligne le 20/12, version `1797728865`)
 _Décision Séance 10 du 18/12 : kg ou lb selon le pays à l'inscription, Profil › Unités (charges et poids du corps à part, seul endroit où on les change), une seule proposition en voyage ; tout reste stocké en kg ; rien de plus sur l'écran de séance. Comparaison (privée) : `.private/analyses/concurrents/comparaisons/choisir-kg-ou-lb.md`. Idée venue des grandes applis de muscu (un réglage d'unité, lb par défaut aux États-Unis) ; à notre sauce : poids du corps réglé à part, historique jamais réécrit ni arrondi, disques en livres, proposition en voyage d'après le fuseau horaire._
 - **Fait (web et iPhone)** :
   - Règles (une seule source par côté, mêmes cas testés) : web `dev/src/unites.js` (`UNI`, chargé tôt), iPhone `mobile/src/data/unites.ts`. 1 lb = 0,45359237 kg exactement.
@@ -691,7 +691,7 @@ _Décision Séance 10 du 18/12 : kg ou lb selon le pays à l'inscription, Profil
   - **Voyage** (fuseau horaire seulement) : au début d'une séance, une fois : « Passer en lb ? » (zone en livres) puis au retour « Revenir en kg ? » ; « Non merci » = plus reposé dans cette zone. Web : feuille ; iPhone : fenêtre iOS (pont `uTrip`, `uTripAnswer`).
   - **Aucune perte ni dérive** : une valeur tapée en lb est gardée en kg en pleine précision (230 lb → 104,3262451 kg → relue 230) ; une valeur pas retouchée n'est jamais réécrite ; changer d'unité ne modifie aucune donnée. Synchro, ancienne app iPhone et tableau pour Excel lisent toujours des kg.
 - **Tests** : nouveau `dev/testlivres.py` (107/107 : 33 règles × iPhone et web contre des attendus écrits à la main, dont 2 000 aller-retours sans dérive ; puis l'écran web : compte existant inchangé, Profil › Unités, séance en lb, pavé, disques, ± 5 lb, valeur exacte, retour en kg sans changement, pesée en lb, Excel en kg, voyage Paris → New York → Paris, nouveaux comptes en-US / fr-FR / en-GB). iPhone : tsc, eslint, 475 tests node. Non-régression web, tout vert : testscenarios 82/82, testseance2 61, testseanceweb 14, testfin 102, testdisques 30/30, testcharge 32/32, testmesure 172/172, testtypesserie 84, testfautes 66, testdonnees 45, testprofilnut 58, testbilan 42, teststats 101.
-- **Captures** (privées, à recopier dans `.private/propositions/2026-12-20-livres/`, web 390 × 844, clair et sombre) : `1-profil-unites`, `2-seance-en-lb`, `3-disques-en-lb`, `4-proposition-voyage`.
+- **Captures** (privées, ~~à recopier dans~~ recopiées dans `.private/propositions/2026-12-20-livres/`, web 390 × 844, clair et sombre) : `1-profil-unites`, `2-seance-en-lb`, `3-disques-en-lb`, `4-proposition-voyage`.
 - **Choix à valider** :
   - V321 : stockage en kg pleine précision ; affichage lb au centième si la valeur a été tapée en lb, sinon au dixième ; un champ pas retouché n'est jamais réenregistré.
   - V322 : pays en livres : États-Unis, Porto Rico, Liberia, Birmanie (Royaume-Uni en kg, pas de « stones »).
@@ -701,13 +701,13 @@ _Décision Séance 10 du 18/12 : kg ou lb selon le pays à l'inscription, Profil
   - V326 : proposition du voyage dans les deux sens (un compte en lb en Europe reçoit « Passer en kg ? ») ; seules les charges changent, jamais le poids du corps.
   - V327 : ligne « Unités » dans Réglages du Profil, sous Sons et vibrations ; Réglages muscu y renvoie.
   - V328 : tableau pour Excel toujours en kg (colonne Unité), arrondi au centième.
-  - V329 : l'ancienne carte d'exercice web (`program.js`) et le champ « Cran de charge (kg) » ne sont pas convertis.
+  - V329 : l'ancienne carte d'exercice web (`program.js`) et le champ « Cran de charge (kg) » ne sont pas convertis. **En partie remplacé le 20/12 par V334** (la carte passe en lb, § 40).
   - V330 : compte neuf = pas de version de profil et profil encore neutre ; son unité est écrite au premier enregistrement du profil.
 - **Pas vérifié** : simulateur iPhone (non lancé) : séance en lb, disques et fenêtre du voyage sur iPhone vérifiés par tsc, eslint et les tests, pas à l'œil.
 - **Limites** : textes d'exemple en kg (écran Calories, Voix du coach, types de mesure « Lesté (+kg) ») ; anciens composants iPhone inutilisés (`exercise-card.tsx`, `plate-bar.tsx`) pas convertis ; le partage aux amis montre les textes déjà convertis de l'écran.
 - **Prochaines étapes** : essai au simulateur (séance en lb, ± 5 lb, disques, fenêtre du voyage) ; textes d'exemple selon l'unité si Vuthy le veut.
 
-## 40. Corrections de la relecture du 20/12 (20/12/2026, branche `claude/corrections-1220` partie de `claude/livres`, pas publié)
+## 40. Corrections de la relecture du 20/12 (20/12/2026, branche `claude/corrections-1220` partie de `claude/livres`, ~~pas publié~~ en ligne le 20/12, version `1797728865`)
 _Relecture indépendante des 5 chantiers pas publiés (§ 36 à 39 et bande des jours) : 7 défauts, tous vérifiés dans le code puis corrigés avec un test qui échouait avant._
 - **Fait** :
   1. iPhone, fiche › Historique : le pont (`exHist`, `mobile/src/data/bridge.ts`) garde le type de série et les mini-séries → « 6+3+2 » à 100 kg compte 6 reps (1RM 120), négatives et partielles hors des records (comme `dayOther`).
