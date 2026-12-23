@@ -17,7 +17,7 @@ def check(name, cond, info=""):
   if cond: RES["ok"] += 1
   else: RES["bad"].append(name)
 
-SEANCES_HEAD = ["Date", "Heure", "Séance", "Exercice", "N°", "Type", "Charge", "Unité", "Reps", "Durée (s)", "Distance (km)", "RIR", "Note de séance"]
+SEANCES_HEAD = ["Date", "Heure", "Séance", "Exercice", "N°", "Type", "Charge", "Unité", "Reps", "Durée (s)", "Distance (km)", "RIR", "Note de séance", "Début de la séance", "Fin de la séance"]  # 2 colonnes ajoutées le 23/12 (import, testimport.py)
 REPAS_HEAD = ["Date", "Heure", "Repas", "Aliment", "Marque", "Quantité (g)", "Calories (kcal)", "Protéines (g)", "Glucides (g)", "Lipides (g)", "Fibres (g)"]
 
 def fr(x, d):  # nombre attendu à la française, écrit ici à la main (pas recopié de l'app)
