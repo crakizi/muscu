@@ -6,7 +6,7 @@ import { isLb, LB, wNum, wTxt } from './unites.ts';
 import { curveLabel, fmtSec, type Mt, recView, scoreUnit, setScore } from './measure.ts';
 
 export type HSet = { w: number; r: number; sec?: number; km?: number; wu?: boolean }; // wu : échauffement (« Échauffement dans les stats »)
-export type HRaw = { date: number; wid?: string; sets: HSet[] }; // une séance (séries de travail, ou stats), plus récente d'abord
+export type HRaw = { date: number; wid?: string; imp?: boolean; sets: HSet[] }; // une séance (séries de travail, ou stats), plus récente d'abord ; imp : importée d'une autre appli (23/12)
 export type HRow = HRaw & { g: 1 | 0 | -1 | null };
 export type HInfo = { best: (HSet & { rm: number; date: number }) | null; rows: HRow[]; pts: { date: number; rm: number }[] };
 
