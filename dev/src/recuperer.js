@@ -3,7 +3,9 @@
 // testées par dev/testimport.py (dans la page) et par mobile/src/data/import-histo.test.ts (Node, mêmes fichiers d'exemple).
 // Écrans : recupvue.js. Fichiers d'exemple : dev/exemples-import/.
 //  · on lit le fichier (UTF-8, UTF-16 ou ancien codage Windows), on trouve le séparateur (« , » « ; » tabulation) et les guillemets ;
-//  · on reconnaît la forme du fichier par ses colonnes (lecteurs ci-dessous) : reconnu = l'étape « D'où viennent tes séances ? » est sautée ;
+//  · on devine toujours d'abord (Vuthy, 23/12) : forme connue par ses colonnes (lecteurs ci-dessous), sinon colonnes devinées par leur nom puis par
+//    leur contenu ; date + exercice + un chiffre trouvés = droit à l'aperçu ;
+//  · « Corriger » (reread) : la personne change une colonne, l'unité ou l'ordre de la date, pour un tableau comme pour une forme connue ;
 //  · une ligne = une série ; les séries d'un même début et d'un même nom de séance forment une séance ;
 //  · RIEN n'est corrigé en silence : l'unité lue est montrée (avec la question « C'était en lb ? »), les valeurs bizarres sont montrées,
 //    les doublons (séance qui commence à moins d'une minute d'une séance déjà là) sont laissés ;
@@ -110,6 +112,12 @@ var IMP = (() => {
     values.forEach(v => { const m = String(v || "").trim().match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-]\d{2,4}/); if (!m) return; if (+m[1] > 12) a = true; if (+m[2] > 12) b = true; });
     return a || !b;
   }
+  // la date d'une colonne : { ex (un exemple en chiffres, si possible un qui se lit dans les deux sens), df (jour d'abord ?) } ; ex null : ordre sans doute (2023-07-30, « 15 Dec 2024 »)
+  function dateInfo(values) {
+    const N = values.map(v => String(v || "").trim()).map(v => [v, v.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-]\d{2,4}/)]).filter(x => x[1]);
+    const amb = N.find(([, m]) => +m[1] <= 12 && +m[2] <= 12 && +m[1] !== +m[2]);
+    return { ex: N.length ? (amb || N[0])[0] : null, df: dayFirstOf(values) };
+  }
   // ---------- 4. les lecteurs (un par forme de fichier) ----------
   // H : en-tête normalisé → index ; col(...noms) = 1re colonne trouvée
   const head = hdr => { const H = {}; hdr.forEach((h, i) => { const k = norm(h); if (k && !(k in H)) H[k] = i; }); return H; };
@@ -128,13 +136,14 @@ var IMP = (() => {
   const READERS = [
     { // séries par ligne, colonnes « Date · Workout Name · Exercise Name · Set Order · Weight · Reps… » (deux versions : « , » ou « ; », avec ou sans « Weight Unit »)
       id: "csvSeriesNomExercice",
+      cols: { date: ["date"], seance: ["workout name"], exercice: ["exercise name"], charge: ["weight", "weight kg", "weight kgs", "weight lbs", "weight lb"], unite: ["weight unit"], reps: ["reps"], serie: ["set order"], duree: ["seconds", "duration seconds"], distance: ["distance", "distance km", "distance mi", "distance miles"], note: ["notes"] },
       test: H => has(H, "exercise name", "set order") && ("date" in H || "workout name" in H),
       read(rows, H, ctx) {
         const c = { date: pick(H, ["date"]), name: pick(H, ["workout name"]), dur: pick(H, ["workout duration", "duration"]), ex: pick(H, ["exercise name"]), set: pick(H, ["set order"]),
           w: pick(H, ["weight", "weight kg", "weight kgs", "weight lbs", "weight lb"]), wu: pick(H, ["weight unit"]), r: pick(H, ["reps"]), km: pick(H, ["distance", "distance km", "distance mi", "distance miles"]),
           ku: pick(H, ["distance unit"]), sec: pick(H, ["seconds", "duration seconds"]), note: pick(H, ["notes"]), wnote: pick(H, ["workout notes"]), rpe: pick(H, ["rpe"]) };
         const hu = "weight lbs" in H || "weight lb" in H ? "lb" : "weight kg" in H || "weight kgs" in H ? "kg" : null, hk = "distance mi" in H || "distance miles" in H ? "mi" : null;
-        const df = dayFirstOf(rows.map(r => cellOf(r, c.date)));
+        const df = ctx.df ?? dayFirstOf(rows.map(r => cellOf(r, c.date)));
         return rows.map(r => {
           const so = cellOf(r, c.set), kd = /^\d+$/.test(so) ? {} : kindOf(so); if (so && !/^\d+$/.test(so) && !kd.wu && !kd.k) return null; // « Rest Timer » et autres lignes qui ne sont pas des séries
           const d = date(cellOf(r, c.date), df); const du = cellOf(r, c.dur);
@@ -146,13 +155,14 @@ var IMP = (() => {
     },
     { // séries par ligne, colonnes « title · start_time · end_time · exercise_title · set_index · set_type · weight_kg | weight_lbs · reps… »
       id: "csvSeriesTitreDebut",
+      cols: { date: ["start time"], seance: ["title"], exercice: ["exercise title"], charge: ["weight kg", "weight lbs", "weight lb", "weight"], reps: ["reps"], serie: ["set index"], type: ["set type"], duree: ["duration seconds", "duration"], distance: ["distance km", "distance miles", "distance mi", "distance"], note: ["exercise notes"] },
       test: H => has(H, "exercise title", "start time") && ("set index" in H || "set type" in H),
-      read(rows, H) {
+      read(rows, H, ctx) {
         const c = { name: pick(H, ["title"]), st: pick(H, ["start time"]), en: pick(H, ["end time"]), desc: pick(H, ["description"]), ex: pick(H, ["exercise title"]), set: pick(H, ["set index"]),
           typ: pick(H, ["set type"]), w: pick(H, ["weight kg", "weight lbs", "weight lb", "weight"]), r: pick(H, ["reps"]), km: pick(H, ["distance km", "distance miles", "distance mi", "distance"]),
           sec: pick(H, ["duration seconds", "duration"]), note: pick(H, ["exercise notes"]), rpe: pick(H, ["rpe"]) };
         const hu = "weight lbs" in H || "weight lb" in H ? "lb" : "weight kg" in H ? "kg" : null, hk = "distance miles" in H || "distance mi" in H ? "mi" : null;
-        const df = dayFirstOf(rows.map(r => cellOf(r, c.st)));
+        const df = ctx.df ?? dayFirstOf(rows.map(r => cellOf(r, c.st)));
         return rows.map(r => { const d = date(cellOf(r, c.st), df), e = date(cellOf(r, c.en), df);
           return { d, key: cellOf(r, c.st) + "|" + cellOf(r, c.name), name: cellOf(r, c.name), end: e ? e.t : null, ex: cellOf(r, c.ex), n: num(cellOf(r, c.set)), ...kindOf(cellOf(r, c.typ)),
             w: num(cellOf(r, c.w)), u: hu, r: num(cellOf(r, c.r)), sec: num(cellOf(r, c.sec)), km: num(cellOf(r, c.km)), ku: hk, note: cellOf(r, c.note), wnote: cellOf(r, c.desc), rpe: num(cellOf(r, c.rpe)) }; });
@@ -160,11 +170,12 @@ var IMP = (() => {
     },
     { // séries par ligne, colonnes « Workout DateTime · Day Name · Exercise · Is Warmup Set? · Completed Reps · Completed Weight Value · Completed Weight Unit… »
       id: "csvSeriesFaitPrevu",
+      cols: { date: ["workout datetime"], seance: ["day name"], exercice: ["exercise"], charge: ["completed weight value"], unite: ["completed weight unit"], reps: ["completed reps"], note: ["notes"] },
       test: H => has(H, "workout datetime", "exercise") && ("completed reps" in H || "completed weight value" in H),
-      read(rows, H) {
+      read(rows, H, ctx) {
         const c = { st: pick(H, ["workout datetime"]), name: pick(H, ["day name"]), prog: pick(H, ["program"]), ex: pick(H, ["exercise"]), wu: pick(H, ["is warmup set"]), r: pick(H, ["completed reps"]),
           w: pick(H, ["completed weight value"]), u: pick(H, ["completed weight unit"]), rpe: pick(H, ["completed rpe"]), t: pick(H, ["completed reps time"]), note: pick(H, ["notes"]) };
-        const df = dayFirstOf(rows.map(r => cellOf(r, c.st)));
+        const df = ctx.df ?? dayFirstOf(rows.map(r => cellOf(r, c.st)));
         return rows.map(r => { const d = date(cellOf(r, c.st), df), st = date(cellOf(r, c.t), df), wu = /^(1|true|yes|oui|y)$/i.test(cellOf(r, c.wu));
           return { d, key: cellOf(r, c.st), name: cellOf(r, c.name) || cellOf(r, c.prog), ex: cellOf(r, c.ex), n: null, wu: wu || undefined, setT: st && st.time ? st.t : null,
             w: num(cellOf(r, c.w)), u: unitOf(cellOf(r, c.u)), r: num(cellOf(r, c.r)), note: cellOf(r, c.note), rpe: num(cellOf(r, c.rpe)) }; });
@@ -172,14 +183,15 @@ var IMP = (() => {
     },
     { // notre « Tableau pour Excel » (donnees.js) : relu à l'identique (aller-retour testé)
       id: "csvNotreTableau",
+      cols: { date: ["date"], heure: ["heure"], seance: ["seance"], exercice: ["exercice"], charge: ["charge"], unite: ["unite"], reps: ["reps"], serie: ["n", "no"], type: ["type"], duree: ["duree s"], distance: ["distance km"] },
       test: H => has(H, "date", "heure", "seance", "exercice", "charge", "unite", "reps") && ("n" in H || "no" in H),
-      read(rows, H) {
+      read(rows, H, ctx) {
         const c = { date: pick(H, ["date"]), h: pick(H, ["heure"]), name: pick(H, ["seance"]), ex: pick(H, ["exercice"]), n: pick(H, ["n", "no"]), typ: pick(H, ["type"]), w: pick(H, ["charge"]),
           u: pick(H, ["unite"]), r: pick(H, ["reps"]), sec: pick(H, ["duree s"]), km: pick(H, ["distance km"]), rir: pick(H, ["rir"]), wnote: pick(H, ["note de seance"]),
-          deb: pick(H, ["debut de la seance"]), fin: pick(H, ["fin de la seance"]) };
-        return rows.map(r => { const day = cellOf(r, c.date), deb = cellOf(r, c.deb), d = date(day + (deb ? " " + deb : ""), true), fin = cellOf(r, c.fin), st = date(day + " " + cellOf(r, c.h), true);
+          deb: pick(H, ["debut de la seance"]), fin: pick(H, ["fin de la seance"]) }, df = ctx.df ?? true;
+        return rows.map(r => { const day = cellOf(r, c.date), deb = cellOf(r, c.deb), d = date(day + (deb ? " " + deb : ""), df), fin = cellOf(r, c.fin), st = date(day + " " + cellOf(r, c.h), df);
           const typ = cellOf(r, c.typ), un = norm(cellOf(r, c.u)), k = typeOfOurs(typ);
-          let e = fin ? date(fin, true) : null; if (e && d && e.t < d.t) e = null;
+          let e = fin ? date(fin, df) : null; if (e && d && e.t < d.t) e = null;
           return { d, key: day + "|" + (deb || "") + "|" + cellOf(r, c.name), name: unq(cellOf(r, c.name)), end: e ? e.t : null, ex: unq(cellOf(r, c.ex)), n: num(cellOf(r, c.n)), ...k,
             w: num(cellOf(r, c.w)), u: un.startsWith("lb") ? "lb" : un ? "kg" : null, mt: un.includes("lest") ? "lest" : un.includes("aide") ? "assist" : null, r: num(cellOf(r, c.r)),
             sec: num(cellOf(r, c.sec)), km: num(cellOf(r, c.km)), rir: num(cellOf(r, c.rir)), wnote: unq(cellOf(r, c.wnote)), setT: st && st.time ? st.t : null }; });
@@ -213,16 +225,29 @@ var IMP = (() => {
     ["distance", "Distance (km)", ["distance", "distancia", "km", "distance km"]],
     ["note", "Note", ["note", "notes", "commentaire", "comment", "nota", "notas"]],
   ];
-  function guessCols(hdr) {
+  function guessCols(hdr, rows) {
     const H = hdr.map(norm), used = new Set(), out = {};
     FIELDS.forEach(([k, , al]) => { const i = H.findIndex((h, j) => !used.has(j) && al.includes(h)); if (i >= 0) { out[k] = i; used.add(i); } });
     FIELDS.forEach(([k, , al]) => { if (k in out) return; const i = H.findIndex((h, j) => !used.has(j) && al.some(a => a.length > 3 && h.includes(a))); if (i >= 0) { out[k] = i; used.add(i); } });
+    if (rows && rows.length) guessByContent(hdr, rows.slice(0, 200), out);
     return out;
   }
+  // ce que le nom ne dit pas (ou dit mal : « Jour » = « Lundi »), le contenu le dit : une colonne de dates, une colonne de noms d'exercices connus.
+  // Des chiffres sans nom de colonne ne sont pas devinés : charge ou reps, on demande.
+  function guessByContent(hdr, rows, out) {
+    const part = (i, ok) => { const v = rows.map(r => cellOf(r, i)).filter(x => String(x).trim()); return v.length ? v.filter(ok).length / v.length : 0; };
+    const best = (ok, min) => { let b = null, m = min; hdr.forEach((h, i) => { const p = part(i, ok); if (p > m) { b = i; m = p; } }); return b; };
+    const put = (k, i) => { Object.keys(out).forEach(x => { if (out[x] === i) delete out[x]; }); out[k] = i; };
+    const isDate = v => !!date(v), isEx = v => !!tableId(v);
+    if (out.date == null || part(out.date, isDate) < 0.2) { const i = best(isDate, 0.8); if (i != null) put("date", i); }
+    if (out.exercice == null) { const i = best(isEx, 0.3); if (i != null) put("exercice", i); }
+  }
   const colsOk = c => c && c.date != null && c.exercice != null && (c.reps != null || c.charge != null || c.duree != null || c.distance != null);
-  function readTable(rows, cols, hdr) {
+  // ce qui manque pour lire le fichier : « date », « exercice », « chiffre » (charge, reps, durée ou distance)
+  const colsMissing = c => [c.date == null && "date", c.exercice == null && "exercice", c.reps == null && c.charge == null && c.duree == null && c.distance == null && "chiffre"].filter(Boolean);
+  function readTable(rows, cols, hdr, ctx) {
     const c = k => (cols[k] != null ? cols[k] : -1), hu = c("charge") >= 0 ? unitOf((norm(hdr[c("charge")]).match(/\b(kg|kgs|lb|lbs)\b/) || [])[0]) : null;
-    const df = dayFirstOf(rows.map(r => cellOf(r, c("date"))));
+    const df = ctx.df ?? dayFirstOf(rows.map(r => cellOf(r, c("date"))));
     const out = [];
     rows.forEach(r => { const ds = cellOf(r, c("date")), hs = cellOf(r, c("heure")), d = date(ds + (hs && !/\d:\d/.test(ds) ? " " + hs : ""), df);
       const base = { d, key: ds + "|" + hs + "|" + cellOf(r, c("seance")), name: cellOf(r, c("seance")), ex: cellOf(r, c("exercice")), n: num(cellOf(r, c("serie"))), ...kindOf(cellOf(r, c("type"))),
@@ -232,30 +257,44 @@ var IMP = (() => {
     return out;
   }
   // ---------- 5. lire un fichier : forme reconnue + séances ----------
-  // → { ok, reader (id ou "tableau"), hdr, rows (données brutes), cols (tableau : colonnes proposées), sets } ; ok = false : forme inconnue
-  function read(text, cols) {
-    const all = parseCSV(text); if (all.length < 2) return { ok: false, why: "vide", hdr: all[0] || [], rows: [] };
-    const hdr = all[0], rows = all.slice(1), H = head(hdr);
-    if (!cols) { const R = READERS.find(x => x.test(H)); if (R) return { ok: true, reader: R.id, hdr, rows, sets: R.read(rows, H).filter(Boolean) }; }
-    const g = cols || guessCols(hdr);
-    return { ok: colsOk(g), reader: "tableau", hdr, rows, cols: g, sets: colsOk(g) ? readTable(rows, g, hdr) : [] };
+  // → { ok, reader (id ou "tableau"), hdr, rows (données brutes), cols (champ → n° de colonne), fields (champs qu'on peut corriger), sets } ;
+  // ok = false : il manque une colonne indispensable
+  function read(text) {
+    const all = parseCSV(text); if (all.length < 2) return { ok: false, why: "vide", hdr: all[0] || [], rows: [], cols: {}, fields: [], sets: [] };
+    const H = head(all[0]), known = READERS.find(x => x.test(H));
+    // un tableau sans ligne de titres : la 1re ligne contient déjà une date → colonnes « Colonne 1, 2, 3… »
+    const bare = !known && all[0].some(v => date(v)), hdr = bare ? all[0].map((_, i) => "Colonne " + (i + 1)) : all[0], rows = bare ? all : all.slice(1);
+    const cols = {}; if (known) Object.keys(known.cols).forEach(k => { const i = pick(H, known.cols[k]); if (i >= 0) cols[k] = i; });
+    return reread({ reader: known ? known.id : "tableau", hdr, rows, cols: known ? cols : guessCols(hdr, rows) });
+  }
+  // relire le même fichier avec des choix de la personne : fix = { cols (champ → n° de colonne), df (jour d'abord ? null = deviné) } ; l'unité se choisit dans group
+  function reread(R, fix) {
+    const cols = Object.assign({}, (fix && fix.cols) || R.cols), ctx = { df: fix && fix.df != null ? fix.df : null }, K = READERS.find(x => x.id === R.reader), ok = colsOk(cols);
+    const o = { ok, reader: R.reader, hdr: R.hdr, rows: R.rows, cols, fields: K ? Object.keys(K.cols) : FIELDS.map(f => f[0]), sets: [] };
+    if (!ok) return o;
+    if (!K) { o.sets = readTable(R.rows, cols, R.hdr, ctx); return o; }
+    // forme connue : le lecteur garde ses règles (échauffement, fin de séance, effort…) ; chaque champ changé reçoit la colonne choisie
+    const H = head(R.hdr), moved = []; let W = R.hdr.length;
+    Object.keys(K.cols).forEach(k => { const at = pick(H, K.cols[k]), to = cols[k] != null ? cols[k] : -1; if (at === to) return; let slot = at; if (slot < 0) { slot = W++; H[K.cols[k][0]] = slot; } moved.push([slot, to]); });
+    const rows = moved.length ? R.rows.map(r => { const x = Array.from({ length: W }, (_, i) => r[i] ?? ""); moved.forEach(([slot, to]) => { x[slot] = cellOf(r, to); }); return x; }) : R.rows;
+    o.sets = K.read(rows, H, ctx).filter(Boolean); return o;
   }
   // ---------- 6. séries → séances ----------
   // une série gardée : il faut une date lisible, un exercice et au moins un chiffre (charge, reps, durée ou distance)
   const useful = s => s && s.d && s.ex && [s.w, s.r, s.sec, s.km].some(x => x != null && x !== 0);
-  // unité de la charge : celle du fichier si elle y est ; sinon « ? » (on demande, kg par défaut). flip = « C'était en lb ? » (ou en kg)
+  // unité de la charge : celle du fichier si elle y est ; sinon « ? » (kg par défaut). opt.unit = « kg » ou « lb » : choisie par la personne pour tout le fichier
   function unitInfo(sets) { const u = new Set(sets.filter(useful).filter(s => s.w).map(s => s.u || "?")); return { said: !u.has("?"), units: [...u] }; }
   const toKm = (x, ku) => (x == null ? null : ku === "mi" ? x * 1.609344 : ku === "m" ? x / 1000 : x);
   // RPE (effort sur 10) → RIR (reps en réserve) : 10 − RPE, de 0 à 5 ; rien sinon
   const rirOf = (s) => (s.rir != null ? s.rir : s.rpe != null && s.rpe >= 5 && s.rpe <= 10 ? Math.min(5, Math.max(0, Math.round(10 - s.rpe))) : null);
   function group(sets, opt) {
-    opt = opt || {}; const flip = !!opt.flip, by = new Map();
+    opt = opt || {}; const by = new Map();
     sets.filter(useful).forEach(s => {
       let g = by.get(s.key); if (!g) { g = { key: s.key, name: s.name, start: s.d.t, time: s.d.time, end: s.end || null, durS: s.durS || null, notes: "", ex: [], exAt: new Map() }; by.set(s.key, g); }
       if (s.wnote && !g.notes) g.notes = s.wnote;
       if (s.end && !g.end) g.end = s.end; if (s.durS && !g.durS) g.durS = s.durS;
       let e = g.exAt.get(s.ex); if (!e) { e = { name: s.ex, sets: [] }; g.exAt.set(s.ex, e); g.ex.push(e); }
-      let u = s.u || "kg"; if (flip) u = u === "lb" ? "kg" : "lb";
+      const u = opt.unit || s.u || "kg";
       const o = {}; if (s.w != null) o.w = u === "lb" ? s.w * LB : s.w; else o.w = 0;
       if (s.r != null) o.r = s.r; if (s.sec) o.sec = s.sec; const km = toKm(s.km, s.ku); if (km) o.km = km;
       if (s.wu) o.wu = true; if (s.k) o.k = s.k; if (s.rp) o.rp = s.rp; const rir = rirOf(s); if (rir != null && !s.wu) o.rir = rir; if (s.setT) o.t = s.setT;
@@ -381,6 +420,6 @@ var IMP = (() => {
   const T_IDX = {}; Object.keys(TABLE).forEach(id => TABLE[id].forEach(n => { if (!(n in T_IDX)) T_IDX[n] = id; }));
   // nom d'origine → id de la table (nom complet, puis sans « (matériel) ») ; null sinon
   function tableId(name) { const n = norm(name); if (T_IDX[n]) return T_IDX[n]; const b = norm(String(name || "").replace(/\([^)]*\)/g, " ")); return T_IDX[b] || null; }
-  return { LB, decode, parseCSV, sepOf, norm, num, dur, date, dayFirstOf, read, guessCols, colsOk, FIELDS, READERS, unitInfo, useful, group, dups, weird, tableId, TABLE, rirOf };
+  return { LB, decode, parseCSV, sepOf, norm, num, dur, date, dayFirstOf, dateInfo, read, reread, guessCols, colsOk, colsMissing, FIELDS, READERS, unitInfo, useful, group, dups, weird, tableId, TABLE, rirOf };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = IMP;

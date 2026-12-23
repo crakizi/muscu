@@ -29,7 +29,7 @@ test('séries par ligne, virgule, sans unité : 3 séances, échauffement absent
   assert.equal(IMP.weird(ws)[0].s.w, 800);
 });
 test('« C\'était en lb ? » : tout est converti en kg pleine précision', () => {
-  const ws = IMP.group(load('series-nom-exercice-virgule.csv').sets, { flip: true });
+  const ws = IMP.group(load('series-nom-exercice-virgule.csv').sets, { unit: 'lb' });
   assert.equal(ws[0].ex[0].sets[1].w, 80 * LB);
 });
 test('séries par ligne, point-virgule, colonne d\'unité : échauffement W, dégressive D, « Rest Timer » laissé, lbs et miles', () => {
