@@ -470,6 +470,8 @@ export const INJECT = `(function(){
         if (typeof livePlacesChanged === 'function') livePlacesChanged(); return true; },
       // Profil › Mes données (décision 3, 18/12) : texte du fichier choisi dans le sélecteur de l'iPhone → même résumé que sur le web
       restoreText: function(t){ return typeof donRestoreText === 'function' ? donRestoreText(String(t || '')) : false; },
+      // « Récupérer mon historique » (23/12) : texte du fichier choisi dans le sélecteur de l'iPhone (décodé par data/import-file.ts) → même assistant que sur le web
+      importText: function(t, n){ return typeof recupText === 'function' ? recupText(String(t || ''), String(n || '')) : false; },
       // « Terminer la séance ? » (livraison 5) : durée, séries, kcal et ce qui a changé ; puis terminer (garder ou non)
       endInfo: function(){ var w = liveWorkout(); if (!w) return null; var r = liveChanges(), n = 0;
         (w.ex || []).forEach(function(e){ (e.sets || []).forEach(function(s){ if (!s.wu) n++; }); });
@@ -657,7 +659,7 @@ export const INJECT = `(function(){
         var hs = typeof exerciseHistory === 'function' && typeof statSets === 'function' ? exerciseHistory(e.id, w ? w._id : null, undefined, true) : histOf(workouts(), e.id, w ? w._id : null, null);
         // une ligne par passage de l'exercice (wid = la séance : regroupées par hcMerge, src/data/history.ts) ; wu = échauffement
         return { mt: mtOf(e.id), bw: bwNow(), rows: hs.map(function(h){ var r = { date: h.date, sets: h.sets.map(function(s){
-          var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.wu) o.wu = true; if (s.k) o.k = s.k; if (s.rp) o.rp = s.rp; return o; }) }; if (h.wid) r.wid = String(h.wid); return r; }) }; }, // k, rp : record sans négatives ni total « 6+3+2 » (relecture du 20/12, comme dayOther)
+          var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.wu) o.wu = true; if (s.k) o.k = s.k; if (s.rp) o.rp = s.rp; return o; }) }; if (h.wid) { r.wid = String(h.wid); var W = Store.get(h.wid); if (W && W.imp) r.imp = true; } return r; }) }; }, // imp : séance importée d'une autre appli (23/12, étiquette « importée ») // k, rp : record sans négatives ni total « 6+3+2 » (relecture du 20/12, comme dayOther)
       // aperçu d'une séance du programme (idée Liftin', choix A de Vuthy le 29/11) : ses exercices, sans la commencer
       preview: function(name){ var P = program()[name]; if (!P) return null;
         return { name: name, ex: (P.ex || []).map(function(id){ var x = getEx(id);
