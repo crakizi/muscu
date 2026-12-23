@@ -106,8 +106,8 @@ export function HistoriqueView({ at, t, dark }: { at: ExAt; t: Tokens; dark: boo
         <Text style={[s.h3, { color: t.text }]} accessibilityRole="header">Séances</Text>
         {ses.map((r, i) => (
           <View key={`${r.date}-${i}`} ref={i === 2 ? third : undefined} style={[s.row, { borderColor: t.line }, i === 0 && { borderTopWidth: 0 }]} accessible
-            accessibilityLabel={`${fmtHistDay(r.date)} : ${r.sets.map(x => fmtSet(x, mt)).join(', ')}${r.g != null ? `, ${SAID[r.g]}` : ''}`}>
-            <Text style={[s.day, { color: t.text }]}>{fmtHistDay(r.date)}</Text>
+            accessibilityLabel={`${fmtHistDay(r.date)}${r.imp ? ', importée' : ''} : ${r.sets.map(x => fmtSet(x, mt)).join(', ')}${r.g != null ? `, ${SAID[r.g]}` : ''}`}>
+            <Text style={[s.day, { color: t.text }]}>{fmtHistDay(r.date)}{r.imp && <Text style={[s.xs, { color: t.muted }]}>{'  '}importée</Text>}</Text>
             <Text style={[s.sets, { color: t.text }]}>
               {r.sets.map(x => fmtShort(x, mt)).join(' · ')}
               {r.g != null && <Text style={{ color: gc(r.g) }}>{'  '}{ARROW[r.g]}</Text>}
