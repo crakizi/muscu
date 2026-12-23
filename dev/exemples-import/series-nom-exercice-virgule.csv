@@ -1,0 +1,14 @@
+Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE
+2021-03-04 18:30:00,"Push A",1h 5m,"Bench Press (Barbell)",1,60,10,0,0,"","Séance du jeudi, bonne énergie",
+2021-03-04 18:30:00,"Push A",1h 5m,"Bench Press (Barbell)",2,80,8,0,0,"","",8
+2021-03-04 18:30:00,"Push A",1h 5m,"Bench Press (Barbell)",3,80,7,0,0,"Coude un peu sensible, mais ""ça va""","",9
+2021-03-04 18:30:00,"Push A",1h 5m,"Lateral Raise (Dumbbell)",1,10,15,0,0,"","",
+2021-03-04 18:30:00,"Push A",1h 5m,"Lateral Raise (Dumbbell)",2,10,12,0,0,"","",
+2021-03-04 18:30:00,"Push A",1h 5m,"Plank",1,0,0,0,60,"","",
+2021-03-06 10:00:00,"Legs",52m,"Squat (Barbell)",1,100,5,0,0,"","",
+2021-03-06 10:00:00,"Legs",52m,"Squat (Barbell)",2,800,5,0,0,"","",
+2021-03-06 10:00:00,"Legs",52m,"Mon exo spécial",1,30,12,0,0,"","",
+2021-03-06 10:00:00,"Legs",52m,"Leg Press",1,150,10,0,0,"","",
+2021-03-08 19:15:00,"Pull A",48m,"Lat Pulldown (Cable)",1,55,10,0,0,"","",
+2021-03-08 19:15:00,"Pull A",48m,"Pull Up",1,0,8,0,0,"","",
+2021-03-08 19:15:00,"Pull A",48m,"Running",1,0,0,3.2,1200,"","",

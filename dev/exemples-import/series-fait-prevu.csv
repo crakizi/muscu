@@ -1,0 +1,5 @@
+Workout DateTime,Program,Day Name,Exercise,Is Warmup Set?,Required Reps,Completed Reps,Is AMRAP?,Required RPE,Completed RPE,Required Weight Value,Required Weight Unit,Completed Weight Value,Completed Weight Unit,Completed Reps Time,Target Muscles,Synergist Muscles,Notes
+2024-11-02T09:15:00.000Z,Basic Beginner,Workout A,Squat,1,5,5,0,,,45,lb,45,lb,2024-11-02T09:16:10.000Z,Quadriceps,Glutes,
+2024-11-02T09:15:00.000Z,Basic Beginner,Workout A,Squat,0,5,5,0,,,135,lb,135,lb,2024-11-02T09:20:00.000Z,Quadriceps,Glutes,
+2024-11-02T09:15:00.000Z,Basic Beginner,Workout A,Squat,0,5,4,0,,8,135,lb,135,lb,2024-11-02T09:24:30.000Z,Quadriceps,Glutes,dernière dure
+2024-11-02T09:15:00.000Z,Basic Beginner,Workout A,Bench Press,0,5,5,0,,,60,kg,60,kg,2024-11-02T09:31:00.000Z,Chest,Triceps,
