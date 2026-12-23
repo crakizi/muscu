@@ -3,21 +3,51 @@
 # carte « Retrouve tes records d'avant » sur l'historique vide (C). L'import AJOUTE sans écraser, tout en kg, étiquette « importée »,
 # « Annuler cet import » pendant 30 jours. Le « Tableau pour Excel » de l'app se relit à l'identique (aller-retour).
 # Fichiers d'exemple : dev/exemples-import/ (écrits d'après les colonnes documentées). Mêmes fichiers dans mobile/src/data/import-histo.test.ts.
+# Écran 1 simplifié (Vuthy, 23/12) : un gros bouton pour tous les fichiers, « Je n'ai pas encore mon fichier » → feuille des applis, captures en PRO.
+# L'app devine toujours d'abord ; « Quelque chose ne va pas ? Corriger » : colonnes, unité, ordre de la date (Vuthy, 23/12).
 # Lancer : cd dev && python3 build.py --local && PORT=8823 python3 testimport.py   (captures : SHOTS=<dossier>)
+#          et l'app telle qu'en ligne (stockage avec synchro) : python3 build.py --pwa && PWA=1 PORT=8823 python3 testimport.py
 import asyncio, csv, io, json, os, re, subprocess, sys, tempfile, time
 
-D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8823")); SHOTS = os.environ.get("SHOTS", "")
+D = os.path.dirname(os.path.abspath(__file__)); PAGE = "dist/index.html" if os.environ.get("PWA") else "index.local.html"; PORT = int(os.environ.get("PORT", "8823")); SHOTS = os.environ.get("SHOTS", "")
 EXD = os.path.join(D, "exemples-import"); CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 TMP = tempfile.mkdtemp(prefix="testimport-"); LB = 0.45359237
 RES = {"ok": 0, "bad": []}
 def check(name, cond, info=""):
-  print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:400]})" if info != "" else ""))
+  print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:400] if not cond else str(info)[:80]!r})" if info != "" else ""))
   if cond: RES["ok"] += 1
   else: RES["bad"].append(name)
+# mesure faite dans la page : fond réel = empilement des couleurs de fond des parents ; texte mesuré avec son opacité
+LOOK = r"""() => {
+  const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const rgba = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const over = (f, b, a) => [0, 1, 2].map(i => f[i] * a + b[i] * (1 - a));
+  const lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  const bgOf = e => { const st = []; for (let x = e; x; x = x.parentElement) { const c = rgba(getComputedStyle(x).backgroundColor); if (c[3] > 0) { st.push(c); if (c[3] >= .99) break; } } let b = [255, 255, 255]; st.reverse().forEach(c => { b = over(c, b, c[3]); }); return b; };
+  const root = document.querySelector('#sheet .sheet') || document.querySelector('#app'), low = [], W = document.documentElement.clientWidth; let wide = '';
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n; (n = tw.nextNode());) { const t = n.textContent.trim(), e = n.parentElement; if (!t || !/[\p{L}\p{N}]/u.test(t) || e.closest('option,.banner,[aria-hidden=true],:disabled')) continue;
+    if (!document.querySelector('#sheet .sheet') && !document.querySelector('.imp') && !e.closest('.imphero,.imptag,[data-act^=recup],p:has([data-act^=recup])')) continue; // Progrès et Profil : seulement ce que l'import y ajoute
+    const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect(); if (!r.width || !r.height || (e.checkVisibility && !e.checkVisibility())) continue;
+    const s = getComputedStyle(e), b = bgOf(e); let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity;
+    const c = rgba(s.color), f = over(c, b, c[3] * o), l1 = lum(f), l2 = lum(b), k = (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05), px = parseFloat(s.fontSize), big = px >= 24 || (px >= 18.6 && +s.fontWeight >= 700);
+    if (k < (big ? 3 : 4.5)) low.push(`« ${t.slice(0, 40)} » ${k.toFixed(2)}`);
+    if (r.right > W + 1 && !e.closest('.chips,.segtabs')) wide = t.slice(0, 40); }
+  const heroes = [...document.querySelectorAll('.imp .ds-hero,.imp .imphero,.imp .card')].filter(e => { const b = lum(bgOf(e)); return !document.documentElement.classList.contains('dark') && b < .1; }).length;
+  return { low, wide, heroes };
+}"""
+GROS = [("Bench Press (Barbell)", 80), ("Squat (Barbell)", 110), ("Deadlift (Barbell)", 140), ("Lat Pulldown (Cable)", 65), ("Leg Press", 180), ("Overhead Press (Barbell)", 50), ("Bicep Curl (Dumbbell)", 14),
+        ("Triceps Pushdown (Cable)", 30), ("Seated Row (Cable)", 60), ("Leg Extension (Machine)", 60), ("Lying Leg Curl (Machine)", 45), ("Lateral Raise (Dumbbell)", 10), ("Incline Bench Press (Dumbbell)", 30), ("Hip Thrust (Barbell)", 120),
+        ("Romanian Deadlift (Barbell)", 90), ("Face Pull (Cable)", 25), ("Hammer Curl (Dumbbell)", 16), ("Bent Over Row (Barbell)", 70), ("Standing Calf Raise (Machine)", 80), ("Chest Fly (Machine)", 50)]
+# temps de chaque écran (le plus lent de 3), en ms
+RENDUS = """(() => { const m = (v, sub) => { let x = 0; for (let i = 0; i < 3; i++) { const t = performance.now(); ACT.tab({ dataset: Object.assign({ v }, sub ? { sub } : {}) }); x = Math.max(x, performance.now() - t); } return Math.round(x); };
+  return { accueil: m('home'), seance: m('workout'), historique: m('progress', 'seances'), exercices: m('progress', 'exos'), corps: m('progress', 'corps'), profil: m('profile') }; })()"""
+LOW, SEEN, PROCS = [], [], []
 def ex(f): return open(os.path.join(EXD, f), encoding="utf-8").read()
 
 async def main():
   srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+  PROCS.append(srv)
   from playwright.async_api import async_playwright
   try:
     async with async_playwright() as p:
@@ -32,22 +62,36 @@ async def main():
       async def click(sel, wait=300): await pg.click(sel); await pg.wait_for_timeout(wait)
       async def app_txt(): return await pg.inner_text("#app")
       async def sheet_txt(): return (await pg.inner_text("#sheet .sheet")) if await pg.locator("#sheet .sheet").count() else ""
-      async def shot(n):
-        if not SHOTS: return
-        os.makedirs(SHOTS, exist_ok=True)
+      async def look(n, dark):
+        # rien d'illisible : contraste de chaque texte visible avec son vrai fond (WCAG AA : 4,5 ; 3 pour les grands titres), rien qui dépasse,
+        # au plus une carte foncée par écran
+        r = await pg.evaluate(LOOK)
+        tag = f"{n} ({'sombre' if dark else 'clair'})"
+        if r["low"]: LOW.append((tag, list(dict.fromkeys(r["low"]))))
+        if r["wide"]: LOW.append((tag, "dépasse : " + r["wide"]))
+        if r["heroes"] > 1: LOW.append((tag, f"{r['heroes']} cartes foncées"))
+        SEEN.append(tag)
+      async def shot(n, sel=""):
+        await pg.mouse.move(1, 1)
+        try: await pg.wait_for_function("!document.querySelector('.toast')", timeout=5000)
+        except Exception: check(f"{n} : le message passager est parti avant la capture", False)
+        if sel: await pg.evaluate("s => { const e = document.querySelector(s); if (e) e.scrollIntoView({ block: 'center' }); }", sel)
+        if SHOTS: os.makedirs(SHOTS, exist_ok=True)
         for dark in (False, True):
-          await pg.emulate_media(color_scheme="dark" if dark else "light"); await A(f"localStorage.setItem('muscu_theme', '{'sombre' if dark else 'clair'}'); applyTheme()"); await pg.wait_for_timeout(250)
-          await pg.screenshot(path=os.path.join(SHOTS, n + ("-sombre" if dark else "-clair") + ".png"))
-        await pg.emulate_media(color_scheme="light"); await A("localStorage.setItem('muscu_theme', 'clair'); applyTheme()")
+          await pg.emulate_media(color_scheme="dark" if dark else "light"); await A(f"localStorage.setItem('muscu_theme', '{'sombre' if dark else 'clair'}'); applyTheme(); if (!S.sheet) render()"); await pg.wait_for_timeout(250)
+          await look(n, dark)
+          if SHOTS: await pg.screenshot(path=os.path.join(SHOTS, n + ("-sombre" if dark else "-clair") + ".png"))
+        await pg.emulate_media(color_scheme="light"); await A("localStorage.setItem('muscu_theme', 'clair'); applyTheme(); if (!S.sheet) render()")
       async def upload(path, wait=600):
         await pg.locator("input[data-recup=file]").last.set_input_files(path); await pg.wait_for_timeout(wait)
       async def go_recup():
         await A("if (S.sheet) closeSheet(); S.imp = null; ACT.tab({ dataset: { v: 'profile' } })"); await pg.wait_for_timeout(250)
         await pg.locator("[data-act=recupGo]").first.scroll_into_view_if_needed(); await click("[data-act=recupGo]")
       WS = "Object.keys(Store.docs).filter(k => k.startsWith('w-') && Store.docs[k]).sort()"
+      no_one = lambda t: not re.search(r"\b[Ll]es 1\b|\b1 (séances|exercices|valeurs|records|lignes|reconnus)\b", t)  # « Les 1 séance… »
       no_ia = lambda t: not re.search(r"\bIA\b", t)
 
-      await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); await pg.wait_for_timeout(500)
+      await pg.goto(f"http://127.0.0.1:{PORT}/{PAGE}"); await pg.wait_for_timeout(500)
       await pg.evaluate("localStorage.clear()")
       await pg.add_init_script("window.addEventListener('load', () => { try { if (!sndCfg().voiceAsked) setSndKeys({ voiceAsked: true }); } catch (e) {} })")
       await pg.reload(); await pg.wait_for_timeout(500)
@@ -58,14 +102,14 @@ async def main():
       check("historique vide : carte « Retrouve tes records d'avant »", "Retrouve tes records d'avant" in t and "Récupérer mon historique" in t, t[:300])
       await shot("i0-historique-vide")
       await click("[data-act=recupGo]")
-      check("la carte ouvre l'assistant (étape 1)", await J("S.tab") == "recup" and "D'où viennent tes séances ?" in await app_txt())
+      check("la carte ouvre l'assistant (étape 1)", await J("S.tab") == "recup" and "Récupère tes anciennes séances" in await app_txt())
       await click("[data-act=recupBack]")
       check("« ‹ » ramène à l'historique", await J("[S.tab, S.progTab]") == ["progress", "seances"])
       # l'étape « Tu viens d'une autre appli ? » (prête pour le questionnaire du début)
       h = await J("recupEtapeHTML()")
       check("étape « Tu viens d'une autre appli ? » : 4 réponses", "Tu viens d'une autre appli ?" in h and h.count('data-act="recupEtape"') == 4, h[:200])
       await A("ACT.recupEtape({ dataset: { v: 'b' } })"); await pg.wait_for_timeout(250)
-      check("« Oui, … » ouvre l'assistant avec le mode d'emploi de cette appli déplié", await J("[S.tab, S.imp.open]") == ["recup", "b"] and await pg.locator(".imphow ol li").count() == 3)
+      check("« Oui, … » ouvre l'assistant avec le mode d'emploi de cette appli déplié", await J("[S.tab, S.imp.open]") == ["recup", "b"] and await pg.locator("#sheet .imphow ol li").count() == 3)
 
       # ===== 2. données d'exemple, puis les règles des lecteurs dans la page =====
       await pg.add_script_tag(path=os.path.join(D, "demo_seed.js")); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(700)
@@ -91,17 +135,39 @@ async def main():
       check("Profil › Mes données : « Récupérer mon historique » à côté de Sauvegarder / Restaurer / Tableau pour Excel", all(x in t for x in ["Sauvegarder", "Restaurer", "Tableau pour Excel", "Récupérer mon historique"]), t)
       await go_recup()
       t = await app_txt()
-      check("étape 1 : « D'où viennent tes séances ? » et 5 choix (2 applis, une autre, un tableau, captures)", "D'où viennent tes séances ?" in t and await pg.locator(".impsrcrow").count() == 5, t[:400])
-      check("étape 1 : captures, PDF, notes, carnet marqué PRO ; tableaux gratuits", "Captures, PDF, notes, carnet" in t and "PRO" in t and "GRATUIT" in t)
+      check("étape 1 : un seul gros bouton « Choisir mon fichier » et 2 lignes (pas encore de fichier ; captures, PRO)", "Choisir mon fichier" in t and await pg.locator("#app [data-act=recupPick]").count() == 1
+        and await J("[...document.querySelectorAll('#app .improw')].map(b => b.dataset.act)") == ["recupApps", "recupPro"] and "Je n'ai pas encore mon fichier" in t and "Captures, PDF, notes, carnet" in t and "PRO" in t, t[:400])
+      check("étape 1 : plus de badge « Gratuit » ni de liste d'applis sur l'écran", "gratuit" not in t.lower() and await pg.locator("#app .impsrcrow").count() == 0)
       check("étape 1 : jamais le mot « IA »", no_ia(t), t)
+      check("étape 1 : la barre du bas allume Progrès (là où vit l'historique), pas Accueil", await J("[...document.querySelectorAll('#nav button.on')].map(b => b.dataset.v)") == ["progress"])
+      await pg.locator("[data-act=recupPick]").focus()
+      async with pg.expect_file_chooser() as fc: await pg.keyboard.press("Enter")
+      check("« Choisir mon fichier » s'ouvre aussi au clavier", bool(await fc.value))
+      await pg.evaluate("document.activeElement.blur()")
       await shot("i1-etape1")
-      await click("[data-act=recupSrc][data-v=a]")
-      check("toucher une appli : son mode d'emploi en 3 lignes + « Choisir le fichier »", await pg.locator(".imphow ol li").count() == 3 and "Choisir le fichier" in await pg.inner_text(".imphow"))
+      await click("[data-act=recupApps]")
+      t = await sheet_txt()
+      check("« Je n'ai pas encore mon fichier » : la feuille des applis (2 applis, une autre, un tableau)", "D'où viennent tes séances ?" in t and await pg.locator("#sheet .impsrcrow").count() == 4 and "Une autre appli" in t and "Un tableau" in t and no_ia(t) and "gratuit" not in t.lower(), t)
+      # la ligne sous la souris ne devient plus blanche (éclaircissement commun des boutons)
+      await pg.locator(".impsrcrow").nth(2).hover(); await pg.wait_for_timeout(250)
+      hv = await J("[...document.querySelectorAll('.impsrcrow')].map(e => getComputedStyle(e).filter)")
+      check("feuille des applis : la ligne sous la souris garde sa couleur (pas d'éclaircissement)", hv == ["none"] * 4, hv)
+      await pg.mouse.move(1, 1); await pg.wait_for_timeout(250)
+      check("feuille des applis : les 4 lignes ont la même couleur sans souris", await J("new Set([...document.querySelectorAll('.impsrcrow')].map(e => getComputedStyle(e).backgroundColor)).size") == 1)
+      await shot("i1c-feuille-applis")
+      trois = []
+      for k in "abct":
+        await click(f"#sheet [data-act=recupSrc][data-v={k}]", 150); trois.append(await pg.locator("#sheet .imphow ol li").count())
+      check("chaque ligne montre ses 3 étapes, une seule dépliée à la fois", trois == [3, 3, 3, 3], trois)
+      await click("#sheet [data-act=recupSrc][data-v=a]")
+      check("les étapes d'une appli + « Choisir le fichier »", "Choisir le fichier" in await pg.inner_text("#sheet .imphow"))
       await shot("i1b-mode-emploi")
-      await click("[data-act=recupSrc][data-v=p]")
+      await click("#sheet [data-act=closeSheet]")
+      await click("[data-act=recupPro]")
       t = await app_txt()
       check("captures (Pro) : écran « Bientôt », rien de promis, pas le mot « IA »", "Bientôt" in t and "pas encore prête" in t and no_ia(t) and "à tout moment" not in t, t[:300])
-      await shot("i1c-bientot")
+      check("« Bientôt » : note claire, pas une carte foncée", await pg.locator(".imp .ds-hero").count() == 0)
+      await shot("i1d-bientot")
       await click("[data-act=recupHome]")
 
       # ===== 4. fichier reconnu → étape 2 directe (aperçu sans écriture) =====
@@ -111,13 +177,17 @@ async def main():
       check("fichier reconnu tout seul : l'étape 1 est sautée (« Voici ce qu'on a trouvé »)", await J("S.imp.step") == 2 and "Fichier reconnu" in t and "Voici ce qu'on a trouvé" in t, t[:200])
       check("aperçu : 3 séances, période (mars 2021), exercices / reconnus / à vérifier", "3 séances" in t and "mars 2021" in t and "reconnus" in t and "à vérifier" in t, t[:400])
       check("aperçu : unité lue avec un exemple concret et « C'était en lb ? »", "Poids lus en kg" in t and "C'était en lb ?" in t and "× " in t, t)
-      check("aperçu : la valeur bizarre (squat 800 kg) est montrée, pas corrigée", "1 valeur bizarre" in t and "800" in t and "on ne corrige rien" in t, t)
+      check("aperçu : la valeur bizarre (squat 800 kg) est montrée, pas corrigée", "1 valeur bizarre" in t and "800" in t and "On ne corrige rien" in t, t)
+      check("aperçu : pas de parenthèses en trop autour de la valeur bizarre", "Squat (Barbell), 800 kg le 06/03/2021." in t and "))" not in t, t)
+      check("aperçu : au singulier pour une seule valeur (« L'ajouter telle quelle », « La laisser de côté »)", "L'ajouter telle quelle" in t and "La laisser de côté" in t and no_one(t), t)
+      check("aperçu : une seule carte foncée (le nombre de séances), les notes sont claires", await pg.locator(".imp .imphero").count() == 1 and await pg.locator(".imp .ds-hero").count() == 0)
       check("aperçu : « Rien n'est encore ajouté » et rien n'est écrit", "Rien n'est encore ajouté" in t and await J(WS) == w0 and await J("Store.docs.imports || null") is None)
       check("aperçu : pas le mot « IA »", no_ia(t))
+      check("aperçu : la ligne discrète « Quelque chose ne va pas ? Corriger », même pour un fichier reconnu", "Quelque chose ne va pas ? Corriger" in t and "Fichier reconnu" in t)
       await shot("i2-apercu")
       await click("[data-act=recupFlip]")
       t = await app_txt()
-      check("« C'était en lb ? » : poids relus en lb, avec la conversion en kg", "Poids lus en lb" in t and "C'était en kg ?" in t and "kg)" in t, t)
+      check("« C'était en lb ? » : poids relus en lb, avec la conversion en kg", "Poids lus en lb" in t and "C'était en kg ?" in t and re.search(r"= [\d,]+ kg\.", t), t)
       await shot("i2b-en-lb")
       v = await J("S.imp.plan.add[0].ex[0].sets[1].w")
       check("en lb : 80 lb gardés en kg pleine précision (36,28738960 kg)", abs(v - 80 * LB) < 1e-12, v)
@@ -135,16 +205,16 @@ async def main():
       check("« Mon exo spécial » : pas de proposition → « Créer le mien »", m["Mon exo spécial"]["id"] is None and "Créer le mien" in t, m["Mon exo spécial"])
       await shot("i3-exercices")
       i = await J("S.imp.plan.names.indexOf('Mon exo spécial')")
-      await A("S.imp.map['Mon exo spécial'] = S.imp.map['Mon exo spécial']")  # rien
       await click("[data-act=recupAdd]", 400)
-      check("« Ajouter » sans choix pour un exercice inconnu : on demande d'abord (rien d'inventé)", "Mon exo spécial" in await sheet_txt() and await J(WS) == w0, await sheet_txt())
+      check("« Ajouter » sans choix pour un exercice inconnu : on demande d'abord (rien d'inventé)", "Mon exo spécial" in await sheet_txt() and "Il manque celui-là" in await sheet_txt() and await J(WS) == w0, await sheet_txt())
+      check("… dit dans la feuille, sans message passager par-dessus ses boutons", await pg.locator(".toast").count() == 0)
       await shot("i3b-changer")
       await pg.fill("#impq", "tirage"); await pg.wait_for_timeout(250)
       check("la recherche de la feuille cherche dans tout le catalogue", "Tirage" in await pg.inner_text("#impres"))
       await click("#sheet [data-act=recupExNew]")
       check("« Créer « Mon exo spécial » » : choix du muscle", "Créer « Mon exo spécial »" in await sheet_txt() and "Jambes" in await sheet_txt())
       await click("#sheet [data-act=recupCreate][data-v=jambes]")
-      check("la ligne devient « ＋ Créer le mien »", await J("S.imp.map['Mon exo spécial'].create") == {"grp": "jambes"})
+      check("la ligne devient « ＋ Créer le mien »", await J("S.imp.map['Mon exo spécial'].create") == {"grp": "jambes"} and "✓ Créer le mien" in await app_txt() and "Jambes" in await app_txt())
       # changer une ligne reconnue : Running → choisi à la main
       j = await J("S.imp.plan.names.indexOf('Running')")
       await A(f"ACT.recupEx({{ dataset: {{ v: '{j}' }} }})"); await pg.wait_for_timeout(300)
@@ -160,12 +230,17 @@ async def main():
       t = await app_txt()
       check("résultat : « 3 séances ajoutées », records retrouvés, courbes, « Annuler cet import (possible 30 jours) »", "3 séances ajoutées" in t and "retrouvé" in t and "Voir mes courbes" in t and "Annuler cet import (possible 30 jours)" in t, t)
       check("résultat : pas le mot « IA »", no_ia(t))
+      check("résultat : les 2 lignes prennent toute la largeur, texte à gauche", await J("[...document.querySelectorAll('.impdone .prow-in')].map(e => [Math.round(e.parentElement.clientWidth - e.offsetWidth), getComputedStyle(e).textAlign])") == [[0, "left"], [0, "left"]])
+      check("résultat : la barre du bas allume Progrès", await J("[...document.querySelectorAll('#nav button.on')].map(b => b.dataset.v)") == ["progress"])
       await shot("i4-resultat")
       lot = await J("S.imp.done.id")
       new = await J(f"Object.keys(Store.docs).filter(k => Store.docs[k] && Store.docs[k].imp === '{lot}').map(k => Store.docs[k])")
       check("3 séances écrites, chacune marquée « importée » (imp = le lot)", len(new) == 3, len(new))
       now_docs = await J("Object.fromEntries(Object.keys(Store.docs).filter(k => k.startsWith('w-') && Store.docs[k]).map(k => [k, Store.docs[k]]))")
       check("rien d'écrasé : toutes les séances d'avant sont là, identiques", all(now_docs.get(k) == orig[k] for k in w0), [k for k in w0 if now_docs.get(k) != orig[k]][:3])
+      if await J("!!Store.meta"):
+        check("en ligne (stockage avec synchro) : les séances et le lot sont marqués à envoyer au compte", await J(f"Object.keys(Store.docs).filter(k => Store.docs[k] && Store.docs[k].imp === '{lot}').every(k => Store.meta.dirty[k] && Store.meta.upd[k]) && !!Store.meta.dirty.imports"))
+        check("en ligne : écrit sur l'appareil (relu tel quel)", await J(f"Object.values(JSON.parse(localStorage.muscu_v1)).filter(w => w && w.imp === '{lot}').length") == 3)
       legs = [w for w in new if w["name"] == "Legs"][0]
       sq = [e for e in legs["ex"] if e["id"] == "squat"][0]
       check("valeur bizarre laissée de côté : pas de squat à 800 kg", [s["w"] for s in sq["sets"]] == [100], sq)
@@ -178,7 +253,9 @@ async def main():
       await click("[data-act=recupSeeHist]", 400)
       t = await app_txt()
       check("historique : étiquette « importée » sur les séances importées", t.count("importée") == 3 and "mars" in t.lower(), t.count("importée"))
-      await shot("i5-historique-importee")
+      await shot("i5-historique-importee", ".imptag")
+      seen = await J("[...document.querySelectorAll('.imptag')].some(e => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < document.getElementById('nav').getBoundingClientRect().top; })")
+      check("la capture montre bien l'étiquette « importée »", seen is True)
       wid = [k for k in await J(WS) if k not in w0][0]
       await A(f"openSheet(histSheet({json.dumps(wid)}))"); await pg.wait_for_timeout(250)
       check("la séance ouverte porte aussi l'étiquette", "importée" in await sheet_txt())
@@ -197,8 +274,9 @@ async def main():
       # fichier en livres, unité écrite dans le fichier
       await go_recup(); await upload(os.path.join(EXD, "series-titre-debut-lbs.csv"))
       t = await app_txt()
-      check("fichier en lb : « Poids lus en lb (écrit dans le fichier) » + conversion", "Poids lus en lb" in t and "écrit dans le fichier" in t and "185 lb × 5 = 83,91 kg" in t, t)
-      await click("[data-act=recupNext]"); await click("[data-act=recupAdd]", 500)
+      check("fichier en lb : « Poids lus en lb, comme écrit dans le fichier » + conversion", "Poids lus en lb" in t and "écrit dans le fichier" in t and no_one(t) and "185 lb × 5 = 83,91 kg" in t, t)
+      await click("[data-act=recupNext]"); s3 = await app_txt(); await click("[data-act=recupAdd]", 500); s4 = await app_txt()
+      check("une seule séance : tout est au singulier (étape 3 et résultat)", no_one(s3) and no_one(s4) and "1 séance sera ajoutée" in s3 and "1 séance ajoutée" in s4 and "Elle porte" in s4, (s3[-300:], s4))
       lot2 = await J("S.imp.done.id")
       v = await J(f"Object.values(Store.docs).filter(w => w && w.imp === '{lot2}')[0].ex[0].sets[0].w")
       check("185 lb gardés en kg pleine précision (83,91459845 kg), jamais arrondis", v == 185 * LB, v)
@@ -207,37 +285,97 @@ async def main():
       await A(f"Store.set('w-' + new Date(2023, 6, 30, 16, 49, 48).getTime(), {{ name: 'Upper', start: new Date(2023, 6, 30, 16, 49, 48).getTime(), end: new Date(2023, 6, 30, 17, 30).getTime(), ex: [], warm: {{}}, notes: '' }})")
       await A(f"recupText({json.dumps(txt)}, 'export.csv')"); await pg.wait_for_timeout(300)
       t = await app_txt()
-      check("une séance du fichier déjà là (début à 20 s près) : « 1 séance est déjà dans ton historique : on les laisse »", "1 séance est" in t and "on les laisse" in t and "1 séance" in t.split("Voici ce qu'on a trouvé")[1][:40], t[:400])
+      check("une séance du fichier déjà là (début à 20 s près) : « 1 séance est déjà dans ton historique : on la laisse »", "1 séance est" in t and "on la laisse" in t and no_one(t) and "1 séance" in t.split("Voici ce qu'on a trouvé")[1][:40], t[:400])
+      check("doublons : la note est claire, pas une 2e carte foncée", await pg.locator(".imp .ds-hero").count() == 0)
+      await shot("i6b-deja-la")
 
       # ===== 8. annuler un import =====
       await A("ACT.tab({ dataset: { v: 'profile' } })"); await pg.wait_for_timeout(250)
       t = await J("document.querySelector('[data-act=donSave]').closest('.card').innerText")
       check("Profil : le dernier import et « Annuler cet import »", "Import du" in t and "1 séance" in t and "Annuler cet import" in t, t)
-      await shot("i7-profil-annuler")
+      await shot("i7-profil-annuler", "[data-act=recupUndo]")
       await click(".card [data-act=recupUndo]")
       check("annuler : une question claire avant de retirer", "Annuler cet import ?" in await sheet_txt() and "Tes autres séances ne bougent pas" in await sheet_txt())
+      check("annuler : « La séance importée le … sera retirée » au singulier", re.search(r"La séance importée le \d\d/\d\d/\d{4} sera retirée", await sheet_txt()) and no_one(await sheet_txt()), await sheet_txt())
       await shot("i7b-annuler")
       await click("#sheet [data-act=recupUndoOk]", 400)
       check("annulé : la séance du 2e import est retirée, le 1er import reste", await J(f"Object.values(Store.docs).filter(w => w && w.imp === '{lot2}').length") == 0 and await J(f"Object.values(Store.docs).filter(w => w && w.imp === '{lot}').length") == 3)
-      await A(f"ACT.recupUndo({{ dataset: {{ v: '{lot}' }} }})"); await pg.wait_for_timeout(200); await click("#sheet [data-act=recupUndoOk]", 400)
+      await A(f"ACT.recupUndo({{ dataset: {{ v: '{lot}' }} }})"); await pg.wait_for_timeout(200)
+      check("annuler : « Les 3 séances importées le … seront retirées » au pluriel", re.search(r"Les 3 séances importées le \d\d/\d\d/\d{4} seront retirées", await sheet_txt()), await sheet_txt())
+      await click("#sheet [data-act=recupUndoOk]", 400)
       check("annulé (tout le lot d'un coup) : plus aucune séance importée", await J("Object.values(Store.docs).filter(w => w && w.imp).length") == 0)
       check("annulé : l'exercice créé par l'import est retiré (il ne sert plus)", await J(f"customEx()[{json.dumps(cx[0]['id'])}].deleted") is True)
       check("annulé : les séances d'avant sont toutes là", set(w0) <= set(await J(WS)))
       check("annulé : plus proposé dans le Profil", "Annuler cet import" not in await J("(ACT.tab({ dataset: { v: 'profile' } }), document.querySelector('[data-act=donSave]').closest('.card').innerText)"))
 
+      # un exercice créé par l'import, puis ajouté à un programme : l'annulation ne le retire pas
+      await A("S.imp = null; recupText('Date;Exercice;Poids (kg);Reps\\n05/05/2022;Exo de mon carnet;20;8', 'c.csv'); const n = S.imp.plan.names[0]; S.imp.map[n] = { id: null, sure: true, create: { grp: 'jambes' } }; recupCommit()")
+      gid = await J("Object.values(customEx()).find(x => x.name === 'Exo de mon carnet' && !x.deleted).id"); lot4 = await J("S.imp.done.id")
+      await A(f"const d = clone(Store.get('program', {{}})) || {{}}; d.essai = [{{ id: '{gid}' }}]; Store.set('program', d); recupUndoGo('{lot4}')")
+      check("annulé : un exercice créé puis ajouté au programme est gardé", await J(f"!!customEx()['{gid}'].deleted") is False and await J(f"Object.values(Store.docs).filter(w => w && w.imp === '{lot4}').length") == 0)
+      await A("const d = clone(Store.get('program', {})); delete d.essai; Store.set('program', d); S.imp = null")
+
       # ===== 9. « Un tableau » : la personne choisit les colonnes ; ancien codage Windows =====
       raw = ex("tableau-libre.csv").encode("cp1252"); pt = os.path.join(TMP, "mon-tableau.csv"); open(pt, "wb").write(raw)
-      await go_recup(); await click("[data-act=recupSrc][data-v=t]"); await upload(pt)
+      await go_recup(); await click("[data-act=recupApps]"); await click("#sheet [data-act=recupSrc][data-v=t]"); await upload(pt)
       t = await app_txt()
-      check("un tableau : « Quelle colonne contient quoi ? », colonnes devinées", await J("S.imp.step") == "cols" and "Quelle colonne contient quoi ?" in t and await J("S.imp.cols") == {"date": 0, "exercice": 1, "nbs": 2, "reps": 3, "charge": 4, "note": 5}, await J("S.imp.cols"))
-      check("ancien codage Windows : les accents sont justes (« Développé couché »)", "Développé couché" in await pg.inner_text(".impcols") or "Développé couché" in await J("S.imp.R._text"))
-      await shot("i8-colonnes")
-      await pg.select_option("select[data-k=date]", ""); await pg.wait_for_timeout(200)
-      check("sans colonne de date : message clair et « Continuer » grisé", "Il faut au moins la date" in await app_txt() and await pg.locator("[data-act=recupColsOk]").is_disabled())
-      await pg.select_option("select[data-k=date]", "0"); await pg.wait_for_timeout(200)
-      await click("[data-act=recupColsOk]", 400)
-      t = await app_txt()
+      check("un tableau : colonnes devinées, droit à l'aperçu (sans poser de question)", await J("[S.imp.step, !!S.sheet, S.imp.R.reader]") == [2, False, "tableau"] and await J("S.imp.R.cols") == {"date": 0, "exercice": 1, "nbs": 2, "reps": 3, "charge": 4, "note": 5} and "Quelque chose ne va pas ? Corriger" in t, await J("S.imp.R.cols"))
       check("un tableau : 3 séances, 4 séries de 8 lues sur une ligne, exercices français reconnus", "3 séances" in t and await J("S.imp.plan.add[0].ex[0].sets.length") == 4 and await J("['Développé couché', 'Tractions', 'Squat'].map(n => S.imp.map[n].id)") == ["bench_press", "pull_up", "squat"], t[:300])
+      await click("[data-act=recupFix]"); t = await app_txt()
+      vis = await J("[...document.querySelectorAll('.impcols select')].filter(e => e.checkVisibility()).map(e => e.dataset.k)")
+      check("« Corriger » : seulement Date, Exercice, Charge, Reps ; le reste replié", "Quelle colonne contient quoi ?" in t and vis == ["date", "exercice", "charge", "reps"] and "Autres colonnes" in t, vis)
+      check("« Corriger » : la ligne repliée dit ce qui est déjà trouvé (nombre de séries, note)", "déjà trouvées : nombre de séries, note" in t, t)
+      check("« Corriger » : le formulaire est clair, pas une carte foncée", await pg.locator(".imp .ds-hero").count() == 0)
+      ch = await J("[...document.querySelectorAll('.impcols select')].slice(0, 4).map(e => e.selectedOptions[0].textContent)")
+      check("« Corriger » : déjà rempli, chaque colonne avec un exemple du fichier (accents justes, ancien codage Windows)", ch == ["Date · 02/09/2022", "Exercice · Développé couché", "Poids (kg) · 70", "Reps · 8"], ch)
+      await shot("i8-colonnes")
+      check("« Corriger » : rien de changé → pas de « Remettre comme deviné »", await pg.locator("[data-act=recupFixReset]").count() == 0)
+      await pg.select_option("select[data-k=date]", ""); await pg.wait_for_timeout(200)
+      check("colonne indispensable retirée : ce qui manque est dit et mis en avant, « Voir le résultat » grisé", "Il nous manque la date" in await app_txt() and await J("[...document.querySelectorAll('.impcol.need select')].map(e => e.dataset.k)") == ["date"] and await pg.locator("[data-act=recupColsOk]").is_disabled(), await app_txt())
+      # une vraie personne : la liste garde le focus après le choix, le bouton doit quand même se rallumer
+      await pg.focus("select[data-k=date]"); await pg.select_option("select[data-k=date]", "0"); await pg.wait_for_timeout(250)
+      check("colonne remise : « Voir le résultat » se rallume tout de suite", await pg.locator("[data-act=recupColsOk]").is_enabled())
+      await click(".impmore summary"); await pg.select_option("select[data-k=note]", ""); await pg.wait_for_timeout(200)
+      check("« Autres colonnes » ouvert par la personne reste ouvert après un choix", await J("document.querySelector('.impmore').open") is True)
+      await click("[data-act=recupFixReset]")
+      check("« Remettre comme deviné » : tout revient, le bouton disparaît", await J("S.imp.dr.cols") == {"date": 0, "exercice": 1, "nbs": 2, "reps": 3, "charge": 4, "note": 5} and await pg.locator("[data-act=recupFixReset]").count() == 0)
+      await pg.select_option("select[data-k=charge]", "3"); await pg.wait_for_timeout(150); await click("[data-act=recupColsBack]")
+      check("« ‹ » sans « Voir le résultat » : l'aperçu n'a pas bougé", await J("[S.imp.step, S.imp.fix || null, S.imp.plan.add[0].ex[0].sets[0].w]") == [2, None, 70])
+
+      # ===== 9 bis. fichier d'une appli connue mal deviné : deux colonnes échangées, date 03/04, unité =====
+      kn = "Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE\n" + "\n".join(f'03/04/2024 18:30,"Push",50m,"Bench Press (Barbell)",{o},{r},{w},0,0,"","",{e}' for o, w, r, e in [("W", 40, 10, ""), (1, 80, 8, 8), (2, 82.5, 6, 9)]) + '\n05/04/2024 18:30,"Legs",50m,"Squat (Barbell)",1,5,100,0,0,"","",'
+      w_av = await J(WS); await A(f"recupText({json.dumps(kn)}, 'connu.csv')"); await pg.wait_for_timeout(250); t = await app_txt()
+      check("fichier connu avec charge et reps inversées : reconnu, droit à l'aperçu", await J("[S.imp.step, S.imp.R.reader]") == [2, "csvSeriesNomExercice"] and "Fichier reconnu" in t and "10 × 40" in t, t[:400])
+      ses = "S.imp.plan.add.map(w => [new Date(w.start).getDate(), new Date(w.start).getMonth() + 1, w.name, (w.end - w.start) / 60000, w.ex.map(e => e.sets.map(s => [s.w, s.r, !!s.wu, s.rir ?? null]))])"
+      await click("[data-act=recupFix]")
+      check("« Corriger » s'ouvre déjà rempli pour un fichier connu", await J("[...document.querySelectorAll('.impcols select')].slice(0, 4).map(e => e.selectedOptions[0].textContent)") == ["Date · 03/04/2024 18:30", "Exercise Name · Bench Press (Barbe", "Weight · 10", "Reps · 40"], await J("[...document.querySelectorAll('.impcols select')].slice(0, 4).map(e => e.selectedOptions[0].textContent)"))
+      await pg.select_option("select[data-k=charge]", "6"); await pg.wait_for_timeout(150); await pg.select_option("select[data-k=reps]", "5"); await pg.wait_for_timeout(150)
+      await click("[data-act=recupColsOk]")
+      v = await J(ses)
+      check("les deux colonnes échangées à la main : 80 × 8, et le reste du fichier garde ses règles (échauffement, durée, effort)", v == [[3, 4, "Push", 50, [[[40, 10, True, None], [80, 8, False, 2], [82.5, 6, False, 1]]]], [5, 4, "Legs", 50, [[[100, 5, False, None]]]]], v)
+      check("l'aperçu montre le nouveau résultat, toujours rien d'écrit", "82,5 × 6" in await app_txt() and await J(WS) == w_av, await app_txt())
+      await click("[data-act=recupFix]"); t = await app_txt()
+      check("date 03/04 : lue jour / mois, avec ce que ça donne", "03/04/2024 = 3 avril 2024" in t, t)
+      await click("[data-act=recupFixSet][data-k=df][data-v='0']"); t = await app_txt()
+      check("date 03/04 : « mois / jour » donne le 4 mars", "03/04/2024 = 4 mars 2024" in t, t)
+      await click("[data-act=recupFixSet][data-k=unit][data-v=lb]")
+      await shot("i8b-colonnes-corrigees")
+      await click("[data-act=recupColsOk]"); v = await J(ses); t = await app_txt()
+      check("date et unité corrigées ensemble : 4 mars, 80 lb = 36,29 kg", v[0][:2] == [4, 3] and v[1][:2] == [4, 5] and abs(v[0][4][0][1][0] - 80 * LB) < 1e-12 and "Poids lus en lb" in t and "comme écrit dans le fichier" not in t, (v, t[:300]))
+      await click("[data-act=recupFlip]")
+      check("« C'était en kg ? » dans l'aperçu : même réglage, un toucher", await J("S.imp.plan.add[0].ex[0].sets[1].w") == 80 and "Poids lus en kg" in await app_txt())
+      await click("[data-act=recupFix]"); await click("[data-act=recupFixReset]"); await click("[data-act=recupColsOk]")
+      v = await J(ses)
+      check("« Remettre comme deviné » puis « Voir le résultat » : exactement la 1re lecture", v[0][:2] == [3, 4] and v[0][4][0][1][:2] == [8, 80] and await J("S.imp.fix") is None, v)
+      check("toujours rien d'écrit avant « Ajouter à mon historique »", await J(WS) == w_av)
+      # colonne indispensable absente : l'écran s'ouvre tout seul, avec ce qui manque
+      await A("recupText('Date;Exercice;Colonne A;Colonne B\\n03/04/2024;Squat;100;5\\n05/04/2024;Squat;105;5', 'mystere.csv')"); await pg.wait_for_timeout(250); t = await app_txt()
+      check("chiffres sans nom clair : rien d'inventé, l'écran des colonnes s'ouvre tout seul sur ce qui manque", await J("S.imp.step") == "cols" and "Il nous manque la charge ou les reps" in t and await J("[...document.querySelectorAll('.impcol.need select')].map(e => e.dataset.k)") == ["charge", "reps"] and await pg.locator("[data-act=recupColsOk]").is_disabled(), t)
+      await shot("i8c-colonne-manquante")
+      await pg.select_option("select[data-k=charge]", "2"); await pg.wait_for_timeout(150); await pg.select_option("select[data-k=reps]", "3"); await pg.wait_for_timeout(150); await click("[data-act=recupColsOk]")
+      check("la colonne montrée : l'aperçu arrive (2 séances, 100 × 5)", await J("[S.imp.step, S.imp.plan.add.length, S.imp.plan.add[0].ex[0].sets[0].w, S.imp.plan.add[0].ex[0].sets[0].r]") == [2, 2, 100, 5])
+      g = await J("[IMP.read('Jour;Date;Mouvement libre;Reps;Kg\\nLundi;03/04/2024;Squat;5;100').cols, IMP.read('03/04/2024;Squat;5;100\\n05/04/2024;Bench press;5;100').cols]")
+      check("devine aussi par le contenu : la vraie colonne de date, les noms d'exercices, un tableau sans titres", g[0] == {"date": 1, "exercice": 2, "reps": 3, "charge": 4} and g[1] == {"date": 0, "exercice": 1}, g)
 
       # ===== 10. aller-retour : notre « Tableau pour Excel » → notre import =====
       await A("S.imp = null; ACT.tab({ dataset: { v: 'profile' } })"); await pg.wait_for_timeout(250)
@@ -260,6 +398,52 @@ async def main():
         " const t = DON.csvSeances({ 'w-1': w }, id => getEx(id).name, () => 'wr'); const g = IMP.group(IMP.read(t).sets)[0]; const s = g.ex[0].sets[0]; return [g.name, g.notes, g.start === w.start, g.end === w.end, s.k, s.rp, s.r, s.w]; })()")
       check("aller-retour : rest-pause (6+3+2), nom « -Push », note « =bien », charge au centième", rt == ["-Push", "=bien", True, True, "rp", [6, 3, 2], 11, 104.33], rt)
 
+      # ===== 10 bis. gros fichier réaliste : environ 300 séances sur 6 ans, fabriqué ici =====
+      import datetime, random
+      rnd = random.Random(23); noms = [n for n, _ in GROS]; rows = ["Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE"]
+      d0 = datetime.datetime(2020, 1, 6, 18, 0, 0); ns = 0; nl = 0; fort = {}
+      for wk in range(312):
+        if rnd.random() < 0.04: continue  # semaines sans sport
+        t0 = d0 + datetime.timedelta(days=7 * wk + rnd.randrange(0, 6), minutes=rnd.randrange(0, 150)); ns += 1
+        for n in rnd.sample(noms, 6):
+          base = dict(GROS)[n]
+          for k in range(1, 5):
+            w = round((base * (0.7 + 0.3 * wk / 312) + rnd.choice([0, 2.5, 5])) * 2) / 2; r = rnd.randrange(5, 13); nl += 1
+            fort[n] = max(fort.get(n, 0), w * (1 + r / 30))
+            rows.append(f'{t0:%Y-%m-%d %H:%M:%S},"Séance {"ABC"[wk % 3]}",{rnd.randrange(45, 90)}m,"{n}",{k},{w},{r},0,0,"","",')
+      pg_f = os.path.join(TMP, "gros-export.csv"); open(pg_f, "w", encoding="utf-8").write("\n".join(rows))
+      await A("S.imp = null; ACT.tab({ dataset: { v: 'profile' } })"); await pg.wait_for_timeout(200)
+      avant = await J("Object.fromEntries(Object.keys(Store.docs).filter(k => Store.docs[k] != null && k !== 'imports').sort().map(k => [k, Store.docs[k]]))"); 
+      deja = await J("workouts().filter(w => w.imp).length"); ref = await J(RENDUS)
+      await go_recup()
+      t0 = time.time(); await upload(pg_f, 0); await pg.wait_for_function("S.imp && S.imp.step === 2", timeout=30000); lire = time.time() - t0
+      t = await app_txt()
+      check(f"gros fichier : {ns} séances et {nl} séries lues", 280 <= ns <= 320 and f"{ns} séances" in t and f"{nl} séries" in t.replace("\u202f", "").replace("\xa0", " "), t[:200])
+      check("gros fichier : lu et montré en moins de 3 s", lire < 3, f"{lire:.2f} s")
+      await click("[data-act=recupNext]"); bad = await J("S.imp.plan.names.filter(n => !S.imp.map[n].id)")
+      check("gros fichier : une proposition pour chaque exercice", bad == [], bad)
+      t0 = time.time(); await pg.click("[data-act=recupAdd]"); await pg.wait_for_function("S.imp && S.imp.step === 4", timeout=60000); ajout = time.time() - t0
+      check("gros fichier : ajouté en moins de 5 s", ajout < 5, f"{ajout:.2f} s")
+      check("gros fichier : toutes les séances sont là", await J("Object.values(Store.docs).filter(w => w && w.imp === S.imp.done.id).length") == ns)
+      idsq = await J("S.imp.map['Squat (Barbell)'].id"); mx = await J(f"Math.max(...exerciseHistory('{idsq}', null, null, true).flatMap(h => h.sets.map(e1rm)))")
+      check("gros fichier : le record du squat est le plus fort des 6 ans (calculé à part)", mx >= fort["Squat (Barbell)"] - 1e-9, (mx, fort["Squat (Barbell)"]))
+      lot3 = await J("S.imp.done.id"); apres = await J(RENDUS)
+      print("     temps d'affichage en ms, avant → après l'import :", {k: (ref[k], apres[k]) for k in ref}, f"lecture {lire:.2f} s, ajout {ajout:.2f} s")
+      check("gros fichier : l'app reste fluide (chaque écran en moins de 300 ms)", all(v < 300 for v in apres.values()), apres)
+      n1 = await J("(ACT.tab({ dataset: { v: 'progress', sub: 'seances' } }), document.querySelectorAll('#app .imptag').length)")
+      check("gros fichier : l'historique les montre toutes, étiquetées", n1 == ns + deja, (n1, deja))
+      await pg.reload(); await pg.wait_for_timeout(800)
+      check("gros fichier : toujours là après avoir rouvert l'app", await J(f"Object.values(Store.docs).filter(w => w && w.imp === '{lot3}').length") == ns)
+      t0 = time.time(); nu = await J(f"recupUndoGo('{lot3}')"); annul = time.time() - t0
+      fin = await J("Object.fromEntries(Object.keys(Store.docs).filter(k => Store.docs[k] != null && k !== 'imports').sort().map(k => [k, Store.docs[k]]))")
+      dif = [k for k in set(avant) | set(fin) if avant.get(k) != fin.get(k)]
+      check("gros fichier : annulation complète, tout est exactement comme avant", nu == ns and not [k for k in dif if k != "program"], (nu, f"{annul:.2f} s", dif[:5]))
+      if "program" in dif: # variantes créées pour l'import : elles restent (sans effet), le reste du programme ne bouge pas
+        a, z = avant.get("program") or {}, fin.get("program") or {}
+        check("… et le programme aussi (seules des variantes créées par l'import restent)", all(a.get(k) == z.get(k) for k in set(a) | set(z) if k not in ("customEx", "variants")) and all((z.get("customEx") or {}).get(k) == v for k, v in (a.get("customEx") or {}).items()), [k for k in set(a) | set(z) if a.get(k) != z.get(k)])
+      if await J("!!Store.meta"): # app en ligne : marqué à envoyer au compte, comme Store.set / Store.del
+        check("en ligne : les séances retirées sont marquées à effacer aussi sur le compte", await J("Object.keys(Store.docs).filter(k => k.startsWith('w-') && Store.docs[k] === null && !Store.meta.dirty[k]).length") == 0 and await J("!!Store.meta.dirty.imports"))
+
       # ===== 11. dans l'app iPhone : sélecteur de l'iPhone =====
       await A("window.MUSCU_EXPO = true; window.MUSCU_FILES = true; window.MUSCU_IMPORT = true; window.__msgs = []; window.ReactNativeWebView = { postMessage: m => window.__msgs.push(JSON.parse(m)) }")
       await go_recup()
@@ -272,14 +456,27 @@ async def main():
       await A("delete window.MUSCU_IMPORT; delete window.ReactNativeWebView; delete window.MUSCU_EXPO; delete window.MUSCU_FILES")
       # fichier qui n'est pas un tableau / sauvegarde de l'app
       await A("recupText('%PDF-1.7 binaire', 'releve.pdf')"); await pg.wait_for_timeout(250)
-      check("fichier illisible (PDF) : message clair, on reste à l'étape 1", await J("S.imp.step") == 1 and "On n'a pas pu lire ce fichier" in await app_txt())
+      check("PDF : message clair qui dit quoi faire, on reste à l'étape 1", await J("S.imp.step") == 1 and "On ne lit pas encore les PDF ni les images" in await app_txt() and "Choisis plutôt le fichier CSV" in await app_txt())
+      # chaque fichier non accepté : dit ce que c'est et quoi faire ; même des virgules dans un fichier binaire ne passent pas pour un tableau
+      for nom, contenu, titre in [("seances.xlsx", "PK\u0003\u0004a,b,c\n1,2,3", "Ce tableau n'est pas encore en CSV"), ("export.zip", "PK\u0003\u0004a,b\n1,2", "Ce fichier est compressé"),
+                                  ("IMG_12.jpeg", "\u00ff\u00d8a,b\n1,2", "On ne lit pas encore les PDF ni les images"), ("vide.csv", " \n", "Ce fichier est vide"), ("liste.txt", "bonjour tout le monde", "On n'a pas trouvé de séances"), ("contacts.csv", "Nom;Ville\nA;B", "On n'a pas trouvé de séances")]:
+        await A(f"recupText({json.dumps(contenu)}, {json.dumps(nom)})"); await pg.wait_for_timeout(120); t = await app_txt()
+        check(f"fichier non accepté ({nom}) : « {titre} », et quoi faire", titre in t and await J("S.imp.step") == 1 and any(x in t for x in ["hoisis", "Touche"]), t[:300])
+        if nom == "seances.xlsx": await shot("i9-fichier-non-accepte")
       await A("recupText(JSON.stringify(DON.pack(Store.docs)), 'muscu-sauvegarde.json')"); await pg.wait_for_timeout(250)
       check("sauvegarde de l'app : renvoie vers « Restaurer »", "C'est une sauvegarde de l'app" in await app_txt() and "Restaurer" in await app_txt())
+      check(f"rien d'illisible sur les {len(SEEN)} écrans regardés, clairs et sombres (contraste, largeur, une seule carte foncée)", not LOW and len(SEEN) >= 30)
+      for tag, l in LOW: print("     illisible ou de travers :", tag, l)
       check("aucune erreur JavaScript", not errs, errs[:3])
-      await b.close()
+      # un petit processus de Chrome (rapport de plantage) empêche parfois la fermeture de finir : on n'attend pas plus de 15 s
+      try: await asyncio.wait_for(b.close(), 15)
+      except Exception: print("(Chrome ne s'est pas fermé tout seul : sans effet sur le résultat)")
+      bilan()
   finally: srv.terminate()
 
+def bilan():
+  print(f"\n{RES['ok']} OK, {len(RES['bad'])} échec(s)", flush=True)
+  for x in RES["bad"]: print("  -", x, flush=True)
+  for x in PROCS: x.terminate()
+  os._exit(1 if RES["bad"] else 0)
 asyncio.run(main())
-print(f"\n{RES['ok']} OK, {len(RES['bad'])} échec(s)")
-for x in RES["bad"]: print("  -", x)
-sys.exit(1 if RES["bad"] else 0)
