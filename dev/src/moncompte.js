@@ -61,7 +61,7 @@ const MC = {
     Store.leaving = true; const k = Store.keys, ids = Object.keys(Store.docs);
     if (wipe) {
       const cx = Object.keys((Store.get("program", {}) || {}).customEx || {}); Store.closed = true; k.forEach(x => localStorage.removeItem(x)); ids.forEach(mfDrop);
-      try { await phLoad(); for (const p of PH.list.slice()) await phDel(p.id); for (const id of cx) await exMediaSet(id, null); } catch (e) {}
+      try { await phLoad(); for (const p of PH.list.slice()) await phDel(p.id); for (const id of cx) await exMediaSet(id, null); for (const id of ids) if (id.startsWith("w-") && typeof cpDel === "function") await cpDel(id); /* photos mises sur les cartes */ } catch (e) {}
       const a = ACC.anon(); if (LS_raw(ACC.keys(a.s)[1]) === null) LS.set(ACC.keys(a.s)[1], { upd: {}, dirty: {}, lastPull: null }); LS.set(ACC.CUR, { s: a.s });
     } else { // tout sera à envoyer si la personne crée un autre compte
       const now = Date.now(); ids.forEach(d => { if (Store.docs[d] === null) delete Store.docs[d]; }); Store.meta = { upd: Object.fromEntries(Object.keys(Store.docs).map(d => [d, now])), dirty: Object.fromEntries(Object.keys(Store.docs).map(d => [d, true])), lastPull: null }; Store.persist(); LS.set(ACC.CUR, { s: Store.sfx });
