@@ -2,6 +2,11 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 25/12/2026 — Base : droits resserrés (appliqué sur Supabase, « oui » de Vuthy)
+- `dev/migrations/2026-12-24-1-droits.sql` appliqué, et rien d'autre : plus aucun droit sans connexion, une règle par action pour chacun ses données, tables et fonctions futures fermées par défaut.
+- Contrôlé après : lecture en visiteur refusée par le vrai serveur ; règles et droits relus ; 0 avertissement au Security Advisor. **Pas essayé** : une vraie synchro avec un compte (il n'y en a aucun).
+- **Pour toutes les sessions** : une nouvelle table ou fonction n'est plus ouverte toute seule, il faut donner ses droits à la main dans la migration.
+
 ## 25/12/2026 — Décision : compte obligatoire (Q1, rien de codé)
 - Vuthy : on ne pourra pas utiliser l'app sans se connecter. Ordre : questionnaire, compte avec l'accord unique, puis l'app. À coder avec le questionnaire du début (Accueil) ; aujourd'hui l'app s'ouvre encore sans compte.
 - À garder : usage sans internet une fois connecté, et les notes déjà prises sans compte (`comptes.js`).

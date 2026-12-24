@@ -4,7 +4,7 @@ Chaque fichier est une correction à appliquer **une fois** sur Supabase, dans l
 
 | Fichier | Ce qu'il fait, en une phrase | Appliqué ? |
 |---|---|---|
-| `2026-12-24-1-droits.sql` | Seule une personne connectée peut toucher à ses documents ; un visiteur n'a plus aucun droit. | non |
+| `2026-12-24-1-droits.sql` | Seule une personne connectée peut toucher à ses documents ; un visiteur n'a plus aucun droit. | **oui, le 25/12/2026** (migration `droits_documents`) |
 | `2026-12-24-2-limites.sql` | Un compte ne peut pas remplir la base : taille et nombre de documents limités. | non |
 | `2026-12-24-3-musique.sql` | Ferme le dépôt utilisé par la connexion à Spotify, qui n'est pas en service. | **oui, le 25/12/2026** (migration `fermer_depot_musique`) |
 | `../supprimer-compte.sql` | Permet à l'app d'effacer le compte de la personne qui le demande, et seulement le sien. | non |
