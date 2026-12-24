@@ -2,6 +2,30 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 24/12/2026 — Défauts d'écrans hors nutrition : prêt, pas publié (branche `claude/defauts-ecrans`, depuis `278fea7`)
+- **Pourquoi** : contrôle des écrans du 24/12 (21 défauts). Traités ici : n° 1, 4, 5, 8 (séance), 9 à 17, 19, 20. Laissés : n° 2, 3, 6, 7, 18, 21 (nutrition, refaite par Vuthy).
+- **App web** (et donc les pages web de l'app iPhone) :
+  - « Modifier le programme » : « Annuler » demande « Quitter sans enregistrer ? » s'il y a un changement.
+  - Profil › Mes infos : chaque case est enregistrée quand on la quitte (« Enregistré ») ; le bouton « Enregistrer » reste.
+  - Message court (record…) : au-dessus de la barre de repos et du pavé ; en haut quand une fenêtre est ouverte pendant la séance ; il ne prend plus le toucher.
+  - Retour (‹ ou en glissant) de Progrès, de « Stats du jour » et d'une fiche programme : la page revient où elle était.
+  - Zones sensibles d'au moins 44 points (✓, kg, reps, numéro de série, repos, − et +, « Réglages avancés »), dessin inchangé.
+  - « W » de l'échauffement et valeurs proposées plus foncés ; « Ajouter une photo » en second plan ; la séance ne glisse plus sur le côté.
+- **App iPhone** (demande une reconstruction) :
+  - Page web arrêtée par l'iPhone : rechargée, retour au même onglet ; erreur du site ou 3 arrêts en 1 minute : page « Réessayer », qui n'est plus cachée par un écran natif.
+  - Séance : une écriture qui échoue affiche « Pas enregistré, réessaie » (avant : rien).
+  - Premier repos : une question explique les notifications avant celle de l'iPhone ; « Non merci » est retenu.
+  - Notification touchée, app fermée : l'onglet Séance s'ouvre dès que l'app est prête.
+  - Onglet Séance retouché : la page remonte en haut. Nutrition pas faite.
+  - Scanner, caméra refusée : « Ouvrir les Réglages » (seul changement dans un écran de nutrition).
+  - Mêmes zones et mêmes contrastes que le web.
+- **Fichiers nouveaux** : `dev/testecrans.py` (10/46 sur la version d'avant, 48/48 après), `mobile/src/data/page-web.ts` et son test.
+- **Tests** : `testecrans` 48/48, `testscenarios` 82/82, `testmodifseance` 133/133, `testlivres` 107, `testremplacer` 104/104, `testfin` 102, `teststats` 101, `testecart` 94, `testaccueil` 86, `testtypesserie` 84, `testpasser` 74, `testmodifier` 65, `testrecords` 63, `testseance2` 61, `testepure` 61, `testprogres` 55, `testbloc2fix` 52, `testdonnees` 45, `testcouleurs` 38, `testprogresfix` 36, `testrepos` 17/17, `testreglages` 17, `testseanceweb` 14, `testdesign2` 2 091 contrastes, 0 sous le seuil ; iPhone : 498 tests node, tsc, eslint.
+- **Échecs déjà là à `278fea7`** (mêmes avant et après) : `testaccueilc` 96/97 (« toucher lundi »), `testmode` 53/54 (place de « Mon app sert à » dans le Profil) ; `testprog2`, `testmuscu` et `testsaisie` cherchent un bouton « Changer de séance » (`.plink`) qui a changé de nom. `testprog2`, adapté dans une copie, donne 81 réussites et les 4 mêmes échecs avant et après. Ces tests sont à mettre à jour.
+- **Effets sur d'autres écrans** : pendant un repos, le message court est aussi un peu plus haut sur les autres onglets, Nutrition compris ; « Ajouter une photo ou une vidéo » (exercice perso) devient aussi un bouton de second plan.
+- **Choix à valider** : mots de la question avant les notifications ; messages en haut quand une fenêtre est ouverte pendant la séance ; valeurs proposées plus foncées (toujours plus pâles qu'une valeur tapée).
+- **Pas vérifié** : rien vu sur iPhone ni au simulateur ; les points de l'app iPhone ont été lus dans le code et testés sur leurs règles seulement.
+
 ## 23/12/2026 — Publication : récupérer son historique et modifier une séance terminée (« Publie » de Vuthy)
 - **Publié** (`integ-2026-12-23`, version `1798061183`, `main` d'avant `944ba1a`) : « Récupérer mon historique » (`domaines/muscu.md` § 41), « Modifier une séance terminée » (§ 42), et les mises à jour des documents de la revue du 20/12.
 - **Tests** sur la branche publiée : 18 suites web, tous les contrôles verts (dont import 131, modifier 133, scénarios 82, mesures 172, livres 107, stats 101) ; app iPhone : 492 tests et types. Cinq suites (scénarios, données, modifier, livres, sons) ont fini tous leurs contrôles puis sont restées bloquées en fermant le navigateur : cause pas trouvée, à regarder. `testprog.py` est un vieux test qui ne se lance pas sur ce Mac.

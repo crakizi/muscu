@@ -67,6 +67,7 @@ Les teintes « 900 » des palettes muscu (`#361923`, `#50182D`, `#58232D`…) se
 | Succès / objectif atteint | `#2E7D4F` | `#6CC495` | Toujours avec ✓ ou un texte |
 | Erreur | `#C8372D` | `#F2867C` | Seulement pour une vraie erreur, avec texte. Jamais pour « dépassé » (règle 3 : gris neutre) |
 | Avertissement | texte `#9A5B00`, pastille `#E9A23B` | `#F0B44C` | Avec « ! » ou texte |
+| Avertissement, petite lettre sur fond teinté (« W » d'une série d'échauffement, 24/12) | `#794A07` = 75 % du texte ci-dessus + 25 % de `--txt` (iPhone : `fn.warnInk`) | `#EFC275` | Lisible aussi sur une ligne verte (validée) |
 | Information | `#2F5FB3` | `#8DB2F0` | |
 | Record personnel | `#A0710A` | `#E8C15A` | Toujours avec 🏆 ou « record » |
 | Évolution positive / négative | succès / **gris neutre** | | ▲ ▼ toujours affichés ; jamais de rouge pour une baisse |
@@ -124,6 +125,7 @@ Les choix tiennent en 4 valeurs : mode (`clair|sombre|auto`, existe déjà dans 
 - **Limites connues** : le fond d'une scène 3D est lu à sa création (ne suit pas un changement clair/sombre sans recharger, comme avant) ;  décors 3D (frigo, salle) et photos d'exercices non recolorés ; emojis encore présents dans certains titres ; l'accueil est une proposition (pas d'écran Accueil dans l'app aujourd'hui).
 
 ## Historique
+- 24/12 : défauts d'écrans (`claude/defauts-ecrans`) : petits boutons = zone sensible d'au moins 44 points par un `::after` invisible, sans changer le dessin ; message court (`.toast`) au-dessus de la barre de repos et du pavé, en haut quand une fenêtre est ouverte pendant la séance ; valeurs proposées en gris plus foncé (≥ 4,5).
 - 05/12 : composant partagé ⓘ repliable (`infoHeadHTML`, § 8), demande de Vuthy pour épurer Progrès › Corps ; le soir, l'explication ouverte devient une petite case encadrée (`.infopanel`), puis, à la demande de Vuthy, une bulle flottante au-dessus du ⓘ (`.infopop`, la case est retirée).
 - 22/11 : direction verte (`sec/design`) — non retenue.
 - 26/11 (journée) : direction Liftin' (`sec/design-liftin`), accent bleu choisi.
