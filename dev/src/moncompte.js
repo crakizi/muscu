@@ -19,6 +19,7 @@ const MC = {
     return rec ? { access: rec, refresh: h.get("refresh_token") || "", exp: Date.now() + (+h.get("expires_in") || 3600) * 1000 } : { err };
   },
   async boot() {
+    if (PHONE.host) { this.hash(); return; } // grand écran : c'est l'app dans le cadre qui s'en occupe
     const h = this.hash(); if (!h) return; this.bad = !!h.err;
     if (!h.err) try { const r = await this.call("/auth/v1/user", "GET", null, h.access); if (r.ok && r.j.id) this.rec = Object.assign(h, { id: r.j.id, mail: r.j.email || "" }); else this.bad = true; } catch (e) { toast("Pas de connexion : rouvre le lien de l'e-mail avec internet"); return; }
     S.mc = {}; openSheet(this.rec ? this.newSheet : this.askSheet);
@@ -64,9 +65,9 @@ const MC = {
       try { await phLoad(); for (const p of PH.list.slice()) await phDel(p.id); for (const id of cx) await exMediaSet(id, null); } catch (e) {}
       const a = ACC.anon(); if (LS_raw(ACC.keys(a.s)[1]) === null) LS.set(ACC.keys(a.s)[1], { upd: {}, dirty: {}, lastPull: null }); LS.set(ACC.CUR, { s: a.s });
     } else { // tout sera à envoyer si la personne crée un autre compte
-      const now = Date.now(); ids.forEach(d => { if (Store.docs[d] === null) delete Store.docs[d]; }); Store.meta = { upd: Object.fromEntries(Object.keys(Store.docs).map(d => [d, now])), dirty: Object.fromEntries(Object.keys(Store.docs).map(d => [d, true])), lastPull: null }; Store.persist(); LS.set(ACC.CUR, { s: Store.sfx });
+      const now = Date.now(); ids.forEach(d => { if (Store.docs[d] === null) delete Store.docs[d]; }); Store.meta = { upd: Object.fromEntries(Object.keys(Store.docs).map(d => [d, now])), dirty: Object.fromEntries(Object.keys(Store.docs).map(d => [d, true])), lastPull: null }; if (!Store.persist()) LS.set(k[1], { upd: {}, dirty: {}, lastPull: null }); /* appareil plein : le suivi court suffit */ LS.set(ACC.CUR, { s: Store.sfx });
     }
-    Sync.setSess(null);
+    LS.set("sp_pending", null); Sync.setSess(null);
   }
 };
 const MC_ACT = {

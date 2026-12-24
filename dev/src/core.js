@@ -306,11 +306,11 @@ const MICRO_KEYS_TXT = "calcium (mg), iron (mg), magnesium (mg), potassium (mg),
 const ITEM_SCHEMA = `{"items":[{"name":"nom en français","grams":nombre,"per100":{"kcal":n,"p":protéines g,"c":glucides g,"f":lipides g,"fib":fibres g,"sugar":sucres g,"satfat":AG saturés g,"salt":sel g},"micro100":{${MICRO_KEYS_TXT.split(", ").map(x => '"' + x.split(" ")[0] + '":n').join(",")}},"confidence":"haute|moyenne|basse"}],"note":"remarque courte en français ou vide"}`;
 async function aiMealText(text) {
   return aiJSON(`Tu es un nutritionniste.${iaPays() ? ` Pays de la personne : ${iaPays()}.` : ""} Décompose ce qu'elle a mangé en aliments, estime les grammes (si ce n'est pas précisé, prends une portion réaliste pour ${iaPersonne()}) et donne les valeurs nutritionnelles POUR 100 g de chaque aliment tel que consommé (cuit si cuit). Valeurs réalistes type tables CIQUAL, BEDCA ou USDA.
-Repas : """${text}"""
+Repas : """${iaBloc(text)}"""
 Réponds UNIQUEMENT en JSON : ${ITEM_SCHEMA}`);
 }
 async function aiMealPhoto(blob, note) {
-  return aiJSON(`Tu es un nutritionniste expert en estimation visuelle des portions. Identifie chaque aliment de la photo, estime son poids en grammes (utilise assiette, couverts, emballages comme échelle), et donne les valeurs POUR 100 g de chaque aliment tel que présenté (huile de cuisson comprise si visible). Contexte : ${iaPersonne()}${iaPays() ? `, pays : ${iaPays()}` : ""}.${note ? " Précision de l'utilisateur : " + note : ""}
+  return aiJSON(`Tu es un nutritionniste expert en estimation visuelle des portions. Identifie chaque aliment de la photo, estime son poids en grammes (utilise assiette, couverts, emballages comme échelle), et donne les valeurs POUR 100 g de chaque aliment tel que présenté (huile de cuisson comprise si visible). Contexte : ${iaPersonne()}${iaPays() ? `, pays : ${iaPays()}` : ""}.${note ? " Précision de l'utilisateur : " + iaBloc(note, 600) : ""}
 Réponds UNIQUEMENT en JSON : ${ITEM_SCHEMA}`, [blob]);
 }
 async function aiLabel(blob) {

@@ -55,9 +55,9 @@ export const Store = {
   async open(s: string, own?: string) {
     const k = keysOf(s), docs = (await readJSON<Docs>(k.docs, {})) || {}, meta: Meta = Object.assign({ upd: {}, dirty: {}, lastPull: null }, await readJSON<Partial<Meta>>(k.meta, {}), own ? { own } : {});
     Object.keys(docs).forEach(d => { if (docs[d] === null && !meta.dirty[d]) delete docs[d]; });
-    this.sfx = s; this.docs = docs; this.meta = meta; writeJSON(k.meta, meta); writeJSON(K.cur, s);
+    this.sfx = s; this.docs = docs; this.meta = meta; await writeJSON(k.meta, meta); await writeJSON(K.cur, s);
   },
-  persist() { const k = keysOf(this.sfx); writeJSON(k.docs, this.docs); writeJSON(k.meta, this.meta); },
+  persist() { const k = keysOf(this.sfx); return Promise.all([writeJSON(k.docs, this.docs), writeJSON(k.meta, this.meta)]); },
   get<T>(id: string, def: T): T { const v = this.docs[id]; return v !== undefined && v !== null ? (v as T) : def; },
   set(id: string, obj: unknown) { this.docs[id] = obj; this.meta.upd[id] = Date.now(); this.meta.dirty[id] = true; this.persist(); this.emit(); Sync.soon(); },
   del(id: string) { this.docs[id] = null; this.meta.upd[id] = Date.now(); this.meta.dirty[id] = true; this.persist(); this.emit(); Sync.soon(); },
@@ -99,7 +99,7 @@ export const Sync = {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error_description === 'Invalid login credentials' ? 'E-mail ou mot de passe incorrect.' : (j.msg || j.error_description || j.message || 'Erreur ' + r.status));
     const uid = j.user?.id as string | undefined; if (!uid) throw new Error('Connexion incomplète, réessaie.');
-    this.setSession(null); Store.persist(); await Store.open(slotFor(uid, await readSlots()), uid); // les données de ce compte, jamais celles d'un autre
+    this.setSession(null); await Store.persist(); await Store.open(slotFor(uid, await readSlots()), uid); // les données de ce compte, jamais celles d'un autre
     this.setSession({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, user: { id: uid, email: j.user?.email } });
     Store.meta.lastPull = null; Store.meta.firstSync = true; Store.persist();
     await this.run(true);
@@ -115,7 +115,7 @@ export const Sync = {
         if (v && v.user.id === s.user.id) await fetch(SUPABASE_URL + '/auth/v1/logout?scope=local', { method: 'POST', signal: ctl.signal, headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + v.access_token } });
       } catch { /* hors ligne ou déjà fermée : on se déconnecte quand même ici */ } finally { clearTimeout(to); }
     }
-    this.setSession(null); Store.persist(); await Store.open(anonSlot(await readSlots(), Date.now())); Store.emit();
+    this.setSession(null); await Store.persist(); await Store.open(anonSlot(await readSlots(), Date.now())); Store.emit();
   },
 
   async token(): Promise<Session | null> {
@@ -150,8 +150,10 @@ export const Sync = {
       for (let i = 0; i < ids.length; i += 100) {
         const chunk = ids.slice(i, i + 100);
         const rows = chunk.map(id => ({ user_id: meta.own, id, data: Store.docs[id] ?? null, deleted: Store.docs[id] == null, updated_at: new Date(Store.meta.upd[id] || Date.now()).toISOString() }));
+        const sent = new Map(chunk.map(id => [id, Store.meta.upd[id]]));
         const no = await push(rows, guard); guard();
-        chunk.forEach(id => { if (no.has(id)) return; delete Store.meta.dirty[id]; if (Store.docs[id] === null) delete Store.docs[id]; });
+        // modifié pendant l'envoi : reste à envoyer (même règle que le web)
+        chunk.forEach(id => { if (no.has(id) || Store.meta.upd[id] !== sent.get(id)) return; delete Store.meta.dirty[id]; if (Store.docs[id] === null) delete Store.docs[id]; });
       }
       Store.syncErr = ''; Store.lastSync = Date.now(); Store.persist(); if (changed || ids.length) Store.emit();
     } catch (e) { if (e === STOP) return; Store.syncErr = e instanceof Error ? e.message : 'erreur réseau'; Store.emit(); }

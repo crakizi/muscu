@@ -9,7 +9,7 @@
 // Dans l'app iPhone (window.MUSCU_FILES, posé par l'app) : le fichier part au partage iOS (message « file ») et « Choisir le fichier »
 // ouvre le sélecteur de fichiers de l'iPhone (message « pickFile », l'app rappelle donRestoreText). Test : dev/testdonnees.py.
 const DON = (() => {
-  const SECRET = /key$|token|secret|^spotify$/i; // réglages jamais écrits dans le fichier (clé IA, clé des photos, jetons Spotify)
+  const SECRET = /key$|token|secret|^spotify/i; // réglages jamais écrits dans le fichier (clé IA, clé des photos, jetons Spotify)
   const KNOWN = /^(d-|w-)|^(profile|program|settings)$/;
   const isObj = v => v != null && typeof v === "object";
   const noSecret = v => { const o = Object.assign({}, v); Object.keys(o).forEach(k => { if (SECRET.test(k)) delete o[k]; }); return o; };
@@ -27,9 +27,9 @@ const DON = (() => {
     if (!isObj(o) || Array.isArray(o)) return null;
     const docs = o.app === "muscu" && isObj(o.docs) ? o.docs : o, date = o.app === "muscu" ? o.date || null : null;
     const ks = Object.keys(docs); if (!ks.length || !ks.some(k => KNOWN.test(k))) return null;
-    if (!ks.every(k => (docs[k] === null || isObj(docs[k])) && !/[<>"]/.test(k))) return null; // un nom de document n'a jamais ces signes (fichier piégé, 24/12)
+    if (!ks.every(k => (docs[k] === null || isObj(docs[k])) && !/[<>"]|^(__proto__|constructor|prototype)$/.test(k))) return null; // un nom de document n'a jamais ces signes (fichier piégé, 24/12)
     const clean = {}; ks.forEach(k => { if (docs[k] != null) clean[k] = docs[k]; });
-    return { docs: clean, date };
+    return { docs: clean, date, cle: isObj(clean.settings) && !!(clean.settings.geminiKey || clean.settings.pollKey) };
   }
   function plan(cur, inc) {
     const add = [], same = [], diff = [];
@@ -37,7 +37,7 @@ const DON = (() => {
     return { add, same, diff };
   }
   // ce qu'on écrit pour un document du fichier : pour les réglages, les clés secrètes de l'app restent
-  const incoming = (k, v, cur) => (k === "settings" && isObj(v) ? Object.assign({}, v, secrets(cur)) : v);
+  const incoming = (k, v, cur) => (k === "settings" && isObj(v) ? Object.assign(noSecret(v), secrets(cur)) : v);
   // ---- tableau pour Excel en français ----
   const num = (v, d) => { const x = +v; if (!isFinite(x)) return ""; const p = 10 ** d; return String(Math.round(x * p) / p).replace(".", ","); };
   const txt = v => { const s = String(v ?? ""); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; }; // jamais lu comme une formule
@@ -97,17 +97,20 @@ function donCount(ids) {
   return parts.length > 1 ? parts.slice(0, -1).join(", ") + " et " + parts[parts.length - 1] : parts[0] || "";
 }
 function donRestoreText(text) {
+  if (String(text || "").length > DON_MAX) { toast("Trop gros : ce n'est pas une sauvegarde de l'app"); return false; }
   const u = DON.unpack(text); if (!u) { toast("Ce n'est pas une sauvegarde de l'app"); return false; }
   const live = liveWorkout(), p = DON.plan(Store.docs, u.docs);
-  if (live) p.add = p.add.filter(k => !(u.docs[k] && u.docs[k].live)); // jamais une 2e séance en cours (V306)
-  S.don = Object.assign({ docs: u.docs, date: u.date }, p); openSheet(donPlanSheet); return true;
+  let enCours = !!live; const vive = k => !!u.docs[k].live; // jamais une 2e séance en cours (V306), et une séance finie ne redevient jamais « en cours »
+  p.add = p.add.filter(k => !vive(k) || (!enCours && (enCours = true))); p.diff = p.diff.filter(k => !vive(k));
+  S.don = Object.assign({ docs: u.docs, date: u.date, cle: u.cle }, p); openSheet(donPlanSheet); return true;
 }
 function donPlanSheet() {
   const P = S.don; if (!P) return ""; const n = P.diff.length;
   const date = P.date ? ` du ${new Date(P.date).toLocaleDateString("fr-FR")}` : "";
   const lines = [P.add.length ? `<p class="sm" style="margin:0 0 6px"><b>${donCount(P.add)}</b> à ajouter.</p>` : "",
     n ? `<p class="sm" style="margin:0 0 6px">${n} élément${n > 1 ? "s" : ""} différent${n > 1 ? "s" : ""} de ce que tu as maintenant (${esc(P.diff.slice(0, 2).map(k => donLabel(k, Store.get(k))).join(", "))}${n > 2 ? "…" : ""}) : ta version est gardée.</p>` : "",
-    P.same.length ? `<p class="xs mut" style="margin:0 0 6px">${P.same.length} déjà dans l'app, identique${P.same.length > 1 ? "s" : ""}.</p>` : ""].join("");
+    P.same.length ? `<p class="xs mut" style="margin:0 0 6px">${P.same.length} déjà dans l'app, identique${P.same.length > 1 ? "s" : ""}.</p>` : "",
+    P.cle ? `<p class="xs mut" style="margin:0 0 6px">Par sécurité, les clés écrites dans le fichier ne sont pas reprises : remets-les dans Profil si besoin.</p>` : ""].join("");
   const none = !P.add.length && !n;
   return `<div><h2 style="margin:0 0 2px">Restaurer la sauvegarde${esc(date)}</h2><p class="xs mut" style="margin:0 0 12px">Rien de ce que tu as déjà n'est effacé sans te le demander.</p>
     ${none ? `<p class="sm">Tout est déjà dans l'app.</p>` : lines}
@@ -117,11 +120,15 @@ function donPlanSheet() {
 }
 // écrit en une fois (un seul enregistrement sur l'appareil), marqué à synchroniser comme Store.set
 function donWrite(ids) {
-  const P = S.don, cur = Store.get("settings", {}), now = Date.now();
-  if (!Store.meta || typeof Store.persist !== "function") { ids.forEach(k => Store.set(k, DON.incoming(k, P.docs[k], cur))); return; }
-  if (Store.fresh) Store.fresh(); // autre onglet (24/12)
+  const P = S.don, now = Date.now(); if (Store.fresh) Store.fresh(); /* autre onglet (24/12) */ const cur = Store.get("settings", {});
+  if (!Store.meta || typeof Store.persist !== "function") { ids.forEach(k => Store.set(k, DON.incoming(k, P.docs[k], cur))); return true; }
+  const old = ids.map(k => [k, Store.docs[k], Store.meta.upd[k], Store.meta.dirty[k]]), back = (o, k, v) => { if (v === undefined) delete o[k]; else o[k] = v; };
   ids.forEach(k => { Store.docs[k] = DON.incoming(k, P.docs[k], cur); Store.meta.upd[k] = now; Store.meta.dirty[k] = true; });
-  Store.persist(); Store.emit(); if (typeof Sync !== "undefined") Sync.soon();
+  if (!Store.persist()) { // appareil plein : tout revient comme avant, et on le dit
+    old.forEach(([k, d, u, y]) => { back(Store.docs, k, d); back(Store.meta.upd, k, u); back(Store.meta.dirty, k, y); }); Store.persist();
+    toast("Cet appareil est plein : rien n'a été restauré. Libère de la place, puis recommence."); return false;
+  }
+  Store.emit(); if (typeof Sync !== "undefined") Sync.soon(); return true;
 }
 function donDone(nAdd, nRep) { S.don = null; closeSheet(); toast(`Restauré : ${nAdd} ajouté${nAdd > 1 ? "s" : ""}${nRep ? ` · ${nRep} remplacé${nRep > 1 ? "s" : ""}` : ""}`); render(); }
 Object.assign(ACT, {
@@ -135,13 +142,13 @@ Object.assign(ACT, {
     <details style="margin-top:12px"><summary class="xs mut">Coller le texte d'une ancienne sauvegarde</summary><textarea id="impTxt" style="margin-top:8px"></textarea><button class="sec" style="width:100%;margin-top:8px" data-act="importGo">Restaurer ce texte</button></details>
     <button class="ghost" style="width:100%;margin-top:8px" data-act="closeSheet">Annuler</button></div>`),
   donPick: () => { if (donInApp()) window.ReactNativeWebView.postMessage(JSON.stringify({ type: "pickFile" })); },
-  donAdd: () => { const P = S.don; if (!P) return; donWrite(P.add); donDone(P.add.length, 0); },
+  donAdd: () => { const P = S.don; if (!P) return; if (donWrite(P.add)) donDone(P.add.length, 0); },
   donAll: () => { const P = S.don; if (!P) return; const n = P.diff.length;
     openSheet(() => `<div><h2 style="margin:0 0 4px">Remplacer ${n > 1 ? `ces ${n} éléments` : "cet élément"} ?</h2><p class="sm" style="margin:0 0 6px">Ta version actuelle sera perdue : ${esc(P.diff.slice(0, 3).map(k => donLabel(k, Store.get(k))).join(", "))}${n > 3 ? "…" : ""}.</p>
       <p class="xs mut" style="margin:0 0 12px">Ce qui n'est pas dans le fichier (séances et repas notés depuis) reste.${P.add.length ? ` Les ${P.add.length} éléments qui manquent sont ajoutés aussi.` : ""}</p>
       <div class="row" style="gap:8px"><button class="sec grow" data-act="donBack">Annuler</button><button class="grow" style="background:var(--red);color:#fff" data-act="donAllOk">Remplacer</button></div></div>`); },
   donBack: () => openSheet(donPlanSheet),
-  donAllOk: () => { const P = S.don; if (!P) return; donWrite([...P.add, ...P.diff]); donDone(P.add.length, P.diff.length); },
+  donAllOk: () => { const P = S.don; if (!P) return; if (donWrite([...P.add, ...P.diff])) donDone(P.add.length, P.diff.length); },
   donCsv: () => openSheet(() => `<div><h2 style="margin:0 0 4px">Tableau pour Excel</h2><p class="xs mut" style="margin:0 0 12px">Un fichier qui s'ouvre dans Excel, Numbers ou Google Sheets.</p>
     <div class="wmenu"><button data-act="donCsvGo" data-v="seances">Séances et séries</button><button data-act="donCsvGo" data-v="repas">Repas du journal</button></div>
     <button class="ghost" style="width:100%;margin-top:8px" data-act="closeSheet">Annuler</button></div>`),

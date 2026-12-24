@@ -79,6 +79,9 @@ async def main():
     await profil(pg); await pg.click("[data-act=mcForgot]"); await pg.fill("#mcMail", "pas une adresse"); await pg.click("[data-act=mcSend]"); check("adresse mal écrite : dit, rien d'envoyé", "Écris ton adresse" in await sheet(pg) and len(M.mails) == 1)
 
     print("\n===== 2. le lien de l'e-mail : choisir le nouveau mot de passe =====")
+    gx = await b.new_context(viewport={"width": 1200, "height": 950}, locale="fr-FR", service_workers="block"); await gx.add_init_script(f"localStorage.setItem('muscu_cfg', JSON.stringify({{ url: '{BASE}', anon: 'faux' }})); localStorage.setItem('muscu_onb_hide', '1')")
+    gp = await gx.new_page(); await gp.goto(BASE + "/#access_token=tok.a.900&refresh_token=ref.a.900&expires_in=3600&type=recovery"); await gp.wait_for_timeout(1500); cadre = [f for f in gp.frames if "inphone" in f.url]
+    check("grand écran : le lien s'ouvre dans le téléphone affiché, pas dans la page autour", bool(cadre) and await cadre[0].evaluate("!!document.querySelector('#mcPw')") and await gp.evaluate("!MC.rec && !S.sheet && !location.hash")); await gx.close()
     await pg.goto("about:blank"); await pg.goto(BASE + "/#access_token=tok.a.900&refresh_token=ref.a.900&expires_in=3600&token_type=bearer&type=recovery"); await pg.wait_for_selector("#mcPw"); check("les jetons ne restent pas dans l'adresse", "access_token" not in pg.url and "access_token" not in await pg.evaluate("location.href"), pg.url); check("le compte concerné est écrit", "a@exemple.test" in await sheet(pg)); await shot(pg, "4-nouveau")
     await pg.fill("#mcPw", "court"); await pg.click("[data-act=mcSave]"); check("trop court : dit, rien ne change", "8 caractères" in await sheet(pg) and DB.users["a@exemple.test"] == "essai-a")
     DB.users["a@exemple.test"] = "ancien-essai"; await pg.fill("#mcPw", "ancien-essai"); await pg.click("[data-act=mcSave]"); await pg.wait_for_selector("text=ancien mot de passe"); check("l'ancien mot de passe : dit", True)

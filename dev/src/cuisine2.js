@@ -129,7 +129,7 @@ function shopListHTML() {
     ${its.length ? `<p class="xs mut">Coché = rangé dans le frigo.</p>` : ""}
     ${its.length ? groups : `<p class="mut sm">Liste vide.</p>`}
     <input id="czShopN" placeholder="Ajouter un article (ex. 6 œufs, 500 g de riz)" style="margin-top:10px"><div class="row" style="margin-top:6px;gap:6px"><select id="czShopA" class="grow">${CZ_AISLES.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}<option value="" selected>Rayon auto</option></select><button class="small" data-act="czShopAdd">+</button></div>
-    <div class="row" style="margin-top:8px;gap:6px">${Store.get("mealplan", null) ? `<button class="sec small grow" data-act="czPlanShop">Depuis mon plan de repas</button>` : ""}${todo.length ? `<button class="sec small grow" data-act="czShare">Partager la liste</button>` : ""}${its.some(s => s.done) ? `<button class="sec small grow" data-act="czShopClear">Retirer les cochés</button>` : ""}</div>
+    <div class="row" style="margin-top:8px;gap:6px">${mealPlan() ? `<button class="sec small grow" data-act="czPlanShop">Depuis mon plan de repas</button>` : ""}${todo.length ? `<button class="sec small grow" data-act="czShare">Partager la liste</button>` : ""}${its.some(s => s.done) ? `<button class="sec small grow" data-act="czShopClear">Retirer les cochés</button>` : ""}</div>
     ${S.czShare ? `<textarea id="czShareTxt" readonly style="margin-top:8px;height:140px">${esc(shopText())}</textarea>` : ""}
     ${tot.k < todo.length ? `<p class="xs mut">${todo.length - tot.k} article(s) sans prix : prix à renseigner dans 💶 Budget.</p>` : ""}</div>`;
 }
@@ -139,7 +139,7 @@ function weekSpent() { const w0 = parseKey(weekKey()).getTime(); return (shopDoc
 function budgetHTML() {
   const P = priceDoc(); const known = Object.entries(P.items || {});
   const todo = shopItems().filter(s => !s.done); const planned = todo.reduce((t, s) => t + (shopCost(s) || 0), 0); const spent = weekSpent(); const B = +P.week || 0;
-  const names = new Map(); [...todo.map(s => s.name), ...recipes().flatMap(r => (r.ings || []).map(i => i.name)), ...(Store.get("mealplan", null)?.days || []).flatMap(d => d.meals.flatMap(m => (m.ingredients || []).map(i => i.name)))]
+  const names = new Map(); [...todo.map(s => s.name), ...recipes().flatMap(r => (r.ings || []).map(i => i.name)), ...(mealPlan()?.days || []).flatMap(d => d.meals.flatMap(m => (m.ingredients || []).map(i => i.name)))]
     .forEach(n => { if (n && !CZ_BASICS.test(normN(n)) && !priceOf(n) && !names.has(normN(n))) names.set(normN(n), n); });
   const row = (key, name, p) => `<div class="entry czprice" data-prow="${esc(key)}" data-n="${esc(name)}" style="align-items:center"><span class="grow sm">${esc(name)}</span><input type="number" inputmode="decimal" step="0.01" min="0" value="${p ? esc(p.price) : ""}" placeholder="€" style="width:76px" data-cz="price"><select data-cz="price" style="width:auto">${[["kg", "€/kg"], ["pc", "€/unité"]].map(([v, l]) => `<option value="${v}" ${(p?.per || "kg") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>`;
   const pct = x => B ? Math.min(100, x / B * 100) : 0;
@@ -176,7 +176,7 @@ function batchFormHTML(B, f) {
 // ---- coût du plan de repas (injecté dans l'onglet Plan, sans toucher nutrition.js) ----
 function planIngs(P) { return (P?.days || []).flatMap(d => d.meals.flatMap(m => (m.ingredients || []).map(i => ({ name: i.name, g: +i.g || 0 })))); }
 function planExtrasHTML() {
-  const P = Store.get("mealplan", null); if (!P?.days?.length) return "";
+  const P = mealPlan(); if (!P?.days?.length) return "";
   const days = P.days.map(d => ({ day: d.day, C: costIngs(d.meals.flatMap(m => m.ingredients || [])) }));
   const tot = costIngs(planIngs(P));
   return `<div class="card czplan"><h2>💶 Coût estimé du plan</h2>${days.map(d => `<div class="row between sm"><span>${esc(d.day)}</span><span>${costTxt(d.C)}</span></div>`).join("")}
@@ -201,7 +201,7 @@ function czPlanHTML() {
   const x = document.createElement("template"); x.innerHTML = planExtrasHTML();
   if (shop) shop.replaceWith(x.content); else T.content.appendChild(x.content);
   // un plan existe déjà : le formulaire « Refaire un plan » est replié
-  const form = Store.get("mealplan", null)?.days?.length ? [...T.content.querySelectorAll(".card")].find(c => (c.querySelector("h2")?.textContent || "").trim() === "Plan de repas") : null;
+  const form = mealPlan()?.days?.length ? [...T.content.querySelectorAll(".card")].find(c => (c.querySelector("h2")?.textContent || "").trim() === "Plan de repas") : null;
   let formH = ""; if (form) { formH = form.outerHTML; form.remove(); }
   const d = document.createElement("div"); d.appendChild(T.content); return d.innerHTML + (form ? czFold("planNew", "🔄 Refaire un plan", () => formH) : "");
 }
@@ -233,7 +233,7 @@ const CZ_ACT = {
     updDay(d => es.forEach(e => d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })))); const out = entriesConsume(es);
     toast(`${es.length} aliment(s) copiés d'hier` + (out ? ` · ${out} retiré(s) du frigo` : "")); render(); },
   czRecShop: el => { const r = czRecipes().find(x => x.id === el.dataset.v); if (!r) return; const n = shopAddMissing(r.ings, r.name); toast(n ? `${n} article(s) ajouté(s) à la liste` : "Tout est déjà dans ton frigo"); },
-  czPlanShop: () => { const P = Store.get("mealplan", null); let ings = planIngs(P);
+  czPlanShop: () => { const P = mealPlan(); let ings = planIngs(P);
     if (!ings.length) ings = (P?.shopping || []).flatMap(s => (s.items || []).map(i => parseIngLine(`${i.qty || ""} ${i.name}`) || { name: i.name }));
     const n = shopAddMissing(ings, "plan"); toast(n ? `${n} article(s) manquant(s) ajouté(s)` : "Rien ne manque"); },
   czShopAdd: () => { const t = ($("#czShopN")?.value || "").trim(); if (!t) return; const p = parseIngLine(t) || { name: t }; const a = $("#czShopA")?.value;

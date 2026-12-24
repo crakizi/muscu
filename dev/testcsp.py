@@ -26,7 +26,7 @@ async def main():
           if "free-exercise-db" in u: return await r.abort()
           await r.fulfill(status=200, headers=h, content_type="application/json", body="{}")
         await ctx.route(lambda u: u.startswith("http"), route); await ctx.add_init_script(ECOUTE)
-        pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:300])); await pg.goto(BASE + path); await pg.wait_for_timeout(700); return pg
+        pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:300])); pg.on("websocket", lambda w: sortis.append(w.url)); await pg.goto(BASE + path); await pg.wait_for_timeout(700); return pg
       pg = await page()
 
       print("\n===== 1. un code glissé dans une donnée =====")

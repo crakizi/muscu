@@ -53,7 +53,7 @@ function homeNextMeal(k, T) {
   const meal = Object.keys(M).find(m => M[m].kcal > 0); if (!meal) return null;
   let dish = null;
   try {
-    const P = Store.get("mealplan", null), wd = JOURS_LONG[parseKey(k).getDay()];
+    const P = mealPlan(), wd = JOURS_LONG[parseKey(k).getDay()];
     const pd = (P && P.days || []).find(x => normN(x.day || "") === wd);
     const eaten = new Set((day(k).entries || []).map(e => normN(e.name)));
     const m = pd && (pd.meals || []).find(x => mealSlot(x.meal) === meal && !eaten.has(normN(x.name)));

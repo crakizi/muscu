@@ -68,12 +68,12 @@ const ACC = {
     location.reload();
   },
   // connexion réussie : ouvrir l'espace du compte. Renvoie true si la page se rouvre (autre espace que celui affiché)
-  enter(sess) {
+  enter(sess, msg) {
     const uid = this.uid(sess); if (!uid) throw new Error("Connexion incomplète, réessaie.");
     Store.fresh(); const s = this.forUid(uid, sess.user && sess.user.email, true);
     if (s !== Store.sfx) Store.leaving = true; // la page ne touche plus à rien avant de se rouvrir
     LS.set(this.CUR, { s }); Sync.setSess(sess);
-    if (s !== Store.sfx) { this.restart("Connecté, synchro en cours"); return true; }
+    if (s !== Store.sfx) { this.restart(msg || "Connecté, synchro en cours"); return true; }
     Store.fresh(); return false;
   },
   // ---------- ce qui a été noté sans compte ----------

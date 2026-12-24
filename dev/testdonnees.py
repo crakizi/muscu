@@ -5,7 +5,7 @@
 # (message « file » vers l'app) et « Choisir le fichier » ouvre le sélecteur de fichiers de l'iPhone (message « pickFile »).
 # Lancer : cd dev && python3 build.py --local && PORT=8822 python3 testdonnees.py   (captures : SHOTS=<dossier>)
 #          et l'app telle qu'en ligne : python3 build.py --pwa && PWA=1 PORT=8822 python3 testdonnees.py
-import asyncio, csv, io, json, os, subprocess, sys, tempfile, time
+import asyncio, csv, io, json, os, re, subprocess, sys, tempfile, time
 
 D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8822")); SHOTS = os.environ.get("SHOTS", "")
 PAGE = "dist/index.html" if os.environ.get("PWA") else "index.local.html"  # PWA=1 : l'app telle qu'en ligne (python3 build.py --pwa), stockage + synchro
@@ -132,7 +132,8 @@ async def main():
       t = await sheet_txt()
       check("texte collé (ancien format) : même résumé avant d'ajouter", "à ajouter" in t, t)
       await click("#sheet [data-act=donAdd]", 500)
-      check("ancien texte : tout revient, clé IA comprise (elle était dans le texte)", await J(DOCS) == orig)
+      orig = json.loads(old_txt); [orig["settings"].pop(k) for k in list(orig["settings"]) if re.search("key$|token|secret|^spotify", k, re.I)]
+      check("ancien texte : tout revient, sauf les clés (24/12 : un fichier piégé pouvait mettre la sienne), et c'est dit", await J(DOCS) == orig and "ne sont pas reprises" in t, t)
       await profil(); await click("[data-act=donRestore]"); await A("document.querySelector('#sheet details').open = true")
       await pg.fill("#impTxt", "pas du json"); await click("#sheet [data-act=importGo]", 400)
       check("texte qui n'est pas une sauvegarde : message clair, rien de changé", "pas une sauvegarde" in (await J("(document.querySelector('.toast') || {}).textContent || ''")) and await J(DOCS) == orig)

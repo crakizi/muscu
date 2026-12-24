@@ -90,7 +90,7 @@ const ACT = {
   delAct: el => { updDay(d => d.acts.splice(+el.dataset.v, 1)); if (S.sheet) renderSheet(); },
   toggleIncomplete: el => updDay(d => d.incomplete = el.checked),
   aiFinish: async () => {
-    const t = dayTotals(S.day), T = tDay(S.day); const eaten = day(S.day).entries.map(e => `${e.meal}: ${e.name} ${e.g} g`).join("; ") || "rien";
+    const t = dayTotals(S.day), T = tDay(S.day); const eaten = day(S.day).entries.slice(0, 80).map(e => `${iaTxt(e.meal, 30)}: ${iaTxt(e.name, 80)} ${r0(e.g)} g`).join("; ") || "rien";
     S.aiOut.today = "…"; render();
     try { await aiText(`${iaCtx("cuisine")}\nDéjà mangé aujourd'hui : ${eaten}. Total : ${r0(t.kcal)} kcal, P ${r0(t.p)} g, G ${r0(t.c)} g, L ${r0(t.f)} g, fibres ${r0(t.fib)} g. Il est ${new Date().getHours()} h.\nReste pour aujourd'hui : ${r0(T.kcal - t.kcal)} kcal, P ${r0(T.p - t.p)} g, G ${r0(T.c - t.c)} g, L ${r0(T.f - t.f)} g.\nDans le frigo et les placards : ${fridgeText() || "inconnu"}. Propose 2 options concrètes pour finir la journée, en privilégiant ce qui est déjà là. ${CHEF_RULES} Si le budget est déjà dépassé, dis-le simplement et propose comment compenser demain sans extrême. Réponds en français, court, sans markdown lourd.`, txt => { S.aiOut.today = txt; const o = $(".ai-out"); if (o) o.textContent = txt; }); }
     catch (e) { S.aiOut.today = aiErr(e); } render();
@@ -102,7 +102,7 @@ const ACT = {
   aiFridgeGo: async () => {
     const txt = $("#fridge").value.trim(); if (!txt && !fridgeItems().length) return; if ($("#fridgeKeep").checked) Store.set("fridge", Object.assign(clone(fridgeDoc()) || {}, { txt }));
     const t = dayTotals(S.day), T = tDay(S.day); S.busy.fridge = true; S.aiOut.fridge = ""; renderSheet();
-    try { await aiText(`${iaCtx("cuisine")}\nÀ la maison : ${txt}${fridgeText() ? ". Inventaire du frigo : " + fridgeText() : ""}.\nReste pour aujourd'hui : ${r0(T.kcal - t.kcal)} kcal et ${r0(T.p - t.p)} g de protéines.\nPropose 1 à 2 recettes faites avec ces ingrédients (il peut manquer au plus 1-2 basiques : sel, épices, huile), qui intègrent des légumes sans effort. ${CHEF_RULES} Ajoute à la fin la version batch pour 3-4 jours (quantités ×, conservation au frigo/congélateur, réchauffage).`, txt2 => { S.aiOut.fridge = txt2; const o = $("#fridgeOut"); if (o) { o.className = "ai-out"; o.textContent = txt2; } }); }
+    try { await aiText(`${iaCtx("cuisine")}\nÀ la maison : ${iaBloc(txt)}${fridgeText() ? ". Inventaire du frigo : " + fridgeText() : ""}.\nReste pour aujourd'hui : ${r0(T.kcal - t.kcal)} kcal et ${r0(T.p - t.p)} g de protéines.\nPropose 1 à 2 recettes faites avec ces ingrédients (il peut manquer au plus 1-2 basiques : sel, épices, huile), qui intègrent des légumes sans effort. ${CHEF_RULES} Ajoute à la fin la version batch pour 3-4 jours (quantités ×, conservation au frigo/congélateur, réchauffage).`, txt2 => { S.aiOut.fridge = txt2; const o = $("#fridgeOut"); if (o) { o.className = "ai-out"; o.textContent = txt2; } }); }
     catch (e) { S.aiOut.fridge = aiErr(e); }
     S.busy.fridge = false; renderSheet();
   },

@@ -36,7 +36,7 @@ function fridgeAdd(list) {
   });
   saveFridgeItems(items);
 }
-function fridgeText() { return fridgeItems().map(i => `${i.name} (${qtyTxt(i)}, ${FRIDGE_ZONES[i.zone || "frigo"]})`).join(", "); }
+function fridgeText() { return fridgeItems().slice(0, 150).map(i => `${iaTxt(i.name, 60)} (${qtyTxt(i)}, ${FRIDGE_ZONES[i.zone || "frigo"]})`).join(", "); }
 
 // ---- péremption (date facultative « exp » sur chaque article, AAAA-MM-JJ) ----
 function expDays(it) { if (!it || !it.exp) return null; const d = parseKey(it.exp), t = parseKey(todayKey()); return Math.round((d - t) / 864e5); }
@@ -123,7 +123,7 @@ function fridgeShopSheet() {
     ${F.err ? `<div class="banner">${esc(F.err)}</div>` : ""}`;
 }
 async function aiShop(text, blob) {
-  return aiJSON(`Tu ranges les courses d'une personne${iaPays() ? ` (pays : ${iaPays()}${iaMagasins() ? ", magasins : " + iaMagasins() : ""})` : ""}. ${text ? "Description : " + text : "Voici une photo du ticket de caisse ou des courses : lis chaque produit alimentaire."}
+  return aiJSON(`Tu ranges les courses d'une personne${iaPays() ? ` (pays : ${iaPays()}${iaMagasins() ? ", magasins : " + iaMagasins() : ""})` : ""}. ${text ? "Description : " + iaBloc(text) : "Voici une photo du ticket de caisse ou des courses : lis chaque produit alimentaire."}
 Pour chaque aliment donne : name (nom simple en français), qty (nombre), unit ("g" pour un poids, "pc" pour des pièces/pots/unités), gPerPc (poids d'une pièce en g si unit=pc), cat (une parmi : laitier, viande, poisson, oeufs, legume, fruit, fromage, boisson, sauce, feculent, surgele, autre), zone (frigo, congel ou placard selon où ça se range), per100 (valeurs nutritionnelles pour 100 g : kcal, p, c, f, fib, sugar, satfat, salt).
 Ignore ce qui n'est pas alimentaire. Réponds UNIQUEMENT en JSON : {"items":[{"name":"","qty":n,"unit":"g","gPerPc":null,"cat":"","zone":"frigo","per100":{"kcal":n,"p":n,"c":n,"f":n,"fib":n,"sugar":n,"satfat":n,"salt":n}}]}`, blob ? [blob] : null);
 }

@@ -75,19 +75,25 @@ const Sync = {
   },
   // ferme la connexion aussi sur le serveur : « local » = cet appareil, « global » = tous. Vrai si le serveur l'a fait (hors ligne : non).
   async end(scope) {
-    if (!this.sess() || !navigator.onLine) return false; const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 4000);
+    if (!this.sess() || !navigator.onLine) return false; const ctl = new AbortController(); let to;
     try {
       const s = await Promise.race([this.token(), new Promise(r => setTimeout(r, 4000))]), c = CFG(); if (!s || !ACC.mine()) return false;
-      const r = await fetch(c.url + "/auth/v1/logout?scope=" + scope, { method: "POST", signal: ctl.signal, headers: { apikey: c.anon, Authorization: "Bearer " + s.access_token } }); return r.ok;
+      to = setTimeout(() => ctl.abort(), 4000); const r = await fetch(c.url + "/auth/v1/logout?scope=" + scope, { method: "POST", signal: ctl.signal, headers: { apikey: c.anon, Authorization: "Bearer " + s.access_token } }); return r.ok;
     } catch (e) { return false; } finally { clearTimeout(to); }
   },
   async logoutAll() {
+    if (navigator.onLine && Object.keys(Store.meta.dirty).length) await Promise.race([this.run(true), new Promise(r => setTimeout(r, 5000))]); // d'abord envoyer : après, la connexion est fermée
     if (!await this.end("global")) { toast("Ça n'a pas marché : tes autres appareils restent connectés. Réessaie avec internet."); return; }
     closeSheet(); await this.logout("Déconnecté de tous tes appareils. Chacun se ferme en une heure au plus.");
   },
-  async token() {
-    let s = this.sess(); if (!s) return null;
-    if (Date.now() > s.expires_at - 60000) {
+  // un seul renouvellement à la fois : deux demandes avec le même jeton pourraient fermer la connexion
+  token() {
+    const s = this.sess(); if (!s) return Promise.resolve(null); if (Date.now() <= s.expires_at - 60000) return Promise.resolve(s);
+    if (this._rt !== s.refresh_token) { const p = this._rp = this.renew().finally(() => { if (this._rp === p) this._rt = null; }); this._rt = s.refresh_token; }
+    return this._rp;
+  },
+  async renew() {
+    let s = this.sess(); {
       const c = CFG(), rt = s.refresh_token, same = () => { const n = this.sess(); return !!n && n.refresh_token === rt; }; // déconnexion ou autre onglet pendant la demande
       const r = await fetch(c.url + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: c.anon, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: rt }) });
       if (!r.ok) { if (!same()) return this.sess(); if (r.status === 400 || r.status === 401) { this.setSess(null); throw new Error("reconnecte-toi dans Profil"); } throw new Error("connexion"); }

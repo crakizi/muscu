@@ -56,6 +56,7 @@ html=f'''<!DOCTYPE html>
 if target=='pwa' or '--csp' in sys.argv:
   assert '\r' not in html, 'retour chariot : empreinte fausse'
   code=html[html.rindex('<script>')+8:html.rindex('</script>')]
+  assert code.strip()==js.strip(), 'empreinte prise sur le mauvais script'
   emp=base64.b64encode(hashlib.sha256(code.encode('utf-8')).digest()).decode()
   base=(cfg['url'] if target=='pwa' else '') or ''
   csp='; '.join(["default-src 'none'", f"script-src 'self' 'sha256-{emp}'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://cdn.jsdelivr.net",

@@ -74,7 +74,7 @@ function viewKitchen() {
 }
 // ---- plan de repas (IA) ----
 function mealPlanHTML() {
-  const P = Store.get("mealplan", null); const o = S.mpOpt || (S.mpOpt = { days: 5, meals: 4, batch: true, time: 30, likes: "" });
+  const P = mealPlan(); const o = S.mpOpt || (S.mpOpt = { days: 5, meals: 4, batch: true, time: 30, likes: "" });
   const T = targets();
   const form = `<div class="card"><h2>Plan de repas</h2><p class="sm mut">Construit sur tes cibles (${T.kcal} kcal · P ${T.p} g · G ${T.c} g · L ${T.f} g), ton frigo, tes magasins et ton matériel de cuisine.</p>
     <h3>Nombre de jours</h3><div class="chips">${[3, 5, 7].map(n => `<button class="chip ${o.days === n ? "on" : ""}" data-act="mpSet" data-k="days" data-v="${n}">${n} jours</button>`).join("")}</div>
@@ -93,16 +93,24 @@ function mealPlanHTML() {
   const shop = (P.shopping || []).map(s => `<h3>${esc(s.aisle)}</h3>${(s.items || []).map(i => `<label class="row" style="gap:8px"><input type="checkbox" style="width:18px;height:18px"><span class="sm">${esc(i.name)} <span class="mut">${esc(i.qty || "")}</span></span></label>`).join("")}`).join("");
   return `${days}<div class="card"><h2>🛒 Liste de courses</h2>${shop || `<p class="mut sm">—</p>`}</div>${P.batch ? `<div class="card"><h2>🍱 Batch cooking</h2><div class="sm" style="white-space:pre-wrap">${esc(P.batch)}</div></div>` : ""}${form}`;
 }
+// plan reçu ou gardé : seulement des jours avec des repas nommés (une réponse incomplète bloquait l'écran, 24/12)
+function mpClean(P) {
+  const ok = x => !!x && typeof x === "object" && !Array.isArray(x), arr = (v, f) => (Array.isArray(v) ? v : []).filter(ok).filter(f || (() => true)), nm = x => typeof x.name === "string" && x.name.trim(), n = v => Math.min(1e5, Math.max(0, +v || 0));
+  if (!ok(P)) return null;
+  const days = arr(P.days).map((d, i) => Object.assign({}, d, { day: typeof d.day === "string" ? d.day : "Jour " + (i + 1), meals: arr(d.meals, nm).map(m => Object.assign({}, m, { kcal: n(m.kcal), p: n(m.p), c: n(m.c), f: n(m.f), ingredients: arr(m.ingredients, nm).map(x => Object.assign({}, x, { g: n(x.g) })) })) })).filter(d => d.meals.length);
+  return days.length ? Object.assign({}, P, { days, shopping: arr(P.shopping).map(s => Object.assign({}, s, { items: arr(s.items, nm) })).filter(s => s.items.length) }) : null;
+}
+const mealPlan = () => mpClean(Store.get("mealplan", null));
 async function mealPlanGo() {
   const o = S.mpOpt; o.likes = $("#mpLikes")?.value || ""; const T = targets();
   S.busy.mp = true; render();
   try {
-    const res = await aiJSON(`${iaCtx("cuisine")}
+    const res = mpClean(await aiJSON(`${iaCtx("cuisine")}
 Crée un PLAN DE REPAS de ${o.days} jours, ${o.meals} repas par jour, qui atteint chaque jour ≈ ${T.kcal} kcal (±5 %), protéines ≥ ${T.p} g, glucides ≈ ${T.c} g, lipides ≈ ${T.f} g, fibres ≥ ${FIB_GOAL} g, et des légumes chaque jour (soupes, veloutés, poêlées de surgelés, sauces mixées).
-Temps de cuisine max ${o.time} min par repas. ${o.batch ? "Organise-le en BATCH COOKING : 1 ou 2 sessions de cuisine (dimanche/mercredi) et des restes réutilisés." : ""} Utilise en priorité ce qui est déjà à la maison : ${fridgeText() || "inconnu"}. Produits faciles à trouver ${iaMagasins() ? "chez " + iaMagasins() : "en supermarché"}. ${o.likes ? "Contraintes : " + o.likes + "." : ""}
+Temps de cuisine max ${o.time} min par repas. ${o.batch ? "Organise-le en BATCH COOKING : 1 ou 2 sessions de cuisine (dimanche/mercredi) et des restes réutilisés." : ""} Utilise en priorité ce qui est déjà à la maison : ${fridgeText() || "inconnu"}. Produits faciles à trouver ${iaMagasins() ? "chez " + iaMagasins() : "en supermarché"}. ${o.likes ? "Contraintes : " + iaTxt(o.likes, 300) + "." : ""}
 Valeurs nutritionnelles réalistes (tables Ciqual/USDA), ingrédients pesés CRUS en grammes.
-Réponds UNIQUEMENT en JSON : {"days":[{"day":"Lundi","meals":[{"meal":"Petit-déjeuner","name":"...","kcal":0,"p":0,"c":0,"f":0,"prep_min":10,"photo_en":"short English visual description of the finished dish (main ingredients, plating)","ingredients":[{"name":"flocons d'avoine","g":80}],"steps":"1. ... 2. ... (temps, feu/four °C)"}]}],"shopping":[{"aisle":"Viandes","items":[{"name":"blanc de poulet","qty":"1,2 kg"}]}],"batch":"plan de la session batch cooking, étape par étape"}`);
-    if (!res?.days?.length) throw { message: "plan vide" };
+Réponds UNIQUEMENT en JSON : {"days":[{"day":"Lundi","meals":[{"meal":"Petit-déjeuner","name":"...","kcal":0,"p":0,"c":0,"f":0,"prep_min":10,"photo_en":"short English visual description of the finished dish (main ingredients, plating)","ingredients":[{"name":"flocons d'avoine","g":80}],"steps":"1. ... 2. ... (temps, feu/four °C)"}]}],"shopping":[{"aisle":"Viandes","items":[{"name":"blanc de poulet","qty":"1,2 kg"}]}],"batch":"plan de la session batch cooking, étape par étape"}`));
+    if (!res) throw { message: "plan vide" };
     Store.set("mealplan", Object.assign(res, { created: Date.now(), opt: clone(o) }));
   } catch (e) { toast(aiErr(e)); }
   S.busy.mp = false; render();
@@ -153,7 +161,7 @@ const NUT_ACT = {
   mpSet: el => { S.mpOpt.likes = $("#mpLikes")?.value || S.mpOpt.likes; S.mpOpt[el.dataset.k] = +el.dataset.v; render(); },
   mpBatch: () => { S.mpOpt.likes = $("#mpLikes")?.value || S.mpOpt.likes; S.mpOpt.batch = !S.mpOpt.batch; render(); },
   mpGo: () => mealPlanGo(),
-  mpEat: el => { const P = Store.get("mealplan"); const m = P.days[+el.dataset.d].meals[+el.dataset.m]; const g = (m.ingredients || []).reduce((t, i) => t + (+i.g || 0), 0) || 100;
+  mpEat: el => { const P = mealPlan(); const m = P.days[+el.dataset.d].meals[+el.dataset.m]; const g = (m.ingredients || []).reduce((t, i) => t + (+i.g || 0), 0) || 100;
     const per100 = { kcal: m.kcal / g * 100, p: m.p / g * 100, c: m.c / g * 100, f: m.f / g * 100, fib: 0, sugar: 0, satfat: 0, salt: 0 };
     S.day = todayKey(); updDay(d => d.entries.push(makeEntry({ name: m.name, per100, src: "plan" }, g, m.meal || "")));
     const out = (m.ingredients || []).filter(i => typeof fridgeConsume === "function" && fridgeConsume(i.name, +i.g || 0)).length; toast("Ajouté à aujourd'hui ✓" + (out ? ` · ${out} ingrédient(s) retiré(s) du frigo` : "")); },
