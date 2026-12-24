@@ -67,6 +67,21 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.com.crakizi.muscu.app",
+          "bundleIdentifier": "com.crakizi.muscu.app.widgets",
+          "enablePushNotifications": false,
+          "widgets": []
+        }
       ]
     ],
     "experiments": {

@@ -3,9 +3,11 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { demarrerCarte } from '@/data/carte-run';
 import { useTokens } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
+demarrerCarte(); // carte de la séance sur l'écran verrouillé (iPhone seulement) : dès le démarrage, même si iOS rouvre l'app sans l'afficher
 
 // Étape 1 de la migration : une seule page, qui affiche l'app actuelle (voir src/app/index.tsx).
 // Les écrans refaits en natif (Séance, Nutrition…) arriveront ici, un par un.

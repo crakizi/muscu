@@ -60,7 +60,7 @@ test('app coupée avant que la page ait écrit : la série revient à la relance
 });
 test('série retirée exprès dans l’app : une relance ne la remet pas', () => {
   const m = moteur([{ id: 'bench', sets: [] }]); let f = ouvrir(m); f = envoyer(recevoir(f, [appui(f, 1, T0 + MIN)]), m.charger(), T0 + MIN);
-  m.w().ex[0].sets = []; f = envoyer(f, m.charger(), T0 + 5 * MIN, true); assert.equal(reps(m), '');
+  m.w().ex[0].sets = []; f = envoyer(f, m.charger(), T0 + 5 * MIN, true); assert.equal(reps(m), ''); assert.equal(f.ordres.length, 0);
 });
 test('app fermée pendant 4 séries : la carte avance sans le moteur, tout arrive ensuite dans l’ordre', () => {
   const m = moteur([{ id: 'bench', sets: [] }, { id: 'squat', sets: [] }]); let f = ouvrir(m), t = T0;

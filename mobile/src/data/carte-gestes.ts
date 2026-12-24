@@ -18,8 +18,8 @@ export type Ordre = { g: string; s: string; at: number } & (
   | { k: 'pend'; i: number; e: string; n: number; pend: Pend[] }
   | { k: 'reprise' });
 export type Reponse = { g: string; r: 'ok' | 'deja' | 'fini' | 'absent' | 'attente' };
-export type Fichier = { v: 1; etat: Etat; ordres: Ordre[]; vus: string[]; recus: Ordre[]; der: { cle: string; at: number } | null };
-export const FICHIER0: Fichier = { v: 1, etat: ETAT0, ordres: [], vus: [], recus: [], der: null };
+export type Fichier = { v: 1; etat: Etat; ordres: Ordre[]; vus: string[]; recus: Ordre[]; der: { cle: string; at: number } | null; lance: string | null }; // lance : séance dont la carte a déjà été posée (enlevée à la main, elle ne revient pas)
+export const FICHIER0: Fichier = { v: 1, etat: ETAT0, ordres: [], vus: [], recus: [], der: null, lance: null };
 
 const JOUR = 864e5, VUS_MAX = 300, DOUBLE = 10 * 60000;
 export const GARDE_RECUS = JOUR, GARDE_ABSENTS = 7 * JOUR;
@@ -30,7 +30,7 @@ export function lireFichier(txt: string | null | undefined): Fichier {
     const f = JSON.parse(txt || 'null') as Partial<Fichier> | null; if (!f || typeof f !== 'object') return FICHIER0;
     const L = <T,>(x: unknown) => (Array.isArray(x) ? x as T[] : []);
     const e = f.v === 1 && f.etat && typeof f.etat === 'object' ? { ...ETAT0, ...f.etat } : ETAT0;
-    return { v: 1, etat: e, ordres: L<Ordre>(f.ordres).filter(o => o && o.g && o.s), vus: L<string>(f.vus), recus: L<Ordre>(f.recus).filter(o => o && o.g), der: f.der ?? null };
+    return { v: 1, etat: e, ordres: L<Ordre>(f.ordres).filter(o => o && o.g && o.s), vus: L<string>(f.vus), recus: L<Ordre>(f.recus).filter(o => o && o.g), der: f.der ?? null, lance: typeof f.lance === 'string' ? f.lance : null };
   } catch { return FICHIER0; }
 }
 

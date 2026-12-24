@@ -631,6 +631,12 @@ export const INJECT = `(function(){
       uTripAnswer: function(yes, to, back){ return typeof uTripAnswer === 'function' ? uTripAnswer(!!yes, to, !!back) : false; },
       // ouvrir un onglet de l'app complète (fonctions pas encore refaites en natif)
       tab: function(v, k){ if (k) S.day = k; S.tab = v; S.sheet = null; render(); return true; },
+      vmNow: function(){ var v = window.__mb.vm(); return { live: v.live ? { id: v.live.id } : null, programs: (v.programs || []).map(function(p){ return { name: p.name }; }) }; }, // une séance en cours ? (liens)
+      // liens des widgets (24/12) : recettes qui finissent le frigo, feuille « Ajouter » sur la photo ou la description
+      lien: function(v){ S.sheet = null;
+        if (v === 'recettes') { S.tab = 'fridge'; S.kTab = 'recettes'; S.czUrgent = true; render(); return true; }
+        if (typeof resetAdd !== 'function' || typeof addSheet !== 'function') return false;
+        S.day = todayKey(); S.tab = 'today'; render(); resetAdd(''); S.add.tab = v === 'photo' ? 'photo' : 'ia'; openSheet(addSheet); return true; },
       // pastille « séance en cours » de l'app iPhone (06/12) : place en bas de la page pour ne pas cacher la fin
       pill: function(on){ document.documentElement.style.setProperty('--mb-pill', on ? '72px' : '0px'); return true; },
       // séance ouverte par-dessus une page : « Séance » allumé dans la barre (null : la barre telle que la page la dessine)
