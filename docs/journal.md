@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 25/12/2026 — Accord unique à l'inscription (branche `claude/securite-suite-3ec291`, pas publié, pas poussé)
+- **Choix de Vuthy (Q85)** : une seule demande, à « Créer le compte », sans nommer le service d'analyse ; son nom est dans la politique de confidentialité. Jamais de question au moment de la photo.
+- **Dans l'app** : « J'accepte » ou « Non merci, je note à la main » ; les deux créent le compte. Sans « oui », un compte n'envoie rien à analyser (textes, photos, images de plats). Se change dans Profil.
+- **Enregistré** dans le document `accord` (réponse et date), synchronisé ; ne passe jamais à un autre compte, ni par une sauvegarde.
+- **Avant d'ouvrir les inscriptions** : mettre la politique de confidentialité en ligne et son adresse dans `ACCORD.url` (le lien reste caché tant qu'elle est vide).
+- **À valider** : V448. **Tests** : `testmoncompte.py` 50.
+
 ## 24/12/2026 — Suite de la sécurité : profil, base, page, connexion (branches `claude/securite-suite-3ec291` et `claude/securite-amis`, pas publié, pas poussé)
 - **Profil dans le code (Q37, choix C)** : plus rien d'écrit d'avance. Tout ce que l'IA sait vient du profil et du journal de chacun (`iactx.js`) ; données d'exemple inventées ; âge, taille et poids vides pour une nouvelle personne.
 - **Base** : `schema.sql` au niveau du serveur, 3 corrections prêtes dans `dev/migrations/` (droits, limites par compte, musique) et `supprimer-compte.sql`. **Rien n'est appliqué** : A15 à A18.

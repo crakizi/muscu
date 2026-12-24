@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 24/12/2026 : **274 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 24/12/2026 : **275 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -9,7 +9,7 @@ _Relevé du 24/12/2026 : **274 décisions** de Vuthy. Fichier public : aucune do
 - « Refusé : … » = idée écartée, ne pas la reproposer.
 - Décidé ne veut pas dire codé : pour savoir ce qui est en ligne, lire `ETAT.md`.
 
-## Produit (20)
+## Produit (21)
 
 - (date inconnue) — Refusé : roue de réduction, compte à rebours, écran de paiement avant d'avoir essayé, demande de note trop tôt, « IMC surpoids »
 - 17/11 — L'app marche hors ligne, se synchronise avec Supabase, et la clé IA (Gemini) est saisie par la personne dans l'app
@@ -31,6 +31,7 @@ _Relevé du 24/12/2026 : **274 décisions** de Vuthy. Fichier public : aucune do
 - 24/12 — Accord d'un parent en dessous de l'âge légal du pays (15 ans en France, 14 en Espagne, 16 en Allemagne…) ; la façon de le recueillir est la question Q87
 - 24/12 — Toute l'IA est réservée aux 18 ans et plus (photo du repas, coach, plans, photos de plats) : cachée pour un mineur, et contrôlée **sur le serveur**
 - 24/12 — Le coach et toute demande à l'IA se servent du profil de chaque personne, jamais d'un profil écrit dans le code ; champs facultatifs « depuis quand », « organisation des séances », « autres sports », à montrer en maquette avant de coder
+- 25/12 — Analyse des photos et des repas (ferme Q85) : **une seule demande, à l'inscription**, sans nommer le service ; son nom est dans la politique de confidentialité. Jamais de question au moment de la photo
 
 ## Organisation (17)
 

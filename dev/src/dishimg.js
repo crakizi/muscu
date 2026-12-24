@@ -70,6 +70,7 @@ async function diPollinations(prompt, seed) {
   throw { code: "busy" };
 }
 async function diGenerate(k, fresh) {
+  if (typeof ACCORD !== "undefined" && !ACCORD.ok()) throw { code: "noaccord" }; // aucun envoi sans le « oui » du compte
   const m = DI.meta[k]; const prompt = dishPrompt(m); const seed = fresh ? Math.floor(Math.random() * 1e9) : dishHash(k);
   const out = (await diPollinations(prompt, seed)) || (await diGemini(prompt));
   if (!out) throw { code: "nokey" };
@@ -84,7 +85,7 @@ function diRevoke(k) { if (String(DI.urls[k] || "").startsWith("blob:")) URL.rev
 function diImgErr(k) { if (DI.state[k] === "err") return; DI.state[k] = "err"; diRevoke(k); delete DI.urls[k]; diDel(k).catch(() => {}); diShow(k); }
 function diInner(k) {
   if (DI.urls[k]) return `<img src="${esc(DI.urls[k])}" alt="" data-imgko="dish" data-v="${esc(k)}">`;
-  if (DI.state[k] === "err") return `<span class="dimg-ph">📷<small>${{ nokey: "Clé à ajouter", badkey: "Clé refusée", nobalance: "Solde vide", offline: "Hors ligne" }[DI.why] || "Réessayer"}</small></span>`;
+  if (DI.state[k] === "err") return `<span class="dimg-ph">📷<small>${{ nokey: "Clé à ajouter", badkey: "Clé refusée", nobalance: "Solde vide", offline: "Hors ligne", noaccord: "Analyse coupée" }[DI.why] || "Réessayer"}</small></span>`;
   return `<span class="dimg-ph"><span class="spin"></span></span>`;
 }
 async function diPump() {
@@ -128,7 +129,7 @@ function dishSheet() {
     <p class="xs mut">Photo générée par IA pour illustrer le plat : l'aspect réel peut varier.</p>`;
 }
 const DISH_ACT = {
-  dishView: (el, ev) => { ev?.stopPropagation?.(); const k = el.dataset.v; if (DI.state[k] === "err") { if (["nokey", "badkey"].includes(DI.why)) { toast("Ajoute ta clé Pollinations dans Profil → Photos des plats"); return; } if (DI.why === "nobalance") { toast("Solde Pollinations vide : fais une Quête sur enter.pollinations.ai"); return; } delete DI.state[k]; diEnsure(k); diShow(k); return; } if (!DI.urls[k]) return; S.dishSheet = k; openSheet(dishSheet); },
+  dishView: (el, ev) => { ev?.stopPropagation?.(); const k = el.dataset.v; if (DI.state[k] === "err") { if (DI.why === "noaccord" && !ACCORD.ok()) { toast(ACCORD.NON); return; } if (["nokey", "badkey"].includes(DI.why)) { toast("Ajoute ta clé Pollinations dans Profil → Photos des plats"); return; } if (DI.why === "nobalance") { toast("Solde Pollinations vide : fais une Quête sur enter.pollinations.ai"); return; } delete DI.state[k]; diEnsure(k); diShow(k); return; } if (!DI.urls[k]) return; S.dishSheet = k; openSheet(dishSheet); },
   dishRegen: async el => { const k = el.dataset.v; DI.state[k] = "loading"; renderSheet();
     await diDel(k).catch(() => {}); diRevoke(k); delete DI.urls[k]; diShow(k); DI.queue.unshift({ k, fresh: true }); diPump(); },
 };

@@ -78,7 +78,7 @@ const ACC = {
   },
   // ---------- ce qui a été noté sans compte ----------
   real(k, v) { // vraies notes seulement : pas les pas et le sommeil ajoutés par Santé, ni les réglages
-    if (!v || /^(settings|checkinSeen|stepLvlNo)$|^rest-old-/.test(k)) return false; if (!k.startsWith("d-")) return true;
+    if (!v || /^(settings|accord|checkinSeen|stepLvlNo)$|^rest-old-/.test(k)) return false; if (!k.startsWith("d-")) return true;
     return Object.keys(v).some(x => !["steps", "sleep", "health"].includes(x) && v[x] && (typeof v[x] !== "object" || Object.keys(v[x]).length));
   },
   side() { // { s, meta, docs, ids } ou null
@@ -99,8 +99,8 @@ const ACC = {
   },
   join(a, own) {
     const live = liveWorkout(), now = Date.now(), put = (k, v) => { Store.docs[k] = v; Store.meta.upd[k] = now; Store.meta.dirty[k] = true; }; Store.fresh();
-    if (own) Object.keys(a.meta.dirty || {}).forEach(k => put(k, a.docs[k] ?? null)); // son espace : seulement ce qui n'était pas encore parti, comme à une connexion d'avant
-    else Object.keys(a.docs).forEach(k => { const v = a.docs[k], m = Store.docs[k]; if (v == null || (v.live && live)) return;
+    if (own) Object.keys(a.meta.dirty || {}).forEach(k => k !== "accord" && put(k, a.docs[k] ?? null)); // son espace : seulement ce qui n'était pas encore parti, comme à une connexion d'avant
+    else Object.keys(a.docs).forEach(k => { const v = a.docs[k], m = Store.docs[k]; if (v == null || k === "accord" || (v.live && live)) return; // l'accord ne passe jamais d'une personne à une autre
       if (m == null) return put(k, v);
       const n = /^d-|^(favs|recipes|foods|fridge|notes|bilans|pains|prices|batch|imports)$/.test(k) ? this.fill(m, v) : k === "program" && v.customEx ? Object.assign({}, m, { customEx: this.fill(m.customEx || {}, v.customEx) }) : m;
       if (DON.stable(n) !== DON.stable(m)) put(k, n); });
@@ -110,7 +110,7 @@ const ACC = {
   },
   // après la première synchro réussie de cette page
   after() {
-    if (this._done) return; this._done = true; const a = this.side(); if (!a) return;
+    ACCORD.apply(); if (this._done) return; this._done = true; const a = this.side(); if (!a) return;
     if (this.unknown(a.meta)) { if (this.proven(a)) this.join(a, true); return; }
     const no = a.meta.no || {}, uid = Store.meta.own; if (no[uid] >= a.ids.length || S.sheet || isEditing() || liveWorkout()) return;
     this.refuse(a); $$(".toast").forEach(x => { x.style.display = "none"; }); openSheet(this.sheet); // demandé une seule fois ; ensuite dans Profil

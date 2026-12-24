@@ -59,7 +59,7 @@ const Sync = {
     const r = await fetch(c.url + path, { method: "POST", headers: { apikey: c.anon, "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.msg || j.error_description || j.message || "Erreur " + r.status);
-    if (!j.access_token) throw new Error("Compte créé : confirme ton e-mail puis connecte-toi.");
+    if (!j.access_token) throw Object.assign(new Error("Compte créé : confirme ton e-mail puis connecte-toi."), { wait: true });
     if (ACC.enter({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, user: { id: j.user?.id, email: j.user?.email } })) return; // la page se rouvre sur les données de ce compte
     await this.run(true);
   },
@@ -155,6 +155,7 @@ const Sync = {
 const aiSettings = () => Store.get("settings", {});
 async function blobToB64(b) { return await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(b); }); }
 async function gemini(parts, json) {
+  if (!ACCORD.ok()) throw { code: "no_key", message: ACCORD.NON }; // aucun envoi sans le « oui » du compte
   const key = aiSettings().geminiKey;
   if (!key) throw { code: "no_key", message: "Ajoute ta clé IA gratuite (Gemini) dans Profil → IA." };
   if (!navigator.onLine) throw { code: "offline", message: "Pas de connexion : l'IA revient dès que tu as internet." };
@@ -211,7 +212,7 @@ function syncCardHTML() {
   return `<div class="card"><h2>Synchronisation iPhone ↔ Mac</h2>
     ${!c.url ? `<p class="sm mut">Pas encore configurée.</p><label>URL Supabase</label><input id="cfgUrl" placeholder="https://xxxx.supabase.co"><label>Clé publique (anon)</label><input id="cfgAnon"><button class="small" style="margin-top:8px" data-act="cfgSave">Enregistrer</button>`
       : s ? `<p class="sm">Connecté : <b>${esc(s.user?.email || "")}</b><br><span class="xs mut">${Store.lastSync ? "Dernière synchro : " + new Date(Store.lastSync).toLocaleTimeString("fr-FR") : "Synchro en attente"}${Object.keys(Store.meta.dirty).length ? ` · ${Object.keys(Store.meta.dirty).length} modif(s) à envoyer` : ""}</span></p>
-        <div class="row"><button class="small" data-act="syncNow">Synchroniser maintenant</button><button class="small sec" data-act="logout">Se déconnecter</button></div><button class="linkbtn" style="display:block;padding:12px 0 0;min-height:44px;font-size:13px;font-weight:400;color:var(--mut)" data-act="logoutAll">Se déconnecter de tous mes appareils…</button>${MC.delHTML()}`
+        <div class="row"><button class="small" data-act="syncNow">Synchroniser maintenant</button><button class="small sec" data-act="logout">Se déconnecter</button></div><button class="linkbtn" style="display:block;padding:12px 0 0;min-height:44px;font-size:13px;font-weight:400;color:var(--mut)" data-act="logoutAll">Se déconnecter de tous mes appareils…</button>${ACCORD.profilHTML()}${MC.delHTML()}`
       : `${ACC.loginHTML()}<p class="xs mut">Connecte-toi avec le même compte sur l'iPhone et le Mac pour avoir les mêmes données.</p><label>E-mail</label><input id="auEmail" type="email" autocomplete="username"><label>Mot de passe</label><input id="auPass" type="password" autocomplete="current-password">
         <div class="row" style="margin-top:8px"><button class="grow" data-act="login">Se connecter</button><button class="sec grow" data-act="signup">Créer le compte</button></div>${MC.forgotHTML()}${Store.meta.own ? `<button class="ghost" style="width:100%;margin-top:8px" data-act="logout">Se déconnecter de cet appareil</button>` : ""}`}
   </div>${ACC.cardHTML()}
@@ -227,7 +228,6 @@ function syncCardHTML() {
 const PLATFORM_ACT = Object.assign({}, ACC_ACT, {
   cfgSave: () => { LS.set("muscu_cfg", { url: $("#cfgUrl").value.trim().replace(/\/$/, ""), anon: $("#cfgAnon").value.trim() }); render(); },
   login: async () => { try { await Sync.auth("login", $("#auEmail").value.trim(), $("#auPass").value); if (!Store.leaving) toast("Connecté, synchro en cours"); } catch (e) { toast(e.message); } render(); },
-  signup: async () => { try { await Sync.auth("signup", $("#auEmail").value.trim(), $("#auPass").value); if (!Store.leaving) toast("Compte créé et connecté"); } catch (e) { toast(e.message); } render(); },
   logout: () => Sync.logout(),
   logoutAll: () => openSheet(() => `<div><h2 style="margin:0 0 4px">Se déconnecter partout ?</h2><p class="sm">Ton compte se ferme ici et sur tous tes autres appareils. Utile si tu as perdu un téléphone. Tes données ne sont pas effacées.</p>
     <button style="width:100%;margin-top:8px" data-act="logoutAllOk">Se déconnecter partout</button><button class="ghost" style="width:100%;margin-top:8px" data-act="closeSheet">Annuler</button></div>`),

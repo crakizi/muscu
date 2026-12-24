@@ -65,7 +65,7 @@ const MC = {
       try { await phLoad(); for (const p of PH.list.slice()) await phDel(p.id); for (const id of cx) await exMediaSet(id, null); } catch (e) {}
       const a = ACC.anon(); if (LS_raw(ACC.keys(a.s)[1]) === null) LS.set(ACC.keys(a.s)[1], { upd: {}, dirty: {}, lastPull: null }); LS.set(ACC.CUR, { s: a.s });
     } else { // tout sera à envoyer si la personne crée un autre compte
-      const now = Date.now(); ids.forEach(d => { if (Store.docs[d] === null) delete Store.docs[d]; }); Store.meta = { upd: Object.fromEntries(Object.keys(Store.docs).map(d => [d, now])), dirty: Object.fromEntries(Object.keys(Store.docs).map(d => [d, true])), lastPull: null }; if (!Store.persist()) LS.set(k[1], { upd: {}, dirty: {}, lastPull: null }); /* appareil plein : le suivi court suffit */ LS.set(ACC.CUR, { s: Store.sfx });
+      const now = Date.now(); ids.forEach(d => { if (Store.docs[d] === null || d === "accord") delete Store.docs[d]; }); Store.meta = { upd: Object.fromEntries(Object.keys(Store.docs).map(d => [d, now])), dirty: Object.fromEntries(Object.keys(Store.docs).map(d => [d, true])), lastPull: null }; if (!Store.persist()) LS.set(k[1], { upd: {}, dirty: {}, lastPull: null }); /* appareil plein : le suivi court suffit */ LS.set(ACC.CUR, { s: Store.sfx });
     }
     LS.set("sp_pending", null); Sync.setSess(null);
   }
@@ -110,6 +110,44 @@ const MC_ACT = {
     const wipe = !!m.wipe; await MC.local(wipe); ACC.restart(wipe ? "Compte supprimé, données de cet appareil effacées." : "Compte supprimé. Tes données restent sur cet appareil.");
   }
 };
+// ---------- L'ACCORD, UNE SEULE FOIS, À L'INSCRIPTION (décision du 24/12 : jamais de question au moment de la photo) ----------
+//  · document « accord » { v, on, at } : synchronisé, donc valable sur tous les appareils du compte ; se change dans Profil ;
+//  · un compte sans « oui » n'envoie rien à analyser (gemini() et les images de plats) ; sans compte, rien ne change ;
+//  · la réponse attend dans muscu_accord tant que le compte n'est pas ouvert (page rouverte, e-mail à confirmer), puis va dans SON espace.
+//  · le nom du service est dans la politique de confidentialité : ACCORD.url, à remplir avant d'ouvrir les inscriptions.
+const ACCORD = {
+  V: 1, KEY: "muscu_accord", url: "", NON: "L'analyse est coupée pour ton compte. Tu peux l'activer dans Profil.",
+  on() { return (Store.get("accord", null) || {}).on === true; },
+  ok() { return !Store.meta.own || this.on(); },
+  set(on, at) { Store.set("accord", { v: this.V, on: !!on, at: at || Date.now() }); },
+  // après une synchro réussie : la réponse donnée à l'inscription, sauf si le compte en a une plus récente
+  apply() {
+    const w = LS.get(this.KEY, null), s = Sync.sess(); if (!w || !s || !ACC.mine() || String(s.user?.email || "").toLowerCase() !== w.mail) return;
+    const a = Store.get("accord", null); LS.set(this.KEY, null); if (!a || !(a.at >= w.at)) this.set(w.on, w.at);
+  },
+  sheet() {
+    const m = S.ac || (S.ac = {}), d = m.busy ? "disabled" : "";
+    return `<div><h2 style="margin:0 0 6px">Tes données restent à toi</h2>
+      <p class="sm" style="margin:0 0 8px">Pour calculer tes calories et te donner des conseils, l'app utilise ton profil, tes repas, tes photos de plats, tes séances, ton sommeil et ton humeur.</p>
+      <p class="sm" style="margin:0 0 8px">Un service extérieur fait ces analyses pour nous. On ne lui donne ni ton nom ni ton e-mail.</p>
+      <p class="xs mut" style="margin:0 0 12px">Tu peux changer d'avis dans Profil.${ACCORD.url ? ` <a href="${esc(ACCORD.url)}" target="_blank" rel="noopener">Politique de confidentialité</a>` : ""}</p>
+      <button style="width:100%" data-act="acYes" ${d}>${m.busy ? "Un instant…" : "J'accepte"}</button><button class="sec" style="width:100%;margin-top:8px" data-act="acNo" ${d}>Non merci, je note à la main</button></div>`;
+  },
+  async answer(on) {
+    const m = S.ac || {}; if (m.busy) return;
+    if (!m.mail) { this.set(on); closeSheet(); toast(on ? "Analyse activée" : "Analyse coupée"); return render(); } // depuis Profil
+    m.busy = true; renderSheet(); LS.set(this.KEY, { mail: m.mail.toLowerCase(), on, at: Date.now() }); let msg = "Compte créé et connecté", ko = false;
+    try { await Sync.auth("signup", m.mail, m.pw); } catch (e) { msg = e.message; ko = !e.wait; if (ko) LS.set(this.KEY, null); }
+    S.ac = null; if (Store.leaving) return; closeSheet(); toast(msg); render(); const i = $("#auEmail"); if (ko && i) i.value = m.mail;
+  },
+  profilHTML() { const on = this.on(); return `<p class="sm" style="margin:12px 0 0">Analyse des repas et conseils : <b>${on ? "activée" : "coupée"}</b> <button class="linkbtn sm" style="padding:12px 6px;min-height:44px" data-act="${on ? "acOff" : "acAsk"}">${on ? "Couper" : "Activer"}</button></p>`; }
+};
+Object.assign(MC_ACT, {
+  signup: () => { const mail = $("#auEmail").value.trim(), pw = $("#auPass").value; if (!/^\S+@\S+\.\S+$/.test(mail) || !pw) { toast("Écris ton e-mail et un mot de passe"); return; } S.ac = { mail, pw }; openSheet(ACCORD.sheet); },
+  acAsk: () => { S.ac = {}; openSheet(ACCORD.sheet); },
+  acYes: () => ACCORD.answer(true), acNo: () => ACCORD.answer(false),
+  acOff: () => { ACCORD.set(false); toast("Analyse coupée"); render(); }
+});
 // adresse où revient le lien de l'e-mail : la page web de l'app (à autoriser dans le système de comptes)
 MC.back = () => location.origin + location.pathname.replace(/index\.html$/, "");
 document.addEventListener("input", ev => { const k = ev.target && ev.target.dataset && ev.target.dataset.mc; if (!k || !S.mc) return; if (k === "keep") S.mc.wipe = !ev.target.checked; else S.mc[k] = ev.target.value; });

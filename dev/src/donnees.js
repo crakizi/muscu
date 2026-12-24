@@ -28,7 +28,7 @@ const DON = (() => {
     const docs = o.app === "muscu" && isObj(o.docs) ? o.docs : o, date = o.app === "muscu" ? o.date || null : null;
     const ks = Object.keys(docs); if (!ks.length || !ks.some(k => KNOWN.test(k))) return null;
     if (!ks.every(k => (docs[k] === null || isObj(docs[k])) && !/[<>"]|^(__proto__|constructor|prototype)$/.test(k))) return null; // un nom de document n'a jamais ces signes (fichier piégé, 24/12)
-    const clean = {}; ks.forEach(k => { if (docs[k] != null) clean[k] = docs[k]; });
+    const clean = {}; ks.forEach(k => { if (docs[k] != null && k !== "accord") clean[k] = docs[k]; }); // « accord » : la réponse du compte ouvert reste, jamais celle d'un fichier
     return { docs: clean, date, cle: isObj(clean.settings) && !!(clean.settings.geminiKey || clean.settings.pollKey) };
   }
   function plan(cur, inc) {
