@@ -3,7 +3,13 @@
 -- L'app appelle supprimer_mon_compte(false) pour savoir si la fonction existe (rien n'est effacé), puis (true) après le mot de passe.
 -- Effacer la ligne de auth.users efface aussi public.docs (« on delete cascade », voir schema.sql). Une future table (amis, partages)
 -- devra avoir la même règle, sinon la suppression sera refusée.
-create or replace function public.supprimer_mon_compte(confirmer boolean default false)
+-- Ordre à garder quand d'autres services s'ajouteront : 1) retirer l'accès donné par Apple (« Se connecter avec Apple »), 2) effacer chez les
+-- prestataires (abonnement, e-mails), 3) effacer les fichiers (photos), 4) effacer le compte (ici), 5) déconnecter l'appareil.
+begin;
+create schema if not exists private; -- jamais exposé par l'API : la fonction aux pleins pouvoirs n'est pas appelable directement
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+create or replace function private.supprimer_mon_compte(confirmer boolean)
 returns boolean
 language plpgsql
 security definer          -- une personne n'a pas le droit de toucher à auth.users : la fonction le fait pour elle, et seulement sur son compte
@@ -22,5 +28,11 @@ begin
   return true;
 end
 $$;
-revoke all on function public.supprimer_mon_compte(boolean) from public, anon;
+revoke all on function private.supprimer_mon_compte(boolean) from public, anon, authenticated;
+grant execute on function private.supprimer_mon_compte(boolean) to authenticated;
+-- la porte appelée par l'app : elle n'a aucun pouvoir à elle seule
+create or replace function public.supprimer_mon_compte(confirmer boolean default false)
+returns boolean language sql security invoker set search_path = '' as $$ select private.supprimer_mon_compte(confirmer) $$;
+revoke all on function public.supprimer_mon_compte(boolean) from public, anon, authenticated;
 grant execute on function public.supprimer_mon_compte(boolean) to authenticated;
+commit;

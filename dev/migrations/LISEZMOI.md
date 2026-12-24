@@ -1,0 +1,13 @@
+# Corrections de la base de données
+
+Chaque fichier est une correction à appliquer **une fois** sur Supabase, dans l'ordre. **Aucun n'est appliqué sans l'accord de Vuthy, donné pour ce fichier précis.** Tous peuvent être relancés sans danger et ne touchent à aucune donnée.
+
+| Fichier | Ce qu'il fait, en une phrase | Appliqué ? |
+|---|---|---|
+| `2026-12-24-1-droits.sql` | Seule une personne connectée peut toucher à ses documents ; un visiteur n'a plus aucun droit. | non |
+| `2026-12-24-2-limites.sql` | Un compte ne peut pas remplir la base : taille et nombre de documents limités. | non |
+| `2026-12-24-3-musique.sql` | Ferme le dépôt utilisé par la connexion à Spotify, qui n'est pas en service. | non |
+| `../supprimer-compte.sql` | Permet à l'app d'effacer le compte de la personne qui le demande, et seulement le sien. | non |
+
+- `../schema.sql` est l'état complet voulu, avec ces corrections : pour une base neuve, lui seul suffit (puis `supprimer-compte.sql`).
+- Test sur un Postgres jetable, jamais sur le vrai : `dev/testbase.mjs` (mode d'emploi en haut du fichier). Il part de l'état installé, montre le défaut, applique le fichier, puis vérifie.
