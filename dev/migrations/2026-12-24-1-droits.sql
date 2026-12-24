@@ -15,7 +15,7 @@ create policy "docs ajouter" on public.docs for insert to authenticated with che
 create policy "docs modifier" on public.docs for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "docs effacer" on public.docs for delete to authenticated using ((select auth.uid()) = user_id);
 -- la fonction de l'horodatage : chemin de recherche vide (avertissement « search_path » de Supabase), pas appelable de l'extérieur
-create or replace function public.docs_touch() returns trigger language plpgsql set search_path = '' as $$ begin new.server_ts = pg_catalog.clock_timestamp(); return new; end $$;
+alter function public.docs_touch() set search_path = ''; -- sans réécrire la fonction : refaire ce fichier après le 2 garde les limites
 revoke all on function public.docs_touch() from public, anon, authenticated;
 -- les futures tables et fonctions naissent fermées : on ouvre ensuite ce qu'il faut, à la main
 alter default privileges in schema public revoke all on tables from anon, authenticated;

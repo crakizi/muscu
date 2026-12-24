@@ -3,6 +3,8 @@
 -- L'app appelle supprimer_mon_compte(false) pour savoir si la fonction existe (rien n'est effacé), puis (true) après le mot de passe.
 -- Effacer la ligne de auth.users efface aussi public.docs (« on delete cascade », voir schema.sql). Une future table (amis, partages)
 -- devra avoir la même règle, sinon la suppression sera refusée.
+-- Le jour où l'app proposera « Se connecter avec Apple / Google » ou un second facteur, élargir le contrôle du mot de passe ci-dessous : aujourd'hui
+-- seule la connexion par mot de passe existe, et sans mot de passe récent la suppression est refusée.
 -- Ordre à garder quand d'autres services s'ajouteront : 1) retirer l'accès donné par Apple (« Se connecter avec Apple »), 2) effacer chez les
 -- prestataires (abonnement, e-mails), 3) effacer les fichiers (photos), 4) effacer le compte (ici), 5) déconnecter l'appareil.
 begin;
