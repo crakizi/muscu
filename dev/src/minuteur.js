@@ -263,8 +263,8 @@ function mnNewHTML() { return `<button class="svline" data-act="mnNew"><b>＋ S�
 // page d'une séance de l'historique : les chiffres, puis les exercices faits
 function mnHistHTML(w) {
   const m = w.tm, c = MN.clean(m);
-  return `<div class="phero mfnums"><div><b>${m.laps}</b><span>tour${m.laps > 1 ? "s" : ""}</span></div><div><b>${MN.clock(m.sec)}</b><span>durée</span></div><div><b>${(MN.kcalTxt(+m.kcal || 0) || "–").replace(" kcal", "")}</b><span>kcal</span></div></div>
-    <div class="card mnhist"><div class="sm mut">⏱ ${MN.SPORTS[c.sport].label} · ${MN.durTxt(c.work)} d'effort${c.rest ? `, ${MN.durTxt(c.rest)} de repos` : ""}</div>${(m.ex || []).map(x => `<button class="mfname" data-act="ficheOpen" data-v="${esc(x.id)}" aria-label="${esc(getEx(x.id).name)} : ouvrir la fiche">${esc(getEx(x.id).name)}<span class="mut">× ${x.n}</span></button>`).join("")}</div>`;
+  return `<div class="phero mfnums"><div><b>${+m.laps || 0}</b><span>tour${m.laps > 1 ? "s" : ""}</span></div><div><b>${MN.clock(m.sec)}</b><span>durée</span></div><div><b>${(MN.kcalTxt(+m.kcal || 0) || "–").replace(" kcal", "")}</b><span>kcal</span></div></div>
+    <div class="card mnhist"><div class="sm mut">⏱ ${MN.SPORTS[c.sport].label} · ${MN.durTxt(c.work)} d'effort${c.rest ? `, ${MN.durTxt(c.rest)} de repos` : ""}</div>${(m.ex || []).map(x => `<button class="mfname" data-act="ficheOpen" data-v="${esc(x.id)}" aria-label="${esc(getEx(x.id).name)} : ouvrir la fiche">${esc(getEx(x.id).name)}<span class="mut">× ${+x.n || 0}</span></button>`).join("")}</div>`;
 }
 (function () {
   // « Commencer » une séance avec minuteur : l'écran en cours tout de suite (sur l'iPhone, l'écran natif)
