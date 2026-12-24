@@ -47,7 +47,7 @@ async function flush() {
 const push = (o: Op) => { ops = [...ops, o]; saveOps(); void flush(); };
 
 // ---- notifications (iPhone verrouillé) : toutes reprogrammées à chaque changement voulu, aucune en pause ----
-let chain: Promise<void> = Promise.resolve(), gen = 0, asked = false;
+let chain: Promise<void> = Promise.resolve(), gen = 0;
 async function dismiss() { try { for (const n of await Notifications.getPresentedNotificationsAsync()) if (n.request.identifier.startsWith(PRE)) await Notifications.dismissNotificationAsync(n.request.identifier); } catch {} }
 async function doNotifs(g: number) {
   try {
@@ -56,7 +56,7 @@ async function doNotifs(g: number) {
     await dismiss(); if (g !== gen) return;
     if (!on()) { if (mine.length) Notifs.redo(); return; }
     if (!restNotif(Notifs.data())) return;
-    if (!asked) { asked = true; const p = await Notifications.getPermissionsAsync(); if (!p.granted && p.canAskAgain) await Notifications.requestPermissionsAsync(); }
+    if (!(await Notifications.getPermissionsAsync()).granted) return; // demandé avant de commencer (startAny), jamais pendant l'effort
     if (g !== gen || !st.run) return;
     const now = Date.now(), snd = Feel.get().alert === 'son' && !Feel.get().off, plan = fitPlan(planOf(st.run).filter(p => p.at > now + 500), 63 - (all.length - mine.length)); // 1 place pour le repos
     for (let i = 0; i < plan.length; i++) { if (g !== gen) return;

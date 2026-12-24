@@ -7,6 +7,7 @@ import { Haptics } from '@/data/feel';
 import type { MnSes } from '@/data/minuteur-inject';
 import { Mn } from '@/data/minuteur-run';
 import { navOnce } from '@/data/once';
+import { demanderNotifs } from '@/data/rest';
 import { StartLieu } from '@/data/start-lieu';
 import { font, radius, space, type Tokens } from '@/theme';
 
@@ -18,7 +19,8 @@ export function startAny(name: string, tm: MnSes | null | undefined, today: stri
   if (Mn.on()) { Mn.ask(() => startAny(name, tm, today)); return; }
   if (!tm) { startSeance(name); return; }
   if (!tm.cfg.ex.length) { Ended.show('Ajoute d’abord tes exercices'); openMnWeb(name, true); return; }
-  const lieu = StartLieu.take(today); Mn.start({ cfg: tm.cfg, ses: lieu ? { ...tm.ses, lieu } : tm.ses }); router.push('/minuteur');
+  const lieu = StartLieu.take(today), ses = lieu ? { ...tm.ses, lieu } : tm.ses;
+  void demanderNotifs('Te prévenir à chaque étape ?').then(() => { if (Mn.on()) return; Mn.start({ cfg: tm.cfg, ses }); router.push('/minuteur'); });
 }
 // demandé par une page web (Accueil, Mes programmes)
 export const startFromWeb = (name: string) => { Promise.all([call<MnSes | null>('mnSes', name), call<string>('today')]).then(([x, k]) => { if (x) startAny(name, x, k); }).catch(() => {}); };

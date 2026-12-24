@@ -33,16 +33,19 @@ Notifications.setNotificationHandler({
 });
 
 // ---- notifications (une seule à la fois, même identifiant : « Repos terminé » prend la place de « jusqu'à … ») ----
-let asked = false;
-// en dehors de la file des notifications : la question peut rester à l'écran, le repos suivant n'attend pas la réponse
-async function askOnce() {
-  asked = true;
-  try {
-    const p = await Notifications.getPermissionsAsync(); if (!expliquer(p, (await AsyncStorage.getItem(KEY_NON)) === '1')) return;
-    Alert.alert('Te prévenir à la fin du repos ?', 'Même avec l’écran verrouillé ou dans une autre app. L’iPhone va te demander ton accord. Tu peux changer d’avis dans Profil › Notifications.', [
-      { text: 'Non merci', style: 'cancel', onPress: () => { AsyncStorage.setItem(KEY_NON, '1').catch(() => {}); } },
-      { text: 'Oui, me prévenir', onPress: () => { Notifications.requestPermissionsAsync().then(r => { if (r.granted) syncNotifs(); }).catch(() => {}); } }]);
-  } catch {}
+// La question expliquée, une seule fois par ouverture de l'app : premier repos, ou avant une séance avec minuteur (24/12 : celle de
+// l'iPhone tombait en plein effort, sur le décompte). Rend la main après la réponse ; vrai = accordé à l'instant
+let question: Promise<boolean> | null = null;
+export const demanderNotifs = (titre: string) => {
+  if (!restNotif(Notifs.data())) return Promise.resolve(false);
+  return question ??= poser(titre).catch(() => false);
+};
+async function poser(titre: string) {
+  const p = await Notifications.getPermissionsAsync(); if (!expliquer(p, (await AsyncStorage.getItem(KEY_NON)) === '1')) return false;
+  const oui = await new Promise<boolean>(ok => Alert.alert(titre, 'Même avec l’écran verrouillé ou dans une autre app. L’iPhone va te demander ton accord. Tu peux changer d’avis dans Profil › Notifications.', [
+    { text: 'Non merci', style: 'cancel', onPress: () => { AsyncStorage.setItem(KEY_NON, '1').catch(() => {}); ok(false); } },
+    { text: 'Oui, me prévenir', onPress: () => ok(true) }]));
+  return oui && (await Notifications.requestPermissionsAsync()).granted;
 }
 async function clearNotifs() {
   try { await Notifications.cancelScheduledNotificationAsync(NID); } catch {}
@@ -55,7 +58,8 @@ async function doSync() {
   if (!R.end || !restNotif(Notifs.data()) || R.ended || R.end <= Date.now() + 1000) return;
   const snd = R.alert && !Feel.get().off;
   try {
-    if (!asked) askOnce();
+    // en dehors de la file : la question peut rester à l'écran, le repos suivant n'attend pas la réponse
+    if (!question) void demanderNotifs('Te prévenir à la fin du repos ?').then(v => { if (v) syncNotifs(); });
     await Notifications.scheduleNotificationAsync({ identifier: NID, content: { title: startTitle(R.end), body: R.label || 'Série suivante ensuite', sound: false, data: { kind: 'start' } }, trigger: null });
     await new Promise(r => setTimeout(r, 400)); // la notif du début est livrée avant de programmer la fin (même identifiant)
     if (!R.end || R.ended) return;
