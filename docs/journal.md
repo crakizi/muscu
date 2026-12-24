@@ -10,7 +10,13 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Tests** : `testmoncompte.py` 32/32 (faux serveur local, aucun e-mail) ; relancés avec ces écrans, tous verts : `testcomptes.py` 78/78, `testrestaure.py` 9/9, testdonnees 46, testimport 134 et testmodifseance 141 (avec synchro), testscenarios 82, testsw 6, testlivres 107.
 - **Pas vérifié** : aucun vrai e-mail, aucun vrai compte, le script SQL jamais exécuté, rien vu sur un vrai iPhone.
 
-## 24/12/2026 — Sécurité : chaque compte garde ses données, une fausse sauvegarde ne peut rien exécuter (branche `claude/securite-avant-sortie`, pas publié)
+## 24/12/2026 — Publication : sécurité des comptes et des sauvegardes (« Publie la sécurité » de Vuthy)
+- **Publié** (`integ-2026-12-24-securite`, version `1798101199`, `main` d'avant `278fea7`) : seulement les deux corrections de sécurité décrites juste en dessous.
+- **Tests** sur la version publiée : 31 suites web, tous les contrôles verts (dont comptes 76, sauvegardes piégées 9, scénarios 82, import 131, modifier 133, contrastes 2 091).
+- **Pas publié** : « Mot de passe oublié », « Supprimer mon compte », cartes, séances avec minuteur, écran verrouillé et widgets, défauts d'écrans. Réunis sur `integ-essai-2026-12-24`.
+- **Pas vérifié** : aucun vrai compte, rien vu sur un vrai iPhone.
+
+## 24/12/2026 — Sécurité : chaque compte garde ses données, une fausse sauvegarde ne peut rien exécuter publié le même jour (branche `claude/securite-avant-sortie`)
 - **Défaut 1, données par compte** : se déconnecter n'effaçait que la session ; la personne suivante voyait les données de la précédente et les recevait dans son compte. Maintenant l'appareil range les données par compte (`dev/src/comptes.js`) : on n'envoie que celles du compte connecté, rien n'est effacé, chacun retrouve les siennes en se reconnectant, même ce qui n'était pas encore envoyé.
 - **Sans compte, puis première connexion** : les notes vont dans le compte, comme avant. Si l'appareil a déjà servi à un compte, l'app demande d'abord (« Ajouter ces notes à ton compte ? »).
 - **Mise à jour depuis l'ancienne version** : l'espace d'origine devient celui du compte connecté, sans copie. Si personne n'était connecté, le propriétaire est inconnu : reconnu tout seul s'il a la même séance ou la même journée, sinon à reprendre à la main dans Profil.
