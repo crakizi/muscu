@@ -55,7 +55,7 @@ def pont():
   M = os.path.join(D, "..", "mobile", "src", "data"); src = open(os.path.join(M, "bridge.ts"), encoding="utf-8").read()
   i = src.index("export const INJECT = `") + len("export const INJECT = "); j = src.index("})(); true;`;", i) + len("})(); true;`")
   js = f"""import {{ readFileSync as R }} from 'node:fs';
-import {{ editInject }} from '{M}/edit-inject.ts'; import {{ endInject }} from '{M}/end-inject.ts'; import {{ exlibInject }} from '{M}/exlib-inject.ts'; import {{ exfichesInject }} from '{M}/exfiches-inject.ts';
+import {{ carteInject }} from '{M}/carte-inject.ts'; import {{ widgetsInject }} from '{M}/widgets-inject.ts'; import {{ editInject }} from '{M}/edit-inject.ts'; import {{ endInject }} from '{M}/end-inject.ts'; import {{ exlibInject }} from '{M}/exlib-inject.ts'; import {{ exfichesInject }} from '{M}/exfiches-inject.ts';
 import {{ INSTR_JS }} from '{M}/instr-inject.ts'; import {{ recordPriorJs }} from '{M}/record-inject.ts'; import {{ bestsJs }} from '{M}/records-live.ts'; import {{ mnInject }} from '{M}/minuteur-inject.ts';
 const EXLIB = JSON.parse(R('{M}/exlib.json', 'utf8')), EXFICHES = JSON.parse(R('{M}/exfiches.json', 'utf8'));
 process.stdout.write({src[i:j]});"""
