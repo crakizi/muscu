@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 24/12/2026 : **40 questions**, **15 choses à faire par Vuthy**, **317 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **324 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -43,15 +43,21 @@ _Relevé du 24/12/2026 : **40 questions**, **15 choses à faire par Vuthy**, **3
 | Q34 | 17/12 | Coordination | Règle à confirmer : « pas de vidéo ni de grosse image dans l'app ». A) partout · B) seulement pour la mascotte et les illustrations, les vidéos d'exercices restent (conseillé) · C) l'enlever | `CLAUDE.md` |
 | Q35 | 17/12 | Coordination | Règle à confirmer : « une carte principale foncée sur chaque écran ». A) partout · B) garder les couleurs partout, la carte foncée seulement où elle aide (conseillé) · C) l'enlever | `design-system.md` |
 | Q36 | 17/12 | Coordination | Règle à confirmer : « 2 ou 3 actions visibles au plus ». A) limite stricte · B) un repère, la simplicité reste la règle (conseillé) · C) enlever le chiffre | `regles.md` |
-| Q37 | 17/12 | Coordination | Règle à confirmer : « les données personnelles dans le code, ce n'est pas grave pour l'instant » (01/12). A) garder · B) jusqu'à l'ouverture à d'autres personnes · C) les remplacer maintenant par un profil d'exemple (conseillé) | `ETAT.md` |
 | Q39 | 17/12 | Coordination | Les 6 points à trancher avant l'App Store (S1 à S6) : d'accord avec ce qui est proposé ? | `decisions.md` |
 | Q41 | 18/12 | Nutrition | Base États-Unis : une sélection d'environ 1 500 aliments courants avec des noms français vérifiés, plutôt que 8 000 lignes brutes en anglais ? (conseil : oui) — **fait, à valider** : appliqué et en ligne le 18/12 (version `1797565133`, 1 500 fiches, `nutrition.md` § 15) | `ETAT.md`, plan nutrition du 18/12 |
 | Q42 | 18/12 | Nutrition | Pays des aliments deviné d'après la région du téléphone, puis modifiable dans le Profil ; en Espagne, valeurs françaises avec les noms espagnols reconnus dans la recherche ? (conseil : oui) — **fait, à valider** : appliqué et en ligne le 18/12 (version `1797565133`, `nutrition.md` § 16, V213-V214) | `ETAT.md` |
 | Q43 | 18/12 | Nutrition | Allergie : montrer les aliments concernés en bas de la liste avec « contient : … », plutôt que les cacher ? (conseil : montrer, jamais cacher en silence) — **fait, à valider** : appliqué et en ligne le 18/12 (version `1797565133`, profil nutrition L3, V209) | `ETAT.md` |
-| Q48 | 18/12 | Cuisine | Diètes santé : si aucune diététicienne n'a pu les relire, on les garde cachées ou on les sort avec la source officielle et « à faire avec ton médecin » ? | plan Cuisine du 18/12 |
+| Q48 | 18/12 | Cuisine | Diètes santé : si aucune diététicienne n'a pu les relire, on les garde cachées ou on les sort avec la source officielle et « à faire avec ton médecin » ? (24/12 : sorties avec la source et cette phrase, sous un nom neutre ; il reste à confirmer qu'on peut le faire sans relecture) | plan Cuisine du 18/12 |
 | Q49 | 18/12 | Cuisine | Gratuit avec les diètes en Pro : la page de chaque diète, le jour 1 complet, les recettes « testées » une par une et la 1re semaine de la diète personnalisée (une seule fois) ? (conseil : oui) | plan Cuisine du 18/12 |
 | Q58 | 19/12 | Nutrition | Rappel de la créatine (compléments, Pro) : garder la carte « Créatine prise aujourd'hui ? » sur l'onglet Séance après une séance finie (elle ne vient pas si la créatine est déjà cochée, pas de notification), ou l'enlever puisque la case existe déjà dans le journal ? Aujourd'hui : la carte, choix de Claude (V249, V250), en ligne depuis le 19/12 | `domaines/nutrition.md` § 20 |
 | Q64 | 20/12 | Nutrition | Sons et notifications « Nutrition et cuisine » : que veux-tu dedans (bip du scanner, vibration à l'ajout et à l'objectif, gestes du frigo ; notifications : bilan du lundi, repas pas noté, pesée, frigo à finir, compléments) ? Décision du 19/12 : à décider plus tard avec toi, ne rien coder avant. Aujourd'hui : titre « bientôt » seul dans les deux écrans (en ligne le 20/12) | `decisions.md` (sons et notifications, lignes 7 et 8), `domaines/muscu.md` § 36 |
+| Q85 | 24/12 | Sécurité | Accord avant d'envoyer une photo ou un texte à analyser : A) une question par usage, au moment où on s'en sert (conseillé) · B) un seul écran pour tout · C) des interrupteurs dans le Profil. Maquettes prêtes, rien de codé | `checklist-securite.md` |
+| Q86 | 24/12 | Sécurité | Date de naissance à l'inscription : A) on tape les chiffres (conseillé) · B) des roues à tourner · C) sur la même page que le compte. Maquettes prêtes, rien de codé | `checklist-securite.md` |
+| Q87 | 24/12 | Sécurité | Accord d'un parent sous l'âge du pays : A) un lien par e-mail · B) un lien, puis une confirmation le lendemain (conseillé, meilleure preuve) · C) ensemble sur ce téléphone, avec un code. Maquettes prêtes, rien de codé | `checklist-securite.md` |
+| Q88 | 24/12 | Sécurité | Héberger la version web ailleurs que sur GitHub Pages (Cloudflare Pages, gratuit), pour avoir de vrais réglages de sécurité du serveur ? Aujourd'hui : la règle est écrite dans la page. _Posée par la conversation du projet_ | `checklist-securite.md` |
+| Q89 | 24/12 | Sécurité | Base de données mise en pause après 7 jours sans activité (S6) : un appel automatique régulier, ou l'offre payante à 25 $ par mois (environ 22 €, selon le change) ? _Posée par la conversation du projet_ | `decisions.md` S6 |
+| Q90 | 24/12 | Sécurité | Pas de parrainage ni de codes promo dans la première version (moins de fraude possible) ? _Posée par la conversation du projet_ | `checklist-securite.md` |
+| Q91 | 24/12 | Sécurité | Signature des mises à jour de l'app iPhone (offre payante) à partir de 5 000 à 10 000 utilisateurs ? _Posée par la conversation du projet_ | `checklist-securite.md` |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 
@@ -66,12 +72,17 @@ _Relevé du 24/12/2026 : **40 questions**, **15 choses à faire par Vuthy**, **3
 | A7 | 30/11 | Muscu | Essayer sur l'iPhone le choix d'une photo ou d'une vidéo pour un exercice perso | `journal.md` |
 | A8 | 29/11 | Muscu | Essayer sur l'iPhone le son et la vibration de fin de repos | `journal.md` |
 | A9 | 22/11 | Amis | Créer les tables Amis dans Supabase (avec le `dev/schema.sql` de la branche `origin/sec/amis`, lot 2 ; celui de `main` n'a pas la partie Amis), guidé pas à pas | `ETAT.md`, `amis.md` |
-| A10 | 22/11 | Amis | Activer les inscriptions dans Supabase, guidé pas à pas | `ETAT.md`, `amis.md` |
+| A10 | 22/11 | Amis | Activer les inscriptions dans Supabase, guidé pas à pas — **semble fait** : relevé du 24/12, inscriptions ouvertes avec confirmation par e-mail ; à confirmer | `ETAT.md`, `amis.md` |
 | A11 | 22/11 | Amis | Après l'activation : faire un test réel d'Amis, puis dire si on publie | `ETAT.md`, `amis.md` |
 | A12 | date inconnue | Coordination | Plus tard : créer l'application développeur Spotify pour brancher la musique | `feuille-de-route.md` |
 | A13 | 24/12 | Comptes | « Mot de passe oublié » : dans Supabase, autoriser l'adresse de l'app comme adresse de retour (`https://crakizi.github.io/muscu/`) | `journal.md` 24/12 |
 | A14 | 24/12 | Comptes | « Mot de passe oublié » pour tout le monde : brancher un service d'envoi d'e-mails dans Supabase (l'envoi de base n'écrit qu'aux membres du projet, 2 e-mails par heure) ; choisir le service ensemble, certains sont payants | `journal.md` 24/12 |
 | A15 | 24/12 | Comptes | « Supprimer mon compte » : donner l'accord pour installer `dev/supprimer-compte.sql` dans Supabase, puis l'essayer avec un compte d'essai | `journal.md` 24/12 |
+| A16 | 24/12 | Sécurité | Donner l'accord pour appliquer `dev/migrations/2026-12-24-1-droits.sql` : un visiteur sans compte n'a plus aucun droit sur les documents | `dev/migrations/LISEZMOI.md` |
+| A17 | 24/12 | Sécurité | Donner l'accord pour appliquer `dev/migrations/2026-12-24-2-limites.sql` : un compte ne peut pas remplir la base | `dev/migrations/LISEZMOI.md` |
+| A18 | 24/12 | Sécurité | Donner l'accord pour appliquer `dev/migrations/2026-12-24-3-musique.sql` : fermer une fonction de la musique qui ne sert pas encore | `dev/migrations/LISEZMOI.md` |
+| A19 | 24/12 | Sécurité | Activer la double authentification (application ou clé, jamais par SMS) sur GitHub, Supabase, Google et Expo, et garder les codes de secours hors ligne | `checklist-securite.md` |
+| A20 | 24/12 | Sécurité | Activer les réglages gratuits de GitHub : analyse des secrets, blocage à l'envoi, alertes des dépendances, CodeQL, protection de `main` | `checklist-securite.md` |
 
 ## 3. Petits choix faits par Claude, à valider
 
@@ -393,7 +404,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V356 | 23/12 | brouillon gardé seulement sur l'appareil où on l'a commencé, sans limite de temps, un par séance. | `domaines/muscu.md` § 42 |
 | V357 | 23/12 | changer la date garde l'heure des séries par rapport au début ; changer la durée oublie les pauses notées (la durée tapée est la durée affichée). | `domaines/muscu.md` § 42 |
 
-### Sécurité et comptes (11)
+### Sécurité et comptes (18)
 | N° | Date | Choix | Source |
 |---|---|---|---|
 | V430 | 24/12 | après « Se déconnecter », l'app est vide ; les données du compte restent sur l'appareil, cachées, et reviennent à sa reconnexion (rien n'est effacé ; quelqu'un qui fouille l'appareil avec des outils pourrait encore les lire). | `journal.md` 24/12 |
@@ -407,6 +418,13 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V438 | 24/12 | les données gardées sur l'appareil après la suppression deviennent des notes sans compte : elles vont dans le prochain compte créé ici, ou après un « oui » si l'appareil a déjà un autre compte. | `journal.md` 24/12 |
 | V439 | 24/12 | nouveau mot de passe : 8 caractères au moins (la création de compte garde sa règle actuelle). | `journal.md` 24/12 |
 | V440 | 24/12 | si on décoche « Garder mes données sur cet appareil », les photos de physique et d'exercices perso du compte partent aussi. | `journal.md` 24/12 |
+| V441 | 24/12 | « Se déconnecter de tous mes appareils… » : petit lien gris sous « Se déconnecter », avec une question avant. Les autres appareils se ferment en une heure au plus. | `journal.md` 24/12 |
+| V442 | 24/12 | limites par compte : 1 Mo par note, 20 000 notes, 25 Mo en tout. | `dev/migrations/2026-12-24-2-limites.sql` |
+| V443 | 24/12 | note refusée par le serveur : elle reste sur l'appareil, avec un bandeau (« trop lourde » ou « espace en ligne plein »). | `journal.md` 24/12 |
+| V444 | 24/12 | sauvegarde de plus de 30 Mo refusée ; appareil plein pendant une restauration : rien n'est changé, et c'est dit. | `journal.md` 24/12 |
+| V445 | 24/12 | profil sans âge, taille ou poids : cases vides, l'app demande de les remplir (avant : des valeurs d'exemple). | `journal.md` 24/12 |
+| V446 | 24/12 | moins de 18 ans : pas d'objectif de perte de poids ni de déficit de calories, poids caché par défaut dans tout ce qui est partagé. Pas codé. | `checklist-securite.md` |
+| V447 | 24/12 | les clés écrites dans une ancienne sauvegarde ne sont plus reprises (un fichier piégé pouvait mettre la sienne) ; l'app le dit. | `journal.md` 24/12 |
 
 ### Programmes (5)
 

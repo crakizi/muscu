@@ -1,0 +1,75 @@
+# Liste de contrôle de la sécurité
+
+_Au 24/12/2026. ✅ = fait, avec la preuve. « Fait » ne veut pas dire « en ligne » : la branche est écrite. Règles : `securite.md`. À mettre à jour à chaque changement qui touche la sécurité._
+
+## ✅ Fait
+| Quoi | Preuve | Où |
+|---|---|---|
+| Chaque compte garde ses données sur l'appareil | `testcomptes.py` | En ligne (24/12) |
+| Une fausse sauvegarde ne peut rien exécuter | `testrestaure.py` | En ligne (24/12) |
+| Chaque compte ne lit que ses documents (RLS) | `testbase.mjs` ; réglage relu sur le serveur le 24/12 | En ligne |
+| Aucune clé secrète dans le dépôt (recherche du 24/12 sur les fichiers actuels, pas sur tout l'historique) | règle 1 | — |
+| Le contexte envoyé à l'IA vient du profil de chacun | `testcontexte.py` | `claude/securite-suite-3ec291` |
+| Photos de repas réencodées avant l'envoi (EXIF et GPS partent avec) | `shrinkImage`, `core.js` (lu, pas testé) | En ligne |
+| La page n'accepte que notre script et nos services | `testcsp.py` | `claude/securite-suite-3ec291` |
+| « Se déconnecter » ferme aussi la session sur le serveur ; « de tous mes appareils » | `testcomptes.py` partie 3 | `claude/securite-suite-3ec291` |
+| Une note refusée par le serveur reste sur l'appareil, et c'est dit | `testcomptes.py` partie 3 | `claude/securite-suite-3ec291` |
+| Une sauvegarde ne change jamais les clés et ne rouvre pas une vieille séance ; appareil plein : rien n'est changé | `testrelecture.py` | `claude/securite-suite-3ec291` |
+| Textes tapés : longueur limitée et caractères invisibles retirés avant l'IA ; réponse incomplète de l'IA sans danger pour l'écran Plan | `testrelecture.py` | `claude/securite-suite-3ec291` |
+| Connexion renouvelée une seule fois à la fois | `testrelecture.py` | `claude/securite-suite-3ec291` |
+| Lien « Mot de passe oublié » ouvert sur un grand écran : lu une seule fois, dans le téléphone affiché | `testmoncompte.py` | `claude/securite-suite-3ec291` |
+| Taille d'une sauvegarde limitée à 30 Mo | `donnees.js`, `mobile/src/data/files.ts` | `claude/securite-suite-3ec291` |
+| Tout ce qui vient d'un ami est nettoyé ; photos d'amis : bon dossier, vraie image, 2 Mo au plus ; actions en attente rangées par compte | `testamisfiltre.py` | `claude/securite-amis` |
+| « Mot de passe oublié » : même message que l'adresse existe ou non | `testmoncompte.py` | `claude/securite-suite-3ec291` |
+
+## 🟠 Avant d'ouvrir les inscriptions
+**Attend l'accord de Vuthy** (rien n'est appliqué ; un oui par ligne)
+- [ ] Droits de la base resserrés : `dev/migrations/2026-12-24-1-droits.sql` (A16)
+- [ ] Place par compte limitée : `dev/migrations/2026-12-24-2-limites.sql` (A17)
+- [ ] Dépôt de la musique fermé : `dev/migrations/2026-12-24-3-musique.sql` (A18)
+- [ ] « Supprimer mon compte » : `dev/supprimer-compte.sql` (A15), puis essai avec un compte d'essai
+- [ ] Adresse de retour des e-mails (A13) et service d'envoi, avec SPF, DKIM, DMARC, sans suivi des clics (A14)
+
+**À coder, après le choix des maquettes**
+- [ ] Date de naissance à l'inscription, enregistrée côté serveur ; moins de 13 ans refusés (Q86)
+- [ ] Accord d'un parent sous l'âge du pays, avec preuve ; table des pays revérifiée dans la loi de chacun (Q87)
+- [ ] Accord avant tout envoi à l'IA, enregistré, retirable (Q85)
+- [ ] IA cachée et refusée côté serveur avant 18 ans
+- [ ] Moins de 18 ans : pas de perte de poids ni de déficit, poids caché dans les partages (à valider, V446)
+
+**À faire sur le serveur**
+- [ ] IA derrière une Edge Function : abonnement, âge, quota, fréquence, modèle fixe (règle 21), `safetySettings` (règle 22)
+- [ ] Offre payante de Gemini (l'offre gratuite peut réutiliser les envois), projet Google Cloud de production, clé limitée à l'API Gemini, alertes de budget et plafond qui coupe
+- [ ] Mention claire que c'est une IA, images générées marquées, bouton « Signaler »
+- [ ] Amis : signaler et bloquer
+- [ ] Sauvegarde externe chiffrée de la base, et une restauration **essayée**
+- [ ] Fiche incident : qui prévenir, dans quel ordre, CNIL sous 72 h
+
+**Comptes de Vuthy : c'est lui qui le fait** (A19). Double authentification par application ou clé, jamais par SMS ; codes de secours gardés hors ligne.
+- [ ] GitHub · [ ] Supabase · [ ] Google · [ ] Expo · plus tard : [ ] Apple · [ ] Google Play
+
+**Réglages GitHub, gratuits sur un dépôt public : Vuthy valide** (A20)
+- [ ] Analyse des secrets (*Secret scanning*) · [ ] Blocage à l'envoi (*Push protection*) · [ ] *Dependabot alerts* · [ ] CodeQL · [ ] Protection de `main` (pas d'envoi forcé ni de suppression)
+
+## 🔵 Avant l'App Store
+- [ ] Compte Apple Developer (payant : Vuthy décide)
+- [ ] Politique de confidentialité et conditions publiques (brouillons du 24/12 à relire par Vuthy, puis par un juriste ; ensuite espagnol et anglais)
+- [ ] Compte de démo permanent et notes pour la revue d'Apple
+- [ ] Phrases de permission : appareil photo et photos ✅ (`mobile/app.json`) ; Santé et notifications à écrire
+- [ ] Vraies captures d'écran ; étiquettes de confidentialité exactes ; **âge de la fiche = 13 ans et plus, pareil que dans l'app**
+- [ ] Signaux d'âge d'Apple (Declared Age Range) et de Google (Play Age Signals)
+- [ ] Jetons dans `expo-secure-store` avant d'allumer la synchro native ; `android.allowBackup = false` (règle 24)
+- [ ] Supprimer son compte quand on s'est inscrit avec Apple : révoquer aussi la connexion Apple
+- [ ] Aucun nom de maladie dans les diètes (décision du 24/12) ; aucun aujourd'hui dans le code, à revérifier quand les diètes seront faites
+- [ ] `/.well-known/security.txt` (adresse pour signaler une faille ; demande une adresse à nous)
+
+## ⚪ Plus tard
+- [ ] three.js : r147 → version actuelle, sur une branche à part (couleurs, chargement en module, tests 3D)
+- [ ] `react-native-svg` : les 2 alertes hautes touchent une partie qu'on n'utilise pas (`react-native-svg/css`) ; mise à jour quand l'auteur publie la correction
+- [ ] Paquets installés mais jamais importés, à retirer après un essai de l'app iPhone, avec l'accord de Vuthy : `expo-device`, `expo-glass-effect`, `expo-system-ui`, `expo-web-browser`, `react-native-web`, `react-dom`
+- [ ] Surveillance sans données personnelles (règle 32)
+- [ ] Questions ouvertes : Q88 (hébergement), Q89 (pause de la base), Q90 (parrainage), Q91 (signature des mises à jour)
+
+## Pas vérifié
+- La règle de sécurité de la page sur un vrai iPhone (testée dans Chrome seulement).
+- Les fichiers de base de données : essayés sur une copie locale de Postgres, jamais sur le vrai serveur.

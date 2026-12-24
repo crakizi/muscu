@@ -2,6 +2,17 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 24/12/2026 — Suite de la sécurité : profil, base, page, connexion (branches `claude/securite-suite-3ec291` et `claude/securite-amis`, pas publié, pas poussé)
+- **Profil dans le code (Q37, choix C)** : plus rien d'écrit d'avance. Tout ce que l'IA sait vient du profil et du journal de chacun (`iactx.js`) ; données d'exemple inventées ; âge, taille et poids vides pour une nouvelle personne.
+- **Base** : `schema.sql` au niveau du serveur, 3 corrections prêtes dans `dev/migrations/` (droits, limites par compte, musique) et `supprimer-compte.sql`. **Rien n'est appliqué** : A15 à A18.
+- **Page** : règle de sécurité (`securite.md`). **Connexion** : « Se déconnecter » ferme aussi la session sur le serveur ; « de tous mes appareils ».
+- **Amis** : tout ce qui vient d'un autre compte est filtré (`friendsclean.js`).
+- **Relecture par Gemini** (36 remarques, triées une par une dans le code) : une sauvegarde ne change plus les clés, appareil plein dit clairement, plan de repas incomplet sans danger, textes envoyés à l'IA limités, diète d'ami incomplète jamais copiée.
+- **Règles** : `securite.md` (34 règles) et `checklist-securite.md` (fait / à faire). Décisions du 24/12 rangées dans `decisions.md`.
+- **À choisir par Vuthy** : Q85 à Q87 (maquettes prêtes). **À valider** : V441 à V447.
+- **Tests** : `testbase.mjs` 68, `testrelecture.py` 15, `testmoncompte.py` 33, `testcomptes.py` 92, `testrestaure.py` 9, `testcontexte.py` 39, `testcsp.py` 21, `testdonnees.py` 45 ; Amis : base 153, écrans 88, filtre 32. Suites déjà rouges avant ce travail : voir `domaines/tests.md`.
+- **Pas vérifié** : rien sur le vrai serveur ni sur un vrai iPhone.
+
 ## 24/12/2026 — « Mot de passe oublié » et « Supprimer mon compte » (branche `claude/securite-avant-sortie`, commit à part, pas publié)
 - **Mot de passe oublié** : lien sous la connexion (Profil), e-mail envoyé par le système de comptes, son lien rouvre l'app sur « Nouveau mot de passe ». Même message que l'adresse existe ou non ; lien expiré expliqué.
 - **Supprimer mon compte** : sous « Se déconnecter ». L'écran dit ce qui part, propose la sauvegarde, garde les données de l'appareil par défaut, puis redemande le mot de passe. Tant que `dev/supprimer-compte.sql` n'est pas installé : « Pas encore disponible », rien n'est effacé.

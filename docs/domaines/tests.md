@@ -70,3 +70,7 @@ Source : conversation claude.ai « Test » (cfad9229-2b93-4982-93d7-11503d189a14
 - Certains vieux tests attendent un lien `/home/claude/app` → `dev/`.
 - Commits de test : `git -c user.name="Claude (Test)" -c user.email=noreply@anthropic.com commit`.
 - `git checkout -- dev/shots` avant fusion (les captures changent à chaque run).
+
+## Tests de sécurité (24/12/2026)
+- `testcsp.py` (règle de la page), `testrelecture.py` (sauvegarde piégée, appareil plein, réponses incomplètes de l'IA), `testcontexte.py` (ce que l'IA sait), `testcomptes.py` (`PART=1` à `3`), `testmoncompte.py`, `testrestaure.py` (balayage complet : environ 55 min ; `RAPIDE=1` : 15 s), `testbase.mjs` (base de données, Postgres jetable). Amis : `testamisfiltre.py`, `testamis_sql.mjs`.
+- **Déjà rouges avant ce travail** (mêmes échecs sur la version en ligne du 24/12) : testaccueilc (1), testcatalogue, testhistoc, testmode (1), testmuscu, testnut2, testprog2, testsaisie, testsallesconnues, testscenarios (1 sur 83 : « volume des 7 jours »).

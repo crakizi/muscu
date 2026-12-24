@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 19/12/2026 : **264 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 24/12/2026 : **274 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -9,7 +9,7 @@ _Relevé du 19/12/2026 : **264 décisions** de Vuthy. Fichier public : aucune do
 - « Refusé : … » = idée écartée, ne pas la reproposer.
 - Décidé ne veut pas dire codé : pour savoir ce qui est en ligne, lire `ETAT.md`.
 
-## Produit (16)
+## Produit (20)
 
 - (date inconnue) — Refusé : roue de réduction, compte à rebours, écran de paiement avant d'avoir essayé, demande de note trop tôt, « IMC surpoids »
 - 17/11 — L'app marche hors ligne, se synchronise avec Supabase, et la clé IA (Gemini) est saisie par la personne dans l'app
@@ -27,8 +27,12 @@ _Relevé du 19/12/2026 : **264 décisions** de Vuthy. Fichier public : aucune do
 - 02/12 — Le questionnaire du début vient avant la création du compte
 - 04/12 — L'app est pour tout le monde, personnalisée pour chacun ; Vuthy est le premier testeur (remplace « d'abord pour Vuthy seul » du 21/11)
 - 17/12 — L'onglet Séance du web est pareil que celui de l'app iPhone (« je préfère que tout soit pareil », pour suivre l'avancement sur le web) ; ce que le web avait en plus est rangé, à revoir avec V167 à V174 (remplace le choix du 06/12 ; `muscu.md` § 33)
+- 24/12 — Âge minimum : 13 ans, les plus jeunes sont refusés ; **date de naissance demandée à l'inscription**, aussi après une connexion Apple ou Google (une case « j'ai 18 ans » ne suffit pas)
+- 24/12 — Accord d'un parent en dessous de l'âge légal du pays (15 ans en France, 14 en Espagne, 16 en Allemagne…) ; la façon de le recueillir est la question Q87
+- 24/12 — Toute l'IA est réservée aux 18 ans et plus (photo du repas, coach, plans, photos de plats) : cachée pour un mineur, et contrôlée **sur le serveur**
+- 24/12 — Le coach et toute demande à l'IA se servent du profil de chaque personne, jamais d'un profil écrit dans le code ; champs facultatifs « depuis quand », « organisation des séances », « autres sports », à montrer en maquette avant de coder
 
-## Organisation (13)
+## Organisation (17)
 
 - (date inconnue) — Refusé : une conversation par section coordonnée à la main (trop de copier-coller)
 - (date inconnue) — Refusé : des tâches planifiées par section (bloquées sans accord, « galère »)
@@ -44,6 +48,9 @@ _Relevé du 19/12/2026 : **264 décisions** de Vuthy. Fichier public : aucune do
 - 17/12 — Un agent « memoire » et une revue chaque dimanche, programmée, et après chaque « publie » (exception au refus des tâches planifiées par section)
 - 20/12 — Verrou sur `main` : « bah j'ai pas besoin du verrou » ; il reste installé tel quel (en mode automatique il ne lui demande rien), pas de réparation ; seul le « publie » de Vuthy autorise une publication (remplace la décision du 17/12)
 - 17/12 — Verrou sur `main` : Vuthy clique « Autoriser » avant chaque envoi (« Oui, installe », ancienne Q38) ; refusé : tout bloquer, ou pas de verrou
+- 24/12 — Données personnelles dans le code (ferme Q37, choix C ; remplace « pas grave pour l'instant » du 01/12) : remplacées maintenant ; tests et exemples avec un profil inventé
+- 24/12 — Le dépôt GitHub reste public pour l'instant, la version web reste sur GitHub Pages ; on en reparle avant l'ouverture au public
+- 24/12 — Pas de fichier de licence sans l'accord de Vuthy ; ne pas supprimer `mobile/LICENSE`
 
 ## Design (19)
 
@@ -109,7 +116,7 @@ _Relevé du 19/12/2026 : **264 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Coach : un bilan du lundi gratuit, calculé sans IA (poids tendance, objectif ajusté, rien ne change sans « Accepter ») ; un seul coach à qui on parle, en Pro, pour le sport et la nutrition (connaît séance, frigo, budget, profil ; propose, ne change rien sans « oui » ; aucun conseil médical ; si seule la nutrition est cochée, il ne parle que de nutrition)
 - 18/12 — Ordre de construction : 1) suivi de base (journal, base France + États-Unis, code-barres, profil, bilan du lundi) ; 2) recettes ; 3) courses + frigo + prix « ≈ » ; 4) diètes ; 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach) ; 6) plus tard : drive, frigo dessiné, mascotte
 
-## Cuisine (18)
+## Cuisine (19)
 
 - 21/11 — Photos des plats créées avec Pollinations ; la clé se saisit dans le Profil
 - 22/11 — « Copier hier » retire aussi les aliments du frigo
@@ -126,11 +133,12 @@ _Relevé du 19/12/2026 : **264 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Import de recettes des réseaux : **3 imports gratuits par mois** (comme les tickets de caisse), puis Pro ; les recettes déjà importées restent gardées pour toujours, même après la limite (ferme Q44 ; remplace « gratuit pour le texte, Pro pour la vidéo »)
 - 18/12 — Frigo, glisser à gauche (ferme Q45) : frigo **personnel** (pas de frigo partagé pour l'instant) ; un produit utilisé dans une recette sort du frigo tout seul et n'est **jamais compté deux fois** au journal ; toucher un produit ouvre « Combien en as-tu pris ? » (Tout · ½ · grammes · Autre…), le reste reste au frigo avec sa date ; « 🗑 Jeté » à côté de « ✓ Mangé » (gaspillage, jamais au journal) ; glisser jusqu'au bout = tout mangé ; barre épurée : un titre puis deux boutons « Noter au journal » · « Annuler », 5 s
 - 18/12 — Diètes, beaucoup plus large (ferme Q46, remplace « seulement nos recettes testées, ~150 recettes ») : environ 40 diètes en 6 familles (Sport · Poids et équilibre · Cuisines du monde, dont française, italienne, marocaine, portugaise, méditerranéenne… · Façons de manger · Choix et croyances · Santé), pour sportifs et non-sportifs ; programmes de 7, 14, 21 ou 28 jours et diètes sans fin dont les repas changent ; on peut reprendre plats, ingrédients et quantités trouvés sur Internet en réécrivant les textes, jamais de photos copiées ; recettes vérifiées par nous (« testée », calories recalculées) ; **la diète personnalisée d'abord et très aboutie** (sportif ou non, objectif, goûts, allergies, régime, budget, temps, matériel, liée à l'entraînement si le sport est coché) ; beaucoup d'images à nous, chargées à la demande ; **toute la bibliothèque de diètes en Pro** (ce qui reste gratuit : à proposer)
-- 18/12 — Diètes « santé » (diabète de type 2, cholestérol, tension, cœliaque, sans lactose, pauvre en FODMAP, grossesse) : **oui**, d'après les recommandations officielles avec la source affichée, phrase en tête « à faire avec ton médecin, cette diète ne remplace pas un traitement », jamais de promesse de soigner, relecture par une diététicienne avant la sortie si possible
+- 18/12 (**noms et grossesse précisés le 24/12, plus bas**) — Diètes « santé » (diabète de type 2, cholestérol, tension, cœliaque, sans lactose, pauvre en FODMAP, grossesse) : **oui**, d'après les recommandations officielles avec la source affichée, phrase en tête « à faire avec ton médecin, cette diète ne remplace pas un traitement », jamais de promesse de soigner, relecture par une diététicienne avant la sortie si possible
 - 18/12 — Diètes et recettes : récupérées partout sur Internet (sites, blogs, réseaux sociaux, vidéos, applis) en gardant plats, ingrédients et quantités, textes réécrits, jamais de photos ni de données d'utilisateurs copiées ; **chacun voit d'abord celles de son pays** (deviné comme « Pays des aliments », modifiable), avec des ingrédients trouvables dans ses magasins ; les cuisines des autres pays restent accessibles
 - 18/12 — Images des diètes et recettes (ferme Q47) : **vraies photos réalistes** faites par IA, jamais de dessins ; on **alterne au hasard** les vues (de dessus, de 3/4, de côté) et on **change le décor** (tables, nappes, planches, couverts, assiettes, petits objets ou ingrédients derrière), parfois très épuré ; jamais de personnes, de mains, de texte ni de logo ; aucune image n'entre dans l'app sans le choix de Vuthy, poids annoncé (≈ 45 à 65 Ko par photo sur iPhone)
+- 24/12 — Diètes santé (précise le 18/12) : au lancement, **aucun nom de maladie** : « Index glycémique bas », « Pauvre en sel (type DASH) », « Riche en fibres, peu de graisses saturées » ; « Sans gluten », « Sans lactose » et « Pauvre en FODMAP » gardent leur nom ; source affichée et phrase « à faire avec ton médecin… » gardées ; diètes **fixes**, l'IA ne les adapte jamais à une maladie ; **grossesse retirée du lancement** ; noms de maladies seulement plus tard, après relecture par une diététicienne
 
-## Muscu (146)
+## Muscu (147)
 
 - 19/12 — Salles connues dans Ma salle : choix de l'enseigne en haut de Profil › Ma salle (Q59 A), matériel annoncé par le site coché avec « Vérifie dans ta salle » (Q60 A), pour tous les pays grâce au type de salle (remplace Q61)
 - 19/12 — Voix du coach : éteinte au départ, proposée une fois à la fin de la 1re séance ; musique jamais en pause, baissée 2 s ; jamais plus forte que la musique

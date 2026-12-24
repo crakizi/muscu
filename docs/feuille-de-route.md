@@ -19,6 +19,13 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 
 **Ordre de la Nutrition et de la Cuisine (décidé le 18/12, `decisions.md`)** : 1) suivi de base sur iPhone (journal, base France + États-Unis, code-barres, profil, bilan du lundi) → **fait et en ligne le 18/12** (version `1797565133`, lots L0 à L5) ; 2) recettes (base de confiance, mode cuisine, import) ; 3) courses + frigo + prix « ≈ » ; 4) diètes (**agrandi le 18/12** : environ 40 diètes en 6 familles, programmes de 7 à 28 jours et diètes sans fin, diètes santé, la diète personnalisée en premier, toute la bibliothèque en Pro ; plan par lots à refaire) ; 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach) ; 6) plus tard (ci-dessous).
 
+## Sécurité, avant d'ouvrir les inscriptions (24/12)
+La liste complète, avec les preuves, est dans `checklist-securite.md` ; les règles dans `securite.md`. Dans l'ordre :
+1. Accords de Vuthy pour la base (A15 à A18) et les e-mails (A13, A14) ; publication de la branche `claude/securite-suite-3ec291`.
+2. Accord avant l'IA (Q85), date de naissance (Q86), accord d'un parent (Q87), carte « Profil sportif » : maquettes prêtes, à choisir puis à coder.
+3. IA derrière notre serveur (âge, quota, abonnement), offre payante de Gemini avec plafond.
+4. Politique de confidentialité et conditions relues, puis traduites.
+
 ## Maintenant (décisions de Vuthy attendues)
 1. **Design façon Liftin'** : accent bleu choisi (26/11), 2ᵉ passe (séance à grosses lignes, cartes illustrées, 5 onglets), puis publier.
 2. **Corriger** le test « Copier hier retire du frigo » (l'app marche).

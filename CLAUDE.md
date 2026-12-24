@@ -9,7 +9,8 @@ PWA en ligne sur https://crakizi.github.io/muscu (dépôt **public** `crakizi/mu
 4. Les 3 fichiers de mémoire. **À chaque démarrage de session, sans exception** : `docs/questions-ouvertes.md` (ce qui attend Vuthy ; au moins les parties 1 et 2) et `docs/erreurs-a-ne-plus-faire.md` (en entier). Puis `docs/questions-tranchees.md`, le bloc de son domaine (ne jamais reposer une question réglée).
 5. La skill `comparer-aux-concurrents` (`.claude/skills/`) : à lancer **avant toute nouvelle fonction ou modification d'une fonction**, avant les maquettes et le code. Ses résultats vont dans `.private/analyses/concurrents/comparaisons/`, jamais dans le dépôt public.
 6. Selon la tâche : `docs/architecture.md`, `docs/design-system.md`, `docs/domaines/<domaine>.md`, `docs/vision-produit.md`, `docs/feuille-de-route.md`, `docs/decisions.md`.
-7. Contexte privé (sur le Mac de Vuthy seulement, jamais commité) : `CLAUDE.local.md` et `.private/` — profil de Vuthy, cahier des charges complet, analyses des concurrents, historique des anciennes conversations.
+7. **Sécurité** : lire `docs/securite.md` avant toute modification de la base, de la connexion, de l'IA, des paiements, des partages ou des fichiers ; ce qui est fait et ce qui reste : `docs/checklist-securite.md`.
+8. Contexte privé (sur le Mac de Vuthy seulement, jamais commité) : `CLAUDE.local.md` et `.private/` — profil de Vuthy, cahier des charges complet, analyses des concurrents, historique des anciennes conversations.
 
 ## Les 3 règles qui priment
 1. **Simplicité** : un écran = un but, 2-3 actions visibles au plus, le reste replié ; dire ce qui a été retiré.
