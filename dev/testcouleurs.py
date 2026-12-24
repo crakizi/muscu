@@ -59,7 +59,7 @@ async def main():
           if name in ("Exercices", "Cette semaine", "Records"): await pg.screenshot(path=f"{SH}couleurs-{name.lower().replace(' ', '-').replace('è', 'e')}-{mode}.png")
         m = f"[{mode}] "
         # avant la publication, ces cartes étaient déjà foncées : rien ne change
-        check(m + "Corps : la carte Poids reste foncée", st["Corps"]["n"] == 1 and st["Corps"]["canvas"] == "chW", st["Corps"]["title"])
+        check(m + "Corps : la carte Poids reste foncée", st["Corps"]["n"] == 1 and st["Corps"]["title"].strip() == "Poids", st["Corps"]["title"])
         check(m + "Séances : pas de carte foncée (comme avant)", st["Séances"]["n"] == 0)
         check(m + "Mes exercices : la carte de la courbe reste foncée", st["Mes exercices"]["n"] == 1 and st["Mes exercices"]["canvas"] == "chE", st["Mes exercices"]["title"])
         # choix de Vuthy du 04/12
