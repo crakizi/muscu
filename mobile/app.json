@@ -12,9 +12,9 @@
       "bundleIdentifier": "com.crakizi.muscu.app",
       "supportsTablet": false,
       "infoPlist": {
-        "NSCameraUsageDescription": "Scanner le code-barres d'un aliment et prendre des photos de plats.",
+        "NSCameraUsageDescription": "Scanner le code-barres d'un aliment, prendre des photos de plats ou la photo d'une carte de séance.",
         "NSPhotoLibraryAddUsageDescription": "Enregistrer tes cartes de séance dans Photos.",
-        "NSPhotoLibraryUsageDescription": "Choisir une photo de plat ou de physique."
+        "NSPhotoLibraryUsageDescription": "Choisir une photo de plat, de physique ou de carte de séance."
       }
     },
     "android": {
@@ -46,7 +46,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Scanner le code-barres d'un aliment.",
+          "cameraPermission": "Scanner le code-barres d'un aliment, prendre des photos de plats ou la photo d'une carte de séance.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
@@ -64,8 +64,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choisir une photo ou une vidéo pour un exercice que tu as créé.",
-          "cameraPermission": false,
+          "photosPermission": "Choisir une photo ou une vidéo pour un exercice que tu as créé, ou une photo pour une carte de séance.",
+          "cameraPermission": "Scanner le code-barres d'un aliment, prendre des photos de plats ou la photo d'une carte de séance.",
           "microphonePermission": false
         }
       ]

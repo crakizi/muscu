@@ -487,13 +487,17 @@ export const INJECT = `(function(){
         var old = workouts().filter(function(x){ return !x.live && x._id !== id && x.start < w.start; }), P = {}, mon = function(t){ var x = new Date(t); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x.getTime(); };
         (w.ex || []).forEach(function(e){ P[e.id] = []; });
         old.forEach(function(x){ (x.ex || []).forEach(function(e){ if (P[e.id]) recVs(sts(e)).forEach(function(s){ P[e.id].push({ w: s.w, r: s.r, sec: s.sec, km: s.km, d: x.start }); }); }); });
-        var tot = function(x){ return (x.ex || []).reduce(function(a, e){ return typeof mtOf === 'function' && mtOf(e.id) === 'assist' ? a : sts(e).reduce(function(b, s){ return b + (+s.w || 0) * (+s.r || 0); }, a); }, 0); }; // comme crTotals (cartes.ts)
+        var cks = Store.ids('card-').map(function(k){ return { c: Store.get(k), w: Store.get(k.slice(5)) }; }).filter(function(x){ return x.w && !x.w.live && x.w.start < w.start && (x.w.ex || []).some(function(e){ return sts(e).length; }); }).sort(function(a, b){ return a.w.start - b.w.start; }); // cartes déjà gagnées
+        var mus = function(k){ var x = getEx(k); return (x.focus || x.prim || []).map(function(m){ return (MUSCLES[m] || [])[1]; }).filter(Boolean); };
         var ms = !(w.end > w.start) ? null : typeof sxDurMs === 'function' ? sxDurMs(w, w.end) : w.end - w.start, nx = typeof progNext === 'function' ? progNext() : null, C = profile().card || {};
         return { id: id, name: w.name || 'Séance', day: fmtDay(dateKey(new Date(w.start))), now: Date.now(), lb: typeof uW === 'function' && uW() === 'lb', durMs: ms != null && ms >= 30000 ? ms : null, n: old.length + 1,
-          first: old.reduce(function(a, x){ return Math.min(a, x.start); }, w.start), max: old.length ? Math.max.apply(null, old.map(tot)) : null, week: old.filter(function(x){ return mon(x.start) === mon(w.start); }).length + 1,
-          next: nx ? { name: nx.name, rest: nx.rest == null ? null : nx.rest } : null, opts: { sq: !!C.sq, tr: !!C.tr, hide: !!C.hide, show: !!C.show, who: String(C.who || ''), m: String(C.m || '') },
-          ex: (w.ex || []).map(function(e){ var L = P[e.id]; return { id: e.id, name: getEx(e.id).name, mt: typeof mtOf === 'function' ? mtOf(e.id) : 'wr', all: L.length ? bestsF(L) : null, year: L.length ? bestsF(L, w.start - 365 * 864e5) : null,
+          first: old.reduce(function(a, x){ return Math.min(a, x.start); }, w.start), last: old.reduce(function(a, x){ return Math.max(a, x.start); }, 0) || null, start: w.start, won: Store.get('card-' + id) || null, prev: cks.map(function(x){ return x.c; }), week: old.filter(function(x){ return mon(x.start) === mon(w.start); }).length + 1,
+          next: nx ? { name: nx.name, rest: nx.rest == null ? null : nx.rest } : null, opts: { sq: !!C.sq, tr: !!C.tr, bw: !!C.bw, hide: !!C.hide, show: !!C.show, who: String(C.who || ''), m: String(C.m || '') },
+          ex: (w.ex || []).map(function(e){ var L = P[e.id]; return { id: e.id, name: getEx(e.id).name, mt: typeof mtOf === 'function' ? mtOf(e.id) : 'wr', mus: mus(e.id), all: L.length ? bestsF(L) : null, year: L.length ? bestsF(L, w.start - 365 * 864e5) : null,
             sets: sts(e).map(function(s){ var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.wu) o.wu = true; if (s.k) o.k = s.k; if (s.rp) o.rp = s.rp; return o; }) }; }) }; },
+      // la carte gagnée, rangée à part (card-<séance>, comme ckWin et ckOpen de dev/src/finvue.js) ; déjà gagnée : la même. La séance n'est pas touchée
+      cardWin: function(id, c){ var k = 'card-' + id, w = Store.get(id); if (!Store.get(k) && c && w && !w.live) Store.set(k, Object.assign({}, c, { at: Date.now() })); return Store.get(k) || null; },
+      cardOpen: function(id){ var k = 'card-' + id, c = Store.get(k); if (c && !c.o) Store.set(k, Object.assign({}, c, { o: Date.now() })); return Store.get(k) || null; },
       // choix des cartes (fond, format, charges, nom) : gardés dans le profil, comme sur le web
       cardOpts: function(o){ var p = JSON.parse(JSON.stringify(Store.get('profile', {}) || {})); p.card = Object.assign({}, p.card || {}, o || {}); Store.set('profile', p); return true; },
       // livraison C : pause, durée, proposition de pause, note, réglages de cette séance, supersets, séance fermée toute seule

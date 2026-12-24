@@ -1,25 +1,29 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useColorScheme, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CarteSvg } from '@/components/carte-image';
+import { Pochette } from '@/components/pochette';
 import { call, useShell } from '@/data/bridge';
-import { modeleOf } from '@/data/carte-modeles';
+import { cdCard } from '@/data/carte-modeles';
+import { crHist } from '@/data/carte-tirage';
 import { crFin } from '@/data/cartes';
 import { Ended } from '@/data/ended';
 import { FinSeance } from '@/data/fin-seance';
 import { navOnce } from '@/data/once';
 import { DayRecords } from '@/data/record-fx';
 import { VoiceOffer } from '@/screens/voix';
-import { fn, font, palette, radius, space, useTokens } from '@/theme';
+import { font, palette, radius, space, useTokens } from '@/theme';
 
-// « Bien joué ! » (24/12/2026) : ce qu'on vient de gagner, 3 chiffres, la prochaine séance. « Partager » discret, « Terminé » principal.
+// « Bien joué ! » (24/12/2026) : ce qu'on vient de gagner, une pochette à ouvrir (la carte de la séance), 3 chiffres, la prochaine séance.
+// « Terminé » part sans l'ouvrir : la carte reste dans la collection, dans sa pochette (Progrès › Séances › Mes cartes, page web).
 // Remplace « Records du jour » : tous les records restent dans « Voir › » (même liste). La séance est déjà enregistrée : rien n'est écrit ici.
 export function FinSeanceEcran() {
   const t = useTokens('muscu'), dark = useColorScheme() === 'dark', ins = useSafeAreaInsets(), { height } = useWindowDimensions(), sh = useShell();
-  const [cur] = useState(() => FinSeance.get());
+  const [cur, setCur] = useState(() => FinSeance.get());
+  useFocusEffect(useCallback(() => { const c = FinSeance.get(); if (c) setCur(c); }, [])); // retour de « Partager » : modèle de carte choisi
   const end = () => {
     if (!navOnce()) return;
     if (router.canGoBack()) router.back();
@@ -32,7 +36,9 @@ export function FinSeanceEcran() {
     <Pressable onPress={end} style={[s.btn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.btnT, { color: t.onAction }]}>Terminé</Text></Pressable>
   );
   if (!cur) return <View style={[s.page, { backgroundColor: t.page, justifyContent: 'flex-end', padding: space[4], paddingBottom: ins.bottom + space[4] }]}>{ok}</View>;
-  const F = crFin(cur.d), H = F.hero, pic = H && modeleOf(cur.d.opts?.m).hero?.(H.card); // le chiffre en grand : dessiné par le modèle choisi, sinon écrit
+  const F = crFin(cur.d), H = F.hero;
+  const won = cur.d.won, o = cur.d.opts, card = won?.o ? crHist(cur.d, won, { hide: o?.hide }) : null, closed = !!won && !won.o, cw = Math.min(250, height * 0.44 * 9 / 16);
+  const open = () => { FinSeance.open(); setCur(FinSeance.get()); };
   const recs = () => { if (!navOnce()) return; DayRecords.set({ name: cur.d.name, recs: F.recs, back: true }); router.push('/records-jour' as never); };
   return (
     <View style={[s.page, { backgroundColor: t.page }]}>
@@ -40,12 +46,15 @@ export function FinSeanceEcran() {
         <Text style={[s.sup, { color: soft }]}>{F.sup}</Text>
         <Text style={[s.title, { color: dark ? '#FFFFFF' : t.roles.hero }]} accessibilityRole="header">{F.empty ? 'Séance enregistrée' : 'Bien joué !'}</Text>
         {H ? (
-          <View style={[s.hero, { backgroundColor: hero }]} accessible accessibilityLabel={`${H.t} : ${H.card.big} ${H.card.unit}, ${H.name}. ${H.sub}`}>
-            {pic ? <CarteSvg g={pic} width={Math.min(196, height * 0.27)} /> : <Text style={s.heroB} numberOfLines={1} adjustsFontSizeToFit>{H.card.big} {H.card.unit}</Text>}
-            <Text style={[s.heroT, { color: H.card.gold ? fn.dark.record : palette.cherry[200] }]}>{H.t}</Text>
-            <Text style={s.heroN}>{H.name}</Text>
-            {!!H.sub && <Text style={s.heroS}>{H.sub}</Text>}
-          </View>
+          <>
+            <Text style={[s.win, { color: soft }]}><Text style={{ fontWeight: '800', color: H.card.gold ? t.fn.record : t.accent }}>{H.t}</Text>{H.card.k === 'seance' ? (H.sub ? ` · ${H.sub}` : '') : ` · ${[H.name, H.sub].filter(Boolean).join(' · ')}`}</Text>
+            {card && <View style={s.card} accessible accessibilityRole="image" accessibilityLabel={[card.top, `${card.big} ${card.unit}`, card.name, card.l1, card.l2].filter(Boolean).join(', ')}><CarteSvg g={cdCard(card, { m: o?.m, sq: o?.sq, who: o?.show ? o.who.trim() : '' })} width={cw} /></View>}
+            {closed && (
+              <Pressable onPress={open} style={[s.hero, { backgroundColor: hero }]} accessibilityRole="button" accessibilityLabel="Ta séance a donné une carte. Ouvrir">
+                <Pochette size={Math.min(150, height * 0.19)} color={dark ? t.accent : palette.cherry[200]} line={hero} /><Text style={s.heroN}>Ta séance a donné une carte</Text>
+              </Pressable>
+            )}
+          </>
         ) : <View style={[s.box, { backgroundColor: t.card }]}><Text style={[s.figL, { color: soft }]}>Aucune série notée cette fois.</Text></View>}
         {!!F.figs.length && (
           <View style={[s.box, { backgroundColor: t.card }]}>
@@ -65,12 +74,13 @@ export function FinSeanceEcran() {
         {!!F.next && <Text style={[s.next, { color: soft }]}>{F.next}</Text>}
       </ScrollView>
       <View style={[s.foot, { paddingBottom: ins.bottom + space[3], backgroundColor: t.page }]}>
-        {!F.empty && (
+        {closed && <Pressable onPress={end} style={[s.btn, { backgroundColor: dark ? hero : t.roles.pastel }]} accessibilityRole="button"><Text style={[s.btnT, { color: dark ? t.accent : t.roles.hero }]}>Terminé</Text></Pressable>}
+        {!F.empty && !closed && (
           <Pressable onPress={() => { if (navOnce()) router.push('/partager' as never); }} style={[s.btn, { backgroundColor: dark ? hero : t.roles.pastel }]} accessibilityRole="button">
             <SymbolView name="square.and.arrow.up" size={19} tintColor={dark ? t.accent : t.roles.hero} /><Text style={[s.btnT, { color: dark ? t.accent : t.roles.hero }]}>Partager</Text>
           </Pressable>
         )}
-        {ok}
+        {closed ? <Pressable onPress={open} style={[s.btn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.btnT, { color: t.onAction }]}>Ouvrir</Text></Pressable> : ok}
       </View>
     </View>
   );
@@ -82,10 +92,8 @@ const s = StyleSheet.create({
   sup: { fontSize: font.md, fontWeight: '600', textAlign: 'center' },
   title: { fontSize: 31, fontWeight: '800', textAlign: 'center', marginTop: -space[2] },
   hero: { borderRadius: 26, borderCurve: 'continuous', padding: space[4], paddingVertical: 20, alignItems: 'center', gap: 3 },
-  heroB: { fontSize: 52, fontWeight: '900', color: '#FFFFFF' },
-  heroT: { fontSize: font.md, fontWeight: '800', marginTop: 10 },
+  win: { fontSize: font.md, textAlign: 'center' }, card: { alignSelf: 'center', borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden' },
   heroN: { fontSize: font.xl, fontWeight: '800', color: '#FFFFFF', textAlign: 'center' },
-  heroS: { fontSize: font.md, color: palette.cherry[200], textAlign: 'center' },
   box: { flexDirection: 'row', justifyContent: 'center', borderRadius: radius.lg, borderCurve: 'continuous', paddingVertical: 14, paddingHorizontal: space[2] },
   fig: { flex: 1, alignItems: 'center' }, figV: { fontSize: 24, fontWeight: '800', fontVariant: ['tabular-nums'] }, figL: { fontSize: 14 },
   more: { flexDirection: 'row', alignItems: 'center', gap: space[2], borderRadius: radius.lg, borderCurve: 'continuous', minHeight: 50, paddingHorizontal: space[4], paddingVertical: space[3] },

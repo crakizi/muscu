@@ -389,6 +389,24 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V355 | 23/12 | série ajoutée mais pas remplie : « Compléter » ou « Enregistrer sans elle ». | `domaines/muscu.md` § 42 |
 | V356 | 23/12 | brouillon gardé seulement sur l'appareil où on l'a commencé, sans limite de temps, un par séance. | `domaines/muscu.md` § 42 |
 | V357 | 23/12 | changer la date garde l'heure des séries par rapport au début ; changer la durée oublie les pauses notées (la durée tapée est la durée affichée). | `domaines/muscu.md` § 42 |
+| V358 | 24/12 | écran « Bien joué ! » après « Terminer » : le plus beau record (ou la séance) en une ligne, une pochette à ouvrir, 3 chiffres, « Voir » pour les autres records, la prochaine séance ; « Ouvrir » principal et « Terminé » à côté, puis « Partager » et « Terminé ». | `domaines/muscu.md` § 43 |
+| V359 | 24/12 | pour une séance passée notée après coup, importée ou fermée toute seule : pas de « Bien joué ! » ni de pochette ; « Partager » est dans ⋯, sur la page de la séance. | `domaines/muscu.md` § 43 |
+| V360 | 24/12 | le message « Séance enregistrée · ≈ N kcal » et la question de la voix du coach arrivent après « Terminé », plus par-dessus la récompense. | `domaines/muscu.md` § 43 |
+| V361 | 24/12 | records comptés comme dans Progrès : une même série ne donne qu'une ligne, même si elle bat plusieurs records. | `domaines/muscu.md` § 43 |
+| V362 | 24/12 | meilleur des 12 derniers mois (pas de tous les temps) : écrit « Meilleur de l'année », jamais « Nouveau record ». | `domaines/muscu.md` § 43 |
+| V363 | 24/12 | titre de la couverture selon la séance, dans cet ordre : 1re séance, record, meilleur de l'année, 5e/10e/25e/50e séance (puis toutes les 50), retour après 14 jours, 1 h 15 ou plus, sans charge, sinon un titre toujours vrai. | `domaines/muscu.md` § 43 |
+| V364 | 24/12 | charges cachées : la carte montre seulement l'écart (« +2,5 kg de mieux ») et la séance perd son total. | `domaines/muscu.md` § 43 |
+| V365 | 24/12 | nom absent par défaut ; si on le montre, la personne le tape elle-même (24 lettres) ; tous les choix sont gardés pour la prochaine fois, dans le profil. | `domaines/muscu.md` § 43 |
+| V366 | 24/12 | durée pas écrite si elle est de moins de 5 min ou de plus de 4 h (séance oubliée ouverte). | `domaines/muscu.md` § 43 |
+| V367 | 24/12 | « Muscu » en titre de magazine et en signature tant que le nom de l'app n'est pas choisi. | `domaines/muscu.md` § 43 |
+| V368 | 24/12 | « Partager » propose 2 cartes : la couverture, puis la carte gagnée. Les cartes simples « record », « étape » et « séance » au Disque sont retirées : la couverture les remplace. | `domaines/muscu.md` § 43 |
+| V400 | 24/12 | photo de la couverture : une par séance, gardée sur l'appareil où elle a été choisie (elle ne suit pas sur l'autre appareil et n'est pas dans la sauvegarde) ; séance supprimée : la photo reste sur l'appareil, au cas où on annule. | `domaines/muscu.md` § 43 |
+| V401 | 24/12 | « Transparent » sur la couverture : le texte seul, sans la photo ; sans photo : fond cerise, ou presque noir avec « Noir et blanc ». | `domaines/muscu.md` § 43 |
+| V402 | 24/12 | style de la carte gagnée tiré à chances égales parmi ceux qui sont vrais, jamais deux fois de suite le même ; K.O. et avis seulement avec un record de tous les temps. | `domaines/muscu.md` § 43 |
+| V403 | 24/12 | séance corrigée : sa carte suit ; si le record disparaît, un autre style vrai prend la place. Séance supprimée : la carte quitte la collection, et revient avec « Annuler ». | `domaines/muscu.md` § 43 |
+| V404 | 24/12 | « Mes cartes » : une ligne dans Progrès › Séances, seulement s'il y a au moins une carte ; toucher une pochette fermée l'ouvre. | `domaines/muscu.md` § 43 |
+| V405 | 24/12 | monstre du jour : noms inventés à partir des muscles (« Dorsotitan »), gardé en attendant de savoir si Vuthy le veut encore après son refus des idées comiques. | `domaines/muscu.md` § 43 |
+| V406 | 24/12 | pas de code à scanner tant qu'il n'y a pas de page derrière ; les cartes disent « Relève le défi ». | `domaines/muscu.md` § 43 |
 
 ### Programmes (5)
 

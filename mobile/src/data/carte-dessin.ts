@@ -2,14 +2,16 @@
 // Un modèle = un fichier à part (exemple : carte-disque.ts), ajouté à la liste de carte-modeles.ts. Affichage et image : components/carte-image.tsx.
 import type { Card } from './cartes.ts';
 
-export type Col = string | { g: [number, number, number, number]; c: [number, string][] }; // couleur ou dégradé (x1, y1, x2, y2 ; étapes)
+export type Col = string | { g: [number, number, number, number]; c: [number, string, number?][] }; // couleur ou dégradé (x1, y1, x2, y2 ; étapes : place, couleur, opacité)
 type Any = { o?: number; rot?: [number, number, number] }; // opacité ; rotation (degrés, x, y)
-export type Txt = Any & { t: 't'; x: number; y: number; fs: number; fw: number; fill: Col; s: string; a?: 'start' | 'middle' | 'end'; halo?: number };
+export type Txt = Any & { t: 't'; x: number; y: number; fs: number; fw: number; fill: Col; s: string; a?: 'start' | 'middle' | 'end'; halo?: number; ff?: 'serif' };
 export type Item = Txt | (Any & { t: 'c'; x: number; y: number; r: number; fill: Col; stroke?: Col; sw?: number; so?: number })
-  | (Any & { t: 'p'; d: string; fill?: Col; stroke?: Col; sw?: number; cap?: 'round' | 'butt' });
+  | Img | (Any & { t: 'p'; d: string; fill?: Col; stroke?: Col; sw?: number; cap?: 'round' | 'butt' });
+  // image : toujours le premier élément. bw = noir et blanc
+export type Img = Any & { t: 'i'; src: string; bw: boolean; x: number; y: number; w: number; h: number };
 export type Draw = { w: number; h: number; bg: Col | null; items: Item[] };
-export type DrawOpt = { sq?: boolean; tr?: boolean; who?: string }; // carré, fond transparent, nom écrit
-export type Modele = { id: string; name: string; draw: (c: Card, o: DrawOpt) => Draw; hero?: (c: Card) => Draw };
+export type DrawOpt = { sq?: boolean; tr?: boolean; bw?: boolean; who?: string; photo?: { src: string; w: number; h: number; x: number; y: number; z: number } | null }; // carré, fond transparent, noir et blanc, nom écrit, photo (couverture)
+export type Modele = { id: string; name: string; draw: (c: Card, o: DrawOpt) => Draw; for?: Card['k'] }; // for : modèle réservé à ce style de carte ; sinon au choix
 
 export const cdR = (v: number) => Math.round(v * 100) / 100;
 // largeur d'un texte gras, sans mesurer (l'iPhone ne sait pas mesurer avant de dessiner) : large exprès, pour ne jamais dépasser

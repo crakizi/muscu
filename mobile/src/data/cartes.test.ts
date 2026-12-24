@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { cdDisc } from './carte-disque.ts';
-import { cdCard, MODELES, modeleOf } from './carte-modeles.ts';
+import { cdCard, LIBRES, MODELES, modeleOf } from './carte-modeles.ts';
 import { type CrData, crCards, crFin, type CrOpt } from './cartes.ts';
 
 type Case = { why: string; d: CrData; o: CrOpt; cards: Record<string, unknown>[] | null; fin: Record<string, unknown> | null };
@@ -25,7 +25,7 @@ const text = (d: ReturnType<typeof cdCard>) => d.items.flatMap(i => (i.t === 't'
 // tout modèle de la liste, présent ou futur
 test('modèles : bonne taille, fond transparent respecté, tout reste dans la carte, le nom seulement s’il est donné', () => {
   assert.equal(new Set(MODELES.map(m => m.id)).size, MODELES.length); assert.equal(modeleOf('retiré'), MODELES[0]);
-  for (const m of MODELES) for (const c of C) for (const k of crCards(c.d, c.o)) for (const sq of [false, true]) for (const tr of [false, true]) {
+  for (const m of LIBRES) for (const c of C) for (const k of crCards(c.d, c.o)) for (const sq of [false, true]) for (const tr of [false, true]) {
     const g = m.draw(k, { sq, tr }), at = `${m.id} : ${c.why}`; assert.deepEqual([g.w, g.h], [1080, sq ? 1080 : 1920], at); assert.equal(g.bg === null, tr, at); assert.ok(g.items.length, at);
     for (const i of g.items) if (i.t === 't') { assert.ok(i.y > 0 && i.y < g.h && i.x >= 0 && i.x <= g.w, at); assert.ok(!/undefined|NaN|…/.test(i.s), at); } else assert.ok(!/NaN|undefined/.test(JSON.stringify(i)), at);
     assert.ok(text(g).join(' ').includes(k.big), at); assert.ok(!text(g).join().includes('Zoé')); assert.ok(text(m.draw(k, { sq, tr, who: 'Zoé' })).join().includes('Zoé'), at);

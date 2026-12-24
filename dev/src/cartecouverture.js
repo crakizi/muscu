@@ -1,0 +1,81 @@
+// FICHIER FABRIQUÉ : ne pas le changer ici. Source : mobile/src/data/carte-couverture.ts, puis « node dev/gen_cartetirage.mjs ».
+// LA COUVERTURE (24/12/2026, choix de Vuthy) : la carte sobre, la première proposée. Photo de la personne en plein cadre, nom de l'app en titre de
+// magazine, un grand titre, deux lignes. Sans photo : fond uni, même typographie. Textes, dessin et cadrage ; aucun accès à la photo elle-même
+// (web : dev/src/cartephoto.js ; iPhone : carte-photo.ts). L'app web joue ce même fichier : après un changement, « node dev/gen_cartetirage.mjs ».
+// · Ton fier, court, crédible : pas de jeu de mots, valable pour tout le monde, seulement ce que les données disent vraiment.
+
+// ---------- les titres ---------- « | » = retour à la ligne ; {c} charge du record, {n} numéro de séance, {d} durée
+const CV_TITRES= {
+  c: ['{c},|nouveau record', '{c},|une première', '{c},|c’est fait', 'Record|à {c}', '{c},|cap franchi', '{c},|et ça continue', 'La barre|des {c}'], // record de charge, charge visible
+  r: ['Nouveau|record', 'Le record|est tombé', 'Plus loin|que jamais', 'Un cran|au-dessus', 'Le travail|paie', 'Mieux|que jamais', 'Encore|un cran', 'Record battu,|cap suivant'], // record
+  y: ['Le meilleur|de l’année', 'L’année|passe un cap', 'Cette année,|jamais mieux'], // meilleur de l'année
+  p: ['Séance|numéro un', 'Tout commence|ici', 'Le premier|pas', 'Jour|un'], // toute première séance
+  e: ['{n} séances,|et ça continue', 'Le cap des|{n} séances', '{n} fois|au rendez-vous', '{n} séances,|une à une'], // 5e, 10e, 25e, 50e…
+  b: ['Le retour', 'De retour|au travail', 'La reprise', 'Reprendre|le fil'], // au moins 14 jours sans séance
+  l: ['{d}|de travail', 'Jusqu’au|bout', 'Prendre|le temps', 'Une séance|de {d}'], // 1 h 15 ou plus
+  z: ['À la force|du corps', 'Sans charge,|sans détour', 'Rien|que le corps', 'Le corps|au travail'], // que des exercices sans charge
+  a: ['Rendez-vous|tenu', 'Un pas|de plus', 'Parole|tenue', 'La régularité|d’abord', 'Séance|faite', 'Ne rien|lâcher', 'Le travail|continue', 'Construire,|jour après jour', 'Toujours|là', 'Avancer,|encore', 'Un jour|utile', 'Garder|le rythme'],
+};
+const CV_PAUSE = 14, CV_LONG = 75; // jours sans séance, minutes
+const cvNb = (v) => (parseFloat(v.replace(/[^\d,]/g, '').replace(',', '.')) >= 2 ? 's' : '');
+// la situation, la plus forte d'abord : première séance, record, meilleur de l'année, étape, retour, longue, sans charge, sinon toujours vrai
+function cvCas(d, o= {}) {
+  const R = crRecords(d)[0], B = R && crRecCard(R, o, d.lb), min = Math.round(crN(d.durMs) / 6e4), L = (d.ex || []).filter(e => (e.sets || []).length);
+  if (d.n === 1) return { k: 'p', c: '' };
+  if (R && R.medal === 'gold') {
+    const c = B.old && (R.kind === 'charge' || R.kind === 'one') && R.mt !== 'lest' && R.mt !== 'assist' && /^(kg|lb) ×/.test(B.unit) ? `${B.big} ${d.lb ? 'livre' : 'kilo'}${cvNb(B.big)}` : ''; return { k: c ? 'c' : 'r', c };
+  }
+  if (R) return { k: 'y', c: '' }; if (crStep(d.n)) return { k: 'e', c: '' };
+  if (d.last && crN(d.start) - crN(d.last) >= CV_PAUSE * 864e5) return { k: 'b', c: '' };
+  if (min >= CV_LONG && crDur(d.durMs)) return { k: 'l', c: '' };
+  if (L.length && L.every(e => (e.mt === 'r' || e.mt === 'time') && e.sets.every(s => !(crN(s.w) > 0))) && L.some(e => e.mt === 'r')) return { k: 'z', c: '' };
+  return { k: 'a', c: '' };
+}
+// la carte. Stable : la même séance redonne le même titre ; il change d'une séance à l'autre (numéro de séance). Aucune série = pas de couverture
+function crCouv(d, o= {}) {
+  const T = crTotals(d.ex); if (!T.sets) return null; const { k, c } = cvCas(d, o), F = CV_TITRES[k], R = crRecords(d)[0], dur = crDur(d.durMs), x = new Date(crN(d.start) || d.now), m = CR_MOIS[x.getMonth()];
+  const title = F[d.n % F.length].replace('{c}', c).replace('{n}', String(d.n)).replace('{d}', dur), tot = crTotal(T, d.lb), G= { pecs: 'pectoraux', dos: 'dos', epaules: 'épaules', biceps: 'biceps', triceps: 'triceps', abdos: 'abdos', jambes: 'jambes' };
+  let a;
+  if (R && d.n !== 1) { // le record : la vraie série et l'écart ; charges cachées : l'écart seulement
+    const B = crRecCard(R, o, d.lb), gap = crGapTxt(R, d.lb), serie = c ? crPl(R.after.r, 'répétition') : `${B.big} ${B.unit}`; a = [R.name, B.old ? [serie, gap].filter(Boolean).join(', ') : serie];
+  } else { const M = ctMuscles(d).slice(0, 3).map(g => G[g.g]), s = M.length > 1 ? `${M.slice(0, -1).join(', ')} et ${M[M.length - 1]}` : M[0] || ''; a = [d.name || 'Séance', s ? s[0].toUpperCase() + s.slice(1) : T.ex > 1 ? crPl(T.ex, 'exercice') : d.ex.find(e => e.sets.length) .name]; }
+  const vu = tot && !(o.hide && tot.load) ? `${tot.v} ${tot.u}` : '', b= [[dur.endsWith(' min') ? `${dur.slice(0, -4)} minutes` : dur, crPl(T.sets, 'série')].filter(Boolean).join(', '), vu || (a[1] === crPl(T.ex, 'exercice') ? '' : crPl(T.ex, 'exercice'))];
+  return { k: 'couv', top: 'Muscu', star: false, gold: k === 'c' || k === 'r', big: '', unit: '', segs: null, name: title.replace('|', ' '), l1: a.filter(Boolean).join(' : '), l2: b.filter(Boolean).join(' : '), old: '', day: d.day,
+    couv: { left: m[0].toUpperCase() + m.slice(1) + ' ' + x.getFullYear(), right: `Séance n° ${d.n}`, title: title.split('|'), a, b } };
+}
+
+// ---------- le cadrage ---------- x, y : 0 à 1 (bord gauche ou haut … bord droit ou bas), z : zoom 1 à 3. La photo remplit toujours la carte
+
+const CV_ZMAX = 3;
+const cv01 = (v) => Math.min(1, Math.max(0, v));
+function cvPlace(p, W, H) { const k = Math.max(W / p.w, H / p.h) * Math.min(CV_ZMAX, Math.max(1, p.z || 1)), w = p.w * k, h = p.h * k; return { x: cdR((W - w) * cv01(p.x)), y: cdR((H - h) * cv01(p.y)), w: cdR(w), h: cdR(h) }; }
+// glisser de dx, dy (en unités de la carte), zoomer autour du milieu
+function cvGlisse(p, W, H, dx, dy) { const q = cvPlace(p, W, H), f = (v, d, room) => (room > 0.5 ? cv01(v - d / room) : v); return { ...p, x: f(p.x, dx, q.w - W), y: f(p.y, dy, q.h - H) }; }
+function cvZoom(p, W, H, z) {
+  const a = cvPlace(p, W, H), n = { ...p, z: Math.min(CV_ZMAX, Math.max(1, z)) }, b = cvPlace(n, W, H), f = (v, S, x0, w0, w1) => (w1 - S > 0.5 ? cv01(((S / 2 - x0) / w0 * w1 - S / 2) / (w1 - S)) : v);
+  return { ...n, x: f(p.x, W, a.x, a.w, b.w), y: f(p.y, H, a.y, a.h, b.h) };
+}
+
+// ---------- le dessin ----------
+const CV_FOND = ['#5A2136', '#17131A']; // sans photo : cerise ; noir et blanc : presque noir
+const COUVERTURE= { id: 'couverture', name: 'La couverture', for: 'couv', draw(c, o) {
+  const W = 1080, H = o.sq ? 1080 : 1920, v = c.couv , M = 72, room = W - 2 * M, q = o.sq ? 0.82 : 1, I= [], halo = o.tr ? 1 : undefined, ph = o.tr ? null : o.photo;
+  const T = (s, x, y, fs, fw, a, serif, op) => { I.push({ t: 't', x, y: cdR(y), fs: cdR(fs), fw, fill: '#FFFFFF', s, a, ...(serif ? { ff: 'serif' } : {}), ...(op ? { o: op } : {}), ...(halo ? { halo } : {}) }); };
+  const fit = (s, fs) => Math.min(fs, room / Math.max(1, cdW(s)));
+  if (ph) I.push({ t: 'i', src: ph.src, bw: !!o.bw, ...cvPlace(ph, W, H) });
+  const mast = Math.min(276 * q, room / cdW(c.top)); T(c.top, W / 2, 42 + mast * 0.8, mast, 400, 'middle', true);
+  const y0 = 42 + mast * 0.8 + 96 * q; T(v.left, M, y0, 40, 500, 'start'); T(v.right, W - M, y0, 40, 500, 'end');
+  // de bas en haut : la deuxième ligne, la première, le grand titre, le nom
+  let y = H - (o.sq ? 64 : 104);
+  [v.b, v.a].forEach(([h, s]) => { if (s) { T(s, M, y, fit(s, 41), 500, 'start', false, 0.9); y -= 41 * 1.32; } const fs = fit(h, 57); T(h, M, y, fs, 700, 'start', true); y -= fs + 42 * q; });
+  const fs = Math.min(140 * q, ...v.title.map(l => room / cdW(l) * 1.12)); // une police de titre fine : plus étroite que la mesure
+  y += 4; [...v.title].reverse().forEach(l => { T(l, M, y, fs, 400, 'start', true); y -= fs * 1.02; });
+  if (o.who) T(o.who, M, y - 6, fit(o.who, 46), 600, 'start');
+  if (ph) { // un voile sombre derrière les textes du haut et du bas (lisibles même sur une photo blanche), presque rien au milieu
+    const h = y0 / H, b = y / H, m = (k) => cdR(h + (b - h) * k), noir = (at, op)=> [at, '#000000', op];
+    I.splice(1, 0, { t: 'p', d: `M0 0H${W}V${H}H0Z`, fill: { g: [0, 0, 0, H], c: [noir(0, 0.5), noir(cdR(h), 0.46), noir(m(0.35), 0.04), noir(m(0.6), 0.04), noir(cdR(b), 0.46), noir(1, 0.8)] } });
+  }
+  return { w: W, h: H, bg: o.tr ? null : CV_FOND[o.bw ? 1 : 0], items: I };
+} };
+const cvTextes = CV_TITRES; // pour les tests
+CD_MODELES.push(COUVERTURE);

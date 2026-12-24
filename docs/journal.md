@@ -2,6 +2,14 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 24/12/2026 — Fin de séance et cartes à partager, prêt, pas publié (branche `claude/cartes-a-partager`)
+- **Fait** (web et iPhone) : « Bien joué ! » après « Terminer », avec une pochette à ouvrir ; collection « Mes cartes » dans Progrès ; « Partager » : la couverture de magazine (photo de la personne ou fond uni, choix de Vuthy), puis la carte gagnée ; story ou carré, couleur, noir et blanc ou transparent, charges et nom à cacher.
+- **Décidé par Vuthy** : la couverture est la carte sobre ; idées comiques refusées, textes devenus sobres.
+- **Provisoire** : le dessin des cartes gagnées (tour, K.O., une, avis, monstre), à faire avant de publier.
+- **Défaut corrigé** : les kg soulevés d'une séance comptaient l'aide d'un exercice assisté.
+- **Tests** : `dev/testcartes.py` 96/96 (règles, pochette, collection, photo, cadrage, image partagée, données d'avant inchangées, même dessin web et iPhone, contrastes, 375 px) ; `mobile/` : 561 tests, `tsc` et lint propres. Suites existantes vertes : modifseance 133, fin 102, modifier 65, import 131, historique 29, progres 55, progresfix 36, records 63, couleurs 38, scenarios 82, sons 52, seance2 61, seanceweb 14, bloc2fix 52, livres 107, semaine 42, typesserie 84. `testscenarios.py` et `testsons.py` touchent maintenant « Terminé » avant la suite (choix V360).
+- **Pas vérifié** : rien vu sur iPhone. Choix à valider : V358 à V368, V400 à V406. Détail : `domaines/muscu.md` § 43.
+
 ## 23/12/2026 — Publication : récupérer son historique et modifier une séance terminée (« Publie » de Vuthy)
 - **Publié** (`integ-2026-12-23`, version `1798061183`, `main` d'avant `944ba1a`) : « Récupérer mon historique » (`domaines/muscu.md` § 41), « Modifier une séance terminée » (§ 42), et les mises à jour des documents de la revue du 20/12.
 - **Tests** sur la branche publiée : 18 suites web, tous les contrôles verts (dont import 131, modifier 133, scénarios 82, mesures 172, livres 107, stats 101) ; app iPhone : 492 tests et types. Cinq suites (scénarios, données, modifier, livres, sons) ont fini tous leurs contrôles puis sont restées bloquées en fermant le navigateur : cause pas trouvée, à regarder. `testprog.py` est un vieux test qui ne se lance pas sur ce Mac.

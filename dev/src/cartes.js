@@ -5,11 +5,10 @@
 //  · Record : une vraie série (jamais le 1RM estimé), avec les mêmes records que Progrès (recordKinds, measure.js), comparés aux séances d'AVANT ;
 //    tous les temps d'abord, sinon « meilleur de l'année » ; puis charge, moins d'aide, reps, durée, distance, volume ;
 //  · Étape : 1re, 5e, 10e, 25e, 50e, 100e séance, puis toutes les 50 ;
-//  · Surprise (éteinte, option sur) : prend la place de l'étape quand la séance dépasse pour la 1re fois le poids d'un nouvel objet ;
 //  · Séance : toujours (dès qu'il y a une série). Jamais « 0 record », jamais « moins bien », jamais le poids du corps, la salle, les
 //    calories, les notes ni les douleurs sur une carte.
-// Données (crData, finvue.js ; pont iPhone : finData) : { name, day, now, lb, durMs, n, first, max, week, next: { name, rest }, ex: [{ id, name, mt, sets, all, year }] }
-// max = le plus gros total d'une séance d'avant (kg). all / year = meilleures séries d'avant par type (crBests), depuis toujours et sur 12 mois.
+// Données (crData, finvue.js ; pont iPhone : finData) : { name, day, now, lb, durMs, n, first, start, week, next: { name, rest }, ex: [{ id, name, mt, mus, sets, all, year }] }
+// mus = muscles principaux. all / year = meilleures séries d'avant par type (crBests), depuis toujours et sur 12 mois.
 const crN = v => { const x = +v; return isFinite(x) ? x : 0; };
 const crNum = v => String(Math.round(v * 100) / 100).replace(".", ",");
 const crBig = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
@@ -139,14 +138,6 @@ function crSesCard(d, T, recs, o) {
   return { k: "seance", top: "Séance terminée", star: false, gold: false, big: String(T.sets), unit: T.sets > 1 ? "séries" : "série", segs: Array.from({ length: T.sets }, (_, i) => (gold.includes(i) ? "r" : "o")).join(""),
     name: d.name || "Séance", l1: [crDur(d.durMs), crPl(T.ex, "exercice")].filter(Boolean).join(" · "), l2: tot && !(o.hide && tot.load) ? `${tot.v} ${tot.u}` : "", old: "" };
 }
-// Surprise : la 1re séance qui dépasse le poids d'un nouvel objet (jamais deux fois le même). Éteinte (o.sur) tant que Vuthy n'a pas dit oui.
-// Poids moyens d'adultes, relevés le 24/12/2026 : piano à queue de concert 480 kg (fiche du fabricant), vache Holstein 680, girafe mâle 1 190,
-// hippopotame mâle 1 480 à 1 550, éléphant d'Afrique mâle 6 000, tyrannosaure environ 7 000 (estimation).
-const CR_OBJ = [["piano", 480, "un piano à queue"], ["vache", 680, "une vache"], ["girafe", 1190, "une girafe"], ["hippo", 1500, "un hippopotame"], ["elephant", 6000, "un éléphant"], ["trex", 7000, "un tyrannosaure"]];
-function crSurCard(d, T) {
-  if (!(d.n > 1) || d.max == null) return null; const x = CR_OBJ.filter(o => T.vol >= o[1] && crN(d.max) < o[1]).pop(); if (!x) return null;
-  return { k: "surprise", top: "Aujourd’hui, j’ai soulevé", star: false, gold: false, big: crBig(crVol(T.vol, d.lb)), unit: d.lb ? "lb" : "kg", segs: null, name: `le poids d’${x[2]}`, l1: "", l2: "", old: "", obj: x[0] };
-}
 // chiffres de la séance sur toutes les cartes, pour n'importe quel modèle ; déjà sans charge si la personne les cache
 function crFigs(d, T, o) {
   const dur = crDur(d.durMs), tot = crTotal(T, d.lb), L = [{ v: String(T.sets), u: T.sets > 1 ? "séries" : "série" }, { v: String(T.ex), u: T.ex > 1 ? "exercices" : "exercice" }];
@@ -156,8 +147,7 @@ function crFigs(d, T, o) {
 function crCards(d, o) {
   o = o || {}; const T = crTotals(d.ex); if (!T.sets) return []; const R = crRecords(d), out = [];
   if (R.length) out.push(crRecCard(R[0], o, d.lb));
-  const su = o.sur && !o.hide ? crSurCard(d, T) : null; // son total est une charge : jamais si les charges sont cachées
-  if (su) out.push(su); else if (crStep(d.n)) out.push(crStepCard(d, T));
+  if (crStep(d.n)) out.push(crStepCard(d, T));
   out.push(crSesCard(d, T, R, o));
   const figs = crFigs(d, T, o), day = d.day || ""; return out.map(c => ({ ...c, day, figs }));
 }
@@ -175,8 +165,8 @@ function crFin(d) {
   if (r) { const c = crRecCard(r, {}, d.lb); out.hero = { card: c, t: c.top, name: c.name, sub: r.kind === "aid" ? c.l1 : [crGapTxt(r, d.lb), CR_LAB[r.kind].toLowerCase()].filter(Boolean).join(" · ") }; }
   else { const c = crSesCard(d, T, R, {}); out.hero = { card: c, t: c.top, name: c.name, sub: crStep(d.n) ? (d.n === 1 ? "Ta 1re séance. C’est parti !" : `Déjà ${d.n} séances`) : d.week > 0 ? `${crOrd(d.week)} séance cette semaine` : "" }; }
   const dur = crDur(d.durMs), tot = crTotal(T, d.lb), ser = { v: String(T.sets), u: T.sets > 1 ? "séries" : "série" }, exo = { v: String(T.ex), u: T.ex > 1 ? "exercices" : "exercice" };
-  if (dur) out.figs.push({ v: dur, u: "durée" }); // sans durée plausible : séries (avec un record) et exercices
-  if (r) out.figs.push(ser); if (!r || !dur) out.figs.push(exo);
+  if (dur) out.figs.push({ v: dur, u: "durée" }); // sans durée plausible : le nombre d'exercices en plus
+  out.figs.push(ser); if (!dur) out.figs.push(exo);
   if (tot) out.figs.push({ v: tot.v, u: tot.u });
   const rest = R.slice(1), g = rest.filter(x => x.medal === "gold").length, s = rest.length - g;
   out.more = [g ? (r.medal === "gold" ? `${g} autre${g > 1 ? "s" : ""} record${g > 1 ? "s" : ""}` : crPl(g, "record")) : "", s ? `${s} meilleur${s > 1 ? "s" : ""} de l’année` : ""].filter(Boolean).join(" · ");

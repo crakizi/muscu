@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useColorSch
 import { call, useSeance } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
 import { Ended, endedText } from '@/data/ended';
-import { FinSeance, loadFin } from '@/data/fin-seance';
+import { FinSeance, winFin } from '@/data/fin-seance';
 import { navOnce } from '@/data/once';
 import { DayRecords } from '@/data/record-fx';
 import { VoiceOffer } from '@/screens/voix';
@@ -42,7 +42,7 @@ export function FinishSeance() {
       const msg = endedText(kcal, (Array.isArray(keep) ? keep.length > 0 : keep) && !!info.lines, info.name);
       // « Bien joué ! » (24/12) : relit la séance qui vient d'être enregistrée. Séance passée notée après coup, ou lecture impossible :
       // comme avant (message, puis « Records du jour » s'il y en a), rien n'est perdu
-      const d = r && typeof r === 'object' && r.id && !r.past ? await loadFin(r.id).catch(() => null) : null;
+      const d = r && typeof r === 'object' && r.id && !r.past ? await winFin(r.id).catch(() => null) : null;
       if (d) {
         FinSeance.set({ d, msg }); VoiceOffer.check(-1); // le message et la voix du coach attendent « Terminé »
         if (router.canGoBack()) router.back();

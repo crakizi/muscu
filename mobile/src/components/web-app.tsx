@@ -33,7 +33,7 @@ export function WebApp() {
       const m = JSON.parse(e.nativeEvent.data);
       onWebMessage(m);
       onFileMessage(m);
-      if (m.type === 'cards' && typeof m.id === 'string') router.push({ pathname: '/partager', params: { id: m.id } } as never);
+      if (m.type === 'cards' && typeof m.id === 'string') router.push({ pathname: '/partager', params: { id: m.id, ...(m.own ? { own: '1' } : {}) } } as never);
       if (m.type === 'haptic') Haptics.impactAsync(m.style === 'heavy' ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light);
     } catch {}
   };

@@ -10,22 +10,25 @@ import { fmtSec, type MSet, type Mt, type RecKind, recordKinds, recordLabel, rec
 import { type Bests, type BestSet, type DayRec, priorOf } from './records-live.ts';
 import { show, vol } from './unites.ts';
 
-export type CrEx = { id: string; name: string; mt: Mt; sets: MSet[]; all: Bests | null; year: Bests | null }; // all / year : meilleures séries d'avant (depuis toujours, sur 12 mois)
-export type CrData = { id?: string; name: string; day?: string; now: number; lb?: boolean; durMs: number | null; n: number; first?: number | null; max?: number | null; week?: number; next?: { name: string; rest: number | null } | null; ex: CrEx[]; who?: string };
-export type CrOpt = { hide?: boolean; sur?: boolean };
+export type CrEx = { id: string; name: string; mus?: string[]; mt: Mt; sets: MSet[]; all: Bests | null; year: Bests | null }; // all / year : meilleures séries d'avant (depuis toujours, sur 12 mois)
+export type CrData = { id?: string; name: string; day?: string; now: number; lb?: boolean; durMs: number | null; n: number; first?: number | null; last?: number | null; start?: number; week?: number; next?: { name: string; rest: number | null } | null; ex: CrEx[]; who?: string };
+export type CrOpt = { hide?: boolean };
 export type CrRec = DayRec & { i: number; pos: number };
 // segs = un trait par série ('r' record, 'o' autre) ou par séance ; null = disque plein
-export type Card = { k: 'record' | 'etape' | 'surprise' | 'seance'; top: string; star: boolean; gold: boolean; big: string; unit: string; segs: string | null; name: string; l1: string; l2: string; old: string; obj?: string; day?: string; figs?: { v: string; u: string }[] };
+export type Card = { k: 'record' | 'etape' | 'seance' | 'couv' | Style; top: string; star: boolean; gold: boolean; big: string; unit: string; segs: string | null; name: string; l1: string; l2: string; old: string; day?: string; figs?: { v: string; u: string }[];
+  foot?: string; objs?: { id: string; n: number; w: string; txt: string }[]; mon?: { base: string; two: string; crown: boolean };
+  couv?: { left: string; right: string; title: string[]; a: [string, string]; b: [string, string] } }; // cartes qui racontent (carte-tirage.ts)
+export type Style = 'tour' | 'ko' | 'monstre' | 'une' | 'avis';
 export type Fin = { sup: string; empty: boolean; hero: { card: Card; t: string; name: string; sub: string } | null; figs: { v: string; u: string }[]; more: string; next: string; recs: CrRec[] };
 type Tot = { sets: number; ex: number; vol: number; reps: number; sec: number; km: number };
 
-const crN = (v: unknown) => { const x = +(v as number); return isFinite(x) ? x : 0; };
+export const crN = (v: unknown) => { const x = +(v as number); return isFinite(x) ? x : 0; };
 const crNum = (v: unknown) => String(Math.round((v as number) * 100) / 100).replace('.', ',');
-const crBig = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
-const crOrd = (n: number) => (n === 1 ? '1re' : `${n}e`);
-const crPl = (n: number, w: string) => `${n} ${w}${n > 1 ? 's' : ''}`;
+export const crBig = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+export const crOrd = (n: number) => (n === 1 ? '1re' : `${n}e`);
+export const crPl = (n: number, w: string) => `${n} ${w}${n > 1 ? 's' : ''}`;
 const crShow = (kg: number, lb?: boolean) => { if (!lb) return Math.round(kg * 100) / 100; return show(kg, 'lb'); };
-const crVol = (kg: number, lb?: boolean) => vol(kg, lb ? 'lb' : 'kg');
+export const crVol = (kg: number, lb?: boolean) => vol(kg, lb ? 'lb' : 'kg');
 
 // total d'une séance. L'aide d'un exercice assisté n'est PAS du poids soulevé (corrigé le 24/12) ; lesté : seulement le poids ajouté.
 export const crSetVol = (s: MSet, mt?: Mt) => (mt === 'assist' ? 0 : crN(s.w) * crN(s.r));
@@ -96,7 +99,7 @@ const crTop = (r: CrRec) => (r.medal === 'gold' ? 'Nouveau record' : 'Meilleur d
 
 // ---------- cartes ----------
 // { k, top, star, gold, big, unit, segs, name, l1, l2, old } : segs = un trait par série ('r' record, 'o' autre) ou par séance ; null = disque plein
-function crRecCard(r: CrRec, o: CrOpt, lb?: boolean): Card {
+export function crRecCard(r: CrRec, o: CrOpt, lb?: boolean): Card {
   const c = { k: 'record' as const, top: crTop(r), star: true, gold: r.medal === 'gold', segs: null, name: r.name, l1: '', l2: '', old: '' }, g = crGap(r, lb), lab = r.kind === 'aid' && !(r.after.w > 0) ? 'Sans aide' : CR_LAB[r.kind];
   const load = r.mt !== 'time' && r.mt !== 'dist' && r.mt !== 'r' && (r.after.w > 0 || (r.before && r.before.w > 0));
   if (o.hide && load && g) { // charges cachées : on garde le progrès, rien d'autre
@@ -107,37 +110,29 @@ function crRecCard(r: CrRec, o: CrOpt, lb?: boolean): Card {
   return Object.assign(c, S0, { l1: r.kind === 'aid' ? `${r.after.w > 0 ? '' : 'Sans aide · '}${crGapTxt(r, lb)}` : [lab, crGapTxt(r, lb)].filter(Boolean).join(' · '), old: r.before ? `Avant : ${crSerieTxt(r.before, r.mt, lb)}` : '' });
 }
 // durée écrite seulement si elle est plausible (5 min à 4 h) : une séance oubliée n'imprime pas « 309 h »
-const crDur = (ms: unknown) => { const m = Math.round(crN(ms) / 60000); return m < 5 || m > 240 ? '' : m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+export const crDur = (ms: unknown) => { const m = Math.round(crN(ms) / 60000); return m < 5 || m > 240 ? '' : m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
 // le total : kilos (ou livres) ; sans charge, les répétitions ; tout en durée, le temps d'effort ; sinon la distance
-function crTotal(T: Tot, lb?: boolean): { v: string; u: string; load?: boolean } | null {
+export function crTotal(T: Tot, lb?: boolean): { v: string; u: string; load?: boolean } | null {
   if (T.vol > 0) return { v: crBig(crVol(T.vol, lb)), u: lb ? 'lb soulevées' : 'kg soulevés', load: true };
   if (T.reps > 0) return { v: crBig(T.reps), u: T.reps > 1 ? 'répétitions' : 'répétition' };
   if (T.sec > 0) return T.sec < 60 ? { v: `${Math.round(T.sec)} s`, u: 'd’effort' } : { v: T.sec < 3600 ? `${Math.round(T.sec / 60)} min` : `${Math.floor(T.sec / 3600)} h ${String(Math.floor(T.sec % 3600 / 60)).padStart(2, '0')}`, u: 'd’effort' };
   return T.km > 0 ? { v: crNum(T.km), u: 'km' } : null;
 }
-const crStep = (n: number) => [1, 5, 10, 25].includes(n) || (n > 0 && n % 50 === 0);
-const CR_MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+export const crStep = (n: number) => [1, 5, 10, 25].includes(n) || (n > 0 && n % 50 === 0);
+export const CR_MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 function crStepCard(d: CrData, T: Tot): Card {
   const n = d.n, c = { k: 'etape' as const, top: '', star: false, gold: false, big: crOrd(n), unit: 'séance', segs: n > 200 ? 'o' : 'o'.repeat(n), l2: '', old: '' };
   if (n === 1) return Object.assign(c, { name: 'C’est parti !', l1: [crDur(d.durMs), crPl(T.sets, 'série')].filter(Boolean).join(' · ') });
   const f = new Date(d.first || d.now), y = f.getFullYear() !== new Date(d.now).getFullYear() ? ` ${f.getFullYear()}` : '';
   return Object.assign(c, { name: `Déjà ${n} séances`, l1: d.first ? `depuis ${CR_MOIS[f.getMonth()]}${y}` : '' });
 }
-function crSesCard(d: CrData, T: Tot, recs: CrRec[], o: CrOpt): Card {
+export function crSesCard(d: CrData, T: Tot, recs: CrRec[], o: CrOpt): Card {
   const gold = recs.filter(r => r.medal === 'gold').map(r => r.i), tot = crTotal(T, d.lb);
   return { k: 'seance', top: 'Séance terminée', star: false, gold: false, big: String(T.sets), unit: T.sets > 1 ? 'séries' : 'série', segs: Array.from({ length: T.sets }, (_, i) => (gold.includes(i) ? 'r' : 'o')).join(''),
     name: d.name || 'Séance', l1: [crDur(d.durMs), crPl(T.ex, 'exercice')].filter(Boolean).join(' · '), l2: tot && !(o.hide && tot.load) ? `${tot.v} ${tot.u}` : '', old: '' };
 }
-// Surprise : la 1re séance qui dépasse le poids d'un nouvel objet (jamais deux fois le même). Éteinte (o.sur) tant que Vuthy n'a pas dit oui.
-// Poids moyens d'adultes, relevés le 24/12/2026 : piano à queue de concert 480 kg (fiche du fabricant), vache Holstein 680, girafe mâle 1 190,
-// hippopotame mâle 1 480 à 1 550, éléphant d'Afrique mâle 6 000, tyrannosaure environ 7 000 (estimation).
-const CR_OBJ: [string, number, string][] = [['piano', 480, 'un piano à queue'], ['vache', 680, 'une vache'], ['girafe', 1190, 'une girafe'], ['hippo', 1500, 'un hippopotame'], ['elephant', 6000, 'un éléphant'], ['trex', 7000, 'un tyrannosaure']];
-function crSurCard(d: CrData, T: ReturnType<typeof crTotals>): Card | null {
-  if (!(d.n > 1) || d.max == null) return null; const x = CR_OBJ.filter(o => T.vol >= o[1] && crN(d.max) < o[1]).pop(); if (!x) return null;
-  return { k: 'surprise', top: 'Aujourd’hui, j’ai soulevé', star: false, gold: false, big: crBig(crVol(T.vol, d.lb)), unit: d.lb ? 'lb' : 'kg', segs: null, name: `le poids d’${x[2]}`, l1: '', l2: '', old: '', obj: x[0] };
-}
 // chiffres de la séance sur toutes les cartes, pour n'importe quel modèle ; déjà sans charge si la personne les cache
-function crFigs(d: CrData, T: ReturnType<typeof crTotals>, o: CrOpt) {
+export function crFigs(d: CrData, T: ReturnType<typeof crTotals>, o: CrOpt) {
   const dur = crDur(d.durMs), tot = crTotal(T, d.lb), L = [{ v: String(T.sets), u: T.sets > 1 ? 'séries' : 'série' }, { v: String(T.ex), u: T.ex > 1 ? 'exercices' : 'exercice' }];
   if (dur) L.unshift({ v: dur, u: 'durée' }); if (tot && !(o.hide && tot.load)) L.push({ v: tot.v, u: tot.u }); return L;
 }
@@ -145,8 +140,7 @@ function crFigs(d: CrData, T: ReturnType<typeof crTotals>, o: CrOpt) {
 export function crCards(d: CrData, o: CrOpt = {}): Card[] {
   const T = crTotals(d.ex); if (!T.sets) return []; const R = crRecords(d), out: Card[] = [];
   if (R.length) out.push(crRecCard(R[0], o, d.lb));
-  const su = o.sur && !o.hide ? crSurCard(d, T) : null; // son total est une charge : jamais si les charges sont cachées
-  if (su) out.push(su); else if (crStep(d.n)) out.push(crStepCard(d, T));
+  if (crStep(d.n)) out.push(crStepCard(d, T));
   out.push(crSesCard(d, T, R, o));
   const figs = crFigs(d, T, o), day = d.day || ''; return out.map(c => ({ ...c, day, figs }));
 }
@@ -164,8 +158,8 @@ export function crFin(d: CrData): Fin {
   if (r) { const c = crRecCard(r, {}, d.lb); out.hero = { card: c, t: c.top, name: c.name, sub: r.kind === 'aid' ? c.l1 : [crGapTxt(r, d.lb), CR_LAB[r.kind].toLowerCase()].filter(Boolean).join(' · ') }; }
   else { const c = crSesCard(d, T, R, {}); out.hero = { card: c, t: c.top, name: c.name, sub: crStep(d.n) ? (d.n === 1 ? 'Ta 1re séance. C’est parti !' : `Déjà ${d.n} séances`) : crN(d.week) > 0 ? `${crOrd(crN(d.week))} séance cette semaine` : '' }; }
   const dur = crDur(d.durMs), tot = crTotal(T, d.lb), ser = { v: String(T.sets), u: T.sets > 1 ? 'séries' : 'série' }, exo = { v: String(T.ex), u: T.ex > 1 ? 'exercices' : 'exercice' };
-  if (dur) out.figs.push({ v: dur, u: 'durée' }); // sans durée plausible : séries (avec un record) et exercices
-  if (r) out.figs.push(ser); if (!r || !dur) out.figs.push(exo);
+  if (dur) out.figs.push({ v: dur, u: 'durée' }); // sans durée plausible : le nombre d'exercices en plus
+  out.figs.push(ser); if (!dur) out.figs.push(exo);
   if (tot) out.figs.push({ v: tot.v, u: tot.u });
   const rest = R.slice(1), g = rest.filter(x => x.medal === 'gold').length, s = rest.length - g;
   out.more = [g ? (r && r.medal === 'gold' ? `${g} autre${g > 1 ? 's' : ''} record${g > 1 ? 's' : ''}` : crPl(g, 'record')) : '', s ? `${s} meilleur${s > 1 ? 's' : ''} de l’année` : ''].filter(Boolean).join(' · ');

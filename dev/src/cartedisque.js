@@ -49,4 +49,4 @@ function discCard(c, o) {
   sg("Muscu", x0 + 8.6 * u, "start", fs, 700); if (who) sg(who, w - 7 * u, "end", Math.min(fs, 46 * u / Math.max(1, cdW(who))), 500);
   return { w, h, bg: tr ? null : CD.bg, items };
 }
-CD_MODELES.push({ id: "disque", name: "Disque", draw: discCard, hero: c => ({ w: 202, h: 202, bg: null, items: cdDisc(c, 101, 101, 202) }) });
+CD_MODELES.push({ id: "disque", name: "Disque", draw: discCard });

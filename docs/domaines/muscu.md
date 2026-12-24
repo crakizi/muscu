@@ -810,3 +810,44 @@ _Demande de Vuthy du 23/12 : pouvoir changer n'importe quoi, quand on veut, dans
 - **Pas vérifié** : pas vu sur iPhone (pas de simulateur sur le Mac) ; la page a été jouée avec le vrai pont de l'app iPhone, dans Chrome. La pastille de la séance en cours qui s'efface pendant la correction, et « même routine » après un nom libre, demandent une nouvelle version de l'app iPhone.
 - **Limites connues** : « ＋ Noter une séance passée » a un contraste de 4,05 en sombre (déjà là avant).
 - **Prochaines étapes** : essai au doigt sur un vrai iPhone ; décider si une séance déjà partagée aux amis doit être mise à jour (domaine Amis).
+
+## 43. Fin de séance « Bien joué ! » et cartes à partager (24/12/2026, branche `claude/cartes-a-partager`, prêt, pas publié ; **dessin des cartes gagnées à faire**)
+
+- **Choix de Vuthy (24/12)** : la **couverture de magazine avec sa photo** est la carte sobre, la première proposée. La **pochette à ouvrir** et la **collection** restent. Refusés : Affiche, Disque, Grille, fleurs, photo simple, billet, météo, ticket, PV, tracé, sommets. La tour, le K.O., la une et l'avis de recherche : règles et textes prêts, dessin plus tard ; leurs textes sont devenus sobres (ton fier, court, crédible).
+- **Dessin provisoire** : les cartes gagnées sont encore dessinées avec « le Disque », refusé. **Ne pas publier la pochette avant leurs vrais dessins.**
+- **Fin de séance** : « Terminer » enregistre comme avant, puis « Bien joué ! » relit la séance sans jamais l'écrire (fermer l'app, toucher deux fois ou supprimer la séance ailleurs ne casse rien). Séance vide : « Séance enregistrée », sans félicitation, carte ni partage. Jamais « 0 record ». Aucune demande de note.
+- **« Records du jour » (iPhone)** : la liste complète s'ouvre par « Voir ». L'écran reste tel quel pour une séance passée notée après coup.
+- **La couverture** (`crCouv`) : photo plein cadre (choisie ou prise sur le moment), nom de l'app en titre, mois et numéro de séance, grand titre, deux lignes. Couleur, noir et blanc ou transparent ; « Ma photo » : glisser, zoomer, changer, retirer. Sans photo : fond uni, même typographie. 50 titres en 9 situations, construits seulement avec les vraies données. Police de titre Didot, déjà sur l'iPhone et le Mac (0 Ko) ; sur Android et Windows, une police à empattements de l'appareil.
+- **La photo** : réduite à 1920 px, infos cachées (lieu) effacées, jamais envoyée, ni dans la synchro ni dans la sauvegarde. Web : base du navigateur `muscu_couv` ; iPhone : `Documents/couv/`.
+- **Partager** : la couverture, puis la carte gagnée ; « Format et infos » replié (Story ou Carré, charges, nom). PNG de 1080 de large, sans texte ni lien joint. Ordinateur sans partage de fichiers : « Enregistrer l'image ». Jamais sur une carte : poids du corps, salle, calories, notes, douleurs.
+- **Carte gagnée** (`crTirer`, `crHist`) : tirage stable, jamais deux fois de suite le même style ; la tour découpe le total exact en objets (`muscu-cartes-poids.md`).
+- **Collection** : un petit document par carte, `card-<séance>` = `{ k, t, p, at, o }` (style, textes, gagnée le, ouverte le). La séance n'est pas changée ; la carte est redessinée à partir d'elle.
+- **Ajouter un dessin** : un fichier par modèle, `draw(carte, options)` → cercles, tracés, textes, photo ; `for: 'tour'` le réserve à ce style. Web : `dev/src/carte<nom>.js` + `build.py` ; iPhone : `mobile/src/data/carte-<nom>.ts` + `carte-modeles.ts`.
+- **Code commun** : `carte-tirage.ts` et `carte-couverture.ts` sont la source ; `node dev/gen_cartetirage.mjs` en fabrique la version web. Le test refuse une version web en retard.
+- **Défaut corrigé (`mfNums`)** : la page d'une séance comptait l'aide d'un exercice assisté comme du poids soulevé (aide 20 kg × 8 et 80 kg × 10 donnaient 960 kg au lieu de 800). Un seul calcul (`crTotals`) sert à la page, à « Bien joué ! » et aux cartes, sur le web et l'iPhone.
+- **Autre correction** : sur iPhone, le récapitulatif des records écrivait les séries en kg même avec le réglage en livres.
+- **Poids** : environ 76 Ko de code côté web (28 Ko une fois compressé). Aucune image dans l'app. iPhone : un paquet ajouté, `expo-image-manipulator` (gratuit, dans Expo Go), pour réduire la photo.
+- **Données** : `profile.card` = `{ m, sq, tr, bw, hide, show, who }` ; documents `card-…`. Rien de nouveau dans les séances.
+- **Code à scanner** (pas affiché) : il faudrait une page publique « défi », un lien court sans donnée personnelle, l'accord de la personne, une durée de vie, et l'ouverture de l'app ou de sa page d'installation.
+- **Tests** : `dev/testcartes.py` 96/96 (règles, pochette, collection, photo, cadrage, image partagée, données d'avant inchangées, même dessin web et iPhone, contrastes, 375 px) ; `mobile/` : 561 tests, `tsc` et lint propres. Suites existantes vertes : modifseance 133, fin 102, modifier 65, import 131, historique 29, progres 55, progresfix 36, records 63, couleurs 38, scenarios 82, sons 52, seance2 61, seanceweb 14, bloc2fix 52, livres 107, semaine 42, typesserie 84. `testscenarios.py` et `testsons.py` touchent maintenant « Terminé » avant la suite (choix V360).
+- **Choix à valider** :
+  - V358 : écran « Bien joué ! » après « Terminer » : le plus beau record (ou la séance) en une ligne, une pochette à ouvrir, 3 chiffres, « Voir » pour les autres records, la prochaine séance ; « Ouvrir » principal et « Terminé » à côté, puis « Partager » et « Terminé ».
+  - V359 : pour une séance passée notée après coup, importée ou fermée toute seule : pas de « Bien joué ! » ni de pochette ; « Partager » est dans ⋯, sur la page de la séance.
+  - V360 : le message « Séance enregistrée · ≈ N kcal » et la question de la voix du coach arrivent après « Terminé », plus par-dessus la récompense.
+  - V361 : records comptés comme dans Progrès : une même série ne donne qu'une ligne, même si elle bat plusieurs records.
+  - V362 : meilleur des 12 derniers mois (pas de tous les temps) : écrit « Meilleur de l'année », jamais « Nouveau record ».
+  - V363 : titre de la couverture selon la séance, dans cet ordre : 1re séance, record, meilleur de l'année, 5e/10e/25e/50e séance (puis toutes les 50), retour après 14 jours, 1 h 15 ou plus, sans charge, sinon un titre toujours vrai.
+  - V364 : charges cachées : la carte montre seulement l'écart (« +2,5 kg de mieux ») et la séance perd son total.
+  - V365 : nom absent par défaut ; si on le montre, la personne le tape elle-même (24 lettres) ; tous les choix sont gardés pour la prochaine fois, dans le profil.
+  - V366 : durée pas écrite si elle est de moins de 5 min ou de plus de 4 h (séance oubliée ouverte).
+  - V367 : « Muscu » en titre de magazine et en signature tant que le nom de l'app n'est pas choisi.
+  - V368 : « Partager » propose 2 cartes : la couverture, puis la carte gagnée. Les cartes simples « record », « étape » et « séance » au Disque sont retirées : la couverture les remplace.
+  - V400 : photo de la couverture : une par séance, gardée sur l'appareil où elle a été choisie (elle ne suit pas sur l'autre appareil et n'est pas dans la sauvegarde) ; séance supprimée : la photo reste sur l'appareil, au cas où on annule.
+  - V401 : « Transparent » sur la couverture : le texte seul, sans la photo ; sans photo : fond cerise, ou presque noir avec « Noir et blanc ».
+  - V402 : style de la carte gagnée tiré à chances égales parmi ceux qui sont vrais, jamais deux fois de suite le même ; K.O. et avis seulement avec un record de tous les temps.
+  - V403 : séance corrigée : sa carte suit ; si le record disparaît, un autre style vrai prend la place. Séance supprimée : la carte quitte la collection, et revient avec « Annuler ».
+  - V404 : « Mes cartes » : une ligne dans Progrès › Séances, seulement s'il y a au moins une carte ; toucher une pochette fermée l'ouvre.
+  - V405 : monstre du jour : noms inventés à partir des muscles (« Dorsotitan »), gardé en attendant de savoir si Vuthy le veut encore après son refus des idées comiques.
+  - V406 : pas de code à scanner tant qu'il n'y a pas de page derrière ; les cartes disent « Relève le défi ».
+- **Pas vérifié** : rien vu sur iPhone (écrans, photo, noir et blanc, appareil photo, image, feuille de partage) ; partage réel depuis un téléphone pas essayé. L'app iPhone doit être reconstruite (paquet ajouté, textes d'autorisation dans `app.json`).
+- **Prochaines étapes** : dessins de la tour, du K.O., de la une et de l'avis ; savoir si le monstre reste ; cartes à part pour le cardio ; essai sur un vrai iPhone.
