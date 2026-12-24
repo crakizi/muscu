@@ -92,6 +92,11 @@ async def ecran_part():
       await click("[data-act=mnSport][data-v=hiit]"); check("retour à HIIT : le nom suit encore", await J("[S.pe.sel, document.getElementById('peSName').value]") == ["HIIT", "HIIT"])
       await click("[data-act=mnEdit][data-k=work]"); await pg.fill("#mnIn", "37"); await pg.keyboard.press("Enter"); await adv(0.1)
       check("toucher le chiffre : écrit à la seconde", "37 s" in await txt("#app") and "Durée : 10 min 40" in await txt("#app"), await txt("#app"))
+      # appuis rapides (24/12, vu sur l'iPhone virtuel) : le bouton touché reste en place, sinon l'appui suivant se perd
+      r0 = await J('''(() => { const b = document.querySelector('.mnpm[data-k=prep][data-v="1"]'), a = mnE().prep, d = document.querySelector('#mnDur').textContent; b.click(); b.click(); b.click();
+        const ok = b.isConnected && mnE().prep > a && document.querySelector('.mnval[data-k=prep]').textContent === MN.valTxt(mnE().prep) && document.querySelector('#mnDur').textContent === MN.durTxt(MN.totalSec(mnE()));
+        const m = document.querySelector('.mnpm[data-k=prep][data-v="-1"]'), n = mnE().prep; m.click(); m.click(); m.click(); return [ok, mnE().prep === a, n !== a]; })()''')
+      check("Trois appuis de suite sur « + » puis « − » : tous comptés, le bouton n'est pas remplacé", r0 == [True, True, True], r0)
       await click("[data-act=mnEdit][data-k=rest]"); await pg.fill("#mnIn", "1:15"); await click("[data-act=mnNud][data-k=laps][data-v='1']")
       check("toucher + juste après avoir tapé : les deux comptent", await J("[mnE().rest, mnE().laps]") == [75, 11], await J("mnE()"))
       await click("[data-act=mnEdit][data-k=laps]"); await pg.fill("#mnIn", "500"); await pg.keyboard.press("Enter"); await adv(0.1); check("jamais plus de 30 tours, + grisé", await J("[mnE().laps, document.querySelector('.mnpm[data-k=laps][data-v=\"1\"]').disabled]") == [30, True])
