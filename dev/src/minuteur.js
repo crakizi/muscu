@@ -82,7 +82,7 @@ document.addEventListener("visibilitychange", () => {
 function mnAskStop(then) {
   MNS.then = then; const n = MN.title(MNS.run.cfg);
   openSheet(() => `<div data-u="muscu"><h2 style="margin:0 0 4px">Arrêter la séance ?</h2><p class="sm mut" style="margin:0 0 12px">« ${esc(n)} » est en cours. Ce qui est fait sera noté.</p>
-    <div class="row" style="gap:8px"><button class="sec" style="flex:1" data-act="closeSheet">Le garder</button><button style="flex:1" data-act="mnStopYes">Arrêter</button></div></div>`);
+    <div class="row" style="gap:8px"><button class="sec" style="flex:1" data-act="closeSheet">La garder</button><button style="flex:1" data-act="mnStopYes">Arrêter</button></div></div>`);
 }
 
 // ---------- dessin ----------
