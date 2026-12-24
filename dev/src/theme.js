@@ -45,7 +45,7 @@ function dsAfter() {
   // Progrès (choix de Vuthy du 04/12, après la publication du bloc 3 où la carte foncée avait disparu) : « Records récents » sur
   // Exercices ; la carte du graphique sur Corps et Mes exercices (comme avant) ; la 1re carte sur les autres sous-écrans
   // (« Cette semaine », « Records ») ; rien sur Séances. Règle : la couleur du design ne disparaît jamais d'un écran.
-  else if (S.tab === "progress") hero = app.querySelector(".pgrec") || app.querySelector("canvas")?.closest(".card") || (app.querySelector(".pghd") ? app.querySelector(".card") : null);
+  else if (S.tab === "progress") hero = app.querySelector(".pgrec") || app.querySelector("[data-hero]") || app.querySelector("canvas")?.closest(".card") || (app.querySelector(".pghd") ? app.querySelector(".card") : null);
   else if (S.tab === "workout") hero = app.querySelector(".set,.exhead")?.closest(".card") || app.querySelector(".card");
   else hero = app.querySelector(".card");
   // sans animation (04/12) : sur Progrès, drawCharts a déjà lu les styles de la page avant ce point, la carte passait donc du

@@ -509,7 +509,7 @@ function viewProgress() {
   if (tab === "seances") return head + (typeof mfWaitHTML === "function" ? mfWaitHTML() : "") + (typeof pastBtnHTML === "function" ? pastBtnHTML() : "") + (S.progCal ? sessionsCalHTML() : sessionsListHTML()); // « ＋ Noter une séance passée » (progres.js, 04/12)
   if (tab === "corps") return `${head}
     ${bilanCardHTML()}
-    <div class="card"><h2>Poids</h2>${typeof weightLineHTML === "function" ? weightLineHTML() : ""}${weightSeries(90).length ? `<canvas id="chW" height="180"></canvas><p class="xs mut">Points = pesées · ligne = tendance lissée (moins sensible à l'eau et au sel).</p>` : `<p class="sm mut" style="margin:0">Ta courbe de poids s'affichera ici dès ta première pesée, avec « Faire mon bilan ».</p>`}</div>
+    <div class="card" data-hero><h2>Poids</h2>${typeof weightLineHTML === "function" ? weightLineHTML() : ""}${weightSeries(90).length ? `<canvas id="chW" height="180"></canvas><p class="xs mut">Points = pesées · ligne = tendance lissée (moins sensible à l'eau et au sel).</p>` : `<p class="sm mut" style="margin:0">Ta courbe de poids s'affichera ici dès ta première pesée, avec « Faire mon bilan ».</p>`}</div>
     <div class="card"><h2>Calories (14 derniers jours)</h2><canvas id="chK" height="180"></canvas></div>
     ${photosCardHTML()}`;
   // Exercices (bloc 3, livraison A, 03/12) : 3 cartes ; les anciennes (progression, volume, records) sont à un tap (progres.js)
