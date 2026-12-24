@@ -82,28 +82,28 @@ function svChooseHTML() {
   const pills = `<div class="svpills">${I ? `<button class="pchip svchip" data-act="tab" data-v="progs" aria-label="Programme actif : ${esc(I.name)}. Changer de programme">${esc(I.name)}${I.week ? ` · semaine ${I.week}` : ""} ⌄</button>` : ""}
     ${lieuOn ? `<button class="svlieu" data-act="svLieuAsk" aria-haspopup="dialog" aria-label="Lieu de la prochaine séance : ${esc(lieuN(sl))}. Changer">${MS_EMO[sl] || ""} ${esc(lieuN(sl))} ▾</button>` : ""}</div>`;
   const card = n => { const k = (P[n].ex || []).length; return `<div class="phero svcard" data-u="muscu"><div class="pname">${esc(n)}</div>
-    ${k ? `<button class="svvoir" data-act="svPreview" data-v="${esc(n)}">${k} exercice${k > 1 ? "s" : ""} · <u>voir les exercices ›</u></button>` : `<div class="psub">0 exercice</div>`}
+    ${k ? `<button class="svvoir" data-act="svPreview" data-v="${esc(n)}">${k} exercice${k > 1 ? "s" : ""} · <u>voir les exercices ›</u></button>` : `<div class="psub">0 exercice</div>`}${mnLineHTML(P[n])}
     <button class="pgo" data-act="startW" data-v="${esc(n)}" aria-label="Commencer la séance ${esc(n)}">Commencer</button></div>`; };
   const when = nx && nx.rest ? `Repos aujourd'hui · prochaine séance ${nx.rest === 1 ? "demain" : `dans ${nx.rest} jours`}` : "Prochaine séance";
   const hero = I && nx ? `<div class="phero" data-u="muscu"><div class="psup">${when}</div><div class="pname">${esc(nx.name)}</div>
-      <button class="svvoir" data-act="svPreview" data-v="${esc(nx.name)}">${nx.ex} exercice${nx.ex > 1 ? "s" : ""}${nx.min ? ` · ~${nx.min} min` : ""}${I.week ? ` · semaine ${I.week}` : ""} · <u>voir ›</u></button>
+      <button class="svvoir" data-act="svPreview" data-v="${esc(nx.name)}">${nx.ex} exercice${nx.ex > 1 ? "s" : ""}${nx.min ? ` · ~${nx.min} min` : ""}${I.week ? ` · semaine ${I.week}` : ""} · <u>voir ›</u></button>${mnLineHTML(P[nx.name])}
       ${I.deload ? `<div class="psub">🔋 Semaine de décharge : environ moitié moins de séries</div>` : ""}
       <div class="svstart"><button class="pgo" data-act="startW" data-v="${esc(nx.name)}" aria-label="Commencer la séance ${esc(nx.name)}">Commencer</button>
       <button class="svcal" data-act="pastOpen" aria-label="Noter une séance passée" title="Noter une séance passée"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>` : "";
   const others = nx ? names.filter(n => n !== nx.name) : [];
-  const chg = I && nx ? `<button class="svline" data-act="pChg" aria-expanded="${!!S.pChg}" aria-label="Changer de séance, ${others.length} autre${others.length > 1 ? "s" : ""}"><b>⇄&nbsp; Changer de séance</b><span>${others.length ? `${others.length} autre${others.length > 1 ? "s" : ""} ` : ""}${S.pChg ? "▴" : "›"}</span></button>${S.pChg ? others.map(card).join("") : ""}`
-    : names.map(card).join("") + `<button class="svline" data-act="pastOpen"><b>Noter une séance passée</b><span>›</span></button>`;
+  const chg = I && nx ? `<button class="svline" data-act="pChg" aria-expanded="${!!S.pChg}" aria-label="Changer de séance, ${others.length} autre${others.length > 1 ? "s" : ""}"><b>⇄&nbsp; Changer de séance</b><span>${others.length ? `${others.length} autre${others.length > 1 ? "s" : ""} ` : ""}${S.pChg ? "▴" : "›"}</span></button>${S.pChg ? others.map(card).join("") + mnNewHTML() : ""}`
+    : names.map(card).join("") + mnNewHTML() + `<button class="svline" data-act="pastOpen"><b>Noter une séance passée</b><span>›</span></button>`;
   const gen = ACT.genOpen ? `<button class="svline svgen" data-act="genOpen" aria-label="Programme fait pour moi. Ton matériel, tes jours, ton niveau"><span class="grow"><span class="svgenh"><b>✨ Programme fait pour moi</b><i>PLUS</i></span><span class="svgens">Ton matériel, tes jours, ton niveau</span></span><b>›</b></button>` : "";
   return `${statusBanner()}${typeof spBarHTML === "function" ? spBarHTML() : ""}<h1 class="svh1">Séance</h1>${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${typeof suCreatHTML === "function" ? suCreatHTML() : ""}${typeof painFollowHTML === "function" ? painFollowHTML() : ""}
-    ${pills}${hero}${deloadCardHTML()}${chg}${typeof mnEntryHTML === "function" ? mnEntryHTML() : ""}${gen}`; // carte « Récupération des muscles » : retirée de l'affichage le 05/12, code gardé (recoveryCardHTML)
+    ${pills}${hero}${deloadCardHTML()}${chg}${gen}`; // carte « Récupération des muscles » : retirée de l'affichage le 05/12, code gardé (recoveryCardHTML)
 }
 // aperçu d'une séance sans la commencer (iPhone : /apercu)
 function svPreviewSheet() {
   const n = S.svPrev, t = program()[n] || { ex: [] };
-  return `<div data-u="muscu"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(n)}</h2><div class="xs mut">${t.ex.length} exercice${t.ex.length > 1 ? "s" : ""}${t.ex.length ? " · touche un exercice pour sa fiche" : ""}</div></div><button class="ghost" data-act="closeSheet">Fermer</button></div>
-    ${t.ex.length ? `<div class="svprevl">${t.ex.map(id => { const x = getEx(id), rr = repRange(id), img = exImgOf(id); return `<button class="svprow" data-act="ficheOpen" data-v="${esc(id)}"><span class="svth">${svThumb(id, img)}</span><span class="grow"><b>${esc(x.name)}</b><span class="xs mut">${rr[0]}-${rr[1]} reps · repos ${fmtRestFr(restDefault(id))}</span></span><span class="mut">›</span></button>`; }).join("")}</div>`
+  return `<div data-u="muscu"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(n)}</h2><div class="xs mut">${t.ex.length} exercice${t.ex.length > 1 ? "s" : ""}${t.ex.length ? " · touche un exercice pour sa fiche" : ""}</div>${mnLineHTML(t)}</div><button class="ghost" data-act="closeSheet">Fermer</button></div>
+    ${t.ex.length ? `<div class="svprevl">${t.ex.map(id => { const x = getEx(id), rr = repRange(id), img = exImgOf(id); return `<button class="svprow" data-act="ficheOpen" data-v="${esc(id)}"><span class="svth">${svThumb(id, img)}</span><span class="grow"><b>${esc(x.name)}</b><span class="xs mut">${t.tm ? `${MN.durTxt(mnCfg(t).work)} d'effort` : `${rr[0]}-${rr[1]} reps · repos ${fmtRestFr(restDefault(id))}`}</span></span><span class="mut">›</span></button>`; }).join("")}</div>`
       : `<p class="sm mut">Pas encore d'exercice dans cette séance : ajoute-les pendant la séance.</p>`}
-    <button style="width:100%;margin-top:12px" data-act="svPrevGo" data-v="${esc(n)}">Commencer</button></div>`;
+    ${t.tm ? `<button class="sec" style="width:100%;margin-top:12px" data-act="mnReg" data-v="${esc(n)}">Régler</button>` : ""}<button style="width:100%;margin-top:12px" data-act="svPrevGo" data-v="${esc(n)}">Commencer</button></div>`;
 }
 const svThumb = (id, img) => `<b>${esc((getEx(id).name || "?").charAt(0).toUpperCase())}</b>${img ? `<img src="${esc(exThumb(img))}" alt="" loading="lazy" onerror="this.remove()">` : ""}`;
 // lieu avant de commencer : pour la prochaine séance d'aujourd'hui seulement (jamais enregistré ; iPhone : StartLieu)
@@ -405,7 +405,7 @@ Object.assign(ACT, {
   svDate: () => { const w = liveWorkout(); if (!w) return; openSheet(() => `<div data-u="muscu"><h2 style="margin:0 0 4px">Changer la date</h2><p class="xs mut" style="margin:0 0 10px">Aujourd'hui ou avant ; l'heure et la durée ne changent pas.</p>
     <input type="date" id="svDay" value="${dateKey(new Date(liveWorkout().start))}" max="${todayKey()}" style="width:auto;padding:8px 10px"><div class="row" style="gap:8px;margin-top:12px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="svDateOk">Enregistrer</button></div></div>`); },
   svDateOk: () => { const v = ($("#svDay") || {}).value; if (v && v <= todayKey() && typeof sxMoveDay === "function") updW(o => { sxMoveDay(o, v, Date.now()); }); closeSheet(); render(); },
-  svTimer: () => openSheet(svMenuSheet("Minuteur de repos", [...[60, 90, 120, 180].map(x => `<button data-act="svTimerGo" data-v="${x}">${x % 60 ? `${Math.floor(x / 60)} min ${x % 60}` : `${x / 60} min`}</button>`), ...(ACT.mnOpen ? [`<button data-act="mnOpen">Effort / repos…</button>`] : []), `<button class="dangertxt" data-act="svTimerStop">Arrêter le minuteur</button>`])),
+  svTimer: () => openSheet(svMenuSheet("Minuteur de repos", [...[60, 90, 120, 180].map(x => `<button data-act="svTimerGo" data-v="${x}">${x % 60 ? `${Math.floor(x / 60)} min ${x % 60}` : `${x / 60} min`}</button>`), `<button class="dangertxt" data-act="svTimerStop">Arrêter le minuteur</button>`])),
   svTimerGo: el => { closeSheet(); svRestStart(+el.dataset.v); },
   svTimerStop: () => { closeSheet(); restStop(); },
   svFinish: () => { const st = svSt(); if (st.focus) svClose(); if (svChCur() && svChCur().run) svChStop(true); ACT.finishAsk(); },

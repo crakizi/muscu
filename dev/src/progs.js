@@ -77,6 +77,7 @@ function planSets(t, id) {
 // durée estimée d'une séance : séries × (repos + 40 s d'effort) + 1 min par exercice (installation) + 5 min d'échauffement s'il est
 // prévu, arrondie à 5 min (la même sur la fiche du catalogue, dans Séance et sur l'Accueil ; remplacée par tes vraies durées dès que tu as fait la séance)
 function progEstMin(tpl) {
+  if (tpl.tm) return mnMin(tpl); // séance avec minuteur : durée exacte
   const s = (tpl.ex || []).reduce((t, id) => t + planSets(tpl, id) * (((tpl.rest && tpl.rest[id]) || (typeof restDefault === "function" ? restDefault(id) : 120)) + 40) + 60, 0);
   return s ? Math.max(10, Math.round((s + (tpl.warmup === false ? 0 : 300)) / 300) * 5) : null;
 }
@@ -84,13 +85,19 @@ function progEstMin(tpl) {
 function progCatMin(c) { const m = Object.values(progCatSessions(c)).map(progEstMin).filter(Boolean); return m.length ? Math.round(m.reduce((a, b) => a + b, 0) / m.length / 5) * 5 : c.min; }
 // nom d'une séance aujourd'hui (une séance renommée dans « Modifier le programme » garde son historique et sa place dans l'ordre)
 function progSesName(R, n) { const m = (R && R.renamed) || {}; let k = 0; while (m[n] && k++ < 10) n = m[n]; return n; }
+// dernière séance faite, pour l'ordre. Séance avec minuteur faite en plus (HIIT, abdos…) : elle ne compte que si c'était son tour,
+// sinon une séance de muscu serait sautée
+function progLastName(R_, names, S_) {
+  const extra = []; let last;
+  for (const w of workouts()) { const n = w.live ? null : progSesName(R_, wSes(w)); if (!names.includes(n)) continue; if (S_[n].tm && w.tm) extra.unshift(n); else { last = n; break; } }
+  extra.forEach(n => { if (prNext(names, last) === n) last = n; }); return last;
+}
 // prochaine séance : jours fixes (séance du jour, sinon repos jusqu'à la prochaine) ou dans l'ordre (après la dernière faite)
 function progNext() {
   const S_ = progCur(), names = Object.keys(S_).filter(n => (S_[n].ex || []).length); if (!names.length) return null;
-  const A = progAdv(), R_ = (progDocR().progs || {})[progActiveId()], lastN = wSes(workouts().find(w => !w.live && names.includes(progSesName(R_, wSes(w))))), lastName = lastN && progSesName(R_, lastN); let name, rest = null;
+  const A = progAdv(), R_ = (progDocR().progs || {})[progActiveId()], lastName = progLastName(R_, names, S_); let name, rest = null;
   if (progFixedOn(A)) {
-    const wd = (new Date().getDay() + 6) % 7, doneToday = workouts().some(w => !w.live && dateKey(new Date(w.start)) === todayKey() && names.includes(progSesName((progDocR().progs || {})[progActiveId()], wSes(w))));
-    let f = prFixed(A.fdays, names, wd);
+    const wd = (new Date().getDay() + 6) % 7; let f = prFixed(A.fdays, names, wd); const doneToday = workouts().some(w => !w.live && dateKey(new Date(w.start)) === todayKey() && names.includes(progSesName(R_, wSes(w))) && (!w.tm || progSesName(R_, wSes(w)) === f.next));
     if (f.today && doneToday) { const g = prFixed(A.fdays, names, (wd + 1) % 7); f = { today: null, next: g.next, inDays: g.inDays == null ? null : g.inDays + 1 }; } // séance du jour déjà faite
     if (!f.next) name = prNext(names, lastName);
     else { name = f.next; if (!f.today) rest = f.inDays; }
@@ -99,6 +106,7 @@ function progNext() {
 }
 // durée habituelle d'une séance (min) : la moyenne de tes 5 dernières (sans les pauses), sinon l'estimation du modèle ; null si inconnue
 function progSesMin(name) {
+  const t0 = progCur()[name] || program()[name]; if (t0 && t0.tm) return mnMin(t0);
   const ws = workouts().filter(w => !w.live && wSes(w) === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
   const t = progCur()[name] || program()[name];
   return ws.length ? Math.max(5, Math.round(ws.reduce((a, b) => a + b, 0) / ws.length / 3e5) * 5) : t && (t.ex || []).length ? progEstMin(t) : null;
@@ -110,7 +118,7 @@ function progSesMin(name) {
 function progSkips() {
   const d = progDocR(), L = Array.isArray(d.skips) ? d.skips : []; if (!L.length || progFixedOn(progAdv())) return [];
   const id = progActiveId(), R = (d.progs || {})[id], ids = [id].concat((R && R.alias) || []), names = Object.keys(progCur());
-  const last = workouts().filter(w => !w.live && names.includes(progSesName(R, wSes(w)))).reduce((t, w) => Math.max(t, w.start || 0), 0);
+  const last = workouts().filter(w => !w.live && !w.tm && names.includes(progSesName(R, wSes(w)))).reduce((t, w) => Math.max(t, w.start || 0), 0);
   return L.filter(x => x && ids.includes(x.prog) && typeof x.name === "string" && +x.at > last).sort((a, b) => a.at - b.at);
 }
 // écrire le document program seulement avec la dernière version : pas pendant une synchro, ni avant la 1re synchro de ce lancement
@@ -372,7 +380,7 @@ function progFicheHTML(id) {
   const wk = on ? progWeekNow() : null, names = Object.keys(R.sessions);
   return `<div class="row between"><button class="ghost amback" data-act="progBack" aria-label="Retour">‹</button><button class="ghost hlink" data-u="muscu" data-act="progEdit" data-v="${esc(id)}">Modifier</button></div>
     <h1 style="margin:2px 0 4px">${esc(R.name)}</h1><div class="sm mut">${esc(progMeta(R))}${wk ? ` · semaine ${wk}` : ""}</div>
-    <div class="plist" style="margin-top:12px">${names.map(n => `<div class="prow-in pses"><span class="pic">▲</span><div class="grow"><div class="b sm">${esc(n)}</div><div class="xs mut">${(R.sessions[n].ex || []).length} exercices${progMuscles(R.sessions[n]) ? ` · ${esc(progMuscles(R.sessions[n]))}` : ""}</div></div></div>`).join("") || `<p class="sm mut" style="padding:12px">Aucune séance.</p>`}</div>
+    <div class="plist" style="margin-top:12px">${names.map(n => `<div class="prow-in pses"><span class="pic">${R.sessions[n].tm ? "⏱" : "▲"}</span><div class="grow"><div class="b sm">${esc(n)}</div><div class="xs mut">${(R.sessions[n].ex || []).length} exercices${progMuscles(R.sessions[n]) ? ` · ${esc(progMuscles(R.sessions[n]))}` : ""}</div></div></div>`).join("") || `<p class="sm mut" style="padding:12px">Aucune séance.</p>`}</div>
     ${on ? `<div class="pon">✓ Programme actif</div>` : `${R.src === "cat" && typeof painCardHTML === "function" ? painCardHTML(painSwaps(clone(R.sessions || {}), false)) : ""}<button class="pgo2" data-act="progAct" data-v="${esc(id)}">Rendre actif</button>
       ${inList ? "" : `<button class="sec pgo3" data-act="progAdd" data-v="${esc(id)}">＋ Ajouter à mes programmes</button><p class="xs mut c">« Rendre actif » l'ajoute aussi automatiquement</p>`}
       <p class="xs mut c">Remplace ${esc((progRec(a) || {}).name || "ton programme")} dans Séance · ta progression est gardée</p>`}`;
@@ -390,7 +398,7 @@ function progEditHTML() {
   if (D.sel && D.sessions[D.sel]) { const t = D.sessions[D.sel]; if (D.exi != null && t.ex[D.exi]) return D.sets ? peSetsHTML(t, t.ex[D.exi]) : peExHTML(t, t.ex[D.exi]); return peSesHTML(t); }
   const A = D.adv, tg = (k, on) => `<button class="ptog ${on ? "on" : ""}" role="switch" aria-checked="${!!on}" data-act="peAdv" data-k="${k}"><i></i></button>`;
   const rows = D.order.map((n, v) => `<div class="pdrow" data-v="${v}"><button class="editrm" data-act="peRmS" data-v="${esc(n)}" aria-label="Retirer ${esc(n)}">−</button>
-      <div class="grow" data-act="peSel" data-v="${esc(n)}"><div class="b sm">${esc(n)}</div><div class="xs mut">${(D.sessions[n].ex || []).length} exercices ›</div></div><span class="pdh" role="button" aria-label="Glisser pour changer l'ordre">≡</span></div>`).join("");
+      <div class="grow" data-act="peSel" data-v="${esc(n)}"><div class="b sm">${esc(n)}</div><div class="xs mut">${(D.sessions[n].ex || []).length} exercices${D.sessions[n].tm ? ` · ⏱ ${mnCfg(D.sessions[n]).laps} tours` : ""} ›</div></div><span class="pdh" role="button" aria-label="Glisser pour changer l'ordre">≡</span></div>`).join("");
   const conf = D.rmS ? `<div class="card pconf"><b>Retirer la séance « ${esc(D.rmS)} » ?</b><p class="xs mut">Tes séances déjà faites restent dans ton historique.</p><div class="row" style="gap:8px"><button class="sec grow" data-act="peRmNo">Annuler</button><button class="grow" style="background:var(--red)" data-act="peRmSOk">Retirer</button></div></div>` : "";
   const wd = ["L", "M", "M", "J", "V", "S", "D"];
   return `<div class="row between"><button class="ghost hlink" data-u="muscu" data-act="peCancel">Annuler</button><button class="ghost hlink" data-u="muscu" data-act="peSave">Enregistrer</button></div>
@@ -399,6 +407,7 @@ function progEditHTML() {
     <div class="pfield row between"><span class="b sm">Jours par semaine</span><div class="pstep"><button data-act="peDays" data-v="-1" aria-label="Moins">−</button><b>${D.days}</b><button data-act="peDays" data-v="1" aria-label="Plus">＋</button></div></div>
     <h3 class="hsec">Séances</h3>${conf}<div class="pdl" data-drop="peDropS">${rows || `<p class="sm mut">Aucune séance.</p>`}</div>
     <button class="ghost hlink" data-u="muscu" data-act="peAddS">＋ Ajouter une séance</button>
+    <button class="ghost hlink" data-u="muscu" data-act="mnAddS">＋ Séance avec minuteur (HIIT, abdos…)</button>
     ${D.cat ? `<p class="xs mut pnote">Programme du catalogue : tes changements créent <b>ta version</b>, l'original reste dans le catalogue.</p>` : ""}
     <details class="padv" ${S.peAdvOpen ? "open" : ""}><summary data-act="peAdvT" class="hsec">Réglages avancés ▾</summary>
       <div class="plist">
@@ -414,6 +423,7 @@ function progEditHTML() {
 }
 function peLine(t, id) { const r = (t.reps && t.reps[id]) || repRangeBase(id), mt = mtOf(id); return `${planSets(t, id)} × ${mt === "time" || mt === "dist" ? "" : `${r[0]}-${r[1]}`}${mt === "time" || mt === "dist" ? "séries" : ""} · repos ${fmtRestFr((t.rest && t.rest[id]) || restDefault(id))}`; }
 function peSesHTML(t) {
+  if (t.tm) return mnSesHTML(t); // minuteur.js
   const D = S.pe, conf = D.rmE != null && t.ex.includes(D.rmE) ? `<div class="card pconf"><b>Retirer ${esc(getEx(D.rmE).name)} ?</b><div class="row" style="gap:8px;margin-top:8px"><button class="sec grow" data-act="peRmNo">Annuler</button><button class="grow" style="background:var(--red)" data-act="peRmEOk">Retirer</button></div></div>` : "";
   const rows = t.ex.map((id, i) => `<div class="pdrow" data-v="${i}"><button class="editrm" data-act="peRmE" data-v="${i}" aria-label="Retirer ${esc(getEx(id).name)}">−</button>
       <div class="grow" data-act="peEx" data-v="${i}"><div class="b sm">${esc(getEx(id).name)}</div><div class="xs mut">${esc(peLine(t, id))} ›</div></div><span class="pdh" role="button" aria-label="Glisser pour changer l'ordre">≡</span></div>`).join("");

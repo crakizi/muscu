@@ -3,11 +3,11 @@
 // Le temps vient toujours de l'heure de fin de l'étape (`end`), jamais d'un compteur : app en arrière-plan ou écran verrouillé, on
 // retombe au bon endroit. En pause, `held` garde ce qui restait de l'étape.
 export type Sport = 'hiit' | 'tabata' | 'circuit' | 'abdos' | 'yoga' | 'pilates';
-export type Cfg = { sport: Sport; work: number; rest: number; laps: number; prep: number; ex: string[] };
+export type Cfg = { sport: Sport; work: number; rest: number; laps: number; prep: number; ex: string[]; name?: string }; // name : nom de la séance
 export type Kind = 'prep' | 'work' | 'rest';
 export type Step = { k: Kind; sec: number; lap: number };
-export type Run = { cfg: Cfg; at: number; i: number; end: number; held: number | null; work: number; rest: number; laps: number; over: number | null };
-export type Act = { type: string; min: number; kcal: number; at: number; src: 'minuteur'; sec: number; work: number; rest: number; laps: number };
+export type Run = { cfg: Cfg; at: number; i: number; end: number; held: number | null; work: number; rest: number; laps: number; done: number[]; over: number | null }; // done : tours allés au bout
+export type Act = { sport: Sport; kcal: number; at: number; end: number; sec: number; work: number; rest: number; laps: number; done: number[] };
 export type NumKey = 'work' | 'rest' | 'laps' | 'prep';
 
 // nom, réglage de départ (effort / repos / tours) et MET (Compendium 2024)
@@ -24,7 +24,8 @@ export function clean(o: unknown): Cfg {
   const x = (o ?? {}) as Record<string, unknown>, sport = (Object.hasOwn(SPORTS, String(x.sport)) ? x.sport : 'hiit') as Sport, d = SPORTS[sport];
   const n = (k: NumKey, def: number) => { const v = typeof x[k] === 'number' && isFinite(x[k] as number) ? Math.round(x[k] as number) : def; return Math.min(LIM[k][1], Math.max(LIM[k][0], v)); };
   const ex = (Array.isArray(x.ex) ? x.ex : []).filter((s): s is string => typeof s === 'string').map(s => s.trim().slice(0, EX_LEN).trim()).filter(Boolean).slice(0, EX_MAX);
-  return { sport, work: n('work', d.work), rest: n('rest', d.rest), laps: n('laps', d.laps), prep: n('prep', PREP), ex };
+  const name = typeof x.name === 'string' ? x.name.trim().slice(0, EX_LEN) : '';
+  return { sport, work: n('work', d.work), rest: n('rest', d.rest), laps: n('laps', d.laps), prep: n('prep', PREP), ex, ...(name ? { name } : {}) };
 }
 // pas de repos après le dernier effort
 export function stepsOf(c: Cfg): Step[] {
@@ -32,17 +33,18 @@ export function stepsOf(c: Cfg): Step[] {
   for (let lap = 1; lap <= c.laps; lap++) { out.push({ k: 'work', sec: c.work, lap }); if (c.rest && lap < c.laps) out.push({ k: 'rest', sec: c.rest, lap }); }
   return out;
 }
+export const title = (c: Cfg) => c.name || SPORTS[c.sport].label;
 export const totalSec = (c: Cfg) => c.work * c.laps + c.rest * (c.laps - 1); // sans la préparation
 
 // ---- le chrono (chaque fonction rend un nouvel état, l'ancien ne change pas) ----
 export function start(cfg: Cfg, now: number): Run {
-  return { cfg, at: now, i: 0, end: now + stepsOf(cfg)[0].sec * 1000, held: null, work: 0, rest: 0, laps: 0, over: null };
+  return { cfg, at: now, i: 0, end: now + stepsOf(cfg)[0].sec * 1000, held: null, work: 0, rest: 0, laps: 0, done: [], over: null };
 }
 const leftMs = (r: Run, now: number) => (r.held ?? Math.max(0, r.end - now));
 // quitter l'étape en cours à l'heure `t` : le temps vraiment fait est compté ; `full` : étape allée au bout
 function leave(r: Run, S: Step[], t: number, full: boolean): Run {
   const st = S[r.i], spent = full ? st.sec * 1000 : Math.max(0, st.sec * 1000 - leftMs(r, t)), o = { ...r, i: r.i + 1 };
-  if (st.k === 'work') { o.work += spent; if (full) o.laps++; } else if (st.k === 'rest') o.rest += spent;
+  if (st.k === 'work') { o.work += spent; if (full) { o.laps++; o.done = [...r.done, st.lap]; } } else if (st.k === 'rest') o.rest += spent;
   const nx = S[o.i];
   if (!nx) return { ...o, i: r.i, held: null, over: t, end: t };
   return r.held != null ? { ...o, held: nx.sec * 1000 } : { ...o, end: t + nx.sec * 1000 };
@@ -90,13 +92,15 @@ const low = (s: string) => (/^.\p{Lu}/u.test(s) ? s : s.charAt(0).toLowerCase() 
 const SHORT = 5; // étape trop courte pour la phrase entière : seulement le nom
 export function sayOf(c: Cfg, i: number): string {
   const S = stepsOf(c), st = S[i];
-  if (!st) return `${SPORTS[c.sport].label} terminé.`;
+  if (!st) return 'Séance terminée.';
   const nx = exAt(c, st.lap + 1);
   if (st.k === 'prep') return !nx ? 'Prépare-toi.' : st.sec < SHORT ? `${nx}.` : `Prépare-toi. On commence par : ${low(nx)}.`;
   if (st.k === 'rest') return !nx ? 'Repos.' : st.sec < SHORT ? `${nx}.` : `Repos. Ensuite, ${low(nx)}.`;
   const ex = exAt(c, st.lap), last = c.laps > 1 && st.lap === c.laps;
   return last ? (ex ? `Dernier tour. ${ex}.` : 'Dernier tour.') : ex ? `${ex}.` : `${lapName(c, st.lap)}.`;
 }
+// une ligne pour dire le réglage : « 10 tours · 30 s d’effort, 30 s de repos »
+export const sumTxt = (c: Cfg) => `${c.laps} tour${c.laps > 1 ? 's' : ''} · ${durTxt(c.work)} d’effort${c.rest ? `, ${durTxt(c.rest)} de repos` : ''}`;
 // voix : tout coupé > haut-parleur touché > allumée quand des exercices sont choisis > réglage « Voix » existant
 export const voiceOn = (off: boolean, alert: string, voice: boolean, nEx: number, own: boolean | null) =>
   !off && (own ?? (alert !== 'vibr' && (nEx > 0 || voice)));
@@ -115,7 +119,7 @@ export const MIN_WORK = 60; // moins d'une minute d'effort : rien n'est noté
 export function actOf(r: Run, kg: unknown): Act | null {
   if (r.over == null || r.work < MIN_WORK * 1000) return null;
   const c = r.cfg, sec = Math.round((r.work + r.rest) / 1000);
-  return { type: SPORTS[c.sport].label, min: Math.round(sec / 6) / 10, kcal: kcalOf(c.sport, kg, sec), at: r.at, src: 'minuteur', sec, work: c.work, rest: c.rest, laps: r.laps };
+  return { sport: c.sport, kcal: kcalOf(c.sport, kg, sec), at: r.at, end: r.over, sec, work: c.work, rest: c.rest, laps: r.laps, done: r.done };
 }
 
 // ---- textes et saisie du réglage ----
@@ -142,7 +146,7 @@ export function planOf(r: Run): Planned[] {
     out.push(st.k === 'rest' ? { at: t, k: 'rest', title: `REPOS, ${durTxt(st.sec)}`, body: `Tour ${st.lap} sur ${c.laps} fini. Ensuite : ${low(b)}.` }
       : { at: t, k: 'work', title: `EFFORT, ${durTxt(st.sec)}`, body: [ex, st.lap === c.laps ? 'Dernier tour' : `Tour ${st.lap} sur ${c.laps}`].filter(Boolean).join(' · ') });
     t += st.sec * 1000; }
-  out.push({ at: t, k: 'end', title: `${SPORTS[c.sport].label} terminé`, body: `${c.laps} tour${c.laps > 1 ? 's' : ''} · ${durTxt(totalSec(c))}` });
+  out.push({ at: t, k: 'end', title: 'Séance terminée', body: `${title(c)} · ${c.laps} tour${c.laps > 1 ? 's' : ''} · ${durTxt(totalSec(c))}` });
   return out;
 }
 // l'iPhone garde 64 notifications en attente au plus, toutes confondues : s'il n'y a pas la place, on garde les premières et la fin

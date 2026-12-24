@@ -241,7 +241,7 @@ const ACT = {
   progCal: () => { S.progCal = !S.progCal; S.calDay = null; render(); },
   calNav: el => { const [y, m] = (S.calMonth || monthOf(Date.now())).split("-").map(Number); S.calMonth = monthOf(new Date(y, m - 1 + +el.dataset.v, 1).getTime()); S.calDay = null; render(); },
   calDay: el => { const k = el.dataset.v, ws = workouts().filter(w => !w.live && dateKey(new Date(w.start)) === k); S.calDay = k;
-    if (ws.length === 1 && !(day(k).acts || []).length) mfRead(ws[0]._id); else render(); },
+    if (ws.length === 1) mfRead(ws[0]._id); else render(); },
   cam: el => { const S3 = V3.scenes[el.dataset.k]; if (S3) camMove(S3, el.dataset.v); },
   wMode: el => { S.wMode = el.dataset.v; render(); },
   gymPickEx: el => {

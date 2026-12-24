@@ -29,8 +29,8 @@ for (const c of C.runs) test(c.why, () => {
   if ('act' in c) { const a = M.actOf(run, 70); assert.deepEqual(a && c.act ? pick(a, Object.keys(c.act)) : a, c.act); }
 });
 test("l'état d'avant ne change jamais", () => { const a = M.start(cfg('hiit'), T0), s = JSON.stringify(a); M.advance(a, ms(400)); M.pause(a, ms(5)); M.skip(a, ms(5)); M.finish(a, ms(50)); assert.equal(JSON.stringify(a), s); });
-test('activité notée : champs ajoutés, type fixe', () => {
-  const a = M.actOf(play('hiit', [['adv', 600]]).run, 70); assert.deepEqual(a, { type: 'HIIT', min: 9.5, kcal: 57, at: T0, src: 'minuteur', sec: 570, work: 30, rest: 30, laps: 10 }); });
+test('ce qui est noté à la fin', () => {
+  const a = M.actOf(play('hiit', [['adv', 600]]).run, 70); assert.deepEqual(a, { sport: 'hiit', kcal: 57, at: T0, end: ms(580), sec: 570, work: 30, rest: 30, laps: 10, done: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }); });
 test('étapes passées depuis la dernière fois', () => { for (const c of C.passed) assert.deepEqual(M.advance(play(c.cfg, c.ops).run, ms(c.at)).passed, c.got, c.why); });
 test('revenir où on était : une copie mise en pause au départ, reprise au retour', () => {
   const seen = M.pause(play('hiit', [['adv', 200]]).run, ms(200)), back = M.resume(seen, ms(400)), v = M.view(back, ms(400));
@@ -49,7 +49,7 @@ test('notifications : une par changement, jamais plus de 64, aucune en pause', (
   const r = M.start(cfg('hiit'), T0), P = M.planOf(r); assert.equal(P.length, 20);
   assert.deepEqual(P[0], { at: ms(10), k: 'work', title: 'EFFORT, 30 s', body: 'Tour 1 sur 10' });
   assert.deepEqual(P[1], { at: ms(40), k: 'rest', title: 'REPOS, 30 s', body: 'Tour 1 sur 10 fini. Ensuite : effort, tour 2.' });
-  assert.deepEqual(P[19], { at: ms(580), k: 'end', title: 'HIIT terminé', body: '10 tours · 9 min 30' });
+  assert.deepEqual(P[19], { at: ms(580), k: 'end', title: 'Séance terminée', body: 'HIIT · 10 tours · 9 min 30' });
   assert.equal(M.planOf(M.start(cfg('exos'), T0))[1].body, 'Tour 1 sur 10 fini. Ensuite : squats sautés.');
   assert.equal(M.planOf(M.start(M.clean({ sport: 'yoga', laps: 99, prep: 60 }), T0)).length, 60);
   assert.deepEqual(M.planOf(M.pause(r, ms(20))), []); });

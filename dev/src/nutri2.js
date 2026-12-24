@@ -7,8 +7,9 @@ const MEAL_WEIGHTS_DEFAULT = { "Collation": 0.5 }; // poids relatif des repas (1
 const nutCfg = () => { const p = profile(); return { on: p.cycleOn !== false, pct: p.cyclePct != null ? +p.cyclePct : 10, plan: Array.isArray(p.weekPlan) ? p.weekPlan : null }; };
 
 // séances faites, indexées par date (une seule lecture par calcul)
-function doneIndex() { const I = {}; (typeof workouts === "function" ? workouts() : []).forEach(w => { if (!w.start) return; const k = dateKey(new Date(w.start)); I[k] = true; }); return I; }
+function doneIndex() { const I = {}; (typeof workouts === "function" ? workouts() : []).forEach(w => { if (!w.start) return; const k = dateKey(new Date(w.start)); if (w.tm) (I.tm = I.tm || {})[k] = true; else I[k] = true; }); return I; } // tm : séance avec minuteur (HIIT, circuit…) = jour cardio
 function actType(d) { const a = d.acts || []; if (!a.length) return null; return a.some(x => SPORT_ACTS.test(x.type || "")) ? "sport" : "cardio"; }
+const doneActType = (d, I, k) => actType(d) || (I.tm && I.tm[k] ? "cardio" : null);
 // type prévu : réglage « semaine type » du profil, sinon deviné sur les 4 dernières semaines
 function plannedType(k, I) {
   const wd = (parseKey(k).getDay() + 6) % 7; const plan = nutCfg().plan;
@@ -17,7 +18,7 @@ function plannedType(k, I) {
 }
 function guessWeek(I) {
   I = I || doneIndex(); const cnt = [...Array(7)].map(() => ({ m: 0, s: 0, c: 0 })); const end = todayKey();
-  for (let i = 1; i <= 28; i++) { const k = addDays(end, -i), wd = (parseKey(k).getDay() + 6) % 7; if (I[k]) cnt[wd].m++; else { const t = actType(day(k)); if (t === "sport") cnt[wd].s++; else if (t === "cardio") cnt[wd].c++; } }
+  for (let i = 1; i <= 28; i++) { const k = addDays(end, -i), wd = (parseKey(k).getDay() + 6) % 7; if (I[k]) cnt[wd].m++; else { const t = doneActType(day(k), I, k); if (t === "sport") cnt[wd].s++; else if (t === "cardio") cnt[wd].c++; } }
   return cnt.map(c => c.m >= 2 ? "muscu" : c.s >= 2 ? "sport" : c.c >= 2 ? "cardio" : "repos");
 }
 function dayTypeInfo(k, I) {
@@ -29,7 +30,7 @@ function dayTypeInfo(k, I) {
 function dayTypeAuto(k, I) {
   I = I || doneIndex(); const d = day(k);
   if (I[k]) return { type: "muscu", src: "fait" };
-  const a = actType(d); if (a) return { type: a, src: "fait" };
+  const a = doneActType(d, I, k); if (a) return { type: a, src: "fait" };
   const p = plannedType(k, I);
   if (p === "muscu" && k < todayKey()) return { type: "repos", src: "raté" }; // jour passé, séance prévue pas faite (règle C de Vuthy, 04/12)
   return { type: p, src: "prévu" };
@@ -161,7 +162,7 @@ function nutEntryRow0(e) {
 }
 // suivi du jour : pastilles remplies seulement, les vides regroupées en une seule
 function dailyStripN(d, k) {
-  const p = profile(); const sport = r0((d.acts || []).reduce((t, a) => t + a.min, 0));
+  const p = profile(); const sport = (d.acts || []).reduce((t, a) => t + a.min, 0);
   const items = [["⚖️", weightPillVal(d, k), "poids"], ["👣", d.steps ? d.steps.toLocaleString("fr-FR") + " pas" : "", "pas"], ["😴", d.sleep ? d.sleep + " h" : "", "sommeil"], ["⚽", sport ? sport + " min" : "", "sport"], ...(p.moodTrack ? [["🙂", d.mood ? d.mood + "/5" : "", "humeur"]] : [])];
   const full = items.filter(i => i[1]), empty = items.filter(i => !i[1]);
   return `<div class="dstrip">${full.map(([ic, v]) => `<button class="dpill" data-act="openDaily">${ic} ${v}</button>`).join("")}${empty.length ? `<button class="dpill empty" data-act="openDaily">＋ ${empty.map(i => i[2]).join(", ")}</button>` : ""}</div>`;

@@ -18,7 +18,8 @@ const MN = (() => {
     const x = (o ?? {}), sport = (has(String(x.sport)) ? x.sport : 'hiit'), d = SPORTS[sport];
     const n = (k, def) => { const v = typeof x[k] === 'number' && isFinite(x[k]) ? Math.round(x[k]) : def; return Math.min(LIM[k][1], Math.max(LIM[k][0], v)); };
     const ex = (Array.isArray(x.ex) ? x.ex : []).filter((s) => typeof s === 'string').map(s => s.trim().slice(0, EX_LEN).trim()).filter(Boolean).slice(0, EX_MAX);
-    return { sport, work: n('work', d.work), rest: n('rest', d.rest), laps: n('laps', d.laps), prep: n('prep', PREP), ex };
+    const name = typeof x.name === 'string' ? x.name.trim().slice(0, EX_LEN) : ''; // nom de la séance
+    return { sport, work: n('work', d.work), rest: n('rest', d.rest), laps: n('laps', d.laps), prep: n('prep', PREP), ex, ...(name ? { name } : {}) };
   }
   // pas de repos après le dernier effort
   function stepsOf(c) {
@@ -30,10 +31,11 @@ const MN = (() => {
     }
     return out;
   }
+  const title = (c) => c.name || SPORTS[c.sport].label;
   const totalSec = (c) => c.work * c.laps + c.rest * (c.laps - 1); // sans la préparation
   // ---- le chrono (chaque fonction rend un nouvel état, l'ancien ne change pas) ----
   function start(cfg, now) {
-    return { cfg, at: now, i: 0, end: now + stepsOf(cfg)[0].sec * 1000, held: null, work: 0, rest: 0, laps: 0, over: null };
+    return { cfg, at: now, i: 0, end: now + stepsOf(cfg)[0].sec * 1000, held: null, work: 0, rest: 0, laps: 0, done: [], over: null }; // done : tours allés au bout
   }
   const leftMs = (r, now) => (r.held ?? Math.max(0, r.end - now));
   // quitter l'étape en cours à l'heure `t` : le temps vraiment fait est compté ; `full` : étape allée au bout
@@ -41,8 +43,7 @@ const MN = (() => {
     const st = S[r.i], spent = full ? st.sec * 1000 : Math.max(0, st.sec * 1000 - leftMs(r, t)), o = { ...r, i: r.i + 1 };
     if (st.k === 'work') {
         o.work += spent;
-        if (full)
-            o.laps++;
+        if (full) { o.laps++; o.done = [...r.done, st.lap]; }
     }
     else if (st.k === 'rest')
         o.rest += spent;
@@ -100,7 +101,7 @@ const MN = (() => {
   function sayOf(c, i) {
     const S = stepsOf(c), st = S[i];
     if (!st)
-        return `${SPORTS[c.sport].label} terminé.`;
+        return 'Séance terminée.';
     const nx = exAt(c, st.lap + 1);
     if (st.k === 'prep')
         return !nx ? 'Prépare-toi.' : st.sec < SHORT ? `${nx}.` : `Prépare-toi. On commence par : ${low(nx)}.`;
@@ -109,6 +110,8 @@ const MN = (() => {
     const ex = exAt(c, st.lap), last = c.laps > 1 && st.lap === c.laps;
     return last ? (ex ? `Dernier tour. ${ex}.` : 'Dernier tour.') : ex ? `${ex}.` : `${lapName(c, st.lap)}.`;
   }
+  // une ligne pour dire le réglage : « 10 tours · 30 s d'effort, 30 s de repos »
+  const sumTxt = (c) => `${c.laps} tour${c.laps > 1 ? 's' : ''} · ${durTxt(c.work)} d'effort${c.rest ? `, ${durTxt(c.rest)} de repos` : ''}`;
   // voix : tout coupé > haut-parleur touché > allumée quand des exercices sont choisis > réglage « Voix » existant
   const voiceOn = (off, alert, voice, nEx, own) => !off && (own ?? (alert !== 'vibr' && (nEx > 0 || voice)));
   // bips : 3-2-1 avant chaque effort ; avec « Décompte 5-4-3-2-1 », 5 bips à la fin de chaque étape
@@ -126,7 +129,7 @@ const MN = (() => {
     if (r.over == null || r.work < MIN_WORK * 1000)
         return null;
     const c = r.cfg, sec = Math.round((r.work + r.rest) / 1000);
-    return { type: SPORTS[c.sport].label, min: Math.round(sec / 6) / 10, kcal: kcalOf(c.sport, kg, sec), at: r.at, src: 'minuteur', sec, work: c.work, rest: c.rest, laps: r.laps };
+    return { sport: c.sport, kcal: kcalOf(c.sport, kg, sec), at: r.at, end: r.over, sec, work: c.work, rest: c.rest, laps: r.laps, done: r.done };
   }
   // ---- textes et saisie du réglage ----
   const durTxt = (s) => {
@@ -152,5 +155,5 @@ const MN = (() => {
     const n = dir > 0 ? Math.floor(v / s) * s + s : Math.ceil(v / s) * s - s;
     return Math.min(LIM[k][1], Math.max(LIM[k][0], n));
   }
-  return { SPORTS, LIM, TAGS, MIN_WORK, clean, stepsOf, totalSec, start, advance, pause, resume, skip, finish, view, exAt, nextOf, sayOf, voiceOn, beepAt, kcalOf, kcalTxt, actOf, durTxt, clock, valTxt, parse, nudge };
+  return { SPORTS, LIM, TAGS, MIN_WORK, clean, stepsOf, title, totalSec, sumTxt, start, advance, pause, resume, skip, finish, view, exAt, nextOf, sayOf, voiceOn, beepAt, kcalOf, kcalTxt, actOf, durTxt, clock, valTxt, parse, nudge };
 })();

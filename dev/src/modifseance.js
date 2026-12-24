@@ -102,7 +102,7 @@ function mfReadHTML(id) {
   const top = `<div class="mftop"><button class="mfback" data-act="mfBack">‹ ${S.hw && S.hw.from === "home" ? "Accueil" : "Historique"}</button><button class="mfgo" data-act="mfEdit" data-v="${esc(id)}">Modifier</button><button class="mfdots" data-act="mfMenu" data-v="${esc(id)}" aria-label="Autres actions" aria-haspopup="dialog">⋯</button></div>`;
   return `${top}<div class="mf" data-u="muscu"><h1 class="mfh">${esc(doc.name || "Séance")}${doc.imp ? ' <span class="imptag">importée</span>' : ""}</h1><div class="mut sm mfwhen">${esc(mfWhen(w))}</div>
     ${mfDraftHTML(id)}
-    <div class="phero mfnums"><div><b>${N.sets}</b><span>série${N.sets > 1 ? "s" : ""}</span></div><div><b>${lb ? uWVol(N.vol).toLocaleString("fr-FR") : r0(N.vol).toLocaleString("fr-FR")}</b><span>${lb ? "lb soulevées" : "kg soulevés"}</span></div><div><b>≈ ${N.kcal}</b><span>kcal</span></div></div>
+    ${doc.tm ? mnHistHTML(doc) : `<div class="phero mfnums"><div><b>${N.sets}</b><span>série${N.sets > 1 ? "s" : ""}</span></div><div><b>${lb ? uWVol(N.vol).toLocaleString("fr-FR") : r0(N.vol).toLocaleString("fr-FR")}</b><span>${lb ? "lb soulevées" : "kg soulevés"}</span></div><div><b>≈ ${N.kcal}</b><span>kcal</span></div></div>`}
     ${w.ex.map((e, i) => `<div class="svblk ${e.ss ? "ss" : ""}">${mfSSTag(e)}<button class="mfname" data-act="ficheOpen" data-v="${esc(e.id)}" aria-label="${esc(mfName(e.id))} : ouvrir la fiche">${esc(mfName(e.id))}</button>${mfTable(w, i, false)}${e.note ? `<div class="svnoteex xs mut">✎ ${esc(e.note)}</div>` : ""}</div>`).join("")}
     ${doc.notes ? `<div class="svnote mfnote"><span class="xs mut">📝 Note de séance</span><span>${esc(doc.notes)}</span></div>` : ""}</div>`;
 }
@@ -157,7 +157,7 @@ function viewModif() {
       <div class="mf mfedit" data-u="muscu"><button class="svline" data-act="mfNote" aria-haspopup="dialog"><b class="mfcut">${esc(w.name || "Séance")}</b><span>Nom et note ›</span></button>
       <button class="svline" data-act="mfWhen" aria-haspopup="dialog" aria-label="Date et durée : ${esc(mfWhen(w))}"><span class="grow mftxt">${esc(mfWhen(w))}</span><span>›</span></button>
       ${w.ex.map((e, i) => mfCard(w, i)).join("")}
-      <button class="svaddex" data-act="mfAddEx">+ Ajouter un exercice</button>${m.sv.focus ? `<div style="height:400px" aria-hidden="true"></div>` : ""}</div>${mfPadHTML(w)}${svUndoHTML()}`;
+      ${w.tm ? "" : `<button class="svaddex" data-act="mfAddEx">+ Ajouter un exercice</button>`}${m.sv.focus ? `<div style="height:400px" aria-hidden="true"></div>` : ""}</div>${mfPadHTML(w)}${svUndoHTML()}`;
   } finally { S._svL = p; }
 }
 // « C'est bon ? » : même question que pendant la séance, pour la case qu'on vient de taper (comparée aux autres séances et aux autres séries)
@@ -238,7 +238,7 @@ function mfSave(force) {
   const m = S.mf; if (!m) return; m.then = "save"; if (m.sv.focus) svCommit(); if (mfBigWait()) { S.sheet = svBigSheet; render(); return; } m.then = null; m.sv.focus = null; m.sv.pad = null;
   const holes = m.w.ex.flatMap((e, i) => (e.sets || []).map((s, r) => (mfHole(s, mtOf(e.id)) ? { i, r } : null)).filter(Boolean));
   const left = m.w.ex.reduce((n, e) => n + (e.sets || []).filter(s => !mfHole(s, mtOf(e.id))).length, 0);
-  if (!left) { openSheet(mfAsk("Supprimer cette séance ?", "Elle n'a plus aucune série. Elle sera retirée de ton historique et de tes records.", mfB("closeSheet", "Continuer à modifier", "sec"), mfB("mfDelOk", "Supprimer", "impred", ` data-v="${esc(m.id)}"`))); render(); return; }
+  if (!left && !m.w.tm) { openSheet(mfAsk("Supprimer cette séance ?", "Elle n'a plus aucune série. Elle sera retirée de ton historique et de tes records.", mfB("closeSheet", "Continuer à modifier", "sec"), mfB("mfDelOk", "Supprimer", "impred", ` data-v="${esc(m.id)}"`))); render(); return; }
   if (holes.length && !force) { S.mfHole = holes[0]; const n = holes.length; openSheet(mfAsk(n > 1 ? `${n} séries ne sont pas remplies` : "Une série n'est pas remplie", `${mfName(m.w.ex[holes[0].i].id)}${n > 1 ? " et d'autres" : ""}. Sans chiffre, ${n > 1 ? "elles ne seront pas gardées" : "elle ne sera pas gardée"}.`, mfB("mfFill", "Compléter", "sec"), mfB("mfSaveForce", n > 1 ? "Enregistrer sans elles" : "Enregistrer sans elle", ""))); render(); return; }
   const now = Store.get(m.id);
   if (now && now.live) { openSheet(mfAsk("Cette séance a repris", "Elle est de nouveau en cours : change-la dans l'onglet Séance. Ta correction n'est pas enregistrée.", mfB("closeSheet", "OK", ""), "")); render(); return; }

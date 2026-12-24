@@ -120,7 +120,7 @@ ${weekStripHTML(k)}
 
 // ---- suivi du jour : une seule ligne de pastilles, le détail s'ouvre en feuille ----
 function dailyStripHTML(d) {
-  const p = profile(); const sport = r0((d.acts || []).reduce((t, a) => t + a.min, 0));
+  const p = profile(); const sport = (d.acts || []).reduce((t, a) => t + a.min, 0);
   const pill = (ico, val, ph) => `<button class="dpill ${val ? "" : "empty"}" data-act="openDaily">${ico} ${val || ph}</button>`;
   return `<div class="dstrip">${pill("⚖️", typeof weightPillVal === "function" ? weightPillVal(d, S.day) : d.weight ? uBk(r1(d.weight)) : "", "Poids")}${pill("👣", d.steps ? d.steps.toLocaleString("fr-FR") : "", "Pas")}${pill("😴", d.sleep ? d.sleep + " h" : "", "Sommeil")}${pill("⚽", sport ? sport + " min" : "", "Sport")}${p.moodTrack ? pill("🙂", d.mood ? d.mood + "/5" : "", "Humeur") : ""}</div>`;
 }
@@ -134,7 +134,7 @@ function dailySheet() {
     <div class="grow"><label>Sommeil (h)</label><input id="inSleep" type="number" step="0.25" inputmode="decimal" value="${d.sleep || ""}" placeholder="7.5"></div></div>
     <button style="width:100%;margin-top:8px" data-act="saveDaily">Enregistrer</button>
     <h3 style="margin-top:14px">Sport en plus (foot, padel…)</h3>
-    ${(d.acts || []).map((a, i) => `<div class="entry"><span>${esc(a.type)} · ${mnActTxt(a)}</span><span>${r0(a.kcal)} kcal <button class="danger small" data-act="delAct" data-v="${i}">✕</button></span></div>`).join("")}
+    ${(d.acts || []).map((a, i) => `<div class="entry"><span>${esc(a.type)} · ${a.min} min</span><span>${r0(a.kcal)} kcal <button class="danger small" data-act="delAct" data-v="${i}">✕</button></span></div>`).join("")}
     <div class="row" style="margin-top:6px"><select id="actType">${Object.keys(ACTIVITIES).map(a => `<option>${a}</option>`).join("")}</select><input id="actMin" type="number" inputmode="numeric" placeholder="min" style="width:80px"><button class="small" data-act="addAct">Ajouter</button></div>
     ${p.moodTrack ? `<div style="display:grid;gap:8px;margin-top:14px">${scale("mood", "Humeur")}${scale("energy", "Énergie")}${scale("stress", "Stress")}</div>` : ""}
     <details style="margin-top:14px"><summary class="xs mut">Options</summary>
@@ -503,7 +503,7 @@ const ICON_LIST = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="
 function viewProgress() {
   if (S.progSub && typeof progSubHTML === "function") { const sub = progSubHTML(S.progSub); if (sub) return statusBanner() + sub; } // sous-écrans (progres.js)
   const tab = PROG_TABS.some(([k]) => k === S.progTab) ? S.progTab : "corps";
-  const cal = tab === "seances" && (workouts().some(w => !w.live) || Object.keys(mnActDays()).length) ? `<button class="icobtn" data-act="progCal" aria-label="${S.progCal ? "Voir la liste des séances" : "Voir le calendrier du mois"}" title="${S.progCal ? "Liste" : "Calendrier"}">${S.progCal ? ICON_LIST : ICON_CAL}</button>` : "";
+  const cal = tab === "seances" && workouts().some(w => !w.live) ? `<button class="icobtn" data-act="progCal" aria-label="${S.progCal ? "Voir la liste des séances" : "Voir le calendrier du mois"}" title="${S.progCal ? "Liste" : "Calendrier"}">${S.progCal ? ICON_LIST : ICON_CAL}</button>` : "";
   const head = `${statusBanner()}<div class="row between"><h1>Progrès</h1>${cal}</div>
     <div class="segtabs" role="tablist">${PROG_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-act="progTab" data-v="${k}">${l}</button>`).join("")}</div>`;
   if (tab === "seances") return head + (typeof mfWaitHTML === "function" ? mfWaitHTML() : "") + (typeof pastBtnHTML === "function" ? pastBtnHTML() : "") + (S.progCal ? sessionsCalHTML() : sessionsListHTML()); // « ＋ Noter une séance passée » (progres.js, 04/12)
@@ -522,7 +522,7 @@ const monthLabel = mk => { const [y, m] = mk.split("-").map(Number); return `${M
 function wRowHTML(h, rec) {
   const sets = (h.ex || []).reduce((s, e) => s + workSets(e).length, 0), n = rec[h._id] || 0;
   // séance importée d'une autre appli (recupvue.js) : petite étiquette ; durée inconnue (début = fin) : pas de « 0 min »
-  return `<div class="entry" data-act="openHist" data-v="${h._id}"><div><div class="b">${esc(h.name)}${h.imp ? ' <span class="imptag">importée</span>' : ""}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${h.imp && !(h.end > h.start) ? "" : fmtDurH(h.end ? sxDurMs(h, h.end) : 0) + " · "}${sets} série${sets > 1 ? "s" : ""}</div></div>
+  return `<div class="entry" data-act="openHist" data-v="${h._id}"><div><div class="b">${esc(h.name)}${h.imp ? ' <span class="imptag">importée</span>' : ""}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${h.imp && !(h.end > h.start) ? "" : fmtDurH(h.end ? sxDurMs(h, h.end) : 0) + " · "}${h.tm ? `${h.tm.laps} tour${h.tm.laps > 1 ? "s" : ""}` : `${sets} série${sets > 1 ? "s" : ""}`}</div></div>
     <div class="row" style="gap:8px;flex:none">${n ? `<span class="xs recn">${n} record${n > 1 ? "s" : ""}</span>` : ""}<span class="mut">›</span></div></div>`;
 }
 function sessionsListHTML() {
@@ -533,22 +533,19 @@ function sessionsListHTML() {
 }
 // calendrier du mois (idée du calendrier de Hevy) : jours d'entraînement en couleur, tap sur un jour = la séance
 function sessionsCalHTML() {
-  const ws = workouts().filter(w => !w.live), rec = workoutRecords(), now = new Date(), cur = monthOf(now.getTime()), acts = mnActDays(), a0 = Object.keys(acts).sort()[0], w0 = ws.length ? monthOf(ws[ws.length - 1].start) : cur, oldest = a0 && a0.slice(0, 7) < w0 ? a0.slice(0, 7) : w0;
+  const ws = workouts().filter(w => !w.live), rec = workoutRecords(), now = new Date(), cur = monthOf(now.getTime()), oldest = ws.length ? monthOf(ws[ws.length - 1].start) : cur;
   const mk = S.calMonth = S.calMonth || (ws.length ? monthOf(ws[0].start) : cur);
   const [y, m] = mk.split("-").map(Number), nd = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7, tk = todayKey();
   const byDay = {}; ws.forEach(w => { const k = dateKey(new Date(w.start)); (byDay[k] = byDay[k] || []).push(w); });
   const inM = ws.filter(w => monthOf(w.start) === mk), perW = inM.length / ((mk === cur ? now.getDate() : nd) / 7);
   const cells = [...Array(off)].map(() => `<span></span>`).concat([...Array(nd)].map((_, d) => { const k = `${y}-${pad(m)}-${pad(d + 1)}`, has = byDay[k];
-    return has ? `<button class="cd on ${k === tk ? "today" : ""}" data-act="calDay" data-v="${k}" aria-label="${fmtDay(k)} : ${esc(has.map(w => w.name).join(", "))}">${d + 1}</button>`
-      : acts[k] ? `<button class="cd act ${k === tk ? "today" : ""}" data-act="calDay" data-v="${k}" aria-label="${fmtDay(k)} : ${esc(acts[k].map(a => a.type).join(", "))}">${d + 1}</button>` // minuteur, cardio, sport (24/12)
+    return has ? `<button class="cd ${has.every(w => w.tm) ? "act" : "on"} ${k === tk ? "today" : ""}" data-act="calDay" data-v="${k}" aria-label="${fmtDay(k)} : ${esc(has.map(w => w.name).join(", "))}">${d + 1}</button>`
       : `<span class="cd ${k === tk ? "today" : ""}">${d + 1}</span>`; }));
-  // sous le calendrier : les activités du jour touché, sinon les dernières du mois ; elles ne comptent pas dans les séances de muscu
-  const aM = Object.keys(acts).filter(k => k.startsWith(mk) && k <= tk).sort(), aK = S.calDay && S.calDay.startsWith(mk) ? S.calDay : aM[aM.length - 1], aL = aK && acts[aK];
   const sel = S.calDay && S.calDay.startsWith(mk) ? byDay[S.calDay] || [] : [];
   return `<div class="card cal"><div class="row between"><button class="ghost small" data-act="calNav" data-v="-1" aria-label="Mois précédent" ${mk > oldest ? "" : "disabled"}>‹</button><b>${monthLabel(mk)}</b><button class="ghost small" data-act="calNav" data-v="1" aria-label="Mois suivant" ${mk < cur ? "" : "disabled"}>›</button></div>
     <div class="calg">${["L", "M", "M", "J", "V", "S", "D"].map(l => `<span class="xs mut">${l}</span>`).join("")}${cells.join("")}</div>
-    <p class="xs mut" style="margin:10px 0 0">${inM.length} séance${inM.length > 1 ? "s" : ""}${inM.length ? ` · ≈ ${fmtKg(Math.round(perW * 10) / 10)} par semaine` : ""}</p>${aM.length ? `<p class="xs mut callg"><i class="m"></i>muscu <i class="a"></i>minuteur, cardio, sport</p>` : ""}</div>
-    ${aL ? mnActCard(aK, aL) : ""}${sel.length > 1 || (sel.length && aL) ? `<div class="card">${sel.map(w => wRowHTML(w, rec)).join("")}</div>` : `<p class="xs mut c">Touche un jour en couleur pour ouvrir la séance.</p>`}`;
+    <p class="xs mut" style="margin:10px 0 0">${inM.length} séance${inM.length > 1 ? "s" : ""}${inM.length ? ` · ≈ ${fmtKg(Math.round(perW * 10) / 10)} par semaine` : ""}</p>${inM.some(w => w.tm) ? `<p class="xs mut callg"><i class="m"></i>muscu <i class="a"></i>HIIT, circuit, abdos…</p>` : ""}</div>
+    ${sel.length > 1 ? `<div class="card">${sel.map(w => wRowHTML(w, rec)).join("")}</div>` : `<p class="xs mut c">Touche un jour en couleur pour ouvrir la séance.</p>`}`;
 }
 function drawCharts() {
   charts.forEach(c => c.destroy()); charts = [];
