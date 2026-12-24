@@ -14,7 +14,7 @@ function recipeAsFood(r) {
 function recipesTabHTML() {
   const rs = recipes();
   return `<button class="sec" style="width:100%;margin-bottom:10px" data-act="recNew">+ Créer une recette</button>
-    ${rs.length ? rs.map(r => { const f = recipeAsFood(r); return `<div class="entry">${dishImg(r.name, { ings: (r.ings || []).map(i => i.name) })}<div class="grow" data-act="recPick" data-v="${r.id}"><div class="b">${esc(r.name)}</div><div class="xs mut">${r.portions || 1} portion(s) · ${r0(f.per100.kcal * f.unit / 100)} kcal et P ${r0(f.per100.p * f.unit / 100)} g par portion${typeof czAvail === "function" ? (A => A.n ? ` · ${A.have}/${A.n} au frigo` : "")(czAvail(r.ings)) : ""}</div></div><button class="ghost small" data-act="recEdit" data-v="${r.id}">✎</button></div>`; }).join("")
+    ${rs.length ? rs.map(r => { const f = recipeAsFood(r); return `<div class="entry">${dishImg(r.name, { ings: (r.ings || []).map(i => i.name) })}<div class="grow" data-act="recPick" data-v="${esc(r.id)}"><div class="b">${esc(r.name)}</div><div class="xs mut">${esc(r.portions || 1)} portion(s) · ${r0(f.per100.kcal * f.unit / 100)} kcal et P ${r0(f.per100.p * f.unit / 100)} g par portion${typeof czAvail === "function" ? (A => A.n ? ` · ${A.have}/${A.n} au frigo` : "")(czAvail(r.ings)) : ""}</div></div><button class="ghost small" data-act="recEdit" data-v="${esc(r.id)}">✎</button></div>`; }).join("")
       : `<p class="mut sm">Aucune recette. Crée tes plats habituels une fois (ex. ton batch de riz-poulet), puis ajoute-les en 1 clic en choisissant le nombre de portions.</p>`}`;
 }
 function recipePortionSheet(id) {
@@ -24,14 +24,14 @@ function recipePortionSheet(id) {
       ${dishImg(r.name, { ings: (r.ings || []).map(i => i.name), size: "wide" })}
       <label>Nombre de portions</label><div class="stepper"><button data-act="recP" data-v="-0.5">−</button><input id="recPIn" type="number" step="0.5" value="${p}" data-input="recP"><button data-act="recP" data-v="0.5">+</button></div>
       <p class="sm" id="recPInfo"><b>${r0(f.per100.kcal * g / 100)} kcal</b> · P ${r1(f.per100.p * g / 100)} g · G ${r1(f.per100.c * g / 100)} g · L ${r1(f.per100.f * g / 100)} g · ${g} g</p>
-      <button style="width:100%" data-act="recAdd" data-v="${id}">Ajouter à ma journée</button>`;
+      <button style="width:100%" data-act="recAdd" data-v="${esc(id)}">Ajouter à ma journée</button>`;
   };
 }
 function recipeEditSheet() {
   const R = S.rec; const t = recipeTotals(R); const res = R.q ? searchFoods(R.q).slice(0, 8) : []; S._recRes = res;
   return `<div class="row between"><h2>${R.id ? "Modifier" : "Nouvelle"} recette</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     <label>Nom</label><input id="recName" value="${esc(R.name)}" placeholder="ex. Batch riz poulet curry">
-    <div class="row"><div class="grow"><label>Nombre de portions</label><input id="recPortions" type="number" step="1" value="${R.portions || 1}"></div><div class="grow"><label>Poids cuit total (g, facultatif)</label><input id="recCooked" type="number" value="${R.cookedG || ""}" placeholder="si tu pèses le plat fini"></div></div>
+    <div class="row"><div class="grow"><label>Nombre de portions</label><input id="recPortions" type="number" step="1" value="${esc(R.portions || 1)}"></div><div class="grow"><label>Poids cuit total (g, facultatif)</label><input id="recCooked" type="number" value="${esc(R.cookedG || "")}" placeholder="si tu pèses le plat fini"></div></div>
     <h3 style="margin-top:12px">Ingrédients (poids cru)</h3>
     ${(R.ings || []).map((i, k) => `<div class="entry"><div class="grow sm">${esc(i.name)}</div><input type="number" value="${r0(i.g)}" style="width:76px" data-input="recG" data-i="${k}"><span class="xs mut">g</span><button class="danger small" data-act="recDelIng" data-v="${k}">✕</button></div>`).join("") || `<p class="mut sm">Aucun ingrédient.</p>`}
     <p class="xs b">Total : ${r0(t.n.kcal || 0)} kcal · P ${r0(t.n.p || 0)} g · G ${r0(t.n.c || 0)} g · L ${r0(t.n.f || 0)} g · ${r0(t.g)} g</p>
@@ -61,7 +61,7 @@ function copyDaySheet() {
   if (!S.copySel || S.copySelDay !== k) { S.copySel = es.map(() => true); S.copySelDay = k; }
   return `<div class="row between"><h2>Copier depuis un autre jour</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     <div class="row"><button class="sec small" data-act="copyNav" data-v="-1">‹</button><input type="date" id="copyDate" value="${k}" max="${todayKey()}" style="text-align:center"><button class="sec small" data-act="copyNav" data-v="1">›</button></div>
-    ${es.length ? es.map((e, i) => `<label class="entry" style="cursor:pointer;margin:0;color:var(--txt);font-size:15px"><span><input type="checkbox" style="width:auto;margin-right:8px" data-act="copyChk" data-v="${i}" ${S.copySel[i] ? "checked" : ""}>${esc(e.name)} <span class="xs mut">${e.g} g${e.meal ? " · " + esc(e.meal) : ""}</span></span><span class="b">${r0(e.n.kcal)}</span></label>`).join("")
+    ${es.length ? es.map((e, i) => `<label class="entry" style="cursor:pointer;margin:0;color:var(--txt);font-size:15px"><span><input type="checkbox" style="width:auto;margin-right:8px" data-act="copyChk" data-v="${i}" ${S.copySel[i] ? "checked" : ""}>${esc(e.name)} <span class="xs mut">${esc(e.g)} g${e.meal ? " · " + esc(e.meal) : ""}</span></span><span class="b">${r0(e.n.kcal)}</span></label>`).join("")
       : `<p class="mut sm">Rien de noté le ${fmtDay(k)}.</p>`}
     ${es.length ? `<button style="width:100%;margin-top:10px" data-act="copyGo">Copier ${S.copySel.filter(Boolean).length} aliment(s) vers ${S.day === todayKey() ? "aujourd'hui" : fmtDay(S.day)}</button>` : ""}`;
 }

@@ -174,7 +174,7 @@ var oilKidsOf = (e, es) => oilPairs(es || day(S.day).entries || []).kids[e.id] |
 // à effacer avec l'aliment : ses huiles
 function oilDropIds(es, id) { return [id, ...((oilPairs(es).kids[id]) || []).map(o => o.id)]; }
 function oilRowHTML(o) {
-  return `<div class="entry oilrow-j" data-act="editEntry" data-v="${o.id}" role="button" tabindex="0" aria-label="${esc(oilEntryLabel(o))}, ${r0(o.n.kcal)} kilocalories. Toucher pour modifier"><div class="grow xs"><span class="mut" aria-hidden="true">↳</span> ${oilIco(o)} ${esc(oilEntryLabel(o))}</div><div class="xs b">${r0(o.n.kcal)}</div></div>`;
+  return `<div class="entry oilrow-j" data-act="editEntry" data-v="${esc(o.id)}" role="button" tabindex="0" aria-label="${esc(oilEntryLabel(o))}, ${r0(o.n.kcal)} kilocalories. Toucher pour modifier"><div class="grow xs"><span class="mut" aria-hidden="true">↳</span> ${oilIco(o)} ${esc(oilEntryLabel(o))}</div><div class="xs b">${r0(o.n.kcal)}</div></div>`;
 }
 
 // ---------- fiche d'ajout (web) ----------

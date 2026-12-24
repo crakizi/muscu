@@ -2,6 +2,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const escv = v => (v == null || typeof v === "number" ? v : esc(v)); // valeur qui devrait être un nombre : écrite telle quelle si c'en est un (24/12, sauvegardes piégées)
 const r0 = n => Math.round(n || 0);
 const r1 = n => Math.round((n || 0) * 10) / 10;
 const clone = o => JSON.parse(JSON.stringify(o ?? null));
@@ -139,7 +140,7 @@ const customEx = () => Store.get("program", {}).customEx || {};
 const getEx = id => EX[id] || customEx()[id] || { id, name: id, cat: "Autre", prim: [], sec: [], focus: [] };
 const repRangeBase = id => (Store.get("program", {}).ranges || {})[id] || [6, 8];
 // bloc 2 (progs.js) : la séance du programme peut avoir sa fourchette, et « Progressif » la décale chaque semaine
-const repRange = id => typeof progRangeOf === "function" ? progRangeOf(id, repRangeBase(id)) : repRangeBase(id);
+const repRange = id => [].concat(typeof progRangeOf === "function" ? progRangeOf(id, repRangeBase(id)) : repRangeBase(id)).map(x => +x || 0); // toujours des nombres
 // « Reps visées » d'un exercice (fiche, en séance ou hors séance) : gardée dans le programme synchronisé (program.ranges)
 const REP_RANGES = [[6, 8], [6, 10], [8, 10], [8, 12], [10, 15], [12, 20]];
 function setRange(exId, lo, hi) {

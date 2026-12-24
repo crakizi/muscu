@@ -64,7 +64,7 @@ function energyExplainSheet() {
   Ça inclut la série (18 %), l'énergie anaérobie (31 %) et la « post-combustion » EPOC (51 %).</div>
   <h3>Ce que je calcule pour toi</h3><ul class="sm">
   <li>Chaque exercice est rattaché au mouvement mesuré le plus proche (même schéma, même masse musculaire).</li>
-  <li>La distance parcourue est ajustée à ta taille (${p.height} cm).</li>
+  <li>La distance parcourue est ajustée à ta taille (${esc(p.height)} cm).</li>
   <li>Quand ton corps bouge avec la charge (squat, fentes, tractions, dips, mollets debout), j'ajoute la partie de ton poids (${bw} kg) qui est soulevée.</li>
   <li>Résultat = calories <b>en plus</b> du repos. La séance affiche aussi le total « brut » (avec ton métabolisme de repos pendant la durée).</li></ul>
   <h3>Exemple</h3><p class="sm">Squat 3 × 10 à 100 kg, 80 kg de corps → <b>≈ ${ex1} kcal</b>.<br>Squat 3 × 6 à 130 kg, 75 kg de corps → <b>≈ ${ex2} kcal</b>.</p>

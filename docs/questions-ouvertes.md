@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 23/12/2026 : **40 questions**, **12 choses à faire par Vuthy**, **306 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 24/12/2026 : **40 questions**, **12 choses à faire par Vuthy**, **313 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -389,6 +389,17 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V355 | 23/12 | série ajoutée mais pas remplie : « Compléter » ou « Enregistrer sans elle ». | `domaines/muscu.md` § 42 |
 | V356 | 23/12 | brouillon gardé seulement sur l'appareil où on l'a commencé, sans limite de temps, un par séance. | `domaines/muscu.md` § 42 |
 | V357 | 23/12 | changer la date garde l'heure des séries par rapport au début ; changer la durée oublie les pauses notées (la durée tapée est la durée affichée). | `domaines/muscu.md` § 42 |
+
+### Sécurité et comptes (7)
+| N° | Date | Choix | Source |
+|---|---|---|---|
+| V411 | 24/12 | après « Se déconnecter », l'app est vide ; les données du compte restent sur l'appareil, cachées, et reviennent à sa reconnexion (rien n'est effacé ; quelqu'un qui fouille l'appareil avec des outils pourrait encore les lire). | `journal.md` 24/12 |
+| V412 | 24/12 | des notes prises sans compte sur un appareil qui a déjà servi à un compte ne sont ajoutées qu'après « Oui, elles sont à moi » ; demandé une seule fois, puis dans Profil. | `journal.md` 24/12 |
+| V413 | 24/12 | ancienne version déconnectée : le compte est reconnu s'il a la même séance ou la même journée, sinon c'est à la personne de dire que c'est à elle. | `journal.md` 24/12 |
+| V414 | 24/12 | session expirée : les données restent visibles, avec « Se déconnecter de cet appareil » à côté. | `journal.md` 24/12 |
+| V415 | 24/12 | quand on ajoute des notes à un compte, ce que le compte a déjà est gardé ; les notes ne font que compléter. | `journal.md` 24/12 |
+| V416 | 24/12 | photos de physique séparées par compte ; photos de plats générées et photos d'exercices perso encore communes à l'appareil. | `journal.md` 24/12 |
+| V417 | 24/12 | une sauvegarde dont un nom de document contient `<`, `>` ou `"` est refusée en entier (l'app n'en crée jamais). | `journal.md` 24/12 |
 
 ### Programmes (5)
 

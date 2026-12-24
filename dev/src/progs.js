@@ -70,7 +70,7 @@ function progMuscles(tpl) {
 // (le même nombre partout : séance, séries pas cochées, Modifier le programme, durée estimée, décharge)
 function planSets(t, id) {
   if (t && t.plan && t.plan[id]) return t.plan[id].filter(z => z.t !== "w").length;
-  if (t && t.sets && t.sets[id]) return t.sets[id];
+  if (t && t.sets && +t.sets[id] > 0) return +t.sets[id];
   const lw = typeof liveWorkout === "function" ? liveWorkout() : null, h = exerciseHistory(id, lw && lw._id)[0];
   return (h && h.sets.length) || 3;
 }
@@ -317,7 +317,7 @@ function progMeta(R) {
   const c = R.cat ? progCat(R.cat) : null, n = Object.keys(R.sessions || {}).length;
   if (c && R.src === "cat") return `${c.vol} · ${c.level} · ~${progCatMin(c)} min`;
   const est = Object.values(R.sessions || {}).map(progEstMin).filter(Boolean), m = est.length ? Math.round(est.reduce((a, b) => a + b, 0) / est.length / 5) * 5 : null;
-  return `${n} séance${n > 1 ? "s" : ""}${R.days ? ` · ${R.days} j / semaine` : ""}${m ? ` · ~${m} min` : ""}`;
+  return `${n} séance${n > 1 ? "s" : ""}${R.days ? ` · ${esc(R.days)} j / semaine` : ""}${m ? ` · ~${m} min` : ""}`;
 }
 // onglet Séance : prochaine séance du programme actif, « Changer de séance » dessous (maquette programmes, écran 1, sans graphique)
 function progSeanceHTML() {
@@ -396,7 +396,7 @@ function progEditHTML() {
   return `<div class="row between"><button class="ghost hlink" data-u="muscu" data-act="peCancel">Annuler</button><button class="ghost hlink" data-u="muscu" data-act="peSave">Enregistrer</button></div>
     <h1 style="margin:2px 0 10px">Modifier le programme</h1>
     <div class="pfield"><label for="peName">Nom</label><input id="peName" data-input="peName" value="${esc(D.name)}" maxlength="40"></div>
-    <div class="pfield row between"><span class="b sm">Jours par semaine</span><div class="pstep"><button data-act="peDays" data-v="-1" aria-label="Moins">−</button><b>${D.days}</b><button data-act="peDays" data-v="1" aria-label="Plus">＋</button></div></div>
+    <div class="pfield row between"><span class="b sm">Jours par semaine</span><div class="pstep"><button data-act="peDays" data-v="-1" aria-label="Moins">−</button><b>${esc(D.days)}</b><button data-act="peDays" data-v="1" aria-label="Plus">＋</button></div></div>
     <h3 class="hsec">Séances</h3>${conf}<div class="pdl" data-drop="peDropS">${rows || `<p class="sm mut">Aucune séance.</p>`}</div>
     <button class="ghost hlink" data-u="muscu" data-act="peAddS">＋ Ajouter une séance</button>
     ${D.cat ? `<p class="xs mut pnote">Programme du catalogue : tes changements créent <b>ta version</b>, l'original reste dans le catalogue.</p>` : ""}
@@ -404,7 +404,7 @@ function progEditHTML() {
       <div class="plist">
         <div class="prow-in"><div class="grow"><div class="b sm">Noter le RIR</div><div class="xs mut">reps en réserve après chaque série</div></div>${tg("rir", A.rir)}</div>
         <div class="prow-in"><div class="grow"><div class="b sm">Décharge</div><div class="xs mut">une semaine légère : ~moitié moins de séries, mêmes charges</div></div>${tg("deload", A.deload)}</div>
-        ${A.deload ? `<div class="prow-in"><span class="sm grow">toutes les</span><div class="pstep"><button data-act="peEvery" data-v="-1" aria-label="Moins">−</button><b>${A.every}</b><button data-act="peEvery" data-v="1" aria-label="Plus">＋</button></div><span class="sm">semaines</span></div>` : ""}
+        ${A.deload ? `<div class="prow-in"><span class="sm grow">toutes les</span><div class="pstep"><button data-act="peEvery" data-v="-1" aria-label="Moins">−</button><b>${esc(A.every)}</b><button data-act="peEvery" data-v="1" aria-label="Plus">＋</button></div><span class="sm">semaines</span></div>` : ""}
         <div class="prow-in"><div class="grow"><div class="b sm">Reps chaque semaine</div><div class="xs mut">${A.wave === "prog" ? "Progressif : les reps visées baissent d'une par semaine (+2, +1, 0, −1 sur 4 semaines) et la charge conseillée monte" : "Fixes : la même fourchette chaque semaine"}</div></div>
           <div class="segtabs psegs"><button class="${A.wave !== "prog" ? "on" : ""}" data-act="peWave" data-v="fixe">Fixes</button><button class="${A.wave === "prog" ? "on" : ""}" data-act="peWave" data-v="prog">Progressif</button></div></div>
         <div class="prow-in"><div class="grow"><div class="b sm">Échauffement auto</div><div class="xs mut">la case « Échauffement fait » en début de séance</div></div>${tg("warm", A.warm)}</div>
@@ -430,7 +430,7 @@ function peExHTML(t, id) {
   return `<div class="row between"><button class="ghost hlink" data-u="muscu" data-act="peExUp">‹ ${esc(S.pe.sel)}</button><button class="ghost hlink" data-u="muscu" data-act="peExUp">OK</button></div>
     <h1 style="margin:2px 0 10px">${esc(x.name)}</h1>
     <div class="pfield row between"><span class="b sm">Séries</span><div class="pstep"><button data-act="peSetsN" data-v="-1" aria-label="Moins">−</button><b>${n}</b><button data-act="peSetsN" data-v="1" aria-label="Plus">＋</button></div></div>
-    ${mt === "time" || mt === "dist" ? "" : `<div class="pfield row between"><span class="b sm">Reps visées</span><div class="pstep"><button data-act="peReps" data-v="-1" aria-label="Moins">−</button><b>${r[0]}-${r[1]}</b><button data-act="peReps" data-v="1" aria-label="Plus">＋</button></div></div>`}
+    ${mt === "time" || mt === "dist" ? "" : `<div class="pfield row between"><span class="b sm">Reps visées</span><div class="pstep"><button data-act="peReps" data-v="-1" aria-label="Moins">−</button><b>${esc(r[0])}-${esc(r[1])}</b><button data-act="peReps" data-v="1" aria-label="Plus">＋</button></div></div>`}
     <div class="pfield row between"><label class="b sm" for="peRest">Repos</label><select id="peRest" data-input="peRest" style="width:auto">${opts.map(s => `<option value="${s}" ${s === rest ? "selected" : ""}>${fmtRestFr(s)}</option>`).join("")}</select></div>
     ${vars.length > 1 ? `<div class="pfield row between"><label class="b sm" for="peVar">Variante</label><select id="peVar" data-input="peVar" style="width:auto;max-width:60%">${vars.map(v => `<option value="${esc(v.id || v.key)}" ${(v.id || v.key) === id ? "selected" : ""}>${esc(v.name || v.key)}</option>`).join("")}</select></div>` : ""}
     ${others.length ? `<div class="pfield row between"><label class="b sm" for="peSS">Superset</label><select id="peSS" data-input="peSS" style="width:auto;max-width:60%"><option value="">Aucun</option>${others.map(x => `<option value="${esc(x)}" ${x === mate ? "selected" : ""}>avec ${esc(getEx(x).name)}</option>`).join("")}</select></div>` : ""}
@@ -446,7 +446,7 @@ function peSetsHTML(t, id) {
     <h1 style="margin:2px 0 10px">Série par série</h1>
     <div class="plist"><div class="psetrow xs mut b"><span>Série</span><span>Reps visées</span><span>Type</span><span></span></div>
     ${P.map((z, i) => `<div class="psetrow"><span class="b sm">${z.t === "w" ? "Échauf." : ++k}</span>
-      <select data-input="pePr" data-i="${i}" aria-label="Reps visées">${PR_RANGES.map(r => `<option value="${r[0]}-${r[1]}" ${r[0] === z.r[0] && r[1] === z.r[1] ? "selected" : ""}>${r[0]} – ${r[1]}</option>`).join("")}${PR_RANGES.some(r => r[0] === z.r[0] && r[1] === z.r[1]) ? "" : `<option selected value="${z.r[0]}-${z.r[1]}">${z.r[0]} – ${z.r[1]}</option>`}</select>
+      <select data-input="pePr" data-i="${i}" aria-label="Reps visées">${PR_RANGES.map(r => `<option value="${r[0]}-${r[1]}" ${r[0] === z.r[0] && r[1] === z.r[1] ? "selected" : ""}>${r[0]} – ${r[1]}</option>`).join("")}${PR_RANGES.some(r => r[0] === z.r[0] && r[1] === z.r[1]) ? "" : `<option selected value="${esc(z.r[0])}-${esc(z.r[1])}">${esc(z.r[0])} – ${esc(z.r[1])}</option>`}</select>
       <select data-input="pePt" data-i="${i}" aria-label="Type de série">${SET_T.map(([v, l]) => `<option value="${v}" ${z.t === v ? "selected" : ""}>${l}</option>`).join("")}</select>
       <button class="ghost small" data-act="pePDel" data-i="${i}" aria-label="Retirer cette série">✕</button></div>`).join("")}</div>
     <button class="ghost hlink" data-u="muscu" data-act="pePAdd">＋ Ajouter une série</button>

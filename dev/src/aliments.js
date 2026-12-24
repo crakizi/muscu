@@ -187,7 +187,7 @@ function alState() {
 }
 function alProfileCard() {
   const c = alCountry();
-  return `<div class="card alcard"><h2>Pays des aliments</h2><div class="segtabs" role="radiogroup" aria-label="Pays des aliments">${AL_PAYS.map(([id, l]) => `<button class="${c === id ? "on" : ""}" role="radio" aria-checked="${c === id}" data-act="alPays" data-v="${id}">${l}</button>`).join("")}</div>
+  return `<div class="card alcard"><h2>Pays des aliments</h2><div class="segtabs" role="radiogroup" aria-label="Pays des aliments">${AL_PAYS.map(([id, l]) => `<button class="${c === id ? "on" : ""}" role="radio" aria-checked="${c === id}" data-act="alPays" data-v="${esc(id)}">${l}</button>`).join("")}</div>
     <p class="xs mut" style="margin:0">${esc(alLine())}${alGuessed() ? " · deviné d'après ton téléphone" : ""}</p>
     <button class="ghost small" style="margin-top:6px;padding-left:0" data-act="alSources">Sources des données ›</button></div>`;
 }

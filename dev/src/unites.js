@@ -83,13 +83,13 @@ function uBNum(kg) { return UNI.num(UNI.bShow(+kg || 0, uB())); }
 function uBTxt(kg) { return UNI.bTxt(kg, uB()); }
 // poids du corps écrit comme avant en kg (« 80.2 kg ») ; en livres, converti (« 176,8 lb »)
 // en kg, au dixième à l'affichage seulement : un poids tapé en lb (180 lb = 81,6466… kg) ne s'écrit pas 81.6466266 (relecture du 20/12)
-function uB10(v) { return typeof v === "number" && isFinite(v) ? Math.round(v * 10) / 10 : v; }
+function uB10(v) { return typeof v === "number" && isFinite(v) ? Math.round(v * 10) / 10 : escv(v); }
 function uBk(v) { return uB() === "lb" ? uBTxt(v) : `${uB10(v)} kg`; }
 function uBn(v) { return uB() === "lb" ? uBNum(v) : uB10(v); }
 // champ de saisie : valeur montrée, et relue (une valeur pas retouchée garde son kg d'origine : pas d'aller-retour)
-function uBVal(kg) { return kg != null && kg !== "" && +kg > 0 ? (uB() === "lb" ? UNI.bShow(+kg, "lb") : uB10(+kg)) : kg; } // kg : au dixième (relecture du 20/12)
+function uBVal(kg) { return kg != null && kg !== "" && +kg > 0 ? (uB() === "lb" ? UNI.bShow(+kg, "lb") : uB10(+kg)) : escv(kg); } // kg : au dixième (relecture du 20/12)
 function uBRead(x, orig) { if (!(x > 0)) return x; if (+orig > 0 && Math.abs(uBVal(+orig) - x) < 1e-9) return +orig; return uB() === "lb" ? x * U_LB : x; }
-function uWVal(kg) { return uW() === "lb" && kg != null && kg !== "" && +kg > 0 ? UNI.show(+kg, "lb") : kg; }
+function uWVal(kg) { return uW() === "lb" && kg != null && kg !== "" && +kg > 0 ? UNI.show(+kg, "lb") : escv(kg); }
 function uWRead(x, orig) { if (!(x > 0) || uW() !== "lb") return x; if (+orig > 0 && Math.abs(UNI.show(+orig, "lb") - x) < 1e-9) return +orig; return x * U_LB; }
 // barre en livres : tant que la barre n'a pas été réglée autrement que par défaut, 45 lb (barre droite), 25 lb (EZ) (extras.js barKg)
 function uBarLb(kind, v) {
