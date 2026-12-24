@@ -203,6 +203,13 @@ document.addEventListener("focusout", e => { const i = e.target; if (i.id !== "m
   setTimeout(() => { if (i.isConnected) i.outerHTML = mnValHTML(k); const d = document.getElementById("mnDur"); if (d) d.textContent = MN.durTxt(MN.totalSec(mnE())); }, 0); });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "mnIn") { e.target.blur(); setTimeout(render, 0); } });
 const mnBlur = () => { const a = document.activeElement; if (a && (a.id === "mnIn" || a.id === "peSName") && a.blur) a.blur(); };
+// « + » et « − » : seuls les chiffres changent. Tout redessiner remplaçait le bouton sous le doigt, et l'appui suivant se perdait (24/12)
+function mnShow() {
+  const c = mnE(), i = document.getElementById("mnIn"); if (i) i.outerHTML = mnValHTML(i.getAttribute("aria-labelledby").slice(4));
+  MN_ROWS.forEach(([k]) => { const v = document.querySelector(`.mnval[data-k="${k}"]`); if (v) v.outerHTML = mnValHTML(k);
+    document.querySelectorAll(`.mnpm[data-k="${k}"]`).forEach(b => { b.disabled = b.dataset.v === "1" ? c[k] >= MN.LIM[k][1] : c[k] <= mnLow(k); }); });
+  const d = document.getElementById("mnDur"); if (d) d.textContent = MN.durTxt(MN.totalSec(c));
+}
 const mnFree = (label, has) => { let n = label, k = 2; while (has(n)) n = `${label} ${k++}`; return n; };
 const mnTm0 = sport => { const c = MN.clean({ sport }); return { sport, work: c.work, rest: c.rest, laps: c.laps, prep: c.prep }; };
 // ouvrir le réglage depuis l'onglet Séance (web, ou page web de l'app iPhone) ; name absent : nouvelle séance dans le programme actif
@@ -224,7 +231,7 @@ Object.assign(ACT, {
   mnAddS: () => { const D = S.pe, n = mnFree(MN.SPORTS.hiit.label, x => D.sessions[x]); D.order.push(n); D.sessions[n] = { warmup: false, ex: [], tm: mnTm0("hiit") }; D.sel = n; window.scrollTo(0, 0); render(); },
   mnSport: el => { mnBlur(); mnEditDone(); const D = S.pe, v = el.dataset.v, old = MN.SPORTS[peT().tm.sport] || MN.SPORTS.hiit; peT().tm = mnTm0(v);
     if (new RegExp(`^${old.label}( \\d+)?$`).test(D.sel)) peRename(mnFree(MN.SPORTS[v].label, x => x !== D.sel && D.sessions[x])); render(); }, // nom jamais changé à la main : il suit le type
-  mnNud: el => { mnBlur(); mnEditDone(); const k = el.dataset.k, v = el.dataset.v; mnPutTm({ [k]: Math.max(mnLow(k), MN.nudge(k, mnE()[k], +v)) }); render(); const b = document.querySelector(`.mnpm[data-k="${k}"][data-v="${v}"]`); if (b) b.focus({ preventScroll: true }); },
+  mnNud: el => { mnBlur(); mnEditDone(); const k = el.dataset.k; mnPutTm({ [k]: Math.max(mnLow(k), MN.nudge(k, mnE()[k], +el.dataset.v)) }); mnShow(); },
   mnEdit: el => { mnBlur(); mnEditDone(); S.pe.mnk = el.dataset.k; render(); const i = document.getElementById("mnIn"); if (i) { i.focus(); i.select(); } },
   mnEx: () => { mnBlur(); mnEditDone(); S.pe.mnx = true; window.scrollTo(0, 0); render(); },
   mnExBack: () => { S.pe.mnx = false; S.pe.rmE = null; window.scrollTo(0, 0); render(); },
