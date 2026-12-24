@@ -1,40 +1,28 @@
 /// <reference types="node" />
-// Le minuteur de l'iPhone écrit dans les données de l'app web. Lancer depuis mobile/ : node --test src/data/minuteur-inject.test.ts
+// La séance avec minuteur de l'iPhone passe par l'app web. Lancer depuis mobile/ : node --test src/data/minuteur-inject.test.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { mnInject, type MnBridge } from './minuteur-inject.ts';
+import { mnInject, type MnBridge, type MnTm, type Ses } from './minuteur-inject.ts';
 import type { Act } from './minuteur.ts';
 
-const A = (at: number): Act => ({ type: 'HIIT', min: 9.5, kcal: 55, at, src: 'minuteur', sec: 570, work: 30, rest: 30, laps: 10 });
-const at = new Date(2026, 11, 24, 18, 42).getTime(), K = 'd-2026-12-24';
-type Doc = Record<string, unknown> & { acts?: Act[] };
+const A: Act = { sport: 'hiit', kcal: 55, at: 1800000000000, end: 1800000570000, sec: 570, work: 30, rest: 30, laps: 10, done: [1, 2] }, SES: Ses = { name: 'HIIT du jeudi', ids: ['squat'], prog: 'p-1' };
 function web(extra: Record<string, unknown> = {}) {
-  const db: Record<string, Doc> = {}, win: { __mn?: MnBridge } = {}, pad = (n: number) => String(n).padStart(2, '0');
-  const env: Record<string, unknown> = { window: win, clone: (x: unknown) => JSON.parse(JSON.stringify(x)), Store: { get: (k: string, d: unknown) => db[k] ?? d, set: (k: string, v: Doc) => { db[k] = v; } },
-    dateKey: (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, day: (k: string) => db['d-' + k] ?? { entries: [] }, saveDay: (k: string, v: Doc) => { db['d-' + k] = v; },
-    latestWeight: () => 80, profile: () => ({}), liveWorkout: () => null, ...extra };
+  const db: Record<string, unknown> = {}, win: { __mn?: MnBridge } = {};
+  const env: Record<string, unknown> = { window: win, clone: (x: unknown) => JSON.parse(JSON.stringify(x)), Store: { get: (k: string, d: unknown) => db[k] ?? d, set: (k: string, v: unknown) => { db[k] = v; } }, latestWeight: () => 80, profile: () => ({}), ...extra };
   new Function(...Object.keys(env), mnInject)(...Object.values(env));
   return { db, mn: win.__mn! };
 }
-test('compte qui n’a jamais utilisé le minuteur : rien n’est écrit', () => { const w = web(); assert.deepEqual(w.mn.get(), { doc: {}, kg: 80, awake: true }); assert.deepEqual(w.db, {}); });
-test('réglages : seulement le sport utilisé et la voix changent', () => {
-  const w = web(); w.mn.put({ sport: 'hiit', cfg: { work: 30, rest: 30, laps: 10, prep: 10, ex: ['Burpees'] } }); w.mn.put({ sport: 'yoga', cfg: { work: 60, rest: 10, laps: 12, prep: 10, ex: [] } }); w.mn.put({ voice: false });
-  const d = w.db.minuteur as { last: string; voice: boolean; cfg: Record<string, unknown> }; assert.equal(d.last, 'yoga'); assert.equal(d.voice, false); assert.deepEqual(Object.keys(d.cfg), ['hiit', 'yoga']);
+test('compte sans séance avec minuteur : rien n’est écrit', () => { const w = web(); assert.deepEqual(w.mn.get(), { voice: null, kg: 80, awake: true }); assert.deepEqual(w.db, {}); });
+test('haut-parleur : le choix est gardé, sans toucher au reste', () => {
+  const w = web(); w.db.minuteur = { autre: 1 }; w.mn.voice(false); assert.deepEqual(w.db.minuteur, { autre: 1, voice: false }); assert.equal(w.mn.get().voice, false);
 });
-test('activité notée au jour du départ, une seule fois, sans toucher aux autres', () => {
-  const w = web(); w.db[K] = { entries: [{ n: 1 }], acts: [{ type: 'Foot', min: 60, kcal: 400 } as unknown as Act] };
-  w.mn.note(A(at)); w.mn.note(A(at)); assert.equal(w.db[K].acts!.length, 2); assert.equal((w.db[K].entries as unknown[]).length, 1);
-  w.mn.drop(at); assert.deepEqual(w.db[K].acts!.map(x => x.type), ['Foot']); w.mn.drop(at); assert.equal(w.db[K].acts!.length, 1);
+test('séance, réglage, fin : c’est l’app web qui lit et écrit', () => {
+  const log: unknown[] = [], f = (n: string, r: unknown) => (...a: unknown[]) => { log.push([n, ...a]); return r; }, TM: MnTm = { sport: 'hiit', work: 45, rest: 15, laps: 8, prep: 10 };
+  const w = web({ mnSesOf: f('ses', { cfg: {}, ses: SES }), mnSetTm: f('tm', true), mnNote: f('note', { cardio: true }), mnUnnote: f('drop', true) });
+  assert.deepEqual(w.mn.ses('HIIT du jeudi')!.ses, SES); assert.equal(w.mn.save('HIIT du jeudi', TM), true); assert.equal(w.mn.note(A, SES).cardio, true); assert.equal(w.mn.drop(A.at), true);
+  assert.deepEqual(log, [['ses', 'HIIT du jeudi'], ['tm', 'HIIT du jeudi', TM], ['note', A, SES], ['drop', A.at]]);
 });
-test('pendant une séance de muscu : 0 kcal, déjà comptées dans la séance', () => {
-  const w = web({ liveWorkout: () => ({ _id: 'x' }) }); const r = w.mn.note(A(at)); assert.equal(r.inW, true); assert.equal(w.db[K].acts![0].kcal, 0);
-});
-test('type du jour dit par l’app web ; absent avec une version plus ancienne', () => {
-  assert.equal(web({ dayTypeAuto: () => ({ type: 'cardio' }) }).mn.note(A(at)).cardio, true); assert.equal(web().mn.note(A(at)).cardio, false);
-});
-test('propositions d’exercices : rien si l’app web ne sait pas chercher', () => {
-  assert.deepEqual(web().mn.sug('gai', []), []);
-  const w = web({ exAddData: () => ({ items: [], stats: {} }), exSearch: () => ['Gainage (planche)', 'Gainage latéral', 'x'.repeat(41)].map(name => ({ name })) });
-  assert.deepEqual(w.mn.sug('gai', ['gainage latéral']), ['Gainage (planche)']); assert.deepEqual(w.mn.sug('g', []), []);
+test('app web plus ancienne : aucune séance avec minuteur ; une séance à noter n’est pas perdue (erreur, donc réessayée)', () => {
+  const w = web(); assert.equal(w.mn.ses('x'), null); assert.equal(w.mn.save('x', {} as MnTm), false); assert.throws(() => w.mn.note(A, SES)); assert.throws(() => w.mn.drop(1));
 });

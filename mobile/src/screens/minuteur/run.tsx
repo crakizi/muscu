@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, useColorScheme, useWindowDimensions, View 
 import Animated, { cancelAnimation, Easing, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { clock, durTxt, SPORTS, view, type View as MnView } from '@/data/minuteur';
+import { clock, durTxt, title, view, type View as MnView } from '@/data/minuteur';
 import { fitName, fitNum } from '@/data/minuteur-fit';
 import { Mn, mnTap, useMn, useMnView, useMnVoice } from '@/data/minuteur-run';
 import { Head, type MnColors, mnColors, Round, Sym } from '@/screens/minuteur/ui';
@@ -27,12 +27,12 @@ export function MinuteurRun() {
     <View style={[r.page, { backgroundColor: c.fill, paddingTop: ins.top + 8, paddingBottom: Math.max(16, ins.bottom + 8) }]}>
       <StatusBar style={work || dark ? 'light' : 'dark'} />
       <Level v={v} at={s.at} color={c.gone} H={H} />
-      <Head c={c} title={v.head} left={<Round c={c} name="chevron.down" alt="⌄" label="Réduire le minuteur" onPress={close} />}
+      <Head c={c} title={v.head} left={<Round c={c} name="chevron.down" alt="⌄" label="Réduire la séance" onPress={close} />}
         right={<Round c={c} name={voix ? 'speaker.wave.2.fill' : 'speaker.slash.fill'} alt={voix ? '🔊' : '🔇'} label={voix ? 'Voix allumée. Toucher pour la couper' : 'Voix coupée. Toucher pour l’allumer'} on={voix} onPress={() => { mnTap(); Mn.voice(); }} />} />
       <View style={r.segs} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         {Array.from({ length: v.laps }, (_, i) => <View key={i} style={[r.seg, { backgroundColor: c.ac, opacity: i < v.lap ? 1 : 0.24 }]} />)}
       </View>
-      <View style={r.under}><Text style={[r.underT, { color: c.ink }]} maxFontSizeMultiplier={1.2}>{SPORTS[s.run.cfg.sport].label}</Text><Text style={[r.underT, { color: c.ink }]} maxFontSizeMultiplier={1.2}>reste {clock(v.total)}</Text></View>
+      <View style={r.under}><Text style={[r.underT, r.ttl, { color: c.ink }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>{title(s.run.cfg)}</Text><Text style={[r.underT, { color: c.ink }]} maxFontSizeMultiplier={1.2}>reste {clock(v.total)}</Text></View>
       <View style={[r.tag, { backgroundColor: c.ac, marginTop: Math.max(10, Math.min(22, H * 0.026)) }]}><Text style={[r.tagT, { color: c.onAc }]} allowFontScaling={false}>{v.tag}</Text></View>
       {s.back && (
         <Pressable onPress={() => { mnTap(); Mn.back(); }} style={[r.back, { backgroundColor: c.soft }]} accessibilityRole="button"><Text style={[r.backT, { color: c.ink }]} maxFontSizeMultiplier={1.3}>↩ Revenir {backLap ? `au tour ${backLap}` : 'au début'}</Text></Pressable>
@@ -81,7 +81,7 @@ function Btn({ c, main, ico, alt = '', label, onPress, style }: { c: MnColors; m
 const r = StyleSheet.create({
   page: { flex: 1, overflow: 'hidden' },
   segs: { flexDirection: 'row', gap: 4, marginTop: 14, marginHorizontal: 26 }, seg: { flex: 1, height: 9, borderRadius: 5 },
-  under: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 9, marginHorizontal: 26 }, underT: { fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'], opacity: 0.86 },
+  under: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 9, marginHorizontal: 26 }, ttl: { flex: 1, marginRight: 12 }, underT: { fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'], opacity: 0.86 },
   tag: { alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 18, borderRadius: 15 }, tagT: { fontSize: 25, fontWeight: '900', letterSpacing: 1.5 },
   back: { alignSelf: 'center', marginTop: 10, minHeight: 44, paddingHorizontal: 16, borderRadius: 16, justifyContent: 'center' }, backT: { fontSize: 15, fontWeight: '700' },
   name: { marginTop: 12, marginHorizontal: 18 }, nameT: { fontWeight: '800', letterSpacing: -0.5, textAlign: 'center' },

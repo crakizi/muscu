@@ -3,42 +3,43 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { useWebVersion } from '@/data/bridge';
-import { clock, SPORTS } from '@/data/minuteur';
+import { setMnOpen, useWebVersion } from '@/data/bridge';
+import { clock, title } from '@/data/minuteur';
 import { Mn, mnTap, useMn, useMnView } from '@/data/minuteur-run';
-import { openMinuteur } from '@/screens/minuteur/entry';
+import { openMinuteur, startFromWeb } from '@/screens/minuteur/entry';
 import { Sym } from '@/screens/minuteur/ui';
 import { usePadH } from '@/screens/seance/numpad';
 import { font, radius, space, type Tokens } from '@/theme';
 
 // Minuteur effort / repos réduit : même barre, même place que le repos et le chrono d'une série (un seul des trois à la fois), sur tous
-// les onglets. En marche : le temps, Pause et « Voir ». Fini : « HIIT terminé », puis la barre part toute seule (minuteur-run.ts).
+// les onglets. En marche : le temps, Pause et « Voir ». Fini : « Séance terminée », puis la barre part toute seule (minuteur-run.ts).
 export const useMnPill = () => { const s = useMn(); return !!s.run && !s.shown; };
 export function MnPill({ t, bottom }: { t: Tokens; bottom: number }) {
   const s = useMn(), v = useMnView(), ph = usePadH();
   if (!s.run) return null;
-  const lab = SPORTS[s.run.cfg.sport].label, over = s.run.over, today = over != null && new Date(over).toDateString() === new Date(s.at).toDateString();
-  const sub = v ? `${lab} · ${v.k === 'prep' ? 'prêt ?' : `${v.k === 'work' ? 'effort' : 'repos'} ${v.lap} sur ${v.laps}`}` : today ? 'Noté aujourd’hui' : 'Noté';
+  const lab = title(s.run.cfg);
+  const sub = v ? `${lab} · ${v.k === 'prep' ? 'prêt ?' : `${v.k === 'work' ? 'effort' : 'repos'} ${v.lap} sur ${v.laps}`}` : lab;
   return (
     <View style={[p.wrap, { bottom: bottom + (ph ? ph - space[1] : 0), backgroundColor: t.roles.hero }]}>
       <View style={p.grow}>
         <Text style={p.lab} numberOfLines={1}>{sub}</Text>
-        {v ? <Text style={p.time} accessibilityRole="timer">{v.left < 60 ? `${v.left} s` : clock(v.left)}</Text> : <Text style={p.done} numberOfLines={1}>{lab} terminé</Text>}
+        {v ? <Text style={p.time} accessibilityRole="timer">{v.left < 60 ? `${v.left} s` : clock(v.left)}</Text> : <Text style={p.done} numberOfLines={1}>Séance terminée</Text>}
       </View>
       {v && (
         <Pressable style={p.btn} onPress={() => { mnTap(); if (v.paused) Mn.resume(); else Mn.pause(); }} accessibilityRole="button" accessibilityLabel={v.paused ? 'Reprendre' : 'Pause'}>
           <Sym name={v.paused ? 'play.fill' : 'pause.fill'} size={20} color="#fff" alt={v.paused ? '▶' : '❙❙'} />
         </Pressable>
       )}
-      <Pressable style={[p.btn, p.main]} onPress={openMinuteur} accessibilityRole="button" accessibilityLabel="Voir le minuteur"><Text style={[p.btnT, { color: t.roles.hero }]}>Voir</Text></Pressable>
+      <Pressable style={[p.btn, p.main]} onPress={openMinuteur} accessibilityRole="button" accessibilityLabel="Voir la séance"><Text style={[p.btnT, { color: t.roles.hero }]}>Voir</Text></Pressable>
     </View>
   );
 }
 
-// Posé une fois pour toute l'app (app/index.tsx) : réglages et activité échangés avec l'app web, écran allumé, notification touchée
+// Posé une fois pour toute l'app (app/index.tsx) : séance et voix échangées avec l'app web, écran allumé, notification touchée
 export function MinuteurSync() {
   const ver = useWebVersion(), s = useMn(), awake = !!s.run && s.run.over == null && s.awake;
   useEffect(() => { if (ver) void Mn.sync(); }, [ver]);
+  useEffect(() => { setMnOpen(startFromWeb); return () => setMnOpen(null); }, []);
   useEffect(() => { if (!awake) return; activateKeepAwakeAsync('minuteur').catch(() => {}); return () => { deactivateKeepAwake('minuteur').catch(() => {}); }; }, [awake]);
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener(r => { if (r.notification.request.content.data?.kind === 'minuteur') Mn.see(openMinuteur); });

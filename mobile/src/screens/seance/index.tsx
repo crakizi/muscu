@@ -9,10 +9,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { act, call, type LiveEx, openLive, openSeanceWeb, reduceLive, type SetRow, showWebTab, startSeance, useSeance, useShell } from '@/data/bridge';
+import { act, call, type LiveEx, openLive, openSeanceWeb, reduceLive, type SetRow, showWebTab, useSeance, useShell } from '@/data/bridge';
 import { Chrono, ChronoBar, chronoAt } from '@/data/chrono';
 import '@/data/chrono-run';
 import { Ended } from '@/data/ended';
+import { sumTxt } from '@/data/minuteur';
 import { Mn } from '@/data/minuteur-run';
 import { fmtPace, liveRecordKind, recordLabel, recordPrior, setScore } from '@/data/measure';
 import { navOnce } from '@/data/once';
@@ -31,7 +32,7 @@ import { dragReduces } from '@/data/shell';
 import { LIEU_EMO, lieuOf, LIEUX, StartLieu } from '@/data/start-lieu';
 import { addRow, afterLog, bigAsk, bigMsg, buildRows, canLog, goneAfterLog, isMulti, type Kind, kindName, kindPatch, kindSay, liveTotals, missing, parseReps, type Pend, pendOf, removePending, repsTxt, type Row, setKindPending, stepFor, typePending, typeReps } from '@/data/seance-rows';
 import { CreatCard } from '@/screens/nutrition/complements';
-import { MinuteurEntry, openMinuteur } from '@/screens/minuteur/entry';
+import { NewMinuteur, startAny } from '@/screens/minuteur/entry';
 import { colsOf, ExerciseBlock } from '@/screens/seance/exercise-block';
 import { NumPad, usePadH } from '@/screens/seance/numpad';
 import { WarmCard } from '@/screens/seance/warm-card';
@@ -99,11 +100,13 @@ function Choose({ t }: { t: Tokens }) {
           <Text style={[s.progSub, { color: t.onHero }]}>{p.n} exercice{p.n > 1 ? 's' : ''} · <Text style={s.progLink}>voir les exercices ›</Text></Text>
         </Pressable>
       ) : <Text style={[s.progSub, { color: t.onHero }]}>0 exercice</Text>}
-      <Pressable onPress={() => { startSeance(p.name); }} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${p.name}`}>
+      {!!p.tm && <Text style={[s.progSub, { color: t.onHero }]}>⏱ {sumTxt(p.tm.cfg)}</Text>}
+      <Pressable onPress={() => { startAny(p.name, p.tm, vm!.today); }} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${p.name}`}>
         <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Commencer</Text>
       </Pressable>
     </View>
   ));
+  const nxTm = nx ? vm!.programs.find(p => p.name === nx.name)?.tm : null;
   const others = nx ? vm!.programs.filter(p => p.name !== nx.name).length : 0;
   const when = nx?.rest ? `Repos aujourd’hui · prochaine séance ${nx.rest === 1 ? 'demain' : `dans ${nx.rest} jours`}` : 'Prochaine séance';
   return (
@@ -157,10 +160,11 @@ function Choose({ t }: { t: Tokens }) {
           <Pressable onPress={() => router.push({ pathname: '/apercu', params: { name: nx.name } })} hitSlop={8} style={s.progLinkHit} accessibilityRole="button" accessibilityLabel={`${nx.ex} exercices. Voir les exercices de la séance ${nx.name}`}>
             <Text style={[s.progSub, { color: t.onHero }]}>{nx.ex} exercice{nx.ex > 1 ? 's' : ''}{nx.min ? ` · ~${nx.min} min` : ''}{P.week ? ` · semaine ${P.week}` : ''} · <Text style={s.progLink}>voir ›</Text></Text>
           </Pressable>
+          {!!nxTm && <Text style={[s.progSub, { color: t.onHero }]}>⏱ {sumTxt(nxTm.cfg)}</Text>}
           {P.deload && <Text style={[s.progSub, { color: t.onHero }]}>🔋 Semaine de décharge : environ moitié moins de séries</Text>}
           {/* onglet Séance (choix de Vuthy, 17/12) : à côté de « Commencer », le calendrier note une séance passée */}
           <View style={s.startRow}>
-            <Pressable onPress={() => { startSeance(nx.name); }} style={[s.progBtn, { flex: 1, backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${nx.name}`}>
+            <Pressable onPress={() => { startAny(nx.name, nxTm, vm!.today); }} style={[s.progBtn, { flex: 1, backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${nx.name}`}>
               <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Commencer</Text>
             </Pressable>
             {!!C.past && (
@@ -193,8 +197,9 @@ function Choose({ t }: { t: Tokens }) {
           </Pressable>
           {/* seulement les autres : la prochaine séance est déjà dans la grande carte au-dessus */}
           {all && cards.filter((_, i) => vm!.programs[i].name !== nx.name)}
+          {all && !!C.mn && <NewMinuteur t={t} />}
         </>
-      ) : cards}
+      ) : <>{cards}{!!C.mn && <NewMinuteur t={t} />}</>}
       {/* séance passée sans programme : pas de carte « prochaine séance », donc une ligne */}
       {!(P && nx) && !!C.past && (
         <Pressable onPress={() => { if (navOnce()) router.push('/jour-seance'); }} style={[s.line, { backgroundColor: t.card }]} accessibilityRole="button">
@@ -202,7 +207,6 @@ function Choose({ t }: { t: Tokens }) {
           <Text style={[s.lineS, { color: t.muted }]}>›</Text>
         </Pressable>
       )}
-      <MinuteurEntry t={t} />
       {/* « Programme fait pour moi » : ligne rose + une phrase qui précise (choix de Vuthy, 17/12) ; le badge ne bloque rien, tout reste gratuit */}
       {!!C.gen && (
         <Pressable onPress={() => { Haptics.selectionAsync(); if (navOnce()) openSeanceWeb('gen'); }} style={[s.line, { backgroundColor: t.roles.pastel }]} accessibilityRole="button"
@@ -480,8 +484,8 @@ function Live({ t }: { t: Tokens }) {
     ActionSheetIOS.showActionSheetWithOptions({ title: `${live.name} · ${fmtDur(durMs)}`, options: [...items.map(x => x[0]), 'Annuler'], destructiveButtonIndex: items.length - 1, cancelButtonIndex: items.length }, i => { if (i < items.length) items[i][1](); });
   };
   const timer = () => { const T = [60, 90, 120, 180]; const r = Rest.stop;
-    ActionSheetIOS.showActionSheetWithOptions({ title: 'Minuteur de repos', options: [...T.map(x => (x % 60 ? `${Math.floor(x / 60)} min ${x % 60}` : `${x / 60} min`)), 'Effort / repos…', 'Arrêter le minuteur', 'Annuler'], destructiveButtonIndex: T.length + 1, cancelButtonIndex: T.length + 2 },
-      k => { if (k < T.length) Mn.ask(() => Rest.start('minuteur', T[k], 'Minuteur')); else if (k === T.length) openMinuteur(); else if (k === T.length + 1) { r(); if (Mn.on()) Mn.ask(() => {}); } }); };
+    ActionSheetIOS.showActionSheetWithOptions({ title: 'Minuteur de repos', options: [...T.map(x => (x % 60 ? `${Math.floor(x / 60)} min ${x % 60}` : `${x / 60} min`)), 'Arrêter le minuteur', 'Annuler'], destructiveButtonIndex: T.length, cancelButtonIndex: T.length + 1 },
+      k => { if (k < T.length) Mn.ask(() => Rest.start('minuteur', T[k], 'Minuteur')); else if (k === T.length) r(); }); };
   const shown = live.ex.map((e, i) => ({ e, i })).filter(x => !x.e.hidden);
   const finish = () => {
     chronoStop(focus ? close() : null); // ce qui est tapé et le temps du chrono sont gardés dans leurs lignes

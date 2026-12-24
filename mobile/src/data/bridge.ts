@@ -17,7 +17,7 @@ import { exlibInject } from './exlib-inject';
 import EXFICHES from './exfiches.json';
 import { exfichesInject } from './exfiches-inject';
 import { INSTR_JS } from './instr-inject';
-import { mnInject } from './minuteur-inject';
+import { mnInject, type MnSes } from './minuteur-inject';
 import { recordPriorJs } from './record-inject';
 import { StartLieu } from './start-lieu';
 import { setUnits } from './unites';
@@ -50,7 +50,7 @@ export type LiveEx = {
 };
 export type BarKind = 'barre' | 'ez' | 'smith';
 export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: string; desc: string; id: string | null; img: string | null; current: boolean };
-export type Preview = { name: string; ex: { id: string; name: string; img: string | null; focus: string[]; rr: [number, number]; rest: number }[] };
+export type Preview = { name: string; tm?: MnSes | null; ex: { id: string; name: string; img: string | null; focus: string[]; rr: [number, number]; rest: number }[] };
 export type ExAt = number | string; // place dans la séance en cours, ou identifiant de l'exercice (hors séance)
 export type ExSheet = { i: number; live: boolean; id: string; name: string; desc: string; sets: number; cible: string[]; aussi: string[]; prim: string[]; sec: string[]; focus: string[];
   pat: string; view: 'front' | 'back'; imgs: string[]; cues: string[]; variants: Variant[]; eq: Record<string, string>; rest: number; rr: [number, number];
@@ -79,7 +79,7 @@ export type Replace = { i: number; id: string; name: string; img: string | null;
   // (« Pas cette machine ici ? ») ; absents avec une app web publiée plus ancienne : les mots « dans ta salle », pas de ligne
   lieu?: string; txt?: { bar: string; seul: string; vide: string }; dec?: { id: string; nom: string; q: string; t: string } | null };
 export type SalleDec = { id: string; nom: string; lieu: string; lieuTxt: string; avant: unknown };
-export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean }; deload?: { until?: string; weeks?: number; why?: string[] } | null; // décharge en cours (until) ou conseillée (lot 7, 17/12)
+export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number; tm?: MnSes | null }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { mn?: boolean; pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean }; deload?: { until?: string; weeks?: number; why?: string[] } | null; // décharge en cours (until) ou conseillée (lot 7, 17/12)
   lieuHab?: string | null; today?: string; plateMin?: number | null; uW?: 'kg' | 'lb'; uB?: 'kg' | 'lb'; /* livres : Profil › Unités (20/12) */ recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   creat?: { id: string; title: string; ok: string; later: string } | null; // compléments (19/12) : carte créatine après la séance
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
@@ -300,7 +300,7 @@ export const INJECT = `(function(){
   window.__mb = {
     vm: function(){
       var lw = liveWorkout(), P = program(), pr = profile();
-      var out = { programs: Object.keys(P).map(function(n){ return { name: n, n: (P[n].ex || []).length }; }), inc: pr.increment || 2.5, live: null };
+      var out = { programs: Object.keys(P).map(function(n){ return { name: n, n: (P[n].ex || []).length, tm: window.__mn.ses(n) }; }), inc: pr.increment || 2.5, live: null };
       // bloc 2, livraison B : programme actif et prochaine séance dans l'ordre (null avec une app web pas encore mise à jour)
       out.prog = typeof progInfo === 'function' ? progInfo() : null;
       // bloc 2, livraison D : Réglages muscu (Profil) — écran allumé, fin du repos, plus petit disque
@@ -309,7 +309,7 @@ export const INJECT = `(function(){
       // livres (Profil › Unités, 20/12) : unité des charges et du poids du corps ; kg avec une app web plus ancienne (tout reste stocké en kg)
       out.uW = typeof uW === 'function' ? uW() : 'kg'; out.uB = typeof uB === 'function' ? uB() : 'kg';
       // ce que sait faire l'app web en ligne : pas de bouton qui ne ferait rien avec une version plus ancienne
-      out.caps = { pause: typeof wPauseNow === 'function', today: typeof progRirOff === 'function', ss: typeof ssLinkLive === 'function', unchecked: typeof uncheckedInfo === 'function', day: typeof sxMoveDay === 'function', past: typeof pastGo === 'function' && typeof addDays === 'function',
+      out.caps = { mn: typeof mnWeb === 'function', pause: typeof wPauseNow === 'function', today: typeof progRirOff === 'function', ss: typeof ssLinkLive === 'function', unchecked: typeof uncheckedInfo === 'function', day: typeof sxMoveDay === 'function', past: typeof pastGo === 'function' && typeof addDays === 'function',
         gen: typeof ACT.genOpen === 'function', salle: typeof ACT.msOpen === 'function', lieu: typeof lieuJourSet === 'function' }; out.today = todayKey();
       // décharge en cours ou conseillée (deloadCardHTML du web, onglet Séance)
       try { var da = !liveWorkout() && typeof deloadAdvice === 'function' && ACT.deloadStart ? deloadAdvice() : null; out.deload = !da ? null : da.active ? { until: da.until } : { weeks: da.weeks, why: da.why }; } catch (e) { out.deload = null; }
@@ -489,7 +489,7 @@ export const INJECT = `(function(){
       // date de la séance et « Noter une séance passée » (parité web, lot 3, 17/12) : mêmes règles que la page web (sxMoveDay, pastGo)
       moveDay: function(k){ if (typeof sxMoveDay !== 'function' || !liveWorkout() || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(k || '') || k > todayKey()) return false;
         updW(function(o){ sxMoveDay(o, k, Date.now()); }); return true; },
-      pastInfo: function(){ var nx = typeof progNext === 'function' ? progNext() : null; return { today: todayKey(), next: nx ? nx.name : null, names: Object.keys(program()), live: !!liveWorkout() }; },
+      pastInfo: function(){ var nx = typeof progNext === 'function' ? progNext() : null; return { today: todayKey(), next: nx ? nx.name : null, names: Object.keys(program()).filter(function(n){ return !program()[n].tm; }), live: !!liveWorkout() }; },
       pastGo: function(n, k){ return typeof pastGo === 'function' ? !!pastGo(n, k) : false; },
       setDur: function(min){ if (typeof wSetDur === 'function') wSetDur(min); return true; },
       note: function(v){ updW(function(o){ o.notes = String(v || ''); }); return true; },
@@ -501,9 +501,11 @@ export const INJECT = `(function(){
       // la cloche de la pilule de repos et Profil › Réglages muscu : le même réglage (livraison D)
       // Profil › Sons et vibrations et Notifications (19/12, dev/src/sons.js) ; null avec une app web publiée plus ancienne
       sndGet: function(){ return typeof sndCfg === 'function' ? sndCfg() : null; },
-      // minuteur effort / repos (24/12, minuteur-inject.ts) : réglages, activité du jour notée ou enlevée, noms d'exercices proposés
-      mnGet: function(){ return window.__mn.get(); }, mnPut: function(p){ return window.__mn.put(p); }, mnNote: function(a){ return window.__mn.note(a); },
-      mnDrop: function(at){ return window.__mn.drop(at); }, mnSug: function(q, have){ return window.__mn.sug(q, have || []); },
+      // séance avec minuteur (24/12, minuteur-inject.ts) : son réglage et ses exercices, la séance faite notée ou enlevée, la voix
+      mnGet: function(){ return window.__mn.get(); }, mnVoice: function(v){ return window.__mn.voice(v); }, mnSes: function(n){ return window.__mn.ses(n); }, mnSave: function(n, tm){ return window.__mn.save(n, tm); },
+      mnNote: function(a, ses){ return window.__mn.note(a, ses); }, mnDrop: function(at){ return window.__mn.drop(at); },
+      // créer ou régler une telle séance dans la page web (« Modifier le programme ») ; elle ramène ici avec toSeance
+      mnWeb: function(n, list){ back = null; return typeof mnWeb === 'function' ? mnWeb(n, list) : false; }, toSeance: function(n){ goSeance(); if (n) send({ type: 'open', screen: 'apercu', name: n }); return true; },
       notifGet: function(){ return typeof notifData === 'function' ? notifData() : null; },
       notifPerm: function(v){ window.MUSCU_NOTIF_PERM = v; if (typeof S !== 'undefined' && S.tab === 'notifs' && !S.sheet) render(); return true; },
       // voix du coach : proposée une seule fois, à la fin d'une séance (écran natif « voix ») ; réponse enregistrée dans le profil
@@ -668,7 +670,7 @@ export const INJECT = `(function(){
           var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.wu) o.wu = true; if (s.k) o.k = s.k; if (s.rp) o.rp = s.rp; return o; }) }; if (h.wid) { r.wid = String(h.wid); var W = Store.get(h.wid); if (W && W.imp) r.imp = true; } return r; }) }; }, // imp : séance importée d'une autre appli (23/12, étiquette « importée ») // k, rp : record sans négatives ni total « 6+3+2 » (relecture du 20/12, comme dayOther)
       // aperçu d'une séance du programme (idée Liftin', choix A de Vuthy le 29/11) : ses exercices, sans la commencer
       preview: function(name){ var P = program()[name]; if (!P) return null;
-        return { name: name, ex: (P.ex || []).map(function(id){ var x = getEx(id);
+        return { name: name, tm: window.__mn.ses(name), ex: (P.ex || []).map(function(id){ var x = getEx(id);
           return { id: id, name: x.name, img: thumb(id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), rr: repRange(id), rest: restDefault(id) }; }) }; },
       // « Ajouter un exercice » : tout ce qu'on peut trouver (photo de départ en adresse) + l'usage ; ajout à la fin de la séance
       // popularité, catégorie, lieux et matériel précis (copie de exPickMeta, dev/src/program.js, 09/12) : ajoutés ici même si l'app web publiée ne les a pas encore
@@ -803,6 +805,10 @@ export function showWebTab(v: string, k?: string | null) { setShell({ tab: null 
 export function showWeb() { setPillOff(true); setShell({ tab: null }); }
 // générateur de programme ou Ma salle, ouverts depuis l'onglet Séance : l'écran web ; le fermer ramène à l'onglet Séance
 export function openSeanceWeb(v: 'gen' | 'salle') { if (v === 'gen') showWeb(); call<boolean>('seanceWeb', v).then(ok => { if (!ok && v === 'gen') setShell({ tab: 'seance' }); }, () => setShell({ tab: 'seance' })); }
+// séance avec minuteur (24/12) : la créer ou la régler dans la page web ; et l'écran qui la déroule, donné par screens/minuteur (pas d'import croisé)
+export function openMnWeb(name: string | null, list = false) { setShell({ tab: null }); call<boolean>('mnWeb', name, list).then(ok => { if (!ok) setShell({ tab: 'seance' }); }, () => setShell({ tab: 'seance' })); }
+let mnOpen: ((name: string) => void) | null = null;
+export const setMnOpen = (f: ((name: string) => void) | null) => { mnOpen = f; };
 // séance en cours : la rouvrir (pastille, « Reprendre ») ou la réduire en pastille (⌄, glissé vers le bas) sans changer d'onglet tout seul
 export function openLive() { setShell(openSeance(shell)); }
 export function reduceLive() { const r = reduceSeance(shell); setShell(r.sh); if (r.go) call('tab', r.go).catch(() => {}); }
@@ -871,6 +877,8 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
     const i = Number((m as { i?: number }).i), find = m.screen === 'ajout-exercice'; setPillOff(false); openLive();
     setTimeout(() => { if (find) router.push('/ajout-exercice'); else if (i >= 0) router.push({ pathname: '/remplacer', params: { i: String(i) } }); }, 250);
   }
+  else if (m.type === 'open' && m.screen === 'minuteur') mnOpen?.(String((m as { name?: string }).name || '')); // « Commencer » touché dans une page web (Accueil, Mes programmes)
+  else if (m.type === 'open' && m.screen === 'apercu') router.push({ pathname: '/apercu', params: { name: String((m as { name?: string }).name || '') } }); // séance avec minuteur enregistrée : son aperçu
   else if (m.type === 'open' && m.screen === 'scanner') call<string>('today').then(k => router.push({ pathname: '/scanner', params: { k } })).catch(() => {});
   else if (m.type === 'open' && m.screen === 'profil-nutrition') router.push('/profil-nutrition');
   else if (m.type === 'open' && m.screen === 'ajout') { const meal = String((m as { meal?: string }).meal || ''); call<string>('today').then(k => router.push({ pathname: '/ajout', params: { k, meal } })).catch(() => {}); }
