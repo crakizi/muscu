@@ -112,7 +112,6 @@ function rang(rows: Row[], at: number): { n: number; sur: number } | null {
   if (rows[at].kind === 'w') return null; const W = rows.filter(r => r.kind !== 'w'); return { n: W.indexOf(rows[at]) + 1, sur: W.length };
 }
 const serieNom = (rows: Row[], at: number) => { const g = rang(rows, at), k = rows[at].kind, sf = SUFF[k] ?? (k === 'n' || k === 'w' ? '' : typeOf(k)[2].toLowerCase()); return g ? `série ${g.n} / ${g.sur}${sf ? ` · ${sf}` : ''}` : 'échauffement'; };
-const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // ---------- gestes écrits dans les boutons ----------
 // f : ✓ série faite · m / p : − / + · w / r : toucher la charge / les reps · a : ± 15 s · s : passer le repos · c : je continue

@@ -8,6 +8,7 @@ import { useSyncExternalStore } from 'react';
 import type { WebView } from 'react-native-webview';
 
 import EXLIB from './exlib.json';
+import { carteInject } from './carte-inject';
 import { editInject } from './edit-inject';
 import { Ended } from './ended';
 import { Feel } from './feel';
@@ -212,6 +213,8 @@ export const INJECT = `(function(){
   ${editInject}
   // question de fin de séance (livraison 5) : changements, « Terminer et garder », remplaçants marqués (end-inject.ts)
   ${endInject}
+  // Gestes de l'écran verrouillé (24/12) : chaque série notée depuis la carte porte un numéro, jamais comptée deux fois (carte-inject.ts)
+  ${carteInject}
   // Minuteur de repos (copie de dev/src/extras.js, si l'app web en ligne est plus ancienne) : durée de base par exercice,
   // gros 2:30 / petits 1:45, gardée dans program.rest (synchronisé) ; anciennes durées copiées à part une fois, rien supprimé
   // « Reps visées » d'un exercice, réglée dans la fiche (program.ranges, synchronisé) — même règle que core.js setRange
@@ -483,6 +486,7 @@ export const INJECT = `(function(){
       // livraison C : pause, durée, proposition de pause, note, réglages de cette séance, supersets, séance fermée toute seule
       pause: function(since){ return typeof wPauseNow === 'function' ? wPauseNow(since) : false; },
       resume: function(){ return typeof wResume === 'function' ? wResume() : false; },
+      carteGestes: function(L){ return window.carteGestes ? window.carteGestes(L) : []; },
       askOff: function(){ if (typeof wAskOff === 'function') wAskOff(); return true; },
       // date de la séance et « Noter une séance passée » (parité web, lot 3, 17/12) : mêmes règles que la page web (sxMoveDay, pastGo)
       moveDay: function(k){ if (typeof sxMoveDay !== 'function' || !liveWorkout() || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(k || '') || k > todayKey()) return false;
@@ -840,6 +844,12 @@ const vGet = () => version;
 const bump = () => { version++; vListeners.forEach(f => f()); };
 export function useWebVersion() { return useSyncExternalStore(vSub, vGet, vGet); }
 
+// Carte de l'écran verrouillé (carte-run.ts) : elle suit la séance même quand aucun écran natif n'est ouvert. pret : la page vient
+// d'être chargée ; vm : la séance en cours, null = aucune. La séance entière n'est demandée au moteur que s'il y en a une en cours.
+type Suivi = { pret: () => void; vm: (vm: SeanceVM | null) => void };
+let suivi: Suivi | null = null;
+export function suivreSeance(s: Suivi) { suivi = s; if (ready) { s.pret(); pull(); } }
+
 export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; screen?: string; id?: number; value?: unknown; live?: LiveLite }) {
   if ('live' in m && (m.type === 'changed' || m.type === 'tab')) setLite(m.live ?? null);
   if (m.type === 'vm' && m.vm) { const L = m.vm.live; setLite(L ? { id: L.id, name: L.name, durBase: L.durBase ?? L.start, paused: L.paused ?? null } : null); }
@@ -847,9 +857,9 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
   if (m.type === 'pill') { setPillOff(!!(m as { off?: boolean }).off); return; }
   if (m.type === 'res' && m.id != null) { const p = pending.get(m.id); if (p) { clearTimeout(p.to); pending.delete(m.id); if (m.error) p.ko(new Error(m.error)); else p.ok(m.value); } return; }
   if (__DEV__ && m.type !== 'vm' && m.type !== 'changed') console.log('[pont]', m.type, m.error || m.screen || '');
-  if (m.type === 'ready') { ready = true; snap = { vm, ready }; emit(); pull(); bump(); }
-  else if (m.type === 'changed') { if (listeners.size) pull(); bump(); }
-  else if (m.type === 'vm' && m.vm) { vm = m.vm; setUnits(vm.uW, vm.uB); snap = { vm, ready }; emit(); } // livres : l'unité suit le profil sur tous les écrans (fiche, records, fin)
+  if (m.type === 'ready') { ready = true; snap = { vm, ready }; emit(); pull(); bump(); suivi?.pret(); }
+  else if (m.type === 'changed') { if (listeners.size || (suivi && m.live)) pull(); else if (suivi && 'live' in m) suivi.vm(null); bump(); }
+  else if (m.type === 'vm' && m.vm) { vm = m.vm; setUnits(vm.uW, vm.uB); snap = { vm, ready }; emit(); suivi?.vm(vm.live ? vm : null); } // livres : l'unité suit le profil sur tous les écrans (fiche, records, fin)
   else if (m.type === 'vm' && m.error && __DEV__) console.log('[pont] vm', m.error); // résumé impossible à calculer : le dire (sinon l'écran reste figé)
   else if (m.type === 'tab') {
     const v = String((m as { v?: string }).v || ''), nav = Number((m as { nav?: number }).nav), via = (m as { via?: Via }).via || 'act';
