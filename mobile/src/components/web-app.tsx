@@ -2,6 +2,7 @@
 // Elle garde sa propre connexion et sa propre synchro Supabase (on se connecte une fois dans Profil → Compte) :
 // partager la connexion de l'app iPhone ferait renouveler le même jeton des deux côtés, ce que Supabase refuse.
 import { Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
+import { router } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { type ComponentType, type Ref, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -18,8 +19,9 @@ const HOST = new URL(WEB_APP_URL).host;
 const Web = WebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebView> }>;
 // Signale à l'app web qu'elle tourne dans l'app iPhone (pour de futurs ponts : vibrations, notifications…)
 // MUSCU_FILES : l'app sait recevoir un fichier à partager et ouvrir le sélecteur de fichiers (Profil › Mes données, data/files.ts)
+// MUSCU_CARDS : l'app sait ouvrir « Partager » (cartes) pour une séance de l'historique (message cards, 24/12)
 // MUSCU_IMPORT : l'app sait ouvrir le sélecteur pour « Récupérer mon historique » (message pickImport, 23/12)
-const BEFORE = `window.MUSCU_EXPO = true; window.MUSCU_FILES = true; window.MUSCU_IMPORT = true; true;`;
+const BEFORE = `window.MUSCU_EXPO = true; window.MUSCU_FILES = true; window.MUSCU_IMPORT = true; window.MUSCU_CARDS = true; true;`;
 
 export function WebApp() {
   const t = useTokens('commun');
@@ -31,6 +33,7 @@ export function WebApp() {
       const m = JSON.parse(e.nativeEvent.data);
       onWebMessage(m);
       onFileMessage(m);
+      if (m.type === 'cards' && typeof m.id === 'string') router.push({ pathname: '/partager', params: { id: m.id } } as never);
       if (m.type === 'haptic') Haptics.impactAsync(m.style === 'heavy' ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light);
     } catch {}
   };

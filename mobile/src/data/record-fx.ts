@@ -9,5 +9,6 @@ export function recordFx(o: { snd?: boolean; vib?: boolean }, big = false) {
   Feel.record(big, o);
 }
 
-let day: { name: string; recs: DayRec[] } | null = null;
+// back : ouvert par « Voir › » de « Bien joué ! » (24/12), qui reste dessous
+let day: { name: string; recs: DayRec[]; back?: boolean } | null = null;
 export const DayRecords = { set(v: typeof day) { day = v; }, get: () => day };

@@ -5,8 +5,8 @@
 // Mêmes types de record que Progrès et l'app web (measure.ts : charge max, 1 rep (vrai 1RM), reps max, volume max (série),
 // moins d'aide, durée max, distance max) ; jamais la 1re fois ; échauffements seulement avec « Échauffement dans les stats ».
 // Règles pures, testées : records-live.test.ts (copie injectée dans la page web : bestsJs, mêmes cas).
-import { isLb, LB } from './unites.ts';
-import { fmtSet, type MSet, type Mt, type Prior, type RecKind, recordKindLive, recordLabel, repsText, recView } from './measure.ts';
+import { isLb, LB, wNum } from './unites.ts';
+import { fmtSec, fmtSet, type MSet, type Mt, type Prior, type RecKind, recordKindLive, recordLabel, repsText, recView } from './measure.ts';
 
 export type DSet = MSet & { d?: number }; // série d'avant avec sa date
 export type BestSet = { w: number; r: number; sec?: number; km?: number; d: number | null }; // d = null : plus tôt dans cette séance
@@ -94,9 +94,9 @@ export function dayRecords(exs: LiveEx[]): DayRec[] {
 const num = (v: number) => String(Math.round(v * 100) / 100).replace('.', ',');
 export function recSet(s: BestSet | MSet, mt: Mt = 'wr'): string {
   const w = nz(s.w), r = repsText(s); // « 6+3+2 » en rest-pause / myo-reps
-  if (mt === 'time') return `${nz(s.sec)} s`; if (mt === 'dist') return fmtSet({ km: nz(s.km), sec: nz(s.sec) }, 'dist');
-  if (mt === 'r') return `${r} reps`; if (mt === 'lest') return `+${num(w)} × ${r}`; if (mt === 'assist') return w > 0 ? `aide ${num(w)} × ${r}` : `${r} reps sans aide`;
-  return `${num(w)} × ${r}`;
+  if (mt === 'time') return fmtSec(nz(s.sec)); if (mt === 'dist') return fmtSet({ km: nz(s.km), sec: nz(s.sec) }, 'dist');
+  if (mt === 'r') return `${r} reps`; if (mt === 'lest') return `+${wNum(w)} × ${r}`; if (mt === 'assist') return w > 0 ? `aide ${wNum(w)} × ${r}` : `${r} reps sans aide`;
+  return `${wNum(w)} × ${r}`; // en livres si les charges sont en lb (24/12 : l'écart était déjà en lb, pas la série)
 }
 // le type en clair (bulle et Records du jour)
 export const REC_WHY: Record<RecKind, string> = {

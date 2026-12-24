@@ -89,9 +89,8 @@ function mfTable(w, i, edit) {
 }
 const mfSSTag = e => (e.ss ? `<div class="sstag">⛓ Superset ${esc(e.ss)}</div>` : "");
 function mfNums(w) { // mêmes règles qu'avant (échauffement compté selon le réglage)
-  const ss = e => (typeof statSets === "function" ? statSets(e) : workSets(e)), ex = w.ex || [];
-  const sets = ex.reduce((s, e) => s + ss(e).length, 0), vol = ex.reduce((s, e) => s + ss(e).reduce((a, x) => a + (+x.w || 0) * (+x.r || 0), 0), 0);
-  return { sets, vol, kcal: r0(workoutKcal(w)) };
+  const T = crTotals((w.ex || []).map(e => ({ id: e.id, mt: mtOf(e.id), sets: statSets(e) }))); // un seul calcul avec les cartes à partager (cartes.js) ; l'aide d'un exercice assisté n'est plus comptée comme soulevée (24/12)
+  return { sets: T.sets, vol: T.vol, kcal: r0(workoutKcal(w)) };
 }
 function mfDraftHTML(id) {
   return mfDraft(id) ? `<div class="card mfwait" role="status"><b>Tu avais commencé à modifier cette séance</b><div class="row" style="gap:8px;margin-top:10px"><button class="sec grow" data-act="mfForget" data-v="${esc(id)}">Oublier</button><button class="grow" data-act="mfEdit" data-v="${esc(id)}">Reprendre</button></div></div>` : "";
@@ -284,7 +283,7 @@ Object.assign(ACT, {
   openHist: el => mfRead(el.dataset.v),
   delW: el => mfDelAsk(el.dataset.v),
   mfBack: () => mfLeave(),
-  mfMenu: el => openSheet(svMenuSheet((Store.get(el.dataset.v) || {}).name || "Séance", [`<button class="dangertxt" data-act="delW" data-v="${esc(el.dataset.v)}">Supprimer la séance</button>`])),
+  mfMenu: el => openSheet(svMenuSheet((Store.get(el.dataset.v) || {}).name || "Séance", [...(mfCanShare(el.dataset.v) ? [`<button data-act="mfShare" data-v="${esc(el.dataset.v)}">Partager</button>`] : []), `<button class="dangertxt" data-act="delW" data-v="${esc(el.dataset.v)}">Supprimer la séance</button>`])),
   mfDelOk: el => mfDelete(el.dataset.v),
   mfUndo: () => { const f = mfUndoFn; mfUndoFn = null; clearTimeout(mfT); $$(".toast").forEach(x => x.remove()); if (f) f(); },
   mfEdit: el => mfOpen(el.dataset.v),

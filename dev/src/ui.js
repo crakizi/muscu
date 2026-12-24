@@ -22,7 +22,7 @@ function render() {
     profilnut: typeof viewProfilNut === "function" ? viewProfilNut : viewProfile, // Profil › Mon profil nutrition (lot L3, 18/12, profilnut.js)
     sons: typeof viewSons === "function" ? viewSons : viewProfile, notifs: typeof viewNotifs === "function" ? viewNotifs : viewProfile, rappel: typeof viewRappel === "function" ? viewRappel : viewProfile, // Profil › Sons et vibrations, Notifications, Rappel de séance (19/12, sons.js)
     unites: typeof viewUnites === "function" ? viewUnites : viewProfile, // Profil › Unités (livres, 20/12, unites.js)
-    histw: typeof viewHistW === "function" ? viewHistW : viewProgress, modif: typeof viewModif === "function" ? viewModif : viewProgress, // une séance terminée : lire, modifier (23/12, modifseance.js)
+    histw: typeof viewHistW === "function" ? viewHistW : viewProgress, modif: typeof viewModif === "function" ? viewModif : viewProgress, fin: typeof viewFin === "function" ? viewFin : viewWorkout, partage: typeof viewPartage === "function" ? viewPartage : viewWorkout, // fin de séance, cartes à partager (24/12, finvue.js) ; une séance terminée : lire, modifier (23/12, modifseance.js)
     recup: typeof viewRecup === "function" ? viewRecup : viewProfile }; // Profil › Mes données › Récupérer mon historique (23/12, recupvue.js)
   const sy = window.scrollY;
   $("#app").classList.toggle("wide", (S.tab === "workout" && S.wMode === "3d") || S.tab === "fridge"); $("#app").classList.toggle("full", S.tab === "workout" && S.wMode === "3d");

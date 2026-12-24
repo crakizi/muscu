@@ -232,7 +232,7 @@ document.addEventListener("change", ev => { const el = ev.target, k = el && el.d
   else if (k === "sndVol") { setSndKeys({ restVol: el.value }); render(); ACT.sndTest({ dataset: { v: "sound" } }); }
   else if (k === "rpH") { const r = notifCfg().rappel, i = +el.dataset.i, days = r.days.map((d, j) => j === i ? { on: r.mode === "prog" ? d.on : true, h: el.value } : d); setSndKeys({ rappel: { mode: r.mode, days } }); render(); } });
 // fin de séance (web) : la voix proposée une seule fois. Dans l'app iPhone, c'est l'écran natif qui la propose (pont « voiceDue »).
-if (ACT.finishW) { const fw0 = ACT.finishW; ACT.finishW = function () { const r = fw0.apply(this, arguments); if (!inExpo() && voiceDue()) setTimeout(() => { if (!S.sheet) openSheet(voiceSheet); }, 2700); return r; }; }
+if (ACT.finishW) { const fw0 = ACT.finishW; ACT.finishW = function () { const r = fw0.apply(this, arguments); if (!inExpo() && voiceDue()) setTimeout(() => { if (!S.sheet && S.tab !== "fin" && S.tab !== "partage") openSheet(voiceSheet); /* pendant « Bien joué ! » : après « Terminé » (finvue.js) */ }, 2700); return r; }; }
 // Profil : la case « Réglages » avec Notifications puis Sons et vibrations (juste en dessous), avant la carte Séance
 (function () { const vp0 = viewProfile; viewProfile = function () { const c = notifCfg(), s = sndCfg();
   const lab = c.off ? "Coupées" : c.prof === "perso" ? "Personnalisé" : NOTIF_INFO[c.prof][1];

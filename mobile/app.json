@@ -13,6 +13,7 @@
       "supportsTablet": false,
       "infoPlist": {
         "NSCameraUsageDescription": "Scanner le code-barres d'un aliment et prendre des photos de plats.",
+        "NSPhotoLibraryAddUsageDescription": "Enregistrer tes cartes de séance dans Photos.",
         "NSPhotoLibraryUsageDescription": "Choisir une photo de plat ou de physique."
       }
     },

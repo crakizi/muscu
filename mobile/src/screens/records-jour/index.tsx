@@ -11,7 +11,7 @@ import { font, radius, space, useTokens } from '@/theme';
 // 🥇 = record de tous les temps, 🥈 = meilleur de l'année (12 derniers mois). Calculé juste avant de terminer (src/data/records-live.ts).
 export function RecordsJour() {
   const t = useTokens('muscu'), ins = useSafeAreaInsets(), d = DayRecords.get();
-  const close = () => { DayRecords.set(null); if (router.canGoBack()) router.back(); VoiceOffer.next(); };
+  const close = () => { const back = d?.back; DayRecords.set(null); if (router.canGoBack()) router.back(); if (!back) VoiceOffer.next(); };
   if (!d || !d.recs.length) return <View style={{ flex: 1, backgroundColor: t.page }} />;
   const gold = d.recs.filter(r => r.medal === 'gold').length, silver = d.recs.length - gold;
   const share = () => Share.share({ message: `Records du jour (${d.name}) 🏆\n` + d.recs.map(r => `${r.medal === 'gold' ? '🥇' : '🥈'} ${r.name} · ${r.label} : ${recSet(r.after, r.mt)}`).join('\n') }).catch(() => {});
@@ -47,8 +47,8 @@ export function RecordsJour() {
         })}
       </ScrollView>
       <View style={[s.foot, { paddingBottom: ins.bottom + space[3], backgroundColor: t.page }]}>
-        <Pressable onPress={close} style={[s.btn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.btnT, { color: t.onAction }]}>Continuer</Text></Pressable>
-        <Pressable onPress={share} style={[s.btn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.btnT, { color: t.text }]}>Partager</Text></Pressable>
+        <Pressable onPress={close} style={[s.btn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.btnT, { color: t.onAction }]}>{d.back ? 'Fermer' : 'Continuer'}</Text></Pressable>
+        {!d.back && <Pressable onPress={share} style={[s.btn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.btnT, { color: t.text }]}>Partager</Text></Pressable>}
       </View>
     </View>
   );

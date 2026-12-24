@@ -1,0 +1,134 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useColorScheme, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
+
+import { CarteSvg, exportWidth, shareCard } from '@/components/carte-image';
+import { call } from '@/data/bridge';
+import { cdCard, MODELES, modeleOf } from '@/data/carte-modeles';
+import { type Card, crCards } from '@/data/cartes';
+import { Haptics } from '@/data/feel';
+import { type CardOpts, type FinData, FinSeance, loadFin, OPTS0 } from '@/data/fin-seance';
+import { font, radius, space, type Tokens, useTokens } from '@/theme';
+
+const GAP = 14;
+const alt = (c: Card) => [c.top, `${c.big} ${c.unit}`, c.name, c.l1, c.l2, c.old].filter(Boolean).join(', ');
+
+// « Partager » (24/12/2026) : 1 à 3 cartes à faire glisser, fond Couleur ou Transparent ; format, charges et nom repliés dans « Format et infos ».
+// Ouvert depuis « Bien joué ! » (données déjà là) ou depuis ⋯ d'une séance de l'historique (page web, paramètre id).
+export function Partager() {
+  const t = useTokens('muscu'), dark = useColorScheme() === 'dark', ins = useSafeAreaInsets(), W = useWindowDimensions();
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const [d, setD] = useState<FinData | null>(() => (id ? null : FinSeance.get()?.d ?? null));
+  const [o, setO] = useState<CardOpts>(() => ({ ...OPTS0, ...(d?.opts || {}) }));
+  const [i, setI] = useState(0), [busy, setBusy] = useState(false), [fmt, setFmt] = useState(false);
+  const big = useRef<Svg>(null);
+  const back = () => { if (router.canGoBack()) router.back(); };
+  useEffect(() => {
+    if (d) return; let on = true;
+    (id ? loadFin(id) : Promise.resolve(null)).then(v => { if (!on) return; if (!v) { back(); return; } setO({ ...OPTS0, ...(v.opts || {}) }); setD(v); }).catch(() => { if (on) back(); });
+    return () => { on = false; };
+  }, [d, id]);
+  const set = (p: Partial<CardOpts>) => { Haptics.selectionAsync(); setO({ ...o, ...p }); call('cardOpts', p).catch(() => {}); }; // choix gardé pour la prochaine fois
+  if (!d) return <View style={[s.page, s.mid, { backgroundColor: t.page }]}><ActivityIndicator /></View>;
+
+  const L = crCards(d, { hide: o.hide }), k = Math.min(i, Math.max(0, L.length - 1));
+  const draw = (c: Card) => cdCard(c, { m: o.m, sq: o.sq, tr: o.tr, who: o.show ? o.who.trim() : '' });
+  const h = Math.max(250, Math.min(478, W.height - ins.top - ins.bottom - (MODELES.length > 1 ? 384 : 330))), w = o.sq ? Math.min(h, W.width - 72) : h * 9 / 16, cur = L[k] ? draw(L[k]) : null;
+  const share = () => {
+    if (busy || !cur || !big.current) return; setBusy(true);
+    shareCard(big.current, cur, L[k].k).catch(() => Alert.alert('Image impossible à créer', 'Réessaie dans un instant.')).finally(() => setBusy(false));
+  };
+  const soft = dark ? '#C9BEC4' : '#5C4650';
+  return (
+    <View style={[s.page, { backgroundColor: t.page, paddingTop: ins.top }]}>
+      {/* la carte en grand, hors de l'écran : c'est elle qui devient l'image (1080 de large) */}
+      {!!cur && <View style={s.off} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><CarteSvg ref={big} g={cur} width={exportWidth()} /></View>}
+      <View style={s.top}>
+        <Pressable onPress={back} hitSlop={10} style={s.side} accessibilityRole="button"><Text style={[s.back, { color: t.accent }]}>‹ Retour</Text></Pressable>
+        <Text style={[s.title, { color: t.text }]} accessibilityRole="header">Partager</Text><View style={s.side} />
+      </View>
+      <ScrollView key={o.sq ? 'sq' : 'st'} horizontal showsHorizontalScrollIndicator={false} snapToInterval={w + GAP} decelerationRate="fast" contentOffset={{ x: k * (w + GAP), y: 0 }} style={{ flexGrow: 0, height: h }}
+        contentContainerStyle={{ gap: GAP, paddingHorizontal: (W.width - w) / 2, alignItems: 'center' }} scrollEventThrottle={32}
+        onScroll={e => { const n = Math.max(0, Math.min(L.length - 1, Math.round(e.nativeEvent.contentOffset.x / (w + GAP)))); if (n !== i) setI(n); }}>
+        {L.map(c => (
+          <View key={c.k} style={[s.card, { width: w }]} accessible accessibilityRole="image" accessibilityLabel={alt(c)}>
+            {o.tr && <Damier w={w} h={o.sq ? w : h} />}
+            <CarteSvg g={draw(c)} width={w} />
+          </View>
+        ))}
+      </ScrollView>
+      <View style={s.dots} accessible accessibilityLabel={`Carte ${k + 1} sur ${L.length}`}>{L.length > 1 && L.map((c, n) => <View key={c.k} style={[s.dot, { backgroundColor: t.accent, opacity: n === k ? 1 : 0.32 }]} />)}</View>
+      <View style={s.body}>
+        {MODELES.length > 1 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: space[2], paddingBottom: space[2] }} accessibilityRole="radiogroup" accessibilityLabel="Modèle">
+            {MODELES.map(m => { const on = m === modeleOf(o.m); return (
+              <Pressable key={m.id} onPress={() => set({ m: m.id })} style={[s.mod, { backgroundColor: on ? t.action : t.card }]} accessibilityRole="radio" accessibilityState={{ checked: on }}><Text style={[s.segT, { color: on ? t.onAction : t.text }]}>{m.name}</Text></Pressable>); })}
+          </ScrollView>
+        )}
+        <Seg t={t} dark={dark} v={o.tr ? 1 : 0} labels={['Couleur', 'Transparent']} onChange={n => set({ tr: n === 1 })} />
+        <Pressable onPress={() => setFmt(true)} style={s.fmt} accessibilityRole="button"><Text style={[s.fmtT, { color: t.text }]}>Format et infos</Text><Text style={[s.fmtT, { color: soft }]}>{o.sq ? 'Carré' : 'Story'} ›</Text></Pressable>
+      </View>
+      <View style={[s.foot, { paddingBottom: ins.bottom + space[3] }]}>
+        <Pressable onPress={share} disabled={busy} style={[s.btn, { backgroundColor: t.action, opacity: busy ? 0.6 : 1 }]} accessibilityRole="button">
+          <SymbolView name="square.and.arrow.up" size={19} tintColor={t.onAction} /><Text style={[s.btnT, { color: t.onAction }]}>Partager</Text>
+        </Pressable>
+      </View>
+      <Modal visible={fmt} transparent animationType="slide" onRequestClose={() => setFmt(false)}>
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end' }}>
+          <Pressable style={s.backdrop} onPress={() => setFmt(false)} accessibilityLabel="Fermer" />
+          <View style={[s.sheet, { backgroundColor: t.card, paddingBottom: ins.bottom + space[4] }]}>
+            <View style={[s.grab, { backgroundColor: t.line }]} />
+            <Text style={[s.sheetT, { color: t.text }]} accessibilityRole="header">Format et infos</Text>
+            <Seg t={t} dark={dark} v={o.sq ? 1 : 0} labels={['Story', 'Carré']} onChange={n => set({ sq: n === 1 })} />
+            <Row t={t} label="Montrer mes charges" on={!o.hide} onChange={v => set({ hide: !v })} />
+            <Row t={t} label="Montrer mon nom" on={o.show} onChange={v => set({ show: v })} />
+            {o.show && <TextInput value={o.who} onChangeText={v => setO({ ...o, who: v })} onEndEditing={() => set({ who: o.who.trim() })} maxLength={24} placeholder="Nom écrit sur la carte" placeholderTextColor={t.muted}
+              autoCorrect={false} returnKeyType="done" accessibilityLabel="Nom écrit sur la carte" style={[s.input, { backgroundColor: t.sunken, color: t.text }]} />}
+            <Text style={[s.hint, { color: soft }]}>Ton choix est gardé pour la prochaine fois. Ton poids, ta salle et tes calories ne sont jamais sur la carte.</Text>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+    </View>
+  );
+}
+
+function Seg({ t, dark, v, labels, onChange }: { t: Tokens; dark: boolean; v: number; labels: string[]; onChange: (n: number) => void }) {
+  return (
+    <View style={[s.seg, { backgroundColor: dark ? t.sunken : '#EAD9E1' }]} accessibilityRole="radiogroup">
+      {labels.map((x, n) => (
+        <Pressable key={x} onPress={() => onChange(n)} style={[s.segB, n === v && { backgroundColor: dark ? '#3A3037' : '#FFFFFF' }]} accessibilityRole="radio" accessibilityState={{ checked: n === v }}>
+          <Text style={[s.segT, { color: dark ? (n === v ? '#FFFFFF' : '#B9BFC8') : t.roles.hero }]}>{x}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+function Row({ t, label, on, onChange }: { t: Tokens; label: string; on: boolean; onChange: (v: boolean) => void }) {
+  return <View style={s.row}><Text style={[s.rowT, { color: t.text }]}>{label}</Text><Switch value={on} onValueChange={onChange} trackColor={{ true: t.accent }} accessibilityLabel={label} /></View>;
+}
+// damier de l'aperçu : « ici, c'est vide » (il n'est pas dans l'image partagée)
+function Damier({ w, h }: { w: number; h: number }) {
+  let p = ''; const q = 11; for (let y = 0; y * q < h; y++) for (let x = y % 2; x * q < w; x += 2) p += `M${x * q} ${y * q}h${q}v${q}h-${q}z`;
+  return <Svg width={w} height={h} style={s.damier}><Path d={p} fill="#827A7F" /></Svg>;
+}
+
+const s = StyleSheet.create({
+  page: { flex: 1 }, mid: { alignItems: 'center', justifyContent: 'center' },
+  off: { position: 'absolute', left: -5000, top: 0 },
+  top: { flexDirection: 'row', alignItems: 'center', height: 48, paddingHorizontal: space[4] }, side: { width: 90 }, back: { fontSize: font.lg, fontWeight: '700' }, title: { flex: 1, textAlign: 'center', fontSize: font.lg, fontWeight: '700' },
+  card: { borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden' }, damier: { position: 'absolute', left: 0, top: 0, backgroundColor: '#6F676C' },
+  dots: { height: 32, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' }, dot: { width: 8, height: 8, borderRadius: 4 },
+  body: { paddingHorizontal: space[4], gap: space[1] },
+  seg: { flexDirection: 'row', borderRadius: 13, padding: 3 }, segB: { flex: 1, minHeight: 44, borderRadius: 11, alignItems: 'center', justifyContent: 'center' }, segT: { fontSize: font.md, fontWeight: '600' },
+  mod: { minHeight: 44, borderRadius: 22, paddingHorizontal: space[4], justifyContent: 'center' },
+  fmt: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48, paddingHorizontal: space[1] }, fmtT: { fontSize: font.md, fontWeight: '600' },
+  foot: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space[4] },
+  btn: { minHeight: 54, borderRadius: radius.md, borderCurve: 'continuous', flexDirection: 'row', gap: space[2], alignItems: 'center', justifyContent: 'center' }, btnT: { fontSize: font.lg, fontWeight: '800' },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#0006' },
+  sheet: { borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: space[4], gap: space[3] }, grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3 },
+  sheetT: { fontSize: font.xl, fontWeight: '800' }, row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48 }, rowT: { fontSize: font.lg, fontWeight: '600' },
+  input: { borderRadius: 12, minHeight: 48, paddingHorizontal: space[3], fontSize: font.md }, hint: { fontSize: font.sm },
+});

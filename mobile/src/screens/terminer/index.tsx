@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useColorSch
 import { call, useSeance } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
 import { Ended, endedText } from '@/data/ended';
+import { FinSeance, loadFin } from '@/data/fin-seance';
 import { navOnce } from '@/data/once';
 import { DayRecords } from '@/data/record-fx';
 import { VoiceOffer } from '@/screens/voix';
@@ -35,10 +36,19 @@ export function FinishSeance() {
     setBusy(true); Rest.stop(); Chrono.clear();
     // « Records du jour » (06/12) : calculés avant que la séance ne soit enregistrée (après, elle n'est plus « en cours »)
     const recs = vm?.live ? dayRecords(vm.live.ex.filter(e => !e.hidden)) : [];
-    call<{ ok: boolean; kcal: number | null } | boolean>('finishLive', keep, opt).then(r => {
+    call<{ ok: boolean; kcal: number | null; id?: string | null; past?: boolean } | boolean>('finishLive', keep, opt).then(async r => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       const kcal = r && typeof r === 'object' && r.kcal != null ? r.kcal : info.kcal; // après « Marquer faites » : les séries ajoutées comptent
-      Ended.show(endedText(kcal, (Array.isArray(keep) ? keep.length > 0 : keep) && !!info.lines, info.name));
+      const msg = endedText(kcal, (Array.isArray(keep) ? keep.length > 0 : keep) && !!info.lines, info.name);
+      // « Bien joué ! » (24/12) : relit la séance qui vient d'être enregistrée. Séance passée notée après coup, ou lecture impossible :
+      // comme avant (message, puis « Records du jour » s'il y en a), rien n'est perdu
+      const d = r && typeof r === 'object' && r.id && !r.past ? await loadFin(r.id).catch(() => null) : null;
+      if (d) {
+        FinSeance.set({ d, msg }); VoiceOffer.check(-1); // le message et la voix du coach attendent « Terminé »
+        if (router.canGoBack()) router.back();
+        setTimeout(() => router.push('/fin-seance' as never), 450); return;
+      }
+      Ended.show(msg);
       if (router.canGoBack()) router.back();
       if (recs.length) { DayRecords.set({ name: info.name, recs }); setTimeout(() => router.push('/records-jour' as never), 450); }
       VoiceOffer.check(recs.length ? -1 : 900); // voix du coach : proposée une seule fois (après « Records du jour » s'il s'ouvre)

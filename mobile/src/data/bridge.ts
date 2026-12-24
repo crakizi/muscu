@@ -479,7 +479,23 @@ export const INJECT = `(function(){
         return { name: w.name, start: w.start, sets: n, kcal: typeof workoutKcal === 'function' ? Math.round(workoutKcal(w)) : null, lines: r ? r.lines : null,
           dur: typeof wDurMs === 'function' ? wDurMs(w) : null, unchecked: typeof uncheckedInfo === 'function' ? uncheckedInfo() : null }; },
       finishLive: function(keep, opt){ var w0 = liveWorkout(), id = w0 && w0._id, ok = finishLive(Array.isArray(keep) && typeof applyChanges === 'function' ? keep : !!keep && keep.length !== 0, opt), f = id ? Store.get(id) : null; // keep : cases cochées (liste de clés), sinon oui / non ; kcal après « Marquer faites »
-        return { ok: !!ok, kcal: f && typeof workoutKcal === 'function' ? Math.round(workoutKcal(f)) : null }; },
+        return { ok: !!ok, kcal: f && typeof workoutKcal === 'function' ? Math.round(workoutKcal(f)) : null, id: f && !f.live ? id : null, past: !!(w0 && w0.past) }; },
+      // « Bien joué ! » et cartes à partager (24/12, data/cartes.ts) : la séance enregistrée et les meilleures séries d'avant, relues par son
+      // identifiant ; ne change rien. Marche avec l'app web en ligne, même plus ancienne (mêmes données que crData, dev/src/finvue.js)
+      finData: function(id){ var w = id ? Store.get(id) : null; if (!w || w.live) return null;
+        var sts = function(e){ return typeof statSets === 'function' ? statSets(e) : (e.sets || []).filter(function(s){ return !s.wu; }); };
+        var old = workouts().filter(function(x){ return !x.live && x._id !== id && x.start < w.start; }), P = {}, mon = function(t){ var x = new Date(t); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x.getTime(); };
+        (w.ex || []).forEach(function(e){ P[e.id] = []; });
+        old.forEach(function(x){ (x.ex || []).forEach(function(e){ if (P[e.id]) recVs(sts(e)).forEach(function(s){ P[e.id].push({ w: s.w, r: s.r, sec: s.sec, km: s.km, d: x.start }); }); }); });
+        var tot = function(x){ return (x.ex || []).reduce(function(a, e){ return typeof mtOf === 'function' && mtOf(e.id) === 'assist' ? a : sts(e).reduce(function(b, s){ return b + (+s.w || 0) * (+s.r || 0); }, a); }, 0); }; // comme crTotals (cartes.ts)
+        var ms = !(w.end > w.start) ? null : typeof sxDurMs === 'function' ? sxDurMs(w, w.end) : w.end - w.start, nx = typeof progNext === 'function' ? progNext() : null, C = profile().card || {};
+        return { id: id, name: w.name || 'Séance', day: fmtDay(dateKey(new Date(w.start))), now: Date.now(), lb: typeof uW === 'function' && uW() === 'lb', durMs: ms != null && ms >= 30000 ? ms : null, n: old.length + 1,
+          first: old.reduce(function(a, x){ return Math.min(a, x.start); }, w.start), max: old.length ? Math.max.apply(null, old.map(tot)) : null, week: old.filter(function(x){ return mon(x.start) === mon(w.start); }).length + 1,
+          next: nx ? { name: nx.name, rest: nx.rest == null ? null : nx.rest } : null, opts: { sq: !!C.sq, tr: !!C.tr, hide: !!C.hide, show: !!C.show, who: String(C.who || ''), m: String(C.m || '') },
+          ex: (w.ex || []).map(function(e){ var L = P[e.id]; return { id: e.id, name: getEx(e.id).name, mt: typeof mtOf === 'function' ? mtOf(e.id) : 'wr', all: L.length ? bestsF(L) : null, year: L.length ? bestsF(L, w.start - 365 * 864e5) : null,
+            sets: sts(e).map(function(s){ var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.wu) o.wu = true; if (s.k) o.k = s.k; if (s.rp) o.rp = s.rp; return o; }) }; }) }; },
+      // choix des cartes (fond, format, charges, nom) : gardés dans le profil, comme sur le web
+      cardOpts: function(o){ var p = JSON.parse(JSON.stringify(Store.get('profile', {}) || {})); p.card = Object.assign({}, p.card || {}, o || {}); Store.set('profile', p); return true; },
       // livraison C : pause, durée, proposition de pause, note, réglages de cette séance, supersets, séance fermée toute seule
       pause: function(since){ return typeof wPauseNow === 'function' ? wPauseNow(since) : false; },
       resume: function(){ return typeof wResume === 'function' ? wResume() : false; },

@@ -1,0 +1,4093 @@
+[
+ {
+  "why": "record de charge : la vraie série, l’écart, « avant » ; puis la séance avec son trait doré",
+  "d": {
+   "name": "Haut du corps A",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "développéinclinéhaltères",
+     "name": "Développé incliné haltères",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 32,
+       "r": 8
+      },
+      {
+       "w": 32,
+       "r": 7
+      },
+      {
+       "w": 32,
+       "r": 7
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    },
+    {
+     "id": "tiragevertical",
+     "name": "Tirage vertical",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      },
+      {
+       "w": 60,
+       "r": 10
+      },
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    },
+    {
+     "id": "écartépoulie",
+     "name": "Écarté poulie",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 15,
+       "r": 12
+      },
+      {
+       "w": 15,
+       "r": 12
+      },
+      {
+       "w": 15,
+       "r": 12
+      }
+     ],
+     "all": null,
+     "year": null
+    },
+    {
+     "id": "rowingassis",
+     "name": "Rowing assis",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 55,
+       "r": 10
+      },
+      {
+       "w": 55,
+       "r": 10
+      },
+      {
+       "w": 55,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    },
+    {
+     "id": "curlincliné",
+     "name": "Curl incliné",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 14,
+       "r": 10
+      },
+      {
+       "w": 14,
+       "r": 10
+      },
+      {
+       "w": 14,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "record",
+    "top": "Nouveau record",
+    "star": true,
+    "gold": true,
+    "big": "32",
+    "unit": "kg × 8",
+    "segs": null,
+    "name": "Développé incliné haltères",
+    "l1": "Charge max · +2 kg",
+    "old": "Avant : 30 kg × 8"
+   },
+   {
+    "k": "seance",
+    "top": "Séance terminée",
+    "big": "15",
+    "unit": "séries",
+    "segs": "roooooooooooooo",
+    "name": "Haut du corps A",
+    "l1": "52 min · 5 exercices",
+    "l2": "5 114 kg soulevés"
+   }
+  ],
+  "fin": {
+   "sup": "Haut du corps A · mer. 16 déc.",
+   "t": "Nouveau record",
+   "name": "Développé incliné haltères",
+   "sub": "+2 kg · charge max",
+   "figs": [
+    "52 min durée",
+    "15 séries",
+    "5 114 kg soulevés"
+   ],
+   "more": "",
+   "next": "Prochaine séance : Jambes, demain",
+   "recs": 1
+  }
+ },
+ {
+  "why": "sans record : la séance, jamais « 0 record »",
+  "d": {
+   "name": "Jambes",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 2880000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Haut du corps B",
+    "rest": 3
+   },
+   "ex": [
+    {
+     "id": "presse",
+     "name": "Presse",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 200,
+       "r": 12
+      },
+      {
+       "w": 200,
+       "r": 12
+      },
+      {
+       "w": 200,
+       "r": 12
+      },
+      {
+       "w": 200,
+       "r": 12
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 200,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 200,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 200,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 200,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 200,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 200,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 200,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 200,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    },
+    {
+     "id": "legcurl",
+     "name": "Leg curl",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 40,
+       "r": 10
+      },
+      {
+       "w": 40,
+       "r": 10
+      },
+      {
+       "w": 40,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "seance",
+    "big": "7",
+    "segs": "ooooooo",
+    "name": "Jambes",
+    "l1": "48 min · 2 exercices",
+    "l2": "10 800 kg soulevés"
+   }
+  ],
+  "fin": {
+   "t": "Séance terminée",
+   "name": "Jambes",
+   "sub": "2e séance cette semaine",
+   "figs": [
+    "48 min durée",
+    "2 exercices",
+    "10 800 kg soulevés"
+   ],
+   "more": "",
+   "next": "Prochaine séance : Haut du corps B, samedi",
+   "recs": 0
+  }
+ },
+ {
+  "why": "toute première séance : « C’est parti ! », anneau plein ; la première fois n’est jamais un record",
+  "d": {
+   "name": "Corps entier",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 2520000,
+   "n": 1,
+   "first": 1797444000000,
+   "week": 1,
+   "next": null,
+   "ex": [
+    {
+     "id": "presse",
+     "name": "Presse",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 80,
+       "r": 10
+      },
+      {
+       "w": 80,
+       "r": 10
+      },
+      {
+       "w": 80,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "etape",
+    "top": "",
+    "big": "1re",
+    "unit": "séance",
+    "segs": "o",
+    "name": "C’est parti !",
+    "l1": "42 min · 3 séries"
+   },
+   {
+    "k": "seance",
+    "big": "3",
+    "unit": "séries",
+    "l1": "42 min · 1 exercice"
+   }
+  ],
+  "fin": {
+   "sub": "Ta 1re séance. C’est parti !",
+   "next": "",
+   "recs": 0
+  }
+ },
+ {
+  "why": "25e séance : un trait par séance, depuis quel mois ; ordre Record, Étape, Séance",
+  "d": {
+   "name": "Haut du corps A",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 25,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "développéinclinéhaltères",
+     "name": "Développé incliné haltères",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 32,
+       "r": 8
+      },
+      {
+       "w": 32,
+       "r": 7
+      },
+      {
+       "w": 32,
+       "r": 7
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    },
+    {
+     "id": "tiragevertical",
+     "name": "Tirage vertical",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      },
+      {
+       "w": 60,
+       "r": 10
+      },
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    },
+    {
+     "id": "écartépoulie",
+     "name": "Écarté poulie",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 15,
+       "r": 12
+      },
+      {
+       "w": 15,
+       "r": 12
+      },
+      {
+       "w": 15,
+       "r": 12
+      }
+     ],
+     "all": null,
+     "year": null
+    },
+    {
+     "id": "rowingassis",
+     "name": "Rowing assis",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 55,
+       "r": 10
+      },
+      {
+       "w": 55,
+       "r": 10
+      },
+      {
+       "w": 55,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    },
+    {
+     "id": "curlincliné",
+     "name": "Curl incliné",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 14,
+       "r": 10
+      },
+      {
+       "w": 14,
+       "r": 10
+      },
+      {
+       "w": 14,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "record"
+   },
+   {
+    "k": "etape",
+    "big": "25e",
+    "unit": "séance",
+    "segs": "ooooooooooooooooooooooooo",
+    "name": "Déjà 25 séances",
+    "l1": "depuis septembre"
+   },
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": {
+   "t": "Nouveau record"
+  }
+ },
+ {
+  "why": "50e séance commencée l’année d’avant : l’année est écrite",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 50,
+   "first": 1740934800000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "etape",
+    "big": "50e",
+    "name": "Déjà 50 séances",
+    "l1": "depuis mars 2025"
+   },
+   {
+    "k": "seance",
+    "big": "1",
+    "unit": "série",
+    "segs": "o",
+    "l2": "600 kg soulevés"
+   }
+  ],
+  "fin": {
+   "sub": "Déjà 50 séances"
+  }
+ },
+ {
+  "why": "séance n° 2 : pas une étape",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 2,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "séance n° 5 : une étape",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 5,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "etape",
+    "big": "5e"
+   },
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "séance n° 26 : pas une étape",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 26,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "séance n° 75 : pas une étape",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 75,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "séance n° 100 : une étape",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 100,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "etape",
+    "big": "100e"
+   },
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "séance n° 150 : une étape",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 150,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "etape",
+    "big": "150e"
+   },
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "séance n° 151 : pas une étape",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 151,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "plusieurs records : tous les temps d’abord, puis charge, moins d’aide, reps, durée, distance, volume",
+  "d": {
+   "name": "Mixte",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "curl",
+     "name": "Curl",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 20,
+       "r": 10
+      }
+     ],
+     "all": {
+      "n": 2,
+      "charge": {
+       "w": 22,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 18,
+       "r": 9,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 18,
+       "r": 9,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 18,
+       "r": 9,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 2,
+      "charge": {
+       "w": 22,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 18,
+       "r": 9,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 18,
+       "r": 9,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 18,
+       "r": 9,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    },
+    {
+     "id": "gainage",
+     "name": "Gainage",
+     "mt": "time",
+     "sets": [
+      {
+       "w": 0,
+       "r": 0,
+       "sec": 135
+      }
+     ],
+     "all": {
+      "n": 0,
+      "charge": null,
+      "reps": null,
+      "volume": null,
+      "aid": null,
+      "time": {
+       "w": 0,
+       "r": 0,
+       "d": 1796835600000,
+       "sec": 120
+      },
+      "dist": null
+     },
+     "year": {
+      "n": 0,
+      "charge": null,
+      "reps": null,
+      "volume": null,
+      "aid": null,
+      "time": {
+       "w": 0,
+       "r": 0,
+       "d": 1796835600000,
+       "sec": 120
+      },
+      "dist": null
+     }
+    },
+    {
+     "id": "presse",
+     "name": "Presse",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 210,
+       "r": 8
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 220,
+       "r": 5,
+       "d": 1714579200000
+      },
+      "reps": {
+       "w": 220,
+       "r": 5,
+       "d": 1714579200000
+      },
+      "volume": {
+       "w": 220,
+       "r": 5,
+       "d": 1714579200000
+      },
+      "aid": {
+       "w": 220,
+       "r": 5,
+       "d": 1714579200000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 200,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 200,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 200,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 200,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    },
+    {
+     "id": "squat",
+     "name": "Squat",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 100,
+       "r": 5
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 95,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 95,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 95,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 95,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 95,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 95,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 95,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 95,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "record",
+    "name": "Squat",
+    "big": "100",
+    "unit": "kg × 5",
+    "l1": "Charge max · +5 kg"
+   },
+   {
+    "k": "seance",
+    "segs": "rrrr"
+   }
+  ],
+  "fin": {
+   "t": "Nouveau record",
+   "name": "Squat",
+   "more": "3 autres records",
+   "recs": 4,
+   "order": [
+    "Squat:charge:gold",
+    "Curl:reps:gold",
+    "Presse:reps:gold",
+    "Gainage:time:gold"
+   ]
+  }
+ },
+ {
+  "why": "meilleur de l’année seulement : dit comme tel, pas « Nouveau record »",
+  "d": {
+   "name": "Jambes",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "presse",
+     "name": "Presse",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 210,
+       "r": 5
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 220,
+       "r": 6,
+       "d": 1714579200000
+      },
+      "reps": {
+       "w": 220,
+       "r": 6,
+       "d": 1714579200000
+      },
+      "volume": {
+       "w": 220,
+       "r": 6,
+       "d": 1714579200000
+      },
+      "aid": {
+       "w": 220,
+       "r": 6,
+       "d": 1714579200000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 200,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 200,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 200,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 200,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "record",
+    "top": "Meilleur de l’année",
+    "gold": false,
+    "big": "210",
+    "unit": "kg × 5",
+    "l1": "Charge max · +10 kg",
+    "old": "Avant : 200 kg × 6"
+   },
+   {
+    "k": "seance",
+    "segs": "o"
+   }
+  ],
+  "fin": {
+   "t": "Meilleur de l’année",
+   "more": ""
+  }
+ },
+ {
+  "why": "une série qui bat tout : une seule ligne ; deux séries différentes : deux records",
+  "d": {
+   "name": "Pecs",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "développéinclinéhaltères",
+     "name": "Développé incliné haltères",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 34,
+       "r": 6
+      },
+      {
+       "w": 28,
+       "r": 12
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 32,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 32,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 32,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 32,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 32,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 32,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 32,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 32,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "record",
+    "big": "34",
+    "unit": "kg × 6"
+   },
+   {
+    "k": "seance",
+    "segs": "rr"
+   }
+  ],
+  "fin": {
+   "more": "1 autre record",
+   "recs": 2,
+   "order": [
+    "Développé incliné haltères:charge:gold",
+    "Développé incliné haltères:reps:gold"
+   ]
+  }
+ },
+ {
+  "why": "en livres : tout en lb, l’écart entre les nombres affichés",
+  "d": {
+   "name": "Pecs",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": true,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "développécouchébarre",
+     "name": "Développé couché barre",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 88.45051215000001,
+       "r": 8
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 86.1825503,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 86.1825503,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 86.1825503,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 86.1825503,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 86.1825503,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 86.1825503,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 86.1825503,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 86.1825503,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "record",
+    "big": "195",
+    "unit": "lb × 8",
+    "l1": "Charge max · +5 lb",
+    "old": "Avant : 190 lb × 8"
+   },
+   {
+    "k": "seance",
+    "l2": "1 560 lb soulevées"
+   }
+  ],
+  "fin": {
+   "sub": "+5 lb · charge max",
+   "figs": [
+    "52 min durée",
+    "1 série",
+    "1 560 lb soulevées"
+   ]
+  }
+ },
+ {
+  "why": "en livres, séries notées en kg : nombres affichés arrondis, écart cohérent",
+  "d": {
+   "name": "Pecs",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": true,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "développécouchébarre",
+     "name": "Développé couché barre",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 82.5,
+       "r": 8
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 80,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 80,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 80,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 80,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 80,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 80,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 80,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 80,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "record",
+    "big": "181,9",
+    "unit": "lb × 8",
+    "l1": "Charge max · +5,5 lb",
+    "old": "Avant : 176,4 lb × 8"
+   },
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "exercice en durée : le temps, pas des kilos",
+  "d": {
+   "name": "Abdos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 480000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "gainageplanche",
+     "name": "Gainage planche",
+     "mt": "time",
+     "sets": [
+      {
+       "w": 0,
+       "r": 0,
+       "sec": 135
+      },
+      {
+       "w": 0,
+       "r": 0,
+       "sec": 60
+      }
+     ],
+     "all": {
+      "n": 0,
+      "charge": null,
+      "reps": null,
+      "volume": null,
+      "aid": null,
+      "time": {
+       "w": 0,
+       "r": 0,
+       "d": 1796835600000,
+       "sec": 120
+      },
+      "dist": null
+     },
+     "year": {
+      "n": 0,
+      "charge": null,
+      "reps": null,
+      "volume": null,
+      "aid": null,
+      "time": {
+       "w": 0,
+       "r": 0,
+       "d": 1796835600000,
+       "sec": 120
+      },
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "record",
+    "big": "2:15",
+    "unit": "minutes",
+    "l1": "Durée max · +15 s",
+    "old": "Avant : 2:00"
+   },
+   {
+    "k": "seance",
+    "big": "2",
+    "l1": "8 min · 1 exercice",
+    "l2": "3 min d’effort"
+   }
+  ],
+  "fin": {
+   "sub": "+15 s · durée max",
+   "figs": [
+    "8 min durée",
+    "2 séries",
+    "3 min d’effort"
+   ]
+  }
+ },
+ {
+  "why": "durée de moins d’une minute",
+  "d": {
+   "name": "Abdos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "gainage",
+     "name": "Gainage",
+     "mt": "time",
+     "sets": [
+      {
+       "w": 0,
+       "r": 0,
+       "sec": 45
+      }
+     ],
+     "all": {
+      "n": 0,
+      "charge": null,
+      "reps": null,
+      "volume": null,
+      "aid": null,
+      "time": {
+       "w": 0,
+       "r": 0,
+       "d": 1796835600000,
+       "sec": 40
+      },
+      "dist": null
+     },
+     "year": {
+      "n": 0,
+      "charge": null,
+      "reps": null,
+      "volume": null,
+      "aid": null,
+      "time": {
+       "w": 0,
+       "r": 0,
+       "d": 1796835600000,
+       "sec": 40
+      },
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "big": "45",
+    "unit": "secondes",
+    "l1": "Durée max · +5 s",
+    "old": "Avant : 40 s"
+   },
+   {
+    "l2": "45 s d’effort"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "distance",
+  "d": {
+   "name": "Cardio",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "course",
+     "name": "Course",
+     "mt": "dist",
+     "sets": [
+      {
+       "w": 0,
+       "r": 0,
+       "km": 5.2,
+       "sec": 1500
+      }
+     ],
+     "all": {
+      "n": 0,
+      "charge": null,
+      "reps": null,
+      "volume": null,
+      "aid": null,
+      "time": {
+       "w": 0,
+       "r": 0,
+       "d": 1796835600000,
+       "sec": 1500,
+       "km": 4.8
+      },
+      "dist": {
+       "w": 0,
+       "r": 0,
+       "d": 1796835600000,
+       "sec": 1500,
+       "km": 4.8
+      }
+     },
+     "year": {
+      "n": 0,
+      "charge": null,
+      "reps": null,
+      "volume": null,
+      "aid": null,
+      "time": {
+       "w": 0,
+       "r": 0,
+       "d": 1796835600000,
+       "sec": 1500,
+       "km": 4.8
+      },
+      "dist": {
+       "w": 0,
+       "r": 0,
+       "d": 1796835600000,
+       "sec": 1500,
+       "km": 4.8
+      }
+     }
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "big": "5,2",
+    "unit": "km",
+    "l1": "Distance max · +0,4 km",
+    "old": "Avant : 4,8 km"
+   },
+   {
+    "k": "seance",
+    "l2": "25 min d’effort"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "poids du corps : les répétitions, et un total en répétitions",
+  "d": {
+   "name": "Maison sans matériel",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 2100000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "pompes",
+     "name": "Pompes",
+     "mt": "r",
+     "sets": [
+      {
+       "w": 0,
+       "r": 14
+      },
+      {
+       "w": 0,
+       "r": 12
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 0,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 0,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 0,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 0,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 0,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 0,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 0,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 0,
+       "r": 12,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    },
+    {
+     "id": "squats",
+     "name": "Squats",
+     "mt": "r",
+     "sets": [
+      {
+       "w": 0,
+       "r": 25
+      },
+      {
+       "w": 0,
+       "r": 25
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "big": "14",
+    "unit": "reps",
+    "l1": "Reps max · +2 reps",
+    "old": "Avant : 12 reps"
+   },
+   {
+    "k": "seance",
+    "l1": "35 min · 2 exercices",
+    "l2": "76 répétitions"
+   }
+  ],
+  "fin": {
+   "figs": [
+    "35 min durée",
+    "4 séries",
+    "76 répétitions"
+   ]
+  }
+ },
+ {
+  "why": "lesté : le poids ajouté",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "tractions",
+     "name": "Tractions",
+     "mt": "lest",
+     "sets": [
+      {
+       "w": 20,
+       "r": 6
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 15,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 15,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 15,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 15,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 15,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 15,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 15,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 15,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "big": "+20",
+    "unit": "kg × 6",
+    "l1": "Charge max · +5 kg",
+    "old": "Avant : +15 kg × 8"
+   },
+   {
+    "l2": "120 kg soulevés"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "assisté : moins d’aide, et l’aide n’est jamais du poids soulevé",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "tractionsassistées",
+     "name": "Tractions assistées",
+     "mt": "assist",
+     "sets": [
+      {
+       "w": 20,
+       "r": 8
+      },
+      {
+       "w": 20,
+       "r": 8
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    },
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "big": "20",
+    "unit": "kg d’aide × 8",
+    "l1": "5 kg d’aide en moins",
+    "old": "Avant : aide 25 kg × 8"
+   },
+   {
+    "k": "seance",
+    "big": "3",
+    "l2": "600 kg soulevés"
+   }
+  ],
+  "fin": {
+   "sub": "5 kg d’aide en moins",
+   "figs": [
+    "52 min durée",
+    "3 séries",
+    "600 kg soulevés"
+   ]
+  }
+ },
+ {
+  "why": "assisté seul : pas de kilos, des répétitions",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "tractionsassistées",
+     "name": "Tractions assistées",
+     "mt": "assist",
+     "sets": [
+      {
+       "w": 20,
+       "r": 8
+      },
+      {
+       "w": 20,
+       "r": 7
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 20,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 20,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 20,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 20,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 20,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 20,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 20,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 20,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "seance",
+    "l2": "15 répétitions"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "assisté, enfin sans aide",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "tractionsassistées",
+     "name": "Tractions assistées",
+     "mt": "assist",
+     "sets": [
+      {
+       "w": 0,
+       "r": 5
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 5,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 5,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 5,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 5,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 5,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 5,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 5,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 5,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "big": "5",
+    "unit": "reps sans aide",
+    "l1": "Sans aide · 5 kg d’aide en moins",
+    "old": "Avant : aide 5 kg × 8"
+   },
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "nom très long : écrit en entier",
+  "d": {
+   "name": "Épaules",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "élévationfrontalehaltèrebrastendusjusquaudessusdelatête",
+     "name": "Élévation frontale haltère bras tendus jusqu’au-dessus de la tête",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 12,
+       "r": 10
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 11,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 11,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 11,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 11,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 11,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 11,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 11,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 11,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "name": "Élévation frontale haltère bras tendus jusqu’au-dessus de la tête",
+    "big": "12"
+   },
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "charges cachées : le progrès reste, ni la charge, ni « avant », ni le total",
+  "d": {
+   "name": "Haut du corps A",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "développéinclinéhaltères",
+     "name": "Développé incliné haltères",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 32,
+       "r": 8
+      },
+      {
+       "w": 32,
+       "r": 7
+      },
+      {
+       "w": 32,
+       "r": 7
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 30,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    },
+    {
+     "id": "tiragevertical",
+     "name": "Tirage vertical",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      },
+      {
+       "w": 60,
+       "r": 10
+      },
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    },
+    {
+     "id": "écartépoulie",
+     "name": "Écarté poulie",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 15,
+       "r": 12
+      },
+      {
+       "w": 15,
+       "r": 12
+      },
+      {
+       "w": 15,
+       "r": 12
+      }
+     ],
+     "all": null,
+     "year": null
+    },
+    {
+     "id": "rowingassis",
+     "name": "Rowing assis",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 55,
+       "r": 10
+      },
+      {
+       "w": 55,
+       "r": 10
+      },
+      {
+       "w": 55,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    },
+    {
+     "id": "curlincliné",
+     "name": "Curl incliné",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 14,
+       "r": 10
+      },
+      {
+       "w": 14,
+       "r": 10
+      },
+      {
+       "w": 14,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {
+   "hide": true
+  },
+  "cards": [
+   {
+    "big": "+2",
+    "unit": "kg de mieux",
+    "l1": "Charge max",
+    "old": ""
+   },
+   {
+    "k": "seance",
+    "big": "15",
+    "l1": "52 min · 5 exercices",
+    "l2": ""
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "charges cachées, record de reps",
+  "d": {
+   "name": "Bras",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "curl",
+     "name": "Curl",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 20,
+       "r": 12
+      }
+     ],
+     "all": {
+      "n": 2,
+      "charge": {
+       "w": 22,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 20,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 20,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 20,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 2,
+      "charge": {
+       "w": 22,
+       "r": 6,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 20,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 20,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 20,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {
+   "hide": true
+  },
+  "cards": [
+   {
+    "big": "+2",
+    "unit": "reps de mieux",
+    "l1": "Reps max",
+    "old": ""
+   },
+   {
+    "k": "seance",
+    "l2": ""
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "charges cachées, assisté",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "tractionsassistées",
+     "name": "Tractions assistées",
+     "mt": "assist",
+     "sets": [
+      {
+       "w": 20,
+       "r": 8
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 25,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {
+   "hide": true
+  },
+  "cards": [
+   {
+    "big": "−5",
+    "unit": "kg d’aide",
+    "l1": "Moins d’aide",
+    "old": ""
+   },
+   {
+    "k": "seance",
+    "l2": "8 répétitions"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "charges cachées : une durée ou des reps au poids du corps ne cachent rien",
+  "d": {
+   "name": "Abdos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "gainage",
+     "name": "Gainage",
+     "mt": "time",
+     "sets": [
+      {
+       "w": 0,
+       "r": 0,
+       "sec": 135
+      }
+     ],
+     "all": {
+      "n": 0,
+      "charge": null,
+      "reps": null,
+      "volume": null,
+      "aid": null,
+      "time": {
+       "w": 0,
+       "r": 0,
+       "d": 1796835600000,
+       "sec": 120
+      },
+      "dist": null
+     },
+     "year": {
+      "n": 0,
+      "charge": null,
+      "reps": null,
+      "volume": null,
+      "aid": null,
+      "time": {
+       "w": 0,
+       "r": 0,
+       "d": 1796835600000,
+       "sec": 120
+      },
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {
+   "hide": true
+  },
+  "cards": [
+   {
+    "big": "2:15",
+    "old": "Avant : 2:00"
+   },
+   {
+    "k": "seance",
+    "l2": "2 min d’effort"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "durée de 4 min : pas écrite",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 240000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "l1": "1 exercice"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "durée de 5 min : écrite",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 300000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "l1": "5 min · 1 exercice"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "durée de 65 min : écrite",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3900000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "l1": "1 h 05 · 1 exercice"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "durée de 240 min : écrite",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 14400000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "l1": "4 h 00 · 1 exercice"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "durée de 241 min : pas écrite",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 14460000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "l1": "1 exercice"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "durée de 18000 min : pas écrite",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 1080000000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "l1": "1 exercice"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "durée de None min : pas écrite",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": null,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "l1": "1 exercice"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "durée inconnue ou bizarre, sans record : deux chiffres sur l’écran",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": null,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": null,
+  "fin": {
+   "figs": [
+    "1 exercice",
+    "600 kg soulevés"
+   ]
+  }
+ },
+ {
+  "why": "durée inconnue, avec un record : séries, exercices, total",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": null,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 55,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 55,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 55,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 55,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 55,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 55,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 55,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 55,
+       "r": 10,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {},
+  "cards": null,
+  "fin": {
+   "figs": [
+    "1 série",
+    "1 exercice",
+    "600 kg soulevés"
+   ]
+  }
+ },
+ {
+  "why": "séance vide : aucune carte, aucun « 0 »",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 180000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": []
+  },
+  "o": {},
+  "cards": [],
+  "fin": {
+   "empty": true,
+   "figs": [],
+   "more": "",
+   "recs": 0
+  }
+ },
+ {
+  "why": "même exercice deux fois dans la séance : compté une fois",
+  "d": {
+   "name": "Pecs",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    },
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 8
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "big": "2",
+    "l1": "52 min · 1 exercice"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "rest-pause « 6+3+2 » : sa plus longue mini-série pour le record, tout compte dans le total",
+  "d": {
+   "name": "Bras",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "curl",
+     "name": "Curl",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 12,
+       "r": 11,
+       "k": "rp",
+       "rp": [
+        6,
+        3,
+        2
+       ]
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "big": "12",
+    "unit": "kg × 6"
+   },
+   {
+    "l2": "132 kg soulevés"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "négatives et partielles : pas de record",
+  "d": {
+   "name": "Bras",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Jambes",
+    "rest": 1
+   },
+   "ex": [
+    {
+     "id": "curl",
+     "name": "Curl",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 30,
+       "r": 5,
+       "k": "ng"
+      }
+     ],
+     "all": {
+      "n": 1,
+      "charge": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     },
+     "year": {
+      "n": 1,
+      "charge": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "reps": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "volume": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "aid": {
+       "w": 10,
+       "r": 8,
+       "d": 1796835600000
+      },
+      "time": null,
+      "dist": null
+     }
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "prochaine séance sans jour fixe",
+  "d": {
+   "name": "Dos",
+   "day": "mer. 16 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1788451200000,
+   "week": 2,
+   "next": {
+    "name": "Bras",
+    "rest": null
+   },
+   "ex": [
+    {
+     "id": "rowing",
+     "name": "Rowing",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 60,
+       "r": 10
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": null,
+  "fin": {
+   "next": "Prochaine séance : Bras"
+  }
+ },
+ {
+  "why": "surprise : éteinte par défaut",
+  "d": {
+   "name": "Jambes",
+   "day": "jeu. 24 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1793988000000,
+   "max": 5000,
+   "week": 1,
+   "next": null,
+   "ex": [
+    {
+     "id": "x",
+     "name": "Presse",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 21
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {},
+  "cards": [
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "surprise : 1re séance qui dépasse le poids d'un éléphant ; elle porte aussi les chiffres de la séance",
+  "d": {
+   "name": "Jambes",
+   "day": "jeu. 24 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1793988000000,
+   "max": 5000,
+   "week": 1,
+   "next": null,
+   "ex": [
+    {
+     "id": "x",
+     "name": "Presse",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 21
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {
+   "sur": true
+  },
+  "cards": [
+   {
+    "k": "surprise",
+    "top": "Aujourd’hui, j’ai soulevé",
+    "big": "6 100",
+    "unit": "kg",
+    "name": "le poids d’un éléphant",
+    "obj": "elephant",
+    "day": "jeu. 24 déc.",
+    "figs": [
+     {
+      "v": "52 min",
+      "u": "durée"
+     },
+     {
+      "v": "3",
+      "u": "séries"
+     },
+     {
+      "v": "1",
+      "u": "exercice"
+     },
+     {
+      "v": "6 100",
+      "u": "kg soulevés"
+     }
+    ]
+   },
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "surprise : jamais deux fois le même objet",
+  "d": {
+   "name": "Jambes",
+   "day": "jeu. 24 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1793988000000,
+   "max": 6050,
+   "week": 1,
+   "next": null,
+   "ex": [
+    {
+     "id": "x",
+     "name": "Presse",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 21
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {
+   "sur": true
+  },
+  "cards": [
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "surprise : le plus lourd des objets dépassés d'un coup",
+  "d": {
+   "name": "Jambes",
+   "day": "jeu. 24 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1793988000000,
+   "max": 450,
+   "week": 1,
+   "next": null,
+   "ex": [
+    {
+     "id": "x",
+     "name": "Presse",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 100,
+       "r": 8
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {
+   "sur": true
+  },
+  "cards": [
+   {
+    "k": "surprise",
+    "name": "le poids d’une vache"
+   },
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "surprise : prend la place de l'étape",
+  "d": {
+   "name": "Jambes",
+   "day": "jeu. 24 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 10,
+   "first": 1793988000000,
+   "max": 5000,
+   "week": 1,
+   "next": null,
+   "ex": [
+    {
+     "id": "x",
+     "name": "Presse",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 21
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {
+   "sur": true
+  },
+  "cards": [
+   {
+    "k": "surprise"
+   },
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "surprise : pas à la toute 1re séance",
+  "d": {
+   "name": "Jambes",
+   "day": "jeu. 24 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 1,
+   "first": 1793988000000,
+   "max": null,
+   "week": 1,
+   "next": null,
+   "ex": [
+    {
+     "id": "x",
+     "name": "Presse",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 21
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {
+   "sur": true
+  },
+  "cards": [
+   {
+    "k": "etape"
+   },
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "surprise : charges cachées, pas de surprise et pas de total dans les chiffres",
+  "d": {
+   "name": "Jambes",
+   "day": "jeu. 24 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1793988000000,
+   "max": 5000,
+   "week": 1,
+   "next": null,
+   "ex": [
+    {
+     "id": "x",
+     "name": "Presse",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 21
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {
+   "sur": true,
+   "hide": true
+  },
+  "cards": [
+   {
+    "k": "seance",
+    "figs": [
+     {
+      "v": "52 min",
+      "u": "durée"
+     },
+     {
+      "v": "3",
+      "u": "séries"
+     },
+     {
+      "v": "1",
+      "u": "exercice"
+     }
+    ]
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "surprise : l'aide d'un exercice assisté ne compte pas",
+  "d": {
+   "name": "Jambes",
+   "day": "jeu. 24 déc.",
+   "now": 1797444000000,
+   "lb": false,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1793988000000,
+   "max": 5000,
+   "week": 1,
+   "next": null,
+   "ex": [
+    {
+     "id": "x",
+     "name": "Presse",
+     "mt": "assist",
+     "sets": [
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 21
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {
+   "sur": true
+  },
+  "cards": [
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ },
+ {
+  "why": "surprise : en livres, le total est en lb",
+  "d": {
+   "name": "Jambes",
+   "day": "jeu. 24 déc.",
+   "now": 1797444000000,
+   "lb": true,
+   "durMs": 3120000,
+   "n": 7,
+   "first": 1793988000000,
+   "max": 5000,
+   "week": 1,
+   "next": null,
+   "ex": [
+    {
+     "id": "x",
+     "name": "Presse",
+     "mt": "wr",
+     "sets": [
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 20
+      },
+      {
+       "w": 100,
+       "r": 21
+      }
+     ],
+     "all": null,
+     "year": null
+    }
+   ]
+  },
+  "o": {
+   "sur": true
+  },
+  "cards": [
+   {
+    "k": "surprise",
+    "big": "13 448",
+    "unit": "lb",
+    "name": "le poids d’un éléphant"
+   },
+   {
+    "k": "seance"
+   }
+  ],
+  "fin": null
+ }
+]
