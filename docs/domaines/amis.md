@@ -33,6 +33,10 @@ Source : conversation claude.ai « Amis » (99c60807-9ad1-41ad-a3a3-70905c3a1564
 - Fonctions : `viewFriends`, `frProfileView`, `frProfileCard`, `frShareBtn`, `frHooks`, `frApply`, `frBuild`, `frHash`, `frLoad`, `frLoadShares`, `frApi`, `frRpc`, `frInit`, `frOn`, `frAvail`, `frErr`, `frFriends`, `frRequests`, `frSent`, `frMeId` ; `FR_ACT`, `FR_KIND` ; actions `frEnable`, `frDisable`, `frCreate`, `frRename`, `frPublic`, `frInvite`, `frAdd`, `frAnswer`, `frOpen`, `frBack`, `frSec`, `frShare`, `frUnshare`, `frCopy`, `frRemove`, `frSetT` ; état `S.frView`, `S.frSec`, `S.frSet`, `S.frConfirm`, `S.frPrefill`.
 - SQL (`dev/schema.sql`, partie AMIS) : tables `fr_profiles`, `fr_links`, `fr_shares` ; fonctions `fr_add`, `fr_answer`, `fr_me`, `fr_leave`, `fr_is_friend`, `fr_can_see` ; politiques RLS (« fr profils le sien / lecture », « fr liens lecture / retirer », « fr partages les miens / lecture »). Testé sur Postgres 16 local : 11 tests de confidentialité OK, script relançable.
 
+### D. Sécurité avant la sortie (24/12, branche `claude/securite-avant-sortie`, pas publiée)
+- **Un espace par compte sur l'appareil** (`dev/src/comptes.js`) : seul l'espace du compte connecté est envoyé ; se déconnecter n'efface rien ; notes prises sans compte et ancienne version reprises sans perte. Même règle dans `mobile/src/data/comptes.ts` (synchro native, pas encore utilisée par l'app). Test `testcomptes.py`.
+- **Fausse sauvegarde sans danger** : les valeurs venues des données passent par `esc()`, `escv()` ou `+x` là où elles s'affichent. Tout nouvel affichage doit faire pareil ; `testrestaure.py` le contrôle sur tous les écrans.
+
 ## 3. Décisions validées par Vuthy
 - (20/11) « est-ce que la fonctionnalité des amis est dispo dans les autres applis ? j'aimerais bien l'ajouter… partager des séances/photos… recette ou diète ou journée diète » → proposition → **« ok parfait prends les meilleures fonctionnalités de Hevy j'aime bcp et MyNetDiary ça me paraît très bien si tu mélanges les deux »** → section 10 du cahier des charges.
 - (20/11) **« ou plus tard mettre l'app grand public donc ils peuvent aussi suivre diète et séance »** → V4 multi-comptes, V5 ouverture au public (10.6).
@@ -77,12 +81,16 @@ Source : conversation claude.ai « Amis » (99c60807-9ad1-41ad-a3a3-70905c3a1564
 - Le Test a signalé `testdish2.py` comme vieux test qui échoue.
 - Un premier refus d'écriture GitHub venait d'un contrôle de sécurité de la session (accès demandé de lui-même), accordé après confirmation de Vuthy.
 
+- Amis lot 1 (`sec/amis`) a été écrit avant les espaces par compte : à la fusion, vérifier que ses réglages et son cache restent propres à chaque compte.
+- Se déconnecter n'annule pas la session côté serveur (choix à valider) ; une règle de contenu (CSP) serait une 2e protection, pas faite.
+
 ## 9. État de la branche
 - `sec/amis` depuis `integ-lot1` (rebasée sur la dernière version), commit **`fcc2301`** « Amis lot 1 : profil Alimentation/Sport, ajout par code ou pseudo, privé/public, copie en 1 tap, SQL + RLS », poussé. Tests : `testamis.py` 33/33 (faux serveur Supabase), `testscenarios.py` 69/69. **Prêt à fusionner** selon Claude.
 - Commits sur `main` (phase B) : « Photos réalistes des plats créés par l'IA (Pollinations), réglages Profil → Photos des plats » ; « Photos des plats plus grandes, plus de bouton « Nouvelle photo » » ; « Photos des plats : taille intermédiaire ».
 - **Attend Vuthy** : (1) coller la partie AMIS de `dev/schema.sql` dans Supabase SQL Editor et l'exécuter ; (2) Authentication → Sign In / Providers → Email → activer « Allow new users to sign up » ; (3) dire à la Coordination que `sec/amis` est prête ; (4) coller la clé Pollinations dans Profil → Photos des plats et vérifier une première vraie photo ; faire les Quêtes.
 
 ## 10. Prochaines étapes
+- **Sécurité (24/12)** : Vuthy valide V411 à V417, puis « publie » ; relancer `testcomptes.py` et `testrestaure.py` après la fusion.
 - **Proposition du bloc 3, livraison B (03/12, à valider par Vuthy, rien d'exécuté)** — l'écran Progrès › Records a un onglet « Amis » (derniers records des amis, classement entre amis par exercice) **prêt mais caché** : il n'apparaît que si Amis est actif et qu'un ami partage un record (`friendRecords()` dans `dev/src/progres.js`). Il manque côté Amis :
   1. **un type de partage `record`** dans `fr_shares` : `title` = nom de l'exercice, `summary` = « 150 kg × 3 », `payload` = `{ exId, mt, type, w, r, sec, km, e1rm, date }` (`type` = le type du record depuis la correction du 03/12 au soir : `charge`, `one`, `aid`, `reps`, `volume`, `time` ou `dist`, affiché en clair « charge max », « reps max »… ; `e1rm` = score de la série : 1RM estimé, avec le poids du corps pour lesté / assisté, utilisé par la bascule « 1RM estimé » du classement ; `w` × `r` = la série, utilisée par « Charge max »). Si l'exercice n'existe pas chez l'ami qui lit (exercice perso, variante), Progrès affiche le `title` et prend `mt` du partage ; un `name` dans le payload serait aussi lu (relecture du 03/12) ;
   2. **un réglage « Partager mes records »** dans le profil Amis, ~~non par défaut~~ (**allumé dès qu'Amis est activé**, décidé le 05/12) ; quand il est allumé, chaque nouveau record (écran Records) est partagé ; il reste visible seulement par ceux qui voient déjà le profil (`fr_can_see` : amis, ou tout le monde si profil public) ;
