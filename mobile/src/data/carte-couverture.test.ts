@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { COUVERTURE, crCouv, cvCas, cvGlisse, cvPlace, cvTextes, cvZoom, type Photo } from './carte-couverture.ts';
+import { COUVERTURE, crCouv, crGagne, crPartage, crTirage, cvCas, cvGlisse, cvPlace, cvTextes, cvZoom, type Photo } from './carte-couverture.ts';
+import { ctMisDeCote, ctStyles, type Tirage } from './carte-tirage.ts';
 import { cdCard, LIBRES } from './carte-modeles.ts';
 import type { CrData, CrEx } from './cartes.ts';
 
@@ -58,4 +59,15 @@ test('texte lisible même sur une photo toute blanche', () => {
   for (const sq of [false, true]) { const g = cdCard(crCouv(REC())!, { sq, photo: p }), v = g.items[1]; assert.ok(v.t === 'p' && typeof v.fill === 'object'); const C = (v.fill as unknown as { c: [number, string, number][] }).c;
     const op = (y: number) => { const n = C.findIndex(c => c[0] >= y), a = C[Math.max(0, n - 1)], b = C[n]; return b[0] === a[0] ? b[2] : a[2] + (b[2] - a[2]) * (y - a[0]) / (b[0] - a[0]); };
     for (const t of g.items) if (t.t === 't') assert.ok(1.05 / (lum(1 - op((t.y - t.fs * 0.35) / g.h)) + 0.05) >= 3, `${sq ? 'carré' : 'story'} : ${t.s}`); }
+});
+test('cartes mises de côté : aucune ne sort, sur 540 séances, même rangées avec un ancien style', () => {
+  assert.equal(ctMisDeCote.montrer, false, 'le réglage est livré éteint'); let n = 0; const K = Object.keys(CAS), MOTS = /hippopotame|éléphant|girafe|vache|valise|recherche|K\.O\.|monstre|La Fonte|Récompense|litre/i;
+  for (let i = 0; i < 540; i++) { const k = K[i % K.length], d = { ...CAS[k], id: `w-${i}`, n: k === 'p' ? 1 : k === 'e' ? 50 : 101 + i % 40 }, old: Tirage | null = [null, { k: 'couv' }, { k: 'tour' }, { k: 'ko', t: 'a' }, { k: 'une', t: 'a1', p: 'a' }, { k: 'avis', t: 'a' }, { k: 'monstre' }][i % 7] as Tirage | null, keep = JSON.stringify(old);
+    assert.deepEqual(crTirage(d, [{ k: 'ko' }]), { k: 'couv' }); const g = crGagne(d, old, { hide: i % 3 === 0 })!, P = crPartage(d, old, i % 2 === 0, {}); assert.equal(g.k, 'couv'); assert.deepEqual(P.map(c => c.k), ['couv']); assert.equal(JSON.stringify(old), keep);
+    const D2 = cdCard(g, {}); assert.ok(D2.items.every(x => x.t !== 'c'), 'pas de disque'); assert.ok(!MOTS.test(JSON.stringify([g, D2]))); n++; }
+  assert.equal(n, 540); assert.equal(crTirage(D({ ex: [] })), null); assert.equal(crGagne(D({ ex: [] }), null), null); assert.deepEqual(crPartage(D({ ex: [] }), null, true), []);
+});
+test('réglage rallumé : les cartes de côté reviennent, une carte gagnée en couverture reste une couverture', () => {
+  ctMisDeCote.montrer = true; try { const d = REC(); assert.ok(ctStyles(d).includes(crTirage(d)!.k as never)); assert.equal(crGagne(d, { k: 'ko', t: 'a' })!.k, 'ko'); assert.equal(crGagne(d, { k: 'couv' })!.k, 'couv'); assert.deepEqual(crPartage(d, { k: 'ko', t: 'a' }, true).map(c => c.k), ['couv', 'ko']); assert.equal(crPartage(d, { k: 'ko' }, false).length, 1); }
+  finally { ctMisDeCote.montrer = false; }
 });

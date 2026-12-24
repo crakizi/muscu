@@ -24,23 +24,23 @@ const crWho = o => (o.show ? String(o.who || "").trim().slice(0, 24) : "");
 const crDraw = (c, o, id) => { const p = id && c.k === "couv" ? cpGet(id) : null; return cdCard(c, { m: o.m, sq: o.sq, tr: o.tr, bw: o.bw, who: crWho(o), photo: p ? Object.assign({}, p, { src: o.bw ? p.nb : p.src }) : null }); };
 
 // ---------- la collection ----------
-// Une carte gagnée = un petit document à part, « card-<identifiant de la séance> » : { k, t, p, at, o } (style, textes, gagnée le, ouverte le). La
+// Une carte gagnée = un petit document à part, « card-<identifiant de la séance> » : { k, t, p, at, o } (style : couv, textes des anciens styles, gagnée le, ouverte le). La
 // séance n'est jamais changée, la carte est redessinée à partir d'elle. Séance corrigée : sa carte suit. Séance supprimée : sa carte n'est plus
 // montrée, mais le document reste (« Annuler » la suppression la fait revenir). Suit la synchro et la sauvegarde comme le reste.
 const ckGet = id => Store.get("card-" + id);
 const ckList = () => Store.ids("card-").map(k => ({ id: k.slice(5), c: Store.get(k), w: Store.get(k.slice(5)) })).filter(x => x.w && !x.w.live && (x.w.ex || []).some(e => statSets(e).length)).sort((a, b) => a.w.start - b.w.start);
 function ckWin(id) { // à la fin d'une séance ; déjà gagnée (séance rouverte puis finie) : la même carte
-  const d = crData(id); if (!d) return null; if (ckGet(id)) return ckGet(id); const c = crTirer(d, ckList().filter(x => x.w.start < d.start).map(x => x.c)); if (!c) return null;
+  const d = crData(id); if (!d) return null; if (ckGet(id)) return ckGet(id); const c = crTirage(d, ckList().filter(x => x.w.start < d.start).map(x => x.c)); if (!c) return null;
   Store.set("card-" + id, Object.assign(c, { at: Date.now() })); return ckGet(id);
 }
 const ckOpen = id => { const c = ckGet(id); if (c && !c.o) Store.set("card-" + id, Object.assign({}, c, { o: Date.now() })); };
-const ckPic = (id, sq) => { const d = crData(id), o = crOpts(), c = d && crHist(d, ckGet(id), o); return c ? cdSvg(crDraw(c, sq ? Object.assign({}, o, { sq: true, tr: false }) : Object.assign({}, o, { tr: false })), `role="img" aria-label="${esc(crAlt(c))}"`) : ""; };
+const ckPic = (id, f) => { const d = crData(id), o = crOpts(), c = d && crGagne(d, ckGet(id), o); return c ? cdSvg(crDraw(c, Object.assign({}, o, { tr: false }, f), id), `role="img" aria-label="${esc(crAlt(c))}"`) : ""; };
 const CK_BAG = '<svg viewBox="0 0 120 150" aria-hidden="true"><path d="M12 14l8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6v122l-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6z" fill="currentColor"/><path d="M12 30h96M12 120h96" stroke="var(--card)" stroke-width="2.5" opacity=".6"/></svg>'; // pochette provisoire
 // Progrès › Séances › « Mes cartes »
 const albumRowHTML = () => { const n = ckList().length; return n ? `<button class="card finmore" data-act="album">${finStar}<span class="grow">Mes cartes</span><span class="mut">${n} ›</span></button>` : ""; };
 function albumHTML() {
   const L = ckList().reverse(), N = S.albN || 12;
-  return `<div data-u="muscu">${pgHead("Mes cartes")}<div class="ckgrid">${L.slice(0, N).map(x => `<button class="ckit" data-act="ckTap" data-v="${esc(x.id)}">${x.c.o ? ckPic(x.id, true) : `<span class="ckbag">${CK_BAG}<b>À ouvrir</b></span>`}<span class="xs mut">${esc(x.w.name || "Séance")} · ${fmtDay(dateKey(new Date(x.w.start)))}</span></button>`).join("")}</div>
+  return `<div data-u="muscu">${pgHead("Mes cartes")}<div class="ckgrid">${L.slice(0, N).map(x => `<button class="ckit" data-act="ckTap" data-v="${esc(x.id)}">${x.c.o ? ckPic(x.id, { sq: false }) : `<span class="ckbag">${CK_BAG}<b>À ouvrir</b></span>`}<span class="xs mut">${esc(x.w.name || "Séance")} · ${fmtDay(dateKey(new Date(x.w.start)))}</span></button>`).join("")}</div>
     ${L.length > N ? `<button class="ghost" style="width:100%" data-act="albMore">Voir les ${L.length - N} autres</button>` : ""}</div>`;
 }
 
@@ -71,17 +71,17 @@ function finRecSheet() {
 // ---------- « Partager » ----------
 const crFileOk = () => { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File([new Blob(["x"], { type: "image/png" })], "x.png", { type: "image/png" })] })); } catch (e) { return false; } };
 const crAlt = c => [c.top, `${c.big} ${c.unit}`.trim(), c.name, c.l1, c.l2, c.old].filter(Boolean).join(", ");
-// la couverture d'abord (avec ou sans photo), puis la carte gagnée (pas tant que sa pochette est fermée). Séance jamais « gagnée » (importée, ancienne, notée
-// après coup) : une carte aussi, toujours la même, sans entrer dans la collection
-const ptCards = () => { const d = S.pt && crData(S.pt.id); if (!d) return []; const c = ckGet(S.pt.id), o = { hide: crOpts().hide }; return [crCouv(d, o), c && !c.o ? null : crHist(d, c, o)].filter(Boolean); };
+// la couverture de la séance (crPartage). Séance jamais « gagnée » (importée, ancienne, notée après coup) : une couverture aussi, sans entrer
+// dans la collection
+const ptCards = () => { const d = S.pt && crData(S.pt.id); if (!d) return []; const c = ckGet(S.pt.id), o = { hide: crOpts().hide }; return crPartage(d, c, !c || !!c.o, o); };
 function viewPartage() {
   const L = ptCards(), o = crOpts(); if (!L.length) { S.tab = S.pt && S.pt.from === "histw" ? "histw" : "workout"; return S.tab === "histw" ? viewHistW() : viewWorkout(); }
   const p = S.pt; p.i = Math.min(p.i || 0, L.length - 1);
   const cv = L[p.i].k === "couv", seg = (k, on, txt, cl) => `<button role="radio" aria-checked="${on}" class="${on ? "on" : ""} ${cl || ""}" data-act="ptSet" data-k="${k}">${txt}</button>`;
   return `<div class="ptp ${cv ? "cv" : ""}" data-u="muscu"><div class="pttop"><button class="mfback" data-act="ptBack">‹ Retour</button><b>Partager</b><span></span></div>
-    <div class="ptcar ${o.sq ? "sq" : ""} ${cdLibres().length > 1 ? "mod" : ""}" id="ptCar" tabindex="0" aria-label="Cartes à partager : glisse pour changer">${L.map(c => `<div class="ptit ${o.tr ? "tr" : ""}">${cdSvg(crDraw(c, o, p.id), `role="img" aria-label="${esc(crAlt(c))}"`)}</div>`).join("")}</div>
-    <div class="ptdots">${L.length > 1 ? L.map((c, i) => `<button class="${i === p.i ? "on" : ""}" data-act="ptGo" data-i="${i}" aria-label="Carte ${i + 1} sur ${L.length}"><i></i></button>`).join("") : ""}</div>
-    ${cdLibres().length > 1 ? `<div class="ptmod" role="radiogroup" aria-label="Modèle">${cdLibres().map(m => `<button role="radio" aria-checked="${m === cdModele(o.m)}" class="${m === cdModele(o.m) ? "on" : ""}" data-act="ptMod" data-m="${esc(m.id)}">${esc(m.name)}</button>`).join("")}</div>` : ""}
+    <div class="ptcar ${o.sq ? "sq" : ""} ${ctMisDeCote.montrer && cdLibres().length > 1 ? "mod" : ""}" id="ptCar" tabindex="0" aria-label="${L.length > 1 ? "Cartes à partager : glisse pour changer" : "Carte à partager"}">${L.map(c => `<div class="ptit ${o.tr ? "tr" : ""}">${cdSvg(crDraw(c, o, p.id), `role="img" aria-label="${esc(crAlt(c))}"`)}</div>`).join("")}</div>
+    ${L.length > 1 ? `<div class="ptdots">${L.map((c, i) => `<button class="${i === p.i ? "on" : ""}" data-act="ptGo" data-i="${i}" aria-label="Carte ${i + 1} sur ${L.length}"><i></i></button>`).join("")}</div>` : `<div class="ptun"></div>`}
+    ${ctMisDeCote.montrer && cdLibres().length > 1 ? `<div class="ptmod" role="radiogroup" aria-label="Modèle">${cdLibres().map(m => `<button role="radio" aria-checked="${m === cdModele(o.m)}" class="${m === cdModele(o.m) ? "on" : ""}" data-act="ptMod" data-m="${esc(m.id)}">${esc(m.name)}</button>`).join("")}</div>` : ""}
     <div class="finseg" role="radiogroup" aria-label="Fond">${seg("coul", !o.tr && !(cv && o.bw), "Couleur", o.tr ? "" : "onx")}${seg("bw", !o.tr && o.bw, "Noir et blanc", "cvo")}${seg("tr", o.tr, "Transparent")}</div>
     <div class="cptwo">${cpGet(p.id) ? `<button class="cpb cvo" data-act="cpOpen">Ma photo</button>` : `<label class="cpb cvo" tabindex="0">Ajouter ma photo<input type="file" accept="image/*" data-couv hidden></label>`}<button class="ptfmt" data-act="ptFmt">Format et infos ›</button></div></div>
     <div class="finbtns"><button class="finok" data-act="ptShare">${FIN_ICO}${crFileOk() ? "Partager" : "Enregistrer l’image"}</button></div>`;

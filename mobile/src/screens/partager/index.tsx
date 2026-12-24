@@ -8,10 +8,9 @@ import Svg, { Path } from 'react-native-svg';
 import { CarteSvg, exportWidth, shareCard } from '@/components/carte-image';
 import { ReglerPhoto } from '@/components/regler-photo';
 import { call } from '@/data/bridge';
-import { crCouv, type Photo } from '@/data/carte-couverture';
+import { crPartage, type Photo } from '@/data/carte-couverture';
 import { cdCard, LIBRES, modeleOf } from '@/data/carte-modeles';
 import { cadrer, prendrePhoto, retirerPhoto, usePhoto } from '@/data/carte-photo';
-import { crHist } from '@/data/carte-tirage';
 import type { Card } from '@/data/cartes';
 import { Haptics } from '@/data/feel';
 import { type CardOpts, type FinData, FinSeance, loadFin, OPTS0 } from '@/data/fin-seance';
@@ -20,7 +19,7 @@ import { font, radius, space, type Tokens, useTokens } from '@/theme';
 const GAP = 14;
 const alt = (c: Card) => [c.top, `${c.big} ${c.unit}`.trim(), c.name, c.l1, c.l2, c.old].filter(Boolean).join(', ');
 
-// « Partager » (24/12/2026) : la couverture d'abord (avec ou sans photo), puis la carte gagnée. Fond au choix ; format, charges et nom repliés
+// « Partager » (24/12/2026) : la couverture de la séance, avec ou sans photo. Fond au choix ; format, charges et nom repliés
 // dans « Format et infos » ; cadrage de la photo dans « Ma photo ».
 // Ouvert depuis « Bien joué ! » (données déjà là) ou depuis ⋯ d'une séance de l'historique (page web, paramètre id).
 export function Partager() {
@@ -40,8 +39,7 @@ export function Partager() {
   const set = (p: Partial<CardOpts>) => { Haptics.selectionAsync(); setO({ ...o, ...p }); if (!id) FinSeance.opts({ ...o, ...p }); call('cardOpts', p).catch(() => {}); }; // choix gardé pour la prochaine fois
   if (!d) return <View style={[s.page, s.mid, { backgroundColor: t.page }]}><ActivityIndicator /></View>;
 
-  // la couverture d'abord, puis la carte gagnée (pas tant que sa pochette est fermée)
-  const L = [crCouv(d, { hide: o.hide }), d.won && !d.won.o ? null : crHist(d, d.won, { hide: o.hide })].filter((c): c is Card => !!c), k = Math.min(i, Math.max(0, L.length - 1)), couv = L[k]?.k === 'couv';
+  const L = crPartage(d, d.won, !d.won || !!d.won.o, { hide: o.hide }), k = Math.min(i, Math.max(0, L.length - 1)), couv = L[k]?.k === 'couv';
   const draw = (c: Card, p: Photo | null = photo ?? null) => cdCard(c, { m: o.m, sq: o.sq, tr: o.tr, bw: o.bw, who: o.show ? o.who.trim() : '', photo: p });
   const h = Math.max(250, Math.min(478, W.height - ins.top - ins.bottom - (LIBRES.length > 1 ? 384 : 330))), w = o.sq ? Math.min(h, W.width - 72) : h * 9 / 16, cur = L[k] ? draw(L[k]) : null;
   const share = async () => {
@@ -64,7 +62,7 @@ export function Partager() {
         <Pressable onPress={back} hitSlop={10} style={s.side} accessibilityRole="button"><Text style={[s.back, { color: t.accent }]}>‹ Retour</Text></Pressable>
         <Text style={[s.title, { color: t.text }]} accessibilityRole="header">Partager</Text><View style={s.side} />
       </View>
-      <ScrollView key={o.sq ? 'sq' : 'st'} horizontal showsHorizontalScrollIndicator={false} snapToInterval={w + GAP} decelerationRate="fast" contentOffset={{ x: k * (w + GAP), y: 0 }} style={{ flexGrow: 0, height: h }}
+      <ScrollView key={o.sq ? 'sq' : 'st'} horizontal scrollEnabled={L.length > 1} showsHorizontalScrollIndicator={false} snapToInterval={w + GAP} decelerationRate="fast" contentOffset={{ x: k * (w + GAP), y: 0 }} style={{ flexGrow: 0, height: h }}
         contentContainerStyle={{ gap: GAP, paddingHorizontal: (W.width - w) / 2, alignItems: 'center' }} scrollEventThrottle={32}
         onScroll={e => { const n = Math.max(0, Math.min(L.length - 1, Math.round(e.nativeEvent.contentOffset.x / (w + GAP)))); if (n !== i) setI(n); }}>
         {L.map(c => (
@@ -74,8 +72,8 @@ export function Partager() {
           </View>
         ))}
       </ScrollView>
-      <View style={s.dots} accessible accessibilityLabel={`Carte ${k + 1} sur ${L.length}`}>{L.length > 1 && L.map((c, n) => <View key={c.k} style={[s.dot, { backgroundColor: t.accent, opacity: n === k ? 1 : 0.32 }]} />)}</View>
-      <View style={s.body}>
+      {L.length > 1 && <View style={s.dots} accessible accessibilityLabel={`Carte ${k + 1} sur ${L.length}`}>{L.map((c, n) => <View key={c.k} style={[s.dot, { backgroundColor: t.accent, opacity: n === k ? 1 : 0.32 }]} />)}</View>}
+      <View style={[s.body, L.length < 2 && { marginTop: space[4] }]}>
         {LIBRES.length > 1 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: space[2], paddingBottom: space[2] }} accessibilityRole="radiogroup" accessibilityLabel="Modèle">
             {LIBRES.map(m => { const on = m === modeleOf(o.m); return (

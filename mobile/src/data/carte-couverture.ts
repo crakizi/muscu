@@ -3,7 +3,7 @@
 // (web : dev/src/cartephoto.js ; iPhone : carte-photo.ts). L'app web joue ce même fichier : après un changement, « node dev/gen_cartetirage.mjs ».
 //  · Ton fier, court, crédible : pas de jeu de mots, valable pour tout le monde, seulement ce que les données disent vraiment.
 import { cdR, cdW, type Draw, type DrawOpt, type Item, type Modele, type Txt } from './carte-dessin.ts';
-import { ctMuscles } from './carte-tirage.ts';
+import { crHist, crTirer, ctMisDeCote, ctMuscles, type Tirage } from './carte-tirage.ts';
 import { type Card, CR_MOIS, crDur, type CrData, crGapTxt, crN, type CrOpt, crPl, crRecCard, crRecords, crStep, crTotal, crTotals } from './cartes.ts';
 
 // ---------- les titres ---------- « | » = retour à la ligne ; {c} charge du record, {n} numéro de séance, {d} durée
@@ -45,6 +45,13 @@ export function crCouv(d: CrData, o: CrOpt = {}): Card | null {
   return { k: 'couv', top: 'Muscu', star: false, gold: k === 'c' || k === 'r', big: '', unit: '', segs: null, name: title.replace('|', ' '), l1: a.filter(Boolean).join(' : '), l2: b.filter(Boolean).join(' : '), old: '', day: d.day,
     couv: { left: m[0].toUpperCase() + m.slice(1) + ' ' + x.getFullYear(), right: `Séance n° ${d.n}`, title: title.split('|'), a, b } };
 }
+
+// ---------- la carte de la séance ---------- la couverture, tant que les autres sont mises de côté (ctMisDeCote)
+export const crTirage = (d: CrData, prev: Tirage[] = []): Tirage | null => (ctMisDeCote.montrer ? crTirer(d, prev) : crTotals(d.ex).sets ? { k: 'couv' } : null);
+// carte gagnée à montrer. Une carte rangée avec un ancien style s'affiche en couverture ; son document n'est pas changé
+export const crGagne = (d: CrData, won: Tirage | null | undefined, o: CrOpt = {}): Card | null => (ctMisDeCote.montrer && won?.k !== 'couv' ? crHist(d, won, o) : crCouv(d, o));
+// ce que propose « Partager » ; ouverte = la pochette de cette séance est ouverte (ou il n'y en a pas)
+export const crPartage = (d: CrData, won: Tirage | null | undefined, ouverte: boolean, o: CrOpt = {}): Card[] => [crCouv(d, o), ouverte && ctMisDeCote.montrer && won?.k !== 'couv' ? crHist(d, won, o) : null].filter((c): c is Card => !!c);
 
 // ---------- le cadrage ---------- x, y : 0 à 1 (bord gauche ou haut … bord droit ou bas), z : zoom 1 à 3. La photo remplit toujours la carte
 export type Photo = { src: string; w: number; h: number; x: number; y: number; z: number };

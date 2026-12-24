@@ -5,17 +5,18 @@
 const CP = { db: null, m: {} }, CP_COTE = 1920;
 function cpDB() { return CP.db || (CP.db = new Promise((ok, ko) => { const r = indexedDB.open("muscu_couv", 1); r.onupgradeneeded = () => r.result.createObjectStore("p", { keyPath: "id" }); r.onsuccess = () => ok(r.result); r.onerror = () => { CP.db = null; ko(r.error); }; })); }
 const cpTx = (mode, f) => cpDB().then(db => new Promise((ok, ko) => { const tx = db.transaction("p", mode), r = f(tx.objectStore("p")); tx.oncomplete = () => ok(r && r.result); tx.onerror = tx.onabort = () => ko(tx.error); }));
+let cpT = 0; const cpVu = () => { clearTimeout(cpT); cpT = setTimeout(() => { if (!S.sheet && (S.tab === "partage" || S.tab === "fin" || S.progSub === "cartes")) render(); }, 30); }; // plusieurs photos lues : un seul dessin
 // la photo de cette séance : lue une fois, puis l'écran est redessiné si elle existe
 function cpGet(id) {
   if (id in CP.m || !window.indexedDB) return CP.m[id] || null; CP.m[id] = null;
-  cpTx("readonly", st => st.get(id)).then(r => { if (r && !CP.m[id]) { CP.m[id] = r; if (S.tab === "partage") render(); } }).catch(() => {}); return null;
+  cpTx("readonly", st => st.get(id)).then(r => { if (r && !CP.m[id]) { CP.m[id] = r; cpVu(); } }).catch(() => {}); return null;
 }
 const cpPut = p => { CP.m[p.id] = p; return cpTx("readwrite", st => st.put(p)).catch(() => toast("Photo utilisée, mais pas gardée : plus de place sur l’appareil.")); };
 const cpDel = id => { CP.m[id] = null; return cpTx("readwrite", st => st.delete(id)).catch(() => {}); };
 // un fichier choisi → deux images prêtes (couleur, noir et blanc), 1920 de grand côté au plus
 function cpLire(file) {
   return new Promise((ok, ko) => {
-    const im = new Image(), url = URL.createObjectURL(file);
+    const im = new Image(), url = typeof file === "string" ? file : URL.createObjectURL(file);
     im.onerror = () => { URL.revokeObjectURL(url); ko(new Error("photo")); };
     im.onload = () => { try {
       const k = Math.min(1, CP_COTE / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas"), w = cv.width = Math.max(1, Math.round(im.naturalWidth * k)), h = cv.height = Math.max(1, Math.round(im.naturalHeight * k)), c = cv.getContext("2d", { willReadFrequently: true });
@@ -26,8 +27,12 @@ function cpLire(file) {
     im.src = url;
   });
 }
+// app iPhone : la photo est choisie dans l'app, qui en donne une copie réduite pour « Mes cartes ». { src, w, h, x, y, z }, seulement le cadrage { x, y, z }, ou null = retirée
+async function cpRecu(id, p) {
+  try { if (!p) await cpDel(id); else { const old = CP.m[id] || await cpTx("readonly", st => st.get(id)), q = p.src ? Object.assign({ id }, await cpLire(p.src)) : old; if (q) await cpPut(Object.assign({}, q, { x: p.x, y: p.y, z: p.z })); } cpVu(); } catch (e) {}
+}
 // ---------- « Ma photo » : cadrer, changer, retirer ----------
-const cpDraw = p => { const o = crOpts(), c = ptCards()[0]; return cdCard(c, { sq: o.sq, bw: o.bw, who: crWho(o), photo: Object.assign({}, p, { src: o.bw ? p.nb : p.src }) }); };
+const cpDraw = p => { const o = crOpts(), c = crCouv(crData(p.id), { hide: o.hide }); return cdCard(c, { sq: o.sq, bw: o.bw, who: crWho(o), photo: Object.assign({}, p, { src: o.bw ? p.nb : p.src }) }); };
 function cpSheet() {
   const p = S.pt && CP.m[S.pt.id]; if (!p) return ""; const o = crOpts();
   return `<div data-u="muscu"><h2 style="margin:0 0 12px">Ma photo</h2><div class="cpbox ${o.sq ? "sq" : ""}" id="cpBox">${cdSvg(cpDraw(p), 'aria-hidden="true"')}</div>

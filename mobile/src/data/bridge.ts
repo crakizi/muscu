@@ -498,6 +498,8 @@ export const INJECT = `(function(){
       // la carte gagnée, rangée à part (card-<séance>, comme ckWin et ckOpen de dev/src/finvue.js) ; déjà gagnée : la même. La séance n'est pas touchée
       cardWin: function(id, c){ var k = 'card-' + id, w = Store.get(id); if (!Store.get(k) && c && w && !w.live) Store.set(k, Object.assign({}, c, { at: Date.now() })); return Store.get(k) || null; },
       cardOpen: function(id){ var k = 'card-' + id, c = Store.get(k); if (c && !c.o) Store.set(k, Object.assign({}, c, { o: Date.now() })); return Store.get(k) || null; },
+      // copie réduite de la photo de couverture pour « Mes cartes » (page web, même téléphone, rien n'est envoyé) ; null = retirée
+      cardPhoto: function(id, p){ if (typeof cpRecu !== 'function') return false; cpRecu(id, p); return true; },
       // choix des cartes (fond, format, charges, nom) : gardés dans le profil, comme sur le web
       cardOpts: function(o){ var p = JSON.parse(JSON.stringify(Store.get('profile', {}) || {})); p.card = Object.assign({}, p.card || {}, o || {}); Store.set('profile', p); return true; },
       // livraison C : pause, durée, proposition de pause, note, réglages de cette séance, supersets, séance fermée toute seule

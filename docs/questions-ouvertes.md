@@ -399,14 +399,12 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V365 | 24/12 | nom absent par défaut ; si on le montre, la personne le tape elle-même (24 lettres) ; tous les choix sont gardés pour la prochaine fois, dans le profil. | `domaines/muscu.md` § 43 |
 | V366 | 24/12 | durée pas écrite si elle est de moins de 5 min ou de plus de 4 h (séance oubliée ouverte). | `domaines/muscu.md` § 43 |
 | V367 | 24/12 | « Muscu » en titre de magazine et en signature tant que le nom de l'app n'est pas choisi. | `domaines/muscu.md` § 43 |
-| V368 | 24/12 | « Partager » propose 2 cartes : la couverture, puis la carte gagnée. Les cartes simples « record », « étape » et « séance » au Disque sont retirées : la couverture les remplace. | `domaines/muscu.md` § 43 |
+| V368 | 24/12 | « Partager » propose une seule carte, la couverture de la séance ; la pochette s'ouvre dessus et « Mes cartes » montre des couvertures. | `domaines/muscu.md` § 43 |
 | V400 | 24/12 | photo de la couverture : une par séance, gardée sur l'appareil où elle a été choisie (elle ne suit pas sur l'autre appareil et n'est pas dans la sauvegarde) ; séance supprimée : la photo reste sur l'appareil, au cas où on annule. | `domaines/muscu.md` § 43 |
 | V401 | 24/12 | « Transparent » sur la couverture : le texte seul, sans la photo ; sans photo : fond cerise, ou presque noir avec « Noir et blanc ». | `domaines/muscu.md` § 43 |
-| V402 | 24/12 | style de la carte gagnée tiré à chances égales parmi ceux qui sont vrais, jamais deux fois de suite le même ; K.O. et avis seulement avec un record de tous les temps. | `domaines/muscu.md` § 43 |
-| V403 | 24/12 | séance corrigée : sa carte suit ; si le record disparaît, un autre style vrai prend la place. Séance supprimée : la carte quitte la collection, et revient avec « Annuler ». | `domaines/muscu.md` § 43 |
+| V403 | 24/12 | séance corrigée : le titre et les chiffres de sa couverture suivent. Séance supprimée : la carte quitte la collection, et revient avec « Annuler ». | `domaines/muscu.md` § 43 |
 | V404 | 24/12 | « Mes cartes » : une ligne dans Progrès › Séances, seulement s'il y a au moins une carte ; toucher une pochette fermée l'ouvre. | `domaines/muscu.md` § 43 |
-| V405 | 24/12 | monstre du jour : noms inventés à partir des muscles (« Dorsotitan »), gardé en attendant de savoir si Vuthy le veut encore après son refus des idées comiques. | `domaines/muscu.md` § 43 |
-| V406 | 24/12 | pas de code à scanner tant qu'il n'y a pas de page derrière ; les cartes disent « Relève le défi ». | `domaines/muscu.md` § 43 |
+| V406 | 24/12 | pas de code à scanner tant qu'il n'y a pas de page derrière. | `domaines/muscu.md` § 43 |
 
 ### Programmes (5)
 

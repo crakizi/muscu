@@ -5,7 +5,10 @@
 // · Le hasard choisit seulement le style, rien n'est à acheter. Tirage stable (même séance = même carte), jamais deux fois de suite le même style.
 // · Textes : valables pour tout le monde, jamais moqueurs ; ton fier, court et crédible (Vuthy, 24/12 : pas de blagues).
 
-                                                           // style, titre (ou texte principal), phrase
+                                                                    // style, titre (ou texte principal), phrase ; 'couv' = la couverture
+// MISES DE CÔTÉ (24/12/2026) : tour, K.O., une, avis, monstre et leur dessin « le Disque ». Vuthy ne garde que la couverture ; à revoir avec lui au
+// design général. C'est le seul réglage : éteint, aucune ne sort dans l'app (web et iPhone).
+const ctMisDeCote = { montrer: false };
 
 // ---------- hasard stable ----------
 function ctHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ (h >>> 13)) >>> 0; }

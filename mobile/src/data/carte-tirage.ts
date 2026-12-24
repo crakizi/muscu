@@ -5,7 +5,10 @@
 //  · Textes : valables pour tout le monde, jamais moqueurs ; ton fier, court et crédible (Vuthy, 24/12 : pas de blagues).
 import { type Card, crBig, crDur, type CrData, crFigs, crN, type CrOpt, crPl, crRecCard, type CrRec, crRecords, crSesCard, crStep, crTotal, crTotals, crVol, type Style } from './cartes.ts';
 
-export type Tirage = { k: Style; t?: string; p?: string }; // style, titre (ou texte principal), phrase
+export type Tirage = { k: Style | 'couv'; t?: string; p?: string }; // style, titre (ou texte principal), phrase ; 'couv' = la couverture
+// MISES DE CÔTÉ (24/12/2026) : tour, K.O., une, avis, monstre et leur dessin « le Disque ». Vuthy ne garde que la couverture ; à revoir avec lui au
+// design général. C'est le seul réglage : éteint, aucune ne sort dans l'app (web et iPhone).
+export const ctMisDeCote = { montrer: false };
 
 // ---------- hasard stable ----------
 export function ctHash(s: string) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ (h >>> 13)) >>> 0; }
@@ -120,7 +123,7 @@ export function crTirer(d: CrData, prev: Tirage[] = []): Tirage | null {
 // la carte à dessiner, refaite à chaque fois avec la séance telle qu'elle est maintenant : une séance corrigée corrige sa carte. Si son style n'est
 // plus vrai (le record a disparu), un autre style vrai prend la place ; il revient si la séance est remise comme avant
 export function crHist(d: CrData, won: Tirage | null | undefined, o: CrOpt = {}): Card | null {
-  const S = ctStyles(d); if (!S.length) return null; const T0 = won && S.includes(won.k) ? won : crTirer(d)!, k = T0.k, id = d.id || String(d.start || ''), T = crTotals(d.ex), G = ctGold(d);
+  const S = ctStyles(d); if (!S.length) return null; const T0 = won && S.includes(won.k as Style) ? won : crTirer(d)!, k = T0.k as Style, id = d.id || String(d.start || ''), T = crTotals(d.ex), G = ctGold(d);
   const R = ctReserve(k, d, o), t = T0.t && R.includes(T0.t) ? T0.t : R.length ? ctPick(R, id, []) : '', plus = { day: d.day || '', figs: crFigs(d, T, o) };
   const B: Card = { ...(G ? crRecCard(G, o, d.lb) : crSesCard(d, T, crRecords(d), o)), k, l1: '', l2: '', star: false, ...plus }, masque = !!G && !B.old; // masque : charge du record cachée, il reste l'écart
   if (k === 'tour') {

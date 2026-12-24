@@ -1,7 +1,8 @@
 // Fin de séance (24/12/2026) : les données lues juste après l'enregistrement, gardées pour l'écran « Bien joué ! » et pour « Partager ».
 // Ces écrans relisent la séance enregistrée (pont finData) et ne l'écrivent jamais ; la carte gagnée est rangée à part (pont cardWin, cardOpen).
 import { call } from './bridge';
-import { crTirer, type Tirage } from './carte-tirage';
+import { crTirage } from './carte-couverture';
+import type { Tirage } from './carte-tirage';
 import type { CrData } from './cartes';
 
 export type CardOpts = { sq: boolean; tr: boolean; bw: boolean; hide: boolean; show: boolean; who: string; m?: string }; // carré, transparent, noir et blanc (couverture), charges cachées, nom montré, nom, modèle de carte
@@ -18,5 +19,5 @@ export const loadFin = (id: string) => call<FinData | null>('finData', id);
 // à la fin d'une séance : tire sa carte (toujours la même pour cette séance) et la range dans la collection
 export async function winFin(id: string) {
   const d = await loadFin(id); if (!d || d.won) return d;
-  const c = crTirer(d, d.prev); if (c) d.won = await call<Won | null>('cardWin', id, c).catch(() => null); return d;
+  const c = crTirage(d, d.prev); if (c) d.won = await call<Won | null>('cardWin', id, c).catch(() => null); return d;
 }

@@ -44,6 +44,13 @@ function crCouv(d, o= {}) {
     couv: { left: m[0].toUpperCase() + m.slice(1) + ' ' + x.getFullYear(), right: `Séance n° ${d.n}`, title: title.split('|'), a, b } };
 }
 
+// ---------- la carte de la séance ---------- la couverture, tant que les autres sont mises de côté (ctMisDeCote)
+const crTirage = (d, prev= [])=> (ctMisDeCote.montrer ? crTirer(d, prev) : crTotals(d.ex).sets ? { k: 'couv' } : null);
+// carte gagnée à montrer. Une carte rangée avec un ancien style s'affiche en couverture ; son document n'est pas changé
+const crGagne = (d, won, o= {})=> (ctMisDeCote.montrer && won?.k !== 'couv' ? crHist(d, won, o) : crCouv(d, o));
+// ce que propose « Partager » ; ouverte = la pochette de cette séance est ouverte (ou il n'y en a pas)
+const crPartage = (d, won, ouverte, o= {})=> [crCouv(d, o), ouverte && ctMisDeCote.montrer && won?.k !== 'couv' ? crHist(d, won, o) : null].filter((c)=> !!c);
+
 // ---------- le cadrage ---------- x, y : 0 à 1 (bord gauche ou haut … bord droit ou bas), z : zoom 1 à 3. La photo remplit toujours la carte
 
 const CV_ZMAX = 3;

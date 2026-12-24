@@ -8,7 +8,8 @@ import { CarteSvg } from '@/components/carte-image';
 import { Pochette } from '@/components/pochette';
 import { call, useShell } from '@/data/bridge';
 import { cdCard } from '@/data/carte-modeles';
-import { crHist } from '@/data/carte-tirage';
+import { crGagne } from '@/data/carte-couverture';
+import { usePhoto } from '@/data/carte-photo';
 import { crFin } from '@/data/cartes';
 import { Ended } from '@/data/ended';
 import { FinSeance } from '@/data/fin-seance';
@@ -17,12 +18,12 @@ import { DayRecords } from '@/data/record-fx';
 import { VoiceOffer } from '@/screens/voix';
 import { font, palette, radius, space, useTokens } from '@/theme';
 
-// « Bien joué ! » (24/12/2026) : ce qu'on vient de gagner, une pochette à ouvrir (la carte de la séance), 3 chiffres, la prochaine séance.
+// « Bien joué ! » (24/12/2026) : ce qu'on vient de gagner, une pochette à ouvrir (la couverture de la séance), 3 chiffres, la prochaine séance.
 // « Terminé » part sans l'ouvrir : la carte reste dans la collection, dans sa pochette (Progrès › Séances › Mes cartes, page web).
 // Remplace « Records du jour » : tous les records restent dans « Voir › » (même liste). La séance est déjà enregistrée : rien n'est écrit ici.
 export function FinSeanceEcran() {
   const t = useTokens('muscu'), dark = useColorScheme() === 'dark', ins = useSafeAreaInsets(), { height } = useWindowDimensions(), sh = useShell();
-  const [cur, setCur] = useState(() => FinSeance.get());
+  const [cur, setCur] = useState(() => FinSeance.get()), [photo] = usePhoto(cur?.d.id);
   useFocusEffect(useCallback(() => { const c = FinSeance.get(); if (c) setCur(c); }, [])); // retour de « Partager » : modèle de carte choisi
   const end = () => {
     if (!navOnce()) return;
@@ -37,7 +38,7 @@ export function FinSeanceEcran() {
   );
   if (!cur) return <View style={[s.page, { backgroundColor: t.page, justifyContent: 'flex-end', padding: space[4], paddingBottom: ins.bottom + space[4] }]}>{ok}</View>;
   const F = crFin(cur.d), H = F.hero;
-  const won = cur.d.won, o = cur.d.opts, card = won?.o ? crHist(cur.d, won, { hide: o?.hide }) : null, closed = !!won && !won.o, cw = Math.min(250, height * 0.44 * 9 / 16);
+  const won = cur.d.won, o = cur.d.opts, card = won?.o ? crGagne(cur.d, won, { hide: o?.hide }) : null, closed = !!won && !won.o, cw = Math.min(250, height * 0.44 * 9 / 16);
   const open = () => { FinSeance.open(); setCur(FinSeance.get()); };
   const recs = () => { if (!navOnce()) return; DayRecords.set({ name: cur.d.name, recs: F.recs, back: true }); router.push('/records-jour' as never); };
   return (
@@ -48,7 +49,7 @@ export function FinSeanceEcran() {
         {H ? (
           <>
             <Text style={[s.win, { color: soft }]}><Text style={{ fontWeight: '800', color: H.card.gold ? t.fn.record : t.accent }}>{H.t}</Text>{H.card.k === 'seance' ? (H.sub ? ` · ${H.sub}` : '') : ` · ${[H.name, H.sub].filter(Boolean).join(' · ')}`}</Text>
-            {card && <View style={s.card} accessible accessibilityRole="image" accessibilityLabel={[card.top, `${card.big} ${card.unit}`, card.name, card.l1, card.l2].filter(Boolean).join(', ')}><CarteSvg g={cdCard(card, { m: o?.m, sq: o?.sq, who: o?.show ? o.who.trim() : '' })} width={cw} /></View>}
+            {card && <View style={s.card} accessible accessibilityRole="image" accessibilityLabel={[card.top, `${card.big} ${card.unit}`.trim(), card.name, card.l1, card.l2].filter(Boolean).join(', ')}><CarteSvg g={cdCard(card, { m: o?.m, sq: o?.sq, bw: o?.bw, photo, who: o?.show ? o.who.trim() : '' })} width={cw} /></View>}
             {closed && (
               <Pressable onPress={open} style={[s.hero, { backgroundColor: hero }]} accessibilityRole="button" accessibilityLabel="Ta séance a donné une carte. Ouvrir">
                 <Pochette size={Math.min(150, height * 0.19)} color={dark ? t.accent : palette.cherry[200]} line={hero} /><Text style={s.heroN}>Ta séance a donné une carte</Text>
