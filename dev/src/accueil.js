@@ -90,7 +90,7 @@ function homeSession(k) {
     return { kind: "live", name: lw.name, title: `Séance en cours · ${lw.name}`, sub: `${done}/${sh.length} exercices · ${lw.paused ? "en pause" : fmtDurH(sxDurMs(lw, Date.now()))}`, btn: "Reprendre" };
   }
   const tw = workouts().find(w => !w.live && dateKey(new Date(w.start)) === k);
-  if (tw) { const n = (tw.ex || []).filter(e => workSets(e).length).length; return { kind: "fait", name: tw.name, title: `Séance faite ✓ · ${tw.name}`, sub: `${n} exercice${n > 1 ? "s" : ""}${tw.end > tw.start ? ` · ${fmtDurH(sxDurMs(tw, tw.end))}` : ""}` }; }
+  if (tw) { const n = tw.tm ? (tw.tm.ex || []).length : (tw.ex || []).filter(e => workSets(e).length).length; return { kind: "fait", name: tw.name, title: `Séance faite ✓ · ${tw.name}`, sub: `${n} exercice${n > 1 ? "s" : ""}${tw.end > tw.start ? ` · ${fmtDurH(sxDurMs(tw, tw.end))}` : ""}` }; }
   const nx = homeNextSession(); let type = "muscu";
   try { type = dayTypeInfo(k).type; } catch (e) {}
   if (type === "repos" && !homeAnyPlan(k)) type = "muscu"; // premier lancement, rien de prévu : on propose la prochaine séance

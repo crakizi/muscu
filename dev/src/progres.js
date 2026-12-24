@@ -319,7 +319,7 @@ const pastBtnHTML = () => `<button class="sec pgpast" data-act="pastOpen">＋ No
 function pastSheet() {
   const tk = todayKey(), close = `<button class="ghost" style="width:100%;margin-top:8px" data-act="closeSheet">Annuler</button>`;
   if (liveWorkout()) return `<h2>Noter une séance passée</h2><p class="sm">Termine d'abord ta séance en cours.</p>${close}`;
-  const nx = typeof progNext === "function" ? (progNext() || {}).name : null, names = Object.keys(program());
+  const nx = typeof progNext === "function" ? (progNext() || {}).name : null, P = program(), names = Object.keys(P).filter(n => !P[n].tm); // séance avec minuteur : elle se note toute seule
   return `<h2>Noter une séance passée</h2>
     <label for="pastDay">Jour</label><input type="date" id="pastDay" value="${S.pastDay && S.pastDay <= tk ? S.pastDay : addDays(tk, -1)}" max="${tk}" style="width:auto;padding:8px 10px">
     <label style="margin-top:14px">Séance</label>

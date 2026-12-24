@@ -51,7 +51,7 @@ function setKcal(exId, w, reps, bodyW, heightCm) {
   return (Mo.a + Mo.b * work) / 4.184;
 }
 function exKcal(exId, sets) { return (sets || []).reduce((t, s) => t + setKcal(exId, s.w, s.r), 0); }
-function workoutKcal(w) { return (w.ex || []).reduce((t, e) => t + exKcal(e.id, e.sets), 0); }
+function workoutKcal(w) { if (w.tm) return +w.tm.kcal || 0; /* séance avec minuteur : calculées à la fin (minuteur.js) */ return (w.ex || []).reduce((t, e) => t + exKcal(e.id, e.sets), 0); }
 // dépense brute de la séance = nette + métabolisme de repos pendant la durée
 function workoutKcalGross(w) { const p = profile(); const min = (typeof sxDurMs === "function" ? sxDurMs(w, Date.now()) : (w.end || Date.now()) - w.start) / 60000; /* sans les pauses (bloc 2) */ return workoutKcal(w) + bmr(p, latestWeight()) / 1440 * Math.max(0, min); }
 function energyExplainSheet() {

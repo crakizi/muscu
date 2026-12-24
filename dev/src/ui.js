@@ -522,7 +522,7 @@ const monthLabel = mk => { const [y, m] = mk.split("-").map(Number); return `${M
 function wRowHTML(h, rec) {
   const sets = (h.ex || []).reduce((s, e) => s + workSets(e).length, 0), n = rec[h._id] || 0;
   // séance importée d'une autre appli (recupvue.js) : petite étiquette ; durée inconnue (début = fin) : pas de « 0 min »
-  return `<div class="entry" data-act="openHist" data-v="${h._id}"><div><div class="b">${esc(h.name)}${h.imp ? ' <span class="imptag">importée</span>' : ""}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${h.imp && !(h.end > h.start) ? "" : fmtDurH(h.end ? sxDurMs(h, h.end) : 0) + " · "}${sets} série${sets > 1 ? "s" : ""}</div></div>
+  return `<div class="entry" data-act="openHist" data-v="${h._id}"><div><div class="b">${esc(h.name)}${h.imp ? ' <span class="imptag">importée</span>' : ""}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${h.imp && !(h.end > h.start) ? "" : fmtDurH(h.end ? sxDurMs(h, h.end) : 0) + " · "}${h.tm ? `${h.tm.laps} tour${h.tm.laps > 1 ? "s" : ""}` : `${sets} série${sets > 1 ? "s" : ""}`}</div></div>
     <div class="row" style="gap:8px;flex:none">${n ? `<span class="xs recn">${n} record${n > 1 ? "s" : ""}</span>` : ""}<span class="mut">›</span></div></div>`;
 }
 function sessionsListHTML() {
@@ -539,12 +539,12 @@ function sessionsCalHTML() {
   const byDay = {}; ws.forEach(w => { const k = dateKey(new Date(w.start)); (byDay[k] = byDay[k] || []).push(w); });
   const inM = ws.filter(w => monthOf(w.start) === mk), perW = inM.length / ((mk === cur ? now.getDate() : nd) / 7);
   const cells = [...Array(off)].map(() => `<span></span>`).concat([...Array(nd)].map((_, d) => { const k = `${y}-${pad(m)}-${pad(d + 1)}`, has = byDay[k];
-    return has ? `<button class="cd on ${k === tk ? "today" : ""}" data-act="calDay" data-v="${k}" aria-label="${fmtDay(k)} : ${esc(has.map(w => w.name).join(", "))}">${d + 1}</button>`
+    return has ? `<button class="cd ${has.every(w => w.tm) ? "act" : "on"} ${k === tk ? "today" : ""}" data-act="calDay" data-v="${k}" aria-label="${fmtDay(k)} : ${esc(has.map(w => w.name).join(", "))}">${d + 1}</button>`
       : `<span class="cd ${k === tk ? "today" : ""}">${d + 1}</span>`; }));
   const sel = S.calDay && S.calDay.startsWith(mk) ? byDay[S.calDay] || [] : [];
   return `<div class="card cal"><div class="row between"><button class="ghost small" data-act="calNav" data-v="-1" aria-label="Mois précédent" ${mk > oldest ? "" : "disabled"}>‹</button><b>${monthLabel(mk)}</b><button class="ghost small" data-act="calNav" data-v="1" aria-label="Mois suivant" ${mk < cur ? "" : "disabled"}>›</button></div>
     <div class="calg">${["L", "M", "M", "J", "V", "S", "D"].map(l => `<span class="xs mut">${l}</span>`).join("")}${cells.join("")}</div>
-    <p class="xs mut" style="margin:10px 0 0">${inM.length} séance${inM.length > 1 ? "s" : ""}${inM.length ? ` · ≈ ${fmtKg(Math.round(perW * 10) / 10)} par semaine` : ""}</p></div>
+    <p class="xs mut" style="margin:10px 0 0">${inM.length} séance${inM.length > 1 ? "s" : ""}${inM.length ? ` · ≈ ${fmtKg(Math.round(perW * 10) / 10)} par semaine` : ""}</p>${inM.some(w => w.tm) ? `<p class="xs mut callg"><i class="m"></i>muscu <i class="a"></i>HIIT, circuit, abdos…</p>` : ""}</div>
     ${sel.length > 1 ? `<div class="card">${sel.map(w => wRowHTML(w, rec)).join("")}</div>` : `<p class="xs mut c">Touche un jour en couleur pour ouvrir la séance.</p>`}`;
 }
 function drawCharts() {

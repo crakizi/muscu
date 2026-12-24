@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 19/12/2026 : **264 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 24/12/2026 : **270 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -280,7 +280,7 @@ _Relevé du 19/12/2026 : **264 décisions** de Vuthy. Fichier public : aucune do
 - 23/12 — Il faut pouvoir modifier n'importe quelle séance de l'historique, quand on veut, importée ou non (fait sur la branche `claude/modifier-seance-finie`, pas publié)
 - 23/12 — Modifier une séance terminée : façon « bouton Modifier » (lire d'abord, puis « Annuler » / « Enregistrer »), et tout ce qui dépend de la séance doit suivre
 
-## Programmes (8)
+## Programmes (14)
 
 - 30/11 — « Mes programmes » : le programme actif en haut, les autres par dernière utilisation, sans favoris
 - 30/11 — La fiche d'un programme n'a pas de graphique du cycle
@@ -290,6 +290,12 @@ _Relevé du 19/12/2026 : **264 décisions** de Vuthy. Fichier public : aucune do
 - 29/11 — Toujours plusieurs maquettes avant le code, donc aussi pour le minuteur des programmes (ferme Q22)
 - 04/12 — Plein de programmes de différents types, pas seulement la musculation
 - 14/12 — Récolter un maximum de programmes d'abord ; le choix vient après
+- 24/12 — Minuteur effort / repos : jamais tout seul ; il déroule une séance faite pour ça (HIIT, circuit, abdos…), avec ses exercices
+- 24/12 — Minuteur effort / repos : écran plein, le fond se vide avec le temps, un chiffre géant, « Pause » et « Passer »
+- 24/12 — Minuteur : la voix annonce l'exercice suivant
+- 24/12 — Minuteur : pendant l'effort, le repos à venir est écrit en petit et l'exercice suivant plus gros ; pendant le repos, l'exercice suivant encore plus gros
+- 24/12 — Minuteur : l'écran de réglage (sport, effort, repos, tours, préparation, exercices) est validé tel quel
+- 24/12 — Minuteur : pendant le repos, le nom de l'exercice seul ; la photo est mise de côté (ne pas la coder ni lui garder une place, la ressortir quand Vuthy demande les idées de côté)
 
 ## Amis (8)
 
