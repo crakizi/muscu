@@ -12,7 +12,6 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 
 | N° | Date | Domaine | Question | Source |
 |---|---|---|---|---|
-| Q1 | 17/12 | Accueil | Questionnaire du début : le compte vient après les questions (dit le 02/12). Peut-on appuyer sur « Plus tard » et utiliser l'app sans compte (conseillé : oui) ? Aujourd'hui : pas de questionnaire | `feuille-de-route.md` |
 | Q2 | 17/12 | Accueil | Questionnaire du début : est-ce Kettle qui pose les questions, ou des écrans sans mascotte ? | `feuille-de-route.md` |
 | Q3 | 17/12 | Accueil | Questionnaire du début : une personne qui a déjà des données dans l'app le voit une fois, ou jamais (conseillé : jamais) ? | `feuille-de-route.md` |
 | Q4 | 22/11 | Nutrition | Garder le raccourci « Recette avec mon frigo » dans le Journal ? Aujourd'hui : retiré | `ETAT.md`, `decisions.md` |

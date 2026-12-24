@@ -2,6 +2,10 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 25/12/2026 — Décision : compte obligatoire (Q1, rien de codé)
+- Vuthy : on ne pourra pas utiliser l'app sans se connecter. Ordre : questionnaire, compte avec l'accord unique, puis l'app. À coder avec le questionnaire du début (Accueil) ; aujourd'hui l'app s'ouvre encore sans compte.
+- À garder : usage sans internet une fois connecté, et les notes déjà prises sans compte (`comptes.js`).
+
 ## 25/12/2026 — Base : dépôt de la musique fermé (appliqué sur Supabase, « Oui, ferme-le » de Vuthy)
 - `dev/migrations/2026-12-24-3-musique.sql` appliqué, et rien d'autre. Contrôlé après : plus aucun droit de lecture, d'écriture ou d'appel, avec ou sans compte ; aucune donnée effacée (il n'y en avait pas) ; les droits des autres tables n'ont pas changé.
 - Pour connecter Spotify un jour : rouvrir autrement, réservé à une personne connectée (`securite.md`).

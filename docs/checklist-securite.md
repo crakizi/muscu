@@ -39,6 +39,9 @@ _Au 24/12/2026. ✅ = fait, avec la preuve. « Fait » ne veut pas dire « en li
 - [ ] IA cachée et refusée côté serveur avant 18 ans
 - [ ] Moins de 18 ans : pas de perte de poids ni de déficit, poids caché dans les partages (à valider, V446)
 
+- [ ] Compte obligatoire (décidé le 25/12) : pas d'usage sans connexion ; une fois connecté, l'app marche toujours sans internet ; les notes déjà prises sans compte vont dans le compte créé
+- [ ] Compte de démonstration pour l'équipe de vérification d'Apple (règle 2.1), et raisons du compte à écrire dans la fiche (synchro, amis ; règle 5.1.1(v))
+
 **À faire sur le serveur**
 - [ ] IA derrière une Edge Function : abonnement, âge, quota, fréquence, modèle fixe (règle 21), `safetySettings` (règle 22)
 - [ ] Offre payante de Gemini (l'offre gratuite peut réutiliser les envois), projet Google Cloud de production, clé limitée à l'API Gemini, alertes de budget et plafond qui coupe
