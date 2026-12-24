@@ -1,0 +1,110 @@
+{
+  "cfg": {
+    "hiit": { "sport": "hiit", "work": 30, "rest": 30, "laps": 10, "prep": 10, "ex": [] },
+    "tabata": { "sport": "tabata", "work": 20, "rest": 10, "laps": 8, "prep": 10, "ex": [] },
+    "exos": { "sport": "hiit", "work": 30, "rest": 30, "laps": 10, "prep": 10, "ex": ["Burpees", "Squats sautés", "Grimpeur"] },
+    "court": { "sport": "circuit", "work": 20, "rest": 4, "laps": 3, "prep": 3, "ex": ["Pompes", "Planche"] },
+    "sans": { "sport": "abdos", "work": 30, "rest": 0, "laps": 3, "prep": 0, "ex": ["Crunch", "Planche"] },
+    "un": { "sport": "abdos", "work": 90, "rest": 30, "laps": 1, "prep": 5, "ex": [] }
+  },
+  "clean": [
+    { "why": "réglages extrêmes : trop grands, trop petits", "in": { "sport": "yoga", "work": 9999, "rest": -5, "laps": 200, "prep": 999 }, "got": { "sport": "yoga", "work": 600, "rest": 0, "laps": 30, "prep": 60, "ex": [] } },
+    { "why": "rien de lisible : le réglage de départ du sport", "in": { "sport": "tabata", "work": "abc", "rest": null, "laps": 0 }, "got": { "sport": "tabata", "work": 20, "rest": 10, "laps": 1, "prep": 10, "ex": [] } },
+    { "why": "sport inconnu : HIIT ; exercices nettoyés", "in": { "sport": "natation", "ex": ["  Burpees ", "", 4, "Un nom d'exercice vraiment beaucoup trop long pour tenir sur un écran"] }, "got": { "sport": "hiit", "work": 30, "rest": 30, "laps": 10, "prep": 10, "ex": ["Burpees", "Un nom d'exercice vraiment beaucoup trop"] } },
+    { "why": "secondes à virgule arrondies", "in": { "sport": "hiit", "work": 20.4, "rest": 10.6, "laps": 8, "prep": 0 }, "got": { "sport": "hiit", "work": 20, "rest": 11, "laps": 8, "prep": 0, "ex": [] } }
+  ],
+  "total": [
+    { "sport": "hiit", "sec": 570, "txt": "9 min 30", "kcal": 55 },
+    { "sport": "tabata", "sec": 230, "txt": "3 min 50", "kcal": 25 },
+    { "sport": "circuit", "sec": 880, "txt": "14 min 40", "kcal": 60 },
+    { "sport": "abdos", "sec": 435, "txt": "7 min 15", "kcal": 15 },
+    { "sport": "yoga", "sec": 830, "txt": "13 min 50", "kcal": 20 },
+    { "sport": "pilates", "sec": 705, "txt": "11 min 45", "kcal": 20 }
+  ],
+  "nudge": [
+    ["work", 30, 1, 35], ["work", 60, 1, 75], ["work", 60, -1, 55], ["work", 75, -1, 60], ["work", 37, 1, 40], ["work", 37, -1, 35], ["work", 180, 1, 210], ["work", 5, -1, 5], ["work", 600, 1, 600],
+    ["rest", 5, -1, 0], ["rest", 0, -1, 0], ["laps", 1, -1, 1], ["laps", 30, 1, 30], ["laps", 8, 1, 9], ["prep", 10, 1, 15], ["prep", 60, 1, 60]
+  ],
+  "parse": [["45", 45], ["1:30", 90], ["1 min 30", 90], ["2 min", 120], ["1:5", 65], ["90 s", 90], ["", null], ["abc", null], ["0", 0], ["37", 37]],
+  "val": [[0, "0 s"], [30, "30 s"], [59, "59 s"], [60, "1:00"], [75, "1:15"], [600, "10:00"]],
+  "clock": [[0, "0:00"], [9, "0:09"], [384, "6:24"], [3600, "1:00:00"], [35990, "9:59:50"]],
+  "runs": [
+    { "why": "préparation de 10 s", "cfg": "hiit", "ops": [["adv", 3]], "view": { "k": "prep", "lap": 0, "left": 7, "total": 570, "head": "10 tours", "tag": "PRÊT ?" } },
+    { "why": "premier effort pile à l'heure", "cfg": "hiit", "ops": [["adv", 10]], "view": { "k": "work", "lap": 1, "left": 30, "total": 570, "head": "Tour 1 sur 10", "tag": "EFFORT" } },
+    { "why": "effort du tour 4", "cfg": "hiit", "ops": [["adv", 196]], "view": { "k": "work", "lap": 4, "left": 24, "total": 384, "frac": 0.2 } },
+    { "why": "repos du tour 4", "cfg": "hiit", "ops": [["adv", 238]], "view": { "k": "rest", "lap": 4, "left": 12, "total": 342, "tag": "REPOS", "head": "Tour 4 sur 10" } },
+    { "why": "app en arrière-plan plusieurs minutes : au bon endroit d'un seul coup", "cfg": "hiit", "ops": [["adv", 12], ["adv", 312.5]], "view": { "k": "work", "lap": 6, "left": 28 } },
+    { "why": "mille petits rappels ou un seul : même heure, aucune dérive", "cfg": "hiit", "ops": [["many", 250.4]], "view": { "k": "work", "lap": 5, "left": 30 } },
+    { "why": "pause : le temps ne bouge plus", "cfg": "hiit", "ops": [["adv", 16], ["pause", 16], ["adv", 500]], "view": { "k": "work", "lap": 1, "left": 24, "total": 564, "tag": "PAUSE", "paused": true } },
+    { "why": "reprendre : repart de là où on s'est arrêté", "cfg": "hiit", "ops": [["pause", 16], ["go", 116], ["adv", 120]], "view": { "k": "work", "lap": 1, "left": 20, "paused": false } },
+    { "why": "deux pauses de suite : la 2e ne change rien", "cfg": "hiit", "ops": [["pause", 16], ["pause", 80], ["go", 116], ["go", 118], ["adv", 120]], "view": { "k": "work", "lap": 1, "left": 20 } },
+    { "why": "passer la préparation : on commence tout de suite", "cfg": "hiit", "ops": [["skip", 2]], "view": { "k": "work", "lap": 1, "left": 30, "total": 570 } },
+    { "why": "passer un effort : repos", "cfg": "hiit", "ops": [["skip", 15]], "view": { "k": "rest", "lap": 1, "left": 30 } },
+    { "why": "passer pendant une pause : étape suivante, toujours en pause", "cfg": "hiit", "ops": [["pause", 15], ["skip", 40], ["adv", 90]], "view": { "k": "rest", "lap": 1, "left": 30, "paused": true } },
+    { "why": "dernier tour : pas de repos après, puis c'est fini", "cfg": "hiit", "ops": [["adv", 562]], "view": { "k": "work", "lap": 10, "left": 18, "total": 18, "head": "Dernier tour" } },
+    { "why": "fini : à l'heure exacte de la fin, même regardé une heure après", "cfg": "hiit", "ops": [["adv", 4180]], "over": 580, "act": { "min": 9.5, "sec": 570, "laps": 10, "kcal": 57 } },
+    { "why": "passer le dernier effort : fini", "cfg": "hiit", "ops": [["adv", 562], ["skip", 562]], "over": 562, "act": { "min": 9.2, "sec": 552, "laps": 9, "kcal": 55 } },
+    { "why": "sans repos ni préparation : les efforts s'enchaînent", "cfg": "sans", "ops": [["adv", 31]], "view": { "k": "work", "lap": 2, "left": 29, "total": 59 } },
+    { "why": "un seul tour", "cfg": "un", "ops": [["adv", 6]], "view": { "k": "work", "lap": 1, "left": 89, "head": "1 tour" } },
+    { "why": "arrêt après 50 s d'effort (repos compté à part) : rien n'est noté", "cfg": "hiit", "ops": [["pause", 90], ["end", 95]], "over": 95, "act": null },
+    { "why": "arrêt pile à 1 minute d'effort : noté, la pause ne compte pas", "cfg": "hiit", "ops": [["pause", 100], ["end", 400]], "over": 400, "act": { "min": 1.5, "sec": 90, "laps": 2, "kcal": 9 } },
+    { "why": "arrêt au milieu d'un effort : seuls les tours finis sont comptés", "cfg": "hiit", "ops": [["pause", 210], ["end", 215]], "over": 215, "act": { "min": 3.3, "sec": 200, "laps": 3, "kcal": 20 } },
+    { "why": "tout passé d'un coup : rien n'est noté", "cfg": "un", "ops": [["skip", 1], ["skip", 2]], "over": 2, "act": null }
+  ],
+  "passed": [
+    { "why": "une étape entendue", "cfg": "hiit", "ops": [["adv", 9]], "at": 10.2, "got": [1] },
+    { "why": "rien de nouveau", "cfg": "hiit", "ops": [["adv", 11]], "at": 12, "got": [] },
+    { "why": "retour après une absence : toutes les étapes passées", "cfg": "hiit", "ops": [["adv", 11]], "at": 101, "got": [2, 3, 4] }
+  ],
+  "next": [
+    { "why": "effort avec exercices : le repos en petit, l'exercice suivant en gros", "cfg": "exos", "i": 1, "ex": "Burpees", "got": ["Ensuite : repos 30 s, puis", "Squats sautés"] },
+    { "why": "repos avec exercices", "cfg": "exos", "i": 2, "ex": "", "got": ["Prépare-toi", "Squats sautés"] },
+    { "why": "les exercices recommencent à chaque série de tours", "cfg": "exos", "i": 7, "ex": "Burpees", "got": ["Ensuite : repos 30 s, puis", "Squats sautés"] },
+    { "why": "préparation avec exercices", "cfg": "exos", "i": 0, "ex": "", "got": ["Prépare-toi", "Burpees"] },
+    { "why": "dernier tour", "cfg": "exos", "i": 19, "ex": "Burpees", "got": ["Après :", "C'est fini !"] },
+    { "why": "sans repos : l'exercice suivant tout de suite", "cfg": "sans", "i": 0, "ex": "Crunch", "got": ["Ensuite :", "Planche"] },
+    { "why": "effort sans exercice", "cfg": "hiit", "i": 1, "ex": "", "got": ["Ensuite :", "Repos, 30 s"] },
+    { "why": "repos sans exercice", "cfg": "hiit", "i": 2, "ex": "", "got": ["Ensuite :", "Effort, tour 2"] },
+    { "why": "repos avant le dernier tour, sans exercice", "cfg": "hiit", "i": 18, "ex": "", "got": ["Ensuite :", "Dernier tour"] },
+    { "why": "préparation sans exercice", "cfg": "hiit", "i": 0, "ex": "", "got": ["Ensuite :", "Effort, tour 1"] }
+  ],
+  "say": [
+    { "cfg": "exos", "i": 0, "got": "Prépare-toi. On commence par : burpees." },
+    { "cfg": "exos", "i": 1, "got": "Burpees." },
+    { "cfg": "exos", "i": 2, "got": "Repos. Ensuite, squats sautés." },
+    { "cfg": "exos", "i": 19, "got": "Dernier tour. Burpees." },
+    { "cfg": "court", "i": 0, "got": "Pompes." },
+    { "cfg": "court", "i": 2, "got": "Planche." },
+    { "cfg": "hiit", "i": 0, "got": "Prépare-toi." },
+    { "cfg": "hiit", "i": 2, "got": "Repos." },
+    { "cfg": "hiit", "i": 7, "got": "Effort, tour 4." },
+    { "cfg": "hiit", "i": 19, "got": "Dernier tour." },
+    { "cfg": "hiit", "i": 20, "got": "HIIT terminé." },
+    { "cfg": "un", "i": 1, "got": "Effort." }
+  ],
+  "voice": [
+    { "why": "tout est coupé : silence, même si la voix du minuteur est allumée", "a": [true, "son", true, 3, true], "got": false },
+    { "why": "exercices choisis : allumée au départ", "a": [null, "son", false, 3, false], "got": true },
+    { "why": "sans exercice : le réglage existant (éteint)", "a": [null, "son", false, 0, false], "got": false },
+    { "why": "sans exercice : le réglage existant (allumé)", "a": [null, "son", true, 0, false], "got": true },
+    { "why": "vibration seule : pas de voix au départ", "a": [null, "vibr", true, 3, false], "got": false },
+    { "why": "haut-parleur touché : le choix gagne", "a": [false, "son", true, 3, false], "got": false },
+    { "why": "vibration seule mais haut-parleur rallumé : la voix parle", "a": [true, "vibr", false, 0, false], "got": true }
+  ],
+  "beep": [
+    { "why": "3 bips avant un effort, sans le décompte", "a": ["rest", 3, false], "got": true },
+    { "why": "pas à 4 s sans le décompte", "a": ["rest", 4, false], "got": false },
+    { "why": "décompte allumé : dès 5 s", "a": ["rest", 5, true], "got": true },
+    { "why": "préparation : pareil", "a": ["prep", 1, false], "got": true },
+    { "why": "fin d'effort : rien sans le décompte", "a": ["work", 2, false], "got": false },
+    { "why": "fin d'effort avec le décompte", "a": ["work", 2, true], "got": true },
+    { "why": "jamais à 0", "a": ["rest", 0, true], "got": false }
+  ],
+  "kcal": [
+    { "why": "poids inconnu : 70 kg", "a": ["hiit", null, 570], "got": 57 },
+    { "why": "poids illisible : 70 kg", "a": ["hiit", "abc", 570], "got": 57 },
+    { "why": "poids connu", "a": ["hiit", 60, 570], "got": 48 },
+    { "why": "sport inconnu : comme le HIIT", "a": ["natation", 70, 570], "got": 57 },
+    { "why": "durée nulle", "a": ["yoga", 70, 0], "got": 0 }
+  ]
+}
