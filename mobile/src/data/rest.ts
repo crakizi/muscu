@@ -16,14 +16,15 @@ import { countBeat, restNotif } from './sons';
 
 const KEY = 'muscu_rest_live', KEY_ALERT = 'muscu_rest_alert', NID = 'muscu-rest';
 // say : la phrase de la voix à la fin (« Repos fini. Développé couché, série 3… ») ; cd : dernier chiffre du décompte joué
-const R = { end: 0, total: 0, exId: '', label: '', alert: true, ended: false, say: '', cd: null as number | null };
+// id : l'heure du début, pour que la carte de l'écran verrouillé reconnaisse CE repos (24/12)
+const R = { id: 0, end: 0, total: 0, exId: '', label: '', alert: true, ended: false, say: '', cd: null as number | null };
 const listeners = new Set<() => void>();
 // instantané remplacé à chaque changement (compatible React Compiler, voir bridge.ts) ; at = l'heure du changement
 let snap = { end: 0, total: 0, alert: true, at: 0 };
 const emit = () => { snap = { end: R.end, total: R.total, alert: R.alert, at: Date.now() }; listeners.forEach(f => f()); };
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 const getSnap = () => snap;
-const save = () => { AsyncStorage.setItem(KEY, JSON.stringify(R.end ? { end: R.end, total: R.total, exId: R.exId, label: R.label } : null)).catch(() => {}); };
+const save = () => { AsyncStorage.setItem(KEY, JSON.stringify(R.end ? { id: R.id, end: R.end, total: R.total, exId: R.exId, label: R.label } : null)).catch(() => {}); };
 
 // app ouverte : pas de bannière. La notif « jusqu'à » va quand même dans le centre de notifications (on la retrouve
 // en quittant l'app) ; la fin, c'est l'app qui la joue (son + vibration).
@@ -85,7 +86,7 @@ export const Rest = {
   blocked: null as null | (() => boolean), // minuteur effort / repos en marche : un seul chrono, le repos ne démarre pas (minuteur-run.ts)
   start(exId: string, sec: number, label = '', say = '') {
     if (Rest.blocked?.()) return;
-    Object.assign(R, { exId, label, say, total: sec, end: Date.now() + sec * 1000, ended: false, cd: null });
+    const id = Date.now(); Object.assign(R, { id, exId, label, say, total: sec, end: id + sec * 1000, ended: false, cd: null });
     emit(); save(); run(); syncNotifs();
   },
   add(d: number) {
@@ -93,6 +94,12 @@ export const Rest = {
     R.end += d * 1000; R.total = Math.max(15, R.total + d); R.cd = null; // seulement ce repos : la durée de base de l'exercice ne change pas
     emit(); save(); syncNotifs(); tick();
   },
+  // carte de l'écran verrouillé (carte-run.ios.ts) : le repos tel qu'elle le montre (lancé à l'heure de l'appui, ou ± 15 s)
+  poser(r: { id: number; end: number; total: number }, exId: string, label: string, say: string) {
+    Object.assign(R, { exId, label, say, id: r.id, end: r.end, total: r.total, ended: false, cd: null }); emit(); save(); run(); syncNotifs();
+  },
+  now() { return R.end && !R.ended ? { id: R.id, end: R.end, total: R.total } : null; },
+  subscribe,
   stop() { R.end = 0; R.ended = false; halt(); emit(); save(); chain = chain.then(clearNotifs, clearNotifs); },
   // cloche de la pilule : son + notifications (allumée) ou vibration seulement (barrée)
   toggleAlert() {
@@ -106,8 +113,8 @@ export const Rest = {
   resync() { if (R.end && !R.ended) syncNotifs(); },
 };
 
-// au lancement : réglage de la cloche, et repos encore en cours si iOS a fermé l'app
-(async () => {
+// au lancement : réglage de la cloche, et repos encore en cours si iOS a fermé l'app (restPret : relu, la carte peut s'en servir)
+export const restPret = (async () => {
   try {
     if ((await AsyncStorage.getItem(KEY_ALERT)) === '0') R.alert = false;
     const s = restoreRest(JSON.parse((await AsyncStorage.getItem(KEY)) || 'null'), Date.now());

@@ -5,6 +5,7 @@ import { AppState, StyleSheet, View } from 'react-native';
 import { WebApp } from '@/components/web-app';
 import { call, useLiveLite, useNavMark, useShell, useWebVersion } from '@/data/bridge';
 import { Feel } from '@/data/feel';
+import { useLiens } from '@/data/liens-run';
 import { Notifs } from '@/data/notifs';
 import { MinuteurSync, MnPill, useMnPill } from '@/screens/minuteur/pill';
 import { Rest } from '@/data/rest';
@@ -50,6 +51,7 @@ export default function Home() {
       <EndedToast />
       <RestAlertSync />
       <MinuteurSync />
+      <OuvrirLiens />
     </View>
   );
 }
@@ -81,3 +83,6 @@ function RestAlertSync() {
   }, []);
   return null;
 }
+
+// liens de la carte de séance et des widgets (24/12) : à part, pour ne pas redessiner toute l'app
+function OuvrirLiens() { useLiens(); return null; }

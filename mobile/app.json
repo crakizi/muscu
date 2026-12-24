@@ -68,6 +68,137 @@
           "cameraPermission": "Scanner le code-barres d'un aliment, prendre des photos de plats ou la photo d'une carte de séance.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.com.crakizi.muscu.app",
+          "bundleIdentifier": "com.crakizi.muscu.app.widgets",
+          "enablePushNotifications": false,
+          "widgets": [
+            {
+              "name": "Aujourdhui",
+              "displayName": "Aujourd'hui",
+              "description": "Ta séance du jour, prête à commencer.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular"
+                ],
+                "contentMarginsDisabled": true,
+                "initialLayout": "./src/widgets/tous.tsx"
+              }
+            },
+            {
+              "name": "MaSerie",
+              "displayName": "Ma série",
+              "description": "Tes semaines d'affilée et ta semaine en cours.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "accessoryCircular"
+                ],
+                "contentMarginsDisabled": true,
+                "initialLayout": "./src/widgets/tous.tsx"
+              }
+            },
+            {
+              "name": "Course",
+              "displayName": "Course",
+              "description": "Tes km de la semaine et ta dernière sortie.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall"
+                ],
+                "contentMarginsDisabled": true,
+                "initialLayout": "./src/widgets/tous.tsx"
+              }
+            },
+            {
+              "name": "Calories",
+              "displayName": "Calories",
+              "description": "Ce qu'il te reste aujourd'hui, et tes macros.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryCircular"
+                ],
+                "contentMarginsDisabled": true,
+                "initialLayout": "./src/widgets/tous.tsx",
+                "configuration": {
+                  "title": "Calories",
+                  "description": "Sur l'écran verrouillé, tes chiffres sont cachés tant que tu ne les montres pas ici.",
+                  "parameters": {
+                    "montrer": {
+                      "title": "Montrer les chiffres sur l'écran verrouillé",
+                      "type": "boolean",
+                      "default": false
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "AjoutRapide",
+              "displayName": "Ajout rapide",
+              "description": "Un repas ou un verre d'eau, sans chercher.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryCircular"
+                ],
+                "contentMarginsDisabled": true,
+                "initialLayout": "./src/widgets/tous.tsx"
+              }
+            },
+            {
+              "name": "RepasConseille",
+              "displayName": "Repas conseillé",
+              "description": "Une de tes recettes, qui rentre dans ta journée.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ],
+                "contentMarginsDisabled": true,
+                "initialLayout": "./src/widgets/tous.tsx"
+              }
+            },
+            {
+              "name": "MesAmis",
+              "displayName": "Mes amis",
+              "description": "Qui s'est entraîné aujourd'hui.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "contentMarginsDisabled": true,
+                "initialLayout": "./src/widgets/tous.tsx"
+              }
+            },
+            {
+              "name": "MonFrigo",
+              "displayName": "Mon frigo",
+              "description": "Ce qu'il faut finir vite.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall"
+                ],
+                "contentMarginsDisabled": true,
+                "initialLayout": "./src/widgets/tous.tsx"
+              }
+            }
+          ]
+        }
       ]
     ],
     "experiments": {
