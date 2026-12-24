@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 24/12/2026 — iPhone : écran verrouillé, île dynamique et 8 widgets (branche `claude/ecran-verrouille-widgets`, pas publié)
+- **Fait** : carte de la séance (planche 01), file des gestes faits hors de l'app, île dynamique, 8 widgets (planche 07). Détail : `domaines/muscu.md` § 44. Rien ne change sur le web ni Android.
+- **Nouveau dans le projet** : `expo-widgets` 58.0.30, un module natif (`mobile/modules/gestes-seance/`), un groupe partagé `group.com.crakizi.muscu.app`. L'app iPhone doit être reconstruite.
+- **Tests** : 563 tests node, types, lint ; vrai moteur dans Chrome : carte 21/21, widgets 15/15, modifier 133/133.
+- **Pas vérifié** : aucune compilation Xcode, rien vu sur iPhone. Choix à valider : V410 à V427.
+
 ## 23/12/2026 — Publication : récupérer son historique et modifier une séance terminée (« Publie » de Vuthy)
 - **Publié** (`integ-2026-12-23`, version `1798061183`, `main` d'avant `944ba1a`) : « Récupérer mon historique » (`domaines/muscu.md` § 41), « Modifier une séance terminée » (§ 42), et les mises à jour des documents de la revue du 20/12.
 - **Tests** sur la branche publiée : 18 suites web, tous les contrôles verts (dont import 131, modifier 133, scénarios 82, mesures 172, livres 107, stats 101) ; app iPhone : 492 tests et types. Cinq suites (scénarios, données, modifier, livres, sons) ont fini tous leurs contrôles puis sont restées bloquées en fermant le navigateur : cause pas trouvée, à regarder. `testprog.py` est un vieux test qui ne se lance pas sur ce Mac.
