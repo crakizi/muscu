@@ -105,7 +105,7 @@ function svPreviewSheet() {
       : `<p class="sm mut">Pas encore d'exercice dans cette séance : ajoute-les pendant la séance.</p>`}
     <button style="width:100%;margin-top:12px" data-act="svPrevGo" data-v="${esc(n)}">Commencer</button></div>`;
 }
-const svThumb = (id, img) => `<b>${esc((getEx(id).name || "?").charAt(0).toUpperCase())}</b>${img ? `<img src="${esc(exThumb(img))}" alt="" loading="lazy" onerror="this.remove()">` : ""}`;
+const svThumb = (id, img) => `<b>${esc((getEx(id).name || "?").charAt(0).toUpperCase())}</b>${img ? `<img src="${esc(exThumb(img))}" alt="" loading="lazy" data-imgko="">` : ""}`;
 // lieu avant de commencer : pour la prochaine séance d'aujourd'hui seulement (jamais enregistré ; iPhone : StartLieu)
 function svLieuSheet() {
   const hab = lieuHabituel(), cur = S.svLieu && S.svLieu.day === todayKey() ? S.svLieu.lieu : hab;

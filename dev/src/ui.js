@@ -95,7 +95,7 @@ function viewToday() {
   const scale = (key, lab) => `<div><div class="xs mut">${lab}</div><div class="scale">${[1, 2, 3, 4, 5].map(i => `<button class="${d[key] === i ? "on" : ""}" data-act="setScale" data-k="${key}" data-v="${i}">${i}</button>`).join("")}</div></div>`;
   const h = new Date().getHours(); const hello = h < 6 ? "Bonne nuit" : h < 13 ? "Bonjour" : h < 19 ? "Salut" : "Bonsoir";
   return `${statusBanner()}
-  ${k === todayKey() ? `<div class="hello"><img src="icons/icon-192.png" alt="" onerror="this.remove()"><div><div class="b" style="font-size:18px">${hello} 👋</div><div class="xs mut">${fmtDay(k)} · objectif : ${esc(GOALS[profile().goal].label)}</div></div></div>
+  ${k === todayKey() ? `<div class="hello"><img src="icons/icon-192.png" alt="" data-imgko=""><div><div class="b" style="font-size:18px">${hello} 👋</div><div class="xs mut">${fmtDay(k)} · objectif : ${esc(GOALS[profile().goal].label)}</div></div></div>
   ${onboardingHTML()}
   ${checkinCardHTML()}
   ${deloadAdvice() && !isDeloadReal() ? deloadCardHTML() : ""}
@@ -353,7 +353,7 @@ function exAddListHTML(list) {
     const sub = x.sub || [MUSCLES[x.prim[0]]?.[1] || "", EX_EQ_TXT[exEqOf(x)] || ""].filter(Boolean).join(" · ") + (n ? ` · utilisé ${n} fois` : "");
     // « ★ populaire » : exercices essentiels du catalogue (popNiv 0), maquette B1 du 09/12
     const star = x.popNiv === 0 ? ` · <span class="expop">★ populaire</span>` : "";
-    return `<div class="entry exrow" data-act="pickEx" data-v="${esc(x.id)}" data-eq="${esc(exEqOf(x))}" data-mode="add">${x.img ? `<div class="exvt"><img src="${esc(exThumb(x.img))}" loading="lazy" alt="" onerror="this.remove()"></div>` : `<div class="exvt"></div>`}
+    return `<div class="entry exrow" data-act="pickEx" data-v="${esc(x.id)}" data-eq="${esc(exEqOf(x))}" data-mode="add">${x.img ? `<div class="exvt"><img src="${esc(exThumb(x.img))}" loading="lazy" alt="" data-imgko=""></div>` : `<div class="exvt"></div>`}
       <div class="grow"><div class="b">${esc(x.name)}</div><div class="xs mut">${esc(sub)}${star}</div></div>${x.anim ? `<span class="exanim" title="mannequin animé">🎬</span>` : ""}</div>`; };
   if (!exAddAz()) return list.map(row).join("");
   // A → Z (09/12) : un titre par lettre ; à droite, la colonne des lettres présentes (toucher ou glisser = sauter à la lettre, comme Strong).
@@ -381,7 +381,7 @@ const CX_MT = [["wr", "Poids × reps"], ["r", "Reps seules"], ["lest", "Lesté (
 function cxSugHTML() {
   const c = S.cx, { items, stats } = exAddData(), byId = id => items.find(x => x.id === id);
   if (c.like) { const it = byId(c.like);
-    return `<div class="cxlike card" style="padding:10px 12px"><span class="xs mut">Ressemble à…</span><div class="row" style="gap:10px;align-items:center">${it?.img ? `<div class="exvt" style="width:44px;height:44px"><img src="${esc(exThumb(it.img))}" alt="" onerror="this.remove()"></div>` : ""}
+    return `<div class="cxlike card" style="padding:10px 12px"><span class="xs mut">Ressemble à…</span><div class="row" style="gap:10px;align-items:center">${it?.img ? `<div class="exvt" style="width:44px;height:44px"><img src="${esc(exThumb(it.img))}" alt="" data-imgko=""></div>` : ""}
       <div class="grow"><div class="b">${esc(c.likeName)}${it?.anim ? " 🎬" : ""}</div><div class="xs mut">reprend son mannequin, ses muscles, son repos et ses variantes</div></div>
       <button class="ghost small" data-act="cxLikeDel" aria-label="Retirer le modèle">✕</button></div><button class="ghost small" data-act="cxSugOther">Changer ›</button></div>`; }
   const sug = !c.noLike && !c.id ? exSuggest(items, c.name || "", stats) : null;

@@ -83,7 +83,7 @@ function diShow(k) {
 function diRevoke(k) { if (String(DI.urls[k] || "").startsWith("blob:")) URL.revokeObjectURL(DI.urls[k]); }
 function diImgErr(k) { if (DI.state[k] === "err") return; DI.state[k] = "err"; diRevoke(k); delete DI.urls[k]; diDel(k).catch(() => {}); diShow(k); }
 function diInner(k) {
-  if (DI.urls[k]) return `<img src="${esc(DI.urls[k])}" alt="" onerror="diImgErr('${k}')">`;
+  if (DI.urls[k]) return `<img src="${esc(DI.urls[k])}" alt="" data-imgko="dish" data-v="${esc(k)}">`;
   if (DI.state[k] === "err") return `<span class="dimg-ph">📷<small>${{ nokey: "Clé à ajouter", badkey: "Clé refusée", nobalance: "Solde vide", offline: "Hors ligne" }[DI.why] || "Réessayer"}</small></span>`;
   return `<span class="dimg-ph"><span class="spin"></span></span>`;
 }

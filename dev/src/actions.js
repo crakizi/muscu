@@ -377,6 +377,13 @@ async function onFridgePhotos(files) {
     S._fpick = f; openSheet(fridgeQtySheet(f)); } catch (e) { toast(e?.code ? aiErr(e) : "Erreur de lecture"); }
 }
 // ===================== ÉVÉNEMENTS =====================
+// Jamais de code dans le HTML (onclick=, onerror=…) : la règle de sécurité de la page (build.py, CSP) le bloque. Tout passe par des data-….
+// Image qui ne charge pas : data-imgko="" la retire, "parent" retire aussi son cadre, "dish" affiche « Réessayer » (photo de plat).
+document.addEventListener("error", ev => {
+  const el = ev.target, k = el && el.dataset && el.dataset.imgko; if (k == null) return;
+  if (k === "dish") diImgErr(el.dataset.v); else if (k === "parent" && el.parentNode) el.parentNode.remove(); else el.remove();
+}, true);
+document.addEventListener("click", ev => { const el = ev.target.closest && ev.target.closest("[data-nmore]"); if (el) S.nMore = el.dataset.nmore === "bascule" && !el.parentNode.open; }, true); // « ⋯ » du journal
 document.addEventListener("click", ev => {
   const el = ev.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act; if (el.tagName === "SELECT" || (el.tagName === "INPUT" && el.type === "checkbox")) return;

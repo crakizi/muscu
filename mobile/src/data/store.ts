@@ -69,8 +69,23 @@ export const Store = {
 async function api(path: string, opts: RequestInit = {}) {
   const s = await Sync.token(); if (!s || s.user.id !== Store.meta.own) throw STOP; // jamais avec le jeton d'une autre personne
   const r = await fetch(SUPABASE_URL + path, { ...opts, headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + (s ? s.access_token : SUPABASE_ANON), 'Content-Type': 'application/json', ...(opts.headers as Record<string, string> || {}) } });
-  if (!r.ok) { let m = String(r.status); try { const j = await r.json(); m = j.msg || j.message || j.error_description || j.error || m; } catch {} throw new Error(m); }
+  if (!r.ok) { let m = String(r.status); try { const j = await r.json(); m = j.msg || j.message || j.error_description || j.error || m; } catch {} throw Object.assign(new Error(m), { status: r.status }); }
   return r.status === 204 ? null : r.json().catch(() => null);
+}
+
+// Envoie un paquet de notes. Refusé car trop gros (413, limites de la base) : une par une, pour que les autres passent quand même ; même
+// règle que le web (platform_pwa.js). Renvoie les noms refusés, qui restent « à envoyer » sur l'iPhone. Compte plein : arrêt après 3 refus.
+type Row = { user_id?: string; id: string; data: unknown; deleted: boolean; updated_at: string };
+const tooBig = (e: unknown) => (e as { status?: number } | null)?.status === 413;
+async function push(rows: Row[], guard: () => void): Promise<Set<string>> {
+  const no = new Set<string>(), send = (b: Row[]) => api('/rest/v1/docs?on_conflict=user_id,id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(b) });
+  try { await send(rows); return no; } catch (e) { if (!tooBig(e)) throw e; }
+  let full = 0;
+  for (const r of rows) {
+    guard(); if (full >= 3) { no.add(r.id); continue; }
+    try { await send([r]); } catch (e) { if (!tooBig(e)) throw e; no.add(r.id); if (/plein/.test((e as Error).message)) full++; }
+  }
+  return no;
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -90,7 +105,18 @@ export const Sync = {
     await this.run(true);
   },
   // rien n'est effacé : ce compte retrouve ses données (et ce qui n'était pas envoyé) à sa prochaine connexion
-  async logout() { this.setSession(null); Store.persist(); await Store.open(anonSlot(await readSlots(), Date.now())); Store.emit(); },
+  // la connexion est aussi fermée sur le serveur (cet iPhone seulement), sans faire attendre plus de 4 secondes ni bloquer hors ligne
+  async logout() {
+    const s = Store.session;
+    if (s && online) {
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 4000);
+      try {
+        const v = await Promise.race([this.token(), new Promise<null>(r => setTimeout(() => r(null), 4000))]);
+        if (v && v.user.id === s.user.id) await fetch(SUPABASE_URL + '/auth/v1/logout?scope=local', { method: 'POST', signal: ctl.signal, headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + v.access_token } });
+      } catch { /* hors ligne ou déjà fermée : on se déconnecte quand même ici */ } finally { clearTimeout(to); }
+    }
+    this.setSession(null); Store.persist(); await Store.open(anonSlot(await readSlots(), Date.now())); Store.emit();
+  },
 
   async token(): Promise<Session | null> {
     let s = Store.session; if (!s) return null;
@@ -124,8 +150,8 @@ export const Sync = {
       for (let i = 0; i < ids.length; i += 100) {
         const chunk = ids.slice(i, i + 100);
         const rows = chunk.map(id => ({ user_id: meta.own, id, data: Store.docs[id] ?? null, deleted: Store.docs[id] == null, updated_at: new Date(Store.meta.upd[id] || Date.now()).toISOString() }));
-        await api('/rest/v1/docs?on_conflict=user_id,id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(rows) }); guard();
-        chunk.forEach(id => { delete Store.meta.dirty[id]; if (Store.docs[id] === null) delete Store.docs[id]; });
+        const no = await push(rows, guard); guard();
+        chunk.forEach(id => { if (no.has(id)) return; delete Store.meta.dirty[id]; if (Store.docs[id] === null) delete Store.docs[id]; });
       }
       Store.syncErr = ''; Store.lastSync = Date.now(); Store.persist(); if (changed || ids.length) Store.emit();
     } catch (e) { if (e === STOP) return; Store.syncErr = e instanceof Error ? e.message : 'erreur réseau'; Store.emit(); }

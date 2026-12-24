@@ -8,7 +8,7 @@
 // S.rp = { i, tab: "sug" | "recent" | "all", q, eq, mus, hurt (ligne « J'ai mal à… » ouverte), ask (zone en attente d'accord), undo (douleur ajoutée) }
 // S.rpAll = « Tout afficher » touché (aussi les exercices proches hors de sa salle) : gardé d'un remplacement à l'autre tant que l'app reste ouverte
 function rpOpen(i) { S.rp = { i, tab: "sug", q: "", eq: "", mus: "", hurt: false, ask: null, undo: null }; openSheet(rpSheet); }
-const rpThumb = (img, x) => img ? `<div class="exvt"><img src="${exThumb(img)}" loading="lazy" alt="" onerror="this.remove()"></div>`
+const rpThumb = (img, x) => img ? `<div class="exvt"><img src="${exThumb(img)}" loading="lazy" alt="" data-imgko=""></div>`
   : `<div class="exvt">${x ? bodyThumbHTML({ prim: x.prim, sec: x.sec, focus: x.focus }) : ""}</div>`;
 function rpRow(r, opt) {
   const x = getEx(r.id), risk = r.risk && opt && opt.dim;
@@ -91,7 +91,7 @@ function rpTake(id) {
 // ---------- C7 · « Ne plus me le proposer » ----------
 function hideSheet(i) {
   return () => { const e = liveWorkout()?.ex[i]; if (!e) return ""; const x = getEx(e.id), img = exImgOf(e.id);
-    return `<div class="c rpc7">${img ? `<div class="exvt rpc7img"><img src="${exThumb(img)}" alt="" onerror="this.remove()"></div>` : ""}
+    return `<div class="c rpc7">${img ? `<div class="exvt rpc7img"><img src="${exThumb(img)}" alt="" data-imgko=""></div>` : ""}
       <h2>Ne plus te proposer « ${esc(x.name)} » ?</h2>
       <p class="sm mut">Il sera retiré de tes séances à venir et n'apparaîtra plus dans les suggestions. Tes anciennes séries restent dans l'historique. Tu peux le remettre dans Profil › Exercices masqués.</p>
       <button class="grow" style="width:100%" data-act="hideOk" data-i="${i}">Ne plus le proposer</button><button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Annuler</button></div>`; };

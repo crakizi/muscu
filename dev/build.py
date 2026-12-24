@@ -50,6 +50,18 @@ html=f'''<!DOCTYPE html>
 <script>
 {js}
 </script></body></html>'''
+# Règle de sécurité de la page (24/12, docs/securite.md) : seul notre script s'exécute (reconnu à son empreinte), et l'app ne parle qu'aux services listés.
+# Un code glissé dans une donnée ne peut donc ni s'exécuter ni envoyer quoi que ce soit ailleurs. Nouveau service = l'ajouter ici ; jamais de
+# onclick= dans le HTML. Toujours active en ligne (--pwa) ; en local seulement avec --csp (les autres tests ajoutent leurs propres scripts).
+if target=='pwa' or '--csp' in sys.argv:
+  assert '\r' not in html, 'retour chariot : empreinte fausse'
+  code=html[html.rindex('<script>')+8:html.rindex('</script>')]
+  emp=base64.b64encode(hashlib.sha256(code.encode('utf-8')).digest()).decode()
+  base=(cfg['url'] if target=='pwa' else '') or ''
+  csp='; '.join(["default-src 'none'", f"script-src 'self' 'sha256-{emp}'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://cdn.jsdelivr.net",
+    "font-src 'self' data:", "media-src 'self' data: blob:", ' '.join(["connect-src 'self' blob: data:", base, 'https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com']),
+    "worker-src 'self'", "manifest-src 'self'", "frame-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"])
+  html=html.replace('<meta charset="utf-8">','<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="'+csp+'">',1)
 open('/tmp/all.js','w').write(js)
 if target=='pwa':
   d='dist'; os.makedirs(d+'/icons',exist_ok=True); os.makedirs(d+'/vendor',exist_ok=True)

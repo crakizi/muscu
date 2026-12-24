@@ -575,7 +575,7 @@ function exInstrHTML(exId, i, live) {
     const pill = (v, k) => `<span class="exvp${k >= 8 ? " more" : ""}"><button class="chip" data-act="ficheOpen" data-v="${esc(v.id)}">${esc(v.short)}</button>${take("takeVar", v.id)}</span>`;
     h += `<details class="exfold" data-fold="va"><summary><span><b>Variantes et alternatives</b><span class="xs mut">${cnt}</span></span></summary>
       ${nv ? `<h4 class="exh">Variantes</h4><div class="exvps">${fi.vars.map(pill).join("")}${nv > 8 ? `<button class="chip exmore" data-act="ficheMore">+ ${nv - 8}</button>` : ""}</div>` : ""}
-      ${na ? `<h4 class="exh">Alternatives</h4>${fi.alts.map(a => `<div class="entry exv exalt"><button class="exaltgo" data-act="ficheOpen" data-v="${esc(a.id)}">${a.img ? `<span class="exvt"><img src="${esc(exThumb(a.img))}" loading="lazy" alt="" onerror="this.parentNode.remove()"></span>` : ""}<span class="grow"><span class="sm b">${esc(a.name)}</span>${a.sub ? `<span class="xs mut">${esc(a.sub)}</span>` : ""}</span></button>${take("ficheAlt", a.id)}</div>`).join("")}` : ""}
+      ${na ? `<h4 class="exh">Alternatives</h4>${fi.alts.map(a => `<div class="entry exv exalt"><button class="exaltgo" data-act="ficheOpen" data-v="${esc(a.id)}">${a.img ? `<span class="exvt"><img src="${esc(exThumb(a.img))}" loading="lazy" alt="" data-imgko="parent"></span>` : ""}<span class="grow"><span class="sm b">${esc(a.name)}</span>${a.sub ? `<span class="xs mut">${esc(a.sub)}</span>` : ""}</span></button>${take("ficheAlt", a.id)}</div>`).join("")}` : ""}
     </details>`;
   }
   if (t && t.why) h += `<details class="exfold" data-fold="why"><summary><span><b>Pourquoi ça marche</b></span></summary><p class="sm">${esc(t.why)}</p></details>`;
@@ -608,7 +608,7 @@ function exMuscleSheet(exId, i) {
     // ordre décidé avec Vuthy le 28/11 : mannequin qui clignote, muscles, variantes (à prendre), « Bien le faire » replié
     const vs = exVariants(exId), groups = Object.keys(EQ_LABEL).filter(k => vs.some(v => v.eq === k));
     const cur = groups.includes(S.exEq) ? S.exEq : groups.includes(vs.find(v => v.current)?.eq) ? vs.find(v => v.current).eq : groups[0];
-    const row = v => `<div class="entry exv">${v.img ? `<div class="exvt"><img src="${esc(exImg(v.img))}" loading="lazy" alt="" onerror="this.parentNode.remove()"></div>` : ""}
+    const row = v => `<div class="entry exv">${v.img ? `<div class="exvt"><img src="${esc(exImg(v.img))}" loading="lazy" alt="" data-imgko="parent"></div>` : ""}
       <div class="grow"><div class="sm b">${esc(v.name)}</div><div class="xs mut">${esc(v.desc)}</div></div>${v.current ? `<span class="xs mut">Actuelle</span>` : live ? `<button class="sec small" data-act="takeVar" data-v="${esc(v.key)}" data-i="${i}">Prendre</button>` : ""}</div>`;
     const cues = EX_CUES[exId] || EX_CUES[x.parent] || x.cues || [], roles = x.prim.concat(x.sec).filter((m, k, a) => a.indexOf(m) === k && MUSCLE_INFO[m]);
     const [lo, hi] = repRange(exId);
@@ -625,7 +625,7 @@ function exMuscleSheet(exId, i) {
         ${groups.map(k => `<div class="exvar ${k === cur ? "on" : ""}" data-eq="${k}">${vs.filter(v => v.eq === k).map(row).join("")}</div>`).join("")}
         ${live ? `<p class="xs mut" style="margin:8px 0 0">À la fin de la séance, on te demandera si tu la gardes pour les prochaines fois.</p>` : ""}` : ""}
       <details class="exhow"><summary>Bien le faire</summary>
-        ${img ? `<div class="phpair"><figure><img src="${exImg(img, 0)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>Début</figcaption></figure><figure><img src="${exImg(img, 1)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>Fin</figcaption></figure></div>` : ""}
+        ${img ? `<div class="phpair"><figure><img src="${exImg(img, 0)}" alt="" loading="lazy" data-imgko="parent"><figcaption>Début</figcaption></figure><figure><img src="${exImg(img, 1)}" alt="" loading="lazy" data-imgko="parent"><figcaption>Fin</figcaption></figure></div>` : ""}
         ${/^c_/.test(exId) && customEx()[exId] ? (setTimeout(() => typeof exMediaFill === "function" && exMediaFill(), 0), `<div class="exmine" data-exmedia="${esc(exId)}"></div>`) : ""}
         ${ins.desc}${cues.length ? `<ol class="sm">${cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol>` : ""}${x.note ? `<div class="reco sm">${esc(x.note)}</div>` : ""}
         ${roles.map(m => `<p class="xs" style="margin:4px 0"><b>${mn(m)}</b> — ${esc(MUSCLE_INFO[m])}</p>`).join("")}${ins.rest}${img ? `<p class="xs mut">Photos : free-exercise-db (domaine public).</p>` : ""}</details>
@@ -795,7 +795,7 @@ function editSheet() {
     const e = w.ex[i], x = getEx(e.id), n = (e.sets || []).length, img = exImgOf(e.id);
     return `<div class="editrow${e.done ? " done" : ""}" data-v="${v}">
       ${e.done ? `<span class="editck" aria-label="Terminé">✓</span>` : `<button class="editrm" data-act="editRm" data-i="${i}" aria-label="Retirer ${esc(x.name)}">−</button>`}
-      <div class="exvt">${img ? `<img src="${exThumb(img)}" alt="" onerror="this.remove()">` : ""}</div>
+      <div class="exvt">${img ? `<img src="${exThumb(img)}" alt="" data-imgko="">` : ""}</div>
       <div class="grow"><div class="b sm">${esc(x.name)}</div>${n ? `<div class="xs mut">${n} série${n > 1 ? "s" : ""} notée${n > 1 ? "s" : ""}</div>` : ""}</div>
       <span class="edith" role="button" aria-label="Glisser pour changer l'ordre de ${esc(x.name)}">≡</span></div>`; }).join("");
   return `<div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(w.name)}</h2><div class="xs mut">Modifier la séance</div></div><button class="small" data-act="closeSheet">OK</button></div>

@@ -3,7 +3,7 @@
 # L'app telle qu'en ligne (build --pwa), pilotée par son vrai écran Profil, contre un FAUX serveur local (comptes, jetons, table docs, refus d'une
 # ligne d'un autre compte comme la vraie règle). Tout le reste du réseau est coupé : jamais d'appel au vrai Supabase.
 # L'ancienne version (OLD, par défaut 278fea7) est construite à part et servie sur /old/ : mêmes données locales, pour essayer la mise à jour.
-# Lancer : cd dev && python3 build.py --pwa && PORT=8861 python3 testcomptes.py          (une partie : PART=1 ou PART=2)
+# Lancer : cd dev && python3 build.py --pwa && PORT=8861 python3 testcomptes.py          (une partie : PART=1, 2 ou 3)
 #          montrer le défaut d'avant : ANCIEN=1 PORT=8861 PART=1 python3 testcomptes.py   (l'ancienne version, des échecs attendus)
 import asyncio, base64, json, os, shutil, socket, subprocess, sys, tempfile, threading, time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -19,9 +19,9 @@ def check(name, cond, info=""):
 
 # ---------- faux serveur ----------
 class DB: # comptes d'essai, inventés
-  users = {"a@exemple.test": "essai-a", "b@exemple.test": "essai-b"}; rows = {}; t = 0; refused = []; posts = []; delay = 0; dead = set(); lock = threading.Lock(); down = False; n = 0
+  users = {"a@exemple.test": "essai-a", "b@exemple.test": "essai-b"}; rows = {}; t = 0; refused = []; posts = []; delay = 0; outs = []; gros = 0; plein = 0; dead = set(); lock = threading.Lock(); down = False; n = 0
   @classmethod
-  def reset(cls): cls.users = {"a@exemple.test": "essai-a", "b@exemple.test": "essai-b"}; cls.rows = {}; cls.refused = []; cls.posts = []; cls.delay = 0; cls.dead = set(); cls.down = False
+  def reset(cls): cls.users = {"a@exemple.test": "essai-a", "b@exemple.test": "essai-b"}; cls.rows = {}; cls.refused = []; cls.posts = []; cls.delay = 0; cls.dead = set(); cls.down = False; cls.outs = []; cls.gros = 0; cls.plein = 0
   @classmethod
   def of(cls, who): return {k[1]: r for k, r in cls.rows.items() if k[0] == "id-" + who}
   @classmethod
@@ -55,11 +55,19 @@ class H(SimpleHTTPRequestHandler):
         if DB.delay: time.sleep(DB.delay)
         return self.out(200, tok(body["refresh_token"].split(".")[1]))
       return self.out(200, tok(body["email"].split("@")[0])) if DB.users.get(body["email"]) == body["password"] else self.out(400, {"error_description": "Invalid login credentials"})
+    if u.path == "/auth/v1/logout": # comme le vrai : sans « scope », tout est fermé
+      w = self.who(); k = parse_qs(u.query).get("scope", ["global"])[0]
+      if not w: return self.out(401, {"message": "JWT expired"})
+      DB.outs.append((w, k)); DB.dead.add(self.headers["Authorization"][7:].replace("tok.", "ref.")); DB.fini = getattr(DB, "fini", set()) | ({w} if k == "global" else set())
+      return self.out(204)
     if u.path == "/rest/v1/docs":
       if DB.delay: time.sleep(DB.delay)
       w = self.who()
       if not w: return self.out(401, {"message": "JWT expired"})
       if any(r.get("user_id", "id-" + w) != "id-" + w for r in body): DB.refused.append((w, [r["id"] for r in body])); return self.out(403, {"message": "row-level security"})
+      # limites de dev/migrations : tout le paquet est refusé, comme la vraie base
+      if DB.gros and any(len(json.dumps(r["data"])) > DB.gros for r in body): return self.out(413, {"code": "PT413", "message": "document trop gros"})
+      if DB.plein and len(DB.of(w)) + sum(1 for r in body if (("id-" + w, r["id"]) not in DB.rows)) > DB.plein: return self.out(413, {"code": "PT413", "message": "compte plein"})
       DB.posts.append((w, [r["id"] for r in body])); [DB.put(w, r["id"], None if r["deleted"] else r["data"]) for r in body]; return self.out(201)
     self.out(404, {})
 
@@ -214,6 +222,26 @@ async def main():
       print("\n===== 14. séance en cours et stockage plein =====")
       ctx = await device(); t = await tab(ctx); await t.login("a"); await t.do("const n = Date.now(); Store.set('w-' + n, { name: 'Seance de a', start: n, live: true, ex: [{ id: 'bench_press', sets: [{ w: 60, r: 8, t: n }] }], warm: {} })"); await t.logout(); check("séance en cours de A : pas chez les autres", await t.J("!liveWorkout()")); await t.login("a"); check("A la retrouve en cours", await t.J("!!liveWorkout()"))
       await t.do("localStorage.setItem('bourre', 'x'.repeat(5200000 - Object.entries(localStorage).reduce((a, [k, v]) => a + k.length + v.length, 0) - 300))"); await t.do("Store.set('d-2031-01-09', { entries: [], acts: [], notes: 'y'.repeat(4000), weight: 79 })"); m = await t.J("JSON.parse(localStorage.getItem(Store.keys[1])).dirty"); dd = await t.J("JSON.parse(localStorage.getItem(Store.keys[0]))"); check("stockage plein : le suivi de synchro ne prend jamais d'avance sur les données", ("d-2031-01-09" in m) == ("d-2031-01-09" in dd), m); await t.sync(); check("et la donnée part quand même en ligne", "d-2031-01-09" in DB.of("a")); await ctx.close()
+
+    if PART in ("", "3") and not ANCIEN: # 24/12 : limites de la base, déconnexion côté serveur
+      print("\n===== 13. note trop lourde ou compte plein : le reste passe, rien n'est perdu =====")
+      ctx = await device(); t = await tab(ctx); await t.login("a"); await t.sync(); DB.gros = 5000
+      await t.do("Store.set('d-2031-02-01', { entries: [], acts: [], notes: 'y'.repeat(9000) }); Store.set('d-2031-02-02', { entries: [], acts: [], weight: 71 }); Store.set('d-2031-02-03', { entries: [], acts: [], weight: 72 })"); await t.sync()
+      check("les autres notes sont envoyées", "d-2031-02-02" in DB.of("a") and "d-2031-02-03" in DB.of("a") and "d-2031-02-01" not in DB.of("a"), list(DB.of("a")))
+      check("la note trop lourde reste sur l'appareil, encore à envoyer", await t.J("Object.keys(Store.meta.dirty)") == ["d-2031-02-01"] and await t.J("Store.get('d-2031-02-01').notes.length") == 9000, await t.J("Store.meta.dirty"))
+      await t.do("ACT.tab({ dataset: { v: 'home' } })"); check("la personne le sait, en clair", "Une note trop lourde n'a pas pu être envoyée. Elle reste sur cet appareil." in await t.txt() and not await t.J("Store.syncErr"), await t.J("Store.banner()"))
+      await t.do("Store.set('d-2031-02-01', { entries: [], acts: [], notes: 'court' })"); await t.sync(); check("raccourcie : elle part et le message s'en va", "d-2031-02-01" in DB.of("a") and await t.J("Store.banner()") == "" and await t.dirty() == 0)
+      DB.gros = 0; DB.plein = len(DB.of("a")); DB.posts = []
+      await t.do("for (let i = 1; i < 30; i++) Store.set('d-2032-01-' + String(i).padStart(2, '0'), { entries: [], acts: [], weight: 70 + i }); Store.set('d-2031-02-03', { entries: [], acts: [], weight: 99 })"); await t.sync()
+      check("compte plein : rien n'est perdu, le message le dit", await t.dirty() >= 29 and "Ton espace en ligne est plein" in await t.J("Store.banner()"), [await t.dirty(), await t.J("Store.banner()")])
+      DB.plein = 0; await t.sync(); check("place retrouvée : tout part", await t.dirty() == 0 and len([k for k in DB.of("a") if k.startswith("d-2032")]) == 29 and await t.J("Store.banner()") == "")
+
+      print("\n===== 14. se déconnecter ferme aussi la connexion sur le serveur =====")
+      ref = await t.J("Sync.sess().refresh_token"); await t.logout(); check("cet appareil seulement", DB.outs == [("a", "local")] and ref in DB.dead, DB.outs)
+      await t.login("a"); await t.profil(); await t.pg.click("[data-act=logoutAll]"); await t.wait(200); check("« partout » : une question d'abord", "Tes données ne sont pas effacées" in await t.txt() and await t.J("!!Sync.sess()")); await shot(t, "deconnexion-partout")
+      await t.pg.click("[data-act=logoutAllOk]"); await t.wait(150); await t.until("!Sync.sess()"); check("« partout » : tous les appareils", ("a", "global") in DB.outs, DB.outs); check("et rien de A à l'écran", not await t.has("a"))
+      await t.login("a"); n = len(DB.outs); DB.outs = []; await t.wait(1200); await ctx.set_offline(True); await t.do("Sync.logoutAll()"); await t.wait(400); check("« partout » sans internet : dit que ça n'a pas marché, reste connecté", await t.J("!!Sync.sess()") and "restent connectés" in await t.txt())
+      await t.profil(); await t.do("ACT.logout()"); await t.wait(1500); check("« Se déconnecter » marche toujours sans internet", await t.J("Sync.sess() === null") and not DB.outs); await ctx.close()
 
     check("aucun appel au vrai serveur", not [u for u in outside if "supabase" in u], outside[:3])
     if not ANCIEN: check("aucune erreur JavaScript", not errs, errs[:4])

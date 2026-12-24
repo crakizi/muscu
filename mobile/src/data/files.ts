@@ -23,6 +23,7 @@ export async function shareFile(name: string, text: string) {
 export async function pickText(): Promise<string | null> {
   const r = await File.pickFileAsync({ mimeTypes: '*/*' }); // tout fichier : la page web vérifie que c'est bien une sauvegarde
   if (r.canceled || !r.result) return null;
+  if (r.result.size > 30e6) { Alert.alert('Fichier trop gros', 'Ce n’est pas une sauvegarde de l’app.'); return null; } // même limite que la page web (donnees.js)
   return r.result.text();
 }
 

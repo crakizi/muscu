@@ -150,6 +150,8 @@ Object.assign(ACT, {
     const ok = donFile(`muscu-${s ? "seances" : "repas"}-${todayKey()}.csv`, "text/csv;charset=utf-8", text); closeSheet();
     if (!ok) toast("Mets à jour l'app iPhone pour le tableau"); else if (!donInApp()) toast("Tableau enregistré"); },
 });
+const DON_MAX = 30e6; // 30 Mo : une sauvegarde complète tient dans moins de 10 (l'appareil n'en garde pas plus)
 document.addEventListener("change", ev => { const el = ev.target; if (!el || !el.dataset || el.dataset.don !== "file") return;
   const f = el.files && el.files[0]; el.value = ""; if (!f) return;
+  if (f.size > DON_MAX) { toast("Fichier trop gros : ce n'est pas une sauvegarde de l'app"); return; } // sinon la page se fige à le lire
   const r = new FileReader(); r.onload = () => donRestoreText(String(r.result || "")); r.onerror = () => toast("Fichier illisible"); r.readAsText(f); });

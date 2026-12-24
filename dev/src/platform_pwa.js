@@ -5,7 +5,7 @@ const LS_raw = k => { try { return localStorage.getItem(k); } catch (e) { return
 const CFG = () => Object.assign({ url: (typeof BUILD_CFG !== "undefined" && BUILD_CFG.url) || "", anon: (typeof BUILD_CFG !== "undefined" && BUILD_CFG.anon) || "" }, LS.get("muscu_cfg", {}));
 
 const Store = {
-  docs: {}, meta: { upd: {}, dirty: {}, lastPull: null }, mode: "local", listeners: [], loaded: true, syncing: false, lastSync: null, syncErr: "",
+  docs: {}, meta: { upd: {}, dirty: {}, lastPull: null }, mode: "local", listeners: [], loaded: true, syncing: false, lastSync: null, syncErr: "", syncFull: "",
   sfx: "", keys: ACC.keys(""), leaving: false, closed: false, // espace ouvert : celui du compte, ou celui sans compte (comptes.js)
   init() {
     this.sfx = ACC.boot(); this.keys = ACC.keys(this.sfx); this.load();
@@ -37,8 +37,9 @@ const Store = {
   emit() { clearTimeout(this._emitT); this._emitT = setTimeout(() => this.listeners.forEach(f => f()), 30); },
   banner() {
     if (!navigator.onLine) return `<div class="banner">Hors-ligne : tout ce que tu notes est gardé sur l'appareil et sera synchronisé au retour d'internet.</div>`;
-    if (window._updReady) return `<div class="banner row between"><span>✨ Nouvelle version disponible</span><button class="small" onclick="location.reload()">Mettre à jour</button></div>`;
+    if (window._updReady) return `<div class="banner row between"><span>✨ Nouvelle version disponible</span><button class="small" data-act="updNow">Mettre à jour</button></div>`;
     if (this.syncErr) return `<div class="banner">Synchro en pause : ${esc(this.syncErr)}</div>`;
+    if (this.syncFull) return `<div class="banner">${esc(this.syncFull)}</div>`;
     return "";
   }
 };
@@ -50,7 +51,7 @@ const Sync = {
   async api(path, opts = {}) {
     const c = CFG(); const s = await this.token(); if (!ACC.mine()) throw ACC.STOP; // jamais avec le jeton d'une autre personne
     const r = await fetch(c.url + path, Object.assign({}, opts, { headers: Object.assign({ apikey: c.anon, Authorization: "Bearer " + (s ? s.access_token : c.anon), "Content-Type": "application/json" }, opts.headers || {}) }));
-    if (!r.ok) { let m = r.status + ""; try { const j = await r.json(); m = j.msg || j.message || j.error_description || j.error || m; } catch (e) {} throw new Error(m); }
+    if (!r.ok) { let m = r.status + ""; try { const j = await r.json(); m = j.msg || j.message || j.error_description || j.error || m; } catch (e) {} throw Object.assign(new Error(m), { status: r.status }); }
     return r.status === 204 ? null : r.json().catch(() => null);
   },
   async auth(kind, email, password) {
@@ -63,13 +64,26 @@ const Sync = {
     await this.run(true);
   },
   // Les données restent sur l'appareil, dans l'espace du compte ; ce qui n'a pas pu partir est gardé et partira à la prochaine connexion.
-  async logout() {
+  async logout(msg) {
     const left = () => Object.keys(Store.meta.dirty).length;
     if (this.sess() && navigator.onLine && left()) { toast("Envoi de tes dernières modifications…"); await Promise.race([this.run(true), new Promise(r => setTimeout(r, 5000))]); }
     if (Store.leaving) return; const n = left(), a = ACC.anon();
     if (LS_raw(ACC.keys(a.s)[1]) === null) LS.set(ACC.keys(a.s)[1], { upd: {}, dirty: {}, lastPull: null });
+    await this.end("local"); if (Store.leaving) return;
     LS.set("sp_pending", null); LS.set(ACC.CUR, { s: a.s }); this.setSess(null);
-    ACC.restart(n ? `Déconnecté. À envoyer : ${n} modification${n > 1 ? "s" : ""}, gardée${n > 1 ? "s" : ""} ici jusqu'à ce que tu te reconnectes.` : "Déconnecté. Tes données sont gardées ici : reconnecte-toi pour les revoir.");
+    ACC.restart(n ? `Déconnecté. À envoyer : ${n} modification${n > 1 ? "s" : ""}, gardée${n > 1 ? "s" : ""} ici jusqu'à ce que tu te reconnectes.` : msg || "Déconnecté. Tes données sont gardées ici : reconnecte-toi pour les revoir.");
+  },
+  // ferme la connexion aussi sur le serveur : « local » = cet appareil, « global » = tous. Vrai si le serveur l'a fait (hors ligne : non).
+  async end(scope) {
+    if (!this.sess() || !navigator.onLine) return false; const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 4000);
+    try {
+      const s = await Promise.race([this.token(), new Promise(r => setTimeout(r, 4000))]), c = CFG(); if (!s || !ACC.mine()) return false;
+      const r = await fetch(c.url + "/auth/v1/logout?scope=" + scope, { method: "POST", signal: ctl.signal, headers: { apikey: c.anon, Authorization: "Bearer " + s.access_token } }); return r.ok;
+    } catch (e) { return false; } finally { clearTimeout(to); }
+  },
+  async logoutAll() {
+    if (!await this.end("global")) { toast("Ça n'a pas marché : tes autres appareils restent connectés. Réessaie avec internet."); return; }
+    closeSheet(); await this.logout("Déconnecté de tous tes appareils. Chacun se ferme en une heure au plus.");
   },
   async token() {
     let s = this.sess(); if (!s) return null;
@@ -80,6 +94,17 @@ const Sync = {
       const j = await r.json(); if (!same()) return this.sess(); s = Object.assign(s, { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000 }); this.setSess(s);
     }
     return s;
+  },
+  // Envoie un paquet. Refusé car trop gros (413, limites de dev/migrations) : un par un, pour que les autres notes passent quand même.
+  // Renvoie les noms refusés : ils restent « à envoyer » sur l'appareil. Compte plein : on s'arrête après 3 refus, inutile d'insister.
+  async push(rows) {
+    const no = new Set(), send = b => this.api("/rest/v1/docs?on_conflict=user_id,id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(b) });
+    try { await send(rows); return no; } catch (e) { if (e === ACC.STOP || e.status !== 413) throw e; }
+    for (const r of rows) {
+      if (this.full >= 3) { no.add(r.id); continue; }
+      try { await send([r]); } catch (e) { if (e === ACC.STOP || e.status !== 413) throw e; no.add(r.id); if (/plein/.test(e.message)) { this.full++; this.why = "plein"; } else this.why = this.why || "gros"; }
+    }
+    return no;
   },
   soon() { clearTimeout(this._t); this._t = setTimeout(() => this.run(), 1500); },
   async run(force) {
@@ -102,17 +127,18 @@ const Sync = {
       if (Store.meta.firstSync) { Object.keys(Store.docs).forEach(k => { if (!remoteIds.has(k) && Store.docs[k]) { Store.meta.dirty[k] = true; Store.meta.upd[k] = Store.meta.upd[k] || Date.now(); } }); Store.meta.firstSync = false; }
       if (changed) Store.persist();
       // 2) envoyer ce qui a été modifié ici
-      const ids = Object.keys(Store.meta.dirty); let again = false;
+      // ce qui s'efface part d'abord : ça libère de la place
+      const big = {}, ids = Object.keys(Store.meta.dirty).sort((a, b) => (Store.docs[a] != null) - (Store.docs[b] != null)); let again = false; this.full = 0; this.why = "";
       for (let i = 0; i < ids.length; i += 100) {
         const chunk = ids.slice(i, i + 100).filter(id => Store.meta.dirty[id]); if (!chunk.length) continue;
         const rows = chunk.map(id => ({ user_id: Store.meta.own, id, data: Store.docs[id] ?? null, deleted: Store.docs[id] == null, updated_at: new Date(Store.meta.upd[id] || Date.now()).toISOString() }));
         const sent = {}; chunk.forEach(id => { sent[id] = [Store.meta.upd[id], Store.docs[id]]; });
-        await this.api("/rest/v1/docs?on_conflict=user_id,id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(rows) }); guard(); Store.fresh();
+        const no = await this.push(rows); guard(); Store.fresh(); no.forEach(id => { big[id] = Store.meta.upd[id]; });
         // modifié pendant l'envoi (correction d'une séance…) : reste à envoyer, sinon la version d'avant revenait par-dessus (23/12)
-        chunk.forEach(id => { const v = Store.docs[id], w = sent[id][1]; if (Store.meta.upd[id] !== sent[id][0] || (v !== w && JSON.stringify(v) !== JSON.stringify(w))) { again = true; return; } delete Store.meta.dirty[id]; if (v === null) delete Store.docs[id]; });
+        chunk.forEach(id => { if (no.has(id)) return; const v = Store.docs[id], w = sent[id][1]; if (Store.meta.upd[id] !== sent[id][0] || (v !== w && JSON.stringify(v) !== JSON.stringify(w))) { again = true; return; } delete Store.meta.dirty[id]; if (v === null) delete Store.docs[id]; });
         Store.persist();
       }
-      Store.syncErr = ""; Store.lastSync = Date.now(); Store.persist(); if (changed || ids.length) Store.emit(); if (again) this.soon();
+      Store.syncErr = ""; Store.syncFull = !Object.keys(big).length ? "" : this.why === "plein" ? "Ton espace en ligne est plein. Tes nouvelles notes restent sur cet appareil." : "Une note trop lourde n'a pas pu être envoyée. Elle reste sur cet appareil."; Store.lastSync = Date.now(); Store.persist(); if (changed || ids.length) Store.emit(); if (again) this.soon();
       ACC.after();
     } catch (e) { if (e === ACC.STOP) return; Store.syncErr = e.message || "erreur réseau"; Store.emit(); }
     finally { Store.syncing = false; }
@@ -179,7 +205,7 @@ function syncCardHTML() {
   return `<div class="card"><h2>Synchronisation iPhone ↔ Mac</h2>
     ${!c.url ? `<p class="sm mut">Pas encore configurée.</p><label>URL Supabase</label><input id="cfgUrl" placeholder="https://xxxx.supabase.co"><label>Clé publique (anon)</label><input id="cfgAnon"><button class="small" style="margin-top:8px" data-act="cfgSave">Enregistrer</button>`
       : s ? `<p class="sm">Connecté : <b>${esc(s.user?.email || "")}</b><br><span class="xs mut">${Store.lastSync ? "Dernière synchro : " + new Date(Store.lastSync).toLocaleTimeString("fr-FR") : "Synchro en attente"}${Object.keys(Store.meta.dirty).length ? ` · ${Object.keys(Store.meta.dirty).length} modif(s) à envoyer` : ""}</span></p>
-        <div class="row"><button class="small" data-act="syncNow">Synchroniser maintenant</button><button class="small sec" data-act="logout">Se déconnecter</button></div>${MC.delHTML()}`
+        <div class="row"><button class="small" data-act="syncNow">Synchroniser maintenant</button><button class="small sec" data-act="logout">Se déconnecter</button></div><button class="linkbtn" style="display:block;padding:12px 0 0;min-height:44px;font-size:13px;font-weight:400;color:var(--mut)" data-act="logoutAll">Se déconnecter de tous mes appareils…</button>${MC.delHTML()}`
       : `${ACC.loginHTML()}<p class="xs mut">Connecte-toi avec le même compte sur l'iPhone et le Mac pour avoir les mêmes données.</p><label>E-mail</label><input id="auEmail" type="email" autocomplete="username"><label>Mot de passe</label><input id="auPass" type="password" autocomplete="current-password">
         <div class="row" style="margin-top:8px"><button class="grow" data-act="login">Se connecter</button><button class="sec grow" data-act="signup">Créer le compte</button></div>${MC.forgotHTML()}${Store.meta.own ? `<button class="ghost" style="width:100%;margin-top:8px" data-act="logout">Se déconnecter de cet appareil</button>` : ""}`}
   </div>${ACC.cardHTML()}
@@ -197,6 +223,10 @@ const PLATFORM_ACT = Object.assign({}, ACC_ACT, {
   login: async () => { try { await Sync.auth("login", $("#auEmail").value.trim(), $("#auPass").value); if (!Store.leaving) toast("Connecté, synchro en cours"); } catch (e) { toast(e.message); } render(); },
   signup: async () => { try { await Sync.auth("signup", $("#auEmail").value.trim(), $("#auPass").value); if (!Store.leaving) toast("Compte créé et connecté"); } catch (e) { toast(e.message); } render(); },
   logout: () => Sync.logout(),
+  logoutAll: () => openSheet(() => `<div><h2 style="margin:0 0 4px">Se déconnecter partout ?</h2><p class="sm">Ton compte se ferme ici et sur tous tes autres appareils. Utile si tu as perdu un téléphone. Tes données ne sont pas effacées.</p>
+    <button style="width:100%;margin-top:8px" data-act="logoutAllOk">Se déconnecter partout</button><button class="ghost" style="width:100%;margin-top:8px" data-act="closeSheet">Annuler</button></div>`),
+  logoutAllOk: () => Sync.logoutAll(),
+  updNow: () => location.reload(),
   syncNow: async () => { await Sync.run(true); toast(Store.syncErr ? "Erreur : " + Store.syncErr : "Synchronisé"); render(); },
   aiKeySave: () => { Store.set("settings", Object.assign({}, aiSettings(), { geminiKey: $("#aiKey").value.trim() })); toast("Clé IA enregistrée"); },
   pollSave: () => { const k = $("#pollKey").value.trim(); if (k && !/^sk_/.test(k)) { toast("La clé doit commencer par sk_"); return; }
