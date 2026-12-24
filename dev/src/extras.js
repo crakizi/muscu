@@ -12,7 +12,7 @@ function restClass(exId) {
   return "petit";
 }
 const restBaseOf = exId => REST_BASE[restClass(exId)];
-function restDefault(exId) { const v = (Store.get("program", {}).rest || {})[exId], b = v > 0 ? v : restBaseOf(exId); return typeof progRestOf === "function" ? progRestOf(exId, b) : b; }
+function restDefault(exId) { const v = (Store.get("program", {}).rest || {})[exId], b = v > 0 ? v : restBaseOf(exId); return +(typeof progRestOf === "function" ? progRestOf(exId, b) : b) || restBaseOf(exId); }
 // durée de base choisie dans la fiche : de 0:30 à 5:00, par pas de 15 s
 function setRest(exId, sec) {
   const v = Math.min(300, Math.max(30, Math.round((+sec || 0) / 15) * 15)); const doc = clone(Store.get("program", {}));

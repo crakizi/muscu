@@ -36,7 +36,7 @@ function refuseSheet(i, ctx = "live") {
     const alts = ctx === "live" ? refuseAlts(i) : replacementsFor(cur, inW).slice(0, 4);
     return `<div class="row between"><h2>Pas envie de « ${esc(getEx(cur).name)} » ?</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
       <p class="sm mut">Je te propose des exercices de ta salle qui travaillent les mêmes muscles :</p>
-      ${alts.map((id, k) => { const x = getEx(id); return `<div class="entry" data-act="refusePick" data-v="${id}" data-i="${i}" data-ctx="${ctx}"><div style="width:84px;flex:none">${bodyThumbHTML({ prim: x.prim, sec: x.sec, focus: x.focus })}</div><div class="grow"><div class="b">${esc(x.name)}${k === 0 ? ` <span class="pill">conseillé</span>` : ""}</div><div class="xs mut">${x.focus.map(m => MUSCLES[m][0]).join(", ")}</div></div><div class="mut">›</div></div>`; }).join("") || `<p class="sm">Aucun équivalent trouvé dans ta salle.</p>`}
+      ${alts.map((id, k) => { const x = getEx(id); return `<div class="entry" data-act="refusePick" data-v="${esc(id)}" data-i="${i}" data-ctx="${ctx}"><div style="width:84px;flex:none">${bodyThumbHTML({ prim: x.prim, sec: x.sec, focus: x.focus })}</div><div class="grow"><div class="b">${esc(x.name)}${k === 0 ? ` <span class="pill">conseillé</span>` : ""}</div><div class="xs mut">${x.focus.map(m => MUSCLES[m][0]).join(", ")}</div></div><div class="mut">›</div></div>`; }).join("") || `<p class="sm">Aucun équivalent trouvé dans ta salle.</p>`}
       <label class="row" style="gap:10px;margin-top:12px"><input type="checkbox" id="banForever" style="width:22px;height:22px"> <span class="sm">Ne plus jamais me proposer cet exercice</span></label>
       ${ctx === "live" ? `<button class="sec small" style="margin-top:8px" data-act="refuseDrop" data-i="${i}">Juste le retirer de la séance</button>` : ""}`;
   };
@@ -575,7 +575,7 @@ function exInstrHTML(exId, i, live) {
     const pill = (v, k) => `<span class="exvp${k >= 8 ? " more" : ""}"><button class="chip" data-act="ficheOpen" data-v="${esc(v.id)}">${esc(v.short)}</button>${take("takeVar", v.id)}</span>`;
     h += `<details class="exfold" data-fold="va"><summary><span><b>Variantes et alternatives</b><span class="xs mut">${cnt}</span></span></summary>
       ${nv ? `<h4 class="exh">Variantes</h4><div class="exvps">${fi.vars.map(pill).join("")}${nv > 8 ? `<button class="chip exmore" data-act="ficheMore">+ ${nv - 8}</button>` : ""}</div>` : ""}
-      ${na ? `<h4 class="exh">Alternatives</h4>${fi.alts.map(a => `<div class="entry exv exalt"><button class="exaltgo" data-act="ficheOpen" data-v="${esc(a.id)}">${a.img ? `<span class="exvt"><img src="${exThumb(a.img)}" loading="lazy" alt="" onerror="this.parentNode.remove()"></span>` : ""}<span class="grow"><span class="sm b">${esc(a.name)}</span>${a.sub ? `<span class="xs mut">${esc(a.sub)}</span>` : ""}</span></button>${take("ficheAlt", a.id)}</div>`).join("")}` : ""}
+      ${na ? `<h4 class="exh">Alternatives</h4>${fi.alts.map(a => `<div class="entry exv exalt"><button class="exaltgo" data-act="ficheOpen" data-v="${esc(a.id)}">${a.img ? `<span class="exvt"><img src="${esc(exThumb(a.img))}" loading="lazy" alt="" onerror="this.parentNode.remove()"></span>` : ""}<span class="grow"><span class="sm b">${esc(a.name)}</span>${a.sub ? `<span class="xs mut">${esc(a.sub)}</span>` : ""}</span></button>${take("ficheAlt", a.id)}</div>`).join("")}` : ""}
     </details>`;
   }
   if (t && t.why) h += `<details class="exfold" data-fold="why"><summary><span><b>Pourquoi ça marche</b></span></summary><p class="sm">${esc(t.why)}</p></details>`;
@@ -608,7 +608,7 @@ function exMuscleSheet(exId, i) {
     // ordre décidé avec Vuthy le 28/11 : mannequin qui clignote, muscles, variantes (à prendre), « Bien le faire » replié
     const vs = exVariants(exId), groups = Object.keys(EQ_LABEL).filter(k => vs.some(v => v.eq === k));
     const cur = groups.includes(S.exEq) ? S.exEq : groups.includes(vs.find(v => v.current)?.eq) ? vs.find(v => v.current).eq : groups[0];
-    const row = v => `<div class="entry exv">${v.img ? `<div class="exvt"><img src="${exImg(v.img)}" loading="lazy" alt="" onerror="this.parentNode.remove()"></div>` : ""}
+    const row = v => `<div class="entry exv">${v.img ? `<div class="exvt"><img src="${esc(exImg(v.img))}" loading="lazy" alt="" onerror="this.parentNode.remove()"></div>` : ""}
       <div class="grow"><div class="sm b">${esc(v.name)}</div><div class="xs mut">${esc(v.desc)}</div></div>${v.current ? `<span class="xs mut">Actuelle</span>` : live ? `<button class="sec small" data-act="takeVar" data-v="${esc(v.key)}" data-i="${i}">Prendre</button>` : ""}</div>`;
     const cues = EX_CUES[exId] || EX_CUES[x.parent] || x.cues || [], roles = x.prim.concat(x.sec).filter((m, k, a) => a.indexOf(m) === k && MUSCLE_INFO[m]);
     const [lo, hi] = repRange(exId);
@@ -630,8 +630,8 @@ function exMuscleSheet(exId, i) {
         ${ins.desc}${cues.length ? `<ol class="sm">${cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol>` : ""}${x.note ? `<div class="reco sm">${esc(x.note)}</div>` : ""}
         ${roles.map(m => `<p class="xs" style="margin:4px 0"><b>${mn(m)}</b> — ${esc(MUSCLE_INFO[m])}</p>`).join("")}${ins.rest}${img ? `<p class="xs mut">Photos : free-exercise-db (domaine public).</p>` : ""}</details>
       ${live ? `<div class="exacts"><label class="xs mut">Note (revient à la prochaine séance)<input data-act="exNote" data-i="${i}" maxlength="80" placeholder="ex. siège cran 4, prise neutre" value="${esc(w.ex[i].note || lastNote(exId, w._id))}"></label></div>` : ""}
-      <div class="exacts"><label class="xs mut">Repos après chaque série <select data-act="restBase" data-v="${exId}">${Array.from({ length: 19 }, (_, k) => 30 + k * 15).map(v => `<option value="${v}" ${v === restDefault(exId) ? "selected" : ""}>${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}</option>`).join("")}</select></label>
-        ${["time", "dist"].includes(mtOf(exId)) ? "" : `<label class="xs mut">Reps visées <select data-act="range" data-v="${exId}">${(REP_RANGES.some(([a, b]) => a === lo && b === hi) ? REP_RANGES : REP_RANGES.concat([[lo, hi]])).map(([a, b]) => `<option value="${a}-${b}" ${a === lo && b === hi ? "selected" : ""}>${a}-${b}</option>`).join("")}</select></label>`}</div>
+      <div class="exacts"><label class="xs mut">Repos après chaque série <select data-act="restBase" data-v="${esc(exId)}">${Array.from({ length: 19 }, (_, k) => 30 + k * 15).map(v => `<option value="${v}" ${v === restDefault(exId) ? "selected" : ""}>${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}</option>`).join("")}</select></label>
+        ${["time", "dist"].includes(mtOf(exId)) ? "" : `<label class="xs mut">Reps visées <select data-act="range" data-v="${esc(exId)}">${(REP_RANGES.some(([a, b]) => a === lo && b === hi) ? REP_RANGES : REP_RANGES.concat([[lo, hi]])).map(([a, b]) => `<option value="${a}-${b}" ${a === lo && b === hi ? "selected" : ""}>${a}-${b}</option>`).join("")}</select></label>`}</div>
       ${/^c_/.test(exId) && customEx()[exId] && !customEx()[exId].deleted ? (S.cxDelArm === exId
         ? `<div class="exacts card" style="padding:10px 12px"><div class="b sm">Supprimer « ${esc(x.name)} » ?</div><p class="xs mut" style="margin:4px 0 8px">Il disparaît de la recherche et des programmes. Tes séances passées le gardent.</p>
             <div class="row" style="gap:6px"><button class="sec small grow" data-act="cxDelNo">Annuler</button><button class="small grow" style="background:var(--red)" data-act="cxDelOk" data-v="${esc(exId)}">Supprimer</button></div></div>`
@@ -673,9 +673,9 @@ function setLbl(dr, mt) {
   return dr.w !== "" && dr.r !== "" ? `${cardKg(dr.w)} × ${dr.r}` : "";
 }
 // champ avec − / + (k = clé du brouillon, pas = valeur d'un tap)
-const stepHTML = (i, k, label, val, step, mode) => `<div class="grow"><div class="xs mut">${label}</div><div class="stepper"><button data-act="dStep" data-i="${i}" data-k="${k}" data-v="-${step}" aria-label="Moins, ${label}">−</button><input type="number" inputmode="${mode || "decimal"}" value="${val}" data-input="draft" data-i="${i}" data-k="${k}" aria-label="${label}"><button data-act="dStep" data-i="${i}" data-k="${k}" data-v="${step}" aria-label="Plus, ${label}">+</button></div></div>`;
+const stepHTML = (i, k, label, val, step, mode) => `<div class="grow"><div class="xs mut">${label}</div><div class="stepper"><button data-act="dStep" data-i="${i}" data-k="${k}" data-v="-${step}" aria-label="Moins, ${label}">−</button><input type="number" inputmode="${mode || "decimal"}" value="${esc(val)}" data-input="draft" data-i="${i}" data-k="${k}" aria-label="${label}"><button data-act="dStep" data-i="${i}" data-k="${k}" data-v="${step}" aria-label="Plus, ${label}">+</button></div></div>`;
 function exFieldsHTML(i, mt, dr) {
-  const inc = profile().increment;
+  const inc = +profile().increment || 2.5;
   if (mt === "time") return stepHTML(i, "sec", "Durée (s)", dr.sec, 5, "numeric");
   if (mt === "dist") return stepHTML(i, "km", "km", dr.km, 0.5) + stepHTML(i, "min", "min", dr.min, 1);
   const reps = stepHTML(i, "r", "Reps", dr.r, 1, "numeric");
@@ -710,7 +710,7 @@ function exCard(w, e, i) {
   const mt = mtOf(e.id), noRir = mt === "time" || mt === "dist" || (typeof progRirOff === "function" && progRirOff()); // RIR : réglage du programme (bloc 2)
   if (e.done) { const x0 = getEx(e.id); const ws = (e.sets || []).filter(s => !s.wu);
     return `<div class="card exdone" data-act="exReopen" data-i="${i}"><div class="row between" style="align-items:center"><div><div class="b">✅ ${esc(x0.name)}</div>
-      <div class="xs mut">${ws.length} série${ws.length > 1 ? "s" : ""} · ${ws.map(s => `${esc(fmtShort(s, mt))}${s.rir != null ? ` @${s.rir}` : ""}`).join(" · ")}</div></div><button class="ghost small" data-act="exReopen" data-i="${i}">Modifier</button></div></div>`; }
+      <div class="xs mut">${ws.length} série${ws.length > 1 ? "s" : ""} · ${ws.map(s => `${esc(fmtShort(s, mt))}${s.rir != null ? ` @${esc(s.rir)}` : ""}`).join(" · ")}</div></div><button class="ghost small" data-act="exReopen" data-i="${i}">Modifier</button></div></div>`; }
   const x = getEx(e.id); const sug = suggestion(e.id, w._id, routineOf(w)); const last = exerciseHistory(e.id, w._id, routineOf(w))[0];
   const prev = e.sets || [], nW = prev.filter(s => !s.wu).length, lastSets = last ? last.sets.filter(z => !z.wu) : [];
   const ed = S.editSet && S.editSet.i === i && prev[S.editSet.j] ? S.editSet : null; // série validée en cours de correction
@@ -718,28 +718,28 @@ function exCard(w, e, i) {
   const note = e.note || lastNote(e.id, w._id), gs = lastSets[nW];
   const ch = !ed && mt === "time" && chronoIdx(w) === i ? S.chrono : null; // chrono en marche sur cette carte
   const dl = isDeload() ? `<div class="reco xs" style="margin:6px 0">🔋 Décharge : environ <b>${typeof planSets === "function" ? prDeloadSets(planSets(program()[w.name] || {}, e.id)) : Math.max(1, Math.round((program()[w.name]?.sets?.[e.id] || 3) / 2))} série(s)</b> à la charge habituelle, 3-4 reps en réserve.</div>` : "";
-  const setTxt = s => mt === "wr" ? `<span class="b">${esc(cardKg(s.w))}</span><span class="b">× ${s.r} ` : `<span class="b setm">${esc(fmtSet(s, mt))}</span><span class="b">`;
+  const setTxt = s => mt === "wr" ? `<span class="b">${esc(cardKg(s.w))}</span><span class="b">× ${esc(s.r)} ` : `<span class="b setm">${esc(fmtSet(s, mt))}</span><span class="b">`;
   const fini = nW ? `<button class="sec small" style="flex:none;padding:8px 12px" data-act="exDone" data-i="${i}" title="Replier l'exercice">Fini</button>` : "";
   let btns;
-  if (ed) btns = `<div class="row" style="margin-top:8px;gap:8px"><button class="grow" data-act="logSet" data-i="${i}" data-mt="${mt}">✓ <span class="vl">Enregistrer ${setLbl(dr, mt)}</span></button><button class="danger small" style="flex:none" data-act="delSet" data-i="${i}" data-j="${ed.j}">Supprimer</button><button class="ghost small" style="flex:none" data-act="editCancel">Annuler</button></div>`;
+  if (ed) btns = `<div class="row" style="margin-top:8px;gap:8px"><button class="grow" data-act="logSet" data-i="${i}" data-mt="${mt}">✓ <span class="vl">Enregistrer ${esc(setLbl(dr, mt))}</span></button><button class="danger small" style="flex:none" data-act="delSet" data-i="${i}" data-j="${ed.j}">Supprimer</button><button class="ghost small" style="flex:none" data-act="editCancel">Annuler</button></div>`;
   else if (ch) btns = `<div class="row" style="margin-top:8px;gap:8px"><button class="grow" data-act="chronoStop">■ Arrêter et noter</button><button class="ghost small" style="flex:none" data-act="chronoCancel">Annuler</button></div>`;
   else if (mt === "time") btns = `<div class="row" style="margin-top:8px;gap:8px"><button class="grow" data-act="chronoGo" data-i="${i}">▶ Lancer le chrono</button>${fini}</div>
-      <button class="ghost small chronolater" data-act="logSet" data-i="${i}" data-mt="${mt}">Noter <span class="vl">${setLbl(dr, mt)}</span> sans chrono</button>`;
-  else btns = `<div class="row" style="margin-top:8px;gap:8px"><button class="grow" data-act="logSet" data-i="${i}" data-mt="${mt}">✓ <span class="vl">${setLbl(dr, mt) || "Valider la série"}</span></button>${fini}</div>`;
+      <button class="ghost small chronolater" data-act="logSet" data-i="${i}" data-mt="${mt}">Noter <span class="vl">${esc(setLbl(dr, mt))}</span> sans chrono</button>`;
+  else btns = `<div class="row" style="margin-top:8px;gap:8px"><button class="grow" data-act="logSet" data-i="${i}" data-mt="${mt}">✓ <span class="vl">${esc(setLbl(dr, mt)) || "Valider la série"}</span></button>${fini}</div>`;
   const fields = ch ? `<div class="chrono"><div class="chronoval ${ch.goal && Date.now() - ch.t0 >= ch.goal * 1000 ? "hit" : ""}" aria-live="off">${clockTxt(Math.floor((Date.now() - ch.t0) / 1000))}</div>${ch.goal ? `<div class="xs mut">Objectif ${fmtSec(ch.goal)}</div>` : ""}</div>`
     : `<div class="row">${exFieldsHTML(i, mt, dr)}</div>
       ${mt === "wr" && barOf(e.id) ? `<div class="platebox">${dr.w ? plateHTML(dr.w, barOf(e.id)) : ""}</div>` : ""}
       <div class="row exrir">${noRir ? "" : `<span class="xs mut">RIR</span>${[0, 1, 2, 3, 4].map(v => `<button class="chip ${dr.rir === v && !dr.wu ? "on" : ""}" data-act="dRir" data-i="${i}" data-v="${v}">${v === 4 ? "4+" : v}</button>`).join("")}`}<button class="chip ${dr.wu ? "on" : ""}" data-act="dWu" data-i="${i}">Échauff.</button></div>`;
-  return `<div class="card">${dl}<div class="exhead" data-act="exInfo" data-v="${e.id}" data-i="${i}"><div class="exth">${bodyThumbHTML({ prim: x.prim, sec: x.sec, focus: x.focus })}</div>
+  return `<div class="card">${dl}<div class="exhead" data-act="exInfo" data-v="${esc(e.id)}" data-i="${i}"><div class="exth">${bodyThumbHTML({ prim: x.prim, sec: x.sec, focus: x.focus })}</div>
       <div class="grow"><h3 style="margin:0">${esc(x.name)}</h3><div class="xs mut">${x.focus.map(m => MUSCLES[m][0]).join(", ")}</div>${note ? `<div class="xs mut exnote">✎ ${esc(note)}</div>` : ""}</div><span class="exmore" title="Détails, variantes, note">⋯</span></div>${typeof riskLineHTML === "function" ? riskLineHTML(e.id, i) : ""}${typeof lieuLineHTML === "function" ? lieuLineHTML(e.id, i) : ""}
-    ${last ? `<div class="xs mut exlast">Dernière fois (${fmtDay(dateKey(new Date(last.date)))}) : ${lastSets.map((s, k) => `<span class="${k === nW ? "nx" : ""}">${esc(fmtShort(s, mt))}${s.rir != null ? ` @${s.rir}` : ""}</span>`).join(" · ")}</div>` : ""}
+    ${last ? `<div class="xs mut exlast">Dernière fois (${fmtDay(dateKey(new Date(last.date)))}) : ${lastSets.map((s, k) => `<span class="${k === nW ? "nx" : ""}">${esc(fmtShort(s, mt))}${s.rir != null ? ` @${esc(s.rir)}` : ""}</span>`).join(" · ")}</div>` : ""}
     ${sugPillHTML(sug.kind === "first" && !nW && lineStartOf(e) ? Object.assign({}, sug, { start: lineStartOf(e) }) : sug, e.id)}
     ${prev.map((s, j) => { const rest = j > 0 ? s.t - prev[j - 1].t : null; const n = prev.slice(0, j + 1).filter(z => !z.wu).length; const ghostSet = !s.wu ? lastSets[n - 1] : null;
-      return `<div class="set ${s.wu ? "wu" : ""} ${ed && ed.j === j ? "editing" : ""}" data-act="editSet" data-i="${i}" data-j="${j}" title="Corriger cette série"><span class="mut">${s.wu ? "É" : n}</span>${setTxt(s)}${s.wu ? "" : ghostBadge(ghostCmp(s, ghostSet, mt))}</span><span class="xs">${s.rir != null && !s.wu ? "RIR " + s.rir : ""}${rest ? ` · ${fmtDur(rest)}` : ""}</span><span class="xs mut">›</span></div>`; }).join("")}
+      return `<div class="set ${s.wu ? "wu" : ""} ${ed && ed.j === j ? "editing" : ""}" data-act="editSet" data-i="${i}" data-j="${j}" title="Corriger cette série"><span class="mut">${s.wu ? "É" : n}</span>${setTxt(s)}${s.wu ? "" : ghostBadge(ghostCmp(s, ghostSet, mt))}</span><span class="xs">${s.rir != null && !s.wu ? "RIR " + esc(s.rir) : ""}${rest ? ` · ${fmtDur(rest)}` : ""}</span><span class="xs mut">›</span></div>`; }).join("")}
     ${ghostSummary(e, last)}
     <div class="exin">${fields}
       ${ed ? `<div class="xs mut exnext">Correction de la série ${prev[ed.j].wu ? "d'échauffement" : prev.slice(0, ed.j + 1).filter(z => !z.wu).length}</div>`
-        : ch ? "" : `<div class="xs mut exnext">Série ${nW + 1}${typeof progSetHint === "function" ? esc(progSetHint(w, e.id, nW)) : ""}${gs ? ` · la dernière fois ${mt === "wr" ? `${cardLb() ? uWNum(gs.w) : gs.w} × ${gs.r}` : esc(fmtSet(gs, mt))}` : ""}</div>`}
+        : ch ? "" : `<div class="xs mut exnext">Série ${nW + 1}${typeof progSetHint === "function" ? esc(progSetHint(w, e.id, nW)) : ""}${gs ? ` · la dernière fois ${mt === "wr" ? `${cardLb() ? uWNum(gs.w) : esc(gs.w)} × ${esc(gs.r)}` : esc(fmtSet(gs, mt))}` : ""}</div>`}
       ${btns}</div></div>`;
 }
 // le bouton Valider suit ce qu'on tape au clavier

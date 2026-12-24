@@ -58,12 +58,12 @@ function rpHurtHTML(v) {
   if (!S.rp.hurt) return `<button class="rphurt xs" data-act="rpHurt" aria-expanded="false">🩹 J'ai mal à…</button>`;
   const have = new Set(v.pains.map(p => p.zone));
   return `<div class="rphurt open"><div class="row between"><span class="xs b">🩹 J'ai mal à…</span><button class="ghost small" data-act="rpHurt" aria-label="Fermer">✕</button></div>
-    <div class="chips">${v.hurt.filter(z => !have.has(z.zone)).map(z => `<button class="chip" data-act="rpPain" data-v="${z.zone}">${esc(z.pill)}</button>`).join("")}<button class="chip" data-act="painsOpen" data-v="add">Autre…</button></div></div>`;
+    <div class="chips">${v.hurt.filter(z => !have.has(z.zone)).map(z => `<button class="chip" data-act="rpPain" data-v="${esc(z.zone)}">${esc(z.pill)}</button>`).join("")}<button class="chip" data-act="painsOpen" data-v="add">Autre…</button></div></div>`;
 }
 // l'accord, la 1re fois (cahier § 4.1) ; « Pas un avis médical » discret
 const painAskHTML = (zone, yes, no) => `<div class="rpask"><div class="sm b">On enregistre cette douleur dans ton compte pour adapter tes exercices. D'accord ?</div>
   <div class="xs mut">Donnée de santé : seulement dans ton compte, jamais partagée. Pas un avis médical.</div>
-  <div class="row" style="gap:8px;margin-top:8px"><button class="sec small grow" data-act="${no}">Non merci</button><button class="small grow" data-act="${yes}" data-v="${zone}">D'accord</button></div></div>`;
+  <div class="row" style="gap:8px;margin-top:8px"><button class="sec small grow" data-act="${no}">Non merci</button><button class="small grow" data-act="${yes}" data-v="${esc(zone)}">D'accord</button></div></div>`;
 function rpUndoHTML() { const u = S.rp.undo; if (!u) return ""; const z = painZone(u.zone);
   return `<div class="rptoast sm">${esc(painCap(z.one))} ajouté${z.f ? "e" : ""} à Mes douleurs · <button class="linkbtn" data-act="rpUndo">Annuler</button></div>`; }
 // « Ma salle », lot E (cahier § 8.6) : collée en bas, « Pas cette machine ici ? Décoche « Développé incliné » dans ta salle. Décocher › ».
@@ -127,7 +127,7 @@ function viewDouleurs() {
   const add = st.add ? `<div class="card">${st.ask ? painAskHTML("", "pnAgree", "pnAgreeNo") : painPickerHTML(st, "pn")}
     ${st.ask ? "" : `<div class="row" style="gap:8px;margin-top:10px"><button class="sec grow" data-act="pnAddNo">Annuler</button><button class="grow" data-act="pnSave" ${st.zone ? "" : "disabled"}>Enregistrer</button></div>`}</div>` : "";
   const list = n ? `<div class="plist">${L.map(p => `<div class="prow-in pnrow">${painBodySVG(p.zone)}<div class="grow"><div class="b">${esc(painCap(painName(p)))}</div><div class="xs mut">${esc(painSinceTxt(p))}</div></div>
-      <button class="ghost small pnmore" data-act="pnMore" data-v="${p.zone}" aria-label="Options : ${esc(painName(p))}">⋯</button></div>`).join("")}</div>`
+      <button class="ghost small pnmore" data-act="pnMore" data-v="${esc(p.zone)}" aria-label="Options : ${esc(painName(p))}">⋯</button></div>`).join("")}</div>`
     : st.add ? "" : `<div class="card c"><p class="sm mut" style="margin:6px 0 10px">Aucune douleur</p><button class="sec" data-act="pnAdd">＋ Ajouter une douleur</button></div>`;
   return `${head}${info}${add}${list}<p class="xs mut pnfoot">🔒 Donnée de santé : seulement avec ton accord, dans ton compte. Pas un avis médical.</p>`;
 }
@@ -136,16 +136,16 @@ function painMoreSheet(zone) {
   return () => { const p = pains().find(q => q.zone === zone); if (!p) { setTimeout(closeSheet, 0); return ""; } const ap = painAvoidPrefer(zone), ed = S.pn && S.pn.edit;
     return `<h2 class="c">${esc(painCap(painName(p)))}</h2>
       ${ap.avoid.length || ap.prefer.length ? `<div class="pnap sm">${ap.avoid.length ? `<div><b class="rpwarn">On évite</b> : ${esc(ap.avoid.join(", "))}</div>` : ""}${ap.prefer.length ? `<div><b class="pnok">On privilégie</b> : ${esc(ap.prefer.join(", "))}</div>` : ""}</div>` : ""}
-      ${ed ? `<div class="pnlvl">${[[1, "Légère"], [2, "Moyenne"], [3, "Forte"]].map(([l, t]) => `<button class="pnlv ${p.level === l ? "on" : ""}" data-act="pnLvlSet" data-v="${zone}" data-l="${l}"><span class="b sm">${t}</span></button>`).join("")}</div>`
+      ${ed ? `<div class="pnlvl">${[[1, "Légère"], [2, "Moyenne"], [3, "Forte"]].map(([l, t]) => `<button class="pnlv ${p.level === l ? "on" : ""}" data-act="pnLvlSet" data-v="${esc(zone)}" data-l="${l}"><span class="b sm">${t}</span></button>`).join("")}</div>`
         : `<button class="sec" style="width:100%" data-act="pnEdit">✎ Modifier (intensité)</button>`}
-      <button class="pnokbtn" style="width:100%;margin-top:8px" data-act="pnGone" data-v="${zone}">✓ Je n'ai plus mal</button>`; };
+      <button class="pnokbtn" style="width:100%;margin-top:8px" data-act="pnGone" data-v="${esc(zone)}">✓ Je n'ai plus mal</button>`; };
 }
 
 // ---------- 6 · le suivi « Ton épaule, ça va mieux ? » (en haut de l'onglet Séance) ----------
 function painFollowHTML() { if (typeof painFollowUp !== "function") return ""; const p = painFollowUp(); if (!p) return "";
   return `<div class="card pnfollow"><div class="row between"><div><div class="b">🩹 ${esc(painCap(p.zone === "autre" ? "ta douleur" : painZone(p.zone).ton))}, ça va mieux ?</div><div class="xs mut">${esc(painAgoTxt(p))}</div></div>
-    <button class="ghost small" data-act="pnLater" data-v="${p.zone}" aria-label="Plus tard">✕</button></div>
-    <div class="row" style="gap:8px;margin-top:8px"><button class="pnokbtn grow" data-act="pnGone" data-v="${p.zone}">Je n'ai plus mal</button><button class="sec grow" data-act="pnLater" data-v="${p.zone}">Encore un peu</button></div></div>`; }
+    <button class="ghost small" data-act="pnLater" data-v="${esc(p.zone)}" aria-label="Plus tard">✕</button></div>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="pnokbtn grow" data-act="pnGone" data-v="${esc(p.zone)}">Je n'ai plus mal</button><button class="sec grow" data-act="pnLater" data-v="${esc(p.zone)}">Encore un peu</button></div></div>`; }
 
 // ---------- actions ----------
 Object.assign(ACT, {

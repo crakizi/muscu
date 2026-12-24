@@ -44,7 +44,7 @@ const expSoon = it => { const d = expDays(it); return d != null && d <= 3; };
 const expTxt = it => { const d = expDays(it); return d == null ? "" : d < 0 ? "périmé" : d === 0 ? "aujourd'hui" : d === 1 ? "demain" : `dans ${d} j`; };
 function fridgeRow(i) {
   const e = expTxt(i);
-  return `<div class="entry"><div data-act="fridgeEdit" data-v="${i.id}" style="flex:1"><div>${esc(i.name)}${e ? ` <span class="tag${expSoon(i) ? " soon" : ""}">${e}</span>` : ""}</div><div class="xs mut">${qtyTxt(i)} · ${FRIDGE_CATS[i.cat] || ""}</div></div><button class="small sec" data-act="fridgeEat" data-v="${i.id}">Manger</button></div>`;
+  return `<div class="entry"><div data-act="fridgeEdit" data-v="${esc(i.id)}" style="flex:1"><div>${esc(i.name)}${e ? ` <span class="tag${expSoon(i) ? " soon" : ""}">${e}</span>` : ""}</div><div class="xs mut">${qtyTxt(i)} · ${FRIDGE_CATS[i.cat] || ""}</div></div><button class="small sec" data-act="fridgeEat" data-v="${esc(i.id)}">Manger</button></div>`;
 }
 // ---- API frigo pour les autres modules ----
 function pantryList() { return fridgeItems().map(i => ({ id: i.id, name: i.name, qty: i.qty, unit: i.unit || "g", gPerPc: i.gPerPc || null, zone: i.zone || "frigo", cat: i.cat || "", exp: i.exp || null, daysLeft: expDays(i) })); }
@@ -72,11 +72,11 @@ function fridgeItemSheet(id) {
     return `<div class="row between"><h2>${esc(it.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
       <div class="row"><div class="grow"><label>Quantité</label><input id="fiQ" type="number" inputmode="decimal" value="${r1(it.qty)}"></div>
       <div><label>Unité</label><select id="fiU"><option value="g" ${it.unit !== "pc" ? "selected" : ""}>g</option><option value="pc" ${it.unit === "pc" ? "selected" : ""}>pièces</option></select></div>
-      <div class="grow"><label>g par pièce</label><input id="fiP" type="number" inputmode="decimal" value="${it.gPerPc || ""}"></div></div>
+      <div class="grow"><label>g par pièce</label><input id="fiP" type="number" inputmode="decimal" value="${esc(it.gPerPc || "")}"></div></div>
       <div class="row"><div class="grow"><label>Rangement</label><select id="fiZ">${Object.entries(FRIDGE_ZONES).map(([k, v]) => `<option value="${k}" ${(it.zone || "frigo") === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       <div class="grow"><label>Catégorie</label><select id="fiC">${Object.entries(FRIDGE_CATS).map(([k, v]) => `<option value="${k}" ${it.cat === k ? "selected" : ""}>${v}</option>`).join("")}</select></div></div>
-      <label>À consommer avant (facultatif)</label><input id="fiE" type="date" value="${it.exp || ""}">
-      <div class="row" style="margin-top:12px"><button class="danger grow" data-act="fridgeDel" data-v="${id}">Supprimer</button><button class="sec grow" data-act="fridgeEat" data-v="${id}">Manger</button><button class="grow" data-act="fridgeSave" data-v="${id}">Enregistrer</button></div>`;
+      <label>À consommer avant (facultatif)</label><input id="fiE" type="date" value="${esc(it.exp || "")}">
+      <div class="row" style="margin-top:12px"><button class="danger grow" data-act="fridgeDel" data-v="${esc(id)}">Supprimer</button><button class="sec grow" data-act="fridgeEat" data-v="${esc(id)}">Manger</button><button class="grow" data-act="fridgeSave" data-v="${esc(id)}">Enregistrer</button></div>`;
   };
 }
 function fridgeEatSheet(id) {
@@ -88,7 +88,7 @@ function fridgeEatSheet(id) {
       <label>Quantité mangée (g)</label><input id="feG" type="number" inputmode="decimal" value="${r0(def)}">
       <label>Repas (facultatif)</label><select id="feM"><option value="">Sans repas</option>${MEALS.map(m => `<option>${m}</option>`).join("")}</select>
       ${food ? "" : `<p class="xs mut">Valeurs nutritionnelles inconnues pour cet aliment : l'IA va les estimer.</p>`}
-      <button style="width:100%;margin-top:10px" data-act="fridgeEatGo" data-v="${id}" ${S.busy.eat ? "disabled" : ""}>${S.busy.eat ? '<span class="spin"></span>' : "Ajouter au journal et retirer du frigo"}</button>`;
+      <button style="width:100%;margin-top:10px" data-act="fridgeEatGo" data-v="${esc(id)}" ${S.busy.eat ? "disabled" : ""}>${S.busy.eat ? '<span class="spin"></span>' : "Ajouter au journal et retirer du frigo"}</button>`;
   };
 }
 function fridgeAddSheet() {
@@ -106,7 +106,7 @@ function fridgeQtySheet(food) {
   return () => `<div class="row between"><h2>${esc(food.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     <div class="row"><div class="grow"><label>Quantité</label><input id="fqQ" type="number" inputmode="decimal" value="${food.unit ? 1 : 500}"></div>
     <div><label>Unité</label><select id="fqU"><option value="g" ${food.unit ? "" : "selected"}>g</option><option value="pc" ${food.unit ? "selected" : ""}>pièces</option></select></div>
-    <div class="grow"><label>g par pièce</label><input id="fqP" type="number" inputmode="decimal" value="${food.unit || ""}"></div></div>
+    <div class="grow"><label>g par pièce</label><input id="fqP" type="number" inputmode="decimal" value="${esc(food.unit || "")}"></div></div>
     <label>Rangement</label><select id="fqZ">${Object.entries(FRIDGE_ZONES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
     <label>À consommer avant (facultatif)</label><input id="fqE" type="date">
     <button style="width:100%;margin-top:10px" data-act="fridgeQtyGo">Ajouter</button>`;
@@ -134,7 +134,7 @@ function machineSheet(mid) {
     const m = GYM_MACHINES.find(x => x.id === mid); if (!m) return "";
     return `<div class="row between"><h2>${esc(m.label)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
       ${m.ex.length ? `<p class="sm mut">Quel exercice fais-tu sur cette machine ?</p>` : `<p class="sm">Zone cardio (tapis, vélos, rameurs). Note ton cardio dans Aujourd'hui → « Sport en plus ».</p>`}
-      ${m.ex.map(id => { const x = getEx(id); return `<div class="entry" data-act="gymPickEx" data-v="${id}"><div style="width:96px;flex:none">${bodyThumbHTML({ prim: x.prim, sec: x.sec, focus: x.focus })}</div><div class="grow"><div class="b">${esc(x.name)}</div><div class="xs mut">${x.focus.map(f => MUSCLES[f][0]).join(", ")}</div></div><button class="sec small" data-act="showMusc" data-v="${id}" title="Voir comment faire">🎬</button><div class="mut">›</div></div>`; }).join("")}
+      ${m.ex.map(id => { const x = getEx(id); return `<div class="entry" data-act="gymPickEx" data-v="${esc(id)}"><div style="width:96px;flex:none">${bodyThumbHTML({ prim: x.prim, sec: x.sec, focus: x.focus })}</div><div class="grow"><div class="b">${esc(x.name)}</div><div class="xs mut">${x.focus.map(f => MUSCLES[f][0]).join(", ")}</div></div><button class="sec small" data-act="showMusc" data-v="${esc(id)}" title="Voir comment faire">🎬</button><div class="mut">›</div></div>`; }).join("")}
       ${m.ex.length ? `<p class="xs mut">🎬 = voir le mannequin faire le mouvement, avec les variantes.</p>` : ""}`;
   };
 }

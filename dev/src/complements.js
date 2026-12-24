@@ -138,7 +138,7 @@ function suProfileCard() {
   if (!proOn()) return ""; const s = suState(), ed = S.suEdit;
   const row = it => { const op = ed === it.id;
     return `<div class="surow"><button class="suprow" data-act="suEdit" data-v="${esc(it.id)}" aria-expanded="${op}"><span class="grow"><span class="sm b">${esc(it.name)}</span><span class="xs mut" style="display:block">${esc(it.sub)}</span></span><span class="mut">${op ? "⌃" : "›"}</span></button>
-      ${op ? `<div class="suedit">${it.dose != null ? `<label class="xs mut" for="suDose">Dose (g)${it.kind === "whey" ? " · = 1 dose, ½ ou ×2 dans le journal" : ""}</label><input id="suDose" data-input="suDose" data-v="${esc(it.id)}" type="number" inputmode="decimal" min="0" step="0.5" value="${it.dose}">` : ""}
+      ${op ? `<div class="suedit">${it.dose != null ? `<label class="xs mut" for="suDose">Dose (g)${it.kind === "whey" ? " · = 1 dose, ½ ou ×2 dans le journal" : ""}</label><input id="suDose" data-input="suDose" data-v="${esc(it.id)}" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(it.dose)}">` : ""}
         ${it.remind != null ? `<label class="row" style="gap:10px;margin-top:10px"><input type="checkbox" data-act="suRemind" data-v="${esc(it.id)}" ${it.remind ? "checked" : ""} style="width:22px;height:22px"><span class="sm">Me le rappeler après la séance</span></label>` : ""}
         <button class="ghost small" style="margin-top:8px" data-act="suDel" data-v="${esc(it.id)}">Retirer de ma liste</button></div>` : ""}</div>`; };
   const add = !s.on ? "" : S.suAdd ? `<div class="suadd"><div class="chips">${s.ex.map(x => `<button class="chip" data-act="suAddGo" data-v="${x.kind}">＋ ${esc(x.name)}</button>`).join("")}</div>

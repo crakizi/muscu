@@ -203,7 +203,7 @@ function recupResHTML() {
 function recupDoneHTML() {
   const L = S.imp.done || {};
   return `<div class="impdone"><h2 class="c" style="margin:6px 0 0">C'est fait</h2><div class="impcup" aria-hidden="true">🏆</div>
-    <div class="imphn c" style="color:var(--txt)">${recupPl(L.n || 0, "séance ajoutée", "séances ajoutées")}</div>
+    <div class="imphn c" style="color:var(--txt)">${recupPl(+L.n || 0, "séance ajoutée", "séances ajoutées")}</div>
     <p class="xs mut c" style="margin:4px 12px 14px">Tes records et tes courbes sont recalculés. ${L.n > 1 ? "Chaque séance" : "Elle"} porte la petite étiquette « importée ».</p>
     <div class="plist"><button class="prow-in improw" data-act="recupRecs"><span class="impic" aria-hidden="true">🏆</span><span class="grow"><span class="sm b" style="display:block">${L.rec ? recupPl(L.rec, "record retrouvé", "records retrouvés") : "Tes records sont recalculés"}</span>${L.recEx ? `<span class="xs mut">dont ${esc(L.recEx)}</span>` : ""}</span><span class="mut" aria-hidden="true">›</span></button>
       <button class="prow-in improw" data-act="recupCurves"><span class="impic" aria-hidden="true">📈</span><span class="grow sm b">Voir mes courbes</span><span class="mut" aria-hidden="true">›</span></button></div></div>
@@ -219,7 +219,7 @@ const recupEtapeHTML = () => `<div class="msetape" data-u="muscu"><h2 class="mst
 function recupProfilHTML() {
   const now = Date.now(), L = (recupDoc().lots || []).filter(l => !l.undone && now - l.at < RECUP_JOURS * 864e5).slice(-1)[0];
   return `<button class="sec" style="width:100%;margin-top:8px" data-act="recupGo" data-v="profile">Récupérer mon historique</button>
-    ${L ? `<p class="xs mut" style="margin:6px 0 0">Import du ${recupDate(L.at)} : ${recupPl(L.n, "séance", "séances")}. <button class="linkbtn" data-act="recupUndo" data-v="${esc(L.id)}">Annuler cet import</button></p>` : ""}`;
+    ${L ? `<p class="xs mut" style="margin:6px 0 0">Import du ${recupDate(L.at)} : ${recupPl(+L.n || 0, "séance", "séances")}. <button class="linkbtn" data-act="recupUndo" data-v="${esc(L.id)}">Annuler cet import</button></p>` : ""}`;
 }
 
 // ---------- lire un fichier ----------
@@ -255,6 +255,7 @@ function recupReadFile(f) {
 function recupPut(docs) {
   const ids = Object.keys(docs), now = Date.now();
   if (!Store.meta || typeof Store.persist !== "function") { ids.forEach(k => (docs[k] == null ? Store.del(k) : Store.set(k, docs[k]))); return; }
+  if (Store.fresh) Store.fresh(); // autre onglet (24/12)
   ids.forEach(k => { Store.docs[k] = docs[k]; Store.meta.upd[k] = now; Store.meta.dirty[k] = true; });
   Store.persist(); Store.emit(); if (typeof Sync !== "undefined") Sync.soon();
 }

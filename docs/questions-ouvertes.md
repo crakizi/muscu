@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 24/12/2026 : **40 questions**, **12 choses à faire par Vuthy**, **319 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 24/12/2026 : **40 questions**, **15 choses à faire par Vuthy**, **364 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -69,6 +69,9 @@ _Relevé du 24/12/2026 : **40 questions**, **12 choses à faire par Vuthy**, **3
 | A10 | 22/11 | Amis | Activer les inscriptions dans Supabase, guidé pas à pas | `ETAT.md`, `amis.md` |
 | A11 | 22/11 | Amis | Après l'activation : faire un test réel d'Amis, puis dire si on publie | `ETAT.md`, `amis.md` |
 | A12 | date inconnue | Coordination | Plus tard : créer l'application développeur Spotify pour brancher la musique | `feuille-de-route.md` |
+| A13 | 24/12 | Comptes | « Mot de passe oublié » : dans Supabase, autoriser l'adresse de l'app comme adresse de retour (`https://crakizi.github.io/muscu/`) | `journal.md` 24/12 |
+| A14 | 24/12 | Comptes | « Mot de passe oublié » pour tout le monde : brancher un service d'envoi d'e-mails dans Supabase (l'envoi de base n'écrit qu'aux membres du projet, 2 e-mails par heure) ; choisir le service ensemble, certains sont payants | `journal.md` 24/12 |
+| A15 | 24/12 | Comptes | « Supprimer mon compte » : donner l'accord pour installer `dev/supprimer-compte.sql` dans Supabase, puis l'essayer avec un compte d'essai | `journal.md` 24/12 |
 
 ## 3. Petits choix faits par Claude, à valider
 
@@ -424,6 +427,21 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V425 | 24/12 | « Dire » ouvre la fenêtre de description, à dicter avec le micro du clavier. | `domaines/muscu.md` § 44 |
 | V426 | 24/12 | à minuit les widgets passent seuls au jour suivant (jusqu'à une semaine sans ouvrir l'app). | `domaines/muscu.md` § 44 |
 | V427 | 24/12 | « Commencer » lance la séance montrée ; si une séance est déjà en cours, il ouvre celle-là. | `domaines/muscu.md` § 44 |
+
+### Sécurité et comptes (11)
+| N° | Date | Choix | Source |
+|---|---|---|---|
+| V430 | 24/12 | après « Se déconnecter », l'app est vide ; les données du compte restent sur l'appareil, cachées, et reviennent à sa reconnexion (rien n'est effacé ; quelqu'un qui fouille l'appareil avec des outils pourrait encore les lire). | `journal.md` 24/12 |
+| V431 | 24/12 | des notes prises sans compte sur un appareil qui a déjà servi à un compte ne sont ajoutées qu'après « Oui, elles sont à moi » ; demandé une seule fois, puis dans Profil. | `journal.md` 24/12 |
+| V432 | 24/12 | ancienne version déconnectée : le compte est reconnu s'il a la même séance ou la même journée, sinon c'est à la personne de dire que c'est à elle. | `journal.md` 24/12 |
+| V433 | 24/12 | session expirée : les données restent visibles, avec « Se déconnecter de cet appareil » à côté. | `journal.md` 24/12 |
+| V434 | 24/12 | quand on ajoute des notes à un compte, ce que le compte a déjà est gardé ; les notes ne font que compléter. | `journal.md` 24/12 |
+| V435 | 24/12 | photos de physique séparées par compte ; photos de plats générées et photos d'exercices perso encore communes à l'appareil. | `journal.md` 24/12 |
+| V436 | 24/12 | une sauvegarde dont un nom de document contient `<`, `>` ou `"` est refusée en entier (l'app n'en crée jamais). | `journal.md` 24/12 |
+| V437 | 24/12 | « Supprimer mon compte » est un petit lien gris sous « Se déconnecter », en deux écrans, le mot de passe est redemandé à la fin. | `journal.md` 24/12 |
+| V438 | 24/12 | les données gardées sur l'appareil après la suppression deviennent des notes sans compte : elles vont dans le prochain compte créé ici, ou après un « oui » si l'appareil a déjà un autre compte. | `journal.md` 24/12 |
+| V439 | 24/12 | nouveau mot de passe : 8 caractères au moins (la création de compte garde sa règle actuelle). | `journal.md` 24/12 |
+| V440 | 24/12 | si on décoche « Garder mes données sur cet appareil », les photos de physique et d'exercices perso du compte partent aussi. | `journal.md` 24/12 |
 
 ### Programmes (18)
 

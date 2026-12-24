@@ -27,7 +27,7 @@ const DON = (() => {
     if (!isObj(o) || Array.isArray(o)) return null;
     const docs = o.app === "muscu" && isObj(o.docs) ? o.docs : o, date = o.app === "muscu" ? o.date || null : null;
     const ks = Object.keys(docs); if (!ks.length || !ks.some(k => KNOWN.test(k))) return null;
-    if (!ks.every(k => docs[k] === null || isObj(docs[k]))) return null;
+    if (!ks.every(k => (docs[k] === null || isObj(docs[k])) && !/[<>"]/.test(k))) return null; // un nom de document n'a jamais ces signes (fichier piégé, 24/12)
     const clean = {}; ks.forEach(k => { if (docs[k] != null) clean[k] = docs[k]; });
     return { docs: clean, date };
   }
@@ -70,7 +70,7 @@ const DON = (() => {
     });
     return csv(rows);
   }
-  return { pack, unpack, plan, incoming, csvSeances, csvRepas, noSecret };
+  return { pack, unpack, plan, incoming, csvSeances, csvRepas, noSecret, stable };
 })();
 
 // ---------- écrans (Profil › Mes données) ----------
@@ -120,6 +120,7 @@ function donPlanSheet() {
 function donWrite(ids) {
   const P = S.don, cur = Store.get("settings", {}), now = Date.now();
   if (!Store.meta || typeof Store.persist !== "function") { ids.forEach(k => Store.set(k, DON.incoming(k, P.docs[k], cur))); return; }
+  if (Store.fresh) Store.fresh(); // autre onglet (24/12)
   ids.forEach(k => { Store.docs[k] = DON.incoming(k, P.docs[k], cur); Store.meta.upd[k] = now; Store.meta.dirty[k] = true; });
   Store.persist(); Store.emit(); if (typeof Sync !== "undefined") Sync.soon();
 }

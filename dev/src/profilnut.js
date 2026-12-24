@@ -203,8 +203,8 @@ function viewProfilNut() {
   const s = pnState(), o = S.pnOpen || (S.pnOpen = {}), on = (list, id) => list.includes(id);
   const chips = (k, list, sel) => `<div class="chips">${list.map(([id, l]) => `<button class="chip ${on(sel, id) ? "on" : ""}" data-act="pnTog" data-k="${k}" data-v="${esc(id)}" aria-pressed="${on(sel, id)}">${esc(l)}</button>`).join("")}</div>`;
   const fold = (k, title, sub, body) => `<div class="card pnfold"><button class="pnhead" data-act="pnFold" data-v="${k}" aria-expanded="${!!o[k]}"><span class="grow"><b>${title}</b><span class="xs mut">${sub}</span></span><span class="mut">${o[k] ? "⌃" : "⌄"}</span></button>${o[k] ? `<div class="pnbody">${body}</div>` : ""}</div>`;
-  const alSub = s.allergies.length ? s.allergies.map(id => (s.lists.allergens.find(a => a[0] === id) || [, id])[1]).join(", ") : "aucune";
-  const extra = [s.budget ? `${String(s.budget.amount).replace(".", ",")} ${s.curSym} par ${s.budget.per}` : "", s.stores.length ? s.stores.length + " magasin" + (s.stores.length > 1 ? "s" : "") : "", s.kitchen.length ? s.kitchen.length + " appareil" + (s.kitchen.length > 1 ? "s" : "") : ""].filter(Boolean).join(" · ") || "budget, magasins, matériel";
+  const alSub = s.allergies.length ? s.allergies.map(id => (s.lists.allergens.find(a => a[0] === id) || [, esc(id)])[1]).join(", ") : "aucune";
+  const extra = [s.budget ? `${esc(String(s.budget.amount).replace(".", ","))} ${s.curSym} par ${esc(s.budget.per)}` : "", s.stores.length ? s.stores.length + " magasin" + (s.stores.length > 1 ? "s" : "") : "", s.kitchen.length ? s.kitchen.length + " appareil" + (s.kitchen.length > 1 ? "s" : "") : ""].filter(Boolean).join(" · ") || "budget, magasins, matériel";
   const sugg = s.lists.stores, others = s.stores.filter(x => !sugg.includes(x));
   return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="profile" aria-label="Retour au profil">‹</button><h1 style="margin:0">Profil nutrition</h1></div>
     <p class="sm mut" style="margin:4px 4px 12px">Pour des objectifs justes et une recherche d'aliments qui te ressemble.</p>

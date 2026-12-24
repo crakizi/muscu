@@ -8,7 +8,7 @@ const PLATES_ALL = [25, 20, 15, 10, 5, 2.5, 1.25, 1, 0.5];
 const plateMinOf = () => { const v = +profile().plateMin; return v > 0 ? v : 1.25; };
 function platesList() { const m = plateMinOf(); return PLATES_ALL.filter(p => p >= m - 1e-9); }
 // cran de la charge conseillée : à la barre, 2 × le plus petit disque (un de chaque côté) ; ailleurs, le cran du profil
-function incOf(exId) { const p = profile(); if (+p.plateMin > 0 && typeof barOf === "function" && barOf(exId)) return Math.round(2 * p.plateMin * 100) / 100; return p.increment || 2.5; }
+function incOf(exId) { const p = profile(); if (+p.plateMin > 0 && typeof barOf === "function" && barOf(exId)) return Math.round(2 * p.plateMin * 100) / 100; return +p.increment || 2.5; }
 // échauffement dans les stats (comme Hevy) : volume et records comptent aussi les séries d'échauffement si c'est allumé
 function statSets(e) { return profile().wuStats ? (e.sets || []).filter(s => s && (s.w > 0 || s.r > 0 || s.sec > 0 || s.km > 0)) : workSets(e); }
 function setProfileKeys(o) { Store.set("profile", Object.assign(clone(Store.get("profile", {}) || {}), o)); }

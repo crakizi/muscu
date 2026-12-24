@@ -2,6 +2,24 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 24/12/2026 — « Mot de passe oublié » et « Supprimer mon compte » (branche `claude/securite-avant-sortie`, commit à part, pas publié)
+- **Mot de passe oublié** : lien sous la connexion (Profil), e-mail envoyé par le système de comptes, son lien rouvre l'app sur « Nouveau mot de passe ». Même message que l'adresse existe ou non ; lien expiré expliqué.
+- **Supprimer mon compte** : sous « Se déconnecter ». L'écran dit ce qui part, propose la sauvegarde, garde les données de l'appareil par défaut, puis redemande le mot de passe. Tant que `dev/supprimer-compte.sql` n'est pas installé : « Pas encore disponible », rien n'est effacé.
+- **iPhone** : mêmes écrans (page web dans l'app). Le lien de l'e-mail s'ouvre dans Safari ; on se reconnecte ensuite dans l'app avec le nouveau mot de passe.
+- **À faire par Vuthy** : A13 à A15 dans `questions-ouvertes.md`. **Choix à valider** : V437 à V440.
+- **Tests** : `testmoncompte.py` 32/32 (faux serveur local, aucun e-mail) ; relancés avec ces écrans, tous verts : `testcomptes.py` 78/78, `testrestaure.py` 9/9, testdonnees 46, testimport 134 et testmodifseance 141 (avec synchro), testscenarios 82, testsw 6, testlivres 107.
+- **Pas vérifié** : aucun vrai e-mail, aucun vrai compte, le script SQL jamais exécuté, rien vu sur un vrai iPhone.
+
+## 24/12/2026 — Sécurité : chaque compte garde ses données, une fausse sauvegarde ne peut rien exécuter (branche `claude/securite-avant-sortie`, pas publié)
+- **Défaut 1, données par compte** : se déconnecter n'effaçait que la session ; la personne suivante voyait les données de la précédente et les recevait dans son compte. Maintenant l'appareil range les données par compte (`dev/src/comptes.js`) : on n'envoie que celles du compte connecté, rien n'est effacé, chacun retrouve les siennes en se reconnectant, même ce qui n'était pas encore envoyé.
+- **Sans compte, puis première connexion** : les notes vont dans le compte, comme avant. Si l'appareil a déjà servi à un compte, l'app demande d'abord (« Ajouter ces notes à ton compte ? »).
+- **Mise à jour depuis l'ancienne version** : l'espace d'origine devient celui du compte connecté, sans copie. Si personne n'était connecté, le propriétaire est inconnu : reconnu tout seul s'il a la même séance ou la même journée, sinon à reprendre à la main dans Profil.
+- **Défaut 2, fausse sauvegarde** : un fichier préparé exprès pouvait faire exécuter du code dans l'app. Les valeurs sont maintenant protégées là où elles s'affichent, et un fichier dont un nom de document contient `<`, `>` ou `"` est refusé. Une vraie sauvegarde ancienne revient mot pour mot.
+- **iPhone** : l'app montre la page web, donc même correction dès la publication. Le code natif de synchro (`mobile/src/data/store.ts`, pas encore utilisé) avait le même défaut : même règle dans `mobile/src/data/comptes.ts`.
+- **Tests** : `testcomptes.py` 78/78 (l'ancienne version : 16 échecs sur 28 dans la première partie) ; `testrestaure.py` 9/9, dont 1 216 valeurs et clés piégées sur 561 parcours d'écrans et de boutons (avant : du code exécuté 18 fois avec un seul fichier). 28 passages de suites existantes, tous verts, 2234 contrôles : testdonnees 45, testimport 131, testmodifseance 133, testmodifseance avec synchro 141, testdonnees avec synchro 46, testimport avec synchro 134, testscenarios 82, testlivres 107, testrelecture1220 30, testsw 6, testaccueil 86, testprofilnut 58, testsalle 187, testseance2 61, testtypesserie 84, testseanceweb 14, testhuile 137, testcuisine 28, testcomplements 62, testmesure 172, teststats 101, testecart 94, testdouleurs 26, testremplacer 104, testprogres 55, testbilan 42, testhistorique 29, testaliments 39. iPhone : 498 tests node (6 nouveaux), types et eslint.
+- **Pas vérifié** : rien vu sur un vrai iPhone ni avec le vrai serveur ; le code natif n'est testé que pour ses règles.
+- **Choix à valider** : V430 à V436.
+
 ## 24/12/2026 — Fin de séance et couverture à partager, prêt, pas publié (branche `claude/cartes-a-partager`)
 - **Fait** (web et iPhone) : « Bien joué ! » après « Terminer », avec une pochette à ouvrir ; elle donne la couverture de magazine de la séance (photo de la personne ou fond uni) ; « Partager » : story ou carré, couleur, noir et blanc ou transparent, charges et nom à cacher ; collection « Mes cartes » dans Progrès.
 - **Décidé par Vuthy** : la couverture est gardée, les idées comiques sont refusées. Tour, K.O., une, avis, monstre et Disque sont mis de côté derrière un seul réglage éteint, à revoir au design général ; aucun fichier supprimé.

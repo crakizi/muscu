@@ -83,7 +83,7 @@ const ACT = {
   byMeal: el => { S.byMeal = el.dataset.v === "1"; render(); },
   favMeal: el => {
     const es = day(S.day).entries.filter(e => el.dataset.v === "__all" || e.meal === el.dataset.v); if (!es.length) return;
-    openSheet(() => `<h2>Enregistrer en favori</h2><input id="favName" value="${esc(es.map(e => e.name).slice(0, 3).join(", "))}"><div class="row" style="margin-top:10px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="favSave" data-v="${el.dataset.v}">Enregistrer</button></div>`);
+    openSheet(() => `<h2>Enregistrer en favori</h2><input id="favName" value="${esc(es.map(e => e.name).slice(0, 3).join(", "))}"><div class="row" style="margin-top:10px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="favSave" data-v="${esc(el.dataset.v)}">Enregistrer</button></div>`);
   },
   favSave: el => { const es = suCopyable(day(S.day).entries).filter(e => el.dataset.v === "__all" || e.meal === el.dataset.v); const doc = clone(Store.get("favs", { items: [] })); doc.items = doc.items || [];
     doc.items.unshift({ id: uid(), name: $("#favName").value || "Favori", entries: es.map(e => Object.assign({ name: e.name, brand: e.brand, g: e.g, per100: e.per100, micro100: e.micro100, unit: e.unit }, e.src === "huile" || e.gDec ? { gDec: 1 } : {})) }); Store.set("favs", doc); toast("Favori enregistré"); closeSheet(); },
