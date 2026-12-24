@@ -2,7 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
-## 24/12/2026 — Sécurité : chaque compte garde ses données, une fausse sauvegarde ne peut rien exécuter (branche `claude/securite-avant-sortie`, pas publié)
+## 24/12/2026 — Publication : sécurité des comptes et des sauvegardes (« Publie la sécurité » de Vuthy)
+- **Publié** (`integ-2026-12-24-securite`, version `1798101199`, `main` d'avant `278fea7`) : seulement les deux corrections de sécurité décrites juste en dessous.
+- **Tests** sur la version publiée : 31 suites web, tous les contrôles verts (dont comptes 76, sauvegardes piégées 9, scénarios 82, import 131, modifier 133, contrastes 2 091).
+- **Pas publié** : « Mot de passe oublié », « Supprimer mon compte », cartes, séances avec minuteur, écran verrouillé et widgets, défauts d'écrans. Réunis sur `integ-essai-2026-12-24`.
+- **Pas vérifié** : aucun vrai compte, rien vu sur un vrai iPhone.
+
+## 24/12/2026 — Sécurité : chaque compte garde ses données, une fausse sauvegarde ne peut rien exécuter publié le même jour (branche `claude/securite-avant-sortie`)
 - **Défaut 1, données par compte** : se déconnecter n'effaçait que la session ; la personne suivante voyait les données de la précédente et les recevait dans son compte. Maintenant l'appareil range les données par compte (`dev/src/comptes.js`) : on n'envoie que celles du compte connecté, rien n'est effacé, chacun retrouve les siennes en se reconnectant, même ce qui n'était pas encore envoyé.
 - **Sans compte, puis première connexion** : les notes vont dans le compte, comme avant. Si l'appareil a déjà servi à un compte, l'app demande d'abord (« Ajouter ces notes à ton compte ? »).
 - **Mise à jour depuis l'ancienne version** : l'espace d'origine devient celui du compte connecté, sans copie. Si personne n'était connecté, le propriétaire est inconnu : reconnu tout seul s'il a la même séance ou la même journée, sinon à reprendre à la main dans Profil.
@@ -10,7 +16,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **iPhone** : l'app montre la page web, donc même correction dès la publication. Le code natif de synchro (`mobile/src/data/store.ts`, pas encore utilisé) avait le même défaut : même règle dans `mobile/src/data/comptes.ts`.
 - **Tests** : `testcomptes.py` 78/78 (l'ancienne version : 16 échecs sur 28 dans la première partie) ; `testrestaure.py` 9/9, dont 1 216 valeurs et clés piégées sur 561 parcours d'écrans et de boutons (avant : du code exécuté 18 fois avec un seul fichier). 28 passages de suites existantes, tous verts, 2234 contrôles : testdonnees 45, testimport 131, testmodifseance 133, testmodifseance avec synchro 141, testdonnees avec synchro 46, testimport avec synchro 134, testscenarios 82, testlivres 107, testrelecture1220 30, testsw 6, testaccueil 86, testprofilnut 58, testsalle 187, testseance2 61, testtypesserie 84, testseanceweb 14, testhuile 137, testcuisine 28, testcomplements 62, testmesure 172, teststats 101, testecart 94, testdouleurs 26, testremplacer 104, testprogres 55, testbilan 42, testhistorique 29, testaliments 39. iPhone : 498 tests node (6 nouveaux), types et eslint.
 - **Pas vérifié** : rien vu sur un vrai iPhone ni avec le vrai serveur ; le code natif n'est testé que pour ses règles.
-- **Choix à valider** : V411 à V417.
+- **Choix à valider** : V430 à V436.
 
 ## 23/12/2026 — Publication : récupérer son historique et modifier une séance terminée (« Publie » de Vuthy)
 - **Publié** (`integ-2026-12-23`, version `1798061183`, `main` d'avant `944ba1a`) : « Récupérer mon historique » (`domaines/muscu.md` § 41), « Modifier une séance terminée » (§ 42), et les mises à jour des documents de la revue du 20/12.
