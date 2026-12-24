@@ -63,6 +63,26 @@ _Au 24/12/2026. ✅ = fait, avec la preuve. « Fait » ne veut pas dire « en li
 - [ ] Aucun nom de maladie dans les diètes (décision du 24/12) ; aucun aujourd'hui dans le code, à revérifier quand les diètes seront faites
 - [ ] `/.well-known/security.txt` (adresse pour signaler une faille ; demande une adresse à nous)
 
+## 🔁 Après la sortie
+_Suivi par la conversation « Sécurité ». **Rythme proposé, à valider par Vuthy** : rien n'est programmé, aucun service n'est activé._
+
+| Quand | Contrôle | Bon signe |
+|---|---|---|
+| Avant chaque mise à jour de l'app | Relire ce qui change dans la base, la connexion, l'IA, les paiements, les partages et les fichiers (`securite.md`) ; lancer les tests de sécurité (`domaines/tests.md`) ; chercher une clé ou une donnée personnelle dans ce qui part ; étiquettes de confidentialité toujours exactes | tests verts, aucune clé trouvée |
+| Chaque semaine | Alertes de Supabase (*Security Advisor*) et de GitHub ; place utilisée, échecs de connexion, dépenses de l'IA ; signalements reçus | aucune alerte non expliquée |
+| Chaque mois | Failles connues des dépendances (`npm audit`, bibliothèques web de `build.py`) ; tables et droits du serveur comparés à `schema.sql` ; sauvegarde externe présente et récente | aucun écart |
+| Tous les 3 mois | **Restaurer** une sauvegarde sur une base d'essai et compter les documents ; essayer « Supprimer mon compte » et « Mot de passe oublié » avec un compte d'essai ; revoir qui a accès aux comptes | la restauration marche, le compte d'essai disparaît |
+| Tous les 6 mois | Renouveler les clés secrètes du serveur (IA, e-mails, paiements) ; relire la politique de confidentialité, les âges par pays et les règles d'Apple et de Google ; double authentification et codes de secours | anciennes clés refusées |
+| Tout de suite | Clé vue en public, téléphone ou ordinateur perdu, départ de quelqu'un qui a un accès, alerte grave d'un fournisseur | voir « En cas d'incident » |
+
+**En cas d'incident**
+1. **Arrêter** : couper la fonction touchée ou révoquer la clé chez le fournisseur. L'effacer du code ne suffit pas.
+2. **Garder les traces** : date, heure, journaux, ce qui a été vu. Ne rien effacer.
+3. **Mesurer** : quelles données, combien de personnes, depuis quand.
+4. **Prévenir** : Vuthy tout de suite. Si des données personnelles sont touchées, la CNIL dans les 72 h, sauf si le risque pour les personnes est improbable ; les personnes elles-mêmes si le risque est élevé. À confirmer avec un juriste.
+5. **Corriger**, avec un test qui échoue avant et passe après, puis publier avec l'accord de Vuthy.
+6. **Noter** la leçon dans `erreurs-a-ne-plus-faire.md`, sans détail exploitable ; le reste dans le suivi privé.
+
 ## ⚪ Plus tard
 - [ ] three.js : r147 → version actuelle, sur une branche à part (couleurs, chargement en module, tests 3D)
 - [ ] `react-native-svg` : les 2 alertes hautes touchent une partie qu'on n'utilise pas (`react-native-svg/css`) ; mise à jour quand l'auteur publie la correction
