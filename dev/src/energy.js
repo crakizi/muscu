@@ -56,7 +56,7 @@ function workoutKcal(w) { return (w.ex || []).reduce((t, e) => t + exKcal(e.id, 
 function workoutKcalGross(w) { const p = profile(); const min = (typeof sxDurMs === "function" ? sxDurMs(w, Date.now()) : (w.end || Date.now()) - w.start) / 60000; /* sans les pauses (bloc 2) */ return workoutKcal(w) + bmr(p, latestWeight()) / 1440 * Math.max(0, min); }
 function energyExplainSheet() {
   const p = profile(); const bw = r1(latestWeight());
-  const ex1 = r0(3 * setKcal("squat", 100, 10, 80, 176.5)), ex2 = r0(3 * setKcal("squat", 130, 6, 75, 176.5));
+  const ex1 = r0(3 * setKcal("squat", 100, 10, 80, 175)), ex2 = r0(3 * setKcal("squat", 130, 6, 75, 175));
   return `<div class="row between"><h2>Comment j'estime les calories</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
   <p class="sm">Ce n'est pas un chiffre au hasard : je pars de <b>mesures de laboratoire</b> (calorimétrie indirecte + lactate + récupération), puis je calcule pour toi.</p>
   <div class="reco sm"><b>Mesure de base — Scott et al. 2014</b> (38 personnes) : le coût d'une série dépend linéairement du <b>travail</b> = charge × distance × répétitions.<br>

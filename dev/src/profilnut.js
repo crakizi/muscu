@@ -6,9 +6,9 @@
 // Données : document « profile » du Store, nouveaux champs seulement (diet, avoid, avoidTxt, allergies, budget, stores, kitchen, pv) ;
 // aucune clé renommée.
 //
-// Profil de départ (point sensible) : jusqu'ici, un champ absent prenait les chiffres de PROFILE_DEFAULT (core.js).
-// - Compte d'avant la mise à jour (profil déjà enregistré, ou jours notés avant le 19/12) : ces valeurs sont recopiées une fois dans son
-//   profil (pnMigrate), après la 1re synchro, pour que rien ne bouge ; ensuite « pv: 2 » marque le profil.
+// Profil de départ (point sensible) : jusqu'ici, un champ absent prenait des chiffres écrits dans le code. Depuis le 24/12, plus aucun.
+// - Compte d'avant la mise à jour (profil déjà enregistré, ou jours notés avant le 19/12) : son profil est marqué « pv: 2 » une fois
+//   (pnMigrate), après la 1re synchro ; ce qui y manque devient vide et l'app invite à le remplir (seul l'objectif de départ est gardé).
 // - Nouveau compte : valeurs neutres (PROFILE_NEUTRAL, core.js) et une invitation à remplir ; sa 1re écriture du profil reçoit « pv: 2 ».
 // Les listes et le texte sont ici ; l'écran natif de l'app iPhone les lit par le pont (pnState / pnSave).
 
@@ -17,26 +17,25 @@
 function profileBase() {
   const sp = Store.get("profile", null);
   if (sp && sp.pv) return PROFILE_NEUTRAL;
-  if (sp && Object.keys(sp).length) return PROFILE_DEFAULT; // profil d'avant la mise à jour
-  return Store.ids("d-").some(k => k < "d-2026-12-19") ? PROFILE_DEFAULT : PROFILE_NEUTRAL; // jours notés avant : compte d'avant
+  if (sp && Object.keys(sp).length) return PROFILE_ANCIEN; // profil d'avant la mise à jour
+  return Store.ids("d-").some(k => k < "d-2026-12-19") ? PROFILE_ANCIEN : PROFILE_NEUTRAL; // jours notés avant : compte d'avant
 }
 // Recopie des valeurs utilisées jusque-là dans le profil d'un compte d'avant. Jamais avant la 1re synchro (un téléphone neuf écraserait
 // le profil du compte), jamais sur un appareil sans compte qui n'a pas encore de profil (il écraserait celui du compte à la connexion).
 function pnMigrate() {
   try {
     const sp = Store.get("profile", null);
-    if ((sp && sp.pv) || profileBase() !== PROFILE_DEFAULT) return false;
+    if ((sp && sp.pv) || profileBase() !== PROFILE_ANCIEN) return false;
     if (Store.loaded === false || Store.offline) return false;
     if (Store.mode === "cloud") { if (Store.syncing || (Store.meta && !Store.meta.lastPull)) return false; }
     else if (!sp) return false;
-    Store.set("profile", Object.assign({}, PROFILE_DEFAULT, sp || {}, { pv: 2 }));
+    Store.set("profile", Object.assign({}, PROFILE_ANCIEN, sp || {}, { pv: 2 }));
     return true;
   } catch (e) { return false; }
 }
 // champs de base pas encore remplis (pour l'invitation) : ceux du profil enregistré, pas les valeurs par défaut
 function pnMissing() {
   const sp = Store.get("profile", {}) || {};
-  if (!sp.pv && profileBase() === PROFILE_DEFAULT) return []; // compte d'avant : les valeurs d'avant comptent comme remplies
   return [["sex", "sexe"], ["age", "âge"], ["height", "taille"], ["weight", "poids"]].filter(([k]) => !sp[k]).map(([, l]) => l);
 }
 

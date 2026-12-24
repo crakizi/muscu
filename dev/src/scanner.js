@@ -32,7 +32,7 @@ const Scanner = {
   close() { try { this.reader && this.reader.reset(); } catch (e) {} this.reader = null; if (this.el) { this.el.remove(); this.el = null; } }
 };
 async function aiProductPhotos(blobs) {
-  return aiJSON(`Tu reçois ${blobs.length} photo(s) d'un produit alimentaire acheté en supermarché (Espagne ou France) : l'emballage et/ou le tableau des valeurs nutritionnelles.
+  return aiJSON(`Tu reçois ${blobs.length} photo(s) d'un produit alimentaire acheté en supermarché${iaPays() ? ` (pays : ${iaPays()})` : ""} : l'emballage et/ou le tableau des valeurs nutritionnelles.
 1) Identifie le produit : nom simple en français, marque, chiffres du code-barres s'ils sont lisibles.
 2) Si un tableau nutritionnel est visible, recopie EXACTEMENT les valeurs pour 100 g / 100 ml ("valor energético" en kcal, grasas, saturadas, hidratos, azúcares, fibra, proteínas, sal). Sinon, donne des valeurs typiques pour ce produit et mets "estime": true.
 3) Portion conseillée en g si indiquée.

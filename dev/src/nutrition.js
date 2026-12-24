@@ -97,9 +97,9 @@ async function mealPlanGo() {
   const o = S.mpOpt; o.likes = $("#mpLikes")?.value || ""; const T = targets();
   S.busy.mp = true; render();
   try {
-    const res = await aiJSON(`${USER_CTX()}
+    const res = await aiJSON(`${iaCtx("cuisine")}
 Crée un PLAN DE REPAS de ${o.days} jours, ${o.meals} repas par jour, qui atteint chaque jour ≈ ${T.kcal} kcal (±5 %), protéines ≥ ${T.p} g, glucides ≈ ${T.c} g, lipides ≈ ${T.f} g, fibres ≥ ${FIB_GOAL} g, et des légumes chaque jour (soupes, veloutés, poêlées de surgelés, sauces mixées).
-Temps de cuisine max ${o.time} min par repas. ${o.batch ? "Organise-le en BATCH COOKING : 1 ou 2 sessions de cuisine (dimanche/mercredi) et des restes réutilisés." : ""} Utilise en priorité ce qu'il a : ${fridgeText() || "inconnu"}. Produits faciles à trouver chez Mercadona / Alcampo / Ahorramas. ${o.likes ? "Contraintes : " + o.likes + "." : ""}
+Temps de cuisine max ${o.time} min par repas. ${o.batch ? "Organise-le en BATCH COOKING : 1 ou 2 sessions de cuisine (dimanche/mercredi) et des restes réutilisés." : ""} Utilise en priorité ce qui est déjà à la maison : ${fridgeText() || "inconnu"}. Produits faciles à trouver ${iaMagasins() ? "chez " + iaMagasins() : "en supermarché"}. ${o.likes ? "Contraintes : " + o.likes + "." : ""}
 Valeurs nutritionnelles réalistes (tables Ciqual/USDA), ingrédients pesés CRUS en grammes.
 Réponds UNIQUEMENT en JSON : {"days":[{"day":"Lundi","meals":[{"meal":"Petit-déjeuner","name":"...","kcal":0,"p":0,"c":0,"f":0,"prep_min":10,"photo_en":"short English visual description of the finished dish (main ingredients, plating)","ingredients":[{"name":"flocons d'avoine","g":80}],"steps":"1. ... 2. ... (temps, feu/four °C)"}]}],"shopping":[{"aisle":"Viandes","items":[{"name":"blanc de poulet","qty":"1,2 kg"}]}],"batch":"plan de la session batch cooking, étape par étape"}`);
     if (!res?.days?.length) throw { message: "plan vide" };
@@ -110,7 +110,7 @@ Réponds UNIQUEMENT en JSON : {"days":[{"day":"Lundi","meals":[{"meal":"Petit-d�
 // ---- idées de recettes (IA) ----
 const IDEA_CATS = [["breakfast", "🥣 Petit-déj protéiné"], ["fast", "⚡ Prêt en 15 min"], ["batch", "🍱 Batch pour 4 jours"], ["veg", "🥦 Légumes sans effort"], ["sweet", "🍫 Dessert protéiné"], ["spain", "🇪🇸 Plats espagnols healthy"], ["cheap", "💶 Petit budget"], ["fridge", "🧊 Avec mon frigo"]];
 function ideasHTML() {
-  return `<div class="card"><h2>Idées de recettes</h2><p class="sm mut">Recettes « mode chef » adaptées à tes macros, ton matériel (four, poêle, casserole, micro-ondes, cuiseur à riz) et tes goûts.</p>
+  return `<div class="card"><h2>Idées de recettes</h2><p class="sm mut">Recettes « mode chef » adaptées à tes macros, ton matériel et tes goûts.</p>
     <div class="chips">${IDEA_CATS.map(([k, l]) => `<button class="chip ${S.ideaCat === k ? "on" : ""}" data-act="ideaGo" data-v="${k}" ${S.busy.idea ? "disabled" : ""}>${l}</button>`).join("")}</div>
     ${S.busy.idea ? `<p class="sm"><span class="spin"></span> Le chef réfléchit…</p>` : ""}${S.aiOut.idea ? `<div class="ai-out">${aiRich(S.aiOut.idea)}</div><button class="sec small" data-act="ideaSave">Garder ces idées</button>` : ""}</div>
     ${(Store.get("notes", { items: [] }).items || []).length ? `<div class="card"><h2>Idées gardées</h2>${Store.get("notes").items.map(n => `<details><summary class="sm">${fmtDay(dateKey(new Date(n.t)))} — ${esc((n.text.split("\n").find(l => l.trim()) || "").replace(/^\s*🍽\uFE0F?\s*/u, "").split("|")[0])}</summary><div class="ai-out xs">${aiRich(n.text)}</div><button class="danger small" data-act="ideaDel" data-v="${esc(n.id)}">Supprimer</button></details>`).join("")}</div>` : ""}`;
@@ -118,7 +118,7 @@ function ideasHTML() {
 async function ideaGo(cat) {
   const T = targets(); const L = Object.fromEntries(IDEA_CATS)[cat];
   S.ideaCat = cat; S.busy.idea = true; S.aiOut.idea = ""; render();
-  try { await aiText(`${USER_CTX()}\nPropose 3 recettes différentes, catégorie : « ${L} »${cat === "fridge" ? " avec ce qu'il a : " + (fridgeText() || "inconnu") : ""}. Une portion doit tenir dans ses cibles (par repas ≈ ${r0(T.kcal / 4)} kcal et ≥ ${r0(T.p / 4)} g de protéines, sauf dessert ≈ 250 kcal / 20 g). ${CHEF_RULES}`, t => { S.aiOut.idea = t; }); }
+  try { await aiText(`${iaCtx("cuisine")}\nPropose 3 recettes différentes, catégorie : « ${L} »${cat === "fridge" ? " avec ce qu'il y a à la maison : " + (fridgeText() || "inconnu") : ""}. Une portion doit tenir dans les cibles (par repas ≈ ${r0(T.kcal / 4)} kcal et ≥ ${r0(T.p / 4)} g de protéines, sauf dessert ≈ 250 kcal / 20 g). ${CHEF_RULES}`, t => { S.aiOut.idea = t; }); }
   catch (e) { toast(aiErr(e)); }
   S.busy.idea = false; render();
 }

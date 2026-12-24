@@ -508,7 +508,7 @@ export const INJECT = `(function(){
       setRestAlert: function(v){ Store.set('profile', Object.assign(clone(Store.get('profile', {}) || {}), { restAlert: v === 'vibr' ? 'vibr' : 'son' })); return true; },
       // explication des calories (mêmes chiffres que energyExplainSheet du web)
       energy: function(){ var p = profile(); return { height: p.height || 0, weight: Math.round(latestWeight() * 10) / 10,
-        ex1: Math.round(3 * setKcal('squat', 100, 10, 80, 176.5)), ex2: Math.round(3 * setKcal('squat', 130, 6, 75, 176.5)) }; },
+        ex1: Math.round(3 * setKcal('squat', 100, 10, 80, 175)), ex2: Math.round(3 * setKcal('squat', 130, 6, 75, 175)) }; },
       // Nutrition : journal d'une journée (mêmes calculs que l'écran Aujourd'hui du web)
       day: function(k){
         k = k || todayKey(); var d = day(k), t = dayTotals(k), T = Object.assign(targets(), dayTargets(k)), ti = dayTypeInfo(k), lab = DAY_TYPES[ti.type] || ['', ti.type];

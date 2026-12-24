@@ -20,17 +20,17 @@ const NUTR_KEYS = ["kcal", "p", "c", "f", "fib", "sugar", "satfat", "salt"];
 const FIB_GOAL = 30; // objectif de fibres, le même partout (Journal, Mes besoins, plan de repas) — à valider par Vuthy (avant : 25 g dans « Mes besoins »)
 
 // ===================== PROFIL & OBJECTIFS =====================
-// valeurs par défaut utilisées jusqu'au 18/12 : gardées seulement pour les comptes d'avant (recopiées dans leur profil, profilnut.js)
-const PROFILE_DEFAULT = { sex: "m", age: 26, height: 176.5, weight: 80, activity: 1.55, goal: "recomp", protPerKg: 2.0, fatPerKg: 0.9, manualKcal: null, increment: 2.5 };
-// nouveaux comptes (lot L3 Nutrition, 18/12) : rien de personnel ; âge, taille, poids vides (moyennes 30 ans, 170 cm, 70 kg dans les calculs)
+// personne n'est connu d'avance (24/12) : âge, taille, poids vides (moyennes 30 ans, 170 cm, 70 kg dans les calculs)
 const PROFILE_NEUTRAL = { sex: "", age: null, height: null, weight: null, activity: 1.55, goal: "maintien", protPerKg: 2.0, fatPerKg: 0.9, manualKcal: null, increment: 2.5 };
+// comptes d'avant le 19/12 : l'objectif de départ était « recomposition », il ne change pas tout seul (profilnut.js)
+const PROFILE_ANCIEN = Object.assign({}, PROFILE_NEUTRAL, { goal: "recomp" });
 const GOALS = {
   maintien: { label: "Maintien", factor: 0, rate: [-0.15, 0.15] },
   recomp: { label: "Recomposition (un peu plus sec + muscle)", factor: -0.05, rate: [-0.3, 0.05] },
   masse: { label: "Prise de masse", factor: 0.08, rate: [0.15, 0.5] },
   seche: { label: "Sèche", factor: -0.2, rate: [-1.0, -0.4] }
 };
-const profile = () => Object.assign({}, typeof profileBase === "function" ? profileBase() : PROFILE_DEFAULT, Store.get("profile", {})); // profileBase : profilnut.js
+const profile = () => Object.assign({}, typeof profileBase === "function" ? profileBase() : PROFILE_NEUTRAL, Store.get("profile", {})); // profileBase : profilnut.js
 const day = k => Store.get("d-" + k, null) || { entries: [], acts: [] };
 const saveDay = (k, d) => Store.set("d-" + k, d);
 
@@ -305,19 +305,18 @@ async function shrinkImage(file, max = 1280) {
 const MICRO_KEYS_TXT = "calcium (mg), iron (mg), magnesium (mg), potassium (mg), zinc (mg), vitC (mg), vitD (µg), vitB12 (µg), folate (µg), vitA (µg)";
 const ITEM_SCHEMA = `{"items":[{"name":"nom en français","grams":nombre,"per100":{"kcal":n,"p":protéines g,"c":glucides g,"f":lipides g,"fib":fibres g,"sugar":sucres g,"satfat":AG saturés g,"salt":sel g},"micro100":{${MICRO_KEYS_TXT.split(", ").map(x => '"' + x.split(" ")[0] + '":n').join(",")}},"confidence":"haute|moyenne|basse"}],"note":"remarque courte en français ou vide"}`;
 async function aiMealText(text) {
-  return aiJSON(`Tu es un nutritionniste. L'utilisateur vit près de Madrid (supermarchés Alcampo, Mercadona, Ahorramas) et en France. Décompose ce qu'il a mangé en aliments, estime les grammes (s'il ne précise pas, prends une portion réaliste pour un homme de 80 kg) et donne les valeurs nutritionnelles POUR 100 g de chaque aliment tel que consommé (cuit si cuit). Valeurs réalistes type tables CIQUAL/BEDCA.
+  return aiJSON(`Tu es un nutritionniste.${iaPays() ? ` Pays de la personne : ${iaPays()}.` : ""} Décompose ce qu'elle a mangé en aliments, estime les grammes (si ce n'est pas précisé, prends une portion réaliste pour ${iaPersonne()}) et donne les valeurs nutritionnelles POUR 100 g de chaque aliment tel que consommé (cuit si cuit). Valeurs réalistes type tables CIQUAL, BEDCA ou USDA.
 Repas : """${text}"""
 Réponds UNIQUEMENT en JSON : ${ITEM_SCHEMA}`);
 }
 async function aiMealPhoto(blob, note) {
-  return aiJSON(`Tu es un nutritionniste expert en estimation visuelle des portions. Identifie chaque aliment de la photo, estime son poids en grammes (utilise assiette, couverts, emballages comme échelle), et donne les valeurs POUR 100 g de chaque aliment tel que présenté (huile de cuisson comprise si visible). Contexte : homme en Espagne/France.${note ? " Précision de l'utilisateur : " + note : ""}
+  return aiJSON(`Tu es un nutritionniste expert en estimation visuelle des portions. Identifie chaque aliment de la photo, estime son poids en grammes (utilise assiette, couverts, emballages comme échelle), et donne les valeurs POUR 100 g de chaque aliment tel que présenté (huile de cuisson comprise si visible). Contexte : ${iaPersonne()}${iaPays() ? `, pays : ${iaPays()}` : ""}.${note ? " Précision de l'utilisateur : " + note : ""}
 Réponds UNIQUEMENT en JSON : ${ITEM_SCHEMA}`, [blob]);
 }
 async function aiLabel(blob) {
-  return aiJSON(`Lis l'étiquette nutritionnelle de ce produit alimentaire (espagnol ou français). Donne les valeurs POUR 100 g (ou 100 ml) exactement comme écrites ("valor energético" en kcal, "grasas", "saturadas", "hidratos de carbono", "azúcares", "fibra", "proteínas", "sal"). Si une valeur n'est pas écrite, mets null. Lis aussi le nom, la marque et les chiffres du code-barres s'ils sont visibles, et la portion conseillée en g si indiquée.
+  return aiJSON(`Lis l'étiquette nutritionnelle de ce produit alimentaire (dans la langue du pays, souvent français ou espagnol). Donne les valeurs POUR 100 g (ou 100 ml) exactement comme écrites ("valor energético" en kcal, "grasas", "saturadas", "hidratos de carbono", "azúcares", "fibra", "proteínas", "sal"). Si une valeur n'est pas écrite, mets null. Lis aussi le nom, la marque et les chiffres du code-barres s'ils sont visibles, et la portion conseillée en g si indiquée.
 Réponds UNIQUEMENT en JSON : {"name":"","brand":"","barcode":"chiffres ou vide","servingG":nombre ou null,"per100":{"kcal":n,"p":n,"c":n,"f":n,"fib":n,"sugar":n,"satfat":n,"salt":n}}`, [blob]);
 }
 async function aiBarcodeDigits(blob) {
   return aiJSON(`Lis les chiffres imprimés sous le code-barres (EAN-13 ou EAN-8) sur cette photo. Réponds UNIQUEMENT en JSON : {"barcode":"chiffres ou vide"}`, [blob], "quick");
 }
-const USER_CTX = () => { const p = profile(); const t = targets(); return `Profil : homme ${p.age} ans, ${p.height} cm, ${r1(t.weight)} kg, muscu depuis 7 ans (3-6 séances/sem, split Bras / Pecs-Dos / Jambes, 3×6-8 lourd, foot ou padel 1×/sem). Objectif : ${GOALS[p.goal].label}. Cibles du jour : ${t.kcal} kcal, P ${t.p} g, G ${t.c} g, L ${t.f} g. N'aime pas les fruits de mer ni le poisson (sauf thon, saumon, sardine de temps en temps). Trouve les légumes pénibles à cuisiner : privilégie soupes, veloutés, ratatouille, légumes mixés dans les sauces, surgelés poêlés. Fait ses courses chez Alcampo, Mercadona, Ahorramas (Villanueva de la Cañada, Madrid). Prend whey, créatine, vitamines/oméga-3. Matériel de cuisine : four, micro-ondes, plaques avec poêle et casserole, grille-pain, cuiseur à riz (PAS d'airfryer) : n'utilise que ce matériel.`; };

@@ -118,7 +118,7 @@ Source : conversation claude.ai « Amis » (99c60807-9ad1-41ad-a3a3-70905c3a1564
   revoke all on public.fr_cheers from anon; grant select, insert, delete on public.fr_cheers to authenticated;
   ```
 - Test réel sur Supabase après application du SQL.
-- Plus tard (V4/V5) : multi-comptes complet (tout ce qui est propre à Vuthy devient réglage : programme, salle UAX, aliments), serveur IA, ouverture au public.
+- Plus tard (V4/V5) : multi-comptes complet (tout ce qui est propre à Vuthy devient réglage : programme, salle, aliments), serveur IA, ouverture au public.
 - Journal de dev (« À faire ») : coller la clé Pollinations, installer l'app native iPhone + widget, positions des machines, Spotify, idées RP Hypertrophy/Liftosaur/décharge, récap de fin de séance, série validée auto, salle 3D par utilisateur, décor dips/presse, échauffement jambes, nom de la rotation à 90°.
 
 ## 11. Dépendances

@@ -117,13 +117,13 @@ function fridgeShopSheet() {
     ${F.items.map((x, i) => `<div class="entry"><div class="grow">${esc(x.name)}<div class="xs mut">${FRIDGE_ZONES[x.zone] || "Frigo"} · ${FRIDGE_CATS[x.cat] || ""}</div></div><input type="number" inputmode="decimal" value="${r1(x.qty)}" style="width:70px" data-input="shopQ" data-i="${i}"><span class="xs mut">${x.unit === "pc" ? "pc" : "g"}</span><button class="danger small" data-act="shopDel" data-v="${i}">✕</button></div>`).join("")}
     <div class="row" style="margin-top:10px"><button class="sec grow" data-act="shopReset">Recommencer</button><button class="grow" data-act="shopAdd">Tout ranger</button></div>`;
   return `<div class="row between"><h2>Courses (IA)</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-    <label>Décris ce que tu as acheté (ou dicte-le)</label><textarea id="shopTxt" placeholder="ex. 1 kg de blanc de poulet, 12 œufs, 4 skyr Hacendado, 1 brocoli, 6 bananes, 1 kg de riz">${esc(F.txt || "")}</textarea>
+    <label>Décris ce que tu as acheté (ou dicte-le)</label><textarea id="shopTxt" placeholder="ex. 1 kg de blanc de poulet, 12 œufs, 4 skyr, 1 brocoli, 6 bananes, 1 kg de riz">${esc(F.txt || "")}</textarea>
     <button style="width:100%;margin-top:8px" data-act="shopGo" ${F.busy ? "disabled" : ""}>${F.busy ? '<span class="spin"></span> Analyse…' : "Analyser"}</button>
     <p class="xs mut c">ou</p><label class="btn sec" style="display:block;text-align:center;background:var(--chip);color:var(--txt)">📷 Photo du ticket ou des courses<input type="file" accept="image/*" data-file="shop" style="display:none"></label>
     ${F.err ? `<div class="banner">${esc(F.err)}</div>` : ""}`;
 }
 async function aiShop(text, blob) {
-  return aiJSON(`Tu ranges les courses d'un étudiant (supermarchés Alcampo, Mercadona, Ahorramas en Espagne). ${text ? "Il décrit : " + text : "Voici une photo de son ticket de caisse ou de ses courses : lis chaque produit alimentaire."}
+  return aiJSON(`Tu ranges les courses d'une personne${iaPays() ? ` (pays : ${iaPays()}${iaMagasins() ? ", magasins : " + iaMagasins() : ""})` : ""}. ${text ? "Description : " + text : "Voici une photo du ticket de caisse ou des courses : lis chaque produit alimentaire."}
 Pour chaque aliment donne : name (nom simple en français), qty (nombre), unit ("g" pour un poids, "pc" pour des pièces/pots/unités), gPerPc (poids d'une pièce en g si unit=pc), cat (une parmi : laitier, viande, poisson, oeufs, legume, fruit, fromage, boisson, sauce, feculent, surgele, autre), zone (frigo, congel ou placard selon où ça se range), per100 (valeurs nutritionnelles pour 100 g : kcal, p, c, f, fib, sugar, satfat, salt).
 Ignore ce qui n'est pas alimentaire. Réponds UNIQUEMENT en JSON : {"items":[{"name":"","qty":n,"unit":"g","gPerPc":null,"cat":"","zone":"frigo","per100":{"kcal":n,"p":n,"c":n,"f":n,"fib":n,"sugar":n,"satfat":n,"salt":n}}]}`, blob ? [blob] : null);
 }

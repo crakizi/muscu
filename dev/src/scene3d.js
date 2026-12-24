@@ -158,8 +158,7 @@ function loop3D() {
 }
 
 // ===================== SALLE DE SPORT 3D =====================
-// Reconstitution de l'UAX Fitness Center (Villanueva de la Cañada), d'après les photos officielles UAX et BH Fitness
-// (équipementier de la salle) : halle aux murs gris anthracite et charpente apparente, lettrage « UAX FITNESS CENTER »
+// Une salle de sport type, qui n'existe pas en vrai : halle aux murs gris anthracite et charpente apparente, lettrage « FITNESS CENTER »
 // au fond, sol caoutchouc noir avec marquages blancs (cercles, échelles), piste en gazon vert à gauche,
 // plateforme parquet au premier plan avec les machines à disques BH (cadres argent, assises rouges),
 // machines guidées BH à carter gris le long du mur gauche + 2 multi-postes à bras blancs,
@@ -228,11 +227,11 @@ function plateDisc(r, x, y, z, axis = "x") { const G = gm(); const g = new THREE
   g.add(d, hub); if (axis === "x") g.rotation.z = Math.PI / 2; else if (axis === "z") g.rotation.x = Math.PI / 2; g.position.set(x, y, z); d.castShadow = true; return g; }
 function stickerTex(text, bg = "#5f666e", fg = "#ffffff") { const c = document.createElement("canvas"); c.width = 256; c.height = 128; const x = c.getContext("2d");
   x.fillStyle = bg; x.fillRect(0, 0, 256, 128); x.fillStyle = fg; x.font = "bold 70px Georgia,serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, 128, 68); return new THREE.CanvasTexture(c); }
-let UAX_TEX = null;
-// carter de pile de charges BH (gris, fenêtre noire, autocollant UAX)
+let PILE_TEX = null;
+// carter de pile de charges BH (gris, fenêtre noire, autocollant FIT)
 function shroud(g, x, z, h = 1.9, rot = 0) { const G = gm(); const t = new THREE.Group();
   t.add(box(0.5, h, 0.34, G.shroud, 0, h / 2, 0)); t.add(box(0.12, h * 0.8, 0.012, G.black, 0, h * 0.48, 0.172)); t.add(box(0.52, 0.06, 0.36, G.black, 0, h, 0));
-  if (!UAX_TEX) UAX_TEX = stickerTex("UAX"); const st = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.17), new THREE.MeshBasicMaterial({ map: UAX_TEX })); st.position.set(0, h - 0.22, 0.172); t.add(st);
+  if (!PILE_TEX) PILE_TEX = stickerTex("FIT"); const st = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.17), new THREE.MeshBasicMaterial({ map: PILE_TEX })); st.position.set(0, h - 0.22, 0.172); t.add(st);
   t.position.set(x, 0, z); t.rotation.y = rot; g.add(t); return t; }
 function buildMachine(type) {
   const g = new THREE.Group(); const G = gm();
@@ -389,7 +388,7 @@ function buildGym() {
   const wallM = M(0x34373d, { roughness: 0.9 }); const H = 6;
   sc.add(box(W, H, 0.15, wallM, 0, H / 2, -D / 2)); sc.add(box(0.15, H, D, wallM, -W / 2, H / 2, 0));
   sc.add(box(W, 0.06, 0.16, M(0x2a2c30), 0, 1.25, -D / 2 + 0.09));
-  const t = textPlane("UAX FITNESS CENTER", 12, 1.5); t.position.set(1.5, 4.4, -D / 2 + 0.09); sc.add(t);
+  const t = textPlane("FITNESS CENTER", 12, 1.5); t.position.set(1.5, 4.4, -D / 2 + 0.09); sc.add(t);
   [[-3.6, 2.3], [-2.4, 2.0]].forEach(([x, y]) => sc.add(box(0.95, 0.7, 0.03, M(0xf4f4f4), x, y, -D / 2 + 0.1)));
   sc.add(box(1.6, 2.3, 0.05, M(0x1b1c1f), 9.5, 1.15, -D / 2 + 0.1)); sc.add(box(0.5, 0.18, 0.02, new THREE.MeshBasicMaterial({ color: 0x16a34a }), 9.5, 2.55, -D / 2 + 0.11));
   for (let i = 0; i < 6; i++) sc.add(box(2.6, 0.7, 0.04, M(0xbfd6ea, { metalness: 0.8, roughness: 0.1, emissive: 0x6b8fb3, emissiveIntensity: 0.25 }), -9.6 + i * 3.8, 5.3, -D / 2 + 0.1));

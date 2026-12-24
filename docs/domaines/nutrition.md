@@ -88,7 +88,7 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 
 ## 8. Bugs connus et limites
 - (18/12, L3) Repérage des allergènes et des aliments refusés d'après les mots du nom : un aliment au nom vague (« plat préparé ») n'est pas repéré, et un mot peut se tromper (« crème » de marrons exclue, mais d'autres cas existent). Écrit à l'écran : repère, jamais garantie.
-- (18/12, L3) Hors de mes fichiers, laissé tel quel : le texte envoyé à l'IA (`USER_CTX`, `core.js`) dit encore « homme, muscu depuis 7 ans » en dur, et l'en-tête du Profil affiche « Vuthy » en dur (à voir par la Coordination).
+- (24/12) Le texte envoyé à l'IA vient du profil et du journal de chacun (`dev/src/iactx.js`) ; plus de prénom à l'écran d'accueil ni dans l'en-tête du Profil. Un compte d'avant dont le profil est incomplet : ce qui manque est demandé, plus jamais inventé (V441).
 - (18/12, L4) Une vieille version de l'app encore ouverte (web ou iPhone avec le site publié avant la fusion) peut encore changer l'objectif toute seule un lundi : fermer et rouvrir les apps après la publication.
 - (18/12, L4) Pas touché : avec trop peu de données (moins de 10 jours de repas / 4 pesées sur 28 jours), l'objectif revient à la formule comme avant, même après un « Accepter » (V194).
 - (18/12, L0) Scanner iPhone : quand le clavier numérique est ouvert, le champ « ou tape le code » et « OK » sont cachés dessous (déjà le cas avant L0). La touche « Search » du clavier valide quand même.

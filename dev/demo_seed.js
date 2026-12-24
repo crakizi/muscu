@@ -1,7 +1,7 @@
 // ===================== JEU DE DONNÉES D'EXEMPLE (tests uniquement) =====================
 // Injecté par dev/testscenarios.py (page.add_script_tag) puis demoSeed(). N'est PAS dans la liste de build.py :
 // il n'est jamais inclus dans l'app publiée. Toutes les dates sont relatives à aujourd'hui.
-// Profil : homme 26 ans, 177 cm, 80 kg, recomposition. Semaine type : lun. Bras, mar. Pecs/Dos, jeu. Jambes, sam. foot.
+// Profil inventé : homme 34 ans, 181 cm, 80 kg, recomposition. Semaine type : lun. Bras, mar. Pecs/Dos, jeu. Jambes, sam. foot.
 (function () {
   let seed = 42; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // aléatoire reproductible
   const P = (kcal, p, c, f, fib = 0, sugar = 0, satfat = 0, salt = 0) => ({ kcal, p, c, f, fib, sugar, satfat, salt });
@@ -42,7 +42,7 @@
   window.DEMO = { foods: F, skipped: [], forgotten: [], incomplete: [], footDays: [], gymDays: [] };
   window.demoSeed = function () {
     const t = todayKey(); const docs = {}; seed = 42; Object.assign(DEMO, { skipped: [], forgotten: [], incomplete: [], footDays: [], gymDays: [] });
-    docs.profile = { sex: "m", age: 26, height: 177, weight: 80, activity: 1.55, goal: "recomp", protPerKg: 2.0, fatPerKg: 0.9, manualKcal: null, increment: 2.5 };
+    docs.profile = { sex: "m", age: 34, height: 181, weight: 80, activity: 1.55, goal: "recomp", protPerKg: 2.0, fatPerKg: 0.9, manualKcal: null, increment: 2.5 };
     docs.program = { templates: { "Jambes": { warmup: false, ex: SPLIT[3][1].map(x => x[0]) } }, ranges: {}, banned: [] };
     // ---- 28 jours passés ----
     for (let i = 28; i >= 1; i--) {

@@ -1,7 +1,7 @@
 # Profil nutrition (lot L3 Nutrition, décision de Vuthy du 18/12) : sexe, « Je ne mange pas », allergies, régime, budget, magasins, matériel.
-# 1) Point sensible : un compte d'avant garde exactement les mêmes objectifs (comparés à la calorie près avec l'ANCIENNE version de l'app,
-#    construite depuis le commit d'avant : variable OLD, par défaut HEAD) ; la recopie se fait une fois, jamais avant la 1re synchro ;
-#    un nouveau compte n'a plus les chiffres d'avant (valeurs neutres + invitation) ;
+# 1) Point sensible : un compte d'avant dont le profil est rempli garde exactement les mêmes objectifs (comparés à la calorie près avec
+#    l'ANCIENNE version de l'app, construite depuis le commit d'avant : variable OLD, par défaut HEAD) ; depuis le 24/12, ce qui manque dans
+#    son profil est demandé au lieu d'être inventé ; la marque « pv 2 » se pose une fois, jamais avant la 1re synchro ;
 # 2) « Je ne mange pas » et régime : aliments rangés en bas, jamais retirés ; allergies : « contient : … » ; exceptions (lait de coco…) ;
 # 3) écran Profil › Profil nutrition : enregistrement, sexe → objectifs ; captures web.
 # Lancer depuis dev/ après build.py --local : python3 testprofilnut.py   (captures dans SH, par défaut shots/profilnut/)
@@ -27,7 +27,7 @@ def build_old():
   subprocess.run(["python3", "build.py", "--local"], cwd=od, check=True, stdout=subprocess.DEVNULL)
   return tmp, od
 
-# données d'un compte d'avant : profil enregistré SANS âge, taille, sexe (ils venaient des valeurs par défaut), 35 jours notés avec pesées
+# données d'un compte d'avant : profil enregistré sans « pv », 35 jours notés avec pesées
 SEED = """
 (function(prof, days){ const docs = {}; if (prof) docs.profile = prof;
   const t = new Date(); for (let i = 1; i <= days; i++) { const d = new Date(t); d.setDate(d.getDate() - i);
@@ -60,23 +60,25 @@ async def main():
 
       # 1) compte d'avant : mêmes objectifs qu'avec l'ancienne version, à la calorie près
       old = await b.new_page(viewport={"width": 390, "height": 844})
-      cases = [("profil partiel (cas réel : objectif, activité, barres)", {"goal": "recomp", "activity": 1.55, "bars": {"barre": 20}, "restAlert": "son", "autoAdjust": True}, 35),
-               ("profil avec âge et taille, sans sexe", {"goal": "masse", "age": 31, "height": 181, "activity": 1.7}, 35),
-               ("pas de profil enregistré, des jours notés", None, 35),
-               ("pas assez de jours (formule de départ)", {"goal": "seche"}, 6)]
+      plein = {"sex": "f", "age": 31, "height": 168, "weight": 64}
+      cases = [("profil rempli, recomposition", dict(plein, goal="recomp", activity=1.55, bars={"barre": 20}, restAlert="son", autoAdjust=True), 35),
+               ("profil rempli, prise de masse", dict(plein, goal="masse", activity=1.7), 35),
+               ("profil rempli, pas assez de jours (formule de départ)", dict(plein, goal="seche"), 6)]
       for name, prof, days in cases:
         await load(old, PORT_OLD, prof, days); before = json.loads(await old.evaluate(OBJ))
         await load(pg, PORT, prof, days); after = json.loads(await pg.evaluate(OBJ))
         if os.environ.get("DBG"): print("AVANT", before.get("dbg")); print("APRES", after.get("dbg"))
         before.pop("dbg"); after.pop("dbg")
         check(f"compte d'avant, {name} : mêmes objectifs", before == after, f"avant {before['kcal']} / après {after['kcal']}" if before != after else f"{after['kcal']} kcal")
-        if prof:
-          sp = await J("Store.get('profile')")
-          check(f"  … valeurs d'avant recopiées dans le profil (pv 2, sexe, âge, taille)", sp.get("pv") == 2 and sp.get("sex") == "m" and sp.get("age") and sp.get("height") and all(sp.get(k) == v for k, v in prof.items()), json.dumps(sp)[:160])
-          await pg.reload(); await pg.wait_for_timeout(400)
-          x = json.loads(await pg.evaluate(OBJ)); x.pop("dbg"); check("  … après rechargement : toujours les mêmes objectifs", x == before)
-        else:
-          check("  … appareil sans compte et sans profil : rien d'écrit, mêmes valeurs", await J("Store.get('profile', null)") is None and await J("profile().age") == 26)
+        sp = await J("Store.get('profile')"); check("  … rien de changé dans son profil, marqué « pv 2 »", sp.get("pv") == 2 and all(sp.get(k) == v for k, v in prof.items()), json.dumps(sp)[:160])
+        await pg.reload(); await pg.wait_for_timeout(400)
+        x = json.loads(await pg.evaluate(OBJ)); x.pop("dbg"); check("  … après rechargement : toujours les mêmes objectifs", x == before)
+      # compte d'avant au profil incomplet : rien d'inventé, tout ce qu'il avait enregistré reste, l'app demande le reste
+      await load(pg, PORT, {"activity": 1.7, "bars": {"barre": 20}}, 35); sp = await J("profile()")
+      check("compte d'avant incomplet : ce qu'il avait reste, l'objectif de départ aussi", sp.get("pv") == 2 and sp.get("activity") == 1.7 and sp.get("bars") == {"barre": 20} and sp.get("goal") == "recomp", json.dumps(sp)[:160])
+      check("  … âge, taille, poids, sexe : vides et demandés, rien d'inventé", [sp.get(k) for k in ("age", "height", "weight", "sex")] == [None, None, None, ""] and await J("pnMissing().join(',')") == "sexe,âge,taille,poids")
+      check("  … ses jours et ses pesées servent toujours aux objectifs", await J("Store.ids('d-').length === 35 && latestWeight() > 79 && targets().kcal > 1500"))
+      await load(pg, PORT, None, 35); check("  … appareil sans compte et sans profil : rien d'écrit", await J("Store.get('profile', null)") is None and await J("profile().goal") == "recomp")
       await old.close()
 
       # recopie jamais avant la 1re synchro (compte en ligne) ; jamais sur un nouveau compte
@@ -84,7 +86,7 @@ async def main():
       await A("Store.meta = Store.meta || {}; Store.docs.profile = { goal: 'recomp' }")
       check("en ligne, avant la 1re synchro : rien d'écrit", await J("(() => { Store.mode = 'cloud'; Store.meta.lastPull = null; const r = pnMigrate(); Store.mode = 'local'; return r === false && !Store.get('profile').pv; })()"))
       check("en ligne, synchro en cours : rien d'écrit", await J("(() => { Store.mode = 'cloud'; Store.meta.lastPull = '2026-12-18T00:00:00Z'; Store.syncing = true; const r = pnMigrate(); Store.syncing = false; Store.mode = 'local'; return r === false; })()"))
-      check("en ligne, après la 1re synchro : recopié une fois", await J("(() => { Store.mode = 'cloud'; const r = pnMigrate(), r2 = pnMigrate(); Store.mode = 'local'; return r === true && r2 === false && Store.get('profile').pv === 2 && Store.get('profile').age === 26; })()"))
+      check("en ligne, après la 1re synchro : marqué une fois", await J("(() => { Store.mode = 'cloud'; const r = pnMigrate(), r2 = pnMigrate(); Store.mode = 'local'; return r === true && r2 === false && Store.get('profile').pv === 2 && !Store.get('profile').age; })()"))
 
       # nouveau compte : plus les chiffres d'avant
       await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.evaluate("localStorage.clear(); localStorage.setItem('muscu_onb_hide', '1')"); await pg.reload(); await pg.wait_for_timeout(500)

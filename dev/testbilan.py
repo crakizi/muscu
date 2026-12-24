@@ -20,7 +20,7 @@ window.TB = {
   reset(prof) {
     Store.ids('w-').forEach(k => Store.del(k)); Store.ids('d-').forEach(k => Store.del(k));
     ['adjust', 'checkinSeen', 'stepLvlNo'].forEach(k => Store.del(k));
-    Store.set('profile', Object.assign({}, PROFILE_DEFAULT, { weekPlan: null, manualKcal: null, autoAdjust: true }, prof || {}));
+    Store.set('profile', Object.assign({}, PROFILE_NEUTRAL, { sex: 'm', age: 34, height: 181, weight: 80, goal: 'recomp', weekPlan: null, manualKcal: null, autoAdjust: true }, prof || {}));
   },
   // 35 jours finis : `kcal` mangées par jour, une pesée par jour qui suit `slope` kg/jour
   data(kcal, w0, slope) { const t = todayKey(); for (let i = 1; i <= 35; i++) { const k = addDays(t, -i);

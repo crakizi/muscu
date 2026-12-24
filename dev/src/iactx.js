@@ -1,0 +1,55 @@
+// ===================== CE QUE L'IA SAIT DE LA PERSONNE (24/12/2026) =====================
+// Rien n'est écrit en dur : tout vient du profil et du journal de la personne. Un champ vide n'est pas envoyé, et l'IA est prévenue de ne
+// rien supposer. Jamais de prénom, d'e-mail, d'identifiant ni de position.
+//  · iaCtx("cuisine") : besoins, goûts, allergies, matériel, magasins (recettes, plan de repas, fin de journée) ;
+//  · iaCtx("coach")   : la même chose, plus l'entraînement (bilan de la semaine, questions au coach).
+// Champs facultatifs lus dans « profile » : trSince (année des débuts), trSplit (organisation des séances), trSports (autres sports).
+// Test : dev/testcontexte.py.
+
+// texte tapé par la personne : une seule ligne, longueur limitée, caractères de contrôle et invisibles retirés
+const iaTxt = (s, n = 200) => String(s ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]|[\u{e0000}-\u{e007f}]/gu, " ").replace(/\s+/g, " ").trim().slice(0, n);
+const iaNum = (v, lo, hi) => { v = +v; return v >= lo && v <= hi ? v : null; };
+const iaLabs = (list, ids) => (Array.isArray(ids) ? ids : []).map(id => { const x = list.find(x => (x.id || x[0]) === id); return x && (x.l || x[1]); }).filter(Boolean);
+
+function iaPays() { try { return new Intl.DisplayNames(["fr"], { type: "region" }).of(pnRegion()) || ""; } catch (e) { return ""; } }
+function iaMagasins() { const s = profile().stores; return (Array.isArray(s) ? s : []).map(x => iaTxt(x, 40)).filter(Boolean).slice(0, 8).join(", "); }
+function iaMateriel() { return iaLabs(PN().kitchen, profile().kitchen).join(", ").toLowerCase(); }
+// poids connu : une vraie pesée ou le poids du profil, sinon rien (jamais la moyenne utilisée dans les calculs)
+function iaPoids() { return iaNum(profile().weight, 25, 400) || Store.ids("d-").some(k => Store.get(k).weight > 0) ? iaNum(r1(latestWeight()), 25, 400) : null; }
+// « un homme de 80 kg », « une femme », « un adulte » : pour estimer une portion
+function iaPersonne() { const p = profile(), w = iaPoids(); return (p.sex === "m" ? "un homme" : p.sex === "f" ? "une femme" : "un adulte") + (w ? ` de ${w} kg` : ""); }
+
+// entraînement des 4 dernières semaines, lu dans l'historique
+function iaSeances() {
+  const L = workouts().filter(w => !w.live && w.start > Date.now() - 28 * 864e5); if (!L.length) return "";
+  const n = {}; L.forEach(w => { const k = iaTxt(w.name, 40); if (k) n[k] = (n[k] || 0) + 1; });
+  const S0 = L.flatMap(w => (w.ex || []).map(e => workSets(e).filter(s => +s.r > 0))).filter(s => s.length), nb = S0.map(s => s.length).sort((x, y) => x - y);
+  const reps = S0.flat().map(s => +s.r).sort((x, y) => x - y), q = f => reps[Math.floor((reps.length - 1) * f)];
+  return `${L.length} séance${L.length > 1 ? "s" : ""} (${Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ×${v}`).join(", ")})${nb.length ? `, le plus souvent ${nb[nb.length >> 1]} série${nb[nb.length >> 1] > 1 ? "s" : ""} de ${q(.25) === q(.75) ? q(.5) : `${q(.25)} à ${q(.75)}`} répétitions` : ""}`;
+}
+function iaSports() {
+  const n = {}; for (let i = 0; i < 28; i++) (day(addDays(todayKey(), -i)).acts || []).forEach(a => { const k = iaTxt(a.type, 30); if (k) n[k] = (n[k] || 0) + 1; });
+  return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${k} ×${v}`).join(", ");
+}
+
+function iaCtx(pour) {
+  const p = profile(), t = targets(), P = PN(), L = [], add = (l, v) => { if (v) L.push(`${l} : ${v}.`); };
+  const age = iaNum(p.age, 5, 120), cm = iaNum(p.height, 80, 250), kg = iaPoids(), an = iaNum(p.trSince, 1940, new Date().getFullYear());
+  L.push(`Profil : ${[p.sex === "m" ? "homme" : p.sex === "f" ? "femme" : "sexe non précisé", age && age + " ans", cm && cm + " cm", kg && kg + " kg"].filter(Boolean).join(", ")}.`);
+  add("Objectif", (GOALS[p.goal] || GOALS.maintien).label);
+  L.push(`Cibles du jour : ${t.kcal} kcal, P ${t.p} g, G ${t.c} g, L ${t.f} g.`);
+  if (pour === "coach") {
+    if (an) { const n = new Date().getFullYear() - an; add("Fait de la musculation depuis", n < 1 ? "moins d'un an" : `environ ${n} an${n > 1 ? "s" : ""}`); }
+    add("Organisation habituelle des séances", iaTxt(p.trSplit, 120)); add("Séances notées sur 4 semaines", iaSeances());
+    add("Autres sports", iaTxt(p.trSports, 120)); add("Autres sports notés sur 4 semaines", iaSports());
+  }
+  if (p.diet && p.diet !== "tout") add("Régime", iaLabs(P.diets, [p.diet]).join(""));
+  add("Ne mange pas", [...iaLabs(P.avoid, p.avoid), iaTxt(p.avoidTxt)].filter(Boolean).join(", "));
+  add("ALLERGIES, à respecter absolument", iaLabs(P.allergens, p.allergies).join(", "));
+  add("Pays", iaPays()); add("Fait ses courses chez", iaMagasins());
+  if (p.budget && +p.budget.amount > 0) add("Budget courses", `${+p.budget.amount} ${iaTxt(p.budget.cur || pnCurrency(), 3)} par ${p.budget.per === "mois" ? "mois" : "semaine"}`);
+  add("Matériel de cuisine (n'utilise que celui-là)", iaMateriel());
+  if (typeof suOn === "function" && suOn()) add("Compléments pris", suCfg().list.map(x => `${iaTxt(x.name, 40)} ${suFmt(suDose(x))} g`).join(", "));
+  L.push("Ce qui n'est pas écrit ici n'est pas connu : ne le suppose pas. Ne donne aucun conseil médical : pour un problème de santé, renvoie vers un médecin.");
+  return L.join(" ");
+}
