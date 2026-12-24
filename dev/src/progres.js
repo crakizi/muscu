@@ -341,11 +341,11 @@ function pastGo(n, k) {
 Object.assign(ACT, {
   pastOpen: () => { S.pastDay = null; openSheet(pastSheet); },
   pastGo: el => { const inp = document.getElementById("pastDay"); pastGo(el.dataset.v, inp ? inp.value : todayKey()); },
-  pgSub: el => { S.progSub = el.dataset.v; S.pgQ = ""; S.recTab = "moi"; S.pgOld = false; render(); window.scrollTo(0, 0); },
+  pgSub: el => { if (!S.progSub) S.pgY = window.scrollY; /* place à rendre au retour (24/12) */ S.progSub = el.dataset.v; S.pgQ = ""; S.recTab = "moi"; S.pgOld = false; render(); window.scrollTo(0, 0); },
   recTab: el => { S.recTab = el.dataset.v; render(); },
   pgRankBy: el => { S.pgRankBy = el.dataset.v; render(); }, // classement entre amis : Charge max | 1RM estimé
   pgOld: () => { S.pgOld = !S.pgOld; setTimeout(render, 0); }, // bloc replié « Ma meilleure série par exercice » (comme pCrea)
-  pgBack: () => { S.progSub = null; S.pgQ = ""; render(); window.scrollTo(0, 0); },
+  pgBack: () => { const y = S.pgY || 0; S.pgY = 0; S.progSub = null; S.pgQ = ""; render(); window.scrollTo(0, y); },
   // fiche de l'exercice ouverte directement sur l'onglet Historique (exMuscleSheet remet « ex » à l'appel : on règle après)
   pgEx: el => { const id = el.dataset.v; S.bodyEx = id; const f = exMuscleSheet(id); S.exTab = "hist"; openSheet(f); }
 });

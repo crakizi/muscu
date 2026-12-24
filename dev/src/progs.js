@@ -383,8 +383,10 @@ function progEditStart(id) {
   S.pe = { id, name: R.name, days: R.days || Object.keys(R.sessions).length, order: Object.keys(R.sessions), sessions: clone(R.sessions), adv: Object.assign({}, PROG_ADV0, clone(R.adv || {})), cat: R.src === "cat" || !!R.catalog, sel: null, exi: null, sets: false, rmS: null, rmE: null,
     base: JSON.stringify(R.sessions), warmT: false }; // base : pour refuser un brouillon devenu ancien ; warmT : l'interrupteur a été touché
   const ws = S.pe.order.map(n => S.pe.sessions[n].warmup !== false); S.pe.adv.warm = ws.some(Boolean); // séances mélangées : chacune garde le sien tant qu'on ne touche pas
-  S.pv = { v: "edit", id };
+  S.pe.snap = peSnap(); S.pv = { v: "edit", id };
 }
+// « Annuler » (24/12) : question seulement si quelque chose a changé depuis l'ouverture, comme « Modifier la séance »
+function peSnap() { const D = S.pe; return JSON.stringify([D.name, D.days, D.order, D.sessions, D.adv]); }
 function progEditHTML() {
   const D = S.pe;
   if (D.sel && D.sessions[D.sel]) { const t = D.sessions[D.sel]; if (D.exi != null && t.ex[D.exi]) return D.sets ? peSetsHTML(t, t.ex[D.exi]) : peExHTML(t, t.ex[D.exi]); return peSesHTML(t); }
@@ -465,8 +467,8 @@ function progUndoBar(text, id) {
 }
 Object.assign(ACT, {
   pChg: () => { S.pChg = !S.pChg; render(); },
-  progOpen: el => { let id = el.dataset.v; if (/^cat:/.test(id)) id = progCatEntry(id.slice(4)); if (!progRec(id)) return; if (S.tab !== "progs") S.pvFrom = S.tab; S.pv = { v: "fiche", id }; S.pRm = null; S.tab = "progs"; S.sheet = null; window.scrollTo(0, 0); render(); },
-  progBack: () => { const back = S.pvFrom && S.pvFrom !== "progs" ? S.pvFrom : null; S.pv = { v: "list" }; S.pvFrom = null; if (back) ACT.tab({ dataset: { v: back } }); else { window.scrollTo(0, 0); render(); } },
+  progOpen: el => { let id = el.dataset.v; if (/^cat:/.test(id)) id = progCatEntry(id.slice(4)); if (!progRec(id)) return; if (S.tab !== "progs") S.pvFrom = S.tab; S.pvY = window.scrollY; /* place à rendre au retour */ S.pv = { v: "fiche", id }; S.pRm = null; S.tab = "progs"; S.sheet = null; window.scrollTo(0, 0); render(); },
+  progBack: () => { const back = S.pvFrom && S.pvFrom !== "progs" ? S.pvFrom : null, y = S.pvY || 0; S.pv = { v: "list" }; S.pvFrom = null; S.pvY = 0; if (back) ACT.tab({ dataset: { v: back } }); else render(); window.scrollTo(0, y); }, // la page revient où elle était (24/12)
   progAct: el => { const id = progActivate(el.dataset.v); if (id) { S.pv = { v: "list" }; S.pvFrom = null; window.scrollTo(0, 0); render(); } },
   progAdd: el => { const v = el.dataset.v, id = /^cat:/.test(v) ? progAddCat(v.slice(4)) : (progUnremove(v), v); toast("Ajouté à Mes programmes"); S.pv = { v: "fiche", id }; render(); },
   progNew: () => openSheet(() => `<h2>Nouveau programme</h2>
@@ -482,7 +484,8 @@ Object.assign(ACT, {
   progUndo: el => { progUnremove(el.dataset.v); document.querySelectorAll(".pundo").forEach(x => x.remove()); render(); },
   pCrea: () => { S.pCrea = !S.pCrea; setTimeout(render, 0); },
   progEdit: el => { progEditStart(el.dataset.v); window.scrollTo(0, 0); render(); },
-  peCancel: () => { const id = S.pe && S.pe.id; if (S.pe && S.pe.fresh) progDelete(id); S.pe = null; S.pv = progRec(id) ? { v: "fiche", id } : { v: "list" }; render(); },
+  peCancel: () => { if (S.pe && peSnap() !== S.pe.snap) openSheet(mfAsk("Quitter sans enregistrer ?", "Tes changements seront perdus.", mfB("closeSheet", "Continuer à modifier", "sec"), mfB("peQuit", "Quitter sans enregistrer", "impred"))); else ACT.peQuit(); },
+  peQuit: () => { const a = document.activeElement; if (a && a.id === "peName") a.blur(); /* clavier ouvert : sinon l'écran attend */ S.sheet = null; const id = S.pe && S.pe.id; if (S.pe && S.pe.fresh) progDelete(id); S.pe = null; S.pv = progRec(id) ? { v: "fiche", id } : { v: "list" }; render(); },
   peSave: () => {
     const D = S.pe; if (!D) return;
     if (D.warmT) D.order.forEach(n => { D.sessions[n].warmup = !!D.adv.warm; });

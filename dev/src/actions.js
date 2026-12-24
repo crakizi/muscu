@@ -12,6 +12,13 @@ function itemsFromAI(res) {
 function scheduleTimer() { clearInterval(window._wt); window._wt = setInterval(() => { const w = liveWorkout(); const el = $("#wTimer"); if (w && el) el.textContent = fmtDur(Date.now() - w.start); }, 1000); }
 
 const CHEF_RULES = `Tu es un chef cuisinier pédagogue ET un nutritionniste. Pour chaque recette donne : 1) les ingrédients PESÉS en grammes (poids CRU, en précisant cru/cuit), 2) le matériel (poêle, four, casserole, airfryer…), 3) les étapes numérotées avec durées précises, feu (doux/moyen/vif) ou four (température en °C, chaleur tournante ou statique, préchauffage, position de la grille), 4) les repères de cuisson (température à cœur : poulet 74 °C, porc 63 °C ; couleur, texture), 5) les erreurs à éviter et une astuce de chef, 6) kcal et macros de SA portion. Pas de markdown lourd, français, précis. ${DISH_RULE}`;
+// Profil › Mes infos : une case lue comme avant ; vide ou zéro = l'ancienne valeur reste (kcal manuelles : vide = auto)
+const PROF_K = ["age", "height", "weight", "protPerKg", "fatPerKg", "increment", "manualKcal", "activity"];
+function profRead(p, k) {
+  const el = $("#p_" + k); if (!el) return; const v0 = parseFloat(el.value);
+  if (k === "manualKcal") p.manualKcal = v0 > 0 ? v0 : null; else if (k === "activity") p.activity = v0;
+  else { const v = k === "weight" ? uBRead(v0, p.weight) : v0; if (v > 0) p[k] = v; } // poids en livres : unites.js
+}
 const ACT = {
   tab: el => { S.tab = typeof tabResolve === "function" ? tabResolve(el) : el.dataset.v; S.sheet = null; window.scrollTo(0, 0); render(); },
   closeSheet: () => closeSheet(),
@@ -306,10 +313,7 @@ const ACT = {
   chatClear: () => { S.chat = []; render(); },
   // ----- profil
   setGoal: el => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { goal: el.dataset.v })); toast("Objectif : " + GOALS[el.dataset.v].label); },
-  saveProfile: () => { const p = Object.assign({}, Store.get("profile", {}));
-    ["age", "height", "weight", "protPerKg", "fatPerKg", "increment"].forEach(k => { const v0 = parseFloat($("#p_" + k).value), v = k === "weight" ? uBRead(v0, p.weight) : v0; if (v > 0) p[k] = v; }); // poids en livres : unites.js
-    const mk = parseFloat($("#p_manualKcal").value); p.manualKcal = mk > 0 ? mk : null; p.activity = parseFloat($("#p_activity").value);
-    Store.set("profile", p); toast("Profil enregistré"); },
+  saveProfile: () => { const p = Object.assign({}, Store.get("profile", {})); PROF_K.forEach(k => profRead(p, k)); Store.set("profile", p); toast("Profil enregistré"); },
   exportData: async () => { try { await navigator.clipboard.writeText(JSON.stringify(typeof DON === "object" ? DON.pack(Store.docs).docs : Store.docs)); /* sans les clés secrètes, comme le fichier (donnees.js, relecture du 20/12) */ toast("Sauvegarde copiée : colle-la dans une note"); } catch (e) { toast("Copie refusée par le navigateur"); } },
   importData: () => typeof ACT.donRestore === "function" ? ACT.donRestore() : openSheet(() => `<h2>Restaurer une sauvegarde</h2><p class="sm mut">Colle le texte copié avec « Copier une sauvegarde ». Les documents existants avec le même nom seront remplacés.</p><textarea id="impTxt"></textarea><div class="row" style="margin-top:8px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="importGo">Restaurer</button></div>`),
   importGo: () => { if (typeof donRestoreText === "function") { donRestoreText(($("#impTxt") || {}).value || ""); return; } /* même résumé que le fichier, rien d'écrasé sans le demander (donnees.js) */ try { const o = JSON.parse($("#impTxt").value); Object.entries(o).forEach(([k, v]) => { if (v && typeof v === "object") Store.set(k, v); }); toast("Restauré"); closeSheet(); } catch (e) { toast("Texte invalide"); } },
@@ -414,6 +418,17 @@ document.addEventListener("change", ev => {
   if (el.dataset.act === "warmAll") { updW(w => w.warmDone = el.checked); return; }
   if (el.type === "checkbox" && el.dataset.act && ACT[el.dataset.act]) ACT[el.dataset.act](el, ev);
 });
+// Profil › Mes infos (24/12) : chaque case est enregistrée dès qu'on la quitte (avant : perdue en changeant d'écran)
+const profField = el => (el && /^p_/.test(el.id || "") && PROF_K.includes(el.id.slice(2)) ? el.id.slice(2) : null);
+document.addEventListener("change", ev => {
+  const k = profField(ev.target); if (!k) return; const p0 = Store.get("profile", {}), p = Object.assign({}, p0); profRead(p, k);
+  if (JSON.stringify(p) !== JSON.stringify(p0)) { Store.set("profile", p); toast("Enregistré"); }
+  // l'écran attend la fin du toucher en cours (S.dragging), 0,6 s au plus : sinon le bouton touché juste après la saisie change sous le doigt
+  S.dragging = true; let t = 0; const go = () => { clearTimeout(t); window.removeEventListener("click", go); S.dragging = false; render(); };
+  window.addEventListener("click", go); t = setTimeout(go, 600);
+});
+// iPhone : toucher un bouton ne ferme pas toujours la case ; on la quitte avant de faire l'action, pour ne rien perdre
+document.addEventListener("click", ev => { const a = document.activeElement; if (profField(a) && ev.target !== a && !ev.target.closest("label")) a.blur(); }, true);
 document.addEventListener("input", ev => {
   const el = ev.target; const k = el.dataset.input; if (!k) return;
   if (k === "q") { S.add.q = el.value; S.add.offRes = null; _searchRes = searchFoods(el.value); $("#qres").innerHTML = foodList(_searchRes); const qc = $("#qcount"); if (qc) qc.textContent = el.value ? _searchRes.length + " résultat(s)" : "Récents"; }

@@ -24,7 +24,7 @@ function photosCardHTML() {
   const info = `<p>Restent uniquement sur cet appareil (jamais envoyées ni synchronisées). Astuce : même lumière, même endroit, le matin à jeun.</p>${list.length ? `<p>Touche une photo pour choisir « avant » (orange) puis « après » (bleu).</p>` : ""}`;
   return `<div class="card">${infoHeadHTML("Photos de physique", "photos", info)}
     <div class="chips">${PH_VIEWS.map(([k, l]) => `<button class="chip ${v === k ? "on" : ""}" data-act="phView" data-v="${k}">${l}</button>`).join("")}</div>
-    <label class="btn" style="display:block;text-align:center;margin-top:8px">📸 Ajouter une photo (${PH_VIEWS.find(x => x[0] === v)[1]})<input type="file" accept="image/*" capture="user" data-file="physique" hidden></label>
+    <label class="btn sec" style="display:block;text-align:center;margin-top:8px">📸 Ajouter une photo (${PH_VIEWS.find(x => x[0] === v)[1]})<input type="file" accept="image/*" capture="user" data-file="physique" hidden></label>
     ${list.length ? `<div style="display:flex;gap:6px;overflow-x:auto;margin-top:8px">${list.map(p => `<div style="flex:none;width:72px;text-align:center"><img src="${phURL(p)}" data-act="phPick" data-v="${p.id}" style="width:72px;height:96px;object-fit:cover;border-radius:10px;border:3px solid ${p === A ? "#f59e0b" : p === B ? "#2563eb" : "transparent"}"><div class="xs mut">${fmtDay(p.date)}</div><button class="danger small" data-act="phDel" data-v="${p.id}" style="padding:2px 6px">✕</button></div>`).join("")}</div>` : `<p class="sm mut">Aucune photo pour l'instant.</p>`}${cmp}</div>`;
 }
 const PH_ACT = {

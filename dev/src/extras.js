@@ -135,9 +135,9 @@ function swipeGo(dir) { // dir = +1 → section de droite, -1 → section de gau
   const i = SWIPE_TABS.indexOf(S.tab), j = i + dir; const app = $("#app");
   if (!back && (j < 0 || j >= SWIPE_TABS.length)) { app.style.transition = "transform .2s"; app.style.transform = ""; return; }
   app.style.transition = "transform .16s ease-in, opacity .16s"; app.style.transform = `translateX(${-dir * 100}%)`; app.style.opacity = ".3";
-  setTimeout(() => { if (!back) S.tab = SWIPE_TABS[j]; S.progSub = null; S.pgQ = ""; S.sheet = null; window.scrollTo(0, 0); /* on revient toujours sur l'écran principal de Progrès */
+  setTimeout(() => { const y = back ? S.pgY || 0 : 0; S.pgY = 0; if (!back) S.tab = SWIPE_TABS[j]; S.progSub = null; S.pgQ = ""; S.sheet = null; window.scrollTo(0, 0); /* on revient toujours sur l'écran principal de Progrès */
     const ae = document.activeElement; if (ae && ae !== document.body && ae.blur) ae.blur(); /* clavier ouvert (recherche) : sinon render() attend (contre-vérification du 03/12) */
-    render();
+    render(); if (y) window.scrollTo(0, y); // « ‹ » en glissant : la page revient où elle était (24/12)
     app.style.transition = "none"; app.style.transform = `translateX(${dir * 40}%)`; app.style.opacity = ".3";
     requestAnimationFrame(() => requestAnimationFrame(() => { app.style.transition = "transform .2s ease-out, opacity .2s"; app.style.transform = ""; app.style.opacity = ""; })); }, 150);
 }
