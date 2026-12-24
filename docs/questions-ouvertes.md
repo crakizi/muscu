@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 23/12/2026 : **42 questions**, **12 choses à faire par Vuthy**, **306 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 24/12/2026 : **60 questions**, **12 choses à faire par Vuthy**, **306 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -54,6 +54,24 @@ _Relevé du 23/12/2026 : **42 questions**, **12 choses à faire par Vuthy**, **3
 | Q64 | 20/12 | Nutrition | Sons et notifications « Nutrition et cuisine » : que veux-tu dedans (bip du scanner, vibration à l'ajout et à l'objectif, gestes du frigo ; notifications : bilan du lundi, repas pas noté, pesée, frigo à finir, compléments) ? Décision du 19/12 : à décider plus tard avec toi, ne rien coder avant. Aujourd'hui : titre « bientôt » seul dans les deux écrans (en ligne le 20/12) | `decisions.md` (sons et notifications, lignes 7 et 8), `domaines/muscu.md` § 36 |
 | Q65 | 19/12 | Nutrition | Fiche « Ajouter un aliment » (tu l'as trouvée trop compliquée) : laquelle des 3 maquettes du 19/12, A, B ou C (conseil : C) ? Et replier × et « Pour… » dans « Plus », repas en pastille ? (ajoutée par la revue du 20/12 : oubliée) | comparaison privée du 19/12 |
 | Q66 | 19/12 | Muscu | Fiche d'exercice en séance (tu l'as trouvée moche) : laquelle des 3 maquettes du 19/12, A, B ou C (conseil : B) ? Dans B, le mannequin en vignette te suffit-il ? Liée à Q25 (ajoutée par la revue du 20/12 : oubliée) | comparaison privée du 19/12 |
+| Q67 | 24/12 | Muscu | Séance, « C'est pris ? » : le remplacement par un exercice libre vaut-il seulement pour aujourd'hui, sans question à la fin (conseil : oui ; change la règle du 17/12) ? Aujourd'hui : question à la fin | maquettes privées du 24/12 |
+| Q68 | 24/12 | Muscu | Échauffement en séries légères avant un gros exercice : sur quels exercices (conseil : le premier gros de chaque muscle), et dans quel dessin, A, B ou C (conseil : A, un bloc qui se replie) ? | maquettes privées du 24/12 |
+| Q69 | 24/12 | Muscu | Conseil de charge (décidé le 10/12, pas codé) : le dire une seule fois, après la dernière série (conseil : C) ? Et garder le réglage de la machine pour chaque salle ? | maquettes privées du 24/12 |
+| Q70 | 24/12 | Muscu | Fin de séance : quelle version de « Bien joué ! » (conseil : A, la réussite en grand puis la pochette, sans aucune question) ? | maquettes privées du 24/12 |
+| Q71 | 24/12 | Muscu | Progrès en une phrase (« Tu progresses, 6 exercices sur 8 ont monté ») : A, B ou C (conseil : A) ? Et replier Photos et Calories sur une ligne dans Corps ? | maquettes privées du 24/12 |
+| Q72 | 24/12 | Muscu | Photos avant / après : curseur et prise guidée (conseil : A) ? Un cadenas pour les ouvrir ? | maquettes privées du 24/12 |
+| Q73 | 24/12 | Muscu | Bilan du mois et de l'année en 4 pages : une notification le 1er du mois, ou seulement une carte dans Progrès (conseil : la carte) ? | maquettes privées du 24/12 |
+| Q74 | 24/12 | Programmes | HIIT, abdos, circuit : le nom « Séances chrono » te va-t-il, et l'entrée se met-elle directement sur l'onglet Séance ? | maquettes privées du 24/12 |
+| Q75 | 24/12 | Programmes | Programme fait pour moi : l'écran promet « ton niveau », que le calcul n'utilise pas : l'ajouter au calcul (conseil) ou changer le texte ? | maquettes privées du 24/12 |
+| Q76 | 24/12 | Programmes | Yoga et mobilité : « Doux » sur l'onglet Séance d'abord (conseil : A), et qui relit les séances de yoga ? | maquettes privées du 24/12 |
+| Q77 | 24/12 | Programmes | Séance manquée et pause : les mots « pas faite » et « semaine légère » te vont-ils ? | maquettes privées du 24/12 |
+| Q78 | 24/12 | Accueil | Profil rangé en 15 lignes et 5 groupes, rien ne disparaît (conseil : A) : d'accord, et dans cet ordre ? | maquettes privées du 24/12 |
+| Q79 | 24/12 | Amis | Onglet Amis avant l'ouverture : une page honnête avec un exemple marqué (conseil : A) ou tout cacher (B) ? Liée à Q32 | maquettes privées du 24/12 |
+| Q80 | 24/12 | Design | Direction du design général : 17, 18, 19 ou un mélange ? Et l'icône : laquelle des 6 pistes ? (l'icône répond aussi à Q26) | maquettes privées du 24/12 |
+| Q81 | 24/12 | Muscu | Fin de séance iPhone : la question sur les séries pas faites est posée deux fois de suite (petite fenêtre, puis page) : n'en garder qu'une (conseil : la page) ? | maquettes privées du 24/12 |
+| Q82 | 24/12 | Muscu | Séance avec minuteur : trier la liste d'exercices selon le type (abdos d'abord pour « Abdos ») au lieu de commencer par le développé couché (conseil : oui) ? | maquettes privées du 24/12 |
+| Q83 | 24/12 | Muscu | Fin d'une séance avec minuteur : la relier à « Bien joué ! » et lui donner aussi une carte (conseil : oui) ? Aujourd'hui sur la branche : « Séance terminée », sans carte | maquettes privées du 24/12 |
+| Q84 | 24/12 | Muscu | Carte couverture sans photo : mettre le chiffre de la séance en géant au milieu, qui est vide (conseil : oui) ? | maquettes privées du 24/12 |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 
