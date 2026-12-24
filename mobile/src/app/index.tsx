@@ -6,6 +6,7 @@ import { WebApp } from '@/components/web-app';
 import { call, useLiveLite, useNavMark, useShell, useWebVersion } from '@/data/bridge';
 import { Feel } from '@/data/feel';
 import { Notifs } from '@/data/notifs';
+import { MinuteurSync, MnPill, useMnPill } from '@/screens/minuteur/pill';
 import { Rest } from '@/data/rest';
 import type { NotifData } from '@/data/sons';
 import { NATIVE, pillShown } from '@/data/shell';
@@ -23,6 +24,7 @@ import { space, useTokens } from '@/theme';
 export default function Home() {
   const sh = useShell(), { tab, nav } = sh;
   const t = useTokens('muscu');
+  const mn = useMnPill(); // minuteur effort / repos réduit : sa barre prend la place du repos et du chrono (un seul à la fois)
   const pill = pillShown(sh, !!useLiveLite()), lift = usePillSpace();
   // séance ouverte par-dessus une autre page (pastille, « Reprendre ») : cette page reste affichée dessous (natif ou web)
   const over = tab === 'seance' && sh.web !== 'workout', base = over ? NATIVE[sh.web] || null : tab;
@@ -41,10 +43,13 @@ export default function Home() {
       )}
       {over && <View style={[StyleSheet.absoluteFill, { bottom: nav }]} pointerEvents="box-none"><SeanceSheet /></View>}
       <LivePill t={t} bottom={nav + space[2]} />
-      <RestPill t={t} bottom={nav + space[2] + lift} />
-      <ChronoPill t={t} bottom={nav + space[2] + lift} />
+      {mn ? <MnPill t={t} bottom={nav + space[2] + lift} /> : (<>
+        <RestPill t={t} bottom={nav + space[2] + lift} />
+        <ChronoPill t={t} bottom={nav + space[2] + lift} />
+      </>)}
       <EndedToast />
       <RestAlertSync />
+      <MinuteurSync />
     </View>
   );
 }

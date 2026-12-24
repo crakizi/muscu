@@ -13,6 +13,7 @@ import { act, call, type LiveEx, openLive, openSeanceWeb, reduceLive, type SetRo
 import { Chrono, ChronoBar, chronoAt } from '@/data/chrono';
 import '@/data/chrono-run';
 import { Ended } from '@/data/ended';
+import { Mn } from '@/data/minuteur-run';
 import { fmtPace, liveRecordKind, recordLabel, recordPrior, setScore } from '@/data/measure';
 import { navOnce } from '@/data/once';
 import { cellTxt, cellVal, type Field, nextCell, padKey, padNum, padStep, type PadState, stepBy } from '@/data/pad';
@@ -30,6 +31,7 @@ import { dragReduces } from '@/data/shell';
 import { LIEU_EMO, lieuOf, LIEUX, StartLieu } from '@/data/start-lieu';
 import { addRow, afterLog, bigAsk, bigMsg, buildRows, canLog, goneAfterLog, isMulti, type Kind, kindName, kindPatch, kindSay, liveTotals, missing, parseReps, type Pend, pendOf, removePending, repsTxt, type Row, setKindPending, stepFor, typePending, typeReps } from '@/data/seance-rows';
 import { CreatCard } from '@/screens/nutrition/complements';
+import { MinuteurEntry, openMinuteur } from '@/screens/minuteur/entry';
 import { colsOf, ExerciseBlock } from '@/screens/seance/exercise-block';
 import { NumPad, usePadH } from '@/screens/seance/numpad';
 import { WarmCard } from '@/screens/seance/warm-card';
@@ -200,6 +202,7 @@ function Choose({ t }: { t: Tokens }) {
           <Text style={[s.lineS, { color: t.muted }]}>›</Text>
         </Pressable>
       )}
+      <MinuteurEntry t={t} />
       {/* « Programme fait pour moi » : ligne rose + une phrase qui précise (choix de Vuthy, 17/12) ; le badge ne bloque rien, tout reste gratuit */}
       {!!C.gen && (
         <Pressable onPress={() => { Haptics.selectionAsync(); if (navOnce()) openSeanceWeb('gen'); }} style={[s.line, { backgroundColor: t.roles.pastel }]} accessibilityRole="button"
@@ -477,8 +480,8 @@ function Live({ t }: { t: Tokens }) {
     ActionSheetIOS.showActionSheetWithOptions({ title: `${live.name} · ${fmtDur(durMs)}`, options: [...items.map(x => x[0]), 'Annuler'], destructiveButtonIndex: items.length - 1, cancelButtonIndex: items.length }, i => { if (i < items.length) items[i][1](); });
   };
   const timer = () => { const T = [60, 90, 120, 180]; const r = Rest.stop;
-    ActionSheetIOS.showActionSheetWithOptions({ title: 'Minuteur de repos', options: [...T.map(x => (x % 60 ? `${Math.floor(x / 60)} min ${x % 60}` : `${x / 60} min`)), 'Arrêter le minuteur', 'Annuler'], destructiveButtonIndex: T.length, cancelButtonIndex: T.length + 1 },
-      k => { if (k < T.length) Rest.start('minuteur', T[k], 'Minuteur'); else if (k === T.length) r(); }); };
+    ActionSheetIOS.showActionSheetWithOptions({ title: 'Minuteur de repos', options: [...T.map(x => (x % 60 ? `${Math.floor(x / 60)} min ${x % 60}` : `${x / 60} min`)), 'Effort / repos…', 'Arrêter le minuteur', 'Annuler'], destructiveButtonIndex: T.length + 1, cancelButtonIndex: T.length + 2 },
+      k => { if (k < T.length) Mn.ask(() => Rest.start('minuteur', T[k], 'Minuteur')); else if (k === T.length) openMinuteur(); else if (k === T.length + 1) { r(); if (Mn.on()) Mn.ask(() => {}); } }); };
   const shown = live.ex.map((e, i) => ({ e, i })).filter(x => !x.e.hidden);
   const finish = () => {
     chronoStop(focus ? close() : null); // ce qui est tapé et le temps du chrono sont gardés dans leurs lignes
@@ -561,7 +564,7 @@ function Live({ t }: { t: Tokens }) {
               <ExerciseBlock ex={e} i={i} t={t} rows={rows} recs={rowRecords({ ...e, mt: e.mt })} all={live.ex} ssOk={!!C.ss}
                 focus={focus?.i === i ? { row: focus.row, field: focus.field } : null} pad={focus?.i === i ? pad : null} bubble={bubble?.i === i ? bubble.row : null}
                 chrono={chi === i && chx ? { row: chronoRow(rows), on: !!chr.run, key: chx.key, goal: chx.goal, sec: chr.held?.sec ?? 0 } : null}
-                onChrono={row => chronoGo(i, row)} onChronoStop={() => { chronoStop(focus ? close() : null); }} onChronoCancel={chronoReset}
+                onChrono={row => Mn.ask(() => chronoGo(i, row))} onChronoStop={() => { chronoStop(focus ? close() : null); }} onChronoCancel={chronoReset}
                 onRemoved={text => setUndo({ text, run: () => { call('unremoveEx').catch(() => {}); } })}
                 onCell={(row, f) => openCell(i, row, f)} onCheck={row => check(i, row)} onRemove={row => remove(i, row)} onAdd={() => add(i)} onRec={row => setBubble(row == null ? null : { i, row })} onNum={row => openType(i, row)} onDone={() => { const res = focus?.i === i ? close() : null; if (chi === i) chronoStop(res); act('done', { i }); Haptics.selectionAsync(); }} />
             </View>

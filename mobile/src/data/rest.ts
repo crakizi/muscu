@@ -82,7 +82,9 @@ const halt = () => { if (iv) { clearInterval(iv); iv = null; } };
 AppState.addEventListener('change', s => { if (s === 'active') tick(); });
 
 export const Rest = {
+  blocked: null as null | (() => boolean), // minuteur effort / repos en marche : un seul chrono, le repos ne démarre pas (minuteur-run.ts)
   start(exId: string, sec: number, label = '', say = '') {
+    if (Rest.blocked?.()) return;
     Object.assign(R, { exId, label, say, total: sec, end: Date.now() + sec * 1000, ended: false, cd: null });
     emit(); save(); run(); syncNotifs();
   },

@@ -30,6 +30,8 @@ export const Notifs = {
   data: () => data,
   // nouvelles données de l'app web (au lancement, après chaque changement : séance faite, réglage changé…)
   sync(d: NotifData | null) { data = d; chain = chain.then(doSync, doSync); },
+  // le minuteur effort / repos a pris beaucoup de place dans la file de l'iPhone (64 au plus) : tout reprogrammer après lui
+  redo() { last = ''; chain = chain.then(doSync, doSync); },
   // le bon moment pour demander : la personne règle ses notifications
   async ask() {
     try { const p = await Notifications.getPermissionsAsync(); if (!p.granted && p.canAskAgain) await Notifications.requestPermissionsAsync(); } catch {}

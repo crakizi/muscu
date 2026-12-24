@@ -145,3 +145,5 @@ export function planOf(r: Run): Planned[] {
   out.push({ at: t, k: 'end', title: `${SPORTS[c.sport].label} terminé`, body: `${c.laps} tour${c.laps > 1 ? 's' : ''} · ${durTxt(totalSec(c))}` });
   return out;
 }
+// l'iPhone garde 64 notifications en attente au plus, toutes confondues : s'il n'y a pas la place, on garde les premières et la fin
+export const fitPlan = (p: Planned[], room: number) => (p.length <= room ? p : room < 1 ? [] : [...p.slice(0, room - 1), p[p.length - 1]]);

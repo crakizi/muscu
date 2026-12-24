@@ -9,6 +9,7 @@ import { type AudioPlayer, createAudioPlayer, setAudioModeAsync, setIsAudioActiv
 import * as H from 'expo-haptics';
 import * as Speech from 'expo-speech';
 
+import { makeDuck } from './duck';
 import { SND0, sndFrom, type SndCfg, type SoundId, VOL } from './sons';
 
 const KEY = 'muscu_snd';
@@ -16,34 +17,33 @@ let cfg: SndCfg = SND0, fromWeb = false;
 // gardé sur l'appareil : les bons réglages dès le lancement, avant que l'app web soit prête
 AsyncStorage.getItem(KEY).then(v => { if (v) cfg = sndFrom(JSON.parse(v)); }).catch(() => {});
 
-const FILES: Record<SoundId | 'decompte' | 'coche' | 'record', number> = {
+const FILES: Record<SoundId | 'decompte' | 'coche' | 'record' | 'reposDebut', number> = {
   classique: require('../../assets/sounds/repos-fin.wav'), gong: require('../../assets/sounds/gong.wav'), cloche: require('../../assets/sounds/cloche.wav'),
   bip: require('../../assets/sounds/bip.wav'), carillon: require('../../assets/sounds/carillon.wav'), decompte: require('../../assets/sounds/decompte.wav'),
-  coche: require('../../assets/sounds/coche.wav'), record: require('../../assets/sounds/record.wav'),
+  coche: require('../../assets/sounds/coche.wav'), record: require('../../assets/sounds/record.wav'), reposDebut: require('../../assets/sounds/repos-debut.wav'),
 };
 type Snd = keyof typeof FILES;
 const players: Partial<Record<Snd, AudioPlayer>> = {};
-let mode = false, duckT: ReturnType<typeof setTimeout> | null = null, talking = false;
-// la musique baisse pendant `ms`, puis reprend son volume (un nouveau son prolonge la baisse au lieu de la couper)
-async function duck(ms: number) {
-  if (!mode) { mode = true; await setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers' }); }
-  await setIsAudioActiveAsync(true);
-  if (duckT) clearTimeout(duckT);
-  duckT = setTimeout(() => { duckT = null; if (!talking) setIsAudioActiveAsync(false).catch(() => {}); }, ms);
-}
-async function play(s: Snd, vol = VOL[cfg.vol]) {
+let mode = false;
+// la musique baisse pendant `ms` (ou toute la phrase), puis reprend TOUJOURS son volume : règle dans duck.ts (testée)
+const D = makeDuck({
+  now: Date.now, later: (f, ms) => setTimeout(f, ms), cancel: t => clearTimeout(t as ReturnType<typeof setTimeout>),
+  up: async () => { if (!mode) { await setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers' }); mode = true; } await setIsAudioActiveAsync(true); },
+  down: () => setIsAudioActiveAsync(false),
+});
+async function play(s: Snd, vol = VOL[cfg.vol], ms = 2000) {
   try {
-    await duck(2000);
-    const p = players[s] ?? (players[s] = createAudioPlayer(FILES[s]));
+    await D.need(ms);
+    // keepAudioSessionActive : à la fin d'un son, expo-audio rendait la main tout seul ; la musique remontait puis rebaissait, et la voix
+    // qui suit pouvait être coupée. C'est duck.ts qui décide du moment.
+    const p = players[s] ?? (players[s] = createAudioPlayer(FILES[s], { keepAudioSessionActive: true }));
     p.volume = vol; await p.seekTo(0); p.play();
   } catch {}
 }
+let sayT: ReturnType<typeof setTimeout> | null = null, sayN = 0; // sayN : numéro de la dernière phrase demandée ou coupée
 function say(txt: string) {
-  try {
-    talking = true; void duck(2000);
-    Speech.speak(txt, { language: 'fr-FR', rate: 1.0, volume: VOL[cfg.vol],
-      onDone: () => { talking = false; void duck(300); }, onStopped: () => { talking = false; }, onError: () => { talking = false; } });
-  } catch { talking = false; }
+  const n = ++sayN, id = D.talk(), end = () => D.quiet(id); // phrase finie, coupée ou en erreur : la musique remonte
+  D.need(1000).then(() => { if (n !== sayN) { end(); return; } Speech.speak(txt, { language: 'fr-FR', rate: 1.0, volume: VOL[cfg.vol], onDone: end, onStopped: end, onError: end }); }).catch(end);
 }
 const vib = (k: 'ok' | 'light' | 'medium' | 'heavy') => {
   (k === 'ok' ? H.notificationAsync(H.NotificationFeedbackType.Success) : H.impactAsync(k === 'light' ? H.ImpactFeedbackStyle.Light : k === 'heavy' ? H.ImpactFeedbackStyle.Heavy : H.ImpactFeedbackStyle.Medium)).catch(() => {});
@@ -73,6 +73,16 @@ export const Feel = {
     if (vb) { vib('ok'); if (big) setTimeout(() => vib('heavy'), 220); }
     if (sn) void play('record');
   },
+  // minuteur effort / repos (24/12) : début d'une étape = vibration, son, puis la phrase ; la musique ne baisse qu'une seconde sans phrase
+  timer(k: 'prep' | 'work' | 'rest' | 'end', phrase: string | null) {
+    Feel.hush(); if (cfg.off) return;
+    if (k === 'work') { vib('heavy'); setTimeout(() => vib('heavy'), 160); } else if (k === 'rest') vib('medium'); else if (k === 'end') vib('ok');
+    const snd = cfg.alert === 'son' && k !== 'prep'; if (snd) void play(k === 'rest' ? 'reposDebut' : cfg.sound, VOL[cfg.vol], 1000);
+    if (phrase) sayT = setTimeout(() => say(phrase), snd ? (k === 'rest' ? 320 : 600) : 60);
+  },
+  timerBeep() { if (cfg.off) return; vib('light'); if (cfg.alert === 'son') void play('decompte', VOL[cfg.vol], 1100); }, // 1,1 s : une seule baisse pour 3 bips
+  // Passer, Pause, voix coupée : la phrase s'arrête net
+  hush() { if (sayT) { clearTimeout(sayT); sayT = null; } sayN++; Speech.stop().catch(() => {}); },
   // objectif d'un chrono atteint : comme la fin du repos, sans voix
   ring(alert: boolean) { if (cfg.off) return; vib('ok'); if (alert) void play(cfg.sound); },
   // « ▶ » et changements dans Profil › Sons et vibrations (l'app web envoie ses réglages du moment)

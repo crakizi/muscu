@@ -17,6 +17,7 @@ import { exlibInject } from './exlib-inject';
 import EXFICHES from './exfiches.json';
 import { exfichesInject } from './exfiches-inject';
 import { INSTR_JS } from './instr-inject';
+import { mnInject } from './minuteur-inject';
 import { recordPriorJs } from './record-inject';
 import { StartLieu } from './start-lieu';
 import { setUnits } from './unites';
@@ -212,6 +213,7 @@ export const INJECT = `(function(){
   ${editInject}
   // question de fin de séance (livraison 5) : changements, « Terminer et garder », remplaçants marqués (end-inject.ts)
   ${endInject}
+  ${mnInject}
   // Minuteur de repos (copie de dev/src/extras.js, si l'app web en ligne est plus ancienne) : durée de base par exercice,
   // gros 2:30 / petits 1:45, gardée dans program.rest (synchronisé) ; anciennes durées copiées à part une fois, rien supprimé
   // « Reps visées » d'un exercice, réglée dans la fiche (program.ranges, synchronisé) — même règle que core.js setRange
@@ -499,6 +501,9 @@ export const INJECT = `(function(){
       // la cloche de la pilule de repos et Profil › Réglages muscu : le même réglage (livraison D)
       // Profil › Sons et vibrations et Notifications (19/12, dev/src/sons.js) ; null avec une app web publiée plus ancienne
       sndGet: function(){ return typeof sndCfg === 'function' ? sndCfg() : null; },
+      // minuteur effort / repos (24/12, minuteur-inject.ts) : réglages, activité du jour notée ou enlevée, noms d'exercices proposés
+      mnGet: function(){ return window.__mn.get(); }, mnPut: function(p){ return window.__mn.put(p); }, mnNote: function(a){ return window.__mn.note(a); },
+      mnDrop: function(at){ return window.__mn.drop(at); }, mnSug: function(q, have){ return window.__mn.sug(q, have || []); },
       notifGet: function(){ return typeof notifData === 'function' ? notifData() : null; },
       notifPerm: function(v){ window.MUSCU_NOTIF_PERM = v; if (typeof S !== 'undefined' && S.tab === 'notifs' && !S.sheet) render(); return true; },
       // voix du coach : proposée une seule fois, à la fin d'une séance (écran natif « voix ») ; réponse enregistrée dans le profil

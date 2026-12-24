@@ -49,6 +49,8 @@ export default function RootLayout() {
         <Stack.Screen name="huile" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
         {/* voix du coach proposée une fois à la fin d'une séance (19/12) : feuille à la hauteur de son contenu */}
         <Stack.Screen name="voix" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24, contentStyle: { backgroundColor: tm.page } }} />
+        {/* Minuteur effort / repos (24/12) : réglage, écran « en cours » et fin, en plein écran ; réduit, il devient une barre (index.tsx) */}
+        <Stack.Screen name="minuteur" options={{ presentation: 'fullScreenModal', headerShown: false }} />
         {/* « Type de série » (décision Séance 8 du 18/12) : en touchant le numéro d'une série ; 11 types + actions, donc deux hauteurs et défilement */}
         <Stack.Screen name="type-serie" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: [0.75, 1], sheetGrabberVisible: true, sheetCornerRadius: 24, contentStyle: { backgroundColor: tm.page } }} />
         <Stack.Screen name="masquer" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />

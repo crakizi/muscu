@@ -53,3 +53,7 @@ test('notifications : une par changement, jamais plus de 64, aucune en pause', (
   assert.equal(M.planOf(M.start(cfg('exos'), T0))[1].body, 'Tour 1 sur 10 fini. Ensuite : squats sautés.');
   assert.equal(M.planOf(M.start(M.clean({ sport: 'yoga', laps: 99, prep: 60 }), T0)).length, 60);
   assert.deepEqual(M.planOf(M.pause(r, ms(20))), []); });
+test('notifications : jamais plus que la place libre, la fin toujours gardée', () => {
+  const p = M.planOf(M.start(M.clean({ sport: 'circuit', laps: 30 }), 0)); assert.equal(p.length, 60);
+  assert.equal(M.fitPlan(p, 62).length, 60); const q = M.fitPlan(p, 55); assert.equal(q.length, 55); assert.equal(q[54].k, 'end'); assert.equal(q[53], p[53]); assert.deepEqual(M.fitPlan(p, 0), []);
+});
