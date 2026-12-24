@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 23/12/2026 : **40 questions**, **12 choses à faire par Vuthy**, **306 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 24/12/2026 : **40 questions**, **12 choses à faire par Vuthy**, **319 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -390,7 +390,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V356 | 23/12 | brouillon gardé seulement sur l'appareil où on l'a commencé, sans limite de temps, un par séance. | `domaines/muscu.md` § 42 |
 | V357 | 23/12 | changer la date garde l'heure des séries par rapport au début ; changer la durée oublie les pauses notées (la durée tapée est la durée affichée). | `domaines/muscu.md` § 42 |
 
-### Programmes (5)
+### Programmes (18)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -399,3 +399,16 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V147 | 01/12 | Reps « Progressif » : la fourchette visée bouge de +2, +1, 0 puis −1 rep sur 4 semaines | `ETAT.md`, `journal.md` |
 | V148 | 01/12 | Durée estimée d'une séance : séries × (repos + 40 s) + 1 min par exercice + 5 min | `ETAT.md`, `journal.md` |
 | V149 | 01/12 | Écran Explorer sans rangée « populaires » | `ETAT.md`, `journal.md` |
+| V380 | 24/12 | Séance avec minuteur : pour en créer une, « ＋ Séance avec minuteur » en bas de « Changer de séance » (onglet Séance), ou dans « Modifier le programme ». Elle rejoint le programme actif. | `domaines/programmes.md` § 13 |
+| V381 | 24/12 | Séance avec minuteur : à la création, au moins un exercice est obligatoire, et il y a toujours au moins autant de tours que d'exercices. | `domaines/programmes.md` § 13 |
+| V382 | 24/12 | Séance avec minuteur : la voix est allumée au départ. Le haut-parleur la coupe ou la remet, et ce choix est gardé. | `domaines/programmes.md` § 13 |
+| V383 | 24/12 | Séance avec minuteur : 3 bips avant chaque effort, même si le décompte 5-4-3-2-1 du Profil est éteint ; décompte allumé : 5 bips à la fin de chaque étape. | `domaines/programmes.md` § 13 |
+| V384 | 24/12 | Séance avec minuteur : iPhone : la musique d'une autre appli baisse environ 1 seconde pour un son, et le temps de la phrase pour la voix, puis revient. | `domaines/programmes.md` § 13 |
+| V385 | 24/12 | Séance avec minuteur : réglages de départ (effort / repos, tours) : HIIT 30/30 × 10, Tabata 20/10 × 8, Circuit 40/20 × 15, Abdos 30/15 × 10, Yoga 60/10 × 12, Pilates 45/15 × 12 ; préparation 10 s ; 30 tours au plus. | `domaines/programmes.md` § 13 |
+| V386 | 24/12 | Séance avec minuteur : moins d'une minute d'effort : rien n'est noté. Arrêtée avant la fin : seuls les tours finis sont comptés, le temps fait est gardé. | `domaines/programmes.md` § 13 |
+| V387 | 24/12 | Séance avec minuteur : calories prudentes (le repos du corps est retiré, puis −15 %), arrondies à 5, avec « ≈ ». | `domaines/programmes.md` § 13 |
+| V388 | 24/12 | Séance avec minuteur : elle compte comme une séance dans l'historique et comme un jour cardio pour la Nutrition ; pas de records ni de volume de muscu. | `domaines/programmes.md` § 13 |
+| V389 | 24/12 | Séance avec minuteur : faite en plus, elle ne change pas la prochaine séance de muscu ; faite à son tour, l'ordre du programme avance. | `domaines/programmes.md` § 13 |
+| V390 | 24/12 | Séance avec minuteur : un seul chrono à la fois : commencer une autre séance demande « Arrêter la séance ? ». Après une absence, « Revenir au tour N » reste 10 secondes. | `domaines/programmes.md` § 13 |
+| V391 | 24/12 | Séance avec minuteur : Progrès › Séances : jour en bleu clair quand il n'y a eu que ce type de séance ; un jour avec muscu reste foncé. | `domaines/programmes.md` § 13 |
+| V392 | 24/12 | Séance avec minuteur : pas dans « Noter une séance passée » (elle se note toute seule à la fin). | `domaines/programmes.md` § 13 |

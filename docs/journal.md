@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 24/12/2026 — Séances avec minuteur (HIIT, circuit, abdos…), prêt, pas publié (branche `claude/minuteur-effort-repos`)
+- **Fait** (web et iPhone) : on crée dans son programme une séance avec ses exercices, l'effort, le repos et les tours ; « Commencer » ouvre l'écran plein, la voix annonce l'exercice suivant ; à la fin elle est dans l'historique comme les autres séances (jour cardio, bleu clair dans Progrès › Séances) ; sur l'iPhone, notifications quand il est verrouillé. Détail : `domaines/programmes.md` § 13.
+- **Décisions de Vuthy** (24/12) : jamais un minuteur tout seul ; les autres sont dans `questions-tranchees.md`, bloc Programmes.
+- **Corrigé au passage** (sons de l'iPhone) : la musique d'une autre appli revient toujours à son volume, même si la phrase est coupée ; la voix n'est plus coupée par la fin d'un bip.
+- **Tests** : web : `testminuteur` 182/182, et 31 suites existantes vertes (dont accueil 86, séance 61, progrès 55, sons 52, calories 5, couleurs 38, scénarios 82, modifier 133, import 131, stats 101, livres 107) ; iPhone : 543 tests node, tsc, eslint, et parcours complet joué dans Chrome avec le vrai pont. Quatre vieux tests échouent pareil sur `278fea7` : testnav, testmode, testaccueilc, testprog2 ; `testtoday` ne se lance pas sur ce Mac.
+- **Pas vérifié** : rien vu ni entendu sur un vrai iPhone ; l'app iPhone doit être reconstruite. Choix à valider : V380 à V392.
+
 ## 23/12/2026 — Publication : récupérer son historique et modifier une séance terminée (« Publie » de Vuthy)
 - **Publié** (`integ-2026-12-23`, version `1798061183`, `main` d'avant `944ba1a`) : « Récupérer mon historique » (`domaines/muscu.md` § 41), « Modifier une séance terminée » (§ 42), et les mises à jour des documents de la revue du 20/12.
 - **Tests** sur la branche publiée : 18 suites web, tous les contrôles verts (dont import 131, modifier 133, scénarios 82, mesures 172, livres 107, stats 101) ; app iPhone : 492 tests et types. Cinq suites (scénarios, données, modifier, livres, sons) ont fini tous leurs contrôles puis sont restées bloquées en fermant le navigateur : cause pas trouvée, à regarder. `testprog.py` est un vieux test qui ne se lance pas sur ce Mac.

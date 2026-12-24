@@ -124,6 +124,7 @@ Les choix tiennent en 4 valeurs : mode (`clair|sombre|auto`, existe déjà dans 
 - **Limites connues** : le fond d'une scène 3D est lu à sa création (ne suit pas un changement clair/sombre sans recharger, comme avant) ;  décors 3D (frigo, salle) et photos d'exercices non recolorés ; emojis encore présents dans certains titres ; l'accueil est une proposition (pas d'écran Accueil dans l'app aujourd'hui).
 
 ## Historique
+- 24/12 : minuteur effort / repos, jetons locaux `--mn-*` posés sur `#mnv` (écran) et `.mnset` (réglage) dans `style.css`, tous dérivés de `--mus-*` : `--mn-fill` (ce qui reste de l'étape), `--mn-gone` (partie vidée), `--mn-ink`, `--mn-ac` / `--mn-onac` (bouton principal, étiquette), `--mn-soft` (boutons discrets) ; mêmes valeurs sur l'iPhone dans `mobile/src/screens/minuteur/ui.tsx`. Effort = cerise plein, repos = clair (sombre en mode sombre).
 - 05/12 : composant partagé ⓘ repliable (`infoHeadHTML`, § 8), demande de Vuthy pour épurer Progrès › Corps ; le soir, l'explication ouverte devient une petite case encadrée (`.infopanel`), puis, à la demande de Vuthy, une bulle flottante au-dessus du ⓘ (`.infopop`, la case est retirée).
 - 22/11 : direction verte (`sec/design`) — non retenue.
 - 26/11 (journée) : direction Liftin' (`sec/design-liftin`), accent bleu choisi.
