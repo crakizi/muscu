@@ -56,7 +56,7 @@ def pont():
   i = src.index("export const INJECT = `") + len("export const INJECT = "); j = src.index("})(); true;`;", i) + len("})(); true;`")
   js = f"""import {{ readFileSync as R }} from 'node:fs';
 import {{ editInject }} from '{M}/edit-inject.ts'; import {{ endInject }} from '{M}/end-inject.ts'; import {{ exlibInject }} from '{M}/exlib-inject.ts'; import {{ exfichesInject }} from '{M}/exfiches-inject.ts';
-import {{ INSTR_JS }} from '{M}/instr-inject.ts'; import {{ recordPriorJs }} from '{M}/record-inject.ts'; import {{ bestsJs }} from '{M}/records-live.ts';
+import {{ INSTR_JS }} from '{M}/instr-inject.ts'; import {{ recordPriorJs }} from '{M}/record-inject.ts'; import {{ bestsJs }} from '{M}/records-live.ts'; import {{ mnInject }} from '{M}/minuteur-inject.ts';
 const EXLIB = JSON.parse(R('{M}/exlib.json', 'utf8')), EXFICHES = JSON.parse(R('{M}/exfiches.json', 'utf8'));
 process.stdout.write({src[i:j]});"""
   r = subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True); assert r.returncode == 0, r.stderr[-800:]
@@ -311,4 +311,4 @@ async def main():
   finally: srv.terminate()
   print(f"\n{RES['ok']} OK, {len(RES['bad'])} KO"); [print("  KO :", x) for x in RES["bad"]]
   sys.exit(1 if RES["bad"] else 0)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main()) # pont() sert aussi à testminuteur.py
