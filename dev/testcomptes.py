@@ -151,7 +151,7 @@ async def main():
       ctx = await device(); t = await tab(ctx, P0); await t.login("a"); await t.sync(); DB.down = True; await t.note("a"); await t.sync(); check("en attente (serveur en panne)", await t.dirty() >= 3 and not srv_has("a", "a"))
       if not ANCIEN: await t.do("window.__t = []; const f = toast; toast = m => { __t.push(m); f(m); }")
       await t.logout(); check("déconnexion possible quand même, rien de A à l'écran", not await t.has("a") and await t.J("Sync.sess() === null"))
-      check("message : ce qui n'est pas envoyé est gardé et partira", "reconnect" in await t.txt(), (await t.txt())[-300:])
+      check("message : ce qui n'est pas envoyé est gardé et partira", await t.until("document.body.innerText.includes('reconnect')", 6000), (await t.txt())[-300:])
       DB.down = False; await t.login("b"); check("B se connecte : rien de A n'est envoyé", not srv_has("b", "a")); await t.logout(); await t.login("a")
       check("A se reconnecte : ses modifications en attente partent chez lui", srv_has("a", "a") and await t.has("a") and await t.dirty() == 0); await ctx.close()
 
