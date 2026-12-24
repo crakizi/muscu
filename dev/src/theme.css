@@ -610,8 +610,7 @@ html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A))
 @keyframes infopop-in{from{opacity:0}to{opacity:1}}
 
 /* ---------- Défauts d'écrans (24/12) ---------- */
-/* iPhone : deux appuis rapides sur « + » ou « − » comptaient pour un seul (il attendait un double appui pour zoomer). « :where » : les
-   poignées à glisser gardent leur propre réglage */
+/* iPhone : pas de zoom ni d'attente du double appui sur les boutons. « :where » : les poignées à glisser gardent leur propre réglage */
 :where(button,a,label,input,select,summary,[data-act]){touch-action:manipulation}
 /* message court (« Nouveau record »…) : au-dessus du pavé et de la barre de repos ; en haut quand une fenêtre est ouverte pendant la séance
    (il cachait les choix de « Terminer la séance ? »). Sans bouton, il laisse passer le toucher vers ce qu'il y a dessous. */
