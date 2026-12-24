@@ -18,7 +18,7 @@ function crData(id) {
     ex: (w.ex || []).map(e => ({ id: e.id, name: getEx(e.id).name, mt: mtOf(e.id), mus: crMus(e.id), sets: statSets(e), all: P[e.id] ? crBests(P[e.id]) : null, year: P[e.id] ? crBests(P[e.id], w.start - 365 * 864e5) : null })) };
 }
 // choix gardés dans le profil (suivent sur le téléphone et le web) : { m (modèle), sq, tr, bw, hide, show, who }
-const crOpts = () => Object.assign({ sq: false, tr: false, bw: false, hide: false, show: false, who: "", m: "" }, profile().card || {});
+const crOpts = () => { const c = profile().card || {}, o = { who: String(c.who || ""), m: String(c.m || "") }; ["sq", "tr", "bw", "hide", "show"].forEach(k => { o[k] = !!c[k]; }); return o; }; // vrai ou faux, jamais un texte (sauvegarde piégée, 24/12)
 const crSetOpts = o => setProfileKeys({ card: Object.assign(crOpts(), o) });
 const crWho = o => (o.show ? String(o.who || "").trim().slice(0, 24) : "");
 const crDraw = (c, o, id) => { const p = id && c.k === "couv" ? cpGet(id) : null; return cdCard(c, { m: o.m, sq: o.sq, tr: o.tr, bw: o.bw, who: crWho(o), photo: p ? Object.assign({}, p, { src: o.bw ? p.nb : p.src }) : null }); };
