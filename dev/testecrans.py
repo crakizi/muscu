@@ -144,6 +144,11 @@ async def main():
       await seed(); await ev("mfOpen(workouts().filter(x => !x.live).slice(-1)[0]._id)"); await w(500)
       check("20. « Modifier la séance » : la page ne glisse pas sur le côté", await ev("S.tab") == "modif" and await ev("document.documentElement.scrollWidth") == 390, [await ev("S.tab"), await ev("document.documentElement.scrollWidth")]); await shot("20-modifier-seance")
       z = await ev(ZONE, ".svrow .svcv"); check("9. « Modifier la séance » : cases d'au moins 44 points", z and z["h"] >= 43 and z["w"] >= 43, z)
+      # Progrès › Corps sans aucune pesée : pas de graphique vide gradué de 0 à 1 (vu sur l'iPhone le 24/12) ; dès la première pesée, la courbe
+      await ev("localStorage.clear()"); await pg.reload(); await w(500); await ev("S.tab = 'progress'; S.progTab = 'corps'; render()"); await w(300)
+      check("poids jamais noté : une phrase, pas de graphique vide", await ev("!document.querySelector('#chW') && document.body.innerText.includes('Ta courbe de poids')")); await shot("poids-vide")
+      await ev("Store.set('d-' + todayKey(), Object.assign({}, day(todayKey()), { weight: 70 })); render()"); await w(300)
+      check("première pesée : la courbe apparaît", await ev("!!document.querySelector('#chW') && !document.body.innerText.includes('Ta courbe de poids')"))
       check("aucune erreur de page", not errs, errs[:3])
       try: await asyncio.wait_for(b.close(), 15)
       except Exception: pass
