@@ -198,7 +198,7 @@ html[data-ds][data-ds-style=c].dark .ds-hero{
 :where(html[data-ds].dark) .card{border:1px solid var(--line)}
 /* boutons : principal = action profonde, texte lisible garanti */
 :where(html[data-ds]) button,:where(html[data-ds]) .btn{background:var(--grad);color:var(--on-action);border-radius:var(--r-md);transition:transform var(--dur-fast) var(--ease),filter var(--dur-fast),background-color var(--dur) var(--ease)}
-:where(html[data-ds]) button.sec{background:var(--acc2);color:var(--on-action-soft)}
+:where(html[data-ds]) button.sec,:where(html[data-ds]) label.btn.sec{background:var(--acc2);color:var(--on-action-soft)}
 :where(html[data-ds]) button.ghost{background:transparent;color:var(--acc)}
 :where(html[data-ds]) button.danger{background:transparent;color:var(--red)}
 :where(html[data-ds]) button:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.4)}
@@ -303,7 +303,7 @@ html.in-phone #app{padding-top:59px!important}
 html.in-phone nav.tabs{padding-bottom:26px}
 html.in-phone .sheet{padding-bottom:34px}
 html.in-phone .restbar,html.in-phone .fab{bottom:104px}html.in-phone .toast{bottom:108px}
-html.in-phone body:has(#restBar) .toast{bottom:172px}
+html.in-phone body:has(.restbar) .toast{bottom:194px}
 
 /* ---------- Séance : repère série par série, série en correction, note d'exercice (analyse du 28/11) ---------- */
 :where(html[data-ds]) .set[data-act=editSet]{cursor:pointer;border-radius:var(--r-sm)}
@@ -608,3 +608,17 @@ html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A))
 .infopop.below::after{bottom:auto;top:-7px;border-width:1px 0 0 1px;border-radius:3px 0 0 0}
 @media (prefers-reduced-motion:no-preference){.infopop:not([hidden]){animation:infopop-in .14s ease-out}}
 @keyframes infopop-in{from{opacity:0}to{opacity:1}}
+
+/* ---------- Défauts d'écrans (24/12) ---------- */
+/* message court (« Nouveau record »…) : au-dessus du pavé et de la barre de repos ; en haut quand une fenêtre est ouverte pendant la séance
+   (il cachait les choix de « Terminer la séance ? »). Sans bouton, il laisse passer le toucher vers ce qu'il y a dessous. */
+.toast:not(:has(button)){pointer-events:none}
+body:has(.svpad) .toast:not(#x){bottom:calc(350px + env(safe-area-inset-bottom))}body:has(.svpad):has(.restbar) .toast:not(#x){bottom:432px}
+body:has(.mfhdr):has(.svpad) .toast:not(#x){bottom:calc(264px + env(safe-area-inset-bottom))}body:has(.mfhdr):has(.restbar) .toast:not(#x){bottom:calc(106px + env(safe-area-inset-bottom))}body:has(.mfhdr):has(.svpad):has(.restbar) .toast:not(#x){bottom:calc(346px + env(safe-area-inset-bottom))}
+body:has(.svhdr):has(#sheet .sheet-bg) .toast:not(#x){top:calc(10px + env(safe-area-inset-top));bottom:auto}
+body:has(.restbar):has(#sheet .sheet-bg) .toast:not(#x){top:calc(100px + env(safe-area-inset-top));bottom:auto}
+html.in-phone body:has(.svhdr):has(#sheet .sheet-bg) .toast:not(#x){top:56px}html.in-phone body:has(.restbar):has(#sheet .sheet-bg) .toast:not(#x){top:146px}
+/* petits boutons : zone sensible d'au moins 44 points, dessin inchangé (la zone dépasse, invisible) */
+.svrow>button,.svrest,.editrm,.pstep button,.padv summary{position:relative}
+.svrow>button::after,.svrest::after,.editrm::after,.pstep button::after,.padv summary::after{content:"";position:absolute}
+.svrow>button::after{inset:-9px 0}.svrest::after{inset:-8px -4px}.editrm::after{inset:-9px}.pstep button::after{inset:-5px}.padv summary::after{inset:-18px 0 -8px}

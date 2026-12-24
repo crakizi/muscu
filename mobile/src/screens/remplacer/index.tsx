@@ -6,7 +6,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'rea
 import { ActionSheetIOS, ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ExThumb } from '@/components/ex-thumb';
-import { type Alt, call, type Replace, type SalleDec, showWeb, showWebTab } from '@/data/bridge';
+import { type Alt, call, echecFen, type Replace, type SalleDec, showWeb, showWebTab } from '@/data/bridge';
 import { EQ_PILLS, type Eq, eqOf, exSearch, GROUPS, MUSCLE_GROUP, type PickItem, type Stats } from '@/data/exsearch';
 import { font, radius, space, type Tokens, useTokens } from '@/theme';
 
@@ -48,7 +48,7 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
   const loadOut = useCallback(() => { call<{ id: string; name: string }[]>('banned').then(setOut).catch(() => {}); }, []);
   useEffect(loadOut, [loadOut]);
   const unban = () => ActionSheetIOS.showActionSheetWithOptions({ title: 'Exercices écartés', message: 'Touche un exercice pour qu’il soit de nouveau proposé.', options: [...out.map(x => `Remettre ${x.name}`), 'Annuler'], cancelButtonIndex: out.length },
-    k => { if (k < out.length) call('unban', out[k].id).then(() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); loadOut(); load(); }).catch(() => {}); });
+    k => { if (k < out.length) call('unban', out[k].id).then(() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); loadOut(); load(); }).catch(echecFen); });
   const [all, setAll] = useState(showAll);
   const done = () => { if (pop > 1 && router.canDismiss()) router.dismiss(pop); else router.back(); };
   const load = useCallback(() => call<Replace | null>('replace', i, all).then(setV).catch(() => {}), [i, all]);
@@ -87,15 +87,15 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
   };
   const addPain = async (zone: string) => {
     setAsk(null); setHurt(false);
-    const p = await call('painAdd', zone, 2, 'seance').catch(() => null);
+    const p = await call('painAdd', zone, 2, 'seance').catch(() => { echecFen(); return null; });
     if (p) { Haptics.selectionAsync(); setUndo(zone); setExtra({}); load(); }
   };
   const onZone = (zone: string) => { if (v.agreed) addPain(zone); else setAsk(zone); };
-  const agree = async () => { const z = ask; await call('painAgree').catch(() => {}); if (z) addPain(z); };
-  const cancelPain = async () => { const z = undo; setUndo(null); if (z) { await call('painRemove', z).catch(() => {}); setExtra({}); load(); } };
-  const uncheck = async () => { const d = v.dec; if (!d) return; const r = await call<SalleDec | null>('salleDec', d.id).catch(() => null);
+  const agree = async () => { const z = ask; await call('painAgree').catch(echecFen); if (z) addPain(z); };
+  const cancelPain = async () => { const z = undo; setUndo(null); if (z) { await call('painRemove', z).catch(echecFen); setExtra({}); load(); } };
+  const uncheck = async () => { const d = v.dec; if (!d) return; const r = await call<SalleDec | null>('salleDec', d.id).catch(() => { echecFen(); return null; });
     if (r) { Haptics.selectionAsync(); setDec(r); setExtra({}); load(); } };
-  const recheck = async () => { const d = dec; setDec(null); if (d) { await call('salleUndo', d).catch(() => {}); setExtra({}); load(); } };
+  const recheck = async () => { const d = dec; setDec(null); if (d) { await call('salleUndo', d).catch(echecFen); setExtra({}); load(); } };
   const pains = (add?: boolean) => { done(); setTimeout(() => { showWebTab('profile'); call('painsPage', !!add).catch(() => {}); }, 350); };
 
   const zoneName = (z: string) => v.hurt.find(h => h.zone === z)?.pill || z;

@@ -9,9 +9,10 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'r
 import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 
-import { INJECT, onWebMessage, setWeb, webLoading } from '@/data/bridge';
+import { INJECT, onWebMessage, setWeb, webFailed, webLoading, webStopped } from '@/data/bridge';
 import { WEB_APP_URL } from '@/data/config';
 import { onFileMessage } from '@/data/files';
+import { apresArret, type Echec, TEXTE_ECHEC } from '@/data/page-web';
 import { font, radius, space, useTokens } from '@/theme';
 
 const HOST = new URL(WEB_APP_URL).host;
@@ -26,7 +27,10 @@ const BEFORE = `window.MUSCU_EXPO = true; window.MUSCU_FILES = true; window.MUSC
 export function WebApp() {
   const t = useTokens('commun');
   const ref = useRef<WebView>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<Echec | null>(null), arrets = useRef<number[]>([]);
+  const fail = (e: Echec) => { SplashScreen.hideAsync(); webFailed(); setFailed(e); };
+  // iOS a arrêté la page (mémoire) : avant, elle restait blanche jusqu'à la fermeture de l'app (24/12)
+  const onStop = () => { const r = apresArret(arrets.current, Date.now()); arrets.current = r.arrets; if (r.recharger) { webStopped(); ref.current?.reload(); } else { arrets.current = []; fail('arret'); } };
 
   const onMessage = (e: WebViewMessageEvent) => {
     try {
@@ -41,9 +45,9 @@ export function WebApp() {
   if (failed) {
     return (
       <View style={[s.center, { backgroundColor: t.page }]}>
-        <Text style={[s.title, { color: t.text }]}>Pas de connexion</Text>
-        <Text style={[s.sub, { color: t.muted }]}>Pour l’instant, l’app a besoin d’internet pour s’ouvrir.</Text>
-        <Pressable onPress={() => { setFailed(false); ref.current?.reload(); }} style={[s.btn, { backgroundColor: t.action }]}>
+        <Text style={[s.title, { color: t.text }]}>{TEXTE_ECHEC[failed].titre}</Text>
+        <Text style={[s.sub, { color: t.muted }]}>{TEXTE_ECHEC[failed].texte}</Text>
+        <Pressable onPress={() => setFailed(null)} style={[s.btn, { backgroundColor: t.action }]} accessibilityRole="button">
           <Text style={[s.btnTxt, { color: t.onAction }]}>Réessayer</Text>
         </Pressable>
       </View>
@@ -60,7 +64,9 @@ export function WebApp() {
       onLoadStart={webLoading}
       onMessage={onMessage}
       onLoadEnd={() => SplashScreen.hideAsync()}
-      onError={() => { SplashScreen.hideAsync(); setFailed(true); }}
+      onError={() => fail('reseau')}
+      onHttpError={() => fail('serveur')} // la page elle-même (erreur 404, 500…), pas ses images
+      onContentProcessDidTerminate={onStop}
       startInLoadingState
       renderLoading={() => <View style={[s.center, { backgroundColor: t.page }]}><ActivityIndicator /></View>}
       // l'app web gère elle-même les marges de l'encoche et de la barre du bas (viewport-fit=cover)

@@ -7,7 +7,7 @@ import { SymbolView } from 'expo-symbols';
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 
 import { ExThumb } from '@/components/ex-thumb';
-import { act, call, type LiveEx } from '@/data/bridge';
+import { act, call, echec, type LiveEx } from '@/data/bridge';
 import { Chrono, clockTxt } from '@/data/chrono';
 import { paceLine, type RecKind } from '@/data/measure';
 import { navOnce } from '@/data/once';
@@ -59,18 +59,18 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
   const note = ex.note || ex.lastNote || '';
   const openSheet = () => { if (navOnce()) router.push({ pathname: '/exercice', params: { i: String(i) } }); };
   const setRest = () => ActionSheetIOS.showActionSheetWithOptions({ title: `Repos après ${ex.name}`, message: 'Pour cet exercice, à chaque séance', options: [...REST_OPTS.map(restTxt), 'Annuler'], cancelButtonIndex: REST_OPTS.length },
-    k => { if (k < REST_OPTS.length) call('setRest', i, REST_OPTS[k]).catch(() => {}); });
+    k => { if (k < REST_OPTS.length) call('setRest', i, REST_OPTS[k]).catch(echec); });
   const superset = () => {
-    if (ex.ss) { call('ssUnlink', i).catch(() => {}); return; }
+    if (ex.ss) { call('ssUnlink', i).catch(echec); return; }
     const L = all.map((e, j) => ({ e, j })).filter(({ e, j }) => j !== i && !e.hidden && !e.dropped && !e.swapped);
     if (!L.length) { Alert.alert('Superset', 'Aucun autre exercice dans la séance.'); return; }
     ActionSheetIOS.showActionSheetWithOptions({ title: 'Ajouter à un superset avec…', message: 'On enchaîne les deux ; le repos se lance après le dernier.', options: [...L.map(({ e }) => e.name + (e.ss ? `  (superset ${e.ss})` : '')), 'Annuler'], cancelButtonIndex: L.length },
-      k => { if (k < L.length) call('ssLink', i, L[k].j).then(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {}); });
+      k => { if (k < L.length) call('ssLink', i, L[k].j).then(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(echec); });
   };
   const addNote = () => Alert.prompt('Note de l’exercice', 'Elle revient à la prochaine séance (ex. siège cran 4, prise neutre)', [{ text: 'Annuler', style: 'cancel' },
     { text: 'Enregistrer', onPress: (v?: string) => act('note', { i, note: String(v ?? '').trim() }) }], 'plain-text', ex.note || ex.lastNote || '');
   const removeEx = () => Alert.alert(`Retirer ${ex.name} ?`, ex.sets.length ? 'Ses séries déjà notées sont gardées dans la séance.' : undefined, [{ text: 'Annuler', style: 'cancel' },
-    { text: 'Retirer', style: 'destructive', onPress: () => { call<{ kind: string } | null>('removeEx', i).then(r => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); if (r) onRemoved?.(r.kind === 'hide' ? `${ex.name} retiré · séries gardées` : `${ex.name} retiré`); }).catch(() => {}); } }]);
+    { text: 'Retirer', style: 'destructive', onPress: () => { call<{ kind: string } | null>('removeEx', i).then(r => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); if (r) onRemoved?.(r.kind === 'hide' ? `${ex.name} retiré · séries gardées` : `${ex.name} retiré`); }).catch(echec); } }]);
   const go = (pathname: string, params?: Record<string, string>) => { if (navOnce()) router.push(params ? { pathname: pathname as never, params } : (pathname as never)); };
   // poids de la barre (type de barre de cet exercice) : sert aux disques et à l'échauffement proposé ; même réglage que le Profil web
   const askBar = () => { const b = ex.bar; if (!b) return;
@@ -120,7 +120,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
         </Host>
       </View>
       <View style={s.sub}>
-        <Pressable onPress={setRest} style={[s.pill, { backgroundColor: t.soft }]} accessibilityRole="button" accessibilityLabel={`Repos ${restTxt(ex.rest)}. Changer`}>
+        <Pressable onPress={setRest} hitSlop={{ top: 9, bottom: 9, left: 4, right: 4 }} style={[s.pill, { backgroundColor: t.soft }]} accessibilityRole="button" accessibilityLabel={`Repos ${restTxt(ex.rest)}. Changer`}>
           <Text style={[s.pillTxt, { color: dark ? t.accent : t.roles.hero }]}>⏱ {restTxt(ex.rest)}</Text>
         </Pressable>
         {mt !== 'time' && mt !== 'dist' && <Text style={[s.subTxt, { color: t.muted }]}>{ex.rr[0]}-{ex.rr[1]} reps visées{tag ? ` · ${tag}` : ''}</Text>}
@@ -163,7 +163,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
               )}>
               {/* fond opaque (carte) sous la teinte verte : le bouton « Retirer » ne doit pas se voir à travers la ligne */}
               <View style={{ backgroundColor: t.card }}><View style={[s.tr, s.row, { backgroundColor: row.logged ? t.fn.ok + '2E' : t.card }]} accessibilityLabel={a11yRow}>
-                <Pressable onPress={() => onNum(k)} style={s.cNum} hitSlop={4}
+                <Pressable onPress={() => onNum(k)} style={s.cNum} hitSlop={{ top: 8, bottom: 8 }}
                   accessibilityRole="button" accessibilityLabel={`${a11yRow}${rec ? ` Record : ${REC_WHY[rec]}.` : ''} Type de série${rec ? ' et record' : ''}`}>
                   <View style={[s.num, row.kind !== 'n' && { backgroundColor: kc + '26' }]}>
                     <Text style={[s.numTxt, { color: row.kind === 'n' ? t.text : kc }, row.label.length > 1 && !rec && s.numTxt2]}>{rec ? '🏆' : row.label}</Text>
@@ -175,10 +175,10 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
                   const cellOn = on && focus?.field === c.f, typed = row.logged || row.typed[c.f];
                   const shown = ch?.on ? fmtNum(ch.goal || v) : cellOn && pad && !pad.fresh ? pad.text : c.f === 'r' && row.vals.rp ? repsTxt(v, row.vals.rp) : c.f === 'w' && isLb() ? (v == null ? '' : wNum(v)) : cellTxt(c.pf ?? c.f, v); // chrono en marche : l'objectif ; « 6+3+2 »
                   return (
-                    <Pressable key={c.f} onPress={() => onCell(k, c.f)} disabled={!!ch?.on} style={mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : s.cVal} accessibilityRole="button"
+                    <Pressable key={c.f} onPress={() => onCell(k, c.f)} disabled={!!ch?.on} hitSlop={{ top: 5, bottom: 5 }} style={mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : s.cVal} accessibilityRole="button"
                       accessibilityLabel={`${c.lab} : ${shown || 'vide'}${typed ? '' : ', proposé'}. Toucher pour taper`}>
                       <View style={[s.box, { backgroundColor: row.logged ? 'transparent' : t.sunken, borderColor: cellOn ? t.accent : 'transparent' }]}>
-                        {ch?.on ? <LiveSec t={t} c={ch} /> : <Text style={[s.val, { color: typed || (cellOn && pad && !pad.fresh) ? t.text : t.muted + 'AA' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{shown || '–'}</Text>}
+                        {ch?.on ? <LiveSec t={t} c={ch} /> : <Text style={[s.val, { color: typed || (cellOn && pad && !pad.fresh) ? t.text : t.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{shown || '–'}</Text>}
                         {row.up && ci === cols.length - 1 && <Text style={[s.up, { color: t.fn.ok }]} accessibilityLabel="mieux que la dernière fois">▲</Text>}
                       </View>
                     </Pressable>
@@ -189,7 +189,7 @@ export function ExerciseBlock({ ex, i, t, rows, recs, all, ssOk, focus, pad, bub
                   <Pressable onPress={() => (ch?.on ? onChronoStop() : onChrono(k))} style={s.cGo} hitSlop={{ top: 8, bottom: 8, left: 6 }} accessibilityRole="button" accessibilityLabel={ch?.on ? 'Arrêter le chrono' : held ? 'Reprendre le chrono' : 'Lancer le chrono'}>
                     <View style={[s.check, { backgroundColor: t.action }]}><SymbolView name={ch?.on ? 'stop.fill' : 'play.fill'} size={14} tintColor={t.onAction} fallback={<Text style={{ color: t.onAction }}>{ch?.on ? '■' : '▶'}</Text>} /></View>
                   </Pressable>))}
-                <Pressable onPress={() => onCheck(k)} style={s.cOk} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: row.logged }}
+                <Pressable onPress={() => onCheck(k)} style={s.cOk} hitSlop={{ top: 7, bottom: 7, right: 6 }} accessibilityRole="checkbox" accessibilityState={{ checked: row.logged }}
                   accessibilityLabel={row.logged ? 'Série validée. Toucher pour la remettre à faire' : ch?.on ? 'Arrêter le chrono et noter la série' : 'Valider cette série telle quelle'}>
                   <View style={[s.check, { backgroundColor: row.logged ? t.fn.ok : t.sunken }]}><Text style={[s.checkTxt, { color: row.logged ? '#fff' : t.muted }]}>✓</Text></View>
                 </Pressable>

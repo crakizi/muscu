@@ -8,6 +8,7 @@ import { Feel } from '@/data/feel';
 import { useLiens } from '@/data/liens-run';
 import { Notifs } from '@/data/notifs';
 import { MinuteurSync, MnPill, useMnPill } from '@/screens/minuteur/pill';
+import { attente } from '@/data/page-web';
 import { Rest } from '@/data/rest';
 import type { NotifData } from '@/data/sons';
 import { NATIVE, pillShown } from '@/data/shell';
@@ -59,6 +60,7 @@ export default function Home() {
 // fin du repos (cloche de la pilule = Profil › Réglages muscu) : suit le profil sur tous les onglets (bloc 2). Le profil n'est écrit
 // que quand on touche la cloche, jamais tout seul (sinon un téléphone neuf écraserait le profil du compte : taille, poids, objectif).
 // Composant à part : seul lui se redessine à chaque changement des données, pas toute l'app.
+const versOnglet = attente<string>(v => call('tab', v));
 function RestAlertSync() {
   const ver = useWebVersion();
   useEffect(() => { Rest.onAlertChange = on => { call('setRestAlert', on ? 'son' : 'vibr').catch(() => {}); }; return () => { Rest.onAlertChange = null; }; }, []);
@@ -77,10 +79,15 @@ function RestAlertSync() {
     return () => sub.remove();
   }, [ver > 0]); // eslint-disable-line react-hooks/exhaustive-deps
   // toucher un rappel ou la relance : l'app s'ouvre sur l'onglet Séance
+  // (24/12 : aussi quand l'app était fermée. iOS donne alors la notification avant que l'app écoute, on la relit ; et la page web n'est
+  // pas encore prête, la demande attend « ver »)
   useEffect(() => {
-    const sub = Notifications.addNotificationResponseReceivedListener(r => { const k = r.notification.request.content.data?.kind; if (k === 'rappel' || k === 'relance') call('tab', 'workout').catch(() => {}); });
+    const go = (r: Notifications.NotificationResponse) => { const k = r.notification.request.content.data?.kind; if (k === 'rappel' || k === 'relance') versOnglet.demander('workout'); };
+    const sub = Notifications.addNotificationResponseReceivedListener(r => { go(r); Notifications.clearLastNotificationResponse(); });
+    const r0 = Notifications.getLastNotificationResponse(); if (r0) { go(r0); Notifications.clearLastNotificationResponse(); }
     return () => sub.remove();
   }, []);
+  useEffect(() => { if (ver) versOnglet.essayer(); }, [ver]);
   return null;
 }
 

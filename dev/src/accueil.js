@@ -24,7 +24,7 @@ function tabResolve(el) {
   if (d.sub && v === "fridge") S.kTab = d.sub;
   if (d.sub && v === "progress") S.progTab = d.sub;
   if (v === "home") S.homeSub = null; // la barre du bas ramène toujours à l'Accueil, pas à « Stats du jour »
-  if (v === "progress") S.progSub = null; // la barre du bas et les tuiles ouvrent toujours l'écran principal de Progrès (bloc 3)
+  if (v === "progress") { S.progSub = null; S.pgY = 0; } // la barre du bas et les tuiles ouvrent toujours l'écran principal de Progrès (bloc 3)
   if (d.start && !liveWorkout() && ACT.startW && program()[d.start]) ACT.startW({ dataset: { v: d.start } }); // la séance a pu être renommée ou retirée par une synchro
   return v;
 }
@@ -479,8 +479,8 @@ Object.assign(ACT, {
   },
   homeCheer: el => { try { frCheer(el.dataset.uid, el.dataset.v); } catch (e) {} },
   // Stats du jour : l'écran « Voir plus », sa période, et « ＋ Ajouter mes pas » (Suivi du jour, toujours aujourd'hui)
-  statsOpen: () => { S.homeSub = "stats"; window.scrollTo(0, 0); render(); },
-  statsBack: () => { S.homeSub = null; render(); window.scrollTo(0, 0); },
+  statsOpen: () => { S.homeY = window.scrollY; S.homeSub = "stats"; window.scrollTo(0, 0); render(); },
+  statsBack: () => { S.homeSub = null; render(); window.scrollTo(0, S.homeY || 0); S.homeY = 0; }, // la page revient où elle était (24/12)
   statsPer: el => { S.statsPer = el.dataset.v; render(); },
   statsAddSteps: () => { S.day = todayKey(); openSheet(dailySheet); }
 });

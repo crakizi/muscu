@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { act, call, type LiveEx, openLive, openSeanceWeb, reduceLive, type SetRow, showWebTab, useSeance, useShell } from '@/data/bridge';
+import { act, call, echec, type LiveEx, onRetape, openLive, openSeanceWeb, reduceLive, type SetRow, showWebTab, useSeance, useShell } from '@/data/bridge';
 import { Chrono, ChronoBar, chronoAt } from '@/data/chrono';
 import '@/data/chrono-run';
 import { Ended } from '@/data/ended';
@@ -74,6 +74,13 @@ export function EndedToast() {
   return <View pointerEvents="none" style={[s.toast, { top: ins.top + 8, backgroundColor: t.text }]} accessibilityLiveRegion="polite"><Text style={[s.toastTxt, { color: t.page }]}>{ended.text}</Text></View>;
 }
 
+// onglet Séance retouché : la page remonte en haut (24/12)
+function useHaut() {
+  const r = useRef<ScrollViewInstance>(null);
+  useEffect(() => onRetape(() => r.current?.scrollTo({ y: 0, animated: true })), []);
+  return r;
+}
+
 function Loading({ t, ready }: { t: Tokens; ready: boolean }) {
   return <View style={{ flex: 1 }}><ScreenHeader title="Séance" t={t} /><View style={s.center}><ActivityIndicator /><Text style={[s.muted, { color: t.muted }]}>{ready ? 'Chargement de tes séances…' : 'Ouverture de l’app…'}</Text></View></View>;
 }
@@ -83,7 +90,7 @@ function Loading({ t, ready }: { t: Tokens; ready: boolean }) {
 // (les grandes cartes d'avant, idée Liftin'). Avec une app web pas encore mise à jour (pas de programme actif) : les cartes seules.
 function Choose({ t }: { t: Tokens }) {
   const { vm } = useSeance();
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(false), top = useHaut();
   const P = vm!.prog, nx = P?.next, D = vm!.deload, C = vm!.caps ?? {}, hab = vm!.lieuHab;
   // lieu de la prochaine séance, avant de commencer (17/12) ; « Ma salle » est dans la même feuille : pas de bouton en plus
   const pk = useSyncExternalStore(StartLieu.subscribe, StartLieu.snap, StartLieu.snap), lieu = C.lieu && hab ? lieuOf(pk, vm!.today, hab) : null;
@@ -110,15 +117,15 @@ function Choose({ t }: { t: Tokens }) {
   const others = nx ? vm!.programs.filter(p => p.name !== nx.name).length : 0;
   const when = nx?.rest ? `Repos aujourd’hui · prochaine séance ${nx.rest === 1 ? 'demain' : `dans ${nx.rest} jours`}` : 'Prochaine séance';
   return (
-    <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0 }]}>
+    <ScrollView ref={top} contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0 }]}>
       <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title="Séance" sub={P ? undefined : 'Choisis ta séance'} t={t} /></View>
       {!!vm!.autoClosed && (
         <View style={[s.ask, { backgroundColor: t.card, borderColor: t.roles.soft }]}>
           <Text style={[s.pbT, { color: t.text }]}>Séance {vm!.autoClosed.name} fermée toute seule</Text>
           <Text style={[s.pbS, { color: t.muted }]}>{vm!.autoClosed.h} h sans série · durée arrêtée à la dernière série ({vm!.autoClosed.min} min)</Text>
           <View style={s.askRow}>
-            <Pressable onPress={() => call('autoUndo', vm!.autoClosed!.id).catch(() => {})} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>Annuler</Text></Pressable>
-            <Pressable onPress={() => call('autoOk', vm!.autoClosed!.id).catch(() => {})} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.onAction }]}>OK</Text></Pressable>
+            <Pressable onPress={() => call('autoUndo', vm!.autoClosed!.id).catch(echec)} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>Annuler</Text></Pressable>
+            <Pressable onPress={() => call('autoOk', vm!.autoClosed!.id).catch(echec)} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.onAction }]}>OK</Text></Pressable>
           </View>
         </View>
       )}
@@ -133,11 +140,11 @@ function Choose({ t }: { t: Tokens }) {
               <Text style={[s.pbT, { color: t.text }]}>🩹 {vm!.follow.title}</Text>
               <Text style={[s.pbS, { color: t.muted }]}>{vm!.follow.ago}</Text>
             </View>
-            <Pressable onPress={() => call('painLater', vm!.follow!.zone).catch(() => {})} hitSlop={10} accessibilityRole="button" accessibilityLabel="Plus tard"><Text style={{ color: t.muted, fontSize: 17 }}>✕</Text></Pressable>
+            <Pressable onPress={() => call('painLater', vm!.follow!.zone).catch(echec)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Plus tard"><Text style={{ color: t.muted, fontSize: 17 }}>✕</Text></Pressable>
           </View>
           <View style={s.askRow}>
-            <Pressable onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); call('painRemove', vm!.follow!.zone).catch(() => {}); }} style={[s.askBtn, { backgroundColor: t.fn.ok }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: '#FFFFFF' }]}>Je n’ai plus mal</Text></Pressable>
-            <Pressable onPress={() => call('painLater', vm!.follow!.zone).catch(() => {})} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>Encore un peu</Text></Pressable>
+            <Pressable onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); call('painRemove', vm!.follow!.zone).catch(echec); }} style={[s.askBtn, { backgroundColor: t.fn.ok }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: '#FFFFFF' }]}>Je n’ai plus mal</Text></Pressable>
+            <Pressable onPress={() => call('painLater', vm!.follow!.zone).catch(echec)} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>Encore un peu</Text></Pressable>
           </View>
         </View>
       )}
@@ -182,8 +189,8 @@ function Choose({ t }: { t: Tokens }) {
           <Text style={[s.pbS, { color: t.muted }]}>{D.until ? `Jusqu’au ${dayLabel(D.until, vm!.today || '')} : mêmes exercices et mêmes charges, environ moitié moins de séries, 3-4 reps en réserve.`
             : `Ta fatigue s’accumule depuis ${(D.weeks ?? 0) >= 2 ? `${D.weeks} semaines` : 'plusieurs semaines'}${D.why?.length ? ` : ${D.why.join(' · ')}` : ''}. Pendant 7 jours : mêmes charges, moitié moins de séries.`}</Text>
           <View style={s.askRow}>
-            <Pressable onPress={() => { Haptics.selectionAsync(); call('deload', D.until ? 'Stop' : 'Snooze').catch(() => {}); }} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>{D.until ? 'Arrêter la décharge' : 'Pas maintenant'}</Text></Pressable>
-            {!D.until && <Pressable onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); call('deload', 'Start').catch(() => {}); }} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.onAction }]}>Cette semaine</Text></Pressable>}
+            <Pressable onPress={() => { Haptics.selectionAsync(); call('deload', D.until ? 'Stop' : 'Snooze').catch(echec); }} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>{D.until ? 'Arrêter la décharge' : 'Pas maintenant'}</Text></Pressable>
+            {!D.until && <Pressable onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); call('deload', 'Start').catch(echec); }} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.onAction }]}>Cette semaine</Text></Pressable>}
           </View>
         </View>
       )}
@@ -229,12 +236,12 @@ function Choose({ t }: { t: Tokens }) {
 // grand avec « Reprendre » (pas de « Commencer » : une seule séance à la fois). La pastille au-dessus des onglets reste visible.
 function LiveIdle({ t }: { t: Tokens }) {
   const { vm } = useSeance(); const live = vm!.live!;
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now()), top = useHaut();
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(iv); }, []);
   const ex = live.ex.filter(e => !e.hidden), done = ex.filter(e => e.sets.some(x => !x.wu)).length, n = ex.reduce((a, e) => a + e.sets.filter(x => !x.wu).length, 0);
   const dur = (live.paused ?? now) - (live.durBase ?? live.start);
   return (
-    <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 100 }]}>
+    <ScrollView ref={top} contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 100 }]}>
       <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title="Séance" t={t} /></View>
       <View style={[s.prog, { backgroundColor: t.hero }]}>
         <Text style={[s.sup, { color: t.onHero }]}>SÉANCE EN COURS</Text>
@@ -292,7 +299,7 @@ function Live({ t }: { t: Tokens }) {
   const [undo, setUndo] = useState<{ text: string; run: () => void } | null>(null);
   const [optim, setOptim] = useState<Optim>({});
   const asked = useRef(new Set<string>());
-  const scroll = useRef<ScrollViewInstance>(null); const ys = useRef<Record<number, number>>({});
+  const scroll = useHaut(); const ys = useRef<Record<number, number>>({});
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(iv); }, []);
   useEffect(() => { if (!banner) return; const to = setTimeout(() => setBanner(null), 3000); return () => clearTimeout(to); }, [banner]);
   useEffect(() => { if (!undo) return; const to = setTimeout(() => setUndo(null), 5000); return () => clearTimeout(to); }, [undo]);
@@ -443,8 +450,8 @@ function Live({ t }: { t: Tokens }) {
   // ---- en-tête ----
   const base = live.durBase ?? live.start, durMs = (live.paused ?? now) - base;
   const ask = !live.paused && live.lastAct && !(live.askOff && live.askOff >= live.lastAct) && now - live.lastAct >= 15 * 60000 ? { since: live.lastAct, min: Math.floor((now - live.lastAct) / 60000) } : live.ask ?? null;
-  const pause = () => { Haptics.selectionAsync(); call('pause').catch(() => {}); };
-  const resume = () => { Haptics.selectionAsync(); call('resume').catch(() => {}); };
+  const pause = () => { Haptics.selectionAsync(); call('pause').catch(echec); };
+  const resume = () => { Haptics.selectionAsync(); call('resume').catch(echec); };
   // barre du bas (choix B, 17/12) : ses boutons font la même chose que ■ / ▶ / ✓ de la ligne
   const barRows = chi >= 0 ? rowsOf(chi) : null, barAt = barRows ? chronoRow(barRows) : -1;
   const barLabel = chi >= 0 && barAt >= 0 ? `${exOf(chi).name} · série ${barRows![barAt].label}` : '';
@@ -459,18 +466,18 @@ function Live({ t }: { t: Tokens }) {
   useEffect(() => () => ChronoBar.set(null), []);
   const cancel = () => Alert.alert('Abandonner la séance ?', 'Les séries notées seront supprimées.', [{ text: 'Non', style: 'cancel' }, { text: 'Oui, supprimer', style: 'destructive', onPress: () => { Rest.stop(); Chrono.clear(); act('cancel'); } }]);
   const fixDur = () => Alert.prompt('Corriger la durée', 'Durée de la séance en minutes (les pauses restent enlevées)', [{ text: 'Annuler', style: 'cancel' },
-    { text: 'Enregistrer', onPress: (v?: string) => { const m = parseFloat(String(v || '').replace(',', '.')); if (m >= 0) call('setDur', m).catch(() => {}); } }], 'plain-text', String(Math.round(durMs / 60000)), 'number-pad');
-  const note = () => Alert.prompt('Note de séance', 'Sensations, douleurs, machine prise…', [{ text: 'Annuler', style: 'cancel' }, { text: 'Enregistrer', onPress: (v?: string) => { call('note', v ?? '').catch(() => {}); } }], 'plain-text', live.notes ?? '');
+    { text: 'Enregistrer', onPress: (v?: string) => { const m = parseFloat(String(v || '').replace(',', '.')); if (m >= 0) call('setDur', m).catch(echec); } }], 'plain-text', String(Math.round(durMs / 60000)), 'number-pad');
+  const note = () => Alert.prompt('Note de séance', 'Sensations, douleurs, machine prise…', [{ text: 'Annuler', style: 'cancel' }, { text: 'Enregistrer', onPress: (v?: string) => { call('note', v ?? '').catch(echec); } }], 'plain-text', live.notes ?? '');
   const today = () => ActionSheetIOS.showActionSheetWithOptions({ title: 'Réglages de cette séance', message: 'Pour aujourd’hui seulement',
     options: [`Noter le RIR : ${live.rirToday === false ? 'non' : 'oui'}`, `Séance légère (décharge) : ${live.light ? 'oui' : 'non'}`, 'OK'], cancelButtonIndex: 2 },
-    i => { if (i === 0) call('todaySet', 'rir', live.rirToday === false).catch(() => {}); else if (i === 1) call('todaySet', 'light', !live.light).catch(() => {}); });
+    i => { if (i === 0) call('todaySet', 'rir', live.rirToday === false).catch(echec); else if (i === 1) call('todaySet', 'light', !live.light).catch(echec); });
   // « Ma salle », lot D (11/12) : le lieu du jour. Feuille iOS « Où t'entraînes-tu aujourd'hui ? » : les trois lieux, « habituel » sur le lieu
   // habituel, une coche sur celui d'aujourd'hui ; le choix vaut pour cette séance seulement
   const lieuJour = () => { const L = live.lieu; if (!L) return; const O = LIEUX;
     Haptics.selectionAsync();
     ActionSheetIOS.showActionSheetWithOptions({ title: 'Où t’entraînes-tu aujourd’hui ?', message: 'Seulement pour cette séance. Ton lieu habituel ne change pas.',
       options: [...O.map(([k, n]) => `${k === L.id ? '✓ ' : ''}${n}${k === L.hab ? ' · habituel' : ''}`), 'Annuler'], cancelButtonIndex: 3 },
-      i => { if (i < 3 && O[i][0] !== L.id) call('lieuSet', O[i][0]).catch(() => {}); }); };
+      i => { if (i < 3 && O[i][0] !== L.id) call('lieuSet', O[i][0]).catch(echec); }); };
   const openDay = () => { if (navOnce()) router.push({ pathname: '/jour-seance', params: { k: live.day } }); };
   const more = () => {
     const items: [string, () => void][] = [];
@@ -556,8 +563,8 @@ function Live({ t }: { t: Tokens }) {
           <View style={[s.ask, { backgroundColor: t.card, borderColor: t.roles.soft }]}>
             <Text style={[s.pbT, { color: t.text }]}>Pas de série depuis {fmtDur(ask.min * 60000).replace(/ /g, '\u00a0')}</Text><Text style={[s.pbS, { color: t.muted }]}>On met la séance en pause ?</Text>
             <View style={s.askRow}>
-              <Pressable onPress={() => { Haptics.selectionAsync(); call('pause', ask.since).catch(() => {}); }} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.onAction }]}>Pause depuis {fmtDur(ask.min * 60000).replace(/ /g, '\u00a0')}</Text></Pressable>
-              <Pressable onPress={() => call('askOff').catch(() => {})} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>Je continue</Text></Pressable>
+              <Pressable onPress={() => { Haptics.selectionAsync(); call('pause', ask.since).catch(echec); }} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.onAction }]}>Pause depuis {fmtDur(ask.min * 60000).replace(/ /g, '\u00a0')}</Text></Pressable>
+              <Pressable onPress={() => call('askOff').catch(echec)} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>Je continue</Text></Pressable>
             </View>
           </View>
         ) : null}
@@ -569,7 +576,7 @@ function Live({ t }: { t: Tokens }) {
                 focus={focus?.i === i ? { row: focus.row, field: focus.field } : null} pad={focus?.i === i ? pad : null} bubble={bubble?.i === i ? bubble.row : null}
                 chrono={chi === i && chx ? { row: chronoRow(rows), on: !!chr.run, key: chx.key, goal: chx.goal, sec: chr.held?.sec ?? 0 } : null}
                 onChrono={row => Mn.ask(() => chronoGo(i, row))} onChronoStop={() => { chronoStop(focus ? close() : null); }} onChronoCancel={chronoReset}
-                onRemoved={text => setUndo({ text, run: () => { call('unremoveEx').catch(() => {}); } })}
+                onRemoved={text => setUndo({ text, run: () => { call('unremoveEx').catch(echec); } })}
                 onCell={(row, f) => openCell(i, row, f)} onCheck={row => check(i, row)} onRemove={row => remove(i, row)} onAdd={() => add(i)} onRec={row => setBubble(row == null ? null : { i, row })} onNum={row => openType(i, row)} onDone={() => { const res = focus?.i === i ? close() : null; if (chi === i) chronoStop(res); act('done', { i }); Haptics.selectionAsync(); }} />
             </View>
           );

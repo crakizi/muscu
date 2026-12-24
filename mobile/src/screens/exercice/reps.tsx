@@ -1,4 +1,4 @@
-import { call, type ExAt } from '@/data/bridge';
+import { call, echecFen, type ExAt } from '@/data/bridge';
 import { WheelRow } from '@/screens/exercice/wheel-row';
 import type { Tokens } from '@/theme';
 
@@ -10,7 +10,7 @@ export function RangeRow({ at, rr, t }: { at: ExAt; rr: [number, number]; t: Tok
   const cur = `${rr[0]}-${rr[1]}`, values = RANGES.includes(cur) ? RANGES : [...RANGES, cur];
   return (
     <WheelRow label="Reps visées" value={cur} values={values} fmt={v => v} t={t}
-      onPick={v => { const [a, b] = v.split('-').map(Number); call('setRange', at, a, b).catch(() => {}); }}
+      onPick={v => { const [a, b] = v.split('-').map(Number); call('setRange', at, a, b).catch(echecFen); }}
       a11y={v => `Reps visées : de ${v.replace('-', ' à ')}`}
       hint="La charge conseillée et l'objectif suivent cette fourchette." />
   );
