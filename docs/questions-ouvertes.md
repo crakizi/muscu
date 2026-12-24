@@ -79,7 +79,6 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | A15 | 24/12 | Comptes | « Supprimer mon compte » : donner l'accord pour installer `dev/supprimer-compte.sql` dans Supabase, puis l'essayer avec un compte d'essai | `journal.md` 24/12 |
 | A16 | 24/12 | Sécurité | Donner l'accord pour appliquer `dev/migrations/2026-12-24-1-droits.sql` : un visiteur sans compte n'a plus aucun droit sur les documents | `dev/migrations/LISEZMOI.md` |
 | A17 | 24/12 | Sécurité | Donner l'accord pour appliquer `dev/migrations/2026-12-24-2-limites.sql` : un compte ne peut pas remplir la base | `dev/migrations/LISEZMOI.md` |
-| A18 | 24/12 | Sécurité | Donner l'accord pour appliquer `dev/migrations/2026-12-24-3-musique.sql` : fermer une fonction de la musique qui ne sert pas encore | `dev/migrations/LISEZMOI.md` |
 | A19 | 24/12 | Sécurité | Activer la double authentification (application ou clé, jamais par SMS) sur GitHub, Supabase, Google et Expo, et garder les codes de secours hors ligne | `checklist-securite.md` |
 | A20 | 24/12 | Sécurité | Activer les réglages gratuits de GitHub : analyse des secrets, blocage à l'envoi, alertes des dépendances, CodeQL, protection de `main` | `checklist-securite.md` |
 

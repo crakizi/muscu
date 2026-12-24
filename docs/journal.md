@@ -2,6 +2,10 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 25/12/2026 — Base : dépôt de la musique fermé (appliqué sur Supabase, « Oui, ferme-le » de Vuthy)
+- `dev/migrations/2026-12-24-3-musique.sql` appliqué, et rien d'autre. Contrôlé après : plus aucun droit de lecture, d'écriture ou d'appel, avec ou sans compte ; aucune donnée effacée (il n'y en avait pas) ; les droits des autres tables n'ont pas changé.
+- Pour connecter Spotify un jour : rouvrir autrement, réservé à une personne connectée (`securite.md`).
+
 ## 25/12/2026 — Accord unique à l'inscription (branche `claude/securite-suite-3ec291`, pas publié, pas poussé)
 - **Choix de Vuthy (Q85)** : une seule demande, à « Créer le compte », sans nommer le service d'analyse ; son nom est dans la politique de confidentialité. Jamais de question au moment de la photo.
 - **Dans l'app** : « J'accepte » ou « Non merci, je note à la main » ; les deux créent le compte. Sans « oui », un compte n'envoie rien à analyser (textes, photos, images de plats). Se change dans Profil.
