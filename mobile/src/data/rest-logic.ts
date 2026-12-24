@@ -9,6 +9,10 @@ export const startTitle = (end: number) => `Repos jusqu’à ${hhmm(end)}`;
 // « Élévations latérales · série 3 ensuite »
 export const nextLabel = (name: string, nextSet: number) => `${name} · série ${nextSet} ensuite`;
 
+// premier repos : on explique avant la question de l'iPhone (24/12), qu'il ne pose qu'une fois. Pas si c'est déjà accordé, déjà refusé dans
+// l'iPhone, ou si la personne a déjà dit « Non merci » (Profil › Notifications permet toujours de les allumer)
+export const expliquer = (p: { granted: boolean; canAskAgain: boolean }, non: boolean) => !p.granted && p.canAskAgain && !non;
+
 // fin constatée plus de 3 s en retard = l'app était fermée : la notification a déjà sonné, on ne rejoue pas son + vibration
 export const isLateEnd = (now: number, end: number, late = 3000) => now - end > late;
 

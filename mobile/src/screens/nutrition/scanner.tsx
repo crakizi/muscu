@@ -1,8 +1,8 @@
 import { type BarcodeScanningResult, CameraView, useCameraPermissions } from 'expo-camera';
 import { Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { router, Stack } from 'expo-router';
-import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { call } from '@/data/bridge';
@@ -15,7 +15,10 @@ import { font, radius, space, useTokens } from '@/theme';
 // Produit inconnu (lot L0, 18/12) : « Saisir l'étiquette » (nom + valeurs pour 100 g) ou « Réessayer ».
 export function Scanner({ k, meal = '' }: { k: string; meal?: string }) {
   const t = useTokens('nutrition'); const ins = useSafeAreaInsets();
-  const [perm, ask] = useCameraPermissions();
+  const [perm, ask, relire] = useCameraPermissions();
+  // refusée une fois : l'iPhone ne repose plus la question, le bouton ne faisait rien. On ouvre les Réglages, et on relit au retour (24/12)
+  const bloque = !!perm && !perm.granted && !perm.canAskAgain;
+  useEffect(() => { if (!bloque) return; const sub = AppState.addEventListener('change', st => { if (st === 'active') relire(); }); return () => sub.remove(); }, [bloque, relire]);
   const [food, setFood] = useState<Food | null>(null);
   const [state, setState] = useState<'scan' | 'busy' | 'unknown' | 'label'>('scan');
   const [code, setCode] = useState('');
@@ -54,7 +57,7 @@ export function Scanner({ k, meal = '' }: { k: string; meal?: string }) {
       ) : (
         <View style={s.center}>
           <Text style={s.white}>L’app a besoin de la caméra pour lire les codes-barres.</Text>
-          <Pressable onPress={ask} style={[s.btn, { backgroundColor: t.roles.pastel }]}><Text style={[s.btnTxt, { color: t.roles.hero }]}>Autoriser la caméra</Text></Pressable>
+          <Pressable onPress={bloque ? () => { Linking.openSettings().catch(() => {}); } : ask} style={[s.btn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button"><Text style={[s.btnTxt, { color: t.roles.hero }]}>{bloque ? 'Ouvrir les Réglages' : 'Autoriser la caméra'}</Text></Pressable>
         </View>
       )}
       {perm?.granted && <View pointerEvents="none" style={s.frame} />}

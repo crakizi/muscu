@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ExThumb } from '@/components/ex-thumb';
-import { call, useSeance, type LiveEx } from '@/data/bridge';
+import { call, echecFen, type LiveEx, useSeance } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
 import { navOnce } from '@/data/once';
 import { orderAfterMove, removeInfo, removeText, visibleIdx } from '@/data/seance-edit';
@@ -30,13 +30,13 @@ export function EditSeance() {
   const rows: Row[] = visibleIdx(live.ex).map(i => { const e = live.ex[i]; seen[e.id] = (seen[e.id] || 0) + 1; return { i, e, key: `${e.id}#${seen[e.id]}` }; });
   const move = (from: number, to: number) => {
     const order = orderAfterMove(live.ex, from, to); if (order.every((v, j) => v === j)) return;
-    Haptics.selectionAsync(); call<boolean>('order', order).catch(() => {});
+    Haptics.selectionAsync(); call<boolean>('order', order).catch(echecFen);
   };
   const remove = (r: Row) => {
     const tx = removeText(r.e.name, r.e.sets.length);
     Alert.alert(tx.title, tx.msg || undefined, [{ text: 'Annuler', style: 'cancel' }, { text: 'Retirer', style: 'destructive', onPress: () => {
       Chrono.cancel(`${live.id}:${r.e.id}`); // son chrono s'arrête sans rien noter
-      call('removeEx', r.i).then(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
+      call('removeEx', r.i).then(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(echecFen);
     } }]);
   };
   const add = () => { if (navOnce()) router.push('/ajout-exercice'); };

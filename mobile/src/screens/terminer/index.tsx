@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 
-import { call, useSeance } from '@/data/bridge';
+import { call, echecFen, useSeance } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
 import { Ended, endedText } from '@/data/ended';
 import { navOnce } from '@/data/once';
@@ -42,7 +42,7 @@ export function FinishSeance() {
       if (router.canGoBack()) router.back();
       if (recs.length) { DayRecords.set({ name: info.name, recs }); setTimeout(() => router.push('/records-jour' as never), 450); }
       VoiceOffer.check(recs.length ? -1 : 900); // voix du coach : proposée une seule fois (après « Records du jour » s'il s'ouvre)
-    }).catch(() => setBusy(false));
+    }).catch(() => { setBusy(false); echecFen(); });
   };
   if (!info) return <View style={[s.center, { backgroundColor: t.page }]}><ActivityIndicator /></View>;
   const changed = !!info.lines?.length, boxes = changed && info.lines!.every(l => !!l.key);

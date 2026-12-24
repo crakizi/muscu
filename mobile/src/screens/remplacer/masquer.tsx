@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ExThumb } from '@/components/ex-thumb';
-import { call } from '@/data/bridge';
+import { call, echecFen } from '@/data/bridge';
 import { font, radius, space, useTokens } from '@/theme';
 
 // C7 « Ne plus me le proposer » (maquette validée par Vuthy le 06/12) : on dit ce qui se passe et qu'on peut le remettre.
@@ -15,7 +15,7 @@ export function HideEx({ i, name, img, id }: { i: number; name: string; img: str
   const [busy, setBusy] = useState(false);
   const ok = async () => {
     if (busy) return; setBusy(true);
-    try { await call('hideLive', i); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); } catch {}
+    try { await call('hideLive', i); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); } catch { setBusy(false); echecFen(); return; }
     router.back();
   };
   return (

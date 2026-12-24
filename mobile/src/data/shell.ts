@@ -57,3 +57,8 @@ export const pillShown = (sh: Shell, live: boolean) => live && !(sh.tab === 'sea
 // glissé vers le bas : réduire si on a tiré assez loin (un quart de l'écran) ou assez vite (geste « lancé ») ;
 // « worklet » : appelée aussi pendant le geste, hors du fil JavaScript (sans effet dans les tests)
 export function dragReduces(dy: number, vy: number, h: number) { 'worklet'; return dy > Math.min(160, h * 0.25) || (vy > 900 && dy > 24); }
+
+// onglet Séance touché alors qu'il est déjà affiché : remonter en haut (24/12). ms : temps depuis le dernier changement d'onglet ;
+// au premier toucher, la page web annonce l'onglet deux fois de suite (« act » puis « nav ») : ce n'est pas un deuxième toucher
+export const retape = (sh: Shell, v: string, via: Via, live: boolean, ms: number) =>
+  via === 'nav' && v === 'workout' && sh.web === v && sh.tab === 'seance' && (sh.open || !live) && ms > 500;

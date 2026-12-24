@@ -14,7 +14,7 @@ import { font, radius, space, type Tokens } from '@/theme';
 // (feuille « Type de série », src/screens/type-serie). Reps d'un rest-pause / myo-reps : la virgule devient « + » (6+3+2).
 // Couleurs des types : W orange, D bleu, F rouge (le rouge = l'échec, jamais « moins bien que la dernière fois »), techniques avancées
 // en gris neutre (jamais de rouge).
-export const kindColor = (k: Kind, t: Tokens) => (k === 'w' ? t.fn.warnFill : k === 'd' ? t.fn.info : k === 'f' ? t.fn.err : isTech(k) ? t.text : t.muted);
+export const kindColor = (k: Kind, t: Tokens) => (k === 'w' ? t.fn.warnInk : k === 'd' ? t.fn.info : k === 'f' ? t.fn.err : isTech(k) ? t.text : t.muted);
 
 // hauteur du pavé ouvert (0 = fermé) : la pilule de repos et le message « Annuler » se posent au-dessus
 let padH = 0; const padL = new Set<() => void>();

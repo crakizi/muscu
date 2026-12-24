@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { dragReduces, navMark, onTab, openSeance, pillShown, reduceSeance, type Shell, SHELL0 } from './shell.ts';
+import { dragReduces, navMark, onTab, openSeance, pillShown, reduceSeance, retape, type Shell, SHELL0 } from './shell.ts';
 
 const on = (sh: Shell, ...steps: [string, 'nav' | 'act' | 'init' | 'resize'][]) => steps.reduce((s, [v, via]) => onTab(s, v, via), sh);
 
@@ -78,4 +78,15 @@ test('glissé vers le bas : assez loin ou lancé vite', () => {
   assert.equal(dragReduces(170, 0, 800), true); assert.equal(dragReduces(120, 0, 800), false);
   assert.equal(dragReduces(60, 1200, 800), true); assert.equal(dragReduces(10, 1500, 800), false); // simple tap appuyé : non
   assert.equal(dragReduces(130, 0, 500), true); // petit écran : un quart de la hauteur
+});
+
+test('onglet Séance retouché : on remonte en haut ; pas au premier toucher, ni quand il rouvre la séance réduite', () => {
+  const sh = on(SHELL0, ['home', 'init'], ['workout', 'act']);
+  assert.equal(retape(sh, 'workout', 'nav', false, 5), false); // même toucher (« act » puis « nav »)
+  assert.equal(retape(sh, 'workout', 'nav', false, 3000), true);
+  assert.equal(retape(sh, 'workout', 'act', false, 3000), false);
+  assert.equal(retape(sh, 'home', 'nav', false, 3000), false);
+  assert.equal(retape(reduceSeance(sh).sh, 'workout', 'nav', true, 3000), false); // séance réduite : le toucher la rouvre
+  assert.equal(retape(sh, 'workout', 'nav', true, 3000), true);
+  assert.equal(retape(SHELL0, 'workout', 'nav', false, 3000), false); // on arrive d'un autre onglet
 });

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActionSheetIOS, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BodyViewer } from '@/components/body-viewer';
-import { call, type ExAt, type ExSheet, useSeance, useWebVersion, type Variant } from '@/data/bridge';
+import { call, echecFen, type ExAt, type ExSheet, useSeance, useWebVersion, type Variant } from '@/data/bridge';
 import { setExMedia } from '@/data/exmedia';
 import { fmtHistDay, hcMerge, type HRaw } from '@/data/history';
 import { isWorkSet, type MSet, sugM, sugPillM } from '@/data/measure';
@@ -58,11 +58,11 @@ export function ResumeView({ x, at, i, live, t, dark, show3d, onRefus }: {
 
   // « Lier en superset » (bloc 2, livraison C) : choisir un exercice déjà dans la séance, sans recherche ; « Délier » pour annuler
   const superset = () => {
-    if (me?.ss) { call('ssUnlink', i).then(() => router.back()).catch(() => {}); return; }
+    if (me?.ss) { call('ssUnlink', i).then(() => router.back()).catch(echecFen); return; }
     const L = lx.map((e, j) => ({ e, j })).filter(({ e, j }) => j !== i && !e.hidden && !e.dropped && !e.swapped);
     if (!L.length) { Alert.alert('Superset', 'Aucun autre exercice dans la séance.'); return; }
     ActionSheetIOS.showActionSheetWithOptions({ title: 'Lier en superset avec…', message: 'On enchaîne les deux ; le repos se lance après le dernier.', options: [...L.map(({ e }) => e.name + (e.ss ? `  (superset ${e.ss})` : '')), 'Annuler'], cancelButtonIndex: L.length },
-      k => { if (k < L.length) call('ssLink', i, L[k].j).then(() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); router.back(); }).catch(() => {}); });
+      k => { if (k < L.length) call('ssLink', i, L[k].j).then(() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); router.back(); }).catch(echecFen); });
   };
   const del = () => Alert.alert(`Supprimer « ${x.name} » ?`, 'Il disparaît de la recherche et des programmes. Tes séances passées le gardent.', [
     { text: 'Annuler', style: 'cancel' },

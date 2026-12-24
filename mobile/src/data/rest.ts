@@ -7,14 +7,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { AppState } from 'react-native';
+import { Alert, AppState } from 'react-native';
 
 import { Feel } from './feel';
 import { Notifs } from './notifs';
-import { isLateEnd, restoreRest, startTitle } from './rest-logic';
+import { expliquer, isLateEnd, restoreRest, startTitle } from './rest-logic';
 import { countBeat, restNotif } from './sons';
 
-const KEY = 'muscu_rest_live', KEY_ALERT = 'muscu_rest_alert', NID = 'muscu-rest';
+const KEY = 'muscu_rest_live', KEY_ALERT = 'muscu_rest_alert', KEY_NON = 'muscu_rest_notif_non', NID = 'muscu-rest';
 // say : la phrase de la voix à la fin (« Repos fini. Développé couché, série 3… ») ; cd : dernier chiffre du décompte joué
 const R = { end: 0, total: 0, exId: '', label: '', alert: true, ended: false, say: '', cd: null as number | null };
 const listeners = new Set<() => void>();
@@ -33,6 +33,16 @@ Notifications.setNotificationHandler({
 
 // ---- notifications (une seule à la fois, même identifiant : « Repos terminé » prend la place de « jusqu'à … ») ----
 let asked = false;
+// en dehors de la file des notifications : la question peut rester à l'écran, le repos suivant n'attend pas la réponse
+async function askOnce() {
+  asked = true;
+  try {
+    const p = await Notifications.getPermissionsAsync(); if (!expliquer(p, (await AsyncStorage.getItem(KEY_NON)) === '1')) return;
+    Alert.alert('Te prévenir à la fin du repos ?', 'Même avec l’écran verrouillé ou dans une autre app. L’iPhone va te demander ton accord. Tu peux changer d’avis dans Profil › Notifications.', [
+      { text: 'Non merci', style: 'cancel', onPress: () => { AsyncStorage.setItem(KEY_NON, '1').catch(() => {}); } },
+      { text: 'Oui, me prévenir', onPress: () => { Notifications.requestPermissionsAsync().then(r => { if (r.granted) syncNotifs(); }).catch(() => {}); } }]);
+  } catch {}
+}
 async function clearNotifs() {
   try { await Notifications.cancelScheduledNotificationAsync(NID); } catch {}
   try { await Notifications.dismissNotificationAsync(NID); } catch {}
@@ -44,7 +54,7 @@ async function doSync() {
   if (!R.end || !restNotif(Notifs.data()) || R.ended || R.end <= Date.now() + 1000) return;
   const snd = R.alert && !Feel.get().off;
   try {
-    if (!asked) { asked = true; const p = await Notifications.getPermissionsAsync(); if (!p.granted) await Notifications.requestPermissionsAsync(); }
+    if (!asked) askOnce();
     await Notifications.scheduleNotificationAsync({ identifier: NID, content: { title: startTitle(R.end), body: R.label || 'Série suivante ensuite', sound: false, data: { kind: 'start' } }, trigger: null });
     await new Promise(r => setTimeout(r, 400)); // la notif du début est livrée avant de programmer la fin (même identifiant)
     if (!R.end || R.ended) return;

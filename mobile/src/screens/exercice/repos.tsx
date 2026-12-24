@@ -1,4 +1,4 @@
-import { call, type ExAt } from '@/data/bridge';
+import { call, echecFen, type ExAt } from '@/data/bridge';
 import { WheelRow } from '@/screens/exercice/wheel-row';
 import type { Tokens } from '@/theme';
 
@@ -10,7 +10,7 @@ export const fmtRest = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).pa
 export function ReposRow({ at, sec, t }: { at: ExAt; sec: number; t: Tokens }) {
   return (
     <WheelRow label="Repos" value={sec} values={VALUES} fmt={fmtRest} t={t}
-      onPick={n => { call('setRest', at, n).catch(() => {}); }}
+      onPick={n => { call('setRest', at, n).catch(echecFen); }}
       a11y={v => `Repos après chaque série : ${Math.floor(v / 60)} minutes ${v % 60 ? `${v % 60} secondes` : ''}`}
       hint="Démarre après chaque série de cet exercice. −15 s / +15 s ne changent que le repos en cours." />
   );

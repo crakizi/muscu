@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { hhmm, isLateEnd, nextLabel, restoreRest, startTitle } from './rest-logic.ts';
+import { expliquer, hhmm, isLateEnd, nextLabel, restoreRest, startTitle } from './rest-logic.ts';
 
 const at = (h: number, m: number) => new Date(2026, 10, 29, h, m, 30).getTime();
 
@@ -29,4 +29,11 @@ test('reprise au lancement : seulement un repos encore en cours', () => {
   assert.equal(restoreRest(null, now), null);
   assert.equal(restoreRest({ end: 'demain' }, now), null);
   assert.deepEqual(restoreRest({ end: now + 1000, total: 60 }, now), { end: now + 1000, total: 60, exId: '', label: '' });
+});
+
+test('autorisation des notifications : expliquée avant la question de l’iPhone, une seule fois', () => {
+  assert.equal(expliquer({ granted: false, canAskAgain: true }, false), true);
+  assert.equal(expliquer({ granted: false, canAskAgain: true }, true), false); // « Non merci » : on n'insiste pas
+  assert.equal(expliquer({ granted: true, canAskAgain: true }, false), false);
+  assert.equal(expliquer({ granted: false, canAskAgain: false }, false), false); // refusé dans l'iPhone : la question ne s'affiche plus
 });

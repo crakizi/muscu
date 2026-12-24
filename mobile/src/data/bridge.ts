@@ -9,7 +9,8 @@ import type { WebView } from 'react-native-webview';
 
 import EXLIB from './exlib.json';
 import { editInject } from './edit-inject';
-import { Ended } from './ended';
+import { ECHEC, Ended } from './ended';
+import { ongletARendre } from './page-web';
 import { Feel } from './feel';
 import { Notifs } from './notifs';
 import { endInject } from './end-inject';
@@ -22,7 +23,7 @@ import { StartLieu } from './start-lieu';
 import { setUnits } from './unites';
 import { bestsJs, type Bests } from './records-live';
 import type { LSet, Pend, Sib } from './seance-rows';
-import { navMark, onTab, openSeance, reduceSeance, type Shell, SHELL0, type Via } from './shell';
+import { navMark, onTab, openSeance, reduceSeance, retape, type Shell, SHELL0, type Via } from './shell';
 import type { MSet, Mt, Prior } from './measure';
 import type { Sug } from './sug';
 
@@ -94,7 +95,15 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach(f => f());
 
 export function setWeb(w: WebView | null) { web = w; }
-export function webLoading() { ready = false; snap = { vm, ready }; } // la page web se recharge (mise à jour) : attendre « ready »
+export function webLoading() { // la page web se recharge (mise à jour) : attendre « ready » ; ce qui attendait une réponse n'en aura pas
+  ready = false; snap = { vm, ready };
+  pending.forEach(p => { clearTimeout(p.to); p.ko(new Error('La page se recharge')); }); pending.clear();
+}
+// page web arrêtée par l'iPhone (24/12) : rechargée par web-app.tsx, puis on revient sur l'onglet où l'on était
+let rendre: string | null = null;
+export function webStopped() { rendre = ongletARendre(shell.web); webLoading(); }
+// page « Réessayer » : les écrans natifs et la pastille ne doivent pas la cacher
+export function webFailed() { rendre = null; webLoading(); showWeb(); }
 
 // Code ajouté dans la page web (après chargement) : expose __mb.vm() / __mb.act() et
 // envoie les clics sur « Séance » vers l'écran natif.
@@ -792,6 +801,13 @@ const sSub = (f: () => void) => { sListeners.add(f); return () => { sListeners.d
 const sGet = () => shell;
 const setShell = (o: Partial<Shell>) => { shell = { ...shell, ...o }; sListeners.forEach(f => f()); };
 export function useShell() { return useSyncExternalStore(sSub, sGet, sGet); }
+// onglet Séance touché alors qu'on y est déjà : l'écran remonte en haut (24/12, comme les pages web)
+let webAt = 0; const topL = new Set<() => void>();
+export function onRetape(f: () => void) { topL.add(f); return () => { topL.delete(f); }; }
+// une écriture n'a pas abouti : le dire (24/12 ; avant, rien ne s'affichait). echec : message en haut des onglets ; echecFen : dans une
+// fenêtre, qui cacherait ce message
+export const echec = () => Ended.show(ECHEC);
+export const echecFen = () => Alert.alert('Pas enregistré', 'L’app n’a pas répondu. Réessaie.');
 // « Version complète » : montrer l'onglet web tel quel (jusqu'au prochain toucher dans la barre)
 export function showWebTab(v: string, k?: string | null) { setShell({ tab: null }); call('tab', v, k).catch(() => {}); }
 // la page web telle qu'elle est (une feuille de l'app web va s'ouvrir dessus : la question du lieu de « Ma salle »)
@@ -847,14 +863,19 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
   if (m.type === 'pill') { setPillOff(!!(m as { off?: boolean }).off); return; }
   if (m.type === 'res' && m.id != null) { const p = pending.get(m.id); if (p) { clearTimeout(p.to); pending.delete(m.id); if (m.error) p.ko(new Error(m.error)); else p.ok(m.value); } return; }
   if (__DEV__ && m.type !== 'vm' && m.type !== 'changed') console.log('[pont]', m.type, m.error || m.screen || '');
-  if (m.type === 'ready') { ready = true; snap = { vm, ready }; emit(); pull(); bump(); }
+  if (m.type === 'ready') { ready = true; snap = { vm, ready }; emit(); pull(); bump(); if (rendre) call('tab', rendre).catch(() => { rendre = null; }); }
   else if (m.type === 'changed') { if (listeners.size) pull(); bump(); }
   else if (m.type === 'vm' && m.vm) { vm = m.vm; setUnits(vm.uW, vm.uB); snap = { vm, ready }; emit(); } // livres : l'unité suit le profil sur tous les écrans (fiche, records, fin)
   else if (m.type === 'vm' && m.error && __DEV__) console.log('[pont] vm', m.error); // résumé impossible à calculer : le dire (sinon l'écran reste figé)
   else if (m.type === 'tab') {
-    const v = String((m as { v?: string }).v || ''), nav = Number((m as { nav?: number }).nav), via = (m as { via?: Via }).via || 'act';
+    const v = String((m as { v?: string }).v || ''), nav = Number((m as { nav?: number }).nav), via0 = (m as { via?: Via }).via || 'act';
+    // page rechargée après un arrêt : elle s'ouvre sur l'Accueil, on garde l'écran d'avant jusqu'à ce qu'elle y soit revenue
+    const via: Via = rendre && (via0 === 'init' || v === rendre) ? 'resize' : via0; if (rendre && (v === rendre || via0 === 'nav')) rendre = null;
+    if (retape(shell, v, via, !!liveLite, Date.now() - webAt)) topL.forEach(f => f());
+    if (via !== 'resize' && v !== shell.web) webAt = Date.now();
     setShell(onTab(shell, v, via, nav)); // toucher un onglet : natif s'il existe, sinon la page web ; la séance se réduit ou s'ouvre
   }
+  else if (m.type === 'act-error') echec();
   else if (m.type === 'sndTest') Feel.test(String((m as { v?: string }).v || ''), (m as { cfg?: unknown }).cfg); // « ▶ » de Sons et vibrations
   else if (m.type === 'notifAsk') Notifs.ask().then(v => call('notifPerm', v)).catch(() => {}); // on règle ses notifications : le bon moment pour demander
   else if (m.type === 'openSettings') Notifs.openSettings();
@@ -872,7 +893,8 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
 }
 
 export function act(k: 'start' | 'log' | 'del' | 'ins' | 'pend' | 'edit' | 'note' | 'warm' | 'done' | 'reopen' | 'finish' | 'cancel' | 'bar', a: Record<string, unknown> = {}) {
-  web?.injectJavaScript(`try { window.__mb && window.__mb.act(${JSON.stringify(k)}, ${JSON.stringify(a)}); } catch (e) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'act-error', error: ${JSON.stringify(k)} + ' : ' + String(e) })); } true;`);
+  if (!web || !ready) { echec(); return; }
+  web.injectJavaScript(`try { window.__mb && window.__mb.act(${JSON.stringify(k)}, ${JSON.stringify(a)}); } catch (e) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'act-error', error: ${JSON.stringify(k)} + ' : ' + String(e) })); } true;`);
 }
 
 // Abonnement « magasin externe » standard de React : un nouvel objet « snap » à chaque changement,

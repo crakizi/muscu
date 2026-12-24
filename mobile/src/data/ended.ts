@@ -2,6 +2,7 @@
 // (livraison 5 : la fin se décide dans une autre fenêtre, le message s'affiche quand on revient). Disparaît après 3,5 s.
 type Msg = { text: string; t: number } | null;
 let msg: Msg = null;
+export const ECHEC = 'Pas enregistré, réessaie';
 const subs = new Set<() => void>();
 const emit = () => subs.forEach(f => f());
 export const Ended = {
