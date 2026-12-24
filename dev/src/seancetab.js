@@ -95,7 +95,7 @@ function svChooseHTML() {
     : names.map(card).join("") + `<button class="svline" data-act="pastOpen"><b>Noter une séance passée</b><span>›</span></button>`;
   const gen = ACT.genOpen ? `<button class="svline svgen" data-act="genOpen" aria-label="Programme fait pour moi. Ton matériel, tes jours, ton niveau"><span class="grow"><span class="svgenh"><b>✨ Programme fait pour moi</b><i>PLUS</i></span><span class="svgens">Ton matériel, tes jours, ton niveau</span></span><b>›</b></button>` : "";
   return `${statusBanner()}${typeof spBarHTML === "function" ? spBarHTML() : ""}<h1 class="svh1">Séance</h1>${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${typeof suCreatHTML === "function" ? suCreatHTML() : ""}${typeof painFollowHTML === "function" ? painFollowHTML() : ""}
-    ${pills}${hero}${deloadCardHTML()}${chg}${gen}`; // carte « Récupération des muscles » : retirée de l'affichage le 05/12, code gardé (recoveryCardHTML)
+    ${pills}${hero}${deloadCardHTML()}${chg}${typeof mnEntryHTML === "function" ? mnEntryHTML() : ""}${gen}`; // carte « Récupération des muscles » : retirée de l'affichage le 05/12, code gardé (recoveryCardHTML)
 }
 // aperçu d'une séance sans la commencer (iPhone : /apercu)
 function svPreviewSheet() {
@@ -405,7 +405,7 @@ Object.assign(ACT, {
   svDate: () => { const w = liveWorkout(); if (!w) return; openSheet(() => `<div data-u="muscu"><h2 style="margin:0 0 4px">Changer la date</h2><p class="xs mut" style="margin:0 0 10px">Aujourd'hui ou avant ; l'heure et la durée ne changent pas.</p>
     <input type="date" id="svDay" value="${dateKey(new Date(liveWorkout().start))}" max="${todayKey()}" style="width:auto;padding:8px 10px"><div class="row" style="gap:8px;margin-top:12px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="svDateOk">Enregistrer</button></div></div>`); },
   svDateOk: () => { const v = ($("#svDay") || {}).value; if (v && v <= todayKey() && typeof sxMoveDay === "function") updW(o => { sxMoveDay(o, v, Date.now()); }); closeSheet(); render(); },
-  svTimer: () => openSheet(svMenuSheet("Minuteur de repos", [...[60, 90, 120, 180].map(x => `<button data-act="svTimerGo" data-v="${x}">${x % 60 ? `${Math.floor(x / 60)} min ${x % 60}` : `${x / 60} min`}</button>`), `<button class="dangertxt" data-act="svTimerStop">Arrêter le minuteur</button>`])),
+  svTimer: () => openSheet(svMenuSheet("Minuteur de repos", [...[60, 90, 120, 180].map(x => `<button data-act="svTimerGo" data-v="${x}">${x % 60 ? `${Math.floor(x / 60)} min ${x % 60}` : `${x / 60} min`}</button>`), ...(ACT.mnOpen ? [`<button data-act="mnOpen">Effort / repos…</button>`] : []), `<button class="dangertxt" data-act="svTimerStop">Arrêter le minuteur</button>`])),
   svTimerGo: el => { closeSheet(); svRestStart(+el.dataset.v); },
   svTimerStop: () => { closeSheet(); restStop(); },
   svFinish: () => { const st = svSt(); if (st.focus) svClose(); if (svChCur() && svChCur().run) svChStop(true); ACT.finishAsk(); },

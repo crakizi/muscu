@@ -52,7 +52,7 @@ function actBurn(k) {
   const min = ws.reduce((m, x) => m + sxDurMs(x, now) / 60000, 0); // sans les pauses
   const acts = d.acts || [];
   const R = { base, dig, steps: S0.steps, min: Math.round(min), done: ws.some(x => !x.live), live: ws.some(x => x.live),
-    sportMin: acts.reduce((s, a) => s + (+a.min || 0), 0), src: S0 };
+    sportMin: r0(acts.reduce((s, a) => s + (+a.min || 0), 0)), src: S0 };
   if (S0.kind === "sante" && S0.active > 0) { const montre = r0(ACT_WATCH * S0.active); return Object.assign(R, { mode: "montre", montre, total: base + dig + montre }); }
   const pas = r0(S0.steps * ACT_STEP_KCAL * w / 70);
   const seance = r0(ws.filter(x => !x.live).reduce((s, x) => s + workoutKcal(x), 0)); // une séance en cours compte à la fin

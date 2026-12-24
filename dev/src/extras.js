@@ -65,7 +65,7 @@ function restTick() {
 // écran allumé pendant la séance
 let WAKE = null;
 async function wakeSync() {
-  const want = !!(typeof liveWorkout === "function" && liveWorkout()) && document.visibilityState === "visible" && (typeof profile !== "function" || profile().keepAwake !== false); /* Réglages muscu */
+  const want = !!((typeof liveWorkout === "function" && liveWorkout()) || (typeof mnOn === "function" && mnOn())) && document.visibilityState === "visible" && (typeof profile !== "function" || profile().keepAwake !== false); /* Réglages muscu */
   try {
     if (want && !WAKE && navigator.wakeLock) { WAKE = await navigator.wakeLock.request("screen"); WAKE.addEventListener("release", () => { WAKE = null; }); }
     else if (!want && WAKE) { await WAKE.release(); WAKE = null; }
