@@ -41,7 +41,7 @@ _Au 24/12/2026. ✅ = fait, avec la preuve. « Fait » ne veut pas dire « en li
 - [ ] IA derrière une Edge Function : abonnement, âge, quota, fréquence, modèle fixe (règle 21), `safetySettings` (règle 22)
 - [ ] Offre payante de Gemini (l'offre gratuite peut réutiliser les envois), projet Google Cloud de production, clé limitée à l'API Gemini, alertes de budget et plafond qui coupe
 - [ ] Mention claire que c'est une IA, images générées marquées, bouton « Signaler »
-- [ ] Amis : signaler et bloquer
+- [ ] Amis : signaler et bloquer ; les fonctions aux pleins pouvoirs d'Amis sont dans la partie exposée (fermées aux visiteurs, elles vérifient le compte) : les ranger dans le schéma privé (règle 8)
 - [ ] Sauvegarde externe chiffrée de la base, et une restauration **essayée**
 - [ ] Fiche incident : qui prévenir, dans quel ordre, CNIL sous 72 h
 
