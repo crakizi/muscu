@@ -26,6 +26,7 @@ import type { LSet, Pend, Sib } from './seance-rows';
 import { navMark, onTab, openSeance, reduceSeance, type Shell, SHELL0, type Via } from './shell';
 import type { MSet, Mt, Prior } from './measure';
 import type { Sug } from './sug';
+import { widgetsInject } from './widgets-inject';
 
 export type SetRow = { w: number; r: number; sec?: number; km?: number; rir: number | null; wu: boolean; t: number; k?: string; rp?: number[] }; // k : drop set / à l'échec (06/12), techniques avancées et rp « 6+3+2 » (19/12)
 export type LiveEx = {
@@ -215,6 +216,8 @@ export const INJECT = `(function(){
   ${endInject}
   // Gestes de l'écran verrouillé (24/12) : chaque série notée depuis la carte porte un numéro, jamais comptée deux fois (carte-inject.ts)
   ${carteInject}
+  // Widgets (24/12) : lecture seule de ce qui existe déjà (widgets-inject.ts)
+  ${widgetsInject}
   // Minuteur de repos (copie de dev/src/extras.js, si l'app web en ligne est plus ancienne) : durée de base par exercice,
   // gros 2:30 / petits 1:45, gardée dans program.rest (synchronisé) ; anciennes durées copiées à part une fois, rien supprimé
   // « Reps visées » d'un exercice, réglée dans la fiche (program.ranges, synchronisé) — même règle que core.js setRange
@@ -486,6 +489,7 @@ export const INJECT = `(function(){
       // livraison C : pause, durée, proposition de pause, note, réglages de cette séance, supersets, séance fermée toute seule
       pause: function(since){ return typeof wPauseNow === 'function' ? wPauseNow(since) : false; },
       resume: function(){ return typeof wResume === 'function' ? wResume() : false; },
+      widgetsDonnees: function(){ return window.widgetsDonnees ? window.widgetsDonnees() : null; },
       carteGestes: function(L){ return window.carteGestes ? window.carteGestes(L) : []; },
       askOff: function(){ if (typeof wAskOff === 'function') wAskOff(); return true; },
       // date de la séance et « Noter une séance passée » (parité web, lot 3, 17/12) : mêmes règles que la page web (sxMoveDay, pastGo)
@@ -848,6 +852,7 @@ const vListeners = new Set<() => void>();
 const vSub = (f: () => void) => { vListeners.add(f); return () => { vListeners.delete(f); }; };
 const vGet = () => version;
 const bump = () => { version++; vListeners.forEach(f => f()); };
+export const suivreDonnees = (f: () => void) => vSub(f); // widgets-run : prévenu à chaque changement, hors des écrans
 export function useWebVersion() { return useSyncExternalStore(vSub, vGet, vGet); }
 
 // Carte de l'écran verrouillé (carte-run.ts) : elle suit la séance même quand aucun écran natif n'est ouvert. pret : la page vient

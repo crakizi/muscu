@@ -61,6 +61,7 @@ func habille(_ v: AnyView, _ mods: Any?) -> AnyView {
     case "clipped": v = AnyView(v.clipped())
     case "clipShape": v = AnyView(v.clipShape(forme(m)))
     case "strokeBorder": v = AnyView(v.overlay(forme(m).stroke(couleur(m["content"]), lineWidth: num((m["style"] as? J)?["lineWidth"]) ?? 1)))
+    case "scaleEffect": if let x = num(m["x"]), x == (num(m["y"]) ?? x) { v = AnyView(v.scaleEffect(x)) } // seulement l'anneau agrandi (la barre étirée est redessinée ici)
     case "offset": v = AnyView(v.offset(x: num(m["x"]) ?? 0, y: num(m["y"]) ?? 0))
     default: break // rien à voir à l'image : VoiceOver, style de bouton, teinte…
     }
@@ -120,7 +121,7 @@ func rond(_ mods: Any?) -> Bool { ((mods as? [J]) ?? []).contains { ($0["$type"]
     for d in L {
       let nom = d["nom"] as! String, w = num(d["w"])!, h = num(d["h"]), max = num(d["max"]), fond = couleur(d["fond"]), r = num(d["rayon"]) ?? 22, marge = num(d["marge"]) ?? 0
       let corps = vue(d["n"] as! J).foregroundStyle(.white)
-      let mes = NSHostingController(rootView: corps.frame(width: w - marge * 2)).sizeThatFits(in: CGSize(width: w - marge * 2, height: 4000)).height + marge * 2
+      let mes = NSHostingController(rootView: corps.frame(width: w - marge * 2)).sizeThatFits(in: CGSize(width: w - marge * 2, height: h == nil ? 4000 : 1)).height + marge * 2 // widget : la plus petite hauteur possible, sans couper de ligne
       let limite = max ?? h ?? .infinity; print("\(mes > limite + 0.5 ? "TROP HAUT" : "ok       ") \(nom) : \(Int(mes.rounded())) / \(limite == .infinity ? "—" : "\(Int(limite))")")
       let R = ImageRenderer(content: corps.padding(marge).frame(width: w, height: h, alignment: .topLeading).background(fond).clipShape(RoundedRectangle(cornerRadius: r)).padding(10).background(Color(white: 0.55)).environment(\.colorScheme, .dark)); R.scale = 2
       if let i = R.nsImage, let t = i.tiffRepresentation, let b = NSBitmapImageRep(data: t) { try? b.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: a[2]).appendingPathComponent("\(nom).png")) }
