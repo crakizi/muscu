@@ -2,6 +2,14 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 24/12/2026 — « Mot de passe oublié » et « Supprimer mon compte » (branche `claude/securite-avant-sortie`, commit à part, pas publié)
+- **Mot de passe oublié** : lien sous la connexion (Profil), e-mail envoyé par le système de comptes, son lien rouvre l'app sur « Nouveau mot de passe ». Même message que l'adresse existe ou non ; lien expiré expliqué.
+- **Supprimer mon compte** : sous « Se déconnecter ». L'écran dit ce qui part, propose la sauvegarde, garde les données de l'appareil par défaut, puis redemande le mot de passe. Tant que `dev/supprimer-compte.sql` n'est pas installé : « Pas encore disponible », rien n'est effacé.
+- **iPhone** : mêmes écrans (page web dans l'app). Le lien de l'e-mail s'ouvre dans Safari ; on se reconnecte ensuite dans l'app avec le nouveau mot de passe.
+- **À faire par Vuthy** : A13 à A15 dans `questions-ouvertes.md`. **Choix à valider** : V418 à V421.
+- **Tests** : `testmoncompte.py` 32/32 (faux serveur local, aucun e-mail) ; relancés avec ces écrans, tous verts : `testcomptes.py` 78/78, `testrestaure.py` 9/9, testdonnees 46, testimport 134 et testmodifseance 141 (avec synchro), testscenarios 82, testsw 6, testlivres 107.
+- **Pas vérifié** : aucun vrai e-mail, aucun vrai compte, le script SQL jamais exécuté, rien vu sur un vrai iPhone.
+
 ## 24/12/2026 — Sécurité : chaque compte garde ses données, une fausse sauvegarde ne peut rien exécuter (branche `claude/securite-avant-sortie`, pas publié)
 - **Défaut 1, données par compte** : se déconnecter n'effaçait que la session ; la personne suivante voyait les données de la précédente et les recevait dans son compte. Maintenant l'appareil range les données par compte (`dev/src/comptes.js`) : on n'envoie que celles du compte connecté, rien n'est effacé, chacun retrouve les siennes en se reconnectant, même ce qui n'était pas encore envoyé.
 - **Sans compte, puis première connexion** : les notes vont dans le compte, comme avant. Si l'appareil a déjà servi à un compte, l'app demande d'abord (« Ajouter ces notes à ton compte ? »).

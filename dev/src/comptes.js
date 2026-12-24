@@ -24,7 +24,7 @@ const ACC = {
     return out.sort().map(s => ({ s, meta: LS.get(this.keys(s)[1], {}) || {} }));
   },
   unknown: m => !m.own && !!(m.lastPull || "firstSync" in m), // déjà synchronisé par l'ancienne version, sans savoir pour qui
-  anon(all = this.slots()) { return all.find(x => !x.meta.own && !x.meta.into) || { s: "@" + Date.now().toString(36), meta: {} }; },
+  anon(all = this.slots()) { const L = all.filter(x => !x.meta.own && !x.meta.into); return L.find(x => x.s === Store.sfx) || L[0] || /* celui qui est ouvert d'abord : après « Supprimer mon compte », il peut y en avoir deux */ { s: "@" + Date.now().toString(36), meta: {} }; },
   // espace de ce compte : le sien ; sinon celui sans compte si l'appareil n'a jamais eu de compte ; sinon un nouveau, vide
   forUid(uid, mail, fresh) {
     const all = this.slots(), an = this.anon(all); let x = all.find(y => y.meta.own === uid);
@@ -82,8 +82,9 @@ const ACC = {
     return Object.keys(v).some(x => !["steps", "sleep", "health"].includes(x) && v[x] && (typeof v[x] !== "object" || Object.keys(v[x]).length));
   },
   side() { // { s, meta, docs, ids } ou null
-    if (!Store.meta.own) return null; const a = this.anon(); if (a.s === Store.sfx) return null;
-    const docs = LS.get(this.keys(a.s)[0], {}) || {}, ids = Object.keys(docs).filter(k => this.real(k, docs[k])); return ids.length ? Object.assign(a, { docs, ids }) : null;
+    if (!Store.meta.own) return null;
+    for (const a of this.slots().filter(x => !x.meta.own && !x.meta.into)) { const docs = LS.get(this.keys(a.s)[0], {}) || {}, ids = Object.keys(docs).filter(k => this.real(k, docs[k])); if (ids.length) return Object.assign(a, { docs, ids }); }
+    return null;
   },
   // le compte a-t-il déjà une séance ou une journée de cet espace ? (déjà envoyée par l'ancienne version, donc la sienne)
   proven(a) {

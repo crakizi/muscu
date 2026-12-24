@@ -56,6 +56,7 @@ Ordre des modèles Gemini : 3.8-flash → 3.5-flash → 3.5-flash-lite → flash
 | `scanner.js` | Nutrition | Scanner (code-barres, étiquette, photo) |
 | `coachdata.js` | IA | Données du coach |
 | `comptes.js` | Amis | Données rangées par compte sur l'appareil (« espaces ») : lequel ouvrir, notes sans compte, reprise de l'ancienne version. Test `testcomptes.py` (faux serveur local) |
+| `moncompte.js` | Amis | « Mot de passe oublié » et « Supprimer mon compte » ; côté serveur `dev/supprimer-compte.sql` (à installer par Vuthy). Test `testmoncompte.py` |
 | `platform_pwa.js` / `platform_claude.js` | Commun | Accès IA et plateforme selon la cible |
 | `spotify.js` | Divers | Barre musique Spotify (PWA) |
 | `style.css` | Design | Section « Design system » en tête (Design), puis sections par domaine à la fin |

@@ -102,7 +102,7 @@ _Ajouté le 17/12/2026 à la demande de Vuthy, d'après une recherche. **Rien n'
 
 | N° | Sujet | Proposé | Pourquoi | Aujourd'hui |
 |---|---|---|---|---|
-| S1 | Suppression de compte | Un bouton dans l'app qui efface vraiment le compte et les données | Apple 5.1.1(v) : obligatoire si l'app permet de créer un compte | Pas de bouton trouvé dans le code |
+| S1 | Suppression de compte | Un bouton dans l'app qui efface vraiment le compte et les données | Apple 5.1.1(v) : obligatoire si l'app permet de créer un compte | Bouton prêt sur `claude/securite-avant-sortie` (24/12), pas publié ; attend le script `dev/supprimer-compte.sql` dans Supabase |
 | S2 | Accord avant l'IA | Avant le premier envoi : dire quelle IA reçoit quoi, et demander un oui clair ; refuser laisse l'app utilisable | RGPD art. 9 (données de santé) et Apple 5.1.2(i) | Pas d'écran d'accord trouvé dans le code |
 | S3 | Vocabulaire médical | Aucun mot médical dans l'app, la fiche du magasin et la consigne du coach IA | Risque d'être classé comme dispositif médical ou refusé (Apple 1.4.1) | À relire écran par écran |
 | S4 | Scanner de codes-barres | Toujours gratuit | Le rendre payant est très mal vécu par les utilisateurs | Gratuit, comme toute l'app |
