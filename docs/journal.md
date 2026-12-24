@@ -6,7 +6,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Mot de passe oublié** : lien sous la connexion (Profil), e-mail envoyé par le système de comptes, son lien rouvre l'app sur « Nouveau mot de passe ». Même message que l'adresse existe ou non ; lien expiré expliqué.
 - **Supprimer mon compte** : sous « Se déconnecter ». L'écran dit ce qui part, propose la sauvegarde, garde les données de l'appareil par défaut, puis redemande le mot de passe. Tant que `dev/supprimer-compte.sql` n'est pas installé : « Pas encore disponible », rien n'est effacé.
 - **iPhone** : mêmes écrans (page web dans l'app). Le lien de l'e-mail s'ouvre dans Safari ; on se reconnecte ensuite dans l'app avec le nouveau mot de passe.
-- **À faire par Vuthy** : A13 à A15 dans `questions-ouvertes.md`. **Choix à valider** : V418 à V421.
+- **À faire par Vuthy** : A13 à A15 dans `questions-ouvertes.md`. **Choix à valider** : V437 à V440.
 - **Tests** : `testmoncompte.py` 32/32 (faux serveur local, aucun e-mail) ; relancés avec ces écrans, tous verts : `testcomptes.py` 78/78, `testrestaure.py` 9/9, testdonnees 46, testimport 134 et testmodifseance 141 (avec synchro), testscenarios 82, testsw 6, testlivres 107.
 - **Pas vérifié** : aucun vrai e-mail, aucun vrai compte, le script SQL jamais exécuté, rien vu sur un vrai iPhone.
 
@@ -18,7 +18,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **iPhone** : l'app montre la page web, donc même correction dès la publication. Le code natif de synchro (`mobile/src/data/store.ts`, pas encore utilisé) avait le même défaut : même règle dans `mobile/src/data/comptes.ts`.
 - **Tests** : `testcomptes.py` 78/78 (l'ancienne version : 16 échecs sur 28 dans la première partie) ; `testrestaure.py` 9/9, dont 1 216 valeurs et clés piégées sur 561 parcours d'écrans et de boutons (avant : du code exécuté 18 fois avec un seul fichier). 28 passages de suites existantes, tous verts, 2234 contrôles : testdonnees 45, testimport 131, testmodifseance 133, testmodifseance avec synchro 141, testdonnees avec synchro 46, testimport avec synchro 134, testscenarios 82, testlivres 107, testrelecture1220 30, testsw 6, testaccueil 86, testprofilnut 58, testsalle 187, testseance2 61, testtypesserie 84, testseanceweb 14, testhuile 137, testcuisine 28, testcomplements 62, testmesure 172, teststats 101, testecart 94, testdouleurs 26, testremplacer 104, testprogres 55, testbilan 42, testhistorique 29, testaliments 39. iPhone : 498 tests node (6 nouveaux), types et eslint.
 - **Pas vérifié** : rien vu sur un vrai iPhone ni avec le vrai serveur ; le code natif n'est testé que pour ses règles.
-- **Choix à valider** : V411 à V417.
+- **Choix à valider** : V430 à V436.
 
 ## 23/12/2026 — Publication : récupérer son historique et modifier une séance terminée (« Publie » de Vuthy)
 - **Publié** (`integ-2026-12-23`, version `1798061183`, `main` d'avant `944ba1a`) : « Récupérer mon historique » (`domaines/muscu.md` § 41), « Modifier une séance terminée » (§ 42), et les mises à jour des documents de la revue du 20/12.
