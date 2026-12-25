@@ -105,7 +105,7 @@ _Relevé du 24/12/2026 : **276 décisions** de Vuthy. Fichier public : aucune do
 - 17/11 — L'objectif de calories s'ajuste chaque semaine selon le poids réel
 - 22/11 — La pastille du poids montre seulement la tendance
 - 22/11 — Une séance commencée suffit pour que le jour compte comme jour muscu
-- 22/11 — « Mes besoins » est dans Nutrition, pas dans Cuisine
+- 22/11 — « Mes besoins » est dans Nutrition, pas dans Cuisine ; 25/12 : **dans le Journal** (ferme Q5) ; placé dans la carte principale, replié
 - 27/11 — Refusé : un écran Nutrition à part sur iPhone ; il s'affiche dans l'app, avec la barre d'onglets toujours visible
 - 04/12 — Séance prévue mais ratée : ce jour passe en repos et ses calories ne sont pas redonnées aux autres jours (règle C)
 - 05/12 — La cible garde le niveau d'activité du Profil ; les pas proposent un autre niveau, jamais appliqué tout seul

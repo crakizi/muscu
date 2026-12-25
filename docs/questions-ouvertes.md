@@ -15,7 +15,6 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | Q2 | 17/12 | Accueil | Questionnaire du début : est-ce Kettle qui pose les questions, ou des écrans sans mascotte ? | `feuille-de-route.md` |
 | Q3 | 17/12 | Accueil | Questionnaire du début : une personne qui a déjà des données dans l'app le voit une fois, ou jamais (conseillé : jamais) ? | `feuille-de-route.md` |
 | Q4 | 22/11 | Nutrition | Garder le raccourci « Recette avec mon frigo » dans le Journal ? Aujourd'hui : retiré | `ETAT.md`, `decisions.md` |
-| Q5 | date inconnue | Nutrition | « Mes besoins » doit revenir dans Nutrition (accord du 22/11) : que veux-tu savoir quand tu l'ouvres, pour choisir où le ranger ? Aujourd'hui : replié dans Cuisine › Plan | `ETAT.md`, `nutrition.md` |
 | Q6 | 12/12 | Cuisine | Test automatique « Copier hier » qui échoue : prendre la correction conseillée (`bbe96f3`) ? Aujourd'hui : la correction conseillée a été appliquée la nuit du 19/12 (le test passe tous les jours de la semaine) ; à confirmer | `journal.md` |
 | Q8 | 12/12 | Muscu | Publier les 10 corrections de « Ma salle — ajouter son matériel » ? Prêtes, pas en ligne | `ETAT.md`, `muscu.md` |
 | Q9 | 12/12 | Muscu | Matériel ajouté qui peut être écrasé entre deux appareils : ranger chaque matériel à part (conseillé) ou fusionner à la réception ? Aujourd'hui : pas corrigé | `ETAT.md`, `muscu.md` |
@@ -57,7 +56,7 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | Q91 | 24/12 | Sécurité | Signature des mises à jour de l'app iPhone (offre payante) à partir de 5 000 à 10 000 utilisateurs ? _Posée par la conversation du projet_ | `checklist-securite.md` |
 | Q92 | 25/12 | Cuisine | Prix en Espagne : accord pour télécharger le tableau annuel (Excel) du ministère espagnol ? Sans lui, aucun prix proposé en Espagne | `cuisine.md` § 14 |
 | Q93 | 25/12 | Cuisine | Dates de conservation : 9 durées de légumes et de fruits viennent du ministère de l'Agriculture français, dont les mentions demandent une autorisation pour un usage commercial. Les garder et demander l'autorisation, ou les retirer avant la sortie (conseillé : demander) ? | `cuisine.md` § 14 |
-| Q94 | 25/12 | Cuisine | « Mes besoins du jour », « Nouvelle préparation » et « Nouvelles idées » : la nouvelle place te va, ou tu les veux ailleurs ? | `cuisine.md` § 14 |
+| Q94 | 25/12 | Cuisine | « Nouvelle préparation » (en bas de Ma semaine) et « Nouvelles idées » (Explorer) : la nouvelle place te va, ou tu les veux ailleurs ? | `cuisine.md` § 14 |
 | Q95 | 25/12 | Cuisine | Petite animation d'explication à la 1re ouverture de chaque onglet : où et comment (plus tard, pas urgent) ? | `cuisine.md` § 14 |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
@@ -199,7 +198,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V478 | 25/12 | Une nouvelle semaine commence aujourd'hui, pas lundi | `cuisine.md` § 14 (semaine) |
 | V479 | 25/12 | Allergie : jamais proposé, jamais ajouté aux courses ; un produit scanné sans étiquette d'allergènes est « à vérifier » | `cuisine.md` § 14 (allergies) |
 | V480 | 25/12 | « Je ne mange pas » : jamais proposé, mais « Ajouter quand même ? » dans sa propre recette | `cuisine.md` § 14 (allergies) |
-| V481 | 25/12 | « Mes besoins du jour », « Nouvelle préparation », l'ancien plan détaillé et les jours passés sont repliés en bas de Ma semaine | `cuisine.md` § 14 (rangement) |
+| V481 | 25/12 | « Nouvelle préparation », l'ancien plan détaillé et les jours passés sont repliés en bas de Ma semaine | `cuisine.md` § 14 (rangement) |
 | V482 | 25/12 | « Nouvelles idées » est dans Explorer › Recettes ; « Budget et prix » est replié dans Courses | `cuisine.md` § 14 (rangement) |
 | V483 | 25/12 | La carte « à finir vite » de l'Accueil n'apparaît plus que si la personne la choisit | `cuisine.md` § 14 (rangement) |
 | V484 | 25/12 | Une recette sans photo montre un dessin simple en attendant | `cuisine.md` § 14 (rangement) |

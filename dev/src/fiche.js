@@ -154,14 +154,16 @@ function viewRecettes() {
 }
 // ancien onglet « Recettes » demandé par S.kTab : la page Recettes, ou directement la fiche si une recette précise est demandée (frigo)
 function czRedirige() {
+  if (S.tab === "fridge" && S.kTab === "besoins") { S.kTab = "plan"; S.tab = "today"; S.czFold = Object.assign(S.czFold || {}, { besoins: true }); return; } // « Mes besoins » : dans le Journal (25/12)
   if (S.tab !== "fridge" || !/^(recettes|idees)$/.test(S.kTab || "")) return; const id = S.czFirst; S.kTab = "frigo"; S.czFirst = null;
   if (id && czRecipes().some(r => String(r.id) === String(id))) { S.fi = { src: "rec", id, from: "fridge", day: S.day }; S.tab = "recette"; } else { S.rcFrom = "fridge"; S.rcV = "frigo"; S.tab = "recettes"; }
 }
 // anciens liens (onglets « Recettes », « Idées », « Plan », « Besoins », « Batch », « Budget ») → leur nouvel endroit
 function czGoTab(v) {
   S.czShare = false; S.sheet = null;
+  if (v === "besoins") { S.tab = "today"; S.czFold = Object.assign(S.czFold || {}, { besoins: true }); render(); const b = $("[data-act=czFold][data-v=besoins]"); if (b) window.scrollTo(0, b.getBoundingClientRect().top + window.scrollY - 70); return; }
   if (v === "recettes" || v === "idees") { if (S.tab !== "recettes") S.rcFrom = S.tab; S.tab = "recettes"; S.rcV = "frigo"; if (v === "idees") S.czFold = Object.assign(S.czFold || {}, { idees: true }); }
-  else { S.tab = "fridge"; S.kTab = CZ_OLD[v] || v; if (["budget", "besoins"].includes(v)) S.czFold = Object.assign(S.czFold || {}, { [v]: true }); }
+  else { S.tab = "fridge"; S.kTab = CZ_OLD[v] || v; if (v === "budget") S.czFold = Object.assign(S.czFold || {}, { [v]: true }); }
   window.scrollTo(0, 0); render();
 }
 const fiRetour = t => { S.sheet = null; ACT.tab({ dataset: { v: t || "explore" } }); };

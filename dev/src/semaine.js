@@ -249,7 +249,7 @@ function smMoneyLine(P, M) {
   return reste + (M.budget ? M.over ? ` · <b class="smwarn">au-dessus du budget</b>` : ` · <b class="smgood">dans le budget</b>` : "");
 }
 function smWeekHTML() {
-  const P = smPlan(), plus = `${batchHTML()}${P && P.batch ? czFold("planBatch", "🍱 Préparer pour plusieurs jours", () => `<div class="card"><div class="sm" style="white-space:pre-wrap">${esc(P.batch)}</div></div>`) : ""}${czFold("planNew", "🔄 Avec des recettes détaillées", mpFormHTML)}${czFold("besoins", "📊 Mes besoins du jour", needsHTML)}`;
+  const P = smPlan(), plus = `${batchHTML()}${P && P.batch ? czFold("planBatch", "🍱 Préparer pour plusieurs jours", () => `<div class="card"><div class="sm" style="white-space:pre-wrap">${esc(P.batch)}</div></div>`) : ""}${czFold("planNew", "🔄 Avec des recettes détaillées", mpFormHTML)}`;
   if (!P) return `<div class="card smvide"><h2>Ta semaine de repas</h2><p class="sm">Des repas qui partent de ce que tu manges déjà, calculés sur tes objectifs. La liste de courses et le budget suivent.</p><button class="smbig" data-act="smGo" data-v="diete">Créer ma semaine</button></div>${plus}`;
   const today = todayKey(), i0 = P.days.findIndex(d => d.date >= today), n = P.days.length, fini = i0 < 0, M = smMoney(P), dehors = fini ? "" : P.days[i0].date === today ? `Jour ${i0 + 1} sur ${n}` : `Commence ${smJour(P.days[i0].date).toLowerCase()}`;
   const passes = P.days.map((d, i) => i).filter(i => P.days[i].date < today), suite = fini ? [] : P.days.map((d, i) => i).filter(i => i >= i0);

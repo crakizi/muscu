@@ -59,6 +59,10 @@ export function Nutrition() {
           {review && <WeekReview d={review} t={t} />}
           {data.su && <SuLine key={data.k} d={data.su} t={t} />}
           <Eaten data={data} t={t} />
+          <Pressable onPress={() => showWebTab('today', data.k, 'besoins')} style={[s.card, s.needs, { backgroundColor: t.card }]} accessibilityRole="button" accessibilityLabel="Mes besoins du jour">
+            <Text style={[s.needsTxt, { color: t.text }]}>📊 Mes besoins du jour</Text>
+            <Text style={[s.needsTxt, { color: t.muted }]} aria-hidden>›</Text>
+          </Pressable>
         </ScrollView>
       )}
       {data && (
@@ -259,6 +263,8 @@ const s = StyleSheet.create({
   card: { borderRadius: radius.lg, padding: space[4] },
   cardTitle: { fontSize: font.lg, fontWeight: '700', marginBottom: space[1] },
   empty: { fontSize: font.sm, paddingVertical: space[2] },
+  needs: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48, paddingVertical: space[3] },
+  needsTxt: { fontSize: font.md, fontWeight: '600' },
   same: { borderRadius: radius.md, paddingVertical: space[3], alignItems: 'center', marginTop: space[1] },
   sameTxt: { fontSize: font.sm, fontWeight: '700' },
   meal: { fontSize: font.xs, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: space[3] },

@@ -74,7 +74,10 @@ async def main():
         check("on arrive sur Courses", await pg.locator(".cztabs .on[data-v=courses]").count() == 1)
         # replis : rien n'est caché
         await va(pg, "fridge", "plan"); t = await txt(pg)
-        check("préparations, besoins, autre plan restent là", all(x in t for x in ["Mes préparations", "Nouvelle préparation", "Mes besoins du jour", "recettes détaillées"]), t[-500:])
+        check("préparations, autre plan restent là ; besoins partis dans le Journal", all(x in t for x in ["Mes préparations", "Nouvelle préparation", "recettes détaillées"]) and "Mes besoins" not in t, t[-500:])
+        await va(pg, "today"); t = await txt(pg); check("Journal : « Mes besoins » dans la carte, détail fermé", "Mes besoins : fibres" in t and "Tes besoins du jour" not in t, t[:400])
+        await pg.click(".ndet summary"); await pg.click(".ndet [data-act=czSub][data-v=besoins]"); await pg.wait_for_timeout(150); t = await txt(pg); check("besoins ouverts : énergie, objectif du lundi, vitamines", all(x in t for x in ["Tes besoins du jour", "Protéines", "Objectif du lundi", "Vitamines et minéraux"]), t[-400:])
+        await pg.click("[data-act=czFold][data-v=besoins]"); await pg.wait_for_timeout(100); check("besoins se replient", "Tes besoins du jour" not in await txt(pg)); await va(pg, "fridge", "plan")
         await pg.evaluate("S.day = todayKey()"); await pg.evaluate("ACT.czBatchEat({ dataset: { v: 'bDemo1' } })"); e = await pg.evaluate("day(todayKey()).entries.at(-1)")
         check("portion préparée : fibres et sel inconnus, pas « 0 »", "fib" not in e["per100"] and "salt" not in e["per100"], str(e["per100"]))
         # plan d'avant, sans dates
@@ -280,7 +283,7 @@ async def main():
         await pg.click("#xres [data-act=kTab][data-v=recettes]"); await pg.wait_for_timeout(150); check("Avec mon frigo → Recettes", await pg.evaluate("S.tab") == "recettes" and "Nouvelles idées" in await txt(pg)); await va(pg, "explore")
         await pg.fill("#xq", "bolo"); await pg.wait_for_timeout(150); await pg.locator("#xres [data-act=fiOpen]").first.click(); await pg.wait_for_timeout(200); check("une recherche → la fiche", "Bolognaise maison" in await txt(pg)); await pg.evaluate("S.xq = ''")
         check("programmes toujours là", await pg.evaluate("exploreItems().find(r => r[0] === 'Programmes')[1].length") >= 1)
-        for v, tab, k in [("recettes", "recettes", None), ("idees", "recettes", None), ("plan", "fridge", "plan"), ("besoins", "fridge", "plan"), ("batch", "fridge", "plan"), ("budget", "fridge", "courses"), ("frigo", "fridge", "frigo")]:
+        for v, tab, k in [("recettes", "recettes", None), ("idees", "recettes", None), ("plan", "fridge", "plan"), ("besoins", "today", None), ("batch", "fridge", "plan"), ("budget", "fridge", "courses"), ("frigo", "fridge", "frigo")]:
           for how in [f"ACT.czSub({{ dataset: {{ v: '{v}' }} }})", f"ACT.kTab({{ dataset: {{ v: '{v}' }} }})", f"S.tab = 'fridge'; S.kTab = '{v}'; render()", f"ACT.tab({{ dataset: {{ v: 'fridge', sub: '{v}' }} }})"]:
             await pg.evaluate("S.tab = 'home'; S.kTab = 'frigo'; render()"); await pg.evaluate(how); r = await pg.evaluate("[S.tab, czTab()]")
             if r[0] != tab or (k and r[1] != k): check(f"ancien lien {v} ({how[:14]})", False, str(r))

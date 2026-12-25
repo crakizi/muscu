@@ -110,10 +110,10 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 - (18/12) L3 profil nutrition : prêt sur `claude/nutrition-l3` (contient L0 et L4), ~~pas publié~~ **en ligne le 18/12** (version `1797565133`). À vérifier sur un vrai iPhone : l'entrée du Profil ouvre l'écran natif, la synchro du profil vers le Mac, et que les objectifs de Vuthy n'ont pas bougé après la mise à jour. Le pays des aliments (L1) pourra remplir `profile.country` : la monnaie et les magasins le suivent déjà.
 - (18/12) L4 bilan du lundi : prêt sur `claude/nutrition-l4`, ~~pas publié~~ **en ligne le 18/12** (version `1797565133`). Ensuite L5 (Journal complet en natif) : fait et en ligne le 18/12 (§ 17). À vérifier sur un vrai iPhone un lundi : la carte, « Accepter », la synchro vers le Mac.
 - Base d'aliments : lot L1 fait (fichiers prêts, pas branchés) ; ensuite lot L2, la brancher dans la recherche (§ 15). → Fait (L2, § 16), **en ligne le 18/12** (version `1797565133`).
-- Séance ratée = repos et « les pas proposent un niveau » : en ligne depuis le 05/12. Question posée à Vuthy pour « Mes besoins » : ce qu'il veut savoir quand il l'ouvre (décide où le ranger).
+- Séance ratée = repos et « les pas proposent un niveau » : en ligne depuis le 05/12. « Mes besoins » : rangé dans le Journal (réponse de Vuthy, 25/12, dernier §).
 - Tester avec Vuthy, sur son iPhone, le scanner réel et Open Food Facts (jamais essayés hors simulateur).
 - Demandes venues de Cuisine (Vuthy a dit « ooui » dans la conversation Cuisine) :
-  1. Ramener l'écran « Mes besoins » (`needsHTML`) dans la partie Nutrition, à l'endroit le plus simple, puis prévenir Cuisine (qui le retirera de l'onglet Plan).
+  1. ~~Ramener l'écran « Mes besoins » (`needsHTML`) dans la partie Nutrition~~ : fait le 25/12, dans le Journal.
   2. Supprimer l'ancienne `viewKitchen` de `nutrition.js` (remplacée par `cuisine2.js`) ; garder `mealPlanHTML`, `ideasHTML`, `needsHTML`.
 - Retour du Test : l'écran Aujourd'hui reste à 22 contrôles (> 2-3 actions).
 
@@ -395,3 +395,7 @@ Décision de Vuthy : planche 3, Q56 A, avec sa précision — un seul bouton « 
 **Prochaines étapes**
 - Vuthy : essayer (Profil › Pro (essai), Profil nutrition › Compléments, « Tout pris », décocher la whey, finir une séance) et valider V247 à V250.
 - Quand l'abonnement existera : brancher « Pro (essai) » sur le vrai statut Pro.
+
+## 21. « Mes besoins du jour » dans le Journal (25/12/2026, pas publié)
+Décision de Vuthy : dans le Journal. Le pli de la carte principale s'appelle « Mes besoins : fibres, sucres, sel… » ; son bouton ouvre `czFold("besoins")` en bas de `viewTodayN` (`needsHTML` inchangé). Fermé, rien ne s'ajoute : la limite de boutons visibles (17, `testscenarios.py`) est déjà atteinte. iPhone : ligne sous « Mangé », `showWebTab('today', jour, 'besoins')`. `czGoTab('besoins')` ouvre le Journal, la partie dépliée.
+**À corriger plus tard** : les vitamines et minéraux sont ceux d'un homme adulte pour tout le monde, alors que l'app est pour tous.

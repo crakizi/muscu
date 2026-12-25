@@ -628,7 +628,7 @@ export const INJECT = `(function(){
       uTrip: function(){ return typeof uTripAsk === 'function' ? uTripAsk() : null; },
       uTripAnswer: function(yes, to, back){ return typeof uTripAnswer === 'function' ? uTripAnswer(!!yes, to, !!back) : false; },
       // ouvrir un onglet de l'app complète (fonctions pas encore refaites en natif)
-      tab: function(v, k){ if (k) S.day = k; S.tab = v; S.sheet = null; render(); return true; },
+      tab: function(v, k, sub){ if (k) S.day = k; S.tab = v; S.sheet = null; if (sub && typeof czGoTab === 'function') { czGoTab(sub); return true; } render(); return true; },
       // pastille « séance en cours » de l'app iPhone (06/12) : place en bas de la page pour ne pas cacher la fin
       pill: function(on){ document.documentElement.style.setProperty('--mb-pill', on ? '72px' : '0px'); return true; },
       // séance ouverte par-dessus une page : « Séance » allumé dans la barre (null : la barre telle que la page la dessine)
@@ -795,7 +795,7 @@ const sGet = () => shell;
 const setShell = (o: Partial<Shell>) => { shell = { ...shell, ...o }; sListeners.forEach(f => f()); };
 export function useShell() { return useSyncExternalStore(sSub, sGet, sGet); }
 // « Version complète » : montrer l'onglet web tel quel (jusqu'au prochain toucher dans la barre)
-export function showWebTab(v: string, k?: string | null) { setShell({ tab: null }); call('tab', v, k).catch(() => {}); }
+export function showWebTab(v: string, k?: string | null, sub?: string) { setShell({ tab: null }); call('tab', v, k, sub).catch(() => {}); } // sub : partie à ouvrir (« besoins » dans le Journal, 25/12)
 // la page web telle qu'elle est (une feuille de l'app web va s'ouvrir dessus : la question du lieu de « Ma salle »)
 export function showWeb() { setPillOff(true); setShell({ tab: null }); }
 // générateur de programme ou Ma salle, ouverts depuis l'onglet Séance : l'écran web ; le fermer ramène à l'onglet Séance

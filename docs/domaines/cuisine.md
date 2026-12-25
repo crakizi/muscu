@@ -14,7 +14,7 @@ Source : conversation claude.ai « Cuisine » (2bde4a18-2ca0-4dc2-bad0-2a16cc03d
 ## 2. Fonctionnalités développées (lot 2)
 1. **Une seule navigation** : 2 rangées (4 + 5 = 9 entrées) → 1 rangée de 4 onglets **Frigo · Recettes · Plan · Courses** (constantes `CZ_TABS`, `CZ_SUBS`, `CZ_OLD`, état `S.kTab`, `S.cz`, replis `S.czFold` / action `czFold`, `cuisineSubHTML`, `czPlanHTML`, `budgetLine`). Remplace la barre de `viewKitchen` (dans `nutrition.js`) depuis `cuisine2.js` sans toucher à `nutrition.js`.
    - Recettes : « Avec ce que j'ai », puis idées IA repliées.
-   - Plan : le plan, puis les préparations (Batch) ; « Nouvelle préparation » repliée ; « Mes besoins » replié en bas ; la 2e liste de courses du plan IA remplacée par coût du plan + « Ajouter ce qui manque à ma liste » (`czPlanShop`) ; « Refaire un plan » replié quand un plan existe.
+   - Plan : le plan, puis les préparations (Batch) ; « Nouvelle préparation » repliée ; « Mes besoins » ~~replié en bas~~ (dans le Journal depuis le 25/12) ; la 2e liste de courses du plan IA remplacée par coût du plan + « Ajouter ce qui manque à ma liste » (`czPlanShop`) ; « Refaire un plan » replié quand un plan existe.
    - Courses : la liste, puis budget replié avec résumé visible (« 💶 Budget : 0,00 € / 60,00 € ») ; l'onglet affiche le nombre d'articles à acheter ; « Coché = rangé dans le frigo » seulement si la liste n'est pas vide.
    - Frigo : titre « Mon frigo » retiré ; bouton IA « Recette avec ce que j'ai » retiré (doublon) ; texte d'aide sous le frigo 3D retiré ; « Courses (IA) » renommé « 🧾 Ranger mes courses ». 47 → 41 boutons visibles.
 2. **« Copier hier » retire du frigo** (bouton du journal et « Copier depuis un autre jour ») via `entriesConsume` / `pantryUse` : aliment présent retiré ; recette perso → ingrédients au prorata de la portion ; portion de batch non retirée. Message : « 12 aliment(s) copiés d'hier · 7 retiré(s) du frigo ».
@@ -51,7 +51,7 @@ Source : conversation claude.ai « Cuisine » (2bde4a18-2ca0-4dc2-bad0-2a16cc03d
 - Tests modifiés hors périmètre : `testscenarios.py` et `testnut.py` (sélecteurs des sous-onglets) + vérif « Copier hier retire du frigo » (le test remet le frigo dans son état d'avant).
 
 ## 10. Prochaines étapes
-- Dès que Nutrition a placé « Mes besoins » chez elle, retirer le pli « Mes besoins » de l'onglet Plan.
+- ~~Dès que Nutrition a placé « Mes besoins » chez elle, retirer le pli « Mes besoins » de l'onglet Plan.~~ Fait le 25/12 (`claude/besoins-journal`, pas publié).
 - Alléger le Frigo (retour Test/Design).
 
 ## 11. Dépendances

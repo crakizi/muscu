@@ -190,12 +190,13 @@ function viewTodayN() {
   ${k > today ? "" : dailyStripN(d, k)}
   ${dayTypePillHTML(k)}
   <div class="card" style="margin-top:4px">${remainHTML(t, T)}${typeof ecLineHTML === "function" ? ecLineHTML(T) : ""}
-    <details class="ndet"><summary class="xs mut">Fibres, sucres, sel…</summary><div class="chips" style="margin-top:6px">${mini("Fibres", t.fib, FIB_GOAL)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>${micro}</details>
+    <details class="ndet"><summary class="xs mut">📊 Mes besoins : fibres, sucres, sel…</summary><div class="chips" style="margin-top:6px">${mini("Fibres", t.fib, FIB_GOAL)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>${micro}<button class="chip" style="margin-top:8px" data-act="czSub" data-v="besoins">Tous mes besoins du jour</button></details>
     ${k === today ? `<button class="chip" style="margin-top:8px" data-act="aiFinish">💡 Que manger ensuite ?</button>` : ""}
     ${S.aiOut.today ? `<div class="ai-out">${aiRich(S.aiOut.today)}</div>` : ""}
   </div>
   ${k === today && typeof ecPlanHTML === "function" ? ecPlanHTML() : ""}
   ${typeof suJournalHTML === "function" ? suJournalHTML(k) : ""}
   <div class="card"><div class="row between"><h3 style="margin:0">Mangé <span class="mut sm">${r0(t.kcal)} kcal</span></h3><div class="row" style="gap:6px">${more}<button class="small" data-act="openAdd" data-v="">+ Ajouter</button></div></div>
-    ${list}</div>`;
+    ${list}</div>
+  ${(S.czFold || {}).besoins ? czFold("besoins", "📊 Mes besoins du jour", needsHTML) : ""}`; // besoins : ici et plus dans la Cuisine (Vuthy, 22/11 et 25/12) ; ouverts depuis la carte du haut (limite de boutons visibles)
 }
