@@ -25,7 +25,7 @@ _Au 24/12/2026. ✅ = fait, avec la preuve. « Fait » ne veut pas dire « en li
 ## 🟠 Avant d'ouvrir les inscriptions
 **Attend l'accord de Vuthy** (rien n'est appliqué ; un oui par ligne)
 - [x] Droits de la base resserrés : `dev/migrations/2026-12-24-1-droits.sql`, **appliqué le 25/12** avec l'accord de Vuthy et contrôlé
-- [ ] Place par compte limitée : `dev/migrations/2026-12-24-2-limites.sql` (A17)
+- [x] Place par compte limitée : `dev/migrations/2026-12-24-2-limites.sql`, **appliqué le 25/12** avec l'accord de Vuthy et contrôlé
 - [x] Dépôt de la musique fermé : `dev/migrations/2026-12-24-3-musique.sql`, **appliqué le 25/12** avec l'accord de Vuthy et contrôlé
 - [ ] « Supprimer mon compte » : `dev/supprimer-compte.sql` (A15), puis essai avec un compte d'essai
 - [ ] Adresse de retour des e-mails (A13) et service d'envoi, avec SPF, DKIM, DMARC, sans suivi des clics (A14)
