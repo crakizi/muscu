@@ -1,6 +1,6 @@
 # Erreurs à ne plus faire
 
-_56 règles au 25/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_63 règles au 25/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi** : lire le bloc 1 au démarrage, puis le bloc qui correspond à sa tâche. Après chaque erreur (vue par Vuthy, un test ou une relecture), ajouter tout de suite une ligne : la règle à suivre, puis ce qui s'était passé.
 
@@ -40,7 +40,7 @@ _56 règles au 25/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 29/11 | Vérifier que la photo montre le bon mouvement et le bon matériel, sinon mettre la silhouette | Une variante sans photo montrait celle d'un autre matériel ; une autre photo montrait le mauvais mouvement |
 | 27/11 | Vérifier l'affichage sur Mac avec le moteur de Safari, pas seulement avec Chrome | Bande blanche et barre d'onglets mal placée dans Safari et l'app Mac, signalées par Vuthy après la publication |
 
-## 4. Tests et captures (18)
+## 4. Tests et captures (19)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -62,8 +62,9 @@ _56 règles au 25/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 01/12 | Ne jamais écrire de données personnelles en dur dans le code ni dans les captures de tests | Une relecture en a trouvé après une publication |
 | 11/12 | Essayer au simulateur iPhone toute nouveauté de l'app iPhone **avant** de publier, pas seulement les tests de données | Tri A → Z publié sans essai au simulateur (`docs/domaines/muscu.md` § 19) : la colonne de lettres est partie en ligne alors qu'une lettre lointaine tombait au mauvais endroit ; corrigé le soir même |
 | 19/12 | Un test doit sortir avec un code d'erreur quand un contrôle échoue, sinon une série de tests lancée d'un coup peut le croire vert | `testdisques.py` et `testcharge.py` finissaient sans code d'erreur même en échec ; corrigé le 19/12, le jour où le testeur a trouvé deux fonctions perdues de la séance web qu'ils vérifient |
+| 25/12 | Avant une série de tests, vérifier qu'aucun ancien serveur de test ne tourne encore (`pgrep -fl http.server`) et laisser au moins 2 entre les ports de deux tests lancés ensemble | Un serveur oublié servait une vieille copie de l'app au premier test ; `testaliments.py` prend deux ports à la suite et gênait son voisin : échecs sans raison (`domaines/tests.md`) |
 
-## 5. Code, données et publication (16)
+## 5. Code, données et publication (23)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -87,3 +88,6 @@ _56 règles au 25/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 24/12 | Quand une liste est gardée « allégée » hors ligne, marquer chaque élément incomplet et interdire de le copier | Une diète d'ami gardée sans son contenu pouvait être copiée et remplaçait la sienne par du vide ; trouvé à la relecture, corrigé avant toute publication |
 | 24/12 | Vérifier la forme d'une réponse de l'IA avant de l'enregistrer, pas seulement qu'elle existe | Un jour sans repas dans la réponse bloquait l'écran Plan à chaque ouverture |
 | 25/12 | Un test qui cherche des informations personnelles les lit dans un fichier privé, jamais dans une liste écrite dans le test ; avant de pousser, chercher ces mots dans tout ce qui part, tests compris | Un test écrit pour vérifier que rien de personnel ne restait dans l'app contenait lui-même la liste, partie dans le dépôt public avec la publication du 25/12 |
+| 25/12 | Une règle d'allergie ou d'aliment évité passe par une seule fonction (`pnJuge`), appelée par tout écran qui propose un aliment, une recette ou une liste | Plusieurs écrans ne regardaient que le nom de l'aliment, sans l'étiquette du produit ; trouvé à la relecture, corrigé avant la publication (`7580153`) |
+| 25/12 | « Annuler » défait seulement ce que le geste a changé ; ne jamais remettre tout le document d'avant | Annuler un geste du frigo effaçait aussi ce qui était arrivé entre-temps ; trouvé à la relecture, corrigé avant la publication (`fc342f5`) |
+| 25/12 | Pour deviner un rayon d'après un nom, chercher un mot entier, pas un morceau de mot, et tester les noms qui en contiennent un autre | « bœuf » contient « œuf », « veau » et « poireau » contiennent « eau » : ils étaient rangés avec les œufs et les boissons (`363f8b9`) |

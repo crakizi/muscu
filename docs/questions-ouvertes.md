@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **324 petits choix à valider**. Ajouté le 25/12 (nouveau frigo) : 4 questions (Q92 à Q95) et 25 petits choix (V460 à V484). Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 25/12/2026 : **48 questions**, **17 choses à faire par Vuthy**, **350 petits choix à valider** (dont, pour le nouveau frigo : Q92 à Q95 et V460 à V484). Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
