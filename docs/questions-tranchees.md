@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 24/12/2026 : **276 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 25/12/2026 : **276 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
