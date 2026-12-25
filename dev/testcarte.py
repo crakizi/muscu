@@ -14,6 +14,8 @@ def check(name, cond, info=""):
   if cond: RES["ok"] += 1
   else: RES["bad"].append(name)
 # joue des appuis sur la carte : [bouton, minutes]. Rend le fichier, la carte après chaque appui et les ordres
+from noeud import noeud, uri
+M = uri(M)
 def jouer(vm, appuis, fichier=None):
   js = f"""import {{ carte, carteOf }} from '{M}/carte.ts'; import {{ aEnvoyer, depuisApp, FICHIER0, lireFichier, recevoir }} from '{M}/carte-gestes.ts';
 const {{ vm, appuis, fichier }} = JSON.parse(process.argv[1]); let f = fichier ? lireFichier(JSON.stringify(fichier)) : FICHIER0; const vues = [];
@@ -21,7 +23,7 @@ if (vm) f = depuisApp(f, {{ live: vm.live ? carteOf(vm.live, {{ inc: vm.inc, pla
 const voir = at => {{ const c = carte(f.etat, {{ now: at }}); vues.push(c); return c; }}; voir(vm?.live?.start ?? 0);
 for (const [b, at] of appuis) {{ const c = carte(f.etat, {{ now: at }}); f = recevoir(f, [{{ id: 'g' + at + '-' + b, cible: c.v.b[b].c, at }}]); voir(at + 1); }}
 process.stdout.write(JSON.stringify({{ f, vues, ordres: aEnvoyer(f, true) }}));"""
-  r = subprocess.run(["node", "--input-type=module", "-e", js, json.dumps({"vm": vm, "appuis": appuis, "fichier": fichier})], capture_output=True, text=True); assert r.returncode == 0, r.stderr[-900:]
+  r = noeud(js, json.dumps({"vm": vm, "appuis": appuis, "fichier": fichier})); assert r.returncode == 0, r.stderr[-900:]
   return json.loads(r.stdout)
 
 async def main():
@@ -59,7 +61,7 @@ async def main():
       f, t, k = r["f"], t0 + MIN, 0
       while k < 80:
         t += 3 * MIN; c = jouer(None, [], f)["vues"][0]["v"]
-        c = json.loads(subprocess.run(["node", "--input-type=module", "-e", f"import {{ carte }} from '{M}/carte.ts'; const a = JSON.parse(process.argv[1]); process.stdout.write(JSON.stringify(carte(a.e, {{ now: a.t }})))", json.dumps({"e": f["etat"], "t": t})], capture_output=True, text=True).stdout)["v"]
+        c = json.loads(noeud(f"import {{ carte }} from '{M}/carte.ts'; const a = JSON.parse(process.argv[1]); process.stdout.write(JSON.stringify(carte(a.e, {{ now: a.t }})))", json.dumps({"e": f["etat"], "t": t})).stdout)["v"]
         if c["m"] == "fini": break
         i = next((i for i, x in enumerate(c["b"]) if x.get("ok") and x.get("c")), 2); f = jouer(None, [[i, t]], f)["f"]; k += 1
       nb = sum(len(e["sets"]) for e in f["etat"]["live"]["ex"]); check(f"toute la séance faite depuis la carte ({nb} séries), puis « Toutes tes séries sont faites »", c["m"] == "fini" and nb > 5, c)

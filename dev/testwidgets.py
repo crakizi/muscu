@@ -10,9 +10,11 @@ def check(name, cond, info=""):
   print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:900]})" if not cond else ""))
   if cond: RES["ok"] += 1
   else: RES["bad"].append(name)
+from noeud import noeud, uri
+M = uri(M)
 def vues(d):
   js = f"import {{ vue, moments }} from '{M}/widgets-donnees.ts'; const B = JSON.parse(process.argv[1]), n = Date.now(), o = {{}}; for (const w of 'ABCDEFGH') {{ o[w] = vue(w, B, n); moments(w, B, n); }} process.stdout.write(JSON.stringify(o));"
-  r = subprocess.run(["node", "--input-type=module", "-e", js, json.dumps(d)], capture_output=True, text=True); assert r.returncode == 0, r.stderr[-900:]
+  r = noeud(js, json.dumps(d)); assert r.returncode == 0, r.stderr[-900:]
   return json.loads(r.stdout)
 
 async def main():

@@ -1,4 +1,4 @@
-import sys, base64, os, shutil, json, hashlib
+import sys, base64, os, shutil, json, hashlib, tempfile
 
 # Visionneuse 3D de l'app iPhone (fiche exercice) : une page autonome, hors ligne, avec les MÊMES fichiers 3D que l'app web.
 #   python3 build.py --viewer  →  dist-viewer/viewer.html + dist-viewer/body2.bin (copiés ensuite dans mobile/assets/viewer/)
@@ -63,7 +63,7 @@ if target=='pwa' or '--csp' in sys.argv:
     "font-src 'self' data:", "media-src 'self' data: blob:", ' '.join(["connect-src 'self' blob: data:", base, 'https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com']),
     "worker-src 'self'", "manifest-src 'self'", "frame-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"])
   html=html.replace('<meta charset="utf-8">','<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="'+csp+'">',1)
-open('/tmp/all.js','w').write(js)
+open(os.path.join(tempfile.gettempdir(),'all.js'),'w').write(js)
 if target=='pwa':
   d='dist'; os.makedirs(d+'/icons',exist_ok=True); os.makedirs(d+'/vendor',exist_ok=True)
   open(d+'/index.html','w').write(html)
