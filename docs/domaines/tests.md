@@ -79,3 +79,10 @@ Source : conversation claude.ai « Test » (cfad9229-2b93-4982-93d7-11503d189a14
 `testaliments.py` prend deux ports à la suite (`PORT` et `PORT + 1`) : laisser au moins 2 entre les ports, sinon lui et son voisin échouent sans raison (« Store is not defined », `ERR_INTERNET_DISCONNECTED`). `testcsp.py` et `testsw.py` demandent `dev/dist` (`build.py --pwa`).
 Avant une série : vérifier qu'aucun ancien serveur de test ne tourne encore (`pgrep -fl http.server`). Le 25/12, un serveur oublié servait une vieille copie de l'app sur le port du premier test, qui échouait sans raison. Un test dont toutes les vérifications sont écrites « OK » mais qui ne se termine pas = Chrome qui se ferme mal : le relancer seul.
 Captures du nouveau frigo : `dev/shots/frigo2/` date du début de nuit, certaines montrent encore les 4 anciens onglets ; les écrans à jour sont dans `dev/shots/frigo-avant-apres/` et `dev/shots/semaine/`.
+
+## Vieux tests à remettre à jour (vérifié le 25/12/2026)
+Ils échouent aussi sur la version d'avant le nouveau frigo (`50cb6f6`) : l'écran a changé, pas de défaut trouvé dans l'app.
+- `testmuscu.py`, `testsaisie.py`, `testprog2.py` : cherchent « Changer de séance » (`.plink`), qui n'apparaît qu'avec un programme actif.
+- `testcatalogue.py` : cherche une image `loading=lazy` dans une ligne du catalogue.
+- `testnut2.py`, `testhistoc.py` : bons, mais il faut un serveur déjà lancé sur `PORT`.
+- Ne pas lancer deux grandes séries en même temps (deux conversations) : le Mac sature, le disque se remplit, et des tests bons échouent.
