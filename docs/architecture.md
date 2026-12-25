@@ -25,7 +25,7 @@ Dossier `mobile/` (branche `sec/mobile`) : voir `mobile/README.md`. Expo SDK 58,
 | Pollinations | Photos réalistes des plats | Saisie dans Profil → Photos des plats, jamais dans le code |
 | Open Food Facts | Code-barres et recherche de produits | Aucune |
 | free-exercise-db | Photos d'exercices (jsDelivr, épinglé `@f00c92c`) | Aucune |
-| Supabase (`dev/schema.sql` = état voulu, `dev/migrations/` = corrections à appliquer avec l'accord de Vuthy) | Synchro, et bientôt comptes Amis | Clé anon publique dans `pwa_config.json` |
+| Supabase (`dev/schema.sql` = état voulu, `dev/migrations/` = corrections, chacune avec l'accord de Vuthy ; les 3 du 24/12 sont appliquées depuis le 25/12) | Synchro, et bientôt comptes Amis | Clé anon publique dans `pwa_config.json` |
 
 Ordre des modèles Gemini : 3.8-flash → 3.5-flash → 3.5-flash-lite → flash-latest → flash-lite-latest → 3.1-flash-lite (passe au suivant si erreur 503).
 
@@ -58,7 +58,7 @@ Ordre des modèles Gemini : 3.8-flash → 3.5-flash → 3.5-flash-lite → flash
 | `scanner.js` | Nutrition | Scanner (code-barres, étiquette, photo) |
 | `coachdata.js` | IA | Données du coach |
 | `comptes.js` | Amis | Données rangées par compte sur l'appareil (« espaces ») : lequel ouvrir, notes sans compte, reprise de l'ancienne version. Test `testcomptes.py` (faux serveur local) |
-| `moncompte.js` | Amis | « Mot de passe oublié », « Supprimer mon compte » et l'accord d'analyse à l'inscription (`ACCORD`, document `accord`) ; côté serveur `dev/supprimer-compte.sql` (à installer par Vuthy). Test `testmoncompte.py` |
+| `moncompte.js` | Amis | « Mot de passe oublié », « Supprimer mon compte » et l'accord d'analyse à l'inscription (`ACCORD`, document `accord`) ; côté serveur `dev/supprimer-compte.sql` (installé sur Supabase le 25/12). Test `testmoncompte.py` |
 | `platform_pwa.js` / `platform_claude.js` | Commun | Accès IA et plateforme selon la cible |
 | `spotify.js` | Divers | Barre musique Spotify (PWA) |
 | `style.css` | Design | Section « Design system » en tête (Design), puis sections par domaine à la fin |
