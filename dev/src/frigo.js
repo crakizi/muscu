@@ -99,8 +99,10 @@ function fgCfg() { return Store.get("fridgecfg", null) || {}; }
 function fgCfgSet(o) { Store.set("fridgecfg", Object.assign(clone(fgCfg()), o)); }
 function fgOn() { return fgCfg().on === true || fridgeItems().length > 0; } // des produits au frigo = déjà activé
 function fgLogItems() { return (Store.get("fridgelog", null) || {}).items || []; } // le plus récent d'abord
+// prix : celui que la personne a noté, sinon le prix moyen officiel de son pays (prixpays.js) ; inconnu = rien
+function fgCost(name, g) { const c = costOf(name, g, 0); if (c != null) return c; let p = null; try { p = typeof ppPrice === "function" ? ppPrice(name) : null; } catch (e) {} if (!p || !(p.price > 0) || !(g > 0)) return null; const gp = p.per === "pc" ? gPerPcOf(name) : 1000; return gp ? p.price * g / gp : null; }
 function fgLog(e) {
-  const now = Date.now(), L = clone(fgLogItems()), c = e.act === "ajout" || e.act === "congele" ? null : costOf(e.name, e.g || 0, 0);
+  const now = Date.now(), L = clone(fgLogItems()), c = e.act === "ajout" || e.act === "congele" ? null : fgCost(e.name, e.g || 0);
   const x = Object.assign({ id: uid(), t: now, day: todayKey(), jrnl: false }, e); Object.keys(x).forEach(k => { if (x[k] == null) delete x[k]; });
   if (c != null) { x.cost = Math.round(c * 100) / 100; x.cur = typeof pnCurrency === "function" ? pnCurrency() : "EUR"; }
   L.unshift(x); const min = addDays(todayKey(), -365);

@@ -51,7 +51,7 @@ function notifData() {
   const c = notifCfg(), W = workouts().filter(w => !w.live && w.start), last = W.length ? Math.max(...W.map(w => w.end || w.start)) : 0;
   const tk = todayKey(), doneToday = W.some(w => dateKey(new Date(w.start)) === tk) || !!(typeof liveWorkout === "function" && liveWorkout());
   let next = null; try { const nx = typeof progNext === "function" ? progNext() : null; next = nx && nx.name ? nx.name : null; } catch (e) {}
-  return { off: c.off, sel: c.sel, rappel: c.rappel, prog: rappelProgDays(), last, doneToday, next, today: tk };
+  return { off: c.off, sel: c.sel, rappel: c.rappel, prog: rappelProgDays(), last, doneToday, next, today: tk, frigo: typeof fgNotifData === "function" ? fgNotifData() : null };
 }
 
 // ---------- jouer les sons (web : sons synthétisés, rien à télécharger ; iPhone : mêmes sons en fichiers, joués par l'app) ----------
@@ -163,7 +163,8 @@ function viewNotifs() {
       <div class="hsec">Rappels</div><div class="plist">
         <div class="prow-in" data-act="tab" data-v="rappel"><div class="grow"><div class="b sm">Rappel de séance ›</div><div class="xs mut">${c.rappel.mode === "prog" ? "les jours de ton programme" : "les jours que tu choisis"} · ${nDays} jour${nDays > 1 ? "s" : ""}${webOnly}</div></div>${tg("rappel", "Rappel de séance")}</div>
         ${sRow("Relance après 1 semaine sans séance", `un seul message, gentil${webOnly}`, tg("relance", "Relance après 1 semaine sans séance"))}</div>
-      <div class="hsec">Nutrition et cuisine <span class="tag">bientôt</span></div>` : ""}
+      <div class="hsec">Nutrition et cuisine</div><div class="plist">
+        <div class="prow-in" data-act="fgRegl"><div class="grow"><div class="b sm">Frigo : produits à finir, le matin ›</div><div class="xs mut">${fgCfg().notif ? `à ${fgCfg().notif}, seulement s'il y a quelque chose à finir` : "éteint"}${webOnly}</div></div></div></div>` : ""}
     <p class="xs mut" style="margin:10px 4px 4px">🔒 Jamais de pub ni de promo par notification.</p>
     <button class="ghost small" style="padding-left:4px" data-act="sndGo" data-v="notifs">Sons et vibrations ›</button>
     </div>
@@ -238,6 +239,7 @@ if (ACT.finishW) { const fw0 = ACT.finishW; ACT.finishW = function () { const r 
   const lab = c.off ? "Coupées" : c.prof === "perso" ? "Personnalisé" : NOTIF_INFO[c.prof][1];
   const card = `<div class="card"><h2>Réglages</h2><div class="plist">
     <div class="prow-in" data-act="tab" data-v="notifs"><div class="grow b sm">🔔 Notifications</div><span class="xs mut">${lab} ›</span></div>
+    <div class="prow-in" data-act="fgRegl"><div class="grow b sm">🧊 Frigo</div><span class="xs mut">où te rappeler ce qui est à finir ›</span></div>
     <div class="prow-in" data-act="sndGo" data-v="profile"><div class="grow b sm">🔊 Sons et vibrations</div><span class="xs mut">${s.off ? "Coupés " : ""}›</span></div></div></div>`;
   return vp0.apply(this, arguments).replace('<div class="card"><h2>Séance</h2>', card + '<div class="card"><h2>Séance</h2>'); }; })();
 if (typeof NAV_OF !== "undefined") Object.assign(NAV_OF, { sons: "home", notifs: "home", rappel: "home" });
