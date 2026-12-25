@@ -203,7 +203,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V483 | 25/12 | La carte « à finir vite » de l'Accueil n'apparaît plus que si la personne la choisit | `cuisine.md` § 14 (rangement) |
 | V484 | 25/12 | Une recette sans photo montre un dessin simple en attendant | `cuisine.md` § 14 (rangement) |
 
-### Muscu (213)
+### Muscu (231)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -431,6 +431,24 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V355 | 23/12 | série ajoutée mais pas remplie : « Compléter » ou « Enregistrer sans elle ». | `domaines/muscu.md` § 42 |
 | V356 | 23/12 | brouillon gardé seulement sur l'appareil où on l'a commencé, sans limite de temps, un par séance. | `domaines/muscu.md` § 42 |
 | V357 | 23/12 | changer la date garde l'heure des séries par rapport au début ; changer la durée oublie les pauses notées (la durée tapée est la durée affichée). | `domaines/muscu.md` § 42 |
+| V410 | 24/12 | la carte est la planche 01 ; en pause elle dit « pas de série depuis 18:42 » (une heure, pas des minutes qui vieilliraient sur une carte qui ne se met pas à jour). | `domaines/muscu.md` § 44 |
+| V411 | 24/12 | charge inconnue : la carte écrit « — kg » et « Choisir la charge » ouvre l'app ; jamais de ✓ à 0 kg. La question « C'est bon ? » (chiffre inhabituel) ne se pose pas depuis la carte. | `domaines/muscu.md` § 44 |
+| V412 | 24/12 | échauffement montré « échauffement », repos de 60 s ; superset : « Ensuite » sur la carte, pas dans l'île (place) ; en rest-pause, − et + changent la dernière mini-série. | `domaines/muscu.md` § 44 |
+| V413 | 24/12 | carte balayée à la main : elle ne revient pas pour cette séance. Pas de réglage de plus dans l'app : l'iPhone a déjà le sien (Réglages › Activités en direct). | `domaines/muscu.md` § 44 |
+| V414 | 24/12 | la notification « Repos terminé » reste, en plus de la carte. | `domaines/muscu.md` § 44 |
+| V415 | 24/12 | série notée depuis la carte après la fermeture automatique de la séance (5 h) : ajoutée à cette séance, dont la fin avance jusqu'à elle. | `domaines/muscu.md` § 44 |
+| V416 | 24/12 | textes de la carte à taille fixe (l'iPhone coupe la carte au-delà de 160 points) ; VoiceOver lit les phrases complètes. | `domaines/muscu.md` § 44 |
+| V417 | 24/12 | montre et CarPlay : deux lignes de texte sans bouton, en attendant les 3 boutons décidés. | `domaines/muscu.md` § 44 |
+| V418 | 24/12 | chiffres de nutrition cachés sur l'écran verrouillé (« – – ») tant qu'on ne choisit pas « Montrer les chiffres » en appuyant longtemps sur le widget. Cachés même une fois l'iPhone déverrouillé : le dessin du widget ne sait pas si l'iPhone est verrouillé. | `domaines/muscu.md` § 44 |
+| V419 | 24/12 | « Ajout rapide » petit : deux cases, « Repas » et « + 250 ml » ; les quatre cases de la planche sont dans la taille moyenne. iOS n'accepte qu'un lien par petit widget. | `domaines/muscu.md` § 44 |
+| V420 | 24/12 | verres d'eau : comptés sur ce téléphone seulement et montrés dans le widget ; l'app n'a pas de suivi de l'eau. À relier par Vuthy avec sa nouvelle nutrition. | `domaines/muscu.md` § 44 |
+| V421 | 24/12 | Course : « 12,4 km cette semaine », sans « / 20 km » ni barre : l'app n'a pas d'objectif de course. « Courir » ouvre l'onglet Séance. Le vélo, la marche et le rameur ne comptent pas. | `domaines/muscu.md` § 44 |
+| V422 | 24/12 | Ma série : une semaine compte dès 1 séance ; la semaine en cours ne casse pas la série tant qu'elle n'est pas finie ; « / 4 » = jours du programme. | `domaines/muscu.md` § 44 |
+| V423 | 24/12 | Mes amis : « Voir » à la place de « Encourager » et pas de durée (rien de tel dans l'app) ; tant que les comptes amis n'existent pas, le widget dit « Invite un ami ». | `domaines/muscu.md` § 44 |
+| V424 | 24/12 | Repas conseillé : pris dans tes recettes, sans photo ni minutes (l'app ne les a pas) ; « Déjeuner » avant 15 h, « Dîner » après. | `domaines/muscu.md` § 44 |
+| V425 | 24/12 | « Dire » ouvre la fenêtre de description, à dicter avec le micro du clavier. | `domaines/muscu.md` § 44 |
+| V426 | 24/12 | à minuit les widgets passent seuls au jour suivant (jusqu'à une semaine sans ouvrir l'app). | `domaines/muscu.md` § 44 |
+| V427 | 24/12 | « Commencer » lance la séance montrée ; si une séance est déjà en cours, il ouvre celle-là. | `domaines/muscu.md` § 44 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |

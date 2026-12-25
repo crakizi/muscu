@@ -810,3 +810,55 @@ _Demande de Vuthy du 23/12 : pouvoir changer n'importe quoi, quand on veut, dans
 - **Pas vérifié** : pas vu sur iPhone (pas de simulateur sur le Mac) ; la page a été jouée avec le vrai pont de l'app iPhone, dans Chrome. La pastille de la séance en cours qui s'efface pendant la correction, et « même routine » après un nom libre, demandent une nouvelle version de l'app iPhone.
 - **Limites connues** : « ＋ Noter une séance passée » a un contraste de 4,05 en sombre (déjà là avant).
 - **Prochaines étapes** : essai au doigt sur un vrai iPhone ; décider si une séance déjà partagée aux amis doit être mise à jour (domaine Amis).
+
+## 44. Écran verrouillé, île dynamique et widgets (24/12/2026, branche `claude/ecran-verrouille-widgets`, codé, **jamais vu sur un iPhone**, pas publié)
+
+_Le § 43 et V358 à V406 sont pris par la branche `claude/cartes-a-partager`._
+
+- **Décidé par Vuthy** : carte 01 (charge modifiable), les 8 widgets de la planche 07, flèche seulement sur « Commencer », geste sur place, « Terminer » qui ouvre le bilan, montre à 3 boutons (pas codée).
+- **Fait** :
+  - **Règles de la carte** : `mobile/src/data/carte.ts` (série, repos, durée, superset, types de série, pause, fin, kg ou lb, noms longs).
+  - **File des gestes** : module natif `mobile/modules/gestes-seance/` (chaque appui est écrit dans la mémoire partagée avec un numéro, app ouverte ou fermée) → `carte-gestes.ts` (rejoué sur la copie de la séance) → enregistré → effacé du téléphone → envoyé au moteur (`carte-inject.ts`, qui refuse un numéro déjà vu). Une étape coupée reprend ; aucune ne compte deux fois.
+  - **Carte et île** : `src/widgets/carte-activite.tsx`, branchées par `carte-run.ios.ts`. Liens `muscu://…` : `liens.ts`, `liens-run.ts`, `src/app/+native-intent.tsx`.
+  - **Widgets** : `widgets-donnees.ts` (règles), `widgets-inject.ts` (lecture seule de l'app, aucun calcul de nutrition nouveau), `src/widgets/tous.tsx` (dessin), `widgets-run.ios.ts` (mise à jour à l'ouverture, 4 s après un changement, en quittant). Déclarés dans `app.json` ; **ne plus changer leurs noms** une fois installés.
+  - Web, Android, Expo Go : fichiers vides ou sortie immédiate, l'app marche comme avant.
+- **Pièges** : une fonction `'widget'` part en texte vers l'iPhone, elle ne voit rien hors d'elle ; jamais de `null` dans les données d'un widget (tout le widget serait perdu) ; petit widget = un seul lien ; en mode teinté iOS peint tout d'une couleur ; exercices du catalogue = `f_` + leur nom (vu par le test avec le vrai moteur).
+- **Tests** : 563 tests node, types et lint sans erreur ; `dev/testcarte.py` 21/21, `dev/testwidgets.py` 15/15, `dev/testmodifseance.py` 133/133 (vrai moteur, vrai pont, dans Chrome). Projet Xcode généré et registre des 8 dessins fabriqué sans erreur ; le paquet Android ne contient aucun code de widget. Aperçus sur le Mac : `node mobile/scripts/apercu-widgets/images.mjs <dossier>` (toutes les hauteurs tiennent) ; ce n'est pas l'iPhone.
+- **Pas vérifié** : aucune compilation Xcode, rien vu sur iPhone ni simulateur ; appui avec l'app fermée ; App Group avec un compte Apple gratuit ; widget Amis avec de vrais amis.
+- **Choix à valider** : V410 à V427.
+  - V410 : la carte est la planche 01 ; en pause elle dit « pas de série depuis 18:42 » (une heure, pas des minutes qui vieilliraient sur une carte qui ne se met pas à jour).
+  - V411 : charge inconnue : la carte écrit « — kg » et « Choisir la charge » ouvre l'app ; jamais de ✓ à 0 kg. La question « C'est bon ? » (chiffre inhabituel) ne se pose pas depuis la carte.
+  - V412 : échauffement montré « échauffement », repos de 60 s ; superset : « Ensuite » sur la carte, pas dans l'île (place) ; en rest-pause, − et + changent la dernière mini-série.
+  - V413 : carte balayée à la main : elle ne revient pas pour cette séance. Pas de réglage de plus dans l'app : l'iPhone a déjà le sien (Réglages › Activités en direct).
+  - V414 : la notification « Repos terminé » reste, en plus de la carte.
+  - V415 : série notée depuis la carte après la fermeture automatique de la séance (5 h) : ajoutée à cette séance, dont la fin avance jusqu'à elle.
+  - V416 : textes de la carte à taille fixe (l'iPhone coupe la carte au-delà de 160 points) ; VoiceOver lit les phrases complètes.
+  - V417 : montre et CarPlay : deux lignes de texte sans bouton, en attendant les 3 boutons décidés.
+  - V418 : chiffres de nutrition cachés sur l'écran verrouillé (« – – ») tant qu'on ne choisit pas « Montrer les chiffres » en appuyant longtemps sur le widget. Cachés même une fois l'iPhone déverrouillé : le dessin du widget ne sait pas si l'iPhone est verrouillé.
+  - V419 : « Ajout rapide » petit : deux cases, « Repas » et « + 250 ml » ; les quatre cases de la planche sont dans la taille moyenne. iOS n'accepte qu'un lien par petit widget.
+  - V420 : verres d'eau : comptés sur ce téléphone seulement et montrés dans le widget ; l'app n'a pas de suivi de l'eau. À relier par Vuthy avec sa nouvelle nutrition.
+  - V421 : Course : « 12,4 km cette semaine », sans « / 20 km » ni barre : l'app n'a pas d'objectif de course. « Courir » ouvre l'onglet Séance. Le vélo, la marche et le rameur ne comptent pas.
+  - V422 : Ma série : une semaine compte dès 1 séance ; la semaine en cours ne casse pas la série tant qu'elle n'est pas finie ; « / 4 » = jours du programme.
+  - V423 : Mes amis : « Voir » à la place de « Encourager » et pas de durée (rien de tel dans l'app) ; tant que les comptes amis n'existent pas, le widget dit « Invite un ami ».
+  - V424 : Repas conseillé : pris dans tes recettes, sans photo ni minutes (l'app ne les a pas) ; « Déjeuner » avant 15 h, « Dîner » après.
+  - V425 : « Dire » ouvre la fenêtre de description, à dicter avec le micro du clavier.
+  - V426 : à minuit les widgets passent seuls au jour suivant (jusqu'à une semaine sans ouvrir l'app).
+  - V427 : « Commencer » lance la séance montrée ; si une séance est déjà en cours, il ouvre celle-là.
+- **Compiler pour le simulateur** (Coordination ; CocoaPods n'est pas installé sur ce Mac, l'installer demande l'accord de Vuthy ; s'arrêter sous 5 Go libres) :
+  ```
+  cd mobile && npx expo prebuild -p ios --no-install && git checkout -- package.json
+  (cd ios && pod install)
+  xcodebuild -workspace ios/Muscu.xcworkspace -scheme Muscu -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath <dossier hors du dépôt> -jobs 2 build
+  ```
+  Sur l'iPhone : `npx expo run:ios --device --configuration Release` après avoir choisi l'équipe de Vuthy dans Xcode pour les deux cibles (Muscu et ExpoWidgetsTarget). Compte gratuit : l'app s'arrête après 7 jours.
+- **À vérifier à l'écran** :
+  1. App verrouillée : ✓, −, + et « Passer » ; la série est dans la séance une seule fois en rouvrant.
+  2. App tuée (balayée) : même chose ; la carte avance-t-elle tout de suite ?
+  3. Fin du repos sans toucher : la carte passe seule à la série suivante.
+  4. Carte jamais coupée (160 points), chiffres du chrono entiers, île ouverte et réduite, photos des exercices.
+  5. Carte balayée : elle ne revient pas ; « Terminer » ouvre le bilan ; plus de carte après la séance.
+  6. Les 8 widgets, toutes tailles, clair, sombre, teinté ; anneau et barres ; « – – » sur l'écran verrouillé, puis « Montrer les chiffres ».
+  7. « Changer », « Une autre », « + 250 ml » sur place ; 3 appuis rapides = 750 ml, encore 750 ml après ouverture de l'app.
+  8. Chaque lien, app ouverte et app fermée ; après minuit, le widget est au bon jour.
+- **Montre, ce que ça demanderait** (pas codé) : le miroir de la carte sur Apple Watch passe par `bannerSmall` (environ 152 × 70 à 198 × 82 points). Il faudrait 3 boutons (−, ✓, +) sur une ligne, nom et charge au-dessus, à vérifier sur le plus petit cadran ; les gestes passent par la même file. Boutons inactifs dans CarPlay. Une vraie app de montre (sans iPhone à côté) est un autre projet, en Swift.
+- **Prochaines étapes** : compilation et essai ; validation des choix ; relier l'eau et l'objectif de course si Vuthy les veut ; photos des recettes dans « Repas conseillé ».

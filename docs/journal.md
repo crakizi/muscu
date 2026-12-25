@@ -2,6 +2,11 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 25/12/2026 — Widgets et écran verrouillé remis à jour avec l'app en ligne (branche `essai/widgets-a-jour`, pas publié)
+- **Réuni** : `claude/ecran-verrouille-widgets` avec `main` (`0eea186`). Rien d'autre.
+- **Corrigé en réunissant** : « Repas conseillé » suit la règle des allergies (`pnJuge`), une recette interdite n'est jamais proposée ; le widget du frigo ne compte plus le congélateur ni les produits de fond dans « à finir vite » (même règle que le nouveau frigo).
+- **Pas vérifié** : aucune compilation Xcode, rien vu sur iPhone.
+
 ## 25/12/2026 — « Mes besoins du jour » dans le Journal (branche `claude/besoins-journal`, en ligne le 25/12, version `1798203544`)
 - **Choix de Vuthy** : la carte quitte la Cuisine (bas de Ma semaine) pour le Journal : pli « Mes besoins : fibres, sucres, sel… » de la carte principale, puis « Tous mes besoins du jour ». Même contenu, rien de retiré, aucun bouton visible en plus. Le test des boutons ne compte plus ceux d'un pli fermé : limite 20 → 17, aussi stricte qu'avant.
 - **iPhone** : une ligne « Mes besoins du jour » sous « Mangé » ouvre la même partie de la page web. Les anciens liens vers « besoins » mènent au Journal.
@@ -96,6 +101,12 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Tests** : `testcomptes.py` 78/78 (l'ancienne version : 16 échecs sur 28 dans la première partie) ; `testrestaure.py` 9/9, dont 1 216 valeurs et clés piégées sur 561 parcours d'écrans et de boutons (avant : du code exécuté 18 fois avec un seul fichier). 28 passages de suites existantes, tous verts, 2234 contrôles : testdonnees 45, testimport 131, testmodifseance 133, testmodifseance avec synchro 141, testdonnees avec synchro 46, testimport avec synchro 134, testscenarios 82, testlivres 107, testrelecture1220 30, testsw 6, testaccueil 86, testprofilnut 58, testsalle 187, testseance2 61, testtypesserie 84, testseanceweb 14, testhuile 137, testcuisine 28, testcomplements 62, testmesure 172, teststats 101, testecart 94, testdouleurs 26, testremplacer 104, testprogres 55, testbilan 42, testhistorique 29, testaliments 39. iPhone : 498 tests node (6 nouveaux), types et eslint.
 - **Pas vérifié** : rien vu sur un vrai iPhone ni avec le vrai serveur ; le code natif n'est testé que pour ses règles.
 - **Choix à valider** : V430 à V436.
+
+## 24/12/2026 — iPhone : écran verrouillé, île dynamique et 8 widgets (branche `claude/ecran-verrouille-widgets`, pas publié)
+- **Fait** : carte de la séance (planche 01), file des gestes faits hors de l'app, île dynamique, 8 widgets (planche 07). Détail : `domaines/muscu.md` § 44. Rien ne change sur le web ni Android.
+- **Nouveau dans le projet** : `expo-widgets` 58.0.30, un module natif (`mobile/modules/gestes-seance/`), un groupe partagé `group.com.crakizi.muscu.app`. L'app iPhone doit être reconstruite.
+- **Tests** : 563 tests node, types, lint ; vrai moteur dans Chrome : carte 21/21, widgets 15/15, modifier 133/133.
+- **Pas vérifié** : aucune compilation Xcode, rien vu sur iPhone. Choix à valider : V410 à V427.
 
 ## 23/12/2026 — Publication : récupérer son historique et modifier une séance terminée (« Publie » de Vuthy)
 - **Publié** (`integ-2026-12-23`, version `1798061183`, `main` d'avant `944ba1a`) : « Récupérer mon historique » (`domaines/muscu.md` § 41), « Modifier une séance terminée » (§ 42), et les mises à jour des documents de la revue du 20/12.
