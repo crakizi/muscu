@@ -281,7 +281,7 @@ Le rangement de `.private/` est décrit dans `CLAUDE.md`, « Où sont les choses
 
 | Dossier | À quoi il sert | Relié à |
 |---|---|---|
-| `Muscu-projet` | Dossier principal : `main`, `.private/`, copies de travail des domaines dans `.claude/worktrees/` | git, toutes les sessions |
+| `App` (avant le 25/12 : `Muscu-projet`) | Dossier principal : `main`, `.private/`, copies de travail des domaines dans `.claude/worktrees/` | git, toutes les sessions |
 | `muscu-integ` | Copie de travail de la Coordination (fusions, documents) | git |
 | `muscu-mobile` | Copie de travail de l'app iPhone (`sec/mobile`) | git, base visuelle |
 | `muscu-design-systeme` | Copie de travail du design (`sec/design-systeme`, déjà sur `main`) | git, aperçu local, base visuelle |

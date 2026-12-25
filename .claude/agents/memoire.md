@@ -26,7 +26,7 @@ Quand la demande dit « lecture seule », ne modifie aucun fichier : liste ces c
 4. **Oublis de livraison**, pour chaque livraison depuis la dernière revue : comparaison aux concurrents faite (`.private/analyses/concurrents/comparaisons/`, obligatoire depuis le 17/12/2026 seulement) ; accord de Vuthy sur le plan ; `ETAT.md` et `journal.md` à jour ; une ligne dans `erreurs-a-ne-plus-faire.md` si une erreur a été corrigée.
 
 ## Comment
-- Lancer d'abord `python3 -I ~/Applications/Muscu-projet/.private/outils/memoire/controle.py --docs <dossier du dépôt relu>` : comptes, questions anciennes, fichiers identiques ou proches, fichiers cités nulle part, chemins morts, branches non fusionnées. C'est une liste de pistes, pas un verdict.
+- Lancer d'abord `python3 -I ~/Applications/App/.private/outils/memoire/controle.py --docs <dossier du dépôt relu>` : comptes, questions anciennes, fichiers identiques ou proches, fichiers cités nulle part, chemins morts, branches non fusionnées. C'est une liste de pistes, pas un verdict.
 - **Ouvrir les deux sources** avant d'écrire qu'elles se contredisent. Une vieille entrée du journal n'est pas une contradiction : c'est de l'histoire. Entre deux textes, le plus récent gagne, sauf si Vuthy a dit autre chose.
 - Vérifier l'app par le code, pas par les documents. Une chaîne absente ne prouve rien : chercher aussi la fonction sous un autre nom. Sinon écrire « pas vérifié ».
 - Ne pas répéter ce que la revue précédente (`.private/revues-memoire/`) a déjà signalé : écrire « toujours en attente », en une ligne.

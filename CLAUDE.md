@@ -52,7 +52,7 @@ Pour les photos des recettes et des diètes (vraies photos réalistes, Q47), Cla
 
 ## Où sont les choses (rangé le 17/12/2026)
 - **Ce dépôt** : `dev/src` (code de l'app web), `mobile/` (app iPhone), `docs/` (documents publics), `.claude/` (agents et skills).
-- **`.private/`** (sur le Mac seulement, dans `~/Applications/Muscu-projet/`, absent des autres dossiers de travail) :
+- **`.private/`** (sur les ordinateurs de Vuthy seulement, dans `~/Applications/App/`, absent des autres dossiers de travail) :
   - `projet/` : les idées de Vuthy (`mes-idees.md`) et les cahiers en cours ;
   - `analyses/` : `concurrents/`, `nutrition/`, `exercices/`, `marche-et-outils/` ; son `LISEZMOI.md` dit quoi est où ;
   - `contexte/` (anciennes conversations), `propositions/` (maquettes et planches), `captures/`, `references/`, `rapports/`, `revues-memoire/`, `outils/` (scripts) ;

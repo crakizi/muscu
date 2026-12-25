@@ -11,9 +11,9 @@ Rien n'est supprimé, rien n'est décidé, rien ne va sur `main` sans le « publ
 - **Courte** : après un « publie ». Seulement ce qui vient d'être publié : les oublis de livraison, les documents du domaine concerné, les questions que cette publication règle.
 
 ## 2. Préparer
-1. Lire le dernier rapport de `~/Applications/Muscu-projet/.private/revues-memoire/`.
+1. Lire le dernier rapport de `~/Applications/App/.private/revues-memoire/`.
 2. `git fetch`, puis travailler dans un worktree sur une branche `coord/revue-AAAA-MM-JJ` partie de `origin/main`. Jamais dans le dossier principal ni dans le worktree d'une autre session.
-3. Lancer `python3 -I ~/Applications/Muscu-projet/.private/outils/memoire/controle.py --docs <worktree>` et garder le résultat dans un fichier temporaire.
+3. Lancer `python3 -I ~/Applications/App/.private/outils/memoire/controle.py --docs <worktree>` et garder le résultat dans un fichier temporaire.
 
 ## 3. Lancer l'agent « memoire »
 - Revue courte : un seul agent.
@@ -26,7 +26,7 @@ Rien n'est supprimé, rien n'est décidé, rien ne va sur `main` sans le « publ
 - Nouvelle question pour Vuthy : l'ajouter aussi dans `docs/questions-ouvertes.md`, sans nom d'appli ni donnée personnelle.
 
 ## 5. Le rapport
-Fichier `~/Applications/Muscu-projet/.private/revues-memoire/AAAA-MM-JJ.md` (une 2e revue le même jour : `AAAA-MM-JJ-2.md`). Deux pages au plus, en français simple, toujours avec ces parties :
+Fichier `~/Applications/App/.private/revues-memoire/AAAA-MM-JJ.md` (une 2e revue le même jour : `AAAA-MM-JJ-2.md`). Deux pages au plus, en français simple, toujours avec ces parties :
 
 ```
 # Revue de la mémoire — JJ/MM/AAAA (complète ou courte)

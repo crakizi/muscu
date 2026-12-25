@@ -6,7 +6,7 @@ description: Compare une fonction de l'app à ce que font les applis déjà anal
 
 Le dépôt est **public**. Cette skill contient seulement la méthode et les chemins. Aucun nom d'appli, aucun chiffre d'avis, aucune capture d'une autre appli ne va dans un fichier suivi par git (code, `docs/`, message de commit). Les résultats vont dans `.private/analyses/concurrents/comparaisons/`.
 
-Les sources sont privées, sur le Mac de Vuthy, dans le dossier principal `~/Applications/Muscu-projet/.private/` (pas dans les worktrees). Si ce dossier est absent : s'arrêter et le dire, ne rien écrire de mémoire.
+Les sources sont privées, sur l'ordinateur de Vuthy, dans le dossier principal `~/Applications/App/.private/` (pas dans les worktrees). Si ce dossier est absent : s'arrêter et le dire, ne rien écrire de mémoire.
 
 ## 1. Cadrer
 - Nommer **une** fonction, en une phrase : ce que la personne veut faire, sur quel écran. Une demande large (« refaire la séance ») = plusieurs comparaisons.
@@ -15,7 +15,7 @@ Les sources sont privées, sur le Mac de Vuthy, dans le dossier principal `~/App
 
 ## 2. Trouver les sources
 1. **L'index** : `.private/analyses/concurrents/references-concurrents.md`, section de la fonction : partie de la base, fiches, captures et avis par appli.
-2. **Le détail**, depuis `~/Applications/Muscu-projet` (environ 1 min) :
+2. **Le détail**, depuis `~/Applications/App` (environ 1 min) :
    ```
    python3 -I .private/outils/concurrents/index_concurrents.py --liste
    python3 -I .private/outils/concurrents/index_concurrents.py --fonction "<nom>" --avis 60
