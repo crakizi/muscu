@@ -86,7 +86,7 @@ function fgHowQ(i) { const f = S.fg; return f.other ? fgRead(f.txt, f.u, i) : f.
 function fgUnits(name, pc) { const u = fgUS() ? (fgLiquid(name) ? [["floz", "fl oz"], ["g", "ml"]] : [["oz", "oz"], ["lb", "lb"], ["g", "g"]]) : fgLiquid(name) ? [["g", "ml"], ["cl", "cl"], ["kg", "L"]] : [["g", "g"], ["kg", "kg"]]; return pc === true ? [["pc", fgWord(name, 2)], ...u] : pc === false ? [...u, ["pc", fgWord(name, 2)]] : u; }
 const FG_UK = { g: 1, cl: 10, kg: 1000, oz: 28.3495, lb: 453.592, floz: 29.5735 };
 function fgRead(txt, u, i) { // ce qui est tapé → dans l'unité du produit
-  const v = parseFloat(String(txt || "").replace(",", ".")); if (!(v > 0)) return 0; const pc = i.unit === "pc", gp = i.gPerPc || gPerPcOf(i.name) || 100;
+  const v = parseFloat(String(txt || "").replace(",", ".")); if (!(v > 0)) return 0; const pc = i.unit === "pc", gp = pcG(i);
   return u === "pc" ? (pc ? v : v * gp) : pc ? v * (FG_UK[u] || 1) / gp : v * (FG_UK[u] || 1);
 }
 function fgLeftTxt(i) { const q = fgHowQ(i), l = i.qty - q; return !(q > 0) ? "Écris une quantité." : l <= 0.05 ? "Il n'en restera plus." : `Il restera ${fgAmt(i.name, l, i.unit === "pc" ? "pc" : "g")}${i.exp ? ", avec la même date." : "."}`; }
@@ -187,9 +187,9 @@ function fgPageMonth() {
   const title = /^[aeiouâéèêô]/i.test(mn) ? `Mon frigo en ${mn}` : `Mon frigo en ${mn}`, cell = (a, b) => `<div><b>${a}</b><span>${b}</span></div>`;
   if (M.pct == null) return `${fgHead("Frigo", title)}<div class="fgc fgmid"><div class="fgbig" aria-hidden="true">📊</div><h3>Rien à montrer pour l'instant</h3><p class="fglead">Dès que tu finis des produits, ton mois se remplit tout seul.</p></div>`;
   return `${fgHead("Frigo", title)}<div class="fgc fgmonth"><span class="fglead">Mangé à temps</span><strong>${M.pct} %</strong><div class="fgbar2" role="img" aria-label="${M.pct} % mangé à temps"><i style="width:${M.pct}%"></i></div>
-      <div class="fgcells">${cell(M.fin, M.fin > 1 ? "produits finis" : "produit fini")}${cell(M.thrown, `${M.thrown > 1 ? "jetés" : "jeté"}${M.cost != null ? ` · ≈ ${fgMoney(M.cost)}` : ""}`)}${M.vs != null ? cell(`${M.vs > 0 ? "+" : M.vs < 0 ? "−" : ""}${Math.abs(M.vs)} %`, `jeté vs ${pn}`) : ""}</div></div>
+      <div class="fgcells">${cell(M.fin, M.fin > 1 ? "produits finis" : "produit fini")}${cell(M.thrown, `${M.thrown > 1 ? "jetés" : "jeté"}${M.cost.length ? ` · ≈ ${M.cost.map(c => fgMoney(c.v, c.cur)).join(" et ")}` : ""}`)}${M.vs != null ? cell(`${M.vs > 0 ? "+" : M.vs < 0 ? "−" : ""}${Math.abs(M.vs)} %`, `jeté vs ${pn}`) : ""}</div></div>
     ${M.top.length ? `<div class="fgc"><div class="fgh"><h3>Ce qui part le plus souvent</h3></div>${M.top.map(x => `<div class="fgline">${fgTile(x.name)}<span class="grow"><b class="fgn">${esc(x.name)}</b><span class="fgsub">${x.n > 1 ? `${x.n} fois ce mois` : "1 fois"}</span></span></div>`).join("")}<p class="fglead">Idée : en prendre moins à la fois, ou congeler la moitié en rentrant des courses.</p></div>` : `<div class="fgc fgmid"><h3>Rien jeté ce mois-ci</h3><p class="fglead">Bravo, tout a été mangé.</p></div>`}
-    ${M.cost != null ? `<p class="fglead c">Prix en « ≈ » : ${typeof ppPrice === "function" ? "les prix que tu as notés, sinon les prix moyens de ton pays." : "les prix que tu as notés dans « Budget et prix »."}</p>` : ""}`;
+    ${M.cost.length ? `<p class="fglead c">Prix en « ≈ » : ${typeof ppPrice === "function" ? "les prix que tu as notés, sinon les prix moyens de ton pays." : "les prix que tu as notés dans « Budget et prix »."}</p>` : ""}${M.noPrice ? `<p class="fglead c">${M.noPrice > 1 ? `${M.noPrice} produits sans prix, pas comptés dans le total.` : "1 produit sans prix, pas compté dans le total."}</p>` : ""}`;
 }
 function fgPage3d() { return `${fgHead("Frigo", "Mon frigo en 3D")}<div id="scene3d" class="fg3d"></div><p class="fglead c">Touche un produit pour ouvrir sa fiche.</p>`; }
 
@@ -215,8 +215,8 @@ function fgAskHTML() { const o = S.fgAskO = S.fgAskO || { jr: true, ac: false, n
 
 // ---------- la barre après un geste ----------
 function fgBarClose() { const b = document.getElementById("fgbar"); if (b) b.remove(); clearTimeout(S.fgBarT); S.fgUndo0 = null; }
-function fgBar(o) { // { title, sub, btns: [[act, texte]], undo: photo des documents, … }
-  fgBarClose(); $$(".toast").forEach(x => x.remove()); S.fgUndo0 = o; const b = document.createElement("div"); b.id = "fgbar"; b.setAttribute("role", "status");
+function fgBar(o) { // { title, sub, btns: [[act, texte]], undo: les documents d'avant le geste (fgSnap), … }
+  fgBarClose(); $$(".toast").forEach(x => x.remove()); S.fgUndo0 = o; if (o.undo) o.undo = fgSnapEnd(o.undo); const b = document.createElement("div"); b.id = "fgbar"; b.setAttribute("role", "status");
   b.innerHTML = `<div class="fgbh"><span class="grow"><b class="fgn">${esc(o.title)}</b>${o.sub ? `<span>${esc(o.sub)}</span>` : ""}</span><svg class="fgring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="t" cx="12" cy="12" r="9"/></svg></div><div class="fgbb">${o.btns.map(([a, t], i) => `<button data-act="${a}" class="${i === 0 && o.btns.length > 1 ? "main" : ""}">${t}</button>`).join("")}</div>`;
   document.body.appendChild(b); let left = FG_BAR, t0 = Date.now(); const go = () => { t0 = Date.now(); b.classList.remove("hold"); clearTimeout(S.fgBarT); S.fgBarT = setTimeout(fgBarClose, left); }, hold = () => { left = Math.max(1200, left - (Date.now() - t0)); clearTimeout(S.fgBarT); b.classList.add("hold"); };
   b.addEventListener("focusin", hold); b.addEventListener("focusout", go); go(); // au clavier ou avec VoiceOver, la barre attend
@@ -238,9 +238,9 @@ Object.assign(ACT, {
   fgEdit: el => fgGo("edit", { id: el.dataset.v }),
   fridgeSave: el => { const items = clone(fridgeDoc().items || []), it = items.find(i => i.id === el.dataset.v); if (!it) return; const q = parseFloat($("#fiQ").value), e = $("#fiE").value || null, z = $("#fiZ").value;
     if (!(q > 0)) { toast("Mets une quantité au-dessus de 0, ou supprime le produit."); return; }
-    if (z !== (it.zone || "frigo")) { delete it.lvl; if (z === "congel") it.frozen = todayKey(); else { delete it.frozen; delete it.thaw; } }
-    it.qty = q; it.unit = $("#fiU").value; it.gPerPc = parseFloat($("#fiP").value) || null; it.zone = z; it.cat = $("#fiC").value; if (e !== (it.exp || null)) { it.exp = e; delete it.expAuto; } if (e || it.kind) it.kind = $("#fiK").value;
-    saveFridgeItems(items); S.fg = null; S.fgz = z; window.scrollTo(0, 0); render(); toast("Enregistré"); },
+    const z0 = it.zone || "frigo", ice = z !== z0 && (z === "congel" || z0 === "congel"), mine = e !== (it.exp || null); if (z !== z0) delete it.lvl;
+    it.qty = q; it.unit = $("#fiU").value; it.gPerPc = parseFloat($("#fiP").value) || null; it.cat = $("#fiC").value; if (ice) { if (z === "congel") fgToIce(it); else fgOutIce(it, z); } it.zone = z; if (mine) { it.exp = e; delete it.expAuto; } if ((mine || !ice) && (e || it.kind)) it.kind = $("#fiK").value;
+    saveFridgeItems(items); S.fg = null; S.fgz = z; window.scrollTo(0, 0); render(); toast(ice && !mine && it.exp ? `Enregistré · à finir avant ${fgDay(it.exp)}` : "Enregistré"); },
   fridgeDel: el => { const it = fgById(el.dataset.v); if (!it) return; const snap = fgSnap("fridge"); saveFridgeItems((fridgeDoc().items || []).filter(i => i.id !== it.id)); S.fg = null; render(); fgBar({ title: `Supprimé : ${it.name}`, btns: [FG_UNDO], undo: snap }); },
   fgHow: el => { const v = el.dataset.v, f = S.fg; if (v === "autre") { f.other = true; const i = fgById(f.id); f.u = f.u || fgUnits(i.name, i.unit === "pc" ? true : undefined)[0][0]; render(); $("#fgHow")?.focus(); } else { f.other = false; f.q = +v; render(); } },
   fgEat: el => fgDo(el.dataset.v, "mange", true), fgThrow: el => fgDo(el.dataset.v, "jete", true),
@@ -252,16 +252,17 @@ Object.assign(ACT, {
   fgBarNo: () => fgBarClose(),
   fgThaw: el => { const snap = fgSnap("fridge"), x = fgThawed(el.dataset.v); if (!x) return; fgBuzz(); S.fg = null; S.fgz = "frigo"; render(); fgBar({ title: `Au frigo : ${x.name}`, sub: x.exp ? `À finir avant ${fgDay(x.exp)}` : "", btns: [FG_UNDO], undo: snap }); },
   fgThawDay: el => { const id = el.dataset.v || (S.fgUndo0 && S.fgUndo0.id), it = fgById(id); if (!it) return; fgBarClose(); fgGo("sortir", { id }); },
-  fgThawSet: el => { const f = S.fg, day = $("#fgThawD")?.value; if (!day || day <= todayKey()) { toast("Choisis un jour à partir de demain."); return; } const items = clone(fridgeDoc().items || []), x = items.find(i => i.id === f.id); if (!x) return; x.thaw = day; saveFridgeItems(items);
+  fgThawSet: el => { const f = S.fg, day = $("#fgThawD")?.value; if (!day || day <= todayKey()) { toast("Choisis un jour à partir de demain."); return; } if (day < fgThawMin()) { toast("Il est plus de 18 h : aucun rappel ne partira pour demain. Sors-le maintenant."); return; } const items = clone(fridgeDoc().items || []), x = items.find(i => i.id === f.id); if (!x) return; x.thaw = day; saveFridgeItems(items);
     fgLeave(); if (inExpo()) { toNative({ type: "notifAsk" }); const off = notifCfg().off; toast(off ? "Jour noté. Les notifications sont coupées : tu ne seras pas prévenu." : `On te prévient la veille de ${fgDay(day)}`); } else toast("Jour noté ici. La notification arrive dans l'app iPhone seulement."); },
   fgThawOff: () => { const items = clone(fridgeDoc().items || []), x = items.find(i => i.id === S.fg.id); if (x) { delete x.thaw; saveFridgeItems(items); } fgLeave(); },
   fgOpened: el => { const snap = fgSnap("fridge"), b = fgById(el.dataset.v), e0 = b && b.exp, x = fgOpenedToday(el.dataset.v); if (!x) return; render(); fgBar({ title: `Ouvert : ${x.name}`, sub: x.exp && x.exp !== e0 ? `Nouvelle date : ${fgDay(x.exp)}` : "La date ne change pas", btns: [FG_UNDO], undo: snap }); },
-  fgLvl: el => { const x = fgSetLvl(el.dataset.v, el.dataset.l); if (!x) return; fgBuzz(); render(); if (el.dataset.l === "presque") toast(`${capFr(x.name)} : ajouté à ta liste de courses`); },
-  fgUndo: () => { const o = S.fgUndo0; if (!o) return; fgBarClose(); S.fgWas = null; fgBack0(o.undo); if (o.then) o.then(); render(); toast("Annulé"); },
-  fgNote: async () => { const o = S.fgUndo0; if (!o || !o.T) return; const T = o.T; clearTimeout(S.fgBarT); let food = fgFood(T.it);
-    if (!food) { toast("Calcul des valeurs…"); try { const x = itemsFromAI(await aiMealText(`${T.g} g de ${T.it.name}`))[0]; if (x) food = { name: T.it.name, per100: x.per100, micro100: x.micro100, src: "ia" }; } catch (e) {} }
-    fgBarClose(); if (!food) { toast(`Valeurs inconnues pour « ${T.it.name} » : ajoute-le depuis le Journal.`); return; }
-    const m = fgMeal(), e = fgNoteFood(food, T.g, m, T.log.id); render(); toast(`Noté : ${T.it.name}, ${r0(e.n.kcal)} kcal`); },
+  fgLvl: el => { const x = fgSetLvl(el.dataset.v, el.dataset.l); if (!x) return; fgBuzz(); render(); if (el.dataset.l === "presque") toast(fgSpare(x) ? `${capFr(x.name)} : il t'en reste un autre au placard` : `${capFr(x.name)} : ajouté à ta liste de courses`); },
+  fgUndo: () => { const o = S.fgUndo0; if (!o) return; o.gone = true; fgBarClose(); S.fgWas = null; fgBack0(o.undo); if (o.then) o.then(); render(); toast("Annulé"); },
+  fgNote: async () => { const o = S.fgUndo0; if (!o || !o.T || o.busy) return; o.busy = true; const T = o.T, m = fgMeal(); clearTimeout(S.fgBarT); $("#fgbar [data-act=fgNote]")?.setAttribute("disabled", ""); let food = fgFood(T.it);
+    if (!food) { toast("Calcul des valeurs…"); try { const x = itemsFromAI(await aiMealText(`${T.g} g de ${T.it.name}`))[0]; if (x) food = { name: T.it.name, per100: x.per100, micro100: x.micro100, src: "ia" }; } catch (e) {}
+      if (o.gone || !fgLogItems().some(l => l.id === T.log.id)) return; } // annulé pendant le calcul : rien à noter
+    if (S.fgUndo0 === o) fgBarClose(); if (!food) { toast(`Valeurs inconnues pour « ${T.it.name} » : ajoute-le depuis le Journal.`); return; }
+    const e = fgNoteFood(food, T.g, m, T.log.id, T.log.day); render(); toast(`Noté : ${T.it.name}, ${r0(e.n.kcal)} kcal`); },
   fgRecipe: el => { S.fg = null; S.kTab = "recettes"; S.czUrgent = true; S.czFirst = el.dataset.v; window.scrollTo(0, 0); render(); },
   // ajouter
   fridgeAddOpen: () => { S.fq = S.fgq || ""; S.fgq = null; closeSheet(); S.tab = "fridge"; fgGo("add"); },
@@ -306,16 +307,18 @@ function fgNewRead() { const f = S.fg, d = f.n; if (f.other) { f.txt = $("#fqQ")
 function fgDo(id, act, page) {
   const i = fgById(id); if (!i) return; const st = fgStaple(i), q = page && !st ? fgHowQ(i) : null; if (q != null && !(q > 0)) { toast("Écris une quantité."); return; }
   const food = act === "mange" && page && !st ? fgFood(i) : null, snap = fgSnap("fridge", "fridgelog", ...(act === "mange" ? [fgDay0()] : []), ...(st ? ["shoplist"] : [])), T = fgTake(id, q, act); if (!T) return;
-  if (food) fgNoteFood(food, T.g, fgMeal(), T.log.id); if (st) fgShopLow(T.it, true);
+  if (food) fgNoteFood(food, T.g, fgMeal(), T.log.id); const buy = st && !fgSpare(T.it); if (st) fgShopLow(T.it, buy);
   fgBuzz(); S.fg = null; S.fgOpen = null; render();
   const a = `${T.it.name} · ${fgAmt(T.it.name, T.n, T.it.unit === "pc" ? "pc" : "g")}`;
-  if (st) fgBar({ title: act === "jete" ? `Jeté : ${T.it.name}` : `Fini : ${T.it.name}`, sub: "Ajouté à ta liste de courses", btns: [FG_UNDO], undo: snap });
+  if (st) fgBar({ title: act === "jete" ? `Jeté : ${T.it.name}` : `Fini : ${T.it.name}`, sub: buy ? "Ajouté à ta liste de courses" : "Il t'en reste un autre au placard", btns: [FG_UNDO], undo: snap });
   else if (act === "jete") fgBar({ title: `Jeté : ${a}`, btns: [FG_UNDO], undo: snap }); else fgAfterEat(T, !!food, snap);
 }
 function fgLeftDo(id, n, act) { const snap = fgSnap("batch", "fridgelog", fgDay0()), T = fgLeftTake(id, n, act, fgMeal()); if (!T) return; fgBuzz(); S.fg = null; S.fgOpen = null; render(); const p = `${fgNum(T.n)} ${T.n > 1 ? "portions" : "portion"}`;
   fgBar({ title: act === "jete" ? `Jeté : ${T.b.name} · ${p}` : `Mangé et noté : ${T.b.name} · ${p}`, sub: T.e ? `${r0(T.e.n.kcal)} kcal · ${r0(T.e.n.p)} g de protéines` : "", btns: [FG_UNDO], undo: snap }); }
+// le rappel part la veille à 18 h : après 18 h, il est trop tard pour demain
+function fgThawMin() { return addDays(todayKey(), new Date().getHours() >= 18 ? 2 : 1); }
 function fgPageThaw(f) { const it = fgById(f.id); if (!it) return fgHead("Frigo", "Ce produit n'est plus là");
-  return `${fgHead("Retour", "Quel jour veux-tu le manger ?", `${esc(capFr(it.name))} : on te rappelle de le sortir du congélateur la veille, à 18 h.`)}<div class="fgc"><label for="fgThawD">Jour du repas</label><input id="fgThawD" type="date" min="${addDays(todayKey(), 1)}" value="${esc(it.thaw && it.thaw > todayKey() ? it.thaw : addDays(todayKey(), 2))}"></div>${inExpo() ? "" : `<p class="fglead">Ce navigateur ne peut pas envoyer ce rappel : il arrive dans l'app iPhone.</p>`}${notifCfg().off ? `<p class="fglead">Toutes les notifications sont coupées dans tes réglages : tu ne seras pas prévenu.</p>` : ""}
+  return `${fgHead("Retour", "Quel jour veux-tu le manger ?", `${esc(capFr(it.name))} : on te rappelle de le sortir du congélateur la veille, à 18 h.`)}<div class="fgc"><label for="fgThawD">Jour du repas</label><input id="fgThawD" type="date" min="${fgThawMin()}" value="${esc(it.thaw && it.thaw >= fgThawMin() ? it.thaw : addDays(todayKey(), 2))}"></div>${fgThawMin() > addDays(todayKey(), 1) ? `<p class="fglead">Pour demain, il est trop tard pour un rappel : sors-le maintenant.</p>` : ""}${inExpo() ? "" : `<p class="fglead">Ce navigateur ne peut pas envoyer ce rappel : il arrive dans l'app iPhone.</p>`}${notifCfg().off ? `<p class="fglead">Toutes les notifications sont coupées dans tes réglages : tu ne seras pas prévenu.</p>` : ""}
     <button class="fggo" data-act="fgThawSet">Me le rappeler</button>${it.thaw ? `<button class="fglink fgmidb" data-act="fgThawOff">Enlever le rappel</button>` : ""}`; }
 
 // ---------- saisie sans perdre le clavier ----------
@@ -352,11 +355,14 @@ document.addEventListener("change", ev => {
   ["selAdd", "itemsAdd", "addFav"].forEach(a => { const f0 = ACT[a]; ACT[a] = function () { if (S.day !== todayKey()) return f0.apply(this, arguments); const D = fgWatch(); try { f0.apply(this, arguments); } finally { D.end(); } }; });
 })();
 function fgWatch() { // surveille ce que le journal ajoute ; à la fin, pose la question s'il y a un doute
-  const k = todayKey(), ids = new Set((day(k).entries || []).map(e => e.id)); S.fgDup = [];
+  const k = todayKey(), ids = new Set((day(k).entries || []).map(e => e.id)); S.fgDup = []; const mine = S.fgDup; setTimeout(() => { if (S.fgDup === mine) S.fgDup = null; }, 0); // jamais laissée ouverte par une erreur
   return { end(ask = true) { const H = S.fgDup || []; S.fgDup = null; const N = (day(k).entries || []).filter(e => !ids.has(e.id)); const used = new Set(); H.forEach(h => { h.day = k; const e = N.find(x => x.name === h.name && !used.has(x.id)); if (e) { h.e = e.id; used.add(e.id); } }); if (ask && H.length) { S.fgDupQ = [...(S.fgDupQ || []), ...H]; openSheet(fgDupSheet); } return H; } };
 }
-// app iPhone (pont : add, favAdd) : à la fin de l'ajout, une phrase par aliment en double ; la question est posée par l'iPhone (réponse : fgDup)
-function fgSee(k) { if (k !== todayKey()) return () => ({}); const W = fgWatch(); return () => { const H = window.MUSCU_FGDUP = W.end(false); return H.length ? { dup: H.map(fgDupTxt) } : {}; }; }
+// aucun écran n'a prévenu : la question arrive juste après l'ajout en cours (appelé par fgDupHit, frigo.js)
+function fgDupLater() { const W = fgWatch(), H = S.fgDup; setTimeout(() => { S.fgDup = H; W.end(); }, 0); }
+// app iPhone (pont : add, favAdd, copyGo) : à la fin de l'ajout, une phrase par aliment en double ; la question est posée par l'iPhone (réponse : fgDup)
+// un autre jour qu'aujourd'hui : pas de question, on retire simplement
+function fgSee(k) { if (k !== todayKey()) { S.fgDup = false; setTimeout(() => { if (S.fgDup === false) S.fgDup = null; }, 0); return () => { S.fgDup = null; return {}; }; } const W = fgWatch(); return () => { const H = window.MUSCU_FGDUP = W.end(false); return H.length ? { dup: H.map(fgDupTxt) } : {}; }; }
 function fgDupTxt(q) { const l = fgLogItems().find(x => x.id === q.log); if (!l) return ""; const t = new Date(l.t), h = `${t.getHours()} h ${String(t.getMinutes()).padStart(2, "0")}`, d = /^[aeiouyhàâéèêëîïôöùûü]/i.test(l.name) ? "d'" : "de "; return `Tu as marqué « Mangé » ${fgAmt(l.name, l.g, "g")} ${d}${l.name} dans ton frigo à ${h}.`; }
 function fgDupSheet() {
   const q = (S.fgDupQ || [])[0], txt = q && fgDupTxt(q); if (!txt) return "";

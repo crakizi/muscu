@@ -7,6 +7,7 @@ import { call } from '@/data/bridge';
 import { copyButton, copyTotal, entrySub, type CopyInfo } from '@/data/journal';
 import { addDays, dayLabel, r0 } from '@/data/nutrition';
 import { navOnce } from '@/data/once';
+import { askDup } from '@/screens/nutrition/frigo-dup';
 import { font, radius, space, useTokens } from '@/theme';
 
 // Copier hier (lot L5) : un but = remettre ce qu'on a mangé un autre jour. La liste d'hier, tout coché, le total, un bouton.
@@ -27,8 +28,8 @@ export function CopyDay({ to }: { to: string }) {
   const next = addDays(from, 1), canNext = next !== to && next <= d.today;
   const go = () => {
     if (busy || !tot.n) return; setBusy(true);
-    call<{ n: number; fridge: number }>('copyGo', from, to, tot.idx)
-      .then(() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); router.back(); })
+    call<{ n: number; fridge: number; dup?: string[] }>('copyGo', from, to, tot.idx)
+      .then(r => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); askDup(r.dup, () => router.back()); })
       .catch(e => { setBusy(false); Alert.alert('Copie impossible', e instanceof Error ? e.message : String(e)); });
   };
   const lab = (k: string) => { const x = dayLabel(k, d.today); return x.charAt(0).toUpperCase() + x.slice(1); };

@@ -24,7 +24,9 @@ function czMatch(list, name, get = x => x.name) {
   const nw = W(n);
   return list.find(i => normN(get(i)) === n) || list.find(i => { const mw = W(normN(get(i))); if (!mw.length || !nw.length) return false; const [a, b] = mw.length <= nw.length ? [mw, nw] : [nw, mw]; return a.every(w => b.some(x => x === w || x === w + "s" || w === x + "s")); }) || null;
 }
-const haveG = it => it.unit === "pc" ? it.qty * (it.gPerPc || 100) : it.qty;
+// poids d'une pièce d'un produit du frigo : le sien, sinon celui de sa fiche, sinon 100 g. La seule règle, partout (frigo, journal, courses).
+const pcG = it => it.gPerPc || gPerPcOf(it.name) || 100;
+const haveG = it => it.unit === "pc" ? it.qty * pcG(it) : it.qty;
 function gPerPcOf(name) { const f = fridgeFind(name); if (f?.gPerPc) return f.gPerPc; const fd = czMatch(allFoods(), name); return fd?.unit || null; }
 
 // ---- objectifs du jour (contrat agent Nutrition : window.dayTargets → {kcal,p,g,l}) ----
@@ -40,17 +42,19 @@ function czFit(m, R) { // 0..1 : une portion qui comble ce qui reste du jour san
 }
 
 // ---- prix et coûts ----
-function priceOf(name) { const P = priceDoc().items || {}; const n = normN(name); return P[n] || czMatch(Object.values(P), name) || null; }
+const czCur = () => typeof pnCurrency === "function" ? pnCurrency() : "EUR";
+const czCurOk = x => !x.cur || x.cur === czCur(); // un montant noté dans une autre monnaie n'est ni converti ni additionné
+function priceOf(name) { const P = priceDoc().items || {}, n = normN(name); return P[n] && czCurOk(P[n]) ? P[n] : czMatch(Object.values(P).filter(czCurOk), name) || null; }
 // prix : celui que la personne a noté ; sinon le prix moyen officiel de son pays (prixpays.js) ; inconnu = rien, jamais un prix inventé
 function costOf(name, g, pcs) {
   let p = priceOf(name);
   if (!p || !(p.price > 0)) {
     try { p = typeof ppPrice === "function" ? ppPrice(name) : null; } catch (e) { p = null; }
-    if (!p || !(p.price > 0) || (p.per === "pc" && !(pcs > 0) && !(g > 0 && gPerPcOf(name)))) return null; // vendu à la pièce, poids d'une pièce inconnu
-    if (p.per !== "pc" && !(g > 0) && !gPerPcOf(name)) return null;
+    if (!p || !(p.price > 0) || (p.per === "pc" && !(pcs > 0) && !(g > 0))) return null;
   }
-  if (p.per === "pc") { if (pcs > 0) return p.price * pcs; const gp = gPerPcOf(name); return p.price * (g > 0 && gp ? g / gp : 1); }
-  if (!(g > 0) && pcs > 0) { const gp = gPerPcOf(name) || 100; g = pcs * gp; }
+  // passer des pièces aux kilos (ou l'inverse) demande le poids d'une pièce : inconnu = prix inconnu
+  if (p.per === "pc") { if (pcs > 0) return p.price * pcs; if (!(g > 0)) return p.price; const gp = gPerPcOf(name); return gp ? p.price * g / gp : null; }
+  if (!(g > 0) && pcs > 0) g = pcs * (gPerPcOf(name) || 0);
   return g > 0 ? p.price * g / 1000 : null;
 }
 function costIngs(ings) { let c = 0, known = 0, n = 0; (ings || []).forEach(i => { if (CZ_BASICS.test(normN(i.name))) return; n++; const v = costOf(i.name, +i.g || 0, i.pc); if (v != null) { c += v; known++; } }); return { cost: known ? c : null, known, n }; }
@@ -112,21 +116,26 @@ function recipesAvailHTML() {
 // ---- liste de courses : chaque article garde ses origines, ce qui est déjà à la maison est barré (25/12) ----
 // déjà là = au frigo, au congélateur ou au placard + coché pas encore rangé ; ce qui a été acheté dans la semaine compte même s'il a
 // été mangé depuis (sinon refaire la diète ferait racheter le poulet de lundi). Renvoie { q, it, bought }, dans l'unité demandée.
+function shopGp(name) { const it = fridgeFind(name); return (it && it.gPerPc) || gPerPcOf(name) || null; } // poids d'une pièce, null = inconnu
+// ce que la personne a ajouté elle-même, dans l'unité demandée (ownU : l'unité qu'elle a écrite)
+function shopOwn(s, unit) { const q = +s.own || 0, u = s.ownU || s.unit || "pc"; if (!q || u === unit || !unit) return q; const gp = shopGp(s.name) || 100; return unit === "g" ? Math.round(q * gp) : Math.round(q / gp * 10) / 10; }
+const shopMix = (name, a, b) => !a || !b || a === b || !!shopGp(name); // deux unités s'additionnent seulement si on connaît le poids d'une pièce
 function shopHave(name, unit) {
-  const it = fridgeFind(name), gp = it?.gPerPc || gPerPcOf(name) || 100, conv = (q, u) => (u === "pc") === (unit === "pc") ? q : unit === "pc" ? q / gp : q * gp;
+  const st = fridgeStock(name), it = st ? st.it : null, gp = shopGp(name) || 100, conv = (q, u) => (u === "pc") === (unit === "pc") ? q : unit === "pc" ? q / gp : q * gp;
   const n = normN(name), min = addDays(todayKey(), -6); let pend = 0, cover = 0;
   shopAll().forEach(s => { if (!s.done || normN(s.name) !== n || !(s.tor || (s.rg && s.rg >= min))) return; const q = conv(+(s.got ?? s.qty) || 0, s.unit); if (s.tor) pend += q; cover += q + conv(+s.had || 0, s.unit); });
-  const inside = it ? conv(it.qty, it.unit) : 0; return { q: Math.max(inside + pend, cover), it, bought: cover > 0 };
+  const inside = !st ? 0 : unit === "pc" ? st.lots.reduce((t, i) => t + (i.unit === "pc" ? i.qty : i.qty / gp), 0) : st.g; return { q: Math.max(inside + pend, cover), it, bought: cover > 0 };
 }
 function shopState(s) { // { buy, unit, want, have, struck, why } pour un article ; à la main ou coché : tel quel
   if (!s.srcs || s.done) return { buy: +s.qty || 0, unit: s.unit || "", struck: false };
-  const L = Object.values(s.srcs), low = L.some(x => x.low), own = +s.own || 0, mine = own > 0 || !!s.hand; let g = 0, pc = 0; L.forEach(x => { g += +x.g || 0; pc += +x.pc || 0; });
-  const it = fridgeFind(s.name), gp = it?.gPerPc || gPerPcOf(s.name) || 100, unit = g > 0 || (own && s.unit === "g") ? "g" : pc > 0 || own ? "pc" : "";
+  const L = Object.values(s.srcs), low = L.some(x => x.low), own0 = +s.own || 0, mine = own0 > 0 || !!s.hand; let g = 0, pc = 0; L.forEach(x => { g += +x.g || 0; pc += +x.pc || 0; });
+  const gp = shopGp(s.name) || 100, unit = g > 0 || (own0 && (s.ownU || s.unit) === "g") ? "g" : pc > 0 || own0 ? "pc" : "", own = shopOwn(s, unit);
   const want = unit === "g" ? Math.ceil((g + pc * gp) / 10) * 10 : unit === "pc" ? Math.ceil(pc - 0.05) : 0;
-  if (it && fgStaple(it) && !mine) { const l = fgLvl(it), ok = l !== "presque" && !s.force; return { buy: want, unit, want, have: want, it, struck: ok, lvl: l }; }
+  const pl = fridgeLots(s.name).filter(fgStaple), it = pl.find(i => fgLvl(i) === "plein") || pl.find(i => fgLvl(i) === "entame") || pl[0]; // plusieurs paquets au placard : le plus rempli compte
+  if (it && !mine) { const l = fgLvl(it), ok = l !== "presque" && !s.force; return { buy: want, unit, want, have: want, it, struck: ok, lvl: l }; }
   const h = shopHave(s.name, unit === "g" ? "g" : "pc"), have = s.force ? 0 : h.q, miss = want - have;
   const need = unit === "g" ? (miss > 0 ? Math.ceil(miss / 10) * 10 : 0) : unit === "pc" ? Math.max(0, Math.ceil(miss - 0.05)) : 0;
-  const struck = !mine && !low && !s.force && (unit ? need <= 0 : !!it || h.bought); return { buy: need + own, unit, want: want + own, have, it: h.it, bought: h.bought, struck };
+  const struck = !mine && !low && !s.force && (unit ? need <= 0 : !!h.it || h.bought); return { buy: need + own, unit, want: want + own, have, it: h.it, bought: h.bought, struck };
 }
 // CONTRAT : met la liste en accord avec une source (« plan », « rec:<id> »). ings = quantités TOTALES voulues [{name,g?,pc?,note?}], vide = retirer
 // cette source. Les quantités de plusieurs sources s'additionnent ; un article ajouté à la main ou déjà coché n'est jamais retiré.
@@ -142,20 +151,21 @@ function shopSync(srcKey, label, ings) {
     d.items.forEach(s => { if (!s.done && s.srcs) delete s.srcs[srcKey]; });
     Object.entries(need).forEach(([k, x]) => {
       const o = { label: label || "", g: Math.round(x.g * 10) / 10, pc: x.pc }; if (x.low) o.low = true; if (x.notes.length) o.note = x.notes.join(", ");
-      let s = d.items.find(i => !i.done && normN(i.name) === k);
+      const u = x.g > 0 ? "g" : x.pc > 0 ? "pc" : "", L = d.items.filter(i => !i.done && normN(i.name) === k); // « 2 pièces » à la main et 300 g sans poids connu : deux lignes
+      let s = L.find(i => i.srcs) || L.find(i => !(+i.qty > 0) || shopMix(i.name, i.unit, u));
       if (!s) { s = { id: uid(), name: x.name, qty: 0, unit: "", aisle: czAisle(x.name), done: false, src: srcKey === "plan" ? "plan" : label || "", srcs: {} }; d.items.push(s); }
-      else if (!s.srcs) { s.own = +s.qty || 0; s.srcs = {}; if (!s.own) s.own = null; if (s.own == null) s.hand = true; }
+      else if (!s.srcs) { s.own = +s.qty || 0; s.ownU = s.unit || ""; s.srcs = {}; if (!s.own) s.own = null; if (s.own == null) s.hand = true; }
       s.srcs[srcKey] = o;
     });
     d.items = d.items.filter(s => s.done || !s.srcs || Object.keys(s.srcs).length || s.own || s.hand);
-    d.items.forEach(s => { if (!s.done && s.srcs && !Object.keys(s.srcs).length) { s.qty = s.own || 0; delete s.srcs; delete s.own; delete s.hand; } });
+    d.items.forEach(s => { if (!s.done && s.srcs && !Object.keys(s.srcs).length) { s.qty = s.own || 0; s.unit = s.own ? s.ownU || s.unit : ""; ["srcs", "own", "ownU", "hand"].forEach(k => delete s[k]); } });
     // quantité totale écrite aussi dans « qty » : une ancienne version de l'app lit toujours une liste juste
-    d.items.forEach(s => { if (s.done || !s.srcs) return; const L = Object.values(s.srcs), g = L.reduce((t, x) => t + (x.g || 0), 0), pc = L.reduce((t, x) => t + (x.pc || 0), 0); s.unit = g > 0 ? "g" : pc > 0 ? "pc" : s.own ? s.unit : ""; s.qty = Math.ceil((g > 0 ? g : pc) + (+s.own || 0)); });
+    d.items.forEach(s => { if (s.done || !s.srcs) return; const L = Object.values(s.srcs), g = L.reduce((t, x) => t + (x.g || 0), 0), pc = L.reduce((t, x) => t + (x.pc || 0), 0); const u = g > 0 || (s.own && (s.ownU || s.unit) === "g") ? "g" : pc > 0 || s.own ? "pc" : "", n = u === "g" ? g + pc * (shopGp(s.name) || 100) : pc, own = shopOwn(s, u); if (s.own && !s.ownU) s.ownU = s.unit; s.unit = u; s.qty = Math.ceil(n + own); });
   });
   const B = see(), out = { added: [], removed: [], changed: [], cost: { before: A.cost, after: B.cost } };
   B.m.forEach((x, id) => { const o = A.m.get(id); if (!o) out.added.push(x); else if (o.qty !== x.qty || o.unit !== x.unit) out.changed.push(Object.assign({ delta: o.unit === x.unit ? x.qty - o.qty : x.qty }, x)); });
   A.m.forEach((x, id) => { if (!B.m.has(id)) out.removed.push(x); });
-  if (!/^low:/.test(srcKey) && (out.added.length || out.removed.length || out.changed.length)) saveShop(d => { d.last = Object.assign({ t: Date.now(), key: srcKey, label: label || "", first: !A.m.size }, out); });
+  if (!/^low:/.test(srcKey) && (out.added.length || out.removed.length || out.changed.length)) saveShop(d => { d.last = Object.assign({ t: Date.now(), key: srcKey, label: label || "", first: !A.m.size, np: [...out.added, ...out.removed, ...out.changed].filter(x => shopCost(x) == null).length }, out); });
   return out;
 }
 // ings : [{name, g?, pc?}] (quantités totales voulues) → s'appuie sur shopSync ; renvoie le nombre d'articles à acheter pour cette source
@@ -187,7 +197,7 @@ function shopLastHTML(d) { // bandeau vert : ce que la diète ou une recette vie
   const l = d.last; if (!l || l.first || S.czEd) return ""; const q = x => x.qty ? ` ${shopQtyTxt(x)}` : "", D = l.cost ? l.cost.after - l.cost.before : 0;
   const P = [...(l.removed || []).map(x => `− ${esc(x.name)}`), ...(l.added || []).map(x => `+ ${esc(x.name)}${q(x)}`), ...(l.changed || []).filter(x => x.delta).map(x => `${x.delta > 0 ? "+" : "−"} ${esc(x.name)}${q(Object.assign({}, x, { qty: Math.abs(x.delta) }))}`)];
   if (!P.length) return "";
-  return `<div class="fgok" role="status"><div class="grow"><b>✓ ${l.key === "plan" ? "Liste mise à jour avec ta diète" : "Liste mise à jour"}</b><span>${P.slice(0, 4).join(", ")}${P.length > 4 ? "…" : ""}${Math.abs(D) >= 0.5 ? ` · ${D > 0 ? "+" : "−"}${eur(Math.abs(D))}` : ""}</span></div><button class="fgx" data-act="czLastOk" aria-label="Fermer le message">✕</button></div>`;
+  return `<div class="fgok" role="status"><div class="grow"><b>✓ ${l.key === "plan" ? "Liste mise à jour avec ta diète" : "Liste mise à jour"}</b><span>${P.slice(0, 4).join(", ")}${P.length > 4 ? "…" : ""}${Math.abs(D) >= 0.5 ? ` · ${D > 0 ? "+" : "−"}${eur(Math.abs(D))}` : ""}${l.np ? ` · ${l.np} sans prix` : ""}</span></div><button class="fgx" data-act="czLastOk" aria-label="Fermer le message">✕</button></div>`;
 }
 function shopHeadTxt(all, tot) { // « Pour ta diète et 2 recettes · ≈ 38 € · sans tes allergènes »
   const K = new Map(); all.filter(s => !s.done).forEach(s => Object.entries(s.srcs || {}).forEach(([k, v]) => K.set(k, v.label)));
@@ -218,12 +228,17 @@ function shopListHTML() {
       <div class="fgbtns">${mealPlan() ? `<button class="sec" data-act="czPlanShop">Depuis mon plan de repas</button>` : ""}${todo.length ? `<button class="sec" data-act="czShare">Partager la liste</button>` : ""}${all.length ? `<button class="sec" data-act="czEdit" aria-pressed="${ed}">${ed ? "Terminé" : "Modifier"}</button>` : ""}</div>
       ${S.czShare ? `<textarea id="czShareTxt" readonly style="margin-top:8px;height:140px" aria-label="Texte de la liste">${esc(shopText())}</textarea>` : ""}</div>
     ${tot.k ? `<p class="fgtot">${B ? `Total ≈ ${eur(tot.c)} · budget ${eur(B)}` : `Total ≈ ${eur(tot.c)}`}</p>` : ""}
-    ${tot.k < todo.length ? `<p class="fglead">${todo.length - tot.k} article(s) sans prix : ajoute-les dans « Budget et prix ».</p>` : ""}
-    ${old.length ? `<details class="fgfold"><summary>✓ Déjà achetés · ${old.length}</summary>${old.map(s => `<div class="fgline done"><span class="fgtile" aria-hidden="true">${fgIcon(s.name)}</span><span class="grow"><b><span class="fgn">${esc(s.name)}</span>${s.qty ? ` · ${shopQtyTxt(s)}` : ""}</b></span><button class="fglink" data-act="czShopBack" data-v="${esc(s.id)}" aria-label="${esc(`Remettre ${s.name} sur la liste`)}">Remettre</button></div>`).join("")}<button class="sec" data-act="czShopClear">Retirer les cochés</button></details>` : ""}</div>`;
+    ${tot.k < todo.length ? `<p class="fglead">${todo.length - tot.k > 1 ? `${todo.length - tot.k} articles sans prix, pas comptés : ajoute-les` : "1 article sans prix, pas compté : ajoute-le"} dans « Budget et prix ».</p>` : ""}
+    ${old.length ? `<details class="fgfold"><summary>✓ Déjà achetés · ${old.length}</summary>${old.map(s => `<div class="fgline done"><span class="fgtile" aria-hidden="true">${fgIcon(s.name)}</span><span class="grow"><b><span class="fgn">${esc(s.name)}</span>${s.qty ? ` · ${shopQtyTxt(s)}` : ""}</b></span><button class="fglink" data-act="czShopBack" data-v="${esc(s.id)}" aria-label="${esc(s.rg ? `Racheter ${s.name}` : `Remettre ${s.name} sur la liste`)}">${s.rg ? "Racheter" : "Remettre"}</button></div>`).join("")}<button class="sec" data-act="czShopClear">Retirer les cochés</button></details>` : ""}</div>`;
 }
 
 // ---- budget ----
-function weekSpent() { const w0 = parseKey(weekKey()).getTime(); return (shopDoc().log || []).filter(l => l.t >= w0).reduce((t, l) => t + (+l.cost || 0), 0); }
+const weekLog = () => { const w0 = parseKey(weekKey()).getTime(); return (shopDoc().log || []).filter(l => l.t >= w0); };
+function weekSpent() { return weekLog().filter(czCurOk).reduce((t, l) => t + (+l.cost || 0), 0); }
+function weekUnknown(todo) { // ce que le budget ne compte pas : dit clairement, jamais « 0 € » en silence
+  const L = weekLog(), a = L.filter(l => l.np).length, o = L.filter(l => !czCurOk(l)).length, n = todo.filter(s => shopCost(s) == null).length;
+  return [a ? (a > 1 ? `${a} achats sans prix` : "1 achat sans prix") : "", o ? (o > 1 ? `${o} achats dans une autre monnaie` : "1 achat dans une autre monnaie") : "", n ? (n > 1 ? `${n} articles sans prix` : "1 article sans prix") : ""].filter(Boolean).join(" · ");
+}
 function budgetHTML() {
   const P = priceDoc(); const known = Object.entries(P.items || {});
   const todo = shopItems().filter(s => !s.done); const planned = todo.reduce((t, s) => t + (shopCost(s) || 0), 0); const spent = weekSpent(); const B = +P.week || 0;
@@ -234,19 +249,19 @@ function budgetHTML() {
   return `<div class="card"><h2>💶 Budget de la semaine</h2>
     <div class="row" style="gap:8px;align-items:center"><label class="sm" style="margin:0">Budget hebdo (€)</label><input id="czBudget" type="number" inputmode="decimal" min="0" step="1" value="${B || ""}" placeholder="ex. 60" style="width:90px" data-cz="budget"></div>
     ${B ? `<div class="bar czgauge" style="margin-top:10px;display:flex"><i style="width:${pct(spent)}%;background:var(--acc)"></i><i style="width:${Math.max(0, Math.min(100 - pct(spent), pct(planned)))}%;background:var(--acc);opacity:.35;border-radius:0"></i></div>
-      <p class="sm">${eur(spent)} achetés + ${eur(planned)} sur la liste · budget ${eur(B)} · ${spent + planned <= B ? `reste ${eur(B - spent - planned)}` : `${eur(spent + planned - B)} au-dessus`}</p>` : `<p class="xs mut">Fixe un budget pour suivre tes achats de la semaine (articles cochés dans la liste).</p>`}</div>
+      <p class="sm">${eur(spent)} achetés + ${eur(planned)} sur la liste · budget ${eur(B)} · ${spent + planned <= B ? `reste ${eur(B - spent - planned)}` : `${eur(spent + planned - B)} au-dessus`}</p>${weekUnknown(todo) ? `<p class="xs mut">Pas compté : ${weekUnknown(todo)}.</p>` : ""}` : `<p class="xs mut">Fixe un budget pour suivre tes achats de la semaine (articles cochés dans la liste).</p>`}</div>
     <div class="card"><h2>Mes prix moyens</h2><p class="xs mut">Saisis le prix que tu paies d'habitude ; il est retenu pour estimer le coût des recettes, du plan et de la liste.</p>
-      ${known.map(([k, p]) => row(k, p.name, p)).join("") || `<p class="mut sm">Aucun prix enregistré.</p>`}
+      ${known.map(([k, p]) => row(k, p.name, p) + (czCurOk(p) ? "" : `<p class="xs mut">Noté en ${esc(p.cur)} : pas utilisé dans ta monnaie.</p>`)).join("") || `<p class="mut sm">Aucun prix enregistré.</p>`}
       ${names.size ? `<h3>Sans prix</h3>${[...names].slice(0, 15).map(([k, n]) => row(k, n, null)).join("")}` : ""}
       <input id="czPriceN" placeholder="Autre aliment" style="margin-top:8px"><div class="row" style="margin-top:6px;gap:6px"><input id="czPriceV" class="grow" type="number" inputmode="decimal" step="0.01" placeholder="€" style="width:70px"><select id="czPriceU" class="grow"><option value="kg">€/kg</option><option value="pc">€/unité</option></select><button class="small" data-act="czPriceAdd">+</button></div></div>`;
 }
-function setPrice(key, name, price, per) { const d = clone(priceDoc()); d.items = d.items || {}; if (price > 0) d.items[key] = { name, price, per }; else delete d.items[key]; Store.set("prices", d); }
+function setPrice(key, name, price, per) { const d = clone(priceDoc()); d.items = d.items || {}; if (price > 0) d.items[key] = { name, price, per, cur: czCur() }; else delete d.items[key]; Store.set("prices", d); }
 
 // ---- batch cooking ----
 function batchHTML() {
   const B = S.czB || {}; const its = batchItems();
   const live = its.filter(b => b.left > 0), done = its.filter(b => !(b.left > 0));
-  const row = b => `<div class="entry czbatch" style="align-items:center"><div class="grow"><div class="b sm">${esc(b.name)}</div><div class="xs mut">${esc(b.left)}/${esc(b.portions)} portion(s) · ${r0(b.per.kcal)} kcal · P ${r0(b.per.p)} · G ${r0(b.per.c)} · L ${r0(b.per.f)} · préparé ${b.date ? fmtDay(b.date) : ""}</div></div>${b.left > 0 ? `<button class="small" data-act="czBatchEat" data-v="${esc(b.id)}">Mangé</button>` : `<button class="ghost small" data-act="czBatchDel" data-v="${esc(b.id)}">✕</button>`}</div>`;
+  const row = b => `<div class="entry czbatch" style="align-items:center"><div class="grow"><div class="b sm">${esc(b.name)}</div><div class="xs mut">${fgNum(b.left, 2)}/${esc(b.portions)} portion(s) · ${r0(b.per.kcal)} kcal · P ${r0(b.per.p)} · G ${r0(b.per.c)} · L ${r0(b.per.f)} · préparé ${b.date ? fmtDay(b.date) : ""}</div></div>${b.left > 0 ? `<button class="small" data-act="czBatchEat" data-v="${esc(b.id)}">Mangé</button>` : `<button class="ghost small" data-act="czBatchDel" data-v="${esc(b.id)}">✕</button>`}</div>`;
   const f = (id, l, v, t = "number") => `<div class="grow"><label>${l}</label><input id="${id}" type="${t}" ${t === "number" ? 'inputmode="decimal"' : ""} value="${esc(v ?? "")}"></div>`;
   return `<div class="card"><h2>🍱 Mes préparations</h2>${live.length ? live.map(row).join("") : `<p class="mut sm">Aucune préparation en cours.</p>`}${done.length ? `<details><summary class="xs mut">Terminées (${done.length})</summary>${done.map(row).join("")}</details>` : ""}</div>
     ${czFold("batchNew", "+ Nouvelle préparation", () => batchFormHTML(B, f))}`;
@@ -303,16 +318,20 @@ const CZ_ACT = {
     if (!ings.length) ings = (P?.shopping || []).flatMap(s => (s.items || []).map(i => parseIngLine(`${i.qty || ""} ${i.name}`) || { name: i.name }));
     const n = shopAddMissing(ings, "plan"); toast(n ? `${n} article(s) manquant(s) ajouté(s)` : "Rien ne manque"); },
   czShopAdd: () => { const t = ($("#czShopN")?.value || "").trim(); if (!t) return; const p = parseIngLine(t) || { name: t }; const a = $("#czShopA")?.value; $("#czShopN").value = "";
-    saveShop(d => { const ex = d.items.find(s => !s.done && s.srcs && normN(s.name) === normN(p.name)); if (ex) { ex.own = (+ex.own || 0) + (r0(p.g) || p.pc || 0); ex.hand = true; ex.force = !ex.own; return; } d.items.push({ id: uid(), name: p.name, qty: p.g ? r0(p.g) : p.pc || 0, unit: p.g ? "g" : p.pc ? "pc" : "", aisle: a || czAisle(p.name), done: false, src: "main" }); }); render(); },
+    saveShop(d => { const q = r0(p.g) || p.pc || 0, u = p.g ? "g" : p.pc ? "pc" : "", ex = d.items.find(s => !s.done && s.srcs && normN(s.name) === normN(p.name) && shopMix(s.name, s.unit, u) && shopMix(s.name, +s.own ? s.ownU || s.unit : "", u));
+      if (ex) { if (q) { ex.own = +ex.own ? shopOwn(ex, u) + q : q; ex.ownU = u; } ex.hand = true; ex.force = !ex.own; return; } d.items.push({ id: uid(), name: p.name, qty: p.g ? r0(p.g) : p.pc || 0, unit: p.g ? "g" : p.pc ? "pc" : "", aisle: a || czAisle(p.name), done: false, src: "main" }); }); render(); },
   // cocher au magasin : le prix est compté une seule fois, et le produit attend dans « Ranger mes courses » (plus rangé un par un).
   // Frigo pas activé : on coche, c'est tout.
   czShopChk: el => { el.blur(); // sinon la case garde le focus et l'écran (total, budget) ne se met à jour qu'au tap suivant
     const s = shopItems().find(x => x.id === el.dataset.v); if (!s) return; const on = el.checked, st = shopState(shopAll().find(x => x.id === s.id)), c = shopCost(s);
     saveShop(d => { const x = d.items.find(i => i.id === s.id); x.done = on; d.log = d.log.filter(l => l.id !== s.id);
-      if (on) { x.tot = [x.qty, x.unit]; x.qty = s.qty; x.unit = s.unit; x.got = s.qty; x.had = Math.max(0, (st.have || 0)); if (fgOn()) x.tor = true; if (c != null) d.log.push({ id: s.id, t: Date.now(), cost: c }); }
+      if (on) { x.tot = [x.qty, x.unit]; x.qty = s.qty; x.unit = s.unit; x.got = s.qty; x.had = Math.max(0, (st.have || 0)); if (fgOn()) x.tor = true; d.log.push(c != null ? { id: s.id, t: Date.now(), cost: c, cur: czCur() } : { id: s.id, t: Date.now(), np: true }); }
       else { if (x.tot) { x.qty = x.tot[0]; x.unit = x.tot[1]; } ["tor", "rg", "got", "had", "tot"].forEach(k => delete x[k]); } });
     toast(on ? (fgOn() ? `${s.name} : à ranger au retour` : `${s.name} : acheté`) : `${s.name} remis sur la liste`); },
-  czShopBack: el => { saveShop(d => { const x = d.items.find(i => i.id === el.dataset.v); if (!x) return; x.done = false; x.src = "main"; delete x.srcs; delete x.own; delete x.hand; ["tor", "rg", "got", "had", "tot"].forEach(k => delete x[k]); }); },
+  // pas encore rangé = une correction (l'achat n'est plus compté) ; déjà rangé au frigo = un nouvel achat, le premier garde son rangement
+  czShopBack: el => { saveShop(d => { const x = d.items.find(i => i.id === el.dataset.v); if (!x) return;
+    if (x.rg) { d.items.push({ id: uid(), name: x.name, qty: +(x.got ?? x.qty) || 0, unit: x.unit || "", aisle: x.aisle || czAisle(x.name), done: false, src: "main" }); return; }
+    d.log = d.log.filter(l => l.id !== x.id); x.done = false; x.src = "main"; delete x.srcs; delete x.own; delete x.ownU; delete x.hand; ["tor", "rg", "got", "had", "tot"].forEach(k => delete x[k]); }); },
   czShopForce: el => saveShop(d => { const x = d.items.find(i => i.id === el.dataset.v); if (x) x.force = true; }),
   czShopDel: el => saveShop(d => { d.items = d.items.filter(i => i.id !== el.dataset.v); }),
   czShopClear: () => saveShop(d => { d.items = d.items.filter(i => !i.done || i.tor); }), // jamais ce qui attend d'être rangé
@@ -330,10 +349,9 @@ const CZ_ACT = {
     d.items.unshift({ id: uid(), name, portions, left: portions, portionG: num("czBG") || null, per: { kcal: num("czBk"), p: num("czBp"), c: num("czBc"), f: num("czBf") }, date: v("czBD") || todayKey(), recipeId: r?.id || null, used: !!r });
     S.czB = {}; S.czFold = Object.assign(S.czFold || {}, { batchNew: false }); Store.set("batch", d); toast("Préparation enregistrée" + (out ? ` · ${out} ingrédient(s) retiré(s) du frigo` : "")); },
   // « Mangé » : note 1 portion au jour affiché dans le journal (S.day) ; ne retire rien du frigo (déjà fait à la préparation)
-  czBatchEat: el => { const d = clone(Store.get("batch", { items: [] })); const b = (d.items || []).find(x => x.id === el.dataset.v); if (!b || !(b.left > 0)) return;
-    const g = b.portionG || 100; const per100 = { kcal: b.per.kcal / g * 100, p: b.per.p / g * 100, c: b.per.c / g * 100, f: b.per.f / g * 100 }; // fibres, sucres, sel : inconnus (jamais « 0 »)
-    const k = S.day || todayKey(); const dd = clone(day(k)); dd.entries = dd.entries || []; dd.acts = dd.acts || []; dd.entries.push(makeEntry({ name: b.name, per100, src: "batch" }, g, "")); saveDay(k, dd);
-    b.left -= 1; Store.set("batch", d); toast(`${b.name} : 1 portion notée ${k === todayKey() ? "aujourd'hui" : "le " + fmtDay(k)} (reste ${b.left})`); },
+  // Une portion, ou ce qui reste s'il y en a moins (fgLeftTake, frigo.js : la même règle que l'écran du frigo).
+  czBatchEat: el => { const k = S.day || todayKey(), T = fgLeftTake(el.dataset.v, 1, "mange", "", k); if (!T) return;
+    toast(`${T.b.name} : ${fgNum(T.n, 2)} portion notée ${k === todayKey() ? "aujourd'hui" : "le " + fmtDay(k)} (reste ${fgNum(T.b.left, 2)})`); },
   czBatchDel: el => { const d = clone(Store.get("batch", { items: [] })); d.items = (d.items || []).filter(x => x.id !== el.dataset.v); Store.set("batch", d); },
 };
 Object.assign(RECIPE_ACT, CZ_ACT);

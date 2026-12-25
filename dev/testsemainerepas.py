@@ -1,9 +1,9 @@
 # Test « Ma semaine » (repas, budget, diète, fiche recette, Explorer). Données d'exemple de demo_seed.js, aucune donnée réelle.
 # python3 testsemainerepas.py [lettres des parties, ex. AB]   (compiler d'abord : python3 build.py --local)
-#  A Ma semaine · B budget et diète · C propagation · D fiche recette · E Explorer et anciens liens · F qui n'utilise pas le frigo / nutrition seule · G captures
+#  H annuler, stock, monnaies · A Ma semaine · B budget et diète · C propagation · D fiche recette · E Explorer et anciens liens · F qui n'utilise pas le frigo / nutrition seule · G captures
 import asyncio, os, subprocess, sys, time
 from playwright.async_api import async_playwright
-D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8811")); PARTS = (sys.argv[1] if len(sys.argv) > 1 else "ABCDEF").upper()
+D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8811")); PARTS = (sys.argv[1] if len(sys.argv) > 1 else "ABCDEFH").upper()
 SHOTS = os.path.join(D, "shots", "semaine")
 CHROME = next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None)
 SEMAINE = """(n = 5) => { const t = todayKey(), J = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
@@ -83,6 +83,31 @@ async def main():
         check("l'Accueil propose un plat du plan", await pg.evaluate("!!smDayFor(todayKey())"))
         await pg.evaluate("Store.set('mealplan', {})"); await va(pg, "fridge", "plan"); t = await txt(pg)
         check("sans semaine : une invitation", "Créer ma semaine" in t); await pg.context.close()
+
+      if "H" in PARTS:
+        print("H. Annuler, stock et monnaies")
+        # Annuler ne défait que le geste : ce qui arrive d'un autre appareil entre-temps reste
+        pg = await neuf(js=f"({SEMAINE})()"); await va(pg, "fridge", "plan"); f0 = await pg.evaluate("(fridgeFind('brocoli') || {}).qty")
+        await pg.click(".smday [data-act=mpEat][data-d='1'][data-m='1']"); await pg.wait_for_timeout(120)
+        await pg.evaluate("""() => { const t = todayKey(), d = clone(day(t)); d.entries.push(Object.assign(makeEntry({ name: 'Autre appareil', per100: { kcal: 90, p: 1, c: 20, f: 0 } }, 100, 'Collation'), { id: 'loin' })); saveDay(t, d);
+          const F = clone(fridgeDoc()); F.items.push({ id: 'loinF', name: 'mangue', qty: 1, unit: 'pc', zone: 'frigo' }); Store.set('fridge', F); }"""); await pg.click(".htoast [data-act=smUndo]"); await pg.wait_for_timeout(150)
+        r = await pg.evaluate("[day(todayKey()).entries.some(e => e.id === 'loin'), day(todayKey()).entries.some(e => /Poulet, riz/.test(e.name)), !!fridgeFind('mangue'), (fridgeFind('brocoli') || {}).qty]")
+        check("annuler un repas : le repas part, le frigo revient, le reste ne bouge pas", r == [True, False, True, f0], str([r, f0]))
+        a0 = await pg.evaluate("smPlan().days[2].meals[1].name"); await pg.evaluate("ACT.smRepOpen({ dataset: { d: '2', m: '1' } })"); await pg.wait_for_timeout(250); await pg.click("#sheet .smopt >> nth=0"); await pg.wait_for_timeout(200)
+        await pg.evaluate("(() => { const P = clone(Store.get('mealplan')); P.days[3].meals[0].name = 'Changé ailleurs'; Store.set('mealplan', P); })()"); await pg.click(".htoast [data-act=smUndo]"); await pg.wait_for_timeout(150)
+        r = await pg.evaluate("[smPlan().days[2].meals[1].name, smPlan().days[3].meals[0].name]"); check("annuler un remplacement garde ce qui a changé un autre jour", r == [a0, "Changé ailleurs"], str(r))
+        await pg.evaluate("Store.set('mealplan', {})"); await pg.evaluate("ACT.smGo({ dataset: { v: 'diete' } }); ACT.smBuild()"); await pg.wait_for_function("S.tab === 'fridge'", timeout=20000); await pg.click(".htoast [data-act=smUndo]"); await pg.wait_for_timeout(150)
+        check("annuler la première semaine : plus de semaine, rien de cassé", await pg.evaluate("smPlan()") is None and "Créer ma semaine" in await txt(pg)); await pg.context.close()
+        # stock : tous les paquets comptent, le budget dit la même chose que la liste
+        pg = await neuf(js=f"({SEMAINE})()"); await pg.evaluate("Store.set('fridge', { items: [{ id: 'a', name: 'saumon', qty: 150, unit: 'g', zone: 'frigo', exp: addDays(todayKey(), 1) }, { id: 'b', name: 'saumon', qty: 300, unit: 'g', zone: 'congel' }, { id: 'c', name: 'riz basmati', qty: 100, unit: 'g', zone: 'placard', cat: 'feculent', lvl: 'plein' }] })")
+        check("deux paquets du même aliment : le total compte", await pg.evaluate("smHave('saumon')") == 450, str(await pg.evaluate("smHave('saumon')")))
+        r = await pg.evaluate("() => { const M = smMoney(smPlan()); Store.set('shoplist', { items: [], log: [] }); ACT.smShop({ dataset: {} }); return [M.cost, shopItems().filter(s => !s.done).reduce((t, s) => t + (shopCost(s) || 0), 0)]; }")
+        check("« à acheter » = le total de la liste de courses", r[0] > 0 and abs(r[0] - r[1]) < 0.06, str(r))
+        # monnaies : jamais additionnées ; achats sans prix nommés
+        await pg.evaluate("""() => { const t = Date.now(), c = smCur(); saveShop(d => { d.items.push({ id: 'x3', name: 'tahini', done: true, rg: todayKey() }); d.log = [{ id: 'x1', t, cost: 7, cur: c }, { id: 'x2', t, cost: 5, cur: c === 'USD' ? 'GBP' : 'USD' }, { id: 'x4', t, cost: 3 }, { id: 'x3', t, np: true }]; }); S.bg = null; }""")
+        check("dépensé : seulement dans la monnaie de la personne", await pg.evaluate("smMoney(smPlan()).spent") == 10, str(await pg.evaluate("smMoney(smPlan()).spent")))
+        await pg.evaluate("ACT.smGo({ dataset: { v: 'budget' } })"); await pg.wait_for_timeout(300); t = await txt(pg)
+        check("budget : un total par monnaie, et les achats sans prix nommés", "10 €" in t and "5,00 $" in t and "tahini" in t.lower(), t[:700]); await pg.context.close()
 
       if "B" in PARTS:
         print("B. Budget et diète")

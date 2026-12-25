@@ -595,9 +595,9 @@ export const INJECT = `(function(){
       },
       // copie (nouveaux id, heure de maintenant, comme « Copier hier » du web) puis retire du frigo ce qui y est (entriesConsume)
       copyGo: function(from, to, idx){ var all = day(from).entries || [], es = all.filter(function(e, i){ return (idx || []).indexOf(i) >= 0 && !e.suppOf; }); if (!es.length) return { n: 0, fridge: 0 };
-        var d = clone(day(to)); d.entries = d.entries || []; d.acts = d.acts || [];
+        var W = typeof fgSee === 'function' ? fgSee(to) : null, d = clone(day(to)); d.entries = d.entries || []; d.acts = d.acts || [];
         es.forEach(function(e){ d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })); }); saveDay(to, d);
-        var out = typeof entriesConsume === 'function' ? entriesConsume(es) : 0; return { n: es.length, fridge: out };
+        var out = typeof entriesConsume === 'function' ? entriesConsume(es) : 0; return Object.assign({ n: es.length, fridge: out }, W ? W() : {});
       },
       favs: function(){ return ((Store.get('favs', { items: [] }) || {}).items || []).map(function(f){ var es = f.entries || [];
         return { id: f.id, name: f.name, n: es.length, kcal: es.reduce(function(t, e){ return t + (scaleNutr(e.per100 || {}, e.g).kcal || 0); }, 0), names: es.map(function(e){ return e.name; }).slice(0, 4) }; }); },

@@ -19,7 +19,7 @@ function smEmoji(m) { const l = (m.ingredients || m.ings || []).filter(i => !i.s
 const smNb = v => Math.round(v).toLocaleString("fr-FR").replace(/\u202f/g, " ");
 function smCur() { try { return pnState().cur || "EUR"; } catch (e) { return "EUR"; } }
 // « 46 € », « 4,60 € » sous 10
-function smEur(v) { const s = Math.abs(v) >= 9.95 ? smNb(v) : (Math.round(v * 100) / 100).toFixed(2).replace(".", ","); const c = smCur(); return s + " " + (c === "EUR" ? "€" : pnCurSymbol(c)); }
+function smEur(v, cur) { const s = Math.abs(v) >= 9.95 ? smNb(v) : (Math.round(v * 100) / 100).toFixed(2).replace(".", ","); const c = cur || smCur(); return s + " " + (c === "EUR" ? "€" : pnCurSymbol(c)); }
 const smCap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 const smJours = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 const smJour = k => smCap(smJours[parseKey(k).getDay()]);
@@ -58,12 +58,18 @@ function smByName(name) {
 }
 // « Pomme » ne vaut pas pour « Pommes de terre » : la ressemblance de noms (cuisine2.js) est vérifiée ici
 const smPareil = (a, b) => { const t = s => /pommes? de terre|patates?( douces?)?\b/.test(normN(s)), c = s => /\bcuite?s?\b/i.test(s), d = s => /douce/.test(normN(s)); return t(a) === t(b) && d(a) === d(b) && c(a) === c(b); };
+// prix : celui des courses (costOf : la personne, sinon son pays). Deux précautions : un prix noté pour un aliment au nom proche ne
+// compte pas, et le poids d'une pièce vient de nos repères quand la fiche ne le dit pas
 function smPrice(name) {
-  const p = priceOf(name); if (p && p.price > 0 && smPareil(name, p.name || name)) { const k = mtKey(name); return { price: +p.price, per: p.per === "pc" ? "pc" : "kg", g: p.per === "pc" ? (k && MT_FOODS[k][7]) || gPerPcOf(name) || 0 : 0 }; }
-  if (typeof ppPrice === "function") { try { const q = ppPrice(name); if (q && q.price > 0) return { price: +q.price, per: q.per === "pc" ? "pc" : "kg", g: q.per === "pc" ? (mtKey(name) && MT_FOODS[mtKey(name)][7]) || gPerPcOf(name) || 0 : 0, approx: true }; } catch (e) {} }
-  return null;
+  const p = priceOf(name), k = mtKey(name), gp = k && MT_FOODS[k][7]; if (p && p.price > 0 && !smPareil(name, p.name || name)) return null;
+  const kg = costOf(name, 1000, 0); if (kg > 0) return { price: kg, per: "kg", g: 0 };
+  const pc = gp ? costOf(name, 0, 1) : null; return pc > 0 ? { price: pc, per: "pc", g: gp } : null;
 }
-function smHave(name) { const it = fridgeFind(name); return it && smPareil(name, it.name) ? Math.max(0, haveG(it) || 0) : 0; }
+// ce qu'il y a chez soi : tous les paquets ; au placard on ne pèse pas : il y en a assez, sauf « presque fini » (même règle que la liste)
+function smHave(name) {
+  const st = fridgeStock(name); if (!st || !smPareil(name, st.it.name)) return 0;
+  const pl = st.lots.filter(fgStaple); return pl.length ? (pl.some(i => fgLvl(i) !== "presque") ? 1e6 : 0) : Math.max(0, st.g || 0);
+}
 function smNo(a, b) { for (const n of new Set([a, b])) { const w = pnFlags({ name: n }); if (w) return w.al.length ? w.al[0] : w.av; } return null; }
 function smTargets(k) { // sans la partie sport : les mêmes objectifs tous les jours
   if (!smSport()) { const T = targets(); return { kcal: T.kcal, p: T.p, c: T.c, f: T.f, type: "" }; }
@@ -83,9 +89,20 @@ function smCtx(P, o = {}) {
 const smParSemaine = b => b && +b.amount > 0 ? Math.round(+b.amount / (b.per === "mois" ? 365 / 12 / 7 : 1)) : 0;
 function smWeekBudget() { const w = +priceDoc().week || 0; return w > 0 ? w : smParSemaine((Store.get("profile", {}) || {}).budget); }
 const smPlanBudget = P => smWeekBudget() * P.days.length / 7;
-function smSpent(P) { const t0 = parseKey(P.days[0].date).getTime(); return (shopDoc().log || []).filter(l => l.t >= t0).reduce((t, l) => t + (+l.cost || 0), 0); }
+// achats depuis le début de la semaine : { dep : dans la monnaie de la personne, autres : [[monnaie, total]], np : achats sans prix, nommés si possible }
+function smSpent(P) {
+  const t0 = parseKey(P.days[0].date).getTime(), D = shopDoc(), L = (D.log || []).filter(l => l.t >= t0), A = {}; let dep = 0;
+  L.forEach(l => { if (!(+l.cost > 0)) return; if (czCurOk(l)) dep += +l.cost; else A[l.cur] = (A[l.cur] || 0) + +l.cost; });
+  return { dep, autres: Object.entries(A), np: L.filter(l => l.np).map(l => ((D.items || []).find(i => i.id === l.id) || {}).name || "") };
+}
+function smSpentTxt(D) {
+  const l = []; if (D.dep > 0 || D.autres.length) l.push(`Déjà dépensé cette semaine : ${[...(D.dep > 0 ? [smEur(D.dep)] : []), ...D.autres.map(([c, v]) => smEur(v, c))].join(" + ")}.`);
+  if (D.autres.length) l.push("Les autres monnaies ne sont pas comptées dans ton budget.");
+  const n = D.np.length, noms = [...new Set(D.np.filter(Boolean))]; if (n) l.push(noms.length ? `Achetés sans prix connu, pas comptés : ${noms.slice(0, 4).join(", ")}${noms.length > 4 || noms.length < new Set(D.np).size ? "…" : "."}` : n === 1 ? "1 achat sans prix connu, pas compté." : `${n} achats sans prix connu, pas comptés.`);
+  return l.join(" ");
+}
 function smMoney(P) {
-  const C = mtCost(P, smCtx(P)), B = smPlanBudget(P), dep = smSpent(P);
+  const C = mtCost(P, smCtx(P)), B = smPlanBudget(P), dep = smSpent(P).dep;
   return { cost: C.cost, unknown: C.unknown, n: C.n, known: C.known, spent: dep, budget: B, over: B > 0 && C.cost + dep > B * 1.005 };
 }
 // un budget changé dans le profil nutrition vaut aussi pour la Cuisine (jamais deux budgets différents)
@@ -137,9 +154,17 @@ Store.on(() => { try { const s = smFrigoSig(); if (_smSig === null) { _smSig = s
 
 // ---------- petite annulation (5 s) ----------
 let _smU = null, _smUT = 0;
-function smUndoable(ids, msg, fn) { _smU = ids.map(id => [id, Store.get(id, null) == null ? null : clone(Store.get(id))]); const m = fn() || msg; $$(".toast").forEach(x => x.remove()); clearTimeout(_smUT);
+// même règle que le frigo (fgSnap, fgSnapEnd, fgBack0) : « Annuler » défait seulement ce que le geste a changé ; ce qui est arrivé
+// entre-temps (autre appareil, autre écran) reste
+function smUndoable(ids, msg, fn) { const S0 = fgSnap(...ids).map(([k, v]) => [k, v == null && SM_VIDE[k] ? clone(SM_VIDE[k]) : v]), m = fn() || msg; _smU = fgSnapEnd(S0); $$(".toast").forEach(x => x.remove()); clearTimeout(_smUT);
   const t = document.createElement("div"); t.className = "toast htoast"; t.setAttribute("role", "status"); t.innerHTML = `<span>${esc(m)}</span><button data-act="smUndo">Annuler</button>`; document.body.appendChild(t); _smUT = setTimeout(() => { t.remove(); _smU = null; }, 6000); }
-const SM_VIDE = { fridge: { items: [] }, shoplist: { items: [], log: [] }, fridgelog: { items: [] }, batch: { items: [] }, mealplan: {}, prices: { items: {}, week: null } };
+const SM_VIDE = { shoplist: { items: [], log: [] }, mealplan: {}, prices: { items: {}, week: null }, profile: {} };
+// les jours et les repas n'ont pas d'identifiant : on compare repas par repas, à la même place (cur : maintenant, b : avant le geste, a : après)
+function smDefait(cur, b, a) {
+  const eq = (x, y) => JSON.stringify(x) === JSON.stringify(y), L = [cur, b, a]; if (eq(b, a)) return cur; if (eq(cur, a)) return clone(b);
+  if (L.every(Array.isArray)) return L.every(x => x.length === cur.length) ? cur.map((x, i) => smDefait(x, b[i], a[i])) : cur;
+  return L.every(x => x && Array.isArray(x.meals) && x.date === cur.date) ? Object.assign({}, cur, { meals: smDefait(cur.meals, b.meals, a.meals) }) : cur;
+}
 
 // ---------- « déjà noté depuis le frigo ? » ----------
 // un produit marqué « Mangé » depuis le frigo puis le repas qui le contient : la question de l'écran Frigo est posée, et « c'est le
@@ -205,8 +230,8 @@ function smGoto(tab) { if (!["budget", "diete"].includes(S.tab)) S.smFrom = S.ta
 
 // ---------- Mon budget de la semaine ----------
 function smBgInit(P) {
-  const ctx = smCtx(P), C = mtCost(P, ctx), dep = smSpent(P), tot = C.cost + dep, b = smPlanBudget(P) || tot, bas = Math.max(1, Math.floor(tot * 0.4)), haut = Math.max(bas + 5, Math.ceil(Math.max(tot * 1.5, b * 1.1)));
-  S.bg = { sig: JSON.stringify(P.days).length + ":" + P.created, v: Math.round(Math.min(haut, Math.max(bas, b))), min: bas, max: haut, C, dep, tot, res: null }; smBgCalc(P);
+  const ctx = smCtx(P), C = mtCost(P, ctx), D = smSpent(P), dep = D.dep, tot = C.cost + dep, b = smPlanBudget(P) || tot, bas = Math.max(1, Math.floor(tot * 0.4)), haut = Math.max(bas + 5, Math.ceil(Math.max(tot * 1.5, b * 1.1)));
+  S.bg = { sig: JSON.stringify(P.days).length + ":" + P.created, v: Math.round(Math.min(haut, Math.max(bas, b))), min: bas, max: haut, C, D, dep, tot, res: null }; smBgCalc(P);
 }
 function smBgCalc(P) { const B = S.bg; B.res = mtSwap(P, Math.max(0, B.v - B.dep), smCtx(P)); }
 function smBgResHTML(P) {
@@ -228,7 +253,7 @@ function viewBudget() {
   return `${h}<div class="card smbg"><div class="smbgv"><b id="bgV">${smEur(B.v)}</b><span>avant : ≈ ${smEur(B.tot)}</span></div>
       <input type="range" id="bgR" min="${B.min}" max="${B.max}" step="1" value="${B.v}" aria-label="Budget" data-sm="bg"><div class="row between xs mut"><span>${smEur(B.min)}</span><span>${n === 7 ? "pour la semaine" : `pour les ${n} jours de ta semaine`}</span><span>${smEur(B.max)}</span></div>
       <div class="smpm"><button class="sec" data-act="smBgStep" data-v="-1" aria-label="Baisser le budget de 1">−</button><button class="sec" data-act="smBgStep" data-v="1" aria-label="Monter le budget de 1">+</button></div>
-      ${B.dep > 0 ? `<p class="xs mut" style="margin:8px 0 0">Déjà dépensé cette semaine : ${smEur(B.dep)}.</p>` : ""}</div>
+      ${smSpentTxt(B.D) ? `<p class="xs mut" style="margin:8px 0 0">${esc(smSpentTxt(B.D))}</p>` : ""}</div>
     <div id="bgres">${smBgResHTML(P)}</div>`;
 }
 function smBgSet(v) { const P = smPlan(); if (!P || !S.bg) return; S.bg.v = Math.max(S.bg.min, Math.min(S.bg.max, v)); S.bgAll = false; const e = $("#bgV"); if (e) e.textContent = smEur(S.bg.v); clearTimeout(smBgSet.t); smBgSet.t = setTimeout(() => { if (S.tab !== "budget") return; smBgCalc(P); const r = $("#bgres"); if (r) r.innerHTML = smBgResHTML(P); }, 120); }
@@ -313,5 +338,6 @@ Object.assign(RECIPE_ACT, {
   smOther: el => { const P0 = smPlan(), di = +el.dataset.d, mi = +el.dataset.m; if (!P0 || !P0.days[di]) return; const P = clone(P0), m = P.days[di].meals[mi], on = !m.other; if (on) m.other = 1; else delete m.other; closeSheet();
     smUndoable(["mealplan", "shoplist"], on ? "Repas retiré de ta semaine" : "Repas remis", () => { smSave(P); smPropage(P, P0); }); S.bg = null;
     if (S.tab === "recette") { S.tab = "fridge"; S.kTab = "plan"; } render(); if (on && P.days[di].date === todayKey() && ACT.openAdd) { S.day = todayKey(); ACT.openAdd({ dataset: { v: mealSlot(m.meal) } }); } },
-  smUndo: () => { $$(".htoast").forEach(x => x.remove()); clearTimeout(_smUT); const u = _smU; _smU = null; if (!u) return; u.forEach(([id, v]) => { if (v != null) Store.set(id, v); else if (Store.get(id, null) != null) Store.set(id, id.startsWith("d-") ? { entries: [], acts: [] } : clone(SM_VIDE[id] || {})); }); S.bg = null; S.smFlash = null; render(); toast("Annulé"); }
+  smUndo: () => { $$(".htoast").forEach(x => x.remove()); clearTimeout(_smUT); const u = _smU; _smU = null; if (!u) return; const M = u.find(x => x[0] === "mealplan"), c = Store.get("mealplan", null) || {}, J = M && [c.days, M[1].days, M[2] && M[2].days].every(Array.isArray) ? smDefait(c.days, M[1].days, M[2].days) : null;
+    fgBack0(u); if (J) Store.set("mealplan", Object.assign(clone(Store.get("mealplan", {})), { days: J })); S.bg = null; S.smFlash = null; render(); toast("Annulé"); }
 });
