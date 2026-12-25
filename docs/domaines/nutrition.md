@@ -88,7 +88,7 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 
 ## 8. Bugs connus et limites
 - (18/12, L3) Repérage des allergènes et des aliments refusés d'après les mots du nom : un aliment au nom vague (« plat préparé ») n'est pas repéré, et un mot peut se tromper (« crème » de marrons exclue, mais d'autres cas existent). Écrit à l'écran : repère, jamais garantie.
-- (24/12) Le texte envoyé à l'IA vient du profil et du journal de chacun (`dev/src/iactx.js`) ; plus de prénom à l'écran d'accueil ni dans l'en-tête du Profil. Un compte d'avant dont le profil est incomplet : ce qui manque est demandé, plus jamais inventé (V441).
+- (24/12) Le texte envoyé à l'IA vient du profil et du journal de chacun (`dev/src/iactx.js`) ; plus de prénom à l'écran d'accueil ni dans l'en-tête du Profil. Un compte d'avant dont le profil est incomplet : ce qui manque est demandé, plus jamais inventé (V445).
 - (18/12, L4) Une vieille version de l'app encore ouverte (web ou iPhone avec le site publié avant la fusion) peut encore changer l'objectif toute seule un lundi : fermer et rouvrir les apps après la publication.
 - (18/12, L4) Pas touché : avec trop peu de données (moins de 10 jours de repas / 4 pesées sur 28 jours), l'objectif revient à la formule comme avant, même après un « Accepter » (V194).
 - (18/12, L0) Scanner iPhone : quand le clavier numérique est ouvert, le champ « ou tape le code » et « OK » sont cachés dessous (déjà le cas avant L0). La touche « Search » du clavier valide quand même.
@@ -166,7 +166,7 @@ Relecture complète du code Nutrition, web et iPhone, sans rien changer. Ce qui 
 - Fibres : un seul objectif, `FIB_GOAL = 30` (`core.js`), utilisé par `targets()`, le Journal, « Mes besoins » et le plan de repas (à valider, V175).
 - Trouvé en route : l'écran du scanner iPhone changeait la visibilité de l'en-tête (fenêtre plein écran), ce qui recréait l'écran et perdait le produit trouvé ; remplacé par une barre du haut fixe (« Produit trouvé » / « Saisir l'étiquette » / « Fermer »).
 
-**Décidé, pas encore codé** : Santé / Health Connect (04/12), onglet Nutrition dans Progrès (01/12), notifications Nutrition (09/12), goûts et exclusions réglables par chacun, repères de vitamines personnalisés. Questions déjà ouvertes : Q4, Q5, Q37.
+**Décidé, pas encore codé** : Santé / Health Connect (04/12), onglet Nutrition dans Progrès (01/12), notifications Nutrition (09/12), goûts et exclusions réglables par chacun, repères de vitamines personnalisés. Questions déjà ouvertes : Q4, Q5 (Q37 fermée le 24/12).
 
 **Ordre conseillé** : 1. défauts ; 2. profil pour tous (homme / femme, « je ne mange pas », allergies) ; 3. base d'aliments (une fiche par aliment, cru ou cuit, source visible, pays réglable) ; 4. le quotidien en natif sur iPhone (favoris, copier hier, ajout rapide, poids), puis Santé ; 5. IA sans clé à coller, avec accord avant l'envoi (Q39, point S2) ; 6. options : eau, widget.
 
