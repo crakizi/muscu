@@ -345,7 +345,7 @@ function smBuild() {
 }
 
 // ---------- remplacer un repas ----------
-function smManque(x) { return x.p >= 1 ? `Un repas ne compte plus ce jour-là : il te manque ${smNb(x.p)} g de protéines. Ces idées ne font pas baisser ta journée.` : "Ta journée est déjà loin de ton objectif de calories. Ces idées ne l'éloignent pas plus."; }
+function smManque(x) { return x.p >= 1 ? `Ce jour-là, il te manque ${smNb(x.p)} g de protéines pour ton objectif. Ces idées ne font pas baisser ta journée.` : "Ta journée est déjà loin de ton objectif de calories. Ces idées ne l'éloignent pas plus."; }
 function smRepSheet() {
   const R = S.smRep, P = smPlan(), m = P && P.days[R.di] && P.days[R.di].meals[R.mi]; if (!m) return ""; const X = smCtx(P), nc = new Set(mtCost(P, X).unknown);
   if (!R.l) { const l0 = mtOptions(P, R.di, R.mi, X); R.manque = l0.manque; R.l = l0.slice(0, 12); } const l = R.l.slice(0, R.all ? 12 : 5);

@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **324 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **324 petits choix à valider**. Ajouté le 25/12 (nouveau frigo) : 4 questions (Q92 à Q95) et 25 petits choix (V460 à V484). Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -56,6 +56,10 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | Q89 | 24/12 | Sécurité | Base de données mise en pause après 7 jours sans activité (S6) : un appel automatique régulier, ou l'offre payante à 25 $ par mois (environ 22 €, selon le change) ? _Posée par la conversation du projet_ | `decisions.md` S6 |
 | Q90 | 24/12 | Sécurité | Pas de parrainage ni de codes promo dans la première version (moins de fraude possible) ? _Posée par la conversation du projet_ | `checklist-securite.md` |
 | Q91 | 24/12 | Sécurité | Signature des mises à jour de l'app iPhone (offre payante) à partir de 5 000 à 10 000 utilisateurs ? _Posée par la conversation du projet_ | `checklist-securite.md` |
+| Q92 | 25/12 | Cuisine | Prix en Espagne : accord pour télécharger le tableau annuel (Excel) du ministère espagnol ? Sans lui, aucun prix proposé en Espagne | `cuisine.md` § 14 |
+| Q93 | 25/12 | Cuisine | Dates de conservation : 9 durées de légumes et de fruits viennent du ministère de l'Agriculture français, dont les mentions demandent une autorisation pour un usage commercial. Les garder et demander l'autorisation, ou les retirer avant la sortie (conseillé : demander) ? | `cuisine.md` § 14 |
+| Q94 | 25/12 | Cuisine | « Mes besoins du jour », « Nouvelle préparation » et « Nouvelles idées » : la nouvelle place te va, ou tu les veux ailleurs ? | `cuisine.md` § 14 |
+| Q95 | 25/12 | Cuisine | Petite animation d'explication à la 1re ouverture de chaque onglet : où et comment (plus tard, pas urgent) ? | `cuisine.md` § 14 |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 
@@ -169,6 +173,36 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V275 | 19/12 | Lisser un écart : si l'objectif passe en prise de masse pendant un lissage, le lissage est mis de côté (pas effacé) et reprend si on revient en maintien ou en sèche pendant les jours prévus | `domaines/nutrition.md` § 19 |
 | V279 | 19/12 | Journal iPhone : la bande des jours remplace les flèches ‹ › « jour d'avant / jour d'après » de la pastille du type de jour (comme le web, où la pastille n'a pas de flèches) ; le bouton « Aujourd'hui » reste à côté de la pastille | `domaines/nutrition.md` § 17 |
 | V280 | 19/12 | Journal iPhone : seulement la bande ; la ligne au-dessus de la bande du web (🔥 jours notés d'affilée, 📊 « Ma semaine », calendrier en touchant le titre) n'est pas reprise sur l'iPhone, pour rester simple | `domaines/nutrition.md` § 17 |
+
+### Cuisine (25)
+
+| N° | Date | Choix | Source |
+|---|---|---|---|
+| V460 | 25/12 | Dates proposées toujours avec « ≈ », toujours la durée la plus courte des sources officielles ; pas de source = la personne écrit la date (beurre, fromage dur, yaourt fermé, épicerie, beaucoup de fruits) | `cuisine.md` § 14 (frigo) |
+| V461 | 25/12 | Œuf dur 4 jours, blanc ou jaune cru 1 jour, poisson fumé 3 jours, salade et herbes 3 jours (les sources donnent parfois plus) | `cuisine.md` § 14 (frigo) |
+| V462 | 25/12 | « Tu utilises beaucoup ton frigo » : après 4 jours d'usage sur 14 (un seul chiffre à changer dans le code) | `cuisine.md` § 14 (frigo) |
+| V463 | 25/12 | Glisser puis « Mangé » ouvre « Combien ? » ; jusqu'au bout = tout mangé ; « Annuler » reste 5 secondes | `cuisine.md` § 14 (frigo) |
+| V464 | 25/12 | Placard sans peser : « Fini » ne note rien au journal | `cuisine.md` § 14 (frigo) |
+| V465 | 25/12 | Deux paquets du même produit avec des dates différentes = deux lignes ; le plus proche de sa date part en premier | `cuisine.md` § 14 (frigo) |
+| V466 | 25/12 | Rappel « sortir du congélateur » la veille à 18 h ; après 18 h, « demain » n'est plus proposé | `cuisine.md` § 14 (frigo) |
+| V467 | 25/12 | La viande prise au frigo est notée avec les valeurs de la viande crue | `cuisine.md` § 14 (frigo) |
+| V468 | 25/12 | Cartes du frigo claires ; seules la ligne « à ranger » et la barre « Annuler » sont foncées | `cuisine.md` § 14 (frigo) |
+| V469 | 25/12 | « Décrire ou photographier mes courses » devient un lien en bas d'Ajouter | `cuisine.md` § 14 (frigo) |
+| V470 | 25/12 | Liste de courses : les quantités de la diète et des recettes s'additionnent, ce qui est déjà chez soi est retiré ; un produit acheté depuis moins de 7 jours n'est pas redemandé | `cuisine.md` § 14 (courses) |
+| V471 | 25/12 | Prix : celui de la personne d'abord, sinon le prix moyen officiel du pays (novembre 2026 ; France, États-Unis, Royaume-Uni). Espagne : aucun prix pour l'instant | `cuisine.md` § 14 (courses) |
+| V472 | 25/12 | Prix inconnus nommés, jamais comptés zéro ; deux monnaies ne sont jamais additionnées | `cuisine.md` § 14 (courses) |
+| V473 | 25/12 | Ma semaine : calories du jour à 5 % près ; protéines jamais en dessous de l'objectif quand c'est possible, sinon c'est dit | `cuisine.md` § 14 (semaine) |
+| V474 | 25/12 | Habitude = aliment pris au moins la moitié des jours notés (4 au minimum) ; « ne prend jamais » seulement après 21 jours notés sur 28 | `cuisine.md` § 14 (semaine) |
+| V475 | 25/12 | Économiser remplace un aliment par un autre du même groupe, jamais les habitudes ni les recettes de la personne | `cuisine.md` § 14 (semaine) |
+| V476 | 25/12 | Pas deux fois la même viande ou le même poisson dans la journée ; une même recette 2 fois par semaine au plus | `cuisine.md` § 14 (semaine) |
+| V477 | 25/12 | Un seul budget pour la Cuisine et le profil ; un budget au mois est ramené à la semaine | `cuisine.md` § 14 (semaine) |
+| V478 | 25/12 | Une nouvelle semaine commence aujourd'hui, pas lundi | `cuisine.md` § 14 (semaine) |
+| V479 | 25/12 | Allergie : jamais proposé, jamais ajouté aux courses ; un produit scanné sans étiquette d'allergènes est « à vérifier » | `cuisine.md` § 14 (allergies) |
+| V480 | 25/12 | « Je ne mange pas » : jamais proposé, mais « Ajouter quand même ? » dans sa propre recette | `cuisine.md` § 14 (allergies) |
+| V481 | 25/12 | « Mes besoins du jour », « Nouvelle préparation », l'ancien plan détaillé et les jours passés sont repliés en bas de Ma semaine | `cuisine.md` § 14 (rangement) |
+| V482 | 25/12 | « Nouvelles idées » est dans Explorer › Recettes ; « Budget et prix » est replié dans Courses | `cuisine.md` § 14 (rangement) |
+| V483 | 25/12 | La carte « à finir vite » de l'Accueil n'apparaît plus que si la personne la choisit | `cuisine.md` § 14 (rangement) |
+| V484 | 25/12 | Une recette sans photo montre un dessin simple en attendant | `cuisine.md` § 14 (rangement) |
 
 ### Muscu (213)
 

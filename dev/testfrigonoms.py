@@ -79,6 +79,8 @@ async def main():
       # 5. rayon deviné : « bœuf » n'est pas un œuf, « veau » et « poireau » ne sont pas de l'eau
       ry = await J("['Bœuf haché 5%','Œufs','Rôti de veau','Poireau','Eau minérale','Gâteau'].map(guessCat)")
       check("rayon deviné : bœuf et veau en viande, poireau en légume, eau en boisson", ry == ["viande", "oeufs", "viande", "legume", "boisson", "autre"], ry)
+      ra = await J("[\"Huile d'olive\",'Sel','Farine','Bœuf haché','Tomates','Papier cuisson'].map(czAisle)")
+      check("courses : huile, sel et farine en épicerie, le reste ne bouge pas", ra == ["epicerie", "epicerie", "epicerie", "viande", "fl", "autre"], ra)
       check("aucune erreur de page", not errs, errs[:3])
       await b.close()
   finally:

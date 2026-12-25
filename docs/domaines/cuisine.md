@@ -95,3 +95,28 @@ Relecture complète du code Cuisine, sans rien changer. **Sur iPhone, toute la C
 **Réponses du 18/12 (après-midi, Q44 à Q46, détail dans `decisions.md`)** : import de recettes 3 par mois gratuits puis Pro, déjà importées gardées pour toujours ; frigo personnel, quantité prise au toucher (« Combien en as-tu pris ? »), « Mangé » et « Jeté », rien compté deux fois, barre épurée ; **diètes beaucoup plus larges** : environ 40 diètes en 6 familles, de tous les pays, programmes de 7 à 28 jours et diètes sans fin, diètes santé avec recommandations officielles et « à faire avec ton médecin », **diète personnalisée d'abord et très aboutie**, images à nous et légères, toute la bibliothèque en Pro. **Complément** : diètes et recettes ramassées partout sur Internet (textes réécrits, ni photos ni données d'utilisateurs copiées, gros du ramassage par Gemini, vérifié par Claude) ; chacun voit d'abord celles de son pays (comme « Pays des aliments »), avec des ingrédients trouvables dans ses magasins, les autres cuisines restent accessibles. Le plan Cuisine (étapes 2-3) et le chantier Diètes sont à refaire par lots (Coordination, 18/12).
 
 **Diètes santé, précisé le 24/12 (`decisions.md`, « Sécurité, âge et diètes santé »)** : aucun nom de maladie dans l'app au lancement, noms neutres ; source affichée et « à faire avec ton médecin, cette diète ne remplace pas un traitement » ; diètes fixes, jamais adaptées par l'IA à une maladie ; grossesse pas au lancement.
+
+## 14. Nouveau frigo, Ma semaine, Explorer (nuit du 25/12/2026, branche `claude/frigo-liste`, pas publié)
+Décisions de Vuthy : `decisions.md`, 25/12. Cahier et planches : privés.
+
+**Ce qui a changé**
+- Onglets de la Cuisine : **Frigo · Ma semaine · Courses** (`CZ_TABS`). Les recettes sont dans Explorer, avec une seule fiche recette partout (`fiche.js`).
+- Frigo (`frigo.js` données, `frigovue.js` écrans, `frigogestes.js` gestes) : liste Frigo / Congélo / Placard, à finir vite en haut, glisser ← Mangé ou Jeté, → Congeler ; chaque geste a son bouton sur la page du produit. 72 boutons visibles avant, 29 après (67 → 27 avec les données d'exemple du 25/12 ; `dev/shots/frigo-avant-apres/`).
+- Courses (`cuisine2.js`) : `shopSync(origine, nom, ingrédients)` tient la liste à jour, rayon par rayon ; cocher = « à ranger », puis « Tout ranger » en un toucher.
+- Ma semaine (`semaine.js` écran, `moteur.js` calculs purs) : créer sa diète depuis ses habitudes, remplacer un repas, baisser son budget, tout en gardant calories et protéines du jour.
+- Allergies : une seule règle, `pnJuge` (`profilnut.js`) : interdit, sûr ou à vérifier. Tout nouvel écran qui propose un aliment doit passer par elle.
+
+**Données** : l'ancien frigo reste tel quel. Champs en plus, facultatifs : `kind` (sorte de date), `expAuto`, `opened`, `frozen`, `thaw`, `lvl` (plein, entamé, presque fini). Documents en plus : `fridgelog` (historique), `fridgecfg` (réglages). Deux lots de dates différentes = deux lignes.
+**Annuler** : `fgSnap` avant le geste, `fgSnapEnd` après, `fgBack0` pour défaire seulement ce geste. Ne jamais remettre un document entier.
+
+**Sources** (lues le 25/12, noms et adresses dans `CS_SRC` et `PP_SRC`)
+- Dates : FDA (États-Unis), Food Standards Agency (Royaume-Uni), ministère de l'Agriculture (France), gouvernement de Nouvelle-Galles du Sud (Australie). Aucune durée sans source.
+- Prix moyens de novembre 2026 : Insee, BLS, ONS. À relire à la main de temps en temps. Rien pour l'Espagne.
+
+**Relié et testé** : profil → semaine, recettes et courses ; semaine ↔ courses ↔ budget ; frigo ↔ courses ; repas noté → frigo retiré une seule fois (« Déjà noté depuis le frigo ? ») ; jours de séance → calories du jour ; habitudes → diète.
+
+**Tests** : `testfrigo.py`, `testsemainerepas.py`, `testmoteur.mjs`, `testreperes.mjs`, et `testcuisine.py`, `testscenarios.py` adaptés.
+
+**Essayé sur l'iPhone virtuel (25/12)** : défiler, glisser, congeler, annuler, retour par le bord, remplacer un repas, liste de courses qui suit, cocher et « à ranger », Explorer, fiche recette. Pas essayé : vrai iPhone, VoiceOver à l'oreille, très grand texte.
+
+**Reste à faire** : deux appareils qui changent le frigo hors connexion en même temps, le dernier gagne (vrai pour toute l'app, existait avant) ; pas de mode pas à pas en cuisine ; import de recettes, ticket de caisse et photos des recettes : plus tard ; traductions : textes prêts, à brancher avec `claude/langues` ; `recipesAvailHTML` et `czRecShop` ne servent plus (gardées).

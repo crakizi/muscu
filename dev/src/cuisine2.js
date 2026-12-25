@@ -8,7 +8,8 @@
 const CZ_AISLES = [["fl", "Fruits et légumes"], ["viande", "Viandes et poissons"], ["cremerie", "Crèmerie"], ["epicerie", "Épicerie"], ["surgele", "Surgelés"], ["boisson", "Boissons"], ["autre", "Autre"]];
 const CZ_CAT2AISLE = { legume: "fl", fruit: "fl", viande: "viande", poisson: "viande", laitier: "cremerie", fromage: "cremerie", oeufs: "cremerie", feculent: "epicerie", sauce: "epicerie", surgele: "surgele", boisson: "boisson" };
 const CZ_BASICS = /^(sel|poivre|eau|sel et poivre|sel, poivre)$/;
-const czAisle = name => CZ_CAT2AISLE[guessCat(name || "")] || "autre";
+const CZ_EPICE = /\b(huiles?|vinaigre|sel|poivre|epices?|curry|paprika|cumin|curcuma|farine|sucre|levure|cacao|chocolat|cafe|the|amandes?|noix|graines?|chia|mais|haricots? rouges?|semoule|boulgour|bouillon|aceite|vinagre)\b/; // rien trouvé par guessCat : l'épicerie avant « Autre »
+const czAisle = name => { const a = CZ_CAT2AISLE[guessCat(name || "")] || "autre"; return a === "autre" && CZ_EPICE.test(String(name).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")) ? "epicerie" : a; };
 const eur = v => { if (v == null) return "—"; const c = typeof pnCurrency === "function" ? pnCurrency() : "EUR"; return c === "EUR" ? v.toFixed(2).replace(".", ",") + " €" : fgMoney(v); };
 const shopDoc = () => Store.get("shoplist", { items: [], log: [] });
 const shopAll = () => shopDoc().items || []; // tout, y compris ce qui est déjà à la maison (affiché barré)
