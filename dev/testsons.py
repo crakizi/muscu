@@ -167,7 +167,7 @@ async def main():
       await pg.select_option("select[data-input=rpH][data-i='0']", "07:30"); await pg.wait_for_timeout(200)
       check("Je choisis : lundi 07:30 enregistré", await J("[notifCfg().rappel.mode, notifCfg().rappel.days[0]]") == ["choix", {"on": True, "h": "07:30"}])
       d = await J("notifData()")
-      check("notifData (pour l'iPhone) : réglages, jours du programme, dernière séance", sorted(d.keys()) == ["doneToday", "last", "next", "off", "prog", "rappel", "sel", "today"] and len(d["prog"]) == 7 and d["last"] > 0, sorted(d.keys()))
+      check("notifData (pour l'iPhone) : réglages, jours du programme, dernière séance", sorted(d.keys()) == ["doneToday", "frigo", "last", "next", "off", "prog", "rappel", "sel", "today"] and len(d["prog"]) == 7 and d["last"] > 0, sorted(d.keys()))
 
       # ---- voix proposée une seule fois à la fin d'une séance ----
       await A("setProfileKeys({ voice: false, voiceAsked: false })")

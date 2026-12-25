@@ -46,7 +46,7 @@ async def main():
       keys0 = await J("Object.keys(JSON.parse(localStorage.getItem('muscu_v1')||'{}')).sort()")
 
       # ---------- jeu de données réaliste ----------
-      await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(700)
+      await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.evaluate("Store.set('fridgecfg', { on: true, look: true, ac: true })"); await pg.reload(); await pg.wait_for_timeout(700)
       keysA = await J("Store.ids('').sort()")
 
       # ===== A1 : barre d'onglets =====
@@ -92,6 +92,7 @@ async def main():
       check("« ＋ Noter » ouvre l'ajout sur ce repas", await pg.locator(".hcal-next [data-act=openAdd]").count() == 1 and await J("document.querySelector('.hcal-next [data-act=openAdd]').dataset.v") == H["next"]["meal"])
       await click(".hcal-next [data-act=openAdd]"); check("… la feuille Ajouter s'ouvre sur ce repas", await J("S.sheet === addSheet && S.add.meal") == H["next"]["meal"]); await J("(() => { closeSheet(); return 1; })()")
       check("ligne séance : bord Muscu, une ligne", await pg.locator(".hsea[data-u=muscu]").count() == 1)
+      await J("(() => { fgCfgSet({ ac: false }); render(); return 1; })()"); H = await J("homeData()")
       check("« à finir vite » absente tant qu'elle n'est pas choisie (Profil › Frigo)", H["fin"] is None and await pg.locator(".hfin").count() == 0, H["fin"])
       await J("(() => { fgCfgSet({ ac: true }); render(); return 1; })()"); H = await J("homeData()")
       check("ligne « à finir vite » (3 aliments dans le jeu) avec Recettes ›", H["fin"] and H["fin"]["n"] == 3 and await pg.locator(".hfin[data-u=cuisine] [data-sub=recettes]").count() == 1, H["fin"])

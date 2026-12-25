@@ -41,8 +41,14 @@ function czFit(m, R) { // 0..1 : une portion qui comble ce qui reste du jour san
 
 // ---- prix et coûts ----
 function priceOf(name) { const P = priceDoc().items || {}; const n = normN(name); return P[n] || czMatch(Object.values(P), name) || null; }
+// prix : celui que la personne a noté ; sinon le prix moyen officiel de son pays (prixpays.js) ; inconnu = rien, jamais un prix inventé
 function costOf(name, g, pcs) {
-  const p = priceOf(name); if (!p || !(p.price > 0)) return null;
+  let p = priceOf(name);
+  if (!p || !(p.price > 0)) {
+    try { p = typeof ppPrice === "function" ? ppPrice(name) : null; } catch (e) { p = null; }
+    if (!p || !(p.price > 0) || (p.per === "pc" && !(pcs > 0) && !(g > 0 && gPerPcOf(name)))) return null; // vendu à la pièce, poids d'une pièce inconnu
+    if (p.per !== "pc" && !(g > 0) && !gPerPcOf(name)) return null;
+  }
   if (p.per === "pc") { if (pcs > 0) return p.price * pcs; const gp = gPerPcOf(name); return p.price * (g > 0 && gp ? g / gp : 1); }
   if (!(g > 0) && pcs > 0) { const gp = gPerPcOf(name) || 100; g = pcs * gp; }
   return g > 0 ? p.price * g / 1000 : null;
