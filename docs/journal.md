@@ -2,9 +2,16 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 25/12/2026 — Publication `1798162301` : suite de la sécurité (« Publie » de Vuthy dans la conversation Sécurité)
+- **En ligne** : « Mot de passe oublié », « Supprimer mon compte » (mot de passe redemandé), « Se déconnecter de tous mes appareils », une seule demande à l'inscription avant toute analyse, analyses faites d'après le profil de chacun, page qui n'accepte que notre script et nos services, sauvegardes sans clés et appareil plein annoncé.
+- **Commit publié** : `b535740` de `claude/securite-suite-3ec291`, et rien d'autre. Pas publiés : `claude/securite-amis` et les autres chantiers. Avant, `main` était à `c547436`.
+- **Tests** : 55 suites sur 64 ; les 9 autres rataient déjà pareil avant (voir `domaines/tests.md`). Les 13 suites les plus touchées ont été relancées par la Coordination avant la mise en ligne.
+- **Ne marche pas encore** : le lien de « Mot de passe oublié » demande le réglage de l'adresse de retour (A13). **Pas essayé** : une vraie suppression de compte (A15), un vrai iPhone.
+- **Pour toutes les sessions** : fusionner `origin/main` ; plus de `onclick=` dans le HTML ; un nouveau service internet s'ajoute dans `dev/build.py`, sinon il est bloqué.
+
 ## 25/12/2026 — Base : « Supprimer mon compte » installé (appliqué sur Supabase, « Oui, installe-la » de Vuthy)
 - `dev/supprimer-compte.sql` appliqué, et rien d'autre. Chacun ne peut supprimer que son compte, avec un mot de passe tapé moins de 10 minutes avant ; ses documents et son compteur partent avec.
-- Contrôlé après : fonctions identiques au script testé, visiteur refusé, 0 avertissement. **Pas essayé** : une vraie suppression (aucun compte, A15). L'écran n'est pas encore en ligne.
+- Contrôlé après : fonctions identiques au script testé, visiteur refusé, 0 avertissement. **Pas essayé** : une vraie suppression (aucun compte, A15). L'écran est en ligne depuis la publication `1798162301`.
 
 ## 25/12/2026 — Base : place limitée par compte (appliqué sur Supabase, « Oui, installe-la » de Vuthy)
 - `dev/migrations/2026-12-24-2-limites.sql` appliqué, et rien d'autre : 1 Mo par document, 20 000 documents et 25 Mo par compte ; au-delà, refus 413 et la note reste sur l'appareil.
@@ -23,14 +30,14 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - `dev/migrations/2026-12-24-3-musique.sql` appliqué, et rien d'autre. Contrôlé après : plus aucun droit de lecture, d'écriture ou d'appel, avec ou sans compte ; aucune donnée effacée (il n'y en avait pas) ; les droits des autres tables n'ont pas changé.
 - Pour connecter Spotify un jour : rouvrir autrement, réservé à une personne connectée (`securite.md`).
 
-## 25/12/2026 — Accord unique à l'inscription (branche `claude/securite-suite-3ec291`, pas publié, pas poussé)
+## 25/12/2026 — Accord unique à l'inscription (branche `claude/securite-suite-3ec291`, ~~pas publié~~ en ligne le 25/12, version `1798162301`)
 - **Choix de Vuthy (Q85)** : une seule demande, à « Créer le compte », sans nommer le service d'analyse ; son nom est dans la politique de confidentialité. Jamais de question au moment de la photo.
 - **Dans l'app** : « J'accepte » ou « Non merci, je note à la main » ; les deux créent le compte. Sans « oui », un compte n'envoie rien à analyser (textes, photos, images de plats). Se change dans Profil.
 - **Enregistré** dans le document `accord` (réponse et date), synchronisé ; ne passe jamais à un autre compte, ni par une sauvegarde.
 - **Avant d'ouvrir les inscriptions** : mettre la politique de confidentialité en ligne et son adresse dans `ACCORD.url` (le lien reste caché tant qu'elle est vide).
 - **À valider** : V448. **Tests** : `testmoncompte.py` 50.
 
-## 24/12/2026 — Suite de la sécurité : profil, base, page, connexion (branches `claude/securite-suite-3ec291` et `claude/securite-amis`, pas publié, pas poussé)
+## 24/12/2026 — Suite de la sécurité : profil, base, page, connexion (branches `claude/securite-suite-3ec291`, en ligne le 25/12, version `1798162301`, et `claude/securite-amis`, pas publiée)
 - **Profil dans le code (Q37, choix C)** : plus rien d'écrit d'avance. Tout ce que l'IA sait vient du profil et du journal de chacun (`iactx.js`) ; données d'exemple inventées ; âge, taille et poids vides pour une nouvelle personne.
 - **Base** : `schema.sql` au niveau du serveur, 3 corrections prêtes dans `dev/migrations/` (droits, limites par compte, musique) et `supprimer-compte.sql`. **Rien n'est appliqué** : A15 à A18.
 - **Page** : règle de sécurité (`securite.md`). **Connexion** : « Se déconnecter » ferme aussi la session sur le serveur ; « de tous mes appareils ».
@@ -41,7 +48,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Tests** : `testbase.mjs` 68, `testrelecture.py` 15, `testmoncompte.py` 33, `testcomptes.py` 92, `testrestaure.py` 9, `testcontexte.py` 39, `testcsp.py` 21, `testdonnees.py` 45 ; Amis : base 153, écrans 88, filtre 32. Suites déjà rouges avant ce travail : voir `domaines/tests.md`.
 - **Pas vérifié** : rien sur le vrai serveur ni sur un vrai iPhone.
 
-## 24/12/2026 — « Mot de passe oublié » et « Supprimer mon compte » (branche `claude/securite-avant-sortie`, commit à part, pas publié)
+## 24/12/2026 — « Mot de passe oublié » et « Supprimer mon compte » (branche `claude/securite-avant-sortie`, commit à part, ~~pas publié~~ en ligne le 25/12, version `1798162301`)
 - **Mot de passe oublié** : lien sous la connexion (Profil), e-mail envoyé par le système de comptes, son lien rouvre l'app sur « Nouveau mot de passe ». Même message que l'adresse existe ou non ; lien expiré expliqué.
 - **Supprimer mon compte** : sous « Se déconnecter ». L'écran dit ce qui part, propose la sauvegarde, garde les données de l'appareil par défaut, puis redemande le mot de passe. Tant que `dev/supprimer-compte.sql` n'est pas installé : « Pas encore disponible », rien n'est effacé.
 - **iPhone** : mêmes écrans (page web dans l'app). Le lien de l'e-mail s'ouvre dans Safari ; on se reconnecte ensuite dans l'app avec le nouveau mot de passe.

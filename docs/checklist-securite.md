@@ -9,18 +9,18 @@ _Au 24/12/2026. ✅ = fait, avec la preuve. « Fait » ne veut pas dire « en li
 | Une fausse sauvegarde ne peut rien exécuter | `testrestaure.py` | En ligne (24/12) |
 | Chaque compte ne lit que ses documents (RLS) | `testbase.mjs` ; réglage relu sur le serveur le 24/12 | En ligne |
 | Aucune clé secrète dans le dépôt (recherche du 24/12 sur les fichiers actuels, pas sur tout l'historique) | règle 1 | — |
-| Le contexte envoyé à l'IA vient du profil de chacun | `testcontexte.py` | `claude/securite-suite-3ec291` |
+| Le contexte envoyé à l'IA vient du profil de chacun | `testcontexte.py` | en ligne (25/12) |
 | Photos de repas réencodées avant l'envoi (EXIF et GPS partent avec) | `shrinkImage`, `core.js` (lu, pas testé) | En ligne |
-| La page n'accepte que notre script et nos services | `testcsp.py` | `claude/securite-suite-3ec291` |
-| « Se déconnecter » ferme aussi la session sur le serveur ; « de tous mes appareils » | `testcomptes.py` partie 3 | `claude/securite-suite-3ec291` |
-| Une note refusée par le serveur reste sur l'appareil, et c'est dit | `testcomptes.py` partie 3 | `claude/securite-suite-3ec291` |
-| Une sauvegarde ne change jamais les clés et ne rouvre pas une vieille séance ; appareil plein : rien n'est changé | `testrelecture.py` | `claude/securite-suite-3ec291` |
-| Textes tapés : longueur limitée et caractères invisibles retirés avant l'IA ; réponse incomplète de l'IA sans danger pour l'écran Plan | `testrelecture.py` | `claude/securite-suite-3ec291` |
-| Connexion renouvelée une seule fois à la fois | `testrelecture.py` | `claude/securite-suite-3ec291` |
-| Lien « Mot de passe oublié » ouvert sur un grand écran : lu une seule fois, dans le téléphone affiché | `testmoncompte.py` | `claude/securite-suite-3ec291` |
-| Taille d'une sauvegarde limitée à 30 Mo | `donnees.js`, `mobile/src/data/files.ts` | `claude/securite-suite-3ec291` |
+| La page n'accepte que notre script et nos services | `testcsp.py` | en ligne (25/12) |
+| « Se déconnecter » ferme aussi la session sur le serveur ; « de tous mes appareils » | `testcomptes.py` partie 3 | en ligne (25/12) |
+| Une note refusée par le serveur reste sur l'appareil, et c'est dit | `testcomptes.py` partie 3 | en ligne (25/12) |
+| Une sauvegarde ne change jamais les clés et ne rouvre pas une vieille séance ; appareil plein : rien n'est changé | `testrelecture.py` | en ligne (25/12) |
+| Textes tapés : longueur limitée et caractères invisibles retirés avant l'IA ; réponse incomplète de l'IA sans danger pour l'écran Plan | `testrelecture.py` | en ligne (25/12) |
+| Connexion renouvelée une seule fois à la fois | `testrelecture.py` | en ligne (25/12) |
+| Lien « Mot de passe oublié » ouvert sur un grand écran : lu une seule fois, dans le téléphone affiché | `testmoncompte.py` | en ligne (25/12) |
+| Taille d'une sauvegarde limitée à 30 Mo | `donnees.js`, `mobile/src/data/files.ts` | en ligne (25/12) |
 | Tout ce qui vient d'un ami est nettoyé ; photos d'amis : bon dossier, vraie image, 2 Mo au plus ; actions en attente rangées par compte | `testamisfiltre.py` | `claude/securite-amis` |
-| « Mot de passe oublié » : même message que l'adresse existe ou non | `testmoncompte.py` | `claude/securite-suite-3ec291` |
+| « Mot de passe oublié » : même message que l'adresse existe ou non | `testmoncompte.py` | en ligne (25/12) |
 
 ## 🟠 Avant d'ouvrir les inscriptions
 **Attend l'accord de Vuthy** (rien n'est appliqué ; un oui par ligne)
@@ -34,7 +34,7 @@ _Au 24/12/2026. ✅ = fait, avec la preuve. « Fait » ne veut pas dire « en li
 **À coder, après le choix des maquettes**
 - [ ] Date de naissance à l'inscription, enregistrée côté serveur ; moins de 13 ans refusés (Q86)
 - [ ] Accord d'un parent sous l'âge du pays, avec preuve ; table des pays revérifiée dans la loi de chacun (Q87)
-- [x] Accord avant tout envoi à l'IA, demandé une fois à l'inscription, enregistré, retirable dans Profil (`moncompte.js`, `testmoncompte.py` ; pas publié)
+- [x] Accord avant tout envoi à l'IA, demandé une fois à l'inscription, enregistré, retirable dans Profil (`moncompte.js`, `testmoncompte.py` ; en ligne le 25/12)
 - [ ] Politique de confidentialité en ligne, qui nomme le service d'analyse, et son adresse dans `ACCORD.url` : **avant d'ouvrir les inscriptions**
 - [ ] Accord vérifié aussi côté serveur, quand l'IA passera par lui ; sans compte, la clé personnelle n'est pas concernée par l'accord
 - [ ] IA cachée et refusée côté serveur avant 18 ans

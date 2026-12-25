@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-guv0Vp/ngzMI4E0ZQgkuRzuIHWa9TpJlL/oCtrTGK7Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -1198,7 +1199,7 @@ html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A))
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798101199";
+const BUILD_VERSION = "1798162301";
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -2367,17 +2368,17 @@ const NUTR_KEYS = ["kcal", "p", "c", "f", "fib", "sugar", "satfat", "salt"];
 const FIB_GOAL = 30; // objectif de fibres, le même partout (Journal, Mes besoins, plan de repas) — à valider par Vuthy (avant : 25 g dans « Mes besoins »)
 
 // ===================== PROFIL & OBJECTIFS =====================
-// valeurs par défaut utilisées jusqu'au 18/12 : gardées seulement pour les comptes d'avant (recopiées dans leur profil, profilnut.js)
-const PROFILE_DEFAULT = { sex: "m", age: 26, height: 176.5, weight: 80, activity: 1.55, goal: "recomp", protPerKg: 2.0, fatPerKg: 0.9, manualKcal: null, increment: 2.5 };
-// nouveaux comptes (lot L3 Nutrition, 18/12) : rien de personnel ; âge, taille, poids vides (moyennes 30 ans, 170 cm, 70 kg dans les calculs)
+// personne n'est connu d'avance (24/12) : âge, taille, poids vides (moyennes 30 ans, 170 cm, 70 kg dans les calculs)
 const PROFILE_NEUTRAL = { sex: "", age: null, height: null, weight: null, activity: 1.55, goal: "maintien", protPerKg: 2.0, fatPerKg: 0.9, manualKcal: null, increment: 2.5 };
+// comptes d'avant le 19/12 : l'objectif de départ était « recomposition », il ne change pas tout seul (profilnut.js)
+const PROFILE_ANCIEN = Object.assign({}, PROFILE_NEUTRAL, { goal: "recomp" });
 const GOALS = {
   maintien: { label: "Maintien", factor: 0, rate: [-0.15, 0.15] },
   recomp: { label: "Recomposition (un peu plus sec + muscle)", factor: -0.05, rate: [-0.3, 0.05] },
   masse: { label: "Prise de masse", factor: 0.08, rate: [0.15, 0.5] },
   seche: { label: "Sèche", factor: -0.2, rate: [-1.0, -0.4] }
 };
-const profile = () => Object.assign({}, typeof profileBase === "function" ? profileBase() : PROFILE_DEFAULT, Store.get("profile", {})); // profileBase : profilnut.js
+const profile = () => Object.assign({}, typeof profileBase === "function" ? profileBase() : PROFILE_NEUTRAL, Store.get("profile", {})); // profileBase : profilnut.js
 const day = k => Store.get("d-" + k, null) || { entries: [], acts: [] };
 const saveDay = (k, d) => Store.set("d-" + k, d);
 
@@ -2652,22 +2653,80 @@ async function shrinkImage(file, max = 1280) {
 const MICRO_KEYS_TXT = "calcium (mg), iron (mg), magnesium (mg), potassium (mg), zinc (mg), vitC (mg), vitD (µg), vitB12 (µg), folate (µg), vitA (µg)";
 const ITEM_SCHEMA = `{"items":[{"name":"nom en français","grams":nombre,"per100":{"kcal":n,"p":protéines g,"c":glucides g,"f":lipides g,"fib":fibres g,"sugar":sucres g,"satfat":AG saturés g,"salt":sel g},"micro100":{${MICRO_KEYS_TXT.split(", ").map(x => '"' + x.split(" ")[0] + '":n').join(",")}},"confidence":"haute|moyenne|basse"}],"note":"remarque courte en français ou vide"}`;
 async function aiMealText(text) {
-  return aiJSON(`Tu es un nutritionniste. L'utilisateur vit près de Madrid (supermarchés Alcampo, Mercadona, Ahorramas) et en France. Décompose ce qu'il a mangé en aliments, estime les grammes (s'il ne précise pas, prends une portion réaliste pour un homme de 80 kg) et donne les valeurs nutritionnelles POUR 100 g de chaque aliment tel que consommé (cuit si cuit). Valeurs réalistes type tables CIQUAL/BEDCA.
-Repas : """${text}"""
+  return aiJSON(`Tu es un nutritionniste.${iaPays() ? ` Pays de la personne : ${iaPays()}.` : ""} Décompose ce qu'elle a mangé en aliments, estime les grammes (si ce n'est pas précisé, prends une portion réaliste pour ${iaPersonne()}) et donne les valeurs nutritionnelles POUR 100 g de chaque aliment tel que consommé (cuit si cuit). Valeurs réalistes type tables CIQUAL, BEDCA ou USDA.
+Repas : """${iaBloc(text)}"""
 Réponds UNIQUEMENT en JSON : ${ITEM_SCHEMA}`);
 }
 async function aiMealPhoto(blob, note) {
-  return aiJSON(`Tu es un nutritionniste expert en estimation visuelle des portions. Identifie chaque aliment de la photo, estime son poids en grammes (utilise assiette, couverts, emballages comme échelle), et donne les valeurs POUR 100 g de chaque aliment tel que présenté (huile de cuisson comprise si visible). Contexte : homme en Espagne/France.${note ? " Précision de l'utilisateur : " + note : ""}
+  return aiJSON(`Tu es un nutritionniste expert en estimation visuelle des portions. Identifie chaque aliment de la photo, estime son poids en grammes (utilise assiette, couverts, emballages comme échelle), et donne les valeurs POUR 100 g de chaque aliment tel que présenté (huile de cuisson comprise si visible). Contexte : ${iaPersonne()}${iaPays() ? `, pays : ${iaPays()}` : ""}.${note ? " Précision de l'utilisateur : " + iaBloc(note, 600) : ""}
 Réponds UNIQUEMENT en JSON : ${ITEM_SCHEMA}`, [blob]);
 }
 async function aiLabel(blob) {
-  return aiJSON(`Lis l'étiquette nutritionnelle de ce produit alimentaire (espagnol ou français). Donne les valeurs POUR 100 g (ou 100 ml) exactement comme écrites ("valor energético" en kcal, "grasas", "saturadas", "hidratos de carbono", "azúcares", "fibra", "proteínas", "sal"). Si une valeur n'est pas écrite, mets null. Lis aussi le nom, la marque et les chiffres du code-barres s'ils sont visibles, et la portion conseillée en g si indiquée.
+  return aiJSON(`Lis l'étiquette nutritionnelle de ce produit alimentaire (dans la langue du pays, souvent français ou espagnol). Donne les valeurs POUR 100 g (ou 100 ml) exactement comme écrites ("valor energético" en kcal, "grasas", "saturadas", "hidratos de carbono", "azúcares", "fibra", "proteínas", "sal"). Si une valeur n'est pas écrite, mets null. Lis aussi le nom, la marque et les chiffres du code-barres s'ils sont visibles, et la portion conseillée en g si indiquée.
 Réponds UNIQUEMENT en JSON : {"name":"","brand":"","barcode":"chiffres ou vide","servingG":nombre ou null,"per100":{"kcal":n,"p":n,"c":n,"f":n,"fib":n,"sugar":n,"satfat":n,"salt":n}}`, [blob]);
 }
 async function aiBarcodeDigits(blob) {
   return aiJSON(`Lis les chiffres imprimés sous le code-barres (EAN-13 ou EAN-8) sur cette photo. Réponds UNIQUEMENT en JSON : {"barcode":"chiffres ou vide"}`, [blob], "quick");
 }
-const USER_CTX = () => { const p = profile(); const t = targets(); return `Profil : homme ${p.age} ans, ${p.height} cm, ${r1(t.weight)} kg, muscu depuis 7 ans (3-6 séances/sem, split Bras / Pecs-Dos / Jambes, 3×6-8 lourd, foot ou padel 1×/sem). Objectif : ${GOALS[p.goal].label}. Cibles du jour : ${t.kcal} kcal, P ${t.p} g, G ${t.c} g, L ${t.f} g. N'aime pas les fruits de mer ni le poisson (sauf thon, saumon, sardine de temps en temps). Trouve les légumes pénibles à cuisiner : privilégie soupes, veloutés, ratatouille, légumes mixés dans les sauces, surgelés poêlés. Fait ses courses chez Alcampo, Mercadona, Ahorramas (Villanueva de la Cañada, Madrid). Prend whey, créatine, vitamines/oméga-3. Matériel de cuisine : four, micro-ondes, plaques avec poêle et casserole, grille-pain, cuiseur à riz (PAS d'airfryer) : n'utilise que ce matériel.`; };
+
+// ===================== CE QUE L'IA SAIT DE LA PERSONNE (24/12/2026) =====================
+// Rien n'est écrit en dur : tout vient du profil et du journal de la personne. Un champ vide n'est pas envoyé, et l'IA est prévenue de ne
+// rien supposer. Jamais de prénom, d'e-mail, d'identifiant ni de position.
+//  · iaCtx("cuisine") : besoins, goûts, allergies, matériel, magasins (recettes, plan de repas, fin de journée) ;
+//  · iaCtx("coach")   : la même chose, plus l'entraînement (bilan de la semaine, questions au coach).
+// Champs facultatifs lus dans « profile » : trSince (année des débuts), trSplit (organisation des séances), trSports (autres sports).
+// Test : dev/testcontexte.py.
+
+// texte tapé par la personne : une seule ligne, longueur limitée, caractères de contrôle et invisibles retirés
+const iaTxt = (s, n = 200) => [...(typeof s === "string" || typeof s === "number" ? String(s) : "").slice(0, n * 20).replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]|[\u{e0000}-\u{e007f}]/gu, " ").replace(/\s+/g, " ").trim()].slice(0, n).join("");
+// texte long (repas, frigo, ticket) : les lignes deviennent des points-virgules, et rien ne peut fermer le cadre """ de la question
+const iaBloc = (s, n = 3000) => iaTxt((typeof s === "string" ? s : "").trim().replace(/[\r\n]+/g, " ; ").replace(/"{2,}/g, '"'), n);
+const iaNum = (v, lo, hi) => { v = +v; return v >= lo && v <= hi ? v : null; };
+const iaLabs = (list, ids) => (Array.isArray(ids) ? ids : []).map(id => { const x = list.find(x => (x.id || x[0]) === id); return x && (x.l || x[1]); }).filter(Boolean);
+
+function iaPays() { try { return new Intl.DisplayNames(["fr"], { type: "region" }).of(pnRegion()) || ""; } catch (e) { return ""; } }
+function iaMagasins() { const s = profile().stores; return (Array.isArray(s) ? s : []).map(x => iaTxt(x, 40)).filter(Boolean).slice(0, 8).join(", "); }
+function iaMateriel() { return iaLabs(PN().kitchen, profile().kitchen).join(", ").toLowerCase(); }
+// poids connu : une vraie pesée ou le poids du profil, sinon rien (jamais la moyenne utilisée dans les calculs)
+function iaPoids() { return iaNum(profile().weight, 25, 400) || Store.ids("d-").some(k => Store.get(k).weight > 0) ? iaNum(r1(latestWeight()), 25, 400) : null; }
+// « un homme de 80 kg », « une femme », « un adulte » : pour estimer une portion
+function iaPersonne() { const p = profile(), w = iaPoids(); return (p.sex === "m" ? "un homme" : p.sex === "f" ? "une femme" : "un adulte") + (w ? ` de ${w} kg` : ""); }
+
+// entraînement des 4 dernières semaines, lu dans l'historique
+function iaSeances() {
+  const L = workouts().filter(w => !w.live && w.start > Date.now() - 28 * 864e5); if (!L.length) return "";
+  const n = Object.create(null); L.forEach(w => { const k = iaTxt(w.name, 40); if (k) n[k] = (n[k] || 0) + 1; });
+  const S0 = L.flatMap(w => (w.ex || []).map(e => workSets(e).filter(s => +s.r > 0))).filter(s => s.length), nb = S0.map(s => s.length).sort((x, y) => x - y);
+  const reps = S0.flat().map(s => +s.r).sort((x, y) => x - y), q = f => reps[Math.floor((reps.length - 1) * f)];
+  return `${L.length} séance${L.length > 1 ? "s" : ""} (${Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ×${v}`).join(", ")})${nb.length ? `, le plus souvent ${nb[nb.length >> 1]} série${nb[nb.length >> 1] > 1 ? "s" : ""} de ${q(.25) === q(.75) ? q(.5) : `${q(.25)} à ${q(.75)}`} répétitions` : ""}`;
+}
+function iaSports() {
+  const n = Object.create(null); for (let i = 0; i < 28; i++) (day(addDays(todayKey(), -i)).acts || []).forEach(a => { const k = iaTxt(a.type, 30); if (k) n[k] = (n[k] || 0) + 1; });
+  return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${k} ×${v}`).join(", ");
+}
+
+function iaCtx(pour) {
+  const p = profile(), t = targets(), P = PN(), L = [], add = (l, v) => { if (v) L.push(`${l} : ${v}.`); };
+  const age = iaNum(p.age, 5, 120), cm = iaNum(p.height, 80, 250), kg = iaPoids(), an = iaNum(p.trSince, 1940, new Date().getFullYear());
+  L.push(`Profil : ${[p.sex === "m" ? "homme" : p.sex === "f" ? "femme" : "sexe non précisé", age && age + " ans", cm && cm + " cm", kg && kg + " kg"].filter(Boolean).join(", ")}.`);
+  add("Objectif", (GOALS[p.goal] || GOALS.maintien).label);
+  L.push(`Cibles du jour : ${t.kcal} kcal, P ${t.p} g, G ${t.c} g, L ${t.f} g.`);
+  if (pour === "coach") {
+    if (an) { const n = new Date().getFullYear() - an; add("Fait de la musculation depuis", n < 1 ? "moins d'un an" : `environ ${n} an${n > 1 ? "s" : ""}`); }
+    add("Organisation habituelle des séances", iaTxt(p.trSplit, 120)); add("Séances notées sur 4 semaines", iaSeances());
+    add("Autres sports", iaTxt(p.trSports, 120)); add("Autres sports notés sur 4 semaines", iaSports());
+  }
+  if (p.diet && p.diet !== "tout") add("Régime", iaLabs(P.diets, [p.diet]).join(""));
+  add("Ne mange pas", [...iaLabs(P.avoid, p.avoid), iaTxt(p.avoidTxt)].filter(Boolean).join(", "));
+  add("ALLERGIES, à respecter absolument", iaLabs(P.allergens, p.allergies).join(", "));
+  add("Pays", iaPays()); add("Fait ses courses chez", iaMagasins());
+  const eur = p.budget && iaNum(p.budget.amount, 1, 1e6), cur = p.budget && /^[A-Z]{3}$/.test(p.budget.cur) ? p.budget.cur : pnCurrency();
+  if (eur) add("Budget courses", `${eur} ${cur} par ${p.budget.per === "mois" ? "mois" : "semaine"}`);
+  add("Matériel de cuisine (n'utilise que celui-là)", iaMateriel());
+  if (typeof suOn === "function" && suOn()) add("Compléments pris", suCfg().list.map(x => { const n = iaTxt(x && x.name, 40), d = n && iaNum(suDose(x), .01, 500); return n && n + (d ? ` ${suFmt(d)} g` : ""); }).filter(Boolean).slice(0, 15).join(", "));
+  L.push("Ce qui n'est pas écrit ici n'est pas connu : ne le suppose pas. Ne donne aucun conseil médical : pour un problème de santé, renvoie vers un médecin.");
+  return L.join(" ");
+}
 
 // ===================== PHOTOS DES PLATS (générées par IA, gardées sur l'appareil) =====================
 // Chaque plat, collation ou recette reçoit une photo réaliste générée une seule fois, puis mise en cache (IndexedDB).
@@ -2741,6 +2800,7 @@ async function diPollinations(prompt, seed) {
   throw { code: "busy" };
 }
 async function diGenerate(k, fresh) {
+  if (typeof ACCORD !== "undefined" && !ACCORD.ok()) throw { code: "noaccord" }; // aucun envoi sans le « oui » du compte
   const m = DI.meta[k]; const prompt = dishPrompt(m); const seed = fresh ? Math.floor(Math.random() * 1e9) : dishHash(k);
   const out = (await diPollinations(prompt, seed)) || (await diGemini(prompt));
   if (!out) throw { code: "nokey" };
@@ -2754,8 +2814,8 @@ function diShow(k) {
 function diRevoke(k) { if (String(DI.urls[k] || "").startsWith("blob:")) URL.revokeObjectURL(DI.urls[k]); }
 function diImgErr(k) { if (DI.state[k] === "err") return; DI.state[k] = "err"; diRevoke(k); delete DI.urls[k]; diDel(k).catch(() => {}); diShow(k); }
 function diInner(k) {
-  if (DI.urls[k]) return `<img src="${esc(DI.urls[k])}" alt="" onerror="diImgErr('${k}')">`;
-  if (DI.state[k] === "err") return `<span class="dimg-ph">📷<small>${{ nokey: "Clé à ajouter", badkey: "Clé refusée", nobalance: "Solde vide", offline: "Hors ligne" }[DI.why] || "Réessayer"}</small></span>`;
+  if (DI.urls[k]) return `<img src="${esc(DI.urls[k])}" alt="" data-imgko="dish" data-v="${esc(k)}">`;
+  if (DI.state[k] === "err") return `<span class="dimg-ph">📷<small>${{ nokey: "Clé à ajouter", badkey: "Clé refusée", nobalance: "Solde vide", offline: "Hors ligne", noaccord: "Analyse coupée" }[DI.why] || "Réessayer"}</small></span>`;
   return `<span class="dimg-ph"><span class="spin"></span></span>`;
 }
 async function diPump() {
@@ -2799,7 +2859,7 @@ function dishSheet() {
     <p class="xs mut">Photo générée par IA pour illustrer le plat : l'aspect réel peut varier.</p>`;
 }
 const DISH_ACT = {
-  dishView: (el, ev) => { ev?.stopPropagation?.(); const k = el.dataset.v; if (DI.state[k] === "err") { if (["nokey", "badkey"].includes(DI.why)) { toast("Ajoute ta clé Pollinations dans Profil → Photos des plats"); return; } if (DI.why === "nobalance") { toast("Solde Pollinations vide : fais une Quête sur enter.pollinations.ai"); return; } delete DI.state[k]; diEnsure(k); diShow(k); return; } if (!DI.urls[k]) return; S.dishSheet = k; openSheet(dishSheet); },
+  dishView: (el, ev) => { ev?.stopPropagation?.(); const k = el.dataset.v; if (DI.state[k] === "err") { if (DI.why === "noaccord" && !ACCORD.ok()) { toast(ACCORD.NON); return; } if (["nokey", "badkey"].includes(DI.why)) { toast("Ajoute ta clé Pollinations dans Profil → Photos des plats"); return; } if (DI.why === "nobalance") { toast("Solde Pollinations vide : fais une Quête sur enter.pollinations.ai"); return; } delete DI.state[k]; diEnsure(k); diShow(k); return; } if (!DI.urls[k]) return; S.dishSheet = k; openSheet(dishSheet); },
   dishRegen: async el => { const k = el.dataset.v; DI.state[k] = "loading"; renderSheet();
     await diDel(k).catch(() => {}); diRevoke(k); delete DI.urls[k]; diShow(k); DI.queue.unshift({ k, fresh: true }); diPump(); },
 };
@@ -2830,7 +2890,7 @@ const ACC = {
     return out.sort().map(s => ({ s, meta: LS.get(this.keys(s)[1], {}) || {} }));
   },
   unknown: m => !m.own && !!(m.lastPull || "firstSync" in m), // déjà synchronisé par l'ancienne version, sans savoir pour qui
-  anon(all = this.slots()) { return all.find(x => !x.meta.own && !x.meta.into) || { s: "@" + Date.now().toString(36), meta: {} }; },
+  anon(all = this.slots()) { const L = all.filter(x => !x.meta.own && !x.meta.into); return L.find(x => x.s === Store.sfx) || L[0] || /* celui qui est ouvert d'abord : après « Supprimer mon compte », il peut y en avoir deux */ { s: "@" + Date.now().toString(36), meta: {} }; },
   // espace de ce compte : le sien ; sinon celui sans compte si l'appareil n'a jamais eu de compte ; sinon un nouveau, vide
   forUid(uid, mail, fresh) {
     const all = this.slots(), an = this.anon(all); let x = all.find(y => y.meta.own === uid);
@@ -2874,22 +2934,23 @@ const ACC = {
     location.reload();
   },
   // connexion réussie : ouvrir l'espace du compte. Renvoie true si la page se rouvre (autre espace que celui affiché)
-  enter(sess) {
+  enter(sess, msg) {
     const uid = this.uid(sess); if (!uid) throw new Error("Connexion incomplète, réessaie.");
     Store.fresh(); const s = this.forUid(uid, sess.user && sess.user.email, true);
     if (s !== Store.sfx) Store.leaving = true; // la page ne touche plus à rien avant de se rouvrir
     LS.set(this.CUR, { s }); Sync.setSess(sess);
-    if (s !== Store.sfx) { this.restart("Connecté, synchro en cours"); return true; }
+    if (s !== Store.sfx) { this.restart(msg || "Connecté, synchro en cours"); return true; }
     Store.fresh(); return false;
   },
   // ---------- ce qui a été noté sans compte ----------
   real(k, v) { // vraies notes seulement : pas les pas et le sommeil ajoutés par Santé, ni les réglages
-    if (!v || /^(settings|checkinSeen|stepLvlNo)$|^rest-old-/.test(k)) return false; if (!k.startsWith("d-")) return true;
+    if (!v || /^(settings|accord|checkinSeen|stepLvlNo)$|^rest-old-/.test(k)) return false; if (!k.startsWith("d-")) return true;
     return Object.keys(v).some(x => !["steps", "sleep", "health"].includes(x) && v[x] && (typeof v[x] !== "object" || Object.keys(v[x]).length));
   },
   side() { // { s, meta, docs, ids } ou null
-    if (!Store.meta.own) return null; const a = this.anon(); if (a.s === Store.sfx) return null;
-    const docs = LS.get(this.keys(a.s)[0], {}) || {}, ids = Object.keys(docs).filter(k => this.real(k, docs[k])); return ids.length ? Object.assign(a, { docs, ids }) : null;
+    if (!Store.meta.own) return null;
+    for (const a of this.slots().filter(x => !x.meta.own && !x.meta.into)) { const docs = LS.get(this.keys(a.s)[0], {}) || {}, ids = Object.keys(docs).filter(k => this.real(k, docs[k])); if (ids.length) return Object.assign(a, { docs, ids }); }
+    return null;
   },
   // le compte a-t-il déjà une séance ou une journée de cet espace ? (déjà envoyée par l'ancienne version, donc la sienne)
   proven(a) {
@@ -2904,8 +2965,8 @@ const ACC = {
   },
   join(a, own) {
     const live = liveWorkout(), now = Date.now(), put = (k, v) => { Store.docs[k] = v; Store.meta.upd[k] = now; Store.meta.dirty[k] = true; }; Store.fresh();
-    if (own) Object.keys(a.meta.dirty || {}).forEach(k => put(k, a.docs[k] ?? null)); // son espace : seulement ce qui n'était pas encore parti, comme à une connexion d'avant
-    else Object.keys(a.docs).forEach(k => { const v = a.docs[k], m = Store.docs[k]; if (v == null || (v.live && live)) return;
+    if (own) Object.keys(a.meta.dirty || {}).forEach(k => k !== "accord" && put(k, a.docs[k] ?? null)); // son espace : seulement ce qui n'était pas encore parti, comme à une connexion d'avant
+    else Object.keys(a.docs).forEach(k => { const v = a.docs[k], m = Store.docs[k]; if (v == null || k === "accord" || (v.live && live)) return; // l'accord ne passe jamais d'une personne à une autre
       if (m == null) return put(k, v);
       const n = /^d-|^(favs|recipes|foods|fridge|notes|bilans|pains|prices|batch|imports)$/.test(k) ? this.fill(m, v) : k === "program" && v.customEx ? Object.assign({}, m, { customEx: this.fill(m.customEx || {}, v.customEx) }) : m;
       if (DON.stable(n) !== DON.stable(m)) put(k, n); });
@@ -2915,7 +2976,7 @@ const ACC = {
   },
   // après la première synchro réussie de cette page
   after() {
-    if (this._done) return; this._done = true; const a = this.side(); if (!a) return;
+    ACCORD.apply(); if (this._done) return; this._done = true; const a = this.side(); if (!a) return;
     if (this.unknown(a.meta)) { if (this.proven(a)) this.join(a, true); return; }
     const no = a.meta.no || {}, uid = Store.meta.own; if (no[uid] >= a.ids.length || S.sheet || isEditing() || liveWorkout()) return;
     this.refuse(a); $$(".toast").forEach(x => { x.style.display = "none"; }); openSheet(this.sheet); // demandé une seule fois ; ensuite dans Profil
@@ -2943,6 +3004,162 @@ const ACC_ACT = {
   accNo: () => { const a = ACC.side(); if (a) ACC.refuse(a); closeSheet(); toast("Laissé à part (Profil)"); }
 };
 
+// ===================== MOT DE PASSE OUBLIÉ, SUPPRIMER MON COMPTE (24/12, app en ligne ; l'app iPhone montre la même page) =====================
+//  · Mot de passe oublié : le système de comptes envoie l'e-mail ; son lien rouvre l'app (#access_token=…&type=recovery) sur « Nouveau mot de
+//    passe ». Même message que l'adresse existe ou non. Les jetons sont retirés de l'adresse de la page tout de suite et gardés en mémoire.
+//  · Supprimer mon compte : ce qui part, sauvegarde proposée, puis mot de passe redemandé (deux temps). La suppression en ligne passe par la
+//    fonction supprimer_mon_compte (dev/supprimer-compte.sql) : tant qu'elle n'est pas installée, l'app dit « pas encore disponible » et rien
+//    ne change. Les données de l'appareil restent par défaut : elles deviennent des notes sans compte (comptes.js).
+// Test : dev/testmoncompte.py.
+const MC = {
+  rec: null, // lien de l'e-mail : { access, refresh, exp, id, mail }
+  bad: false, // lien expiré ou déjà utilisé
+  async call(path, method, body, token) {
+    const c = CFG(), r = await fetch(c.url + path, { method, headers: Object.assign({ apikey: c.anon, "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {}), ...(body ? { body: JSON.stringify(body) } : {}) });
+    return { ok: r.ok, status: r.status, j: (await r.json().catch(() => null)) || {} };
+  },
+  // lit et retire de l'adresse ce que le lien de l'e-mail a ajouté
+  hash() {
+    const h = new URLSearchParams(location.hash.replace(/^#/, "")), rec = h.get("type") === "recovery" && h.get("access_token"), err = h.get("error_code") || h.get("error"); if (!rec && !err) return null;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    return rec ? { access: rec, refresh: h.get("refresh_token") || "", exp: Date.now() + (+h.get("expires_in") || 3600) * 1000 } : { err };
+  },
+  async boot() {
+    if (PHONE.host) { this.hash(); return; } // grand écran : c'est l'app dans le cadre qui s'en occupe
+    const h = this.hash(); if (!h) return; this.bad = !!h.err;
+    if (!h.err) try { const r = await this.call("/auth/v1/user", "GET", null, h.access); if (r.ok && r.j.id) this.rec = Object.assign(h, { id: r.j.id, mail: r.j.email || "" }); else this.bad = true; } catch (e) { toast("Pas de connexion : rouvre le lien de l'e-mail avec internet"); return; }
+    S.mc = {}; openSheet(this.rec ? this.newSheet : this.askSheet);
+  },
+  // Profil : sous la connexion, et sous « Se déconnecter »
+  forgotHTML() { return `<button class="linkbtn sm" style="padding:12px 0;min-height:44px" data-act="${this.rec ? "mcOpen" : "mcForgot"}">${this.rec ? "Choisir mon nouveau mot de passe" : "Mot de passe oublié ?"}</button>`; },
+  delHTML() { return `<button class="linkbtn" style="padding:12px 0 0;min-height:44px;font-size:13px;font-weight:400;color:var(--mut)" data-act="mcDel">Supprimer mon compte…</button>`; },
+  err(m) { return m ? `<p class="sm" role="alert" style="color:var(--red);margin:8px 0 0">${esc(m)}</p>` : ""; },
+  // 1) demander le lien
+  askSheet() {
+    const m = S.mc || (S.mc = {});
+    if (m.sent) return `<div><h2 style="margin:0 0 4px">Regarde tes e-mails</h2><p class="sm">Si un compte existe avec cette adresse, un e-mail vient de partir. Ouvre son lien pour choisir un nouveau mot de passe.</p>
+      <p class="xs mut">Rien reçu après quelques minutes ? Regarde dans les indésirables et vérifie l'adresse.</p><button style="width:100%;margin-top:8px" data-act="closeSheet">OK</button></div>`;
+    return `<div><h2 style="margin:0 0 4px">${MC.bad ? "Ce lien ne marche plus" : "Mot de passe oublié"}</h2><p class="xs mut" style="margin:0 0 8px">${MC.bad ? "Il a expiré ou il a déjà servi. Demande un nouveau lien." : "Tu vas recevoir un e-mail avec un lien pour en choisir un nouveau."}</p>
+      <label for="mcMail">E-mail</label><input id="mcMail" type="email" autocomplete="username" inputmode="email" data-mc="mail" value="${esc(m.mail || "")}">${MC.err(m.err)}
+      <button style="width:100%;margin-top:12px" data-act="mcSend" ${m.busy ? "disabled" : ""}>${m.busy ? "Envoi…" : "Recevoir le lien"}</button><button class="ghost" style="width:100%;margin-top:8px" data-act="closeSheet">Annuler</button></div>`;
+  },
+  // 2) choisir le nouveau, après avoir ouvert le lien
+  newSheet() {
+    const m = S.mc || (S.mc = {}), R = MC.rec; if (!R) return MC.askSheet();
+    return `<div><h2 style="margin:0 0 4px">Nouveau mot de passe</h2><p class="xs mut" style="margin:0 0 8px">Pour le compte <b>${esc(R.mail)}</b>.</p><input type="hidden" autocomplete="username" value="${esc(R.mail)}">
+      <label for="mcPw">Mot de passe (8 caractères au moins)</label><input id="mcPw" type="${m.show ? "text" : "password"}" autocomplete="new-password" data-mc="pw" value="${esc(m.pw || "")}">
+      <button class="linkbtn xs" style="padding:12px 0" data-act="mcShow">${m.show ? "Cacher" : "Afficher"} le mot de passe</button>${MC.err(m.err)}
+      <button style="width:100%;margin-top:4px" data-act="mcSave" ${m.busy ? "disabled" : ""}>${m.busy ? "Un instant…" : "Enregistrer"}</button></div>`;
+  },
+  // 3) supprimer : d'abord ce qui part, puis le mot de passe
+  delSheet() {
+    const m = S.mc || (S.mc = {}), mail = (Sync.sess() || {}).user?.email || "";
+    if (m.off) return `<div><h2 style="margin:0 0 4px">Pas encore disponible</h2><p class="sm">La suppression du compte n'est pas encore ouverte. Rien n'a été effacé, ton compte ne change pas.</p><button style="width:100%;margin-top:8px" data-act="closeSheet">OK</button></div>`;
+    if (m.step === 2) return `<div><h2 style="margin:0 0 4px">Supprimer pour toujours ?</h2><p class="sm" style="margin:0 0 8px">Le compte <b>${esc(mail)}</b> et ses données en ligne seront effacés. ${m.wipe ? "Celles de cet appareil aussi." : "Celles de cet appareil restent."} Personne ne pourra revenir en arrière.</p>
+      <label for="mcPw">Ton mot de passe, pour confirmer</label><input id="mcPw" type="password" autocomplete="current-password" data-mc="pw" value="${esc(m.pw || "")}">${MC.err(m.err)}
+      <button style="width:100%;margin-top:12px;background:var(--red);color:#fff" data-act="mcDelOk" ${m.busy ? "disabled" : ""}>${m.busy ? "Suppression…" : "Supprimer mon compte"}</button><button class="sec" style="width:100%;margin-top:8px" data-act="closeSheet">Annuler</button></div>`;
+    return `<div><h2 style="margin:0 0 4px">Supprimer mon compte</h2><p class="sm" style="margin:0 0 8px">Seront effacés en ligne, pour toujours : ton compte et tout ce qu'il contient (${esc(donCount(Object.keys(Store.docs).filter(k => Store.docs[k])) || "rien pour l'instant")}), donc aussi sur tes autres appareils.</p>
+      <button class="sec" style="width:100%" data-act="donSave">Sauvegarder mes données d'abord</button>
+      <label class="row" style="gap:10px;margin:12px 0;align-items:center;min-height:44px"><input type="checkbox" data-mc="keep" ${m.wipe ? "" : "checked"} style="width:22px;height:22px;flex:none"><span class="sm">Garder mes données sur cet appareil</span></label>
+      <button style="width:100%" data-act="mcDelNext" ${m.busy ? "disabled" : ""}>${m.busy ? "Un instant…" : "Continuer"}</button><button class="ghost" style="width:100%;margin-top:8px" data-act="closeSheet">Annuler</button></div>`;
+  },
+  // l'espace du compte supprimé : gardé comme notes sans compte, ou effacé de l'appareil si la personne l'a demandé
+  async local(wipe) {
+    Store.leaving = true; const k = Store.keys, ids = Object.keys(Store.docs);
+    if (wipe) {
+      const cx = Object.keys((Store.get("program", {}) || {}).customEx || {}); Store.closed = true; k.forEach(x => localStorage.removeItem(x)); ids.forEach(mfDrop);
+      try { await phLoad(); for (const p of PH.list.slice()) await phDel(p.id); for (const id of cx) await exMediaSet(id, null); } catch (e) {}
+      const a = ACC.anon(); if (LS_raw(ACC.keys(a.s)[1]) === null) LS.set(ACC.keys(a.s)[1], { upd: {}, dirty: {}, lastPull: null }); LS.set(ACC.CUR, { s: a.s });
+    } else { // tout sera à envoyer si la personne crée un autre compte
+      const now = Date.now(); ids.forEach(d => { if (Store.docs[d] === null || d === "accord") delete Store.docs[d]; }); Store.meta = { upd: Object.fromEntries(Object.keys(Store.docs).map(d => [d, now])), dirty: Object.fromEntries(Object.keys(Store.docs).map(d => [d, true])), lastPull: null }; if (!Store.persist()) LS.set(k[1], { upd: {}, dirty: {}, lastPull: null }); /* appareil plein : le suivi court suffit */ LS.set(ACC.CUR, { s: Store.sfx });
+    }
+    LS.set("sp_pending", null); Sync.setSess(null);
+  }
+};
+const MC_ACT = {
+  mcForgot: () => { MC.bad = false; S.mc = { mail: (($("#auEmail") || {}).value || Store.meta.mail || "").trim() }; openSheet(MC.askSheet); },
+  mcSend: async () => {
+    const m = S.mc, mail = String(m.mail || "").trim(); if (m.busy) return; m.err = "";
+    if (!/^\S+@\S+\.\S+$/.test(mail)) m.err = "Écris ton adresse e-mail."; else if (!navigator.onLine) m.err = "Pas de connexion internet."; if (m.err) return renderSheet();
+    m.busy = true; renderSheet();
+    try { await MC.call("/auth/v1/recover?redirect_to=" + encodeURIComponent(MC.back()), "POST", { email: mail }); m.sent = true; MC.bad = false; } // réponse du serveur ignorée exprès : elle dirait si le compte existe
+    catch (e) { m.err = "Pas de connexion internet."; }
+    m.busy = false; if (S.sheet === MC.askSheet) renderSheet();
+  },
+  mcShow: () => { S.mc.show = !S.mc.show; renderSheet(); },
+  mcOpen: () => { S.mc = {}; openSheet(MC.newSheet); },
+  mcSave: async () => {
+    const m = S.mc, R = MC.rec, pw = m.pw || ""; if (!R || m.busy) return; m.err = pw.length < 8 ? "Il faut 8 caractères au moins." : ""; if (m.err) return renderSheet();
+    m.busy = true; renderSheet(); let r = null; try { r = await MC.call("/auth/v1/user", "PUT", { password: pw }, R.access); } catch (e) {}
+    m.busy = false;
+    if (!r) m.err = "Pas de connexion internet."; else if (r.status === 401 || r.status === 403) { MC.rec = null; MC.bad = true; S.mc = { mail: R.mail }; if (S.sheet) openSheet(MC.askSheet); return; }
+    else if (!r.ok) m.err = r.j.error_code === "same_password" ? "C'est l'ancien mot de passe : choisis-en un autre." : r.j.error_code === "weak_password" ? "Trop facile à deviner : ajoute des lettres, des chiffres ou des signes." : "Ça n'a pas marché, réessaie.";
+    if (m.err) return renderSheet();
+    MC.rec = null; S.mc = null; closeSheet(); const ok = "Mot de passe changé. Dans l'app iPhone, connecte-toi avec le nouveau.";
+    if (!ACC.enter({ access_token: R.access, refresh_token: R.refresh, expires_at: R.exp, user: { id: R.id, email: R.mail } }, ok)) { toast(ok); await Sync.run(true); render(); }
+  },
+  mcDel: () => { S.mc = {}; openSheet(MC.delSheet); },
+  mcDelNext: async () => { // le serveur sait-il supprimer ? (cet appel ne supprime rien)
+    const m = S.mc; if (m.busy) return; if (!navigator.onLine) { toast("Il faut internet pour supprimer ton compte"); return; } m.busy = true; renderSheet();
+    try { const s = await Sync.token(), r = await MC.call("/rest/v1/rpc/supprimer_mon_compte", "POST", { confirmer: false }, s && s.access_token); if (r.ok) m.step = 2; else if (r.status === 404) m.off = true; else toast("Ça n'a pas marché, réessaie. Rien n'a été effacé."); } catch (e) { toast("Pas de connexion. Rien n'a été effacé."); }
+    m.busy = false; if (S.sheet === MC.delSheet) renderSheet();
+  },
+  mcDelOk: async () => {
+    const m = S.mc, s0 = Sync.sess(); if (m.busy || !s0) return; m.err = m.pw ? "" : "Écris ton mot de passe."; if (m.err) return renderSheet();
+    m.busy = true; renderSheet(); let gone = false;
+    try {
+      const a = await MC.call("/auth/v1/token?grant_type=password", "POST", { email: s0.user.email, password: m.pw });
+      if (!a.ok || !a.j.access_token || a.j.user?.id !== Store.meta.own) m.err = a.status === 429 ? "Trop d'essais : attends un peu." : "Ce n'est pas le bon mot de passe.";
+      else { const r = await MC.call("/rest/v1/rpc/supprimer_mon_compte", "POST", { confirmer: true }, a.j.access_token); gone = r.ok; if (!gone) m.err = "Ça n'a pas marché, réessaie. Rien n'a été effacé."; }
+    } catch (e) { m.err = "Connexion coupée : vérifie si ton compte existe encore avant de réessayer."; }
+    m.busy = false; m.pw = ""; if (!gone) return renderSheet();
+    const wipe = !!m.wipe; await MC.local(wipe); ACC.restart(wipe ? "Compte supprimé, données de cet appareil effacées." : "Compte supprimé. Tes données restent sur cet appareil.");
+  }
+};
+// ---------- L'ACCORD, UNE SEULE FOIS, À L'INSCRIPTION (décision du 24/12 : jamais de question au moment de la photo) ----------
+//  · document « accord » { v, on, at } : synchronisé, donc valable sur tous les appareils du compte ; se change dans Profil ;
+//  · un compte sans « oui » n'envoie rien à analyser (gemini() et les images de plats) ; sans compte, rien ne change ;
+//  · la réponse attend dans muscu_accord tant que le compte n'est pas ouvert (page rouverte, e-mail à confirmer), puis va dans SON espace.
+//  · le nom du service est dans la politique de confidentialité : ACCORD.url, à remplir avant d'ouvrir les inscriptions.
+const ACCORD = {
+  V: 1, KEY: "muscu_accord", url: "", NON: "L'analyse est coupée pour ton compte. Tu peux l'activer dans Profil.",
+  on() { return (Store.get("accord", null) || {}).on === true; },
+  ok() { return !Store.meta.own || this.on(); },
+  set(on, at) { Store.set("accord", { v: this.V, on: !!on, at: at || Date.now() }); },
+  // après une synchro réussie : la réponse donnée à l'inscription, sauf si le compte en a une plus récente
+  apply() {
+    const w = LS.get(this.KEY, null), s = Sync.sess(); if (!w || !s || !ACC.mine() || String(s.user?.email || "").toLowerCase() !== w.mail) return;
+    const a = Store.get("accord", null); LS.set(this.KEY, null); if (!a || !(a.at >= w.at)) this.set(w.on, w.at);
+  },
+  sheet() {
+    const m = S.ac || (S.ac = {}), d = m.busy ? "disabled" : "";
+    return `<div><h2 style="margin:0 0 6px">Tes données restent à toi</h2>
+      <p class="sm" style="margin:0 0 8px">Pour calculer tes calories et te donner des conseils, l'app utilise ton profil, tes repas, tes photos de plats, tes séances, ton sommeil et ton humeur.</p>
+      <p class="sm" style="margin:0 0 8px">Un service extérieur fait ces analyses pour nous. On ne lui donne ni ton nom ni ton e-mail.</p>
+      <p class="xs mut" style="margin:0 0 12px">Tu peux changer d'avis dans Profil.${ACCORD.url ? ` <a href="${esc(ACCORD.url)}" target="_blank" rel="noopener">Politique de confidentialité</a>` : ""}</p>
+      <button style="width:100%" data-act="acYes" ${d}>${m.busy ? "Un instant…" : "J'accepte"}</button><button class="sec" style="width:100%;margin-top:8px" data-act="acNo" ${d}>Non merci, je note à la main</button></div>`;
+  },
+  async answer(on) {
+    const m = S.ac || {}; if (m.busy) return;
+    if (!m.mail) { this.set(on); closeSheet(); toast(on ? "Analyse activée" : "Analyse coupée"); return render(); } // depuis Profil
+    m.busy = true; renderSheet(); LS.set(this.KEY, { mail: m.mail.toLowerCase(), on, at: Date.now() }); let msg = "Compte créé et connecté", ko = false;
+    try { await Sync.auth("signup", m.mail, m.pw); } catch (e) { msg = e.message; ko = !e.wait; if (ko) LS.set(this.KEY, null); }
+    S.ac = null; if (Store.leaving) return; closeSheet(); toast(msg); render(); const i = $("#auEmail"); if (ko && i) i.value = m.mail;
+  },
+  profilHTML() { const on = this.on(); return `<p class="sm" style="margin:12px 0 0">Analyse des repas et conseils : <b>${on ? "activée" : "coupée"}</b> <button class="linkbtn sm" style="padding:12px 6px;min-height:44px" data-act="${on ? "acOff" : "acAsk"}">${on ? "Couper" : "Activer"}</button></p>`; }
+};
+Object.assign(MC_ACT, {
+  signup: () => { const mail = $("#auEmail").value.trim(), pw = $("#auPass").value; if (!/^\S+@\S+\.\S+$/.test(mail) || !pw) { toast("Écris ton e-mail et un mot de passe"); return; } S.ac = { mail, pw }; openSheet(ACCORD.sheet); },
+  acAsk: () => { S.ac = {}; openSheet(ACCORD.sheet); },
+  acYes: () => ACCORD.answer(true), acNo: () => ACCORD.answer(false),
+  acOff: () => { ACCORD.set(false); toast("Analyse coupée"); render(); }
+});
+// adresse où revient le lien de l'e-mail : la page web de l'app (à autoriser dans le système de comptes)
+MC.back = () => location.origin + location.pathname.replace(/index\.html$/, "");
+document.addEventListener("input", ev => { const k = ev.target && ev.target.dataset && ev.target.dataset.mc; if (!k || !S.mc) return; if (k === "keep") S.mc.wipe = !ev.target.checked; else S.mc[k] = ev.target.value; });
+Object.assign(ACC_ACT, MC_ACT);
+setTimeout(() => MC.boot(), 0); // une fois toute l'app chargée
+
 // ===================== PLATEFORME : APP HORS-LIGNE (PWA) =====================
 // Données : stockées sur l'appareil (fonctionne sans internet), synchronisées avec Supabase dès qu'il y a du réseau.
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast("Stockage de l'appareil plein !"); return false; } } };
@@ -2950,7 +3167,7 @@ const LS_raw = k => { try { return localStorage.getItem(k); } catch (e) { return
 const CFG = () => Object.assign({ url: (typeof BUILD_CFG !== "undefined" && BUILD_CFG.url) || "", anon: (typeof BUILD_CFG !== "undefined" && BUILD_CFG.anon) || "" }, LS.get("muscu_cfg", {}));
 
 const Store = {
-  docs: {}, meta: { upd: {}, dirty: {}, lastPull: null }, mode: "local", listeners: [], loaded: true, syncing: false, lastSync: null, syncErr: "",
+  docs: {}, meta: { upd: {}, dirty: {}, lastPull: null }, mode: "local", listeners: [], loaded: true, syncing: false, lastSync: null, syncErr: "", syncFull: "",
   sfx: "", keys: ACC.keys(""), leaving: false, closed: false, // espace ouvert : celui du compte, ou celui sans compte (comptes.js)
   init() {
     this.sfx = ACC.boot(); this.keys = ACC.keys(this.sfx); this.load();
@@ -2982,8 +3199,9 @@ const Store = {
   emit() { clearTimeout(this._emitT); this._emitT = setTimeout(() => this.listeners.forEach(f => f()), 30); },
   banner() {
     if (!navigator.onLine) return `<div class="banner">Hors-ligne : tout ce que tu notes est gardé sur l'appareil et sera synchronisé au retour d'internet.</div>`;
-    if (window._updReady) return `<div class="banner row between"><span>✨ Nouvelle version disponible</span><button class="small" onclick="location.reload()">Mettre à jour</button></div>`;
+    if (window._updReady) return `<div class="banner row between"><span>✨ Nouvelle version disponible</span><button class="small" data-act="updNow">Mettre à jour</button></div>`;
     if (this.syncErr) return `<div class="banner">Synchro en pause : ${esc(this.syncErr)}</div>`;
+    if (this.syncFull) return `<div class="banner">${esc(this.syncFull)}</div>`;
     return "";
   }
 };
@@ -2995,7 +3213,7 @@ const Sync = {
   async api(path, opts = {}) {
     const c = CFG(); const s = await this.token(); if (!ACC.mine()) throw ACC.STOP; // jamais avec le jeton d'une autre personne
     const r = await fetch(c.url + path, Object.assign({}, opts, { headers: Object.assign({ apikey: c.anon, Authorization: "Bearer " + (s ? s.access_token : c.anon), "Content-Type": "application/json" }, opts.headers || {}) }));
-    if (!r.ok) { let m = r.status + ""; try { const j = await r.json(); m = j.msg || j.message || j.error_description || j.error || m; } catch (e) {} throw new Error(m); }
+    if (!r.ok) { let m = r.status + ""; try { const j = await r.json(); m = j.msg || j.message || j.error_description || j.error || m; } catch (e) {} throw Object.assign(new Error(m), { status: r.status }); }
     return r.status === 204 ? null : r.json().catch(() => null);
   },
   async auth(kind, email, password) {
@@ -3003,28 +3221,58 @@ const Sync = {
     const r = await fetch(c.url + path, { method: "POST", headers: { apikey: c.anon, "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.msg || j.error_description || j.message || "Erreur " + r.status);
-    if (!j.access_token) throw new Error("Compte créé : confirme ton e-mail puis connecte-toi.");
+    if (!j.access_token) throw Object.assign(new Error("Compte créé : confirme ton e-mail puis connecte-toi."), { wait: true });
     if (ACC.enter({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, user: { id: j.user?.id, email: j.user?.email } })) return; // la page se rouvre sur les données de ce compte
     await this.run(true);
   },
   // Les données restent sur l'appareil, dans l'espace du compte ; ce qui n'a pas pu partir est gardé et partira à la prochaine connexion.
-  async logout() {
+  async logout(msg) {
     const left = () => Object.keys(Store.meta.dirty).length;
     if (this.sess() && navigator.onLine && left()) { toast("Envoi de tes dernières modifications…"); await Promise.race([this.run(true), new Promise(r => setTimeout(r, 5000))]); }
     if (Store.leaving) return; const n = left(), a = ACC.anon();
     if (LS_raw(ACC.keys(a.s)[1]) === null) LS.set(ACC.keys(a.s)[1], { upd: {}, dirty: {}, lastPull: null });
+    await this.end("local"); if (Store.leaving) return;
     LS.set("sp_pending", null); LS.set(ACC.CUR, { s: a.s }); this.setSess(null);
-    ACC.restart(n ? `Déconnecté. À envoyer : ${n} modification${n > 1 ? "s" : ""}, gardée${n > 1 ? "s" : ""} ici jusqu'à ce que tu te reconnectes.` : "Déconnecté. Tes données sont gardées ici : reconnecte-toi pour les revoir.");
+    ACC.restart(n ? `Déconnecté. À envoyer : ${n} modification${n > 1 ? "s" : ""}, gardée${n > 1 ? "s" : ""} ici jusqu'à ce que tu te reconnectes.` : msg || "Déconnecté. Tes données sont gardées ici : reconnecte-toi pour les revoir.");
   },
-  async token() {
-    let s = this.sess(); if (!s) return null;
-    if (Date.now() > s.expires_at - 60000) {
+  // ferme la connexion aussi sur le serveur : « local » = cet appareil, « global » = tous. Vrai si le serveur l'a fait (hors ligne : non).
+  async end(scope) {
+    if (!this.sess() || !navigator.onLine) return false; const ctl = new AbortController(); let to;
+    try {
+      const s = await Promise.race([this.token(), new Promise(r => setTimeout(r, 4000))]), c = CFG(); if (!s || !ACC.mine()) return false;
+      to = setTimeout(() => ctl.abort(), 4000); const r = await fetch(c.url + "/auth/v1/logout?scope=" + scope, { method: "POST", signal: ctl.signal, headers: { apikey: c.anon, Authorization: "Bearer " + s.access_token } }); return r.ok;
+    } catch (e) { return false; } finally { clearTimeout(to); }
+  },
+  async logoutAll() {
+    if (navigator.onLine && Object.keys(Store.meta.dirty).length) await Promise.race([this.run(true), new Promise(r => setTimeout(r, 5000))]); // d'abord envoyer : après, la connexion est fermée
+    if (!await this.end("global")) { toast("Ça n'a pas marché : tes autres appareils restent connectés. Réessaie avec internet."); return; }
+    closeSheet(); await this.logout("Déconnecté de tous tes appareils. Chacun se ferme en une heure au plus.");
+  },
+  // un seul renouvellement à la fois : deux demandes avec le même jeton pourraient fermer la connexion
+  token() {
+    const s = this.sess(); if (!s) return Promise.resolve(null); if (Date.now() <= s.expires_at - 60000) return Promise.resolve(s);
+    if (this._rt !== s.refresh_token) { const p = this._rp = this.renew().finally(() => { if (this._rp === p) this._rt = null; }); this._rt = s.refresh_token; }
+    return this._rp;
+  },
+  async renew() {
+    let s = this.sess(); {
       const c = CFG(), rt = s.refresh_token, same = () => { const n = this.sess(); return !!n && n.refresh_token === rt; }; // déconnexion ou autre onglet pendant la demande
       const r = await fetch(c.url + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: c.anon, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: rt }) });
       if (!r.ok) { if (!same()) return this.sess(); if (r.status === 400 || r.status === 401) { this.setSess(null); throw new Error("reconnecte-toi dans Profil"); } throw new Error("connexion"); }
       const j = await r.json(); if (!same()) return this.sess(); s = Object.assign(s, { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000 }); this.setSess(s);
     }
     return s;
+  },
+  // Envoie un paquet. Refusé car trop gros (413, limites de dev/migrations) : un par un, pour que les autres notes passent quand même.
+  // Renvoie les noms refusés : ils restent « à envoyer » sur l'appareil. Compte plein : on s'arrête après 3 refus, inutile d'insister.
+  async push(rows) {
+    const no = new Set(), send = b => this.api("/rest/v1/docs?on_conflict=user_id,id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(b) });
+    try { await send(rows); return no; } catch (e) { if (e === ACC.STOP || e.status !== 413) throw e; }
+    for (const r of rows) {
+      if (this.full >= 3) { no.add(r.id); continue; }
+      try { await send([r]); } catch (e) { if (e === ACC.STOP || e.status !== 413) throw e; no.add(r.id); if (/plein/.test(e.message)) { this.full++; this.why = "plein"; } else this.why = this.why || "gros"; }
+    }
+    return no;
   },
   soon() { clearTimeout(this._t); this._t = setTimeout(() => this.run(), 1500); },
   async run(force) {
@@ -3047,17 +3295,18 @@ const Sync = {
       if (Store.meta.firstSync) { Object.keys(Store.docs).forEach(k => { if (!remoteIds.has(k) && Store.docs[k]) { Store.meta.dirty[k] = true; Store.meta.upd[k] = Store.meta.upd[k] || Date.now(); } }); Store.meta.firstSync = false; }
       if (changed) Store.persist();
       // 2) envoyer ce qui a été modifié ici
-      const ids = Object.keys(Store.meta.dirty); let again = false;
+      // ce qui s'efface part d'abord : ça libère de la place
+      const big = {}, ids = Object.keys(Store.meta.dirty).sort((a, b) => (Store.docs[a] != null) - (Store.docs[b] != null)); let again = false; this.full = 0; this.why = "";
       for (let i = 0; i < ids.length; i += 100) {
         const chunk = ids.slice(i, i + 100).filter(id => Store.meta.dirty[id]); if (!chunk.length) continue;
         const rows = chunk.map(id => ({ user_id: Store.meta.own, id, data: Store.docs[id] ?? null, deleted: Store.docs[id] == null, updated_at: new Date(Store.meta.upd[id] || Date.now()).toISOString() }));
         const sent = {}; chunk.forEach(id => { sent[id] = [Store.meta.upd[id], Store.docs[id]]; });
-        await this.api("/rest/v1/docs?on_conflict=user_id,id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(rows) }); guard(); Store.fresh();
+        const no = await this.push(rows); guard(); Store.fresh(); no.forEach(id => { big[id] = Store.meta.upd[id]; });
         // modifié pendant l'envoi (correction d'une séance…) : reste à envoyer, sinon la version d'avant revenait par-dessus (23/12)
-        chunk.forEach(id => { const v = Store.docs[id], w = sent[id][1]; if (Store.meta.upd[id] !== sent[id][0] || (v !== w && JSON.stringify(v) !== JSON.stringify(w))) { again = true; return; } delete Store.meta.dirty[id]; if (v === null) delete Store.docs[id]; });
+        chunk.forEach(id => { if (no.has(id)) return; const v = Store.docs[id], w = sent[id][1]; if (Store.meta.upd[id] !== sent[id][0] || (v !== w && JSON.stringify(v) !== JSON.stringify(w))) { again = true; return; } delete Store.meta.dirty[id]; if (v === null) delete Store.docs[id]; });
         Store.persist();
       }
-      Store.syncErr = ""; Store.lastSync = Date.now(); Store.persist(); if (changed || ids.length) Store.emit(); if (again) this.soon();
+      Store.syncErr = ""; Store.syncFull = !Object.keys(big).length ? "" : this.why === "plein" ? "Ton espace en ligne est plein. Tes nouvelles notes restent sur cet appareil." : "Une note trop lourde n'a pas pu être envoyée. Elle reste sur cet appareil."; Store.lastSync = Date.now(); Store.persist(); if (changed || ids.length) Store.emit(); if (again) this.soon();
       ACC.after();
     } catch (e) { if (e === ACC.STOP) return; Store.syncErr = e.message || "erreur réseau"; Store.emit(); }
     finally { Store.syncing = false; }
@@ -3068,6 +3317,7 @@ const Sync = {
 const aiSettings = () => Store.get("settings", {});
 async function blobToB64(b) { return await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(b); }); }
 async function gemini(parts, json) {
+  if (!ACCORD.ok()) throw { code: "no_key", message: ACCORD.NON }; // aucun envoi sans le « oui » du compte
   const key = aiSettings().geminiKey;
   if (!key) throw { code: "no_key", message: "Ajoute ta clé IA gratuite (Gemini) dans Profil → IA." };
   if (!navigator.onLine) throw { code: "offline", message: "Pas de connexion : l'IA revient dès que tu as internet." };
@@ -3124,9 +3374,9 @@ function syncCardHTML() {
   return `<div class="card"><h2>Synchronisation iPhone ↔ Mac</h2>
     ${!c.url ? `<p class="sm mut">Pas encore configurée.</p><label>URL Supabase</label><input id="cfgUrl" placeholder="https://xxxx.supabase.co"><label>Clé publique (anon)</label><input id="cfgAnon"><button class="small" style="margin-top:8px" data-act="cfgSave">Enregistrer</button>`
       : s ? `<p class="sm">Connecté : <b>${esc(s.user?.email || "")}</b><br><span class="xs mut">${Store.lastSync ? "Dernière synchro : " + new Date(Store.lastSync).toLocaleTimeString("fr-FR") : "Synchro en attente"}${Object.keys(Store.meta.dirty).length ? ` · ${Object.keys(Store.meta.dirty).length} modif(s) à envoyer` : ""}</span></p>
-        <div class="row"><button class="small" data-act="syncNow">Synchroniser maintenant</button><button class="small sec" data-act="logout">Se déconnecter</button></div>`
+        <div class="row"><button class="small" data-act="syncNow">Synchroniser maintenant</button><button class="small sec" data-act="logout">Se déconnecter</button></div><button class="linkbtn" style="display:block;padding:12px 0 0;min-height:44px;font-size:13px;font-weight:400;color:var(--mut)" data-act="logoutAll">Se déconnecter de tous mes appareils…</button>${ACCORD.profilHTML()}${MC.delHTML()}`
       : `${ACC.loginHTML()}<p class="xs mut">Connecte-toi avec le même compte sur l'iPhone et le Mac pour avoir les mêmes données.</p><label>E-mail</label><input id="auEmail" type="email" autocomplete="username"><label>Mot de passe</label><input id="auPass" type="password" autocomplete="current-password">
-        <div class="row" style="margin-top:8px"><button class="grow" data-act="login">Se connecter</button><button class="sec grow" data-act="signup">Créer le compte</button></div>${Store.meta.own ? `<button class="ghost" style="width:100%;margin-top:8px" data-act="logout">Se déconnecter de cet appareil</button>` : ""}`}
+        <div class="row" style="margin-top:8px"><button class="grow" data-act="login">Se connecter</button><button class="sec grow" data-act="signup">Créer le compte</button></div>${MC.forgotHTML()}${Store.meta.own ? `<button class="ghost" style="width:100%;margin-top:8px" data-act="logout">Se déconnecter de cet appareil</button>` : ""}`}
   </div>${ACC.cardHTML()}
   <div class="card"><h2>IA</h2><p class="xs mut">Photo des plats, description, étiquettes, recettes, coach : Google Gemini (clé gratuite sur aistudio.google.com).</p>
     <label>Clé API Gemini</label><input id="aiKey" type="password" value="${esc(st.geminiKey || "")}" placeholder="AIza…"><button class="small" style="margin-top:8px" data-act="aiKeySave">Enregistrer</button>
@@ -3140,8 +3390,11 @@ function syncCardHTML() {
 const PLATFORM_ACT = Object.assign({}, ACC_ACT, {
   cfgSave: () => { LS.set("muscu_cfg", { url: $("#cfgUrl").value.trim().replace(/\/$/, ""), anon: $("#cfgAnon").value.trim() }); render(); },
   login: async () => { try { await Sync.auth("login", $("#auEmail").value.trim(), $("#auPass").value); if (!Store.leaving) toast("Connecté, synchro en cours"); } catch (e) { toast(e.message); } render(); },
-  signup: async () => { try { await Sync.auth("signup", $("#auEmail").value.trim(), $("#auPass").value); if (!Store.leaving) toast("Compte créé et connecté"); } catch (e) { toast(e.message); } render(); },
   logout: () => Sync.logout(),
+  logoutAll: () => openSheet(() => `<div><h2 style="margin:0 0 4px">Se déconnecter partout ?</h2><p class="sm">Ton compte se ferme ici et sur tous tes autres appareils. Utile si tu as perdu un téléphone. Tes données ne sont pas effacées.</p>
+    <button style="width:100%;margin-top:8px" data-act="logoutAllOk">Se déconnecter partout</button><button class="ghost" style="width:100%;margin-top:8px" data-act="closeSheet">Annuler</button></div>`),
+  logoutAllOk: () => Sync.logoutAll(),
+  updNow: () => location.reload(),
   syncNow: async () => { await Sync.run(true); toast(Store.syncErr ? "Erreur : " + Store.syncErr : "Synchronisé"); render(); },
   aiKeySave: () => { Store.set("settings", Object.assign({}, aiSettings(), { geminiKey: $("#aiKey").value.trim() })); toast("Clé IA enregistrée"); },
   pollSave: () => { const k = $("#pollKey").value.trim(); if (k && !/^sk_/.test(k)) { toast("La clé doit commencer par sk_"); return; }
@@ -3455,8 +3708,7 @@ function loop3D() {
 }
 
 // ===================== SALLE DE SPORT 3D =====================
-// Reconstitution de l'UAX Fitness Center (Villanueva de la Cañada), d'après les photos officielles UAX et BH Fitness
-// (équipementier de la salle) : halle aux murs gris anthracite et charpente apparente, lettrage « UAX FITNESS CENTER »
+// Une salle de sport type, qui n'existe pas en vrai : halle aux murs gris anthracite et charpente apparente, lettrage « FITNESS CENTER »
 // au fond, sol caoutchouc noir avec marquages blancs (cercles, échelles), piste en gazon vert à gauche,
 // plateforme parquet au premier plan avec les machines à disques BH (cadres argent, assises rouges),
 // machines guidées BH à carter gris le long du mur gauche + 2 multi-postes à bras blancs,
@@ -3525,11 +3777,11 @@ function plateDisc(r, x, y, z, axis = "x") { const G = gm(); const g = new THREE
   g.add(d, hub); if (axis === "x") g.rotation.z = Math.PI / 2; else if (axis === "z") g.rotation.x = Math.PI / 2; g.position.set(x, y, z); d.castShadow = true; return g; }
 function stickerTex(text, bg = "#5f666e", fg = "#ffffff") { const c = document.createElement("canvas"); c.width = 256; c.height = 128; const x = c.getContext("2d");
   x.fillStyle = bg; x.fillRect(0, 0, 256, 128); x.fillStyle = fg; x.font = "bold 70px Georgia,serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, 128, 68); return new THREE.CanvasTexture(c); }
-let UAX_TEX = null;
-// carter de pile de charges BH (gris, fenêtre noire, autocollant UAX)
+let PILE_TEX = null;
+// carter de pile de charges BH (gris, fenêtre noire, autocollant FIT)
 function shroud(g, x, z, h = 1.9, rot = 0) { const G = gm(); const t = new THREE.Group();
   t.add(box(0.5, h, 0.34, G.shroud, 0, h / 2, 0)); t.add(box(0.12, h * 0.8, 0.012, G.black, 0, h * 0.48, 0.172)); t.add(box(0.52, 0.06, 0.36, G.black, 0, h, 0));
-  if (!UAX_TEX) UAX_TEX = stickerTex("UAX"); const st = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.17), new THREE.MeshBasicMaterial({ map: UAX_TEX })); st.position.set(0, h - 0.22, 0.172); t.add(st);
+  if (!PILE_TEX) PILE_TEX = stickerTex("FIT"); const st = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.17), new THREE.MeshBasicMaterial({ map: PILE_TEX })); st.position.set(0, h - 0.22, 0.172); t.add(st);
   t.position.set(x, 0, z); t.rotation.y = rot; g.add(t); return t; }
 function buildMachine(type) {
   const g = new THREE.Group(); const G = gm();
@@ -3686,7 +3938,7 @@ function buildGym() {
   const wallM = M(0x34373d, { roughness: 0.9 }); const H = 6;
   sc.add(box(W, H, 0.15, wallM, 0, H / 2, -D / 2)); sc.add(box(0.15, H, D, wallM, -W / 2, H / 2, 0));
   sc.add(box(W, 0.06, 0.16, M(0x2a2c30), 0, 1.25, -D / 2 + 0.09));
-  const t = textPlane("UAX FITNESS CENTER", 12, 1.5); t.position.set(1.5, 4.4, -D / 2 + 0.09); sc.add(t);
+  const t = textPlane("FITNESS CENTER", 12, 1.5); t.position.set(1.5, 4.4, -D / 2 + 0.09); sc.add(t);
   [[-3.6, 2.3], [-2.4, 2.0]].forEach(([x, y]) => sc.add(box(0.95, 0.7, 0.03, M(0xf4f4f4), x, y, -D / 2 + 0.1)));
   sc.add(box(1.6, 2.3, 0.05, M(0x1b1c1f), 9.5, 1.15, -D / 2 + 0.1)); sc.add(box(0.5, 0.18, 0.02, new THREE.MeshBasicMaterial({ color: 0x16a34a }), 9.5, 2.55, -D / 2 + 0.11));
   for (let i = 0; i < 6; i++) sc.add(box(2.6, 0.7, 0.04, M(0xbfd6ea, { metalness: 0.8, roughness: 0.1, emissive: 0x6b8fb3, emissiveIntensity: 0.25 }), -9.6 + i * 3.8, 5.3, -D / 2 + 0.1));
@@ -4271,7 +4523,7 @@ const Scanner = {
   close() { try { this.reader && this.reader.reset(); } catch (e) {} this.reader = null; if (this.el) { this.el.remove(); this.el = null; } }
 };
 async function aiProductPhotos(blobs) {
-  return aiJSON(`Tu reçois ${blobs.length} photo(s) d'un produit alimentaire acheté en supermarché (Espagne ou France) : l'emballage et/ou le tableau des valeurs nutritionnelles.
+  return aiJSON(`Tu reçois ${blobs.length} photo(s) d'un produit alimentaire acheté en supermarché${iaPays() ? ` (pays : ${iaPays()})` : ""} : l'emballage et/ou le tableau des valeurs nutritionnelles.
 1) Identifie le produit : nom simple en français, marque, chiffres du code-barres s'ils sont lisibles.
 2) Si un tableau nutritionnel est visible, recopie EXACTEMENT les valeurs pour 100 g / 100 ml ("valor energético" en kcal, grasas, saturadas, hidratos, azúcares, fibra, proteínas, sal). Sinon, donne des valeurs typiques pour ce produit et mets "estime": true.
 3) Portion conseillée en g si indiquée.
@@ -4424,7 +4676,7 @@ function viewToday() {
   const scale = (key, lab) => `<div><div class="xs mut">${lab}</div><div class="scale">${[1, 2, 3, 4, 5].map(i => `<button class="${d[key] === i ? "on" : ""}" data-act="setScale" data-k="${key}" data-v="${i}">${i}</button>`).join("")}</div></div>`;
   const h = new Date().getHours(); const hello = h < 6 ? "Bonne nuit" : h < 13 ? "Bonjour" : h < 19 ? "Salut" : "Bonsoir";
   return `${statusBanner()}
-  ${k === todayKey() ? `<div class="hello"><img src="icons/icon-192.png" alt="" onerror="this.remove()"><div><div class="b" style="font-size:18px">${hello} Vuthy 👋</div><div class="xs mut">${fmtDay(k)} · objectif : ${esc(GOALS[profile().goal].label)}</div></div></div>
+  ${k === todayKey() ? `<div class="hello"><img src="icons/icon-192.png" alt="" data-imgko=""><div><div class="b" style="font-size:18px">${hello} 👋</div><div class="xs mut">${fmtDay(k)} · objectif : ${esc(GOALS[profile().goal].label)}</div></div></div>
   ${onboardingHTML()}
   ${checkinCardHTML()}
   ${deloadAdvice() && !isDeloadReal() ? deloadCardHTML() : ""}
@@ -4682,7 +4934,7 @@ function exAddListHTML(list) {
     const sub = x.sub || [MUSCLES[x.prim[0]]?.[1] || "", EX_EQ_TXT[exEqOf(x)] || ""].filter(Boolean).join(" · ") + (n ? ` · utilisé ${n} fois` : "");
     // « ★ populaire » : exercices essentiels du catalogue (popNiv 0), maquette B1 du 09/12
     const star = x.popNiv === 0 ? ` · <span class="expop">★ populaire</span>` : "";
-    return `<div class="entry exrow" data-act="pickEx" data-v="${esc(x.id)}" data-eq="${esc(exEqOf(x))}" data-mode="add">${x.img ? `<div class="exvt"><img src="${esc(exThumb(x.img))}" loading="lazy" alt="" onerror="this.remove()"></div>` : `<div class="exvt"></div>`}
+    return `<div class="entry exrow" data-act="pickEx" data-v="${esc(x.id)}" data-eq="${esc(exEqOf(x))}" data-mode="add">${x.img ? `<div class="exvt"><img src="${esc(exThumb(x.img))}" loading="lazy" alt="" data-imgko=""></div>` : `<div class="exvt"></div>`}
       <div class="grow"><div class="b">${esc(x.name)}</div><div class="xs mut">${esc(sub)}${star}</div></div>${x.anim ? `<span class="exanim" title="mannequin animé">🎬</span>` : ""}</div>`; };
   if (!exAddAz()) return list.map(row).join("");
   // A → Z (09/12) : un titre par lettre ; à droite, la colonne des lettres présentes (toucher ou glisser = sauter à la lettre, comme Strong).
@@ -4710,7 +4962,7 @@ const CX_MT = [["wr", "Poids × reps"], ["r", "Reps seules"], ["lest", "Lesté (
 function cxSugHTML() {
   const c = S.cx, { items, stats } = exAddData(), byId = id => items.find(x => x.id === id);
   if (c.like) { const it = byId(c.like);
-    return `<div class="cxlike card" style="padding:10px 12px"><span class="xs mut">Ressemble à…</span><div class="row" style="gap:10px;align-items:center">${it?.img ? `<div class="exvt" style="width:44px;height:44px"><img src="${esc(exThumb(it.img))}" alt="" onerror="this.remove()"></div>` : ""}
+    return `<div class="cxlike card" style="padding:10px 12px"><span class="xs mut">Ressemble à…</span><div class="row" style="gap:10px;align-items:center">${it?.img ? `<div class="exvt" style="width:44px;height:44px"><img src="${esc(exThumb(it.img))}" alt="" data-imgko=""></div>` : ""}
       <div class="grow"><div class="b">${esc(c.likeName)}${it?.anim ? " 🎬" : ""}</div><div class="xs mut">reprend son mannequin, ses muscles, son repos et ses variantes</div></div>
       <button class="ghost small" data-act="cxLikeDel" aria-label="Retirer le modèle">✕</button></div><button class="ghost small" data-act="cxSugOther">Changer ›</button></div>`; }
   const sug = !c.noLike && !c.id ? exSuggest(items, c.name || "", stats) : null;
@@ -4926,7 +5178,7 @@ function computeRecos() {
     const low = VOLUME_GROUPS.filter(g => vol[g] > 0 && vol[g] < 8 && !["Avant-bras", "Lombaires", "Trapèzes", "Coiffe des rotateurs", "Adducteurs"].includes(g));
     if (low.length) R.push({ l: "warn", t: "Volume bas sur certains muscles", x: `${low.map(g => `${g} (${r1(vol[g])} séries)`).join(", ")}. Les études dose-réponse (Schoenfeld 2017) montrent plus d'hypertrophie vers 10-20 séries dures/semaine. Si un de ces muscles est une priorité, ajoute 2-4 séries par semaine.` });
     const legs = vol["Quadriceps"] + vol["Ischios"];
-    if (legs < 4) R.push({ l: "warn", t: "Jambes peu travaillées cette semaine", x: "Le foot et le padel ne remplacent pas les séries lourdes pour l'hypertrophie des jambes." });
+    if (legs < 4) R.push({ l: "warn", t: "Jambes peu travaillées cette semaine", x: "Les autres sports ne remplacent pas les séries lourdes pour l'hypertrophie des jambes." });
   }
   const stal = [...new Set(workouts().flatMap(w => (w.ex || []).map(e => e.id)))].filter(stalled);
   if (stal.length) R.push({ l: "warn", t: "Stagnation détectée", x: `${stal.map(id => getEx(id).name).join(", ")} : pas de progrès du 1RM estimé sur les 3 dernières séances. Pistes : vérifie le sommeil et les protéines, change de variante, ou fais une semaine allégée (deload, −40 % de volume).` });
@@ -4963,7 +5215,7 @@ function viewProfile() {
   const nW = workouts().filter(w => !w.live).length, nB = (typeof bilans === "function" ? bilans().length : 0), wk = typeof weekWeights === "function" ? weekWeights(weekKey()) : { avg: null };
   const nDays = Store.ids("d-").filter(k => (Store.get(k)?.entries || []).length).length;
   return `${statusBanner()}<h1>Profil</h1>
-    <div class="card profhead"><div class="row" style="gap:14px;align-items:center"><div class="avatar">V</div><div><div class="b" style="font-size:20px">Vuthy</div>
+    <div class="card profhead"><div class="row" style="gap:14px;align-items:center"><div class="avatar">👤</div><div><div class="b" style="font-size:20px">Mon profil</div>
       <div class="xs mut">${esc(p.age || "?")} ans · ${esc(p.height || "?")} cm · ${typeof weightTrendAt === "function" && weightTrendAt().trend != null ? `${uBk(weightTrendAt().trend)} tendance · pesée ${uBn(r1(weightTrendAt().raw))}` : `${uBk(wk.avg ?? r1(latestWeight()))}${wk.avg ? " (moyenne de la semaine)" : ""}`}</div><div class="xs">🎯 ${esc(GOALS[p.goal].label)} · ${T.kcal} kcal</div></div></div>
       <div class="pstats"><div><b>${nW}</b><span>séances</span></div><div><b>${nDays}</b><span>jours notés</span></div><div><b>🔥 ${typeof streakDays === "function" ? streakDays() : 0}</b><span>d'affilée</span></div><div><b>${nB}</b><span>bilans</span></div></div>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="sec small" data-act="blOpen">📸 Bilan de la semaine</button><button class="sec small" data-act="checkinHist">📋 Check-ins</button><button class="sec small" data-act="quickWeight">⚖️ Mon poids</button></div></div>
@@ -5084,7 +5336,7 @@ function fridgeAdd(list) {
   });
   saveFridgeItems(items);
 }
-function fridgeText() { return fridgeItems().map(i => `${i.name} (${qtyTxt(i)}, ${FRIDGE_ZONES[i.zone || "frigo"]})`).join(", "); }
+function fridgeText() { return fridgeItems().slice(0, 150).map(i => `${iaTxt(i.name, 60)} (${qtyTxt(i)}, ${FRIDGE_ZONES[i.zone || "frigo"]})`).join(", "); }
 
 // ---- péremption (date facultative « exp » sur chaque article, AAAA-MM-JJ) ----
 function expDays(it) { if (!it || !it.exp) return null; const d = parseKey(it.exp), t = parseKey(todayKey()); return Math.round((d - t) / 864e5); }
@@ -5165,13 +5417,13 @@ function fridgeShopSheet() {
     ${F.items.map((x, i) => `<div class="entry"><div class="grow">${esc(x.name)}<div class="xs mut">${FRIDGE_ZONES[x.zone] || "Frigo"} · ${FRIDGE_CATS[x.cat] || ""}</div></div><input type="number" inputmode="decimal" value="${r1(x.qty)}" style="width:70px" data-input="shopQ" data-i="${i}"><span class="xs mut">${x.unit === "pc" ? "pc" : "g"}</span><button class="danger small" data-act="shopDel" data-v="${i}">✕</button></div>`).join("")}
     <div class="row" style="margin-top:10px"><button class="sec grow" data-act="shopReset">Recommencer</button><button class="grow" data-act="shopAdd">Tout ranger</button></div>`;
   return `<div class="row between"><h2>Courses (IA)</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-    <label>Décris ce que tu as acheté (ou dicte-le)</label><textarea id="shopTxt" placeholder="ex. 1 kg de blanc de poulet, 12 œufs, 4 skyr Hacendado, 1 brocoli, 6 bananes, 1 kg de riz">${esc(F.txt || "")}</textarea>
+    <label>Décris ce que tu as acheté (ou dicte-le)</label><textarea id="shopTxt" placeholder="ex. 1 kg de blanc de poulet, 12 œufs, 4 skyr, 1 brocoli, 6 bananes, 1 kg de riz">${esc(F.txt || "")}</textarea>
     <button style="width:100%;margin-top:8px" data-act="shopGo" ${F.busy ? "disabled" : ""}>${F.busy ? '<span class="spin"></span> Analyse…' : "Analyser"}</button>
     <p class="xs mut c">ou</p><label class="btn sec" style="display:block;text-align:center;background:var(--chip);color:var(--txt)">📷 Photo du ticket ou des courses<input type="file" accept="image/*" data-file="shop" style="display:none"></label>
     ${F.err ? `<div class="banner">${esc(F.err)}</div>` : ""}`;
 }
 async function aiShop(text, blob) {
-  return aiJSON(`Tu ranges les courses d'un étudiant (supermarchés Alcampo, Mercadona, Ahorramas en Espagne). ${text ? "Il décrit : " + text : "Voici une photo de son ticket de caisse ou de ses courses : lis chaque produit alimentaire."}
+  return aiJSON(`Tu ranges les courses d'une personne${iaPays() ? ` (pays : ${iaPays()}${iaMagasins() ? ", magasins : " + iaMagasins() : ""})` : ""}. ${text ? "Description : " + iaBloc(text) : "Voici une photo du ticket de caisse ou des courses : lis chaque produit alimentaire."}
 Pour chaque aliment donne : name (nom simple en français), qty (nombre), unit ("g" pour un poids, "pc" pour des pièces/pots/unités), gPerPc (poids d'une pièce en g si unit=pc), cat (une parmi : laitier, viande, poisson, oeufs, legume, fruit, fromage, boisson, sauce, feculent, surgele, autre), zone (frigo, congel ou placard selon où ça se range), per100 (valeurs nutritionnelles pour 100 g : kcal, p, c, f, fib, sugar, satfat, salt).
 Ignore ce qui n'est pas alimentaire. Réponds UNIQUEMENT en JSON : {"items":[{"name":"","qty":n,"unit":"g","gPerPc":null,"cat":"","zone":"frigo","per100":{"kcal":n,"p":n,"c":n,"f":n,"fib":n,"sugar":n,"satfat":n,"salt":n}}]}`, blob ? [blob] : null);
 }
@@ -5269,7 +5521,7 @@ function viewKitchen() {
 }
 // ---- plan de repas (IA) ----
 function mealPlanHTML() {
-  const P = Store.get("mealplan", null); const o = S.mpOpt || (S.mpOpt = { days: 5, meals: 4, batch: true, time: 30, likes: "" });
+  const P = mealPlan(); const o = S.mpOpt || (S.mpOpt = { days: 5, meals: 4, batch: true, time: 30, likes: "" });
   const T = targets();
   const form = `<div class="card"><h2>Plan de repas</h2><p class="sm mut">Construit sur tes cibles (${T.kcal} kcal · P ${T.p} g · G ${T.c} g · L ${T.f} g), ton frigo, tes magasins et ton matériel de cuisine.</p>
     <h3>Nombre de jours</h3><div class="chips">${[3, 5, 7].map(n => `<button class="chip ${o.days === n ? "on" : ""}" data-act="mpSet" data-k="days" data-v="${n}">${n} jours</button>`).join("")}</div>
@@ -5288,16 +5540,24 @@ function mealPlanHTML() {
   const shop = (P.shopping || []).map(s => `<h3>${esc(s.aisle)}</h3>${(s.items || []).map(i => `<label class="row" style="gap:8px"><input type="checkbox" style="width:18px;height:18px"><span class="sm">${esc(i.name)} <span class="mut">${esc(i.qty || "")}</span></span></label>`).join("")}`).join("");
   return `${days}<div class="card"><h2>🛒 Liste de courses</h2>${shop || `<p class="mut sm">—</p>`}</div>${P.batch ? `<div class="card"><h2>🍱 Batch cooking</h2><div class="sm" style="white-space:pre-wrap">${esc(P.batch)}</div></div>` : ""}${form}`;
 }
+// plan reçu ou gardé : seulement des jours avec des repas nommés (une réponse incomplète bloquait l'écran, 24/12)
+function mpClean(P) {
+  const ok = x => !!x && typeof x === "object" && !Array.isArray(x), arr = (v, f) => (Array.isArray(v) ? v : []).filter(ok).filter(f || (() => true)), nm = x => typeof x.name === "string" && x.name.trim(), n = v => Math.min(1e5, Math.max(0, +v || 0));
+  if (!ok(P)) return null;
+  const days = arr(P.days).map((d, i) => Object.assign({}, d, { day: typeof d.day === "string" ? d.day : "Jour " + (i + 1), meals: arr(d.meals, nm).map(m => Object.assign({}, m, { kcal: n(m.kcal), p: n(m.p), c: n(m.c), f: n(m.f), ingredients: arr(m.ingredients, nm).map(x => Object.assign({}, x, { g: n(x.g) })) })) })).filter(d => d.meals.length);
+  return days.length ? Object.assign({}, P, { days, shopping: arr(P.shopping).map(s => Object.assign({}, s, { items: arr(s.items, nm) })).filter(s => s.items.length) }) : null;
+}
+const mealPlan = () => mpClean(Store.get("mealplan", null));
 async function mealPlanGo() {
   const o = S.mpOpt; o.likes = $("#mpLikes")?.value || ""; const T = targets();
   S.busy.mp = true; render();
   try {
-    const res = await aiJSON(`${USER_CTX()}
+    const res = mpClean(await aiJSON(`${iaCtx("cuisine")}
 Crée un PLAN DE REPAS de ${o.days} jours, ${o.meals} repas par jour, qui atteint chaque jour ≈ ${T.kcal} kcal (±5 %), protéines ≥ ${T.p} g, glucides ≈ ${T.c} g, lipides ≈ ${T.f} g, fibres ≥ ${FIB_GOAL} g, et des légumes chaque jour (soupes, veloutés, poêlées de surgelés, sauces mixées).
-Temps de cuisine max ${o.time} min par repas. ${o.batch ? "Organise-le en BATCH COOKING : 1 ou 2 sessions de cuisine (dimanche/mercredi) et des restes réutilisés." : ""} Utilise en priorité ce qu'il a : ${fridgeText() || "inconnu"}. Produits faciles à trouver chez Mercadona / Alcampo / Ahorramas. ${o.likes ? "Contraintes : " + o.likes + "." : ""}
+Temps de cuisine max ${o.time} min par repas. ${o.batch ? "Organise-le en BATCH COOKING : 1 ou 2 sessions de cuisine (dimanche/mercredi) et des restes réutilisés." : ""} Utilise en priorité ce qui est déjà à la maison : ${fridgeText() || "inconnu"}. Produits faciles à trouver ${iaMagasins() ? "chez " + iaMagasins() : "en supermarché"}. ${o.likes ? "Contraintes : " + iaTxt(o.likes, 300) + "." : ""}
 Valeurs nutritionnelles réalistes (tables Ciqual/USDA), ingrédients pesés CRUS en grammes.
-Réponds UNIQUEMENT en JSON : {"days":[{"day":"Lundi","meals":[{"meal":"Petit-déjeuner","name":"...","kcal":0,"p":0,"c":0,"f":0,"prep_min":10,"photo_en":"short English visual description of the finished dish (main ingredients, plating)","ingredients":[{"name":"flocons d'avoine","g":80}],"steps":"1. ... 2. ... (temps, feu/four °C)"}]}],"shopping":[{"aisle":"Viandes","items":[{"name":"blanc de poulet","qty":"1,2 kg"}]}],"batch":"plan de la session batch cooking, étape par étape"}`);
-    if (!res?.days?.length) throw { message: "plan vide" };
+Réponds UNIQUEMENT en JSON : {"days":[{"day":"Lundi","meals":[{"meal":"Petit-déjeuner","name":"...","kcal":0,"p":0,"c":0,"f":0,"prep_min":10,"photo_en":"short English visual description of the finished dish (main ingredients, plating)","ingredients":[{"name":"flocons d'avoine","g":80}],"steps":"1. ... 2. ... (temps, feu/four °C)"}]}],"shopping":[{"aisle":"Viandes","items":[{"name":"blanc de poulet","qty":"1,2 kg"}]}],"batch":"plan de la session batch cooking, étape par étape"}`));
+    if (!res) throw { message: "plan vide" };
     Store.set("mealplan", Object.assign(res, { created: Date.now(), opt: clone(o) }));
   } catch (e) { toast(aiErr(e)); }
   S.busy.mp = false; render();
@@ -5305,7 +5565,7 @@ Réponds UNIQUEMENT en JSON : {"days":[{"day":"Lundi","meals":[{"meal":"Petit-d�
 // ---- idées de recettes (IA) ----
 const IDEA_CATS = [["breakfast", "🥣 Petit-déj protéiné"], ["fast", "⚡ Prêt en 15 min"], ["batch", "🍱 Batch pour 4 jours"], ["veg", "🥦 Légumes sans effort"], ["sweet", "🍫 Dessert protéiné"], ["spain", "🇪🇸 Plats espagnols healthy"], ["cheap", "💶 Petit budget"], ["fridge", "🧊 Avec mon frigo"]];
 function ideasHTML() {
-  return `<div class="card"><h2>Idées de recettes</h2><p class="sm mut">Recettes « mode chef » adaptées à tes macros, ton matériel (four, poêle, casserole, micro-ondes, cuiseur à riz) et tes goûts.</p>
+  return `<div class="card"><h2>Idées de recettes</h2><p class="sm mut">Recettes « mode chef » adaptées à tes macros, ton matériel et tes goûts.</p>
     <div class="chips">${IDEA_CATS.map(([k, l]) => `<button class="chip ${S.ideaCat === k ? "on" : ""}" data-act="ideaGo" data-v="${k}" ${S.busy.idea ? "disabled" : ""}>${l}</button>`).join("")}</div>
     ${S.busy.idea ? `<p class="sm"><span class="spin"></span> Le chef réfléchit…</p>` : ""}${S.aiOut.idea ? `<div class="ai-out">${aiRich(S.aiOut.idea)}</div><button class="sec small" data-act="ideaSave">Garder ces idées</button>` : ""}</div>
     ${(Store.get("notes", { items: [] }).items || []).length ? `<div class="card"><h2>Idées gardées</h2>${Store.get("notes").items.map(n => `<details><summary class="sm">${fmtDay(dateKey(new Date(n.t)))} — ${esc((n.text.split("\n").find(l => l.trim()) || "").replace(/^\s*🍽\uFE0F?\s*/u, "").split("|")[0])}</summary><div class="ai-out xs">${aiRich(n.text)}</div><button class="danger small" data-act="ideaDel" data-v="${esc(n.id)}">Supprimer</button></details>`).join("")}</div>` : ""}`;
@@ -5313,7 +5573,7 @@ function ideasHTML() {
 async function ideaGo(cat) {
   const T = targets(); const L = Object.fromEntries(IDEA_CATS)[cat];
   S.ideaCat = cat; S.busy.idea = true; S.aiOut.idea = ""; render();
-  try { await aiText(`${USER_CTX()}\nPropose 3 recettes différentes, catégorie : « ${L} »${cat === "fridge" ? " avec ce qu'il a : " + (fridgeText() || "inconnu") : ""}. Une portion doit tenir dans ses cibles (par repas ≈ ${r0(T.kcal / 4)} kcal et ≥ ${r0(T.p / 4)} g de protéines, sauf dessert ≈ 250 kcal / 20 g). ${CHEF_RULES}`, t => { S.aiOut.idea = t; }); }
+  try { await aiText(`${iaCtx("cuisine")}\nPropose 3 recettes différentes, catégorie : « ${L} »${cat === "fridge" ? " avec ce qu'il y a à la maison : " + (fridgeText() || "inconnu") : ""}. Une portion doit tenir dans les cibles (par repas ≈ ${r0(T.kcal / 4)} kcal et ≥ ${r0(T.p / 4)} g de protéines, sauf dessert ≈ 250 kcal / 20 g). ${CHEF_RULES}`, t => { S.aiOut.idea = t; }); }
   catch (e) { toast(aiErr(e)); }
   S.busy.idea = false; render();
 }
@@ -5348,7 +5608,7 @@ const NUT_ACT = {
   mpSet: el => { S.mpOpt.likes = $("#mpLikes")?.value || S.mpOpt.likes; S.mpOpt[el.dataset.k] = +el.dataset.v; render(); },
   mpBatch: () => { S.mpOpt.likes = $("#mpLikes")?.value || S.mpOpt.likes; S.mpOpt.batch = !S.mpOpt.batch; render(); },
   mpGo: () => mealPlanGo(),
-  mpEat: el => { const P = Store.get("mealplan"); const m = P.days[+el.dataset.d].meals[+el.dataset.m]; const g = (m.ingredients || []).reduce((t, i) => t + (+i.g || 0), 0) || 100;
+  mpEat: el => { const P = mealPlan(); const m = P.days[+el.dataset.d].meals[+el.dataset.m]; const g = (m.ingredients || []).reduce((t, i) => t + (+i.g || 0), 0) || 100;
     const per100 = { kcal: m.kcal / g * 100, p: m.p / g * 100, c: m.c / g * 100, f: m.f / g * 100, fib: 0, sugar: 0, satfat: 0, salt: 0 };
     S.day = todayKey(); updDay(d => d.entries.push(makeEntry({ name: m.name, per100, src: "plan" }, g, m.meal || "")));
     const out = (m.ingredients || []).filter(i => typeof fridgeConsume === "function" && fridgeConsume(i.name, +i.g || 0)).length; toast("Ajouté à aujourd'hui ✓" + (out ? ` · ${out} ingrédient(s) retiré(s) du frigo` : "")); },
@@ -5621,7 +5881,7 @@ function viewTodayN() {
   const sugarMax = r0(T.kcal * 0.1 / 4), satMax = r0(T.kcal * 0.1 / 9);
   const mini = (lab, v, ref, max) => `<span class="tag">${lab} ${r1(v)}/${ref} g</span>`;
   const micro = Object.keys(t.micro).length ? `<div class="chips" style="margin-top:6px">${Object.entries(MICRO_REFS).map(([m, [l, u, ref]]) => t.micro[m] != null ? `<span class="tag">${l} ${r0(t.micro[m])}/${ref} ${u}</span>` : "").join("")}</div>` : "";
-  const more = all.length ? `<details class="nmore" ${S.nMore ? "open" : ""}><summary class="ghost small" onclick="S.nMore=!this.parentNode.open" aria-label="Plus d'options">⋯</summary><div class="nmore-in" onclick="S.nMore=false">
+  const more = all.length ? `<details class="nmore" ${S.nMore ? "open" : ""}><summary class="ghost small" data-nmore="bascule" aria-label="Plus d'options">⋯</summary><div class="nmore-in" data-nmore="ferme">
       <button class="chip" data-act="copyYesterday">↺ Copier hier</button>
       <button class="chip" data-act="byMeal" data-v="${S.byMeal ? 0 : 1}">${S.byMeal ? "Liste simple" : "Grouper par repas"}</button>
       <button class="chip" data-act="favMeal" data-v="__all">★ Enregistrer en favori</button></div></details>` : "";
@@ -5892,7 +6152,7 @@ function shopListHTML() {
     ${its.length ? `<p class="xs mut">Coché = rangé dans le frigo.</p>` : ""}
     ${its.length ? groups : `<p class="mut sm">Liste vide.</p>`}
     <input id="czShopN" placeholder="Ajouter un article (ex. 6 œufs, 500 g de riz)" style="margin-top:10px"><div class="row" style="margin-top:6px;gap:6px"><select id="czShopA" class="grow">${CZ_AISLES.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}<option value="" selected>Rayon auto</option></select><button class="small" data-act="czShopAdd">+</button></div>
-    <div class="row" style="margin-top:8px;gap:6px">${Store.get("mealplan", null) ? `<button class="sec small grow" data-act="czPlanShop">Depuis mon plan de repas</button>` : ""}${todo.length ? `<button class="sec small grow" data-act="czShare">Partager la liste</button>` : ""}${its.some(s => s.done) ? `<button class="sec small grow" data-act="czShopClear">Retirer les cochés</button>` : ""}</div>
+    <div class="row" style="margin-top:8px;gap:6px">${mealPlan() ? `<button class="sec small grow" data-act="czPlanShop">Depuis mon plan de repas</button>` : ""}${todo.length ? `<button class="sec small grow" data-act="czShare">Partager la liste</button>` : ""}${its.some(s => s.done) ? `<button class="sec small grow" data-act="czShopClear">Retirer les cochés</button>` : ""}</div>
     ${S.czShare ? `<textarea id="czShareTxt" readonly style="margin-top:8px;height:140px">${esc(shopText())}</textarea>` : ""}
     ${tot.k < todo.length ? `<p class="xs mut">${todo.length - tot.k} article(s) sans prix : prix à renseigner dans 💶 Budget.</p>` : ""}</div>`;
 }
@@ -5902,7 +6162,7 @@ function weekSpent() { const w0 = parseKey(weekKey()).getTime(); return (shopDoc
 function budgetHTML() {
   const P = priceDoc(); const known = Object.entries(P.items || {});
   const todo = shopItems().filter(s => !s.done); const planned = todo.reduce((t, s) => t + (shopCost(s) || 0), 0); const spent = weekSpent(); const B = +P.week || 0;
-  const names = new Map(); [...todo.map(s => s.name), ...recipes().flatMap(r => (r.ings || []).map(i => i.name)), ...(Store.get("mealplan", null)?.days || []).flatMap(d => d.meals.flatMap(m => (m.ingredients || []).map(i => i.name)))]
+  const names = new Map(); [...todo.map(s => s.name), ...recipes().flatMap(r => (r.ings || []).map(i => i.name)), ...(mealPlan()?.days || []).flatMap(d => d.meals.flatMap(m => (m.ingredients || []).map(i => i.name)))]
     .forEach(n => { if (n && !CZ_BASICS.test(normN(n)) && !priceOf(n) && !names.has(normN(n))) names.set(normN(n), n); });
   const row = (key, name, p) => `<div class="entry czprice" data-prow="${esc(key)}" data-n="${esc(name)}" style="align-items:center"><span class="grow sm">${esc(name)}</span><input type="number" inputmode="decimal" step="0.01" min="0" value="${p ? esc(p.price) : ""}" placeholder="€" style="width:76px" data-cz="price"><select data-cz="price" style="width:auto">${[["kg", "€/kg"], ["pc", "€/unité"]].map(([v, l]) => `<option value="${v}" ${(p?.per || "kg") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>`;
   const pct = x => B ? Math.min(100, x / B * 100) : 0;
@@ -5939,7 +6199,7 @@ function batchFormHTML(B, f) {
 // ---- coût du plan de repas (injecté dans l'onglet Plan, sans toucher nutrition.js) ----
 function planIngs(P) { return (P?.days || []).flatMap(d => d.meals.flatMap(m => (m.ingredients || []).map(i => ({ name: i.name, g: +i.g || 0 })))); }
 function planExtrasHTML() {
-  const P = Store.get("mealplan", null); if (!P?.days?.length) return "";
+  const P = mealPlan(); if (!P?.days?.length) return "";
   const days = P.days.map(d => ({ day: d.day, C: costIngs(d.meals.flatMap(m => m.ingredients || [])) }));
   const tot = costIngs(planIngs(P));
   return `<div class="card czplan"><h2>💶 Coût estimé du plan</h2>${days.map(d => `<div class="row between sm"><span>${esc(d.day)}</span><span>${costTxt(d.C)}</span></div>`).join("")}
@@ -5964,7 +6224,7 @@ function czPlanHTML() {
   const x = document.createElement("template"); x.innerHTML = planExtrasHTML();
   if (shop) shop.replaceWith(x.content); else T.content.appendChild(x.content);
   // un plan existe déjà : le formulaire « Refaire un plan » est replié
-  const form = Store.get("mealplan", null)?.days?.length ? [...T.content.querySelectorAll(".card")].find(c => (c.querySelector("h2")?.textContent || "").trim() === "Plan de repas") : null;
+  const form = mealPlan()?.days?.length ? [...T.content.querySelectorAll(".card")].find(c => (c.querySelector("h2")?.textContent || "").trim() === "Plan de repas") : null;
   let formH = ""; if (form) { formH = form.outerHTML; form.remove(); }
   const d = document.createElement("div"); d.appendChild(T.content); return d.innerHTML + (form ? czFold("planNew", "🔄 Refaire un plan", () => formH) : "");
 }
@@ -5996,7 +6256,7 @@ const CZ_ACT = {
     updDay(d => es.forEach(e => d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })))); const out = entriesConsume(es);
     toast(`${es.length} aliment(s) copiés d'hier` + (out ? ` · ${out} retiré(s) du frigo` : "")); render(); },
   czRecShop: el => { const r = czRecipes().find(x => x.id === el.dataset.v); if (!r) return; const n = shopAddMissing(r.ings, r.name); toast(n ? `${n} article(s) ajouté(s) à la liste` : "Tout est déjà dans ton frigo"); },
-  czPlanShop: () => { const P = Store.get("mealplan", null); let ings = planIngs(P);
+  czPlanShop: () => { const P = mealPlan(); let ings = planIngs(P);
     if (!ings.length) ings = (P?.shopping || []).flatMap(s => (s.items || []).map(i => parseIngLine(`${i.qty || ""} ${i.name}`) || { name: i.name }));
     const n = shopAddMissing(ings, "plan"); toast(n ? `${n} article(s) manquant(s) ajouté(s)` : "Rien ne manque"); },
   czShopAdd: () => { const t = ($("#czShopN")?.value || "").trim(); if (!t) return; const p = parseIngLine(t) || { name: t }; const a = $("#czShopA")?.value;
@@ -6249,7 +6509,7 @@ function workoutKcal(w) { return (w.ex || []).reduce((t, e) => t + exKcal(e.id, 
 function workoutKcalGross(w) { const p = profile(); const min = (typeof sxDurMs === "function" ? sxDurMs(w, Date.now()) : (w.end || Date.now()) - w.start) / 60000; /* sans les pauses (bloc 2) */ return workoutKcal(w) + bmr(p, latestWeight()) / 1440 * Math.max(0, min); }
 function energyExplainSheet() {
   const p = profile(); const bw = r1(latestWeight());
-  const ex1 = r0(3 * setKcal("squat", 100, 10, 80, 176.5)), ex2 = r0(3 * setKcal("squat", 130, 6, 75, 176.5));
+  const ex1 = r0(3 * setKcal("squat", 100, 10, 80, 175)), ex2 = r0(3 * setKcal("squat", 130, 6, 75, 175));
   return `<div class="row between"><h2>Comment j'estime les calories</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
   <p class="sm">Ce n'est pas un chiffre au hasard : je pars de <b>mesures de laboratoire</b> (calorimétrie indirecte + lactate + récupération), puis je calcule pour toi.</p>
   <div class="reco sm"><b>Mesure de base — Scott et al. 2014</b> (38 personnes) : le coût d'une série dépend linéairement du <b>travail</b> = charge × distance × répétitions.<br>
@@ -6921,7 +7181,7 @@ function exInstrHTML(exId, i, live) {
     const pill = (v, k) => `<span class="exvp${k >= 8 ? " more" : ""}"><button class="chip" data-act="ficheOpen" data-v="${esc(v.id)}">${esc(v.short)}</button>${take("takeVar", v.id)}</span>`;
     h += `<details class="exfold" data-fold="va"><summary><span><b>Variantes et alternatives</b><span class="xs mut">${cnt}</span></span></summary>
       ${nv ? `<h4 class="exh">Variantes</h4><div class="exvps">${fi.vars.map(pill).join("")}${nv > 8 ? `<button class="chip exmore" data-act="ficheMore">+ ${nv - 8}</button>` : ""}</div>` : ""}
-      ${na ? `<h4 class="exh">Alternatives</h4>${fi.alts.map(a => `<div class="entry exv exalt"><button class="exaltgo" data-act="ficheOpen" data-v="${esc(a.id)}">${a.img ? `<span class="exvt"><img src="${esc(exThumb(a.img))}" loading="lazy" alt="" onerror="this.parentNode.remove()"></span>` : ""}<span class="grow"><span class="sm b">${esc(a.name)}</span>${a.sub ? `<span class="xs mut">${esc(a.sub)}</span>` : ""}</span></button>${take("ficheAlt", a.id)}</div>`).join("")}` : ""}
+      ${na ? `<h4 class="exh">Alternatives</h4>${fi.alts.map(a => `<div class="entry exv exalt"><button class="exaltgo" data-act="ficheOpen" data-v="${esc(a.id)}">${a.img ? `<span class="exvt"><img src="${esc(exThumb(a.img))}" loading="lazy" alt="" data-imgko="parent"></span>` : ""}<span class="grow"><span class="sm b">${esc(a.name)}</span>${a.sub ? `<span class="xs mut">${esc(a.sub)}</span>` : ""}</span></button>${take("ficheAlt", a.id)}</div>`).join("")}` : ""}
     </details>`;
   }
   if (t && t.why) h += `<details class="exfold" data-fold="why"><summary><span><b>Pourquoi ça marche</b></span></summary><p class="sm">${esc(t.why)}</p></details>`;
@@ -6954,7 +7214,7 @@ function exMuscleSheet(exId, i) {
     // ordre décidé avec Vuthy le 28/11 : mannequin qui clignote, muscles, variantes (à prendre), « Bien le faire » replié
     const vs = exVariants(exId), groups = Object.keys(EQ_LABEL).filter(k => vs.some(v => v.eq === k));
     const cur = groups.includes(S.exEq) ? S.exEq : groups.includes(vs.find(v => v.current)?.eq) ? vs.find(v => v.current).eq : groups[0];
-    const row = v => `<div class="entry exv">${v.img ? `<div class="exvt"><img src="${esc(exImg(v.img))}" loading="lazy" alt="" onerror="this.parentNode.remove()"></div>` : ""}
+    const row = v => `<div class="entry exv">${v.img ? `<div class="exvt"><img src="${esc(exImg(v.img))}" loading="lazy" alt="" data-imgko="parent"></div>` : ""}
       <div class="grow"><div class="sm b">${esc(v.name)}</div><div class="xs mut">${esc(v.desc)}</div></div>${v.current ? `<span class="xs mut">Actuelle</span>` : live ? `<button class="sec small" data-act="takeVar" data-v="${esc(v.key)}" data-i="${i}">Prendre</button>` : ""}</div>`;
     const cues = EX_CUES[exId] || EX_CUES[x.parent] || x.cues || [], roles = x.prim.concat(x.sec).filter((m, k, a) => a.indexOf(m) === k && MUSCLE_INFO[m]);
     const [lo, hi] = repRange(exId);
@@ -6971,7 +7231,7 @@ function exMuscleSheet(exId, i) {
         ${groups.map(k => `<div class="exvar ${k === cur ? "on" : ""}" data-eq="${k}">${vs.filter(v => v.eq === k).map(row).join("")}</div>`).join("")}
         ${live ? `<p class="xs mut" style="margin:8px 0 0">À la fin de la séance, on te demandera si tu la gardes pour les prochaines fois.</p>` : ""}` : ""}
       <details class="exhow"><summary>Bien le faire</summary>
-        ${img ? `<div class="phpair"><figure><img src="${exImg(img, 0)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>Début</figcaption></figure><figure><img src="${exImg(img, 1)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>Fin</figcaption></figure></div>` : ""}
+        ${img ? `<div class="phpair"><figure><img src="${exImg(img, 0)}" alt="" loading="lazy" data-imgko="parent"><figcaption>Début</figcaption></figure><figure><img src="${exImg(img, 1)}" alt="" loading="lazy" data-imgko="parent"><figcaption>Fin</figcaption></figure></div>` : ""}
         ${/^c_/.test(exId) && customEx()[exId] ? (setTimeout(() => typeof exMediaFill === "function" && exMediaFill(), 0), `<div class="exmine" data-exmedia="${esc(exId)}"></div>`) : ""}
         ${ins.desc}${cues.length ? `<ol class="sm">${cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol>` : ""}${x.note ? `<div class="reco sm">${esc(x.note)}</div>` : ""}
         ${roles.map(m => `<p class="xs" style="margin:4px 0"><b>${mn(m)}</b> — ${esc(MUSCLE_INFO[m])}</p>`).join("")}${ins.rest}${img ? `<p class="xs mut">Photos : free-exercise-db (domaine public).</p>` : ""}</details>
@@ -7141,7 +7401,7 @@ function editSheet() {
     const e = w.ex[i], x = getEx(e.id), n = (e.sets || []).length, img = exImgOf(e.id);
     return `<div class="editrow${e.done ? " done" : ""}" data-v="${v}">
       ${e.done ? `<span class="editck" aria-label="Terminé">✓</span>` : `<button class="editrm" data-act="editRm" data-i="${i}" aria-label="Retirer ${esc(x.name)}">−</button>`}
-      <div class="exvt">${img ? `<img src="${exThumb(img)}" alt="" onerror="this.remove()">` : ""}</div>
+      <div class="exvt">${img ? `<img src="${exThumb(img)}" alt="" data-imgko="">` : ""}</div>
       <div class="grow"><div class="b sm">${esc(x.name)}</div>${n ? `<div class="xs mut">${n} série${n > 1 ? "s" : ""} notée${n > 1 ? "s" : ""}</div>` : ""}</div>
       <span class="edith" role="button" aria-label="Glisser pour changer l'ordre de ${esc(x.name)}">≡</span></div>`; }).join("");
   return `<div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(w.name)}</h2><div class="xs mut">Modifier la séance</div></div><button class="small" data-act="closeSheet">OK</button></div>
@@ -7739,9 +7999,9 @@ const ACT = {
   delAct: el => { updDay(d => d.acts.splice(+el.dataset.v, 1)); if (S.sheet) renderSheet(); },
   toggleIncomplete: el => updDay(d => d.incomplete = el.checked),
   aiFinish: async () => {
-    const t = dayTotals(S.day), T = tDay(S.day); const eaten = day(S.day).entries.map(e => `${e.meal}: ${e.name} ${e.g} g`).join("; ") || "rien";
+    const t = dayTotals(S.day), T = tDay(S.day); const eaten = day(S.day).entries.slice(0, 80).map(e => `${iaTxt(e.meal, 30)}: ${iaTxt(e.name, 80)} ${r0(e.g)} g`).join("; ") || "rien";
     S.aiOut.today = "…"; render();
-    try { await aiText(`${USER_CTX()}\nAujourd'hui il a déjà mangé : ${eaten}. Total : ${r0(t.kcal)} kcal, P ${r0(t.p)} g, G ${r0(t.c)} g, L ${r0(t.f)} g, fibres ${r0(t.fib)} g. Il est ${new Date().getHours()} h.\nIl lui reste : ${r0(T.kcal - t.kcal)} kcal, P ${r0(T.p - t.p)} g, G ${r0(T.c - t.c)} g, L ${r0(T.f - t.f)} g.\nCe qu'il a dans son frigo/placard : ${fridgeText() || "inconnu"}. Propose 2 options concrètes pour finir la journée, en privilégiant ce qu'il a déjà. ${CHEF_RULES} Si le budget est déjà dépassé, dis-le simplement et propose comment compenser demain sans extrême. Réponds en français, court, sans markdown lourd.`, txt => { S.aiOut.today = txt; const o = $(".ai-out"); if (o) o.textContent = txt; }); }
+    try { await aiText(`${iaCtx("cuisine")}\nDéjà mangé aujourd'hui : ${eaten}. Total : ${r0(t.kcal)} kcal, P ${r0(t.p)} g, G ${r0(t.c)} g, L ${r0(t.f)} g, fibres ${r0(t.fib)} g. Il est ${new Date().getHours()} h.\nReste pour aujourd'hui : ${r0(T.kcal - t.kcal)} kcal, P ${r0(T.p - t.p)} g, G ${r0(T.c - t.c)} g, L ${r0(T.f - t.f)} g.\nDans le frigo et les placards : ${fridgeText() || "inconnu"}. Propose 2 options concrètes pour finir la journée, en privilégiant ce qui est déjà là. ${CHEF_RULES} Si le budget est déjà dépassé, dis-le simplement et propose comment compenser demain sans extrême. Réponds en français, court, sans markdown lourd.`, txt => { S.aiOut.today = txt; const o = $(".ai-out"); if (o) o.textContent = txt; }); }
     catch (e) { S.aiOut.today = aiErr(e); } render();
   },
   aiFridge: () => openSheet(() => `<div class="row between"><h2>Recette avec ce que j'ai</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
@@ -7751,7 +8011,7 @@ const ACT = {
   aiFridgeGo: async () => {
     const txt = $("#fridge").value.trim(); if (!txt && !fridgeItems().length) return; if ($("#fridgeKeep").checked) Store.set("fridge", Object.assign(clone(fridgeDoc()) || {}, { txt }));
     const t = dayTotals(S.day), T = tDay(S.day); S.busy.fridge = true; S.aiOut.fridge = ""; renderSheet();
-    try { await aiText(`${USER_CTX()}\nIl a chez lui : ${txt}${fridgeText() ? ". Inventaire de son frigo : " + fridgeText() : ""}.\nIl lui reste aujourd'hui ${r0(T.kcal - t.kcal)} kcal et ${r0(T.p - t.p)} g de protéines.\nPropose 1 à 2 recettes faites avec ces ingrédients (il peut manquer au plus 1-2 basiques : sel, épices, huile), qui intègrent des légumes sans effort. ${CHEF_RULES} Ajoute à la fin la version batch pour 3-4 jours (quantités ×, conservation au frigo/congélateur, réchauffage).`, txt2 => { S.aiOut.fridge = txt2; const o = $("#fridgeOut"); if (o) { o.className = "ai-out"; o.textContent = txt2; } }); }
+    try { await aiText(`${iaCtx("cuisine")}\nÀ la maison : ${iaBloc(txt)}${fridgeText() ? ". Inventaire du frigo : " + fridgeText() : ""}.\nReste pour aujourd'hui : ${r0(T.kcal - t.kcal)} kcal et ${r0(T.p - t.p)} g de protéines.\nPropose 1 à 2 recettes faites avec ces ingrédients (il peut manquer au plus 1-2 basiques : sel, épices, huile), qui intègrent des légumes sans effort. ${CHEF_RULES} Ajoute à la fin la version batch pour 3-4 jours (quantités ×, conservation au frigo/congélateur, réchauffage).`, txt2 => { S.aiOut.fridge = txt2; const o = $("#fridgeOut"); if (o) { o.className = "ai-out"; o.textContent = txt2; } }); }
     catch (e) { S.aiOut.fridge = aiErr(e); }
     S.busy.fridge = false; renderSheet();
   },
@@ -7939,15 +8199,15 @@ const ACT = {
   // ----- coach
   aiWeek: async () => {
     S.busy.week = true; S.aiOut.week = "…"; render();
-    try { await aiText(`${USER_CTX()}\nVoici ses données des 7 derniers jours (JSON) :\n${JSON.stringify(weekSummary())}\n\nFais un bilan hebdomadaire en français, ton neutre et scientifique : 1) ce qui va bien, 2) les 3 priorités concrètes pour la semaine prochaine (nutrition et entraînement, avec chiffres), 3) une remarque sur la progression des charges. Appuie-toi sur le consensus scientifique (méta-analyses récentes : volume, proximité de l'échec, protéines, déficit modéré) et cite brièvement l'étude quand c'est utile. Pas de blabla, pas de markdown lourd. Si des données manquent, dis-le en une phrase.`, txt => { S.aiOut.week = txt; const o = $$(".ai-out")[0]; if (o && S.tab === "coach") o.textContent = txt; }, "complex"); }
+    try { await aiText(`${iaCtx("coach")}\nVoici les données des 7 derniers jours (JSON) :\n${JSON.stringify(weekSummary())}\n\nFais un bilan hebdomadaire en français, ton neutre et scientifique : 1) ce qui va bien, 2) les 3 priorités concrètes pour la semaine prochaine (nutrition et entraînement, avec chiffres), 3) une remarque sur la progression des charges. Appuie-toi sur le consensus scientifique (méta-analyses récentes : volume, proximité de l'échec, protéines, déficit modéré) et cite brièvement l'étude quand c'est utile. Pas de blabla, pas de markdown lourd. Si des données manquent, dis-le en une phrase.`, txt => { S.aiOut.week = txt; const o = $$(".ai-out")[0]; if (o && S.tab === "coach") o.textContent = txt; }, "complex"); }
     catch (e) { S.aiOut.week = aiErr(e); }
     S.busy.week = false; render();
   },
   chatSend: async () => {
     const q = $("#chatIn").value.trim(); if (!q) return;
     S.chat.push({ role: "user", content: q }); S.chat.push({ role: "assistant", content: "…" }); S.busy.chat = true; render();
-    const transcript = S.chat.slice(0, -1).map(m => (m.role === "user" ? "Lui : " : "Toi : ") + m.content).join("\n");
-    try { const txt = await aiText(`${USER_CTX()}\nRésumé de sa semaine (JSON) : ${JSON.stringify(weekSummary())}\nTu es son coach musculation/nutrition. Réponds en français, de façon neutre, scientifique et concise, en t'appuyant sur les études (cite-les brièvement). Pas de markdown lourd. ${DISH_RULE.replace("proposé", "que tu proposes (s'il y en a)")}\nConversation :\n${transcript}\nRéponds à sa dernière question.`, t => { S.chat[S.chat.length - 1].content = t; const os = $$(".ai-out"); if (os.length) os[os.length - 1].textContent = t; });
+    const transcript = S.chat.slice(0, -1).map(m => (m.role === "user" ? "La personne : " : "Toi : ") + m.content).join("\n");
+    try { const txt = await aiText(`${iaCtx("coach")}\nRésumé de la semaine (JSON) : ${JSON.stringify(weekSummary())}\nTu es le coach de cette personne en musculation/nutrition. Réponds en français, de façon neutre, scientifique et concise, en t'appuyant sur les études (cite-les brièvement). Pas de markdown lourd. ${DISH_RULE.replace("proposé", "que tu proposes (s'il y en a)")}\nConversation :\n${transcript}\nRéponds à la dernière question.`, t => { S.chat[S.chat.length - 1].content = t; const os = $$(".ai-out"); if (os.length) os[os.length - 1].textContent = t; });
       S.chat[S.chat.length - 1].content = txt; }
     catch (e) { S.chat[S.chat.length - 1].content = aiErr(e); }
     S.busy.chat = false; render();
@@ -8026,6 +8286,13 @@ async function onFridgePhotos(files) {
     S._fpick = f; openSheet(fridgeQtySheet(f)); } catch (e) { toast(e?.code ? aiErr(e) : "Erreur de lecture"); }
 }
 // ===================== ÉVÉNEMENTS =====================
+// Jamais de code dans le HTML (onclick=, onerror=…) : la règle de sécurité de la page (build.py, CSP) le bloque. Tout passe par des data-….
+// Image qui ne charge pas : data-imgko="" la retire, "parent" retire aussi son cadre, "dish" affiche « Réessayer » (photo de plat).
+document.addEventListener("error", ev => {
+  const el = ev.target, k = el && el.dataset && el.dataset.imgko; if (k == null) return;
+  if (k === "dish") diImgErr(el.dataset.v); else if (k === "parent" && el.parentNode) el.parentNode.remove(); else el.remove();
+}, true);
+document.addEventListener("click", ev => { const el = ev.target.closest && ev.target.closest("[data-nmore]"); if (el) S.nMore = el.dataset.nmore === "bascule" && !el.parentNode.open; }, true); // « ⋯ » du journal
 document.addEventListener("click", ev => {
   const el = ev.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act; if (el.tagName === "SELECT" || (el.tagName === "INPUT" && el.type === "checkbox")) return;
@@ -8262,7 +8529,7 @@ function homeNextMeal(k, T) {
   const meal = Object.keys(M).find(m => M[m].kcal > 0); if (!meal) return null;
   let dish = null;
   try {
-    const P = Store.get("mealplan", null), wd = JOURS_LONG[parseKey(k).getDay()];
+    const P = mealPlan(), wd = JOURS_LONG[parseKey(k).getDay()];
     const pd = (P && P.days || []).find(x => normN(x.day || "") === wd);
     const eaten = new Set((day(k).entries || []).map(e => normN(e.name)));
     const m = pd && (pd.meals || []).find(x => mealSlot(x.meal) === meal && !eaten.has(normN(x.name)));
@@ -8525,7 +8792,7 @@ function homeRecsHTML(R) {
   return head + `<div class="hrecs">${R.list.map(r => { const d = parseKey(r.k), when = `${JOUR_C[d.getDay()]} ${d.getDate()}`, sub = [r.label, when, r.before ? `avant : ${r.before}` : ""].filter(Boolean).join(" · ");
     // photo de l'exercice avec un petit 🏆 dans son coin (choix de Vuthy, 05/12) ; la 1re lettre dessous se voit si la photo manque ou ne charge pas
     let img = null; try { img = typeof exImgOf === "function" && typeof exThumb === "function" ? exImgOf(r.exId) : null; } catch (e) {}
-    const pic = `<span class="hrec-ph" aria-hidden="true"><b>${esc((r.name || "?").charAt(0).toUpperCase())}</b>${img ? `<img src="${esc(exThumb(img))}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="hrec-bd">🏆</span></span>`;
+    const pic = `<span class="hrec-ph" aria-hidden="true"><b>${esc((r.name || "?").charAt(0).toUpperCase())}</b>${img ? `<img src="${esc(exThumb(img))}" alt="" loading="lazy" data-imgko="">` : ""}<span class="hrec-bd">🏆</span></span>`;
     const subH = [r.label, when, r.before ? `avant : ${r.before}` : ""].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(" · "); // chaque morceau d'un bloc
     return `<div class="hrw" data-act="pgEx" data-v="${esc(r.exId)}" role="button" tabindex="0" aria-label="${esc(`${r.name} : ${r.setTxt}, ${sub}`)}">${pic}<span class="hrec-t"><b>${esc(r.name)}</b><span>${subH}</span></span><span class="hrec-v">${esc(r.setTxt)}</span></div>`; }).join("")}</div>`;
 }
@@ -10327,7 +10594,7 @@ function painCardHTML(swaps) {
 // S.rp = { i, tab: "sug" | "recent" | "all", q, eq, mus, hurt (ligne « J'ai mal à… » ouverte), ask (zone en attente d'accord), undo (douleur ajoutée) }
 // S.rpAll = « Tout afficher » touché (aussi les exercices proches hors de sa salle) : gardé d'un remplacement à l'autre tant que l'app reste ouverte
 function rpOpen(i) { S.rp = { i, tab: "sug", q: "", eq: "", mus: "", hurt: false, ask: null, undo: null }; openSheet(rpSheet); }
-const rpThumb = (img, x) => img ? `<div class="exvt"><img src="${exThumb(img)}" loading="lazy" alt="" onerror="this.remove()"></div>`
+const rpThumb = (img, x) => img ? `<div class="exvt"><img src="${exThumb(img)}" loading="lazy" alt="" data-imgko=""></div>`
   : `<div class="exvt">${x ? bodyThumbHTML({ prim: x.prim, sec: x.sec, focus: x.focus }) : ""}</div>`;
 function rpRow(r, opt) {
   const x = getEx(r.id), risk = r.risk && opt && opt.dim;
@@ -10410,7 +10677,7 @@ function rpTake(id) {
 // ---------- C7 · « Ne plus me le proposer » ----------
 function hideSheet(i) {
   return () => { const e = liveWorkout()?.ex[i]; if (!e) return ""; const x = getEx(e.id), img = exImgOf(e.id);
-    return `<div class="c rpc7">${img ? `<div class="exvt rpc7img"><img src="${exThumb(img)}" alt="" onerror="this.remove()"></div>` : ""}
+    return `<div class="c rpc7">${img ? `<div class="exvt rpc7img"><img src="${exThumb(img)}" alt="" data-imgko=""></div>` : ""}
       <h2>Ne plus te proposer « ${esc(x.name)} » ?</h2>
       <p class="sm mut">Il sera retiré de tes séances à venir et n'apparaîtra plus dans les suggestions. Tes anciennes séries restent dans l'historique. Tu peux le remettre dans Profil › Exercices masqués.</p>
       <button class="grow" style="width:100%" data-act="hideOk" data-i="${i}">Ne plus le proposer</button><button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Annuler</button></div>`; };
@@ -11433,7 +11700,7 @@ function svPreviewSheet() {
       : `<p class="sm mut">Pas encore d'exercice dans cette séance : ajoute-les pendant la séance.</p>`}
     <button style="width:100%;margin-top:12px" data-act="svPrevGo" data-v="${esc(n)}">Commencer</button></div>`;
 }
-const svThumb = (id, img) => `<b>${esc((getEx(id).name || "?").charAt(0).toUpperCase())}</b>${img ? `<img src="${esc(exThumb(img))}" alt="" loading="lazy" onerror="this.remove()">` : ""}`;
+const svThumb = (id, img) => `<b>${esc((getEx(id).name || "?").charAt(0).toUpperCase())}</b>${img ? `<img src="${esc(exThumb(img))}" alt="" loading="lazy" data-imgko="">` : ""}`;
 // lieu avant de commencer : pour la prochaine séance d'aujourd'hui seulement (jamais enregistré ; iPhone : StartLieu)
 function svLieuSheet() {
   const hab = lieuHabituel(), cur = S.svLieu && S.svLieu.day === todayKey() ? S.svLieu.lieu : hab;
@@ -12041,9 +12308,9 @@ setTimeout(alLoad, 900);
 // Données : document « profile » du Store, nouveaux champs seulement (diet, avoid, avoidTxt, allergies, budget, stores, kitchen, pv) ;
 // aucune clé renommée.
 //
-// Profil de départ (point sensible) : jusqu'ici, un champ absent prenait les chiffres de PROFILE_DEFAULT (core.js).
-// - Compte d'avant la mise à jour (profil déjà enregistré, ou jours notés avant le 19/12) : ces valeurs sont recopiées une fois dans son
-//   profil (pnMigrate), après la 1re synchro, pour que rien ne bouge ; ensuite « pv: 2 » marque le profil.
+// Profil de départ (point sensible) : jusqu'ici, un champ absent prenait des chiffres écrits dans le code. Depuis le 24/12, plus aucun.
+// - Compte d'avant la mise à jour (profil déjà enregistré, ou jours notés avant le 19/12) : son profil est marqué « pv: 2 » une fois
+//   (pnMigrate), après la 1re synchro ; ce qui y manque devient vide et l'app invite à le remplir (seul l'objectif de départ est gardé).
 // - Nouveau compte : valeurs neutres (PROFILE_NEUTRAL, core.js) et une invitation à remplir ; sa 1re écriture du profil reçoit « pv: 2 ».
 // Les listes et le texte sont ici ; l'écran natif de l'app iPhone les lit par le pont (pnState / pnSave).
 
@@ -12052,26 +12319,25 @@ setTimeout(alLoad, 900);
 function profileBase() {
   const sp = Store.get("profile", null);
   if (sp && sp.pv) return PROFILE_NEUTRAL;
-  if (sp && Object.keys(sp).length) return PROFILE_DEFAULT; // profil d'avant la mise à jour
-  return Store.ids("d-").some(k => k < "d-2026-12-19") ? PROFILE_DEFAULT : PROFILE_NEUTRAL; // jours notés avant : compte d'avant
+  if (sp && Object.keys(sp).length) return PROFILE_ANCIEN; // profil d'avant la mise à jour
+  return Store.ids("d-").some(k => k < "d-2026-12-19") ? PROFILE_ANCIEN : PROFILE_NEUTRAL; // jours notés avant : compte d'avant
 }
 // Recopie des valeurs utilisées jusque-là dans le profil d'un compte d'avant. Jamais avant la 1re synchro (un téléphone neuf écraserait
 // le profil du compte), jamais sur un appareil sans compte qui n'a pas encore de profil (il écraserait celui du compte à la connexion).
 function pnMigrate() {
   try {
     const sp = Store.get("profile", null);
-    if ((sp && sp.pv) || profileBase() !== PROFILE_DEFAULT) return false;
+    if ((sp && sp.pv) || profileBase() !== PROFILE_ANCIEN) return false;
     if (Store.loaded === false || Store.offline) return false;
     if (Store.mode === "cloud") { if (Store.syncing || (Store.meta && !Store.meta.lastPull)) return false; }
     else if (!sp) return false;
-    Store.set("profile", Object.assign({}, PROFILE_DEFAULT, sp || {}, { pv: 2 }));
+    Store.set("profile", Object.assign({}, PROFILE_ANCIEN, sp || {}, { pv: 2 }));
     return true;
   } catch (e) { return false; }
 }
 // champs de base pas encore remplis (pour l'invitation) : ceux du profil enregistré, pas les valeurs par défaut
 function pnMissing() {
   const sp = Store.get("profile", {}) || {};
-  if (!sp.pv && profileBase() === PROFILE_DEFAULT) return []; // compte d'avant : les valeurs d'avant comptent comme remplies
   return [["sex", "sexe"], ["age", "âge"], ["height", "taille"], ["weight", "poids"]].filter(([k]) => !sp[k]).map(([, l]) => l);
 }
 
@@ -12898,7 +13164,7 @@ document.addEventListener("change", ev => { const el = ev.target; if (el && el.d
 // Dans l'app iPhone (window.MUSCU_FILES, posé par l'app) : le fichier part au partage iOS (message « file ») et « Choisir le fichier »
 // ouvre le sélecteur de fichiers de l'iPhone (message « pickFile », l'app rappelle donRestoreText). Test : dev/testdonnees.py.
 const DON = (() => {
-  const SECRET = /key$|token|secret|^spotify$/i; // réglages jamais écrits dans le fichier (clé IA, clé des photos, jetons Spotify)
+  const SECRET = /key$|token|secret|^spotify/i; // réglages jamais écrits dans le fichier (clé IA, clé des photos, jetons Spotify)
   const KNOWN = /^(d-|w-)|^(profile|program|settings)$/;
   const isObj = v => v != null && typeof v === "object";
   const noSecret = v => { const o = Object.assign({}, v); Object.keys(o).forEach(k => { if (SECRET.test(k)) delete o[k]; }); return o; };
@@ -12916,9 +13182,9 @@ const DON = (() => {
     if (!isObj(o) || Array.isArray(o)) return null;
     const docs = o.app === "muscu" && isObj(o.docs) ? o.docs : o, date = o.app === "muscu" ? o.date || null : null;
     const ks = Object.keys(docs); if (!ks.length || !ks.some(k => KNOWN.test(k))) return null;
-    if (!ks.every(k => (docs[k] === null || isObj(docs[k])) && !/[<>"]/.test(k))) return null; // un nom de document n'a jamais ces signes (fichier piégé, 24/12)
-    const clean = {}; ks.forEach(k => { if (docs[k] != null) clean[k] = docs[k]; });
-    return { docs: clean, date };
+    if (!ks.every(k => (docs[k] === null || isObj(docs[k])) && !/[<>"]|^(__proto__|constructor|prototype)$/.test(k))) return null; // un nom de document n'a jamais ces signes (fichier piégé, 24/12)
+    const clean = {}; ks.forEach(k => { if (docs[k] != null && k !== "accord") clean[k] = docs[k]; }); // « accord » : la réponse du compte ouvert reste, jamais celle d'un fichier
+    return { docs: clean, date, cle: isObj(clean.settings) && !!(clean.settings.geminiKey || clean.settings.pollKey) };
   }
   function plan(cur, inc) {
     const add = [], same = [], diff = [];
@@ -12926,7 +13192,7 @@ const DON = (() => {
     return { add, same, diff };
   }
   // ce qu'on écrit pour un document du fichier : pour les réglages, les clés secrètes de l'app restent
-  const incoming = (k, v, cur) => (k === "settings" && isObj(v) ? Object.assign({}, v, secrets(cur)) : v);
+  const incoming = (k, v, cur) => (k === "settings" && isObj(v) ? Object.assign(noSecret(v), secrets(cur)) : v);
   // ---- tableau pour Excel en français ----
   const num = (v, d) => { const x = +v; if (!isFinite(x)) return ""; const p = 10 ** d; return String(Math.round(x * p) / p).replace(".", ","); };
   const txt = v => { const s = String(v ?? ""); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; }; // jamais lu comme une formule
@@ -12986,17 +13252,20 @@ function donCount(ids) {
   return parts.length > 1 ? parts.slice(0, -1).join(", ") + " et " + parts[parts.length - 1] : parts[0] || "";
 }
 function donRestoreText(text) {
+  if (String(text || "").length > DON_MAX) { toast("Trop gros : ce n'est pas une sauvegarde de l'app"); return false; }
   const u = DON.unpack(text); if (!u) { toast("Ce n'est pas une sauvegarde de l'app"); return false; }
   const live = liveWorkout(), p = DON.plan(Store.docs, u.docs);
-  if (live) p.add = p.add.filter(k => !(u.docs[k] && u.docs[k].live)); // jamais une 2e séance en cours (V306)
-  S.don = Object.assign({ docs: u.docs, date: u.date }, p); openSheet(donPlanSheet); return true;
+  let enCours = !!live; const vive = k => !!u.docs[k].live; // jamais une 2e séance en cours (V306), et une séance finie ne redevient jamais « en cours »
+  p.add = p.add.filter(k => !vive(k) || (!enCours && (enCours = true))); p.diff = p.diff.filter(k => !vive(k));
+  S.don = Object.assign({ docs: u.docs, date: u.date, cle: u.cle }, p); openSheet(donPlanSheet); return true;
 }
 function donPlanSheet() {
   const P = S.don; if (!P) return ""; const n = P.diff.length;
   const date = P.date ? ` du ${new Date(P.date).toLocaleDateString("fr-FR")}` : "";
   const lines = [P.add.length ? `<p class="sm" style="margin:0 0 6px"><b>${donCount(P.add)}</b> à ajouter.</p>` : "",
     n ? `<p class="sm" style="margin:0 0 6px">${n} élément${n > 1 ? "s" : ""} différent${n > 1 ? "s" : ""} de ce que tu as maintenant (${esc(P.diff.slice(0, 2).map(k => donLabel(k, Store.get(k))).join(", "))}${n > 2 ? "…" : ""}) : ta version est gardée.</p>` : "",
-    P.same.length ? `<p class="xs mut" style="margin:0 0 6px">${P.same.length} déjà dans l'app, identique${P.same.length > 1 ? "s" : ""}.</p>` : ""].join("");
+    P.same.length ? `<p class="xs mut" style="margin:0 0 6px">${P.same.length} déjà dans l'app, identique${P.same.length > 1 ? "s" : ""}.</p>` : "",
+    P.cle ? `<p class="xs mut" style="margin:0 0 6px">Par sécurité, les clés écrites dans le fichier ne sont pas reprises : remets-les dans Profil si besoin.</p>` : ""].join("");
   const none = !P.add.length && !n;
   return `<div><h2 style="margin:0 0 2px">Restaurer la sauvegarde${esc(date)}</h2><p class="xs mut" style="margin:0 0 12px">Rien de ce que tu as déjà n'est effacé sans te le demander.</p>
     ${none ? `<p class="sm">Tout est déjà dans l'app.</p>` : lines}
@@ -13006,11 +13275,15 @@ function donPlanSheet() {
 }
 // écrit en une fois (un seul enregistrement sur l'appareil), marqué à synchroniser comme Store.set
 function donWrite(ids) {
-  const P = S.don, cur = Store.get("settings", {}), now = Date.now();
-  if (!Store.meta || typeof Store.persist !== "function") { ids.forEach(k => Store.set(k, DON.incoming(k, P.docs[k], cur))); return; }
-  if (Store.fresh) Store.fresh(); // autre onglet (24/12)
+  const P = S.don, now = Date.now(); if (Store.fresh) Store.fresh(); /* autre onglet (24/12) */ const cur = Store.get("settings", {});
+  if (!Store.meta || typeof Store.persist !== "function") { ids.forEach(k => Store.set(k, DON.incoming(k, P.docs[k], cur))); return true; }
+  const old = ids.map(k => [k, Store.docs[k], Store.meta.upd[k], Store.meta.dirty[k]]), back = (o, k, v) => { if (v === undefined) delete o[k]; else o[k] = v; };
   ids.forEach(k => { Store.docs[k] = DON.incoming(k, P.docs[k], cur); Store.meta.upd[k] = now; Store.meta.dirty[k] = true; });
-  Store.persist(); Store.emit(); if (typeof Sync !== "undefined") Sync.soon();
+  if (!Store.persist()) { // appareil plein : tout revient comme avant, et on le dit
+    old.forEach(([k, d, u, y]) => { back(Store.docs, k, d); back(Store.meta.upd, k, u); back(Store.meta.dirty, k, y); }); Store.persist();
+    toast("Cet appareil est plein : rien n'a été restauré. Libère de la place, puis recommence."); return false;
+  }
+  Store.emit(); if (typeof Sync !== "undefined") Sync.soon(); return true;
 }
 function donDone(nAdd, nRep) { S.don = null; closeSheet(); toast(`Restauré : ${nAdd} ajouté${nAdd > 1 ? "s" : ""}${nRep ? ` · ${nRep} remplacé${nRep > 1 ? "s" : ""}` : ""}`); render(); }
 Object.assign(ACT, {
@@ -13024,13 +13297,13 @@ Object.assign(ACT, {
     <details style="margin-top:12px"><summary class="xs mut">Coller le texte d'une ancienne sauvegarde</summary><textarea id="impTxt" style="margin-top:8px"></textarea><button class="sec" style="width:100%;margin-top:8px" data-act="importGo">Restaurer ce texte</button></details>
     <button class="ghost" style="width:100%;margin-top:8px" data-act="closeSheet">Annuler</button></div>`),
   donPick: () => { if (donInApp()) window.ReactNativeWebView.postMessage(JSON.stringify({ type: "pickFile" })); },
-  donAdd: () => { const P = S.don; if (!P) return; donWrite(P.add); donDone(P.add.length, 0); },
+  donAdd: () => { const P = S.don; if (!P) return; if (donWrite(P.add)) donDone(P.add.length, 0); },
   donAll: () => { const P = S.don; if (!P) return; const n = P.diff.length;
     openSheet(() => `<div><h2 style="margin:0 0 4px">Remplacer ${n > 1 ? `ces ${n} éléments` : "cet élément"} ?</h2><p class="sm" style="margin:0 0 6px">Ta version actuelle sera perdue : ${esc(P.diff.slice(0, 3).map(k => donLabel(k, Store.get(k))).join(", "))}${n > 3 ? "…" : ""}.</p>
       <p class="xs mut" style="margin:0 0 12px">Ce qui n'est pas dans le fichier (séances et repas notés depuis) reste.${P.add.length ? ` Les ${P.add.length} éléments qui manquent sont ajoutés aussi.` : ""}</p>
       <div class="row" style="gap:8px"><button class="sec grow" data-act="donBack">Annuler</button><button class="grow" style="background:var(--red);color:#fff" data-act="donAllOk">Remplacer</button></div></div>`); },
   donBack: () => openSheet(donPlanSheet),
-  donAllOk: () => { const P = S.don; if (!P) return; donWrite([...P.add, ...P.diff]); donDone(P.add.length, P.diff.length); },
+  donAllOk: () => { const P = S.don; if (!P) return; if (donWrite([...P.add, ...P.diff])) donDone(P.add.length, P.diff.length); },
   donCsv: () => openSheet(() => `<div><h2 style="margin:0 0 4px">Tableau pour Excel</h2><p class="xs mut" style="margin:0 0 12px">Un fichier qui s'ouvre dans Excel, Numbers ou Google Sheets.</p>
     <div class="wmenu"><button data-act="donCsvGo" data-v="seances">Séances et séries</button><button data-act="donCsvGo" data-v="repas">Repas du journal</button></div>
     <button class="ghost" style="width:100%;margin-top:8px" data-act="closeSheet">Annuler</button></div>`),
@@ -13039,8 +13312,10 @@ Object.assign(ACT, {
     const ok = donFile(`muscu-${s ? "seances" : "repas"}-${todayKey()}.csv`, "text/csv;charset=utf-8", text); closeSheet();
     if (!ok) toast("Mets à jour l'app iPhone pour le tableau"); else if (!donInApp()) toast("Tableau enregistré"); },
 });
+const DON_MAX = 30e6; // 30 Mo : une sauvegarde complète tient dans moins de 10 (l'appareil n'en garde pas plus)
 document.addEventListener("change", ev => { const el = ev.target; if (!el || !el.dataset || el.dataset.don !== "file") return;
   const f = el.files && el.files[0]; el.value = ""; if (!f) return;
+  if (f.size > DON_MAX) { toast("Fichier trop gros : ce n'est pas une sauvegarde de l'app"); return; } // sinon la page se fige à le lire
   const r = new FileReader(); r.onload = () => donRestoreText(String(r.result || "")); r.onerror = () => toast("Fichier illisible"); r.readAsText(f); });
 
 // ===================== RÉCUPÉRER MON HISTORIQUE : RÈGLES (décision de Vuthy du 23/12/2026) =====================

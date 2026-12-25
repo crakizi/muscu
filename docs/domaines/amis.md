@@ -33,11 +33,11 @@ Source : conversation claude.ai « Amis » (99c60807-9ad1-41ad-a3a3-70905c3a1564
 - Fonctions : `viewFriends`, `frProfileView`, `frProfileCard`, `frShareBtn`, `frHooks`, `frApply`, `frBuild`, `frHash`, `frLoad`, `frLoadShares`, `frApi`, `frRpc`, `frInit`, `frOn`, `frAvail`, `frErr`, `frFriends`, `frRequests`, `frSent`, `frMeId` ; `FR_ACT`, `FR_KIND` ; actions `frEnable`, `frDisable`, `frCreate`, `frRename`, `frPublic`, `frInvite`, `frAdd`, `frAnswer`, `frOpen`, `frBack`, `frSec`, `frShare`, `frUnshare`, `frCopy`, `frRemove`, `frSetT` ; état `S.frView`, `S.frSec`, `S.frSet`, `S.frConfirm`, `S.frPrefill`.
 - SQL (`dev/schema.sql`, partie AMIS) : tables `fr_profiles`, `fr_links`, `fr_shares` ; fonctions `fr_add`, `fr_answer`, `fr_me`, `fr_leave`, `fr_is_friend`, `fr_can_see` ; politiques RLS (« fr profils le sien / lecture », « fr liens lecture / retirer », « fr partages les miens / lecture »). Testé sur Postgres 16 local : 11 tests de confidentialité OK, script relançable.
 
-### D. Sécurité avant la sortie (24/12, branche `claude/securite-avant-sortie`, pas publiée)
+### D. Sécurité avant la sortie (24/12, branche `claude/securite-avant-sortie`, ~~pas publiée~~ en ligne le 24/12, version `1798101199`)
 - **Un espace par compte sur l'appareil** (`dev/src/comptes.js`) : seul l'espace du compte connecté est envoyé ; se déconnecter n'efface rien ; notes prises sans compte et ancienne version reprises sans perte. Même règle dans `mobile/src/data/comptes.ts` (synchro native, pas encore utilisée par l'app). Test `testcomptes.py`.
 - **Fausse sauvegarde sans danger** : les valeurs venues des données passent par `esc()`, `escv()` ou `+x` là où elles s'affichent. Tout nouvel affichage doit faire pareil ; `testrestaure.py` le contrôle sur tous les écrans.
 
-### E. « Mot de passe oublié » et « Supprimer mon compte » (24/12, même branche, commit à part, pas publié)
+### E. « Mot de passe oublié » et « Supprimer mon compte » (24/12, même branche, commit à part, ~~pas publié~~ en ligne le 25/12, version `1798162301`)
 - `dev/src/moncompte.js`, script serveur `dev/supprimer-compte.sql` (jamais exécuté), test `testmoncompte.py`. Une future table (amis, partages) doit avoir `on delete cascade` vers `auth.users`, sinon la suppression du compte sera refusée.
 
 ## 3. Décisions validées par Vuthy
