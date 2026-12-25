@@ -137,8 +137,8 @@ async def ajouter(t):
   await t.reset(BASE); await t.click(".fgadd"); x = await t.txt()
   check("Ajouter : page entière, chercher, 2 icônes seulement", "Ajouter au frigo" in x and await t.n(".fgback") == 1 and [a.strip() for a in await t.pg.locator(".fgways .fgway b").all_inner_texts()] == ["Chercher", "Code-barres"], x[:200])
   check("sans recherche : « Souvent dans ton frigo » toujours là", "Souvent dans ton frigo" in x and await t.n("#fgoft [data-act=fgPlus]") >= 5)
-  q0 = (await t.item("œufs"))["qty"]; await t.click("[data-act=fgPlus][data-n='œufs']"); p = await t.item("œufs"); check("＋ : ajouté en 1 toucher avec la quantité habituelle", p["qty"] == q0 + 10 and await t.n("#fgbar [data-act=fgUndo]") == 1 and "Ajouter au frigo" in await t.txt(), p)
-  await t.click("#fgbar [data-act=fgUndo]"); check("Annuler l'ajout", (await t.item("œufs"))["qty"] == q0)
+  q0 = (await t.item("œufs"))["qty"]; await t.click("[data-act=fgPlus][data-n='œufs']"); p = await t.J("fridgeItems().filter(i => i.name === 'œufs').map(i => [i.qty, i.exp])"); check("＋ : ajouté en 1 toucher avec la quantité habituelle, sur sa propre ligne (autre date)", [a[0] for a in p] == [q0, 10] and p[0][1] != p[1][1] and await t.n("#fgbar [data-act=fgUndo]") == 1 and "Ajouter au frigo" in await t.txt(), p)
+  await t.click("#fgbar [data-act=fgUndo]"); check("Annuler l'ajout", await t.J("fridgeItems().filter(i => i.name === 'œufs').map(i => i.qty)") == [q0])
   await t.pg.fill("input[data-input=fq]", "brocoli"); await t.pg.wait_for_timeout(150); x = await t.txt("#fres"); check("recherche dans la base d'aliments", "rocoli" in x and await t.n("#fgoft") == 0 or not await t.pg.locator("#fgoft").is_visible(), x[:120])
   await t.pg.evaluate("document.activeElement.blur()"); await t.click("#fres [data-act=fridgePick] >> nth=1"); x = await t.txt()
   exp = await t.J("(() => { const d = parseKey(addDays(todayKey(), 5)); return JOURS_LONG[d.getDay()] + ' ' + d.getDate(); })()")
@@ -355,6 +355,135 @@ async def liens(t):
   await t.reset(BASE); await t.A("S.day = todayKey(); S.add = { meal: '', tab: 'search', g: 100, sel: { name: 'épinards frais', per100: { kcal: 23 } } }; ACT.selAdd()"); check("journal → frigo : retiré une seule fois", (await t.item("épinards frais"))["qty"] == 100 and await t.J("fgLogItems().filter(l => l.act === 'mange').length") == 1)
   await t.A("S.day = todayKey(); S.add = { meal: '', tab: 'search', g: 100, sel: { name: 'épinards frais', per100: { kcal: 23 } } }; ACT.selAdd()"); await t.click("[data-act=fgMonth]"); check("frigo → bilan : fini par le journal = « mangé à temps »", "100 %" in await t.txt(), await t.txt())
   U = await t.J("fridgeUrgent().map(i => [i.name, i.daysLeft])"); check("contrat fridgeUrgent : trié, avec les jours", U == [["blanc de poulet", 1], ["yaourt grec", 2]], U)
+
+# ---------- relecture du 25/12 : un test par défaut trouvé ----------
+ADD = lambda n, g: f"S.day = todayKey(); S.add = {{ meal: '', tab: 'search', g: {g}, sel: {{ name: '{n}', per100: {{ kcal: 110, p: 23, c: 0, f: 2 }} }} }}; ACT.selAdd()"
+SYNC = "const F = clone(fridgeDoc()); F.items.find(i => i.id === 'oe').qty = 6; F.items.push({ id: 'neuf', name: 'lait', qty: 1000, unit: 'g', zone: 'frigo' }); Store.set('fridge', F)"  # arrive d'un autre appareil
+@section
+async def r01_annuler(t):
+  I = "Object.fromEntries(fridgeItems().map(i => [i.id, i.qty]))"
+  await t.reset(BASE, {"batch": {"items": [{"id": "b1", "name": "Bolognaise", "portions": 4, "left": 2, "portionG": 350, "per": P(610, 42, 70, 16), "date": "@0"}]}}); await t.click(".fgrow[data-fgid=po] .fgfront"); await t.click(".fghow .fgchip >> nth=1"); await t.click("[data-act=fgEat]")
+  await t.A(SYNC); await t.A("const d = clone(day(todayKey())); d.entries.push(makeEntry({ name: 'Pomme', per100: { kcal: 50 } }, 100, '')); d.weight = 80; saveDay(todayKey(), d)"); await t.click("#fgbar [data-act=fgUndo]"); q = await t.J(I)
+  check("1. Annuler garde ce qui est arrivé entre-temps au frigo", q.get("po") == 600 and q.get("oe") == 6 and q.get("neuf") == 1000, q)
+  check("1. … et au journal : seule la ligne du geste part", await t.J("[day(todayKey()).entries.map(e => e.name), day(todayKey()).weight]") == [["Pomme"], 80] and await t.J("fgLogItems().length") == 0, await t.J("day(todayKey())"))
+  await t.click(".fgrow[data-fgid=po] .fgfront"); await t.click(".fghow .fgchip >> nth=1"); await t.click("[data-act=fgEat]"); await t.A("const F = clone(fridgeDoc()); F.items.find(i => i.id === 'po').qty -= 100; Store.set('fridge', F)"); await t.click("#fgbar [data-act=fgUndo]")
+  check("1. le même produit a bougé ailleurs : seule la part du geste revient (300 − 100 + 300)", (await t.J(I))["po"] == 500, await t.J(I))
+  await t.A("fgDo('ep', 'jete')"); await t.A("const F = clone(fridgeDoc()); F.items.find(i => i.id === 'oe').qty = 5; Store.set('fridge', F)"); await t.click("#fgbar [data-act=fgUndo]"); q = await t.J(I); check("1. produit fini : revient en entier, sans toucher au reste", q.get("ep") == 200 and q["oe"] == 5, q)
+  await t.A("fgLeftDo('b1', 1, 'mange')"); await t.A("const B = clone(Store.get('batch')); B.items.push({ id: 'b2', name: 'Soupe', portions: 2, left: 2, per: { kcal: 1, p: 0, c: 0, f: 0 } }); Store.set('batch', B)"); await t.click("#fgbar [data-act=fgUndo]"); check("1. restes : la portion revient, la nouvelle préparation reste", await t.J("batchItems().map(b => [b.id, b.left])") == [["b1", 2], ["b2", 2]], await t.J("batchItems()"))
+  await t.reset(BASE, {"shoplist": {"items": [{"id": "s1", "name": "saumon", "qty": 300, "unit": "g", "aisle": "viande", "done": True, "tor": True, "got": 300, "src": "main"}], "log": []}}); await t.click(".fgtorow"); await t.click("[data-act=fgStoreAll]"); await t.A("saveShop(d => d.items.push({ id: 's2', name: 'pain', qty: 1, unit: 'pc', aisle: 'autre', done: false, src: 'main' }))"); await t.A("fridgeAdd([{ name: 'saumon', qty: 100, unit: 'g', zone: 'frigo', cat: 'poisson', kind: 'dlc', exp: fridgeItems().find(i => i.name === 'saumon').exp }])"); await t.click("#fgbar [data-act=fgUndo]")
+  check("1. courses rangées puis Annuler : l'article ajouté depuis reste sur la liste", await t.J("shopAll().map(s => [s.id, !!s.tor])") == [["s1", True], ["s2", False]], await t.J("shopAll()")); check("1. … et ce qui a été ajouté depuis au même produit reste au frigo", (await t.item("saumon") or {}).get("qty") == 100, await t.item("saumon"))
+  R = [{"id": "ri", "name": "riz basmati", "qty": 1000, "unit": "g", "zone": "placard", "cat": "feculent", "lvl": "entame"}]
+  await t.reset(R); await t.A("fgDo('ri', 'mange')"); await t.A("shopSync('plan', 'x', [{ name: 'riz basmati', g: 500 }])"); await t.click("#fgbar [data-act=fgUndo]"); check("1. liste : le besoin de la diète arrivé depuis reste", await t.J("shopAll().map(s => Object.keys(s.srcs || {}))") == [["plan"]] and (await t.item("riz basmati"))["lvl"] == "entame", await t.J("shopAll()"))
+
+@section
+async def r03_decongele(t):
+  I = [{"id": "p", "name": "blanc de poulet", "qty": 500, "unit": "g", "zone": "congel", "cat": "viande", "kind": "ddm", "exp": "@110", "expAuto": True, "frozen": "@-10", "thaw": "@4"}]
+  await t.reset(I); await t.A("ACT.fridgeEdit({ dataset: { v: 'p' } }); ACT.fgEdit({ dataset: { v: 'p' } })"); await t.pg.select_option("#fiZ", "frigo"); await t.click("[data-act=fridgeSave]"); p = await t.item("blanc de poulet"); m = await t.J("fgProp('blanc de poulet', { cat: 'viande', zone: 'frigo', opened: true, thawed: true }).exp")
+  check("3. Modifier › Frigo pour un produit congelé : même date courte que « Mettre au frigo »", p["exp"] == m and p["kind"] == "dlc" and p["expAuto"] and not p.get("frozen") and not p.get("thaw"), p)
+  check("3. … et la nouvelle date est dite", "à finir avant" in " ".join(await t.pg.locator(".toast").all_inner_texts()), await t.pg.locator(".toast").all_inner_texts())
+  await t.reset(I); await t.A("ACT.fridgeEdit({ dataset: { v: 'p' } }); ACT.fgEdit({ dataset: { v: 'p' } })"); await t.pg.select_option("#fiZ", "frigo"); await t.pg.fill("#fiE", "2031-01-02"); await t.click("[data-act=fridgeSave]"); check("3. une date écrite par la personne est gardée", (await t.item("blanc de poulet"))["exp"] == "2031-01-02")
+  await t.reset(BASE); await t.A("ACT.fridgeEdit({ dataset: { v: 'po' } }); ACT.fgEdit({ dataset: { v: 'po' } })"); await t.pg.select_option("#fiZ", "congel"); await t.click("[data-act=fridgeSave]"); p = await t.item("blanc de poulet"); check("3. et dans l'autre sens : même date que « Congeler »", p["exp"] == await t.J("addDays(todayKey(), 120)") and p["frozen"] == await t.J("todayKey()"), p)
+
+@section
+async def r04_ouvert(t):
+  MOCK = "csProp = (n, o) => ({ days: o && o.opened ? 2 : 300, kind: o && o.opened ? 'dlc' : 'ddm', src: '', approx: true }); 0"
+  C = lambda e: [{"id": "c", "name": "compote", "qty": 400, "unit": "g", "zone": "frigo", "cat": "fruit", "kind": "ddm", "exp": e}]
+  await t.reset(C("@200")); await t.pg.evaluate(MOCK); await t.A("fgOpenedToday('c')"); p = await t.item("compote"); check("4. ouvert : la date courte est « à consommer jusqu'au »", p["exp"] == await t.J("addDays(todayKey(), 2)") and p["kind"] == "dlc", p)
+  await t.A("const F = clone(fridgeDoc()); F.items[0].exp = addDays(todayKey(), -1); Store.set('fridge', F)"); check("4. … dépassée : jamais « souvent bon après »", await t.J("fgPill(fridgeItems()[0])[1]") == "red")
+  await t.reset(C("@1")); await t.pg.evaluate(MOCK); await t.A("fgOpenedToday('c')"); p = await t.item("compote"); check("4. date déjà plus proche : elle ne s'allonge pas, mais devient stricte", p["exp"] == await t.J("addDays(todayKey(), 1)") and p["kind"] == "dlc", p)
+  await t.reset(C("@-3")); await t.pg.evaluate(MOCK); await t.A("fgOpenedToday('c')"); p = await t.item("compote"); check("4. « de préférence avant » dépassé puis ouvert : 2 jours, pas « périmé » tout de suite", p["exp"] == await t.J("addDays(todayKey(), 2)") and p["kind"] == "dlc", p)
+
+@section
+async def r05_lots(t):
+  Y = {"id": "y", "name": "yaourt", "qty": 2, "unit": "pc", "gPerPc": 125, "zone": "frigo", "cat": "laitier", "kind": "dlc", "exp": "@5", "per100": P(60, 4, 5, 3)}
+  L = "fridgeItems().map(i => [i.qty, i.gPerPc])"; new = lambda **k: json.dumps(dict({k2: v for k2, v in Y.items() if k2 != "id"}, exp=None, qty=4, **{}) | k).replace('"@5"', "addDays(todayKey(), 5)").replace('"@9"', "addDays(todayKey(), 9)")
+  async def add(**k): await t.reset([Y]); await t.A(f"fridgeAdd([{new(**k)}])"); return await t.J(L)
+  x = await add(exp="@9", gPerPc=150); check("5. autre date et autre poids : deux lignes, 850 g en tout", x == [[2, 125], [4, 150]] and await t.J("fridgeItems().reduce((s, i) => s + haveG(i), 0)") == 850, x)
+  check("5. même date, même poids : une seule ligne", await add(exp="@5") == [[6, 125]]); check("5. autre poids seul : deux lignes", len(await add(exp="@5", gPerPc=150)) == 2); check("5. autre sorte de date : deux lignes", len(await add(exp="@5", kind="ddm")) == 2)
+  check("5. autres valeurs : deux lignes", len(await add(exp="@5", per100=P(95, 9, 4, 5))) == 2); check("5. sans date : pas mélangé au lot daté", len(await add()) == 2)
+  await t.reset([Y, dict(Y, id="y2", exp="@9")]); check("5. anciennes données : rien ne change tout seul", await t.J(L) == [[2, 125], [2, 125]])
+
+@section
+async def r06_noter(t):
+  I = [{"id": "x", "name": "zorglub maison", "qty": 300, "unit": "g", "zone": "frigo", "cat": "autre"}]; MOCK = "window.NB = 0; window.aiMealText = () => { NB++; return new Promise(r => { window.REP = r; }); }; window.itemsFromAI = () => [{ name: 'zorglub', grams: 300, per100: { kcal: 100, p: 1, c: 1, f: 1 } }]; 0"
+  n = "(day(todayKey()).entries || []).length"
+  await t.reset(I); await t.pg.evaluate(MOCK); await t.A("fgDo('x', 'mange')"); await t.click("#fgbar [data-act=fgNote]"); await t.click("#fgbar [data-act=fgUndo]"); await t.A("REP({})", 200); check("6. Annuler pendant le calcul : rien n'est noté ensuite", await t.J(n) == 0 and (await t.item("zorglub maison"))["qty"] == 300)
+  await t.reset(I); await t.pg.evaluate(MOCK); await t.A("fgDo('x', 'mange'); ACT.fgNote(); ACT.fgNote()"); await t.A("REP({})", 200); check("6. deux appuis rapides : un seul calcul, une seule ligne", await t.J(f"[NB, {n}]") == [1, 1], await t.J(f"[NB, {n}]"))
+  await t.reset(I); await t.pg.evaluate(MOCK); await t.A("fgDo('x', 'mange'); ACT.fgNote(); fgBarClose()"); await t.A("REP({})", 200); check("6. la barre fermée sans Annuler : le repas demandé est bien noté", await t.J(n) == 1)
+
+@section
+async def r07_r08_deux_fois(t):
+  E = "day(todayKey()).entries.map(e => e.name)"
+  await t.reset(BASE); await t.click(".fgrow[data-fgid=po] .fgfront"); await t.pg.click(".fghow .fgchip:has-text('150 g')"); await t.click("[data-act=fgEat]"); await t.A("const d = clone(day(todayKey())); d.entries = []; saveDay(todayKey(), d)"); await t.A(ADD("Blanc de poulet", 150)); await t.click("[data-act=fgSame]")
+  check("7. ligne effacée puis resaisie, « C'est le même » : le repas reste compté", await t.J(E) == ["Blanc de poulet"] and (await t.item("blanc de poulet"))["qty"] == 450, await t.J(E))
+  M = {"days": [{"day": "Lundi", "meals": [{"meal": "Déjeuner", "name": "Poulet riz", "kcal": 500, "p": 40, "c": 50, "f": 10, "ingredients": [{"name": "blanc de poulet", "g": 150}, {"name": "œufs", "g": 60}]}]}]}
+  EAT = "S.day = todayKey(); const m = Store.get('mealplan').days[0].meals[0]; updDay(d => d.entries.push(makeEntry({ name: m.name, per100: { kcal: 238 } }, 210, ''))); m.ingredients.forEach(i => fridgeConsume(i.name, i.g))"  # ce que fait tout écran qui note un repas
+  await t.reset(BASE, {"mealplan": M}); await t.click(".fgrow[data-fgid=po] .fgfront"); await t.pg.click(".fghow .fgchip:has-text('150 g')"); await t.click("[data-act=fgEat]"); await t.A(EAT, 300); x = await t.txt("#sheet"); check("8. un repas de la semaine contient un produit déjà « Mangé » : la question est posée", "Déjà noté depuis le frigo ?" in x and (await t.item("blanc de poulet"))["qty"] == 450, x)
+  check("8. … les autres ingrédients sont bien retirés", (await t.item("œufs"))["qty"] == 9); await t.click("[data-act=fgSame]"); check("8. « C'est le même » : le repas reste, la ligne du frigo part, rien n'est retiré deux fois", await t.J(E) == ["Poulet riz"] and (await t.item("blanc de poulet"))["qty"] == 450, await t.J(E))
+  await t.reset(BASE, {"mealplan": M}); await t.A("fgTake('po', 150, 'mange')"); await t.A(EAT, 300); await t.click("[data-act=fgOtherMeal]"); check("8. « Un autre repas » : retiré du frigo", (await t.item("blanc de poulet"))["qty"] == 300)
+  await t.reset(BASE, {"recipes": R1}); await t.A("fgTake('po', 150, 'mange')"); await t.A("S.day = todayKey(); S.recPortions = 1; ACT.recAdd({ dataset: { v: 'r1' } })", 300); check("8. une recette aussi", "Déjà noté depuis le frigo ?" in await t.txt("#sheet"))
+  await t.reset(BASE); await t.A("fgTake('po', 150, 'mange')"); R = await t.J("(() => { const W = fgSee(todayKey()); fridgeConsume('blanc de poulet', 150); const r = W(); return [r.dup.length]; })()"); await t.pg.wait_for_timeout(200); check("8. app iPhone : une phrase, pas de fenêtre web en plus", R == [1] and await t.J("!!S.sheet") is False, R)
+  await t.A("(() => { const W = fgSee(addDays(todayKey(), -1)); fridgeConsume('blanc de poulet', 100); W(); })()", 200); check("8. app iPhone, un autre jour : pas de question, retiré", await t.J("!!S.sheet") is False and (await t.item("blanc de poulet"))["qty"] == 350, await t.item("blanc de poulet"))
+
+@section
+async def r09_r10_quantites(t):
+  F = [{"id": "a", "name": "fromage", "qty": 200, "unit": "g", "zone": "frigo", "cat": "fromage", "exp": "@9"}, {"id": "b", "name": "fromage", "qty": 50, "unit": "g", "zone": "frigo", "cat": "fromage", "exp": "@2", "opened": "@0"}]; q = "fridgeItems().map(i => [i.id, i.qty])"
+  await t.reset(F); r = await t.J("(x => [x.id, x.qty])(fridgeConsume('fromage', 120))"); check("9. 120 g pris sur deux paquets : le plus proche d'abord, puis l'autre", await t.J(q) == [["a", 130]] and r == ["b", 0], (await t.J(q), r)); check("9. l'historique garde les deux parts", await t.J("fgLogItems().map(l => l.g).sort()") == [50, 70], await t.J("fgLogItems()"))
+  await t.reset(F); check("9. « ce que j'ai déjà » additionne les paquets", await t.J("shopHave('fromage', 'g').q") == 250); await t.A("shopSync('plan', 'x', [{ name: 'fromage', g: 300 }])"); check("9. courses : il manque 50 g, pas 250", await t.J("shopItems().map(s => s.qty)") == [50], await t.J("shopItems()"))
+  check("9. le stock rendu avec le produit est le total (« Ma semaine » s'en sert)", await t.J("haveG(shopHave('fromage', 'g').it)") == 250)
+  await t.reset(F + [{"id": "c", "name": "fromage de chèvre", "qty": 100, "unit": "g", "zone": "frigo", "cat": "fromage"}]); await t.A("fridgeConsume('fromage', 400)"); check("9. jamais pris sur un autre produit", await t.J(q) == [["c", 100]], await t.J(q))
+  R = lambda a, b: [{"id": "1", "name": "riz basmati", "qty": 500, "unit": "g", "zone": "placard", "cat": "feculent", "lvl": a, "exp": "@100"}, {"id": "2", "name": "riz basmati", "qty": 1000, "unit": "g", "zone": "placard", "cat": "feculent", "lvl": b, "exp": "@300"}]
+  await t.reset(R("presque", "plein")); await t.A("shopSync('plan', 'x', [{ name: 'riz basmati', g: 300 }])"); check("9. placard : un paquet presque fini et un plein = pas à racheter", await t.J("shopItems().length") == 0); await t.reset(R("entame", "plein")); await t.A("ACT.fgLvl({ dataset: { v: '1', l: 'presque' } })"); check("9. … et « Presque fini » n'ajoute rien à la liste tant qu'il en reste un plein", await t.J("shopItems().length") == 0 and "liste de courses" not in " ".join(await t.pg.locator(".toast").all_inner_texts()))
+  await t.reset([{"id": "k", "name": "kiwitruc", "qty": 4, "unit": "pc", "zone": "frigo", "cat": "fruit"}], go=False); await t.A("saveMyFood({ name: 'kiwitruc', per100: { kcal: 60 }, unit: 60 }); fridgeConsume('kiwitruc', 60)")
+  check("10. ancien produit en pièces : 60 g = 1 pièce partout", (await t.item("kiwitruc"))["qty"] == 3 and await t.J("[haveG(fridgeItems()[0]), fgG(fridgeItems()[0], 1), shopHave('kiwitruc', 'g').q]") == [180, 60, 180], await t.J("[fridgeItems()[0], haveG(fridgeItems()[0]), shopHave('kiwitruc', 'g').q]"))
+
+@section
+async def r11_demi_portion(t):
+  await t.reset([], {"batch": {"items": [{"id": "b", "name": "Chili", "portions": 2, "left": 0.5, "portionG": 400, "per": P(600, 40, 60, 20), "date": "@0"}]}}); await t.A("S.day = todayKey(); CZ_ACT.czBatchEat({ dataset: { v: 'b' } })"); e = await t.J("day(todayKey()).entries")
+  check("11. demi-portion restante : 300 kcal, 200 g, stock à 0", await t.J("batchItems()[0].left") == 0 and e[0]["g"] == 200 and round(e[0]["n"]["kcal"]) == 300, (e, await t.J("batchItems()")))
+  await t.reset([], {"batch": {"items": [{"id": "b", "name": "Chili", "portions": 2, "left": 2, "portionG": 400, "per": P(600, 40, 60, 20), "date": "@0"}]}}); await t.A("S.day = addDays(todayKey(), -1); CZ_ACT.czBatchEat({ dataset: { v: 'b' } })"); check("11. toujours notée au jour affiché dans le journal", await t.J("[(day(todayKey()).entries || []).length, day(addDays(todayKey(), -1)).entries.length, batchItems()[0].left]") == [0, 1, 1])
+
+@section
+async def r12_r13_courses(t):
+  await t.reset([], {"prices": {"items": {"saumon": {"name": "saumon", "price": 20, "per": "kg"}}}, "shoplist": {"items": [{"id": "s", "name": "saumon", "qty": 300, "unit": "g", "aisle": "viande", "done": False, "src": "main"}], "log": []}})
+  await t.go("courses"); await t.click("input[data-act=czShopChk]"); await t.click(".fgtorow"); await t.click("[data-act=fgStoreAll]"); await t.go("courses"); await t.click(".fgfold summary"); x = await t.txt(".fgfold"); check("12. article déjà rangé : « Racheter », pas « Remettre »", "Racheter" in x and "Remettre" not in x, x)
+  await t.click("[data-act=czShopBack]"); S2 = await t.J("shopAll().map(s => [s.done, s.qty, !!s.rg])"); check("12. racheter = un nouvel article ; le premier achat garde son rangement", sorted(S2, key=str) == sorted([[True, 300, True], [False, 300, False]], key=str), S2)
+  await t.click("input[data-act=czShopChk]"); check("12. deux vrais achats = payés deux fois", await t.J("weekSpent()") == 12, await t.J("weekSpent()"))
+  await t.reset([], {"prices": {"items": {"saumon": {"name": "saumon", "price": 20, "per": "kg"}}}, "shoplist": {"items": [{"id": "s", "name": "saumon", "qty": 300, "unit": "g", "aisle": "viande", "done": False, "src": "main"}], "log": []}}); await t.go("courses"); await t.click("input[data-act=czShopChk]"); await t.A("ACT.fgStore(); ACT.fgStoreNo({ dataset: { v: 's' } })"); await t.go("courses"); await t.click(".fgfold summary"); x = await t.txt(".fgfold"); await t.click("[data-act=czShopBack]"); check("12. pas rangé : « Remettre » corrige le même article, et l'achat n'est plus compté", "Remettre" in x and await t.J("[shopAll().length, shopAll()[0].done, weekSpent()]") == [1, False, 0], (x, await t.J("[shopAll(), weekSpent()]")))
+  hand = "saveShop(d => d.items.push({ id: 't', name: 'NOM', qty: 2, unit: 'pc', aisle: 'fl', done: false, src: 'main' }))"
+  await t.reset([]); await t.A("saveMyFood({ name: 'tomatine', per100: { kcal: 20 }, unit: 120 })"); await t.A(hand.replace("NOM", "tomatine")); await t.A("shopSync('rec:x', 'Salade', [{ name: 'tomatine', g: 300 }])"); check("13. 2 pièces à la main + 300 g : 540 g, jamais 302", await t.J("shopItems().map(s => [s.qty, s.unit])") == [[540, "g"]], await t.J("shopItems()"))
+  await t.A("shopSync('rec:x', '', [])"); check("13. recette retirée : mes 2 pièces reviennent telles quelles", await t.J("shopItems().map(s => [s.qty, s.unit])") == [[2, "pc"]], await t.J("shopAll()"))
+  await t.reset([]); await t.A(hand.replace("NOM", "machintruc")); await t.A("shopSync('rec:x', 'Salade', [{ name: 'machintruc', g: 300 }])"); check("13. poids d'une pièce inconnu : deux lignes, rien d'additionné", await t.J("shopItems().map(s => [s.qty, s.unit])") == [[2, "pc"], [300, "g"]], await t.J("shopItems()"))
+  await t.reset([]); await t.A("saveMyFood({ name: 'tomatine', per100: { kcal: 20 }, unit: 120 }); shopSync('rec:x', 'Salade', [{ name: 'tomatine', g: 300 }])"); await t.go("courses"); await t.pg.fill("#czShopN", "2 tomatine"); await t.click("[data-act=czShopAdd]"); check("13. ajouté à la main après la recette : converti aussi", await t.J("shopItems().map(s => [s.qty, s.unit])") == [[540, "g"]], await t.J("shopItems()"))
+
+@section
+async def r14_deux_gestes(t):
+  await t.reset(BASE[3:5]); A = await t.pg.locator(".fgrow[data-fgid=oe] .fgfront").bounding_box(); B = await t.pg.locator(".fgrow[data-fgid=em] .fgfront").bounding_box(); m = t.pg.mouse
+  async def go(b, dx, n): await m.move(b["x"] + 330, b["y"] + 20); await m.down(); [await m.move(b["x"] + 330 + dx * i / n, b["y"] + 20) for i in range(1, n + 1)]
+  await go(A, -90, 3); await m.up(); await go(B, -100, 3); await t.pg.evaluate("window.LIGNE = document.querySelector('.fgrow[data-fgid=em]'); 0"); await t.pg.wait_for_timeout(320); x = await t.J("[S.dragging, LIGNE.isConnected, /translateX\\(-/.test(LIGNE.querySelector('.fgfront').style.transform)]"); check("14. deux gestes rapprochés : le 2e n'est ni coupé ni redessiné", x == [True, True, True], x)
+  await m.up(); await t.pg.wait_for_timeout(350); check("14. … puis il se termine normalement", await t.J("[!!S.dragging, S.fgOpen && S.fgOpen.id]") == [False, "em"] and await t.n(".fgrow.openl") == 1, await t.J("S.fgOpen"))
+  await t.reset(BASE[3:5]); await go(A, -300, 4); await m.up(); await go(B, -100, 3); await t.pg.wait_for_timeout(320); x = await t.J("[S.dragging, !!fridgeItems().find(i => i.id === 'oe')]"); await m.up(); await t.pg.wait_for_timeout(350); check("14. 1er geste jusqu'au bout : fait quand même, et l'écran suit après le 2e", x == [True, False] and await t.n(".fgrow[data-fgid=oe]") == 0 and await t.n(".fgrow.openl[data-fgid=em]") == 1, x)
+  await t.reset(BASE[3:5]); await go(A, -90, 3); await m.up(); await m.move(B["x"] + 200, B["y"] + 20); await m.down(); await t.pg.wait_for_timeout(300); await m.up(); await t.pg.wait_for_timeout(300); check("14. un simple toucher juste après un geste : l'écran n'est pas bloqué", await t.J("!!S.dragging") is False)
+
+@section
+async def r15_argent(t):
+  j = lambda i, n, **k: dict({"id": i, "t": 1, "day": "@0", "act": "jete", "name": n, "g": 100, "fin": True}, **k)
+  await t.reset(BASE, {"fridgelog": {"items": [j("1", "pain", cost=2, cur="EUR"), j("2", "salade", cost=3, cur="USD"), j("3", "truc"), j("4", "bidule")]}}); await t.click("[data-act=fgMonth]"); x = await t.txt()
+  check("15. deux monnaies : jamais additionnées", "2,00 €" in x and "3,00 $" in x and "5,00" not in x, x); check("15. prix inconnus : dits", "2 produits sans prix" in x, x)
+  await t.reset(BASE, {"fridgelog": {"items": [j("3", "truc")]}}); await t.click("[data-act=fgMonth]"); x = await t.txt(); check("15. aucun prix connu : pas de total, et on le dit", "€" not in x and "1 produit sans prix" in x, x)
+  await t.reset([], {"prices": {"items": {"machintruc": {"name": "machintruc", "price": 10, "per": "kg"}, "bidule": {"name": "bidule", "price": 2, "per": "pc"}}}}); check("15. prix au kilo sans poids d'une pièce (et l'inverse) : inconnu, pas inventé", await t.J("[costOf('machintruc', 0, 3), costOf('bidule', 300, 0), costOf('machintruc', 500, 0), costOf('bidule', 0, 2)]") == [None, None, 5, 4], await t.J("[costOf('machintruc', 0, 3), costOf('bidule', 300, 0)]"))
+  await t.reset([], {"prices": {"week": 40, "items": {"saumon": {"name": "saumon", "price": 20, "per": "kg"}}}, "shoplist": {"items": [{"id": "a", "name": "saumon", "qty": 300, "unit": "g", "aisle": "viande", "done": False, "src": "main"}, {"id": "b", "name": "machintruc", "qty": 1, "unit": "pc", "aisle": "autre", "done": False, "src": "main"}, {"id": "c", "name": "bidulon", "qty": 1, "unit": "pc", "aisle": "autre", "done": False, "src": "main"}], "log": [{"id": "z", "t": 0, "cost": 9, "cur": "USD"}]}})
+  await t.A("saveShop(d => { d.log[0].t = Date.now(); })")
+  await t.A("shopSync('plan', 'x', [{ name: 'saumon', g: 100 }]); shopSync('plan', 'x', [{ name: 'saumon', g: 100 }, { name: 'truquette', g: 50 }])"); check("15. bandeau des changements : un article sans prix est dit", "1 sans prix" in await t.J("shopLastHTML(shopDoc())"), await t.J("shopLastHTML(shopDoc())")); await t.A("shopSync('plan', 'x', [])")
+  check("15. budget de la semaine : une dépense dans une autre monnaie n'est pas additionnée", await t.J("weekSpent()") == 0, await t.J("weekSpent()"))
+  await t.A("ACT.czShopChk({ blur() {}, checked: true, dataset: { v: 'c' } })"); await t.go("courses"); await t.click("[data-act=czFold][data-v=budget]"); x = await t.txt(); check("15. budget : l'achat et l'article sans prix sont dits", "1 achat sans prix" in x and "1 article sans prix" in x, x)
+
+@section
+async def r16_rappel(t):
+  I = [{"id": "p", "name": "poulet", "qty": 500, "unit": "g", "zone": "congel", "cat": "viande", "exp": "@90"}]; H = lambda h: f"const D0 = Date, d0 = new D0(); d0.setHours({h}, 0, 0, 0); const dec = d0 - D0.now(); window.Date = class extends D0 {{ constructor(...a) {{ if (a.length) super(...a); else super(D0.now() + dec); }} static now() {{ return D0.now() + dec; }} }}"
+  await t.reset(I); await t.A(H(19)); await t.A("ACT.fgThawDay({ dataset: { v: 'p' } })"); check("rappel : après 18 h, « demain » n'est plus proposé", await t.J("document.querySelector('#fgThawD').min") == await t.J("addDays(todayKey(), 2)"))
+  await t.pg.evaluate("document.querySelector('#fgThawD').value = addDays(todayKey(), 1); 0"); await t.click("[data-act=fgThawSet]"); x = " ".join(await t.pg.locator(".toast").all_inner_texts()); check("rappel : demain après 18 h = aucune promesse, on dit de le sortir maintenant", "Sors-le maintenant" in x and not (await t.item("poulet")).get("thaw"), x)
+  await t.reset(I); await t.A(H(10)); await t.A("ACT.fgThawDay({ dataset: { v: 'p' } })"); await t.pg.evaluate("document.querySelector('#fgThawD').value = addDays(todayKey(), 1); 0"); await t.click("[data-act=fgThawSet]"); check("rappel : demain avant 18 h, toujours possible", (await t.item("poulet")).get("thaw") == await t.J("addDays(todayKey(), 1)"))
 
 async def main():
   srv = subprocess.Popen(["python3", "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)

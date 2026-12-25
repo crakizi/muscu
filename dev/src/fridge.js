@@ -20,29 +20,48 @@ function fridgeFindName(name) {
   const nw = W(n);
   return items.find(i => normN(i.name) === n) || items.find(i => { const mw = W(normN(i.name)); if (!mw.length || !nw.length) return false; const [a, b] = mw.length <= nw.length ? [mw, nw] : [nw, mw]; return a.every(w => b.some(x => x === w || x === w + "s" || w === x + "s")); }) || null;
 }
+// tous les lots de l'aliment trouvé (même nom, dates ou paquets différents), dans l'ordre où on les finit : le congélateur en dernier,
+// puis la date la plus proche. Un autre produit au nom proche (« fromage de chèvre » pour « fromage ») n'est jamais un lot du même.
+function fridgeLots(name) {
+  const it = fridgeFind(name); if (!it) return []; const alt = typeof alSameFood === "function" ? alSameFood(it.name).map(normN) : [], n = normN(it.name);
+  const L = fridgeItems().map((i, k) => [i, k]).filter(([i]) => i.id !== it.id && (normN(i.name) === n || alt.includes(normN(i.name))))
+    .sort((a, b) => (a[0].zone === "congel") - (b[0].zone === "congel") || (a[0].exp || "9").localeCompare(b[0].exp || "9") || a[1] - b[1]).map(x => x[0]);
+  return [it, ...L];
+}
+// CONTRAT : tout ce qu'il y a chez soi d'un aliment, en grammes : { lots, g, it } (it = 1er lot, avec la quantité totale) ; rien = null
+function fridgeStock(name) { const lots = fridgeLots(name); if (!lots.length) return null; const g = lots.reduce((t, i) => t + haveG(i), 0); return { lots, g, it: lots.length > 1 ? Object.assign({}, lots[0], { qty: g, unit: "g" }) : lots[0] }; }
 // quand il mange quelque chose qui est dans le frigo, on le retire (journal, recette, préparation, plan, « Copier hier », pont de l'iPhone).
 // Placard sans peser (riz, pâtes, huile…) : pas de grammes, « Plein » passe à « Entamé » et la quantité ne bouge pas.
 // Déjà marqué « Mangé » depuis le frigo aujourd'hui : on demande avant de retirer une 2e fois (frigo.js, fgDupHit).
 function fridgeConsume(name, g) {
-  const it = fridgeFind(name);
   if (g > 0 && fgDupHit(name, g)) return null;
-  if (!it || !(g > 0)) return null;
-  const items = clone(fridgeDoc().items || []); const x = items.find(i => i.id === it.id);
-  if (fgStaple(x)) { if (x.lvl === "plein") { x.lvl = "entame"; saveFridgeItems(items); } return x; }
-  const was = haveG(x);
-  x.qty = x.unit === "pc" ? x.qty - g / (x.gPerPc || 100) : x.qty - g;
-  if (x.qty <= 0.05) x.qty = 0;
-  saveFridgeItems(items.filter(i => i.qty > 0));
-  fgLog({ act: "mange", name: x.name, g: r0(Math.min(g, was)), from: "journal", jrnl: true, fin: !x.qty });
-  return x;
+  const lots = fridgeLots(name); if (!lots.length || !(g > 0)) return null;
+  const items = clone(fridgeDoc().items || []), logs = []; let left = g, first = null;
+  for (const l of lots) { // un paquet après l'autre, jusqu'à la quantité mangée
+    const x = items.find(i => i.id === l.id); first = first || x;
+    if (fgStaple(x)) { if (x.lvl === "plein") x.lvl = "entame"; break; }
+    const was = haveG(x), n = Math.min(left, was);
+    x.qty = x.unit === "pc" ? x.qty - n / pcG(x) : x.qty - n;
+    if (x.qty <= 0.05) x.qty = 0;
+    logs.push({ act: "mange", name: x.name, g: r0(n), from: "journal", jrnl: true, fin: !x.qty }); left -= n; if (left <= 0.05) break;
+  }
+  saveFridgeItems(items.filter(i => i.qty > 0)); logs.forEach(fgLog);
+  return first;
 }
 // champs facultatifs d'un produit (25/12) : kind « dlc » | « ddm », expAuto (date proposée), opened (jour), lvl (placard), frozen, thaw
+// Même ligne seulement si c'est vraiment le même lot : nom, unité, endroit, date et sorte de date, poids d'une pièce, valeurs.
+function fgSameLot(i, n) {
+  if (normN(i.name) !== normN(n.name) || (i.unit || "g") !== n.unit || (i.zone || "frigo") !== n.zone || i.opened) return false;
+  if ((i.exp || null) !== (n.exp || null) || (n.exp && fgKind(i) !== fgKind(n)) || (i.frozen || null) !== (n.frozen || null)) return false;
+  if (n.unit === "pc" && (i.gPerPc || null) !== (n.gPerPc || null) && Math.abs(pcG(i) - pcG(n)) > 0.5) return false;
+  return !i.per100 || !n.per100 || ["kcal", "p", "c", "f"].every(k => Math.abs((+i.per100[k] || 0) - (+n.per100[k] || 0)) <= 0.5);
+}
 function fridgeAdd(list, from) {
   const items = clone(fridgeDoc().items || []);
   list.forEach(n0 => {
     const n = Object.assign({}, n0); Object.keys(n).forEach(k => { if (n[k] === undefined) delete n[k]; }); n.zone = n.zone || "frigo"; n.unit = n.unit || "g"; n.cat = n.cat || guessCat(n.name); n.name = String(n.name || "").trim();
-    const ex = items.find(i => normN(i.name) === normN(n.name) && (i.unit || "g") === n.unit && (i.zone || "frigo") === n.zone && !i.opened);
-    if (ex) { ex.qty += n.qty; if (n.lvl) ex.lvl = n.lvl; if (n.exp && (!ex.exp || n.exp < ex.exp || (n.lvl && fgStaple(ex)))) { ex.exp = n.exp; ex.expAuto = !!n.expAuto; if (n.kind) ex.kind = n.kind; } if (!ex.per100 && n.per100) ex.per100 = n.per100; }
+    const ex = items.find(i => i.qty > 0 && fgSameLot(i, n));
+    if (ex) { ex.qty += n.qty; if (n.lvl) ex.lvl = n.lvl; if (ex.expAuto && !n.expAuto) delete ex.expAuto; if (!ex.per100 && n.per100) ex.per100 = n.per100; if (!ex.gPerPc && n.gPerPc) ex.gPerPc = n.gPerPc; }
     else items.push(Object.assign({ id: uid(), added: Date.now() }, n));
   });
   saveFridgeItems(items);

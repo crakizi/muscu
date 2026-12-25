@@ -41,7 +41,7 @@ function fgAmt(name, q, unit) { // 200 g · 1,5 kg · 1,5 L · 3 pots
   return q >= 1000 ? `${fgNum(q / 1000, 2)} kg` : `${r0(q)} g`;
 }
 function fgQty(it) { return fgAmt(it.name, it.qty, it.unit === "pc" ? "pc" : "g"); }
-function fgG(it, q) { return it.unit === "pc" ? q * (it.gPerPc || gPerPcOf(it.name) || 100) : q; }
+function fgG(it, q) { return it.unit === "pc" ? q * pcG(it) : q; }
 
 // ---------- où, quelle sorte de date, combien de jours ----------
 function fgStapleName(name, cat) { // riz, pâtes, huile, conserves, épices : on ne pèse pas
@@ -146,7 +146,29 @@ function fgDraftItem(d) { const o = { name: d.name, qty: d.qty, unit: d.unit, gP
 
 // ---------- gestes : mangé, jeté, congelé, ouvert (chaque geste s'annule exactement) ----------
 function fgSnap(...keys) { return keys.map(k => [k, Store.get(k, null) == null ? null : clone(Store.get(k, null))]); }
-function fgBack0(snap) { snap.forEach(([k, v]) => Store.set(k, v == null ? (/^d-/.test(k) ? { entries: [], acts: [] } : { items: [] }) : v)); }
+const fgEq = (a, b) => JSON.stringify(a) === JSON.stringify(b), fgObj = x => !!x && typeof x === "object" && !Array.isArray(x), fgIds = x => Array.isArray(x) && x.every(i => fgObj(i) && i.id != null);
+// Annuler défait seulement ce que le geste a changé (avant b, après a), sur l'état du moment (cur) : ce qui est arrivé entre-temps
+// (autre appareil, autre écran) reste. Une quantité rend la part du geste ; un champ changé depuis n'est pas touché.
+function fgRevert(cur, b, a, key) {
+  if (fgEq(b, a)) return cur;
+  if (fgEq(cur, a)) return b === undefined ? undefined : clone(b);
+  if (/^(qty|left|own|g|pc)$/.test(key || "") && [cur, a].every(x => typeof x === "number")) return Math.max(0, Math.round((cur + (+b || 0) - a) * 100) / 100);
+  if (fgIds(cur) && fgIds(b || []) && fgIds(a || [])) {
+    const B = new Map((b || []).map(i => [i.id, i])), A = new Map((a || []).map(i => [i.id, i])), out = [];
+    cur.forEach(i => { const x = B.get(i.id), y = A.get(i.id); if (x && y) out.push(fgRevert(i, x, y)); else if (!y || x) out.push(i); else { const r = fgKeep(i, y); if (r) out.push(r); } });
+    (b || []).forEach((i, n) => { if (!A.has(i.id) && !out.some(o => o.id === i.id)) out.splice(Math.min(n, out.length), 0, clone(i)); }); return out;
+  }
+  if (fgObj(cur) && fgObj(a) && (b == null || fgObj(b))) { const o = Object.assign({}, cur); new Set([...Object.keys(b || {}), ...Object.keys(a)]).forEach(k => { const v = fgRevert(cur[k], (b || {})[k], a[k], k); if (v === undefined) delete o[k]; else o[k] = v; }); return o; }
+  return cur;
+}
+function fgKeep(cur, y) { // ligne créée par le geste : elle part, sauf ce que quelqu'un y a ajouté depuis
+  if (fgEq(cur, y)) return null;
+  if (fgObj(cur.srcs)) { const o = clone(cur); Object.keys(y.srcs || {}).forEach(k => { if (fgEq(o.srcs[k], y.srcs[k])) delete o.srcs[k]; }); return Object.keys(o.srcs).length || o.own || o.hand || o.done ? o : null; }
+  const q = (+cur.qty || 0) - (+y.qty || 0); return y.qty > 0 && q > 0.05 ? Object.assign({}, cur, { qty: Math.round(q * 100) / 100 }) : null;
+}
+const fgVide = k => /^d-/.test(k) ? { entries: [], acts: [] } : { items: [] };
+function fgSnapEnd(snap) { return snap.map(x => x.length > 2 ? x : [...x, Store.get(x[0], null) == null ? null : clone(Store.get(x[0], null))]); } // l'état juste après le geste
+function fgBack0(snap) { snap.forEach(([k, b, a]) => { const cur = Store.get(k, null), v = fgRevert(cur == null ? fgVide(k) : cur, b == null ? fgVide(k) : b, a == null ? fgVide(k) : a); if (!fgEq(cur, v)) Store.set(k, v); }); }
 // retire q (dans l'unité du produit ; null = tout) ; placard : descend d'un cran, « Presque fini » → fini
 function fgTake(id, q, act, more) {
   const items = clone(fridgeDoc().items || []), x = items.find(i => i.id === id); if (!x || !(x.qty > 0)) return null;
@@ -167,57 +189,62 @@ function fgFood(it) { // valeurs de l'aliment : les siennes, sinon une fiche du 
 function fgMeal(h = new Date().getHours() + new Date().getMinutes() / 60) { return h >= 4 && h < 10.5 ? "Petit-déj" : h >= 10.5 && h < 15 ? "Déjeuner" : h >= 15 && h < 18.5 ? "Collation" : "Dîner"; }
 var FG_MEAL_TXT = { "Petit-déj": "✓ Mangé · noter au petit-déjeuner", "Déjeuner": "✓ Mangé · noter au déjeuner", "Collation": "✓ Mangé · noter à la collation", "Dîner": "✓ Mangé · noter au dîner" };
 // note au journal d'aujourd'hui sans jamais repasser par le frigo (déjà retiré)
-function fgNoteFood(food, g, meal, logId) {
-  const k = todayKey(), d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || []; const e = makeEntry(food, g, meal || ""); d.entries.push(e); saveDay(k, d);
+function fgNoteFood(food, g, meal, logId, k = todayKey()) {
+  const d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || []; const e = makeEntry(food, g, meal || ""); d.entries.push(e); saveDay(k, d);
   if (logId) fgLogSet(logId, { jrnl: true, e: e.id }); return e;
 }
+// entrer au congélateur, en sortir : la date est toujours recalculée, quel que soit le chemin (geste, bouton, « Modifier »)
+function fgToIce(x) { const p = fgProp(x.name, { cat: x.cat || guessCat(x.name), zone: "congel" }); x.zone = "congel"; x.frozen = todayKey(); ["opened", "thaw", "lvl"].forEach(k => delete x[k]); x.exp = p ? p.exp : null; x.expAuto = !!p; x.kind = "ddm"; }
+function fgOutIce(x, zone) { const p = fgProp(x.name, { cat: x.cat === "surgele" ? guessCat(x.name.replace(/surgel\S*/i, "")) : x.cat || guessCat(x.name), zone: "frigo", opened: true, thawed: true }); x.zone = zone || "frigo"; delete x.frozen; delete x.thaw; x.exp = p ? p.exp : null; x.expAuto = !!p; x.kind = "dlc"; }
 function fgFreeze(id) {
   const items = clone(fridgeDoc().items || []), x = items.find(i => i.id === id); if (!x) return null;
-  const p = fgProp(x.name, { cat: x.cat || guessCat(x.name), zone: "congel" });
-  x.zone = "congel"; x.frozen = todayKey(); delete x.opened; delete x.thaw; delete x.lvl; x.exp = p ? p.exp : null; x.expAuto = !!p; x.kind = "ddm";
-  saveFridgeItems(items); fgLog({ act: "congele", name: x.name, g: r0(fgG(x, x.qty)), from: "frigo" }); return x;
+  fgToIce(x); saveFridgeItems(items); fgLog({ act: "congele", name: x.name, g: r0(fgG(x, x.qty)), from: "frigo" }); return x;
 }
 function fgThawed(id) { // sorti du congélateur : au frigo, à finir vite (durée d'un produit ouvert, si elle est connue)
   const items = clone(fridgeDoc().items || []), x = items.find(i => i.id === id); if (!x) return null;
-  const p = fgProp(x.name, { cat: x.cat === "surgele" ? guessCat(x.name.replace(/surgel\S*/i, "")) : x.cat || guessCat(x.name), zone: "frigo", opened: true, thawed: true });
-  x.zone = "frigo"; delete x.frozen; delete x.thaw; x.exp = p ? p.exp : null; x.expAuto = !!p; x.kind = "dlc"; saveFridgeItems(items); return x;
+  fgOutIce(x); saveFridgeItems(items); return x;
 }
 function fgOpenedToday(id) { // ouvert : la date se raccourcit, jamais l'inverse
   const items = clone(fridgeDoc().items || []), x = items.find(i => i.id === id); if (!x) return null;
   const p = fgProp(x.name, { cat: x.cat || guessCat(x.name), zone: x.zone || "frigo", opened: true }); x.opened = todayKey();
-  if (p && (!x.exp || p.exp < x.exp)) { x.exp = p.exp; x.expAuto = true; } if (fgStaple(x) && fgLvl(x) === "plein") x.lvl = "entame"; saveFridgeItems(items); return x;
+  // « de préférence avant » vaut pour un paquet fermé : une fois ouvert, la date devient stricte (et si elle était déjà passée, elle repart d'aujourd'hui)
+  const ddm = x.exp && fgKind(x) === "ddm"; if (p && (!x.exp || p.exp < x.exp || (ddm && p.kind === "dlc" && expDays(x) < 0))) { x.exp = p.exp; x.expAuto = true; x.kind = p.kind; } else if (p && ddm && p.kind === "dlc") x.kind = "dlc"; if (fgStaple(x) && fgLvl(x) === "plein") x.lvl = "entame"; saveFridgeItems(items); return x;
 }
 // placard : « Presque fini » ajoute le produit à la liste de courses tout seul ; revenir en arrière l'enlève s'il n'est là que pour ça
 function fgSetLvl(id, l) {
   const items = clone(fridgeDoc().items || []), x = items.find(i => i.id === id); if (!x || !FG_LVLS.some(v => v[0] === l)) return null;
-  x.lvl = l; if (!(x.qty > 0)) x.qty = 1; saveFridgeItems(items); fgShopLow(x, l === "presque"); return x;
+  x.lvl = l; if (!(x.qty > 0)) x.qty = 1; saveFridgeItems(items); fgShopLow(x, l === "presque" && !fgSpare(x)); return x;
 }
+const fgSpare = x => fridgeLots(x.name).some(i => i.id !== x.id && fgStaple(i) && fgLvl(i) !== "presque"); // un autre paquet pas presque fini : rien à racheter
 function fgShopLow(x, on) { shopSync("low:" + normN(x.name), "presque fini au placard", on ? [{ name: x.name, low: true }] : []); }
 function fgShopHas(name) { return shopAll().some(s => !s.done && normN(s.name) === normN(name)); }
 
 // ---------- « Déjà noté depuis le frigo ? » : ne rien compter deux fois ----------
 // Pendant l'ajout d'un aliment au journal d'aujourd'hui (frigovue.js), fridgeConsume demande ici si le même produit a déjà été
-// marqué « Mangé » depuis le frigo le même jour. Si oui, rien n'est retiré : la question est posée juste après.
+// marqué « Mangé » depuis le frigo le même jour. Si oui, rien n'est retiré : la question est posée juste après. Quand l'écran n'a pas
+// prévenu (repas de la semaine, recette, copie, préparation), fridgeConsume la pose lui-même. S.fgDup : liste = surveillé ; false = ne pas demander.
 function fgSame(a, b) { if (czMatch([{ name: a }], b)) return true; const alt = typeof alSameFood === "function" ? alSameFood(b) : []; return alt.some(x => normN(x) === normN(a)); }
-function fgDupOf(name) { const k = todayKey(); return fgLogItems().find(l => l.day === k && l.act === "mange" && l.from === "frigo" && !l.res && fgSame(l.name, name)) || null; }
-function fgDupHit(name, g) { if (!S.fgDup) return false; const l = fgDupOf(name); if (!l) return false; S.fgDup.push({ name, g, log: l.id }); return true; }
-// même = compté une seule fois : si le frigo l'avait déjà noté, la ligne en double part ; sinon elle reste et le frigo ne rebouge pas
+function fgDupOf(name) { const k = todayKey(); const q = [...(S.fgDup || []), ...(S.fgDupQ || [])]; return fgLogItems().find(l => l.day === k && l.act === "mange" && l.from === "frigo" && !l.res && (l.part ? normN(l.name) === normN(name) : fgSame(l.name, name)) && !q.some(h => h.log === l.id)) || null; }
+function fgDupHit(name, g) { if (S.fgDup === false) return false; const l = fgDupOf(name); if (!l) return false; if (!S.fgDup) { if (S.day !== todayKey()) return false; fgDupLater(); } S.fgDup.push({ name, g, log: l.id }); return true; }
+// même = compté une seule fois, et le frigo ne rebouge pas. La ligne écrite par le frigo existe encore : l'aliment saisi en double part (q.e),
+// ou, si c'est un repas entier qui le contient, la ligne du frigo part. Elle a été effacée : rien n'est retiré, sinon le repas ne compterait plus.
 function fgDupAnswer(q, same) {
   const l = fgLogItems().find(x => x.id === q.log);
-  if (!same) { fgLogSet(q.log, { res: true }); const keep = S.fgDup; S.fgDup = null; fridgeConsume(q.name, q.g); S.fgDup = keep; return; }
-  if (l && l.jrnl && q.e) { const d = clone(day(q.day)); d.entries = (d.entries || []).filter(e => e.id !== q.e && e.oilOf !== q.e); saveDay(q.day, d); }
-  fgLogSet(q.log, l && l.jrnl ? { res: true } : { res: true, jrnl: true, e: q.e });
+  if (!same) { fgLogSet(q.log, { res: true }); const keep = S.fgDup; S.fgDup = false; fridgeConsume(q.name, q.g); S.fgDup = keep; return; }
+  const has = !!(l && l.e) && (day(l.day).entries || []).some(e => e.id === l.e), out = has ? q.e || l.e : null;
+  if (out) { const k = out === l.e ? l.day : q.day, d = clone(day(k)); d.entries = (d.entries || []).filter(e => e.id !== out && e.oilOf !== out); saveDay(k, d); }
+  fgLogSet(q.log, has && out !== l.e ? { res: true } : { res: true, jrnl: true, e: has ? null : q.e || null });
 }
 
 // ---------- restes et préparations (document « batch », le même que l'onglet Plan) ----------
 function fgLeft() { return batchItems().filter(b => b.left > 0).map(b => { let exp = b.exp || null, auto = false;
   if (!exp && b.date && typeof csProp === "function") { const p = fgProp("plat cuisiné", { cat: "plat", zone: "frigo" }); if (p) { exp = addDays(b.date, p.days); auto = true; } }
   return Object.assign({}, b, { exp, expAuto: auto, kind: "dlc" }); }).sort(fgByDate); }
-function fgLeftTake(id, n, act, meal) { // une portion mangée = notée avec les vraies valeurs de la recette, sans rien retirer d'autre
+function fgLeftTake(id, n, act, meal, k = todayKey()) { // une portion mangée = notée avec les vraies valeurs de la recette, sans rien retirer d'autre
   const d = clone(Store.get("batch", { items: [] })), b = (d.items || []).find(x => x.id === id); if (!b || !(b.left > 0)) return null;
   n = Math.min(n, b.left); b.left = Math.round((b.left - n) * 100) / 100; Store.set("batch", d);
-  const g = (b.portionG || 100) * n, log = fgLog({ act, name: b.name, g: r0(g), from: "frigo", part: n, fin: !(b.left > 0) }); let e = null;
-  if (act === "mange") { const u = b.portionG || 100, per100 = { kcal: b.per.kcal / u * 100, p: b.per.p / u * 100, c: b.per.c / u * 100, f: b.per.f / u * 100, fib: 0, sugar: 0, satfat: 0, salt: 0 }; e = fgNoteFood({ name: b.name, per100, src: "batch" }, g, meal, log.id); }
+  const g = (b.portionG || 100) * n, log = fgLog({ day: k, act, name: b.name, g: r0(g), from: "frigo", part: n, fin: !(b.left > 0) }); let e = null;
+  if (act === "mange") { const u = b.portionG || 100, per100 = { kcal: b.per.kcal / u * 100, p: b.per.p / u * 100, c: b.per.c / u * 100, f: b.per.f / u * 100, fib: 0, sugar: 0, satfat: 0, salt: 0 }; e = fgNoteFood({ name: b.name, per100, src: "batch" }, g, meal, log.id, k); }
   return { b, n, g, e, log };
 }
 
@@ -235,11 +262,11 @@ function fgMonth(k = todayKey()) {
   const m = k.slice(0, 7), pk = addDays(m + "-01", -1), pm = pk.slice(0, 7), L = fgLogItems(), of = x => L.filter(l => l.day.slice(0, 7) === x);
   const cur = of(m), prev = of(pm), T = cur.filter(l => l.act === "jete"), T0 = prev.filter(l => l.act === "jete"), fin = cur.filter(l => l.act === "mange" && l.fin).length;
   const by = {}; T.forEach(l => { const x = by[normN(l.name)] = by[normN(l.name)] || { name: l.name, n: 0 }; x.n++; });
-  const cost = T.reduce((t, l) => t + (+l.cost || 0), 0);
-  return { m, pm, fin, thrown: T.length, cost: T.some(l => l.cost > 0) ? cost : null, pct: fin + T.length ? Math.round(100 * fin / (fin + T.length)) : null,
+  const C = new Map(); T.forEach(l => { if (l.cost != null) { const c = l.cur || "EUR"; C.set(c, (C.get(c) || 0) + +l.cost); } }); // un total par monnaie ; sans prix = compté à part
+  return { m, pm, fin, thrown: T.length, cost: [...C].map(([cur, v]) => ({ cur, v })), noPrice: T.filter(l => l.cost == null).length, pct: fin + T.length ? Math.round(100 * fin / (fin + T.length)) : null,
     vs: T0.length ? Math.round(100 * (T.length - T0.length) / T0.length) : null, top: Object.values(by).sort((a, b) => b.n - a.n).slice(0, 3) };
 }
-function fgMoney(v) { try { const c = typeof pnCurrency === "function" ? pnCurrency() : "EUR"; return v.toLocaleString("fr-FR", { style: "currency", currency: c }); } catch (e) { return eur(v); } }
+function fgMoney(v, cur) { try { const c = cur || (typeof pnCurrency === "function" ? pnCurrency() : "EUR"); return v.toLocaleString("fr-FR", { style: "currency", currency: c }); } catch (e) { return eur(v); } }
 
 // ---------- notifications (iPhone) : le matin si la personne l'a choisi, et « à sortir la veille » si elle l'a demandé ----------
 function fgNotifData() {
