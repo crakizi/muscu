@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **324 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 25/12/2026 : **44 questions**, **17 choses à faire par Vuthy**, **325 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -75,7 +75,7 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | A12 | date inconnue | Coordination | Plus tard : créer l'application développeur Spotify pour brancher la musique | `feuille-de-route.md` |
 | A13 | 24/12 | Comptes | « Mot de passe oublié » : dans Supabase, autoriser l'adresse de l'app comme adresse de retour (`https://crakizi.github.io/muscu/`) | `journal.md` 24/12 |
 | A14 | 24/12 | Comptes | « Mot de passe oublié » pour tout le monde : brancher un service d'envoi d'e-mails dans Supabase (l'envoi de base n'écrit qu'aux membres du projet, 2 e-mails par heure) ; choisir le service ensemble, certains sont payants | `journal.md` 24/12 |
-| A15 | 24/12 | Comptes | « Supprimer mon compte » : installé sur Supabase le 25/12. Reste : créer un compte d'essai (après la publication) et l'essayer en vrai | `journal.md` 24/12 |
+| A15 | 24/12 | Comptes | « Supprimer mon compte » : installé sur Supabase le 25/12. Reste : créer un compte d'essai (possible depuis la publication du 25/12) et l'essayer en vrai | `journal.md` 24/12 |
 | A19 | 24/12 | Sécurité | Activer la double authentification (application ou clé, jamais par SMS) sur GitHub, Supabase, Google et Expo, et garder les codes de secours hors ligne | `checklist-securite.md` |
 | A20 | 24/12 | Sécurité | Activer les réglages gratuits de GitHub : analyse des secrets, blocage à l'envoi, alertes des dépendances, CodeQL, protection de `main` | `checklist-securite.md` |
 
@@ -170,7 +170,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V279 | 19/12 | Journal iPhone : la bande des jours remplace les flèches ‹ › « jour d'avant / jour d'après » de la pastille du type de jour (comme le web, où la pastille n'a pas de flèches) ; le bouton « Aujourd'hui » reste à côté de la pastille | `domaines/nutrition.md` § 17 |
 | V280 | 19/12 | Journal iPhone : seulement la bande ; la ligne au-dessus de la bande du web (🔥 jours notés d'affilée, 📊 « Ma semaine », calendrier en touchant le titre) n'est pas reprise sur l'iPhone, pour rester simple | `domaines/nutrition.md` § 17 |
 
-### Muscu (213)
+### Muscu (224)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -399,7 +399,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V356 | 23/12 | brouillon gardé seulement sur l'appareil où on l'a commencé, sans limite de temps, un par séance. | `domaines/muscu.md` § 42 |
 | V357 | 23/12 | changer la date garde l'heure des séries par rapport au début ; changer la durée oublie les pauses notées (la durée tapée est la durée affichée). | `domaines/muscu.md` § 42 |
 
-### Sécurité et comptes (18)
+### Sécurité et comptes (19)
 | N° | Date | Choix | Source |
 |---|---|---|---|
 | V430 | 24/12 | après « Se déconnecter », l'app est vide ; les données du compte restent sur l'appareil, cachées, et reviennent à sa reconnexion (rien n'est effacé ; quelqu'un qui fouille l'appareil avec des outils pourrait encore les lire). | `journal.md` 24/12 |
