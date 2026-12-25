@@ -549,12 +549,12 @@ export const INJECT = `(function(){
         return food(saveMyFood({ name: String(name || 'Produit'), brand: '', barcode: c || null, per100: per100, unit: null })); },
       // oil : réglage de la ligne « Huile » (huile.js) ; la ligne d'huile est liée à l'aliment, l'habitude retenue par famille
       add: function(k, f, g, meal, oil){
-        var d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || [];
+        var W = typeof fgSee === 'function' ? fgSee(k) : null, d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || [];
         if (f.src === 'off' && f.barcode && !myFoods()['bc' + f.barcode]) saveMyFood(f);
         var e = makeEntry(f, g, meal || ''); d.entries.push(e);
         var oe = oil && typeof oilAttach === 'function' ? oilAttach(d, e, f, g, oil) : null; saveDay(k, d);
         if (oil && typeof oilCommit === 'function') oilCommit(f, oil);
-        var fx = typeof fridgeConsume === 'function' ? fridgeConsume(f.name, g) : null; return { fridge: !!fx, oil: oe ? Math.round(oe.n.kcal) : 0 };
+        var fx = typeof fridgeConsume === 'function' ? fridgeConsume(f.name, g) : null; return Object.assign({ fridge: !!fx, oil: oe ? Math.round(oe.n.kcal) : 0 }, W ? W() : {}); // dup : « Déjà noté depuis le frigo ? »
       },
       // effacer un aliment efface aussi son huile de cuisson
       del: function(k, id){ var d = clone(day(k)), ids = typeof oilDropIds === 'function' ? oilDropIds(d.entries || [], id) : [id];
@@ -602,10 +602,12 @@ export const INJECT = `(function(){
       favs: function(){ return ((Store.get('favs', { items: [] }) || {}).items || []).map(function(f){ var es = f.entries || [];
         return { id: f.id, name: f.name, n: es.length, kcal: es.reduce(function(t, e){ return t + (scaleNutr(e.per100 || {}, e.g).kcal || 0); }, 0), names: es.map(function(e){ return e.name; }).slice(0, 4) }; }); },
       favAdd: function(k, id, meal){ var f = ((Store.get('favs', { items: [] }) || {}).items || []).find(function(x){ return x.id === id; }); if (!f) return null;
-        var d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || [];
+        var W = typeof fgSee === 'function' ? fgSee(k) : null, d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || [];
         f.entries.forEach(function(e){ d.entries.push(makeEntry(e, e.g, meal || '')); }); saveDay(k, d);
-        var out = 0; f.entries.forEach(function(e){ if (typeof fridgeConsume === 'function' && fridgeConsume(e.name, e.g)) out++; }); return { n: f.entries.length, fridge: out };
+        var out = 0; f.entries.forEach(function(e){ if (typeof fridgeConsume === 'function' && fridgeConsume(e.name, e.g)) out++; }); return Object.assign({ n: f.entries.length, fridge: out }, W ? W() : {});
       },
+      // réponse à « Déjà noté depuis le frigo ? » (frigo.js) : le même repas = compté une seule fois
+      fgDup: function(i, same){ var q = (window.MUSCU_FGDUP || [])[i]; if (!q) return false; window.MUSCU_FGDUP[i] = null; fgDupAnswer(q, !!same); return true; },
       favDel: function(id){ var doc = clone(Store.get('favs', { items: [] })) || {}; doc.items = (doc.items || []).filter(function(x){ return x.id !== id; }); Store.set('favs', doc); return true; },
       // enregistrer en favori : toute la journée (meal null) ou un repas ; mêmes champs que favSave du web
       favSave: function(k, name, meal){ var es = (day(k).entries || []).filter(function(e){ return !e.suppOf && (meal == null || (e.meal || '') === meal); }); if (!es.length) return false;

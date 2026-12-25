@@ -1,18 +1,18 @@
 // Notifications programmées de l'app iPhone (Q62, 19/12) : relance après 1 semaine sans séance et rappels de séance (Profil › Notifications).
+// Frigo (25/12) : « À finir aujourd'hui » le matin et « À sortir du congélateur » la veille, seulement si la personne l'a demandé.
 // Les réglages et les dates viennent de l'app web (notifData, dev/src/sons.js) ; le calcul est dans sons.ts (planNotifs, testé).
 // Autorisation : jamais au lancement. Demandée quand on choisit un profil ou qu'on allume une notification dans Profil › Notifications,
 // ou au premier repos (rest.ts). Refusée : un bandeau dans l'écran Notifications propose « Ouvrir les réglages ».
 import * as Notifications from 'expo-notifications';
 import { Linking } from 'react-native';
 
-import { type NotifData, planNotifs } from './sons';
+import { NOTIF_IDS as IDS, type NotifData, planNotifs } from './sons';
 
 let data: NotifData | null = null, last = '';
-const IDS = ['muscu-relance', ...Array.from({ length: 7 }, (_, k) => `muscu-rappel-${k}`)];
 let chain: Promise<void> = Promise.resolve();
 
 async function doSync() {
-  const plan = planNotifs(data, Date.now()), key = JSON.stringify(plan.map(p => [p.id, p.at, p.title]));
+  const plan = planNotifs(data, Date.now()), key = JSON.stringify(plan.map(p => [p.id, p.at, p.title, p.body]));
   if (key === last) return;
   try {
     const p = await Notifications.getPermissionsAsync();

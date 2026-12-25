@@ -66,7 +66,7 @@ const ACT = {
   scanHub: () => Scanner.open(code => { resetAdd(defaultMeal()); S.add.tab = "scan"; openSheet(addSheet); handleBarcode(code); }, "Scanne un code-barres, ou choisis une photo", true),
   scanLive: () => Scanner.open(code => { S.add.tab = "scan"; if (!S.sheet) openSheet(addSheet); handleBarcode(code); }),
   fridgeScan: () => Scanner.open(async code => { let f = myFoods()["bc" + code]; if (!f) { toast("Recherche du produit…"); f = await offBarcode(code); if (f) f = saveMyFood(f); }
-    if (!f) { toast("Produit inconnu : prends l'étiquette en photo"); S.fq = ""; openSheet(fridgeAddSheet); return; } S._fpick = f; openSheet(fridgeQtySheet(f)); }, "Scanne un produit pour ton frigo"),
+    if (!f) { toast("Produit inconnu : prends l'étiquette en photo"); return; } fgNew(f); }, "Scanne un produit pour ton frigo"),
   bcManual: () => { const v = ($("#bcManual").value || "").replace(/\D/g, ""); if (v) handleBarcode(v); },
   // ----- entrées
   editEntry: el => openSheet(editEntrySheet(el.dataset.v)),
@@ -252,23 +252,7 @@ const ACT = {
     openSheet(gymExSheet(id));
   },
   // ----- frigo
-  fridgeEdit: el => openSheet(fridgeItemSheet(el.dataset.v)),
-  fridgeSave: el => { const items = clone(fridgeDoc().items || []); const it = items.find(i => i.id === el.dataset.v); if (!it) return;
-    it.qty = parseFloat($("#fiQ").value) || 0; it.unit = $("#fiU").value; it.gPerPc = parseFloat($("#fiP").value) || null; it.zone = $("#fiZ").value; it.cat = $("#fiC").value; if ($("#fiE")) it.exp = $("#fiE").value || null;
-    saveFridgeItems(items.filter(i => i.qty > 0)); closeSheet(); },
-  fridgeDel: el => { saveFridgeItems((fridgeDoc().items || []).filter(i => i.id !== el.dataset.v)); closeSheet(); },
-  fridgeEat: el => openSheet(fridgeEatSheet(el.dataset.v)),
-  fridgeEatGo: async el => {
-    const it = (fridgeDoc().items || []).find(i => i.id === el.dataset.v); if (!it) return; const g = parseFloat($("#feG").value); const meal = $("#feM").value; if (!(g > 0)) return;
-    let food = it.per100 ? { name: it.name, per100: it.per100, micro100: it.micro100, src: "frigo" } : allFoods().find(f => normN(f.name) === normN(it.name));
-    if (!food) { S.busy.eat = true; renderSheet(); try { const r = await aiMealText(`${g} g de ${it.name}`); const x = itemsFromAI(r)[0]; if (x) food = { name: it.name, per100: x.per100, micro100: x.micro100, src: "ia" }; } catch (e) { toast(aiErr(e)); } S.busy.eat = false; }
-    if (!food) { renderSheet(); return; }
-    const k = todayKey(); const d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || []; d.entries.push(makeEntry(food, g, meal)); saveDay(k, d);
-    fridgeConsume(it.name, g); toast(`${it.name} : ${r0(g)} g ajouté au journal`); closeSheet(); },
-  fridgeAddOpen: () => { S.fq = ""; openSheet(fridgeAddSheet); },
-  fridgePick: el => { const i = +el.dataset.i; const f = i < 0 ? { name: S.fq } : S._fres[i]; S._fpick = f; openSheet(fridgeQtySheet(f)); },
-  fridgeQtyGo: () => { const f = S._fpick; const q = parseFloat($("#fqQ").value); if (!(q > 0)) return;
-    fridgeAdd([{ name: f.name, qty: q, unit: $("#fqU").value, gPerPc: parseFloat($("#fqP").value) || null, zone: $("#fqZ").value, exp: $("#fqE")?.value || null, per100: f.per100 || null, micro100: f.micro100 || null }]); toast("Rangé dans le frigo"); closeSheet(); },
+  // fridgeEdit, fridgeSave, fridgeDel, fridgePick, fridgeQtyGo… : frigovue.js
   fridgeShop: () => { S.shop = {}; openSheet(fridgeShopSheet); },
   shopGo: async () => { const txt = $("#shopTxt").value.trim(); if (!txt) return; S.shop.txt = txt; S.shop.busy = true; S.shop.err = ""; renderSheet();
     try { const r = await aiShop(txt); S.shop.items = (r?.items || []).filter(x => x && x.name && x.qty > 0); if (!S.shop.items.length) S.shop.err = "Rien reconnu."; } catch (e) { S.shop.err = aiErr(e); }
@@ -374,7 +358,7 @@ async function onFridgePhotos(files) {
   try { const blobs = []; for (const f of files) blobs.push(await shrinkImage(f, 1600)); const r = await aiProductPhotos(blobs);
     const per100 = Object.fromEntries(NUTR_KEYS.map(k => [k, r?.per100?.[k] == null ? 0 : +r.per100[k]]));
     const f = saveMyFood({ name: r.name || "Produit", brand: r.brand || "", barcode: (r.barcode || "").replace(/\D/g, "") || null, per100, unit: r.servingG || null });
-    S._fpick = f; openSheet(fridgeQtySheet(f)); } catch (e) { toast(e?.code ? aiErr(e) : "Erreur de lecture"); }
+    fgNew(f); } catch (e) { toast(e?.code ? aiErr(e) : "Erreur de lecture"); }
 }
 // ===================== ÉVÉNEMENTS =====================
 // Jamais de code dans le HTML (onclick=, onerror=…) : la règle de sécurité de la page (build.py, CSP) le bloque. Tout passe par des data-….
@@ -448,6 +432,6 @@ renderSheet = function () { if (S.sheet === addSheet && !S.add.sel && !S.add.ite
 
 Object.assign(ACT, DISH_ACT, PLATFORM_ACT, RECIPE_ACT, BODY_ACT, PROG_ACT, NUT_ACT, PH_ACT, BL_ACT, FAT_ACT);
 ACT_PICK_MACHINE = id => openSheet(machineSheet(id));
-ACT_PICK_FRIDGE = id => openSheet(fridgeItemSheet(id));
+ACT_PICK_FRIDGE = id => ACT.fridgeEdit({ dataset: { v: id } });
 Store.on(() => { render(); if (liveWorkout()) scheduleTimer(); wakeSync(); });
 if ((typeof IS_SP_REDIRECT === "undefined" || !IS_SP_REDIRECT) && !(typeof phoneBoot === "function" && phoneBoot())) { render(); Store.init(); restArchiveOld(); if (typeof spBoot === "function") spBoot(); } // phoneBoot : format téléphone sur grand écran (phone.js)

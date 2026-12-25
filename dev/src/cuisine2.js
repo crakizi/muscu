@@ -1,15 +1,18 @@
 // ===================== CUISINE (lot 1) : avec ce que j'ai, courses, budget, batch =====================
 // Données (toutes hors ligne, créées à la volée, aucune migration destructive) :
-//  "shoplist" {items:[{id,name,qty,unit,aisle,done,src,cost}], log:[{id,t,cost}]}
+//  "shoplist" {items:[{id,name,qty,unit,aisle,done,src,…}], log:[{id,t,cost}], last}
+//             depuis le 25/12, un article garde ses origines srcs:{"plan"|"rec:<id>"|"low:<nom>":{label,g,pc,note}} (shopSync) ; own = quantité
+//             ajoutée à la main ; coché : got (acheté), had (déjà là), tor (à ranger au frigo) puis rg (jour où c'est rangé)
 //  "prices"   {items:{<nom normalisé>:{name,price,per:"kg"|"pc"}}, week:<budget hebdo €>}
 //  "batch"    {items:[{id,name,portions,left,portionG,per:{kcal,p,c,f},date}]}
-const CZ_AISLES = [["fl", "Fruits & légumes"], ["viande", "Viandes & poissons"], ["cremerie", "Crèmerie"], ["epicerie", "Épicerie"], ["surgele", "Surgelés"], ["boisson", "Boissons"], ["autre", "Autre"]];
+const CZ_AISLES = [["fl", "Fruits et légumes"], ["viande", "Viandes et poissons"], ["cremerie", "Crèmerie"], ["epicerie", "Épicerie"], ["surgele", "Surgelés"], ["boisson", "Boissons"], ["autre", "Autre"]];
 const CZ_CAT2AISLE = { legume: "fl", fruit: "fl", viande: "viande", poisson: "viande", laitier: "cremerie", fromage: "cremerie", oeufs: "cremerie", feculent: "epicerie", sauce: "epicerie", surgele: "surgele", boisson: "boisson" };
 const CZ_BASICS = /^(sel|poivre|eau|sel et poivre|sel, poivre)$/;
 const czAisle = name => CZ_CAT2AISLE[guessCat(name || "")] || "autre";
-const eur = v => v == null ? "—" : v.toFixed(2).replace(".", ",") + " €";
+const eur = v => { if (v == null) return "—"; const c = typeof pnCurrency === "function" ? pnCurrency() : "EUR"; return c === "EUR" ? v.toFixed(2).replace(".", ",") + " €" : fgMoney(v); };
 const shopDoc = () => Store.get("shoplist", { items: [], log: [] });
-const shopItems = () => shopDoc().items || [];
+const shopAll = () => shopDoc().items || []; // tout, y compris ce qui est déjà à la maison (affiché barré)
+const shopItems = () => shopAll().map(s => { const x = shopState(s); return x.struck ? null : Object.assign({}, s, { qty: x.buy, unit: x.unit }); }).filter(Boolean); // ce qu'il faut vraiment acheter (+ cochés)
 const priceDoc = () => Store.get("prices", { items: {}, week: null });
 const batchItems = () => Store.get("batch", { items: [] }).items || [];
 function saveShop(fn) { const d = clone(shopDoc()); d.items = d.items || []; d.log = d.log || []; fn(d); d.log = d.log.filter(l => l.t > Date.now() - 60 * 864e5); Store.set("shoplist", d); }
@@ -89,6 +92,7 @@ function recipesAvailHTML() {
   rows.sort((a, b) => (b.A.have / (b.A.n || 1) + 0.1 * b.A.urgent.length) - (a.A.have / (a.A.n || 1) + 0.1 * a.A.urgent.length) || b.fit - a.fit);
   // venu de l'Accueil par « N aliments à finir vite · Recettes › » (bloc 2, 01/12) : les recettes qui les utilisent d'abord
   if (S.czUrgent) rows.sort((a, b) => b.A.urgent.length - a.A.urgent.length);
+  if (S.czFirst) rows.sort((a, b) => (b.id === S.czFirst) - (a.id === S.czFirst)); // venu du bouton « Une recette avec ces N » du frigo
   const card = r => `<div class="entry czrec" style="align-items:flex-start">${dishImg(r.name, { ings: r.ings.map(i => i.name) })}<div class="grow">
       <div class="b sm">${esc(r.name)} <span class="tag">${r.kind === "perso" ? "ma recette" : "idée gardée"}</span></div>
       <div class="sm czav"><b>${r.A.have}/${r.A.n}</b>${r.A.miss.length ? ` — il manque : ${r.A.miss.map(i => esc(i.name)).join(", ")}` : " — tout est là ✓"}</div>
@@ -99,39 +103,117 @@ function recipesAvailHTML() {
     ${rows.length ? rows.map(card).join("") : `<p class="mut sm">Aucune recette pour l'instant. Crée-en une, ou garde des idées ci-dessous.</p>`}</div>`;
 }
 
-// ---- liste de courses ----
-function shopAddMissing(ings, src) { // ings : [{name, g?, pc?}] (quantités totales voulues) → n'ajoute que ce qui manque
-  const need = {};
-  ings.forEach(i => { if (!i.name || CZ_BASICS.test(normN(i.name))) return; const k = normN(i.name); const x = need[k] || (need[k] = { name: i.name, g: 0, pc: 0 }); x.g += +i.g || 0; x.pc += +i.pc || 0; });
-  let added = 0;
-  saveShop(d => Object.values(need).forEach(x => {
-    const it = fridgeFind(x.name); let g = x.g, pc = x.pc;
-    if (it) { if (it.unit === "pc" && pc && !g) pc -= it.qty; else if (g) g -= haveG(it); else return; if (g <= 0 && pc <= 0) return; }
-    const unit = g > 0 ? "g" : pc > 0 ? "pc" : ""; const qty = unit === "g" ? Math.ceil(g / 10) * 10 : unit === "pc" ? Math.ceil(pc) : 0;
-    const ex = d.items.find(s => !s.done && normN(s.name) === normN(x.name) && (s.unit || "") === unit);
-    if (ex) ex.qty = (ex.qty || 0) + qty; else d.items.push({ id: uid(), name: x.name, qty, unit, aisle: czAisle(x.name), done: false, src: src || "" });
-    added++;
-  }));
-  return added;
+// ---- liste de courses : chaque article garde ses origines, ce qui est déjà à la maison est barré (25/12) ----
+// déjà là = au frigo, au congélateur ou au placard + coché pas encore rangé ; ce qui a été acheté dans la semaine compte même s'il a
+// été mangé depuis (sinon refaire la diète ferait racheter le poulet de lundi). Renvoie { q, it, bought }, dans l'unité demandée.
+function shopHave(name, unit) {
+  const it = fridgeFind(name), gp = it?.gPerPc || gPerPcOf(name) || 100, conv = (q, u) => (u === "pc") === (unit === "pc") ? q : unit === "pc" ? q / gp : q * gp;
+  const n = normN(name), min = addDays(todayKey(), -6); let pend = 0, cover = 0;
+  shopAll().forEach(s => { if (!s.done || normN(s.name) !== n || !(s.tor || (s.rg && s.rg >= min))) return; const q = conv(+(s.got ?? s.qty) || 0, s.unit); if (s.tor) pend += q; cover += q + conv(+s.had || 0, s.unit); });
+  const inside = it ? conv(it.qty, it.unit) : 0; return { q: Math.max(inside + pend, cover), it, bought: cover > 0 };
 }
-const shopQtyTxt = s => !s.qty ? "" : s.unit === "pc" ? `${s.qty} pc` : s.qty >= 1000 ? `${r1(s.qty / 1000)} kg` : `${s.qty} g`;
+function shopState(s) { // { buy, unit, want, have, struck, why } pour un article ; à la main ou coché : tel quel
+  if (!s.srcs || s.done) return { buy: +s.qty || 0, unit: s.unit || "", struck: false };
+  const L = Object.values(s.srcs), low = L.some(x => x.low), own = +s.own || 0, mine = own > 0 || !!s.hand; let g = 0, pc = 0; L.forEach(x => { g += +x.g || 0; pc += +x.pc || 0; });
+  const it = fridgeFind(s.name), gp = it?.gPerPc || gPerPcOf(s.name) || 100, unit = g > 0 || (own && s.unit === "g") ? "g" : pc > 0 || own ? "pc" : "";
+  const want = unit === "g" ? Math.ceil((g + pc * gp) / 10) * 10 : unit === "pc" ? Math.ceil(pc - 0.05) : 0;
+  if (it && fgStaple(it) && !mine) { const l = fgLvl(it), ok = l !== "presque" && !s.force; return { buy: want, unit, want, have: want, it, struck: ok, lvl: l }; }
+  const h = shopHave(s.name, unit === "g" ? "g" : "pc"), have = s.force ? 0 : h.q, miss = want - have;
+  const need = unit === "g" ? (miss > 0 ? Math.ceil(miss / 10) * 10 : 0) : unit === "pc" ? Math.max(0, Math.ceil(miss - 0.05)) : 0;
+  const struck = !mine && !low && !s.force && (unit ? need <= 0 : !!it || h.bought); return { buy: need + own, unit, want: want + own, have, it: h.it, bought: h.bought, struck };
+}
+// CONTRAT : met la liste en accord avec une source (« plan », « rec:<id> »). ings = quantités TOTALES voulues [{name,g?,pc?,note?}], vide = retirer
+// cette source. Les quantités de plusieurs sources s'additionnent ; un article ajouté à la main ou déjà coché n'est jamais retiré.
+// Rend ce qui a changé dans les achats : { added:[{name,qty,unit}], removed:[…], changed:[{name,qty,unit,delta}], cost:{before,after} }.
+function shopSync(srcKey, label, ings) {
+  const need = {};
+  (ings || []).forEach(i => { if (!i || !i.name || CZ_BASICS.test(normN(i.name))) return; const k = normN(i.name), x = need[k] || (need[k] = { name: i.name, g: 0, pc: 0, notes: [] }); x.g += +i.g || 0; x.pc += +i.pc || 0; if (i.low) x.low = true; if (i.note && !x.notes.includes(i.note)) x.notes.push(i.note); });
+  const see = () => { const L = shopItems().filter(s => !s.done), m = new Map(); L.forEach(s => m.set(s.id, { name: s.name, qty: s.qty || 0, unit: s.unit || "", aisle: s.aisle })); return { m, cost: L.reduce((t, s) => t + (shopCost(s) || 0), 0) }; };
+  const A = see();
+  saveShop(d => {
+    // liste d'avant le 25/12 : ce que cette même source avait ajouté est remplacé, pas compté deux fois
+    d.items = d.items.filter(s => s.done || s.srcs || !s.src || s.src === "main" || !(s.src === label || (srcKey === "plan" && s.src === "plan")));
+    d.items.forEach(s => { if (!s.done && s.srcs) delete s.srcs[srcKey]; });
+    Object.entries(need).forEach(([k, x]) => {
+      const o = { label: label || "", g: Math.round(x.g * 10) / 10, pc: x.pc }; if (x.low) o.low = true; if (x.notes.length) o.note = x.notes.join(", ");
+      let s = d.items.find(i => !i.done && normN(i.name) === k);
+      if (!s) { s = { id: uid(), name: x.name, qty: 0, unit: "", aisle: czAisle(x.name), done: false, src: srcKey === "plan" ? "plan" : label || "", srcs: {} }; d.items.push(s); }
+      else if (!s.srcs) { s.own = +s.qty || 0; s.srcs = {}; if (!s.own) s.own = null; if (s.own == null) s.hand = true; }
+      s.srcs[srcKey] = o;
+    });
+    d.items = d.items.filter(s => s.done || !s.srcs || Object.keys(s.srcs).length || s.own || s.hand);
+    d.items.forEach(s => { if (!s.done && s.srcs && !Object.keys(s.srcs).length) { s.qty = s.own || 0; delete s.srcs; delete s.own; delete s.hand; } });
+    // quantité totale écrite aussi dans « qty » : une ancienne version de l'app lit toujours une liste juste
+    d.items.forEach(s => { if (s.done || !s.srcs) return; const L = Object.values(s.srcs), g = L.reduce((t, x) => t + (x.g || 0), 0), pc = L.reduce((t, x) => t + (x.pc || 0), 0); s.unit = g > 0 ? "g" : pc > 0 ? "pc" : s.own ? s.unit : ""; s.qty = Math.ceil((g > 0 ? g : pc) + (+s.own || 0)); });
+  });
+  const B = see(), out = { added: [], removed: [], changed: [], cost: { before: A.cost, after: B.cost } };
+  B.m.forEach((x, id) => { const o = A.m.get(id); if (!o) out.added.push(x); else if (o.qty !== x.qty || o.unit !== x.unit) out.changed.push(Object.assign({ delta: o.unit === x.unit ? x.qty - o.qty : x.qty }, x)); });
+  A.m.forEach((x, id) => { if (!B.m.has(id)) out.removed.push(x); });
+  if (!/^low:/.test(srcKey) && (out.added.length || out.removed.length || out.changed.length)) saveShop(d => { d.last = Object.assign({ t: Date.now(), key: srcKey, label: label || "", first: !A.m.size }, out); });
+  return out;
+}
+// ings : [{name, g?, pc?}] (quantités totales voulues) → s'appuie sur shopSync ; renvoie le nombre d'articles à acheter pour cette source
+function shopAddMissing(ings, src) {
+  const r = src && src !== "plan" ? czRecipes().find(x => x.name === src) : null, key = src === "plan" ? "plan" : "rec:" + (r ? r.id : normN(src || "liste"));
+  shopSync(key, src === "plan" ? "ta diète" : src || "", ings); return shopItems().filter(s => !s.done && s.srcs && s.srcs[key]).length;
+}
+const shopQtyTxt = s => !s.qty ? "" : s.unit === "pc" ? `${fgNum(s.qty)}` : fgAmt(s.name, s.qty, "g");
 const shopCost = s => costOf(s.name, s.unit === "g" ? s.qty : 0, s.unit === "pc" ? s.qty : 0);
 function shopText() {
   const its = shopItems().filter(s => !s.done);
   return "Liste de courses\n" + CZ_AISLES.map(([k, l]) => { const L = its.filter(s => (s.aisle || "autre") === k); return L.length ? `\n${l}\n${L.map(s => `- ${s.name}${s.qty ? " (" + shopQtyTxt(s) + ")" : ""}`).join("\n")}` : ""; }).join("") + "\n";
 }
+const CZ_AISLE_IC = { fl: "🥦", viande: "🥩", cremerie: "🥛", epicerie: "🗄️", surgele: "❄️", boisson: "🧃", autre: "🧺" };
+// pourquoi l'article est là (« diète : lundi, jeudi · recette : saumon-riz ») ou pourquoi il est barré
+function shopWhy(s, x) {
+  if (x.struck) {
+    if (x.lvl) return x.lvl === "plein" ? "déjà au placard · plein" : "déjà au placard · entamé";
+    if (!x.it) return "déjà acheté cette semaine"; if (!x.unit) return "déjà chez toi";
+    const h = fgAmt(s.name, x.unit === "pc" ? Math.round(x.have * 10) / 10 : x.have, x.unit), w = x.unit === "pc" ? fgNum(x.want) : fgAmt(s.name, x.want, "g"), z = x.it.zone;
+    return z === "congel" ? `déjà au congélo (${h}, il en faut ${w})` : z === "placard" ? `déjà au placard (${h}, il en faut ${w})` : `déjà dans ton frigo (${h}, il en faut ${w})`;
+  }
+  const L = Object.entries(s.srcs || {}).sort((a, b) => (b[0] === "plan") - (a[0] === "plan")).map(([k, v]) => k === "plan" ? (v.note ? `diète : ${v.note}` : "diète") : v.low ? v.label : `recette : ${v.label}`);
+  if ((s.own || s.hand) && L.length) L.unshift("ajouté par toi");
+  if (x.have > 0 && x.it && x.want > x.buy) L.push(`tu en as déjà ${fgAmt(s.name, Math.round(x.have * 10) / 10, x.unit)}`);
+  return L.join(" · ");
+}
+function shopLastHTML(d) { // bandeau vert : ce que la diète ou une recette vient de changer
+  const l = d.last; if (!l || l.first || S.czEd) return ""; const q = x => x.qty ? ` ${shopQtyTxt(x)}` : "", D = l.cost ? l.cost.after - l.cost.before : 0;
+  const P = [...(l.removed || []).map(x => `− ${esc(x.name)}`), ...(l.added || []).map(x => `+ ${esc(x.name)}${q(x)}`), ...(l.changed || []).filter(x => x.delta).map(x => `${x.delta > 0 ? "+" : "−"} ${esc(x.name)}${q(Object.assign({}, x, { qty: Math.abs(x.delta) }))}`)];
+  if (!P.length) return "";
+  return `<div class="fgok" role="status"><div class="grow"><b>✓ ${l.key === "plan" ? "Liste mise à jour avec ta diète" : "Liste mise à jour"}</b><span>${P.slice(0, 4).join(", ")}${P.length > 4 ? "…" : ""}${Math.abs(D) >= 0.5 ? ` · ${D > 0 ? "+" : "−"}${eur(Math.abs(D))}` : ""}</span></div><button class="fgx" data-act="czLastOk" aria-label="Fermer le message">✕</button></div>`;
+}
+function shopHeadTxt(all, tot) { // « Pour ta diète et 2 recettes · ≈ 38 € · sans tes allergènes »
+  const K = new Map(); all.filter(s => !s.done).forEach(s => Object.entries(s.srcs || {}).forEach(([k, v]) => K.set(k, v.label)));
+  const plan = K.get("plan"), n = [...K.keys()].filter(k => /^rec:/.test(k)).length, die = plan ? (/^(ta|ton) /.test(plan) ? plan : `ta diète « ${plan} »`) : "", rec = n > 1 ? `${n} recettes` : "1 recette";
+  const t = [plan && n ? `Pour ${die} et ${rec}` : plan ? `Pour ${die}` : n ? `Pour ${rec}` : "", tot.k ? `≈ ${eur(tot.c)}` : ""];
+  if ((plan || n) && typeof pnFlags === "function" && (typeof pnState !== "function" || ((Store.get("profile", {}) || {}).allergies || []).length) && !all.some(s => !s.done && (pnFlags({ name: s.name }) || { al: [] }).al.length)) t.push("sans tes allergènes");
+  return t.filter(Boolean).join(" · ");
+}
 function shopListHTML() {
-  const its = shopItems(); const todo = its.filter(s => !s.done);
-  const tot = todo.reduce((t, s) => { const c = shopCost(s); if (c != null) { t.c += c; t.k++; } return t; }, { c: 0, k: 0 });
-  const groups = CZ_AISLES.map(([k, l]) => { const L = its.filter(s => (s.aisle || "autre") === k); if (!L.length) return "";
-    return `<h3>${l}</h3>${L.map(s => { const c = shopCost(s); return `<label class="entry czshop" style="align-items:center;cursor:pointer;margin:0;color:var(--txt);font-size:15px"><span class="row" style="gap:8px"><input type="checkbox" style="width:20px;height:20px" data-act="czShopChk" data-v="${esc(s.id)}" ${s.done ? "checked" : ""}><span${s.done ? ' style="text-decoration:line-through;opacity:.55"' : ""}>${esc(s.name)} <span class="xs mut">${shopQtyTxt(s)}</span></span></span><span class="xs mut">${c != null ? eur(c) : ""}</span><button class="ghost small" data-act="czShopDel" data-v="${esc(s.id)}">✕</button></label>`; }).join("")}`; }).join("");
-  return `<div class="card"><div class="row between"><h2>🛒 Liste de courses</h2><span class="sm b">${tot.k ? "≈ " + eur(tot.c) : ""}</span></div>
-    ${its.length ? `<p class="xs mut">Coché = rangé dans le frigo.</p>` : ""}
-    ${its.length ? groups : `<p class="mut sm">Liste vide.</p>`}
-    <input id="czShopN" placeholder="Ajouter un article (ex. 6 œufs, 500 g de riz)" style="margin-top:10px"><div class="row" style="margin-top:6px;gap:6px"><select id="czShopA" class="grow">${CZ_AISLES.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}<option value="" selected>Rayon auto</option></select><button class="small" data-act="czShopAdd">+</button></div>
-    <div class="row" style="margin-top:8px;gap:6px">${mealPlan() ? `<button class="sec small grow" data-act="czPlanShop">Depuis mon plan de repas</button>` : ""}${todo.length ? `<button class="sec small grow" data-act="czShare">Partager la liste</button>` : ""}${its.some(s => s.done) ? `<button class="sec small grow" data-act="czShopClear">Retirer les cochés</button>` : ""}</div>
-    ${S.czShare ? `<textarea id="czShareTxt" readonly style="margin-top:8px;height:140px">${esc(shopText())}</textarea>` : ""}
-    ${tot.k < todo.length ? `<p class="xs mut">${todo.length - tot.k} article(s) sans prix : prix à renseigner dans 💶 Budget.</p>` : ""}</div>`;
+  const d = shopDoc(), all = shopAll(), ed = !!S.czEd, its = shopItems(), todo = its.filter(s => !s.done), wait = all.filter(s => s.done && s.tor), old = all.filter(s => s.done && !s.tor);
+  const tot = todo.reduce((t, s) => { const c = shopCost(s); if (c != null) { t.c += c; t.k++; } return t; }, { c: 0, k: 0 }), B = +priceDoc().week || 0;
+  const delta = new Map(((d.last && !d.last.first && d.last.changed) || []).filter(x => x.delta).map(x => [normN(x.name), x])), gone = (d.last && !d.last.first && d.last.removed || []).filter(x => !all.some(s => normN(s.name) === normN(x.name)));
+  const row = s => {
+    const x = shopState(s), b = Object.assign({}, s, { qty: x.buy, unit: x.unit }), c = x.struck ? null : shopCost(b), why = shopWhy(s, x), dl = delta.get(normN(s.name)), al = typeof pnFlags === "function" && !s.done ? pnFlags({ name: s.name }) : null;
+    const q = shopQtyTxt(x.struck ? Object.assign({}, b, { qty: x.lvl ? 0 : x.want }) : b), name = `${esc(capFr(s.name))}${q ? ` · ${q}` : ""}`;
+    const box = x.struck ? `<button class="fgtile" data-act="czShopForce" data-v="${esc(s.id)}" aria-label="${esc(`${s.name} : ${why}. Toucher pour l'acheter quand même`)}">${fgIcon(s.name)}</button>` : `<input type="checkbox" class="fgcheck" data-ic="${fgIcon(s.name)}" data-act="czShopChk" data-v="${esc(s.id)}" ${s.done ? "checked" : ""} aria-label="${esc(s.name)}">`;
+    return `<label class="fgline czshop${x.struck ? " struck" : s.done ? " done" : ""}">${box}<span class="grow"><b>${name}</b>${why ? `<span class="fgsub">${esc(why)}</span>` : ""}${al && al.al.length ? `<span class="fgsub fgwarn">contient : ${esc(al.al.join(", "))}</span>` : ""}</span><span class="fgends">${dl && !s.done && dl.delta > 0 ? `<span class="fgpill grn">+${shopQtyTxt(Object.assign({}, dl, { qty: dl.delta }))}</span>` : ""}${ed ? `<button class="fgx" data-act="czShopDel" data-v="${esc(s.id)}" aria-label="${esc(`Retirer ${s.name} de la liste`)}">✕</button>` : c != null ? `<span class="fgpill gry">≈ ${eur(c)}</span>` : ""}</span></label>`; };
+  const wn = new Set(wait.map(s => normN(s.name))), shown = all.filter(s => s.tor && s.done || !s.done && !(wn.has(normN(s.name)) && shopState(s).struck)); // déjà coché juste à côté : pas de 2e ligne barrée
+  const groups = CZ_AISLES.map(([k, l]) => { const L = shown.filter(s => (s.aisle || "autre") === k), G = gone.filter(x => (x.aisle || "autre") === k); if (!L.length && !G.length) return "";
+    const c = L.filter(s => !s.done && !shopState(s).struck).reduce((t, s) => { const st = shopState(s); return t + (shopCost(Object.assign({}, s, { qty: st.buy, unit: st.unit })) || 0); }, 0);
+    return `<div class="fgc"><div class="fgh"><h3>${CZ_AISLE_IC[k]} ${l}</h3>${c ? `<span class="fgcount">≈ ${eur(c)}</span>` : ""}</div>${L.map(row).join("")}${G.map(x => `<div class="fgline struck"><span class="fgtile" aria-hidden="true">${fgIcon(x.name)}</span><span class="grow"><b>${esc(capFr(x.name))}</b><span class="fgsub">${d.last.key === "plan" ? "retiré : plus dans ta diète" : "retiré : plus dans tes recettes"}</span></span></div>`).join("")}</div>`; }).join("");
+  const head = shopHeadTxt(all, tot);
+  return `<div class="fgv"><div class="fgtop"><h1>Courses de la semaine</h1></div>${head ? `<p class="fglead">${esc(head)}</p>` : ""}
+    ${shopLastHTML(d)}${fgStoreRow()}
+    ${groups || `<div class="fgc fgmid"><div class="fgbig" aria-hidden="true">🛒</div><h3>Ta liste est vide</h3><p class="fglead">Ajoute un article, ou pars de ton plan de repas : ce que tu as déjà chez toi sera barré.</p></div>`}
+    <div class="fgc"><div class="row" style="gap:8px"><input id="czShopN" placeholder="Ajouter (ex. 6 œufs, 500 g de riz)" aria-label="Ajouter un article à la liste"><button class="fgplus" data-act="czShopAdd" aria-label="Ajouter à la liste">＋</button></div>
+      ${ed ? `<select id="czShopA" aria-label="Rayon" style="margin-top:8px">${CZ_AISLES.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}<option value="" selected>Rayon auto</option></select>` : ""}
+      <div class="fgbtns">${mealPlan() ? `<button class="sec" data-act="czPlanShop">Depuis mon plan de repas</button>` : ""}${todo.length ? `<button class="sec" data-act="czShare">Partager la liste</button>` : ""}${all.length ? `<button class="sec" data-act="czEdit" aria-pressed="${ed}">${ed ? "Terminé" : "Modifier"}</button>` : ""}</div>
+      ${S.czShare ? `<textarea id="czShareTxt" readonly style="margin-top:8px;height:140px" aria-label="Texte de la liste">${esc(shopText())}</textarea>` : ""}</div>
+    ${tot.k ? `<p class="fgtot">${B ? `Total ≈ ${eur(tot.c)} · budget ${eur(B)}` : `Total ≈ ${eur(tot.c)}`}</p>` : ""}
+    ${tot.k < todo.length ? `<p class="fglead">${todo.length - tot.k} article(s) sans prix : ajoute-les dans « Budget et prix ».</p>` : ""}
+    ${old.length ? `<details class="fgfold"><summary>✓ Déjà achetés · ${old.length}</summary>${old.map(s => `<div class="fgline done"><span class="fgtile" aria-hidden="true">${fgIcon(s.name)}</span><span class="grow"><b><span class="fgn">${esc(s.name)}</span>${s.qty ? ` · ${shopQtyTxt(s)}` : ""}</b></span><button class="fglink" data-act="czShopBack" data-v="${esc(s.id)}" aria-label="${esc(`Remettre ${s.name} sur la liste`)}">Remettre</button></div>`).join("")}<button class="sec" data-act="czShopClear">Retirer les cochés</button></details>` : ""}</div>`;
 }
 
 // ---- budget ----
@@ -210,22 +292,26 @@ const CZ_ACT = {
   copyYesterday: () => { const es = suCopyable(day(addDays(S.day, -1)).entries); /* sans les compléments cochés (complements.js) */ if (!es.length) { toast("Rien de noté la veille"); return; }
     updDay(d => es.forEach(e => d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })))); const out = entriesConsume(es);
     toast(`${es.length} aliment(s) copiés d'hier` + (out ? ` · ${out} retiré(s) du frigo` : "")); render(); },
-  czRecShop: el => { const r = czRecipes().find(x => x.id === el.dataset.v); if (!r) return; const n = shopAddMissing(r.ings, r.name); toast(n ? `${n} article(s) ajouté(s) à la liste` : "Tout est déjà dans ton frigo"); },
-  czPlanShop: () => { const P = mealPlan(); let ings = planIngs(P);
+  czRecShop: el => { const r = czRecipes().find(x => x.id === el.dataset.v); if (!r) return; const n = shopAddMissing(r.ings, r.name); toast(n ? `${n} article(s) ajouté(s) à la liste` : "Tout est déjà chez toi"); },
+  czPlanShop: () => { const P = mealPlan(); let ings = (P?.days || []).flatMap(d => planIngs({ days: [d] }).map(i => Object.assign(i, { note: String(d.day || "").toLowerCase() })));
     if (!ings.length) ings = (P?.shopping || []).flatMap(s => (s.items || []).map(i => parseIngLine(`${i.qty || ""} ${i.name}`) || { name: i.name }));
     const n = shopAddMissing(ings, "plan"); toast(n ? `${n} article(s) manquant(s) ajouté(s)` : "Rien ne manque"); },
-  czShopAdd: () => { const t = ($("#czShopN")?.value || "").trim(); if (!t) return; const p = parseIngLine(t) || { name: t }; const a = $("#czShopA")?.value;
-    saveShop(d => d.items.push({ id: uid(), name: p.name, qty: p.g ? r0(p.g) : p.pc || 0, unit: p.g ? "g" : p.pc ? "pc" : "", aisle: a || czAisle(p.name), done: false, src: "main" })); },
+  czShopAdd: () => { const t = ($("#czShopN")?.value || "").trim(); if (!t) return; const p = parseIngLine(t) || { name: t }; const a = $("#czShopA")?.value; $("#czShopN").value = "";
+    saveShop(d => { const ex = d.items.find(s => !s.done && s.srcs && normN(s.name) === normN(p.name)); if (ex) { ex.own = (+ex.own || 0) + (r0(p.g) || p.pc || 0); ex.hand = true; ex.force = !ex.own; return; } d.items.push({ id: uid(), name: p.name, qty: p.g ? r0(p.g) : p.pc || 0, unit: p.g ? "g" : p.pc ? "pc" : "", aisle: a || czAisle(p.name), done: false, src: "main" }); }); render(); },
+  // cocher au magasin : le prix est compté une seule fois, et le produit attend dans « Ranger mes courses » (plus rangé un par un).
+  // Frigo pas activé : on coche, c'est tout.
   czShopChk: el => { el.blur(); // sinon la case garde le focus et l'écran (total, budget) ne se met à jour qu'au tap suivant
-    const s = shopItems().find(x => x.id === el.dataset.v); if (!s) return; const on = el.checked;
-    const zone = s.aisle === "surgele" ? "congel" : s.aisle === "epicerie" || s.aisle === "boisson" ? "placard" : "frigo";
-    if (on) fridgeAdd([{ name: s.name, qty: s.qty || 1, unit: s.unit === "g" ? "g" : "pc", zone }]);
-    else fridgeConsume(s.name, s.unit === "g" ? s.qty : (s.qty || 1) * (gPerPcOf(s.name) || 100));
-    const c = shopCost(s);
-    saveShop(d => { const x = d.items.find(i => i.id === s.id); x.done = on; d.log = d.log.filter(l => l.id !== s.id); if (on && c != null) d.log.push({ id: s.id, t: Date.now(), cost: c }); });
-    toast(on ? `${s.name} rangé dans le frigo` : `${s.name} remis sur la liste`); },
+    const s = shopItems().find(x => x.id === el.dataset.v); if (!s) return; const on = el.checked, st = shopState(shopAll().find(x => x.id === s.id)), c = shopCost(s);
+    saveShop(d => { const x = d.items.find(i => i.id === s.id); x.done = on; d.log = d.log.filter(l => l.id !== s.id);
+      if (on) { x.tot = [x.qty, x.unit]; x.qty = s.qty; x.unit = s.unit; x.got = s.qty; x.had = Math.max(0, (st.have || 0)); if (fgOn()) x.tor = true; if (c != null) d.log.push({ id: s.id, t: Date.now(), cost: c }); }
+      else { if (x.tot) { x.qty = x.tot[0]; x.unit = x.tot[1]; } ["tor", "rg", "got", "had", "tot"].forEach(k => delete x[k]); } });
+    toast(on ? (fgOn() ? `${s.name} : à ranger au retour` : `${s.name} : acheté`) : `${s.name} remis sur la liste`); },
+  czShopBack: el => { saveShop(d => { const x = d.items.find(i => i.id === el.dataset.v); if (!x) return; x.done = false; x.src = "main"; delete x.srcs; delete x.own; delete x.hand; ["tor", "rg", "got", "had", "tot"].forEach(k => delete x[k]); }); },
+  czShopForce: el => saveShop(d => { const x = d.items.find(i => i.id === el.dataset.v); if (x) x.force = true; }),
   czShopDel: el => saveShop(d => { d.items = d.items.filter(i => i.id !== el.dataset.v); }),
-  czShopClear: () => saveShop(d => { d.items = d.items.filter(i => !i.done); }),
+  czShopClear: () => saveShop(d => { d.items = d.items.filter(i => !i.done || i.tor); }), // jamais ce qui attend d'être rangé
+  czEdit: () => { S.czEd = !S.czEd; render(); },
+  czLastOk: () => saveShop(d => { delete d.last; }),
   czShare: async () => { const txt = shopText(); S.czShare = true; render();
     try { if (navigator.share) { await navigator.share({ title: "Liste de courses", text: txt }); return; } await navigator.clipboard.writeText(txt); toast("Liste copiée"); } catch (e) {} },
   czPriceAdd: () => { const n = ($("#czPriceN")?.value || "").trim(); const v = parseFloat(($("#czPriceV")?.value || "").replace(",", ".")); if (!n || !(v > 0)) return; setPrice(normN(n), n, v, $("#czPriceU").value); },

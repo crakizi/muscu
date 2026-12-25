@@ -207,11 +207,12 @@ function homeMissed(k = todayKey()) {
   }
   return null;
 }
-// aliments à finir vite (même règle que le frigo : 3 jours ou moins), le plus urgent d'abord
+// aliments à finir vite (même règle que le frigo : 3 jours ou moins), le plus urgent d'abord. Depuis le 25/12 : seulement si la
+// personne a choisi « Sur l'Accueil » (Profil › Frigo) ; sinon les messages du frigo restent dans l'onglet Frigo.
 function homeFinish() {
-  let it = []; try { it = fridgeItems().filter(expSoon).sort((a, b) => expDays(a) - expDays(b)); } catch (e) {}
+  let it = []; try { it = fgCfg().ac ? fridgeUrgent() : []; } catch (e) {}
   if (!it.length) return null;
-  const when = i => { const d = expDays(i); return d < 0 ? "périmé" : d === 0 ? "aujourd'hui" : d === 1 ? "demain" : `${d} j`; };
+  const when = i => { const d = expDays(i); return d < 0 ? "date dépassée" : d === 0 ? "aujourd'hui" : d === 1 ? "demain" : `${d} j`; };
   const txt = it.slice(0, 3).map((i, n) => `${n ? i.name : capFr(i.name)} (${when(i)})`).join(", ") + (it.length > 3 ? "…" : "");
   return { n: it.length, txt };
 }

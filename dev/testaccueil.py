@@ -92,6 +92,8 @@ async def main():
       check("« ＋ Noter » ouvre l'ajout sur ce repas", await pg.locator(".hcal-next [data-act=openAdd]").count() == 1 and await J("document.querySelector('.hcal-next [data-act=openAdd]').dataset.v") == H["next"]["meal"])
       await click(".hcal-next [data-act=openAdd]"); check("… la feuille Ajouter s'ouvre sur ce repas", await J("S.sheet === addSheet && S.add.meal") == H["next"]["meal"]); await J("(() => { closeSheet(); return 1; })()")
       check("ligne séance : bord Muscu, une ligne", await pg.locator(".hsea[data-u=muscu]").count() == 1)
+      check("« à finir vite » absente tant qu'elle n'est pas choisie (Profil › Frigo)", H["fin"] is None and await pg.locator(".hfin").count() == 0, H["fin"])
+      await J("(() => { fgCfgSet({ ac: true }); render(); return 1; })()"); H = await J("homeData()")
       check("ligne « à finir vite » (3 aliments dans le jeu) avec Recettes ›", H["fin"] and H["fin"]["n"] == 3 and await pg.locator(".hfin[data-u=cuisine] [data-sub=recettes]").count() == 1, H["fin"])
       check("« à finir vite » : le plus urgent d'abord (épinards aujourd'hui)", "pinards" in (H["fin"] or {}).get("txt", "") and (H["fin"]["txt"].index("pinards") < H["fin"]["txt"].index("poulet")), (H["fin"] or {}).get("txt"))
       check("« Ta semaine » (remplace les 3 tuiles, 04/12) : Séances, Records, Poids moy.", await J("[...document.querySelectorAll('.hwk-c')].map(c => c.dataset.k)") == ["seances", "records", "poids"])
