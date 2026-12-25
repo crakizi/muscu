@@ -39,11 +39,23 @@ function smPlan() {
 }
 const smSave = P => { const Q = clone(P); if (Q.rec) { delete Q.rec; Q.days.forEach(d => delete d.date); } Store.set("mealplan", Q); };
 const smPm = (P, di, mi) => `${P.created || 0}:${P.days[di].date}:${mi}`;
-function smEntry(P, di, mi) { const m = P.days[di].meals[mi], id = smPm(P, di, mi), n = normN(m.name); const es = day(P.days[di].date).entries || []; return es.find(e => e.pm === id) || es.find(e => !e.pm && normN(e.name) === n && (!e.meal || mealSlot(e.meal) === mealSlot(m.meal))) || null; }
-const smNoted = (P, di, mi) => !!smEntry(P, di, mi);
-const smSkip = P => (di, mi) => P.days[di].date < todayKey() || !!P.days[di].meals[mi].other || smNoted(P, di, mi);
-// jour du plan pour une date (accueil.js : « prochain repas »)
-function smDayFor(k) { const P = smPlan(); if (!P) return null; const d = P.days.find(x => x.date === k); return d ? Object.assign({}, d, { meals: d.meals.filter(m => !m.other) }) : null; }
+// lignes du journal d'un jour du plan : [{ e, k }] ou null, repas par repas. Un repas cuisiné en avance est noté le jour où il est mangé :
+// son identifiant (pm) est donc cherché aussi les jours d'avant. Une ligne sans identifiant ne vaut que pour un seul repas du même nom.
+function smNotes(P, di) {
+  const d = P.days[di], out = d.meals.map(() => null), ids = d.meals.map((m, mi) => smPm(P, di, mi)), es = k => day(k).entries || [], par = k => es(k).forEach(e => { const mi = e.pm ? ids.indexOf(e.pm) : -1; if (mi >= 0 && !out[mi]) out[mi] = { e, k }; });
+  par(d.date); const c = P.created ? dateKey(new Date(+P.created)) : "", t = todayKey(); for (let i = 1; i <= 14 && out.some(x => !x); i++) { const k = addDays(d.date, -i); if (k < c) break; if (k <= t) par(k); }
+  const pris = new Set(); [true, false].forEach(avec => es(d.date).forEach(e => { if (e.pm || pris.has(e) || !!e.meal !== avec) return; const mi = d.meals.findIndex((m, x) => !out[x] && normN(m.name) === normN(e.name) && (!avec || mealSlot(e.meal) === mealSlot(m.meal))); if (mi >= 0) { out[mi] = { e, k: d.date }; pris.add(e); } }));
+  return out;
+}
+const smFind = (P, di, mi) => smNotes(P, di)[mi] || null;
+const smNoted = (P, di, mi) => !!smFind(P, di, mi);
+const smNotedM = P => { const M = {}; return (di, mi) => !!(M[di] || (M[di] = smNotes(P, di)))[mi]; }; // relu une seule fois par calcul
+const smSkip = P => { const N = smNotedM(P); return (di, mi) => P.days[di].date < todayKey() || !!P.days[di].meals[mi].other || N(di, mi); };
+// repas avec une allergie : jamais dans les courses ni dans le prix, jamais remis par le budget ; il reste visible, à remplacer
+const smAllergie = m => pnJuge(m).al.length > 0;
+const smHors = P => { const s = smSkip(P), M = {}; return (di, mi) => { if (s(di, mi)) return true; const k = di + ":" + mi; return k in M ? M[k] : (M[k] = smAllergie(P.days[di].meals[mi])); }; };
+// plat prévu à cette date pour ce moment, pas encore noté (accueil.js : « prochain repas ») ; jamais un plat que le profil interdit
+function smPlat(k, slot) { const P = smPlan(), di = P ? P.days.findIndex(x => x.date === k) : -1; if (di < 0) return null; const N = smNotes(P, di); return P.days[di].meals.find((m, mi) => mealSlot(m.meal) === slot && !m.other && !N[mi] && pnJuge(m).etat !== "interdit") || null; }
 
 // ---------- ce que le moteur a besoin de savoir ----------
 let _smIx = { f: null, m: null };
@@ -67,10 +79,18 @@ function smPrice(name) {
 }
 // ce qu'il y a chez soi : tous les paquets ; au placard on ne pèse pas : il y en a assez, sauf « presque fini » (même règle que la liste)
 function smHave(name) {
-  const st = fridgeStock(name); if (!st || !smPareil(name, st.it.name)) return 0;
-  const pl = st.lots.filter(fgStaple); return pl.length ? (pl.some(i => fgLvl(i) !== "presque") ? 1e6 : 0) : Math.max(0, st.g || 0);
+  const st = fridgeStock(name), at = smAttente(name); if (!st || !smPareil(name, st.it.name)) return at;
+  const pl = st.lots.filter(fgStaple); return pl.length ? (pl.some(i => fgLvl(i) !== "presque") ? 1e6 : at) : Math.max(0, st.g || 0) + at;
 }
-function smNo(a, b) { for (const n of new Set([a, b])) { const w = pnFlags({ name: n }); if (w) return w.al.length ? w.al[0] : w.av; } return null; }
+// acheté (coché) mais pas encore rangé : déjà payé, donc déjà là, en grammes
+function smAttente(name) { return shopAll().filter(s => s.done && s.tor && normN(s.name) === normN(name)).reduce((t, s) => t + (+(s.got ?? s.qty) || 0) * (s.unit === "pc" ? shopGp(s.name) || 100 : 1), 0); }
+// prix de ce qui manque pour un aliment compté en pièces ; null = on ne sait pas (dit « prix inconnu »)
+function smPieces(name, pc) {
+  const st = fridgeStock(name), gp = shopGp(name), ok = st && smPareil(name, st.it.name), en = (q, u) => u === "pc" ? q : gp ? q / gp : 0; if (ok && st.lots.some(i => fgStaple(i) && fgLvl(i) !== "presque")) return 0;
+  const la = (ok ? st.lots.filter(i => !fgStaple(i)).reduce((t, i) => t + en(+i.qty || 0, i.unit), 0) : 0) + shopAll().filter(s => s.done && s.tor && normN(s.name) === normN(name)).reduce((t, s) => t + en(+(s.got ?? s.qty) || 0, s.unit), 0);
+  return pc - la <= 0.05 ? 0 : costOf(name, 0, pc - la);
+}
+function smNo(a, b, f) { for (const n of new Set([a, b])) { const w = pnUn({ name: n, brand: f && f.brand, allergens: f && f.allergens }); if (w.al.length) return w.al[0]; if (w.av) return w.av; } return null; }
 function smTargets(k) { // sans la partie sport : les mêmes objectifs tous les jours
   if (!smSport()) { const T = targets(); return { kcal: T.kcal, p: T.p, c: T.c, f: T.f, type: "" }; }
   const T = dayTargets(k); return { kcal: T.kcal, p: T.p, c: T.c, f: T.f, type: T.type || "" };
@@ -81,7 +101,7 @@ function smCtx(P, o = {}) {
   const T = {}, prix = {}, chez = {}, memo = (m, f) => n => n in m ? m[n] : (m[n] = f(n));
   const dates = P ? P.days.map(d => d.date) : o.dates;
   return Object.assign({ days: dates.length, dayName: i => smJour(dates[i]), targets: i => T[i] || (T[i] = smTargets(dates[i])), byId: smById, byName: memo({}, smByName), no: smNo,
-    price: memo(prix, smPrice), have: memo(chez, smHave), recipes: smRecs(), skip: P ? smSkip(P) : null }, o);
+    price: memo(prix, smPrice), have: memo(chez, smHave), pieces: smPieces, recipes: smRecs(), skip: P ? smHors(P) : null }, P ? { noted: smNotedM(P), reel: memo({}, i => dayTotals(dates[i])) } : {}, o);
 }
 
 // ---------- budget ----------
@@ -111,14 +131,13 @@ if (typeof pnSave === "function") { const f0 = pnSave; pnSave = function (o) { c
 
 // ---------- liste de courses qui suit (un changement se propage) ----------
 // quantités encore utiles : repas à venir, pas notés
-function smIngs(P) { const m = new Map(), sk = smSkip(P); P.days.forEach((d, di) => d.meals.forEach((x, mi) => { if (sk(di, mi)) return; (x.ingredients || []).forEach(i => { const k = normN(i.name), o = m.get(k) || { name: i.name, g: 0, pc: 0 }; o.g += +i.g || 0; if (!(+i.g > 0)) o.pc += +i.pc || 0; m.set(k, o); }); })); return [...m.values()].map(o => o.g > 0 ? { name: o.name, g: Math.round(o.g) } : { name: o.name, pc: o.pc || 1 }); }
+function smIngs(P) { const m = new Map(), sk = smHors(P); P.days.forEach((d, di) => d.meals.forEach((x, mi) => { if (sk(di, mi)) return; (x.ingredients || []).forEach(i => { const k = normN(i.name), o = m.get(k) || { name: i.name, g: 0, pc: 0 }; o.g += +i.g || 0; if (!(+i.g > 0)) o.pc += +i.pc || 0; m.set(k, o); }); })); return [...m.values()].map(o => Object.assign({ name: o.name }, o.g > 0 ? { g: Math.round(o.g) } : {}, o.pc > 0 || !(o.g > 0) ? { pc: o.pc || 1 } : {})); }
 // ce qu'on demande à la liste : les repas à venir. La liste compte ce qui a été acheté cette semaine même si c'est déjà mangé : ce qui en
 // est parti depuis est rajouté ici, sinon il manquerait des courses pour les jours suivants. Sans achat récent : rien à rajouter.
 function smWant(P) {
   const l = smIngs(P); if (typeof shopHave !== "function" || typeof shopAll !== "function") return l;
   return l.map(i => { if (!(i.g > 0)) return i; const h = shopHave(i.name, "g"); if (!h.bought || (h.it && typeof fgStaple === "function" && fgStaple(h.it))) return i;
-    const pend = shopAll().filter(s => s.done && s.tor && normN(s.name) === normN(i.name)).reduce((t, s) => t + (+(s.got ?? s.qty) || 0) * (s.unit === "pc" ? gPerPcOf(s.name) || 100 : 1), 0);
-    return { name: i.name, g: Math.round(i.g + Math.max(0, h.q - (h.it ? haveG(h.it) : 0) - pend)) }; });
+    return Object.assign({}, i, { g: Math.round(i.g + Math.max(0, h.q - (h.it ? haveG(h.it) : 0) - smAttente(i.name))) }); });
 }
 const smLabel = P => P.title && P.title !== "Ma semaine" ? P.title : "ta semaine";
 // le plan sans les repas retirés (« autre chose ce jour-là »), pour comparer deux états
@@ -126,6 +145,20 @@ const smVu = Q => Object.assign({}, Q, { days: Q.days.map(d => d.meals && d.meal
 const smListed = P => !!P && (!!P.shop || shopItems().some(s => !s.done && (s.src === "plan" || (s.srcs && s.srcs.plan))));
 // met la liste en accord avec la semaine, sans jamais toucher à ce que la personne a ajouté ou coché
 function smSync(P, avant) {
+  const u = smUne(P, avant), r = smSyncPlan(P, avant); if (!u || !r) return u || r;
+  return { added: [...u.added, ...r.added], removed: [...u.removed, ...r.removed], changed: [...u.changed, ...r.changed], cost: { before: u.cost.before, after: r.cost.after } };
+}
+// courses ajoutées pour UN repas depuis sa fiche (origine « rec:<repas> », gardées dans P.une) : elles suivent ce repas. Remplacé → les
+// ingrédients du nouveau ; retiré, noté, ou semaine refaite → enlevées. Un article coché ou ajouté à la main n'est jamais retiré.
+function smUne(P, avant) {
+  const L = [...new Set([...(P && P.une || []), ...(avant && avant.une || [])])]; if (!L.length || typeof shopSync !== "function") return null; let out = null; const hors = smHors(P), sig = m => m.other ? "" : JSON.stringify([m.name, m.ingredients]);
+  L.forEach(cle => { let di = -1, mi = -1; P.days.forEach((d, a) => d.meals.forEach((m, b) => { if ("rec:" + smPm(P, a, b) === cle) { di = a; mi = b; } }));
+    const m = di >= 0 ? P.days[di].meals[mi] : null, v = m && avant && avant.days[di] && avant.days[di].meals[mi], vide = !m || hors(di, mi); if (!vide && !(v && sig(v) !== sig(m))) return;
+    const r = shopSync(cle, m ? m.name : "", vide ? [] : m.ingredients); if (!(r.added.length + r.removed.length + r.changed.length)) return;
+    out = out ? { added: [...out.added, ...r.added], removed: [...out.removed, ...r.removed], changed: [...out.changed, ...r.changed], cost: { before: out.cost.before, after: r.cost.after } } : r; });
+  return out;
+}
+function smSyncPlan(P, avant) {
   if (!smListed(P)) return null;
   if (typeof shopSync === "function") return shopSync("plan", smLabel(P), smWant(P));
   if (!avant) return null; const D = mtDiff(smVu(avant), smVu(P)), cout = () => shopItems().filter(s => !s.done).reduce((t, s) => t + (shopCost(s) || 0), 0), c0 = cout();
@@ -150,7 +183,7 @@ function smPropage(P, avant) {
 const smFrigoSig = () => JSON.stringify(((Store.get("fridge", null) || {}).items || []).map(i => [i.name, i.qty, i.unit, i.zone]));
 let _smSig = null, _smT = 0;
 Store.on(() => { try { const s = smFrigoSig(); if (_smSig === null) { _smSig = s; return; } if (s === _smSig) return; _smSig = s; clearTimeout(_smT);
-  if (typeof shopSync !== "function") return; _smT = setTimeout(() => { const P = smPlan(); if (P && smListed(P) && smPropage(P) && S.tab === "fridge") render(); }, 700); } catch (e) {} });
+  if (typeof shopSync !== "function") return; _smT = setTimeout(() => { const P = smPlan(); if (P && (smListed(P) || (P.une || []).length) && smPropage(P) && S.tab === "fridge") render(); }, 700); } catch (e) {} });
 
 // ---------- petite annulation (5 s) ----------
 let _smU = null, _smUT = 0;
@@ -177,26 +210,37 @@ function smDoublon(k) {
 // ---------- noter un repas ----------
 // valeurs pour 100 g : les 4 macros du repas ; fibres, sucres, sel… seulement si on les connaît pour TOUS ses ingrédients (jamais « 0 »)
 function smPer100(m, P) {
-  const g = (m.ingredients || []).reduce((t, i) => t + (+i.g || 0), 0) || 100, per100 = { kcal: m.kcal / g * 100, p: m.p / g * 100, c: m.c / g * 100, f: m.f / g * 100 }, X = { byId: smById, byName: smByName };
+  const g = (m.ingredients || []).reduce((t, i) => t + (+i.g || 0), 0) || 100, per100 = {}, X = { byId: smById, byName: smByName };
+  MT_K.forEach(k => { if (m[k] != null) per100[k] = m[k] / g * 100; }); // inconnu : absent, pas 0
   const l = (m.ingredients || []).map(i => [mtFoodOf(i, X), +i.g || 0]); if (l.length && l.every(([f, q]) => f && q > 0)) ["fib", "sugar", "satfat", "salt"].forEach(k => { if (l.every(([f]) => f.per100[k] != null)) per100[k] = l.reduce((t, [f, q]) => t + f.per100[k] * q / 100, 0) / g * 100; });
   return { per100, g };
 }
+// retire des ingrédients du frigo. En pièces : autant de pièces, ou leur poids s'il est connu ; sinon rien, et le nom est rendu (non)
+function smRetire(ings) {
+  let out = 0; const non = []; (ings || []).forEach(i => { let q = +i.g || 0; const pc = +i.pc || 0; if (!(q > 0) && pc > 0) { const it = fridgeFind(i.name); if (!it) return; const gp = shopGp(i.name); q = it.unit === "pc" ? pc * pcG(it) : fgStaple(it) ? 1 : gp ? pc * gp : 0; if (!q) { non.push(i.name); return; } }
+    if (q > 0 && fridgeConsume(i.name, q)) out++; }); return { out, non };
+}
+const smNonTxt = l => l.length ? ` · à retirer toi-même : ${[...new Set(l.map(n => mtShort(n).toLowerCase()))].join(", ")}` : "";
+const smIngJ = (l, n = 1) => l.map(i => Object.assign({ name: i.name, g: Math.round((+i.g || 0) * n) }, !(+i.g > 0) && +i.pc > 0 ? { pc: +i.pc * n } : {})); // ingrédients gardés avec la ligne du journal
+// préparation faite pour ce repas (cuisiné sans le manger) : ses ingrédients sont déjà sortis du frigo
+const smPrepare = id => (Store.get("batch", { items: [] }).items || []).find(b => b.pm === id && b.left > 0) || null;
+function smPrend(id, n) { const d = clone(Store.get("batch", { items: [] })), b = (d.items || []).find(x => x.pm === id && x.left > 0); if (!b) return 0; const q = Math.min(n, b.left); b.left = Math.round((b.left - q) * 100) / 100; Store.set("batch", d); return q; }
 function smEat(P, di, mi) { // note au jour du repas, retire ses ingrédients du frigo une seule fois
   const d = P.days[di], m = d.meals[mi]; if (!m || smNoted(P, di, mi)) return null;
   const k = d.date <= todayKey() ? d.date : todayKey(), { per100, g } = smPer100(m, P), dd = clone(day(k)); dd.entries = dd.entries || []; dd.acts = dd.acts || [];
-  const e = makeEntry({ name: m.name, per100, src: "plan" }, g, mealSlot(m.meal)); e.pm = `${P.created || 0}:${d.date}:${mi}`; e.ings = (m.ingredients || []).map(i => ({ name: i.name, g: +i.g || 0 })); if (m.rid) e.recipeId = m.rid;
-  dd.entries.push(e); saveDay(k, dd); let out = 0; e.ings.forEach(i => { if (i.g > 0 && fridgeConsume(i.name, i.g)) out++; }); return { k, out, e };
+  const e = makeEntry({ name: m.name, per100, src: "plan" }, g, mealSlot(m.meal)); e.pm = `${P.created || 0}:${d.date}:${mi}`; e.ings = smIngJ(m.ingredients || []); if (m.rid) e.recipeId = m.rid;
+  const b = smPrepare(e.pm), prep = !!b; e.cuit = b ? +b.portions || 1 : 1; dd.entries.push(e); saveDay(k, dd); if (b) smPrend(e.pm, 1); const r = prep ? { out: 0, non: [] } : smRetire(e.ings); smUne(P, null); return { k, out: r.out, non: r.non, prep, e };
 }
 
 // ---------- écran Ma semaine ----------
 const SM_TYPE = { muscu: "jour de séance", sport: "jour de sport", cardio: "jour de cardio", repos: "repos" };
 function smDayHTML(P, di, o = {}) {
   const d = P.days[di], today = todayKey(), T = smTargets(d.date), pass = d.date < today, auj = d.date === today, type = smSport() && T.type ? SM_TYPE[T.type] || "" : "";
-  const quand = auj ? "Aujourd'hui" : d.date === addDays(today, 1) ? "Demain" : pass ? `${smJour(d.date)} ${fmtDay(d.date).replace(/^\S+ /, "")}` : smJour(d.date), t = d.meals.filter(m => !m.other).reduce((s, m) => s + (+m.kcal || 0), 0);
-  const row = (m, mi) => { const not = smNoted(P, di, mi);
-    const etat = not ? `<span class="smok">✓ noté</span>` : m.other ? `<button class="smq" data-act="smOther" data-d="${di}" data-m="${mi}">Remettre</button>` : auj || pass ? `<button class="smq" data-act="mpEat" data-d="${di}" data-m="${mi}" aria-label="${esc(`Noter : ${m.name}`)}">Mangé ?</button>` : "";
-    return `<div class="smr${m.other ? " smoff" : ""}"><button class="smrb" data-act="fiOpen" data-src="plan" data-d="${di}" data-m="${mi}"><span class="smi" aria-hidden="true">${m.other ? "🍽️" : smEmoji(m)}</span><span class="smt"><b>${m.other ? "Autre chose ce jour-là" : esc(m.name)}</b><span>${esc(mealSlot(m.meal))}${m.other ? "" : ` · ${smNb(m.kcal)} kcal`}${m.chg && !m.other ? " · changé" : ""}</span></span></button>${etat}</div>`; };
-  const tete = `<b>${quand}${type ? ` <span class="smty">— ${type}</span>` : ""}</b><span class="smk">${smNb(t)} kcal</span>`, corps = d.meals.map(row).join("");
+  const quand = auj ? "Aujourd'hui" : d.date === addDays(today, 1) ? "Demain" : pass ? `${smJour(d.date)} ${fmtDay(d.date).replace(/^\S+ /, "")}` : smJour(d.date), vus = d.meals.filter(m => !m.other), t = vus.reduce((s, m) => s + (+m.kcal || 0), 0), flou = vus.some(m => m.kcal == null), N = smNotes(P, di);
+  const row = (m, mi) => { const not = N[mi], J = not || pass || m.other ? null : pnJuge(m), non = J && !(m.quand && !J.al.length) ? pnRaison(J) : "";
+    const etat = not ? `<span class="smok">${not.k !== d.date ? `✓ noté ${not.k === today ? "aujourd'hui" : smJour(not.k).toLowerCase()}` : "✓ noté"}</span>` : m.other ? `<button class="smq" data-act="smOther" data-d="${di}" data-m="${mi}">Remettre</button>` : auj || pass ? `<button class="smq" data-act="mpEat" data-d="${di}" data-m="${mi}" aria-label="${esc(`Noter : ${m.name}`)}">Mangé ?</button>` : "";
+    return `<div class="smr${m.other ? " smoff" : ""}"><button class="smrb" data-act="fiOpen" data-src="plan" data-d="${di}" data-m="${mi}"><span class="smi" aria-hidden="true">${m.other ? "🍽️" : smEmoji(m)}</span><span class="smt"><b>${m.other ? "Autre chose ce jour-là" : esc(m.name)}</b><span>${esc(mealSlot(m.meal))}${m.other ? "" : m.kcal == null ? " · calories inconnues" : ` · ${smNb(m.kcal)} kcal`}${m.chg && !m.other ? " · changé" : ""}</span>${non ? `<span class="smwarn">${esc(non)}</span>` : ""}</span></button>${etat}</div>`; };
+  const tete = `<b>${quand}${type ? ` <span class="smty">— ${type}</span>` : ""}</b><span class="smk">${flou ? "au moins " : ""}${smNb(t)} kcal</span>`, corps = d.meals.map(row).join("");
   return o.fold ? `<details class="card smday"${(S.smOpen || {})[d.date] ? " open" : ""} data-smday="${d.date}"><summary class="smdh">${tete}</summary>${corps}</details>` : `<div class="card smday"><div class="smdh">${tete}</div>${corps}</div>`;
 }
 const smLink = (act, v, ic, t, s) => `<button class="smlk" data-act="${act}"${v ? ` data-v="${v}"` : ""}><span class="grow"><b>${ic} ${t}</b>${s ? `<span>${s}</span>` : ""}</span><span aria-hidden="true">›</span></button>`;
@@ -293,7 +337,7 @@ function viewDiete() {
 function smBuild() {
   const D = S.dt, H = clone(D.H), P0 = smPlan(); H.keep = H.keep.filter((x, i) => !D.off["k" + i]); H.daily = H.daily.filter((x, i) => !D.off["d" + i]);
   const non = new Set(D.H.never.filter(x => !D.off["n" + x.id]).map(x => x.id)), fam = PN().avoid.filter(g => non.has(g.id)), dates = smDates(D.days);
-  const ctx = smCtx(null, { dates, meals: D.meals, habits: H, no: (a, b) => { const w = smNo(a, b); if (w) return w; const g = fam.find(f => pnHit(pnNorm(a), f.w, f.x) || pnHit(pnNorm(b), f.w, f.x)); return g ? g.l : null; } });
+  const ctx = smCtx(null, { dates, meals: D.meals, habits: H, no: (a, b, f) => { const w = smNo(a, b, f); if (w) return w; const g = fam.find(f => pnHit(pnNorm(a), f.w, f.x) || pnHit(pnNorm(b), f.w, f.x)); return g ? g.l : null; } });
   const r = mtBuild(ctx); if (!r.plan) { D.err = r.why; D.busy = false; render(); return; }
   const P = { days: r.plan.days.map((d, i) => Object.assign(d, { date: dates[i] })), created: Date.now(), title: "Ma semaine", src: "moteur" }; if (P0 && smListed(P0)) P.shop = P0.shop || Date.now();
   smUndoable(["mealplan", "shoplist"], "", () => { smSave(P); smPropage(P, P0 ? P0 : { days: [] }); return "Ta semaine est prête"; });
@@ -301,12 +345,13 @@ function smBuild() {
 }
 
 // ---------- remplacer un repas ----------
+function smManque(x) { return x.p >= 1 ? `Un repas ne compte plus ce jour-là : il te manque ${smNb(x.p)} g de protéines. Ces idées ne font pas baisser ta journée.` : "Ta journée est déjà loin de ton objectif de calories. Ces idées ne l'éloignent pas plus."; }
 function smRepSheet() {
   const R = S.smRep, P = smPlan(), m = P && P.days[R.di] && P.days[R.di].meals[R.mi]; if (!m) return ""; const X = smCtx(P), nc = new Set(mtCost(P, X).unknown);
-  if (!R.l) R.l = mtOptions(P, R.di, R.mi, X).slice(0, 12); const l = R.l.slice(0, R.all ? 12 : 5);
+  if (!R.l) { const l0 = mtOptions(P, R.di, R.mi, X); R.manque = l0.manque; R.l = l0.slice(0, 12); } const l = R.l.slice(0, R.all ? 12 : 5);
   const sur = o => ![...o.meal.ingredients, ...m.ingredients].some(i => nc.has(i.name) || mtBuy(i.name, 1e6, X) == null);
-  return `<div class="row between"><h2>Remplacer ce repas</h2><button class="sec small" data-act="closeSheet">Fermer</button></div><p class="sm mut" style="margin-top:0">${esc(P.days[R.di].day)} · ${esc(mealSlot(m.meal).toLowerCase())} · ${esc(m.name)}. Ces idées gardent tes objectifs du jour.</p>
-    ${l.map((o, i) => { const c = o.meal.ingredients.filter(g => X.have(g.name) > 0).length, d = Math.round(o.cost * 100) / 100; return `<button class="smopt" data-act="smRep" data-v="${i}"><span class="smi" aria-hidden="true">${smEmoji(o.meal)}</span><span class="smt"><b>${esc(o.meal.name)}</b><span>${smNb(o.meal.kcal)} kcal · ${smNb(o.meal.p)} g de protéines${o.meal.rid ? " · ta recette" : ""}${c ? ` · ${c} sur ${o.meal.ingredients.length} chez toi` : ""}</span></span>${sur(o) && Math.abs(d) >= 0.05 ? `<b class="${d < 0 ? "smgood" : "mut"}">${d < 0 ? "−" : "+"}${smEur(Math.abs(d))}</b>` : ""}</button>`; }).join("") || `<p class="sm">Je n'ai pas d'autre idée qui garde tes objectifs ce jour-là.</p>`}
+  return `<div class="row between"><h2>Remplacer ce repas</h2><button class="sec small" data-act="closeSheet">Fermer</button></div><p class="sm mut" style="margin-top:0">${esc(P.days[R.di].day)} · ${esc(mealSlot(m.meal).toLowerCase())} · ${esc(m.name)}. ${R.manque ? esc(smManque(R.manque)) : "Ces idées gardent tes objectifs du jour."}</p>
+    ${l.map((o, i) => { const c = o.meal.ingredients.filter(g => X.have(g.name) > 0).length, dt = pnDoute(pnJuge(o.meal)), d = Math.round(o.cost * 100) / 100; return `<button class="smopt" data-act="smRep" data-v="${i}"><span class="smi" aria-hidden="true">${smEmoji(o.meal)}</span><span class="smt"><b>${esc(o.meal.name)}</b><span>${smNb(o.meal.kcal)} kcal · ${smNb(o.meal.p)} g de protéines${o.meal.rid ? " · ta recette" : ""}${c ? ` · ${c} sur ${o.meal.ingredients.length} chez toi` : ""}</span>${dt ? `<span>${esc(dt)}</span>` : ""}</span>${sur(o) && Math.abs(d) >= 0.05 ? `<b class="${d < 0 ? "smgood" : "mut"}">${d < 0 ? "−" : "+"}${smEur(Math.abs(d))}</b>` : ""}</button>`; }).join("") || `<p class="sm">Je n'ai pas d'autre idée qui garde tes objectifs ce jour-là.</p>`}
     ${R.l.length > 5 && !R.all ? `<button class="smmore" data-act="smRepAll">Voir plus d'idées</button>` : ""}
     <button class="sec" style="width:100%;margin-top:10px" data-act="smOther" data-d="${R.di}" data-m="${R.mi}">${P.days[R.di].date <= todayKey() ? "J'ai mangé autre chose" : "Je mange autre chose ce jour-là"}</button>`;
 }
@@ -325,13 +370,13 @@ Object.assign(RECIPE_ACT, {
   smTog: el => { const D = S.dt; if (!D) return; D.off[el.dataset.v] = !D.off[el.dataset.v]; D.err = null; render(); },
   smDt: el => { const D = S.dt; if (!D) return; D[el.dataset.k] = +el.dataset.v; D.err = null; render(); },
   smBuild: () => { if (!S.dt || S.dt.busy) return; S.dt.busy = true; S.dt.err = null; render(); setTimeout(() => { try { smBuild(); } catch (e) { if (S.dt) { S.dt.busy = false; S.dt.err = "cible"; } render(); } }, 30); },
-  smAgain: () => { const P0 = smPlan(); if (!P0) return; const P = clone(P0), t = todayKey(); delete P.rec; delete P.shop; P.days.forEach((d, i) => { d.date = addDays(t, i); d.day = smJour(d.date); d.meals.forEach(m => { delete m.other; }); }); P.created = Date.now(); smChange(P0, P, "Semaine reprise à partir d'aujourd'hui"); render(); },
-  smShop: () => { const P = smPlan(); if (!P) return; const ings = smIngs(P); P.shop = Date.now(); let n = 0;
+  smAgain: () => { const P0 = smPlan(); if (!P0) return; const P = clone(P0), t = todayKey(); delete P.rec; delete P.shop; delete P.une; P.days.forEach((d, i) => { d.date = addDays(t, i); d.day = smJour(d.date); d.meals.forEach(m => { delete m.other; }); }); P.created = Date.now(); smChange(P0, P, "Semaine reprise à partir d'aujourd'hui"); render(); },
+  smShop: () => { const P = smPlan(); if (!P) return; const ings = smIngs(P); P.shop = Date.now(); let n = 0; const sk = smSkip(P), non = [...new Set(P.days.flatMap((d, di) => d.meals.filter((m, mi) => !sk(di, mi) && smAllergie(m)).map(m => m.name)))];
     if (typeof shopSync === "function") { (P.une || []).forEach(c => shopSync(c, "", [])); delete P.une; const r = shopSync("plan", smLabel(P), smWant(P)); n = smNoms(r && r.added).length + smNoms(r && r.changed).length; } else { saveShop(d => { d.items = d.items.filter(i => i.done || i.src !== "plan"); }); n = shopAddMissing(ings, "plan"); }
-    smSave(P); toast(n ? (n === 1 ? "1 article sur ta liste" : `${n} articles sur ta liste`) : "Tout est déjà chez toi, ou sur ta liste"); S.kTab = "courses"; S.tab = "fridge"; window.scrollTo(0, 0); render(); },
+    smSave(P); toast((n ? (n === 1 ? "1 article sur ta liste" : `${n} articles sur ta liste`) : "Tout est déjà chez toi, ou sur ta liste") + (non.length ? non.length === 1 ? `. Pas ajouté, à cause de tes allergies : ${non[0]}` : `. Pas ajoutés, à cause de tes allergies : ${non.length} repas` : "")); S.kTab = "courses"; S.tab = "fridge"; window.scrollTo(0, 0); render(); },
   // « Mangé ? » : noté au jour du repas (avant : toujours aujourd'hui), ingrédients retirés du frigo une seule fois, 6 s pour annuler
   mpEat: el => { const P = smPlan(), di = +el.dataset.d, mi = +el.dataset.m; if (!P || !P.days[di] || !P.days[di].meals[mi]) return; const k = P.days[di].date <= todayKey() ? P.days[di].date : todayKey(); if (smNoted(P, di, mi)) { toast("Déjà noté dans ton journal"); render(); return; }
-    const fin = smDoublon(k); smUndoable(["d-" + k, "fridge", "fridgelog", "shoplist"], "", () => { const r = smEat(P, di, mi), q = k === todayKey() ? "Noté aujourd'hui" : `Noté ${smJour(k).toLowerCase()}`; return r && r.out ? (r.out === 1 ? `${q} · 1 ingrédient retiré du frigo` : `${q} · ${r.out} ingrédients retirés du frigo`) : q; }); fin(); render(); },
+    const fin = smDoublon(k); smUndoable(["d-" + k, "fridge", "fridgelog", "shoplist", "batch"], "", () => { const r = smEat(P, di, mi), q = k === todayKey() ? "Noté aujourd'hui" : `Noté ${smJour(k).toLowerCase()}`; if (r && r.prep) return `${q} · pris dans tes préparations`; return (r && r.out ? (r.out === 1 ? `${q} · 1 ingrédient retiré du frigo` : `${q} · ${r.out} ingrédients retirés du frigo`) : q) + smNonTxt(r ? r.non : []); }); fin(); render(); },
   smRepOpen: el => { S.smRep = { di: +el.dataset.d, mi: +el.dataset.m }; openSheet(smRepSheet); },
   smRepAll: () => { S.smRep.all = true; renderSheet(); },
   smRep: el => { const R = S.smRep, P0 = smPlan(), o = R && R.l && R.l[+el.dataset.v]; if (!o || !P0) return; closeSheet(); smChange(P0, Object.assign(mtReplace(P0, R.di, R.mi, o.meal), { rec: P0.rec }), "Repas remplacé"); render(); },

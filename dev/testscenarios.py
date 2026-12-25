@@ -137,9 +137,9 @@ async def main():
       check("retrait du frigo", not await pg.evaluate("pantryHas('emmental râpé')") and await pg.evaluate("fridgeItems().length") == 21)
       # avec ce que j'ai
       await tab("explore"); await pg.click("#xres [data-act=kTab][data-v=recettes]"); await pg.wait_for_timeout(300); txt = await pg.inner_text("#app")
-      check("recette 3/4 il manque oignon", "3/4 · il manque : oignon" in txt)
+      check("recette 3/4 il manque oignon", __import__("re").search(r"3/4 · il manque : \d+ g d'oignon", txt) is not None)
       check("recette 1/4 (lentilles chorizo)", "1/4 · il manque" in txt)
-      check("omelette : emmental retiré → 2/3", "2/3 · il manque : emmental râpé" in txt)
+      check("omelette : emmental retiré → 2/3", __import__("re").search(r"2/3 · il manque : \d+ g d'emmental râpé", txt) is not None)
       await shot("05_avec_ce_que_jai.png")
       await pg.click(".rcrow[data-v=rDemo2]"); await pg.click("button[data-act=fiShop]"); await pg.wait_for_timeout(200)
       items = await ev("shopItems().map(s=>[s.name,s.qty,s.unit])"); check("« + courses » n'ajoute que l'oignon", items == [["oignon", 100, "g"]], items)

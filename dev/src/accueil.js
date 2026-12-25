@@ -54,9 +54,7 @@ function homeNextMeal(k, T) {
   const meal = Object.keys(M).find(m => M[m].kcal > 0); if (!meal) return null;
   let dish = null;
   try {
-    const pd = smDayFor(k); // le jour du plan à cette date (semaine.js)
-    const eaten = new Set((day(k).entries || []).map(e => normN(e.name)));
-    const m = pd && (pd.meals || []).find(x => mealSlot(x.meal) === meal && !eaten.has(normN(x.name)));
+    const m = smPlat(k, meal); // le plat du plan à cette date et à ce moment, pas encore noté (semaine.js)
     if (m) dish = m.name;
   } catch (e) {}
   return { meal, kcal: M[meal].kcal, dish };
@@ -513,10 +511,10 @@ function exploreItems() {
     for (let i = 0; i < 90; i++) (day(addDays(todayKey(), -i)).entries || []).forEach(e => { const n = normN(e.name); use[n] = (use[n] || 0) + 1; if (e.recipeId) use["#" + e.recipeId] = (use["#" + e.recipeId] || 0) + 1; });
   } catch (e) {}
   const n = r => (use["#" + r.id] || 0) + (use[normN(r.name)] || 0);
-  const recipes_ = rec.map(r => ({ r, n: n(r) })).sort((a, b) => b.n - a.n || a.r.name.localeCompare(b.r.name)).map(({ r }) => ({
-    u: "cuisine", t: r.name, s: r.per && r.per.kcal ? `${Math.round(r.per.kcal)} kcal · P ${Math.round(r.per.p)} g` : "", q: r.name + " " + (r.ings || []).map(i => i.name).join(" "),
+  const recipes_ = rec.map(r => ({ r, n: n(r) })).sort((a, b) => b.n - a.n || a.r.name.localeCompare(b.r.name)).map(({ r }) => [r, pnJuge(r)]).map(([r, J]) => ({
+    u: "cuisine", t: r.name, non: J.etat === "interdit", s: J.etat === "interdit" ? pnRaison(J) : [r.per && r.per.kcal ? `${Math.round(r.per.kcal)} kcal · P ${nq(r.per.p)} g` : "", J.etat === "verifier" ? "allergènes à vérifier" : ""].filter(Boolean).join(" · "), q: r.name + " " + (r.ings || []).map(i => i.name).join(" "),
     act: "fiOpen", v: r.id }));
-  const nf = typeof fiFrigo === "function" && fiFrigo() ? rec.filter(r => { const A = czAvail(r.ings); return A.n && !A.miss.length; }).length : -1;
+  const nf = typeof fiFrigo === "function" && fiFrigo() ? rec.filter(r => { if (pnJuge(r).etat === "interdit") return false; const A = czAvail(r.ings); return A.n && !A.miss.length; }).length : -1;
   if (nf >= 0) recipes_.unshift({ u: "cuisine", t: "🧊 Avec mon frigo", s: nf > 1 ? `${nf} recettes possibles` : nf === 1 ? "1 recette possible" : "Ce que tu peux cuisiner", act: "kTab", v: "recettes", q: "avec mon frigo recette" });
   recipes_.splice(nf >= 0 ? 1 : 0, 0, { u: "cuisine", t: "💡 Nouvelles idées", s: "Des recettes pour tes objectifs", act: "kTab", v: "idees", q: "nouvelles idées recette" });
   const diets = typeof dietCards === "function" ? dietCards() : [];
@@ -524,14 +522,14 @@ function exploreItems() {
 }
 const xCard = c => `<button class="xcard" data-u="${c.u}" data-act="${c.act}"${c.act === "recPick" ? ` data-home="1"` : ""}${c.v ? ` data-v="${esc(c.v)}"` : ""}${c.sub ? ` data-sub="${c.sub}"` : ""}><b>${esc(c.t)}</b>${c.s ? `<span>${esc(c.s)}</span>` : ""}</button>`;
 function exploreBodyHTML() {
-  const rows = exploreItems(), q = normN(S.xq || "");
+  const rows = exploreItems(), q = normN(S.xq || ""); // recette interdite par le profil (c.non) : jamais proposée ; cherchée par son nom, elle est en bas avec la raison
   if (q) {
-    const hits = rows.map(([h, l]) => [h, l.filter(c => normN(c.t + " " + (c.q || "")).includes(q))]).filter(([, l]) => l.length);
+    const hits = rows.map(([h, l]) => [h, l.filter(c => normN(c.t + " " + (c.q || "")).includes(q)).sort((a, b) => !!a.non - !!b.non)]).filter(([, l]) => l.length);
     return hits.length ? hits.map(([h, l]) => `<div class="xrow"><h3 class="hsec">${h}</h3><div class="xgrid">${l.map(xCard).join("")}</div></div>`).join("")
       : `<p class="mut sm" style="margin:12px 4px">Rien trouvé pour « ${esc(S.xq)} ».</p>`;
   }
   const all = { Recettes: ["rcAll", ""], Programmes: ["tab", "progs"] }, n = (rows.find(r => r[0] === "Recettes") || [, []])[1].filter(c => c.act === "fiOpen").length;
-  return rows.map(([h, l]) => `<div class="xrow"><div class="xhd"><h3 class="hsec">${h}</h3>${all[h] ? `<button class="xall" data-act="${all[h][0]}"${all[h][1] ? ` data-v="${all[h][1]}"` : ""} aria-label="Tout voir : ${h.toLowerCase()}">Tout voir ›</button>` : ""}</div><div class="xscroll">${l.slice(0, h === "Recettes" ? 10 : 30).map(xCard).join("")}</div></div>`).join("")
+  return rows.map(([h, l]) => `<div class="xrow"><div class="xhd"><h3 class="hsec">${h}</h3>${all[h] ? `<button class="xall" data-act="${all[h][0]}"${all[h][1] ? ` data-v="${all[h][1]}"` : ""} aria-label="Tout voir : ${h.toLowerCase()}">Tout voir ›</button>` : ""}</div><div class="xscroll">${l.filter(c => !c.non).slice(0, h === "Recettes" ? 10 : 30).map(xCard).join("")}</div></div>`).join("")
     + `<button class="xfav" data-act="rcAll"><span class="grow"><b>⭐ Mes favoris et mes recettes</b><span>${n ? (n === 1 ? "1 recette" : `${n} recettes`) : "Crée ta première recette"}</span></span><span aria-hidden="true">›</span></button>`;
 }
 function viewExplore() {
