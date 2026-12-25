@@ -1,6 +1,6 @@
 # Erreurs à ne plus faire
 
-_55 règles au 20/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_56 règles au 25/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi** : lire le bloc 1 au démarrage, puis le bloc qui correspond à sa tâche. Après chaque erreur (vue par Vuthy, un test ou une relecture), ajouter tout de suite une ligne : la règle à suivre, puis ce qui s'était passé.
 
@@ -86,3 +86,4 @@ _55 règles au 20/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 20/12 | Ne jamais dire à Vuthy qu'il a fait quelque chose (cliqué, validé, essayé) sans l'avoir vu : dire « l'envoi est passé, je ne vois pas qui l'a validé » | Après la publication du 20/12, Claude a écrit « Tu as cliqué sur le verrou, merci » ; ce n'était pas lui : en mode automatique, la demande du verrou est validée sans lui |
 | 24/12 | Quand une liste est gardée « allégée » hors ligne, marquer chaque élément incomplet et interdire de le copier | Une diète d'ami gardée sans son contenu pouvait être copiée et remplaçait la sienne par du vide ; trouvé à la relecture, corrigé avant toute publication |
 | 24/12 | Vérifier la forme d'une réponse de l'IA avant de l'enregistrer, pas seulement qu'elle existe | Un jour sans repas dans la réponse bloquait l'écran Plan à chaque ouverture |
+| 25/12 | Un test qui cherche des informations personnelles les lit dans un fichier privé, jamais dans une liste écrite dans le test ; avant de pousser, chercher ces mots dans tout ce qui part, tests compris | Un test écrit pour vérifier que rien de personnel ne restait dans l'app contenait lui-même la liste, partie dans le dépôt public avec la publication du 25/12 |
