@@ -11,15 +11,15 @@ def check(name, cond, info=""):
   print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:700]})" if info != "" and not cond else ""), flush=True)
   if cond: RES["ok"] += 1
   else: RES["bad"].append(name)
-A = {"pv": 2, "sex": "f", "age": 42, "height": 163, "weight": 58, "goal": "maintien", "country": "FR", "diet": "vege", "avoid": ["champignons"], "allergies": ["lait"], "stores": ["Magasin Un"], "kitchen": ["four"], "budget": {"amount": 45, "per": "semaine", "cur": "EUR"}, "trSince": 2024, "trSplit": "Corps entier", "trSports": "natation"}
-B = {"pv": 2, "sex": "m", "age": 23, "height": 191, "weight": 97, "goal": "masse", "country": "US", "avoidTxt": "coriandre", "stores": ["Shop Two"], "kitchen": ["mixeur", "riz"], "trSince": 2015, "trSplit": "Haut / Bas", "trSports": "basket"}
+A = {"pv": 2, "sex": "f", "age": 42, "height": 163, "weight": 58, "goal": "maintien", "country": "FR", "diet": "vege", "avoid": ["champignons"], "allergies": ["lait"], "stores": ["Magasin Un"], "kitchen": ["four"], "budget": {"amount": 45, "per": "semaine", "cur": "EUR"}, "level": 1, "trSplit": "Corps entier", "trSports": ["natation"]}
+B = {"pv": 2, "sex": "m", "age": 23, "height": 191, "weight": 97, "goal": "masse", "country": "US", "avoidTxt": "coriandre", "stores": ["Shop Two"], "kitchen": ["mixeur", "riz"], "level": 3, "trSplit": "Haut / Bas", "trSports": ["basket"]}
 # demandes à l'IA : on les garde au lieu de les envoyer
 SPY = """window.__p = []; window.aiJSON = async p => { __p.push(p); return { items: [], days: [] }; }; window.aiText = async (p, cb) => { __p.push(p); if (cb) cb('ok'); return 'ok'; };"""
 ALL = r"""async () => { const blob = new Blob(['x'], { type: 'image/jpeg' }), out = {}; const run = async (n, f) => { __p.length = 0; try { await f(); } catch (e) { out[n + ' !'] = String(e); } out[n] = __p.join('\n---\n'); };
   await run('repas décrit', () => aiMealText('une pomme')); await run('repas en photo', () => aiMealPhoto(blob, '')); await run('étiquette', () => aiLabel(blob)); await run('code-barres', () => aiBarcodeDigits(blob)); await run('produit', () => aiProductPhotos([blob]));
   await run('courses', () => aiShop('du riz', null)); await run('ticket', () => aiShop('', blob)); await run('finir la journée', () => ACT.aiFinish()); await run('bilan', () => ACT.aiWeek());
   S.mpOpt = Object.assign({ days: 3, meals: 3, time: 20, batch: false, likes: '' }, S.mpOpt || {}); await run('plan de repas', () => mealPlanGo()); await run('idées', () => ideaGo('fast'));
-  S.tab = 'coach'; render(); document.querySelector('#chatIn').value = 'Combien de séries ?'; await run('question au coach', () => ACT.chatSend());
+  if (profile().trSports === undefined) Store.set('profile', Object.assign({}, Store.get('profile', {}), { trAsked: true })); S.tab = 'coach'; render(); document.querySelector('#chatIn').value = 'Combien de séries ?'; await run('question au coach', () => ACT.chatSend());
   openSheet(() => '<textarea id="fridge">riz</textarea><input type="checkbox" id="fridgeKeep"><div id="fridgeOut"></div>'); document.querySelector('#fridge').value = 'riz'; await run('recette du frigo', () => ACT.aiFridgeGo()); closeSheet(); return out; }"""
 # rien de tout ça ne peut venir d'un profil vide
 # Profil vide : aucune personne ne doit apparaître. Ici, seulement des formes générales ; la liste des vraies infos à chercher est privée (jamais dans ce dépôt).
@@ -50,7 +50,7 @@ async def main():
       a, b2, k = C["A"]["coach"], C["B"]["coach"], C["A"]["cuisine"]
       check("A : ses informations", all(x in a for x in ["femme, 42 ans, 163 cm, 58 kg", "Maintien", "Corps entier", "natation", "Végétarien", "Champignons", "Lait", "Magasin Un", "four", "45 EUR par semaine", "France"]), a)
       check("B : ses informations", all(x in b2 for x in ["homme, 23 ans, 191 cm, 97 kg", "Prise de masse", "Haut / Bas", "basket", "coriandre", "Shop Two", "mixeur, cuiseur à riz", "États-Unis"]), b2)
-      check("ancienneté calculée depuis l'année", re.search(r"musculation depuis : environ (2|3) ans", a) and re.search(r"environ 1[12] ans", b2), a)
+      check("niveau donné par la personne", "Niveau en musculation : débutant (moins de 6 mois d'entraînement)." in a and "confirmé (plus de 3 ans)." in b2, a)
       check("rien de A chez B, rien de B chez A", not any(x in b2 for x in ["natation", "Lait", "Magasin Un", "Végétarien"]) and not any(x in a for x in ["basket", "coriandre", "Shop Two"]))
       check("cuisine : l'entraînement n'est pas envoyé", "natation" not in k and "Corps entier" not in k and "Lait" in k, k)
 

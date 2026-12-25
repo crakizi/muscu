@@ -33,7 +33,7 @@ _Au 24/12/2026. ✅ = fait, avec la preuve. « Fait » ne veut pas dire « en li
 
 **À coder, après le choix des maquettes**
 - [ ] Date de naissance à l'inscription, enregistrée côté serveur ; moins de 13 ans refusés (Q86)
-- [ ] Accord d'un parent sous l'âge du pays, avec preuve ; table des pays revérifiée dans la loi de chacun (Q87)
+- [ ] Accord d'un parent sous l'âge du pays, avec preuve ; table des pays revérifiée dans la loi de chacun, modifiable sans nouvelle version (choisi le 25/12 : lien, puis confirmation le lendemain ; il faut le service d'e-mails, A14)
 - [x] Accord avant tout envoi à l'IA, demandé une fois à l'inscription, enregistré, retirable dans Profil (`moncompte.js`, `testmoncompte.py` ; en ligne le 25/12)
 - [ ] Politique de confidentialité en ligne, qui nomme le service d'analyse, et son adresse dans `ACCORD.url` : **avant d'ouvrir les inscriptions**
 - [ ] Accord vérifié aussi côté serveur, quand l'IA passera par lui ; sans compte, la clé personnelle n'est pas concernée par l'accord

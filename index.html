@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Aw694I53zC/89rpUot1l78g7zWhyYlsMXvOh1dN35tQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-MFhxfCKH48VBfzOPpUU7RuDeYWfRo6OSsIBdOKmWsEQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -660,6 +660,10 @@ html.dark .fgv{--fg-red:#4A1F1C;--fg-redt:#FFB9B2;--fg-org:#4A2C14;--fg-orgt:#FF
 body:has(.fgadd) #fgbar{bottom:calc(150px + env(safe-area-inset-bottom))}body:has(.fgpage) nav.tabs{display:none}body:has(.fgpage) #fgbar{bottom:calc(16px + env(safe-area-inset-bottom))}body:has(.fgpage .fgstick) #fgbar{bottom:calc(84px + env(safe-area-inset-bottom))}
 @media (max-width:330px){.cztabs .ktab span:first-child{display:none}.cztabs .ktab{min-width:0}}/* texte très agrandi : le mot plutôt que l'icône */.row:has(>.fipor){padding-bottom:10px}.fgv+.czfold{margin-top:12px!important}.cztabs{gap:6px;margin:0 0 14px}.cztabs .ktab{min-height:44px;flex-direction:row;justify-content:center;gap:4px;padding:4px 2px;font-size:13px;border-radius:14px}.cztabs .ktab span{font-size:15px}.cztabs .czbadge{top:-5px;right:-3px}
 @media (prefers-reduced-motion:reduce){.fgfront,.fgdemo .fgfront,.fgdemo .fghand,#fgbar{transition:none!important;animation:none!important}.fgdemo.d1 .fgfront{transform:translateX(-148px)}.fgdemo.d2 .fgfront{transform:translateX(104px)}}
+/* Mon entraînement (monsport.js) : question du coach et carte du Profil */
+.mspc .chip{min-height:44px;padding:10px 15px;font-size:15px}.mspgo{width:100%;margin-top:14px;min-height:50px}.mspno{display:block;margin:4px auto 0;padding:14px 24px;font-weight:500;background:none;color:var(--mut)}
+.msprow{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:48px;padding:8px 0;background:none;color:var(--txt);border-radius:0;font-size:15px;font-weight:400;text-align:left}.msprow+.msprow{border-top:1px solid var(--line)}.msprow .mut{flex:none}.msprow b{font-weight:600;text-align:right;overflow-wrap:anywhere}.msprow i{font-style:normal;margin-left:8px;color:var(--mut)}
+.mspopt{display:block;width:100%;text-align:left;background:var(--chip);color:var(--txt);border-radius:16px;padding:13px 16px;margin-top:8px;min-height:50px}.mspopt span{display:block;margin-top:2px;font-weight:400}.mspopt.on{background:var(--grad);color:var(--on-action,#fff)}.mspopt.on .mut{color:inherit;opacity:.85}
 
 /* =====================================================================
    DESIGN SYSTEM 2 (section Design) — APERÇU, NON PUBLIÉ
@@ -1277,7 +1281,7 @@ html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A))
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798186823";
+const BUILD_VERSION = "1798195651";
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -2753,7 +2757,7 @@ async function aiBarcodeDigits(blob) {
 // rien supposer. Jamais de prénom, d'e-mail, d'identifiant ni de position.
 //  · iaCtx("cuisine") : besoins, goûts, allergies, matériel, magasins (recettes, plan de repas, fin de journée) ;
 //  · iaCtx("coach")   : la même chose, plus l'entraînement (bilan de la semaine, questions au coach).
-// Champs facultatifs lus dans « profile » : trSince (année des débuts), trSplit (organisation des séances), trSports (autres sports).
+// Champs facultatifs lus dans « profile » : level (niveau, 1 à 3), trSplit (organisation des séances), trSports (autres sports) : monsport.js.
 // Test : dev/testcontexte.py.
 
 // texte tapé par la personne : une seule ligne, longueur limitée, caractères de contrôle et invisibles retirés
@@ -2779,6 +2783,15 @@ function iaSeances() {
   const reps = S0.flat().map(s => +s.r).sort((x, y) => x - y), q = f => reps[Math.floor((reps.length - 1) * f)];
   return `${L.length} séance${L.length > 1 ? "s" : ""} (${Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ×${v}`).join(", ")})${nb.length ? `, le plus souvent ${nb[nb.length >> 1]} série${nb[nb.length >> 1] > 1 ? "s" : ""} de ${q(.25) === q(.75) ? q(.5) : `${q(.25)} à ${q(.75)}`} répétitions` : ""}`;
 }
+const IA_NIV = { 1: ["Débutant", "Moins de 6 mois d'entraînement"], 2: ["Intermédiaire", "Entre 6 mois et 3 ans"], 3: ["Confirmé", "Plus de 3 ans"] };
+const iaNiv = () => { const n = +profile().level; return n === 1 || n === 2 || n === 3 ? IA_NIV[n] : null; };
+// autres sports dits par la personne : liste (vide = aucun), ou null si elle n'a rien dit
+function iaSportsDits() { const v = profile().trSports; return Array.isArray(v) ? v.map(x => iaTxt(x, 30)).filter(Boolean).slice(0, 10) : iaTxt(v, 120) ? [iaTxt(v, 120)] : null; }
+// programme choisi dans l'app, et ses séances (jamais celui montré d'office tant que rien n'est choisi)
+function iaProgramme() {
+  const d = Store.get("program", {}) || {}, R = d.active && d.progs && d.progs[d.active]; if (!R || typeof progCur !== "function") return null;
+  const name = iaTxt(R.name, 60); return name ? { name, ses: Object.keys(progCur()).map(n => iaTxt(n, 40)).filter(Boolean).slice(0, 7) } : null;
+}
 function iaSports() {
   const n = Object.create(null); for (let i = 0; i < 28; i++) (day(addDays(todayKey(), -i)).acts || []).forEach(a => { const k = iaTxt(a.type, 30); if (k) n[k] = (n[k] || 0) + 1; });
   return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${k} ×${v}`).join(", ");
@@ -2786,14 +2799,16 @@ function iaSports() {
 
 function iaCtx(pour) {
   const p = profile(), t = targets(), P = PN(), L = [], add = (l, v) => { if (v) L.push(`${l} : ${v}.`); };
-  const age = iaNum(p.age, 5, 120), cm = iaNum(p.height, 80, 250), kg = iaPoids(), an = iaNum(p.trSince, 1940, new Date().getFullYear());
+  const age = iaNum(p.age, 5, 120), cm = iaNum(p.height, 80, 250), kg = iaPoids();
   L.push(`Profil : ${[p.sex === "m" ? "homme" : p.sex === "f" ? "femme" : "sexe non précisé", age && age + " ans", cm && cm + " cm", kg && kg + " kg"].filter(Boolean).join(", ")}.`);
   add("Objectif", (GOALS[p.goal] || GOALS.maintien).label);
   L.push(`Cibles du jour : ${t.kcal} kcal, P ${t.p} g, G ${t.c} g, L ${t.f} g.`);
   if (pour === "coach") {
-    if (an) { const n = new Date().getFullYear() - an; add("Fait de la musculation depuis", n < 1 ? "moins d'un an" : `environ ${n} an${n > 1 ? "s" : ""}`); }
+    const niv = iaNiv(), pr = iaProgramme(), sp = iaSportsDits();
+    if (niv) add("Niveau en musculation", `${niv[0].toLowerCase()} (${niv[1].toLowerCase()})`);
+    if (pr) add("Programme choisi", pr.name + (pr.ses.length ? ` (${pr.ses.join(", ")})` : ""));
     add("Organisation habituelle des séances", iaTxt(p.trSplit, 120)); add("Séances notées sur 4 semaines", iaSeances());
-    add("Autres sports", iaTxt(p.trSports, 120)); add("Autres sports notés sur 4 semaines", iaSports());
+    if (sp) add("Autres sports", sp.join(", ") || "aucun"); add("Autres sports notés sur 4 semaines", iaSports());
   }
   if (p.diet && p.diet !== "tout") add("Régime", iaLabs(P.diets, [p.diet]).join(""));
   add("Ne mange pas", [...iaLabs(P.avoid, p.avoid), iaTxt(p.avoidTxt)].filter(Boolean).join(", "));
@@ -5267,6 +5282,7 @@ function computeRecos() {
   return R;
 }
 function viewCoach() {
+  if (typeof mspAsk === "function" && mspAsk()) return statusBanner() + mspAskHTML(); // une seule question, la première fois (monsport.js)
   const T = targets(); const ad = T.adaptive; const R = computeRecos();
   return `${statusBanner()}<h1>Coach</h1>
     <div class="card"><h2>Ta dépense et tes cibles</h2>
@@ -5300,6 +5316,7 @@ function viewProfile() {
       <div class="pstats"><div><b>${nW}</b><span>séances</span></div><div><b>${nDays}</b><span>jours notés</span></div><div><b>🔥 ${typeof streakDays === "function" ? streakDays() : 0}</b><span>d'affilée</span></div><div><b>${nB}</b><span>bilans</span></div></div>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="sec small" data-act="blOpen">📸 Bilan de la semaine</button><button class="sec small" data-act="checkinHist">📋 Check-ins</button><button class="sec small" data-act="quickWeight">⚖️ Mon poids</button></div></div>
     ${typeof appModeCardHTML === "function" ? appModeCardHTML() : ""}
+    ${typeof mspCardHTML === "function" ? mspCardHTML() : ""}
     <div class="card"><h2>Séance</h2><p class="xs mut" style="margin:0 0 6px">« Dernière fois » montre la même série de ta séance précédente :</p>
       <div class="chips">${[["any", "N'importe quelle séance"], ["routine", "Même routine"]].map(([k, l]) => `<button class="chip ${(p.lastScope || "any") === k ? "on" : ""}" data-act="lastScope" data-v="${k}">${l}</button>`).join("")}</div>
       <p class="xs mut" style="margin:12px 0 6px">Poids des barres, pour le calculateur de disques (la charge notée compte la barre) :</p>
@@ -16825,5 +16842,60 @@ document.addEventListener("pointerup", e => fgDrop(e)); document.addEventListene
 document.addEventListener("click", e => { if (FGG.moved && e.target.closest && e.target.closest(".fgrow")) { e.stopPropagation(); e.preventDefault(); } }, true); // la fin d'un geste n'est pas un toucher
 // le glissement entre onglets (extras.js) ne démarre pas sur une ligne du frigo, sauf depuis le bord (geste retour)
 document.addEventListener("touchstart", e => { const x = e.touches[0]?.clientX ?? 0; if (x >= 28 && e.target.closest && e.target.closest(".fgrow")) { SW.on = false; e.stopPropagation(); } }, { capture: true, passive: true });
+
+// ===================== CE QUE LE COACH SAIT DE TON SPORT (25/12/2026, choix de Vuthy : ne demander que ce qui manque) =====================
+//  · le niveau (profile().level, 1 à 3, lu par userLevel) sera demandé au questionnaire du début ; en attendant, il se règle dans Profil ;
+//  · les séances (profile().trSplit) viennent du programme choisi, sauf si la personne écrit autre chose ;
+//  · les autres sports (profile().trSports : tableau, vide = aucun) : une seule question, à la première ouverture du coach, avec « Passer ».
+// Pas de question si on connaît déjà la réponse (sport noté ces 4 semaines), si l'app sert à la nutrition seule, ou si l'analyse est coupée.
+// Test : dev/testmonsport.py.
+const MSP_SPORTS = ["Course", "Foot", "Vélo", "Natation", "Padel", "Danse", "Yoga", "Randonnée"];
+const MSP_SPLITS = ["Corps entier", "Haut / bas", "Push pull legs", "Un muscle par jour"];
+const mspSet = o => Store.set("profile", Object.assign({}, Store.get("profile", {}), o));
+const mspDraw = () => (S.sheet ? renderSheet() : render());
+function mspAsk() {
+  const p = profile();
+  return !p.trAsked && p.trSports === undefined && appMode() !== "nutri" && !iaSports() && (typeof ACCORD === "undefined" || ACCORD.ok());
+}
+const mspDraft = () => S.msp || (S.msp = { sp: iaSportsDits() || [], none: Array.isArray(profile().trSports) && !profile().trSports.length });
+function mspChips() {
+  const d = mspDraft(), chip = (l, on, act) => `<button class="chip ${on ? "on" : ""}" data-act="${act}" data-v="${esc(l)}" aria-pressed="${on}">${esc(l)}</button>`;
+  return `<div class="chips mspc" role="group" aria-label="Autres sports">${[...MSP_SPORTS, ...d.sp.filter(x => !MSP_SPORTS.includes(x))].map(l => chip(l, d.sp.includes(l), "mspTog")).join("")}<button class="chip" data-act="mspAdd" aria-expanded="${!!d.add}">+ Ajouter</button>${chip("Aucun", d.none, "mspNone")}</div>
+    ${d.add ? `<div class="row" style="gap:8px;margin-top:10px"><input id="mspIn" class="grow" maxlength="30" placeholder="ex. escalade" aria-label="Autre sport" enterkeyhint="done"><button data-act="mspAddOk">OK</button></div>` : ""}`;
+}
+const mspOff = () => { const d = mspDraft(); return d.sp.length || d.none ? "" : "disabled"; };
+// Coach, la première fois : cette question remplace l'écran
+function mspAskHTML() {
+  return `<div class="mspq" data-u="muscu"><h1>Coach</h1><div class="card"><h2>Tu fais un autre sport ?</h2><p class="sm mut" style="margin:0">Pour ne pas te charger les jambes la veille d'un match, par exemple.</p></div>
+    <div class="card">${mspChips()}</div><button class="mspgo" data-act="mspOk" ${mspOff()}>Voir mes conseils</button><button class="linkbtn mspno" data-act="mspPass">Passer</button></div>`;
+}
+// Profil : ce que le coach lit, tout se change
+function mspCardHTML() {
+  const p = profile(), sp = iaSportsDits(), row = (l, v, k) => `<button class="msprow" data-act="mspOpen" data-v="${k}"><span class="mut">${l}</span><b>${esc(v || "À choisir")}<i aria-hidden="true">›</i></b></button>`;
+  return `<div class="card mspcard" data-u="muscu"><h2>Mon entraînement</h2><p class="xs mut" style="margin:0 0 4px">Ce que le coach lit avant de répondre. Une ligne vide : il ne suppose rien.</p>
+    ${row("Niveau", (iaNiv() || [])[0], "level")}${row("Mes séances", iaTxt(p.trSplit, 60) || (iaProgramme() || {}).name, "split")}${row("Autres sports", sp ? sp.join(", ") || "Aucun" : iaSports().replace(/ ×\d+/g, ""), "sports")}</div>`;
+}
+function mspSheet(k) {
+  const p = profile(), P = iaProgramme(), opt = (l, d, v, on) => `<button class="mspopt ${on ? "on" : ""}" data-act="mspPick" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"><b>${esc(l)}</b>${d ? `<span class="xs mut">${esc(d)}</span>` : ""}</button>`;
+  if (k === "level") return `<div data-u="muscu"><h2 style="margin:0 0 10px">Ton niveau en muscu</h2>${[1, 2, 3].map(n => opt(IA_NIV[n][0], IA_NIV[n][1], n, +p.level === n)).join("")}${opt("Je ne sais pas", "Estimé d'après ton nombre de séances", "", ![1, 2, 3].includes(+p.level))}</div>`;
+  if (k === "split") return `<div data-u="muscu"><h2 style="margin:0 0 10px">Mes séances</h2>${opt("Comme mon programme", P ? P.name : "Pas encore de programme choisi", "", !p.trSplit)}${MSP_SPLITS.map(l => opt(l, "", l, p.trSplit === l)).join("")}</div>`;
+  return `<div data-u="muscu"><h2 style="margin:0 0 10px">Mes autres sports</h2>${mspChips()}<button class="mspgo" data-act="mspOk" ${mspOff()}>Enregistrer</button></div>`;
+}
+function mspAdd() {
+  const i = $("#mspIn"), v = iaTxt(i ? i.value : "", 30), d = mspDraft(); if (!v) return false;
+  const l = [...MSP_SPORTS, ...d.sp].find(x => x.toLowerCase() === v.toLowerCase()) || v.charAt(0).toUpperCase() + v.slice(1);
+  if (!d.sp.includes(l) && d.sp.length < 10) d.sp.push(l); d.none = false; d.add = false; return true;
+}
+Object.assign(ACT, {
+  mspTog: el => { const d = mspDraft(), v = el.dataset.v; mspAdd(); d.sp = d.sp.includes(v) ? d.sp.filter(x => x !== v) : d.sp.length < 10 ? [...d.sp, v] : d.sp; d.none = false; mspDraw(); },
+  mspNone: () => { const d = mspDraft(); d.none = !d.none; d.sp = []; d.add = false; mspDraw(); },
+  mspAdd: () => { const d = mspDraft(); if (d.add) mspAdd(); d.add = !d.add; mspDraw(); const i = $("#mspIn"); if (i) i.focus(); },
+  mspAddOk: () => { mspAdd(); mspDraw(); },
+  mspOk: () => { mspAdd(); const d = mspDraft(); if (!d.sp.length && !d.none) return; const sh = !!S.sheet; S.msp = null; mspSet({ trSports: d.sp, trAsked: true }); if (sh) closeSheet(); render(); },
+  mspPass: () => { S.msp = null; mspSet({ trAsked: true }); render(); },
+  mspOpen: el => { const k = el.dataset.v; S.msp = null; openSheet(() => mspSheet(k)); },
+  mspPick: el => { const v = el.dataset.v; mspSet(el.dataset.k === "level" ? { level: +v || null } : { trSplit: v }); closeSheet(); render(); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "mspIn") { e.preventDefault(); ACT.mspAddOk(); } });
 
 </script></body></html>

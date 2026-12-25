@@ -28,10 +28,12 @@ _Relevé du 24/12/2026 : **276 décisions** de Vuthy. Fichier public : aucune do
 - 04/12 — L'app est pour tout le monde, personnalisée pour chacun ; Vuthy est le premier testeur (remplace « d'abord pour Vuthy seul » du 21/11)
 - 17/12 — L'onglet Séance du web est pareil que celui de l'app iPhone (« je préfère que tout soit pareil », pour suivre l'avancement sur le web) ; ce que le web avait en plus est rangé, à revoir avec V167 à V174 (remplace le choix du 06/12 ; `muscu.md` § 33)
 - 24/12 — Âge minimum : 13 ans, les plus jeunes sont refusés ; **date de naissance demandée à l'inscription**, aussi après une connexion Apple ou Google (une case « j'ai 18 ans » ne suffit pas)
-- 24/12 — Accord d'un parent en dessous de l'âge légal du pays (15 ans en France, 14 en Espagne, 16 en Allemagne…) ; la façon de le recueillir est la question Q87
+- 24/12 — Accord d'un parent en dessous de l'âge légal du pays (15 ans en France, 14 en Espagne, 16 en Allemagne…)
+- 25/12 — Accord d'un parent (ferme Q87) : **un lien par e-mail, puis une confirmation le lendemain** ; « ce n'était pas moi » annule et efface le compte. Ni pièce d'identité, ni carte bancaire
 - 24/12 — Toute l'IA est réservée aux 18 ans et plus (photo du repas, coach, plans, photos de plats) : cachée pour un mineur, et contrôlée **sur le serveur**
 - 24/12 — Le coach et toute demande à l'IA se servent du profil de chaque personne, jamais d'un profil écrit dans le code ; champs facultatifs « depuis quand », « organisation des séances », « autres sports », à montrer en maquette avant de coder
 - 25/12 — Analyse des photos et des repas (ferme Q85) : **une seule demande, à l'inscription**, sans nommer le service ; son nom est dans la politique de confidentialité. Jamais de question au moment de la photo
+- 25/12 — Ce que le coach sait du sport de chacun (ferme Q92) : **ne demander que ce qui manque**. Le niveau au questionnaire du début (10/12), une seule question du coach sur les autres sports, les séances d'après le programme choisi, tout modifiable dans Profil › Mon entraînement
 - 25/12 — **Compte obligatoire** pour utiliser l'app (ferme Q1) : pas de « Plus tard ». Le questionnaire du début reste avant la création du compte (02/12)
 
 ## Organisation (17)

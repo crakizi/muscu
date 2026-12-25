@@ -278,7 +278,9 @@ async def main():
 
       # ===================== IA sans clé =====================
       SECTION[0] = "IA"
-      await tab("coach"); await pg.fill("#chatIn", "Je mange assez de protéines ?"); await pg.click("button[data-act=chatSend]"); await pg.wait_for_timeout(500)
+      await tab("coach")
+      if await pg.locator("[data-act=mspPass]").count(): await pg.click("[data-act=mspPass]") # question « autre sport », une seule fois (testmonsport.py)
+      await pg.fill("#chatIn", "Je mange assez de protéines ?"); await pg.click("button[data-act=chatSend]"); await pg.wait_for_timeout(500)
       ct = await pg.inner_text("#app"); check("coach sans IA : message clair, pas de plantage", "pas disponible" in ct or "IA" in ct)
       await shot("16_coach_sans_ia.png")
 

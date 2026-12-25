@@ -50,8 +50,7 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | Q49 | 18/12 | Cuisine | Gratuit avec les diètes en Pro : la page de chaque diète, le jour 1 complet, les recettes « testées » une par une et la 1re semaine de la diète personnalisée (une seule fois) ? (conseil : oui) | plan Cuisine du 18/12 |
 | Q58 | 19/12 | Nutrition | Rappel de la créatine (compléments, Pro) : garder la carte « Créatine prise aujourd'hui ? » sur l'onglet Séance après une séance finie (elle ne vient pas si la créatine est déjà cochée, pas de notification), ou l'enlever puisque la case existe déjà dans le journal ? Aujourd'hui : la carte, choix de Claude (V249, V250), en ligne depuis le 19/12 | `domaines/nutrition.md` § 20 |
 | Q64 | 20/12 | Nutrition | Sons et notifications « Nutrition et cuisine » : que veux-tu dedans (bip du scanner, vibration à l'ajout et à l'objectif, gestes du frigo ; notifications : bilan du lundi, repas pas noté, pesée, frigo à finir, compléments) ? Décision du 19/12 : à décider plus tard avec toi, ne rien coder avant. Aujourd'hui : titre « bientôt » seul dans les deux écrans (en ligne le 20/12) | `decisions.md` (sons et notifications, lignes 7 et 8), `domaines/muscu.md` § 36 |
-| Q86 | 24/12 | Sécurité | Date de naissance à l'inscription : A) on tape les chiffres (conseillé) · B) des roues à tourner · C) sur la même page que le compte. Maquettes prêtes, rien de codé | `checklist-securite.md` |
-| Q87 | 24/12 | Sécurité | Accord d'un parent sous l'âge du pays : A) un lien par e-mail · B) un lien, puis une confirmation le lendemain (conseillé, meilleure preuve) · C) ensemble sur ce téléphone, avec un code. Maquettes prêtes, rien de codé | `checklist-securite.md` |
+| Q86 | 24/12 | Sécurité | Date de naissance à l'inscription : Vuthy garde deux versions, les chiffres seuls (1) ou la carte de membre (9), et choisira plus tard (25/12). 17 façons montrées ; le compteur de jours (15) peut s'ajouter après l'une ou l'autre. Rien de codé | `checklist-securite.md` |
 | Q88 | 24/12 | Sécurité | Héberger la version web ailleurs que sur GitHub Pages (Cloudflare Pages, gratuit), pour avoir de vrais réglages de sécurité du serveur ? Aujourd'hui : la règle est écrite dans la page. _Posée par la conversation du projet_ | `checklist-securite.md` |
 | Q89 | 24/12 | Sécurité | Base de données mise en pause après 7 jours sans activité (S6) : un appel automatique régulier, ou l'offre payante à 25 $ par mois (environ 22 €, selon le change) ? _Posée par la conversation du projet_ | `decisions.md` S6 |
 | Q90 | 24/12 | Sécurité | Pas de parrainage ni de codes promo dans la première version (moins de fraude possible) ? _Posée par la conversation du projet_ | `checklist-securite.md` |
@@ -82,6 +81,7 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | A15 | 24/12 | Comptes | « Supprimer mon compte » : installé sur Supabase le 25/12. Reste : créer un compte d'essai (après la publication) et l'essayer en vrai | `journal.md` 24/12 |
 | A19 | 24/12 | Sécurité | Activer la double authentification (application ou clé, jamais par SMS) sur GitHub, Supabase, Google et Expo, et garder les codes de secours hors ligne | `checklist-securite.md` |
 | A20 | 24/12 | Sécurité | Activer les réglages gratuits de GitHub : analyse des secrets, blocage à l'envoi, alertes des dépendances, CodeQL, protection de `main` | `checklist-securite.md` |
+| A21 | 25/12 | Sécurité | Inscriptions ouvertes à tous sur le serveur : les fermer jusqu'à ce que l'âge, l'accord d'un parent et la politique de confidentialité soient prêts (conseillé), ou les laisser ouvertes. À faire **après** la création du compte d'essai (A15) : il continuera de marcher | `checklist-securite.md` |
 
 ## 3. Petits choix faits par Claude, à valider
 
@@ -455,6 +455,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V446 | 24/12 | moins de 18 ans : pas d'objectif de perte de poids ni de déficit de calories, poids caché par défaut dans tout ce qui est partagé. Pas codé. | `checklist-securite.md` |
 | V447 | 24/12 | les clés écrites dans une ancienne sauvegarde ne sont plus reprises (un fichier piégé pouvait mettre la sienne) ; l'app le dit. | `journal.md` 24/12 |
 | V448 | 24/12 | accord à l'inscription : « Non merci, je note à la main » crée quand même le compte, sans aucune analyse ; se change dans Profil (« Analyse des repas et conseils : Couper / Activer »). Le texte cite aussi le sommeil et l'humeur, envoyés pour le bilan. | `journal.md` 25/12 |
+| V449 | 25/12 | Mon entraînement : la question « Tu fais un autre sport ? » n'est pas posée si l'app sert à la nutrition seule, si un sport est déjà noté sur 4 semaines, ou si l'analyse est coupée ; niveaux expliqués : moins de 6 mois, 6 mois à 3 ans, plus de 3 ans | `journal.md` 25/12 |
 
 ### Programmes (5)
 

@@ -2,6 +2,14 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 25/12/2026 — « Mon entraînement » : ce que le coach sait de ton sport (branche `claude/securite-suite-3ec291`, ~~pas publié~~ en ligne le 25/12, version `1798195651`)
+- **Choix de Vuthy (Q92, version D)** : ne demander que ce qui manque. À la première ouverture du coach, une seule question, « Tu fais un autre sport ? », avec « Passer ». Dans Profil, une carte « Mon entraînement » : niveau, séances, autres sports.
+- **Le coach reçoit** le niveau, le programme choisi avec ses séances et les autres sports ; une ligne vide n'est pas envoyée. Le programme montré d'office n'est jamais présenté comme celui de la personne. Le niveau sert aussi aux exercices conseillés (`userLevel`).
+- **Champs du profil** : `level` (1 à 3), `trSplit`, `trSports` (tableau, vide = aucun), `trAsked`. `trSince` n'est plus lu.
+- **À valider** : V449. **Tests** : `testmonsport.py` 23 ; 56 suites sur 65, 3 378 vérifications (3 suites relancées seules, le Mac était saturé). Les 9 rouges sont les mêmes qu'avant.
+- **Pas fait** : l'app iPhone (`mobile/`) ; le niveau au questionnaire du début (à la fin, décision du 17/12).
+- **Publié** le 25/12 (« Publie » de Vuthy dans la conversation Sécurité) : `af62cd3`, réuni avec le nouveau frigo déjà en ligne. Avant, `main` était à `3b41579`. 15 suites relancées sur la version réunie, toutes les vérifications bonnes (`testscenarios` : 83/83, mais Chrome se ferme mal à la fin). Mise à jour simulée : aucune donnée perdue.
+
 ## 25/12/2026 — Nouveau frigo, Ma semaine, Explorer (nuit, branche `claude/frigo-liste`, ~~pas publié~~ en ligne le 25/12, version `1798186823`)
 - **Frigo** : liste Frigo / Congélo / Placard avec gestes (mangé, jeté, congeler), « Combien ? », « Tout ranger », deux sortes de dates, rappels, « Mon frigo en <mois> ». 72 boutons visibles avant, 29 après. L'ancien frigo garde toutes ses données.
 - **Ma semaine** : diète créée d'après ce que la personne mange déjà, remplacer un repas, baisser son budget en gardant calories et protéines. **Courses** et frigo suivent chaque changement. **Recettes** dans Explorer, une seule fiche partout.

@@ -15,7 +15,7 @@ Dossier `mobile/` (branche `sec/mobile`) : voir `mobile/README.md`. Expo SDK 58,
 - **Sur l'appareil** : `localStorage` via l'objet `Store` (`core.js`, `data.js`) ; IndexedDB pour les photos de physique (`photos.js`, jamais synchronisées) et les photos de plats (`dishimg.js`, base `muscu_dishimg`, non synchronisée). Service worker `sw.js` pour le hors ligne.
 - **Synchronisation** : Supabase (projet `muscu`, offre gratuite, région Europe). Table `docs` protégée par RLS (chaque utilisateur ne lit que ses lignes). Synchro au démarrage, toutes les 60 s et au retour du réseau ; en conflit, la dernière écriture gagne. La configuration publique (URL + clé « anon », publique par conception) est dans `dev/pwa_config.json`.
 - **Règle de sécurité de la page** (24/12, `dev/build.py`) : en ligne, seul notre script s'exécute (reconnu à son empreinte) et l'app ne parle qu'aux services listés dans `build.py`. Nouveau service internet = l'ajouter là. Pas de `onclick=` dans le HTML. En local : `python3 build.py --local --csp`. Test : `dev/testcsp.py`. Détail : `securite.md`.
-- **Contexte de l'IA** (24/12, `dev/src/iactx.js`) : construit d'après le profil et le journal de la personne ; un texte tapé passe par `iaTxt()` ou `iaBloc()` avant de partir. Test : `dev/testcontexte.py`.
+- **Contexte de l'IA** (24/12, `dev/src/iactx.js`) : construit d'après le profil et le journal de la personne ; un texte tapé passe par `iaTxt()` ou `iaBloc()` avant de partir. Test : `dev/testcontexte.py`. Ce qui concerne le sport (niveau, séances, autres sports) se règle dans `dev/src/monsport.js` (test : `dev/testmonsport.py`).
 - **Migrations** : toujours douces (ajouter des champs, ne jamais casser l'ancien format).
 
 ## Services externes

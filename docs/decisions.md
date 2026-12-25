@@ -121,7 +121,7 @@ _Choix faits sur maquettes, avec Claude. Codés la nuit même sur `claude/frigo-
 | Sujet | Décision |
 |---|---|
 | Âge | 13 ans au moins. Date de naissance à l'inscription, aussi après Apple ou Google. Plus tard : les signaux d'âge gratuits d'Apple et de Google. |
-| Accord d'un parent | Sous l'âge légal du pays : 15 ans en France, 14 en Espagne, 16 en Allemagne… (pays inconnu : 16). Façon de le recueillir : Q87. |
+| Accord d'un parent | Sous l'âge légal du pays : 15 ans en France, 14 en Espagne, 16 en Allemagne… (pays inconnu : 16). Façon : un lien par e-mail, puis une confirmation le lendemain, avec « ce n'était pas moi » pour tout effacer (25/12). |
 | IA | 18 ans et plus, pour tout. Contrôle sur le serveur, d'après la date de naissance enregistrée là-bas. Raison : le contrat de l'API Gemini. |
 | Diètes santé | Noms neutres au lancement : « Index glycémique bas », « Pauvre en sel (type DASH) », « Riche en fibres, peu de graisses saturées ». « Sans gluten », « Sans lactose », « Pauvre en FODMAP » gardent leur nom. Source affichée, « à faire avec ton médecin, cette diète ne remplace pas un traitement », jamais de promesse de soigner. Diètes fixes, jamais adaptées par l'IA à une maladie. Grossesse : plus tard, après relecture par une diététicienne. |
 | Dépôt | Public pour l'instant, à revoir avant l'ouverture. Pas de licence ajoutée sans accord. |
