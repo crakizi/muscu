@@ -95,9 +95,9 @@ function mealPlanHTML() {
 }
 // plan reçu ou gardé : seulement des jours avec des repas nommés (une réponse incomplète bloquait l'écran, 24/12)
 function mpClean(P) {
-  const ok = x => !!x && typeof x === "object" && !Array.isArray(x), arr = (v, f) => (Array.isArray(v) ? v : []).filter(ok).filter(f || (() => true)), nm = x => typeof x.name === "string" && x.name.trim(), n = v => Math.min(1e5, Math.max(0, +v || 0));
+  const ok = x => !!x && typeof x === "object" && !Array.isArray(x), arr = (v, f) => (Array.isArray(v) ? v : []).filter(ok).filter(f || (() => true)), nm = x => typeof x.name === "string" && x.name.trim(), n = v => v == null || v === "" || !isFinite(v) ? null : Math.min(1e5, Math.max(0, +v)); // absent = inconnu (null), pas 0
   if (!ok(P)) return null;
-  const days = arr(P.days).map((d, i) => Object.assign({}, d, { day: typeof d.day === "string" ? d.day : "Jour " + (i + 1), meals: arr(d.meals, nm).map(m => Object.assign({}, m, { kcal: n(m.kcal), p: n(m.p), c: n(m.c), f: n(m.f), ingredients: arr(m.ingredients, nm).map(x => Object.assign({}, x, { g: n(x.g) })) })) })).filter(d => d.meals.length);
+  const days = arr(P.days).map((d, i) => Object.assign({}, d, { day: typeof d.day === "string" ? d.day : "Jour " + (i + 1), meals: arr(d.meals, nm).map(m => Object.assign({}, m, { kcal: n(m.kcal), p: n(m.p), c: n(m.c), f: n(m.f), ingredients: arr(m.ingredients, nm).map(x => Object.assign({}, x, { g: n(x.g) || 0 })) })) })).filter(d => d.meals.length);
   return days.length ? Object.assign({}, P, { days, shopping: arr(P.shopping).map(s => Object.assign({}, s, { items: arr(s.items, nm) })).filter(s => s.items.length) }) : null;
 }
 const mealPlan = () => mpClean(Store.get("mealplan", null));
@@ -121,9 +121,11 @@ const IDEA_CATS = [["breakfast", "🥣 Petit-déj protéiné"], ["fast", "⚡ Pr
 function ideasHTML() {
   return `<div class="card"><h2>Idées de recettes</h2><p class="sm mut">Recettes « mode chef » adaptées à tes macros, ton matériel et tes goûts.</p>
     <div class="chips">${IDEA_CATS.map(([k, l]) => `<button class="chip ${S.ideaCat === k ? "on" : ""}" data-act="ideaGo" data-v="${k}" ${S.busy.idea ? "disabled" : ""}>${l}</button>`).join("")}</div>
-    ${S.busy.idea ? `<p class="sm"><span class="spin"></span> Le chef réfléchit…</p>` : ""}${S.aiOut.idea ? `<div class="ai-out">${aiRich(S.aiOut.idea)}</div><button class="sec small" data-act="ideaSave">Garder ces idées</button>` : ""}</div>
+    ${S.busy.idea ? `<p class="sm"><span class="spin"></span> Le chef réfléchit…</p>` : ""}${S.aiOut.idea ? `<div class="ai-out">${aiRich(S.aiOut.idea)}</div>${ideaNon(S.aiOut.idea)}<button class="sec small" data-act="ideaSave">Garder ces idées</button>` : ""}</div>
     ${(Store.get("notes", { items: [] }).items || []).length ? `<div class="card"><h2>Idées gardées</h2>${Store.get("notes").items.map(n => `<details><summary class="sm">${fmtDay(dateKey(new Date(n.t)))} — ${esc((n.text.split("\n").find(l => l.trim()) || "").replace(/^\s*🍽\uFE0F?\s*/u, "").split("|")[0])}</summary><div class="ai-out xs">${aiRich(n.text)}</div><button class="danger small" data-act="ideaDel" data-v="${esc(n.id)}">Supprimer</button></details>`).join("")}</div>` : ""}`;
 }
+// idée reçue qui contient quand même un aliment interdit par le profil : dit tout de suite, avant de la garder
+function ideaNon(txt) { return S.busy.idea ? "" : parseIdeaDishes({ id: "x", text: txt }).map(r => [r, pnJuge(r)]).filter(([, J]) => J.etat === "interdit").map(([r, J]) => `<p class="sm smwarn">⚠️ ${esc(`${r.name} : ${pnRaison(J)}`)}</p>`).join(""); }
 async function ideaGo(cat) {
   const T = tDay(S.day || todayKey()); const L = Object.fromEntries(IDEA_CATS)[cat]; // objectifs du jour (séance ou repos), pas la moyenne
   S.ideaCat = cat; S.busy.idea = true; S.aiOut.idea = ""; render();

@@ -10,7 +10,7 @@ const box = { console, Math, JSON, Object, Array, Set, Map, Date, String, Number
 vm.runInContext(R("src/data.js").match(/const FOODS_BASE = [\s\S]*?\n\]\.map\([^\n]*\n/)[0].replace("const ", "var "), box);
 const pn = R("src/profilnut.js"), fn = n => pn.match(new RegExp("function " + n + "\\([\\s\\S]*?\\n\\}"))[0];
 vm.runInContext(fn("PN") + "\n" + pn.match(/function pnNorm\(.*\n/)[0] + fn("pnHit"), box);
-vm.runInContext(R("src/moteur.js") + "\n;var MT = { mtSwap, mtHabits, mtBuild, mtDiff, mtCheck, mtCost, mtReplace, mtOptions, MT_FOODS, MT_TOL, mtResolve };", box);
+vm.runInContext(R("src/moteur.js") + "\n;var MT = { mtSwap, mtHabits, mtBuild, mtDiff, mtCheck, mtCost, mtReplace, mtOptions, mtJour, mtMettre, MT_FOODS, MT_TOL, mtResolve };", box);
 const { MT, PN, pnNorm, pnHit, FOODS_BASE } = box;
 
 const base = pays => { const d = JSON.parse(R(`aliments/${pays}.json`)), ix = {}; d.champs.forEach((k, i) => ix[k] = i); const m = new Map();
@@ -141,4 +141,19 @@ const NB = +process.argv[2] || 400; console.log(`6. ${NB} semaines au hasard (gr
   T("personne qui mange de tout : toujours une semaine", nulOmni === 0, nulOmni); T("peu de cas sans semaine (moins de 8 %)", nul < NB * 0.08, nul); T("il y a vraiment eu des remplacements", chg > NB, chg);
   console.log(`   ${NB - nul} semaines, ${nul} sans solution (dit), ${chg} remplacements, ${imp} budgets hors d'atteinte (dits), ${Date.now() - t0} ms, la plus lente ${lent}`); }
 
+console.log("7. Repas retiré, vraies consommations, étiquettes, pièces, recette mise à la main");
+{
+  const c = contexte({ days: 2 }), P = MT.mtBuild(c).plan, Q = JSON.parse(JSON.stringify(P)); Q.days[0].meals[1].other = 1; const somme = (d, f) => d.meals.filter(f || (() => true)).reduce((t, m) => t + m.p, 0);
+  T("un repas retiré ne compte plus", Math.abs(MT.mtJour(Q.days[0], 0, c).p - (somme(P.days[0]) - P.days[0].meals[1].p)) < 0.01);
+  T("journée trop courte en protéines : signalée", MT.mtCheck(Q, c).bad.some(b => b.di === 0 && b.why === "protéines"));
+  const cr = Object.assign({}, c, { reel: i => i ? null : { kcal: 600, p: P.days[0].meals[1].p, c: 60, f: 10 } }); T("ce qui a été mangé à la place compte", Math.abs(MT.mtJour(Q.days[0], 0, cr).p - somme(P.days[0])) < 0.01);
+  T("repas noté : compté par le journal, pas deux fois", Math.abs(MT.mtJour(P.days[0], 0, Object.assign({}, cr, { noted: (d, m) => d === 0 && m === 1 })).p - somme(P.days[0])) < 0.01);
+  for (const mi of [0, 2, 3]) { const l = MT.mtOptions(Q, 0, mi, c), av = MT.mtJour(Q.days[0], 0, c).p; T("idées ce jour-là : objectif tenu, ou manque dit et jamais moins qu'avant", l.every(o => { const p = MT.mtJour(MT.mtReplace(Q, 0, mi, o.meal).days[0], 0, c).p; return l.manque ? p >= av - 0.06 && l.manque.p > 0 : p >= 160 - 0.06; }), [mi, l.length, l.manque]); }
+  const et = Object.assign({}, c, { no: (a, b, f) => f && (f.allergens || []).includes("en:milk") ? "Lait" : null }), R = { days: [{ day: "x", meals: [{ meal: "Déjeuner", name: "x", kcal: 2450, p: 170, c: 1, f: 1, ingredients: [{ name: "Barre", g: 10, allergens: ["en:milk"] }] }] }] };
+  T("l'étiquette d'un ingrédient arrive jusqu'au contrôle", MT.mtCheck(R, et).bad.some(b => b.why === "Lait"));
+  const pc = { days: [{ day: "x", meals: [{ meal: "Déjeuner", name: "x", kcal: 1, p: 1, c: 1, f: 1, ingredients: [{ name: "Galette", g: 0, pc: 2 }] }] }] }; T("pièces de poids inconnu : prix inconnu, dit", MT.mtCost(pc, c).unknown.join() === "Galette" && MT.mtCost(pc, c).n === 1); T("pièces au prix connu : comptées", MT.mtCost(pc, Object.assign({}, c, { pieces: (n, q) => q * 1.5 })).cost === 3);
+  const m = P.days[0].meals[1], rec = (k, kp = k) => ({ id: "r", name: "R", portions: 1, per: { kcal: m.kcal * k, p: m.p * kp, c: m.c * k, f: m.f * k }, ings: [{ name: "Riz blanc", g: 100 }] });
+  const a = MT.mtMettre(P, 0, 1, rec(1 / 1.5), c); T("recette plus petite : portion ajustée", a.ok && a.por === 1.5, [a.ok, a.por]); const b = MT.mtMettre(P, 0, 1, rec(1, 0.1), c); T("recette pauvre en protéines : refusée, manque chiffré", !b.ok && b.dp > 10, [b.ok, b.dp]);
+  T("valeurs inconnues : jamais validée", MT.mtMettre(P, 0, 1, { id: "r", name: "R", portions: 1, per: { kcal: null, p: null, c: null, f: null }, ings: [{ name: "Riz blanc", g: 100 }] }, c).inconnu === true);
+}
 console.log(`\n${ok}/${ok + ko} vérifications`); process.exit(ko ? 1 : 0);

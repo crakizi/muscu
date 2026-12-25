@@ -167,7 +167,7 @@ function fgPageStore(f) {
 
 // ---------- restes et préparations ----------
 function fgLeftRow(b) {
-  const n = b.left, lab = `${fgNum(n)} ${n > 1 ? "portions" : "portion"} · ${r0(b.per.kcal)}\u00a0kcal · ${r0(b.per.p)}\u00a0g\u00a0P`, d = b.exp ? expDays(b) : null, id = esc("b:" + b.id);
+  const n = b.left, lab = `${fgNum(n)} ${n > 1 ? "portions" : "portion"} · ${nq(b.per.kcal)}\u00a0kcal · ${nq(b.per.p)}\u00a0g\u00a0P`, d = b.exp ? expDays(b) : null, id = esc("b:" + b.id);
   const pill = d == null ? "" : d > 1 && d < 7 ? `<span class="fgpill ${d <= FG_SOON ? "yel" : "grn"}">${JOURS_LONG[parseKey(b.exp).getDay()]}</span>` : fgPillHTML(b);
   return `<div class="fgrow${S.fgOpen && S.fgOpen.id === "b:" + b.id ? " openl" : ""}" data-fgid="${id}" data-nofreeze=""><div class="fgside fgr" aria-hidden="true"><button tabindex="-1" class="ate" data-act="fgLeftAte" data-v="${esc(b.id)}"><i>✓</i>1 portion</button><button tabindex="-1" class="bin" data-act="fgLeftBin" data-v="${esc(b.id)}"><i>🗑</i>Jeté</button></div>
     <div class="fgfront" role="button" tabindex="0" data-act="fgLeftOpen" data-v="${esc(b.id)}" aria-label="${esc(`${b.name}, ${lab}. Ouvrir la fiche`)}"><span class="fgtile" aria-hidden="true">${/curry|riz/i.test(b.name) ? "🍛" : "🍲"}</span><span class="grow"><b class="fgn">${esc(b.name)}</b><span class="fgsub">${lab}</span></span>${pill}</div></div>`;
@@ -176,7 +176,7 @@ function fgPageLeft(f) {
   const b = fgLeft().find(x => x.id === f.id); if (!b) return fgHead("Frigo", "Il n'en reste plus"); const n = Math.min(f.n || 1, b.left), P = [0.5, 1, 2, 3].filter(x => x <= b.left);
   return `<button class="fgback" data-act="fgBack">‹ Frigo</button><div class="fghero"><span class="fgtile xl" aria-hidden="true">🍲</span><div><h1 class="fgn">${esc(b.name)}</h1><p class="fglead">${fgNum(b.left)} ${b.left > 1 ? "portions" : "portion"} au frigo${b.date ? ` · préparé ${fgDay(b.date)}` : ""}</p></div></div>
     <h2 class="fglab">Combien de portions ?</h2><div class="fghow">${P.map(x => fgChip("fgLeftN", x, x === 0.5 ? "½" : String(x), x === n)).join("")}</div>
-    <p class="fglead">${r0(b.per.kcal * n)} kcal · ${r0(b.per.p * n)} g de protéines · ${r0(b.per.c * n)} g de glucides · ${r0(b.per.f * n)} g de lipides</p>
+    <p class="fglead">${nq(b.per.kcal == null ? null : b.per.kcal * n)} kcal · ${nq(b.per.p == null ? null : b.per.p * n)} g de protéines · ${nq(b.per.c == null ? null : b.per.c * n)} g de glucides · ${nq(b.per.f == null ? null : b.per.f * n)} g de lipides</p>
     <button class="fggo" data-act="fgLeftEat" data-v="${esc(b.id)}">${FG_MEAL_TXT[fgMeal()]}</button><button class="fgsoft" data-act="fgLeftBin" data-v="${esc(b.id)}">🗑 Jeter ce qui reste</button>
     <p class="fglead c">Les ingrédients ont déjà été retirés du frigo à la préparation : rien n'est compté deux fois.</p>`;
 }
@@ -314,7 +314,7 @@ function fgDo(id, act, page) {
   else if (act === "jete") fgBar({ title: `Jeté : ${a}`, btns: [FG_UNDO], undo: snap }); else fgAfterEat(T, !!food, snap);
 }
 function fgLeftDo(id, n, act) { const snap = fgSnap("batch", "fridgelog", fgDay0()), T = fgLeftTake(id, n, act, fgMeal()); if (!T) return; fgBuzz(); S.fg = null; S.fgOpen = null; render(); const p = `${fgNum(T.n)} ${T.n > 1 ? "portions" : "portion"}`;
-  fgBar({ title: act === "jete" ? `Jeté : ${T.b.name} · ${p}` : `Mangé et noté : ${T.b.name} · ${p}`, sub: T.e ? `${r0(T.e.n.kcal)} kcal · ${r0(T.e.n.p)} g de protéines` : "", btns: [FG_UNDO], undo: snap }); }
+  fgBar({ title: act === "jete" ? `Jeté : ${T.b.name} · ${p}` : `Mangé et noté : ${T.b.name} · ${p}`, sub: T.e ? `${nq(T.e.n.kcal)} kcal · ${nq(T.e.n.p)} g de protéines` : "", btns: [FG_UNDO], undo: snap }); }
 // le rappel part la veille à 18 h : après 18 h, il est trop tard pour demain
 function fgThawMin() { return addDays(todayKey(), new Date().getHours() >= 18 ? 2 : 1); }
 function fgPageThaw(f) { const it = fgById(f.id); if (!it) return fgHead("Frigo", "Ce produit n'est plus là");

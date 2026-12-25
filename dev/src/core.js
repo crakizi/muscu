@@ -4,6 +4,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const escv = v => (v == null || typeof v === "number" ? v : esc(v)); // valeur qui devrait être un nombre : écrite telle quelle si c'en est un (24/12, sauvegardes piégées)
 const r0 = n => Math.round(n || 0);
+const nq = v => v == null || !isFinite(v) ? "?" : r0(v); // valeur inconnue : « ? », jamais 0
 const r1 = n => Math.round((n || 0) * 10) / 10;
 const clone = o => JSON.parse(JSON.stringify(o ?? null));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);

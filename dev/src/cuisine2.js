@@ -80,21 +80,29 @@ function parseIdeaDishes(note) {
     const p = parseIngLine(l); if (p && (inIng || p.g)) cur.ings.push(p);
   });
   return out.filter(x => x.name && x.ings.length).map((x, i) => {
-    const B = x.body.join(" "), n = re => { const m = B.match(re); return m ? +m[1] : 0; };
-    const per = { kcal: n(/(\d{2,4})\s*kcal/i), p: n(/(?:\bP\b|prot[ée]ines?)\s*[:=]?\s*(\d+)\s*g/i) || n(/(\d+)\s*g\s*(?:de\s*)?prot/i), c: n(/(?:\bG\b|glucides)\s*[:=]?\s*(\d+)/i), f: n(/(?:\bL\b|lipides)\s*[:=]?\s*(\d+)/i) };
+    const B = x.body.join(" "), n = re => { const m = B.match(re); return m ? +m[1] : null; }; // pas écrit = inconnu (null), pas 0
+    const per = { kcal: n(/(\d{2,4})\s*kcal/i), p: n(/(?:\bP\b|prot[ée]ines?)\s*[:=]?\s*(\d+)\s*g/i) ?? n(/(\d+)\s*g\s*(?:de\s*)?prot/i), c: n(/(?:\bG\b|glucides)\s*[:=]?\s*(\d+)/i), f: n(/(?:\bL\b|lipides)\s*[:=]?\s*(\d+)/i) };
     return { kind: "idee", id: note.id + ":" + i, name: x.name, ings: x.ings, portions: 1, per, body: x.body };
   });
 }
 function czRecipes() {
-  const perso = recipes().map(r => { const f = recipeAsFood(r); const u = f.unit; return { kind: "perso", id: r.id, name: r.name, ings: (r.ings || []).map(i => ({ name: i.name, g: +i.g || 0 })), portions: r.portions || 1, per: { kcal: f.per100.kcal * u / 100, p: f.per100.p * u / 100, c: f.per100.c * u / 100, f: f.per100.f * u / 100 } }; });
+  const perso = recipes().map(r => { const f = recipeAsFood(r); const u = f.unit; return { kind: "perso", id: r.id, name: r.name, ings: (r.ings || []).map(i => Object.assign({ name: i.name, g: +i.g || 0 }, i.allergens ? { allergens: i.allergens } : {})), portions: r.portions || 1, per: { kcal: f.per100.kcal * u / 100, p: f.per100.p * u / 100, c: f.per100.c * u / 100, f: f.per100.f * u / 100 } }; });
   const ideas = (Store.get("notes", { items: [] }).items || []).flatMap(parseIdeaDishes);
   return [...perso, ...ideas];
 }
 function czAvail(ings) {
   const list = (ings || []).filter(i => !CZ_BASICS.test(normN(i.name)));
-  const have = [], miss = [], urgent = [];
-  list.forEach(i => { const it = fridgeFind(i.name); if (it) { have.push(i); if (expSoon(it)) urgent.push(it); } else miss.push(i); });
-  return { n: list.length, have: have.length, miss, urgent };
+  const have = [], miss = [], urgent = []; let la = 0;
+  list.forEach(i => { const st = fridgeStock(i.name), m = czManque(i, st); if (st && expSoon(st.lots[0])) urgent.push(st.lots[0]); if (m) miss.push(Object.assign({}, i, m)); else have.push(i); if (st) la++; });
+  return { n: list.length, have: have.length, miss, urgent, la }; // have : en quantité suffisante ; la : présents, même en petite quantité
+}
+// ce qui manque pour la quantité voulue : null = il y en a assez ; {} = rien, quantité inconnue ; { manque, mu } = « 280 g » ou « 2 » pièces.
+// Au placard on ne pèse pas : assez, sauf « presque fini ». Unités impossibles à comparer : on dit seulement s'il y en a.
+function czManque(i, st) {
+  const g = +i.g || 0, pc = +i.pc || 0, u = g > 0 ? "g" : pc > 0 ? "pc" : "", need = g || pc; if (!st) return u ? { manque: need, mu: u } : {};
+  const pl = st.lots.filter(fgStaple); if (pl.length && pl.some(x => fgLvl(x) !== "presque")) return null; if (!u) return pl.length ? {} : null;
+  const gp = shopGp(i.name); let a = 0; for (const x of st.lots) { if (fgStaple(x)) continue; const xu = x.unit === "pc" ? "pc" : "g", p = x.gPerPc || gp; if (xu === u) a += +x.qty || 0; else if (p) a += u === "g" ? x.qty * p : x.qty / p; else return null; }
+  const m = need - a; return m <= need * 0.05 ? null : { manque: u === "g" ? Math.max(5, Math.round(m / 5) * 5) : Math.ceil(m * 2 - 0.05) / 2, mu: u };
 }
 function recipesAvailHTML() {
   const R = czRemaining();
@@ -139,10 +147,11 @@ function shopState(s) { // { buy, unit, want, have, struck, why } pour un articl
 }
 // CONTRAT : met la liste en accord avec une source (« plan », « rec:<id> »). ings = quantités TOTALES voulues [{name,g?,pc?,note?}], vide = retirer
 // cette source. Les quantités de plusieurs sources s'additionnent ; un article ajouté à la main ou déjà coché n'est jamais retiré.
+// Un ingrédient interdit par une allergie n'entre jamais dans la liste par une diète ou une recette (à la main, la personne reste libre).
 // Rend ce qui a changé dans les achats : { added:[{name,qty,unit}], removed:[…], changed:[{name,qty,unit,delta}], cost:{before,after} }.
 function shopSync(srcKey, label, ings) {
   const need = {};
-  (ings || []).forEach(i => { if (!i || !i.name || CZ_BASICS.test(normN(i.name))) return; const k = normN(i.name), x = need[k] || (need[k] = { name: i.name, g: 0, pc: 0, notes: [] }); x.g += +i.g || 0; x.pc += +i.pc || 0; if (i.low) x.low = true; if (i.note && !x.notes.includes(i.note)) x.notes.push(i.note); });
+  (ings || []).forEach(i => { if (!i || !i.name || CZ_BASICS.test(normN(i.name)) || (!/^low:/.test(srcKey) && pnUn(i).al.length)) return; const k = normN(i.name), x = need[k] || (need[k] = { name: i.name, g: 0, pc: 0, notes: [] }); x.g += +i.g || 0; x.pc += +i.pc || 0; if (i.low) x.low = true; if (i.note && !x.notes.includes(i.note)) x.notes.push(i.note); });
   const see = () => { const L = shopItems().filter(s => !s.done), m = new Map(); L.forEach(s => m.set(s.id, { name: s.name, qty: s.qty || 0, unit: s.unit || "", aisle: s.aisle })); return { m, cost: L.reduce((t, s) => t + (shopCost(s) || 0), 0) }; };
   const A = see();
   saveShop(d => {
@@ -199,11 +208,11 @@ function shopLastHTML(d) { // bandeau vert : ce que la diète ou une recette vie
   if (!P.length) return "";
   return `<div class="fgok" role="status"><div class="grow"><b>✓ ${l.key === "plan" ? "Liste mise à jour avec ta diète" : "Liste mise à jour"}</b><span>${P.slice(0, 4).join(", ")}${P.length > 4 ? "…" : ""}${Math.abs(D) >= 0.5 ? ` · ${D > 0 ? "+" : "−"}${eur(Math.abs(D))}` : ""}${l.np ? ` · ${l.np} sans prix` : ""}</span></div><button class="fgx" data-act="czLastOk" aria-label="Fermer le message">✕</button></div>`;
 }
-function shopHeadTxt(all, tot) { // « Pour ta diète et 2 recettes · ≈ 38 € · sans tes allergènes »
+function shopHeadTxt(all, tot) { // « Pour ta diète et 2 recettes · ≈ 38 € · sans tes allergènes » (seulement si tout est vérifié)
   const K = new Map(); all.filter(s => !s.done).forEach(s => Object.entries(s.srcs || {}).forEach(([k, v]) => K.set(k, v.label)));
   const plan = K.get("plan"), n = [...K.keys()].filter(k => /^rec:/.test(k)).length, die = plan ? (/^(ta|ton) /.test(plan) ? plan : `ta diète « ${plan} »`) : "", rec = n > 1 ? `${n} recettes` : "1 recette";
   const t = [plan && n ? `Pour ${die} et ${rec}` : plan ? `Pour ${die}` : n ? `Pour ${rec}` : "", tot.k ? `≈ ${eur(tot.c)}` : ""];
-  if ((plan || n) && typeof pnFlags === "function" && (typeof pnState !== "function" || ((Store.get("profile", {}) || {}).allergies || []).length) && !all.some(s => !s.done && (pnFlags({ name: s.name }) || { al: [] }).al.length)) t.push("sans tes allergènes");
+  const L = all.filter(s => !s.done || s.tor), J = pnPrefs().al.size && L.length ? pnJuge(L.map(s => ({ name: s.name }))) : null; if (J && !J.al.length) t.push(J.doute.length ? pnDoute(J) : "sans tes allergènes");
   return t.filter(Boolean).join(" · ");
 }
 function shopListHTML() {
@@ -211,10 +220,10 @@ function shopListHTML() {
   const tot = todo.reduce((t, s) => { const c = shopCost(s); if (c != null) { t.c += c; t.k++; } return t; }, { c: 0, k: 0 }), B = +priceDoc().week || 0;
   const delta = new Map(((d.last && !d.last.first && d.last.changed) || []).filter(x => x.delta).map(x => [normN(x.name), x])), gone = (d.last && !d.last.first && d.last.removed || []).filter(x => !all.some(s => normN(s.name) === normN(x.name)));
   const row = s => {
-    const x = shopState(s), b = Object.assign({}, s, { qty: x.buy, unit: x.unit }), c = x.struck ? null : shopCost(b), why = shopWhy(s, x), dl = delta.get(normN(s.name)), al = typeof pnFlags === "function" && !s.done ? pnFlags({ name: s.name }) : null;
+    const x = shopState(s), b = Object.assign({}, s, { qty: x.buy, unit: x.unit }), c = x.struck ? null : shopCost(b), why = shopWhy(s, x), dl = delta.get(normN(s.name)), al = !s.done ? pnUn({ name: s.name }) : null;
     const q = shopQtyTxt(x.struck ? Object.assign({}, b, { qty: x.lvl ? 0 : x.want }) : b), name = `${esc(capFr(s.name))}${q ? ` · ${q}` : ""}`;
     const box = x.struck ? `<button class="fgtile" data-act="czShopForce" data-v="${esc(s.id)}" aria-label="${esc(`${s.name} : ${why}. Toucher pour l'acheter quand même`)}">${fgIcon(s.name)}</button>` : `<input type="checkbox" class="fgcheck" data-ic="${fgIcon(s.name)}" data-act="czShopChk" data-v="${esc(s.id)}" ${s.done ? "checked" : ""} aria-label="${esc(s.name)}">`;
-    return `<label class="fgline czshop${x.struck ? " struck" : s.done ? " done" : ""}">${box}<span class="grow"><b>${name}</b>${why ? `<span class="fgsub">${esc(why)}</span>` : ""}${al && al.al.length ? `<span class="fgsub fgwarn">contient : ${esc(al.al.join(", "))}</span>` : ""}</span><span class="fgends">${dl && !s.done && dl.delta > 0 ? `<span class="fgpill grn">+${shopQtyTxt(Object.assign({}, dl, { qty: dl.delta }))}</span>` : ""}${ed ? `<button class="fgx" data-act="czShopDel" data-v="${esc(s.id)}" aria-label="${esc(`Retirer ${s.name} de la liste`)}">✕</button>` : c != null ? `<span class="fgpill gry">≈ ${eur(c)}</span>` : ""}</span></label>`; };
+    return `<label class="fgline czshop${x.struck ? " struck" : s.done ? " done" : ""}">${box}<span class="grow"><b>${name}</b>${why ? `<span class="fgsub">${esc(why)}</span>` : ""}${al && al.al.length ? `<span class="fgsub fgwarn">${esc(pnContient(al.al))}</span>` : ""}</span><span class="fgends">${dl && !s.done && dl.delta > 0 ? `<span class="fgpill grn">+${shopQtyTxt(Object.assign({}, dl, { qty: dl.delta }))}</span>` : ""}${ed ? `<button class="fgx" data-act="czShopDel" data-v="${esc(s.id)}" aria-label="${esc(`Retirer ${s.name} de la liste`)}">✕</button>` : c != null ? `<span class="fgpill gry">≈ ${eur(c)}</span>` : ""}</span></label>`; };
   const wn = new Set(wait.map(s => normN(s.name))), shown = all.filter(s => s.tor && s.done || !s.done && !(wn.has(normN(s.name)) && shopState(s).struck)); // déjà coché juste à côté : pas de 2e ligne barrée
   const groups = CZ_AISLES.map(([k, l]) => { const L = shown.filter(s => (s.aisle || "autre") === k), G = gone.filter(x => (x.aisle || "autre") === k); if (!L.length && !G.length) return "";
     const c = L.filter(s => !s.done && !shopState(s).struck).reduce((t, s) => { const st = shopState(s); return t + (shopCost(Object.assign({}, s, { qty: st.buy, unit: st.unit })) || 0); }, 0);
@@ -261,7 +270,7 @@ function setPrice(key, name, price, per) { const d = clone(priceDoc()); d.items 
 function batchHTML() {
   const B = S.czB || {}; const its = batchItems();
   const live = its.filter(b => b.left > 0), done = its.filter(b => !(b.left > 0));
-  const row = b => `<div class="entry czbatch" style="align-items:center"><div class="grow"><div class="b sm">${esc(b.name)}</div><div class="xs mut">${fgNum(b.left, 2)}/${esc(b.portions)} portion(s) · ${r0(b.per.kcal)} kcal · P ${r0(b.per.p)} · G ${r0(b.per.c)} · L ${r0(b.per.f)} · préparé ${b.date ? fmtDay(b.date) : ""}</div></div>${b.left > 0 ? `<button class="small" data-act="czBatchEat" data-v="${esc(b.id)}">Mangé</button>` : `<button class="ghost small" data-act="czBatchDel" data-v="${esc(b.id)}">✕</button>`}</div>`;
+  const row = b => `<div class="entry czbatch" style="align-items:center"><div class="grow"><div class="b sm">${esc(b.name)}</div><div class="xs mut">${fgNum(b.left, 2)}/${esc(b.portions)} portion(s) · ${nq(b.per.kcal)} kcal · P ${nq(b.per.p)} · G ${nq(b.per.c)} · L ${nq(b.per.f)} · préparé ${b.date ? fmtDay(b.date) : ""}</div></div>${b.left > 0 ? `<button class="small" data-act="czBatchEat" data-v="${esc(b.id)}">Mangé</button>` : `<button class="ghost small" data-act="czBatchDel" data-v="${esc(b.id)}">✕</button>`}</div>`;
   const f = (id, l, v, t = "number") => `<div class="grow"><label>${l}</label><input id="${id}" type="${t}" ${t === "number" ? 'inputmode="decimal"' : ""} value="${esc(v ?? "")}"></div>`;
   return `<div class="card"><h2>🍱 Mes préparations</h2>${live.length ? live.map(row).join("") : `<p class="mut sm">Aucune préparation en cours.</p>`}${done.length ? `<details><summary class="xs mut">Terminées (${done.length})</summary>${done.map(row).join("")}</details>` : ""}</div>
     ${czFold("batchNew", "+ Nouvelle préparation", () => batchFormHTML(B, f))}`;

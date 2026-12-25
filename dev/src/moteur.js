@@ -7,7 +7,9 @@
 //
 // ctx (préparé par semaine.js, ou par le test) :
 //   days, meals (3 à 5), dayName(i), targets(i) → {kcal,p,c,f}, byId(id) et byName(nom) → fiche {name,per100,etat,fam} ou null,
-//   no(nom, nom de la fiche) → raison (« Poisson ») ou null, price(nom) → {price, per:"kg"|"pc"} ou null, have(nom) → g déjà à la maison,
+//   no(nom, nom de la fiche, fiche) → raison (« Poisson ») ou null, price(nom) → {price, per:"kg"|"pc"} ou null, have(nom) → g déjà à la maison,
+//   pieces(nom, pièces) → prix de ce qui manque ou null (aliment en pièces de poids inconnu), noted(di, mi) → repas déjà au journal,
+//   reel(di) → {kcal,p,c,f} vraiment mangés ce jour-là (journal), facultatifs,
 //   recipes (czRecipes), habits (mtHabits), skip(di, mi) → vrai si le repas est passé ou déjà noté.
 const MT_TOL = 0.05; // calories du jour gardées à ± 5 % (la même règle que le plan de repas d'avant)
 const MT_JOURS_JAMAIS = 21; // « ce que tu ne prends jamais » : il faut au moins 21 jours bien notés (3 aliments ou plus) sur 28
@@ -89,23 +91,32 @@ const mtOkFood = f => !!(f && f.per100 && +f.per100.kcal >= 0 && f.per100.p != n
 function mtFiche(k, ctx) { const F = MT_FOODS[k]; if (!F) return null; for (const id of F[1]) { const f = ctx.byId && ctx.byId(id); if (mtOkFood(f)) return f; } const g = F[2] && ctx.byName && ctx.byName(F[2]); return mtOkFood(g) ? g : null; }
 function mtResolve(name, ctx) { const k = mtKey(name), f = (k && mtFiche(k, ctx)) || (ctx.byName && ctx.byName(name)); return mtOkFood(f) ? f : null; }
 const mtFoodOf = (i, ctx) => i && i.per100 && i.per100.kcal != null ? i : mtResolve(i && i.name, ctx);
-const mtNo = (name, f, ctx) => (ctx.no && ctx.no(name, (f && f.name) || name)) || null;
+// i : l'ingrédient ou l'aliment du journal ; son étiquette (allergènes) compte avant celle de la fiche trouvée par son nom
+const mtNo = (name, f, ctx, i) => (ctx.no && ctx.no(name, (f && f.name) || name, i && i.allergens ? i : f)) || null;
 const mtMemo = ctx => { const F = {}, id = ctx.byId, no = ctx.no; // fiches et interdits relus une seule fois par calcul
-  return Object.assign({}, ctx, { byId: id && (x => x in F ? F[x] : (F[x] = id(x))), no: no && ((a, b) => { const k = "no " + a + "|" + b; return k in F ? F[k] : (F[k] = no(a, b)); }) }); };
+  return Object.assign({}, ctx, { byId: id && (x => x in F ? F[x] : (F[x] = id(x))), no: no && ((a, b, f) => { const k = "no " + a + "|" + b + "|" + ((f && f.allergens) || ""); return k in F ? F[k] : (F[k] = no(a, b, f)); }) }); };
 const mtShort = name => { const k = mtKey(name); return k ? MT_FOODS[k][8] : String(name || "").replace(/\s*\(.*?\)/g, "").trim(); };
 // « Poulet, riz et brocoli » : les 4 premiers aliments, sans l'huile
 function mtName(ings) { const l = ings.filter(i => !i.sup && mtKey(i.name) !== "huile").slice(0, 4).map((i, n) => { const s = mtShort(i.name); return n ? s.charAt(0).toLowerCase() + s.slice(1) : s; }); return l.length < 2 ? l[0] || "Repas" : l.slice(0, -1).join(", ") + " et " + l[l.length - 1]; }
-const mtSum = d => d.meals.reduce((t, m) => { MT_K.forEach(k => t[k] += +m[k] || 0); return t; }, { kcal: 0, p: 0, c: 0, f: 0 });
+// total d'une journée : sans les repas retirés (« autre chose ce jour-là »)
+const mtSum = d => d.meals.reduce((t, m) => { if (!m.other) MT_K.forEach(k => t[k] += +m[k] || 0); return t; }, { kcal: 0, p: 0, c: 0, f: 0 });
+// LE total d'un jour du plan : ce qui a vraiment été mangé (journal) + les repas encore prévus. sauf : repas laissé de côté (qu'on remplace)
+function mtJour(d, di, ctx, sauf) {
+  const t = mtSum({ meals: d.meals.filter((m, mi) => mi !== sauf && !(ctx.noted && ctx.noted(di, mi))) }), r = ctx.reel && ctx.reel(di);
+  if (r) MT_K.forEach(k => t[k] += +r[k] || 0); return t;
+}
+// objectif à tenir quand on change un repas : celui du jour ; si la journée en est déjà loin (repas retiré, écart mangé) : jamais moins bien
+const mtPasPire = (t0, T) => Object.assign({}, T, { p: Math.min(T.p, t0.p), kcal: Math.abs(t0.kcal - T.kcal) > T.kcal * MT_TOL ? t0.kcal : T.kcal, c: 0, f: 0 });
 
 // ---------- vérifier et compter ----------
 // bad : protéines sous l'objectif, calories hors du jour, aliment interdit ; unknown : aliments absents de la base (signalés, pas bloquants)
 function mtCheck(plan, ctx) {
   const days = [], bad = [], unknown = new Set();
   ((plan && plan.days) || []).forEach((d, di) => {
-    const t = mtSum(d), T = ctx.targets(di), okP = !(T.p > 0) || t.p >= T.p - 0.05, okK = !(T.kcal > 0) || Math.abs(t.kcal - T.kcal) <= T.kcal * MT_TOL + 0.5;
+    const t = mtJour(d, di, ctx), T = ctx.targets(di), okP = !(T.p > 0) || t.p >= T.p - 0.05, okK = !(T.kcal > 0) || Math.abs(t.kcal - T.kcal) <= T.kcal * MT_TOL + 0.5;
     days.push(Object.assign(t, { day: d.day, target: T, okP, okK }));
     if (!okP) bad.push({ di, day: d.day, name: "protéines", why: "protéines" }); if (!okK) bad.push({ di, day: d.day, name: "calories", why: "calories" });
-    d.meals.forEach((m, mi) => (m.ingredients || []).forEach(i => { const f = mtFoodOf(i, ctx); if (!f) unknown.add(i.name); const w = mtNo(i.name, f, ctx); if (w) bad.push({ di, mi, day: d.day, meal: m.meal, name: i.name, why: w }); }));
+    d.meals.forEach((m, mi) => m.other || (m.ingredients || []).forEach(i => { const f = mtFoodOf(i, ctx); if (!f) unknown.add(i.name); const w = mtNo(i.name, f, ctx, i); if (w) bad.push({ di, mi, day: d.day, meal: m.meal, name: i.name, why: w }); }));
   });
   return { ok: !bad.length, days, bad, unknown: [...unknown] };
 }
@@ -118,7 +129,10 @@ function mtBuy(name, g, ctx) {
   if (p.per === "pc") { const k = mtKey(name), u = +p.g || (k && MT_FOODS[k][7]) || 0; return u ? p.price * reste / u : null; }
   return p.price * reste / 1000;
 }
-function mtCost(plan, ctx) { let cost = 0; const unknown = [], T = mtTotals(plan, ctx); T.forEach((g, n) => { const c = mtBuy(n, g, ctx); if (c == null) unknown.push(n); else cost += c; }); return { cost, unknown, n: T.size, known: T.size - unknown.length }; }
+// aliments comptés en pièces sans poids connu (« 2 galettes ») : nom → pièces
+function mtPieces(plan, ctx) { const t = new Map(); plan.days.forEach((d, di) => d.meals.forEach((m, mi) => { if (ctx && ctx.skip && ctx.skip(di, mi)) return; (m.ingredients || []).forEach(i => { if (!(+i.g > 0) && +i.pc > 0) t.set(i.name, (t.get(i.name) || 0) + +i.pc); }); })); return t; }
+function mtCost(plan, ctx) { let cost = 0; const unknown = [], T = mtTotals(plan, ctx), Q = mtPieces(plan, ctx), plus = (n, c) => { if (c == null) { if (!unknown.includes(n)) unknown.push(n); } else cost += c; };
+  T.forEach((g, n) => plus(n, mtBuy(n, g, ctx))); Q.forEach((pc, n) => plus(n, ctx.pieces ? ctx.pieces(n, pc, T.get(n) || 0) : null)); const n = new Set([...T.keys(), ...Q.keys()]).size; return { cost, unknown, n, known: n - unknown.length }; }
 // ce qui change entre deux plans : repas remplacés, aliments en plus et en moins (grammes)
 function mtDiff(avant, apres) {
   const meals = [], A = avant ? mtTotals(avant) : new Map(), B = apres ? mtTotals(apres) : new Map(), more = [], less = [];
@@ -166,8 +180,8 @@ const mtMeal = (slot, ings, extra) => { const t = { kcal: 0, p: 0, c: 0, f: 0 };
   return Object.assign({ meal: slot, name: "" }, t, { ingredients: ings.map(i => Object.assign({ name: i.name, g: i.g }, i.perso ? { per100: i.per } : {}, i.sup ? { sup: 1 } : {})) }, extra); };
 // une recette = un bloc de portions (1 à 2, par demi-portion), ses grammes suivent
 const mtRecItem = r => ({ rec: r, per: r.per, g: 100, base: 100, min: 100, max: 200, step: 50 });
-const mtRecMeal = (slot, r, por) => { const t = {}; MT_K.forEach(k => t[k] = mtR1((+r.per[k] || 0) * por)); return Object.assign({ meal: slot, name: r.name }, t, { rid: r.id, por, ingredients: r.ings.filter(i => i.g > 0 || i.pc > 0).map(i => i.g > 0 ? { name: i.name, g: Math.round(i.g / (r.portions || 1) * por) } : { name: i.name, g: 0, pc: i.pc / (r.portions || 1) * por }) }); };
-function mtRecOk(r, T, ctx) { return !!r && r.per && r.per.kcal >= 250 && r.per.p > 0 && r.per.kcal <= T.kcal * 0.5 && (r.ings || []).length > 0 && !mtNo(r.name, null, ctx) && r.ings.every(i => !mtNo(i.name, mtResolve(i.name, ctx), ctx)); }
+const mtRecMeal = (slot, r, por) => { const t = {}; MT_K.forEach(k => t[k] = r.per[k] == null ? null : mtR1((+r.per[k] || 0) * por)); return Object.assign({ meal: slot, name: r.name }, t, { rid: r.id, por, ingredients: r.ings.filter(i => i.g > 0 || i.pc > 0).map(i => i.g > 0 ? { name: i.name, g: Math.round(i.g / (r.portions || 1) * por) } : { name: i.name, g: 0, pc: i.pc / (r.portions || 1) * por }) }); };
+function mtRecOk(r, T, ctx) { return !!r && r.per && r.per.kcal >= 250 && r.per.p > 0 && r.per.kcal <= T.kcal * 0.5 && (r.ings || []).length > 0 && !mtNo(r.name, null, ctx) && r.ings.every(i => !mtNo(i.name, mtResolve(i.name, ctx), ctx, i)); }
 
 // ---------- habitudes (journal des 4 dernières semaines) ----------
 // jours : [{ day, entries:[{ meal, name, g, per100 }] }]. Rend { of, noted, full, enough, keep:[{meal,items,n,of}], daily, never, often }.
@@ -217,10 +231,10 @@ function mtBuild(ctx) {
       let q = saut;
       slots.forEach((s, x) => { if (M[x] || !mtMidi(s)) return; const l = range("Repas", pris, fort); if (!l.length) return; const t = l[Math.min(q % 6, l.length - 1)]; q = Math.floor(q / 6); M[x] = { tpl: t, items: mtItems(t, "Repas", T, ctx) }; t.split(" ").forEach(k => pris.add(k)); pris.add("l:" + t.split(" ").pop()); });
       slots.forEach((s, x) => { if (M[x] || mtMidi(s)) return;
-        const h = avecHab && (H.keep || []).find(k => k.meal === s && !M.some(m => m && m.hab === k)); if (h && h.items.every(g => !mtNo(g.name, null, ctx))) { M[x] = { hab: h, items: h.items.map(g => ({ name: g.name, per: g.per100, perso: 1, g: g.g, base: g.g, min: Math.max(5, Math.round(g.g * 0.5 / 5) * 5), max: Math.round(g.g * 1.6), step: g.g >= 60 ? 10 : 5 })) }; h.items.forEach(g => { const k = mtKey(g.name); if (k) pris.add(k); }); return; }
+        const h = avecHab && (H.keep || []).find(k => k.meal === s && !M.some(m => m && m.hab === k)); if (h && h.items.every(g => !mtNo(g.name, null, ctx, g))) { M[x] = { hab: h, items: h.items.map(g => ({ name: g.name, per: g.per100, perso: 1, g: g.g, base: g.g, min: Math.max(5, Math.round(g.g * 0.5 / 5) * 5), max: Math.round(g.g * 1.6), step: g.g >= 60 ? 10 : 5 })) }; h.items.forEach(g => { const k = mtKey(g.name); if (k) pris.add(k); }); return; }
         const l = range(s, pris, fort); if (!l.length) return; const t = l[Math.min(q % 4, l.length - 1)]; q = Math.floor(q / 4); M[x] = { tpl: t, items: mtItems(t, s, T, ctx) }; pris.add(t); t.split(" ").forEach(k => pris.add(k)); });
       if (slots.some((s, x) => !M[x])) return null;
-      const sup = slots.map(() => []); if (avecHab) (H.daily || []).filter(g => !mtNo(g.name, null, ctx)).forEach(g => sup[Math.max(0, slots.indexOf(g.meal))].push({ name: g.name, per: g.per100, perso: 1, sup: 1, g: g.g }));
+      const sup = slots.map(() => []); if (avecHab) (H.daily || []).filter(g => !mtNo(g.name, null, ctx, g)).forEach(g => sup[Math.max(0, slots.indexOf(g.meal))].push({ name: g.name, per: g.per100, perso: 1, sup: 1, g: g.g }));
       const fixe = { kcal: 0, p: 0, c: 0, f: 0 }; sup.flat().forEach(g => MT_K.forEach(k => fixe[k] += (+g.per[k] || 0) * g.g / 100));
       M.forEach(m => m.items.forEach(g => { MT_K.forEach(k => { if (g.per[k] == null) g.per = Object.assign({}, g.per, { [k]: 0 }); }); }));
       if (!mtSolve(M.flatMap(m => m.items), T, fixe)) return null;
@@ -254,14 +268,14 @@ function mtGroup(i, ctx) { // [groupe, clé, fiche] ou null : inconnu, ou poids 
 }
 // Remplacer un aliment d'un repas : mêmes protéines (viande, poisson, œufs, laitages) ou mêmes calories (le reste) ; l'écart de calories est
 // repris sur le féculent, le pain ou l'huile du même repas. Rend le nouveau repas, ou null.
-function mtSwapMeal(m, ii, b, day, T, ctx) {
+function mtSwapMeal(m, ii, b, t0, T, ctx) { // t0 : total du jour (mtJour)
   const a = m.ingredients[ii], fa = mtFoodOf(a, ctx).per100, F = MT_FOODS[b], fb = mtFiche(b, ctx); if (!fb) return null; const pb = fb.per100, prot = /^(prot|lait)$/.test(F[3]), u = prot ? "p" : "kcal";
   if (!(pb[u] > 0) || !(fa[u] > 0)) return null; const g = Math.ceil(fa[u] * a.g / pb[u] / F[6] - 1e-6) * F[6]; if (g < F[4] || g > F[5]) return null;
   const n = mtCopy(m), d = { kcal: 0, p: 0, c: 0, f: 0 }, plus = (p, q) => MT_K.forEach(k => d[k] += (+p[k] || 0) * q / 100);
   plus(fa, -a.g); plus(pb, g); n.ingredients[ii] = { name: F[0], g };
   if (Math.abs(d.kcal) > 25) for (const i of n.ingredients) { const G = i !== n.ingredients[ii] && mtGroup(i, ctx); if (!G || !G[1] || !/^(fec|pain|huile|avoine)$/.test(G[0])) continue; const X = MT_FOODS[G[1]], per = G[2].per100, q = Math.max(X[4], Math.min(X[5], i.g + Math.round(-d.kcal / per.kcal * 100 / X[6]) * X[6])) - i.g; if (q) { plus(per, q); i.g += q; } if (Math.abs(d.kcal) <= 25) break; }
-  MT_K.forEach(k => n[k] = mtR1((+m[k] || 0) + d[k])); if (n.c < 0 || n.f < 0) return null;
-  const t0 = mtSum(day), p1 = t0.p - m.p + n.p, k1 = t0.kcal - m.kcal + n.kcal;
+  MT_K.forEach(k => n[k] = m[k] == null ? null : mtR1((+m[k] || 0) + d[k])); if (n.c < 0 || n.f < 0) return null;
+  const p1 = t0.p - m.p + n.p, k1 = t0.kcal - m.kcal + n.kcal;
   if (p1 < Math.min(T.p, t0.p) - 0.001 || Math.abs(k1 - T.kcal) > Math.max(T.kcal * MT_TOL, Math.abs(t0.kcal - T.kcal))) return null; // jamais moins bien que l'objectif, ni que le plan de départ s'il en était déjà loin
   n.name = mtName(n.ingredients); delete n.steps; delete n.photo_en; delete n.prep_min; n.chg = 1; return n;
 }
@@ -277,13 +291,13 @@ function mtSwap(plan, budget, ctx) {
     const T0 = mtTotals(P, ctx), buy = new Map(); T0.forEach((g, n) => buy.set(n, mtBuy(n, g, ctx) || 0));
     const nb = {}; P.days.forEach(d => d.meals.forEach(m => m.ingredients.forEach(i => { const k = mtKey(i.name); if (k) nb[k] = (nb[k] || 0) + 1; })));
     let best = null;
-    P.days.forEach((d, di) => { const T = ctx.targets(di); d.meals.forEach((m, mi) => {
-      if (m.rid || m.hab || (ctx.skip && ctx.skip(di, mi))) return; const midi = mtMidi(m.meal);
+    P.days.forEach((d, di) => { const T = ctx.targets(di), t0 = mtJour(d, di, ctx); d.meals.forEach((m, mi) => {
+      if (m.other || m.rid || m.hab || m.kcal == null || m.p == null || (ctx.skip && ctx.skip(di, mi))) return; const midi = mtMidi(m.meal);
       m.ingredients.forEach((a, ii) => {
         if (pris.has(di + "," + mi + "," + ii) || !(a.g > 0)) return; const G = mtGroup(a, ctx); if (!G || !MT_CHANGE[G[0]] || (G[0] === "prot" && !midi) || mtBuy(a.name, T0.get(a.name) || 0, ctx) == null || !(buy.get(a.name) > 0)) return;
         cles.forEach(b => { const F = MT_FOODS[b]; if (F[3] !== G[0] || F[0] === a.name || (nb[b] || 0) >= maxi * (F[3] === "fec" ? 2 : 1) || mtBuy(F[0], 1e6, ctx) == null) return;
-          if (d.meals.some(x => x.ingredients.some(i => i.name === F[0] && (F[3] === "prot" || x === m)))) return; // pas deux fois la même viande dans la journée
-          const n = mtSwapMeal(m, ii, b, d, T, ctx); if (!n) return;
+          if (d.meals.some(x => !x.other && x.ingredients.some(i => i.name === F[0] && (F[3] === "prot" || x === m)))) return; // pas deux fois la même viande dans la journée
+          const n = mtSwapMeal(m, ii, b, t0, T, ctx); if (!n) return;
           const dg = new Map(); m.ingredients.forEach(i => dg.set(i.name, (dg.get(i.name) || 0) - i.g)); n.ingredients.forEach(i => dg.set(i.name, (dg.get(i.name) || 0) + i.g));
           let save = 0; dg.forEach((g, nom) => { if (g) save += (buy.get(nom) || 0) - (mtBuy(nom, (T0.get(nom) || 0) + g, ctx) || 0); }); if (save < seuil) return;
           const assez = c - save <= budget + 0.005; // si un seul remplacement suffit, on prend le plus petit qui suffit ; sinon le plus rentable
@@ -296,15 +310,28 @@ function mtSwap(plan, budget, ctx) {
   return fin(c);
 }
 // Idées pour remplacer un repas entier : chacune garde la journée dans l'objectif. [{ meal, cost (différence), chez (déjà à la maison) }]
+// Journée déjà loin de l'objectif (repas retiré) et aucune idée ne la rattrape : idées qui ne la font pas baisser, et .manque = { p, kcal }.
 function mtOptions(plan, di, mi, ctx) {
   ctx = mtMemo(ctx);
-  const d = plan.days[di], m = d && d.meals[mi]; if (!m) return []; const T = ctx.targets(di), midi = mtMidi(m.meal), s = midi ? "Repas" : /petit/i.test(m.meal) ? "Petit-déj" : "Collation";
-  const reste = mtSum({ meals: d.meals.filter((x, i) => i !== mi) }), autres = new Set(d.meals.filter((x, i) => i !== mi).flatMap(x => x.ingredients.map(i => mtKey(i.name))).filter(k => k && MT_FOODS[k][3] === "prot")), out = [], c0 = mtCost(plan, ctx).cost;
-  const sup = m.ingredients.filter(i => i.sup).map(i => ({ name: i.name, per: i.per100, perso: 1, sup: 1, g: i.g })); sup.forEach(g => MT_K.forEach(k => reste[k] += (+g.per[k] || 0) * g.g / 100));
-  const voir = (items, faire) => { if (!mtSolve(items, T, reste)) return; const x = faire(items); if (mtNorm(x.name) === mtNorm(m.name)) return; const Q = mtReplace(plan, di, mi, x); const v = mtCheck({ days: [Q.days[di]] }, Object.assign({}, ctx, { targets: () => T })); if (!v.ok) return;
-    out.push({ meal: x, cost: mtCost(Q, ctx).cost - c0, chez: x.ingredients.filter(i => ctx.have && ctx.have(i.name) > 0).length / x.ingredients.length }); };
-  if (midi) (ctx.recipes || []).filter(r => mtRecOk(r, Object.assign({}, T, { kcal: T.kcal * 1.2 }), ctx)).forEach(r => voir([mtRecItem(r)], it => mtRecMeal(m.meal, r, it[0].g / 100)));
-  MT_REPAS[s].forEach(t => { if (t.split(" ").some(k => autres.has(k))) return; const it = mtItems(t, s, T, ctx); if (it) voir(it, x => { const o = mtMeal(m.meal, [...x, ...sup], {}); o.name = mtName(o.ingredients); return o; }); });
-  return out.sort((a, b) => (b.meal.rid ? 1 : 0) - (a.meal.rid ? 1 : 0) || b.chez - a.chez || a.cost - b.cost);
+  const d = plan.days[di], m = d && d.meals[mi]; if (!m) return []; const T0 = ctx.targets(di), midi = mtMidi(m.meal), s = midi ? "Repas" : /petit/i.test(m.meal) ? "Petit-déj" : "Collation";
+  const reste = mtJour(d, di, ctx, mi), autres = new Set(d.meals.filter((x, i) => i !== mi && !x.other).flatMap(x => x.ingredients.map(i => mtKey(i.name))).filter(k => k && MT_FOODS[k][3] === "prot")), c0 = mtCost(plan, ctx).cost;
+  const sup = m.ingredients.filter(i => i.sup).map(i => ({ name: i.name, per: i.per100, perso: 1, sup: 1, g: i.g })), avec = mtCopy(reste); sup.forEach(g => MT_K.forEach(k => avec[k] += (+g.per[k] || 0) * g.g / 100));
+  const cherche = T => { const out = [], voir = (items, fixe, faire) => { if (!mtSolve(items, T, fixe)) return; const x = faire(items); if (mtNorm(x.name) === mtNorm(m.name)) return; const Q = mtReplace(plan, di, mi, x);
+      if ([...x.ingredients].some(i => mtNo(i.name, mtFoodOf(i, ctx), ctx, i))) return; const t = mtJour(Q.days[di], di, ctx); if (t.p < T.p - 0.05 || Math.abs(t.kcal - T.kcal) > T.kcal * MT_TOL + 0.5) return;
+      out.push({ meal: x, cost: mtCost(Q, ctx).cost - c0, chez: x.ingredients.filter(i => ctx.have && ctx.have(i.name) > 0).length / x.ingredients.length }); };
+    if (midi) (ctx.recipes || []).filter(r => mtRecOk(r, Object.assign({}, T0, { kcal: T0.kcal * 1.2 }), ctx)).forEach(r => voir([mtRecItem(r)], reste, it => mtRecMeal(m.meal, r, it[0].g / 100)));
+    MT_REPAS[s].forEach(t => { if (t.split(" ").some(k => autres.has(k))) return; const it = mtItems(t, s, T0, ctx); if (it) voir(it, avec, x => { const o = mtMeal(m.meal, [...x, ...sup], {}); o.name = mtName(o.ingredients); return o; }); });
+    return out.sort((a, b) => (b.meal.rid ? 1 : 0) - (a.meal.rid ? 1 : 0) || b.chez - a.chez || a.cost - b.cost); };
+  let out = cherche(T0); if (out.length || m.other) return out; const t0 = mtJour(d, di, ctx), T1 = mtPasPire(t0, T0); if (T1.p >= T0.p && T1.kcal === T0.kcal) return out;
+  out = cherche(T1); out.manque = { p: Math.max(0, T0.p - t0.p), kcal: T0.kcal - t0.kcal }; return out;
+}
+// Mettre une recette précise à la place d'un repas : la portion (1 à 2, par demie) qui tient les objectifs du jour, comme pour « Remplacer ».
+// Rend { meal, por, ok, inconnu, t (total du jour), T, dp (protéines en moins que l'objectif), dk (calories en plus ou en moins, 0 si dans le jour) }.
+function mtMettre(plan, di, mi, r, ctx) {
+  const d = plan.days[di], m = d.meals[mi], T = ctx.targets(di), reste = mtJour(d, di, ctx, mi), t0 = mtJour(d, di, ctx), inconnu = r.per.kcal == null || r.per.p == null, it = mtRecItem(r);
+  let ok = false, por = 1; if (!inconnu) { ok = mtSolve([it], T, reste); if (!ok) { const T1 = mtPasPire(t0, T); it.g = 100; ok = !m.other && (T1.p < T.p || T1.kcal !== T.kcal) && mtSolve([it], T1, reste); } por = it.g / 100;
+    if (!ok) { let b = 1e9; [1, 1.5, 2].forEach(q => { const p = Math.max(0, T.p - reste.p - r.per.p * q) / Math.max(T.p, 1), k = Math.max(0, Math.abs(reste.kcal + r.per.kcal * q - T.kcal) / T.kcal - MT_TOL), v = 2 * p + 3 * k; if (v < b - 1e-9) { b = v; por = q; } }); } }
+  const meal = mtRecMeal(m.meal, r, por), t = {}; MT_K.forEach(k => t[k] = reste[k] + (+meal[k] || 0)); const e = t.kcal - T.kcal;
+  const dp = Math.max(0, T.p - t.p), dk = Math.abs(e) > T.kcal * MT_TOL ? e : 0; return { meal, por, ok: ok || (!inconnu && dp < 0.05 && !dk), inconnu, t, T, dp, dk };
 }
 function mtReplace(plan, di, mi, meal) { const P = mtCopy(plan), m = P.days[di].meals[mi]; P.days[di].meals[mi] = Object.assign(mtCopy(meal), { meal: m.meal, chg: 1 }); return P; }

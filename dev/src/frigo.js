@@ -123,7 +123,7 @@ function fgHabits() {
 }
 function fgHabit(name) { const k = normN(name); return k ? fgHabits().find(h => normN(h.name) === k) || null : null; }
 function fgOften() {
-  const H = fgHabits(), ok = n => typeof pnFlags !== "function" || !pnFlags({ name: n });
+  const H = fgHabits(), ok = n => pnJuge({ name: n }).etat !== "interdit";
   const start = FG_START.filter(s => ok(s[0]) && !H.some(h => normN(h.name) === normN(s[0]))).map(s => ({ name: s[0], q: s[1], u: s[2], gp: s[3], n: 0 }));
   return [...H.slice(0, 12), ...start].slice(0, Math.max(8, Math.min(12, H.length)));
 }
@@ -244,12 +244,13 @@ function fgLeftTake(id, n, act, meal, k = todayKey()) { // une portion mangée =
   const d = clone(Store.get("batch", { items: [] })), b = (d.items || []).find(x => x.id === id); if (!b || !(b.left > 0)) return null;
   n = Math.min(n, b.left); b.left = Math.round((b.left - n) * 100) / 100; Store.set("batch", d);
   const g = (b.portionG || 100) * n, log = fgLog({ day: k, act, name: b.name, g: r0(g), from: "frigo", part: n, fin: !(b.left > 0) }); let e = null;
-  if (act === "mange") { const u = b.portionG || 100, per100 = { kcal: b.per.kcal / u * 100, p: b.per.p / u * 100, c: b.per.c / u * 100, f: b.per.f / u * 100 }; /* fibres, sucres, sel : inconnus, jamais « 0 » */ e = fgNoteFood({ name: b.name, per100, src: "batch" }, g, meal, log.id, k); }
+  if (act === "mange") { const u = b.portionG || 100, per100 = {}; ["kcal", "p", "c", "f"].forEach(x => { if (b.per[x] != null) per100[x] = b.per[x] / u * 100; }); /* fibres, sucres, sel, et valeurs absentes : inconnus, jamais « 0 » */ e = fgNoteFood({ name: b.name, per100, src: "batch" }, g, meal, log.id, k);
+    if (b.pm) { const dd = clone(day(k)), x = dd.entries.find(y => y.id === e.id); if (x) { x.pm = b.pm; x.cuit = +b.portions || 1; saveDay(k, dd); } } } /* préparée pour un repas de Ma semaine : ce repas est noté */
   return { b, n, g, e, log };
 }
 
 // ---------- « Une recette avec ces N » : seulement si elle les utilise vraiment et respecte le profil ----------
-function fgRecipeOk(r) { if (typeof pnFlags !== "function") return true; return ![{ name: r.name }, ...(r.ings || [])].some(i => { const f = pnFlags({ name: i.name }); return f && (f.al.length || f.av); }); }
+function fgRecipeOk(r) { return pnJuge(r).etat !== "interdit"; }
 function fgBestRecipe() {
   const U = fridgeUrgent(); if (!U.length) return null; const R = czRemaining();
   const L = czRecipes().filter(fgRecipeOk).map(r => { const A = czAvail(r.ings), ids = new Set(A.urgent.map(i => i.id)); return { r, A, n: ids.size, fit: czFit(r.per, R), have: A.n ? A.have / A.n : 0 }; })

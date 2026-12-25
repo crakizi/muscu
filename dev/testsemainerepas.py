@@ -1,9 +1,9 @@
 # Test « Ma semaine » (repas, budget, diète, fiche recette, Explorer). Données d'exemple de demo_seed.js, aucune donnée réelle.
 # python3 testsemainerepas.py [lettres des parties, ex. AB]   (compiler d'abord : python3 build.py --local)
-#  H annuler, stock, monnaies · A Ma semaine · B budget et diète · C propagation · D fiche recette · E Explorer et anciens liens · F qui n'utilise pas le frigo / nutrition seule · G captures
+#  H annuler, stock, monnaies · I allergies, exclusions et liens (les 15 défauts du 25/12) · A Ma semaine · B budget et diète · C propagation · D fiche recette · E Explorer et anciens liens · F qui n'utilise pas le frigo / nutrition seule · G captures
 import asyncio, os, subprocess, sys, time
 from playwright.async_api import async_playwright
-D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8811")); PARTS = (sys.argv[1] if len(sys.argv) > 1 else "ABCDEFH").upper()
+D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8811")); PARTS = (sys.argv[1] if len(sys.argv) > 1 else "ABCDEFHI").upper()
 SHOTS = os.path.join(D, "shots", "semaine")
 CHROME = next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None)
 SEMAINE = """(n = 5) => { const t = todayKey(), J = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
@@ -80,7 +80,7 @@ async def main():
         # plan d'avant, sans dates
         await pg.evaluate("""() => { const d = parseKey(todayKey()).getDay(), J = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi']; const P = clone(Store.get('mealplan')); P.created = Date.now() - 20 * 864e5; delete P.start; P.days = P.days.slice(0, 2); P.days.forEach((x, i) => { delete x.date; x.day = J[(d + i) % 7]; }); Store.set('mealplan', P); }"""); await va(pg, "fridge", "plan"); t = await txt(pg)
         check("un ancien plan sans dates retombe sur les bons jours", "Aujourd'hui" in t and "Jour 1 sur 2" in t, t[:300])
-        check("l'Accueil propose un plat du plan", await pg.evaluate("!!smDayFor(todayKey())"))
+        check("l'Accueil propose un plat du plan", await pg.evaluate("!!smPlat(todayKey(), 'Déjeuner')"))
         await pg.evaluate("Store.set('mealplan', {})"); await va(pg, "fridge", "plan"); t = await txt(pg)
         check("sans semaine : une invitation", "Créer ma semaine" in t); await pg.context.close()
 
@@ -109,6 +109,103 @@ async def main():
         await pg.evaluate("ACT.smGo({ dataset: { v: 'budget' } })"); await pg.wait_for_timeout(300); t = await txt(pg)
         check("budget : un total par monnaie, et les achats sans prix nommés", "10 €" in t and "5,00 $" in t and "tahini" in t.lower(), t[:700]); await pg.context.close()
 
+      if "I" in PARTS:
+        print("I. Allergies, exclusions et liens")
+        RECS = """() => { const f = (name, g, kcal = 100, p = 10) => ({ name, g, per100: { kcal, p, c: 10, f: 2 } });
+          saveMyFood({ name: "Barre Croc", brand: "Test", barcode: "111", src: "off", per100: { kcal: 400, p: 20, c: 50, f: 12 }, allergens: ["en:milk"] });
+          saveMyFood({ name: "Sauce mystère", brand: "Test", barcode: "222", src: "off", per100: { kcal: 90, p: 2, c: 10, f: 4 } });
+          saveMyFood({ name: "Biscuit sûr", brand: "Test", barcode: "333", src: "off", per100: { kcal: 400, p: 8, c: 60, f: 12 }, allergens: ["en:gluten"] });
+          Store.set("recipes", { items: [
+            { id: "rCroc", name: "Goûter croquant", portions: 1, ings: [f("Barre Croc", 100, 400, 30), f("banane", 100)] },
+            { id: "rMys", name: "Riz mystère", portions: 1, ings: [f("riz basmati", 100, 350, 8), f("Sauce mystère", 100), f("blanc de poulet", 150, 110, 23)] },
+            { id: "rSur", name: "Poulet riz simple", portions: 1, ings: [f("riz basmati", 100, 350, 8), f("blanc de poulet", 150, 110, 23)] },
+            { id: "rPorc", name: "Poêlée du dimanche", portions: 1, ings: [f("filet de porc", 150, 150, 25), f("riz basmati", 100, 350, 8)] },
+            { id: "rLeger", name: "Salade légère", portions: 1, ings: [f("concombre", 300, 15, 1), f("tomate", 200, 18, 1)] } ] });
+          Store.set("notes", { items: [] }); pnSave({ allergies: ["lait"], avoid: ["porc"], avoidTxt: "", diet: "tout" }); }"""
+        def E(pg): return lambda js: pg.evaluate(js)
+        async def fiche(pg, src, **d): await pg.evaluate("([s, d]) => { closeSheet(); ACT.fiOpen({ dataset: Object.assign({ src: s }, d) }); }", [src, d]); await pg.wait_for_timeout(120)
+        pg = await neuf(js=f"({SEMAINE})()"); await pg.evaluate(RECS); J = E(pg)
+        ns = await J("[smNo('Barre Croc', 'Barre Croc'), smNo('Biscuit sûr', 'Biscuit sûr'), smNo('riz', 'riz')]")
+        check("1. l'étiquette du produit compte, pas seulement son nom", ns == ["Lait", None, None], str(ns))
+        check("1. frigo « une recette pour le finir » : pas de recette avec l'allergie", await J("[...czRecipes()].map(r => [r.id, fgRecipeOk(r)])") == [["rCroc", False], ["rMys", True], ["rSur", True], ["rPorc", False], ["rLeger", True]])
+        await fiche(pg, "rec", v="rCroc"); t = await txt(pg); check("1. la fiche dit « Contient du lait »", "Contient du lait" in t, t[:300])
+        op = await J("mtOptions(smPlan(), 2, 1, smCtx(smPlan())).map(o => o.meal.rid).filter(Boolean)"); check("1. remplacer un repas : ni l'allergie ni ce que je ne mange pas", "rCroc" not in op and "rPorc" not in op, str(op))
+        await pg.evaluate("S.rcV = 'frigo'"); await va(pg, "recettes"); t = await txt(pg); check("2. « Avec mon frigo » ne propose ni allergie ni exclusion", "Goûter croquant" not in t and "Poêlée du dimanche" not in t and "Poulet riz simple" in t, t[:600])
+        await pg.click("[data-act=rcV][data-v=toutes]"); await pg.wait_for_timeout(120); ids = await pg.eval_on_selector_all(".rcrow", "l => l.map(x => x.dataset.v)"); t = await txt(pg)
+        check("2. « Toutes » : rien d'effacé, exclusion puis allergie tout en bas", ids[-2:] == ["rPorc", "rCroc"] and len(ids) == 5, str(ids)); check("2. … avec la raison", "contient du lait" in t and "contient ce que tu ne manges pas : filet de porc" in t, t[-600:])
+        await va(pg, "explore"); t = await txt(pg); check("2. Explorer ne les propose pas", "Goûter croquant" not in t and "Poêlée du dimanche" not in t and "Poulet riz simple" in t, t[:600])
+        r = await J("(S.xq = 'croquant', exploreBodyHTML())"); check("2. cherchée par son nom dans Explorer : trouvée, avec la raison", "Goûter croquant" in r and "contient du lait" in r, r[:300]); await J("S.xq = ''")
+        await J("openSheet(() => recipesTabHTML())"); await pg.wait_for_timeout(150); t = await txt(pg, "#sheet"); check("2. « Mes recettes » de la feuille Ajouter : en bas, avec la raison", t.rfind("Goûter croquant") > t.rfind("Salade légère") and "contient du lait" in t, t[-400:])
+        # 3
+        await fiche(pg, "rec", v="rCroc"); await pg.click("[data-act=fiShop]"); await pg.wait_for_timeout(100); m = await J("[shopAll().length, document.querySelector('.toast')?.textContent]")
+        check("3. « + courses » avec une allergie : rien d'ajouté, et pourquoi", m[0] == 0 and "contient du lait" in (m[1] or ""), str(m))
+        await pg.click("[data-act=fiWeek]"); await pg.wait_for_timeout(150); m = await J("[!!S.sheet, document.querySelector('.toast')?.textContent]"); check("3. « + ma semaine » avec une allergie : pas de choix de repas", not m[0] and "contient du lait" in (m[1] or ""), str(m))
+        await J("ACT.fiWeekGo({ dataset: { d: '2', m: '1', ok: '1' } })"); check("3. même forcé, le repas de la semaine ne change pas", await J("smPlan().days[2].meals[1].name") == "Poulet, riz, brocoli")
+        await J("shopSync('rec:x', 'x', [{ name: 'Barre Croc', g: 100 }, { name: 'riz', g: 5000 }])"); check("3. la liste elle-même refuse l'allergène", await J("shopAll().map(s => s.name)") == ["riz"]); await J("saveShop(d => { d.items = []; d.last = null; })")
+        await fiche(pg, "rec", v="rPorc"); await pg.click("[data-act=fiShop]"); await pg.wait_for_timeout(200); t = await txt(pg, "#sheet") if await J("!!S.sheet") else ""; check("3. « je ne mange pas » : la personne choisit", "Ajouter quand même" in t and "filet de porc" in t and await J("shopAll().length") == 0, t)
+        if t: await pg.click("#sheet [data-act=fiQuand]"); await pg.wait_for_timeout(150)
+        check("3. … « Ajouter quand même » ajoute à la liste", "filet de porc" in await J("shopAll().map(s => s.name)")); await J("saveShop(d => { d.items = []; d.last = null; })")
+        await J("Store.set('mealplan', (P => (P.days[2].meals[1].ingredients.push({ name: 'Barre Croc', g: 50 }), P))(clone(Store.get('mealplan'))))"); await va(pg, "fridge", "plan"); t = await txt(pg); check("3. repas déjà prévu qui contient l'allergie : dit dans Ma semaine", "contient du lait" in t, t[:700])
+        await J("ACT.smShop()"); await pg.wait_for_timeout(100); n = await J("[shopAll().some(s => /croc/i.test(s.name)), shopAll().map(s => s.name)]"); check("3. … et jamais dans la liste de la semaine", n[0] is False and len(n[1]) > 0, str(n))
+        # 4
+        await J("saveShop(d => { d.items = []; d.last = null; })"); await J("shopSync('rec:a', 'Riz', [{ name: 'riz complet', g: 9000 }, { name: 'poulet', g: 9000 }])"); h = await J("shopHeadTxt(shopAll(), { k: 0, c: 0 })"); check("4. aliments bruts : « sans tes allergènes »", "sans tes allergènes" in h, h)
+        await J("shopSync('rec:b', 'Mystère', [{ name: 'Sauce mystère', g: 200 }, { name: 'pain complet', g: 200 }])"); h = await J("shopHeadTxt(shopAll(), { k: 0, c: 0 })"); check("4. produit composé inconnu : « Allergènes à vérifier »", "Allergènes à vérifier : " in h and "sauce mystère" in h and "sans tes" not in h, h)
+        await J("pnSave({ allergies: [] })"); h = await J("shopHeadTxt(shopAll(), { k: 0, c: 0 })"); check("4. sans allergie : rien à dire", "llerg" not in h, h)
+        await fiche(pg, "rec", v="rMys"); check("4. sans allergie : pas de « à vérifier » dans la fiche", "à vérifier" not in await txt(pg)); await J("pnSave({ allergies: ['lait'] })"); await J("render()"); await pg.wait_for_timeout(80); check("4. la fiche nomme ce qu'il faut vérifier", "Allergènes à vérifier : sauce mystère" in await txt(pg), (await txt(pg))[:400])
+        # 10
+        cas = [("poulets", "Blanc de poulet", True), ("poulet", "Escalopes de poulets", True), ("haricots verts", "Haricot vert, cuit", True), ("beurre de cacahuètes", "Beurre cacahuète crunchy", True), ("épinard", "Épinards frais", True), ("crème fraîche", "Crèmes fraîches épaisses", True), ("champi", "Champignons", True), ("fruits de mer", "Crevettes", True), ("laitages", "Yaourt nature", True), ("les poissons", "Filet de cabillaud", True), ("gluten", "Pâtes", True), ("pois", "Poisson pané", False), ("haricots verts", "Haricots rouges", False), ("noix", "Noix", True), ("poulets", "Blanc de dinde", False)]
+        r = await pg.evaluate("l => l.map(([w, n]) => { pnSave({ allergies: [], avoid: [], avoidTxt: w }); return !!pnFlags({ name: n }); })", [c[:2] for c in cas]); rate = [c for c, x in zip(cas, r) if x != c[2]]; check("10. singulier, pluriel, accents, expressions, noms de groupe", not rate, str(rate))
+        # 5, 6 : cuisiner demain aujourd'hui, noter puis cuisiner
+        pg = await neuf(js=f"({SEMAINE})()"); J = E(pg); stock = "fridgeStock('blanc de poulet').g"; CUIS = "([n, eat]) => { S.fiCook = { n, eat }; fiDone(); closeSheet(); }"
+        async def cuis(d, m, n=1, eat=1): await fiche(pg, "plan", d=str(d), m=str(m)); await pg.evaluate(CUIS, [n, eat]); await pg.wait_for_timeout(80)
+        await J("fridgeAdd([{ name: 'blanc de poulet', qty: 3000, unit: 'g', cat: 'viande', zone: 'frigo' }])"); s0 = await J(stock); e0 = await J("day(todayKey()).entries.length")
+        await cuis(2, 1); a = [await J(stock), await J("day(todayKey()).entries.length")]; await cuis(2, 1); b2 = [await J(stock), await J("day(todayKey()).entries.length")]
+        check("5. repas de demain cuisiné aujourd'hui : compté une fois", s0 - a[0] == 180 and a[1] == e0 + 1 and b2 == a, str([s0, e0, a, b2])); check("5. … et reconnu comme noté", await J("smNoted(smPlan(), 2, 1)"))
+        await va(pg, "fridge", "plan"); check("5. Ma semaine dit quel jour il a été noté", "✓ noté aujourd'hui" in await txt(pg))
+        await J("ACT.mpEat({ dataset: { d: '1', m: '1' } })"); a = [await J(stock), await J("day(todayKey()).entries.length")]; await cuis(1, 1); b2 = [await J(stock), await J("day(todayKey()).entries.length")]; check("6. « Mangé ? » puis « C'est prêt » : frigo retiré une seule fois", a == b2, str([a, b2]))
+        await cuis(1, 1, 3); c = [await J(stock), await J("(Store.get('batch').items.find(b => b.name === 'Poulet, riz, brocoli') || {}).left")]; check("6. trois portions cuisinées, une déjà notée : deux retirées et gardées", a[0] - c[0] == 360 and c[1] == 2, str([a, c]))
+        await cuis(1, 1, 3); check("6. valider encore ne retire rien", await J(stock) == c[0]); await J("ACT.smUndo && 0")
+        await cuis(3, 1, 2, 0); a = await J(stock); check("6. préparé sans manger : pas noté", c[0] - a == 360 and not await J("smNoted(smPlan(), 3, 1)"), str([c, a])); await J("ACT.mpEat({ dataset: { d: '3', m: '1' } })"); check("6. … puis « Mangé ? » prend dans les préparations", await J(stock) == a and await J("Store.get('batch').items.find(b => b.pm).left") == 1, str(await J("Store.get('batch').items.slice(0, 2)")))
+        await pg.click(".htoast [data-act=smUndo]"); await pg.wait_for_timeout(100); check("6. Annuler rend la portion et la ligne, rien d'autre", await J("Store.get('batch').items.find(b => b.pm).left") == 2 and not await J("smNoted(smPlan(), 3, 1)") and await J(stock) == a)
+        # 9 : achat coché, pas rangé
+        pg = await neuf(js=f"({SEMAINE})()"); J = E(pg); await J("Store.set('fridge', { items: [{ id: 'x', name: 'sel', qty: 1, unit: 'g', zone: 'placard' }] })"); await J("['blanc de poulet', 'riz basmati', 'brocoli', 'saumon', 'patate douce', \"flocons d'avoine\", 'skyr nature'].forEach(n => setPrice(normN(n), n, 10, 'kg'))"); await J("ACT.smShop()"); m0 = await J("smMoney(smPlan())")
+        await J("saveShop(d => { const s = d.items.find(i => i.name === 'blanc de poulet'); s.done = true; s.tor = true; s.got = s.qty; d.log.push({ id: s.id, t: Date.now(), cost: s.qty / 100, cur: czCur() }); })"); m1 = await J("smMoney(smPlan())")
+        check("9. achat coché pas rangé : dépensé + à acheter ne bouge pas", m1["spent"] > 0 and abs((m0["cost"] + m0["spent"]) - (m1["cost"] + m1["spent"])) < 0.15, str([m0["cost"], m0["spent"], m1["cost"], m1["spent"]]))
+        check("9. … et la liste ne le redemande pas", await J("(shopSync('plan', 'x', smWant(smPlan())), shopItems().filter(s => !s.done && s.name === 'blanc de poulet').length)") == 0)
+        # 7, 8
+        pg = await neuf(js=f"({SEMAINE})()"); await pg.evaluate(RECS); J = E(pg); await J("pnSave({ allergies: [], avoid: [] })")
+        await J("""(() => { const P = clone(Store.get('mealplan')), T = smTargets(P.days[2].date), k = [.25, .4, .35]; P.days.forEach((d, i) => { const T = smTargets(d.date); d.meals.forEach((m, j) => { ['kcal', 'p', 'c', 'f'].forEach(x => m[x] = Math.round(T[x] * k[j] * (x === 'p' ? 1.02 : 1))); }); }); Store.set('mealplan', P); })()""")
+        await fiche(pg, "rec", v="rLeger"); await pg.click("[data-act=fiWeek]"); await pg.wait_for_timeout(250); await pg.click("#sheet [data-act=fiWeekGo][data-d='2'][data-m='1']"); await pg.wait_for_timeout(200); t = await txt(pg, "#sheet") if await J("!!S.sheet") else ""
+        check("7. recette trop légère : le vrai écart est dit avant", "g de protéines en moins" in t and "Ajouter quand même" in t and await J("smPlan().days[2].meals[1].name") == "Poulet, riz, brocoli", t[:300])
+        if t: await pg.click("#sheet [data-act=fiVoirNon]"); await pg.wait_for_timeout(120); check("7. choisir un autre repas revient à la liste", await pg.locator("#sheet .smopt").count() > 3); await J("ACT.fiWeekGo({ dataset: { d: '2', m: '1' } })"); await pg.wait_for_timeout(100); await pg.click("#sheet [data-act=fiWeekGo]"); await pg.wait_for_timeout(150)
+        check("7. … puis la personne peut l'ajouter", await J("smPlan().days[2].meals[1].name") == "Salade légère"); await pg.click(".htoast [data-act=smUndo]"); await pg.wait_for_timeout(100); check("7. Annuler remet le repas", await J("smPlan().days[2].meals[1].name") == "Poulet, riz, brocoli")
+        v = await J("""(() => { const P = smPlan(), m = P.days[2].meals[1], r = { id: 'z', name: 'Z', portions: 1, per: { kcal: m.kcal / 1.5, p: m.p / 1.5, c: m.c / 1.5, f: m.f / 1.5 }, ings: [{ name: 'riz', g: 100 }] }, v = mtMettre(P, 2, 1, r, smCtx(P)); return [v.ok, v.por, v.meal.ingredients[0].g]; })()"""); check("7. sinon la portion s'ajuste", v == [True, 1.5, 150], str(v))
+        q = await J("""(() => { const P = clone(smPlan()); P.days[2].meals[1].other = 1; const X = smCtx(P), s = mtJour(P.days[2], 2, X), T = X.targets(2), c = mtCheck(P, X).days[2]; return [s.p < T.p * .7, c.okP, s.kcal, P.days[2].meals[0].kcal + P.days[2].meals[2].kcal]; })()"""); check("8. repas retiré : plus compté dans la journée", q[0] and q[1] is False and abs(q[2] - q[3]) < 0.01, str(q))
+        q = await J("""(() => { const P = clone(smPlan()); P.days[1].meals[1].other = 1; const a = mtJour(P.days[1], 1, smCtx(P)).p, d = clone(day(todayKey())); d.entries.push(makeEntry({ name: 'Kebab', per100: { kcal: 200, p: 12, c: 20, f: 8 } }, 300, 'Déjeuner')); saveDay(todayKey(), d); return Math.round(mtJour(P.days[1], 1, smCtx(P)).p - a); })()"""); check("8. … ce qui a été mangé à la place compte", q == 36, str(q))
+        await J("(() => { const P = clone(Store.get('mealplan')); P.days[2].meals[1].other = 1; Store.set('mealplan', P); })()"); await J("ACT.smRepOpen({ dataset: { d: '2', m: '2' } })"); await pg.wait_for_timeout(300); t = await txt(pg, "#sheet"); no = await J("(S.smRep.l || []).length"); check("8. remplacer un autre repas ce jour-là : jamais « gardent tes objectifs » si c'est faux", ("il te manque" in t) or await J("(() => { const P = smPlan(), X = smCtx(P); return S.smRep.l.every(o => { const t = mtJour(mtReplace(P, 2, 2, o.meal).days[2], 2, X); return t.p >= X.targets(2).p - .05; }); })()"), t[:300] + str(no))
+        # 11
+        await J("closeSheet()"); await J("Store.set('notes', { items: [{ id: 'n1', t: Date.now(), text: '🍽️ Bol inconnu\\nIngrédients :\\n- 150 g de riz\\n- 2 œufs\\nÉtapes :\\n1. Cuire' }, { id: 'n2', t: Date.now(), text: '🍽️ Bol sans protéines écrites\\nMacros : 500 kcal\\nIngrédients :\\n- 150 g de riz' }] })")
+        i = await J("czRecipes().filter(r => r.kind === 'idee').map(r => r.per)"); check("11. idée sans chiffres : inconnu, pas 0", i[0]["kcal"] is None and i[0]["p"] is None and i[1]["kcal"] == 500 and i[1]["p"] is None, str(i))
+        await fiche(pg, "rec", v="n2:0"); t = await txt(pg); check("11. la fiche écrit « ? »", "protéines inconnues" in t and "? g de protéines" in t and " 0 g de prot" not in t, t[:700]); await pg.evaluate(CUIS, [2, 1]); await pg.wait_for_timeout(100)
+        e = await J("day(todayKey()).entries.at(-1)"); bt = await J("Store.get('batch').items[0].per"); check("11. notée : protéines absentes, pas « 0 »", round(e["n"].get("kcal") or 0) == 500 and "p" not in e["n"] and "p" not in bt, str([e["n"], bt])); await J("S.day = todayKey()"); await va(pg, "today"); check("11. le journal affiche « P ? »", "P ?" in await txt(pg))
+        c = await J("(P => [P.days[0].meals[0].kcal, P.days[0].meals[0].p])(mpClean({ days: [{ meals: [{ name: 'Ancien', kcal: 400 }] }] }))"); check("11. ancien plan incomplet : protéines inconnues", c == [400, None], str(c))
+        await fiche(pg, "rec", v="n1:0"); await J("ACT.fiWeek()"); await pg.wait_for_timeout(200); await pg.click("#sheet [data-act=fiWeekGo] >> nth=0"); await pg.wait_for_timeout(150); t = await txt(pg, "#sheet") if await J("!!S.sheet") else ""; check("11. valeurs inconnues dans la semaine : dit avant", "inconnues" in t and "Ajouter quand même" in t, t[:300])
+        # 12
+        pg = await neuf(js=f"({SEMAINE})()"); J = E(pg); await J("(() => { const P = clone(Store.get('mealplan')); P.days[1].meals[1].ingredients = [{ name: 'galette du chef', g: 0, pc: 2 }, { name: 'riz basmati', g: 100 }]; Store.set('mealplan', P); })()"); c = await J("smMoney(smPlan())"); check("12. pièces de poids inconnu : prix inconnu, dit", "galette du chef" in c["unknown"], str(c["unknown"]))
+        await J("setPrice('galette du chef', 'galette du chef', 1.5, 'pc')"); c2 = await J("smMoney(smPlan())"); check("12. prix à la pièce connu : compté", "galette du chef" not in c2["unknown"] and abs(c2["cost"] - c["cost"] - 3) < 0.01, str([c["cost"], c2["cost"]]))
+        await J("fridgeAdd([{ name: 'galette du chef', qty: 5, unit: 'pc', zone: 'frigo', cat: 'autre' }])"); await J("ACT.mpEat({ dataset: { d: '1', m: '1' } })"); check("12. « Mangé ? » retire les pièces du frigo", await J("fridgeFind('galette du chef').qty") == 3)
+        # 13
+        pg = await neuf(js=f"({SEMAINE})()"); J = E(pg); await J("(() => { const P = clone(Store.get('mealplan')); P.days[2].meals[1].ingredients.push({ name: 'fenouil', g: 400 }); Store.set('mealplan', P); })()"); await fiche(pg, "plan", d="2", m="1"); await pg.click("[data-act=fiShop]"); await pg.wait_for_timeout(120); a = await J("shopItems().map(s => s.name)")
+        await J("ACT.smRepOpen({ dataset: { d: '2', m: '1' } })"); await pg.wait_for_timeout(300); await pg.click("#sheet .smopt >> nth=1"); await pg.wait_for_timeout(200); b2 = await J("[shopItems().map(s => s.name), smPlan().days[2].meals[1].ingredients.map(i => i.name)]"); check("13. repas remplacé : ses anciens ingrédients quittent la liste", "fenouil" in a and "fenouil" not in b2[0], str([a, b2]))
+        await pg.click(".htoast [data-act=smUndo]"); await pg.wait_for_timeout(120); check("13. Annuler les remet", "fenouil" in await J("shopItems().map(s => s.name)")); await J("ACT.smOther({ dataset: { d: '2', m: '1' } })"); await pg.wait_for_timeout(120); check("13. repas retiré : enlevés aussi", "fenouil" not in await J("shopItems().map(s => s.name)"))
+        # 14
+        await J("closeSheet()"); await J("""Store.set('fridge', { items: [{ id: 'a', name: 'blanc de poulet', qty: 20, unit: 'g', zone: 'frigo', cat: 'viande' }, { id: 'b', name: 'riz basmati', qty: 1000, unit: 'g', zone: 'placard', cat: 'feculent', lvl: 'plein' }, { id: 'c', name: 'œufs', qty: 1, unit: 'pc', gPerPc: 60, zone: 'frigo', cat: 'oeufs' }] })"""); await J("""Store.set('recipes', { items: [{ id: 'q', name: 'Grand poulet riz', portions: 1, ings: [{ name: 'blanc de poulet', g: 300, per100: { kcal: 110, p: 23, c: 0, f: 1 } }, { name: 'riz basmati', g: 100, per100: { kcal: 350, p: 7, c: 78, f: 1 } }] }, { id: 'q2', name: 'Petit poulet', portions: 1, ings: [{ name: 'blanc de poulet', g: 10, per100: { kcal: 110, p: 23, c: 0, f: 1 } }] }] })""")
+        await fiche(pg, "rec", v="q"); t = await txt(pg); check("14. 20 g pour 300 g : « il manque 280 g de poulet »", "il manque : 280 g de poulet" in t and "Tu as tout" not in t, t[:400])
+        await fiche(pg, "rec", v="q2"); t1 = await txt(pg); await pg.click("[data-act=fiPor][data-v='1']"); await pg.wait_for_timeout(80); await pg.click("[data-act=fiPor][data-v='1']"); await pg.wait_for_timeout(80); t2 = await txt(pg); check("14. les portions choisies comptent", "Tu as tout chez toi" in t1 and "il manque : 10 g" in t2, t2[:300]); check("14. en pièces aussi", (await J("czAvail([{ name: 'œufs', pc: 3 }]).miss[0]")).get("manque") == 2)
+        # 15
+        pg = await neuf(js=f"({SEMAINE})()"); J = E(pg); await J("(() => { const P = clone(Store.get('mealplan')); P.days[1].meals[2].name = 'Poulet, riz, brocoli'; Store.set('mealplan', P); const d = clone(day(todayKey())); d.entries = []; saveDay(todayKey(), d); smEat(smPlan(), 1, 1); const x = clone(day(todayKey())); x.entries.push(makeEntry({ name: 'Pomme', per100: { kcal: 50, p: 0, c: 12, f: 0 } }, 100, 'Collation')); saveDay(todayKey(), x); })()"); h = await J("homeNextMeal(todayKey(), dayTargets(todayKey()))"); check("15. même plat midi et soir : le dîner reste proposé", h and h["meal"] == "Dîner" and h["dish"] == "Poulet, riz, brocoli" and await J("!smNoted(smPlan(), 1, 2)") and True, str(h))
+        await J("(() => { const d = clone(day(todayKey())); d.entries = [makeEntry({ name: 'Poulet, riz, brocoli', per100: { kcal: 100, p: 5, c: 10, f: 2 } }, 100, '')]; saveDay(todayKey(), d); })()"); check("15. une ligne sans repas ne vaut que pour un seul des deux", await J("[1, 2].map(i => smNoted(smPlan(), 1, i))") == [True, False])
+        await J("pnSave({ allergies: ['poisson'] })"); await J("(() => { const P = clone(Store.get('mealplan')); P.days[1].meals[1].ingredients.push({ name: 'thon', g: 50 }); Store.set('mealplan', P); const d = clone(day(todayKey())); d.entries = []; saveDay(todayKey(), d); })()"); check("1. l'Accueil ne propose pas un plat du plan avec une allergie", await J("smPlat(todayKey(), 'Déjeuner')") is None)
       if "B" in PARTS:
         print("B. Budget et diète")
         pg = await neuf(); await va(pg, "fridge", "plan"); await pg.click(".smhead [data-act=smGo][data-v=diete]"); await pg.wait_for_timeout(200); t = await txt(pg)
@@ -160,8 +257,8 @@ async def main():
       if "D" in PARTS:
         print("D. La fiche recette")
         pg = await neuf(js=f"({SEMAINE})()"); await va(pg, "recettes"); await pg.click(".rcrow[data-v=rDemo2]"); await pg.wait_for_timeout(200); t = await txt(pg)
-        check("fiche : nom, prix, frigo, journée", all(x in t for x in ["Bolognaise maison", "la portion", "dans ton frigo", "ta journée"]), t[:500]); check("trois actions", all(x in t for x in ["+ courses", "+ ma semaine", "Cuisiner maintenant"]))
-        check("ce qui manque est nommé", "il manque : oignon" in t, t[:500])
+        check("fiche : nom, prix, frigo, journée", all(x in t for x in ["Bolognaise maison", "la portion", "chez toi", "ta journée"]), t[:500]); check("trois actions", all(x in t for x in ["+ courses", "+ ma semaine", "Cuisiner maintenant"]))
+        check("ce qui manque est nommé", "il manque : " in t and "d'oignon" in t, t[:500])
         await pg.click("[data-act=fiShop]"); await pg.wait_for_timeout(150); check("+ courses : le manquant seulement", [x[0] for x in await pg.evaluate("shopItems().map(s => [s.name, s.qty])")] == ["oignon"], str(await pg.evaluate("shopItems()")))
         await pg.click("[data-act=fiWeek]"); await pg.wait_for_timeout(150); await pg.click("#sheet [data-act=fiWeekGo][data-d='2'][data-m='1']"); await pg.wait_for_timeout(150); check("+ ma semaine : au jour choisi", await pg.evaluate("smPlan().days[2].meals[1].name") == "Bolognaise maison")
         f0 = await pg.evaluate("[(fridgeFind('bœuf haché 5%') || {}).qty || 0, batchItems().length, day(todayKey()).entries.length]"); await pg.click("[data-act=fiCookGo]"); await pg.wait_for_timeout(150); await pg.click("#sheet [data-act=fiDone]"); await pg.wait_for_timeout(200)
