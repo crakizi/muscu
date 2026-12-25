@@ -5,7 +5,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 ## 25/12/2026 — Publication `1798162301` : suite de la sécurité (« Publie » de Vuthy dans la conversation Sécurité)
 - **En ligne** : « Mot de passe oublié », « Supprimer mon compte » (mot de passe redemandé), « Se déconnecter de tous mes appareils », une seule demande à l'inscription avant toute analyse, analyses faites d'après le profil de chacun, page qui n'accepte que notre script et nos services, sauvegardes sans clés et appareil plein annoncé.
 - **Commit publié** : `b535740` de `claude/securite-suite-3ec291`, et rien d'autre. Pas publiés : `claude/securite-amis` et les autres chantiers. Avant, `main` était à `c547436`.
-- **Tests** : 55 suites sur 64 ; les 9 autres rataient déjà pareil avant (voir `domaines/tests.md`). Les 13 suites les plus touchées ont été relancées par la Coordination avant la mise en ligne.
+- **Tests** : 55 suites sur 64 ; les 9 autres rataient déjà pareil avant (voir `domaines/tests.md` ; sa 10e ligne, testscenarios, est repassée au vert le 25/12 : 83 sur 83). Les 13 suites les plus touchées ont été relancées par la Coordination avant la mise en ligne.
 - **Ne marche pas encore** : le lien de « Mot de passe oublié » demande le réglage de l'adresse de retour (A13). **Pas essayé** : une vraie suppression de compte (A15), un vrai iPhone.
 - **Pour toutes les sessions** : fusionner `origin/main` ; plus de `onclick=` dans le HTML ; un nouveau service internet s'ajoute dans `dev/build.py`, sinon il est bloqué.
 

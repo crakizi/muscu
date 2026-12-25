@@ -70,7 +70,7 @@ _Relevé du 25/12/2026 : **44 questions**, **17 choses à faire par Vuthy**, **3
 | A7 | 30/11 | Muscu | Essayer sur l'iPhone le choix d'une photo ou d'une vidéo pour un exercice perso | `journal.md` |
 | A8 | 29/11 | Muscu | Essayer sur l'iPhone le son et la vibration de fin de repos | `journal.md` |
 | A9 | 22/11 | Amis | Créer les tables Amis dans Supabase (avec le `dev/schema.sql` de la branche `claude/securite-amis`, qui contient aussi les corrections de sécurité et remplace celui de `origin/sec/amis` ; celui de `main` n'a pas la partie Amis), guidé pas à pas | `ETAT.md`, `amis.md` |
-| A10 | 22/11 | Amis | Activer les inscriptions dans Supabase, guidé pas à pas — **semble fait** : relevé du 24/12, inscriptions ouvertes avec confirmation par e-mail ; à confirmer | `ETAT.md`, `amis.md` |
+| A10 | 22/11 | Amis | Activer les inscriptions dans Supabase, guidé pas à pas — **fait** : revérifié le 25/12, inscriptions ouvertes avec confirmation par e-mail (à voir : les garder ouvertes ou les fermer jusqu'à la sortie) | `ETAT.md`, `amis.md` |
 | A11 | 22/11 | Amis | Après l'activation : faire un test réel d'Amis, puis dire si on publie | `ETAT.md`, `amis.md` |
 | A12 | date inconnue | Coordination | Plus tard : créer l'application développeur Spotify pour brancher la musique | `feuille-de-route.md` |
 | A13 | 24/12 | Comptes | « Mot de passe oublié » : dans Supabase, autoriser l'adresse de l'app comme adresse de retour (`https://crakizi.github.io/muscu/`) | `journal.md` 24/12 |
