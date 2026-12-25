@@ -75,7 +75,7 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | A12 | date inconnue | Coordination | Plus tard : créer l'application développeur Spotify pour brancher la musique | `feuille-de-route.md` |
 | A13 | 24/12 | Comptes | « Mot de passe oublié » : dans Supabase, autoriser l'adresse de l'app comme adresse de retour (`https://crakizi.github.io/muscu/`) | `journal.md` 24/12 |
 | A14 | 24/12 | Comptes | « Mot de passe oublié » pour tout le monde : brancher un service d'envoi d'e-mails dans Supabase (l'envoi de base n'écrit qu'aux membres du projet, 2 e-mails par heure) ; choisir le service ensemble, certains sont payants | `journal.md` 24/12 |
-| A15 | 24/12 | Comptes | « Supprimer mon compte » : donner l'accord pour installer `dev/supprimer-compte.sql` dans Supabase, puis l'essayer avec un compte d'essai | `journal.md` 24/12 |
+| A15 | 24/12 | Comptes | « Supprimer mon compte » : installé sur Supabase le 25/12. Reste : créer un compte d'essai (après la publication) et l'essayer en vrai | `journal.md` 24/12 |
 | A19 | 24/12 | Sécurité | Activer la double authentification (application ou clé, jamais par SMS) sur GitHub, Supabase, Google et Expo, et garder les codes de secours hors ligne | `checklist-securite.md` |
 | A20 | 24/12 | Sécurité | Activer les réglages gratuits de GitHub : analyse des secrets, blocage à l'envoi, alertes des dépendances, CodeQL, protection de `main` | `checklist-securite.md` |
 

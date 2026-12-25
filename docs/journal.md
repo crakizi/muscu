@@ -2,6 +2,10 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 25/12/2026 — Base : « Supprimer mon compte » installé (appliqué sur Supabase, « Oui, installe-la » de Vuthy)
+- `dev/supprimer-compte.sql` appliqué, et rien d'autre. Chacun ne peut supprimer que son compte, avec un mot de passe tapé moins de 10 minutes avant ; ses documents et son compteur partent avec.
+- Contrôlé après : fonctions identiques au script testé, visiteur refusé, 0 avertissement. **Pas essayé** : une vraie suppression (aucun compte, A15). L'écran n'est pas encore en ligne.
+
 ## 25/12/2026 — Base : place limitée par compte (appliqué sur Supabase, « Oui, installe-la » de Vuthy)
 - `dev/migrations/2026-12-24-2-limites.sql` appliqué, et rien d'autre : 1 Mo par document, 20 000 documents et 25 Mo par compte ; au-delà, refus 413 et la note reste sur l'appareil.
 - Contrôlé après : les fonctions du serveur sont identiques, au caractère près, à celles testées (`testbase.mjs` 68/68) ; compteur invisible de l'extérieur ; 0 avertissement au Security Advisor. **Pas essayé** : une limite atteinte par un vrai compte.

@@ -1,4 +1,4 @@
--- « Supprimer mon compte » (24/12/2026). À coller UNE FOIS dans Supabase › SQL Editor, avec l'accord de Vuthy. Jamais exécuté par un agent.
+-- « Supprimer mon compte » (24/12/2026). Installé sur Supabase le 25/12/2026 avec l'accord de Vuthy (migration supprimer_mon_compte). Relançable, avec son accord.
 -- Tant que ce script n'est pas installé, l'app dit « Pas encore disponible » et n'efface rien.
 -- L'app appelle supprimer_mon_compte(false) pour savoir si la fonction existe (rien n'est effacé), puis (true) après le mot de passe.
 -- Effacer la ligne de auth.users efface aussi public.docs (« on delete cascade », voir schema.sql). Une future table (amis, partages)
