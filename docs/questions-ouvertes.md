@@ -78,6 +78,7 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | A15 | 24/12 | Comptes | « Supprimer mon compte » : installé sur Supabase le 25/12. Reste : créer un compte d'essai (après la publication) et l'essayer en vrai | `journal.md` 24/12 |
 | A19 | 24/12 | Sécurité | Activer la double authentification (application ou clé, jamais par SMS) sur GitHub, Supabase, Google et Expo, et garder les codes de secours hors ligne | `checklist-securite.md` |
 | A20 | 24/12 | Sécurité | Activer les réglages gratuits de GitHub : analyse des secrets, blocage à l'envoi, alertes des dépendances, CodeQL, protection de `main` | `checklist-securite.md` |
+| A21 | 25/12 | Sécurité | Inscriptions ouvertes à tous sur le serveur : les fermer jusqu'à ce que l'âge, l'accord d'un parent et la politique de confidentialité soient prêts (conseillé), ou les laisser ouvertes. À faire **après** la création du compte d'essai (A15) : il continuera de marcher | `checklist-securite.md` |
 
 ## 3. Petits choix faits par Claude, à valider
 
