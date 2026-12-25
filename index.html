@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-E/CI821Jfzd7FdNh885yqrOBbMssfkMB/Q0LV6Dn5vk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qITL1GMHC64wNCHRhvlZeHxv9+VqBlLdG9FbGWDn5Rc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -1281,7 +1281,7 @@ html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A))
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798203231";
+const BUILD_VERSION = "1798203544";
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -6477,7 +6477,7 @@ function viewTodayN() {
   ${typeof suJournalHTML === "function" ? suJournalHTML(k) : ""}
   <div class="card"><div class="row between"><h3 style="margin:0">Mangé <span class="mut sm">${r0(t.kcal)} kcal</span></h3><div class="row" style="gap:6px">${more}<button class="small" data-act="openAdd" data-v="">+ Ajouter</button></div></div>
     ${list}</div>
-  ${(S.czFold || {}).besoins ? czFold("besoins", "📊 Mes besoins du jour", needsHTML) : ""}`; // besoins : ici et plus dans la Cuisine (Vuthy, 22/11 et 25/12) ; ouverts depuis la carte du haut (limite de boutons visibles)
+  ${(S.czFold || {}).besoins ? czFold("besoins", "📊 Mes besoins du jour", needsHTML) : ""}`; // besoins : ici et plus dans la Cuisine (décidé le 22/11 et le 25/12) ; ouverts depuis la carte du haut (limite de boutons visibles)
 }
 
 // ===================== RECETTES PERSO =====================

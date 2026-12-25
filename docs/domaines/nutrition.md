@@ -396,6 +396,6 @@ Décision de Vuthy : planche 3, Q56 A, avec sa précision — un seul bouton « 
 - Vuthy : essayer (Profil › Pro (essai), Profil nutrition › Compléments, « Tout pris », décocher la whey, finir une séance) et valider V247 à V250.
 - Quand l'abonnement existera : brancher « Pro (essai) » sur le vrai statut Pro.
 
-## 21. « Mes besoins du jour » dans le Journal (25/12/2026, en ligne, version `1798203231`)
+## 21. « Mes besoins du jour » dans le Journal (25/12/2026, en ligne, version `1798203544`)
 Décision de Vuthy : dans le Journal. Le pli de la carte principale s'appelle « Mes besoins : fibres, sucres, sel… » ; son bouton ouvre `czFold("besoins")` en bas de `viewTodayN` (`needsHTML` inchangé). Fermé, rien ne s'ajoute : la limite de boutons visibles (17, `testscenarios.py`) est déjà atteinte. iPhone : ligne sous « Mangé », `showWebTab('today', jour, 'besoins')`. `czGoTab('besoins')` ouvre le Journal, la partie dépliée.
 **À corriger plus tard** : les vitamines et minéraux sont ceux d'un homme adulte pour tout le monde, alors que l'app est pour tous.

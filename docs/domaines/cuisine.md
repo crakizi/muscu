@@ -51,7 +51,7 @@ Source : conversation claude.ai « Cuisine » (2bde4a18-2ca0-4dc2-bad0-2a16cc03d
 - Tests modifiés hors périmètre : `testscenarios.py` et `testnut.py` (sélecteurs des sous-onglets) + vérif « Copier hier retire du frigo » (le test remet le frigo dans son état d'avant).
 
 ## 10. Prochaines étapes
-- ~~Dès que Nutrition a placé « Mes besoins » chez elle, retirer le pli « Mes besoins » de l'onglet Plan.~~ Fait et en ligne le 25/12 (version `1798203231`).
+- ~~Dès que Nutrition a placé « Mes besoins » chez elle, retirer le pli « Mes besoins » de l'onglet Plan.~~ Fait et en ligne le 25/12 (version `1798203544`).
 - Alléger le Frigo (retour Test/Design).
 
 ## 11. Dépendances

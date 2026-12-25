@@ -2,7 +2,7 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
-## 25/12/2026 — « Mes besoins du jour » dans le Journal (branche `claude/besoins-journal`, en ligne le 25/12, version `1798203231`)
+## 25/12/2026 — « Mes besoins du jour » dans le Journal (branche `claude/besoins-journal`, en ligne le 25/12, version `1798203544`)
 - **Choix de Vuthy** : la carte quitte la Cuisine (bas de Ma semaine) pour le Journal : pli « Mes besoins : fibres, sucres, sel… » de la carte principale, puis « Tous mes besoins du jour ». Même contenu, rien de retiré, aucun bouton visible en plus. Le test des boutons ne compte plus ceux d'un pli fermé : limite 20 → 17, aussi stricte qu'avant.
 - **iPhone** : une ligne « Mes besoins du jour » sous « Mangé » ouvre la même partie de la page web. Les anciens liens vers « besoins » mènent au Journal.
 

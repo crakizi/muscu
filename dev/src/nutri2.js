@@ -198,5 +198,5 @@ function viewTodayN() {
   ${typeof suJournalHTML === "function" ? suJournalHTML(k) : ""}
   <div class="card"><div class="row between"><h3 style="margin:0">Mangé <span class="mut sm">${r0(t.kcal)} kcal</span></h3><div class="row" style="gap:6px">${more}<button class="small" data-act="openAdd" data-v="">+ Ajouter</button></div></div>
     ${list}</div>
-  ${(S.czFold || {}).besoins ? czFold("besoins", "📊 Mes besoins du jour", needsHTML) : ""}`; // besoins : ici et plus dans la Cuisine (Vuthy, 22/11 et 25/12) ; ouverts depuis la carte du haut (limite de boutons visibles)
+  ${(S.czFold || {}).besoins ? czFold("besoins", "📊 Mes besoins du jour", needsHTML) : ""}`; // besoins : ici et plus dans la Cuisine (décidé le 22/11 et le 25/12) ; ouverts depuis la carte du haut (limite de boutons visibles)
 }
