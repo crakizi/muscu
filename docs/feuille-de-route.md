@@ -30,7 +30,7 @@ La liste complète, avec les preuves, est dans `checklist-securite.md` ; les rè
 1. **Design façon Liftin'** : accent bleu choisi (26/11), 2ᵉ passe (séance à grosses lignes, cartes illustrées, 5 onglets), puis publier.
 2. **Corriger** le test « Copier hier retire du frigo » (l'app marche).
 3. ~~**Alléger le Frigo**~~ **en ligne le 25/12** (version `1798186823`) : liste avec gestes, frigo 3D derrière une icône.
-4. **Nutrition** : ~~« Mes besoins » ramené dans Nutrition~~ (fait le 25/12, dans le Journal, pas publié) ; supprimer l'ancienne `viewKitchen`.
+4. **Nutrition** : ~~« Mes besoins » ramené dans Nutrition~~ (en ligne le 25/12, dans le Journal) ; supprimer l'ancienne `viewKitchen`.
 5. **Programmes** cardio / HIIT / camp / abdos (après validation de la liste) : un minuteur, 3 modes, 2 boutons visibles, séance comptée « cardio » pour la nutrition.
 6. **Amis** : activer les comptes dans Supabase, tester en vrai, fusionner.
 

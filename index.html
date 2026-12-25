@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-MFhxfCKH48VBfzOPpUU7RuDeYWfRo6OSsIBdOKmWsEQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-E/CI821Jfzd7FdNh885yqrOBbMssfkMB/Q0LV6Dn5vk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -1281,7 +1281,7 @@ html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A))
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798195651";
+const BUILD_VERSION = "1798203231";
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -6174,7 +6174,7 @@ function needsHTML() {
       <label class="row" style="gap:10px"><input type="checkbox" data-act="autoAdj" ${p.autoAdjust !== false ? "checked" : ""} style="width:22px;height:22px"><span class="sm">Me proposer un nouvel objectif chaque lundi</span></label>
       ${A ? `<p class="sm">Depuis la semaine du ${fmtDay(A.week)} : <b>${esc(A.kcal)} kcal/j</b>${A.prev ? ` (avant : ${esc(A.prev)})` : ""}. Dépense réelle estimée ≈ ${esc(A.tdee)} kcal${A.slope != null ? `, poids ${A.slope >= 0 ? "+" : ""}${esc(A.slope)} kg/sem` : ""}.</p>` : `<p class="sm mut">Il faut environ 10 jours de repas notés et 4 pesées pour un premier objectif proposé. En attendant, j'utilise la formule.</p>`}
       <p class="xs mut">Ta vraie dépense = ce que tu manges − (variation de poids × 7 700 kcal/kg). Chaque lundi, le bilan de la semaine te propose un objectif : il ne change que si tu touches « Accepter ».</p></div>
-    <div class="card"><h2>Vitamines et minéraux</h2><p class="xs mut">Repères officiels EFSA pour un homme adulte (PRI = couvre 97,5 % des gens ; AI = apport jugé suffisant). Barre = ce que tu as mangé aujourd'hui (aliments dont la composition est connue).</p>
+    <div class="card"><h2>Vitamines et minéraux</h2><p class="xs mut">Repères officiels EFSA pour un homme adulte (PRI = couvre 97,5 % des gens ; AI = apport jugé suffisant). Barre = ce que tu as mangé ${(S.day || todayKey()) === todayKey() ? "aujourd'hui" : "ce jour-là"} (aliments dont la composition est connue).</p>
       ${DRV_MALE.map(d => { const v = drvValue(d, T.kcal); const cur = t.micro?.[d[0]]; return `<div style="margin:7px 0"><div class="row between sm"><span><b>${d[1]}</b> <span class="xs mut">${d[4]}</span></span><span>${cur != null ? r1(cur) + " / " : ""}${v} ${d[2]}</span></div>${cur != null ? `<div class="bar"><i style="width:${Math.min(100, cur / v * 100)}%;background:${cur >= v ? "#16a34a" : "var(--acc)"}"></i></div>` : ""}<div class="xs mut">${d[5]}</div></div>`; }).join("")}
       <p class="xs mut">Source : EFSA, Dietary Reference Values for nutrients — Summary report (2017, mis à jour), tableaux 2, 5 et 9. Sodium : l'OMS recommande moins de 5 g de sel/jour.</p></div>`;
 }
@@ -6469,14 +6469,15 @@ function viewTodayN() {
   ${k > today ? "" : dailyStripN(d, k)}
   ${dayTypePillHTML(k)}
   <div class="card" style="margin-top:4px">${remainHTML(t, T)}${typeof ecLineHTML === "function" ? ecLineHTML(T) : ""}
-    <details class="ndet"><summary class="xs mut">Fibres, sucres, sel…</summary><div class="chips" style="margin-top:6px">${mini("Fibres", t.fib, FIB_GOAL)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>${micro}</details>
+    <details class="ndet"><summary class="xs mut">📊 Mes besoins : fibres, sucres, sel…</summary><div class="chips" style="margin-top:6px">${mini("Fibres", t.fib, FIB_GOAL)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>${micro}<button class="chip" style="margin-top:8px" data-act="czSub" data-v="besoins">Tous mes besoins du jour</button></details>
     ${k === today ? `<button class="chip" style="margin-top:8px" data-act="aiFinish">💡 Que manger ensuite ?</button>` : ""}
     ${S.aiOut.today ? `<div class="ai-out">${aiRich(S.aiOut.today)}</div>` : ""}
   </div>
   ${k === today && typeof ecPlanHTML === "function" ? ecPlanHTML() : ""}
   ${typeof suJournalHTML === "function" ? suJournalHTML(k) : ""}
   <div class="card"><div class="row between"><h3 style="margin:0">Mangé <span class="mut sm">${r0(t.kcal)} kcal</span></h3><div class="row" style="gap:6px">${more}<button class="small" data-act="openAdd" data-v="">+ Ajouter</button></div></div>
-    ${list}</div>`;
+    ${list}</div>
+  ${(S.czFold || {}).besoins ? czFold("besoins", "📊 Mes besoins du jour", needsHTML) : ""}`; // besoins : ici et plus dans la Cuisine (Vuthy, 22/11 et 25/12) ; ouverts depuis la carte du haut (limite de boutons visibles)
 }
 
 // ===================== RECETTES PERSO =====================
@@ -6890,7 +6891,7 @@ function planIngs(P) { return (P?.days || []).flatMap(d => d.meals.flatMap(m => 
 // Les recettes sont dans Explorer (page « Recettes », fiche.js) et s'ouvrent aussi depuis le frigo ; Ma semaine : semaine.js.
 // Remplace la vue de nutrition.js sans modifier ce fichier (cuisine2.js est chargé après).
 const CZ_TABS = [["frigo", "🧊", "Frigo"], ["plan", "📅", "Ma semaine"], ["courses", "🛒", "Courses"]];
-const CZ_OLD = { besoins: "plan", batch: "plan", budget: "courses" }; // anciens onglets → nouveaux (« recettes » et « idees » : page Recettes, czGoTab dans fiche.js)
+const CZ_OLD = { batch: "plan", budget: "courses" }; // anciens onglets → nouveaux (« recettes » et « idees » : page Recettes, czGoTab dans fiche.js)
 const czTab = () => { const k = CZ_OLD[S.kTab] || S.kTab; return k === "recettes" || CZ_TABS.some(t => t[0] === k) ? k : "frigo"; }; // « recettes » : page à part, ouverte par czRedirige (fiche.js)
 const czFold = (key, label, html) => { const on = (S.czFold || {})[key];
   return `<button class="sec czfold" style="width:100%;margin:2px 0 10px;justify-content:space-between" data-act="czFold" data-v="${esc(key)}"><span>${label}</span><span>${on ? "▴" : "▾"}</span></button>${on ? html() : ""}`; };
@@ -7552,7 +7553,7 @@ function smMoneyLine(P, M) {
   return reste + (M.budget ? M.over ? ` · <b class="smwarn">au-dessus du budget</b>` : ` · <b class="smgood">dans le budget</b>` : "");
 }
 function smWeekHTML() {
-  const P = smPlan(), plus = `${batchHTML()}${P && P.batch ? czFold("planBatch", "🍱 Préparer pour plusieurs jours", () => `<div class="card"><div class="sm" style="white-space:pre-wrap">${esc(P.batch)}</div></div>`) : ""}${czFold("planNew", "🔄 Avec des recettes détaillées", mpFormHTML)}${czFold("besoins", "📊 Mes besoins du jour", needsHTML)}`;
+  const P = smPlan(), plus = `${batchHTML()}${P && P.batch ? czFold("planBatch", "🍱 Préparer pour plusieurs jours", () => `<div class="card"><div class="sm" style="white-space:pre-wrap">${esc(P.batch)}</div></div>`) : ""}${czFold("planNew", "🔄 Avec des recettes détaillées", mpFormHTML)}`;
   if (!P) return `<div class="card smvide"><h2>Ta semaine de repas</h2><p class="sm">Des repas qui partent de ce que tu manges déjà, calculés sur tes objectifs. La liste de courses et le budget suivent.</p><button class="smbig" data-act="smGo" data-v="diete">Créer ma semaine</button></div>${plus}`;
   const today = todayKey(), i0 = P.days.findIndex(d => d.date >= today), n = P.days.length, fini = i0 < 0, M = smMoney(P), dehors = fini ? "" : P.days[i0].date === today ? `Jour ${i0 + 1} sur ${n}` : `Commence ${smJour(P.days[i0].date).toLowerCase()}`;
   const passes = P.days.map((d, i) => i).filter(i => P.days[i].date < today), suite = fini ? [] : P.days.map((d, i) => i).filter(i => i >= i0);
@@ -7846,14 +7847,16 @@ function viewRecettes() {
 }
 // ancien onglet « Recettes » demandé par S.kTab : la page Recettes, ou directement la fiche si une recette précise est demandée (frigo)
 function czRedirige() {
+  if (S.tab === "fridge" && S.kTab === "besoins") { S.kTab = "plan"; S.tab = "today"; S.czFold = Object.assign(S.czFold || {}, { besoins: true }); return; } // « Mes besoins » : dans le Journal (25/12)
   if (S.tab !== "fridge" || !/^(recettes|idees)$/.test(S.kTab || "")) return; const id = S.czFirst; S.kTab = "frigo"; S.czFirst = null;
   if (id && czRecipes().some(r => String(r.id) === String(id))) { S.fi = { src: "rec", id, from: "fridge", day: S.day }; S.tab = "recette"; } else { S.rcFrom = "fridge"; S.rcV = "frigo"; S.tab = "recettes"; }
 }
 // anciens liens (onglets « Recettes », « Idées », « Plan », « Besoins », « Batch », « Budget ») → leur nouvel endroit
 function czGoTab(v) {
   S.czShare = false; S.sheet = null;
+  if (v === "besoins") { S.tab = "today"; S.czFold = Object.assign(S.czFold || {}, { besoins: true }); render(); const b = $("[data-act=czFold][data-v=besoins]"); if (b) window.scrollTo(0, b.getBoundingClientRect().top + window.scrollY - 70); return; }
   if (v === "recettes" || v === "idees") { if (S.tab !== "recettes") S.rcFrom = S.tab; S.tab = "recettes"; S.rcV = "frigo"; if (v === "idees") S.czFold = Object.assign(S.czFold || {}, { idees: true }); }
-  else { S.tab = "fridge"; S.kTab = CZ_OLD[v] || v; if (["budget", "besoins"].includes(v)) S.czFold = Object.assign(S.czFold || {}, { [v]: true }); }
+  else { S.tab = "fridge"; S.kTab = CZ_OLD[v] || v; if (v === "budget") S.czFold = Object.assign(S.czFold || {}, { [v]: true }); }
   window.scrollTo(0, 0); render();
 }
 const fiRetour = t => { S.sheet = null; ACT.tab({ dataset: { v: t || "explore" } }); };
