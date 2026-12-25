@@ -75,7 +75,7 @@ function viewKitchen() {
 // ---- plan de repas (IA) ----
 function mealPlanHTML() {
   const P = mealPlan(); const o = S.mpOpt || (S.mpOpt = { days: 5, meals: 4, batch: true, time: 30, likes: "" });
-  const T = targets();
+  const T = tDay(todayKey()); // objectifs du jour affichés (séance ou repos)
   const form = `<div class="card"><h2>Plan de repas</h2><p class="sm mut">Construit sur tes cibles (${T.kcal} kcal · P ${T.p} g · G ${T.c} g · L ${T.f} g), ton frigo, tes magasins et ton matériel de cuisine.</p>
     <h3>Nombre de jours</h3><div class="chips">${[3, 5, 7].map(n => `<button class="chip ${o.days === n ? "on" : ""}" data-act="mpSet" data-k="days" data-v="${n}">${n} jours</button>`).join("")}</div>
     <h3>Repas par jour</h3><div class="chips">${[3, 4, 5].map(n => `<button class="chip ${o.meals === n ? "on" : ""}" data-act="mpSet" data-k="meals" data-v="${n}">${n}</button>`).join("")}</div>
@@ -102,11 +102,12 @@ function mpClean(P) {
 }
 const mealPlan = () => mpClean(Store.get("mealplan", null));
 async function mealPlanGo() {
-  const o = S.mpOpt; o.likes = $("#mpLikes")?.value || ""; const T = targets();
+  const o = S.mpOpt; o.likes = $("#mpLikes")?.value || ""; const T = tDay(todayKey()), jj = Array.from({ length: o.days }, (_, i) => addDays(todayKey(), i)), TT = jj.map(tDay), memes = TT.every(x => x.kcal === T.kcal);
+  const noms = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"], nomJ = k => noms[parseKey(k).getDay()];
   S.busy.mp = true; render();
   try {
     const res = mpClean(await aiJSON(`${iaCtx("cuisine")}
-Crée un PLAN DE REPAS de ${o.days} jours, ${o.meals} repas par jour, qui atteint chaque jour ≈ ${T.kcal} kcal (±5 %), protéines ≥ ${T.p} g, glucides ≈ ${T.c} g, lipides ≈ ${T.f} g, fibres ≥ ${FIB_GOAL} g, et des légumes chaque jour (soupes, veloutés, poêlées de surgelés, sauces mixées).
+Crée un PLAN DE REPAS de ${o.days} jours, ${o.meals} repas par jour, qui atteint chaque jour ≈ ${T.kcal} kcal (±5 %), protéines ≥ ${T.p} g, glucides ≈ ${T.c} g, lipides ≈ ${T.f} g, fibres ≥ ${FIB_GOAL} g${memes ? "" : ` ; ces chiffres sont ceux du 1er jour, les autres jours : ${TT.map((x, i) => `${nomJ(jj[i])} ≈ ${x.kcal} kcal et ${x.c} g de glucides`).join(", ")} (mêmes protéines)`}. Les jours s'appellent, dans l'ordre : ${jj.map(nomJ).join(", ")}. Mets aussi des légumes chaque jour (soupes, veloutés, poêlées de surgelés, sauces mixées).
 Temps de cuisine max ${o.time} min par repas. ${o.batch ? "Organise-le en BATCH COOKING : 1 ou 2 sessions de cuisine (dimanche/mercredi) et des restes réutilisés." : ""} Utilise en priorité ce qui est déjà à la maison : ${fridgeText() || "inconnu"}. Produits faciles à trouver ${iaMagasins() ? "chez " + iaMagasins() : "en supermarché"}. ${o.likes ? "Contraintes : " + iaTxt(o.likes, 300) + "." : ""}
 Valeurs nutritionnelles réalistes (tables Ciqual/USDA), ingrédients pesés CRUS en grammes.
 Réponds UNIQUEMENT en JSON : {"days":[{"day":"Lundi","meals":[{"meal":"Petit-déjeuner","name":"...","kcal":0,"p":0,"c":0,"f":0,"prep_min":10,"photo_en":"short English visual description of the finished dish (main ingredients, plating)","ingredients":[{"name":"flocons d'avoine","g":80}],"steps":"1. ... 2. ... (temps, feu/four °C)"}]}],"shopping":[{"aisle":"Viandes","items":[{"name":"blanc de poulet","qty":"1,2 kg"}]}],"batch":"plan de la session batch cooking, étape par étape"}`));
@@ -124,7 +125,7 @@ function ideasHTML() {
     ${(Store.get("notes", { items: [] }).items || []).length ? `<div class="card"><h2>Idées gardées</h2>${Store.get("notes").items.map(n => `<details><summary class="sm">${fmtDay(dateKey(new Date(n.t)))} — ${esc((n.text.split("\n").find(l => l.trim()) || "").replace(/^\s*🍽\uFE0F?\s*/u, "").split("|")[0])}</summary><div class="ai-out xs">${aiRich(n.text)}</div><button class="danger small" data-act="ideaDel" data-v="${esc(n.id)}">Supprimer</button></details>`).join("")}</div>` : ""}`;
 }
 async function ideaGo(cat) {
-  const T = targets(); const L = Object.fromEntries(IDEA_CATS)[cat];
+  const T = tDay(S.day || todayKey()); const L = Object.fromEntries(IDEA_CATS)[cat]; // objectifs du jour (séance ou repos), pas la moyenne
   S.ideaCat = cat; S.busy.idea = true; S.aiOut.idea = ""; render();
   try { await aiText(`${iaCtx("cuisine")}\nPropose 3 recettes différentes, catégorie : « ${L} »${cat === "fridge" ? " avec ce qu'il y a à la maison : " + (fridgeText() || "inconnu") : ""}. Une portion doit tenir dans les cibles (par repas ≈ ${r0(T.kcal / 4)} kcal et ≥ ${r0(T.p / 4)} g de protéines, sauf dessert ≈ 250 kcal / 20 g). ${CHEF_RULES}`, t => { S.aiOut.idea = t; }); }
   catch (e) { toast(aiErr(e)); }
@@ -157,14 +158,11 @@ function needsHTML() {
 }
 const NUT_ACT = {
   labelSave: () => labelSaveWeb(), // scanner, produit inconnu : « Enregistrer » l'étiquette saisie à la main (scanner.js, lot L0)
-  kTab: el => { S.kTab = el.dataset.v; render(); },
+  kTab: el => { if (typeof czGoTab === "function") return czGoTab(el.dataset.v); S.kTab = el.dataset.v; render(); },
   mpSet: el => { S.mpOpt.likes = $("#mpLikes")?.value || S.mpOpt.likes; S.mpOpt[el.dataset.k] = +el.dataset.v; render(); },
   mpBatch: () => { S.mpOpt.likes = $("#mpLikes")?.value || S.mpOpt.likes; S.mpOpt.batch = !S.mpOpt.batch; render(); },
   mpGo: () => mealPlanGo(),
-  mpEat: el => { const P = mealPlan(); const m = P.days[+el.dataset.d].meals[+el.dataset.m]; const g = (m.ingredients || []).reduce((t, i) => t + (+i.g || 0), 0) || 100;
-    const per100 = { kcal: m.kcal / g * 100, p: m.p / g * 100, c: m.c / g * 100, f: m.f / g * 100, fib: 0, sugar: 0, satfat: 0, salt: 0 };
-    S.day = todayKey(); updDay(d => d.entries.push(makeEntry({ name: m.name, per100, src: "plan" }, g, m.meal || "")));
-    const out = (m.ingredients || []).filter(i => typeof fridgeConsume === "function" && fridgeConsume(i.name, +i.g || 0)).length; toast("Ajouté à aujourd'hui ✓" + (out ? ` · ${out} ingrédient(s) retiré(s) du frigo` : "")); },
+  // mpEat (« Mangé ? » de la semaine) : semaine.js
   ideaGo: el => ideaGo(el.dataset.v),
   ideaSave: () => { const doc = clone(Store.get("notes", { items: [] })); doc.items = doc.items || []; doc.items.unshift({ id: uid(), t: Date.now(), text: S.aiOut.idea }); Store.set("notes", doc); toast("Idées gardées ✓"); },
   ideaDel: el => { const doc = clone(Store.get("notes", { items: [] })); doc.items = (doc.items || []).filter(n => n.id !== el.dataset.v); Store.set("notes", doc); },

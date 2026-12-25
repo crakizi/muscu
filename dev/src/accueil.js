@@ -8,7 +8,7 @@
 
 // ---------- onglets ----------
 const NAV_TABS = [["home", "Accueil"], ["nutrition", "Nutrition"], ["workout", "Séance"], ["progress", "Progrès"], ["explore", "Explorer"]];
-const NAV_OF = { today: "nutrition", fridge: "nutrition", coach: "home", profile: "home", amis: "home", friends: "home", progs: "workout", rmuscu: "home", douleurs: "home" }; // onglet allumé
+const NAV_OF = { today: "nutrition", fridge: "nutrition", coach: "home", profile: "home", amis: "home", friends: "home", progs: "workout", rmuscu: "home", douleurs: "home", budget: "nutrition", diete: "nutrition", recettes: "explore" }; // onglet allumé
 ICONS.nutrition = ICONS.today;
 ICONS.explore = '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M15.5 8.5l-2 5-5 2 2-5z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>';
 // dernier côté de Nutrition vu (réglage de l'appareil, comme le thème ; pas dans les données synchronisées)
@@ -22,6 +22,7 @@ function tabResolve(el) {
   S.czUrgent = v === "fridge" && d.sub === "recettes" && !!d.urgent; // recettes « à finir vite » d'abord, seulement depuis l'Accueil
   if (d.home) S.day = todayKey(); // depuis l'Accueil ou Explorer : toujours aujourd'hui (pas le jour ouvert dans le Journal)
   if (d.sub && v === "fridge") S.kTab = d.sub;
+  if (v === "fridge" && /^(recettes|idees)$/.test(S.kTab || "")) { v = "recettes"; S.rcV = "frigo"; S.rcFrom = S.tab; S.kTab = "frigo"; } // les recettes ont quitté la Cuisine (fiche.js)
   if (d.sub && v === "progress") S.progTab = d.sub;
   if (v === "home") S.homeSub = null; // la barre du bas ramène toujours à l'Accueil, pas à « Stats du jour »
   if (v === "progress") S.progSub = null; // la barre du bas et les tuiles ouvrent toujours l'écran principal de Progrès (bloc 3)
@@ -29,7 +30,7 @@ function tabResolve(el) {
   return v;
 }
 function navTabsHTML() {
-  const cur = NAV_OF[S.tab] || S.tab;
+  const t0 = S.tab === "recette" ? (S.fi && S.fi.from) || "explore" : S.tab, cur = NAV_OF[t0] || t0; // fiche recette : l'onglet d'où elle vient
   return NAV_TABS.map(([k, l]) => `<button class="${cur === k ? "on" : ""}" data-act="tab" data-v="${k}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}${k === "workout" && liveWorkout() ? " •" : ""}</button>`).join("");
 }
 // sélecteur en haut de Nutrition (data-act="tab" : l'app iPhone voit le changement et affiche le Journal natif)
@@ -40,7 +41,7 @@ function nutSegHTML(cur) {
   const vT = viewTodayN, vK = viewKitchen, r0_ = render;
   viewTodayN = function () { return nutSegHTML("today") + vT.apply(this, arguments); };
   viewKitchen = function () { return nutSegHTML("fridge") + vK.apply(this, arguments); };
-  render = function () { if (S.tab === "today" || S.tab === "fridge") nutSideSave(S.tab); if (S.tab !== "fridge") S.czUrgent = false; return r0_.apply(this, arguments); };
+  render = function () { if (S.tab === "today" || S.tab === "fridge") nutSideSave(S.tab); if (S.tab === "fridge" && /^(recettes|idees)$/.test(S.kTab || "")) { S.tab = "recettes"; S.kTab = "frigo"; } if (!["fridge", "recettes", "recette"].includes(S.tab)) S.czUrgent = false; return r0_.apply(this, arguments); };
 })();
 
 // ---------- Accueil : les données (sans HTML, testées dans testaccueil.py) ----------
@@ -53,8 +54,7 @@ function homeNextMeal(k, T) {
   const meal = Object.keys(M).find(m => M[m].kcal > 0); if (!meal) return null;
   let dish = null;
   try {
-    const P = mealPlan(), wd = JOURS_LONG[parseKey(k).getDay()];
-    const pd = (P && P.days || []).find(x => normN(x.day || "") === wd);
+    const pd = smDayFor(k); // le jour du plan à cette date (semaine.js)
     const eaten = new Set((day(k).entries || []).map(e => normN(e.name)));
     const m = pd && (pd.meals || []).find(x => mealSlot(x.meal) === meal && !eaten.has(normN(x.name)));
     if (m) dish = m.name;
@@ -502,7 +502,8 @@ if (typeof swipeGo === "function") {
 
 // ---------- Explorer (maquette accueil-valide, écran 3) ----------
 // Contenu réel : Programmes = « Fait pour moi » (le générateur) + le catalogue quand il existera (livraison B, progCatalogCards) ;
-// Recettes = tes recettes et idées gardées, les plus mangées d'abord ; Diètes = rangée absente (aucune diète n'existe encore).
+// Diètes = « Faite pour moi » (Créer ma diète) ; Recettes = avec mon frigo, puis tes recettes et idées gardées, les plus mangées d'abord ;
+// Programmes. Aucune fausse diète toute faite (25/12). Chaque recette ouvre la même fiche (fiche.js).
 function exploreItems() {
   const prog = [{ u: "muscu", t: "✨ Fait pour moi", s: "Un programme pour ta salle et ton temps", act: "genOpen", q: "programme générateur fait pour moi salle" }];
   if (typeof progCatalogCards === "function") prog.push(...progCatalogCards());
@@ -513,9 +514,12 @@ function exploreItems() {
   const n = r => (use["#" + r.id] || 0) + (use[normN(r.name)] || 0);
   const recipes_ = rec.map(r => ({ r, n: n(r) })).sort((a, b) => b.n - a.n || a.r.name.localeCompare(b.r.name)).map(({ r }) => ({
     u: "cuisine", t: r.name, s: r.per && r.per.kcal ? `${Math.round(r.per.kcal)} kcal · P ${Math.round(r.per.p)} g` : "", q: r.name + " " + (r.ings || []).map(i => i.name).join(" "),
-    act: r.kind === "perso" ? "recPick" : "tab", v: r.kind === "perso" ? r.id : "fridge", sub: r.kind === "perso" ? "" : "recettes" }));
+    act: "fiOpen", v: r.id }));
+  const nf = typeof fiFrigo === "function" && fiFrigo() ? rec.filter(r => { const A = czAvail(r.ings); return A.n && !A.miss.length; }).length : -1;
+  if (nf >= 0) recipes_.unshift({ u: "cuisine", t: "🧊 Avec mon frigo", s: nf > 1 ? `${nf} recettes possibles` : nf === 1 ? "1 recette possible" : "Ce que tu peux cuisiner", act: "kTab", v: "recettes", q: "avec mon frigo recette" });
+  recipes_.splice(nf >= 0 ? 1 : 0, 0, { u: "cuisine", t: "💡 Nouvelles idées", s: "Des recettes pour tes objectifs", act: "kTab", v: "idees", q: "nouvelles idées recette" });
   const diets = typeof dietCards === "function" ? dietCards() : [];
-  return [["Programmes", prog], ["Diètes", diets], ["Recettes", recipes_]].filter(([, l]) => l.length);
+  return [["Diètes", diets], ["Recettes", recipes_], ["Programmes", prog]].filter(([, l]) => l.length);
 }
 const xCard = c => `<button class="xcard" data-u="${c.u}" data-act="${c.act}"${c.act === "recPick" ? ` data-home="1"` : ""}${c.v ? ` data-v="${esc(c.v)}"` : ""}${c.sub ? ` data-sub="${c.sub}"` : ""}><b>${esc(c.t)}</b>${c.s ? `<span>${esc(c.s)}</span>` : ""}</button>`;
 function exploreBodyHTML() {
@@ -525,7 +529,9 @@ function exploreBodyHTML() {
     return hits.length ? hits.map(([h, l]) => `<div class="xrow"><h3 class="hsec">${h}</h3><div class="xgrid">${l.map(xCard).join("")}</div></div>`).join("")
       : `<p class="mut sm" style="margin:12px 4px">Rien trouvé pour « ${esc(S.xq)} ».</p>`;
   }
-  return rows.map(([h, l]) => `<div class="xrow"><h3 class="hsec">${h}</h3><div class="xscroll">${l.map(xCard).join("")}</div></div>`).join("");
+  const all = { Recettes: ["rcAll", ""], Programmes: ["tab", "progs"] }, n = (rows.find(r => r[0] === "Recettes") || [, []])[1].filter(c => c.act === "fiOpen").length;
+  return rows.map(([h, l]) => `<div class="xrow"><div class="xhd"><h3 class="hsec">${h}</h3>${all[h] ? `<button class="xall" data-act="${all[h][0]}"${all[h][1] ? ` data-v="${all[h][1]}"` : ""} aria-label="Tout voir : ${h.toLowerCase()}">Tout voir ›</button>` : ""}</div><div class="xscroll">${l.slice(0, h === "Recettes" ? 10 : 30).map(xCard).join("")}</div></div>`).join("")
+    + `<button class="xfav" data-act="rcAll"><span class="grow"><b>⭐ Mes favoris et mes recettes</b><span>${n ? (n === 1 ? "1 recette" : `${n} recettes`) : "Crée ta première recette"}</span></span><span aria-hidden="true">›</span></button>`;
 }
 function viewExplore() {
   return `${statusBanner()}<h1>Explorer</h1>

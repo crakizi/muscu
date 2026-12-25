@@ -183,7 +183,9 @@ function mtHabits(jours, ctx) {
     const ens = l => [...(l[0] ? l[0].j : [])].filter(i => l.every(x => x.j.has(i))).length;
     while (l.length > 1 && ens(l) < Math.max(4, N.length * 0.4)) l = l.slice(0, -1);
     if (!l.length) return; const items = l.map(item), n = ens(l); items.forEach(i => pris.add(mtNorm(i.name)));
-    if (items.reduce((t, i) => t + kc(i), 0) < 120) items.forEach((i, x) => H.daily.push(Object.assign(i, { meal, n: l[x].j.size, of: H.noted })));
+    // trop peu pour un repas entier (moins de 6 calories sur 10 de ce repas d'habitude) : gardé en plus, le reste du repas est composé
+    const usuel = med(N.map(d => d.es.filter(e => e.meal === meal).reduce((t, e) => t + kc(e), 0)).filter(v => v > 0));
+    if (items.reduce((t, i) => t + kc(i), 0) < Math.max(120, usuel * 0.6)) items.forEach((i, x) => H.daily.push(Object.assign(i, { meal, n: l[x].j.size, of: H.noted })));
     else H.keep.push({ meal, items, n, of: H.noted });
   });
   compte(d => d.es).forEach((x, k) => { if (pris.has(k)) return; if (x.j.size >= min && /^(cafe|the|cappuccino|latte|lait|jus|chocolat chaud|boisson)\b/.test(k)) H.daily.push(Object.assign(item(x), { meal: "Petit-déj", n: x.j.size, of: H.noted })); else if (x.j.size >= 3) H.often.push({ name: x.name, n: x.j.size }); });

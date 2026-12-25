@@ -92,6 +92,8 @@ const PDJ = [["Petit-déj", "Flocons d'avoine", 80, 369, 11.4], ["Petit-déj", "
   T("le café au lait est compté dans la journée", P && P.days.every(d => d.meals.some(x => x.ingredients.some(i => i.name === "Café au lait")))); 
   const s = MT.mtSwap(P, 5, c); T("le budget ne touche pas aux habitudes gardées", s.plan.days.every((d, i) => JSON.stringify(d.meals[0]) === JSON.stringify(P.days[i].meals[0]) || !P.days[i].meals[0].hab)); }
 { const J = Array.from({ length: 28 }, (_, i) => jour(i, i < 12 ? [...PDJ, ...MIDI] : [])); const H = MT.mtHabits(J, { families: FAMS }); T("12 jours notés : on ne conclut pas « jamais »", !H.enough && !H.never.length && H.noted === 12, H); T("mais les habitudes vues restent proposées", H.keep.some(k => k.n === 12 && k.of === 12)); }
+{ const J = Array.from({ length: 28 }, (_, i) => jour(i, [["Petit-déj", "Banane", 185, 90, 1], ["Petit-déj", "Pain n" + i, 150, 270, 9], ["Petit-déj", "Fromage n" + i, 60, 350, 22], ...MIDI])); const H = MT.mtHabits(J, { families: FAMS });
+  T("une banane dans un petit-déj qui change : gardée en plus, pas comme repas entier", !H.keep.some(k => k.meal === "Petit-déj") && H.daily.some(d => d.name === "Banane"), H); }
 { const H = MT.mtHabits([], { families: FAMS }); T("journal vide : rien n'est inventé", H.noted === 0 && !H.keep.length && !H.daily.length && !H.never.length); }
 { const J = Array.from({ length: 28 }, (_, i) => jour(i, [["", "Pâtes " + i, 100, 355, 12]])); T("28 jours avec un seul aliment noté : trop peu pour dire « jamais »", !MT.mtHabits(J, { families: FAMS }).enough); }
 

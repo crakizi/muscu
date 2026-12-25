@@ -69,7 +69,7 @@ function parseIdeaDishes(note) {
   return out.filter(x => x.name && x.ings.length).map((x, i) => {
     const B = x.body.join(" "), n = re => { const m = B.match(re); return m ? +m[1] : 0; };
     const per = { kcal: n(/(\d{2,4})\s*kcal/i), p: n(/(?:\bP\b|prot[ée]ines?)\s*[:=]?\s*(\d+)\s*g/i) || n(/(\d+)\s*g\s*(?:de\s*)?prot/i), c: n(/(?:\bG\b|glucides)\s*[:=]?\s*(\d+)/i), f: n(/(?:\bL\b|lipides)\s*[:=]?\s*(\d+)/i) };
-    return { kind: "idee", id: note.id + ":" + i, name: x.name, ings: x.ings, portions: 1, per };
+    return { kind: "idee", id: note.id + ":" + i, name: x.name, ings: x.ings, portions: 1, per, body: x.body };
   });
 }
 function czRecipes() {
@@ -173,46 +173,25 @@ function batchFormHTML(B, f) {
       <button style="width:100%;margin-top:10px" data-act="czBatchSave">Enregistrer la préparation</button></div>`;
 }
 
-// ---- coût du plan de repas (injecté dans l'onglet Plan, sans toucher nutrition.js) ----
+// ---- ingrédients d'un plan ----
 function planIngs(P) { return (P?.days || []).flatMap(d => d.meals.flatMap(m => (m.ingredients || []).map(i => ({ name: i.name, g: +i.g || 0 })))); }
-function planExtrasHTML() {
-  const P = mealPlan(); if (!P?.days?.length) return "";
-  const days = P.days.map(d => ({ day: d.day, C: costIngs(d.meals.flatMap(m => m.ingredients || [])) }));
-  const tot = costIngs(planIngs(P));
-  return `<div class="card czplan"><h2>💶 Coût estimé du plan</h2>${days.map(d => `<div class="row between sm"><span>${esc(d.day)}</span><span>${costTxt(d.C)}</span></div>`).join("")}
-    <div class="row between sm b" style="margin-top:6px"><span>Total</span><span>${costTxt(tot)}</span></div>
-    <button class="sec" style="width:100%;margin-top:10px" data-act="czPlanShop">🛒 Ajouter ce qui manque à ma liste</button>
-    </div>`;
-}
 
-// ---- navigation Cuisine (lot 2) : une seule rangée de 4 onglets ----
-// Frigo · Recettes (avec ce que j'ai + idées IA) · Plan (plan + batch + besoins) · Courses (liste + budget).
+// ---- navigation Cuisine : Frigo · Ma semaine · Courses (25/12 ; avant : 4 onglets) ----
+// Les recettes sont dans Explorer (page « Recettes », fiche.js) et s'ouvrent aussi depuis le frigo ; Ma semaine : semaine.js.
 // Remplace la vue de nutrition.js sans modifier ce fichier (cuisine2.js est chargé après).
-const CZ_TABS = [["frigo", "🧊", "Frigo"], ["recettes", "🍲", "Recettes"], ["plan", "📅", "Plan"], ["courses", "🛒", "Courses"]];
-const CZ_OLD = { idees: "recettes", besoins: "plan", batch: "plan", budget: "courses" }; // anciens onglets → nouveaux
+const CZ_TABS = [["frigo", "🧊", "Frigo"], ["plan", "📅", "Ma semaine"], ["courses", "🛒", "Courses"]];
+const CZ_OLD = { besoins: "plan", batch: "plan", budget: "courses" }; // anciens onglets → nouveaux (« recettes » et « idees » : page Recettes, czGoTab dans fiche.js)
 const czTab = () => { const k = CZ_OLD[S.kTab] || S.kTab; return CZ_TABS.some(t => t[0] === k) ? k : "frigo"; };
 const czFold = (key, label, html) => { const on = (S.czFold || {})[key];
   return `<button class="sec czfold" style="width:100%;margin:2px 0 10px;justify-content:space-between" data-act="czFold" data-v="${esc(key)}"><span>${label}</span><span>${on ? "▴" : "▾"}</span></button>${on ? html() : ""}`; };
 function budgetLine() { const B = +priceDoc().week || 0; if (!B) return "💶 Budget et prix"; return `💶 Budget : ${eur(weekSpent())} / ${eur(B)}`; }
-// Plan de repas (nutrition.js) : sa liste de courses fait doublon avec l'onglet Courses → remplacée par le coût + « ajouter ce qui manque »
-function czPlanHTML() {
-  const T = document.createElement("template"); T.innerHTML = mealPlanHTML();
-  const shop = [...T.content.querySelectorAll(".card")].find(c => /Liste de courses/.test(c.querySelector("h2")?.textContent || ""));
-  const x = document.createElement("template"); x.innerHTML = planExtrasHTML();
-  if (shop) shop.replaceWith(x.content); else T.content.appendChild(x.content);
-  // un plan existe déjà : le formulaire « Refaire un plan » est replié
-  const form = mealPlan()?.days?.length ? [...T.content.querySelectorAll(".card")].find(c => (c.querySelector("h2")?.textContent || "").trim() === "Plan de repas") : null;
-  let formH = ""; if (form) { formH = form.outerHTML; form.remove(); }
-  const d = document.createElement("div"); d.appendChild(T.content); return d.innerHTML + (form ? czFold("planNew", "🔄 Refaire un plan", () => formH) : "");
-}
 function viewKitchen() {
   const k = czTab(); const n = shopItems().filter(x => !x.done).length;
-  const tabs = `<div class="ktabs cztabs">${CZ_TABS.map(([v, ic, l]) => `<button class="ktab ${k === v ? "on" : ""}" data-act="kTab" data-v="${v}"><span>${ic}</span>${l}${v === "courses" && n ? ` <b class="czbadge">${n}</b>` : ""}</button>`).join("")}</div>`;
+  const tabs = `<div class="ktabs cztabs" role="tablist">${CZ_TABS.map(([v, ic, l]) => `<button role="tab" aria-selected="${k === v}" class="ktab ${k === v ? "on" : ""}" data-act="kTab" data-v="${v}"><span aria-hidden="true">${ic}</span>${l}${v === "courses" && n ? ` <b class="czbadge">${n}</b>` : ""}</button>`).join("")}</div>`;
   let body;
   if (k === "frigo") body = viewFridge();
-  else if (k === "recettes") body = recipesAvailHTML() + czFold("idees", "💡 Nouvelles idées (IA)", ideasHTML);
-  else if (k === "plan") body = czPlanHTML() + batchHTML() + czFold("besoins", "📊 Mes besoins du jour", needsHTML);
-  else body = shopListHTML() + czFold("budget", budgetLine(), budgetHTML);
+  else if (k === "plan") body = smWeekHTML();
+  else body = smFlashHTML() + shopListHTML() + czFold("budget", budgetLine(), budgetHTML);
   return statusBanner() + tabs + body;
 }
 
@@ -226,7 +205,6 @@ document.addEventListener("change", ev => {
 });
 
 const CZ_ACT = {
-  czSub: el => { S.kTab = CZ_OLD[el.dataset.v] || el.dataset.v; S.czShare = false; window.scrollTo(0, 0); render(); },
   czFold: el => { S.czFold = S.czFold || {}; S.czFold[el.dataset.v] = !S.czFold[el.dataset.v]; render(); },
   // « Copier hier » (bouton du journal) : remplace la version d'actions.js pour retirer aussi du frigo ce qui y est
   copyYesterday: () => { const es = suCopyable(day(addDays(S.day, -1)).entries); /* sans les compléments cochés (complements.js) */ if (!es.length) { toast("Rien de noté la veille"); return; }
@@ -261,7 +239,7 @@ const CZ_ACT = {
     S.czB = {}; S.czFold = Object.assign(S.czFold || {}, { batchNew: false }); Store.set("batch", d); toast("Préparation enregistrée" + (out ? ` · ${out} ingrédient(s) retiré(s) du frigo` : "")); },
   // « Mangé » : note 1 portion au jour affiché dans le journal (S.day) ; ne retire rien du frigo (déjà fait à la préparation)
   czBatchEat: el => { const d = clone(Store.get("batch", { items: [] })); const b = (d.items || []).find(x => x.id === el.dataset.v); if (!b || !(b.left > 0)) return;
-    const g = b.portionG || 100; const per100 = { kcal: b.per.kcal / g * 100, p: b.per.p / g * 100, c: b.per.c / g * 100, f: b.per.f / g * 100, fib: 0, sugar: 0, satfat: 0, salt: 0 };
+    const g = b.portionG || 100; const per100 = { kcal: b.per.kcal / g * 100, p: b.per.p / g * 100, c: b.per.c / g * 100, f: b.per.f / g * 100 }; // fibres, sucres, sel : inconnus (jamais « 0 »)
     const k = S.day || todayKey(); const dd = clone(day(k)); dd.entries = dd.entries || []; dd.acts = dd.acts || []; dd.entries.push(makeEntry({ name: b.name, per100, src: "batch" }, g, "")); saveDay(k, dd);
     b.left -= 1; Store.set("batch", d); toast(`${b.name} : 1 portion notée ${k === todayKey() ? "aujourd'hui" : "le " + fmtDay(k)} (reste ${b.left})`); },
   czBatchDel: el => { const d = clone(Store.get("batch", { items: [] })); d.items = (d.items || []).filter(x => x.id !== el.dataset.v); Store.set("batch", d); },

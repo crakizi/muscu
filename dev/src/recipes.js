@@ -51,7 +51,8 @@ function entriesConsume(es) {
   (es || []).forEach(e => {
     if (e.src === "batch" || !(+e.g > 0)) return;
     const r = e.src === "recette" ? recipes().find(x => x.name === e.name) : null;
-    if (r) { const frac = e.g / (r.cookedG || recipeTotals(r).g || e.g); (r.ings || []).forEach(i => { if (fridgeConsume(i.name, i.g * frac)) out++; }); }
+    if (e.ings && e.ings.length) e.ings.forEach(i => { if (+i.g > 0 && fridgeConsume(i.name, +i.g)) out++; }); // repas de Ma semaine : ses ingrédients
+    else if (r) { const frac = e.g / (r.cookedG || recipeTotals(r).g || e.g); (r.ings || []).forEach(i => { if (fridgeConsume(i.name, i.g * frac)) out++; }); }
     else if (fridgeConsume(e.name, +e.g)) out++;
   });
   return out;

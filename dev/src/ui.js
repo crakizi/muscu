@@ -23,6 +23,7 @@ function render() {
     sons: typeof viewSons === "function" ? viewSons : viewProfile, notifs: typeof viewNotifs === "function" ? viewNotifs : viewProfile, rappel: typeof viewRappel === "function" ? viewRappel : viewProfile, // Profil › Sons et vibrations, Notifications, Rappel de séance (19/12, sons.js)
     unites: typeof viewUnites === "function" ? viewUnites : viewProfile, // Profil › Unités (livres, 20/12, unites.js)
     histw: typeof viewHistW === "function" ? viewHistW : viewProgress, modif: typeof viewModif === "function" ? viewModif : viewProgress, // une séance terminée : lire, modifier (23/12, modifseance.js)
+    budget: viewBudget, diete: viewDiete, recette: viewFiche, recettes: viewRecettes, // Cuisine (25/12, semaine.js et fiche.js)
     recup: typeof viewRecup === "function" ? viewRecup : viewProfile }; // Profil › Mes données › Récupérer mon historique (23/12, recupvue.js)
   const sy = window.scrollY;
   $("#app").classList.toggle("wide", (S.tab === "workout" && S.wMode === "3d") || S.tab === "fridge"); $("#app").classList.toggle("full", S.tab === "workout" && S.wMode === "3d");
@@ -232,7 +233,7 @@ function editEntrySheet(id) {
     return `<div class="row between"><h2>${esc(e.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
       <label>Quantité (g)</label><input id="eg" type="number" inputmode="decimal" value="${esc(e.g)}">
       <label>Repas (facultatif)</label><select id="em"><option value="">Sans repas</option>${MEALS.map(m => `<option ${m === e.meal ? "selected" : ""}>${m}</option>`).join("")}</select>
-      <p class="sm mut">${r0(e.per100.kcal)} kcal · P ${r1(e.per100.p)} · G ${r1(e.per100.c)} · L ${r1(e.per100.f)} pour 100 g</p>
+      <p class="sm mut">${r0(e.per100.kcal)} kcal · P ${r1(e.per100.p)} · G ${r1(e.per100.c)} · L ${r1(e.per100.f)} pour 100 g</p>${fiHas(e) ? `<button class="sec" style="width:100%;margin-bottom:10px" data-act="fiOpen" data-src="entry" data-v="${esc(id)}">Voir la recette ›</button>` : ""}
       <div class="row"><button class="danger grow" data-act="delEntry" data-v="${esc(id)}">Supprimer</button><button class="sec grow" data-act="entryToFood" data-v="${esc(id)}">Mettre dans mes aliments</button><button class="grow" data-act="saveEntry" data-v="${esc(id)}">Enregistrer</button></div>`;
   };
 }
