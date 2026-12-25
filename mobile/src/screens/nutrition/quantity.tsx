@@ -6,6 +6,7 @@ import { call } from '@/data/bridge';
 import { etatPill } from '@/data/aliments';
 import { oilFat, oilKcal, type OilSet } from '@/data/huile';
 import { type Food, r0 } from '@/data/nutrition';
+import { askDup } from '@/screens/nutrition/frigo-dup';
 import { OilLine, OilPanel } from '@/screens/nutrition/oil-panel';
 import { font, radius, space, type Tokens } from '@/theme';
 
@@ -30,9 +31,9 @@ export function Quantity({ food, k, t, meal: meal0 = '', onBack, onDone }: { foo
     if (!(g > 0) || busy) return;
     setBusy(true);
     try {
-      const r = await call<{ fridge: boolean; oil?: number }>('add', k, food, g, meal, ...(ok ? [oil] : []));
+      const r = await call<{ fridge: boolean; oil?: number; dup?: string[] }>('add', k, food, g, meal, ...(ok ? [oil] : []));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      onDone(`${food.name} ajouté${r?.oil ? ` · huile +${r.oil} kcal` : ''}${r?.fridge ? ' · retiré du frigo' : ''}`);
+      askDup(r?.dup, () => onDone(`${food.name} ajouté${r?.oil ? ` · huile +${r.oil} kcal` : ''}${r?.fridge ? ' · retiré du frigo' : ''}`));
     } catch (e) { setBusy(false); Alert.alert('Ajout impossible', e instanceof Error ? e.message : String(e)); }
   };
   if (panel && I && oil) return (

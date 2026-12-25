@@ -4,6 +4,7 @@ import { ActionSheetIOS, ActivityIndicator, Alert, FlatList, Pressable, StyleShe
 
 import { call, useWebVersion } from '@/data/bridge';
 import { favSub, type Fav } from '@/data/journal';
+import { askDup } from '@/screens/nutrition/frigo-dup';
 import { font, radius, space, type Tokens } from '@/theme';
 
 const MEALS = ['', 'Petit-déj', 'Déjeuner', 'Collation', 'Dîner'];
@@ -18,8 +19,8 @@ export function Favorites({ k, t, meal: meal0 = '', onBack, onDone }: { k: strin
   useEffect(() => { let live = true; call<Fav[]>('favs').then(r => { if (live) setList(r || []); }).catch(() => { if (live) setList([]); }); return () => { live = false; }; }, [v]);
   const add = (f: Fav) => {
     if (busy) return; setBusy(true);
-    call<{ n: number } | null>('favAdd', k, f.id, meal)
-      .then(() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); onDone(); })
+    call<{ n: number; dup?: string[] } | null>('favAdd', k, f.id, meal)
+      .then(r => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); askDup(r?.dup, onDone); })
       .catch(e => { setBusy(false); Alert.alert('Ajout impossible', e instanceof Error ? e.message : String(e)); });
   };
   const more = (f: Fav) => ActionSheetIOS.showActionSheetWithOptions(

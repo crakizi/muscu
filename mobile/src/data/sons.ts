@@ -43,8 +43,13 @@ export type NotifData = {
   off: boolean; sel: { rest: boolean; relance: boolean; rappel: boolean };
   rappel: { mode: 'prog' | 'choix'; days: { on: boolean; h: string }[] }; prog: boolean[]; // 0 = lundi
   last: number; doneToday: boolean; next: string | null; today: string;
+  // frigo (25/12, dev/src/frigo.js : fgNotifData) ; absent avec une app web publiée plus ancienne
+  frigo?: { matin: { h: string; days: { day: string; names: string[] }[] } | null; sortir: { id: string; name: string; day: string }[] } | null;
 };
-export type Planned = { id: string; at: number; title: string; body: string; kind: 'relance' | 'rappel' };
+export type Planned = { id: string; at: number; title: string; body: string; kind: 'relance' | 'rappel' | 'frigo' };
+const N_SORTIR = 10; // au plus 10 « à sortir du congélateur » à la fois
+// tous les identifiants qu'on programme : ceux qui ne sont plus dans le plan sont annulés (notifs.ts)
+export const NOTIF_IDS = ['muscu-relance', ...[0, 1, 2, 3, 4, 5, 6].flatMap(k => [`muscu-rappel-${k}`, `muscu-frigo-${k}`]), ...Array.from({ length: N_SORTIR }, (_, k) => `muscu-sortir-${k}`)];
 const DAY = 86400000;
 const at = (base: Date, addDays: number, h: string) => { const [hh, mm] = h.split(':').map(Number); const d = new Date(base); d.setDate(d.getDate() + addDays); d.setHours(hh || 0, mm || 0, 0, 0); return d.getTime(); };
 export const RELANCE_TXT = 'Ça fait une semaine. On reprend en douceur ?';
@@ -67,6 +72,15 @@ export function planNotifs(d: NotifData | null, now: number): Planned[] {
       out.push({ id: `muscu-rappel-${k}`, at: t, title: k === 0 && d.next ? `${d.next} aujourd’hui ?` : 'Ta séance t’attend', body: k === 0 && d.next ? 'Ta séance t’attend 💪' : 'On s’y met ? 💪', kind: 'rappel' });
     }
   }
+  // frigo : le matin des jours où un produit est à finir (si la personne l'a choisi), et la veille du repas pour un produit congelé
+  const F = d.frigo, cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1), day = (x: string) => { const [y, m, j] = x.split('-').map(Number); return new Date(y, m - 1, j); };
+  (F?.matin?.days || []).slice(0, 7).forEach((x, k) => {
+    const t = at(day(x.day), 0, F!.matin!.h); if (t <= now || !x.names.length) return;
+    out.push({ id: `muscu-frigo-${k}`, at: t, title: 'À finir aujourd’hui', body: cap(x.names.slice(0, 3).join(', ')) + (x.names.length > 3 ? '…' : ''), kind: 'frigo' });
+  });
+  (F?.sortir || []).filter(x => at(day(x.day), -1, '18:00') > now).sort((a, b) => a.day.localeCompare(b.day)).slice(0, N_SORTIR).forEach((x, k) => {
+    out.push({ id: `muscu-sortir-${k}`, at: at(day(x.day), -1, '18:00'), title: 'À sortir du congélateur', body: `${cap(x.name)}, pour demain`, kind: 'frigo' });
+  });
   return out;
 }
 // la fin du repos : notification seulement si elle est allumée et que rien n'est coupé ; avec son seulement en « Son + vibration »

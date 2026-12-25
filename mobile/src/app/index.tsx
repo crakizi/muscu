@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 
 import { WebApp } from '@/components/web-app';
-import { call, useLiveLite, useNavMark, useShell, useWebVersion } from '@/data/bridge';
+import { call, showWebTab, useLiveLite, useNavMark, useShell, useWebVersion } from '@/data/bridge';
 import { Feel } from '@/data/feel';
 import { Notifs } from '@/data/notifs';
 import { Rest } from '@/data/rest';
@@ -69,9 +69,9 @@ function RestAlertSync() {
     const sub = AppState.addEventListener('change', st => { if (st === 'active') tell(); }); tell();
     return () => sub.remove();
   }, [ver > 0]); // eslint-disable-line react-hooks/exhaustive-deps
-  // toucher un rappel ou la relance : l'app s'ouvre sur l'onglet Séance
+  // toucher un rappel ou la relance : l'app s'ouvre sur l'onglet Séance ; une notification du frigo : Nutrition › Cuisine
   useEffect(() => {
-    const sub = Notifications.addNotificationResponseReceivedListener(r => { const k = r.notification.request.content.data?.kind; if (k === 'rappel' || k === 'relance') call('tab', 'workout').catch(() => {}); });
+    const sub = Notifications.addNotificationResponseReceivedListener(r => { const k = r.notification.request.content.data?.kind; if (k === 'rappel' || k === 'relance') call('tab', 'workout').catch(() => {}); else if (k === 'frigo') showWebTab('fridge'); });
     return () => sub.remove();
   }, []);
   return null;

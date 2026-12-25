@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { countBeat, countShown, planNotifs, restNotif, restSpeech, SND0, sndFrom, type NotifData } from './sons.ts';
+import { countBeat, countShown, NOTIF_IDS, planNotifs, restNotif, restSpeech, SND0, sndFrom, type NotifData } from './sons.ts';
 
 test('réglages : valeurs de départ (décompte et voix éteints, vibration de série allumée)', () => {
   assert.deepEqual(sndFrom({}), SND0);
@@ -74,4 +74,28 @@ test('fin du repos : suit son interrupteur et « Couper toutes les notifications
   assert.equal(restNotif({ off: false, sel: { rest: true, relance: false, rappel: false } }), true);
   assert.equal(restNotif({ off: true, sel: { rest: true, relance: false, rappel: false } }), false);
   assert.equal(restNotif({ off: false, sel: { rest: false, relance: false, rappel: false } }), false);
+});
+
+// ---- frigo (25/12) : le matin si la personne l'a choisi, « à sortir la veille » si elle l'a demandé ; rien d'autre ----
+const calm = { sel: { rest: true, relance: false, rappel: false } };
+test('frigo : rien par défaut, ni avec une app web plus ancienne', () => {
+  assert.deepEqual(planNotifs(D(calm), NOW), []);
+  assert.deepEqual(planNotifs(D({ ...calm, frigo: { matin: null, sortir: [] } }), NOW), []);
+});
+test('frigo le matin : à l\'heure choisie, seulement les jours où un produit est à finir ; pas si l\'heure est passée', () => {
+  const p = planNotifs(D({ ...calm, frigo: { matin: { h: '08:00', days: [{ day: '2026-12-16', names: ['lait'] }, { day: '2026-12-18', names: ['épinards', 'blanc de poulet', 'yaourt', 'crème'] }] }, sortir: [] } }), NOW);
+  assert.equal(p.length, 1); assert.equal(p[0].kind, 'frigo');
+  const d = new Date(p[0].at); assert.deepEqual([d.getDate(), d.getHours(), d.getMinutes()], [18, 8, 0]);
+  assert.equal(p[0].title, 'À finir aujourd’hui'); assert.equal(p[0].body, 'Épinards, blanc de poulet, yaourt…');
+});
+test('sortir du congélateur : la veille à 18 h, un seul rappel par produit', () => {
+  const p = planNotifs(D({ ...calm, frigo: { matin: null, sortir: [{ id: 'a', name: 'bœuf haché', day: '2026-12-20' }, { id: 'b', name: 'saumon', day: '2026-12-16' }] } }), NOW);
+  assert.equal(p.length, 1); const d = new Date(p[0].at); assert.deepEqual([d.getDate(), d.getHours()], [19, 18]);
+  assert.equal(p[0].title, 'À sortir du congélateur'); assert.equal(p[0].body, 'Bœuf haché, pour demain');
+});
+test('frigo : « Couper toutes les notifications » coupe tout ; identifiants tous différents', () => {
+  const frigo = { matin: { h: '08:00', days: [{ day: '2026-12-17', names: ['lait'] }, { day: '2026-12-18', names: ['lait'] }] }, sortir: Array.from({ length: 14 }, (_, k) => ({ id: `x${k}`, name: 'pain', day: '2026-12-20' })) };
+  assert.deepEqual(planNotifs(D({ ...calm, off: true, frigo }), NOW), []);
+  const ids = planNotifs(D({ ...calm, frigo }), NOW).map(x => x.id); assert.equal(new Set(ids).size, ids.length);
+  assert.ok(ids.every(i => NOTIF_IDS.includes(i))); assert.equal(ids.length, 2 + 10); // 10 rappels au plus
 });
