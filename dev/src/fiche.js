@@ -76,7 +76,7 @@ function fiDone() {
   const R = fiGet(), K = S.fiCook; if (!R || !K) return; const plan = R.src === "plan", k = plan && R.date < todayKey() ? R.date : todayKey(), eat = R.noted ? 0 : K.eat, reste = R.noted ? 0 : K.n - eat; if (!eat && !reste && !R.noted) { toast("Choisis au moins une portion"); return; }
   const ings = fiFois(R, 1), per = {}, g = Math.round(ings.reduce((t, i) => t + (i.g || i.pc * (gPerPcOf(i.name) || 0)), 0)) || 100, perso = R.kind === "perso" && recipes().find(x => x.id === R.rid);
   ["kcal", "p", "c", "f"].forEach(x => per[x] = +R.per[x] || 0);
-  smUndoable(["d-" + k, "fridge", "fridgelog", "batch", "shoplist"], "", () => { const bouts = [];
+  const fin = eat ? smDoublon(k) : () => {}; smUndoable(["d-" + k, "fridge", "fridgelog", "batch", "shoplist"], "", () => { const bouts = [];
     if (eat) { const dd = clone(day(k)); dd.entries = dd.entries || []; dd.acts = dd.acts || []; let e;
       if (plan) { const x = smPer100(R.P.days[R.di].meals[R.mi], R.P); e = makeEntry({ name: R.name, per100: x.per100, src: "plan" }, x.g * eat, mealSlot(R.meal)); e.pm = smPm(R.P, R.di, R.mi); }
       else if (perso) { const f = recipeAsFood(perso); e = makeEntry(f, f.unit * eat, S.fi.slot || ""); }
@@ -86,7 +86,7 @@ function fiDone() {
     if (reste > 0) { const b = clone(Store.get("batch", { items: [] })); b.items = b.items || []; b.items.unshift({ id: uid(), name: R.name, portions: reste, left: reste, portionG: g, per, date: todayKey(), recipeId: R.rid || null, used: true }); Store.set("batch", b); bouts.push(reste === 1 ? "1 portion gardée" : `${reste} portions gardées`); }
     let out = 0; fiFois(R, K.n).forEach(i => { const q = i.g || i.pc * (gPerPcOf(i.name) || 0); if (q > 0 && fridgeConsume(i.name, q)) out++; });
     if (out) bouts.push("frigo à jour"); return bouts.join(" · ") || "C'est noté"; });
-  closeSheet(); render();
+  closeSheet(); fin(); render();
 }
 // ---------- + ma semaine ----------
 function fiWeekSheet() {
@@ -114,6 +114,11 @@ function viewRecettes() {
     ${fiFrigo() ? `<div class="segtabs rcseg" role="tablist">${[["frigo", "Avec mon frigo"], ["toutes", "Toutes"]].map(([k, l]) => `<button role="tab" aria-selected="${V === k}" class="${V === k ? "on" : ""}" data-act="rcV" data-v="${k}">${l}</button>`).join("")}</div>` : ""}
     <div class="card rclist">${rows.length ? rows.map(card).join("") : `<p class="sm">${all.length ? "Aucune de tes recettes n'utilise ce qu'il y a dans ton frigo." : "Pas encore de recette ici."}</p>`}</div>
     <button class="sec smbig2" data-act="recNew">+ Créer une recette</button>${czFold("idees", "💡 Nouvelles idées", ideasHTML)}`;
+}
+// ancien onglet « Recettes » demandé par S.kTab : la page Recettes, ou directement la fiche si une recette précise est demandée (frigo)
+function czRedirige() {
+  if (S.tab !== "fridge" || !/^(recettes|idees)$/.test(S.kTab || "")) return; const id = S.czFirst; S.kTab = "frigo"; S.czFirst = null;
+  if (id && czRecipes().some(r => String(r.id) === String(id))) { S.fi = { src: "rec", id, from: "fridge", day: S.day }; S.tab = "recette"; } else { S.rcFrom = "fridge"; S.rcV = "frigo"; S.tab = "recettes"; }
 }
 // anciens liens (onglets « Recettes », « Idées », « Plan », « Besoins », « Batch », « Budget ») → leur nouvel endroit
 function czGoTab(v) {

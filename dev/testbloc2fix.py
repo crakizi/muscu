@@ -156,7 +156,7 @@ async def main():
 
       # ===== Explorer › recette et carte des calories : aujourd'hui =====
       await A("S.pe = null; ACT.tab({ dataset: { v: 'today' } }); S.day = addDays(todayKey(), -1); ACT.tab({ dataset: { v: 'explore' } })"); await pg.wait_for_timeout(150)
-      await pg.click(".xcard[data-act=recPick] >> nth=0"); await pg.wait_for_timeout(150)
+      await pg.click(".xcard[data-act=fiOpen] >> nth=0"); await pg.wait_for_timeout(150); await pg.click("[data-act=fiAte]"); await pg.wait_for_timeout(150)
       check("Explorer › recette : ajoutée à aujourd'hui (pas au jour ouvert dans le Journal)", await J("S.day") == await J("todayKey()"))
       await A("closeSheet(); S.day = addDays(todayKey(), -1); ACT.tab({ dataset: { v: 'home' } })"); await pg.click(".hcal .hcal-big"); await pg.wait_for_timeout(150)
       check("Accueil › carte des calories : ouvre le Journal d'aujourd'hui", await J("[S.tab, S.day === todayKey()]") == ["today", True])

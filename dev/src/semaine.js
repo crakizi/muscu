@@ -95,13 +95,22 @@ if (typeof pnSave === "function") { const f0 = pnSave; pnSave = function (o) { c
 // ---------- liste de courses qui suit (un changement se propage) ----------
 // quantités encore utiles : repas à venir, pas notés
 function smIngs(P) { const m = new Map(), sk = smSkip(P); P.days.forEach((d, di) => d.meals.forEach((x, mi) => { if (sk(di, mi)) return; (x.ingredients || []).forEach(i => { const k = normN(i.name), o = m.get(k) || { name: i.name, g: 0, pc: 0 }; o.g += +i.g || 0; if (!(+i.g > 0)) o.pc += +i.pc || 0; m.set(k, o); }); })); return [...m.values()].map(o => o.g > 0 ? { name: o.name, g: Math.round(o.g) } : { name: o.name, pc: o.pc || 1 }); }
+// ce qu'on demande à la liste : les repas à venir. La liste compte ce qui a été acheté cette semaine même si c'est déjà mangé : ce qui en
+// est parti depuis est rajouté ici, sinon il manquerait des courses pour les jours suivants. Sans achat récent : rien à rajouter.
+function smWant(P) {
+  const l = smIngs(P); if (typeof shopHave !== "function" || typeof shopAll !== "function") return l;
+  return l.map(i => { if (!(i.g > 0)) return i; const h = shopHave(i.name, "g"); if (!h.bought || (h.it && typeof fgStaple === "function" && fgStaple(h.it))) return i;
+    const pend = shopAll().filter(s => s.done && s.tor && normN(s.name) === normN(i.name)).reduce((t, s) => t + (+(s.got ?? s.qty) || 0) * (s.unit === "pc" ? gPerPcOf(s.name) || 100 : 1), 0);
+    return { name: i.name, g: Math.round(i.g + Math.max(0, h.q - (h.it ? haveG(h.it) : 0) - pend)) }; });
+}
+const smLabel = P => P.title && P.title !== "Ma semaine" ? P.title : "ta semaine";
 // le plan sans les repas retirés (« autre chose ce jour-là »), pour comparer deux états
 const smVu = Q => Object.assign({}, Q, { days: Q.days.map(d => d.meals && d.meals.some(m => m.other) ? Object.assign({}, d, { meals: d.meals.map(m => m.other ? Object.assign({}, m, { ingredients: [] }) : m) }) : d) });
 const smListed = P => !!P && (!!P.shop || shopItems().some(s => !s.done && (s.src === "plan" || (s.srcs && s.srcs.plan))));
 // met la liste en accord avec la semaine, sans jamais toucher à ce que la personne a ajouté ou coché
 function smSync(P, avant) {
   if (!smListed(P)) return null;
-  if (typeof shopSync === "function") return shopSync("plan", P.title || "Ma semaine", smIngs(P));
+  if (typeof shopSync === "function") return shopSync("plan", smLabel(P), smWant(P));
   if (!avant) return null; const D = mtDiff(smVu(avant), smVu(P)), cout = () => shopItems().filter(s => !s.done).reduce((t, s) => t + (shopCost(s) || 0), 0), c0 = cout();
   if (D.less.length) saveShop(d => { D.less.forEach(x => { const s = d.items.find(i => !i.done && i.src === "plan" && normN(i.name) === normN(x.name) && i.unit === "g"); if (s) s.qty = Math.round((s.qty - x.g) / 10) * 10; }); d.items = d.items.filter(i => i.done || i.src !== "plan" || i.unit !== "g" || i.qty > 0); });
   if (D.more.length) shopAddMissing(D.more.map(x => ({ name: x.name, g: x.g })), "plan");
@@ -130,7 +139,15 @@ Store.on(() => { try { const s = smFrigoSig(); if (_smSig === null) { _smSig = s
 let _smU = null, _smUT = 0;
 function smUndoable(ids, msg, fn) { _smU = ids.map(id => [id, Store.get(id, null) == null ? null : clone(Store.get(id))]); const m = fn() || msg; $$(".toast").forEach(x => x.remove()); clearTimeout(_smUT);
   const t = document.createElement("div"); t.className = "toast htoast"; t.setAttribute("role", "status"); t.innerHTML = `<span>${esc(m)}</span><button data-act="smUndo">Annuler</button>`; document.body.appendChild(t); _smUT = setTimeout(() => { t.remove(); _smU = null; }, 6000); }
-const SM_VIDE = { fridge: { items: [] }, shoplist: { items: [], log: [] }, batch: { items: [] }, mealplan: {}, prices: { items: {}, week: null } };
+const SM_VIDE = { fridge: { items: [] }, shoplist: { items: [], log: [] }, fridgelog: { items: [] }, batch: { items: [] }, mealplan: {}, prices: { items: {}, week: null } };
+
+// ---------- « déjà noté depuis le frigo ? » ----------
+// un produit marqué « Mangé » depuis le frigo puis le repas qui le contient : la question de l'écran Frigo est posée, et « c'est le
+// même » retire la ligne écrite par le frigo (le repas entier, lui, reste). Rend la fonction à appeler une fois le repas noté.
+function smDoublon(k) {
+  if (k !== todayKey() || typeof fgWatch !== "function" || typeof fgDupSheet !== "function") return () => {};
+  const W = fgWatch(); return () => { const H = W.end(false); H.forEach(h => { const l = fgLogItems().find(x => x.id === h.log); h.day = k; h.e = l && l.e || null; }); if (H.length) { S.fgDupQ = [...(S.fgDupQ || []), ...H]; openSheet(fgDupSheet); } };
+}
 
 // ---------- noter un repas ----------
 // valeurs pour 100 g : les 4 macros du repas ; fibres, sucres, sel… seulement si on les connaît pour TOUS ses ingrédients (jamais « 0 »)
@@ -166,7 +183,7 @@ function smWeekHTML() {
   const P = smPlan(), plus = `${batchHTML()}${P && P.batch ? czFold("planBatch", "🍱 Préparer pour plusieurs jours", () => `<div class="card"><div class="sm" style="white-space:pre-wrap">${esc(P.batch)}</div></div>`) : ""}${czFold("planNew", "🔄 Avec des recettes détaillées", mpFormHTML)}${czFold("besoins", "📊 Mes besoins du jour", needsHTML)}`;
   if (!P) return `<div class="card smvide"><h2>Ta semaine de repas</h2><p class="sm">Des repas qui partent de ce que tu manges déjà, calculés sur tes objectifs. La liste de courses et le budget suivent.</p><button class="smbig" data-act="smGo" data-v="diete">Créer ma semaine</button></div>${plus}`;
   const today = todayKey(), i0 = P.days.findIndex(d => d.date >= today), n = P.days.length, fini = i0 < 0, M = smMoney(P), dehors = fini ? "" : P.days[i0].date === today ? `Jour ${i0 + 1} sur ${n}` : `Commence ${smJour(P.days[i0].date).toLowerCase()}`;
-  const passes = P.days.map((d, i) => i).filter(i => P.days[i].date < today), suite = fini ? [] : P.days.map((d, i) => i).filter(i => i >= i0), reste = smIngs(P).length;
+  const passes = P.days.map((d, i) => i).filter(i => P.days[i].date < today), suite = fini ? [] : P.days.map((d, i) => i).filter(i => i >= i0);
   return `${smFlashHTML()}<div class="smhead"><h2>${esc(P.title || "Ma semaine")}</h2><button class="smch" data-act="smGo" data-v="diete">Changer</button></div>
     <p class="smline">${fini ? "Ta semaine est finie." : [dehors, smMoneyLine(P, M)].filter(Boolean).join(" · ")}</p>
     ${fini ? `<div class="card smvide"><h2>Et maintenant ?</h2><p class="sm">Refais une semaine, ou reprends la même à partir d'aujourd'hui.</p><button class="smbig" data-act="smGo" data-v="diete">Créer une nouvelle semaine</button><button class="sec smbig2" data-act="smAgain">Reprendre la même</button></div>` : ""}
@@ -285,11 +302,11 @@ Object.assign(RECIPE_ACT, {
   smBuild: () => { if (!S.dt || S.dt.busy) return; S.dt.busy = true; S.dt.err = null; render(); setTimeout(() => { try { smBuild(); } catch (e) { if (S.dt) { S.dt.busy = false; S.dt.err = "cible"; } render(); } }, 30); },
   smAgain: () => { const P0 = smPlan(); if (!P0) return; const P = clone(P0), t = todayKey(); delete P.rec; delete P.shop; P.days.forEach((d, i) => { d.date = addDays(t, i); d.day = smJour(d.date); d.meals.forEach(m => { delete m.other; }); }); P.created = Date.now(); smChange(P0, P, "Semaine reprise à partir d'aujourd'hui"); render(); },
   smShop: () => { const P = smPlan(); if (!P) return; const ings = smIngs(P); P.shop = Date.now(); let n = 0;
-    if (typeof shopSync === "function") { (P.une || []).forEach(c => shopSync(c, "", [])); delete P.une; const r = shopSync("plan", P.title || "Ma semaine", ings); n = smNoms(r && r.added).length + smNoms(r && r.changed).length; } else { saveShop(d => { d.items = d.items.filter(i => i.done || i.src !== "plan"); }); n = shopAddMissing(ings, "plan"); }
+    if (typeof shopSync === "function") { (P.une || []).forEach(c => shopSync(c, "", [])); delete P.une; const r = shopSync("plan", smLabel(P), smWant(P)); n = smNoms(r && r.added).length + smNoms(r && r.changed).length; } else { saveShop(d => { d.items = d.items.filter(i => i.done || i.src !== "plan"); }); n = shopAddMissing(ings, "plan"); }
     smSave(P); toast(n ? (n === 1 ? "1 article sur ta liste" : `${n} articles sur ta liste`) : "Tout est déjà chez toi, ou sur ta liste"); S.kTab = "courses"; S.tab = "fridge"; window.scrollTo(0, 0); render(); },
   // « Mangé ? » : noté au jour du repas (avant : toujours aujourd'hui), ingrédients retirés du frigo une seule fois, 6 s pour annuler
   mpEat: el => { const P = smPlan(), di = +el.dataset.d, mi = +el.dataset.m; if (!P || !P.days[di] || !P.days[di].meals[mi]) return; const k = P.days[di].date <= todayKey() ? P.days[di].date : todayKey(); if (smNoted(P, di, mi)) { toast("Déjà noté dans ton journal"); render(); return; }
-    smUndoable(["d-" + k, "fridge", "fridgelog", "shoplist"], "", () => { const r = smEat(P, di, mi), q = k === todayKey() ? "Noté aujourd'hui" : `Noté ${smJour(k).toLowerCase()}`; return r && r.out ? (r.out === 1 ? `${q} · 1 ingrédient retiré du frigo` : `${q} · ${r.out} ingrédients retirés du frigo`) : q; }); render(); },
+    const fin = smDoublon(k); smUndoable(["d-" + k, "fridge", "fridgelog", "shoplist"], "", () => { const r = smEat(P, di, mi), q = k === todayKey() ? "Noté aujourd'hui" : `Noté ${smJour(k).toLowerCase()}`; return r && r.out ? (r.out === 1 ? `${q} · 1 ingrédient retiré du frigo` : `${q} · ${r.out} ingrédients retirés du frigo`) : q; }); fin(); render(); },
   smRepOpen: el => { S.smRep = { di: +el.dataset.d, mi: +el.dataset.m }; openSheet(smRepSheet); },
   smRepAll: () => { S.smRep.all = true; renderSheet(); },
   smRep: el => { const R = S.smRep, P0 = smPlan(), o = R && R.l && R.l[+el.dataset.v]; if (!o || !P0) return; closeSheet(); smChange(P0, Object.assign(mtReplace(P0, R.di, R.mi, o.meal), { rec: P0.rec }), "Repas remplacé"); render(); },

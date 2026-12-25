@@ -41,7 +41,7 @@ function nutSegHTML(cur) {
   const vT = viewTodayN, vK = viewKitchen, r0_ = render;
   viewTodayN = function () { return nutSegHTML("today") + vT.apply(this, arguments); };
   viewKitchen = function () { return nutSegHTML("fridge") + vK.apply(this, arguments); };
-  render = function () { if (S.tab === "today" || S.tab === "fridge") nutSideSave(S.tab); if (S.tab === "fridge" && /^(recettes|idees)$/.test(S.kTab || "")) { S.tab = "recettes"; S.kTab = "frigo"; } if (!["fridge", "recettes", "recette"].includes(S.tab)) S.czUrgent = false; return r0_.apply(this, arguments); };
+  render = function () { if (S.tab === "today" || S.tab === "fridge") nutSideSave(S.tab); czRedirige(); if (!["fridge", "recettes", "recette"].includes(S.tab)) S.czUrgent = false; return r0_.apply(this, arguments); };
 })();
 
 // ---------- Accueil : les données (sans HTML, testées dans testaccueil.py) ----------
