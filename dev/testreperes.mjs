@@ -5,7 +5,7 @@ const U = f => new URL(f, import.meta.url), R = f => existsSync(U(f)) ? readFile
 let ok = 0, ko = 0; const check = (n, c, x) => { console.log((c ? "OK   " : "FAIL ") + n + (c || x === undefined ? "" : "  (" + JSON.stringify(x).slice(0, 700) + ")")); c ? ok++ : ko++; };
 // pays et monnaie : comme profilnut.js (pnRegion, pnCurrency)
 let PAYS = "FR"; const pnRegion = () => PAYS, pnCurrency = () => ({ US: "USD", GB: "GBP", CH: "CHF" })[PAYS] || "EUR";
-const charge = (f, noms) => { const s = R(f); if (!s) return {}; return new Function("pnRegion", "pnCurrency", s + `\nreturn { ${noms.map(n => `${n}: typeof ${n} === "undefined" ? undefined : ${n}`).join(", ")} };`)(pnRegion, pnCurrency); };
+const charge = (f, noms) => { const s = [].concat(f).map(R).join("\n"); if (!s.trim()) return {}; return new Function("pnRegion", "pnCurrency", s + `\nreturn { ${noms.map(n => `${n}: typeof ${n} === "undefined" ? undefined : ${n}`).join(", ")} };`)(pnRegion, pnCurrency); };
 const BASE = ["fr", "us"].flatMap(p => { const d = JSON.parse(R(`aliments/${p}.json`)), c = d.champs; return d.aliments.map(r => ({ p, nom: r[c.indexOf("nom")], etat: r[c.indexOf("etat")] || "", fam: r[c.indexOf("famille")] })); });
 const ANCIENS = [...R("src/data.js").split("const FOODS_BASE")[1].split("].map(")[0].matchAll(/\["([^"]+)",/g)].map(m => m[1]);
 
@@ -65,7 +65,31 @@ if (C.csProp) {
   PAYS = "ES"; check("sans pays donné : celui de la personne ; pays inconnu : français", W().dlc === "consumir antes de" && W("ZZ").dlc === W("FR").dlc); PAYS = "FR";
   check("jamais « périmé » dans le fichier", !/p[ée]rim[ée]/i.test(R("src/conservation.js")));
 }
-//@PRIX
+console.log("\n===== 2. prix moyens par pays =====");
+const P = R("src/prixpays.js") ? charge(["src/conservation.js", "src/prixpays.js"], ["ppPrice", "PP_T", "PP_SRC", "csGroup"]) : {};
+check("ppPrice existe", typeof P.ppPrice === "function");
+if (P.ppPrice) {
+  const px = (pays, n) => { PAYS = pays; const r = P.ppPrice(n); PAYS = "FR"; return r; };
+  // [pays, nom, prix attendu ou null, unité] : calculs refaits à la main depuis le prix publié
+  const CAS = [
+    ["US", "Blanc de poulet (cru)", 4.021 / 0.45359237, "kg"], ["US", "Poulet", 2.014 / 0.45359237, "kg"], ["US", "Œufs", 2.301 / 12, "pc"], ["US", "Lait entier", 4.187 / (3.785411784 * 1.03), "kg"], ["US", "Fraises", 3.526 / 0.340194, "kg"], ["US", "Riz blanc (cru)", 1.115 / 0.45359237, "kg"], ["US", "Steak haché 5 %", 7.088 / 0.45359237, "kg"], ["US", "Saumon (cru)", null], ["US", "Baguette", null], ["US", "Banane", 0.645 / 0.45359237, "kg"], ["US", "Pomme", null], ["US", "Pomme de terre", 0.957 / 0.45359237, "kg"],
+    ["FR", "Baguette", 4.13, "kg"], ["FR", "Kiwi", 0.94, "pc"], ["FR", "Avocat", 1.53, "pc"], ["FR", "Tomate", 4.24, "kg"], ["FR", "Jambon blanc", 19.77, "kg"], ["FR", "Bœuf, entrecôte crue", 32.33, "kg"], ["FR", "Pomme", 3.14, "kg"], ["FR", "Pomme de terre", 1.95, "kg"], ["FR", "Blanc de poulet (cru)", null], ["FR", "Riz blanc (cru)", null], ["FR", "Œufs", null], ["FR", "Rôti de porc", 13.84, "kg"], ["FR", "Rôti de porc cuit", null],
+    ["GB", "Blanc de poulet (cru)", 9.15, "kg"], ["GB", "Œufs", 3.99 / 12, "pc"], ["GB", "Lait demi-écrémé", 1.16 / (1.136 * 1.03), "kg"], ["GB", "Lait entier", 1.91 / (2.272 * 1.03), "kg"], ["GB", "Pâtes (crues)", 1.01 / 0.5, "kg"], ["GB", "Huile d'olive", 6.86 / (0.75 * 0.916), "kg"], ["GB", "Citron", 0.38, "pc"], ["GB", "Thon en boîte", 1.09 / 0.15, "kg"], ["GB", "Thon", null], ["GB", "Beurre de cacahuète", 2 / 0.3, "kg"], ["GB", "Beurre", 2.24 / 0.25, "kg"], ["GB", "Petits pois surgelés", 2.04 / 0.9, "kg"], ["GB", "Haricots verts surgelés", null], ["GB", "Haricots verts", 5.34, "kg"], ["GB", "Riz basmati (cru)", 1.87 / 0.75, "kg"], ["GB", "Riz blanc, cuit, sans sel ajouté", null], ["GB", "Sauce tomate", null], ["GB", "Jus d'orange", null], ["GB", "Crème de riz", null], ["GB", "Lait en poudre", null], ["GB", "Pomme de terre", 0.98, "kg"], ["GB", "Pomme", 2.23, "kg"], ["GB", "Compote de pomme", null], ["GB", "Chocolat au lait, tablette", 2.45 / 0.15, "kg"], ["GB", "Steak végétal", null], ["GB", "Saumon fumé", 5.45 / 0.15, "kg"], ["GB", "Saumon (cru)", 22.12, "kg"],
+    ["GB", "Saumon sauce à l'oseille, préemballé", null], ["FR", "Moules marinières", null], ["GB", "Flocons d'avoine bouillis/cuits à l'eau", null], ["US", "Bacon, dinde, cru", null],
+    ["ES", "Tomate", null], ["ES", "Blanc de poulet (cru)", null], ["DE", "Tomate", null], ["CH", "Banane", null]
+  ];
+  const faux = CAS.filter(([c, n, v, u]) => { const r = px(c, n); return v === null ? r !== null : !r || Math.abs(r.price - v) > 0.0051 || r.per !== u; }).map(([c, n, v, u]) => [c, n, v && +v.toFixed(2), u, px(c, n)]);
+  check(`${CAS.length} prix contrôlés (livre, douzaine, gallon, litre, pièce)`, !faux.length); faux.forEach(f => console.log("       ", JSON.stringify(f)));
+  const MON = { FR: "EUR", US: "USD", GB: "GBP" }, noms = [...BASE.map(a => a.nom), ...ANCIENS]; const mauvais = [], nbp = {};
+  for (const c of ["FR", "US", "GB", "ES"]) for (const n of noms) { const r = px(c, n); if (!r) continue; nbp[c] = (nbp[c] || 0) + 1; if (r.cur !== MON[c] || !["kg", "pc"].includes(r.per) || r.approx !== true || !r.src || !(r.price > 0.1 && r.price < 80)) mauvais.push([c, n, r]); }
+  check("tout le catalogue : monnaie du pays, unité, source, prix plausible ; rien pour l'Espagne", !mauvais.length && !nbp.ES, mauvais.slice(0, 4)); console.log("      aliments du catalogue avec un prix :", JSON.stringify(nbp));
+  const cuits = BASE.filter(a => ["viande", "volaille", "poisson", "feculent", "legumineuse"].includes(a.fam) && a.etat === "cuit").filter(a => ["FR", "US", "GB"].some(c => px(c, a.nom)) && !/crevettes?|appertis/i.test(a.nom)).map(a => a.nom);
+  check("jamais le prix du cru pour un aliment cuit", !cuits.length, cuits.slice(0, 10));
+  check("rien d'écrit = null", [null, undefined, "", 5, {}].every(x => P.ppPrice(x) === null));
+  const pnC = charge(["src/conservation.js", "src/prixpays.js"], ["ppPrice"]); PAYS = "CH"; check("pays sans relevé : null, jamais le prix d'un autre pays", pnC.ppPrice("Banane") === null); PAYS = "FR";
+  check("chaque pays : source, mois, licence, adresse", Object.values(P.PP_SRC).every(s => s.t && s.mois === "2026-11" && s.lic && /^https:\/\//.test(s.url)));
+  if (process.env.V) for (const c of ["FR", "US", "GB"]) { const g = {}; for (const n of noms) { const r = px(c, n); if (r) (g[r.price + "/" + r.per] ||= []).push(n); } console.log("##", c); for (const k in g) console.log("  ", k, ":", g[k].slice(0, 9).map(x => x.slice(0, 48)).join(" | "), g[k].length > 9 ? "+" + (g[k].length - 9) : ""); }
+}
 
 const Ko = f => existsSync(U(f)) ? statSync(U(f)).size / 1024 : 0;
 console.log(`\npoids : conservation.js ${Ko("src/conservation.js").toFixed(1)} Ko, prixpays.js ${Ko("src/prixpays.js").toFixed(1)} Ko (visé : 25 Ko à deux)`);
