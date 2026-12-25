@@ -33,6 +33,7 @@ _Relevé du 24/12/2026 : **276 décisions** de Vuthy. Fichier public : aucune do
 - 24/12 — Toute l'IA est réservée aux 18 ans et plus (photo du repas, coach, plans, photos de plats) : cachée pour un mineur, et contrôlée **sur le serveur**
 - 24/12 — Le coach et toute demande à l'IA se servent du profil de chaque personne, jamais d'un profil écrit dans le code ; champs facultatifs « depuis quand », « organisation des séances », « autres sports », à montrer en maquette avant de coder
 - 25/12 — Analyse des photos et des repas (ferme Q85) : **une seule demande, à l'inscription**, sans nommer le service ; son nom est dans la politique de confidentialité. Jamais de question au moment de la photo
+- 25/12 — Ce que le coach sait du sport de chacun (ferme Q92) : **ne demander que ce qui manque**. Le niveau au questionnaire du début (10/12), une seule question du coach sur les autres sports, les séances d'après le programme choisi, tout modifiable dans Profil › Mon entraînement
 - 25/12 — **Compte obligatoire** pour utiliser l'app (ferme Q1) : pas de « Plus tard ». Le questionnaire du début reste avant la création du compte (02/12)
 
 ## Organisation (17)

@@ -22,7 +22,7 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 ## Sécurité, avant d'ouvrir les inscriptions (24/12)
 La liste complète, avec les preuves, est dans `checklist-securite.md` ; les règles dans `securite.md`. Dans l'ordre :
 1. Base : tout est appliqué (25/12), reste l'essai avec un compte (A15) ; e-mails (A13, A14) ; publication de la branche `claude/securite-suite-3ec291` : faite le 25/12 (version `1798162301`).
-2. Accord à l'inscription : codé le 25/12. Date de naissance (Q86), carte « Profil sportif » : maquettes prêtes, à choisir puis à coder. Accord d'un parent : choisi le 25/12 (lien, puis confirmation le lendemain), à coder après le service d'e-mails.
+2. Accord à l'inscription : codé le 25/12. Date de naissance (Q86) : maquettes prêtes, à choisir puis à coder. « Mon entraînement » (question du coach et carte du Profil) : codé le 25/12, pas publié ; le questionnaire du début écrira `profile().level`. Accord d'un parent : choisi le 25/12 (lien, puis confirmation le lendemain), à coder après le service d'e-mails.
 3. IA derrière notre serveur (âge, quota, abonnement), offre payante de Gemini avec plafond.
 4. Politique de confidentialité et conditions relues, puis traduites.
 

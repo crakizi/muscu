@@ -606,6 +606,7 @@ function computeRecos() {
   return R;
 }
 function viewCoach() {
+  if (typeof mspAsk === "function" && mspAsk()) return statusBanner() + mspAskHTML(); // une seule question, la première fois (monsport.js)
   const T = targets(); const ad = T.adaptive; const R = computeRecos();
   return `${statusBanner()}<h1>Coach</h1>
     <div class="card"><h2>Ta dépense et tes cibles</h2>
@@ -639,6 +640,7 @@ function viewProfile() {
       <div class="pstats"><div><b>${nW}</b><span>séances</span></div><div><b>${nDays}</b><span>jours notés</span></div><div><b>🔥 ${typeof streakDays === "function" ? streakDays() : 0}</b><span>d'affilée</span></div><div><b>${nB}</b><span>bilans</span></div></div>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="sec small" data-act="blOpen">📸 Bilan de la semaine</button><button class="sec small" data-act="checkinHist">📋 Check-ins</button><button class="sec small" data-act="quickWeight">⚖️ Mon poids</button></div></div>
     ${typeof appModeCardHTML === "function" ? appModeCardHTML() : ""}
+    ${typeof mspCardHTML === "function" ? mspCardHTML() : ""}
     <div class="card"><h2>Séance</h2><p class="xs mut" style="margin:0 0 6px">« Dernière fois » montre la même série de ta séance précédente :</p>
       <div class="chips">${[["any", "N'importe quelle séance"], ["routine", "Même routine"]].map(([k, l]) => `<button class="chip ${(p.lastScope || "any") === k ? "on" : ""}" data-act="lastScope" data-v="${k}">${l}</button>`).join("")}</div>
       <p class="xs mut" style="margin:12px 0 6px">Poids des barres, pour le calculateur de disques (la charge notée compte la barre) :</p>

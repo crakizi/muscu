@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 25/12/2026 — « Mon entraînement » : ce que le coach sait de ton sport (branche `claude/securite-suite-3ec291`, pas publié)
+- **Choix de Vuthy (Q92, version D)** : ne demander que ce qui manque. À la première ouverture du coach, une seule question, « Tu fais un autre sport ? », avec « Passer ». Dans Profil, une carte « Mon entraînement » : niveau, séances, autres sports.
+- **Le coach reçoit** le niveau, le programme choisi avec ses séances et les autres sports ; une ligne vide n'est pas envoyée. Le programme montré d'office n'est jamais présenté comme celui de la personne. Le niveau sert aussi aux exercices conseillés (`userLevel`).
+- **Champs du profil** : `level` (1 à 3), `trSplit`, `trSports` (tableau, vide = aucun), `trAsked`. `trSince` n'est plus lu.
+- **À valider** : V449. **Tests** : `testmonsport.py` 23 ; 56 suites sur 65, 3 378 vérifications (3 suites relancées seules, le Mac était saturé). Les 9 rouges sont les mêmes qu'avant.
+- **Pas fait** : l'app iPhone (`mobile/`) ; le niveau au questionnaire du début (à la fin, décision du 17/12).
+
 ## 25/12/2026 — Test du profil : liste personnelle sortie du dépôt (branche `claude/securite-suite-3ec291`, pas publié)
 - `dev/testcontexte.py` contenait en clair les informations qu'il cherche. Elles sont maintenant lues dans un fichier privé ; sans ce fichier, le test cherche seulement des formes générales et le dit. 39/39 dans les deux cas. L'app ne change pas.
 - L'ancienne version reste visible dans l'historique (jamais réécrit).

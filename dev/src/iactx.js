@@ -3,7 +3,7 @@
 // rien supposer. Jamais de prénom, d'e-mail, d'identifiant ni de position.
 //  · iaCtx("cuisine") : besoins, goûts, allergies, matériel, magasins (recettes, plan de repas, fin de journée) ;
 //  · iaCtx("coach")   : la même chose, plus l'entraînement (bilan de la semaine, questions au coach).
-// Champs facultatifs lus dans « profile » : trSince (année des débuts), trSplit (organisation des séances), trSports (autres sports).
+// Champs facultatifs lus dans « profile » : level (niveau, 1 à 3), trSplit (organisation des séances), trSports (autres sports) : monsport.js.
 // Test : dev/testcontexte.py.
 
 // texte tapé par la personne : une seule ligne, longueur limitée, caractères de contrôle et invisibles retirés
@@ -29,6 +29,15 @@ function iaSeances() {
   const reps = S0.flat().map(s => +s.r).sort((x, y) => x - y), q = f => reps[Math.floor((reps.length - 1) * f)];
   return `${L.length} séance${L.length > 1 ? "s" : ""} (${Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ×${v}`).join(", ")})${nb.length ? `, le plus souvent ${nb[nb.length >> 1]} série${nb[nb.length >> 1] > 1 ? "s" : ""} de ${q(.25) === q(.75) ? q(.5) : `${q(.25)} à ${q(.75)}`} répétitions` : ""}`;
 }
+const IA_NIV = { 1: ["Débutant", "Moins de 6 mois d'entraînement"], 2: ["Intermédiaire", "Entre 6 mois et 3 ans"], 3: ["Confirmé", "Plus de 3 ans"] };
+const iaNiv = () => { const n = +profile().level; return n === 1 || n === 2 || n === 3 ? IA_NIV[n] : null; };
+// autres sports dits par la personne : liste (vide = aucun), ou null si elle n'a rien dit
+function iaSportsDits() { const v = profile().trSports; return Array.isArray(v) ? v.map(x => iaTxt(x, 30)).filter(Boolean).slice(0, 10) : iaTxt(v, 120) ? [iaTxt(v, 120)] : null; }
+// programme choisi dans l'app, et ses séances (jamais celui montré d'office tant que rien n'est choisi)
+function iaProgramme() {
+  const d = Store.get("program", {}) || {}, R = d.active && d.progs && d.progs[d.active]; if (!R || typeof progCur !== "function") return null;
+  const name = iaTxt(R.name, 60); return name ? { name, ses: Object.keys(progCur()).map(n => iaTxt(n, 40)).filter(Boolean).slice(0, 7) } : null;
+}
 function iaSports() {
   const n = Object.create(null); for (let i = 0; i < 28; i++) (day(addDays(todayKey(), -i)).acts || []).forEach(a => { const k = iaTxt(a.type, 30); if (k) n[k] = (n[k] || 0) + 1; });
   return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${k} ×${v}`).join(", ");
@@ -36,14 +45,16 @@ function iaSports() {
 
 function iaCtx(pour) {
   const p = profile(), t = targets(), P = PN(), L = [], add = (l, v) => { if (v) L.push(`${l} : ${v}.`); };
-  const age = iaNum(p.age, 5, 120), cm = iaNum(p.height, 80, 250), kg = iaPoids(), an = iaNum(p.trSince, 1940, new Date().getFullYear());
+  const age = iaNum(p.age, 5, 120), cm = iaNum(p.height, 80, 250), kg = iaPoids();
   L.push(`Profil : ${[p.sex === "m" ? "homme" : p.sex === "f" ? "femme" : "sexe non précisé", age && age + " ans", cm && cm + " cm", kg && kg + " kg"].filter(Boolean).join(", ")}.`);
   add("Objectif", (GOALS[p.goal] || GOALS.maintien).label);
   L.push(`Cibles du jour : ${t.kcal} kcal, P ${t.p} g, G ${t.c} g, L ${t.f} g.`);
   if (pour === "coach") {
-    if (an) { const n = new Date().getFullYear() - an; add("Fait de la musculation depuis", n < 1 ? "moins d'un an" : `environ ${n} an${n > 1 ? "s" : ""}`); }
+    const niv = iaNiv(), pr = iaProgramme(), sp = iaSportsDits();
+    if (niv) add("Niveau en musculation", `${niv[0].toLowerCase()} (${niv[1].toLowerCase()})`);
+    if (pr) add("Programme choisi", pr.name + (pr.ses.length ? ` (${pr.ses.join(", ")})` : ""));
     add("Organisation habituelle des séances", iaTxt(p.trSplit, 120)); add("Séances notées sur 4 semaines", iaSeances());
-    add("Autres sports", iaTxt(p.trSports, 120)); add("Autres sports notés sur 4 semaines", iaSports());
+    if (sp) add("Autres sports", sp.join(", ") || "aucun"); add("Autres sports notés sur 4 semaines", iaSports());
   }
   if (p.diet && p.diet !== "tout") add("Régime", iaLabs(P.diets, [p.diet]).join(""));
   add("Ne mange pas", [...iaLabs(P.avoid, p.avoid), iaTxt(p.avoidTxt)].filter(Boolean).join(", "));
