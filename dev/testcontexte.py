@@ -22,7 +22,12 @@ ALL = r"""async () => { const blob = new Blob(['x'], { type: 'image/jpeg' }), ou
   S.tab = 'coach'; render(); document.querySelector('#chatIn').value = 'Combien de séries ?'; await run('question au coach', () => ACT.chatSend());
   openSheet(() => '<textarea id="fridge">riz</textarea><input type="checkbox" id="fridgeKeep"><div id="fridgeOut"></div>'); document.querySelector('#fridge').value = 'riz'; await run('recette du frigo', () => ACT.aiFridgeGo()); closeSheet(); return out; }"""
 # rien de tout ça ne peut venir d'un profil vide
-PERSO = re.compile(r"madrid|villanueva|alcampo|mercadona|ahorramas|\bUAX\b|étudiant|padel|foot\b|\bhomme\b|\bfemme\b|depuis \d+ ans|bras / pecs|26 ans|80 kg|176|177|whey|créatine|cuiseur|poisson \(|vuthy|espagne et|près de", re.I)
+# Profil vide : aucune personne ne doit apparaître. Ici, seulement des formes générales ; la liste des vraies infos à chercher est privée (jamais dans ce dépôt).
+PRIVE = os.environ.get("MOTS_PERSO", os.path.expanduser("~/Applications/Muscu-projet/.private/securite/mots-personnels.txt"))
+MOTS = [l.strip() for l in open(PRIVE, encoding="utf-8") if l.strip() and not l.startswith("#")] if os.path.exists(PRIVE) else []
+CODE_PRIVE = [m[5:] for m in MOTS if m.startswith("code:")]; MOTS = [m for m in MOTS if not m.startswith("code:")] # « code: » : cherché aussi dans le code de l'app
+PERSO = re.compile("|".join([r"\bhomme\b", r"\bfemme\b", r"\b\d+ ans\b", r"\bde \d+ kg\b", r"\b\d{3} cm\b"] + MOTS), re.I)
+print("Liste privée : " + (f"{len(MOTS)} mots cherchés" if MOTS else "ABSENTE, seules les formes générales sont cherchées"))
 
 async def main():
   with socket.socket() as k:
@@ -70,7 +75,7 @@ async def main():
       await b.close()
   finally: srv.terminate()
   root = os.path.dirname(D); bad = []
-  CODE = re.compile(r"\bUAX\b|villanueva|USER_CTX|PROFILE_DEFAULT|près de madrid|muscu depuis \d", re.I)
+  CODE = re.compile("|".join([r"USER_CTX", r"PROFILE_DEFAULT", r"muscu depuis \d"] + CODE_PRIVE), re.I)
   for base in ("dev/src", "mobile/src", "mobile/assets/viewer"):
     for d, _, fs in os.walk(os.path.join(root, base)):
       for f in fs:

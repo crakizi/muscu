@@ -2,6 +2,10 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 25/12/2026 — Test du profil : liste personnelle sortie du dépôt (`50cb6f6`, sur `main` le 25/12, « Publie » de Vuthy ; l'app ne change pas)
+- `dev/testcontexte.py` contenait en clair les informations qu'il cherche. Elles sont maintenant lues dans un fichier privé ; sans ce fichier, le test cherche seulement des formes générales et le dit. 39/39 dans les deux cas. L'app ne change pas.
+- L'ancienne version reste visible dans l'historique (jamais réécrit).
+
 ## 25/12/2026 — Publication `1798162301` : suite de la sécurité (« Publie » de Vuthy dans la conversation Sécurité)
 - **En ligne** : « Mot de passe oublié », « Supprimer mon compte » (mot de passe redemandé), « Se déconnecter de tous mes appareils », une seule demande à l'inscription avant toute analyse, analyses faites d'après le profil de chacun, page qui n'accepte que notre script et nos services, sauvegardes sans clés et appareil plein annoncé.
 - **Commit publié** : `b535740` de `claude/securite-suite-3ec291`, et rien d'autre. Pas publiés : `claude/securite-amis` et les autres chantiers. Avant, `main` était à `c547436`.
