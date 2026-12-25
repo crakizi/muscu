@@ -1,6 +1,6 @@
 # Le frigo (25/12) : écrans, gestes, dates, placard, courses à ranger, restes, activation, liens avec le journal et les courses.
 # Marche à n'importe quelle date et heure (dates relatives ; l'heure n'est figée que là où le texte en dépend).
-# Lancer depuis dev/ après build.py --local : python3 testfrigo.py   (PORT=8803 par défaut ; SHOTS=1 refait les captures)
+# Lancer depuis dev/ après build.py --local : python3 testfrigo.py   (PORT=8803 par défaut)
 import asyncio, json, subprocess, os, sys, time
 from playwright.async_api import async_playwright
 D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8803"))
