@@ -2,13 +2,14 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
-## 25/12/2026 — Nouveau frigo, Ma semaine, Explorer (nuit, branche `claude/frigo-liste`, pas publié)
+## 25/12/2026 — Nouveau frigo, Ma semaine, Explorer (nuit, branche `claude/frigo-liste`, ~~pas publié~~ en ligne le 25/12, version `1798186823`)
 - **Frigo** : liste Frigo / Congélo / Placard avec gestes (mangé, jeté, congeler), « Combien ? », « Tout ranger », deux sortes de dates, rappels, « Mon frigo en <mois> ». 72 boutons visibles avant, 29 après. L'ancien frigo garde toutes ses données.
 - **Ma semaine** : diète créée d'après ce que la personne mange déjà, remplacer un repas, baisser son budget en gardant calories et protéines. **Courses** et frigo suivent chaque changement. **Recettes** dans Explorer, une seule fiche partout.
 - **Allergies** : une seule règle pour toute l'app (`pnJuge`) : interdit, sûr ou à vérifier. Avant, plusieurs écrans ne regardaient que le nom de l'aliment.
 - **Aussi corrigé** : bœuf rangé avec les œufs, veau et poireau avec les boissons ; valeurs inconnues enregistrées à 0 ; repas comptés ou retirés du frigo deux fois.
 - **Relectures** : deux, 30 défauts signalés, 29 corrigés avec un test ; le dernier (deux appareils hors connexion en même temps) concerne toute l'app et existait avant.
-- **Ne bouge pas** : `main`, l'app en ligne, la base Supabase.
+- **Ne bouge pas** : la base Supabase.
+- **Publié** le 25/12 au matin (« Publie » de Vuthy) : `ba541ed`, et rien d'autre. Avant, `main` était à `50cb6f6`. Mise à jour simulée depuis la version d'avant : les 21 produits du frigo identiques, aucune donnée perdue, aucune erreur.
 
 ## 25/12/2026 — Test du profil : liste personnelle sortie du dépôt (branche `claude/securite-suite-3ec291`, pas publié)
 - `dev/testcontexte.py` contenait en clair les informations qu'il cherche. Elles sont maintenant lues dans un fichier privé ; sans ce fichier, le test cherche seulement des formes générales et le dit. 39/39 dans les deux cas. L'app ne change pas.

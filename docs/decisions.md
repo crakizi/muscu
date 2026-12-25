@@ -99,7 +99,7 @@ _Choix définitifs de Vuthy (18/12 avec Claude, détails le 19/12 vers 2 h 30 su
 
 ## Nouveau frigo, tout est relié, Explorer (Vuthy, 25/12/2026, 2 h 28 à 3 h 30)
 
-_Choix faits sur maquettes, avec Claude. Codés la nuit même sur `claude/frigo-liste`, pas publiés. Ne pas les reposer._
+_Choix faits sur maquettes, avec Claude. Codés la nuit même sur `claude/frigo-liste`, en ligne le 25/12 (version `1798186823`). Ne pas les reposer._
 
 | N° | Sujet | Décision |
 |---|---|---|

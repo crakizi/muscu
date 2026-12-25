@@ -96,7 +96,7 @@ Relecture complète du code Cuisine, sans rien changer. **Sur iPhone, toute la C
 
 **Diètes santé, précisé le 24/12 (`decisions.md`, « Sécurité, âge et diètes santé »)** : aucun nom de maladie dans l'app au lancement, noms neutres ; source affichée et « à faire avec ton médecin, cette diète ne remplace pas un traitement » ; diètes fixes, jamais adaptées par l'IA à une maladie ; grossesse pas au lancement.
 
-## 14. Nouveau frigo, Ma semaine, Explorer (nuit du 25/12/2026, branche `claude/frigo-liste`, pas publié)
+## 14. Nouveau frigo, Ma semaine, Explorer (nuit du 25/12/2026, en ligne le 25/12, version `1798186823`)
 Décisions de Vuthy : `decisions.md`, 25/12. Cahier et planches : privés.
 
 **Ce qui a changé**
