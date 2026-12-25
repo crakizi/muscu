@@ -46,7 +46,7 @@ async def main():
       keys0 = await J("Object.keys(JSON.parse(localStorage.getItem('muscu_v1')||'{}')).sort()")
 
       # ---------- jeu de données réaliste ----------
-      await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(700)
+      await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.evaluate("Store.set('fridgecfg', { on: true, look: true, ac: true })"); await pg.reload(); await pg.wait_for_timeout(700)
       keysA = await J("Store.ids('').sort()")
 
       # ===== A1 : barre d'onglets =====
