@@ -421,11 +421,11 @@ const FRIDGE_CATS = { laitier: "Produits laitiers", viande: "Viande", poisson: "
 const FRIDGE_ZONES = { frigo: "Frigo", congel: "Congélateur", placard: "Placard" };
 function guessCat(name) {
   const n = name.toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const R = [[/oeuf|huevo/, "oeufs"], [/lait|leche|skyr|yaourt|yogur|fromage blanc|kefir|creme/, "laitier"], [/emmental|mozza|queso|fromage|parmes|gouda|cheddar/, "fromage"],
-    [/poulet|pollo|dinde|pavo|boeuf|ternera|porc|cerdo|jambon|jamon|chorizo|steak|viande|hache|lomo|saucisse/, "viande"], [/thon|atun|saumon|salmon|sardin|poisson/, "poisson"],
-    [/tomate|carotte|zanahoria|courgette|calabac|poivron|pimiento|brocoli|epinard|espinaca|salade|lechuga|oignon|cebolla|concombre|pepino|champignon|haricot vert|legume|verdura|ratatouille|gazpacho/, "legume"],
+  const R = [[/(^|[^b])oeuf|huevo/, "oeufs"], [/lait|leche|skyr|yaourt|yogur|fromage blanc|kefir|creme/, "laitier"], [/emmental|mozza|queso|fromage|parmes|gouda|cheddar/, "fromage"],
+    [/poulet|pollo|dinde|pavo|boeuf|ternera|porc|cerdo|jambon|jamon|chorizo|steak|viande|hache|lomo|saucisse|\bveau|agneau|lapin/, "viande"], [/thon|atun|saumon|salmon|sardin|poisson/, "poisson"],
+    [/tomate|carotte|zanahoria|courgette|calabac|poivron|pimiento|brocoli|epinard|espinaca|salade|lechuga|oignon|cebolla|concombre|pepino|champignon|haricots? verts?|poireau|legume|verdura|ratatouille|gazpacho/, "legume"],
     [/banane|platano|pomme|manzana|orange|naranja|fraise|fresa|kiwi|myrtille|arandano|avocat|aguacate|raisin|fruit|citron|limon/, "fruit"],
-    [/coca|biere|cerveza|jus|zumo|eau|agua|soda|boisson/, "boisson"], [/sauce|salsa|houmous|hummus|confiture|miel|beurre de cacahuete|mayonn|ketchup|moutarde/, "sauce"],
+    [/coca|biere|cerveza|jus|zumo|\beaux?\b|\bagua\b|soda|boisson/, "boisson"], [/sauce|salsa|houmous|hummus|confiture|miel|beurre de cacahuete|mayonn|ketchup|moutarde/, "sauce"],
     [/riz|arroz|pate|pasta|pain|pan |avoine|avena|lentille|pois chiche|quinoa|cereale|tortilla de ble|galleta/, "feculent"], [/surgel|congel/, "surgele"]];
   for (const [re, c] of R) if (re.test(n)) return c; return "autre";
 }

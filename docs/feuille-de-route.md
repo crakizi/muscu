@@ -29,7 +29,7 @@ La liste complète, avec les preuves, est dans `checklist-securite.md` ; les rè
 ## Maintenant (décisions de Vuthy attendues)
 1. **Design façon Liftin'** : accent bleu choisi (26/11), 2ᵉ passe (séance à grosses lignes, cartes illustrées, 5 onglets), puis publier.
 2. **Corriger** le test « Copier hier retire du frigo » (l'app marche).
-3. **Alléger le Frigo** (65 boutons → un tap sur l'aliment ouvre ses actions, frigo 3D derrière une icône).
+3. ~~**Alléger le Frigo**~~ **codé le 25/12** (`claude/frigo-liste`, pas publié) : liste avec gestes, frigo 3D derrière une icône.
 4. **Nutrition** : « Mes besoins » ramené dans Nutrition ; supprimer l'ancienne `viewKitchen`.
 5. **Programmes** cardio / HIIT / camp / abdos (après validation de la liste) : un minuteur, 3 modes, 2 boutons visibles, séance comptée « cardio » pour la nutrition.
 6. **Amis** : activer les comptes dans Supabase, tester en vrai, fusionner.
@@ -37,6 +37,8 @@ La liste complète, avec les preuves, est dans `checklist-securite.md` ; les rè
 ## Ensuite (idées validées ou issues des analyses, à proposer à Vuthy une par une)
 - **Décidé le 19/12 (`decisions.md`, « Idées des applis d'Asie… »)** : étape 1 de la nutrition → huile de cuisson, lisser un écart, compléments (Pro) (**en ligne le 19/12**, version `1797654591`) ; étape 5 → pastille « Huile et sauce cachées ? » après la photo IA (pas codée) ; Ma salle → salles connues de tous les pays (**en ligne le 19/12**).
 - **À ne pas oublier (Vuthy, 19/12)** : lot « sons et notifications » de la séance → case « Sons et vibrations » à part et rangée par catégorie, décompte 5-4-3-2-1, ligne Voix, « Couper tous les sons et vibrations », « Couper toutes les notifications », voix du coach proposée à la fin de la 1re séance, musique jamais en pause ; vérifier la vibration en mode silencieux et en Concentration. Le groupe de notifications « Nutrition et cuisine » attend les choix de Vuthy.
+- **À ne pas oublier (Vuthy, 25/12)** : la petite animation d'explication (comme celle des gestes du frigo) la 1re fois qu'on ouvre chaque nouvel onglet ou chaque nouvelle fonction ; où et comment, à décider avec lui. Pas maintenant.
+- **À ne pas oublier (Vuthy, 25/12)** : l'agencement complet d'Explorer sera refait par lui quand le catalogue sera fini (programmes, diètes, exercices, recettes) ; la version du 25/12 est volontairement simple.
 - Bilan hebdo expliqué avec historique des décisions (Carbon) ; phases de diète avec date de fin (Carbon).
 - Base d'aliments Ciqual (France) et BEDCA (Espagne), en plus d'Open Food Facts. → **Ciqual (France) et USDA (États-Unis) en ligne le 18/12** ; Espagne : valeurs françaises avec les noms espagnols en attendant (BEDCA pas fait).
 - Saisie IA en langage naturel découpée en aliments modifiables, partout (MacrosFirst).

@@ -118,7 +118,7 @@ _Relevé du 24/12/2026 : **276 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Coach : un bilan du lundi gratuit, calculé sans IA (poids tendance, objectif ajusté, rien ne change sans « Accepter ») ; un seul coach à qui on parle, en Pro, pour le sport et la nutrition (connaît séance, frigo, budget, profil ; propose, ne change rien sans « oui » ; aucun conseil médical ; si seule la nutrition est cochée, il ne parle que de nutrition)
 - 18/12 — Ordre de construction : 1) suivi de base (journal, base France + États-Unis, code-barres, profil, bilan du lundi) ; 2) recettes ; 3) courses + frigo + prix « ≈ » ; 4) diètes ; 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach) ; 6) plus tard : drive, frigo dessiné, mascotte
 
-## Cuisine (19)
+## Cuisine (22)
 
 - 21/11 — Photos des plats créées avec Pollinations ; la clé se saisit dans le Profil
 - 22/11 — « Copier hier » retire aussi les aliments du frigo
@@ -139,6 +139,9 @@ _Relevé du 24/12/2026 : **276 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Diètes et recettes : récupérées partout sur Internet (sites, blogs, réseaux sociaux, vidéos, applis) en gardant plats, ingrédients et quantités, textes réécrits, jamais de photos ni de données d'utilisateurs copiées ; **chacun voit d'abord celles de son pays** (deviné comme « Pays des aliments », modifiable), avec des ingrédients trouvables dans ses magasins ; les cuisines des autres pays restent accessibles
 - 18/12 — Images des diètes et recettes (ferme Q47) : **vraies photos réalistes** faites par IA, jamais de dessins ; on **alterne au hasard** les vues (de dessus, de 3/4, de côté) et on **change le décor** (tables, nappes, planches, couverts, assiettes, petits objets ou ingrédients derrière), parfois très épuré ; jamais de personnes, de mains, de texte ni de logo ; aucune image n'entre dans l'app sans le choix de Vuthy, poids annoncé (≈ 45 à 65 Ko par photo sur iPhone)
 - 24/12 — Diètes santé (précise le 18/12) : au lancement, **aucun nom de maladie** : « Index glycémique bas », « Pauvre en sel (type DASH) », « Riche en fibres, peu de graisses saturées » ; « Sans gluten », « Sans lactose » et « Pauvre en FODMAP » gardent leur nom ; source affichée et phrase « à faire avec ton médecin… » gardées ; diètes **fixes**, l'IA ne les adapte jamais à une maladie ; **grossesse retirée du lancement** ; noms de maladies seulement plus tard, après relecture par une diététicienne
+- 25/12 — Nouveau frigo : les 12 écrans choisis tels quels ; deux sortes de dates ; messages seulement dans l'onglet Frigo sauf choix de la personne ; « Activer / Plus tard » ; gestes montrés une fois ; frigo 3D derrière une icône (détail : `decisions.md`, 25/12)
+- 25/12 — Onglets de la Cuisine : Frigo · Ma semaine · Courses ; les recettes vont dans Explorer, avec une seule fiche recette partout (remplace « Frigo · Recettes · Plan · Courses »)
+- 25/12 — Tout agit sur tout dans les deux sens (diète, courses, budget, habitudes, séance, frigo), budget → diète et habitudes → diète compris
 
 ## Muscu (147)
 

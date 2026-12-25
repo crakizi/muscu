@@ -97,6 +97,26 @@ _Choix définitifs de Vuthy (18/12 avec Claude, détails le 19/12 vers 2 h 30 su
 | 7 | Sons et vibrations | **Une case à part dans Profil › Réglages, juste sous « Notifications »** (sort de Réglages muscu : change la décision du 10/12). Rangée par catégorie : **Séance** (les 8 réglages du 10/12 ; les bips à 10 s et 5 s deviennent un **décompte 5-4-3-2-1**, un bip par seconde, chiffres en grand, son de fin différent, la voix compte si elle est allumée, éteint au départ ; nouvelle ligne **Voix**) ; **Nutrition et cuisine** (bip du scanner, vibrations à l'ajout et à l'objectif, gestes du frigo : détail à décider plus tard avec Vuthy) ; **Général** (vibration des boutons). Tout en bas, petit et gris : « Couper tous les sons et vibrations ». Dans Réglages muscu : « Sons de la séance › » mène à la partie Séance. À vérifier : vibration en mode silencieux et en Concentration. **Pas codé le 19/12 (Q62), à ne pas oublier.** Planche privée : `.private/propositions/2026-12-18-notifications-sons-ajouts-v2.png`. |
 | 8 | Notifications | Les 3 profils (Discret, Normal par défaut, Coach) et « Personnaliser » restent. Tout en bas, petit et gris : « Couper toutes les notifications », avec la confirmation « Tu ne recevras plus rien, même la fin du repos. Couper ? ». Un groupe **« Nutrition et cuisine »** dans Personnaliser : **son contenu se décidera plus tard avec Vuthy, ne pas le coder avant** (pistes : bilan du lundi, repas pas noté, pesée, frigo à finir, compléments). |
 
+## Nouveau frigo, tout est relié, Explorer (Vuthy, 25/12/2026, 2 h 28 à 3 h 30)
+
+_Choix faits sur maquettes, avec Claude. Codés la nuit même sur `claude/frigo-liste`, pas publiés. Ne pas les reposer._
+
+| N° | Sujet | Décision |
+|---|---|---|
+| 1 | Écrans du frigo | Les 12 écrans tels quels : liste Frigo / Congélo / Placard, gestes, « Combien ? », ajout par petites icônes, « Tout ranger », frigo vide, congeler, placard en 3 états, restes, « Mon frigo en <mois> » |
+| 2 | Ce qui compte le plus | Rester épuré, facile pour tout le monde, ne jamais perdre la personne ; un frigo relié à toute la nutrition et au profil |
+| 3 | Deux sortes de dates | « À consommer jusqu'au » (stricte) et « De préférence avant » (souvent bon après) ; l'app choisit, la personne peut changer |
+| 4 | Jamais compté deux fois | « Déjà noté depuis le frigo ? » ; ranger ses courses ne les rachète pas |
+| 5 | Messages du frigo | Seulement dans l'onglet Frigo. Ailleurs (Journal, Accueil, notification) si la personne le choisit, demandé une fois quand elle s'en sert beaucoup |
+| 6 | Première fois | « Activer mon frigo » ou « Plus tard », puis les 3 gestes montrés, une seule fois ; revoir depuis les réglages |
+| 7 | Frigo 3D | Gardé, derrière une petite icône ; le frigo dessiné à étagères viendra plus tard |
+| 8 | Tout agit sur tout, dans les deux sens | Diète, courses, budget, habitudes, séance, frigo : un changement met le reste à jour, protéines et calories du jour gardées |
+| 9 | Budget → diète | Demander moins de dépense remplace des aliments de la semaine, montrés un par un, « Garder » ou « Annuler » |
+| 10 | Habitudes → diète | « Créer ma diète » part de ce que la personne mange déjà |
+| 11 | Onglets de la Cuisine | **Frigo · Ma semaine · Courses** (remplace les 4 onglets de novembre) |
+| 12 | Explorer | Tout ce qu'on découvre et choisit (diètes, recettes, programmes, favoris) ; Nutrition › Cuisine = la vie de tous les jours. Une seule fiche recette partout. Version simple pour l'instant |
+| 13 | Plus tard | Petite animation d'explication à la 1re ouverture de chaque nouvel onglet ou fonction ; agencement complet d'Explorer refait par Vuthy |
+
 ## Sécurité, âge et diètes santé (Vuthy, 24/12/2026)
 | Sujet | Décision |
 |---|---|

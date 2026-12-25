@@ -76,6 +76,9 @@ async def main():
       # 4. base pas encore chargée (ou pays États-Unis) : comme avant, rien ne casse
       st = await J("(() => { const s = AL.state; AL.state = 'loading'; const r = alSameFood('Riz blanc, cuit, sans sel ajouté'); AL.state = s; return r; })()")
       check("base pas encore là : pas d'autre nom, pas d'erreur", st == [])
+      # 5. rayon deviné : « bœuf » n'est pas un œuf, « veau » et « poireau » ne sont pas de l'eau
+      ry = await J("['Bœuf haché 5%','Œufs','Rôti de veau','Poireau','Eau minérale','Gâteau'].map(guessCat)")
+      check("rayon deviné : bœuf et veau en viande, poireau en légume, eau en boisson", ry == ["viande", "oeufs", "viande", "legume", "boisson", "autre"], ry)
       check("aucune erreur de page", not errs, errs[:3])
       await b.close()
   finally:
