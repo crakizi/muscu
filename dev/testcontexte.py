@@ -5,7 +5,7 @@
 #  4) plus de prénom, de salle ni de profil personnel dans le code de l'app.
 # Lancer : cd dev && python3 build.py --local && PORT=8872 python3 testcontexte.py     Aucun appel à une vraie IA.
 import asyncio, json, os, re, socket, subprocess, sys, time
-D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8872")); CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8872")); CHROME = (os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 RES = {"ok": 0, "bad": []}
 def check(name, cond, info=""):
   print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:700]})" if info != "" and not cond else ""), flush=True)

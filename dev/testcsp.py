@@ -3,7 +3,7 @@
 # Lancer : cd dev && python3 build.py --pwa && PORT=8895 python3 testcsp.py      (DIST=<dossier> : autre version, pour montrer le défaut d'avant)
 import asyncio, glob, json, os, re, socket, subprocess, sys, time
 from urllib.parse import urlparse
-D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8895")); DIST = os.environ.get("DIST", D + "/dist"); BASE = f"http://127.0.0.1:{PORT}"; CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8895")); DIST = os.environ.get("DIST", D + "/dist"); BASE = f"http://127.0.0.1:{PORT}"; CHROME = (os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 RES = {"ok": 0, "ko": 0}
 def check(n, c, x=""):
   print(("OK   " if c else "FAIL ") + n + ("" if c or x == "" else f"  ({str(x)[:700]})"), flush=True); RES["ok" if c else "ko"] += 1

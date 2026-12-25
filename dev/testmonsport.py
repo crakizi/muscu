@@ -1,6 +1,6 @@
 # « Mon entraînement » : une seule question du coach (autres sports), la carte du Profil, et ce que le coach reçoit. PORT=8957 python3 testmonsport.py
 import asyncio, json, os, socket, subprocess, sys, time
-D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8957")); CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; SHOT = os.environ.get("SHOT")
+D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8957")); CHROME = (os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"); SHOT = os.environ.get("SHOT")
 RES = {"ok": 0, "bad": []}
 def check(name, cond, info=""):
   print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:500]})" if not cond else ""), flush=True)

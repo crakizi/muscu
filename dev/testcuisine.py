@@ -8,7 +8,7 @@ async def main():
   def check(name, cond, info=""): (ok if cond else bad).append(name + (f" [{info}]" if info and not cond else ""))
   try:
     async with async_playwright() as p:
-      b = await p.chromium.launch(executable_path=next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None), args=["--no-sandbox", "--use-gl=swiftshader", "--ignore-gpu-blocklist"])
+      b = await p.chromium.launch(executable_path=os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None), args=["--no-sandbox", "--use-gl=swiftshader", "--ignore-gpu-blocklist"])
       pg = await b.new_page(viewport={"width": 390, "height": 844}); errs = []
       pg.on("pageerror", lambda e: errs.append("PAGEERR " + str(e)))
       await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.wait_for_timeout(600)

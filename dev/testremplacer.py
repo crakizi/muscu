@@ -21,7 +21,7 @@ async def main():
   srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
   try:
     async with async_playwright() as p:
-      b = await p.chromium.launch(executable_path="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args=["--headless=new"])
+      b = await p.chromium.launch(executable_path=(os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"), args=["--headless=new"])
       pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); errs = []
       pg.on("pageerror", lambda e: errs.append(str(e)))
       ev = pg.evaluate

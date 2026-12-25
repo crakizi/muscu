@@ -10,7 +10,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
 D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8861")); PART = os.environ.get("PART", ""); OLD = os.environ.get("OLD", "278fea7")
-ANCIEN = bool(os.environ.get("ANCIEN")); BASE = f"http://127.0.0.1:{PORT}"; CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; SHOTS = os.environ.get("SHOTS", "")
+ANCIEN = bool(os.environ.get("ANCIEN")); BASE = f"http://127.0.0.1:{PORT}"; CHROME = (os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"); SHOTS = os.environ.get("SHOTS", "")
 RES = {"ok": 0, "bad": []}
 def check(name, cond, info=""):
   print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:500]})" if info != "" and not cond else ""), flush=True)

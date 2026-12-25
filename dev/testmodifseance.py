@@ -7,7 +7,7 @@
 import asyncio, json, os, re, socket, subprocess, sys, time
 
 D = os.path.dirname(os.path.abspath(__file__)); PWA = bool(os.environ.get("PWA")); PAGE = "dist/index.html" if PWA else "index.local.html"
-PORT = int(os.environ.get("PORT", "8841")); SHOTS = os.environ.get("SHOTS", ""); CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+PORT = int(os.environ.get("PORT", "8841")); SHOTS = os.environ.get("SHOTS", ""); CHROME = (os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 RES = {"ok": 0, "bad": []}; LOW, SEEN = [], []
 def check(name, cond, info=""):
   print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:3000]})" if info != "" and not cond else ""))

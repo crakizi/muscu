@@ -3,7 +3,7 @@ from playwright.async_api import async_playwright
 PORT = os.environ.get("PORT", "8771"); SH = "shots/nutrition/"; os.makedirs(SH, exist_ok=True)
 async def main():
   async with async_playwright() as p:
-    b = await p.chromium.launch(executable_path=next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None), args=["--no-sandbox"])
+    b = await p.chromium.launch(executable_path=os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None), args=["--no-sandbox"])
     pg = await b.new_page(viewport={"width":390,"height":844}); errs=[]; fails=[]
     pg.on("pageerror", lambda e: errs.append("PAGEERR "+str(e)))
     def ok(c, m):

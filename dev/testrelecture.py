@@ -3,7 +3,7 @@
 # Lancer : cd dev && python3 build.py --pwa && PORT=8890 python3 testrelecture.py
 import asyncio, json, os, subprocess, sys, time
 D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8890")); URL = "https://faux.supabase.test"
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; RES = {"ok": 0, "bad": []}
+CHROME = (os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"); RES = {"ok": 0, "bad": []}
 def check(n, c, x=""):
   print(("OK   " if c else "FAIL ") + n + ("" if c or x == "" else f"  ({str(x)[:400]})")); RES["ok"] += bool(c); c or RES["bad"].append(n)
 async def main():

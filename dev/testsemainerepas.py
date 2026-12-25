@@ -5,7 +5,7 @@ import asyncio, os, subprocess, sys, time
 from playwright.async_api import async_playwright
 D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8811")); PARTS = (sys.argv[1] if len(sys.argv) > 1 else "ABCDEFHI").upper()
 SHOTS = os.path.join(D, "shots", "semaine")
-CHROME = next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None)
+CHROME = os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None)
 SEMAINE = """(n = 5) => { const t = todayKey(), J = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
   const R = (meal, name, kcal, p, c, f, ings) => ({ meal, name, kcal, p, c, f, ingredients: ings.map(([name, g]) => ({ name, g })) });
   const j = i => { const k = addDays(t, i - 1); return { day: J[parseKey(k).getDay()], date: k, meals: [
