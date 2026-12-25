@@ -30,8 +30,8 @@ const CS_T = {
   poisfume: { d: [[3, "M"], [60, "F"], null, [2, "L"]], k: "dlc" },     // M très périssable sans date 3 j (F dit 14 j) ; F 2 mois
   poisboite: { d: [null, null, [1825, "F"], [2, "L"]], k: "ddm", s: 1 }, // F placard 5 ans, ouverte 3-4 j ; L 2 j
   oeuf: { d: [[21, "F"], null, null, null], k: "ddm" },                 // F 3-5 semaines, G 3 semaines ; pas au congélateur en coquille
-  oeufdur: { d: [[7, "G"], null, null, null], k: "dlc" },               // F et G 1 semaine
-  oeufcasse: { d: [[2, "F"], [365, "F"], null, null], k: "dlc" },       // F jaunes et blancs crus 2-4 j, 1 an
+  oeufdur: { d: [[4, "G"], null, null, null], k: "dlc" },               // F et G 1 semaine ; ramené à 4 j par prudence
+  oeufcasse: { d: [[1, "F"], [365, "F"], null, null], k: "dlc" },       // F jaunes et blancs crus 2-4 j, 1 an ; ramené à 1 j par prudence
   oeufcru: { d: [null, null, null, null], k: "dlc" },                   // préparations maison à l'œuf cru : pas de source réutilisable
   lait: { d: [null, null, null, [2, "L"]], k: "dlc" },
   uht: { d: [null, null, null, [2, "L"]], k: "ddm" },
