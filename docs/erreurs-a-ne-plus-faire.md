@@ -1,6 +1,6 @@
 # Erreurs à ne plus faire
 
-_56 règles au 25/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_57 règles au 25/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi** : lire le bloc 1 au démarrage, puis le bloc qui correspond à sa tâche. Après chaque erreur (vue par Vuthy, un test ou une relecture), ajouter tout de suite une ligne : la règle à suivre, puis ce qui s'était passé.
 
@@ -40,10 +40,11 @@ _56 règles au 25/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 29/11 | Vérifier que la photo montre le bon mouvement et le bon matériel, sinon mettre la silhouette | Une variante sans photo montrait celle d'un autre matériel ; une autre photo montrait le mauvais mouvement |
 | 27/11 | Vérifier l'affichage sur Mac avec le moteur de Safari, pas seulement avec Chrome | Bande blanche et barre d'onglets mal placée dans Safari et l'app Mac, signalées par Vuthy après la publication |
 
-## 4. Tests et captures (18)
+## 4. Tests et captures (19)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
+| 25/12 | Un test qui crée un dossier temporaire l'efface à la fin, même s'il échoue (`atexit`) | `testcomptes.py` laissait 174 Mo à chaque lancement : 41 copies, 7 Go, sur un disque presque plein |
 | 12/12 | Regarder la liste des fichiers avant d'enregistrer le lot, pas y laisser ceux que les tests régénèrent | Le rapport d'accessibilité régénéré par les tests avait été ajouté par erreur ; il a fallu le retirer du lot |
 | 11/12 | Si un test ne rend pas la main, chercher un processus du Chrome de test resté ouvert, pas conclure à un échec | Un petit processus de rapport de plantage gardait la sortie du navigateur et bloquait le test |
 | 11/12 | Relancer le serveur Expo après chaque changement dans `mobile/` quand il est lancé avec `CI=1` | Dans ce mode, Expo ne relit pas le code modifié : on regarde l'ancienne version |

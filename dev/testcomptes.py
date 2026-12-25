@@ -5,7 +5,7 @@
 # L'ancienne version (OLD, par défaut 278fea7) est construite à part et servie sur /old/ : mêmes données locales, pour essayer la mise à jour.
 # Lancer : cd dev && python3 build.py --pwa && PORT=8861 python3 testcomptes.py          (une partie : PART=1, 2 ou 3)
 #          montrer le défaut d'avant : ANCIEN=1 PORT=8861 PART=1 python3 testcomptes.py   (l'ancienne version, des échecs attendus)
-import asyncio, base64, json, os, shutil, socket, subprocess, sys, tempfile, threading, time
+import asyncio, atexit, base64, json, os, shutil, socket, subprocess, sys, tempfile, threading, time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -72,7 +72,8 @@ class H(SimpleHTTPRequestHandler):
     self.out(404, {})
 
 def build_old():
-  t = tempfile.mkdtemp(prefix="testcomptes-"); subprocess.run(f"git -C '{D}/..' archive {OLD} dev | tar -x -C '{t}'", shell=True, check=True)
+  t = tempfile.mkdtemp(prefix="testcomptes-"); atexit.register(shutil.rmtree, t, ignore_errors=True) # 174 Mo : effacé à la fin, même après un échec
+  subprocess.run(f"git -C '{D}/..' archive {OLD} dev | tar -x -C '{t}'", shell=True, check=True)
   shutil.copytree(os.path.join(D, "vendor"), os.path.join(t, "dev", "vendor"), dirs_exist_ok=True); r = subprocess.run([sys.executable, "build.py", "--pwa"], cwd=os.path.join(t, "dev"), capture_output=True, text=True); assert r.returncode == 0, r.stderr[-600:]
   return os.path.join(t, "dev", "dist")
 
