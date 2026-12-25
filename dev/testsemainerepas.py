@@ -58,6 +58,8 @@ async def main():
         n0 = await pg.evaluate("day(addDays(todayKey(), -1)).entries.length"); await pg.click(".smday [data-act=mpEat][data-d='0'][data-m='0']"); await pg.wait_for_timeout(120)
         h = await pg.evaluate("day(addDays(todayKey(), -1)).entries"); check("un repas d'hier se note hier", len(h) == n0 + 1)
         check("ingrédient inconnu : fibres et sel absents", "fib" not in h[-1]["per100"] and "salt" not in h[-1]["per100"], str(h[-1]["per100"]))
+        r = await pg.evaluate("""() => { const t = todayKey(), d = clone(day(t)); d.entries.push(makeEntry({ name: 'Flocons et skyr', per100: { kcal: 90, p: 1, c: 20, f: 0 } }, 100, 'Dîner')); saveDay(t, d); return smNoted(smPlan(), 1, 0); }""")
+        check("le même nom noté à un autre repas ne coche pas ce repas", r is False)
         # remplacer un repas
         await pg.evaluate("ACT.smRepOpen({ dataset: { d: '2', m: '1' } })"); await pg.wait_for_timeout(250); s = await txt(pg, "#sheet")
         nopt = await pg.locator("#sheet .smopt").count(); check("remplacer : plusieurs idées", nopt >= 2, s[:200])

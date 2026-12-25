@@ -39,7 +39,7 @@ function smPlan() {
 }
 const smSave = P => { const Q = clone(P); if (Q.rec) { delete Q.rec; Q.days.forEach(d => delete d.date); } Store.set("mealplan", Q); };
 const smPm = (P, di, mi) => `${P.created || 0}:${P.days[di].date}:${mi}`;
-function smEntry(P, di, mi) { const m = P.days[di].meals[mi], id = smPm(P, di, mi), n = normN(m.name); const es = day(P.days[di].date).entries || []; return es.find(e => e.pm === id) || es.find(e => !e.pm && normN(e.name) === n) || null; }
+function smEntry(P, di, mi) { const m = P.days[di].meals[mi], id = smPm(P, di, mi), n = normN(m.name); const es = day(P.days[di].date).entries || []; return es.find(e => e.pm === id) || es.find(e => !e.pm && normN(e.name) === n && (!e.meal || mealSlot(e.meal) === mealSlot(m.meal))) || null; }
 const smNoted = (P, di, mi) => !!smEntry(P, di, mi);
 const smSkip = P => (di, mi) => P.days[di].date < todayKey() || !!P.days[di].meals[mi].other || smNoted(P, di, mi);
 // jour du plan pour une date (accueil.js : « prochain repas »)
