@@ -14,6 +14,7 @@ Les sources sont privées, sur le Mac de Vuthy, dans le dossier principal `~/App
 - Lire `docs/questions-tranchees.md` (ne pas rouvrir ce qui est décidé), `docs/questions-ouvertes.md`, `docs/erreurs-a-ne-plus-faire.md` et `.private/projet/mes-idees.md` : chercher ce que Vuthy a déjà dit de cette fonction.
 
 ## 2. Trouver les sources
+0. **La carte du domaine** : `.private/cartes/<domaine>.md`, qui donne les chemins exacts. N'ouvrir que les fichiers utiles à la fonction.
 1. **L'index** : `.private/analyses/concurrents/references-concurrents.md`, section de la fonction : partie de la base, fiches, captures et avis par appli.
 2. **Le détail**, depuis `~/Applications/Muscu-projet` (environ 1 min) :
    ```
@@ -68,6 +69,7 @@ _Date · question posée · sources : N fiches lues, N captures ouvertes, N avis
 ```
 
 ## 5. Après
+- Ajouter la nouvelle comparaison dans la ou les cartes concernées (`.private/cartes/`), le jour même.
 - La partie 4 respecte les 3 règles de `CLAUDE.md` : un écran = un but, 2 ou 3 actions visibles. On ne copie ni textes, ni images, ni style exact.
 - Montrer à Vuthy en français simple : le tableau court, les captures des autres, 2 ou 3 options en maquettes, puis l'avis de Claude. Pas de code avant son choix.
 - Ajouter ses questions dans `docs/questions-ouvertes.md` **sans nom d'appli** ; quand il décide, les déplacer dans `docs/questions-tranchees.md`.

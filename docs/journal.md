@@ -2,6 +2,17 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 26/12/2026 — Après une coupure du PC : envoi toutes les heures et sauvegarde automatique (organisation, aucun code)
+- **Contrôle** : aucun fichier perdu ni abîmé, dépôt sain.
+- **Règle demandée par Vuthy** : pendant une longue tâche, chaque session envoie sa branche sur GitHub au moins toutes les heures, jamais `main` (`CLAUDE.md`, `docs/regles.md`, skill `livrer`).
+- **Sauvegarde automatique du PC** : toutes les heures et au démarrage, vers deux espaces en ligne privés ; 7 jours gardés. Ce n'est qu'une copie : le projet ne se travaille jamais dedans.
+
+## 26/12/2026 — Accès à tout le dossier `Projets`, et une carte de sources par agent (organisation, aucun code)
+- **Demandes de Vuthy** : toutes les sessions et tous les sous-agents peuvent lire tout `Projets`, mais aucun ne relit tout à chaque tâche.
+- **Une carte par domaine** dans `.private/cartes/` (privé) : nutrition, cuisine, muscu, programmes, amis, design, testeur, course et autres sports. Chaque carte donne les chemins exacts des idées, analyses, avis, recherches, tableurs et cahiers du domaine.
+- **Règle** dans `CLAUDE.md`, les 8 agents et les skills `comparer-aux-concurrents` et `livrer` : lire le plan, la carte, puis seulement les fichiers utiles ; compléter la carte ; finir par « Sources lues ». Toute nouvelle recherche s'ajoute à la carte le jour même.
+- L'agent `memoire` contrôle les cartes avec `.private/outils/memoire/cartes.py`. Rien n'a été supprimé ni déplacé.
+
 ## 25/12/2026 — « Mes besoins du jour » dans le Journal (branche `claude/besoins-journal`, en ligne le 25/12, version `1798203544`)
 - **Choix de Vuthy** : la carte quitte la Cuisine (bas de Ma semaine) pour le Journal : pli « Mes besoins : fibres, sucres, sel… » de la carte principale, puis « Tous mes besoins du jour ». Même contenu, rien de retiré, aucun bouton visible en plus. Le test des boutons ne compte plus ceux d'un pli fermé : limite 20 → 17, aussi stricte qu'avant.
 - **iPhone** : une ligne « Mes besoins du jour » sous « Mangé » ouvre la même partie de la page web. Les anciens liens vers « besoins » mènent au Journal.

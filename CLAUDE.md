@@ -44,6 +44,12 @@ Pour les photos des recettes et des diètes (vraies photos réalistes, Q47), Cla
 - Gemini (catégorie F) reste en renfort pour chercher des pistes de visuels.
 - **Suivi** : le compte-rendu porte la ligne « ChatGPT : N images, X gardées, Y refaites ».
 
+## Rien de perdu : envoyer le travail toutes les heures (demande de Vuthy, 26/12/2026, après une coupure du PC)
+**Pour toutes les sessions et tous les sous-agents** : pendant une longue tâche, enregistrer le travail (commit) et l'envoyer sur GitHub **au moins toutes les heures**, et toujours avant de s'arrêter. Sur sa branche, **jamais sur `main`**. Un travail pas fini s'envoie aussi, avec « En cours : … » dans le message.
+- **Avant chaque envoi** : relire le diff ; aucune clé, aucune donnée personnelle, aucun nom d'appli concurrente ; ajouter les fichiers un par un, jamais `.private/`, `CLAUDE.local.md` ni la mémoire. Un doute : ne pas envoyer, le dire à Vuthy.
+- Un sous-agent qui ne doit pas toucher à git rend son travail au moins toutes les heures ; la session qui l'a lancé l'envoie.
+- Ce qui n'est pas dans le dépôt est copié chaque heure par la sauvegarde automatique du PC (voir `../LISEZ-MOI.md`). Un long calcul doit écrire ses résultats au fur et à mesure, dans `Projets`, jamais seulement dans un dossier temporaire.
+
 ## Organisation
 - **Coordination** = la session principale : elle reçoit les demandes de Vuthy, les répartit aux sous-agents de domaine (`.claude/agents/` : nutrition, cuisine, muscu, programmes, amis, design, testeur, memoire), vérifie, fusionne et publie (skill `publier`).
 - **Domaines** = un sous-agent ou une session par domaine, sur sa branche `sec/<domaine>` (worktree conseillé pour travailler en parallèle), qui livre avec la skill `livrer`.
@@ -60,6 +66,22 @@ Pour les photos des recettes et des diètes (vraies photos réalistes, Q47), Cla
 - **`natif/`** (même endroit, pas dans git) : copie du projet Xcode de l'app Mac et de l'ancienne app iOS.
 - **Autres dossiers de `~/Applications`** : copies de travail git, outils et sauvegardes ; liste dans `docs/ETAT.md`, « Où sont les choses ».
 - **Ranger** : ne rien supprimer ; le vieux va dans `archive/` ; après un déplacement, corriger tous les chemins et vérifier par une recherche.
+
+## Tout le dossier `Projets` fait partie du projet (demande de Vuthy, 26/12/2026)
+Sur le PC, `App` est rangé dans le dossier `Projets`, avec d'autres dossiers aussi importants. **Toutes les sessions et tous les sous-agents peuvent y lire et y chercher sans demander.** **Mais personne ne relit tout à chaque tâche** : on passe par les cartes (section suivante). Les dossiers :
+- `../Visuels` (vidéos et modèles 3D des exercices), `../Icones`, `../Images-Telechargements-Mac` (plats, Kettle), `../Design-pour-Cowork` (pistes de design) ;
+- `../WDA` (captures des autres applis), `../Recherches Gemini et Astra`, `../Sauvegardes`, `../_archives-du-Mac` (tout l'ancien du Mac) ;
+- `../CLAUDE.md` (consignes du dossier `Projets`).
+
+Ne rien y supprimer ni déplacer ; ne pas modifier `_archives-du-Mac`. Tout y est privé : rien n'en sort vers le dépôt public. Depuis un worktree, `../` ne mène pas au bon endroit : partir du dossier principal `App`.
+
+## Les sources : une carte par agent (demande de Vuthy, 26/12/2026)
+`.private/cartes/` contient une carte courte par domaine : `nutrition`, `cuisine`, `muscu`, `programmes`, `amis`, `design`, `testeur`, `course-autres-sports`. Chaque carte donne les chemins exacts des idées de Vuthy, des analyses des autres applis, des avis, des recherches, des Sheets et des cahiers du domaine. **À chaque tâche, pour toutes les sessions et tous les sous-agents :**
+1. Lire `../LISEZ-MOI.md`, puis la carte du domaine, puis **seulement** les fichiers de la carte qui concernent la tâche.
+2. Chercher toujours à partir d'un sous-dossier précis (une recherche s'arrête à 100 résultats).
+3. S'il manque quelque chose : chercher ailleurs dans `Projets`, toujours avant de dire qu'un fichier manque, puis l'ajouter à la carte.
+4. Le compte rendu donne les idées de Vuthy concernées, ce que font au moins 3 autres applis, les avis des utilisateurs, puis une ligne « Sources lues : … ». Noms d'applis : dans le rapport et `.private/` seulement, jamais dans un fichier public.
+5. **Nouvelle recherche, analyse ou relevé rangé : l'ajouter le jour même** dans la ou les cartes concernées. Contrôle des chemins : `python3 -I -X utf8 .private/outils/memoire/cartes.py`.
 
 ## Commandes utiles
 - Compiler : `cd dev && python3 build.py --local` (copier/lier `../vendor`, `../icons` dans `dev/` si absents).
