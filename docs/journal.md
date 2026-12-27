@@ -27,11 +27,12 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Assistant** : il répond dans la langue de l'app.
 - **À valider** : V488 à V491. **Pas fait** : écrans natifs de l'iPhone, recettes et diètes (pas de champ de recherche aujourd'hui).
 
-## 27/12/2026 — Suite du correctif allergies : fausses alertes retirées (branche `correctif/allergies-2`, pas publié)
+## 27/12/2026 — Suite du correctif allergies : fausses alertes retirées (branche `correctif/allergies-4`, qui contient `-2` et `-3` ; pas publié)
 - **Défaut arrivé en ligne avec la version `1798406893`** : « brochet » attrapait aussi « brochette ». Sept fiches françaises (porc, bœuf, volaille, agneau, mixte, crevettes, yakitori) alertaient « Poisson » à tort, et « Tourteau » alertait « Gluten ». Des alertes en trop, aucun danger caché. Trouvé par la relecture après publication.
 - **Correction** : mots exacts pour « brochet » et « tourte ». Toutes les fiches qui alertent en plus depuis le 25/12 ont été relues une par une (France 3 323, États-Unis 1 500).
 - **À savoir** : la version `1798406893` contient aussi une liste de magasins allemands, visible seulement si la langue ou le pays est allemand.
-- **Tests** : `testallergies.py` 65 sur 65 (8 contrôles de plus).
+- **Autres fausses alertes, plus anciennes, retirées** : laitue, haricot beurre, sucre glace, marron glacé, laitance (« Lait ») ; courge spaghetti, paneer, fruit à pain, farine de manioc ou de pomme de terre (« Gluten ») ; courge saint-Jacques (« Mollusques »). « Paneer » alerte « Lait » par son nom. Relu : « glace au sucre » et « donut glacé au sucre » alertent toujours.
+- **Tests** : `testallergies.py` 67 sur 67 ; comparaison avant / après sur quatre pays : 36 alertes retirées, toutes relues, aucune vraie ; profil nutrition 60, scénarios 83, aliments 39, noms du frigo 18.
 
 ## 27/12/2026 — Correctif de sécurité : alertes allergie complétées (branche `correctif/allergies`, en ligne le 27/12, version `1798406893`)
 - **Défaut corrigé** : « Églefin » était jugé sûr pour une allergie au poisson. Dans la base française, 105 poissons et fruits de mer, 14 pains et des laitages n'alertaient pas non plus (la plupart étaient notés « à vérifier »).
