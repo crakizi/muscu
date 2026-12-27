@@ -5621,5 +5621,11 @@
 "U.S. Department of Agriculture, Agricultural Research Service · domaine public (CC{0} {1}).": "U.S. Department of Agriculture, Agricultural Research Service · public domain (CC{0} {1}).",
 "même la fin du repos. Couper ?": "even the end of rest. Turn off?",
 "pas comptés : {s}": "not counted: {s}",
-"Il faut internet une première fois pour cette langue.": "You need internet the first time you use this language."
+"Il faut internet une première fois pour cette langue.": "You need internet the first time you use this language.",
+"{s} · deviné d'après ton téléphone": "{s} · guessed from your phone",
+"{0} oz": "{0} oz",
+"{0} lb": "{0} lb",
+"{0} gal": "{0} gal",
+"{0} fl oz": "{0} fl oz",
+"{0} aliments · Anses, Table Ciqual {1} · noms espagnols reconnus · gardée sur ton appareil": "{0} foods · Anses, Ciqual table {1} · Spanish names recognized · saved on your device"
 }

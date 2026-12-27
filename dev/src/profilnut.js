@@ -149,9 +149,10 @@ function pnFlags(f) {
   if (!f || !f.name) return null;
   const pr = pnPrefs(); if (!pr.av.size && !pr.words.length && !pr.gr.size && !pr.al.size) return null;
   if (!_pnMemo || _pnMemo.sig !== pr.sig || !_pnMemo.m) _pnMemo = { sig: pr.sig, m: new Map() };
-  const key = f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",");
+  const key = f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",") + (typeof AL === "object" && AL.mots && I18N.chain.length ? "|" + I18N.lang : "");
   if (_pnMemo.m.has(key)) return _pnMemo.m.get(key);
-  const P = PN(), n = pnNorm(f.name + " " + (f.brand || "")), tags = new Set(f.allergens || []);
+  const P = PN(), fr = typeof alFr === "function" ? alFr(f.name) : f.name, // nom tapé en anglais, en espagnol… : ses mots français s'ajoutent, ils ne remplacent jamais
+    n = pnNorm(f.name + " " + (fr !== f.name ? fr + " " : "") + (f.brand || "")), tags = new Set(f.allergens || []);
   const al = P.allergens.filter(a => pr.al.has(a.id) && (tags.has(a.o) || pnHit(n, a.w, a.x))).map(a => a.l);
   let av = P.avoid.find(g => pr.av.has(g.id) && pnHit(n, g.w, g.x));
   if (!av && pr.gr.size) av = P.allergens.find(a => pr.gr.has(a.id) && (tags.has(a.o) || pnHit(n, a.w, a.x)));

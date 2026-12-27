@@ -133,6 +133,17 @@ function alVariants(words, langs) {
   const seen = new Set(); return out.filter(v => { const s = v.join(" "); if (!v.length || seen.has(s)) return false; seen.add(s); return true; }).slice(0, 10);
 }
 const AL_VIDES = new Set(["de", "del", "con", "sin", "di", "da", "do", "com", "of", "with", "and", "y", "e", "mit", "und", "met", "en", "la", "el", "al"]);
+// nom tapé dans la langue de l'appli (« Peanut butter ») → mots français (« beurre de cacahuète ») : le frigo (catégorie, durée de
+// conservation) et les allergies lisent des mots français. Les données de la personne ne changent pas. En français : le nom tel quel.
+const _alFr = new Map();
+function alFr(name) {
+  if (!name || !AL.mots || !alMain().length || (AL.byName && AL.byName.has(name))) return name || "";
+  const k = I18N.lang + AL.pays + "|" + name; if (_alFr.has(k)) return _alFr.get(k);
+  const w = alToks(name), out = []; let vu = false;
+  const look = s => { for (const l of alMain()) { const M = AL.mots[l] || {}; for (const x of [s, s.replace(/ies$/, "y"), s.replace(/(o|sh|ch)es$/, "$1"), s.replace(/s$/, ""), s + "s"]) if (Object.prototype.hasOwnProperty.call(M, x)) return M[x][0]; } return null; };
+  for (let i = 0; i < w.length;) { let n = Math.min(4, w.length - i), t = null; for (; n > 0; n--) { t = look(w.slice(i, i + n).join(" ")); if (t) break; } if (t) { vu = true; out.push(t); i += n; } else out.push(w[i++]); }
+  const r = vu ? out.join(" ") : name; if (_alFr.size > 3000) _alFr.clear(); _alFr.set(k, r); return r;
+}
 // langues lues à chaque recherche : celle de l'appli, et l'espagnol si le pays est l'Espagne. Les autres : seulement si rien n'est trouvé.
 const AL_LANGS = ["en", "es", "pt", "de", "it", "nl"];
 const alMain = () => AL_LANGS.filter(l => l === alLang() || (l === "es" && AL.pays === "ES"));

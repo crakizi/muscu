@@ -41,6 +41,12 @@ async def main():
       if lang.startswith("en"):
         await pg.evaluate("S.tab = 'today'; render(); ACT.openAdd({ dataset: {} })"); await pg.fill("#q", "chicken breast"); await pg.wait_for_timeout(300)
         t = await pg.inner_text("#qres"); out.append((f"{lang} : la liste s'affiche en anglais", "hicken" in t and "oulet" not in t, t[:300]))
+        # nom tapé en anglais : catégorie du frigo, durée de conservation et allergies comme en français
+        await pg.evaluate("Store.set('profile', Object.assign({}, Store.get('profile', {}), { allergies: PN().allergens.map(a => a.id) }))")
+        for en, fr in [("Chicken breast", "Poulet"), ("Greek yogurt", "Yaourt grec"), ("Frozen spinach", "Épinards surgelés"), ("Eggs", "Oeufs"), ("Salmon", "Saumon"), ("Strawberries", "Fraises"), ("Tomatoes", "Tomates"), ("Rice", "Riz"), ("Ham", "Jambon")]:
+          a = await pg.evaluate("([a, b]) => [a, b].map(x => [guessCat(x), csGroup(x, guessCat(x))].join(' / '))", [en, fr]); out.append((f"{lang}, frigo : « {en} » comme « {fr} »", a[0] == a[1], a))
+        for en, al in [("Peanut butter", "Arachides"), ("Shrimp", "Crustacés"), ("Cheese", "Lait"), ("Scrambled eggs", "ufs"), ("Whole wheat bread", "Gluten"), ("Soy sauce", "Soja"), ("Mustard", "Moutarde"), ("Walnuts", "coque"), ("Salmon", "oisson"), ("Celery", "leri"), ("Tahini", "same"), ("Mussels", "ollusque")]:
+          a = await pg.evaluate("n => (pnFlags({ name: n }) || { al: [] }).al", en); out.append((f"{lang}, allergie : « {en} » → {al}", any(al in x for x in a), a))
       out.append((f"{lang} : aucune erreur", not errs, errs)); await cx.close(); return out
     for o in await asyncio.gather(*[one(l) for l in ("fr-FR", "en-US", "en-GB")]):
       for x in o: check(*x)

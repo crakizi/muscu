@@ -420,7 +420,7 @@ let ACT_PICK_MACHINE = () => {};
 const FRIDGE_CATS = { laitier: "Produits laitiers", viande: "Viande", poisson: "Poisson", oeufs: "Œufs", legume: "Légumes", fruit: "Fruits", fromage: "Fromage", boisson: "Boissons", sauce: "Sauces / pots", feculent: "Féculents", surgele: "Surgelés", autre: "Autre" };
 const FRIDGE_ZONES = { frigo: "Frigo", congel: "Congélateur", placard: "Placard" };
 function guessCat(name) {
-  const n = name.toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const n = (typeof alFr === "function" ? alFr(name) : name).toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[̀-ͯ]/g, "");
   const R = [[/(^|[^b])oeuf|huevo/, "oeufs"], [/lait|leche|skyr|yaourt|yogur|fromage blanc|kefir|creme/, "laitier"], [/emmental|mozza|queso|fromage|parmes|gouda|cheddar/, "fromage"],
     [/poulet|pollo|dinde|pavo|boeuf|ternera|porc|cerdo|jambon|jamon|chorizo|steak|viande|hache|lomo|saucisse|\bveau|agneau|lapin/, "viande"], [/thon|atun|saumon|salmon|sardin|poisson/, "poisson"],
     [/tomate|carotte|zanahoria|courgette|calabac|poivron|pimiento|brocoli|epinard|espinaca|salade|lechuga|oignon|cebolla|concombre|pepino|champignon|haricots? verts?|poireau|legume|verdura|ratatouille|gazpacho/, "legume"],
