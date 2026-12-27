@@ -75,6 +75,13 @@ function exAzSections(list) { const out = [], at = new Map();
   for (const x of list) { const l = exAzLetter(x.name); let i = at.get(l); if (i == null) { i = out.length; at.set(l, i); out.push({ letter: l, data: [] }); } out[i].data.push(x); }
   return out; }
 // f = { q, eq, cat, lieu, mus (muscles acceptés) , tab: 'recent' | 'top' | 'all' (« Populaires »), sort: 'pop' | 'az' } ; stats = { id: { n, last } }
+// noms d'exercices, de muscles et de matériel dans les autres langues : aliments/mots.json (« exo »), chargé avec la base d'aliments (alMots)
+function exTraduit(words) {
+  const M = typeof AL === "object" && AL.mots && AL.mots.exo; if (!M) return [];
+  if (!exTraduit.l || exTraduit.m !== M) { exTraduit.m = M; exTraduit.l = Object.keys(M).map(k => [k.split(" "), M[k]]); }
+  const hits = []; exTraduit.l.forEach(([t, q]) => { let s = 0; for (const w of words) { const x = exWordScore(w, t); if (!x) return; s += x; } hits.push([s * 10 - t.length, q]); });
+  return [...new Set(hits.sort((a, b) => b[0] - a[0]).map(h => h[1]))].slice(0, 6);
+}
 function exSearch(items, f, stats) {
   const words = exNorm(f.q).split(" ").filter(w => w && !EX_STOP.has(w));
   const mus = f.mus && f.mus.length ? new Set(f.mus) : null;
@@ -94,6 +101,10 @@ function exSearch(items, f, stats) {
     const s = words.length ? exQueryScore(words, exTokens(x)) : 1;
     if (s) scored.push({ x, s });
   }
+  // rien trouvé : le nom est peut-être dans une autre langue (« Kniebeuge », « press banca », « supino ») → recherche avec le nom anglais
+  if (!scored.length && words.length && !f.traduit) { const seen = new Set(), out = [];
+    for (const q of exTraduit(words)) for (const x of exSearch(items, Object.assign({}, f, { q, traduit: true }), stats)) if (!seen.has(x.id)) { seen.add(x.id); out.push(x); }
+    return words.length > 1 ? out : out.sort(pop); } // un seul mot = toute une famille : les plus connus d'abord
   return scored.sort((a, b) => b.s - a.s || n(b.x) - n(a.x) || Number(b.x.mine) - Number(a.x.mine) || pop(a.x, b.x) || Number(!!a.x.sub) - Number(!!b.x.sub) || kr(a.x.kind) - kr(b.x.kind)
     || (words.length ? a.x.name.length - b.x.name.length : 0) || alpha(a.x, b.x)).map(o => o.x);
 }

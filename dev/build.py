@@ -84,7 +84,7 @@ if target=='pwa':
   # vignettes des exercices (192 px, free-exercise-db, domaine public) : mêmes fichiers que l'app iPhone
   # base d'aliments (lot L2 Nutrition) : un fichier par pays, chargé une fois puis gardé sur l'appareil (IndexedDB, aliments.js)
   os.makedirs(d+'/aliments',exist_ok=True)
-  for f in ['fr.json','us.json','es.json']: shutil.copy('aliments/'+f, d+'/aliments/'+f)
+  for f in ['fr.json','us.json','es.json','mots.json']: shutil.copy('aliments/'+f, d+'/aliments/'+f)
   th='../mobile/assets/exthumbs'
   if os.path.isdir(th): shutil.copytree(th, d+'/exthumbs', dirs_exist_ok=True)
   from PIL import Image

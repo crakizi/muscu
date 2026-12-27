@@ -1,11 +1,12 @@
 // ===================== BASE D'ALIMENTS (lot L2 Nutrition, 18/12) =====================
 // Tables officielles fabriquées au lot L1 (dev/tools/aliments.py) : dev/aliments/fr.json (Anses, Table Ciqual 2025),
-// us.json (USDA FoodData Central) et es.json (mots espagnols → mots français). Seul le pays choisi est chargé, une fois,
+// us.json (USDA FoodData Central) et mots.json (mots de 6 langues → mots français, 27/12). Seul le pays choisi est chargé, une fois,
 // puis gardé sur l'appareil (IndexedDB, comme les photos des plats) : la recherche marche hors ligne.
 // Tant que la base n'est pas là (1er lancement sans réseau, app hors http), les 86 aliments de data.js servent de secours.
 // Rien ne se perd : les lignes déjà notées gardent leurs valeurs (rien n'est recalculé), « Mes aliments », favoris, récents
 // et produits scannés ne changent pas ; la base n'est jamais écrite dans Store, donc jamais envoyée dans Supabase.
 const AL_VERSION = "2026-12-18"; // = « fabrique » des fichiers de dev/aliments/ (vérifié par dev/tools/test_aliments.py)
+const AL_MOTS_V = "2026-12-27"; // à changer quand mots.json change : il est alors repris une fois
 const AL = { key: null, state: "idle", foods: null, hay: null, byName: null, es: null, pays: null, n: 0, p: null, mem: {} };
 // les 86 anciens aliments (data.js) → leur fiche Ciqual (dev/tools/aliments_corresp.json) : « b6 » ↔ « ciq:6200 ».
 // L'ancien nom reste un mot de recherche de la nouvelle fiche, et sa portion type (œuf = 60 g…) la suit.
@@ -21,7 +22,7 @@ const AL_SOURCES = [
   { t: "Produits de marque (scan, recherche en ligne)", l: ["Open Food Facts, base ouverte faite par ses contributeurs.", "Licence ODbL (Open Database License). Ces produits ne sont jamais mélangés à la base ci-dessus."], url: "https://world.openfoodfacts.org/" }
 ];
 const AL_NOTE = "Valeurs pour 100 g de partie comestible. Une valeur inconnue n'est pas comptée. Les aliments déjà notés gardent leurs valeurs.";
-const alNorm = s => String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const alNorm = s => String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const alToks = s => alNorm(s).split(/[^a-z0-9%]+/).filter(Boolean);
 const AL_ON = () => typeof fetch === "function" && typeof location !== "undefined" && /^https?:$/.test(location.protocol);
 
@@ -29,8 +30,11 @@ const AL_ON = () => typeof fetch === "function" && typeof location !== "undefine
 // réglage du profil (profile.country, déjà lu par profilnut.js pour les magasins et la monnaie), sinon la région du téléphone
 function alCountry() {
   const c = (Store.get("profile", {}) || {}).country; if (c === "FR" || c === "US" || c === "ES") return c;
-  const r = typeof pnRegion === "function" ? pnRegion() : "FR"; return r === "US" || r === "ES" ? r : "FR";
+  const r = typeof pnRegion === "function" ? pnRegion() : "FR"; if (r === "US" || r === "ES") return r;
+  return alLang() === "en" ? "US" : "FR"; // appli en anglais ailleurs qu'en Espagne : base américaine en attendant celle du Royaume-Uni
 }
+// langue de l'appli (« fr », « en »…) : i18n.js
+const alLang = () => typeof I18N === "object" && I18N.lang ? I18N.lang.split("-")[0] : "fr";
 const alGuessed = () => !/^(FR|US|ES)$/.test((Store.get("profile", {}) || {}).country || "");
 const alBaseOf = c => c === "US" ? "us" : "fr"; // Espagne : valeurs françaises (Ciqual) + noms espagnols reconnus
 function alSet(c) {
@@ -47,16 +51,16 @@ function alDB() {
 }
 async function alGet(k) { try { const db = await alDB(); return await new Promise(res => { const q = db.transaction("a").objectStore("a").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
 async function alPut(k, v) { try { const db = await alDB(); await new Promise(res => { const tx = db.transaction("a", "readwrite"); tx.objectStore("a").put(v, k); tx.oncomplete = res; tx.onerror = res; }); } catch (e) {} }
-async function alFetch(f) {
+async function alFetch(f, v) {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
-  try { const r = await fetch("aliments/" + f + ".json?v=" + AL_VERSION); if (!r.ok) return null; return await r.json(); } catch (e) { return null; }
+  try { const r = await fetch("aliments/" + f + ".json?v=" + v); if (!r.ok) return null; return await r.json(); } catch (e) { return null; }
 }
 // fichier du pays : celui de l'appareil s'il est à jour ; sinon téléchargé une fois puis gardé ; ancien fichier gardé si pas de réseau
-async function alFile(f) {
+async function alFile(f, v = AL_VERSION) {
   const kept = await alGet(f);
-  if (kept && kept.v === AL_VERSION) return kept.doc;
-  const fresh = await alFetch(f);
-  if (fresh) { await alPut(f, { v: AL_VERSION, doc: fresh, at: Date.now() }); return fresh; }
+  if (kept && kept.v === v) return kept.doc;
+  const fresh = await alFetch(f, v);
+  if (fresh) { await alPut(f, { v, doc: fresh, at: Date.now() }); return fresh; }
   return kept ? kept.doc : null;
 }
 
@@ -67,14 +71,16 @@ function alLoad() {
   if (AL.key === want && (AL.state === "ok" || AL.state === "loading")) return AL.p;
   AL.key = want; AL.state = "loading";
   AL.p = (async () => {
-    const doc = await alFile(b), es = c === "ES" ? await alFile("es") : null;
+    const doc = await alFile(b), motsP = alMots(); if (c === "ES" || alLang() !== "fr") await motsP;
     if (AL.key !== want) return;
     if (!doc || !Array.isArray(doc.aliments)) { AL.state = "err"; return; }
-    alBuild(doc, es, c); AL.state = "ok";
+    alBuild(doc, c); AL.state = "ok";
   })().catch(() => { if (AL.key === want) AL.state = "err"; }).then(alChanged);
   return AL.p;
 }
-function alBuild(doc, es, c) {
+// mots des autres langues : { en: { "chicken breast": ["poulet filet"] }, es: … }, un seul petit fichier pour tout le monde
+async function alMots() { if (AL.mots) return; const d = await alFile("mots", AL_MOTS_V); if (d && d.mots) AL.mots = Object.assign({ exo: d.exo }, d.mots); }
+function alBuild(doc, c) {
   const ix = {}; doc.champs.forEach((k, i) => ix[k] = i);
   const old = {}; if (doc.pays === "fr") AL_ANCIENS.split(",").forEach(x => { const [b, q] = x.split(":"); const f = FOODS_BASE[+b]; if (f) old["ciq:" + q] = f; });
   const micro = Object.keys(typeof MICRO_REFS === "object" ? MICRO_REFS : {}).filter(k => ix[k] != null);
@@ -87,11 +93,10 @@ function alBuild(doc, es, c) {
     const a = old[o.id]; if (a) { o.ancien = a.name; if (a.unit) o.unit = a.unit; }
     const esName = c === "ES" && ix.es != null ? r[ix.es] : null;
     const et = o.etat === "cuit" ? " cuit cuite" : o.etat === "cru" ? " cru crue" : "";
-    hay.push({ t: alToks(o.name + et), a: a ? alToks(a.name) : null, e: esName ? alToks(esName) : null, n: alNorm(o.name), len: o.name.length });
+    hay.push({ t: alToks(o.name + et), a: a ? alToks(a.name) : null, e: esName ? alToks(esName) : null, u: ix.en != null && r[ix.en] ? alToks(r[ix.en]) : null, n: alNorm(o.name), len: o.name.length });
     foods.push(o); byName.set(o.name, o);
   });
-  let mots = null; if (es && es.mots) { mots = {}; Object.keys(es.mots).forEach(k => mots[alNorm(k)] = es.mots[k]); }
-  Object.assign(AL, { foods, hay, byName, es: mots, pays: c, n: foods.length, srcName: doc.pays === "us" ? "USDA FoodData Central" : "Anses, Table Ciqual 2025", mem: {}, byOld: null });
+  Object.assign(AL, { foods, hay, byName, pays: c, tr: null, voc: null, n: foods.length, srcName: doc.pays === "us" ? "USDA FoodData Central" : "Anses, Table Ciqual 2025", mem: {}, byOld: null });
 }
 // frigo (fridge.js) : l'autre nom du même aliment — fiche de la base → ancien nom de l'app, ancien nom → fiche de la base.
 // Sert seulement à retrouver ce qui est rangé au frigo ; aucun nom n'est changé dans les données.
@@ -116,23 +121,61 @@ function alChanged() {
 // ---------- recherche ----------
 const AL_FAM_BASE = { viande: 1, volaille: 1, poisson: 1, oeuf: 1, feculent: 1, legume: 1, fruit: 1, laitier: 1, legumineuse: 1, pdt: 1, pain: 1, mg: 1, oleagineux: 1, fromage: 1 };
 const alHit = (toks, words) => words.every(w => toks.some(x => x.startsWith(w) || (w.length > 3 && w.endsWith("s") && x.startsWith(w.slice(0, -1)))));
-// mots espagnols (pays Espagne) : la phrase entière (« pechuga de pollo », « pol… ») et mot à mot (« pollo asado » → « poulet asado »)
-function alEsVariants(q, words) {
-  const M = AL.es; if (!M) return [];
+// mots d'autres langues : la phrase entière (« pechuga de pollo », « chicken br… ») et mot à mot (« pollo asado » → « poulet rôti »)
+function alVariants(words, langs) {
+  if (!AL.mots) return [];
   const qn = words.join(" "), out = [];
-  Object.keys(M).forEach(k => { if (k === qn || (qn.length >= 3 && k.startsWith(qn))) M[k].forEach(fr => out.push(alToks(fr))); });
-  if (words.length > 1 && words.some(w => M[w])) out.push([].concat(...words.map(w => M[w] ? alToks(M[w][0]) : [w])));
-  const seen = new Set(); return out.filter(v => { const s = v.join(" "); if (!v.length || seen.has(s)) return false; seen.add(s); return true; }).slice(0, 8);
+  langs.forEach(l => { const M = AL.mots[l]; if (!M) return; const has = w => Object.prototype.hasOwnProperty.call(M, w);
+    if (has(qn)) M[qn].forEach(fr => out.push(alToks(fr)));
+    if (words.length > 1 && words.some(has)) out.push([].concat(...words.map(w => has(w) ? alToks(M[w][0]) : [w])).filter(w => !AL_VIDES.has(w)));
+    if (qn.length >= 3) Object.keys(M).forEach(k => { if (k !== qn && k.startsWith(qn)) M[k].forEach(fr => out.push(alToks(fr))); });
+  });
+  const seen = new Set(); return out.filter(v => { const s = v.join(" "); if (!v.length || seen.has(s)) return false; seen.add(s); return true; }).slice(0, 10);
+}
+const AL_VIDES = new Set(["de", "del", "con", "sin", "di", "da", "do", "com", "of", "with", "and", "y", "e", "mit", "und", "met", "en", "la", "el", "al"]);
+// langues lues à chaque recherche : celle de l'appli, et l'espagnol si le pays est l'Espagne. Les autres : seulement si rien n'est trouvé.
+const AL_LANGS = ["en", "es", "pt", "de", "it", "nl"];
+const alMain = () => AL_LANGS.filter(l => l === alLang() || (l === "es" && AL.pays === "ES"));
+// nom affiché dans la langue de l'appli (contenu traduit, i18n.js), le nom français restant celui des données
+function alNom(name) { if (typeof I18N !== "object" || !I18N.chain.length) return name; for (const d of I18N.chain) if (Object.prototype.hasOwnProperty.call(d, name)) return d[name]; return name; }
+function alTrToks() { // mots des noms traduits, refaits quand la langue change ou que ses textes arrivent
+  if (typeof I18N !== "object" || !I18N.chain.length) return null;
+  const k = I18N.lang + "|" + Object.keys(I18N.loaded).join();
+  if (!AL.tr || AL.tr.k !== k) AL.tr = { k, t: AL.foods.map(f => { const n = alNom(f.name); return n !== f.name ? alToks(n + (f.etat === "cuit" ? " cooked" : f.etat === "cru" ? " raw" : "")) : null; }) };
+  return AL.tr.t;
+}
+// fautes de frappe (27/12), seulement quand rien n'est trouvé : chaque mot inconnu devient le mot connu le plus proche
+// (1 lettre dès 4, 2 dès 8, 1re lettre bonne : mêmes règles que les exercices, exsearch.js)
+function alCorrige(words) {
+  if (typeof exDL !== "function") return null;
+  const tr = alTrToks(), key = (AL.tr ? AL.tr.k : "") + (AL.mots ? "+m" : "");
+  if (!AL.voc || AL.voc.k !== key) { const v = new Set(); const add = t => t && t.forEach(x => { if (x.length > 3) v.add(x); });
+    AL.hay.forEach((h, i) => { add(h.t); add(h.a); add(h.e); add(h.u); add(tr && tr[i]); });
+    if (AL.mots) AL_LANGS.forEach(l => Object.keys(AL.mots[l] || {}).forEach(k => add(k.split(" "))));
+    AL.voc = { k: key, l: [...v] }; }
+  let fix = false;
+  const out = words.map(w => { if (w.length < 4 || AL.voc.l.some(x => x.startsWith(w) || (w.endsWith("s") && x.startsWith(w.slice(0, -1))))) return w;
+    const tol = w.length >= 8 ? 2 : 1; let best = null, bd = tol + 1;
+    AL.voc.l.forEach(x => { if (x[0] !== w[0] || Math.abs(x.length - w.length) > tol + 1) return; const d = exDL(w, x.length > w.length + tol ? x.slice(0, w.length) : x); if (d < bd) { bd = d; best = x; } });
+    if (best) { fix = true; return best; } return w; });
+  return fix ? out : null;
 }
 // note d'un nom trouvé : le nom commence par la recherche (+40), son 1er mot aussi (+30, +10 si mot entier : « lait » avant « laitue ») ; bonus selon le chemin
 const alRank = (toks, ws, bonus) => (toks.join(" ").startsWith(ws.join(" ")) ? 40 : 0) + (toks[0] && toks[0].startsWith(ws[0]) ? 30 : 0) + (toks[0] === ws[0] ? 10 : 0) + bonus;
 function alSearchBase(words, max) {
-  const vars = alEsVariants(words.join(" "), words), H = AL.hay, out = [];
+  let r = alSearchIn(words, alMain(), max);
+  if (!r.length) r = alSearchIn(words, AL_LANGS, max); // mot d'une autre langue (« chicken » dans l'appli en français)
+  if (!r.length) { const fix = alCorrige(words); if (fix) { r = alSearchIn(fix, alMain(), max); if (!r.length) r = alSearchIn(fix, AL_LANGS, max); } }
+  return r;
+}
+function alSearchIn(words, langs, max) {
+  const vars = alVariants(words, langs), H = AL.hay, tr = alTrToks(), en = langs.includes("en"), out = [];
   AL.foods.forEach((f, i) => {
     const h = H[i]; let best = null;
     const tryHit = (toks, ws, bonus) => { if (toks && alHit(toks, ws)) { const r = alRank(toks, ws, bonus); if (best === null || r > best) best = r; } };
     tryHit(h.t, words, 0); tryHit(h.a, words, 25); tryHit(h.e, words, 20); // nom, ancien nom de l'app, nom espagnol
-    vars.forEach(v => { tryHit(h.t, v, 0); tryHit(h.a, v, 25); }); // mots espagnols traduits
+    if (tr) tryHit(tr[i], words, 30); if (en) tryHit(h.u, words, 5); // nom affiché dans la langue de l'appli, nom américain officiel
+    vars.forEach(v => { tryHit(h.t, v, 0); tryHit(h.a, v, 25); }); // mots traduits
     if (best === null) return;
     let s = best;
     if (AL_FAM_BASE[f.fam]) s += 15; else if (f.fam === "bebe") s -= 40;
@@ -151,7 +194,7 @@ const alKeep = () => FOODS_BASE.filter(f => !alOldIds().has(f.id));
     const words = alToks(q), recents = recentFoods();
     if (!words.length) return recents.slice(0, 15);
     const seen = new Set(), res = [], push = f => { const k = f.name + "|" + (f.brand || ""); if (seen.has(k)) return; seen.add(k); res.push(f); };
-    const mineHit = f => alHit(alToks(f.name + " " + (f.brand || "") + " " + (f.barcode || "")), words);
+    const mineHit = f => alHit(alToks(f.name + " " + (alNom(f.name) !== f.name ? alNom(f.name) : "") + " " + (f.brand || "") + " " + (f.barcode || "")), words);
     recents.filter(mineHit).forEach(push);
     [...Object.values(myFoods()), ...alKeep()].filter(mineHit).forEach(push);
     alSearchBase(words, 60).forEach(push);

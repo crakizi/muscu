@@ -1,0 +1,49 @@
+# Recherche d'aliments et d'exercices dans toutes les langues, et avec des fautes de frappe (27/12).
+# Lancer depuis dev/ après build.py --local : python3 testrecherche.py
+import asyncio, json, os, sys
+from playwright.async_api import async_playwright
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
+from i18n_page import CHROME, open_app
+RES = {"ok": 0, "bad": []}
+def check(name, cond, info=""):
+  print(("OK   " if cond else "FAIL ") + name + ("" if cond else f"  ({info})"))
+  if cond: RES["ok"] += 1
+  else: RES["bad"].append(name)
+# (langue de l'appli, pays des aliments, recherche, mot attendu dans un des 5 premiers noms français, pourquoi)
+FOOD = [
+  ("fr-FR", "FR", "poulet", "poulet", "français : rien ne change"), ("fr-FR", "FR", "riz blanc", "riz blanc", "français, deux mots"),
+  ("fr-FR", "FR", "poullet", "poulet", "faute de frappe"), ("fr-FR", "FR", "yaourth nature", "yaourt", "faute de frappe, deux mots"), ("fr-FR", "FR", "brocolli", "brocoli", "lettre doublée"),
+  ("fr-FR", "FR", "chicken breast", "poulet", "anglais dans l'appli en français"), ("fr-FR", "FR", "pechuga de pollo", "poulet", "espagnol dans l'appli en français"),
+  ("fr-FR", "FR", "kartoffel", "pomme de terre", "allemand"), ("fr-FR", "FR", "hähnchenbrust", "poulet", "allemand avec accent"), ("fr-FR", "FR", "frango", "poulet", "portugais"), ("fr-FR", "FR", "formaggio", "fromage", "italien"), ("fr-FR", "FR", "aardappel", "pomme de terre", "néerlandais"),
+  ("fr-FR", "ES", "pollo", "poulet", "pays Espagne"), ("fr-FR", "ES", "arroz blanco", "riz blanc", "pays Espagne, deux mots"),
+  ("en-US", "US", "chicken breast", "poulet", "base américaine en anglais"), ("en-US", "US", "chiken breast", "poulet", "anglais avec une faute"), ("en-US", "US", "ground beef", "haché", "viande hachée US"), ("en-US", "US", "oatmeal", "avoine", "flocons d'avoine"),
+  ("en-US", "FR", "chicken breast", "poulet", "base française en anglais"), ("en-US", "FR", "poulet", "poulet", "français dans l'appli en anglais"), ("en-US", "FR", "raisin", "raisin sec", "« raisin » en anglais = raisin sec"),
+  ("en-GB", "FR", "courgette", "courgette", "mot britannique"), ("en-GB", "FR", "minced beef", "boeuf", "viande hachée UK")]
+# recherche d'exercice : mot attendu dans un des 5 premiers noms français
+EXO = [("fr-FR", "kniebeuge", "squat"), ("fr-FR", "bankdrücken", "développé couché"), ("fr-FR", "press banca", "développé couché"), ("fr-FR", "supino reto", "développé couché"), ("fr-FR", "sentadilla", "squat"), ("fr-FR", "peso muerto", "soulevé de terre"), ("en-US", "dominadas", "traction"), ("fr-FR", "stacco da terra", "soulevé de terre"), ("fr-FR", "kniebuige", "squat"), ("fr-FR", "devloppe couche", "développé couché"), ("fr-FR", "bench press", "développé couché"), ("en-US", "bench press", "développé couché"), ("en-US", "bech press", "développé couché"), ("en-US", "développé couché", "développé couché"), ("en-US", "pull up", "traction"), ("en-GB", "press up", "pompe"), ("en-US", "rdl", "roumain"), ("en-US", "lat pulldown", "tirage vertical")]
+plain = "(s=>s.toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\\u0300-\\u036f]/g,''))"
+async def main():
+  async with async_playwright() as p:
+    b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
+    async def one(lang):
+      cx, pg = await open_app(b, lang, demo=False); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200])); out = []
+      for c in dict.fromkeys(x[1] for x in FOOD if x[0] == lang):
+        await pg.evaluate("async c => { alSet(c); await alLoad(); await alMots(); }", c)
+        for l, k, q, want, why in FOOD:
+          if (l, k) != (lang, c): continue
+          r = await pg.evaluate("q => { const t = performance.now(), r = searchFoods(q).slice(0, 5).map(f => f.name); return [r, performance.now() - t]; }", q)
+          ok = await pg.evaluate("([l, w]) => l.some(n => " + plain + "(n).includes(" + plain + "(w)))", [r[0], want])
+          out.append((f"{lang}, base {c} : « {q} » → {want} ({why})", ok, r[0])); out.append((f"  … en moins de 400 ms", r[1] < 400, f"{r[1]:.0f} ms"))
+      for l, q, want in EXO:
+        if l != lang: continue
+        r = await pg.evaluate("q => exSearch(exAddData().items, { q, eq: null, mus: null, tab: 'all' }, {}).slice(0, 5).map(x => x.name)", q)
+        out.append((f"{lang}, exercice « {q} » → {want}", await pg.evaluate("([l, w]) => l.some(n => " + plain + "(n).includes(" + plain + "(w)))", [r, want]), r))
+      if lang.startswith("en"):
+        await pg.evaluate("S.tab = 'today'; render(); ACT.openAdd({ dataset: {} })"); await pg.fill("#q", "chicken breast"); await pg.wait_for_timeout(300)
+        t = await pg.inner_text("#qres"); out.append((f"{lang} : la liste s'affiche en anglais", "hicken" in t and "oulet" not in t, t[:300]))
+      out.append((f"{lang} : aucune erreur", not errs, errs)); await cx.close(); return out
+    for o in await asyncio.gather(*[one(l) for l in ("fr-FR", "en-US", "en-GB")]):
+      for x in o: check(*x)
+    await b.close()
+  print(f"\n{RES['ok']} OK, {len(RES['bad'])} échecs"); sys.exit(1 if RES["bad"] else 0)
+asyncio.run(main())
