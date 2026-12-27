@@ -1,5 +1,7 @@
 > **État au 26/11/2026** : lot 2 **en ligne** (publié le 22/11). La vérification « Copier hier retire du frigo » échoue certains jours : le test est faux, pas l'app (17/12). Fiche à tenir à jour par le domaine à chaque livraison (sections Fonctionnalités, Bugs, État, Prochaines étapes). Source : historique de la conversation claude.ai d'origine, lue en entier le 26/11.
 
+> **Lire d'abord le § 14** (25/12/2026, en ligne) : onglets Frigo · Ma semaine · Courses, recettes dans Explorer, allergies par `pnJuge`. Ce que les paragraphes d'avant disent des 4 anciens onglets (Frigo, Recettes, Plan, Courses) et du frigo 3D en écran principal est remplacé.
+
 # Contexte — section Cuisine
 
 Source : conversation claude.ai « Cuisine » (2bde4a18-2ca0-4dc2-bad0-2a16cc03d90c), 6 tours, lue en entier (gros tour de travail lu via l'export). Dernière mise à jour : 22/11/2026.
