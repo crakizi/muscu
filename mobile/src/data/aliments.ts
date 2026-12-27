@@ -4,7 +4,7 @@
 export type Etat = 'cru' | 'cuit' | '';
 export type AlSource = { t: string; l: string[]; url: string };
 // pays : FR, US, ES ; devine = pas encore choisi (deviné d'après la région du téléphone) ; etat : ok, loading, err, off, idle
-export type AlState = { pays: 'FR' | 'US' | 'ES'; devine: boolean; etat: string; n: number; ligne: string; choix: [string, string][]; sources: AlSource[]; note: string };
+export type AlState = { pays: 'FR' | 'ES' | 'GB' | 'DE' | 'US'; devine: boolean; etat: string; n: number; ligne: string; choix: [string, string][]; sources: AlSource[]; note: string };
 
 // pastille de la liste et de la fiche
 export const etatPill = (e?: string | null) => (e === 'cru' ? 'CRU' : e === 'cuit' ? 'CUIT' : '');

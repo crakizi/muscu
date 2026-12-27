@@ -7,8 +7,10 @@ _launch, _ctx, _page, _run = BrowserType.launch, Browser.new_context, Browser.ne
 async def launch(self, **k):
   if CH and not (k.get("executable_path") and os.path.exists(k["executable_path"])): k["executable_path"] = CH
   return await _launch(self, **k)
-async def ctx(self, **k): k.setdefault("locale", "fr-FR"); return await _ctx(self, **k)
-async def page(self, **k): k.setdefault("locale", "fr-FR"); return await _page(self, **k)
+# langue déjà choisie : l'écran « Choisis ta langue » du tout premier lancement (testé par i18n_test.py) couvrirait la page
+LG = "try { if (!localStorage.getItem('muscu_lang')) localStorage.setItem('muscu_lang', 'fr-FR'); } catch (e) {}"
+async def ctx(self, **k): k.setdefault("locale", "fr-FR"); c = await _ctx(self, **k); await c.add_init_script(LG); return c
+async def page(self, **k): k.setdefault("locale", "fr-FR"); p = await _page(self, **k); await p.add_init_script(LG); return p
 def run(a, *r, **k):
   if isinstance(a, (list, tuple)) and len(a) > 2 and "-e" in a and sum(map(len, a)) > 30000:
     i = list(a).index("-e"); f = tempfile.NamedTemporaryFile("w", suffix=".cjs", delete=False, encoding="utf-8"); f.write(a[i + 1]); f.close(); a = list(a[:i]) + [f.name] + list(a[i + 2:])

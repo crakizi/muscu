@@ -52,6 +52,18 @@ async def main():
         await J("alSet('DE'); S.tab = 'profilnut'; render()"); await J("alLoad()"); await J("render()"); await pg.locator(".alcard").scroll_into_view_if_needed(); await pg.wait_for_timeout(200)
         ck("5 pays proposés", await pg.locator(".alcard [data-act=alPays]").count() == 5); ck("ligne de la base allemande", "Max Rubner" in await pg.inner_text(".alcard"), await pg.inner_text(".alcard"))
         ck("rien ne dépasse de l'écran", await J("[...document.querySelectorAll('.alcard .chip')].every(x => x.getBoundingClientRect().right <= innerWidth)")); await pg.screenshot(path=SH + "aliments-pays.png")
+        # allergies : l'alerte suit aussi la famille officielle de l'aliment, pas seulement une liste de mots (27/12)
+        await J("Store.set('profile', Object.assign({}, Store.get('profile', {}), { allergies: PN().allergens.map(a => a.id) }))")
+        for n, al in [("Églefin", "Poisson"), ("Carpe", "Poisson"), ("Morue", "Poisson"), ("Calmar", "Mollusques"), ("Crème chantilly", "Lait"), ("Babeurre", "Lait"), ("Quiche lorraine", "Œufs"), ("Naan", "Gluten"), ("Reblochon", "Lait")]:
+          r = await J("n => pnJuge({ name: n })", n); ck(f"allergie : « {n} » → {al}", r["etat"] == "interdit" and al in r["al"], r)
+        for n in ["Poulet", "Riz basmati", "Banane", "Caviar d'aubergine", "Pâté de campagne"]:
+          r = await J("n => pnJuge({ name: n }).al", n); ck(f"allergie : rien pour « {n} »", not r, r)
+        for c in ("FR", "US", "GB", "DE"):
+          await J("async c => { alSet(c); await alLoad(); }", c)
+          r = await J("() => { const F = { poisson: ['Poisson', 'Crustacés', 'Mollusques'], fromage: ['Lait'], laitier: ['Lait'], oeuf: ['Œufs'], pain: ['Gluten'] }; return AL.foods.filter(f => F[f.fam] && !/soja|coco|amande|avoine|riz|végétal|vegan|sans gluten|tortilla|grenouille/i.test(f.name) && !((pnFlags(f) || { al: [] }).al.some(a => F[f.fam].includes(a)))).map(f => f.name); }")
+          ck(f"allergie : poissons, laitages, œufs et pains de la base {c} alertent tous", not r, r[:12])
+          r = await J("() => AL.foods.filter(f => /^(fruit|legume)$/.test(f.fam) && ((pnFlags(f) || { al: [] }).al.includes('Poisson'))).map(f => f.name)"); ck(f"allergie : aucun fruit ni légume pris pour un poisson ({c})", not r, r[:8])
+        await J("async () => { alSet('DE'); await alLoad(); }")
         ck("magasins et monnaie du pays", await J("(PN().stores.DE || []).includes('Rewe') && pnCurrency() === 'EUR'")); ck("mots du paquet allemand", await J("fgWords().ddm") == "mindestens haltbar bis")
         await pg.click(".alcard [data-act=alSources]"); await pg.wait_for_timeout(200); t = await pg.inner_text("#sheet"); ck("sources : les deux licences citées", "Open Government Licence v3.0" in t and "CC BY 4.0" in t and "Max Rubner-Institut (2025)" in t)
       ck("aucune erreur", not errs, errs); await cx.close(); return out
