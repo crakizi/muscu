@@ -1,6 +1,6 @@
 # Erreurs à ne plus faire
 
-_56 règles au 25/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_61 règles au 27/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi** : lire le bloc 1 au démarrage, puis le bloc qui correspond à sa tâche. Après chaque erreur (vue par Vuthy, un test ou une relecture), ajouter tout de suite une ligne : la règle à suivre, puis ce qui s'était passé.
 
@@ -63,7 +63,7 @@ _56 règles au 25/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 11/12 | Essayer au simulateur iPhone toute nouveauté de l'app iPhone **avant** de publier, pas seulement les tests de données | Tri A → Z publié sans essai au simulateur (`docs/domaines/muscu.md` § 19) : la colonne de lettres est partie en ligne alors qu'une lettre lointaine tombait au mauvais endroit ; corrigé le soir même |
 | 19/12 | Un test doit sortir avec un code d'erreur quand un contrôle échoue, sinon une série de tests lancée d'un coup peut le croire vert | `testdisques.py` et `testcharge.py` finissaient sans code d'erreur même en échec ; corrigé le 19/12, le jour où le testeur a trouvé deux fonctions perdues de la séance web qu'ils vérifient |
 
-## 5. Code, données et publication (16)
+## 5. Code, données et publication (22)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -87,4 +87,5 @@ _56 règles au 25/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 24/12 | Quand une liste est gardée « allégée » hors ligne, marquer chaque élément incomplet et interdire de le copier | Une diète d'ami gardée sans son contenu pouvait être copiée et remplaçait la sienne par du vide ; trouvé à la relecture, corrigé avant toute publication |
 | 24/12 | Vérifier la forme d'une réponse de l'IA avant de l'enregistrer, pas seulement qu'elle existe | Un jour sans repas dans la réponse bloquait l'écran Plan à chaque ouverture |
 | 25/12 | Un test qui cherche des informations personnelles les lit dans un fichier privé, jamais dans une liste écrite dans le test ; avant de pousser, chercher ces mots dans tout ce qui part, tests compris | Un test écrit pour vérifier que rien de personnel ne restait dans l'app contenait lui-même la liste, partie dans le dépôt public avec la publication du 25/12 |
-| 27/12 | Une alerte allergie ne doit pas dépendre seulement d'une liste de mots : utiliser aussi la famille officielle de l'aliment, et contrôler toute la base à chaque ajout (`testpays.py`) | « Églefin » était jugé sûr pour une allergie au poisson dans l'app en ligne ; trouvé en ajoutant les bases d'autres pays |
+| 27/12 | Une alerte allergie ne doit pas dépendre seulement d'une liste de mots : utiliser aussi la famille officielle de l'aliment, et contrôler toute la base à chaque ajout (`testallergies.py`) | « Églefin » était jugé sûr pour une allergie au poisson dans l'app en ligne ; trouvé en ajoutant les bases d'autres pays |
+| 27/12 | Un mot de liste terminé par « * » attrape tout ce qui commence pareil : avant de publier, lister les fiches qui alertent en plus, y compris celles qui ne devraient pas | « brochet* » faisait passer les brochettes de viande pour du poisson, et « tourte* » le tourteau pour du gluten, dans la version publiée le 27/12 |

@@ -110,7 +110,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V18 | 04/12 | Aucun jour marqué raté avant ta toute première séance | `accueil.md` |
 | V19 | 04/12 | « Ta semaine » toujours affichée, même quand tout est à 0 | `accueil.md` |
 
-### Nutrition (59)
+### Nutrition (60)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -173,6 +173,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V275 | 19/12 | Lisser un écart : si l'objectif passe en prise de masse pendant un lissage, le lissage est mis de côté (pas effacé) et reprend si on revient en maintien ou en sèche pendant les jours prévus | `domaines/nutrition.md` § 19 |
 | V279 | 19/12 | Journal iPhone : la bande des jours remplace les flèches ‹ › « jour d'avant / jour d'après » de la pastille du type de jour (comme le web, où la pastille n'a pas de flèches) ; le bouton « Aujourd'hui » reste à côté de la pastille | `domaines/nutrition.md` § 17 |
 | V280 | 19/12 | Journal iPhone : seulement la bande ; la ligne au-dessus de la bande du web (🔥 jours notés d'affilée, 📊 « Ma semaine », calendrier en touchant le titre) n'est pas reprise sur l'iPhone, pour rester simple | `domaines/nutrition.md` § 17 |
+| V494 | 27/12 | Allergies : un poisson, un laitage, un œuf ou un pain alerte toujours d'après sa famille officielle, même si son nom ne le dit pas | `journal.md` 27/12 |
 
 ### Cuisine (25)
 
@@ -457,7 +458,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V448 | 24/12 | accord à l'inscription : « Non merci, je note à la main » crée quand même le compte, sans aucune analyse ; se change dans Profil (« Analyse des repas et conseils : Couper / Activer »). Le texte cite aussi le sommeil et l'humeur, envoyés pour le bilan. | `journal.md` 25/12 |
 | V449 | 25/12 | Mon entraînement : la question « Tu fais un autre sport ? » n'est pas posée si l'app sert à la nutrition seule, si un sport est déjà noté sur 4 semaines, ou si l'analyse est coupée ; niveaux expliqués : moins de 6 mois, 6 mois à 3 ans, plus de 3 ans | `journal.md` 25/12 |
 
-### Langues (12)
+### Langues (11)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -470,7 +471,6 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V491 | 27/12 | L'assistant répond dans la langue de l'app | idem |
 | V492 | 27/12 | Tri de la table allemande (7 140 → 4 971 fiches) : surgelés et cuissons en double, abats et animaux rares, plats au nom très long retirés | `journal.md` 27/12 |
 | V493 | 27/12 | Portions habituelles par pays écrites à la main (ex. tranche de pain 38 g au Royaume-Uni, 50 g en Allemagne) | `dev/tools/aliments_europe.py` |
-| V494 | 27/12 | Allergies : un poisson, un laitage, un œuf ou un pain alerte toujours d'après sa famille officielle, même si son nom ne le dit pas | `journal.md` 27/12 |
 | V495 | 27/12 | Les 10 langues : français, anglais (US, UK), espagnol (Espagne, Mexique), allemand, italien, portugais (Brésil, Portugal), néerlandais, polonais, suédois, turc. Japonais, coréen, chinois et arabe plus tard, avec un relecteur du pays | `journal.md` 27/12 |
 | V496 | 27/12 | Tutoiement partout par défaut (espagnol tú, allemand du, italien tu, néerlandais je, portugais você au Brésil), en attendant la réponse à Q102 | idem |
 
