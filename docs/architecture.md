@@ -14,6 +14,8 @@ Dossier `mobile/` (branche `sec/mobile`) : voir `mobile/README.md`. Expo SDK 58,
 ## Données
 - **Sur l'appareil** : `localStorage` via l'objet `Store` (`core.js`, `data.js`) ; IndexedDB pour les photos de physique (`photos.js`, jamais synchronisées) et les photos de plats (`dishimg.js`, base `muscu_dishimg`, non synchronisée). Service worker `sw.js` pour le hors ligne.
 - **Synchronisation** : Supabase (projet `muscu`, offre gratuite, région Europe). Table `docs` protégée par RLS (chaque utilisateur ne lit que ses lignes). Synchro au démarrage, toutes les 60 s et au retour du réseau ; en conflit, la dernière écriture gagne. La configuration publique (URL + clé « anon », publique par conception) est dans `dev/pwa_config.json`.
+- **Règle de sécurité de la page** (24/12, `dev/build.py`) : en ligne, seul notre script s'exécute (reconnu à son empreinte) et l'app ne parle qu'aux services listés dans `build.py`. Nouveau service internet = l'ajouter là. Pas de `onclick=` dans le HTML. En local : `python3 build.py --local --csp`. Test : `dev/testcsp.py`. Détail : `securite.md`.
+- **Contexte de l'IA** (24/12, `dev/src/iactx.js`) : construit d'après le profil et le journal de la personne ; un texte tapé passe par `iaTxt()` ou `iaBloc()` avant de partir. Test : `dev/testcontexte.py`. Ce qui concerne le sport (niveau, séances, autres sports) se règle dans `dev/src/monsport.js` (test : `dev/testmonsport.py`).
 - **Migrations** : toujours douces (ajouter des champs, ne jamais casser l'ancien format).
 
 ## Services externes
@@ -23,7 +25,7 @@ Dossier `mobile/` (branche `sec/mobile`) : voir `mobile/README.md`. Expo SDK 58,
 | Pollinations | Photos réalistes des plats | Saisie dans Profil → Photos des plats, jamais dans le code |
 | Open Food Facts | Code-barres et recherche de produits | Aucune |
 | free-exercise-db | Photos d'exercices (jsDelivr, épinglé `@f00c92c`) | Aucune |
-| Supabase | Synchro, et bientôt comptes Amis | Clé anon publique dans `pwa_config.json` |
+| Supabase (`dev/schema.sql` = état voulu, `dev/migrations/` = corrections à appliquer avec l'accord de Vuthy) | Synchro, et bientôt comptes Amis | Clé anon publique dans `pwa_config.json` |
 
 Ordre des modèles Gemini : 3.8-flash → 3.5-flash → 3.5-flash-lite → flash-latest → flash-lite-latest → 3.1-flash-lite (passe au suivant si erreur 503).
 
@@ -55,6 +57,8 @@ Ordre des modèles Gemini : 3.8-flash → 3.5-flash → 3.5-flash-lite → flash
 | `bilan.js`, `photos.js` | Progrès | Bilan hebdo, photos de physique |
 | `scanner.js` | Nutrition | Scanner (code-barres, étiquette, photo) |
 | `coachdata.js` | IA | Données du coach |
+| `comptes.js` | Amis | Données rangées par compte sur l'appareil (« espaces ») : lequel ouvrir, notes sans compte, reprise de l'ancienne version. Test `testcomptes.py` (faux serveur local) |
+| `moncompte.js` | Amis | « Mot de passe oublié », « Supprimer mon compte » et l'accord d'analyse à l'inscription (`ACCORD`, document `accord`) ; côté serveur `dev/supprimer-compte.sql` (à installer par Vuthy). Test `testmoncompte.py` |
 | `platform_pwa.js` / `platform_claude.js` | Commun | Accès IA et plateforme selon la cible |
 | `spotify.js` | Divers | Barre musique Spotify (PWA) |
 | `style.css` | Design | Section « Design system » en tête (Design), puis sections par domaine à la fin |

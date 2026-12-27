@@ -2,7 +2,9 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const escv = v => (v == null || typeof v === "number" ? v : esc(v)); // valeur qui devrait être un nombre : écrite telle quelle si c'en est un (24/12, sauvegardes piégées)
 const r0 = n => Math.round(n || 0);
+const nq = v => v == null || !isFinite(v) ? "?" : r0(v); // valeur inconnue : « ? », jamais 0
 const r1 = n => Math.round((n || 0) * 10) / 10;
 const clone = o => JSON.parse(JSON.stringify(o ?? null));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -16,25 +18,29 @@ const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août"
 const fmtDay = k => { const d = parseKey(k); return `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`; };
 const fmtDur = ms => { const s = Math.max(0, Math.round(ms / 1000)); const m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${pad(m % 60)}` : `${m}:${pad(s % 60)}`; };
 const NUTR_KEYS = ["kcal", "p", "c", "f", "fib", "sugar", "satfat", "salt"];
+const FIB_GOAL = 30; // objectif de fibres, le même partout (Journal, Mes besoins, plan de repas) — à valider par Vuthy (avant : 25 g dans « Mes besoins »)
 
 // ===================== PROFIL & OBJECTIFS =====================
-const PROFILE_DEFAULT = { sex: "m", age: 26, height: 176.5, weight: 80, activity: 1.55, goal: "recomp", protPerKg: 2.0, fatPerKg: 0.9, manualKcal: null, increment: 2.5 };
+// personne n'est connu d'avance (24/12) : âge, taille, poids vides (moyennes 30 ans, 170 cm, 70 kg dans les calculs)
+const PROFILE_NEUTRAL = { sex: "", age: null, height: null, weight: null, activity: 1.55, goal: "maintien", protPerKg: 2.0, fatPerKg: 0.9, manualKcal: null, increment: 2.5 };
+// comptes d'avant le 19/12 : l'objectif de départ était « recomposition », il ne change pas tout seul (profilnut.js)
+const PROFILE_ANCIEN = Object.assign({}, PROFILE_NEUTRAL, { goal: "recomp" });
 const GOALS = {
   maintien: { label: "Maintien", factor: 0, rate: [-0.15, 0.15] },
   recomp: { label: "Recomposition (un peu plus sec + muscle)", factor: -0.05, rate: [-0.3, 0.05] },
   masse: { label: "Prise de masse", factor: 0.08, rate: [0.15, 0.5] },
   seche: { label: "Sèche", factor: -0.2, rate: [-1.0, -0.4] }
 };
-const profile = () => Object.assign({}, PROFILE_DEFAULT, Store.get("profile", {}));
+const profile = () => Object.assign({}, typeof profileBase === "function" ? profileBase() : PROFILE_NEUTRAL, Store.get("profile", {})); // profileBase : profilnut.js
 const day = k => Store.get("d-" + k, null) || { entries: [], acts: [] };
 const saveDay = (k, d) => Store.set("d-" + k, d);
 
 function latestWeight() {
   const ks = Store.ids("d-").map(x => x.slice(2)).sort();
   for (let i = ks.length - 1; i >= 0; i--) { const w = Store.get("d-" + ks[i]).weight; if (w) return w; }
-  return profile().weight;
+  return profile().weight || 70;
 }
-function bmr(p, w) { return 10 * w + 6.25 * p.height - 5 * p.age + (p.sex === "f" ? -161 : 5); }
+function bmr(p, w) { return 10 * (w || 70) + 6.25 * (p.height || 170) - 5 * (p.age || 30) + (p.sex === "f" ? -161 : p.sex === "m" ? 5 : -78); } // sexe non précisé : entre les deux
 
 // Série de poids lissée (tendance, moyenne mobile exponentielle)
 function weightSeries(days = 120) {
@@ -56,8 +62,8 @@ function dayTotals(k) {
   return t;
 }
 // Estimation adaptative de la dépense (type MacroFactor) : apports réels vs évolution du poids
-function adaptiveTDEE() {
-  const end = addDays(todayKey(), -1); const N = 28; const intake = []; const pts = [];
+function adaptiveTDEE(endK) { // endK : dernier jour compté (défaut : hier) ; le bilan du lundi s'arrête au dimanche (nutrition.js)
+  const end = endK || addDays(todayKey(), -1); const N = 28; const intake = []; const pts = [];
   for (let i = N - 1; i >= 0; i--) {
     const k = addDays(end, -i); const t = dayTotals(k); const d = Store.get("d-" + k);
     if (t.kcal >= 1200 && !(d && d.incomplete)) intake.push(t.kcal);
@@ -78,11 +84,11 @@ function targets() {
   let tdee = formula, source = "formule (Mifflin-St Jeor × activité)";
   if (ad.ok) { tdee = Math.min(formula * 1.25, Math.max(formula * 0.75, ad.tdee)); source = `adaptative : tes apports réels et l'évolution de ton poids sur ${ad.days} j`; }
   let kcal = tdee * (1 + GOALS[p.goal].factor);
-  if (ad.ok && p.autoAdjust !== false && typeof weeklyAdjust === "function") { const A = weeklyAdjust(tdee, GOALS[p.goal].factor, ad); kcal = A.kcal; source = `ajustée chaque lundi d'après tes vraies données (${ad.days} j)`; }
+  if (ad.ok && p.autoAdjust !== false && typeof weeklyAdjust === "function") { const A = weeklyAdjust(tdee, GOALS[p.goal].factor, ad, formula); kcal = A.kcal; source = A.source; } // objectif accepté au bilan du lundi (nutrition.js), jamais changé tout seul
   if (p.manualKcal) { kcal = +p.manualKcal; source = "valeur manuelle"; }
   const prot = p.protPerKg * w, fat = Math.max(p.fatPerKg * w, kcal * 0.2 / 9);
   const carb = Math.max(0, (kcal - prot * 4 - fat * 9) / 4);
-  return { kcal: r0(kcal), p: r0(prot), f: r0(fat), c: r0(carb), fib: 30, tdee: r0(tdee), formula: r0(formula), adaptive: ad, source, weight: w };
+  return { kcal: r0(kcal), p: r0(prot), f: r0(fat), c: r0(carb), fib: FIB_GOAL, tdee: r0(tdee), formula: r0(formula), adaptive: ad, source, weight: w };
 }
 
 // ===================== ALIMENTS =====================
@@ -105,8 +111,8 @@ function searchFoods(q) {
 function recentFoods() {
   const ks = Store.ids("d-").sort().reverse().slice(0, 21); const seen = new Set(); const out = [];
   ks.forEach(k => (Store.get(k).entries || []).slice().reverse().forEach(e => {
-    if (!e.per100 || seen.has(e.name)) return; seen.add(e.name);
-    out.push({ id: "r-" + e.name, name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", lastG: e.g });
+    if (!e.per100 || e.oilOf || e.suppOf || seen.has(e.name)) return; seen.add(e.name); // oilOf : huile de cuisson liée à un aliment (huile.js) ; suppOf : whey cochée (complements.js)
+    out.push({ id: "r-" + e.name, name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", osrc: e.src || "", lastG: e.g }); // osrc : source de la fiche (« Source : … », aliments.js)
   }));
   return out;
 }
@@ -119,7 +125,11 @@ function saveMyFood(f) {
 function makeEntry(food, g, meal) {
   const micro = {};
   if (food.micro100) Object.entries(food.micro100).forEach(([m, v]) => micro[m] = (+v || 0) * g / 100);
-  return { id: uid(), meal, name: food.name, brand: food.brand || "", g: r0(g), per100: food.per100, unit: food.unit || null, micro100: food.micro100 || null, n: scaleNutr(food.per100, g), micro, src: food.src || "", t: Date.now() };
+  // huile de cuisson : grammes à une décimale (13,35 g → 13,4 g), sinon un favori recalculé perdrait 3 kcal ; les autres aliments : grammes entiers
+  const dec = food.src === "huile" || food.gDec;
+  const e = { id: uid(), meal, name: food.name, brand: food.brand || "", g: dec ? Math.round(g * 10) / 10 : r0(g), per100: food.per100, unit: food.unit || null, micro100: food.micro100 || null, n: scaleNutr(food.per100, g), micro, src: food.src || "", t: Date.now() };
+  if (dec && food.src !== "huile") e.gDec = 1;
+  return e;
 }
 function defaultMeal() { return ""; } // par défaut : ajouté à la journée, sans repas (comme demandé)
 const mealLabel = m => m || "Sans repas";
@@ -131,7 +141,7 @@ const customEx = () => Store.get("program", {}).customEx || {};
 const getEx = id => EX[id] || customEx()[id] || { id, name: id, cat: "Autre", prim: [], sec: [], focus: [] };
 const repRangeBase = id => (Store.get("program", {}).ranges || {})[id] || [6, 8];
 // bloc 2 (progs.js) : la séance du programme peut avoir sa fourchette, et « Progressif » la décale chaque semaine
-const repRange = id => typeof progRangeOf === "function" ? progRangeOf(id, repRangeBase(id)) : repRangeBase(id);
+const repRange = id => [].concat(typeof progRangeOf === "function" ? progRangeOf(id, repRangeBase(id)) : repRangeBase(id)).map(x => +x || 0); // toujours des nombres
 // « Reps visées » d'un exercice (fiche, en séance ou hors séance) : gardée dans le programme synchronisé (program.ranges)
 const REP_RANGES = [[6, 8], [6, 10], [8, 10], [8, 12], [10, 15], [12, 20]];
 function setRange(exId, lo, hi) {
@@ -145,13 +155,15 @@ function workouts() { return Store.ids("w-").map(k => Object.assign({ _id: k }, 
 const liveWorkout = () => workouts().find(w => w.live);
 // série de travail : pas l'échauffement, et des reps, une durée ou une distance (types de mesure, measure.js, 30/11)
 const workSets = e => (e.sets || []).filter(isWorkSet);
-const e1rm = s => s.w * (1 + s.r / 30); // Epley
+const e1rm = s => { const v = mRecView(s); return v ? v.w * (1 + v.r / 30) : 0; }; // Epley ; « 6+3+2 », partielles, négatives : measure.js (types de série, 18/12)
 // « Dernière fois » : n'importe quelle séance (défaut) ou la même routine (réglage Profil → Séance, idée Hevy « Précédent »)
 const lastScope = () => profile().lastScope === "routine" ? "routine" : "any";
-const routineOf = w => lastScope() === "routine" && w ? w.name : undefined;
+const routineOf = w => lastScope() === "routine" && w ? wSes(w) : undefined;
+// séance du programme faite ce jour-là : son nom, même si on a donné un autre nom à la séance après coup (« Modifier », modifseance.js)
+const wSes = w => (w ? w.ses || w.name : undefined);
 function exerciseHistory(exId, excludeId, routine, forStats) {
   const out = [], ws = e => (forStats && typeof statSets === "function" ? statSets(e) : workSets(e)); /* forStats : records / courbes (échauffement dans les stats, bloc 2) */
-  workouts().forEach(w => { if (w._id === excludeId || (routine && w.name !== routine)) return; (w.ex || []).forEach(e => { if (e.id === exId && ws(e).length) out.push({ date: w.start, sets: ws(e), wid: w._id }); }); });
+  workouts().forEach(w => { if (w._id === excludeId || (routine && wSes(w) !== routine)) return; (w.ex || []).forEach(e => { if (e.id === exId && ws(e).length) out.push({ date: w.start, sets: ws(e), wid: w._id }); }); });
   return out; // plus récent d'abord
 }
 // Historique d'un exercice (point 4, décidé avec Vuthy le 29/11) : record (meilleure série au 1RM estimé), courbe du 1RM
@@ -240,7 +252,7 @@ function suggestion(exId, excludeId, routine) {
   if (mt !== "wr") { const s = sugM(mt, h.length ? h[0].sets : null, [lo, hi], inc || 2.5); return Object.assign(s, { mt, up: s.kind === "up", text: sugPillM(s, mt).goal }); }
   // kind / top / lo / hi : seulement pour écrire la pastille (sugPill) ; le calcul du conseil est inchangé
   if (!h.length) return { text: `Première fois : trouve une charge pour ${lo}-${hi} reps à RIR 1-2.`, w: null, kind: "first", lo, hi };
-  const last = h[0].sets; const topW = Math.max(...last.map(s => s.w));
+  const last = (L => (L.length ? L : h[0].sets))(h[0].sets.map(mRecView).filter(Boolean)); /* types de série (18/12) : « 6+3+2 » = sa plus longue mini-série ; partielles, négatives à part */ const topW = Math.max(...last.map(s => s.w));
   const atTop = last.filter(s => s.w === topW);
   if (atTop.every(s => s.r >= hi)) return { text: `Toutes tes séries à ${topW} kg ont atteint ${hi} reps → monte à ${r1(topW + inc)} kg (ou le cran suivant) et vise ${lo}+ reps.`, w: r1(topW + inc), up: true, kind: "up", top: topW, lo, hi };
   if (atTop.some(s => s.r < lo)) return { text: `En dessous de ${lo} reps la dernière fois : garde ${topW} kg et vise ${lo}-${hi} reps.`, w: topW, kind: "under", top: topW, lo, hi };
@@ -250,7 +262,7 @@ function suggestion(exId, excludeId, routine) {
 // en une phrase. Mêmes textes dans l'app iPhone : mobile/src/data/sug.ts.
 function sugPill(s) {
   if (s.mt && s.mt !== "wr") return sugPillM(s, s.mt);
-  const kg = n => `${fmtKg(n)} kg`, at = s.top > 0 ? `à ${kg(s.top)}` : "au poids du corps", same = s.top > 0 ? kg(s.top) : "la même charge";
+  const kg = n => (typeof uW === "function" && uW() === "lb" ? uWTxt(n) : `${fmtKg(n)} kg`) /* livres : unites.js */, at = s.top > 0 ? `à ${kg(s.top)}` : "au poids du corps", same = s.top > 0 ? kg(s.top) : "la même charge";
   if (s.kind === "up") return { up: true, goal: `▲ Objectif ${kg(s.w)} × ${s.lo}+`, why: `Toutes tes séries ${at} ont atteint ${s.hi} reps : on monte d'un cran et on repart à ${s.lo}.` };
   if (s.kind === "under") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.lo}-${s.hi}` : `Objectif ${s.lo}-${s.hi} reps`, why: `En dessous de ${s.lo} reps la dernière fois : on garde ${same} et on vise ${s.lo} à ${s.hi} reps.` };
   if (s.kind === "keep") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.hi}` : `Objectif ${s.hi} reps`, why: `On garde ${same} et on fait +1 rep par série, jusqu'à ${s.hi} reps partout.` };
@@ -294,19 +306,18 @@ async function shrinkImage(file, max = 1280) {
 const MICRO_KEYS_TXT = "calcium (mg), iron (mg), magnesium (mg), potassium (mg), zinc (mg), vitC (mg), vitD (µg), vitB12 (µg), folate (µg), vitA (µg)";
 const ITEM_SCHEMA = `{"items":[{"name":"nom en français","grams":nombre,"per100":{"kcal":n,"p":protéines g,"c":glucides g,"f":lipides g,"fib":fibres g,"sugar":sucres g,"satfat":AG saturés g,"salt":sel g},"micro100":{${MICRO_KEYS_TXT.split(", ").map(x => '"' + x.split(" ")[0] + '":n').join(",")}},"confidence":"haute|moyenne|basse"}],"note":"remarque courte en français ou vide"}`;
 async function aiMealText(text) {
-  return aiJSON(`Tu es un nutritionniste. L'utilisateur vit près de Madrid (supermarchés Alcampo, Mercadona, Ahorramas) et en France. Décompose ce qu'il a mangé en aliments, estime les grammes (s'il ne précise pas, prends une portion réaliste pour un homme de 80 kg) et donne les valeurs nutritionnelles POUR 100 g de chaque aliment tel que consommé (cuit si cuit). Valeurs réalistes type tables CIQUAL/BEDCA.
-Repas : """${text}"""
+  return aiJSON(`Tu es un nutritionniste.${iaPays() ? ` Pays de la personne : ${iaPays()}.` : ""} Décompose ce qu'elle a mangé en aliments, estime les grammes (si ce n'est pas précisé, prends une portion réaliste pour ${iaPersonne()}) et donne les valeurs nutritionnelles POUR 100 g de chaque aliment tel que consommé (cuit si cuit). Valeurs réalistes type tables CIQUAL, BEDCA ou USDA.
+Repas : """${iaBloc(text)}"""
 Réponds UNIQUEMENT en JSON : ${ITEM_SCHEMA}`);
 }
 async function aiMealPhoto(blob, note) {
-  return aiJSON(`Tu es un nutritionniste expert en estimation visuelle des portions. Identifie chaque aliment de la photo, estime son poids en grammes (utilise assiette, couverts, emballages comme échelle), et donne les valeurs POUR 100 g de chaque aliment tel que présenté (huile de cuisson comprise si visible). Contexte : homme en Espagne/France.${note ? " Précision de l'utilisateur : " + note : ""}
+  return aiJSON(`Tu es un nutritionniste expert en estimation visuelle des portions. Identifie chaque aliment de la photo, estime son poids en grammes (utilise assiette, couverts, emballages comme échelle), et donne les valeurs POUR 100 g de chaque aliment tel que présenté (huile de cuisson comprise si visible). Contexte : ${iaPersonne()}${iaPays() ? `, pays : ${iaPays()}` : ""}.${note ? " Précision de l'utilisateur : " + iaBloc(note, 600) : ""}
 Réponds UNIQUEMENT en JSON : ${ITEM_SCHEMA}`, [blob]);
 }
 async function aiLabel(blob) {
-  return aiJSON(`Lis l'étiquette nutritionnelle de ce produit alimentaire (espagnol ou français). Donne les valeurs POUR 100 g (ou 100 ml) exactement comme écrites ("valor energético" en kcal, "grasas", "saturadas", "hidratos de carbono", "azúcares", "fibra", "proteínas", "sal"). Si une valeur n'est pas écrite, mets null. Lis aussi le nom, la marque et les chiffres du code-barres s'ils sont visibles, et la portion conseillée en g si indiquée.
+  return aiJSON(`Lis l'étiquette nutritionnelle de ce produit alimentaire (dans la langue du pays, souvent français ou espagnol). Donne les valeurs POUR 100 g (ou 100 ml) exactement comme écrites ("valor energético" en kcal, "grasas", "saturadas", "hidratos de carbono", "azúcares", "fibra", "proteínas", "sal"). Si une valeur n'est pas écrite, mets null. Lis aussi le nom, la marque et les chiffres du code-barres s'ils sont visibles, et la portion conseillée en g si indiquée.
 Réponds UNIQUEMENT en JSON : {"name":"","brand":"","barcode":"chiffres ou vide","servingG":nombre ou null,"per100":{"kcal":n,"p":n,"c":n,"f":n,"fib":n,"sugar":n,"satfat":n,"salt":n}}`, [blob]);
 }
 async function aiBarcodeDigits(blob) {
   return aiJSON(`Lis les chiffres imprimés sous le code-barres (EAN-13 ou EAN-8) sur cette photo. Réponds UNIQUEMENT en JSON : {"barcode":"chiffres ou vide"}`, [blob], "quick");
 }
-const USER_CTX = () => { const p = profile(); const t = targets(); return `Profil : homme ${p.age} ans, ${p.height} cm, ${r1(t.weight)} kg, muscu depuis 7 ans (3-6 séances/sem, split Bras / Pecs-Dos / Jambes, 3×6-8 lourd, foot ou padel 1×/sem). Objectif : ${GOALS[p.goal].label}. Cibles du jour : ${t.kcal} kcal, P ${t.p} g, G ${t.c} g, L ${t.f} g. N'aime pas les fruits de mer ni le poisson (sauf thon, saumon, sardine de temps en temps). Trouve les légumes pénibles à cuisiner : privilégie soupes, veloutés, ratatouille, légumes mixés dans les sauces, surgelés poêlés. Fait ses courses chez Alcampo, Mercadona, Ahorramas (Villanueva de la Cañada, Madrid). Prend whey, créatine, vitamines/oméga-3. Matériel de cuisine : four, micro-ondes, plaques avec poêle et casserole, grille-pain, cuiseur à riz (PAS d'airfryer) : n'utilise que ce matériel.`; };

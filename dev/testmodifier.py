@@ -101,7 +101,12 @@ async def engine_part(J, fresh):
   check("fin : plus aucun « hidden » dans la séance enregistrée", all("hidden" not in e for e in saved.get("ex", [])), saved.get("ex") if isinstance(saved, dict) else saved)
   check("fin : l'exercice sans série retiré n'y est pas", gone not in sx)
 
-CARDS = "[...document.querySelectorAll('#app .card')].filter(c => c.querySelector('[data-i]') && (c.querySelector('h3') || c.classList.contains('exdone'))).map(c => (c.querySelector('h3') || c.querySelector('.b')).textContent.replace('✅ ', '').trim())"
+# écran de séance du 17/12 (pareil que l'iPhone, seancetab.js) : un bloc .svblk par exercice (nom dans .svname ; exercice fini replié sur une ligne :
+# « ✓ Nom ») au lieu des cartes .card / h3 ; « Modifier » (à côté du titre) est devenu « Réorganiser » dans le menu ⋯ de chaque exercice (inventaire V168 / V171)
+CARDS = "[...document.querySelectorAll('#app .svblk')].map(c => (c.querySelector('.svname') || c.querySelector('b')).textContent.replace(/^✓\\s*/, '').trim())"
+async def open_edit(pg):
+  await pg.locator("#app .svdots").first.click(); await pg.wait_for_timeout(200)
+  await pg.click("#sheet [data-act=editW]")
 NAMES = "liveWorkout().ex.filter(e => !e.hidden).map(e => getEx(e.id).name)"
 
 async def drag(pg, frm, to):
@@ -114,11 +119,13 @@ async def drag(pg, frm, to):
 
 async def screen_part(J, pg, fresh, errs):
   await fresh(); await J("(S.tab = 'workout', render(), 0)"); await pg.wait_for_timeout(200)
-  check("« Modifier » à côté du titre en séance", await pg.locator("#app [data-act=editW]").count() == 1)
-  check("les cartes n'ont aucun bouton en plus", await J("document.querySelectorAll('#app .card [data-act^=edit], #app .card .edith').length") == 0)
+  nvis = await J("liveWorkout().ex.filter(e => !e.hidden).length")
+  check("« Modifier » (devenu « Réorganiser ») dans le menu ⋯ de chaque exercice en séance", await pg.locator("#app .svdots").count() == nvis and nvis >= 4 and await J("(ACT.svExMenu({ dataset: { i: '0' } }), [...document.querySelectorAll('#sheet [data-act=editW]')].map(b => b.textContent.trim()))") == ["Réorganiser"], nvis)
+  await J("(closeSheet(), 0)")
+  check("les cartes n'ont aucun bouton en plus", await J("document.querySelectorAll('#app .svblk [data-act^=edit], #app .svblk .edith').length") == 0 and await J("document.querySelectorAll('#app .svblk').length") == nvis)
   await J("updW(w => { w.ex[0].sets.push({ w: 10, r: 8, rir: 1, wu: false, t: Date.now() }); w.ex[0].done = true; })")
   ids = await J("liveWorkout().ex.map(e => e.id)")
-  await pg.click("#app [data-act=editW]"); await pg.wait_for_timeout(250)
+  await open_edit(pg); await pg.wait_for_timeout(250)
   rows = await pg.locator(".sheet .editrow").count()
   check("la liste montre tous les exercices", rows == len(ids), rows)
   check("terminé : ✓ sans « − »", await pg.locator(".sheet .editrow").nth(0).locator(".editrm").count() == 0 and "✓" in (await pg.locator(".sheet .editrow").nth(0).inner_text()))
@@ -136,7 +143,7 @@ async def screen_part(J, pg, fresh, errs):
   check("les cartes suivent le nouvel ordre", await J(CARDS) == await J(NAMES), await J(CARDS))
   # « − » avec 2 séries : confirmation, puis carte cachée, séries gardées
   await J(LOG(2)); name2 = await J("getEx(liveWorkout().ex[2].id).name")
-  await pg.click("#app [data-act=editW]"); await pg.wait_for_timeout(200)
+  await open_edit(pg); await pg.wait_for_timeout(200)
   await pg.locator(".sheet .editrow").nth(2).locator(".editrm").click(); await pg.wait_for_timeout(200)
   txt = await pg.inner_text(".sheet")
   check("confirmation : « Retirer … ? Tes 2 séries faites restent notées. »", f"Retirer {name2} ?" in txt and "Tes 2 séries faites restent notées." in txt, txt[:120])
@@ -162,7 +169,7 @@ async def screen_part(J, pg, fresh, errs):
   check("la carte retirée n'est plus dans la séance", await J(CARDS) == await J(NAMES) and name2 not in await J(CARDS), await J(CARDS))
   await pg.screenshot(path=SH + "seance_apres.png", full_page=True)
   # « + Ajouter un exercice » de la liste
-  await pg.click("#app [data-act=editW]"); await pg.wait_for_timeout(200)
+  await open_edit(pg); await pg.wait_for_timeout(200)
   await pg.click(".sheet [data-act=editAdd]"); await pg.wait_for_timeout(300)
   check("« + » ouvre « Ajouter un exercice »", "Ajouter un exercice" in (await pg.inner_text(".sheet")))
   await J("(closeSheet(), 0)")
@@ -184,7 +191,7 @@ async def screen_part(J, pg, fresh, errs):
   saved = await J(f"Store.get('{wid}').ex.map(e => [getEx(e.id).name, e.sets.length, 'hidden' in e])")
   check("fin : l'exercice retiré est enregistré avec ses 2 séries", [name2, 2, False] in saved, saved)
   await J("(S.tab = 'workout', render(), 0)")
-  check("« Modifier » n'est plus là hors séance", await pg.locator("#app [data-act=editW]").count() == 0)
+  check("« Modifier » (devenu « Réorganiser ») n'est plus là hors séance", await pg.locator("#app [data-act=editW]").count() == 0 and await pg.locator("#app .svdots").count() == 0 and await J("!liveWorkout()"))
 
 # relecture finale (30/11) : correction de série ouverte, Salle 3D, glisser pendant un rafraîchissement
 async def review_engine(J, fresh):
@@ -210,7 +217,7 @@ async def review_engine(J, fresh):
 async def review_screen(J, pg, fresh):
   await fresh(); await J("(S.tab = 'workout', render(), 0)")
   ids = await J("liveWorkout().ex.map(e => e.id)")
-  await pg.click("#app [data-act=editW]"); await pg.wait_for_timeout(250)
+  await open_edit(pg); await pg.wait_for_timeout(250)
   hs = await pg.query_selector_all(".sheet .edith"); rows = await pg.query_selector_all(".sheet .editrow")
   h = await hs[3].bounding_box(); t = await rows[1].bounding_box()
   x, y = h["x"] + h["width"] / 2, h["y"] + h["height"] / 2; ty = t["y"] + t["height"] * 0.3

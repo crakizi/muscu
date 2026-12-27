@@ -1,0 +1,4 @@
+title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,set_index,set_type,weight_lbs,reps,distance_miles,duration_seconds,rpe
+Morning,"2 Jan 2025, 06:40","2 Jan 2025, 07:20",,Bench Press (Barbell),,,0,normal,185,5,,,
+Morning,"2 Jan 2025, 06:40","2 Jan 2025, 07:20",,Bench Press (Barbell),,,1,normal,185,5,,,
+Morning,"2 Jan 2025, 06:40","2 Jan 2025, 07:20",,Running,,,0,normal,,,2,1080,

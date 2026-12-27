@@ -36,7 +36,7 @@ async def main():
       base = f"http://localhost:{PORT}/index.local.html"
 
       # ---------- premier lancement, aucune donnée ----------
-      await pg.goto(base); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500)
+      await pg.goto(base); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500); await pg.add_init_script("window.addEventListener('load', () => { try { if (!sndCfg().voiceAsked) setSndKeys({ voiceAsked: true }); } catch (e) {} })"); await pg.reload(); await pg.wait_for_timeout(300)  # la question de la voix (une seule fois, fin de séance) est hors sujet ici
       t0 = await txt()
       check("vide : l'app s'ouvre sur l'Accueil « Aujourd'hui »", await J("S.tab") == "home" and "Aujourd" in t0, t0[:80])
       check("vide : ni NaN ni undefined", "NaN" not in t0 and "undefined" not in t0, t0[:300])
@@ -46,7 +46,7 @@ async def main():
       keys0 = await J("Object.keys(JSON.parse(localStorage.getItem('muscu_v1')||'{}')).sort()")
 
       # ---------- jeu de données réaliste ----------
-      await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(700)
+      await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.evaluate("Store.set('fridgecfg', { on: true, look: true, ac: true })"); await pg.reload(); await pg.wait_for_timeout(700)
       keysA = await J("Store.ids('').sort()")
 
       # ===== A1 : barre d'onglets =====
@@ -62,7 +62,7 @@ async def main():
       check("onglet Nutrition allumé", await J("document.querySelector('#nav .on')?.dataset.v") == "nutrition")
       await click(".nseg [data-v=fridge]")
       t = await txt()
-      check("côté Cuisine = l'ancien onglet Cuisine (4 sous-onglets, frigo 3D en mode large)", await J("S.tab") == "fridge" and all(x in t for x in ["Frigo", "Recettes", "Plan", "Courses"]) and await J("document.getElementById('app').classList.contains('wide')"), t[:120])
+      check("côté Cuisine = l'ancien onglet Cuisine (3 sous-onglets, frigo 3D en mode large)", await J("S.tab") == "fridge" and all(x in t for x in ["Frigo", "Ma semaine", "Courses"]) and await J("document.getElementById('app').classList.contains('wide')"), t[:120])
       check("côté Cuisine : Nutrition reste allumé", await J("document.querySelector('#nav .on')?.dataset.v") == "nutrition")
       await shot("a1-nutrition-cuisine.png")
       await click("#nav [data-v=workout]"); await click("#nav [data-v=nutrition]")
@@ -92,6 +92,9 @@ async def main():
       check("« ＋ Noter » ouvre l'ajout sur ce repas", await pg.locator(".hcal-next [data-act=openAdd]").count() == 1 and await J("document.querySelector('.hcal-next [data-act=openAdd]').dataset.v") == H["next"]["meal"])
       await click(".hcal-next [data-act=openAdd]"); check("… la feuille Ajouter s'ouvre sur ce repas", await J("S.sheet === addSheet && S.add.meal") == H["next"]["meal"]); await J("(() => { closeSheet(); return 1; })()")
       check("ligne séance : bord Muscu, une ligne", await pg.locator(".hsea[data-u=muscu]").count() == 1)
+      await J("(() => { fgCfgSet({ ac: false }); render(); return 1; })()"); H = await J("homeData()")
+      check("« à finir vite » absente tant qu'elle n'est pas choisie (Profil › Frigo)", H["fin"] is None and await pg.locator(".hfin").count() == 0, H["fin"])
+      await J("(() => { fgCfgSet({ ac: true }); render(); return 1; })()"); H = await J("homeData()")
       check("ligne « à finir vite » (3 aliments dans le jeu) avec Recettes ›", H["fin"] and H["fin"]["n"] == 3 and await pg.locator(".hfin[data-u=cuisine] [data-sub=recettes]").count() == 1, H["fin"])
       check("« à finir vite » : le plus urgent d'abord (épinards aujourd'hui)", "pinards" in (H["fin"] or {}).get("txt", "") and (H["fin"]["txt"].index("pinards") < H["fin"]["txt"].index("poulet")), (H["fin"] or {}).get("txt"))
       check("« Ta semaine » (remplace les 3 tuiles, 04/12) : Séances, Records, Poids moy.", await J("[...document.querySelectorAll('.hwk-c')].map(c => c.dataset.k)") == ["seances", "records", "poids"])
@@ -107,8 +110,8 @@ async def main():
       await click("#nav [data-v=home]"); await click(".hwk-c[data-k=records]"); check("tap Records → écran Records de Progrès", await J("[S.tab, S.progTab, S.progSub]") == ["progress", "exos", "records"])
       await click("#nav [data-v=home]"); await click(".hcal .hcal-big"); check("tap sur la carte → Nutrition (Journal)", await J("S.tab") == "today")
       await click("#nav [data-v=home]"); await click(".hfin [data-sub=recettes]")
-      check("« Recettes › » → Nutrition › Cuisine › Recettes", await J("[S.tab, czTab()]") == ["fridge", "recettes"])
-      first = await J("(() => { const el = document.querySelector('.czrec .b'); return el ? el.textContent : ''; })()")
+      check("« Recettes › » → page Recettes", await J("S.tab") == "recettes")
+      first = await J("(() => { const el = document.querySelector('.rcrow b'); return el ? el.textContent : ''; })()")
       check("… recettes qui utilisent les aliments à finir d'abord", "pinards" in first or "Poulet" in first, first)
       await click("#nav [data-v=home]")
       # séance : 4 cas
@@ -141,9 +144,9 @@ async def main():
       t = await txt()
       check("Explorer : titre, recherche « Programmes, diètes, recettes… »", "Explorer" in t and await J("document.querySelector('#xq')?.placeholder") == "Programmes, diètes, recettes…")
       rows = await J("[...document.querySelectorAll('.xrow h3')].map(h => h.textContent.trim())")
-      check("rangées réelles : Programmes et Recettes, pas de Diètes (aucune n'existe)", rows == ["Programmes", "Recettes"], rows)
+      check("rangées réelles : Diètes, Recettes, Programmes", rows == ["Diètes", "Recettes", "Programmes"], rows)
       check("Programmes : « Fait pour moi » (générateur) tant que le catalogue n'existe pas", await pg.locator(".xrow [data-act=genOpen]").count() == 1)
-      check("Recettes : les recettes de Vuthy", await pg.locator(".xrow .xcard[data-u=cuisine]").count() == 5)
+      check("Recettes : les 5 recettes du jeu d'essai", await pg.locator(".xrow .xcard[data-act=fiOpen]").count() == 5)
       check("rangées qui défilent (horizontal)", await J("getComputedStyle(document.querySelector('.xscroll')).overflowX") == "auto")
       check("le glisser dans une rangée ne change pas d'onglet", await J("swipeBlocked(document.querySelector('.xscroll .xcard')) || document.querySelector('.xscroll').scrollWidth <= document.querySelector('.xscroll').clientWidth"))
       check("petit lien « 👥 Amis › » en bas", await pg.locator(".xamis[data-v=amis]").count() == 1)
@@ -156,9 +159,9 @@ async def main():
       await pg.fill("#xq", "zzzz"); await pg.wait_for_timeout(250)
       check("recherche sans résultat : le dire", "Rien" in await txt("#xres"))
       await pg.fill("#xq", ""); await pg.wait_for_timeout(250)
-      await click(".xcard[data-u=cuisine] >> nth=0")
-      check("tap sur une recette → sa fiche (portions)", await J("!!S.sheet") and "portions" in (await txt("#sheet")).lower())
-      await J("(() => { closeSheet(); return 1; })()")
+      await click(".xcard[data-act=fiOpen] >> nth=0")
+      check("tap sur une recette → sa fiche (portions)", await J("S.tab") == "recette" and "portions" in (await txt()).lower())
+      await click("[data-act=fiBack]")
 
       # ===== A3 : Amis =====
       await click(".xamis")

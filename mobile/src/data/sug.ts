@@ -2,13 +2,14 @@
 // inchangé : double progression) dit en une pastille courte, et sa raison en une phrase derrière « ? ».
 // Mêmes textes que l'app web : dev/src/core.js sugPill.
 import { fmtKg } from './history.ts';
+import { isLb, wTxt } from './unites.ts';
 
 export type SugKind = 'first' | 'up' | 'under' | 'keep';
 export type Sug = { w: number | null; kind: SugKind; top?: number; lo: number; hi: number; start?: number | null };
 export type Pill = { up: boolean; goal: string; why: string };
 
 export function sugPill(s: Sug): Pill {
-  const kg = (n: number) => `${fmtKg(n)} kg`, top = s.top ?? 0;
+  const kg = (n: number) => (isLb() ? wTxt(n) : `${fmtKg(n)} kg`), top = s.top ?? 0; // livres : Profil › Unités
   const at = top > 0 ? `à ${kg(top)}` : 'au poids du corps', same = top > 0 ? kg(top) : 'la même charge';
   if (s.kind === 'up') return { up: true, goal: `▲ Objectif ${kg(s.w ?? 0)} × ${s.lo}+`, why: `Toutes tes séries ${at} ont atteint ${s.hi} reps : on monte d'un cran et on repart à ${s.lo}.` };
   if (s.kind === 'under') return { up: false, goal: top > 0 ? `Objectif ${kg(top)} × ${s.lo}-${s.hi}` : `Objectif ${s.lo}-${s.hi} reps`, why: `En dessous de ${s.lo} reps la dernière fois : on garde ${same} et on vise ${s.lo} à ${s.hi} reps.` };

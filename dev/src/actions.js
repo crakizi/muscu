@@ -28,7 +28,7 @@ const ACT = {
     const per100 = { kcal, p: r1(p), c: r1(rest * cs / 4), f: r1(rest * (1 - cs) / 9), fib: 0, sugar: 0, satfat: 0, salt: 0 };
     updDay(d => d.entries.push(makeEntry({ name: "Estimation de la journée" + ($("#estN").value.trim() ? " · " + $("#estN").value.trim() : ""), per100, src: "estim" }, 100, "")));
     closeSheet(); toast("Estimation ajoutée"); render(); },
-  copyYesterday: () => { const es = day(addDays(S.day, -1)).entries || []; if (!es.length) { toast("Rien de noté la veille"); return; } updDay(d => es.forEach(e => d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })))); toast(`${es.length} aliment(s) copiés d'hier`); render(); },
+  copyYesterday: () => { const es = suCopyable(day(addDays(S.day, -1)).entries); /* sans les compléments cochés (complements.js) */ if (!es.length) { toast("Rien de noté la veille"); return; } updDay(d => es.forEach(e => d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })))); toast(`${es.length} aliment(s) copiés d'hier`); render(); },
   // ----- ajout repas
   openAdd: el => { S.sheet = null; resetAdd(el.dataset.v || defaultMeal()); openSheet(addSheet); },
   addMeal: el => { S.add.meal = el.dataset.v; renderSheet(); },
@@ -66,7 +66,7 @@ const ACT = {
   scanHub: () => Scanner.open(code => { resetAdd(defaultMeal()); S.add.tab = "scan"; openSheet(addSheet); handleBarcode(code); }, "Scanne un code-barres, ou choisis une photo", true),
   scanLive: () => Scanner.open(code => { S.add.tab = "scan"; if (!S.sheet) openSheet(addSheet); handleBarcode(code); }),
   fridgeScan: () => Scanner.open(async code => { let f = myFoods()["bc" + code]; if (!f) { toast("Recherche du produit…"); f = await offBarcode(code); if (f) f = saveMyFood(f); }
-    if (!f) { toast("Produit inconnu : prends l'étiquette en photo"); S.fq = ""; openSheet(fridgeAddSheet); return; } S._fpick = f; openSheet(fridgeQtySheet(f)); }, "Scanne un produit pour ton frigo"),
+    if (!f) { toast("Produit inconnu : prends l'étiquette en photo"); return; } fgNew(f); }, "Scanne un produit pour ton frigo"),
   bcManual: () => { const v = ($("#bcManual").value || "").replace(/\D/g, ""); if (v) handleBarcode(v); },
   // ----- entrées
   editEntry: el => openSheet(editEntrySheet(el.dataset.v)),
@@ -76,23 +76,23 @@ const ACT = {
   byMeal: el => { S.byMeal = el.dataset.v === "1"; render(); },
   favMeal: el => {
     const es = day(S.day).entries.filter(e => el.dataset.v === "__all" || e.meal === el.dataset.v); if (!es.length) return;
-    openSheet(() => `<h2>Enregistrer en favori</h2><input id="favName" value="${esc(es.map(e => e.name).slice(0, 3).join(", "))}"><div class="row" style="margin-top:10px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="favSave" data-v="${el.dataset.v}">Enregistrer</button></div>`);
+    openSheet(() => `<h2>Enregistrer en favori</h2><input id="favName" value="${esc(es.map(e => e.name).slice(0, 3).join(", "))}"><div class="row" style="margin-top:10px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="favSave" data-v="${esc(el.dataset.v)}">Enregistrer</button></div>`);
   },
-  favSave: el => { const es = day(S.day).entries.filter(e => el.dataset.v === "__all" || e.meal === el.dataset.v); const doc = clone(Store.get("favs", { items: [] })); doc.items = doc.items || [];
-    doc.items.unshift({ id: uid(), name: $("#favName").value || "Favori", entries: es.map(e => ({ name: e.name, brand: e.brand, g: e.g, per100: e.per100, micro100: e.micro100, unit: e.unit })) }); Store.set("favs", doc); toast("Favori enregistré"); closeSheet(); },
+  favSave: el => { const es = suCopyable(day(S.day).entries).filter(e => el.dataset.v === "__all" || e.meal === el.dataset.v); const doc = clone(Store.get("favs", { items: [] })); doc.items = doc.items || [];
+    doc.items.unshift({ id: uid(), name: $("#favName").value || "Favori", entries: es.map(e => Object.assign({ name: e.name, brand: e.brand, g: e.g, per100: e.per100, micro100: e.micro100, unit: e.unit }, e.src === "huile" || e.gDec ? { gDec: 1 } : {})) }); Store.set("favs", doc); toast("Favori enregistré"); closeSheet(); },
   addFav: el => { const f = (Store.get("favs", { items: [] }).items || []).find(x => x.id === el.dataset.v); if (!f) return; updDay(d => f.entries.forEach(e => d.entries.push(makeEntry(e, e.g, S.add.meal)))); f.entries.forEach(e => fridgeConsume(e.name, e.g)); toast("Favori ajouté"); closeSheet(); },
   delFav: el => { const doc = clone(Store.get("favs", { items: [] })); doc.items = (doc.items || []).filter(x => x.id !== el.dataset.v); Store.set("favs", doc); renderSheet(); },
   // ----- suivi du jour
   openDaily: () => openSheet(dailySheet),
-  saveDaily: () => { updDay(d => { const w = parseFloat($("#inW").value), st = parseInt($("#inSteps").value), sl = parseFloat($("#inSleep").value); d.weight = w > 0 ? w : null; d.steps = st > 0 ? st : null; d.sleep = sl > 0 ? sl : null; }); toast("Enregistré"); if (S.sheet === dailySheet) closeSheet(); },
+  saveDaily: () => { updDay(d => { const w = uBRead(parseFloat($("#inW").value), d.weight) /* livres : unites.js */, st = parseInt($("#inSteps").value), sl = parseFloat($("#inSleep").value); d.weight = w > 0 ? w : null; d.steps = st > 0 ? st : null; d.sleep = sl > 0 ? sl : null; }); toast("Enregistré"); if (S.sheet === dailySheet) closeSheet(); },
   setScale: el => { updDay(d => d[el.dataset.k] = d[el.dataset.k] === +el.dataset.v ? null : +el.dataset.v); if (S.sheet) renderSheet(); },
   addAct: () => { const type = $("#actType").value, min = +$("#actMin").value; if (!min) return; const kcal = ACTIVITIES[type] * latestWeight() * min / 60 * 0.85; updDay(d => d.acts.push({ type, min, kcal })); if (S.sheet) renderSheet(); },
   delAct: el => { updDay(d => d.acts.splice(+el.dataset.v, 1)); if (S.sheet) renderSheet(); },
   toggleIncomplete: el => updDay(d => d.incomplete = el.checked),
   aiFinish: async () => {
-    const t = dayTotals(S.day), T = tDay(S.day); const eaten = day(S.day).entries.map(e => `${e.meal}: ${e.name} ${e.g} g`).join("; ") || "rien";
+    const t = dayTotals(S.day), T = tDay(S.day); const eaten = day(S.day).entries.slice(0, 80).map(e => `${iaTxt(e.meal, 30)}: ${iaTxt(e.name, 80)} ${r0(e.g)} g`).join("; ") || "rien";
     S.aiOut.today = "…"; render();
-    try { await aiText(`${USER_CTX()}\nAujourd'hui il a déjà mangé : ${eaten}. Total : ${r0(t.kcal)} kcal, P ${r0(t.p)} g, G ${r0(t.c)} g, L ${r0(t.f)} g, fibres ${r0(t.fib)} g. Il est ${new Date().getHours()} h.\nIl lui reste : ${r0(T.kcal - t.kcal)} kcal, P ${r0(T.p - t.p)} g, G ${r0(T.c - t.c)} g, L ${r0(T.f - t.f)} g.\nCe qu'il a dans son frigo/placard : ${fridgeText() || "inconnu"}. Propose 2 options concrètes pour finir la journée, en privilégiant ce qu'il a déjà. ${CHEF_RULES} Si le budget est déjà dépassé, dis-le simplement et propose comment compenser demain sans extrême. Réponds en français, court, sans markdown lourd.`, txt => { S.aiOut.today = txt; const o = $(".ai-out"); if (o) o.textContent = txt; }); }
+    try { await aiText(`${iaCtx("cuisine")}\nDéjà mangé aujourd'hui : ${eaten}. Total : ${r0(t.kcal)} kcal, P ${r0(t.p)} g, G ${r0(t.c)} g, L ${r0(t.f)} g, fibres ${r0(t.fib)} g. Il est ${new Date().getHours()} h.\nReste pour aujourd'hui : ${r0(T.kcal - t.kcal)} kcal, P ${r0(T.p - t.p)} g, G ${r0(T.c - t.c)} g, L ${r0(T.f - t.f)} g.\nDans le frigo et les placards : ${fridgeText() || "inconnu"}. Propose 2 options concrètes pour finir la journée, en privilégiant ce qui est déjà là. ${CHEF_RULES} Si le budget est déjà dépassé, dis-le simplement et propose comment compenser demain sans extrême. Réponds en français, court, sans markdown lourd.`, txt => { S.aiOut.today = txt; const o = $(".ai-out"); if (o) o.textContent = txt; }); }
     catch (e) { S.aiOut.today = aiErr(e); } render();
   },
   aiFridge: () => openSheet(() => `<div class="row between"><h2>Recette avec ce que j'ai</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
@@ -102,7 +102,7 @@ const ACT = {
   aiFridgeGo: async () => {
     const txt = $("#fridge").value.trim(); if (!txt && !fridgeItems().length) return; if ($("#fridgeKeep").checked) Store.set("fridge", Object.assign(clone(fridgeDoc()) || {}, { txt }));
     const t = dayTotals(S.day), T = tDay(S.day); S.busy.fridge = true; S.aiOut.fridge = ""; renderSheet();
-    try { await aiText(`${USER_CTX()}\nIl a chez lui : ${txt}${fridgeText() ? ". Inventaire de son frigo : " + fridgeText() : ""}.\nIl lui reste aujourd'hui ${r0(T.kcal - t.kcal)} kcal et ${r0(T.p - t.p)} g de protéines.\nPropose 1 à 2 recettes faites avec ces ingrédients (il peut manquer au plus 1-2 basiques : sel, épices, huile), qui intègrent des légumes sans effort. ${CHEF_RULES} Ajoute à la fin la version batch pour 3-4 jours (quantités ×, conservation au frigo/congélateur, réchauffage).`, txt2 => { S.aiOut.fridge = txt2; const o = $("#fridgeOut"); if (o) { o.className = "ai-out"; o.textContent = txt2; } }); }
+    try { await aiText(`${iaCtx("cuisine")}\nÀ la maison : ${iaBloc(txt)}${fridgeText() ? ". Inventaire du frigo : " + fridgeText() : ""}.\nReste pour aujourd'hui : ${r0(T.kcal - t.kcal)} kcal et ${r0(T.p - t.p)} g de protéines.\nPropose 1 à 2 recettes faites avec ces ingrédients (il peut manquer au plus 1-2 basiques : sel, épices, huile), qui intègrent des légumes sans effort. ${CHEF_RULES} Ajoute à la fin la version batch pour 3-4 jours (quantités ×, conservation au frigo/congélateur, réchauffage).`, txt2 => { S.aiOut.fridge = txt2; const o = $("#fridgeOut"); if (o) { o.className = "ai-out"; o.textContent = txt2; } }); }
     catch (e) { S.aiOut.fridge = aiErr(e); }
     S.busy.fridge = false; renderSheet();
   },
@@ -112,7 +112,7 @@ const ACT = {
   toggleWarm: () => { S.warmOpen = !S.warmOpen; render(); },
   warmChk: el => updW(w => { w.warm = w.warm || {}; w.warm[el.dataset.v] = el.checked; }),
   showMusc: el => { S.bodyEx = el.dataset.v; openSheet(exMuscleSheet(el.dataset.v)); },
-  dStep: el => { const i = +el.dataset.i, k = el.dataset.k; const dr = drOf(i); const inp = $(`input[data-input=draft][data-i="${i}"][data-k="${k}"]`); let cur = parseFloat(inp?.value); if (isNaN(cur)) cur = k === "r" ? repRange(liveWorkout().ex[i].id)[1] - +el.dataset.v : 0; dr[k] = Math.max(0, r1(cur + +el.dataset.v)); render(); },
+  dStep: el => { const i = +el.dataset.i, k = el.dataset.k; const dr = drOf(i); const inp = $(`input[data-input=draft][data-i="${i}"][data-k="${k}"]`); let cur = parseFloat(inp?.value); if (isNaN(cur)) cur = k === "r" ? repRange(liveWorkout().ex[i].id)[1] - +el.dataset.v : 0; const nv = Math.max(0, r1(cur + +el.dataset.v)); dr[k] = k === "w" ? cardIn(nv) : nv; render(); }, // charge : case dans l'unité affichée, gardée en kg (livres)
   dRir: el => { const dr = drOf(+el.dataset.i); const v = +el.dataset.v; dr.rir = dr.rir === v ? null : v; dr.wu = false; render(); },
   dWu: el => { const dr = drOf(+el.dataset.i); dr.wu = !dr.wu; render(); },
   exDone: el => { const i = +el.dataset.i; updW(w => { w.ex[i].done = true; }); setTimeout(() => { const n = document.querySelectorAll("#app .card")[0]; const nx = [...document.querySelectorAll('[data-act="logSet"]')][0]; if (nx) nx.closest(".card").scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); },
@@ -127,7 +127,7 @@ const ACT = {
     let v; // les champs de la série, ou null si incomplet
     if (mt === "time") { const sec = Math.round(el.dataset.sec != null ? +el.dataset.sec : val("sec")); v = sec > 0 ? { w: 0, r: 0, sec } : null; }
     else if (mt === "dist") { const km = val("km"), mn = val("min"); v = km > 0 ? { w: 0, r: 0, km: Math.round(km * 100) / 100, sec: mn > 0 ? Math.round(mn * 60) : 0 } : null; }
-    else { const rv = parseInt(val("r")), wv = mt === "r" ? 0 : val("w"); v = rv > 0 && !isNaN(wv) ? { w: wv, r: rv } : null; }
+    else { const rv = parseInt(val("r")), wv = mt === "r" ? 0 : typeof uWRead === "function" ? uWRead(val("w"), (drOf(i) || {}).w) : val("w"); /* livres : case pas retouchée = kg d'origine (unites.js) */ v = rv > 0 && !isNaN(wv) ? { w: wv, r: rv } : null; }
     if (!v) { toast(mt === "time" ? "Indique la durée" : mt === "dist" ? "Indique la distance" : mt === "r" ? "Indique les reps" : "Indique la charge et les reps"); return; }
     if (S.editSet && S.editSet.i === i) { // correction d'une série déjà validée : mêmes champs, « Enregistrer »
       const j = S.editSet.j, d = S.editSet.d, s0 = w0.ex[i].sets[j];
@@ -136,6 +136,7 @@ const ACT = {
     const dr = S.draft[i] || (S.draft[i] = {});
     Object.assign(dr, { w: v.w, sec: v.sec ?? dr.sec, km: v.km ?? dr.km, min: v.km != null ? (v.sec ? r1(v.sec / 60) : dr.min) : dr.min });
     dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; const ssSkip = typeof ssSkipRest === "function" && ssSkipRest(w0, i, !!dr.wu); if (!ssSkip) restStart(w0.ex[i].id, !!dr.wu); // superset : repos après le dernier (bloc 2)
+    if (typeof sndSetDone === "function") sndSetDone(); /* Sons et vibrations (19/12) ; sur sa ligne (relecture du 20/12) */
     updW(w => w.ex[i].sets.push(Object.assign(v, { rir: dr.wu || mt === "time" || mt === "dist" ? null : rirDone ?? null, wu: !!dr.wu, t: Date.now() })));
     const wasWu = !!dr.wu; if (dr.wu) dr.wu = false;
     // même règle que les records de Progrès (maquette corrigée du 03/12 au soir, choix de Vuthy : le message suit les nouveaux
@@ -234,14 +235,13 @@ const ACT = {
   finishW: () => { const id0 = (liveWorkout() || {})._id; /* le message donne les kcal de CETTE séance (séance passée notée après une plus récente, 05/12) */ S.chrono = null; clearInterval(window._chr); const nEl = $("#wNotes"), notes = nEl ? nEl.value : (liveWorkout()?.notes || ""); /* note : menu ⋯ (bloc 2) */ updW(w => { w.live = false; w.end = Date.now(); w.notes = notes; w.ex = w.ex.filter(e => (e.sets || []).length); w.ex.forEach(e => { delete e.hidden; }); }); /* retirés avec séries (livraison 4) : enregistrés normalement */ clearInterval(window._wt); S.draft = {}; restStop(); const lw = workouts().find(x => !x.live && x.end && (!id0 || x._id === id0)); toast("Séance enregistrée 💪" + (lw ? ` · ≈ ${r0(workoutKcal(lw))} kcal` : "")); },
   cancelW: () => openSheet(() => `<h2>Abandonner la séance ?</h2><p class="sm mut">Les séries notées seront supprimées.</p><div class="row"><button class="sec grow" data-act="closeSheet">Non</button><button class="grow" style="background:var(--red)" data-act="cancelWok">Oui, supprimer</button></div>`),
   cancelWok: () => { S.chrono = null; clearInterval(window._chr); restStop(); clearInterval(window._wt); /* la pilule de repos s'arrête aussi (03/12) */ const w = liveWorkout(); if (w) Store.del(w._id); S.draft = {}; closeSheet(); },
-  openHist: el => openSheet(histSheet(el.dataset.v)),
+  // openHist, delW : modifseance.js (23/12)
   // Progrès : onglets Corps / Exercices / Séances, calendrier du mois (29/11)
   progTab: el => { S.progTab = el.dataset.v; render(); window.scrollTo(0, 0); },
   progCal: () => { S.progCal = !S.progCal; S.calDay = null; render(); },
   calNav: el => { const [y, m] = (S.calMonth || monthOf(Date.now())).split("-").map(Number); S.calMonth = monthOf(new Date(y, m - 1 + +el.dataset.v, 1).getTime()); S.calDay = null; render(); },
   calDay: el => { const k = el.dataset.v, ws = workouts().filter(w => !w.live && dateKey(new Date(w.start)) === k); S.calDay = k;
-    if (ws.length === 1) openSheet(histSheet(ws[0]._id)); else render(); },
-  delW: el => { Store.del(el.dataset.v); closeSheet(); },
+    if (ws.length === 1) mfRead(ws[0]._id); else render(); },
   cam: el => { const S3 = V3.scenes[el.dataset.k]; if (S3) camMove(S3, el.dataset.v); },
   wMode: el => { S.wMode = el.dataset.v; render(); },
   gymPickEx: el => {
@@ -252,23 +252,7 @@ const ACT = {
     openSheet(gymExSheet(id));
   },
   // ----- frigo
-  fridgeEdit: el => openSheet(fridgeItemSheet(el.dataset.v)),
-  fridgeSave: el => { const items = clone(fridgeDoc().items || []); const it = items.find(i => i.id === el.dataset.v); if (!it) return;
-    it.qty = parseFloat($("#fiQ").value) || 0; it.unit = $("#fiU").value; it.gPerPc = parseFloat($("#fiP").value) || null; it.zone = $("#fiZ").value; it.cat = $("#fiC").value; if ($("#fiE")) it.exp = $("#fiE").value || null;
-    saveFridgeItems(items.filter(i => i.qty > 0)); closeSheet(); },
-  fridgeDel: el => { saveFridgeItems((fridgeDoc().items || []).filter(i => i.id !== el.dataset.v)); closeSheet(); },
-  fridgeEat: el => openSheet(fridgeEatSheet(el.dataset.v)),
-  fridgeEatGo: async el => {
-    const it = (fridgeDoc().items || []).find(i => i.id === el.dataset.v); if (!it) return; const g = parseFloat($("#feG").value); const meal = $("#feM").value; if (!(g > 0)) return;
-    let food = it.per100 ? { name: it.name, per100: it.per100, micro100: it.micro100, src: "frigo" } : allFoods().find(f => normN(f.name) === normN(it.name));
-    if (!food) { S.busy.eat = true; renderSheet(); try { const r = await aiMealText(`${g} g de ${it.name}`); const x = itemsFromAI(r)[0]; if (x) food = { name: it.name, per100: x.per100, micro100: x.micro100, src: "ia" }; } catch (e) { toast(aiErr(e)); } S.busy.eat = false; }
-    if (!food) { renderSheet(); return; }
-    const k = todayKey(); const d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || []; d.entries.push(makeEntry(food, g, meal)); saveDay(k, d);
-    fridgeConsume(it.name, g); toast(`${it.name} : ${r0(g)} g ajouté au journal`); closeSheet(); },
-  fridgeAddOpen: () => { S.fq = ""; openSheet(fridgeAddSheet); },
-  fridgePick: el => { const i = +el.dataset.i; const f = i < 0 ? { name: S.fq } : S._fres[i]; S._fpick = f; openSheet(fridgeQtySheet(f)); },
-  fridgeQtyGo: () => { const f = S._fpick; const q = parseFloat($("#fqQ").value); if (!(q > 0)) return;
-    fridgeAdd([{ name: f.name, qty: q, unit: $("#fqU").value, gPerPc: parseFloat($("#fqP").value) || null, zone: $("#fqZ").value, exp: $("#fqE")?.value || null, per100: f.per100 || null, micro100: f.micro100 || null }]); toast("Rangé dans le frigo"); closeSheet(); },
+  // fridgeEdit, fridgeSave, fridgeDel, fridgePick, fridgeQtyGo… : frigovue.js
   fridgeShop: () => { S.shop = {}; openSheet(fridgeShopSheet); },
   shopGo: async () => { const txt = $("#shopTxt").value.trim(); if (!txt) return; S.shop.txt = txt; S.shop.busy = true; S.shop.err = ""; renderSheet();
     try { const r = await aiShop(txt); S.shop.items = (r?.items || []).filter(x => x && x.name && x.qty > 0); if (!S.shop.items.length) S.shop.err = "Rien reconnu."; } catch (e) { S.shop.err = aiErr(e); }
@@ -280,9 +264,9 @@ const ACT = {
   quick: () => openSheet(() => `<div class="row between"><h2>Ajouter</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     <div class="qa" style="grid-template-columns:repeat(2,1fr)"><button data-act="openAdd" data-v=""><span>🍽️</span>Un aliment</button><button data-act="quickWeight"><span>⚖️</span>Mon poids</button><button data-act="tab" data-v="workout"><span>🏋️</span>Une séance</button><button data-act="fridgeShop"><span>🛒</span>Mes courses</button></div>`),
   quickWeight: () => openSheet(() => `<div class="row between"><h2>Poids du jour</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-    <p class="xs mut">À faire <b>le matin au réveil, à jeun, après être passé aux toilettes</b>, tous les jours si tu peux : ton poids de la semaine est la moyenne de tes pesées du lundi au dimanche (jusqu'à 7).</p><input id="qW" type="number" step="0.1" inputmode="decimal" value="${day(todayKey()).weight || ""}" placeholder="ex. 80.2" style="font-size:22px;text-align:center">
+    <p class="xs mut">À faire <b>le matin au réveil, à jeun, après être passé aux toilettes</b>, tous les jours si tu peux : ton poids de la semaine est la moyenne de tes pesées du lundi au dimanche (jusqu'à 7).</p><input id="qW" type="number" step="0.1" inputmode="decimal" value="${uBVal(day(todayKey()).weight) || ""}" placeholder="ex. ${uB() === "lb" ? "176.4" : "80.2"}" style="font-size:22px;text-align:center">
     <button style="width:100%;margin-top:10px" data-act="quickWeightGo">Enregistrer</button>`),
-  quickWeightGo: () => { const w = parseFloat($("#qW").value); if (!(w > 30)) return; const k = todayKey(); const d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || []; d.weight = w; saveDay(k, d); toast(`Poids enregistré : ${w} kg`); closeSheet(); },
+  quickWeightGo: () => { const w = uBRead(parseFloat($("#qW").value), day(todayKey()).weight) /* livres : unites.js */; if (!(w > 30)) return; const k = todayKey(); const d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || []; d.weight = w; saveDay(k, d); toast(`Poids enregistré : ${uBk(w)}`); closeSheet(); },
   gymNames: el => { S.gymNames = el.dataset.v; $$('[data-act="gymNames"]').forEach(b => b.classList.toggle("on", b === el)); const S3 = V3.scenes.gym; if (S3) S3.dirty = performance.now() + 300; },
   inv3d: () => { try { localStorage.setItem("muscu_inv3d", localStorage.getItem("muscu_inv3d") === "1" ? "0" : "1"); } catch (e) {} render(); },
   setTheme: el => { try { localStorage.setItem("muscu_theme", el.dataset.v); } catch (e) {} applyTheme(); Object.values(V3.scenes).forEach(s => s.renderer.dispose()); V3.scenes = {}; render(); },
@@ -290,15 +274,15 @@ const ACT = {
   // ----- coach
   aiWeek: async () => {
     S.busy.week = true; S.aiOut.week = "…"; render();
-    try { await aiText(`${USER_CTX()}\nVoici ses données des 7 derniers jours (JSON) :\n${JSON.stringify(weekSummary())}\n\nFais un bilan hebdomadaire en français, ton neutre et scientifique : 1) ce qui va bien, 2) les 3 priorités concrètes pour la semaine prochaine (nutrition et entraînement, avec chiffres), 3) une remarque sur la progression des charges. Appuie-toi sur le consensus scientifique (méta-analyses récentes : volume, proximité de l'échec, protéines, déficit modéré) et cite brièvement l'étude quand c'est utile. Pas de blabla, pas de markdown lourd. Si des données manquent, dis-le en une phrase.`, txt => { S.aiOut.week = txt; const o = $$(".ai-out")[0]; if (o && S.tab === "coach") o.textContent = txt; }, "complex"); }
+    try { await aiText(`${iaCtx("coach")}\nVoici les données des 7 derniers jours (JSON) :\n${JSON.stringify(weekSummary())}\n\nFais un bilan hebdomadaire en français, ton neutre et scientifique : 1) ce qui va bien, 2) les 3 priorités concrètes pour la semaine prochaine (nutrition et entraînement, avec chiffres), 3) une remarque sur la progression des charges. Appuie-toi sur le consensus scientifique (méta-analyses récentes : volume, proximité de l'échec, protéines, déficit modéré) et cite brièvement l'étude quand c'est utile. Pas de blabla, pas de markdown lourd. Si des données manquent, dis-le en une phrase.`, txt => { S.aiOut.week = txt; const o = $$(".ai-out")[0]; if (o && S.tab === "coach") o.textContent = txt; }, "complex"); }
     catch (e) { S.aiOut.week = aiErr(e); }
     S.busy.week = false; render();
   },
   chatSend: async () => {
     const q = $("#chatIn").value.trim(); if (!q) return;
     S.chat.push({ role: "user", content: q }); S.chat.push({ role: "assistant", content: "…" }); S.busy.chat = true; render();
-    const transcript = S.chat.slice(0, -1).map(m => (m.role === "user" ? "Lui : " : "Toi : ") + m.content).join("\n");
-    try { const txt = await aiText(`${USER_CTX()}\nRésumé de sa semaine (JSON) : ${JSON.stringify(weekSummary())}\nTu es son coach musculation/nutrition. Réponds en français, de façon neutre, scientifique et concise, en t'appuyant sur les études (cite-les brièvement). Pas de markdown lourd. ${DISH_RULE.replace("proposé", "que tu proposes (s'il y en a)")}\nConversation :\n${transcript}\nRéponds à sa dernière question.`, t => { S.chat[S.chat.length - 1].content = t; const os = $$(".ai-out"); if (os.length) os[os.length - 1].textContent = t; });
+    const transcript = S.chat.slice(0, -1).map(m => (m.role === "user" ? "La personne : " : "Toi : ") + m.content).join("\n");
+    try { const txt = await aiText(`${iaCtx("coach")}\nRésumé de la semaine (JSON) : ${JSON.stringify(weekSummary())}\nTu es le coach de cette personne en musculation/nutrition. Réponds en français, de façon neutre, scientifique et concise, en t'appuyant sur les études (cite-les brièvement). Pas de markdown lourd. ${DISH_RULE.replace("proposé", "que tu proposes (s'il y en a)")}\nConversation :\n${transcript}\nRéponds à la dernière question.`, t => { S.chat[S.chat.length - 1].content = t; const os = $$(".ai-out"); if (os.length) os[os.length - 1].textContent = t; });
       S.chat[S.chat.length - 1].content = txt; }
     catch (e) { S.chat[S.chat.length - 1].content = aiErr(e); }
     S.busy.chat = false; render();
@@ -307,12 +291,12 @@ const ACT = {
   // ----- profil
   setGoal: el => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { goal: el.dataset.v })); toast("Objectif : " + GOALS[el.dataset.v].label); },
   saveProfile: () => { const p = Object.assign({}, Store.get("profile", {}));
-    ["age", "height", "weight", "protPerKg", "fatPerKg", "increment"].forEach(k => { const v = parseFloat($("#p_" + k).value); if (v > 0) p[k] = v; });
+    ["age", "height", "weight", "protPerKg", "fatPerKg", "increment"].forEach(k => { const v0 = parseFloat($("#p_" + k).value), v = k === "weight" ? uBRead(v0, p.weight) : v0; if (v > 0) p[k] = v; }); // poids en livres : unites.js
     const mk = parseFloat($("#p_manualKcal").value); p.manualKcal = mk > 0 ? mk : null; p.activity = parseFloat($("#p_activity").value);
     Store.set("profile", p); toast("Profil enregistré"); },
-  exportData: async () => { try { await navigator.clipboard.writeText(JSON.stringify(Store.docs)); toast("Sauvegarde copiée : colle-la dans une note"); } catch (e) { toast("Copie refusée par le navigateur"); } },
-  importData: () => openSheet(() => `<h2>Restaurer une sauvegarde</h2><p class="sm mut">Colle le texte copié avec « Copier une sauvegarde ». Les documents existants avec le même nom seront remplacés.</p><textarea id="impTxt"></textarea><div class="row" style="margin-top:8px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="importGo">Restaurer</button></div>`),
-  importGo: () => { try { const o = JSON.parse($("#impTxt").value); Object.entries(o).forEach(([k, v]) => { if (v && typeof v === "object") Store.set(k, v); }); toast("Restauré"); closeSheet(); } catch (e) { toast("Texte invalide"); } },
+  exportData: async () => { try { await navigator.clipboard.writeText(JSON.stringify(typeof DON === "object" ? DON.pack(Store.docs).docs : Store.docs)); /* sans les clés secrètes, comme le fichier (donnees.js, relecture du 20/12) */ toast("Sauvegarde copiée : colle-la dans une note"); } catch (e) { toast("Copie refusée par le navigateur"); } },
+  importData: () => typeof ACT.donRestore === "function" ? ACT.donRestore() : openSheet(() => `<h2>Restaurer une sauvegarde</h2><p class="sm mut">Colle le texte copié avec « Copier une sauvegarde ». Les documents existants avec le même nom seront remplacés.</p><textarea id="impTxt"></textarea><div class="row" style="margin-top:8px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="importGo">Restaurer</button></div>`),
+  importGo: () => { if (typeof donRestoreText === "function") { donRestoreText(($("#impTxt") || {}).value || ""); return; } /* même résumé que le fichier, rien d'écrasé sans le demander (donnees.js) */ try { const o = JSON.parse($("#impTxt").value); Object.entries(o).forEach(([k, v]) => { if (v && typeof v === "object") Store.set(k, v); }); toast("Restauré"); closeSheet(); } catch (e) { toast("Texte invalide"); } },
 };
 
 // ----- code-barres
@@ -374,9 +358,16 @@ async function onFridgePhotos(files) {
   try { const blobs = []; for (const f of files) blobs.push(await shrinkImage(f, 1600)); const r = await aiProductPhotos(blobs);
     const per100 = Object.fromEntries(NUTR_KEYS.map(k => [k, r?.per100?.[k] == null ? 0 : +r.per100[k]]));
     const f = saveMyFood({ name: r.name || "Produit", brand: r.brand || "", barcode: (r.barcode || "").replace(/\D/g, "") || null, per100, unit: r.servingG || null });
-    S._fpick = f; openSheet(fridgeQtySheet(f)); } catch (e) { toast(e?.code ? aiErr(e) : "Erreur de lecture"); }
+    fgNew(f); } catch (e) { toast(e?.code ? aiErr(e) : "Erreur de lecture"); }
 }
 // ===================== ÉVÉNEMENTS =====================
+// Jamais de code dans le HTML (onclick=, onerror=…) : la règle de sécurité de la page (build.py, CSP) le bloque. Tout passe par des data-….
+// Image qui ne charge pas : data-imgko="" la retire, "parent" retire aussi son cadre, "dish" affiche « Réessayer » (photo de plat).
+document.addEventListener("error", ev => {
+  const el = ev.target, k = el && el.dataset && el.dataset.imgko; if (k == null) return;
+  if (k === "dish") diImgErr(el.dataset.v); else if (k === "parent" && el.parentNode) el.parentNode.remove(); else el.remove();
+}, true);
+document.addEventListener("click", ev => { const el = ev.target.closest && ev.target.closest("[data-nmore]"); if (el) S.nMore = el.dataset.nmore === "bascule" && !el.parentNode.open; }, true); // « ⋯ » du journal
 document.addEventListener("click", ev => {
   const el = ev.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act; if (el.tagName === "SELECT" || (el.tagName === "INPUT" && el.type === "checkbox")) return;
@@ -399,7 +390,7 @@ document.addEventListener("change", ev => {
   if (el.dataset.file) { if (el.dataset.file === "prodphotos") onProductPhotos([...(el.files || [])].slice(0, 3)); else if (el.dataset.file === "fridgephotos") onFridgePhotos([...(el.files || [])].slice(0, 3)); else onFile(el.dataset.file, el.files?.[0]); el.value = ""; return; }
   if (el.dataset.act === "varKeep") { S.varKeep = el.checked; const h = el.closest("label")?.nextElementSibling; if (h) h.textContent = el.checked ? "Ton programme sera modifié." : "Seulement pour aujourd'hui."; return; }
   if (el.dataset.act === "restBase") { const v = setRest(el.dataset.v, +el.value); toast(`Repos : ${fmtDur(v * 1000)} pour cet exercice`); return; }
-  if (el.dataset.act === "barKg") { const v = el.value.trim().replace(",", "."); setBarKg(el.dataset.v, v === "" ? null : Math.max(0, parseFloat(v) || 0)); toast("Poids de la barre enregistré"); return; }
+  if (el.dataset.act === "barKg") { const v = el.value.trim().replace(",", "."); setBarKg(el.dataset.v, v === "" ? null : Math.max(0, uWRead(parseFloat(v) || 0, barKg(el.dataset.v)) || 0)); /* livres : unites.js */ toast("Poids de la barre enregistré"); return; }
   if (el.dataset.act === "exNote") { const i = +el.dataset.i, v = el.value.trim(); updW(w => { if (w.ex[i]) { if (v) w.ex[i].note = v; else delete w.ex[i].note; } }); return; }
   if (el.dataset.act === "range") { const [a, b] = el.value.split("-").map(Number), w = liveWorkout();
     if (w) (w.ex || []).forEach((e, k) => { if (e.id === el.dataset.v) delete S.draft[k]; }); // kg / reps pré-remplis suivent la nouvelle fourchette
@@ -416,8 +407,8 @@ document.addEventListener("change", ev => {
 });
 document.addEventListener("input", ev => {
   const el = ev.target; const k = el.dataset.input; if (!k) return;
-  if (k === "q") { S.add.q = el.value; S.add.offRes = null; _searchRes = searchFoods(el.value); $("#qres").innerHTML = foodList(_searchRes); }
-  else if (k === "g") { S.add.g = +el.value; const f = S.add.sel, n = scaleNutr(f.per100, +el.value || 0); $("#selN").innerHTML = `<b>${r0(n.kcal)} kcal</b> · P ${r1(n.p)} g · G ${r1(n.c)} g · L ${r1(n.f)} g`; }
+  if (k === "q") { S.add.q = el.value; S.add.offRes = null; _searchRes = searchFoods(el.value); $("#qres").innerHTML = foodList(_searchRes); const qc = $("#qcount"); if (qc) qc.textContent = el.value ? _searchRes.length + " résultat(s)" : "Récents"; }
+  else if (k === "g") { S.add.g = +el.value; const f = S.add.sel, n = scaleNutr(f.per100, +el.value || 0); $("#selN").innerHTML = `<b>${r0(n.kcal)} kcal</b> · P ${r1(n.p)} g · G ${r1(n.c)} g · L ${r1(n.f)} g`; if (typeof oilLive === "function") oilLive(); }
   else if (k === "itemG") { S.add.items[+el.dataset.i].grams = +el.value || 0; }
   else if (k === "fq") { S.fq = el.value; const res = searchFoods(el.value).slice(0, 12); S._fres = res; $("#fres").innerHTML = fridgeResHTML(res, el.value); }
   else if (k === "shopQ") { S.shop.items[+el.dataset.i].qty = +el.value || 0; }
@@ -425,10 +416,10 @@ document.addEventListener("input", ev => {
   else if (k === "recG") { S.rec.ings[+el.dataset.i].g = +el.value || 0; }
   else if (k === "recP") { S.recPortions = parseFloat(el.value) || 1; }
   else if (k === "phSplit") { S.phSplit = +el.value; const t = $("#phTop"), l = $("#phLine"); if (t) t.style.clipPath = `inset(0 0 0 ${el.value}%)`; if (l) l.style.left = el.value + "%"; }
-  else if (k === "draft") { const dr = S.draft[+el.dataset.i]; if (dr) dr[el.dataset.k] = el.value;
+  else if (k === "draft") { const dr = S.draft[+el.dataset.i]; if (dr) dr[el.dataset.k] = el.dataset.k === "w" ? cardIn(el.value) : el.value; // charge gardée en kg (livres)
     // barre dessinée mise à jour pendant la frappe (sans redessiner la carte, pour garder le clavier)
     const box = el.dataset.k === "w" && el.closest(".card")?.querySelector(".platebox"), ex = liveWorkout()?.ex[+el.dataset.i];
-    if (box && ex) box.innerHTML = plateHTML(el.value, barOf(ex.id)); }
+    if (box && ex) box.innerHTML = plateHTML(cardIn(el.value), barOf(ex.id)); }
   else if (k === "cxName") { if (!S.cx) return; S.cx.name = el.value; S.cx.err = ""; // le champ garde le clavier : seule la proposition change
     const box = $(".cxsugwrap"); if (box) box.innerHTML = cxSugHTML(); const er = $(".cxerr"); if (er) er.textContent = ""; }
   else if (k === "cxNote") { if (S.cx) S.cx.note = el.value; }
@@ -441,6 +432,6 @@ renderSheet = function () { if (S.sheet === addSheet && !S.add.sel && !S.add.ite
 
 Object.assign(ACT, DISH_ACT, PLATFORM_ACT, RECIPE_ACT, BODY_ACT, PROG_ACT, NUT_ACT, PH_ACT, BL_ACT, FAT_ACT);
 ACT_PICK_MACHINE = id => openSheet(machineSheet(id));
-ACT_PICK_FRIDGE = id => openSheet(fridgeItemSheet(id));
+ACT_PICK_FRIDGE = id => ACT.fridgeEdit({ dataset: { v: id } });
 Store.on(() => { render(); if (liveWorkout()) scheduleTimer(); wakeSync(); });
 if ((typeof IS_SP_REDIRECT === "undefined" || !IS_SP_REDIRECT) && !(typeof phoneBoot === "function" && phoneBoot())) { render(); Store.init(); restArchiveOld(); if (typeof spBoot === "function") spBoot(); } // phoneBoot : format téléphone sur grand écran (phone.js)

@@ -194,7 +194,7 @@ async def main():
           h = await J("document.documentElement.scrollHeight"); await pg.set_viewport_size({"width": w, "height": max(844, h)}); await pg.wait_for_timeout(150)
           await pg.screenshot(path=SH + (n.replace(".png", "-sombre.png") if dark else n))
         await pg.set_viewport_size({"width": 390, "height": 844}); await A("localStorage.removeItem('muscu_theme'); applyTheme()"); await home()
-      await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(700)
+      await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(700); await pg.evaluate("fgCfgSet({ ac: 1 })")  # « à finir vite » sur l'Accueil : seulement si choisi (25/12)
       await J(TOOLS)
       # semaine connue : séance lundi (record au couché), foot mardi, mercredi raté, jeudi repos, pesées
       await A(f"T_reset(); T_w(addDays('{FRI}', -10), 18, {BP(100, 5)}); T_plan({PLAN_MW}); T_w('{MON}', 18, {BP(105, 5)}); "
@@ -282,7 +282,7 @@ async def main():
       check("pas de débordement en grand texte (×1,3) à 375 px", await J(OVER) == [False, []], await J(OVER))
       await A("document.body.style.zoom = ''"); await pg.set_viewport_size({"width": 390, "height": 844}); await home()
       # toucher un jour
-      await click(f".hday[data-v='{MON}']"); check("toucher lundi (1 séance) → sa fiche", await J("!!S.sheet"))
+      await click(f".hday[data-v='{MON}']"); check("toucher lundi (1 séance) → sa page", await J("S.tab") == "histw")
       await home(); await click(f".hday[data-v='{TUE}']"); check("toucher mardi (pas de séance) → le Journal à ce jour", await J("[S.tab, S.day]") == ["today", TUE])
       await A(f"T_w('{THU}', 8); T_w('{THU}', 18)"); await home()
       await click(f".hday[data-v='{THU}']"); check("toucher jeudi (2 séances) → Progrès › Séances, calendrier sur ce jour", await J("[S.tab, S.progTab, S.calDay]") == ["progress", "seances", THU])

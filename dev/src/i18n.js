@@ -3,21 +3,21 @@
 // « texte français → texte traduit » (dev/i18n/<langue>.json, ajouté par build.py dans I18N_DICTS).
 // Les chiffres deviennent des repères : « Série 2 · 80 kg » → clé « Série {0} · {1} kg ».
 // Jumeau iPhone : mobile/src/data/i18n.ts (mêmes cas : mobile/src/data/i18n.cases.json).
-// Langues proposées, dans l'ordre voulu par Vuthy. dec : séparateur décimal ; w, d : unités par défaut du pays ;
+// Langues proposées, dans l'ordre voulu par Vuthy. dec : séparateur décimal (les unités kg / lb ont leur propre réglage, unites.js) ;
 // wk : premier jour de la semaine (1 = lundi, 0 = dimanche) ; rtl : langue écrite de droite à gauche (arabe, plus tard).
 // Ajouter une langue = une ligne ici + son fichier dev/i18n/<code>.json, rien d'autre.
 // ----- noyau (recopié tel quel dans l'app iPhone par dev/tools/i18n_sync.py : mobile/src/data/i18n-core.ts) -----
 const LANGS = [
-  { code: "fr-FR", name: "Français", region: "France", dec: ",", w: "kg", d: "km" },
-  { code: "en-US", name: "English", region: "United States", dec: ".", w: "lb", d: "mi", wk: 0 },
-  { code: "en-GB", name: "English", region: "United Kingdom", dec: ".", w: "kg", d: "mi" },
-  { code: "es-ES", name: "Español", region: "España", dec: ",", w: "kg", d: "km" },
-  { code: "es-MX", name: "Español", region: "México", dec: ".", w: "kg", d: "km" },
-  { code: "de-DE", name: "Deutsch", region: "Deutschland", dec: ",", w: "kg", d: "km" },
-  { code: "nl-NL", name: "Nederlands", region: "Nederland · België", dec: ",", w: "kg", d: "km" },
-  { code: "pt-BR", name: "Português", region: "Brasil", dec: ",", w: "kg", d: "km", wk: 0 },
-  { code: "pt-PT", name: "Português", region: "Portugal", dec: ",", w: "kg", d: "km" },
-  { code: "it-IT", name: "Italiano", region: "Italia", dec: ",", w: "kg", d: "km" }];
+  { code: "fr-FR", name: "Français", region: "France", dec: "," },
+  { code: "en-US", name: "English", region: "United States", dec: ".", wk: 0 },
+  { code: "en-GB", name: "English", region: "United Kingdom", dec: "." },
+  { code: "es-ES", name: "Español", region: "España", dec: "," },
+  { code: "es-MX", name: "Español", region: "México", dec: "." },
+  { code: "de-DE", name: "Deutsch", region: "Deutschland", dec: "," },
+  { code: "nl-NL", name: "Nederlands", region: "Nederland · België", dec: "," },
+  { code: "pt-BR", name: "Português", region: "Brasil", dec: ",", wk: 0 },
+  { code: "pt-PT", name: "Português", region: "Portugal", dec: "," },
+  { code: "it-IT", name: "Italiano", region: "Italia", dec: "," }];
 // Langues dont le dictionnaire est prêt (les autres apparaissent quand leur étape est livrée).
 const LANGS_READY = ["fr-FR", "en-US", "en-GB"];
 const I18N = { lang: "fr-FR", chain: [], miss: new Map(), seen: new WeakMap(), obs: null, done: new Set(), loaded: {}, contentReady: null }; // done : textes déjà traduits (ne pas les retraduire)
@@ -39,14 +39,6 @@ function langPref() { try { return localStorage.getItem("muscu_lang") || ""; } c
 function langDetected() { const n = typeof navigator !== "undefined" ? (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]) : []; return i18nMatch(n); }
 function curLang() { const p = langPref(); return p && LANGS_READY.includes(p) ? p : langDetected(); }
 function langInfo(code) { return LANGS.find(l => l.code === code) || LANGS[0]; }
-// Unités : choix de la personne, sinon celles du pays de la langue.
-// Unités déjà converties dans toute l'app : les autres sont montrées « bientôt » et l'app reste en kg / km d'ici là.
-const UNITS_READY = { w: ["kg"], d: ["km"] };
-function unitPref(k) {
-  let v = ""; try { v = localStorage.getItem("muscu_unit_" + k) || ""; } catch (e) {}
-  v = v || langInfo(curLang())[k]; return UNITS_READY[k].includes(v) ? v : UNITS_READY[k][0];
-}
-
 // ----- Clé d'un texte -----
 // Espaces resserrés ; nombres et dates remplacés par des repères {0}, {1}… dans l'ordre (« 1 234 » et « 12,5 » = un seul nombre ;
 // « mar. 16 déc. », « 16 déc. 2026 », « Décembre 2026 », « lundi 15 » = une seule date, réécrite à la façon de la langue).
@@ -111,12 +103,12 @@ function i18nChain(code, dicts) {
   [code, base, "en"].forEach(k => { if (dicts[k] && !out.includes(dicts[k])) out.push(dicts[k]); });
   return out;
 }
-// Lignes à trous : « {s} : ouvrir la fiche » → « {s}: open details » ; {s} et {t} = n'importe quel texte, traduit à son tour.
+// Lignes à trous : « {s} : ouvrir la fiche » → « {s}: open details » ; {s}, {t}, {u}… jusqu'à {z} = n'importe quel texte, traduit à son tour.
 const I18N_WILD = new WeakMap();
 function i18nWild(d) {
   let w = I18N_WILD.get(d); if (w) return w;
-  w = Object.keys(d).filter(k => /\{[st]\}/.test(k)).map(k => {
-    const names = []; const re = "^" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\{([st]|\d+)\\\}/g, (a, n) => { names.push(n); return /\d/.test(n) ? "(\\{\\d+\\})" : "(.+?)"; }) + "$";
+  w = Object.keys(d).filter(k => /\{[s-z]\}/.test(k)).map(k => {
+    const names = []; const re = "^" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\{([s-z]|\d+)\\\}/g, (a, n) => { names.push(n); return /\d/.test(n) ? "(\\{\\d+\\})" : "(.+?)"; }) + "$";
     return { re: new RegExp(re), names, val: d[k], len: k.length };
   }).sort((a, b) => b.len - a.len);
   I18N_WILD.set(d, w); return w;
@@ -154,7 +146,7 @@ function i18nTr0(core, chain, lang, depth) {
     const back = x => x.replace(/\{(\d+)\}/g, (a, i) => nums[+i] ? (nums[+i].num !== undefined ? nums[+i].num : nums[+i].date) : a);
     const sub = {};
     w.names.forEach((n, i) => { sub[n] = /\d/.test(n) ? i18nTokVal(nums[+hit[i + 1].slice(1, -1)], lang) : i18nTr(back(hit[i + 1]), chain, lang, depth + 1); });
-    return w.val.replace(/\{([st]|\d+)(\|[^{}]*)?\}/g, (a, n, f) => f && /\d/.test(n) ? i18nPlural(i18nNumOf(nums[+hit[w.names.indexOf(n) + 1].slice(1, -1)]), f.slice(1), lang) : (sub[n] !== undefined ? sub[n] : a));
+    return w.val.replace(/\{([s-z]|\d+)(\|[^{}]*)?\}/g, (a, n, f) => f && /\d/.test(n) ? i18nPlural(i18nNumOf(nums[+hit[w.names.indexOf(n) + 1].slice(1, -1)]), f.slice(1), lang) : (sub[n] !== undefined ? sub[n] : a));
   }
   { const l = list(true); if (l !== null) return l; }
   if (!I18N.quiet && !/^[A-ZÀ-Ý]?\{\d+\}$|^[A-ZÀ-Ý]$/.test(key)) I18N.miss.set(key, (I18N.miss.get(key) || 0) + 1); // une initiale seule (L, M…) : voir i18nWeek
@@ -240,8 +232,8 @@ function i18nObserve() {
 function i18nLoadContent(lang) {
   if (typeof fetch === "undefined" || typeof I18N_DICTS === "undefined") return Promise.resolve();
   const codes = [lang, lang.split("-")[0], "en"].filter((c, i, a) => a.indexOf(c) === i && !c.startsWith("fr"));
-  const v = typeof BUILD_VERSION !== "undefined" ? "?v=" + BUILD_VERSION : "";
-  return Promise.all(codes.map(c => (I18N.loaded[c] || (I18N.loaded[c] = fetch("i18n/" + c + ".contenu.json" + v).then(r => r.ok ? r.json() : {}).catch(() => ({}))))
+  const v = c => (typeof I18N_V !== "undefined" && I18N_V[c] ? "?v=" + I18N_V[c] : ""); // empreinte du fichier : retéléchargé seulement s'il a changé
+  return Promise.all(codes.map(c => (I18N.loaded[c] || (I18N.loaded[c] = fetch("i18n/" + c + ".contenu.json" + v(c)).then(r => r.ok ? r.json() : {}).catch(() => ({}))))
     .then(extra => { if (!Object.keys(extra).length) return; const d = I18N_DICTS[c] || (I18N_DICTS[c] = {}); Object.keys(extra).forEach(k => { if (!(k in d)) d[k] = extra[k]; }); I18N_WILD.delete(d); })))
     .then(() => { if (I18N.lang !== lang) return; I18N.chain = i18nChain(lang); I18N.miss.clear(); if (typeof document !== "undefined" && document.body) { i18nTree(document.body); i18nWeek(document.body); } });
 }

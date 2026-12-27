@@ -17,17 +17,30 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 
 **Décisions du 17/12 (Vuthy)** : d'abord « la séance de l'app iPhone au niveau du web » (étape 2, inventaire et lots dans `docs/domaines/muscu.md`, « Parité séance web / iPhone ») ; le questionnaire du début est repoussé **à la fin**, parce qu'il dépend de la séance, des programmes et de la nutrition.
 
+**Ordre de la Nutrition et de la Cuisine (décidé le 18/12, `decisions.md`)** : 1) suivi de base sur iPhone (journal, base France + États-Unis, code-barres, profil, bilan du lundi) → **fait et en ligne le 18/12** (version `1797565133`, lots L0 à L5) ; 2) recettes (base de confiance, mode cuisine, import) ; 3) courses + frigo + prix « ≈ » ; 4) diètes (**agrandi le 18/12** : environ 40 diètes en 6 familles, programmes de 7 à 28 jours et diètes sans fin, diètes santé, la diète personnalisée en premier, toute la bibliothèque en Pro ; plan par lots à refaire) ; 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach) ; 6) plus tard (ci-dessous).
+
+## Sécurité, avant d'ouvrir les inscriptions (24/12)
+La liste complète, avec les preuves, est dans `checklist-securite.md` ; les règles dans `securite.md`. Dans l'ordre :
+1. Base : tout est appliqué (25/12), reste l'essai avec un compte (A15) ; e-mails (A13, A14) ; publication de la branche `claude/securite-suite-3ec291` : faite le 25/12 (version `1798162301`).
+2. Accord à l'inscription : codé le 25/12. Date de naissance (Q86) : maquettes prêtes, à choisir puis à coder. « Mon entraînement » (question du coach et carte du Profil) : codé le 25/12, pas publié ; le questionnaire du début écrira `profile().level`. Accord d'un parent : choisi le 25/12 (lien, puis confirmation le lendemain), à coder après le service d'e-mails.
+3. IA derrière notre serveur (âge, quota, abonnement), offre payante de Gemini avec plafond.
+4. Politique de confidentialité et conditions relues, puis traduites.
+
 ## Maintenant (décisions de Vuthy attendues)
 1. **Design façon Liftin'** : accent bleu choisi (26/11), 2ᵉ passe (séance à grosses lignes, cartes illustrées, 5 onglets), puis publier.
 2. **Corriger** le test « Copier hier retire du frigo » (l'app marche).
-3. **Alléger le Frigo** (65 boutons → un tap sur l'aliment ouvre ses actions, frigo 3D derrière une icône).
-4. **Nutrition** : « Mes besoins » ramené dans Nutrition ; supprimer l'ancienne `viewKitchen`.
+3. ~~**Alléger le Frigo**~~ **en ligne le 25/12** (version `1798186823`) : liste avec gestes, frigo 3D derrière une icône.
+4. **Nutrition** : ~~« Mes besoins » ramené dans Nutrition~~ (en ligne le 25/12, dans le Journal) ; supprimer l'ancienne `viewKitchen`.
 5. **Programmes** cardio / HIIT / camp / abdos (après validation de la liste) : un minuteur, 3 modes, 2 boutons visibles, séance comptée « cardio » pour la nutrition.
 6. **Amis** : activer les comptes dans Supabase, tester en vrai, fusionner.
 
 ## Ensuite (idées validées ou issues des analyses, à proposer à Vuthy une par une)
+- **Décidé le 19/12 (`decisions.md`, « Idées des applis d'Asie… »)** : étape 1 de la nutrition → huile de cuisson, lisser un écart, compléments (Pro) (**en ligne le 19/12**, version `1797654591`) ; étape 5 → pastille « Huile et sauce cachées ? » après la photo IA (pas codée) ; Ma salle → salles connues de tous les pays (**en ligne le 19/12**).
+- **À ne pas oublier (Vuthy, 19/12)** : lot « sons et notifications » de la séance → case « Sons et vibrations » à part et rangée par catégorie, décompte 5-4-3-2-1, ligne Voix, « Couper tous les sons et vibrations », « Couper toutes les notifications », voix du coach proposée à la fin de la 1re séance, musique jamais en pause ; vérifier la vibration en mode silencieux et en Concentration. Le groupe de notifications « Nutrition et cuisine » attend les choix de Vuthy.
+- **À ne pas oublier (Vuthy, 25/12)** : la petite animation d'explication (comme celle des gestes du frigo) la 1re fois qu'on ouvre chaque nouvel onglet ou chaque nouvelle fonction ; où et comment, à décider avec lui. Pas maintenant.
+- **À ne pas oublier (Vuthy, 25/12)** : l'agencement complet d'Explorer sera refait par lui quand le catalogue sera fini (programmes, diètes, exercices, recettes) ; la version du 25/12 est volontairement simple.
 - Bilan hebdo expliqué avec historique des décisions (Carbon) ; phases de diète avec date de fin (Carbon).
-- Base d'aliments Ciqual (France) et BEDCA (Espagne), en plus d'Open Food Facts.
+- Base d'aliments Ciqual (France) et BEDCA (Espagne), en plus d'Open Food Facts. → **Ciqual (France) et USDA (États-Unis) en ligne le 18/12** ; Espagne : valeurs françaises avec les noms espagnols en attendant (BEDCA pas fait).
 - Saisie IA en langage naturel découpée en aliments modifiables, partout (MacrosFirst).
 - Récap de fin de séance + image story (tonnage comparé à un objet, FitSelf).
 - Série validée automatiquement quand charge + reps sont remplies (FitSelf) — réponse de Vuthy attendue depuis le 20/11.
@@ -35,8 +48,8 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 - Charge conseillée selon la dernière fois et le RIR ; décharge automatique (Alpha, RP).
 - Retours pump / courbatures / fatigue par muscle pour ajuster le volume (RP).
 - Supersets et exercice alternatif prévu (FitSelf).
-- Bouton « ? » d'aide par écran ; « Annuler » après suppression.
-- Import Strong / Hevy, export CSV/JSON.
+- Bouton « ? » d'aide par écran ; « Annuler » après suppression (→ **décidé le 18/12**, séance 7 : « Annuler » 5 s).
+- Import Strong / Hevy, export CSV/JSON. → **décidé le 18/12** (`decisions.md`, séance 2 et 3) : import avant l'App Store, Profil › « Sauvegarder » et « Tableau pour Excel ».
 - Échauffement jambes ; nom exact de l'exercice de rotation à 90°.
 
 ## Questionnaire du début (pas encore construit : la liste de ses questions)
@@ -56,3 +69,6 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 - Salle personnalisée par utilisateur (photos, matériel → programmes précis ; idée Gravl « trouvez votre salle »).
 - Multi-comptes et ouverture au public : serveur intermédiaire (Edge Function Supabase) qui garde les clés IA, quotas, abonnement (~3,99 €/mois ou 30-35 €/an, essai sans piège), mentions légales et RGPD (données de santé), signalement et blocage.
 - Spotify (app développeur à créer par Vuthy).
+- **Gardé de côté le 18/12 (séance)** : les types de série dans le clavier de chiffres ; d'autres widgets (poids, records, récupération, programme, mon mois, minuteur HIIT) ; un personnage animé (ours ou Kettle) ; des boutons − / + directs sur les kg et les reps ; Siri.
+- **Après la sortie sur l'App Store (séance)** : la vraie appli montre (choisir la séance, noter avec la couronne, repos et cœur) ; le mode guidé (voix, postures) pour toutes les disciplines ; kilomètres course et vélo, après une étude du marché des applis de course.
+- **Gardé de côté le 18/12 (nutrition et cuisine)** : photo de la carte du restaurant (IA) ; saisie par photo, description, voix et étiquette ; défi « 30 plantes par semaine » ; calories programmées (option) ; envoi au drive avec les légumes à l'unité ; prix des enseignes en direct (partenariats) ; frigo dessiné ; mascotte.

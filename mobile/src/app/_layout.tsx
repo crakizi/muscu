@@ -41,6 +41,16 @@ export default function RootLayout() {
         {/* « Remplacer » (C6, 09/12) : fenêtre iOS comme « Ajouter un exercice » (10/12 : en feuille du bas à deux hauteurs, elle devenait
             blanche et restait bloquée dès que le clavier de « Chercher » s'ouvrait ; gardé en grand, choix de Vuthy du 10/12) ; « Ne plus me le proposer » (C7) : feuille à la hauteur de son contenu */}
         <Stack.Screen name="remplacer" options={{ presentation: 'modal', headerShown: false }} />
+        {/* Profil › Profil nutrition (lot L3, 18/12) : fenêtre iOS, comme « Ajouter » */}
+        <Stack.Screen name="profil-nutrition" options={{ presentation: 'modal', headerShown: true, title: 'Profil nutrition' }} />
+        {/* Journal (lot L5, 18/12) : « Type du jour » et « Copier un jour » en feuilles à la hauteur de leur contenu (sans clavier) */}
+        <Stack.Screen name="type-jour" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
+        <Stack.Screen name="copier-jour" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
+        <Stack.Screen name="huile" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
+        {/* voix du coach proposée une fois à la fin d'une séance (19/12) : feuille à la hauteur de son contenu */}
+        <Stack.Screen name="voix" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24, contentStyle: { backgroundColor: tm.page } }} />
+        {/* « Type de série » (décision Séance 8 du 18/12) : en touchant le numéro d'une série ; 11 types + actions, donc deux hauteurs et défilement */}
+        <Stack.Screen name="type-serie" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: [0.75, 1], sheetGrabberVisible: true, sheetCornerRadius: 24, contentStyle: { backgroundColor: tm.page } }} />
         <Stack.Screen name="masquer" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
       </Stack>
     </GestureHandlerRootView>

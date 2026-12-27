@@ -2,10 +2,11 @@
 // record (meilleure série au 1RM estimé), courbe du 1RM estimé de chaque séance, chaque séance avec ▲ ＝ ▼ par rapport
 // à la fois d'avant (verdict du résumé de la séance fantôme). Mêmes règles que l'app web (dev/src/core.js exHistInfo).
 import { ghostSummary } from './ghost.ts';
-import { curveLabel, fmtSec, type Mt, scoreUnit, setScore } from './measure.ts';
+import { isLb, LB, wNum, wTxt } from './unites.ts';
+import { curveLabel, fmtSec, type Mt, recView, scoreUnit, setScore } from './measure.ts';
 
 export type HSet = { w: number; r: number; sec?: number; km?: number; wu?: boolean }; // wu : échauffement (« Échauffement dans les stats »)
-export type HRaw = { date: number; wid?: string; sets: HSet[] }; // une séance (séries de travail, ou stats), plus récente d'abord
+export type HRaw = { date: number; wid?: string; imp?: boolean; sets: HSet[] }; // une séance (séries de travail, ou stats), plus récente d'abord ; imp : importée d'une autre appli (23/12)
 export type HRow = HRaw & { g: 1 | 0 | -1 | null };
 export type HInfo = { best: (HSet & { rm: number; date: number }) | null; rows: HRow[]; pts: { date: number; rm: number }[] };
 
@@ -64,7 +65,8 @@ const n0 = (v: unknown) => +(v as number) || 0;
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const num = (v: number) => String(r2(v)).replace('.', ',');
-const kg = (v: number) => `${num(v)} kg`;
+const kg = (v: number) => (isLb() ? wTxt(v) : `${num(v)} kg`); // livres : Profil › Unités (20/12)
+const volU = (v: number) => (isLb() ? `${hcBig(v / LB)} lb` : `${hcBig(v)} kg`);
 const reps = (r: number) => `${r} rep${r > 1 ? 's' : ''}`;
 // « 2 040 » (espace fine insécable des milliers), « 787,5 »
 export const hcBig = (v: number) => { const x = Math.round(n0(v)); return x >= 1000 ? String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') : num(v); };
@@ -112,7 +114,7 @@ export function hcCurve(rows: HRaw[], mt: Mt, bw: number, met: HcMet, per: HcPer
 export const hcDefaultPer = (rows: { date: number }[], now: number): HcPer => (rows.filter(x => x.date >= now - 91 * 864e5).length >= 2 ? '3M' : 'Tout');
 export function hcValText(v: number | null, mt: Mt, met: HcMet) {
   if (v == null) return '';
-  if (met === 'vol') return `${hcBig(v)} kg`;
+  if (met === 'vol') return volU(v);
   if (met === 'load') return kg(v);
   return scoreUnit(v, mt);
 }
@@ -121,7 +123,7 @@ export function hcDeltaText(d: number | null, mt: Mt, met: HcMet) {
   if (d == null) return '';
   if (!d) return '＝';
   const a = Math.abs(d);
-  const t = met === 'vol' ? `${hcBig(a)} kg` : met === 'load' ? kg(a) : mt === 'r' ? reps(Math.round(a)) : mt === 'time' ? fmtSec(a) : mt === 'dist' ? `${num(a)} km` : kg(r1(a));
+  const t = met === 'vol' ? volU(a) : met === 'load' ? kg(a) : mt === 'r' ? reps(Math.round(a)) : mt === 'time' ? fmtSec(a) : mt === 'dist' ? `${num(a)} km` : kg(r1(a));
   return `${d > 0 ? '↑' : '↓'} ${t}`;
 }
 type PS = { w: number; r: number; sec: number; km: number; date: number };
@@ -129,7 +131,7 @@ function bestOf<T>(arr: T[], better: (s: T, o: T) => boolean): T | null { return
 // records personnels de tous les temps ; à égalité, la série la plus récente
 export function hcPRs(rows: HRaw[], mt: Mt, bw: number, now: number): HcPR[] {
   const all: PS[] = [], out: HcPR[] = [], add = (k: string, label: string, val: string, note: string) => { out.push({ k, label, val, note }); };
-  rows.forEach(x => x.sets.forEach(s => all.push({ w: n0(s.w), r: n0(s.r), sec: n0(s.sec), km: n0(s.km), date: x.date })));
+  rows.forEach(x => x.sets.forEach(s0 => { const s = recView(s0); if (s) all.push({ w: n0(s.w), r: n0(s.r), sec: n0(s.sec), km: n0(s.km), date: x.date }); })); // types de série (18/12) : comme dev/src/exhist.js
   const rs = all.filter(s => s.r > 0);
   if (mt === 'time') { const b = bestOf(all.filter(s => s.sec > 0), (s, o) => s.sec > o.sec); if (b) add('time', 'Durée max', fmtSec(b.sec), hcDay(b.date, now)); return out; }
   if (mt === 'dist') {
@@ -157,9 +159,9 @@ export function hcPRs(rows: HRaw[], mt: Mt, bw: number, now: number): HcPR[] {
   }
   if (mt === 'wr') {
     const v = bestOf(rs.filter(s => s.w > 0), (s, o) => s.w * s.r > o.w * o.r);
-    if (v) add('volS', 'Volume max (série)', `${hcBig(v.w * v.r)} kg`, `${num(v.w)} × ${v.r}`);
+    if (v) add('volS', 'Volume max (série)', volU(v.w * v.r), `${isLb() ? wNum(v.w) : num(v.w)} × ${v.r}`);
     const j = bestOf(rows.map(x => ({ v: r1(x.sets.reduce((t, s) => t + n0(s.w) * n0(s.r), 0)), date: x.date })).filter(x => x.v > 0), (s, o) => s.v > o.v);
-    if (j) add('volJ', 'Volume max (séance)', `${hcBig(j.v)} kg`, hcDay(j.date, now));
+    if (j) add('volJ', 'Volume max (séance)', volU(j.v), hcDay(j.date, now));
   }
   return out;
 }
@@ -170,7 +172,7 @@ export function hcPRs(rows: HRaw[], mt: Mt, bw: number, now: number): HcPR[] {
 export function hcRepBest(rows: HRaw[], mt: Mt): HcRep[] {
   if (mt !== 'wr' && mt !== 'lest') return [];
   const sets: { w: number; r: number; k: number }[] = [], E = 1e-9;
-  rows.forEach((x, k) => x.sets.forEach(s => { if (n0(s.r) > 0) sets.push({ w: n0(s.w), r: n0(s.r), k }); }));
+  rows.forEach((x, k) => x.sets.forEach(s0 => { const s = recView(s0); if (s && n0(s.r) > 0) sets.push({ w: n0(s.w), r: n0(s.r), k }); }));
   const ns = [...new Set(sets.map(s => s.r))].sort((a, b) => a - b);
   return ns.map(n => {
     const ok = sets.filter(s => s.r >= n), w = Math.max(...ok.map(s => s.w)), prev = Math.max(0, ...ok.filter(s => s.k > 0).map(s => s.w));

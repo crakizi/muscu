@@ -45,7 +45,7 @@ async def main():
       async def txt(sel): return await J(f"(document.querySelector({json.dumps(sel)}) || {{}}).textContent || ''")
       base = f"http://localhost:{PORT}/index.local.html"
       await pg.goto(base); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500)
-      await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(700)
+      await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(700); await pg.evaluate("fgCfgSet({ ac: 1 })")  # « à finir vite » sur l'Accueil : seulement si choisi (25/12)
       await J(TOOLS)
       check("date figée : vendredi 4 déc. 2026 à midi", await J("[todayKey(), new Date().getHours()]") == [FRI, 12])
       # la semaine : lundi séance (record) et 2 000 kcal ; mardi foot et 600 kcal ; mercredi prévu muscu, rien (raté) ;
@@ -93,7 +93,7 @@ async def main():
       # ===== la carte du Profil =====
       await A("S.tab = 'profile'; render(); window.scrollTo(0, 0)"); await pg.wait_for_timeout(150)
       check("Profil : la carte « Mon app sert à » juste après l'en-tête, avant « Séance »",
-            await J("(c => !!c && c.previousElementSibling && c.previousElementSibling.classList.contains('profhead') && /Séance/.test(c.nextElementSibling.querySelector('h2').textContent))(document.querySelector('#app .appmode'))") is True)
+            await J("(c => !!c && c.previousElementSibling && c.previousElementSibling.classList.contains('profhead') && [...document.querySelectorAll('#app .appmode ~ .card h2')].some(h => h.textContent === 'Séance'))(document.querySelector('#app .appmode'))") is True)
       check("Profil : titre « Mon app sert à »", (await txt(".appmode h2")).strip() == "Mon app sert à", await txt(".appmode h2"))
       chips = await J("[...document.querySelectorAll('.appmode .chip')].map(c => [c.textContent, c.dataset.act, c.dataset.v, c.classList.contains('on'), c.getAttribute('aria-pressed')])")
       check("Profil : 3 pastilles « 🥗 Nutrition », « Les deux », « 🏋️ Muscu », « Les deux » choisie",

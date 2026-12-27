@@ -5,7 +5,8 @@
 // Mêmes types de record que Progrès et l'app web (measure.ts : charge max, 1 rep (vrai 1RM), reps max, volume max (série),
 // moins d'aide, durée max, distance max) ; jamais la 1re fois ; échauffements seulement avec « Échauffement dans les stats ».
 // Règles pures, testées : records-live.test.ts (copie injectée dans la page web : bestsJs, mêmes cas).
-import { fmtSet, type MSet, type Mt, type Prior, type RecKind, recordKindLive, recordLabel } from './measure.ts';
+import { isLb, LB } from './unites.ts';
+import { fmtSet, type MSet, type Mt, type Prior, type RecKind, recordKindLive, recordLabel, repsText, recView } from './measure.ts';
 
 export type DSet = MSet & { d?: number }; // série d'avant avec sa date
 export type BestSet = { w: number; r: number; sec?: number; km?: number; d: number | null }; // d = null : plus tôt dans cette séance
@@ -16,7 +17,8 @@ const bs = (s: DSet): BestSet => { const o: BestSet = { w: nz(s.w), r: nz(s.r), 
 // meilleures séries par type (à égalité : la plus ancienne, celle qui tenait le record)
 export function bestsOf(sets: DSet[], since?: number): Bests {
   const b: Bests = { n: 0, charge: null, reps: null, volume: null, aid: null, time: null, dist: null };
-  (sets || []).forEach(s => {
+  (sets || []).forEach(s0 => {
+    const s = recView(s0); if (!s) return; // « 6+3+2 » : sa plus longue mini-série ; partielles, négatives : pas de record (18/12)
     if (since != null && !(nz(s.d) >= since)) return;
     const w = nz(s.w), r = nz(s.r), sec = nz(s.sec), km = nz(s.km);
     if (r > 0) { b.n++;
@@ -91,7 +93,7 @@ export function dayRecords(exs: LiveEx[]): DayRec[] {
 // ---- textes ----
 const num = (v: number) => String(Math.round(v * 100) / 100).replace('.', ',');
 export function recSet(s: BestSet | MSet, mt: Mt = 'wr'): string {
-  const w = nz(s.w), r = nz(s.r);
+  const w = nz(s.w), r = repsText(s); // « 6+3+2 » en rest-pause / myo-reps
   if (mt === 'time') return `${nz(s.sec)} s`; if (mt === 'dist') return fmtSet({ km: nz(s.km), sec: nz(s.sec) }, 'dist');
   if (mt === 'r') return `${r} reps`; if (mt === 'lest') return `+${num(w)} × ${r}`; if (mt === 'assist') return w > 0 ? `aide ${num(w)} × ${r}` : `${r} reps sans aide`;
   return `${num(w)} × ${r}`;
@@ -105,10 +107,11 @@ export const REC_WHY: Record<RecKind, string> = {
 export function recGap(k: RecKind, before: BestSet | null, after: BestSet | MSet): string {
   if (!before) return '';
   const d = (v: number, u: string) => `${v > 0 ? '+' : '−'}${num(Math.abs(v))}${u}`;
-  if (k === 'charge' || k === 'one') return d(nz(after.w) - before.w, ' kg');
+  const L = isLb() ? 1 / LB : 1, U = isLb() ? ' lb' : ' kg'; // livres : Profil › Unités
+  if (k === 'charge' || k === 'one') return d((nz(after.w) - before.w) * L, U);
   if (k === 'reps') return d(nz(after.r) - before.r, ' rep' + (Math.abs(nz(after.r) - before.r) > 1 ? 's' : ''));
-  if (k === 'volume') return d(nz(after.w) * nz(after.r) - before.w * before.r, ' kg de volume');
-  if (k === 'aid') return `${num(before.w - nz(after.w))} kg d’aide en moins`;
+  if (k === 'volume') return d((nz(after.w) * nz(after.r) - before.w * before.r) * L, `${U} de volume`);
+  if (k === 'aid') return `${num((before.w - nz(after.w)) * L)}${U} d’aide en moins`;
   if (k === 'time') return d(nz(after.sec) - nz(before.sec), ' s');
   return d(nz(after.km) - nz(before.km), ' km');
 }

@@ -1,0 +1,9 @@
+"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"
+"Push Day","15 Dec 2024, 18:30","15 Dec 2024, 19:42","","Bench Press (Barbell)",,"",0,"warmup",40,10,,,
+"Push Day","15 Dec 2024, 18:30","15 Dec 2024, 19:42","","Bench Press (Barbell)",,"",1,"normal",85,6,,,8.5
+"Push Day","15 Dec 2024, 18:30","15 Dec 2024, 19:42","","Bench Press (Barbell)",,"",2,"failure",85,5,,,10
+"Push Day","15 Dec 2024, 18:30","15 Dec 2024, 19:42","","Triceps Rope Pushdown",,"corde, prise neutre",0,"normal",25,12,,,
+"Push Day","15 Dec 2024, 18:30","15 Dec 2024, 19:42","","Triceps Rope Pushdown",,"",1,"dropset",17.5,10,,,
+"Leg Day","17 Dec 2024, 07:05","17 Dec 2024, 08:01","Matin, à jeun","Squat (Barbell)",,"",0,"normal",110,5,,,
+"Leg Day","17 Dec 2024, 07:05","17 Dec 2024, 08:01","Matin, à jeun","Squat (Barbell)",,"",1,"normal",110,5,,,
+"Leg Day","17 Dec 2024, 07:05","17 Dec 2024, 08:01","Matin, à jeun","Treadmill",,"",0,"normal",,,2.5,900,

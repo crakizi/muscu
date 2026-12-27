@@ -23,6 +23,11 @@ function guessWeek(I) {
 function dayTypeInfo(k, I) {
   I = I || doneIndex(); const d = day(k);
   if (d.dayType && DAY_TYPES[d.dayType]) return { type: d.dayType, src: "manuel" };
+  return dayTypeAuto(k, I);
+}
+// type « Auto » (sans le choix manuel) : séance faite, sport noté, sinon prévu ; aussi montré dans le choix du type (iPhone, lot L5)
+function dayTypeAuto(k, I) {
+  I = I || doneIndex(); const d = day(k);
   if (I[k]) return { type: "muscu", src: "fait" };
   const a = actType(d); if (a) return { type: a, src: "fait" };
   const p = plannedType(k, I);
@@ -33,7 +38,9 @@ const DAY_SRC_LABEL = { "raté": "séance pas faite" };
 function daySrcLabel(src) { return DAY_SRC_LABEL[src] || src; }
 function dayType(k) { return dayTypeInfo(k || todayKey()).type; }
 // Objectifs du jour : même moyenne sur la semaine (lun→dim) que l'objectif actuel, glucides déplacés vers les jours d'entraînement.
-function dayTargets(k) {
+// « Lisser un écart » (ecart.js, 19/12) : pendant un lissage accepté, l'objectif du jour baisse (glucides et lipides seulement).
+function dayTargets(k) { const T = dayTargetsBase(k); return typeof ecApply === "function" ? ecApply(k || todayKey(), T) : T; }
+function dayTargetsBase(k) {
   k = k || todayKey(); const T = targets(); const C = nutCfg(); const I = doneIndex();
   const type = dayTypeInfo(k, I).type;
   const base = { kcal: T.kcal, p: T.p, g: T.c, l: T.f, c: T.c, f: T.f, type, cycle: false };
@@ -85,7 +92,8 @@ function mealHintLine(k, T) { const M = mealShares(k, T); const ks = Object.keys
 function mealGroupsHTML(k, all, entryRow, T) {
   const M = mealShares(k, T);
   return ["", ...MEALS].map(m => { const es = all.filter(e => (e.meal || "") === m); if (!es.length && !(m && M[m])) return "";
-    return `<div class="xs b mut" style="margin-top:10px">${esc(mealLabel(m))}${es.length ? ` · ${r0(es.reduce((s, e) => s + e.n.kcal, 0))} kcal` : ""}</div>` + (es.length ? es.map(entryRow).join("") : `<div class="mhint xs mut row between"><span>Objectif : ${shareTxt(M[m])}</span><button class="ghost small" data-act="openAdd" data-v="${esc(m)}">+ Ajouter</button></div>`); }).join("");
+    const kc = e => (e.n.kcal || 0) + (typeof oilKidsOf === "function" && e.oilK ? oilKidsOf(e).reduce((s, o) => s + o.n.kcal, 0) : 0);
+    return `<div class="xs b mut" style="margin-top:10px">${esc(mealLabel(m))}${es.length ? ` · ${r0(es.reduce((s, e) => s + kc(e), 0))} kcal` : ""}</div>` + (es.length ? es.map(entryRow).join("") : `<div class="mhint xs mut row between"><span>Objectif : ${shareTxt(M[m])}</span><button class="ghost small" data-act="openAdd" data-v="${esc(m)}">+ Ajouter</button></div>`); }).join("");
 }
 
 // ---- portion automatique (fiche d'ajout d'un aliment) ----
@@ -114,8 +122,8 @@ function weightTrendAt(k) {
   for (let i = 180; i >= 0; i--) { const x = addDays(k, -i), w = +(Store.get("d-" + x)?.weight || 0); if (w) { tr = tr == null ? w : tr + WT_ALPHA * (w - tr); raw = w; rawK = x; } }
   return { trend: tr == null ? null : r1(tr), raw, rawK };
 }
-function weightPillVal(d, k) { if (!d.weight) return ""; const W = weightTrendAt(k); return `${W.trend ?? r1(d.weight)} kg`; } // pesée brute : dans la fiche détail
-function weightLineHTML() { const W = weightTrendAt(); return W.trend == null ? "" : `<div class="row" style="gap:14px;align-items:baseline;margin-bottom:6px"><div><span class="big">${W.trend}</span> <span class="sm">kg</span><div class="xs mut">tendance lissée</div></div><div class="sm mut">dernière pesée : ${r1(W.raw)} kg<div class="xs">${fmtDay(W.rawK)}</div></div></div>`; }
+function weightPillVal(d, k) { if (!d.weight) return ""; const W = weightTrendAt(k); return uBk(W.trend ?? r1(d.weight)); } // pesée brute : dans la fiche détail
+function weightLineHTML() { const W = weightTrendAt(); return W.trend == null ? "" : `<div class="row" style="gap:14px;align-items:baseline;margin-bottom:6px"><div><span class="big">${uBn(W.trend)}</span> <span class="sm">${uB()}</span><div class="xs mut">tendance lissée</div></div><div class="sm mut">dernière pesée : ${uBk(r1(W.raw))}<div class="xs">${fmtDay(W.rawK)}</div></div></div>`; }
 
 // ---- réglages (profil) ----
 function dayTypeCardHTML() {
@@ -145,25 +153,29 @@ Object.assign(NUT_ACT, {
 // ===================== NUTRITION — LOT 2 : écran Aujourd'hui épuré =====================
 // Un seul but : voir ce qui reste et noter ce qu'on mange. Le reste est replié.
 function nutEntryRow(e) {
-  return `<div class="entry" data-act="editEntry" data-v="${e.id}">${e.src === "plan" || e.src === "recette" ? dishImg(e.name, { size: "mini" }) : ""}<div class="grow"><div>${esc(e.name)}${e.brand ? ` <span class="mut xs">${esc(e.brand)}</span>` : ""}</div><div class="mut xs">${e.src === "estim" ? "estimation" : e.src === "rapide" ? "ajout rapide" : e.g + " g"} · P ${r0(e.n.p)} · G ${r0(e.n.c)} · L ${r0(e.n.f)}${e.meal ? " · " + esc(e.meal) : ""}</div></div><div class="b">${r0(e.n.kcal)}</div></div>`;
+  const kids = typeof oilKidsOf === "function" && e.oilK ? oilKidsOf(e) : []; // huile de cuisson sous l'aliment (huile.js)
+  return nutEntryRow0(e) + kids.map(oilRowHTML).join("");
+}
+function nutEntryRow0(e) {
+  return `<div class="entry" data-act="editEntry" data-v="${esc(e.id)}">${e.src === "plan" || e.src === "recette" ? dishImg(e.name, { size: "mini" }) : ""}<div class="grow"><div>${esc(e.name)}${e.brand ? ` <span class="mut xs">${esc(e.brand)}</span>` : ""}</div><div class="mut xs">${e.src === "estim" ? "estimation" : e.src === "rapide" ? "ajout rapide" : esc(e.g) + " g"} · P ${nq(e.n.p)} · G ${nq(e.n.c)} · L ${nq(e.n.f)}${e.meal ? " · " + esc(e.meal) : ""}</div></div><div class="b">${nq(e.n.kcal)}</div></div>`;
 }
 // suivi du jour : pastilles remplies seulement, les vides regroupées en une seule
 function dailyStripN(d, k) {
-  const p = profile(); const sport = (d.acts || []).reduce((t, a) => t + a.min, 0);
+  const p = profile(); const sport = (d.acts || []).reduce((t, a) => t + (+a.min || 0), 0);
   const items = [["⚖️", weightPillVal(d, k), "poids"], ["👣", d.steps ? d.steps.toLocaleString("fr-FR") + " pas" : "", "pas"], ["😴", d.sleep ? d.sleep + " h" : "", "sommeil"], ["⚽", sport ? sport + " min" : "", "sport"], ...(p.moodTrack ? [["🙂", d.mood ? d.mood + "/5" : "", "humeur"]] : [])];
   const full = items.filter(i => i[1]), empty = items.filter(i => !i[1]);
-  return `<div class="dstrip">${full.map(([ic, v]) => `<button class="dpill" data-act="openDaily">${ic} ${v}</button>`).join("")}${empty.length ? `<button class="dpill empty" data-act="openDaily">＋ ${empty.map(i => i[2]).join(", ")}</button>` : ""}</div>`;
+  return `<div class="dstrip">${full.map(([ic, v]) => `<button class="dpill" data-act="openDaily">${ic} ${esc(v)}</button>`).join("")}${empty.length ? `<button class="dpill empty" data-act="openDaily">＋ ${empty.map(i => i[2]).join(", ")}</button>` : ""}</div>`;
 }
 // prochain repas seulement (au lieu de tous les repas restants)
 function nextMealLine(k, T) { const M = mealShares(k, T); const m = Object.keys(M).find(x => M[x].kcal); return m ? `<div class="mhint xs mut">Prochain repas · ${esc(m)} ${shareTxt(M[m])}</div>` : ""; }
 function viewTodayN() {
   const k = S.day, d = day(k), t = dayTotals(k), T = Object.assign(targets(), dayTargets(k)), today = todayKey();
-  const all = (d.entries || []).slice().sort((x, y) => (y.t || 0) - (x.t || 0));
+  const all = (typeof oilMain === "function" ? oilMain(d.entries || []) : (d.entries || []).slice()).sort((x, y) => (y.t || 0) - (x.t || 0));
   const prevN = (day(addDays(k, -1)).entries || []).length;
   const sugarMax = r0(T.kcal * 0.1 / 4), satMax = r0(T.kcal * 0.1 / 9);
   const mini = (lab, v, ref, max) => `<span class="tag">${lab} ${r1(v)}/${ref} g</span>`;
   const micro = Object.keys(t.micro).length ? `<div class="chips" style="margin-top:6px">${Object.entries(MICRO_REFS).map(([m, [l, u, ref]]) => t.micro[m] != null ? `<span class="tag">${l} ${r0(t.micro[m])}/${ref} ${u}</span>` : "").join("")}</div>` : "";
-  const more = all.length ? `<details class="nmore" ${S.nMore ? "open" : ""}><summary class="ghost small" onclick="S.nMore=!this.parentNode.open" aria-label="Plus d'options">⋯</summary><div class="nmore-in" onclick="S.nMore=false">
+  const more = all.length ? `<details class="nmore" ${S.nMore ? "open" : ""}><summary class="ghost small" data-nmore="bascule" aria-label="Plus d'options">⋯</summary><div class="nmore-in" data-nmore="ferme">
       <button class="chip" data-act="copyYesterday">↺ Copier hier</button>
       <button class="chip" data-act="byMeal" data-v="${S.byMeal ? 0 : 1}">${S.byMeal ? "Liste simple" : "Grouper par repas"}</button>
       <button class="chip" data-act="favMeal" data-v="__all">★ Enregistrer en favori</button></div></details>` : "";
@@ -173,15 +185,18 @@ function viewTodayN() {
        ${k <= today ? `<button class="ghost small" style="width:100%" data-act="estimOpen">Journée oubliée ? Estimer les kcal</button>` : ""}`
     : S.byMeal ? mealGroupsHTML(k, all, nutEntryRow, T) : all.map(nutEntryRow).join("") + nextMealLine(k, T);
   return `${statusBanner()}
-  ${k === today ? `${onboardingHTML()}${checkinCardHTML()}${deloadAdvice() && !isDeloadReal() ? deloadCardHTML() : ""}${bilans().length && bilanDue() ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="blOpen">📸 Bilan photo de la semaine</button>` : ""}` : ""}
+  ${k === today ? `${onboardingHTML()}${typeof ecOfferHTML === "function" ? ecOfferHTML() : ""}${checkinCardHTML()}${deloadAdvice() && !isDeloadReal() ? deloadCardHTML() : ""}${bilans().length && bilanDue() ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="blOpen">📸 Bilan photo de la semaine</button>` : ""}` : ""}
   ${weekStripHTML(k)}
   ${k > today ? "" : dailyStripN(d, k)}
   ${dayTypePillHTML(k)}
-  <div class="card" style="margin-top:4px">${remainHTML(t, T)}
-    <details class="ndet"><summary class="xs mut">Fibres, sucres, sel…</summary><div class="chips" style="margin-top:6px">${mini("Fibres", t.fib, 30)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>${micro}</details>
+  <div class="card" style="margin-top:4px">${remainHTML(t, T)}${typeof ecLineHTML === "function" ? ecLineHTML(T) : ""}
+    <details class="ndet"><summary class="xs mut">📊 Mes besoins : fibres, sucres, sel…</summary><div class="chips" style="margin-top:6px">${mini("Fibres", t.fib, FIB_GOAL)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>${micro}<button class="chip" style="margin-top:8px" data-act="czSub" data-v="besoins">Tous mes besoins du jour</button></details>
     ${k === today ? `<button class="chip" style="margin-top:8px" data-act="aiFinish">💡 Que manger ensuite ?</button>` : ""}
     ${S.aiOut.today ? `<div class="ai-out">${aiRich(S.aiOut.today)}</div>` : ""}
   </div>
+  ${k === today && typeof ecPlanHTML === "function" ? ecPlanHTML() : ""}
+  ${typeof suJournalHTML === "function" ? suJournalHTML(k) : ""}
   <div class="card"><div class="row between"><h3 style="margin:0">Mangé <span class="mut sm">${r0(t.kcal)} kcal</span></h3><div class="row" style="gap:6px">${more}<button class="small" data-act="openAdd" data-v="">+ Ajouter</button></div></div>
-    ${list}</div>`;
+    ${list}</div>
+  ${(S.czFold || {}).besoins ? czFold("besoins", "📊 Mes besoins du jour", needsHTML) : ""}`; // besoins : ici et plus dans la Cuisine (décidé le 22/11 et le 25/12) ; ouverts depuis la carte du haut (limite de boutons visibles)
 }

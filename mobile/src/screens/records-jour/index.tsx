@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DayRecords } from '@/data/record-fx';
+import { VoiceOffer } from '@/screens/voix';
 import { recGap, recSet, REC_WHY, shortDate } from '@/data/records-live';
 import { font, radius, space, useTokens } from '@/theme';
 
@@ -10,7 +11,7 @@ import { font, radius, space, useTokens } from '@/theme';
 // 🥇 = record de tous les temps, 🥈 = meilleur de l'année (12 derniers mois). Calculé juste avant de terminer (src/data/records-live.ts).
 export function RecordsJour() {
   const t = useTokens('muscu'), ins = useSafeAreaInsets(), d = DayRecords.get();
-  const close = () => { DayRecords.set(null); if (router.canGoBack()) router.back(); };
+  const close = () => { DayRecords.set(null); if (router.canGoBack()) router.back(); VoiceOffer.next(); };
   if (!d || !d.recs.length) return <View style={{ flex: 1, backgroundColor: t.page }} />;
   const gold = d.recs.filter(r => r.medal === 'gold').length, silver = d.recs.length - gold;
   const share = () => Share.share({ message: `Records du jour (${d.name}) 🏆\n` + d.recs.map(r => `${r.medal === 'gold' ? '🥇' : '🥈'} ${r.name} · ${r.label} : ${recSet(r.after, r.mt)}`).join('\n') }).catch(() => {});

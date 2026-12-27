@@ -1,7 +1,7 @@
 import { Button as SButton, Host, Image as SImage, Menu, Picker, Text as SText } from '@expo/ui/swift-ui';
 import { accessibilityLabel, pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Haptics from 'expo-haptics';
+import { Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';

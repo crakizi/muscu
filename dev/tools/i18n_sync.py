@@ -18,7 +18,7 @@ for f in sorted(os.listdir(f"{D}/i18n")):
 dj = json.dumps(dicts, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 targets = {f"{M}/i18n-core.ts": out, f"{M}/i18n-dicts.json": dj}
 if "--check" in sys.argv:
-  bad = [p for p, t in targets.items() if not os.path.exists(p) or open(p, encoding="utf-8").read() != t]
+  bad = [p for p, t in targets.items() if not os.path.exists(p) or open(p, encoding="utf-8", newline="").read() != t]
   print("à jour" if not bad else "PAS à jour : " + ", ".join(os.path.basename(b) for b in bad)); sys.exit(1 if bad else 0)
-for p, t in targets.items(): open(p, "w", encoding="utf-8").write(t)
+for p, t in targets.items(): open(p, "w", encoding="utf-8", newline="\n").write(t)
 print("app iPhone mise à jour :", len(names), "fonctions,", sum(len(d) for d in dicts.values()), "textes")

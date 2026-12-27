@@ -18,7 +18,13 @@ function render() {
     progs: typeof viewProgs === "function" ? viewProgs : viewWorkout, // bloc 2, livraison B (progs.js)
     rmuscu: typeof viewRegMuscu === "function" ? viewRegMuscu : viewProfile, // bloc 2, livraison D (reglmuscu.js)
     douleurs: typeof viewDouleurs === "function" ? viewDouleurs : viewProfile, // Profil › Mes douleurs (09/12, remplacer.js)
-    masalle: typeof viewMaSalle === "function" ? viewMaSalle : viewProfile }; // Profil › Ma salle (11/12, sallevue.js)
+    masalle: typeof viewMaSalle === "function" ? viewMaSalle : viewProfile, // Profil › Ma salle (11/12, sallevue.js)
+    profilnut: typeof viewProfilNut === "function" ? viewProfilNut : viewProfile, // Profil › Mon profil nutrition (lot L3, 18/12, profilnut.js)
+    sons: typeof viewSons === "function" ? viewSons : viewProfile, notifs: typeof viewNotifs === "function" ? viewNotifs : viewProfile, rappel: typeof viewRappel === "function" ? viewRappel : viewProfile, // Profil › Sons et vibrations, Notifications, Rappel de séance (19/12, sons.js)
+    unites: typeof viewUnites === "function" ? viewUnites : viewProfile, // Profil › Unités (livres, 20/12, unites.js)
+    histw: typeof viewHistW === "function" ? viewHistW : viewProgress, modif: typeof viewModif === "function" ? viewModif : viewProgress, // une séance terminée : lire, modifier (23/12, modifseance.js)
+    budget: viewBudget, diete: viewDiete, recette: viewFiche, recettes: viewRecettes, // Cuisine (25/12, semaine.js et fiche.js)
+    recup: typeof viewRecup === "function" ? viewRecup : viewProfile }; // Profil › Mes données › Récupérer mon historique (23/12, recupvue.js)
   const sy = window.scrollY;
   $("#app").classList.toggle("wide", (S.tab === "workout" && S.wMode === "3d") || S.tab === "fridge"); $("#app").classList.toggle("full", S.tab === "workout" && S.wMode === "3d");
   $("#app").innerHTML = (views[S.tab] || viewToday)();
@@ -77,20 +83,20 @@ function viewToday() {
   const left = T.kcal - t.kcal;
   const sugarMax = r0(T.kcal * 0.1 / 4), satMax = r0(T.kcal * 0.1 / 9);
   const mini = (lab, v, ref, max) => `<span class="${max ? (v > ref ? "tag red" : "tag") : (v >= ref ? "tag grn" : "tag")}">${lab} ${r1(v)}/${ref} g</span>`;
-  const entryRow = e => `<div class="entry" data-act="editEntry" data-v="${e.id}">${e.src === "plan" || e.src === "recette" ? dishImg(e.name, { size: "mini" }) : ""}<div class="grow"><div>${esc(e.name)}${e.brand ? ` <span class="mut xs">${esc(e.brand)}</span>` : ""}</div><div class="mut xs">${e.src === "estim" ? "estimation" : e.src === "rapide" ? "ajout rapide" : e.g + " g"} · P ${r0(e.n.p)} · G ${r0(e.n.c)} · L ${r0(e.n.f)}${e.meal ? " · " + esc(e.meal) : ""}${e.src === "ia" ? " · estimé IA" : ""}</div></div><div class="b">${r0(e.n.kcal)}</div></div>`;
+  const entryRow = e => `<div class="entry" data-act="editEntry" data-v="${esc(e.id)}">${e.src === "plan" || e.src === "recette" ? dishImg(e.name, { size: "mini" }) : ""}<div class="grow"><div>${esc(e.name)}${e.brand ? ` <span class="mut xs">${esc(e.brand)}</span>` : ""}</div><div class="mut xs">${e.src === "estim" ? "estimation" : e.src === "rapide" ? "ajout rapide" : esc(e.g) + " g"} · P ${nq(e.n.p)} · G ${nq(e.n.c)} · L ${nq(e.n.f)}${e.meal ? " · " + esc(e.meal) : ""}${e.src === "ia" ? " · estimé" : ""}</div></div><div class="b">${nq(e.n.kcal)}</div></div>`;
   const all = (d.entries || []).slice().sort((x, y) => (y.t || 0) - (x.t || 0));
   const groups = S.byMeal ? ["", ...MEALS].map(m => [m, all.filter(e => (e.meal || "") === m)]).filter(([m, es]) => es.length) : [];
   const meals = `<div class="card"><div class="row between"><h3 style="margin:0">Ce que j'ai mangé <span class="mut sm">${r0(t.kcal)} kcal</span></h3><div class="row" style="gap:6px"><button class="small sec" data-act="copyYesterday" title="Copier tout ce que j'ai mangé hier">↺ Copier hier</button><button class="small" data-act="openAdd" data-v="">+ Ajouter</button></div></div>
     ${all.length ? `<div class="row xs" style="margin:8px 0 2px;gap:6px"><button class="chip ${S.byMeal ? "" : "on"}" data-act="byMeal" data-v="0">Tout</button><button class="chip ${S.byMeal ? "on" : ""}" data-act="byMeal" data-v="1">Par repas</button>${all.length ? `<button class="ghost small" style="margin-left:auto" data-act="favMeal" data-v="__all">★ Favori</button>` : ""}</div>` : ""}
     ${!all.length && (day(addDays(k, -1)).entries || []).length ? `<button class="sec" style="width:100%;margin:6px 0" data-act="copyYesterday">↺ Même chose qu'hier (${r0(dayTotals(addDays(k, -1)).kcal)} kcal) : tout copier</button>` : ""}
     ${!all.length && k <= todayKey() ? `<button class="ghost small" style="width:100%;margin:2px 0 4px" data-act="estimOpen">🤷 Journée oubliée ? Mets une estimation de tes kcal de la journée</button>` : ""}
-    ${!all.length ? `<p class="mut sm">${k > todayKey() ? "Jour à venir : prépare tes repas à l'avance, ils seront comptés ce jour-là." : "Rien pour l'instant."} Touche <b>Scanner</b> en bas, ou « + Ajouter ». Pas besoin de choisir un repas.</p>` : S.byMeal ? (typeof mealGroupsHTML === "function" ? mealGroupsHTML(k, all, entryRow, T) : groups.map(([m, es]) => `<div class="xs b mut" style="margin-top:10px">${esc(mealLabel(m))} · ${r0(es.reduce((s, e) => s + e.n.kcal, 0))} kcal</div>` + es.map(entryRow).join("")).join("")) : all.map(entryRow).join("")}
+    ${!all.length ? `<p class="mut sm">${k > todayKey() ? "Jour à venir : prépare tes repas à l'avance, ils seront comptés ce jour-là." : "Rien pour l'instant."} Touche <b>Scanner</b> en bas, ou « + Ajouter ». Pas besoin de choisir un repas.</p>` : S.byMeal ? (typeof mealGroupsHTML === "function" ? mealGroupsHTML(k, all, entryRow, T) : groups.map(([m, es]) => `<div class="xs b mut" style="margin-top:10px">${esc(mealLabel(m))} · ${r0(es.reduce((s, e) => s + (e.n.kcal || 0), 0))} kcal</div>` + es.map(entryRow).join("")).join("")) : all.map(entryRow).join("")}
     ${!S.byMeal && typeof mealHintLine === "function" ? mealHintLine(k, T) : ""}
   </div>`;
   const scale = (key, lab) => `<div><div class="xs mut">${lab}</div><div class="scale">${[1, 2, 3, 4, 5].map(i => `<button class="${d[key] === i ? "on" : ""}" data-act="setScale" data-k="${key}" data-v="${i}">${i}</button>`).join("")}</div></div>`;
   const h = new Date().getHours(); const hello = h < 6 ? "Bonne nuit" : h < 13 ? "Bonjour" : h < 19 ? "Salut" : "Bonsoir";
   return `${statusBanner()}
-  ${k === todayKey() ? `<div class="hello"><img src="icons/icon-192.png" alt="" onerror="this.remove()"><div><div class="b" style="font-size:18px">${hello} Vuthy 👋</div><div class="xs mut">${fmtDay(k)} · objectif : ${esc(GOALS[profile().goal].label)}</div></div></div>
+  ${k === todayKey() ? `<div class="hello"><img src="icons/icon-192.png" alt="" data-imgko=""><div><div class="b" style="font-size:18px">${hello} 👋</div><div class="xs mut">${fmtDay(k)} · objectif : ${esc(GOALS[profile().goal].label)}</div></div></div>
   ${onboardingHTML()}
   ${checkinCardHTML()}
   ${deloadAdvice() && !isDeloadReal() ? deloadCardHTML() : ""}
@@ -105,7 +111,7 @@ ${weekStripHTML(k)}
       <div class="xs mut">${r0(t.kcal)} / ${T.kcal} kcal${t.actKcal ? ` · sport +${r0(t.actKcal)} kcal` : ""}</div>
       ${macroBar("Protéines", t.p, T.p, "var(--p)")}${macroBar("Glucides", t.c, T.c, "var(--c)")}${macroBar("Lipides", t.f, T.f, "var(--f)")}
     </div></div>`}
-    <div class="chips" style="margin-top:10px">${mini("Fibres", t.fib, 30)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>
+    <div class="chips" style="margin-top:10px">${mini("Fibres", t.fib, FIB_GOAL)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>
     ${Object.keys(t.micro).length ? `<details style="margin-top:8px"><summary class="xs mut">Micronutriments (estimés pour les aliments analysés par l'IA)</summary><div class="chips" style="margin-top:6px">${Object.entries(MICRO_REFS).map(([m, [l, u, ref]]) => t.micro[m] != null ? `<span class="tag ${t.micro[m] >= ref ? "grn" : ""}">${l} ${r0(t.micro[m])}/${ref} ${u}</span>` : "").join("")}</div><p class="xs mut">Repères EFSA pour un homme adulte.</p></details>` : ""}
     <div class="row" style="margin-top:10px;gap:6px"><button class="chip" data-act="aiFinish">💡 Que manger ensuite ?</button><button class="chip" data-act="aiFridge">🧊 Recette avec mon frigo</button></div>
     ${S.aiOut.today ? `<div class="ai-out">${aiRich(S.aiOut.today)}</div>` : ""}
@@ -115,21 +121,21 @@ ${weekStripHTML(k)}
 
 // ---- suivi du jour : une seule ligne de pastilles, le détail s'ouvre en feuille ----
 function dailyStripHTML(d) {
-  const p = profile(); const sport = (d.acts || []).reduce((t, a) => t + a.min, 0);
-  const pill = (ico, val, ph) => `<button class="dpill ${val ? "" : "empty"}" data-act="openDaily">${ico} ${val || ph}</button>`;
-  return `<div class="dstrip">${pill("⚖️", typeof weightPillVal === "function" ? weightPillVal(d, S.day) : d.weight ? r1(d.weight) + " kg" : "", "Poids")}${pill("👣", d.steps ? d.steps.toLocaleString("fr-FR") : "", "Pas")}${pill("😴", d.sleep ? d.sleep + " h" : "", "Sommeil")}${pill("⚽", sport ? sport + " min" : "", "Sport")}${p.moodTrack ? pill("🙂", d.mood ? d.mood + "/5" : "", "Humeur") : ""}</div>`;
+  const p = profile(); const sport = (d.acts || []).reduce((t, a) => t + (+a.min || 0), 0);
+  const pill = (ico, val, ph) => `<button class="dpill ${val ? "" : "empty"}" data-act="openDaily">${ico} ${esc(val || ph)}</button>`;
+  return `<div class="dstrip">${pill("⚖️", typeof weightPillVal === "function" ? weightPillVal(d, S.day) : d.weight ? uBk(r1(d.weight)) : "", "Poids")}${pill("👣", d.steps ? d.steps.toLocaleString("fr-FR") : "", "Pas")}${pill("😴", d.sleep ? d.sleep + " h" : "", "Sommeil")}${pill("⚽", sport ? sport + " min" : "", "Sport")}${p.moodTrack ? pill("🙂", d.mood ? d.mood + "/5" : "", "Humeur") : ""}</div>`;
 }
 function dailySheet() {
   const d = day(S.day); const p = profile();
   const scale = (key, lab) => `<div><div class="xs mut">${lab}</div><div class="scale">${[1, 2, 3, 4, 5].map(i => `<button class="${d[key] === i ? "on" : ""}" data-act="setScale" data-k="${key}" data-v="${i}">${i}</button>`).join("")}</div></div>`;
   return `<div class="row between"><h2>Suivi du jour</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-    ${d.health ? `<div class="banner health">❤️ Apple Santé : ${d.steps ? d.steps.toLocaleString("fr-FR") + " pas · " : ""}${d.health.active} kcal actives${d.sleep ? " · sommeil " + d.sleep + " h" : ""}</div>` : ""}
-    <div class="row"><div class="grow"><label>Poids (au réveil, à jeun, après les toilettes)</label><input id="inW" type="number" step="0.1" inputmode="decimal" value="${d.weight || ""}" placeholder="80.2"></div>
-    <div class="grow"><label>Pas</label><input id="inSteps" type="number" inputmode="numeric" value="${d.steps || ""}" placeholder="8500"></div>
-    <div class="grow"><label>Sommeil (h)</label><input id="inSleep" type="number" step="0.25" inputmode="decimal" value="${d.sleep || ""}" placeholder="7.5"></div></div>
+    ${d.health ? `<div class="banner health">❤️ Apple Santé : ${d.steps ? esc(d.steps.toLocaleString("fr-FR")) + " pas · " : ""}${esc(d.health.active)} kcal actives${d.sleep ? " · sommeil " + esc(d.sleep) + " h" : ""}</div>` : ""}
+    <div class="row"><div class="grow"><label>Poids (au réveil, à jeun, après les toilettes)</label><input id="inW" type="number" step="0.1" inputmode="decimal" value="${uBVal(d.weight) || ""}" placeholder="${uB() === "lb" ? "176.4" : "80.2"}"></div>
+    <div class="grow"><label>Pas</label><input id="inSteps" type="number" inputmode="numeric" value="${esc(d.steps || "")}" placeholder="8500"></div>
+    <div class="grow"><label>Sommeil (h)</label><input id="inSleep" type="number" step="0.25" inputmode="decimal" value="${esc(d.sleep || "")}" placeholder="7.5"></div></div>
     <button style="width:100%;margin-top:8px" data-act="saveDaily">Enregistrer</button>
     <h3 style="margin-top:14px">Sport en plus (foot, padel…)</h3>
-    ${(d.acts || []).map((a, i) => `<div class="entry"><span>${esc(a.type)} · ${a.min} min</span><span>${r0(a.kcal)} kcal <button class="danger small" data-act="delAct" data-v="${i}">✕</button></span></div>`).join("")}
+    ${(d.acts || []).map((a, i) => `<div class="entry"><span>${esc(a.type)} · ${esc(a.min)} min</span><span>${r0(a.kcal)} kcal <button class="danger small" data-act="delAct" data-v="${i}">✕</button></span></div>`).join("")}
     <div class="row" style="margin-top:6px"><select id="actType">${Object.keys(ACTIVITIES).map(a => `<option>${a}</option>`).join("")}</select><input id="actMin" type="number" inputmode="numeric" placeholder="min" style="width:80px"><button class="small" data-act="addAct">Ajouter</button></div>
     ${p.moodTrack ? `<div style="display:grid;gap:8px;margin-top:14px">${scale("mood", "Humeur")}${scale("energy", "Énergie")}${scale("stress", "Stress")}</div>` : ""}
     <details style="margin-top:14px"><summary class="xs mut">Options</summary>
@@ -154,6 +160,7 @@ function LS_get(k) { try { return localStorage.getItem(k); } catch (e) { return 
 // ---------- Feuille d'ajout ----------
 function addSheet() {
   const A = S.add;
+  if (A.sel && A.oilEdit && typeof oilPanelHTML === "function" && oilState()) return oilPanelHTML(); // huile de cuisson (huile.js)
   const tabs = [["search", "Rechercher"], ["scan", "📷 Scanner"], ["photo", "Photo du plat"], ["ia", "Décrire (IA)"], ["recipes", "Recettes"], ["fav", "Favoris"], ["quick", "⚡ Rapide"]];
   let body = "";
   if (A.items) body = pendingItemsHTML();
@@ -161,9 +168,9 @@ function addSheet() {
   else if (A.tab === "search") {
     const res = A.offRes || searchFoods(A.q);
     body = `<input id="q" placeholder="ex. poulet, riz, skyr…" value="${esc(A.q)}" autocomplete="off" data-input="q">
-      <div class="mut xs" style="margin:6px 0">${A.q ? res.length + " résultat(s)" : "Récents"}</div>
+      <div class="mut xs" style="margin:6px 0" id="qcount">${A.q ? res.length + " résultat(s)" : "Récents"}</div>
       <div id="qres">${foodList(res)}</div>
-      ${HAS_OFF && A.q ? `<button class="sec small" style="margin-top:8px;width:100%" data-act="offSearch" ${A.offBusy ? "disabled" : ""}>${A.offBusy ? '<span class="spin"></span>' : "🔎 Chercher « " + esc(A.q) + " » dans les produits du supermarché (Open Food Facts)"}</button>` : ""}
+      ${HAS_OFF && A.q ? `<button class="sec small" style="margin-top:8px;width:100%" data-act="offSearch" ${A.offBusy ? "disabled" : ""}>${A.offBusy ? '<span class="spin"></span>' : "🔎 Produits de marque (en ligne) : « " + esc(A.q) + " »"}</button>` : ""}
       <div class="mut xs" style="margin-top:8px">Pas trouvé ? Utilise « Décrire (IA) » ou « Code-barres » : l'aliment sera ensuite enregistré dans tes aliments.</div>`;
   } else if (A.tab === "ia") {
     body = `<label>Décris ce que tu as mangé (utilise le micro du clavier pour dicter)</label><textarea id="iaTxt" placeholder="ex. 200 g de riz, un blanc de poulet, une cuillère d'huile d'olive et un skyr">${esc(A.note)}</textarea>
@@ -175,9 +182,7 @@ function addSheet() {
       <button style="margin-top:8px;width:100%" data-act="aiPhoto" ${!A.blob || A.busy ? "disabled" : ""}>${A.busy ? '<span class="spin"></span> Analyse…' : "Estimer les calories"}</button>`;
   } else if (A.tab === "scan") {
     const sc = A.scan || {};
-    body = sc.step === "label" ? `<div class="banner">Code ${esc(sc.barcode || "?")} introuvable (ni dans tes aliments ni dans Open Food Facts). Prends en photo le <b>tableau nutritionnel</b> (et l'avant du paquet si tu veux) : il sera enregistré pour les prochaines fois.</div>
-        <label class="btn" style="display:block;text-align:center">📸 Photo(s) de l'étiquette<input type="file" accept="image/*" multiple data-file="prodphotos" style="display:none"></label>
-        ${A.busy ? `<p class="c"><span class="spin"></span> Lecture de l'étiquette…</p>` : ""}`
+    body = sc.step === "label" ? labelStepHTML(sc, A) // produit inconnu : saisie à la main + photo IA (scanner.js, lot L0)
       : `${A.busy ? `<p class="c"><span class="spin"></span> Recherche du produit…</p>` : ""}
         <button style="width:100%;font-size:17px;padding:16px" data-act="scanLive">📷 Scanner le code-barres</button>
         <p class="xs mut c" style="margin:6px 0 14px">La caméra s'ouvre et lit le code toute seule.</p>
@@ -188,7 +193,7 @@ function addSheet() {
   } else if (A.tab === "recipes") { body = recipesTabHTML();
   } else if (A.tab === "fav") {
     const favs = Store.get("favs", { items: [] }).items || [];
-    body = favs.length ? favs.map(f => `<div class="entry"><div><div>${esc(f.name)}</div><div class="mut xs">${f.entries.length} aliment(s) · ${r0(f.entries.reduce((s, e) => s + scaleNutr(e.per100, e.g).kcal, 0))} kcal</div></div><div class="row"><button class="danger small" data-act="delFav" data-v="${f.id}">✕</button><button class="small" data-act="addFav" data-v="${f.id}">Ajouter</button></div></div>`).join("")
+    body = favs.length ? favs.map(f => `<div class="entry"><div><div>${esc(f.name)}</div><div class="mut xs">${f.entries.length} aliment(s) · ${r0(f.entries.reduce((s, e) => s + scaleNutr(e.per100, e.g).kcal, 0))} kcal</div></div><div class="row"><button class="danger small" data-act="delFav" data-v="${esc(f.id)}">✕</button><button class="small" data-act="addFav" data-v="${esc(f.id)}">Ajouter</button></div></div>`).join("")
       : `<p class="mut sm">Aucun favori. Dans l'écran Aujourd'hui, touche ★ sur un repas pour l'enregistrer.</p>`;
   }
   return `<div class="row between"><h2>Ajouter un aliment</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
@@ -197,18 +202,19 @@ function addSheet() {
     ${A.err ? `<div class="banner err">${esc(A.err)}</div>` : ""}${body}`;
 }
 function foodList(res) {
-  return res.map((f, i) => `<div class="entry" data-act="selFood" data-i="${i}"><div><div>${esc(f.name)}${f.brand ? ` <span class="mut xs">${esc(f.brand)}</span>` : ""}</div><div class="mut xs">${r0(f.per100.kcal)} kcal · P ${r1(f.per100.p)} · G ${r1(f.per100.c)} · L ${r1(f.per100.f)} /100 g${f.src === "perso" ? " · mes aliments" : f.src === "récent" ? " · récent" : ""}</div></div><div class="mut">›</div></div>`).join("") || `<p class="mut sm">Aucun résultat.</p>`;
+  return res.map((f, i) => `<div class="entry" data-act="selFood" data-i="${i}"><div><div>${esc(f.name)}${typeof alPill === "function" ? alPill(f) : ""}${f.brand ? ` <span class="mut xs">${esc(f.brand)}</span>` : ""}</div><div class="mut xs">${r0(f.per100.kcal)} kcal · P ${r1(f.per100.p)} · G ${r1(f.per100.c)} · L ${r1(f.per100.f)} /100 g${f.src === "perso" ? " · mes aliments" : f.src === "récent" ? " · récent" : f.src === "off" ? " · produit de marque" : ""}${typeof pnFoodTag === "function" ? pnFoodTag(f) : ""}</div></div><div class="mut">›</div></div>`).join("") || `<p class="mut sm">Aucun résultat.</p>`;
 }
 function selFoodHTML() {
   const f = S.add.sel, g = +S.add.g || 0, n = scaleNutr(f.per100, g);
   const ports = portionsFor(f);
-  return `<h3>${esc(f.name)}</h3><div class="mut xs">${r0(f.per100.kcal)} kcal / 100 g${f.brand ? " · " + esc(f.brand) : ""}</div>
-    <label>Portion</label><div class="chips">${ports.map(([l, v]) => `<button class="chip ${+S.add.g === v ? "on" : ""}" data-act="gSet" data-v="${v}">${esc(l)} <span class="xs" style="opacity:.7">${v} g</span></button>`).join("")}</div>
+  return `<h3>${esc(f.name)}${typeof alPill === "function" ? alPill(f) : ""}</h3><div class="mut xs">${r0(f.per100.kcal)} kcal / 100 g${f.brand ? " · " + esc(f.brand) : ""}</div>${typeof alSourceLine === "function" ? alSourceLine(f) : ""}
+    <label>Portion</label><div class="chips">${ports.map(([l, v]) => `<button class="chip ${+S.add.g === v ? "on" : ""}" data-act="gSet" data-v="${esc(v)}">${esc(l)} <span class="xs" style="opacity:.7">${esc(v)} g</span></button>`).join("")}</div>
     <label>Quantité (g)</label><div class="stepper"><button data-act="gStep" data-v="-10">−</button><input id="gIn" type="number" inputmode="decimal" value="${g}" data-input="g"><button data-act="gStep" data-v="10">+</button></div>
     <div class="row xs" style="gap:6px;margin-top:6px"><span class="mut">Nombre :</span>${[0.5, 1, 2, 3].map(k => `<button class="chip" data-act="gMul" data-v="${k}">×${k}</button>`).join("")}</div>
     ${typeof portionGoalHTML === "function" ? portionGoalHTML(f) : ""}
-    <div class="card" style="margin-top:10px" id="selN"><b>${r0(n.kcal)} kcal</b> · P ${r1(n.p)} g · G ${r1(n.c)} g · L ${r1(n.f)} g</div>
-    <div class="row"><button class="sec grow" data-act="selBack">Retour</button><button class="grow" data-act="selAdd">Ajouter</button></div>`;
+    ${typeof oilLineHTML === "function" ? oilLineHTML() : ""}
+    <div class="card" style="margin-top:10px" id="selN">${typeof oilSelN === "function" ? oilSelN() : `<b>${r0(n.kcal)} kcal</b> · P ${r1(n.p)} g · G ${r1(n.c)} g · L ${r1(n.f)} g`}</div>
+    <div class="row"><button class="sec grow" data-act="selBack">Retour</button><button class="grow" data-act="selAdd">${typeof oilAddLabel === "function" ? oilAddLabel() : "Ajouter"}</button></div>`;
 }
 function pendingItemsHTML() {
   const A = S.add; const it = A.items;
@@ -225,10 +231,10 @@ function editEntrySheet(id) {
   return () => {
     const d = day(S.day); const e = (d.entries || []).find(x => x.id === id); if (!e) return "";
     return `<div class="row between"><h2>${esc(e.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-      <label>Quantité (g)</label><input id="eg" type="number" inputmode="decimal" value="${e.g}">
+      <label>Quantité (g)</label><input id="eg" type="number" inputmode="decimal" value="${esc(e.g)}">
       <label>Repas (facultatif)</label><select id="em"><option value="">Sans repas</option>${MEALS.map(m => `<option ${m === e.meal ? "selected" : ""}>${m}</option>`).join("")}</select>
-      <p class="sm mut">${r0(e.per100.kcal)} kcal · P ${r1(e.per100.p)} · G ${r1(e.per100.c)} · L ${r1(e.per100.f)} pour 100 g</p>
-      <div class="row"><button class="danger grow" data-act="delEntry" data-v="${id}">Supprimer</button><button class="sec grow" data-act="entryToFood" data-v="${id}">Mettre dans mes aliments</button><button class="grow" data-act="saveEntry" data-v="${id}">Enregistrer</button></div>`;
+      <p class="sm mut">${[["", "kcal", " kcal"], ["P ", "p", ""], ["G ", "c", ""], ["L ", "f", ""]].map(([a, k, u]) => a + (e.per100[k] == null ? "?" : k === "kcal" ? r0(e.per100[k]) : r1(e.per100[k])) + u).join(" · ")} pour 100 g</p>${fiHas(e) ? `<button class="sec" style="width:100%;margin-bottom:10px" data-act="fiOpen" data-src="entry" data-v="${esc(id)}">Voir la recette ›</button>` : ""}
+      <div class="row"><button class="danger grow" data-act="delEntry" data-v="${esc(id)}">Supprimer</button><button class="sec grow" data-act="entryToFood" data-v="${esc(id)}">Mettre dans mes aliments</button><button class="grow" data-act="saveEntry" data-v="${esc(id)}">Enregistrer</button></div>`;
   };
 }
 
@@ -266,7 +272,7 @@ function viewWorkout() {
     <div class="row gymctl" style="gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><span class="xs mut">Noms :</span>${[["auto", "Sans chevauchement"], ["all", "Tous"], ["none", "Aucun"]].map(([k, l]) => `<button class="chip ${(S.gymNames || "auto") === k ? "on" : ""}" data-act="gymNames" data-v="${k}">${l}</button>`).join("")}
       <select data-act="gymGoto" style="width:auto;margin-left:auto"><option value="">Aller à une machine…</option>${GYM_MACHINES.map(m => `<option value="${m.id}">${esc(m.label)}</option>`).join("")}</select></div></div>
     <p class="xs mut c">Touche une machine → choisis l'exercice → note tes séries. Trackpad : tourne 2 doigts pour faire pivoter la salle, pince pour zoomer, glisse pour te déplacer.</p>
-    ${w ? `<div class="card"><h3>Dans cette séance</h3>${(w.ex || []).filter(e => !e.hidden).map(e => `<div class="entry" data-act="gymPickEx" data-v="${e.id}"><span class="sm">${esc(getEx(e.id).name)}</span><span class="xs mut">${workSets(e).length} série(s) ›</span></div>`).join("") || `<p class="mut sm">Aucun exercice.</p>`}
+    ${w ? `<div class="card"><h3>Dans cette séance</h3>${(w.ex || []).filter(e => !e.hidden).map(e => `<div class="entry" data-act="gymPickEx" data-v="${esc(e.id)}"><span class="sm">${esc(getEx(e.id).name)}</span><span class="xs mut">${workSets(e).length} série(s) ›</span></div>`).join("") || `<p class="mut sm">Aucun exercice.</p>`}
       <button style="width:100%;margin-top:8px" data-act="finishAsk">Terminer la séance</button></div>` : ""}`;
   if (w) return toggle + liveView(w);
   // la liste « Historique » (30 dernières séances) a été retirée le 29/11 (choix A de Vuthy) :
@@ -300,7 +306,7 @@ function exPickerSheet(mode, idx) {
     const list = (ALTERNATIVES[liveWorkout().ex[idx].id] || []).map(getEx);
     const cats = [...new Set(list.map(x => x.cat))];
     return `<div class="row between"><h2>Choisir une variante</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-      <div id="exList">${cats.map(c => `<h3 style="margin-top:12px">${esc(c)}</h3>` + list.filter(x => x.cat === c).map(x => `<div class="entry" data-act="pickEx" data-v="${x.id}" data-mode="${mode}" data-i="${idx ?? ""}"><div><div>${esc(x.name)}</div><div class="xs mut">${x.prim.map(m => MUSCLES[m]?.[0]).join(", ")}</div></div><div class="mut">+</div></div>`).join("")).join("")}</div>`;
+      <div id="exList">${cats.map(c => `<h3 style="margin-top:12px">${esc(c)}</h3>` + list.filter(x => x.cat === c).map(x => `<div class="entry" data-act="pickEx" data-v="${esc(x.id)}" data-mode="${mode}" data-i="${idx ?? ""}"><div><div>${esc(x.name)}</div><div class="xs mut">${x.prim.map(m => MUSCLES[m]?.[0]).join(", ")}</div></div><div class="mut">+</div></div>`).join("")).join("")}</div>`;
   };
 }
 // ===================== « AJOUTER UN EXERCICE » (bloc Exercices, livraison 2, maquette recherche décidée avec Vuthy le 29/11) =====================
@@ -348,7 +354,7 @@ function exAddListHTML(list) {
     const sub = x.sub || [MUSCLES[x.prim[0]]?.[1] || "", EX_EQ_TXT[exEqOf(x)] || ""].filter(Boolean).join(" · ") + (n ? ` · utilisé ${n} fois` : "");
     // « ★ populaire » : exercices essentiels du catalogue (popNiv 0), maquette B1 du 09/12
     const star = x.popNiv === 0 ? ` · <span class="expop">★ populaire</span>` : "";
-    return `<div class="entry exrow" data-act="pickEx" data-v="${esc(x.id)}" data-eq="${exEqOf(x)}" data-mode="add">${x.img ? `<div class="exvt"><img src="${exThumb(x.img)}" loading="lazy" alt="" onerror="this.remove()"></div>` : `<div class="exvt"></div>`}
+    return `<div class="entry exrow" data-act="pickEx" data-v="${esc(x.id)}" data-eq="${esc(exEqOf(x))}" data-mode="add">${x.img ? `<div class="exvt"><img src="${esc(exThumb(x.img))}" loading="lazy" alt="" data-imgko=""></div>` : `<div class="exvt"></div>`}
       <div class="grow"><div class="b">${esc(x.name)}</div><div class="xs mut">${esc(sub)}${star}</div></div>${x.anim ? `<span class="exanim" title="mannequin animé">🎬</span>` : ""}</div>`; };
   if (!exAddAz()) return list.map(row).join("");
   // A → Z (09/12) : un titre par lettre ; à droite, la colonne des lettres présentes (toucher ou glisser = sauter à la lettre, comme Strong).
@@ -376,7 +382,7 @@ const CX_MT = [["wr", "Poids × reps"], ["r", "Reps seules"], ["lest", "Lesté (
 function cxSugHTML() {
   const c = S.cx, { items, stats } = exAddData(), byId = id => items.find(x => x.id === id);
   if (c.like) { const it = byId(c.like);
-    return `<div class="cxlike card" style="padding:10px 12px"><span class="xs mut">Ressemble à…</span><div class="row" style="gap:10px;align-items:center">${it?.img ? `<div class="exvt" style="width:44px;height:44px"><img src="${exThumb(it.img)}" alt="" onerror="this.remove()"></div>` : ""}
+    return `<div class="cxlike card" style="padding:10px 12px"><span class="xs mut">Ressemble à…</span><div class="row" style="gap:10px;align-items:center">${it?.img ? `<div class="exvt" style="width:44px;height:44px"><img src="${esc(exThumb(it.img))}" alt="" data-imgko=""></div>` : ""}
       <div class="grow"><div class="b">${esc(c.likeName)}${it?.anim ? " 🎬" : ""}</div><div class="xs mut">reprend son mannequin, ses muscles, son repos et ses variantes</div></div>
       <button class="ghost small" data-act="cxLikeDel" aria-label="Retirer le modèle">✕</button></div><button class="ghost small" data-act="cxSugOther">Changer ›</button></div>`; }
   const sug = !c.noLike && !c.id ? exSuggest(items, c.name || "", stats) : null;
@@ -418,8 +424,8 @@ function exBodySVG(zones, label) {
 function exAddSheet() {
   const { items, stats } = exAddData(), list = exSearch(items, exAddFilter(), stats);
   // « Créer + » (livraison 3a) ; en mode choix (« Ressemble à… → Autre… » du formulaire) : « Exercice proche »
-  const head = `<div class="row between"><button class="ghost small" data-act="exAddCancel">Annuler</button>${S.exPickFor && S.exPickFor !== "pedit" ? "" : `<button class="sec small" data-act="exNewOpen">Créer +</button>`}</div>
-    <h2 style="margin:6px 0 0">${S.exPickFor === "cx" ? "Exercice proche" : "Ajouter un exercice"}</h2>`;
+  const head = `<div class="row between"><button class="ghost small" data-act="exAddCancel">Annuler</button>${S.exPickFor && S.exPickFor !== "pedit" && S.exPickFor !== "mf" ? "" : `<button class="sec small" data-act="exNewOpen">Créer +</button>`}</div>
+    <h2 style="margin:6px 0 0">${S.exPickFor === "cx" ? "Exercice proche" : S.exPickFor === "mf" ? esc(mfPickTitle()) : "Ajouter un exercice"}</h2>`;
   if (S.exMusOpen) { const n = exSearch(items, Object.assign(exAddFilter(), { tab: "all" }), stats).length;
     return head + `<h3 style="margin:12px 0 4px">Quel muscle ?</h3><div class="exbody">${exBodySVG(EX_BODY.front, "Face")}${exBodySVG(EX_BODY.back, "Dos")}</div>
       <p class="xs mut c" style="margin:4px 0 8px">Touche un muscle, ou son nom dessous</p>
@@ -445,18 +451,7 @@ function exAddSheet() {
     <div id="exList">${exAddListHTML(list)}</div>
 `;
 }
-function histSheet(id) {
-  return () => {
-    const w = Store.get(id); if (!w) return "";
-    // séries, kg soulevés et calories : ici (ils ne sont plus sur la ligne de la liste, Progrès → Séances, 29/11)
-    const ss = e => (typeof statSets === "function" ? statSets(e) : workSets(e)); /* échauffement dans les stats (Réglages muscu) */ const sets = (w.ex || []).reduce((s, e) => s + ss(e).length, 0), vol = (w.ex || []).reduce((s, e) => s + ss(e).reduce((a, x) => a + x.w * x.r, 0), 0);
-    return `<div class="row between"><h2>${esc(w.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-      <p class="mut sm">${fmtDay(dateKey(new Date(w.start)))} · ${fmtDurH(w.end ? sxDurMs(w, w.end) : 0)} · ${sets} série${sets > 1 ? "s" : ""} · ${r0(vol)} kg soulevés · ≈ ${r0(workoutKcal(w))} kcal</p>
-      ${(w.ex || []).map(e => `<div class="card"><h3>${esc(getEx(e.id).name)}</h3>${(e.sets || []).map(s => `<div class="sm ${s.wu ? "mut" : ""}">${s.wu ? "Échauff. " : ""}${esc(fmtSet(s, mtOf(e.id)))}${s.rir != null && !s.wu ? ` · RIR ${s.rir}` : ""}</div>`).join("")}</div>`).join("")}
-      ${w.notes ? `<div class="reco">${esc(w.notes)}</div>` : ""}
-      <button class="danger" data-act="delW" data-v="${id}">Supprimer cette séance</button>`;
-  };
-}
+// une séance terminée : la lire, la modifier, la supprimer → modifseance.js (23/12 ; avant : la feuille histSheet)
 
 // ---------- ⓘ : bulle d'aide (05/12, demande de Vuthy : épurer les cartes) — composant partagé, à réutiliser sur toute carte ----------
 // infoHeadHTML(titre, clé, explication) = titre de la carte + petit ⓘ gris discret en haut à droite. Un tap ouvre l'explication dans une petite
@@ -512,7 +507,7 @@ function viewProgress() {
   const cal = tab === "seances" && workouts().some(w => !w.live) ? `<button class="icobtn" data-act="progCal" aria-label="${S.progCal ? "Voir la liste des séances" : "Voir le calendrier du mois"}" title="${S.progCal ? "Liste" : "Calendrier"}">${S.progCal ? ICON_LIST : ICON_CAL}</button>` : "";
   const head = `${statusBanner()}<div class="row between"><h1>Progrès</h1>${cal}</div>
     <div class="segtabs" role="tablist">${PROG_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-act="progTab" data-v="${k}">${l}</button>`).join("")}</div>`;
-  if (tab === "seances") return head + (typeof pastBtnHTML === "function" ? pastBtnHTML() : "") + (S.progCal ? sessionsCalHTML() : sessionsListHTML()); // « ＋ Noter une séance passée » (progres.js, 04/12)
+  if (tab === "seances") return head + (typeof mfWaitHTML === "function" ? mfWaitHTML() : "") + (typeof pastBtnHTML === "function" ? pastBtnHTML() : "") + (S.progCal ? sessionsCalHTML() : sessionsListHTML()); // « ＋ Noter une séance passée » (progres.js, 04/12)
   if (tab === "corps") return `${head}
     ${bilanCardHTML()}
     <div class="card"><h2>Poids</h2>${typeof weightLineHTML === "function" ? weightLineHTML() : ""}<canvas id="chW" height="180"></canvas><p class="xs mut">Points = pesées · ligne = tendance lissée (moins sensible à l'eau et au sel).</p></div>
@@ -527,12 +522,13 @@ const monthLabel = mk => { const [y, m] = mk.split("-").map(Number); return `${M
 // une séance dans la liste : nom, date, durée, séries, records battus ; un tap l'ouvre (comme avant)
 function wRowHTML(h, rec) {
   const sets = (h.ex || []).reduce((s, e) => s + workSets(e).length, 0), n = rec[h._id] || 0;
-  return `<div class="entry" data-act="openHist" data-v="${h._id}"><div><div class="b">${esc(h.name)}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${fmtDurH(h.end ? sxDurMs(h, h.end) : 0)} · ${sets} série${sets > 1 ? "s" : ""}</div></div>
+  // séance importée d'une autre appli (recupvue.js) : petite étiquette ; durée inconnue (début = fin) : pas de « 0 min »
+  return `<div class="entry" data-act="openHist" data-v="${esc(h._id)}"><div><div class="b">${esc(h.name)}${h.imp ? ' <span class="imptag">importée</span>' : ""}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${h.imp && !(h.end > h.start) ? "" : fmtDurH(h.end ? sxDurMs(h, h.end) : 0) + " · "}${sets} série${sets > 1 ? "s" : ""}</div></div>
     <div class="row" style="gap:8px;flex:none">${n ? `<span class="xs recn">${n} record${n > 1 ? "s" : ""}</span>` : ""}<span class="mut">›</span></div></div>`;
 }
 function sessionsListHTML() {
   const ws = workouts().filter(w => !w.live), rec = workoutRecords();
-  if (!ws.length) return `<div class="card"><p class="mut sm">Aucune séance enregistrée. Tes séances apparaîtront ici, rangées par mois.</p></div>`;
+  if (!ws.length) return `${typeof recupEmptyHTML === "function" ? recupEmptyHTML() : ""}<div class="card"><p class="mut sm">Aucune séance enregistrée. Tes séances apparaîtront ici, rangées par mois.</p></div>`; // « Retrouve tes records d'avant » (23/12)
   const groups = []; ws.forEach(w => { const mk = monthOf(w.start), g = groups[groups.length - 1]; if (g && g.mk === mk) g.ws.push(w); else groups.push({ mk, ws: [w] }); });
   return groups.map(g => `<h3 class="mhead">${monthLabel(g.mk)} · ${g.ws.length} séance${g.ws.length > 1 ? "s" : ""}</h3><div class="card">${g.ws.map(w => wRowHTML(w, rec)).join("")}</div>`).join("");
 }
@@ -561,8 +557,8 @@ function drawCharts() {
   const CC = cv => typeof dsChartColors === "function" ? dsChartColors(cv) : { point: "#94a3b8", trend: "#2563eb", bars: "#60a5fa", target: "#f59e0b", rm: "#e5484d" };
   const ws = weightSeries(90);
   if ($("#chW")) charts.push(new Chart($("#chW"), { type: "line", data: { labels: ws.map(x => fmtDay(x.k)), datasets: [
-    { label: "Pesée", data: ws.map(x => x.w), showLine: false, pointRadius: 3, borderColor: CC($("#chW")).point, backgroundColor: CC($("#chW")).point, _ds: { borderColor: "point", backgroundColor: "point" } },
-    { label: "Tendance", data: ws.map(x => r1(x.t)), pointRadius: 0, borderColor: CC($("#chW")).trend, tension: .3, _ds: { borderColor: "trend" } }] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 6 } } } } }));
+    { label: "Pesée", data: ws.map(x => (uB() === "lb" ? uBShow(x.w) : x.w)) /* livres : unites.js */, showLine: false, pointRadius: 3, borderColor: CC($("#chW")).point, backgroundColor: CC($("#chW")).point, _ds: { borderColor: "point", backgroundColor: "point" } },
+    { label: "Tendance", data: ws.map(x => uB() === "lb" ? uBShow(x.t) : r1(x.t)), pointRadius: 0, borderColor: CC($("#chW")).trend, tension: .3, _ds: { borderColor: "trend" } }] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 6 } } } } }));
   const ks = [...Array(14)].map((_, i) => addDays(todayKey(), i - 13)); const T = targets();
   if ($("#chK")) charts.push(new Chart($("#chK"), { type: "bar", data: { labels: ks.map(k => fmtDay(k).split(" ").slice(0, 2).join(" ")), datasets: [
     { label: "Apports", data: ks.map(k => r0(dayTotals(k).kcal)), backgroundColor: CC($("#chK")).bars, borderRadius: 4, _ds: { backgroundColor: "bars" } },
@@ -602,7 +598,7 @@ function computeRecos() {
     const low = VOLUME_GROUPS.filter(g => vol[g] > 0 && vol[g] < 8 && !["Avant-bras", "Lombaires", "Trapèzes", "Coiffe des rotateurs", "Adducteurs"].includes(g));
     if (low.length) R.push({ l: "warn", t: "Volume bas sur certains muscles", x: `${low.map(g => `${g} (${r1(vol[g])} séries)`).join(", ")}. Les études dose-réponse (Schoenfeld 2017) montrent plus d'hypertrophie vers 10-20 séries dures/semaine. Si un de ces muscles est une priorité, ajoute 2-4 séries par semaine.` });
     const legs = vol["Quadriceps"] + vol["Ischios"];
-    if (legs < 4) R.push({ l: "warn", t: "Jambes peu travaillées cette semaine", x: "Le foot et le padel ne remplacent pas les séries lourdes pour l'hypertrophie des jambes." });
+    if (legs < 4) R.push({ l: "warn", t: "Jambes peu travaillées cette semaine", x: "Les autres sports ne remplacent pas les séries lourdes pour l'hypertrophie des jambes." });
   }
   const stal = [...new Set(workouts().flatMap(w => (w.ex || []).map(e => e.id)))].filter(stalled);
   if (stal.length) R.push({ l: "warn", t: "Stagnation détectée", x: `${stal.map(id => getEx(id).name).join(", ")} : pas de progrès du 1RM estimé sur les 3 dernières séances. Pistes : vérifie le sommeil et les protéines, change de variante, ou fais une semaine allégée (deload, −40 % de volume).` });
@@ -611,6 +607,7 @@ function computeRecos() {
   return R;
 }
 function viewCoach() {
+  if (typeof mspAsk === "function" && mspAsk()) return statusBanner() + mspAskHTML(); // une seule question, la première fois (monsport.js)
   const T = targets(); const ad = T.adaptive; const R = computeRecos();
   return `${statusBanner()}<h1>Coach</h1>
     <div class="card"><h2>Ta dépense et tes cibles</h2>
@@ -635,25 +632,26 @@ function weekSummary() {
 // ===================== PROFIL =====================
 function viewProfile() {
   const p = profile(); const T = targets();
-  const f = (id, lab, v, step = "1", extra = "") => `<div><label>${lab}</label><input id="p_${id}" type="number" step="${step}" inputmode="decimal" value="${v ?? ""}" ${extra}></div>`;
+  const f = (id, lab, v, step = "1", extra = "") => `<div><label>${lab}</label><input id="p_${id}" type="number" step="${step}" inputmode="decimal" value="${esc(v ?? "")}" ${extra}></div>`;
   const nW = workouts().filter(w => !w.live).length, nB = (typeof bilans === "function" ? bilans().length : 0), wk = typeof weekWeights === "function" ? weekWeights(weekKey()) : { avg: null };
   const nDays = Store.ids("d-").filter(k => (Store.get(k)?.entries || []).length).length;
   return `${statusBanner()}<h1>Profil</h1>
-    <div class="card profhead"><div class="row" style="gap:14px;align-items:center"><div class="avatar">V</div><div><div class="b" style="font-size:20px">Vuthy</div>
-      <div class="xs mut">${p.age || "?"} ans · ${p.height || "?"} cm · ${typeof weightTrendAt === "function" && weightTrendAt().trend != null ? `${weightTrendAt().trend} kg tendance · pesée ${r1(weightTrendAt().raw)}` : `${wk.avg ?? r1(latestWeight())} kg${wk.avg ? " (moyenne de la semaine)" : ""}`}</div><div class="xs">🎯 ${esc(GOALS[p.goal].label)} · ${T.kcal} kcal</div></div></div>
+    <div class="card profhead"><div class="row" style="gap:14px;align-items:center"><div class="avatar">👤</div><div><div class="b" style="font-size:20px">Mon profil</div>
+      <div class="xs mut">${esc(p.age || "?")} ans · ${esc(p.height || "?")} cm · ${typeof weightTrendAt === "function" && weightTrendAt().trend != null ? `${uBk(weightTrendAt().trend)} tendance · pesée ${uBn(r1(weightTrendAt().raw))}` : `${uBk(wk.avg ?? r1(latestWeight()))}${wk.avg ? " (moyenne de la semaine)" : ""}`}</div><div class="xs">🎯 ${esc(GOALS[p.goal].label)} · ${T.kcal} kcal</div></div></div>
       <div class="pstats"><div><b>${nW}</b><span>séances</span></div><div><b>${nDays}</b><span>jours notés</span></div><div><b>🔥 ${typeof streakDays === "function" ? streakDays() : 0}</b><span>d'affilée</span></div><div><b>${nB}</b><span>bilans</span></div></div>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="sec small" data-act="blOpen">📸 Bilan de la semaine</button><button class="sec small" data-act="checkinHist">📋 Check-ins</button><button class="sec small" data-act="quickWeight">⚖️ Mon poids</button></div></div>
     ${typeof appModeCardHTML === "function" ? appModeCardHTML() : ""}
+    ${typeof mspCardHTML === "function" ? mspCardHTML() : ""}
     <div class="card"><h2>Séance</h2><p class="xs mut" style="margin:0 0 6px">« Dernière fois » montre la même série de ta séance précédente :</p>
       <div class="chips">${[["any", "N'importe quelle séance"], ["routine", "Même routine"]].map(([k, l]) => `<button class="chip ${(p.lastScope || "any") === k ? "on" : ""}" data-act="lastScope" data-v="${k}">${l}</button>`).join("")}</div>
       <p class="xs mut" style="margin:12px 0 6px">Poids des barres, pour le calculateur de disques (la charge notée compte la barre) :</p>
-      <div class="barkg">${[["barre", "Barre droite"], ["ez", "Barre EZ"], ["smith", "Smith"]].map(([k, l]) => `<label>${l}<span><input type="number" step="0.5" min="0" inputmode="decimal" data-act="barKg" data-v="${k}" value="${barKg(k) ?? ""}" placeholder="?"> kg</span></label>`).join("")}</div>
+      <div class="barkg">${[["barre", "Barre droite"], ["ez", "Barre EZ"], ["smith", "Smith"]].map(([k, l]) => `<label>${l}<span><input type="number" step="0.5" min="0" inputmode="decimal" data-act="barKg" data-v="${k}" value="${uWVal(barKg(k)) ?? ""}" placeholder="?"> ${uW()}</span></label>`).join("")}</div>
       <p class="xs mut" style="margin:6px 0 0">Smith : regarde l'étiquette de la machine ; mets 0 si tu ne sais pas (on compte alors juste les disques).</p>
-      ${banned().size ? `<p class="xs mut" style="margin:12px 0 6px">Exercices écartés (« Ne plus jamais me proposer ») :</p>${[...banned()].map(id => `<div class="row between" style="align-items:center;margin:4px 0"><span class="sm">${esc(getEx(id).name)}</span><button class="ghost small" data-act="unban" data-v="${id}">Remettre</button></div>`).join("")}` : ""}</div>
+      ${banned().size ? `<p class="xs mut" style="margin:12px 0 6px">Exercices écartés (« Ne plus jamais me proposer ») :</p>${[...banned()].map(id => `<div class="row between" style="align-items:center;margin:4px 0"><span class="sm">${esc(getEx(id).name)}</span><button class="ghost small" data-act="unban" data-v="${esc(id)}">Remettre</button></div>`).join("")}` : ""}</div>
     <div class="card"><h2>Objectif</h2><div class="chips">${Object.entries(GOALS).map(([k, g]) => `<button class="chip ${p.goal === k ? "on" : ""}" data-act="setGoal" data-v="${k}">${g.label}</button>`).join("")}</div>
       <p class="xs mut">Change quand tu veux : les cibles se recalculent tout de suite. Maintien = 0 %, Recomposition = −5 %, Masse = +8 %, Sèche = −20 % par rapport à ta dépense.</p></div>
     <div class="card"><h2>Mes infos</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">
-      ${f("age", "Âge", p.age)}${f("height", "Taille (cm)", p.height, "0.5")}${f("weight", "Poids de départ (kg)", p.weight, "0.1")}
+      ${f("age", "Âge", p.age)}${f("height", "Taille (cm)", p.height, "0.5")}${f("weight", `Poids de départ (${uB()})`, uBVal(p.weight), "0.1")}
       <div><label>Activité hors muscu</label><select id="p_activity">${[[1.4, "Peu actif (assis)"], [1.55, "Modéré (étudiant + muscu)"], [1.7, "Actif"], [1.85, "Très actif"]].map(([v, l]) => `<option value="${v}" ${+p.activity === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       ${f("protPerKg", "Protéines (g/kg)", p.protPerKg, "0.1")}${f("fatPerKg", "Lipides (g/kg)", p.fatPerKg, "0.1")}
       ${f("manualKcal", "Kcal manuelles (vide = auto)", p.manualKcal, "10")}${f("increment", "Cran de charge (kg)", p.increment, "0.5")}</div>
@@ -661,12 +659,11 @@ function viewProfile() {
       <p class="xs mut">Cibles actuelles : ${T.kcal} kcal · P ${T.p} g · G ${T.c} g · L ${T.f} g. Le poids utilisé est ta dernière pesée (${r1(T.weight)} kg).</p></div>
     ${typeof santeCardHTML === "function" ? santeCardHTML() : ""}
     ${typeof dayTypeCardHTML === "function" ? dayTypeCardHTML() : ""}
-    ${typeof langCardHTML === "function" ? langCardHTML() : ""}
     <div class="card"><h2>Apparence</h2><div class="chips">${[["clair", "☀️ Clair"], ["sombre", "🌙 Sombre"], ["auto", "Auto (comme le Mac/iPhone)"]].map(([k, l]) => `<button class="chip ${themePref() === k ? "on" : ""}" data-act="setTheme" data-v="${k}">${l}</button>`).join("")}</div><div class="row between" style="margin-top:10px"><span class="sm">Inverser le sens de rotation à 2 doigts (3D)</span><button class="chip ${localStorage.getItem("muscu_inv3d") === "1" ? "on" : ""}" data-act="inv3d">${localStorage.getItem("muscu_inv3d") === "1" ? "Inversé" : "Normal"}</button></div></div>
     ${syncCardHTML()}
     ${typeof SP !== "undefined" && SP.clientId() ? `<div class="card"><h2>Spotify</h2>${SP.tok() ? `<p class="sm">Connecté ✓ (contrôle depuis l'onglet Séance)</p><button class="small sec" data-act="spLogout">Déconnecter</button>` : `<button class="small" style="background:#1db954" data-act="spLogin">Connecter Spotify</button>`}</div>` : ""}
-    <div class="card"><h2>Données</h2><p class="xs mut">${Store.mode === "cloud" ? "Synchronisées en ligne entre ton iPhone et ton Mac." : "Stockées dans ce navigateur (mode aperçu)."} ${Store.ids("d-").length} jours · ${Store.ids("w-").length} séances · ${Object.keys(myFoods()).length} aliments perso.</p>
-      <div class="row"><button class="sec" data-act="exportData">Copier une sauvegarde</button><button class="sec" data-act="importData">Restaurer</button></div></div>
+    <div class="card"><h2>${typeof donButtonsHTML === "function" ? "Mes données" : "Données"}</h2><p class="xs mut">${Store.mode === "cloud" ? "Synchronisées en ligne entre ton iPhone et ton Mac." : "Stockées dans ce navigateur (mode aperçu)."} ${Store.ids("d-").length} jours · ${Store.ids("w-").length} séances · ${Object.keys(myFoods()).length} aliments perso.</p>
+      ${typeof donButtonsHTML === "function" ? donButtonsHTML() : `<div class="row"><button class="sec" data-act="exportData">Copier une sauvegarde</button><button class="sec" data-act="importData">Restaurer</button></div>`}</div>
     <div class="card"><h2>Installer sur l'iPhone</h2><p class="sm">Dans Safari : ouvre cette page → bouton Partager → « Sur l'écran d'accueil ». L'app s'ouvre ensuite comme une vraie app.</p></div>`;
 }
 
@@ -716,9 +713,9 @@ function estimSheet() {
   const E = S.estim;
   return `<div class="row between"><h2>Journée oubliée</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     <p class="sm mut" style="margin-top:0">Tu n'as rien pesé ni noté aujourd'hui ? Mets ce que tu penses avoir mangé sur <b>toute la journée</b>. C'est marqué « estimation » dans ton journal. Pour repère, ton objectif est de ${targets().kcal} kcal.</p>
-    <label class="sm">Calories de la journée<input type="number" inputmode="numeric" id="estK" value="${E.kcal || ""}" placeholder="ex : 2500" style="font-size:22px"></label>
+    <label class="sm">Calories de la journée<input type="number" inputmode="numeric" id="estK" value="${esc(E.kcal || "")}" placeholder="ex : 2500" style="font-size:22px"></label>
     <div class="chips" style="margin:8px 0">${[1500, 1800, 2000, 2200, 2500, 2800, 3000, 3500, 4000].map(v => `<button class="chip ${+E.kcal === v ? "on" : ""}" data-act="estimQuick" data-v="${v}">${v}</button>`).join("")}</div>
-    <label class="sm">Dont protéines (g, optionnel)<input type="number" inputmode="numeric" id="estP" value="${E.p || ""}" placeholder="laisser vide si tu ne sais pas"></label>
+    <label class="sm">Dont protéines (g, optionnel)<input type="number" inputmode="numeric" id="estP" value="${esc(E.p || "")}" placeholder="laisser vide si tu ne sais pas"></label>
     <label class="sm">Description (optionnel)<input id="estN" value="${esc(E.name || "")}" placeholder="ex : journée chez mes parents, resto le soir"></label>
     <button style="width:100%;margin-top:14px" data-act="estimSave">Ajouter l'estimation de la journée</button>`;
 }

@@ -27,7 +27,7 @@ async def web_part():
       async def txt(sel="#app"): return await pg.inner_text(sel) if await pg.locator(sel).count() else ""
       async def click(sel, wait=250): await pg.click(sel); await pg.wait_for_timeout(wait)
       async def shot(n): await pg.evaluate("document.querySelectorAll('.toast').forEach(x => x.remove())"); await pg.screenshot(path=SH + n)  # sans message d'une étape d'avant
-      await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+      await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400); await pg.add_init_script("window.addEventListener('load', () => { try { if (!sndCfg().voiceAsked) setSndKeys({ voiceAsked: true }); } catch (e) {} })"); await pg.reload(); await pg.wait_for_timeout(300)  # la question de la voix (une seule fois, fin de séance) est hors sujet ici
       await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(600)
       has = await J("['progSkipNext', 'progUnskip', 'progSkipInfo'].map(f => typeof window[f])")
       check("les 3 fonctions du contrat existent (noms exacts)", has == ["function"] * 3, has)
@@ -112,7 +112,13 @@ async def web_part():
 
       # ===== 2. champ « Date » de la séance en cours (le mécanisme réutilisé par « Noter une séance passée ») =====
       k2 = await J("addDays(todayKey(), -2)")
-      async def set_date(k): await pg.evaluate(f"(() => {{ const el = document.getElementById('wDate'); el.value = {json.dumps(k)}; el.dispatchEvent(new Event('change', {{ bubbles: true }})); }})()"); await pg.wait_for_timeout(300)
+      # écran de séance du 17/12 (pareil que l'iPhone) : la case « Date » est rangée dans le menu du titre « Nom ▾ › Changer la date »
+      # (même mécanisme : sxMoveDay) ; le test passe par ce menu au lieu de l'ancienne case #wDate
+      async def set_date(k):
+        await pg.click("#app .svtitle"); await pg.wait_for_timeout(200)
+        await pg.click("#sheet [data-act=svDate]"); await pg.wait_for_timeout(200)
+        await pg.evaluate(f"document.getElementById('svDay').value = {json.dumps(k)}")
+        await pg.click("#sheet [data-act=svDateOk]"); await pg.wait_for_timeout(300)
       await A("ACT.tab({ dataset: { v: 'workout' } }); ACT.startW({ dataset: { v: 'Haut B' } }); render()"); await pg.wait_for_timeout(200)
       await set_date(k2)
       check("Date changée avant la 1re série : la séance n'est pas supprimée", await J("!!liveWorkout()"))
@@ -153,7 +159,11 @@ async def web_part():
       await click("#sheet [data-act=pastGo][data-v='Bas B']", 400)
       lw = await J("liveWorkout()")
       check("la séance s'ouvre dans l'onglet Séance, fenêtre fermée", await J("S.tab") == "workout" and await J("!!S.sheet") is False and isinstance(lw, dict) and lw.get("name") == "Bas B")
-      check("la séance est à la date choisie", await J("dateKey(new Date(liveWorkout().start))") == k3 and await J("document.getElementById('wDate') && document.getElementById('wDate').value") == k3)
+      # à l'écran : la pastille « 📅 jour ▾ » (seulement si ce n'est pas aujourd'hui) et la case du menu « Changer la date » disent ce jour-là
+      pill = await J("(document.querySelector('#app .svpills [data-act=svDate]') || {}).textContent || ''")
+      await pg.click("#app .svtitle"); await pg.wait_for_timeout(200); await pg.click("#sheet [data-act=svDate]"); await pg.wait_for_timeout(200)
+      dv = await J("document.getElementById('svDay') && document.getElementById('svDay').value"); await A("closeSheet()")
+      check("la séance est à la date choisie", await J("dateKey(new Date(liveWorkout().start))") == k3 and dv == k3 and await J(f"fmtDay({json.dumps(k3)})") in pill, [dv, pill])
       dur = await J("wDurMs(liveWorkout())")
       check("sa durée part de la durée habituelle de cette séance (corrigeable)", isinstance(est, (int, float)) and est > 0 and abs(dur - est * 60000) < 2 * 60000, f"{dur} ms pour ~{est} min")
       check("le minuteur de l'app iPhone lit la même durée (start + pauses + cut)", await J("(() => { const w = liveWorkout(); return Math.abs((Date.now() - (w.start + (w.cut || 0))) - wDurMs(w)) < 2000; })()"))

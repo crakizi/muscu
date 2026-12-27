@@ -1,4 +1,4 @@
-import * as Haptics from 'expo-haptics';
+import { Feel, Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -93,7 +93,7 @@ export function ExerciseCard({ ex, i, wid, inc, t, onRecord }: { ex: LiveEx; i: 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); restore(); return;
     }
     act('log', { i, ...v, rir: wu || noRir ? null : rir, wu });
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Feel.setDone(); // Profil › Sons et vibrations (19/12)
     // notification « Repos jusqu'à 21:16 · Élévations latérales · série 3 ensuite » (la série qui vient après ce repos)
     // superset (bloc 2, livraison C) : on enchaîne, le repos se lance après le dernier exercice du groupe
     if (wu || ex.ssRest !== false) Rest.start(ex.id, wu ? 60 : ex.rest, nextLabel(ex.name, wu ? work.length + 1 : work.length + 2));

@@ -1,4 +1,4 @@
-import * as Haptics from 'expo-haptics';
+import { Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
@@ -8,6 +8,7 @@ import { Chrono } from '@/data/chrono';
 import { Ended, endedText } from '@/data/ended';
 import { navOnce } from '@/data/once';
 import { DayRecords } from '@/data/record-fx';
+import { VoiceOffer } from '@/screens/voix';
 import { dayRecords } from '@/data/records-live';
 import { Rest } from '@/data/rest';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
@@ -40,6 +41,7 @@ export function FinishSeance() {
       Ended.show(endedText(kcal, (Array.isArray(keep) ? keep.length > 0 : keep) && !!info.lines, info.name));
       if (router.canGoBack()) router.back();
       if (recs.length) { DayRecords.set({ name: info.name, recs }); setTimeout(() => router.push('/records-jour' as never), 450); }
+      VoiceOffer.check(recs.length ? -1 : 900); // voix du coach : proposée une seule fois (après « Records du jour » s'il s'ouvre)
     }).catch(() => setBusy(false));
   };
   if (!info) return <View style={[s.center, { backgroundColor: t.page }]}><ActivityIndicator /></View>;

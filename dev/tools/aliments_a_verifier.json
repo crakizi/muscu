@@ -1,0 +1,1156 @@
+{
+ "fabrique": "2026-12-18",
+ "nombre": 225,
+ "aliments": [
+  {
+   "id": "ciq:25035",
+   "nom": "Sauté d'agneau au curry, préemballé",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:25504",
+   "nom": "Brochette de volaille, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:25505",
+   "nom": "Brochette de boeuf, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:19437",
+   "nom": "Fromage de chèvre pané à dorer, préemballé",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:25400",
+   "nom": "Croque-monsieur, jambon, fromage et beurre, fait maison",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:15030",
+   "nom": "Graine germée de radis, fraîche, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20106",
+   "nom": "Champignon, truffe noire, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20127",
+   "nom": "Pourpier, feuille, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20159",
+   "nom": "Champignon, oronge vraie, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20161",
+   "nom": "Champignon, rosé des prés, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20343",
+   "nom": "Tomate marmande, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20344",
+   "nom": "Tomate noire de Crimée, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20345",
+   "nom": "Tomate allongée, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20347",
+   "nom": "Moringa, gousse, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20348",
+   "nom": "Moringa, feuille, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20040",
+   "nom": "Poireau, cuit",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20135",
+   "nom": "Fondue de poireau, préemballée",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20271",
+   "nom": "Macédoine de légumes, précuite, à finir de cuire, surgelée",
+   "raison": "cru ou cuit à relire : « a finir de cuire » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:20189",
+   "nom": "Tomate, séchée",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20202",
+   "nom": "Champignon noir, séché",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20256",
+   "nom": "Tomate, séchée, à l'huile",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20800",
+   "nom": "Banane jaune, chair sans peau, cuite à la vapeur, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20801",
+   "nom": "Chips de chair de giraumon (variété locale), prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20802",
+   "nom": "Chips de chair de giraumon (variété phoenix), prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20803",
+   "nom": "Chou dur ou chou caraïbe ou macabo, pulpe, cuit à la vapeur, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20804",
+   "nom": "Chayote ou christophine ou chouchou à peau blanche, chair sans peau, sans noyau, cuite à la vapeur, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20805",
+   "nom": "Chayote ou christophine ou chouchou à peau verte, chair sans peau, sans noyau, cuite à la vapeur, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20806",
+   "nom": "Chayote ou christophine ou chouchou à peau blanche, chaire sans peau, sans noyau, appertisée, non égouttée, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20807",
+   "nom": "Chayote ou christophine ou chouchou, chair et peau, sans noyau, cuite à la vapeur, surgelée, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20808",
+   "nom": "Concombre, chair sans peau, avec pépins, cru, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20809",
+   "nom": "Concombre, chair et peau, cru, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20810",
+   "nom": "Cresson, feuille, cru, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20811",
+   "nom": "Dachine, pulpe, cuit à la vapeur, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20812",
+   "nom": "Farine de pulpe de patate douce, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20813",
+   "nom": "Fruit à pain, chair sans peau, cuit à la vapeur, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20814",
+   "nom": "Giraumon (variété locale), chair sans peau, cuit à la vapeur, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20815",
+   "nom": "Giraumon (variété locale), chair sans peau, cuit à la vapeur, surgelé, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20816",
+   "nom": "Giraumon (variété locale), chair sans peau, râpé, cru, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20817",
+   "nom": "Giraumon (variété phoenix), chair sans peau, cuit à la vapeur, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20818",
+   "nom": "Giraumon (variété phoenix), chair sans peau, râpé, cru, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20819",
+   "nom": "Giraumon (variété phoenix), chair sans peau, surgelé, cuit à la vapeur, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20820",
+   "nom": "Gombo, entier, appertisé, non égoutté, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20821",
+   "nom": "Gombo, entier, cuit à la vapeur, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20822",
+   "nom": "Gombo, sans pédoncule, blanchi, surgelé, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20826",
+   "nom": "Topinambour, pulpe, cuit à la vapeur, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20827",
+   "nom": "Kamanioc, pulpe, cuit à la vapeur, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20828",
+   "nom": "Massissi, chair, cru, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20829",
+   "nom": "Papaye verte, chair sans peau, crue, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20830",
+   "nom": "Papaye verte, chair sans peau, cuite à la vapeur, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20831",
+   "nom": "Patate douce, pulpe, blanchie, surgelée, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20833",
+   "nom": "Pois d'Angole, entier, cuit à la vapeur, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20834",
+   "nom": "Ti nain, chair sans peau, cuit à la vapeur, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20835",
+   "nom": "Tomate, entière, crue, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:54500",
+   "nom": "Fruit à pain, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:4013",
+   "nom": "Pomme de terre noisette, surgelée, à cuire",
+   "raison": "cru ou cuit à relire : « a cuire » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:4020",
+   "nom": "Pomme de terre dauphine, surgelée, à cuire",
+   "raison": "cru ou cuit à relire : « a cuire » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:4027",
+   "nom": "Pomme de terre sautée/poêlée/rissolée, préfrite, surgelée, cuite",
+   "raison": "cru ou cuit à relire : « prefrite » dans le nom ; relu à la main",
+   "etat_choisi": "cuit"
+  },
+  {
+   "id": "ciq:4042",
+   "nom": "Pomme de terre duchesse, surgelée, à cuire",
+   "raison": "cru ou cuit à relire : « a cuire » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:4043",
+   "nom": "Pomme de terre sautée/poêlée/rissolée, préfrite, surgelée, à cuire",
+   "raison": "cru ou cuit à relire : « a cuire » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:4044",
+   "nom": "Frites de pommes de terre, surgelées, préfrites, pour cuisson au four",
+   "raison": "cru ou cuit à relire : « pour cuisson » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:4045",
+   "nom": "Frites de pommes de terre, surgelées, préfrites, pour cuisson micro-onde",
+   "raison": "cru ou cuit à relire : « pour cuisson » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:4046",
+   "nom": "Frites de pommes de terre, surgelées, préfrites, pour cuisson en friteuse",
+   "raison": "cru ou cuit à relire : « pour cuisson » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:4049",
+   "nom": "Croquette de pomme de terre, surgelée, à cuire",
+   "raison": "cru ou cuit à relire : « a cuire » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:4051",
+   "nom": "Poêlée de pommes de terre à la sarladaise (graisse de canard, ail et persil), surgelée, à cuire",
+   "raison": "cru ou cuit à relire : « a cuire » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:4052",
+   "nom": "Potatoes ou wedges ou quartiers de pommes de terre épicés, surgelées, à cuire",
+   "raison": "cru ou cuit à relire : « a cuire » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:4053",
+   "nom": "Pomme de terre grenaille, préfrite, surgelée, à cuire",
+   "raison": "cru ou cuit à relire : « a cuire » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:13055",
+   "nom": "Cerise acérola, chair et peau, sans noyau, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13061",
+   "nom": "Feijoa, chair sans peau, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13071",
+   "nom": "Mûre noire (du mûrier), crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13077",
+   "nom": "Ramboutan ou rambutan, chair sans peau, sans noyau, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13080",
+   "nom": "Tamarin, fruit mûr, chair sans peau, avec pépins, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13110",
+   "nom": "Griotte, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13113",
+   "nom": "Canneberge ou cranberry, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13125",
+   "nom": "Citron, zeste, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13126",
+   "nom": "Sureau, baie, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13132",
+   "nom": "Myrtille, surgelée, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13136",
+   "nom": "Framboise, surgelée, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13150",
+   "nom": "Mûre (de ronce), surgelée, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13179",
+   "nom": "Pomelo (dit Pamplemousse) jaune, chair sans peau, sans pépins, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13180",
+   "nom": "Pomelo (dit Pamplemousse) rose, chair sans peau, sans pépins, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13499",
+   "nom": "Fruit du jacquier ou jacque, chair sans peau, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13523",
+   "nom": "Datte du désert, chair et peau, sans noyau, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13529",
+   "nom": "Dourian ou durian, chair sans peau, sans noyau, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13547",
+   "nom": "Kaki de brousse, fruit, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13549",
+   "nom": "Kumquat, chair et peau, sans pépin, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13552",
+   "nom": "Longan, chair sans peau, sans noyau, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13997",
+   "nom": "Fruits rouges, crus (framboises, fraises, groseilles, cassis)",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13119",
+   "nom": "Pruneau, sans noyau, cuit",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13623",
+   "nom": "Abricot, dénoyauté, sec, moelleux (réhydraté à 35-45%)",
+   "raison": "cru ou cuit à relire : « rehydrate » dans le nom ; relu à la main",
+   "etat_choisi": ""
+  },
+  {
+   "id": "ciq:13400",
+   "nom": "Abricot pays, chair et peau, sans noyau, au sirop, appertisé, non égoutté, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13401",
+   "nom": "Abricot pays, chair et peau, sans noyau, cru, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13402",
+   "nom": "Ananas, chair sans peau, cru , prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13403",
+   "nom": "Caïmite (ou pomme étoile ou pomme de lait), chair sans peau, cru, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13404",
+   "nom": "Cerise acérola, chair et peau, sans noyau, crue, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13405",
+   "nom": "Chadèque, chair sans peau, sans pépins, cru, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13406",
+   "nom": "Chips d'abricot pays, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13407",
+   "nom": "Goyave, chair sans peau, purée, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13408",
+   "nom": "Jus de carambole, prélevé à la Martinique, jus filtré",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13409",
+   "nom": "Jus de carambole, prélevée à la Martinique, jus non filtré",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13410",
+   "nom": "Jus de citron punch (variété petit calibre), pur jus, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13411",
+   "nom": "Jus de citron vert (variété gros calibre), pur jus, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13412",
+   "nom": "Jus de corossol, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13413",
+   "nom": "Jus de fruit de la passion ou maracudja, prélevé à la Martinique, pur jus",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13414",
+   "nom": "Jus de grenade, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13415",
+   "nom": "Jus de lime, pur jus, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13416",
+   "nom": "Jus de mandarine commune, pur jus filtré pasteurisé, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13419",
+   "nom": "Jus de moubin, pur jus, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13420",
+   "nom": "Jus de pamplemousse (variété locale), pur jus, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13425",
+   "nom": "Mandarine commune, chair sans peau, sans pépins, au sirop, appertisée, non égouttée, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13426",
+   "nom": "Mango bassignac, chair sans peau, sans noyau, cru, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13427",
+   "nom": "Mangue moussache, chair sans peau, sans noyau, crue, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13428",
+   "nom": "Mangue julie, chair sans peau, sans noyau, crue, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13429",
+   "nom": "Mangue verte, chair sans peau, sans noyau, crue, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13430",
+   "nom": "Melon, chair sans peau, sans pépins, cru, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13431",
+   "nom": "Orange (variété locale), chair sans peau, sans pépins, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13432",
+   "nom": "Orange amère, chair sans peau, sans pépins, crue, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13433",
+   "nom": "Pastèque, chair sans peau, sans pépins, crue, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13434",
+   "nom": "Pomme cajou, chair et peau, crue, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13435",
+   "nom": "Pomme cannelle, chair sans peau, sans pépins, crue, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13436",
+   "nom": "Pomme d'eau ou pomme malaca, chair sans peau, sans noyau, crue, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13437",
+   "nom": "Pomme liane, chair sans peau, avec pépins, crue, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13438",
+   "nom": "Prune de cythère, chair et peau, avec pépins, mûre, crue, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13439",
+   "nom": "Prune de cythère, chair et peau, avec pépins, verte ou immature, crue, prélevée à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13440",
+   "nom": "Fruit du jacquier ou jacque, chair sans peau, cru, prélevé à la Martinique",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:15015",
+   "nom": "Purée de marrons, appertisée",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:9081",
+   "nom": "Blé dur (grains entiers), précuit, cuit, sans sel ajouté",
+   "raison": "cru ou cuit à relire : « precuit » dans le nom ; relu à la main",
+   "etat_choisi": "cuit"
+  },
+  {
+   "id": "ciq:9107",
+   "nom": "Riz blanc, précuit, cuit, sans sel ajouté",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:9080",
+   "nom": "Blé dur complet, précuit, à cuire",
+   "raison": "cru ou cuit à relire : « a cuire » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:9614",
+   "nom": "Polenta ou semoule de maïs, précuite, à cuire",
+   "raison": "cru ou cuit à relire : « a cuire » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:9681",
+   "nom": "Graine de couscous (semoule de blé dur précuite), à cuire",
+   "raison": "cru ou cuit à relire : « a cuire » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:26264",
+   "nom": "Gnocchi à la pomme de terre, à cuire",
+   "raison": "cru ou cuit à relire : « a cuire » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:26265",
+   "nom": "Gnocchi à la semoule, à cuire",
+   "raison": "cru ou cuit à relire : « a cuire » dans le nom : marqué cru (pesé avant cuisson)",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:21007",
+   "nom": "Mouton, gigot rôti/cuit au four",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:6150",
+   "nom": "Boeuf, jarret cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:6550",
+   "nom": "Veau, rôti cru",
+   "raison": "cru ou cuit à relire : nom avec « cru » et « cuit » ; relu à la main",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:28300",
+   "nom": "Porc, rôti cru",
+   "raison": "cru ou cuit à relire : nom avec « cru » et « cuit » ; relu à la main",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:28480",
+   "nom": "Porc, rôti filet avec chaînette, cru",
+   "raison": "cru ou cuit à relire : nom avec « cru » et « cuit » ; relu à la main",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:36311",
+   "nom": "Dinde, haut de cuisse cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:30102",
+   "nom": "Saucisse fumée à cuire",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:30125",
+   "nom": "Saucisse alsacienne fumée ou gendarme",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:30151",
+   "nom": "Merguez crue (aliment moyen)",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:30152",
+   "nom": "Merguez, pur boeuf, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:30153",
+   "nom": "Merguez, boeuf et porc, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:30154",
+   "nom": "Merguez, boeuf, mouton et porc, crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:30177",
+   "nom": "Diot cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:30750",
+   "nom": "Saucisse viennoise crue",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:30766",
+   "nom": "Saucisse de bière",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:30778",
+   "nom": "Saucisse de langue à la pistache",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:8380",
+   "nom": "Oeuf au jambon en gelée",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:10074",
+   "nom": "Bigorneau, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:26186",
+   "nom": "Maquereau, mariné",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:19010",
+   "nom": "Lait entier, cru",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:19270",
+   "nom": "Lait de bufflesse, entier",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:12311",
+   "nom": "Crème de camembert",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:12059",
+   "nom": "Brocciu ou brucciu corse, fromage à base de lactosérum de brebis et/ou de chèvre non affiné",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:12061",
+   "nom": "Fromage type feta, au lait de brebis 100%",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:12067",
+   "nom": "Fromage type feta, au lait de vache 100%, à l'huile et aux aromates, égoutté",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:12073",
+   "nom": "Fromage frais ou spécialité fromagère non affinée, olives, figues et noix, etc (autre que ail et fines herbes), à tartiner, non allégée en matière grasse",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:12342",
+   "nom": "Fromage frais ou spécialité fromagère non affinée, ail et fines herbes, à tartiner, allégée en matière grasse",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:12768",
+   "nom": "Fromage type feta, au lait de brebis 100%, à l'huile et aux aromates, égoutté",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:19585",
+   "nom": "Ricotta",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:2381",
+   "nom": "Jus de canneberge ou cranberry",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:18102",
+   "nom": "Poudre maltée, cacaotée ou au chocolat pour boisson, sucrée, enrichie en vitamines et minéraux",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:1010",
+   "nom": "Pastis, prêt à boire (1+ 5)",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:1024",
+   "nom": "Eau de vie type calvados",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:11506",
+   "nom": "Édulcorant à l'aspartame, en pastilles",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:31089",
+   "nom": "Sirop d'agave",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:30888",
+   "nom": "Marmelade ou confiture d'autres agrumes ou mélange d'agrumes (extra ou classique)",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:30889",
+   "nom": "Marmelade ou confiture d'orange, allégée en sucres",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:23021",
+   "nom": "Baba au rhum, artisanal",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:17800",
+   "nom": "Huile de cameline",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:16588",
+   "nom": "Matière grasse tartinable à teneur en MG <= 41%, doux, aux stérols végétaux",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:11040",
+   "nom": "Câpres, au vinaigre",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:11055",
+   "nom": "Oignon au vinaigre",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:11090",
+   "nom": "Vinaigre de cidre",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:31108",
+   "nom": "Gelée royale",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:11057",
+   "nom": "Vanille, gousse",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:11092",
+   "nom": "Estragon, frais",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:11095",
+   "nom": "Ciboulette, séchée",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:11085",
+   "nom": "Agar (algue), séché",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20989",
+   "nom": "Maërl ou lithothamne (Lithothamnion), séché ou déshydraté",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:20997",
+   "nom": "Chlorelle (chlorella), séchée ou déshydratée",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:13172",
+   "nom": "Boisson infantile céréales lactées aux légumes pour diner dès 12 mois",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "ciq:19015",
+   "nom": "Lait infantile pour prématurés, prêt à consommer",
+   "raison": "valeur manquante (kcal, protéines, glucides ou lipides) : pas dans la base"
+  },
+  {
+   "id": "usda:173928",
+   "nom": "Pommes, crues, sans peau, cuites à l'eau",
+   "raison": "cru ou cuit à relire : « raw/unprepared » et une cuisson dans le nom anglais ; relu à la main",
+   "etat_choisi": "cuit"
+  },
+  {
+   "id": "usda:169764",
+   "nom": "Pommes de terre à chair jaune, frites, surgelées, crues",
+   "raison": "cru ou cuit à relire : « raw/unprepared » et une cuisson dans le nom anglais ; relu à la main",
+   "etat_choisi": "cru"
+  },
+  {
+   "id": "ciq:20055",
+   "nom": "Céleri-rave, cru",
+   "raison": "calories à revoir : 26.3 kcal écrites, 21.4 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:20125",
+   "nom": "Champignon de Paris ou champignon de couche, sauté/poêlé, sans matière grasse",
+   "raison": "calories à revoir : 38.4 kcal écrites, 41.3 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:13008",
+   "nom": "Ceriser, chair et peau, sans noyau, crue",
+   "raison": "calories à revoir : 53.7 kcal écrites, 55.2 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:13026",
+   "nom": "Melon cantaloup (par ex.: Charentais), chair sans peau, sans pépins, cru",
+   "raison": "calories à revoir : 59.8 kcal écrites, 63.7 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:13188",
+   "nom": "Poire Conférence, chair sans peau, crue",
+   "raison": "calories à revoir : 49.1 kcal écrites, 46.6 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:13189",
+   "nom": "Poire Williams, chair sans peau, crue",
+   "raison": "calories à revoir : 50.2 kcal écrites, 47 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:13397",
+   "nom": "Poire, chair, crue (aliment moyen)",
+   "raison": "calories à revoir : 49.7 kcal écrites, 46.6 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:13001",
+   "nom": "Abricot, dénoyauté, sec",
+   "raison": "calories à revoir : 239 kcal écrites, 252 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:13042",
+   "nom": "Pruneau, sans noyau, sec",
+   "raison": "calories à revoir : 229 kcal écrites, 232 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:13623",
+   "nom": "Abricot, dénoyauté, sec, moelleux (réhydraté à 35-45%)",
+   "raison": "calories à revoir : 200 kcal écrites, 217 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:31020",
+   "nom": "Chocolat au lait sans sucres ajoutés, avec édulcorants, tablette",
+   "raison": "calories à revoir : 487 kcal écrites, 551 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:31030",
+   "nom": "Chocolat noir sans sucres ajoutés, avec édulcorants, en tablette",
+   "raison": "calories à revoir : 525 kcal écrites, 551 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:31054",
+   "nom": "Chewing-gum, sans sucres",
+   "raison": "calories à revoir : 206 kcal écrites, 307 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:31121",
+   "nom": "Chewing-gum, sans précision sur la teneur en sucres (aliment moyen)",
+   "raison": "calories à revoir : 263 kcal écrites, 324 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:31125",
+   "nom": "Pastille rafraîchissante, sans sucres",
+   "raison": "calories à revoir : 241 kcal écrites, 391 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:31128",
+   "nom": "Bonbon dur et sucette, sans sucres",
+   "raison": "calories à revoir : 235 kcal écrites, 388 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:24012",
+   "nom": "Biscuit sec au chocolat, sans sucres ajoutés, avec édulcorants, enrichi en vitamines",
+   "raison": "calories à revoir : 448 kcal écrites, 482 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:24013",
+   "nom": "Biscuit sec, sans sucres ajoutés, avec édulcorant",
+   "raison": "calories à revoir : 429 kcal écrites, 455 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "ciq:31104",
+   "nom": "Barre céréalière diététique hypocalorique",
+   "raison": "calories à revoir : 391 kcal écrites, 408 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:168157",
+   "nom": "Jus de citron vert en conserve, sans sucre ajouté",
+   "raison": "calories à revoir : 21 kcal écrites, 29.8 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:168156",
+   "nom": "Jus de citron vert, cru",
+   "raison": "calories à revoir : 25 kcal écrites, 36 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:172237",
+   "nom": "Vinaigre, distillé",
+   "raison": "calories à revoir : 18 kcal écrites, 0.16 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:168872",
+   "nom": "Son d'avoine, cru",
+   "raison": "calories à revoir : 246 kcal écrites, 397 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:168873",
+   "nom": "Son d'avoine, cuit",
+   "raison": "calories à revoir : 40 kcal écrites, 66.3 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:169722",
+   "nom": "Son de blé",
+   "raison": "calories à revoir : 216 kcal écrites, 358 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:169713",
+   "nom": "Son de riz",
+   "raison": "calories à revoir : 316 kcal écrites, 440 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:170091",
+   "nom": "Algues, spiruline, crues",
+   "raison": "calories à revoir : 26 kcal écrites, 36.9 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:170495",
+   "nom": "Algues, spiruline, séchées",
+   "raison": "calories à revoir : 290 kcal écrites, 395 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:169139",
+   "nom": "Haricots, blancs, germés, crus",
+   "raison": "calories à revoir : 67 kcal écrites, 83.1 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:170086",
+   "nom": "Haricots, pinto, germés, crus",
+   "raison": "calories à revoir : 62 kcal écrites, 75.5 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:169213",
+   "nom": "Haricots, rouges, germés, crus",
+   "raison": "calories à revoir : 29 kcal écrites, 37.7 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:168427",
+   "nom": "Lentilles, germées, crues",
+   "raison": "calories à revoir : 106 kcal écrites, 129 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:168428",
+   "nom": "Lentilles, germées, sautées, sans sel ajouté",
+   "raison": "calories à revoir : 101 kcal écrites, 124 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:170422",
+   "nom": "Petits pois, germés, crus",
+   "raison": "calories à revoir : 124 kcal écrites, 150 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:169284",
+   "nom": "Soja, germé, cru",
+   "raison": "calories à revoir : 122 kcal écrites, 151 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:168460",
+   "nom": "Soja, germé, cuit à la vapeur",
+   "raison": "calories à revoir : 81 kcal écrites, 100 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:168461",
+   "nom": "Soja, germé, sauté",
+   "raison": "calories à revoir : 125 kcal écrites, 154 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:169593",
+   "nom": "Cacao en poudre, sans sucre ajouté",
+   "raison": "calories à revoir : 228 kcal écrites, 433 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "usda:167567",
+   "nom": "Chocolat à pâtisser, sans sucre ajouté, liquide",
+   "raison": "calories à revoir : 472 kcal écrites, 622 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  }
+ ]
+}

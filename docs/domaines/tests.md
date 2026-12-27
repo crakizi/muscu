@@ -70,3 +70,19 @@ Source : conversation claude.ai « Test » (cfad9229-2b93-4982-93d7-11503d189a14
 - Certains vieux tests attendent un lien `/home/claude/app` → `dev/`.
 - Commits de test : `git -c user.name="Claude (Test)" -c user.email=noreply@anthropic.com commit`.
 - `git checkout -- dev/shots` avant fusion (les captures changent à chaque run).
+
+## Tests de sécurité (24/12/2026)
+- `testcsp.py` (règle de la page), `testrelecture.py` (sauvegarde piégée, appareil plein, réponses incomplètes de l'IA), `testcontexte.py` (ce que l'IA sait), `testcomptes.py` (`PART=1` à `3`), `testmoncompte.py`, `testrestaure.py` (balayage complet : environ 55 min ; `RAPIDE=1` : 15 s), `testbase.mjs` (base de données, Postgres jetable). Amis : `testamisfiltre.py`, `testamis_sql.mjs`.
+- **Déjà rouges avant ce travail** (mêmes échecs sur la version en ligne du 24/12) : testaccueilc (1), testcatalogue, testhistoc, testmode (1), testmuscu, testnut2, testprog2, testsaisie, testsallesconnues, testscenarios (1 sur 83 : « volume des 7 jours »).
+
+## Lancer plusieurs tests ensemble (25/12/2026)
+`testaliments.py` prend deux ports à la suite (`PORT` et `PORT + 1`) : laisser au moins 2 entre les ports, sinon lui et son voisin échouent sans raison (« Store is not defined », `ERR_INTERNET_DISCONNECTED`). `testcsp.py` et `testsw.py` demandent `dev/dist` (`build.py --pwa`).
+Avant une série : vérifier qu'aucun ancien serveur de test ne tourne encore (`pgrep -fl http.server`). Le 25/12, un serveur oublié servait une vieille copie de l'app sur le port du premier test, qui échouait sans raison. Un test dont toutes les vérifications sont écrites « OK » mais qui ne se termine pas = Chrome qui se ferme mal : le relancer seul.
+Captures du nouveau frigo : `dev/shots/frigo2/` date du début de nuit, certaines montrent encore les 4 anciens onglets ; les écrans à jour sont dans `dev/shots/frigo-avant-apres/` et `dev/shots/semaine/`.
+
+## Vieux tests à remettre à jour (vérifié le 25/12/2026)
+Ils échouent aussi sur la version d'avant le nouveau frigo (`50cb6f6`) : l'écran a changé, pas de défaut trouvé dans l'app.
+- `testmuscu.py`, `testsaisie.py`, `testprog2.py` : cherchent « Changer de séance » (`.plink`), qui n'apparaît qu'avec un programme actif.
+- `testcatalogue.py` : cherche une image `loading=lazy` dans une ligne du catalogue.
+- `testnut2.py`, `testhistoc.py` : bons, mais il faut un serveur déjà lancé sur `PORT`.
+- Ne pas lancer deux grandes séries en même temps (deux conversations) : le Mac sature, le disque se remplit, et des tests bons échouent.

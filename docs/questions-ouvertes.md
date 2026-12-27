@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **169 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **324 petits choix à valider**. Ajouté le 25/12 (nouveau frigo) : 4 questions (Q92 à Q95) et 25 petits choix (V460 à V484). Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -12,13 +12,10 @@ _Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **1
 
 | N° | Date | Domaine | Question | Source |
 |---|---|---|---|---|
-| Q1 | 17/12 | Accueil | Questionnaire du début : le compte vient après les questions (dit le 02/12). Peut-on appuyer sur « Plus tard » et utiliser l'app sans compte (conseillé : oui) ? Aujourd'hui : pas de questionnaire | `feuille-de-route.md` |
 | Q2 | 17/12 | Accueil | Questionnaire du début : est-ce Kettle qui pose les questions, ou des écrans sans mascotte ? | `feuille-de-route.md` |
 | Q3 | 17/12 | Accueil | Questionnaire du début : une personne qui a déjà des données dans l'app le voit une fois, ou jamais (conseillé : jamais) ? | `feuille-de-route.md` |
 | Q4 | 22/11 | Nutrition | Garder le raccourci « Recette avec mon frigo » dans le Journal ? Aujourd'hui : retiré | `ETAT.md`, `decisions.md` |
-| Q5 | date inconnue | Nutrition | « Mes besoins » doit revenir dans Nutrition (accord du 22/11) : que veux-tu savoir quand tu l'ouvres, pour choisir où le ranger ? Aujourd'hui : replié dans Cuisine › Plan | `ETAT.md`, `nutrition.md` |
-| Q6 | 12/12 | Cuisine | Test automatique « Copier hier » qui échoue : prendre la correction conseillée (`bbe96f3`) ? Aujourd'hui : deux corrections prêtes, aucune fusionnée | `journal.md` |
-| Q7 | 22/11 | Cuisine | Alléger le Frigo (65 boutons) : un toucher sur un aliment ouvre ses actions et le frigo 3D passe derrière une icône, d'accord ? Aujourd'hui : pas fait | `ETAT.md`, `feuille-de-route.md` |
+| Q6 | 12/12 | Cuisine | Test automatique « Copier hier » qui échoue : prendre la correction conseillée (`bbe96f3`) ? Aujourd'hui : la correction conseillée a été appliquée la nuit du 19/12 (le test passe tous les jours de la semaine) ; à confirmer | `journal.md` |
 | Q8 | 12/12 | Muscu | Publier les 10 corrections de « Ma salle — ajouter son matériel » ? Prêtes, pas en ligne | `ETAT.md`, `muscu.md` |
 | Q9 | 12/12 | Muscu | Matériel ajouté qui peut être écrasé entre deux appareils : ranger chaque matériel à part (conseillé) ou fusionner à la réception ? Aujourd'hui : pas corrigé | `ETAT.md`, `muscu.md` |
 | Q10 | 11/12 | Muscu | Saut immédiat vers une lettre lointaine de la liste d'exercices : accepter des lignes de hauteur fixe ? Aujourd'hui : 1 à 3 secondes d'attente | `muscu.md`, `journal.md` |
@@ -29,26 +26,40 @@ _Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **1
 | Q16 | 20/11 | Muscu | Valider une série toute seule dès que la charge et les reps sont remplies ? | `feuille-de-route.md` |
 | Q17 | date inconnue | Muscu | Peux-tu décrire ton échauffement jambes, pour l'ajouter ? | `feuille-de-route.md`, `amis.md` |
 | Q18 | date inconnue | Muscu | Quel est le nom exact de l'exercice de rotation à 90° ? | `feuille-de-route.md`, `amis.md` |
-| Q19 | 12/12 | Programmes | Pilates et séances du même genre (idée du 12/12) : les ajouter au catalogue, et quand ? | `mes-idees.md` |
+| Q19 | 12/12 | Programmes | Pilates et séances du même genre (idée du 12/12) : les ajouter au catalogue, et quand ? (18/12 : d'abord un seul minuteur « effort / repos » pour HIIT, yoga et pilates ; le mode guidé plus tard — reste à dire quand les ajouter au catalogue) | `mes-idees.md`, `decisions.md` |
 | Q20 | 22/11 | Programmes | Quels programmes hors musculation faire en premier : cardio zone 2, HIIT, camp, abdos ? (idée élargie depuis à tous les types, liste pas encore choisie) | `ETAT.md`, `programmes.md` |
-| Q21 | 22/11 | Programmes | Ajouter un programme de course « de 0 à 5 km » ? Conseil : seulement si c'est utile | `ETAT.md`, `programmes.md` |
+| Q21 | 22/11 | Programmes | Ajouter un programme de course « de 0 à 5 km » ? Conseil : seulement si c'est utile (18/12 : la course est reportée, d'abord une étude du marché des applis de course) | `ETAT.md`, `programmes.md`, `decisions.md` |
 | Q24 | 12/12 | Design | Quelle image de Kettle (la mascotte) choisis-tu parmi les pistes montrées ? Aujourd'hui : aucune choisie | `journal.md` |
 | Q25 | 12/12 | Design | App iPhone, écran par écran : « fiche qu'on baisse » ou « page avec flèche retour » ? Conseil : page pour consulter (fiche exercice, réglages, Ma salle, séance passée), fiche pour une tâche courte (ajouter, remplacer, terminer) | `mes-idees.md` |
 | Q26 | 26/11 | Design | Quelle couleur de marque pour le logo, l'icône et la barre d'état ? Aujourd'hui : le bleu du logo | `design-system.md` |
 | Q27 | 26/11 | Design | Proposer un jour un réglage « Apparence » (palette, intensité des couleurs) ? Aujourd'hui : caché | `design-system.md` |
 | Q28 | 12/12 | Coordination | Réglage « Enable Telemetry » (envoi de statistiques d'usage) de l'outil Gemini : le laisser ou le couper ? | `journal.md` |
-| Q29 | 11/12 | Coordination | Vrai coach IA (conseils et suivi personnalisés) : lancer la recherche complète maintenant, ou plus tard ? Aujourd'hui : première réponse donnée, rien de conçu | `mes-idees.md` |
+| Q29 | 11/12 | Coordination | Vrai coach IA (conseils et suivi personnalisés) : lancer la recherche complète maintenant, ou plus tard ? Aujourd'hui : première réponse donnée, rien de conçu (18/12 : décidé qu'il y aura un seul coach, en Pro, pour le sport et la nutrition, et un bilan du lundi gratuit sans IA ; reste : quand lancer la recherche complète) | `mes-idees.md`, `decisions.md` |
 | Q30 | 22/11 | Coordination | Vieux tests automatiques cassés : les supprimer ou les mettre à jour ? Aujourd'hui : laissés tels quels | `ETAT.md`, `tests.md` |
 | Q32 | 17/12 | Amis | Profil public : possible au choix (dit le 22/11) ou supprimé, seulement amis ou moi seul (lot 2 du 05/12) ? | `amis.md` |
 | Q33 | 17/12 | Coordination | Règle à confirmer : « 5 programmes maximum ». A) partout · B) seulement pour la première liste de novembre · C) l'enlever (conseillé) | `programmes.md` |
 | Q34 | 17/12 | Coordination | Règle à confirmer : « pas de vidéo ni de grosse image dans l'app ». A) partout · B) seulement pour la mascotte et les illustrations, les vidéos d'exercices restent (conseillé) · C) l'enlever | `CLAUDE.md` |
 | Q35 | 17/12 | Coordination | Règle à confirmer : « une carte principale foncée sur chaque écran ». A) partout · B) garder les couleurs partout, la carte foncée seulement où elle aide (conseillé) · C) l'enlever | `design-system.md` |
 | Q36 | 17/12 | Coordination | Règle à confirmer : « 2 ou 3 actions visibles au plus ». A) limite stricte · B) un repère, la simplicité reste la règle (conseillé) · C) enlever le chiffre | `regles.md` |
-| Q37 | 17/12 | Coordination | Règle à confirmer : « les données personnelles dans le code, ce n'est pas grave pour l'instant » (01/12). A) garder · B) jusqu'à l'ouverture à d'autres personnes · C) les remplacer maintenant par un profil d'exemple (conseillé) | `ETAT.md` |
 | Q39 | 17/12 | Coordination | Les 6 points à trancher avant l'App Store (S1 à S6) : d'accord avec ce qui est proposé ? | `decisions.md` |
-| Q40 | 17/12 | Muscu | Remettre les boutons − / + directs sur kg et reps dans la séance iPhone ? A) oui, à côté du pavé · B) oui, à la place du pavé · C) non. Aujourd'hui : le pavé seul (− / + retirés de l'iPhone le 06/12, toujours sur le web) | `muscu.md` |
-| Q41 | 18/12 | Langues | Ton de l'app dans chaque pays : tutoiement ou vouvoiement, et dose d'humour. Réponse après la recherche « Langue native par pays », avec 2-3 maquettes par langue (l'anglais n'a pas cette question) | `superpowers/specs/2026-12-17-langues-design.md` |
-| Q42 | 18/12 | Langues | Confirmer la liste des langues en 3 niveaux (niveau 1 : français, anglais US et UK ; niveau 2 avant l'App Store : espagnol d'Espagne et d'Amérique latine, portugais du Brésil, allemand, italien, néerlandais ; niveau 3 : le reste) | `superpowers/specs/2026-12-17-langues-design.md` |
+| Q41 | 18/12 | Nutrition | Base États-Unis : une sélection d'environ 1 500 aliments courants avec des noms français vérifiés, plutôt que 8 000 lignes brutes en anglais ? (conseil : oui) — **fait, à valider** : appliqué et en ligne le 18/12 (version `1797565133`, 1 500 fiches, `nutrition.md` § 15) | `ETAT.md`, plan nutrition du 18/12 |
+| Q42 | 18/12 | Nutrition | Pays des aliments deviné d'après la région du téléphone, puis modifiable dans le Profil ; en Espagne, valeurs françaises avec les noms espagnols reconnus dans la recherche ? (conseil : oui) — **fait, à valider** : appliqué et en ligne le 18/12 (version `1797565133`, `nutrition.md` § 16, V213-V214) | `ETAT.md` |
+| Q43 | 18/12 | Nutrition | Allergie : montrer les aliments concernés en bas de la liste avec « contient : … », plutôt que les cacher ? (conseil : montrer, jamais cacher en silence) — **fait, à valider** : appliqué et en ligne le 18/12 (version `1797565133`, profil nutrition L3, V209) | `ETAT.md` |
+| Q48 | 18/12 | Cuisine | Diètes santé : si aucune diététicienne n'a pu les relire, on les garde cachées ou on les sort avec la source officielle et « à faire avec ton médecin » ? (24/12 : sorties avec la source et cette phrase, sous un nom neutre ; il reste à confirmer qu'on peut le faire sans relecture) | plan Cuisine du 18/12 |
+| Q49 | 18/12 | Cuisine | Gratuit avec les diètes en Pro : la page de chaque diète, le jour 1 complet, les recettes « testées » une par une et la 1re semaine de la diète personnalisée (une seule fois) ? (conseil : oui) | plan Cuisine du 18/12 |
+| Q58 | 19/12 | Nutrition | Rappel de la créatine (compléments, Pro) : garder la carte « Créatine prise aujourd'hui ? » sur l'onglet Séance après une séance finie (elle ne vient pas si la créatine est déjà cochée, pas de notification), ou l'enlever puisque la case existe déjà dans le journal ? Aujourd'hui : la carte, choix de Claude (V249, V250), en ligne depuis le 19/12 | `domaines/nutrition.md` § 20 |
+| Q64 | 20/12 | Nutrition | Sons et notifications « Nutrition et cuisine » : que veux-tu dedans (bip du scanner, vibration à l'ajout et à l'objectif, gestes du frigo ; notifications : bilan du lundi, repas pas noté, pesée, frigo à finir, compléments) ? Décision du 19/12 : à décider plus tard avec toi, ne rien coder avant. Aujourd'hui : titre « bientôt » seul dans les deux écrans (en ligne le 20/12) | `decisions.md` (sons et notifications, lignes 7 et 8), `domaines/muscu.md` § 36 |
+| Q86 | 24/12 | Sécurité | Date de naissance à l'inscription : Vuthy garde deux versions, les chiffres seuls (1) ou la carte de membre (9), et choisira plus tard (25/12). 17 façons montrées ; le compteur de jours (15) peut s'ajouter après l'une ou l'autre. Rien de codé | `checklist-securite.md` |
+| Q88 | 24/12 | Sécurité | Héberger la version web ailleurs que sur GitHub Pages (Cloudflare Pages, gratuit), pour avoir de vrais réglages de sécurité du serveur ? Aujourd'hui : la règle est écrite dans la page. _Posée par la conversation du projet_ | `checklist-securite.md` |
+| Q89 | 24/12 | Sécurité | Base de données mise en pause après 7 jours sans activité (S6) : un appel automatique régulier, ou l'offre payante à 25 $ par mois (environ 22 €, selon le change) ? _Posée par la conversation du projet_ | `decisions.md` S6 |
+| Q90 | 24/12 | Sécurité | Pas de parrainage ni de codes promo dans la première version (moins de fraude possible) ? _Posée par la conversation du projet_ | `checklist-securite.md` |
+| Q91 | 24/12 | Sécurité | Signature des mises à jour de l'app iPhone (offre payante) à partir de 5 000 à 10 000 utilisateurs ? _Posée par la conversation du projet_ | `checklist-securite.md` |
+| Q92 | 25/12 | Cuisine | Prix en Espagne : accord pour télécharger le tableau annuel (Excel) du ministère espagnol ? Sans lui, aucun prix proposé en Espagne | `cuisine.md` § 14 |
+| Q93 | 25/12 | Cuisine | Dates de conservation : 9 durées de légumes et de fruits viennent du ministère de l'Agriculture français, dont les mentions demandent une autorisation pour un usage commercial. Les garder et demander l'autorisation, ou les retirer avant la sortie (conseillé : demander) ? | `cuisine.md` § 14 |
+| Q94 | 25/12 | Cuisine | « Nouvelle préparation » (en bas de Ma semaine) et « Nouvelles idées » (Explorer) : la nouvelle place te va, ou tu les veux ailleurs ? | `cuisine.md` § 14 |
+| Q95 | 25/12 | Cuisine | Petite animation d'explication à la 1re ouverture de chaque onglet : où et comment (plus tard, pas urgent) ? | `cuisine.md` § 14 |
+| Q102 | 18/12 | Langues | Ton de l'app dans chaque pays : tutoiement ou vouvoiement, et dose d'humour. Réponse après la recherche « Langue native par pays », avec 2-3 maquettes par langue (l'anglais n'a pas cette question) | `superpowers/specs/2026-12-17-langues-design.md` |
+| Q103 | 18/12 | Langues | Confirmer la liste des langues en 3 niveaux (niveau 1 : français, anglais US et UK ; niveau 2 avant l'App Store : espagnol d'Espagne et d'Amérique latine, portugais du Brésil, allemand, italien, néerlandais ; niveau 3 : le reste) | `superpowers/specs/2026-12-17-langues-design.md` |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 
@@ -62,10 +73,16 @@ _Relevé du 17/12/2026 : **35 questions**, **12 choses à faire par Vuthy**, **1
 | A6 | 06/12 | Muscu | Relire les textes de conseils des 17 exercices de la fiche iPhone | `muscu.md`, `ETAT.md` |
 | A7 | 30/11 | Muscu | Essayer sur l'iPhone le choix d'une photo ou d'une vidéo pour un exercice perso | `journal.md` |
 | A8 | 29/11 | Muscu | Essayer sur l'iPhone le son et la vibration de fin de repos | `journal.md` |
-| A9 | 22/11 | Amis | Créer les tables Amis dans Supabase (avec le `dev/schema.sql` de la branche `origin/sec/amis`, lot 2 ; celui de `main` n'a pas la partie Amis), guidé pas à pas | `ETAT.md`, `amis.md` |
-| A10 | 22/11 | Amis | Activer les inscriptions dans Supabase, guidé pas à pas | `ETAT.md`, `amis.md` |
+| A9 | 22/11 | Amis | Créer les tables Amis dans Supabase (avec le `dev/schema.sql` de la branche `claude/securite-amis`, qui contient aussi les corrections de sécurité et remplace celui de `origin/sec/amis` ; celui de `main` n'a pas la partie Amis), guidé pas à pas | `ETAT.md`, `amis.md` |
+| A10 | 22/11 | Amis | Activer les inscriptions dans Supabase, guidé pas à pas — **semble fait** : relevé du 24/12, inscriptions ouvertes avec confirmation par e-mail ; à confirmer | `ETAT.md`, `amis.md` |
 | A11 | 22/11 | Amis | Après l'activation : faire un test réel d'Amis, puis dire si on publie | `ETAT.md`, `amis.md` |
 | A12 | date inconnue | Coordination | Plus tard : créer l'application développeur Spotify pour brancher la musique | `feuille-de-route.md` |
+| A13 | 24/12 | Comptes | « Mot de passe oublié » : dans Supabase, autoriser l'adresse de l'app comme adresse de retour (`https://crakizi.github.io/muscu/`) | `journal.md` 24/12 |
+| A14 | 24/12 | Comptes | « Mot de passe oublié » pour tout le monde : brancher un service d'envoi d'e-mails dans Supabase (l'envoi de base n'écrit qu'aux membres du projet, 2 e-mails par heure) ; choisir le service ensemble, certains sont payants | `journal.md` 24/12 |
+| A15 | 24/12 | Comptes | « Supprimer mon compte » : installé sur Supabase le 25/12. Reste : créer un compte d'essai (après la publication) et l'essayer en vrai | `journal.md` 24/12 |
+| A19 | 24/12 | Sécurité | Activer la double authentification (application ou clé, jamais par SMS) sur GitHub, Supabase, Google et Expo, et garder les codes de secours hors ligne | `checklist-securite.md` |
+| A20 | 24/12 | Sécurité | Activer les réglages gratuits de GitHub : analyse des secrets, blocage à l'envoi, alertes des dépendances, CodeQL, protection de `main` | `checklist-securite.md` |
+| A21 | 25/12 | Sécurité | Inscriptions ouvertes à tous sur le serveur : les fermer jusqu'à ce que l'âge, l'accord d'un parent et la politique de confidentialité soient prêts (conseillé), ou les laisser ouvertes. À faire **après** la création du compte d'essai (A15) : il continuera de marcher | `checklist-securite.md` |
 
 ## 3. Petits choix faits par Claude, à valider
 
@@ -94,15 +111,101 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V18 | 04/12 | Aucun jour marqué raté avant ta toute première séance | `accueil.md` |
 | V19 | 04/12 | « Ta semaine » toujours affichée, même quand tout est à 0 | `accueil.md` |
 
-### Nutrition (3)
+### Nutrition (59)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
 | V20 | 04/12 | Sport ou cardio prévu mais pas fait : rien ne change (la règle « pas fait = repos » ne vise que la muscu) | `ETAT.md` |
 | V21 | 05/12 | Proposition de niveau d'activité d'après les pas : un jour à plus de 50 000 pas est ignoré (faute de frappe probable) | `ETAT.md` |
 | V22 | 05/12 | Proposition de niveau d'après les pas : un jour lu par Santé avant 20 h, ou sans heure de lecture, est ignoré | `ETAT.md` |
+| V175 | 18/12 | Objectif de fibres : 30 g partout (avant : 30 dans le Journal, 25 dans Mes besoins) | `domaines/nutrition.md` |
+| V176 | 18/12 | Scanner, produit inconnu : nom + calories, protéines, glucides, lipides obligatoires (0 accepté) ; fibres, sucres, sel facultatifs et repliés ; chiffres impossibles refusés (plus de 900 kcal, plus de 100 g, sucres plus grands que les glucides) | `domaines/nutrition.md` |
+| V190 | 18/12 | Bilan du lundi : écart de moins de 50 kcal entre l'objectif proposé et l'actuel = pas de question, la carte dit seulement l'objectif | `domaines/nutrition.md` |
+| V191 | 18/12 | Bilan du lundi : repère minimum 1 500 kcal (homme) / 1 200 kcal (femme) ; en dessous, un avertissement sous le chiffre, « Accepter » reste possible | `domaines/nutrition.md` |
+| V192 | 18/12 | Bilan du lundi, premier objectif (rien d'accepté encore) : la formule de départ reste affichée jusqu'à « Accepter » ; « Garder N kcal » garde ce chiffre tel quel (il ne suit plus la formule) | `domaines/nutrition.md` |
+| V193 | 18/12 | Bilan du lundi sur iPhone : carte sous la grande carte du Journal (sur le web elle reste en haut) ; ✕ gardé = pas de réponse, rien ne change, la question revient lundi prochain | `domaines/nutrition.md` |
+| V194 | 18/12 | Pas touché : sans assez de repas notés ou de pesées (moins de 10 jours / 4 pesées), l'objectif revient à la formule comme avant, même après un « Accepter » | `domaines/nutrition.md` |
+| V205 | 18/12 | Nouveau compte : valeurs neutres (sexe non précisé = entre homme et femme ; âge, taille, poids vides, moyennes 30 ans, 170 cm, 70 kg dans les calculs ; objectif « Maintien ») et invitation « À compléter » dans le Profil | `domaines/nutrition.md` |
+| V206 | 18/12 | Compte d'avant = profil déjà enregistré ou jours notés avant le 19/12 : les valeurs d'avant sont recopiées une fois dans son profil, après la 1re synchro (objectifs identiques) | `domaines/nutrition.md` |
+| V207 | 18/12 | Régimes : De tout, Végétarien, Végétalien, Pescétarien, Halal (céto et paléo pas proposés) ; ils rangent en bas comme « Je ne mange pas » (halal : porc et alcool) | `domaines/nutrition.md` |
+| V208 | 18/12 | « Je ne mange pas » : porc, bœuf, volaille, toute viande, poisson, fruits de mer, œufs, produits laitiers, champignons, alcool + « Autre » ; dans la recherche : d'abord les autres aliments, puis « je ne mange pas », puis les allergies tout en bas | `domaines/nutrition.md` |
+| V209 | 18/12 | Allergies repliées sous une ligne qui les résume (« aucune » / « Lait, Gluten ») ; repérées d'après le nom et l'étiquette Open Food Facts ; « ⚠︎ contient : … » en couleur d'alerte | `domaines/nutrition.md` |
+| V210 | 18/12 | Courses et cuisine (replié) : budget « par semaine / par mois » dans la monnaie du pays du téléphone ; magasins proposés selon le pays (France, Espagne, États-Unis, Royaume-Uni, sinon une liste courte) + ajout libre ; 10 appareils de cuisine | `domaines/nutrition.md` |
+| V211 | 18/12 | iPhone : « Profil nutrition » en fenêtre, depuis le Profil et « Plus » du Journal ; chaque choix enregistré tout de suite (pas de bouton « Enregistrer ») | `domaines/nutrition.md` |
+| V212 | 18/12 | « Pays des aliments » rangé dans Profil › Mon profil nutrition (avant « Courses et cuisine »), pas sur la page Profil ; même réglage que le pays des magasins et de la monnaie | `domaines/nutrition.md` § 16 |
+| V213 | 18/12 | Pays deviné d'après la région du téléphone : États-Unis → base américaine, Espagne → Espagne, tout autre pays → France ; modifiable | `domaines/nutrition.md` § 16 |
+| V214 | 18/12 | Espagne : noms affichés en français, mots espagnols reconnus dans la recherche (« pollo », « arroz blanco », « pechuga de pollo ») | `domaines/nutrition.md` § 16 |
+| V215 | 18/12 | Ancien « Steak de bœuf (cuit) » (200 kcal) relié à « Boeuf, steak ou bifteck grillé/poêlé » (128 kcal) ; « Boeuf, faux-filet grillé/poêlé » (182 kcal) est plus proche mais ne contient pas « steak » ; les lignes déjà notées gardent 200 kcal | `domaines/nutrition.md` § 16 |
+| V216 | 18/12 | Ordre de la recherche : récents, mes aliments, puis la base (nom qui commence par le mot, aliments bruts avant les plats, noms courts d'abord), 50 au plus ; les 83 anciens aliments en double ne sont plus proposés (gardés pour le frigo et les recettes) ; whey, créatine, queso fresco gardés | `domaines/nutrition.md` § 16 |
+| V217 | 18/12 | Pastilles CRU (vert pâle) / CUIT (orange pâle), rien quand l'état est sans objet (huile, fromage) ; « Source : … » sous les calories de la fiche ; « produit de marque » dans la liste pour Open Food Facts | `domaines/nutrition.md` § 16 |
+| V218 | 18/12 | Bouton « Produits de marque (en ligne) : « riz » » à la place de « Chercher … sur Open Food Facts » (iPhone : à partir de 3 lettres) | `domaines/nutrition.md` § 16 |
+| V219 | 18/12 | « Sources des données » : feuille sur le web, liste dépliée sur place sur l'iPhone | `domaines/nutrition.md` § 16 |
+| V220 | 18/12 | iPhone, Journal : la pastille « 🏋️ Jour muscu · prévu ▾ » s'ouvre en feuille « Type du jour » : « Auto » (ce que l'app déduit) puis Muscu, Sport, Cardio, Repos ; toucher une ligne enregistre et ferme | `domaines/nutrition.md` § 17 |
+| V221 | 18/12 | iPhone : le poids se note par « Plus » › « Noter mon poids » (fenêtre iOS avec le clavier des chiffres), pas de pastille poids sur le journal iPhone (le web en a une) | `domaines/nutrition.md` § 17 |
+| V222 | 18/12 | iPhone, « Copier hier » : feuille avec la liste d'hier tout cochée (on peut décocher), ‹ › pour un autre jour, bouton « Copier N aliments · X kcal » ; « Même chose qu'hier » ouvre la même feuille (sur le web, un toucher copie tout) | `domaines/nutrition.md` § 17 |
+| V223 | 18/12 | iPhone, « Ajouter » : deux boutons « ★ Favoris » et « ⚡ Ajout rapide » sous la recherche, seulement quand le champ est vide (pas d'onglets comme sur le web) | `domaines/nutrition.md` § 17 |
+| V224 | 18/12 | iPhone, favoris : un toucher ajoute tout le favori au repas choisi (sans confirmation) ; appui long = supprimer ; créé par « Plus » › « Enregistrer en favori » pour toute la journée, nom proposé = le repas si tout y est, sinon « Ma journée » | `domaines/nutrition.md` § 17 |
+| V225 | 18/12 | « Plus » du Journal iPhone ne montre que ce qui sert ce jour-là : Copier hier (si hier a des aliments), poids (jamais pour un jour à venir), Enregistrer en favori (si la journée n'est pas vide), Profil nutrition, Version complète | `domaines/nutrition.md` § 17 |
+| V226 | 18/12 | Frigo : un aliment noté sous le nom d'une fiche de la base retire aussi ce qui est rangé sous l'ancien nom de l'app (et l'inverse) ; comme avant, « Blanc de poulet (cru) » au frigo est aussi retiré quand on mange du poulet cuit (le frigo ne distingue pas cru / cuit) | `domaines/nutrition.md` § 17 |
+| V231 | 19/12 | Huile : un seul mot par cran du curseur (Rien, Un peu, Moyen, Beaucoup, Très gras) ; les cuillères ne s'affichent que dans « Autre quantité » (remarque de Vuthy sur la maquette 1) | `domaines/nutrition.md` § 18 |
+| V232 | 19/12 | Huile : un aliment « grillé/poêlé » de la table officielle garde la ligne Huile (la table compte la viande sans matière grasse) | `domaines/nutrition.md` § 18 |
+| V233 | 19/12 | Huile, friture : on compte l'écart de la table officielle entre la version frite et la version nature ; sans cette donnée, « Beaucoup » | `domaines/nutrition.md` § 18 |
+| V234 | 19/12 | Huile : four ou air fryer = moitié de la quantité de la poêle | `domaines/nutrition.md` § 18 |
+| V235 | 19/12 | Huile : la ligne est toujours notée « Huile d'olive » (les huiles ont presque les mêmes calories) | `domaines/nutrition.md` § 18 |
+| V236 | 19/12 | Spray : 5 kcal par pulvérisation ; beurre : 33 / 100 / 200 / 300 kcal selon le cran | `domaines/nutrition.md` § 18 |
+| V237 | 19/12 | « Ne plus proposer » après « Rien » 3 fois : le compteur ignore ce qui est cuit à l'eau (riz, pâtes…) | `domaines/nutrition.md` § 18 |
+| V238 | 19/12 | Huile : les aliments sont regroupés par familles (viande, poisson, œufs, légumes, féculents…) pour choisir le cran de départ | `domaines/nutrition.md` § 18 |
+| V239 | 19/12 | Huile : changer les grammes de l'aliment ne change pas l'huile ; un favori enregistré garde l'huile mais perd le lien avec l'aliment | `domaines/nutrition.md` § 18 |
+| V240 | 19/12 | Huile : pas de ligne sous un ajout rapide en kcal ni sous « Mes aliments » | `domaines/nutrition.md` § 18 |
+| V241 | 19/12 | Lisser un écart : glucides et lipides baissent au prorata, les protéines ne bougent pas | `domaines/nutrition.md` § 19 |
+| V242 | 19/12 | Lisser un écart : jamais proposé en prise de masse | `domaines/nutrition.md` § 19 |
+| V243 | 19/12 | Lisser un écart : pas de nouvelle carte pendant un lissage en cours | `domaines/nutrition.md` § 19 |
+| V244 | 19/12 | Lisser un écart : l'objectif du jour ne descend jamais sous 1 500 kcal (homme) ou 1 200 kcal (femme) | `domaines/nutrition.md` § 19 |
+| V245 | 19/12 | Lisser un écart : « Arrêter » sans confirmation (on peut toujours recommencer) | `domaines/nutrition.md` § 19 |
+| V246 | 19/12 | Lisser un écart : la carte reste visible toute la journée du lendemain | `domaines/nutrition.md` § 19 |
+| V247 | 19/12 | Compléments : liste vide au départ, avec des exemples à toucher (Créatine 5 g avec rappel, Whey 30 g, Vitamine D, Oméga-3, Magnésium, Multivitamine, « Autre ») ; dose seulement pour la créatine et la whey | `domaines/nutrition.md` § 20 |
+| V248 | 19/12 | Compléments : la whey cochée va dans le journal « sans repas » (pour ne pas fausser les repas restants), avec les valeurs de l'aliment « Whey protéine » de l'app | `domaines/nutrition.md` § 20 |
+| V249 | 19/12 | Compléments : la ligne s'affiche aujourd'hui et les jours passés, pas les jours à venir ; la carte « Créatine prise aujourd'hui ? » reste jusqu'à « Oui » ou « Plus tard » ; seule la créatine a un rappel | `domaines/nutrition.md` § 20 |
+| V250 | 19/12 | Compléments : « Pro (essai) » est une case tout en bas du Profil ; les compléments sont une carte du Profil nutrition ; la carte créatine est sur l'onglet Séance après une séance finie (pas dans l'écran de fin de séance) | `domaines/nutrition.md` § 20 |
+| V271 | 19/12 | Huile : pas de ligne quand l'aliment cuit a déjà plus de 5 g de lipides pour 100 g (légumes, légumineuses, féculents) ou plus de 20 g (viandes, poissons, œufs) : le gras est déjà compté | `domaines/nutrition.md` § 18 |
+| V272 | 19/12 | Huile : pas de ligne sous les produits tout prêts (appertisé, conserve, préemballé, en sauce, dauphine, wedges, croquette, purée, plat cuisiné…) ; les surgelés nature gardent la ligne | `domaines/nutrition.md` § 18 |
+| V273 | 19/12 | Huile : pas de ligne sous les fruits cuits (compote, pomme rôtie…) ; la banane plantain reste un féculent | `domaines/nutrition.md` § 18 |
+| V274 | 19/12 | Huile : toutes les pommes de terre et racines cuites (patate douce, manioc, igname…) partent de « Rien », même rôties | `domaines/nutrition.md` § 18 |
+| V275 | 19/12 | Lisser un écart : si l'objectif passe en prise de masse pendant un lissage, le lissage est mis de côté (pas effacé) et reprend si on revient en maintien ou en sèche pendant les jours prévus | `domaines/nutrition.md` § 19 |
+| V279 | 19/12 | Journal iPhone : la bande des jours remplace les flèches ‹ › « jour d'avant / jour d'après » de la pastille du type de jour (comme le web, où la pastille n'a pas de flèches) ; le bouton « Aujourd'hui » reste à côté de la pastille | `domaines/nutrition.md` § 17 |
+| V280 | 19/12 | Journal iPhone : seulement la bande ; la ligne au-dessus de la bande du web (🔥 jours notés d'affilée, 📊 « Ma semaine », calendrier en touchant le titre) n'est pas reprise sur l'iPhone, pour rester simple | `domaines/nutrition.md` § 17 |
 
-### Muscu (145)
+### Cuisine (25)
+
+| N° | Date | Choix | Source |
+|---|---|---|---|
+| V460 | 25/12 | Dates proposées toujours avec « ≈ », toujours la durée la plus courte des sources officielles ; pas de source = la personne écrit la date (beurre, fromage dur, yaourt fermé, épicerie, beaucoup de fruits) | `cuisine.md` § 14 (frigo) |
+| V461 | 25/12 | Œuf dur 4 jours, blanc ou jaune cru 1 jour, poisson fumé 3 jours, salade et herbes 3 jours (les sources donnent parfois plus) | `cuisine.md` § 14 (frigo) |
+| V462 | 25/12 | « Tu utilises beaucoup ton frigo » : après 4 jours d'usage sur 14 (un seul chiffre à changer dans le code) | `cuisine.md` § 14 (frigo) |
+| V463 | 25/12 | Glisser puis « Mangé » ouvre « Combien ? » ; jusqu'au bout = tout mangé ; « Annuler » reste 5 secondes | `cuisine.md` § 14 (frigo) |
+| V464 | 25/12 | Placard sans peser : « Fini » ne note rien au journal | `cuisine.md` § 14 (frigo) |
+| V465 | 25/12 | Deux paquets du même produit avec des dates différentes = deux lignes ; le plus proche de sa date part en premier | `cuisine.md` § 14 (frigo) |
+| V466 | 25/12 | Rappel « sortir du congélateur » la veille à 18 h ; après 18 h, « demain » n'est plus proposé | `cuisine.md` § 14 (frigo) |
+| V467 | 25/12 | La viande prise au frigo est notée avec les valeurs de la viande crue | `cuisine.md` § 14 (frigo) |
+| V468 | 25/12 | Cartes du frigo claires ; seules la ligne « à ranger » et la barre « Annuler » sont foncées | `cuisine.md` § 14 (frigo) |
+| V469 | 25/12 | « Décrire ou photographier mes courses » devient un lien en bas d'Ajouter | `cuisine.md` § 14 (frigo) |
+| V470 | 25/12 | Liste de courses : les quantités de la diète et des recettes s'additionnent, ce qui est déjà chez soi est retiré ; un produit acheté depuis moins de 7 jours n'est pas redemandé | `cuisine.md` § 14 (courses) |
+| V471 | 25/12 | Prix : celui de la personne d'abord, sinon le prix moyen officiel du pays (novembre 2026 ; France, États-Unis, Royaume-Uni). Espagne : aucun prix pour l'instant | `cuisine.md` § 14 (courses) |
+| V472 | 25/12 | Prix inconnus nommés, jamais comptés zéro ; deux monnaies ne sont jamais additionnées | `cuisine.md` § 14 (courses) |
+| V473 | 25/12 | Ma semaine : calories du jour à 5 % près ; protéines jamais en dessous de l'objectif quand c'est possible, sinon c'est dit | `cuisine.md` § 14 (semaine) |
+| V474 | 25/12 | Habitude = aliment pris au moins la moitié des jours notés (4 au minimum) ; « ne prend jamais » seulement après 21 jours notés sur 28 | `cuisine.md` § 14 (semaine) |
+| V475 | 25/12 | Économiser remplace un aliment par un autre du même groupe, jamais les habitudes ni les recettes de la personne | `cuisine.md` § 14 (semaine) |
+| V476 | 25/12 | Pas deux fois la même viande ou le même poisson dans la journée ; une même recette 2 fois par semaine au plus | `cuisine.md` § 14 (semaine) |
+| V477 | 25/12 | Un seul budget pour la Cuisine et le profil ; un budget au mois est ramené à la semaine | `cuisine.md` § 14 (semaine) |
+| V478 | 25/12 | Une nouvelle semaine commence aujourd'hui, pas lundi | `cuisine.md` § 14 (semaine) |
+| V479 | 25/12 | Allergie : jamais proposé, jamais ajouté aux courses ; un produit scanné sans étiquette d'allergènes est « à vérifier » | `cuisine.md` § 14 (allergies) |
+| V480 | 25/12 | « Je ne mange pas » : jamais proposé, mais « Ajouter quand même ? » dans sa propre recette | `cuisine.md` § 14 (allergies) |
+| V481 | 25/12 | « Nouvelle préparation », l'ancien plan détaillé et les jours passés sont repliés en bas de Ma semaine | `cuisine.md` § 14 (rangement) |
+| V482 | 25/12 | « Nouvelles idées » est dans Explorer › Recettes ; « Budget et prix » est replié dans Courses | `cuisine.md` § 14 (rangement) |
+| V483 | 25/12 | La carte « à finir vite » de l'Accueil n'apparaît plus que si la personne la choisit | `cuisine.md` § 14 (rangement) |
+| V484 | 25/12 | Une recette sans photo montre un dessin simple en attendant | `cuisine.md` § 14 (rangement) |
+
+### Muscu (213)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -144,7 +247,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V59 | 06/12 | Séance iPhone : paliers des « très gros records » (développé couché 100 / 140 kg, squat 140 / 180 / 200, soulevé de terre 180 / 200 / 250) ; 100, 140, 180 et 200 viennent de Vuthy, les autres valeurs de Claude | `muscu.md`, `ETAT.md` |
 | V60 | 06/12 | Séance iPhone : 🥈 « meilleur de l'année » = les 12 derniers mois | `muscu.md`, `ETAT.md` |
 | V61 | 06/12 | Séance iPhone : son et vibration du record allumés par défaut | `muscu.md`, `ETAT.md` |
-| V62 | 06/12 | Séance iPhone : « Annuler » visible 5 secondes ; « Retirer » une série validée enlève aussi la ligne | `muscu.md`, `ETAT.md` |
+| V62 | 06/12 | Séance iPhone : « Annuler » visible 5 secondes ; « Retirer » une série validée enlève aussi la ligne (« Annuler » 5 s confirmé par la décision 7 du 18/12) | `muscu.md`, `ETAT.md` |
 | V64 | 06/12 | Séance iPhone : fiche : « Erreurs fréquentes » reprises seulement pour une liste fermée de variantes | `muscu.md`, `ETAT.md` |
 | V65 | 06/12 | Séance iPhone : fiche ouverte hors séance : le bloc s'appelle « Réglages » (variante, repos, reps visées) | `muscu.md`, `ETAT.md` |
 | V66 | 06/12 | Séance iPhone : Classement : phrase spéciale pour la poulie et les exercices sans charge, sans bouton « Ajouter des amis » | `muscu.md`, `ETAT.md` |
@@ -244,20 +347,125 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V167 | 17/12 | Séance web pareille que l'iPhone : le bouton « Liste / Salle 3D » du haut est retiré de l'écran ; la Salle 3D s'ouvre depuis le menu du titre (pendant) et depuis la feuille du lieu (avant) | `muscu.md` § 33 |
 | V168 | 17/12 | Séance web : la case « Date », la ligne des calories, « Modifier » et la durée « N min ▾ » rangés dans le menu du titre « Nom ▾ » (Changer la date, Calories de la séance, Corriger la durée…) | `muscu.md` § 33 |
 | V169 | 17/12 | Séance web : le mannequin des muscles, « Dernière fois (date) @RIR » et la pastille « Objectif » ne sont plus sur la carte : colonne PRÉCÉDENT, chiffres proposés en gris et fiche de l'exercice | `muscu.md` § 33 |
-| V170 | 17/12 | Séance web : les boutons − / + , le dessin des disques et les pastilles RIR / Échauff. passent dans le pavé (− / + , « Par côté : … », types de série, RIR) | `muscu.md` § 33 |
+| V170 | 17/12 | Séance web : les boutons − / + , le dessin des disques et les pastilles RIR / Échauff. passent dans le pavé (− / + , « Par côté : … », types de série, RIR) (types de série : remplacé le 18/12, décision 8, ils sortent du pavé) | `muscu.md` § 33 |
 | V171 | 17/12 | Séance web : le gros bouton « ✓ 105 kg × 8 » remplacé par un ✓ sur chaque ligne ; « Fini » dans le menu ⋯ ; « Terminer la séance » du bas remonté dans l'en-tête | `muscu.md` § 33 |
 | V172 | 17/12 | Séance web : ▲ seulement quand c'est mieux que la dernière fois (les ＝ et ▼ du web retirés de l'affichage) | `muscu.md` § 33 |
 | V173 | 17/12 | Séance web : repos dans la barre du bas comme l'iPhone (« Repos », gros temps, −15 s, +15 s, « Passer » ; à la fin « C'est reparti ! » + « OK ») ; le ✕ devient « Passer » | `muscu.md` § 33 |
 | V174 | 17/12 | Séance web : le web n'a pas « ⌄ réduire la séance » (pastille de l'iPhone) ; la barre Musique reste en haut de l'onglet | `muscu.md` § 33 |
+| V251 | 19/12 | Salles connues : le matériel coché pour chaque genre de salle (complète, quartier, force, cross-training, petite salle) | `domaines/muscu.md` § 34 |
+| V252 | 19/12 | Salles connues : ce qui n'existe que « dans certains clubs » d'une enseigne n'est pas coché | `domaines/muscu.md` § 34 |
+| V253 | 19/12 | Salles connues : Planet Fitness rangée en « salle de quartier » | `domaines/muscu.md` § 34 |
+| V254 | 19/12 | Salles connues : une chaîne présente dans plusieurs pays = une seule entrée | `domaines/muscu.md` § 34 |
+| V255 | 19/12 | Salles connues : la carte « Vérifie dans ta salle » reste jusqu'au « OK » | `domaines/muscu.md` § 34 |
+| V256 | 19/12 | Salles connues : le pays proposé d'abord vient de la langue du téléphone (anglais → États-Unis) | `domaines/muscu.md` § 34 |
+| V257 | 19/12 | Salles connues : « Salle indépendante / autre » placée en bas de la liste | `domaines/muscu.md` § 34 |
+| V258 | 19/12 | Salles connues : pas de bouton « Aucune » | `domaines/muscu.md` § 34 |
+| V259 | 19/12 | Salles connues : choisir une enseigne vaut réponse à la question « où t'entraînes-tu ? » | `domaines/muscu.md` § 34 |
+| V260 | 19/12 | Salles connues : la ligne du Profil n'affiche pas le nom de l'enseigne | `domaines/muscu.md` § 34 |
+| V261 | 19/12 | Salles connues : clever fit en « salle de quartier », Fitness Park en « salle complète » | `domaines/muscu.md` § 34 |
+| V262 | 19/12 | Salles connues : deux « Changer » sur Ma salle (l'enseigne et le matériel) | `domaines/muscu.md` § 34 |
+| V276 | 19/12 | Pavé de la séance web : quand aucun disque ne rentre (21 kg sur une barre de 20 kg), « Par côté : (+0,5 à compléter) », comme l'iPhone ; « Barre seule » seulement si la charge est égale à la barre | `domaines/muscu.md` § 35 |
+| V277 | 19/12 | Séance web : la pastille « Objectif … » et son « ? » sont en haut de l'onglet « Exercice » de la fiche, au-dessus du mannequin (sur l'iPhone, sous « La dernière fois ») | `domaines/muscu.md` § 35 |
+| V278 | 19/12 | La pastille « Objectif … » n'apparaît dans la fiche de l'exercice que pendant une séance, comme sur l'iPhone | `domaines/muscu.md` § 35 |
+| V281 | 19/12 | la voix compte le décompte **à la place** des bips (pas les deux en même temps). | `domaines/muscu.md` § 36 |
+| V282 | 19/12 | vibration seule → pas de bip ni de voix, seulement une petite vibration par seconde. | `domaines/muscu.md` § 36 |
+| V283 | 19/12 | les 5 sons : Classique (le son actuel), Gong doux, Cloche, Bip, Carillon ; créés pour l'app. | `domaines/muscu.md` § 36 |
+| V284 | 19/12 | volumes 35 / 60 / 90 % du son de l'app ; Moyen au départ. | `domaines/muscu.md` § 36 |
+| V285 | 19/12 | allumer le décompte, la voix, changer de son ou de volume le fait entendre tout de suite. | `domaines/muscu.md` § 36 |
+| V286 | 19/12 | « Couper tous les sons et vibrations » et « Couper toutes les notifications » se remettent d'un toucher (« Remettre ») sans confirmation ; seule la coupure des notifications demande confirmation (décision). | `domaines/muscu.md` § 36 |
+| V287 | 19/12 | profils : Discret = fin du repos ; Normal = + relance ; Coach = + rappels de séance. Ils ne citent que ce qui marche (records, bilans, pesée, repas, amis viendront avec leur fonction). | `domaines/muscu.md` § 36 |
+| V288 | 19/12 | Rappel de séance : 18 h par défaut, heures de 5 h à 23 h 30 par demi-heure ; en « jours du programme », les heures restent réglables jour par jour. | `domaines/muscu.md` § 36 |
+| V289 | 19/12 | relance à 18 h, 7 jours après la dernière séance ; texte « Ça fait une semaine. On reprend en douceur ? ». | `domaines/muscu.md` § 36 |
+| V290 | 19/12 | la voix est proposée **à la fin de la prochaine séance terminée** si elle n'a jamais été proposée (les gens qui ont déjà des séances la verront aussi une fois), web et iPhone ; « Oui, essayer » la fait entendre. | `domaines/muscu.md` § 36 |
+| V291 | 19/12 | notification de fin du repos : elle dépend maintenant de « Fin du repos » (Notifications) ; avec « Vibration seule », elle arrive **sans son** (avant : pas de notification du tout). | `domaines/muscu.md` § 36 |
+| V292 | 19/12 | « Vibration des boutons » éteinte coupe aussi les petites vibrations des écrans natifs (Nutrition, fiche, Remplacer…), pas celles de la fin du repos, de la série cochée ni du record (réglées à part). | `domaines/muscu.md` § 36 |
+| V293 | 19/12 | web : la voix et les bips passent par-dessus la musique sans la baisser (le navigateur ne le permet pas) ; vibrations seulement sur Android. | `domaines/muscu.md` § 36 |
+| V294 | 19/12 | la case « Réglages » du Profil web est placée avant la carte Séance (pas de liste « Réglages » complète comme sur la planche : Compte, Langue… n'existent pas encore). | `domaines/muscu.md` § 36 |
+| V295 | 19/12 | l'iPhone garde les sons comme avant **même en mode silencieux** quand l'app est ouverte (réglage audio déjà en place depuis le 29/11). | `domaines/muscu.md` § 36 |
+| V301 | 19/12 | seuils du « C'est bon ? » : charge > 1,5 × l'habitude et au moins 10 kg de plus ; reps > 2 × et au moins 10 de plus ; durée > 3 × et au moins 1 min de plus ; distance > 3 × et au moins 5 km de plus ; sans habitude : plus de 500 kg, 100 reps, 1 h ou 100 km. Une charge ajoutée (lesté) sans habitude suit les plafonds. Pas de question en corrigeant une série déjà notée, ni dans « Noter une séance passée » / « Modifier la séance ». | `domaines/muscu.md` § 37 |
+| V302 | 19/12 | carte « Mes données » : 3 boutons visibles ; l'ancien « Copier une sauvegarde » devient le lien « Copier en texte ». | `domaines/muscu.md` § 37 |
+| V303 | 19/12 | les clés secrètes (clé IA, clé des photos, jetons Spotify) ne vont jamais dans le fichier ; à la restauration, celles de l'app restent. « Copier en texte » les contient toujours, comme avant. **Dernière phrase remplacée le 20/12 par V331** (le texte copié n'a plus les clés). | `domaines/muscu.md` § 37 |
+| V304 | 19/12 | restaurer ajoute ce qui manque ; un élément différent garde la version de l'app, sauf « Remplacer aussi » + confirmation. Pas de mélange à l'intérieur d'un même jour (le jour est gardé ou remplacé en entier). | `domaines/muscu.md` § 37 |
+| V305 | 19/12 | deux tableaux au choix (séances, repas) plutôt qu'un seul ; la séance en cours n'y est pas ; la note de séance sur la 1re ligne de chaque séance ; Unité « kg », « kg (lest) », « kg (aide) ». | `domaines/muscu.md` § 37 |
+| V306 | 19/12 | une séance en cours dans le fichier n'est pas remise si une séance est déjà en cours. | `domaines/muscu.md` § 37 |
+| V307 | 19/12 | la confirmation « Retirer … ? » reste avant le retrait d'un exercice ; « Annuler » s'ajoute après. | `domaines/muscu.md` § 37 |
+| V308 | 19/12 | iPhone, « Terminer » › « Les retirer » : « Annuler » aussi, visible si on revient à la séance dans les 5 s. | `domaines/muscu.md` § 37 |
+| V311 | 20/12 | rest-pause / myo-reps : records et 1RM comptent la **plus longue mini-série** (6+3+2 = un 6), pas le total ; le volume compte le total. | `domaines/muscu.md` § 38 |
+| V312 | 20/12 | partielles et négatives : jamais de record, de 1RM ni de base pour la charge conseillée (comptées dans le volume et le nombre de séries). | `domaines/muscu.md` § 38 |
+| V313 | 20/12 | lettres RP, M, P, T, ½, A, N dans la colonne SÉRIE, en gris neutre (jamais de rouge) ; W orange, D bleu, F rouge restent comme avant. | `domaines/muscu.md` § 38 |
+| V314 | 20/12 | toucher le numéro ouvre toujours la feuille (avant : 1re case ou bulle du record) ; « Voir le record » est dans la feuille. | `domaines/muscu.md` § 38 |
+| V315 | 20/12 | choisir rest-pause / myo-reps sur une ligne à faire ouvre directement ses reps. | `domaines/muscu.md` § 38 |
+| V316 | 20/12 | au plus 8 mini-séries de 3 chiffres ; une série normale tapée « 6+3+2 » garde seulement le total. | `domaines/muscu.md` § 38 |
+| V321 | 20/12 | stockage en kg pleine précision ; affichage lb au centième si la valeur a été tapée en lb, sinon au dixième ; un champ pas retouché n'est jamais réenregistré. | `domaines/muscu.md` § 39 |
+| V322 | 20/12 | pays en livres : États-Unis, Porto Rico, Liberia, Birmanie (Royaume-Uni en kg, pas de « stones »). | `domaines/muscu.md` § 39 |
+| V323 | 20/12 | les charges venues des kg (gris, charge conseillée, échauffement) sont arrondies à 5 lb, sauf si déjà « propres » au demi-livre ; au moins 2,5 lb. | `domaines/muscu.md` § 39 |
+| V324 | 20/12 | barre EZ 25 lb par défaut en lb ; Smith toujours à régler. | `domaines/muscu.md` § 39 |
+| V325 | 20/12 | en lb, ± 5 lb pour tout le matériel ; « Plus petit disque » des Réglages muscu remplacé par « 2,5 lb ». | `domaines/muscu.md` § 39 |
+| V326 | 20/12 | proposition du voyage dans les deux sens (un compte en lb en Europe reçoit « Passer en kg ? ») ; seules les charges changent, jamais le poids du corps. | `domaines/muscu.md` § 39 |
+| V327 | 20/12 | ligne « Unités » dans Réglages du Profil, sous Sons et vibrations ; Réglages muscu y renvoie. | `domaines/muscu.md` § 39 |
+| V328 | 20/12 | tableau pour Excel toujours en kg (colonne Unité), arrondi au centième. | `domaines/muscu.md` § 39 |
+| V329 | 20/12 | l'ancienne carte d'exercice web (`program.js`) et le champ « Cran de charge (kg) » ne sont pas convertis. **En partie remplacé le 20/12 par V334** (la carte passe en lb ; le cran reste en kg). | `domaines/muscu.md` § 39 |
+| V330 | 20/12 | compte neuf = pas de version de profil et profil encore neutre ; son unité est écrite au premier enregistrement du profil. | `domaines/muscu.md` § 39 |
+| V331 | 20/12 | « Copier en texte » et le texte de secours de « Sauvegarder » sans les clés secrètes, comme le fichier (remplace V303, où le texte les contenait encore). | `domaines/muscu.md` § 40 |
+| V332 | 20/12 | « C'est bon ? » ignore l'échauffement du jour ; les séances d'avant suivent toujours le réglage « Échauffement dans les stats ». | `domaines/muscu.md` § 40 |
+| V333 | 20/12 | rest-pause / myo-reps comparés à « d'habitude » par la plus longue mini-série (même règle que les records). | `domaines/muscu.md` § 40 |
+| V334 | 20/12 | la carte de la Salle 3D passe en lb (remplace V329 pour cette carte ; le champ « Cran de charge (kg) » reste en kg) ; sur cette carte, les disques dessinés restent en kg (l'onglet Séance montre les disques en livres). | `domaines/muscu.md` § 40 |
+| V335 | 20/12 | poids du corps en kg arrondi au dixième à l'affichage seulement ; sur iPhone, enregistrer sans retoucher garde maintenant la valeur exacte (avant : arrondie au dixième). | `domaines/muscu.md` § 40 |
+| V336 | 23/12 | fichier sans unité écrite = kg ; la question « C'était en lb ? » reste toujours visible dans l'aperçu (un toucher), le réglage kg / lb de « Corriger » pilote la même chose. | `domaines/muscu.md` § 41 |
+| V337 | 23/12 | date en chiffres (03/04/2024) : l'ordre se décide sur tout le fichier ; si rien ne tranche, jour d'abord ; « Corriger » montre ce que ça donne (« = 3 avril 2024 »). | `domaines/muscu.md` § 41 |
+| V338 | 23/12 | doublon = une séance déjà là qui commence à moins d'une minute : laissée de côté, jamais remplacée ; une séance de tableau sans heure commence à minuit. | `domaines/muscu.md` § 41 |
+| V339 | 23/12 | durée absente du fichier : aucune durée affichée (rien d'inventé). | `domaines/muscu.md` § 41 |
+| V340 | 23/12 | effort noté en RPE dans le fichier : reps en réserve = 10 − RPE, entre 0 et 5 ; rien pour un échauffement. | `domaines/muscu.md` § 41 |
+| V341 | 23/12 | valeur « bizarre » : plus de 500 kg, 100 reps, 3 h ou 100 km, date future ou avant 1990. | `domaines/muscu.md` § 41 |
+| V342 | 23/12 | exercice inconnu sans proposition : il faut en choisir un ou créer le sien avant « Ajouter ». | `domaines/muscu.md` § 41 |
+| V343 | 23/12 | annuler (30 jours) retire les séances et les exercices créés par l'import, sauf ceux utilisés ailleurs depuis ; les variantes créées restent dans la liste. | `domaines/muscu.md` § 41 |
+| V344 | 23/12 | chiffres sans nom de colonne clair : l'app ne devine pas charge ou reps, elle demande ; date et exercice sont devinés aussi par le contenu. | `domaines/muscu.md` § 41 |
+| V345 | 23/12 | l'assistant a le fond rose de la Séance, et la barre du bas allume Progrès (là où vit l'historique). | `domaines/muscu.md` § 41 |
+| V346 | 23/12 | tableau pour Excel : deux colonnes ajoutées à la fin (début et fin de la séance) pour pouvoir le relire sans perte. | `domaines/muscu.md` § 41 |
+| V347 | 23/12 | la séance ouverte est une page (plus une feuille du bas), avec « ‹ Historique » ou « ‹ Accueil » pour revenir. | `domaines/muscu.md` § 42 |
+| V348 | 23/12 | échauffement marqué « W », comme dans la séance en cours (la maquette montrait « É »). | `domaines/muscu.md` § 42 |
+| V349 | 23/12 | phrase de fin : « Ton record « exercice » passe de 800 à 85 kg (et N autres records changent). » ; un record de charge est nommé en premier. | `domaines/muscu.md` § 42 |
+| V350 | 23/12 | « Annuler cet import » garde les séances corrigées à la main, et la fenêtre dit combien restent. | `domaines/muscu.md` § 42 |
+| V351 | 23/12 | une séance du programme à qui on donne un nom libre reste cette séance du programme (prochaine séance, durée habituelle, « même routine ») ; lui donner le nom d'une autre séance du programme la change vraiment, et la phrase de fin le dit. | `domaines/muscu.md` § 42 |
+| V352 | 23/12 | remplacer par un exercice qui se note autrement (durée au lieu de poids × reps) : prévenu avant, puis les séries sont vidées et à remplir. | `domaines/muscu.md` § 42 |
+| V353 | 23/12 | séries gardées pour la prochaine fois : ajouter après coup une série à cet exercice en retire une du reste à faire. | `domaines/muscu.md` § 42 |
+| V354 | 23/12 | séance changée ou supprimée sur un autre appareil pendant la correction : l'app demande « L'autre version » ou « Ma correction », elle ne fusionne pas. | `domaines/muscu.md` § 42 |
+| V355 | 23/12 | série ajoutée mais pas remplie : « Compléter » ou « Enregistrer sans elle ». | `domaines/muscu.md` § 42 |
+| V356 | 23/12 | brouillon gardé seulement sur l'appareil où on l'a commencé, sans limite de temps, un par séance. | `domaines/muscu.md` § 42 |
+| V357 | 23/12 | changer la date garde l'heure des séries par rapport au début ; changer la durée oublie les pauses notées (la durée tapée est la durée affichée). | `domaines/muscu.md` § 42 |
+
+### Sécurité et comptes (18)
+| N° | Date | Choix | Source |
+|---|---|---|---|
+| V430 | 24/12 | après « Se déconnecter », l'app est vide ; les données du compte restent sur l'appareil, cachées, et reviennent à sa reconnexion (rien n'est effacé ; quelqu'un qui fouille l'appareil avec des outils pourrait encore les lire). | `journal.md` 24/12 |
+| V431 | 24/12 | des notes prises sans compte sur un appareil qui a déjà servi à un compte ne sont ajoutées qu'après « Oui, elles sont à moi » ; demandé une seule fois, puis dans Profil. | `journal.md` 24/12 |
+| V432 | 24/12 | ancienne version déconnectée : le compte est reconnu s'il a la même séance ou la même journée, sinon c'est à la personne de dire que c'est à elle. | `journal.md` 24/12 |
+| V433 | 24/12 | session expirée : les données restent visibles, avec « Se déconnecter de cet appareil » à côté. | `journal.md` 24/12 |
+| V434 | 24/12 | quand on ajoute des notes à un compte, ce que le compte a déjà est gardé ; les notes ne font que compléter. | `journal.md` 24/12 |
+| V435 | 24/12 | photos de physique séparées par compte ; photos de plats générées et photos d'exercices perso encore communes à l'appareil. | `journal.md` 24/12 |
+| V436 | 24/12 | une sauvegarde dont un nom de document contient `<`, `>` ou `"` est refusée en entier (l'app n'en crée jamais). | `journal.md` 24/12 |
+| V437 | 24/12 | « Supprimer mon compte » est un petit lien gris sous « Se déconnecter », en deux écrans, le mot de passe est redemandé à la fin. | `journal.md` 24/12 |
+| V438 | 24/12 | les données gardées sur l'appareil après la suppression deviennent des notes sans compte : elles vont dans le prochain compte créé ici, ou après un « oui » si l'appareil a déjà un autre compte. | `journal.md` 24/12 |
+| V439 | 24/12 | nouveau mot de passe : 8 caractères au moins (la création de compte garde sa règle actuelle). | `journal.md` 24/12 |
+| V440 | 24/12 | si on décoche « Garder mes données sur cet appareil », les photos de physique et d'exercices perso du compte partent aussi. | `journal.md` 24/12 |
+| V441 | 24/12 | « Se déconnecter de tous mes appareils… » : petit lien gris sous « Se déconnecter », avec une question avant. Les autres appareils se ferment en une heure au plus. | `journal.md` 24/12 |
+| V442 | 24/12 | limites par compte : 1 Mo par note, 20 000 notes, 25 Mo en tout. | `dev/migrations/2026-12-24-2-limites.sql` |
+| V443 | 24/12 | note refusée par le serveur : elle reste sur l'appareil, avec un bandeau (« trop lourde » ou « espace en ligne plein »). | `journal.md` 24/12 |
+| V444 | 24/12 | sauvegarde de plus de 30 Mo refusée ; appareil plein pendant une restauration : rien n'est changé, et c'est dit. | `journal.md` 24/12 |
+| V445 | 24/12 | profil sans âge, taille ou poids : cases vides, l'app demande de les remplir (avant : des valeurs d'exemple). | `journal.md` 24/12 |
+| V446 | 24/12 | moins de 18 ans : pas d'objectif de perte de poids ni de déficit de calories, poids caché par défaut dans tout ce qui est partagé. Pas codé. | `checklist-securite.md` |
+| V447 | 24/12 | les clés écrites dans une ancienne sauvegarde ne sont plus reprises (un fichier piégé pouvait mettre la sienne) ; l'app le dit. | `journal.md` 24/12 |
+| V448 | 24/12 | accord à l'inscription : « Non merci, je note à la main » crée quand même le compte, sans aucune analyse ; se change dans Profil (« Analyse des repas et conseils : Couper / Activer »). Le texte cite aussi le sommeil et l'humeur, envoyés pour le bilan. | `journal.md` 25/12 |
+| V449 | 25/12 | Mon entraînement : la question « Tu fais un autre sport ? » n'est pas posée si l'app sert à la nutrition seule, si un sport est déjà noté sur 4 semaines, ou si l'analyse est coupée ; niveaux expliqués : moins de 6 mois, 6 mois à 3 ans, plus de 3 ans | `journal.md` 25/12 |
 
 ### Langues (4)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
-| V175 | 18/12 | Une personne qui a déjà des données garde la langue de son téléphone sans voir l'écran « Choisis ta langue » (seule une app neuve le montre) | `superpowers/specs/2026-12-17-langues-design.md` |
-| V176 | 18/12 | Langue et unités gardées sur l'appareil, comme le thème (pas dans le compte) : un 2ᵉ appareil reprend la langue de son téléphone | idem |
-| V177 | 18/12 | Unités : livres et miles prévus par défaut aux États-Unis (miles aussi au Royaume-Uni) ; tant que la conversion n'est pas livrée, le Profil montre « lb · bientôt » et « mi · bientôt » et toute l'app reste en kg et km | idem |
-| V178 | 18/12 | Les données tapées par la personne (ses aliments, ses notes, le nom de ses recettes) ne sont jamais traduites | idem |
+| V485 | 18/12 | Une personne qui a déjà des données garde la langue de son téléphone sans voir l'écran « Choisis ta langue » (seule une app neuve le montre) | `superpowers/specs/2026-12-17-langues-design.md` |
+| V486 | 18/12 | Langue gardée sur l'appareil, comme le thème (pas dans le compte) : un 2ᵉ appareil reprend la langue de son téléphone | idem |
+| V487 | 27/12 | La ligne « Langue » du Profil est posée juste au-dessus d'« Unités » (deux réglages séparés, au lieu d'une carte « Langue et unités ») ; les distances restent en km partout | idem |
+| V488 | 18/12 | Les données tapées par la personne (ses aliments, ses notes, le nom de ses recettes) ne sont jamais traduites | idem |
 
 ### Programmes (5)
 

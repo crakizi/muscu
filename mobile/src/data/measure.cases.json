@@ -158,6 +158,46 @@
       },
       "set": "10 kg × 8",
       "short": "10×8"
+    },
+    {
+      "mt": "wr",
+      "s": {
+        "w": 80,
+        "r": 11,
+        "k": "rp",
+        "rp": [
+          6,
+          3,
+          2
+        ]
+      },
+      "set": "80 kg × 6+3+2",
+      "short": "80×6+3+2"
+    },
+    {
+      "mt": "r",
+      "s": {
+        "w": 0,
+        "r": 20,
+        "k": "my",
+        "rp": [
+          12,
+          4,
+          4
+        ]
+      },
+      "set": "12+4+4 reps",
+      "short": "12+4+4 reps"
+    },
+    {
+      "mt": "wr",
+      "s": {
+        "w": 100,
+        "r": 5,
+        "k": "pt"
+      },
+      "set": "100 kg × 5",
+      "short": "100×5"
     }
   ],
   "cmp": [
@@ -435,6 +475,33 @@
       "v": 2.5,
       "unit": "2,5 km",
       "note": ""
+    },
+    {
+      "mt": "wr",
+      "s": {
+        "w": 80,
+        "r": 11,
+        "k": "rp",
+        "rp": [
+          6,
+          3,
+          2
+        ]
+      },
+      "v": 96,
+      "unit": "96 kg",
+      "note": "1RM estimé 96 kg"
+    },
+    {
+      "mt": "wr",
+      "s": {
+        "w": 140,
+        "r": 5,
+        "k": "pt"
+      },
+      "v": 0,
+      "unit": "0 kg",
+      "note": "1RM estimé 0 kg"
     }
   ],
   "labels": {
@@ -554,6 +621,27 @@
         }
       ],
       "v": 1120
+    },
+    {
+      "mt": "wr",
+      "sets": [
+        {
+          "w": 80,
+          "r": 11,
+          "k": "rp",
+          "rp": [
+            6,
+            3,
+            2
+          ]
+        },
+        {
+          "w": 100,
+          "r": 5,
+          "k": "pt"
+        }
+      ],
+      "v": 1380
     }
   ],
   "sug": [
@@ -1330,6 +1418,145 @@
       },
       "kind": null,
       "label": null
+    },
+    {
+      "why": "types de série : rest-pause 6+3+2 = 11 reps au volume, mais pas un record de reps pour une seule série (compte 6)",
+      "mt": "wr",
+      "prior": [
+        {
+          "w": 80,
+          "r": 8
+        }
+      ],
+      "s": {
+        "w": 80,
+        "r": 11,
+        "k": "rp",
+        "rp": [
+          6,
+          3,
+          2
+        ]
+      },
+      "kind": null,
+      "label": null
+    },
+    {
+      "why": "types de série : rest-pause plus lourd = charge max quand même",
+      "mt": "wr",
+      "prior": [
+        {
+          "w": 80,
+          "r": 8
+        }
+      ],
+      "s": {
+        "w": 85,
+        "r": 11,
+        "k": "rp",
+        "rp": [
+          6,
+          3,
+          2
+        ]
+      },
+      "kind": "charge",
+      "label": "charge max"
+    },
+    {
+      "why": "types de série : partielles = jamais de record",
+      "mt": "wr",
+      "prior": [
+        {
+          "w": 80,
+          "r": 8
+        }
+      ],
+      "s": {
+        "w": 140,
+        "r": 5,
+        "k": "pt"
+      },
+      "kind": null,
+      "label": null
+    },
+    {
+      "why": "types de série : des négatives d'avant ne comptent pas dans les maxima",
+      "mt": "wr",
+      "prior": [
+        {
+          "w": 80,
+          "r": 8
+        },
+        {
+          "w": 120,
+          "r": 3,
+          "k": "ng"
+        }
+      ],
+      "s": {
+        "w": 90,
+        "r": 5
+      },
+      "kind": "charge",
+      "label": "charge max"
+    },
+    {
+      "why": "types de série : un myo-reps d'avant compte sa plus longue mini-série (8)",
+      "mt": "wr",
+      "prior": [
+        {
+          "w": 60,
+          "r": 15,
+          "k": "my",
+          "rp": [
+            8,
+            4,
+            3
+          ]
+        }
+      ],
+      "s": {
+        "w": 60,
+        "r": 9
+      },
+      "kind": "reps",
+      "label": "reps max"
+    },
+    {
+      "why": "types de série : AMRAP = record de reps comme une série normale",
+      "mt": "wr",
+      "prior": [
+        {
+          "w": 60,
+          "r": 10
+        }
+      ],
+      "s": {
+        "w": 60,
+        "r": 14,
+        "k": "am"
+      },
+      "kind": "reps",
+      "label": "reps max"
+    },
+    {
+      "why": "types de série : une négative en échauffement reste un échauffement (pas exclue par le type)",
+      "mt": "wr",
+      "prior": [
+        {
+          "w": 80,
+          "r": 8
+        }
+      ],
+      "s": {
+        "w": 82.5,
+        "r": 3,
+        "k": "ng",
+        "wu": true
+      },
+      "kind": "charge",
+      "label": "charge max"
     }
   ],
   "recLive": [

@@ -33,7 +33,9 @@ function lieuHabituel() { const l = salleDoc().lieu; return lieuOk(l) ? l : "sal
 function lieuDuJour() { const w = typeof liveWorkout === "function" ? liveWorkout() : null; return w && lieuOk(w.lieu) ? w.lieu : lieuHabituel(); }
 function setLieuHabituel(l) { if (!lieuOk(l)) return false; const d = Object.assign({}, salleDoc(), { lieu: l }); if (!lieuOk(d.avant)) d.avant = l; Store.set("salle", d); return true; }
 // coché au départ : en salle, les 46 lignes (pas les 4 rares) ; à la maison, haltères, élastiques, banc ; dehors, barre de traction, barres de dips
-const salleDefaut = (lieu, id) => { const l = SALLE.by[id]; return !!l && (lieu === "salle" ? !l.rare : !!l[lieu]); };
+// en salle avec une enseigne choisie (salles connues, 19/12 : src/salleens.js) : le matériel habituel de cette enseigne ; sans enseigne, comme avant
+const salleDefaut = (lieu, id) => { const l = SALLE.by[id]; if (!l) return false; if (lieu !== "salle") return !!l[lieu];
+  const e = typeof salleEnsSet === "function" ? salleEnsSet() : null; return e ? e.has(id) : !l.rare; };
 // ---------- le matériel ajouté par la personne (cahier § 18) ----------
 // Une ligne comme les autres, rangée dans son document : elle a sa case dans chaque lieu (décochée tant qu'on ne l'a pas cochée : elle est
 // créée cochée dans le lieu affiché seulement, choix 14) et des exercices reliés, qui suivent sa case (règle « faisable » plus bas).

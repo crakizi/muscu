@@ -60,8 +60,11 @@ async def main():
       check("pastille type de jour", await pg.locator(".dtpill").count() == 1)
       # lot 2 : écran épuré + bilan de la semaine en 3 lignes
       # le sélecteur « Journal | Cuisine » (bloc 2, 01/12) compte comme la navigation : il remplace les boutons Cuisine et Scanner de la barre
-      vis = await ev("[...document.querySelectorAll('#app button, #app summary')].filter(b=>b.offsetParent&&b.getBoundingClientRect().width>0&&!b.closest('.nseg')).length")
-      check("Aujourd'hui : 20 contrôles visibles au plus", vis <= 20, vis)
+      # La carte du matin « Hier : +N kcal » (lisser un écart, classe .ecoffer) ne compte pas : elle est passagère (une seule fois par
+      # écart, elle se ferme dès qu'on répond) ; décision de la Coordination du 19/12. Les données d'exemple ont hier à +525 kcal.
+      vis = await ev("[...document.querySelectorAll('#app button, #app summary')].filter(b=>b.checkVisibility()&&b.getBoundingClientRect().width>0&&!b.closest('.nseg')&&!b.closest('.ecoffer')).length")
+      # 25/12 : checkVisibility() ne compte plus les boutons cachés dans un pli fermé (3 dans « ⋯ ») ; limite baissée d'autant, 20 → 17
+      check("Aujourd'hui : 17 contrôles visibles au plus", vis <= 17, vis)
       check("Aujourd'hui : tuiles raccourcis et salutation retirées", await pg.locator("#app .qa, #app .hello").count() == 0)
       await pg.evaluate("Store.set('checkinSeen',{}); render()")
       wl = await ev("[...document.querySelectorAll('.wkrev-l > div')].map(x=>x.innerText)")
@@ -88,16 +91,20 @@ async def main():
       e = await ev("day(todayKey()).entries.find(e=>e.name==='Bocadillo')"); check("ajout rapide 4/4/9 = 540 kcal", e and round(e["n"]["kcal"]) == 540)
       # copier hier
       await pg.evaluate("S.day = addDays(todayKey(), -1); render()"); await pg.wait_for_timeout(100)
+      y0 = await J("day(addDays(todayKey(),-1)).entries")  # la veille avant la ligne de bœuf ajoutée pour le test
+      await pg.evaluate("updDay(d => d.entries.push(Object.assign(makeEntry({name: DEMO.foods.boeuf[0], per100: DEMO.foods.boeuf[1]}, 150, 'Déjeuner'), {id: 'tCopyBeef'}))); render()")
       ny = await pg.evaluate("day(addDays(todayKey(),-1)).entries.length"); n0 = await pg.evaluate("day(todayKey()).entries.length")
       await pg.evaluate("S.day = todayKey(); render()"); await pg.wait_for_timeout(100)
       fz0 = await pg.evaluate("JSON.stringify(Store.get('fridge'))"); bf0 = await pg.evaluate("pantryList().find(i=>i.name==='bœuf haché 5%').qty")
       await pg.click(".nmore summary"); await pg.click("button[data-act=copyYesterday] >> nth=0"); await pg.wait_for_timeout(250)
       n1 = await pg.evaluate("day(todayKey()).entries.length"); check("« Copier hier » ajoute tout hier", ny > 0 and n1 == n0 + ny, f"{n0}+{ny}→{n1}")
       bf1 = await pg.evaluate("pantryList().find(i=>i.name==='bœuf haché 5%').qty"); gy = await pg.evaluate("day(addDays(todayKey(),-1)).entries.filter(e=>e.name.startsWith('Bœuf')).reduce((t,e)=>t+e.g,0)")
-      check("« Copier hier » retire du frigo (bœuf d'hier)", gy > 0 and bf1 == bf0 - gy, f"{bf0}-{gy}→{bf1}")
+      check("« Copier hier » retire du frigo (bœuf d'hier)", gy >= 150 and bf1 == bf0 - gy, f"{bf0}-{gy}→{bf1}")
       await pg.evaluate(f"Store.set('fridge', {fz0})")  # frigo remis comme avant : la suite du scénario garde ses chiffres
       ids = await ev("day(todayKey()).entries.map(e=>e.id)"); check("copies avec des id neufs", len(set(ids)) == len(ids))
       await pg.evaluate("updDay(d=>d.entries=d.entries.slice(0," + str(n0) + ")); render()")
+      await pg.evaluate("S.day = addDays(todayKey(), -1); updDay(d => d.entries = d.entries.filter(e => e.id !== 'tCopyBeef')); S.day = todayKey(); render()")
+      ny1 = await pg.evaluate("day(addDays(todayKey(),-1)).entries.length"); check("veille remise comme avant", ny1 == ny - 1 and await J("day(addDays(todayKey(),-1)).entries") == y0, f"{ny}→{ny1}")
       # journée oubliée
       fk = DEMO["forgotten"][0]
       await pg.evaluate(f"S.day='{fk}'; render()"); await pg.wait_for_timeout(150)
@@ -117,31 +124,33 @@ async def main():
       soon = await ev("pantryList().filter(i=>i.daysLeft!=null&&i.daysLeft<=3).map(i=>i.name)")
       check("3 articles à finir vite", sorted(soon) == sorted(["blanc de poulet", "yaourt grec", "épinards frais"]), soon)
       st = await pg.inner_text(".czsoon") if await pg.locator(".czsoon").count() else ""
-      check("bloc « À finir vite » avec les 3", "À finir vite" in txt and all(x in st for x in ["blanc de poulet", "yaourt grec", "épinards frais"]) and "aujourd'hui" in st, st[:80])
+      check("bloc « À finir vite » avec les 3", "À finir vite" in txt and all(x in st.lower() for x in ["blanc de poulet", "yaourt grec", "épinards frais"]) and "aujourd'hui" in st, st[:80])
       await shot("04_frigo.png")
       # ajouter un article par l'interface
       await pg.click("button[data-act=fridgeAddOpen]"); await pg.fill("input[data-input=fq]", "courgettes"); await pg.click("[data-act=fridgePick][data-i='-1']"); await pg.wait_for_timeout(100)
-      await pg.fill("#fqQ", "3"); await pg.select_option("#fqU", "pc"); await pg.fill("#fqP", "200"); await pg.fill("#fqE", await pg.evaluate("addDays(todayKey(),2)"))
+      await pg.click("[data-act=fgNewQ][data-v=autre]"); await pg.fill("#fqQ", "3"); await pg.focus("#fqU"); await pg.select_option("#fqU", "pc"); await pg.wait_for_timeout(100); await pg.fill("#fqP", "200"); await pg.click("[data-act=fgNewD][data-v=date]"); await pg.fill("#fqE", await pg.evaluate("addDays(todayKey(),2)"))
       await pg.click("button[data-act=fridgeQtyGo]"); await pg.wait_for_timeout(250)
       c = await ev("pantryList().find(i=>i.name==='courgettes')"); check("ajout au frigo (3 courgettes, péremption J+2)", c and c["qty"] == 3 and c["unit"] == "pc" and c["daysLeft"] == 2, c)
-      check("nouvel article → « À finir vite »", "courgettes" in (await pg.inner_text(".czsoon")))
+      check("nouvel article → « À finir vite »", "courgettes" in (await pg.inner_text(".czsoon")).lower())
       # retirer un article
       fid = await pg.evaluate("pantryList().find(i=>i.name==='emmental râpé').id")
-      await pg.click(f"[data-act=fridgeEdit][data-v='{fid}'] >> nth=0"); await pg.wait_for_timeout(150); await pg.click(f"button[data-act=fridgeDel][data-v='{fid}']"); await pg.wait_for_timeout(200)
+      await pg.click(f"[data-act=fridgeEdit][data-v='{fid}'] >> nth=0"); await pg.wait_for_timeout(150); await pg.click("[data-act=fgEdit]"); await pg.click(f"button[data-act=fridgeDel][data-v='{fid}']"); await pg.wait_for_timeout(200)
       check("retrait du frigo", not await pg.evaluate("pantryHas('emmental râpé')") and await pg.evaluate("fridgeItems().length") == 21)
       # avec ce que j'ai
-      await pg.click("button[data-act=kTab][data-v=recettes]"); await pg.wait_for_timeout(300); txt = await pg.inner_text("#app")
-      check("recette 3/4 il manque oignon", "3/4 — il manque : oignon" in txt)
-      check("recette 1/4 (lentilles chorizo)", "1/4 — il manque" in txt)
-      check("omelette : emmental retiré → 2/3", "2/3 — il manque : emmental râpé" in txt)
+      await tab("explore"); await pg.click("#xres [data-act=kTab][data-v=recettes]"); await pg.wait_for_timeout(300); txt = await pg.inner_text("#app")
+      check("recette 3/4 il manque oignon", __import__("re").search(r"3/4 · il manque : \d+ g d'oignon", txt) is not None)
+      check("recette 1/4 (lentilles chorizo)", "1/4 · il manque" in txt)
+      check("omelette : emmental retiré → 2/3", __import__("re").search(r"2/3 · il manque : \d+ g d'emmental râpé", txt) is not None)
       await shot("05_avec_ce_que_jai.png")
-      await pg.click("button[data-act=czRecShop][data-v=rDemo2]"); await pg.wait_for_timeout(200)
-      items = await ev("shopItems().map(s=>[s.name,s.qty,s.unit])"); check("« Ajouter les manquants » n'ajoute que l'oignon", items == [["oignon", 100, "g"]], items)
+      await pg.click(".rcrow[data-v=rDemo2]"); await pg.click("button[data-act=fiShop]"); await pg.wait_for_timeout(200)
+      items = await ev("shopItems().map(s=>[s.name,s.qty,s.unit])"); check("« + courses » n'ajoute que l'oignon", items == [["oignon", 100, "g"]], items)
       # cocher → frigo + budget
-      await pg.click("button[data-act=kTab][data-v=courses]"); await pg.click("button[data-act=czFold][data-v=budget]"); await pg.wait_for_timeout(200); b0 = await pg.inner_text("#app")
+      await tab("nutrition"); await pg.click(".nseg [data-v=fridge]"); await pg.click("button[data-act=kTab][data-v=courses]"); await pg.click("button[data-act=czFold][data-v=budget]"); await pg.wait_for_timeout(200); b0 = await pg.inner_text("#app")
       check("budget : oignon prévu 0,16 €", "0,00 € achetés + 0,16 € sur la liste" in b0)
       await pg.check("input[data-act=czShopChk] >> nth=0"); await pg.wait_for_timeout(300)
-      o = await ev("pantryList().find(i=>i.name==='oignon')"); check("coché → oignon dans le frigo (100 g)", o and o["qty"] == 100, o)
+      check("coché → attend dans « Ranger mes courses », pas encore au frigo", await pg.evaluate("fgToStore().length") == 1 and not await pg.evaluate("pantryHas('oignon')"))
+      await pg.click(".fgtorow"); await pg.click("[data-act=fgStoreAll]"); await pg.wait_for_timeout(250); await pg.click("button[data-act=kTab][data-v=courses]"); await pg.wait_for_timeout(200)
+      o = await ev("pantryList().find(i=>i.name==='oignon')"); check("coché puis rangé → oignon à la maison (100 g)", o and o["qty"] == 100, o)
       await shot("06_courses.png")
       await pg.wait_for_timeout(100); b1 = await pg.inner_text("#app")
       check("budget recalculé (0,16 € achetés, reste 59,84 €)", "0,16 € achetés + 0,00 € sur la liste" in b1 and "reste 59,84 €" in b1, b1[b1.find("Budget"):b1.find("Budget")+400].replace(chr(10)," | "))
@@ -159,11 +168,14 @@ async def main():
       await pg.wait_for_timeout(100); await pg.fill("#gIn", "150"); await pg.click("button[data-act=selAdd]"); await pg.wait_for_timeout(250)
       check("aliment noté → frigo baisse (poulet 600→450 g)", await pg.evaluate("pantryList().find(i=>i.name==='blanc de poulet').qty") == 450)
       # recette perso « Manger » → ingrédients retirés
-      r0 = await ev("[pantryList().find(i=>i.name==='riz basmati').qty]")
+      # placard sans pesée depuis le 25/12 : le riz passe de « Plein » à « Entamé », le frais perd ses grammes
+      await pg.evaluate("() => { const d = clone(fridgeDoc()); d.items.find(i=>i.name==='riz basmati').lvl = 'plein'; Store.set('fridge', d); }")
+      r0 = await ev("[pantryList().find(i=>i.name==='blanc de poulet').qty, pantryList().find(i=>i.name==='riz basmati').lvl]")
       await pg.evaluate("ACT.recPick({dataset:{v:'rDemo1'}})"); await pg.wait_for_timeout(150)
       if await pg.locator("button[data-act=recAdd]").count():
         await pg.click("button[data-act=recAdd]"); await pg.wait_for_timeout(250)
-        check("recette mangée → riz du frigo baisse", await pg.evaluate("pantryList().find(i=>i.name==='riz basmati').qty") < r0[0])
+        r1 = await ev("[(pantryList().find(i=>i.name==='blanc de poulet')||{qty:0}).qty, pantryList().find(i=>i.name==='riz basmati').lvl]")
+        check("recette mangée → poulet du frigo baisse, riz entamé", r1[0] < r0[0] and [r0[1], r1[1]] == ["plein", "entame"], [r0, r1])
       else: check("recette mangée (bouton recAdd introuvable)", False)
       await pg.evaluate("closeSheet()")
       # repas du plan « Mangé » : le frigo devrait baisser aussi
@@ -267,7 +279,9 @@ async def main():
 
       # ===================== IA sans clé =====================
       SECTION[0] = "IA"
-      await tab("coach"); await pg.fill("#chatIn", "Je mange assez de protéines ?"); await pg.click("button[data-act=chatSend]"); await pg.wait_for_timeout(500)
+      await tab("coach")
+      if await pg.locator("[data-act=mspPass]").count(): await pg.click("[data-act=mspPass]") # question « autre sport », une seule fois (testmonsport.py)
+      await pg.fill("#chatIn", "Je mange assez de protéines ?"); await pg.click("button[data-act=chatSend]"); await pg.wait_for_timeout(500)
       ct = await pg.inner_text("#app"); check("coach sans IA : message clair, pas de plantage", "pas disponible" in ct or "IA" in ct)
       await shot("16_coach_sans_ia.png")
 

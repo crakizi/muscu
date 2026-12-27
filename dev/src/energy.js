@@ -56,7 +56,7 @@ function workoutKcal(w) { return (w.ex || []).reduce((t, e) => t + exKcal(e.id, 
 function workoutKcalGross(w) { const p = profile(); const min = (typeof sxDurMs === "function" ? sxDurMs(w, Date.now()) : (w.end || Date.now()) - w.start) / 60000; /* sans les pauses (bloc 2) */ return workoutKcal(w) + bmr(p, latestWeight()) / 1440 * Math.max(0, min); }
 function energyExplainSheet() {
   const p = profile(); const bw = r1(latestWeight());
-  const ex1 = r0(3 * setKcal("squat", 100, 10, 80, 176.5)), ex2 = r0(3 * setKcal("squat", 130, 6, 75, 176.5));
+  const ex1 = r0(3 * setKcal("squat", 100, 10, 80, 175)), ex2 = r0(3 * setKcal("squat", 130, 6, 75, 175));
   return `<div class="row between"><h2>Comment j'estime les calories</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
   <p class="sm">Ce n'est pas un chiffre au hasard : je pars de <b>mesures de laboratoire</b> (calorimétrie indirecte + lactate + récupération), puis je calcule pour toi.</p>
   <div class="reco sm"><b>Mesure de base — Scott et al. 2014</b> (38 personnes) : le coût d'une série dépend linéairement du <b>travail</b> = charge × distance × répétitions.<br>
@@ -64,7 +64,7 @@ function energyExplainSheet() {
   Ça inclut la série (18 %), l'énergie anaérobie (31 %) et la « post-combustion » EPOC (51 %).</div>
   <h3>Ce que je calcule pour toi</h3><ul class="sm">
   <li>Chaque exercice est rattaché au mouvement mesuré le plus proche (même schéma, même masse musculaire).</li>
-  <li>La distance parcourue est ajustée à ta taille (${p.height} cm).</li>
+  <li>La distance parcourue est ajustée à ta taille (${esc(p.height)} cm).</li>
   <li>Quand ton corps bouge avec la charge (squat, fentes, tractions, dips, mollets debout), j'ajoute la partie de ton poids (${bw} kg) qui est soulevée.</li>
   <li>Résultat = calories <b>en plus</b> du repos. La séance affiche aussi le total « brut » (avec ton métabolisme de repos pendant la durée).</li></ul>
   <h3>Exemple</h3><p class="sm">Squat 3 × 10 à 100 kg, 80 kg de corps → <b>≈ ${ex1} kcal</b>.<br>Squat 3 × 6 à 130 kg, 75 kg de corps → <b>≈ ${ex2} kcal</b>.</p>

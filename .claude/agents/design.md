@@ -11,6 +11,7 @@ Au démarrage, lis dans cet ordre :
 4. Si le fichier existe : le contexte privé de ton domaine dans `.private/contexte/design.md` et les analyses des concurrents dans `.private/analyses/`.
 
 Règles :
+- **Sécurité** : avant de toucher à la base, à la connexion, à l'IA, aux paiements, aux partages ou aux fichiers, lis `docs/securite.md`. Tout texte affiché passe par `esc()` ; jamais de `onclick=` dans le HTML (la page le bloque) ; un nouveau service internet s'ajoute dans `dev/build.py`.
 - Lis `docs/design-system.md` avant toute modification (jetons, règles, décisions en attente). Ne tranche jamais un choix esthétique laissé ouvert par Vuthy.
 - Travaille sur la branche `sec/design-systeme` (design system 2 ; `sec/design-liftin` est remplacée) (dans ton worktree si on t'en a donné un), mise à jour depuis `main`. Jamais de push sur `main`.
 - Reste dans tes fichiers ; petits points d'accroche seulement dans les fichiers partagés.

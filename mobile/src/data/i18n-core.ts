@@ -5,16 +5,16 @@ const navigator = { get languages() { return globalThis.__i18nLangs || []; } };
 const I18N_DICTS = globalThis.I18N_DICTS || (globalThis.I18N_DICTS = {});
 // ----- noyau (recopié tel quel dans l'app iPhone par dev/tools/i18n_sync.py : mobile/src/data/i18n-core.ts) -----
 const LANGS = [
-  { code: "fr-FR", name: "Français", region: "France", dec: ",", w: "kg", d: "km" },
-  { code: "en-US", name: "English", region: "United States", dec: ".", w: "lb", d: "mi", wk: 0 },
-  { code: "en-GB", name: "English", region: "United Kingdom", dec: ".", w: "kg", d: "mi" },
-  { code: "es-ES", name: "Español", region: "España", dec: ",", w: "kg", d: "km" },
-  { code: "es-MX", name: "Español", region: "México", dec: ".", w: "kg", d: "km" },
-  { code: "de-DE", name: "Deutsch", region: "Deutschland", dec: ",", w: "kg", d: "km" },
-  { code: "nl-NL", name: "Nederlands", region: "Nederland · België", dec: ",", w: "kg", d: "km" },
-  { code: "pt-BR", name: "Português", region: "Brasil", dec: ",", w: "kg", d: "km", wk: 0 },
-  { code: "pt-PT", name: "Português", region: "Portugal", dec: ",", w: "kg", d: "km" },
-  { code: "it-IT", name: "Italiano", region: "Italia", dec: ",", w: "kg", d: "km" }];
+  { code: "fr-FR", name: "Français", region: "France", dec: "," },
+  { code: "en-US", name: "English", region: "United States", dec: ".", wk: 0 },
+  { code: "en-GB", name: "English", region: "United Kingdom", dec: "." },
+  { code: "es-ES", name: "Español", region: "España", dec: "," },
+  { code: "es-MX", name: "Español", region: "México", dec: "." },
+  { code: "de-DE", name: "Deutsch", region: "Deutschland", dec: "," },
+  { code: "nl-NL", name: "Nederlands", region: "Nederland · België", dec: "," },
+  { code: "pt-BR", name: "Português", region: "Brasil", dec: ",", wk: 0 },
+  { code: "pt-PT", name: "Português", region: "Portugal", dec: "," },
+  { code: "it-IT", name: "Italiano", region: "Italia", dec: "," }];
 // Langues dont le dictionnaire est prêt (les autres apparaissent quand leur étape est livrée).
 const LANGS_READY = ["fr-FR", "en-US", "en-GB"];
 const I18N = { lang: "fr-FR", chain: [], miss: new Map(), seen: new WeakMap(), obs: null, done: new Set(), loaded: {}, contentReady: null }; // done : textes déjà traduits (ne pas les retraduire)
@@ -36,14 +36,6 @@ function langPref() { try { return localStorage.getItem("muscu_lang") || ""; } c
 function langDetected() { const n = typeof navigator !== "undefined" ? (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]) : []; return i18nMatch(n); }
 function curLang() { const p = langPref(); return p && LANGS_READY.includes(p) ? p : langDetected(); }
 function langInfo(code) { return LANGS.find(l => l.code === code) || LANGS[0]; }
-// Unités : choix de la personne, sinon celles du pays de la langue.
-// Unités déjà converties dans toute l'app : les autres sont montrées « bientôt » et l'app reste en kg / km d'ici là.
-const UNITS_READY = { w: ["kg"], d: ["km"] };
-function unitPref(k) {
-  let v = ""; try { v = localStorage.getItem("muscu_unit_" + k) || ""; } catch (e) {}
-  v = v || langInfo(curLang())[k]; return UNITS_READY[k].includes(v) ? v : UNITS_READY[k][0];
-}
-
 // ----- Clé d'un texte -----
 // Espaces resserrés ; nombres et dates remplacés par des repères {0}, {1}… dans l'ordre (« 1 234 » et « 12,5 » = un seul nombre ;
 // « mar. 16 déc. », « 16 déc. 2026 », « Décembre 2026 », « lundi 15 » = une seule date, réécrite à la façon de la langue).
@@ -170,4 +162,4 @@ function t(s, ...vals) {
 }
 
 
-export { LANGS, LANGS_READY, I18N, i18nMatch, langPref, langDetected, curLang, langInfo, UNITS_READY, unitPref, FR_MO, FR_MO_S, FR_WD, I18N_MO, I18N_WD, I18N_TOK, i18nMoIdx, i18nWdIdx, i18nKey, i18nDate, i18nNum, i18nTokVal, i18nPlural, i18nNumOf, i18nFill, i18nChain, I18N_WILD, i18nWild, i18nTr, i18nTr0, t, I18N_DICTS };
+export { LANGS, LANGS_READY, I18N, i18nMatch, langPref, langDetected, curLang, langInfo, FR_MO, FR_MO_S, FR_WD, I18N_MO, I18N_WD, I18N_TOK, i18nMoIdx, i18nWdIdx, i18nKey, i18nDate, i18nNum, i18nTokVal, i18nPlural, i18nNumOf, i18nFill, i18nChain, I18N_WILD, i18nWild, i18nTr, i18nTr0, t, I18N_DICTS };

@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
@@ -14,22 +13,27 @@ import { act, call, type LiveEx, openLive, openSeanceWeb, reduceLive, type SetRo
 import { Chrono, ChronoBar, chronoAt } from '@/data/chrono';
 import '@/data/chrono-run';
 import { Ended } from '@/data/ended';
-import { fmtPace, liveRecordKind, recordLabel, setScore } from '@/data/measure';
+import { fmtPace, liveRecordKind, recordLabel, recordPrior, setScore } from '@/data/measure';
 import { navOnce } from '@/data/once';
 import { cellTxt, cellVal, type Field, nextCell, padKey, padNum, padStep, type PadState, stepBy } from '@/data/pad';
 import { dayLabel } from '@/data/past-day';
 import { setPlateMin } from '@/data/plates';
+import { isLb, LB, setUnits, STEP_LB, wIn, wNum, wShow, wSnap, wTxt, wVol } from '@/data/unites';
 import { capCrossed, RECORD_CAPS } from '@/data/record-caps';
+import { Feel, Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { recordFx } from '@/data/record-fx';
 import { recordBefore, recSet, rowRecords } from '@/data/records-live';
 import { Rest } from '@/data/rest';
 import { nextLabel } from '@/data/rest-logic';
+import { restSpeech } from '@/data/sons';
 import { dragReduces } from '@/data/shell';
 import { LIEU_EMO, lieuOf, LIEUX, StartLieu } from '@/data/start-lieu';
-import { addRow, afterLog, buildRows, canLog, goneAfterLog, type Kind, liveTotals, missing, type Pend, pendOf, removePending, type Row, setKindPending, stepFor, typePending } from '@/data/seance-rows';
+import { addRow, afterLog, bigAsk, bigMsg, buildRows, canLog, goneAfterLog, isMulti, type Kind, kindName, kindPatch, kindSay, liveTotals, missing, parseReps, type Pend, pendOf, removePending, repsTxt, type Row, setKindPending, stepFor, typePending, typeReps } from '@/data/seance-rows';
+import { CreatCard } from '@/screens/nutrition/complements';
 import { colsOf, ExerciseBlock } from '@/screens/seance/exercise-block';
 import { NumPad, usePadH } from '@/screens/seance/numpad';
 import { WarmCard } from '@/screens/seance/warm-card';
+import { TypeSheet } from '@/screens/type-serie';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
 
 // Écran Séance natif (étape 2 de la migration). Les données et les calculs viennent de l'app web (src/data/bridge.ts).
@@ -38,7 +42,7 @@ export function Seance() {
   const { vm, ready } = useSeance();
   const live = vm?.live; const { open } = useShell();
   // Réglages muscu (Profil, livraison D) : plus petit disque = calcul des disques (la cloche : app/index.tsx, sur tous les onglets)
-  setPlateMin(vm?.plateMin);
+  setPlateMin(vm?.plateMin); setUnits(vm?.uW, vm?.uB); // livres : Profil › Unités (20/12)
   return (
     <View style={{ flex: 1, backgroundColor: t.page }}>
       {/* séance en cours : en grand (Live) par-dessus la page de l'onglet Séance (LiveIdle), qu'on voit en la glissant vers le bas ;
@@ -53,7 +57,7 @@ export function Seance() {
 export function SeanceSheet() {
   const t = useTokens('muscu');
   const { vm, ready } = useSeance();
-  setPlateMin(vm?.plateMin);
+  setPlateMin(vm?.plateMin); setUnits(vm?.uW, vm?.uB);
   if (!vm) return <View style={[StyleSheet.absoluteFill, { backgroundColor: t.page }]}><Loading t={t} ready={ready} /></View>;
   return vm.live ? <Live t={t} /> : null;
 }
@@ -113,6 +117,8 @@ function Choose({ t }: { t: Tokens }) {
           </View>
         </View>
       )}
+      {/* compléments (19/12, Pro essai) : « 💊 Créatine prise aujourd'hui ? » après une séance terminée aujourd'hui (complements.js) */}
+      {!!vm!.creat && <CreatCard c={vm!.creat} />}
       {/* suivi des douleurs (09/12, maquette 6 validée par Vuthy) : 14 jours après, une seule à la fois (la plus ancienne) ;
           « Je n'ai plus mal » la retire de Mes douleurs, « Encore un peu » et ✕ redemandent dans 14 jours */}
       {!!vm!.follow && (
@@ -285,11 +291,15 @@ function Live({ t }: { t: Tokens }) {
   useEffect(() => { if (!undo) return; const to = setTimeout(() => setUndo(null), 5000); return () => clearTimeout(to); }, [undo]);
   // valeurs « optimistes » le temps que le moteur web renvoie la séance (évite de noter deux fois la même ligne en touchant vite)
   const exOf = (i: number): LiveEx => (optimLive(optim[i], live.ex[i], now) ? { ...live.ex[i], sets: optim[i].sets, pend: optim[i].pend } : live.ex[i]);
-  const stepOf = (e: LiveEx) => stepFor(e.eq, vm!.inc, vm!.plateMin);
+  // livres : cran de 5 lb (en kg pour les règles du tableau) ; le pavé, lui, compte en lb (padStepOf)
+  const stepOf = (e: LiveEx) => (isLb() ? STEP_LB * LB : stepFor(e.eq, vm!.inc, vm!.plateMin));
+  const padStepOf = (e: LiveEx, f: string) => (isLb() && f === 'w' ? STEP_LB : stepOf(e));
   type Edit = { i: number; rows: Row[]; sets: SetRow[] };
   const rowsOf = (i: number, pend?: Pend[], sets?: SetRow[]) => { const e = exOf(i), mt = e.mt ?? 'wr';
-    return buildRows({ sets: sets ?? e.sets, pend: pend ?? e.pend, prev: e.prev?.sets ?? null, planK: e.planK, planN: e.planN, sug: mt === 'wr' ? e.sug : null,
-      rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw, start: e.start, bar: e.bar?.kg }); };
+    const rows = buildRows({ sets: sets ?? e.sets, pend: pend ?? e.pend, prev: e.prev?.sets ?? null, planK: e.planK, planN: e.planN, sug: mt === 'wr' ? e.sug : null,
+      rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw, start: e.start, bar: e.bar?.kg });
+    if (isLb()) rows.forEach(r => { if (!r.logged && !r.typed.w && r.vals.w != null && r.vals.w > 0) r.vals.w = wSnap(r.vals.w); }); // livres : vraies charges en lb (unites.ts)
+    return rows; };
   const keep = (i: number, sets: SetRow[], pend: Pend[]) => setOptim(o => ({ ...o, [i]: { sets, pend, at: Date.now() } }));
   const C = vm?.caps ?? {}; // ce que sait faire l'app web en ligne (pas de bouton qui ne ferait rien)
 
@@ -319,8 +329,14 @@ function Live({ t }: { t: Tokens }) {
   const commit = (): Edit | null => {
     if (!focus) return null; const { i, row, field } = focus, rows = rowsOf(i), r = rows[row], same = { i, rows, sets: exOf(i).sets };
     if (!pad || pad.fresh || !r) return same;
-    const c = colOf(i, field), v = cellVal(c?.pf ?? field, pad.text);
-    const e = exOf(i);
+    const c = colOf(i, field), e = exOf(i);
+    if (field === 'r' && isMulti(r.kind)) { const p = parseReps(pad.text); // « 6+3+2 » : r = le total, rp = les mini-séries
+      if (r.logged) { const s0 = e.sets[r.idx]; if (!s0 || !p) return same;
+        act('edit', { i, j: r.idx, w: s0.w, r: p.r, sec: s0.sec, km: s0.km, rir: s0.rir, kind: r.kind, rp: p.rp });
+        const sets = e.sets.map((x, k) => { if (k !== r.idx) return x; const o: SetRow = { ...x, r: p.r }; if (p.rp) o.rp = p.rp; else delete o.rp; return o; });
+        keep(i, sets, pendOf(rows)); return { i, sets, rows: rowsOf(i, pendOf(rows), sets) }; }
+      const pend = typeReps(rows, row, p); keep(i, e.sets, pend); act('pend', { i, pend }); return { i, sets: e.sets, rows: rowsOf(i, pend) }; }
+    const v0 = cellVal(c?.pf ?? field, pad.text), v = field === 'w' && v0 != null && isLb() ? wIn(v0) ?? v0 : v0; // lb tapé → kg en précision pleine
     if (r.logged) { const s0 = e.sets[r.idx]; if (!s0 || v == null) return same;
       const nx = { w: s0.w, r: s0.r, sec: s0.sec, km: s0.km, [field]: v };
       act('edit', { i, j: r.idx, w: nx.w, r: nx.r, sec: nx.sec, km: nx.km, rir: s0.rir, kind: r.kind });
@@ -332,17 +348,25 @@ function Live({ t }: { t: Tokens }) {
   const openCell = (i: number, row: number, field: Field) => {
     if (focus && (focus.i !== i || focus.row !== row || focus.field !== field)) commit();
     const r = rowsOf(i)[row]; if (!r) return; const c = colOf(i, field), v = r.vals[field];
-    setFocus({ i, row, field }); setPad({ text: cellTxt(c?.pf ?? field, v), fresh: true }); setBubble(null);
+    setFocus({ i, row, field }); setPad({ text: field === 'r' && r.vals.rp ? repsTxt(v, r.vals.rp) : field === 'w' && isLb() ? (v == null ? '' : wNum(v)) : cellTxt(c?.pf ?? field, v), fresh: true }); setBubble(null);
     setTimeout(() => { const y = ys.current[i]; if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y + 120 + row * 48 - 160), animated: true }); }, 50);
   };
   const close = () => { const res = commit(); setFocus(null); setPad(null); return res; };
   const next = () => { if (!focus) return; const res = commit(); const rows = res?.rows ?? rowsOf(focus.i), fields = colsOf(exOf(focus.i).mt).map(c => c.f);
     const todo = rows.map((r, k) => (!r.logged || k === focus.row ? k : -1)).filter(k => k >= 0), nx = nextCell(fields, todo, { row: focus.row, field: focus.field });
     if (!nx) { setFocus(null); setPad(null); return; } openCell(focus.i, nx.row, nx.field); };
-  const padKind = (k: Kind) => { if (!focus) return; const res = commit(), { i, row } = focus, rows = res?.rows ?? rowsOf(i), r = rows[row], e = exOf(i); if (!r) return;
+  // type de série choisi dans la feuille (décision Séance 8 du 18/12) : une série notée garde ses chiffres ; une ligne à faire en
+  // rest-pause / myo-reps ouvre ses reps pour taper « 6+3+2 »
+  const setType = (i: number, row: number, k: Kind) => { const rows = rowsOf(i), r = rows[row], e = exOf(i); if (!r || r.kind === k) return;
     if (r.logged) { const s0 = e.sets[r.idx]; act('edit', { i, j: r.idx, w: s0.w, r: s0.r, sec: s0.sec, km: s0.km, rir: k === 'w' ? null : s0.rir, kind: k });
-      keep(i, e.sets.map((x, j) => (j === r.idx ? { ...x, wu: k === 'w', k: k === 'd' || k === 'f' ? k : undefined } : x)), pendOf(rows)); return; }
-    const pend = setKindPending(rows, row, k); keep(i, e.sets, pend); act('pend', { i, pend }); setPad(p => (p ? { ...p, fresh: true } : p)); };
+      keep(i, e.sets.map((x, j) => (j === r.idx ? kindPatch(x, k) : x)), pendOf(rows)); return; }
+    const pend = setKindPending(rows, row, k); keep(i, e.sets, pend); act('pend', { i, pend });
+    if (isMulti(k) && colsOf(e.mt).some(c => c.f === 'r')) setTimeout(() => openCell(i, row, 'r'), 60); };
+  // toucher le numéro d'une série : la feuille « Type de série » (avec « Voir le record » si la série en a un, et « Retirer la série »)
+  const openType = (i: number, row: number) => { if (focus) close(); const e = exOf(i), r = rowsOf(i)[row]; if (!r) return; setBubble(null); Haptics.selectionAsync();
+    const rec = r.logged ? rowRecords({ ...e, mt: e.mt })[r.idx] : null;
+    TypeSheet.open({ title: 'Type de série', sub: `${e.name} · ${kindName(r)}`, kind: r.kind, rec: rec ? recordLabel(rec, e.sets[r.idx]) : null,
+      pick: k => setType(i, row, k), showRec: () => setBubble({ i, row }), remove: () => remove(i, row) }); };
   const padRir = (v: number | null) => { if (!focus) return; const res = commit(), { i, row } = focus, rows = res?.rows ?? rowsOf(i), r = rows[row], e = exOf(i); if (!r) return;
     if (r.logged) { const s0 = e.sets[r.idx]; act('edit', { i, j: r.idx, w: s0.w, r: s0.r, sec: s0.sec, km: s0.km, rir: v, kind: r.kind }); keep(i, e.sets.map((x, j) => (j === r.idx ? { ...x, rir: v } : x)), pendOf(rows)); return; }
     const pend = typePending(rows, row, 'rir', v); keep(i, e.sets, pend); act('pend', { i, pend }); setPad(p => (p ? { ...p, fresh: true } : p)); };
@@ -353,27 +377,34 @@ function Live({ t }: { t: Tokens }) {
     ActionSheetIOS.showActionSheetWithOptions({ title: title ?? `${n} série${n > 1 ? 's' : ''} pas faite${n > 1 ? 's' : ''}`, message: `${e.name} · retirées, elles ne sont pas enregistrées (ni comptées « moins bien »)`,
       options: ['Les faire', 'Les retirer', 'Annuler'], destructiveButtonIndex: 1, cancelButtonIndex: 2 },
       x => { if (x === 0) { const y = ys.current[k]; if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }
-        else if (x === 1) { if (chi === k) Chrono.clear(); keep(k, e.sets, []); act('pend', { i: k, pend: [], skip: n }); } });
+        else if (x === 1) { const old = pendOf(rows); if (chi === k) Chrono.clear(); keep(k, e.sets, []); act('pend', { i: k, pend: [], skip: n });
+          setUndo({ text: `${n} série${n > 1 ? 's' : ''} retirée${n > 1 ? 's' : ''}`, run: () => { keep(k, e.sets, old); act('pend', { i: k, pend: old, unskip: n }); } }); } }); // « Annuler » 5 s (décision 7)
     return true;
   };
-  const check = (i: number, at: number) => {
+  // faute de frappe (décision 7, 18/12) : « C'est bon ? » avant de noter un chiffre énorme (règle bigAsk, la même que le web)
+  const askBig = (i: number, at: number, a: NonNullable<ReturnType<typeof bigAsk>>) => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    Alert.alert('C’est bon ?', `${exOf(i).name}\n${bigMsg(a, isLb() ? wTxt : undefined)}`, [{ text: 'Corriger', style: 'cancel', onPress: () => openCell(i, at, a.f) }, { text: 'Oui, c’est bon', onPress: () => check(i, at, true) }]); };
+  const check = (i: number, at: number, ok = false) => {
     const res = focus?.i === i ? commit() : null, e = exOf(i), mt = e.mt ?? 'wr'; let rows = res?.rows ?? rowsOf(i), row = rows[at]; if (!row) return;
     // ✓ pendant le chrono : arrêter et noter (le bouton « Arrêter et noter » du web)
-    if (chr.run && chi === i && !row.logged && chronoRow(rows) === at) { const sec = Chrono.stop(chr.run.key); if (sec != null) { rows = rowsOf(i, typePending(rows, at, 'sec', sec)); row = rows[at]; } }
+    const byChrono = !!(chr.run && chi === i && !row.logged && chronoRow(rows) === at);
+    if (byChrono && chr.run) { const sec = Chrono.stop(chr.run.key); if (sec != null) { rows = rowsOf(i, typePending(rows, at, 'sec', sec)); row = rows[at]; } }
     setFocus(null); setPad(null); setBubble(null);
     if (row.logged) { // remettre à faire (la ligne garde ses valeurs, en noir)
-      const s0 = e.sets[row.idx], back: Pend = { k: row.kind, w: s0.w, r: s0.r, rir: s0.rir ?? null }; if (s0.sec) back.sec = s0.sec; if (s0.km) back.km = s0.km;
+      const s0 = e.sets[row.idx], back: Pend = { k: row.kind, w: s0.w, r: s0.r, rir: s0.rir ?? null }; if (s0.sec) back.sec = s0.sec; if (s0.km) back.km = s0.km; if (s0.rp && s0.rp.length > 1) back.rp = s0.rp.slice();
       const pend = [back, ...pendOf(rows)]; if (chi === i && chx) Chrono.move(chx.key, [], 1); keep(i, e.sets.filter((_, k) => k !== row.idx), pend); act('del', { i, j: row.idx, pend }); Haptics.selectionAsync(); return;
     }
     if (!canLog(row.vals, mt)) { openCell(i, at, colsOf(mt)[0].f); return; } // pas de charge connue : la taper d'abord
+    if (!ok && !byChrono) { const big = bigAsk(row.vals, mt, recordPrior([...(e.dayOther ?? []), ...e.sets].filter(s => !s.wu), e.prior)); if (big) { askBig(i, at, big); return; } } // sans l’échauffement du jour (relecture du 20/12)
     const first = !e.sets.length, { set, pend } = afterLog(rows, at);
     if (chi === i && chx) Chrono.move(chx.key, goneAfterLog(rows, at));
-    const full: SetRow = { w: set.w ?? 0, r: set.r ?? 0, rir: set.wu ? null : set.rir ?? null, wu: !!set.wu, t: now, ...(set.sec ? { sec: set.sec } : {}), ...(set.km ? { km: set.km } : {}), ...(set.k ? { k: set.k as 'd' | 'f' } : {}) };
+    const full: SetRow = { w: set.w ?? 0, r: set.r ?? 0, rir: set.wu ? null : set.rir ?? null, wu: !!set.wu, t: now, ...(set.sec ? { sec: set.sec } : {}), ...(set.km ? { km: set.km } : {}), ...(set.k ? { k: set.k } : {}), ...(set.rp ? { rp: set.rp } : {}) };
     keep(i, [...e.sets, full], pend);
-    act('log', { i, w: full.w, r: full.r, sec: full.sec, km: full.km, rir: full.rir, wu: full.wu, k: full.k, pend });
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    const nWork = e.sets.filter(x => !x.wu).length + (full.wu ? 0 : 1);
-    if (full.wu || e.ssRest !== false) Rest.start(e.id, full.wu ? 60 : e.rest, nextLabel(e.name, full.wu ? nWork + 1 : nWork + 1));
+    act('log', { i, w: full.w, r: full.r, sec: full.sec, km: full.km, rir: full.rir, wu: full.wu, k: full.k, rp: full.rp, pend });
+    Feel.setDone(); // son / vibration quand je coche une série (Profil › Sons et vibrations, 19/12)
+    const nWork = e.sets.filter(x => !x.wu).length + (full.wu ? 0 : 1), nx = pend.find(x => x.k !== 'w');
+    // la voix (si elle est allumée) annonce à la fin du repos la série suivante, avec la charge prévue si on la connaît
+    if (full.wu || e.ssRest !== false) Rest.start(e.id, full.wu ? 60 : e.rest, nextLabel(e.name, full.wu ? nWork + 1 : nWork + 1), restSpeech(e.name, nWork + 1, nx ? +(nx.w ?? 0) : null, nx ? +(nx.r ?? 0) : null));
     // records : très gros record (plein écran, une fois par séance), sinon bandeau doré
     const todayMax = Math.max(0, ...[...(e.dayOther ?? []), ...e.sets].filter(x => !x.wu).map(x => +(x.w ?? 0) || 0));
     const c = mt === 'wr' && !full.wu ? capCrossed(e.id, full.w, full.r, e.prior && e.prior.nR > 0 ? e.prior.maxW : null, todayMax) : null;
@@ -392,7 +423,7 @@ function Live({ t }: { t: Tokens }) {
   };
   const remove = (i: number, at: number) => {
     const typed = focus ? commit() : null, res = typed?.i === i ? typed : null, rows = res?.rows ?? rowsOf(i), row = rows[at], e = { ...exOf(i), sets: res?.sets ?? exOf(i).sets }; if (!row) return; setFocus(null); setPad(null); setBubble(null);
-    const name = row.kind === 'w' ? 'Échauffement' : row.kind === 'd' ? 'Drop set' : `Série ${row.kind === 'f' ? row.rank + 1 : row.label}`;
+    const name = kindSay(row);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     if (row.logged) { const s0 = e.sets[row.idx], pend = pendOf(rows); keep(i, e.sets.filter((_, k) => k !== row.idx), pend); act('del', { i, j: row.idx, pend });
       setUndo({ text: `${name} retirée`, run: () => { keep(i, e.sets, pend); act('ins', { i, j: row.idx, set: s0, pend }); } }); return; }
@@ -457,13 +488,14 @@ function Live({ t }: { t: Tokens }) {
     const opts = ['Les faire', 'Les retirer', ...(C.unchecked && vm!.prog ? ['Les garder pour la prochaine fois'] : []), 'Annuler'];
     ActionSheetIOS.showActionSheetWithOptions({ title: `${n} série${n > 1 ? 's' : ''} pas faite${n > 1 ? 's' : ''}`, message: L.map(x => `${exOf(x.i).name} : ${x.n}`).join(' · '), options: opts, destructiveButtonIndex: 1, cancelButtonIndex: opts.length - 1 },
       k => { if (k === 0) { const y = ys.current[L[0].i]; if (live.ex[L[0].i].done) act('reopen', { i: L[0].i }); if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }
-        else if (k === 1) { Chrono.clear(); L.forEach(x => { keep(x.i, exOf(x.i).sets, []); act('pend', { i: x.i, pend: [], skip: x.n }); }); setTimeout(go, 150); }
+        else if (k === 1) { const olds = L.map(x => ({ ...x, sets: exOf(x.i).sets, pend: pendOf(rowsOf(x.i)) })); Chrono.clear(); L.forEach(x => { keep(x.i, exOf(x.i).sets, []); act('pend', { i: x.i, pend: [], skip: x.n }); });
+          setUndo({ text: `${n} série${n > 1 ? 's' : ''} retirée${n > 1 ? 's' : ''}`, run: () => olds.forEach(x => { keep(x.i, x.sets, x.pend); act('pend', { i: x.i, pend: x.pend, unskip: x.n }); }) }); setTimeout(go, 150); }
         else if (k === 2 && opts.length === 4) go(); });
   };
   const tot = liveTotals(shown.map(({ i }) => exOf(i)));
   const fe = focus ? exOf(focus.i) : null, frows = focus ? rowsOf(focus.i) : null, fr = frows && focus ? frows[focus.row] : null;
   const fcol = focus ? colOf(focus.i, focus.field) : null;
-  const fpf = fcol?.pf ?? focus?.field ?? 'w', fval = !focus || !fr ? null : pad && !pad.fresh ? cellVal(fpf, pad.text) : fr.vals[focus.field] ?? null; // valeur affichée dans la case ouverte
+  const fpf = focus?.field === 'r' && fr && isMulti(fr.kind) ? 'rp' : fcol?.pf ?? focus?.field ?? 'w', fval = !focus || !fr ? null : pad && !pad.fresh ? cellVal(fpf, pad.text) : fr.vals[focus.field] ?? null; // valeur affichée dans la case ouverte
   const padH = usePadH();
 
   return (
@@ -505,8 +537,8 @@ function Live({ t }: { t: Tokens }) {
           </Pressable>
         )}
         </View>
-        <View style={[s.stats, { borderColor: t.line }]} accessible accessibilityLabel={`Durée ${fmtDur(durMs)}, volume ${tot.vol} kilos, ${tot.n} séries`}>
-          <Stat t={t} k="Durée" v={fmtDur(durMs)} /><Stat t={t} k="Volume" v={`${tot.vol.toLocaleString('fr-FR')} kg`} /><Stat t={t} k="Séries" v={String(tot.n)} />
+        <View style={[s.stats, { borderColor: t.line }]} accessible accessibilityLabel={`Durée ${fmtDur(durMs)}, volume ${isLb() ? `${wVol(tot.raw)} livres` : `${tot.vol} kilos`}, ${tot.n} séries`}>
+          <Stat t={t} k="Durée" v={fmtDur(durMs)} /><Stat t={t} k="Volume" v={isLb() ? `${wVol(tot.raw).toLocaleString('fr-FR')} lb` : `${tot.vol.toLocaleString('fr-FR')} kg`} /><Stat t={t} k="Séries" v={String(tot.n)} />
         </View>
         {live.paused ? (
           <View style={[s.pbanner, { backgroundColor: t.hero }]}>
@@ -530,7 +562,8 @@ function Live({ t }: { t: Tokens }) {
                 focus={focus?.i === i ? { row: focus.row, field: focus.field } : null} pad={focus?.i === i ? pad : null} bubble={bubble?.i === i ? bubble.row : null}
                 chrono={chi === i && chx ? { row: chronoRow(rows), on: !!chr.run, key: chx.key, goal: chx.goal, sec: chr.held?.sec ?? 0 } : null}
                 onChrono={row => chronoGo(i, row)} onChronoStop={() => { chronoStop(focus ? close() : null); }} onChronoCancel={chronoReset}
-                onCell={(row, f) => openCell(i, row, f)} onCheck={row => check(i, row)} onRemove={row => remove(i, row)} onAdd={() => add(i)} onRec={row => setBubble(row == null ? null : { i, row })} onDone={() => { const res = focus?.i === i ? close() : null; if (chi === i) chronoStop(res); act('done', { i }); Haptics.selectionAsync(); }} />
+                onRemoved={text => setUndo({ text, run: () => { call('unremoveEx').catch(() => {}); } })}
+                onCell={(row, f) => openCell(i, row, f)} onCheck={row => check(i, row)} onRemove={row => remove(i, row)} onAdd={() => add(i)} onRec={row => setBubble(row == null ? null : { i, row })} onNum={row => openType(i, row)} onDone={() => { const res = focus?.i === i ? close() : null; if (chi === i) chronoStop(res); act('done', { i }); Haptics.selectionAsync(); }} />
             </View>
           );
         })}
@@ -540,13 +573,15 @@ function Live({ t }: { t: Tokens }) {
         {!!live.notes && <Pressable onPress={note} style={[s.ask, { backgroundColor: t.card, borderColor: t.line }]} accessibilityRole="button"><Text style={[s.pbS, { color: t.muted }]}>📝 Note de séance</Text><Text style={{ color: t.text }}>{live.notes}</Text></Pressable>}
       </ScrollView>
       {focus && fe && fr && fcol && pad && (
-        <NumPad t={t} bottom={0} field={fpf} info={fe.mt === 'dist' ? fmtPace(focus.field === 'km' ? fval : fr.vals.km, focus.field === 'sec' ? fval : fr.vals.sec) : null} label={`${fcol.lab} · ${fr.kind === 'w' ? 'échauffement' : fr.kind === 'd' ? 'drop set' : `série ${fr.kind === 'f' ? fr.rank + 1 : fr.label}`}`}
-          step={stepOf(fe)} kind={fr.kind} showRir={live.rirToday !== false && !fe.rirOff && (fe.mt ?? 'wr') !== 'time' && (fe.mt ?? 'wr') !== 'dist'} rir={fr.rir}
-          plates={(fe.mt ?? 'wr') === 'wr' && fe.bar && focus.field === 'w' ? { total: pad.fresh ? fr.vals.w ?? 0 : padNum(pad.text) ?? 0, bar: fe.bar.kg } : null}
+        <NumPad t={t} bottom={0} field={fpf} info={fe.mt === 'dist' ? fmtPace(focus.field === 'km' ? fval : fr.vals.km, focus.field === 'sec' ? fval : fr.vals.sec) : null} label={`${fcol.lab} · ${kindName(fr)}`}
+          step={padStepOf(fe, focus.field)} kind={fr.kind} showRir={live.rirToday !== false && !fe.rirOff && (fe.mt ?? 'wr') !== 'time' && (fe.mt ?? 'wr') !== 'dist'} rir={fr.rir}
+          plates={(fe.mt ?? 'wr') === 'wr' && fe.bar && focus.field === 'w' ? { total: pad.fresh ? (isLb() ? wShow(fr.vals.w ?? 0) ?? 0 : fr.vals.w ?? 0) : padNum(pad.text) ?? 0, bar: fe.bar.kg == null ? null : isLb() ? wShow(fe.bar.kg) ?? null : fe.bar.kg } : null}
           onKey={k => setPad(p => (p ? padKey(p, k, fpf) : p))}
-          onStep={d => setPad(p => { const cur = p && !p.fresh ? cellVal(fpf, p.text) : fr.vals[focus.field];
-            return { text: cellTxt(fpf, stepBy(cur ?? 0, padStep(fpf, stepOf(fe)), d)), fresh: false, man: fpf === 'min' }; })}
-          onKind={padKind} onRir={padRir} onNext={next} onClose={close} />
+          onStep={d => setPad(p => { if (fpf === 'rp') { const q = parseReps(p && !p.fresh ? p.text : repsTxt(fr.vals.r, fr.vals.rp)), L = q ? q.rp ?? [q.r] : [0]; // − / + : la dernière mini-série
+              L[L.length - 1] = Math.max(0, L[L.length - 1] + d); return { text: L.join('+'), fresh: false }; }
+            const lb = fpf === 'w' && isLb(), cur = p && !p.fresh ? cellVal(fpf, p.text) : lb ? wShow(fr.vals.w) : fr.vals[focus.field];
+            return { text: cellTxt(fpf, stepBy(cur ?? 0, padStep(fpf, padStepOf(fe, focus.field)), d)), fresh: false, man: fpf === 'min' }; })}
+          onRir={padRir} onNext={next} onClose={close} />
       )}
       {banner && (
         <View pointerEvents="none" style={[s.banner, { top: ins.top + 6, backgroundColor: t.fn.record }]} accessibilityLiveRegion="polite"

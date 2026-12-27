@@ -12,7 +12,7 @@ function restClass(exId) {
   return "petit";
 }
 const restBaseOf = exId => REST_BASE[restClass(exId)];
-function restDefault(exId) { const v = (Store.get("program", {}).rest || {})[exId], b = v > 0 ? v : restBaseOf(exId); return typeof progRestOf === "function" ? progRestOf(exId, b) : b; }
+function restDefault(exId) { const v = (Store.get("program", {}).rest || {})[exId], b = v > 0 ? v : restBaseOf(exId); return +(typeof progRestOf === "function" ? progRestOf(exId, b) : b) || restBaseOf(exId); }
 // durée de base choisie dans la fiche : de 0:30 à 5:00, par pas de 15 s
 function setRest(exId, sec) {
   const v = Math.min(300, Math.max(30, Math.round((+sec || 0) / 15) * 15)); const doc = clone(Store.get("program", {}));
@@ -35,6 +35,7 @@ function restStart(exId, warmup) {
 }
 function restStop() { clearInterval(REST.iv); REST.iv = null; REST.end = 0; const el = document.getElementById("restBar"); if (el) el.remove(); }
 function restBeep() {
+  if (typeof sndRestEnd === "function") return sndRestEnd(); // Profil › Sons et vibrations (sons.js, 19/12) : son choisi, volume, voix
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
   if (typeof profile === "function" && profile().restAlert === "vibr") return; /* fin du repos : vibration seule (Réglages muscu) */
   try { const A = window.AudioContext || window.webkitAudioContext; const ctx = REST.ctx || (REST.ctx = new A());
@@ -50,13 +51,16 @@ function restTick() {
       if (k === "x") return restStop();
       const d = +k; REST.end += d * 1000; REST.total = Math.max(15, REST.total + d); restTick(); }); } // ±15 s : seulement ce repos
   const left = Math.max(0, Math.round((REST.end - Date.now()) / 1000));
-  if (left === 0 && !REST.done) { REST.done = true; restBeep(); setTimeout(restStop, 4000); }
+  if (left === 0 && !REST.done) { REST.done = true; restBeep(); const e0 = REST.end; setTimeout(() => { if (REST.end === e0) restStop(); }, 4000); } // un nouveau repos lancé entre-temps reste (19/12)
+  const cd = left > 0 && left <= 5 && typeof sndCountOn === "function" && sndCountOn(); if (cd) sndCountTick(left); // décompte 5-4-3-2-1 (sons.js, 19/12)
   const pct = REST.total ? Math.min(100, 100 * (1 - left / REST.total)) : 100;
   el.classList.toggle("over", left === 0);
   // barre du bas comme l'app iPhone (rest-pill.tsx, 17/12) : « Repos » + gros temps, −15 s / +15 s, « Passer » ; à la fin « C'est reparti ! » + « OK »
   // (avant : « ✕ » pour fermer ; même action, rien d'autre ne change)
-  el.innerHTML = `<div class="restfill" style="width:${pct}%"></div><div class="restin"><div class="svrl"><span>${left === 0 ? "C'est reparti !" : "Repos"}</span><b aria-label="Repos, ${left} secondes">${fmtDur(left * 1000)}</b></div>
+  const html = `<div class="restfill"></div><div class="restin"><div class="svrl"><span>${left === 0 ? "C'est reparti !" : "Repos"}</span><b aria-label="Repos, ${left} secondes"${cd ? ` class="restcd" data-n="${left}"` : ""}>${cd ? left : fmtDur(left * 1000)}</b></div>
     ${left === 0 ? "" : `<button data-r="-15" aria-label="Moins 15 secondes">−15 s</button><button data-r="15" aria-label="Plus 15 secondes">+15 s</button>`}<button class="main" data-r="x" aria-label="${left === 0 ? "Fermer" : "Passer le repos"}">${left === 0 ? "OK" : "Passer"}</button></div>`;
+  if (el._h !== html) { el.innerHTML = html; el._h = html; } // réécrit seulement quand le texte change (le chiffre du décompte garde son animation)
+  el.firstChild.style.width = pct + "%";
 }
 // écran allumé pendant la séance
 let WAKE = null;
@@ -90,7 +94,7 @@ function barOf(exId) {
   if (BARBELL.has(exId) || /barbell/i.test(img)) return "barre";
   return null;
 }
-const barKg = kind => { const b = Object.assign({}, BAR_DEFAULT, profile().bars || {}); return b[kind] ?? null; };
+const barKg = kind => { const b = Object.assign({}, BAR_DEFAULT, profile().bars || {}); const v = b[kind] ?? null; return typeof uBarLb === "function" ? uBarLb(kind, v) : v; }; // livres : barre 45 lb (unites.js)
 function setBarKg(kind, kg) {
   const p = Store.get("profile", {});
   Store.set("profile", Object.assign({}, p, { bars: Object.assign({}, BAR_DEFAULT, p.bars || {}, { [kind]: kg }) }));
@@ -150,6 +154,6 @@ document.addEventListener("touchend", () => { if (!SW.on) return; SW.on = false;
   else { app.style.transition = "transform .2s ease-out"; app.style.transform = ""; } });
 // Mac : glisser à deux doigts sur le trackpad
 let wheelAcc = 0, wheelLock = 0, wheelT = 0;
-document.addEventListener("wheel", e => { if (Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.5 || swipeBlocked(e.target)) return;
+document.addEventListener("wheel", e => { if (!SWIPE_TABS.includes(S.tab) || Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.5 || swipeBlocked(e.target)) return;
   const now = performance.now(); if (now < wheelLock) return; if (now - wheelT > 250) wheelAcc = 0; wheelT = now; wheelAcc += e.deltaX;
   if (Math.abs(wheelAcc) > 140) { wheelLock = now + 700; swipeGo(wheelAcc > 0 ? 1 : -1); wheelAcc = 0; } }, { passive: true });

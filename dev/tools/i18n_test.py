@@ -6,7 +6,7 @@
 #  3. Place : sur le plus petit iPhone (375 × 667), aucun texte coupé qui ne l'était pas déjà en français.
 # Lancer depuis dev/ après build.py --local :  python3 tools/i18n_test.py   (PORT=8792 par défaut ; --dico pour la partie 1 seule)
 import asyncio, json, os, re, sys, subprocess, time
-D = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT = int(os.environ.get("PORT", "8792"))
+D = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT = int(os.environ.get("PORT", "8892"))
 I = f"{D}/i18n"; RES = {"ok": 0, "bad": []}
 def check(name, cond, info=""):
   if cond: RES["ok"] += 1; print("OK   " + name)
@@ -40,20 +40,20 @@ def part1():
     check(f"{lang} : aucun texte identique au français hors liste blanche", not ident, f"{len(ident)} : {ident[:10]}")
 async def part23():
   from playwright.async_api import async_playwright
-  CHROME = next((c for c in ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"] if os.path.exists(c)), None)
+  CHROME = next((c for c in [os.environ.get("CHROME") or "", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"] if os.path.exists(c)), None)
   TABS = ["home", "nutrition", "today", "fridge", "workout", "progress", "explore", "coach", "profile", "progs", "rmuscu", "douleurs", "masalle"]
   CUT = """(()=>{const out=[];document.querySelectorAll('#app *, nav *').forEach(e=>{if(!e.offsetParent&&getComputedStyle(e).position!=='fixed')return;
     const t=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue.trim()).join(' ').trim(); if(!t)return; const cs=getComputedStyle(e);
     const clip=(cs.overflow!=='visible'||cs.textOverflow==='ellipsis'); if(clip&&e.scrollWidth>e.clientWidth+1) out.push(e.tagName+'.'+(e.className||'').toString().split(' ')[0]+' : '+t.slice(0,60));
     const r=e.getBoundingClientRect(); if(r.width>0&&r.right>innerWidth+1&&cs.position!=='fixed') out.push('dépasse l\\'écran '+e.tagName+'.'+(e.className||'').toString().split(' ')[0]+' : '+t.slice(0,60));});return out})()"""
-  srv = subprocess.Popen(["python3", "-m", "http.server", str(PORT)], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+  srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
   try:
     async with async_playwright() as p:
       b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
       async def run(lang):
         pg = await b.new_page(viewport={"width": 375, "height": 667}); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
-        await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.wait_for_timeout(300)
+        await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); await pg.wait_for_timeout(300)
         await pg.evaluate("localStorage.clear()"); await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()")
         await pg.evaluate(f"localStorage.setItem('muscu_lang', '{lang}')"); await pg.reload(); await pg.wait_for_timeout(500); await pg.evaluate("I18N.contentReady")
         cuts = {}; miss = {}

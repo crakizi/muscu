@@ -2,6 +2,181 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 25/12/2026 — « Mes besoins du jour » dans le Journal (branche `claude/besoins-journal`, en ligne le 25/12, version `1798203544`)
+- **Choix de Vuthy** : la carte quitte la Cuisine (bas de Ma semaine) pour le Journal : pli « Mes besoins : fibres, sucres, sel… » de la carte principale, puis « Tous mes besoins du jour ». Même contenu, rien de retiré, aucun bouton visible en plus. Le test des boutons ne compte plus ceux d'un pli fermé : limite 20 → 17, aussi stricte qu'avant.
+- **iPhone** : une ligne « Mes besoins du jour » sous « Mangé » ouvre la même partie de la page web. Les anciens liens vers « besoins » mènent au Journal.
+
+## 25/12/2026 — « Mon entraînement » : ce que le coach sait de ton sport (branche `claude/securite-suite-3ec291`, ~~pas publié~~ en ligne le 25/12, version `1798195651`)
+- **Choix de Vuthy (Q92, version D)** : ne demander que ce qui manque. À la première ouverture du coach, une seule question, « Tu fais un autre sport ? », avec « Passer ». Dans Profil, une carte « Mon entraînement » : niveau, séances, autres sports.
+- **Le coach reçoit** le niveau, le programme choisi avec ses séances et les autres sports ; une ligne vide n'est pas envoyée. Le programme montré d'office n'est jamais présenté comme celui de la personne. Le niveau sert aussi aux exercices conseillés (`userLevel`).
+- **Champs du profil** : `level` (1 à 3), `trSplit`, `trSports` (tableau, vide = aucun), `trAsked`. `trSince` n'est plus lu.
+- **À valider** : V449. **Tests** : `testmonsport.py` 23 ; 56 suites sur 65, 3 378 vérifications (3 suites relancées seules, le Mac était saturé). Les 9 rouges sont les mêmes qu'avant.
+- **Pas fait** : l'app iPhone (`mobile/`) ; le niveau au questionnaire du début (à la fin, décision du 17/12).
+- **Publié** le 25/12 (« Publie » de Vuthy dans la conversation Sécurité) : `af62cd3`, réuni avec le nouveau frigo déjà en ligne. Avant, `main` était à `3b41579`. 15 suites relancées sur la version réunie, toutes les vérifications bonnes (`testscenarios` : 83/83, mais Chrome se ferme mal à la fin). Mise à jour simulée : aucune donnée perdue.
+
+## 25/12/2026 — Nouveau frigo, Ma semaine, Explorer (nuit, branche `claude/frigo-liste`, ~~pas publié~~ en ligne le 25/12, version `1798186823`)
+- **Frigo** : liste Frigo / Congélo / Placard avec gestes (mangé, jeté, congeler), « Combien ? », « Tout ranger », deux sortes de dates, rappels, « Mon frigo en <mois> ». 72 boutons visibles avant, 29 après. L'ancien frigo garde toutes ses données.
+- **Ma semaine** : diète créée d'après ce que la personne mange déjà, remplacer un repas, baisser son budget en gardant calories et protéines. **Courses** et frigo suivent chaque changement. **Recettes** dans Explorer, une seule fiche partout.
+- **Allergies** : une seule règle pour toute l'app (`pnJuge`) : interdit, sûr ou à vérifier. Avant, plusieurs écrans ne regardaient que le nom de l'aliment.
+- **Aussi corrigé** : bœuf rangé avec les œufs, veau et poireau avec les boissons ; valeurs inconnues enregistrées à 0 ; repas comptés ou retirés du frigo deux fois.
+- **Relectures** : deux, 30 défauts signalés, 29 corrigés avec un test ; le dernier (deux appareils hors connexion en même temps) concerne toute l'app et existait avant.
+- **Ne bouge pas** : la base Supabase.
+- **Publié** le 25/12 au matin (« Publie » de Vuthy) : `ba541ed`, et rien d'autre. Avant, `main` était à `50cb6f6`. Mise à jour simulée depuis la version d'avant : les 21 produits du frigo identiques, aucune donnée perdue, aucune erreur.
+
+## 25/12/2026 — Test du profil : liste personnelle sortie du dépôt (branche `claude/securite-suite-3ec291`, pas publié)
+- `dev/testcontexte.py` contenait en clair les informations qu'il cherche. Elles sont maintenant lues dans un fichier privé ; sans ce fichier, le test cherche seulement des formes générales et le dit. 39/39 dans les deux cas. L'app ne change pas.
+- L'ancienne version reste visible dans l'historique (jamais réécrit).
+
+## 25/12/2026 — Publication `1798162301` : suite de la sécurité (« Publie » de Vuthy dans la conversation Sécurité)
+- **En ligne** : « Mot de passe oublié », « Supprimer mon compte » (mot de passe redemandé), « Se déconnecter de tous mes appareils », une seule demande à l'inscription avant toute analyse, analyses faites d'après le profil de chacun, page qui n'accepte que notre script et nos services, sauvegardes sans clés et appareil plein annoncé.
+- **Commit publié** : `b535740` de `claude/securite-suite-3ec291`, et rien d'autre. Pas publiés : `claude/securite-amis` et les autres chantiers. Avant, `main` était à `c547436`.
+- **Tests** : 55 suites sur 64 ; les 9 autres rataient déjà pareil avant (voir `domaines/tests.md`). Les 13 suites les plus touchées ont été relancées par la Coordination avant la mise en ligne.
+- **Ne marche pas encore** : le lien de « Mot de passe oublié » demande le réglage de l'adresse de retour (A13). **Pas essayé** : une vraie suppression de compte (A15), un vrai iPhone.
+- **Pour toutes les sessions** : fusionner `origin/main` ; plus de `onclick=` dans le HTML ; un nouveau service internet s'ajoute dans `dev/build.py`, sinon il est bloqué.
+
+## 25/12/2026 — Base : « Supprimer mon compte » installé (appliqué sur Supabase, « Oui, installe-la » de Vuthy)
+- `dev/supprimer-compte.sql` appliqué, et rien d'autre. Chacun ne peut supprimer que son compte, avec un mot de passe tapé moins de 10 minutes avant ; ses documents et son compteur partent avec.
+- Contrôlé après : fonctions identiques au script testé, visiteur refusé, 0 avertissement. **Pas essayé** : une vraie suppression (aucun compte, A15). L'écran est en ligne depuis la publication `1798162301`.
+
+## 25/12/2026 — Base : place limitée par compte (appliqué sur Supabase, « Oui, installe-la » de Vuthy)
+- `dev/migrations/2026-12-24-2-limites.sql` appliqué, et rien d'autre : 1 Mo par document, 20 000 documents et 25 Mo par compte ; au-delà, refus 413 et la note reste sur l'appareil.
+- Contrôlé après : les fonctions du serveur sont identiques, au caractère près, à celles testées (`testbase.mjs` 68/68) ; compteur invisible de l'extérieur ; 0 avertissement au Security Advisor. **Pas essayé** : une limite atteinte par un vrai compte.
+
+## 25/12/2026 — Base : droits resserrés (appliqué sur Supabase, « oui » de Vuthy)
+- `dev/migrations/2026-12-24-1-droits.sql` appliqué, et rien d'autre : plus aucun droit sans connexion, une règle par action pour chacun ses données, tables et fonctions futures fermées par défaut.
+- Contrôlé après : lecture en visiteur refusée par le vrai serveur ; règles et droits relus ; 0 avertissement au Security Advisor. **Pas essayé** : une vraie synchro avec un compte (il n'y en a aucun).
+- **Pour toutes les sessions** : une nouvelle table ou fonction n'est plus ouverte toute seule, il faut donner ses droits à la main dans la migration.
+
+## 25/12/2026 — Décision : compte obligatoire (Q1, rien de codé)
+- Vuthy : on ne pourra pas utiliser l'app sans se connecter. Ordre : questionnaire, compte avec l'accord unique, puis l'app. À coder avec le questionnaire du début (Accueil) ; aujourd'hui l'app s'ouvre encore sans compte.
+- À garder : usage sans internet une fois connecté, et les notes déjà prises sans compte (`comptes.js`).
+
+## 25/12/2026 — Base : dépôt de la musique fermé (appliqué sur Supabase, « Oui, ferme-le » de Vuthy)
+- `dev/migrations/2026-12-24-3-musique.sql` appliqué, et rien d'autre. Contrôlé après : plus aucun droit de lecture, d'écriture ou d'appel, avec ou sans compte ; aucune donnée effacée (il n'y en avait pas) ; les droits des autres tables n'ont pas changé.
+- Pour connecter Spotify un jour : rouvrir autrement, réservé à une personne connectée (`securite.md`).
+
+## 25/12/2026 — Accord unique à l'inscription (branche `claude/securite-suite-3ec291`, ~~pas publié~~ en ligne le 25/12, version `1798162301`)
+- **Choix de Vuthy (Q85)** : une seule demande, à « Créer le compte », sans nommer le service d'analyse ; son nom est dans la politique de confidentialité. Jamais de question au moment de la photo.
+- **Dans l'app** : « J'accepte » ou « Non merci, je note à la main » ; les deux créent le compte. Sans « oui », un compte n'envoie rien à analyser (textes, photos, images de plats). Se change dans Profil.
+- **Enregistré** dans le document `accord` (réponse et date), synchronisé ; ne passe jamais à un autre compte, ni par une sauvegarde.
+- **Avant d'ouvrir les inscriptions** : mettre la politique de confidentialité en ligne et son adresse dans `ACCORD.url` (le lien reste caché tant qu'elle est vide).
+- **À valider** : V448. **Tests** : `testmoncompte.py` 50.
+
+## 24/12/2026 — Suite de la sécurité : profil, base, page, connexion (branches `claude/securite-suite-3ec291`, en ligne le 25/12, version `1798162301`, et `claude/securite-amis`, pas publiée)
+- **Profil dans le code (Q37, choix C)** : plus rien d'écrit d'avance. Tout ce que l'IA sait vient du profil et du journal de chacun (`iactx.js`) ; données d'exemple inventées ; âge, taille et poids vides pour une nouvelle personne.
+- **Base** : `schema.sql` au niveau du serveur, 3 corrections prêtes dans `dev/migrations/` (droits, limites par compte, musique) et `supprimer-compte.sql`. **Rien n'est appliqué** : A15 à A18.
+- **Page** : règle de sécurité (`securite.md`). **Connexion** : « Se déconnecter » ferme aussi la session sur le serveur ; « de tous mes appareils ».
+- **Amis** : tout ce qui vient d'un autre compte est filtré (`friendsclean.js`).
+- **Relecture par Gemini** (36 remarques, triées une par une dans le code) : une sauvegarde ne change plus les clés, appareil plein dit clairement, plan de repas incomplet sans danger, textes envoyés à l'IA limités, diète d'ami incomplète jamais copiée.
+- **Règles** : `securite.md` (34 règles) et `checklist-securite.md` (fait / à faire). Décisions du 24/12 rangées dans `decisions.md`.
+- **À choisir par Vuthy** : Q85 à Q87 (maquettes prêtes). **À valider** : V441 à V447.
+- **Tests** : `testbase.mjs` 68, `testrelecture.py` 15, `testmoncompte.py` 33, `testcomptes.py` 92, `testrestaure.py` 9, `testcontexte.py` 39, `testcsp.py` 21, `testdonnees.py` 45 ; Amis : base 153, écrans 88, filtre 32. Suites déjà rouges avant ce travail : voir `domaines/tests.md`.
+- **Pas vérifié** : rien sur le vrai serveur ni sur un vrai iPhone.
+
+## 24/12/2026 — « Mot de passe oublié » et « Supprimer mon compte » (branche `claude/securite-avant-sortie`, commit à part, ~~pas publié~~ en ligne le 25/12, version `1798162301`)
+- **Mot de passe oublié** : lien sous la connexion (Profil), e-mail envoyé par le système de comptes, son lien rouvre l'app sur « Nouveau mot de passe ». Même message que l'adresse existe ou non ; lien expiré expliqué.
+- **Supprimer mon compte** : sous « Se déconnecter ». L'écran dit ce qui part, propose la sauvegarde, garde les données de l'appareil par défaut, puis redemande le mot de passe. Tant que `dev/supprimer-compte.sql` n'est pas installé : « Pas encore disponible », rien n'est effacé.
+- **iPhone** : mêmes écrans (page web dans l'app). Le lien de l'e-mail s'ouvre dans Safari ; on se reconnecte ensuite dans l'app avec le nouveau mot de passe.
+- **À faire par Vuthy** : A13 à A15 dans `questions-ouvertes.md`. **Choix à valider** : V437 à V440.
+- **Tests** : `testmoncompte.py` 32/32 (faux serveur local, aucun e-mail) ; relancés avec ces écrans, tous verts : `testcomptes.py` 78/78, `testrestaure.py` 9/9, testdonnees 46, testimport 134 et testmodifseance 141 (avec synchro), testscenarios 82, testsw 6, testlivres 107.
+- **Pas vérifié** : aucun vrai e-mail, aucun vrai compte, le script SQL jamais exécuté, rien vu sur un vrai iPhone.
+
+## 24/12/2026 — Publication : sécurité des comptes et des sauvegardes (« Publie la sécurité » de Vuthy)
+- **Publié** (`integ-2026-12-24-securite`, version `1798101199`, `main` d'avant `278fea7`) : seulement les deux corrections de sécurité décrites juste en dessous.
+- **Tests** sur la version publiée : 31 suites web, tous les contrôles verts (dont comptes 76, sauvegardes piégées 9, scénarios 82, import 131, modifier 133, contrastes 2 091).
+- **Pas publié** : « Mot de passe oublié », « Supprimer mon compte », cartes, séances avec minuteur, écran verrouillé et widgets, défauts d'écrans. Réunis sur `integ-essai-2026-12-24`.
+- **Pas vérifié** : aucun vrai compte, rien vu sur un vrai iPhone.
+
+## 24/12/2026 — Sécurité : chaque compte garde ses données, une fausse sauvegarde ne peut rien exécuter publié le même jour (branche `claude/securite-avant-sortie`)
+- **Défaut 1, données par compte** : se déconnecter n'effaçait que la session ; la personne suivante voyait les données de la précédente et les recevait dans son compte. Maintenant l'appareil range les données par compte (`dev/src/comptes.js`) : on n'envoie que celles du compte connecté, rien n'est effacé, chacun retrouve les siennes en se reconnectant, même ce qui n'était pas encore envoyé.
+- **Sans compte, puis première connexion** : les notes vont dans le compte, comme avant. Si l'appareil a déjà servi à un compte, l'app demande d'abord (« Ajouter ces notes à ton compte ? »).
+- **Mise à jour depuis l'ancienne version** : l'espace d'origine devient celui du compte connecté, sans copie. Si personne n'était connecté, le propriétaire est inconnu : reconnu tout seul s'il a la même séance ou la même journée, sinon à reprendre à la main dans Profil.
+- **Défaut 2, fausse sauvegarde** : un fichier préparé exprès pouvait faire exécuter du code dans l'app. Les valeurs sont maintenant protégées là où elles s'affichent, et un fichier dont un nom de document contient `<`, `>` ou `"` est refusé. Une vraie sauvegarde ancienne revient mot pour mot.
+- **iPhone** : l'app montre la page web, donc même correction dès la publication. Le code natif de synchro (`mobile/src/data/store.ts`, pas encore utilisé) avait le même défaut : même règle dans `mobile/src/data/comptes.ts`.
+- **Tests** : `testcomptes.py` 78/78 (l'ancienne version : 16 échecs sur 28 dans la première partie) ; `testrestaure.py` 9/9, dont 1 216 valeurs et clés piégées sur 561 parcours d'écrans et de boutons (avant : du code exécuté 18 fois avec un seul fichier). 28 passages de suites existantes, tous verts, 2234 contrôles : testdonnees 45, testimport 131, testmodifseance 133, testmodifseance avec synchro 141, testdonnees avec synchro 46, testimport avec synchro 134, testscenarios 82, testlivres 107, testrelecture1220 30, testsw 6, testaccueil 86, testprofilnut 58, testsalle 187, testseance2 61, testtypesserie 84, testseanceweb 14, testhuile 137, testcuisine 28, testcomplements 62, testmesure 172, teststats 101, testecart 94, testdouleurs 26, testremplacer 104, testprogres 55, testbilan 42, testhistorique 29, testaliments 39. iPhone : 498 tests node (6 nouveaux), types et eslint.
+- **Pas vérifié** : rien vu sur un vrai iPhone ni avec le vrai serveur ; le code natif n'est testé que pour ses règles.
+- **Choix à valider** : V430 à V436.
+
+## 23/12/2026 — Publication : récupérer son historique et modifier une séance terminée (« Publie » de Vuthy)
+- **Publié** (`integ-2026-12-23`, version `1798061183`, `main` d'avant `944ba1a`) : « Récupérer mon historique » (`domaines/muscu.md` § 41), « Modifier une séance terminée » (§ 42), et les mises à jour des documents de la revue du 20/12.
+- **Tests** sur la branche publiée : 18 suites web, tous les contrôles verts (dont import 131, modifier 133, scénarios 82, mesures 172, livres 107, stats 101) ; app iPhone : 492 tests et types. Cinq suites (scénarios, données, modifier, livres, sons) ont fini tous leurs contrôles puis sont restées bloquées en fermant le navigateur : cause pas trouvée, à regarder. `testprog.py` est un vieux test qui ne se lance pas sur ce Mac.
+- **Pas vérifié** : rien vu sur iPhone ; pas de vrai fichier d'export essayé. L'app iPhone doit être reconstruite pour le sélecteur de fichiers de l'import et la pastille qui s'efface pendant une correction.
+- **Choix à valider** : V336 à V357.
+
+## 23/12/2026 — Modifier une séance terminée, publié le même jour (branche `claude/modifier-seance-finie`)
+- **Fait** (web, et iPhone par la même page) : bouton « Modifier » sur toute séance de l'historique ; nom, note, date, durée, séries, types et exercices ; brouillon, « Annuler », suppression confirmée avec retour ; la séance en cours ne bouge jamais.
+- **Ce que ça modifie** : inventaire complet dans `domaines/muscu.md` § 42. Ne suivent pas : une séance déjà partagée aux amis, les bilans nutrition déjà acceptés.
+- **Défaut ancien corrigé** : une séance changée pendant un envoi vers le serveur pouvait être écrasée par l'ancienne version.
+- **Tests** : `testmodifseance` 133/133 en local, 141/141 avec la synchro (`PWA=1`, faux serveur) ; testimport 131/131, testdonnees 45/45, testscenarios 82/82, testlivres 107/107, testtypesserie 84/84, testseance2 61/61, teststats 101/101, testaccueil 86/86, testpasser 74/74, testhistorique 29/29, testmesure 172/172, testseanceweb 14/14 ; iPhone : 492 tests node, tsc, eslint.
+- **Pas vérifié** : pas vu sur iPhone. Choix à valider : V347 à V357.
+
+## 23/12/2026 — Récupérer mon historique, publié le même jour (branche `claude/import-historique`)
+- **Fait** (web et iPhone) : importer ses séances depuis le fichier d'une autre appli ou un tableau. L'app devine le format, les colonnes, l'unité et la date, montre un aperçu, puis ajoute ; « Corriger » change une colonne, kg / lb ou jour / mois. Doublons laissés de côté, annulation pendant 30 jours. Tableau pour Excel : deux colonnes de plus à la fin (début et fin de la séance).
+- **Décisions de Vuthy** : écran 1 à un seul gros bouton, valeurs bizarres ajoutées telles quelles, deviner puis corriger ; et, à part, pouvoir modifier n'importe quelle séance passée (pas commencé).
+- **Tests** : import 131/131 en local, 134/134 avec la synchro ; 8 autres suites web et 492 tests iPhone verts.
+- **Pas vérifié** : rien vu sur iPhone (pas de simulateur sur le Mac) ; pas de vrai fichier d'export essayé. Détail : `domaines/muscu.md` § 41.
+
+## 20/12/2026 — Publication : sons, notifications et voix ; Sortir ses données et « C'est bon ? » ; types de série ; livres (lb) ; bande des jours sur l'iPhone (« publie sans que je te dise » de Vuthy, si tous les tests sont verts)
+- **Accord** : le 20/12, Vuthy a écrit « publie sans que je te dise » pendant le dernier tour de tests. Le verrou de `main` demande quand même son clic.
+- **Publié** (`integ-2026-12-20`, version `1797728865`, `main` d'avant `15fb063`) :
+  - **Sons, vibrations, notifications, voix du coach** (Q62, web + iPhone) : Profil › Réglages › Notifications (Discret / Normal / Coach, « Personnaliser », rappel de séance, relance après 1 semaine, « Couper toutes ») et Sons et vibrations (5 sons, volume, décompte 5-4-3-2-1, voix, son et vibration à la série cochée et au record, vibration des boutons, « Couper tous ») ; voix proposée une fois après « Terminer » ; permission demandée au premier usage, jamais au lancement (`domaines/muscu.md` § 36).
+  - **Sortir ses données + « C'est bon ? »** (décisions Séance 3 et 7, web + iPhone) : Profil › Mes données (Sauvegarder sans clés, Restaurer avec résumé, Tableau pour Excel), question au ✓ si un chiffre est énorme, « Annuler » 5 s après le retrait d'un exercice et après « Les retirer » (§ 37).
+  - **Types de série** (décision 8, web + iPhone) : feuille au toucher du numéro, 4 types + 7 techniques avancées, saisie « 6+3+2 » ; records sur la plus longue mini-série, partielles et négatives hors records (§ 38).
+  - **Livres (lb)** (décision 10, web + iPhone) : Profil › Unités, charges et poids du corps séparés, disques et barre en lb, proposition en voyage ; tout reste stocké en kg, les comptes existants restent en kg (§ 39).
+  - **Bande des jours du journal Nutrition sur l'iPhone** (retour de Vuthy du 19/12, `domaines/nutrition.md`).
+  - **Corrections de la relecture du 20/12** : 7 défauts (historique iPhone des techniques avancées, clés retirées du texte copié, deux faux « C'est bon ? », départ d'un remplaçant, carte de la Salle 3D, poids du corps au dixième) (§ 40).
+- **Tests** : tour complet sur la branche publiée, tout vert (détail dans le rapport à Vuthy) ; nouveaux tests `testsons`, `testdonnees`, `testfautes`, `testtypesserie`, `testlivres`, `testrelecture1220`.
+- **Relecture** : un 2e relecteur indépendant (lecture seule) sur tout le diff : 7 défauts, aucun grave, aucune perte de données, tous corrigés avec un test.
+- **À savoir** : l'app iPhone doit être reconstruite pour avoir les sons, les notifications, la voix et les écrans natifs à jour ; une app iPhone d'avant ce lot lit une série « 6+3+2 » comme 11 reps. Pas vérifié au simulateur (mémoire du Mac trop juste).
+- **Choix à valider** : V279-V280 (bande des jours), V281-V295, V301-V308, V311-V316, V321-V335 dans `questions-ouvertes.md`.
+
+## 19/12/2026 (nuit) — Publication : huile de cuisson, lisser un écart, compléments (Pro), salles connues, tests remis au vert (« publie » donné à l'avance par Vuthy, si tous les tests sont verts)
+- **Accord** : vers 2 h 25, Vuthy a écrit « Je donne mon « publie » à l'avance pour tout ce travail : publie à la fin, seulement si tous les tests sont verts ». Le verrou de `main` demande quand même son clic.
+- **Publié** (`integ-2026-12-19`, version `1797654591`, `main` d'avant `dbb8230`) :
+  - **Huile de cuisson** (web + iPhone) : ligne pré-remplie sous un aliment cuit nature, curseur Rien / Un peu / Moyen / Beaucoup / Très gras, Huile / Beurre / Spray, « Autre quantité », « Ne plus proposer » ; pas de ligne sous les plats tout prêts ni quand le gras est déjà compté (`domaines/nutrition.md` § 18).
+  - **Lisser un écart** (web + iPhone) : le lendemain d'un surplus d'au moins 300 kcal, proposer de le répartir sur 3 jours (4 au-delà de 1 000 kcal), au plus −300 kcal par jour, protéines intactes, plancher ; le bilan du lundi garde l'objectif de base (§ 19).
+  - **Compléments** derrière « Pro (essai) » (web + iPhone) : « Tout pris ✓ » avec le détail modifiable, whey comptée dans les protéines, carte « Créatine prise aujourd'hui ? » après la séance (§ 20).
+  - **Salles connues** dans Ma salle : 99 enseignes dans 34 pays, 5 genres de salle, matériel pré-coché, carte « Vérifie dans ta salle » (`domaines/muscu.md` § 34).
+  - **Séance web** : 2 régressions du 17/12 corrigées comme sur l'iPhone (reste impossible à charger sur la barre, pastille « Objectif » dans la fiche de l'exercice) (§ 35).
+  - **Tests** : Copier hier (correction Q6), bilan du lundi, Ma salle et 7 tests de la séance adaptés au nouvel écran ; testcuisine marche sur le Mac.
+  - Documents : décisions du 18-19/12 (Q50 à Q63) rangées, choix à valider V231 à V278.
+- **Relectures** : 2e relecteur sur les salles (6 petits défauts, corrigés) et sur la nutrition (1 grave, 2 moyens, 4 petits, tous corrigés avec un test).
+- **Tests sur la branche publiée** : testscenarios 82/82 et 30 tests de domaine sans échec (huile 137, écart 94, compléments 62, salles connues 47, Ma salle 187, mesures 159…) ; iPhone : tsc propre, 429/429. Les très vieux tests (Q30) ne tournent plus, comme avant.
+
+## 18/12/2026 (après-midi) — Réponses de Vuthy aux questions Q44 à Q46 (Cuisine et diètes)
+- **Tranché** : import de recettes 3 par mois gratuits puis Pro (déjà importées gardées) ; frigo personnel, « Combien en as-tu pris ? », « Mangé » et « Jeté », rien compté deux fois, barre épurée ; **diètes beaucoup plus larges** (environ 40 diètes en 6 familles, de tous les pays, programmes de 7 à 28 jours et diètes sans fin, diètes santé avec recommandations officielles, diète personnalisée d'abord, images à nous et légères, toute la bibliothèque en Pro). **Complément** : diètes et recettes ramassées partout sur Internet (textes réécrits, ni photos ni données d'utilisateurs), gros du ramassage par Gemini (exception à la règle « pas de recherche web par Gemini »), Claude vérifie ; chacun voit d'abord celles de son pays, avec des ingrédients de ses magasins.
+- **Rangé** : `questions-tranchees.md` (+6, 249 décisions), `CLAUDE.md` (exception Gemini), `questions-ouvertes.md` (Q44 à Q46 déplacées, 36 questions ; Q41 à Q43 restent « à confirmer »), `decisions.md`, `domaines/cuisine.md` § 13, `domaines/nutrition.md` § 14, `feuille-de-route.md`, `ETAT.md`.
+- **Ensuite** : comparaison aux concurrents sur les diètes et nouveau plan Cuisine et Diètes par lots (privé). Rien de codé, rien publié. Branche `coord/decisions-q44-46` (part de `coord/revue-2026-12-18`).
+
+## 18/12/2026 (nuit) — Publication : Nutrition étape 1 complète, lots L0 à L5 (accord de Vuthy pour toute la partie nutrition)
+- **Accord** : vers 2 h 45, Vuthy a écrit « publie sans mon accord pour toute la partie nutrition car je vais dormir… au pire si qqlchose me plait pas demain je pourrai toujours changer ». Le verrou de `main` demande quand même son clic : la publication part quand il clique.
+- **Publié** (`integ-2026-12-18-nutrition`, version `1797565133`, `main` d'avant `c5de157`) :
+  - **L0** : scanner, produit inconnu → « Saisir l'étiquette » (iPhone et web) ; fibres 30 g partout.
+  - **L4** : bilan du lundi avec « Accepter » / « Garder » ; l'objectif ne change plus jamais tout seul.
+  - **L3** : profil nutrition (sexe, régime, « je ne mange pas », allergies, courses et cuisine) ; aliments concernés en bas de la recherche, jamais cachés ; les anciens comptes gardent leurs objectifs.
+  - **L1 + L2** : base d'aliments France (3 323 fiches Ciqual 2025) + États-Unis (1 500 fiches USDA, noms en français) + recherche en espagnol ; pastille CRU / CUIT, source visible, pays réglable, hors ligne ; nouveau dossier `aliments/` à la racine du site.
+  - **L5** : journal complet en natif sur iPhone (type du jour, copier un jour, favoris, ajout rapide, poids) ; correctif du frigo pour les anciens noms.
+  - Avec : les décisions du 18/12 dans les documents (`coord/decisions-2026-12-18`) et le correctif du test des scénarios (`coord/revue-2026-12-17-7`).
+- **Tests juste avant (branche d'intégration)** : iPhone 418/418 + tsc ; `testscenarios` 81/81, `testaliments` 39/39, `testprofilnut` 58, `testbilan` 42, `testcalories` 5, `testetiquette` 16, `testsemaine` 42, `testfrigonoms` 16, `testjournalnatif` 30, `testajout` 85, `teststats` 101, `teststeps` 44, `testfin` 102, `testhistoc` 70, `testcatalogue` 66, `testseance2` 61, `testremplacer` 104, `testconseil` 30, `testseanceweb` 14, `test_aliments` 43 536 ; version compilée ouverte dans Chrome : 0 erreur, recherche « riz » dans la nouvelle base.
+- **Pas vérifié** : vrai iPhone et Mac, caméra réelle, synchro Supabase réelle, un vrai lundi. Choix à valider : V175-V176, V190-V194, V205-V226 (`questions-ouvertes.md`).
+- **Publication** : copier aussi `dev/dist/aliments/` à la racine (nouveau), en plus de `index.html`, `sw.js`, `version.json`.
+
+## 18/12/2026 — Nutrition lot L5 : le journal complet en natif sur iPhone (prêt, pas publié)
+- **Branche** `claude/nutrition-l5` (contient L0, L4, L3, L1, L2). Dernier lot de l'étape 1 Nutrition.
+- **Correctif** : le frigo retrouve un aliment rangé sous l'ancien nom quand on note la fiche de la base (et l'inverse) ; `fridgeFind` (`fridge.js`, point d'accroche) + `alSameFood` (`aliments.js`). Test `dev/testfrigonoms.py`.
+- **iPhone natif** : type du jour (feuille), copier un jour (feuille à cocher), favoris et ajout rapide (dans « Ajouter »), poids du jour et « Enregistrer en favori » (dans « Plus »). Calculs par le pont `bridge.ts` ; web : `dayTypeAuto` séparé de `dayTypeInfo`, rien de visible. Test `dev/testjournalnatif.py`.
+- **Tests** : scénarios 81/81, iPhone 418/418 + tsc + lint, testjournalnatif 30/30, testfrigonoms 16/16. Choix V220 à V226 (`nutrition.md` § 17).
+
+## 18/12/2026 — Nutrition lot L2 : la base d'aliments dans l'app (prêt, pas publié)
+- **Branche** `claude/nutrition-l2` (contient L0, L4, L3, L1). iPhone natif et web : recherche dans la base officielle du pays (France 3 323 fiches Ciqual, États-Unis 1 500 USDA, Espagne = valeurs françaises + mots espagnols), pastille CRU / CUIT, « Source : Anses, Table Ciqual 2025 » sur la fiche, Profil › Mon profil nutrition › « Pays des aliments » et « Sources des données », bouton « Produits de marque (en ligne) ».
+- **Rien ne se perd** : lignes notées, mes aliments, favoris, récents et produits scannés inchangés ; base gardée sur l'appareil (IndexedDB), jamais dans le compte ; 86 anciens aliments en secours. Nouveau fichier `dev/src/aliments.js` ; petits points d'accroche dans `core.js`, `ui.js`, `actions.js`, `style.css`, `build.py`, `profilnut.js`.
+- **Tests** : testaliments 39/39, scénarios 81/81, iPhone 411/411 + tsc. Choix V212 à V219 (`nutrition.md` § 16).
+## 18/12/2026 — Décisions Séance 1-10 et Nutrition / Cuisine 1-10 enregistrées (Coordination)
+- **Reçu de Vuthy** (projet « Mon app ») : les 10 décisions de la séance (montre, import, sauvegarde, cartes, minuteur, course reportée, garde-fou, types de série, widgets, livres) et les décisions Nutrition / Cuisine (base France + États-Unis, profil, diètes, recettes, frigo, prix, coach, courses, ordre de construction). Définitives.
+- **Rangé** : `decisions.md` (deux tableaux), `questions-tranchees.md` (+23 lignes, 243 décisions), `questions-ouvertes.md` (Q7 et Q40 fermées, Q19 / Q21 / Q29 complétées, Q41 à Q46 ajoutées), `domaines/muscu.md` § 30 et nouveau § 30 bis, `nutrition.md` § 14, `cuisine.md` § 13, `feuille-de-route.md` (ordre Nutrition / Cuisine, idées gardées dans « Plus tard »), `ETAT.md` (où on en est pour chaque décision).
+- **Relevés du code (sans rien changer)** : séance 7, 8, 10 ; plan de l'étape 1 Nutrition (6 lots) ; plan Cuisine étapes 2-3 et avis sur la diète liée à l'entraînement. Écart trouvé : l'objectif de calories change tout seul chaque lundi (contraire à la décision du coach).
+- **Rien de codé, rien publié.** Branche `coord/decisions-2026-12-18` (part de `coord/revue-2026-12-17-7`).
+
 ## 18/12/2026 (1) — Langues, étape 1 : le web en anglais US et UK — **prête à fusionner, pas publiée**
 - **Demande** : Vuthy, 17/12 (« l'appli dans toutes les langues », puis « ce n'est pas une traduction »). Branche `claude/langues`.
 - **Fait** : la langue du téléphone par défaut, choix au premier lancement (« Détectée »), carte « Langue et unités » du Profil ; tout le web traduit à l'affichage (le code garde le français) : 2 176 textes d'écran, 1 834 noms d'exercices avec leurs autres noms (« RDL », « OHP »…), 10 670 phrases de fiches relues à 10 % (19 corrigées sur 1 066), dates, nombres, pluriels, initiales des jours et graphiques au format du pays. Le contenu anglais (432 Ko compressé) n'est téléchargé que par qui choisit l'anglais.
@@ -877,4 +1052,4 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - Docs : `CLAUDE.md` (règles 1 et 2), `docs/` (vision, organisation, consignes, fiches).
 
 ## 17-21/11/2026 — V1 à V1.8
-Voir `.private/projet/journal-developpement.md` (résumé : PWA hors ligne, synchro Supabase, IA Gemini, salle 3D UAX, corps 3D et mannequin animé, calories par série, séance fantôme, générateur de programme, frigo 3D, plan de repas, recettes chef, bilan hebdo, photos de physique, photos de plats Pollinations, app Mac).
+Voir `.private/projet/journal-developpement.md` (résumé : PWA hors ligne, synchro Supabase, IA Gemini, salle 3D, corps 3D et mannequin animé, calories par série, séance fantôme, générateur de programme, frigo 3D, plan de repas, recettes chef, bilan hebdo, photos de physique, photos de plats Pollinations, app Mac).

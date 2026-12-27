@@ -4,12 +4,15 @@
 // Avantage : une seule connexion, une seule synchro, aucune donnée dupliquée.
 import { setLang } from './i18n';
 import { router } from 'expo-router';
+import { Alert } from 'react-native';
 import { useSyncExternalStore } from 'react';
 import type { WebView } from 'react-native-webview';
 
 import EXLIB from './exlib.json';
 import { editInject } from './edit-inject';
 import { Ended } from './ended';
+import { Feel } from './feel';
+import { Notifs } from './notifs';
 import { endInject } from './end-inject';
 import { exlibInject } from './exlib-inject';
 import EXFICHES from './exfiches.json';
@@ -17,13 +20,14 @@ import { exfichesInject } from './exfiches-inject';
 import { INSTR_JS } from './instr-inject';
 import { recordPriorJs } from './record-inject';
 import { StartLieu } from './start-lieu';
+import { setUnits } from './unites';
 import { bestsJs, type Bests } from './records-live';
 import type { LSet, Pend, Sib } from './seance-rows';
 import { navMark, onTab, openSeance, reduceSeance, type Shell, SHELL0, type Via } from './shell';
 import type { MSet, Mt, Prior } from './measure';
 import type { Sug } from './sug';
 
-export type SetRow = { w: number; r: number; sec?: number; km?: number; rir: number | null; wu: boolean; t: number; k?: 'd' | 'f' }; // k : drop set / à l'échec (06/12)
+export type SetRow = { w: number; r: number; sec?: number; km?: number; rir: number | null; wu: boolean; t: number; k?: string; rp?: number[] }; // k : drop set / à l'échec (06/12), techniques avancées et rp « 6+3+2 » (19/12)
 export type LiveEx = {
   id: string; name: string; focus: string[]; done: boolean; sets: SetRow[];
   nf?: string | null; // « Ma salle », lot D : « Pas faisable dehors » quand l'exercice ne se fait pas dans le lieu du jour (sinon null)
@@ -76,7 +80,8 @@ export type Replace = { i: number; id: string; name: string; img: string | null;
   lieu?: string; txt?: { bar: string; seul: string; vide: string }; dec?: { id: string; nom: string; q: string; t: string } | null };
 export type SalleDec = { id: string; nom: string; lieu: string; lieuTxt: string; avant: unknown };
 export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean }; deload?: { until?: string; weeks?: number; why?: string[] } | null; // décharge en cours (until) ou conseillée (lot 7, 17/12)
-  lieuHab?: string | null; today?: string; plateMin?: number | null; recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
+  lieuHab?: string | null; today?: string; plateMin?: number | null; uW?: 'kg' | 'lb'; uB?: 'kg' | 'lb'; /* livres : Profil › Unités (20/12) */ recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
+  creat?: { id: string; title: string; ok: string; later: string } | null; // compléments (19/12) : carte créatine après la séance
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
     lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; day?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
@@ -245,7 +250,8 @@ export const INJECT = `(function(){
   var score = function(s, mt, bw){ var w = +s.w || 0, r = +s.r || 0;
     return mt === 'r' ? r : mt === 'time' ? (+s.sec || 0) : mt === 'dist' ? (+s.km || 0) : mt === 'lest' ? e1(bw + w, r) : mt === 'assist' ? e1(Math.max(0, bw - w), r) : e1(w, r); };
   // séances passées d'un exercice (séries de travail), plus récente d'abord ; all = workouts()
-  var histOf = function(all, exId, excludeId, routine){ var o = []; all.forEach(function(w){ if (w._id === excludeId || (routine && w.name !== routine)) return;
+  // w.ses : séance du programme quand la séance a reçu un autre nom après coup (« Modifier », app web : modifseance.js, 23/12)
+  var histOf = function(all, exId, excludeId, routine){ var o = []; all.forEach(function(w){ if (w._id === excludeId || (routine && (w.ses || w.name) !== routine)) return;
     (w.ex || []).forEach(function(e){ if (e.id !== exId) return; var ws = (e.sets || []).filter(isWork); if (ws.length) o.push({ date: w.start, sets: ws, wid: w._id }); }); }); return o; };
   var patOf = function(id){ var x = getEx(id), r = x.like && typeof likeRoot === 'function' ? likeRoot(x.like, id) : null;
     return EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like]) || (r && EX_ANIM[r]) || 'still'; };
@@ -254,9 +260,14 @@ export const INJECT = `(function(){
   var exAt = function(at){ if (typeof at === 'string') { if (at && /^v_/.test(at) && !EX[at] && !customEx()[at]) at = ensureVariant(at, at) || at; return at ? { id: at, sets: [] } : null; } var w = liveWorkout(); return w && w.ex[at] ? w.ex[at] : null; };
   // ---- séance style Hevy (06/12, src/data/seance-rows.ts et records-live.ts) ----
   var bestsF = ${bestsJs}; /* meilleures séries par type (records-live.ts, testée : records-live.test.ts) */
-  var setOut = function(s){ var o = { w: +s.w || 0, r: +s.r || 0, wu: !!s.wu }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.k === 'd' || s.k === 'f') o.k = s.k; if (s.rir != null) o.rir = s.rir; return o; };
+  // types de série (décision Séance 8 du 18/12) : 'd', 'f' + techniques avancées ; « rp » = mini-séries d'un rest-pause / myo-reps (« 6+3+2 »)
+  var KOK = ['d', 'f', 'rp', 'my', 'pa', 'tp', 'pt', 'am', 'ng'];
+  /* records et maxima : « 6+3+2 » compte comme sa plus longue mini-série, partielles et négatives ne comptent pas (recView, measure.ts) */
+  var recV = function(s){ if (!s) return null; if (!s.wu && (s.k === 'pt' || s.k === 'ng')) return null; if (s.rp && s.rp.length > 1) { var o = {}; for (var q in s) o[q] = s[q]; o.r = Math.max.apply(null, s.rp.map(function(x){ return +x || 0; })); return o; } return s; };
+  var recVs = function(L){ return (L || []).map(recV).filter(Boolean); };
+  var setOut = function(s){ var o = { w: +s.w || 0, r: +s.r || 0, wu: !!s.wu }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (KOK.indexOf(s.k) >= 0) o.k = s.k; if (s.rp && s.rp.length > 1) o.rp = s.rp.slice(); if (s.rir != null) o.rir = s.rir; return o; };
   // la dernière séance de cet exercice (même variante), avec TOUTES ses séries (échauffements et types compris) : colonne PRÉCÉDENT
-  var lastFull = function(all, exId, exclude, routine){ for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === exclude || (routine && w.name !== routine)) continue;
+  var lastFull = function(all, exId, exclude, routine){ for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === exclude || (routine && (w.ses || w.name) !== routine)) continue;
     var e = (w.ex || []).find(function(x){ return x.id === exId && (x.sets || []).some(isWork); }); if (e) return { date: w.start, sets: e.sets.map(setOut) }; } return null; };
   // matériel (pas du pavé, conversion entre variantes) : catalogue, sinon le nom
   var eqOf = function(id){ var x = getEx(id) || {}, e = (typeof EX_EQ !== 'undefined' && EX_EQ[id]) || x.eq || null; if (e && e !== 'autre') return e;
@@ -294,6 +305,8 @@ export const INJECT = `(function(){
       // bloc 2, livraison D : Réglages muscu (Profil) — écran allumé, fin du repos, plus petit disque
       // fin du repos : telle qu'enregistrée (null = pas encore choisie : c'est l'iPhone qui garde son réglage et l'envoie)
       out.keepAwake = pr.keepAwake !== false; out.recSnd = pr.recSnd !== false; out.recVib = pr.recVib !== false; /* Réglages muscu : son et vibration du record (06/12) */ out.restAlert = pr.restAlert === 'vibr' || pr.restAlert === 'son' ? pr.restAlert : null; out.plateMin = +pr.plateMin || null;
+      // livres (Profil › Unités, 20/12) : unité des charges et du poids du corps ; kg avec une app web plus ancienne (tout reste stocké en kg)
+      out.uW = typeof uW === 'function' ? uW() : 'kg'; out.uB = typeof uB === 'function' ? uB() : 'kg';
       // ce que sait faire l'app web en ligne : pas de bouton qui ne ferait rien avec une version plus ancienne
       out.caps = { pause: typeof wPauseNow === 'function', today: typeof progRirOff === 'function', ss: typeof ssLinkLive === 'function', unchecked: typeof uncheckedInfo === 'function', day: typeof sxMoveDay === 'function', past: typeof pastGo === 'function' && typeof addDays === 'function',
         gen: typeof ACT.genOpen === 'function', salle: typeof ACT.msOpen === 'function', lieu: typeof lieuJourSet === 'function' }; out.today = todayKey();
@@ -303,6 +316,8 @@ export const INJECT = `(function(){
       // bloc 2, livraison C : séance fermée toute seule (5 h sans série), avec « Annuler »
       var ac = typeof autoClosedW === 'function' ? autoClosedW() : null;
       out.autoClosed = ac ? { id: ac._id, name: ac.name, min: Math.round(wDurMs(ac) / 60000), h: autoCloseH() } : null;
+      // compléments (19/12, Pro essai) : « 💊 Créatine prise aujourd'hui ? » après une séance terminée aujourd'hui (complements.js)
+      out.creat = typeof suCreatAsk === 'function' ? suCreatAsk() : null;
       // suivi des douleurs (09/12) : « Ton épaule, ça va mieux ? » 14 jours après (douleurs.js)
       var fu = typeof painFollowUp === 'function' ? painFollowUp() : null;
       out.follow = fu ? { zone: fu.zone, title: (fu.zone === 'autre' ? 'Ta douleur' : painCap(painZone(fu.zone).ton)) + ', ça va mieux ?', ago: painAgoTxt(fu) } : null;
@@ -339,11 +354,11 @@ export const INJECT = `(function(){
         var mt = mtOf(e.id), st = typeof statSets === 'function' && typeof exerciseHistory === 'function', wuS = st && typeof profile === 'function' && !!profile().wuStats;
         var prevH = (st ? exerciseHistory(e.id, lw._id, undefined, true) : hist(e.id, false)).filter(function(z){ return z.sets && z.sets.length; });
         var prior = null, dayOther = [];
-        lw.ex.forEach(function(o, k){ if (k !== i && o.id === e.id) dayOther = dayOther.concat((st ? statSets(o) : work(o)).map(function(z){ return { w: z.w, r: z.r, sec: z.sec, km: z.km, wu: !!z.wu }; })); });
+        lw.ex.forEach(function(o, k){ if (k !== i && o.id === e.id) dayOther = dayOther.concat((st ? statSets(o) : work(o)).map(function(z){ var d = { w: z.w, r: z.r, sec: z.sec, km: z.km, wu: !!z.wu }; if (z.k) d.k = z.k; if (z.rp) d.rp = z.rp; return d; })); });
         var best = null;
         if (prevH.length) {
           var pool = [], dpool = [];
-          prevH.forEach(function(z){ pool = pool.concat(z.sets); z.sets.forEach(function(s){ dpool.push({ w: s.w, r: s.r, sec: s.sec, km: s.km, d: z.date }); }); });
+          prevH.forEach(function(z){ pool = pool.concat(recVs(z.sets)); recVs(z.sets).forEach(function(s){ dpool.push({ w: s.w, r: s.r, sec: s.sec, km: s.km, d: z.date }); }); });
           prior = recPrior(pool);
           best = { all: bestsF(dpool), year: bestsF(dpool, Date.now() - 365 * 864e5) }; // « avant » des records, 🥇 / 🥈 (records-live.ts)
         }
@@ -376,13 +391,13 @@ export const INJECT = `(function(){
       if (lw && a && Array.isArray(a.pend) && lw.pendV !== 2) updW(function(w){ w.pendV = 2; });
       if (k === 'start') { var had = !!liveWorkout(); ACT.startW({ dataset: { v: a.name } }); if (!had && a.lieu && typeof lieuJourSet === 'function') lieuJourSet(a.lieu); } // lieu choisi avant de commencer
       else if (k === 'log') { if (typeof wResume === 'function') wResume(); updW(function(w){ var s = { w: a.w == null ? 0 : a.w, r: a.r == null ? 0 : a.r, rir: a.wu ? null : (a.rir == null ? null : a.rir), wu: !!a.wu, t: Date.now() };
-          if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (a.k === 'd' || a.k === 'f') s.k = a.k; w.ex[a.i].sets.push(s); // durée / distance (3b), type (06/12)
+          if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (KOK.indexOf(a.k) >= 0) s.k = a.k; if (a.rp && a.rp.length > 1 && (a.k === 'rp' || a.k === 'my')) s.rp = a.rp; w.ex[a.i].sets.push(s); // durée / distance (3b), type (06/12)
           if (Array.isArray(a.pend)) w.ex[a.i].pend = a.pend; }); // lignes qui restent à faire (séance style Hevy)
         if (typeof S !== 'undefined' && S.draft) { var d = S.draft[a.i] || (S.draft[a.i] = {}); d.w = a.w; d.r = a.r; if (a.sec != null) d.sec = a.sec; if (a.km != null) d.km = a.km; } }
       else if (k === 'del') updW(function(w){ w.ex[a.i].sets.splice(a.j, 1); if (Array.isArray(a.pend)) w.ex[a.i].pend = a.pend; });
       else if (k === 'ins') updW(function(w){ var e = w.ex[a.i]; if (!e || !a.set) return; e.sets.splice(Math.min(a.j, e.sets.length), 0, a.set); if (Array.isArray(a.pend)) e.pend = a.pend; }); // « Annuler » une série retirée
-      else if (k === 'pend') updW(function(w){ if (w.ex[a.i]) { w.ex[a.i].pend = Array.isArray(a.pend) ? a.pend : []; if (a.skip > 0) w.ex[a.i].skip = (w.ex[a.i].skip || 0) + a.skip; } }); // skip : séries pas faites, écartées (pas un changement du programme, seanceend.js) ; lignes à faire (ajout, retrait, type, valeur tapée)
-      else if (k === 'edit') updW(function(w){ var s = w.ex[a.i].sets[a.j]; if (s) { s.w = a.w == null ? 0 : a.w; s.r = a.r == null ? 0 : a.r; if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (a.kind != null) { if (a.kind === 'w') { s.wu = true; delete s.k; } else { s.wu = false; if (a.kind === 'd' || a.kind === 'f') s.k = a.kind; else delete s.k; } } /* type (06/12) */
+      else if (k === 'pend') updW(function(w){ if (w.ex[a.i]) { w.ex[a.i].pend = Array.isArray(a.pend) ? a.pend : []; if (a.skip > 0) w.ex[a.i].skip = (w.ex[a.i].skip || 0) + a.skip; if (a.unskip > 0) { var sk = Math.max(0, (w.ex[a.i].skip || 0) - a.unskip); if (sk) w.ex[a.i].skip = sk; else delete w.ex[a.i].skip; } } }); // skip : séries pas faites, écartées (pas un changement du programme, seanceend.js) ; lignes à faire (ajout, retrait, type, valeur tapée)
+      else if (k === 'edit') updW(function(w){ var s = w.ex[a.i].sets[a.j]; if (s) { s.w = a.w == null ? 0 : a.w; s.r = a.r == null ? 0 : a.r; if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (a.kind != null) { if (a.kind === 'w') { s.wu = true; delete s.k; } else { s.wu = false; if (KOK.indexOf(a.kind) >= 0) s.k = a.kind; else delete s.k; } if (a.kind !== 'rp' && a.kind !== 'my') delete s.rp; } if (a.rp !== undefined) { if (a.rp && a.rp.length > 1) s.rp = a.rp; else delete s.rp; } /* type (06/12) */
           s.rir = s.wu ? null : (a.rir == null ? null : a.rir); } });
       else if (k === 'note') updW(function(w){ if (!w.ex[a.i]) return; if (a.note) w.ex[a.i].note = a.note; else delete w.ex[a.i].note; });
       else if (k === 'warm') updW(function(w){ w.warmDone = !!a.on; }); // « Échauffement fait » (warmAll du web)
@@ -450,7 +465,15 @@ export const INJECT = `(function(){
       dropEx: function(i, ban){ return dropEx(i, !!ban); },
       // « Modifier la séance » (livraison 4) : nouvel ordre complet, « − » confirmé
       order: function(order){ return setLiveOrder(order); },
-      removeEx: function(i){ return removeExLive(i); },
+      // « Annuler » 5 s après le retrait d'un exercice (décision 7, 18/12) : l'exercice retiré est gardé ici, unremoveEx le remet à sa place
+      removeEx: function(i){ var w = liveWorkout(), x = w && w.ex[i] ? clone(w.ex[i]) : null, r = removeExLive(i); window.__mbRmEx = r && x ? { wid: w._id, i: i, ex: x, kind: r.kind } : null; return r; },
+      unremoveEx: function(){ var u = window.__mbRmEx, w = liveWorkout(); window.__mbRmEx = null; if (!u || !w || w._id !== u.wid) return false;
+        updW(function(o){ if (u.kind === 'hide') { var x = o.ex[u.i]; if (x && x.id === u.ex.id) delete x.hidden; } else o.ex.splice(Math.min(u.i, o.ex.length), 0, u.ex); });
+        if (typeof livePlacesChanged === 'function') livePlacesChanged(); return true; },
+      // Profil › Mes données (décision 3, 18/12) : texte du fichier choisi dans le sélecteur de l'iPhone → même résumé que sur le web
+      restoreText: function(t){ return typeof donRestoreText === 'function' ? donRestoreText(String(t || '')) : false; },
+      // « Récupérer mon historique » (23/12) : texte du fichier choisi dans le sélecteur de l'iPhone (décodé par data/import-file.ts) → même assistant que sur le web
+      importText: function(t, n){ return typeof recupText === 'function' ? recupText(String(t || ''), String(n || '')) : false; },
       // « Terminer la séance ? » (livraison 5) : durée, séries, kcal et ce qui a changé ; puis terminer (garder ou non)
       endInfo: function(){ var w = liveWorkout(); if (!w) return null; var r = liveChanges(), n = 0;
         (w.ex || []).forEach(function(e){ (e.sets || []).forEach(function(s){ if (!s.wu) n++; }); });
@@ -475,36 +498,138 @@ export const INJECT = `(function(){
       autoUndo: function(id){ return typeof autoReopen === 'function' ? autoReopen(id) : false; },
       autoOk: function(id){ if (typeof autoSeen === 'function') autoSeen(id); return true; },
       // la cloche de la pilule de repos et Profil › Réglages muscu : le même réglage (livraison D)
+      // Profil › Sons et vibrations et Notifications (19/12, dev/src/sons.js) ; null avec une app web publiée plus ancienne
+      sndGet: function(){ return typeof sndCfg === 'function' ? sndCfg() : null; },
+      notifGet: function(){ return typeof notifData === 'function' ? notifData() : null; },
+      notifPerm: function(v){ window.MUSCU_NOTIF_PERM = v; if (typeof S !== 'undefined' && S.tab === 'notifs' && !S.sheet) render(); return true; },
+      // voix du coach : proposée une seule fois, à la fin d'une séance (écran natif « voix ») ; réponse enregistrée dans le profil
+      voiceDue: function(){ return typeof voiceDue === 'function' ? !!voiceDue() : false; },
+      voiceAnswer: function(yes){ if (typeof setProfileKeys !== 'function') return false; setProfileKeys(yes ? { voice: true, voiceAsked: true } : { voiceAsked: true }); return true; },
       restAlertGet: function(){ var v = (Store.get('profile', {}) || {}).restAlert; return v === 'vibr' || v === 'son' ? v : null; },
       setRestAlert: function(v){ Store.set('profile', Object.assign(clone(Store.get('profile', {}) || {}), { restAlert: v === 'vibr' ? 'vibr' : 'son' })); return true; },
       // explication des calories (mêmes chiffres que energyExplainSheet du web)
       energy: function(){ var p = profile(); return { height: p.height || 0, weight: Math.round(latestWeight() * 10) / 10,
-        ex1: Math.round(3 * setKcal('squat', 100, 10, 80, 176.5)), ex2: Math.round(3 * setKcal('squat', 130, 6, 75, 176.5)) }; },
+        ex1: Math.round(3 * setKcal('squat', 100, 10, 80, 175)), ex2: Math.round(3 * setKcal('squat', 130, 6, 75, 175)) }; },
       // Nutrition : journal d'une journée (mêmes calculs que l'écran Aujourd'hui du web)
       day: function(k){
         k = k || todayKey(); var d = day(k), t = dayTotals(k), T = Object.assign(targets(), dayTargets(k)), ti = dayTypeInfo(k), lab = DAY_TYPES[ti.type] || ['', ti.type];
         return { k: k, today: todayKey(), totals: { kcal: t.kcal, p: t.p, c: t.c, f: t.f }, targets: { kcal: T.kcal, p: T.p, c: T.c, f: T.f },
           type: { emoji: lab[0], label: lab[1], src: typeof daySrcLabel === 'function' ? daySrcLabel(ti.src) : ti.src }, meals: MEALS,
-          entries: (d.entries || []).map(function(e){ var n = e.n || {}; return { id: e.id, meal: e.meal || '', name: e.name, brand: e.brand || '', g: e.g, kcal: n.kcal || 0, p: n.p || 0, c: n.c || 0, f: n.f || 0, t: e.t || 0 }; }) };
+          // lot L5 : veille notée (« Même chose qu'hier »), poids du jour ; « l5 » = l'app web connaît le type « Auto » (choix du type du jour)
+          prev: { n: (day(addDays(k, -1)).entries || []).length, kcal: dayTotals(addDays(k, -1)).kcal }, weight: d.weight || null, l5: typeof dayTypeAuto === 'function', uB: typeof uB === 'function' ? uB() : 'kg', // livres : poids du corps
+          // lisser un écart (19/12) : carte du lendemain, plan en cours, ligne sous l'anneau ; absent avec une app web plus ancienne
+          ec: typeof ecState === 'function' ? ecState(k) : null,
+          // compléments (19/12, Pro essai) : ligne « Mes compléments » ; null si éteint, jour à venir, liste vide ou app web plus ancienne
+          su: typeof suDay === 'function' ? suDay(k) : null,
+          // bande des jours (19/12) : la semaine du lundi au dimanche du jour ouvert, nombre d'aliments et kcal de chaque jour, objectif de base
+          // (repères ✓ • ○ du web, weekStripHTML) ; null avec une app web plus ancienne (bande sans repères)
+          wk: typeof weekStart === 'function' ? { tk: targets().kcal, days: [0, 1, 2, 3, 4, 5, 6].map(function(i){ var dk = addDays(weekStart(k), i), es = day(dk).entries || [];
+            return { k: dk, n: es.length, kcal: es.length ? dayTotals(dk).kcal : 0 }; }) } : null,
+          // huile de cuisson (19/12) : « under » = l'aliment au-dessus duquel elle s'affiche, « oilTxt » = « Huile d'olive · Moyen »
+          entries: (function(){ var P = typeof oilPairs === 'function' ? oilPairs(d.entries || []) : { kids: {} }, up = {};
+            Object.keys(P.kids).forEach(function(pid){ P.kids[pid].forEach(function(o){ up[o.id] = pid; }); });
+            return (d.entries || []).map(function(e){ var n = e.n || {}; var o = { id: e.id, meal: e.meal || '', name: e.name, brand: e.brand || '', g: e.g, kcal: n.kcal || 0, p: n.p || 0, c: n.c || 0, f: n.f || 0, t: e.t || 0, quick: e.src === 'rapide' || e.src === 'estim' };
+              if (e.src === 'huile' && typeof oilEntryLabel === 'function') { o.oilTxt = oilEntryLabel(e); o.ico = oilIco(e); if (up[e.id]) o.under = up[e.id]; } return o; }); })() };
       },
+      // bilan du lundi (lot L4, 18/12) : mêmes données que la carte du web ; null avec une app web plus ancienne (pas de carte)
+      // réponse : 'ok' (Accepter), 'keep' (Garder), 'close' (✕) ; rien ne change sans 'ok'
+      review: function(){ return typeof weekReviewData === 'function' ? weekReviewData() : null; },
+      reviewAnswer: function(a){ return typeof weekReviewAnswer === 'function' ? weekReviewAnswer(a === 'ok' || a === 'keep' ? a : 'close') : false; },
+      // profil nutrition (lot L3, 18/12) : état et enregistrement du web (profilnut.js) ; null avec une app web plus ancienne
+      pnState: function(){ return typeof pnState === 'function' ? pnState() : null; },
+      pnSave: function(o){ return typeof pnSave === 'function' ? pnSave(o) : false; },
       search: function(q){ return searchFoods(q).map(food); },
+      // base d'aliments (lot L2, 18/12) : pays des aliments et sources (aliments.js) ; null avec une app web plus ancienne
+      alState: function(){ return typeof alState === 'function' ? alState() : null; },
+      alSet: function(c){ return typeof alSet === 'function' ? alSet(c) : false; },
       off: function(q){ return offSearch(q).then(function(r){ return r.map(food); }); },
       barcode: function(code){ var mine = myFoods()['bc' + code]; if (mine) return food(mine); return offBarcode(code).then(function(f){ return f ? food(f) : null; }); },
-      add: function(k, f, g, meal){
-        var d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || [];
+      // produit inconnu : « Saisir l'étiquette » (lot L0) — vérifié par labelCheck (label.ts), enregistré comme le web
+      // (saveMyFood, clé « bc » + code) : retrouvé au prochain scan et dans « Mes aliments », synchronisé
+      label: function(code, name, per100){ var c = String(code || '').replace(/\D/g, '');
+        return food(saveMyFood({ name: String(name || 'Produit'), brand: '', barcode: c || null, per100: per100, unit: null })); },
+      // oil : réglage de la ligne « Huile » (huile.js) ; la ligne d'huile est liée à l'aliment, l'habitude retenue par famille
+      add: function(k, f, g, meal, oil){
+        var W = typeof fgSee === 'function' ? fgSee(k) : null, d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || [];
         if (f.src === 'off' && f.barcode && !myFoods()['bc' + f.barcode]) saveMyFood(f);
-        d.entries.push(makeEntry(f, g, meal || '')); saveDay(k, d);
-        var fx = typeof fridgeConsume === 'function' ? fridgeConsume(f.name, g) : null; return { fridge: !!fx };
+        var e = makeEntry(f, g, meal || ''); d.entries.push(e);
+        var oe = oil && typeof oilAttach === 'function' ? oilAttach(d, e, f, g, oil) : null; saveDay(k, d);
+        if (oil && typeof oilCommit === 'function') oilCommit(f, oil);
+        var fx = typeof fridgeConsume === 'function' ? fridgeConsume(f.name, g) : null; return Object.assign({ fridge: !!fx, oil: oe ? Math.round(oe.n.kcal) : 0 }, W ? W() : {}); // dup : « Déjà noté depuis le frigo ? »
       },
-      del: function(k, id){ var d = clone(day(k)); d.entries = (d.entries || []).filter(function(e){ return e.id !== id; }); saveDay(k, d); return true; },
+      // effacer un aliment efface aussi son huile de cuisson
+      del: function(k, id){ var d = clone(day(k)), ids = typeof oilDropIds === 'function' ? oilDropIds(d.entries || [], id) : [id];
+        d.entries = (d.entries || []).filter(function(e){ return ids.indexOf(e.id) < 0; }); saveDay(k, d); return true; },
+      // huile de cuisson (19/12) : modifier une ligne d'huile du journal, « Ne plus proposer », « Garder »
+      oilEdit: function(k, id){ return typeof oilEditInfo === 'function' ? oilEditInfo(k, id) : null; },
+      oilSave: function(k, id, set){ return typeof oilSaveEdit === 'function' ? oilSaveEdit(k, id, set) : false; },
+      oilStop: function(){ if (typeof oilStop !== 'function') return false; oilStop(true); return true; },
+      oilKeep: function(){ if (typeof oilKeep !== 'function') return false; oilKeep(); return true; },
+      // lisser un écart (19/12) : « Répartir » ('ok') ou « Non merci » ('no'), « Arrêter » ; calculs et écriture du web (ecart.js)
+      ecAnswer: function(a){ return typeof ecAnswer === 'function' ? ecAnswer(a === 'ok' ? 'ok' : 'no') : false; },
+      ecStop: function(){ return typeof ecStop === 'function' ? ecStop() : false; },
+      // compléments (19/12, Pro essai) : cocher un complément (whey : ½, 1 ou 2 doses), « Tout pris ✓ », réglages (Profil nutrition),
+      // carte créatine de la page Séance ('ok' = Oui, sinon Plus tard) ; calculs et écriture du web (complements.js)
+      suTick: function(k, id, on, m){ return typeof suTick === 'function' ? suTick(k, id, !!on, +m || 1) : false; },
+      suAll: function(k){ return typeof suAll === 'function' ? suAll(k) : false; },
+      suState: function(){ return typeof suState === 'function' ? suState() : null; },
+      suSave: function(o){ return typeof suSave === 'function' ? suSave(o) : false; },
+      suCreat: function(a){ return typeof suCreatAnswer === 'function' ? suCreatAnswer(a === 'ok' ? 'ok' : 'later') : false; },
       grams: function(k, id, g){
         var d = clone(day(k)), e = (d.entries || []).find(function(x){ return x.id === id; }); if (!e) return false;
         e.g = Math.round(g); e.n = scaleNutr(e.per100 || {}, g);
         if (e.micro100) { e.micro = {}; Object.keys(e.micro100).forEach(function(m){ e.micro[m] = (+e.micro100[m] || 0) * g / 100; }); }
         saveDay(k, d); return true;
       },
+      // Journal complet en natif (lot L5, 18/12) : type de jour, copier un jour, favoris, ajout rapide, poids.
+      // Mêmes données et mêmes calculs que le web (nutri2.js, recipes.js, actions.js) ; null avec une app web plus ancienne.
+      dayTypes: function(k){ k = k || todayKey(); if (typeof dayTypeAuto !== 'function') return null;
+        var a = dayTypeAuto(k), C = typeof nutCfg === 'function' ? nutCfg() : { on: false, pct: 0 };
+        return { k: k, today: todayKey(), cur: day(k).dayType && DAY_TYPES[day(k).dayType] ? day(k).dayType : '', cycle: !!(C.on && C.pct), pct: C.pct || 0,
+          auto: { v: a.type, emoji: DAY_TYPES[a.type][0], label: DAY_TYPES[a.type][1], src: daySrcLabel(a.src) },
+          opts: Object.keys(DAY_TYPES).map(function(v){ return { v: v, emoji: DAY_TYPES[v][0], label: DAY_TYPES[v][1] }; }) };
+      },
+      dtSet: function(k, v){ var d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || []; if (v && DAY_TYPES[v]) d.dayType = v; else delete d.dayType; saveDay(k, d); return true; },
+      copyInfo: function(from, to){ var es = day(from).entries || [];
+        return { from: from, to: to, today: todayKey(), entries: es.map(function(e, i){ var n = e.n || {}; return { i: i, supp: !!e.suppOf, name: e.name, brand: e.brand || '', g: e.g, meal: e.meal || '', kcal: n.kcal || 0, quick: e.src === 'rapide' || e.src === 'estim' }; })
+          .filter(function(x){ return !x.supp; }) }; // compléments cochés (whey) : pas copiés
+      },
+      // copie (nouveaux id, heure de maintenant, comme « Copier hier » du web) puis retire du frigo ce qui y est (entriesConsume)
+      copyGo: function(from, to, idx){ var all = day(from).entries || [], es = all.filter(function(e, i){ return (idx || []).indexOf(i) >= 0 && !e.suppOf; }); if (!es.length) return { n: 0, fridge: 0 };
+        var W = typeof fgSee === 'function' ? fgSee(to) : null, d = clone(day(to)); d.entries = d.entries || []; d.acts = d.acts || [];
+        es.forEach(function(e){ d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })); }); saveDay(to, d);
+        var out = typeof entriesConsume === 'function' ? entriesConsume(es) : 0; return Object.assign({ n: es.length, fridge: out }, W ? W() : {});
+      },
+      favs: function(){ return ((Store.get('favs', { items: [] }) || {}).items || []).map(function(f){ var es = f.entries || [];
+        return { id: f.id, name: f.name, n: es.length, kcal: es.reduce(function(t, e){ return t + (scaleNutr(e.per100 || {}, e.g).kcal || 0); }, 0), names: es.map(function(e){ return e.name; }).slice(0, 4) }; }); },
+      favAdd: function(k, id, meal){ var f = ((Store.get('favs', { items: [] }) || {}).items || []).find(function(x){ return x.id === id; }); if (!f) return null;
+        var W = typeof fgSee === 'function' ? fgSee(k) : null, d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || [];
+        f.entries.forEach(function(e){ d.entries.push(makeEntry(e, e.g, meal || '')); }); saveDay(k, d);
+        var out = 0; f.entries.forEach(function(e){ if (typeof fridgeConsume === 'function' && fridgeConsume(e.name, e.g)) out++; }); return Object.assign({ n: f.entries.length, fridge: out }, W ? W() : {});
+      },
+      // réponse à « Déjà noté depuis le frigo ? » (frigo.js) : le même repas = compté une seule fois
+      fgDup: function(i, same){ var q = (window.MUSCU_FGDUP || [])[i]; if (!q) return false; window.MUSCU_FGDUP[i] = null; fgDupAnswer(q, !!same); return true; },
+      favDel: function(id){ var doc = clone(Store.get('favs', { items: [] })) || {}; doc.items = (doc.items || []).filter(function(x){ return x.id !== id; }); Store.set('favs', doc); return true; },
+      // enregistrer en favori : toute la journée (meal null) ou un repas ; mêmes champs que favSave du web
+      favSave: function(k, name, meal){ var es = (day(k).entries || []).filter(function(e){ return !e.suppOf && (meal == null || (e.meal || '') === meal); }); if (!es.length) return false;
+        var doc = clone(Store.get('favs', { items: [] })) || {}; doc.items = doc.items || [];
+        doc.items.unshift({ id: uid(), name: String(name || '').trim() || 'Favori', entries: es.map(function(e){ var o = { name: e.name, brand: e.brand, g: e.g, per100: e.per100, micro100: e.micro100, unit: e.unit }; if (e.src === 'huile' || e.gDec) o.gDec = 1; return o; }) });
+        Store.set('favs', doc); return true;
+      },
+      // ajout rapide : kcal, ou seulement les macros (kcal = P×4 + G×4 + L×9), comme qaSave du web
+      quick: function(k, name, kcal, p, c, f, meal){ p = +p || 0; c = +c || 0; f = +f || 0; kcal = +kcal || 0; if (!kcal) kcal = p * 4 + c * 4 + f * 9; if (!(kcal > 0) || typeof quickEntry !== 'function') return null;
+        var nm = String(name || '').trim() || 'Ajout rapide', d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || [];
+        d.entries.push(quickEntry(nm, Math.round(kcal), p, c, f, meal || '')); saveDay(k, d); return { name: nm, kcal: Math.round(kcal) };
+      },
+      // poids du jour (pesée brute) et poids tendance lissé (weightTrendAt, nutri2.js) ; w vide = effacer la pesée du jour
+      weight: function(k){ k = k || todayKey(); var W = typeof weightTrendAt === 'function' ? weightTrendAt(k) : { trend: null, raw: null, rawK: null }; return { k: k, today: todayKey(), w: day(k).weight || null, trend: W.trend, raw: W.raw, rawK: W.rawK, u: typeof uB === 'function' ? uB() : 'kg' }; },
+      setWeight: function(k, w, exact){ w = +w || 0; if (w && (w < 30 || w > 300)) return false; if (k > todayKey()) return false; // exact : tapé en livres, kg gardé en précision pleine (pas de dérive 180 lb → 179,9)
+        var d = clone(day(k)); d.entries = d.entries || []; d.acts = d.acts || []; d.weight = w > 0 ? (exact ? w : Math.round(w * 10) / 10) : null; saveDay(k, d); return true; },
+      // livres : la proposition du voyage au début d'une séance (unites.js) ; rien avec une app web plus ancienne
+      uTrip: function(){ return typeof uTripAsk === 'function' ? uTripAsk() : null; },
+      uTripAnswer: function(yes, to, back){ return typeof uTripAnswer === 'function' ? uTripAnswer(!!yes, to, !!back) : false; },
       // ouvrir un onglet de l'app complète (fonctions pas encore refaites en natif)
-      tab: function(v, k){ if (k) S.day = k; S.tab = v; S.sheet = null; render(); return true; },
+      tab: function(v, k, sub){ if (k) S.day = k; S.tab = v; S.sheet = null; if (sub && typeof czGoTab === 'function') { czGoTab(sub); return true; } render(); return true; },
       // pastille « séance en cours » de l'app iPhone (06/12) : place en bas de la page pour ne pas cacher la fin
       pill: function(on){ document.documentElement.style.setProperty('--mb-pill', on ? '72px' : '0px'); return true; },
       // séance ouverte par-dessus une page : « Séance » allumé dans la barre (null : la barre telle que la page la dessine)
@@ -538,7 +663,7 @@ export const INJECT = `(function(){
         var hs = typeof exerciseHistory === 'function' && typeof statSets === 'function' ? exerciseHistory(e.id, w ? w._id : null, undefined, true) : histOf(workouts(), e.id, w ? w._id : null, null);
         // une ligne par passage de l'exercice (wid = la séance : regroupées par hcMerge, src/data/history.ts) ; wu = échauffement
         return { mt: mtOf(e.id), bw: bwNow(), rows: hs.map(function(h){ var r = { date: h.date, sets: h.sets.map(function(s){
-          var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.wu) o.wu = true; return o; }) }; if (h.wid) r.wid = String(h.wid); return r; }) }; },
+          var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.wu) o.wu = true; if (s.k) o.k = s.k; if (s.rp) o.rp = s.rp; return o; }) }; if (h.wid) { r.wid = String(h.wid); var W = Store.get(h.wid); if (W && W.imp) r.imp = true; } return r; }) }; }, // imp : séance importée d'une autre appli (23/12, étiquette « importée ») // k, rp : record sans négatives ni total « 6+3+2 » (relecture du 20/12, comme dayOther)
       // aperçu d'une séance du programme (idée Liftin', choix A de Vuthy le 29/11) : ses exercices, sans la commencer
       preview: function(name){ var P = program()[name]; if (!P) return null;
         return { name: name, ex: (P.ex || []).map(function(id){ var x = getEx(id);
@@ -571,12 +696,18 @@ export const INJECT = `(function(){
       takeVar: function(i, key, keep){ return takeVar(i, key, !!keep); }
     }
   };
-  function food(f){ var o = JSON.parse(JSON.stringify(f)); o.portions = portionsFor(f); return o; }
+  // warn (lot L3) : « contient : lait » (allergie) ou « tu ne manges pas : porc » d'après le profil nutrition ; null sinon
+  // etat / source (lot L2) : pastille CRU / CUIT et « Source : Anses, Table Ciqual 2025 » ; absents avec une app web plus ancienne
+  // oil (19/12) : ligne « Huile » de la fiche d'ajout (huile.js) ; null quand elle n'est pas proposée ou avec une app web plus ancienne
+  function food(f){ var o = JSON.parse(JSON.stringify(f)); o.portions = portionsFor(f); o.warn = typeof pnWarn === 'function' ? pnWarn(f) : null;
+    o.oil = typeof oilInfo === 'function' ? oilInfo(f) : null;
+    if (typeof alInfo === 'function') { var a = alInfo(f); o.etat = a.etat; o.source = a.source; } return o; }
   // « Ma salle » : pendant la question du lieu (une feuille de l'app web, ouverte aussi par le générateur de programme), la pastille
   // « séance en cours » de l'iPhone se cache : elle couvrait le bouton « Continuer »
   // pq : la question du lieu est ouverte ; pm : la feuille « Ajouter un matériel » (§ 18) l'est — la pastille couvrait son champ « Nom »
   var back = null; // 'gen' ou 'salle' : ouvert depuis l'onglet Séance natif
-  var pq = false, pm = false, pillOff = function(){ send({ type: 'pill', off: pq || pm }); };
+  // md : une séance terminée est ouverte avec « Modifier » (23/12) : la pastille couvrait son pavé de chiffres
+  var pq = false, pm = false, md = false, pillOff = function(){ send({ type: 'pill', off: pq || pm || md }); };
   if (typeof msaOuvert === 'function' && typeof renderSheet === 'function') { var rs0 = renderSheet;
     renderSheet = function(){ var x = rs0.apply(this, arguments), on = !!msaOuvert(); if (on !== pm) { pm = on; pillOff(); } return x; }; }
   if (typeof salleQuestionOuvrir === 'function') { var sq0 = salleQuestionOuvrir;
@@ -601,11 +732,13 @@ export const INJECT = `(function(){
   // changement d'onglet → l'app iPhone : un écran natif (Séance, Nutrition) tout de suite, il recouvre la page ; une page web seulement
   // une fois dessinée (06/12 : sinon l'ancienne page, la séance web, se voyait un instant en revenant sur l'Accueil)
   var sendTab = function(via){ var v = cur(), m = { type: 'tab', v: v, nav: navH(), via: via, live: lite() };
-    if (v === 'workout' || v === 'today') send(m); else requestAnimationFrame(function(){ setTimeout(function(){ send(m); }, 90); }); };
+    if (v === 'workout' || v === 'today') send(m); else requestAnimationFrame(function(){ setTimeout(function(){ send(m); if (md) pillOff(); /* après « tab », qui remet la pastille */ }, 90); }); };
   document.addEventListener('click', function(e){
     var t = e.target && e.target.closest;
     var sc = t && e.target.closest('[data-act=scanHub]');
     if (sc) { e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: 'scanner' }); return; }
+    var pn = t && e.target.closest('[data-act=tab][data-v=profilnut]'); // Profil › « Mon profil nutrition » : écran natif (lot L3)
+    if (pn) { e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: 'profil-nutrition' }); return; }
     var ad = t && e.target.closest('[data-act=openAdd][data-home]'); // « ＋ Noter » de l'Accueil (bloc 2) : écran natif « Ajouter »
     if (ad) { e.preventDefault(); e.stopPropagation(); send({ type: 'open', screen: 'ajout', meal: ad.dataset.v || '' }); return; }
     // « Reprendre » de la séance en cours (carte de l'Accueil…) : la séance de l'app iPhone s'ouvre par-dessus la page, comme la
@@ -626,8 +759,9 @@ export const INJECT = `(function(){
   // glisser entre onglets ou action qui change d'onglet (bloc 2) : le natif suit aussi (sinon l'écran natif restait caché)
   var lastTab = cur(), r0 = window.render;
   if (typeof r0 === 'function') window.render = function(){ var x = r0.apply(this, arguments), v = cur(); if (v !== lastTab) { lastTab = v; sendTab('act'); } markNav();
+    if ((v === 'modif') !== md) { md = v === 'modif'; if (!md) pillOff(); }
     if (back === 'salle' && v !== 'masalle') back = null;
-    if (back === 'salle') { var bk = document.querySelector('.amback'); if (bk) bk.setAttribute('aria-label', 'Retour à la séance'); } return x; };
+    if (back === 'salle') { var bk = document.querySelector('.amback'); if (bk && !/^msEns/.test(bk.getAttribute('data-act') || '')) bk.setAttribute('aria-label', 'Retour à la séance'); } return x; };
   send({ type: 'tab', v: cur(), nav: navH(), via: 'init', live: lite() });
   send({ type: 'ready' });
   } catch (err) { send({ type: 'ready', error: 'pont : ' + String(err) }); }
@@ -662,7 +796,7 @@ const sGet = () => shell;
 const setShell = (o: Partial<Shell>) => { shell = { ...shell, ...o }; sListeners.forEach(f => f()); };
 export function useShell() { return useSyncExternalStore(sSub, sGet, sGet); }
 // « Version complète » : montrer l'onglet web tel quel (jusqu'au prochain toucher dans la barre)
-export function showWebTab(v: string, k?: string | null) { setShell({ tab: null }); call('tab', v, k).catch(() => {}); }
+export function showWebTab(v: string, k?: string | null, sub?: string) { setShell({ tab: null }); call('tab', v, k, sub).catch(() => {}); } // sub : partie à ouvrir (« besoins » dans le Journal, 25/12)
 // la page web telle qu'elle est (une feuille de l'app web va s'ouvrir dessus : la question du lieu de « Ma salle »)
 export function showWeb() { setPillOff(true); setShell({ tab: null }); }
 // générateur de programme ou Ma salle, ouverts depuis l'onglet Séance : l'écran web ; le fermer ramène à l'onglet Séance
@@ -675,7 +809,15 @@ export function useNavMark() { return navMark(useShell()); }
 // « Commencer » : la nouvelle séance s'affiche en grand (même si la précédente avait été réduite)
 export function showLive() { setShell({ open: true, rise: false }); }
 // « Commencer » une séance, avec le lieu choisi juste avant s'il y en a un
-export function startSeance(name: string) { showLive(); const lieu = StartLieu.take(vm?.today); act('start', lieu ? { name, lieu } : { name }); }
+export function startSeance(name: string) { showLive(); const lieu = StartLieu.take(vm?.today); act('start', lieu ? { name, lieu } : { name }); tripAsk(); }
+// livres (décision Séance 10 du 18/12) : en voyage, une seule proposition au début d'une séance (« Passer en lb ? », puis au retour
+// « Revenir en kg ? ») ; la règle et l'état sont dans l'app web (unites.js : uTripAsk, uTripAnswer), d'après le fuseau horaire
+type TripAsk = { to: 'kg' | 'lb'; from: 'kg' | 'lb'; back: boolean; title: string; msg: string };
+function tripAsk() {
+  setTimeout(() => { call<TripAsk | null>('uTrip').then(a => { if (!a || !a.to) return;
+    Alert.alert(a.title, a.msg, [{ text: 'Non merci', style: 'cancel' }, { text: `Oui, en ${a.to}`, onPress: () => { call('uTripAnswer', true, a.to, a.back).catch(() => {}); } }]);
+  }).catch(() => {}); }, 700);
+}
 
 // séance en cours en très court (nom, durée, pause) : la pastille au-dessus des onglets la suit sur tous les onglets,
 // sans demander toute la séance au moteur web à chaque changement (06/12)
@@ -711,12 +853,15 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
   if (__DEV__ && m.type !== 'vm' && m.type !== 'changed') console.log('[pont]', m.type, m.error || m.screen || '');
   if (m.type === 'ready') { ready = true; snap = { vm, ready }; emit(); pull(); bump(); }
   else if (m.type === 'changed') { if (listeners.size) pull(); bump(); }
-  else if (m.type === 'vm' && m.vm) { vm = m.vm; snap = { vm, ready }; emit(); }
+  else if (m.type === 'vm' && m.vm) { vm = m.vm; setUnits(vm.uW, vm.uB); snap = { vm, ready }; emit(); } // livres : l'unité suit le profil sur tous les écrans (fiche, records, fin)
   else if (m.type === 'vm' && m.error && __DEV__) console.log('[pont] vm', m.error); // résumé impossible à calculer : le dire (sinon l'écran reste figé)
   else if (m.type === 'tab') {
     const v = String((m as { v?: string }).v || ''), nav = Number((m as { nav?: number }).nav), via = (m as { via?: Via }).via || 'act';
     setShell(onTab(shell, v, via, nav)); // toucher un onglet : natif s'il existe, sinon la page web ; la séance se réduit ou s'ouvre
   }
+  else if (m.type === 'sndTest') Feel.test(String((m as { v?: string }).v || ''), (m as { cfg?: unknown }).cfg); // « ▶ » de Sons et vibrations
+  else if (m.type === 'notifAsk') Notifs.ask().then(v => call('notifPerm', v)).catch(() => {}); // on règle ses notifications : le bon moment pour demander
+  else if (m.type === 'openSettings') Notifs.openSettings();
   else if (m.type === 'toast') { const x = String((m as { text?: string }).text || ''); if (x) Ended.show(x); } // message de l'app web caché par l'écran natif
   else if (m.type === 'open' && m.screen === 'seance') openLive();
   // « Ma salle » : la question du lieu est finie, on rouvre la séance et la fenêtre Remplacer d'où l'on venait
@@ -726,6 +871,7 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
     setTimeout(() => { if (find) router.push('/ajout-exercice'); else if (i >= 0) router.push({ pathname: '/remplacer', params: { i: String(i) } }); }, 250);
   }
   else if (m.type === 'open' && m.screen === 'scanner') call<string>('today').then(k => router.push({ pathname: '/scanner', params: { k } })).catch(() => {});
+  else if (m.type === 'open' && m.screen === 'profil-nutrition') router.push('/profil-nutrition');
   else if (m.type === 'open' && m.screen === 'ajout') { const meal = String((m as { meal?: string }).meal || ''); call<string>('today').then(k => router.push({ pathname: '/ajout', params: { k, meal } })).catch(() => {}); }
 }
 
