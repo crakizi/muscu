@@ -1,6 +1,6 @@
 # Liste de contrôle de la sécurité
 
-_Au 24/12/2026. ✅ = fait, avec la preuve. « Fait » ne veut pas dire « en ligne » : la branche est écrite. Règles : `securite.md`. À mettre à jour à chaque changement qui touche la sécurité._
+_Au 25/12/2026. ✅ = fait, avec la preuve. « Fait » ne veut pas dire « en ligne » : la branche est écrite. Règles : `securite.md`. À mettre à jour à chaque changement qui touche la sécurité._
 
 ## ✅ Fait
 | Quoi | Preuve | Où |
@@ -23,7 +23,7 @@ _Au 24/12/2026. ✅ = fait, avec la preuve. « Fait » ne veut pas dire « en li
 | « Mot de passe oublié » : même message que l'adresse existe ou non | `testmoncompte.py` | en ligne (25/12) |
 
 ## 🟠 Avant d'ouvrir les inscriptions
-**Attend l'accord de Vuthy** (rien n'est appliqué ; un oui par ligne)
+**Base de données et comptes** (les 4 fichiers de la base sont appliqués depuis le 25/12, un oui de Vuthy pour chacun ; restent les 2 dernières lignes)
 - [x] Droits de la base resserrés : `dev/migrations/2026-12-24-1-droits.sql`, **appliqué le 25/12** avec l'accord de Vuthy et contrôlé
 - [x] Place par compte limitée : `dev/migrations/2026-12-24-2-limites.sql`, **appliqué le 25/12** avec l'accord de Vuthy et contrôlé
 - [x] Dépôt de la musique fermé : `dev/migrations/2026-12-24-3-musique.sql`, **appliqué le 25/12** avec l'accord de Vuthy et contrôlé
@@ -98,4 +98,4 @@ _Suivi par la conversation « Sécurité ». **Rythme proposé, à valider par V
 
 ## Pas vérifié
 - La règle de sécurité de la page sur un vrai iPhone (testée dans Chrome seulement).
-- Les fichiers de base de données : essayés sur une copie locale de Postgres, jamais sur le vrai serveur.
+- Les fichiers de base de données : appliqués et contrôlés sur le vrai serveur le 25/12, mais jamais essayés avec un vrai compte (synchro, limite atteinte, suppression : A15).

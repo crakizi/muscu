@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 25/12/2026 : **48 questions**, **17 choses à faire par Vuthy**, **350 petits choix à valider** (dont, pour le nouveau frigo : Q92 à Q95 et V460 à V484). Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 27/12/2026 : **71 questions** (dont 15 en pause), **17 choses à faire par Vuthy**, **351 petits choix à valider**. Prochain numéro : Q102. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -9,6 +9,8 @@ _Relevé du 25/12/2026 : **48 questions**, **17 choses à faire par Vuthy**, **3
 - Une ligne « à revérifier » : regarder d'abord le code et le journal avant de déranger Vuthy.
 
 ## 1. Questions à poser
+
+_Q66 à Q80 viennent des maquettes du 24/12, **en pause depuis le 24/12 à la demande de Vuthy** : ne pas les relancer, il y reviendra lui-même._
 
 | N° | Date | Domaine | Question | Source |
 |---|---|---|---|---|
@@ -78,6 +80,11 @@ _Relevé du 25/12/2026 : **48 questions**, **17 choses à faire par Vuthy**, **3
 | Q93 | 25/12 | Cuisine | Dates de conservation : 9 durées de légumes et de fruits viennent du ministère de l'Agriculture français, dont les mentions demandent une autorisation pour un usage commercial. Les garder et demander l'autorisation, ou les retirer avant la sortie (conseillé : demander) ? | `cuisine.md` § 14 |
 | Q94 | 25/12 | Cuisine | « Nouvelle préparation » (en bas de Ma semaine) et « Nouvelles idées » (Explorer) : la nouvelle place te va, ou tu les veux ailleurs ? | `cuisine.md` § 14 |
 | Q95 | 25/12 | Cuisine | Petite animation d'explication à la 1re ouverture de chaque onglet : où et comment (plus tard, pas urgent) ? | `cuisine.md` § 14 |
+| Q97 | 27/12 | Sécurité | Retirer du site et du dépôt les vieux fichiers de travail qui n'ont rien à y faire (ils restent sur l'ordinateur) ? Conseil : oui, vite. L'historique ne sera pas réécrit | rapport privé du 27/12 |
+| Q98 | 27/12 | Coordination | Deux ordinateurs depuis le 25/12 : lequel a la version de référence des notes privées, et le dossier principal du Mac garde-t-il son nom ? Conseil : le PC pour les notes, le Mac pour les essais iPhone. À régler avant de fusionner les règles du 26/12 | rapport privé du 27/12 |
+| Q99 | 27/12 | Sécurité | Envoyer sur GitHub (dépôt public) la branche d'Amis `claude/securite-amis`, qui n'existe que sur le Mac et dans sa copie de transfert, après relecture de son contenu ? | rapport privé du 27/12 |
+| Q100 | 27/12 | Coordination | Règle à confirmer : « ne pas écrire IA dans l'app ». A) partout · B) pas dans les titres ni les boutons, mais une mention claire là où il le faut (conseillé) · C) seulement dans l'import de l'historique | `questions-tranchees.md`, 23/12 |
+| Q101 | 27/12 | Design | Règle à confirmer : « dessins avec Astra, pas Gemini » (dit le 24/12 pour les cartes). A) tous les visuels · B) les cartes et le design général, Gemini garde les pistes de mascotte et d'icônes (conseillé) · C) seulement les cartes | `CLAUDE.md` |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 
@@ -91,13 +98,12 @@ _Relevé du 25/12/2026 : **48 questions**, **17 choses à faire par Vuthy**, **3
 | A6 | 06/12 | Muscu | Relire les textes de conseils des 17 exercices de la fiche iPhone | `muscu.md`, `ETAT.md` |
 | A7 | 30/11 | Muscu | Essayer sur l'iPhone le choix d'une photo ou d'une vidéo pour un exercice perso | `journal.md` |
 | A8 | 29/11 | Muscu | Essayer sur l'iPhone le son et la vibration de fin de repos | `journal.md` |
-| A9 | 22/11 | Amis | Créer les tables Amis dans Supabase (avec le `dev/schema.sql` de la branche `claude/securite-amis`, qui contient aussi les corrections de sécurité et remplace celui de `origin/sec/amis` ; celui de `main` n'a pas la partie Amis), guidé pas à pas | `ETAT.md`, `amis.md` |
-| A10 | 22/11 | Amis | Activer les inscriptions dans Supabase, guidé pas à pas — **semble fait** : relevé du 24/12, inscriptions ouvertes avec confirmation par e-mail ; à confirmer | `ETAT.md`, `amis.md` |
-| A11 | 22/11 | Amis | Après l'activation : faire un test réel d'Amis, puis dire si on publie | `ETAT.md`, `amis.md` |
+| A10 | 22/11 | Amis | Activer les inscriptions dans Supabase, guidé pas à pas — **fait** : revérifié le 25/12, inscriptions ouvertes avec confirmation par e-mail (à voir : les garder ouvertes ou les fermer jusqu'à la sortie) | `ETAT.md`, `amis.md` |
+| A11 | 22/11 | Amis | Base installée le 25/12. Faire un test réel d'Amis avec deux comptes que Vuthy crée lui-même, puis dire si on publie (le même essai sert à A15) | `ETAT.md`, `amis.md` |
 | A12 | date inconnue | Coordination | Plus tard : créer l'application développeur Spotify pour brancher la musique | `feuille-de-route.md` |
 | A13 | 24/12 | Comptes | « Mot de passe oublié » : dans Supabase, autoriser l'adresse de l'app comme adresse de retour (`https://crakizi.github.io/muscu/`) | `journal.md` 24/12 |
 | A14 | 24/12 | Comptes | « Mot de passe oublié » pour tout le monde : brancher un service d'envoi d'e-mails dans Supabase (l'envoi de base n'écrit qu'aux membres du projet, 2 e-mails par heure) ; choisir le service ensemble, certains sont payants | `journal.md` 24/12 |
-| A15 | 24/12 | Comptes | « Supprimer mon compte » : installé sur Supabase le 25/12. Reste : créer un compte d'essai (après la publication) et l'essayer en vrai | `journal.md` 24/12 |
+| A15 | 24/12 | Comptes | « Supprimer mon compte » : installé sur Supabase le 25/12. Reste : créer un compte d'essai (possible depuis la publication du 25/12) et l'essayer en vrai | `journal.md` 24/12 |
 | A19 | 24/12 | Sécurité | Activer la double authentification (application ou clé, jamais par SMS) sur GitHub, Supabase, Google et Expo, et garder les codes de secours hors ligne | `checklist-securite.md` |
 | A20 | 24/12 | Sécurité | Activer les réglages gratuits de GitHub : analyse des secrets, blocage à l'envoi, alertes des dépendances, CodeQL, protection de `main` | `checklist-securite.md` |
 | A21 | 25/12 | Sécurité | Inscriptions ouvertes à tous sur le serveur : les fermer jusqu'à ce que l'âge, l'accord d'un parent et la politique de confidentialité soient prêts (conseillé), ou les laisser ouvertes. À faire **après** la création du compte d'essai (A15) : il continuera de marcher | `checklist-securite.md` |
@@ -223,7 +229,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V483 | 25/12 | La carte « à finir vite » de l'Accueil n'apparaît plus que si la personne la choisit | `cuisine.md` § 14 (rangement) |
 | V484 | 25/12 | Une recette sans photo montre un dessin simple en attendant | `cuisine.md` § 14 (rangement) |
 
-### Muscu (213)
+### Muscu (224)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -452,7 +458,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V356 | 23/12 | brouillon gardé seulement sur l'appareil où on l'a commencé, sans limite de temps, un par séance. | `domaines/muscu.md` § 42 |
 | V357 | 23/12 | changer la date garde l'heure des séries par rapport au début ; changer la durée oublie les pauses notées (la durée tapée est la durée affichée). | `domaines/muscu.md` § 42 |
 
-### Sécurité et comptes (18)
+### Sécurité et comptes (20)
 | N° | Date | Choix | Source |
 |---|---|---|---|
 | V430 | 24/12 | après « Se déconnecter », l'app est vide ; les données du compte restent sur l'appareil, cachées, et reviennent à sa reconnexion (rien n'est effacé ; quelqu'un qui fouille l'appareil avec des outils pourrait encore les lire). | `journal.md` 24/12 |

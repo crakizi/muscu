@@ -22,7 +22,7 @@ Tant que l'app Expo ne fait pas tout, l'app web reste en ligne et aucun fichier 
 ## Sécurité, avant d'ouvrir les inscriptions (24/12)
 La liste complète, avec les preuves, est dans `checklist-securite.md` ; les règles dans `securite.md`. Dans l'ordre :
 1. Base : tout est appliqué (25/12), reste l'essai avec un compte (A15) ; e-mails (A13, A14) ; publication de la branche `claude/securite-suite-3ec291` : faite le 25/12 (version `1798162301`).
-2. Accord à l'inscription : codé le 25/12. Date de naissance (Q86) : maquettes prêtes, à choisir puis à coder. « Mon entraînement » (question du coach et carte du Profil) : codé le 25/12, pas publié ; le questionnaire du début écrira `profile().level`. Accord d'un parent : choisi le 25/12 (lien, puis confirmation le lendemain), à coder après le service d'e-mails.
+2. Accord à l'inscription : codé le 25/12. Date de naissance (Q86) : maquettes prêtes, à choisir puis à coder. « Mon entraînement » (question du coach et carte du Profil) : **en ligne le 25/12** (version `1798195651`) ; le questionnaire du début écrira `profile().level`. Accord d'un parent : choisi le 25/12 (lien, puis confirmation le lendemain), à coder après le service d'e-mails.
 3. IA derrière notre serveur (âge, quota, abonnement), offre payante de Gemini avec plafond.
 4. Politique de confidentialité et conditions relues, puis traduites.
 
@@ -49,7 +49,7 @@ La liste complète, avec les preuves, est dans `checklist-securite.md` ; les rè
 - Retours pump / courbatures / fatigue par muscle pour ajuster le volume (RP).
 - Supersets et exercice alternatif prévu (FitSelf).
 - Bouton « ? » d'aide par écran ; « Annuler » après suppression (→ **décidé le 18/12**, séance 7 : « Annuler » 5 s).
-- Import Strong / Hevy, export CSV/JSON. → **décidé le 18/12** (`decisions.md`, séance 2 et 3) : import avant l'App Store, Profil › « Sauvegarder » et « Tableau pour Excel ».
+- Import Strong / Hevy, export CSV/JSON. → **décidé le 18/12** (`decisions.md`, séance 2 et 3) : import avant l'App Store, Profil › « Sauvegarder » et « Tableau pour Excel ». **En ligne** : export le 20/12 (version `1797728865`), import le 23/12 (version `1798061183`).
 - Échauffement jambes ; nom exact de l'exercice de rotation à 90°.
 
 ## Questionnaire du début (pas encore construit : la liste de ses questions)
@@ -62,7 +62,7 @@ La liste complète, avec les preuves, est dans `checklist-securite.md` ; les rè
 3. **« Ton niveau en musculation ? »** (Muscu, décidé par Vuthy le 10/12 : « on le déterminera lors de l'inscription, au questionnaire, et on pourra changer dans le Profil ») :
    Débutant · Intermédiaire · Confirmé → `profile().level` (1, 2 ou 3). Sert au badge « conseillé » de la fenêtre Remplacer (`userLevel()`, `dev/src/douleurs.js` : il lit déjà ce réglage) :
    débutant = machines guidées d'abord, un exercice plus dur que son niveau passe derrière. Tant que le questionnaire n'existe pas, l'app devine avec le nombre de séances
-   (moins de 20 → débutant, 150 et plus → confirmé, sinon intermédiaire). Le réglage du Profil (« Mon niveau ») se fait avec le questionnaire, **maquette à montrer à Vuthy d'abord**.
+   (moins de 20 → débutant, 150 et plus → confirmé, sinon intermédiaire). Réglage **en ligne le 25/12** : Profil › Mon entraînement › Niveau ; reste la question au questionnaire (~~maquette du réglage à montrer d'abord~~).
 
 ## Plus tard
 - App native : remplacée par la migration Expo (priorité n°1 ci-dessus). Plus tard encore : Apple Watch autonome.

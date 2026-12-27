@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 25/12/2026 : **279 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 27/12/2026 : **282 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -9,7 +9,7 @@ _Relevé du 25/12/2026 : **279 décisions** de Vuthy. Fichier public : aucune do
 - « Refusé : … » = idée écartée, ne pas la reproposer.
 - Décidé ne veut pas dire codé : pour savoir ce qui est en ligne, lire `ETAT.md`.
 
-## Produit (22)
+## Produit (24)
 
 - (date inconnue) — Refusé : roue de réduction, compte à rebours, écran de paiement avant d'avoir essayé, demande de note trop tôt, « IMC surpoids »
 - 17/11 — L'app marche hors ligne, se synchronise avec Supabase, et la clé IA (Gemini) est saisie par la personne dans l'app
@@ -33,7 +33,7 @@ _Relevé du 25/12/2026 : **279 décisions** de Vuthy. Fichier public : aucune do
 - 24/12 — Toute l'IA est réservée aux 18 ans et plus (photo du repas, coach, plans, photos de plats) : cachée pour un mineur, et contrôlée **sur le serveur**
 - 24/12 — Le coach et toute demande à l'IA se servent du profil de chaque personne, jamais d'un profil écrit dans le code ; champs facultatifs « depuis quand », « organisation des séances », « autres sports », à montrer en maquette avant de coder
 - 25/12 — Analyse des photos et des repas (ferme Q85) : **une seule demande, à l'inscription**, sans nommer le service ; son nom est dans la politique de confidentialité. Jamais de question au moment de la photo
-- 25/12 — Ce que le coach sait du sport de chacun (ferme Q92) : **ne demander que ce qui manque**. Le niveau au questionnaire du début (10/12), une seule question du coach sur les autres sports, les séances d'après le programme choisi, tout modifiable dans Profil › Mon entraînement
+- 25/12 — Ce que le coach sait du sport de chacun (ferme Q96, notée Q92 au départ) : **ne demander que ce qui manque**. Le niveau au questionnaire du début (10/12), une seule question du coach sur les autres sports, les séances d'après le programme choisi, tout modifiable dans Profil › Mon entraînement
 - 25/12 — **Compte obligatoire** pour utiliser l'app (ferme Q1) : pas de « Plus tard ». Le questionnaire du début reste avant la création du compte (02/12)
 
 ## Organisation (17)
@@ -306,7 +306,7 @@ _Relevé du 25/12/2026 : **279 décisions** de Vuthy. Fichier public : aucune do
 - 04/12 — Plein de programmes de différents types, pas seulement la musculation
 - 14/12 — Récolter un maximum de programmes d'abord ; le choix vient après
 
-## Amis (8)
+## Amis (9)
 
 - (date inconnue) — Refusé : un fil social imposé ; le social doit rester facultatif
 - 20/11 — Amis couvre la muscu et la nutrition ; tout est privé par défaut
@@ -316,3 +316,4 @@ _Relevé du 25/12/2026 : **279 décisions** de Vuthy. Fichier public : aucune do
 - 05/12 — Records partagés automatiquement dès qu'Amis est activé (remplace « éteint par défaut »)
 - 05/12 — Réactions emoji, commentaires et réponses entre amis (ferme Q23, remplace le 👏 seul ; seul un fil « imposé » reste refusé)
 - 05/12 — Refusé : messagerie privée
+- 25/12 — Base d'Amis installée sur Supabase avec l'accord de Vuthy (ferme A9 ; migrations `amis_base` et `supprimer_mon_compte_photos`, notées dans `claude/securite-amis`) ; ne plus exécuter l'ancien `dev/schema.sql` de `origin/sec/amis`

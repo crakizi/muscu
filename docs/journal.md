@@ -7,7 +7,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **iPhone** : une ligne « Mes besoins du jour » sous « Mangé » ouvre la même partie de la page web. Les anciens liens vers « besoins » mènent au Journal.
 
 ## 25/12/2026 — « Mon entraînement » : ce que le coach sait de ton sport (branche `claude/securite-suite-3ec291`, ~~pas publié~~ en ligne le 25/12, version `1798195651`)
-- **Choix de Vuthy (Q92, version D)** : ne demander que ce qui manque. À la première ouverture du coach, une seule question, « Tu fais un autre sport ? », avec « Passer ». Dans Profil, une carte « Mon entraînement » : niveau, séances, autres sports.
+- **Choix de Vuthy (Q96, version D ; notée Q92 au départ, numéro pris aussi par la Cuisine)** : ne demander que ce qui manque. À la première ouverture du coach, une seule question, « Tu fais un autre sport ? », avec « Passer ». Dans Profil, une carte « Mon entraînement » : niveau, séances, autres sports.
 - **Le coach reçoit** le niveau, le programme choisi avec ses séances et les autres sports ; une ligne vide n'est pas envoyée. Le programme montré d'office n'est jamais présenté comme celui de la personne. Le niveau sert aussi aux exercices conseillés (`userLevel`).
 - **Champs du profil** : `level` (1 à 3), `trSplit`, `trSports` (tableau, vide = aucun), `trAsked`. `trSince` n'est plus lu.
 - **À valider** : V449. **Tests** : `testmonsport.py` 23 ; 56 suites sur 65, 3 378 vérifications (3 suites relancées seules, le Mac était saturé). Les 9 rouges sont les mêmes qu'avant.
@@ -23,14 +23,14 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Ne bouge pas** : la base Supabase.
 - **Publié** le 25/12 au matin (« Publie » de Vuthy) : `ba541ed`, et rien d'autre. Avant, `main` était à `50cb6f6`. Mise à jour simulée depuis la version d'avant : les 21 produits du frigo identiques, aucune donnée perdue, aucune erreur.
 
-## 25/12/2026 — Test du profil : liste personnelle sortie du dépôt (branche `claude/securite-suite-3ec291`, pas publié)
+## 25/12/2026 — Test du profil : liste personnelle sortie du dépôt (`50cb6f6`, sur `main` le 25/12, « Publie » de Vuthy ; l'app ne change pas)
 - `dev/testcontexte.py` contenait en clair les informations qu'il cherche. Elles sont maintenant lues dans un fichier privé ; sans ce fichier, le test cherche seulement des formes générales et le dit. 39/39 dans les deux cas. L'app ne change pas.
 - L'ancienne version reste visible dans l'historique (jamais réécrit).
 
 ## 25/12/2026 — Publication `1798162301` : suite de la sécurité (« Publie » de Vuthy dans la conversation Sécurité)
 - **En ligne** : « Mot de passe oublié », « Supprimer mon compte » (mot de passe redemandé), « Se déconnecter de tous mes appareils », une seule demande à l'inscription avant toute analyse, analyses faites d'après le profil de chacun, page qui n'accepte que notre script et nos services, sauvegardes sans clés et appareil plein annoncé.
 - **Commit publié** : `b535740` de `claude/securite-suite-3ec291`, et rien d'autre. Pas publiés : `claude/securite-amis` et les autres chantiers. Avant, `main` était à `c547436`.
-- **Tests** : 55 suites sur 64 ; les 9 autres rataient déjà pareil avant (voir `domaines/tests.md`). Les 13 suites les plus touchées ont été relancées par la Coordination avant la mise en ligne.
+- **Tests** : 55 suites sur 64 ; les 9 autres rataient déjà pareil avant (voir `domaines/tests.md` ; sa 10e ligne, testscenarios, est repassée au vert le 25/12 : 83 sur 83). Les 13 suites les plus touchées ont été relancées par la Coordination avant la mise en ligne.
 - **Ne marche pas encore** : le lien de « Mot de passe oublié » demande le réglage de l'adresse de retour (A13). **Pas essayé** : une vraie suppression de compte (A15), un vrai iPhone.
 - **Pour toutes les sessions** : fusionner `origin/main` ; plus de `onclick=` dans le HTML ; un nouveau service internet s'ajoute dans `dev/build.py`, sinon il est bloqué.
 

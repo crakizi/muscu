@@ -1,6 +1,6 @@
 # Erreurs à ne plus faire
 
-_63 règles au 25/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_65 règles au 27/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi** : lire le bloc 1 au démarrage, puis le bloc qui correspond à sa tâche. Après chaque erreur (vue par Vuthy, un test ou une relecture), ajouter tout de suite une ligne : la règle à suivre, puis ce qui s'était passé.
 
@@ -64,7 +64,7 @@ _63 règles au 25/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 19/12 | Un test doit sortir avec un code d'erreur quand un contrôle échoue, sinon une série de tests lancée d'un coup peut le croire vert | `testdisques.py` et `testcharge.py` finissaient sans code d'erreur même en échec ; corrigé le 19/12, le jour où le testeur a trouvé deux fonctions perdues de la séance web qu'ils vérifient |
 | 25/12 | Avant une série de tests, vérifier qu'aucun ancien serveur de test ne tourne encore (`pgrep -fl http.server`) et laisser au moins 2 entre les ports de deux tests lancés ensemble | Un serveur oublié servait une vieille copie de l'app au premier test ; `testaliments.py` prend deux ports à la suite et gênait son voisin : échecs sans raison (`domaines/tests.md`) |
 
-## 5. Code, données et publication (18)
+## 5. Code, données et publication (25)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -92,3 +92,4 @@ _63 règles au 25/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 25/12 | Une règle d'allergie ou d'aliment évité passe par une seule fonction (`pnJuge`), appelée par tout écran qui propose un aliment, une recette ou une liste | Plusieurs écrans ne regardaient que le nom de l'aliment, sans l'étiquette du produit ; trouvé à la relecture, corrigé avant la publication (`7580153`) |
 | 25/12 | « Annuler » défait seulement ce que le geste a changé ; ne jamais remettre tout le document d'avant | Annuler un geste du frigo effaçait aussi ce qui était arrivé entre-temps ; trouvé à la relecture, corrigé avant la publication (`fc342f5`) |
 | 25/12 | Pour deviner un rayon d'après un nom, chercher un mot entier, pas un morceau de mot, et tester les noms qui en contiennent un autre | « bœuf » contient « œuf », « veau » et « poireau » contiennent « eau » : ils étaient rangés avec les œufs et les boissons (`363f8b9`) |
+| 27/12 | Avant de donner un numéro Q, A ou V, chercher le dernier sur **toutes** les branches, pas seulement sur la sienne | Q92 a servi à deux questions le même jour dans deux conversations : on pouvait croire réglée celle qui ne l'était pas ; la première est devenue Q96 |
