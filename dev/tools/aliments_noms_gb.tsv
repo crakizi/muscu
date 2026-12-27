@@ -1,0 +1,2508 @@
+# Nom français de chaque aliment de gb.json (identifiant de la table officielle, tabulation, nom). Lu par aliments.py.
+cofid:17-208	Bière, bitter (ambrée anglaise), supérieure
+cofid:17-212	Bière blonde, sans alcool
+cofid:17-222	Cidre, brut
+cofid:17-223	Cidre, faible en alcool
+cofid:17-224	Cidre, doux
+cofid:17-233	Vin blanc, doux
+cofid:17-234	Porto
+cofid:17-236	Xérès, demi-sec
+cofid:17-239	Vermouth, sec
+cofid:17-244	Liqueur, forte
+cofid:17-245	Liqueur, légère à moyenne
+cofid:17-247	Spiritueux, 40 % vol.
+cofid:17-506	Bière, bitter (ambrée anglaise), classique (< 4 % vol.)
+cofid:17-676	Bière blonde, très forte
+cofid:17-748	Bière, bitter (ambrée anglaise), forte (> 5 % vol.)
+cofid:17-749	Bière blonde, standard
+cofid:17-750	Bière blonde, faible en alcool
+cofid:17-751	Bière blonde, supérieure
+cofid:17-752	Vin rouge
+cofid:17-754	Vin rosé, demi-sec
+cofid:17-755	Vin blanc, sec
+cofid:17-756	Vin blanc, demi-sec
+cofid:17-757	Vin blanc, pétillant
+cofid:17-758	Boisson alcoolisée prémixée, à base de spiritueux
+cofid:17-760	Panaché, 50 % bière blonde, maison
+cofid:17-767	Bière brune, stout
+cofid:17-768	Liqueur, à la crème
+cofid:17-793	Lait de poule, maison
+cofid:17-812	Vin chaud, maison
+cofid:17-821	Panaché, en bouteille ou en canette
+cofid:17-822	Cidre, fort
+cofid:11-1005	Gâteau aux fruits, riche, maison
+cofid:11-1007	Tourte aux fruits, simple pâte, maison
+cofid:11-1008	Tourte aux fruits, double pâte, maison
+cofid:11-1010	Pâte à tarte, complète, crue, maison
+cofid:11-1017	Pâte brisée, crue, maison
+cofid:11-1020	Crumble, aux fruits, du commerce
+cofid:11-1021	Sponge pudding (gâteau moelleux anglais), en conserve
+cofid:11-1022	Christmas pudding (gâteau de Noël aux fruits secs), du commerce
+cofid:11-1024	Tourte aux pommes, simple pâte, maison
+cofid:11-1025	Tourte aux pommes, double pâte, maison
+cofid:11-1026	Tourte aux pommes, pâte complète, simple pâte, maison
+cofid:11-1027	Tourte aux pommes, pâte complète, double pâte, maison
+cofid:11-1028	Bakewell tart (tarte anglaise à la confiture et frangipane), maison
+cofid:11-1029	Banana bread (cake à la banane), maison
+cofid:11-1032	Biscuits, nature, maison
+cofid:11-1034	Biscuits, complets, maison
+cofid:11-1035	Melting moments (sablés fondants à l'avoine), maison
+cofid:11-1036	Brandy snaps (tuiles roulées au gingembre), maison
+cofid:11-1037	Bread and butter pudding (pudding au pain beurré), maison
+cofid:11-1038	Pudding au pain, maison
+cofid:11-1041	Carrot cake (gâteau à la carotte), avec glaçage, maison
+cofid:11-1043	Chelsea buns (brioches roulées aux raisins secs), maison
+cofid:11-1044	Gâteau, aux cerises, maison
+cofid:11-1046	Gâteau au chocolat, non fourré, maison
+cofid:11-1047	Gâteau au chocolat, avec glaçage au beurre, maison
+cofid:11-1048	Pâte à choux, crue, maison
+cofid:11-1049	Pâte à choux, cuite, maison
+cofid:11-1050	Choux à la crème, maison
+cofid:11-1051	Christmas pudding (gâteau de Noël aux fruits secs), maison
+cofid:11-1052	Pâte brisée, cuite, maison
+cofid:11-1053	Gâteau, à la noix de coco, maison
+cofid:11-1055	Crumble, aux pommes, maison
+cofid:11-1056	Crumble, aux fruits, maison
+cofid:11-1057	Crumble, garniture aux fruits prête à l'emploi, maison
+cofid:11-1058	Tarte au flan, grande, maison
+cofid:11-1060	Biscuits à l'avoine, demi-enrobés de chocolat
+cofid:11-1064	Éclairs au chocolat, frais, maison
+cofid:11-1065	Eve's pudding (gâteau aux pommes et pâte à génoise), maison
+cofid:11-1066	Fond de tarte, pâte brisée, maison
+cofid:11-1067	Fond de tarte, génoise, maison
+cofid:11-1069	Tarte ouverte aux fruits, pâte brisée, maison
+cofid:11-1070	Tarte ouverte aux fruits, génoise, maison
+cofid:11-1071	Flapjacks (barres tendres à l'avoine), maison
+cofid:11-1072	Gâteau aux fruits, complet, maison
+cofid:11-1073	Tourte au cassis, double pâte, maison
+cofid:11-1074	Tourte au cassis, pâte complète, double pâte, maison
+cofid:11-1075	Tourte aux fruits, pâte complète, simple pâte, maison
+cofid:11-1076	Tourte aux fruits, pâte complète, double pâte, maison
+cofid:11-1077	Tourte aux fruits, pâte complète, garniture prête à l'emploi, maison
+cofid:11-1078	Tourte aux fruits, garniture prête à l'emploi, maison
+cofid:11-1079	Pain d'épices au gingembre, maison
+cofid:11-1081	Gulab jamun (beignets indiens au sirop), maison
+cofid:11-1083	Gulab jamun (beignets indiens au sirop), du commerce
+cofid:11-1084	Hot cross buns (brioches épicées aux raisins secs), maison
+cofid:11-1085	Tartelettes à la confiture, maison
+cofid:11-1086	Tartelettes à la confiture, pâte complète, maison
+cofid:11-1088	Jalebi (beignets indiens en spirale au sirop), maison
+cofid:11-1090	Lardy cake (brioche feuilletée anglaise au saindoux et fruits secs), maison
+cofid:11-1092	Mince pies (tartelettes anglaises aux fruits secs épicés), individuelles, maison
+cofid:11-1093	Tarte au mincemeat (fruits secs épicés), simple pâte, maison
+cofid:11-1094	Muffins américains, pépites de chocolat, maison
+cofid:11-1095	Muffins, au son, maison
+cofid:11-1097	Queen of Puddings (pudding à la chapelure, confiture et meringue), maison
+cofid:11-1100	Oatcakes (galettes écossaises à l'avoine), maison
+cofid:11-1105	Pinni (boules sucrées indiennes au blé et ghee), maison
+cofid:11-1109	Rock cakes (petits gâteaux anglais aux fruits secs), maison
+cofid:11-1111	Baba au rhum, maison
+cofid:11-1112	Scones (petits pains anglais), au fromage, maison
+cofid:11-1113	Scones à la pomme de terre (galettes écossaises), maison
+cofid:11-1114	Scones (petits pains anglais), complets, maison
+cofid:11-1115	Scones (petits pains anglais), aux fruits secs, complets, maison
+cofid:11-1116	Scotch pancakes (petits pancakes écossais), maison
+cofid:11-1118	Gâteau génoise, avec glaçage au beurre, maison
+cofid:11-1119	Sponge pudding (gâteau moelleux anglais), maison
+cofid:11-1120	Sponge pudding (gâteau moelleux anglais), aux fruits secs, maison
+cofid:11-1121	Sponge pudding (gâteau moelleux anglais), à la confiture ou mélasse, maison
+cofid:11-1122	Spotted dick (pudding anglais aux raisins secs), maison
+cofid:11-1123	Tartelettes, aux fraises, maison
+cofid:11-1124	Suet pudding (pudding anglais à la graisse de bœuf), maison
+cofid:11-1125	Gâteau roulé, maison
+cofid:11-1126	Treacle tart (tarte anglaise à la mélasse dorée), maison
+cofid:11-1127	Brownies, au chocolat, maison
+cofid:11-1128	Flapjacks (barres tendres à l'avoine), enrobés de chocolat, du commerce
+cofid:11-1130	Gaufres, maison
+cofid:11-1131	Welsh cakes (petits gâteaux gallois aux raisins secs), maison
+cofid:11-1132	Welsh cheesecakes (tartelettes galloises à la confiture), maison
+cofid:11-1134	Crackers, complets, maison
+cofid:11-1139	Pâte feuilletée, cuite, maison
+cofid:11-1140	Pâte feuilletée, crue, maison
+cofid:11-1141	Crêpes sucrées, au lait écrémé, maison
+cofid:11-1142	Crêpes sucrées, au lait entier, maison
+cofid:11-1143	Crêpes sucrées, au lait demi-écrémé, maison
+cofid:11-230	Pâtisseries asiatiques
+cofid:11-526	Gâteau pâtissier, au chocolat, surgelé
+cofid:11-527	Gâteau au chocolat, glaçage fondant
+cofid:11-530	Gâteau pâtissier, aux fruits, surgelé
+cofid:11-532	Gâteau génoise, crème et confiture, surgelé
+cofid:11-541	Muffins anglais, blancs
+cofid:11-542	Muffins anglais, blancs, grillés
+cofid:11-544	Scotch pancakes (petits pancakes écossais), du commerce
+cofid:11-548	Tarte au citron meringuée, du commerce
+cofid:11-737	Muffins américains, au chocolat, du commerce
+cofid:11-738	Muffins américains, sans chocolat, du commerce
+cofid:11-739	Jaffa cakes (biscuits génoise, orange et chocolat)
+cofid:11-740	Barres gâteau, au chocolat
+cofid:11-796	Biscuits sablés, sucrés
+cofid:11-797	Biscuits secs, demi-sucrés
+cofid:11-798	Biscuits au gingembre (ginger nuts)
+cofid:11-799	Biscuits digestifs (sablés au blé), nature
+cofid:11-800	Gaufrettes pour glace, nature, non fourrées
+cofid:11-801	Biscuits, nature, allégés en matières grasses
+cofid:11-802	Shortbread (sablés écossais au beurre)
+cofid:11-803	Biscuits digestifs (sablés au blé), à l'avoine, nature
+cofid:11-804	Biscuits, fourrés à la confiture
+cofid:11-805	Biscuits fourrés à la figue
+cofid:11-806	Biscuits sablés ou sucrés, demi-enrobés de chocolat
+cofid:11-807	Biscuits digestifs (sablés au blé), demi-enrobés de chocolat
+cofid:11-808	Biscuits, glacés
+cofid:11-809	Biscuits, entièrement enrobés de chocolat
+cofid:11-810	Biscuits, entièrement enrobés de chocolat, fourrés crème
+cofid:11-811	Biscuits, entièrement enrobés de chocolat, à la guimauve
+cofid:11-812	Gaufrette, enrobée de chocolat
+cofid:11-813	Biscuits fourrés, à la crème
+cofid:11-814	Flapjacks (barres tendres à l'avoine), du commerce
+cofid:11-815	Cookies, pépites de chocolat, standard
+cofid:11-816	Cookies, pépites de chocolat, style américain
+cofid:11-818	Barres de céréales, fruits et/ou noix, au chocolat, non enrichies
+cofid:11-819	Barres de céréales, fruits et/ou noix, sans chocolat, non enrichies
+cofid:11-820	Cream crackers (biscuits salés secs)
+cofid:11-821	Biscuits salés, goût fromage
+cofid:11-822	Pain croustillant, au seigle
+cofid:11-823	Oatcakes (galettes écossaises à l'avoine), nature, du commerce
+cofid:11-824	Feuilletés torsadés au fromage, du commerce
+cofid:11-825	Mini-toasts, grillés, du commerce
+cofid:11-826	Gressins, nature
+cofid:11-827	Scones (petits pains anglais), nature, du commerce
+cofid:11-828	Brioches glacées, du commerce
+cofid:11-829	Gâteau aux fruits, du commerce
+cofid:11-830	Gâteau au chocolat, fourré et glacé, du commerce
+cofid:11-831	Gâteau génoise, confiture et crème au beurre, du commerce
+cofid:11-832	Gâteau génoise, glaçage souple, du commerce
+cofid:11-833	Cake, du commerce
+cofid:11-834	Gâteau roulé, fourré et enrobé de chocolat, du commerce
+cofid:11-835	Battenberg cake (gâteau anglais en damier à la pâte d'amande), du commerce
+cofid:11-836	Carrot cake (gâteau à la carotte), glacé, du commerce
+cofid:11-837	Sablé au caramel, enrobé de chocolat, du commerce
+cofid:11-838	Eccles cakes (feuilletés anglais aux raisins de Corinthe), du commerce
+cofid:11-839	Petits gâteaux glacés, individuels, du commerce
+cofid:11-840	Gâteaux, gamme équilibrée
+cofid:11-841	Viennoiseries danoises, du commerce
+cofid:11-842	Baklava (pâtisserie feuilletée au miel et noix), du commerce
+cofid:11-843	Pâtisseries, fourrées à la crème, du commerce
+cofid:11-844	Éclairs au chocolat, fourrés à la crème, du commerce
+cofid:11-845	Bakewell tart (tarte anglaise à la confiture et frangipane), glacée, du commerce
+cofid:11-846	Tartelettes à la confiture, du commerce
+cofid:11-847	Tourte aux fruits, individuelle, du commerce
+cofid:11-848	Mince pies (tartelettes anglaises aux fruits secs épicés), du commerce
+cofid:11-849	Beignets, fourrés à la confiture
+cofid:11-850	Donuts, en anneau, glacés
+cofid:11-851	Pâte brisée, crue, du commerce
+cofid:11-852	Pâte feuilletée, crue, du commerce
+cofid:11-853	Pâte brisée, cuite, du commerce
+cofid:11-854	Pâte feuilletée, cuite, du commerce
+cofid:11-855	Pâte filo, crue, du commerce
+cofid:11-856	Pâte filo, cuite, du commerce
+cofid:11-913	Gajrela (dessert indien aux carottes et lait)
+cofid:11-915	Seviyan (vermicelles sucrés indiens au lait), maison
+cofid:11-916	Biscottes de gâteau (cake rusks)
+cofid:11-919	Strudel, aux fruits, du commerce, surgelé
+cofid:11-920	Tourte aux pommes, double pâte, très garnie, du commerce
+cofid:11-921	Tourte aux pommes, double pâte, du commerce
+cofid:11-940	Biscottes sucrées (rusks)
+cofid:11-948	Petits pains briochés aux raisins de Corinthe, grillés
+cofid:11-952	Biscuits au gingembre (ginger nuts), maison
+cofid:11-956	Gâteau génoise, maison
+cofid:11-957	Gâteau génoise, sans matière grasse, maison
+cofid:11-958	Scones (petits pains anglais), nature, maison
+cofid:11-961	Pâte à tarte, complète, cuite, maison
+cofid:11-970	Bagels, nature
+cofid:11-989	Crumpets (petites crêpes épaisses), grillés
+cofid:11-990	Crispie cakes (gâteaux au riz soufflé), maison
+cofid:11-991	Gâteau aux fruits, riche, glacé, maison
+cofid:11-992	Pâte brisée, au fromage, maison
+cofid:11-993	Scones (petits pains anglais), aux fruits secs, du commerce
+cofid:11-994	Crumble, aux fruits, farine complète, maison
+cofid:12-232	Fruit fool (mousse anglaise aux fruits et crème), maison
+cofid:12-237	Gelée dessert, préparée à l'eau
+cofid:12-240	Gelée dessert, préparée au lait écrémé
+cofid:12-394	Banoffee pie (tarte banane, caramel et crème)
+cofid:12-395	Cheesecake, aux fruits, surgelé
+cofid:12-397	Crème caramel, du commerce
+cofid:12-398	Crème dessert, au chocolat
+cofid:12-401	Mousse, au chocolat, allégée en matières grasses
+cofid:12-402	Mousse, aux fruits
+cofid:12-405	Profiteroles, avec sauce, surgelées
+cofid:12-408	Tarte pâtissière, aux fruits
+cofid:12-409	Trifle (dessert anglais en couches, génoise et crème), aux fruits, du commerce
+cofid:12-461	Tartelettes au flan, individuelles
+cofid:12-475	Pavlova (meringue garnie), caramel ou chocolat, sans fruits
+cofid:12-476	Tiramisu
+cofid:12-514	Riz au lait, au lait demi-écrémé, maison
+cofid:12-516	Gelée dessert, sans sucre, préparée à l'eau
+cofid:12-517	Meringue, maison
+cofid:12-519	Crème anglaise, préparée au lait demi-écrémé
+cofid:12-542	Cheesecake, aux fruits, individuel
+cofid:12-543	Crème anglaise, prête à consommer, en conserve ou en brique
+cofid:12-552	Pavlova (meringue garnie), aux fruits et à la crème
+cofid:12-553	Riz au lait, en conserve, allégé en matières grasses
+cofid:12-557	Blanc-manger, maison
+cofid:12-562	Cheesecake, maison
+cofid:12-571	Crème caramel, maison
+cofid:12-572	Crème pâtissière
+cofid:12-573	Crème anglaise, aux œufs
+cofid:12-574	Crème anglaise, préparée au lait écrémé
+cofid:12-575	Crème anglaise, préparée au lait entier
+cofid:12-580	Riz au lait, en conserve
+cofid:12-583	Dessert instantané en poudre, préparé au lait écrémé
+cofid:12-584	Dessert instantané en poudre, préparé au lait entier
+cofid:12-585	Meringue, à la crème, maison
+cofid:12-600	Trifle (dessert anglais en couches, génoise et crème), maison
+cofid:12-601	Trifle (dessert anglais en couches), avec garniture fouettée en poudre
+cofid:12-607	Riz au lait, au lait écrémé, maison
+cofid:12-608	Riz au lait, au lait entier, maison
+cofid:12-951	Macaron, maison
+cofid:17-132	Couenne de porc frite (grattons)
+cofid:17-643	Anneaux soufflés à la pomme de terre
+cofid:17-644	Chips tortilla, frites à l'huile de tournesol
+cofid:17-645	Biscuits apéritifs soufflés au maïs
+cofid:17-671	Chips de pomme de terre, frites à l'huile de tournesol
+cofid:17-682	Plat salé instantané en pot, préparé
+cofid:17-691	Pop-corn, caramélisé
+cofid:17-692	Pop-corn, salé, du commerce
+cofid:17-693	Chips de pomme de terre, allégées en matières grasses
+cofid:17-694	Bâtonnets apéritifs au blé complet, goût extrait de levure
+cofid:17-764	Bombay mix (mélange apéritif indien épicé)
+cofid:17-782	Chevda (mélange apéritif indien épicé), maison
+cofid:17-836	Sev ou ganthia (nouilles frites indiennes à la farine de pois chiches), maison
+cofid:17-849	Plat salé instantané en pot, sec
+cofid:12-513	Boisson lactée fermentée, aux probiotiques
+cofid:12-545	Cacao en poudre
+cofid:12-563	Cacao en poudre, préparé au lait demi-écrémé
+cofid:12-564	Cacao en poudre, préparé au lait écrémé
+cofid:12-565	Cacao en poudre, préparé au lait entier
+cofid:12-589	Milk-shake en poudre, préparé au lait demi-écrémé
+cofid:12-590	Milk-shake en poudre, préparé au lait écrémé
+cofid:12-591	Milk-shake en poudre, préparé au lait entier
+cofid:13-382	Jus de tomate
+cofid:14-272	Jus de pomme concentré, non sucré, du commerce
+cofid:14-275	Jus de pamplemousse, non sucré
+cofid:14-277	Jus de citron, frais
+cofid:14-279	Jus de citron vert, frais
+cofid:14-285	Jus de fruit de la passion
+cofid:14-286	Jus d'ananas, non sucré
+cofid:14-289	Jus de pruneau
+cofid:14-329	Jus d'orange, rayon frais
+cofid:14-330	Jus d'orange, longue conservation, UHT
+cofid:14-331	Jus de pomme, clair, longue conservation ou rayon frais
+cofid:14-341	Boisson au jus de grenade
+cofid:14-369	Jus d'orange, fraîchement pressé
+cofid:17-153	Café, infusé, fort
+cofid:17-154	Café, infusé, léger
+cofid:17-155	Café, infusé, moyen, avec crème liquide légère
+cofid:17-156	Café, infusé, moyen, au lait entier
+cofid:17-157	Café, infusé, moyen, au lait demi-écrémé
+cofid:17-158	Café soluble, en poudre
+cofid:17-159	Café soluble, préparé à l'eau
+cofid:17-160	Café soluble, préparé à l'eau et au lait entier
+cofid:17-161	Café soluble, préparé à l'eau et au lait demi-écrémé
+cofid:17-163	Extrait de café et chicorée, dilué à l'eau
+cofid:17-165	Thé noir, infusé, moyen
+cofid:17-166	Thé noir, infusé, léger
+cofid:17-167	Thé noir, infusé, fort
+cofid:17-168	Thé, infusé, moyen, au lait entier
+cofid:17-169	Thé, infusé, moyen, au lait demi-écrémé
+cofid:17-170	Thé de Chine, en feuilles, infusé
+cofid:17-171	Thé vert, infusé
+cofid:17-172	Tisane, infusée
+cofid:17-175	Cola
+cofid:17-179	Limonade
+cofid:17-200	Sirop de citron vert, non dilué
+cofid:17-201	Sirop de citron vert, dilué
+cofid:17-498	Chocolat en poudre, pour boisson
+cofid:17-499	Chocolat en poudre, pour boisson, allégé en matières grasses
+cofid:17-505	Cola, sans sucre
+cofid:17-594	Irish coffee (café, whisky et crème)
+cofid:17-632	Café, cappuccino ou latte
+cofid:17-672	Boisson énergisante, gazeuse
+cofid:17-673	Boisson gazeuse au jus de fruits, sans sucres ajoutés, prête à boire
+cofid:17-674	Boisson concentrée riche en jus de fruits, sans sucres ajoutés, non diluée
+cofid:17-732	Boisson instantanée en poudre, au chocolat, hypocalorique
+cofid:17-733	Milk-shake, en poudre
+cofid:17-735	Boisson gazeuse au jus de fruits, prête à boire
+cofid:17-736	Eau tonique
+cofid:17-737	Boisson concentrée au cassis, non diluée
+cofid:17-738	Boisson concentrée aux fruits, non diluée
+cofid:17-739	Boisson concentrée aux fruits, sans sucres ajoutés, non diluée
+cofid:17-740	Boisson concentrée riche en jus de fruits, non diluée
+cofid:17-741	Boisson aux fruits, prête à boire
+cofid:17-742	Boisson au jus de fruits, sans sucres ajoutés, prête à boire
+cofid:17-743	Boisson concentrée à l'orge (barley water), non diluée
+cofid:17-744	Boisson au jus de canneberge
+cofid:17-745	Jus de raisin, non sucré
+cofid:17-746	Jus de fruits, multifruits
+cofid:17-747	Smoothie aux fruits
+cofid:17-790	Chocolat en poudre pour boisson, préparé au lait demi-écrémé
+cofid:17-791	Chocolat en poudre pour boisson, préparé au lait écrémé
+cofid:17-792	Chocolat en poudre pour boisson, préparé au lait entier
+cofid:17-807	Citronnade, maison
+cofid:17-825	Boisson instantanée en poudre, maltée, non enrichie
+cofid:17-833	Café, infusion, moyenne
+cofid:17-844	Barley water (boisson à l'orge), diluée
+cofid:17-845	Boisson au jus de cassis (squash), diluée
+cofid:17-846	Boisson au jus de fruits (squash), sans sucres ajoutés, diluée
+cofid:17-847	Boisson au jus de fruits (squash), diluée
+cofid:17-848	Boisson riche en jus de fruits (high juice), diluée
+cofid:19-009	Bacon, tranches de filet, réduit en sel, grillé
+cofid:19-016	Bacon, tranches de poitrine, cru
+cofid:19-018	Bacon, tranches de poitrine, grillé
+cofid:19-020	Jambon, rôti de porc salé (gammon), cru
+cofid:19-021	Jambon, rôti de porc salé (gammon), cuit à l'eau
+cofid:19-058	Tourte au gibier, maison
+cofid:19-106	Saucisse de foie
+cofid:19-113	Boudin noir, cru
+cofid:19-114	Boudin noir, poêlé sans matière grasse
+cofid:19-115	Fromage de tête
+cofid:19-128	Corned-beef, en conserve
+cofid:19-132	Haggis (panse de brebis farcie), cuit à l'eau
+cofid:19-136	Luncheon meat (viande hachée pressée), à la chinoise, cuit à la vapeur
+cofid:19-145	Pâté de viande, allégé en matières grasses
+cofid:19-317	Pâté de foie
+cofid:19-468	Feuilleté à la saucisse, pâte feuilletée, prêt à consommer, du commerce
+cofid:19-469	Feuilleté au poulet ou à la dinde, pâte feuilletée
+cofid:19-489	Saucisses de bœuf, grillées
+cofid:19-495	Saucisse de Francfort
+cofid:19-496	Jambon
+cofid:19-497	Bacon, tranches de filet, cru
+cofid:19-498	Bacon, tranches de filet, poêlé sans matière grasse
+cofid:19-499	Bacon, tranches de filet, dégraissé, grillé
+cofid:19-500	Bacon, tranches de filet, grillé
+cofid:19-501	Bacon, tranches de filet, grillé croustillant
+cofid:19-502	Bacon, tranches de filet, cuit au micro-ondes
+cofid:19-503	Bacon, tranches de longe et poitrine, grillé
+cofid:19-505	Jambon, tranches de porc salé (gammon), grillé
+cofid:19-506	Viande à tartiner
+cofid:19-508	Salami, bâtonnet apéritif
+cofid:19-509	Saucisses de porc, réfrigérées, grillées
+cofid:19-510	Saucisses de porc, crues
+cofid:19-511	Saucisses de porc, allégées en matières grasses, grillées
+cofid:19-512	Saucisses de porc, réfrigérées, frites à l'huile végétale
+cofid:19-513	Saucisses, qualité supérieure, grillées
+cofid:19-515	Tourte au poulet, individuelle, cuite au four
+cofid:19-516	Chorizo
+cofid:19-517	Salami
+cofid:19-518	Scotch eggs (œufs durs enrobés de chair à saucisse panée), du commerce
+cofid:19-537	Bacon, gras uniquement, moyenne, cuit
+cofid:19-538	Poulet, tranches
+cofid:19-543	Dinde, tranches
+cofid:19-557	Tourte au bœuf et aux rognons, croûte simple, maison
+cofid:19-581	Saucisse de Francfort, avec pain
+cofid:19-582	Saucisse de Francfort, avec pain, ketchup, oignons frits et moutarde
+cofid:19-630	Steak and kidney pudding (pudding salé au bœuf et aux rognons), maison
+cofid:19-643	Roulés à la saucisse, pâte brisée, maison
+cofid:19-644	Bacon, steaks de filet, maigre, grillé
+cofid:19-645	Bacon, tranches de filet, salé à sec, grillé
+cofid:19-646	Bacon, tranches de filet, dégraissé, cru
+cofid:19-647	Bacon, tranches de filet, salaison douce, grillé
+cofid:19-649	Bacon, tranches de longe et poitrine, cru
+cofid:19-650	Bacon, gras uniquement, moyenne, cru
+cofid:19-653	Saucisses de bœuf, frites à l'huile végétale
+cofid:19-654	Saucisses de porc, surgelées, frites à l'huile végétale
+cofid:19-655	Saucisses de porc, surgelées, grillées
+cofid:19-656	Saucisses de bœuf, crues
+cofid:19-657	Saucisses, qualité supérieure, crues
+cofid:19-658	Saucisses de porc, allégées en matières grasses, crues
+cofid:19-659	Bacon, tranches de filet, fumé, grillé
+cofid:19-660	Bacon, tranches de filet, salaison douce tendre, grillé
+cofid:19-661	Saucisses, qualité supérieure, frites à l'huile végétale
+cofid:19-662	Saucisses de porc, allégées en matières grasses, frites à l'huile végétale
+cofid:13-804	Basilic, frais
+cofid:13-805	Basilic, séché, moulu
+cofid:13-806	Laurier, feuille, séchée
+cofid:13-807	Bétel, feuilles, fraîches
+cofid:13-811	Cerfeuil, séché
+cofid:13-818	Coriandre, feuilles, séchées
+cofid:13-821	Feuilles de curry, fraîches
+cofid:13-823	Curry, en poudre, saveurs mélangées
+cofid:13-824	Aneth, frais
+cofid:13-825	Aneth, séché
+cofid:13-829	Garam masala
+cofid:13-830	Ail, en poudre
+cofid:13-832	Gingembre, moulu
+cofid:13-835	Marjolaine, séchée
+cofid:13-836	Menthe, fraîche
+cofid:13-837	Menthe, séchée
+cofid:13-844	Persil, frais
+cofid:13-845	Persil, séché
+cofid:13-847	Piment de Cayenne, moulu
+cofid:13-852	Safran
+cofid:13-853	Sauge, fraîche
+cofid:13-854	Sauge, séchée, moulue
+cofid:13-855	Tamarin, feuilles, fraîches
+cofid:13-856	Tamarin, pulpe, chair uniquement
+cofid:13-857	Estragon, frais
+cofid:13-858	Estragon, séché, moulu
+cofid:13-876	Curry, en poudre
+cofid:13-882	Romarin, séché
+cofid:13-883	Thym, séché, moulu
+cofid:13-884	Herbes mélangées, séchées
+cofid:13-887	Ciboulette, fraîche
+cofid:13-888	Coriandre, feuilles, fraîches
+cofid:13-890	Gingembre, frais
+cofid:13-892	Romarin, frais
+cofid:13-893	Thym, frais
+cofid:11-001	Arrow-root (fécule)
+cofid:11-002	Orge perlé, cru
+cofid:11-003	Orge perlé, cuit à l'eau
+cofid:11-006	Sarrasin, gruau
+cofid:11-011	Semoule de maïs, tamisée
+cofid:11-016	Farine de millet des oiseaux
+cofid:11-021	Farine de riz
+cofid:11-023	Sagou, cru
+cofid:11-027	Tapioca, cru
+cofid:11-1045	Fécule de maïs
+cofid:11-1096	Nouilles aux œufs, sautées aux oignons nouveaux, maison
+cofid:11-1129	Pâtes blanches, sèches, cuites à l'eau non salée
+cofid:11-1138	Poudre pour crème anglaise
+cofid:11-444	Riz sauté aux œufs, à emporter
+cofid:11-450	Pâtes nature, fraîches, cuites à l'eau
+cofid:11-715	Pâtes aux œufs, blanches, sèches, crues
+cofid:11-716	Pâtes blanches, sèches, crues
+cofid:11-717	Pâtes fantaisie, colorées, aromatisées, sèches, crues
+cofid:11-718	Pâtes complètes, spaghetti, sèches, crues
+cofid:11-719	Nouilles aux œufs, sèches, crues
+cofid:11-720	Pâtes blanches, torsades (fusilli), sèches, cuites à l'eau non salée
+cofid:11-722	Pâtes blanches, spaghetti, sèches, cuites à l'eau non salée
+cofid:11-723	Pâtes complètes, spaghetti, sèches, cuites à l'eau non salée
+cofid:11-724	Nouilles aux œufs, moyennes, sèches, cuites à l'eau non salée
+cofid:11-725	Nouilles de riz, fines, sèches, cuites à l'eau non salée
+cofid:11-726	Pâtes aux œufs, fraîches, crues
+cofid:11-727	Pâtes aux œufs, blanches, tagliatelles, fraîches, cuites à l'eau non salée
+cofid:11-728	Pâtes aux œufs, fraîches, farcies au fromage uniquement, cuites à l'eau non salée
+cofid:11-729	Pâtes aux œufs, fraîches, farcies au fromage et à la tomate, cuites à l'eau non salée
+cofid:11-730	Pâtes aux œufs, fraîches, farcies aux champignons, cuites à l'eau non salée
+cofid:11-731	Pâtes aux œufs, fraîches, farcies aux légumes verts ou herbes et fromage, cuites à l'eau non salée
+cofid:11-732	Pâtes aux œufs, fraîches, farcies à la viande, cuites à l'eau non salée
+cofid:11-734	Préparation déshydratée pour pâtes en sauce, sèche, crue
+cofid:11-735	Pâtes, spaghetti, en conserve, à la sauce tomate
+cofid:11-736	Pâtes, raviolis, farcis à la viande, en conserve à la sauce tomate
+cofid:11-788	Flocons d'avoine pour porridge, non enrichis
+cofid:11-789	Porridge aux flocons d'avoine, non enrichi, cuit, préparé au lait demi-écrémé
+cofid:11-857	Riz blanc, basmati, cru
+cofid:11-858	Riz blanc, basmati, cuit à l'eau non salée
+cofid:11-859	Riz blanc, basmati, étuvé, cru
+cofid:11-860	Riz blanc, basmati, étuvé, cuit à l'eau non salée
+cofid:11-861	Riz blanc, long grain, cru
+cofid:11-862	Riz blanc, long grain, cuit à l'eau non salée
+cofid:11-863	Riz blanc, long grain, étuvé, cru
+cofid:11-864	Riz blanc, long grain, étuvé, cuit à l'eau non salée
+cofid:11-865	Riz blanc, rond pour dessert, cru
+cofid:11-866	Riz brun, basmati, cru
+cofid:11-867	Riz brun, basmati, cuit à l'eau non salée
+cofid:11-868	Riz brun, complet, cru
+cofid:11-869	Riz brun, complet, cuit à l'eau non salée
+cofid:11-870	Riz brun, étuvé, cru
+cofid:11-871	Riz brun, étuvé, cuit à l'eau non salée
+cofid:11-872	Riz sauvage, cru
+cofid:11-873	Riz sauvage, cuit à l'eau non salée
+cofid:11-874	Riz thaï parfumé, cru
+cofid:11-875	Riz thaï parfumé, cuit à l'eau non salée
+cofid:11-876	Riz rouge, cru
+cofid:11-877	Riz rouge, cuit à l'eau non salée
+cofid:11-878	Riz blanc, Arborio italien pour risotto, cru
+cofid:11-879	Riz blanc, Arborio italien pour risotto, cuit à l'eau non salée
+cofid:11-880	Riz aromatisé (poulet, bœuf, champignons, légumes), déshydraté, cru
+cofid:11-881	Riz aromatisé (poulet, bœuf, champignons, légumes), déshydraté, cuit
+cofid:11-884	Riz, précuit, nature, réchauffé
+cofid:11-885	Riz sauté aux œufs, précuit, réchauffé, du commerce, hors à emporter
+cofid:11-886	Farine de blé, blanche, ordinaire, tendre
+cofid:11-887	Farine de blé, blanche, de force (à pain)
+cofid:11-888	Farine de blé, blanche, avec poudre à lever
+cofid:11-889	Farine de blé, complète
+cofid:11-890	Farine de blé, complète, de force (à pain)
+cofid:11-891	Farine de blé, complète, avec poudre à lever
+cofid:11-892	Farine de blé, semi-complète (bise)
+cofid:11-893	Farine de blé, semi-complète (bise), de force (à pain)
+cofid:11-894	Farine à chapati, blanche
+cofid:11-895	Farine à chapati, semi-complète
+cofid:11-896	Farine de pois chiches
+cofid:11-897	Farine de seigle
+cofid:11-898	Farine de soja
+cofid:11-899	Farine de manioc (gari)
+cofid:11-903	Semoule de blé, crue
+cofid:11-904	Boulgour de blé, cru
+cofid:11-906	Son de blé
+cofid:11-907	Germe de blé
+cofid:11-936	Pizza, fromage et tomate, du commerce
+cofid:11-941	Nouilles aux œufs, fines, sèches, cuites à l'eau non salée
+cofid:11-942	Nouilles aux œufs, épaisses, sèches, cuites à l'eau non salée
+cofid:11-954	Macaroni au fromage, maison
+cofid:11-968	Riz pilaf, nature, maison
+cofid:12-132	Caerphilly (fromage gallois à pâte dure)
+cofid:12-152	Derby (fromage anglais à pâte dure)
+cofid:12-164	Gruyère
+cofid:12-173	Fromage fondu, fumé
+cofid:12-174	Quark (fromage blanc allemand)
+cofid:12-175	Red Windsor (cheddar anglais marbré au vin)
+cofid:12-176	Ricotta
+cofid:12-177	Roquefort
+cofid:12-178	Sage Derby (fromage anglais à la sauge)
+cofid:12-181	Stilton, blanc (fromage anglais)
+cofid:12-344	Brie, sans croûte
+cofid:12-345	Camembert
+cofid:12-346	Cheddar, anglais
+cofid:12-348	Fromage type cheddar, allégé de 50 % en matières grasses
+cofid:12-354	Bleu danois
+cofid:12-355	Edam
+cofid:12-357	Fromage de chèvre, au lait entier, pâte molle à croûte fleurie blanche
+cofid:12-358	Gouda
+cofid:12-360	Mozzarella, fraîche
+cofid:12-367	Stilton, bleu (fromage persillé anglais)
+cofid:12-368	Fromage à pâte blanche, moyenne
+cofid:12-485	Red Leicester (fromage anglais à pâte dure)
+cofid:12-486	White Cheshire (fromage anglais à pâte dure)
+cofid:12-487	Double Gloucester (fromage anglais à pâte dure)
+cofid:12-488	Lancashire (fromage anglais à pâte dure)
+cofid:12-489	Wensleydale (fromage anglais à pâte friable)
+cofid:12-490	Mascarpone
+cofid:12-492	Port-Salut, type Saint-Paulin
+cofid:12-493	Emmental
+cofid:12-494	Dolcelatte (fromage bleu italien doux), sans croûte
+cofid:12-495	Paneer (fromage frais indien)
+cofid:12-496	Halloumi
+cofid:12-525	Feta
+cofid:12-526	Parmesan, frais
+cofid:12-527	Fromage fondu, nature
+cofid:12-537	Fromage à tartiner, nature, allégé en matières grasses
+cofid:12-538	Fromage frais blanc à tartiner, demi-gras
+cofid:12-539	Cottage cheese, nature
+cofid:12-540	Fromage à tartiner, nature
+cofid:12-541	Fromage frais blanc à tartiner, pauvre en matières grasses
+cofid:12-548	Fromage type cheddar, 30 % de matières grasses en moins
+cofid:12-549	Fromage fondu, en tranches, allégé en matières grasses
+cofid:12-550	Cottage cheese, nature, allégé en matières grasses
+cofid:12-551	Fromage frais blanc à tartiner, entier
+cofid:12-604	Fromage à pâte dure, moyenne
+cofid:14-001	Amla (groseille indienne)
+cofid:14-016	Pommes, à croquer, séchées
+cofid:14-025	Abricots, crus, chair et peau
+cofid:14-027	Abricots, cuits à l'étouffée avec sucre
+cofid:14-029	Abricots, cuits à l'étouffée sans sucre
+cofid:14-031	Abricots, secs
+cofid:14-032	Abricots secs, cuits à l'étouffée avec sucre
+cofid:14-033	Abricots secs, cuits à l'étouffée sans sucre
+cofid:14-039	Avocat, Fuerte, chair uniquement
+cofid:14-043	Babaco (fruit exotique), chair uniquement
+cofid:14-049	Mûres, cuites à l'étouffée avec sucre
+cofid:14-050	Mûres, cuites à l'étouffée sans sucre
+cofid:14-053	Cassis, crus
+cofid:14-054	Cassis, cuits à l'étouffée avec sucre
+cofid:14-055	Cassis, cuits à l'étouffée sans sucre
+cofid:14-059	Carambole
+cofid:14-060	Pomme de cajou, chair uniquement
+cofid:14-063	Cerises, cuites à l'étouffée avec sucre
+cofid:14-065	Cerises, cuites à l'étouffée sans sucre
+cofid:14-069	Acérola (cerise des Antilles), chair uniquement
+cofid:14-073	Canneberges (cranberries)
+cofid:14-074	Raisins de Corinthe, secs
+cofid:14-075	Cœur-de-bœuf (anone réticulée), chair uniquement
+cofid:14-076	Pomme-cannelle, chair uniquement
+cofid:14-077	Prunes de Damas, chair et peau, crues
+cofid:14-079	Prunes de Damas, cuites à l'étouffée avec sucre
+cofid:14-081	Prunes de Damas, cuites à l'étouffée sans sucre
+cofid:14-083	Dattes, crues, chair et peau
+cofid:14-087	Mélange de fruits secs
+cofid:14-088	Durian, chair uniquement
+cofid:14-089	Baies de sureau, fruit entier
+cofid:14-090	Feijoa (goyave ananas), chair uniquement
+cofid:14-091	Figues, vertes entières, crues
+cofid:14-092	Figues, entières, séchées
+cofid:14-093	Figues séchées, cuites à l'étouffée avec sucre
+cofid:14-094	Figues séchées, cuites à l'étouffée sans sucre
+cofid:14-097	Cocktail de fruits, en conserve au sirop, non égoutté
+cofid:14-100	Groseilles à maquereau, à cuire, crues
+cofid:14-101	Groseilles à maquereau, à cuire, cuites à l'étouffée avec sucre
+cofid:14-102	Groseilles à maquereau, à cuire, cuites à l'étouffée sans sucre
+cofid:14-103	Groseilles à maquereau, de table, crues
+cofid:14-107	Pamplemousse, en conserve au jus, non égoutté
+cofid:14-111	Reines-claudes, crues
+cofid:14-113	Reines-claudes, cuites à l'étouffée avec sucre
+cofid:14-115	Reines-claudes, dénoyautées, cuites à l'étouffée sans sucre
+cofid:14-117	Grenadilles, chair et graines
+cofid:14-118	Goyave, chair uniquement, crue
+cofid:14-121	Jambose (pomme d'eau), chair uniquement
+cofid:14-122	Jujube, chair uniquement
+cofid:14-125	Kumquats, fruit entier, crus
+cofid:14-128	Citrons, entiers, sans pépins
+cofid:14-129	Citrons, pelés, chair uniquement
+cofid:14-131	Citrons verts, chair uniquement
+cofid:14-133	Mûres de Logan (loganberries), crues
+cofid:14-134	Mûres de Logan (loganberries), cuites à l'étouffée avec sucre
+cofid:14-135	Mûres de Logan (loganberries), cuites à l'étouffée sans sucre
+cofid:14-137	Longanes, chair uniquement, séchés
+cofid:14-138	Longanes, en conserve au sirop, égouttés
+cofid:14-139	Longanes, en conserve au sirop, non égouttés
+cofid:14-140	Nèfles du Japon, chair uniquement, crues
+cofid:14-142	Litchis, crus, chair uniquement
+cofid:14-145	Abricot-pays (mamey), chair uniquement
+cofid:14-146	Mandarines, en conserve au jus, non égouttées
+cofid:14-151	Mangoustan, chair uniquement
+cofid:14-152	Nèfles, chair uniquement
+cofid:14-159	Melon, Galia, chair uniquement
+cofid:14-168	Mûres de mûrier, fruit entier, crues
+cofid:14-169	Mûres de mûrier, fruit entier, cuites à l'étouffée avec sucre
+cofid:14-170	Mûres de mûrier, fruit entier, cuites à l'étouffée sans sucre
+cofid:14-177	Ortaniques (hybride orange-tangerine), chair uniquement
+cofid:14-178	Fruit de la passion, chair et pépins
+cofid:14-188	Pêches, en conserve au jus, non égouttées
+cofid:14-189	Pêches, en conserve au sirop, non égouttées
+cofid:14-196	Poires, séchées
+cofid:14-197	Poires, en conserve au jus, non égouttées
+cofid:14-205	Poires, nashi, chair et peau, crues
+cofid:14-207	Physalis (amour-en-cage), fruit uniquement
+cofid:14-211	Ananas, en conserve au jus, non égoutté
+cofid:14-212	Ananas, en conserve au sirop, non égoutté
+cofid:14-220	Prunes, Victoria, chair et peau, crues
+cofid:14-222	Prunes, Victoria, cuites à l'étouffée sans sucre
+cofid:14-224	Prunes, jaunes, chair et peau, crues
+cofid:14-226	Grenade, chair et pépins
+cofid:14-228	Pomelo, chair uniquement
+cofid:14-230	Figues de Barbarie, chair et graines
+cofid:14-231	Pruneaux, chair et peau
+cofid:14-233	Pruneaux, chair et peau, cuits à l'étouffée avec sucre
+cofid:14-235	Pruneaux, chair et peau, cuits à l'étouffée sans sucre
+cofid:14-237	Pruneaux, en conserve au jus, non égouttés
+cofid:14-241	Coings, chair uniquement
+cofid:14-243	Ramboutan, chair uniquement
+cofid:14-245	Framboises, cuites à l'étouffée avec sucre
+cofid:14-246	Framboises, cuites à l'étouffée sans sucre
+cofid:14-249	Groseilles rouges, crues
+cofid:14-250	Groseilles rouges, cuites à l'étouffée avec sucre
+cofid:14-251	Groseilles rouges, cuites à l'étouffée sans sucre
+cofid:14-252	Rhubarbe, tiges uniquement, crue
+cofid:14-253	Rhubarbe, tiges uniquement, cuite à l'étouffée avec sucre
+cofid:14-256	Sapotille, chair uniquement
+cofid:14-259	Kaki persimon (sharon), chair uniquement
+cofid:14-263	Raisins secs, sultanas (blonds)
+cofid:14-264	Tamarillos (tomates en arbre), chair et graines
+cofid:14-265	Tamarin
+cofid:14-268	Groseilles blanches, crues
+cofid:14-269	Groseilles blanches, cuites à l'étouffée avec sucre
+cofid:14-270	Groseilles blanches, cuites à l'étouffée sans sucre
+cofid:14-296	Pastèque, chair uniquement
+cofid:14-299	Pêches, crues, chair et peau
+cofid:14-314	Prunes, moyenne, cuites à l'étouffée avec sucre, chair et peau
+cofid:14-315	Prunes, moyenne, cuites à l'étouffée sans sucre, chair et peau
+cofid:14-318	Bananes, chair uniquement
+cofid:14-319	Pommes, à croquer, crues, chair et peau
+cofid:14-320	Pommes, à cuire, cuites à l'étouffée sans sucre, chair uniquement
+cofid:14-321	Poires, crues, chair et peau
+cofid:14-322	Raisins, blancs
+cofid:14-323	Raisins, rouges
+cofid:14-324	Fraises, crues
+cofid:14-325	Myrtilles
+cofid:14-326	Agrumes, faciles à peler (clémentines, mandarines), chair uniquement
+cofid:14-327	Oranges, chair uniquement
+cofid:14-328	Melon, à chair jaune, chair uniquement
+cofid:14-332	Pommes, à cuire, cuites à l'étouffée avec sucre, chair uniquement
+cofid:14-333	Salade de fruits, maison
+cofid:14-335	Cerises, confites
+cofid:14-336	Cocktail de fruits, en conserve au jus, contenu entier
+cofid:14-338	Écorces d'agrumes confites, mélange
+cofid:14-339	Melon, type cantaloup, chair uniquement
+cofid:14-340	Olives vertes, en saumure, égouttées, chair et peau
+cofid:14-342	Pommes, à cuire, cuites au four sans sucre, chair uniquement
+cofid:14-344	Pommes, à cuire, cuites au four avec sucre, chair uniquement
+cofid:14-349	Mûres et pommes, cuites à l'étouffée avec sucre
+cofid:14-350	Raisins, moyenne
+cofid:14-354	Melon, moyenne, chair uniquement
+cofid:14-362	Pommes, à cuire, crues, pelées, chair uniquement
+cofid:14-364	Mûres et pommes, cuites à l'étouffée sans sucre
+cofid:14-365	Poires, moyenne, crues, chair uniquement
+cofid:14-367	Poires, moyenne, cuites à l'étouffée avec sucre
+cofid:14-368	Poires, moyenne, cuites à l'étouffée sans sucre
+cofid:14-371	Kiwi, cru, chair uniquement
+cofid:14-372	Prunes, de table, crues, chair et peau
+cofid:14-375	Framboises, crues
+cofid:14-376	Ananas, cru, chair uniquement
+cofid:14-378	Mangues, mûres, crues, chair uniquement
+cofid:14-380	Nectarines, crues, chair et peau
+cofid:14-382	Cerises, crues, chair et peau
+cofid:14-384	Pamplemousse, cru, chair uniquement
+cofid:14-386	Avocat, Hass, chair uniquement
+cofid:14-388	Mûres, crues
+cofid:14-389	Rhubarbe, tiges uniquement, cuite à l'étouffée sans sucre
+cofid:14-390	Papaye, crue, chair uniquement
+cofid:14-391	Pruneaux, prêts à consommer, mi-secs
+cofid:14-392	Abricots, prêts à consommer, mi-secs
+cofid:14-393	Raisins secs
+cofid:14-394	Dattes, séchées, chair et peau
+cofid:14-395	Figues, prêtes à consommer, mi-sèches
+cofid:14-396	Ananas, séché
+cofid:12-384	Bâtonnets glacés, sans produits laitiers, enrobage saveur chocolat
+cofid:12-385	Desserts glacés, surgelés
+cofid:12-389	Glaces à l'eau, au vrai jus de fruits
+cofid:12-390	Bâtonnets glacés, avec crème glacée
+cofid:12-393	Sorbet, aux fruits
+cofid:12-482	Glace, alternative quasi sans MG
+cofid:12-507	Cône glacé, garni
+cofid:12-508	Crème glacée, laitière, vanille, onctueuse
+cofid:12-509	Glace, sans produits laitiers, vanille, onctueuse
+cofid:12-510	Bâtonnets glacés, enrobés de chocolat, haut de gamme
+cofid:12-511	Crème glacée, laitière, haut de gamme, au chocolat ou caramel
+cofid:12-518	Sundae, chocolat et noix
+cofid:12-556	Banana split, maison
+cofid:12-581	Glace, sans produits laitiers, vanille, avec cône
+cofid:12-582	Glace, sans produits laitiers, vanille, avec gaufrettes
+cofid:12-594	Pêche Melba, maison
+cofid:12-605	Knickerbocker glory (coupe glacée aux fruits et crème), maison
+cofid:12-606	Kulfi (glace indienne), maison
+cofid:12-112	Crème, allégée (half cream), fraîche
+cofid:12-184	Yaourt, au lait entier, nature
+cofid:12-307	Lait, écrémé, pasteurisé, moyenne
+cofid:12-313	Lait, demi-écrémé, pasteurisé, moyenne
+cofid:12-314	Lait, demi-écrémé, UHT
+cofid:12-320	Lait, entier, UHT
+cofid:12-321	Lait, des îles Anglo-Normandes, entier, pasteurisé
+cofid:12-324	Lait concentré non sucré, léger
+cofid:12-326	Lait aromatisé, pasteurisé, fraise ou banane
+cofid:12-327	Milkshake, épais, à emporter
+cofid:12-328	Lait de chèvre, pasteurisé
+cofid:12-329	Lait de brebis, cru
+cofid:12-332	Crème, fluide légère (single cream), fraîche
+cofid:12-333	Crème, à fouetter, fraîche
+cofid:12-334	Crème, double (dont crème de Jersey), fraîche
+cofid:12-335	Crème fraîche, entière
+cofid:12-336	Crème fraîche, allégée (demi-MG)
+cofid:12-337	Crème laitière, extra épaisse (24 % MG)
+cofid:12-338	Crème chantilly en bombe, laitière, UHT, 85 % de crème
+cofid:12-339	Crème chantilly en bombe, laitière, UHT, allégée
+cofid:12-342	Substitut de crème, type crème double
+cofid:12-372	Fromage frais, quasi sans MG, aux fruits
+cofid:12-373	Lassi (boisson au yaourt), sucré
+cofid:12-375	Yaourt, au lait entier, aux fruits
+cofid:12-377	Yaourt à la grecque, aux fruits
+cofid:12-379	Yaourt, allégé en MG, nature
+cofid:12-380	Yaourt, allégé en MG, aux fruits
+cofid:12-512	Lait, 1 % MG, pasteurisé
+cofid:12-515	Yaourt, au lait entier, bi-compartiment, hors fruits
+cofid:12-520	Lait concentré sucré, entier
+cofid:12-521	Lait, écrémé, en poudre, enrichi
+cofid:12-522	Lait concentré non sucré, entier
+cofid:12-523	Boisson au soja (alternative au lait), sucrée, enrichie
+cofid:12-524	Boisson au soja (alternative au lait), non sucrée, enrichie
+cofid:12-528	Fromage frais, quasi sans MG, nature
+cofid:12-531	Yaourt, au lait entier, bi-compartiment, épais et crémeux aux fruits
+cofid:12-532	Yaourt, quasi sans MG / allégé, aux fruits
+cofid:12-533	Yaourt, quasi sans MG / allégé, nature
+cofid:12-534	Fromage frais, aux fruits, pour enfants, enrichi
+cofid:12-535	Lait aromatisé, pasteurisé, chocolat
+cofid:12-544	Substitut de crème, type crème fluide légère
+cofid:12-546	Blanchisseur à café, en poudre
+cofid:12-547	Tzatziki
+cofid:12-554	Lait, écrémé, UHT
+cofid:12-555	Yaourt à la grecque, nature
+cofid:12-592	Clotted cream (crème fraîche caillée très épaisse)
+cofid:12-596	Lait, entier, pasteurisé, moyenne
+cofid:12-609	Spécialité au soja (alternative au yaourt), aux fruits, enrichie
+cofid:12-904	Yaourt, allégé en MG, noisette
+cofid:12-905	Yaourt, allégé en MG, caramel
+cofid:13-122	Pois mange-tout, crus
+cofid:13-130	Pois secs, crus
+cofid:13-131	Pois secs, cuits à l'eau non salée
+cofid:13-141	Pois cassés, secs, crus
+cofid:13-142	Pois cassés, secs, cuits à l'eau non salée
+cofid:13-143	Pois croquants (sugar-snap), crus
+cofid:13-145	Ackee (aki), en conserve, égoutté
+cofid:13-146	Agar-agar, séché
+cofid:13-147	Agar-agar, séché, trempé et égoutté
+cofid:13-148	Graines germées de luzerne (alfalfa), crues
+cofid:13-149	Feuilles d'amarante, crues
+cofid:13-150	Feuilles d'amarante, cuites à l'eau non salée
+cofid:13-151	Sagittaire (tubercule), cru
+cofid:13-152	Sagittaire (tubercule), cuit à l'eau non salée
+cofid:13-153	Artichaut, cru
+cofid:13-155	Artichaut, base des feuilles et cœur, cuit à l'eau non salée
+cofid:13-156	Topinambour, cuit à l'eau non salée, chair uniquement
+cofid:13-157	Asperges, crues
+cofid:13-161	Aubergine, crue
+cofid:13-164	Betterave, crue
+cofid:13-166	Betterave, au vinaigre, égouttée
+cofid:13-167	Fruit à pain, cru
+cofid:13-168	Fruit à pain, cuit à l'eau non salée
+cofid:13-174	Brocoli à jets pourpres, cru
+cofid:13-176	Brocoli à jets pourpres, cuit à l'eau non salée
+cofid:13-177	Choux de Bruxelles, crus
+cofid:13-187	Chou chinois (pé-tsaï), cru
+cofid:13-190	Chou rouge, cru
+cofid:13-208	Manioc, cru
+cofid:13-209	Manioc, cuit au four
+cofid:13-210	Manioc, cuit à l'eau non salée
+cofid:13-211	Manioc, cuit à la vapeur
+cofid:13-212	Manioc, surgelé, cru
+cofid:13-219	Céleri-rave, cru
+cofid:13-223	Blettes, crues
+cofid:13-224	Blettes, cuites à l'eau non salée
+cofid:13-225	Endive (chicorée witloof), crue
+cofid:13-227	Chayote (christophine), crue
+cofid:13-228	Chayote (christophine), cuite à l'eau non salée
+cofid:13-229	Feuilles de chou, séchées, cuites à l'eau non salée
+cofid:13-234	Chou kale, cru
+cofid:13-236	Feuilles de moringa, crues
+cofid:13-237	Feuilles de moringa, cuites à l'eau non salée
+cofid:13-238	Gousses de moringa, crues
+cofid:13-239	Gousses de moringa, cuites à l'eau non salée
+cofid:13-240	Chicorée (frisée ou scarole), crue
+cofid:13-241	Fenouil de Florence, cru
+cofid:13-243	Feuilles de fenugrec, crues
+cofid:13-244	Ail, cru
+cofid:13-245	Cornichons, crus
+cofid:13-246	Cornichons, au vinaigre, égouttés
+cofid:13-248	Courge cireuse (bénincasa), crue
+cofid:13-249	Calebasse (courge bouteille), crue
+cofid:13-250	Kantola (courge indienne), crue
+cofid:13-252	Margose (melon amer), crue
+cofid:13-254	Luffa (courge éponge), crue
+cofid:13-255	Courge serpent, crue
+cofid:13-256	Tinda (courge indienne), crue
+cofid:13-258	Raifort, cru
+cofid:13-259	Jacquier (fruit du jacquier), cru
+cofid:13-261	Chou-rave, cru
+cofid:13-271	Racine de lotus, crue
+cofid:13-273	Mangue, non mûre, chair verte, crue
+cofid:13-274	Courge à moelle, crue
+cofid:13-276	Courge à moelle, cuite à l'eau non salée
+cofid:13-277	Parwal (courge pointue indienne), crue
+cofid:13-279	Matoke (banane plantain verte), crue
+cofid:13-288	Champignons chinois, séchés, crus
+cofid:13-289	Champignons noirs (oreilles de Judas), tendres, séchés, crus
+cofid:13-290	Champignons noirs (oreilles de Judas), tendres, séchés, réhydratés, crus
+cofid:13-291	Champignons noirs (oreilles de Judas), fermes, séchés, crus
+cofid:13-292	Champignons noirs (oreilles de Judas), fermes, séchés, réhydratés, crus
+cofid:13-293	Pleurotes, crus
+cofid:13-294	Shiitakés, séchés, crus
+cofid:13-295	Shiitakés, cuits
+cofid:13-297	Pousses de moutarde et cresson, crues
+cofid:13-298	Feuilles de moutarde, crues
+cofid:13-299	Feuilles de moutarde, cuites à l'eau non salée
+cofid:13-300	Gombo, cru
+cofid:13-309	Oignons, au vinaigre, égouttés
+cofid:13-311	Papaye, non mûre, chair verte, crue
+cofid:13-312	Panais, cru
+cofid:13-315	Feuilles de patra (feuilles de taro indiennes), crues
+cofid:13-316	Piment, vert, cru
+cofid:13-317	Piment, rouge, cru
+cofid:13-318	Poivron, vert, cru
+cofid:13-323	Banane plantain, chair verte, crue
+cofid:13-324	Banane plantain, cuite à l'eau non salée, chair uniquement
+cofid:13-326	Citrouille (potiron), crue, chair uniquement
+cofid:13-329	Radicchio (chicorée rouge), cru
+cofid:13-331	Radis blanc (daïkon), cru
+cofid:13-332	Fanes de radis, crues
+cofid:13-333	Feuilles de colza, crues
+cofid:13-334	Salsifis, crus, chair uniquement
+cofid:13-337	Chou marin, tiges uniquement, cuit à l'eau non salée
+cofid:13-338	Algue, mousse d'Irlande, crue
+cofid:13-339	Algue, kombu, séchée, crue
+cofid:13-340	Algue, nori, séchée, crue
+cofid:13-341	Algue, wakamé, séchée, crue
+cofid:13-342	Échalotes, crues
+cofid:13-348	Chou de printemps (jeunes feuilles), cru
+cofid:13-350	Chou de printemps (jeunes feuilles), cuit à l'eau non salée
+cofid:13-351	Oignons nouveaux, bulbes uniquement, crus
+cofid:13-352	Oignons nouveaux, bulbes et tiges, crus
+cofid:13-353	Courge poivrée (acorn), crue
+cofid:13-354	Courge poivrée (acorn), cuite au four
+cofid:13-355	Courge butternut, crue
+cofid:13-357	Courge spaghetti, crue
+cofid:13-358	Courge spaghetti, cuite au four
+cofid:13-359	Rutabaga, cru, chair uniquement
+cofid:13-375	Malanga (chou caraïbe), cru
+cofid:13-376	Taro, cru
+cofid:13-377	Taro, cuit au four
+cofid:13-378	Taro, cuit à l'eau non salée
+cofid:13-379	Taro, cuit à la vapeur
+cofid:13-380	Feuilles de taro, crues
+cofid:13-381	Feuilles de taro, cuites à la vapeur
+cofid:13-389	Navet, cru, chair uniquement
+cofid:13-391	Navet, cuit à l'eau non salée
+cofid:13-392	Fanes de navet, cuites à l'eau non salée
+cofid:13-394	Châtaignes d'eau, crues
+cofid:13-397	Igname, crue, chair uniquement
+cofid:13-398	Igname, cuite au four
+cofid:13-401	Igname, cuite à la vapeur
+cofid:13-412	Aubergine, frite au beurre
+cofid:13-414	Courgette, frite au beurre
+cofid:13-438	Petits pois, crus
+cofid:13-439	Petits pois, cuits à l'eau non salée
+cofid:13-448	Carottes, nouvelles, crues
+cofid:13-449	Carottes, nouvelles, cuites à l'eau non salée
+cofid:13-458	Épinards, surgelés, cuits à l'eau non salée
+cofid:13-463	Patate douce, crue, chair uniquement
+cofid:13-496	Carottes, de conservation, crues
+cofid:13-497	Carottes, de conservation, cuites à l'eau non salée
+cofid:13-498	Carottes, de conservation, cuites au micro-ondes
+cofid:13-499	Oignons, crus
+cofid:13-500	Oignons, cuits à l'eau non salée
+cofid:13-501	Oignons, frits à l'huile de tournesol
+cofid:13-502	Brocoli vert, cru
+cofid:13-503	Brocoli vert, cuit à l'eau non salée
+cofid:13-504	Brocoli vert, cuit à la vapeur
+cofid:13-505	Champignons de Paris, blancs, crus
+cofid:13-506	Champignons de Paris, blancs, cuits à l'étouffée à l'eau non salée
+cofid:13-508	Maïs doux, grains, cuit en épi à l'eau non salée
+cofid:13-509	Chou blanc, cru
+cofid:13-510	Chou vert, cru
+cofid:13-511	Chou vert, cuit à l'eau non salée
+cofid:13-512	Chou-fleur, cru
+cofid:13-513	Chou-fleur, cuit à l'eau non salée
+cofid:13-516	Pak choï, cuit à la vapeur
+cofid:13-517	Tomates, classiques, crues
+cofid:13-518	Tomates, classiques, grillées, chair et pépins uniquement
+cofid:13-519	Tomates cerises, crues
+cofid:13-520	Laitue, moyenne, crue
+cofid:13-521	Épinards, jeunes pousses, crus
+cofid:13-522	Roquette, crue
+cofid:13-523	Concombre, cru, chair et peau
+cofid:13-524	Poivron, rouge, cru
+cofid:13-525	Poivron, rouge, cuit à l'eau non salée
+cofid:13-526	Poivron, jaune, cru
+cofid:13-527	Petits pois, surgelés, crus
+cofid:13-528	Petits pois, surgelés, cuits au micro-ondes
+cofid:13-529	Maïs doux, grains, en conserve à l'eau, égoutté
+cofid:13-530	Tomates, en conserve, contenu entier
+cofid:13-531	Concentré de tomates
+cofid:13-536	Petits pois, surgelés, cuits à l'eau non salée
+cofid:13-537	Poivron, jaune, cuit à l'eau non salée
+cofid:13-540	Chou rouge, cuit à l'eau non salée
+cofid:13-542	Fenouil de Florence, cuit à l'eau non salée
+cofid:13-543	Légumes mélangés, surgelés, cuits à l'eau non salée
+cofid:13-545	Champignons de Paris, blancs, frits au beurre salé
+cofid:13-548	Poivron, vert, cuit à l'eau non salée
+cofid:13-549	Citrouille (potiron), cuite à l'eau non salée, chair uniquement
+cofid:13-550	Épinards, jeunes pousses, cuits à l'eau non salée
+cofid:13-562	Pois marrowfat (gros pois verts), en conserve, réchauffés, égouttés
+cofid:13-563	Mushy peas (purée de gros pois verts), en conserve, réchauffés
+cofid:13-564	Petits pois, en conserve à l'eau, réchauffés, égouttés
+cofid:13-565	Carottes, nouvelles, en conserve à l'eau, réchauffées, égouttées
+cofid:13-572	Épinards, matures, crus
+cofid:13-573	Épinards, matures, cuits à l'eau non salée
+cofid:13-576	Chou-rave, cuit à l'eau non salée
+cofid:13-581	Chou, moyenne, cuit à l'eau non salée
+cofid:13-582	Chou, moyenne, cru
+cofid:13-584	Chou blanc, cuit à l'eau non salée
+cofid:13-585	Céleri-rave, cuit à l'eau non salée
+cofid:13-586	Endive (chicorée witloof), cuite à l'eau non salée
+cofid:13-588	Matoke (banane plantain verte), cuite à l'eau non salée
+cofid:13-589	Oignons, cuits au four
+cofid:13-590	Oignons, séchés, crus
+cofid:13-594	Pois croquants (sugar-snap), cuits à l'eau non salée
+cofid:13-601	Salsifis, cuits à l'eau non salée, chair uniquement
+cofid:13-607	Jus de carotte
+cofid:13-608	Haricots verts, séchés
+cofid:13-609	Maïs doux, séché
+cofid:13-611	Oignons, frits au beurre
+cofid:13-622	Maïs doux, grains, cru
+cofid:13-624	Poireaux, crus
+cofid:13-625	Poireaux, cuits à l'eau non salée
+cofid:13-627	Courgette, crue
+cofid:13-628	Courgette, cuite à l'eau non salée
+cofid:13-630	Choux de Bruxelles, cuits à l'eau non salée
+cofid:13-631	Panais, cuit à l'eau non salée
+cofid:13-633	Betterave, cuite à l'eau non salée
+cofid:13-634	Maïs doux, miniature (mini-épis), cuit à l'eau non salée
+cofid:13-636	Céleri-branche, cru
+cofid:13-637	Céleri-branche, cuit à l'eau non salée
+cofid:13-638	Asperges, cuites à la vapeur
+cofid:13-639	Asperges, grillées
+cofid:13-641	Pois mange-tout, cuits à l'eau non salée
+cofid:13-643	Courge butternut, cuite à l'eau non salée
+cofid:13-644	Courge butternut, cuite au four
+cofid:13-646	Patate douce, cuite à l'eau non salée, chair uniquement
+cofid:13-649	Chou kale, cuit à l'eau non salée
+cofid:13-650	Rutabaga, cuit à l'eau non salée, chair uniquement
+cofid:13-651	Aubergine, cuite à l'eau non salée, chair et peau
+cofid:13-652	Gombo, cuit à l'eau non salée
+cofid:13-655	Igname, cuite à l'eau non salée, chair uniquement
+cofid:13-656	Radis rouge, cru, chair et peau
+cofid:13-668	Courgette, séchée
+cofid:13-671	Patate douce, cuite à la vapeur
+cofid:13-672	Patate douce, cuite au four
+cofid:17-416	Champignon, séché
+cofid:17-417	Épinards, séchés
+cofid:13-041	Haricots azuki, entiers, secs, crus
+cofid:13-042	Haricots azuki, entiers, secs, cuits à l'eau non salée
+cofid:13-049	Haricots balor (haricots lablab), équeutés, crus
+cofid:13-056	Haricots urad (mungo noir), entiers, secs, crus
+cofid:13-057	Haricots urad (mungo noir), entiers, secs, cuits à l'eau non salée
+cofid:13-058	Haricots urad (chilki urad dahl), cassés, secs, crus
+cofid:13-059	Haricots urad (chilki urad dahl), cassés, secs, cuits à l'eau non salée
+cofid:13-060	Haricots urad (duhli urad dahl), cassés décortiqués, secs, crus
+cofid:13-061	Haricots urad (duhli urad dahl), cassés décortiqués, secs, cuits à l'eau non salée
+cofid:13-062	Haricots à œil noir (cornille), entiers, secs, crus
+cofid:13-063	Haricots à œil noir (cornille), entiers, secs, cuits à l'eau non salée
+cofid:13-064	Fèves, entières, crues
+cofid:13-067	Fèves, sèches, crues
+cofid:13-070	Haricots de Lima, secs, crus
+cofid:13-074	Pois chiches, Kabuli, entiers, secs, crus
+cofid:13-076	Pois chiches, Kabuli, cassés, secs, crus
+cofid:13-077	Pois chiches, Kabuli, cassés, secs, cuits à l'eau non salée
+cofid:13-080	Haricots guar (cluster beans), crus
+cofid:13-086	Haricots blancs, entiers, secs, crus
+cofid:13-087	Haricots blancs, entiers, secs, cuits à l'eau non salée
+cofid:13-089	Lentilles, vertes et brunes, entières, sèches, crues
+cofid:13-096	Haricots mungo, entiers, secs, crus
+cofid:13-098	Haricots mungo, dahl (cassés), secs, crus
+cofid:13-099	Haricots mungo, dahl (cassés), secs, cuits à l'eau non salée
+cofid:13-100	Haricots papri (haricots plats indiens), crus
+cofid:13-102	Pois d'Angole (pois cajan), entiers, secs, crus
+cofid:13-103	Pois d'Angole (pois cajan), entiers, secs, cuits à l'eau non salée
+cofid:13-104	Pois d'Angole (pois cajan), dahl (cassés), secs, crus
+cofid:13-105	Pois d'Angole (pois cajan), dahl (cassés), secs, cuits à l'eau non salée
+cofid:13-106	Haricots pinto, secs, crus
+cofid:13-107	Haricots pinto, secs, cuits à l'eau non salée
+cofid:13-108	Haricots pinto, purée frite (refried beans)
+cofid:13-109	Haricots rouges, secs, crus
+cofid:13-112	Haricots d'Espagne, crus
+cofid:13-115	Soja, graines, sèches, crues
+cofid:13-116	Soja, graines, sèches, cuites à l'eau non salée
+cofid:13-117	Haricots sabre, crus
+cofid:13-118	Tempeh
+cofid:13-426	Pousses de haricot mungo (germes de soja), crues
+cofid:13-484	Dahl, mélangé, maison
+cofid:13-514	Haricots verts, crus
+cofid:13-515	Haricots verts, cuits à l'eau non salée
+cofid:13-532	Baked beans (haricots blancs en sauce), sauce tomate, en conserve
+cofid:13-535	Baked beans (haricots blancs en sauce), sauce tomate, réduits en sucre et en sel, en conserve
+cofid:13-556	Houmous
+cofid:13-559	Haricots de Lima, en conserve, réchauffés, égouttés
+cofid:13-570	Tofu, de soja, cuit à la vapeur
+cofid:13-571	Tofu, de soja, cuit à la vapeur, frit
+cofid:13-578	Baked beans (haricots blancs en sauce), sauce barbecue, en conserve
+cofid:13-579	Baked beans (haricots blancs en sauce), sauce tomate, aux saucisses de porc, en conserve
+cofid:13-580	Pousses de haricot mungo (germes de soja), cuites à l'eau non salée
+cofid:13-648	Fèves, entières, cuites à l'eau non salée
+cofid:13-654	Haricots d'Espagne, cuits à l'eau non salée
+cofid:13-657	Lentilles corail, cassées, sèches, crues
+cofid:13-658	Lentilles corail, cassées, sèches, cuites à l'eau non salée
+cofid:13-659	Haricots rouges, secs, cuits à l'eau non salée
+cofid:13-660	Haricots rouges, en conserve dans l'eau, réchauffés, égouttés
+cofid:13-661	Lentilles, vertes et brunes, entières, sèches, cuites à l'eau non salée
+cofid:13-662	Pois chiches, Kabuli, entiers, secs, cuits à l'eau non salée
+cofid:13-663	Haricots de Lima, secs, cuits à l'eau non salée
+cofid:13-664	Haricots mungo, entiers, secs, cuits à l'eau non salée
+cofid:13-665	Haricots blancs, en conserve, réchauffés, égouttés
+cofid:13-666	Haricots cannellini, en conserve, réchauffés, égouttés
+cofid:13-667	Edamame (fèves de soja vertes), surgelés, cuits à l'eau non salée
+cofid:13-670	Pois chiches, en conserve, réchauffés, égouttés
+cofid:12-497	Matière grasse à tartiner, allégée (26-39 % MG), non polyinsaturée, y compris type laitier
+cofid:12-498	Matière grasse à tartiner, allégée (26-39 % MG), non polyinsaturée, à l'huile d'olive
+cofid:12-499	Matière grasse à tartiner, allégée (26-39 % MG), polyinsaturée
+cofid:12-500	Margarine et matière grasse de cuisson (75-90 % MG), en bloc
+cofid:12-501	Graisse de cuisson, composée, non polyinsaturée
+cofid:12-502	Ghee, végétal (à base d'huile végétale)
+cofid:12-503	Matière grasse à tartiner, teneur réduite en MG (41-62 % MG), polyinsaturée
+cofid:12-504	Matière grasse à tartiner, teneur réduite en MG (41-62 % MG), non polyinsaturée
+cofid:12-505	Matière grasse à tartiner, teneur réduite en MG (41-62 % MG), non polyinsaturée, à l'huile d'olive
+cofid:12-506	Matière grasse à tartiner, teneur réduite en MG (62-75 % MG), non polyinsaturée
+cofid:17-001	Beurre concentré (huile de beurre), doux
+cofid:17-002	Beurre de cacao
+cofid:17-010	Saindoux
+cofid:17-011	Suif, râpé
+cofid:17-031	Huile de coco
+cofid:17-033	Huile de maïs
+cofid:17-034	Huile de coton
+cofid:17-035	Huile d'onagre
+cofid:17-036	Huile de pépins de raisin
+cofid:17-037	Huile de noisette
+cofid:17-038	Huile d'olive
+cofid:17-039	Huile de palme
+cofid:17-040	Huile d'arachide
+cofid:17-041	Huile de colza
+cofid:17-042	Huile de carthame
+cofid:17-043	Huile de sésame
+cofid:17-044	Huile de soja
+cofid:17-045	Huile de tournesol
+cofid:17-047	Huile de noix
+cofid:17-048	Huile de germe de blé
+cofid:17-488	Huile de foie de morue
+cofid:17-640	Ghee, de beurre (beurre clarifié)
+cofid:17-655	Beurre, tendre à tartiner (75-80 % MG)
+cofid:17-656	Beurre, tendre à tartiner, allégé (60 % MG)
+cofid:17-661	Beurre, doux
+cofid:17-685	Beurre, salé
+cofid:17-686	Huile végétale, moyenne
+cofid:17-710	Matière grasse à tartiner, teneur réduite en MG (62-75 % MG), polyinsaturée
+cofid:17-759	Suif végétal, allégé en MG
+cofid:12-814	Œufs de cane, cuits à l'eau et salés
+cofid:12-815	Œufs de caille, entiers, crus
+cofid:12-816	Œufs de dinde, entiers, crus
+cofid:12-920	Œufs de cane, entiers, crus
+cofid:12-937	Œufs de poule, entiers, crus
+cofid:12-938	Œufs de poule, blanc, cru
+cofid:12-939	Œufs de poule, jaune, cru
+cofid:12-940	Œufs de poule, entiers, cuits à l'eau
+cofid:12-941	Œufs de poule, blanc, cuit à l'eau
+cofid:12-942	Œufs de poule, jaune, cuit à l'eau
+cofid:12-943	Œufs de poule, entiers, pochés
+cofid:12-944	Œufs de poule, entiers, frits à l'huile de tournesol
+cofid:12-960	Œufs de poule, blanc, déshydraté
+cofid:12-961	Œufs de poule, entiers, déshydratés
+cofid:12-962	Œufs de poule, entiers, frits, sans matière grasse
+cofid:12-963	Œufs de poule, entiers, brouillés, sans lait
+cofid:14-804	Noisettes de Barcelone (avelines), décortiquées
+cofid:14-806	Noix de bétel (noix d'arec)
+cofid:14-811	Noix de cajou, décortiquées, nature
+cofid:14-812	Noix de cajou, décortiquées, grillées et salées
+cofid:14-813	Châtaignes, décortiquées, crues
+cofid:14-815	Châtaignes, séchées
+cofid:14-816	Noix de coco, chair, fraîche
+cofid:14-820	Lait de coco
+cofid:14-826	Graines de melon
+cofid:14-834	Cacahuètes, grillées et salées
+cofid:14-837	Noix de pécan, décortiquées
+cofid:14-839	Pignons de pin, décortiqués
+cofid:14-840	Pistaches, décortiquées, grillées et salées
+cofid:14-842	Graines de courge
+cofid:14-843	Quinoa, cru
+cofid:14-844	Graines de sésame
+cofid:14-845	Graines de tournesol
+cofid:14-846	Graines de tournesol, grillées
+cofid:14-847	Tahini (purée de sésame)
+cofid:14-848	Souchet (noix tigrées)
+cofid:14-849	Mélange de fruits secs et graines (trail mix)
+cofid:14-870	Amandes, effilées et en poudre
+cofid:14-871	Noix du Brésil, décortiquées
+cofid:14-873	Noix de coco, râpée sèche
+cofid:14-874	Noisettes, décortiquées
+cofid:14-875	Pâte d'amande, blanche et jaune, du commerce
+cofid:14-877	Cacahuètes, décortiquées, nature, non salées
+cofid:14-878	Cacahuètes, grillées à sec
+cofid:14-879	Noix, cerneaux
+cofid:14-880	Fruits à coque, mélange
+cofid:14-882	Cacahuètes et raisins secs
+cofid:14-889	Lait de coco, du commerce
+cofid:14-890	Lait de coco, allégé en MG, du commerce
+cofid:14-891	Noix de macadamia, salées
+cofid:14-892	Beurre de cacahuète, lisse
+cofid:14-893	Pâte d'amande, maison
+cofid:14-894	Cacahuètes, raisins secs et pépites de chocolat
+cofid:14-895	Graines de noix-pain (breadnut), séchées
+cofid:14-896	Amandes, entières décortiquées
+cofid:14-897	Amandes, grillées
+cofid:11-1001	Pain blanc, grillé
+cofid:11-1003	Pain blanc, enrichi en fibres
+cofid:11-1004	Pain blanc, enrichi en fibres, grillé
+cofid:11-1006	Petits pains, blancs, moelleux
+cofid:11-1009	Brioches aux raisins de Corinthe (currant buns), du commerce
+cofid:11-1030	Bannock (pain plat écossais), à la farine d'orge bere, maison
+cofid:11-1091	Pain au lait, maison
+cofid:11-1104	Paratha (pain plat indien feuilleté), maison
+cofid:11-1117	Soda bread (pain irlandais au bicarbonate), à la farine blanche, maison
+cofid:11-1136	Pain bis, grillé
+cofid:11-1144	Petits pains, bis, croustillants
+cofid:11-1145	Pain blanc, moyen
+cofid:11-459	Chapati (pain plat indien), sans matière grasse
+cofid:11-462	Pain au malt, aux fruits secs
+cofid:11-910	Naan, peshwari (fourré noix de coco et fruits secs), à emporter et du commerce
+cofid:11-911	Puri (pain indien frit et soufflé), maison
+cofid:11-912	Paratha au radis blanc (mooli paratha), maison
+cofid:11-923	Pain blanc, type bloomer croustillant, non tranché, frais, grand
+cofid:11-925	Tortilla, de blé, moelleuse
+cofid:11-937	Pain, à l'ail et aux herbes, du commerce
+cofid:11-947	Pain, aux graines
+cofid:11-951	Bannock (pain plat écossais), à la farine de blé, maison
+cofid:11-969	Pain, ciabatta
+cofid:11-971	Pain bis, moyen
+cofid:11-972	Pain, au blé malté
+cofid:11-973	Naan, du commerce
+cofid:11-974	Pain pita, blanc
+cofid:11-975	Pain, au germe de blé
+cofid:11-976	Pain blanc, style danois
+cofid:11-977	Pain blanc, de campagne ou en moule fendu
+cofid:11-978	Pain blanc, baguette
+cofid:11-979	Pain blanc, supérieur
+cofid:11-980	Pain blanc, tranché
+cofid:11-981	Pain complet, moyen
+cofid:11-982	Pain complet, grillé
+cofid:11-983	Petits pains, bis, moelleux
+cofid:11-984	Petits pains, au blé malté
+cofid:11-985	Petits pains, blancs, croustillants
+cofid:11-986	Petits pains, complets
+cofid:11-987	Chapati (pain plat indien), avec matière grasse, du commerce
+cofid:11-988	Croissants
+cofid:11-998	Papadums (galettes indiennes croustillantes), à emporter
+cofid:11-1019	Céréales de petit-déjeuner, anneaux multicéréales, enrichies
+cofid:11-1106	Porridge, préparé avec du lait et de l'eau
+cofid:11-1107	Porridge, préparé à l'eau
+cofid:11-1108	Porridge, préparé au lait entier
+cofid:11-742	Céréales de petit-déjeuner, pétales de maïs, enrichies
+cofid:11-745	Céréales de petit-déjeuner, pétales de maïs, non enrichies
+cofid:11-746	Céréales de petit-déjeuner, pétales de maïs croquants enrobés miel et noix, enrichies
+cofid:11-749	Céréales de petit-déjeuner, pétales de maïs glacés au sucre, enrichies
+cofid:11-750	Céréales de petit-déjeuner, riz soufflé croustillant, enrichies
+cofid:11-753	Céréales de petit-déjeuner, riz soufflé goût chocolat, enrichies
+cofid:11-754	Céréales de petit-déjeuner, riz soufflé glacé au sucre
+cofid:11-755	Céréales de petit-déjeuner, anneaux au miel et aux noix, enrichies
+cofid:11-756	Céréales de petit-déjeuner, blé soufflé, non enrichies
+cofid:11-757	Céréales de petit-déjeuner, blé soufflé enrobé au miel, enrichies
+cofid:11-760	Céréales de petit-déjeuner, pétales maltés, enrichies
+cofid:11-761	Céréales de petit-déjeuner, blé malté, enrichies
+cofid:11-762	Céréales de petit-déjeuner, blé et multicéréales goût chocolat, enrichies
+cofid:11-763	Céréales de petit-déjeuner, pétales de son, enrichies
+cofid:11-767	Céréales de petit-déjeuner, au son de blé, enrichies
+cofid:11-773	Céréales de petit-déjeuner, biscuits de blé complet, enrichies
+cofid:11-774	Céréales de petit-déjeuner, biscuits de blé complet, non enrichies
+cofid:11-775	Céréales de petit-déjeuner, blé filamenté, non enrichies
+cofid:11-777	Céréales de petit-déjeuner, blé filamenté aux fruits, non enrichies
+cofid:11-778	Céréales de petit-déjeuner, blé filamenté, miel et noix
+cofid:11-779	Céréales de petit-déjeuner, fruits et fibres, enrichies
+cofid:11-780	Muesli, façon suisse, non enrichi
+cofid:11-781	Muesli, façon suisse, sans sucre ni sel ajoutés, non enrichi
+cofid:11-792	Flocons d'avoine instantanés, nature, crus, enrichis
+cofid:11-793	Flocons d'avoine instantanés, nature, enrichis, cuits au lait demi-écrémé
+cofid:11-795	Flocons d'avoine instantanés, aromatisés, non enrichis, préparés au lait demi-écrémé
+cofid:11-938	Muesli croustillant (pépites), sans fruits à coque, non enrichi
+cofid:11-939	Muesli croustillant, aux fruits à coque, non enrichi
+cofid:13-483	Potatoes (quartiers de pomme de terre), du commerce, cuites
+cofid:13-486	Frites, coupe fine, de restauration rapide
+cofid:13-487	Frites, pour four, sans enrobage, cuites au four
+cofid:13-488	Frites, pour four, enrobées, cuites au four
+cofid:13-489	Pommes de terre, de conservation, crues, chair seule
+cofid:13-490	Pommes de terre, de conservation, cuites à l'eau non salée, chair seule
+cofid:13-491	Pommes de terre, de conservation, cuites au four, chair et peau
+cofid:13-492	Pommes de terre, de conservation, rôties à l'huile de tournesol, chair seule
+cofid:13-494	Pommes de terre, de conservation, cuites au micro-ondes, chair et peau
+cofid:13-495	Pommes de terre, nouvelles et à chair ferme, cuites à l'eau non salée, chair et peau
+cofid:13-533	Spécialités de pomme de terre, façonnées, surgelées, cuites au four
+cofid:13-553	Pommes de terre, de conservation, en purée au beurre
+cofid:13-554	Pommes de terre, de conservation, en purée à la matière grasse allégée
+cofid:13-557	Frites, pour micro-ondes, cuites
+cofid:13-558	Purée de pomme de terre instantanée, préparée à l'eau
+cofid:13-566	Pommes de terre, de conservation, en quartiers avec peau, cuites à l'huile de tournesol, maison
+cofid:13-597	Frites, maison, frites à l'huile de tournesol
+cofid:13-598	Purée de pomme de terre instantanée, en poudre, crue
+cofid:13-612	Frites, frites à l'huile de palme, de friterie à emporter
+cofid:13-615	Purée de pomme de terre instantanée, préparée au lait demi-écrémé
+cofid:13-616	Purée de pomme de terre instantanée, préparée au lait écrémé
+cofid:13-617	Purée de pomme de terre instantanée, préparée au lait entier
+cofid:13-618	Pommes de terre, nouvelles et à chair ferme, chair seule, crues
+cofid:13-620	Pommes de terre, de conservation, cuites au four, chair seule
+cofid:11-1000	Farce, à la sauge et à l'oignon, maison
+cofid:11-1011	Pizza, au poisson, à emporter
+cofid:11-1012	Pizza, au poulet, du commerce
+cofid:11-1013	Pizza, jambon et ananas, du commerce
+cofid:11-1014	Pizza, végétarienne, du commerce et à emporter
+cofid:11-1015	Pizza, à la viande, du commerce et à emporter
+cofid:11-1016	Pâte à pizza, crue
+cofid:11-1023	Chips de crevettes, à emporter
+cofid:11-1101	Pakoras (beignets indiens aux légumes), maison
+cofid:11-1102	Crêpes salées, au lait écrémé, maison
+cofid:11-1103	Crêpes salées, à la farine complète, au lait entier, maison
+cofid:11-1135	Yorkshire pudding, au lait écrémé, maison
+cofid:11-1146	Yorkshire pudding, au lait entier
+cofid:11-901	Semoule de couscous, nature, crue
+cofid:11-902	Semoule de couscous, nature, cuite
+cofid:11-905	Polenta, réhydratée, crue
+cofid:11-922	Crêpes chinoises (pour canard laqué), crêpes seules, à emporter
+cofid:11-955	Sandwich, pain blanc, bacon, laitue et tomate
+cofid:11-959	Crêpes salées, au lait demi-écrémé, maison
+cofid:11-960	Yorkshire pudding, au lait demi-écrémé, maison
+cofid:11-962	Dumplings (boulettes de pâte cuites en ragoût), maison
+cofid:11-963	Sandwich, pain blanc, cheddar et pickles
+cofid:11-964	Sandwich, pain blanc, poulet et crudités
+cofid:11-965	Sandwich, pain blanc, jambon et crudités
+cofid:11-966	Sandwich, pain blanc, œuf mayonnaise
+cofid:11-967	Sandwich, pain blanc, thon mayonnaise
+cofid:11-995	Quiche, fromage et œuf, pâte complète, maison
+cofid:11-997	Feuilletés, fromage et oignon, du commerce
+cofid:11-999	Risotto, nature, maison
+cofid:12-467	Sambar (ragoût indien aux lentilles et légumes), maison
+cofid:12-468	Urad dahl (plat indien aux haricots urad), maison
+cofid:12-472	Riz pilaf, aux légumes, maison
+cofid:12-560	Tourte, fromage et pomme de terre, maison
+cofid:12-561	Pudding au fromage (gratin salé au pain et fromage), maison
+cofid:12-593	Sauce au fromage, préparation en sachet, sèche
+cofid:12-595	Raita (sauce indienne au yaourt), yaourt et farine de pois chiche, maison
+cofid:12-602	Welsh rarebit (pain grillé au fromage fondu), maison
+cofid:12-603	Welsh rarebit (pain grillé au fromage fondu), pain complet, maison
+cofid:12-936	Quiche lorraine, pâte brisée, du commerce
+cofid:12-945	Œufs de poule, brouillés, au lait demi-écrémé
+cofid:12-946	Omelette, nature, maison
+cofid:12-947	Omelette, au fromage, maison
+cofid:12-948	Quiche, fromage et œuf, maison
+cofid:12-949	Quiche, aux légumes, du commerce
+cofid:12-950	Egg fu yung (omelette chinoise)
+cofid:12-952	Quiche lorraine, maison
+cofid:12-953	Quiche lorraine, pâte complète, maison
+cofid:12-954	Quiche, aux champignons, maison
+cofid:12-955	Quiche, aux champignons, pâte complète, maison
+cofid:12-956	Omelette, au curry, maison
+cofid:12-957	Omelette espagnole (tortilla), maison
+cofid:12-958	Soufflé, au fromage, maison
+cofid:12-959	Soufflé, nature, maison
+cofid:13-336	Choucroute
+cofid:15-001	Aubergine, farcie aux lentilles et légumes
+cofid:15-016	Bhaji (légumes épicés à l'indienne), chou et épinards
+cofid:15-021	Bhaji (légumes épicés à l'indienne), chou-fleur, pomme de terre et petits pois, au beurre
+cofid:15-022	Bhaji (légumes épicés à l'indienne), chou-fleur, pomme de terre et petits pois, à l'huile végétale
+cofid:15-024	Bhaji (légumes épicés à l'indienne), haricots verts
+cofid:15-025	Bhaji (légumes épicés à l'indienne), margose (karela), au ghee de beurre, maison
+cofid:15-026	Bhaji (légumes épicés à l'indienne), margose (karela), à l'huile végétale, maison
+cofid:15-040	Bhaji (légumes épicés à l'indienne), pomme de terre, épinards et chou-fleur, maison
+cofid:15-047	Bhaji (légumes épicés à l'indienne), légumes façon pendjabie, au beurre
+cofid:15-048	Bhaji (légumes épicés à l'indienne), légumes façon pendjabie, à l'huile végétale
+cofid:15-095	Curry, haricots à œil noir, façon pendjabie, maison
+cofid:15-107	Curry, pois chiches entiers et tomate, façon pendjabie, au beurre, maison
+cofid:15-108	Curry, pois chiches entiers et tomate, façon pendjabie, à l'huile végétale, maison
+cofid:15-125	Curry, lentilles corail (masoor dahl), dahl de haricots mungo et tomate, maison
+cofid:15-132	Curry, dahl de haricots mungo et tomate, maison
+cofid:15-146	Curry, haricots rouges, façon pendjabie, maison
+cofid:15-186	Lasagnes, aux épinards, pâtes complètes, maison
+cofid:15-188	Lasagnes, aux légumes, pâtes complètes, maison
+cofid:15-190	Laverbread (purée d'algue galloise)
+cofid:15-198	Pain de lentilles rôti (lentil roast), maison
+cofid:15-199	Pain de lentilles rôti (lentil roast), à l'œuf, maison
+cofid:15-200	Pain de lentilles et fruits à coque rôti (nut roast), maison
+cofid:15-201	Pain de lentilles et fruits à coque rôti (nut roast), à l'œuf, maison
+cofid:15-208	Croquettes aux fruits à coque, frites à l'huile de tournesol, maison
+cofid:15-209	Croquettes aux fruits à coque, frites à l'huile végétale, maison
+cofid:15-210	Galettes aux fruits à coque, du commerce, frites à l'huile de tournesol
+cofid:15-211	Galettes aux fruits à coque, du commerce, frites à l'huile végétale
+cofid:15-212	Galettes aux fruits à coque, du commerce, grillées
+cofid:15-214	Rôti aux fruits à coque, mélange de fruits à coque, avec œuf, maison
+cofid:15-215	Rôti aux fruits à coque et au riz, mélange de fruits à coque, maison
+cofid:15-216	Rôti aux fruits à coque et au riz, mélange de fruits à coque, avec œuf, maison
+cofid:15-217	Rôti aux fruits à coque et aux graines, mélange de fruits à coque et graines de tournesol, maison
+cofid:15-218	Rôti aux fruits à coque et aux graines, mélange de fruits à coque et graines de tournesol, avec œuf, maison
+cofid:15-219	Rôti aux fruits à coque et aux légumes, mélange de fruits à coque, maison
+cofid:15-220	Rôti aux fruits à coque et aux légumes, mélange de fruits à coque, avec œuf, maison
+cofid:15-221	Rôti aux fruits à coque, champignons et riz, maison
+cofid:15-255	Pizza, tomate, maison
+cofid:15-259	Gratin, pommes de terre, poireaux et céleri
+cofid:15-261	Pommes de terre, aux oignons et aux œufs, frites
+cofid:15-262	Korma, mycoprotéines
+cofid:15-279	Rissoles, lentilles, frites à l'huile de tournesol
+cofid:15-280	Rissoles, lentilles, frites à l'huile végétale
+cofid:15-281	Rissoles, riz complet, frites à l'huile de tournesol
+cofid:15-282	Rissoles, riz complet, frites à l'huile végétale
+cofid:15-294	Salade, pâtes complètes, légumes et mayonnaise
+cofid:15-305	Samoussas, légumes, du commerce
+cofid:15-321	Tomates, farcies au riz
+cofid:15-345	Poêlée de légumes, mélange pour wok, frite à l'huile de tournesol
+cofid:15-364	Légumes, sautés au wok, à emporter
+cofid:15-397	Bhaji, chou et pommes de terre, à l'huile de colza, maison
+cofid:15-490	Curry, haricots mungo entiers, pendjabi, maison
+cofid:15-511	Dal dhokari (ragoût indien de lentilles et pâtes), maison
+cofid:15-513	Dosa (crêpe indienne), garniture aux légumes, maison
+cofid:15-528	Khichadi (plat indien de riz et lentilles), au ghee de beurre
+cofid:15-529	Khichadi (plat indien de riz et lentilles), à l'huile végétale
+cofid:15-617	Sushi, légumes
+cofid:15-619	Curry, légumes, plat préparé, sans riz, cuit
+cofid:15-620	Pakora (beignets indiens), légumes, à emporter et au restaurant
+cofid:15-621	Légumes, mélange, cuits avec oignon, épices et tomates, maison
+cofid:15-625	Tori ki subji (curry indien de courge éponge), maison
+cofid:15-626	Tinda subji (curry indien de courge tinda), maison
+cofid:15-627	Curry, bhindi subji (gombos épicés), maison
+cofid:15-628	Methi aloo (pommes de terre au fenugrec), maison
+cofid:15-629	Saag (curry indien de légumes-feuilles), maison
+cofid:15-634	Curry, thaï, légumes sautés au wok, à emporter et au restaurant
+cofid:15-635	Coleslaw, non allégé, du commerce
+cofid:15-636	Coleslaw, sauce allégée en calories, du commerce
+cofid:15-637	Chou-fleur au fromage, du commerce
+cofid:15-638	Ragoût, légumes, maison
+cofid:15-639	Chou-fleur au fromage, au lait demi-écrémé, maison
+cofid:15-640	Chili, légumes, maison
+cofid:15-641	Curry, dahl de pois chiches, maison
+cofid:15-642	Champignons à l'ail, non panés, maison
+cofid:15-643	Rôti aux fruits à coque, maison
+cofid:15-645	Crêpes, farcies aux légumes, maison
+cofid:15-646	Chausson, légumes, maison
+cofid:15-647	Tourte, légumes, maison
+cofid:15-648	Salade, verte
+cofid:15-649	Salade, riz, maison
+cofid:15-650	Gratin, légumes, maison
+cofid:15-651	Lasagnes, légumes, du commerce
+cofid:15-652	Moussaka, légumes, du commerce
+cofid:15-653	Pakora ou bhajia (beignets indiens), légumes, du commerce
+cofid:15-654	Salade, pommes de terre, mayonnaise, du commerce
+cofid:15-655	Hachis parmentier, légumes, du commerce
+cofid:15-656	Steak végétal, du commerce, grillé
+cofid:15-657	Galette légumes et fromage, panée, cuite au four ou grillée
+cofid:15-658	Saucisses, végétariennes, cuites au four ou grillées
+cofid:15-659	Ratatouille, maison
+cofid:15-662	Aubergine, farcie au riz
+cofid:15-663	Aubergine, farcie aux légumes, gratinée au fromage
+cofid:15-664	Pain aux haricots, mélange de haricots, maison
+cofid:15-669	Bhaji, aubergine et pommes de terre, maison
+cofid:15-670	Bhaji, aubergine, petits pois, pommes de terre et chou-fleur, maison
+cofid:15-671	Bhaji, chou, maison
+cofid:15-672	Bhaji, chou et petits pois, au ghee de beurre, maison
+cofid:15-673	Bhaji, chou et petits pois, à l'huile de colza, maison
+cofid:15-674	Bhaji, chou et pommes de terre, au beurre, maison
+cofid:15-675	Bhaji, chou et pommes de terre, à l'huile végétale
+cofid:15-676	Bhaji, carotte, pommes de terre et petits pois, au beurre, maison
+cofid:15-677	Bhaji, carotte, pommes de terre et petits pois, à l'huile végétale, maison
+cofid:15-678	Bhaji, chou-fleur, maison
+cofid:15-679	Bhaji, chou-fleur et pommes de terre, maison
+cofid:15-680	Bhaji, chou-fleur et légumes, maison
+cofid:15-681	Bhaji, champignons, maison
+cofid:15-682	Bhaji, feuilles de moutarde, maison
+cofid:15-683	Bhaji, feuilles de moutarde et épinards, maison
+cofid:15-684	Bhaji, gombo, bangladais, au ghee de beurre, maison
+cofid:15-685	Bhaji, gombo, bangladais, à l'huile végétale, maison
+cofid:15-686	Bhaji, gombo, style islami, maison
+cofid:15-687	Bhaji, petits pois, maison
+cofid:15-688	Bhaji, pommes de terre et feuilles de fenugrec, maison
+cofid:15-689	Bhaji, pommes de terre et poivron vert, maison
+cofid:15-690	Bhaji, pommes de terre et oignon, maison
+cofid:15-691	Bhaji, pommes de terre, oignon et champignons, maison
+cofid:15-692	Bhaji, pommes de terre, au ghee de beurre, maison
+cofid:15-693	Bhaji, pommes de terre, à l'huile végétale, maison
+cofid:15-694	Bhaji, épinards, maison
+cofid:15-695	Bhaji, épinards et pommes de terre, maison
+cofid:15-696	Bhaji, navet, maison
+cofid:15-697	Bhaji, navet et oignon, maison
+cofid:15-698	Bhaji, légumes, au beurre, maison
+cofid:15-699	Bhaji, légumes, à l'huile de colza, maison
+cofid:15-700	Brocoli, sauce au fromage, au lait demi-écrémé, maison
+cofid:15-701	Brocoli, sauce au fromage, au lait écrémé, maison
+cofid:15-702	Brocoli, sauce au fromage, au lait entier, maison
+cofid:15-703	Bubble and squeak (poêlée de pommes de terre et chou), frit à l'huile de tournesol, maison
+cofid:15-705	Chou rouge, cuit aux pommes
+cofid:15-706	Callaloo (feuilles de taro ou d'amarante) et christophine, maison
+cofid:15-707	Callaloo (feuilles de taro ou d'amarante) et gombo, maison
+cofid:15-708	Cannellonis, épinards, maison
+cofid:15-709	Cannellonis, légumes, maison
+cofid:15-710	Chou-fleur au fromage, au lait écrémé, maison
+cofid:15-711	Chou-fleur au fromage, au lait entier, maison
+cofid:15-712	Ragoût, haricots et mélange de légumes, maison
+cofid:15-713	Ragoût, haricots et légumes-racines, maison
+cofid:15-714	Ragoût, patate douce et banane verte, maison
+cofid:15-715	Chou-fleur, sauce béchamel, au lait demi-écrémé, maison
+cofid:15-716	Chou-fleur, sauce béchamel, au lait écrémé, maison
+cofid:15-717	Chou-fleur, sauce béchamel, au lait entier, maison
+cofid:15-718	Chou-fleur, aux oignons et au piment, maison
+cofid:15-719	Chili, haricots et lentilles, maison
+cofid:15-720	Chili, mycoprotéines, maison
+cofid:15-723	Coo-coo (polenta antillaise au gombo), maison
+cofid:15-725	Flan au maïs, maison
+cofid:15-726	Courgettes aux œufs, maison
+cofid:15-727	Crumble, légumes, sauce béchamel, maison
+cofid:15-728	Crumble, légumes, sauce béchamel, farine complète, maison
+cofid:15-729	Crumble, légumes, tomates en conserve, maison
+cofid:15-730	Crumble, légumes, tomates en conserve, farine complète, maison
+cofid:15-731	Curry, amandes, maison
+cofid:15-734	Moussaka, légumes, maison
+cofid:15-735	Curry, haricots mungo noirs entiers (urad) et haricots rouges, maison
+cofid:15-736	Curry, haricots mungo noirs entiers (urad), bengali, maison
+cofid:15-737	Curry, haricots mungo noirs entiers (urad), gujarati, maison
+cofid:15-738	Curry, haricots à œil noir, maison
+cofid:15-739	Curry, pommes de terre Bombay, maison
+cofid:15-740	Curry, chou, masala, maison
+cofid:15-741	Curry, chou-fleur et pommes de terre, maison
+cofid:15-742	Curry, dahl de pois chiches et épinards, au beurre, maison
+cofid:15-743	Curry, dahl de pois chiches et épinards, à l'huile végétale, maison
+cofid:15-744	Curry, pois chiches entiers, style gujarati, maison
+cofid:15-745	Curry, pois chiches entiers et pommes de terre, maison
+cofid:15-746	Curry, pois chiches entiers et tomate, gujarati, au ghee de beurre, maison
+cofid:15-747	Curry, pois chiches entiers et tomate, gujarati, à l'huile végétale, maison
+cofid:15-748	Curry, pois chiches, style britannique, maison
+cofid:15-749	Curry, courgette et pommes de terre, maison
+cofid:15-750	Curry, œuf et pommes de terre, maison
+cofid:15-751	Sauce curry, sucrée, style britannique, maison
+cofid:15-752	Curry, œuf, sauce sucrée, style britannique, maison
+cofid:15-753	Curry, œuf, au beurre, maison
+cofid:15-754	Curry, œuf, à l'huile de colza, maison
+cofid:15-755	Curry, haricots verts, masala, maison
+cofid:15-756	Curry, karela (melon amer), maison
+cofid:15-757	Curry, dahl de lentilles corail (masoor) et dahl de haricots mungo, maison
+cofid:15-758	Curry, dahl de lentilles corail (masoor) et tomate, pendjabi, maison
+cofid:15-759	Curry, dahl de lentilles corail (masoor) et tomate, au beurre, maison
+cofid:15-760	Curry, dahl de lentilles corail (masoor) et tomate, à l'huile végétale, maison
+cofid:15-761	Curry, dahl de lentilles corail (masoor) et légumes, style britannique, maison
+cofid:15-762	Curry, dahl de lentilles corail (masoor), pendjabi, maison
+cofid:15-763	Curry, dahl de lentilles corail (masoor), au beurre, maison
+cofid:15-764	Curry, dahl de lentilles corail (masoor), à l'huile végétale, maison
+cofid:15-765	Curry, lentilles brunes entières (masoor), gujarati, maison
+cofid:15-766	Curry, lentilles brunes entières (masoor), pendjabi, maison
+cofid:15-767	Curry, dahl de haricots mungo et épinards, maison
+cofid:15-768	Curry, dahl de haricots mungo, bengali, maison
+cofid:15-769	Curry, haricots mungo entiers et fanes de navet, maison
+cofid:15-771	Curry, haricots mungo entiers, gujarati, maison
+cofid:15-774	Curry, koftas de calebasse (dudhi), maison
+cofid:15-776	Curry, petits pois et pommes de terre, maison
+cofid:15-777	Curry, dahl de pois d'Angole et tomate, maison
+cofid:15-778	Curry, dahl de pois d'Angole, tomates et cacahuètes, maison
+cofid:15-779	Curry, dahl de pois d'Angole, au beurre, maison
+cofid:15-780	Curry, dahl de pois d'Angole, à l'huile végétale, maison
+cofid:15-781	Curry, pommes de terre et petits pois, maison
+cofid:15-782	Curry, pommes de terre, gujarati, maison
+cofid:15-783	Curry, pommes de terre, pendjabi, maison
+cofid:15-784	Curry, haricots rouges et haricots mungo entiers, maison
+cofid:15-785	Curry, haricots rouges, gujarati, maison
+cofid:15-787	Curry, épinards et pommes de terre, masala, maison
+cofid:15-788	Curry, courge tinda et pommes de terre, maison
+cofid:15-789	Curry, légumes, mélange de légumes surgelés, maison
+cofid:15-790	Curry, légumes, sauce sucrée, style britannique, maison
+cofid:15-791	Curry, légumes, style islami, maison
+cofid:15-792	Curry, légumes, pakistanais, maison
+cofid:15-793	Curry, légumes, antillais, maison
+cofid:15-794	Curry, légumes, au yaourt, style britannique, maison
+cofid:15-796	Tarte salée, fromage et champignons, maison
+cofid:15-797	Tarte salée, fromage et champignons, pâte complète, maison
+cofid:15-798	Tarte salée, fromage, oignon et pommes de terre, maison
+cofid:15-799	Tarte salée, fromage, oignon et pommes de terre, pâte complète, maison
+cofid:15-800	Tarte salée, lentilles et tomate, maison
+cofid:15-801	Tarte salée, lentilles et tomate, pâte complète, maison
+cofid:15-802	Tarte salée, épinards, maison
+cofid:15-803	Tarte salée, épinards, pâte complète, maison
+cofid:15-804	Tarte salée, légumes, maison
+cofid:15-805	Tarte salée, légumes, pâte complète, maison
+cofid:15-806	Foufou, patate douce, maison
+cofid:15-807	Foufou, igname, maison
+cofid:15-809	Khadhi (curry indien au yaourt et farine de pois chiches)
+cofid:15-810	Khatiyu (sauce curry gujarati acidulée au yaourt)
+cofid:15-813	Poireaux, sauce au fromage, au lait demi-écrémé, maison
+cofid:15-814	Poireaux, sauce au fromage, au lait écrémé, maison
+cofid:15-815	Poireaux, sauce au fromage, au lait entier, maison
+cofid:15-816	Tourte, lentilles et fromage, maison
+cofid:15-817	Tourte, lentilles et pommes de terre, maison
+cofid:15-818	Rôti aux lentilles et au riz, maison
+cofid:15-819	Rôti aux lentilles et au riz, avec œuf, maison
+cofid:15-820	Galettes aux lentilles, frites à l'huile végétale, maison
+cofid:15-821	Tourte, lentilles, maison
+cofid:15-822	Mchicha (épinards ou amarante à la tanzanienne), maison
+cofid:15-823	Feuilles de vigne, farcies au riz
+cofid:15-824	Gombo, tomates et oignon, grec, maison
+cofid:15-825	Gombo, tomates et oignon, antillais, maison
+cofid:15-826	Pakora ou bhajia (beignets indiens), aubergine, frit à l'huile végétale, maison
+cofid:15-827	Pakora ou bhajia (beignets indiens), chou-fleur, frit à l'huile végétale, maison
+cofid:15-828	Pakora ou bhajia (beignets indiens), oignon, frit à l'huile végétale, maison
+cofid:15-829	Pakora ou bhajia (beignets indiens), pommes de terre et chou-fleur, frit à l'huile végétale, maison
+cofid:15-830	Pakora ou bhajia (beignets indiens), pommes de terre, carotte et petits pois, frit à l'huile végétale, maison
+cofid:15-831	Pakora ou bhajia (beignets indiens), pommes de terre, frit à l'huile végétale, maison
+cofid:15-832	Pakora ou bhajia (beignets indiens), épinards, frit à l'huile végétale, maison
+cofid:15-833	Crêpes, farcies aux légumes, farine complète, maison
+cofid:15-835	Pastitsio (gratin grec de pâtes et béchamel)
+cofid:15-836	Chausson, légumes, pâte complète, maison
+cofid:15-837	Poivrons verts, farcis au riz, maison
+cofid:15-838	Sauce pesto, maison
+cofid:15-839	Tourte, mycoprotéines et légumes
+cofid:15-840	Tourte, épinards, maison
+cofid:15-841	Tourte, légumes, pâte complète, maison
+cofid:15-842	Riz pilaf, aux épinards, maison
+cofid:15-843	Riz pilaf, à la tomate, maison
+cofid:15-844	Riz pilau, œuf et pommes de terre, maison
+cofid:15-845	Riz pilau, œuf et pommes de terre, riz complet, maison
+cofid:15-846	Riz pilau, champignons, maison
+cofid:15-850	Pommes duchesse
+cofid:15-852	Poivrons verts, farcis aux légumes, gratinés au fromage, maison
+cofid:15-853	Pain aux haricots rouges
+cofid:15-854	Haricots frits à la mexicaine (refried beans)
+cofid:15-855	Riz et haricots à œil noir
+cofid:15-856	Riz et haricots à œil noir, riz complet
+cofid:15-857	Riz et pois d'Angole
+cofid:15-858	Riz et pois d'Angole, riz complet
+cofid:15-859	Riz et haricots rouges
+cofid:15-860	Riz et haricots rouges, riz complet
+cofid:15-861	Riz et pois cassés
+cofid:15-862	Riz et pois cassés, riz complet
+cofid:15-863	Risotto, riz blanc, légumes, maison
+cofid:15-864	Risotto, légumes, riz complet
+cofid:15-865	Rissoles, pois chiches, frites à l'huile de tournesol
+cofid:15-866	Rissoles, pois chiches, frites à l'huile végétale
+cofid:15-867	Rissoles, légumes, frites à l'huile de tournesol
+cofid:15-868	Rissoles, légumes, frites à l'huile végétale
+cofid:15-869	Roulé aux épinards
+cofid:15-870	Salade, betterave et oignon, vinaigrette
+cofid:15-871	Salade, grecque
+cofid:15-872	Salade, pâtes, légumes et mayonnaise
+cofid:15-873	Salade, pommes de terre, vinaigrette
+cofid:15-874	Salade, pommes de terre, mayonnaise
+cofid:15-875	Salade, riz complet
+cofid:15-876	Salade, tomate et oignon
+cofid:15-878	Salade, Waldorf
+cofid:15-879	Sauce curry, oignon, au beurre, maison
+cofid:15-880	Sauce curry, oignon, à l'huile végétale, maison
+cofid:15-881	Sauce curry, tomate et oignon, maison
+cofid:15-882	Sauce, tomate et champignons, maison
+cofid:15-883	Hachis parmentier, légumes
+cofid:15-884	Gratin, patate douce et oignon
+cofid:15-885	Taboulé
+cofid:15-886	Steaks de tempeh, frits à l'huile végétale
+cofid:15-887	Steak de tofu, cuit au four
+cofid:15-888	Tartinade de tofu
+cofid:15-889	Tomates, farcies aux légumes
+cofid:15-892	Curry, légumes, avec riz, du commerce
+cofid:16-055	Églefin, en pâte à frire, frit à l'huile de tournesol
+cofid:16-138	Roussette (saumonette), en pâte à frire, frite à l'huile végétale mélangée du commerce
+cofid:16-140	Roussette (saumonette), en pâte à frire, frite à l'huile de tournesol
+cofid:16-272	Caviar, en bocal en saumure, égoutté
+cofid:16-279	Boulettes de poisson, cuites à la vapeur
+cofid:16-299	Œufs de cabillaud (rogue), crus
+cofid:16-301	Œufs de cabillaud (rogue), en pâte à frire, frits
+cofid:16-302	Laitance de hareng, crue
+cofid:16-333	Curry, crevettes, à emporter
+cofid:16-335	Crevettes à la sichuanaise et légumes, à emporter
+cofid:16-361	Sushi, nigiri au saumon
+cofid:16-362	Sushi, nigiri au thon
+cofid:16-364	Curry, poisson, maison
+cofid:16-365	Curry, crevettes bhuna, à emporter
+cofid:16-366	Curry, crevettes madras, à emporter
+cofid:16-367	Toasts aux crevettes et au sésame, à emporter
+cofid:16-368	Cabillaud, en pâte à frire, frit, à emporter
+cofid:16-369	Cabillaud, en pâte à frire, cuit au four
+cofid:16-370	Cabillaud, pané, cuit au four
+cofid:16-371	Bâtonnets de poisson panés, lieu, grillés
+cofid:16-403	Plie (carrelet), panée, cuite au four
+cofid:16-404	Calamars, en pâte à frire, cuits au four
+cofid:16-405	Bâtonnets de poisson panés, cabillaud, grillés ou cuits au four
+cofid:16-406	Bâtonnets de poisson panés, saumon, grillés ou cuits au four
+cofid:16-407	Galettes de poisson, poisson blanc, panées, cuites au four
+cofid:16-408	Galettes de poisson, saumon, panées, cuites au four
+cofid:16-409	Langoustines (scampi), panées, cuites au four
+cofid:16-410	Fish pie (gratin de poisson), poisson blanc, du commerce, cuit au four
+cofid:16-415	Bâtonnets de surimi
+cofid:16-428	Cabillaud, en pâte à frire, frit à l'huile de tournesol, à emporter
+cofid:16-443	Langoustines (scampi), panées, frites à l'huile de tournesol
+cofid:16-445	Bâtonnets de poisson panés, cabillaud, frits à l'huile de tournesol
+cofid:16-446	Curry, poisson, bangladais, maison
+cofid:16-447	Kedgeree (plat anglo-indien de riz, poisson fumé et œuf), maison
+cofid:16-449	Tarama
+cofid:16-450	Pâte de poisson à tartiner
+cofid:16-451	Pâté, thon
+cofid:16-453	Saumon en croûte, du commerce
+cofid:16-454	Assortiment de fruits de mer
+cofid:16-455	Curry, églefin, bengali, maison
+cofid:16-456	Curry, hareng, bengali, maison
+cofid:16-457	Curry, crevettes et champignons, maison
+cofid:16-458	Galettes de poisson, cabillaud, maison
+cofid:16-459	Galettes de poisson, saumon, maison
+cofid:16-460	Fish pie (gratin de poisson), poisson blanc, maison
+cofid:16-461	Riz pilau, crevettes, maison
+cofid:16-462	Curry, poisson et légumes, bangladais, maison
+cofid:16-495	Églefin, en pâte à frire, frit à l'huile végétale mélangée du commerce
+cofid:16-499	Plie (carrelet), en pâte à frire, frite à l'huile végétale mélangée du commerce
+cofid:16-500	Plie (carrelet), en pâte à frire, frite à l'huile de tournesol
+cofid:17-371	Préparation pour farce, déshydratée
+cofid:17-372	Préparation pour farce, déshydratée, parfums variés, reconstituée
+cofid:17-634	Soupe, carotte et coriandre, en brique, réfrigérée
+cofid:17-635	Soupe, champignons, en brique, réfrigérée
+cofid:17-636	Soupe, tomate, en brique, réfrigérée
+cofid:17-637	Soupe, brocoli et stilton, en brique, réfrigérée
+cofid:17-652	Soupe, velouté de tomate, en conserve
+cofid:17-660	Soupe, instantanée, déshydratée, prête à consommer
+cofid:17-684	Soupe, légumes, maison
+cofid:17-695	Soupe, velouté de poulet, en conserve
+cofid:17-696	Soupe, velouté de poulet, en conserve, concentrée
+cofid:17-697	Soupe, velouté de poulet, en conserve, concentrée, prête à consommer
+cofid:17-698	Soupe, lentilles, en conserve
+cofid:17-699	Soupe, hypocalorique, en conserve
+cofid:17-700	Soupe, queue de bœuf, en conserve
+cofid:17-711	Soupe, minestrone, en conserve
+cofid:17-712	Soupe, légumes, en conserve
+cofid:17-713	Soupe, velouté de champignons, en conserve
+cofid:17-714	Soupe, poulet et nouilles, déshydratée, prête à consommer
+cofid:17-770	Bouillabaisse, maison
+cofid:17-776	Soupe, carotte et orange, maison
+cofid:17-794	Soupe, à l'oignon, maison
+cofid:17-795	Soupe, gaspacho, maison
+cofid:17-796	Soupe, goulash, maison
+cofid:17-808	Soupe, lentilles, maison
+cofid:17-810	Soupe, minestrone, maison
+cofid:17-813	Soupe, mulligatawny (au curry), maison
+cofid:17-829	Soupe, pois et jambon, maison
+cofid:17-831	Soupe, pomme de terre et poireau, maison
+cofid:17-835	Scotch broth (soupe écossaise à l'agneau et à l'orge), maison
+cofid:17-850	Soupe, poulet et nouilles, déshydratée
+cofid:18-500	Poulet, morceaux en pâte à beignet, frit, à emporter
+cofid:18-501	Poulet, morceaux panés, à emporter
+cofid:18-505	Tourte au bœuf, pâte feuilletée ou brisée, format familial, du commerce
+cofid:18-506	Tourte au bœuf, pâte feuilletée ou brisée, individuelle, du commerce
+cofid:19-131	Faggots (boulettes d'abats de porc) en sauce brune, du commerce, réchauffés
+cofid:19-150	Shish kebab, viande seule
+cofid:19-208	Chili con carne, du commerce, réchauffé
+cofid:19-264	Porc, travers façon barbecue, viande seule, du commerce, réchauffé
+cofid:19-296	Curry, poulet tikka masala, du commerce, réchauffé
+cofid:19-304	Porc aigre-doux, en pâte à beignet, à emporter
+cofid:19-315	Burger, poulet, à emporter
+cofid:19-319	Saveloy (saucisse britannique fumée), sans pâte à beignet, à emporter
+cofid:19-321	Chow mein (nouilles sautées), poulet, à emporter
+cofid:19-322	Curry, poulet, moyen, à emporter
+cofid:19-323	Poulet satay, à emporter
+cofid:19-324	Poulet aigre-doux, à emporter
+cofid:19-326	Samoussas à la viande, à emporter
+cofid:19-327	Rouleaux de printemps à la viande, à emporter
+cofid:19-449	Curry, poulet balti, du commerce
+cofid:19-454	Biryani, poulet, à emporter
+cofid:19-460	Bœuf sauté aux poivrons verts et sauce haricots noirs, à emporter
+cofid:19-464	Fajita, poulet, viande seule, à emporter ou au restaurant
+cofid:19-465	Curry, poulet vert thaï, à emporter ou au restaurant
+cofid:19-466	Cornish pasty (chausson anglais à la viande et légumes), du commerce
+cofid:19-467	Pork pie (tourte anglaise au porc), individuelle
+cofid:19-470	Ragoût de bœuf, préparé avec sauce prête à cuire
+cofid:19-471	Bœuf bourguignon, maison
+cofid:19-472	Curry, bœuf, allégé en MG, maison
+cofid:19-473	Ragoût de bœuf, maison
+cofid:19-475	Sauce bolognaise à la viande, bœuf haché extra-maigre, maison
+cofid:19-476	Sauce bolognaise à la viande, maison
+cofid:19-477	Coronation chicken (poulet froid sauce curry-mayonnaise), maison
+cofid:19-478	Chili con carne, maison
+cofid:19-479	Irish stew (ragoût irlandais d'agneau), maison
+cofid:19-480	Kheema (viande hachée épicée), agneau, maison
+cofid:19-481	Lasagnes, maison
+cofid:19-482	Lasagnes, bœuf haché extra-maigre, maison
+cofid:19-483	Pâtes à la viande et sauce tomate, maison
+cofid:19-484	Ragoût de saucisses, maison
+cofid:19-485	Porc aigre-doux, maison
+cofid:19-486	Coq au vin, maison
+cofid:19-487	Burger, grand cheeseburger (115 g), à emporter
+cofid:19-488	Curry, bœuf, du commerce, réchauffé
+cofid:19-493	Burger, double cheeseburger à trois tranches de pain, à emporter
+cofid:19-494	Hachis parmentier (bœuf ou agneau), réchauffé
+cofid:19-507	Moussaka, du commerce, réchauffée
+cofid:19-514	Burger, grand burger grillé aux crudités, à emporter
+cofid:19-519	Chow mein (nouilles sautées), bœuf, du commerce, réchauffé
+cofid:19-520	Curry, poulet, moyen, du commerce, réchauffé
+cofid:19-521	Poulet sauté au riz et légumes, du commerce, réchauffé
+cofid:19-522	Hot pot (ragoût d'agneau ou bœuf aux pommes de terre), du commerce, réchauffé
+cofid:19-523	Lasagnes, du commerce, réchauffées
+cofid:19-524	Spaghettis bolognaise, avec spaghettis, du commerce, réchauffés
+cofid:19-525	Shish kebab, dans pain pita avec salade
+cofid:19-526	Kebab döner, dans pain pita avec salade
+cofid:19-527	Chili con carne, avec riz, du commerce, réchauffé
+cofid:19-528	Curry, poulet, moyen, avec riz, du commerce, réchauffé
+cofid:19-529	Curry, bœuf, avec riz, du commerce, réchauffé
+cofid:19-530	Bœuf sauté aux poivrons verts, maison
+cofid:19-534	Curry, poulet, préparé avec sauce prête à cuire
+cofid:19-535	Curry, agneau, préparé avec sauce prête à cuire
+cofid:19-536	Ragoût de porc, préparé avec sauce prête à cuire
+cofid:19-539	Kebab döner, viande seule
+cofid:19-540	Curry, poulet tandoori, du commerce, réchauffé
+cofid:19-541	Poulet, ailes marinées, chair et peau, au barbecue
+cofid:19-542	Spaghettis bolognaise, viande et sauce seules, du commerce, réchauffés
+cofid:19-544	Burger, hamburger, à emporter
+cofid:19-545	Burger, cheeseburger, à emporter
+cofid:19-547	Curry, bœuf et épinards, maison
+cofid:19-548	Bœuf bourguignon, bœuf maigre, maison
+cofid:19-549	Curry, bœuf, maison
+cofid:19-550	Ragoût de bœuf, bœuf maigre, maison
+cofid:19-551	Bœuf Stroganoff, maison
+cofid:19-552	Bœuf Wellington, maison
+cofid:19-555	Burger, bœuf, grillé, maison
+cofid:19-556	Burger, bœuf, avec pain, grillé, maison
+cofid:19-558	Carbonnade de bœuf, maison
+cofid:19-559	Tourte au poulet et champignons, une pâte, maison
+cofid:19-560	Poulet chasseur, maison
+cofid:19-561	Fricassée de poulet, maison
+cofid:19-562	Fricassée de poulet, allégée en MG, maison
+cofid:19-563	Poulet en sauce blanche, au lait demi-écrémé
+cofid:19-564	Poulet en sauce blanche, au lait entier
+cofid:19-565	Curry, poulet korma, maison
+cofid:19-566	Risotto, poulet, maison
+cofid:19-567	Curry, poulet vindaloo, maison
+cofid:19-568	Curry, poulet vindaloo, allégé en MG, maison
+cofid:19-569	Poulet sauté aux champignons et noix de cajou, maison
+cofid:19-570	Poulet sauté aux poivrons et sauce haricots noirs, maison
+cofid:19-572	Corned beef hash (poêlée de corned-beef et pommes de terre), maison
+cofid:19-573	Cornish pasty (chausson anglais à la viande et légumes), maison
+cofid:19-574	Coronation chicken (poulet froid sauce curry-mayonnaise), allégé en MG, maison
+cofid:19-575	Cottage pie (hachis parmentier de bœuf), maison
+cofid:19-576	Rognons à la diable, maison
+cofid:19-577	Sauce, canard à l'orange
+cofid:19-578	Canard à l'orange, sans gras ni peau, maison
+cofid:19-579	Canard à l'orange, avec gras et peau, maison
+cofid:19-580	Canard à l'ananas, maison
+cofid:19-583	Goulash, maison
+cofid:19-585	Irish stew (ragoût irlandais d'agneau), agneau maigre, maison
+cofid:19-586	Enchiladas au bœuf, maison
+cofid:19-587	Kheema (viande hachée épicée), bœuf, maison
+cofid:19-588	Paupiettes de bœuf, maison
+cofid:19-589	Beef steak pudding (tourte anglaise au bœuf cuite à la vapeur), maison
+cofid:19-590	Ragoût de bœuf aux boulettes de pâte (dumplings), maison
+cofid:19-591	Curry, biryani d'agneau, maison
+cofid:19-592	Curry, biryani d'agneau, allégé en MG, maison
+cofid:19-593	Kheema (viande hachée épicée), agneau, allégé en MG, maison
+cofid:19-594	Kofta (boulettes épicées), agneau, panées, maison
+cofid:19-595	Curry, agneau rogan josh, maison
+cofid:19-596	Samoussas à l'agneau, cuits au four, maison
+cofid:19-598	Agneau sauté aux légumes, maison
+cofid:19-599	Curry, agneau vindaloo, maison
+cofid:19-600	Ragoût de cœur d'agneau, maison
+cofid:19-601	Lancashire hotpot (ragoût anglais d'agneau aux pommes de terre), maison
+cofid:19-602	Poulet au citron, maison
+cofid:19-603	Foie et bacon, poêlés, maison
+cofid:19-604	Foie aux oignons, cuit à l'étouffée, maison
+cofid:19-605	Pain de viande, maison
+cofid:19-606	Bœuf haché, aux légumes, cuit à l'étouffée
+cofid:19-607	Bœuf haché, cuit à l'étouffée
+cofid:19-608	Agneau haché, aux oignons, cuit à l'étouffée
+cofid:19-609	Moussaka, maison
+cofid:19-610	Venaison au vin rouge et porto, maison
+cofid:19-611	Pâtes sauce jambon et champignons, maison
+cofid:19-612	Ragoût de porc aux pommes, maison
+cofid:19-613	Boulettes de porc et bœuf, sauce tomate, maison
+cofid:19-614	Chow mein (nouilles sautées), porc et poulet, maison
+cofid:19-615	Brochettes de porc et ananas, maison
+cofid:19-623	Ragoût de lapin, maison
+cofid:19-625	Salmis de faisan, maison
+cofid:19-626	Shepherd's pie (hachis parmentier d'agneau), maison
+cofid:19-627	Shish kebab, aux oignons et poivrons, maison
+cofid:19-628	Spaghettis bolognaise, maison
+cofid:19-629	Tourte au bœuf et rognons, double pâte, maison
+cofid:19-631	Feuilles de chou farcies à l'agneau et au riz, maison
+cofid:19-632	Poivrons farcis au bœuf, riz et légumes, maison
+cofid:19-635	Toad in the hole (saucisses en pâte à Yorkshire pudding), maison
+cofid:19-636	Toad in the hole (saucisses en pâte à Yorkshire pudding), lait écrémé et saucisses allégées en MG, maison
+cofid:19-637	Tripes aux oignons, cuites à l'étouffée, maison
+cofid:19-638	Gratin de pâtes à la dinde, maison
+cofid:19-639	Tourte à la dinde, une pâte, maison
+cofid:19-640	Dinde sautée aux légumes, maison
+cofid:19-641	Wiener schnitzel (escalope viennoise panée), maison
+cofid:19-642	Kofta (boulettes épicées), bœuf, maison
+cofid:19-664	Bœuf haché, extra-maigre, aux oignons, cuit à l'étouffée
+cofid:19-665	Côtes de porc à la moutarde et à la crème, maison
+cofid:19-667	Porc sauté aux légumes, maison
+cofid:19-668	Porc aigre-doux, porc maigre, maison
+cofid:19-669	Porc aigre-doux, préparé avec sauce aigre-douce prête à cuire
+cofid:19-670	Porc, travers façon barbecue, maison
+cofid:19-672	Porc, travers sauce haricots noirs, viande et sauce seules, maison
+cofid:16-001	Ayr (poisson-chat d'Asie du Sud), cru
+cofid:16-003	Bele (gobie d'Asie du Sud), cru
+cofid:16-004	Boal (silure d'Asie du Sud), cru
+cofid:16-005	Bombay duck (poisson-lézard d'Asie)
+cofid:16-006	Dorade de mer, crue
+cofid:16-007	Poisson-chat, cru
+cofid:16-008	Poisson-chat, chair seule, cuit à la vapeur
+cofid:16-010	Poisson salé chinois, sans arêtes, cuit à la vapeur
+cofid:16-011	Chital (poisson-couteau d'Asie du Sud), cru
+cofid:16-015	Cabillaud, chair seule, poché au lait, beurre et sel ajoutés
+cofid:16-035	Congre, chair seule, cru
+cofid:16-036	Congre, chair seule, grillé
+cofid:16-038	Limande, crue
+cofid:16-039	Sole commune, crue
+cofid:16-040	Flet, cru
+cofid:16-041	Flet, chair seule, cuit à la vapeur
+cofid:16-043	Poisson volant, cru
+cofid:16-060	Églefin, filets, chair seule, farinés, frits à l'huile de tournesol
+cofid:16-062	Églefin, pané, surgelé, cru
+cofid:16-070	Merlu, chair seule, cru
+cofid:16-071	Merlu, chair seule, grillé
+cofid:16-073	Flétan, chair seule, cru
+cofid:16-074	Flétan, chair seule, grillé
+cofid:16-076	Flétan, chair seule, poché
+cofid:16-078	Hoki, cru
+cofid:16-079	Hoki, grillé
+cofid:16-080	Saint-pierre, cru
+cofid:16-081	Kalabasu (carpe d'Asie du Sud), cru
+cofid:16-087	Limande-sole, goujons, cuits au four
+cofid:16-091	Lingue (julienne), crue
+cofid:16-092	Lotte, chair seule, crue
+cofid:16-093	Lotte, chair seule, grillée
+cofid:16-095	Mulet gris, chair seule, cru
+cofid:16-096	Mulet gris, chair seule, grillé
+cofid:16-098	Rouget barbet, chair seule, cru
+cofid:16-099	Rouget barbet, chair seule, grillé
+cofid:16-101	Poisson-perroquet, cru
+cofid:16-124	Castagnole noire (pomfret noir), crue
+cofid:16-125	Castagnole blanche (pomfret blanc), crue
+cofid:16-126	Vivaneau rouge, chair seule, cru
+cofid:16-129	Vivaneau rouge, chair seule, frit à l'huile de tournesol
+cofid:16-131	Sébaste, cru
+cofid:16-132	Rohu (carpe d'Asie du Sud), cru
+cofid:16-133	Roussette (saumonette), crue
+cofid:16-142	Requin, cru
+cofid:16-143	Raie, crue
+cofid:16-144	Raie, grillée
+cofid:16-154	Tilapia, cru
+cofid:16-155	Turbot, chair seule, cru
+cofid:16-156	Turbot, chair seule, grillé
+cofid:16-158	Poisson blanc, séché, salé
+cofid:16-159	Merlan, chair seule, cru
+cofid:16-160	Merlan, chair seule, cuit à la vapeur
+cofid:16-166	Merlan, pané, frit à l'huile de tournesol
+cofid:16-169	Bacha (poisson-chat d'Asie du Sud), cru
+cofid:16-170	Bloater (hareng entier légèrement fumé), chair seule, grillé
+cofid:16-172	Carpe, crue
+cofid:16-173	Anguille jaune, crue
+cofid:16-175	Hareng, chair seule, cru
+cofid:16-176	Hareng, chair seule, grillé
+cofid:16-183	Hareng, mariné
+cofid:16-184	Hilsa (alose d'Asie du Sud), cru
+cofid:16-185	Carangue, crue
+cofid:16-186	Katla (carpe indienne), cru
+cofid:16-199	Empereur (hoplostète orange), cru
+cofid:16-218	Sprats, crus
+cofid:16-219	Sprats, frits
+cofid:16-221	Espadon, chair seule, cru
+cofid:16-222	Espadon, chair seule, grillé
+cofid:16-224	Truite fario, crue
+cofid:16-231	Blanchaille (friture de petits poissons), farinée, frite
+cofid:16-235	Écrevisse, crue
+cofid:16-245	Crevettes grises, cuites à l'eau
+cofid:16-247	Crevettes grises, en conserve en saumure, égouttées
+cofid:16-248	Crevettes grises, surgelées
+cofid:16-249	Crevettes grises, séchées
+cofid:16-252	Coques, cuites à l'eau
+cofid:16-254	Seiche, crue
+cofid:16-259	Poulpe, cru
+cofid:16-260	Huîtres, crues
+cofid:16-262	Coquilles Saint-Jacques, cuites à la vapeur
+cofid:16-263	Calamar, cru
+cofid:16-267	Calamar, séché
+cofid:16-268	Bulots, cuits à l'eau
+cofid:16-270	Bigorneaux, cuits à l'eau
+cofid:16-332	Homard, cuit à l'eau
+cofid:16-356	Saumon d'élevage, chair seule, cru
+cofid:16-357	Saumon d'élevage, chair seule, grillé
+cofid:16-358	Saumon d'élevage, chair seule, cuit à la vapeur
+cofid:16-359	Saumon d'élevage, chair seule, cuit au four
+cofid:16-360	Saumon sauvage, chair seule, cru
+cofid:16-372	Cabillaud, chair seule, cru
+cofid:16-373	Cabillaud, chair seule, cuit au four
+cofid:16-374	Cabillaud, chair seule, cuit au micro-ondes
+cofid:16-375	Églefin, chair seule, cru
+cofid:16-376	Églefin, chair seule, grillé
+cofid:16-377	Églefin, chair seule, cuit à la vapeur
+cofid:16-378	Colin d'Alaska, chair seule, cru
+cofid:16-379	Limande-sole, chair seule, crue
+cofid:16-380	Limande-sole, chair seule, grillée
+cofid:16-381	Plie (carrelet), chair seule, crue
+cofid:16-382	Panga, chair seule, cru
+cofid:16-383	Lieu noir, chair seule, cru
+cofid:16-384	Crevettes roses, achetées cuites
+cofid:16-385	Bar (loup de mer), chair seule, cru
+cofid:16-386	Bar (loup de mer), chair seule, cuit au four
+cofid:16-387	Gambas (grosses crevettes), crues
+cofid:16-388	Gambas (grosses crevettes), grillées à partir de crues
+cofid:16-389	Gambas (grosses crevettes), achetées cuites
+cofid:16-390	Moules, achetées cuites
+cofid:16-391	Crabe, chair brune, acheté cuit
+cofid:16-392	Crabe, chair blanche, acheté cuit
+cofid:16-393	Maquereau, chair seule, cru
+cofid:16-394	Maquereau, chair seule, grillé
+cofid:16-395	Truite arc-en-ciel, chair seule, crue
+cofid:16-396	Truite arc-en-ciel, chair seule, cuite au four
+cofid:16-397	Kippers (hareng fumé ouvert), chair seule, grillés
+cofid:16-398	Kippers (hareng fumé ouvert), chair seule, en sachet cuisson au beurre, cuits
+cofid:16-399	Thon, chair seule, cru
+cofid:16-400	Thon, chair seule, cuit au four
+cofid:16-401	Sardines, chair seule, crues
+cofid:16-402	Églefin, chair seule, fumé (haddock), poché
+cofid:16-411	Moules sauce au vin blanc, cuites
+cofid:16-412	Saumon fumé, fumé à froid
+cofid:16-413	Saumon fumé, fumé à chaud
+cofid:16-414	Maquereau, chair seule, fumé
+cofid:16-416	Thon, en conserve en saumure, égoutté
+cofid:16-417	Thon, en conserve à l'huile de tournesol, égoutté
+cofid:16-418	Saumon rouge, en conserve en saumure, égoutté
+cofid:16-419	Saumon rouge, en conserve en saumure, sans peau ni arêtes, égoutté
+cofid:16-420	Saumon rose, en conserve en saumure, égoutté
+cofid:16-422	Sardines, en conserve sauce tomate, contenu entier
+cofid:16-424	Sardines, en conserve en saumure, égouttées
+cofid:16-425	Langoustine, cuite à l'eau
+cofid:16-429	Lieu noir, chair seule, cuit au four
+cofid:16-430	Lieu noir, chair seule, grillé
+cofid:16-431	Lieu noir, chair seule, poché
+cofid:16-432	Panga, chair seule, cuit au four
+cofid:16-433	Panga, chair seule, poché
+cofid:16-434	Plie (carrelet), chair seule, cuite au four
+cofid:16-435	Plie (carrelet), chair seule, cuite à la vapeur
+cofid:16-436	Colin d'Alaska, chair seule, cuit au four
+cofid:16-437	Colin d'Alaska, chair seule, cuit à la vapeur
+cofid:16-438	Sardines, chair seule, grillées
+cofid:16-439	Sardines, en conserve à l'huile de tournesol, égouttées
+cofid:16-441	Crabe, acheté cuit
+cofid:16-448	Anchois, en conserve à l'huile, égouttés
+cofid:16-452	Crabe, en conserve en saumure, égoutté
+cofid:16-466	Cabillaud, chair seule, grillé
+cofid:16-467	Cabillaud, chair seule, cuit à la vapeur
+cofid:16-469	Lieu noir, chair seule, cuit à la vapeur
+cofid:16-473	Églefin, chair seule, poché
+cofid:16-478	Limande-sole, chair seule, cuite à la vapeur
+cofid:16-482	Crevettes roses, séchées
+cofid:16-485	Saumon sauvage, cuit au four
+cofid:16-486	Saumon sauvage, grillé
+cofid:16-487	Saumon sauvage, cuit à la vapeur
+cofid:16-490	Cabillaud (morue), séché, salé, cuit à l'eau
+cofid:16-491	Cabillaud, chair seule, salé et fumé, cru
+cofid:16-492	Églefin, chair seule, fumé (haddock), cru
+cofid:16-493	Églefin, chair seule, fumé (haddock), cuit à la vapeur
+cofid:16-497	Moules, crues
+cofid:50-629	Truite fario, cuite à la vapeur
+cofid:17-299	Sauces dip à la crème aigre, parfums variés
+cofid:17-314	Sauce au raifort
+cofid:17-329	Sauce en poudre, préparation pour ragoût
+cofid:17-330	Sauce en poudre, préparation pour ragoût, reconstituée
+cofid:17-336	Sauce aigre-douce, à emporter
+cofid:17-339	Vinaigre
+cofid:17-343	Chutney de mangue, sucré
+cofid:17-345	Chutney de tomates
+cofid:17-354	Relish à la tomate
+cofid:17-355	Levure chimique
+cofid:17-356	Bicarbonate de soude
+cofid:17-358	Crème de tartre
+cofid:17-360	Gélatine
+cofid:17-362	Moutarde en poudre
+cofid:17-363	Moutarde en poudre, reconstituée
+cofid:17-364	Moutarde, lisse
+cofid:17-365	Moutarde à l'ancienne
+cofid:17-367	Sel
+cofid:17-377	Eau, distillée
+cofid:17-378	Levure de boulanger, fraîche pressée
+cofid:17-379	Levure, sèche
+cofid:17-514	Extrait de bœuf
+cofid:17-517	Extrait de levure
+cofid:17-618	Sauce pour pâtes, à la tomate, pour bolognaise
+cofid:17-619	Sauce pour pâtes, à la tomate, napolitaine
+cofid:17-620	Sauce pour pâtes, à la tomate, allégée en MG
+cofid:17-621	Sauce pour pâtes, à la tomate, aux légumes
+cofid:17-622	Pesto, vert
+cofid:17-623	Pesto, rouge
+cofid:17-624	Sauce pour pâtes, quatre fromages
+cofid:17-625	Sauce pour pâtes, façon carbonara
+cofid:17-626	Sauce indienne à mijoter, korma ou tikka masala
+cofid:17-627	Sauce indienne à mijoter, autre
+cofid:17-628	Sauce chinoise à mijoter, aigre-douce
+cofid:17-629	Sauce chinoise pour wok
+cofid:17-630	Sauce à mijoter traditionnelle, à base de tomate
+cofid:17-631	Sauce à mijoter traditionnelle, à base de sauce blanche
+cofid:17-654	Mayonnaise, classique, du commerce
+cofid:17-664	Bread sauce (sauce au pain), au lait demi-écrémé, maison
+cofid:17-665	Sauce au fromage, au lait demi-écrémé, maison
+cofid:17-666	Sauce au fromage, en sachet, préparée au lait demi-écrémé, maison
+cofid:17-667	Sauce blanche, salée, au lait demi-écrémé, maison
+cofid:17-677	Sauce apéritive, à la crème aigre, allégée en MG
+cofid:17-678	Sauce brune, réduite en sel et en sucre
+cofid:17-679	Mayonnaise, allégée en MG
+cofid:17-680	Bouillon, en gel
+cofid:17-681	Bouillon de poulet, prêt à l'emploi, du commerce
+cofid:17-701	Vinaigrette
+cofid:17-702	Piccalilli (condiment britannique aux légumes et à la moutarde)
+cofid:17-703	Salad cream (sauce salade britannique)
+cofid:17-704	Salad cream (sauce salade britannique), allégée en MG
+cofid:17-705	Sauce barbecue
+cofid:17-706	Sauce brune fruitée
+cofid:17-707	Sauce à la menthe
+cofid:17-708	Relish (condiment aigre-doux), maïs, concombre ou oignon
+cofid:17-709	Ketchup
+cofid:17-715	Sauce salade, au fromage bleu
+cofid:17-716	Vinaigrette, sans MG
+cofid:17-717	Sauce salade, thousand island
+cofid:17-718	Pickle sucré (condiment britannique aux légumes)
+cofid:17-719	Sauce pimentée
+cofid:17-720	Pâte de curry
+cofid:17-721	Sauce soja, claire et foncée
+cofid:17-722	Sauce tartare
+cofid:17-723	Sauce Worcestershire
+cofid:17-724	Gravy (sauce brune), granulés instantanés
+cofid:17-725	Gravy (sauce brune), granulés instantanés, préparée à l'eau
+cofid:17-769	Sauce barbecue, maison
+cofid:17-771	Bread sauce (sauce au pain), au lait écrémé, maison
+cofid:17-772	Bread sauce (sauce au pain), au lait entier, maison
+cofid:17-773	Sauce au fromage, au lait écrémé, maison
+cofid:17-775	Sauce au fromage, au lait entier, maison
+cofid:17-778	Sauce blanche, salée, au lait écrémé, maison
+cofid:17-779	Sauce blanche, salée, au lait entier, maison
+cofid:17-780	Sauce au fromage, en sachet, préparée au lait écrémé, maison
+cofid:17-781	Sauce au fromage, en sachet, préparée au lait entier, maison
+cofid:17-784	Chutney, aux pommes, maison
+cofid:17-785	Chutney, aux tomates, maison
+cofid:17-787	Vinaigrette, maison
+cofid:17-788	Vinaigrette, huile et citron, maison
+cofid:17-789	Sauce salade, au yaourt, maison
+cofid:17-797	Guacamole, maison
+cofid:17-800	Sauce hollandaise, maison
+cofid:17-809	Mayonnaise, maison
+cofid:17-811	Sauce à la menthe, maison
+cofid:17-815	Sauce à l'oignon, au lait demi-écrémé, maison
+cofid:17-816	Sauce à l'oignon, au lait écrémé, maison
+cofid:17-817	Sauce à l'oignon, au lait entier, maison
+cofid:17-827	Sauce pour pâtes, blanche, au jambon et aux champignons, maison
+cofid:17-832	Raïta (sauce au yaourt), maison
+cofid:17-834	Sauce à base de tomate, maison
+cofid:17-841	Sauce blanche, sucrée, au lait demi-écrémé, maison
+cofid:17-842	Sauce blanche, sucrée, au lait écrémé, maison
+cofid:17-843	Sauce blanche, sucrée, au lait entier, maison
+cofid:17-851	Sauce aux pommes, maison
+cofid:50-1173	Sauce tomate, maison
+cofid:17-049	Glucose liquide, qualité pharmaceutique
+cofid:17-050	Miel
+cofid:17-051	Miel, en rayon
+cofid:17-059	Mélasse
+cofid:17-060	Sucre, roux
+cofid:17-061	Sucre, Demerara
+cofid:17-062	Sucre, glace
+cofid:17-063	Sucre, blanc
+cofid:17-064	Sirop de maïs, brun
+cofid:17-065	Golden syrup (sirop de sucre doré)
+cofid:17-073	Confiture, fruits à graines comestibles
+cofid:17-075	Confiture, allégée en sucres
+cofid:17-078	Marmelade
+cofid:17-091	Chocolat, blanc
+cofid:17-096	Bonbons au chocolat dragéifiés
+cofid:17-098	Truffes au chocolat, au moka, maison
+cofid:17-101	Bonbons, durs
+cofid:17-107	Bonbons gélifiés aux fruits
+cofid:17-114	Guimauves
+cofid:17-116	Nougatine aux cacahuètes, maison
+cofid:17-117	Bonbons à la menthe
+cofid:17-122	Loukoum, sans fruits à coque
+cofid:17-491	Chocolat, noir
+cofid:17-583	Glaçage, à l'eau, maison
+cofid:17-593	Loukoum, aux fruits à coque, maison
+cofid:17-646	Caramels mous, assortis
+cofid:17-647	Bonbons, tendres à mâcher
+cofid:17-648	Chocolat, au lait
+cofid:17-649	Barres et bonbons au caramel, enrobés de chocolat
+cofid:17-650	Chocolat, noir, fourré crème ou fondant à la menthe
+cofid:17-651	Billes de céréales maltées enrobées de chocolat
+cofid:17-657	Bâtonnets biscuit et caramel, enrobés de chocolat
+cofid:17-658	Barre au caramel et aux céréales, enrobée de chocolat
+cofid:17-659	Pâte à tartiner au chocolat
+cofid:17-683	Fudge (caramel tendre), maison
+cofid:17-687	Pâte à tartiner au chocolat et aux noisettes
+cofid:17-688	Confiture, fruits à noyau
+cofid:17-689	Nappage pour glace, saveurs fraise et chocolat
+cofid:17-690	Chocolats, assortis et fourrés
+cofid:17-762	Lemon curd (crème au citron)
+cofid:17-763	Œuf en chocolat fourré au fondant
+cofid:17-765	Mincemeat (garniture sucrée aux fruits secs et épices)
+cofid:17-777	Liquorice allsorts (bonbons assortis à la réglisse)
+cofid:17-783	Glaçage, crème au beurre, maison
+cofid:17-786	Coconut ice (confiserie à la noix de coco), maison
+cofid:17-798	Halva, aux carottes, maison
+cofid:17-799	Halva, à la semoule, maison
+cofid:17-804	Glaçage, fondant, maison
+cofid:17-805	Glaçage, royal, maison
+cofid:17-806	Lemon curd (crème au citron), maison
+cofid:17-814	Nougat, maison
+cofid:17-824	Pastilles gélifiées aux fruits
+cofid:17-826	Black treacle (mélasse noire)
+cofid:17-828	Bonbons, à la poudre acidulée pétillante
+cofid:17-830	Fondants à la menthe, maison
+cofid:17-837	Truffes au chocolat, au rhum, maison
+cofid:17-852	Mincemeat (garniture sucrée aux fruits secs et épices), végétarien, maison
+cofid:18-002	Bœuf, maigre, moyen, cru, très paré
+cofid:18-003	Bœuf, gras, moyen, cru
+cofid:18-004	Bœuf, gras, moyen, cru, très paré
+cofid:18-005	Bœuf, gras, moyen, cuit
+cofid:18-006	Bœuf, steak à braiser, cru, maigre
+cofid:18-007	Bœuf, steak à braiser, cru, maigre et gras
+cofid:18-008	Bœuf, steak à braiser, braisé, maigre
+cofid:18-009	Bœuf, steak à braiser, braisé, maigre et gras
+cofid:18-010	Bœuf, steak à braiser, cuit lentement, maigre
+cofid:18-011	Bœuf, steak à braiser, cuit lentement, maigre et gras
+cofid:18-012	Bœuf, poitrine, crue, maigre
+cofid:18-013	Bœuf, poitrine, crue, maigre et gras
+cofid:18-014	Bœuf, poitrine, cuite à l'eau, maigre
+cofid:18-015	Bœuf, poitrine, cuite à l'eau, maigre et gras
+cofid:18-016	Bœuf, filet, cru, maigre
+cofid:18-017	Bœuf, filet, cru, maigre et gras
+cofid:18-020	Bœuf, filet, grillé, maigre
+cofid:18-021	Bœuf, filet, grillé, maigre et gras
+cofid:18-022	Bœuf, filet, de restaurant grill, maigre
+cofid:18-023	Bœuf, filet, de restaurant grill, maigre et gras
+cofid:18-024	Bœuf, flanchet, cru, maigre
+cofid:18-025	Bœuf, flanchet, cru, maigre et gras
+cofid:18-026	Bœuf, flanchet, rôti en cocotte, maigre
+cofid:18-027	Bœuf, flanchet, rôti en cocotte, maigre et gras
+cofid:18-028	Bœuf, côte, crue, maigre
+cofid:18-029	Bœuf, côte, crue, maigre et gras
+cofid:18-030	Bœuf, côte, cuite au micro-ondes, maigre
+cofid:18-031	Bœuf, côte, cuite au micro-ondes, maigre et gras
+cofid:18-033	Bœuf, côte, rôtie, maigre
+cofid:18-034	Bœuf, côte, rôtie, maigre et gras
+cofid:18-037	Bœuf, viande hachée, cuite au micro-ondes
+cofid:18-039	Bœuf, viande hachée, surgelée, cuite à l'étouffée
+cofid:18-042	Bœuf, steak haché, cuit au barbecue
+cofid:18-043	Bœuf, rumsteck, cru, maigre
+cofid:18-045	Bœuf, rumsteck, cuit au barbecue, maigre
+cofid:18-046	Bœuf, rumsteck, cuit au barbecue, maigre et gras
+cofid:18-050	Bœuf, rumsteck, de restaurant grill, maigre
+cofid:18-051	Bœuf, rumsteck, de restaurant grill, maigre et gras
+cofid:18-054	Bœuf, gîte à la noix, cru, maigre
+cofid:18-055	Bœuf, gîte à la noix, cru, maigre et gras
+cofid:18-056	Bœuf, gîte à la noix, rôti en cocotte, maigre
+cofid:18-057	Bœuf, gîte à la noix, rôti en cocotte, maigre et gras
+cofid:18-058	Bœuf, gîte à la noix, salé, cru, maigre
+cofid:18-059	Bœuf, gîte à la noix, salé, cru, maigre et gras
+cofid:18-060	Bœuf, gîte à la noix, salé, cuit à l'eau, maigre
+cofid:18-061	Bœuf, gîte à la noix, salé, cuit à l'eau, maigre et gras
+cofid:18-062	Bœuf, rôti de faux-filet, rôti, maigre
+cofid:18-063	Bœuf, rôti de faux-filet, rôti, maigre et gras
+cofid:18-064	Bœuf, faux-filet, cru, maigre
+cofid:18-065	Bœuf, faux-filet, cru, maigre et gras
+cofid:18-068	Bœuf, faux-filet, grillé saignant, maigre
+cofid:18-069	Bœuf, faux-filet, grillé saignant, maigre et gras
+cofid:18-070	Bœuf, faux-filet, grillé saignant à point, maigre
+cofid:18-071	Bœuf, faux-filet, grillé saignant à point, maigre et gras
+cofid:18-072	Bœuf, faux-filet, grillé bien cuit, maigre
+cofid:18-073	Bœuf, faux-filet, grillé bien cuit, maigre et gras
+cofid:18-074	Bœuf, faux-filet, de restaurant grill, maigre
+cofid:18-075	Bœuf, faux-filet, de restaurant grill, maigre et gras
+cofid:18-076	Bœuf, morceau à mijoter, cru, maigre
+cofid:18-077	Bœuf, morceau à mijoter, cru, maigre et gras
+cofid:18-078	Bœuf, morceau à mijoter, cuit à l'autocuiseur, maigre
+cofid:18-079	Bœuf, morceau à mijoter, cuit à l'autocuiseur, maigre et gras
+cofid:18-080	Bœuf, morceau à mijoter, cuit à l'étouffée, maigre
+cofid:18-081	Bœuf, morceau à mijoter, cuit à l'étouffée, maigre et gras
+cofid:18-082	Bœuf, morceau à mijoter, surgelé, cuit à l'étouffée, maigre
+cofid:18-083	Bœuf, morceau à mijoter, surgelé, cuit à l'étouffée, maigre et gras
+cofid:18-084	Bœuf, tende de tranche, crue, maigre
+cofid:18-085	Bœuf, tende de tranche, crue, maigre et gras
+cofid:18-086	Bœuf, tende de tranche, cuite au micro-ondes, maigre
+cofid:18-087	Bœuf, tende de tranche, cuite au micro-ondes, maigre et gras
+cofid:18-088	Bœuf, tende de tranche, rôtie saignante à point, maigre
+cofid:18-089	Bœuf, tende de tranche, rôtie saignante à point, maigre et gras
+cofid:18-090	Bœuf, tende de tranche, rôtie bien cuite, maigre
+cofid:18-091	Bœuf, tende de tranche, rôtie bien cuite, maigre et gras
+cofid:18-094	Veau, viande hachée, crue
+cofid:18-095	Veau, viande hachée, cuite à l'étouffée
+cofid:18-097	Agneau, maigre, moyen, cru, très paré
+cofid:18-098	Agneau, gras, moyen, cru
+cofid:18-099	Agneau, gras, moyen, cru, très paré
+cofid:18-100	Agneau, gras, moyen, cuit
+cofid:18-101	Agneau, côtes découvertes, crues, maigre et gras
+cofid:18-103	Agneau, côtes découvertes, cuites au barbecue, maigre
+cofid:18-105	Agneau, côtes découvertes, cuites au barbecue, maigre et gras
+cofid:18-107	Agneau, côtes découvertes, grillées, maigre
+cofid:18-109	Agneau, côtes découvertes, grillées, maigre et gras
+cofid:18-111	Agneau, poitrine, crue, maigre
+cofid:18-112	Agneau, poitrine, crue, maigre et gras
+cofid:18-113	Agneau, poitrine, rôtie, maigre
+cofid:18-114	Agneau, poitrine, rôtie, maigre et gras
+cofid:18-115	Agneau, côtes de selle, crues, maigre et gras
+cofid:18-117	Agneau, côtes de selle, poêlées, maigre
+cofid:18-119	Agneau, côtes de selle, poêlées, maigre et gras
+cofid:18-121	Agneau, steaks de selle, crus, maigre et gras
+cofid:18-122	Agneau, steaks de selle, poêlés, maigre et gras
+cofid:18-124	Agneau, tranches de gigot, grillées, maigre et gras
+cofid:18-126	Agneau, gigot, moitié côté filet, braisé, maigre
+cofid:18-127	Agneau, gigot, moitié côté filet, braisé, maigre et gras
+cofid:18-128	Agneau, gigot, moitié côté souris, rôti en cocotte, maigre
+cofid:18-129	Agneau, gigot, moitié côté souris, rôti en cocotte, maigre et gras
+cofid:18-131	Agneau, rôti de gigot, rôti, maigre
+cofid:18-132	Agneau, rôti de gigot, rôti, maigre et gras
+cofid:18-133	Agneau, steaks de gigot, grillés, maigre
+cofid:18-134	Agneau, steaks de gigot, grillés, maigre et gras
+cofid:18-137	Agneau, gigot entier, rôti bien cuit, maigre
+cofid:18-138	Agneau, gigot entier, rôti bien cuit, maigre et gras
+cofid:18-141	Agneau, côtes filets, grillées, maigre
+cofid:18-145	Agneau, côtes filets, cuites au micro-ondes, maigre
+cofid:18-147	Agneau, côtes filets, cuites au micro-ondes, maigre et gras
+cofid:18-149	Agneau, côtes filets, rôties, maigre
+cofid:18-151	Agneau, côtes filets, rôties, maigre et gras
+cofid:18-153	Agneau, rôti de filet, cru, maigre et gras
+cofid:18-155	Agneau, rôti de filet, rôti, maigre
+cofid:18-156	Agneau, rôti de filet, rôti, maigre et gras
+cofid:18-159	Agneau, viande hachée, cuite à l'étouffée
+cofid:18-160	Agneau, filet de collier, cru, maigre
+cofid:18-161	Agneau, filet de collier, cru, maigre et gras
+cofid:18-162	Agneau, filet de collier, en tranches, grillé, maigre
+cofid:18-163	Agneau, filet de collier, en tranches, grillé, maigre et gras
+cofid:18-166	Agneau, carré, cru, maigre et gras
+cofid:18-168	Agneau, carré, rôti, maigre
+cofid:18-169	Agneau, carré, rôti, maigre et gras
+cofid:18-170	Agneau, épaule, crue, maigre et gras
+cofid:18-172	Agneau, épaule, en cubes, brochettes, grillée, maigre et gras
+cofid:18-173	Agneau, épaule, moitié côté palette, rôtie en cocotte, maigre
+cofid:18-174	Agneau, épaule, moitié côté palette, rôtie en cocotte, maigre et gras
+cofid:18-175	Agneau, épaule, moitié côté jarret, braisée, maigre
+cofid:18-176	Agneau, épaule, moitié côté jarret, braisée, maigre et gras
+cofid:18-177	Agneau, rôti d'épaule, rôti, maigre
+cofid:18-178	Agneau, rôti d'épaule, rôti, maigre et gras
+cofid:18-179	Agneau, épaule entière, rôtie, maigre
+cofid:18-180	Agneau, épaule entière, rôtie, maigre et gras
+cofid:18-182	Agneau, morceau à mijoter, cru, maigre et gras
+cofid:18-184	Agneau, morceau à mijoter, cuit à l'autocuiseur, maigre
+cofid:18-185	Agneau, morceau à mijoter, cuit à l'autocuiseur, maigre et gras
+cofid:18-186	Agneau, morceau à mijoter, cuit à l'étouffée, maigre
+cofid:18-187	Agneau, morceau à mijoter, cuit à l'étouffée, maigre et gras
+cofid:18-188	Agneau, de Nouvelle-Zélande, gigot entier, réfrigéré, rôti, maigre
+cofid:18-189	Agneau, de Nouvelle-Zélande, gigot entier, réfrigéré, rôti, maigre et gras
+cofid:18-191	Agneau, de Nouvelle-Zélande, gigot entier, surgelé, rôti, maigre
+cofid:18-192	Agneau, de Nouvelle-Zélande, gigot entier, surgelé, rôti, maigre et gras
+cofid:18-194	Agneau, de Nouvelle-Zélande, côtes filets, surgelées, grillées, maigre
+cofid:18-196	Agneau, de Nouvelle-Zélande, côtes filets, surgelées, grillées, maigre et gras
+cofid:18-198	Agneau, de Nouvelle-Zélande, viande hachée, surgelée, cuite à l'étouffée
+cofid:18-199	Agneau, de Nouvelle-Zélande, épaule entière, surgelée, rôtie, maigre
+cofid:18-200	Agneau, de Nouvelle-Zélande, épaule entière, surgelée, rôtie, maigre et gras
+cofid:18-216	Porc, couenne grillée (crackling), cuite
+cofid:18-379	Lièvre, chair seule, cuit à l'étouffée
+cofid:18-387	Lapin, chair seule, cru
+cofid:18-388	Lapin, chair seule, cuit à l'étouffée
+cofid:18-390	Venaison, chair seule, crue
+cofid:18-392	Cervelle d'agneau, cuite à l'eau
+cofid:18-393	Abats de poulet, crus
+cofid:18-394	Abats de poulet, cuits à l'eau
+cofid:18-395	Abats de dinde, cuits à l'eau
+cofid:18-396	Cœur d'agneau, cru
+cofid:18-398	Cœur de bœuf, cru
+cofid:18-399	Cœur de bœuf, cuit à l'étouffée
+cofid:18-400	Cœur de porc, cru
+cofid:18-401	Cœur de porc, cuit à l'étouffée
+cofid:18-402	Rognon d'agneau, cru
+cofid:18-404	Rognon de bœuf, cru
+cofid:18-405	Rognon de bœuf, cuit à l'étouffée
+cofid:18-406	Rognon de porc, cru
+cofid:18-407	Rognon de porc, poêlé
+cofid:18-408	Rognon de porc, cuit à l'étouffée
+cofid:18-409	Foie de veau, cru
+cofid:18-411	Foie de poulet, cru
+cofid:18-413	Foie d'agneau, cru
+cofid:18-415	Foie de bœuf, cru
+cofid:18-416	Foie de bœuf, cuit à l'étouffée
+cofid:18-417	Foie de porc, cru
+cofid:18-418	Foie de porc, cuit à l'étouffée
+cofid:18-419	Queue de bœuf, crue
+cofid:18-420	Queue de bœuf, chair seule, cuite à l'étouffée avec sel ajouté
+cofid:18-421	Ris d'agneau, cru
+cofid:18-423	Langue d'agneau, crue
+cofid:18-424	Langue de bœuf, chair seule, en saumure, crue
+cofid:18-425	Langue de bœuf, chair seule, en saumure, cuite à l'étouffée
+cofid:18-426	Langue de bœuf, chair seule, cuite à l'étouffée
+cofid:18-427	Langue de mouton, chair seule, cuite à l'étouffée
+cofid:18-428	Tripes, préparées, crues
+cofid:18-429	Porc, pieds et queues, cuits à l'eau avec sel ajouté
+cofid:18-468	Bœuf, maigre, moyen, cru
+cofid:18-469	Bœuf, viande hachée, crue
+cofid:18-471	Bœuf, rumsteck, cru, maigre et gras
+cofid:18-474	Bœuf, rumsteck, grillé, maigre
+cofid:18-475	Agneau, maigre, moyen, cru
+cofid:18-476	Agneau, côtes filets, crues, maigre et gras
+cofid:18-477	Agneau, côtes filets, grillées, maigre et gras
+cofid:18-478	Agneau, moyen, cru, maigre et gras
+cofid:18-479	Agneau, gigot entier, rôti, maigre
+cofid:18-480	Agneau, gigot entier, rôti, maigre et gras
+cofid:18-481	Agneau, viande hachée, crue
+cofid:18-486	Veau, escalope, crue
+cofid:18-491	Venaison, rôtie
+cofid:18-492	Cœur d'agneau, rôti
+cofid:18-507	Bœuf, viande hachée, très maigre, cuite à l'étouffée
+cofid:18-508	Bœuf, viande hachée, très maigre, crue
+cofid:18-510	Porc, médaillons de filet mignon, crus, maigre
+cofid:18-511	Porc, médaillons de filet mignon, crus, maigre et gras
+cofid:18-512	Porc, rôti de jambon, cru, maigre
+cofid:18-513	Porc, rôti de jambon, cru, maigre et gras, paré
+cofid:18-514	Porc, rôti de jambon, cru, maigre et gras
+cofid:18-515	Porc, jambon frais entier, rôti, maigre
+cofid:18-516	Porc, jambon frais entier, rôti, maigre et gras, paré
+cofid:18-517	Porc, jambon frais entier, rôti, maigre et gras
+cofid:18-518	Porc, médaillons de longe, crus, maigre
+cofid:18-519	Porc, médaillons de longe, crus, maigre et gras
+cofid:18-520	Porc, médaillons de longe, crus, maigre et gras, paré
+cofid:18-521	Porc, tranches de longe, crues, maigre
+cofid:18-522	Porc, tranches de longe, crues, maigre et gras
+cofid:18-523	Porc, tranches de longe, crues, maigre et gras, paré
+cofid:18-524	Porc, tranches de longe, grillées, maigre
+cofid:18-525	Porc, tranches de longe, grillées, maigre et gras, paré
+cofid:18-526	Porc, tranches de longe, grillées, maigre et gras
+cofid:18-527	Porc, en dés, mijoté, maigre
+cofid:18-528	Porc, en dés, mijoté, maigre et gras
+cofid:18-529	Porc, en dés, cru, maigre
+cofid:18-530	Porc, en dés, cru, maigre et gras
+cofid:18-531	Porc, médaillons de filet mignon, grillés, maigre
+cofid:18-532	Porc, médaillons de filet mignon, grillés, maigre et gras
+cofid:18-534	Porc, côtes de longe, grillées, maigre
+cofid:18-535	Porc, côtes de longe, grillées, maigre et gras
+cofid:18-536	Porc, côtes de longe, crues, maigre et gras
+cofid:18-540	Porc, brochettes (en dés), grillées, maigre
+cofid:18-541	Porc, brochettes (en dés), grillées, maigre et gras
+cofid:18-542	Porc, côtes d'échine, braisées, maigre
+cofid:18-543	Porc, côtes d'échine, braisées, maigre et gras
+cofid:18-545	Porc, côtes d'échine, crues, maigre et gras
+cofid:18-547	Porc, échine entière, rôtie en cocotte, maigre
+cofid:18-548	Porc, échine entière, rôtie en cocotte, maigre et gras
+cofid:18-549	Porc, échine entière, crue, maigre et gras
+cofid:18-551	Porc, tranches d'échine, grillées, maigre et gras
+cofid:18-554	Porc, tranches d'échine, crues, maigre et gras
+cofid:18-555	Porc, poitrine entière, rôtie, maigre et gras
+cofid:18-556	Porc, poitrine (entière ou en tranches), grillée, maigre et gras
+cofid:18-557	Porc, poitrine (entière ou en tranches), crue, maigre et gras
+cofid:18-559	Porc, graisse, moyenne, cuite
+cofid:18-600	Porc, graisse, moyenne, crue
+cofid:18-601	Porc, épaule entière (palette), crue, maigre
+cofid:18-602	Porc, épaule entière (palette), crue, maigre et gras
+cofid:18-603	Porc, épaule entière (palette), rôtie, maigre
+cofid:18-604	Porc, épaule entière (palette), rôtie, maigre et gras
+cofid:18-605	Porc, tranches de longe, cuites à l'étouffée, maigre
+cofid:18-606	Porc, viande hachée, crue
+cofid:18-607	Porc, viande hachée, cuite à l'étouffée
+cofid:18-608	Porc, maigre, moyenne, cru
+cofid:18-609	Porc, travers, crus, maigre et gras
+cofid:18-610	Porc, côtes de longe, rôties, maigre et gras
+cofid:18-612	Porc, tranches de longe, cuites à l'étouffée, maigre et gras
+cofid:18-613	Porc, côtes de longe, rôties, maigre
+cofid:19-490	Burger de bœuf (steak), 98-99 % bœuf, frit à l'huile végétale
+cofid:19-491	Burger de bœuf (steak), 98-99 % bœuf, grillé
+cofid:19-492	Burger de bœuf (steak), 98-99 % bœuf, cru
+cofid:19-546	Burger de bœuf (steak), 62-85 % bœuf, grillé
+cofid:19-651	Burger de bœuf (steak), 62-85 % bœuf, cru
+cofid:50-502	Tripes, préparées, cuites à l'étouffée dans du lait
+cofid:18-289	Poulet, viande brune, crue
+cofid:18-290	Poulet, viande blanche, crue
+cofid:18-292	Poulet, peau, crue
+cofid:18-293	Poulet, quartier arrière (cuisse), cru, viande et peau
+cofid:18-295	Poulet, quartier avant (aile et blanc), cru, viande et peau
+cofid:18-297	Poulet, entier, cru, viande et peau
+cofid:18-299	Poulet, nourri au maïs, cru, viande brune seule
+cofid:18-300	Poulet, nourri au maïs, cru, viande blanche seule
+cofid:18-301	Poulet, nourri au maïs, cru, viande seule
+cofid:18-302	Poulet, nourri au maïs, cru, peau seule
+cofid:18-303	Poulet, entier, nourri au maïs, cru, viande et peau
+cofid:18-305	Coquelet, cru, viande et peau
+cofid:18-307	Poulet, blanc, mijoté, viande seule
+cofid:18-308	Poulet, blanc, mijoté, viande et peau
+cofid:18-310	Poulet, pilons, mijotés, viande seule
+cofid:18-311	Poulet, pilons, mijotés, viande et peau
+cofid:18-313	Poulet, quartier arrière (cuisse), mijoté, viande seule
+cofid:18-314	Poulet, quartier arrière (cuisse), mijoté, viande et peau
+cofid:18-316	Poulet, peau, mijotée
+cofid:18-317	Poulet, hauts de cuisse, mijotés, viande et peau
+cofid:18-319	Poulet, hauts de cuisse, en dés, mijotés, viande seule
+cofid:18-320	Poulet, quartier avant (aile et blanc), mijoté, viande seule
+cofid:18-321	Poulet, quartier avant (aile et blanc), mijoté, viande et peau
+cofid:18-323	Poulet, blanc, grillé sans peau, viande seule
+cofid:18-324	Poulet, blanc, grillé avec peau, viande seule
+cofid:18-325	Poulet, blanc, grillé, viande et peau
+cofid:18-327	Poulet, morceaux, non panés, frits en bain d'huile, viande et peau
+cofid:18-329	Poulet, viande brune, rôtie
+cofid:18-330	Poulet, viande blanche, rôtie
+cofid:18-331	Poulet, viande, moyenne, rôtie
+cofid:18-332	Poulet, peau, rôtie ou grillée, sèche
+cofid:18-333	Poulet, peau, rôtie ou grillée, moelleuse
+cofid:18-334	Poulet, pilons, rôtis, viande seule
+cofid:18-335	Poulet, pilons, rôtis, viande et peau
+cofid:18-337	Poulet, quartier arrière (cuisse), rôti, viande et peau
+cofid:18-339	Poulet, quartier avant (aile et blanc), rôti, viande et peau
+cofid:18-341	Poulet, entier, rôti, viande et peau
+cofid:18-343	Poulet, nourri au maïs, rôti, viande brune seule
+cofid:18-344	Poulet, nourri au maïs, rôti, viande blanche seule
+cofid:18-345	Poulet, nourri au maïs, rôti, viande seule
+cofid:18-346	Poulet, entier, nourri au maïs, rôti, viande et peau
+cofid:18-348	Dinde, viande brune, crue
+cofid:18-349	Dinde, viande blanche, crue
+cofid:18-350	Dinde, viande, moyenne, crue
+cofid:18-351	Dinde, peau, crue
+cofid:18-352	Dinde, entière, crue
+cofid:18-354	Dinde, viande hachée, cuite à l'étouffée
+cofid:18-355	Dinde, hauts de cuisse, en dés, mijotés, viande seule
+cofid:18-356	Dinde, blanc (filet), grillé, viande seule
+cofid:18-358	Dinde, viande brune, rôtie
+cofid:18-359	Dinde, viande blanche, rôtie
+cofid:18-360	Dinde, auto-arrosante, viande blanche, rôtie
+cofid:18-361	Dinde, viande, moyenne, rôtie
+cofid:18-362	Dinde, peau, sèche, rôtie
+cofid:18-363	Dinde, peau, moelleuse, rôtie
+cofid:18-364	Dinde, pilons, rôtis, viande seule
+cofid:18-365	Dinde, pilons, rôtis, viande et peau
+cofid:18-367	Dinde, entière, rôtie, viande et peau
+cofid:18-371	Canard, cru, viande, gras et peau
+cofid:18-372	Canard, rôti, viande seule
+cofid:18-374	Canard, rôti, viande, gras et peau
+cofid:18-375	Oie, crue, viande, gras et peau
+cofid:18-376	Oie, rôtie, viande, gras et peau
+cofid:18-377	Grouse (tétras), rôtie, viande seule
+cofid:18-381	Perdrix, rôtie, viande seule
+cofid:18-383	Faisan, rôti, viande seule
+cofid:18-385	Pigeon, rôti, viande seule
+cofid:18-488	Poulet, viande, moyenne, crue
+cofid:18-489	Canard, cru, viande seule
+cofid:18-490	Canard, croustillant à la chinoise, viande et peau
+cofid:18-502	Burger de poulet ou dinde (steak), pané, du commerce, grillé
+cofid:18-503	Poulet ou dinde, morceaux, panés, cuits au four
+cofid:18-504	Poulet, blanc ou steak, pané, cuit au four

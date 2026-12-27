@@ -257,6 +257,11 @@ function i18nPage() {
   if (document.body) { i18nTree(document.body); i18nWeek(document.body); }
 }
 const i18nWait = on => { if (typeof document !== "undefined") document.documentElement.classList.toggle("i18n-wait", on); };
+// textes de la langue + noms officiels des aliments du pays (aliments.js, alDico) : d'abord ceux de la même langue, en dernier l'anglais de secours
+function i18nUse() {
+  const c = i18nChain(I18N.lang), n = typeof AL === "object" && AL.dico && AL.dico.lang === I18N.lang ? AL.dico : null;
+  I18N.chain = n && c.length ? [n.avant, ...c, n.apres] : c; i18nObserve(); i18nPage();
+}
 // Applique la langue courante. I18N.ready : textes de l'app prêts ; I18N.contentReady : fiches et aliments aussi.
 function i18nApply() {
   const lang = I18N.lang = curLang(); I18N.chain = [];
@@ -265,11 +270,11 @@ function i18nApply() {
   document.documentElement.dir = langInfo(lang).rtl ? "rtl" : "ltr"; // droite à gauche (arabe, plus tard)
   try { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: "lang", lang })); } catch (e) {} // écrans natifs de l'app iPhone
   if (lang.startsWith("fr")) { I18N.ready = I18N.contentReady = Promise.resolve(true); return; }
-  const same = () => I18N.lang === lang, use = () => { I18N.chain = i18nChain(lang); i18nObserve(); i18nPage(); };
+  const same = () => I18N.lang === lang, use = i18nUse;
   // page cachée le temps de lire la langue (quelques centièmes), jamais plus d'1,5 s : pas de français qui clignote
   i18nWait(true); const stop = setTimeout(() => i18nWait(false), 1500);
   I18N.ready = i18nLoad(lang, "").then(ok => { if (same() && ok) use(); return ok; }).finally(() => { clearTimeout(stop); if (same()) i18nWait(false); });
-  I18N.contentReady = I18N.ready.then(ok => ok ? i18nLoad(lang, ".contenu") : false).then(ok => { if (same() && ok) { use(); if (typeof alChanged === "function") alChanged(); } return ok; });
+  I18N.contentReady = I18N.ready.then(ok => ok ? i18nLoad(lang, ".contenu") : false).then(ok => { if (same() && ok) { use(); if (typeof alChanged === "function") alChanged(); } if (same() && typeof alLoad === "function" && typeof AL === "object" && AL.key) alLangue(); return ok; });
 }
 // Formats : nombres et dates à la façon de la langue (pour le code qui veut écrire lui-même).
 function fmtNum(x, dec) { return Number(x).toLocaleString(I18N.lang, { maximumFractionDigits: dec == null ? 1 : dec, minimumFractionDigits: 0 }); }

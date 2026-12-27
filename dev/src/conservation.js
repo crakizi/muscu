@@ -180,6 +180,6 @@ function csProp(name, o) {
 function csKind(name, cat, zone) { return csProp(name, { cat, zone }).kind; }
 // les mots imprimés sur les paquets du pays
 function csWords(pays) {
-  const W = { FR: ["à consommer jusqu'au", "de préférence avant"], ES: ["consumir antes de", "consumir preferentemente antes de"], US: ["use by", "best by"], GB: ["use by", "best before"] };
+  const W = { FR: ["à consommer jusqu'au", "de préférence avant"], ES: ["consumir antes de", "consumir preferentemente antes de"], US: ["use by", "best by"], GB: ["use by", "best before"], DE: ["zu verbrauchen bis", "mindestens haltbar bis"] };
   const w = W[pays || (typeof pnRegion === "function" ? pnRegion() : "FR")] || W.FR; return { dlc: w[0], ddm: w[1] };
 }

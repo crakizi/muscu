@@ -92,6 +92,7 @@ function PN() {
       FR: ["Lidl", "Aldi", "Carrefour", "E.Leclerc", "Intermarché", "Auchan", "Super U", "Monoprix", "Picard", "Marché"],
       ES: ["Mercadona", "Lidl", "Carrefour", "Dia", "Alcampo", "Aldi", "Eroski", "Mercado"],
       US: ["Walmart", "Costco", "Trader Joe's", "Kroger", "Target", "Aldi", "Whole Foods"],
+      DE: ["Edeka", "Rewe", "Aldi", "Lidl", "Kaufland", "Penny", "Netto"],
       GB: ["Tesco", "Sainsbury's", "Asda", "Aldi", "Lidl", "Morrisons"],
       _: ["Lidl", "Aldi", "Carrefour", "Marché"]
     },

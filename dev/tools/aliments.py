@@ -4,15 +4,19 @@
 #     https://ciqual.anses.fr/ (page « Téléchargement »), https://doi.org/10.57745/RDMHWY
 #   - États-Unis : USDA FoodData Central, Foundation Foods (octobre 2026) et SR Legacy (avril 2018), domaine public (CC0 1.0),
 #     https://fdc.nal.usda.gov/download-datasets/
-# Produit : dev/aliments/fr.json, dev/aliments/us.json, dev/aliments/es.json (mots espagnols pour la recherche),
+#   - Royaume-Uni (CoFID 2021) et Allemagne (BLS 4.0) depuis le 27/12/2026 : aliments_europe.py.
+# Produit : dev/aliments/fr.json, dev/aliments/us.json, dev/aliments/gb.json, dev/aliments/de.json, dev/aliments/es.json (mots espagnols pour la recherche),
 #           dev/tools/aliments_corresp.json (les 86 aliments de data.js → nouvelle fiche), dev/tools/aliments_a_verifier.json.
 # Lancer : cd dev && python3 -I tools/aliments.py --brut <dossier aliments-brut>
 #   (par défaut : <dépôt>/.private/donnees/aliments-brut). Les fichiers bruts sont des données non sûres : ils sont lus
 #   par leur chemin, jamais exécutés, et leur empreinte SHA-256 est vérifiée avant la lecture.
 import argparse, csv, hashlib, io, json, os, re, sys, unicodedata, zipfile
 import xml.etree.ElementTree as ET
+from concurrent.futures import ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import aliments_europe as EU  # noqa: E402
 DEV = os.path.dirname(HERE)
 REPO = os.path.dirname(DEV)
 OUT = os.path.join(DEV, 'aliments')
@@ -35,7 +39,19 @@ SOURCES = {
     'url': 'https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip',
     'telecharge': '2026-12-18', 'octets': 6074592,
     'sha256': 'b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0'},
+  'cofid': {
+    'fichier': 'cofid/cofid-2021.xlsx',
+    'url': 'https://assets.publishing.service.gov.uk/media/60538b91e90e07527df82ae4/McCance_Widdowsons_Composition_of_Foods_Integrated_Dataset_2021..xlsx',
+    'telecharge': '2026-12-27', 'octets': 4629542,
+    'sha256': '436e9445ef2adb2a75f3d7edd51302de3adad25385f9795fc94ba58bd030e97d'},
+  'bls': {
+    'fichier': 'bls/BLS_4_0_2025_DE.zip',
+    'url': 'https://www.blsdb.de/download',
+    'telecharge': '2026-12-27', 'octets': 14263306,
+    'sha256': '12b7a6ba62807ec9b301eb276f897dc85f99b2292311618dec3749a12d984c91'},
 }
+# date écrite dans chaque fichier ; la changer (et AL_VERSION dans aliments.js) quand son contenu change : les appareils le rechargent
+FABRIQUE = {'fr': '2026-12-18', 'us': '2026-12-27', 'gb': '2026-12-27', 'de': '2026-12-27'}
 # Ce qui est écrit dans chaque fichier de pays (affiché dans Profil › « Sources des données » au lot L2).
 CITATIONS = {
   'ciq': {'nom': 'Table Ciqual 2025 (Anses)', 'citation': 'Anses. 2025. Table de composition nutritionnelle des aliments Ciqual',
@@ -47,6 +63,13 @@ CITATIONS = {
   'usda-sr': {'nom': 'USDA FoodData Central, SR Legacy', 'citation': 'U.S. Department of Agriculture, Agricultural Research Service. FoodData Central',
               'url': 'https://fdc.nal.usda.gov/', 'licence': 'Domaine public (CC0 1.0)',
               'licence_url': 'https://creativecommons.org/publicdomain/zero/1.0/', 'mise_a_jour': '2018-04'},
+  'cofid': {'nom': 'Composition of foods integrated dataset (CoFID) 2021', 'citation': "Public Health England. 2021. McCance and Widdowson's Composition of foods integrated dataset. "
+            'Contains public sector information licensed under the Open Government Licence v3.0.',
+            'url': 'https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid', 'licence': 'Open Government Licence v3.0',
+            'licence_url': 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/', 'mise_a_jour': '2021-03-19'},
+  'bls': {'nom': 'Bundeslebensmittelschlüssel (BLS) 4.0', 'citation': 'Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0, Deutsche Nährstoffdatenbank. Karlsruhe. '
+          'DOI 10.25826/Data20251217-134202-0. Sélection, valeurs arrondies.',
+          'url': 'https://www.blsdb.de/', 'licence': 'CC BY 4.0', 'licence_url': 'https://creativecommons.org/licenses/by/4.0/', 'mise_a_jour': '2025-12-17'},
 }
 
 # Clés reprises de l'app (NUTR_KEYS de core.js, repères de nutrition.js) : rien de neuf à brancher au lot L2.
@@ -420,7 +443,8 @@ def kcal_ecart(v, src):
   att = kcal_attendu(v)
   if att is None or v['kcal'] is None: return None
   fib = v['fib'] or 0
-  att += (2 * fib + 2.4 * (v.get('polyols') or 0) + 3 * (v.get('acides') or 0)) if src == 'ciq' else -2 * fib
+  if src == 'cofid': att -= 0.25 * v['c']  # table britannique : glucides comptés en « équivalent glucose », 3,75 kcal/g, fibres non comptées
+  else: att += (2 * fib + 2.4 * (v.get('polyols') or 0) + 3 * (v.get('acides') or 0)) if src == 'ciq' else (2 * fib - 1.6 * (v.get('polyols') or 0) + 3 * (v.get('acides') or 0)) if src == 'bls' else -2 * fib  # BLS : polyols déjà dans les glucides
   if abs(att - v['kcal']) <= 8: return 0
   return abs(att - v['kcal']) / max(v['kcal'], 1)
 
@@ -428,22 +452,23 @@ def kcal_ecart(v, src):
 def ligne(f):
   return [f['id'], f['nom'], f.get('es'), f['etat'], f['famille'], f['src']] + [rnd(f['v'][k]) for k in MACROS + MICROS]
 
-def ecrire(pays, fiches, champs_en=False):
+def ecrire(pays, fiches):
+  plus = {'us': ['en', 'portion'], 'gb': ['en', 'portion'], 'de': ['en', 'de', 'portion']}.get(pays, [])
   srcs = sorted({f['src'] for f in fiches})
-  doc = {'format': 1, 'pays': pays, 'fabrique': '2026-12-18',
+  doc = {'format': 1, 'pays': pays, 'fabrique': FABRIQUE[pays],
          'sources': {s: CITATIONS[s] for s in srcs},
-         'champs': CHAMPS + (['en'] if champs_en else []),
+         'champs': CHAMPS + plus,
          'unites': {'kcal': 'kcal/100 g', 'p': 'g/100 g', 'c': 'g/100 g', 'f': 'g/100 g', 'fib': 'g/100 g', 'sugar': 'g/100 g',
                     'satfat': 'g/100 g', 'salt': 'g/100 g', **{k: ('µg' if k in ('vitA', 'vitD', 'folate', 'vitB12') else 'mg') + '/100 g' for k in MICROS}},
          'note': 'Valeurs pour 100 g de partie comestible. null = valeur inconnue dans la source (jamais 0 inventé) ; '
                  '« traces » et « < x » de la source sont comptés 0. etat : cru, cuit ou vide (sans objet ou inconnu).',
          'familles': {k: FAMILLES[k] for k in sorted({f['famille'] for f in fiches})},
-         'aliments': [ligne(f) + ([f['en']] if champs_en else []) for f in fiches]}
+         'aliments': [ligne(f) + [f.get(k) for k in plus] for f in fiches]}
   txt = json.dumps(doc, ensure_ascii=False, separators=(',', ':'))
   # une ligne par aliment : lisible dans un diff, à peine plus lourd
   txt = txt.replace('"aliments":[[', '"aliments":[\n[').replace('],[', '],\n[')
   path = os.path.join(OUT, pays + '.json')
-  with open(path, 'w', encoding='utf-8') as fh: fh.write(txt + '\n')
+  with open(path, 'w', encoding='utf-8', newline='\n') as fh: fh.write(txt + '\n')
   return path, len(txt.encode('utf-8')) + 1
 
 # --- noms espagnols (Espagne) ----------------------------------------------------------------------------------------
@@ -493,7 +518,7 @@ def ecrire_mots_es(out):
          'mots': {k: sorted(v) for k, v in sorted(mots.items())}}
   path = os.path.join(out, 'es.json')
   txt = json.dumps(doc, ensure_ascii=False, separators=(',', ':')).replace('],"', '],\n"')
-  with open(path, 'w', encoding='utf-8') as fh: fh.write(txt + '\n')
+  with open(path, 'w', encoding='utf-8', newline='\n') as fh: fh.write(txt + '\n')
   return path, len(txt.encode('utf-8')) + 1
 
 # --- les 86 aliments de data.js (FOODS_BASE) → fiche Ciqual ----------------------------------------------------------
@@ -554,7 +579,7 @@ def correspondance(fiches, path):
   doc = {'fabrique': '2026-12-18', 'note': 'Les 86 aliments de FOODS_BASE (dev/src/data.js) et leur fiche Ciqual. '
          'Sert au lot L2 ; le journal garde toujours ses valeurs (rien n\'est recalculé).',
          'total': len(lignes), 'avec_fiche': trouves, 'sans_fiche': len(lignes) - trouves, 'aliments': lignes}
-  with open(path, 'w', encoding='utf-8') as fh:
+  with open(path, 'w', encoding='utf-8', newline='\n') as fh:
     json.dump(doc, fh, ensure_ascii=False, indent=1); fh.write('\n')
   return {'total': len(lignes), 'avec_fiche': trouves, 'proches': sum(1 for l in lignes if l['note'].startswith('proche')),
           'sans_fiche': len(lignes) - trouves}
@@ -623,6 +648,22 @@ def fabriquer_us(brut, a_verifier, stats=None):
                          + (' ; relu à la main' if f['id'] in ETAT_MANUEL else ''), 'etat_choisi': f['etat']})
   return fiches
 
+# --- Royaume-Uni et Allemagne ----------------------------------------------------------------------------------------
+def fabriquer_eu(pays, brut):
+  lire, trier, cle, src = {'gb': (EU.lire_gb, EU.trier_gb, 'en', 'cofid'), 'de': (EU.lire_de, EU.trier_de, 'de', 'bls')}[pays]
+  noms = EU.noms_fr(os.path.join(HERE, f'aliments_noms_{pays}.tsv'))
+  fiches, vus, sans, doubles = [], {}, [], []
+  for f in trier(lire(chemin_source(brut, src))):
+    nom = noms.get(f['id'])
+    if not nom: sans.append(f['id']); continue
+    f['nom'] = nom
+    f['etat'] = (EU.etat_en if pays == 'gb' else EU.etat_de)(f[cle], f['famille'] in FAM_ETAT)
+    k = norm(nom)  # le nom français est la clé du journal et des traductions : un seul aliment par nom
+    if k in vus: doubles.append((nom, f[cle], vus[k])); continue
+    vus[k] = f[cle]; fiches.append(f)
+  fiches.sort(key=lambda f: (f['famille'], norm(f['nom'])))
+  return fiches, sans, doubles
+
 # --- programme principal ---------------------------------------------------------------------------------------------
 def fabriquer_fr(brut, a_verifier):
   fiches = []
@@ -644,11 +685,19 @@ def main():
   args = ap.parse_args()
   os.makedirs(OUT, exist_ok=True)
   a_verifier = []
+  pool = ProcessPoolExecutor(2)  # gros classeurs lus en même temps que les autres
+  eu_p = pool.map(fabriquer_eu, ('gb', 'de'), (args.brut, args.brut))
   fr = fabriquer_fr(args.brut, a_verifier)
   ajouter_es(fr)
   us = fabriquer_us(args.brut, a_verifier)
-  rapport = {}
-  for pays, fiches in (('fr', fr), ('us', us)):
+  rapport, eu = {}, {}
+  for pays, (fiches, sans, doubles) in zip(('gb', 'de'), eu_p):
+    eu[pays] = fiches
+    rapport[pays + ' écartés'] = {'sans nom français': len(sans), 'même nom français': len(doubles)}
+  for f in us: f['portion'] = EU.portion('us', f['en'])
+  for pays in eu:
+    for f in eu[pays]: f['portion'] = EU.portion(pays, f['en'])
+  for pays, fiches in (('fr', fr), ('us', us), *eu.items()):
     vus = {}
     for f in fiches:
       cle = (norm(f['nom']), f['etat'])
@@ -658,19 +707,18 @@ def main():
       if e is not None and e > 0.15:
         a_verifier.append({'id': f['id'], 'nom': f['nom'], 'raison': f'calories à revoir : {rnd(f["v"]["kcal"])} kcal écrites, '
                            f'{rnd(kcal_attendu(f["v"]))} par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)'})
-    path, poids = ecrire(pays, fiches, champs_en=(pays == 'us'))
+    path, poids = ecrire(pays, fiches)
     if poids > PLAFOND: raise SystemExit(f'{path} pèse {poids} octets : plafond de 1,5 Mo dépassé')
     rapport[pays] = {'fiches': len(fiches), 'octets': poids}
   es_path, es_poids = ecrire_mots_es(OUT)
   rapport['es'] = {'octets': es_poids, 'fiches_avec_nom_es': sum(1 for f in fr if f.get('es'))}
   corresp = correspondance(fr, os.path.join(HERE, 'aliments_corresp.json'))
   rapport['corresp'] = corresp
-  with open(os.path.join(HERE, 'aliments_a_verifier.json'), 'w', encoding='utf-8') as fh:
+  with open(os.path.join(HERE, 'aliments_a_verifier.json'), 'w', encoding='utf-8', newline='\n') as fh:
     json.dump({'fabrique': '2026-12-18', 'nombre': len(a_verifier), 'aliments': a_verifier}, fh, ensure_ascii=False, indent=1)
     fh.write('\n')
   rapport['a_verifier'] = len(a_verifier)
   print(json.dumps(rapport, ensure_ascii=False, indent=1))
 
 if __name__ == '__main__':
-  sys.path.insert(0, HERE)
   main()
