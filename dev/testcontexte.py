@@ -76,7 +76,7 @@ async def main():
   finally: srv.terminate()
   root = os.path.dirname(D); bad = []
   CODE = re.compile("|".join([r"USER_CTX", r"PROFILE_DEFAULT", r"muscu depuis \d"] + CODE_PRIVE), re.I)
-  for base in ("dev/src", "mobile/src", "mobile/assets/viewer"):
+  for base in ("dev/src", "dev/i18n", "mobile/src", "mobile/assets/viewer"):  # i18n (27/12) : une vieille phrase peut survivre dans un dictionnaire
     for d, _, fs in os.walk(os.path.join(root, base)):
       for f in fs:
         if f.endswith((".js", ".ts", ".tsx", ".json", ".html")):
