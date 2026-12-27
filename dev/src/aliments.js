@@ -28,7 +28,7 @@ const AL_SOURCES = [
   { t: "Produits de marque (scan, recherche en ligne)", l: ["Open Food Facts, base ouverte faite par ses contributeurs.", "Licence ODbL (Open Database License). Ces produits ne sont jamais mélangés à la base ci-dessus."], url: "https://world.openfoodfacts.org/" }
 ];
 const AL_NOTE = "Valeurs pour 100 g de partie comestible. Une valeur inconnue n'est pas comptée. Les aliments déjà notés gardent leurs valeurs.";
-const alNorm = s => String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const alNorm = s => String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/ß/g, "ss").replace(/ł/g, "l").replace(/ı/g, "i").replace(/ø/g, "o").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const alToks = s => alNorm(s).split(/[^a-z0-9%]+/).filter(Boolean);
 const AL_ON = () => typeof fetch === "function" && typeof location !== "undefined" && /^https?:$/.test(location.protocol);
 

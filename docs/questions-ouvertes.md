@@ -59,7 +59,6 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | Q94 | 25/12 | Cuisine | « Nouvelle préparation » (en bas de Ma semaine) et « Nouvelles idées » (Explorer) : la nouvelle place te va, ou tu les veux ailleurs ? | `cuisine.md` § 14 |
 | Q95 | 25/12 | Cuisine | Petite animation d'explication à la 1re ouverture de chaque onglet : où et comment (plus tard, pas urgent) ? | `cuisine.md` § 14 |
 | Q102 | 18/12 | Langues | Ton de l'app dans chaque pays : tutoiement ou vouvoiement, et dose d'humour. Réponse après la recherche « Langue native par pays », avec 2-3 maquettes par langue (l'anglais n'a pas cette question) | `superpowers/specs/2026-12-17-langues-design.md` |
-| Q103 | 18/12 | Langues | Confirmer la liste des langues en 3 niveaux (niveau 1 : français, anglais US et UK ; niveau 2 avant l'App Store : espagnol d'Espagne et d'Amérique latine, portugais du Brésil, allemand, italien, néerlandais ; niveau 3 : le reste) | `superpowers/specs/2026-12-17-langues-design.md` |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 
@@ -458,7 +457,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V448 | 24/12 | accord à l'inscription : « Non merci, je note à la main » crée quand même le compte, sans aucune analyse ; se change dans Profil (« Analyse des repas et conseils : Couper / Activer »). Le texte cite aussi le sommeil et l'humeur, envoyés pour le bilan. | `journal.md` 25/12 |
 | V449 | 25/12 | Mon entraînement : la question « Tu fais un autre sport ? » n'est pas posée si l'app sert à la nutrition seule, si un sport est déjà noté sur 4 semaines, ou si l'analyse est coupée ; niveaux expliqués : moins de 6 mois, 6 mois à 3 ans, plus de 3 ans | `journal.md` 25/12 |
 
-### Langues (10)
+### Langues (12)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -472,6 +471,8 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V492 | 27/12 | Tri de la table allemande (7 140 → 4 971 fiches) : surgelés et cuissons en double, abats et animaux rares, plats au nom très long retirés | `journal.md` 27/12 |
 | V493 | 27/12 | Portions habituelles par pays écrites à la main (ex. tranche de pain 38 g au Royaume-Uni, 50 g en Allemagne) | `dev/tools/aliments_europe.py` |
 | V494 | 27/12 | Allergies : un poisson, un laitage, un œuf ou un pain alerte toujours d'après sa famille officielle, même si son nom ne le dit pas | `journal.md` 27/12 |
+| V495 | 27/12 | Les 10 langues : français, anglais (US, UK), espagnol (Espagne, Mexique), allemand, italien, portugais (Brésil, Portugal), néerlandais, polonais, suédois, turc. Japonais, coréen, chinois et arabe plus tard, avec un relecteur du pays | `journal.md` 27/12 |
+| V496 | 27/12 | Tutoiement partout par défaut (espagnol tú, allemand du, italien tu, néerlandais je, portugais você au Brésil), en attendant la réponse à Q102 | idem |
 
 ### Programmes (5)
 

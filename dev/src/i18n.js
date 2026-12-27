@@ -4,20 +4,23 @@
 // Les chiffres deviennent des repères : « Série 2 · 80 kg » → clé « Série {0} · {1} kg ».
 // Jumeau iPhone : mobile/src/data/i18n.ts (mêmes cas : mobile/src/data/i18n.cases.json).
 // Langues proposées, dans l'ordre voulu par Vuthy. dec : séparateur décimal (les unités kg / lb ont leur propre réglage, unites.js) ;
-// wk : premier jour de la semaine (1 = lundi, 0 = dimanche) ; rtl : langue écrite de droite à gauche (arabe, plus tard).
+// th : séparateur des milliers quand ce n'est pas l'espace (1 234 → 1.234) ; wk : premier jour de la semaine (1 = lundi, 0 = dimanche) ; rtl : langue écrite de droite à gauche (arabe, plus tard).
 // Ajouter une langue = une ligne ici + son fichier dev/i18n/<code>.json, rien d'autre.
 // ----- noyau (recopié tel quel dans l'app iPhone par dev/tools/i18n_sync.py : mobile/src/data/i18n-core.ts) -----
 const LANGS = [
   { code: "fr-FR", name: "Français", region: "France", dec: "," },
   { code: "en-US", name: "English", region: "United States", dec: ".", wk: 0 },
   { code: "en-GB", name: "English", region: "United Kingdom", dec: "." },
-  { code: "es-ES", name: "Español", region: "España", dec: "," },
+  { code: "es-ES", name: "Español", region: "España", dec: ",", th: "." },
   { code: "es-MX", name: "Español", region: "México", dec: "." },
-  { code: "de-DE", name: "Deutsch", region: "Deutschland", dec: "," },
-  { code: "nl-NL", name: "Nederlands", region: "Nederland · België", dec: "," },
-  { code: "pt-BR", name: "Português", region: "Brasil", dec: ",", wk: 0 },
+  { code: "de-DE", name: "Deutsch", region: "Deutschland", dec: ",", th: "." },
+  { code: "nl-NL", name: "Nederlands", region: "Nederland · België", dec: ",", th: "." },
+  { code: "pt-BR", name: "Português", region: "Brasil", dec: ",", th: ".", wk: 0 },
   { code: "pt-PT", name: "Português", region: "Portugal", dec: "," },
-  { code: "it-IT", name: "Italiano", region: "Italia", dec: "," }];
+  { code: "it-IT", name: "Italiano", region: "Italia", dec: ",", th: "." },
+  { code: "pl-PL", name: "Polski", region: "Polska", dec: "," },
+  { code: "sv-SE", name: "Svenska", region: "Sverige", dec: "," },
+  { code: "tr-TR", name: "Türkçe", region: "Türkiye", dec: ",", th: "." }];
 // Langues dont le dictionnaire est prêt (les autres apparaissent quand leur étape est livrée).
 const LANGS_READY = ["fr-FR", "en-US", "en-GB"];
 const I18N = { lang: "fr-FR", chain: [], miss: new Map(), seen: new WeakMap(), obs: null, done: new Set(), loaded: {}, ready: null, contentReady: null }; // done : textes déjà traduits (ne pas les retraduire)
@@ -78,12 +81,12 @@ function i18nDate(tk, lang) {
   return cap ? out.charAt(0).toUpperCase() + out.slice(1) : out;
 }
 // Nombre écrit à la française → écrit à la façon de la langue (12,5 → 12.5 ; 1 234 → 1,234). Les heures (21:16) ne changent pas.
-function i18nNum(m, dec) {
-  if (dec === ",") return m;
+function i18nNum(m, dec, th) {
+  if (dec === ",") return th ? m.replace(/[ \u00a0\u202f](?=\d{3})/g, th) : m;
   if (/[  ]/.test(m)) return m.replace(/[  ]/g, ",").replace(/,(\d{1,2}|\d{4,})$/, ".$1");
   return m.replace(",", ".");
 }
-function i18nTokVal(tk, lang) { if (tk.raw) return tk.date; return tk.num !== undefined ? i18nNum(tk.num, langInfo(lang).dec) : i18nDate(tk, lang); }
+function i18nTokVal(tk, lang) { if (tk.raw) return tk.date; return tk.num !== undefined ? i18nNum(tk.num, langInfo(lang).dec, langInfo(lang).th) : i18nDate(tk, lang); }
 // Pluriels propres à chaque langue : « {0} {0|one:set|other:sets} » ; catégories CLDR (zero, one, two, few, many, other).
 function i18nPlural(n, forms, lang) {
   const o = {}; forms.split("|").forEach(f => { const i = f.indexOf(":"); if (i > 0) o[f.slice(0, i).trim()] = f.slice(i + 1); });

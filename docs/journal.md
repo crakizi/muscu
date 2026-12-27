@@ -2,6 +2,14 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 27/12/2026 — Un numéro fixe par aliment, et 10 langues en route (branche `claude/langues-2`, pas publié)
+- **Demande de Vuthy** : que se passe-t-il quand un pays a plus d'aliments ou d'autres noms ? Aucune erreur, le plus simple possible ; au moins 10 langues.
+- **Numéro fixe** : le numéro officiel (`fid`, ex. `ciq:13005`) est écrit dans chaque ligne notée, les récents et les favoris. La fiche se retrouve par ce numéro, sinon par son nom : les lignes d'avant marchent toujours, aucune donnée n'est modifiée.
+- **Deux pays, même nom, deux fiches** (ex. « Quinoa, cru ») : les deux se trouvent, chacune avec ses valeurs. Avant, l'aliment déjà noté cachait celui du nouveau pays.
+- **Nom corrigé** : à noter dans `AL_RENOMMES` (`aliments.js`) ; `tools/test_aliments.py` échoue si un aliment en ligne disparaît ou change de nom sans cela.
+- **Langues** : polonais, suédois et turc ajoutés à la liste (pas encore proposés à l'écran) ; milliers à la façon du pays. Une langue apparaît seulement quand son dictionnaire passe tous les contrôles.
+- **Tests** : `testpays.py` 111, `tools/test_aliments.py` 120 499, `testallergies.py` 57, `testrecherche.py` 113, `testaliments.py` 39, `testfrigo.py` 281, `testscenarios.py` 83, `testprofilnut.py` 60. **À valider** : V495, V496.
+
 ## 27/12/2026 — Aliments du Royaume-Uni et d'Allemagne, alertes allergie complétées (branche `claude/langues-2`, pas publié)
 - **Demande de Vuthy** : « que chaque pays ait ses propres bases de données alimentaires » (étape C). 2 506 aliments britanniques (CoFID 2021, Open Government Licence v3.0) et 4 971 allemands (BLS 4.0, CC BY 4.0) s'ajoutent à la France, l'Espagne et les États-Unis.
 - **Trois réglages séparés** : langue, pays des aliments, unités. Le pays est deviné d'après le téléphone (Irlande → Royaume-Uni, Autriche → Allemagne), sinon d'après la langue, et se change dans Profil nutrition. Seule la base du pays est téléchargée (Royaume-Uni 122 Ko, Allemagne 284 Ko compressés).
