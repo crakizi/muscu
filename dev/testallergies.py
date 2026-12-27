@@ -13,7 +13,7 @@ async def serve(route):
   if u.netloc != "muscu.test" or not p.startswith(D) or not os.path.isfile(p): return await route.fulfill(status=404, body="")
   await route.fulfill(status=200, body=open(p, "rb").read(), content_type=(mimetypes.guess_type(p)[0] or "application/octet-stream") + ("; charset=utf-8" if p.endswith((".html", ".json", ".js")) else ""))
 OUI = [("Églefin", "Poisson"), ("Carpe", "Poisson"), ("Morue", "Poisson"), ("Saumon", "Poisson"), ("Calmar", "Mollusques"), ("Crevettes", "Crustacés"), ("Crème chantilly", "Lait"), ("Babeurre", "Lait"), ("Reblochon", "Lait"), ("Quiche lorraine", "Œufs"), ("Naan", "Gluten")]
-NON = ["Poulet", "Riz basmati", "Banane", "Caviar d'aubergine", "Groseille à maquereau"]
+NON = ["Poulet", "Brochette de poulet", "Brochettes de bœuf", "Riz basmati", "Banane", "Caviar d'aubergine", "Groseille à maquereau"]
 FAM = """() => { const F = { poisson: ['Poisson', 'Crustacés', 'Mollusques'], fromage: ['Lait'], laitier: ['Lait'], oeuf: ['Œufs'], pain: ['Gluten'] }, r = {};
   AL.foods.filter(f => F[f.fam] && !/soja|coco|amande|avoine|riz|végétal|vegan|sans gluten|tortilla|grenouille/i.test(f.name) && !((pnFlags(f) || { al: [] }).al.some(a => F[f.fam].includes(a)))).forEach(f => (r[f.fam] = r[f.fam] || []).push(f.name)); return r; }"""
 async def main():
@@ -30,6 +30,8 @@ async def main():
       if base == "sans base": continue
       r = await J(FAM); ck(f"base {base} : poissons, laitages, œufs et pains alertent tous", not r, {k: (len(v), v[:4]) for k, v in r.items()})
       r = await J("AL.foods.filter(f => /^(fruit|legume)$/.test(f.fam) && (pnFlags(f) || { al: [] }).al.includes('Poisson')).map(f => f.name)"); ck(f"base {base} : aucun fruit ni légume pris pour un poisson", not r, r[:8])
+    r = await J("""() => ["Tourteau", "Crabe ou tourteau"].filter(n => pnJuge({ name: n }).al.includes("Gluten"))"""); ck("un tourteau n'est pas une tourte (pas de gluten)", not r, r)
+    r = await J("""() => [["Brochet", "Poisson"], ["Brochets grillés", "Poisson"], ["Tourte au poulet", "Gluten"], ["Brochette de saumon", "Poisson"]].filter(([n, a]) => !pnJuge({ name: n }).al.includes(a))"""); ck("brochet, tourte et brochette de saumon alertent toujours", not r, r)
     # une seule allergie cochée : on ne reçoit pas les alertes des autres
     await J("Store.set('profile', Object.assign({}, Store.get('profile', {}), { allergies: ['poisson'] }))"); ck("allergie au poisson seulement : rien pour « Reblochon »", not await J("pnJuge({ name: 'Reblochon' }).al.length")); ck("  … mais « Églefin » alerte", await J("pnJuge({ name: 'Églefin' }).etat") == "interdit")
     ck("aucune erreur dans la page", not errs, errs); await b.close()
