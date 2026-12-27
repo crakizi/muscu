@@ -2,6 +2,14 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 27/12/2026 — Aliments du Royaume-Uni et d'Allemagne, alertes allergie complétées (branche `claude/langues-2`, pas publié)
+- **Demande de Vuthy** : « que chaque pays ait ses propres bases de données alimentaires » (étape C). 2 506 aliments britanniques (CoFID 2021, Open Government Licence v3.0) et 4 971 allemands (BLS 4.0, CC BY 4.0) s'ajoutent à la France, l'Espagne et les États-Unis.
+- **Trois réglages séparés** : langue, pays des aliments, unités. Le pays est deviné d'après le téléphone (Irlande → Royaume-Uni, Autriche → Allemagne), sinon d'après la langue, et se change dans Profil nutrition. Seule la base du pays est téléchargée (Royaume-Uni 122 Ko, Allemagne 284 Ko compressés).
+- **Noms** : l'app en anglais montre le nom officiel britannique ; le nom français reste la clé des données. On cherche dans la langue du pays, dans celle de l'app ou en français. Le journal garde ses valeurs et ses noms traduits après un changement de pays.
+- **Portions habituelles** du pays proposées à la saisie (œuf, tranche de pain, verre de lait…) pour le Royaume-Uni, l'Allemagne et les États-Unis.
+- **Allergies, défaut déjà en ligne, corrigé ici** : « Églefin » était jugé sûr pour une allergie au poisson ; 112 poissons et 86 laitages de la base française n'alertaient pas. L'alerte suit maintenant aussi la famille officielle de l'aliment, avec une centaine de mots en plus.
+- **Tests** : `testpays.py` 105, `tools/test_aliments.py`, `testprofilnut.py` 60. **À valider** : V489, V492 à V494. **Pas fait** : base espagnole (BEDCA, accord à demander), allemand et espagnol à l'écran (étape D).
+
 ## 27/12/2026 — Langues : anglais complet et recherche en 7 langues (branche `claude/langues-2`, pas publié)
 - **Demande de Vuthy** : étape A (anglais à jour) puis étape B (recherche). Profil › « Langue · Language » : tout l'écran change d'un coup, les données ne changent pas.
 - **A** : 3 400 textes ajoutés depuis l'app actuelle. Une langue n'est téléchargée que par la personne qui la choisit (environ 0,65 Mo compressé, une fois), puis marche hors ligne ; en français, rien de plus. Sans internet et sans copie, l'app garde la langue d'avant et le dit.

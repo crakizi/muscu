@@ -458,7 +458,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V448 | 24/12 | accord à l'inscription : « Non merci, je note à la main » crée quand même le compte, sans aucune analyse ; se change dans Profil (« Analyse des repas et conseils : Couper / Activer »). Le texte cite aussi le sommeil et l'humeur, envoyés pour le bilan. | `journal.md` 25/12 |
 | V449 | 25/12 | Mon entraînement : la question « Tu fais un autre sport ? » n'est pas posée si l'app sert à la nutrition seule, si un sport est déjà noté sur 4 semaines, ou si l'analyse est coupée ; niveaux expliqués : moins de 6 mois, 6 mois à 3 ans, plus de 3 ans | `journal.md` 25/12 |
 
-### Langues (7)
+### Langues (10)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -466,9 +466,12 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V486 | 18/12 | Langue gardée sur l'appareil, comme le thème (pas dans le compte) : un 2ᵉ appareil reprend la langue de son téléphone | idem |
 | V487 | 27/12 | La ligne « Langue » du Profil est posée juste au-dessus d'« Unités » (deux réglages séparés, au lieu d'une carte « Langue et unités ») ; les distances restent en km partout | idem |
 | V488 | 18/12 | Les données tapées par la personne (ses aliments, ses notes, le nom de ses recettes) ne sont jamais traduites | idem |
-| V489 | 27/12 | App en anglais hors de France, d'Espagne et des États-Unis : base d'aliments américaine proposée d'abord, en attendant celle du Royaume-Uni | idem |
+| V489 | 27/12 | Pays des aliments deviné : celui du téléphone ; ailleurs, d'après la langue de l'app (anglais US → États-Unis, autre anglais → Royaume-Uni, allemand → Allemagne, espagnol → Espagne, sinon France) | idem |
 | V490 | 27/12 | Une faute de frappe est corrigée seulement quand rien n'est trouvé, sans message ; un mot d'une autre langue aussi | idem |
 | V491 | 27/12 | L'assistant répond dans la langue de l'app | idem |
+| V492 | 27/12 | Tri de la table allemande (7 140 → 4 971 fiches) : surgelés et cuissons en double, abats et animaux rares, plats au nom très long retirés | `journal.md` 27/12 |
+| V493 | 27/12 | Portions habituelles par pays écrites à la main (ex. tranche de pain 38 g au Royaume-Uni, 50 g en Allemagne) | `dev/tools/aliments_europe.py` |
+| V494 | 27/12 | Allergies : un poisson, un laitage, un œuf ou un pain alerte toujours d'après sa famille officielle, même si son nom ne le dit pas | `journal.md` 27/12 |
 
 ### Programmes (5)
 
