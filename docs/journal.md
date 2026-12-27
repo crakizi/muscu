@@ -7,7 +7,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Trois réglages séparés** : langue, pays des aliments, unités. Le pays est deviné d'après le téléphone (Irlande → Royaume-Uni, Autriche → Allemagne), sinon d'après la langue, et se change dans Profil nutrition. Seule la base du pays est téléchargée (Royaume-Uni 122 Ko, Allemagne 284 Ko compressés).
 - **Noms** : l'app en anglais montre le nom officiel britannique ; le nom français reste la clé des données. On cherche dans la langue du pays, dans celle de l'app ou en français. Le journal garde ses valeurs et ses noms traduits après un changement de pays.
 - **Portions habituelles** du pays proposées à la saisie (œuf, tranche de pain, verre de lait…) pour le Royaume-Uni, l'Allemagne et les États-Unis.
-- **Allergies, défaut déjà en ligne, corrigé ici** : « Églefin » était jugé sûr pour une allergie au poisson ; 112 poissons et 86 laitages de la base française n'alertaient pas. L'alerte suit maintenant aussi la famille officielle de l'aliment, avec une centaine de mots en plus.
+- **Allergies, défaut corrigé (en ligne depuis le 27/12, version `1798406893`)** : « Églefin » était jugé sûr pour une allergie au poisson ; 112 poissons et 86 laitages de la base française n'alertaient pas. L'alerte suit maintenant aussi la famille officielle de l'aliment, avec une centaine de mots en plus.
 - **Tests** : `testpays.py` 105, `tools/test_aliments.py`, `testprofilnut.py` 60. **À valider** : V489, V492 à V494. **Pas fait** : base espagnole (BEDCA, accord à demander), allemand et espagnol à l'écran (étape D).
 
 ## 27/12/2026 — Langues : anglais complet et recherche en 7 langues (branche `claude/langues-2`, pas publié)
@@ -19,11 +19,11 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Assistant** : il répond dans la langue de l'app.
 - **À valider** : V488 à V491. **Pas fait** : écrans natifs de l'iPhone, recettes et diètes (pas de champ de recherche aujourd'hui).
 
-## 27/12/2026 — Correctif de sécurité : alertes allergie complétées (branche `correctif/allergies`, pas publié)
-- **Défaut en ligne** : « Églefin » était jugé sûr pour une allergie au poisson. Dans la base française, 105 poissons et fruits de mer, 14 pains et des laitages n'alertaient pas non plus (la plupart étaient notés « à vérifier »).
+## 27/12/2026 — Correctif de sécurité : alertes allergie complétées (branche `correctif/allergies`, en ligne le 27/12, version `1798406893`)
+- **Défaut corrigé** : « Églefin » était jugé sûr pour une allergie au poisson. Dans la base française, 105 poissons et fruits de mer, 14 pains et des laitages n'alertaient pas non plus (la plupart étaient notés « à vérifier »).
 - **Correction** : l'alerte suit aussi la famille officielle de l'aliment (poisson, laitage, œuf, pain), en plus d'une centaine de mots ajoutés. « Groseille à maquereau » n'est plus prise pour un poisson. L'app iPhone utilise les mêmes règles.
 - **Fichiers** : `dev/src/profilnut.js`, une ligne de `dev/build.py` (dossier temporaire sous Windows). Mêmes versions que sur `claude/langues-2` : aucun conflit à la fusion.
-- **Tests** : `testallergies.py`, nouveau : 57 sur 57 ; la version en ligne échoue sur 31. **À valider** : V494.
+- **Tests** : `testallergies.py`, nouveau : 57 sur 57 ; la version d'avant échouait sur 31. Avant la publication, 12 séries de tests sur ce PC : 959 vérifications, 0 échec. Première publication faite depuis le PC Windows : la version d'avant, reconstruite ici, est identique à celle qui était en ligne. **À valider** : V494.
 
 ## 25/12/2026 — « Mes besoins du jour » dans le Journal (branche `claude/besoins-journal`, en ligne le 25/12, version `1798203544`)
 - **Choix de Vuthy** : la carte quitte la Cuisine (bas de Ma semaine) pour le Journal : pli « Mes besoins : fibres, sucres, sel… » de la carte principale, puis « Tous mes besoins du jour ». Même contenu, rien de retiré, aucun bouton visible en plus. Le test des boutons ne compte plus ceux d'un pli fermé : limite 20 → 17, aussi stricte qu'avant.
