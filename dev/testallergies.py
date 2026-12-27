@@ -1,0 +1,37 @@
+# Alertes allergie (27/12) : aucun poisson, fruit de mer, laitage, œuf ou pain de nos bases ne doit passer pour sûr.
+# Lancer depuis dev/ après build.py --local : python3 testallergies.py [autre dossier dev/ à contrôler, ex. la version en ligne]
+import asyncio, mimetypes, os, sys
+from urllib.parse import urlparse, unquote
+from playwright.async_api import async_playwright
+D = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
+CHROME = next((c for c in [os.environ.get("CHROME") or "", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"] if c and os.path.exists(c)), None)
+RES = {"ok": 0, "bad": 0}
+def ck(name, cond, info=""):
+  print(("OK   " if cond else "FAIL ") + name + ("" if cond else f"  ({info})")); RES["ok" if cond else "bad"] += 1
+async def serve(route):
+  u = urlparse(route.request.url); p = os.path.normpath(os.path.join(D, unquote(u.path).lstrip("/")))
+  if u.netloc != "muscu.test" or not p.startswith(D) or not os.path.isfile(p): return await route.fulfill(status=404, body="")
+  await route.fulfill(status=200, body=open(p, "rb").read(), content_type=(mimetypes.guess_type(p)[0] or "application/octet-stream") + ("; charset=utf-8" if p.endswith((".html", ".json", ".js")) else ""))
+OUI = [("Églefin", "Poisson"), ("Carpe", "Poisson"), ("Morue", "Poisson"), ("Saumon", "Poisson"), ("Calmar", "Mollusques"), ("Crevettes", "Crustacés"), ("Crème chantilly", "Lait"), ("Babeurre", "Lait"), ("Reblochon", "Lait"), ("Quiche lorraine", "Œufs"), ("Naan", "Gluten")]
+NON = ["Poulet", "Riz basmati", "Banane", "Caviar d'aubergine", "Groseille à maquereau"]
+FAM = """() => { const F = { poisson: ['Poisson', 'Crustacés', 'Mollusques'], fromage: ['Lait'], laitier: ['Lait'], oeuf: ['Œufs'], pain: ['Gluten'] }, r = {};
+  AL.foods.filter(f => F[f.fam] && !/soja|coco|amande|avoine|riz|végétal|vegan|sans gluten|tortilla|grenouille/i.test(f.name) && !((pnFlags(f) || { al: [] }).al.some(a => F[f.fam].includes(a)))).forEach(f => (r[f.fam] = r[f.fam] || []).push(f.name)); return r; }"""
+async def main():
+  async with async_playwright() as p:
+    b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"]); cx = await b.new_context(viewport={"width": 390, "height": 844}, service_workers="block", locale="fr-FR"); await cx.route("**/*", serve)
+    pg = await cx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200])); await pg.goto("http://muscu.test/index.local.html"); await pg.wait_for_function("typeof render==='function'"); J = pg.evaluate
+    await J("Store.set('profile', Object.assign({}, Store.get('profile', {}), { allergies: PN().allergens.map(a => a.id) }))")
+    for base in ("sans base", "FR", "US"):
+      if base != "sans base": await J("async c => { alSet(c); await alLoad(); }", base); ck(f"base {base} chargée", await J("AL.state === 'ok' && AL.n > 1000"))
+      for n, al in OUI:
+        r = await J("n => pnJuge({ name: n })", n); ck(f"{base} : « {n} » → {al}", r["etat"] == "interdit" and al in r["al"], r)
+      for n in NON:
+        r = await J("n => pnJuge({ name: n }).al", n); ck(f"{base} : rien pour « {n} »", not r, r)
+      if base == "sans base": continue
+      r = await J(FAM); ck(f"base {base} : poissons, laitages, œufs et pains alertent tous", not r, {k: (len(v), v[:4]) for k, v in r.items()})
+      r = await J("AL.foods.filter(f => /^(fruit|legume)$/.test(f.fam) && (pnFlags(f) || { al: [] }).al.includes('Poisson')).map(f => f.name)"); ck(f"base {base} : aucun fruit ni légume pris pour un poisson", not r, r[:8])
+    # une seule allergie cochée : on ne reçoit pas les alertes des autres
+    await J("Store.set('profile', Object.assign({}, Store.get('profile', {}), { allergies: ['poisson'] }))"); ck("allergie au poisson seulement : rien pour « Reblochon »", not await J("pnJuge({ name: 'Reblochon' }).al.length")); ck("  … mais « Églefin » alerte", await J("pnJuge({ name: 'Églefin' }).etat") == "interdit")
+    ck("aucune erreur dans la page", not errs, errs); await b.close()
+  print(f"\n{RES['ok']} OK, {RES['bad']} échecs"); sys.exit(1 if RES["bad"] else 0)
+asyncio.run(main())
