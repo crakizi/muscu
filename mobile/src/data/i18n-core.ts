@@ -17,7 +17,7 @@ const LANGS = [
   { code: "it-IT", name: "Italiano", region: "Italia", dec: "," }];
 // Langues dont le dictionnaire est prêt (les autres apparaissent quand leur étape est livrée).
 const LANGS_READY = ["fr-FR", "en-US", "en-GB"];
-const I18N = { lang: "fr-FR", chain: [], miss: new Map(), seen: new WeakMap(), obs: null, done: new Set(), loaded: {}, contentReady: null }; // done : textes déjà traduits (ne pas les retraduire)
+const I18N = { lang: "fr-FR", chain: [], miss: new Map(), seen: new WeakMap(), obs: null, done: new Set(), loaded: {}, ready: null, contentReady: null }; // done : textes déjà traduits (ne pas les retraduire)
 
 // Langue la plus proche parmi les langues prêtes : exacte, puis même langue (fr-BE → fr-FR, en-AU → en-GB), sinon anglais.
 function i18nMatch(tags, ready) {
@@ -100,12 +100,12 @@ function i18nChain(code, dicts) {
   [code, base, "en"].forEach(k => { if (dicts[k] && !out.includes(dicts[k])) out.push(dicts[k]); });
   return out;
 }
-// Lignes à trous : « {s} : ouvrir la fiche » → « {s}: open details » ; {s} et {t} = n'importe quel texte, traduit à son tour.
+// Lignes à trous : « {s} : ouvrir la fiche » → « {s}: open details » ; {s}, {t}, {u}… jusqu'à {z} = n'importe quel texte, traduit à son tour.
 const I18N_WILD = new WeakMap();
 function i18nWild(d) {
   let w = I18N_WILD.get(d); if (w) return w;
-  w = Object.keys(d).filter(k => /\{[st]\}/.test(k)).map(k => {
-    const names = []; const re = "^" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\{([st]|\d+)\\\}/g, (a, n) => { names.push(n); return /\d/.test(n) ? "(\\{\\d+\\})" : "(.+?)"; }) + "$";
+  w = Object.keys(d).filter(k => /\{[s-z]\}/.test(k)).map(k => {
+    const names = []; const re = "^" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\{([s-z]|\d+)\\\}/g, (a, n) => { names.push(n); return /\d/.test(n) ? "(\\{\\d+\\})" : "(.+?)"; }) + "$";
     return { re: new RegExp(re), names, val: d[k], len: k.length };
   }).sort((a, b) => b.len - a.len);
   I18N_WILD.set(d, w); return w;
@@ -143,10 +143,10 @@ function i18nTr0(core, chain, lang, depth) {
     const back = x => x.replace(/\{(\d+)\}/g, (a, i) => nums[+i] ? (nums[+i].num !== undefined ? nums[+i].num : nums[+i].date) : a);
     const sub = {};
     w.names.forEach((n, i) => { sub[n] = /\d/.test(n) ? i18nTokVal(nums[+hit[i + 1].slice(1, -1)], lang) : i18nTr(back(hit[i + 1]), chain, lang, depth + 1); });
-    return w.val.replace(/\{([st]|\d+)(\|[^{}]*)?\}/g, (a, n, f) => f && /\d/.test(n) ? i18nPlural(i18nNumOf(nums[+hit[w.names.indexOf(n) + 1].slice(1, -1)]), f.slice(1), lang) : (sub[n] !== undefined ? sub[n] : a));
+    return w.val.replace(/\{([s-z]|\d+)(\|[^{}]*)?\}/g, (a, n, f) => f && /\d/.test(n) ? i18nPlural(i18nNumOf(nums[+hit[w.names.indexOf(n) + 1].slice(1, -1)]), f.slice(1), lang) : (sub[n] !== undefined ? sub[n] : a));
   }
   { const l = list(true); if (l !== null) return l; }
-  if (!I18N.quiet && !/^[A-ZÀ-Ý]?\{\d+\}$|^[A-ZÀ-Ý]$/.test(key)) I18N.miss.set(key, (I18N.miss.get(key) || 0) + 1); // une initiale seule (L, M…) : voir i18nWeek
+  if (!I18N.quiet && !/^[A-ZÀ-Ý]?\{\d+\}$|^[A-ZÀ-Ý]$|^[A-Z]{2}( · [A-Z]{2})*$|^https?:\S+$/.test(key)) I18N.miss.set(key, (I18N.miss.get(key) || 0) + 1); // une initiale seule (L, M…) : voir i18nWeek ; codes de pays et adresses : rien à traduire
   return null;
 }
 // Pour le code : t("Commencer"), t("Série {0}", 2). En français, renvoie le texte avec ses valeurs.

@@ -13,8 +13,8 @@ async def main():
   if True:
     async with async_playwright() as p:
       b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
-      sem = asyncio.Semaphore(6)  # un onglet = une page à part (ses propres données), 6 en même temps
-      async def one(t):
+      sem = asyncio.Semaphore(int(os.environ.get("PAGES", "10"))); N = 3  # chaque onglet est coupé en 3 pages à part (leurs propres données), 10 en même temps
+      async def one(t, part):
        async with sem:
          cx, pg = await open_app(b, LANG)
          pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
@@ -26,7 +26,7 @@ async def main():
            await pg.evaluate(f"(()=>{{closeSheet&&closeSheet();S.tab={json.dumps(t)};render();window.scrollTo(0,0)}})()"); await pg.wait_for_timeout(150)
          await goto(t); await grab(t)
          n = await pg.evaluate("document.querySelectorAll('#app [data-act]').length")
-         for i in range(min(n, 120)):
+         for i in range(part, min(n, 120), N):
            act = await pg.evaluate(f"(()=>{{const e=document.querySelectorAll('#app [data-act]')[{i}];return e?e.dataset.act:''}})()")
            if not act or act in SKIP or act.startswith("del") or act.startswith("rm"): continue
            try:
@@ -42,8 +42,8 @@ async def main():
            except Exception as e: errs.append(f"{t}>{act}: {str(e)[:120]}")
            await goto(t)
          await cx.close()
-      rs = await asyncio.gather(*[one(t) for t in TABS], return_exceptions=True)
-      for t, r in zip(TABS, rs):
+      rs = await asyncio.gather(*[one(t, k) for t in TABS for k in range(N)], return_exceptions=True)
+      for t, r in zip([t for t in TABS for _ in range(N)], rs):
         if r is not None: print("ÉCHEC", t, str(r)[:300]); errs.append(f"{t}: {str(r)[:200]}")
       await b.close()
   json.dump({"miss": dict(sorted(miss.items(), key=lambda x: -x[1])), "where": where, "errs": errs[:50]}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

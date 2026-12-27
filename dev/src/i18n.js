@@ -1,6 +1,6 @@
 // ===================== LANGUES (17/12, cahier docs/superpowers/specs/2026-12-17-langues-design.md) =====================
 // Le français reste la langue source : le code garde ses textes français, chaque langue est un dictionnaire
-// « texte français → texte traduit » (dev/i18n/<langue>.json, ajouté par build.py dans I18N_DICTS).
+// « texte français → texte traduit » (dev/i18n/<langue>.json, chargé seulement par qui choisit cette langue).
 // Les chiffres deviennent des repères : « Série 2 · 80 kg » → clé « Série {0} · {1} kg ».
 // Jumeau iPhone : mobile/src/data/i18n.ts (mêmes cas : mobile/src/data/i18n.cases.json).
 // Langues proposées, dans l'ordre voulu par Vuthy. dec : séparateur décimal (les unités kg / lb ont leur propre réglage, unites.js) ;
@@ -20,7 +20,7 @@ const LANGS = [
   { code: "it-IT", name: "Italiano", region: "Italia", dec: "," }];
 // Langues dont le dictionnaire est prêt (les autres apparaissent quand leur étape est livrée).
 const LANGS_READY = ["fr-FR", "en-US", "en-GB"];
-const I18N = { lang: "fr-FR", chain: [], miss: new Map(), seen: new WeakMap(), obs: null, done: new Set(), loaded: {}, contentReady: null }; // done : textes déjà traduits (ne pas les retraduire)
+const I18N = { lang: "fr-FR", chain: [], miss: new Map(), seen: new WeakMap(), obs: null, done: new Set(), loaded: {}, ready: null, contentReady: null }; // done : textes déjà traduits (ne pas les retraduire)
 
 // Langue la plus proche parmi les langues prêtes : exacte, puis même langue (fr-BE → fr-FR, en-AU → en-GB), sinon anglais.
 function i18nMatch(tags, ready) {
@@ -149,7 +149,7 @@ function i18nTr0(core, chain, lang, depth) {
     return w.val.replace(/\{([s-z]|\d+)(\|[^{}]*)?\}/g, (a, n, f) => f && /\d/.test(n) ? i18nPlural(i18nNumOf(nums[+hit[w.names.indexOf(n) + 1].slice(1, -1)]), f.slice(1), lang) : (sub[n] !== undefined ? sub[n] : a));
   }
   { const l = list(true); if (l !== null) return l; }
-  if (!I18N.quiet && !/^[A-ZÀ-Ý]?\{\d+\}$|^[A-ZÀ-Ý]$/.test(key)) I18N.miss.set(key, (I18N.miss.get(key) || 0) + 1); // une initiale seule (L, M…) : voir i18nWeek
+  if (!I18N.quiet && !/^[A-ZÀ-Ý]?\{\d+\}$|^[A-ZÀ-Ý]$|^[A-Z]{2}( · [A-Z]{2})*$|^https?:\S+$/.test(key)) I18N.miss.set(key, (I18N.miss.get(key) || 0) + 1); // une initiale seule (L, M…) : voir i18nWeek ; codes de pays et adresses : rien à traduire
   return null;
 }
 // Pour le code : t("Commencer"), t("Série {0}", 2). En français, renvoie le texte avec ses valeurs.
@@ -227,24 +227,49 @@ function i18nObserve() {
   });
   I18N.obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
 }
-// Applique la langue courante : dictionnaires, <html lang>, et traduit ce qui est déjà affiché.
-// Contenu traduit (fiches, aliments…) : fichier à part par langue, chargé à la demande (i18n/<code>.contenu.json).
-function i18nLoadContent(lang) {
-  if (typeof fetch === "undefined" || typeof I18N_DICTS === "undefined") return Promise.resolve();
-  const codes = [lang, lang.split("-")[0], "en"].filter((c, i, a) => a.indexOf(c) === i && !c.startsWith("fr"));
-  const v = c => (typeof I18N_V !== "undefined" && I18N_V[c] ? "?v=" + I18N_V[c] : ""); // empreinte du fichier : retéléchargé seulement s'il a changé
-  return Promise.all(codes.map(c => (I18N.loaded[c] || (I18N.loaded[c] = fetch("i18n/" + c + ".contenu.json" + v(c)).then(r => r.ok ? r.json() : {}).catch(() => ({}))))
-    .then(extra => { if (!Object.keys(extra).length) return; const d = I18N_DICTS[c] || (I18N_DICTS[c] = {}); Object.keys(extra).forEach(k => { if (!(k in d)) d[k] = extra[k]; }); I18N_WILD.delete(d); })))
-    .then(() => { if (I18N.lang !== lang) return; I18N.chain = i18nChain(lang); I18N.miss.clear(); if (typeof document !== "undefined" && document.body) { i18nTree(document.body); i18nWeek(document.body); } });
+// Fichiers d'une langue (27/12) : i18n/<code>.json (textes de l'app) puis i18n/<code>.contenu.json (exercices, fiches, aliments).
+// Rien n'est dans la page : en français, aucun octet de plus ; sinon, seulement la langue choisie, gardée hors ligne.
+const I18N_CACHE = "muscu-langues-1"; // même nom que dans le service worker (build.py)
+async function i18nFile(f) { // null : pas de réseau et pas de copie
+  const v = typeof I18N_V !== "undefined" ? I18N_V[f] : null; if (typeof I18N_V !== "undefined" && !v) return {}; // cette langue n'a pas ce fichier
+  const url = "i18n/" + f + ".json" + (v ? "?v=" + v : "");
+  let c = null; try { if (window.caches) c = await caches.open(I18N_CACHE); } catch (e) {}
+  const read = async r => { try { return r && r.ok ? await r.json() : null; } catch (e) { return null; } };
+  let d = c && v ? await read(await c.match(url).catch(() => null)) : null; if (d) return d;
+  try { const r = await fetch(url); if (r.ok) { const cp = r.clone(); d = await read(r);
+    if (d && c) c.keys().then(ks => Promise.all(ks.filter(k => new URL(k.url).pathname === new URL(url, location.href).pathname).map(k => c.delete(k)))).then(() => c.put(url, cp)).catch(() => {}); } } catch (e) {}
+  return d || (c ? read(await c.match(url, { ignoreSearch: true }).catch(() => null)) : null); // sans réseau : la copie d'avant
 }
+const i18nCodes = lang => [lang, lang.split("-")[0], "en"].filter((c, i, a) => a.indexOf(c) === i && !c.startsWith("fr"));
+// part : "" (textes de l'app) ou ".contenu". Renvoie faux si la langue n'a pas pu être chargée.
+async function i18nLoad(lang, part) {
+  const ok = await Promise.all(i18nCodes(lang).map(async c => {
+    const f = c + part; if (I18N.loaded[f]) return true;
+    const x = await i18nFile(f); if (!x) return false;
+    if (!I18N.loaded[f]) { I18N.loaded[f] = true; const d = I18N_DICTS[c] || (I18N_DICTS[c] = {}); Object.keys(x).forEach(k => { if (!(k in d)) d[k] = x[k]; }); I18N_WILD.delete(d); }
+    return true;
+  }));
+  return ok.every(Boolean);
+}
+// Traduit ce qui est déjà affiché (après un chargement, on relit tout : un texte inconnu tout à l'heure est peut-être connu maintenant).
+function i18nPage() {
+  I18N.seen = new WeakMap(); I18N.miss.clear();
+  if (document.body) { i18nTree(document.body); i18nWeek(document.body); }
+}
+const i18nWait = on => { if (typeof document !== "undefined") document.documentElement.classList.toggle("i18n-wait", on); };
+// Applique la langue courante. I18N.ready : textes de l'app prêts ; I18N.contentReady : fiches et aliments aussi.
 function i18nApply() {
-  I18N.lang = curLang(); I18N.chain = i18nChain(I18N.lang);
-  I18N.contentReady = I18N.chain.length ? i18nLoadContent(I18N.lang) : Promise.resolve();
+  const lang = I18N.lang = curLang(); I18N.chain = [];
   if (typeof document === "undefined") return;
-  document.documentElement.lang = I18N.lang.split("-")[0];
-  document.documentElement.dir = langInfo(I18N.lang).rtl ? "rtl" : "ltr"; // droite à gauche (arabe, plus tard)
-  try { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: "lang", lang: I18N.lang })); } catch (e) {} // écrans natifs de l'app iPhone
-  if (I18N.chain.length) { i18nObserve(); if (document.body) { i18nTree(document.body); i18nWeek(document.body); } }
+  document.documentElement.lang = lang.split("-")[0];
+  document.documentElement.dir = langInfo(lang).rtl ? "rtl" : "ltr"; // droite à gauche (arabe, plus tard)
+  try { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: "lang", lang })); } catch (e) {} // écrans natifs de l'app iPhone
+  if (lang.startsWith("fr")) { I18N.ready = I18N.contentReady = Promise.resolve(true); return; }
+  const same = () => I18N.lang === lang, use = () => { I18N.chain = i18nChain(lang); i18nObserve(); i18nPage(); };
+  // page cachée le temps de lire la langue (quelques centièmes), jamais plus d'1,5 s : pas de français qui clignote
+  i18nWait(true); const stop = setTimeout(() => i18nWait(false), 1500);
+  I18N.ready = i18nLoad(lang, "").then(ok => { if (same() && ok) use(); return ok; }).finally(() => { clearTimeout(stop); if (same()) i18nWait(false); });
+  I18N.contentReady = I18N.ready.then(ok => ok ? i18nLoad(lang, ".contenu") : false).then(ok => { if (same() && ok) { use(); if (typeof alChanged === "function") alChanged(); } return ok; });
 }
 // Formats : nombres et dates à la façon de la langue (pour le code qui veut écrire lui-même).
 function fmtNum(x, dec) { return Number(x).toLocaleString(I18N.lang, { maximumFractionDigits: dec == null ? 1 : dec, minimumFractionDigits: 0 }); }
@@ -264,4 +289,4 @@ if (typeof Chart !== "undefined" && Chart.register) Chart.register({ id: "i18n",
   (c.data.datasets || []).forEach(d => { if (typeof d.label === "string") d.label = tr(d.label); });
   const sc = c.options && c.options.scales; if (sc) Object.values(sc).forEach(a => { if (a && a.title && typeof a.title.text === "string") a.title.text = tr(a.title.text); });
 } });
-if (typeof document !== "undefined") { i18nApply(); if (!document.body) document.addEventListener("DOMContentLoaded", i18nApply); }
+if (typeof document !== "undefined") { i18nApply(); if (!document.body) document.addEventListener("DOMContentLoaded", () => { if (I18N.chain.length) { i18nObserve(); i18nPage(); } }); }

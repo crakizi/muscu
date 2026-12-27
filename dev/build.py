@@ -23,15 +23,14 @@ css=open(src+'style.css').read()
 if os.path.exists(src+'theme.css'): css+='\n'+open(src+'theme.css').read()  # design system 2 (inactif sans <html data-ds>)
 plat=['comptes.js','moncompte.js','platform_pwa.js','spotify.js'] if target=='pwa' else ['platform_claude.js']
 js='\n'.join(open(src+f).read() for f in ['phone.js','i18n.js','unites.js','data.js','exlib.js','exfiches.js','exbesoins.js','extips.js','exsearch.js','measure.js','exhist.js','seanceedit.js','seanceend.js','progrules.js','seancerules.js','coachdata.js','core.js','iactx.js','dishimg.js',*plat,'scene3d.js','body3d.js','anim.js','scanner.js','ui.js','conservation.js','prixpays.js','fridge.js','frigo.js','nutrition.js','nutri2.js','recipes.js','cuisine2.js','moteur.js','semaine.js','fiche.js','extras.js','energy.js','activite.js','program.js','salle.js','photos.js','bilan.js','fatigue.js','actions.js','theme.js','accueil.js','progs.js','seancec.js','reglmuscu.js','progres.js','douleurs.js','conseil.js','remplacer.js','salleimg.js','sallevue.js','salleens.js','sallemat.js','seancerows.js','seancetab.js','aliments.js','profilnut.js','huile.js','ecart.js','complements.js','donnees.js','recuperer.js','sons.js','unitesvue.js','recupvue.js','modifseance.js','frigovue.js','frigogestes.js','monsport.js','langue.js'])
-# langues (17/12) : dictionnaires « texte français → texte traduit », dev/i18n/<langue>[.<partie>].json
-# (en.json = textes de l'app, dans la page ; en.contenu.json = exercices, fiches, aliments : fichier à part,
-#  chargé seulement par qui choisit cette langue, pour garder l'app légère)
-I18N_D={}
-if os.path.isdir('i18n'):
-  for f in sorted(os.listdir('i18n')):
-    if f.endswith('.json') and not f.startswith('_') and '.contenu.' not in f: I18N_D.setdefault(f.split('.')[0],{}).update({k:v for k,v in json.load(open('i18n/'+f,encoding='utf-8')).items() if not k.startswith('_')})
-I18N_VS={f.split('.')[0]:hashlib.sha256(open('i18n/'+f,'rb').read()).hexdigest()[:10] for f in sorted(os.listdir('i18n')) if '.contenu.' in f} if os.path.isdir('i18n') else {}
-js='const I18N_DICTS = '+json.dumps(I18N_D,ensure_ascii=False)+', I18N_V = '+json.dumps(I18N_VS)+';\n'+js
+# langues (17/12, refait le 27/12) : dictionnaires « texte français → texte traduit », dev/i18n/<langue>.json (textes de l'app)
+# et <langue>.contenu.json (exercices, fiches, aliments). Fichiers à part, chargés seulement par qui choisit la langue.
+# Dans la page : leur empreinte (I18N_V) et les 4 textes du choix de la langue (I18N_SOCLE).
+I18N_F={f[:-5]:{k:v for k,v in json.load(open('i18n/'+f,encoding='utf-8')).items() if not k.startswith('_')} for f in sorted(os.listdir('i18n')) if f.endswith('.json') and not f.startswith('_')}
+I18N_VS={n:hashlib.sha256(json.dumps(d,ensure_ascii=False).encode()).hexdigest()[:10] for n,d in I18N_F.items()}
+SOCLE=['Choisis ta langue','Tu pourras la changer dans le Profil.','Continuer','Détectée']
+I18N_S={n:{k:d[k] for k in SOCLE if k in d} for n,d in I18N_F.items() if '.contenu' not in n}
+js='const I18N_DICTS = {}, I18N_SOCLE = '+json.dumps(I18N_S,ensure_ascii=False)+', I18N_V = '+json.dumps(I18N_VS)+';\n'+js
 logo=base64.b64encode(open('brand/logo-180.png','rb').read()).decode()
 if target=='pwa':
   cfg=json.load(open('pwa_config.json')) if os.path.exists('pwa_config.json') else {"url":"","anon":""}
@@ -77,10 +76,9 @@ if target=='pwa':
   d='dist'; os.makedirs(d+'/icons',exist_ok=True); os.makedirs(d+'/vendor',exist_ok=True)
   open(d+'/index.html','w').write(html)
   for f in ['three.min.js','OrbitControls.js','chart.umd.min.js','zxing.min.js']: shutil.copy('vendor/'+f, d+'/vendor/'+f)
-  # langues : contenu traduit (fiches, aliments…), un fichier par langue, gardé en cache une fois chargé
+  # langues : un fichier par langue et par partie, gardé en cache une fois chargé
   os.makedirs(d+'/i18n',exist_ok=True)
-  for f in sorted(os.listdir('i18n')):
-    if '.contenu.' in f: json.dump({k:v for k,v in json.load(open('i18n/'+f,encoding='utf-8')).items() if not k.startswith('_')},open(d+'/i18n/'+f,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+  for n,x in I18N_F.items(): json.dump(x,open(d+'/i18n/'+n+'.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
   os.makedirs(d+'/anatomy',exist_ok=True)
   for f in ['body2.json','body2.bin','LICENSE.txt']: shutil.copy('anatomy/'+f, d+'/anatomy/'+f)
   # vignettes des exercices (192 px, free-exercise-db, domaine public) : mêmes fichiers que l'app iPhone
@@ -113,8 +111,7 @@ self.addEventListener("fetch", e => {{
   if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.endsWith("version.json")) return; // Supabase, IA, Open Food Facts : réseau direct
   if (u.pathname.includes("/aliments/")) return; // base d'aliments : gardée une seule fois, dans IndexedDB (aliments.js), pas en double ici
   if (e.request.mode === "navigate") {{ e.respondWith(fetch(e.request, {{ cache: "no-store" }}).then(r => {{ const cp = r.clone(); caches.open(C).then(c => c.put("index.html", cp)); return r; }}).catch(() => caches.match("index.html"))); return; }}
-  // langues : fiches traduites, gardées d'une version de l'app à l'autre (adresse avec empreinte ; l'ancienne copie du même fichier est remplacée)
-  if (u.pathname.includes("/i18n/")) {{ e.respondWith(caches.open("muscu-langues-1").then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => {{ if (r.ok) {{ const cp = r.clone(); c.keys().then(ks => Promise.all(ks.filter(k => new URL(k.url).pathname === u.pathname).map(k => c.delete(k)))).then(() => c.put(e.request, cp)); }} return r; }}).catch(() => c.match(e.request, {{ ignoreSearch: true }}).then(o => o || Response.error()))))); return; }}
+  if (u.pathname.includes("/i18n/")) return; // langues : gardées par i18n.js dans leur propre cache (muscu-langues-1), pas en double ici
   // modèle anatomique (2 Mo) : cache séparé qui survit aux mises à jour de l'app
   if (u.pathname.includes("/anatomy/")) {{ e.respondWith(caches.open("muscu-anatomy-1").then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => {{ if (r.ok) c.put(e.request, r.clone()); return r; }})))); return; }}
   e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {{ const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; }})));

@@ -19,4 +19,4 @@ async def open_app(b, lang, w=390, h=844, demo=True, dark=False, **kw):
   await pg.evaluate("localStorage.clear()")
   if demo: await pg.add_script_tag(path=os.path.join(D, "demo_seed.js")); await pg.evaluate("demoSeed()")
   if lang: await pg.evaluate("l => localStorage.setItem('muscu_lang', l)", lang)
-  await pg.reload(); await pg.wait_for_timeout(500); await pg.evaluate("I18N.contentReady"); return cx, pg
+  await pg.reload(); await pg.evaluate("I18N.contentReady"); await pg.wait_for_timeout(300); await pg.evaluate("I18N.miss.clear(), render()"); await pg.wait_for_timeout(100); return cx, pg
