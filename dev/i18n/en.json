@@ -5627,5 +5627,8 @@
 "{0} lb": "{0} lb",
 "{0} gal": "{0} gal",
 "{0} fl oz": "{0} fl oz",
-"{0} aliments · Anses, Table Ciqual {1} · noms espagnols reconnus · gardée sur ton appareil": "{0} foods · Anses, Ciqual table {1} · Spanish names recognized · saved on your device"
+"{0} aliments · Anses, Table Ciqual {1} · noms espagnols reconnus · gardée sur ton appareil": "{0} foods · Anses, Ciqual table {1} · Spanish names recognized · saved on your device",
+"CRU": "RAW",
+"{0} résultat(s)": "{0} {0|one:result|other:results}",
+"L {0} /{1} g": "F {0} /{1} g"
 }

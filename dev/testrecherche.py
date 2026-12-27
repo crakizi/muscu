@@ -41,6 +41,7 @@ async def main():
       if lang.startswith("en"):
         await pg.evaluate("S.tab = 'today'; render(); ACT.openAdd({ dataset: {} })"); await pg.fill("#q", "chicken breast"); await pg.wait_for_timeout(300)
         t = await pg.inner_text("#qres"); out.append((f"{lang} : la liste s'affiche en anglais", "hicken" in t and "oulet" not in t, t[:300]))
+        await pg.evaluate("I18N.miss.clear()"); await pg.fill("#q", "bread"); await pg.wait_for_timeout(300); m = await pg.evaluate("[...I18N.miss.keys()]"); out.append((f"{lang} : aucun mot français dans les résultats", not m, m))
         # nom tapé en anglais : catégorie du frigo, durée de conservation et allergies comme en français
         await pg.evaluate("Store.set('profile', Object.assign({}, Store.get('profile', {}), { allergies: PN().allergens.map(a => a.id) }))")
         for en, fr in [("Chicken breast", "Poulet"), ("Greek yogurt", "Yaourt grec"), ("Frozen spinach", "Épinards surgelés"), ("Eggs", "Oeufs"), ("Salmon", "Saumon"), ("Strawberries", "Fraises"), ("Tomatoes", "Tomates"), ("Rice", "Riz"), ("Ham", "Jambon")]:

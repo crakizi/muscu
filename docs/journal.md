@@ -2,6 +2,15 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 27/12/2026 — Langues : anglais complet et recherche en 7 langues (branche `claude/langues-2`, pas publié)
+- **Demande de Vuthy** : étape A (anglais à jour) puis étape B (recherche). Profil › « Langue · Language » : tout l'écran change d'un coup, les données ne changent pas.
+- **A** : 3 400 textes ajoutés depuis l'app actuelle. Une langue n'est téléchargée que par la personne qui la choisit (environ 0,65 Mo compressé, une fois), puis marche hors ligne ; en français, rien de plus. Sans internet et sans copie, l'app garde la langue d'avant et le dit.
+- **B, aliments** : fautes de frappe acceptées quand rien n'est trouvé, mots anglais, espagnols, portugais, allemands, italiens et néerlandais reliés à la base (`aliments/mots.json`, 41 Ko compressé), nom officiel américain cherché. 4 788 noms d'aliments en anglais, seulement à l'affichage.
+- **B, exercices** : 3 140 noms d'exercices, de muscles et de matériel des autres langues, seulement quand la recherche habituelle ne trouve rien.
+- **Sécurité alimentaire** : un aliment tapé en anglais donne la même alerte allergie, la même catégorie et la même durée de conservation que son nom français.
+- **Assistant** : il répond dans la langue de l'app.
+- **À valider** : V488 à V491. **Pas fait** : écrans natifs de l'iPhone, recettes et diètes (pas de champ de recherche aujourd'hui).
+
 ## 25/12/2026 — « Mes besoins du jour » dans le Journal (branche `claude/besoins-journal`, en ligne le 25/12, version `1798203544`)
 - **Choix de Vuthy** : la carte quitte la Cuisine (bas de Ma semaine) pour le Journal : pli « Mes besoins : fibres, sucres, sel… » de la carte principale, puis « Tous mes besoins du jour ». Même contenu, rien de retiré, aucun bouton visible en plus. Le test des boutons ne compte plus ceux d'un pli fermé : limite 20 → 17, aussi stricte qu'avant.
 - **iPhone** : une ligne « Mes besoins du jour » sous « Mangé » ouvre la même partie de la page web. Les anciens liens vers « besoins » mènent au Journal.
