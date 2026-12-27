@@ -150,8 +150,8 @@ var _pnMemo = { sig: null, m: null }; // var : utilisable même pendant le 1er d
 // Famille officielle de l'aliment (base du pays, aliments.js) → allergène, quand son nom ne le dit pas (« Brosme », « Edam », « Ciabatta ») :
 // une alerte ne doit pas dépendre d'une liste de mots. Laits et fromages végétaux, pains sans gluten : à part.
 var PN_FAM = { poisson: ["poisson", ["poisson", "crustaces", "mollusques"]], fromage: ["lait"], laitier: ["lait"], oeuf: ["oeufs"], pain: ["gluten"] };
-function pnFam(name, n) {
-  const x = typeof AL !== "undefined" && AL.byName && AL.byName.get(name), r = x && PN_FAM[x.fam]; if (!r) return "";
+function pnFam(f, n) {
+  const x = typeof alFiche === "function" && alFiche(f), r = x && PN_FAM[x.fam]; if (!r) return "";
   if (r[0] === "lait" && /\b(soja|coco|amandes?|avoine|riz|vegeta\w*|vegan|sans lait)\b/.test(n) || r[0] === "gluten" && /\bsans gluten\b|\btortillas?\b.*\bmais\b/.test(n)) return "";
   if (/\bgrenouilles?\b/.test(n)) return "";
   if (r[1] && PN().allergens.some(a => r[1].includes(a.id) && pnHit(n, a.w, a.x))) return ""; // crevette, moule… : déjà dit par le nom
@@ -161,10 +161,10 @@ function pnFlags(f) {
   if (!f || !f.name) return null;
   const pr = pnPrefs(); if (!pr.av.size && !pr.words.length && !pr.gr.size && !pr.al.size) return null;
   if (!_pnMemo || _pnMemo.sig !== pr.sig || !_pnMemo.m) _pnMemo = { sig: pr.sig, m: new Map() };
-  const key = f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",") + (typeof AL === "object" && AL.mots && I18N.chain.length ? "|" + I18N.lang : "");
+  const key = foodFid(f) + "|" + f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",") + (typeof AL === "object" && AL.mots && I18N.chain.length ? "|" + I18N.lang : "");
   if (_pnMemo.m.has(key)) return _pnMemo.m.get(key);
   const P = PN(), fr = typeof alFr === "function" ? alFr(f.name) : f.name, // nom tapé en anglais, en espagnol… : ses mots français s'ajoutent, ils ne remplacent jamais
-    n = pnNorm(f.name + " " + (fr !== f.name ? fr + " " : "") + (f.brand || "")), tags = new Set(f.allergens || []), fam = pnFam(f.name, n), famAv = fam === "lait" ? "laitiers" : fam;
+    n = pnNorm(f.name + " " + (fr !== f.name ? fr + " " : "") + (f.brand || "")), tags = new Set(f.allergens || []), fam = pnFam(f, n), famAv = fam === "lait" ? "laitiers" : fam;
   const al = P.allergens.filter(a => pr.al.has(a.id) && (tags.has(a.o) || a.id === fam || pnHit(n, a.w, a.x))).map(a => a.l);
   let av = P.avoid.find(g => pr.av.has(g.id) && (g.id === famAv || pnHit(n, g.w, g.x)));
   if (!av && pr.gr.size) av = P.allergens.find(a => pr.gr.has(a.id) && (tags.has(a.o) || a.id === fam || pnHit(n, a.w, a.x)));
@@ -221,7 +221,7 @@ function pnBrut(name) {
 function pnUn(f) { // un seul aliment
   const M = pnMiens(), pr = pnPrefs(), A = typeof AL !== "undefined" ? AL.foods : null; if (_pnJm.k !== pr.sig || _pnJm.m0 !== M || _pnJm.a !== A) _pnJm = { k: pr.sig, m0: M, a: A, m: new Map() };
   const t0 = Array.isArray(f.allergens) ? f.allergens : [], k = f.name + "|" + (f.brand || "") + "|" + t0.join(",") + "|" + (f.src === "off" ? 1 : 0), v = _pnJm.m.get(k); if (v) return v;
-  const x = M.get(pnNorm(f.name)), w = pnFlags({ name: f.name, brand: f.brand, allergens: [...new Set([...t0, ...(x ? x.al : [])])] }) || { al: [], av: null };
+  const x = M.get(pnNorm(f.name)), w = pnFlags({ name: f.name, fid: foodFid(f), brand: f.brand, allergens: [...new Set([...t0, ...(x ? x.al : [])])] }) || { al: [], av: null };
   const r = { al: w.al, av: w.av, doute: !w.al.length && pr.al.size > 0 && !t0.length && (x && x.off ? !x.sur : f.src === "off" || !pnBrut(f.name)) };
   if (_pnJm.m.size > 3000) _pnJm.m.clear(); _pnJm.m.set(k, r); return r;
 }

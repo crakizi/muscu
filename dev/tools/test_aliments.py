@@ -108,4 +108,18 @@ bp = open(os.path.join(HERE, '..', 'build.py'), encoding='utf-8').read()
 check("'aliments.js'" in bp and "shutil.copy('aliments/'+f, d+'/aliments/'+f)" in bp, 'build.py : aliments.js dans la page, dev/aliments/ copié dans la version publiée')
 check(all(f"'{x}.json'" in bp for x in ('fr', 'us', 'gb', 'de')), 'build.py : les 4 pays copiés')
 
+# Numéros fixes (27/12) : un aliment déjà en ligne garde son numéro, et son nom ne change pas sans être noté dans AL_RENOMMES (aliments.js)
+import subprocess
+ren = json.loads(re.search(r'const AL_RENOMMES = (\{.*?\});', js, re.S).group(1))
+for code in ('fr', 'us', 'gb', 'de'):
+  g = subprocess.run(['git', 'show', f'origin/main:dev/aliments/{code}.json'], cwd=HERE, capture_output=True)
+  if g.returncode: print(f'{code}.json : pas encore en ligne, rien à comparer'); continue
+  now = {a[0]: a[1] for a in pays[code]['aliments']}
+  for a in json.loads(g.stdout.decode('utf-8'))['aliments']:
+    check(a[0] in now, f'{code} : « {a[1]} » ({a[0]}) est en ligne et a disparu')
+    if a[0] in now: check(now[a[0]] == a[1] or ren.get(a[1]) == a[0], f'{code} : « {a[1]} » renommé « {now[a[0]]} » sans être noté dans AL_RENOMMES')
+tous = {a[0]: a[1] for p in pays.values() for a in p['aliments']}; check(len(tous) == sum(len(p['aliments']) for p in pays.values()), 'un numéro = un seul aliment, tous pays confondus')
+dics = [json.load(open(os.path.join(HERE, '..', 'i18n', f), encoding='utf-8')) for f in os.listdir(os.path.join(HERE, '..', 'i18n')) if f.endswith('.contenu.json')]
+for old, i in ren.items(): check(i in tous and all(old in d for d in dics if tous[i] in d), f'AL_RENOMMES : « {old} » (fiche absente, ou ancien nom sans traduction)')
+
 print(f'test_aliments : {ok} vérifications OK')

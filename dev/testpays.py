@@ -39,6 +39,16 @@ async def main():
           r = await J("q => { const d = AL.doc, n = d.champs.indexOf('nom'), x = d.champs.indexOf(d.pays === 'de' ? 'de' : 'en'), t = performance.now(), r = searchFoods(q).slice(0, 5); const ms = performance.now() - t; return [r.map(f => (d.aliments.find(a => a[n] === f.name) || [])[x] || f.name), ms]; }", q)
           ck(f"base {c}, « {q} » → {want}", any(want in x.lower() for x in r[0]), r[0]); ck(f"  … « {q} » en moins de 400 ms", r[1] < 400, f"{r[1]:.0f} ms")
         ck(f"base {c} : source et licence sur la fiche", await J("f => !!alInfo(AL.foods[5]).source"))
+      if lang == "fr-FR": # numéros fixes (27/12) : deux pays, le même nom, deux fiches ; un nom corrigé retrouve sa fiche
+        r = await J('''async () => { const o = {}, k = "d-" + todayKey(), d0 = clone(Store.get(k, {})), q = "Quinoa, cru", put = g => { const e = makeEntry(AL.byName.get(q), g, ""), d = clone(Store.get(k, { entries: [], acts: [] })); d.entries = [...(d.entries || []), e]; Store.set(k, d); return e; };
+          alSet("FR"); await alLoad(); const a = put(100); alSet("GB"); await alLoad(); const s = searchFoods(q).filter(f => f.name === q), b = put(100), s2 = searchFoods(q).filter(f => f.name === q), rec = recentFoods().filter(f => f.name === q);
+          o.ids = [a.fid, b.fid]; o.kcal = [a.per100.kcal, b.per100.kcal]; o.rech = s.map(f => foodFid(f)); o.rech2 = s2.length; o.rec = rec.map(f => foodFid(f)); o.rid = new Set(rec.map(f => f.id)).size; o.re = makeEntry(rec[0], 50, "").fid;
+          const old = clone(a); delete old.fid; o.vieux = alFiche(old).id; o.garde = day(todayKey()).entries.find(e => e.id === a.id).n.kcal === a.n.kcal;
+          AL_RENOMMES["Vieux nom test"] = "cofid:14-318"; AL.key = null; await alLoad(); o.ren = alFiche({ name: "Vieux nom test" }).id; delete AL_RENOMMES["Vieux nom test"]; AL.key = null; Store.set(k, d0); await alLoad(); return o; }''')
+        ck("numéro gardé dans le journal, un par pays", r["ids"][0].startswith("ciq:") and r["ids"][1].startswith("cofid:") and r["kcal"][0] != r["kcal"][1], r)
+        ck("après un changement de pays : les deux fiches du même nom se trouvent, une fois chacune", sorted(x.split(":")[0] for x in r["rech"]) == ["ciq", "cofid"] and r["rech2"] == 2 and len(r["rec"]) == 2 and r["rid"] == 2, r)
+        ck("aliment récent réutilisé : même numéro", r["re"] == r["ids"][1], r); ck("ligne d'avant, sans numéro : retrouvée par son nom", r["vieux"].startswith("cofid:"), r)
+        ck("valeurs déjà notées inchangées", r["garde"], r); ck("nom corrigé : l'ancien nom retrouve sa fiche", r["ren"] == "cofid:14-318", r)
       if lang.startswith("en"):
         await J("async () => { alSet('GB'); await alLoad(); }"); await J("S.tab = 'today'; render(); ACT.openAdd({ dataset: {} })"); await pg.fill("#q", "chicken breast"); await pg.wait_for_timeout(300)
         t = await pg.inner_text("#qres"); ck("liste britannique en anglais", "hicken" in t and "oulet" not in t, t[:200]); await pg.screenshot(path=SH + f"aliments-royaume-uni-{lang}.png")

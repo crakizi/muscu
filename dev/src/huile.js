@@ -55,7 +55,7 @@ function oilBaseOf(f) {
   if (!f) return null;
   if (f.fam != null && f.etat != null) return f;
   if (typeof AL === "undefined" || !AL.byName) return null;
-  const b = AL.byName.get(f.name); if (b) return b;
+  const b = alFiche(f); if (b) return b;
   const o = typeof alSameFood === "function" ? alSameFood(f.name)[0] : null; return o ? AL.byName.get(o) || null : null;
 }
 // famille pour l'habitude (Q51 B : viande, poisson, œufs, légumes, féculents…)

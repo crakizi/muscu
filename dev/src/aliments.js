@@ -12,6 +12,9 @@ const AL = { key: null, state: "idle", foods: null, hay: null, byName: null, es:
 // L'ancien nom reste un mot de recherche de la nouvelle fiche, et sa portion type (œuf = 60 g…) la suit.
 // Sans fiche (gardés tels quels partout) : b41 queso fresco de Burgos, b42 whey, b43 créatine.
 const AL_ANCIENS = "0:36018,1:36017,2:36004,3:36306,4:6250,5:6254,6:6200,7:28203,8:28900,9:28845,10:30315,11:26039,12:26180,13:26036,14:26034,15:22000,16:22001,17:9100,18:9104,19:9125,20:9810,21:9811,22:4003,23:4102,24:4032,25:32140,26:7001,27:7110,28:7200,29:7815,30:20360,31:20507,32:20503,33:9341,34:19033,35:19016,36:19593,37:19724,38:19644,39:19590,40:12115,44:16400,45:17270,46:15202,47:15000,48:15005,49:13005,50:13039,51:13034,52:13014,53:13021,54:13028,55:13004,56:20351,57:20059,58:20061,59:20385,60:20019,61:20009,62:20020,63:20041,64:20034,65:25604,66:20056,67:25018,68:25967,69:25903,70:20262,71:11207,72:25621,73:25404,74:25413,75:25428,76:22510,77:7603,78:31074,79:18018,80:5001,81:2070,82:31008,83:30999,84:32005,85:24015";
+// Noms corrigés : { "ancien nom": "numéro de la fiche" }. Un nom déjà en ligne ne change jamais sans être noté ici (vérifié par
+// dev/tools/test_aliments.py) : les lignes d'avant, le frigo et les recettes retrouvent alors toujours leur fiche.
+const AL_RENOMMES = {};
 const AL_PAYS = [["FR", "France"], ["ES", "Espagne"], ["GB", "Royaume-Uni"], ["DE", "Allemagne"], ["US", "États-Unis"]];
 const AL_VOISINS = { IE: "GB", AT: "DE" }; // pays sans table à lui : celle du voisin (l'Irlande et l'Autriche s'en servent aussi)
 // texte de la ligne « Source : … » de la fiche (citation demandée par la licence de chaque source)
@@ -108,7 +111,7 @@ function alBuild(doc, c) {
   const ix = {}; doc.champs.forEach((k, i) => ix[k] = i);
   const old = {}; if (doc.pays === "fr") AL_ANCIENS.split(",").forEach(x => { const [b, q] = x.split(":"); const f = FOODS_BASE[+b]; if (f) old["ciq:" + q] = f; });
   const micro = Object.keys(typeof MICRO_REFS === "object" ? MICRO_REFS : {}).filter(k => ix[k] != null);
-  const foods = [], hay = [], byName = new Map();
+  const foods = [], hay = [], byName = new Map(), byId = new Map();
   doc.aliments.forEach(r => {
     const per100 = {}; NUTR_KEYS.forEach(k => { const v = ix[k] != null ? r[ix[k]] : null; if (v != null) per100[k] = v; });
     const m = {}; micro.forEach(k => { const v = r[ix[k]]; if (v != null) m[k] = v; });
@@ -119,10 +122,13 @@ function alBuild(doc, c) {
     const esName = c === "ES" && ix.es != null ? r[ix.es] : null;
     const et = o.etat === "cuit" ? " cuit cuite" : o.etat === "cru" ? " cru crue" : "";
     hay.push({ t: alToks(o.name + et), a: a ? alToks(a.name) : null, e: esName ? alToks(esName) : null, u: ix.en != null && r[ix.en] ? alToks(r[ix.en]) : null, d: ix.de != null && r[ix.de] ? alToks(r[ix.de]) : null, n: alNorm(o.name), len: o.name.length });
-    foods.push(o); byName.set(o.name, o);
+    foods.push(o); byName.set(o.name, o); byId.set(o.id, o);
   });
-  Object.assign(AL, { foods, hay, byName, pays: c, tr: null, voc: null, n: foods.length, srcName: { us: "USDA FoodData Central", gb: AL_SRC_TXT.cofid, de: AL_SRC_TXT.bls }[doc.pays] || "Anses, Table Ciqual 2025", mem: {}, byOld: null });
+  Object.keys(AL_RENOMMES).forEach(a => { const o = byId.get(AL_RENOMMES[a]); if (o && !byName.has(a)) byName.set(a, o); });
+  Object.assign(AL, { foods, hay, byName, byId, pays: c, tr: null, voc: null, n: foods.length, srcName: { us: "USDA FoodData Central", gb: AL_SRC_TXT.cofid, de: AL_SRC_TXT.bls }[doc.pays] || "Anses, Table Ciqual 2025", mem: {}, byOld: null });
 }
+// la fiche d'un aliment : par son numéro, sinon par son nom (lignes d'avant, aliment noté avec la base d'un autre pays)
+const alFiche = f => f && AL.byName ? (AL.byId && AL.byId.get(foodFid(f))) || AL.byName.get(f.name) || null : null;
 // frigo (fridge.js) : l'autre nom du même aliment — fiche de la base → ancien nom de l'app, ancien nom → fiche de la base.
 // Sert seulement à retrouver ce qui est rangé au frigo ; aucun nom n'est changé dans les données.
 function alSameFood(name) {
@@ -230,7 +236,7 @@ const alKeep = () => FOODS_BASE.filter(f => !alOldIds().has(f.id));
     if (AL.state !== "ok" || !AL.foods) return sf0.apply(this, arguments);
     const words = alToks(q), recents = recentFoods();
     if (!words.length) return recents.slice(0, 15);
-    const seen = new Set(), res = [], push = f => { const k = f.name + "|" + (f.brand || ""); if (seen.has(k)) return; seen.add(k); res.push(f); };
+    const seen = new Map(), res = [], push = f => { if (!foodSeen(seen, f)) res.push(f); };
     const mineHit = f => alHit(alToks(f.name + " " + (alNom(f.name) !== f.name ? alNom(f.name) : "") + " " + (f.brand || "") + " " + (f.barcode || "")), words);
     recents.filter(mineHit).forEach(push);
     [...Object.values(myFoods()), ...alKeep()].filter(mineHit).forEach(push);
@@ -245,7 +251,7 @@ const alKeep = () => FOODS_BASE.filter(f => !alOldIds().has(f.id));
 function alInfo(f) {
   if (!f || !f.name) return { etat: "", source: null };
   let etat = f.etat, src = f.osrc || f.src;
-  const b = (etat == null || !AL_SRC_TXT[src]) && AL.byName ? AL.byName.get(f.name) : null;
+  const b = (etat == null || !AL_SRC_TXT[src]) ? alFiche(f) : null;
   if (b && (f.src === "récent" || f.src === b.src)) { if (etat == null) etat = b.etat; if (!AL_SRC_TXT[src]) src = b.src; }
   if (etat == null) etat = /\(cuite?s?\)/i.test(f.name) ? "cuit" : /\(crue?s?\)/i.test(f.name) ? "cru" : "";
   return { etat: etat === "cru" || etat === "cuit" ? etat : "", source: AL_SRC_TXT[src] || null };
