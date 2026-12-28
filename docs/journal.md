@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 28/12/2026 — Allemand complet (branche `claude/langues-2`, pas publié)
+- **Fait** : les 24 881 textes (app, exercices, consignes, aliments) en allemand, tutoiement « du ». L'allemand est proposé (`LANGS_READY`), sur le web et dans les données de l'app iPhone.
+- **Aliments** : 208 mots allemands de plus pour la recherche et les allergies, pluriels et mots collés compris (« Erdbeerjoghurt » se lit comme un yaourt). « Hafermilch », « Leberkäse » et « Buchweizen » ne déclenchent pas de fausse alerte.
+- **Tests** : langues 34, recherche 232 (dont 60 pour l'allemand et ses allergies), scénarios 83/83, allergies 67, pays 111, profil nutrition 60, aliments 39, accueil 87, `test_aliments.py`. Écrans ouverts en 390 × 844 : accueil, journal, séance, cuisine, profil, recherche, langue. Aucun texte coupé en 375 × 667 (test automatique).
+- **Vu, pas corrigé** : les décimales des aliments s'affichent avec un point (« 18.1 ») dans toutes les langues, français compris.
+
 ## 28/12/2026 — Publication : l'app en anglais, aliments du Royaume-Uni et d'Allemagne, fausses alertes allergie retirées (« Publie » de Vuthy, version `1798453289`)
 - **Contenu** : toute la branche `claude/langues-2` (`6c5a34e`), qui contient `correctif/allergies-4`. `main` d'avant : `ec9f6fd`.
 - **Langues** : français, anglais américain et anglais britannique. L'app suit la langue du téléphone ; elle se change dans Profil › « Langue ». En français, rien de plus à télécharger.
