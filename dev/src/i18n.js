@@ -22,7 +22,7 @@ const LANGS = [
   { code: "sv-SE", name: "Svenska", region: "Sverige", dec: "," },
   { code: "tr-TR", name: "Türkçe", region: "Türkiye", dec: ",", th: "." }];
 // Langues dont le dictionnaire est prêt (les autres apparaissent quand leur étape est livrée).
-const LANGS_READY = ["fr-FR", "en-US", "en-GB", "es-ES", "es-MX", "de-DE"];
+const LANGS_READY = ["fr-FR", "en-US", "en-GB", "es-ES", "es-MX", "de-DE", "it-IT"];
 const I18N = { lang: "fr-FR", chain: [], miss: new Map(), seen: new WeakMap(), obs: null, done: new Set(), loaded: {}, ready: null, contentReady: null }; // done : textes déjà traduits (ne pas les retraduire)
 
 // Langue la plus proche parmi les langues prêtes : exacte, puis même langue (fr-BE → fr-FR, en-AU → en-GB), sinon anglais.
@@ -112,7 +112,7 @@ function i18nWild(d) {
   let w = I18N_WILD.get(d); if (w) return w;
   w = Object.keys(d).filter(k => /\{[s-z]\}/.test(k)).map(k => {
     const names = []; const re = "^" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\{([s-z]|\d+)\\\}/g, (a, n) => { names.push(n); return /\d/.test(n) ? "(\\{\\d+\\})" : "(.+?)"; }) + "$";
-    return { re: new RegExp(re), names, val: d[k], len: k.length };
+    return { re: new RegExp(re), names, val: d[k], key: k, len: k.length };
   }).sort((a, b) => b.len - a.len);
   I18N_WILD.set(d, w); return w;
 }
@@ -148,8 +148,8 @@ function i18nTr0(core, chain, lang, depth) {
   if (depth < 4) for (const d of chain) for (const w of i18nWild(d)) {
     const hit = key.match(w.re); if (!hit) continue;
     const back = x => x.replace(/\{(\d+)\}/g, (a, i) => nums[+i] ? (nums[+i].num !== undefined ? nums[+i].num : nums[+i].date) : a);
-    const sub = {};
-    w.names.forEach((n, i) => { sub[n] = /\d/.test(n) ? i18nTokVal(nums[+hit[i + 1].slice(1, -1)], lang) : i18nTr(back(hit[i + 1]), chain, lang, depth + 1); });
+    const sub = {}; const colle = n => new RegExp("[a-zà-ÿ]\\{" + n + "\\}").test(w.key); // un « s » de pluriel seul, collé au mot français, ne se recopie pas (28/12)
+    w.names.forEach((n, i) => { sub[n] = /\d/.test(n) ? i18nTokVal(nums[+hit[i + 1].slice(1, -1)], lang) : hit[i + 1] === "s" && colle(n) ? "" : i18nTr(back(hit[i + 1]), chain, lang, depth + 1); });
     return w.val.replace(/\{([s-z]|\d+)(\|[^{}]*)?\}/g, (a, n, f) => f && /\d/.test(n) ? i18nPlural(i18nNumOf(nums[+hit[w.names.indexOf(n) + 1].slice(1, -1)]), f.slice(1), lang) : (sub[n] !== undefined ? sub[n] : a));
   }
   { const l = list(true); if (l !== null) return l; }

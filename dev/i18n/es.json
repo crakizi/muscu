@@ -1,4 +1,8 @@
 {
+"« {s} » est dans ta liste · {0} exercices reliés": "«{s}» está en tu lista · {0} {0|one:ejercicio vinculado|other:ejercicios vinculados}",
+"« {s} » est dans ta liste · {0} exercice relié": "«{s}» está en tu lista · {0} {0|one:ejercicio vinculado|other:ejercicios vinculados}",
+"{0} exercices reliés tout seuls": "{0} {0|one:ejercicio vinculado solo|other:ejercicios vinculados solos}",
+"{0} exercice relié tout seul": "{0} {0|one:ejercicio vinculado solo|other:ejercicios vinculados solos}",
 "_note": "Textes de l'app, es.",
 "Auto (muscu)": "Auto (pesas)",
 "Auto (repos)": "Auto (descanso)",
