@@ -31,7 +31,7 @@ import { LIEU_EMO, lieuOf, LIEUX, StartLieu } from '@/data/start-lieu';
 import { addRow, afterLog, bigAsk, bigMsg, buildRows, canLog, goneAfterLog, isMulti, type Kind, kindName, kindPatch, kindSay, liveTotals, missing, parseReps, type Pend, pendOf, removePending, repsTxt, type Row, setKindPending, stepFor, typePending, typeReps } from '@/data/seance-rows';
 import { CreatCard } from '@/screens/nutrition/complements';
 import { tr } from '@/data/i18n';
-import { sxGroup, sxTourEnd, sxTours } from '@/data/superset-tours';
+import { sxGroup, sxShort, sxTourEnd, sxTours } from '@/data/superset-tours';
 import { Chevron } from '@/screens/seance/chevron';
 import { colsOf, ExerciseBlock } from '@/screens/seance/exercise-block';
 import { Glow } from '@/screens/seance/glow';
@@ -647,7 +647,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
           onRir={padRir} onNext={next} onClose={close} />
       )}
       {/* grande barre de repos : seulement ici, dans la séance en grand (ailleurs : la pastille) */}
-      <RestBar L={L} bottom={(focus ? padH : 0) + space[3]} next={curAt ? exsAll[curAt.i].name : null} onHeight={setRestH} />
+      <RestBar L={L} bottom={(focus ? padH : 0) + space[3]} next={curAt ? sxShort(exsAll, curAt.i) : null} onHeight={setRestH} />
       <SupersetSheet L={L} t={t} list={ssList} onLink={link} onClose={() => setSsPick(null)} />
       {banner && (
         <View pointerEvents="none" style={[s.banner, { top: ins.top + 6, backgroundColor: L.record, shadowColor: L.bulleOmbre }]} accessibilityLiveRegion="polite"

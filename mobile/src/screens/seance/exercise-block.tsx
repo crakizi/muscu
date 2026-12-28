@@ -17,6 +17,7 @@ import { cellTxt, type Field, fmtNum, type PadField, type PadState } from '@/dat
 import { recGap, recLine, recordBefore, recSet, REC_WHY } from '@/data/records-live';
 import { goalTag } from '@/data/seance-extra';
 import { kindSay, moreLastTime, repsTxt, type Row, startLine, variantLine } from '@/data/seance-rows';
+import { sxPdc } from '@/data/superset-tours';
 import { exActions, restTxt } from '@/screens/seance/ex-actions';
 import { kindLook, type Look, relief } from '@/screens/seance/look';
 import { isLb, wNum, wTxt } from '@/data/unites';
@@ -107,7 +108,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
         <Pressable onPress={() => A.setRest()} style={[s.pill, relief.pastille(L)]} accessibilityRole="button" accessibilityLabel={`Repos ${restTxt(ex.rest)}. Changer`}>
           <Text style={[s.pillTxt, { color: L.pastilleTexte }]}>⏱ {restTxt(ex.rest)}</Text>
         </Pressable>
-        {mt !== 'time' && mt !== 'dist' && <Text style={[s.subTxt, { color: L.doux }]}>{ex.rr[0]}-{ex.rr[1]} reps visées{tag ? ` · ${tag}` : ''}</Text>}
+        {mt !== 'time' && mt !== 'dist' && <Text style={[s.subTxt, { color: L.doux }]}>{ex.rr[0]} à {ex.rr[1]} reps visées{tag ? ` · ${tag}` : ''}</Text>}
         {!!pace && <Text style={[s.subTxt, { color: L.doux }]}>{pace}</Text>}
       </View>
       <ExInfo ex={ex} L={L} onReplace={A.replace} />
@@ -204,13 +205,13 @@ export function RowCells({ L, row, mt, on, focus, pad, ch, go, tight, onCell, on
     {cols.map((c, ci) => {
       const v = row.vals[c.f];
       const cellOn = focus === c.f, typed = row.logged || row.typed[c.f];
-      const shown = ch?.on ? fmtNum(ch.goal || v) : cellOn && pad && !pad.fresh ? pad.text : c.f === 'r' && row.vals.rp ? repsTxt(v, row.vals.rp) : c.f === 'w' && isLb() ? (v == null ? '' : wNum(v)) : cellTxt(c.pf ?? c.f, v); // chrono en marche : l'objectif ; « 6+3+2 »
+      const shown = ch?.on ? fmtNum(ch.goal || v) : cellOn && pad && !pad.fresh ? pad.text : sxPdc(mt, c.f, v) ? 'PDC' : c.f === 'r' && row.vals.rp ? repsTxt(v, row.vals.rp) : c.f === 'w' && isLb() ? (v == null ? '' : wNum(v)) : cellTxt(c.pf ?? c.f, v); // chrono en marche : l'objectif ; « 6+3+2 »
       const color = row.logged && !cellOn ? L.faitTexte : typed || (cellOn && pad && !pad.fresh) ? L.creuxTexte : L.creuxTexteDoux;
       return (
         <Pressable key={c.f} onPress={() => onCell(c.f)} disabled={!!ch?.on} style={wide} accessibilityRole="button"
-          accessibilityLabel={`${c.lab} : ${shown || 'vide'}${typed ? '' : ', proposé'}. Toucher pour taper`}>
-          <View style={[s.box, on && s.boxOn, row.logged && !cellOn ? s.boxDone : relief.creux(L), cellOn && relief.choisi(L)]}>
-            {ch?.on ? <LiveSec L={L} c={ch} /> : <Text style={[s.val, (on || row.logged) && s.valOn, { color }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{shown || '–'}</Text>}
+          accessibilityLabel={`${c.lab} : ${shown === 'PDC' ? 'poids du corps' : shown || 'vide'}${typed ? '' : ', proposé'}. Toucher pour taper`}>
+          <View style={[s.box, on && !tight && s.boxOn, row.logged && !cellOn ? s.boxDone : relief.creux(L), cellOn && relief.choisi(L)]}>
+            {ch?.on ? <LiveSec L={L} c={ch} /> : <Text style={[s.val, ((on && !tight) || row.logged) && s.valOn, { color }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{shown || '–'}</Text>}
             {row.up && ci === cols.length - 1 && <Text style={[s.up, { color: L.fait }]} accessibilityLabel="mieux que la dernière fois">▲</Text>}
           </View>
         </Pressable>

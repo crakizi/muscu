@@ -12,7 +12,7 @@ import type { Field, PadState } from '@/data/pad';
 import { recSet, REC_WHY } from '@/data/records-live';
 import { goalTag } from '@/data/seance-extra';
 import { kindSay, moreLastTime, type Row, startLine, variantLine } from '@/data/seance-rows';
-import { sxTours, type TourEx } from '@/data/superset-tours';
+import { sxShort, sxTours, type TourEx } from '@/data/superset-tours';
 import { isLb, wTxt } from '@/data/unites';
 import { Chevron } from '@/screens/seance/chevron';
 import { exActions, restTxt } from '@/screens/seance/ex-actions';
@@ -45,7 +45,7 @@ export const supersetTitle = (n: number) => (n === 2 ? tr('Superset, repos aprè
 export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, onCheck, onRemove, onNum, onRec, onAddTour, onChrono, onChronoStop, onDone, onRemoved }: Props) {
   const [open, setOpen] = useState<number[]>([]); // tours finis dépliés
   const swipes = useRef<Record<string, SwipeableMethods | null>>({});
-  const byI = new Map(members.map(m => [m.i, m])), exs: TourEx[] = []; members.forEach(m => { exs[m.i] = m.ex; });
+  const byI = new Map(members.map(m => [m.i, m])), exs: TourEx[] = [], noms: { name?: string | null; ss?: string | null }[] = []; members.forEach(m => { exs[m.i] = m.ex; noms[m.i] = m.ex; });
   const work = new Map(members.map(m => [m.i, workRows(m.rows)]));
   const tours = sxTours(exs, members[0].i, k => work.get(k)?.length ?? 0);
   const title = supersetTitle(members.length), last = members[members.length - 1];
@@ -58,7 +58,7 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
     if (m.ex.done) items.push([tr('Rouvrir l’exercice'), () => act('reopen', { i: m.i })]); else if (worked) items.push(['Exercice fini', () => onDone(m.i)]);
     items.push(['Ne plus me le proposer', A.hide], ['Retirer de la séance', A.removeEx]);
     const mt = m.ex.mt ?? 'wr';
-    ActionSheetIOS.showActionSheetWithOptions({ title: m.ex.name, message: mt !== 'time' && mt !== 'dist' ? `${m.ex.rr[0]}-${m.ex.rr[1]} reps visées${tag ? ` · ${tag}` : ''}` : undefined,
+    ActionSheetIOS.showActionSheetWithOptions({ title: m.ex.name, message: mt !== 'time' && mt !== 'dist' ? `${m.ex.rr[0]} à ${m.ex.rr[1]} reps visées${tag ? ` · ${tag}` : ''}` : undefined,
       options: [...items.map(x => x[0]), 'Annuler'], destructiveButtonIndex: items.length - 1, cancelButtonIndex: items.length }, k => { if (k < items.length) items[k][1](); }); };
   const menu = () => { Haptics.selectionAsync(); const A = exActions(last.ex, last.i);
     const items: [string, () => void][] = [...members.map((m): [string, () => void] => [m.ex.name, () => setTimeout(() => exMenu(m), 350)]),
@@ -81,7 +81,7 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
               accessibilityLabel={`${say}${rec ? ` Record : ${REC_WHY[rec]}.` : ''} Type de série${rec ? ' et record' : ''}, retirer la série`}>
               <ExThumb size={40} uri={m.ex.img} exId={m.ex.id} t={t} />
               <View style={s.whoTxt}>
-                <Text style={[s.name, { color: L.texte }]} numberOfLines={2}>{m.ex.name}</Text>
+                <Text style={[s.name, { color: L.texte }]} numberOfLines={2}>{sxShort(noms, m.i)}</Text>
                 <Text style={[s.prev, { color: L.doux }]} numberOfLines={1}>
                   {rec ? '🏆 ' : ''}{row.kind !== 'n' && <Text style={{ color: kindLook(row.kind, L), fontWeight: '800' }}>{row.label} · </Text>}{sub}
                 </Text>

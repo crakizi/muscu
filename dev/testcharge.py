@@ -86,7 +86,7 @@ async def main():
       await pg.evaluate("closeSheet()"); await pg.wait_for_timeout(300)
       g4 = await gris(4)
       check("kg / reps pré-remplis suivent la nouvelle fourchette (12,5 × 8)", g4 == ["12,5", "8"], g4)
-      check("onglet Séance : le bloc dit « 8-12 reps visées »", "8-12 reps visées" in await J("document.querySelectorAll('#app .svblk')[4].innerText"))
+      check("onglet Séance : le bloc dit « 8 à 12 reps visées »", "8 à 12 reps visées" in await J("document.querySelectorAll('#app .svblk')[4].innerText"))
       await carte3d("cable_crunch")
       check("8-12, dernière fois 10×12·12·12 → « ▲ Objectif 12,5 kg × 8+ »", (await pg.locator(".sheet .sugpill").inner_text()).startswith("▲ Objectif 12,5 kg × 8+"), await pg.locator(".sheet .sugpill").inner_text())
       check("et la raison suit : « … ont atteint 12 reps … on repart à 8. »", await J("sugPill(suggestion('cable_crunch', liveWorkout()._id)).why") == "Toutes tes séries à 10 kg ont atteint 12 reps : on monte d'un cran et on repart à 8.")

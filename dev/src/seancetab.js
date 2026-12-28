@@ -69,6 +69,14 @@ const svFmt = (s, mt) => typeof fmtSet === "function" ? fmtSet(Object.assign({ w
 // charges en livres (Profil › Unités, 20/12, unites.js) : seulement l'affichage et la saisie ; tout reste en kg dans la séance
 const svLb = () => typeof uW === "function" && uW() === "lb";
 const svCellShow = (r, f, pf) => (f === "w" && svLb() ? (r.vals.w == null ? "" : uWNum(r.vals.w)) : SVR.cellShow(r, f, pf));
+// nom court dans les tours d'un superset et dans « Ensuite : » (maquettes 05 à 08) : la partie avant « – », sauf si deux exercices du même superset auraient alors le même nom
+const svCut = n => String(n || "").split(/\s+[–—]\s+/)[0].trim() || String(n || "");
+function svShort(w, i) { const e = w.ex[i], full = getEx(e.id).name, s = svCut(full); if (s === full) return full;
+  return w.ex.some((o, k) => k !== i && (e.ss ? o.ss === e.ss : true) && svCut(getEx(o.id).name) === s) ? full : s; }
+// durée de l'écran de séance : minutes entamées non comptées (9:31 → « 9 min », comme l'horloge du dessus) ; la durée enregistrée et le bilan ne changent pas
+const svDurTxt = ms => fmtDurMin(Math.floor(Math.max(0, ms) / 60000) * 60000);
+// poids du corps (maquette 07) : exercice lesté sans charge ajoutée → la case montre « PDC » ; la valeur gardée reste 0
+const svPdc = (mt, f, v) => mt === "lest" && f === "w" && !(v > 0);
 const svCols = mt => (svLb() ? SVR.colsOf(mt).map(c => Object.assign({}, c, { lab: c.lab.replace("KG", "LB") })) : SVR.colsOf(mt));
 const svWTxt = v => (svLb() ? uWTxt(v) : `${String(Math.round(v * 100) / 100).replace(".", ",")} kg`);
 // écrire dans la séance (même format que l'app iPhone : lignes à faire dans pend, marqueur pendV = 2)
@@ -126,7 +134,7 @@ function svLiveHTML(w) {
     <button class="svfin" data-act="svFinish">Terminer</button></div>`;
   const pills = `<div class="svpills">${day !== todayKey() ? `<button class="svlieu" data-act="svDate" aria-label="Date de la séance : ${esc(fmtDay(day))}. Changer">📅 ${esc(fmtDay(day))} ▾</button>` : ""}
     ${typeof lieuJourHTML === "function" && typeof lieuJourSet === "function" ? `<button class="svlieu" data-act="ljOpen" aria-haspopup="dialog" aria-label="Lieu d'aujourd'hui : ${lieuNom(lieuDuJour(), 2)}. Changer">${MS_EMO[lieuDuJour()] || ""} Aujourd'hui : ${lieuNom(lieuDuJour(), 2)} ▾</button>` : ""}</div>`;
-  const stats = `<div class="svstats" aria-label="Durée ${fmtDurMin(dur)}, volume ${svLb() ? `${uWVol(tot.raw)} livres` : `${tot.vol} kilos`}, ${tot.n} séries"><div><span>Durée</span><b id="svDur">${fmtDurMin(dur)}</b></div><div><span>Volume</span><b>${svLb() ? `${uWVol(tot.raw).toLocaleString("fr-FR")} lb` : `${tot.vol.toLocaleString("fr-FR")} kg`}</b></div><div><span>Séries</span><b>${tot.n}</b></div></div>`;
+  const stats = `<div class="svstats" aria-label="Durée ${svDurTxt(dur)}, volume ${svLb() ? `${uWVol(tot.raw)} livres` : `${tot.vol} kilos`}, ${tot.n} séries"><div><span>Durée</span><b id="svDur">${svDurTxt(dur)}</b></div><div><span>Volume</span><b>${svLb() ? `${uWVol(tot.raw).toLocaleString("fr-FR")} lb` : `${tot.vol.toLocaleString("fr-FR")} kg`}</b></div><div><span>Séries</span><b>${tot.n}</b></div></div>`;
   const warm = P.warmup ? `<div class="svwarm"><button class="svwrow" data-act="svWarm" role="checkbox" aria-checked="${!!w.warmDone}"><b>Échauffement fait</b><span class="svok ${w.warmDone ? "on" : ""}">✓</span></button>
     <button class="svwmore" data-act="svWarmMore" aria-expanded="${!!st.warmOpen}">${st.warmOpen ? "Cacher le détail ▴" : "Voir le détail ▾"}</button>
     ${st.warmOpen ? `<div class="svwlist"><div class="mut">Poulie, unilatéral, environ 8 reps léger</div>${WARMUP_UPPER.map(([n]) => `<div>• ${esc(n)}</div>`).join("")}</div>` : ""}</div>` : "";
@@ -144,12 +152,12 @@ function svRowHTML(w, i, X, rows, k, c, tour) {
     const rec = row.logged ? recs[row.idx] : null, on = st.focus && st.focus.i === i && st.focus.row === k, chr = ch && ch.row === k ? ch : null;
     const prevTxt = row.prev ? fmt(row.prev) : "—", kl = SVR.kindSay(row);
     const cells = cols.map((c, ci) => { const cellOn = on && st.focus.field === c.f, typed = row.logged || row.typed[c.f], v = row.vals[c.f];
-      const txt = chr && chr.on ? SVR.fmtNum(chr.goal || v) : cellOn && st.pad && !st.pad.fresh ? st.pad.text : svCellShow(row, c.f, c.pf);
-      return `<button class="svcv ${mt === "time" ? "t" : cols.length === 1 ? "wide" : ""}" data-act="svCell" data-i="${i}" data-r="${k}" data-f="${c.f}" ${chr && chr.on ? "disabled" : ""} aria-label="${c.lab} : ${esc(txt || "vide")}${typed ? "" : ", proposé"}. Toucher pour taper"><span class="svbox ${row.logged ? "lg" : ""} ${cellOn ? "on" : ""} ${typed || (cellOn && st.pad && !st.pad.fresh) ? "typed" : ""}">${chr && chr.on ? `<span class="svchrlive" data-t0="${chr.t0}" data-goal="${chr.goal || 0}">${svClock((Date.now() - chr.t0))}</span>` : esc(txt || "–")}${row.up && ci === cols.length - 1 ? `<i class="svup" aria-label="mieux que la dernière fois">▲</i>` : ""}</span></button>`; }).join("");
+      const txt = chr && chr.on ? SVR.fmtNum(chr.goal || v) : cellOn && st.pad && !st.pad.fresh ? st.pad.text : svPdc(mt, c.f, v) ? "PDC" : svCellShow(row, c.f, c.pf);
+      return `<button class="svcv ${mt === "time" ? "t" : cols.length === 1 ? "wide" : ""}" data-act="svCell" data-i="${i}" data-r="${k}" data-f="${c.f}" ${chr && chr.on ? "disabled" : ""} aria-label="${c.lab} : ${esc(txt === "PDC" ? "poids du corps" : txt || "vide")}${typed ? "" : ", proposé"}. Toucher pour taper"><span class="svbox ${row.logged ? "lg" : ""} ${cellOn ? "on" : ""} ${typed || (cellOn && st.pad && !st.pad.fresh) ? "typed" : ""}">${chr && chr.on ? `<span class="svchrlive" data-t0="${chr.t0}" data-goal="${chr.goal || 0}">${svClock((Date.now() - chr.t0))}</span>` : esc(txt || "–")}${row.up && ci === cols.length - 1 ? `<i class="svup" aria-label="mieux que la dernière fois">▲</i>` : ""}</span></button>`; }).join("");
     const go = mt === "time" ? (!(chr && chr.on) && k !== nextTodo ? `<span class="svcg"></span>` : `<button class="svcg" data-act="${chr && chr.on ? "svChStop" : "svChGo"}" data-i="${i}" data-r="${k}" aria-label="${chr && chr.on ? "Arrêter le chrono" : chr ? "Reprendre le chrono" : "Lancer le chrono"}"><span class="svplay">${chr && chr.on ? "■" : "▶"}</span></button>`) : "";
     const isCur = !row.logged && !svEdit() && c.cur && c.cur.i === i && c.cur.row === k, cls = `svrw${row.logged ? " done" : ""}${isCur ? " cur" : ""}`;
     if (tour) return `<div class="${cls} svtl" data-i="${i}" data-r="${k}"><div class="svtr svrow ${row.logged ? "ok" : ""}" aria-label="${esc(X.name)}. ${esc(kl)}. La dernière fois : ${esc(row.prev ? prevTxt : "rien")}.">
-      <button class="svtlx" data-act="exInfo" data-v="${esc(X.e.id)}" data-i="${i}" aria-label="${esc(X.name)} : ouvrir la fiche"><span class="svth">${svThumb(X.e.id, X.img)}</span><span class="svtln"><b>${esc(X.name)}</b><i>${esc(row.prev ? prevTxt : X.mt !== "time" && X.mt !== "dist" ? `${X.rr[0]}-${X.rr[1]} reps` : "")}</i></span></button>
+      <button class="svtlx" data-act="exInfo" data-v="${esc(X.e.id)}" data-i="${i}" aria-label="${esc(X.name)} : ouvrir la fiche"><span class="svth">${svThumb(X.e.id, X.img)}</span><span class="svtln"><b>${esc(svShort(w, i))}</b><i>${esc(row.prev ? prevTxt : X.mt !== "time" && X.mt !== "dist" ? `${X.rr[0]}-${X.rr[1]} reps` : "")}</i></span></button>
       ${row.kind !== "n" || rec ? `<button class="svcn svtlk" data-act="svNum" data-i="${i}" data-r="${k}" aria-label="${esc(kl)}${rec ? ` · record : ${esc(recordLabel(rec, sets[row.idx]))}` : ""}. Type de série${rec ? " et record" : ""}"><span class="svnum k-${row.kind}${SVR.TECH.some(x => x[0] === row.kind) ? " kt" : ""}">${rec ? "🏆" : esc(row.label)}</span></button>` : ""}${cells}${go}
       <button class="svco" data-act="svOk" data-i="${i}" data-r="${k}" role="checkbox" aria-checked="${row.logged}" aria-label="${row.logged ? "Série validée. Toucher pour la remettre à faire" : chr && chr.on ? "Arrêter le chrono et noter la série" : "Valider cette série telle quelle"}"><span class="svok ${row.logged ? "on" : ""}">✓</span></button></div>
       <button class="svdel" data-act="svDel" data-i="${i}" data-r="${k}" aria-label="Retirer cette série de ${esc(X.name)}" tabindex="-1">Retirer</button></div>
@@ -174,7 +182,7 @@ function svBlockHTML(w, i) {
   const body = rows.map((row, k) => svRowHTML(w, i, X, rows, k, ctx)).join("");
   return `<div class="svblk ${e.ss ? "ss" : ""}">${ss}<div class="svexh"><button class="svexn" data-act="exInfo" data-v="${esc(e.id)}" data-i="${i}" aria-label="${esc(X.name)} : ouvrir la fiche"><span class="svth">${svThumb(e.id, X.img)}</span><span class="svname">${esc(X.name)}</span></button>
       <button class="svdots" data-act="svExMenu" data-i="${i}" aria-label="Options de ${esc(X.name)}">⋯</button></div>
-    <div class="svsub"><button class="svrest" data-act="svRestAsk" data-i="${i}" aria-label="Repos ${svRestTxt(X.rest)}. Changer">⏱ ${svRestTxt(X.rest)}</button>${mt !== "time" && mt !== "dist" ? `<span class="xs mut">${X.rr[0]}-${X.rr[1]} reps visées${tag ? ` · ${esc(tag)}` : ""}</span>` : ""}</div>
+    <div class="svsub"><button class="svrest" data-act="svRestAsk" data-i="${i}" aria-label="Repos ${svRestTxt(X.rest)}. Changer">⏱ ${svRestTxt(X.rest)}</button>${mt !== "time" && mt !== "dist" ? `<span class="xs mut">${X.rr[0]} à ${X.rr[1]} reps visées${tag ? ` · ${esc(tag)}` : ""}</span>` : ""}</div>
     ${typeof riskLineHTML === "function" ? riskLineHTML(e.id, i) : ""}${typeof lieuLineHTML === "function" ? lieuLineHTML(e.id, i) : ""}
     ${note ? `<div class="svnoteex xs mut">✎ ${esc(note)}</div>` : ""}${rows.length ? `<div class="svpan">${head}${body}</div>` : ""}
     ${sline ? `<div class="svgrey">${esc(sline)}</div>` : ""}${vline ? `<div class="svgrey">${esc(vline)}</div>` : ""}${extra ? `<div class="svgrey">${esc(extra)}</div>` : ""}
@@ -551,12 +559,12 @@ svLog = svL(svLog); svAskMissing = svL(svAskMissing); svChCur = svL(svChCur); sv
   // look de la séance (lot 1, 28/12) : les couleurs --sk-… et les reliefs (seancelook.css) ne s'appliquent que sur l'onglet Séance
   const rd0 = render; render = function () { const r = rd0.apply(this, arguments); document.body.classList.toggle("svlook", S.tab === "workout" && S.wMode !== "3d"); return r; };
   // barre de repos en grand : « Ensuite : … » = l'exercice de la prochaine ligne à faire (lu une fois, juste après l'enregistrement de la série)
-  const rs0 = restStart; restStart = function () { const r = rs0.apply(this, arguments); REST.nx = ""; setTimeout(() => { const w = liveWorkout(); S._svC = null; const c = w && svCur(w); REST.nx = c ? getEx(w.ex[c.i].id).name : ""; if (REST.end) restTick(); }, 80); return r; };
+  const rs0 = restStart; restStart = function () { const r = rs0.apply(this, arguments); REST.nx = ""; setTimeout(() => { const w = liveWorkout(); S._svC = null; const c = w && svCur(w); REST.nx = c ? svShort(w, c.i) : ""; if (REST.end) restTick(); }, 80); return r; };
   // commencer avec le lieu choisi avant (pour la prochaine séance du jour seulement)
   const sw0 = ACT.startW; ACT.startW = function (el) { const had = !!liveWorkout(), r = sw0.apply(this, arguments);
     if (!had && liveWorkout() && S.svLieu && S.svLieu.day === todayKey() && typeof lieuJourSet === "function") lieuJourSet(S.svLieu.lieu); if (!had) S.svLieu = null; svSt().focus = null; return r; };
   // durée de l'en-tête et du bandeau : chaque seconde, sans tout redessiner
-  setInterval(() => { const w = liveWorkout(), c = document.getElementById("svClock"), d = document.getElementById("svDur"); if (!w || !c) return; c.textContent = w.paused ? "❙❙ en pause" : svClock(wDurMs(w)); c.classList.toggle("paused", !!w.paused); if (d) d.textContent = fmtDurMin(wDurMs(w)); }, 1000);
+  setInterval(() => { const w = liveWorkout(), c = document.getElementById("svClock"), d = document.getElementById("svDur"); if (!w || !c) return; c.textContent = w.paused ? "❙❙ en pause" : svClock(wDurMs(w)); c.classList.toggle("paused", !!w.paused); if (d) d.textContent = svDurTxt(wDurMs(w)); }, 1000);
   // le chrono (barre du bas) se redessine après chaque rendu de la page
   const r0_ = render; render = function () { const out = r0_.apply(this, arguments); if (svChCur()) svChTick(); else { const el = document.getElementById("chronoBar"); if (el) el.remove(); } return out; };
   // clavier de l'ordinateur sur le pavé : chiffres, virgule, effacer, Entrée (case suivante), Échap (fermer)

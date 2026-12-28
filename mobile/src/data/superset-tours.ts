@@ -8,6 +8,15 @@ export type TourEx = { ss?: string | null; hidden?: boolean; dropped?: boolean; 
 export type Total = (k: number) => number;
 export type Tour = { t: number; lines: { i: number; logged: boolean }[]; done: boolean };
 
+// Nom court dans les tours et dans « Ensuite : » (maquettes 05 à 08, même règle que l'app web) : la partie avant « – », sauf si
+// deux exercices du même superset (ou, hors superset, de la séance) auraient alors le même nom.
+export const sxCut = (n: string | null | undefined): string => String(n || '').split(/\s+[–—]\s+/)[0].trim() || String(n || '');
+export function sxShort(ex: ({ name?: string | null; ss?: string | null } | null | undefined)[], i: number): string {
+  const e = ex[i], full = String((e && e.name) || ''), s = sxCut(full); if (!e || s === full) return full;
+  return ex.some((o, k) => !!o && k !== i && (e.ss ? o.ss === e.ss : true) && sxCut(o.name) === s) ? full : s;
+}
+// Poids du corps (maquette 07) : exercice lesté sans charge ajoutée → la case montre « PDC » ; la valeur gardée reste 0.
+export const sxPdc = (mt: string | null | undefined, f: string, v: number | null | undefined): boolean => mt === 'lest' && f === 'w' && !((v ?? 0) > 0);
 export const sxWorkN = (e: TourEx | null | undefined): number => ((e && e.sets) || []).filter(s => !s.wu).length;
 
 // les exercices du groupe de ex[i] encore dans la séance (ni cachés, ni retirés, ni remplacés) ; sans groupe : [i]

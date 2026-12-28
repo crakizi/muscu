@@ -20,7 +20,7 @@
     "panneauPlein": "#2E2629", "voile": "rgba(0,0,0,.55)",
     "alerte": "#F0B44C", "alerteFond": "rgba(240,180,76,.16)", "info": "#8DB2F0", "danger": "#F2867C", "surDanger": "#1F0A08",
     "record": "#E8C15A", "surRecord": "#1F1400",
-    "heroHaut": "#42202C", "heroBas": "#351822", "heroLueur": "rgba(150,42,82,.20)", "heroTrait": "rgba(255,255,255,.12)", "heroTexte": "#FFFFFF", "heroDoux": "#E6D3DA",
+    "heroHaut": "#371923", "heroBas": "#341720", "heroLueur": "rgba(150,42,82,.04)", "heroTrait": "rgba(255,255,255,.05)", "heroTexte": "#FFFFFF", "heroDoux": "#F8E6EC",
     "heroBoutonHaut": "#FFC3D4", "heroBoutonBas": "#F08FAE", "surHeroBouton": "#2A0A15", "heroRond": "rgba(255,255,255,.14)", "heroRondTrait": "rgba(255,255,255,.12)", "heroRondTexte": "#FFFFFF",
     "plusFond": "#722D45", "plusTexte": "#FFFFFF", "chronoLueur": "#FF9DBB",
     "feuilleHaut": "#55313F", "feuilleBas": "#2A161F", "feuilleTrait": "rgba(255,255,255,.14)", "feuillePoignee": "rgba(255,255,255,.38)", "feuilleLigne": "rgba(255,255,255,.10)", "feuilleChoisie": "rgba(255,157,187,.20)"

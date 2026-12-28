@@ -187,3 +187,9 @@ body.svlook .svtf .svok{font-size:0}
 body.svlook .phero .psup,body.svlook .phero .psub{opacity:1}
 body.svlook .restbar button{flex:none}body.svlook .restbar .restin .svrl{min-width:0}
 @media (max-width:379px){body.svlook .restbar:not(.svchbar) .restin .svrl b{font-size:44px}body.svlook .restbar button,html:not(.dark) body.svlook .restbar button{padding:8px 9px;font-size:13.5px}body.svlook .restbar .restin{gap:6px;padding-left:14px;padding-right:12px}}
+/* retouches du 28/12, 23 h : dans un tour, la ligne en cours garde des cases de la même taille que les autres (maquette 05) ;
+   « Tour N » un peu moins gras ; feuille « Superset avec… » : le fond est seulement assombri, sans flou (maquette 09) */
+body.svlook .svtl.cur .svbox{font-size:17px;height:38px;font-weight:700}
+body.svlook .svtt>span{font-weight:600}
+body.svlook #sheet .sheet-bg:has(.sssh){backdrop-filter:none;-webkit-backdrop-filter:none}
+body.svlook .svtl.cur .svtr{padding:3px 2px 3px 4px}
