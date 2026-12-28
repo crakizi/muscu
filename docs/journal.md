@@ -2,7 +2,11 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
-## 28/12/2026 — Allergies : la sauce de poisson de la base américaine alerte (branche `correctif/sauce-poisson`, pas publié)
+## 28/12/2026 — Publication : allergies, des plats mieux signalés en français (« oui publie » de Vuthy, version `1798465685`)
+- **Contenu** : `correctif/sauce-poisson` (`6f3295d`), rien d'autre. `main` d'avant : `38aa58c`.
+- **Contrôlé par la Coordination** : 158 noms mieux signalés sur les bases française (69), américaine (12), britannique (51) et allemande (26), 0 alerte perdue ; en anglais, 0 perdue. Allergies 70, `test_aliments` 135 454, profil nutrition 60, pays 111, aliments 39, frigo 281, accueil 87, recherche 113, scénarios 83/83, langues 13.
+
+## 28/12/2026 — Allergies : la sauce de poisson de la base américaine alerte (branche `correctif/sauce-poisson`, en ligne le 28/12, version `1798465685`)
 - **Défaut en ligne** : `usda:174531` (« fish sauce ») s'appelait seulement « Sauce » en français. Avec une allergie au poisson, l'app disait « à vérifier » au lieu de l'interdire.
 - **Corrigé** : le nom devient « Sauce de poisson (nuoc-mâm) », l'ancien nom reste reconnu (`AL_RENOMMES`) et « nuoc-mâm » alerte toujours. Version de la base américaine changée (`2026-12-28`) pour que les appareils la rechargent.
 - **Autres plats sans avertissement suffisant** : pâte filo, brick, samoussa, bagel, crackers, knödel de Bohême (gluten) ; pesto, tzatziki, gougère, salade grecque (lait) ; aïoli (œufs) ; produits de la mer, sauce Worcestershire (poisson) ; surimi (crustacés, œufs) ; « fruits à coque » écrits tels quels, pignon de pin, pesto (fruits à coque) ; porto, marsala et autres vins doux (sulfites). « Sans fruits à coque » n'alerte pas ; « avec ou sans fruits à coque » alerte. Le nem reste « à vérifier » (galette de riz).
