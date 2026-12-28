@@ -7,9 +7,17 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Gardé** : l'alerte lait dans un plat (« Tarte à la crème de sésame ») et quand l'étiquette d'un produit scanné annonce du lait.
 - **Réparé après la 2e vérification** : l'étiquette « lait » d'un produit scanné annule l'exception partout (allergie, régime végétalien, produits laitiers, « lactose » ou « laitages » tapés), aussi quand le produit revient en « récent » : son étiquette est relue par son nom dans « Mes aliments ». Pas d'exception non plus si le nom ou la marque contient une autre écriture ou un emoji, ni pour une fiche de famille laitière.
 - **Contrôle** : 4 langues, bases française et américaine, contre `claude/langues-3` : un seul nom change par langue, aucun aliment de la base française en français.
-- **Tests** : allergies 85 (dont 10 parcours complets : scanner, noter, rechercher à nouveau), profil nutrition 60, recherche 755, frigo 281. Posée sur `claude/langues-3`. Touche le français : attend le « publie » de Vuthy.
+- **Tests** : allergies 85 (dont 10 parcours complets : scanner, noter, rechercher à nouveau), profil nutrition 60, recherche 755, frigo 281. Posée sur la version en ligne `1798487164`. Touche le français : attend le « publie » de Vuthy.
 
-## 28/12/2026 — Langues : prix, exemples des champs, porc en halal (branche `claude/langues-3`, pas publié)
+## 28/12/2026 — Publication : langues, prix et recherche plus justes (version `1798487164`)
+- **Accord** : Vuthy, 28/12 : les langues se publient sans l'attendre, une fois vérifiées par deux agents différents. Contenu : `claude/langues-3` jusqu'à `c134f0e` ; la crème de sésame viendra à part (`correctif/creme-sesame`) ; `main` d'avant : `450ffe8`.
+- **Nouveau** : prix écrits à la façon du pays, exemples des champs traduits, textes oubliés traduits, recherche plus juste (« pollo » donne le poulet), mots de porc étrangers reconnus en halal.
+- **Allergies** : comparées à la version en ligne, 7 langues sur 4 bases. Français : 0 différence sur 12 300 noms. Ailleurs, les seules alertes en moins portent sur des aliments seuls (chou-rave, sarrasin, saindoux) ou sur le lait de soja, comme en français. Alertes ajoutées : pancakes, chocolat au lait, crèmes et pâtes à tartiner aux noisettes, boissons végétales.
+- **Recherche** : le plat du même nom sort en premier dans chaque langue, pluriels compris. Une version de plus refusée pour ça (`5049ae7` : « focaccia » et « asiago » introuvables en tête).
+- **Deux versions refusées avant pour les allergies** (`504c4a3`, `a090520`) : des plats y perdaient une vraie alerte (gluten sur « Spaghetti, squash », lait sur « Torta alla crema di sesamo »). Règle depuis : une fausse alerte ne se retire que pour le nom entier de l'aliment, jamais dans un plat.
+- **Pas lancés** : tests de l'app iPhone ; `testprog` (ancien test, écran regardé à la main).
+
+## 28/12/2026 — Langues : prix, exemples des champs, porc en halal (branche `claude/langues-3`, en ligne le 28/12, version `1798487164`)
 - **Prix à la façon de la langue** (« $1.68 » au Mexique, « €1.68 » en anglais, « 1,68 MX$ » en allemand), en un seul endroit : `i18nTr` (`i18n.js`). Toute monnaie passe par les phrases en « € » des dictionnaires. En français, rien ne change.
 - **Exemples des champs** traduits (`i18nAttrs`), jamais ce que la personne tape. Textes oubliés : « Micro-ondes », « Grille-pain », disques en livres, poids du corps, formulaire de préparation, ingrédients retirés du frigo.
 - **Halal** : mots de porc étrangers reconnus (« Kassler », « Eisbein », « Leberwurst », « Butifarra », « Torreznos », « Strutto », « Carnitas »…). « Geflügelwurst » et « Rindersalami » gardent l'alerte : elles peuvent contenir du porc. Fausses alertes connues : « Jamón de pavo », « Turkey bacon ».

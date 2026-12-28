@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hI+wo8KYJSevMFPLy0J9bMCCQ3VbiHpema9MwMVeYnA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-XxXvZ7s8PRDeQ0lRcbr/0g64iSxdyLr3OsoErWVNn/o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -1289,8 +1289,8 @@ html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A))
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798467141";
-const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans le Profil.": "Du kannst sie im Profil ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans le Profil.": "You can change it in Profile.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans le Profil.": "Podrás cambiarlo en Perfil.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans le Profil.": "Potrai cambiarla nel Profilo.", "Continuer": "Continua", "Détectée": "Rilevata"}}, I18N_V = {"de.contenu": "f72795ee4f", "de": "70369d5842", "en-GB.contenu": "e337a54935", "en-GB": "a5a919a742", "en.contenu": "4c605268ae", "en": "db1372adea", "es-MX.contenu": "ec45027dd3", "es-MX": "21c4c61be4", "es.contenu": "56d39500ad", "es": "ad760ff886", "it.contenu": "184f5fc3de", "it": "4b88674b6e"};
+const BUILD_VERSION = "1798487164";
+const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans le Profil.": "Du kannst sie im Profil ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans le Profil.": "You can change it in Profile.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans le Profil.": "Podrás cambiarlo en Perfil.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans le Profil.": "Potrai cambiarla nel Profilo.", "Continuer": "Continua", "Détectée": "Rilevata"}}, I18N_V = {"de.contenu": "f72795ee4f", "de": "7578f2dd6d", "en-GB.contenu": "e337a54935", "en-GB": "0378700bc5", "en.contenu": "4c605268ae", "en": "b134bf2ed5", "es-MX.contenu": "ec45027dd3", "es-MX": "9cf810dafc", "es.contenu": "56d39500ad", "es": "ef2bd9010c", "it.contenu": "184f5fc3de", "it": "690281952c"};
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -1459,12 +1459,35 @@ function i18nWild(d) {
   }).sort((a, b) => b.len - a.len);
   I18N_WILD.set(d, w); return w;
 }
+// Prix (28/12) : écrits à la française dans le code (« 1,68 € », « 1,68 $MX »), affichés à la façon de la langue (« $1.68 » au Mexique, « €1.68 » en anglais).
+// Toute monnaie passe par les phrases en « € » des dictionnaires, puis reprend son vrai signe : une seule phrase à traduire pour toutes les monnaies.
+let I18N_CUR = null;
+function i18nCurs() {
+  if (I18N_CUR) return I18N_CUR; const by = {};
+  ["EUR", "USD", "GBP", "CHF", "CAD", "MXN", "AUD", "JPY", "BRL", "MAD", "DZD", "TND", "XOF", "SEK", "NOK", "DKK", "PLN"].forEach(c => {
+    try { const p = new Intl.NumberFormat("fr-FR", { style: "currency", currency: c }).formatToParts(0).find(x => x.type === "currency"); if (p) by[p.value.replace(/\s+/g, " ")] = c; } catch (e) {} });
+  by["€"] = "EUR";
+  const alt = Object.keys(by).sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  return I18N_CUR = { by, re: new RegExp("(^|[\\d(/] ?)(" + alt + ")(?![A-Za-zÀ-ÿ$])", "g") };
+}
+function i18nPrix(num, cur, lang) { // num : nombre déjà écrit dans la langue, ou rien (le signe seul)
+  let ps; try { const o = { style: "currency", currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 0 }; if (cur === "EUR" || cur === "GBP") o.currencyDisplay = "narrowSymbol"; ps = new Intl.NumberFormat(lang, o).formatToParts(1); } catch (e) { return num ? num + " " + cur : cur; }
+  return num ? ps.map(x => x.type === "integer" ? num : x.value).join("") : ps.find(x => x.type === "currency").value;
+}
+function i18nCurOut(s, curs, lang) {
+  let i = 0; const N = "\\d+(?:[.,\u00a0\u202f ]\\d+)*";
+  return s.replace(new RegExp("€ ?(" + N + ")|(" + N + ")[ \u00a0\u202f]?€|€", "g"), (a, x, y) => i18nPrix(x || y, curs[i++] || curs[curs.length - 1], lang));
+}
 // Traduit un texte affiché. Renvoie le texte tel quel s'il est inconnu (et le note dans I18N.miss pour le test des trous).
 function i18nTr(s, chain, lang, depth) {
   if (!chain || !chain.length || s == null) return s;
   lang = lang || I18N.lang;
   const str = String(s); const m = str.match(/^(\s*)([\s\S]*?)(\s*)$/); const core = m[2];
   if (/^\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:,\d+)?$/.test(core)) { const f = langInfo(lang); return m[1] + i18nNum(core, f.dec, f.th) + m[3]; } // nombre seul : « 2 176 » → « 2.176 »
+  if (!depth && core && !I18N.done.has(core)) { // une monnaie dans le texte
+    const C = i18nCurs(), curs = []; const eu = core.replace(/\s+/g, " ").replace(C.re, (a, b, c) => { curs.push(C.by[c]); return b + "€"; });
+    if (curs.length) { const r = i18nTr0(eu, chain, lang, 0), out = i18nCurOut(r === null ? eu : r, curs, lang); I18N.done.add(out); return m[1] + out + m[3]; }
+  }
   if (!core || !/[A-Za-zÀ-ÿŒœ]/.test(core) || I18N.done.has(core)) return str;
   const hit0 = i18nTr0(core, chain, lang, depth); if (hit0 === null) return str;
   if (!depth) I18N.done.add(hit0);
@@ -1475,6 +1498,8 @@ function i18nTr0(core, chain, lang, depth) {
   for (const d of chain) if (Object.prototype.hasOwnProperty.call(d, core)) return d[core];
   const { key, nums } = i18nKey(core);
   for (const d of chain) if (Object.prototype.hasOwnProperty.call(d, key)) return i18nFill(d[key], nums, lang);
+  // « 46 kcal · récent · » suivi d'une alerte dans une autre balise : le point du bord ne fait pas partie de la phrase (28/12)
+  if (/^· | ·$/.test(core) && depth < 4) { const a = core.startsWith("· ") ? "· " : "", b = core.endsWith(" ·") ? " ·" : "", c = core.slice(a.length, core.length - b.length); if (c.trim()) { const r = i18nTr0(c, chain, lang, depth); return r === null ? null : a + r + b; } }
   // Liste « a · b · c » ou « a, b, c » : morceau par morceau. Dans une ligne à trous, d'abord la liste ;
   // ailleurs, seulement si aucune ligne à trous ne convient. Un morceau inconnu (aliment tapé par la personne) reste tel quel.
   const list = partial => {
@@ -1524,7 +1549,7 @@ function i18nText(node) {
   I18N.seen.set(node, out); if (out !== v) node.nodeValue = out;
 }
 function i18nAttrs(el) {
-  if (i18nSkip(el)) return;
+  if (i18nSkip(/^(INPUT|TEXTAREA)$/.test(el.tagName) && el.getAttribute("translate") !== "no" ? el.parentElement : el)) return; // l'exemple d'un champ se traduit, jamais ce que la personne y écrit
   for (const a of I18N_ATTRS) { const v = el.getAttribute(a); if (v && /[A-Za-zÀ-ÿ]/.test(v)) { const out = i18nTr(v, I18N.chain, I18N.lang); if (out !== v) el.setAttribute(a, out); } }
   if (el.tagName === "INPUT" && /^(button|submit)$/.test(el.type) && el.value) { const out = i18nTr(el.value, I18N.chain, I18N.lang); if (out !== el.value) el.value = out; }
 }
@@ -1902,7 +1927,8 @@ const PORTIONS = [
   [/miel|confiture/i, [["1 c. à café", 7], ["1 c. à soupe", 20]]]
 ];
 // nom affiché d'une portion : la « noisette » de beurre n'est pas le fruit (« Hazelnut »), elle a sa propre traduction ; en français, rien ne change
-const portionNom = l => l === "Noisette" && typeof I18N === "object" && I18N.chain.length ? t("Noisette de beurre (portion)") : l;
+const PORTION_CLE = { Noisette: "Noisette de beurre (portion)", Moyenne: "Moyenne (portion)" };
+const portionNom = l => PORTION_CLE[l] && typeof I18N === "object" && I18N.chain.length ? t(PORTION_CLE[l]) : l;
 function portionsFor(f) {
   const out = []; if (f.unit) out.push([f.src === "off" || f.src === "perso" ? "1 portion (paquet)" : "1 portion", f.unit]);
   const hit = PORTIONS.find(([re]) => re.test(f.name)); if (hit) hit[1].forEach(p => out.push(p));
@@ -10701,7 +10727,7 @@ function homeWkHTML(N, M) {
     ${poids}</div>`;
   return `<h2 class="hsect">Ta semaine</h2><div class="hwk">
     ${c("seances", 'data-act="tab" data-v="progress" data-sub="seances"', "Séances", N.plan ? `${N.done} / ${N.plan}` : `${N.done}`, "cette semaine")}
-    ${c("records", 'data-act="homeRecs"', "Records", `${N.rec}`, N.rec > 1 ? "battus" : "battu")}
+    ${c("records", 'data-act="homeRecs"', "Records", `${N.rec}`, N.rec > 1 || (!N.rec && I18N.chain.length) ? "battus" : "battu")}
     ${M === "muscu" ? c("series", 'data-act="homeSeries"', "Séries", N.sets == null ? "—" : `${N.sets}`, "cette semaine") : poids}</div>`;
 }
 function homeRecsHTML(R) {
@@ -14026,7 +14052,7 @@ svLog = svL(svLog); svAskMissing = svL(svAskMissing); svChCur = svL(svChCur); sv
 // Rien ne se perd : les lignes déjà notées gardent leurs valeurs (rien n'est recalculé), « Mes aliments », favoris, récents
 // et produits scannés ne changent pas ; la base n'est jamais écrite dans Store, donc jamais envoyée dans Supabase.
 const AL_VERSION = { fr: "2026-12-18", us: "2026-12-28", gb: "2026-12-27", de: "2026-12-27" }; // = « fabrique » de chaque fichier de dev/aliments/ (vérifié par dev/tools/test_aliments.py)
-const AL_MOTS_V = "2026-12-28e"; // à changer quand mots.json change : il est alors repris une fois
+const AL_MOTS_V = "2026-12-28l"; // à changer quand mots.json change : il est alors repris une fois
 const AL = { key: null, state: "idle", foods: null, hay: null, byName: null, es: null, pays: null, n: 0, p: null, mem: {} };
 // les 86 anciens aliments (data.js) → leur fiche Ciqual (dev/tools/aliments_corresp.json) : « b6 » ↔ « ciq:6200 ».
 // L'ancien nom reste un mot de recherche de la nouvelle fiche, et sa portion type (œuf = 60 g…) la suit.
@@ -14255,14 +14281,21 @@ function alSearchBase(words, max) {
   if (!r.length) { const fix = alCorrige(words); if (fix) { r = alSearchIn(fix, alMain(), max); if (!r.length) r = alSearchIn(fix, AL_LANGS, max); } }
   return r;
 }
+const alSing = s => s.replace(/oes$/, "o").replace(/s$/, ""); // « Apples, raw » vaut « apple »
+const alMeme = (a, w) => a === w || a.slice(0, 2) === w.slice(0, 2) && (alSing(a) === alSing(w) || alFormes(alLang(), a).includes(w) || (w.length > 3 && a.length === w.length + 1 && a.startsWith(w))); // même mot, au pluriel ou non (« Bratkartoffeln », « Mele »)
+// Points d'une traduction exacte : 35 ; 5 si le nom montré est dans la langue de l'appli et ne contient pas le mot (« semi » : pas les germes d'abord).
+const alPtsTrad = (f, w) => { const n = alNom(f.name); return n === f.name || (AL.dico && AL.dico.apres[f.name] === n) || alToks(n).join(" ").includes(w) ? 35 : 5; };
+// Nom montré qui commence par le mot cherché, en mot entier : devant toute traduction (« focaccia » : la focaccia, pas le pain) ; « Käse-Croûtons » non.
+// Un peu plus si le nom s'arrête là (« Käse (Durchschnitt) » avant « Käse im Blätterteig »).
+const alTete = (n, w) => { const m = /^([^\s,\/(]+)(\s*(?:[,(].*)?$)?/.exec(n), x = m ? alToks(m[1]) : []; return x.length === 1 && alMeme(x[0], w) ? (m[2] !== undefined ? 65 : 60) : 0; };
 function alSearchIn(words, langs, max) {
-  const vars = alVariants(words, langs), H = AL.hay, tr = alTrToks(), en = langs.includes("en"), de = langs.includes("de"), nat = AL.pays === "GB" ? 20 : 5, out = [];
+  const vars = alVariants(words, langs), own = alLang() !== "en" && AL.mots && AL.mots[alLang()], sur = new Set(own && alA(own, words.join(" ")) ? own[words.join(" ")].map(x => alToks(x).join(" ")) : []), H = AL.hay, tr = alTrToks(), en = langs.includes("en"), de = langs.includes("de"), nat = AL.pays === "GB" ? 20 : 5, out = [];
   AL.foods.forEach((f, i) => {
     const h = H[i]; let best = null;
     const tryHit = (toks, ws, bonus) => { if (toks && alHit(toks, ws)) { const r = alRank(toks, ws, bonus); if (best === null || r > best) best = r; } };
-    tryHit(h.t, words, 0); tryHit(h.a, words, 25); tryHit(h.e, words, 20); // nom, ancien nom de l'app, nom espagnol
-    if (tr) tryHit(tr[i], words, 30); if (en) tryHit(h.u, words, nat); if (de) tryHit(h.d, words, 20); // nom affiché dans la langue de l'appli, nom officiel du pays
-    vars.forEach(v => { tryHit(h.t, v, 0); tryHit(h.a, v, 25); }); // mots traduits
+    tryHit(h.t, words, tr && !tr[i] && h.t[0] && alMeme(h.t[0], words[0]) ? alTete(f.name, words[0]) : 0); tryHit(h.a, words, 25); tryHit(h.e, words, 20); // nom, ancien nom de l'app, nom espagnol
+    if (tr) tryHit(tr[i], words, tr[i] && tr[i][0] && alMeme(tr[i][0], words[0]) ? alTete(alNom(f.name), words[0]) || 45 : 30); if (en) tryHit(h.u, words, nat); if (de) tryHit(h.d, words, 20); // nom affiché dans la langue de l'appli, nom officiel du pays
+    vars.forEach(v => { tryHit(h.t, v, sur.has(v.join(" ")) && h.t[0] && alSing(h.t[0]) === alSing(v[0]) ? alPtsTrad(f, words[0]) : 0); tryHit(h.a, v, 25); }); // mots traduits ; le mot exact de la langue de l'appli passe avant un nom étranger qui lui ressemble (« pollo » : poulet, pas « Pollock », 28/12), en mot entier seulement (« lait », pas « laitue »)
     if (best === null) return;
     let s = best;
     if (AL_FAM_BASE[f.fam]) s += 15; else if (f.fam === "bebe") s -= 40;
@@ -14423,7 +14456,7 @@ function PN() {
       { id: "moutarde", l: "Moutarde", c: "de la moutarde", o: "en:mustard", w: ["moutarde*", "mostaza"] },
       { id: "sesame", l: "Sésame", c: "du sésame", o: "en:sesame-seeds", w: ["sesame*", "tahin*", "houmous", "hummus", "humus"] },
       { id: "sulfites", l: "Sulfites", c: "des sulfites", o: "en:sulphur-dioxide-and-sulphites", w: ["vin", "vins", "vino", "abricot sec", "abricots secs", "raisins secs", "sulfite*"] },
-      { id: "lupin", l: "Lupin", c: "du lupin", o: "en:lupin", w: ["lupin*", "altramuz*"] },
+      { id: "lupin", l: "Lupin", c: "du lupin", o: "en:lupin", w: ["lupin*", "susslupin*", "altramuz*"] },
       { id: "mollusques", l: "Mollusques", c: "des mollusques", o: "en:molluscs", w: MOLL, x: MOLL_X }
     ],
     kitchen: [["plaques", "Plaques"], ["four", "Four"], ["microondes", "Micro-ondes"], ["airfryer", "Friteuse sans huile"], ["mixeur", "Mixeur"], ["robot", "Robot cuiseur"], ["autocuiseur", "Autocuiseur"], ["riz", "Cuiseur à riz"], ["grillepain", "Grille-pain"], ["barbecue", "Barbecue"]],
@@ -14484,9 +14517,9 @@ function pnPrefs() {
   const words = [], gr = new Set(), inc = [], G = pnGroupes(), GT = pnGroupesTr();
   String(sp.avoidTxt || "").split(/[,;\n]+/).map(pnNorm).filter(w => w.length >= (pnTr() ? 2 : 3)).forEach(t => { // « Ei » en allemand (28/12)
     const l = t.split(" ").filter(x => x && !PN_PETITS.has(x)); if (!l.length) return; const cle = l.map(pnSing).join(" "), g = G[cle] || GT[cle];
-    const mot = L => ({ t: l.join(" "), l: L.map(x => ({ s: pnSing(x), deb: x.length >= 3 && pnSing(x) === x ? x : null })) }), met = y => { if (y[0] === "a") av.add(y[1]); else gr.add(y[1]); };
+    const court = pnTr() && !I18N.lang.startsWith("de") /* mots collés : « Aalfilet » */ && l.length === 1 && l[0].length <= 3 && typeof AL === "object" && AL.mots && alMot(l[0], alLgs()), mot = (L, tr) => ({ t: l.join(" "), tr: !!tr, l: L.map(x => ({ s: pnSing(x), deb: x.length >= (tr ? 4 : 3) && !(court && !tr) && pnSing(x) === x ? x : null })) }), met = y => { if (y[0] === "a") av.add(y[1]); else gr.add(y[1]); };
     if (g) return met(g); const W = [mot(l)]; let vu = false;
-    pnTraduits(t).forEach(fr => { const m = fr.split(" ").filter(x => x && !PN_PETITS.has(x)), h = G[m.map(pnSing).join(" ")]; if (h) { met(h); vu = true; } else if (m.length) W.push(mot(m)); }); // mot tapé dans la langue de l'app : ses mots français aussi (28/12)
+    pnTraduits(t).forEach(fr => { const m = fr.split(" ").filter(x => x && !PN_PETITS.has(x)), h = G[m.map(pnSing).join(" ")]; if (h) { met(h); vu = true; } else if (m.length) W.push(mot(m, true)); }); // mot tapé dans la langue de l'app : ses mots français aussi (28/12)
     words.push(...W); if (!vu) inc.push({ t, W }); });
   return { av, words, gr, inc, al: new Set(sp.allergies || []), sig: JSON.stringify([sp.diet, sp.avoid, sp.avoidTxt, sp.allergies, typeof AL !== "undefined" && AL.byName ? AL.pays : "", pnTr() ? I18N.lang + (AL.mots ? 1 : 0) + Object.keys(I18N.loaded).length : ""]) };
 }
@@ -14522,7 +14555,7 @@ function pnInconnus() {
   if (!pnTr() || typeof AL !== "object" || AL.state !== "ok" || !AL.mots) return [];
   const I = pnPrefs().inc; if (!I.length) return [];
   const T = AL.foods.map(f => [pnNorm(f.name).split(" "), pnNorm(alNom(f.name)).split(" ")]);
-  return I.filter(x => !T.some(y => x.W.some(w => pnMot(y[0], w) || pnMot(y[1], w)))).map(x => x.t);
+  return I.filter(x => !alMot(x.t, alLgs()) && !T.some(y => x.W.some(w => pnMot(y[w.tr ? 0 : 1], w)))).map(x => x.t);
 }
 const pnIncTxt = () => { const l = pnInconnus(); return l.length ? t("Mot pas reconnu : {0}. Essaie un autre mot. Pour une allergie, coche-la dans « Allergies ».", l.join(", ")) : ""; };
 // étiquette (« Lait », « Porc ») dans la langue de l'app ; l'allemand garde ses majuscules. Un mot écrit par la personne reste tel quel.
@@ -14545,6 +14578,17 @@ function pnFam(f, n) {
   if (r[1] && PN().allergens.some(a => r[1].includes(a.id) && pnHit(n, a.w, a.x))) return ""; // crevette, moule… : déjà dit par le nom
   return r[0];
 }
+// Hors français (28/12) : expressions étrangères qui ne contiennent pas l'allergène qu'elles nomment (« trigo sarraceno » : sarrasin).
+// L'exception ne vaut que si l'expression est le NOM ENTIER, ou le nom exact d'une fiche de nos bases. Dans un plat (« Blinis de trigo sarraceno »),
+// l'alerte reste : on y met souvent du blé, du beurre… [expression, remplacée par (seule), mots français à garder en plus (plat)].
+const PN_SEULS = [[/\btrigo\s+sarraceno\b/i, "sarraceno", ""], [/\bcolinabos?\b/i, "chou rave", ""], [/\bmanteca\s+de\s+cerdo\b/i, "", "beurre"], [/\b(?:turkey\s+hams?|(?:puten|h(?:ä|ae?)hnchen)schinken)\b/i, "", "jambon"],
+  [/\b(?:zimt|nuss|rosinen)[\s-]?schnecken?\b/i, "", "escargot"], [/\bweinbergschnecken?\b/i, "", "vin"]];
+const pnSeul = (s, r) => { const x = String(s).trim(), m = x.match(r); return !!m && (m[0].length === x.length || (typeof alInverse === "function" && !!alInverse(x))); };
+// seule exception gardée dans un plat : le lait de soja, comme « lait de soja » en français
+const pnColle = s => pnTr() ? PN_SEULS.reduce((x, [r, v]) => v && pnSeul(s, r) ? x.replace(r, v) : x, String(s).replace(/\bleche\s+de\s+soya\b/gi, "soja")) : s;
+const pnGarde = s => pnTr() ? PN_SEULS.filter(([r, , v]) => v && r.test(s) && !pnSeul(s, r)).map(x => " zz " + x[2] + " zz ").join("") : "";
+// Un aliment de nos bases a déjà son nom français exact : pas de lecture par morceaux.
+const pnMorceaux = s => { const p = pnTr() && typeof alFrMots === "function" && AL.byName && !AL.byName.has(s) && !alInverse(s) ? String(s).replace(/\(pan\)/gi, " ").split(/[,;:&+/()\[\]|·•]+|\s[-–—]\s|\.\s/).filter(x => x.trim()) : []; return p.length > 1 ? p.map(x => alFrMots(x.trim(), true)).join(" zz ") : null; };
 function pnFlags(f) {
   if (!f || !f.name) return null;
   const pr = pnPrefs(); if (!pr.av.size && !pr.words.length && !pr.gr.size && !pr.al.size) return null;
@@ -14552,12 +14596,12 @@ function pnFlags(f) {
   const key = foodFid(f) + "|" + f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",") + (typeof AL === "object" && AL.mots && I18N.chain.length ? "|" + I18N.lang : "");
   if (_pnMemo.m.has(key)) return _pnMemo.m.get(key);
   const P = PN(), fr = typeof alFr === "function" ? alFr(f.name) : f.name, // nom tapé en anglais, en espagnol… : ses mots français s'ajoutent, ils ne remplacent jamais
-    lit = x => pnNorm(f.name + " " + (x !== f.name ? x + " " : "") + (f.brand || "")), n = lit(fr), tags = new Set(f.allergens || []), fam = pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam,
-    N = [...new Set([n, lit(typeof alFrMots === "function" ? alFrMots(f.name, true) : f.name)])], hit = g => N.some(x => pnHit(x, g.w, g.x)); // deux lectures, nom français exact ET mot à mot : une alerte de l'une ou de l'autre compte (28/12)
+    nom = pnColle(f.name) + pnGarde(f.name), morc = pnMorceaux(f.name), lit = x => pnNorm(nom + " " + (x !== f.name ? x + " " : "") + (f.brand || "")), n = lit(fr), tags = new Set(f.allergens || []), fam = pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam,
+    N = [...new Set([n, lit(typeof alFrMots === "function" ? alFrMots(f.name, true) : f.name), ...(morc ? [lit(morc)] : [])])], hit = g => N.some(x => pnHit(x, g.w, g.x)); // deux lectures, nom français exact ET mot à mot : une alerte de l'une ou de l'autre compte (28/12)
   const al = P.allergens.filter(a => pr.al.has(a.id) && (tags.has(a.o) || a.id === fam || hit(a))).map(a => a.l);
   let av = P.avoid.find(g => pr.av.has(g.id) && (g.id === famAv || hit(g)));
   if (!av && pr.gr.size) av = P.allergens.find(a => pr.gr.has(a.id) && (tags.has(a.o) || a.id === fam || hit(a)));
-  av = av ? av.l : ((pr.words.find(w => (pnTr() && typeof alNom === "function" ? N.concat(pnNorm(alNom(f.name))) : N).some(x => pnMot(x.split(" "), w))) || {}).t || null);
+  av = av ? av.l : ((pr.words.find(w => (!pnTr() || typeof alNom !== "function" || w.tr ? N : [pnNorm(alNom(f.name) + " " + (f.brand || ""))]).some(x => pnMot(x.split(" "), w))) || {}).t || null);
   const r = al.length || av ? { al, av } : null;
   if (_pnMemo.m.size > 3000) _pnMemo.m.clear();
   _pnMemo.m.set(key, r); return r;
@@ -16201,7 +16245,7 @@ function viewUnites() {
   return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="${S.uFrom === "rmuscu" ? "rmuscu" : "profile"}" aria-label="Retour">‹</button><h1 style="margin:0">Unités</h1></div>
     <div class="plist" style="margin-top:12px">
       ${row("Charges", "séance, disques, records, programmes", seg("uW", w, "Unité des charges"))}
-      ${row("Poids du corps", "pesée, bilan, objectifs", seg("uB", b, "Unité du poids du corps"))}
+      ${row(I18N.chain.length ? t("Poids du corps (mesure)") : "Poids du corps", "pesée, bilan, objectifs", seg("uB", b, "Unité du poids du corps"))}
     </div>
     <p class="xs mut" style="margin:8px 4px">Tout reste enregistré en kg : changer d'unité ne modifie aucune séance ni aucune pesée.${w === "lb" ? " Disques en livres : 45, 35, 25, 10, 5 et 2,5 lb · barre 45 lb." : ""}</p>`;
 }
