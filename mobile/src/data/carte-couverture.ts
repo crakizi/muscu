@@ -36,6 +36,11 @@ export function cvCas(d: CrData, o: CrOpt = {}): { k: string; c: string } {
 // le nom de l'appli écrit sur les cartes : il n'est pas encore choisi, il se change ici et nulle part ailleurs (28/12/2026)
 export const CARTE_NOM = 'Muscu';
 export const crNom = () => CARTE_NOM;
+// la langue de la carte (29/12/2026) : l'appli donne sa fonction de traduction (web : i18n.js ; iPhone : i18n.ts). Les textes sont traduits AVANT le
+// dessin, pour que les tailles et les retours à la ligne suivent, image partagée comprise. Sans elle, tout reste en français. Le nom de l'appli ne se traduit pas.
+let cvT = (s: string): string => s;
+export const crLangue = (f: (s: string) => string) => { cvT = f; };
+const cvTr = (s: string) => (s ? cvT(s) : s);
 // la carte. Stable : la même séance redonne le même titre ; il change d'une séance à l'autre (numéro de séance). Aucune série = pas de couverture
 export function crCouv(d: CrData, o: CrOpt = {}): Card | null {
   const T = crTotals(d.ex); if (!T.sets) return null; const { k, c } = cvCas(d, o), F = CV_TITRES[k], R = crRecords(d)[0], dur = crDur(d.durMs), x = new Date(crN(d.start) || d.now), m = CR_MOIS[x.getMonth()];
@@ -45,8 +50,9 @@ export function crCouv(d: CrData, o: CrOpt = {}): Card | null {
     const B = crRecCard(R, o, d.lb), gap = crGapTxt(R, d.lb), serie = c ? crPl(R.after.r, 'répétition') : `${B.big} ${B.unit}`; a = [R.name, B.old ? [serie, gap].filter(Boolean).join(', ') : serie];
   } else { const M = ctMuscles(d).slice(0, 3).map(g => G[g.g]), s = M.length > 1 ? `${M.slice(0, -1).join(', ')} et ${M[M.length - 1]}` : M[0] || ''; a = [d.name || 'Séance', s ? s[0].toUpperCase() + s.slice(1) : T.ex > 1 ? crPl(T.ex, 'exercice') : d.ex.find(e => e.sets.length)!.name]; }
   const vu = tot && !(o.hide && tot.load) ? `${tot.v} ${tot.u}` : '', b: [string, string] = [[dur.endsWith(' min') ? `${dur.slice(0, -4)} minutes` : dur, crPl(T.sets, 'série')].filter(Boolean).join(', '), vu || (a[1] === crPl(T.ex, 'exercice') ? '' : crPl(T.ex, 'exercice'))];
-  return { k: 'couv', top: CARTE_NOM, star: false, gold: k === 'c' || k === 'r', big: '', unit: '', segs: null, name: title.replace('|', ' '), l1: a.filter(Boolean).join(' : '), l2: b.filter(Boolean).join(' : '), old: '', day: d.day,
-    couv: { left: m[0].toUpperCase() + m.slice(1) + ' ' + x.getFullYear(), right: `Séance n° ${d.n}`, title: title.split('|'), a, b } };
+  const tt = cvTr(title), A: [string, string] = [cvTr(a[0]), cvTr(a[1])], B: [string, string] = [cvTr(b[0]), cvTr(b[1])];
+  return { k: 'couv', top: CARTE_NOM, star: false, gold: k === 'c' || k === 'r', big: '', unit: '', segs: null, name: tt.replace('|', ' '), l1: A.filter(Boolean).join(' : '), l2: B.filter(Boolean).join(' : '), old: '', day: d.day,
+    couv: { left: cvTr(m[0].toUpperCase() + m.slice(1) + ' ' + x.getFullYear()), right: cvTr(`Séance n° ${d.n}`), title: tt.split('|'), a: A, b: B } };
 }
 
 // ---------- la carte de la séance ---------- la couverture, tant que les autres sont mises de côté (ctMisDeCote)

@@ -34,7 +34,7 @@ function cdSvg(g, attr) {
   const defs = [], col = x => { if (!x || typeof x === "string") return x || "none"; const id = "cdg" + ++cdN; defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x.g[0]}" y1="${x.g[1]}" x2="${x.g[2]}" y2="${x.g[3]}">${x.c.map(k => `<stop offset="${k[0]}" stop-color="${k[1]}"${k[2] == null ? "" : ` stop-opacity="${k[2]}"`}/>`).join("")}</linearGradient>`); return `url(#${id})`; };
   const one = i => { const s = cdItem(i, col); return i.o == null && !i.rot ? s : `<g${i.o == null ? "" : ` opacity="${i.o}"`}${i.rot ? ` transform="rotate(${i.rot.join(" ")})"` : ""}>${s}</g>`; };
   const body = (g.bg ? `<rect width="${g.w}" height="${g.h}" fill="${col(g.bg)}"/>` : "") + g.items.map(one).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${g.w} ${g.h}" font-family="${CD_FONT}" ${attr || ""}>${defs.length ? `<defs>${defs.join("")}</defs>` : ""}${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${g.w} ${g.h}" font-family="${CD_FONT}" translate="no" ${attr || ""}>${defs.length ? `<defs>${defs.join("")}</defs>` : ""}${body}</svg>`;
 }
 function cdItem(i, col) {
   if (i.t === "i") return `<image${i.ill ? ' data-ill="1"' : ""} href="${cdEsc(i.src)}" x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" preserveAspectRatio="none"/>`;

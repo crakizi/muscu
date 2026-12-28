@@ -21,6 +21,8 @@ function crData(id) {
 const crOpts = () => { const c = profile().card || {}, o = { who: String(c.who || ""), m: String(c.m || "") }; ["sq", "tr", "bw", "hide", "show", "np"].forEach(k => { o[k] = !!c[k]; }); return o; }; // vrai ou faux, jamais un texte (sauvegarde piégée, 24/12)
 const crSetOpts = o => setProfileKeys({ card: Object.assign(crOpts(), o) });
 const crWho = o => (o.show ? String(o.who || "").trim().slice(0, 24) : "");
+// la carte dans la langue de l'appli : traduite avant le dessin (tailles, retours à la ligne et image partagée suivent) ; son nom d'appli ne se traduit pas
+if (typeof crLangue === "function") crLangue(s => (typeof I18N !== "undefined" && I18N.chain.length ? i18nTr(s, I18N.chain, I18N.lang) : s));
 // sans photo, la couverture porte le personnage (image provisoire : kettleimg.js)
 const crDraw = (c, o, id) => { const p = id && c.k === "couv" && !o.np ? cpGet(id) : null; return cdCard(c, { m: o.m, sq: o.sq, tr: o.tr, bw: o.bw, who: crWho(o), photo: p ? Object.assign({}, p, { src: o.bw ? p.nb : p.src }) : null, ill: typeof KETTLE === "object" ? KETTLE.seance : null }); };
 
