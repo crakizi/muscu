@@ -162,7 +162,7 @@ function Choose({ t, L }: { t: Tokens; L: Look }) {
       </View>
       {P && nx && (
         <View style={[s.prog, relief.hero(L)]}>
-          <Text style={[s.sup, { color: L.heroDoux }]}>{when.toUpperCase()}</Text>
+          <Text style={[s.sup, { color: L.heroDoux, opacity: 1 }]}>{when.toUpperCase()}</Text>
           <Text style={[s.progName, { color: L.heroTexte }]}>{nx.name}</Text>
           <Pressable onPress={() => router.push({ pathname: '/apercu', params: { name: nx.name } })} hitSlop={8} style={s.progLinkHit} accessibilityRole="button" accessibilityLabel={`${nx.ex} exercices. Voir les exercices de la séance ${nx.name}`}>
             <Text style={[s.progSub, { color: L.heroDoux }]}>{nx.ex} exercice{nx.ex > 1 ? 's' : ''}{nx.min ? ` · ~${nx.min} min` : ''}{P.week ? ` · semaine ${P.week}` : ''} · <Text style={[s.progLink, { color: L.heroDoux }]}>voir ›</Text></Text>
