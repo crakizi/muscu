@@ -43,7 +43,7 @@ async def main():
       # un jour déjà noté avec un ancien aliment (avant la base) : il doit garder ses valeurs
       await A("Store.set('d-2026-12-01', { entries: [makeEntry(FOODS_BASE[6], 150, 'Déjeuner')], acts: [] }); saveMyFood({ name: 'Ma sauce maison', per100: { kcal: 90, p: 1, c: 8, f: 6 } })")
       before = await J("({ ids: Store.ids().sort(), day: Store.get('d-2026-12-01'), mine: Store.get('foods') })")
-      await pg.reload()
+      reqs.clear(); await pg.reload()
       if "moteur" in PARTS:
         st = await ready()
         check("base chargée (France, deviné d'après le navigateur fr-FR)", st == "ok" and await J("AL.pays") == "FR" and await J("alState().devine") is True, st)

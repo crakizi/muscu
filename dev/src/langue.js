@@ -6,7 +6,7 @@ function langRowsHTML(act, sel) {
   const det = langDetected();
   const list = [det, ...LANGS_READY.filter(c => c !== det)];
   return list.map(c => { const l = langInfo(c), on = c === sel;
-    return `<button class="langopt${on ? " on" : ""}" data-act="${act}" data-v="${c}" translate="no" aria-pressed="${on}"><span><b>${esc(l.name)}</b><small>${esc(l.region)}</small></span>${c === det ? `<span class="langtag">${esc(t("Détectée"))}</span>` : ""}${on ? '<span class="langck">✓</span>' : ""}</button>`; }).join("");
+    return `<button class="langopt${on ? " on" : ""}" data-act="${act}" data-v="${c}" translate="no" aria-pressed="${on}"><span><b>${esc(l.name)}</b><small>${esc(l.region)}</small></span>${c === det ? `<span class="langtag">${esc(act === "langPick" ? i18nIn(sel, "Détectée") : t("Détectée"))}</span>` : ""}${on ? '<span class="langck">✓</span>' : ""}</button>`; }).join("");
 }
 // Premier lancement
 function langFirstSheet() {
