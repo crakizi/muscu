@@ -17,6 +17,7 @@ FOOD = [
   ("fr-FR", "FR", "kartoffel", "pomme de terre", "allemand"), ("fr-FR", "FR", "hähnchenbrust", "poulet", "allemand avec accent"), ("fr-FR", "FR", "frango", "poulet", "portugais"), ("fr-FR", "FR", "formaggio", "fromage", "italien"), ("fr-FR", "FR", "aardappel", "pomme de terre", "néerlandais"),
   ("fr-FR", "ES", "pollo", "poulet", "pays Espagne"), ("fr-FR", "ES", "arroz blanco", "riz blanc", "pays Espagne, deux mots"),
   ("en-US", "US", "chicken breast", "poulet", "base américaine en anglais"), ("en-US", "US", "chiken breast", "poulet", "anglais avec une faute"), ("en-US", "US", "ground beef", "haché", "viande hachée US"), ("en-US", "US", "oatmeal", "avoine", "flocons d'avoine"),
+  ("es-ES", "ES", "pechuga de pollo", "poulet", "espagnol"), ("es-ES", "ES", "arroz blanco", "riz", "espagnol"), ("es-ES", "ES", "camarones", "crevette", "pluriel espagnol"), ("es-MX", "US", "crema de cacahuate", "cacah", "mot du Mexique"),
   ("en-US", "FR", "chicken breast", "poulet", "base française en anglais"), ("en-US", "FR", "poulet", "poulet", "français dans l'appli en anglais"), ("en-US", "FR", "raisin", "raisin sec", "« raisin » en anglais = raisin sec"),
   ("en-GB", "FR", "courgette", "courgette", "mot britannique"), ("en-GB", "FR", "minced beef", "boeuf", "viande hachée UK")]
 # recherche d'exercice : mot attendu dans un des 5 premiers noms français
@@ -48,8 +49,14 @@ async def main():
           a = await pg.evaluate("([a, b]) => [a, b].map(x => [guessCat(x), csGroup(x, guessCat(x))].join(' / '))", [en, fr]); out.append((f"{lang}, frigo : « {en} » comme « {fr} »", a[0] == a[1], a))
         for en, al in [("Peanut butter", "Arachides"), ("Shrimp", "Crustacés"), ("Cheese", "Lait"), ("Scrambled eggs", "ufs"), ("Whole wheat bread", "Gluten"), ("Soy sauce", "Soja"), ("Mustard", "Moutarde"), ("Walnuts", "coque"), ("Salmon", "oisson"), ("Celery", "leri"), ("Tahini", "same"), ("Mussels", "ollusque")]:
           a = await pg.evaluate("n => (pnFlags({ name: n }) || { al: [] }).al", en); out.append((f"{lang}, allergie : « {en} » → {al}", any(al in x for x in a), a))
+      if lang != "fr-FR":  # chaque aliment, tapé sous son nom traduit, alerte comme en français (28/12)
+        await pg.evaluate("Store.set('profile', Object.assign({}, Store.get('profile', {}), { allergies: PN().allergens.map(a => a.id) }))")
+        r = await pg.evaluate("""() => { const J = n => pnJuge({ name: n }), out = []; let n = 0; AL.foods.forEach(f => { const e = alNom(f.name); if (e === f.name) return; n++; if (J(f.name).al.length && !J(e).al.length) out.push([f.name, e]); }); return [n, out.length, out.slice(0, 5)]; }"""); out.append((f"{lang}, allergies : aucune alerte perdue sur {r[0]} noms traduits", r[0] > 1000 and not r[1], r))
+      if lang.startswith("es"):
+        for es, al in [("Mantequilla de cacahuete", "Arachides"), ("Crema de cacahuate", "Arachides"), ("Camarones", "Crustacés"), ("Gambas a la plancha", "Crustacés"), ("Queso manchego", "Lait"), ("Crema agria", "Lait"), ("Huevos revueltos", "ufs"), ("Macarrones", "Gluten"), ("Pan integral", "Gluten"), ("Salsa de soya", "Soja"), ("Mostaza", "Moutarde"), ("Nueces", "coque"), ("Anacardos", "coque"), ("Merluza", "oisson"), ("Boquerones", "oisson"), ("Apio", "leri"), ("Ajonjolí", "same"), ("Mejillones", "ollusque"), ("Ostiones", "ollusque"), ("Altramuces", "upin")]:
+          a = await pg.evaluate("n => (pnFlags({ name: n }) || { al: [] }).al", es); out.append((f"{lang}, allergie : « {es} » → {al}", any(al in x for x in a), a))
       out.append((f"{lang} : aucune erreur", not errs, errs)); await cx.close(); return out
-    for o in await asyncio.gather(*[one(l) for l in ("fr-FR", "en-US", "en-GB")]):
+    for o in await asyncio.gather(*[one(l) for l in ("fr-FR", "en-US", "en-GB", "es-ES", "es-MX")]):
       for x in o: check(*x)
     await b.close()
   print(f"\n{RES['ok']} OK, {len(RES['bad'])} échecs"); sys.exit(1 if RES["bad"] else 0)

@@ -473,6 +473,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V493 | 27/12 | Portions habituelles par pays écrites à la main (ex. tranche de pain 38 g au Royaume-Uni, 50 g en Allemagne) | `dev/tools/aliments_europe.py` |
 | V495 | 27/12 | Les 10 langues : français, anglais (US, UK), espagnol (Espagne, Mexique), allemand, italien, portugais (Brésil, Portugal), néerlandais, polonais, suédois, turc. Japonais, coréen, chinois et arabe plus tard, avec un relecteur du pays | `journal.md` 27/12 |
 | V496 | 27/12 | Tutoiement partout par défaut (espagnol tú, allemand du, italien tu, néerlandais je, portugais você au Brésil), en attendant la réponse à Q102 | idem |
+| V497 | 28/12 | Espagnol à faire relire par une personne d'Espagne et une du Mexique avant une campagne dans ces pays. Points à vérifier : « Hidratos » / « Carbos » pour Glucides ; « Sesión » pour l'onglet Séance ; « banco » laissé au Mexique dans des consignes (« banca » se dit aussi) ; « planche » gardé en français pour la figure de calisthénie ; « pesa rusa » / « kettlebell » ; potiron et courge tous deux « calabaza » | Langues |
 
 ### Programmes (5)
 

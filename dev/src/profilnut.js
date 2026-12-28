@@ -165,7 +165,7 @@ function pnFlags(f) {
   const key = foodFid(f) + "|" + f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",") + (typeof AL === "object" && AL.mots && I18N.chain.length ? "|" + I18N.lang : "");
   if (_pnMemo.m.has(key)) return _pnMemo.m.get(key);
   const P = PN(), fr = typeof alFr === "function" ? alFr(f.name) : f.name, // nom tapé en anglais, en espagnol… : ses mots français s'ajoutent, ils ne remplacent jamais
-    n = pnNorm(f.name + " " + (fr !== f.name ? fr + " " : "") + (f.brand || "")), tags = new Set(f.allergens || []), fam = pnFam(f, n), famAv = fam === "lait" ? "laitiers" : fam;
+    n = pnNorm(f.name + " " + (fr !== f.name ? fr + " " : "") + (f.brand || "")), tags = new Set(f.allergens || []), fam = pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam;
   const al = P.allergens.filter(a => pr.al.has(a.id) && (tags.has(a.o) || a.id === fam || pnHit(n, a.w, a.x))).map(a => a.l);
   let av = P.avoid.find(g => pr.av.has(g.id) && (g.id === famAv || pnHit(n, g.w, g.x)));
   if (!av && pr.gr.size) av = P.allergens.find(a => pr.gr.has(a.id) && (tags.has(a.o) || a.id === fam || pnHit(n, a.w, a.x)));

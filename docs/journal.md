@@ -10,11 +10,13 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Pas encore proposé** : l'espagnol (textes d'exercices à traduire).
 - **Tests** : scénarios 83/83, allergies 67, profil nutrition 60, pays 111, recherche 113, langues 13, frigo 281, accueil 87, import 131, aliments 39 (le test comptait aussi le téléchargement d'avant le rechargement : corrigé). Page ouverte en français, en anglais (US et UK) et sur un téléphone espagnol : aucune erreur.
 
-## 28/12/2026 — Espagnol : textes de l'app et aliments prêts (branche `claude/langues-2`, en ligne le 28/12, version `1798453289`)
-- **Fait** : 5 641 textes de l'app et tous les aliments en espagnol, avec une version du Mexique quand le mot change. Essayé sur les écrans en 375 × 667 : aucune erreur, aucun texte coupé.
-- **Reste** : 10 035 textes d'exercices et de consignes. L'espagnol n'est pas proposé tant que tout n'est pas traduit (`LANGS_READY` inchangé).
-- **Test plus sévère** : `tools/i18n_test.py` refuse une langue proposée dont un texte retombe sur l'anglais.
-- **Corrigé** : « battu » restait en français en anglais ; un commentaire de code pris pour un texte retiré du dictionnaire.
+## 28/12/2026 — Espagnol complet, Espagne et Mexique (branche `claude/langues-2`, pas publié)
+- **Demande de Vuthy** : étape D, au moins 10 langues ; il a choisi Claude pour finir l'espagnol, Gemini étant épuisé jusqu'au 31/12.
+- **Fait** : 24 895 textes (app, aliments, exercices, consignes) ; 8 100 ont une version du Mexique. « Español (España) » et « Español (México) » apparaissent dans Profil › Langue. Poids, seulement pour qui choisit l'espagnol : environ 0,7 Mo compressé (Espagne), 0,9 Mo (Mexique).
+- **Allergies** : un aliment tapé sous son nom traduit alerte comme en français, sans aucune perte sur 3 300 noms, en espagnol et en anglais. Avant, 197 noms anglais étaient seulement « à vérifier ». Pluriels et mots espagnols ajoutés (camarones, macarrones, boquerones, altramuces…).
+- **Affichage** : un nombre seul suit le pays (« 2.176 ») ; « Hidratos » et « Carbos » au lieu de « Carbohidratos », trop long.
+- **Test plus sévère** : `tools/i18n_test.py` refuse une langue proposée dont un texte retombe sur l'anglais ; « battu » restait en français en anglais.
+- **Tests** : i18n 27, recherche 167, pays 111, allergies 67, aliments 39, `test_aliments` 135 453, frigo 281, profil nutrition 60, scénarios 83, iPhone 12 + `tsc`. **À valider** : V497 (relecture par une personne espagnole et une mexicaine).
 
 ## 27/12/2026 — Un numéro fixe par aliment, et 10 langues en route (branche `claude/langues-2`, en ligne le 28/12, version `1798453289`)
 - **Demande de Vuthy** : que se passe-t-il quand un pays a plus d'aliments ou d'autres noms ? Aucune erreur, le plus simple possible ; au moins 10 langues.

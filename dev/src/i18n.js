@@ -121,6 +121,7 @@ function i18nTr(s, chain, lang, depth) {
   if (!chain || !chain.length || s == null) return s;
   lang = lang || I18N.lang;
   const str = String(s); const m = str.match(/^(\s*)([\s\S]*?)(\s*)$/); const core = m[2];
+  if (/^\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:,\d+)?$/.test(core)) { const f = langInfo(lang); return m[1] + i18nNum(core, f.dec, f.th) + m[3]; } // nombre seul : « 2 176 » → « 2.176 »
   if (!core || !/[A-Za-zÀ-ÿŒœ]/.test(core) || I18N.done.has(core)) return str;
   const hit0 = i18nTr0(core, chain, lang, depth); if (hit0 === null) return str;
   if (!depth) I18N.done.add(hit0);
