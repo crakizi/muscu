@@ -38,6 +38,9 @@ export default function RootLayout() {
         <Stack.Screen name="exercice-perso" options={{ presentation: 'modal', headerShown: false }} />
         {/* « Records du jour » après « Terminer » (06/12) : avant → après, 🥇 / 🥈 */}
         <Stack.Screen name="records-jour" options={{ presentation: 'modal', headerShown: false }} />
+        {/* « Bien joué ! » et cartes à partager (24/12) : plein écran ; on en sort par « Terminé » ou « ‹ Retour » */}
+        <Stack.Screen name="fin-seance" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
+        <Stack.Screen name="partager" options={{ presentation: 'fullScreenModal', headerShown: false }} />
         {/* « Remplacer » (C6, 09/12) : fenêtre iOS comme « Ajouter un exercice » (10/12 : en feuille du bas à deux hauteurs, elle devenait
             blanche et restait bloquée dès que le clavier de « Chercher » s'ouvrait ; gardé en grand, choix de Vuthy du 10/12) ; « Ne plus me le proposer » (C7) : feuille à la hauteur de son contenu */}
         <Stack.Screen name="remplacer" options={{ presentation: 'modal', headerShown: false }} />

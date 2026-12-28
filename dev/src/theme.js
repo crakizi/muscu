@@ -40,7 +40,7 @@ function dsAfter() {
   const app = document.getElementById("app"); let hero = null;
   if (S.tab === "home" || S.tab === "explore" || S.tab === "amis" || S.tab === "progs") hero = null; // ces écrans ont leurs propres cartes profondes
   else if (S.tab === "recup") hero = null; // sa carte foncée est .imphero (le nombre de séances) ; les autres cartes sont des notes claires (recupvue.js)
-  else if (S.tab === "histw" || S.tab === "modif") hero = null; // la carte foncée est .mfnums (modifseance.js)
+  else if (S.tab === "histw" || S.tab === "modif" || S.tab === "fin" || S.tab === "partage") hero = null; // la carte foncée est .mfnums (modifseance.js), .finhero ou la carte à partager (finvue.js)
   else if (S.tab === "today") hero = app.querySelector(".ring")?.closest(".card");
   // Progrès (choix de Vuthy du 04/12, après la publication du bloc 3 où la carte foncée avait disparu) : « Records récents » sur
   // Exercices ; la carte du graphique sur Corps et Mes exercices (comme avant) ; la 1re carte sur les autres sous-écrans
