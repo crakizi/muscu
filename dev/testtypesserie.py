@@ -176,6 +176,7 @@ async def web_side():
       await A("if (S.sheet) closeSheet()")
       ri = await J(f"svRows(0).findIndex(r => r.logged && r.idx === {n1})")
       check("série lourde : 🏆 à la place du numéro", "🏆" in await pg.inner_text(f".svrw[data-i='0'][data-r='{ri}'] .svcn"))
+      await A("restStop()")  # (28/12) la barre de repos en grand peut couvrir la ligne du bas : on la ferme avant de toucher le numéro
       await click(f"[data-act=svNum][data-i='0'][data-r='{ri}']", 300)
       check("la feuille propose « Voir le record »", "Voir le record" in await sheet_txt(), (await sheet_txt())[:160])
       await click("#sheet [data-act=svTypeRec]", 300)

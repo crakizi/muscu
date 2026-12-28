@@ -125,7 +125,9 @@ function sxKeep(r, K, ex) { // ex : la liste finale du modèle (un ajout pas gar
 }
 function carryRestore() { return false; } // (ancien report dans le document programme : plus rien à rendre ; gardé pour le pont iPhone)
 // repos après une série : seulement après le dernier exercice du superset (sinon on enchaîne)
-function ssSkipRest(w, i, wu) { if (wu) return false; if (sxRestAfter(w.ex, i)) return false; const k = sxNextInGroup(w.ex, i); toast(`Superset : enchaîne ${k != null ? getEx(w.ex[k].id).name : "l'exercice suivant"}`); return true; }
+// superset tour par tour (28/12) : appelée juste AVANT d'enregistrer la série ; le repos part quand le tour est fini, quel que soit l'ordre
+function ssSkipRest(w, i, wu) { if (wu) return false; const e = w.ex[i]; if (!e || !e.ss) return false; const tot = typeof svTotalOf === "function" ? svTotalOf(w) : k => sxWorkN(w.ex[k]) + ((w.ex[k].pend || []).filter(p => p.k !== "w").length), t = sxWorkN(e);
+  if (sxTourEnd(w.ex, i, tot, t)) return false; const k = sxTourNext(w.ex, i, tot, t); toast(`Superset : enchaîne ${k != null ? getEx(w.ex[k].id).name : "l'exercice suivant"}`); return true; }
 function ssLinkLive(i, j) { updW(o => { if (o.ex[i] && o.ex[j]) sxLink(o.ex, i, j); }); }
 function ssUnlinkLive(i) { updW(o => { if (o.ex[i]) sxUnlink(o.ex, i); }); }
 
@@ -189,14 +191,15 @@ function moreSheet() {
     <button data-act="wMoreGo" data-v="note">📝 Note de séance</button><button data-act="wMoreGo" data-v="today">⚙︎ Réglages de cette séance ›</button>
     <button class="dangertxt" data-act="cancelW">Abandonner la séance</button></div><button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Fermer</button>`;
 }
-// « Lier en superset » : choisir un exercice déjà dans la séance (pas de recherche, critique des utilisateurs de Strongsplit)
+// « Lier en superset » : choisir un exercice déjà dans la séance (pas de recherche)
 function ssBtnHTML(i) { const w = liveWorkout(), e = w && w.ex[i]; if (!e) return ""; return e.ss ? `<button class="ghost small" data-act="ssUnlink" data-i="${i}">⛓ Délier</button>` : `<button class="ghost small" data-act="ssAsk" data-i="${i}">⛓ Superset</button>`; }
 function ssSheet() {
   const w = liveWorkout(), i = S.ssFrom; if (!w || !w.ex[i]) return `<h2>Pas de séance en cours</h2><button style="width:100%" data-act="closeSheet">OK</button>`;
-  const L = w.ex.map((e, j) => [e, j]).filter(([e, j]) => j !== i && !e.hidden && !e.dropped && !e.swapped);
-  return `<h2>Lier ${esc(getEx(w.ex[i].id).name)} en superset avec…</h2><p class="xs mut">On enchaîne les deux ; le repos se lance après le dernier.</p>
-    ${L.map(([e, j]) => `<div class="entry" data-act="ssPick" data-v="${j}"><span class="sm">${esc(getEx(e.id).name)}${e.ss ? ` <span class="tag">superset ${esc(e.ss)}</span>` : ""}</span><span class="mut">⛓</span></div>`).join("") || `<p class="sm mut">Aucun autre exercice dans la séance.</p>`}
-    <button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Annuler</button>`;
+  const L = w.ex.map((e, j) => [e, j]).filter(([e, j]) => j !== i && !e.hidden && !e.dropped && !e.swapped && !e.done), sel = S.ssSel || (S.ssSel = {}), n = 1 + L.filter(([e, j]) => sel[j]).length;
+  const tot = typeof svTotalOf === "function" ? svTotalOf(w) : () => 0, th = (e) => (typeof svThumb === "function" ? `<span class="svth">${svThumb(e.id, exImgOf(e.id))}</span>` : "");
+  return `<div class="sssh" data-u="muscu"><h2>Superset avec…</h2><p class="sssub">${n > 3 ? `Le repos se lance après les ${n}.` : n === 3 ? "Le repos se lance après les trois." : "Le repos se lance après les deux."}</p>
+    ${L.map(([e, j]) => { const k = tot(j); return `<button class="sspick ${sel[j] ? "on" : ""}" data-act="ssPick" data-v="${j}" role="checkbox" aria-checked="${!!sel[j]}">${th(e)}<span class="grow"><b>${esc(getEx(e.id).name)}</b><span>${k} série${k > 1 ? "s" : ""}</span></span><i aria-hidden="true">${sel[j] ? "✓" : ""}</i></button>`; }).join("") || `<p class="sm mut">Aucun autre exercice dans la séance.</p>`}
+    <button class="ssgo" data-act="ssLink" ${n < 2 ? "disabled" : ""}>Relier</button></div>`;
 }
 // fenêtre « Terminer la séance ? » : + séries pas cochées (dans la même fenêtre, livraison 5)
 (function () {
@@ -227,8 +230,9 @@ Object.assign(ACT, {
   wNote: () => { S.wMoreV = "note"; openSheet(moreSheet); },
   wNoteSave: () => { const v = ($("#wNoteTa") || {}).value || ""; updW(o => { o.notes = v; }); closeSheet(); toast("Note enregistrée"); },
   wToday: el => { const k = el.dataset.k, w = liveWorkout(); if (!w) return; const cur = k === "rir" ? (w.rir != null ? w.rir : progAdv().rir) : (w.light != null ? w.light : isDeload()); updW(o => { o[k] = !cur; }); renderSheet(); },
-  ssAsk: el => { S.ssFrom = +el.dataset.i; openSheet(ssSheet); },
-  ssPick: el => { const j = +el.dataset.v; ssLinkLive(S.ssFrom, j); closeSheet(); toast("Superset créé : on enchaîne, repos après le dernier"); },
+  ssAsk: el => { S.ssFrom = +el.dataset.i; S.ssSel = {}; openSheet(ssSheet); },
+  ssPick: el => { const j = +el.dataset.v; S.ssSel = S.ssSel || {}; S.ssSel[j] = !S.ssSel[j]; renderSheet(); }, // rien de coché d'avance : on choisit, puis « Relier »
+  ssLink: () => { const js = Object.keys(S.ssSel || {}).filter(j => S.ssSel[j]).map(Number); if (!js.length) return; js.forEach(j => ssLinkLive(S.ssFrom, j)); S.ssSel = {}; closeSheet(); toast(js.length > 1 ? "Superset créé : repos à la fin de chaque tour" : "Superset créé : repos après les deux"); },
   ssUnlink: el => { ssUnlinkLive(+el.dataset.i); closeSheet(); toast("Superset défait"); },
   autoUndo: el => { if (autoReopen(el.dataset.v)) toast("Séance rouverte"); render(); },
   autoOk: el => { autoSeen(el.dataset.v); render(); }

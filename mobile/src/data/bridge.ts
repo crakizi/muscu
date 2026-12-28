@@ -613,7 +613,7 @@ export const INJECT = `(function(){
       // enregistrer en favori : toute la journée (meal null) ou un repas ; mêmes champs que favSave du web
       favSave: function(k, name, meal){ var es = (day(k).entries || []).filter(function(e){ return !e.suppOf && (meal == null || (e.meal || '') === meal); }); if (!es.length) return false;
         var doc = clone(Store.get('favs', { items: [] })) || {}; doc.items = doc.items || [];
-        doc.items.unshift({ id: uid(), name: String(name || '').trim() || 'Favori', entries: es.map(function(e){ var o = { fid: e.fid, name: e.name, brand: e.brand, g: e.g, per100: e.per100, micro100: e.micro100, unit: e.unit }; if (e.src === 'huile' || e.gDec) o.gDec = 1; return o; }) });
+        doc.items.unshift({ id: uid(), name: String(name || '').trim() || 'Favori', entries: es.map(function(e){ var o = { fid: e.fid, name: e.name, brand: e.brand, g: e.g, per100: e.per100, micro100: e.micro100, unit: e.unit }; if (e.src === 'huile' || e.gDec) o.gDec = 1; return Object.assign(o, typeof foodAl === 'function' ? foodAl(e) : {}); }) });
         Store.set('favs', doc); return true;
       },
       // ajout rapide : kcal, ou seulement les macros (kcal = P×4 + G×4 + L×9), comme qaSave du web
@@ -722,7 +722,7 @@ export const INJECT = `(function(){
   var cur = function(){ return typeof S !== 'undefined' ? S.tab : 'home'; };
   // dans l'app iPhone : bouton Scanner aplati dans la barre (sinon l'écran natif couperait le rond qui dépasse)
   var st = document.createElement('style');
-  st.textContent = '#app::after{content:"";display:block;height:var(--mb-pill,0px)}nav.tabs button.scanbtn{margin-top:0!important}nav.tabs button.scanbtn span{width:30px!important;height:30px!important;border:0!important;box-shadow:none!important;border-radius:9px!important}nav.tabs button.scanbtn svg{width:19px!important;height:19px!important}';
+  st.textContent = '#app::after{content:"";display:block;height:var(--mb-pill,0px)}html.mb-natif #app{overflow-x:clip}nav.tabs button.scanbtn{margin-top:0!important}nav.tabs button.scanbtn span{width:30px!important;height:30px!important;border:0!important;box-shadow:none!important;border-radius:9px!important}nav.tabs button.scanbtn svg{width:19px!important;height:19px!important}';
   document.head.appendChild(st);
   // retour à l'onglet Séance après le générateur ou Ma salle (seanceWeb) : feuille vraiment fermée (pas l'instant entre deux étapes),
   // avec le message de l'app web (« Programme créé… »), caché sinon par l'écran natif
@@ -731,7 +731,11 @@ export const INJECT = `(function(){
     renderSheet = function(){ var x = rs1.apply(this, arguments); if (back === 'gen' && !S.sheet) setTimeout(function(){ if (back === 'gen' && !S.sheet) { if (cur() === 'workout') goSeance(); else back = null; } }, 60); return x; }; }
   // changement d'onglet → l'app iPhone : un écran natif (Séance, Nutrition) tout de suite, il recouvre la page ; une page web seulement
   // une fois dessinée (06/12 : sinon l'ancienne page, la séance web, se voyait un instant en revenant sur l'Accueil)
-  var sendTab = function(via){ var v = cur(), m = { type: 'tab', v: v, nav: navH(), via: via, live: lite() };
+  // écran natif affiché (Séance, Nutrition) : la page web restée dessous ne doit pas déborder sur le côté. L'en-tête de la séance web
+  // dépasse de 4 points ; sur Android la page grandissait alors de 9 points et la barre d'onglets descendait d'autant : une bande de
+  // la page web se voyait entre l'écran natif et la barre (28/12).
+  var natif = function(){ var v = cur(); document.documentElement.classList.toggle('mb-natif', v === 'workout' || v === 'today'); };
+  var sendTab = function(via){ natif(); var v = cur(), m = { type: 'tab', v: v, nav: navH(), via: via, live: lite() };
     if (v === 'workout' || v === 'today') send(m); else requestAnimationFrame(function(){ setTimeout(function(){ send(m); if (md) pillOff(); /* après « tab », qui remet la pastille */ }, 90); }); };
   document.addEventListener('click', function(e){
     var t = e.target && e.target.closest;
@@ -762,7 +766,7 @@ export const INJECT = `(function(){
     if ((v === 'modif') !== md) { md = v === 'modif'; if (!md) pillOff(); }
     if (back === 'salle' && v !== 'masalle') back = null;
     if (back === 'salle') { var bk = document.querySelector('.amback'); if (bk && !/^msEns/.test(bk.getAttribute('data-act') || '')) bk.setAttribute('aria-label', 'Retour à la séance'); } return x; };
-  send({ type: 'tab', v: cur(), nav: navH(), via: 'init', live: lite() });
+  natif(); send({ type: 'tab', v: cur(), nav: navH(), via: 'init', live: lite() });
   send({ type: 'ready' });
   } catch (err) { send({ type: 'ready', error: 'pont : ' + String(err) }); }
   return true;
