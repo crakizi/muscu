@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 28/12/2026 — Allergies : la crème de sésame seule n'alerte plus pour le lait (branche `correctif/creme-sesame`, pas publié)
+- **Décision de Vuthy (28/12)** : « Crème de sésame » toute seule est du sésame broyé (tahini), sans lait : l'alerte lait et « je ne mange pas de produits laitiers » partent, l'alerte sésame reste. Même règle en anglais, espagnol et italien.
+- **Gardé** : l'alerte lait dans un plat (« Tarte à la crème de sésame ») et quand l'étiquette d'un produit scanné annonce du lait.
+- **Contrôle** : 4 langues, bases française et américaine, contre `claude/langues-3` : un seul nom change par langue, aucun aliment de la base française en français.
+- **Tests** : allergies 74, profil nutrition 60, recherche 755. Posée sur `claude/langues-3`. Touche le français : attend le « publie » de Vuthy.
+
 ## 28/12/2026 — Langues : prix, exemples des champs, porc en halal (branche `claude/langues-3`, pas publié)
 - **Prix à la façon de la langue** (« $1.68 » au Mexique, « €1.68 » en anglais, « 1,68 MX$ » en allemand), en un seul endroit : `i18nTr` (`i18n.js`). Toute monnaie passe par les phrases en « € » des dictionnaires. En français, rien ne change.
 - **Exemples des champs** traduits (`i18nAttrs`), jamais ce que la personne tape. Textes oubliés : « Micro-ondes », « Grille-pain », disques en livres, poids du corps, formulaire de préparation, ingrédients retirés du frigo.
