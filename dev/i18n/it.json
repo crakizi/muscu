@@ -5857,5 +5857,14 @@
 "{0} série de {s}": "{0} serie di {s}",
 "{0} autre record": "{0} {0|one:altro|other:altri} record",
 "{0} minute": "{0} {0|one:minuto|other:minuti}",
-"{0} répétition": "{0} {0|one:ripetizione|other:ripetizioni}"
+"{0} répétition": "{0} {0|one:ripetizione|other:ripetizioni}",
+"Appareil photo non autorisé": "Fotocamera non autorizzata",
+"Choisir une photo": "Scegli una foto",
+"Essaie avec une autre photo.": "Prova con un'altra foto.",
+"Glisse pour déplacer, écarte deux doigts pour zoomer.": "Trascina per spostare, allarga due dita per ingrandire.",
+"Image impossible à créer": "Impossibile creare l'immagine",
+"Photo impossible à lire": "Impossibile leggere la foto",
+"Prendre une photo": "Scatta una foto",
+"Ta photo reste sur ton téléphone.": "La tua foto resta sul tuo telefono.",
+"Tu peux l’autoriser dans Réglages, ou choisir une photo déjà prise.": "Puoi autorizzarla in Impostazioni o scegliere una foto già scattata."
 }

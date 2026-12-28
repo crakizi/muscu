@@ -5857,5 +5857,14 @@
 "{0} série de {s}": "{0} {0|one:set|other:sets} of {s}",
 "{0} autre record": "{0} more {0|one:record|other:records}",
 "{0} minute": "{0} {0|one:minute|other:minutes}",
-"{0} répétition": "{0} {0|one:rep|other:reps}"
+"{0} répétition": "{0} {0|one:rep|other:reps}",
+"Appareil photo non autorisé": "Camera not allowed",
+"Choisir une photo": "Choose a photo",
+"Essaie avec une autre photo.": "Try another photo.",
+"Glisse pour déplacer, écarte deux doigts pour zoomer.": "Drag to move, pinch to zoom.",
+"Image impossible à créer": "Couldn't create the image",
+"Photo impossible à lire": "Couldn't read the photo",
+"Prendre une photo": "Take a photo",
+"Ta photo reste sur ton téléphone.": "Your photo stays on your phone.",
+"Tu peux l’autoriser dans Réglages, ou choisir une photo déjà prise.": "You can allow it in Settings, or choose a photo you already took."
 }

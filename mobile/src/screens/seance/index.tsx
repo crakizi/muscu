@@ -2,7 +2,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ActionSheetIOS, ActivityIndicator, Alert, Animated, Dimensions, Easing, Pressable, ScrollView, type ScrollViewInstance, Share, StyleSheet, Text, View } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Alert, Animated, AppState, Dimensions, Easing, Pressable, ScrollView, type ScrollViewInstance, Share, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Reanimated, { Easing as REasing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +13,9 @@ import { act, call, type LiveEx, openLive, openSeanceWeb, reduceLive, type SetRo
 import { Chrono, ChronoBar, chronoAt } from '@/data/chrono';
 import '@/data/chrono-run';
 import { Ended } from '@/data/ended';
+import { Effacee, fsAsk } from '@/data/fin-seance';
+import { Kettle } from '@/components/kettle';
+import { finir } from '@/screens/terminer/finir';
 import { fmtPace, liveRecordKind, recordLabel, recordPrior, setScore } from '@/data/measure';
 import { navOnce } from '@/data/once';
 import { cellTxt, cellVal, type Field, nextCell, padKey, padNum, padStep, type PadState, stepBy } from '@/data/pad';
@@ -22,7 +25,7 @@ import { isLb, LB, setUnits, STEP_LB, wIn, wNum, wShow, wSnap, wTxt, wVol } from
 import { capCrossed, RECORD_CAPS } from '@/data/record-caps';
 import { Feel, Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { recordFx } from '@/data/record-fx';
-import { recordBefore, recSet, rowRecords } from '@/data/records-live';
+import { dayRecords, recordBefore, recSet, rowRecords } from '@/data/records-live';
 import { Rest } from '@/data/rest';
 import { nextLabel } from '@/data/rest-logic';
 import { restSpeech } from '@/data/sons';
@@ -81,6 +84,20 @@ export function EndedToast() {
   const ended = useSyncExternalStore(Ended.subscribe, Ended.get, Ended.get);
   if (!ended) return null;
   return <View pointerEvents="none" style={[s.toast, { top: ins.top + 8, backgroundColor: t.text }]} accessibilityLiveRegion="polite"><Text style={[s.toastTxt, { color: t.page }]}>{ended.text}</Text></View>;
+}
+
+// « Effacer » de la fenêtre « Déjà fini ? » (étape 2, 28/12) : « Séance effacée » avec « Annuler » pendant 5 secondes, sur tous les onglets
+// (la séance n'est plus là, son écran non plus). « Annuler » la remet telle qu'elle était.
+export function EffaceeToast() {
+  const L = useLook(), ins = useSafeAreaInsets();
+  const gone = useSyncExternalStore(Effacee.subscribe, Effacee.get, Effacee.get);
+  if (!gone) return null;
+  return (
+    <View style={[s.undo, { bottom: ins.bottom + 84, backgroundColor: L.texte }]} accessibilityLiveRegion="polite">
+      <Text style={[s.undoTxt, { color: L.page }]}>{tr('Séance effacée')}</Text>
+      <Pressable onPress={() => { Effacee.hide(); Haptics.selectionAsync(); call<boolean>('fsBack').then(ok => { if (ok) openLive(); }).catch(() => {}); }} hitSlop={10} accessibilityRole="button"><Text style={[s.undoBtn, { color: L.page }]}>{tr('Annuler')}</Text></Pressable>
+    </View>
+  );
 }
 
 function Loading({ t, ready }: { t: Tokens; ready: boolean }) {
@@ -301,6 +318,13 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const [ssPick, setSsPick] = useState<number | null>(null); // feuille « Superset avec… » ouverte pour cet exercice
   const [restH, setRestH] = useState(0); // hauteur de la grande barre de repos (0 = fermée)
   const asked = useRef(new Set<string>());
+  // la fin de la séance (étape 2, 28/12) : le personnage qui voit des séries oubliées, « Séance effacée · Annuler », « Séance oubliée ? »
+  const [ko, setKo] = useState<{ i: number; id: string; name: string; nums: number[] } | null>(null);
+  useEffect(() => { if (!ko) return; const to = setTimeout(() => setKo(null), 8000); return () => clearTimeout(to); }, [ko]);
+  useEffect(() => { // 3 h sans série : la question est posée une fois à l'ouverture et à chaque retour dans l'appli
+    const see = () => { call<{ t: number } | null>('fsForgot').then(f => { if (f && navOnce()) router.push('/seance-oubliee' as never); }).catch(() => {}); };
+    see(); const sub = AppState.addEventListener('change', st => { if (st === 'active') see(); }); return () => sub.remove();
+  }, [live.id]);
   const scroll = useRef<ScrollViewInstance>(null); const ys = useRef<Record<number, number>>({});
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(iv); }, []);
   useEffect(() => { if (!banner) return; const to = setTimeout(() => setBanner(null), 3000); return () => clearTimeout(to); }, [banner]);
@@ -448,7 +472,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     // séries pas faites de l'exercice d'avant : demandées en passant à l'exercice suivant (une fois par exercice)
     if (first) for (let k = 0; k < i; k++) { const o = exOf(k), key = `${live.id}:${k}:${o.id}`;
       if (o.hidden || o.dropped || asked.current.has(key) || !o.sets.length || (o.ss && o.ss === e.ss)) continue;
-      if (missing(rowsOf(k))) { asked.current.add(key); setTimeout(() => askMissing(k), 400); break; } }
+      if (missing(rowsOf(k))) { asked.current.add(key); setTimeout(() => { call<boolean>('fsOn').then(on => (on ? call<typeof ko>('fsMiss', k).then(m => { if (m) setKo(m); }) : void askMissing(k))).catch(() => {}); }, 400); break; } }
   };
   const remove = (i: number, at: number) => {
     const typed = focus ? commit() : null, res = typed?.i === i ? typed : null, rows = res?.rows ?? rowsOf(i), row = rows[at], e = { ...exOf(i), sets: res?.sets ?? exOf(i).sets }; if (!row) return; setFocus(null); setPad(null); setBubble(null);
@@ -518,7 +542,14 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const shown = live.ex.map((e, i) => ({ e, i })).filter(x => !x.e.hidden);
   const finish = () => {
     chronoStop(focus ? close() : null); // ce qui est tapé et le temps du chrono sont gardés dans leurs lignes
-    const L = shown.map(({ i }) => ({ i, n: missing(rowsOf(i)) })).filter(x => x.n > 0), n = L.reduce((a, x) => a + x.n, 0);
+    const L = shown.map(({ i }) => ({ i, n: missing(rowsOf(i)) })).filter(x => x.n > 0), n = L.reduce((a, x) => a + x.n, 0), old = () => finishOld(L, n);
+    const go = () => { if (navOnce()) router.push('/terminer'); };
+    fsAsk().then(a => { if (!a) { old(); return; } setKo(null);
+      if (a.k !== 'go') { go(); return; } // « On s'arrête là ? » ou « Déjà fini ? » : une seule petite fenêtre
+      if (navOnce()) finir({ name: a.name, recs: dayRecords(shown.map(({ i }) => exOf(i))) }); }).catch(old);
+  };
+  // app web publiée plus ancienne (pas de moteur de fin) : la question d'avant
+  const finishOld = (L: { i: number; n: number }[], n: number) => {
     const go = () => { if (navOnce()) router.push('/terminer'); };
     if (!n) { go(); return; }
     const opts = ['Les faire', 'Les retirer', ...(C.unchecked && vm!.prog ? ['Les garder pour la prochaine fois'] : []), 'Annuler'];
@@ -660,6 +691,23 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
           <View style={s.bnRow}><Text style={[s.bnK, { color: L.surRecord }]}>maintenant</Text><View style={[s.bnBar, { width: '62%', backgroundColor: L.surRecord }]} /><Text style={[s.bnV, { color: L.surRecord }]}>{banner.after}</Text></View>
         </View>
       )}
+      {/* « Tout est fait » : toutes les séries prévues sont cochées. Cachée sous le pavé, le repos et le personnage, comme sur le web */}
+      {!!live.allDone && !focus && !restH && !ko && !undo && (
+        <View style={[s.done, relief.repos(L), { bottom: ins.bottom + 10 }]} accessibilityLiveRegion="polite">
+          <View style={{ flex: 1 }}><Text style={[s.doneT, { color: L.reposTexte }]}>{tr('Tout est fait')}</Text><Text style={[s.doneS, { color: L.reposTexte }]}>{tr(`${live.allDone.n} séries sur ${live.allDone.p}`)}</Text></View>
+          <Pressable onPress={finish} style={[s.doneB, relief.reposBouton(L)]} accessibilityRole="button"><Text style={[s.doneBT, { color: L.surReposBouton }]}>{tr('Terminer')}</Text></Pressable>
+        </View>
+      )}
+      {/* le personnage a vu des séries laissées vides : « Cocher » les note avec leurs valeurs ; il part tout seul */}
+      {ko && !focus && (
+        <View style={[s.ko, { bottom: restH ? restH + space[5] : ins.bottom + 10 }]} accessibilityLiveRegion="polite">
+          <View style={s.koK}><Kettle k="content" height={84} /></View>
+          <View style={[s.koB, relief.feuille(L), { borderWidth: 1 }]}>
+            <View style={{ flex: 1 }}><Text style={[s.koT, { color: L.texte }]}>{tr(ko.nums.length > 1 ? `Séries ${ko.nums.slice(0, -1).join(', ')} et ${ko.nums[ko.nums.length - 1]} faites\u00a0?` : `Série ${ko.nums[0]} faite\u00a0?`)}</Text><Text style={[s.koS, { color: L.doux }]} numberOfLines={1}>{ko.name}</Text></View>
+            <Pressable onPress={() => { Haptics.selectionAsync(); call('fsTick', ko.i, ko.id).catch(() => {}); setKo(null); }} style={[s.koOk, relief.bouton(L), { boxShadow: undefined }]} accessibilityRole="button"><Text style={[s.doneBT, { color: L.surBouton }]}>{tr('Cocher')}</Text></Pressable>
+          </View>
+        </View>
+      )}
       {undo && (
         <View style={[s.undo, { bottom: (focus ? padH : 0) + (restH ? restH + space[5] : 84), backgroundColor: L.texte }]} accessibilityLiveRegion="polite">
           <Text style={[s.undoTxt, { color: L.page }]}>{undo.text}</Text>
@@ -721,6 +769,11 @@ const s = StyleSheet.create({
   bnBar: { height: 8, borderRadius: 4 }, bnV: { fontSize: font.sm, fontWeight: '800' },
   undo: { position: 'absolute', left: space[4], right: space[4], borderRadius: radius.md, paddingHorizontal: space[4], paddingVertical: space[3], flexDirection: 'row', alignItems: 'center' },
   undoTxt: { flex: 1, fontSize: font.md, fontWeight: '600' }, undoBtn: { fontSize: font.md, fontWeight: '800' },
+  done: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76, paddingVertical: 12, paddingLeft: 20, paddingRight: 14, borderRadius: 24 },
+  doneT: { fontSize: 19, fontWeight: '800' }, doneS: { fontSize: 15.5, opacity: 0.86 }, doneB: { minHeight: 52, paddingHorizontal: 22, borderRadius: 999, justifyContent: 'center' }, doneBT: { fontSize: 17, fontWeight: '800' },
+  ko: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'flex-end' }, koK: { marginRight: -10, marginBottom: -4, zIndex: 1 },
+  koB: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 72, paddingVertical: 10, paddingLeft: 22, paddingRight: 12, borderRadius: 22 },
+  koT: { fontSize: 17, fontWeight: '800', lineHeight: 21 }, koS: { fontSize: 13.5 }, koOk: { minHeight: 48, paddingHorizontal: 20, borderRadius: 999, justifyContent: 'center' },
   cap: { alignItems: 'center', justifyContent: 'center', gap: space[2], zIndex: 10 },
   conf: { position: 'absolute', top: 0, width: 8, height: 14, borderRadius: 2 },
   capSup: { fontSize: font.md, fontWeight: '900', letterSpacing: 2 }, capBig: { fontSize: 64, fontWeight: '900' }, capSub: { fontSize: font.xl, fontWeight: '700' },

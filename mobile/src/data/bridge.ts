@@ -83,7 +83,7 @@ export type SeanceVM = { follow?: { zone: string; title: string; ago: string } |
   lieuHab?: string | null; today?: string; plateMin?: number | null; uW?: 'kg' | 'lb'; uB?: 'kg' | 'lb'; /* livres : Profil › Unités (20/12) */ recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   creat?: { id: string; title: string; ok: string; later: string } | null; // compléments (19/12) : carte créatine après la séance
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
-    lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; day?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean } };
+    lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; allDone?: { n: number; p: number } | null; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; day?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
 export type Energy = { height: number; weight: number; ex1: number; ex2: number };
 
@@ -484,6 +484,7 @@ export const INJECT = `(function(){
         return { ok: !!ok, kcal: f && typeof workoutKcal === 'function' ? Math.round(workoutKcal(f)) : null, id: f && !f.live ? id : null, past: !!(w0 && w0.past) }; },
       // la fin de la séance (étape 2, 28/12) : le moteur est dans l'app web (FSX, dev/src/finseance.js). App web publiée plus ancienne : fsAsk rend
       // null et l'écran « Terminer la séance ? » d'avant reste. Une fenêtre au plus, enregistrée tout de suite, « Annuler », « Ce qu'il restait ».
+      fsOn: function(){ return typeof FSX === 'object'; },
       fsAsk: function(){ return typeof FSX === 'object' ? FSX.ask() : null; },
       fsGo: function(at){ return typeof FSX === 'object' ? FSX.go(at || 0) : null; },
       fsTog: function(key){ return typeof FSX === 'object' ? FSX.tog(String(key)) : null; },
@@ -508,7 +509,7 @@ export const INJECT = `(function(){
         var ms = !(w.end > w.start) ? null : typeof sxDurMs === 'function' ? sxDurMs(w, w.end) : w.end - w.start, nx = typeof progNext === 'function' ? progNext() : null, C = profile().card || {};
         return { id: id, name: w.name || 'Séance', day: fmtDay(dateKey(new Date(w.start))), now: Date.now(), lb: typeof uW === 'function' && uW() === 'lb', durMs: ms != null && ms >= 30000 ? ms : null, n: old.length + 1,
           first: old.reduce(function(a, x){ return Math.min(a, x.start); }, w.start), last: old.reduce(function(a, x){ return Math.max(a, x.start); }, 0) || null, start: w.start, won: Store.get('card-' + id) || null, prev: cks.map(function(x){ return x.c; }), week: old.filter(function(x){ return mon(x.start) === mon(w.start); }).length + 1,
-          next: nx ? { name: nx.name, rest: nx.rest == null ? null : nx.rest } : null, opts: { sq: !!C.sq, tr: !!C.tr, bw: !!C.bw, hide: !!C.hide, show: !!C.show, who: String(C.who || ''), m: String(C.m || '') },
+          next: nx ? { name: nx.name, rest: nx.rest == null ? null : nx.rest } : null, opts: { sq: !!C.sq, tr: !!C.tr, bw: !!C.bw, hide: !!C.hide, show: !!C.show, who: String(C.who || ''), m: String(C.m || ''), np: !!C.np },
           ex: (w.ex || []).map(function(e){ var L = P[e.id]; return { id: e.id, name: getEx(e.id).name, mt: typeof mtOf === 'function' ? mtOf(e.id) : 'wr', mus: mus(e.id), all: L.length ? bestsF(L) : null, year: L.length ? bestsF(L, w.start - 365 * 864e5) : null,
             sets: sts(e).map(function(s){ var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.wu) o.wu = true; if (s.k) o.k = s.k; if (s.rp) o.rp = s.rp; return o; }) }; }) }; },
       // la carte gagnée, rangée à part (card-<séance>, comme ckWin et ckOpen de dev/src/finvue.js) ; déjà gagnée : la même. La séance n'est pas touchée

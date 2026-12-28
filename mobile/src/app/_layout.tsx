@@ -32,6 +32,7 @@ export default function RootLayout() {
         <Stack.Screen name="modifier-seance" options={{ presentation: 'modal', headerShown: false }} />
         {/* « Terminer la séance ? » (livraison 5, option B) : feuille à la hauteur de son contenu */}
         <Stack.Screen name="terminer" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24, contentStyle: { backgroundColor: tm.page } }} />
+        <Stack.Screen name="seance-oubliee" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24, contentStyle: { backgroundColor: tm.page } }} />
         {/* « Changer la date » de la séance et « Noter une séance passée » (17/12) : feuille à la hauteur de son contenu */}
         <Stack.Screen name="jour-seance" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24, contentStyle: { backgroundColor: tm.page } }} />
         {/* exercice perso : créer (« Créer + ») ou modifier (depuis sa fiche), fenêtre iOS */}
