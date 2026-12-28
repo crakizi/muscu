@@ -179,6 +179,11 @@ async def main():
       else: check("recette mangée (bouton recAdd introuvable)", False)
       await pg.evaluate("closeSheet()")
       # repas du plan « Mangé » : le frigo devrait baisser aussi
+      # le lundi, ce repas tombe aujourd'hui, et la recette du même nom vient d'être notée : l'app répond « Déjà noté », sans retirer deux fois (28/12)
+      if await pg.evaluate("smNoted(smPlan(), 0, 0)"):
+        q = await pg.evaluate("(() => { const n = pantryList().find(i=>i.name==='brocoli').qty; ACT.mpEat({dataset:{d:'0',m:'0'}}); return [n, pantryList().find(i=>i.name==='brocoli').qty]; })()")
+        if q[0] != q[1]: check("repas déjà noté : le frigo ne baisse pas deux fois", False, q)
+        await pg.evaluate("() => { const p = clone(Store.get('mealplan')); p.days[0].meals[0].name = 'Poulet brocoli du plan'; Store.set('mealplan', p); }")
       fq0 = await pg.evaluate("pantryList().find(i=>i.name==='brocoli').qty")
       await pg.evaluate("ACT.mpEat({dataset:{d:'0',m:'0'}})"); await pg.wait_for_timeout(200)
       check("repas du plan « Mangé » → frigo baisse (brocoli)", await pg.evaluate("pantryList().find(i=>i.name==='brocoli').qty") < fq0)

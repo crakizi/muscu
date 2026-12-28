@@ -108,11 +108,20 @@ function searchFoods(q) {
   });
   return res.slice(0, 40);
 }
+// Numéro officiel de l'aliment (« ciq:13005 », « bls:F503100 ») : il suit la ligne du journal, les récents et les favoris (27/12).
+// Le nom est seulement ce qu'on montre : deux pays peuvent avoir le même nom pour deux fiches, et un nom peut être corrigé.
+const foodFid = f => f ? f.fid || (/^(ciq|usda|cofid|bls):/.test(f.id || "") ? f.id : "") : "";
+// déjà vu ? même nom et même table ; sans numéro (ligne d'avant, produit, plat) : le nom suffit
+function foodSeen(seen, f) {
+  const k = f.name + "|" + (f.brand || ""), b = foodFid(f).split(":")[0], s = seen.get(k);
+  if (s && (!b || s.has("") || s.has(b))) return true;
+  if (s) s.add(b); else seen.set(k, new Set([b])); return false;
+}
 function recentFoods() {
-  const ks = Store.ids("d-").sort().reverse().slice(0, 21); const seen = new Set(); const out = [];
+  const ks = Store.ids("d-").sort().reverse().slice(0, 21); const seen = new Map(); const out = [];
   ks.forEach(k => (Store.get(k).entries || []).slice().reverse().forEach(e => {
-    if (!e.per100 || e.oilOf || e.suppOf || seen.has(e.name)) return; seen.add(e.name); // oilOf : huile de cuisson liée à un aliment (huile.js) ; suppOf : whey cochée (complements.js)
-    out.push({ id: "r-" + e.name, name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", osrc: e.src || "", lastG: e.g }); // osrc : source de la fiche (« Source : … », aliments.js)
+    if (!e.per100 || e.oilOf || e.suppOf || foodSeen(seen, { name: e.name, fid: e.fid })) return; // oilOf : huile de cuisson liée à un aliment (huile.js) ; suppOf : whey cochée (complements.js)
+    out.push({ id: "r-" + (out.some(x => x.name === e.name) ? e.fid + "-" : "") + e.name, fid: e.fid || "", name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", osrc: e.src || "", lastG: e.g }); // osrc : source de la fiche (« Source : … », aliments.js)
   }));
   return out;
 }
@@ -128,6 +137,7 @@ function makeEntry(food, g, meal) {
   // huile de cuisson : grammes à une décimale (13,35 g → 13,4 g), sinon un favori recalculé perdrait 3 kcal ; les autres aliments : grammes entiers
   const dec = food.src === "huile" || food.gDec;
   const e = { id: uid(), meal, name: food.name, brand: food.brand || "", g: dec ? Math.round(g * 10) / 10 : r0(g), per100: food.per100, unit: food.unit || null, micro100: food.micro100 || null, n: scaleNutr(food.per100, g), micro, src: food.src || "", t: Date.now() };
+  const fid = foodFid(food); if (fid) e.fid = fid;
   if (dec && food.src !== "huile") e.gDec = 1;
   return e;
 }

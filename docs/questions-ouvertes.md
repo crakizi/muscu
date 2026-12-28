@@ -58,6 +58,7 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | Q93 | 25/12 | Cuisine | Dates de conservation : 9 durées de légumes et de fruits viennent du ministère de l'Agriculture français, dont les mentions demandent une autorisation pour un usage commercial. Les garder et demander l'autorisation, ou les retirer avant la sortie (conseillé : demander) ? | `cuisine.md` § 14 |
 | Q94 | 25/12 | Cuisine | « Nouvelle préparation » (en bas de Ma semaine) et « Nouvelles idées » (Explorer) : la nouvelle place te va, ou tu les veux ailleurs ? | `cuisine.md` § 14 |
 | Q95 | 25/12 | Cuisine | Petite animation d'explication à la 1re ouverture de chaque onglet : où et comment (plus tard, pas urgent) ? | `cuisine.md` § 14 |
+| Q102 | 18/12 | Langues | Ton de l'app dans chaque pays : tutoiement ou vouvoiement, et dose d'humour. Réponse après la recherche « Langue native par pays », avec 2-3 maquettes par langue (l'anglais n'a pas cette question). Aujourd'hui : tutoiement en espagnol, allemand et italien, en ligne depuis le 28/12 (V496) | `superpowers/specs/2026-12-17-langues-design.md` |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 
@@ -109,7 +110,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V18 | 04/12 | Aucun jour marqué raté avant ta toute première séance | `accueil.md` |
 | V19 | 04/12 | « Ta semaine » toujours affichée, même quand tout est à 0 | `accueil.md` |
 
-### Nutrition (59)
+### Nutrition (60)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -132,7 +133,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V211 | 18/12 | iPhone : « Profil nutrition » en fenêtre, depuis le Profil et « Plus » du Journal ; chaque choix enregistré tout de suite (pas de bouton « Enregistrer ») | `domaines/nutrition.md` |
 | V212 | 18/12 | « Pays des aliments » rangé dans Profil › Mon profil nutrition (avant « Courses et cuisine »), pas sur la page Profil ; même réglage que le pays des magasins et de la monnaie | `domaines/nutrition.md` § 16 |
 | V213 | 18/12 | Pays deviné d'après la région du téléphone : États-Unis → base américaine, Espagne → Espagne, tout autre pays → France ; modifiable | `domaines/nutrition.md` § 16 |
-| V214 | 18/12 | Espagne : noms affichés en français, mots espagnols reconnus dans la recherche (« pollo », « arroz blanco », « pechuga de pollo ») | `domaines/nutrition.md` § 16 |
+| V214 | 18/12 | Espagne : noms affichés en français (depuis le 28/12 : en espagnol si l'app est en espagnol), mots espagnols reconnus dans la recherche (« pollo », « arroz blanco », « pechuga de pollo ») | `domaines/nutrition.md` § 16 |
 | V215 | 18/12 | Ancien « Steak de bœuf (cuit) » (200 kcal) relié à « Boeuf, steak ou bifteck grillé/poêlé » (128 kcal) ; « Boeuf, faux-filet grillé/poêlé » (182 kcal) est plus proche mais ne contient pas « steak » ; les lignes déjà notées gardent 200 kcal | `domaines/nutrition.md` § 16 |
 | V216 | 18/12 | Ordre de la recherche : récents, mes aliments, puis la base (nom qui commence par le mot, aliments bruts avant les plats, noms courts d'abord), 50 au plus ; les 83 anciens aliments en double ne sont plus proposés (gardés pour le frigo et les recettes) ; whey, créatine, queso fresco gardés | `domaines/nutrition.md` § 16 |
 | V217 | 18/12 | Pastilles CRU (vert pâle) / CUIT (orange pâle), rien quand l'état est sans objet (huile, fromage) ; « Source : … » sous les calories de la fiche ; « produit de marque » dans la liste pour Open Food Facts | `domaines/nutrition.md` § 16 |
@@ -172,6 +173,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V275 | 19/12 | Lisser un écart : si l'objectif passe en prise de masse pendant un lissage, le lissage est mis de côté (pas effacé) et reprend si on revient en maintien ou en sèche pendant les jours prévus | `domaines/nutrition.md` § 19 |
 | V279 | 19/12 | Journal iPhone : la bande des jours remplace les flèches ‹ › « jour d'avant / jour d'après » de la pastille du type de jour (comme le web, où la pastille n'a pas de flèches) ; le bouton « Aujourd'hui » reste à côté de la pastille | `domaines/nutrition.md` § 17 |
 | V280 | 19/12 | Journal iPhone : seulement la bande ; la ligne au-dessus de la bande du web (🔥 jours notés d'affilée, 📊 « Ma semaine », calendrier en touchant le titre) n'est pas reprise sur l'iPhone, pour rester simple | `domaines/nutrition.md` § 17 |
+| V494 | 27/12 | Allergies : un poisson, un laitage, un œuf ou un pain alerte toujours d'après sa famille officielle, même si son nom ne le dit pas | `journal.md` 27/12 |
 
 ### Cuisine (25)
 
@@ -455,6 +457,25 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V447 | 24/12 | les clés écrites dans une ancienne sauvegarde ne sont plus reprises (un fichier piégé pouvait mettre la sienne) ; l'app le dit. | `journal.md` 24/12 |
 | V448 | 24/12 | accord à l'inscription : « Non merci, je note à la main » crée quand même le compte, sans aucune analyse ; se change dans Profil (« Analyse des repas et conseils : Couper / Activer »). Le texte cite aussi le sommeil et l'humeur, envoyés pour le bilan. | `journal.md` 25/12 |
 | V449 | 25/12 | Mon entraînement : la question « Tu fais un autre sport ? » n'est pas posée si l'app sert à la nutrition seule, si un sport est déjà noté sur 4 semaines, ou si l'analyse est coupée ; niveaux expliqués : moins de 6 mois, 6 mois à 3 ans, plus de 3 ans | `journal.md` 25/12 |
+
+### Langues (14)
+
+| N° | Date | Choix | Source |
+|---|---|---|---|
+| V485 | 18/12 | Une personne qui a déjà des données garde la langue de son téléphone sans voir l'écran « Choisis ta langue » (seule une app neuve le montre) | `superpowers/specs/2026-12-17-langues-design.md` |
+| V486 | 18/12 | Langue gardée sur l'appareil, comme le thème (pas dans le compte) : un 2ᵉ appareil reprend la langue de son téléphone | idem |
+| V487 | 27/12 | La ligne « Langue » du Profil est posée juste au-dessus d'« Unités » (deux réglages séparés, au lieu d'une carte « Langue et unités ») ; les distances restent en km partout | idem |
+| V488 | 18/12 | Les données tapées par la personne (ses aliments, ses notes, le nom de ses recettes) ne sont jamais traduites | idem |
+| V489 | 27/12 | Pays des aliments deviné : celui du téléphone ; ailleurs, d'après la langue de l'app (anglais US → États-Unis, autre anglais → Royaume-Uni, allemand → Allemagne, espagnol → Espagne, sinon France) | idem |
+| V490 | 27/12 | Une faute de frappe est corrigée seulement quand rien n'est trouvé, sans message ; un mot d'une autre langue aussi | idem |
+| V491 | 27/12 | L'assistant répond dans la langue de l'app | idem |
+| V492 | 27/12 | Tri de la table allemande (7 140 → 4 971 fiches) : surgelés et cuissons en double, abats et animaux rares, plats au nom très long retirés | `journal.md` 27/12 |
+| V493 | 27/12 | Portions habituelles par pays écrites à la main (ex. tranche de pain 38 g au Royaume-Uni, 50 g en Allemagne) | `dev/tools/aliments_europe.py` |
+| V495 | 27/12 | Les 10 langues : français, anglais (US, UK), espagnol (Espagne, Mexique), allemand, italien, portugais (Brésil, Portugal), néerlandais, polonais, suédois, turc. Japonais, coréen, chinois et arabe plus tard, avec un relecteur du pays | `journal.md` 27/12 |
+| V496 | 27/12 | Tutoiement partout par défaut (espagnol tú, allemand du, italien tu, néerlandais je, portugais você au Brésil), en attendant la réponse à Q102 | idem |
+| V497 | 28/12 | Espagnol à faire relire par une personne d'Espagne et une du Mexique avant une campagne dans ces pays. Points à vérifier : « Hidratos » / « Carbos » pour Glucides ; « Sesión » pour l'onglet Séance ; « banco » laissé au Mexique dans des consignes (« banca » se dit aussi) ; « planche » gardé en français pour la figure de calisthénie ; « pesa rusa » / « kettlebell » ; potiron et courge tous deux « calabaza » | Langues |
+| V498 | 28/12 | Allemand à faire relire par une personne d'Allemagne avant une campagne. Points à vérifier : « Carbs » et la lettre C pour Glucides (« KH » se dit aussi) ; « Hamstrings » / « Beinbeuger » et « Quads » / « Quadrizeps » employés tous les deux ; noms d'haltérophilie gardés en anglais ; noms rares d'exercices (« Vogelscheuchen », « Greifschritt », « Karaoke-Lauf ») ; morceaux de porc et de jambon | Langues |
+| V499 | 28/12 | Italien à faire relire par une personne d'Italie avant une campagne. Points à vérifier : « military press » / « lento avanti » employés tous les deux ; « core » / « addome » ; « captain's chair » ; morceaux de viande (« magatello », « lombatello ») ; poissons rares ; « Zucca mantovana » / « Zucca gialla » pour potiron et citrouille | Langues |
 
 ### Programmes (5)
 

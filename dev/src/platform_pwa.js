@@ -177,31 +177,35 @@ async function gemini(parts, json) {
   throw { code: "error", message: last || "aucun modèle disponible" };
 }
 async function ai() { return aiSettings().geminiKey ? true : null; }
+// Réponse dans la langue de l'appli (27/12). Les demandes restent en français : rien ne change pour les clés et les choix imposés.
+function iaLangue() { const l = typeof I18N === "object" && I18N.lang ? I18N.lang : "fr-FR"; if (l.startsWith("fr")) return "";
+  const i = langInfo(l); return `\n\nLangue : écris tous les textes lus par la personne (noms d'aliments et de plats, étapes, conseils, messages) en ${i.name} (${i.region}), naturellement, comme quelqu'un du pays. Garde telles quelles les clés JSON et les valeurs imposées ci-dessus.`; }
 async function aiJSON(prompt, images) {
-  const parts = [{ text: prompt }];
+  const parts = [{ text: prompt + iaLangue() }];
   for (const b of images || []) parts.push({ inline_data: { mime_type: b.type || "image/jpeg", data: await blobToB64(b) } });
   const txt = await gemini(parts, true);
   try { return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()); } catch (e) { const m = txt.match(/\{[\s\S]*\}/); if (m) return JSON.parse(m[0]); throw { code: "error", message: "réponse IA illisible" }; }
 }
-async function aiText(prompt, onText) { const t = await gemini([{ text: prompt }], false); onText && onText(t); return t; }
+async function aiText(prompt, onText) { const t = await gemini([{ text: prompt + iaLangue() }], false); onText && onText(t); return t; }
 
 // ---------- Open Food Facts (base mondiale de produits, en ligne) ----------
+const offLang = () => typeof I18N === "object" && I18N.lang ? I18N.lang.split("-")[0] : "fr"; // nom du produit dans la langue de l'appli s'il existe
 function offToFood(p, code) {
   const n = p.nutriments || {}; const g = k => n[k + "_100g"] != null ? +n[k + "_100g"] : null;
   const kcal = g("energy-kcal") ?? (g("energy") != null ? g("energy") / 4.184 : null);
   if (kcal == null && g("proteins") == null) return null;
-  return { name: (p.product_name_fr || p.product_name_es || p.product_name || "Produit").trim(), brand: (p.brands || "").split(",")[0].trim(), barcode: code || p.code || null,
+  return { name: (p["product_name_" + offLang()] || p.product_name_fr || p.product_name_es || p.product_name || "Produit").trim(), brand: (p.brands || "").split(",")[0].trim(), barcode: code || p.code || null,
     per100: { kcal: kcal || 0, p: g("proteins") || 0, c: g("carbohydrates") || 0, f: g("fat") || 0, fib: g("fiber") || 0, sugar: g("sugars") || 0, satfat: g("saturated-fat") || 0, salt: g("salt") || 0 },
     unit: p.serving_quantity ? Math.round(+p.serving_quantity) || null : null, src: "off",
     ...(Array.isArray(p.allergens_tags) && p.allergens_tags.length ? { allergens: p.allergens_tags.slice(0, 20) } : {}) }; // allergènes de l'étiquette (profil nutrition, lot L3)
 }
 async function offBarcode(code) {
   if (!navigator.onLine) return null;
-  try { const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=code,product_name,product_name_fr,product_name_es,brands,nutriments,serving_quantity,allergens_tags`); const j = await r.json(); return j.status === 1 ? offToFood(j.product, code) : null; } catch (e) { return null; }
+  try { const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=code,product_name,product_name_fr,product_name_es,${offLang() === "fr" || offLang() === "es" ? "" : "product_name_" + offLang() + ","}brands,nutriments,serving_quantity,allergens_tags`); const j = await r.json(); return j.status === 1 ? offToFood(j.product, code) : null; } catch (e) { return null; }
 }
 async function offSearch(q) {
   if (!navigator.onLine) return [];
-  try { const r = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=20&fields=code,product_name,product_name_fr,product_name_es,brands,nutriments,serving_quantity,allergens_tags`);
+  try { const r = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=20&fields=code,product_name,product_name_fr,product_name_es,${offLang() === "fr" || offLang() === "es" ? "" : "product_name_" + offLang() + ","}brands,nutriments,serving_quantity,allergens_tags`);
     const j = await r.json(); return (j.products || []).map(p => offToFood(p, p.code)).filter(Boolean); } catch (e) { return []; }
 }
 const HAS_OFF = true;

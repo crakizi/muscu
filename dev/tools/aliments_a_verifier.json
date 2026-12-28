@@ -1,6 +1,6 @@
 {
  "fabrique": "2026-12-18",
- "nombre": 225,
+ "nombre": 236,
  "aliments": [
   {
    "id": "ciq:25035",
@@ -1151,6 +1151,61 @@
    "id": "usda:167567",
    "nom": "Chocolat à pâtisser, sans sucre ajouté, liquide",
    "raison": "calories à revoir : 472 kcal écrites, 622 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "cofid:13-292",
+   "nom": "Champignons noirs (oreilles de Judas), fermes, séchés, réhydratés, crus",
+   "raison": "calories à revoir : 76 kcal écrites, 66.6 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "cofid:13-334",
+   "nom": "Salsifis, crus, chair uniquement",
+   "raison": "calories à revoir : 27 kcal écrites, 48.7 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "cofid:13-601",
+   "nom": "Salsifis, cuits à l'eau non salée, chair uniquement",
+   "raison": "calories à revoir : 23 kcal écrites, 42.4 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "cofid:19-548",
+   "nom": "Bœuf bourguignon, bœuf maigre, maison",
+   "raison": "calories à revoir : 105 kcal écrites, 125 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "cofid:19-664",
+   "nom": "Bœuf haché, extra-maigre, aux oignons, cuit à l'étouffée",
+   "raison": "calories à revoir : 113 kcal écrites, 90.8 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "cofid:19-560",
+   "nom": "Poulet chasseur, maison",
+   "raison": "calories à revoir : 78 kcal écrites, 92.8 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "cofid:16-430",
+   "nom": "Lieu noir, chair seule, grillé",
+   "raison": "calories à revoir : 105 kcal écrites, 121 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "cofid:16-087",
+   "nom": "Limande-sole, goujons, cuits au four",
+   "raison": "calories à revoir : 187 kcal écrites, 254 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "cofid:17-358",
+   "nom": "Crème de tartre",
+   "raison": "calories à revoir : 239 kcal écrites, 0 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "cofid:17-339",
+   "nom": "Vinaigre",
+   "raison": "calories à revoir : 22 kcal écrites, 4 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
+  },
+  {
+   "id": "bls:S151000",
+   "nom": "Sirop de glucose, contenant du maltose",
+   "raison": "calories à revoir : 413 kcal écrites, 318 par 4P+4G+9L sans les fibres (écart > 15 % une fois les fibres comptées) ; gardé tel quel (valeur officielle)"
   }
  ]
 }

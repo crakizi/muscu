@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 24/12/2026 : **276 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 24/12/2026 : **278 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -9,7 +9,7 @@ _Relevé du 24/12/2026 : **276 décisions** de Vuthy. Fichier public : aucune do
 - « Refusé : … » = idée écartée, ne pas la reproposer.
 - Décidé ne veut pas dire codé : pour savoir ce qui est en ligne, lire `ETAT.md`.
 
-## Produit (22)
+## Produit (24)
 
 - (date inconnue) — Refusé : roue de réduction, compte à rebours, écran de paiement avant d'avoir essayé, demande de note trop tôt, « IMC surpoids »
 - 17/11 — L'app marche hors ligne, se synchronise avec Supabase, et la clé IA (Gemini) est saisie par la personne dans l'app
@@ -26,6 +26,10 @@ _Relevé du 24/12/2026 : **276 décisions** de Vuthy. Fichier public : aucune do
 - 12/12 — L'app doit rester légère : pas de vidéo ni de grosse image générée, et le poids de chaque visuel est annoncé avant de l'ajouter
 - 02/12 — Le questionnaire du début vient avant la création du compte
 - 04/12 — L'app est pour tout le monde, personnalisée pour chacun ; Vuthy est le premier testeur (remplace « d'abord pour Vuthy seul » du 21/11)
+- 17/12 — L'app existe dans plusieurs langues (« je veux vraiment que ça soit disponible pour tous ») : français et anglais d'abord, puis espagnol, allemand, néerlandais, portugais, italien ; les mots de la salle de chaque pays, pas du mot à mot
+- 27/12 — Au moins 10 langues, « comme les autres applis » (ferme Q103) ; la liste exacte est à valider (V495)
+- 27/12 — Aliments : chaque pays garde sa propre table, sans relier les fiches d'un pays à l'autre ; chaque aliment est reconnu par son numéro officiel, le nom sert seulement à l'affichage (méthode laissée au choix de Claude : la plus simple et sans erreur)
+- 17/12 — Choix de la langue : celle du téléphone par défaut, mais on peut en choisir une autre dès le premier lancement (la langue du téléphone y est marquée « Détectée »), puis la changer dans le Profil, avec les unités (exemples de Vuthy : apprendre une langue, expatrié, téléphone acheté dans un autre pays)
 - 17/12 — L'onglet Séance du web est pareil que celui de l'app iPhone (« je préfère que tout soit pareil », pour suivre l'avancement sur le web) ; ce que le web avait en plus est rangé, à revoir avec V167 à V174 (remplace le choix du 06/12 ; `muscu.md` § 33)
 - 24/12 — Âge minimum : 13 ans, les plus jeunes sont refusés ; **date de naissance demandée à l'inscription**, aussi après une connexion Apple ou Google (une case « j'ai 18 ans » ne suffit pas)
 - 24/12 — Accord d'un parent en dessous de l'âge légal du pays (15 ans en France, 14 en Espagne, 16 en Allemagne…)

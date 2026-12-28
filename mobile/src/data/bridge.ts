@@ -2,6 +2,7 @@
 // Pendant la migration, l'app web reste le « moteur » : mêmes données, mêmes calculs (suggestions, records,
 // historique), même synchro Supabase. Les écrans natifs lisent un résumé (« vm ») et envoient des actions.
 // Avantage : une seule connexion, une seule synchro, aucune donnée dupliquée.
+import { setLang } from './i18n';
 import { router } from 'expo-router';
 import { Alert } from 'react-native';
 import { useSyncExternalStore } from 'react';
@@ -612,7 +613,7 @@ export const INJECT = `(function(){
       // enregistrer en favori : toute la journée (meal null) ou un repas ; mêmes champs que favSave du web
       favSave: function(k, name, meal){ var es = (day(k).entries || []).filter(function(e){ return !e.suppOf && (meal == null || (e.meal || '') === meal); }); if (!es.length) return false;
         var doc = clone(Store.get('favs', { items: [] })) || {}; doc.items = doc.items || [];
-        doc.items.unshift({ id: uid(), name: String(name || '').trim() || 'Favori', entries: es.map(function(e){ var o = { name: e.name, brand: e.brand, g: e.g, per100: e.per100, micro100: e.micro100, unit: e.unit }; if (e.src === 'huile' || e.gDec) o.gDec = 1; return o; }) });
+        doc.items.unshift({ id: uid(), name: String(name || '').trim() || 'Favori', entries: es.map(function(e){ var o = { fid: e.fid, name: e.name, brand: e.brand, g: e.g, per100: e.per100, micro100: e.micro100, unit: e.unit }; if (e.src === 'huile' || e.gDec) o.gDec = 1; return o; }) });
         Store.set('favs', doc); return true;
       },
       // ajout rapide : kcal, ou seulement les macros (kcal = P×4 + G×4 + L×9), comme qaSave du web
@@ -846,6 +847,7 @@ export function onWebMessage(m: { type: string; vm?: SeanceVM; error?: string; s
   if ('live' in m && (m.type === 'changed' || m.type === 'tab')) setLite(m.live ?? null);
   if (m.type === 'vm' && m.vm) { const L = m.vm.live; setLite(L ? { id: L.id, name: L.name, durBase: L.durBase ?? L.start, paused: L.paused ?? null } : null); }
   if (m.type === 'tab' && (m as { via?: Via }).via !== 'resize') setPillOff(false); // on a changé de page : la pastille revient
+  const lg = (m as { lang?: unknown }).lang; if (m.type === 'lang' && typeof lg === 'string') { setLang(lg); return; } // langue choisie dans l'app web (18/12)
   if (m.type === 'pill') { setPillOff(!!(m as { off?: boolean }).off); return; }
   if (m.type === 'res' && m.id != null) { const p = pending.get(m.id); if (p) { clearTimeout(p.to); pending.delete(m.id); if (m.error) p.ko(new Error(m.error)); else p.ok(m.value); } return; }
   if (__DEV__ && m.type !== 'vm' && m.type !== 'changed') console.log('[pont]', m.type, m.error || m.screen || '');

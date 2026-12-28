@@ -2,6 +2,105 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 28/12/2026 — Publication : l'app en espagnol, en allemand et en italien (accord permanent de Vuthy pour les langues, version `1798467141`)
+- **Accord** : Vuthy, 28/12 : les langues se publient sans l'attendre, une fois vérifiées par deux agents différents. Seulement les langues. Contenu : `claude/langues-2` jusqu'à `cd743d4` ; `main` d'avant : `647dd30`.
+- **Nouveau** : « Español (España) », « Español (México) », « Deutsch » et « Italiano » dans Profil › « Langue », et d'office sur un téléphone réglé dans une de ces langues. Écrans, exercices, consignes et aliments. À télécharger seulement par qui choisit la langue : environ 0,7 Mo (0,9 Mo pour le Mexique). En français, rien à télécharger de plus.
+- **Allergies** : alertes affichées dans la langue de l'app, anglais compris (elles restaient en français) ; mots tapés compris dans « Je ne mange pas ».
+- **Contrôle par un deuxième agent, sur la version mise en ligne** : 7 choix de langue, 0 erreur à l'écran, 0 alerte perdue, 152 noms de plats tapés, aucun dit « sûr » à tort.
+- **Limite** : aucune personne du pays n'a encore relu ces traductions (V497 à V499).
+
+## 28/12/2026 — Publication : allergies, des plats mieux signalés en français (« oui publie » de Vuthy, version `1798465685`)
+- **Contenu** : `correctif/sauce-poisson` (`6f3295d`), rien d'autre. `main` d'avant : `38aa58c`.
+- **Contrôlé par la Coordination** : 158 noms mieux signalés sur les bases française (69), américaine (12), britannique (51) et allemande (26), 0 alerte perdue ; en anglais, 0 perdue. Allergies 70, `test_aliments` 135 454, profil nutrition 60, pays 111, aliments 39, frigo 281, accueil 87, recherche 113, scénarios 83/83, langues 13.
+
+## 28/12/2026 — Allergies : la sauce de poisson de la base américaine alerte (branche `correctif/sauce-poisson`, en ligne le 28/12, version `1798465685`)
+- **Défaut en ligne** : `usda:174531` (« fish sauce ») s'appelait seulement « Sauce » en français. Avec une allergie au poisson, l'app disait « à vérifier » au lieu de l'interdire.
+- **Corrigé** : le nom devient « Sauce de poisson (nuoc-mâm) », l'ancien nom reste reconnu (`AL_RENOMMES`) et « nuoc-mâm » alerte toujours. Version de la base américaine changée (`2026-12-28`) pour que les appareils la rechargent.
+- **Autres plats sans avertissement suffisant** : pâte filo, brick, samoussa, bagel, crackers, knödel de Bohême (gluten) ; pesto, tzatziki, gougère, salade grecque (lait) ; aïoli (œufs) ; produits de la mer, sauce Worcestershire (poisson) ; surimi (crustacés, œufs) ; « fruits à coque » écrits tels quels, pignon de pin, pesto (fruits à coque) ; porto, marsala et autres vins doux (sulfites). « Sans fruits à coque » n'alerte pas ; « avec ou sans fruits à coque » alerte. Le nem reste « à vérifier » (galette de riz).
+- **Contrôle** : noms français et traduits comparés sur les bases américaine, britannique et allemande. Sur les 12 300 noms français, aucune alerte perdue et 158 noms mieux signalés. Tests : allergies 70, profil nutrition 60, frigo, pays, accueil, scénarios, `test_aliments.py`, langues.
+## 28/12/2026 — Langues : retouches avant publication (branche `claude/langues-2`, en ligne le 28/12, version `1798467141`)
+- **Italien** : « g » pour « jour » se lisait « grammes » ; remplacé par « giorno », « giorni » ou « gg » (10 textes).
+- **« Créer ma diète »** : allergies, aliments évités et infos manquantes du profil dans la langue de l'app (`semaine.js`). En français, rien ne change.
+- **Allemand** : « Ei » tapé dans « Je ne mange pas » compte (2 lettres acceptées, hors français).
+- **Tests** : recherche 446, langues 41, allergies 67, profil nutrition 60, aliments 39, pays 111, frigo 281, accueil 87, semaine 42, scénarios 83/83.
+
+## 28/12/2026 — Alertes d'allergie dans la langue de l'app, mots tapés compris (branche `claude/langues-2`, en ligne le 28/12, version `1798467141`)
+- **Demande de la deuxième vérification** (espagnol et allemand). L'alerte « contient : lait », « tu ne manges pas : porc », les résumés du profil et « Allergènes à vérifier » s'affichaient en français dans toutes les autres langues, anglais en ligne compris. Ils sont traduits (`pnDit`, `pnLab`, `profilnut.js`) ; l'allemand garde ses majuscules. En français, rien ne change.
+- **Champ libre « Je ne mange pas »** : un mot tapé dans la langue de l'app est compris (« peanuts », « Fisch », « frutos secos »), par les noms traduits des allergènes puis par `mots.json`. Sinon un message dit que le mot n'est pas reconnu et renvoie vers « Allergies » (pas en français).
+- **Allemand** : pour les allergies, le début des mots collés se lit aussi (« Garnelensalat », « Käsekuchen ») ; « Vollmilch », « Molkeneiweiß » et « Milcheiweiß » alertent le lait. **Espagnol** : « Lasaña », « Espaguetis », « Mazapán », « Turrón », « Yoghurt », « Rape », « Huachinango », « Crema ».
+- **« Noisette »** devient « Hazelnut », « Avellana », « Haselnuss », « Nocciola »  ; la portion de beurre « Noisette » (5 g) a sa propre traduction (« Pat », « Trocito », « Flöckchen », « Fiocchetto »), par `portionNom` (`data.js`).
+
+## 28/12/2026 — Allergies : deux lectures d'un nom traduit (branche `claude/langues-2`, en ligne le 28/12, version `1798467141`)
+- **Défaut de la branche, jamais en ligne** : le nom exact d'une fiche traduite n'était lu que par son nom français. « Fish sauce », « Mixed nuts », « Crackers, whole wheat » perdaient des alertes par rapport à la version en ligne.
+- **Corrigé** : `pnFlags` garde les deux lectures (nom français exact et mot à mot, `alFrMots`) ; une alerte de l'une ou de l'autre compte. Les noms restés en anglais dans une base pas encore traduite se lisent aussi, dans toutes les langues.
+- **Contrôle avec la version en ligne** : 6 langues, 4 bases. Les seules alertes en moins sont des fausses : « pan-fried » lu « pain », produits sans gluten, fromages à pâte molle ou pressée, produits « natural » et tomates « al sole ».
+- **Tests** : recherche 360 (la lecture mot à mot ne doit rien perdre, sur 4 bases), langues 41, allergies 67, pays 111, profil nutrition 60, aliments 39, frigo 281, accueil 87, salle 187, salles connues 47, scénarios 83/83.
+
+## 28/12/2026 — Italien complet, phrases coupées corrigées (branche `claude/langues-2`, en ligne le 28/12, version `1798467141`)
+- **Fait** : app, exercices, consignes et aliments en italien, tutoiement. L'italien est proposé (`LANGS_READY`). 213 mots italiens de plus pour la recherche et les allergies, pluriels compris ; les laits végétaux en italien n'alertent plus pour le lait.
+- **Corrigé dans toutes les langues** : après l'ajout d'un matériel, « 3 exercices reliés » s'affichait mal (« Übungen: 3verknüpft »). La phrase est écrite en entier dans `sallemat.js`, et un « s » de pluriel français seul n'est plus recopié (`i18n.js`).
+- **Essais** : `testrecherche.py` ouvre 3 langues à la fois (7 saturaient le PC) ; `testsalle.py` et `testsallesconnues.py` marchent aussi sur le PC (variable `CHROME`).
+
+## 28/12/2026 — Allemand complet (branche `claude/langues-2`, en ligne le 28/12, version `1798467141`)
+- **Fait** : les 24 881 textes (app, exercices, consignes, aliments) en allemand, tutoiement « du ». L'allemand est proposé (`LANGS_READY`), sur le web et dans les données de l'app iPhone.
+- **Aliments** : 208 mots allemands de plus pour la recherche et les allergies, pluriels et mots collés compris (« Erdbeerjoghurt » se lit comme un yaourt). « Hafermilch », « Leberkäse » et « Buchweizen » ne déclenchent pas de fausse alerte.
+- **Tests** : langues 34, recherche 232 (dont 60 pour l'allemand et ses allergies), scénarios 83/83, allergies 67, pays 111, profil nutrition 60, aliments 39, accueil 87, `test_aliments.py`. Écrans ouverts en 390 × 844 : accueil, journal, séance, cuisine, profil, recherche, langue. Aucun texte coupé en 375 × 667 (test automatique).
+- **Vu, pas corrigé** : les décimales des aliments s'affichent avec un point (« 18.1 ») dans toutes les langues, français compris.
+
+## 28/12/2026 — Publication : l'app en anglais, aliments du Royaume-Uni et d'Allemagne, fausses alertes allergie retirées (« Publie » de Vuthy, version `1798453289`)
+- **Contenu** : toute la branche `claude/langues-2` (`6c5a34e`), qui contient `correctif/allergies-4`. `main` d'avant : `ec9f6fd`.
+- **Langues** : français, anglais américain et anglais britannique. L'app suit la langue du téléphone ; elle se change dans Profil › « Langue ». En français, rien de plus à télécharger.
+- **Aliments** : bases du Royaume-Uni (2 506) et d'Allemagne (4 971), recherche en 7 langues, fautes de frappe acceptées.
+- **Allergies** : laitue, haricot beurre, sucre glace, marron glacé, courge spaghetti, fruit à pain, farines de manioc et de pomme de terre n'alertent plus à tort ; le paneer alerte le lait.
+- **Pas encore proposé** : l'espagnol (textes d'exercices à traduire).
+- **Tests** : scénarios 83/83, allergies 67, profil nutrition 60, pays 111, recherche 113, langues 13, frigo 281, accueil 87, import 131, aliments 39 (le test comptait aussi le téléchargement d'avant le rechargement : corrigé). Page ouverte en français, en anglais (US et UK) et sur un téléphone espagnol : aucune erreur.
+
+## 28/12/2026 — Espagnol complet, Espagne et Mexique (branche `claude/langues-2`, en ligne le 28/12, version `1798467141`)
+- **Demande de Vuthy** : étape D, au moins 10 langues ; il a choisi Claude pour finir l'espagnol, Gemini étant épuisé jusqu'au 31/12.
+- **Fait** : 24 895 textes (app, aliments, exercices, consignes) ; 8 100 ont une version du Mexique. « Español (España) » et « Español (México) » apparaissent dans Profil › Langue. Poids, seulement pour qui choisit l'espagnol : environ 0,7 Mo compressé (Espagne), 0,9 Mo (Mexique).
+- **Allergies** : un aliment tapé sous son nom traduit alerte comme en français, sans aucune perte sur 3 300 noms, en espagnol et en anglais. Avant, 197 noms anglais étaient seulement « à vérifier ». Pluriels et mots espagnols ajoutés (camarones, macarrones, boquerones, altramuces…).
+- **Affichage** : un nombre seul suit le pays (« 2.176 ») ; « Hidratos » et « Carbos » au lieu de « Carbohidratos », trop long.
+- **Test plus sévère** : `tools/i18n_test.py` refuse une langue proposée dont un texte retombe sur l'anglais ; « battu » restait en français en anglais.
+- **Tests** : i18n 27, recherche 167, pays 111, allergies 67, aliments 39, `test_aliments` 135 453, frigo 281, profil nutrition 60, scénarios 83, iPhone 12 + `tsc`. **À valider** : V497 (relecture par une personne espagnole et une mexicaine).
+
+## 27/12/2026 — Un numéro fixe par aliment, et 10 langues en route (branche `claude/langues-2`, en ligne le 28/12, version `1798453289`)
+- **Demande de Vuthy** : que se passe-t-il quand un pays a plus d'aliments ou d'autres noms ? Aucune erreur, le plus simple possible ; au moins 10 langues.
+- **Numéro fixe** : le numéro officiel (`fid`, ex. `ciq:13005`) est écrit dans chaque ligne notée, les récents et les favoris. La fiche se retrouve par ce numéro, sinon par son nom : les lignes d'avant marchent toujours, aucune donnée n'est modifiée.
+- **Deux pays, même nom, deux fiches** (ex. « Quinoa, cru ») : les deux se trouvent, chacune avec ses valeurs. Avant, l'aliment déjà noté cachait celui du nouveau pays.
+- **Nom corrigé** : à noter dans `AL_RENOMMES` (`aliments.js`) ; `tools/test_aliments.py` échoue si un aliment en ligne disparaît ou change de nom sans cela.
+- **Langues** : polonais, suédois et turc ajoutés à la liste (pas encore proposés à l'écran) ; milliers à la façon du pays. Une langue apparaît seulement quand son dictionnaire passe tous les contrôles.
+- **Tests** : `testpays.py` 111, `tools/test_aliments.py` 120 499, `testallergies.py` 57, `testrecherche.py` 113, `testaliments.py` 39, `testfrigo.py` 281, `testscenarios.py` 83, `testprofilnut.py` 60. **À valider** : V495, V496.
+
+## 27/12/2026 — Aliments du Royaume-Uni et d'Allemagne, alertes allergie complétées (branche `claude/langues-2`, en ligne le 28/12, version `1798453289`)
+- **Demande de Vuthy** : « que chaque pays ait ses propres bases de données alimentaires » (étape C). 2 506 aliments britanniques (CoFID 2021, Open Government Licence v3.0) et 4 971 allemands (BLS 4.0, CC BY 4.0) s'ajoutent à la France, l'Espagne et les États-Unis.
+- **Trois réglages séparés** : langue, pays des aliments, unités. Le pays est deviné d'après le téléphone (Irlande → Royaume-Uni, Autriche → Allemagne), sinon d'après la langue, et se change dans Profil nutrition. Seule la base du pays est téléchargée (Royaume-Uni 122 Ko, Allemagne 284 Ko compressés).
+- **Noms** : l'app en anglais montre le nom officiel britannique ; le nom français reste la clé des données. On cherche dans la langue du pays, dans celle de l'app ou en français. Le journal garde ses valeurs et ses noms traduits après un changement de pays.
+- **Portions habituelles** du pays proposées à la saisie (œuf, tranche de pain, verre de lait…) pour le Royaume-Uni, l'Allemagne et les États-Unis.
+- **Allergies, défaut corrigé (en ligne depuis le 27/12, version `1798406893`)** : « Églefin » était jugé sûr pour une allergie au poisson ; 112 poissons et 86 laitages de la base française n'alertaient pas. L'alerte suit maintenant aussi la famille officielle de l'aliment, avec une centaine de mots en plus.
+- **Tests** : `testpays.py` 105, `tools/test_aliments.py`, `testprofilnut.py` 60. **À valider** : V489, V492 à V494. **Pas fait** : base espagnole (BEDCA, accord à demander), allemand et espagnol à l'écran (étape D).
+
+## 27/12/2026 — Langues : anglais complet et recherche en 7 langues (branche `claude/langues-2`, en ligne le 28/12, version `1798453289`)
+- **Demande de Vuthy** : étape A (anglais à jour) puis étape B (recherche). Profil › « Langue · Language » : tout l'écran change d'un coup, les données ne changent pas.
+- **A** : 3 400 textes ajoutés depuis l'app actuelle. Une langue n'est téléchargée que par la personne qui la choisit (environ 0,65 Mo compressé, une fois), puis marche hors ligne ; en français, rien de plus. Sans internet et sans copie, l'app garde la langue d'avant et le dit.
+- **B, aliments** : fautes de frappe acceptées quand rien n'est trouvé, mots anglais, espagnols, portugais, allemands, italiens et néerlandais reliés à la base (`aliments/mots.json`, 41 Ko compressé), nom officiel américain cherché. 4 788 noms d'aliments en anglais, seulement à l'affichage.
+- **B, exercices** : 3 140 noms d'exercices, de muscles et de matériel des autres langues, seulement quand la recherche habituelle ne trouve rien.
+- **Sécurité alimentaire** : un aliment tapé en anglais donne la même alerte allergie, la même catégorie et la même durée de conservation que son nom français.
+- **Assistant** : il répond dans la langue de l'app.
+- **À valider** : V488 à V491. **Pas fait** : écrans natifs de l'iPhone, recettes et diètes (pas de champ de recherche aujourd'hui).
+
+## 27/12/2026 — Suite du correctif allergies : fausses alertes retirées (branche `correctif/allergies-2`, en ligne le 27/12, version `1798412143` ; les « autres fausses alertes » ci-dessous sont dans `correctif/allergies-4`, en ligne le 28/12, version `1798453289`)
+- **Défaut arrivé en ligne avec la version `1798406893`** : « brochet » attrapait aussi « brochette ». Sept fiches françaises (porc, bœuf, volaille, agneau, mixte, crevettes, yakitori) alertaient « Poisson » à tort, et « Tourteau » alertait « Gluten ». Des alertes en trop, aucun danger caché. Trouvé par la relecture après publication.
+- **Correction** : mots exacts pour « brochet » et « tourte ». Toutes les fiches qui alertent en plus depuis le 25/12 ont été relues une par une (France 3 323, États-Unis 1 500).
+- **À savoir** : la version `1798406893` contient aussi une liste de magasins allemands, visible seulement si la langue ou le pays est allemand.
+- **Autres fausses alertes, plus anciennes, retirées** : laitue, haricot beurre, sucre glace, marron glacé, laitance (« Lait ») ; courge spaghetti, paneer, fruit à pain, farine de manioc ou de pomme de terre (« Gluten ») ; courge saint-Jacques (« Mollusques »). « Paneer » alerte « Lait » par son nom. Relu : « glace au sucre » et « donut glacé au sucre » alertent toujours.
+- **Tests** : `testallergies.py` 67 sur 67 ; comparaison avant / après sur quatre pays : 36 alertes retirées, toutes relues, aucune vraie ; profil nutrition 60, scénarios 83, aliments 39, noms du frigo 18.
+
+## 27/12/2026 — Correctif de sécurité : alertes allergie complétées (branche `correctif/allergies`, en ligne le 27/12, version `1798406893`)
+- **Défaut corrigé** : « Églefin » était jugé sûr pour une allergie au poisson. Dans la base française, 105 poissons et fruits de mer, 14 pains et des laitages n'alertaient pas non plus (la plupart étaient notés « à vérifier »).
+- **Correction** : l'alerte suit aussi la famille officielle de l'aliment (poisson, laitage, œuf, pain), en plus d'une centaine de mots ajoutés. « Groseille à maquereau » n'est plus prise pour un poisson. L'app iPhone utilise les mêmes règles.
+- **Fichiers** : `dev/src/profilnut.js`, une ligne de `dev/build.py` (dossier temporaire sous Windows). Mêmes versions que sur `claude/langues-2` : aucun conflit à la fusion.
+- **Tests** : `testallergies.py`, nouveau : 57 sur 57 ; la version d'avant échouait sur 31. Avant la publication, 12 séries de tests sur ce PC : 959 vérifications, 0 échec. Première publication faite depuis le PC Windows : la version d'avant, reconstruite ici, est identique à celle qui était en ligne. **À valider** : V494.
+
 ## 26/12/2026 — Après une coupure du PC : envoi toutes les heures et sauvegarde automatique (organisation, aucun code)
 - **Contrôle** : aucun fichier perdu ni abîmé, dépôt sain.
 - **Règle demandée par Vuthy** : pendant une longue tâche, chaque session envoie sa branche sur GitHub au moins toutes les heures, jamais `main` (`CLAUDE.md`, `docs/regles.md`, skill `livrer`).
@@ -187,6 +286,13 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Rangé** : `decisions.md` (deux tableaux), `questions-tranchees.md` (+23 lignes, 243 décisions), `questions-ouvertes.md` (Q7 et Q40 fermées, Q19 / Q21 / Q29 complétées, Q41 à Q46 ajoutées), `domaines/muscu.md` § 30 et nouveau § 30 bis, `nutrition.md` § 14, `cuisine.md` § 13, `feuille-de-route.md` (ordre Nutrition / Cuisine, idées gardées dans « Plus tard »), `ETAT.md` (où on en est pour chaque décision).
 - **Relevés du code (sans rien changer)** : séance 7, 8, 10 ; plan de l'étape 1 Nutrition (6 lots) ; plan Cuisine étapes 2-3 et avis sur la diète liée à l'entraînement. Écart trouvé : l'objectif de calories change tout seul chaque lundi (contraire à la décision du coach).
 - **Rien de codé, rien publié.** Branche `coord/decisions-2026-12-18` (part de `coord/revue-2026-12-17-7`).
+
+## 18/12/2026 (1) — Langues, étape 1 : le web en anglais US et UK — **prête à fusionner, pas publiée**
+- **Demande** : Vuthy, 17/12 (« l'appli dans toutes les langues », puis « ce n'est pas une traduction »). Branche `claude/langues`.
+- **Fait** : la langue du téléphone par défaut, choix au premier lancement (« Détectée »), carte « Langue et unités » du Profil ; tout le web traduit à l'affichage (le code garde le français) : 2 176 textes d'écran, 1 834 noms d'exercices avec leurs autres noms (« RDL », « OHP »…), 10 670 phrases de fiches relues à 10 % (19 corrigées sur 1 066), dates, nombres, pluriels, initiales des jours et graphiques au format du pays. Le contenu anglais (432 Ko compressé) n'est téléchargé que par qui choisit l'anglais.
+- **Tests** : `dev/tools/i18n_test.py` 13/13 (rien d'oublié, rien de coupé sur 375 × 667) ; `testscenarios` 48 OK puis arrêt sur `startW Bras`, **le même arrêt sur `main`** (déjà là avant ce travail).
+- **Pour tous les domaines** : un nouveau texte affiché doit aussi entrer dans `dev/i18n/en.json` (le test le signale), puis lancer `python3 dev/tools/i18n_sync.py` pour l'iPhone.
+- **Pas encore** : écrans natifs de l'iPhone, livres et miles, dimanche aux États-Unis, aliments et portions du pays, notifications.
 
 ## 17/12/2026 (9) — Publication : onglet Séance du web pareil que l'iPhone (« Publie » de Vuthy)
 - **Publié** : `claude/seance-web-pareille` (`77d6543` : avant la séance comme l'iPhone, en-tête compact, tableau SÉRIE · PRÉCÉDENT · KG · RÉPS · ✓, pavé, repos et chrono dans la barre du bas ; ce que le web avait en plus est rangé, pas supprimé, choix V167 à V174 ; détail `muscu.md` § 33) et la revue courte de la mémoire `coord/revue-2026-12-17-6` (docs seulement). `main` avant : `1e5e7d5` ; publication `ad2b9eb`, version `1797521227`, vérifiée en ligne.

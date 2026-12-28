@@ -657,3 +657,11 @@ body:has(.fgadd) #fgbar{bottom:calc(150px + env(safe-area-inset-bottom))}body:ha
 .mspc .chip{min-height:44px;padding:10px 15px;font-size:15px}.mspgo{width:100%;margin-top:14px;min-height:50px}.mspno{display:block;margin:4px auto 0;padding:14px 24px;font-weight:500;background:none;color:var(--mut)}
 .msprow{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:48px;padding:8px 0;background:none;color:var(--txt);border-radius:0;font-size:15px;font-weight:400;text-align:left}.msprow+.msprow{border-top:1px solid var(--line)}.msprow .mut{flex:none}.msprow b{font-weight:600;text-align:right;overflow-wrap:anywhere}.msprow i{font-style:normal;margin-left:8px;color:var(--mut)}
 .mspopt{display:block;width:100%;text-align:left;background:var(--chip);color:var(--txt);border-radius:16px;padding:13px 16px;margin-top:8px;min-height:50px}.mspopt span{display:block;margin-top:2px;font-weight:400}.mspopt.on{background:var(--grad);color:var(--on-action,#fff)}.mspopt.on .mut{color:inherit;opacity:.85}
+/* ===================== LANGUES (17/12, langue.js) ===================== */
+.langfirst h1{font-size:30px;margin:6px 0 4px}.langfirst>p{margin:0 0 16px}
+.langlist{display:flex;flex-direction:column;gap:8px;margin:8px 0 16px}
+.langopt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--txt);border:2px solid transparent;border-radius:16px;padding:12px 14px;font-size:17px}
+.langopt.on{border-color:var(--txt)}.langopt small{display:block;font-size:13px;color:var(--mut);font-weight:400}
+.langtag{margin-left:auto;font-size:12px;font-weight:700;background:var(--chip);border-radius:99px;padding:3px 9px}.langck{margin-left:auto;font-weight:800}.langtag+.langck{margin-left:8px}
+.langgo{width:100%;border-radius:99px;padding:15px;font-size:17px;font-weight:700}
+.i18n-wait body { visibility: hidden; }

@@ -26,7 +26,7 @@ function msaSugHTML(a) {
   const q = (a.nom || "").trim();
   if (q.length < 2) return `<p class="xs mut msaaide">Tape le nom de ta machine ou de ton matériel. On te propose d'abord ce que l'app connaît déjà.</p>`;
   const r = salleChercheMateriel(q), pareil = r.liste.some(l => salleNomCle(l.nom) === salleNomCle(q));
-  const connus = r.connus.map(c => `<button class="msarow" data-act="msaConnu" data-v="${esc(c.id)}">${msImgHTML(null)}<span class="grow"><b>${esc(c.nom)}</b><span class="msx">${c.n} exercice${c.n > 1 ? "s reliés tout seuls" : " relié tout seul"}</span></span><span class="mslink">Ajouter</span></button>`).join("");
+  const connus = r.connus.map(c => `<button class="msarow" data-act="msaConnu" data-v="${esc(c.id)}">${msImgHTML(null)}<span class="grow"><b>${esc(c.nom)}</b><span class="msx">${c.n > 1 ? `${c.n} exercices reliés tout seuls` : `${c.n} exercice relié tout seul`}</span></span><span class="mslink">Ajouter</span></button>`).join("");
   const deja = r.liste.map(l => `<div class="msarow msadeja">${msImgHTML(l)}<span class="grow"><b>${esc(l.nom)}</b><span class="msx">déjà dans ta liste · onglet ${esc(msaOngletNom(l.onglet))}</span></span></div>`).join("");
   const creer = pareil ? "" : `<div class="mslab">${connus ? "Sinon" : "Créer le tien"}</div><button class="msarow" data-act="msaCreer"><span class="msimg msplus" aria-hidden="true">＋</span><span class="grow"><b>Créer « ${esc(q)} »</b><span class="msx">avec ton nom, ta photo, tes exercices</span></span><span class="mslink">Ajouter</span></button>`;
   return `${connus ? `<div class="mslab">On connaît déjà</div>${connus}` : ""}${deja ? `<div class="mslab">Déjà dans ta liste</div>${deja}` : ""}${creer}`;
@@ -102,7 +102,7 @@ Object.assign(ACT, {
   msaClose: () => msaFin(),
   // « On connaît déjà » : un toucher, la ligne est créée (cochée dans ce lieu) et ses exercices sont reliés
   msaConnu: el => { const a = S.msa; if (!a) return; const r = salleMatSave({ k: el.dataset.v }, a.lieu); if (r.error) { toast(r.error); return; }
-    const l = salleLigne(r.id), n = salleExNoms(l.ex).length; if (S.ms) S.ms.onglet = l.onglet; msaFin(r.id); toast(`« ${l.nom} » est dans ta liste · ${n} exercice${n > 1 ? "s reliés" : " relié"}`); },
+    const l = salleLigne(r.id), n = salleExNoms(l.ex).length; if (S.ms) S.ms.onglet = l.onglet; msaFin(r.id); toast(n > 1 ? `« ${l.nom} » est dans ta liste · ${n} exercices reliés` : `« ${l.nom} » est dans ta liste · ${n} exercice relié`); },
   msaCreer: () => { const a = S.msa; if (!a) return; msaLire(); a.nom = (a.nom || "").trim(); a.pas = "form"; a.err = ""; a.onglet = a.onglet || "machines"; renderSheet(); },
   msaBack: () => { const a = S.msa; if (!a) return; if (a.id) { msaFin(); return; } msaLire(); a.pas = "nom"; a.err = ""; renderSheet(); },
   msaOnglet: el => { const a = S.msa; if (!a) return; msaLire(); a.onglet = el.dataset.v; renderSheet(); },

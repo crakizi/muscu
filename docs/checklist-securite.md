@@ -59,7 +59,7 @@ _Au 24/12/2026. ✅ = fait, avec la preuve. « Fait » ne veut pas dire « en li
 
 ## 🔵 Avant l'App Store
 - [ ] Compte Apple Developer (payant : Vuthy décide)
-- [ ] Politique de confidentialité et conditions publiques (brouillons du 24/12 à relire par Vuthy, puis par un juriste ; ensuite espagnol et anglais)
+- [ ] Politique de confidentialité et conditions publiques (brouillons du 24/12 à relire par Vuthy, puis par un juriste ; ensuite anglais, espagnol, allemand et italien)
 - [ ] Compte de démo permanent et notes pour la revue d'Apple
 - [ ] Phrases de permission : appareil photo et photos ✅ (`mobile/app.json`) ; Santé et notifications à écrire
 - [ ] Vraies captures d'écran ; étiquettes de confidentialité exactes ; **âge de la fiche = 13 ans et plus, pareil que dans l'app**

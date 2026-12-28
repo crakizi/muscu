@@ -44,12 +44,14 @@ function pnMissing() {
 // x = expressions retirées avant de chercher (« lait de coco » n'est pas du lait) ; « !expr » = le nom annonce l'absence (« sans gluten »).
 function PN() {
   if (PN.d) return PN.d;
-  const POISSON = ["poisson*", "thon*", "saumon*", "sardine*", "cabillaud*", "colin*", "merlu*", "maquereau*", "truite*", "anchois", "hareng*", "dorade*", "daurade*", "surimi*", "espadon*", "tilapia", "fletan*", "atun", "salmon*", "bacalao", "merluza", "pescado*", "sardina*", "lubina", "sole"];
-  const CRUST = ["crevette*", "crabe*", "homard*", "langoustine*", "langouste*", "gambas", "gamba", "ecrevisse*", "langostino*", "cangrejo*", "bogavante"];
-  const MOLL = ["moule*", "huitre*", "calamar*", "encornet*", "poulpe*", "seiche*", "saint jacques", "escargot*", "palourde*", "bulot*", "bigorneau*", "pulpo", "sepia", "mejillon*", "almeja*", "chipiron*"];
-  const OEUF = ["oeuf*", "omelette*", "mayonnaise*", "mayo", "brioche*", "meringue*", "huevo*", "tortilla espanola", "tortilla de patata*", "flan"];
-  const LAIT = ["lait*", "laitier*", "fromage*", "yaourt*", "yoghourt*", "yogourt*", "yogur*", "skyr", "beurre", "creme*", "emmental", "mozzarella", "parmesan", "feta", "ricotta", "mascarpone", "comte", "camembert", "brie", "raclette", "gruyere", "cheddar", "chevre", "burrata", "gouda", "roquefort", "whey", "lactoserum", "caseine*", "kefir", "cottage", "petit suisse", "petits suisses", "queso*", "leche*", "latte", "cappuccino", "glace*", "nata", "mantequilla"];
-  const LAIT_X = ["lait de coco", "lait d amande", "lait de soja", "lait d avoine", "lait de riz", "beurre de cacahuete", "beurre de cacahouete", "beurre d amande", "beurre de noix", "creme de coco", "leche de coco", "leche de almendra*", "leche de soja", "leche de avena", "sans lait", "the glace", "cafe glace", "creme de marron*", "creme de coco"];
+  const POISSON = ["poisson*", "nuoc mam", "nuoc nam", "nuoc cham", "thon*", "saumon*", "sardine*", "cabillaud*", "colin*", "merlu*", "maquereau*", "truite*", "anchois", "hareng*", "dorade*", "daurade*", "surimi*", "espadon*", "tilapia", "fletan*", "atun", "salmon*", "bacalao", "merluza", "pescado*", "sardina*", "lubina", "sole", "soles", "eglefin*", "haddock*", "carpe*", "plie*", "carrelet*", "brochet", "brochets", "sandre*", "lotte*", "raie", "raies", "turbot*", "limande*", "lieu noir", "lieu jaune", "lieu d alaska", "filet de lieu", "filet de bar", "filets de bar", "bar grille", "loup de mer", "rascasse*", "sebaste*", "anguille*", "congre*", "sprat*", "eperlan*", "perche*", "omble*", "mulet*", "grondin*", "rouget*", "barbue*", "vivaneau*", "panga*", "merlan*", "hoki", "roussette*", "lingue*", "brosme*", "tarama*", "rollmops", "stockfisch", "fish and chips", "morue*", "bonite*", "breme*", "merou*", "chinchard*", "pilchard*", "flet", "esturgeon*", "requin*", "mahi mahi", "bar commun", "bar raye", "oeufs de lompe", "oeufs de lump"];
+  const POISSON_X = ["groseille a maquereau", "groseilles a maquereau", "groseilles a maquereaux", "al sole"];
+  const CRUST = ["crevette*", "crabe*", "homard*", "langoustine*", "langouste*", "gambas", "gamba", "ecrevisse*", "langostino*", "cangrejo*", "bogavante", "scampi*", "fruits de mer", "araignee de mer", "tourteau*", "krill"];
+  const MOLL_X = ["courge d ete saint jacques"];
+  const MOLL = ["moule*", "huitre*", "calamar*", "encornet*", "poulpe*", "seiche*", "saint jacques", "escargot*", "palourde*", "bulot*", "bigorneau*", "pulpo", "sepia", "mejillon*", "almeja*", "chipiron*", "calmar*", "petoncle*", "ormeau*", "praire*", "mye", "myes", "pecten*", "coque cuite*", "coque crue*", "coques cuites", "coques crues", "coquillage*", "clam", "clams", "telline*", "patelle*", "amande de mer", "amandes de mer", "couteau de mer", "couteaux de mer", "fruits de mer", "buccin*"];
+  const OEUF = ["oeuf*", "omelette*", "mayonnaise*", "mayo", "brioche*", "meringue*", "huevo*", "tortilla espanola", "tortilla de patata*", "flan", "flans", "quiche*", "genoise*", "lait de poule"];
+  const LAIT = ["paneer", "lait*", "laitier*", "fromage*", "yaourt*", "yoghourt*", "yogourt*", "yogur*", "skyr", "beurre", "creme*", "emmental", "mozzarella", "parmesan", "feta", "ricotta", "mascarpone", "comte", "camembert", "brie", "raclette", "gruyere", "cheddar", "chevre", "burrata", "gouda", "roquefort", "whey", "lactoserum", "caseine*", "kefir", "cottage", "petit suisse", "petits suisses", "queso*", "leche*", "latte", "cappuccino", "glace*", "nata", "mantequilla", "chantilly", "babeurre", "lactose", "veloute*", "lacte*", "bechamel", "flan", "flans", "milk shake*", "milkshake*", "cheesecake*", "ghee", "quark*", "speisequark*", "edam", "halloumi", "port salut", "bleu danois", "bleu d auvergne", "cantal", "reblochon", "munster", "maroilles", "morbier", "beaufort", "gorgonzola", "stilton", "tomme*", "saint nectaire", "livarot", "pont l eveque", "provolone", "pecorino", "grana padano", "manchego", "quiche*"];
+  const LAIT_X = ["laitue*", "laitance*", "haricot beurre", "haricots beurre", "sucre glace", "sucre a glacer", "mais glace au sucre", "mais glaces au sucre", "cereales glacees au sucre", "riz souffle glace au sucre", "corn flakes sucres glaces au sucre", "vin de glace", "marron glace", "marrons glaces", "lait de coco", "lait d amande", "lait de soja", "lait d avoine", "lait de riz", "beurre de cacahuete", "beurre de cacahouete", "beurre d amande", "beurre de noix", "creme de coco", "leche de coco", "leche de almendra*", "leche de soja", "leche de avena", "latte di cocco", "latte di mandorl*", "latte di soia", "latte di avena", "latte d avena", "latte di riso", "sans lait", "the glace", "cafe glace", "creme de marron*", "creme de coco"];
   const PORC = ["porc*", "jambon*", "lardon*", "bacon", "chorizo*", "saucisson*", "jamon", "serrano", "salami*", "rillette*", "pancetta", "lard", "saucisse*", "boudin*", "andouille*", "rosette", "coppa", "prosciutto", "cochon*", "cerdo", "chistorra", "sobrasada", "fuet", "mortadelle", "cervelas"];
   const PORC_X = ["jambon de dinde", "jambon de poulet", "jambon de volaille", "blanc de dinde", "blanc de poulet", "saucisse de volaille", "saucisse de poulet", "saucisse vegetale*"];
   const BOEUF_X = ["steak vegetal*", "steak vegetarien*", "steak de soja", "steak de thon", "steak de saumon", "steak de tofu"];
@@ -65,17 +67,17 @@ function PN() {
     avoid: [
       { id: "porc", l: "Porc", w: PORC, x: PORC_X }, { id: "boeuf", l: "Bœuf", w: BOEUF, x: BOEUF_X }, { id: "volaille", l: "Volaille", w: VOL },
       { id: "viande", l: "Toute viande", w: VIANDE, x: ["saucisse vegetale*", ...BOEUF_X] },
-      { id: "poisson", l: "Poisson", w: POISSON }, { id: "mer", l: "Fruits de mer", w: [...CRUST, ...MOLL] },
+      { id: "poisson", l: "Poisson", w: POISSON, x: POISSON_X }, { id: "mer", l: "Fruits de mer", w: [...CRUST, ...MOLL], x: MOLL_X },
       { id: "oeufs", l: "Œufs", w: OEUF }, { id: "laitiers", l: "Produits laitiers", w: LAIT, x: LAIT_X },
       { id: "champignons", l: "Champignons", w: ["champignon*", "setas", "champinon*", "cepe*", "girolle*"] },
       { id: "alcool", l: "Alcool", w: ALCOOL }, { id: "miel", l: "Miel", w: ["miel"], hide: true }
     ],
     // les 14 allergènes à déclarer en Europe (règlement UE 1169/2011, annexe II) ; o = étiquette d'Open Food Facts
     allergens: [
-      { id: "gluten", l: "Gluten", c: "du gluten", o: "en:gluten", w: ["ble", "bles", "farine*", "pain*", "pates", "semoule*", "couscous", "boulgour", "bulgur", "seigle", "orge", "epeautre", "avoine", "biscuit*", "gateau*", "pizza*", "croissant*", "brioche*", "baguette*", "cereale*", "muesli*", "granola", "chapelure", "crepe*", "quiche*", "biere*", "seitan", "wrap*", "nouille*", "lasagne*", "spaghetti*", "macaroni*", "ravioli*", "gnocchi*", "burger*", "sandwich*", "kebab*", "cookie*", "madeleine*", "galleta*", "pan", "pasta*", "cerveza*", "tarte*", "gaufre*", "panure", "pane*", "tortilla de ble", "trigo", "harina*"], x: ["!sans gluten", "!sin gluten", "!gluten free"] },
+      { id: "gluten", l: "Gluten", c: "du gluten", o: "en:gluten", w: ["ble", "bles", "farine*", "pain*", "pates", "semoule*", "couscous", "boulgour", "bulgur", "seigle", "orge", "epeautre", "avoine", "biscuit*", "gateau*", "pizza*", "croissant*", "brioche*", "baguette*", "cereale*", "muesli*", "granola", "chapelure", "crepe*", "quiche*", "biere*", "seitan", "wrap*", "nouille*", "lasagne*", "spaghetti*", "macaroni*", "ravioli*", "gnocchi*", "burger*", "sandwich*", "kebab*", "cookie*", "madeleine*", "galleta*", "pan", "pasta*", "cerveza*", "tarte*", "gaufre*", "panure", "pane*", "naan*", "bread", "cake*", "muffin*", "scone*", "crumpet*", "bretzel*", "biscotte*", "tourte", "tourtes", "feuillete*", "viennoiserie*", "beignet*", "strudel*", "genoise*", "tortellini*", "tortelloni*", "petit beurre", "petits beurre", "tartine", "tartines", "pate sablee", "pate feuilletee", "pate brisee", "pate levee", "pate battue", "pate a choux", "pate a frire", "pate a beignet*", "fish and chips", "tortilla de ble", "trigo", "harina*"], x: ["paneer", "courge spaghetti", "courges spaghetti", "courge d hiver spaghettis", "fruit a pain", "fruits a pain", "chicoree pain de sucre", "farine manioc", "farine de manioc", "farine pomme de terre", "farine de pomme de terre", "farine de pommes de terre", "pan fried", "without fat pan", "pasta blanda", "pasta prensada", "pasta molle", "pasta pressata", "pasta filata", "!sans gluten", "!sin gluten", "!gluten free", "!senza glutine", "!glutenfrei"] },
       { id: "crustaces", l: "Crustacés", c: "des crustacés", o: "en:crustaceans", w: CRUST },
       { id: "oeufs", l: "Œufs", c: "des œufs", o: "en:eggs", w: OEUF },
-      { id: "poisson", l: "Poisson", c: "du poisson", o: "en:fish", w: POISSON },
+      { id: "poisson", l: "Poisson", c: "du poisson", o: "en:fish", w: POISSON, x: POISSON_X },
       { id: "arachides", l: "Arachides", c: "des arachides", o: "en:peanuts", w: ["arachide*", "cacahuete*", "cacahouete*", "cacahuate*", "mani", "peanut*"] },
       { id: "soja", l: "Soja", c: "du soja", o: "en:soybeans", w: ["soja", "soy*", "tofu", "tempeh", "edamame", "miso"] },
       { id: "lait", l: "Lait", c: "du lait", o: "en:milk", w: LAIT, x: LAIT_X },
@@ -85,18 +87,34 @@ function PN() {
       { id: "sesame", l: "Sésame", c: "du sésame", o: "en:sesame-seeds", w: ["sesame*", "tahin*", "houmous", "hummus", "humus"] },
       { id: "sulfites", l: "Sulfites", c: "des sulfites", o: "en:sulphur-dioxide-and-sulphites", w: ["vin", "vins", "vino", "abricot sec", "abricots secs", "raisins secs", "sulfite*"] },
       { id: "lupin", l: "Lupin", c: "du lupin", o: "en:lupin", w: ["lupin*", "altramuz*"] },
-      { id: "mollusques", l: "Mollusques", c: "des mollusques", o: "en:molluscs", w: MOLL }
+      { id: "mollusques", l: "Mollusques", c: "des mollusques", o: "en:molluscs", w: MOLL, x: MOLL_X }
     ],
     kitchen: [["plaques", "Plaques"], ["four", "Four"], ["microondes", "Micro-ondes"], ["airfryer", "Friteuse sans huile"], ["mixeur", "Mixeur"], ["robot", "Robot cuiseur"], ["autocuiseur", "Autocuiseur"], ["riz", "Cuiseur à riz"], ["grillepain", "Grille-pain"], ["barbecue", "Barbecue"]],
     stores: {
       FR: ["Lidl", "Aldi", "Carrefour", "E.Leclerc", "Intermarché", "Auchan", "Super U", "Monoprix", "Picard", "Marché"],
       ES: ["Mercadona", "Lidl", "Carrefour", "Dia", "Alcampo", "Aldi", "Eroski", "Mercado"],
       US: ["Walmart", "Costco", "Trader Joe's", "Kroger", "Target", "Aldi", "Whole Foods"],
+      DE: ["Edeka", "Rewe", "Aldi", "Lidl", "Kaufland", "Penny", "Netto"],
       GB: ["Tesco", "Sainsbury's", "Asda", "Aldi", "Lidl", "Morrisons"],
       _: ["Lidl", "Aldi", "Carrefour", "Marché"]
     },
     cur: { US: "USD", GB: "GBP", CH: "CHF", CA: "CAD", MX: "MXN", AU: "AUD", JP: "JPY", BR: "BRL", MA: "MAD", DZ: "DZD", TN: "TND", SN: "XOF", CI: "XOF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN" }
   };
+  // plats dont l'allergène fait partie de la recette, sans être dans leur nom (28/12). Pignon de pin : hors de la liste européenne, mais signalé par prudence.
+  // « nem » n'y est pas (galette de riz) : il reste « à vérifier », comme tout plat composé.
+  const PLUS = {
+    gluten: ["pate phyllo", "pates phyllo", "pate filo", "pates filo", "phyllo", "filo", "feuille de brick", "feuilles de brick", "brick a l oeuf", "brick a la*", "brick au*", "brick garni*", "cracker*", "samossa*", "samoussa*", "samosa*", "bagel*", "patisserie", "patisseries", "bohmische knodel", "knodel de boheme", "semmelknodel", "serviettenknodel", "speckknodel", "germknodel", "profiterole*", "chou a la creme*", "choux a la creme*", "eclair au*", "eclairs au*", "crumble*", "far breton*", "flan patissier*", "sable patissier*", "barre cerealiere*", "barres cerealieres*", "jambon en croute", "pate en croute", "gougere*"],
+    lait: ["pesto*", "tzatziki*", "gougere*", "salade grecque*", "bohmische knodel", "knodel de boheme", "far breton*"],
+    oeufs: ["aioli*", "ailloli*", "bohmische knodel", "knodel de boheme", "surimi*", "gougere*", "far breton*", "salad cream"],
+    poisson: ["worcestershire*", "worcester", "produit de la mer", "produits de la mer", "bouillabaisse*"],
+    crustaces: ["surimi*", "fruit de mer", "produit de la mer", "produits de la mer"],
+    mollusques: ["fruit de mer", "produit de la mer", "produits de la mer"],
+    coque: ["fruit a coque*", "fruits a coque*", "pignon*", "pesto*"],
+    sulfites: ["marsala", "porto", "madere", "xeres", "champagne", "vermouth*", "sangria"]
+  };
+  const COQUE_X = ["sans fruit a coque*", "sans fruits a coque*"];
+  d.allergens.forEach(a => { if (PLUS[a.id]) a.w.push(...PLUS[a.id]); if (a.id === "coque") a.x.push(...COQUE_X); if (a.id === "gluten") a.x.push("margarine de patisserie"); });
+  d.avoid.find(g => g.id === "mer").w.push(...PLUS.crustaces, ...PLUS.mollusques);
   return (PN.d = d);
 }
 // pays : réglage du profil s'il existe (lot L1, pays des aliments), sinon la région du téléphone (« fr-FR » → FR)
@@ -109,11 +127,11 @@ function pnCurrency() { return PN().cur[pnRegion()] || "EUR"; }
 function pnCurSymbol(cur) { try { return (0).toLocaleString("fr-FR", { style: "currency", currency: cur, minimumFractionDigits: 0 }).replace(/[\d\s\u00a0\u202f,.]/g, "") || cur; } catch (e) { return cur; } }
 
 // ---------- repérer les aliments ----------
-function pnNorm(s) { return String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+function pnNorm(s) { return String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
 function pnHit(norm, w, x) {
   let s = " " + norm + " ";
   if ((x || []).some(e => e[0] === "!" && s.includes(" " + e.slice(1) + " "))) return false; // « !sans gluten » : annonce l'absence
-  (x || []).filter(e => e[0] !== "!").forEach(e => { if (e.endsWith("*")) { const b = e.slice(0, -1); s = s.replace(new RegExp(" " + b + "[a-z0-9]*(?= )", "g"), " "); } else s = s.split(" " + e + " ").join("  "); });
+  (x || []).filter(e => e[0] !== "!").forEach(e => { if (/^sans fruits? /.test(e)) s = s.replace(new RegExp("( ou)? " + e.replace("*", "[a-z0-9]*") + "(?= )", "g"), (m, ou) => ou ? m : " "); else if (e.endsWith("*")) { const b = e.slice(0, -1); s = s.replace(new RegExp(" " + b + "[a-z0-9]*(?= )", "g"), " "); } else s = s.split(" " + e + " ").join("  "); });
   const toks = s.split(" ").filter(Boolean);
   return w.some(e => {
     if (e.includes(" ")) { if (e.endsWith("*")) { const b = e.slice(0, -1); return new RegExp(" " + b + "[a-z0-9]*(?= )").test(s); } return s.includes(" " + e + " "); }
@@ -126,11 +144,14 @@ function pnPrefs() {
   const sp = Store.get("profile", {}) || {}, P = PN();
   const av = new Set([...(sp.avoid || []), ...((P.dietAvoid[sp.diet] || []))]);
   // mots libres : au singulier, sans les petits mots ; un nom de groupe (« poissons », « laitages », « gluten ») vaut tout le groupe
-  const words = [], gr = new Set(), G = pnGroupes();
-  String(sp.avoidTxt || "").split(/[,;\n]+/).map(pnNorm).filter(w => w.length >= 3).forEach(t => {
-    const l = t.split(" ").filter(x => x && !PN_PETITS.has(x)); if (!l.length) return; const g = G[l.map(pnSing).join(" ")];
-    if (g && g[0] === "a") av.add(g[1]); else if (g) gr.add(g[1]); else words.push({ t: l.join(" "), l: l.map(x => ({ s: pnSing(x), deb: x.length >= 3 && pnSing(x) === x ? x : null })) }); });
-  return { av, words, gr, al: new Set(sp.allergies || []), sig: JSON.stringify([sp.diet, sp.avoid, sp.avoidTxt, sp.allergies]) };
+  const words = [], gr = new Set(), inc = [], G = pnGroupes(), GT = pnGroupesTr();
+  String(sp.avoidTxt || "").split(/[,;\n]+/).map(pnNorm).filter(w => w.length >= (pnTr() ? 2 : 3)).forEach(t => { // « Ei » en allemand (28/12)
+    const l = t.split(" ").filter(x => x && !PN_PETITS.has(x)); if (!l.length) return; const cle = l.map(pnSing).join(" "), g = G[cle] || GT[cle];
+    const mot = L => ({ t: l.join(" "), l: L.map(x => ({ s: pnSing(x), deb: x.length >= 3 && pnSing(x) === x ? x : null })) }), met = y => { if (y[0] === "a") av.add(y[1]); else gr.add(y[1]); };
+    if (g) return met(g); const W = [mot(l)]; let vu = false;
+    pnTraduits(t).forEach(fr => { const m = fr.split(" ").filter(x => x && !PN_PETITS.has(x)), h = G[m.map(pnSing).join(" ")]; if (h) { met(h); vu = true; } else if (m.length) W.push(mot(m)); }); // mot tapé dans la langue de l'app : ses mots français aussi (28/12)
+    words.push(...W); if (!vu) inc.push({ t, W }); });
+  return { av, words, gr, inc, al: new Set(sp.allergies || []), sig: JSON.stringify([sp.diet, sp.avoid, sp.avoidTxt, sp.allergies, typeof AL !== "undefined" && AL.byName ? AL.pays : "", pnTr() ? I18N.lang + (AL.mots ? 1 : 0) + Object.keys(I18N.loaded).length : ""]) };
 }
 // « poulets » = « poulet », « noix » reste comparable à « noix » : même règle des deux côtés
 function pnSing(w) { return w.length > 3 ? w.replace(/[sx]$/, "") : w; }
@@ -141,21 +162,65 @@ function pnGroupes() {
   [["laitage", "a", "laitiers"], ["lactose", "a", "laitiers"], ["fruit mer", "a", "mer"], ["cacahuete", "g", "arachides"], ["bovin", "a", "boeuf"]].forEach(([m, t, id]) => g[m] = [t, id]);
   return (PN.g = g);
 }
+// ---------- autres langues (28/12) ----------
+const pnTr = () => typeof I18N === "object" && I18N.chain.length > 0 && typeof t === "function";
+// groupes écrits dans la langue de l'app : les noms traduits des allergènes et des aliments, et quelques mots courants
+const PN_SYN = { shellfish: "a:mer", seafood: "a:mer", nut: "g:coque", nuss: "g:coque", nusse: "g:coque", "nut allergy": "g:coque", "frutta secca": "g:coque", "fruto seco": "g:coque", lactosa: "a:laitiers", laktose: "a:laitiers", lattosio: "a:laitiers", soy: "g:soja", soya: "g:soja", soybean: "g:soja", mollusc: "g:mollusques", mani: "g:arachides", meat: "a:viande", carne: "a:viande", fleisch: "a:viande" };
+function pnGroupesTr() {
+  if (!pnTr()) return {}; const c = I18N.lang + Object.keys(I18N.loaded).length; if (PN.gt && PN.gt.c === c) return PN.gt.g;
+  const g = {}, k = x => pnNorm(x).split(" ").filter(y => !PN_PETITS.has(y)).map(pnSing).join(" ");
+  Object.keys(PN_SYN).forEach(m => g[k(m)] = PN_SYN[m].split(":"));
+  PN().allergens.forEach(a => g[k(t(a.l))] = ["g", a.id]); PN().avoid.forEach(a => g[k(t(a.l))] = ["a", a.id]);
+  PN.gt = { c, g }; return g;
+}
+// mot tapé → ses mots français possibles (« Thunfisch » → « thon appertisé », « thon »)
+var _pnTrad = new Map();
+function pnTraduits(m) {
+  if (!pnTr() || typeof AL !== "object" || !AL.mots) return []; const k = I18N.lang + AL.pays + "|" + m; if (_pnTrad.has(k)) return _pnTrad.get(k);
+  let L = alMot(m, alLgs()); if (!L) { const x = alFrMots(m, true); L = x !== m ? [x] : []; }
+  L = [...new Set([].concat(...L.map(x => x.split(" ou "))).map(pnNorm).filter(Boolean))]; _pnTrad.set(k, L); return L;
+}
+// mots écrits qui ne correspondent à aucun aliment : on le dit, au lieu de faire croire qu'ils comptent
+function pnInconnus() {
+  if (!pnTr() || typeof AL !== "object" || AL.state !== "ok" || !AL.mots) return [];
+  const I = pnPrefs().inc; if (!I.length) return [];
+  const T = AL.foods.map(f => [pnNorm(f.name).split(" "), pnNorm(alNom(f.name)).split(" ")]);
+  return I.filter(x => !T.some(y => x.W.some(w => pnMot(y[0], w) || pnMot(y[1], w)))).map(x => x.t);
+}
+const pnIncTxt = () => { const l = pnInconnus(); return l.length ? t("Mot pas reconnu : {0}. Essaie un autre mot. Pour une allergie, coche-la dans « Allergies ».", l.join(", ")) : ""; };
+// étiquette (« Lait », « Porc ») dans la langue de l'app ; l'allemand garde ses majuscules. Un mot écrit par la personne reste tel quel.
+const pnBas = s => pnTr() && I18N.lang.startsWith("de") ? s : s.toLowerCase();
+const pnLab = l => { const s = String(l); return pnTr() && (PN().allergens.some(a => a.l === s) || PN().avoid.some(a => a.l === s) || PN().diets.some(a => a[1] === s)) ? pnBas(t(s)) : s.toLowerCase(); };
+const pnDit = (s, v) => { if (!pnTr()) return s.replace("{0}", v); const r = t(s, v); ["⚠︎ " + r, "⚠️ " + r, r.charAt(0).toUpperCase() + r.slice(1)].forEach(x => I18N.done.add(x)); return r; };
+const pnPlat = n => { let x = n; if (pnTr() && typeof alNom === "function") { x = alNom(n); if (x === n) x = alNom(mtShort(n)); } return pnBas(mtShort(x)); };
+
 // tous les mots de l'expression sont dans le nom, au singulier ou au pluriel ; un début de mot tapé (« champi ») marche aussi
 function pnMot(toks, w) { return w.l.every(m => toks.some(t => pnSing(t) === m.s || (m.deb && t.startsWith(m.deb)))); }
 var _pnMemo = { sig: null, m: null }; // var : utilisable même pendant le 1er dessin
 // { al: ["Lait", "Gluten"], av: "Porc" } ou null : seulement ce que la personne a coché
+// Famille officielle de l'aliment (base du pays, aliments.js) → allergène, quand son nom ne le dit pas (« Brosme », « Edam », « Ciabatta ») :
+// une alerte ne doit pas dépendre d'une liste de mots. Laits et fromages végétaux, pains sans gluten : à part.
+var PN_FAM = { poisson: ["poisson", ["poisson", "crustaces", "mollusques"]], fromage: ["lait"], laitier: ["lait"], oeuf: ["oeufs"], pain: ["gluten"] };
+function pnFam(f, n) {
+  const x = typeof alFiche === "function" && alFiche(f), r = x && PN_FAM[x.fam]; if (!r) return "";
+  if (r[0] === "lait" && /\b(soja|coco|amandes?|avoine|riz|vegeta\w*|vegan|sans lait)\b/.test(n) || r[0] === "gluten" && /\bsans gluten\b|\btortillas?\b.*\bmais\b/.test(n)) return "";
+  if (/\bgrenouilles?\b/.test(n)) return "";
+  if (r[1] && PN().allergens.some(a => r[1].includes(a.id) && pnHit(n, a.w, a.x))) return ""; // crevette, moule… : déjà dit par le nom
+  return r[0];
+}
 function pnFlags(f) {
   if (!f || !f.name) return null;
   const pr = pnPrefs(); if (!pr.av.size && !pr.words.length && !pr.gr.size && !pr.al.size) return null;
   if (!_pnMemo || _pnMemo.sig !== pr.sig || !_pnMemo.m) _pnMemo = { sig: pr.sig, m: new Map() };
-  const key = f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",");
+  const key = foodFid(f) + "|" + f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",") + (typeof AL === "object" && AL.mots && I18N.chain.length ? "|" + I18N.lang : "");
   if (_pnMemo.m.has(key)) return _pnMemo.m.get(key);
-  const P = PN(), n = pnNorm(f.name + " " + (f.brand || "")), tags = new Set(f.allergens || []);
-  const al = P.allergens.filter(a => pr.al.has(a.id) && (tags.has(a.o) || pnHit(n, a.w, a.x))).map(a => a.l);
-  let av = P.avoid.find(g => pr.av.has(g.id) && pnHit(n, g.w, g.x));
-  if (!av && pr.gr.size) av = P.allergens.find(a => pr.gr.has(a.id) && (tags.has(a.o) || pnHit(n, a.w, a.x)));
-  av = av ? av.l : ((pr.words.find(w => pnMot(n.split(" "), w)) || {}).t || null);
+  const P = PN(), fr = typeof alFr === "function" ? alFr(f.name) : f.name, // nom tapé en anglais, en espagnol… : ses mots français s'ajoutent, ils ne remplacent jamais
+    lit = x => pnNorm(f.name + " " + (x !== f.name ? x + " " : "") + (f.brand || "")), n = lit(fr), tags = new Set(f.allergens || []), fam = pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam,
+    N = [...new Set([n, lit(typeof alFrMots === "function" ? alFrMots(f.name, true) : f.name)])], hit = g => N.some(x => pnHit(x, g.w, g.x)); // deux lectures, nom français exact ET mot à mot : une alerte de l'une ou de l'autre compte (28/12)
+  const al = P.allergens.filter(a => pr.al.has(a.id) && (tags.has(a.o) || a.id === fam || hit(a))).map(a => a.l);
+  let av = P.avoid.find(g => pr.av.has(g.id) && (g.id === famAv || hit(g)));
+  if (!av && pr.gr.size) av = P.allergens.find(a => pr.gr.has(a.id) && (tags.has(a.o) || a.id === fam || hit(a)));
+  av = av ? av.l : ((pr.words.find(w => (pnTr() && typeof alNom === "function" ? N.concat(pnNorm(alNom(f.name))) : N).some(x => pnMot(x.split(" "), w))) || {}).t || null);
   const r = al.length || av ? { al, av } : null;
   if (_pnMemo.m.size > 3000) _pnMemo.m.clear();
   _pnMemo.m.set(key, r); return r;
@@ -163,7 +228,7 @@ function pnFlags(f) {
 // texte pour l'app iPhone : { txt, al } ; al = allergie (couleur d'alerte)
 function pnWarn(f) {
   const r = pnFlags(f); if (!r) return null;
-  return r.al.length ? { txt: "contient : " + r.al.join(", ").toLowerCase(), al: true } : { txt: "tu ne manges pas : " + String(r.av).toLowerCase(), al: false };
+  return r.al.length ? { txt: pnDit("contient : {0}", r.al.map(pnLab).join(", ")), al: true } : { txt: pnDit("tu ne manges pas : {0}", pnLab(r.av)), al: false };
 }
 function pnFoodTag(f) { const w = pnWarn(f); return w ? ` · <span class="pnwarn${w.al ? " al" : ""}">${w.al ? "⚠︎ " : ""}${esc(w.txt)}</span>` : ""; }
 // recherche : les aliments repérés passent en bas (jamais retirés) ; allergies tout en bas
@@ -191,7 +256,7 @@ function pnMiens() { // nom → étiquettes des produits de ce nom ; sur : la co
 function pnBruts() {
   const A = typeof AL !== "undefined" && AL.foods || null; if (_pnBrut && _pnBrut.a === A) return _pnBrut; const S_ = t => new Set(t.split(" ").map(pnSing));
   const b = { a: A,
-    mot: S_("poulet dinde boeuf porc veau agneau canard lapin volaille viande oeuf saumon thon sardine cabillaud colin merlu maquereau truite dorade daurade poisson hareng lieu lotte bar sole raie eglefin fletan espadon tilapia crevette moule yaourt skyr emmental mozzarella parmesan comte feta gruyere cheddar chevre brebis riz avoine quinoa boulgour ble sarrasin millet orge epeautre mais spaghetti penne macaroni polenta lentille haricot feve pois edamame soja tofu tempeh pomme patate brocoli courgette carotte epinard tomate champignon poivron salade laitue chou concombre oignon echalote ail poireau aubergine betterave radis navet celeri fenouil asperge artichaut avocat endive courge potiron butternut panais roquette mache gingembre olive legume banane poire orange clementine mandarine citron fraise framboise myrtille mure kiwi ananas mangue raisin peche nectarine abricot prune pruneau cerise melon pasteque figue datte grenade pamplemousse coco amande noisette cajou pistache pecan macadamia cacahuete arachide sesame tournesol lin chia colza pignon sel poivre curcuma cumin paprika cannelle persil basilic coriandre thym romarin origan menthe ciboulette laurier muscade safran eau cafe the miel"),
+    mot: S_("poulet dinde boeuf porc veau agneau canard lapin volaille viande oeuf saumon thon sardine cabillaud colin merlu maquereau truite dorade daurade poisson hareng lotte sole raie eglefin fletan espadon tilapia crevette moule yaourt skyr emmental mozzarella parmesan comte feta gruyere cheddar chevre brebis riz avoine quinoa boulgour ble sarrasin millet orge epeautre mais spaghetti penne macaroni polenta lentille haricot feve pois edamame soja tofu tempeh pomme patate brocoli courgette carotte epinard tomate champignon poivron salade laitue chou concombre oignon echalote ail poireau aubergine betterave radis navet celeri fenouil asperge artichaut avocat endive courge potiron butternut panais roquette mache gingembre olive legume banane poire orange clementine mandarine citron fraise framboise myrtille mure kiwi ananas mangue raisin peche nectarine abricot prune pruneau cerise melon pasteque figue datte grenade pamplemousse coco amande noisette cajou pistache pecan macadamia cacahuete arachide sesame tournesol lin chia colza pignon sel poivre curcuma cumin paprika cannelle persil basilic coriandre thym romarin origan menthe ciboulette laurier muscade safran eau cafe the miel"),
     port: S_("huile lait boisson beurre farine creme fromage noix jus flocon galette graine semoule steak"), seul: S_("huile lait beurre farine creme fromage noix semoule steak sucre"),
     neutre: S_("blanc blanche filet mignon escalope cuisse pave dos tranche morceau cube emince hache hachee cru crue cuit cuite frais fraiche surgele surgelee congele congelee entier entiere demi ecreme nature naturel boite conserve egoutte egouttee bio sec seche complet complete basmati thai long grain rond arborio rape rapee moulu moulue poudre peau os sans mg matiere grasse petit petite gros grand rouge vert verte noir noire jaune rose terre douce fleur bruxelles chiche paris corail blonde ferme extra vierge cerneau vapeur grille grillee de du des d la le les l a au aux en g kg ml") };
   if (A) A.forEach(f => { if (!/^(legume|fruit|legumineuse)$/.test(f.fam)) return; const t = pnNorm(f.name.split(",")[0]); if (t && !t.includes(" ") && !/^(ratatouille|macedoine|guacamole|caponata|tapenade|houmous|falafel|puree|compote|poelee|julienne|jardiniere|printaniere|wok|soupe|confiture|smoothie|fruits?)$/.test(t)) b.mot.add(pnSing(t)); });
@@ -208,7 +273,7 @@ function pnBrut(name) {
 function pnUn(f) { // un seul aliment
   const M = pnMiens(), pr = pnPrefs(), A = typeof AL !== "undefined" ? AL.foods : null; if (_pnJm.k !== pr.sig || _pnJm.m0 !== M || _pnJm.a !== A) _pnJm = { k: pr.sig, m0: M, a: A, m: new Map() };
   const t0 = Array.isArray(f.allergens) ? f.allergens : [], k = f.name + "|" + (f.brand || "") + "|" + t0.join(",") + "|" + (f.src === "off" ? 1 : 0), v = _pnJm.m.get(k); if (v) return v;
-  const x = M.get(pnNorm(f.name)), w = pnFlags({ name: f.name, brand: f.brand, allergens: [...new Set([...t0, ...(x ? x.al : [])])] }) || { al: [], av: null };
+  const x = M.get(pnNorm(f.name)), w = pnFlags({ name: f.name, fid: foodFid(f), brand: f.brand, allergens: [...new Set([...t0, ...(x ? x.al : [])])] }) || { al: [], av: null };
   const r = { al: w.al, av: w.av, doute: !w.al.length && pr.al.size > 0 && !t0.length && (x && x.off ? !x.sur : f.src === "off" || !pnBrut(f.name)) };
   if (_pnJm.m.size > 3000) _pnJm.m.clear(); _pnJm.m.set(k, r); return r;
 }
@@ -220,9 +285,9 @@ function pnJuge(x) {
   return { etat: al.size || av.size ? "interdit" : doute.size ? "verifier" : "sur", al: [...al], av: [...av], doute: [...doute] };
 }
 // phrases : « contient du lait et des œufs », « contient ce que tu ne manges pas : porc », « Allergènes à vérifier : pain complet »
-function pnContient(al) { const l = al.map(a => (PN().allergens.find(x => x.l === a) || {}).c || a.toLowerCase()); return "contient " + (l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0]); }
-function pnRaison(J) { return J.al.length ? pnContient(J.al) : J.av.length ? "contient ce que tu ne manges pas : " + [...new Set(J.av.map(n => mtShort(n).toLowerCase()))].join(", ") : ""; }
-function pnDoute(J, n = 4) { const l = [...new Set(J.doute.map(x => mtShort(x).toLowerCase()))]; return l.length ? `Allergènes à vérifier : ${l.slice(0, n).join(", ")}${l.length > n ? "…" : ""}` : ""; }
+function pnContient(al) { if (pnTr()) return pnDit("contient : {0}", al.map(pnLab).join(", ")); const l = al.map(a => (PN().allergens.find(x => x.l === a) || {}).c || a.toLowerCase()); return "contient " + (l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0]); }
+function pnRaison(J) { return J.al.length ? pnContient(J.al) : J.av.length ? pnDit("contient ce que tu ne manges pas : {0}", [...new Set(J.av.map(pnPlat))].join(", ")) : ""; }
+function pnDoute(J, n = 4) { const l = [...new Set(J.doute.map(pnPlat))]; return l.length ? pnDit("Allergènes à vérifier : {0}", l.slice(0, n).join(", ") + (l.length > n ? "…" : "")) : ""; }
 
 // ---------- état et enregistrement (web et app iPhone) ----------
 function pnState() {
@@ -256,9 +321,10 @@ function pnSave(o) {
 function pnSummary() {
   const s = pnState(), P = PN(), lab = (l, id) => (l.find(x => x[0] === id) || [, id])[1];
   const bits = [];
-  if (s.diet !== "tout") bits.push(lab(P.diets, s.diet));
-  if (s.avoid.length || s.avoidTxt) bits.push("ne mange pas : " + [...s.avoid.map(id => lab(s.lists.avoid, id)), ...String(s.avoidTxt).split(/[,;]+/).map(x => x.trim()).filter(Boolean)].join(", ").toLowerCase());
-  if (s.allergies.length) bits.push("allergies : " + s.allergies.map(id => lab(s.lists.allergens, id)).join(", ").toLowerCase());
+  if (s.diet !== "tout") bits.push(pnTr() ? t(lab(P.diets, s.diet)) : lab(P.diets, s.diet));
+  if (s.avoid.length || s.avoidTxt) bits.push(pnDit("ne mange pas : {0}", [...s.avoid.map(id => pnLab(lab(s.lists.avoid, id))), ...String(s.avoidTxt).split(/[,;]+/).map(x => x.trim()).filter(Boolean).map(pnBas)].join(", ")));
+  if (s.allergies.length) bits.push(pnDit("allergies : {0}", s.allergies.map(id => pnLab(lab(s.lists.allergens, id))).join(", ")));
+  if (pnTr()) I18N.done.add(bits.join(" · "));
   return bits.join(" · ");
 }
 
@@ -277,7 +343,7 @@ function viewProfilNut() {
       <p class="xs mut" style="margin:0">Sert à calculer ta dépense au repos et tes repères (minimum conseillé).</p></div>
     <div class="card"><h2>Régime</h2><div class="chips">${s.lists.diets.map(([id, l]) => `<button class="chip ${s.diet === id ? "on" : ""}" data-act="pnDiet" data-v="${id}" aria-pressed="${s.diet === id}">${l}</button>`).join("")}</div></div>
     <div class="card"><h2>Je ne mange pas</h2>${chips("avoid", s.lists.avoid, s.avoid)}
-      <label class="xs mut" for="pnAvoidTxt" style="display:block;margin-top:8px">Autre (sépare par des virgules)</label><input id="pnAvoidTxt" data-input="pnAvoidTxt" value="${esc(s.avoidTxt)}" placeholder="ex : olives, avocat" autocomplete="off">
+      <label class="xs mut" for="pnAvoidTxt" style="display:block;margin-top:8px">Autre (sépare par des virgules)</label><input id="pnAvoidTxt" data-input="pnAvoidTxt" value="${esc(s.avoidTxt)}" placeholder="ex : olives, avocat" autocomplete="off">${pnIncTxt() ? `<p class="xs smwarn" id="pnInc" role="status" style="margin:6px 0 0">${esc(pnIncTxt())}</p>` : ""}
       <p class="xs mut" style="margin:8px 0 0">Ces aliments passent en bas de la recherche. Rien n'est caché.</p></div>
     ${fold("al", "Allergies", alSub, `${chips("allergies", s.lists.allergens, s.allergies)}
       <p class="xs mut" style="margin:8px 0 0">Les aliments concernés restent visibles, en bas, avec « contient : … ». C'est un repère d'après le nom et l'étiquette, jamais une garantie : vérifie toujours l'emballage. Ce n'est pas un avis médical.</p>`)}

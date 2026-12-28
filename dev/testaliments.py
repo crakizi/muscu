@@ -43,13 +43,13 @@ async def main():
       # un jour déjà noté avec un ancien aliment (avant la base) : il doit garder ses valeurs
       await A("Store.set('d-2026-12-01', { entries: [makeEntry(FOODS_BASE[6], 150, 'Déjeuner')], acts: [] }); saveMyFood({ name: 'Ma sauce maison', per100: { kcal: 90, p: 1, c: 8, f: 6 } })")
       before = await J("({ ids: Store.ids().sort(), day: Store.get('d-2026-12-01'), mine: Store.get('foods') })")
-      await pg.reload()
+      reqs.clear(); await pg.reload()
       if "moteur" in PARTS:
         st = await ready()
         check("base chargée (France, deviné d'après le navigateur fr-FR)", st == "ok" and await J("AL.pays") == "FR" and await J("alState().devine") is True, st)
         check("  … toutes les fiches de fr.json", await J("AL.n") == len(FR["aliments"]), await J("AL.n"))
         check("  … un seul téléchargement (fr.json, pas us.json)", len([u for u in reqs if "fr.json" in u]) == 1 and not [u for u in reqs if "us.json" in u or "es.json" in u], reqs)
-        check("  … gardée sur l'appareil (IndexedDB)", await pg.evaluate("alGet('fr').then(x => !!x && x.v === AL_VERSION && x.doc.aliments.length)") == len(FR["aliments"]))
+        check("  … gardée sur l'appareil (IndexedDB)", await pg.evaluate("alGet('fr').then(x => !!x && x.v === AL_VERSION.fr && x.doc.aliments.length)") == len(FR["aliments"]))
         r = await J("searchFoods('riz').slice(0, 12).map(f => [f.name, alInfo(f).etat, alInfo(f).source])")
         names = [x[0] for x in r]
         check("« riz » : riz blanc cuit et cru en tête, chacun sa fiche", "Riz blanc, cuit, sans sel ajouté" in names[:4] and "Riz blanc, cru" in names[:6], names[:6])
@@ -126,7 +126,7 @@ async def main():
         await c2.close()
         # base gardée d'une ancienne version : remplacée quand le réseau est là
         await pg.evaluate("alPut('fr', { v: 'ancienne', doc: { aliments: [] } })"); reqs.clear(); await pg.reload(); st = await ready()
-        check("nouvelle version de la base : téléchargée une fois, puis gardée", st == "ok" and len([u for u in reqs if "fr.json" in u]) == 1 and await pg.evaluate("alGet('fr').then(x => x.v === AL_VERSION)"))
+        check("nouvelle version de la base : téléchargée une fois, puis gardée", st == "ok" and len([u for u in reqs if "fr.json" in u]) == 1 and await pg.evaluate("alGet('fr').then(x => x.v === AL_VERSION.fr)"))
         if srv2:
           c3 = await b.new_context(locale="fr-FR", service_workers="allow"); p3 = await c3.new_page(); e3 = []; p3.on("pageerror", lambda e: e3.append(str(e)))
           await p3.goto(f"http://localhost:{PORT + 1}/"); st3 = await ready(p3, 20000)
