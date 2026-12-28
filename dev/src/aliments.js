@@ -6,7 +6,7 @@
 // Rien ne se perd : les lignes déjà notées gardent leurs valeurs (rien n'est recalculé), « Mes aliments », favoris, récents
 // et produits scannés ne changent pas ; la base n'est jamais écrite dans Store, donc jamais envoyée dans Supabase.
 const AL_VERSION = { fr: "2026-12-18", us: "2026-12-28", gb: "2026-12-27", de: "2026-12-27" }; // = « fabrique » de chaque fichier de dev/aliments/ (vérifié par dev/tools/test_aliments.py)
-const AL_MOTS_V = "2026-12-28h"; // à changer quand mots.json change : il est alors repris une fois
+const AL_MOTS_V = "2026-12-28j"; // à changer quand mots.json change : il est alors repris une fois
 const AL = { key: null, state: "idle", foods: null, hay: null, byName: null, es: null, pays: null, n: 0, p: null, mem: {} };
 // les 86 anciens aliments (data.js) → leur fiche Ciqual (dev/tools/aliments_corresp.json) : « b6 » ↔ « ciq:6200 ».
 // L'ancien nom reste un mot de recherche de la nouvelle fiche, et sa portion type (œuf = 60 g…) la suit.
@@ -241,8 +241,8 @@ function alSearchIn(words, langs, max) {
     const h = H[i]; let best = null;
     const tryHit = (toks, ws, bonus) => { if (toks && alHit(toks, ws)) { const r = alRank(toks, ws, bonus); if (best === null || r > best) best = r; } };
     tryHit(h.t, words, 0); tryHit(h.a, words, 25); tryHit(h.e, words, 20); // nom, ancien nom de l'app, nom espagnol
-    if (tr) tryHit(tr[i], words, 30); if (en) tryHit(h.u, words, nat); if (de) tryHit(h.d, words, 20); // nom affiché dans la langue de l'appli, nom officiel du pays
-    vars.forEach(v => { tryHit(h.t, v, sur.has(v.join(" ")) ? 35 : 0); tryHit(h.a, v, 25); }); // mots traduits ; le mot exact de la langue de l'appli passe avant un nom étranger qui lui ressemble (« pollo » : poulet, pas « Pollock », 28/12)
+    if (tr) tryHit(tr[i], words, tr[i] && tr[i][0] === words[0] ? 45 : 30); if (en) tryHit(h.u, words, nat); if (de) tryHit(h.d, words, 20); // nom affiché dans la langue de l'appli, nom officiel du pays
+    vars.forEach(v => { tryHit(h.t, v, sur.has(v.join(" ")) && h.t[0] && h.t[0].replace(/s$/, "") === v[0].replace(/s$/, "") ? 35 : 0); tryHit(h.a, v, 25); }); // mots traduits ; le mot exact de la langue de l'appli passe avant un nom étranger qui lui ressemble (« pollo » : poulet, pas « Pollock », 28/12), en mot entier seulement (« lait », pas « laitue »)
     if (best === null) return;
     let s = best;
     if (AL_FAM_BASE[f.fam]) s += 15; else if (f.fam === "bebe") s -= 40;
