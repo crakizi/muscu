@@ -336,6 +336,7 @@ export const INJECT = `(function(){
       var sctx = typeof salleCtx === 'function' && typeof lieuJourSet === 'function' ? salleCtx(lieuDuJour()) : null;
       out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal, lieu: sctx ? { id: sctx.lieu, txt: lieuNom(sctx.lieu, 2), hab: lieuHabituel() } : null,
         durBase: durBaseOf(lw, now),
+        allDone: typeof FSX === 'object' ? FSX.allDone() : null, // « Tout est fait » (étape 2) : séries faites sur séries prévues, quand tout est coché
         day: dateKey(new Date(lw.start)), // jour de la séance (modifiable, comme le champ « Date » du web)
         /* échauffement en une case (17/12) : seulement si la séance du programme en prévoit un ; même case que la séance web (warmDone) */
         warm: (P[lw.name] || {}).warmup ? { done: !!lw.warmDone, items: typeof WARMUP_UPPER !== 'undefined' ? WARMUP_UPPER.map(function(x){ return x[0]; }) : [] } : null,
@@ -481,6 +482,20 @@ export const INJECT = `(function(){
           dur: typeof wDurMs === 'function' ? wDurMs(w) : null, unchecked: typeof uncheckedInfo === 'function' ? uncheckedInfo() : null }; },
       finishLive: function(keep, opt){ var w0 = liveWorkout(), id = w0 && w0._id, ok = finishLive(Array.isArray(keep) && typeof applyChanges === 'function' ? keep : !!keep && keep.length !== 0, opt), f = id ? Store.get(id) : null; // keep : cases cochées (liste de clés), sinon oui / non ; kcal après « Marquer faites »
         return { ok: !!ok, kcal: f && typeof workoutKcal === 'function' ? Math.round(workoutKcal(f)) : null, id: f && !f.live ? id : null, past: !!(w0 && w0.past) }; },
+      // la fin de la séance (étape 2, 28/12) : le moteur est dans l'app web (FSX, dev/src/finseance.js). App web publiée plus ancienne : fsAsk rend
+      // null et l'écran « Terminer la séance ? » d'avant reste. Une fenêtre au plus, enregistrée tout de suite, « Annuler », « Ce qu'il restait ».
+      fsAsk: function(){ return typeof FSX === 'object' ? FSX.ask() : null; },
+      fsGo: function(at){ return typeof FSX === 'object' ? FSX.go(at || 0) : null; },
+      fsTog: function(key){ return typeof FSX === 'object' ? FSX.tog(String(key)) : null; },
+      fsUndo: function(){ return typeof FSX === 'object' ? FSX.undo() : false; },
+      fsLock: function(){ return typeof FSX === 'object' ? FSX.lock() : false; },
+      fsClose: function(){ return typeof FSX === 'object' ? FSX.close() : false; },
+      fsDrop: function(){ return typeof FSX === 'object' ? FSX.drop() : false; },
+      fsBack: function(){ return typeof FSX === 'object' ? FSX.back() : false; },
+      fsForgot: function(){ return typeof FSX === 'object' ? FSX.forgot() : null; },
+      fsStill: function(){ return typeof FSX === 'object' ? FSX.still() : false; },
+      fsMiss: function(i){ return typeof FSX === 'object' ? FSX.miss(+i) : null; },
+      fsTick: function(i, id){ return typeof FSX === 'object' ? FSX.tick(+i, String(id)) : false; },
       // « Bien joué ! » et cartes à partager (24/12, data/cartes.ts) : la séance enregistrée et les meilleures séries d'avant, relues par son
       // identifiant ; ne change rien. Marche avec l'app web en ligne, même plus ancienne (mêmes données que crData, dev/src/finvue.js)
       finData: function(id){ var w = id ? Store.get(id) : null; if (!w || w.live) return null;

@@ -76,7 +76,9 @@ function fsReplay() {
     finishLive(K.length ? K : false, "rm");
     const o = clone(Store.get(f.id)); if (o && !o.live) { o.end = f.end; (o.pauses || []).forEach(p => { if (p.b > f.end) p.b = Math.max(p.a, f.end); }); if (Object.keys(C).length) o.carryOut = C; else delete o.carryOut; Store.set(f.id, o); }
   } finally { fsJ = null; }
-  ckOpen(f.id); S.fin = Object.assign(S.fin && S.fin.id === f.id ? S.fin : {}, f, { msg: (S.fin || f).msg || "" }); S.tab = "fin"; S.sheet = null; render(); window.scrollTo(0, y);
+  ckOpen(f.id); S.fin = Object.assign(S.fin && S.fin.id === f.id ? S.fin : {}, f, { msg: (S.fin || f).msg || "" });
+  if (f.x) { render(); return; } // appli iPhone : son propre écran (FSX), la page web ne bouge pas
+  S.tab = "fin"; S.sheet = null; render(); window.scrollTo(0, y);
 }
 
 // ---------- les deux petites fenêtres ----------
@@ -92,9 +94,13 @@ function fsEarlySheet() {
 }
 // « Effacer » : tout de suite, sans deuxième fenêtre ; un message avec « Annuler » pendant 5 secondes
 let fsDropT = 0, fsDropped = null;
+function fsDrop0() {
+  const w = liveWorkout(); if (!w) return false; fsDropped = { id: w._id, doc: clone(w), draft: clone(S.draft || {}) };
+  S.chrono = null; clearInterval(window._chr); restStop(); koHide(); Store.del(w._id); S.draft = {}; S.sheet = null; renderSheet(); render(); return true;
+}
+function fsBack0() { const d = fsDropped; fsDropped = null; clearTimeout(fsDropT); if (!d || liveWorkout() || Store.get(d.id)) return false; Store.set(d.id, d.doc); S.draft = d.draft; return true; }
 function fsDrop() {
-  const w = liveWorkout(); if (!w) return; fsDropped = { id: w._id, doc: clone(w), draft: clone(S.draft || {}) };
-  S.chrono = null; clearInterval(window._chr); restStop(); koHide(); Store.del(w._id); S.draft = {}; S.sheet = null; renderSheet(); render();
+  if (!fsDrop0()) return;
   $$(".toast").forEach(x => x.remove()); clearTimeout(fsDropT); const t = document.createElement("div"); t.className = "toast htoast"; t.setAttribute("role", "status");
   t.innerHTML = `<span>Séance effacée</span><button data-act="fsBack">Annuler</button>`; document.body.appendChild(t); fsDropT = setTimeout(() => { t.remove(); fsDropped = null; }, 5000);
 }
@@ -135,8 +141,10 @@ function koHide() { clearTimeout(KO.t); KO.cur = null; $$(".koubli").forEach(x =
 const koNums = (a, n) => { const L = Array.from({ length: n }, (_, k) => a + k + 1); return L.length > 1 ? `Séries ${L.slice(0, -1).join(", ")} et ${L[L.length - 1]} faites\u00a0?` : `Série ${L[0]} faite\u00a0?`; };
 // On passe à l'exercice suivant en laissant des séries vides (repéré par seancetab.js, une fois par exercice) : le personnage le dit, avec
 // « Cocher ». Il remplace l'ancienne fenêtre « N séries pas faites » (01/12) : plus de fenêtre, il part tout seul.
+// ce qu'il a vu dans l'exercice j : des séries prévues, avec leurs valeurs, pas cochées
+function koSee(j) { const w = liveWorkout(), U = w && w.ex[j] ? uncheckedInfo() : null, x = U && U.items.find(z => z.i === j), n = x ? x.vals.filter(q => q.ok).length : 0; return n ? { w, x, n } : null; }
 function koShow(j) {
-  const w = liveWorkout(); if (!w || !w.ex[j] || inExpo() || S.tab !== "workout") return; const U = uncheckedInfo(), x = U && U.items.find(z => z.i === j), n = x ? x.vals.filter(q => q.ok).length : 0; if (!n) return;
+  if (inExpo() || S.tab !== "workout") return; const see = koSee(j); if (!see) return; const { w, x, n } = see;
   koHide(); KO.cur = { i: j, id: x.id };
   const el = document.createElement("div"); el.className = "koubli"; el.dataset.i = String(j); el.setAttribute("role", "status");
   el.innerHTML = `${fsImg("content", "kok")}<div class="kob"><span class="grow"><b>${koNums(fsWork(w.ex[j]), n)}</b><span>${esc(getEx(x.id).name)}</span></span><button data-act="koOk">Cocher</button></div>`;
@@ -183,7 +191,7 @@ Object.assign(ACT, {
   finishAsk: () => { const w = liveWorkout(); if (!w) return; if (fsEarly(w)) openSheet(fsEarlySheet); else if (fsLeft(w)) openSheet(fsLeftSheet); else fsGo(); },
   fsGo: () => { fsGo(); }, // un double toucher ne finit qu'une fois : au 2e, il n'y a plus de séance en cours
   fsDrop: () => fsDrop(),
-  fsBack: () => { const d = fsDropped; fsDropped = null; clearTimeout(fsDropT); $$(".htoast").forEach(x => x.remove()); if (!d || liveWorkout() || Store.get(d.id)) return; Store.set(d.id, d.doc); S.draft = d.draft; S.tab = "workout"; render(); },
+  fsBack: () => { $$(".htoast").forEach(x => x.remove()); if (!fsBack0()) return; S.tab = "workout"; render(); },
   finUndo: () => { // la séance reprend où elle était ; tout ce que la fin avait changé revient en arrière, sans doublon
     const f = S.fin; if (!f || !f.J || !fsUndoOn() || liveWorkout()) return; clearTimeout(fsUndoT); fsRestore(f.J);
     S.draft = f.J.draft; S.fin = null; S.pt = null; S.sheet = null; S.tab = "workout"; render(); window.scrollTo(0, 0); toast("La séance continue"); },
@@ -201,6 +209,42 @@ Object.assign(ACT, {
   cfFix: el => mfOpen(el.dataset.v),
   cfClose: el => { const w = Store.get(el.dataset.v); if (w) Store.set(el.dataset.v, Object.assign(clone(w), { fixSeen: true })); render(); }
 });
+
+// ---------- le pont de l'appli iPhone / Android (mobile/src/data/bridge.ts) ----------
+// Mêmes règles, mêmes écritures : les écrans sont ceux de l'appli, le moteur reste ici. Rien n'est dessiné dans la page web.
+const FSX = {
+  // quelle fenêtre avant de finir : « Déjà fini ? » (early), « On s'arrête là ? » (left) ou aucune (go)
+  ask() { const w = liveWorkout(); if (!w) return null; const n = fsLeft(w); return { k: fsEarly(w) ? "early" : n ? "left" : "go", n, min: Math.floor(wDurMs(w) / 60000), name: w.name || "" }; },
+  state() { const f = S.fin, o = f && Store.get(f.id); if (!f || !f.x || !o || o.live) return null;
+    return { ok: true, id: f.id, past: !!f.past, kcal: typeof workoutKcal === "function" ? Math.round(workoutKcal(o)) : null, undoMs: fsUndoOn() ? f.undo - Date.now() : 0,
+      lines: (f.lines || []).map(l => ({ key: l.key, k: l.k, id: l.id || null, t: l.t, s: l.s, on: !!(f.on || {})[l.key] })) }; },
+  // « Terminer » : enregistrée tout de suite. at : l'heure de fin choisie (séance oubliée)
+  go(at) {
+    const w = liveWorkout(); if (!w) return null; const id = w._id, past = !!w.past, J = { before: {}, draft: clone(S.draft || {}), id }, U = uncheckedInfo(), r = liveChanges(), lines = fsLines(w, U, r);
+    koHide(); fsJ = J; try { finishLive(false, "rm"); if (at) fsEndAt(id, at); } finally { fsJ = null; }
+    const o = Store.get(id); if (!o || o.live) return { ok: !liveWorkout(), id: null, past, kcal: null, undoMs: 0, lines: [] }; // séance vide : pas gardée, comme avant
+    S.fin = { id, J, lines, on: {}, open: false, end: o.end, undo: past ? 0 : Date.now() + FS.undoMs, x: true, past, msg: "" }; return FSX.state();
+  },
+  // une case de « Ce qu'il restait »
+  tog(key) { const f = S.fin; if (!f || !f.x || !f.J || !(f.lines || []).some(l => l.key === key)) return FSX.state(); f.on = f.on || {}; if (f.on[key]) delete f.on[key]; else f.on[key] = true; fsReplay(); return FSX.state(); },
+  // « Annuler » : la séance reprend ; la carte rangée par l'appli après la fin repart aussi (la même reviendra)
+  undo() { const f = S.fin; if (!f || !f.x || !f.J || !fsUndoOn() || liveWorkout()) return false; fsRestore(f.J);
+    if (!("card-" + f.id in f.J.before) && Store.get("card-" + f.id)) Store.del("card-" + f.id);
+    S.draft = f.J.draft; S.fin = null; render(); return !!liveWorkout(); },
+  // « Partager », « Terminé », appli quittée : plus d'« Annuler » ; « Terminé » : plus rien à cocher non plus
+  lock() { if (S.fin && S.fin.x) S.fin.undo = 0; return true; },
+  close() { if (S.fin && S.fin.x) S.fin = null; return true; },
+  drop() { return fsDrop0(); },
+  back() { const ok = fsBack0(); if (ok) render(); return ok; },
+  // 3 h sans série : l'heure de la dernière série, sinon rien
+  forgot() { const w = liveWorkout(); if (!w || (w.dev && typeof devId === "function" && w.dev !== devId())) return null;
+    if (!(w.ex || []).some(e => (e.sets || []).length) || sxAutoClose(w, Date.now(), FS.forgotH) == null) return null; return { t: foLast(w), name: w.name || "" }; },
+  still() { if (!liveWorkout()) return false; updW(o => { o.touch = Date.now(); }); return true; },
+  // le personnage : les séries oubliées de l'exercice j (numéros à dire), puis « Cocher »
+  miss(j) { const see = koSee(j); if (!see) return null; const a = fsWork(see.w.ex[j]); return { i: j, id: see.x.id, name: getEx(see.x.id).name, nums: Array.from({ length: see.n }, (_, k) => a + k + 1) }; },
+  tick(j, id) { KO.cur = { i: j, id }; koOk(); return true; },
+  allDone() { return fsAllDone(liveWorkout()); }
+};
 
 // ---------- branchements ----------
 (function () {
