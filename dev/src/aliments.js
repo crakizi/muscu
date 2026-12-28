@@ -5,7 +5,7 @@
 // Tant que la base n'est pas là (1er lancement sans réseau, app hors http), les 86 aliments de data.js servent de secours.
 // Rien ne se perd : les lignes déjà notées gardent leurs valeurs (rien n'est recalculé), « Mes aliments », favoris, récents
 // et produits scannés ne changent pas ; la base n'est jamais écrite dans Store, donc jamais envoyée dans Supabase.
-const AL_VERSION = { fr: "2026-12-18", us: "2026-12-27", gb: "2026-12-27", de: "2026-12-27" }; // = « fabrique » de chaque fichier de dev/aliments/ (vérifié par dev/tools/test_aliments.py)
+const AL_VERSION = { fr: "2026-12-18", us: "2026-12-28", gb: "2026-12-27", de: "2026-12-27" }; // = « fabrique » de chaque fichier de dev/aliments/ (vérifié par dev/tools/test_aliments.py)
 const AL_MOTS_V = "2026-12-28d"; // à changer quand mots.json change : il est alors repris une fois
 const AL = { key: null, state: "idle", foods: null, hay: null, byName: null, es: null, pays: null, n: 0, p: null, mem: {} };
 // les 86 anciens aliments (data.js) → leur fiche Ciqual (dev/tools/aliments_corresp.json) : « b6 » ↔ « ciq:6200 ».
@@ -14,7 +14,7 @@ const AL = { key: null, state: "idle", foods: null, hay: null, byName: null, es:
 const AL_ANCIENS = "0:36018,1:36017,2:36004,3:36306,4:6250,5:6254,6:6200,7:28203,8:28900,9:28845,10:30315,11:26039,12:26180,13:26036,14:26034,15:22000,16:22001,17:9100,18:9104,19:9125,20:9810,21:9811,22:4003,23:4102,24:4032,25:32140,26:7001,27:7110,28:7200,29:7815,30:20360,31:20507,32:20503,33:9341,34:19033,35:19016,36:19593,37:19724,38:19644,39:19590,40:12115,44:16400,45:17270,46:15202,47:15000,48:15005,49:13005,50:13039,51:13034,52:13014,53:13021,54:13028,55:13004,56:20351,57:20059,58:20061,59:20385,60:20019,61:20009,62:20020,63:20041,64:20034,65:25604,66:20056,67:25018,68:25967,69:25903,70:20262,71:11207,72:25621,73:25404,74:25413,75:25428,76:22510,77:7603,78:31074,79:18018,80:5001,81:2070,82:31008,83:30999,84:32005,85:24015";
 // Noms corrigés : { "ancien nom": "numéro de la fiche" }. Un nom déjà en ligne ne change jamais sans être noté ici (vérifié par
 // dev/tools/test_aliments.py) : les lignes d'avant, le frigo et les recettes retrouvent alors toujours leur fiche.
-const AL_RENOMMES = {};
+const AL_RENOMMES = { "Sauce": "usda:174531" };
 const AL_PAYS = [["FR", "France"], ["ES", "Espagne"], ["GB", "Royaume-Uni"], ["DE", "Allemagne"], ["US", "États-Unis"]];
 const AL_VOISINS = { IE: "GB", AT: "DE" }; // pays sans table à lui : celle du voisin (l'Irlande et l'Autriche s'en servent aussi)
 // texte de la ligne « Source : … » de la fiche (citation demandée par la licence de chaque source)

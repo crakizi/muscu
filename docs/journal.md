@@ -19,6 +19,12 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Tests** : langues 34, recherche 232 (dont 60 pour l'allemand et ses allergies), scénarios 83/83, allergies 67, pays 111, profil nutrition 60, aliments 39, accueil 87, `test_aliments.py`. Écrans ouverts en 390 × 844 : accueil, journal, séance, cuisine, profil, recherche, langue. Aucun texte coupé en 375 × 667 (test automatique).
 - **Vu, pas corrigé** : les décimales des aliments s'affichent avec un point (« 18.1 ») dans toutes les langues, français compris.
 
+## 28/12/2026 — Allergies : la sauce de poisson de la base américaine alerte (branche `correctif/sauce-poisson`, pas publié)
+- **Défaut en ligne** : `usda:174531` (« fish sauce ») s'appelait seulement « Sauce » en français. Avec une allergie au poisson, l'app disait « à vérifier » au lieu de l'interdire.
+- **Corrigé** : le nom devient « Sauce de poisson (nuoc-mâm) », l'ancien nom reste reconnu (`AL_RENOMMES`) et « nuoc-mâm » alerte toujours. Version de la base américaine changée (`2026-12-28`) pour que les appareils la rechargent.
+- **Autres plats sans avertissement suffisant** : pâte filo, brick, samoussa, bagel, crackers, knödel de Bohême (gluten) ; pesto, tzatziki, gougère, salade grecque (lait) ; aïoli (œufs) ; produits de la mer, sauce Worcestershire (poisson) ; surimi (crustacés, œufs) ; « fruits à coque » écrits tels quels, pignon de pin, pesto (fruits à coque) ; porto, marsala et autres vins doux (sulfites). « Sans fruits à coque » n'alerte pas ; « avec ou sans fruits à coque » alerte. Le nem reste « à vérifier » (galette de riz).
+- **Contrôle** : noms français et traduits comparés sur les bases américaine, britannique et allemande. Sur les 12 300 noms français, aucune alerte perdue et 159 noms mieux signalés. Tests : allergies 70, profil nutrition 60, frigo, pays, accueil, scénarios, `test_aliments.py`, langues.
+
 ## 28/12/2026 — Publication : l'app en anglais, aliments du Royaume-Uni et d'Allemagne, fausses alertes allergie retirées (« Publie » de Vuthy, version `1798453289`)
 - **Contenu** : toute la branche `claude/langues-2` (`6c5a34e`), qui contient `correctif/allergies-4`. `main` d'avant : `ec9f6fd`.
 - **Langues** : français, anglais américain et anglais britannique. L'app suit la langue du téléphone ; elle se change dans Profil › « Langue ». En français, rien de plus à télécharger.

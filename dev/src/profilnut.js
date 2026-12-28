@@ -44,7 +44,7 @@ function pnMissing() {
 // x = expressions retirées avant de chercher (« lait de coco » n'est pas du lait) ; « !expr » = le nom annonce l'absence (« sans gluten »).
 function PN() {
   if (PN.d) return PN.d;
-  const POISSON = ["poisson*", "thon*", "saumon*", "sardine*", "cabillaud*", "colin*", "merlu*", "maquereau*", "truite*", "anchois", "hareng*", "dorade*", "daurade*", "surimi*", "espadon*", "tilapia", "fletan*", "atun", "salmon*", "bacalao", "merluza", "pescado*", "sardina*", "lubina", "sole", "soles", "eglefin*", "haddock*", "carpe*", "plie*", "carrelet*", "brochet", "brochets", "sandre*", "lotte*", "raie", "raies", "turbot*", "limande*", "lieu noir", "lieu jaune", "lieu d alaska", "filet de lieu", "filet de bar", "filets de bar", "bar grille", "loup de mer", "rascasse*", "sebaste*", "anguille*", "congre*", "sprat*", "eperlan*", "perche*", "omble*", "mulet*", "grondin*", "rouget*", "barbue*", "vivaneau*", "panga*", "merlan*", "hoki", "roussette*", "lingue*", "brosme*", "tarama*", "rollmops", "stockfisch", "fish and chips", "morue*", "bonite*", "breme*", "merou*", "chinchard*", "pilchard*", "flet", "esturgeon*", "requin*", "mahi mahi", "bar commun", "bar raye", "oeufs de lompe", "oeufs de lump"];
+  const POISSON = ["poisson*", "nuoc mam", "nuoc nam", "nuoc cham", "thon*", "saumon*", "sardine*", "cabillaud*", "colin*", "merlu*", "maquereau*", "truite*", "anchois", "hareng*", "dorade*", "daurade*", "surimi*", "espadon*", "tilapia", "fletan*", "atun", "salmon*", "bacalao", "merluza", "pescado*", "sardina*", "lubina", "sole", "soles", "eglefin*", "haddock*", "carpe*", "plie*", "carrelet*", "brochet", "brochets", "sandre*", "lotte*", "raie", "raies", "turbot*", "limande*", "lieu noir", "lieu jaune", "lieu d alaska", "filet de lieu", "filet de bar", "filets de bar", "bar grille", "loup de mer", "rascasse*", "sebaste*", "anguille*", "congre*", "sprat*", "eperlan*", "perche*", "omble*", "mulet*", "grondin*", "rouget*", "barbue*", "vivaneau*", "panga*", "merlan*", "hoki", "roussette*", "lingue*", "brosme*", "tarama*", "rollmops", "stockfisch", "fish and chips", "morue*", "bonite*", "breme*", "merou*", "chinchard*", "pilchard*", "flet", "esturgeon*", "requin*", "mahi mahi", "bar commun", "bar raye", "oeufs de lompe", "oeufs de lump"];
   const POISSON_X = ["groseille a maquereau", "groseilles a maquereau", "groseilles a maquereaux", "al sole"];
   const CRUST = ["crevette*", "crabe*", "homard*", "langoustine*", "langouste*", "gambas", "gamba", "ecrevisse*", "langostino*", "cangrejo*", "bogavante", "scampi*", "fruits de mer", "araignee de mer", "tourteau*", "krill"];
   const MOLL_X = ["courge d ete saint jacques"];
@@ -100,6 +100,21 @@ function PN() {
     },
     cur: { US: "USD", GB: "GBP", CH: "CHF", CA: "CAD", MX: "MXN", AU: "AUD", JP: "JPY", BR: "BRL", MA: "MAD", DZ: "DZD", TN: "TND", SN: "XOF", CI: "XOF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN" }
   };
+  // plats dont l'allergène fait partie de la recette, sans être dans leur nom (28/12). Pignon de pin : hors de la liste européenne, mais signalé par prudence.
+  // « nem » n'y est pas (galette de riz) : il reste « à vérifier », comme tout plat composé.
+  const PLUS = {
+    gluten: ["pate phyllo", "pates phyllo", "pate filo", "pates filo", "phyllo", "filo", "feuille de brick", "feuilles de brick", "brick a l oeuf", "brick a la*", "brick au*", "brick garni*", "cracker*", "samossa*", "samoussa*", "samosa*", "bagel*", "patisserie", "patisseries", "bohmische knodel", "knodel de boheme", "semmelknodel", "serviettenknodel", "speckknodel", "germknodel", "profiterole*", "chou a la creme*", "choux a la creme*", "eclair au*", "eclairs au*", "crumble*", "far breton*", "flan patissier*", "sable patissier*", "barre cerealiere*", "barres cerealieres*", "jambon en croute", "pate en croute", "gougere*"],
+    lait: ["pesto*", "tzatziki*", "gougere*", "salade grecque*", "bohmische knodel", "knodel de boheme", "far breton*"],
+    oeufs: ["aioli*", "ailloli*", "bohmische knodel", "knodel de boheme", "surimi*", "gougere*", "far breton*", "salad cream"],
+    poisson: ["worcestershire*", "worcester", "produit de la mer", "produits de la mer", "bouillabaisse*"],
+    crustaces: ["surimi*", "fruit de mer", "produit de la mer", "produits de la mer"],
+    mollusques: ["fruit de mer", "produit de la mer", "produits de la mer"],
+    coque: ["fruit a coque*", "fruits a coque*", "pignon*", "pesto*"],
+    sulfites: ["marsala", "porto", "madere", "xeres", "champagne", "vermouth*", "sangria"]
+  };
+  const COQUE_X = ["sans fruit a coque*", "sans fruits a coque*"];
+  d.allergens.forEach(a => { if (PLUS[a.id]) a.w.push(...PLUS[a.id]); if (a.id === "coque") a.x.push(...COQUE_X); if (a.id === "gluten") a.x.push("margarine de patisserie"); });
+  d.avoid.find(g => g.id === "mer").w.push(...PLUS.crustaces, ...PLUS.mollusques);
   return (PN.d = d);
 }
 // pays : réglage du profil s'il existe (lot L1, pays des aliments), sinon la région du téléphone (« fr-FR » → FR)
@@ -116,7 +131,7 @@ function pnNorm(s) { return String(s || "").toLowerCase().replace(/œ/g, "oe").r
 function pnHit(norm, w, x) {
   let s = " " + norm + " ";
   if ((x || []).some(e => e[0] === "!" && s.includes(" " + e.slice(1) + " "))) return false; // « !sans gluten » : annonce l'absence
-  (x || []).filter(e => e[0] !== "!").forEach(e => { if (e.endsWith("*")) { const b = e.slice(0, -1); s = s.replace(new RegExp(" " + b + "[a-z0-9]*(?= )", "g"), " "); } else s = s.split(" " + e + " ").join("  "); });
+  (x || []).filter(e => e[0] !== "!").forEach(e => { if (/^sans fruits? /.test(e)) s = s.replace(new RegExp("( ou)? " + e.replace("*", "[a-z0-9]*") + "(?= )", "g"), (m, ou) => ou ? m : " "); else if (e.endsWith("*")) { const b = e.slice(0, -1); s = s.replace(new RegExp(" " + b + "[a-z0-9]*(?= )", "g"), " "); } else s = s.split(" " + e + " ").join("  "); });
   const toks = s.split(" ").filter(Boolean);
   return w.some(e => {
     if (e.includes(" ")) { if (e.endsWith("*")) { const b = e.slice(0, -1); return new RegExp(" " + b + "[a-z0-9]*(?= )").test(s); } return s.includes(" " + e + " "); }
