@@ -208,10 +208,15 @@ function pnFam(f, n) {
   if (r[1] && PN().allergens.some(a => r[1].includes(a.id) && pnHit(n, a.w, a.x))) return ""; // crevette, moule… : déjà dit par le nom
   return r[0];
 }
-// Hors français (28/12) : expressions étrangères qui ne contiennent pas l'allergène qu'elles nomment, seulement si leurs mots se suivent sans signe
-// (« trigo sarraceno » : sarrasin ; « trigo, sarraceno » : les deux). Et morceaux entre virgules, « & », « + »… lus à part : « Sesame, butter » garde le lait.
-const PN_COLLES = [[/\bleche\s+de\s+soya\b/gi, "soja"], [/\btrigo\s+sarraceno\b/gi, "sarraceno"], [/\bcolinabos?\b/gi, "chou rave"]];
-const pnColle = s => pnTr() ? PN_COLLES.reduce((x, [r, v]) => x.replace(r, v), String(s)) : s;
+// Hors français (28/12) : expressions étrangères qui ne contiennent pas l'allergène qu'elles nomment (« trigo sarraceno » : sarrasin).
+// L'exception ne vaut que si l'expression est le NOM ENTIER, ou le nom exact d'une fiche de nos bases. Dans un plat (« Blinis de trigo sarraceno »),
+// l'alerte reste : on y met souvent du blé, du beurre… [expression, remplacée par (seule), mots français à garder en plus (plat)].
+const PN_SEULS = [[/\btrigo\s+sarraceno\b/i, "sarraceno", ""], [/\bcolinabos?\b/i, "chou rave", ""], [/\bmanteca\s+de\s+cerdo\b/i, "", "beurre"], [/\b(?:turkey\s+hams?|(?:puten|h(?:ä|ae?)hnchen)schinken)\b/i, "", "jambon"],
+  [/\b(?:zimt|nuss|rosinen)[\s-]?schnecken?\b/i, "", "escargot"], [/\bweinbergschnecken?\b/i, "", "vin"]];
+const pnSeul = (s, r) => { const x = String(s).trim(), m = x.match(r); return !!m && (m[0].length === x.length || (typeof alInverse === "function" && !!alInverse(x))); };
+// seule exception gardée dans un plat : le lait de soja, comme « lait de soja » en français
+const pnColle = s => pnTr() ? PN_SEULS.reduce((x, [r, v]) => v && pnSeul(s, r) ? x.replace(r, v) : x, String(s).replace(/\bleche\s+de\s+soya\b/gi, "soja")) : s;
+const pnGarde = s => pnTr() ? PN_SEULS.filter(([r, , v]) => v && r.test(s) && !pnSeul(s, r)).map(x => " zz " + x[2] + " zz ").join("") : "";
 // Un aliment de nos bases a déjà son nom français exact : pas de lecture par morceaux.
 const pnMorceaux = s => { const p = pnTr() && typeof alFrMots === "function" && AL.byName && !AL.byName.has(s) && !alInverse(s) ? String(s).replace(/\(pan\)/gi, " ").split(/[,;:&+/()\[\]|·•]+|\s[-–—]\s|\.\s/).filter(x => x.trim()) : []; return p.length > 1 ? p.map(x => alFrMots(x.trim(), true)).join(" zz ") : null; };
 function pnFlags(f) {
@@ -221,7 +226,7 @@ function pnFlags(f) {
   const key = foodFid(f) + "|" + f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",") + (typeof AL === "object" && AL.mots && I18N.chain.length ? "|" + I18N.lang : "");
   if (_pnMemo.m.has(key)) return _pnMemo.m.get(key);
   const P = PN(), fr = typeof alFr === "function" ? alFr(f.name) : f.name, // nom tapé en anglais, en espagnol… : ses mots français s'ajoutent, ils ne remplacent jamais
-    nom = pnColle(f.name), morc = pnMorceaux(f.name), lit = x => pnNorm(nom + " " + (x !== f.name ? x + " " : "") + (f.brand || "")), n = lit(fr), tags = new Set(f.allergens || []), fam = pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam,
+    nom = pnColle(f.name) + pnGarde(f.name), morc = pnMorceaux(f.name), lit = x => pnNorm(nom + " " + (x !== f.name ? x + " " : "") + (f.brand || "")), n = lit(fr), tags = new Set(f.allergens || []), fam = pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam,
     N = [...new Set([n, lit(typeof alFrMots === "function" ? alFrMots(f.name, true) : f.name), ...(morc ? [lit(morc)] : [])])], hit = g => N.some(x => pnHit(x, g.w, g.x)); // deux lectures, nom français exact ET mot à mot : une alerte de l'une ou de l'autre compte (28/12)
   const al = P.allergens.filter(a => pr.al.has(a.id) && (tags.has(a.o) || a.id === fam || hit(a))).map(a => a.l);
   let av = P.avoid.find(g => pr.av.has(g.id) && (g.id === famAv || hit(g)));
