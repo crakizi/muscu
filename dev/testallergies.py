@@ -45,6 +45,18 @@ async def main():
     r = await J("pnFlags({ name: 'Crème de sésame', allergens: ['en:milk'] }).al"); ck("crème de sésame dont l'étiquette annonce du lait : alerte", "Lait" in r and "Sésame" in r, r)
     r = await J("pnJuge({ name: 'Bol de légumes', ings: [{ name: 'Crème de sésame' }] }).al"); ck("recette avec de la crème de sésame en ingrédient : sésame, pas lait", "Sésame" in r and "Lait" not in r, r)
     r = await J("() => { const old = Store.get('profile', {}); Store.set('profile', { avoid: ['laitiers'] }); const r = ['Crème de sésame', 'Tarte à la crème de sésame'].map(n => !!(pnFlags({ name: n }) || {}).av); Store.set('profile', old); return r; }"); ck("« je ne mange pas de produits laitiers » : même règle", r == [False, True], r)
+    r = await J("""() => ["Crème de sésame 牛奶", "Crème de sésame 🥛", "Crème de sésame, lait", "Crème de sésame (молоко)"].filter(n => !pnFlags({ name: n }).al.includes("Lait")).concat(["牛奶", "Молоко", "🥛"].filter(b => !pnFlags({ name: "Crème de sésame", brand: b }).al.includes("Lait")))"""); ck("crème de sésame avec une autre écriture ou un emoji, dans le nom ou la marque : le lait reste", not r, r)
+    # le vrai chemin (28/12) : scanner, noter au journal, rechercher à nouveau ; un aliment récent n'a plus son étiquette
+    # la version locale n'a pas la base de produits en ligne : deux produits au même format (offToFood, platform_pwa.js)
+    await J("""() => { window.offBarcode = async code => ({ name: "Crème de sésame", brand: "Essai", barcode: code, per100: { kcal: 600, p: 18, c: 20, f: 50 }, unit: null, src: "off", allergens: code === "2000000000017" ? ["en:milk", "en:sesame-seeds"] : ["en:sesame-seeds"] }); }""")
+    PROFILS = {"allergie au lait": {"allergies": ["lait"]}, "régime végétalien": {"diet": "vegan"}, "ne mange pas de produits laitiers": {"avoid": ["laitiers"]}, "« lactose » tapé": {"avoidTxt": "lactose"}, "« laitages » tapé": {"avoidTxt": "laitages"}}
+    for code, lait in (("2000000000017", True), ("2000000000024", False)):
+      for nom, prof in PROFILS.items():
+        r = await J("""async ([code, prof]) => { const P0 = Store.get("profile", {}), F0 = Store.get("foods", { items: {} }), j = todayKey(), D0 = clone(day(j)), voit = l => l.map(f => { const x = pnFlags(f); return !!x && (x.al.includes("Lait") || !!x.av); }), cherche = () => searchFoods("crème de sésame").filter(f => f.name === "Crème de sésame");
+          Store.set("profile", prof); S.day = j; resetAdd(""); S.add.tab = "scan"; openSheet(addSheet); await handleBarcode(code); const scan = voit([S.add.sel]), ecran = !!document.querySelector(".sheet .pnwarn"), avant = voit(cherche()); ACT.selAdd();
+          const rec = voit(recentFoods().filter(f => f.name === "Crème de sésame")), apres = voit(cherche()), juge = pnJuge({ name: "Crème de sésame" }).etat === "interdit";
+          Store.set("profile", P0); Store.set("foods", F0); updDay(d => { d.entries = D0.entries || []; }); return { scan, ecran, avant, rec, apres, juge }; }""", [code, prof])
+        ck(f"scanné, noté, recherché — {nom} : " + ("l'étiquette annonce du lait, alerte partout" if lait else "étiquette sans lait, aucune alerte"), all(r[k] and all(x == lait for x in r[k]) for k in ("scan", "avant", "rec", "apres")) and r["juge"] == lait, r)
     # une seule allergie cochée : on ne reçoit pas les alertes des autres
     await J("Store.set('profile', Object.assign({}, Store.get('profile', {}), { allergies: ['poisson'] }))"); ck("allergie au poisson seulement : rien pour « Reblochon »", not await J("pnJuge({ name: 'Reblochon' }).al.length")); ck("  … mais « Églefin » alerte", await J("pnJuge({ name: 'Églefin' }).etat") == "interdit")
     ck("aucune erreur dans la page", not errs, errs); await b.close()

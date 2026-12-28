@@ -220,16 +220,21 @@ const pnGarde = s => pnTr() ? PN_SEULS.filter(([r, , v]) => v && r.test(s) && !p
 // Un aliment de nos bases a déjà son nom français exact : pas de lecture par morceaux.
 const pnMorceaux = s => { const p = pnTr() && typeof alFrMots === "function" && AL.byName && !AL.byName.has(s) && !alInverse(s) ? String(s).replace(/\(pan\)/gi, " ").split(/[,;:&+/()\[\]|·•]+|\s[-–—]\s|\.\s/).filter(x => x.trim()) : []; return p.length > 1 ? p.map(x => alFrMots(x.trim(), true)).join(" zz ") : null; };
 // « Crème de sésame » toute seule : des graines broyées (tahini), pas de lait. Dans un plat (« Tarte à la crème de sésame »), l'alerte lait reste (décision de Vuthy, 28/12).
-// L'étiquette d'un produit scanné compte toujours. Même règle dans toutes les langues.
-const PN_SESAME = /^(creme de sesame|sesame cream|crema d[ei] sesamo)$/;
+// Pas d'exception si l'étiquette annonce du lait (celle de l'aliment, ou celle du produit du même nom dans « Mes aliments » : un aliment récent n'a plus la sienne),
+// ni si le nom ou la marque contient une autre écriture ou un emoji (« Crème de sésame 🥛 »). Même règle dans toutes les langues.
+const PN_SESAME = /^(creme de sesame|sesame cream|crema d[ei] sesamo)$/, PN_LAIT = /milk|lait|lact|leche|latte|milch|dairy/i;
+function pnSesame(f) {
+  if (!PN_SESAME.test(pnNorm(f.name)) || !/^[\p{Script=Latin}\p{M}\s'’.-]+$/u.test(f.name) || /(?!\p{Script=Latin})\p{L}|\p{Emoji_Presentation}/u.test(f.brand || "")) return false;
+  const x = pnMiens().get(pnNorm(f.name)); return ![...(f.allergens || []), ...(x ? x.al : [])].some(t => PN_LAIT.test(t));
+}
 function pnFlags(f) {
   if (!f || !f.name) return null;
   const pr = pnPrefs(); if (!pr.av.size && !pr.words.length && !pr.gr.size && !pr.al.size) return null;
   if (!_pnMemo || _pnMemo.sig !== pr.sig || !_pnMemo.m) _pnMemo = { sig: pr.sig, m: new Map() };
-  const key = foodFid(f) + "|" + f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",") + (typeof AL === "object" && AL.mots && I18N.chain.length ? "|" + I18N.lang : "");
+  const ses = pnSesame(f), key = (ses ? "s|" : "") + foodFid(f) + "|" + f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",") + (typeof AL === "object" && AL.mots && I18N.chain.length ? "|" + I18N.lang : "");
   if (_pnMemo.m.has(key)) return _pnMemo.m.get(key);
-  const P = PN(), ses = PN_SESAME.test(pnNorm(f.name)) && !/[,;:&+/()]/.test(f.name), fr = typeof alFr === "function" ? alFr(f.name) : f.name, // nom tapé en anglais, en espagnol… : ses mots français s'ajoutent, ils ne remplacent jamais
-    nom = pnColle(f.name) + pnGarde(f.name), morc = pnMorceaux(f.name), lit = x => pnNorm(nom + " " + (x !== f.name ? x + " " : "") + (f.brand || "")), n = lit(fr), tags = new Set(f.allergens || []), fam = ses ? "" : pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam,
+  const P = PN(), fr = typeof alFr === "function" ? alFr(f.name) : f.name, // nom tapé en anglais, en espagnol… : ses mots français s'ajoutent, ils ne remplacent jamais
+    nom = pnColle(f.name) + pnGarde(f.name), morc = pnMorceaux(f.name), lit = x => pnNorm(nom + " " + (x !== f.name ? x + " " : "") + (f.brand || "")), n = lit(fr), tags = new Set(f.allergens || []), fam = pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam,
     N = [...new Set([n, lit(typeof alFrMots === "function" ? alFrMots(f.name, true) : f.name), ...(morc ? [lit(morc)] : [])])], H = ses ? [pnNorm("sésame " + (f.brand || ""))] : N, hit = g => H.some(x => pnHit(x, g.w, g.x)); // deux lectures, nom français exact ET mot à mot : une alerte de l'une ou de l'autre compte (28/12)
   const al = P.allergens.filter(a => pr.al.has(a.id) && (tags.has(a.o) || a.id === fam || hit(a))).map(a => a.l);
   let av = P.avoid.find(g => pr.av.has(g.id) && (g.id === famAv || hit(g)));

@@ -5,8 +5,9 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 ## 28/12/2026 — Allergies : la crème de sésame seule n'alerte plus pour le lait (branche `correctif/creme-sesame`, pas publié)
 - **Décision de Vuthy (28/12)** : « Crème de sésame » toute seule est du sésame broyé (tahini), sans lait : l'alerte lait et « je ne mange pas de produits laitiers » partent, l'alerte sésame reste. Même règle en anglais, espagnol et italien.
 - **Gardé** : l'alerte lait dans un plat (« Tarte à la crème de sésame ») et quand l'étiquette d'un produit scanné annonce du lait.
+- **Réparé après la 2e vérification** : l'étiquette « lait » d'un produit scanné annule l'exception partout (allergie, régime végétalien, produits laitiers, « lactose » ou « laitages » tapés), aussi quand le produit revient en « récent » : son étiquette est relue par son nom dans « Mes aliments ». Pas d'exception non plus si le nom ou la marque contient une autre écriture ou un emoji, ni pour une fiche de famille laitière.
 - **Contrôle** : 4 langues, bases française et américaine, contre `claude/langues-3` : un seul nom change par langue, aucun aliment de la base française en français.
-- **Tests** : allergies 74, profil nutrition 60, recherche 755. Posée sur `claude/langues-3`. Touche le français : attend le « publie » de Vuthy.
+- **Tests** : allergies 85 (dont 10 parcours complets : scanner, noter, rechercher à nouveau), profil nutrition 60, recherche 755, frigo 281. Posée sur `claude/langues-3`. Touche le français : attend le « publie » de Vuthy.
 
 ## 28/12/2026 — Langues : prix, exemples des champs, porc en halal (branche `claude/langues-3`, pas publié)
 - **Prix à la façon de la langue** (« $1.68 » au Mexique, « €1.68 » en anglais, « 1,68 MX$ » en allemand), en un seul endroit : `i18nTr` (`i18n.js`). Toute monnaie passe par les phrases en « € » des dictionnaires. En français, rien ne change.
