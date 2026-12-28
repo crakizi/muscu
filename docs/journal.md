@@ -10,7 +10,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Régimes et aliments évités** : lait, œufs, poisson, crustacés et mollusques de l'étiquette comptent. L'étiquette ne dit rien de la viande, du porc, du miel ni de l'alcool : là, seul le nom compte.
 - **Fiche refaite** (photo du produit, saisie, iPhone) : sans nouvelle étiquette, celle qu'on connaissait est gardée (même code-barres, ou même nom et même marque) ; une nouvelle la remplace (`saveMyFood`). Avant, la photo l'effaçait. Une étiquette de forme inattendue ne bloque plus la recherche.
 - **Alerte visible avant « Ajouter »** : la fiche ouverte (scan, recherche, récent ; web et iPhone) et la liste à vérifier après une photo montrent la même alerte que la recherche, sous le nom (`pnFoodLine`, `quantity.tsx`). Avant, rien ne s'affichait juste après un scan. Aucun blocage, aucun nouveau texte. L'iPhone n'a pas de liste après photo.
-- **Tests** : allergies 108, recherche 755, frigo 281, huile 137, accueil 87, ajout 85, scénarios 83, compléments 62, profil nutrition 60, données 45, semaine 42, bilan 42, cuisine 30, noms du frigo 18, aliments 39 ; règles de l'iPhone 505.
+- **Tests** : allergies 108, recherche 755, frigo 281, huile 137, accueil 87, ajout 85, scénarios 83, profil nutrition 60, données 45, langues 41, cuisine 30, règle de sécurité de la page 21 ; règles de l'iPhone 505. Alerte vue traduite en anglais, espagnol, allemand et italien. Pas encore vue sur un iPhone.
 - Un aliment sans étiquette s'enregistre exactement comme avant. Posée sur `correctif/creme-sesame`. Touche le français : attend un « publie » à part de Vuthy.
 
 ## 28/12/2026 — Allergies : la crème de sésame seule n'alerte plus pour le lait (branche `correctif/creme-sesame`, pas publié)
