@@ -40,7 +40,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 25/12 — Ce que le coach sait du sport de chacun (ferme Q92) : **ne demander que ce qui manque**. Le niveau au questionnaire du début (10/12), une seule question du coach sur les autres sports, les séances d'après le programme choisi, tout modifiable dans Profil › Mon entraînement
 - 25/12 — **Compte obligatoire** pour utiliser l'app (ferme Q1) : pas de « Plus tard ». Le questionnaire du début reste avant la création du compte (02/12)
 
-## Organisation (19)
+## Organisation (20)
 
 - (date inconnue) — Refusé : une conversation par section coordonnée à la main (trop de copier-coller)
 - (date inconnue) — Refusé : des tâches planifiées par section (bloquées sans accord, « galère »)
@@ -61,6 +61,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 24/12 — Pas de fichier de licence sans l'accord de Vuthy ; ne pas supprimer `mobile/LICENSE`
 - 28/12 — Ordre des chantiers : finir les étapes 2 à 8 de la séance et des réglages, puis les autres sports et Explorer (lots 1, 2, 3, 5 ; les rangs par sport plus tard)
 - 28/12 (soir) — Publication : ne plus attendre le « publie » de Vuthy ni s'arrêter entre les étapes d'un chantier décidé ; un travail fini, testé et vérifié par un autre agent se publie, puis il corrige s'il le veut. Inchangé : rien de payant, aucune suppression, aucune donnée personnelle dans le dépôt, aucune image dans l'app sans son choix
+- 29/12 — Astra : ne pas l'utiliser et ne pas le proposer ; Vuthy dira lui-même quand il pourra servir (remplace la règle du 19/12)
 
 ## Design (19)
 

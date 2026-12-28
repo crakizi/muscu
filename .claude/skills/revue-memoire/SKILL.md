@@ -1,14 +1,14 @@
 ---
 name: revue-memoire
-description: Revue de la mémoire du projet par l'agent « memoire » (contradictions, doublons, fichiers à ranger, vieilles questions, fausses règles, oublis de livraison), avec un rapport court pour Vuthy. À lancer chaque dimanche, après chaque « publie » de Vuthy, et quand il demande si tout est à jour ou bien rangé.
+description: Revue de la mémoire du projet par l'agent « memoire » (contradictions, doublons, fichiers à ranger, vieilles questions, fausses règles, oublis de livraison), avec un rapport court pour Vuthy. À lancer chaque dimanche, après chaque publication, et quand il demande si tout est à jour ou bien rangé.
 ---
 # Revue de la mémoire
 
-Rien n'est supprimé, rien n'est décidé, rien ne va sur `main` sans le « publie » de Vuthy.
+Rien n'est supprimé, rien n'est décidé, la revue ne touche jamais `main`.
 
 ## 1. Quelle revue ?
 - **Complète** : le dimanche, ou sur demande.
-- **Courte** : après un « publie ». Seulement ce qui vient d'être publié : les oublis de livraison, les documents du domaine concerné, les questions que cette publication règle.
+- **Courte** : après une publication. Seulement ce qui vient d'être publié : les oublis de livraison, les documents du domaine concerné, les questions que cette publication règle.
 
 ## 2. Préparer
 1. Lire le dernier rapport de `~/Applications/Muscu-projet/.private/revues-memoire/`.

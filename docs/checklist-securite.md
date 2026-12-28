@@ -86,7 +86,7 @@ _Suivi par la conversation « Sécurité ». **Rythme proposé, à valider par V
 2. **Garder les traces** : date, heure, journaux, ce qui a été vu. Ne rien effacer.
 3. **Mesurer** : quelles données, combien de personnes, depuis quand.
 4. **Prévenir** : Vuthy tout de suite. Si des données personnelles sont touchées, la CNIL dans les 72 h, sauf si le risque pour les personnes est improbable ; les personnes elles-mêmes si le risque est élevé. À confirmer avec un juriste.
-5. **Corriger**, avec un test qui échoue avant et passe après, puis publier avec l'accord de Vuthy.
+5. **Corriger**, avec un test qui échoue avant et passe après, puis publier dès que c'est vérifié par un autre agent, et le dire à Vuthy tout de suite. La vraie base de données demande toujours son oui.
 6. **Noter** la leçon dans `erreurs-a-ne-plus-faire.md`, sans détail exploitable ; le reste dans le suivi privé.
 
 ## ⚪ Plus tard

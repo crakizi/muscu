@@ -2,6 +2,10 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 29/12/2026 — Organisation : ne plus attendre « publie », Astra pas utilisé (consignes)
+- **Décision de Vuthy (28 et 29/12)** : un travail fini, testé et vérifié par un autre agent se publie sans l'attendre, puis on lui montre. Astra ne sert pas pour l'instant : il dira lui-même quand.
+- **Consignes mises d'accord** : `CLAUDE.md` (règle 3, Astra), `docs/regles.md`, `docs/checklist-securite.md`, skills `publier`, `livrer` et `revue-memoire`, agent `memoire`. L'app ne change pas.
+
 ## 28/12/2026 — Publication : alertes d'allergie d'un produit scanné, et nouveau look de la séance (version `1798498190`)
 - **Accord** : Vuthy, 28/12 à 23 h 48, après images avant / après et écrans à côté des maquettes. Contenu : `correctif/etiquette-scan` jusqu'à `be3ab7c` (contient `correctif/creme-sesame`) et `claude/seance-reglages` jusqu'à `836c2b1` ; `main` d'avant : `425189c`.
 - **Allergies** : l'alerte se voit sur la fiche dès le scan, avant « Ajouter », et dans la liste après une photo ; l'étiquette d'un produit scanné suit le journal, les récents, les favoris, le frigo et les copies ; les régimes et « Je ne mange pas » lisent l'étiquette. « Crème de sésame » seule n'alerte plus pour le lait ; l'alerte sésame reste.

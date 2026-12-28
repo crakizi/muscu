@@ -17,5 +17,5 @@ description: Procédure pour livrer le travail d'un domaine de l'app (compiler, 
    - captures ;
    - les idées de Vuthy concernées, ce que font au moins 3 autres applis, les avis des utilisateurs, puis « Sources lues : … » ;
    - problèmes rencontrés ;
-   - questions qui demandent sa décision.
+   - questions qui demandent sa décision (ne pas attendre la réponse : choix prudent marqué « à valider », puis lot suivant).
    Terminer par « prêt à fusionner ».
