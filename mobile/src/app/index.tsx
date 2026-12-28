@@ -23,7 +23,9 @@ import { space, useTokens } from '@/theme';
 export default function Home() {
   const sh = useShell(), { tab, nav } = sh;
   const t = useTokens('muscu');
-  const pill = pillShown(sh, !!useLiveLite()), lift = usePillSpace();
+  const liveLite = useLiveLite(), pill = pillShown(sh, !!liveLite), lift = usePillSpace();
+  // séance affichée en grand : elle a sa propre barre de repos, en plus gros (lot 1 du 28/12, rest-bar.tsx) ; ailleurs, la pastille ne change pas
+  const big = !!liveLite && tab === 'seance' && sh.open;
   // séance ouverte par-dessus une autre page (pastille, « Reprendre ») : cette page reste affichée dessous (natif ou web)
   const over = tab === 'seance' && sh.web !== 'workout', base = over ? NATIVE[sh.web] || null : tab;
   // page web : un peu de place en bas pour que la pastille ne cache pas la fin de la page
@@ -41,7 +43,7 @@ export default function Home() {
       )}
       {over && <View style={[StyleSheet.absoluteFill, { bottom: nav }]} pointerEvents="box-none"><SeanceSheet /></View>}
       <LivePill t={t} bottom={nav + space[2]} />
-      <RestPill t={t} bottom={nav + space[2] + lift} />
+      {!big && <RestPill t={t} bottom={nav + space[2] + lift} />}
       <ChronoPill t={t} bottom={nav + space[2] + lift} />
       <EndedToast />
       <RestAlertSync />

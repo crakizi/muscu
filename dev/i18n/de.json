@@ -5683,5 +5683,10 @@
 "Tour {0} retiré": "Runde {0} entfernt",
 "Retirer ce tour": "Diese Runde entfernen",
 "Ajouter un exercice au superset": "Übung zum Supersatz hinzufügen",
-"Retirer cette série de {s}": "Diesen Satz von {s} entfernen"
+"Retirer cette série de {s}": "Diesen Satz von {s} entfernen",
+"Repos du superset": "Supersatz-Pause",
+"Après chaque tour, à chaque séance": "Nach jeder Runde, bei jedem Training",
+"Voir la fiche": "Details ansehen",
+"Rouvrir l’exercice": "Übung wieder öffnen",
+"1 série": "1 Satz"
 }

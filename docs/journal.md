@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 28/12/2026 — Muscu : la séance et les réglages, lot 1 sur 8, le nouveau look (branche `claude/seance-reglages`, pas publié)
+- **Demande** : Vuthy, 28/12 : coder en 8 lots la séance et les réglages décidés sur maquettes ; un rapport et un arrêt à la fin de chaque lot.
+- **Lot 1** : une seule liste de couleurs pour la séance (`dev/src/look-seance.json`, copiée pour l'iPhone), bulles et reliefs, une seule série « en cours », barre de repos en grand avec « Ensuite : … », superset dans une seule carte tour par tour (repos en fin de tour), feuille « Superset avec… ».
+- **Pour les autres domaines** : le look ne touche que l'onglet Séance (`body.svlook`) ; les données d'une séance ne changent pas. Les décisions du 28/12 sont dans `docs/questions-tranchees.md` (bloc Muscu).
+- **Limite** : la partie iPhone n'a pas été vue sur un vrai iPhone. Détail : `docs/domaines/muscu.md` § 43.
+
 ## 28/12/2026 — Publication : l'app en espagnol, en allemand et en italien (accord permanent de Vuthy pour les langues, version `1798467141`)
 - **Accord** : Vuthy, 28/12 : les langues se publient sans l'attendre, une fois vérifiées par deux agents différents. Seulement les langues. Contenu : `claude/langues-2` jusqu'à `cd743d4` ; `main` d'avant : `647dd30`.
 - **Nouveau** : « Español (España) », « Español (México) », « Deutsch » et « Italiano » dans Profil › « Langue », et d'office sur un téléphone réglé dans une de ces langues. Écrans, exercices, consignes et aliments. À télécharger seulement par qui choisit la langue : environ 0,7 Mo (0,9 Mo pour le Mexique). En français, rien à télécharger de plus.

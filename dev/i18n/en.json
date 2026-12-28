@@ -5683,5 +5683,10 @@
 "Tour {0} retiré": "Round {0} removed",
 "Retirer ce tour": "Remove this round",
 "Ajouter un exercice au superset": "Add an exercise to the superset",
-"Retirer cette série de {s}": "Remove this set of {s}"
+"Retirer cette série de {s}": "Remove this set of {s}",
+"Repos du superset": "Superset rest",
+"Après chaque tour, à chaque séance": "After each round, every workout",
+"Voir la fiche": "View details",
+"Rouvrir l’exercice": "Reopen exercise",
+"1 série": "1 set"
 }

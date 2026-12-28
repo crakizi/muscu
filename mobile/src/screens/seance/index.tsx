@@ -30,24 +30,34 @@ import { dragReduces } from '@/data/shell';
 import { LIEU_EMO, lieuOf, LIEUX, StartLieu } from '@/data/start-lieu';
 import { addRow, afterLog, bigAsk, bigMsg, buildRows, canLog, goneAfterLog, isMulti, type Kind, kindName, kindPatch, kindSay, liveTotals, missing, parseReps, type Pend, pendOf, removePending, repsTxt, type Row, setKindPending, stepFor, typePending, typeReps } from '@/data/seance-rows';
 import { CreatCard } from '@/screens/nutrition/complements';
+import { tr } from '@/data/i18n';
+import { sxGroup, sxTourEnd, sxTours } from '@/data/superset-tours';
 import { colsOf, ExerciseBlock } from '@/screens/seance/exercise-block';
+import { Glow } from '@/screens/seance/glow';
+import { type Look, lookTokens, relief, useLook } from '@/screens/seance/look';
 import { NumPad, usePadH } from '@/screens/seance/numpad';
+import { RestBar } from '@/screens/seance/rest-bar';
+import { type Member, SupersetCard, workRows } from '@/screens/seance/superset-card';
+import { type Pick, SupersetSheet } from '@/screens/seance/superset-sheet';
 import { WarmCard } from '@/screens/seance/warm-card';
 import { TypeSheet } from '@/screens/type-serie';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
 
 // Écran Séance natif (étape 2 de la migration). Les données et les calculs viennent de l'app web (src/data/bridge.ts).
+// Look du lot 1 (28/12) : toutes les couleurs viennent de la liste unique (look.ts, useLook) ; « t » = ces mêmes couleurs sous les
+// noms du thème, pour les composants partagés avec le reste de l'app (vignette, grand titre, carte créatine).
 export function Seance() {
-  const t = useTokens('muscu');
+  const L = useLook(), t = lookTokens(L, useTokens('muscu'));
   const { vm, ready } = useSeance();
   const live = vm?.live; const { open } = useShell();
   // Réglages muscu (Profil, livraison D) : plus petit disque = calcul des disques (la cloche : app/index.tsx, sur tous les onglets)
   setPlateMin(vm?.plateMin); setUnits(vm?.uW, vm?.uB); // livres : Profil › Unités (20/12)
   return (
-    <View style={{ flex: 1, backgroundColor: t.page }}>
+    <View style={{ flex: 1, backgroundColor: L.page }}>
+      <Glow L={L} />
       {/* séance en cours : en grand (Live) par-dessus la page de l'onglet Séance (LiveIdle), qu'on voit en la glissant vers le bas ;
           réduite : la page seule, et la pastille au-dessus des onglets (live-pill.tsx) */}
-      {!vm ? <Loading t={t} ready={ready} /> : live ? <><LiveIdle t={t} />{open && <Live t={t} />}</> : <Choose t={t} />}
+      {!vm ? <Loading t={t} ready={ready} /> : live ? <><LiveIdle t={t} L={L} />{open && <Live t={t} L={L} />}</> : <Choose t={t} L={L} />}
     </View>
   );
 }
@@ -55,11 +65,11 @@ export function Seance() {
 // Séance ouverte PAR-DESSUS une autre page (pastille, « Reprendre » de l'Accueil, 06/12) : la feuille seule, la page reste dessous
 // (on la voit en glissant la séance vers le bas, et on y revient sans qu'elle se recharge)
 export function SeanceSheet() {
-  const t = useTokens('muscu');
+  const L = useLook(), t = lookTokens(L, useTokens('muscu'));
   const { vm, ready } = useSeance();
   setPlateMin(vm?.plateMin); setUnits(vm?.uW, vm?.uB);
-  if (!vm) return <View style={[StyleSheet.absoluteFill, { backgroundColor: t.page }]}><Loading t={t} ready={ready} /></View>;
-  return vm.live ? <Live t={t} /> : null;
+  if (!vm) return <View style={[StyleSheet.absoluteFill, { backgroundColor: L.page }]}><Loading t={t} ready={ready} /></View>;
+  return vm.live ? <Live t={t} L={L} /> : null;
 }
 
 // fin de séance : « Séance enregistrée 💪 · ≈ 120 kcal » quelques secondes, décidée dans la fenêtre « Terminer la séance ? »
@@ -77,8 +87,8 @@ function Loading({ t, ready }: { t: Tokens; ready: boolean }) {
 
 // Pas de séance en cours (bloc 2, livraison B, maquette programmes écran 1 sans graphique) : le programme actif en haut (un tap = Mes
 // programmes, page web pour l'instant), la PROCHAINE séance dans l'ordre en grand avec « Commencer », « Changer de séance » dessous
-// (les grandes cartes d'avant, idée Liftin'). Avec une app web pas encore mise à jour (pas de programme actif) : les cartes seules.
-function Choose({ t }: { t: Tokens }) {
+// (les grandes cartes d'avant, idée vue dans une autre appli). Avec une app web pas encore mise à jour (pas de programme actif) : les cartes seules.
+function Choose({ t, L }: { t: Tokens; L: Look }) {
   const { vm } = useSeance();
   const [all, setAll] = useState(false);
   const P = vm!.prog, nx = P?.next, D = vm!.deload, C = vm!.caps ?? {}, hab = vm!.lieuHab;
@@ -88,17 +98,17 @@ function Choose({ t }: { t: Tokens }) {
     ActionSheetIOS.showActionSheetWithOptions({ title: 'Où t’entraînes-tu aujourd’hui ?', message: 'Pour ta prochaine séance. Ton lieu habituel ne change pas.', options: o, cancelButtonIndex: o.length - 1 },
       i => { if (i < LIEUX.length) StartLieu.set(LIEUX[i][0], vm!.today!); else if (i < o.length - 1) openSeanceWeb('salle'); }); };
   const cards = vm!.programs.map(p => (
-    <View key={p.name} style={[s.prog, { backgroundColor: t.hero }]}>
-      <Text style={[s.progName, { color: t.onHero }]}>{p.name}</Text>
+    <View key={p.name} style={[s.prog, relief.bulle(L)]}>
+      <Text style={[s.progName, { color: L.texte }]}>{p.name}</Text>
       {/* « voir les exercices › » : aperçu de la séance sans la commencer (choix A de Vuthy, 29/11) */}
       {p.n > 0 ? (
         <Pressable onPress={() => router.push({ pathname: '/apercu', params: { name: p.name } })} hitSlop={8} style={s.progLinkHit}
           accessibilityRole="button" accessibilityLabel={`${p.n} exercices. Voir les exercices de la séance ${p.name}`}>
-          <Text style={[s.progSub, { color: t.onHero }]}>{p.n} exercice{p.n > 1 ? 's' : ''} · <Text style={s.progLink}>voir les exercices ›</Text></Text>
+          <Text style={[s.progSub, { color: L.doux }]}>{p.n} exercice{p.n > 1 ? 's' : ''} · <Text style={[s.progLink, { color: L.texte }]}>voir les exercices ›</Text></Text>
         </Pressable>
-      ) : <Text style={[s.progSub, { color: t.onHero }]}>0 exercice</Text>}
-      <Pressable onPress={() => { startSeance(p.name); }} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${p.name}`}>
-        <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Commencer</Text>
+      ) : <Text style={[s.progSub, { color: L.doux }]}>0 exercice</Text>}
+      <Pressable onPress={() => { startSeance(p.name); }} style={[s.progBtn, relief.bouton(L)]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${p.name}`}>
+        <Text style={[s.progBtnTxt, { color: L.surBouton }]}>Commencer</Text>
       </Pressable>
     </View>
   ));
@@ -108,12 +118,12 @@ function Choose({ t }: { t: Tokens }) {
     <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0 }]}>
       <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title="Séance" sub={P ? undefined : 'Choisis ta séance'} t={t} /></View>
       {!!vm!.autoClosed && (
-        <View style={[s.ask, { backgroundColor: t.card, borderColor: t.roles.soft }]}>
-          <Text style={[s.pbT, { color: t.text }]}>Séance {vm!.autoClosed.name} fermée toute seule</Text>
-          <Text style={[s.pbS, { color: t.muted }]}>{vm!.autoClosed.h} h sans série · durée arrêtée à la dernière série ({vm!.autoClosed.min} min)</Text>
+        <View style={[s.ask, relief.bulle(L)]}>
+          <Text style={[s.pbT, { color: L.texte }]}>Séance {vm!.autoClosed.name} fermée toute seule</Text>
+          <Text style={[s.pbS, { color: L.doux }]}>{vm!.autoClosed.h} h sans série · durée arrêtée à la dernière série ({vm!.autoClosed.min} min)</Text>
           <View style={s.askRow}>
-            <Pressable onPress={() => call('autoUndo', vm!.autoClosed!.id).catch(() => {})} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>Annuler</Text></Pressable>
-            <Pressable onPress={() => call('autoOk', vm!.autoClosed!.id).catch(() => {})} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.onAction }]}>OK</Text></Pressable>
+            <Pressable onPress={() => call('autoUndo', vm!.autoClosed!.id).catch(() => {})} style={[s.askBtn, relief.creux(L)]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: L.creuxTexte }]}>Annuler</Text></Pressable>
+            <Pressable onPress={() => call('autoOk', vm!.autoClosed!.id).catch(() => {})} style={[s.askBtn, relief.bouton(L)]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: L.surBouton }]}>OK</Text></Pressable>
           </View>
         </View>
       )}
@@ -122,48 +132,48 @@ function Choose({ t }: { t: Tokens }) {
       {/* suivi des douleurs (09/12, maquette 6 validée par Vuthy) : 14 jours après, une seule à la fois (la plus ancienne) ;
           « Je n'ai plus mal » la retire de Mes douleurs, « Encore un peu » et ✕ redemandent dans 14 jours */}
       {!!vm!.follow && (
-        <View style={[s.ask, { backgroundColor: t.card, borderColor: t.fn.warnFill + '80' }]}>
+        <View style={[s.ask, relief.bulle(L), { borderColor: L.alerte }]}>
           <View style={s.followHead}>
             <View style={{ flex: 1 }}>
-              <Text style={[s.pbT, { color: t.text }]}>🩹 {vm!.follow.title}</Text>
-              <Text style={[s.pbS, { color: t.muted }]}>{vm!.follow.ago}</Text>
+              <Text style={[s.pbT, { color: L.texte }]}>🩹 {vm!.follow.title}</Text>
+              <Text style={[s.pbS, { color: L.doux }]}>{vm!.follow.ago}</Text>
             </View>
-            <Pressable onPress={() => call('painLater', vm!.follow!.zone).catch(() => {})} hitSlop={10} accessibilityRole="button" accessibilityLabel="Plus tard"><Text style={{ color: t.muted, fontSize: 17 }}>✕</Text></Pressable>
+            <Pressable onPress={() => call('painLater', vm!.follow!.zone).catch(() => {})} hitSlop={10} accessibilityRole="button" accessibilityLabel="Plus tard"><Text style={{ color: L.doux, fontSize: 17 }}>✕</Text></Pressable>
           </View>
           <View style={s.askRow}>
-            <Pressable onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); call('painRemove', vm!.follow!.zone).catch(() => {}); }} style={[s.askBtn, { backgroundColor: t.fn.ok }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: '#FFFFFF' }]}>Je n’ai plus mal</Text></Pressable>
-            <Pressable onPress={() => call('painLater', vm!.follow!.zone).catch(() => {})} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>Encore un peu</Text></Pressable>
+            <Pressable onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); call('painRemove', vm!.follow!.zone).catch(() => {}); }} style={[s.askBtn, relief.fait(L)]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: L.surFait }]}>Je n’ai plus mal</Text></Pressable>
+            <Pressable onPress={() => call('painLater', vm!.follow!.zone).catch(() => {})} style={[s.askBtn, relief.creux(L)]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: L.creuxTexte }]}>Encore un peu</Text></Pressable>
           </View>
         </View>
       )}
       <View style={s.pills}>
       {P && (
-        <Pressable onPress={() => { if (navOnce()) showWebTab('progs'); }} style={[s.chip, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Programme actif : ${P.name}. Changer de programme`}>
-          <Text style={[s.chipTxt, { color: t.roles.hero }]}>{P.name}{P.week ? ` · semaine ${P.week}` : ''} ⌄</Text>
+        <Pressable onPress={() => { if (navOnce()) showWebTab('progs'); }} style={[s.chip, relief.bulle(L)]} accessibilityRole="button" accessibilityLabel={`Programme actif : ${P.name}. Changer de programme`}>
+          <Text style={[s.chipTxt, { color: L.texte }]}>{P.name}{P.week ? ` · semaine ${P.week}` : ''} ⌄</Text>
         </Pressable>
       )}
       {!!lieu && (
-        <Pressable onPress={lieuAsk} hitSlop={6} style={[s.lieu, { backgroundColor: t.sunken }]} accessibilityRole="button" accessibilityLabel={`Lieu de la prochaine séance : ${lieuName(lieu)}. Changer`}>
-          <Text style={[s.lieuTxt, { color: t.text }]}>{LIEU_EMO[lieu] || ''} {lieuName(lieu)} ▾</Text>
+        <Pressable onPress={lieuAsk} hitSlop={6} style={[s.lieu, relief.bulle(L)]} accessibilityRole="button" accessibilityLabel={`Lieu de la prochaine séance : ${lieuName(lieu)}. Changer`}>
+          <Text style={[s.lieuTxt, { color: L.texte }]}>{LIEU_EMO[lieu] || ''} {lieuName(lieu)} ▾</Text>
         </Pressable>
       )}
       </View>
       {P && nx && (
-        <View style={[s.prog, { backgroundColor: t.hero }]}>
-          <Text style={[s.sup, { color: t.onHero }]}>{when.toUpperCase()}</Text>
-          <Text style={[s.progName, { color: t.onHero }]}>{nx.name}</Text>
+        <View style={[s.prog, relief.bulle(L)]}>
+          <Text style={[s.sup, { color: L.doux }]}>{when.toUpperCase()}</Text>
+          <Text style={[s.progName, { color: L.texte }]}>{nx.name}</Text>
           <Pressable onPress={() => router.push({ pathname: '/apercu', params: { name: nx.name } })} hitSlop={8} style={s.progLinkHit} accessibilityRole="button" accessibilityLabel={`${nx.ex} exercices. Voir les exercices de la séance ${nx.name}`}>
-            <Text style={[s.progSub, { color: t.onHero }]}>{nx.ex} exercice{nx.ex > 1 ? 's' : ''}{nx.min ? ` · ~${nx.min} min` : ''}{P.week ? ` · semaine ${P.week}` : ''} · <Text style={s.progLink}>voir ›</Text></Text>
+            <Text style={[s.progSub, { color: L.doux }]}>{nx.ex} exercice{nx.ex > 1 ? 's' : ''}{nx.min ? ` · ~${nx.min} min` : ''}{P.week ? ` · semaine ${P.week}` : ''} · <Text style={[s.progLink, { color: L.texte }]}>voir ›</Text></Text>
           </Pressable>
-          {P.deload && <Text style={[s.progSub, { color: t.onHero }]}>🔋 Semaine de décharge : environ moitié moins de séries</Text>}
+          {P.deload && <Text style={[s.progSub, { color: L.doux }]}>🔋 Semaine de décharge : environ moitié moins de séries</Text>}
           {/* onglet Séance (choix de Vuthy, 17/12) : à côté de « Commencer », le calendrier note une séance passée */}
           <View style={s.startRow}>
-            <Pressable onPress={() => { startSeance(nx.name); }} style={[s.progBtn, { flex: 1, backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${nx.name}`}>
-              <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Commencer</Text>
+            <Pressable onPress={() => { startSeance(nx.name); }} style={[s.progBtn, { flex: 1 }, relief.bouton(L)]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${nx.name}`}>
+              <Text style={[s.progBtnTxt, { color: L.surBouton }]}>Commencer</Text>
             </Pressable>
             {!!C.past && (
-              <Pressable onPress={() => { Haptics.selectionAsync(); if (navOnce()) router.push('/jour-seance'); }} style={[s.progBtn, s.pastBtn]} accessibilityRole="button" accessibilityLabel="Noter une séance passée" hitSlop={4}>
-                <SymbolView name="calendar" tintColor={t.onHero} size={20} fallback={<Text style={{ color: t.onHero, fontSize: 18 }}>📅</Text>} />
+              <Pressable onPress={() => { Haptics.selectionAsync(); if (navOnce()) router.push('/jour-seance'); }} style={[s.progBtn, s.pastBtn, relief.rond(L)]} accessibilityRole="button" accessibilityLabel="Noter une séance passée" hitSlop={4}>
+                <SymbolView name="calendar" tintColor={L.texte} size={20} fallback={<Text style={{ color: L.texte, fontSize: 18 }}>📅</Text>} />
               </Pressable>
             )}
           </View>
@@ -171,23 +181,23 @@ function Choose({ t }: { t: Tokens }) {
       )}
       {/* décharge en cours ou conseillée (17/12, carte du web) ; jamais pendant une séance */}
       {!!D && (
-        <View style={[s.ask, { backgroundColor: t.card, borderColor: D.until ? t.roles.soft : t.fn.warnFill + '80' }]}>
-          <Text style={[s.pbT, { color: t.text }]}>🔋 {D.until ? 'Semaine de décharge en cours' : 'Une semaine de décharge serait utile'}</Text>
-          <Text style={[s.pbS, { color: t.muted }]}>{D.until ? `Jusqu’au ${dayLabel(D.until, vm!.today || '')} : mêmes exercices et mêmes charges, environ moitié moins de séries, 3-4 reps en réserve.`
+        <View style={[s.ask, relief.bulle(L), !D.until && { borderColor: L.alerte }]}>
+          <Text style={[s.pbT, { color: L.texte }]}>🔋 {D.until ? 'Semaine de décharge en cours' : 'Une semaine de décharge serait utile'}</Text>
+          <Text style={[s.pbS, { color: L.doux }]}>{D.until ? `Jusqu’au ${dayLabel(D.until, vm!.today || '')} : mêmes exercices et mêmes charges, environ moitié moins de séries, 3-4 reps en réserve.`
             : `Ta fatigue s’accumule depuis ${(D.weeks ?? 0) >= 2 ? `${D.weeks} semaines` : 'plusieurs semaines'}${D.why?.length ? ` : ${D.why.join(' · ')}` : ''}. Pendant 7 jours : mêmes charges, moitié moins de séries.`}</Text>
           <View style={s.askRow}>
-            <Pressable onPress={() => { Haptics.selectionAsync(); call('deload', D.until ? 'Stop' : 'Snooze').catch(() => {}); }} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>{D.until ? 'Arrêter la décharge' : 'Pas maintenant'}</Text></Pressable>
-            {!D.until && <Pressable onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); call('deload', 'Start').catch(() => {}); }} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.onAction }]}>Cette semaine</Text></Pressable>}
+            <Pressable onPress={() => { Haptics.selectionAsync(); call('deload', D.until ? 'Stop' : 'Snooze').catch(() => {}); }} style={[s.askBtn, relief.creux(L)]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: L.creuxTexte }]}>{D.until ? 'Arrêter la décharge' : 'Pas maintenant'}</Text></Pressable>
+            {!D.until && <Pressable onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); call('deload', 'Start').catch(() => {}); }} style={[s.askBtn, relief.bouton(L)]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: L.surBouton }]}>Cette semaine</Text></Pressable>}
           </View>
         </View>
       )}
       {P && nx ? (
         <>
           {/* « Changer de séance » : une vraie ligne bien visible (choix de Vuthy, 17/12) */}
-          <Pressable onPress={() => { Haptics.selectionAsync(); setAll(v => !v); }} style={[s.line, { backgroundColor: t.card }]} accessibilityRole="button" accessibilityState={{ expanded: all }}
+          <Pressable onPress={() => { Haptics.selectionAsync(); setAll(v => !v); }} style={[s.line, relief.bulle(L)]} accessibilityRole="button" accessibilityState={{ expanded: all }}
             accessibilityLabel={`Changer de séance, ${others} autre${others > 1 ? 's' : ''}`}>
-            <Text style={[s.lineT, { color: t.text }]}>⇄  Changer de séance</Text>
-            <Text style={[s.lineS, { color: t.muted }]}>{others > 0 ? `${others} autre${others > 1 ? 's' : ''} ` : ''}{all ? '▴' : '›'}</Text>
+            <Text style={[s.lineT, { color: L.texte }]}>⇄  Changer de séance</Text>
+            <Text style={[s.lineS, { color: L.doux }]}>{others > 0 ? `${others} autre${others > 1 ? 's' : ''} ` : ''}{all ? '▴' : '›'}</Text>
           </Pressable>
           {/* seulement les autres : la prochaine séance est déjà dans la grande carte au-dessus */}
           {all && cards.filter((_, i) => vm!.programs[i].name !== nx.name)}
@@ -195,32 +205,32 @@ function Choose({ t }: { t: Tokens }) {
       ) : cards}
       {/* séance passée sans programme : pas de carte « prochaine séance », donc une ligne */}
       {!(P && nx) && !!C.past && (
-        <Pressable onPress={() => { if (navOnce()) router.push('/jour-seance'); }} style={[s.line, { backgroundColor: t.card }]} accessibilityRole="button">
-          <Text style={[s.lineT, { color: t.text }]}>Noter une séance passée</Text>
-          <Text style={[s.lineS, { color: t.muted }]}>›</Text>
+        <Pressable onPress={() => { if (navOnce()) router.push('/jour-seance'); }} style={[s.line, relief.bulle(L)]} accessibilityRole="button">
+          <Text style={[s.lineT, { color: L.texte }]}>Noter une séance passée</Text>
+          <Text style={[s.lineS, { color: L.doux }]}>›</Text>
         </Pressable>
       )}
       {/* « Programme fait pour moi » : ligne rose + une phrase qui précise (choix de Vuthy, 17/12) ; le badge ne bloque rien, tout reste gratuit */}
       {!!C.gen && (
-        <Pressable onPress={() => { Haptics.selectionAsync(); if (navOnce()) openSeanceWeb('gen'); }} style={[s.line, { backgroundColor: t.roles.pastel }]} accessibilityRole="button"
+        <Pressable onPress={() => { Haptics.selectionAsync(); if (navOnce()) openSeanceWeb('gen'); }} style={[s.line, relief.bulle(L)]} accessibilityRole="button"
           accessibilityLabel="Programme fait pour moi. Ton matériel, tes jours, ton niveau">
           <View style={{ flex: 1, gap: 2 }}>
             <View style={s.genHead}>
-              <Text style={[s.lineT, { color: t.roles.hero }]}>✨ Programme fait pour moi</Text>
-              <View style={[s.badge, { backgroundColor: t.roles.deep }]}><Text style={s.badgeT}>PLUS</Text></View>
+              <Text style={[s.lineT, { color: L.texte }]}>✨ Programme fait pour moi</Text>
+              <View style={[s.badge, relief.pastille(L)]}><Text style={[s.badgeT, { color: L.pastilleTexte }]}>PLUS</Text></View>
             </View>
-            <Text style={[s.lineS, { color: t.roles.hero, opacity: 0.75 }]}>Ton matériel, tes jours, ton niveau</Text>
+            <Text style={[s.lineS, { color: L.doux }]}>Ton matériel, tes jours, ton niveau</Text>
           </View>
-          <Text style={[s.lineT, { color: t.roles.hero }]}>›</Text>
+          <Text style={[s.lineT, { color: L.texte }]}>›</Text>
         </Pressable>
       )}
     </ScrollView>
   );
 }
 
-// Onglet Séance quand la séance en cours est réduite (06/12, idée Hevy : sous la séance, la page de l'onglet) : la séance en cours en
+// Onglet Séance quand la séance en cours est réduite (06/12, idée vue dans une autre appli : sous la séance, la page de l'onglet) : la séance en cours en
 // grand avec « Reprendre » (pas de « Commencer » : une seule séance à la fois). La pastille au-dessus des onglets reste visible.
-function LiveIdle({ t }: { t: Tokens }) {
+function LiveIdle({ t, L }: { t: Tokens; L: Look }) {
   const { vm } = useSeance(); const live = vm!.live!;
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(iv); }, []);
@@ -229,19 +239,19 @@ function LiveIdle({ t }: { t: Tokens }) {
   return (
     <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 100 }]}>
       <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title="Séance" t={t} /></View>
-      <View style={[s.prog, { backgroundColor: t.hero }]}>
-        <Text style={[s.sup, { color: t.onHero }]}>SÉANCE EN COURS</Text>
-        <Text style={[s.progName, { color: t.onHero }]}>{live.name}</Text>
-        <Text style={[s.progSub, { color: t.onHero }]}>{live.paused ? '❙❙ en pause' : fmtDur(dur)} · {done}/{ex.length} exercice{ex.length > 1 ? 's' : ''} · {n} série{n > 1 ? 's' : ''}</Text>
-        <Pressable onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); openLive(); }} style={[s.progBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button" accessibilityLabel={`Reprendre la séance ${live.name}`}>
-          <Text style={[s.progBtnTxt, { color: t.roles.hero }]}>Reprendre</Text>
+      <View style={[s.prog, relief.bulle(L)]}>
+        <Text style={[s.sup, { color: L.doux }]}>SÉANCE EN COURS</Text>
+        <Text style={[s.progName, { color: L.texte }]}>{live.name}</Text>
+        <Text style={[s.progSub, { color: L.doux }]}>{live.paused ? '❙❙ en pause' : fmtDur(dur)} · {done}/{ex.length} exercice{ex.length > 1 ? 's' : ''} · {n} série{n > 1 ? 's' : ''}</Text>
+        <Pressable onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); openLive(); }} style={[s.progBtn, relief.bouton(L)]} accessibilityRole="button" accessibilityLabel={`Reprendre la séance ${live.name}`}>
+          <Text style={[s.progBtnTxt, { color: L.surBouton }]}>Reprendre</Text>
         </Pressable>
       </View>
     </ScrollView>
   );
 }
 
-// Séance en cours, façon Hevy (maquette S1 validée par Vuthy le 06/12, à notre sauce) :
+// Séance en cours, comme dans une autre appli (maquette S1 validée par Vuthy le 06/12, à notre sauce) :
 //  · en-tête : ⌄ (réduire en pastille, la séance continue ; aussi en glissant l'écran vers le bas, 06/12), titre + chrono (un tap = pause,
 //    durée, note, réglages, abandonner),
 //    bouton minuteur, « Terminer » ; bandeau Durée · Volume · Séries ;
@@ -258,12 +268,12 @@ type Optim = Record<number, { sets: SetRow[]; pend: Pend[]; at: number }>;
 const optimLive = (x: Optim[number] | undefined, e: LiveEx | undefined, now: number) =>
   !!x && !!e && !(e.sets.length === x.sets.length && JSON.stringify(e.pend ?? null) === JSON.stringify(x.pend)) && now - x.at < 1500;
 const capShown = new Set<string>(); // très gros record : une fois par séance au plus
-function Live({ t }: { t: Tokens }) {
+function Live({ t, L }: { t: Tokens; L: Look }) {
   // l'écran reste allumé pendant la séance (réglable : Profil › Réglages muscu, bloc 2, livraison D)
   const awake = useSeance().vm?.keepAwake !== false;
   useEffect(() => { if (!awake) return; activateKeepAwakeAsync('seance').catch(() => {}); return () => { deactivateKeepAwake('seance').catch(() => {}); }; }, [awake]);
   const { vm } = useSeance(); const live = vm!.live!; const ins = useSafeAreaInsets();
-  // feuille de la séance (06/12, demande de Vuthy, idée Hevy) : elle monte du bas quand on la rouvre (pastille, « Reprendre ») et se
+  // feuille de la séance (06/12, demande de Vuthy, idée vue dans une autre appli) : elle monte du bas quand on la rouvre (pastille, « Reprendre ») et se
   // réduit en pastille en la glissant vers le bas (en-tête, ou en tirant la liste tout en haut) ou avec ⌄, avec un petit retour haptique
   const { rise } = useShell(), [rise0] = useState(rise), H = Dimensions.get('window').height;
   const ty = useSharedValue(rise0 ? H : 0);
@@ -284,6 +294,9 @@ function Live({ t }: { t: Tokens }) {
   const [cap, setCap] = useState<{ kg: number; au: string } | null>(null);
   const [undo, setUndo] = useState<{ text: string; run: () => void } | null>(null);
   const [optim, setOptim] = useState<Optim>({});
+  const [lastI, setLastI] = useState<number | null>(null); // le dernier exercice coché : la « série en cours » et « Ensuite : » partent de lui
+  const [ssPick, setSsPick] = useState<number | null>(null); // feuille « Superset avec… » ouverte pour cet exercice
+  const [restH, setRestH] = useState(0); // hauteur de la grande barre de repos (0 = fermée)
   const asked = useRef(new Set<string>());
   const scroll = useRef<ScrollViewInstance>(null); const ys = useRef<Record<number, number>>({});
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(iv); }, []);
@@ -403,8 +416,21 @@ function Live({ t }: { t: Tokens }) {
     act('log', { i, w: full.w, r: full.r, sec: full.sec, km: full.km, rir: full.rir, wu: full.wu, k: full.k, rp: full.rp, pend });
     Feel.setDone(); // son / vibration quand je coche une série (Profil › Sons et vibrations, 19/12)
     const nWork = e.sets.filter(x => !x.wu).length + (full.wu ? 0 : 1), nx = pend.find(x => x.k !== 'w');
-    // la voix (si elle est allumée) annonce à la fin du repos la série suivante, avec la charge prévue si on la connaît
-    if (full.wu || e.ssRest !== false) Rest.start(e.id, full.wu ? 60 : e.rest, nextLabel(e.name, full.wu ? nWork + 1 : nWork + 1), restSpeech(e.name, nWork + 1, nx ? +(nx.w ?? 0) : null, nx ? +(nx.r ?? 0) : null));
+    setLastI(i);
+    // Repos. La voix (si elle est allumée) annonce à la fin du repos la série suivante, avec la charge prévue si on la connaît.
+    // Superset TOUR PAR TOUR (28/12, règles : superset-tours.ts, les mêmes que le web) : le repos part une seule fois, quand le tour est
+    // fini, quel que soit l'ordre des coches ; c'est le repos du dernier exercice du groupe (comme avant, quand on finissait par lui).
+    // Une série d'échauffement garde son repos d'aujourd'hui (1 min, tout de suite).
+    const exsNow = live.ex.map((_, k) => (k === i ? { ...e, sets: [...e.sets, full] } : exOf(k)));
+    const totalOf = (k: number) => workRows(k === i ? rows : rowsOf(k)).length, grp = full.wu ? [i] : sxGroup(exsNow, i);
+    if (grp.length < 2 || !grp.includes(i)) Rest.start(e.id, full.wu ? 60 : e.rest, nextLabel(e.name, nWork + 1), restSpeech(e.name, nWork + 1, nx ? +(nx.w ?? 0) : null, nx ? +(nx.r ?? 0) : null));
+    else if (sxTourEnd(exsNow, i, totalOf)) {
+      // la suite : la première ligne à faire du prochain tour
+      const T = sxTours(exsNow, i, totalOf).find(x => !x.done), ln = T?.lines.find(x => !x.logged && !exsNow[x.i].done), k = ln ? ln.i : i;
+      const kr = T && k !== i ? rowsOf(k) : null, krow = kr ? kr[workRows(kr)[T!.t]] : null, kv = k === i ? nx : krow ? krow.vals : undefined;
+      const lastEx = exsNow[grp[grp.length - 1]], kn = exsNow[k].sets.filter(x => !x.wu).length + 1;
+      Rest.start(lastEx.id, lastEx.rest, nextLabel(exsNow[k].name, kn), restSpeech(exsNow[k].name, kn, kv ? +(kv.w ?? 0) : null, kv ? +(kv.r ?? 0) : null));
+    }
     // records : très gros record (plein écran, une fois par séance), sinon bandeau doré
     const todayMax = Math.max(0, ...[...(e.dayOther ?? []), ...e.sets].filter(x => !x.wu).map(x => +(x.w ?? 0) || 0));
     const c = mt === 'wr' && !full.wu ? capCrossed(e.id, full.w, full.r, e.prior && e.prior.nR > 0 ? e.prior.maxW : null, todayMax) : null;
@@ -431,6 +457,13 @@ function Live({ t }: { t: Tokens }) {
     setUndo({ text: `${name} retirée`, run: () => { if (after) Chrono.move(after, [], 1); keep(i, e.sets, old); act('pend', { i, pend: old }); } });
   };
   const add = (i: number) => { const res = focus ? close() : null, cur = res?.i === i ? res : null, pend = addRow(cur?.rows ?? rowsOf(i)); keep(i, cur?.sets ?? exOf(i).sets, pend); act('pend', { i, pend }); Haptics.selectionAsync(); };
+  // « + Ajouter un tour » d'un superset : une série de plus à chaque exercice du groupe (pas à un exercice « Fini »)
+  const addTour = (g: number[]) => { const res = focus ? close() : null;
+    g.forEach(k => { if (exOf(k).done) return; const cur = res?.i === k ? res : null, pend = addRow(cur?.rows ?? rowsOf(k)); keep(k, cur?.sets ?? exOf(k).sets, pend); act('pend', { i: k, pend }); });
+    Haptics.selectionAsync(); };
+  // « Relier » de la feuille « Superset avec… » : chaque exercice coché rejoint le groupe (même lettre, données inchangées)
+  const link = (js: number[]) => { const i = ssPick; setSsPick(null); if (i == null) return;
+    js.reduce((p, j) => p.then(() => call('ssLink', i, j)).then(() => {}, () => {}), Promise.resolve()).then(() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }); };
   useEffect(() => { closer.current = focus ? close : null; });
 
   // ---- en-tête ----
@@ -493,87 +526,115 @@ function Live({ t }: { t: Tokens }) {
         else if (k === 2 && opts.length === 4) go(); });
   };
   const tot = liveTotals(shown.map(({ i }) => exOf(i)));
+  // ---- ce qui est affiché : une carte par exercice, UNE carte par superset (à la place du premier exercice du groupe) ----
+  const exsAll = live.ex.map((_, k) => exOf(k)), rc = new Map<number, Row[]>();
+  const R = (k: number) => { let r = rc.get(k); if (!r) { r = rowsOf(k); rc.set(k, r); } return r; };
+  const groupOf = (k: number) => { const g = sxGroup(exsAll, k); return g.length >= 2 && g.includes(k) ? g : null; };
+  const inCard = new Set<number>(), cards = shown.flatMap(({ i }) => { if (inCard.has(i)) return []; const g = groupOf(i); if (g) g.forEach(k => inCard.add(k)); return [{ i, g }]; });
+  // la SÉRIE EN COURS (elle s'allume) : la première ligne pas cochée, en partant du dernier exercice coché ; dans un superset, la
+  // première ligne à faire du premier tour pas fini. « Ensuite : » de la barre de repos = l'exercice de cette ligne.
+  const curAt = (() => { const ids = shown.map(x => x.i), from = lastI != null ? ids.indexOf(lastI) : -1, order = from >= 0 ? [...ids.slice(from), ...ids.slice(0, from)] : ids;
+    for (const k of order) { const e = exsAll[k]; if (e.done) continue; const g = groupOf(k);
+      if (g) { const T = sxTours(exsAll, k, j => workRows(R(j)).length).find(x => !x.done), ln = T?.lines.find(x => !x.logged && !exsAll[x.i].done), row = T && ln ? workRows(R(ln.i))[T.t] : null;
+        if (ln && row != null) return { i: ln.i, row }; continue; }
+      const row = R(k).findIndex(r => !r.logged); if (row >= 0) return { i: k, row }; }
+    return null; })();
+  const chronoOf = (k: number) => (chi === k && chx ? { row: chronoRow(R(k)), on: !!chr.run, key: chx.key, goal: chx.goal, sec: chr.held?.sec ?? 0 } : null);
+  const doneEx = (k: number) => { const res = focus?.i === k ? close() : null; if (chi === k) chronoStop(res); act('done', { i: k }); Haptics.selectionAsync(); };
+  const ssList: Pick[] | null = ssPick == null ? null : exsAll.map((ex, k) => ({ i: k, ex, n: workRows(R(k)).length })).filter(x => x.i !== ssPick && !x.ex.hidden && !x.ex.dropped && !x.ex.swapped);
   const fe = focus ? exOf(focus.i) : null, frows = focus ? rowsOf(focus.i) : null, fr = frows && focus ? frows[focus.row] : null;
   const fcol = focus ? colOf(focus.i, focus.field) : null;
   const fpf = focus?.field === 'r' && fr && isMulti(fr.kind) ? 'rp' : fcol?.pf ?? focus?.field ?? 'w', fval = !focus || !fr ? null : pad && !pad.fresh ? cellVal(fpf, pad.text) : fr.vals[focus.field] ?? null; // valeur affichée dans la case ouverte
   const padH = usePadH();
 
   return (
-    <Reanimated.View style={[StyleSheet.absoluteFill, s.sheet, { backgroundColor: t.page }, sheetSt]} onAccessibilityEscape={reduce}>
+    <Reanimated.View style={[StyleSheet.absoluteFill, s.sheet, { backgroundColor: L.page, shadowColor: L.bulleOmbre }, sheetSt]} onAccessibilityEscape={reduce}>
+      <Glow L={L} />
       <GestureDetector gesture={pan}>
-      <View style={[s.hdrWrap, { paddingTop: ins.top, backgroundColor: t.page, borderColor: t.line }]}>
+      <View style={[s.hdrWrap, { paddingTop: ins.top }]}>
       {/* poignée : la séance se glisse vers le bas (comme une feuille iOS) */}
-      <View style={[s.grab, { backgroundColor: t.line }]} />
+      <View style={[s.grab, { backgroundColor: L.bulleTrait }]} />
       <View style={s.hdr}>
         <Pressable onPress={reduce} hitSlop={8} style={s.hBtn} accessibilityRole="button" accessibilityLabel="Réduire la séance (elle continue)" accessibilityHint="Elle reste en bas de l’écran, au-dessus des onglets. On peut aussi glisser l’écran vers le bas.">
-          <SymbolView name="chevron.down" size={20} tintColor={t.text} fallback={<Text style={{ color: t.text, fontSize: 20 }}>⌄</Text>} />
+          <SymbolView name="chevron.down" size={20} tintColor={L.texte} fallback={<Text style={{ color: L.texte, fontSize: 20 }}>⌄</Text>} />
         </Pressable>
         <Pressable onPress={more} style={s.hMid} accessibilityRole="button" accessibilityLabel={`${live.name}, ${fmtDur(durMs)}. Pause, durée, note, réglages`}>
-          <Text style={[s.hTitle, { color: t.text }]} numberOfLines={1}>{live.name} ▾</Text>
-          <Text style={[s.hClock, { color: live.paused ? t.fn.warn : t.muted }]}>{live.paused ? '❙❙ en pause' : clockOf(durMs)}</Text>
+          <Text style={[s.hTitle, { color: L.texte }]} numberOfLines={1}>{live.name} ▾</Text>
+          <Text style={[s.hClock, { color: live.paused ? L.alerte : L.doux }]}>{live.paused ? '❙❙ en pause' : clockOf(durMs)}</Text>
         </Pressable>
-        <Pressable onPress={timer} hitSlop={8} style={[s.hBtn, s.hTimer, { backgroundColor: t.sunken }]} accessibilityRole="button" accessibilityLabel="Minuteur de repos">
-          <SymbolView name="timer" size={18} tintColor={t.text} fallback={<Text style={{ color: t.text }}>⏱</Text>} />
+        <Pressable onPress={timer} hitSlop={8} style={[s.hBtn, s.hTimer, relief.rond(L)]} accessibilityRole="button" accessibilityLabel="Minuteur de repos">
+          <SymbolView name="timer" size={18} tintColor={L.texte} fallback={<Text style={{ color: L.texte }}>⏱</Text>} />
         </Pressable>
-        <Pressable onPress={finish} style={[s.hFinish, { backgroundColor: t.action }]} accessibilityRole="button" accessibilityLabel="Terminer la séance">
-          <Text style={[s.hFinishTxt, { color: t.onAction }]}>Terminer</Text>
+        <Pressable onPress={finish} style={[s.hFinish, relief.bouton(L)]} accessibilityRole="button" accessibilityLabel="Terminer la séance">
+          <Text style={[s.hFinishTxt, { color: L.surBouton }]}>Terminer</Text>
         </Pressable>
       </View>
       </View>
       </GestureDetector>
       {/* tirer la liste vers le bas, tout en haut, puis lâcher : la séance se réduit aussi */}
-      <ScrollView ref={scroll} contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" contentContainerStyle={[s.list, { paddingBottom: (focus ? padH : 0) + 120 }]}
+      <ScrollView ref={scroll} contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" contentContainerStyle={[s.list, { paddingBottom: (focus ? padH : 0) + restH + 120 }]}
         onScrollEndDrag={e => { if (e.nativeEvent.contentOffset.y < -80) reduce(); }}>
         <View style={s.pills}>
         {/* séance d'un autre jour : son jour toujours visible (un tap = le changer) */}
         {!!live.day && !!vm!.today && live.day !== vm!.today && (
-          <Pressable onPress={openDay} hitSlop={6} style={[s.lieu, { backgroundColor: t.sunken }]} accessibilityRole="button" accessibilityLabel={`Date de la séance : ${dayLabel(live.day, vm!.today)}. Changer`}>
-            <Text style={[s.lieuTxt, { color: t.text }]}>📅 {dayLabel(live.day, vm!.today)} ▾</Text>
+          <Pressable onPress={openDay} hitSlop={6} style={[s.lieu, relief.bulle(L)]} accessibilityRole="button" accessibilityLabel={`Date de la séance : ${dayLabel(live.day, vm!.today)}. Changer`}>
+            <Text style={[s.lieuTxt, { color: L.texte }]}>📅 {dayLabel(live.day, vm!.today)} ▾</Text>
           </Pressable>
         )}
         {!!live.lieu && (
-          <Pressable onPress={lieuJour} hitSlop={6} style={[s.lieu, { backgroundColor: t.sunken }]} accessibilityRole="button" accessibilityLabel={`Lieu d’aujourd’hui : ${live.lieu.txt}. Changer`}>
-            <Text style={[s.lieuTxt, { color: t.text }]}>{LIEU_EMO[live.lieu.id] || ''} Aujourd’hui : {live.lieu.txt} ▾</Text>
+          <Pressable onPress={lieuJour} hitSlop={6} style={[s.lieu, relief.bulle(L)]} accessibilityRole="button" accessibilityLabel={`Lieu d’aujourd’hui : ${live.lieu.txt}. Changer`}>
+            <Text style={[s.lieuTxt, { color: L.texte }]}>{LIEU_EMO[live.lieu.id] || ''} Aujourd’hui : {live.lieu.txt} ▾</Text>
           </Pressable>
         )}
         </View>
-        <View style={[s.stats, { borderColor: t.line }]} accessible accessibilityLabel={`Durée ${fmtDur(durMs)}, volume ${isLb() ? `${wVol(tot.raw)} livres` : `${tot.vol} kilos`}, ${tot.n} séries`}>
-          <Stat t={t} k="Durée" v={fmtDur(durMs)} /><Stat t={t} k="Volume" v={isLb() ? `${wVol(tot.raw).toLocaleString('fr-FR')} lb` : `${tot.vol.toLocaleString('fr-FR')} kg`} /><Stat t={t} k="Séries" v={String(tot.n)} />
+        <View style={s.stats} accessible accessibilityLabel={`Durée ${fmtDur(durMs)}, volume ${isLb() ? `${wVol(tot.raw)} livres` : `${tot.vol} kilos`}, ${tot.n} séries`}>
+          <Stat L={L} k="Durée" v={fmtDur(durMs)} /><Stat L={L} k="Volume" v={isLb() ? `${wVol(tot.raw).toLocaleString('fr-FR')} lb` : `${tot.vol.toLocaleString('fr-FR')} kg`} /><Stat L={L} k="Séries" v={String(tot.n)} />
         </View>
         {live.paused ? (
-          <View style={[s.pbanner, { backgroundColor: t.hero }]}>
-            <View style={{ flex: 1 }}><Text style={[s.pbT, { color: t.onHero }]}>❙❙ Séance en pause · {fmtDur(now - live.paused)}</Text><Text style={[s.pbS, { color: t.onHero }]}>le chrono de la séance est arrêté · noter une série reprend toute seule</Text></View>
-            <Pressable onPress={resume} style={[s.pbBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button"><Text style={[s.pbBtnT, { color: t.roles.hero }]}>Reprendre</Text></Pressable>
+          <View style={[s.pbanner, relief.bulle(L), { borderColor: L.alerte }]}>
+            <View style={{ flex: 1 }}><Text style={[s.pbT, { color: L.texte }]}>❙❙ Séance en pause · {fmtDur(now - live.paused)}</Text><Text style={[s.pbS, { color: L.doux }]}>le chrono de la séance est arrêté · noter une série reprend toute seule</Text></View>
+            <Pressable onPress={resume} style={[s.pbBtn, relief.bouton(L)]} accessibilityRole="button"><Text style={[s.pbBtnT, { color: L.surBouton }]}>Reprendre</Text></Pressable>
           </View>
         ) : ask ? (
-          <View style={[s.ask, { backgroundColor: t.card, borderColor: t.roles.soft }]}>
-            <Text style={[s.pbT, { color: t.text }]}>Pas de série depuis {fmtDur(ask.min * 60000).replace(/ /g, '\u00a0')}</Text><Text style={[s.pbS, { color: t.muted }]}>On met la séance en pause ?</Text>
+          <View style={[s.ask, relief.bulle(L)]}>
+            <Text style={[s.pbT, { color: L.texte }]}>Pas de série depuis {fmtDur(ask.min * 60000).replace(/ /g, '\u00a0')}</Text><Text style={[s.pbS, { color: L.doux }]}>On met la séance en pause ?</Text>
             <View style={s.askRow}>
-              <Pressable onPress={() => { Haptics.selectionAsync(); call('pause', ask.since).catch(() => {}); }} style={[s.askBtn, { backgroundColor: t.action }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.onAction }]}>Pause depuis {fmtDur(ask.min * 60000).replace(/ /g, '\u00a0')}</Text></Pressable>
-              <Pressable onPress={() => call('askOff').catch(() => {})} style={[s.askBtn, { backgroundColor: t.sunken }]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: t.text }]}>Je continue</Text></Pressable>
+              <Pressable onPress={() => { Haptics.selectionAsync(); call('pause', ask.since).catch(() => {}); }} style={[s.askBtn, relief.bouton(L)]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: L.surBouton }]}>Pause depuis {fmtDur(ask.min * 60000).replace(/ /g, '\u00a0')}</Text></Pressable>
+              <Pressable onPress={() => call('askOff').catch(() => {})} style={[s.askBtn, relief.creux(L)]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: L.creuxTexte }]}>Je continue</Text></Pressable>
             </View>
           </View>
         ) : null}
-        {!!live.warm && <WarmCard warm={live.warm} t={t} />}
-        {shown.map(({ e: e0, i }) => { const e = exOf(i), rows = rowsOf(i);
+        {!!live.warm && <WarmCard warm={live.warm} L={L} />}
+        {cards.map(({ i, g }) => {
+          const onRemoved = (text: string) => setUndo({ text, run: () => { call('unremoveEx').catch(() => {}); } });
+          if (g) { // superset : une seule carte, tour par tour
+            const members: Member[] = g.map(k => ({ i: k, ex: exsAll[k], rows: R(k), recs: rowRecords({ ...exsAll[k], mt: exsAll[k].mt }), chrono: chronoOf(k) }));
+            return (
+              <View key={`${live.id}-ss-${g.map(k => `${k}${live.ex[k].id}`).join('-')}`} onLayout={ev => { const y = ev.nativeEvent.layout.y; g.forEach(k => { ys.current[k] = y; }); }}>
+                <SupersetCard L={L} t={t} members={members} cur={curAt} focus={focus} pad={pad} bubble={bubble}
+                  onCell={openCell} onCheck={(k, row) => check(k, row)} onRemove={remove} onNum={openType} onRec={setBubble} onAddTour={() => addTour(g)}
+                  onChrono={chronoGo} onChronoStop={() => { chronoStop(focus ? close() : null); }} onDone={doneEx} onRemoved={onRemoved} />
+              </View>
+            );
+          }
+          const e = exsAll[i], rows = R(i);
           return (
-            <View key={`${live.id}-${i}-${e0.id}`} onLayout={ev => { ys.current[i] = ev.nativeEvent.layout.y; }}>
-              <ExerciseBlock ex={e} i={i} t={t} rows={rows} recs={rowRecords({ ...e, mt: e.mt })} all={live.ex} ssOk={!!C.ss}
+            <View key={`${live.id}-${i}-${live.ex[i].id}`} onLayout={ev => { ys.current[i] = ev.nativeEvent.layout.y; }}>
+              <ExerciseBlock ex={e} i={i} t={t} L={L} rows={rows} recs={rowRecords({ ...e, mt: e.mt })} ssOk={!!C.ss} cur={curAt?.i === i ? curAt.row : null}
                 focus={focus?.i === i ? { row: focus.row, field: focus.field } : null} pad={focus?.i === i ? pad : null} bubble={bubble?.i === i ? bubble.row : null}
-                chrono={chi === i && chx ? { row: chronoRow(rows), on: !!chr.run, key: chx.key, goal: chx.goal, sec: chr.held?.sec ?? 0 } : null}
-                onChrono={row => chronoGo(i, row)} onChronoStop={() => { chronoStop(focus ? close() : null); }} onChronoCancel={chronoReset}
-                onRemoved={text => setUndo({ text, run: () => { call('unremoveEx').catch(() => {}); } })}
-                onCell={(row, f) => openCell(i, row, f)} onCheck={row => check(i, row)} onRemove={row => remove(i, row)} onAdd={() => add(i)} onRec={row => setBubble(row == null ? null : { i, row })} onNum={row => openType(i, row)} onDone={() => { const res = focus?.i === i ? close() : null; if (chi === i) chronoStop(res); act('done', { i }); Haptics.selectionAsync(); }} />
+                chrono={chronoOf(i)} onChrono={row => chronoGo(i, row)} onChronoStop={() => { chronoStop(focus ? close() : null); }}
+                onRemoved={onRemoved} onSuperset={() => { if (focus) close(); Haptics.selectionAsync(); setSsPick(i); }}
+                onCell={(row, f) => openCell(i, row, f)} onCheck={row => check(i, row)} onRemove={row => remove(i, row)} onAdd={() => add(i)} onRec={row => setBubble(row == null ? null : { i, row })} onNum={row => openType(i, row)} onDone={() => doneEx(i)} />
             </View>
           );
         })}
-        <Pressable onPress={() => { if (navOnce()) router.push('/ajout-exercice'); }} style={[s.addEx, { borderColor: t.roles.soft }]} accessibilityRole="button">
-          <Text style={[s.addExTxt, { color: t.accent }]}>+ Ajouter un exercice</Text>
+        <Pressable onPress={() => { if (navOnce()) router.push('/ajout-exercice'); }} style={[s.addEx, { borderColor: L.bulleTrait }]} accessibilityRole="button">
+          <Text style={[s.addExTxt, { color: L.accent }]}>+ Ajouter un exercice</Text>
         </Pressable>
-        {!!live.notes && <Pressable onPress={note} style={[s.ask, { backgroundColor: t.card, borderColor: t.line }]} accessibilityRole="button"><Text style={[s.pbS, { color: t.muted }]}>📝 Note de séance</Text><Text style={{ color: t.text }}>{live.notes}</Text></Pressable>}
+        {!!live.notes && <Pressable onPress={note} style={[s.ask, relief.bulle(L)]} accessibilityRole="button"><Text style={[s.pbS, { color: L.doux }]}>📝 Note de séance</Text><Text style={{ color: L.texte }}>{live.notes}</Text></Pressable>}
       </ScrollView>
       {focus && fe && fr && fcol && pad && (
-        <NumPad t={t} bottom={0} field={fpf} info={fe.mt === 'dist' ? fmtPace(focus.field === 'km' ? fval : fr.vals.km, focus.field === 'sec' ? fval : fr.vals.sec) : null} label={`${fcol.lab} · ${kindName(fr)}`}
+        <NumPad L={L} bottom={0} field={fpf} info={fe.mt === 'dist' ? fmtPace(focus.field === 'km' ? fval : fr.vals.km, focus.field === 'sec' ? fval : fr.vals.sec) : null} label={`${fcol.lab} · ${kindName(fr)}`}
           step={padStepOf(fe, focus.field)} kind={fr.kind} showRir={live.rirToday !== false && !fe.rirOff && (fe.mt ?? 'wr') !== 'time' && (fe.mt ?? 'wr') !== 'dist'} rir={fr.rir}
           plates={(fe.mt ?? 'wr') === 'wr' && fe.bar && focus.field === 'w' ? { total: pad.fresh ? (isLb() ? wShow(fr.vals.w ?? 0) ?? 0 : fr.vals.w ?? 0) : padNum(pad.text) ?? 0, bar: fe.bar.kg == null ? null : isLb() ? wShow(fe.bar.kg) ?? null : fe.bar.kg } : null}
           onKey={k => setPad(p => (p ? padKey(p, k, fpf) : p))}
@@ -583,23 +644,26 @@ function Live({ t }: { t: Tokens }) {
             return { text: cellTxt(fpf, stepBy(cur ?? 0, padStep(fpf, padStepOf(fe, focus.field)), d)), fresh: false, man: fpf === 'min' }; })}
           onRir={padRir} onNext={next} onClose={close} />
       )}
+      {/* grande barre de repos : seulement ici, dans la séance en grand (ailleurs : la pastille) */}
+      <RestBar L={L} bottom={(focus ? padH : 0) + space[3]} next={curAt ? exsAll[curAt.i].name : null} onHeight={setRestH} />
+      <SupersetSheet L={L} t={t} list={ssList} onLink={link} onClose={() => setSsPick(null)} />
       {banner && (
-        <View pointerEvents="none" style={[s.banner, { top: ins.top + 6, backgroundColor: t.fn.record }]} accessibilityLiveRegion="polite"
+        <View pointerEvents="none" style={[s.banner, { top: ins.top + 6, backgroundColor: L.record, shadowColor: L.bulleOmbre }]} accessibilityLiveRegion="polite"
           accessibilityLabel={`Nouveau record ! ${banner.name}, ${banner.label}. ${banner.before ? `Avant ${banner.before}, ` : ''}maintenant ${banner.after}`}>
-          <Text style={s.bnT}>🏆 Nouveau record !</Text>
+          <Text style={[s.bnT, { color: L.surRecord }]}>🏆 Nouveau record !</Text>
           {/* le type de record reste toujours visible : seul un nom d'exercice trop long est coupé */}
-          <View style={s.bnRow}><Text style={[s.bnS, { flexShrink: 1 }]} numberOfLines={1}>{banner.name}</Text><Text style={s.bnS}>· {banner.label}</Text></View>
-          {banner.before && <View style={s.bnRow}><Text style={s.bnK}>avant</Text><View style={[s.bnBar, { width: `${Math.round(banner.ratio * 62)}%`, opacity: 0.55 }]} /><Text style={s.bnV}>{banner.before}</Text></View>}
-          <View style={s.bnRow}><Text style={s.bnK}>maintenant</Text><View style={[s.bnBar, { width: '62%' }]} /><Text style={s.bnV}>{banner.after}</Text></View>
+          <View style={s.bnRow}><Text style={[s.bnS, { flexShrink: 1, color: L.surRecord }]} numberOfLines={1}>{banner.name}</Text><Text style={[s.bnS, { color: L.surRecord }]}>· {banner.label}</Text></View>
+          {banner.before && <View style={s.bnRow}><Text style={[s.bnK, { color: L.surRecord }]}>avant</Text><View style={[s.bnBar, { width: `${Math.round(banner.ratio * 62)}%`, opacity: 0.55, backgroundColor: L.surRecord }]} /><Text style={[s.bnV, { color: L.surRecord }]}>{banner.before}</Text></View>}
+          <View style={s.bnRow}><Text style={[s.bnK, { color: L.surRecord }]}>maintenant</Text><View style={[s.bnBar, { width: '62%', backgroundColor: L.surRecord }]} /><Text style={[s.bnV, { color: L.surRecord }]}>{banner.after}</Text></View>
         </View>
       )}
       {undo && (
-        <View style={[s.undo, { bottom: (focus ? padH : 0) + 84, backgroundColor: t.text }]} accessibilityLiveRegion="polite">
-          <Text style={[s.undoTxt, { color: t.page }]}>{undo.text}</Text>
-          <Pressable onPress={() => { undo.run(); setUndo(null); Haptics.selectionAsync(); }} hitSlop={10} accessibilityRole="button"><Text style={[s.undoBtn, { color: t.page }]}>Annuler</Text></Pressable>
+        <View style={[s.undo, { bottom: (focus ? padH : 0) + (restH ? restH + space[5] : 84), backgroundColor: L.texte }]} accessibilityLiveRegion="polite">
+          <Text style={[s.undoTxt, { color: L.page }]}>{undo.text}</Text>
+          <Pressable onPress={() => { undo.run(); setUndo(null); Haptics.selectionAsync(); }} hitSlop={10} accessibilityRole="button"><Text style={[s.undoBtn, { color: L.page }]}>Annuler</Text></Pressable>
         </View>
       )}
-      {cap && <CapScreen t={t} kg={cap.kg} au={cap.au} onClose={() => setCap(null)} />}
+      {cap && <CapScreen L={L} kg={cap.kg} au={cap.au} onClose={() => setCap(null)} />}
     </Reanimated.View>
   );
 }
@@ -607,76 +671,76 @@ function Live({ t }: { t: Tokens }) {
 const lieuName = (k: string) => LIEUX.find(x => x[0] === k)?.[1] ?? k;
 const clockOf = (ms: number) => { const x = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60), sec = x % 60, p = (v: number) => String(v).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(sec)}` : `${m}:${p(sec)}`; };
 const fmtDur = (ms: number) => { const m = Math.max(0, Math.floor(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
-function Stat({ t, k, v }: { t: Tokens; k: string; v: string }) {
-  return <View style={s.stat}><Text style={[s.statK, { color: t.muted }]}>{k}</Text><Text style={[s.statV, { color: t.text }]}>{v}</Text></View>;
+function Stat({ L, k, v }: { L: Look; k: string; v: string }) {
+  return <View style={[s.stat, relief.bulle(L)]}><Text style={[s.statK, { color: L.doux }]}>{k}</Text><Text style={[s.statV, { color: L.texte }]} numberOfLines={1} adjustsFontSizeToFit>{v}</Text></View>;
 }
 
 // Très gros record (paliers ronds, src/data/record-caps.ts) : plein écran, confettis courts, Continuer / Partager
-const CONF = ['#E8C15A', '#F2867C', '#6CC495', '#8DB2F0', '#B99AEE', '#F0B44C'];
-function CapScreen({ t, kg, au, onClose }: { t: Tokens; kg: number; au: string; onClose: () => void }) {
+function CapScreen({ L, kg, au, onClose }: { L: Look; kg: number; au: string; onClose: () => void }) {
+  const CONF = [L.record, L.danger, L.fait, L.info, L.accent, L.alerte]; // confettis : les couleurs de la liste
   // confettis tirés une seule fois (initialisation paresseuse de l'état : rien de recalculé à chaque rendu)
-  const W = Dimensions.get('window'), [bits] = useState(() => Array.from({ length: 36 }, (_, k) => ({ x: Math.random() * W.width, d: 900 + Math.random() * 900, c: CONF[k % CONF.length], r: Math.random() * 360, a: new Animated.Value(0) })));
+  const W = Dimensions.get('window'), [bits] = useState(() => Array.from({ length: 36 }, (_, k) => ({ x: Math.random() * W.width, d: 900 + Math.random() * 900, c: k, r: Math.random() * 360, a: new Animated.Value(0) })));
   useEffect(() => { Animated.stagger(25, bits.map(b => Animated.timing(b.a, { toValue: 1, duration: b.d, easing: Easing.out(Easing.quad), useNativeDriver: true }))).start(); }, [bits]);
   return (
-    <View style={[StyleSheet.absoluteFill, s.cap, { backgroundColor: t.hero }]} accessibilityViewIsModal>
-      {bits.map((b, k) => <Animated.View key={k} style={[s.conf, { left: b.x, backgroundColor: b.c, transform: [{ translateY: b.a.interpolate({ inputRange: [0, 1], outputRange: [-30, W.height * 0.7] }) }, { rotate: `${b.r}deg` }], opacity: b.a.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }) }]} />)}
-      <Text style={[s.capSup, { color: t.fn.record }]}>PREMIÈRE FOIS</Text>
-      <Text style={[s.capBig, { color: t.onHero }]}>{kg} kg</Text>
-      <Text style={[s.capSub, { color: t.onHero }]}>{au}</Text>
+    <View style={[StyleSheet.absoluteFill, s.cap, { backgroundColor: L.reposBas }]} accessibilityViewIsModal>
+      {bits.map((b, k) => <Animated.View key={k} style={[s.conf, { left: b.x, backgroundColor: CONF[b.c % CONF.length], transform: [{ translateY: b.a.interpolate({ inputRange: [0, 1], outputRange: [-30, W.height * 0.7] }) }, { rotate: `${b.r}deg` }], opacity: b.a.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }) }]} />)}
+      <Text style={[s.capSup, { color: L.record }]}>PREMIÈRE FOIS</Text>
+      <Text style={[s.capBig, { color: L.reposTexte }]}>{kg} kg</Text>
+      <Text style={[s.capSub, { color: L.reposTexte }]}>{au}</Text>
       <View style={s.capRow}>
-        <Pressable onPress={onClose} style={[s.capBtn, { backgroundColor: t.roles.pastel }]} accessibilityRole="button"><Text style={[s.capBtnT, { color: t.roles.hero }]}>Continuer</Text></Pressable>
-        <Pressable onPress={() => Share.share({ message: `Première fois : ${kg} kg ${au} 🏆` }).catch(() => {})} style={[s.capBtn, { backgroundColor: '#ffffff22' }]} accessibilityRole="button"><Text style={[s.capBtnT, { color: t.onHero }]}>Partager</Text></Pressable>
+        <Pressable onPress={onClose} style={[s.capBtn, { backgroundColor: L.reposBoutonBas }]} accessibilityRole="button"><Text style={[s.capBtnT, { color: L.surReposBouton }]}>Continuer</Text></Pressable>
+        <Pressable onPress={() => Share.share({ message: `Première fois : ${kg} kg ${au} 🏆` }).catch(() => {})} style={[s.capBtn, { backgroundColor: L.reposTouche }]} accessibilityRole="button"><Text style={[s.capBtnT, { color: L.reposTexte }]}>Partager</Text></Pressable>
       </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  sheet: { shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: -4 } },
-  hdrWrap: { paddingBottom: space[2], borderBottomWidth: StyleSheet.hairlineWidth },
+  sheet: { shadowOpacity: 0.6, shadowRadius: 16, shadowOffset: { width: 0, height: -4 } },
+  hdrWrap: { paddingBottom: space[2] },
   grab: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, marginTop: 2, marginBottom: 2 },
   hdr: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[3] },
-  hBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  hTimer: { borderRadius: radius.sm },
+  hBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  hTimer: { borderRadius: 20 },
   hMid: { flex: 1, minHeight: 44, justifyContent: 'center' },
-  hTitle: { fontSize: font.lg, fontWeight: '800' },
+  hTitle: { fontSize: font.xl, fontWeight: '800' },
   hClock: { fontSize: font.sm, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  hFinish: { borderRadius: radius.pill, paddingHorizontal: space[4], paddingVertical: space[2] },
+  hFinish: { borderRadius: radius.pill, paddingHorizontal: space[4], minHeight: 40, justifyContent: 'center' },
   hFinishTxt: { fontSize: font.md, fontWeight: '800' },
-  stats: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, paddingBottom: space[3] },
-  lieu: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: space[3], paddingVertical: 7, minHeight: 34, justifyContent: 'center' },
+  stats: { flexDirection: 'row', gap: space[2] },
+  lieu: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: space[3], paddingVertical: 7, minHeight: 40, justifyContent: 'center' },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   lieuTxt: { fontSize: font.sm, fontWeight: '700' },
-  stat: { flex: 1 }, statK: { fontSize: font.xs, fontWeight: '600' }, statV: { fontSize: font.lg, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  banner: { position: 'absolute', left: space[3], right: space[3], borderRadius: radius.lg, padding: space[3], gap: 3, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
-  bnT: { color: '#1F1400', fontSize: font.lg, fontWeight: '900' }, bnS: { color: '#1F1400', fontSize: font.sm, fontWeight: '600' },
-  bnRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] }, bnK: { color: '#1F1400', fontSize: 11, fontWeight: '700', width: 70 },
-  bnBar: { height: 8, borderRadius: 4, backgroundColor: '#1F1400' }, bnV: { color: '#1F1400', fontSize: font.sm, fontWeight: '800' },
+  stat: { flex: 1, borderRadius: 18, paddingHorizontal: space[3], paddingVertical: space[2] }, statK: { fontSize: font.xs, fontWeight: '600' }, statV: { fontSize: font.lg, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  banner: { position: 'absolute', left: space[3], right: space[3], borderRadius: radius.lg, padding: space[3], gap: 3, shadowOpacity: 0.6, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
+  bnT: { fontSize: font.lg, fontWeight: '900' }, bnS: { fontSize: font.sm, fontWeight: '600' },
+  bnRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] }, bnK: { fontSize: 11, fontWeight: '700', width: 70 },
+  bnBar: { height: 8, borderRadius: 4 }, bnV: { fontSize: font.sm, fontWeight: '800' },
   undo: { position: 'absolute', left: space[4], right: space[4], borderRadius: radius.md, paddingHorizontal: space[4], paddingVertical: space[3], flexDirection: 'row', alignItems: 'center' },
   undoTxt: { flex: 1, fontSize: font.md, fontWeight: '600' }, undoBtn: { fontSize: font.md, fontWeight: '800' },
   cap: { alignItems: 'center', justifyContent: 'center', gap: space[2], zIndex: 10 },
   conf: { position: 'absolute', top: 0, width: 8, height: 14, borderRadius: 2 },
   capSup: { fontSize: font.md, fontWeight: '900', letterSpacing: 2 }, capBig: { fontSize: 64, fontWeight: '900' }, capSub: { fontSize: font.xl, fontWeight: '700' },
   capRow: { flexDirection: 'row', gap: space[3], marginTop: space[6] }, capBtn: { borderRadius: radius.md, paddingVertical: space[3], paddingHorizontal: space[5] }, capBtnT: { fontSize: font.lg, fontWeight: '800' },
-  pbanner: { flexDirection: 'row', alignItems: 'center', gap: space[3], borderRadius: radius.md, padding: space[3], marginBottom: space[3] },
+  pbanner: { flexDirection: 'row', alignItems: 'center', gap: space[3], borderRadius: 18, padding: space[3] },
   pbT: { fontSize: font.md, fontWeight: '700' }, pbS: { fontSize: font.sm, opacity: 0.9, marginTop: 2 },
   pbBtn: { borderRadius: radius.pill, paddingVertical: space[2], paddingHorizontal: space[4] }, pbBtnT: { fontSize: font.md, fontWeight: '700' },
-  ask: { borderWidth: 1.5, borderRadius: radius.md, padding: space[3], marginBottom: space[3], gap: 2 },
+  ask: { borderRadius: 18, padding: space[3], gap: 2 },
   // boutons de réponse (carte « Pas de série depuis… ») : texte centré dans la case, même sur 2 lignes ou avec le gros texte (06/12)
   followHead: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
   askRow: { flexDirection: 'row', gap: space[2], marginTop: space[2] },
   askBtn: { flex: 1, minHeight: 48, borderRadius: radius.md, paddingVertical: space[2], paddingHorizontal: space[3], alignItems: 'center', justifyContent: 'center' },
   askBtnT: { textAlign: 'center' },
-  chip: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingVertical: space[2], paddingHorizontal: space[4] },
+  chip: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingVertical: space[2], paddingHorizontal: space[4], minHeight: 40, justifyContent: 'center' },
   chipTxt: { fontSize: font.md, fontWeight: '700' },
   sup: { fontSize: font.xs, fontWeight: '700', letterSpacing: 0.8, opacity: 0.85 },
   more: { alignSelf: 'center', paddingVertical: space[2] },
   startRow: { flexDirection: 'row', gap: space[2], alignItems: 'stretch' },
-  pastBtn: { width: 56, backgroundColor: '#ffffff22', justifyContent: 'center' },
-  line: { minHeight: 48, borderRadius: radius.md, paddingHorizontal: space[4], paddingVertical: space[3], flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[2] },
+  pastBtn: { width: 56, borderRadius: 28, justifyContent: 'center' },
+  line: { minHeight: 52, borderRadius: 20, paddingHorizontal: space[4], paddingVertical: space[3], flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[2] },
   lineT: { fontSize: font.md, fontWeight: '700' }, lineS: { fontSize: font.sm, fontWeight: '600' },
   genHead: { flexDirection: 'row', alignItems: 'center', gap: space[2], flexWrap: 'wrap' },
-  badge: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 }, badgeT: { color: '#FFFFFF', fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
+  badge: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 }, badgeT: { fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
   moreTxt: { fontSize: font.md, fontWeight: '700' },
   gen: { marginBottom: -space[3] },
   past: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: space[3] }, pastTxt: { fontSize: font.sm, fontWeight: '600' },
@@ -685,14 +749,14 @@ const s = StyleSheet.create({
   list: { padding: space[4], gap: space[3] },
   kcal: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: -space[2] },
   kcalTxt: { flex: 1, fontSize: font.sm, lineHeight: 18 },
-  prog: { borderRadius: radius.lg, padding: space[5], gap: space[1] },
+  prog: { borderRadius: 26, padding: space[5], gap: space[1] },
   progName: { fontSize: font.xxl, fontWeight: '800' },
-  progSub: { fontSize: font.md, opacity: 0.85 },
+  progSub: { fontSize: font.md },
   progLink: { fontWeight: '700', textDecorationLine: 'underline' },
   progLinkHit: { alignSelf: 'flex-start', paddingVertical: 6, marginVertical: -6 }, // zone de toucher ≈ 44 pt de haut sans changer la mise en page
-  progBtn: { marginTop: space[4], borderRadius: radius.md, paddingVertical: space[3], alignItems: 'center' },
-  progBtnTxt: { fontSize: font.lg, fontWeight: '700' },
-  addEx: { borderRadius: radius.md, borderWidth: 1.5, borderStyle: 'dashed', paddingVertical: space[4], alignItems: 'center' },
+  progBtn: { marginTop: space[4], borderRadius: radius.pill, minHeight: 52, paddingVertical: space[3], alignItems: 'center', justifyContent: 'center' },
+  progBtnTxt: { fontSize: font.lg, fontWeight: '800' },
+  addEx: { borderRadius: 20, borderWidth: 1.5, borderStyle: 'dashed', paddingVertical: space[4], alignItems: 'center' },
   addExTxt: { fontSize: font.md, fontWeight: '700' },
   finish: { borderRadius: radius.md, paddingVertical: space[4], alignItems: 'center', marginTop: space[2] },
   finishTxt: { fontSize: font.lg, fontWeight: '700' },

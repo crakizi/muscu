@@ -133,3 +133,5 @@ body.svlook:has(.restbar:not(.svchbar)) .svundo{bottom:calc(250px + env(safe-are
 /* « Retirer » (glisser la ligne) : les lignes n'ont plus de fond plein, le bouton reste donc caché tant qu'on ne glisse pas */
 body.svlook .svrw .svdel{opacity:0;pointer-events:none;border-radius:0 14px 14px 0}body.svlook .svrw.open .svdel,body.svlook .svrw.drag .svdel{opacity:1;pointer-events:auto}
 body.svlook .svrw.cur{overflow:hidden}
+/* la barre de repos en grand couvre le bas de la page : de la place pour faire remonter la dernière carte au-dessus d'elle */
+body.svlook:has(#restBar) .svlive{padding-bottom:210px}
