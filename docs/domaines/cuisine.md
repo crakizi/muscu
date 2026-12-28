@@ -119,4 +119,4 @@ Décisions de Vuthy : `decisions.md`, 25/12. Cahier et planches : privés.
 
 **Essayé sur l'iPhone virtuel (25/12)** : défiler, glisser, congeler, annuler, retour par le bord, remplacer un repas, liste de courses qui suit, cocher et « à ranger », Explorer, fiche recette. Pas essayé : vrai iPhone, VoiceOver à l'oreille, très grand texte.
 
-**Reste à faire** : deux appareils qui changent le frigo hors connexion en même temps, le dernier gagne (vrai pour toute l'app, existait avant) ; pas de mode pas à pas en cuisine ; import de recettes, ticket de caisse et photos des recettes : plus tard ; traductions : textes prêts, à brancher avec `claude/langues` ; `recipesAvailHTML` et `czRecShop` ne servent plus (gardées).
+**Reste à faire** : deux appareils qui changent le frigo hors connexion en même temps, le dernier gagne (vrai pour toute l'app, existait avant) ; pas de mode pas à pas en cuisine ; import de recettes, ticket de caisse et photos des recettes : plus tard ; traductions : faites (anglais en ligne le 28/12, `claude/langues-2`) ; `recipesAvailHTML` et `czRecShop` ne servent plus (gardées).
