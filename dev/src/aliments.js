@@ -236,14 +236,20 @@ function alSearchBase(words, max) {
   return r;
 }
 const alSing = s => s.replace(/oes$/, "o").replace(/s$/, ""); // « Apples, raw » vaut « apple »
+const alMeme = (a, w) => a === w || a.slice(0, 2) === w.slice(0, 2) && (alSing(a) === alSing(w) || alFormes(alLang(), a).includes(w) || (w.length > 3 && a.length === w.length + 1 && a.startsWith(w))); // même mot, au pluriel ou non (« Bratkartoffeln », « Mele »)
+// Points d'une traduction exacte : 35 ; 5 si le nom montré est dans la langue de l'appli et ne contient pas le mot (« semi » : pas les germes d'abord).
+const alPtsTrad = (f, w) => { const n = alNom(f.name); return n === f.name || (AL.dico && AL.dico.apres[f.name] === n) || alToks(n).join(" ").includes(w) ? 35 : 5; };
+// Nom montré qui commence par le mot cherché, en mot entier : devant toute traduction (« focaccia » : la focaccia, pas le pain) ; « Käse-Croûtons » non.
+// Un peu plus si le nom s'arrête là (« Käse (Durchschnitt) » avant « Käse im Blätterteig »).
+const alTete = (n, w) => { const m = /^([^\s,\/(]+)(\s*(?:[,(].*)?$)?/.exec(n), x = m ? alToks(m[1]) : []; return x.length === 1 && alMeme(x[0], w) ? (m[2] !== undefined ? 65 : 60) : 0; };
 function alSearchIn(words, langs, max) {
   const vars = alVariants(words, langs), own = alLang() !== "en" && AL.mots && AL.mots[alLang()], sur = new Set(own && alA(own, words.join(" ")) ? own[words.join(" ")].map(x => alToks(x).join(" ")) : []), H = AL.hay, tr = alTrToks(), en = langs.includes("en"), de = langs.includes("de"), nat = AL.pays === "GB" ? 20 : 5, out = [];
   AL.foods.forEach((f, i) => {
     const h = H[i]; let best = null;
     const tryHit = (toks, ws, bonus) => { if (toks && alHit(toks, ws)) { const r = alRank(toks, ws, bonus); if (best === null || r > best) best = r; } };
-    tryHit(h.t, words, 0); tryHit(h.a, words, 25); tryHit(h.e, words, 20); // nom, ancien nom de l'app, nom espagnol
-    if (tr) tryHit(tr[i], words, tr[i] && tr[i][0] && alSing(tr[i][0]) === alSing(words[0]) ? 45 : 30); if (en) tryHit(h.u, words, nat); if (de) tryHit(h.d, words, 20); // nom affiché dans la langue de l'appli, nom officiel du pays
-    vars.forEach(v => { tryHit(h.t, v, sur.has(v.join(" ")) && h.t[0] && alSing(h.t[0]) === alSing(v[0]) ? 35 : 0); tryHit(h.a, v, 25); }); // mots traduits ; le mot exact de la langue de l'appli passe avant un nom étranger qui lui ressemble (« pollo » : poulet, pas « Pollock », 28/12), en mot entier seulement (« lait », pas « laitue »)
+    tryHit(h.t, words, tr && !tr[i] && h.t[0] && alMeme(h.t[0], words[0]) ? alTete(f.name, words[0]) : 0); tryHit(h.a, words, 25); tryHit(h.e, words, 20); // nom, ancien nom de l'app, nom espagnol
+    if (tr) tryHit(tr[i], words, tr[i] && tr[i][0] && alMeme(tr[i][0], words[0]) ? alTete(alNom(f.name), words[0]) || 45 : 30); if (en) tryHit(h.u, words, nat); if (de) tryHit(h.d, words, 20); // nom affiché dans la langue de l'appli, nom officiel du pays
+    vars.forEach(v => { tryHit(h.t, v, sur.has(v.join(" ")) && h.t[0] && alSing(h.t[0]) === alSing(v[0]) ? alPtsTrad(f, words[0]) : 0); tryHit(h.a, v, 25); }); // mots traduits ; le mot exact de la langue de l'appli passe avant un nom étranger qui lui ressemble (« pollo » : poulet, pas « Pollock », 28/12), en mot entier seulement (« lait », pas « laitue »)
     if (best === null) return;
     let s = best;
     if (AL_FAM_BASE[f.fam]) s += 15; else if (f.fam === "bebe") s -= 40;
