@@ -2,6 +2,11 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 28/12/2026 — Allergies : la sauce de poisson de la base américaine alerte (branche `correctif/sauce-poisson`, pas publié)
+- **Défaut en ligne** : `usda:174531` (« fish sauce ») s'appelait seulement « Sauce » en français. Avec une allergie au poisson, l'app disait « à vérifier » au lieu de l'interdire.
+- **Corrigé** : le nom devient « Sauce de poisson (nuoc-mâm) », l'ancien nom reste reconnu (`AL_RENOMMES`) et « nuoc-mâm » alerte toujours. Version de la base américaine changée (`2026-12-28`) pour que les appareils la rechargent.
+- **Contrôle** : noms français et traduits comparés sur les bases américaine, britannique et allemande ; pas d'autre poisson, crustacé ou mollusque perdu en français. Tests : allergies 68, aliments, `test_aliments.py`, langues 13.
+
 ## 28/12/2026 — Publication : l'app en anglais, aliments du Royaume-Uni et d'Allemagne, fausses alertes allergie retirées (« Publie » de Vuthy, version `1798453289`)
 - **Contenu** : toute la branche `claude/langues-2` (`6c5a34e`), qui contient `correctif/allergies-4`. `main` d'avant : `ec9f6fd`.
 - **Langues** : français, anglais américain et anglais britannique. L'app suit la langue du téléphone ; elle se change dans Profil › « Langue ». En français, rien de plus à télécharger.
