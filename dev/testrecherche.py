@@ -107,6 +107,14 @@ async def main():
       if w: out.append((f"{lang} : prix à la façon de la langue", a == w, a))
       a = await pg.evaluate("async () => { const i = document.createElement('input'); i.placeholder = 'Rechercher'; i.value = 'Poulet'; document.body.append(i); await new Promise(r => setTimeout(r, 250)); const r = [i.placeholder, i.value]; i.remove(); return r; }")
       out.append((f"{lang} : l'exemple d'un champ est traduit, pas ce qui est tapé", (a[0] == "Rechercher") == lang.startswith("fr") and a[1] == "Poulet", a))
+      # « Créer ma diète » : ce qui vient du profil est dans la langue de l'app ; « Ei » (2 lettres) compte en allemand (28/12)
+      a = await pg.evaluate("""async () => { const old = Store.get('profile', {}), tab = S.tab; Store.set('profile', { diet: 'halal', allergies: PN().allergens.map(a => a.id), avoid: PN().avoid.map(a => a.id) }); S.dt = null; S.tab = 'diete';
+        const e = document.createElement('div'); e.innerHTML = viewDiete(); document.body.append(e); await new Promise(r => setTimeout(r, 400)); const r = e.innerText; e.remove(); Store.set('profile', old); S.dt = null; S.tab = tab; return r; }""")
+      bas = a.lower(); fr = [x for x in ("sans :", "allergie\n" if lang != "de-DE" else "sans :", "sexe", "taille", "poids", "lait,", "fruits à coque", "il manque") if x in bas]
+      out.append((f"{lang} : « Créer ma diète », profil {'en français' if lang.startswith('fr') else 'traduit'}", len(fr) >= 6 if lang.startswith("fr") else not fr, (fr, a[:600])))
+      if lang.startswith("de"):
+        a = await pg.evaluate("() => { const old = Store.get('profile', {}); Store.set('profile', Object.assign({}, old, { allergies: [], avoid: [], avoidTxt: 'Ei' })); const r = [(pnFlags({ name: 'Rührei' }) || {}).av || '', (pnFlags({ name: 'Reis' }) || {}).av || '', pnIncTxt()]; Store.set('profile', old); return r; }")
+        out.append((f"{lang} : « Ei » dans « Je ne mange pas » compte", bool(a[0]) and not a[1] and not a[2], a))
       out.append((f"{lang} : aucune erreur", not errs, errs)); await cx.close(); return out
     sem = asyncio.Semaphore(3)  # 3 langues à la fois : au-delà, le PC est saturé et les pages expirent
     async def lot(l):

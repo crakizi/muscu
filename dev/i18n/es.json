@@ -5670,5 +5670,10 @@
 "{s} · corps {t}": "{s} · cuerpo {t}",
 "Tout reste enregistré en kg : changer d'unité ne modifie aucune séance ni aucune pesée. Disques en livres : {0}, {1}, {2}, {3}, {4} et {5} lb · barre {6} lb.": "Todo sigue guardado en kg: cambiar de unidad no modifica ninguna sesión ni ningún pesaje. Discos en libras: {0}, {1}, {2}, {3}, {4} y {5} lb · barra de {6} lb.",
 "OK, j'ai compris : fermer ce conseil": "OK, entendido: cerrar este consejo",
-"Plus d'options de la séance": "Más opciones de la sesión"
+"Plus d'options de la séance": "Más opciones de la sesión",
+"sexe": "sexo",
+"taille": "altura",
+"poids": "peso",
+"allergie": "alergia",
+"Sans : {0}": "Sin: {0}"
 }

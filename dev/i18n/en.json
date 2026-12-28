@@ -5670,5 +5670,10 @@
 "{s} · corps {t}": "{s} · body {t}",
 "Tout reste enregistré en kg : changer d'unité ne modifie aucune séance ni aucune pesée. Disques en livres : {0}, {1}, {2}, {3}, {4} et {5} lb · barre {6} lb.": "Everything stays saved in kg: changing units doesn't change any workout or weigh-in. Plates in pounds: {0}, {1}, {2}, {3}, {4} and {5} lb · {6} lb bar.",
 "OK, j'ai compris : fermer ce conseil": "OK, got it: close this tip",
-"Plus d'options de la séance": "More workout options"
+"Plus d'options de la séance": "More workout options",
+"sexe": "sex",
+"taille": "height",
+"poids": "weight",
+"allergie": "allergy",
+"Sans : {0}": "Without: {0}"
 }

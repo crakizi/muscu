@@ -5670,5 +5670,10 @@
 "{s} · corps {t}": "{s} · Körper {t}",
 "Tout reste enregistré en kg : changer d'unité ne modifie aucune séance ni aucune pesée. Disques en livres : {0}, {1}, {2}, {3}, {4} et {5} lb · barre {6} lb.": "Alles bleibt in kg gespeichert: Ein Einheitenwechsel ändert kein Training und kein Wiegen. Scheiben in Pfund: {0}, {1}, {2}, {3}, {4} und {5} lb · Stange {6} lb.",
 "OK, j'ai compris : fermer ce conseil": "OK, verstanden: Tipp schließen",
-"Plus d'options de la séance": "Weitere Trainingsoptionen"
+"Plus d'options de la séance": "Weitere Trainingsoptionen",
+"sexe": "Geschlecht",
+"taille": "Größe",
+"poids": "Gewicht",
+"allergie": "Allergie",
+"Sans : {0}": "Ohne: {0}"
 }
