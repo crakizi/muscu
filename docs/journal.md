@@ -5,7 +5,10 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 ## 28/12/2026 — Allergies : l'étiquette d'un produit scanné suit partout (branche `correctif/etiquette-scan`, pas publié)
 - **Avant** : une fois noté au journal, un produit scanné perdait son étiquette ; revenu en « récent », il n'alertait plus si son nom ne disait rien. « Je ne mange pas » et les régimes ne lisaient jamais l'étiquette.
 - **Maintenant** : l'étiquette suit la ligne du journal, les récents, les favoris (web et iPhone) et « Ajouter à mes aliments » (`foodAl`, `core.js`). Une ligne d'avant la retrouve dans « Mes aliments » (même nom, même marque).
+- **Lignes déjà notées** : aucune n'est réécrite. L'étiquette est relue à l'affichage dans « Mes aliments ». Produit effacé ou renommé depuis : rien à relire, l'alerte par le nom reste comme avant, « Crème de sésame » comprise.
+- **Copies** : hier, un jour, un favori, une ligne modifiée, un produit sorti du frigo gardent l'étiquette. Synchro et sauvegarde : la ligne voyage entière. La version en ligne d'avant lit et recopie une telle ligne sans erreur. Partage d'un repas entre amis : pas encore dans l'app.
 - **Régimes et aliments évités** : lait, œufs, poisson, crustacés et mollusques de l'étiquette comptent. L'étiquette ne dit rien de la viande, du porc, du miel ni de l'alcool : là, seul le nom compte.
+- **Tests** : allergies 99, recherche 755, frigo 281, huile 137, accueil 87, ajout 85, scénarios 83, compléments 62, profil nutrition 60, données 45, semaine 42, bilan 42, cuisine 30, noms du frigo 18, aliments 39 ; règles de l'iPhone 505.
 - Un aliment sans étiquette s'enregistre exactement comme avant. Posée sur `correctif/creme-sesame`. Touche le français : attend un « publie » à part de Vuthy.
 
 ## 28/12/2026 — Allergies : la crème de sésame seule n'alerte plus pour le lait (branche `correctif/creme-sesame`, pas publié)
