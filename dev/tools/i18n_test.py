@@ -36,6 +36,9 @@ def part1():
         if "other:" not in m.group(1): plu.append(k)
       if v == k and k not in ok_same and re.search(r"[a-zà-ÿ]{3,}", k): ident.append(k)
     check(f"{lang} : chaque texte a sa traduction ({len(keys)} textes)", not miss, f"{len(miss)} manquent : {miss[:8]}")
+    if not lang.startswith("en"):  # l'anglais dépanne, mais une langue proposée doit être complète
+      own = [dicts[c] for c in [lang, lang.split("-")[0]] if c in dicts]; ang = [k for k in sorted(keys) if not any(k in d for d in own) and k not in ok_same]
+      check(f"{lang} : aucun texte retombé sur l'anglais", not ang, f"{len(ang)} : {ang[:5]}")
     check(f"{lang} : pluriels bien écrits (forme other: présente)", not plu, plu[:5])
     check(f"{lang} : aucun texte identique au français hors liste blanche", not ident, f"{len(ident)} : {ident[:10]}")
 async def part23():

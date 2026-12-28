@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 28/12/2026 — Espagnol : textes de l'app et aliments prêts (branche `claude/langues-2`, pas publié)
+- **Fait** : 5 641 textes de l'app et tous les aliments en espagnol, avec une version du Mexique quand le mot change. Essayé sur les écrans en 375 × 667 : aucune erreur, aucun texte coupé.
+- **Reste** : 10 035 textes d'exercices et de consignes. L'espagnol n'est pas proposé tant que tout n'est pas traduit (`LANGS_READY` inchangé).
+- **Test plus sévère** : `tools/i18n_test.py` refuse une langue proposée dont un texte retombe sur l'anglais.
+- **Corrigé** : « battu » restait en français en anglais ; un commentaire de code pris pour un texte retiré du dictionnaire.
+
 ## 27/12/2026 — Un numéro fixe par aliment, et 10 langues en route (branche `claude/langues-2`, pas publié)
 - **Demande de Vuthy** : que se passe-t-il quand un pays a plus d'aliments ou d'autres noms ? Aucune erreur, le plus simple possible ; au moins 10 langues.
 - **Numéro fixe** : le numéro officiel (`fid`, ex. `ciq:13005`) est écrit dans chaque ligne notée, les récents et les favoris. La fiche se retrouve par ce numéro, sinon par son nom : les lignes d'avant marchent toujours, aucune donnée n'est modifiée.
