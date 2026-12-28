@@ -18,7 +18,7 @@ MK = """(ids, done) => {
   const P = clone(Store.get('program', {})); P.templates = Object.assign({}, P.templates, { 'Pecs / Dos': { warmup: false, ex: ids } });
   P.ranges = Object.assign({}, P.ranges, { bench_press: [6, 8], lat_pulldown_pron: [8, 12], row_neutral_close: [8, 12], preacher_curl: [8, 12] });
   P.rest = Object.assign({}, P.rest, { bench_press: 150, lat_pulldown_pron: 120, row_neutral_close: 120, preacher_curl: 120, dips: 120 }); Store.set('program', P);
-  Store.ids().filter(k => /^w-/.test(k)).forEach(k => { const w = Store.get(k); if (w && (w.live || w.name === 'Pecs / Dos')) Store.del(k); });
+  Store.ids('w-').forEach(k => { const w = Store.get(k); if (w && (w.live || w.name === 'Pecs / Dos')) Store.del(k); });
   [[14, 2.5, -3], [7, 0, 0]].forEach(([d, dw, dr]) => { const t0 = Date.now() - d * 864e5; Store.set('w-' + t0, { _id: 'w-' + t0, live: false, name: 'Pecs / Dos', start: t0, end: t0 + 36e5, warm: {}, notes: '',
     ex: ids.map(id => ({ id, sets: [1, 2, 3].map(k => ({ w: PREV[id][0] + (PREV[id][0] ? dw * 2 : 0), r: PREV[id][1] + dr, rir: null, wu: false, t: t0 + k * 1e5 })) })) }); });
   ACT.tab({ dataset: { v: 'workout' } }); ACT.startW({ dataset: { v: 'Pecs / Dos' } }); if (S.sheet) closeSheet();

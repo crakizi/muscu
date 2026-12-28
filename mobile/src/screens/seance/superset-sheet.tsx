@@ -18,7 +18,7 @@ export function SupersetSheet({ L, t, list, onLink, onClose }: { L: Look; t: Tok
   const close = () => { setSel([]); onClose(); };
   const toggle = (i: number) => { Haptics.selectionAsync(); setSel(v => (v.includes(i) ? v.filter(x => x !== i) : [...v, i])); };
   return (
-    <Modal visible={!!list} transparent animationType="slide" onRequestClose={close}>
+    <Modal visible={!!list} transparent statusBarTranslucent navigationBarTranslucent animationType="slide" onRequestClose={close}>
       <Pressable style={[s.back, { backgroundColor: L.voile }]} onPress={close} accessibilityLabel="Fermer" />
       <View style={[s.sheet, relief.feuille(L), { paddingBottom: ins.bottom + space[3] }]} accessibilityViewIsModal>
         <View style={[s.grab, { backgroundColor: L.doux }]} />

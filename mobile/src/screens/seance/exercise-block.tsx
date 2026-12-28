@@ -1,7 +1,7 @@
 import { Button as SButton, Host, Image as SImage, Menu, Section } from '@expo/ui/swift-ui';
 import { Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { router } from 'expo-router';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
 import { SymbolView } from 'expo-symbols';
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
@@ -20,6 +20,7 @@ import { kindSay, moreLastTime, repsTxt, type Row, startLine, variantLine } from
 import { sxPdc } from '@/data/superset-tours';
 import { exActions, restTxt } from '@/screens/seance/ex-actions';
 import { kindLook, type Look, relief } from '@/screens/seance/look';
+import { MenuAndroid } from '@/screens/seance/menu-android';
 import { isLb, wNum, wTxt } from '@/data/unites';
 import { font, radius, space, type Tokens } from '@/theme';
 
@@ -84,6 +85,14 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
           <ExThumb size={44} uri={ex.img} exId={ex.id} t={t} />
           <Text style={[s.name, { color: L.accent }]} numberOfLines={2}>{ex.name}</Text>
         </Pressable>
+        {Platform.OS !== 'ios' ? (
+          <MenuAndroid L={L} title={ex.name} groups={[[
+            { label: 'Réorganiser', onPress: A.reorder }, { label: 'Remplacer…', onPress: A.replace },
+            ...(ssOk ? [{ label: ex.ss ? 'Retirer du superset' : 'Superset avec…', onPress: ex.ss ? A.unlink : onSuperset }] : []),
+            { label: 'Repos de cet exercice', onPress: () => A.setRest() }, { label: A.note ? 'Modifier la note' : 'Ajouter une note', onPress: A.addNote },
+            ...(A.barLabel ? [{ label: A.barLabel, onPress: A.askBar }] : []), ...(worked.length ? [{ label: 'Exercice fini', onPress: onDone }] : []),
+          ], [{ label: 'Ne plus me le proposer', onPress: A.hide }, { label: 'Retirer de la séance', onPress: A.removeEx, danger: true }]]} />
+        ) : (
         <Host matchContents style={s.menuHost}>
           {/* C5 (maquette validée par Vuthy, 06/12 et 09/12) : le nom en titre ; « Voir la fiche » retiré (la fiche s'ouvre en touchant
               la photo ou le nom) ; à part, en bas : « Ne plus me le proposer » (C7) et « Retirer de la séance » */}
@@ -103,6 +112,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
             </Section>
           </Menu>
         </Host>
+        )}
       </View>
       <View style={s.sub}>
         <Pressable onPress={() => A.setRest()} style={[s.pill, relief.pastille(L)]} accessibilityRole="button" accessibilityLabel={`Repos ${restTxt(ex.rest)}. Changer`}>
@@ -116,7 +126,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
       {rows.length > 0 && <View style={[s.panel, relief.panneau(L)]}>
         <View style={[s.tr, s.th]}>
           <Text style={[s.thTxt, s.cNum, { color: L.doux }]}>SÉRIE</Text>
-          <Text style={[s.thTxt, s.cPrev, { color: L.doux }]}>PRÉCÉDENT</Text>
+          <Text style={[s.thTxt, s.cPrev, { color: L.doux }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>PRÉCÉDENT</Text>
           {cols.map(c => <Text key={c.f} style={[s.thTxt, mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : s.cVal, { color: L.doux, textAlign: 'center' }]}>{c.lab}</Text>)}
           {mt === 'time' && <View style={s.cGo} />}
           <Text style={[s.thTxt, s.cOk, { color: L.doux, textAlign: 'center' }]}>✓</Text>
