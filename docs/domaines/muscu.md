@@ -811,7 +811,7 @@ _Demande de Vuthy du 23/12 : pouvoir changer n'importe quoi, quand on veut, dans
 - **Limites connues** : « ＋ Noter une séance passée » a un contraste de 4,05 en sombre (déjà là avant).
 - **Prochaines étapes** : essai au doigt sur un vrai iPhone ; décider si une séance déjà partagée aux amis doit être mise à jour (domaine Amis).
 
-## 43. La séance et les réglages, lot 1 : le nouveau look (28/12/2026, branche `claude/seance-reglages`, pas publié)
+## 43. La séance et les réglages, lot 1 : le nouveau look (28/12/2026, branche `claude/seance-reglages`, en ligne, version `1798498190`)
 _Demande de Vuthy du 28/12 : coder en 8 lots la séance et les réglages, décidés avec lui sur maquettes. Lot 1 sur 8. Les lots suivants : la fin de séance, les réglages, pendant la séance, l'échauffement et la semaine légère, le mode expert, le conseil de charge, l'écran verrouillé._
 - **Une seule liste de couleurs** : `dev/src/look-seance.json` (clair et sombre, mêmes noms). `build.py` en fait les variables du web ; `tools/look_sync.py` la copie pour l'iPhone (`mobile/src/data/look-seance.json`, jamais modifié à la main). Les reliefs sont dans `dev/src/seancelook.css` et `mobile/src/screens/seance/look.ts`, sans aucune couleur écrite en dur. Le look ne s'applique qu'à l'onglet Séance (`body.svlook`).
 - **Ce qui change à l'écran** : fond à deux lueurs, cartes en bulle, boutons en relief ; les séries dans un panneau, les cases creusées ; **une seule série « en cours » allumée** dans toute la séance, les séries faites en vert ; pavé numérique en relief.
