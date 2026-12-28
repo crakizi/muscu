@@ -43,10 +43,10 @@ function discCard(c, o) {
   A.forEach(x => { const it = put(x); if (c.star) { const s = x.fs * 0.95, tw = cdW(x.s) * x.fs * 0.93; it.x = cdR(w / 2 + s * 0.62); items.push(cdStar(it.x - tw / 2 - s * 1.24, it.y - s * 0.86, s, x.fill)); } });
   y += gA; items.push(...cdDisc(c, w / 2, y + z / 2, z)); y += z + gB; B.forEach(put);
   // signature : haltère + « Muscu », et le nom à droite si la personne l'a voulu
-  const sy = h - ((sq ? 5 : 15) + 3.5) * u, fs = 4.6 * u, who = String(o.who || "").trim(), mw = 7 * u + 1.6 * u + cdW("Muscu") * fs * 0.93, x0 = who ? 7 * u : (w - mw) / 2, m = 7 * u / 24;
+  const sy = h - ((sq ? 5 : 15) + 3.5) * u, fs = 4.6 * u, who = String(o.who || "").trim(), mw = 7 * u + 1.6 * u + cdW(CARTE_NOM) * fs * 0.93, x0 = who ? 7 * u : (w - mw) / 2, m = 7 * u / 24;
   CD_BAR.forEach(b => items.push({ t: "p", d: `M${cdR(x0 + b[0] * m)} ${cdR(sy - 3.5 * u + b[1] * m)}h${cdR(b[2] * m)}v${cdR(b[3] * m)}h${cdR(-b[2] * m)}Z`, fill: CD.white, stroke: CD.white, sw: cdR(0.8 * m), cap: "round" }));
   const sg = (s, x, a, f, wg) => { const it = { t: "t", x: cdR(x), y: cdR(sy + f * 0.356), fs: cdR(f), fw: wg, fill: CD.white, s, a }; if (tr) it.halo = 1; items.push(it); };
-  sg("Muscu", x0 + 8.6 * u, "start", fs, 700); if (who) sg(who, w - 7 * u, "end", Math.min(fs, 46 * u / Math.max(1, cdW(who))), 500);
+  sg(CARTE_NOM, x0 + 8.6 * u, "start", fs, 700); if (who) sg(who, w - 7 * u, "end", Math.min(fs, 46 * u / Math.max(1, cdW(who))), 500);
   return { w, h, bg: tr ? null : CD.bg, items };
 }
 CD_MODELES.push({ id: "disque", name: "Disque", draw: discCard });

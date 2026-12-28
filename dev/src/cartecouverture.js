@@ -31,6 +31,9 @@ function cvCas(d, o= {}) {
   if (L.length && L.every(e => (e.mt === 'r' || e.mt === 'time') && e.sets.every(s => !(crN(s.w) > 0))) && L.some(e => e.mt === 'r')) return { k: 'z', c: '' };
   return { k: 'a', c: '' };
 }
+// le nom de l'appli écrit sur les cartes : il n'est pas encore choisi, il se change ici et nulle part ailleurs (28/12/2026)
+const CARTE_NOM = 'Muscu';
+const crNom = () => CARTE_NOM;
 // la carte. Stable : la même séance redonne le même titre ; il change d'une séance à l'autre (numéro de séance). Aucune série = pas de couverture
 function crCouv(d, o= {}) {
   const T = crTotals(d.ex); if (!T.sets) return null; const { k, c } = cvCas(d, o), F = CV_TITRES[k], R = crRecords(d)[0], dur = crDur(d.durMs), x = new Date(crN(d.start) || d.now), m = CR_MOIS[x.getMonth()];
@@ -40,7 +43,7 @@ function crCouv(d, o= {}) {
     const B = crRecCard(R, o, d.lb), gap = crGapTxt(R, d.lb), serie = c ? crPl(R.after.r, 'répétition') : `${B.big} ${B.unit}`; a = [R.name, B.old ? [serie, gap].filter(Boolean).join(', ') : serie];
   } else { const M = ctMuscles(d).slice(0, 3).map(g => G[g.g]), s = M.length > 1 ? `${M.slice(0, -1).join(', ')} et ${M[M.length - 1]}` : M[0] || ''; a = [d.name || 'Séance', s ? s[0].toUpperCase() + s.slice(1) : T.ex > 1 ? crPl(T.ex, 'exercice') : d.ex.find(e => e.sets.length) .name]; }
   const vu = tot && !(o.hide && tot.load) ? `${tot.v} ${tot.u}` : '', b= [[dur.endsWith(' min') ? `${dur.slice(0, -4)} minutes` : dur, crPl(T.sets, 'série')].filter(Boolean).join(', '), vu || (a[1] === crPl(T.ex, 'exercice') ? '' : crPl(T.ex, 'exercice'))];
-  return { k: 'couv', top: 'Muscu', star: false, gold: k === 'c' || k === 'r', big: '', unit: '', segs: null, name: title.replace('|', ' '), l1: a.filter(Boolean).join(' : '), l2: b.filter(Boolean).join(' : '), old: '', day: d.day,
+  return { k: 'couv', top: CARTE_NOM, star: false, gold: k === 'c' || k === 'r', big: '', unit: '', segs: null, name: title.replace('|', ' '), l1: a.filter(Boolean).join(' : '), l2: b.filter(Boolean).join(' : '), old: '', day: d.day,
     couv: { left: m[0].toUpperCase() + m.slice(1) + ' ' + x.getFullYear(), right: `Séance n° ${d.n}`, title: title.split('|'), a, b } };
 }
 
@@ -70,6 +73,7 @@ const COUVERTURE= { id: 'couverture', name: 'La couverture', for: 'couv', draw(c
   const T = (s, x, y, fs, fw, a, serif, op) => { I.push({ t: 't', x, y: cdR(y), fs: cdR(fs), fw, fill: '#FFFFFF', s, a, ...(serif ? { ff: 'serif' } : {}), ...(op ? { o: op } : {}), ...(halo ? { halo } : {}) }); };
   const fit = (s, fs) => Math.min(fs, room / Math.max(1, cdW(s)));
   if (ph) I.push({ t: 'i', src: ph.src, bw: !!o.bw, ...cvPlace(ph, W, H) });
+  const ill = !ph && !o.tr ? o.ill : null; // sans photo : le personnage, entre l'en-tête et le titre (placé plus bas, quand on connaît la place)
   const mast = Math.min(276 * q, room / cdW(c.top)); T(c.top, W / 2, 42 + mast * 0.8, mast, 400, 'middle', true);
   const y0 = 42 + mast * 0.8 + 96 * q; T(v.left, M, y0, 40, 500, 'start'); T(v.right, W - M, y0, 40, 500, 'end');
   // de bas en haut : la deuxième ligne, la première, le grand titre, le nom
@@ -78,6 +82,7 @@ const COUVERTURE= { id: 'couverture', name: 'La couverture', for: 'couv', draw(c
   const fs = Math.min(140 * q, ...v.title.map(l => room / cdW(l) * 1.12)); // une police de titre fine : plus étroite que la mesure
   y += 4; [...v.title].reverse().forEach(l => { T(l, M, y, fs, 400, 'start', true); y -= fs * 1.02; });
   if (o.who) T(o.who, M, y - 6, fit(o.who, 46), 600, 'start');
+  if (ill) { const top = y0 + 44, bot = y + fs * 0.1 - (o.who ? 70 : 0) - 20, h = Math.max(0, Math.min(bot - top, (room * 0.86) * ill.h / ill.w)), w = h * ill.w / ill.h; if (h > 160) I.unshift({ t: 'i', src: ill.src, bw: false, ill: true, x: cdR((W - w) / 2), y: cdR(top + (bot - top - h) / 2), w: cdR(w), h: cdR(h) }); }
   if (ph) { // un voile sombre derrière les textes du haut et du bas (lisibles même sur une photo blanche), presque rien au milieu
     const h = y0 / H, b = y / H, m = (k) => cdR(h + (b - h) * k), noir = (at, op)=> [at, '#000000', op];
     I.splice(1, 0, { t: 'p', d: `M0 0H${W}V${H}H0Z`, fill: { g: [0, 0, 0, H], c: [noir(0, 0.5), noir(cdR(h), 0.46), noir(m(0.35), 0.04), noir(m(0.6), 0.04), noir(cdR(b), 0.46), noir(1, 0.8)] } });

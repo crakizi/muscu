@@ -51,9 +51,9 @@ function cpMove(f) { const id = S.pt && S.pt.id, p = CP.m[id], im = document.que
   document.addEventListener("input", e => { if (e.target.id === "cpZ") cpMove((p, W, H) => cvZoom(p, W, H, +e.target.value)); });
   document.addEventListener("change", async e => { const el = e.target; if (el.id === "cpZ") { const p = S.pt && CP.m[S.pt.id]; if (p) cpPut(p); return; }
     if (!el.matches || !el.matches("[data-couv]") || !el.files || !el.files[0] || !S.pt) return; const id = S.pt.id, f = el.files[0]; el.value = "";
-    try { const p = Object.assign({ id }, await cpLire(f)); await cpPut(p); if (crOpts().tr) crSetOpts({ tr: false }); if (S.tab === "partage") render(); } catch (x) { toast("Cette photo n’a pas pu être lue. Essaie avec une autre."); } });
+    try { const p = Object.assign({ id }, await cpLire(f)); await cpPut(p); if (crOpts().tr || crOpts().np) crSetOpts({ tr: false, np: false }); if (S.tab === "partage" || S.tab === "fin") render(); } catch (x) { toast("Cette photo n’a pas pu être lue. Essaie avec une autre."); } });
   Object.assign(ACT, {
-    cpOpen: () => { if (crOpts().tr) crSetOpts({ tr: false }); openSheet(cpSheet); render(); }, cpOk: () => { closeSheet(); render(); },
+    cpOpen: () => { if (crOpts().tr || crOpts().np) crSetOpts({ tr: false, np: false }); openSheet(cpSheet); render(); }, cpOk: () => { closeSheet(); render(); },
     cpDel: () => { const id = S.pt && S.pt.id; if (!id) return; cpDel(id); closeSheet(); render(); }
   });
 })();

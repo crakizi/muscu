@@ -49,10 +49,11 @@ function cdItem(i, col) {
 // La photo est peinte directement, puis le reste par-dessus : une image placée dans un SVG peut sortir vide sur Safari
 async function cdPng(g) {
   const ph = g.items[0] && g.items[0].t === "i" ? g.items[0] : null, pic = ph && await new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ko(new Error("photo")); im.src = ph.src; });
+  const fond = ph && ph.ill && typeof g.bg === "string" ? g.bg : null; // le personnage : posé sur la couleur, pas à sa place
   if (ph) g = Object.assign({}, g, { bg: null, items: g.items.slice(1) });
   return new Promise((ok, ko) => {
     const im = new Image(), url = URL.createObjectURL(new Blob([cdSvg(g, `width="${g.w}" height="${g.h}"`)], { type: "image/svg+xml" }));
-    im.onload = () => { try { const cv = document.createElement("canvas"); cv.width = g.w; cv.height = g.h; const c = cv.getContext("2d"); if (ph) c.drawImage(pic, ph.x, ph.y, ph.w, ph.h); c.drawImage(im, 0, 0, g.w, g.h); URL.revokeObjectURL(url); cv.toBlob(b => (b ? ok(b) : ko(new Error("image"))), "image/png"); } catch (e) { ko(e); } };
+    im.onload = () => { try { const cv = document.createElement("canvas"); cv.width = g.w; cv.height = g.h; const c = cv.getContext("2d"); if (fond) { c.fillStyle = fond; c.fillRect(0, 0, g.w, g.h); } if (ph) c.drawImage(pic, ph.x, ph.y, ph.w, ph.h); c.drawImage(im, 0, 0, g.w, g.h); URL.revokeObjectURL(url); cv.toBlob(b => (b ? ok(b) : ko(new Error("image"))), "image/png"); } catch (e) { ko(e); } };
     im.onerror = () => { URL.revokeObjectURL(url); ko(new Error("image")); }; im.src = url;
   });
 }
