@@ -5675,5 +5675,9 @@
 "taille": "height",
 "poids": "weight",
 "allergie": "allergy",
-"Sans : {0}": "Without: {0}"
+"Sans : {0}": "Without: {0}",
+"Poids du corps (mesure)": "Body weight",
+"Moyenne (portion)": "Medium",
+"{0} remplacé": "{0} replaced",
+"{0} remplacés": "{0} replaced"
 }

@@ -6,7 +6,7 @@
 // Rien ne se perd : les lignes déjà notées gardent leurs valeurs (rien n'est recalculé), « Mes aliments », favoris, récents
 // et produits scannés ne changent pas ; la base n'est jamais écrite dans Store, donc jamais envoyée dans Supabase.
 const AL_VERSION = { fr: "2026-12-18", us: "2026-12-27", gb: "2026-12-27", de: "2026-12-27" }; // = « fabrique » de chaque fichier de dev/aliments/ (vérifié par dev/tools/test_aliments.py)
-const AL_MOTS_V = "2026-12-28f"; // à changer quand mots.json change : il est alors repris une fois
+const AL_MOTS_V = "2026-12-28g"; // à changer quand mots.json change : il est alors repris une fois
 const AL = { key: null, state: "idle", foods: null, hay: null, byName: null, es: null, pays: null, n: 0, p: null, mem: {} };
 // les 86 anciens aliments (data.js) → leur fiche Ciqual (dev/tools/aliments_corresp.json) : « b6 » ↔ « ciq:6200 ».
 // L'ancien nom reste un mot de recherche de la nouvelle fiche, et sa portion type (œuf = 60 g…) la suit.

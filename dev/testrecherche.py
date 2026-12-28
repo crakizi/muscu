@@ -115,6 +115,15 @@ async def main():
       if lang.startswith("de"):
         a = await pg.evaluate("() => { const old = Store.get('profile', {}); Store.set('profile', Object.assign({}, old, { allergies: [], avoid: [], avoidTxt: 'Ei' })); const r = [(pnFlags({ name: 'Rührei' }) || {}).av || '', (pnFlags({ name: 'Reis' }) || {}).av || '', pnIncTxt()]; Store.set('profile', old); return r; }")
         out.append((f"{lang} : « Ei » dans « Je ne mange pas » compte", bool(a[0]) and not a[1] and not a[2], a))
+      # liste de la 2e vérification (28/12) : fausses alertes parties, vraies alertes gardées, mots justes sans « Mot pas reconnu »
+      for nom, oui, non in {"es": [("Colinabo", "", "oisson"), ("Leche de soya", "Soja", "Lait"), ("Trigo sarraceno", "", "Gluten"), ("Crema de sésamo", "Sésame", "Lait"), ("Colín", "oisson", "")], "de": [("Weinbergschnecken", "ollusques", "Sulfites"), ("Nuss-Schnecken", "coque", "ollusques"), ("Süßlupinen", "Lupin", "")], "en": [("Spaghetti squash", "", "Gluten"), ("Soy milk", "Soja", "Lait"), ("Sesame butter", "Sésame", "Lait")],
+                            "it": [("Zucca spaghetti", "", "Gluten"), ("Piadina", "Gluten", ""), ("Toast", "Lait", ""), ("Cuscus", "Gluten", ""), ("Capesante", "ollusques", ""), ("Noccioline", "Arachides", ""), ("Sarde in saor", "oisson", "")]}.get(lang[:2], []):
+        a = await pg.evaluate("n => (pnFlags({ name: n }) || { al: [] }).al", nom); out.append((f"{lang} : « {nom} »" + (f" → {oui}" if oui else "") + (f", sans {non}" if non else ""), (not oui or any(oui in x for x in a)) and not (non and any(non in x for x in a)), a))
+      if not lang.startswith("fr"):
+        a = await pg.evaluate("L => { const old = Store.get('profile', {}); const r = L.filter(m => { Store.set('profile', { avoidTxt: m }); return pnInconnus().length; }); Store.set('profile', old); return r; }", {"es": ["coles de Bruselas", "cilantro", "kiwi", "picante"], "en": ["goat cheese", "kiwi", "spicy", "cilantro"], "de": ["Kiwi", "Koriander", "Ziegenkäse"], "it": ["kiwi", "coriandolo", "piccante"]}[lang[:2]])
+        out.append((f"{lang} : aucun mot juste dit « pas reconnu »", not a, a))
+        a = await pg.evaluate("[i18nTr('46 kcal · P 3.3 · G 4.8 · L 3.6 /100 g · récent · ', I18N.chain, I18N.lang), portionNom('Moyenne'), i18nTr('Restauré : 3 ajoutés · 1 remplacé', I18N.chain, I18N.lang)]")
+        out.append((f"{lang} : ligne d'un aliment avec alerte, portion moyenne et restauration traduites", "récent" not in a[0] and " L " not in a[0] and a[1] in ("Medium", "Mediana", "Mittel", "Media") and "remplacé" not in a[2] and "ajouté" not in a[2], a))
       out.append((f"{lang} : aucune erreur", not errs, errs)); await cx.close(); return out
     sem = asyncio.Semaphore(3)  # 3 langues à la fois : au-delà, le PC est saturé et les pages expirent
     async def lot(l):

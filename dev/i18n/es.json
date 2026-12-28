@@ -5675,5 +5675,9 @@
 "taille": "altura",
 "poids": "peso",
 "allergie": "alergia",
-"Sans : {0}": "Sin: {0}"
+"Sans : {0}": "Sin: {0}",
+"Poids du corps (mesure)": "Peso corporal",
+"Moyenne (portion)": "Mediana",
+"{0} remplacé": "{0} {0|one:reemplazado|other:reemplazados}",
+"{0} remplacés": "{0} {0|one:reemplazado|other:reemplazados}"
 }

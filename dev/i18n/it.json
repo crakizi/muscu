@@ -4068,7 +4068,7 @@
 "Sons de la séance ›": "Suoni dell'allenamento ›",
 "fin du repos, décompte, voix, série cochée, record (Profil › Sons et vibrations)": "fine recupero, conto alla rovescia, voce, serie spuntata, record (Profilo › Suoni e vibrazioni)",
 "conseillé{s}": "consigliato{s}",
-"⚠ peut charger {s}": "⚠ può caricare {s}",
+"⚠ peut charger {s}": "⚠ può sovraccaricare {s}",
 "Tout afficher ›": "Mostra tutto ›",
 "Aucun exercice proche. Cherche dans « Tous ».": "Nessun esercizio simile. Cerca in «Tutti».",
 "{s}. Touche « Tout afficher ».": "{s}. Tocca «Mostra tutto».",
@@ -5675,5 +5675,9 @@
 "taille": "altezza",
 "poids": "peso",
 "allergie": "allergia",
-"Sans : {0}": "Senza: {0}"
+"Sans : {0}": "Senza: {0}",
+"Poids du corps (mesure)": "Peso corporeo",
+"Moyenne (portion)": "Media",
+"{0} remplacé": "{0} {0|one:sostituito|other:sostituiti}",
+"{0} remplacés": "{0} {0|one:sostituito|other:sostituiti}"
 }
