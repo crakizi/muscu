@@ -254,6 +254,8 @@ function pnWarn(f) {
   return r.al.length ? { txt: pnDit("contient : {0}", r.al.map(pnLab).join(", ")), al: true } : { txt: pnDit("tu ne manges pas : {0}", pnLab(r.av)), al: false };
 }
 function pnFoodTag(f) { const w = pnWarn(f); return w ? ` · <span class="pnwarn${w.al ? " al" : ""}">${w.al ? "⚠︎ " : ""}${esc(w.txt)}</span>` : ""; }
+// même alerte, sur sa propre ligne : fiche avant « Ajouter » (scan, recherche, récent) et liste à vérifier après une photo (28/12)
+function pnFoodLine(f) { const w = f && pnWarn(Object.assign({}, f, foodAl(f))); return w ? `<div class="xs pnwarn${w.al ? " al" : ""}">${w.al ? "⚠︎ " : ""}${esc(w.txt)}</div>` : ""; }
 // recherche : les aliments repérés passent en bas (jamais retirés) ; allergies tout en bas
 function pnSort(res) {
   if (!Array.isArray(res) || res.length < 2) return res;

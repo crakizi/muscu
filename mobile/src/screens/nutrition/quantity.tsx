@@ -48,6 +48,7 @@ export function Quantity({ food, k, t, meal: meal0 = '', onBack, onDone }: { foo
         <Text style={[s.name, { color: t.text, flexShrink: 1 }]}>{food.name}</Text>
         <EtatPill etat={food.etat} t={t} />
       </View>
+      {!!food.warn && <Text style={[s.sub, { color: food.warn.al ? t.fn.warn : t.muted, fontWeight: food.warn.al ? '600' : '400' }]}>{food.warn.al ? '⚠︎ ' : ''}{food.warn.txt}</Text>}
       {!!food.brand && <Text style={[s.sub, { color: t.muted }]}>{food.brand}</Text>}
       <Text style={[s.sub, { color: t.muted }]}>{r0(per.kcal || 0)} kcal pour 100 g</Text>
       {!!food.source && <Text style={[s.src, { color: t.muted }]} accessibilityLabel={`Source des valeurs : ${food.source}`}>Source : {food.source}</Text>}

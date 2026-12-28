@@ -298,6 +298,7 @@ Le rangement de `.private/` est décrit dans `CLAUDE.md`, « Où sont les choses
 | `_a_supprimer` | À Vuthy de décider | rien |
 
 ## Bugs connus
+- **Allergies, à faire plus tard (28/12)** : fiche jamais redemandée à la base quand elle n'a pas d'étiquette ; frigo et « Ma semaine » jugent par le nom seul si le produit a disparu de « Mes aliments ».
 | Gravité | Domaine | Bug |
 |---|---|---|
 | Moyenne | Muscu / app iPhone | Relevé le 17/12 : en fin de séance, « Les marquer faites » peut noter, pour une ligne grise jamais touchée, une autre valeur que celle affichée dans la ligne (la fenêtre montre bien la valeur qui sera notée) |
