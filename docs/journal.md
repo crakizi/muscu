@@ -3,7 +3,7 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 ## 28/12/2026 — Publication : alertes d'allergie d'un produit scanné, et nouveau look de la séance (version `1798498190`)
-- **Accord** : Vuthy, 28/12 à 23 h 50, après images avant / après et écrans à côté des maquettes. Contenu : `correctif/etiquette-scan` jusqu'à `be3ab7c` (contient `correctif/creme-sesame`) et `claude/seance-reglages` jusqu'à `836c2b1` ; `main` d'avant : `425189c`.
+- **Accord** : Vuthy, 28/12 à 23 h 48, après images avant / après et écrans à côté des maquettes. Contenu : `correctif/etiquette-scan` jusqu'à `be3ab7c` (contient `correctif/creme-sesame`) et `claude/seance-reglages` jusqu'à `836c2b1` ; `main` d'avant : `425189c`.
 - **Allergies** : l'alerte se voit sur la fiche dès le scan, avant « Ajouter », et dans la liste après une photo ; l'étiquette d'un produit scanné suit le journal, les récents, les favoris, le frigo et les copies ; les régimes et « Je ne mange pas » lisent l'étiquette. « Crème de sésame » seule n'alerte plus pour le lait ; l'alerte sésame reste.
 - **Séance, lot 1 sur 8** : une seule liste de couleurs, bulles et reliefs, une seule série « en cours », barre de repos en grand, superset dans une seule carte. Sur l'iPhone, visible à la prochaine installation depuis le Mac.
 - **Contrôles sur les deux réunis** : 20 séries de tests, 1 536 vérifications, 0 échec ; onglets ouverts sans erreur ; démarrage sans réseau. Allergies vérifiées par deux agents : 1 320 étapes d'un produit scanné, 0 alerte perdue.
@@ -20,14 +20,14 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Fiche refaite** (photo du produit, saisie, iPhone) : sans nouvelle étiquette, celle qu'on connaissait est gardée (même code-barres, ou même nom et même marque) ; une nouvelle la remplace (`saveMyFood`). Avant, la photo l'effaçait. Une étiquette de forme inattendue ne bloque plus la recherche.
 - **Alerte visible avant « Ajouter »** : la fiche ouverte (scan, recherche, récent ; web et iPhone) et la liste à vérifier après une photo montrent la même alerte que la recherche, sous le nom (`pnFoodLine`, `quantity.tsx`). Avant, rien ne s'affichait juste après un scan. Aucun blocage, aucun nouveau texte. L'iPhone n'a pas de liste après photo.
 - **Tests** : allergies 108, recherche 755, frigo 281, huile 137, accueil 87, ajout 85, scénarios 83, profil nutrition 60, données 45, langues 41, cuisine 30, règle de sécurité de la page 21 ; règles de l'iPhone 505. Alerte vue traduite en anglais, espagnol, allemand et italien. Pas encore vue sur un iPhone.
-- Un aliment sans étiquette s'enregistre exactement comme avant. Posée sur `correctif/creme-sesame`. Touche le français : accord de Vuthy reçu (28/12 à 23 h 50).
+- Un aliment sans étiquette s'enregistre exactement comme avant. Posée sur `correctif/creme-sesame`. Touche le français : accord de Vuthy reçu (28/12 à 23 h 48).
 
 ## 28/12/2026 — Allergies : la crème de sésame seule n'alerte plus pour le lait (branche `correctif/creme-sesame`, en ligne, version `1798498190`)
 - **Décision de Vuthy (28/12)** : « Crème de sésame » toute seule est du sésame broyé (tahini), sans lait : l'alerte lait et « je ne mange pas de produits laitiers » partent, l'alerte sésame reste. Même règle en anglais, espagnol et italien.
 - **Gardé** : l'alerte lait dans un plat (« Tarte à la crème de sésame ») et quand l'étiquette d'un produit scanné annonce du lait.
 - **Réparé après la 2e vérification** : l'étiquette « lait » d'un produit scanné annule l'exception partout (allergie, régime végétalien, produits laitiers, « lactose » ou « laitages » tapés), aussi quand le produit revient en « récent » : son étiquette est relue par son nom dans « Mes aliments ». Pas d'exception non plus si le nom ou la marque contient une autre écriture ou un emoji, ni pour une fiche de famille laitière.
 - **Contrôle** : 4 langues, bases française et américaine, contre `claude/langues-3` : un seul nom change par langue, aucun aliment de la base française en français.
-- **Tests** : allergies 85 (dont 10 parcours complets : scanner, noter, rechercher à nouveau), profil nutrition 60, recherche 755, frigo 281. Posée sur la version en ligne `1798487164`. Touche le français : accord de Vuthy reçu (28/12 à 23 h 50).
+- **Tests** : allergies 85 (dont 10 parcours complets : scanner, noter, rechercher à nouveau), profil nutrition 60, recherche 755, frigo 281. Posée sur la version en ligne `1798487164`. Touche le français : accord de Vuthy reçu (28/12 à 23 h 48).
 
 ## 28/12/2026 — Publication : langues, prix et recherche plus justes (version `1798487164`)
 - **Accord** : Vuthy, 28/12 : les langues se publient sans l'attendre, une fois vérifiées par deux agents différents. Contenu : `claude/langues-3` jusqu'à `c134f0e` ; la crème de sésame viendra à part (`correctif/creme-sesame`) ; `main` d'avant : `450ffe8`.

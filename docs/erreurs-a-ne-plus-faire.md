@@ -1,6 +1,6 @@
 # Erreurs à ne plus faire
 
-_61 règles au 27/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_64 règles au 29/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi** : lire le bloc 1 au démarrage, puis le bloc qui correspond à sa tâche. Après chaque erreur (vue par Vuthy, un test ou une relecture), ajouter tout de suite une ligne : la règle à suivre, puis ce qui s'était passé.
 
@@ -40,7 +40,7 @@ _61 règles au 27/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 29/11 | Vérifier que la photo montre le bon mouvement et le bon matériel, sinon mettre la silhouette | Une variante sans photo montrait celle d'un autre matériel ; une autre photo montrait le mauvais mouvement |
 | 27/11 | Vérifier l'affichage sur Mac avec le moteur de Safari, pas seulement avec Chrome | Bande blanche et barre d'onglets mal placée dans Safari et l'app Mac, signalées par Vuthy après la publication |
 
-## 4. Tests et captures (18)
+## 4. Tests et captures (19)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -62,8 +62,9 @@ _61 règles au 27/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 01/12 | Ne jamais écrire de données personnelles en dur dans le code ni dans les captures de tests | Une relecture en a trouvé après une publication |
 | 11/12 | Essayer au simulateur iPhone toute nouveauté de l'app iPhone **avant** de publier, pas seulement les tests de données | Tri A → Z publié sans essai au simulateur (`docs/domaines/muscu.md` § 19) : la colonne de lettres est partie en ligne alors qu'une lettre lointaine tombait au mauvais endroit ; corrigé le soir même |
 | 19/12 | Un test doit sortir avec un code d'erreur quand un contrôle échoue, sinon une série de tests lancée d'un coup peut le croire vert | `testdisques.py` et `testcharge.py` finissaient sans code d'erreur même en échec ; corrigé le 19/12, le jour où le testeur a trouvé deux fonctions perdues de la séance web qu'ils vérifient |
+| 28/12 | Ouvrir chaque écran changé sur le téléphone virtuel, et le mettre à côté de sa maquette, avant de dire « fini » | L'écran de séance ne s'ouvrait pas sur Android alors que les tests étaient verts ; Vuthy a trouvé le lot 1 trop loin des maquettes |
 
-## 5. Code, données et publication (22)
+## 5. Code, données et publication (24)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -91,3 +92,5 @@ _61 règles au 27/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 27/12 | Un mot de liste terminé par « * » attrape tout ce qui commence pareil : avant de publier, lister les fiches qui alertent en plus, y compris celles qui ne devraient pas | « brochet* » faisait passer les brochettes de viande pour du poisson, et « tourte* » le tourteau pour du gluten, dans la version publiée le 27/12 |
 | 28/12 | Quand un nom d'aliment est traduit ou raccourci, comparer ses alertes d'allergie à celles du nom officiel, sur toute la base | La sauce de poisson de la base américaine s'appelait seulement « Sauce » en français : l'app disait « à vérifier » au lieu de l'interdire, en ligne du 18/12 au 28/12 |
 | 28/12 | Dans chaque langue, contrôler aussi les textes fabriqués par le code (alertes, résumés, exemples des champs), pas seulement les dictionnaires | L'alerte « contient : lait » restait en français dans l'app en anglais ; le test automatique ne la voyait pas, la deuxième vérification l'a trouvée |
+| 28/12 | Une étiquette d'allergène lue une fois doit suivre l'aliment partout : noté, revu en « récent », copié, sorti du frigo, refait par photo | Un produit scanné perdait son étiquette une fois noté : revenu en « récent », il n'alertait plus |
+| 28/12 | Avant de retirer une fausse alerte, vérifier que l'étiquette du produit passe avant l'exception | La première version de « Crème de sésame » effaçait l'alerte lait d'un produit scanné qui en contient ; vue par la deuxième vérification, jamais en ligne |
