@@ -51,7 +51,7 @@ SOURCES = {
     'sha256': '12b7a6ba62807ec9b301eb276f897dc85f99b2292311618dec3749a12d984c91'},
 }
 # date écrite dans chaque fichier ; la changer (et AL_VERSION dans aliments.js) quand son contenu change : les appareils le rechargent
-FABRIQUE = {'fr': '2026-12-18', 'us': '2026-12-27', 'gb': '2026-12-27', 'de': '2026-12-27'}
+FABRIQUE = {'fr': '2026-12-18', 'us': '2026-12-28', 'gb': '2026-12-27', 'de': '2026-12-27'}
 # Ce qui est écrit dans chaque fichier de pays (affiché dans Profil › « Sources des données » au lot L2).
 CITATIONS = {
   'ciq': {'nom': 'Table Ciqual 2025 (Anses)', 'citation': 'Anses. 2025. Table de composition nutritionnelle des aliments Ciqual',

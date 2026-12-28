@@ -1194,6 +1194,7 @@ oil+almond = d'amande
 oil+flaxseed = de lin
 noodles+soba = soba
 sauce+oyster = d'huître
+sauce+fish = de poisson (nuoc-mâm)
 chard = Blettes|fp
 chives = Ciboulette|f
 celeriac = Céleri-rave|m

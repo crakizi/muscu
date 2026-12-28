@@ -220,7 +220,7 @@ Décision Nutrition/Cuisine n° 1 du 18/12 et conseil Q42. Branche `claude/nutri
 
 **Fait (18/12)**
 - `dev/src/aliments.js` (nouveau, inclus dans la page juste avant `profilnut.js`) : charge `aliments/<pays>.json` une seule fois, puis le garde sur l'appareil (IndexedDB `muscu_aliments`, comme les photos) ; relit l'appareil au lancement suivant, sans réseau ; nouveau téléchargement seulement si `AL_VERSION` change (= « fabrique » des fichiers, vérifié par `test_aliments.py`). Seul le pays choisi est chargé (Espagne : `fr.json` + `es.json`).
-- Pays : `profile.country` (le même champ que les magasins et la monnaie du lot L3), sinon la région du téléphone (`pnRegion`). Profil › Mon profil nutrition › carte « Pays des aliments » (France, États-Unis, Espagne) avec une ligne d'état (« 3 323 aliments · Anses, Table Ciqual 2025 · gardée sur ton appareil · deviné d'après ton téléphone ») et « Sources des données » (citation, licence et date de chaque source, Open Food Facts ODbL).
+- Pays : `profile.country` (le même champ que les magasins et la monnaie du lot L3), sinon la région du téléphone (`pnRegion`). Profil › Mon profil nutrition › carte « Pays des aliments » (France, États-Unis, Espagne ; Royaume-Uni et Allemagne depuis le 28/12) avec une ligne d'état (« 3 323 aliments · Anses, Table Ciqual 2025 · gardée sur ton appareil · deviné d'après ton téléphone ») et « Sources des données » (citation, licence et date de chaque source, Open Food Facts ODbL).
 - Recherche (`searchFoods` enveloppée, puis `pnSort` du L3 par-dessus : « je ne mange pas » et allergies toujours en bas, jamais cachés) : récents, mes aliments, puis la base notée (nom qui commence par le mot, aliments bruts avant les plats, noms courts) ; « cuit » trouve aussi « grillé/poêlé » ; pluriels ; ancien nom de l'app comme mot de recherche (« blanc de poulet » → « Poulet, filet sans peau grillé/poêlé »), sa portion type suit (œuf = 60 g). Espagne : nom espagnol de la fiche (406) et mots de `es.json`.
 - Fiche : pastille CRU / CUIT (liste et fiche), « Source : Anses, Table Ciqual 2025 » / « USDA FoodData Central » / « Open Food Facts (licence ODbL) » / « Mes aliments ». Un récent garde sa source (`osrc`, ajouté dans `recentFoods`, `core.js`).
 - Les 86 anciens aliments : secours tant que la base n'est pas là ; ensuite les 83 qui ont une fiche ne sont plus proposés (doublons) mais restent dans `allFoods()` pour le frigo et les recettes (mêmes noms qu'avant) ; whey, créatine, queso fresco gardés partout.
@@ -236,7 +236,7 @@ Décision Nutrition/Cuisine n° 1 du 18/12 et conseil Q42. Branche `claude/nutri
 - L'app iPhone a toujours besoin d'internet pour s'ouvrir (écran « Pas de connexion », déjà connu) : la base marche hors ligne une fois l'app ouverte, et au lancement si la page vient du cache ; testé au simulateur avec les fichiers de la base inaccessibles (base relue sur le téléphone).
 - Navigateur ou téléphone réglé en anglais américain → base américaine (noms traduits « catalogue », § 15).
 - ~~Le frigo retire un aliment par son nom : un aliment du frigo noté sous un ancien nom n'est pas retiré quand on mange la fiche Ciqual (nom différent).~~ Corrigé le 18/12 (lot L5, § 17).
-- Pas d'autre pays que France, États-Unis, Espagne.
+- Pays : France, États-Unis, Espagne, et depuis le 28/12 le Royaume-Uni (2 506 aliments, CoFID 2021) et l'Allemagne (4 971 aliments, BLS 4.0). Détail : `journal.md`, 28/12.
 
 **Prochaines étapes**
 - Vuthy : essayer « riz », « poulet », « pollo » sur son iPhone, dire si l'ordre des résultats lui va et valider V212 à V219.

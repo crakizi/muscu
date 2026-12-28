@@ -4550,7 +4550,7 @@
 "Je n'ai pas trouvé de repas qui revient souvent.": "No he encontrado comidas que repitas a menudo.",
 "Note tes repas quelques jours : la prochaine semaine gardera tes habitudes.": "Registra tus comidas unos días: la próxima semana mantendrá tus hábitos.",
 "Ce que tu ne prends jamais": "Lo que nunca tomas",
-"Il manque ton {s} : ces objectifs sont des moyennes.": "Falta tu {s}: estos objetivos son promedios.",
+"Il manque ton {s} : ces objectifs sont des moyennes.": "Faltan datos: {s}. Estos objetivos son promedios.",
 "Pas assez d'aliments": "No hay suficientes alimentos",
 "Je n'y arrive pas avec ces réglages": "No lo consigo con estos ajustes",
 "La base d'aliments n'est pas encore chargée. Réessaie dans un instant.": "La base de alimentos aún no se ha cargado. Inténtalo de nuevo en un momento.",
@@ -5679,5 +5679,14 @@
 "Poids du corps (mesure)": "Peso corporal",
 "Moyenne (portion)": "Mediana",
 "{0} remplacé": "{0} {0|one:reemplazado|other:reemplazados}",
-"{0} remplacés": "{0} {0|one:reemplazado|other:reemplazados}"
+"{0} remplacés": "{0} {0|one:reemplazado|other:reemplazados}",
+"hier": "ayer",
+"fait hier": "hecho ayer",
+"fait aujourd'hui": "hecho hoy",
+"jamais fait": "nunca hecho",
+"{0} j / semaine": "{0} {0|one:día|other:días} por semana",
+"Tour de taille (nombril) {0} cm": "Cintura (ombligo) {0} cm",
+"Tour de taille (nombril) -{0} cm": "Cintura (ombligo) -{0} cm",
+"Tour de taille (nombril) +{0} cm": "Cintura (ombligo) +{0} cm",
+"Tour de taille (nombril) −{0} cm": "Cintura (ombligo) −{0} cm"
 }
