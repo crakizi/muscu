@@ -117,14 +117,21 @@ function foodSeen(seen, f) {
   if (s && (!b || s.has("") || s.has(b))) return true;
   if (s) s.add(b); else seen.set(k, new Set([b])); return false;
 }
-// Étiquette (allergènes) d'un produit scanné : elle suit la ligne du journal, les récents et les favoris (28/12). Ligne d'avant : retrouvée par nom et marque dans « Mes aliments ».
-const foodAl = f => f && Array.isArray(f.allergens) && f.allergens.length ? { allergens: f.allergens } : {};
+// Étiquette (allergènes) d'un produit scanné : elle suit la ligne du journal, les récents et les favoris (28/12).
+// Sans la sienne (ligne d'avant, produit sorti du frigo) : celle du produit de « Mes aliments », même nom et même marque (sans marque : le nom). Une fiche de nos bases n'en a pas.
+var _foodEt = { r: null, m: null };
+function foodAl(f) {
+  if (!f || !f.name) return {}; if (Array.isArray(f.allergens) && f.allergens.length) return { allergens: f.allergens }; if (foodFid(f)) return {};
+  const r = myFoods();
+  if (_foodEt.r !== r) { const m = new Map(), met = (k, t) => m.set(k, [...new Set([...(m.get(k) || []), ...t])]);
+    Object.values(r).forEach(x => { if (!x || !x.name || !Array.isArray(x.allergens) || !x.allergens.length) return; met(x.name, x.allergens); if (x.brand) met(x.name + "|" + x.brand, x.allergens); }); _foodEt = { r, m }; }
+  const t = _foodEt.m.get(f.brand ? f.name + "|" + f.brand : f.name); return t ? { allergens: t } : {};
+}
 function recentFoods() {
-  const et = new Map(); Object.values(myFoods()).forEach(f => { if (!f || !f.name || !foodAl(f).allergens) return; const k = f.name + "|" + (f.brand || ""); et.set(k, { allergens: [...new Set([...(et.has(k) ? et.get(k).allergens : []), ...f.allergens])] }); });
   const ks = Store.ids("d-").sort().reverse().slice(0, 21); const seen = new Map(); const out = [];
   ks.forEach(k => (Store.get(k).entries || []).slice().reverse().forEach(e => {
     if (!e.per100 || e.oilOf || e.suppOf || foodSeen(seen, { name: e.name, fid: e.fid })) return; // oilOf : huile de cuisson liée à un aliment (huile.js) ; suppOf : whey cochée (complements.js)
-    out.push({ id: "r-" + (out.some(x => x.name === e.name) ? e.fid + "-" : "") + e.name, fid: e.fid || "", name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", osrc: e.src || "", lastG: e.g, ...(foodAl(e).allergens ? foodAl(e) : et.get(e.name + "|" + (e.brand || ""))) }); // osrc : source de la fiche (« Source : … », aliments.js)
+    out.push({ id: "r-" + (out.some(x => x.name === e.name) ? e.fid + "-" : "") + e.name, fid: e.fid || "", name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", osrc: e.src || "", lastG: e.g, ...foodAl(e) }); // osrc : source de la fiche (« Source : … », aliments.js)
   }));
   return out;
 }

@@ -225,7 +225,10 @@ const pnMorceaux = s => { const p = pnTr() && typeof alFrMots === "function" && 
 const PN_SESAME = /^(creme de sesame|sesame cream|crema d[ei] sesamo)$/, PN_LAIT = /milk|lait|lact|leche|latte|milch|dairy/i;
 function pnSesame(f) {
   if (!PN_SESAME.test(pnNorm(f.name)) || !/^[\p{Script=Latin}\p{M}\s'’.-]+$/u.test(f.name) || /(?!\p{Script=Latin})\p{L}|\p{Emoji_Presentation}/u.test(f.brand || "")) return false;
-  const x = pnMiens().get(pnNorm(f.name)); return ![...(f.allergens || []), ...(x ? x.al : [])].some(t => PN_LAIT.test(t));
+  const x = pnMiens().get(pnNorm(f.name));
+  // aliment récent dont on ne retrouve ni la fiche ni le produit (effacé, renommé dans « Mes aliments ») : étiquette inconnue, l'alerte par le nom reste
+  if (f.src === "récent" && !foodFid(f) && !(f.allergens || []).length && !(x && (!f.brand || x.br.has(f.brand)))) return false;
+  return ![...(f.allergens || []), ...(x ? x.al : [])].some(t => PN_LAIT.test(t));
 }
 function pnFlags(f) {
   if (!f || !f.name) return null;
@@ -267,7 +270,7 @@ function pnSort(res) {
 var _pnIx = { r: null, m: null }, _pnJm = { k: null, m: null, al: null }, _pnBrut = null;
 function pnMiens() { // nom → étiquettes des produits de ce nom ; sur : la composition est connue pour tous
   const r = myFoods(); if (_pnIx.r === r) return _pnIx.m; const m = new Map();
-  Object.values(r).forEach(f => { const k = pnNorm(f && f.name); if (!k) return; const o = m.get(k) || { al: new Set(), off: false, sur: true }, t = Array.isArray(f.allergens) ? f.allergens : []; t.forEach(a => o.al.add(a)); if (f.src === "off" || f.barcode) { o.off = true; if (!t.length) o.sur = false; } m.set(k, o); });
+  Object.values(r).forEach(f => { const k = pnNorm(f && f.name); if (!k) return; const o = m.get(k) || { al: new Set(), br: new Set(), off: false, sur: true }, t = Array.isArray(f.allergens) ? f.allergens : []; t.forEach(a => o.al.add(a)); o.br.add(f.brand || ""); if (f.src === "off" || f.barcode) { o.off = true; if (!t.length) o.sur = false; } m.set(k, o); });
   _pnIx = { r, m }; return m;
 }
 // aliments bruts (un seul ingrédient), au singulier : seul mot « aliment » du nom, avec des mots de coupe, de cuisson ou de couleur.
@@ -291,8 +294,8 @@ function pnBrut(name) {
 }
 function pnUn(f) { // un seul aliment
   const M = pnMiens(), pr = pnPrefs(), A = typeof AL !== "undefined" ? AL.foods : null; if (_pnJm.k !== pr.sig || _pnJm.m0 !== M || _pnJm.a !== A) _pnJm = { k: pr.sig, m0: M, a: A, m: new Map() };
-  const t0 = Array.isArray(f.allergens) ? f.allergens : [], k = f.name + "|" + (f.brand || "") + "|" + t0.join(",") + "|" + (f.src === "off" ? 1 : 0), v = _pnJm.m.get(k); if (v) return v;
-  const x = M.get(pnNorm(f.name)), w = pnFlags({ name: f.name, fid: foodFid(f), brand: f.brand, allergens: [...new Set([...t0, ...(x ? x.al : [])])] }) || { al: [], av: null };
+  const t0 = Array.isArray(f.allergens) ? f.allergens : [], k = f.name + "|" + (f.brand || "") + "|" + t0.join(",") + "|" + (f.src === "off" ? 1 : f.src === "récent" ? 2 : 0), v = _pnJm.m.get(k); if (v) return v;
+  const x = M.get(pnNorm(f.name)), w = pnFlags({ name: f.name, fid: foodFid(f), src: f.src, brand: f.brand, allergens: [...new Set([...t0, ...(x ? x.al : [])])] }) || { al: [], av: null };
   const r = { al: w.al, av: w.av, doute: !w.al.length && pr.al.size > 0 && !t0.length && (x && x.off ? !x.sur : f.src === "off" || !pnBrut(f.name)) };
   if (_pnJm.m.size > 3000) _pnJm.m.clear(); _pnJm.m.set(k, r); return r;
 }
