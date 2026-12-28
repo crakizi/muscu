@@ -22,7 +22,7 @@ const LANGS = [
   { code: "sv-SE", name: "Svenska", region: "Sverige", dec: "," },
   { code: "tr-TR", name: "Türkçe", region: "Türkiye", dec: ",", th: "." }];
 // Langues dont le dictionnaire est prêt (les autres apparaissent quand leur étape est livrée).
-const LANGS_READY = ["fr-FR", "en-US", "en-GB"];
+const LANGS_READY = ["fr-FR", "en-US", "en-GB", "es-ES", "es-MX"];
 const I18N = { lang: "fr-FR", chain: [], miss: new Map(), seen: new WeakMap(), obs: null, done: new Set(), loaded: {}, ready: null, contentReady: null }; // done : textes déjà traduits (ne pas les retraduire)
 
 // Langue la plus proche parmi les langues prêtes : exacte, puis même langue (fr-BE → fr-FR, en-AU → en-GB), sinon anglais.
