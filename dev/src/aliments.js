@@ -6,7 +6,7 @@
 // Rien ne se perd : les lignes déjà notées gardent leurs valeurs (rien n'est recalculé), « Mes aliments », favoris, récents
 // et produits scannés ne changent pas ; la base n'est jamais écrite dans Store, donc jamais envoyée dans Supabase.
 const AL_VERSION = { fr: "2026-12-18", us: "2026-12-27", gb: "2026-12-27", de: "2026-12-27" }; // = « fabrique » de chaque fichier de dev/aliments/ (vérifié par dev/tools/test_aliments.py)
-const AL_MOTS_V = "2026-12-28"; // à changer quand mots.json change : il est alors repris une fois
+const AL_MOTS_V = "2026-12-28b"; // à changer quand mots.json change : il est alors repris une fois
 const AL = { key: null, state: "idle", foods: null, hay: null, byName: null, es: null, pays: null, n: 0, p: null, mem: {} };
 // les 86 anciens aliments (data.js) → leur fiche Ciqual (dev/tools/aliments_corresp.json) : « b6 » ↔ « ciq:6200 ».
 // L'ancien nom reste un mot de recherche de la nouvelle fiche, et sa portion type (œuf = 60 g…) la suit.
@@ -170,7 +170,7 @@ const _alFr = new Map();
 // nom montré dans la langue de l'appli → nom français de la fiche (« Pargo, cocinado » → « Vivaneau, cuit »), refait quand la langue change (28/12)
 function alInverse(name) {
   if (typeof I18N !== "object" || !I18N.chain.length || !AL.foods) return null;
-  const k = I18N.lang + "|" + AL.key + "|" + Object.keys(I18N.loaded).join(); if (!AL.inv || AL.inv.k !== k) { const m = new Map(); AL.foods.forEach(f => { const n = alNom(f.name).toLowerCase(); if (n !== f.name.toLowerCase() && !m.has(n)) m.set(n, f.name); }); AL.inv = { k, m }; }
+  const k = I18N.lang + "|" + AL.key + "|" + Object.keys(I18N.loaded).join(); if (!AL.inv || AL.inv.k !== k) { const m = new Map(); AL.foods.forEach(f => { const n = alNom(f.name).toLowerCase(); if (n !== f.name && !m.has(n)) m.set(n, f.name); }); AL.inv = { k, m }; }
   return AL.inv.m.get(String(name).trim().toLowerCase()) || null;
 }
 function alFr(name) {
@@ -178,7 +178,7 @@ function alFr(name) {
   const k = I18N.lang + AL.pays + "|" + name; if (_alFr.has(k)) return _alFr.get(k);
   const ex = alInverse(name); if (ex) { _alFr.set(k, ex); return ex; } // nom exact d'une fiche traduite : son nom français
   const w = alToks(name), out = []; let vu = false;
-  const look = s => { for (const l of alMain()) { const M = AL.mots[l] || {}; for (const x of [s, s.replace(/ies$/, "y"), s.replace(/(o|sh|ch)es$/, "$1"), s.replace(/([nrld])es$/, "$1"), s.replace(/ces$/, "z"), s.replace(/s$/, ""), s + "s"]) if (Object.prototype.hasOwnProperty.call(M, x)) return M[x][0]; } return null; };
+  const look = s => { for (const l of alMain()) { const M = AL.mots[l] || {}; for (const x of [s, s.replace(/ies$/, "y"), s.replace(/(o|sh|ch)es$/, "$1"), s.replace(/([nrld])es$/, "$1"), s.replace(/ces$/, "z"), s.replace(/s$/, ""), s + "s"].concat(l === "de" ? [s.replace(/e$/, ""), s.replace(/n$/, ""), s.replace(/en$/, "")] : [])) if (Object.prototype.hasOwnProperty.call(M, x)) return M[x][0]; if (l === "de" && s.length > 7 && !s.includes(" ")) for (let i = 3; i <= s.length - 4; i++) for (const x of [s.slice(i), s.slice(i).replace(/e?n$/, "")]) if (x.length > 3 && Object.prototype.hasOwnProperty.call(M, x)) return M[x][0]; } return null; }; // mots allemands collés : « Erdbeerjoghurt » se lit par sa fin (28/12)
   for (let i = 0; i < w.length;) { let n = Math.min(4, w.length - i), t = null; for (; n > 0; n--) { t = look(w.slice(i, i + n).join(" ")); if (t) break; } if (t) { vu = true; out.push(t); i += n; } else out.push(w[i++]); }
   const r = vu ? out.join(" ") : name; if (_alFr.size > 3000) _alFr.clear(); _alFr.set(k, r); return r;
 }
