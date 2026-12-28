@@ -79,7 +79,7 @@ function svChooseHTML() {
   const I = typeof progInfo === "function" ? progInfo() : null, nx = I && I.next, P = program(), names = Object.keys(P);
   const hab = typeof lieuHabituel === "function" ? lieuHabituel() : null, sl = S.svLieu && S.svLieu.day === todayKey() ? S.svLieu.lieu : hab;
   const lieuOn = !!hab && typeof lieuJourSet === "function", lieuN = k => (SALLE_LIEUX.find(x => x[0] === k) || [k, k])[1];
-  const pills = `<div class="svpills">${I ? `<button class="pchip svchip" data-act="tab" data-v="progs" aria-label="Programme actif : ${esc(I.name)}. Changer de programme">${esc(I.name)}${I.week ? ` · semaine ${I.week}` : ""} ⌄</button>` : ""}
+  const pills = `<div class="svpills">${I ? `<button class="pchip svchip" data-act="tab" data-v="progs" aria-label="Programme actif : ${esc(I.name)}. Changer de programme">${esc(I.name)}${I.week ? ` · semaine ${I.week}` : ""} ${svChev()}</button>` : ""}
     ${lieuOn ? `<button class="svlieu" data-act="svLieuAsk" aria-haspopup="dialog" aria-label="Lieu de la prochaine séance : ${esc(lieuN(sl))}. Changer">${MS_EMO[sl] || ""} ${esc(lieuN(sl))} ▾</button>` : ""}</div>`;
   const card = n => { const k = (P[n].ex || []).length; return `<div class="phero svcard" data-u="muscu"><div class="pname">${esc(n)}</div>
     ${k ? `<button class="svvoir" data-act="svPreview" data-v="${esc(n)}">${k} exercice${k > 1 ? "s" : ""} · <u>voir les exercices ›</u></button>` : `<div class="psub">0 exercice</div>`}
@@ -198,6 +198,8 @@ function svCur(w) {
     else { const r = rows.findIndex(x => !x.logged); if (r >= 0) cur = { i: k, row: r }; } }
   if (S._svC && S._svC.w === w._id) S._svC.cur = cur; return cur;
 }
+// petite flèche dessinée (le caractère « ⌄ » tombait trop bas sur Windows) ; up : vers le haut
+const svChev = up => `<svg class="svchv${up ? " up" : ""}" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 4.2 6 8l3.8-3.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const svSSTitle = n => (n === 2 ? "Superset, repos après les deux" : n === 3 ? "Superset, repos après les trois" : `Superset, repos après les ${n}`);
 // un superset : une seule carte, un tour = une ligne par exercice ; tours finis pliés (on touche pour changer un chiffre)
 function svSSHTML(w, g) {
@@ -208,8 +210,8 @@ function svSSHTML(w, g) {
   const tours = sxTours(w.ex, g[0], k => (by[k] ? by[k].rows.filter(r => r.kind !== "w").length : 0)).map(T => Object.assign(T, { lines: T.lines.filter(l => by[l.i]) })).filter(T => T.lines.length);
   const warm = P.flatMap(p => p.rows.map((r, k) => (r.kind === "w" ? line(p.i, k) : "")).filter(Boolean));
   const body = tours.map(T => { const key = `${G}:${T.t}`, rowsOf = T.lines.map(l => [l.i, svWorkRow(by[l.i].rows, T.t)]).filter(x => x[1] != null), fin = rowsOf.every(([i, k]) => by[i].rows[k].logged);
-    if (fin && !open[key]) return `<button class="svtf" data-act="ssFold" data-v="${key}" aria-expanded="false" aria-label="Tour ${T.t + 1}, fini. Toucher pour changer un chiffre"><span class="svok on">✓</span><b>Tour ${T.t + 1}</b><span class="svtfv">${rowsOf.length > 2 ? `${rowsOf.length} séries` : rowsOf.map(([i, k]) => esc(by[i].c.fmt(by[i].c.sets[by[i].rows[k].idx]))).join("&ensp;")}</span><i aria-hidden="true">⌄</i></button>`;
-    return `<div class="svtour${fin ? " fin" : ""}"><button class="svtt" data-act="${fin ? "ssFold" : "ssTour"}" data-v="${key}" data-g="${g[0]}" data-t="${T.t}" ${fin ? `aria-expanded="true"` : ""} aria-label="Tour ${T.t + 1}${fin ? ". Replier" : ". Type de série, retirer ce tour"}"><span>Tour ${T.t + 1}</span><i aria-hidden="true">${fin ? "⌃" : "⋯"}</i></button>${rowsOf.map(([i, k]) => line(i, k)).join("")}</div>`; }).join("");
+    if (fin && !open[key]) return `<button class="svtf" data-act="ssFold" data-v="${key}" aria-expanded="false" aria-label="Tour ${T.t + 1}, fini. Toucher pour changer un chiffre"><span class="svok on">✓</span><b>Tour ${T.t + 1}</b><span class="svtfv">${rowsOf.length > 2 ? `${rowsOf.length} séries` : rowsOf.map(([i, k]) => esc(by[i].c.fmt(by[i].c.sets[by[i].rows[k].idx]))).join("&ensp;")}</span><i aria-hidden="true">${svChev()}</i></button>`;
+    return `<div class="svtour${fin ? " fin" : ""}"><button class="svtt" data-act="${fin ? "ssFold" : "ssTour"}" data-v="${key}" data-g="${g[0]}" data-t="${T.t}" ${fin ? `aria-expanded="true"` : ""} aria-label="Tour ${T.t + 1}${fin ? ". Replier" : ". Type de série, retirer ce tour"}"><span>Tour ${T.t + 1}</span><i aria-hidden="true">${fin ? svChev(1) : "⋯"}</i></button>${rowsOf.map(([i, k]) => line(i, k)).join("")}</div>`; }).join("");
   const extra = P.map(p => { const e = p.X.e, note = e.note || lastNote(e.id, w._id) || ""; return `${typeof riskLineHTML === "function" ? riskLineHTML(e.id, p.i) : ""}${typeof lieuLineHTML === "function" ? lieuLineHTML(e.id, p.i) : ""}${note ? `<div class="svnoteex xs mut">✎ ${esc(p.X.name)} : ${esc(note)}</div>` : ""}`; }).join("");
   return `<div class="svblk svss" data-ss="${esc(G)}"><div class="svssh"><span class="svsst">${svSSTitle(g.length)}</span><button class="svdots" data-act="ssMenu" data-i="${g[0]}" aria-label="Options du superset">⋯</button></div>${extra}
     <div class="svssb">${warm.length ? `<div class="svtour"><div class="svtt"><span>Échauffement</span></div>${warm.join("")}</div>` : ""}${body}
@@ -261,7 +263,7 @@ function svPadHTML(w) {
   return `<div class="svpad" data-u="muscu" role="group" aria-label="Pavé numérique"><div class="svpadtop"><span>${col.lab} · ${esc(kname)}</span>${plate ? `<span class="svplate">${esc(plate)}</span>` : ""}</div>
     ${showRir && r.kind !== "w" ? `<div class="svrir"><span>RIR</span>${[0, 1, 2, 3, 4].map(v => `<button class="${r.rir === v ? "on" : ""}" data-act="svRir" data-v="${v}" role="radio" aria-checked="${r.rir === v}" aria-label="${v === 4 ? "4 ou plus" : v} répétitions en réserve">${v === 4 ? "4+" : v}</button>`).join("")}</div>` : ""}
     <div class="svgrid"><div class="svcol3">${["1", "2", "3", "4", "5", "6", "7", "8", "9"].map(k => key(k, k)).join("")}${pf === "rp" ? key("+", "+", "plus : mini-série suivante") : int ? `<button class="svkey dim" disabled aria-label="virgule">,</button>` : key(",", pf === "min" ? ":" : ",", pf === "min" ? "deux points, puis les secondes" : "virgule")}${key("0", "0")}${key("⌫", "⌫", "effacer")}</div>
-      <div class="svcol1"><button class="svkey" data-act="svPadClose" aria-label="Fermer le pavé">⌄</button><button class="svkey sm" data-act="svStep" data-v="-1" aria-label="moins ${SVR.fmtNum(step)}">${sl(-1)}</button><button class="svkey sm" data-act="svStep" data-v="1" aria-label="plus ${SVR.fmtNum(step)}">${sl(1)}</button><button class="svkey go" data-act="svNext" aria-label="Case suivante">→</button></div></div></div>`;
+      <div class="svcol1"><button class="svkey" data-act="svPadClose" aria-label="Fermer le pavé">${svChev()}</button><button class="svkey sm" data-act="svStep" data-v="-1" aria-label="moins ${SVR.fmtNum(step)}">${sl(-1)}</button><button class="svkey sm" data-act="svStep" data-v="1" aria-label="plus ${SVR.fmtNum(step)}">${sl(1)}</button><button class="svkey go" data-act="svNext" aria-label="Case suivante">→</button></div></div></div>`;
 }
 function svCol(i, field) { const w = svW(); return SVR.colsOf(mtOf(w.ex[i].id)).find(c => c.f === field) || { f: field }; }
 const svPf = (i, row, field) => svPfOf(svRows(i)[row], svCol(i, field));

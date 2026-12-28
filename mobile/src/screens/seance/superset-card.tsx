@@ -14,6 +14,7 @@ import { goalTag } from '@/data/seance-extra';
 import { kindSay, moreLastTime, type Row, startLine, variantLine } from '@/data/seance-rows';
 import { sxTours, type TourEx } from '@/data/superset-tours';
 import { isLb, wTxt } from '@/data/unites';
+import { Chevron } from '@/screens/seance/chevron';
 import { exActions, restTxt } from '@/screens/seance/ex-actions';
 import { type ChronoOn, ExInfo, RecBubble, RemoveAction, RowCells } from '@/screens/seance/exercise-block';
 import { kindLook, type Look, relief } from '@/screens/seance/look';
@@ -74,8 +75,8 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
     return (
       <View key={key}>
         <ReanimatedSwipeable ref={r => { swipes.current[key] = r; }} friction={2} rightThreshold={40} overshootRight={false}
-          renderRightActions={() => <RemoveAction L={L} label={`Retirer la série ${row.label} de ${m.ex.name}`} onPress={() => { swipes.current[key]?.close(); setTimeout(() => onRemove(m.i, k), 250); }} />}>
-          <View style={{ backgroundColor: L.panneauPlein }}><View style={[s.line, on && relief.enCours(L)]} accessibilityLabel={say} accessibilityState={{ selected: on }}>
+          renderRightActions={progress => <RemoveAction L={L} progress={progress} label={`Retirer la série ${row.label} de ${m.ex.name}`} onPress={() => { swipes.current[key]?.close(); setTimeout(() => onRemove(m.i, k), 250); }} />}>
+          <View><View style={[s.line, on && relief.enCours(L)]} accessibilityLabel={say} accessibilityState={{ selected: on }}>
             <Pressable onPress={() => onNum(m.i, k)} style={s.who} accessibilityRole="button"
               accessibilityLabel={`${say}${rec ? ` Record : ${REC_WHY[rec]}.` : ''} Type de série${rec ? ' et record' : ''}, retirer la série`}>
               <ExThumb size={40} uri={m.ex.img} exId={m.ex.id} t={t} />
@@ -128,7 +129,7 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
                   <View style={[s.okDot, relief.fait(L)]}><Text style={[s.okTxt, { color: L.surFait }]}>✓</Text></View>
                   <Text style={[s.foldT, { color: L.texte }]}>{tr(`Tour ${n}`)}</Text>
                   <Text style={[s.foldS, { color: L.faitTexte }]} numberOfLines={1}>{sum}</Text>
-                  <Text style={[s.chev, { color: L.doux }]}>⌄</Text>
+                  <Chevron color={L.doux} />
                 </Pressable>
               );
             }
@@ -136,7 +137,7 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
               <View key={T.t} style={[s.tour, relief.panneau(L)]}>
                 {done
                   ? <Pressable onPress={toggle} style={s.tourHead} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: true }} accessibilityLabel={`${tr(`Tour ${n}`)}. Replier`}>
-                      <Text style={[s.tourT, { color: L.doux, flex: 1 }]}>{tr(`Tour ${n}`)}</Text><Text style={[s.chev, { color: L.doux, paddingRight: space[3] }]}>⌃</Text>
+                      <Text style={[s.tourT, { color: L.doux, flex: 1 }]}>{tr(`Tour ${n}`)}</Text><View style={s.chevUp}><Chevron color={L.doux} up /></View>
                     </Pressable>
                   : <Text style={[s.tourT, { color: L.doux }]}>{tr(`Tour ${n}`)}</Text>}
                 {lines.map(x => line(x.m, x.k))}
@@ -168,7 +169,7 @@ const s = StyleSheet.create({
   okTxt: { fontSize: font.xs, fontWeight: '900' },
   foldT: { fontSize: font.md, fontWeight: '800' },
   foldS: { flex: 1, textAlign: 'right', fontSize: font.md, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  chev: { fontSize: font.lg, fontWeight: '700' },
+  chevUp: { paddingRight: space[3], paddingBottom: space[1] },
   tour: { borderRadius: 18, overflow: 'hidden', paddingVertical: space[2] },
   tourHead: { flexDirection: 'row', alignItems: 'center' },
   tourT: { fontSize: font.sm, fontWeight: '700', paddingHorizontal: space[3], paddingBottom: space[1] },

@@ -2,8 +2,9 @@
 // dev/src/look-seance.json (modes « sombre » et « clair », mêmes noms), recopiée ici par dev/tools/look_sync.py
 // (src/data/look-seance.json : ne jamais la modifier à la main). Tout recolorer = changer cette liste, rien d'autre.
 // Aucune couleur en dur dans src/screens/seance/ : on passe par useLook() et par les reliefs ci-dessous.
-// Les reliefs sont des aplats (fond, trait, ombre) : pas de dégradé tant que l'app n'a pas d'outil de dégradé installé ;
-// le jour où il y en a un, seul ce fichier change (les paires « …Haut » / « …Bas » de la liste sont déjà là).
+// Les fondus (lot 1, corrections du 28/12) : le dégradé intégré à React Native (style « backgroundImage », écrit en tableau :
+// rien à faire lire à l'app, aucun paquet en plus). Un seul outil, fondu(L, 'bulle'), et la table FONDUS dit quel couple
+// « …Haut » / « …Bas » de la liste va où, avec le même angle que le web (dev/src/seancelook.css).
 import { type TextStyle, useColorScheme, type ViewStyle } from 'react-native';
 
 import look from '@/data/look-seance.json';
@@ -15,20 +16,53 @@ export const lookOf = (dark: boolean): Look => (dark ? look.sombre : look.clair)
 // Le mode suit celui de l'iPhone (comme tous les écrans natifs : useTokens → useColorScheme).
 export function useLook(): Look { return lookOf(useColorScheme() === 'dark'); }
 
-// Reliefs : une seule écriture par forme (bulle, panneau, case creusée, bouton, touche…)
+// Fondus : [couleur du haut, couleur du bas, angle en degrés, fin du fondu]. Mêmes couples et mêmes angles que le web.
+type Cle = keyof Look;
+const FONDUS = {
+  hero: ['heroHaut', 'heroBas', 150], heroBouton: ['heroBoutonHaut', 'heroBoutonBas', 180],
+  bulle: ['bulleHaut', 'bulleBas', 150, '60%'], panneau: ['panneauHaut', 'panneauBas', 170],
+  bouton: ['boutonHaut', 'boutonBas', 180], touche: ['toucheHaut', 'toucheBas', 170], clavier: ['clavierHaut', 'clavierBas', 175], feuille: ['feuilleHaut', 'feuilleBas', 175],
+  repos: ['reposHaut', 'reposBas', 165], reposBouton: ['reposBoutonHaut', 'reposBoutonBas', 180],
+} as const satisfies Record<string, readonly [Cle, Cle, number, string?]>;
+export type Fondu = keyof typeof FONDUS;
+type Image = Exclude<ViewStyle['backgroundImage'], string | undefined>[number];
+const ligne = (L: Look, q: Fondu): Image => { const [haut, bas, angle, fin] = FONDUS[q] as readonly [Cle, Cle, number, string?];
+  return { type: 'linear-gradient', direction: `${angle}deg`, colorStops: [{ color: L[haut] }, fin ? { color: L[bas], positions: [fin] } : { color: L[bas] }] }; };
+// la lueur de la grande carte « Prochaine séance » : un halo en haut à droite, posé sur son fondu
+const halo = (L: Look): Image => ({ type: 'radial-gradient', shape: 'ellipse', size: { x: '90%', y: '120%' }, position: { left: '78%', top: '20%' },
+  colorStops: [{ color: L.heroLueur }, { color: 'transparent', positions: ['70%'] }] });
+export const fondu = (L: Look, q: Fondu): ViewStyle => ({ backgroundImage: q === 'hero' ? [halo(L), ligne(L, q)] : [ligne(L, q)] });
+
+// Reliefs : une seule écriture par forme (bulle, panneau, case creusée, bouton, touche…). Les formes opaques gardent aussi leur
+// couleur du bas en fond uni, sous le fondu : l'ombre reste nette, et sans le fondu la forme garde sa couleur.
+const ombreTouche = (L: Look): ViewStyle => ({ boxShadow: [{ inset: true, offsetX: 0, offsetY: 1, blurRadius: 0, color: L.toucheReflet }, { offsetX: 0, offsetY: 3, blurRadius: 7, color: L.toucheOmbre }] });
 export const relief = {
-  bulle: (L: Look): ViewStyle => ({ backgroundColor: L.bulleBas, borderColor: L.bulleTrait, borderWidth: 1 }),
-  // panneau : fond opaque (panneauPlein), pour que le bouton « Retirer » caché sous une ligne qu'on glisse ne se voie pas à travers
-  panneau: (L: Look): ViewStyle => ({ backgroundColor: L.panneauPlein, borderColor: L.panneauTrait, borderWidth: 1 }),
+  bulle: (L: Look): ViewStyle => ({ ...fondu(L, 'bulle'), borderColor: L.bulleTrait, borderWidth: 1 }),
+  // la grande carte « Prochaine séance » : cerise, en clair comme en sombre
+  hero: (L: Look): ViewStyle => ({ backgroundColor: L.heroBas, ...fondu(L, 'hero'), borderColor: L.heroTrait, borderWidth: 1 }),
+  heroBouton: (L: Look): ViewStyle => ({ backgroundColor: L.heroBoutonBas, ...fondu(L, 'heroBouton'), shadowColor: L.boutonLueur, shadowOpacity: 1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }),
+  heroRond: (L: Look): ViewStyle => ({ backgroundColor: L.heroRond, borderColor: L.heroRondTrait, borderWidth: 1 }),
+  plus: (L: Look): ViewStyle => ({ backgroundColor: L.plusFond }),
+  // panneau des séries : en fondu, donc on voit à travers. Le bouton « Retirer » caché sous une ligne ne se montre que pendant qu'on la glisse (exercise-block.tsx, RemoveAction).
+  panneau: (L: Look): ViewStyle => ({ ...fondu(L, 'panneau'), borderColor: L.panneauTrait, borderWidth: 1 }),
+  // feuille du bas (« Superset avec… ») : prune en fondu, comme la maquette et le web
+  feuille: (L: Look): ViewStyle => ({ backgroundColor: L.feuilleBas, ...fondu(L, 'feuille'), borderColor: L.feuilleTrait, borderTopWidth: 1 }),
   creux: (L: Look): ViewStyle => ({ backgroundColor: L.creux, borderColor: L.creuxTrait, borderWidth: 1 }),
+  // la case en train d'être tapée : contour et lueur
+  choisi: (L: Look): ViewStyle => ({ borderColor: L.choisiTrait, borderWidth: 1.5, boxShadow: [{ offsetX: 0, offsetY: 0, blurRadius: 10, color: L.choisiLueur }] }),
   enCours: (L: Look): ViewStyle => ({ backgroundColor: L.enCoursFond, borderColor: L.enCoursTrait, borderWidth: 1.5 }),
-  bouton: (L: Look): ViewStyle => ({ backgroundColor: L.boutonBas, shadowColor: L.boutonLueur, shadowOpacity: 1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }),
+  bouton: (L: Look): ViewStyle => ({ backgroundColor: L.boutonBas, ...fondu(L, 'bouton'), shadowColor: L.boutonLueur, shadowOpacity: 1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }),
   pastille: (L: Look): ViewStyle => ({ backgroundColor: L.pastille }),
   rond: (L: Look): ViewStyle => ({ backgroundColor: L.rondFond, borderColor: L.rondTrait, borderWidth: 1 }),
   fait: (L: Look): ViewStyle => ({ backgroundColor: L.fait, borderColor: L.fait, borderWidth: 1 }),
-  clavier: (L: Look): ViewStyle => ({ backgroundColor: L.clavierBas, borderColor: L.clavierTrait, borderTopWidth: 1 }),
-  touche: (L: Look): ViewStyle => ({ backgroundColor: L.toucheHaut, shadowColor: L.toucheOmbre, shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 0, height: 2 } }),
-  repos: (L: Look): ViewStyle => ({ backgroundColor: L.reposBas, borderColor: L.reposTrait, borderWidth: 1, shadowColor: L.reposOmbre, shadowOpacity: 1, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }),
+  clavier: (L: Look): ViewStyle => ({ backgroundColor: L.clavierBas, ...fondu(L, 'clavier'), borderColor: L.clavierTrait, borderTopWidth: 1 }),
+  touche: (L: Look): ViewStyle => ({ backgroundColor: L.toucheBas, ...fondu(L, 'touche'), ...ombreTouche(L) }),
+  // les touches de côté (fermer, − pas, + pas, effacer) : plus foncées que les chiffres
+  toucheFoncee: (L: Look): ViewStyle => ({ backgroundColor: L.toucheFoncee, ...ombreTouche(L) }),
+  repos: (L: Look): ViewStyle => ({ backgroundColor: L.reposBas, ...fondu(L, 'repos'), borderColor: L.reposTrait, borderWidth: 1, shadowColor: L.reposOmbre, shadowOpacity: 1, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }),
+  // repos fini (« C'est reparti ! ») : vert uni, sans fondu
+  reposFini: (L: Look): ViewStyle => ({ backgroundColor: L.fait, borderColor: L.fait, borderWidth: 1, shadowColor: L.reposOmbre, shadowOpacity: 1, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }),
+  reposBouton: (L: Look): ViewStyle => ({ backgroundColor: L.reposBoutonBas, ...fondu(L, 'reposBouton') }),
 };
 export const surBouton = (L: Look): TextStyle => ({ color: L.surBouton });
 

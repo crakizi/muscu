@@ -6,6 +6,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Demande** : Vuthy, 28/12 : coder en 8 lots la séance et les réglages décidés sur maquettes ; un rapport et un arrêt à la fin de chaque lot.
 - **Lot 1** : une seule liste de couleurs pour la séance (`dev/src/look-seance.json`, copiée pour l'iPhone), bulles et reliefs, une seule série « en cours », barre de repos en grand avec « Ensuite : … », superset dans une seule carte tour par tour (repos en fin de tour), feuille « Superset avec… ».
 - **Pour les autres domaines** : le look ne touche que l'onglet Séance (`body.svlook`) ; les données d'une séance ne changent pas. Les décisions du 28/12 sont dans `docs/questions-tranchees.md` (bloc Muscu).
+- **Corrections du 28/12 au soir** (Vuthy : pas assez proche des maquettes) : carte « Prochaine séance » cerise, en-tête sans bande, pavé et barre de repos rapprochés des maquettes, flèches dessinées, vrais fondus sur l'iPhone (dégradé intégré à React Native). Chaque écran est comparé à sa maquette (`dev/tools/compare_look.py`).
 - **Limite** : la partie iPhone n'a pas été vue sur un vrai iPhone. Détail : `docs/domaines/muscu.md` § 43.
 
 ## 28/12/2026 — Publication : l'app en espagnol, en allemand et en italien (accord permanent de Vuthy pour les langues, version `1798467141`)

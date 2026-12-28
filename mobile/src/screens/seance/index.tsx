@@ -32,6 +32,7 @@ import { addRow, afterLog, bigAsk, bigMsg, buildRows, canLog, goneAfterLog, isMu
 import { CreatCard } from '@/screens/nutrition/complements';
 import { tr } from '@/data/i18n';
 import { sxGroup, sxTourEnd, sxTours } from '@/data/superset-tours';
+import { Chevron } from '@/screens/seance/chevron';
 import { colsOf, ExerciseBlock } from '@/screens/seance/exercise-block';
 import { Glow } from '@/screens/seance/glow';
 import { type Look, lookTokens, relief, useLook } from '@/screens/seance/look';
@@ -148,8 +149,9 @@ function Choose({ t, L }: { t: Tokens; L: Look }) {
       )}
       <View style={s.pills}>
       {P && (
-        <Pressable onPress={() => { if (navOnce()) showWebTab('progs'); }} style={[s.chip, relief.bulle(L)]} accessibilityRole="button" accessibilityLabel={`Programme actif : ${P.name}. Changer de programme`}>
-          <Text style={[s.chipTxt, { color: L.texte }]}>{P.name}{P.week ? ` · semaine ${P.week}` : ''} ⌄</Text>
+        <Pressable onPress={() => { if (navOnce()) showWebTab('progs'); }} style={[s.chip, s.chipRow, relief.bulle(L)]} accessibilityRole="button" accessibilityLabel={`Programme actif : ${P.name}. Changer de programme`}>
+          <Text style={[s.chipTxt, { color: L.texte, flexShrink: 1 }]} numberOfLines={1}>{P.name}{P.week ? ` · semaine ${P.week}` : ''}</Text>
+          <Chevron color={L.texte} />
         </Pressable>
       )}
       {!!lieu && (
@@ -159,21 +161,21 @@ function Choose({ t, L }: { t: Tokens; L: Look }) {
       )}
       </View>
       {P && nx && (
-        <View style={[s.prog, relief.bulle(L)]}>
-          <Text style={[s.sup, { color: L.doux }]}>{when.toUpperCase()}</Text>
-          <Text style={[s.progName, { color: L.texte }]}>{nx.name}</Text>
+        <View style={[s.prog, relief.hero(L)]}>
+          <Text style={[s.sup, { color: L.heroDoux }]}>{when.toUpperCase()}</Text>
+          <Text style={[s.progName, { color: L.heroTexte }]}>{nx.name}</Text>
           <Pressable onPress={() => router.push({ pathname: '/apercu', params: { name: nx.name } })} hitSlop={8} style={s.progLinkHit} accessibilityRole="button" accessibilityLabel={`${nx.ex} exercices. Voir les exercices de la séance ${nx.name}`}>
-            <Text style={[s.progSub, { color: L.doux }]}>{nx.ex} exercice{nx.ex > 1 ? 's' : ''}{nx.min ? ` · ~${nx.min} min` : ''}{P.week ? ` · semaine ${P.week}` : ''} · <Text style={[s.progLink, { color: L.texte }]}>voir ›</Text></Text>
+            <Text style={[s.progSub, { color: L.heroDoux }]}>{nx.ex} exercice{nx.ex > 1 ? 's' : ''}{nx.min ? ` · ~${nx.min} min` : ''}{P.week ? ` · semaine ${P.week}` : ''} · <Text style={[s.progLink, { color: L.heroDoux }]}>voir ›</Text></Text>
           </Pressable>
-          {P.deload && <Text style={[s.progSub, { color: L.doux }]}>🔋 Semaine de décharge : environ moitié moins de séries</Text>}
+          {P.deload && <Text style={[s.progSub, { color: L.heroDoux }]}>🔋 Semaine de décharge : environ moitié moins de séries</Text>}
           {/* onglet Séance (choix de Vuthy, 17/12) : à côté de « Commencer », le calendrier note une séance passée */}
           <View style={s.startRow}>
-            <Pressable onPress={() => { startSeance(nx.name); }} style={[s.progBtn, { flex: 1 }, relief.bouton(L)]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${nx.name}`}>
-              <Text style={[s.progBtnTxt, { color: L.surBouton }]}>Commencer</Text>
+            <Pressable onPress={() => { startSeance(nx.name); }} style={[s.progBtn, { flex: 1 }, relief.heroBouton(L)]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${nx.name}`}>
+              <Text style={[s.progBtnTxt, { color: L.surHeroBouton }]}>Commencer</Text>
             </Pressable>
             {!!C.past && (
-              <Pressable onPress={() => { Haptics.selectionAsync(); if (navOnce()) router.push('/jour-seance'); }} style={[s.progBtn, s.pastBtn, relief.rond(L)]} accessibilityRole="button" accessibilityLabel="Noter une séance passée" hitSlop={4}>
-                <SymbolView name="calendar" tintColor={L.texte} size={20} fallback={<Text style={{ color: L.texte, fontSize: 18 }}>📅</Text>} />
+              <Pressable onPress={() => { Haptics.selectionAsync(); if (navOnce()) router.push('/jour-seance'); }} style={[s.progBtn, s.pastBtn, relief.heroRond(L)]} accessibilityRole="button" accessibilityLabel="Noter une séance passée" hitSlop={4}>
+                <SymbolView name="calendar" tintColor={L.heroRondTexte} size={20} fallback={<Text style={{ color: L.heroRondTexte, fontSize: 18 }}>📅</Text>} />
               </Pressable>
             )}
           </View>
@@ -217,7 +219,7 @@ function Choose({ t, L }: { t: Tokens; L: Look }) {
           <View style={{ flex: 1, gap: 2 }}>
             <View style={s.genHead}>
               <Text style={[s.lineT, { color: L.texte }]}>✨ Programme fait pour moi</Text>
-              <View style={[s.badge, relief.pastille(L)]}><Text style={[s.badgeT, { color: L.pastilleTexte }]}>PLUS</Text></View>
+              <View style={[s.badge, relief.plus(L)]}><Text style={[s.badgeT, { color: L.plusTexte }]}>PLUS</Text></View>
             </View>
             <Text style={[s.lineS, { color: L.doux }]}>Ton matériel, tes jours, ton niveau</Text>
           </View>
@@ -556,7 +558,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
       <View style={[s.grab, { backgroundColor: L.bulleTrait }]} />
       <View style={s.hdr}>
         <Pressable onPress={reduce} hitSlop={8} style={s.hBtn} accessibilityRole="button" accessibilityLabel="Réduire la séance (elle continue)" accessibilityHint="Elle reste en bas de l’écran, au-dessus des onglets. On peut aussi glisser l’écran vers le bas.">
-          <SymbolView name="chevron.down" size={20} tintColor={L.texte} fallback={<Text style={{ color: L.texte, fontSize: 20 }}>⌄</Text>} />
+          <SymbolView name="chevron.down" size={20} tintColor={L.texte} fallback={<Chevron color={L.texte} size={20} />} />
         </Pressable>
         <Pressable onPress={more} style={s.hMid} accessibilityRole="button" accessibilityLabel={`${live.name}, ${fmtDur(durMs)}. Pause, durée, note, réglages`}>
           <Text style={[s.hTitle, { color: L.texte }]} numberOfLines={1}>{live.name} ▾</Text>
@@ -732,6 +734,7 @@ const s = StyleSheet.create({
   askBtn: { flex: 1, minHeight: 48, borderRadius: radius.md, paddingVertical: space[2], paddingHorizontal: space[3], alignItems: 'center', justifyContent: 'center' },
   askBtnT: { textAlign: 'center' },
   chip: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingVertical: space[2], paddingHorizontal: space[4], minHeight: 40, justifyContent: 'center' },
+  chipRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 6, maxWidth: '100%' },
   chipTxt: { fontSize: font.md, fontWeight: '700' },
   sup: { fontSize: font.xs, fontWeight: '700', letterSpacing: 0.8, opacity: 0.85 },
   more: { alignSelf: 'center', paddingVertical: space[2] },

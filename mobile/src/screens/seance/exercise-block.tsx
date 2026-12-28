@@ -5,6 +5,7 @@ import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
 import { SymbolView } from 'expo-symbols';
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Reanimated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 
 import { ExThumb } from '@/components/ex-thumb';
 import { act, type LiveEx } from '@/data/bridge';
@@ -127,9 +128,9 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
           return (
             <View key={key}>
               <ReanimatedSwipeable ref={r => { swipes.current[key] = r; }} friction={2} rightThreshold={40} overshootRight={false}
-                renderRightActions={() => <RemoveAction L={L} label={`Retirer la série ${row.label}`} onPress={() => removeRow(key, k)} />}>
-                {/* fond opaque (panneau) : le bouton « Retirer » ne doit pas se voir à travers la ligne */}
-                <View style={{ backgroundColor: L.panneauPlein }}><View style={[s.tr, s.row, on && s.rowOn, on && relief.enCours(L)]} accessibilityLabel={a11yRow} accessibilityState={{ selected: on }}>
+                renderRightActions={progress => <RemoveAction L={L} progress={progress} label={`Retirer la série ${row.label}`} onPress={() => removeRow(key, k)} />}>
+                {/* la ligne laisse voir le fondu du panneau ; « Retirer », dessous, ne se montre que pendant qu'on glisse (RemoveAction) */}
+                <View><View style={[s.tr, s.row, on && s.rowOn, on && relief.enCours(L)]} accessibilityLabel={a11yRow} accessibilityState={{ selected: on }}>
                   <Pressable onPress={() => onNum(k)} style={s.cNum} hitSlop={4}
                     accessibilityRole="button" accessibilityLabel={`${a11yRow}${rec ? ` Record : ${REC_WHY[rec]}.` : ''} Type de série${rec ? ' et record' : ''}`}>
                     <View style={[s.num, row.kind !== 'n' && relief.pastille(L)]}>
@@ -178,11 +179,16 @@ export function ExInfo({ ex, L, onReplace, name }: { ex: LiveEx; L: Look; onRepl
 }
 
 // bouton rouge caché sous une ligne qu'on glisse à gauche
-export function RemoveAction({ L, label, onPress }: { L: Look; label: string; onPress: () => void }) {
+// « Retirer » est caché sous la ligne. Les lignes n'ont plus de fond plein (on voit le fondu du panneau) : le bouton reste donc
+// invisible tant qu'on ne glisse pas la ligne (progress = 0), comme sur le web.
+export function RemoveAction({ L, label, progress, onPress }: { L: Look; label: string; progress: SharedValue<number>; onPress: () => void }) {
+  const st = useAnimatedStyle(() => ({ opacity: progress.value > 0.01 ? 1 : 0 }));
   return (
-    <Pressable onPress={onPress} style={[s.del, { backgroundColor: L.danger }]} accessibilityRole="button" accessibilityLabel={label}>
-      <Text style={[s.delTxt, { color: L.surDanger }]}>Retirer</Text>
-    </Pressable>
+    <Reanimated.View style={st}>
+      <Pressable onPress={onPress} style={[s.del, { backgroundColor: L.danger }]} accessibilityRole="button" accessibilityLabel={label}>
+        <Text style={[s.delTxt, { color: L.surDanger }]}>Retirer</Text>
+      </Pressable>
+    </Reanimated.View>
   );
 }
 
@@ -203,7 +209,7 @@ export function RowCells({ L, row, mt, on, focus, pad, ch, go, tight, onCell, on
       return (
         <Pressable key={c.f} onPress={() => onCell(c.f)} disabled={!!ch?.on} style={wide} accessibilityRole="button"
           accessibilityLabel={`${c.lab} : ${shown || 'vide'}${typed ? '' : ', proposé'}. Toucher pour taper`}>
-          <View style={[s.box, on && s.boxOn, row.logged && !cellOn ? s.boxDone : relief.creux(L), cellOn && { borderColor: L.creuxTexte, borderWidth: 1.5 }]}>
+          <View style={[s.box, on && s.boxOn, row.logged && !cellOn ? s.boxDone : relief.creux(L), cellOn && relief.choisi(L)]}>
             {ch?.on ? <LiveSec L={L} c={ch} /> : <Text style={[s.val, (on || row.logged) && s.valOn, { color }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{shown || '–'}</Text>}
             {row.up && ci === cols.length - 1 && <Text style={[s.up, { color: L.fait }]} accessibilityLabel="mieux que la dernière fois">▲</Text>}
           </View>
@@ -292,7 +298,7 @@ const s = StyleSheet.create({
   up: { position: 'absolute', right: 2, top: 0, fontSize: 10, fontWeight: '800' },
   check: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   checkTxt: { fontSize: font.md, fontWeight: '900' },
-  del: { justifyContent: 'center', alignItems: 'center', width: 96 },
+  del: { flex: 1, justifyContent: 'center', alignItems: 'center', width: 96 },
   delTxt: { fontSize: font.md, fontWeight: '700' },
   grey: { fontSize: font.sm, paddingHorizontal: space[3], marginTop: space[2], lineHeight: 18 },
   add: { marginHorizontal: space[3], marginTop: space[1], minHeight: 44, alignItems: 'center', justifyContent: 'center' },

@@ -20,7 +20,7 @@ export function SupersetSheet({ L, t, list, onLink, onClose }: { L: Look; t: Tok
   return (
     <Modal visible={!!list} transparent animationType="slide" onRequestClose={close}>
       <Pressable style={[s.back, { backgroundColor: L.voile }]} onPress={close} accessibilityLabel="Fermer" />
-      <View style={[s.sheet, relief.clavier(L), { paddingBottom: ins.bottom + space[3] }]} accessibilityViewIsModal>
+      <View style={[s.sheet, relief.feuille(L), { paddingBottom: ins.bottom + space[3] }]} accessibilityViewIsModal>
         <View style={[s.grab, { backgroundColor: L.doux }]} />
         <Text style={[s.title, { color: L.texte }]} accessibilityRole="header">{tr('Superset avec…')}</Text>
         <Text style={[s.sub, { color: L.doux }]}>{tr('Le repos se lance après les deux.')}</Text>

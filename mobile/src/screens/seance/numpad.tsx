@@ -1,11 +1,12 @@
 import { Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
-import { useEffect, useSyncExternalStore } from 'react';
+import { type ReactNode, useEffect, useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { INT_FIELDS, fmtNum, type PadField, padStep, stepLabel } from '@/data/pad';
 import { plateView } from '@/data/plates';
 import { wLab } from '@/data/unites';
 import { isTech, type Kind } from '@/data/seance-rows';
+import { Chevron } from '@/screens/seance/chevron';
 import { type Look, relief } from '@/screens/seance/look';
 import { font, radius, space, type Tokens } from '@/theme';
 
@@ -16,7 +17,8 @@ import { font, radius, space, type Tokens } from '@/theme';
 // Couleurs des types : W orange, D bleu, F rouge (le rouge = l'échec, jamais « moins bien que la dernière fois »), techniques avancées
 // en gris neutre (jamais de rouge). Dans la séance, ces couleurs viennent de la liste unique : kindLook (look.ts) ; kindColor sert
 // encore à la feuille « Type de série », hors de la séance.
-// Habillage du lot 1 (28/12) : mêmes touches, en relief (couleurs « clavier… » et « touche… », la touche → comme un bouton).
+// Habillage du lot 1 (28/12) : mêmes touches, en relief et en fondu (couleurs « clavier… » et « touche… », la touche → comme un bouton,
+// les touches de côté plus foncées : « toucheFoncee »). La flèche « fermer » est un petit dessin (chevron.tsx), pas un caractère.
 export const kindColor = (k: Kind, t: Tokens) => (k === 'w' ? t.fn.warnFill : k === 'd' ? t.fn.info : k === 'f' ? t.fn.err : isTech(k) ? t.text : t.muted);
 
 // hauteur du pavé ouvert (0 = fermé) : la pilule de repos et le message « Annuler » se posent au-dessus
@@ -65,7 +67,7 @@ export function NumPad(p: PadProps) {
           </View>
         </View>
         <View style={s.col1}>
-          <Key t={L} side label="⌄" a11y="Fermer le pavé" onPress={p.onClose} />
+          <Key t={L} side label="" icon={<Chevron color={L.toucheTexte} size={20} />} a11y="Fermer le pavé" onPress={p.onClose} />
           <Key t={L} side label={sl(-1)} a11y={`moins ${fmtNum(st)}`} onPress={() => { Haptics.selectionAsync(); p.onStep(-1); }} />
           <Key t={L} side label={sl(1)} a11y={`plus ${fmtNum(st)}`} onPress={() => { Haptics.selectionAsync(); p.onStep(1); }} />
           <Key t={L} label="→" a11y="Case suivante" on onPress={p.onNext} />
@@ -77,11 +79,11 @@ export function NumPad(p: PadProps) {
 
 // une touche du pavé (composant à part : recréé à chaque frappe, il perdait les touches tapées vite à la suite)
 // on : la touche → (comme un bouton) ; side : les touches de côté (⌄, − / +, ⌫), plus sombres que les chiffres
-function Key({ t: L, label, on, side, dim, a11y, onPress }: { t: Look; label: string; on?: boolean; side?: boolean; dim?: boolean; a11y?: string; onPress: () => void }) {
+function Key({ t: L, label, icon, on, side, dim, a11y, onPress }: { t: Look; label: string; icon?: ReactNode; on?: boolean; side?: boolean; dim?: boolean; a11y?: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} disabled={dim} accessibilityRole="button" accessibilityLabel={a11y ?? label}
-      style={({ pressed }) => [s.key, on ? relief.bouton(L) : side ? relief.creux(L) : relief.touche(L), { opacity: dim ? 0.35 : pressed ? 0.7 : 1 }]}>
-      <Text style={[s.keyTxt, { color: on ? L.surBouton : side ? L.creuxTexte : L.toucheTexte }, label.length > 3 && s.keySmall]}>{label}</Text>
+      style={({ pressed }) => [s.key, on ? relief.bouton(L) : side ? relief.toucheFoncee(L) : relief.touche(L), { opacity: dim ? 0.35 : pressed ? 0.7 : 1 }]}>
+      {icon ?? <Text style={[s.keyTxt, { color: on ? L.surBouton : L.toucheTexte }, label.length > 3 && s.keySmall]} numberOfLines={1}>{label}</Text>}
     </Pressable>
   );
 }
