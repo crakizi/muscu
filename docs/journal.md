@@ -6,7 +6,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Demande de la deuxième vérification** (espagnol et allemand). L'alerte « contient : lait », « tu ne manges pas : porc », les résumés du profil et « Allergènes à vérifier » s'affichaient en français dans toutes les autres langues, anglais en ligne compris. Ils sont traduits (`pnDit`, `pnLab`, `profilnut.js`) ; l'allemand garde ses majuscules. En français, rien ne change.
 - **Champ libre « Je ne mange pas »** : un mot tapé dans la langue de l'app est compris (« peanuts », « Fisch », « frutos secos »), par les noms traduits des allergènes puis par `mots.json`. Sinon un message dit que le mot n'est pas reconnu et renvoie vers « Allergies » (pas en français).
 - **Allemand** : pour les allergies, le début des mots collés se lit aussi (« Garnelensalat », « Käsekuchen ») ; « Vollmilch », « Molkeneiweiß » et « Milcheiweiß » alertent le lait. **Espagnol** : « Lasaña », « Espaguetis », « Mazapán », « Turrón », « Yoghurt », « Rape », « Huachinango », « Crema ».
-- **« Noisette »** devient « Hazelnut », « Avellana », « Haselnuss », « Nocciola » ; la même traduction sert à la portion de beurre « Noisette » (5 g).
+- **« Noisette »** devient « Hazelnut », « Avellana », « Haselnuss », « Nocciola »  ; la portion de beurre « Noisette » (5 g) a sa propre traduction (« Pat », « Trocito », « Flöckchen », « Fiocchetto »), par `portionNom` (`data.js`).
 
 ## 28/12/2026 — Allergies : deux lectures d'un nom traduit (branche `claude/langues-2`, pas publié)
 - **Défaut de la branche, jamais en ligne** : le nom exact d'une fiche traduite n'était lu que par son nom français. « Fish sauce », « Mixed nuts », « Crackers, whole wheat » perdaient des alertes par rapport à la version en ligne.
