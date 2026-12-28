@@ -21,6 +21,10 @@ target = 'pwa' if '--pwa' in sys.argv else ('local' if '--local' in sys.argv els
 src='src/'
 css=open(src+'style.css').read()
 if os.path.exists(src+'theme.css'): css+='\n'+open(src+'theme.css').read()  # design system 2 (inactif sans <html data-ds>)
+# look de la séance (28/12) : la liste unique des couleurs (look-seance.json) devient des variables --sk-…, puis les reliefs (seancelook.css)
+if os.path.exists(src+'look-seance.json'):
+  _lk=json.load(open(src+'look-seance.json',encoding='utf-8')); _v=lambda m:''.join(f'--sk-{k}:{v};' for k,v in _lk[m].items())
+  css+='\nbody.svlook{'+_v('clair')+'}html.dark body.svlook{'+_v('sombre')+'}\n'+open(src+'seancelook.css',encoding='utf-8').read()
 plat=['comptes.js','moncompte.js','platform_pwa.js','spotify.js'] if target=='pwa' else ['platform_claude.js']
 js='\n'.join(open(src+f).read() for f in ['phone.js','i18n.js','unites.js','data.js','exlib.js','exfiches.js','exbesoins.js','extips.js','exsearch.js','measure.js','exhist.js','seanceedit.js','seanceend.js','progrules.js','seancerules.js','coachdata.js','core.js','iactx.js','dishimg.js',*plat,'scene3d.js','body3d.js','anim.js','scanner.js','ui.js','conservation.js','prixpays.js','fridge.js','frigo.js','nutrition.js','nutri2.js','recipes.js','cuisine2.js','moteur.js','semaine.js','fiche.js','extras.js','energy.js','activite.js','program.js','salle.js','photos.js','bilan.js','fatigue.js','actions.js','theme.js','accueil.js','progs.js','seancec.js','reglmuscu.js','progres.js','douleurs.js','conseil.js','remplacer.js','salleimg.js','sallevue.js','salleens.js','sallemat.js','seancerows.js','seancetab.js','aliments.js','profilnut.js','huile.js','ecart.js','complements.js','donnees.js','recuperer.js','sons.js','unitesvue.js','recupvue.js','modifseance.js','frigovue.js','frigogestes.js','monsport.js','langue.js'])
 # langues (17/12, refait le 27/12) : dictionnaires « texte français → texte traduit », dev/i18n/<langue>.json (textes de l'app)

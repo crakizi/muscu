@@ -89,7 +89,7 @@ def check(name, cond, info=""):
   print(("OK   " if cond else "FAIL ") + name + (f"  ({info})" if info != "" else ""))
   if cond: RES["ok"] += 1
   else: RES["bad"].append(name)
-r = subprocess.run([NODE, "-e", code], capture_output=True, text=True)
+r = subprocess.run([NODE, "-"], input=code, capture_output=True, text=True, encoding="utf-8")  # par l'entrée : sous Windows la ligne de commande serait trop longue
 if r.returncode: print(r.stderr[-1500:]); sys.exit(1)
 o = json.loads(r.stdout)
 check("épaule moyenne : la machine passe devant, « doux pour l'épaule »", o["r1"]["best"] == "machine" and o["r1"]["why"] == "doux pour l'épaule", o["r1"])

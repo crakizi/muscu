@@ -1,0 +1,195 @@
+/* =====================================================================
+   LOOK DE LA SÉANCE (lot 1, 28/12/2026) : les petites bulles et les reliefs.
+   AUCUNE COULEUR ICI : elles viennent toutes de dev/src/look-seance.json (la liste unique),
+   que build.py transforme en variables --sk-… (clair, et sombre sous html.dark).
+   Ne s'applique que sur l'onglet Séance (body.svlook, posé par seancetab.js).
+   La barre d'onglets du bas n'est pas touchée (elle a son propre cahier).
+   ===================================================================== */
+html:has(body.svlook){background:var(--sk-page)}
+body.svlook{background:transparent;color:var(--sk-texte)}
+body.svlook::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(75% 42% at 8% -4%,var(--sk-lueur1),transparent 70%),radial-gradient(60% 34% at 105% 12%,var(--sk-lueur2),transparent 72%),var(--sk-page)}
+/* les variables générales de l'app, pour tout ce qui n'a pas de règle à lui sur cet onglet (bandeaux, petites cartes) */
+body.svlook #app{background:transparent;color:var(--sk-texte);--txt:var(--sk-texte);--mut:var(--sk-doux);--acc:var(--sk-accent);--card:var(--sk-panneauPlein);--chip:var(--sk-creux);--line:var(--sk-bulleTrait);--bg:var(--sk-page)}
+body.svlook #app .mut{color:var(--sk-doux)}
+
+/* ---------- une bulle (tout est encadré) ---------- */
+body.svlook .svblk,body.svlook .phero,body.svlook .svline,body.svlook .svwarm,body.svlook .svnote,body.svlook .svstats>div{
+  background:linear-gradient(150deg,var(--sk-bulleHaut),var(--sk-bulleBas) 60%);border:1px solid var(--sk-bulleTrait);color:var(--sk-texte);
+  box-shadow:inset 0 1px 0 var(--sk-bulleReflet),0 16px 32px var(--sk-bulleOmbre)}
+body.svlook .svblk,body.svlook .phero{border-radius:26px}
+body.svlook .svline,body.svlook .svwarm,body.svlook .svnote{border-radius:20px}
+body.svlook .svline>span:not(.grow),body.svlook .svgens{color:var(--sk-doux)}
+/* le bouton qui ressort */
+body.svlook .pgo,body.svlook .svfin,body.svlook .svkey.go,body.svlook .svplay,body.svlook .ssgo{background:linear-gradient(180deg,var(--sk-boutonHaut),var(--sk-boutonBas));color:var(--sk-surBouton);
+  box-shadow:inset 0 1px 0 var(--sk-bulleReflet),0 8px 22px var(--sk-boutonLueur)}
+body.svlook .pgo{border-radius:999px;min-height:52px;font-size:17px;font-weight:800}
+/* pastilles rondes : lieu, programme, minuteur, calendrier */
+body.svlook .svpills .pchip,body.svlook .svlieu,body.svlook .svtimer,body.svlook .svcal{background:linear-gradient(160deg,var(--sk-bulleHaut),var(--sk-bulleBas));border:1px solid var(--sk-bulleTrait);color:var(--sk-texte);
+  border-radius:999px;box-shadow:inset 0 1px 0 var(--sk-bulleReflet),0 5px 14px var(--sk-bulleOmbre)}
+body.svlook .svtimer{width:44px;height:44px}body.svlook .svcal{width:56px}
+
+/* ---------- onglet Séance, avant de commencer ---------- */
+body.svlook .svh1{color:var(--sk-texte)}
+body.svlook .phero .psup,body.svlook .phero .psub,body.svlook .phero .svvoir{color:var(--sk-doux)}body.svlook .phero .pname{color:var(--sk-texte)}
+body.svlook .svgenh i{background:var(--sk-pastille);color:var(--sk-pastilleTexte)}
+
+/* ---------- séance en cours : en-tête et trois cases ---------- */
+body.svlook .svhdr{background:color-mix(in srgb,var(--sk-page) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0}
+body.svlook .svtitle b{font-size:25px;color:var(--sk-texte)}body.svlook .svtitle span{color:var(--sk-doux)}
+body.svlook .svstats{border:0;gap:8px;padding:0}body.svlook .svstats>div{border-radius:18px;padding:10px 13px;box-shadow:inset 0 1px 0 var(--sk-bulleReflet),0 5px 14px var(--sk-bulleOmbre)}
+body.svlook .svstats span{color:var(--sk-doux)}body.svlook .svstats b{color:var(--sk-texte)}
+
+/* ---------- carte d'exercice ---------- */
+body.svlook .svblk{overflow:visible}body.svlook .svblk.ss{border-left:1px solid var(--sk-bulleTrait)}
+body.svlook .svname{color:var(--sk-accent);font-size:19px;font-weight:800}body.svlook .svdots{color:var(--sk-doux)}
+body.svlook .svth{border-radius:13px;width:46px;height:46px;background:var(--sk-creux);color:var(--sk-doux)}
+body.svlook .svrest{background:var(--sk-pastille);color:var(--sk-pastilleTexte)}
+body.svlook .svfold .svacc,body.svlook .svacc{color:var(--sk-accent)}body.svlook .svgreen{color:var(--sk-faitTexte)}
+/* les séries dans un panneau plus clair */
+body.svlook .svpan{margin:11px 10px 0;padding:2px 0 8px;border-radius:19px;background:linear-gradient(170deg,var(--sk-panneauHaut),var(--sk-panneauBas));border:1px solid var(--sk-panneauTrait);
+  box-shadow:inset 0 1px 0 var(--sk-bulleReflet),0 10px 22px var(--sk-panneauOmbre)}
+body.svlook .svpan .svtr{padding:0 9px 0 11px}body.svlook .svthd{color:var(--sk-doux);margin:9px 0 3px}
+body.svlook .svrow,body.svlook .svrow.ok{background:none}
+body.svlook .svrw{border-radius:16px}
+body.svlook .svnum{color:var(--sk-texte)}body.svlook .svprev{color:var(--sk-doux)}
+/* cases creusées */
+body.svlook .svbox{height:38px;border-radius:12px;background:var(--sk-creux);border:1px solid var(--sk-creuxTrait);color:var(--sk-creuxTexteDoux);font-size:17px;box-shadow:inset 0 2px 6px var(--sk-creuxOmbre)}
+body.svlook .svbox.typed{color:var(--sk-creuxTexte)}
+body.svlook .svbox.on{border-color:var(--sk-enCoursTrait);box-shadow:0 0 14px var(--sk-enCoursLueur),inset 0 2px 6px var(--sk-creuxOmbre)}
+/* le rond ✓ */
+body.svlook .svok{width:34px;height:34px;border-radius:50%;background:var(--sk-rondFond);color:var(--sk-rondTexte);border:1.5px solid var(--sk-rondTrait)}
+body.svlook .svok.on{background:var(--sk-fait);color:var(--sk-surFait);border-color:transparent;box-shadow:0 0 14px var(--sk-faitLueur)}
+/* la série en cours s'allume, chiffres plus gros */
+body.svlook .svrw.cur{margin:3px 5px;border:1.5px solid var(--sk-enCoursTrait);background:var(--sk-enCoursFond);box-shadow:0 0 20px var(--sk-enCoursLueur),inset 0 1px 0 var(--sk-bulleReflet)}
+body.svlook .svrw.cur .svtr{padding:4px 3px 4px 5px}
+body.svlook .svrw.cur .svbox{font-size:20px;height:44px;font-weight:800;color:var(--sk-creuxTexte)}
+body.svlook .svrw.cur .svok{color:var(--sk-texte);border-color:var(--sk-enCoursTrait)}
+/* les séries faites : en vert, sans case (on touche, le clavier revient) */
+body.svlook .svrw.done .svbox{background:none;box-shadow:none;border-color:transparent;color:var(--sk-faitTexte)}
+body.svlook .svrw.done .svbox.on{border-color:var(--sk-enCoursTrait);background:var(--sk-creux);color:var(--sk-creuxTexte)}
+body.svlook .svrw.done .svprev{color:var(--sk-doux)}body.svlook .svup{color:var(--sk-faitTexte)}
+body.svlook .svaddset{background:none;color:var(--sk-accent);font-size:16px;margin-top:6px;padding:9px}
+body.svlook .svaddex{border-color:var(--sk-bulleTrait);color:var(--sk-accent);border-radius:20px}
+body.svlook .svgrey{color:var(--sk-doux)}
+
+/* ---------- superset tour par tour : une seule carte ---------- */
+body.svlook .svss{position:relative;padding:12px 10px 8px 22px}
+body.svlook .svss::before{content:"";position:absolute;left:9px;top:50px;bottom:22px;width:4px;border-radius:9px;background:var(--sk-accent);box-shadow:0 0 14px var(--sk-enCoursLueur)}
+body.svlook .svssh{display:flex;align-items:center;justify-content:space-between;min-height:32px;margin-bottom:6px}
+body.svlook .svsst{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--sk-accent)}
+body.svlook .svssh .svdots{height:32px}
+body.svlook .svss .svnoteex,body.svlook .svss .rpline{padding:0;margin:0 0 6px}
+body.svlook .svtf,body.svlook .svtour{width:100%;display:block;margin:0 0 8px;border-radius:18px;background:linear-gradient(170deg,var(--sk-panneauHaut),var(--sk-panneauBas));border:1px solid var(--sk-panneauTrait);color:var(--sk-texte);
+  box-shadow:inset 0 1px 0 var(--sk-bulleReflet),0 8px 18px var(--sk-panneauOmbre)}
+body.svlook .svtf{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;text-align:left;background:var(--sk-faitFond)}
+body.svlook .svtf .svok{width:26px;height:26px;font-size:13px;flex:none}body.svlook .svtf b{font-size:16px;font-weight:800}
+body.svlook .svtfv{margin-left:auto;color:var(--sk-faitTexte);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body.svlook .svtf i,body.svlook .svtt i{font-style:normal;color:var(--sk-doux);font-weight:800}
+body.svlook .svtour{padding:4px 0 6px}
+body.svlook .svtt{width:100%;display:flex;align-items:center;justify-content:space-between;background:none;color:var(--sk-doux);font-size:14px;font-weight:700;padding:6px 12px 2px;min-height:32px;text-align:left}
+body.svlook .svtl .svtr{padding:3px 6px 3px 8px;min-height:58px}
+body.svlook .svtl.cur{margin:3px 4px}
+body.svlook .svtlx{flex:1;min-width:0;display:flex;align-items:center;gap:9px;background:none;color:inherit;padding:0;text-align:left}
+body.svlook .svtlx .svth{width:42px;height:42px;border-radius:11px}
+body.svlook .svtln{display:flex;flex-direction:column;min-width:0}body.svlook .svtln b{font-size:15px;font-weight:800;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.svlook .svtln i{font-style:normal;font-size:13px;color:var(--sk-doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.svlook .svtl .svcv{width:60px}body.svlook .svtl .svcv.wide{width:120px}body.svlook .svtl .svcv.t{width:84px}body.svlook .svtl .svtlk{width:34px}
+body.svlook .svssb>.svaddset{width:100%;margin:0}
+
+/* ---------- pavé numérique : touches qui ressortent ---------- */
+body.svlook .svpad{background:linear-gradient(175deg,var(--sk-clavierHaut),var(--sk-clavierBas));border:0;border-top:1px solid var(--sk-clavierTrait);border-radius:28px 28px 0 0;padding-top:14px;gap:10px}
+body.svlook .svpadtop{color:var(--sk-doux)}
+body.svlook .svgrid,body.svlook .svcol3,body.svlook .svcol1{gap:8px}
+body.svlook .svkey{height:50px;background:linear-gradient(170deg,var(--sk-toucheHaut),var(--sk-toucheBas));color:var(--sk-toucheTexte);border-radius:14px;font-weight:700;box-shadow:inset 0 1px 0 var(--sk-bulleReflet),0 3px 7px var(--sk-toucheOmbre)}
+body.svlook .svkey:active{filter:brightness(.9)}
+body.svlook .svkey.go{background:linear-gradient(180deg,var(--sk-boutonHaut),var(--sk-boutonBas));color:var(--sk-surBouton)}
+body.svlook .svplate{background:var(--sk-creux);color:var(--sk-texte);border-color:var(--sk-bulleTrait)}
+body.svlook .svrir button{background:var(--sk-creux);color:var(--sk-texte)}body.svlook .svrir button.on{background:var(--sk-boutonBas);color:var(--sk-surBouton)}
+body.svlook:has(.svpad) .restbar{bottom:372px}body.svlook:has(.svpad) .svundo{bottom:380px}body.svlook:has(.svpad):has(.restbar) .svundo{bottom:520px}
+
+/* ---------- barre de repos en grand (seulement ici ; ailleurs la pastille ne change pas) ---------- */
+body.svlook .restbar{width:min(536px,calc(100vw - 24px));border-radius:26px;background:linear-gradient(165deg,var(--sk-reposHaut),var(--sk-reposBas));color:var(--sk-reposTexte);border:1px solid var(--sk-reposTrait);
+  box-shadow:inset 0 1px 0 var(--sk-bulleReflet),0 0 30px var(--sk-reposLueur),0 16px 34px var(--sk-reposOmbre)}
+body.svlook .restbar .restfill{background:var(--sk-reposPlein);opacity:1;width:var(--rleft,100%)!important}
+body.svlook .restbar.over{background:var(--sk-fait);color:var(--sk-surFait)}body.svlook .restbar.over .restfill{width:0!important}
+body.svlook .restbar .restin{padding:14px 14px 12px 18px;gap:8px}
+body.svlook .restbar .restin .svrl span{color:inherit;opacity:.85;font-size:15px}
+body.svlook .restbar:not(.svchbar) .restin .svrl b{font-size:52px;line-height:54px;font-weight:800;letter-spacing:-.02em;text-shadow:0 0 16px var(--sk-reposLueur)}
+body.svlook .restbar button{background:var(--sk-reposTouche);color:inherit;border:1px solid var(--sk-reposTrait);border-radius:14px;min-height:56px;padding:8px 11px;font-size:15px}
+body.svlook .restbar button.main{background:linear-gradient(180deg,var(--sk-reposBoutonHaut),var(--sk-reposBoutonBas));color:var(--sk-surReposBouton);border-color:transparent;font-weight:800}
+body.svlook .restbar.over button.main{color:var(--sk-faitTexte);background:var(--sk-surFait)}
+body.svlook .restbar .restnx{position:relative;margin:0 18px;padding:12px 0 14px;border-top:1px solid var(--sk-reposTrait);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.restbar .restnx{display:none}body.svlook .restbar .restnx{display:block}
+body.svlook:has(.restbar:not(.svchbar)) .svundo{bottom:calc(250px + env(safe-area-inset-bottom))}
+
+/* ---------- fenêtre « Superset avec… » ---------- */
+.sssh h2{margin:0 0 4px;font-size:24px}.sssub{margin:0 0 14px;color:var(--mut)}
+.sspick{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--chip);color:var(--txt);border:1.5px solid transparent;border-radius:18px;padding:10px 14px;margin-bottom:8px;min-height:64px}
+.sspick .grow{display:flex;flex-direction:column;min-width:0}.sspick b{font-size:17px}.sspick .grow span{color:var(--mut);font-size:14px}
+.sspick i{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--mut);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:14px}
+.sspick.on{border-color:var(--sk-accent,var(--acc))}.sspick.on i{background:var(--sk-accent,var(--acc));border-color:transparent;color:var(--sk-page,var(--bg))}
+.ssgo{width:100%;min-height:56px;border-radius:999px;font-size:18px;font-weight:800;margin-top:6px}.ssgo:disabled{opacity:.45}
+@media (prefers-reduced-motion:no-preference){body.svlook .svrw.cur{transition:box-shadow .2s,background .2s}}
+/* « Retirer » (glisser la ligne) : les lignes n'ont plus de fond plein, le bouton reste donc caché tant qu'on ne glisse pas */
+body.svlook .svrw .svdel{opacity:0;pointer-events:none;border-radius:0 14px 14px 0}body.svlook .svrw.open .svdel,body.svlook .svrw.drag .svdel{opacity:1;pointer-events:auto}
+body.svlook .svrw.cur{overflow:hidden}
+/* la barre de repos en grand couvre le bas de la page : de la place pour faire remonter la dernière carte au-dessus d'elle */
+body.svlook:has(#restBar) .svlive{padding-bottom:210px}
+
+/* =====================================================================
+   CORRECTIONS DU 28/12 AU SOIR (comparaison avec les maquettes, demande de Vuthy). Toujours aucune couleur ici.
+   ===================================================================== */
+/* 1. l'en-tête de la séance porte la même lueur que la page : ni bande ni trait. Son fond est une copie exacte du fond de la page
+   (même boîte fixe, donc au pixel près), montrée seulement en haut et fondue en bas ; elle passe sous les boutons et leur lueur */
+body.svlook .svhdr{background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.svlook .svhdr::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(75% 42% at 8% -4%,var(--sk-lueur1),transparent 70%),radial-gradient(60% 34% at 105% 12%,var(--sk-lueur2),transparent 72%),var(--sk-page);
+  -webkit-mask:linear-gradient(black 0,black 74px,transparent 98px);mask:linear-gradient(black 0,black 74px,transparent 98px)}
+/* 2 et 3. la grande carte « Prochaine séance » reste cerise, avec un léger fondu ; ses petits textes en rose très clair */
+body.svlook .phero{background:radial-gradient(90% 120% at 78% 20%,var(--sk-heroLueur),transparent 70%),linear-gradient(150deg,var(--sk-heroHaut),var(--sk-heroBas));border-color:var(--sk-heroTrait);color:var(--sk-heroTexte)}
+body.svlook .phero .pname{color:var(--sk-heroTexte)}
+body.svlook .phero .psup,body.svlook .phero .psub,body.svlook .phero .svvoir{color:var(--sk-heroDoux)}
+body.svlook .phero .pgo{background:linear-gradient(180deg,var(--sk-heroBoutonHaut),var(--sk-heroBoutonBas));color:var(--sk-surHeroBouton)}
+body.svlook .phero .svcal{background:var(--sk-heroRond);border-color:var(--sk-heroRondTrait);color:var(--sk-heroRondTexte);box-shadow:none}
+/* 4. l'étiquette PLUS */
+body.svlook .svgenh i{background:var(--sk-plusFond);color:var(--sk-plusTexte)}
+/* 5. clavier : fond presque uni, touches pleines ; la colonne de droite et « effacer » plus foncées ; la case choisie a son contour */
+body.svlook .svkey{height:54px;border-radius:16px;font-size:24px;box-shadow:inset 0 1px 0 var(--sk-toucheReflet),0 3px 0 var(--sk-toucheOmbre)}
+body.svlook .svkey.sm{font-size:17px}
+body.svlook .svcol1 .svkey:not(.go),body.svlook .svkey[data-v="⌫"]{background:var(--sk-toucheFoncee)}
+body.svlook .svbox.on,body.svlook .svrw.done .svbox.on{border:2px solid var(--sk-choisiTrait);box-shadow:0 0 12px var(--sk-choisiLueur),inset 0 2px 6px var(--sk-creuxOmbre)}
+/* 6. repos : le chrono garde sa lueur ; « −15 s » et « +15 s » tiennent sur une ligne, à 390 comme à 360 px */
+body.svlook .restbar:not(.svchbar) .restin .svrl b{font-size:50px;text-shadow:0 0 16px var(--sk-chronoLueur)}
+body.svlook .restbar .restin{gap:7px;padding-left:16px}
+body.svlook .restbar button{white-space:nowrap;padding:8px 9px;font-size:14px}
+/* 7. la série en cours : son fond par-dessus le panneau (rose pâle en clair) */
+body.svlook .svrw.cur{background:linear-gradient(var(--sk-enCoursFond),var(--sk-enCoursFond))}
+/* 8. les flèches sont dessinées (le caractère tombait trop bas sur Windows) */
+.svchv{display:inline-block;width:.8em;height:.8em;vertical-align:-.06em;flex:none}.svchv.up{transform:rotate(180deg)}
+body.svlook .svkey .svchv{width:18px;height:18px;vertical-align:middle}
+/* la feuille « Superset avec… » : prune en fondu, une poignée, la ligne choisie allumée */
+body.svlook #sheet .sheet:has(.sssh){background:linear-gradient(175deg,var(--sk-feuilleHaut),var(--sk-feuilleBas));color:var(--sk-texte);border-top:1px solid var(--sk-feuilleTrait);border-radius:28px 28px 0 0;padding-top:26px;position:relative}
+body.svlook #sheet .sheet:has(.sssh)::before{content:"";position:absolute;left:50%;top:10px;width:42px;height:5px;margin-left:-21px;border-radius:9px;background:var(--sk-feuillePoignee)}
+body.svlook .sssh .sssub{color:var(--sk-doux)}body.svlook .sssh .sspick{background:var(--sk-feuilleLigne);color:var(--sk-texte)}body.svlook .sssh .sspick .grow span{color:var(--sk-doux)}
+body.svlook .sssh .sspick.on{background:var(--sk-feuilleChoisie);border-color:var(--sk-accent)}body.svlook .sssh .sspick i{border-color:var(--sk-doux)}
+/* le ✓ des ronds et les signes du pavé : dessinés ou grossis pareil partout (les caractères changent d'un appareil à l'autre) */
+body.svlook .svok,body.svlook .sspick.on i{font-size:0}
+body.svlook .svok::before,body.svlook .sspick.on i::before{content:"";display:block;width:46%;height:46%;margin:auto;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.4l2.7 2.7L10 3.6' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.4l2.7 2.7L10 3.6' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+body.svlook .svok{display:flex;align-items:center;justify-content:center}
+body.svlook .svkey[data-v="⌫"]{font-size:19px}body.svlook .svkey.go{font-size:22px;font-weight:800}
+/* en clair, les boutons de la barre de repos sont des pastilles rondes (maquette 10) ; les tours finis un peu moins hauts (maquette 05) */
+html:not(.dark) body.svlook .restbar button{border-radius:999px;padding:8px 13px}
+body.svlook .svtf{min-height:46px;padding:6px 12px}
+/* retouches du 28/12, 21 h : une seule coche dans le rond des tours finis ; textes de la grande carte sans voile ; boutons du repos jamais écrasés */
+body.svlook .svtf .svok{font-size:0}
+body.svlook .phero .psup,body.svlook .phero .psub{opacity:1}
+body.svlook .restbar button{flex:none}body.svlook .restbar .restin .svrl{min-width:0}
+@media (max-width:379px){body.svlook .restbar:not(.svchbar) .restin .svrl b{font-size:44px}body.svlook .restbar button,html:not(.dark) body.svlook .restbar button{padding:8px 9px;font-size:13.5px}body.svlook .restbar .restin{gap:6px;padding-left:14px;padding-right:12px}}
+/* retouches du 28/12, 23 h : dans un tour, la ligne en cours garde des cases de la même taille que les autres (maquette 05) ;
+   « Tour N » un peu moins gras ; feuille « Superset avec… » : le fond est seulement assombri, sans flou (maquette 09) */
+body.svlook .svtl.cur .svbox{font-size:17px;height:38px;font-weight:700}
+body.svlook .svtt>span{font-weight:600}
+body.svlook #sheet .sheet-bg:has(.sssh){backdrop-filter:none;-webkit-backdrop-filter:none}
+body.svlook .svtl.cur .svtr{padding:3px 2px 3px 4px}

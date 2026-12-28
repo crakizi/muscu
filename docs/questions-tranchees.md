@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 24/12/2026 : **278 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -149,7 +149,7 @@ _Relevé du 24/12/2026 : **278 décisions** de Vuthy. Fichier public : aucune do
 - 25/12 — Onglets de la Cuisine : Frigo · Ma semaine · Courses ; les recettes vont dans Explorer, avec une seule fiche recette partout (remplace « Frigo · Recettes · Plan · Courses »)
 - 25/12 — Tout agit sur tout dans les deux sens (diète, courses, budget, habitudes, séance, frigo), budget → diète et habitudes → diète compris
 
-## Muscu (147)
+## Muscu (168)
 
 - 19/12 — Salles connues dans Ma salle : choix de l'enseigne en haut de Profil › Ma salle (Q59 A), matériel annoncé par le site coché avec « Vérifie dans ta salle » (Q60 A), pour tous les pays grâce au type de salle (remplace Q61)
 - 19/12 — Voix du coach : éteinte au départ, proposée une fois à la fin de la 1re séance ; musique jamais en pause, baissée 2 s ; jamais plus forte que la musique
@@ -202,7 +202,7 @@ _Relevé du 24/12/2026 : **278 décisions** de Vuthy. Fichier public : aucune do
 - 03/12 — Écran « Cette semaine » : grands groupes travaillés, du plus au moins travaillé ; les muscles à 0 sur une seule ligne grise
 - 05/12 — La carte « Récupération des muscles » (corps 3D) est retirée de Séance pour l'instant ; son code est gardé
 - 05/12 — Choix de « Passer » et de « Noter une séance passée » validés
-- 06/12 — Fin de séance : une seule fenêtre, une case par changement, toutes cochées au départ : garder ou juste pour aujourd'hui (précise le choix du 30/11)
+- 06/12 — Fin de séance : une seule fenêtre, une case par changement, toutes cochées au départ : garder ou juste pour aujourd'hui (précise le choix du 30/11) (remplacé le 28/12 : aucune case cochée, « Ce qu'il restait »)
 - 06/12 — Réduire la séance laisse où on était, avec une pastille « séance en cours » sur tous les onglets ; on peut naviguer librement
 - 06/12 — La séance se réduit aussi en la glissant vers le bas
 - 06/12 — Séance iPhone en tableau : Série, Précédent, Kg, Reps, ✓, avec la valeur proposée en gris (remplace la grande carte − / +)
@@ -217,7 +217,7 @@ _Relevé du 24/12/2026 : **278 décisions** de Vuthy. Fichier public : aucune do
 - 06/12 — Type de série : une rangée Normale / W / D / F sur le pavé, Normale au départ
 - 06/12 — Le menu ⋯ d'un exercice est un petit menu juste à côté
 - 06/12 — Carte d'exercice épurée, avec la note épinglée
-- 06/12 — Deux exercices en superset sont reliés par un trait
+- 06/12 — Deux exercices en superset sont reliés par un trait (remplacé le 28/12 : superset tour par tour, une seule carte)
 - 09/12 — Le catalogue couvre le sport en général (muscu d'abord), avec les exercices courants et toutes leurs variantes
 - 09/12 — Les nouvelles fiches du catalogue sont sans image pour l'instant ; l'image viendra plus tard
 - 09/12 — Pour compléter le catalogue, comparer à toutes les applis, pas à 3 seulement
@@ -227,7 +227,7 @@ _Relevé du 24/12/2026 : **278 décisions** de Vuthy. Fichier public : aucune do
 - 09/12 — « Ajouter un exercice » : recherche large, 2 petits boutons « Tous les muscles » et « Filtres » (remplace les pastilles du 29/11)
 - 09/12 — « Ajouter un exercice » a 3 onglets au maximum ; le tri A → Z est dans un menu et garde l'étoile « populaire »
 - 09/12 — Remplacer : un seul bouton dans le menu ⋯, une fenêtre avec la recherche en haut (remplace « Pas envie »)
-- 09/12 — Refusé : l'option « Pour de bon » dans Remplacer
+- 09/12 — Refusé : l'option « Pour de bon » dans Remplacer (remplacé le 28/12 : étiquette « Juste aujourd'hui », Aujourd'hui / Toujours)
 - 09/12 — « Voir la fiche » est retiré du menu ⋯
 - 09/12 — « Conseillé » suit cet ordre : sécurité, muscles, salle, déjà fait, niveau, popularité, choix ; la raison est affichée
 - 09/12 — Douleurs : demandées au début, puis réglables dans Profil › Mes douleurs (sans section « Guéries »)
@@ -298,6 +298,27 @@ _Relevé du 24/12/2026 : **278 décisions** de Vuthy. Fichier public : aucune do
 - 23/12 — Import : l'app devine toute seule les colonnes, l'unité et la date ; la personne peut corriger ensuite (remplace « la personne choisit les colonnes » du 18/12)
 - 23/12 — Il faut pouvoir modifier n'importe quelle séance de l'historique, quand on veut, importée ou non (fait sur la branche `claude/modifier-seance-finie`, pas publié)
 - 23/12 — Modifier une séance terminée : façon « bouton Modifier » (lire d'abord, puis « Annuler » / « Enregistrer »), et tout ce qui dépend de la séance doit suivre
+- 28/12 — La séance et les réglages se codent en 8 lots, dans l'ordre : le nouveau look, la fin de séance, les réglages, pendant la séance, l'échauffement et la semaine légère, le mode expert, le conseil de charge, l'écran verrouillé. Tout est décidé sur maquettes (cahier privé du 28/12) : ne pas reposer ces questions. Un rapport et un « publie » par lot
+- 28/12 — Look de la séance : style sombre « cerise nuit » choisi, mais ses couleurs changeront avec le design général. Ce qui reste : les petites bulles (tout est encadré) et le contraste. Toutes les couleurs et les icônes à un seul endroit, aucune couleur en dur dans les écrans
+- 28/12 — La séance suit le réglage Apparence (Clair, Sombre, Auto), elle n'est pas toujours sombre ; mêmes reliefs dans les deux
+- 28/12 — Un seul bouton ressort par fenêtre, peu de mots ; rien de coché d'avance, rien de gardé sans qu'on le demande ; un interrupteur (ou un bouton) n'apparaît que si sa fonction marche
+- 28/12 — Carte d'exercice : séries dans un panneau plus clair, cases creusées ; la série en cours s'allume avec de plus gros chiffres ; les séries faites passent en vert, sans case, et on les touche pour retrouver le clavier
+- 28/12 — Barre de repos en grand dans la séance seulement : chrono, −15 s, +15 s, Passer, « Ensuite : … », fond qui se vide ; sur les autres onglets la pastille ne change pas
+- 28/12 — Superset **tour par tour**, une seule carte : un tour = une ligne par exercice, le repos part une seule fois à la fin du tour, les tours finis se plient, « + Ajouter un tour », création par les trois points « Superset avec… » puis « Relier » (remplace « deux cartes reliées par un trait » du 06/12 et du 10/12)
+- 28/12 — Fin de séance : aucune case cochée, tout est dans « Ce qu'il restait », fermé ; pas coché = pas compté et valable aujourd'hui seulement (remplace « une case par changement, toutes cochées » du 06/12 et du 10/12)
+- 28/12 — Séries pas cochées : Kettle le voit pendant la séance (« Séries 2 et 3 faites ? », une fois par exercice) ; sinon c'est dans « Ce qu'il restait » (remplace les trois choix du 01/12)
+- 28/12 — La séance est enregistrée dès qu'on touche Terminer, avant même la carte de bilan, même si on quitte l'appli ou sans réseau ; « Annuler » reste 10 secondes sous le bilan et remet tout comme avant, sans doublon
+- 28/12 — « On s'arrête là ? » : une seule petite fenêtre, seulement s'il reste des exercices (Terminer ressort, Finir en 10 minutes, Continuer la séance) ; « Déjà fini ? » la remplace si la séance a moins de 5 minutes ou une seule série : jamais deux fenêtres à la suite
+- 28/12 — « Séance oubliée ? » au retour dans l'appli, à partir de 3 h sans série, comme la notification ; la fermeture seule après 5 h ne change pas
+- 28/12 — Remplacer : l'étiquette « Juste aujourd'hui » avec Aujourd'hui / Toujours ; la fenêtre Remplacer ne demande toujours rien (remplace « Refusé : Pour de bon » du 09/12)
+- 28/12 — Partager ouvre directement le partage du téléphone ; plus de page « Partager » à part (remplace le choix du 24/12)
+- 28/12 — Mode expert, éteint au départ : interrupteur dans Réglages › Séance ; « Effort par série (RIR) » y passe (remplace « RIR dans les réglages experts du programme » du 10/12 ; un programme où il était allumé à la main le garde)
+- 28/12 — Relances : 1 semaine, 2 semaines, 1 mois, puis chaque mois, jamais culpabilisantes, sans réglage du rythme (remplace « un seul message après 1 semaine » du 10/12) ; la phrase « Jamais de pub ni de promo par notification » est retirée partout
+- 28/12 — Réglages : une roue en haut à droite du Profil ; Langue et unités, Compte et données (Sauvegarder, Tableau pour Excel) passent dans les Réglages (remplace « Profil › Unités » du 18/12)
+- 28/12 — Repos : Court (1:30 partout), Normal (2:30 gros, 1:45 petits, 1:00 montée en charge), Long (3:00 gros, 2:00 petits) ; tout se change, un exercice peut garder le sien
+- 28/12 — On ne dit plus « décharge » mais « Semaine légère » : 7 jours, mêmes kilos, moitié moins de séries
+- 28/12 — Un changement du jour (série ajoutée, ordre, exercice ajouté) ne reste pas pour la prochaine fois si on ne coche rien
+- 28/12 — Hors de ce travail : l'onglet Profil, la barre du bas, l'accueil (sauf les petites cartes du cahier), les autres sports, la nutrition
 
 ## Programmes (8)
 
