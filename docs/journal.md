@@ -11,6 +11,11 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Corrigé** : le nom devient « Sauce de poisson (nuoc-mâm) », l'ancien nom reste reconnu (`AL_RENOMMES`) et « nuoc-mâm » alerte toujours. Version de la base américaine changée (`2026-12-28`) pour que les appareils la rechargent.
 - **Autres plats sans avertissement suffisant** : pâte filo, brick, samoussa, bagel, crackers, knödel de Bohême (gluten) ; pesto, tzatziki, gougère, salade grecque (lait) ; aïoli (œufs) ; produits de la mer, sauce Worcestershire (poisson) ; surimi (crustacés, œufs) ; « fruits à coque » écrits tels quels, pignon de pin, pesto (fruits à coque) ; porto, marsala et autres vins doux (sulfites). « Sans fruits à coque » n'alerte pas ; « avec ou sans fruits à coque » alerte. Le nem reste « à vérifier » (galette de riz).
 - **Contrôle** : noms français et traduits comparés sur les bases américaine, britannique et allemande. Sur les 12 300 noms français, aucune alerte perdue et 159 noms mieux signalés. Tests : allergies 70, profil nutrition 60, frigo, pays, accueil, scénarios, `test_aliments.py`, langues.
+## 28/12/2026 — Langues : retouches avant publication (branche `claude/langues-2`, pas publié)
+- **Italien** : « g » pour « jour » se lisait « grammes » ; remplacé par « giorno », « giorni » ou « gg » (10 textes).
+- **« Créer ma diète »** : allergies, aliments évités et infos manquantes du profil dans la langue de l'app (`semaine.js`). En français, rien ne change.
+- **Allemand** : « Ei » tapé dans « Je ne mange pas » compte (2 lettres acceptées, hors français).
+- **Tests** : recherche 446, langues 41, allergies 67, profil nutrition 60, aliments 39, pays 111, frigo 281, accueil 87, semaine 42, scénarios 83/83.
 
 ## 28/12/2026 — Alertes d'allergie dans la langue de l'app, mots tapés compris (branche `claude/langues-2`, pas publié)
 - **Demande de la deuxième vérification** (espagnol et allemand). L'alerte « contient : lait », « tu ne manges pas : porc », les résumés du profil et « Allergènes à vérifier » s'affichaient en français dans toutes les autres langues, anglais en ligne compris. Ils sont traduits (`pnDit`, `pnLab`, `profilnut.js`) ; l'allemand garde ses majuscules. En français, rien ne change.

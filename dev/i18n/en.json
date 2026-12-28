@@ -5654,5 +5654,10 @@
 "Aliments courants (Allemagne)": "Common foods (Germany)",
 "Sélection de 2 506 aliments, familles et noms français : faits par l'app.": "Selection of 2,506 foods, categories and French names: made by the app.",
 "Sélection de 4 971 aliments, valeurs arrondies, familles et noms français : faits par l'app.": "Selection of 4,971 foods, rounded values, categories and French names: made by the app.",
-"DOI 10.25826/Data20251217-134202-0 · licence CC BY 4.0.": "DOI 10.25826/Data20251217-134202-0 · CC BY 4.0 licence."
+"DOI 10.25826/Data20251217-134202-0 · licence CC BY 4.0.": "DOI 10.25826/Data20251217-134202-0 · CC BY 4.0 licence.",
+"sexe": "sex",
+"taille": "height",
+"poids": "weight",
+"allergie": "allergy",
+"Sans : {0}": "Without: {0}"
 }
