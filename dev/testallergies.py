@@ -57,6 +57,20 @@ async def main():
           const rec = voit(recentFoods().filter(f => f.name === "Crème de sésame")), apres = voit(cherche()), juge = pnJuge({ name: "Crème de sésame" }).etat === "interdit";
           Store.set("profile", P0); Store.set("foods", F0); updDay(d => { d.entries = D0.entries || []; }); return { scan, ecran, avant, rec, apres, juge }; }""", [code, prof])
         ck(f"scanné, noté, recherché — {nom} : " + ("l'étiquette annonce du lait, alerte partout" if lait else "étiquette sans lait, aucune alerte"), all(r[k] and all(x == lait for x in r[k]) for k in ("scan", "avant", "rec", "apres")) and r["juge"] == lait, r)
+    # l'étiquette d'un produit scanné suit partout, même si son nom ne dit rien, et vaut aussi pour « je ne mange pas » (28/12)
+    CAS = [("en:milk", {"allergies": ["lait"]}, True), ("en:milk", {"diet": "vegan"}, True), ("en:milk", {"avoid": ["laitiers"]}, True), ("en:milk", {"avoidTxt": "laitages"}, True), ("en:eggs", {"avoid": ["oeufs"]}, True), ("en:fish", {"avoid": ["poisson"]}, True), ("en:crustaceans", {"avoid": ["mer"]}, True), ("en:molluscs", {"diet": "vege"}, True), ("en:soybeans", {"diet": "vegan"}, False), ("en:milk", {"diet": "vege"}, False), ("en:milk", {"avoid": ["poisson", "viande", "alcool", "miel"]}, False)]
+    for tag, prof, attendu in CAS:
+      r = await J("""async ([tag, prof]) => { const P0 = Store.get("profile", {}), F0 = Store.get("foods", { items: {} }), V0 = Store.get("favs", { items: [] }), j = todayKey(), D0 = clone(day(j)), N = "Zorbix", voit = f => { const x = f && pnFlags(f); return !!f && !!x && (x.al.length > 0 || !!x.av); }, rec = () => recentFoods().find(f => f.name === N), ligne = () => day(j).entries.find(e => e.name === N);
+        window.offBarcode = async code => ({ name: N, brand: "Essai", barcode: code, per100: { kcal: 400, p: 10, c: 50, f: 10 }, unit: null, src: "off", allergens: [tag] });
+        Store.set("profile", prof); S.day = j; updDay(d => { d.entries = []; }); resetAdd(""); S.add.tab = "scan"; openSheet(addSheet); await handleBarcode("2000000000031"); const o = { scan: voit(S.add.sel) }; ACT.selAdd();
+        o.recent = voit(rec()); o.recherche = searchFoods("zorbix").every(voit) && searchFoods("zorbix").length > 0; o.juge = pnJuge({ name: N }).etat === "interdit";
+        const id = ligne().id; openSheet(() => '<input id="eg" value="80"><input id="em" value="">'); ACT.saveEntry({ dataset: { v: id } }); o.modifie = voit(rec()) && ligne().g === 80;
+        updDay(d => d.entries.forEach(e => { delete e.allergens; })); o.ancienneLigne = voit(rec()); updDay(d => d.entries.forEach(e => { e.allergens = [tag]; }));
+        openSheet(() => '<input id="favName" value="Essai">'); ACT.favSave({ dataset: { v: "__all" } }); Store.set("foods", { items: {} }); updDay(d => { d.entries = []; }); ACT.addFav({ dataset: { v: Store.get("favs").items[0].id } }); o.favori = voit(rec());
+        ACT.entryToFood({ dataset: { v: ligne().id } }); o.mesAliments = Object.values(myFoods()).length === 1 && Object.values(myFoods()).every(voit);
+        Store.set("profile", P0); Store.set("foods", F0); Store.set("favs", V0); updDay(d => { d.entries = D0.entries || []; }); closeSheet(); return o; }""", [tag, prof])
+      ck(f"étiquette {tag}, profil {prof} : " + ("alerte partout" if attendu else "aucune alerte"), all(v == attendu or (not attendu and k == "modifie") for k, v in r.items()), r)
+    r = await J("() => { const e = makeEntry({ name: 'Riz', per100: { kcal: 350 } }, 100, ''); return 'allergens' in e; }"); ck("un aliment sans étiquette : la ligne du journal ne change pas", r is False, r)
     # une seule allergie cochée : on ne reçoit pas les alertes des autres
     await J("Store.set('profile', Object.assign({}, Store.get('profile', {}), { allergies: ['poisson'] }))"); ck("allergie au poisson seulement : rien pour « Reblochon »", not await J("pnJuge({ name: 'Reblochon' }).al.length")); ck("  … mais « Églefin » alerte", await J("pnJuge({ name: 'Églefin' }).etat") == "interdit")
     ck("aucune erreur dans la page", not errs, errs); await b.close()

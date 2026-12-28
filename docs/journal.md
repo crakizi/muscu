@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 28/12/2026 — Allergies : l'étiquette d'un produit scanné suit partout (branche `correctif/etiquette-scan`, pas publié)
+- **Avant** : une fois noté au journal, un produit scanné perdait son étiquette ; revenu en « récent », il n'alertait plus si son nom ne disait rien. « Je ne mange pas » et les régimes ne lisaient jamais l'étiquette.
+- **Maintenant** : l'étiquette suit la ligne du journal, les récents, les favoris (web et iPhone) et « Ajouter à mes aliments » (`foodAl`, `core.js`). Une ligne d'avant la retrouve dans « Mes aliments » (même nom, même marque).
+- **Régimes et aliments évités** : lait, œufs, poisson, crustacés et mollusques de l'étiquette comptent. L'étiquette ne dit rien de la viande, du porc, du miel ni de l'alcool : là, seul le nom compte.
+- Un aliment sans étiquette s'enregistre exactement comme avant. Posée sur `correctif/creme-sesame`. Touche le français : attend un « publie » à part de Vuthy.
+
 ## 28/12/2026 — Allergies : la crème de sésame seule n'alerte plus pour le lait (branche `correctif/creme-sesame`, pas publié)
 - **Décision de Vuthy (28/12)** : « Crème de sésame » toute seule est du sésame broyé (tahini), sans lait : l'alerte lait et « je ne mange pas de produits laitiers » partent, l'alerte sésame reste. Même règle en anglais, espagnol et italien.
 - **Gardé** : l'alerte lait dans un plat (« Tarte à la crème de sésame ») et quand l'étiquette d'un produit scanné annonce du lait.

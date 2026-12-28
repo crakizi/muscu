@@ -117,11 +117,14 @@ function foodSeen(seen, f) {
   if (s && (!b || s.has("") || s.has(b))) return true;
   if (s) s.add(b); else seen.set(k, new Set([b])); return false;
 }
+// Étiquette (allergènes) d'un produit scanné : elle suit la ligne du journal, les récents et les favoris (28/12). Ligne d'avant : retrouvée par nom et marque dans « Mes aliments ».
+const foodAl = f => f && Array.isArray(f.allergens) && f.allergens.length ? { allergens: f.allergens } : {};
 function recentFoods() {
+  const et = new Map(); Object.values(myFoods()).forEach(f => { if (!f || !f.name || !foodAl(f).allergens) return; const k = f.name + "|" + (f.brand || ""); et.set(k, { allergens: [...new Set([...(et.has(k) ? et.get(k).allergens : []), ...f.allergens])] }); });
   const ks = Store.ids("d-").sort().reverse().slice(0, 21); const seen = new Map(); const out = [];
   ks.forEach(k => (Store.get(k).entries || []).slice().reverse().forEach(e => {
     if (!e.per100 || e.oilOf || e.suppOf || foodSeen(seen, { name: e.name, fid: e.fid })) return; // oilOf : huile de cuisson liée à un aliment (huile.js) ; suppOf : whey cochée (complements.js)
-    out.push({ id: "r-" + (out.some(x => x.name === e.name) ? e.fid + "-" : "") + e.name, fid: e.fid || "", name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", osrc: e.src || "", lastG: e.g }); // osrc : source de la fiche (« Source : … », aliments.js)
+    out.push({ id: "r-" + (out.some(x => x.name === e.name) ? e.fid + "-" : "") + e.name, fid: e.fid || "", name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", osrc: e.src || "", lastG: e.g, ...(foodAl(e).allergens ? foodAl(e) : et.get(e.name + "|" + (e.brand || ""))) }); // osrc : source de la fiche (« Source : … », aliments.js)
   }));
   return out;
 }
@@ -136,7 +139,7 @@ function makeEntry(food, g, meal) {
   if (food.micro100) Object.entries(food.micro100).forEach(([m, v]) => micro[m] = (+v || 0) * g / 100);
   // huile de cuisson : grammes à une décimale (13,35 g → 13,4 g), sinon un favori recalculé perdrait 3 kcal ; les autres aliments : grammes entiers
   const dec = food.src === "huile" || food.gDec;
-  const e = { id: uid(), meal, name: food.name, brand: food.brand || "", g: dec ? Math.round(g * 10) / 10 : r0(g), per100: food.per100, unit: food.unit || null, micro100: food.micro100 || null, n: scaleNutr(food.per100, g), micro, src: food.src || "", t: Date.now() };
+  const e = { id: uid(), meal, name: food.name, brand: food.brand || "", g: dec ? Math.round(g * 10) / 10 : r0(g), per100: food.per100, unit: food.unit || null, micro100: food.micro100 || null, n: scaleNutr(food.per100, g), micro, src: food.src || "", t: Date.now(), ...foodAl(food) };
   const fid = foodFid(food); if (fid) e.fid = fid;
   if (dec && food.src !== "huile") e.gDec = 1;
   return e;

@@ -64,11 +64,11 @@ function PN() {
     diets: [["tout", "De tout"], ["vege", "Végétarien"], ["vegan", "Végétalien"], ["pesco", "Pescétarien"], ["halal", "Halal"]],
     // régime → aliments rangés en bas (comme « Je ne mange pas »)
     dietAvoid: { vege: ["viande", "poisson", "mer"], vegan: ["viande", "poisson", "mer", "oeufs", "laitiers", "miel"], pesco: ["viande"], halal: ["porc", "alcool"] },
-    avoid: [
+    avoid: [ // o = étiquettes d'Open Food Facts : un produit scanné alerte même si son nom ne dit rien (28/12)
       { id: "porc", l: "Porc", w: PORC, x: PORC_X }, { id: "boeuf", l: "Bœuf", w: BOEUF, x: BOEUF_X }, { id: "volaille", l: "Volaille", w: VOL },
       { id: "viande", l: "Toute viande", w: VIANDE, x: ["saucisse vegetale*", ...BOEUF_X] },
-      { id: "poisson", l: "Poisson", w: POISSON, x: POISSON_X }, { id: "mer", l: "Fruits de mer", w: [...CRUST, ...MOLL], x: MOLL_X },
-      { id: "oeufs", l: "Œufs", w: OEUF }, { id: "laitiers", l: "Produits laitiers", w: LAIT, x: LAIT_X },
+      { id: "poisson", l: "Poisson", o: ["en:fish"], w: POISSON, x: POISSON_X }, { id: "mer", l: "Fruits de mer", o: ["en:crustaceans", "en:molluscs"], w: [...CRUST, ...MOLL], x: MOLL_X },
+      { id: "oeufs", l: "Œufs", o: ["en:eggs"], w: OEUF }, { id: "laitiers", l: "Produits laitiers", o: ["en:milk"], w: LAIT, x: LAIT_X },
       { id: "champignons", l: "Champignons", w: ["champignon*", "setas", "champinon*", "cepe*", "girolle*"] },
       { id: "alcool", l: "Alcool", w: ALCOOL }, { id: "miel", l: "Miel", w: ["miel"], hide: true }
     ],
@@ -237,7 +237,7 @@ function pnFlags(f) {
     nom = pnColle(f.name) + pnGarde(f.name), morc = pnMorceaux(f.name), lit = x => pnNorm(nom + " " + (x !== f.name ? x + " " : "") + (f.brand || "")), n = lit(fr), tags = new Set(f.allergens || []), fam = pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam,
     N = [...new Set([n, lit(typeof alFrMots === "function" ? alFrMots(f.name, true) : f.name), ...(morc ? [lit(morc)] : [])])], H = ses ? [pnNorm("sésame " + (f.brand || ""))] : N, hit = g => H.some(x => pnHit(x, g.w, g.x)); // deux lectures, nom français exact ET mot à mot : une alerte de l'une ou de l'autre compte (28/12)
   const al = P.allergens.filter(a => pr.al.has(a.id) && (tags.has(a.o) || a.id === fam || hit(a))).map(a => a.l);
-  let av = P.avoid.find(g => pr.av.has(g.id) && (g.id === famAv || hit(g)));
+  let av = P.avoid.find(g => pr.av.has(g.id) && (g.id === famAv || (g.o || []).some(o => tags.has(o)) || hit(g)));
   if (!av && pr.gr.size) av = P.allergens.find(a => pr.gr.has(a.id) && (tags.has(a.o) || a.id === fam || hit(a)));
   av = av ? av.l : ((pr.words.find(w => (!pnTr() || typeof alNom !== "function" || w.tr ? N : [pnNorm(alNom(f.name) + " " + (f.brand || ""))]).some(x => pnMot(x.split(" "), w))) || {}).t || null);
   const r = al.length || av ? { al, av } : null;
