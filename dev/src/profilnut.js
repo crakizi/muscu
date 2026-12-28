@@ -227,17 +227,18 @@ function pnSesame(f) {
   if (!PN_SESAME.test(pnNorm(f.name)) || !/^[\p{Script=Latin}\p{M}\s'’.-]+$/u.test(f.name) || /(?!\p{Script=Latin})\p{L}|\p{Emoji_Presentation}/u.test(f.brand || "")) return false;
   const x = pnMiens().get(pnNorm(f.name));
   // aliment récent dont on ne retrouve ni la fiche ni le produit (effacé, renommé dans « Mes aliments ») : étiquette inconnue, l'alerte par le nom reste
-  if (f.src === "récent" && !foodFid(f) && !(f.allergens || []).length && !(x && (!f.brand || x.br.has(f.brand)))) return false;
-  return ![...(f.allergens || []), ...(x ? x.al : [])].some(t => PN_LAIT.test(t));
+  if (f.src === "récent" && !foodFid(f) && !pnEt(f).length && !(x && (!f.brand || x.br.has(f.brand)))) return false;
+  return ![...pnEt(f), ...(x ? x.al : [])].some(t => PN_LAIT.test(t));
 }
+const pnEt = f => Array.isArray(f.allergens) ? f.allergens : []; // étiquette ; une forme inattendue (texte, objet) ne bloque pas la recherche
 function pnFlags(f) {
   if (!f || !f.name) return null;
   const pr = pnPrefs(); if (!pr.av.size && !pr.words.length && !pr.gr.size && !pr.al.size) return null;
   if (!_pnMemo || _pnMemo.sig !== pr.sig || !_pnMemo.m) _pnMemo = { sig: pr.sig, m: new Map() };
-  const ses = pnSesame(f), key = (ses ? "s|" : "") + foodFid(f) + "|" + f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",") + (typeof AL === "object" && AL.mots && I18N.chain.length ? "|" + I18N.lang : "");
+  const ses = pnSesame(f), key = (ses ? "s|" : "") + foodFid(f) + "|" + f.name + "|" + (f.brand || "") + "|" + pnEt(f).join(",") + (typeof AL === "object" && AL.mots && I18N.chain.length ? "|" + I18N.lang : "");
   if (_pnMemo.m.has(key)) return _pnMemo.m.get(key);
   const P = PN(), fr = typeof alFr === "function" ? alFr(f.name) : f.name, // nom tapé en anglais, en espagnol… : ses mots français s'ajoutent, ils ne remplacent jamais
-    nom = pnColle(f.name) + pnGarde(f.name), morc = pnMorceaux(f.name), lit = x => pnNorm(nom + " " + (x !== f.name ? x + " " : "") + (f.brand || "")), n = lit(fr), tags = new Set(f.allergens || []), fam = pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam,
+    nom = pnColle(f.name) + pnGarde(f.name), morc = pnMorceaux(f.name), lit = x => pnNorm(nom + " " + (x !== f.name ? x + " " : "") + (f.brand || "")), n = lit(fr), tags = new Set(pnEt(f)), fam = pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam,
     N = [...new Set([n, lit(typeof alFrMots === "function" ? alFrMots(f.name, true) : f.name), ...(morc ? [lit(morc)] : [])])], H = ses ? [pnNorm("sésame " + (f.brand || ""))] : N, hit = g => H.some(x => pnHit(x, g.w, g.x)); // deux lectures, nom français exact ET mot à mot : une alerte de l'une ou de l'autre compte (28/12)
   const al = P.allergens.filter(a => pr.al.has(a.id) && (tags.has(a.o) || a.id === fam || hit(a))).map(a => a.l);
   let av = P.avoid.find(g => pr.av.has(g.id) && (g.id === famAv || (g.o || []).some(o => tags.has(o)) || hit(g)));

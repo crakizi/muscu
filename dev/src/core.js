@@ -138,7 +138,11 @@ function recentFoods() {
 function saveMyFood(f) {
   const doc = clone(Store.get("foods", { items: {} })); doc.items = doc.items || {};
   const id = f.barcode ? "bc" + f.barcode : (f.id && f.id.startsWith("m") ? f.id : "m" + uid());
-  doc.items[id] = Object.assign({}, f, { id, src: "perso" });
+  // fiche refaite sans étiquette (photo du produit, saisie) : celle qu'on connaît déjà est gardée, une nouvelle la remplace (28/12).
+  // Même fiche (code-barres), ou même nom et même marque ; deux codes-barres différents = deux produits.
+  const et = x => x && Array.isArray(x.allergens) && x.allergens.length ? x.allergens : [];
+  const al = et(f).length ? et(f) : et(doc.items[id]).length ? et(doc.items[id]) : [...new Set(Object.values(doc.items).filter(x => x && x.name === f.name && (x.brand || "") === (f.brand || "") && !(x.barcode && f.barcode && x.barcode !== f.barcode)).flatMap(et))];
+  doc.items[id] = Object.assign({}, f, { id, src: "perso" }, al.length ? { allergens: al } : {});
   Store.set("foods", doc); return doc.items[id];
 }
 function makeEntry(food, g, meal) {
