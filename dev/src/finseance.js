@@ -170,7 +170,7 @@ window.addEventListener("pagehide", () => { if (S.fin) S.fin.undo = 0; });
 setTimeout(foCheck, 1200);
 
 // ---------- l'accueil, le reste de la journée : « …, c'est fait ! » ----------
-function cfW() { const k = todayKey(); return workouts().find(w => !w.live && !w.imp && !w.fixSeen && w.end && dateKey(new Date(w.start)) === k && dateKey(new Date(w.end)) === k && (w.ex || []).some(e => (e.sets || []).length)) || null; }
+function cfW() { const k = todayKey(); return workouts().find(w => !w.live && !w.imp && !w.fixSeen && w.end && dateKey(new Date(w.end)) === k && (w.ex || []).some(e => (e.sets || []).length)) || null; }
 function cfHTML() {
   const w = cfW(); if (!w) return ""; const N = mfNums(w);
   return `<div class="cfait" data-u="muscu">${fsImg("content", "cfk")}<div class="grow"><b>${esc(w.name || "Séance")}, c'est fait !</b><span>${fsPl(N.sets, "série")}, ${fmtDurMin(sxDurMs(w, w.end))}</span><button class="cfgo" data-act="cfFix" data-v="${esc(w._id)}">Corriger</button></div>

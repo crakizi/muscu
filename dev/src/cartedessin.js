@@ -37,7 +37,7 @@ function cdSvg(g, attr) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${g.w} ${g.h}" font-family="${CD_FONT}" ${attr || ""}>${defs.length ? `<defs>${defs.join("")}</defs>` : ""}${body}</svg>`;
 }
 function cdItem(i, col) {
-  if (i.t === "i") return `<image href="${cdEsc(i.src)}" x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" preserveAspectRatio="none"/>`;
+  if (i.t === "i") return `<image${i.ill ? ' data-ill="1"' : ""} href="${cdEsc(i.src)}" x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" preserveAspectRatio="none"/>`;
   if (i.t === "c") return `<circle cx="${i.x}" cy="${i.y}" r="${i.r}" fill="${col(i.fill)}"${i.stroke ? ` stroke="${col(i.stroke)}" stroke-width="${i.sw}" stroke-opacity="${i.so}"` : ""}/>`;
   if (i.t === "p") return `<path d="${i.d}" fill="${col(i.fill)}"${i.stroke ? ` stroke="${col(i.stroke)}" stroke-width="${i.sw}" stroke-linecap="${i.cap}" stroke-linejoin="round"` : ""}/>`;
   const at = `x="${i.x}" y="${i.y}" font-size="${i.fs}" font-weight="${i.fw}" text-anchor="${i.a || "middle"}"${i.ff ? ` font-family="${CD_SERIF}"` : ""}`;

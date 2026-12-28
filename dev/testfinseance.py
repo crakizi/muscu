@@ -230,4 +230,4 @@ async def main():
   print(f"\n{RES['ok']} OK, {len(RES['bad'])} échec(s)" + ("" if not RES["bad"] else " : " + " | ".join(RES["bad"])))
   sys.exit(1 if RES["bad"] else 0)
 
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())
