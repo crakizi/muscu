@@ -58,9 +58,9 @@ function restTick() {
   // barre du bas comme l'app iPhone (rest-pill.tsx, 17/12) : « Repos » + gros temps, −15 s / +15 s, « Passer » ; à la fin « C'est reparti ! » + « OK »
   // (avant : « ✕ » pour fermer ; même action, rien d'autre ne change)
   const html = `<div class="restfill"></div><div class="restin"><div class="svrl"><span>${left === 0 ? "C'est reparti !" : "Repos"}</span><b aria-label="Repos, ${left} secondes"${cd ? ` class="restcd" data-n="${left}"` : ""}>${cd ? left : fmtDur(left * 1000)}</b></div>
-    ${left === 0 ? "" : `<button data-r="-15" aria-label="Moins 15 secondes">−15 s</button><button data-r="15" aria-label="Plus 15 secondes">+15 s</button>`}<button class="main" data-r="x" aria-label="${left === 0 ? "Fermer" : "Passer le repos"}">${left === 0 ? "OK" : "Passer"}</button></div>`;
+    ${left === 0 ? "" : `<button data-r="-15" aria-label="Moins 15 secondes">−15 s</button><button data-r="15" aria-label="Plus 15 secondes">+15 s</button>`}<button class="main" data-r="x" aria-label="${left === 0 ? "Fermer" : "Passer le repos"}">${left === 0 ? "OK" : "Passer"}</button></div>${REST.nx && left > 0 ? `<div class="restnx">Ensuite : <b>${esc(REST.nx)}</b></div>` : ""}`;
   if (el._h !== html) { el.innerHTML = html; el._h = html; } // réécrit seulement quand le texte change (le chiffre du décompte garde son animation)
-  el.firstChild.style.width = pct + "%";
+  el.firstChild.style.width = pct + "%"; el.style.setProperty("--rleft", (100 - pct) + "%"); // --rleft : ce qu'il reste (barre en grand de la séance : le fond se vide)
 }
 // écran allumé pendant la séance
 let WAKE = null;

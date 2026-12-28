@@ -1,0 +1,43 @@
+{
+  "_": "LISTE UNIQUE des couleurs de la séance (lot 1 du 28/12). Tout recolorer = changer ce fichier, rien d'autre. Lue par le web (build.py en fait des variables --sk-…) et par l'app iPhone (copie faite par dev/tools/look_sync.py). Aucune couleur en dur dans les écrans de la séance.",
+  "sombre": {
+    "page": "#0D0508", "lueur1": "rgba(150,42,82,.85)", "lueur2": "rgba(104,28,58,.55)",
+    "texte": "#FFFFFF", "doux": "#BDB8C2", "accent": "#FF9DBB",
+    "bulleHaut": "rgba(255,255,255,.17)", "bulleBas": "rgba(255,255,255,.05)", "bulleTrait": "rgba(255,255,255,.14)", "bulleReflet": "rgba(255,255,255,.2)", "bulleOmbre": "rgba(0,0,0,.42)",
+    "panneauHaut": "rgba(255,255,255,.17)", "panneauBas": "rgba(255,255,255,.09)", "panneauTrait": "rgba(255,255,255,.1)", "panneauOmbre": "rgba(0,0,0,.34)",
+    "creux": "rgba(0,0,0,.46)", "creuxTrait": "rgba(255,255,255,.06)", "creuxOmbre": "rgba(0,0,0,.55)", "creuxTexte": "#FFFFFF", "creuxTexteDoux": "#CFC9D3",
+    "enCoursFond": "rgba(255,157,187,.15)", "enCoursTrait": "#FF9DBB", "enCoursLueur": "rgba(255,157,187,.38)",
+    "fait": "#34C46B", "surFait": "#08210F", "faitTexte": "#A9E9BF", "faitFond": "rgba(255,255,255,.08)", "faitLueur": "rgba(52,196,107,.55)",
+    "boutonHaut": "#FFC3D4", "boutonBas": "#F08FAE", "surBouton": "#2A0A15", "boutonLueur": "rgba(255,157,187,.4)",
+    "pastille": "rgba(0,0,0,.34)", "pastilleTexte": "#FF9DBB",
+    "rondFond": "rgba(0,0,0,.3)", "rondTrait": "rgba(255,255,255,.2)", "rondTexte": "#8E8994",
+    "clavierHaut": "rgba(78,48,61,.98)", "clavierBas": "rgba(28,14,20,.99)", "clavierTrait": "rgba(255,255,255,.22)",
+    "toucheHaut": "rgba(255,255,255,.2)", "toucheBas": "rgba(255,255,255,.09)", "toucheTexte": "#FFFFFF", "toucheOmbre": "rgba(0,0,0,.35)",
+    "reposHaut": "rgba(104,62,80,.98)", "reposBas": "rgba(44,22,31,.99)", "reposTrait": "rgba(255,255,255,.22)", "reposTexte": "#FFFFFF", "reposPlein": "rgba(255,157,187,.26)",
+    "reposTouche": "rgba(255,255,255,.14)", "reposLueur": "rgba(255,157,187,.34)", "reposOmbre": "rgba(0,0,0,.6)",
+    "reposBoutonHaut": "#FFC3D4", "reposBoutonBas": "#F08FAE", "surReposBouton": "#2A0A15",
+    "panneauPlein": "#2E2629", "voile": "rgba(0,0,0,.55)",
+    "alerte": "#F0B44C", "alerteFond": "rgba(240,180,76,.16)", "info": "#8DB2F0", "danger": "#F2867C", "surDanger": "#1F0A08",
+    "record": "#E8C15A", "surRecord": "#1F1400"
+  },
+  "clair": {
+    "page": "#E9D7DE", "lueur1": "#FFFFFF", "lueur2": "#E3B9CA",
+    "texte": "#241219", "doux": "#6F6068", "accent": "#722D45",
+    "bulleHaut": "#FFFFFF", "bulleBas": "rgba(255,255,255,.6)", "bulleTrait": "#FFFFFF", "bulleReflet": "rgba(255,255,255,0)", "bulleOmbre": "rgba(90,30,52,.16)",
+    "panneauHaut": "#FFFFFF", "panneauBas": "#FFFFFF", "panneauTrait": "#FFFFFF", "panneauOmbre": "rgba(90,30,52,.13)",
+    "creux": "#F1E3E9", "creuxTrait": "rgba(255,255,255,0)", "creuxOmbre": "rgba(90,30,52,.16)", "creuxTexte": "#241219", "creuxTexteDoux": "#6F5A63",
+    "enCoursFond": "rgba(114,45,69,.08)", "enCoursTrait": "#722D45", "enCoursLueur": "rgba(114,45,69,.18)",
+    "fait": "#2E7D4F", "surFait": "#FFFFFF", "faitTexte": "#1F6B41", "faitFond": "#DCEFE3", "faitLueur": "rgba(46,125,79,0)",
+    "boutonHaut": "#7A3049", "boutonBas": "#5E2237", "surBouton": "#FFFFFF", "boutonLueur": "rgba(114,45,69,.35)",
+    "pastille": "#E7C9D4", "pastilleTexte": "#4A1A2B",
+    "rondFond": "#F1E3E9", "rondTrait": "rgba(255,255,255,0)", "rondTexte": "#8A7680",
+    "clavierHaut": "#F6ECF0", "clavierBas": "#EAD9E0", "clavierTrait": "#FFFFFF",
+    "toucheHaut": "#FFFFFF", "toucheBas": "#FFFFFF", "toucheTexte": "#241219", "toucheOmbre": "rgba(90,30,52,.14)",
+    "reposHaut": "#5E2237", "reposBas": "#3A1423", "reposTrait": "rgba(255,255,255,.18)", "reposTexte": "#FFFFFF", "reposPlein": "rgba(255,255,255,.13)",
+    "reposTouche": "rgba(255,255,255,.16)", "reposLueur": "rgba(90,30,52,.3)", "reposOmbre": "rgba(90,30,52,.3)",
+    "reposBoutonHaut": "#FFFFFF", "reposBoutonBas": "#FFFFFF", "surReposBouton": "#3A1423",
+    "panneauPlein": "#FFFFFF", "voile": "rgba(36,18,25,.38)",
+    "alerte": "#9A5B00", "alerteFond": "rgba(233,162,59,.18)", "info": "#2F5FB3", "danger": "#C8372D", "surDanger": "#FFFFFF",
+    "record": "#A0710A", "surRecord": "#FFFFFF"
+  }
+}

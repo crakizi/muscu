@@ -42,6 +42,26 @@ function sxRestAfter(ex, i) {
   return !g.length || g[g.length - 1][1] === i;
 }
 function sxNextInGroup(ex, i) { const e = ex[i]; if (!e || !e.ss) return null; for (let k = i + 1; k < ex.length; k++) { const x = ex[k]; if (x.ss === e.ss && !x.hidden && !x.dropped && !x.swapped && !x.done) return k; } return null; }
+// superset TOUR PAR TOUR (28/12) : un tour = la série n° t de chaque exercice du groupe. Le repos part une seule fois, quand le tour est fini,
+// dans n'importe quel ordre. total(k) = nombre de lignes de travail de ex[k] (notées + à faire) ; un exercice « Fini » ou sans ligne n° t ne bloque pas.
+const sxWorkN = e => ((e && e.sets) || []).filter(s => !s.wu).length;
+function sxGroup(ex, i) { const e = ex[i]; if (!e || !e.ss) return [i]; const g = []; ex.forEach((x, k) => { if (x.ss === e.ss && !x.hidden && !x.dropped && !x.swapped) g.push(k); }); return g.length ? g : [i]; }
+// t = le tour à juger (par défaut : celui de la dernière série de travail notée de ex[i])
+function sxTourEnd(ex, i, total, t) {
+  const g = sxGroup(ex, i); if (g.length < 2) return true; if (t == null) t = sxWorkN(ex[i]) - 1;
+  return g.every(k => k === i || ex[k].done || sxWorkN(ex[k]) > t || total(k) <= t); // ex[i] : sa série n° t est notée, ou va l'être
+}
+// l'exercice à enchaîner dans ce tour (le suivant dans l'ordre, en repartant du début s'il le faut), ou null
+function sxTourNext(ex, i, total, t) {
+  const g = sxGroup(ex, i); if (t == null) t = sxWorkN(ex[i]) - 1; const p = g.indexOf(i), o = g.slice(p + 1).concat(g.slice(0, p));
+  const k = o.find(k => !ex[k].done && sxWorkN(ex[k]) <= t && total(k) > t); return k == null ? null : k;
+}
+// les tours d'un groupe : [{ t, lines: [{ i, logged }], done }] ; « 2 » : repos après « les deux »
+function sxTours(ex, i, total) {
+  const g = sxGroup(ex, i), n = Math.max(0, ...g.map(k => Math.max(total(k), sxWorkN(ex[k])))), out = [];
+  for (let t = 0; t < n; t++) { const lines = g.filter(k => Math.max(total(k), sxWorkN(ex[k])) > t).map(k => ({ i: k, logged: sxWorkN(ex[k]) > t })); out.push({ t, lines, done: lines.every(l => l.logged || ex[l.i].done) }); }
+  return out;
+}
 // lier deux exercices : même lettre (celle de l'un d'eux, sinon la première libre)
 function sxLink(ex, i, j) {
   const used = new Set(ex.map(x => x.ss).filter(Boolean)), g = ex[i].ss || ex[j].ss || "ABCDEFGHIJ".split("").find(l => !used.has(l));
