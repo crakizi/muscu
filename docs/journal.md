@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 28/12/2026 — Langues : retouches avant publication (branche `claude/langues-2`, pas publié)
+- **Italien** : « g » pour « jour » se lisait « grammes » ; remplacé par « giorno », « giorni » ou « gg » (10 textes).
+- **« Créer ma diète »** : allergies, aliments évités et infos manquantes du profil dans la langue de l'app (`semaine.js`). En français, rien ne change.
+- **Allemand** : « Ei » tapé dans « Je ne mange pas » compte (2 lettres acceptées, hors français).
+- **Tests** : recherche 446, langues 41, allergies 67, profil nutrition 60, aliments 39, pays 111, frigo 281, accueil 87, semaine 42, scénarios 83/83.
+
 ## 28/12/2026 — Alertes d'allergie dans la langue de l'app, mots tapés compris (branche `claude/langues-2`, pas publié)
 - **Demande de la deuxième vérification** (espagnol et allemand). L'alerte « contient : lait », « tu ne manges pas : porc », les résumés du profil et « Allergènes à vérifier » s'affichaient en français dans toutes les autres langues, anglais en ligne compris. Ils sont traduits (`pnDit`, `pnLab`, `profilnut.js`) ; l'allemand garde ses majuscules. En français, rien ne change.
 - **Champ libre « Je ne mange pas »** : un mot tapé dans la langue de l'app est compris (« peanuts », « Fisch », « frutos secos »), par les noms traduits des allergènes puis par `mots.json`. Sinon un message dit que le mot n'est pas reconnu et renvoie vers « Allergies » (pas en français).

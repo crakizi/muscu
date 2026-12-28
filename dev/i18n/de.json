@@ -5654,5 +5654,10 @@
 "Aliments courants (Allemagne)": "Gängige Lebensmittel (Deutschland)",
 "Sélection de 2 506 aliments, familles et noms français : faits par l'app.": "Auswahl von 2.506 Lebensmitteln, Kategorien und französische Namen: von der App erstellt.",
 "Sélection de 4 971 aliments, valeurs arrondies, familles et noms français : faits par l'app.": "Auswahl von 4.971 Lebensmitteln, gerundete Werte, Kategorien und französische Namen: von der App erstellt.",
-"DOI 10.25826/Data20251217-134202-0 · licence CC BY 4.0.": "DOI 10.25826/Data20251217-134202-0 · Lizenz CC BY 4.0."
+"DOI 10.25826/Data20251217-134202-0 · licence CC BY 4.0.": "DOI 10.25826/Data20251217-134202-0 · Lizenz CC BY 4.0.",
+"sexe": "Geschlecht",
+"taille": "Größe",
+"poids": "Gewicht",
+"allergie": "Allergie",
+"Sans : {0}": "Ohne: {0}"
 }

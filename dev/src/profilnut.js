@@ -130,7 +130,7 @@ function pnPrefs() {
   const av = new Set([...(sp.avoid || []), ...((P.dietAvoid[sp.diet] || []))]);
   // mots libres : au singulier, sans les petits mots ; un nom de groupe (« poissons », « laitages », « gluten ») vaut tout le groupe
   const words = [], gr = new Set(), inc = [], G = pnGroupes(), GT = pnGroupesTr();
-  String(sp.avoidTxt || "").split(/[,;\n]+/).map(pnNorm).filter(w => w.length >= 3).forEach(t => {
+  String(sp.avoidTxt || "").split(/[,;\n]+/).map(pnNorm).filter(w => w.length >= (pnTr() ? 2 : 3)).forEach(t => { // « Ei » en allemand (28/12)
     const l = t.split(" ").filter(x => x && !PN_PETITS.has(x)); if (!l.length) return; const cle = l.map(pnSing).join(" "), g = G[cle] || GT[cle];
     const mot = L => ({ t: l.join(" "), l: L.map(x => ({ s: pnSing(x), deb: x.length >= 3 && pnSing(x) === x ? x : null })) }), met = y => { if (y[0] === "a") av.add(y[1]); else gr.add(y[1]); };
     if (g) return met(g); const W = [mot(l)]; let vu = false;
