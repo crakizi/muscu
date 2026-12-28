@@ -27,7 +27,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Assistant** : il répond dans la langue de l'app.
 - **À valider** : V488 à V491. **Pas fait** : écrans natifs de l'iPhone, recettes et diètes (pas de champ de recherche aujourd'hui).
 
-## 27/12/2026 — Suite du correctif allergies : fausses alertes retirées (branche `correctif/allergies-4`, qui contient `-2` et `-3` ; pas publié)
+## 27/12/2026 — Suite du correctif allergies : fausses alertes retirées (branche `correctif/allergies-2`, en ligne le 27/12, version `1798412143` ; les « autres fausses alertes » ci-dessous sont dans `correctif/allergies-4`, pas publié)
 - **Défaut arrivé en ligne avec la version `1798406893`** : « brochet » attrapait aussi « brochette ». Sept fiches françaises (porc, bœuf, volaille, agneau, mixte, crevettes, yakitori) alertaient « Poisson » à tort, et « Tourteau » alertait « Gluten ». Des alertes en trop, aucun danger caché. Trouvé par la relecture après publication.
 - **Correction** : mots exacts pour « brochet » et « tourte ». Toutes les fiches qui alertent en plus depuis le 25/12 ont été relues une par une (France 3 323, États-Unis 1 500).
 - **À savoir** : la version `1798406893` contient aussi une liste de magasins allemands, visible seulement si la langue ou le pays est allemand.
