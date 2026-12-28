@@ -127,7 +127,7 @@ function pnCurrency() { return PN().cur[pnRegion()] || "EUR"; }
 function pnCurSymbol(cur) { try { return (0).toLocaleString("fr-FR", { style: "currency", currency: cur, minimumFractionDigits: 0 }).replace(/[\d\s\u00a0\u202f,.]/g, "") || cur; } catch (e) { return cur; } }
 
 // ---------- repérer les aliments ----------
-function pnNorm(s) { return String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+function pnNorm(s) { return String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
 function pnHit(norm, w, x) {
   let s = " " + norm + " ";
   if ((x || []).some(e => e[0] === "!" && s.includes(" " + e.slice(1) + " "))) return false; // « !sans gluten » : annonce l'absence
@@ -144,11 +144,14 @@ function pnPrefs() {
   const sp = Store.get("profile", {}) || {}, P = PN();
   const av = new Set([...(sp.avoid || []), ...((P.dietAvoid[sp.diet] || []))]);
   // mots libres : au singulier, sans les petits mots ; un nom de groupe (« poissons », « laitages », « gluten ») vaut tout le groupe
-  const words = [], gr = new Set(), G = pnGroupes();
+  const words = [], gr = new Set(), inc = [], G = pnGroupes(), GT = pnGroupesTr();
   String(sp.avoidTxt || "").split(/[,;\n]+/).map(pnNorm).filter(w => w.length >= 3).forEach(t => {
-    const l = t.split(" ").filter(x => x && !PN_PETITS.has(x)); if (!l.length) return; const g = G[l.map(pnSing).join(" ")];
-    if (g && g[0] === "a") av.add(g[1]); else if (g) gr.add(g[1]); else words.push({ t: l.join(" "), l: l.map(x => ({ s: pnSing(x), deb: x.length >= 3 && pnSing(x) === x ? x : null })) }); });
-  return { av, words, gr, al: new Set(sp.allergies || []), sig: JSON.stringify([sp.diet, sp.avoid, sp.avoidTxt, sp.allergies, typeof AL !== "undefined" && AL.byName ? AL.pays : ""]) };
+    const l = t.split(" ").filter(x => x && !PN_PETITS.has(x)); if (!l.length) return; const cle = l.map(pnSing).join(" "), g = G[cle] || GT[cle];
+    const mot = L => ({ t: l.join(" "), l: L.map(x => ({ s: pnSing(x), deb: x.length >= 3 && pnSing(x) === x ? x : null })) }), met = y => { if (y[0] === "a") av.add(y[1]); else gr.add(y[1]); };
+    if (g) return met(g); const W = [mot(l)]; let vu = false;
+    pnTraduits(t).forEach(fr => { const m = fr.split(" ").filter(x => x && !PN_PETITS.has(x)), h = G[m.map(pnSing).join(" ")]; if (h) { met(h); vu = true; } else if (m.length) W.push(mot(m)); }); // mot tapé dans la langue de l'app : ses mots français aussi (28/12)
+    words.push(...W); if (!vu) inc.push({ t, W }); });
+  return { av, words, gr, inc, al: new Set(sp.allergies || []), sig: JSON.stringify([sp.diet, sp.avoid, sp.avoidTxt, sp.allergies, typeof AL !== "undefined" && AL.byName ? AL.pays : "", pnTr() ? I18N.lang + (AL.mots ? 1 : 0) + Object.keys(I18N.loaded).length : ""]) };
 }
 // « poulets » = « poulet », « noix » reste comparable à « noix » : même règle des deux côtés
 function pnSing(w) { return w.length > 3 ? w.replace(/[sx]$/, "") : w; }
@@ -159,6 +162,38 @@ function pnGroupes() {
   [["laitage", "a", "laitiers"], ["lactose", "a", "laitiers"], ["fruit mer", "a", "mer"], ["cacahuete", "g", "arachides"], ["bovin", "a", "boeuf"]].forEach(([m, t, id]) => g[m] = [t, id]);
   return (PN.g = g);
 }
+// ---------- autres langues (28/12) ----------
+const pnTr = () => typeof I18N === "object" && I18N.chain.length > 0 && typeof t === "function";
+// groupes écrits dans la langue de l'app : les noms traduits des allergènes et des aliments, et quelques mots courants
+const PN_SYN = { shellfish: "a:mer", seafood: "a:mer", nut: "g:coque", nuss: "g:coque", nusse: "g:coque", "nut allergy": "g:coque", "frutta secca": "g:coque", "fruto seco": "g:coque", lactosa: "a:laitiers", laktose: "a:laitiers", lattosio: "a:laitiers", soy: "g:soja", soya: "g:soja", soybean: "g:soja", mollusc: "g:mollusques", mani: "g:arachides", meat: "a:viande", carne: "a:viande", fleisch: "a:viande" };
+function pnGroupesTr() {
+  if (!pnTr()) return {}; const c = I18N.lang + Object.keys(I18N.loaded).length; if (PN.gt && PN.gt.c === c) return PN.gt.g;
+  const g = {}, k = x => pnNorm(x).split(" ").filter(y => !PN_PETITS.has(y)).map(pnSing).join(" ");
+  Object.keys(PN_SYN).forEach(m => g[k(m)] = PN_SYN[m].split(":"));
+  PN().allergens.forEach(a => g[k(t(a.l))] = ["g", a.id]); PN().avoid.forEach(a => g[k(t(a.l))] = ["a", a.id]);
+  PN.gt = { c, g }; return g;
+}
+// mot tapé → ses mots français possibles (« Thunfisch » → « thon appertisé », « thon »)
+var _pnTrad = new Map();
+function pnTraduits(m) {
+  if (!pnTr() || typeof AL !== "object" || !AL.mots) return []; const k = I18N.lang + AL.pays + "|" + m; if (_pnTrad.has(k)) return _pnTrad.get(k);
+  let L = alMot(m, alLgs()); if (!L) { const x = alFrMots(m, true); L = x !== m ? [x] : []; }
+  L = [...new Set([].concat(...L.map(x => x.split(" ou "))).map(pnNorm).filter(Boolean))]; _pnTrad.set(k, L); return L;
+}
+// mots écrits qui ne correspondent à aucun aliment : on le dit, au lieu de faire croire qu'ils comptent
+function pnInconnus() {
+  if (!pnTr() || typeof AL !== "object" || AL.state !== "ok" || !AL.mots) return [];
+  const I = pnPrefs().inc; if (!I.length) return [];
+  const T = AL.foods.map(f => [pnNorm(f.name).split(" "), pnNorm(alNom(f.name)).split(" ")]);
+  return I.filter(x => !T.some(y => x.W.some(w => pnMot(y[0], w) || pnMot(y[1], w)))).map(x => x.t);
+}
+const pnIncTxt = () => { const l = pnInconnus(); return l.length ? t("Mot pas reconnu : {0}. Essaie un autre mot. Pour une allergie, coche-la dans « Allergies ».", l.join(", ")) : ""; };
+// étiquette (« Lait », « Porc ») dans la langue de l'app ; l'allemand garde ses majuscules. Un mot écrit par la personne reste tel quel.
+const pnBas = s => pnTr() && I18N.lang.startsWith("de") ? s : s.toLowerCase();
+const pnLab = l => { const s = String(l); return pnTr() && (PN().allergens.some(a => a.l === s) || PN().avoid.some(a => a.l === s) || PN().diets.some(a => a[1] === s)) ? pnBas(t(s)) : s.toLowerCase(); };
+const pnDit = (s, v) => { if (!pnTr()) return s.replace("{0}", v); const r = t(s, v); ["⚠︎ " + r, "⚠️ " + r, r.charAt(0).toUpperCase() + r.slice(1)].forEach(x => I18N.done.add(x)); return r; };
+const pnPlat = n => { let x = n; if (pnTr() && typeof alNom === "function") { x = alNom(n); if (x === n) x = alNom(mtShort(n)); } return pnBas(mtShort(x)); };
+
 // tous les mots de l'expression sont dans le nom, au singulier ou au pluriel ; un début de mot tapé (« champi ») marche aussi
 function pnMot(toks, w) { return w.l.every(m => toks.some(t => pnSing(t) === m.s || (m.deb && t.startsWith(m.deb)))); }
 var _pnMemo = { sig: null, m: null }; // var : utilisable même pendant le 1er dessin
@@ -181,11 +216,11 @@ function pnFlags(f) {
   if (_pnMemo.m.has(key)) return _pnMemo.m.get(key);
   const P = PN(), fr = typeof alFr === "function" ? alFr(f.name) : f.name, // nom tapé en anglais, en espagnol… : ses mots français s'ajoutent, ils ne remplacent jamais
     lit = x => pnNorm(f.name + " " + (x !== f.name ? x + " " : "") + (f.brand || "")), n = lit(fr), tags = new Set(f.allergens || []), fam = pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam,
-    N = [...new Set([n, lit(typeof alFrMots === "function" ? alFrMots(f.name) : f.name)])], hit = g => N.some(x => pnHit(x, g.w, g.x)); // deux lectures, nom français exact ET mot à mot : une alerte de l'une ou de l'autre compte (28/12)
+    N = [...new Set([n, lit(typeof alFrMots === "function" ? alFrMots(f.name, true) : f.name)])], hit = g => N.some(x => pnHit(x, g.w, g.x)); // deux lectures, nom français exact ET mot à mot : une alerte de l'une ou de l'autre compte (28/12)
   const al = P.allergens.filter(a => pr.al.has(a.id) && (tags.has(a.o) || a.id === fam || hit(a))).map(a => a.l);
   let av = P.avoid.find(g => pr.av.has(g.id) && (g.id === famAv || hit(g)));
   if (!av && pr.gr.size) av = P.allergens.find(a => pr.gr.has(a.id) && (tags.has(a.o) || a.id === fam || hit(a)));
-  av = av ? av.l : ((pr.words.find(w => N.some(x => pnMot(x.split(" "), w))) || {}).t || null);
+  av = av ? av.l : ((pr.words.find(w => (pnTr() && typeof alNom === "function" ? N.concat(pnNorm(alNom(f.name))) : N).some(x => pnMot(x.split(" "), w))) || {}).t || null);
   const r = al.length || av ? { al, av } : null;
   if (_pnMemo.m.size > 3000) _pnMemo.m.clear();
   _pnMemo.m.set(key, r); return r;
@@ -193,7 +228,7 @@ function pnFlags(f) {
 // texte pour l'app iPhone : { txt, al } ; al = allergie (couleur d'alerte)
 function pnWarn(f) {
   const r = pnFlags(f); if (!r) return null;
-  return r.al.length ? { txt: "contient : " + r.al.join(", ").toLowerCase(), al: true } : { txt: "tu ne manges pas : " + String(r.av).toLowerCase(), al: false };
+  return r.al.length ? { txt: pnDit("contient : {0}", r.al.map(pnLab).join(", ")), al: true } : { txt: pnDit("tu ne manges pas : {0}", pnLab(r.av)), al: false };
 }
 function pnFoodTag(f) { const w = pnWarn(f); return w ? ` · <span class="pnwarn${w.al ? " al" : ""}">${w.al ? "⚠︎ " : ""}${esc(w.txt)}</span>` : ""; }
 // recherche : les aliments repérés passent en bas (jamais retirés) ; allergies tout en bas
@@ -250,9 +285,9 @@ function pnJuge(x) {
   return { etat: al.size || av.size ? "interdit" : doute.size ? "verifier" : "sur", al: [...al], av: [...av], doute: [...doute] };
 }
 // phrases : « contient du lait et des œufs », « contient ce que tu ne manges pas : porc », « Allergènes à vérifier : pain complet »
-function pnContient(al) { const l = al.map(a => (PN().allergens.find(x => x.l === a) || {}).c || a.toLowerCase()); return "contient " + (l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0]); }
-function pnRaison(J) { return J.al.length ? pnContient(J.al) : J.av.length ? "contient ce que tu ne manges pas : " + [...new Set(J.av.map(n => mtShort(n).toLowerCase()))].join(", ") : ""; }
-function pnDoute(J, n = 4) { const l = [...new Set(J.doute.map(x => mtShort(x).toLowerCase()))]; return l.length ? `Allergènes à vérifier : ${l.slice(0, n).join(", ")}${l.length > n ? "…" : ""}` : ""; }
+function pnContient(al) { if (pnTr()) return pnDit("contient : {0}", al.map(pnLab).join(", ")); const l = al.map(a => (PN().allergens.find(x => x.l === a) || {}).c || a.toLowerCase()); return "contient " + (l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0]); }
+function pnRaison(J) { return J.al.length ? pnContient(J.al) : J.av.length ? pnDit("contient ce que tu ne manges pas : {0}", [...new Set(J.av.map(pnPlat))].join(", ")) : ""; }
+function pnDoute(J, n = 4) { const l = [...new Set(J.doute.map(pnPlat))]; return l.length ? pnDit("Allergènes à vérifier : {0}", l.slice(0, n).join(", ") + (l.length > n ? "…" : "")) : ""; }
 
 // ---------- état et enregistrement (web et app iPhone) ----------
 function pnState() {
@@ -286,9 +321,10 @@ function pnSave(o) {
 function pnSummary() {
   const s = pnState(), P = PN(), lab = (l, id) => (l.find(x => x[0] === id) || [, id])[1];
   const bits = [];
-  if (s.diet !== "tout") bits.push(lab(P.diets, s.diet));
-  if (s.avoid.length || s.avoidTxt) bits.push("ne mange pas : " + [...s.avoid.map(id => lab(s.lists.avoid, id)), ...String(s.avoidTxt).split(/[,;]+/).map(x => x.trim()).filter(Boolean)].join(", ").toLowerCase());
-  if (s.allergies.length) bits.push("allergies : " + s.allergies.map(id => lab(s.lists.allergens, id)).join(", ").toLowerCase());
+  if (s.diet !== "tout") bits.push(pnTr() ? t(lab(P.diets, s.diet)) : lab(P.diets, s.diet));
+  if (s.avoid.length || s.avoidTxt) bits.push(pnDit("ne mange pas : {0}", [...s.avoid.map(id => pnLab(lab(s.lists.avoid, id))), ...String(s.avoidTxt).split(/[,;]+/).map(x => x.trim()).filter(Boolean).map(pnBas)].join(", ")));
+  if (s.allergies.length) bits.push(pnDit("allergies : {0}", s.allergies.map(id => pnLab(lab(s.lists.allergens, id))).join(", ")));
+  if (pnTr()) I18N.done.add(bits.join(" · "));
   return bits.join(" · ");
 }
 
@@ -307,7 +343,7 @@ function viewProfilNut() {
       <p class="xs mut" style="margin:0">Sert à calculer ta dépense au repos et tes repères (minimum conseillé).</p></div>
     <div class="card"><h2>Régime</h2><div class="chips">${s.lists.diets.map(([id, l]) => `<button class="chip ${s.diet === id ? "on" : ""}" data-act="pnDiet" data-v="${id}" aria-pressed="${s.diet === id}">${l}</button>`).join("")}</div></div>
     <div class="card"><h2>Je ne mange pas</h2>${chips("avoid", s.lists.avoid, s.avoid)}
-      <label class="xs mut" for="pnAvoidTxt" style="display:block;margin-top:8px">Autre (sépare par des virgules)</label><input id="pnAvoidTxt" data-input="pnAvoidTxt" value="${esc(s.avoidTxt)}" placeholder="ex : olives, avocat" autocomplete="off">
+      <label class="xs mut" for="pnAvoidTxt" style="display:block;margin-top:8px">Autre (sépare par des virgules)</label><input id="pnAvoidTxt" data-input="pnAvoidTxt" value="${esc(s.avoidTxt)}" placeholder="ex : olives, avocat" autocomplete="off">${pnIncTxt() ? `<p class="xs smwarn" id="pnInc" role="status" style="margin:6px 0 0">${esc(pnIncTxt())}</p>` : ""}
       <p class="xs mut" style="margin:8px 0 0">Ces aliments passent en bas de la recherche. Rien n'est caché.</p></div>
     ${fold("al", "Allergies", alSub, `${chips("allergies", s.lists.allergens, s.allergies)}
       <p class="xs mut" style="margin:8px 0 0">Les aliments concernés restent visibles, en bas, avec « contient : … ». C'est un repère d'après le nom et l'étiquette, jamais une garantie : vérifie toujours l'emballage. Ce n'est pas un avis médical.</p>`)}
