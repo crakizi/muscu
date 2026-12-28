@@ -86,7 +86,7 @@ function PN() {
       { id: "moutarde", l: "Moutarde", c: "de la moutarde", o: "en:mustard", w: ["moutarde*", "mostaza"] },
       { id: "sesame", l: "Sésame", c: "du sésame", o: "en:sesame-seeds", w: ["sesame*", "tahin*", "houmous", "hummus", "humus"] },
       { id: "sulfites", l: "Sulfites", c: "des sulfites", o: "en:sulphur-dioxide-and-sulphites", w: ["vin", "vins", "vino", "abricot sec", "abricots secs", "raisins secs", "sulfite*"] },
-      { id: "lupin", l: "Lupin", c: "du lupin", o: "en:lupin", w: ["lupin*", "altramuz*"] },
+      { id: "lupin", l: "Lupin", c: "du lupin", o: "en:lupin", w: ["lupin*", "susslupin*", "altramuz*"] },
       { id: "mollusques", l: "Mollusques", c: "des mollusques", o: "en:molluscs", w: MOLL, x: MOLL_X }
     ],
     kitchen: [["plaques", "Plaques"], ["four", "Four"], ["microondes", "Micro-ondes"], ["airfryer", "Friteuse sans huile"], ["mixeur", "Mixeur"], ["robot", "Robot cuiseur"], ["autocuiseur", "Autocuiseur"], ["riz", "Cuiseur à riz"], ["grillepain", "Grille-pain"], ["barbecue", "Barbecue"]],
@@ -147,9 +147,9 @@ function pnPrefs() {
   const words = [], gr = new Set(), inc = [], G = pnGroupes(), GT = pnGroupesTr();
   String(sp.avoidTxt || "").split(/[,;\n]+/).map(pnNorm).filter(w => w.length >= (pnTr() ? 2 : 3)).forEach(t => { // « Ei » en allemand (28/12)
     const l = t.split(" ").filter(x => x && !PN_PETITS.has(x)); if (!l.length) return; const cle = l.map(pnSing).join(" "), g = G[cle] || GT[cle];
-    const mot = L => ({ t: l.join(" "), l: L.map(x => ({ s: pnSing(x), deb: x.length >= 3 && pnSing(x) === x ? x : null })) }), met = y => { if (y[0] === "a") av.add(y[1]); else gr.add(y[1]); };
+    const court = pnTr() && !I18N.lang.startsWith("de") /* mots collés : « Aalfilet » */ && l.length === 1 && l[0].length <= 3 && typeof AL === "object" && AL.mots && alMot(l[0], alLgs()), mot = (L, tr) => ({ t: l.join(" "), tr: !!tr, l: L.map(x => ({ s: pnSing(x), deb: x.length >= (tr ? 4 : 3) && !(court && !tr) && pnSing(x) === x ? x : null })) }), met = y => { if (y[0] === "a") av.add(y[1]); else gr.add(y[1]); };
     if (g) return met(g); const W = [mot(l)]; let vu = false;
-    pnTraduits(t).forEach(fr => { const m = fr.split(" ").filter(x => x && !PN_PETITS.has(x)), h = G[m.map(pnSing).join(" ")]; if (h) { met(h); vu = true; } else if (m.length) W.push(mot(m)); }); // mot tapé dans la langue de l'app : ses mots français aussi (28/12)
+    pnTraduits(t).forEach(fr => { const m = fr.split(" ").filter(x => x && !PN_PETITS.has(x)), h = G[m.map(pnSing).join(" ")]; if (h) { met(h); vu = true; } else if (m.length) W.push(mot(m, true)); }); // mot tapé dans la langue de l'app : ses mots français aussi (28/12)
     words.push(...W); if (!vu) inc.push({ t, W }); });
   return { av, words, gr, inc, al: new Set(sp.allergies || []), sig: JSON.stringify([sp.diet, sp.avoid, sp.avoidTxt, sp.allergies, typeof AL !== "undefined" && AL.byName ? AL.pays : "", pnTr() ? I18N.lang + (AL.mots ? 1 : 0) + Object.keys(I18N.loaded).length : ""]) };
 }
@@ -185,7 +185,7 @@ function pnInconnus() {
   if (!pnTr() || typeof AL !== "object" || AL.state !== "ok" || !AL.mots) return [];
   const I = pnPrefs().inc; if (!I.length) return [];
   const T = AL.foods.map(f => [pnNorm(f.name).split(" "), pnNorm(alNom(f.name)).split(" ")]);
-  return I.filter(x => !T.some(y => x.W.some(w => pnMot(y[0], w) || pnMot(y[1], w)))).map(x => x.t);
+  return I.filter(x => !alMot(x.t, alLgs()) && !T.some(y => x.W.some(w => pnMot(y[w.tr ? 0 : 1], w)))).map(x => x.t);
 }
 const pnIncTxt = () => { const l = pnInconnus(); return l.length ? t("Mot pas reconnu : {0}. Essaie un autre mot. Pour une allergie, coche-la dans « Allergies ».", l.join(", ")) : ""; };
 // étiquette (« Lait », « Porc ») dans la langue de l'app ; l'allemand garde ses majuscules. Un mot écrit par la personne reste tel quel.
@@ -208,6 +208,17 @@ function pnFam(f, n) {
   if (r[1] && PN().allergens.some(a => r[1].includes(a.id) && pnHit(n, a.w, a.x))) return ""; // crevette, moule… : déjà dit par le nom
   return r[0];
 }
+// Hors français (28/12) : expressions étrangères qui ne contiennent pas l'allergène qu'elles nomment (« trigo sarraceno » : sarrasin).
+// L'exception ne vaut que si l'expression est le NOM ENTIER, ou le nom exact d'une fiche de nos bases. Dans un plat (« Blinis de trigo sarraceno »),
+// l'alerte reste : on y met souvent du blé, du beurre… [expression, remplacée par (seule), mots français à garder en plus (plat)].
+const PN_SEULS = [[/\btrigo\s+sarraceno\b/i, "sarraceno", ""], [/\bcolinabos?\b/i, "chou rave", ""], [/\bmanteca\s+de\s+cerdo\b/i, "", "beurre"], [/\b(?:turkey\s+hams?|(?:puten|h(?:ä|ae?)hnchen)schinken)\b/i, "", "jambon"],
+  [/\b(?:zimt|nuss|rosinen)[\s-]?schnecken?\b/i, "", "escargot"], [/\bweinbergschnecken?\b/i, "", "vin"]];
+const pnSeul = (s, r) => { const x = String(s).trim(), m = x.match(r); return !!m && (m[0].length === x.length || (typeof alInverse === "function" && !!alInverse(x))); };
+// seule exception gardée dans un plat : le lait de soja, comme « lait de soja » en français
+const pnColle = s => pnTr() ? PN_SEULS.reduce((x, [r, v]) => v && pnSeul(s, r) ? x.replace(r, v) : x, String(s).replace(/\bleche\s+de\s+soya\b/gi, "soja")) : s;
+const pnGarde = s => pnTr() ? PN_SEULS.filter(([r, , v]) => v && r.test(s) && !pnSeul(s, r)).map(x => " zz " + x[2] + " zz ").join("") : "";
+// Un aliment de nos bases a déjà son nom français exact : pas de lecture par morceaux.
+const pnMorceaux = s => { const p = pnTr() && typeof alFrMots === "function" && AL.byName && !AL.byName.has(s) && !alInverse(s) ? String(s).replace(/\(pan\)/gi, " ").split(/[,;:&+/()\[\]|·•]+|\s[-–—]\s|\.\s/).filter(x => x.trim()) : []; return p.length > 1 ? p.map(x => alFrMots(x.trim(), true)).join(" zz ") : null; };
 function pnFlags(f) {
   if (!f || !f.name) return null;
   const pr = pnPrefs(); if (!pr.av.size && !pr.words.length && !pr.gr.size && !pr.al.size) return null;
@@ -215,12 +226,12 @@ function pnFlags(f) {
   const key = foodFid(f) + "|" + f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",") + (typeof AL === "object" && AL.mots && I18N.chain.length ? "|" + I18N.lang : "");
   if (_pnMemo.m.has(key)) return _pnMemo.m.get(key);
   const P = PN(), fr = typeof alFr === "function" ? alFr(f.name) : f.name, // nom tapé en anglais, en espagnol… : ses mots français s'ajoutent, ils ne remplacent jamais
-    lit = x => pnNorm(f.name + " " + (x !== f.name ? x + " " : "") + (f.brand || "")), n = lit(fr), tags = new Set(f.allergens || []), fam = pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam,
-    N = [...new Set([n, lit(typeof alFrMots === "function" ? alFrMots(f.name, true) : f.name)])], hit = g => N.some(x => pnHit(x, g.w, g.x)); // deux lectures, nom français exact ET mot à mot : une alerte de l'une ou de l'autre compte (28/12)
+    nom = pnColle(f.name) + pnGarde(f.name), morc = pnMorceaux(f.name), lit = x => pnNorm(nom + " " + (x !== f.name ? x + " " : "") + (f.brand || "")), n = lit(fr), tags = new Set(f.allergens || []), fam = pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam,
+    N = [...new Set([n, lit(typeof alFrMots === "function" ? alFrMots(f.name, true) : f.name), ...(morc ? [lit(morc)] : [])])], hit = g => N.some(x => pnHit(x, g.w, g.x)); // deux lectures, nom français exact ET mot à mot : une alerte de l'une ou de l'autre compte (28/12)
   const al = P.allergens.filter(a => pr.al.has(a.id) && (tags.has(a.o) || a.id === fam || hit(a))).map(a => a.l);
   let av = P.avoid.find(g => pr.av.has(g.id) && (g.id === famAv || hit(g)));
   if (!av && pr.gr.size) av = P.allergens.find(a => pr.gr.has(a.id) && (tags.has(a.o) || a.id === fam || hit(a)));
-  av = av ? av.l : ((pr.words.find(w => (pnTr() && typeof alNom === "function" ? N.concat(pnNorm(alNom(f.name))) : N).some(x => pnMot(x.split(" "), w))) || {}).t || null);
+  av = av ? av.l : ((pr.words.find(w => (!pnTr() || typeof alNom !== "function" || w.tr ? N : [pnNorm(alNom(f.name) + " " + (f.brand || ""))]).some(x => pnMot(x.split(" "), w))) || {}).t || null);
   const r = al.length || av ? { al, av } : null;
   if (_pnMemo.m.size > 3000) _pnMemo.m.clear();
   _pnMemo.m.set(key, r); return r;

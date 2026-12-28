@@ -160,7 +160,8 @@ const PORTIONS = [
   [/miel|confiture/i, [["1 c. à café", 7], ["1 c. à soupe", 20]]]
 ];
 // nom affiché d'une portion : la « noisette » de beurre n'est pas le fruit (« Hazelnut »), elle a sa propre traduction ; en français, rien ne change
-const portionNom = l => l === "Noisette" && typeof I18N === "object" && I18N.chain.length ? t("Noisette de beurre (portion)") : l;
+const PORTION_CLE = { Noisette: "Noisette de beurre (portion)", Moyenne: "Moyenne (portion)" };
+const portionNom = l => PORTION_CLE[l] && typeof I18N === "object" && I18N.chain.length ? t(PORTION_CLE[l]) : l;
 function portionsFor(f) {
   const out = []; if (f.unit) out.push([f.src === "off" || f.src === "perso" ? "1 portion (paquet)" : "1 portion", f.unit]);
   const hit = PORTIONS.find(([re]) => re.test(f.name)); if (hit) hit[1].forEach(p => out.push(p));
