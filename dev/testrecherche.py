@@ -10,7 +10,7 @@ def check(name, cond, info=""):
   if cond: RES["ok"] += 1
   else: RES["bad"].append(name)
 # (langue de l'appli, pays des aliments, recherche, mot attendu dans un des 5 premiers noms français, pourquoi)
-FOOD = [
+FOOD = [("es-ES", "GB", "pollo", "Poulet", "pas « Pollock »"), ("it-IT", "GB", "pollo", "Poulet", "pas « Pollock »"),
   ("fr-FR", "FR", "poulet", "poulet", "français : rien ne change"), ("fr-FR", "FR", "riz blanc", "riz blanc", "français, deux mots"),
   ("fr-FR", "FR", "poullet", "poulet", "faute de frappe"), ("fr-FR", "FR", "yaourth nature", "yaourt", "faute de frappe, deux mots"), ("fr-FR", "FR", "brocolli", "brocoli", "lettre doublée"),
   ("fr-FR", "FR", "chicken breast", "poulet", "anglais dans l'appli en français"), ("fr-FR", "FR", "pechuga de pollo", "poulet", "espagnol dans l'appli en français"),
@@ -98,6 +98,15 @@ async def main():
           a = await pg.evaluate("n => (pnFlags({ name: n }) || { al: [] }).al", it); out.append((f"{lang}, allergie : « {it} » → {al}", any(al in x for x in a), a))
         for it, al in [("Latte di mandorla", "Lait"), ("Latte di cocco", "Lait"), ("Latte d'avena", "Lait"), ("Latte di soia", "Lait"), ("Grano saraceno", "Gluten"), ("Noce moscata", "coque"), ("Riso", "Gluten"), ("Petto di pollo", "ufs")]:  # mots qui ressemblent à un allergène
           a = await pg.evaluate("n => (pnFlags({ name: n }) || { al: [] }).al", it); out.append((f"{lang}, pas de fausse alerte : « {it} » sans {al}", not any(al in x for x in a), a))
+      # porc (halal) dans la langue, prix à la façon de la langue, exemple d'un champ traduit sans toucher à ce qui est tapé (28/12)
+      for nom, veut in {"en": [("Carnitas", 1), ("Spare ribs", 1), ("Turkey ham", 0)], "es": [("Butifarra", 1), ("Torreznos", 1), ("Cochinita pibil", 1), ("Carnitas", 1), ("Pollo asado", 0)], "de": [("Kassler", 1), ("Eisbein", 1), ("Hackepeter", 1), ("Leberwurst", 1), ("Schweinebraten", 1), ("Geflügelwurst", 1), ("Rindersalami", 1), ("Putenschinken", 0)], "it": [("Strutto", 1), ("Prosciutto cotto", 1), ("Bresaola", 0)], "fr": [("Rillettes", 1), ("Jambon de dinde", 0)]}[lang[:2]]:
+        a = await pg.evaluate("n => { const old = Store.get('profile', {}); Store.set('profile', Object.assign({}, old, { diet: 'halal' })); const r = (pnFlags({ name: n }) || {}).av || ''; Store.set('profile', old); return r; }", nom)
+        out.append((f"{lang}, halal : « {nom} » {'→ porc' if veut else 'sans alerte'}", ("Porc" in a) == bool(veut), a))
+      a = await pg.evaluate("X => X.map(x => i18nTr(x, I18N.chain, I18N.lang).replace(/[\u00a0\u202f]/g, ' '))", ["≈ 1,68 $MX", "1 234,50 €", "Pour ta semaine · ≈ 46 $MX", "3 € · 2 £GB"])
+      w = {"fr-FR": ["≈ 1,68 $MX", "1 234,50 €", "Pour ta semaine · ≈ 46 $MX", "3 € · 2 £GB"], "es-MX": ["≈ $1.68", "€1,234.50", "Para tu semana · ≈ $46", "€3 · £2"], "en-US": ["≈ MX$1.68", "€1,234.50", "For your week · ≈ MX$46", "€3 · £2"], "de-DE": ["≈ 1,68 MX$", "1.234,50 €", "Für deine Woche · ≈ 46 MX$", "3 € · 2 £"]}.get(lang)
+      if w: out.append((f"{lang} : prix à la façon de la langue", a == w, a))
+      a = await pg.evaluate("async () => { const i = document.createElement('input'); i.placeholder = 'Rechercher'; i.value = 'Poulet'; document.body.append(i); await new Promise(r => setTimeout(r, 250)); const r = [i.placeholder, i.value]; i.remove(); return r; }")
+      out.append((f"{lang} : l'exemple d'un champ est traduit, pas ce qui est tapé", (a[0] == "Rechercher") == lang.startswith("fr") and a[1] == "Poulet", a))
       out.append((f"{lang} : aucune erreur", not errs, errs)); await cx.close(); return out
     sem = asyncio.Semaphore(3)  # 3 langues à la fois : au-delà, le PC est saturé et les pages expirent
     async def lot(l):

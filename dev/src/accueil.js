@@ -306,7 +306,7 @@ function homeWkHTML(N, M) {
     ${poids}</div>`;
   return `<h2 class="hsect">Ta semaine</h2><div class="hwk">
     ${c("seances", 'data-act="tab" data-v="progress" data-sub="seances"', "Séances", N.plan ? `${N.done} / ${N.plan}` : `${N.done}`, "cette semaine")}
-    ${c("records", 'data-act="homeRecs"', "Records", `${N.rec}`, N.rec > 1 ? "battus" : "battu")}
+    ${c("records", 'data-act="homeRecs"', "Records", `${N.rec}`, N.rec > 1 || (!N.rec && I18N.chain.length) ? "battus" : "battu")}
     ${M === "muscu" ? c("series", 'data-act="homeSeries"', "Séries", N.sets == null ? "—" : `${N.sets}`, "cette semaine") : poids}</div>`;
 }
 function homeRecsHTML(R) {

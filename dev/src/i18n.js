@@ -116,12 +116,35 @@ function i18nWild(d) {
   }).sort((a, b) => b.len - a.len);
   I18N_WILD.set(d, w); return w;
 }
+// Prix (28/12) : écrits à la française dans le code (« 1,68 € », « 1,68 $MX »), affichés à la façon de la langue (« $1.68 » au Mexique, « €1.68 » en anglais).
+// Toute monnaie passe par les phrases en « € » des dictionnaires, puis reprend son vrai signe : une seule phrase à traduire pour toutes les monnaies.
+let I18N_CUR = null;
+function i18nCurs() {
+  if (I18N_CUR) return I18N_CUR; const by = {};
+  ["EUR", "USD", "GBP", "CHF", "CAD", "MXN", "AUD", "JPY", "BRL", "MAD", "DZD", "TND", "XOF", "SEK", "NOK", "DKK", "PLN"].forEach(c => {
+    try { const p = new Intl.NumberFormat("fr-FR", { style: "currency", currency: c }).formatToParts(0).find(x => x.type === "currency"); if (p) by[p.value.replace(/\s+/g, " ")] = c; } catch (e) {} });
+  by["€"] = "EUR";
+  const alt = Object.keys(by).sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  return I18N_CUR = { by, re: new RegExp("(^|[\\d(/] ?)(" + alt + ")(?![A-Za-zÀ-ÿ$])", "g") };
+}
+function i18nPrix(num, cur, lang) { // num : nombre déjà écrit dans la langue, ou rien (le signe seul)
+  let ps; try { const o = { style: "currency", currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 0 }; if (cur === "EUR" || cur === "GBP") o.currencyDisplay = "narrowSymbol"; ps = new Intl.NumberFormat(lang, o).formatToParts(1); } catch (e) { return num ? num + " " + cur : cur; }
+  return num ? ps.map(x => x.type === "integer" ? num : x.value).join("") : ps.find(x => x.type === "currency").value;
+}
+function i18nCurOut(s, curs, lang) {
+  let i = 0; const N = "\\d+(?:[.,\u00a0\u202f ]\\d+)*";
+  return s.replace(new RegExp("€ ?(" + N + ")|(" + N + ")[ \u00a0\u202f]?€|€", "g"), (a, x, y) => i18nPrix(x || y, curs[i++] || curs[curs.length - 1], lang));
+}
 // Traduit un texte affiché. Renvoie le texte tel quel s'il est inconnu (et le note dans I18N.miss pour le test des trous).
 function i18nTr(s, chain, lang, depth) {
   if (!chain || !chain.length || s == null) return s;
   lang = lang || I18N.lang;
   const str = String(s); const m = str.match(/^(\s*)([\s\S]*?)(\s*)$/); const core = m[2];
   if (/^\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:,\d+)?$/.test(core)) { const f = langInfo(lang); return m[1] + i18nNum(core, f.dec, f.th) + m[3]; } // nombre seul : « 2 176 » → « 2.176 »
+  if (!depth && core && !I18N.done.has(core)) { // une monnaie dans le texte
+    const C = i18nCurs(), curs = []; const eu = core.replace(/\s+/g, " ").replace(C.re, (a, b, c) => { curs.push(C.by[c]); return b + "€"; });
+    if (curs.length) { const r = i18nTr0(eu, chain, lang, 0), out = i18nCurOut(r === null ? eu : r, curs, lang); I18N.done.add(out); return m[1] + out + m[3]; }
+  }
   if (!core || !/[A-Za-zÀ-ÿŒœ]/.test(core) || I18N.done.has(core)) return str;
   const hit0 = i18nTr0(core, chain, lang, depth); if (hit0 === null) return str;
   if (!depth) I18N.done.add(hit0);
@@ -181,7 +204,7 @@ function i18nText(node) {
   I18N.seen.set(node, out); if (out !== v) node.nodeValue = out;
 }
 function i18nAttrs(el) {
-  if (i18nSkip(el)) return;
+  if (i18nSkip(/^(INPUT|TEXTAREA)$/.test(el.tagName) && el.getAttribute("translate") !== "no" ? el.parentElement : el)) return; // l'exemple d'un champ se traduit, jamais ce que la personne y écrit
   for (const a of I18N_ATTRS) { const v = el.getAttribute(a); if (v && /[A-Za-zÀ-ÿ]/.test(v)) { const out = i18nTr(v, I18N.chain, I18N.lang); if (out !== v) el.setAttribute(a, out); } }
   if (el.tagName === "INPUT" && /^(button|submit)$/.test(el.type) && el.value) { const out = i18nTr(el.value, I18N.chain, I18N.lang); if (out !== el.value) el.value = out; }
 }

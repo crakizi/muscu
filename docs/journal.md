@@ -2,6 +2,14 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 28/12/2026 — Langues : prix, exemples des champs, porc en halal (branche `claude/langues-3`, pas publié)
+- **Prix à la façon de la langue** (« $1.68 » au Mexique, « €1.68 » en anglais, « 1,68 MX$ » en allemand), en un seul endroit : `i18nTr` (`i18n.js`). Toute monnaie passe par les phrases en « € » des dictionnaires. En français, rien ne change.
+- **Exemples des champs** traduits (`i18nAttrs`), jamais ce que la personne tape. Textes oubliés : « Micro-ondes », « Grille-pain », disques en livres, poids du corps, formulaire de préparation, ingrédients retirés du frigo.
+- **Halal** : mots de porc étrangers reconnus (« Kassler », « Eisbein », « Leberwurst », « Butifarra », « Torreznos », « Strutto », « Carnitas »…). « Geflügelwurst » et « Rindersalami » gardent l'alerte : elles peuvent contenir du porc. Fausses alertes connues : « Jamón de pavo », « Turkey bacon ».
+- **Recherche** : « pollo » donne le poulet, plus « Pollock », avec les aliments du Royaume-Uni.
+- **Tests** : recherche 482, langues 41, allergies 67, profil nutrition 60, aliments 39, pays 111, frigo 281, accueil 87, semaine 42, scénarios 83/83, `test_aliments` 135 453. Pas lancés : `testcuisine` (navigateur de test absent du PC), `tsc`, tests iPhone.
+- **Reste** : noms d'aliments encore en anglais dans les bases du Royaume-Uni et d'Allemagne, en espagnol et en italien.
+
 ## 28/12/2026 — Alertes d'allergie dans la langue de l'app, mots tapés compris (branche `claude/langues-2`, pas publié)
 - **Demande de la deuxième vérification** (espagnol et allemand). L'alerte « contient : lait », « tu ne manges pas : porc », les résumés du profil et « Allergènes à vérifier » s'affichaient en français dans toutes les autres langues, anglais en ligne compris. Ils sont traduits (`pnDit`, `pnLab`, `profilnut.js`) ; l'allemand garde ses majuscules. En français, rien ne change.
 - **Champ libre « Je ne mange pas »** : un mot tapé dans la langue de l'app est compris (« peanuts », « Fisch », « frutos secos »), par les noms traduits des allergènes puis par `mots.json`. Sinon un message dit que le mot n'est pas reconnu et renvoie vers « Allergies » (pas en français).

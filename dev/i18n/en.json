@@ -5654,5 +5654,21 @@
 "Aliments courants (Allemagne)": "Common foods (Germany)",
 "Sélection de 2 506 aliments, familles et noms français : faits par l'app.": "Selection of 2,506 foods, categories and French names: made by the app.",
 "Sélection de 4 971 aliments, valeurs arrondies, familles et noms français : faits par l'app.": "Selection of 4,971 foods, rounded values, categories and French names: made by the app.",
-"DOI 10.25826/Data20251217-134202-0 · licence CC BY 4.0.": "DOI 10.25826/Data20251217-134202-0 · CC BY 4.0 licence."
+"DOI 10.25826/Data20251217-134202-0 · licence CC BY 4.0.": "DOI 10.25826/Data20251217-134202-0 · CC BY 4.0 licence.",
+"Micro-ondes": "Microwave",
+"Grille-pain": "Toaster",
+"kcal / portion": "kcal / serving",
+"P (g)": "P (g)",
+"G (g)": "C (g)",
+"L (g)": "F (g)",
+"déjeuner": "lunch",
+"{0} série ·": "{0} {0|one:set|other:sets} ·",
+"{0} ingrédient retiré du frigo": "{0} {0|one:ingredient|other:ingredients} removed from the fridge",
+"{0} ingrédients retirés du frigo": "{0} {0|one:ingredient|other:ingredients} removed from the fridge",
+"{0} ingrédient(s) retiré(s) du frigo": "{0} {0|one:ingredient|other:ingredients} removed from the fridge",
+"{0} €": "€{0}",
+"{s} · corps {t}": "{s} · body {t}",
+"Tout reste enregistré en kg : changer d'unité ne modifie aucune séance ni aucune pesée. Disques en livres : {0}, {1}, {2}, {3}, {4} et {5} lb · barre {6} lb.": "Everything stays saved in kg: changing units doesn't change any workout or weigh-in. Plates in pounds: {0}, {1}, {2}, {3}, {4} and {5} lb · {6} lb bar.",
+"OK, j'ai compris : fermer ce conseil": "OK, got it: close this tip",
+"Plus d'options de la séance": "More workout options"
 }
