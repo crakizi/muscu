@@ -60,6 +60,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 24/12 — Le dépôt GitHub reste public pour l'instant, la version web reste sur GitHub Pages ; on en reparle avant l'ouverture au public
 - 24/12 — Pas de fichier de licence sans l'accord de Vuthy ; ne pas supprimer `mobile/LICENSE`
 - 28/12 — Ordre des chantiers : finir les étapes 2 à 8 de la séance et des réglages, puis les autres sports et Explorer (lots 1, 2, 3, 5 ; les rangs par sport plus tard)
+- 28/12 (soir) — Publication : ne plus attendre le « publie » de Vuthy ni s'arrêter entre les étapes d'un chantier décidé ; un travail fini, testé et vérifié par un autre agent se publie, puis il corrige s'il le veut. Inchangé : rien de payant, aucune suppression, aucune donnée personnelle dans le dépôt, aucune image dans l'app sans son choix
 
 ## Design (19)
 
