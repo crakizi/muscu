@@ -2,6 +2,23 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 28/12/2026 — Alertes d'allergie dans la langue de l'app, mots tapés compris (branche `claude/langues-2`, pas publié)
+- **Demande de la deuxième vérification** (espagnol et allemand). L'alerte « contient : lait », « tu ne manges pas : porc », les résumés du profil et « Allergènes à vérifier » s'affichaient en français dans toutes les autres langues, anglais en ligne compris. Ils sont traduits (`pnDit`, `pnLab`, `profilnut.js`) ; l'allemand garde ses majuscules. En français, rien ne change.
+- **Champ libre « Je ne mange pas »** : un mot tapé dans la langue de l'app est compris (« peanuts », « Fisch », « frutos secos »), par les noms traduits des allergènes puis par `mots.json`. Sinon un message dit que le mot n'est pas reconnu et renvoie vers « Allergies » (pas en français).
+- **Allemand** : pour les allergies, le début des mots collés se lit aussi (« Garnelensalat », « Käsekuchen ») ; « Vollmilch », « Molkeneiweiß » et « Milcheiweiß » alertent le lait. **Espagnol** : « Lasaña », « Espaguetis », « Mazapán », « Turrón », « Yoghurt », « Rape », « Huachinango », « Crema ».
+- **« Noisette »** devient « Hazelnut », « Avellana », « Haselnuss », « Nocciola »  ; la portion de beurre « Noisette » (5 g) a sa propre traduction (« Pat », « Trocito », « Flöckchen », « Fiocchetto »), par `portionNom` (`data.js`).
+
+## 28/12/2026 — Allergies : deux lectures d'un nom traduit (branche `claude/langues-2`, pas publié)
+- **Défaut de la branche, jamais en ligne** : le nom exact d'une fiche traduite n'était lu que par son nom français. « Fish sauce », « Mixed nuts », « Crackers, whole wheat » perdaient des alertes par rapport à la version en ligne.
+- **Corrigé** : `pnFlags` garde les deux lectures (nom français exact et mot à mot, `alFrMots`) ; une alerte de l'une ou de l'autre compte. Les noms restés en anglais dans une base pas encore traduite se lisent aussi, dans toutes les langues.
+- **Contrôle avec la version en ligne** : 6 langues, 4 bases. Les seules alertes en moins sont des fausses : « pan-fried » lu « pain », produits sans gluten, fromages à pâte molle ou pressée, produits « natural » et tomates « al sole ».
+- **Tests** : recherche 360 (la lecture mot à mot ne doit rien perdre, sur 4 bases), langues 41, allergies 67, pays 111, profil nutrition 60, aliments 39, frigo 281, accueil 87, salle 187, salles connues 47, scénarios 83/83.
+
+## 28/12/2026 — Italien complet, phrases coupées corrigées (branche `claude/langues-2`, pas publié)
+- **Fait** : app, exercices, consignes et aliments en italien, tutoiement. L'italien est proposé (`LANGS_READY`). 213 mots italiens de plus pour la recherche et les allergies, pluriels compris ; les laits végétaux en italien n'alertent plus pour le lait.
+- **Corrigé dans toutes les langues** : après l'ajout d'un matériel, « 3 exercices reliés » s'affichait mal (« Übungen: 3verknüpft »). La phrase est écrite en entier dans `sallemat.js`, et un « s » de pluriel français seul n'est plus recopié (`i18n.js`).
+- **Essais** : `testrecherche.py` ouvre 3 langues à la fois (7 saturaient le PC) ; `testsalle.py` et `testsallesconnues.py` marchent aussi sur le PC (variable `CHROME`).
+
 ## 28/12/2026 — Allemand complet (branche `claude/langues-2`, pas publié)
 - **Fait** : les 24 881 textes (app, exercices, consignes, aliments) en allemand, tutoiement « du ». L'allemand est proposé (`LANGS_READY`), sur le web et dans les données de l'app iPhone.
 - **Aliments** : 208 mots allemands de plus pour la recherche et les allergies, pluriels et mots collés compris (« Erdbeerjoghurt » se lit comme un yaourt). « Hafermilch », « Leberkäse » et « Buchweizen » ne déclenchent pas de fausse alerte.

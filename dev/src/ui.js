@@ -208,7 +208,7 @@ function selFoodHTML() {
   const f = S.add.sel, g = +S.add.g || 0, n = scaleNutr(f.per100, g);
   const ports = portionsFor(f);
   return `<h3>${esc(f.name)}${typeof alPill === "function" ? alPill(f) : ""}</h3><div class="mut xs">${r0(f.per100.kcal)} kcal / 100 g${f.brand ? " · " + esc(f.brand) : ""}</div>${typeof alSourceLine === "function" ? alSourceLine(f) : ""}
-    <label>Portion</label><div class="chips">${ports.map(([l, v]) => `<button class="chip ${+S.add.g === v ? "on" : ""}" data-act="gSet" data-v="${esc(v)}">${esc(l)} <span class="xs" style="opacity:.7">${esc(v)} g</span></button>`).join("")}</div>
+    <label>Portion</label><div class="chips">${ports.map(([l, v]) => `<button class="chip ${+S.add.g === v ? "on" : ""}" data-act="gSet" data-v="${esc(v)}">${esc(portionNom(l))} <span class="xs" style="opacity:.7">${esc(v)} g</span></button>`).join("")}</div>
     <label>Quantité (g)</label><div class="stepper"><button data-act="gStep" data-v="-10">−</button><input id="gIn" type="number" inputmode="decimal" value="${g}" data-input="g"><button data-act="gStep" data-v="10">+</button></div>
     <div class="row xs" style="gap:6px;margin-top:6px"><span class="mut">Nombre :</span>${[0.5, 1, 2, 3].map(k => `<button class="chip" data-act="gMul" data-v="${k}">×${k}</button>`).join("")}</div>
     ${typeof portionGoalHTML === "function" ? portionGoalHTML(f) : ""}

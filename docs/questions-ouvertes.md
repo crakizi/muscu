@@ -475,6 +475,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V496 | 27/12 | Tutoiement partout par défaut (espagnol tú, allemand du, italien tu, néerlandais je, portugais você au Brésil), en attendant la réponse à Q102 | idem |
 | V497 | 28/12 | Espagnol à faire relire par une personne d'Espagne et une du Mexique avant une campagne dans ces pays. Points à vérifier : « Hidratos » / « Carbos » pour Glucides ; « Sesión » pour l'onglet Séance ; « banco » laissé au Mexique dans des consignes (« banca » se dit aussi) ; « planche » gardé en français pour la figure de calisthénie ; « pesa rusa » / « kettlebell » ; potiron et courge tous deux « calabaza » | Langues |
 | V498 | 28/12 | Allemand à faire relire par une personne d'Allemagne avant une campagne. Points à vérifier : « Carbs » et la lettre C pour Glucides (« KH » se dit aussi) ; « Hamstrings » / « Beinbeuger » et « Quads » / « Quadrizeps » employés tous les deux ; noms d'haltérophilie gardés en anglais ; noms rares d'exercices (« Vogelscheuchen », « Greifschritt », « Karaoke-Lauf ») ; morceaux de porc et de jambon | Langues |
+| V499 | 28/12 | Italien à faire relire par une personne d'Italie avant une campagne. Points à vérifier : « military press » / « lento avanti » employés tous les deux ; « core » / « addome » ; « captain's chair » ; morceaux de viande (« magatello », « lombatello ») ; poissons rares ; « Zucca mantovana » / « Zucca gialla » pour potiron et citrouille | Langues |
 
 ### Programmes (5)
 

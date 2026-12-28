@@ -6,7 +6,7 @@
 // Rien ne se perd : les lignes déjà notées gardent leurs valeurs (rien n'est recalculé), « Mes aliments », favoris, récents
 // et produits scannés ne changent pas ; la base n'est jamais écrite dans Store, donc jamais envoyée dans Supabase.
 const AL_VERSION = { fr: "2026-12-18", us: "2026-12-27", gb: "2026-12-27", de: "2026-12-27" }; // = « fabrique » de chaque fichier de dev/aliments/ (vérifié par dev/tools/test_aliments.py)
-const AL_MOTS_V = "2026-12-28b"; // à changer quand mots.json change : il est alors repris une fois
+const AL_MOTS_V = "2026-12-28e"; // à changer quand mots.json change : il est alors repris une fois
 const AL = { key: null, state: "idle", foods: null, hay: null, byName: null, es: null, pays: null, n: 0, p: null, mem: {} };
 // les 86 anciens aliments (data.js) → leur fiche Ciqual (dev/tools/aliments_corresp.json) : « b6 » ↔ « ciq:6200 ».
 // L'ancien nom reste un mot de recherche de la nouvelle fiche, et sa portion type (œuf = 60 g…) la suit.
@@ -175,12 +175,29 @@ function alInverse(name) {
 }
 function alFr(name) {
   if (!name || !AL.mots || !alMain().length || (AL.byName && AL.byName.has(name))) return name || "";
-  const k = I18N.lang + AL.pays + "|" + name; if (_alFr.has(k)) return _alFr.get(k);
-  const ex = alInverse(name); if (ex) { _alFr.set(k, ex); return ex; } // nom exact d'une fiche traduite : son nom français
-  const w = alToks(name), out = []; let vu = false;
-  const look = s => { for (const l of alMain()) { const M = AL.mots[l] || {}; for (const x of [s, s.replace(/ies$/, "y"), s.replace(/(o|sh|ch)es$/, "$1"), s.replace(/([nrld])es$/, "$1"), s.replace(/ces$/, "z"), s.replace(/s$/, ""), s + "s"].concat(l === "de" ? [s.replace(/e$/, ""), s.replace(/n$/, ""), s.replace(/en$/, "")] : [])) if (Object.prototype.hasOwnProperty.call(M, x)) return M[x][0]; if (l === "de" && s.length > 7 && !s.includes(" ")) for (let i = 3; i <= s.length - 4; i++) for (const x of [s.slice(i), s.slice(i).replace(/e?n$/, "")]) if (x.length > 3 && Object.prototype.hasOwnProperty.call(M, x)) return M[x][0]; } return null; }; // mots allemands collés : « Erdbeerjoghurt » se lit par sa fin (28/12)
-  for (let i = 0; i < w.length;) { let n = Math.min(4, w.length - i), t = null; for (; n > 0; n--) { t = look(w.slice(i, i + n).join(" ")); if (t) break; } if (t) { vu = true; out.push(t); i += n; } else out.push(w[i++]); }
+  return alInverse(name) || alFrMots(name); // nom exact d'une fiche traduite : son nom français ; sinon mot à mot
+}
+// lecture mot à mot seule : les allergies l'ajoutent toujours au nom exact, qui peut perdre un mot (« Fish sauce » → « Sauce », 28/12)
+function alFrMots(name, tout) { // tout : lit aussi le début des mots allemands collés (« Garnelensalat » : crevette ET salade), pour les allergies
+  if (!name || !AL.mots || !alMain().length || (AL.byName && AL.byName.has(name))) return name || "";
+  const k = I18N.lang + AL.pays + (tout ? "+|" : "|") + name; if (_alFr.has(k)) return _alFr.get(k);
+  const w = alToks(name), out = [], lgs = alLgs(); let vu = false;
+  for (let i = 0; i < w.length;) { let n = Math.min(4, w.length - i), t = null; for (; n > 0; n--) { const L = alMot(w.slice(i, i + n).join(" "), lgs); t = L && L[0]; if (tout && n === 1) { const d = alDebut(w[i], lgs); if (d) t = d + (t ? " " + t : ""); } if (t) break; } if (t) { vu = true; out.push(t); i += n; } else out.push(w[i++]); }
   const r = vu ? out.join(" ") : name; if (_alFr.size > 3000) _alFr.clear(); _alFr.set(k, r); return r;
+}
+const alLgs = () => [...new Set([...alMain(), ...(I18N.chain.length ? ["en"] : [])])]; // une base pas encore traduite montre ses noms anglais : ils se lisent en dernier (28/12)
+const alA = (M, x) => Object.prototype.hasOwnProperty.call(M, x);
+const alFormes = (l, s) => [s, s.replace(/ies$/, "y"), s.replace(/(o|sh|ch)es$/, "$1"), s.replace(/([nrld])es$/, "$1"), s.replace(/ces$/, "z"), s.replace(/s$/, ""), s + "s"].concat(l === "de" ? [s.replace(/e$/, ""), s.replace(/n$/, ""), s.replace(/en$/, "")] : l === "it" ? [s.replace(/h?i$/, "o"), s.replace(/h?e$/, "a"), s.replace(/i$/, "e"), s.replace(/i$/, "io")] : []);
+// un mot (ou une expression) étranger → ses mots français, ou null ; mots allemands collés : « Erdbeerjoghurt » se lit par sa fin (28/12)
+function alMot(s, lgs) {
+  for (const l of lgs) { const M = AL.mots[l] || {}; for (const x of alFormes(l, s)) if (alA(M, x)) return M[x];
+    if (l === "de" && s.length > 7 && !s.includes(" ")) for (let i = 3; i <= s.length - 4; i++) for (const x of [s.slice(i), s.slice(i).replace(/e?n$/, "")]) if (x.length > 3 && alA(M, x)) return M[x]; }
+  return null;
+}
+function alDebut(s, lgs) { // début le plus long d'un mot allemand collé ; rien si le mot entier est dans la liste (« Buchweizen »)
+  const M = lgs.includes("de") && AL.mots.de; if (!M || s.length < 8 || alFormes("de", s).some(x => alA(M, x))) return null;
+  for (let i = s.length - 3; i > 3; i--) for (const x of [s.slice(0, i), s.slice(0, i).replace(/e?[ns]$/, "")]) if (x.length > 3 && alA(M, x)) return M[x][0];
+  return null;
 }
 // langues lues à chaque recherche : celle de l'appli et celle du pays des aliments. Les autres : seulement si rien n'est trouvé.
 const AL_LANGS = ["en", "es", "pt", "de", "it", "nl"];
