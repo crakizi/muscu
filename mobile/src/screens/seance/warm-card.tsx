@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { act } from '@/data/bridge';
+import { Coche } from '@/screens/seance/icones';
 import { type Look, relief } from '@/screens/seance/look';
 import { font, space } from '@/theme';
 
@@ -15,7 +16,7 @@ export function WarmCard({ warm, L }: { warm: { done: boolean; items: string[] }
     <View style={[s.card, relief.bulle(L)]}>
       <Pressable onPress={() => { Haptics.selectionAsync(); act('warm', { on: !on }); }} style={s.row} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel="Échauffement fait">
         <Text style={[s.txt, { color: L.texte }]}>Échauffement fait</Text>
-        <View style={[s.check, on ? relief.fait(L) : relief.rond(L)]}><Text style={[s.checkTxt, { color: on ? L.surFait : L.rondTexte }]}>✓</Text></View>
+        <View style={[s.check, on ? relief.fait(L) : relief.rond(L)]}><Coche color={on ? L.surFait : L.rondTexte} /></View>
       </Pressable>
       {warm.items.length > 0 && (
         <Pressable onPress={() => setOpen(v => !v)} style={s.more} accessibilityRole="button" accessibilityState={{ expanded: open }}>
@@ -35,7 +36,7 @@ export function WarmCard({ warm, L }: { warm: { done: boolean; items: string[] }
 const s = StyleSheet.create({
   card: { borderRadius: 22, paddingHorizontal: space[4], paddingVertical: space[2] },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 44 }, txt: { flex: 1, fontSize: font.lg, fontWeight: '700' },
-  check: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' }, checkTxt: { fontSize: font.md, fontWeight: '900' },
+  check: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   more: { minHeight: 44, justifyContent: 'center' }, moreTxt: { fontSize: font.sm, fontWeight: '600' },
   list: { gap: space[1], paddingBottom: space[2] }, item: { fontSize: font.sm, lineHeight: 20 },
 });

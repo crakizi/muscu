@@ -36,11 +36,14 @@ export const fondu = (L: Look, q: Fondu): ViewStyle => ({ backgroundImage: q ===
 // Reliefs : une seule écriture par forme (bulle, panneau, case creusée, bouton, touche…). Les formes opaques gardent aussi leur
 // couleur du bas en fond uni, sous le fondu : l'ombre reste nette, et sans le fondu la forme garde sa couleur.
 const ombreTouche = (L: Look): ViewStyle => ({ boxShadow: [{ inset: true, offsetX: 0, offsetY: 1, blurRadius: 0, color: L.toucheReflet }, { offsetX: 0, offsetY: 3, blurRadius: 7, color: L.toucheOmbre }] });
+// Lueurs (corrections du 28/12) : la même ombre colorée que le web, écrite en « boxShadow » pour être pareille sur iPhone et Android
+// (les anciens réglages « shadowColor » ne faisaient rien sur Android). Sous « Commencer », « Terminer », « Relier », et autour des coches vertes.
+const lueur = (color: string, y: number, blur: number): ViewStyle => ({ boxShadow: [{ offsetX: 0, offsetY: y, blurRadius: blur, color }] });
 export const relief = {
   bulle: (L: Look): ViewStyle => ({ ...fondu(L, 'bulle'), borderColor: L.bulleTrait, borderWidth: 1 }),
   // la grande carte « Prochaine séance » : cerise, en clair comme en sombre
   hero: (L: Look): ViewStyle => ({ backgroundColor: L.heroBas, ...fondu(L, 'hero'), borderColor: L.heroTrait, borderWidth: 1 }),
-  heroBouton: (L: Look): ViewStyle => ({ backgroundColor: L.heroBoutonBas, ...fondu(L, 'heroBouton'), shadowColor: L.boutonLueur, shadowOpacity: 1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }),
+  heroBouton: (L: Look): ViewStyle => ({ backgroundColor: L.heroBoutonBas, ...fondu(L, 'heroBouton'), ...lueur(L.boutonLueur, 8, 22) }),
   heroRond: (L: Look): ViewStyle => ({ backgroundColor: L.heroRond, borderColor: L.heroRondTrait, borderWidth: 1 }),
   plus: (L: Look): ViewStyle => ({ backgroundColor: L.plusFond }),
   // panneau des séries : en fondu, donc on voit à travers. Le bouton « Retirer » caché sous une ligne ne se montre que pendant qu'on la glisse (exercise-block.tsx, RemoveAction).
@@ -51,10 +54,10 @@ export const relief = {
   // la case en train d'être tapée : contour et lueur
   choisi: (L: Look): ViewStyle => ({ borderColor: L.choisiTrait, borderWidth: 1.5, boxShadow: [{ offsetX: 0, offsetY: 0, blurRadius: 10, color: L.choisiLueur }] }),
   enCours: (L: Look): ViewStyle => ({ backgroundColor: L.enCoursFond, borderColor: L.enCoursTrait, borderWidth: 1.5 }),
-  bouton: (L: Look): ViewStyle => ({ backgroundColor: L.boutonBas, ...fondu(L, 'bouton'), shadowColor: L.boutonLueur, shadowOpacity: 1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }),
+  bouton: (L: Look): ViewStyle => ({ backgroundColor: L.boutonBas, ...fondu(L, 'bouton'), ...lueur(L.boutonLueur, 8, 22) }),
   pastille: (L: Look): ViewStyle => ({ backgroundColor: L.pastille }),
   rond: (L: Look): ViewStyle => ({ backgroundColor: L.rondFond, borderColor: L.rondTrait, borderWidth: 1 }),
-  fait: (L: Look): ViewStyle => ({ backgroundColor: L.fait, borderColor: L.fait, borderWidth: 1 }),
+  fait: (L: Look): ViewStyle => ({ backgroundColor: L.fait, borderColor: L.fait, borderWidth: 1, ...lueur(L.faitLueur, 0, 14) }),
   clavier: (L: Look): ViewStyle => ({ backgroundColor: L.clavierBas, ...fondu(L, 'clavier'), borderColor: L.clavierTrait, borderTopWidth: 1 }),
   touche: (L: Look): ViewStyle => ({ backgroundColor: L.toucheBas, ...fondu(L, 'touche'), ...ombreTouche(L) }),
   // les touches de côté (fermer, − pas, + pas, effacer) : plus foncées que les chiffres

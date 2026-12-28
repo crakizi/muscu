@@ -47,3 +47,7 @@ export function sxTours(ex: TourEx[], i: number, total: Total): Tour[] {
   }
   return out;
 }
+
+// Le dernier exercice coché sert à choisir la « série en cours » (celle qui s'allume). Il est noté avec sa séance : dans une autre
+// séance (nouvelle séance démarrée sans quitter l'écran), on repart du début au lieu de garder l'exercice de la séance d'avant.
+export const sxLast = (last: { id: string; i: number } | null | undefined, id: string): number | null => (last && last.id === id ? last.i : null);

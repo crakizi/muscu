@@ -19,6 +19,7 @@ import { goalTag } from '@/data/seance-extra';
 import { kindSay, moreLastTime, repsTxt, type Row, startLine, variantLine } from '@/data/seance-rows';
 import { sxPdc } from '@/data/superset-tours';
 import { exActions, restTxt } from '@/screens/seance/ex-actions';
+import { Coche, Minuteur } from '@/screens/seance/icones';
 import { kindLook, type Look, relief } from '@/screens/seance/look';
 import { MenuAndroid } from '@/screens/seance/menu-android';
 import { isLb, wNum, wTxt } from '@/data/unites';
@@ -69,7 +70,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
   if (ex.done && worked.length) return (
     <Pressable onPress={() => { Haptics.selectionAsync(); act('reopen', { i }); }} style={[s.card, s.folded, relief.bulle(L)]}
       accessibilityRole="button" accessibilityLabel={`${ex.name}, fini, ${worked.length} série${worked.length > 1 ? 's' : ''}. Rouvrir`}>
-      <View style={[s.okDot, relief.fait(L)]}><Text style={[s.checkTxt, { color: L.surFait }]}>✓</Text></View>
+      <View style={[s.okDot, relief.fait(L)]}><Coche color={L.surFait} size={14} /></View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[s.name, { color: L.texte }]} numberOfLines={1}>{ex.name}</Text>
         <Text style={[s.subTxt, { color: L.faitTexte }]} numberOfLines={1}>{worked.length} série{worked.length > 1 ? 's' : ''} · {worked.map(z => fmt(z as never)).join(' · ')}</Text>
@@ -115,8 +116,8 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
         )}
       </View>
       <View style={s.sub}>
-        <Pressable onPress={() => A.setRest()} style={[s.pill, relief.pastille(L)]} accessibilityRole="button" accessibilityLabel={`Repos ${restTxt(ex.rest)}. Changer`}>
-          <Text style={[s.pillTxt, { color: L.pastilleTexte }]}>⏱ {restTxt(ex.rest)}</Text>
+        <Pressable onPress={() => A.setRest()} style={[s.pill, s.pillRow, relief.pastille(L)]} accessibilityRole="button" accessibilityLabel={`Repos ${restTxt(ex.rest)}. Changer`}>
+          <Minuteur color={L.pastilleTexte} size={14} /><Text style={[s.pillTxt, { color: L.pastilleTexte }]}>{restTxt(ex.rest)}</Text>
         </Pressable>
         {mt !== 'time' && mt !== 'dist' && <Text style={[s.subTxt, { color: L.doux }]}>{ex.rr[0]} à {ex.rr[1]} reps visées{tag ? ` · ${tag}` : ''}</Text>}
         {!!pace && <Text style={[s.subTxt, { color: L.doux }]}>{pace}</Text>}
@@ -129,7 +130,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
           <Text style={[s.thTxt, s.cPrev, { color: L.doux }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>PRÉCÉDENT</Text>
           {cols.map(c => <Text key={c.f} style={[s.thTxt, mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : s.cVal, { color: L.doux, textAlign: 'center' }]}>{c.lab}</Text>)}
           {mt === 'time' && <View style={s.cGo} />}
-          <Text style={[s.thTxt, s.cOk, { color: L.doux, textAlign: 'center' }]}>✓</Text>
+          <View style={[s.cOk, s.thOk]}><Coche color={L.doux} size={12} /></View>
         </View>
         {rows.map((row, k) => {
           const ch = chrono && chrono.row === k ? chrono : null, on = cur === k && !row.logged;
@@ -216,7 +217,8 @@ export function RowCells({ L, row, mt, on, focus, pad, ch, go, tight, onCell, on
       const v = row.vals[c.f];
       const cellOn = focus === c.f, typed = row.logged || row.typed[c.f];
       const shown = ch?.on ? fmtNum(ch.goal || v) : cellOn && pad && !pad.fresh ? pad.text : sxPdc(mt, c.f, v) ? 'PDC' : c.f === 'r' && row.vals.rp ? repsTxt(v, row.vals.rp) : c.f === 'w' && isLb() ? (v == null ? '' : wNum(v)) : cellTxt(c.pf ?? c.f, v); // chrono en marche : l'objectif ; « 6+3+2 »
-      const color = row.logged && !cellOn ? L.faitTexte : typed || (cellOn && pad && !pad.fresh) ? L.creuxTexte : L.creuxTexteDoux;
+      // la série en cours a ses chiffres pleins, même proposés (comme le web) ; les lignes d'après restent grises
+      const color = row.logged && !cellOn ? L.faitTexte : typed || on || (cellOn && pad && !pad.fresh) ? L.creuxTexte : L.creuxTexteDoux;
       return (
         <Pressable key={c.f} onPress={() => onCell(c.f)} disabled={!!ch?.on} style={wide} accessibilityRole="button"
           accessibilityLabel={`${c.lab} : ${shown === 'PDC' ? 'poids du corps' : shown || 'vide'}${typed ? '' : ', proposé'}. Toucher pour taper`}>
@@ -235,7 +237,7 @@ export function RowCells({ L, row, mt, on, focus, pad, ch, go, tight, onCell, on
     <Pressable onPress={onCheck} style={s.cOk} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: row.logged }}
       accessibilityLabel={row.logged ? 'Série validée. Toucher pour la remettre à faire' : ch?.on ? 'Arrêter le chrono et noter la série' : 'Valider cette série telle quelle'}>
       <View style={[s.check, row.logged ? relief.fait(L) : on ? { borderColor: L.enCoursTrait, borderWidth: 1.5 } : relief.rond(L)]}>
-        <Text style={[s.checkTxt, { color: row.logged ? L.surFait : on ? L.texte : L.rondTexte }]}>✓</Text>
+        <Coche color={row.logged ? L.surFait : on ? L.texte : L.rondTexte} />
       </View>
     </Pressable>
   </>);
@@ -286,12 +288,14 @@ const s = StyleSheet.create({
   riskTxt: { fontSize: font.sm, fontWeight: '600' },
   sub: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[3], marginTop: space[2] },
   pill: { borderRadius: radius.pill, paddingHorizontal: space[3], paddingVertical: 5 },
+  pillRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   pillTxt: { fontSize: font.sm, fontWeight: '800', fontVariant: ['tabular-nums'] },
   subTxt: { fontSize: font.sm },
   note: { fontSize: font.sm, paddingHorizontal: space[3], marginTop: space[1] },
   panel: { marginHorizontal: space[2], marginTop: space[3], borderRadius: 18, overflow: 'hidden', paddingBottom: space[1] },
   tr: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space[2] },
   th: { marginTop: space[2], marginBottom: space[1] },
+  thOk: { alignItems: 'flex-end', paddingRight: 11 },
   thTxt: { fontSize: 11, fontWeight: '700', letterSpacing: 0.4 },
   row: { minHeight: 46, paddingVertical: 3, marginHorizontal: 4, borderRadius: radius.md, borderWidth: 1.5, borderColor: 'transparent', paddingHorizontal: 4 },
   rowOn: { minHeight: 54 },
@@ -308,7 +312,6 @@ const s = StyleSheet.create({
   valOn: { fontSize: 20, fontWeight: '800' },
   up: { position: 'absolute', right: 2, top: 0, fontSize: 10, fontWeight: '800' },
   check: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  checkTxt: { fontSize: font.md, fontWeight: '900' },
   del: { flex: 1, justifyContent: 'center', alignItems: 'center', width: 96 },
   delTxt: { fontSize: font.md, fontWeight: '700' },
   grey: { fontSize: font.sm, paddingHorizontal: space[3], marginTop: space[2], lineHeight: 18 },

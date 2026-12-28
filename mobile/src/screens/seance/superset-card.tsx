@@ -16,6 +16,7 @@ import { sxShort, sxTours, type TourEx } from '@/data/superset-tours';
 import { isLb, wTxt } from '@/data/unites';
 import { Chevron } from '@/screens/seance/chevron';
 import { exActions, restTxt } from '@/screens/seance/ex-actions';
+import { Coche } from '@/screens/seance/icones';
 import { type ChronoOn, ExInfo, RecBubble, RemoveAction, RowCells } from '@/screens/seance/exercise-block';
 import { kindLook, type Look, relief } from '@/screens/seance/look';
 import { font, radius, space, type Tokens } from '@/theme';
@@ -126,7 +127,7 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
               return (
                 <Pressable key={T.t} onPress={toggle} style={[s.fold, { backgroundColor: L.faitFond }]} accessibilityRole="button" accessibilityState={{ expanded: false }}
                   accessibilityLabel={`${tr(`Tour ${n}`)}, fini : ${sum}. Toucher pour déplier et changer un chiffre`}>
-                  <View style={[s.okDot, relief.fait(L)]}><Text style={[s.okTxt, { color: L.surFait }]}>✓</Text></View>
+                  <View style={[s.okDot, relief.fait(L)]}><Coche color={L.surFait} size={12} /></View>
                   <Text style={[s.foldT, { color: L.texte }]}>{tr(`Tour ${n}`)}</Text>
                   <Text style={[s.foldS, { color: L.faitTexte }]} numberOfLines={1}>{sum}</Text>
                   <Chevron color={L.doux} />
@@ -166,7 +167,6 @@ const s = StyleSheet.create({
   tours: { flex: 1, gap: space[2] },
   fold: { flexDirection: 'row', alignItems: 'center', gap: space[2], borderRadius: 16, paddingHorizontal: space[3], minHeight: 48 },
   okDot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  okTxt: { fontSize: font.xs, fontWeight: '900' },
   foldT: { fontSize: font.md, fontWeight: '800' },
   foldS: { flex: 1, textAlign: 'right', fontSize: font.md, fontWeight: '700', fontVariant: ['tabular-nums'] },
   chevUp: { paddingRight: space[3], paddingBottom: space[1] },

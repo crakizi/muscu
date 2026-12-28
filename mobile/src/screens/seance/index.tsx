@@ -31,10 +31,11 @@ import { LIEU_EMO, lieuOf, LIEUX, StartLieu } from '@/data/start-lieu';
 import { addRow, afterLog, bigAsk, bigMsg, buildRows, canLog, goneAfterLog, isMulti, type Kind, kindName, kindPatch, kindSay, liveTotals, missing, parseReps, type Pend, pendOf, removePending, repsTxt, type Row, setKindPending, stepFor, typePending, typeReps } from '@/data/seance-rows';
 import { CreatCard } from '@/screens/nutrition/complements';
 import { tr } from '@/data/i18n';
-import { sxGroup, sxShort, sxTourEnd, sxTours } from '@/data/superset-tours';
+import { sxGroup, sxLast, sxShort, sxTourEnd, sxTours } from '@/data/superset-tours';
 import { Chevron } from '@/screens/seance/chevron';
 import { colsOf, ExerciseBlock } from '@/screens/seance/exercise-block';
 import { Glow } from '@/screens/seance/glow';
+import { Calendrier, Minuteur } from '@/screens/seance/icones';
 import { type Look, lookTokens, relief, useLook } from '@/screens/seance/look';
 import { NumPad, usePadH } from '@/screens/seance/numpad';
 import { RestBar } from '@/screens/seance/rest-bar';
@@ -175,7 +176,7 @@ function Choose({ t, L }: { t: Tokens; L: Look }) {
             </Pressable>
             {!!C.past && (
               <Pressable onPress={() => { Haptics.selectionAsync(); if (navOnce()) router.push('/jour-seance'); }} style={[s.progBtn, s.pastBtn, relief.heroRond(L)]} accessibilityRole="button" accessibilityLabel="Noter une séance passée" hitSlop={4}>
-                <SymbolView name="calendar" tintColor={L.heroRondTexte} size={20} fallback={<Text style={{ color: L.heroRondTexte, fontSize: 18 }}>📅</Text>} />
+                <SymbolView name="calendar" tintColor={L.heroRondTexte} size={20} fallback={<Calendrier color={L.heroRondTexte} />} />
               </Pressable>
             )}
           </View>
@@ -296,7 +297,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const [cap, setCap] = useState<{ kg: number; au: string } | null>(null);
   const [undo, setUndo] = useState<{ text: string; run: () => void } | null>(null);
   const [optim, setOptim] = useState<Optim>({});
-  const [lastI, setLastI] = useState<number | null>(null); // le dernier exercice coché : la « série en cours » et « Ensuite : » partent de lui
+  const [last, setLast] = useState<{ id: string; i: number } | null>(null), lastI = sxLast(last, live.id); // (noté avec sa séance : une nouvelle séance repart du début) le dernier exercice coché : la « série en cours » et « Ensuite : » partent de lui
   const [ssPick, setSsPick] = useState<number | null>(null); // feuille « Superset avec… » ouverte pour cet exercice
   const [restH, setRestH] = useState(0); // hauteur de la grande barre de repos (0 = fermée)
   const asked = useRef(new Set<string>());
@@ -418,7 +419,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     act('log', { i, w: full.w, r: full.r, sec: full.sec, km: full.km, rir: full.rir, wu: full.wu, k: full.k, rp: full.rp, pend });
     Feel.setDone(); // son / vibration quand je coche une série (Profil › Sons et vibrations, 19/12)
     const nWork = e.sets.filter(x => !x.wu).length + (full.wu ? 0 : 1), nx = pend.find(x => x.k !== 'w');
-    setLastI(i);
+    setLast({ id: live.id, i });
     // Repos. La voix (si elle est allumée) annonce à la fin du repos la série suivante, avec la charge prévue si on la connaît.
     // Superset TOUR PAR TOUR (28/12, règles : superset-tours.ts, les mêmes que le web) : le repos part une seule fois, quand le tour est
     // fini, quel que soit l'ordre des coches ; c'est le repos du dernier exercice du groupe (comme avant, quand on finissait par lui).
@@ -565,7 +566,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
           <Text style={[s.hClock, { color: live.paused ? L.alerte : L.doux }]}>{live.paused ? '❙❙ en pause' : clockOf(durMs)}</Text>
         </Pressable>
         <Pressable onPress={timer} hitSlop={8} style={[s.hBtn, s.hTimer, relief.rond(L)]} accessibilityRole="button" accessibilityLabel="Minuteur de repos">
-          <SymbolView name="timer" size={18} tintColor={L.texte} fallback={<Text style={{ color: L.texte }}>⏱</Text>} />
+          <SymbolView name="timer" size={22} tintColor={L.texte} fallback={<Minuteur color={L.texte} size={22} />} />
         </Pressable>
         <Pressable onPress={finish} style={[s.hFinish, relief.bouton(L)]} accessibilityRole="button" accessibilityLabel="Terminer la séance">
           <Text style={[s.hFinishTxt, { color: L.surBouton }]}>Terminer</Text>
@@ -703,7 +704,7 @@ const s = StyleSheet.create({
   grab: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, marginTop: 2, marginBottom: 2 },
   hdr: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[3] },
   hBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  hTimer: { borderRadius: 20 },
+  hTimer: { width: 44, height: 44, borderRadius: 22 },
   hMid: { flex: 1, minHeight: 44, justifyContent: 'center' },
   hTitle: { fontSize: font.xl, fontWeight: '800' },
   hClock: { fontSize: font.sm, fontWeight: '600', fontVariant: ['tabular-nums'] },

@@ -6,6 +6,7 @@ import { ExThumb } from '@/components/ex-thumb';
 import type { LiveEx } from '@/data/bridge';
 import { Haptics } from '@/data/feel';
 import { tr } from '@/data/i18n';
+import { Coche } from '@/screens/seance/icones';
 import { type Look, relief } from '@/screens/seance/look';
 import { font, space, type Tokens } from '@/theme';
 
@@ -35,7 +36,7 @@ export function SupersetSheet({ L, t, list, onLink, onClose }: { L: Look; t: Tok
                   <Text style={[s.name, { color: L.texte }]} numberOfLines={2}>{ex.name}</Text>
                   <Text style={[s.sets, { color: L.doux }]}>{tr(`${n} série${n > 1 ? 's' : ''}`)}</Text>
                 </View>
-                <View style={[s.round, on ? { backgroundColor: L.boutonBas, borderColor: L.boutonBas } : { borderColor: L.rondTexte }]}>{on && <Text style={[s.roundTxt, { color: L.surBouton }]}>✓</Text>}</View>
+                <View style={[s.round, on ? { backgroundColor: L.boutonBas, borderColor: L.boutonBas } : { borderColor: L.rondTexte }]}>{on && <Coche color={L.surBouton} size={13} />}</View>
               </Pressable>
             ); })}
         </ScrollView>
@@ -60,7 +61,6 @@ const s = StyleSheet.create({
   name: { fontSize: font.lg, fontWeight: '800' },
   sets: { fontSize: font.sm, marginTop: 2 },
   round: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  roundTxt: { fontSize: font.sm, fontWeight: '900' },
   go: { borderRadius: 999, minHeight: 56, alignItems: 'center', justifyContent: 'center', marginTop: space[1] },
   off: { opacity: 0.45 },
   goTxt: { fontSize: font.lg, fontWeight: '800' },
