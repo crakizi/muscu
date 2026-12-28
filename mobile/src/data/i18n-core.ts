@@ -113,12 +113,35 @@ function i18nWild(d) {
   }).sort((a, b) => b.len - a.len);
   I18N_WILD.set(d, w); return w;
 }
+// Prix (28/12) : écrits à la française dans le code (« 1,68 € », « 1,68 $MX »), affichés à la façon de la langue (« $1.68 » au Mexique, « €1.68 » en anglais).
+// Toute monnaie passe par les phrases en « € » des dictionnaires, puis reprend son vrai signe : une seule phrase à traduire pour toutes les monnaies.
+let I18N_CUR = null;
+function i18nCurs() {
+  if (I18N_CUR) return I18N_CUR; const by = {};
+  ["EUR", "USD", "GBP", "CHF", "CAD", "MXN", "AUD", "JPY", "BRL", "MAD", "DZD", "TND", "XOF", "SEK", "NOK", "DKK", "PLN"].forEach(c => {
+    try { const p = new Intl.NumberFormat("fr-FR", { style: "currency", currency: c }).formatToParts(0).find(x => x.type === "currency"); if (p) by[p.value.replace(/\s+/g, " ")] = c; } catch (e) {} });
+  by["€"] = "EUR";
+  const alt = Object.keys(by).sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  return I18N_CUR = { by, re: new RegExp("(^|[\\d(/] ?)(" + alt + ")(?![A-Za-zÀ-ÿ$])", "g") };
+}
+function i18nPrix(num, cur, lang) { // num : nombre déjà écrit dans la langue, ou rien (le signe seul)
+  let ps; try { const o = { style: "currency", currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 0 }; if (cur === "EUR" || cur === "GBP") o.currencyDisplay = "narrowSymbol"; ps = new Intl.NumberFormat(lang, o).formatToParts(1); } catch (e) { return num ? num + " " + cur : cur; }
+  return num ? ps.map(x => x.type === "integer" ? num : x.value).join("") : ps.find(x => x.type === "currency").value;
+}
+function i18nCurOut(s, curs, lang) {
+  let i = 0; const N = "\\d+(?:[.,\u00a0\u202f ]\\d+)*";
+  return s.replace(new RegExp("€ ?(" + N + ")|(" + N + ")[ \u00a0\u202f]?€|€", "g"), (a, x, y) => i18nPrix(x || y, curs[i++] || curs[curs.length - 1], lang));
+}
 // Traduit un texte affiché. Renvoie le texte tel quel s'il est inconnu (et le note dans I18N.miss pour le test des trous).
 function i18nTr(s, chain, lang, depth) {
   if (!chain || !chain.length || s == null) return s;
   lang = lang || I18N.lang;
   const str = String(s); const m = str.match(/^(\s*)([\s\S]*?)(\s*)$/); const core = m[2];
   if (/^\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:,\d+)?$/.test(core)) { const f = langInfo(lang); return m[1] + i18nNum(core, f.dec, f.th) + m[3]; } // nombre seul : « 2 176 » → « 2.176 »
+  if (!depth && core && !I18N.done.has(core)) { // une monnaie dans le texte
+    const C = i18nCurs(), curs = []; const eu = core.replace(/\s+/g, " ").replace(C.re, (a, b, c) => { curs.push(C.by[c]); return b + "€"; });
+    if (curs.length) { const r = i18nTr0(eu, chain, lang, 0), out = i18nCurOut(r === null ? eu : r, curs, lang); I18N.done.add(out); return m[1] + out + m[3]; }
+  }
   if (!core || !/[A-Za-zÀ-ÿŒœ]/.test(core) || I18N.done.has(core)) return str;
   const hit0 = i18nTr0(core, chain, lang, depth); if (hit0 === null) return str;
   if (!depth) I18N.done.add(hit0);
@@ -129,6 +152,8 @@ function i18nTr0(core, chain, lang, depth) {
   for (const d of chain) if (Object.prototype.hasOwnProperty.call(d, core)) return d[core];
   const { key, nums } = i18nKey(core);
   for (const d of chain) if (Object.prototype.hasOwnProperty.call(d, key)) return i18nFill(d[key], nums, lang);
+  // « 46 kcal · récent · » suivi d'une alerte dans une autre balise : le point du bord ne fait pas partie de la phrase (28/12)
+  if (/^· | ·$/.test(core) && depth < 4) { const a = core.startsWith("· ") ? "· " : "", b = core.endsWith(" ·") ? " ·" : "", c = core.slice(a.length, core.length - b.length); if (c.trim()) { const r = i18nTr0(c, chain, lang, depth); return r === null ? null : a + r + b; } }
   // Liste « a · b · c » ou « a, b, c » : morceau par morceau. Dans une ligne à trous, d'abord la liste ;
   // ailleurs, seulement si aucune ligne à trous ne convient. Un morceau inconnu (aliment tapé par la personne) reste tel quel.
   const list = partial => {
@@ -166,4 +191,4 @@ function t(s, ...vals) {
 }
 
 
-export { LANGS, LANGS_READY, I18N, i18nMatch, langPref, langDetected, curLang, langInfo, FR_MO, FR_MO_S, FR_WD, I18N_MO, I18N_WD, I18N_TOK, i18nMoIdx, i18nWdIdx, i18nKey, i18nDate, i18nNum, i18nTokVal, i18nPlural, i18nNumOf, i18nFill, i18nChain, I18N_WILD, i18nWild, i18nTr, i18nTr0, t, I18N_DICTS };
+export { LANGS, LANGS_READY, I18N, i18nMatch, langPref, langDetected, curLang, langInfo, FR_MO, FR_MO_S, FR_WD, I18N_MO, I18N_WD, I18N_TOK, i18nMoIdx, i18nWdIdx, i18nKey, i18nDate, i18nNum, i18nTokVal, i18nPlural, i18nNumOf, i18nFill, i18nChain, I18N_WILD, i18nWild, i18nCurs, i18nPrix, i18nCurOut, i18nTr, i18nTr0, t, I18N_DICTS };

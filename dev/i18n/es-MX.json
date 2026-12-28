@@ -884,5 +884,10 @@
 "L {0} g), ton frigo, tes magasins et ton matériel de cuisine.": "G {0} g), tu refri, tus tiendas y tu equipo de cocina.",
 "{s} · deviné d'après ton téléphone": "{s} · detectado según tu celular",
 "{0} aliments · Public Health England, CoFID {1} · gardée sur ton appareil · deviné d'après ton téléphone": "{0} alimentos · Public Health England, CoFID {1} · guardada en tu dispositivo · detectada según tu celular",
-"{0} aliments · Max Rubner-Institut, BLS {1} ({2}) · gardée sur ton appareil · deviné d'après ton téléphone": "{0} alimentos · Max Rubner-Institut, BLS {1} ({2}) · guardada en tu dispositivo · detectada según tu celular"
+"{0} aliments · Max Rubner-Institut, BLS {1} ({2}) · gardée sur ton appareil · deviné d'après ton téléphone": "{0} alimentos · Max Rubner-Institut, BLS {1} ({2}) · guardada en tu dispositivo · detectada según tu celular",
+"kcal / portion": "kcal / porción",
+"{0} €": "€{0}",
+"{0} ingrédient retiré du frigo": "{0} {0|one:ingrediente sacado|other:ingredientes sacados} del refri",
+"{0} ingrédients retirés du frigo": "{0} {0|one:ingrediente sacado|other:ingredientes sacados} del refri",
+"{0} ingrédient(s) retiré(s) du frigo": "{0} {0|one:ingrediente sacado|other:ingredientes sacados} del refri"
 }

@@ -23,7 +23,7 @@ function viewUnites() {
   return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="${S.uFrom === "rmuscu" ? "rmuscu" : "profile"}" aria-label="Retour">‹</button><h1 style="margin:0">Unités</h1></div>
     <div class="plist" style="margin-top:12px">
       ${row("Charges", "séance, disques, records, programmes", seg("uW", w, "Unité des charges"))}
-      ${row("Poids du corps", "pesée, bilan, objectifs", seg("uB", b, "Unité du poids du corps"))}
+      ${row(I18N.chain.length ? t("Poids du corps (mesure)") : "Poids du corps", "pesée, bilan, objectifs", seg("uB", b, "Unité du poids du corps"))}
     </div>
     <p class="xs mut" style="margin:8px 4px">Tout reste enregistré en kg : changer d'unité ne modifie aucune séance ni aucune pesée.${w === "lb" ? " Disques en livres : 45, 35, 25, 10, 5 et 2,5 lb · barre 45 lb." : ""}</p>`;
 }
