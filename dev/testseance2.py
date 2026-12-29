@@ -50,7 +50,7 @@ async def web_part():
         except Exception as e: return f"ERREUR {str(e)[:220]}"
       async def A(x): return await J(f"(() => {{ {x}; return 1; }})()")
       async def txt(sel="#app"): return await pg.inner_text(sel) if await pg.locator(sel).count() else ""
-      async def click(sel, wait=250): await pg.click(sel); await pg.wait_for_timeout(wait)
+      async def click(sel, wait=250): await pg.evaluate("typeof S === 'object' && S.tab === 'fin' && typeof fsNew === 'number' ? new Promise(r => setTimeout(r, Math.max(0, 620 - (performance.now() - fsNew)))) : 0"); await pg.click(sel); await pg.wait_for_timeout(wait)
       async def shot(n): await pg.screenshot(path=SH + n)
       # onglet Séance pareil que l'iPhone (17/12) : noter une série = taper dans les cases de la ligne (pavé), puis ✓
       async def log(i, w, r):
