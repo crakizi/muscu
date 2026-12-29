@@ -25,12 +25,12 @@ const EQ_TXT: Record<Eq, string> = { poulie: 'poulie', halteres: 'haltères', ma
 
 // « Ajouter un exercice » (bloc Exercices, livraison 2, maquette recherche décidée avec Vuthy le 29/11).
 // 3 lignes de commandes au plus : 1. recherche sur toute la largeur ; 2. deux petits boutons gris « Tous les muscles ▾ » · « Filtres ▾ »
-// (maquette B1 façon Hevy, validée par Vuthy le 09/12 : les anciens boutons étaient « beaucoup trop gros » ; les pastilles de matériel
+// (maquette B1 inspiré d'une autre appli, validée par Vuthy le 09/12 : les anciens boutons étaient « beaucoup trop gros » ; les pastilles de matériel
 // sont déplacées dans la feuille Filtres avec la catégorie et le lieu) ; 3. onglets Récents / Plus utilisés / Populaires,
 // remplacés par les filtres actifs en étiquettes (« 🏠 Maison ✕ · Haltères ✕ » + nombre) dès qu'on tape ou qu'on filtre.
-// Tri ⇅ (maquette B validée par Vuthy le 09/12, idée de Strong et Liftoff) : petit carré au bout de la ligne 2, menu Populaires / A → Z ;
+// Tri ⇅ (maquette B validée par Vuthy le 09/12, idée d'autres applis) : petit carré au bout de la ligne 2, menu Populaires / A → Z ;
 // en A → Z le 3e onglet devient « A → Z » : titres de lettres, colonne de lettres à droite, « ★ populaire » toujours affiché.
-// Idées : Hevy (récents d'abord), Strong / JEFIT (recherche qui comprend l'anglais et les variantes), StrengthLog (fautes tolérées).
+// Idées : une autre appli (récents d'abord), d'autres applis (recherche qui comprend l'anglais et les variantes), une autre appli (fautes tolérées).
 export function AddExercise({ pick, not }: { pick?: boolean; not?: string }) {
   const t = useTokens('muscu');
   const [data, setData] = useState<{ items: PickItem[]; stats: Stats } | null>(null);
@@ -43,7 +43,7 @@ export function AddExercise({ pick, not }: { pick?: boolean; not?: string }) {
   const [busy, setBusy] = useState(false);
   const [sort, setSortS] = useState<Sort>('pop');
   useEffect(() => { AsyncStorage.getItem(SORT_KEY).then(v => { if (v === 'az') setSortS('az'); }).catch(() => {}); }, []);
-  // tri ⇅ (idée de Strong et Liftoff) : retenu sur l'appareil ; choisir un tri montre le 3e onglet
+  // tri ⇅ (idée d'autres applis) : retenu sur l'appareil ; choisir un tri montre le 3e onglet
   const setSort = (v: Sort) => { Haptics.selectionAsync(); setSortS(v); AsyncStorage.setItem(SORT_KEY, v).catch(() => {}); setTab('all'); };
   useEffect(() => { call<{ items: PickItem[]; stats: Stats }>('exPick').then(setData).catch(() => setData({ items: [], stats: {} })); }, []);
 
@@ -104,7 +104,7 @@ export function AddExercise({ pick, not }: { pick?: boolean; not?: string }) {
             returnKeyType="search" autoCorrect={false} style={[s.input, { color: t.text }]} accessibilityLabel="Chercher un exercice" />
         </View>
       </View>
-      {/* ligne 2 : deux petits boutons gris de même largeur (Hevy) ; contour couleur muscu quand un filtre est actif */}
+      {/* ligne 2 : deux petits boutons gris de même largeur (une autre appli) ; contour couleur muscu quand un filtre est actif */}
       <View style={s.row2}>
         <SmallBtn label={`${mus ? mus.label : 'Tous les muscles'} ▾`} on={!!mus} t={t} onPress={() => { Keyboard.dismiss(); setSheet(true); }}
           a11y={mus ? `Muscle choisi : ${mus.label}. Changer de muscle` : 'Choisir un muscle sur la silhouette'} />
@@ -198,7 +198,7 @@ function Row({ x, n, onPress, t }: { x: PickItem; n: number; onPress: () => void
   );
 }
 
-// petit bouton gris discret (Hevy) ; allumé : fond doux + contour couleur muscu
+// petit bouton gris discret (une autre appli) ; allumé : fond doux + contour couleur muscu
 function SmallBtn({ label, on, onPress, a11y, t }: { label: string; on: boolean; onPress: () => void; a11y: string; t: Tokens }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ selected: on }}
@@ -230,7 +230,7 @@ function SortBtn({ sort, onPick, t }: { sort: Sort; onPick: (v: Sort) => void; t
 const LETTER_H = 15; // hauteur d'une lettre de la colonne (lineHeight de s.letter)
 const JUMP_TRIES = 300; // essais au plus pour atteindre une lettre lointaine (garde-fou : jamais de boucle sans fin)
 
-// colonne de lettres à droite (Strong) : toucher ou glisser le doigt saute à la lettre, petit retour haptique à chaque lettre
+// colonne de lettres à droite (une autre appli) : toucher ou glisser le doigt saute à la lettre, petit retour haptique à chaque lettre
 function LetterBar({ letters, onLetter, t }: { letters: string[]; onLetter: (k: number) => void; t: Tokens }) {
   const [h, setH] = useState(0), last = useRef(-1);
   // y = position du doigt dans la colonne ; les lettres sont centrées dans une colonne plus haute qu'elles

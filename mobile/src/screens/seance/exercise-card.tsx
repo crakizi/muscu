@@ -23,9 +23,9 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 // Une carte par exercice. Visible : dernière fois, conseil, séries faites (grosses lignes, un tap = corriger),
 // la série suivante avec son repère « Série 2 · la dernière fois 80 × 8 », et UN bouton « Valider ».
 // Replié derrière « Options » : RIR, échauffement et la note de l'exercice (qui revient à la séance suivante).
-// Idées : Hevy / Strong (précédent par série), Liftin' (1 tap) ; note qui suit = ce qui manque à Hevy et Strong (analyse du 28/11).
+// Idées : d'autres applis (précédent par série), une autre appli (1 tap) ; note qui suit = ce qui manque à d'autres applis (analyse du 28/11).
 // Séance fantôme (idée de Vuthy) : ▲ ＝ ▼ sur chaque série par rapport à la même série la dernière fois, et le résumé dessous
-// (Hevy montre « Précédent » mais ne dit jamais si on a fait mieux).
+// (une autre appli montre « Précédent » mais ne dit jamais si on a fait mieux).
 // Types de mesure (livraison 3b, option B choisie par Vuthy le 30/11) : les champs changent selon ce qu'on note
 // (reps seules, lest +kg, aide −kg, durée avec chrono ▶, distance km + min) ; poids × reps inchangé.
 const ARROW: Record<Ghost, string> = { 1: '▲', 0: '＝', [-1]: '▼' };
@@ -139,7 +139,7 @@ export function ExerciseCard({ ex, i, wid, inc, t, onRecord }: { ex: LiveEx; i: 
   return (
     <View style={[s.card, { backgroundColor: t.card }, ex.ss ? { borderLeftWidth: 4, borderLeftColor: t.roles.soft } : null]}>
       {!!ex.ss && <Text style={[s.ssTag, { color: t.accent }]}>⛓ Superset {ex.ss}{ex.ssNext ? ` · puis ${ex.ssNext}` : ' · repos après celui-ci'}</Text>}
-      {/* vignette fixe (photo de départ, comme l'image de Liftin') + nom : un tap ouvre la fiche (mannequin, variantes…) */}
+      {/* vignette fixe (photo de départ, comme l'image d'une autre appli) + nom : un tap ouvre la fiche (mannequin, variantes…) */}
       <Pressable onPress={openSheet} style={s.head} accessibilityRole="button" accessibilityLabel={`${ex.name} : ouvrir la fiche (mannequin, muscles, variantes)`}>
         <ExThumb size={64} uri={ex.img} exId={ex.id} t={t} />
         <View style={{ flex: 1 }}>

@@ -1,6 +1,6 @@
 // ---------- Programmes : règles pures (bloc 2, livraison B, 01/12) — sans écran ni données, testées dans testprog2.py (Node) ----------
 // Décisions de Vuthy (30/11) : un seul programme actif ; l'onglet Séance propose la PROCHAINE séance dans l'ordre (rater un jour
-// n'est pas grave, comme Liftosaur, Boostcamp, Alpha, StrengthLog) ; option « jours fixes ». Réglages avancés : décharge toutes les
+// n'est pas grave, comme d'autres applis) ; option « jours fixes ». Réglages avancés : décharge toutes les
 // N semaines, reps « Fixes » ou « Progressif ». Les valeurs ci-dessous sont des propositions à valider par Vuthy (voir le rapport).
 const PR_WAVE = [2, 1, 0, -1]; // « Progressif » : sur 4 semaines, la fourchette visée descend d'une rep par semaine (+2, +1, 0, −1)
 // clé « AAAA-MM-JJ » → jour (UTC, sans fuseau)

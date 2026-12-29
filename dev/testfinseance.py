@@ -224,6 +224,7 @@ async def main():
       check("fsAsk : il reste des exercices → « On s'arrête là ? », 4 exercices", (await J("FSX.ask()") or {}).get("k") == "left" and (await J("FSX.ask()"))["n"] == 4, await J("FSX.ask()"))
       r = await J("FSX.go()")
       check("fsGo : enregistrée tout de suite, sur l'appareil, sans ouvrir la page web de fin", isinstance(r, dict) and r.get("ok") and r.get("id") == await J("L") and await J("[done().length, disk(L).live, S.tab !== 'fin']") == [n0 + 1, False, True], r)
+      check("les lignes de « Ce qu'il restait » portent la photo de l'exercice (l'app ne montrait qu'une image d'attente)", await J("FSX.state().lines.filter(l => l.id && exImgOf(l.id)).length > 0 && FSX.state().lines.every(l => !l.id || !exImgOf(l.id) || l.img === exImg(exImgOf(l.id), 0))"), [l.get("img") for l in r["lines"]])
       check("fsGo : « Annuler » 10 secondes, et les lignes de « Ce qu'il restait », aucune cochée", isinstance(r, dict) and 8000 < r["undoMs"] <= 10000 and len(r["lines"]) >= 2 and not any(l["on"] for l in r["lines"]), r)
       k = next((l["key"] for l in r["lines"] if l["k"] == "done"), ""); r2 = await J(f"FSX.tog({json.dumps(k)})")
       check("fsTog : « je les ai faites » compte les séries, toujours une seule séance, même fin", isinstance(r2, dict) and any(l["on"] for l in r2["lines"]) and await J("[done().length, disk(L).sets]") == [n0 + 1, 9] and await J("Store.get(L).end === S.fin.end"), [r2, await J("disk(L)")])
@@ -288,6 +289,22 @@ async def main():
       check("« Ce qu'il restait » : rien sur l'ancien exercice, « … remplacé par … » à garder ou non pour les prochaines fois", isinstance(L, list) and OLDX not in [l[1] for l in L if l[0] in ("done", "keep")] and any(l[0] == "ch" and "remplacé par" in l[2] for l in L), L)
       check("pas coché : juste aujourd'hui", await J("program().Bras.ex[1] === OLDEX")); n = next((k for k, l in enumerate(L) if "remplacé par" in l[2]), 0) if isinstance(L, list) else 0; await pg.locator(".frest [role=checkbox]").nth(n).click(); await pg.wait_for_timeout(300)
       check("coché : pour toujours, le programme prend le remplaçant et la séance ne bouge pas", await J("[program().Bras.ex[1], disk(L).sets, done().length]") == ["bench_press", 6, 2], await J("program().Bras.ex"))
+
+      print("\n===== 9 quinquies. les textes de la carte s'arrêtent avant les deux ronds (29/12) =====")
+      COUV = """(() => { const R = [...document.querySelectorAll('.fincard .fcb')].map(x => x.getBoundingClientRect()), C = document.querySelector('.fincard>svg').getBoundingClientRect();
+        const T = [...document.querySelectorAll('.fincard>svg text')].map(x => [x.textContent, x.getBoundingClientRect()]).filter(x => x[1].width);
+        return { sous: T.filter(([, t]) => R.some(r => t.left < r.right && t.right > r.left && t.top < r.bottom && t.bottom > r.top)).map(x => x[0]), dehors: T.filter(([, t]) => t.right > C.right + 1).map(x => x[0]), petit: Math.round(Math.min(...T.map(x => x[1].height))), textes: T.map(x => x[0]) }; })()"""
+      LONG = "Object.keys(EX_DB).filter(i => mtOf(i) === 'wr').sort((a, b) => getEx(b).name.length - getEx(a).name.length)"
+      for (w, h) in ((390, 844), (320, 568), (430, 932)):
+        await pg.set_viewport_size({"width": w, "height": h}); bad, noms = [], []
+        for k in (0, 1, 7, 40):
+          await fresh(); nm = await J(f"getEx({LONG}[{k}]).name"); noms.append(nm)
+          await A(f"const id = {LONG}[{k}], t = Date.now() - 20 * 864e5; Store.set('w-' + t, {{ name: 'Bras', start: t, end: t + 36e5, live: false, warm: {{}}, notes: '', ex: [{{ id, sets: [st(t + 6e4, 20, 8)] }}] }}); window.L = mk([3,3,1,0,0,0], 44); updW(o => {{ o.ex = [{{ id, sets: [st(Date.now() - 6e4, 32.5, 8), st(Date.now() - 3e4, 32.5, 8)] }}]; }}); ACT.fsGo()"); await pg.wait_for_timeout(250)
+          r = await J(COUV); bad += [(nm, r)] if not isinstance(r, dict) or r["sous"] or r["dehors"] else []
+        check(f"{w} points : aucun texte sous les ronds, même avec les noms les plus longs", not bad, [bad[:2], noms])
+        if w == 390: await shot("18-nom-long")
+      await pg.set_viewport_size({"width": 390, "height": 844})
+      check("l'image partagée garde toute la largeur (pas de boutons dessus)", await J("crDraw(crCouv(crData(S.fin.id), crOpts()), crOpts(), S.fin.id).items.filter(i => i.t === 't').length") > 5)
 
       print("\n===== 10. petits écrans et contrastes =====")
       await pg.set_viewport_size({"width": 360, "height": 740}); await fresh(); await A(f"window.L = mk({PART}, 44)"); await click("[data-act=svFinish]"); await shot("12-on-s-arrete-la-360"); await click("#sheet [data-act=fsGo]", 300); await click(".frest [data-act=frOpen]"); await shot("05-ce-qu-il-restait-360")

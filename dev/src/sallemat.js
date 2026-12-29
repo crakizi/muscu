@@ -6,7 +6,7 @@
 //   2. « Sinon » → créer le sien : nom, onglet, photo facultative, exercices reliés (choisis dans l'app, ou créés) ;
 //   3. la ligne arrive en haut de son onglet, dans « Ajoutés par toi », cochée dans le lieu affiché seulement (src/sallevue.js) ;
 //   4. dans l'autre sens : « Nouvel exercice » propose « Matériel · mes ajouts » avant la liste, et « + Ajouter un matériel ».
-// Idée de Vuthy ; chez Liftoff et MyoAdapt on ne peut que cocher une liste fermée. Les données et la règle sont dans src/salle.js.
+// Idée de Vuthy ; chez d'autres applis on ne peut que cocher une liste fermée. Les données et la règle sont dans src/salle.js.
 // La photo : réduite à 240 × 192 points puis gardée dans le document « salle » de la personne (son appareil et son compte) — jamais ailleurs.
 // État : S.msa = { pas: "nom" | "form" | "exos", id (on modifie), nom, onglet, img (undefined = pas touchée, "" = retirée), img0, ex,
 //                  q (recherche d'exercices), err, del (suppression à confirmer), lieu, retour (la feuille d'où l'on vient), cx (venu de « Nouvel exercice ») }

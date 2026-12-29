@@ -11,7 +11,7 @@ import { font, radius, space, type Tokens } from '@/theme';
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
-// Barre de repos (séance style Hevy, 06/12 ; avant : pilule de Liftin' / Strong) : gros temps, −15 s / +15 s / Passer.
+// Barre de repos (séance inspiré d'une autre appli, 06/12 ; avant : pilule d'autres applis) : gros temps, −15 s / +15 s / Passer.
 // Affichée sur TOUS les onglets, juste au-dessus de la barre d'onglets (choix A de Vuthy, 29/11), au-dessus du pavé s'il est ouvert.
 // Notification quand l'app est en arrière-plan (rest.ts). La cloche (son / vibration) est passée dans Profil › Réglages muscu
 // « Fin du repos » (le même réglage, gardé) : la barre garde 3 boutons.

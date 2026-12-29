@@ -19,7 +19,7 @@ import { font, radius, space, type Tokens } from '@/theme';
 
 const EQ_ORDER: Variant['eq'][] = ['libre', 'machine', 'poulie'];
 
-// Onglet « Résumé » de la fiche exercice (idée Hevy « Summary », à notre sauce ; maquettes validées par Vuthy le 06/12) :
+// Onglet « Résumé » de la fiche exercice (idée d'une autre appli « Summary », à notre sauce ; maquettes validées par Vuthy le 06/12) :
 // 1. « Pour ta séance » : la variante (+ « Changer » = l'ancienne liste Variantes), le repos, les reps visées ;
 //    hors séance (fiche ouverte depuis l'aperçu) le même bloc s'appelle « Réglages » et les variantes sont seulement affichées ;
 // 2. « La dernière fois » : les séries de la dernière fois en une ligne (sans l'échauffement) + la charge conseillée du jour ;

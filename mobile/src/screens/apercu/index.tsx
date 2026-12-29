@@ -8,7 +8,7 @@ import { fmtRest } from '@/screens/exercice/repos';
 import { ExThumb } from '@/components/ex-thumb';
 import { font, radius, space, useTokens } from '@/theme';
 
-// Aperçu d'une séance du programme (choix A de Vuthy le 29/11, idée de Liftin' : le détail de la séance avant de commencer).
+// Aperçu d'une séance du programme (choix A de Vuthy le 29/11, idée d'une autre appli : le détail de la séance avant de commencer).
 // Ses exercices dans l'ordre ; un tap ouvre la fiche de l'exercice hors séance (Exercice / Historique, Repos, Reps visées).
 // « Commencer » en bas, comme sur la carte.
 export function ApercuSheet({ name }: { name: string }) {

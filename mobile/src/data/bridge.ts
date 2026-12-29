@@ -42,7 +42,7 @@ export type LiveEx = {
   bar?: { kind: BarKind; kg: number | null } | null; // exercice à la barre : type et poids de la barre (null = pas réglé)
   dropped?: boolean; swapped?: boolean; hint?: string; rirOff?: boolean; ss?: string | null; ssRest?: boolean; ssNext?: string | null; // supersets (livraison C)
   // bloc 2 : « /4 · dégressive 10-12 » (séance du programme), RIR non noté (réglage du programme)
-  // séance style Hevy (06/12) : la dernière fois complète (échauffements et types), plan du programme, lignes à faire, matériel,
+  // séance inspiré d'une autre appli (06/12) : la dernière fois complète (échauffements et types), plan du programme, lignes à faire, matériel,
   // autre variante faite la dernière fois, meilleures séries d'avant (records : tous les temps / 12 derniers mois)
   prev?: { date: number; sets: LSet[] } | null; planK?: string[] | null; planN?: number; pend?: Pend[] | null; eq?: string | null;
   sib?: Sib | null; best?: { all: Bests | null; year: Bests | null } | null;
@@ -258,7 +258,7 @@ export const INJECT = `(function(){
   var thumb = function(id){ var im = exImgOf(id); return im ? exImg(im, 0) : null; };
   // exercice désigné par sa place dans la séance en cours (nombre) ou par son identifiant (texte, hors séance)
   var exAt = function(at){ if (typeof at === 'string') { if (at && /^v_/.test(at) && !EX[at] && !customEx()[at]) at = ensureVariant(at, at) || at; return at ? { id: at, sets: [] } : null; } var w = liveWorkout(); return w && w.ex[at] ? w.ex[at] : null; };
-  // ---- séance style Hevy (06/12, src/data/seance-rows.ts et records-live.ts) ----
+  // ---- séance inspiré d'une autre appli (06/12, src/data/seance-rows.ts et records-live.ts) ----
   var bestsF = ${bestsJs}; /* meilleures séries par type (records-live.ts, testée : records-live.test.ts) */
   // types de série (décision Séance 8 du 18/12) : 'd', 'f' + techniques avancées ; « rp » = mini-séries d'un rest-pause / myo-reps (« 6+3+2 »)
   var KOK = ['d', 'f', 'rp', 'my', 'pa', 'tp', 'pt', 'am', 'ng'];
@@ -393,7 +393,7 @@ export const INJECT = `(function(){
       if (k === 'start') { var had = !!liveWorkout(); ACT.startW({ dataset: { v: a.name } }); if (!had && a.lieu && typeof lieuJourSet === 'function') lieuJourSet(a.lieu); } // lieu choisi avant de commencer
       else if (k === 'log') { if (typeof wResume === 'function') wResume(); updW(function(w){ var s = { w: a.w == null ? 0 : a.w, r: a.r == null ? 0 : a.r, rir: a.wu ? null : (a.rir == null ? null : a.rir), wu: !!a.wu, t: Date.now() };
           if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (KOK.indexOf(a.k) >= 0) s.k = a.k; if (a.rp && a.rp.length > 1 && (a.k === 'rp' || a.k === 'my')) s.rp = a.rp; w.ex[a.i].sets.push(s); // durée / distance (3b), type (06/12)
-          if (Array.isArray(a.pend)) w.ex[a.i].pend = a.pend; }); // lignes qui restent à faire (séance style Hevy)
+          if (Array.isArray(a.pend)) w.ex[a.i].pend = a.pend; }); // lignes qui restent à faire (séance inspiré d'une autre appli)
         if (typeof S !== 'undefined' && S.draft) { var d = S.draft[a.i] || (S.draft[a.i] = {}); d.w = a.w; d.r = a.r; if (a.sec != null) d.sec = a.sec; if (a.km != null) d.km = a.km; } }
       else if (k === 'del') updW(function(w){ w.ex[a.i].sets.splice(a.j, 1); if (Array.isArray(a.pend)) w.ex[a.i].pend = a.pend; });
       else if (k === 'ins') updW(function(w){ var e = w.ex[a.i]; if (!e || !a.set) return; e.sets.splice(Math.min(a.j, e.sets.length), 0, a.set); if (Array.isArray(a.pend)) e.pend = a.pend; }); // « Annuler » une série retirée
@@ -703,7 +703,7 @@ export const INJECT = `(function(){
         // une ligne par passage de l'exercice (wid = la séance : regroupées par hcMerge, src/data/history.ts) ; wu = échauffement
         return { mt: mtOf(e.id), bw: bwNow(), rows: hs.map(function(h){ var r = { date: h.date, sets: h.sets.map(function(s){
           var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.wu) o.wu = true; if (s.k) o.k = s.k; if (s.rp) o.rp = s.rp; return o; }) }; if (h.wid) { r.wid = String(h.wid); var W = Store.get(h.wid); if (W && W.imp) r.imp = true; } return r; }) }; }, // imp : séance importée d'une autre appli (23/12, étiquette « importée ») // k, rp : record sans négatives ni total « 6+3+2 » (relecture du 20/12, comme dayOther)
-      // aperçu d'une séance du programme (idée Liftin', choix A de Vuthy le 29/11) : ses exercices, sans la commencer
+      // aperçu d'une séance du programme (idée d'une autre appli, choix A de Vuthy le 29/11) : ses exercices, sans la commencer
       preview: function(name){ var P = program()[name]; if (!P) return null;
         return { name: name, ex: (P.ex || []).map(function(id){ var x = getEx(id);
           return { id: id, name: x.name, img: thumb(id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), rr: repRange(id), rest: restDefault(id) }; }) }; },

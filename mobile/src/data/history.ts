@@ -52,8 +52,8 @@ export function axisLabels(t0: number, t1: number): [string, string] {
 // ---------- Fiche › Historique réorganisée (bloc 3, livraison C, maquette corrigée du 03/12, réponses de Vuthy du 03/12) ----------
 // 1. courbe par période (1M · 3M · 1A · Tout) et par mesure (1RM estimé · Charge max · Volume ; une seule courbe hors poids × reps),
 //    avec la valeur de la dernière séance et l'évolution sur la période ;
-// 2. records personnels de tous les temps (charge max, reps max, volume max série et séance, comme Liftoff et Caliber) ;
-// 3. meilleure charge par nombre de reps (idée de StrengthLog) : « 6 reps » = la charge la plus lourde pour 6 reps OU PLUS (choix de Vuthy).
+// 2. records personnels de tous les temps (charge max, reps max, volume max série et séance, comme d'autres applis) ;
+// 3. meilleure charge par nombre de reps (idée d'une autre appli) : « 6 reps » = la charge la plus lourde pour 6 reps OU PLUS (choix de Vuthy).
 // Mêmes règles et mêmes cas que l'app web (dev/src/exhist.js ; cas communs : history.cases.json).
 export type HcMet = 'rm' | 'load' | 'vol';
 export type HcPer = '1M' | '3M' | '1A' | 'Tout';

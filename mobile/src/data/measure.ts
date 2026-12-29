@@ -85,7 +85,7 @@ export function setScore(s0: MSet, mt: Mt, bw: number) {
 // d'avant, avec son type écrit en clair (plus de « 1RM » trompeur : le 1RM estimé reste pour les courbes) :
 //  · charge max : plus lourd (poids × reps, lesté ; > 0 kg) ; fait en 1 rep : « 1 rep (vrai 1RM) » ;
 //  · moins d'aide (assisté ; « sans aide » à 0) ;
-//  · reps max : le plus de reps en une série, toutes charges confondues (comme Liftoff et Caliber) ;
+//  · reps max : le plus de reps en une série, toutes charges confondues (comme d'autres applis) ;
 //  · volume max (série) : le plus de kg × reps en une série (poids × reps) ;
 //  · durée max, distance max (il faut une durée / une distance avant : pas d'anciennes séries poids × reps).
 // Jamais la 1re fois (prior = null), égalité exclue. Une série qui bat plusieurs records : le 1er de la liste ci-dessus.

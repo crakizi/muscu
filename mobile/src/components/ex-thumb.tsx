@@ -8,7 +8,7 @@ import { THUMBS } from '@/data/exthumbs';
 import { thumbId } from '@/data/thumb-id';
 import { radius, type Tokens } from '@/theme';
 
-// Vignette d'exercice (photo de départ, comme l'image de Liftin'), partout dans l'app (séance, aperçu, remplaçants).
+// Vignette d'exercice (photo de départ, comme l'image d'une autre appli), partout dans l'app (séance, aperçu, remplaçants).
 // 1. le fichier de l'app (192 px, visible sans réseau — choix de Vuthy le 30/11) ; 2. sinon la photo en ligne, gardée
 // sur le téléphone une fois vue ; 3. sinon (pas de photo, ou hors ligne jamais vue) : silhouette neutre.
 // 0. exercice perso : sa photo de l'appareil (une vidéo = pictogramme ▶)

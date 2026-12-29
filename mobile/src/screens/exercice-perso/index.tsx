@@ -20,7 +20,7 @@ const label = (muscles: string[]) => [...new Set(muscles.map(m => MUSCLE_GROUP[m
 // Nouvel exercice / Modifier l'exercice (bloc Exercices, livraison 3a, maquette « exercice perso » B + C, Vuthy 29-30/11).
 // Nom → l'app propose l'exercice le plus proche (« Ressemble à … ? Oui / Autre… / Non ») ; « Non » : muscle sur la silhouette.
 // Matériel. « Plus d'options » replié : muscles secondaires, ce que je note, photo ou vidéo (sur l'appareil), note.
-// Idées : Hevy (exercice perso avec photo / vidéo), StrengthLog (illimité) ; en mieux : le modèle reprend mannequin, muscles, repos.
+// Idées : une autre appli (exercice perso avec photo / vidéo), une autre appli (illimité) ; en mieux : le modèle reprend mannequin, muscles, repos.
 // « Ma salle », § 18 (11/12, idée de Vuthy) : « Matériel · mes ajouts » avant la liste — le matériel que la personne a ajouté à sa salle ;
 // l'exercice relié suit ensuite la case de ce matériel. « + Ajouter un matériel » : son nom (fenêtre iOS), puis ce que l'app connaît déjà.
 export function CustomExercise({ id, q, add }: { id?: string; q?: string; add?: boolean }) {

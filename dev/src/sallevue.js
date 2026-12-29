@@ -1,6 +1,6 @@
 // ===================== « MA SALLE » : l'écran « Ton matériel » et Profil › Ma salle (lot B) =====================
 // Cahier : docs/superpowers/specs/2026-12-11-ma-salle-design.md § 8.2, 8.3 et 9 ; maquette choisie par Vuthy : la B, à onglets.
-// Idée de MyoAdapt et de Liftoff (une image, le nom, une coche ronde ; tout est coché au départ), à notre sauce : trois onglets au
+// Idée d'autres applis (une image, le nom, une coche ronde ; tout est coché au départ), à notre sauce : trois onglets au
 // lieu d'une seule longue liste, nos propres images (nos modèles 3D rendus une fois : src/salleimg.js), et un lieu qui se change.
 // Les données et la règle « faisable » sont dans src/salle.js (lot A). Ici : seulement l'affichage.
 //   salleListeHTML(lieu, st)          les onglets et les lignes à cocher d'un lieu (sert aux deux écrans)
@@ -137,7 +137,7 @@ Object.assign(ACT, {
 // Sous le titre de la séance, la pastille « Aujourd'hui : en salle ▾ » ; un toucher ouvre « Où t'entraînes-tu aujourd'hui ? » (les trois lieux,
 // « habituel » sur le lieu habituel). Le choix vaut pour cette séance seulement (w.lieu) : la suivante repart du lieu habituel (startW).
 // Un exercice de la séance qui n'est pas faisable dans le lieu du jour porte la ligne « Pas faisable dehors · Remplacer › » ; rien n'est
-// jamais remplacé tout seul. Idée de MyoAdapt (« Training environment » sur la séance) ; chez nous : trois lieux fixes, et on signale au lieu de changer.
+// jamais remplacé tout seul. Idée d'une autre appli (« Training environment » sur la séance) ; chez nous : trois lieux fixes, et on signale au lieu de changer.
 const lieuJourHTML = w => w && w.live ? `<button class="mspast msjour" data-act="ljOpen" aria-haspopup="dialog" aria-label="Lieu d'aujourd'hui : ${lieuNom(lieuDuJour(), 2)}. Changer">${MS_EMO[lieuDuJour()]} Aujourd'hui : ${lieuNom(lieuDuJour(), 2)} <span aria-hidden="true">▾</span></button>` : "";
 function lieuLineHTML(exId, i) { const L = lieuDuJour(); if (exFaisable(exId, L)) return "";
   return `<button class="rpline xs msnf" data-act="rpOpen" data-i="${i}" aria-label="${lieuTxt(L).pas}. Remplacer"><span>${lieuTxt(L).pas}</span><b>Remplacer ›</b></button>`; }

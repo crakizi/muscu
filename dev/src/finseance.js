@@ -239,7 +239,7 @@ const FSX = {
   ask() { const w = liveWorkout(); if (!w) return null; const n = fsLeft(w); return { k: fsEarly(w) ? "early" : n ? "left" : "go", n, min: Math.floor(wDurMs(w) / 60000), name: w.name || "" }; },
   state() { const f = S.fin, o = f && Store.get(f.id); if (!f || !f.x || !o || o.live) return null;
     return { ok: true, id: f.id, past: !!f.past, kcal: typeof workoutKcal === "function" ? Math.round(workoutKcal(o)) : null, undoMs: fsUndoOn() ? f.undo - Date.now() : 0,
-      lines: (finResteOn() ? f.lines || [] : []).map(l => ({ key: l.key, k: l.k, id: l.id || null, t: l.t, s: l.s, on: !!(f.on || {})[l.key] })) }; },
+      lines: (finResteOn() ? f.lines || [] : []).map(l => ({ key: l.key, k: l.k, id: l.id || null, img: l.id && exImgOf(l.id) ? exImg(exImgOf(l.id), 0) : null, t: l.t, s: l.s, on: !!(f.on || {})[l.key] })) }; },
   // « Terminer » : enregistrée tout de suite. at : l'heure de fin choisie (séance oubliée)
   go(at) {
     const w = liveWorkout(); if (!w) return null; const id = w._id, past = !!w.past, J = { before: {}, draft: clone(S.draft || {}), id }, U = uncheckedInfo(), r = liveChanges(), lines = fsLines(w, U, r);

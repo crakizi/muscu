@@ -1,4 +1,4 @@
-// Fiche exercice › Instructions (idée Hevy « How to », à notre sauce, maquettes validées par Vuthy le 06/12) :
+// Fiche exercice › Instructions (idée d'une autre appli « How to », à notre sauce, maquettes validées par Vuthy le 06/12) :
 // « Erreurs fréquentes » et « Pourquoi ça marche » des exercices principaux. Il n'y a aucune autre source de ces textes
 // dans l'app : sans entrée ici, l'écran n'affiche PAS ces sections (jamais de contenu inventé à l'écran).
 // Règles d'écriture : français simple, prudent, pas de chiffre inventé ; une étude seulement si elle est sûre

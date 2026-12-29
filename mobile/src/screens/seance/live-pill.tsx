@@ -13,7 +13,7 @@ export const LIVE_PILL_H = 56;
 export function usePillSpace() { return pillShown(useShell(), !!useLiveLite()) ? LIVE_PILL_H + space[2] : 0; }
 const clock = (ms: number) => { const x = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60), s = x % 60, p = (v: number) => String(v).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(s)}` : `${m}:${p(s)}`; };
 
-// Pastille « séance en cours » (06/12, demande de Vuthy, idée Hevy : la séance réduite reste en bas, au-dessus des onglets).
+// Pastille « séance en cours » (06/12, demande de Vuthy, idée d'une autre appli : la séance réduite reste en bas, au-dessus des onglets).
 // Sur TOUS les onglets dès que la séance n'est pas affichée en grand ; un tap la rouvre (elle remonte du bas).
 // À notre sauce : nom de la séance + chrono (ou « en pause »), aux couleurs de la muscu ; la barre de repos se pose juste au-dessus.
 export function LivePill({ t, bottom }: { t: Tokens; bottom: number }) {

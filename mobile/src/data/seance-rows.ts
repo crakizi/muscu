@@ -1,4 +1,4 @@
-// Écran de séance style Hevy (maquette S1 validée par Vuthy, 06/12) : règles du tableau SÉRIE | PRÉCÉDENT | KG | RÉPS | ✓.
+// Écran de séance inspiré d'une autre appli (maquette S1 validée par Vuthy, 06/12) : règles du tableau SÉRIE | PRÉCÉDENT | KG | RÉPS | ✓.
 // Règles pures (testées : seance-rows.test.ts), utilisées par l'écran natif (src/screens/seance/) et par le pont (bridge.ts).
 //
 // Données (format additif, rien de renommé ni supprimé : les anciennes séances se lisent pareil) :

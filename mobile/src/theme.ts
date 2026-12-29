@@ -1,6 +1,6 @@
 // Design system de l'app (même source que l'app web : docs/design-system.md, dev/src/theme.css).
 // Choix de Vuthy : Nutrition Deep Ocean, Cuisine Warm Earth, Musculation Black Cherry, Progression Slate Blue,
-// écrans communs neutres + accents par univers, couleurs affirmées (style C), formes façon Liftin'.
+// écrans communs neutres + accents par univers, couleurs affirmées (style C), formes inspiré d'une autre appli.
 import { useColorScheme } from 'react-native';
 
 export type Univers = 'commun' | 'nutrition' | 'cuisine' | 'muscu' | 'progression';
@@ -35,7 +35,7 @@ export const fn = {
   dark: { ok: '#6CC495', err: '#F2867C', warn: '#F0B44C', warnFill: '#F0B44C', info: '#8DB2F0', record: '#E8C15A', p: '#8EA2F5', c: '#E9A23B', f: '#B99AEE', fib: '#6CC495', musc: '#EE8A70' },
 } as const;
 
-// Fondations communes (formes façon Liftin')
+// Fondations communes (formes inspiré d'une autre appli)
 export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32 } as const;
 export const radius = { sm: 10, md: 14, lg: 20, pill: 999 } as const;
 export const font = { xs: 12, sm: 13, md: 16, lg: 17, xl: 22, xxl: 28 } as const;

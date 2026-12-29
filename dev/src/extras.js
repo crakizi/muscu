@@ -85,7 +85,7 @@ document.addEventListener("visibilitychange", () => { wakeSync(); if (REST.end) 
 
 // ===================== CALCULATEUR DE DISQUES =====================
 // Décidé avec Vuthy le 29/11 : barre droite, barre EZ et Smith ; la charge notée compte la barre ; barre dessinée
-// (idée Liftin' / StrongLifts) sous le champ kg ; poids des barres réglés une fois (Profil → Séance), Smith sans valeur par défaut.
+// (idée d'autres applis) sous le champ kg ; poids des barres réglés une fois (Profil → Séance), Smith sans valeur par défaut.
 const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
 function platesFor(total, bar = 20) {
   const per = Math.round((total - bar) / 2 * 100) / 100; if (per < 0) return null; let r = per; const out = [];

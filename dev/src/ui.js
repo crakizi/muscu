@@ -310,7 +310,7 @@ function exPickerSheet(mode, idx) {
 }
 // ===================== « AJOUTER UN EXERCICE » (bloc Exercices, livraison 2, maquette recherche décidée avec Vuthy le 29/11) =====================
 // 3 lignes de commandes au plus : recherche sur toute la largeur ; 2 petits boutons gris « Tous les muscles ▾ » · « Filtres ▾ »
-// (maquette B1 façon Hevy, validée par Vuthy le 09/12 : les anciens boutons étaient « beaucoup trop gros » ; les pastilles de matériel
+// (maquette B1 inspiré d'une autre appli, validée par Vuthy le 09/12 : les anciens boutons étaient « beaucoup trop gros » ; les pastilles de matériel
 // sont déplacées dans la feuille Filtres avec la catégorie et le lieu) ; onglets Récents / Plus utilisés / Populaires,
 // remplacés par les filtres actifs en étiquettes (« 🏠 Maison ✕ · Haltères ✕ » + nombre) dès qu'on tape ou qu'on filtre.
 // Même écran que l'app iPhone (mobile/src/screens/ajout-exercice) ; recherche : exsearch.js.
@@ -328,7 +328,7 @@ const EX_BODY = {
 };
 const EX_EQ_TXT = { poulie: "poulie", halteres: "haltères", machine: "machine", barre: "barre", corps: "poids du corps", autre: "autre matériel", kettlebell: "kettlebell", elastique: "élastique" };
 function exAddData() { if (!S.exItems) { S.exItems = exPickItems(); S.exStats = exUseStats(); } return { items: S.exItems, stats: S.exStats }; }
-// tri de la liste (bouton ⇅, maquette B validée par Vuthy le 09/12, idée de Strong et Liftoff) : « Populaires » (défaut) ou « A → Z » ; retenu sur l'appareil
+// tri de la liste (bouton ⇅, maquette B validée par Vuthy le 09/12, idée d'autres applis) : « Populaires » (défaut) ou « A → Z » ; retenu sur l'appareil
 const exAddSort = () => { try { return localStorage.getItem("muscu_exsort") === "az" ? "az" : "pop"; } catch (e) { return "pop"; } };
 const exAddAz = () => exAddSort() === "az" && !(S.exQ || "").trim() && ((S.exTab || "recent") === "all" || exAddFiltering()); // liste A → Z avec lettres (jamais pendant une recherche tapée)
 const exAddFilter = (mus = S.exMus) => ({ q: S.exQ || "", eq: S.exEq || null, cat: S.exCat || null, lieu: S.exLieu || null, mus: mus ? mus.muscles : null, tab: S.exTab || "recent", sort: exAddSort() });
@@ -356,7 +356,7 @@ function exAddListHTML(list) {
     return `<div class="entry exrow" data-act="pickEx" data-v="${esc(x.id)}" data-eq="${esc(exEqOf(x))}" data-mode="add">${x.img ? `<div class="exvt"><img src="${esc(exThumb(x.img))}" loading="lazy" alt="" data-imgko=""></div>` : `<div class="exvt"></div>`}
       <div class="grow"><div class="b">${esc(x.name)}</div><div class="xs mut">${esc(sub)}${star}</div></div>${x.anim ? `<span class="exanim" title="mannequin animé">🎬</span>` : ""}</div>`; };
   if (!exAddAz()) return list.map(row).join("");
-  // A → Z (09/12) : un titre par lettre ; à droite, la colonne des lettres présentes (toucher ou glisser = sauter à la lettre, comme Strong).
+  // A → Z (09/12) : un titre par lettre ; à droite, la colonne des lettres présentes (toucher ou glisser = sauter à la lettre, comme une autre appli).
   // Le badge « ★ populaire » reste affiché (demande de Vuthy) : seul l'ordre change.
   const secs = exAzSections(list);
   return `<div class="exazwrap"><div class="grow">${secs.map(g => `<div class="exazh" id="exaz-${g.letter === "#" ? "num" : g.letter}" data-azl="${g.letter}" role="heading" aria-level="3">${g.letter}</div>${g.data.map(row).join("")}`).join("")}</div>
@@ -531,7 +531,7 @@ function sessionsListHTML() {
   const groups = []; ws.forEach(w => { const mk = monthOf(w.start), g = groups[groups.length - 1]; if (g && g.mk === mk) g.ws.push(w); else groups.push({ mk, ws: [w] }); });
   return groups.map(g => `<h3 class="mhead">${monthLabel(g.mk)} · ${g.ws.length} séance${g.ws.length > 1 ? "s" : ""}</h3><div class="card">${g.ws.map(w => wRowHTML(w, rec)).join("")}</div>`).join("");
 }
-// calendrier du mois (idée du calendrier de Hevy) : jours d'entraînement en couleur, tap sur un jour = la séance
+// calendrier du mois (idée du calendrier d'une autre appli) : jours d'entraînement en couleur, tap sur un jour = la séance
 function sessionsCalHTML() {
   const ws = workouts().filter(w => !w.live), rec = workoutRecords(), now = new Date(), cur = monthOf(now.getTime()), oldest = ws.length ? monthOf(ws[ws.length - 1].start) : cur;
   const mk = S.calMonth = S.calMonth || (ws.length ? monthOf(ws[0].start) : cur);

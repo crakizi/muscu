@@ -1,4 +1,4 @@
-// Barre dessinée sous le champ kg (choix de Vuthy le 29/11, idée Liftin' / StrongLifts) : un côté de la barre avec ses disques,
+// Barre dessinée sous le champ kg (choix de Vuthy le 29/11, idée d'autres applis) : un côté de la barre avec ses disques,
 // et le calcul écrit à côté (« 25 + 5 + 1,25 · par côté · barre 20 kg »). Toucher = changer le poids de cette barre.
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';

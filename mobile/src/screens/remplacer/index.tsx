@@ -15,12 +15,12 @@ import { font, radius, space, type Tokens, useTokens } from '@/theme';
 // Matériel ▾, Muscle ▾ ; la bande « On tient compte de ton épaule · Modifier » ; « 🩹 J'ai mal à… » fermée par défaut (4A) ;
 // Suggestions / Récents / Tous ; le 1er des suggestions porte « conseillé · raison » ; en bas « ⚠ Peuvent charger ton épaule »
 // (grisés mais prenables). Pas de « Juste aujourd'hui / Pour de bon » : la fenêtre de fin de séance demande si on garde le changement.
-// Idées : Hevy (Replace exercise, zones à risque), Alpha (menu ⋯), Fitbod (intensité) ; à notre sauce : la raison du conseil et
+// Idées : une autre appli (Replace exercise, zones à risque), une autre appli (menu ⋯), une autre appli (intensité) ; à notre sauce : la raison du conseil et
 // la douleur notée en 2 touches sans quitter la séance. Règles : dev/src/conseil.js et douleurs.js (par le pont).
 type Tab = 'sug' | 'recent' | 'all';
 const TABS: [Tab, string][] = [['sug', 'Suggestions'], ['recent', 'Récents'], ['all', 'Tous']];
 type Extra = Record<string, { line: string; risk: string | null }>;
-// « Tout afficher » (option B choisie par Vuthy le 10/12, idée d'Alpha Progression « 64 similaires · Tout afficher ») : sous les onglets, la
+// « Tout afficher » (option B choisie par Vuthy le 10/12, idée d'une autre appli « 64 similaires · Tout afficher ») : sous les onglets, la
 // ligne « 2 dans ta salle · Tout afficher › » ; un toucher ajoute dessous les exercices proches hors de sa salle (« pas dans ta salle »),
 // classés avec les mêmes règles ; « Ta salle seulement › » revient. Le choix est gardé d'un remplacement à l'autre tant que l'app reste ouverte.
 let showAll = false;

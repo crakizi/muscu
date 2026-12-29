@@ -12,14 +12,17 @@ SplashScreen.preventAutoHideAsync();
 // Les écrans refaits en natif (Séance, Nutrition…) arriveront ici, un par un.
 export default function RootLayout() {
   const t = useTokens('commun'), tm = useTokens('muscu'); // tm : fond de la fenêtre « Terminer » (sinon une bande grise sous son contenu)
-  // GestureHandlerRootView : glisser une série à gauche → « Retirer » (séance style Hevy, 06/12)
+  // GestureHandlerRootView : glisser une série à gauche → « Retirer » (séance inspiré d'une autre appli, 06/12)
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.page } }}>
         {/* la présentation (fenêtre, plein écran) se déclare ici : depuis l'écran lui-même, iOS l'ignore */}
         <Stack.Screen name="ajout" options={{ presentation: 'modal', headerShown: true, title: 'Ajouter' }} />
-        <Stack.Screen name="scanner" options={{ presentation: 'fullScreenModal', headerShown: false }} />
+        {/* Android : fenêtre « transparente », pour la même raison que « fin-seance » plus bas (la page du dessous doit rester attachée) */}
+        <Stack.Screen name="scanner" options={Platform.OS === 'android'
+          ? { presentation: 'transparentModal', animation: 'slide_from_bottom', headerShown: false }
+          : { presentation: 'fullScreenModal', headerShown: false }} />
         {/* fiche exercice de la séance : feuille du bas (moitié d'écran, puis plein écran en tirant) */}
         <Stack.Screen name="exercice" options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: [0.62, 1], sheetGrabberVisible: true, sheetCornerRadius: 24 }} />
         {/* explication des calories de la séance : même feuille du bas */}

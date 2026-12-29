@@ -1,7 +1,7 @@
 // ===================== REMPLACER (C6, C7) ET DOULEURS : écrans web (09/12/2026) =====================
 // Cahier 2026-12-09-remplacer-conseille-douleurs-design.md. Maquettes validées par Vuthy : C5 → C6 → C7 (remplacer), 2A (Mes douleurs),
 // 4A (« J'ai mal à… » dans la fenêtre Remplacer), 4c (ligne ⚠ dans la séance), 5 (badge « conseillé · raison », section ⚠), 6 (suivi).
-// Idées de Hevy (zones, exercices à risque), Fitbod (intensité, « Marquer comme non blessé ») et Alpha (menu ⋯) ; à notre sauce : la raison
+// Idées d'une autre appli (zones, exercices à risque), une autre appli (intensité, « Marquer comme non blessé ») et une autre appli (menu ⋯) ; à notre sauce : la raison
 // du conseil, la douleur déclarée sans quitter la séance (2 touches), le suivi toutes les 2 semaines. Règles : douleurs.js et conseil.js.
 
 // ---------- C6 · la fenêtre « Remplacer » ----------
@@ -103,7 +103,7 @@ function riskLineHTML(exId, i) { const z = exRisk(exId); if (!z) return "";
 
 // ---------- 2A · Profil › Mes douleurs ----------
 // S.pn = { info (bulle ⓘ), more (zone dont la feuille ⋯ est ouverte), add (bloc « ＋ »), ask (zone en attente d'accord) }
-// petit corps avec la zone en rouge (comme Hevy) : silhouette simple, un point par zone
+// petit corps avec la zone en rouge (comme une autre appli) : silhouette simple, un point par zone
 const PAIN_DOT = { cou: [20, 11], epaule: [13, 15], coude: [10, 25], poignet: [8, 33], haut_dos: [20, 18], bas_dos: [20, 28], hanche: [15, 33], genou: [16, 45], cheville: [16, 56], autre: [20, 24] };
 function painBodySVG(zone) { const [cx, cy] = PAIN_DOT[zone] || PAIN_DOT.autre;
   return `<svg class="pnbody" viewBox="0 0 40 62" width="34" height="52" aria-hidden="true"><g fill="var(--chip)"><circle cx="20" cy="6" r="5"/><rect x="13" y="12" width="14" height="22" rx="5"/>

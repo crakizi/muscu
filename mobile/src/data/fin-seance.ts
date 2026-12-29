@@ -15,7 +15,7 @@ export const OPTS0: CardOpts = { sq: false, tr: false, bw: false, hide: false, s
 
 // La fin de la séance (étape 2, 28/12/2026) : le moteur est dans l'app web (FSX, dev/src/finseance.js), appelé par le pont.
 // « Ce qu'il restait » : une ligne par chose, aucune cochée d'avance. k : done = « je les ai faites », keep = « garder pour la prochaine fois », ch = changement du jour.
-export type FsLine = { key: string; k: 'done' | 'keep' | 'ch'; id: string | null; t: string; s: string; on: boolean };
+export type FsLine = { key: string; k: 'done' | 'keep' | 'ch'; id: string | null; img?: string | null; t: string; s: string; on: boolean };
 export type FsState = { ok: boolean; id: string | null; past: boolean; kcal: number | null; undoMs: number; lines: FsLine[]; big?: FsBig };
 // chiffre énorme (décision du 18/12) : rien n'est noté tant que la personne n'a pas dit « Oui, c'est bon »
 export type FsBig = { a: Big; i: number; id: string; name: string };

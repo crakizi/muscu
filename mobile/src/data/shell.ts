@@ -1,6 +1,6 @@
-// Onglets de l'app iPhone et séance « réduite » (06/12, retours de Vuthy sur la séance façon Hevy) : règles pures, testées (shell.test.ts).
+// Onglets de l'app iPhone et séance « réduite » (06/12, retours de Vuthy sur la séance inspiré d'une autre appli) : règles pures, testées (shell.test.ts).
 // La page web garde sa barre d'onglets ; les onglets refaits en natif (Nutrition, Séance) s'affichent par-dessus.
-// Séance en cours façon Hevy : on la RÉDUIT (⌄ ou en la glissant vers le bas) → elle devient une pastille au-dessus de la barre
+// Séance en cours inspiré d'une autre appli : on la RÉDUIT (⌄ ou en la glissant vers le bas) → elle devient une pastille au-dessus de la barre
 // d'onglets, sur tous les onglets ; un tap sur la pastille la rouvre. Réduire ne change jamais d'onglet tout seul (avant : Accueil) :
 // on reste sur l'onglet d'où on l'a ouverte (Séance, ou la page dont on venait : bouton « Reprendre » de l'Accueil, pastille…).
 export type NativeTab = 'nutrition' | 'seance' | null;

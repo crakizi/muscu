@@ -13,7 +13,7 @@ import { BlockTitle, MusclesLines } from '@/screens/exercice/parts';
 import { VariantsFold } from '@/screens/exercice/variantes';
 import { font, radius, space, type Tokens } from '@/theme';
 
-// Onglet « Instructions » de la fiche exercice (l'ancien repli « Bien le faire » ; idée Hevy « How to », à notre sauce,
+// Onglet « Instructions » de la fiche exercice (l'ancien repli « Bien le faire » ; idée d'une autre appli « How to », à notre sauce,
 // maquettes validées par Vuthy le 06/12) : photos début / fin (ou la photo / vidéo de l'exercice perso), « Voir en 3D »
 // (le mannequin animé à la place des photos), les muscles, les étapes numérotées, « Erreurs fréquentes » et
 // « Pourquoi ça marche » (replié, un tap le déplie). Ces deux dernières sections viennent de src/data/ex-tips.ts :

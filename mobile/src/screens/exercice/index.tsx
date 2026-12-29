@@ -13,7 +13,7 @@ import { ReplaceSheet } from '@/screens/remplacer';
 import { ResumeView } from '@/screens/exercice/resume';
 import { font, radius, space, type Tokens, useTokens } from '@/theme';
 
-// Fiche exercice (feuille du bas), en 4 onglets façon Hevy, à notre sauce (maquettes validées par Vuthy le 06/12) :
+// Fiche exercice (feuille du bas), en 4 onglets inspiré d'une autre appli, à notre sauce (maquettes validées par Vuthy le 06/12) :
 // Résumé (pour ta séance : variante, repos, reps visées · la dernière fois + charge conseillée · muscles et mannequin ·
 // Pas envie, superset, exercice perso) · Historique (inchangé) · Instructions (l'ancien « Bien le faire ») · Classement (entre amis).
 // Rien de l'ancienne fiche n'est perdu : chaque élément a seulement changé d'onglet.
@@ -71,7 +71,7 @@ export function ExerciceSheet({ at }: { at: ExAt }) {
 type Tab = 'resume' | 'hist' | 'instr' | 'classement';
 const TABS: [Tab, string][] = [['resume', 'Résumé'], ['hist', 'Historique'], ['instr', 'Instructions'], ['classement', 'Classement']];
 const asTab = (v?: string): Tab => TABS.find(([k]) => k === v)?.[0] ?? 'resume';
-// commande segmentée iOS (comme Hevy) ; sur Android, des boutons qui font pareil
+// commande segmentée iOS (comme une autre appli) ; sur Android, des boutons qui font pareil
 function Tabs({ tab, onChange, t }: { tab: Tab; onChange: (v: Tab) => void; t: Tokens }) {
   const pick = (v: Tab) => { if (v === tab) return; Haptics.selectionAsync(); onChange(v); };
   if (Platform.OS === 'ios') return (

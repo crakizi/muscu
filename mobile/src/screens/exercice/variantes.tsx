@@ -7,7 +7,7 @@ import { ExThumb } from '@/components/ex-thumb';
 import { call, type ExRef, type ExSheet } from '@/data/bridge';
 import { font, radius, space, type Tokens } from '@/theme';
 
-// « Variantes et alternatives » de l'onglet Instructions (maquette B validée par Vuthy le 09/12 ; idée Fitbod « alternatives »,
+// « Variantes et alternatives » de l'onglet Instructions (maquette B validée par Vuthy le 09/12 ; idée d'une autre appli « alternatives »,
 // à notre sauce : replié comme « Pourquoi ça marche », le nombre sous le titre). Un toucher ouvre la fiche de l'exercice.
 // En séance, « Remplacer » reprend les chemins existants : une variante = « Prendre » du Résumé (takeVar) ; une alternative =
 // « Pas envie » (takeAlt ; une variante d'un autre exercice passe par takeVar, qui la crée comme en séance).

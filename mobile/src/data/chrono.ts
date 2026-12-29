@@ -1,5 +1,5 @@
 // Chrono des exercices en durée (gainage…). Gardé hors de l'écran : il continue quand le tableau est redessiné, quand la fiche
-// s'ouvre ou quand la séance est réduite. Un seul chrono à la fois. Idée Hevy / Strong (minuteur dans la série), rien à taper.
+// s'ouvre ou quand la séance est réduite. Un seul chrono à la fois. Idée d'autres applis (minuteur dans la série), rien à taper.
 // Parité web (lot 1, 17/12/2026) : lancer, « arrêter » (le temps reste, on peut reprendre de là), annuler, objectif.
 // En mémoire seulement, comme sur le web : perdu si iOS ferme l'app pendant l'exercice.
 export type ChronoAt = { i: number; exId: string; idx: number }; // place de l'exercice, son identifiant, ligne à faire suivie (place dans pend)

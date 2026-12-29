@@ -6,7 +6,7 @@ import { type ExSheet, showWebTab } from '@/data/bridge';
 import { navOnce } from '@/data/once';
 import { font, radius, space, type Tokens } from '@/theme';
 
-// Onglet « Classement » de la fiche exercice (idée Hevy « Leaderboard », à notre sauce ; maquettes validées par Vuthy le 06/12).
+// Onglet « Classement » de la fiche exercice (idée d'une autre appli « Leaderboard », à notre sauce ; maquettes validées par Vuthy le 06/12).
 // Amis n'est pas encore en ligne : un état vide honnête et « Ajouter des amis » (la page Amis de l'app web).
 // À notre sauce : les exercices à la machine / à la poulie ne sont pas classés (une machine ne pèse pas pareil d'une salle à
 // l'autre), ni ceux qui ne se mesurent pas en charge (comme le classement de l'app web : poids × reps et lesté seulement).

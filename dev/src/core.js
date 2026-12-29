@@ -61,7 +61,7 @@ function dayTotals(k) {
   t.actKcal = (d.acts || []).reduce((s, a) => s + (a.kcal || 0), 0);
   return t;
 }
-// Estimation adaptative de la dépense (type MacroFactor) : apports réels vs évolution du poids
+// Estimation adaptative de la dépense (comme d'autres applis) : apports réels vs évolution du poids
 function adaptiveTDEE(endK) { // endK : dernier jour compté (défaut : hier) ; le bilan du lundi s'arrête au dimanche (nutrition.js)
   const end = endK || addDays(todayKey(), -1); const N = 28; const intake = []; const pts = [];
   for (let i = N - 1; i >= 0; i--) {
@@ -180,7 +180,7 @@ const liveWorkout = () => workouts().find(w => w.live);
 // série de travail : pas l'échauffement, et des reps, une durée ou une distance (types de mesure, measure.js, 30/11)
 const workSets = e => (e.sets || []).filter(isWorkSet);
 const e1rm = s => { const v = mRecView(s); return v ? v.w * (1 + v.r / 30) : 0; }; // Epley ; « 6+3+2 », partielles, négatives : measure.js (types de série, 18/12)
-// « Dernière fois » : n'importe quelle séance (défaut) ou la même routine (réglage Profil → Séance, idée Hevy « Précédent »)
+// « Dernière fois » : n'importe quelle séance (défaut) ou la même routine (réglage Profil → Séance, idée d'une autre appli « Précédent »)
 const lastScope = () => profile().lastScope === "routine" ? "routine" : "any";
 const routineOf = w => lastScope() === "routine" && w ? wSes(w) : undefined;
 // séance du programme faite ce jour-là : son nom, même si on a donné un autre nom à la séance après coup (« Modifier », modifseance.js)
@@ -267,7 +267,7 @@ function exHistHTML(exId, excludeId) {
     <div class="hcbox hcses"><h3>Séances</h3>${ses.map(x => `<div class="entry hrow"><span class="sm">${day(x.date)}</span><span class="sm">${x.sets.map(s => esc(fmtShort(s, mt))).join(" · ")} ${ghostBadge(x.g)}</span></div>`).join("")}
       ${!st.all && H.rows.length > 2 ? `<button class="ghost hlink pglink" data-act="hcAll">Toutes les séances (${H.rows.length}) ›</button>` : ""}</div>`;
 }
-// note d'exercice qui revient à la séance suivante (manque chez Hevy et Strong, analyse du 28/11)
+// note d'exercice qui revient à la séance suivante (manque chez d'autres applis, analyse du 28/11)
 function lastNote(exId, excludeId) { for (const w of workouts()) { if (w._id === excludeId) continue; const e = (w.ex || []).find(x => x.id === exId && x.note); if (e) return e.note; } return ""; }
 function suggestion(exId, excludeId, routine) {
   const h = exerciseHistory(exId, excludeId, routine); const [lo, hi] = repRange(exId); const inc = typeof incOf === "function" ? incOf(exId) : profile().increment; /* barres : 2 × plus petit disque */

@@ -1,6 +1,6 @@
 // Recherche d'exercices (bloc « Exercices », livraison 2, maquette recherche décidée avec Vuthy le 29/11).
-// Idées : Strong / JEFIT (la recherche bute sur les noms qui varient → anglais + synonymes), StrengthLog (fautes tolérées),
-// Hevy (récents en premier). Même logique et mêmes cas de test que l'app web : dev/src/exsearch.js (exsearch.cases.json).
+// Idées : d'autres applis (la recherche bute sur les noms qui varient → anglais + synonymes), une autre appli (fautes tolérées),
+// une autre appli (récents en premier). Même logique et mêmes cas de test que l'app web : dev/src/exsearch.js (exsearch.cases.json).
 export type Eq = 'poulie' | 'halteres' | 'machine' | 'barre' | 'corps' | 'autre' | 'kettlebell' | 'elastique';
 export type Rub = 'muscu' | 'calisthenie' | 'cardio' | 'hiit' | 'mobilite' | 'halterophilie' | 'sports';
 export type Lieu = 'salle' | 'maison' | 'sans';
@@ -34,7 +34,7 @@ export const GROUPS: { key: string; label: string; muscles: string[] }[] = [
   { key: 'jambes', label: 'Jambes', muscles: ['quads', 'hamstrings', 'glutes_max', 'glutes_med', 'adductors', 'calves'] },
   { key: 'abdos', label: 'Abdos', muscles: ['abs', 'obliques'] },
 ];
-// feuille « Filtres » (maquette B1 façon Hevy, validée par Vuthy le 09/12) : catégorie, lieu, matériel (les pastilles de matériel y sont déplacées)
+// feuille « Filtres » (maquette B1 inspiré d'une autre appli, validée par Vuthy le 09/12) : catégorie, lieu, matériel (les pastilles de matériel y sont déplacées)
 export const EQ_PILLS: { key: Eq; label: string }[] = [
   { key: 'barre', label: 'Barre' }, { key: 'halteres', label: 'Haltères' }, { key: 'kettlebell', label: 'Kettlebell' }, { key: 'poulie', label: 'Poulie' },
   { key: 'machine', label: 'Machine' }, { key: 'elastique', label: 'Élastique' }, { key: 'corps', label: 'Poids du corps' }, { key: 'autre', label: 'Autre' },

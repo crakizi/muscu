@@ -1,5 +1,5 @@
 /// <reference types="node" />
-// Règles du tableau de séance style Hevy (06/12) : un test par cas demandé (colonne PRÉCÉDENT, séries pas faites, variante…)
+// Règles du tableau de séance inspiré d'une autre appli (06/12) : un test par cas demandé (colonne PRÉCÉDENT, séries pas faites, variante…)
 // Lancer depuis mobile/ : node --test src/data/seance-rows.test.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

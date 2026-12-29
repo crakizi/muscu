@@ -7,7 +7,7 @@ import { font, radius, space, type Tokens } from '@/theme';
 
 export type Filt = { cat: Rub | null; lieu: Lieu | null; eq: Eq | null };
 
-// Feuille « Filtres » (maquette B1 façon Hevy, validée par Vuthy le 09/12) : 3 sections de pastilles — Catégorie, Lieu, Matériel
+// Feuille « Filtres » (maquette B1 inspiré d'une autre appli, validée par Vuthy le 09/12) : 3 sections de pastilles — Catégorie, Lieu, Matériel
 // (les pastilles de matériel de l'écran sont déplacées ici). « Tout effacer » en haut, « Voir N exercices » en bas.
 // Même présentation que la feuille « Quel muscle ? » juste à côté (muscle-sheet.tsx), pour que les deux se ressemblent.
 export function FiltersSheet({ visible, f, onChange, onDone, count, t }: {

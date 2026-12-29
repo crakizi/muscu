@@ -135,7 +135,7 @@ export function FinSeanceEcran() {
             <Pressable onPress={() => setRest(!rest)} style={s.restH} accessibilityRole="button" accessibilityState={{ expanded: rest }}><Text style={[s.restT, { color: L.texte }]}>{tt("Ce qu'il restait")}</Text><Chevron color={L.texte} size={18} up={rest} /></Pressable>
             {rest && lines.map(l => (
               <Pressable key={l.key} onPress={() => tog(l.key)} style={[s.line, { borderTopColor: L.bulleTrait }]} accessibilityRole="checkbox" accessibilityState={{ checked: l.on }}>
-                {!!l.id && <View style={s.th}><ExThumb exId={l.id} t={t} size={46} /></View>}
+                {!!l.id && <View style={s.th}><ExThumb uri={l.img} exId={l.id} t={t} size={46} /></View>}
                 <View style={s.grow}><Text style={[s.lineT, { color: L.texte }]}>{tt(l.t)}</Text><Text style={[s.lineS, { color: L.doux }]}>{tt(l.s)}</Text></View>
                 <View style={[s.box, { borderColor: l.on ? L.fait : L.doux }, l.on && { backgroundColor: L.fait }]}>{l.on && <Coche color={L.surFait} size={18} />}</View>
               </Pressable>
