@@ -702,7 +702,8 @@ html.dark .cpb{background:var(--d-raise,#22262C);color:var(--mus-accent-dk)}html
 .pfme{background:var(--card);border-radius:var(--r,16px);padding:14px;margin:0 0 12px;box-shadow:var(--shadow,0 1px 3px rgba(0,0,0,.08))}
 .pfav{width:58px;height:58px;border-radius:50%;background:var(--chip);display:grid;place-items:center;overflow:hidden;flex:none}
 .pfk{height:50px;width:auto;display:block}.pfk0{font-size:28px;height:auto}.pfk.big{height:74px;flex:none}
-.pfname{font-size:20px;line-height:1.2}
+.pfname{font-size:20px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfme .grow{min-width:0} /* pseudo très long : coupé « … », la carte ne déborde pas */
 .pfweek{display:flex;justify-content:space-between;gap:4px;width:100%;margin-top:12px;padding:12px 0 0;border:0;border-top:1px solid var(--line);background:transparent;cursor:pointer}
 .pfd{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--chip);color:var(--mut)}
 .pfd.on{background:var(--u-deep,var(--accent));color:var(--u-on,var(--on-action,#fff))}.pfd.today{box-shadow:0 0 0 2px var(--txt) inset;color:var(--txt)}.pfd.on.today{color:var(--on-action,#fff);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent)}
@@ -757,3 +758,5 @@ html.dark .pfd.on,html.dark .pfc.ses b,html.dark .pfl.ses{background:var(--u-acc
 .rgfb b{font-size:1em;padding:0 14%;line-height:1.1}.rgbadge .rgfb{font-size:9px}.rgcirc .rgfb{font-size:22px}.rgcell .rgfb{font-size:18px}
 .rgfb[data-k=bois]{--rgc:#8b5a2b}.rgfb[data-k=bronze]{--rgc:#a8652f}.rgfb[data-k=argent]{--rgc:#8e99a6}.rgfb[data-k=or]{--rgc:#c79a1c}.rgfb[data-k=platine]{--rgc:#4aa3a0}.rgfb[data-k=diamant]{--rgc:#7d8fe0}.rgfb[data-k=legende]{--rgc:#7a1f3d}
 .rgfb.secret{--rgc:#000;opacity:.25}
+/* « Muscu » seule : accès discret à « Mon profil nutrition » en bas du Journal et de la Cuisine (29/12) */
+.pfpnut{display:block;margin:14px auto 4px;min-height:44px;color:var(--mut)}

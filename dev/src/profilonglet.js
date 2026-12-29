@@ -28,7 +28,7 @@ function pfWeek(now = new Date()) {
   const mode = pfMode(), lun = weekKey(now), tk = todayKey();
   const ses = {}; workouts().filter(w => !w.live).forEach(w => { ses[dateKey(new Date(w.start))] = 1; });
   return [...Array(7)].map((_, i) => { const k = addDays(lun, i), meals = ((day(k) || {}).entries || []).length > 0;
-    return { k, today: k === tk, future: k > tk, done: mode === "nutri" ? meals : !!ses[k] }; });
+    return { k, today: k === tk, future: k > tk, done: k > tk ? false : mode === "nutri" ? meals : !!ses[k] }; }); // un repas prévu n'est pas un repas noté
 }
 // jours notés d'affilée jusqu'à aujourd'hui (ou hier si aujourd'hui n'est pas encore noté)
 function pfNotedRun(now = new Date()) {
@@ -41,10 +41,11 @@ function pfGoodNews(now = new Date()) {
   const mode = pfMode(), lun = parseKey(weekKey(now)).getTime(), done = workouts().filter(w => !w.live);
   if (mode !== "nutri") {
     const wk = done.filter(w => w.start >= lun); let best = null;
+    const liveIds = new Set(workouts().filter(w => w.live).map(w => w._id)); // la séance en cours ne compte pas avant « Terminer »
     const ids = [...new Set(wk.flatMap(w => (w.ex || []).map(e => e.id)))].filter(id => mtOf(id) === "wr");
     ids.forEach(id => {
       const top = (ss, f) => ss.filter(f).reduce((b, s) => (!b || +s.w > +b.w || (+s.w === +b.w && +s.r > +b.r) ? s : b), null);
-      const h = exerciseHistory(id), cur = top(h.filter(x => x.date >= lun).flatMap(x => x.sets), s => +s.w > 0 && +s.r > 0 && !s.wu);
+      const h = exerciseHistory(id).filter(x => !liveIds.has(x.wid)), cur = top(h.filter(x => x.date >= lun).flatMap(x => x.sets), s => +s.w > 0 && +s.r > 0 && !s.wu);
       const old = top(h.filter(x => x.date < lun).flatMap(x => x.sets), s => +s.w > 0 && +s.r > 0 && !s.wu);
       if (cur && old && +cur.w > +old.w) { const d = Math.round((cur.w - old.w) * 100) / 100; if (!best || d > best.d) best = { kind: "gain", id, d, w: +cur.w, r: +cur.r }; }
     });
@@ -54,11 +55,11 @@ function pfGoodNews(now = new Date()) {
   if (mode !== "muscu") { const n = pfNotedRun(now); if (n >= 2) return { kind: "notes", n }; }
   return null;
 }
-// un jour du mois : séances (avec leurs records), repas notés, et si un record y a été battu
+// un jour du mois : séances (avec leurs records), repas notés, et si un record y a été battu ; un jour à venir n'a rien de noté
 function pfDayInfo(k, rec) {
-  rec = rec || workoutRecords(); const mode = pfMode();
-  const ses = mode === "nutri" ? [] : workouts().filter(w => !w.live && dateKey(new Date(w.start)) === k);
-  const meals = mode === "muscu" ? [] : ((day(k) || {}).entries || []);
+  rec = rec || workoutRecords(); const mode = pfMode(), fut = k > todayKey();
+  const ses = mode === "nutri" || fut ? [] : workouts().filter(w => !w.live && dateKey(new Date(w.start)) === k);
+  const meals = mode === "muscu" || fut ? [] : ((day(k) || {}).entries || []);
   const named = meals.every(e => e && e.meal), nMeals = named ? new Set(meals.map(e => e.meal)).size : 0; // le repas est facultatif : on ne compte des repas que s'ils sont tous indiqués
   return { ses, meals: meals.length, nMeals, kcal: meals.length ? r0(dayTotals(k).kcal) : 0, recs: ses.reduce((s, w) => s + (rec[w._id] || 0), 0) };
 }
@@ -93,9 +94,16 @@ function pfFilterMode(html) {
 }
 
 // ---------- le mois ----------
+// le mois le plus ancien : celui de la première séance ou du premier jour avec un repas noté (selon « Mon app sert à »)
+function pfOldestMonth(cur = monthOf(Date.now())) {
+  const mode = pfMode(), tk = todayKey(), L = [cur];
+  if (mode !== "nutri") { const all = workouts().filter(w => !w.live); if (all.length) L.push(monthOf(Math.min(...all.map(w => w.start)))); }
+  if (mode !== "muscu") { const k = Store.ids("d-").map(x => x.slice(2)).filter(x => x <= tk && ((day(x) || {}).entries || []).length).sort()[0]; if (k) L.push(k.slice(0, 7)); }
+  return L.sort()[0];
+}
 function pfMoisHTML() {
   const now = new Date(), cur = monthOf(now.getTime()), mk = S.pfMonth = S.pfMonth || cur, tk = todayKey(), mode = pfMode(), rec = workoutRecords();
-  const all = workouts().filter(w => !w.live), oldest = all.length ? monthOf(all[all.length - 1].start) : cur;
+  const oldest = pfOldestMonth(cur);
   const [y, m] = mk.split("-").map(Number), nd = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7;
   const cells = [...Array(off)].map(() => "<span></span>").concat([...Array(nd)].map((_, d) => {
     const k = `${y}-${pad(m)}-${pad(d + 1)}`, I = pfDayInfo(k, rec), any = I.ses.length || I.meals;
@@ -156,5 +164,23 @@ Object.assign(ACT, {
 // une séance ouverte depuis le mois revient au mois (mfLeave relit S.hw.from)
 (function () { const o = ACT.openHist; if (typeof o !== "function") return;
   ACT.openHist = function (el) { const pf = S.tab === "profile"; const r = o.apply(this, arguments); if (pf && S.hw && S.tab === "histw") { S.hw.from = "profile"; } return r; }; })();
-// le mois se referme dès qu'on quitte Profil (sauf vers une séance ouverte depuis lui) : l'app iPhone change S.tab sans tabResolve
-(function () { const r0 = render; render = function () { if (S.pfSub && S.tab !== "profile" && S.tab !== "histw" && S.tab !== "modif") S.pfSub = null; return r0.apply(this, arguments); }; })();
+// le mois se referme dès qu'on quitte Profil (sauf vers une séance ouverte depuis lui, sa modification ou son partage) : l'app iPhone change S.tab sans tabResolve
+(function () { const r0 = render; render = function () { if (S.pfSub && !["profile", "histw", "modif", "partage"].includes(S.tab)) S.pfSub = null; return r0.apply(this, arguments); }; })();
+// geste retour (glisser vers la droite) dans une sous-page de Moi : comme « ‹ », pas l'onglet Explorer (même règle que Progrès)
+if (typeof swipeGo === "function") (function () { const sg = swipeGo;
+  swipeGo = function (dir) { if (dir < 0 && S.tab === "profile" && S.pfSub) { (S.pfSub === "rangs" ? ACT.rgBack : ACT.pfBack)(); return; } return sg.apply(this, arguments); }; })();
+// « Muscu » seule : la carte Nutrition n'est plus dans Moi, alors « Mon profil nutrition » (régime, allergies) s'ouvre depuis
+// l'onglet Nutrition, en bas du Journal et de la Cuisine (accès discret), et son « ‹ » y ramène
+const pfPnutHTML = () => `<button class="ghost small pfpnut" data-act="pfPnut">Mon profil nutrition : régime, allergies ›</button>`;
+(function () {
+  const here = () => pfMode() === "muscu" && (S.tab === "today" || (S.tab === "fridge" && !S.fg));
+  const vT = typeof viewTodayN === "function" ? viewTodayN : null, vK = viewKitchen;
+  if (vT) viewTodayN = function () { const h = vT.apply(this, arguments); return here() ? h + pfPnutHTML() : h; };
+  viewKitchen = function () { const h = vK.apply(this, arguments); return here() ? h + pfPnutHTML() : h; };
+  if (typeof viewProfilNut === "function") { const vN = viewProfilNut;
+    viewProfilNut = function () { const h = vN.apply(this, arguments), f = S.pnFrom;
+      return f === "today" || f === "fridge" ? h.replace('data-act="tab" data-v="profile" aria-label="Retour au profil"', `data-act="tab" data-v="${f}" aria-label="Retour"`) : h; }; }
+  // la barre allume « Nutrition » tant que la page vient de là
+  const tR = tabResolve; tabResolve = function () { const v = tR.apply(this, arguments); if (v !== "profilnut") S.pnFrom = null; NAV_OF.profilnut = S.pnFrom ? "nutrition" : "profile"; return v; };
+})();
+ACT.pfPnut = () => { S.pnFrom = S.tab; ACT.tab({ dataset: { v: "profilnut" } }); window.scrollTo(0, 0); };

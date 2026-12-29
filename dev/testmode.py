@@ -98,7 +98,7 @@ async def main():
       chips = await J("[...document.querySelectorAll('.appmode .chip')].map(c => [c.textContent, c.dataset.act, c.dataset.v, c.classList.contains('on'), c.getAttribute('aria-pressed')])")
       check("Profil : 3 pastilles « 🥗 Nutrition », « Les deux », « 🏋️ Muscu », « Les deux » choisie",
             chips == [["🥗 Nutrition", "setAppMode", "nutri", False, "false"], ["Les deux", "setAppMode", "both", True, "true"], ["🏋️ Muscu", "setAppMode", "muscu", False, "false"]], chips)
-      check("Profil : la petite ligne grise", (await txt(".appmode p")).strip() == "Ça change seulement ce que tu vois sur l'Accueil. Tes données sont gardées.", await txt(".appmode p"))
+      check("Profil : la petite ligne grise", (await txt(".appmode p")).strip() == "Ça change ce que tu vois sur l'Accueil et dans le Profil. Tes données sont gardées.", await txt(".appmode p"))
       check("Profil : pas de bouton Enregistrer dans la carte", await pg.locator(".appmode [data-act=saveProfile]").count() == 0 and await pg.locator(".appmode button").count() == 3)
       check("Profil : même look que les pastilles « Objectif » (chips / chip on)", await J("document.querySelector('.appmode .chips') !== null && getComputedStyle(document.querySelector('.appmode .chip.on')).backgroundColor === getComputedStyle(document.querySelector('[data-act=setGoal].on')).backgroundColor") is True)
       prof0 = await J("(p => { delete p.appMode; return p; })(JSON.parse(JSON.stringify(Store.get('profile', {}))))")

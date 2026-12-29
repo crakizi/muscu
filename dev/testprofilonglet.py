@@ -180,7 +180,7 @@ async def main():
       await shot("7-tous-les-rangs.png")
       await A("document.querySelector('[data-act=rgBack]').click()")
       check("‹ de Tous les rangs revient à Mon rang", await J("S.pfSub") == "rang")
-      check("les images des rangs viennent d'un seul dossier", await J("[...new Set([...document.querySelectorAll('img.rgb')].map(i => i.getAttribute('src').replace(/rang-[a-z]+\\.webp$/, '')))].join()") == "rangs/")
+      check("les images des rangs viennent d'un seul dossier", await J("[...new Set([...document.querySelectorAll('img.rgb')].map(i => i.getAttribute('src').replace(/rang-[a-z]+\\.webp(\\?v=\\d+)?$/, '')))].join()") == "rangs/")
       await A(setm("nutri")); await A("ACT.rgOpen()")
       kinds = await J("[...document.querySelectorAll('.card .entry .b')].map(b => b.textContent)")
       check("nutrition seule : seulement le rang nutrition", kinds == ["Nutrition"], kinds)
@@ -194,6 +194,66 @@ async def main():
       check("les revoir : Apparence › Rangs « Cachés »", await J("(document.querySelector('.rgset .chip') || {}).textContent") == "Cachés")
       await A("document.querySelector('.rgset .chip').click()")
       check("Rangs « Affichés » : la ligne revient", await J("!!document.querySelector('.pfme .rgline')"))
+
+      # ---------- corrections après la vérification du 29/12 ----------
+      # 1. un repas prévu à demain n'est jamais coché ni pointé
+      await A(setm("nutri") + "; const k = addDays(todayKey(), 1); Store.set('d-' + k, { entries: [{ n: 'test', kcal: 300, t: Date.now() }], acts: [] }); window.__k = k")
+      check("jour à venir avec un repas prévu : pas coché dans la semaine", await J("pfWeek(parseKey(window.__k)).find(d => d.k === window.__k).done") is False)
+      await A("ACT.pfMois(); S.pfMonth = window.__k.slice(0, 7); render()")
+      check("jour à venir avec un repas prévu : pas de point dans le mois", await J("[...document.querySelectorAll('.pfc')].some(c => (c.getAttribute('aria-label') || '').includes('repas') && c.tagName === 'SPAN')") is False and await J("pfDayInfo(window.__k).meals") == 0)
+      await A("Store.del('d-' + window.__k); ACT.pfBack()")
+      # 3. le mois remonte au premier repas noté, même sans séance (nutrition seule)
+      await A("const d = new Date(); d.setMonth(d.getMonth() - 5); window.__old = dateKey(d); Store.set('d-' + window.__old, { entries: [{ n: 'test', kcal: 200, t: d.getTime() }], acts: [] })")
+      check("nutrition seule : le mois remonte jusqu'au premier repas noté", await J("pfOldestMonth()") == await J("window.__old.slice(0, 7)"), await J("pfOldestMonth()"))
+      await A(setm("muscu"))
+      check("muscu seule : les repas ne comptent pas pour le mois le plus ancien", await J("pfOldestMonth() !== window.__old.slice(0, 7) || monthOf(Math.min(...workouts().filter(w => !w.live).map(w => w.start))) === window.__old.slice(0, 7)"))
+      await A("Store.del('d-' + window.__old)")
+      # 2. muscu seule : « Mon profil nutrition » s'ouvre depuis l'onglet Nutrition, et ‹ y ramène
+      await A("ACT.tab({ dataset: { v: 'today' } })", 400)
+      check("muscu seule : accès discret au profil nutrition en bas du Journal", await J("!!document.querySelector('#app .pfpnut')"))
+      await A("document.querySelector('#app .pfpnut').scrollIntoView({ block: 'center' })", 300); await shot("10-muscu-acces-allergies.png")
+      await A("document.querySelector('#app .pfpnut').click()", 400)
+      check("l'accès ouvre « Mon profil nutrition » (allergies dedans)", await J("S.tab") == "profilnut" and "Allergies" in await J("document.querySelector('#app').innerText"))
+      check("la barre allume Nutrition", await J(lit) == "nutrition")
+      await A("window.scrollTo(0, 0)"); await shot("11-muscu-profil-nutrition.png")
+      await A("document.querySelector('#app .amback').click()", 400)
+      check("‹ ramène au Journal", await J("S.tab") == "today")
+      await A("S.kTab = 'frigo'; ACT.tab({ dataset: { v: 'fridge' } })", 500)
+      check("muscu seule : l'accès est aussi en bas de la Cuisine", await J("!!document.querySelector('#app .pfpnut')"))
+      await A(setm("both") + "; ACT.tab({ dataset: { v: 'today' } })", 400)
+      check("les deux : pas de bouton en plus dans le Journal (la carte reste dans Moi)", await J("!document.querySelector('#app .pfpnut')"))
+      check("« Mon app sert à » ne dit plus « seulement l'Accueil »", "Profil" in await J("appModeCardHTML()") and "seulement" not in await J("appModeCardHTML()"))
+      await A(setm("both"))
+      # 7. la séance en cours ne fait pas la bonne nouvelle
+      await A("const w = workouts().filter(w => !w.live)[0]; const id = w.ex.find(e => mtOf(e.id) === 'wr').id; Store.set('w-live', { name: 'x', start: Date.now() - 60000, live: true, ex: [{ id, sets: [{ w: 300, r: 5 }] }] })")
+      check("une série à 300 kg en cours (pas encore terminée) n'est pas la bonne nouvelle", await J("(pfGoodNews() || {}).w") != 300, await J("pfGoodNews()"))
+      await A("Store.del('w-live'); render()")
+      # 4. le geste retour dans les sous-pages de Moi revient en arrière
+      await A("ACT.pfMois()"); await A("swipeGo(-1)", 500)
+      check("geste retour dans le mois : revient à Moi (pas Explorer)", await J("S.tab") == "profile" and await J("S.pfSub") is None)
+      await A("ACT.rgOpen()"); await A("ACT.rgAll()"); await A("swipeGo(-1)", 500)
+      check("geste retour dans Tous les rangs : revient à Mon rang", await J("S.tab") == "profile" and await J("S.pfSub") == "rang")
+      await A("swipeGo(-1)", 500)
+      check("geste retour dans Mon rang : revient à Moi", await J("S.tab") == "profile" and await J("S.pfSub") is None)
+      # 5. blasons avec un numéro de version
+      check("blasons avec un numéro de version (mise à jour possible)", "?v=" in await J("rangImg('or')"))
+      # 6. cacher les rangs n'écrit que ce réglage
+      await A("window.__pk = Object.keys(Store.get('profile', {})).filter(k => k !== 'hideRanks').sort().join()"); await A("ACT.rgHide()")
+      check("cacher les rangs n'enregistre que ce réglage", await J("Object.keys(Store.get('profile', {})).filter(k => k !== 'hideRanks').sort().join() === window.__pk"))
+      await A("ACT.rgShow()")
+      # 8. séance du mois › Partager › ‹ : le mois est gardé
+      await A("ACT.pfMois(); S.tab = 'partage'; render(); S.tab = 'histw'; render(); S.tab = 'profile'; render()")
+      check("séance du mois › Partager › retour : le mois est gardé", await J("S.pfSub") == "mois")
+      await A("ACT.pfBack()")
+      # 9. « 0 étoile sur 3 » traduit pour les lecteurs d'écran
+      key = await J("i18nKey('0 étoile sur 3').key")
+      dic = await pg.evaluate("Promise.all(['en','de','es','it'].map(l => fetch('i18n/' + l + '.json').then(r => r.json())))")
+      check("« 0 étoile sur 3 » a sa traduction (en, de, es, it)", all(key in d for d in dic), key)
+      # 10. pseudo très long : coupé, la carte ne déborde pas
+      await A("window.__fr = window.frMe; window.frMe = () => ({ pseudo: 'W'.repeat(90) }); S.tab = 'profile'; render()")
+      wide = "Math.round(Math.max(...[...document.querySelectorAll('.pfme, .pfme *')].map(e => e.getBoundingClientRect().right)))"
+      check("pseudo très long : la carte ne déborde pas", await J(wide) <= 390 and await J("document.documentElement.scrollWidth") <= 390, [await J(wide), await J("document.documentElement.scrollWidth"), await J("document.querySelector('.pfname').textContent.length")])
+      await A("window.frMe = window.__fr; render()")
 
       # ---------- sombre, sans données ----------
       await A("localStorage.setItem('muscu_theme', 'sombre'); applyTheme(); render()")
