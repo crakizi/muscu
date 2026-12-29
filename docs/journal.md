@@ -9,6 +9,14 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Deux appareils** : si l'autre a changé la séance finie, cocher « Ce qu'il restait » ne l'écrase plus, et l'app le dit.
 - **Tests** : `dev/testclavier.py` (42 contrôles). App : types et règles de code vérifiés, pas encore essayée sur un téléphone.
 
+## 29/12/2026 — Le Profil devient un onglet, et l'accès aux rangs (lots 1 et 2 sur 4, **en ligne**, version `1798512590`)
+- **Barre du bas** : Accueil, Nutrition, Séance, Explorer, Profil. Progrès est maintenant une partie du Profil, sans rien perdre (Corps, Exercices, Séances).
+- **Moi** : la semaine sur une ligne (la toucher ouvre le mois : séances, repas notés, records), la bonne nouvelle de la semaine, puis tout le Profil d'avant. **Communauté** : « arrive bientôt », Amis reste éteint.
+- **Rangs** : pages « Mon rang » et « Tous les rangs » avec les sept blasons provisoires (337 Ko, chargés seulement à l'ouverture, gardés hors ligne). Rien n'est calculé : « Les rangs arrivent bientôt ». On peut les cacher.
+- **Contrôle avant publication** (par un autre agent), corrigé ensuite (`b850b85`) : un repas prévu s'affichait comme noté ; les allergies n'étaient plus atteignables en « Muscu » seule (lien discret en bas du Journal et de la Cuisine) ; le mois s'arrêtait à la première séance ; geste retour ; et 6 petits points.
+- **Reste** : le profil en espagnol déborde un peu à 320 px (déjà le cas avant) ; foot et padel absents de la semaine du Profil (V522). Choix à valider : V520 à V537. Lots 3 et 4 après les lots 2 et 3 de la séance ; accord de Vuthy obligatoire avant la vraie base et avant d'ouvrir Amis.
+- **Code** : `dev/src/profilonglet.js`, `dev/src/rangs.js`, blasons dans `mobile/assets/rangs/`, test `dev/testprofilonglet.py` (97 contrôles).
+
 ## 29/12/2026 — Muscu : la séance et les réglages, lot 2 sur 8, la fin de la séance (**en ligne**, version `1798511795`)
 - **Règle** : la séance est enregistrée dès qu'on touche « Terminer », avant d'afficher le bilan, même si l'appli est quittée ou sans réseau. « Séance enregistrée · Annuler » reste 10 secondes et remet tout comme avant (séries, notes, chiffres tapés, records, calories, programme, profil), sans doublon.
 - **Une seule petite fenêtre** : « On s'arrête là ? » s'il reste des exercices ; « Déjà fini ? » à la place avant 5 minutes ou avec une seule série (Continuer, Terminer quand même, Effacer avec « Annuler » 5 secondes) ; aucune s'il ne reste rien. « Séance oubliée ? » au retour après 3 h sans série (Terminer à l'heure de la dernière série, Changer l'heure, Je m'entraîne encore).

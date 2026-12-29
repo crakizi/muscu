@@ -84,7 +84,7 @@ async def main():
       week0 = await J("document.querySelector('.hweek').outerHTML + document.querySelector('.hleg').outerHTML")
       check("Les deux : semaine = séance faite, sport, raté", await J("[...document.querySelectorAll('.hday')].slice(0, 4).map(b => ['done', 'sport', 'miss'].find(c => b.classList.contains(c)) || '')") == ["done", "sport", "miss", ""])
       check("Les deux : Stats du jour à 3 cases", await J("[...document.querySelectorAll('.hst-c')].map(c => c.dataset.k)") == ["pas", "kcal", "seance"])
-      check("Les deux : barre du bas à 5 onglets", await nav() == ["Accueil", "Nutrition", "Séance", "Progrès", "Explorer"], await nav())
+      check("Les deux : barre du bas à 5 onglets", await nav() == ["Accueil", "Nutrition", "Séance", "Explorer", "Profil"], await nav())
       for bad in ["xyz", None, ""]:
         await setMode(bad); await home()
         check(f"réglage inconnu ({bad!r}) : « Les deux »", await J("appMode()") == "both" and await J("document.querySelector('#app').innerHTML") == html0)
@@ -98,7 +98,7 @@ async def main():
       chips = await J("[...document.querySelectorAll('.appmode .chip')].map(c => [c.textContent, c.dataset.act, c.dataset.v, c.classList.contains('on'), c.getAttribute('aria-pressed')])")
       check("Profil : 3 pastilles « 🥗 Nutrition », « Les deux », « 🏋️ Muscu », « Les deux » choisie",
             chips == [["🥗 Nutrition", "setAppMode", "nutri", False, "false"], ["Les deux", "setAppMode", "both", True, "true"], ["🏋️ Muscu", "setAppMode", "muscu", False, "false"]], chips)
-      check("Profil : la petite ligne grise", (await txt(".appmode p")).strip() == "Ça change seulement ce que tu vois sur l'Accueil. Tes données sont gardées.", await txt(".appmode p"))
+      check("Profil : la petite ligne grise", (await txt(".appmode p")).strip() == "Ça change ce que tu vois sur l'Accueil et dans le Profil. Tes données sont gardées.", await txt(".appmode p"))
       check("Profil : pas de bouton Enregistrer dans la carte", await pg.locator(".appmode [data-act=saveProfile]").count() == 0 and await pg.locator(".appmode button").count() == 3)
       check("Profil : même look que les pastilles « Objectif » (chips / chip on)", await J("document.querySelector('.appmode .chips') !== null && getComputedStyle(document.querySelector('.appmode .chip.on')).backgroundColor === getComputedStyle(document.querySelector('[data-act=setGoal].on')).backgroundColor") is True)
       prof0 = await J("(p => { delete p.appMode; return p; })(JSON.parse(JSON.stringify(Store.get('profile', {}))))")
@@ -114,7 +114,7 @@ async def main():
       await home()
       check("Nutrition : semaine, calories, Stats, à finir vite, Ta semaine, Communauté, Explorer (ni séance, ni records)", await order() == ORDER["nutri"], await order())
       check("Nutrition : pas de ligne « pas faite »", await pg.locator(".hmiss").count() == 0)
-      check("Nutrition : barre du bas à 5 onglets", await nav() == ["Accueil", "Nutrition", "Séance", "Progrès", "Explorer"], await nav())
+      check("Nutrition : barre du bas à 5 onglets", await nav() == ["Accueil", "Nutrition", "Séance", "Explorer", "Profil"], await nav())
       st = await J("[...document.querySelectorAll('.hday')].map(b => [b.dataset.v, ['done', 'sport', 'miss', 'nut'].filter(c => b.classList.contains(c)).join()])")
       check("Nutrition : un jour marqué = repas notés (lun., mar., jeu., aujourd'hui), ni séance, ni sport, ni raté ; samedi prévu pas marqué",
             st == [[MON, "nut"], [TUE, "nut"], [WED, ""], [THU, "nut"], [FRI, "nut"], [SAT, ""], ["2026-12-06", ""]], st)
@@ -152,7 +152,7 @@ async def main():
       # ===== Muscu =====
       await setMode("muscu"); await home()
       check("Muscu : semaine, Stats, séance, Ta semaine, records, Communauté, Explorer (ni calories, ni à finir vite)", await order() == ORDER["muscu"], await order())
-      check("Muscu : barre du bas à 5 onglets", await nav() == ["Accueil", "Nutrition", "Séance", "Progrès", "Explorer"], await nav())
+      check("Muscu : barre du bas à 5 onglets", await nav() == ["Accueil", "Nutrition", "Séance", "Explorer", "Profil"], await nav())
       check("Muscu : semaine comme « Les deux » (séances, sport, ratés)", await J("document.querySelector('.hweek').outerHTML + document.querySelector('.hleg').outerHTML") == week0)
       check("Muscu : Stats du jour à 3 cases", await J("[...document.querySelectorAll('.hst-c')].map(c => c.dataset.k)") == ["pas", "kcal", "seance"])
       wkm = await J("[...document.querySelectorAll('.hwk-c')].map(c => [c.querySelector('.hwk-l').textContent, c.querySelector('.hwk-v').textContent, c.querySelector('.hwk-s').textContent])")
