@@ -205,7 +205,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V483 | 25/12 | La carte « à finir vite » de l'Accueil n'apparaît plus que si la personne la choisit | `cuisine.md` § 14 (rangement) |
 | V484 | 25/12 | Une recette sans photo montre un dessin simple en attendant | `cuisine.md` § 14 (rangement) |
 
-### Muscu (213)
+### Muscu (224)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -449,6 +449,17 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V403 | 24/12 | séance corrigée : le titre et les chiffres de sa couverture suivent. Séance supprimée : la carte quitte la collection, et revient avec « Annuler ». | `domaines/muscu.md` § 43 |
 | V404 | 24/12 | « Mes cartes » : une ligne dans Progrès › Séances, seulement s'il y a au moins une carte ; toucher une pochette fermée l'ouvre. | `domaines/muscu.md` § 43 |
 | V406 | 24/12 | pas de code à scanner tant qu'il n'y a pas de page derrière. | `domaines/muscu.md` § 43 |
+| V501 | 29/12 | « PDC » (poids du corps) est affiché dans la case des kilos d'un exercice lesté sans charge ajoutée (lot 1). | `domaines/muscu.md` § 45 |
+| V502 | 29/12 | L'ancienne page « Partager » reste, ouverte depuis ⋯ d'une séance et « Mes cartes » ; le bilan, lui, partage directement. | `domaines/muscu.md` § 45 |
+| V503 | 29/12 | Android : l'image de la carte part par un outil officiel d'Expo (`expo-sharing`, 659 Ko de sources) ; l'iPhone garde son partage. | `domaines/muscu.md` § 45 |
+| V504 | 29/12 | Bilan : « N autres records · Voir › » reste sous la carte. | `domaines/muscu.md` § 45 |
+| V505 | 29/12 | Carte en « Noir et blanc » : le personnage garde ses couleurs. | `domaines/muscu.md` § 45 |
+| V506 | 29/12 | Séance d'un jour passé notée après coup : les petites fenêtres, mais pas le bilan ni « Annuler » 10 secondes. | `domaines/muscu.md` § 45 |
+| V507 | 29/12 | À l'écran, un titre ou un nom d'exercice long passe sous les deux ronds de la carte (pas sur l'image partagée). | `domaines/muscu.md` § 45 |
+| V508 | 29/12 | App : « Changer l'heure » d'une séance oubliée se règle avec − et + par pas de 5 minutes (sur le web : la case d'heure du navigateur). | `domaines/muscu.md` § 45 |
+| V509 | 29/12 | Titres de la carte traduits par Claude dans les 4 autres langues : à relire par quelqu'un dont c'est la langue. | `domaines/muscu.md` § 45 |
+| V510 | 29/12 | « Effacer » dans « Déjà fini ? » : tout de suite, sans deuxième fenêtre, avec « Annuler » 5 secondes. | `domaines/muscu.md` § 45 |
+| V511 | 29/12 | Chiffre énorme (décision du 18/12) : « C'est bon ? » se pose aussi quand on touche « Cocher » du personnage ou « Je les ai faites » du bilan. Dans le bilan, l'autre bouton est « Annuler » (la case reste vide), pas « Corriger ». | `domaines/muscu.md` § 45 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |
