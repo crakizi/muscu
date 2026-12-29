@@ -43,6 +43,9 @@ try:
   time.sleep(1.5)
   with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME); pg = b.new_page(viewport={"width": 390, "height": 844}, locale="fr-FR"); pg.set_default_timeout(60000); errs = []
+    # les données d'exemple supposent qu'on est en journée : entre minuit et 6 h, la séance du jour n'est pas la même (son premier exercice a une
+    # série d'échauffement, et les vérifications du superset ne tombent plus sur les mêmes lignes). L'horloge de la page est alors reculée de 6 h.
+    if time.localtime().tm_hour < 6: pg.add_init_script("(() => { const D0 = Date, off = -6 * 36e5; window.Date = class extends D0 { constructor(...a) { if (a.length) super(...a); else super(D0.now() + off); } static now() { return D0.now() + off; } }; })()")
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); pg.wait_for_timeout(800)
     pg.evaluate("document.querySelector('.langgo') && document.querySelector('.langgo').click()"); pg.wait_for_timeout(600)

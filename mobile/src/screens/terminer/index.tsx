@@ -6,6 +6,12 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useColorSch
 import { call, useSeance } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
 import { Ended, endedText } from '@/data/ended';
+import { Kettle } from '@/components/kettle';
+import { FinSeance, type FsAsk, fsAsk, winFin } from '@/data/fin-seance';
+import { useT } from '@/data/i18n';
+import { relief, useLook } from '@/screens/seance/look';
+
+import { effacer, finir, heure } from './finir';
 import { navOnce } from '@/data/once';
 import { DayRecords } from '@/data/record-fx';
 import { VoiceOffer } from '@/screens/voix';
@@ -18,10 +24,84 @@ type Info = { name: string; start: number; sets: number; kcal: number | null; li
 type Opt = 'done' | 'rm' | 'keep';
 const dur = (ms: number) => { const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
 
+// LA FIN DE LA SÉANCE (étape 2, 28/12/2026). Une seule petite fenêtre, et seulement s'il reste des exercices : « On s'arrête là ? ».
+// Tout au début (moins de 5 minutes ou une seule série), « Déjà fini ? » la remplace : jamais deux fenêtres à la suite. Rien à cocher :
+// la séance est enregistrée dès « Terminer », le reste se décide après, dans « Ce qu'il restait ». Règles : dev/src/finseance.js (FSX).
+// App web publiée plus ancienne (pas de FSX) : la fenêtre « Terminer la séance ? » d'avant, plus bas, reste telle quelle.
+export function FinishSeance() {
+  const L = useLook(), tt = useT(), { vm } = useSeance();
+  const [ask, setAsk] = useState<FsAsk | null | undefined>(undefined), [busy, setBusy] = useState(false);
+  useEffect(() => { fsAsk().then(v => setAsk(v)).catch(() => setAsk(null)); }, []);
+  if (ask === null) return <FinishOld />;
+  const back = () => { if (navOnce() && router.canGoBack()) router.back(); };
+  const end = () => { if (busy || !ask) return; setBusy(true); finir({ name: ask.name, recs: vm?.live ? dayRecords(vm.live.ex.filter(e => !e.hidden)) : [], back: true }).then(ok => { if (!ok) setBusy(false); }); };
+  const drop = () => { if (busy) return; setBusy(true); effacer().then(() => { if (router.canGoBack()) router.back(); }); };
+  if (!ask || ask.k === 'go') { // rien à demander (l'écran Séance ne passe normalement pas par ici) : on finit tout de suite
+    if (ask && !busy) end();
+    return <View style={[n.sheet, relief.feuille(L), s.center]}><ActivityIndicator color={L.accent} /></View>;
+  }
+  const main = (label: string, onPress: () => void) => (
+    <Pressable onPress={onPress} disabled={busy} style={[n.main, relief.bouton(L), { opacity: busy ? 0.6 : 1 }]} accessibilityRole="button"><Text style={[n.mainT, { color: L.surBouton }]}>{label}</Text></Pressable>
+  );
+  if (ask.k === 'early') return (
+    <View style={[n.sheet, relief.feuille(L), { alignItems: 'stretch' }]}>
+      <Text style={[n.h, { color: L.texte, textAlign: 'left', fontSize: 25 }]} accessibilityRole="header">{tt('Déjà fini ?')}</Text>
+      <Text style={[n.p, { color: L.doux, textAlign: 'left' }]}>{tt(ask.min < 1 ? 'Tu viens de commencer.' : `Tu as commencé il y a ${ask.min} minute${ask.min > 1 ? 's' : ''}.`)}</Text>
+      {main(tt('Continuer la séance'), back)}
+      <View style={n.row}>
+        <Pressable onPress={end} disabled={busy} style={n.link} hitSlop={6} accessibilityRole="button"><Text style={[n.linkT, { color: L.accent }]}>{tt('Terminer quand même')}</Text></Pressable>
+        <Pressable onPress={drop} disabled={busy} style={n.link} hitSlop={6} accessibilityRole="button"><Text style={[n.linkT, { color: L.danger, fontSize: 19 }]}>{tt('Effacer')}</Text></Pressable>
+      </View>
+    </View>
+  );
+  return (
+    <View style={[n.sheet, relief.feuille(L)]}>
+      <Kettle k="content" height={112} />
+      <Text style={[n.h, { color: L.texte }]} accessibilityRole="header">{tt("On s'arrête là ?")}</Text>
+      <Text style={[n.p, { color: L.doux }]}>{tt(`Il reste ${ask.n} exercice${ask.n > 1 ? 's' : ''}.`)}</Text>
+      {main(tt('Terminer'), end)}
+      <Pressable onPress={back} disabled={busy} style={[n.link, { alignSelf: 'center' }]} hitSlop={6} accessibilityRole="button"><Text style={[n.linkT, { color: L.accent }]}>{tt('Continuer la séance')}</Text></Pressable>
+    </View>
+  );
+}
+
+// « Séance oubliée ? » (étape 2) : au retour dans l'appli après 3 h sans série. « Terminer à l'heure de la dernière série », changer l'heure
+// (par pas de 5 minutes, entre la dernière série et maintenant), ou « Je m'entraîne encore ». La fermeture toute seule après 5 h ne change pas.
+export function ForgotSeance() {
+  const L = useLook(), tt = useT(), { vm } = useSeance();
+  const [f, setF] = useState<{ t: number; name: string } | null>(null), [edit, setEdit] = useState(false), [at, setAt] = useState(0), [busy, setBusy] = useState(false);
+  useEffect(() => { call<{ t: number; name: string } | null>('fsForgot').then(v => { if (v) { setF(v); setAt(v.t); } else if (router.canGoBack()) router.back(); }).catch(() => { if (router.canGoBack()) router.back(); }); }, []);
+  if (!f) return <View style={[n.sheet, relief.feuille(L), s.center]}><ActivityIndicator color={L.accent} /></View>;
+  const end = (t: number) => { if (busy) return; setBusy(true); finir({ name: f.name, recs: vm?.live ? dayRecords(vm.live.ex.filter(e => !e.hidden)) : [], at: t, back: true }).then(ok => { if (!ok) setBusy(false); }); };
+  const still = () => { if (busy) return; call('fsStill').catch(() => {}); if (navOnce() && router.canGoBack()) router.back(); };
+  const step = (d: number) => { Haptics.selectionAsync(); setAt(v => Math.min(Date.now(), Math.max(f.t, v + d * 5 * 60000))); };
+  const lien = (label: string, onPress: () => void) => <Pressable onPress={onPress} disabled={busy} style={n.link} hitSlop={6} accessibilityRole="button"><Text style={[n.linkT, { color: L.accent }]}>{label}</Text></Pressable>;
+  return (
+    <View style={[n.sheet, relief.feuille(L), { alignItems: 'stretch' }]}>
+      <Text style={[n.h, { color: L.texte, textAlign: 'left', fontSize: 25 }]} accessibilityRole="header">{tt('Séance oubliée ?')}</Text>
+      <Text style={[n.p, { color: L.doux, textAlign: 'left' }]}>{tt(`Ta dernière série date de ${heure(f.t)}. Depuis, plus rien.`)}</Text>
+      {edit ? <>
+        <View style={[n.at, relief.creux(L)]} accessible accessibilityRole="adjustable" accessibilityLabel={tt('Fin de la séance')} accessibilityValue={{ text: heure(at) }}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={e => step(e.nativeEvent.actionName === 'increment' ? 1 : -1)}>
+          <Text style={[n.atL, { color: L.doux }]}>{tt('Fin de la séance')}</Text>
+          <Pressable onPress={() => step(-1)} style={[n.pm, relief.rond(L)]} hitSlop={4} accessibilityLabel="−5 min"><Text style={[n.pmT, { color: L.rondTexte }]}>−</Text></Pressable>
+          <Text style={[n.atV, { color: L.texte }]}>{heure(at)}</Text>
+          <Pressable onPress={() => step(1)} style={[n.pm, relief.rond(L)]} hitSlop={4} accessibilityLabel="+5 min"><Text style={[n.pmT, { color: L.rondTexte }]}>+</Text></Pressable>
+        </View>
+        <Pressable onPress={() => end(at)} disabled={busy} style={[n.main, relief.bouton(L), { opacity: busy ? 0.6 : 1 }]} accessibilityRole="button"><Text style={[n.mainT, { color: L.surBouton }]}>{tt('Terminer à cette heure')}</Text></Pressable>
+        <View style={[n.row, { justifyContent: 'center' }]}>{lien(tt("Je m'entraîne encore"), still)}</View>
+      </> : <>
+        <Pressable onPress={() => end(f.t)} disabled={busy} style={[n.main, relief.bouton(L), { opacity: busy ? 0.6 : 1 }]} accessibilityRole="button"><Text style={[n.mainT, { color: L.surBouton }]}>{tt(`Terminer à ${heure(f.t)}`)}</Text></Pressable>
+        <View style={n.row}>{lien(tt("Changer l'heure"), () => setEdit(true))}{lien(tt("Je m'entraîne encore"), still)}</View>
+      </>}
+    </View>
+  );
+}
+
 // « Terminer la séance ? » (livraison 5, maquette B) : sans changement, juste « Terminer » (comme l'ancienne question) ;
 // avec des changements : une case par changement, toutes cochées au départ (option 2, décision de Vuthy du 06/12) ; cochée = gardée
 // pour les prochaines séances, décochée = juste aujourd'hui. App web publiée plus ancienne (pas de clé) : les deux boutons d'avant.
-export function FinishSeance() {
+function FinishOld() {
   const t = useTokens('muscu');
   const [info, setInfo] = useState<Info | null>(null);
   const [busy, setBusy] = useState(false);
@@ -35,10 +115,19 @@ export function FinishSeance() {
     setBusy(true); Rest.stop(); Chrono.clear();
     // « Records du jour » (06/12) : calculés avant que la séance ne soit enregistrée (après, elle n'est plus « en cours »)
     const recs = vm?.live ? dayRecords(vm.live.ex.filter(e => !e.hidden)) : [];
-    call<{ ok: boolean; kcal: number | null } | boolean>('finishLive', keep, opt).then(r => {
+    call<{ ok: boolean; kcal: number | null; id?: string | null; past?: boolean } | boolean>('finishLive', keep, opt).then(async r => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       const kcal = r && typeof r === 'object' && r.kcal != null ? r.kcal : info.kcal; // après « Marquer faites » : les séries ajoutées comptent
-      Ended.show(endedText(kcal, (Array.isArray(keep) ? keep.length > 0 : keep) && !!info.lines, info.name));
+      const msg = endedText(kcal, (Array.isArray(keep) ? keep.length > 0 : keep) && !!info.lines, info.name);
+      // « Bien joué ! » (24/12) : relit la séance qui vient d'être enregistrée. Séance passée notée après coup, ou lecture impossible :
+      // comme avant (message, puis « Records du jour » s'il y en a), rien n'est perdu
+      const d = r && typeof r === 'object' && r.id && !r.past ? await winFin(r.id).catch(() => null) : null;
+      if (d) {
+        FinSeance.set({ d, msg }); VoiceOffer.check(-1); // le message et la voix du coach attendent « Terminé »
+        if (router.canGoBack()) router.back();
+        setTimeout(() => router.push('/fin-seance' as never), 450); return;
+      }
+      Ended.show(msg);
       if (router.canGoBack()) router.back();
       if (recs.length) { DayRecords.set({ name: info.name, recs }); setTimeout(() => router.push('/records-jour' as never), 450); }
       VoiceOffer.check(recs.length ? -1 : 900); // voix du coach : proposée une seule fois (après « Records du jour » s'il s'ouvre)
@@ -104,6 +193,15 @@ function Btn({ label, onPress, bg, fg, busy }: { label: string; onPress: () => v
   );
 }
 
+// les petites fenêtres de la fin : mêmes formes que le web (dev/src/seancelook.css, .fsq)
+const n = StyleSheet.create({
+  sheet: { paddingHorizontal: 16, paddingTop: 26, paddingBottom: 26, gap: 10, alignItems: 'center', minHeight: 120 },
+  h: { fontSize: 26, fontWeight: '800', textAlign: 'center' }, p: { fontSize: 17, textAlign: 'center', marginTop: -4, marginBottom: 8 },
+  main: { alignSelf: 'stretch', minHeight: 54, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 }, mainT: { fontSize: 17, fontWeight: '800' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 }, link: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 8 }, linkT: { fontSize: 17, fontWeight: '800' },
+  at: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderRadius: 18, paddingHorizontal: 14 }, atL: { flex: 1, fontSize: 16 }, atV: { fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'], minWidth: 84, textAlign: 'center' },
+  pm: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }, pmT: { fontSize: 24, fontWeight: '700', marginTop: -2 },
+});
 const s = StyleSheet.create({
   opt: { borderWidth: 1.5, borderRadius: 12, padding: 10, marginTop: 8, gap: 2 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 200 },

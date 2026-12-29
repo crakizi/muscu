@@ -395,9 +395,12 @@
   "Wasabi",
   "Éclair",
   "Whisky",
-  "{0} gal"
+  "{0} gal",
+  "Format",
+  "Transparent"
  ],
- "es": ["Miel", 
+ "es": [
+  "Miel",
   "kcal restantes",
   "kcal restantes · {0} / {1}",
   "Variantes",
@@ -639,7 +642,9 @@
   "Éclair",
   "Miso",
   "Safran",
-  "Tempeh"
+  "Tempeh",
+  "Format",
+  "Transparent"
  ],
  "it": [
   "record",

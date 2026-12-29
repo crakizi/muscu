@@ -193,3 +193,69 @@ body.svlook .svtl.cur .svbox{font-size:17px;height:38px;font-weight:700}
 body.svlook .svtt>span{font-weight:600}
 body.svlook #sheet .sheet-bg:has(.sssh){backdrop-filter:none;-webkit-backdrop-filter:none}
 body.svlook .svtl.cur .svtr{padding:3px 2px 3px 4px}
+
+/* =====================================================================
+   LA FIN DE LA SÉANCE (lot 2, 28/12/2026) : fenêtres, bilan, « Tout est fait », le personnage, la carte de l'accueil.
+   Toujours aucune couleur ici : la liste unique (look-seance.json). Les fenêtres peuvent s'ouvrir hors de l'onglet Séance
+   (« Séance oubliée ? » au retour dans l'appli) : elles ne dépendent pas de body.svlook.
+   ===================================================================== */
+#sheet .sheet:has(.fsq){background:linear-gradient(175deg,var(--sk-feuilleHaut),var(--sk-feuilleBas));color:var(--sk-texte);border-top:1px solid var(--sk-feuilleTrait);border-radius:28px 28px 0 0;padding:0 16px calc(14px + env(safe-area-inset-bottom));overflow:visible}
+#sheet .sheet-bg:has(.fsq){backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--sk-voile)}
+.fsq{display:flex;flex-direction:column;align-items:stretch;gap:10px;text-align:center}
+.fsq .fsk{align-self:center;width:auto;height:132px;margin:-58px 0 -2px;filter:drop-shadow(0 10px 16px var(--sk-bulleOmbre))}
+.fsq h2{margin:0;font-size:26px;font-weight:800;color:var(--sk-texte)}.fsq p{margin:-4px 0 8px;font-size:17px;color:var(--sk-doux)}
+.fsq button{min-height:54px;border-radius:999px;font-size:17px;font-weight:800;width:100%}
+.fsq .fsmain{background:linear-gradient(180deg,var(--sk-boutonHaut),var(--sk-boutonBas));color:var(--sk-surBouton);box-shadow:inset 0 1px 0 var(--sk-bulleReflet),0 8px 22px var(--sk-boutonLueur)}
+.fsq .fssec{background:linear-gradient(150deg,var(--sk-bulleHaut),var(--sk-bulleBas) 60%);border:1px solid var(--sk-bulleTrait);color:var(--sk-texte);box-shadow:inset 0 1px 0 var(--sk-bulleReflet)}
+.fsq .fslink{background:none;color:var(--sk-accent);min-height:48px}.fsq .fsdel{color:var(--sk-danger);font-size:19px}
+/* « Déjà fini ? » et « Séance oubliée ? » : alignées à gauche, une poignée, deux liens côte à côte */
+.fsq.fsl{text-align:left;padding-top:30px;position:relative}.fsq.fsl::before{content:"";position:absolute;left:50%;top:10px;width:42px;height:5px;margin-left:-21px;border-radius:9px;background:var(--sk-feuillePoignee)}
+.fsq.fsl h2{font-size:25px}.fsq.fsl p{margin:-2px 0 10px}.fsrow{display:flex;justify-content:space-between;gap:8px}.fsq .fsrow button{width:auto;padding:0 8px}
+.foat{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:0 16px;border-radius:18px;background:var(--sk-feuilleLigne);font-size:17px;font-weight:650;text-align:left}
+.foat input{min-height:44px;font-size:20px;font-weight:800;background:var(--sk-creux);color:var(--sk-creuxTexte);border:1px solid var(--sk-creuxTrait);border-radius:12px;padding:0 10px;font-variant-numeric:tabular-nums}
+
+/* ---------- le bilan ---------- */
+body.svlook .finp{padding:10px 0 176px}body.svlook .finh{color:var(--sk-texte);font-size:30px;margin:0 0 14px}
+body.svlook .fincard{position:relative;width:min(66vw,calc((100dvh - 356px)*9/16),330px);min-width:210px;overflow:visible;border-radius:22px;margin:0 auto 26px;box-shadow:0 0 0 1px var(--sk-bulleTrait),0 18px 44px var(--sk-bulleOmbre),0 0 60px var(--sk-boutonLueur)}
+body.svlook .fincard>svg{border-radius:22px}
+.fcbs{position:absolute;right:10px;bottom:14px;display:flex;flex-direction:column;gap:8px;line-height:1}
+.fcb{width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;background:var(--sk-rondCarte);color:var(--sk-surRondCarte);box-shadow:0 4px 12px var(--sk-bulleOmbre)}
+.fcseg{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--sk-rondCarte);box-shadow:0 10px 26px var(--sk-bulleOmbre);line-height:1.1;white-space:nowrap;z-index:2}
+.fcseg button,.fcseg label{min-height:44px;padding:0 13px;border-radius:999px;background:none;color:var(--sk-surRondCarte);font-size:15px;font-weight:800;display:flex;align-items:center;cursor:pointer}
+.fcseg .on{background:var(--sk-surRondCarte);color:var(--sk-rondCarte)}
+body.svlook .finmore{background:linear-gradient(150deg,var(--sk-bulleHaut),var(--sk-bulleBas) 60%);border:1px solid var(--sk-bulleTrait);color:var(--sk-texte);border-radius:20px;box-shadow:inset 0 1px 0 var(--sk-bulleReflet)}body.svlook .finmore .mut{color:var(--sk-doux)}body.svlook .finstar{color:var(--sk-record)}
+.frest{text-align:left;border-radius:22px;background:linear-gradient(150deg,var(--sk-bulleHaut),var(--sk-bulleBas) 60%);border:1px solid var(--sk-bulleTrait);color:var(--sk-texte);box-shadow:inset 0 1px 0 var(--sk-bulleReflet),0 16px 32px var(--sk-bulleOmbre);overflow:hidden}
+.frhead{display:flex;align-items:center;width:100%;min-height:58px;padding:0 18px;background:none;color:var(--sk-texte);font-size:18px;text-align:left}.frest.open .frchev{transform:rotate(180deg)}
+.frl{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 16px;background:none;color:var(--sk-texte);text-align:left;border-top:1px solid var(--sk-bulleTrait);border-radius:0;font-weight:400}
+.frl .svth{flex:none;width:46px;height:46px;border-radius:12px;overflow:hidden;position:relative;display:grid;place-items:center;background:var(--sk-creux);color:var(--sk-doux);font-weight:800}.frl .svth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.frl .frno{visibility:hidden;width:0;margin-right:-12px}
+.frl .grow{display:flex;flex-direction:column;min-width:0}.frl .grow b{font-size:16px;font-weight:800;overflow-wrap:anywhere}.frl .grow span{font-size:14.5px;color:var(--sk-doux)}
+.frl i{flex:none;width:30px;height:30px;border-radius:9px;border:2px solid var(--sk-doux);display:grid;place-items:center;color:var(--sk-surFait)}.frl i.on{background:var(--sk-fait);border-color:var(--sk-fait)}
+body.svlook .finbtns{background:linear-gradient(transparent,var(--sk-page) 30%)}
+body.svlook .finbtns .finok{background:linear-gradient(180deg,var(--sk-boutonHaut),var(--sk-boutonBas));color:var(--sk-surBouton);box-shadow:inset 0 1px 0 var(--sk-bulleReflet),0 8px 22px var(--sk-boutonLueur);border-radius:18px}
+body.svlook .finbtns .finshare{background:linear-gradient(150deg,var(--sk-bulleHaut),var(--sk-bulleBas) 60%);border:1px solid var(--sk-bulleTrait);color:var(--sk-texte);box-shadow:inset 0 1px 0 var(--sk-bulleReflet);border-radius:18px}
+.fundo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 32px));box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 12px 10px 16px;border-radius:22px;overflow:hidden;z-index:16;
+  background:linear-gradient(175deg,var(--sk-feuilleHaut),var(--sk-feuilleBas));border:1px solid var(--sk-feuilleTrait);color:var(--sk-texte);box-shadow:0 16px 32px var(--sk-bulleOmbre);font-size:17px;text-align:left}
+.fuok{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--sk-fait);color:var(--sk-surFait)}
+.fundo button{flex:none;min-height:46px;padding:0 18px;border-radius:999px;background:var(--sk-rondFond);border:1px solid var(--sk-bulleTrait);color:var(--sk-accent);font-size:17px;font-weight:800}
+.fundo i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--sk-accent);transform-origin:left;animation:fundo linear forwards}@keyframes fundo{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* ---------- pendant la séance ---------- */
+.sdone,.koubli{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 24px));box-sizing:border-box;z-index:14}
+.sdone{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 14px 12px 20px;border-radius:24px;background:linear-gradient(175deg,var(--sk-reposHaut),var(--sk-reposBas));border:1px solid var(--sk-reposTrait);color:var(--sk-reposTexte);box-shadow:0 16px 36px var(--sk-reposOmbre)}
+.sdone .grow{display:flex;flex-direction:column}.sdone b{font-size:19px;font-weight:800}.sdone span span{font-size:15.5px;color:var(--sk-reposTexte);opacity:.86}
+.sdone button{flex:none;min-height:52px;padding:0 22px;border-radius:999px;font-size:17px;font-weight:800;background:linear-gradient(180deg,var(--sk-reposBoutonHaut),var(--sk-reposBoutonBas));color:var(--sk-surReposBouton)}
+body:has(#restBar) .sdone,body:has(#chronoBar) .sdone,body:has(.svpad) .sdone,body:has(#sheet .sheet) .sdone,body:has(.koubli) .sdone,body:has(#sheet .sheet) .koubli{display:none}
+body.svlook #app:has(.sdone){padding-bottom:190px}
+.koubli{display:flex;align-items:flex-end}
+.koubli .kok{flex:none;width:auto;height:96px;margin:0 -14px -6px 2px;position:relative;z-index:1;filter:drop-shadow(0 8px 12px var(--sk-bulleOmbre))}
+.kob{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:72px;padding:10px 12px 10px 22px;border-radius:22px;background:linear-gradient(175deg,var(--sk-feuilleHaut),var(--sk-feuilleBas));border:1px solid var(--sk-feuilleTrait);color:var(--sk-texte);box-shadow:0 16px 32px var(--sk-bulleOmbre)}
+.kob .grow{display:flex;flex-direction:column;min-width:0}.kob b{font-size:17px;font-weight:800;line-height:1.2}.kob .grow span{font-size:13.5px;color:var(--sk-doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kob button{flex:none;min-height:48px;padding:0 20px;border-radius:999px;font-size:17px;font-weight:800;background:linear-gradient(180deg,var(--sk-boutonHaut),var(--sk-boutonBas));color:var(--sk-surBouton)}
+
+/* ---------- l'accueil : « …, c'est fait ! » (couleurs générales de l'app : l'accueil a son propre cahier) ---------- */
+.cfait{display:flex;align-items:center;gap:12px;background:var(--card);color:var(--txt);border-radius:22px;padding:12px 6px 12px 12px;margin-bottom:12px;box-shadow:0 2px 10px var(--sk-bulleOmbre)}
+.cfait .cfk{flex:none;width:auto;height:104px}.cfait .grow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}.cfait b{font-size:19px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.cfait .grow span{font-size:16px;color:var(--mut)}
+.cfgo{min-height:46px;padding:0 20px;border-radius:999px;margin-top:8px;font-size:16px;font-weight:800;background:var(--mus-deep);color:var(--mus-on)}
+.cfx{align-self:flex-start;flex:none;width:44px;height:44px;padding:0;background:none;color:var(--mut);font-size:18px}
+/* un message sans bouton (« La séance continue ») ne bloque jamais le bouton qu'il recouvre */
+.toast:not(:has(button,a)){pointer-events:none}

@@ -206,7 +206,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V483 | 25/12 | La carte « à finir vite » de l'Accueil n'apparaît plus que si la personne la choisit | `cuisine.md` § 14 (rangement) |
 | V484 | 25/12 | Une recette sans photo montre un dessin simple en attendant | `cuisine.md` § 14 (rangement) |
 
-### Muscu (213)
+### Muscu (224)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -434,6 +434,33 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V355 | 23/12 | série ajoutée mais pas remplie : « Compléter » ou « Enregistrer sans elle ». | `domaines/muscu.md` § 42 |
 | V356 | 23/12 | brouillon gardé seulement sur l'appareil où on l'a commencé, sans limite de temps, un par séance. | `domaines/muscu.md` § 42 |
 | V357 | 23/12 | changer la date garde l'heure des séries par rapport au début ; changer la durée oublie les pauses notées (la durée tapée est la durée affichée). | `domaines/muscu.md` § 42 |
+| V358 | 24/12 | écran « Bien joué ! » après « Terminer » : le plus beau record (ou la séance) en une ligne, une pochette à ouvrir, 3 chiffres, « Voir » pour les autres records, la prochaine séance ; « Ouvrir » principal et « Terminé » à côté, puis « Partager » et « Terminé ». | `domaines/muscu.md` § 43 |
+| V359 | 24/12 | pour une séance passée notée après coup, importée ou fermée toute seule : pas de « Bien joué ! » ni de pochette ; « Partager » est dans ⋯, sur la page de la séance. | `domaines/muscu.md` § 43 |
+| V360 | 24/12 | le message « Séance enregistrée · ≈ N kcal » et la question de la voix du coach arrivent après « Terminé », plus par-dessus la récompense. | `domaines/muscu.md` § 43 |
+| V361 | 24/12 | records comptés comme dans Progrès : une même série ne donne qu'une ligne, même si elle bat plusieurs records. | `domaines/muscu.md` § 43 |
+| V362 | 24/12 | meilleur des 12 derniers mois (pas de tous les temps) : écrit « Meilleur de l'année », jamais « Nouveau record ». | `domaines/muscu.md` § 43 |
+| V363 | 24/12 | titre de la couverture selon la séance, dans cet ordre : 1re séance, record, meilleur de l'année, 5e/10e/25e/50e séance (puis toutes les 50), retour après 14 jours, 1 h 15 ou plus, sans charge, sinon un titre toujours vrai. | `domaines/muscu.md` § 43 |
+| V364 | 24/12 | charges cachées : la carte montre seulement l'écart (« +2,5 kg de mieux ») et la séance perd son total. | `domaines/muscu.md` § 43 |
+| V365 | 24/12 | nom absent par défaut ; si on le montre, la personne le tape elle-même (24 lettres) ; tous les choix sont gardés pour la prochaine fois, dans le profil. | `domaines/muscu.md` § 43 |
+| V366 | 24/12 | durée pas écrite si elle est de moins de 5 min ou de plus de 4 h (séance oubliée ouverte). | `domaines/muscu.md` § 43 |
+| V367 | 24/12 | « Muscu » en titre de magazine et en signature tant que le nom de l'app n'est pas choisi. | `domaines/muscu.md` § 43 |
+| V368 | 24/12 | « Partager » propose une seule carte, la couverture de la séance ; la pochette s'ouvre dessus et « Mes cartes » montre des couvertures. | `domaines/muscu.md` § 43 |
+| V400 | 24/12 | photo de la couverture : une par séance, gardée sur l'appareil où elle a été choisie (elle ne suit pas sur l'autre appareil et n'est pas dans la sauvegarde) ; séance supprimée : la photo reste sur l'appareil, au cas où on annule. | `domaines/muscu.md` § 43 |
+| V401 | 24/12 | « Transparent » sur la couverture : le texte seul, sans la photo ; sans photo : fond cerise, ou presque noir avec « Noir et blanc ». | `domaines/muscu.md` § 43 |
+| V403 | 24/12 | séance corrigée : le titre et les chiffres de sa couverture suivent. Séance supprimée : la carte quitte la collection, et revient avec « Annuler ». | `domaines/muscu.md` § 43 |
+| V404 | 24/12 | « Mes cartes » : une ligne dans Progrès › Séances, seulement s'il y a au moins une carte ; toucher une pochette fermée l'ouvre. | `domaines/muscu.md` § 43 |
+| V406 | 24/12 | pas de code à scanner tant qu'il n'y a pas de page derrière. | `domaines/muscu.md` § 43 |
+| V512 | 29/12 | « PDC » (poids du corps) est affiché dans la case des kilos d'un exercice lesté sans charge ajoutée (lot 1). | `domaines/muscu.md` § 45 |
+| V502 | 29/12 | L'ancienne page « Partager » reste, ouverte depuis ⋯ d'une séance et « Mes cartes » ; le bilan, lui, partage directement. | `domaines/muscu.md` § 45 |
+| V503 | 29/12 | Android : l'image de la carte part par un outil officiel d'Expo (`expo-sharing`, 659 Ko de sources) ; l'iPhone garde son partage. | `domaines/muscu.md` § 45 |
+| V504 | 29/12 | Bilan : « N autres records · Voir › » reste sous la carte. | `domaines/muscu.md` § 45 |
+| V505 | 29/12 | Carte en « Noir et blanc » : le personnage garde ses couleurs. | `domaines/muscu.md` § 45 |
+| V506 | 29/12 | Séance d'un jour passé notée après coup : les petites fenêtres, mais pas le bilan ni « Annuler » 10 secondes. | `domaines/muscu.md` § 45 |
+| V507 | 29/12 | À l'écran, un titre ou un nom d'exercice long passe sous les deux ronds de la carte (pas sur l'image partagée). | `domaines/muscu.md` § 45 |
+| V508 | 29/12 | App : « Changer l'heure » d'une séance oubliée se règle avec − et + par pas de 5 minutes (sur le web : la case d'heure du navigateur). | `domaines/muscu.md` § 45 |
+| V509 | 29/12 | Titres de la carte traduits par Claude dans les 4 autres langues : à relire par quelqu'un dont c'est la langue. | `domaines/muscu.md` § 45 |
+| V510 | 29/12 | « Effacer » dans « Déjà fini ? » : tout de suite, sans deuxième fenêtre, avec « Annuler » 5 secondes. | `domaines/muscu.md` § 45 |
+| V511 | 29/12 | Chiffre énorme (décision du 18/12) : « C'est bon ? » se pose aussi quand on touche « Cocher » du personnage ou « Je les ai faites » du bilan. Dans le bilan, l'autre bouton est « Annuler » (la case reste vide), pas « Corriger ». | `domaines/muscu.md` § 45 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |

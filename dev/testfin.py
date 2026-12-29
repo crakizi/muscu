@@ -1,7 +1,8 @@
 # Question de fin de séance (livraison 5 du bloc Exercices, option B choisie par Vuthy le 30/11).
 # Partie module : dev/src/seanceend.js dans Node, mêmes cas que la copie iPhone (mobile/src/data/seance-end.cases.json).
 # Partie moteur et partie écran : l'app web (Playwright), après build.py --local.
-# Lancer depuis dev/ : python3 testfin.py [module] [moteur] [ecran]   (sans argument : tout)
+# Lancer depuis dev/ : python3 testfin.py [module] [moteur] [ecran]   (sans argument : module et moteur)
+# « ecran » = l'ancienne fenêtre de fin, toutes les cases cochées : remplacée le 28/12 par « On s'arrête là ? » et « Ce qu'il restait » (testfinseance.py)
 import asyncio, json, os, subprocess, sys, time
 D = os.path.dirname(os.path.abspath(__file__))
 NODE = next((p for p in ["/Users/vuthy/.local/node/bin/node", "/usr/local/bin/node", "/opt/homebrew/bin/node"] if os.path.exists(p)), "node")
@@ -232,7 +233,7 @@ async def screen_part(J, pg, fresh):
   await J("(closeSheet(), 0)")
 
 if __name__ == "__main__":
-  parts = sys.argv[1:] or ["module", "moteur", "ecran"]
+  parts = sys.argv[1:] or ["module", "moteur"]
   if "module" in parts: module_part()
   if ("moteur" in parts or "ecran" in parts) and "web_parts" in globals(): asyncio.run(web_parts(parts))
   print(f"{RES['ok']} OK, {len(RES['bad'])} échecs", RES["bad"][:6])

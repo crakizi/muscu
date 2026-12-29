@@ -83,7 +83,7 @@ export type SeanceVM = { follow?: { zone: string; title: string; ago: string } |
   lieuHab?: string | null; today?: string; plateMin?: number | null; uW?: 'kg' | 'lb'; uB?: 'kg' | 'lb'; /* livres : Profil › Unités (20/12) */ recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   creat?: { id: string; title: string; ok: string; later: string } | null; // compléments (19/12) : carte créatine après la séance
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
-    lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; day?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean } };
+    lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; allDone?: { n: number; p: number } | null; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; day?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
 export type Energy = { height: number; weight: number; ex1: number; ex2: number };
 
@@ -336,6 +336,7 @@ export const INJECT = `(function(){
       var sctx = typeof salleCtx === 'function' && typeof lieuJourSet === 'function' ? salleCtx(lieuDuJour()) : null;
       out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal, lieu: sctx ? { id: sctx.lieu, txt: lieuNom(sctx.lieu, 2), hab: lieuHabituel() } : null,
         durBase: durBaseOf(lw, now),
+        allDone: typeof FSX === 'object' ? FSX.allDone() : null, // « Tout est fait » (étape 2) : séries faites sur séries prévues, quand tout est coché
         day: dateKey(new Date(lw.start)), // jour de la séance (modifiable, comme le champ « Date » du web)
         /* échauffement en une case (17/12) : seulement si la séance du programme en prévoit un ; même case que la séance web (warmDone) */
         warm: (P[lw.name] || {}).warmup ? { done: !!lw.warmDone, items: typeof WARMUP_UPPER !== 'undefined' ? WARMUP_UPPER.map(function(x){ return x[0]; }) : [] } : null,
@@ -480,7 +481,44 @@ export const INJECT = `(function(){
         return { name: w.name, start: w.start, sets: n, kcal: typeof workoutKcal === 'function' ? Math.round(workoutKcal(w)) : null, lines: r ? r.lines : null,
           dur: typeof wDurMs === 'function' ? wDurMs(w) : null, unchecked: typeof uncheckedInfo === 'function' ? uncheckedInfo() : null }; },
       finishLive: function(keep, opt){ var w0 = liveWorkout(), id = w0 && w0._id, ok = finishLive(Array.isArray(keep) && typeof applyChanges === 'function' ? keep : !!keep && keep.length !== 0, opt), f = id ? Store.get(id) : null; // keep : cases cochées (liste de clés), sinon oui / non ; kcal après « Marquer faites »
-        return { ok: !!ok, kcal: f && typeof workoutKcal === 'function' ? Math.round(workoutKcal(f)) : null }; },
+        return { ok: !!ok, kcal: f && typeof workoutKcal === 'function' ? Math.round(workoutKcal(f)) : null, id: f && !f.live ? id : null, past: !!(w0 && w0.past) }; },
+      // la fin de la séance (étape 2, 28/12) : le moteur est dans l'app web (FSX, dev/src/finseance.js). App web publiée plus ancienne : fsAsk rend
+      // null et l'écran « Terminer la séance ? » d'avant reste. Une fenêtre au plus, enregistrée tout de suite, « Annuler », « Ce qu'il restait ».
+      fsOn: function(){ return typeof FSX === 'object'; },
+      fsAsk: function(){ return typeof FSX === 'object' ? FSX.ask() : null; },
+      fsGo: function(at){ return typeof FSX === 'object' ? FSX.go(at || 0) : null; },
+      fsTog: function(key, ok){ return typeof FSX === 'object' ? FSX.tog(String(key), !!ok) : null; },
+      fsUndo: function(){ return typeof FSX === 'object' ? FSX.undo() : false; },
+      fsLock: function(){ return typeof FSX === 'object' ? FSX.lock() : false; },
+      fsClose: function(){ return typeof FSX === 'object' ? FSX.close() : false; },
+      fsDrop: function(){ return typeof FSX === 'object' ? FSX.drop() : false; },
+      fsBack: function(){ return typeof FSX === 'object' ? FSX.back() : false; },
+      fsForgot: function(){ return typeof FSX === 'object' ? FSX.forgot() : null; },
+      fsStill: function(){ return typeof FSX === 'object' ? FSX.still() : false; },
+      fsMiss: function(i){ return typeof FSX === 'object' ? FSX.miss(+i) : null; },
+      fsTick: function(i, id, ok){ return typeof FSX === 'object' ? FSX.tick(+i, String(id), !!ok) : false; },
+      // « Bien joué ! » et cartes à partager (24/12, data/cartes.ts) : la séance enregistrée et les meilleures séries d'avant, relues par son
+      // identifiant ; ne change rien. Marche avec l'app web en ligne, même plus ancienne (mêmes données que crData, dev/src/finvue.js)
+      finData: function(id){ var w = id ? Store.get(id) : null; if (!w || w.live) return null;
+        var sts = function(e){ return typeof statSets === 'function' ? statSets(e) : (e.sets || []).filter(function(s){ return !s.wu; }); };
+        var old = workouts().filter(function(x){ return !x.live && x._id !== id && x.start < w.start; }), P = {}, mon = function(t){ var x = new Date(t); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x.getTime(); };
+        (w.ex || []).forEach(function(e){ P[e.id] = []; });
+        old.forEach(function(x){ (x.ex || []).forEach(function(e){ if (P[e.id]) recVs(sts(e)).forEach(function(s){ P[e.id].push({ w: s.w, r: s.r, sec: s.sec, km: s.km, d: x.start }); }); }); });
+        var cks = Store.ids('card-').map(function(k){ return { c: Store.get(k), w: Store.get(k.slice(5)) }; }).filter(function(x){ return x.w && !x.w.live && x.w.start < w.start && (x.w.ex || []).some(function(e){ return sts(e).length; }); }).sort(function(a, b){ return a.w.start - b.w.start; }); // cartes déjà gagnées
+        var mus = function(k){ var x = getEx(k); return (x.focus || x.prim || []).map(function(m){ return (MUSCLES[m] || [])[1]; }).filter(Boolean); };
+        var ms = !(w.end > w.start) ? null : typeof sxDurMs === 'function' ? sxDurMs(w, w.end) : w.end - w.start, nx = typeof progNext === 'function' ? progNext() : null, C = profile().card || {};
+        return { id: id, name: w.name || 'Séance', day: fmtDay(dateKey(new Date(w.start))), now: Date.now(), lb: typeof uW === 'function' && uW() === 'lb', durMs: ms != null && ms >= 30000 ? ms : null, n: old.length + 1,
+          first: old.reduce(function(a, x){ return Math.min(a, x.start); }, w.start), last: old.reduce(function(a, x){ return Math.max(a, x.start); }, 0) || null, start: w.start, won: Store.get('card-' + id) || null, prev: cks.map(function(x){ return x.c; }), week: old.filter(function(x){ return mon(x.start) === mon(w.start); }).length + 1,
+          next: nx ? { name: nx.name, rest: nx.rest == null ? null : nx.rest } : null, opts: { sq: !!C.sq, tr: !!C.tr, bw: !!C.bw, hide: !!C.hide, show: !!C.show, who: String(C.who || ''), m: String(C.m || ''), np: !!C.np },
+          ex: (w.ex || []).map(function(e){ var L = P[e.id]; return { id: e.id, name: getEx(e.id).name, mt: typeof mtOf === 'function' ? mtOf(e.id) : 'wr', mus: mus(e.id), all: L.length ? bestsF(L) : null, year: L.length ? bestsF(L, w.start - 365 * 864e5) : null,
+            sets: sts(e).map(function(s){ var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.wu) o.wu = true; if (s.k) o.k = s.k; if (s.rp) o.rp = s.rp; return o; }) }; }) }; },
+      // la carte gagnée, rangée à part (card-<séance>, comme ckWin et ckOpen de dev/src/finvue.js) ; déjà gagnée : la même. La séance n'est pas touchée
+      cardWin: function(id, c){ var k = 'card-' + id, w = Store.get(id); if (!Store.get(k) && c && w && !w.live) Store.set(k, Object.assign({}, c, { at: Date.now() })); return Store.get(k) || null; },
+      cardOpen: function(id){ var k = 'card-' + id, c = Store.get(k); if (c && !c.o) Store.set(k, Object.assign({}, c, { o: Date.now() })); return Store.get(k) || null; },
+      // copie réduite de la photo de couverture pour « Mes cartes » (page web, même téléphone, rien n'est envoyé) ; null = retirée
+      cardPhoto: function(id, p){ if (typeof cpRecu !== 'function') return false; cpRecu(id, p); return true; },
+      // choix des cartes (fond, format, charges, nom) : gardés dans le profil, comme sur le web
+      cardOpts: function(o){ var p = JSON.parse(JSON.stringify(Store.get('profile', {}) || {})); p.card = Object.assign({}, p.card || {}, o || {}); Store.set('profile', p); return true; },
       // livraison C : pause, durée, proposition de pause, note, réglages de cette séance, supersets, séance fermée toute seule
       pause: function(since){ return typeof wPauseNow === 'function' ? wPauseNow(since) : false; },
       resume: function(){ return typeof wResume === 'function' ? wResume() : false; },

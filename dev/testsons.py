@@ -29,7 +29,7 @@ async def main():
         try: return json.loads(await pg.evaluate(f"JSON.stringify({x}) ?? 'null'"))
         except Exception as e: return f"ERREUR {str(e)[:220]}"
       async def A(x): return await J(f"(() => {{ {x}; return 1; }})()")
-      async def click(sel, wait=250): await pg.click(sel); await pg.wait_for_timeout(wait)
+      async def click(sel, wait=250): await pg.evaluate("typeof S === 'object' && S.tab === 'fin' && typeof fsNew === 'number' ? new Promise(r => setTimeout(r, Math.max(0, 620 - (performance.now() - fsNew)))) : 0"); await pg.click(sel); await pg.wait_for_timeout(wait)
       async def shot(name): await pg.screenshot(path=SH + name + ".png")
       await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
       await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()")
@@ -173,7 +173,7 @@ async def main():
       await A("setProfileKeys({ voice: false, voiceAsked: false })")
       check("voix jamais proposée + une séance finie → à proposer", await J("voiceDue()") is True)
       await A("S.tab = 'workout'; render(); ACT.startW({ dataset: { v: Object.keys(program())[0] } })"); await pg.wait_for_timeout(300)
-      await A("ACT.finishW()"); await pg.wait_for_timeout(3200)
+      await A("ACT.finishW()"); await pg.wait_for_timeout(300); await click("[data-act=finEnd]"); await pg.wait_for_timeout(3200) # la question vient après « Terminé » (24/12)
       st = await pg.inner_text("#sheet")
       check("fin de séance : « Tu veux que l'appli te parle pendant le repos ? » Oui, essayer / Non merci", all(x in st for x in ["Tu veux que l'appli te parle pendant le repos ?", "Oui, essayer", "Non merci"]), st[:200])
       await shot("web_6_voix_clair")
