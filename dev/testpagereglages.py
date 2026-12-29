@@ -37,7 +37,7 @@ async def main():
       async def shot(n):
         await A("document.querySelectorAll('.rgundo,.toast').forEach(x => x.remove()); window.scrollTo(0,0)")
         for m in ("clair", "sombre"):
-          await A(f"document.documentElement.classList.toggle('dark', {str(m == 'sombre').lower()})"); await pg.wait_for_timeout(80); await pg.screenshot(path=f"{SH}{n}-{m}.png")
+          await A(f"document.documentElement.classList.toggle('dark', {str(m == 'sombre').lower()})"); await pg.wait_for_timeout(500); await pg.screenshot(path=f"{SH}{n}-{m}.png")
         await A("applyTheme()")
       await pg.goto(f"http://localhost:{PORT}/{PAGE}"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500)
       await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(700)

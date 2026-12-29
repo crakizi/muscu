@@ -1,7 +1,7 @@
 /* ===================== Réglages et Profil en lignes (lot 3, 28/12, reglages.js) — couleurs : jetons du thème seulement ===================== */
-:root{--rg-ic:var(--mus-hero,#6B2737);--rg-on:var(--mus-hero,#6B2737);--rg-surOn:#fff}html.dark{--rg-ic:var(--mus-action-dk);--rg-on:var(--mus-action-dk);--rg-surOn:var(--mus-on-dk)}
+:root{--rg-ic:var(--mus-accent);--rg-on:var(--mus-hero);--rg-surOn:#fff}html.dark{--rg-ic:var(--mus-action-dk);--rg-on:var(--mus-action-dk);--rg-surOn:var(--mus-on-dk)}
 .rggear{width:46px;height:46px;border-radius:50%;padding:0;background:var(--card);color:var(--rg-ic);box-shadow:var(--elev-1,none);display:grid;place-items:center;flex:none}
-.rgtop{align-items:center}.rgtop h1{margin:0}
+.rgtop{align-items:center;margin-bottom:12px}.rgtop h1{margin:0}
 .rgic{width:24px;height:24px;flex:none;color:var(--rg-ic)}
 .rgpage{padding-bottom:80px}/* la barre « Annuler » ne cache jamais la dernière ligne */
 .rghd{display:flex;align-items:center;gap:4px;margin-bottom:10px}.rghd h1{margin:0;min-width:0;overflow-wrap:anywhere}
@@ -18,7 +18,7 @@
 .rgpage .rgi{width:44px;height:44px;margin:-6px auto -6px -10px;padding:0;background:none;color:var(--rg-ic);box-shadow:none;font:700 13px/1 Georgia,serif;position:relative;flex:none}
 .rgi::before{content:"";position:absolute;inset:12px;border:1.6px solid currentColor;border-radius:50%}.rgrow:has(.rgi) .rgl{flex:0 1 auto}
 .rgsub{padding:4px 14px 14px;background:color-mix(in srgb,var(--chip) 45%,var(--card))}.rgsub p{margin:10px 0 0;line-height:1.45}.rgsub.nu{background:none;padding:0 14px}
-.rgseg{margin:8px 0 0}.rgseg button{min-height:42px}.rgnu .rgseg{margin:0 0 14px}
+.rgseg{margin:8px 0 0}.rgseg button{min-height:42px}.rgseg button{transition:none}html.dark .rgseg button.on{background:color-mix(in srgb,var(--rg-on) 28%,var(--card))}.rgnu .rgseg{margin:0 0 14px}
 .rgchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rgchips.sc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px}.rgchips.sc::-webkit-scrollbar{display:none}
 .rgpage .rgchips button{flex:none;background:var(--chip);color:var(--txt);border-radius:99px;padding:0 15px;min-height:44px;font-size:15px;font-weight:600;box-shadow:none}.rgpage .rgchips button.on{background:var(--rg-on);color:var(--rg-surOn)}
 .rgsr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;border-top:1px solid var(--line)}.rgsr:first-child{border-top:0}.rgsr b{font-size:16px;font-weight:600}.rgsr select{width:auto;max-width:60%;min-height:44px}

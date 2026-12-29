@@ -85,7 +85,7 @@ async def main():
       async def upload(path, wait=600):
         await pg.locator("input[data-recup=file]").last.set_input_files(path); await pg.wait_for_timeout(wait)
       async def go_recup():
-        await A("if (S.sheet) closeSheet(); S.imp = null; ACT.tab({ dataset: { v: 'profile' } })"); await pg.wait_for_timeout(250)
+        await A("if (S.sheet) closeSheet(); S.imp = null; rgGo('compte')"); await pg.wait_for_timeout(250)
         await pg.locator("[data-act=recupGo]").first.scroll_into_view_if_needed(); await click("[data-act=recupGo]")
       WS = "Object.keys(Store.docs).filter(k => k.startsWith('w-') && Store.docs[k]).sort()"
       no_one = lambda t: not re.search(r"\b[Ll]es 1\b|\b1 (séances|exercices|valeurs|records|lignes|reconnus)\b", t)  # « Les 1 séance… »
@@ -130,8 +130,8 @@ async def main():
       check("durées : « 44m », « 1h 5m », « 1:02:03 »", await J("[IMP.dur('44m'), IMP.dur('1h 5m'), IMP.dur('1:02:03')]") == [2640, 3900, 3723])
 
       # ===== 3. Profil › Mes données → étape 1 =====
-      await A("ACT.tab({ dataset: { v: 'profile' } })"); await pg.wait_for_timeout(250)
-      t = await J("document.querySelector('[data-act=donSave]').closest('.card').innerText")
+      await A("rgGo('compte')"); await pg.wait_for_timeout(250)
+      t = await J("document.querySelector('.rgpage').innerText")
       check("Profil › Mes données : « Récupérer mon historique » à côté de Sauvegarder / Restaurer / Tableau pour Excel", all(x in t for x in ["Sauvegarder", "Restaurer", "Tableau pour Excel", "Récupérer mon historique"]), t)
       await go_recup()
       t = await app_txt()
@@ -290,11 +290,11 @@ async def main():
       await shot("i6b-deja-la")
 
       # ===== 8. annuler un import =====
-      await A("ACT.tab({ dataset: { v: 'profile' } })"); await pg.wait_for_timeout(250)
-      t = await J("document.querySelector('[data-act=donSave]').closest('.card').innerText")
+      await A("rgGo('compte')"); await pg.wait_for_timeout(250)
+      t = await J("document.querySelector('.rgpage').innerText")
       check("Profil : le dernier import et « Annuler cet import »", "Import du" in t and "1 séance" in t and "Annuler cet import" in t, t)
       await shot("i7-profil-annuler", "[data-act=recupUndo]")
-      await click(".card [data-act=recupUndo]")
+      await click(".rgpage [data-act=recupUndo]")
       check("annuler : une question claire avant de retirer", "Annuler cet import ?" in await sheet_txt() and "Tes autres séances ne bougent pas" in await sheet_txt())
       check("annuler : « La séance importée le … sera retirée » au singulier", re.search(r"La séance importée le \d\d/\d\d/\d{4} sera retirée", await sheet_txt()) and no_one(await sheet_txt()), await sheet_txt())
       await shot("i7b-annuler")
@@ -306,7 +306,7 @@ async def main():
       check("annulé (tout le lot d'un coup) : plus aucune séance importée", await J("Object.values(Store.docs).filter(w => w && w.imp).length") == 0)
       check("annulé : l'exercice créé par l'import est retiré (il ne sert plus)", await J(f"customEx()[{json.dumps(cx[0]['id'])}].deleted") is True)
       check("annulé : les séances d'avant sont toutes là", set(w0) <= set(await J(WS)))
-      check("annulé : plus proposé dans le Profil", "Annuler cet import" not in await J("(ACT.tab({ dataset: { v: 'profile' } }), document.querySelector('[data-act=donSave]').closest('.card').innerText)"))
+      check("annulé : plus proposé dans le Profil", "Annuler cet import" not in await J("(rgGo('compte'), document.querySelector('.rgpage').innerText)"))
 
       # un exercice créé par l'import, puis ajouté à un programme : l'annulation ne le retire pas
       await A("S.imp = null; recupText('Date;Exercice;Poids (kg);Reps\\n05/05/2022;Exo de mon carnet;20;8', 'c.csv'); const n = S.imp.plan.names[0]; S.imp.map[n] = { id: null, sure: true, create: { grp: 'jambes' } }; recupCommit()")
@@ -378,7 +378,7 @@ async def main():
       check("devine aussi par le contenu : la vraie colonne de date, les noms d'exercices, un tableau sans titres", g[0] == {"date": 1, "exercice": 2, "reps": 3, "charge": 4} and g[1] == {"date": 0, "exercice": 1}, g)
 
       # ===== 10. aller-retour : notre « Tableau pour Excel » → notre import =====
-      await A("S.imp = null; ACT.tab({ dataset: { v: 'profile' } })"); await pg.wait_for_timeout(250)
+      await A("S.imp = null; rgGo('compte')"); await pg.wait_for_timeout(250)
       await pg.locator("[data-act=donCsv]").scroll_into_view_if_needed(); await click("[data-act=donCsv]")
       async with pg.expect_download() as dl: await pg.click("#sheet [data-act=donCsvGo][data-v=seances]")
       d = await dl.value; pc = os.path.join(TMP, d.suggested_filename); await d.save_as(pc)
@@ -412,7 +412,7 @@ async def main():
             fort[n] = max(fort.get(n, 0), w * (1 + r / 30))
             rows.append(f'{t0:%Y-%m-%d %H:%M:%S},"Séance {"ABC"[wk % 3]}",{rnd.randrange(45, 90)}m,"{n}",{k},{w},{r},0,0,"","",')
       pg_f = os.path.join(TMP, "gros-export.csv"); open(pg_f, "w", encoding="utf-8").write("\n".join(rows))
-      await A("S.imp = null; ACT.tab({ dataset: { v: 'profile' } })"); await pg.wait_for_timeout(200)
+      await A("S.imp = null; rgGo('compte')"); await pg.wait_for_timeout(200)
       avant = await J("Object.fromEntries(Object.keys(Store.docs).filter(k => Store.docs[k] != null && k !== 'imports').sort().map(k => [k, Store.docs[k]]))"); 
       deja = await J("workouts().filter(w => w.imp).length"); ref = await J(RENDUS)
       await go_recup()

@@ -118,7 +118,7 @@ const RG_PAGES = {
     { h: "Mes données", r: [{ id: "save", ic: "down", l: "Sauvegarder", act: "donSave", kw: "sauvegarde exporter" }, { id: "restore", ic: "up", l: "Restaurer", act: "donRestore", kw: "sauvegarde importer" }, { id: "csv", ic: "table", l: "Tableau pour Excel", act: "donCsv", kw: "csv exporter" },
       { id: "histo", ic: "back", l: "Récupérer mon historique", act: "recupGo", av: "profile", kw: "importer autre appli" },
       typeof SP !== "undefined" && SP.clientId() && { id: "spotify", ic: "music", l: "Spotify", v: SP.tok() ? "Connecté" : "", act: SP.tok() ? "spLogout" : "spLogin", kw: "musique" },
-      typeof aiKeysHTML === "function" && { id: "cles", ic: "key", l: "Clés des photos et de l'analyse", to: "cles" }], f: rgDataLine() },
+      typeof aiKeysHTML === "function" && { id: "cles", ic: "key", l: "Clés des photos et de l'analyse", to: "cles" }], f: `« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi. <button class="linkbtn" data-act="exportData">Copier en texte</button><br>${rgDataLine()}` },
     on && { r: [{ id: "out", ic: "out", l: "Se déconnecter", act: "logout" }, { id: "outall", ic: "out", l: "Se déconnecter de tous mes appareils", act: "logoutAll" }] }]; },
     html: s => `${rgConn() || typeof syncCardHTML !== "function" ? "" : syncCardHTML()}${typeof ACC !== "undefined" ? ACC.cardHTML() : ""}${s}${rgImportHTML()}${rgConn() ? `<button class="rgdel" data-act="mcDel">Supprimer mon compte</button>` : ""}` },
   cles: { t: "Photos et analyse", up: "compte", s: () => [], html: () => (typeof aiKeysHTML === "function" ? aiKeysHTML() : "") },

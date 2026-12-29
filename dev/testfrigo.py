@@ -281,8 +281,8 @@ async def beaucoup(t):
   check("Valider : les 3 choix et l'heure gardés", c["jr"] and c["ac"] and c["notif"] == "07:15", c)
   check("web : on dit que la notification n'existe que dans l'app iPhone", "app iPhone" in " ".join(await t.pg.locator(".toast").all_inner_texts()))
   N = await t.J("notifData().frigo.matin"); check("notification du matin : l'heure et seulement les jours à finir", N["h"] == "07:15" and [d["names"] for d in N["days"]] == [["épinards frais"], ["blanc de poulet"], ["yaourt grec"], ["bananes"]], N)
-  await t.A("ACT.tab({ dataset: { v: 'profile' } })"); await t.click("[data-act=fgRegl]"); x = await t.txt(); check("Profil › Frigo : les mêmes choix, modifiables", "Dans le Journal" in x and "Sur l'Accueil" in x and await t.n("[data-act=fgRegT][aria-checked=true]") == 3, x)
-  await t.click("[data-act=fgRegT][data-k=notif]"); await t.click("[data-act=fgRegT][data-k=ac]"); check("éteints depuis les réglages", await t.J("[fgCfg().notif, fgCfg().ac, notifData().frigo.matin]") == [None, False, None]); await t.click(".fgback"); check("retour au Profil", await t.J("S.tab") == "profile")
+  await t.A("rgGo('nutrition')"); await t.click("[data-act=fgRegl]"); x = await t.txt(); check("Réglages › Nutrition › Frigo : les mêmes choix, modifiables", "Dans le Journal" in x and "Sur l'Accueil" in x and await t.n("[data-act=fgRegT][aria-checked=true]") == 3, x)
+  await t.click("[data-act=fgRegT][data-k=notif]"); await t.click("[data-act=fgRegT][data-k=ac]"); check("éteints depuis les réglages", await t.J("[fgCfg().notif, fgCfg().ac, notifData().frigo.matin]") == [None, False, None]); await t.click(".fgback"); check("retour à Réglages › Nutrition", await t.J("[S.tab, S.rgP]") == ["reglages", "nutrition"])
   await t.A("setProfileKeys({ notifOff: true }); ACT.fgRegl(); fgCfgSet({ notif: '08:00' }); render()"); check("« Couper toutes les notifications » : dit clairement, rien n'est promis", "rien ne partira" in await t.txt() and await t.J("notifData().off") is True)
 
 @section

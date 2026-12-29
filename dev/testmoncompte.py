@@ -67,7 +67,7 @@ async def main():
         except Exception: pass
         await pg.wait_for_timeout(80)
       print(f"  (attente dépassée : {x})"); return False
-    async def profil(pg): await pg.evaluate("(() => { if (S.sheet) closeSheet(); ACT.tab({ dataset: { v: 'profile' } }); })()"); await pg.wait_for_timeout(200)
+    async def profil(pg): await pg.evaluate("(() => { if (S.sheet) closeSheet(); rgGo('compte'); })()"); await pg.wait_for_timeout(200)
     async def login(pg, who, pw=None): await profil(pg); await pg.fill("#auEmail", who + "@exemple.test"); await pg.fill("#auPass", pw or "essai-" + who); await pg.click("[data-act=login]"); return await until(pg, f"Sync.sess() && Sync.sess().user.id === 'id-{who}' && Store.lastSync", 6000)
     async def note(pg, who): await pg.evaluate(f"(() => {{ Store.set('d-2031-01-05', {{ entries: [], acts: [], notes: 'jour de {who}', weight: 80 }}); }})()"); await pg.evaluate("Sync.run(true)"); await until(pg, "!Object.keys(Store.meta.dirty).length")
     sheet = lambda pg: pg.inner_text("#sheet")

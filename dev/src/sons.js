@@ -102,7 +102,7 @@ function sndRestEnd() {
 function sndCountTick(left) {
   const c = sndCfg(); if (c.off || !c.count || left < 1 || left > 5 || REST.cdLast === left) return; REST.cdLast = left;
   if (c.alert === "son") { if (c.voice) sndSay(String(left), c); else sndPlay("tick", sndVol(c)); }
-  vib(40);
+  if (c.restVib) vib(40);
 }
 const sndCountOn = () => { const c = sndCfg(); return !c.off && c.count; };
 // série cochée (son éteint, vibration allumée au départ)

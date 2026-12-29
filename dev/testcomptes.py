@@ -115,7 +115,7 @@ async def main():
       async def go(s, path="/"): await s.pg.goto(BASE + path); await s.ready()
       async def reload(s): await s.pg.reload(); await s.ready()
       async def txt(s): return await s.pg.inner_text("body")
-      async def profil(s): await s.do("if (S.sheet) closeSheet(); ACT.tab({ dataset: { v: 'profile' } })"); await s.wait(200)
+      async def profil(s): await s.do("if (S.sheet) closeSheet(); typeof rgGo === 'function' ? rgGo('compte') : ACT.tab({ dataset: { v: 'profile' } })"); await s.wait(200)
       async def login(s, who, act="login", pw=None):
         await s.profil(); await s.pg.fill("#auEmail", who + "@exemple.test"); await s.pg.fill("#auPass", pw or "essai-" + who); await s.pg.click(f"[data-act={act}]"); await (s.pg.click("[data-act=acYes]") if act == "signup" and not ANCIEN else s.wait(0)); await s.until(f"Sync.sess() && Sync.sess().user.id === 'id-{who}' && (Store.lastSync || Store.syncErr)")
       async def logout(s): await s.profil(); await s.pg.click("[data-act=logout]"); await s.wait(150); await s.until("!Sync.sess()")

@@ -48,7 +48,7 @@ async def main():
           await pg.screenshot(path=os.path.join(SHOTS, n + ("-sombre" if dark else "-clair") + ".png"))
         await pg.emulate_media(color_scheme="light"); await A("localStorage.setItem('muscu_theme', 'clair'); applyTheme()")
       async def profil():
-        await A("if (S.sheet) closeSheet(); ACT.tab({ dataset: { v: 'profile' } })"); await pg.wait_for_timeout(300)
+        await A("if (S.sheet) closeSheet(); rgGo('compte')"); await pg.wait_for_timeout(300)
         await pg.locator("[data-act=donSave]").scroll_into_view_if_needed(); await pg.wait_for_timeout(150)
       async def download(sel):
         async with pg.expect_download() as dl: await pg.click(sel)
@@ -63,8 +63,8 @@ async def main():
 
       # ===== 1. la carte du Profil =====
       await profil()
-      t = await J("document.querySelector('[data-act=donSave]').closest('.card').innerText")
-      check("Profil : carte « Mes données » avec Sauvegarder, Restaurer, Tableau pour Excel", all(x in t for x in ["Mes données", "Sauvegarder", "Restaurer", "Tableau pour Excel"]), t)
+      t = await J("document.querySelector('.rgpage').innerText")
+      check("Compte et données : « Mes données » avec Sauvegarder, Restaurer, Tableau pour Excel", all(x in t for x in ["MES DONNÉES", "Sauvegarder", "Restaurer", "Tableau pour Excel"]), t)
       check("l'ancien « Copier une sauvegarde » (texte) est toujours là", await pg.locator("[data-act=exportData]").count() == 1)
       await shot("d1-profil-mes-donnees")
 
