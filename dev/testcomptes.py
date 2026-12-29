@@ -10,7 +10,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
 D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8861")); PART = os.environ.get("PART", ""); OLD = os.environ.get("OLD", "278fea7")
-ANCIEN = bool(os.environ.get("ANCIEN")); BASE = f"http://127.0.0.1:{PORT}"; CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; SHOTS = os.environ.get("SHOTS", "")
+ANCIEN = bool(os.environ.get("ANCIEN")); BASE = f"http://127.0.0.1:{PORT}"; CHROME = os.environ.get("CHROME") or next(c for c in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "C:/Program Files/Google/Chrome/Application/chrome.exe") if os.path.exists(c)); SHOTS = os.environ.get("SHOTS", "")
 RES = {"ok": 0, "bad": []}
 def check(name, cond, info=""):
   print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:500]})" if info != "" and not cond else ""), flush=True)
@@ -72,7 +72,7 @@ class H(SimpleHTTPRequestHandler):
     self.out(404, {})
 
 def build_old():
-  t = tempfile.mkdtemp(prefix="testcomptes-"); subprocess.run(f"git -C '{D}/..' archive {OLD} dev | tar -x -C '{t}'", shell=True, check=True)
+  t = tempfile.mkdtemp(prefix="testcomptes-"); z = os.path.join(t, "dev.zip"); subprocess.run(["git", "-C", os.path.join(D, ".."), "archive", "--format=zip", "-o", z, OLD, "dev"], check=True); shutil.unpack_archive(z, t)
   shutil.copytree(os.path.join(D, "vendor"), os.path.join(t, "dev", "vendor"), dirs_exist_ok=True); r = subprocess.run([sys.executable, "build.py", "--pwa"], cwd=os.path.join(t, "dev"), capture_output=True, text=True); assert r.returncode == 0, r.stderr[-600:]
   return os.path.join(t, "dev", "dist")
 

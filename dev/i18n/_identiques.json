@@ -327,7 +327,8 @@
   "🔔 Notifications",
   "Public Health England. 2021. McCance and Widdowson's Composition of foods integrated dataset (CoFID).",
   "Contains public sector information licensed under the Open Government Licence v3.0.",
-  "Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0, Deutsche Nährstoffdatenbank. Karlsruhe."
+  "Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0, Deutsche Nährstoffdatenbank. Karlsruhe.",
+  "+{0} min"
  ],
  "en": [
   "Alternatives",
@@ -402,7 +403,10 @@
   "Simple",
   "simple",
   "Version {0}",
-  "Version {s}"
+  "Version {s}",
+  "+{0} rep",
+  "+{0} reps",
+  "{0} reps ({1})"
  ],
  "es": [
   "Miel",
@@ -500,7 +504,10 @@
   "Pull-through",
   "variante de {s}",
   "Simple",
-  "simple"
+  "simple",
+  "+{0} rep",
+  "+{0} reps",
+  "{0} reps ({1})"
  ],
  "es-MX": [
   "Tortilla española",

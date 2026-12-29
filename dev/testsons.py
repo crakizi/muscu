@@ -178,8 +178,8 @@ async def main():
       check("profil : seulement des champs ajoutés, rien d'effacé", all(p1.get(k) == v for k, v in p0.items() if k not in ("restAlert",)), [k for k, v in p0.items() if p1.get(k) != v])
 
       # ---- captures en sombre ----
-      await A("localStorage.setItem('muscu_theme', 'sombre'); applyTheme(); ACT.tab({ dataset: { v: 'profile' } })"); await A(SPY)
-      await click("[data-act=sndGo][data-v=profile]"); await shot("web_1_sons_sombre")
+      await A("localStorage.setItem('muscu_theme', 'sombre'); applyTheme(); rgGo('sons')"); await A(SPY)
+      await pg.wait_for_timeout(300); await shot("web_1_sons_sombre")
       await A("restStart('squat'); REST.end = Date.now() + 4600; REST.total = 90; restTick()"); await pg.wait_for_timeout(500)
       await pg.screenshot(path=SH + "web_3_decompte_sombre.png", clip={"x": 0, "y": 600, "width": 390, "height": 244}); await A("restStop()")
       await A("ACT.tab({ dataset: { v: 'notifs' } })"); await shot("web_4_notifications_sombre")

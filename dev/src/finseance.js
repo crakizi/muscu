@@ -136,7 +136,7 @@ function fsCardBtnsHTML() {
     ${f.coul ? `<div class="fcseg" role="radiogroup" aria-label="Couleur de la carte">${p ? seg("photo", !o.bw && !o.np, "Ma photo") : `<label tabindex="0">Ma photo<input type="file" accept="image/*" data-couv hidden></label>`}${seg("coul", !o.bw && (!p || o.np), "Couleur")}${seg("bw", !!o.bw, "Noir et blanc")}</div>` : ""}`;
 }
 // la carte du bilan (finvue.js). « Couleur » met la photo de côté sans la retirer (choix gardé : np)
-const fsCardHTML = () => `<div class="fincard">${ckPic(S.fin.id)}${fsCardBtnsHTML()}</div>`;
+const fsCardHTML = () => `<div class="fincard">${ckPic(S.fin.id, { ronds: true })}${fsCardBtnsHTML()}</div>`;
 
 // ---------- pendant la séance : « Tout est fait » et le personnage qui voit l'oubli ----------
 function fsDoneHTML(w) { const d = fsAllDone(w); return d ? `<div class="sdone" role="status"><span class="grow"><b>Tout est fait</b><span>${d.n} séries sur ${d.p}</span></span><button data-act="svFinish">Terminer</button></div>` : ""; }

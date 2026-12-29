@@ -122,7 +122,7 @@ async def screens(b, pg, errs):
   ws0 = await J("Object.keys(Store.docs).filter(k => k.startsWith('w-')).sort().map(k => JSON.stringify(Store.docs[k])).join('|')")
   days0 = await J("Object.keys(Store.docs).filter(k => k.startsWith('d-')).sort().map(k => Store.docs[k].weight || 0)")
   await A("ACT.tab({ dataset: { v: 'profile' } })"); await pg.wait_for_timeout(250)
-  await click("[data-act=rgOpen]", 200); prof = await pg.inner_text(".rgrow[data-id=langue]")
+  await click("#app [data-act=rgOpen]", 300); prof = await pg.inner_text(".rgrow[data-id=langue]")
   check("Réglages : ligne « Langue et unités … kg »", "Langue et unités" in prof and "kg" in prof, prof)
   # ---- 2. Profil › Unités ----
   await click(".rgrow[data-id=langue]", 300)
@@ -131,7 +131,7 @@ async def screens(b, pg, errs):
   await click(".rgrow[data-id=uw] .rgl"); await click("[data-act=rgPick][data-id=uw][data-v=lb]", 300)
   check("charges en lb, poids du corps toujours en kg", await J("[uW(), uB(), Store.get('profile').uW, Store.get('profile').uB ?? null]") == ["lb", "kg", "lb", None])
   await A("rgGo('seance', 'barres')"); await pg.wait_for_timeout(150); t = await pg.inner_text(".rgrow[data-id=barres]")
-  check("en lb : barre 45 lb, disques 45, 35, 25, 10, 5 et 2,5 lb", "45 lb" in t and await J("platesList()") == [45, 35, 25, 10, 5, 2.5], [t, await J("platesList()")])
+  check("en lb : barre 45 lb, disques 45, 35, 25, 10, 5 et 2,5 lb", "45 lb" in t and await J("UNI.PLATES") == [45, 35, 25, 10, 5, 2.5], [t, await J("UNI.PLATES")])
   await shot("1-profil-unites")
   # ---- 3. séance en lb (Paris : la proposition symétrique « Passer en kg ? » arrive une fois) ----
   await A("ACT.tab({ dataset: { v: 'workout' } })"); await pg.wait_for_timeout(200)

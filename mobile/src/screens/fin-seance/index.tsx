@@ -78,8 +78,8 @@ export function FinSeanceEcran() {
   if (!cur) return <View style={[s.page, { backgroundColor: L.page, justifyContent: 'flex-end', padding: 16, paddingBottom: ins.bottom + 16 }]}><Pressable onPress={end} style={[s.btn, relief.bouton(L)]} accessibilityRole="button"><Text style={[s.btnT, { color: L.surBouton }]}>{tt('Terminé')}</Text></Pressable></View>;
 
   const F = crFin(cur.d), won = cur.d.won, card = won ? crGagne(cur.d, won, { hide: o.hide }) : null;
-  const np = !!o.np || !photo, draw = (p: Photo | null = photo ?? null) => cdCard(card!, { m: o.m, sq: o.sq, bw: o.bw, who: o.show ? o.who.trim() : '', photo: np && p === photo ? null : p, ill: kettleIll() });
-  const cw = Math.max(210, Math.min(W.width * 0.66, (W.height - ins.top - ins.bottom - 356) * 9 / 16, 330)), g = card ? draw() : null;
+  const np = !!o.np || !photo, draw = (p: Photo | null = photo ?? null, ronds = false) => cdCard(card!, { m: o.m, sq: o.sq, ronds, bw: o.bw, who: o.show ? o.who.trim() : '', photo: np && p === photo ? null : p, ill: kettleIll() });
+  const cw = Math.max(210, Math.min(W.width * 0.66, (W.height - ins.top - ins.bottom - 356) * 9 / 16, 330)), g = card ? draw() : null, vu = card ? draw(photo ?? null, true) : null; // g : l'image partagée ; vu : à l'écran, les textes s'arrêtent avant les deux ronds
   const set = (p: Partial<CardOpts>) => { Haptics.selectionAsync(); const v = { ...o, ...p }; setO(v); FinSeance.opts(v); call('cardOpts', p).catch(() => {}); }; // choix gardé pour la prochaine fois
   const share = async () => { // la feuille de partage du téléphone, directement
     if (busy || !g || !big.current) return; setBusy(true); if (undo) lock();
@@ -107,9 +107,9 @@ export function FinSeanceEcran() {
       <ScrollView contentContainerStyle={[s.wrap, { paddingTop: ins.top + 14, paddingBottom: ins.bottom + 176 }]}>
         <Text style={[s.h, { color: L.texte }]} accessibilityRole="header">{tt(F.empty ? 'Séance enregistrée' : 'Bien joué !')}</Text>
         {F.empty && <View style={[s.more, relief.bulle(L)]}><Text style={[s.moreV, { color: L.doux }]}>{tt('Aucune série notée cette fois.')}</Text></View>}
-        {!!g && !!card && (
+        {!!vu && !!card && (
           <View style={[s.card, { width: cw, marginBottom: coul ? 34 : 12, boxShadow: [{ offsetX: 0, offsetY: 18, blurRadius: 44, color: L.bulleOmbre }, { offsetX: 0, offsetY: 0, blurRadius: 60, color: L.boutonLueur }] }]}>
-            <View style={s.clip} accessible accessibilityRole="image" accessibilityLabel={[card.top, `${card.big} ${card.unit}`.trim(), card.name, card.l1, card.l2].filter(Boolean).join(', ')}><CarteSvg g={g} width={cw} /></View>
+            <View style={s.clip} accessible accessibilityRole="image" accessibilityLabel={[card.top, `${card.big} ${card.unit}`.trim(), card.name, card.l1, card.l2].filter(Boolean).join(', ')}><CarteSvg g={vu} width={cw} /></View>
             {!coul && (
               <View style={s.ronds}>
                 <Pressable onPress={() => setPho(true)} style={[s.rond, { backgroundColor: L.rondCarte }]} accessibilityRole="button" accessibilityLabel={tt(photo ? 'Ma photo : la cadrer, la changer ou la retirer' : 'Ajouter ma photo')}><Appareil color={L.surRondCarte} /></Pressable>
