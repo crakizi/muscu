@@ -235,17 +235,19 @@ async def main():
       ft = await pg.inner_text(".sheet"); check("fiche exercice (muscles ciblés, variantes)", "Ciblé" in ft and "Variantes" in ft)
       await shot("12_fiche_exercice.png"); await pg.evaluate("closeSheet()")
       # terminer → lien nutrition
-      # « Terminer la séance » (livraison 5) : s'il y a des changements, une fenêtre propose « Terminer, juste aujourd'hui »
+      # « Terminer » (étape 2, 28/12) : au plus une petite fenêtre, la séance est enregistrée tout de suite ; les changements du jour
+      # attendent dans « Ce qu'il restait », aucune case cochée : le programme ne doit pas bouger
+      tpl0 = await pg.evaluate("JSON.stringify(program())")
       await pg.click("#app button[data-act=svFinish]"); await pg.wait_for_timeout(400)
-      # une case par changement (17/12) : « juste aujourd'hui » = tout décocher puis « Terminer » ; le programme ne doit pas bouger
-      tpl0 = await pg.evaluate("JSON.stringify(program())"); n = await pg.locator(".sheet [data-act=finTog]").count()
-      for k in range(n): await pg.click(f".sheet [data-act=finTog] >> nth={k}")
-      await pg.click(".sheet [data-act=finishKeep]" if n else ".sheet [data-act=finishOnly]"); await pg.wait_for_timeout(400)
-      check("fin de séance, tout décoché : programme inchangé", n > 0 and await pg.evaluate("JSON.stringify(program())") == tpl0 and not await pg.evaluate("!!liveWorkout()"), n)
+      if await pg.locator(".sheet [data-act=fsGo]").count(): await pg.click(".sheet [data-act=fsGo]"); await pg.wait_for_timeout(400)
+      n = await pg.evaluate("S.fin && S.fin.lines ? S.fin.lines.filter(l => l.k === 'ch').length : 0")
+      check("fin de séance, rien de coché : programme inchangé", n > 0 and await pg.evaluate("JSON.stringify(program())") == tpl0 and not await pg.evaluate("!!liveWorkout()"), n)
       post = await ev("[dayTypeInfo(todayKey()), dayTargets(todayKey()).kcal, workouts()[0]]")
       check("séance terminée et enregistrée (sans pend ni pendV)", not post[2]["live"] and post[2]["end"] and len(post[2]["ex"]) == 1 and "pendV" not in post[2] and all("pend" not in e for e in post[2]["ex"]))
       check("séance faite → jour muscu (fait)", post[0] == {"type": "muscu", "src": "fait"}, f"avant {pre[0]}")
       check("objectif du jour mis à jour", post[1] > pre[1] if pre[0]["type"] == "repos" else post[1] == pre[1] if pre[0]["type"] in ("muscu", "sport") else post[1] > pre[1], f"{pre[1]} → {post[1]}")
+      await pg.evaluate("setProfileKeys({ voiceAsked: true })")  # « Tu veux que l'appli te parle ? » s'ouvre 2,7 s après « Terminé » : sur un ordinateur lent, elle couvrait le clic suivant
+      await pg.click("[data-act=finEnd]"); await pg.wait_for_timeout(200) # « Bien joué ! » (24/12) : « Terminé » ramène les onglets
       await tab("today"); check("pastille « Jour muscu · fait »", "Jour muscu" in await pg.inner_text(".dtpill") and "fait" in await pg.inner_text(".dtpill"))
       # générateur de programme
       # bloc 2 (01/12) : le générateur est dans Explorer (« Fait pour moi ») et dans Mes programmes (« ＋ »)

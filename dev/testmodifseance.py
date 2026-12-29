@@ -7,7 +7,7 @@
 import asyncio, json, os, re, socket, subprocess, sys, time
 
 D = os.path.dirname(os.path.abspath(__file__)); PWA = bool(os.environ.get("PWA")); PAGE = "dist/index.html" if PWA else "index.local.html"
-PORT = int(os.environ.get("PORT", "8841")); SHOTS = os.environ.get("SHOTS", ""); CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+PORT = int(os.environ.get("PORT", "8841")); SHOTS = os.environ.get("SHOTS", ""); CHROME = os.environ.get("CHROME") or ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" if sys.platform == "darwin" else "C:/Program Files/Google/Chrome/Application/chrome.exe")
 RES = {"ok": 0, "bad": []}; LOW, SEEN = [], []
 def check(name, cond, info=""):
   print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:3000]})" if info != "" and not cond else ""))
@@ -313,4 +313,4 @@ async def main():
   finally: srv.terminate()
   print(f"\n{RES['ok']} OK, {len(RES['bad'])} KO"); [print("  KO :", x) for x in RES["bad"]]
   sys.exit(1 if RES["bad"] else 0)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main()) # LOOK et pont() servent aussi à testcartes.py

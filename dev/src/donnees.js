@@ -89,6 +89,7 @@ const DON_LAB = { profile: "ton profil", program: "ton programme", settings: "te
 function donLabel(k, v) {
   if (k.startsWith("w-") && v) return `séance « ${v.name || "Séance"} » du ${new Date(v.start || 0).toLocaleDateString("fr-FR")}`;
   if (k.startsWith("d-")) return `journal du ${k.slice(10, 12)}/${k.slice(7, 9)}/${k.slice(2, 6)}`;
+  if (k.startsWith("card-")) return "une carte de séance";
   return DON_LAB[k] || k;
 }
 function donCount(ids) {

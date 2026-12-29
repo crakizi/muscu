@@ -145,32 +145,43 @@ async def web_part():
       # ===== C3 : séries pas cochées (même fenêtre « Terminer la séance ? ») =====
       U = await J("uncheckedInfo()")
       check("séries pas cochées : prévu (séance du programme) − fait", U and U["n"] == await J("(() => { const t = program()['Haut A']; return liveWorkout().ex.reduce((n, e) => n + Math.max(0, (t.sets[e.id] || 0) - e.sets.filter(s => !s.wu).length), 0); })()"), U and U["n"])
+      async def coche(kinds): # « Ce qu'il restait » : ouvrir, puis cocher les lignes de ces sortes (done : je les ai faites ; keep : garder ; ch : changement du jour)
+        if not kinds: return
+        await click("[data-act=frOpen]"); ks = await J("S.fin.lines.map(l => l.k)")
+        for i, k in enumerate(ks):
+          if k in kinds: await pg.locator(".frl").nth(i).click(); await pg.wait_for_timeout(200)
+      async def finir(kinds=()):
+        await A("ACT.finishAsk()"); await pg.wait_for_timeout(150)
+        if await pg.locator("#sheet [data-act=fsGo]").count(): await click("#sheet [data-act=fsGo]", 400)
+        await coche(kinds)
+      await A("if (typeof setSndKeys === 'function') setSndKeys({ voiceAsked: true })") # la proposition de voix (2,7 s après la fin) n'est pas le sujet ici
       await click("#app [data-act=svFinish]")
       t = await txt("#sheet")
-      check("une seule fenêtre « Terminer la séance ? » : changements + séries pas cochées (3 choix)", "Terminer la séance" in t and "pas cochée" in t.lower() and await pg.locator("#sheet .finopt").count() == 3 and await pg.locator("#sheet [data-act=finishKeep]").count() == 1)
-      check("choix par défaut : « Les garder pour la prochaine fois » (rien n'est perdu sans ton choix)", await J("document.querySelector('#sheet .finopt.on').dataset.v") == "keep")
+      check("une seule petite fenêtre « On s'arrête là ? » : Terminer ou Continuer, plus de choix à faire avant d'enregistrer", "On s'arrête là" in t and await pg.locator("#sheet .finopt").count() == 0 and await pg.locator("#sheet button").count() == 2 and await pg.locator("#sheet [data-act=fsGo]").count() == 1, t)
       await shot("c3-fin.png")
       n0 = await J("liveWorkout().ex.reduce((n, e) => n + e.sets.length, 0)")
-      await click("#sheet .finopt[data-v=done]")
       wid = await J("liveWorkout()._id"); nu = U["n"]
-      await click("#sheet [data-act=finishKeep]", 400)
+      await click("#sheet [data-act=fsGo]", 400)
+      check("enregistrée tout de suite ; rien n'est coché dans « Ce qu'il restait » (rien de gardé ni compté sans ton choix)", await J(f"!Store.get('{wid}').live && S.tab === 'fin' && S.fin.lines.length > 0 && !Object.values(S.fin.on || {{}}).some(Boolean)") and await J("!program()['Haut A'].ss"), await J("S.fin && S.fin.lines"))
+      nok = await J("S.fin.lines.filter(l => l.k === 'done').reduce((n, l) => n + l.vals.length, 0)")
+      await coche(("done", "ch"))
       W = await J(f"Store.get('{wid}')")
-      nok = sum(x["miss"] for x in U["items"] if x.get("ok"))
-      check("« Les marquer faites » : séries ajoutées avec les valeurs affichées (seulement celles qui en ont), séance enregistrée", not W["live"] and sum(len(e["sets"]) for e in W["ex"]) == n0 + nok and any(s.get("filled") for e in W["ex"] for s in e["sets"]), [n0, nok, sum(len(e["sets"]) for e in W["ex"])])
-      check("« Terminer et garder » : le superset entre dans le programme", await J("program()['Haut A'].ss") == {ex[3]: "A", ex[4]: "A"}, await J("program()['Haut A'].ss"))
+      check("« Je les ai faites » : séries ajoutées avec les valeurs affichées (seulement celles qui en ont), toujours une seule séance", nok > 0 and not W["live"] and sum(len(e["sets"]) for e in W["ex"]) == n0 + nok and any(s.get("filled") for e in W["ex"] for s in e["sets"]), [n0, nok, sum(len(e["sets"]) for e in W["ex"])])
+      check("changement du jour coché : le superset entre dans le programme", await J("program()['Haut A'].ss") == {ex[3]: "A", ex[4]: "A"}, await J("program()['Haut A'].ss"))
       check("note gardée à la fin (plus de champ sur l'écran)", W.get("notes") == "coude un peu sensible")
       check("durée enregistrée = fin − début − pauses − correction", await J(f"(() => {{ const w = Store.get('{wid}'); return wDurMs(w) === Math.max(0, w.end - w.start - sxPausedMs(w, w.end) - (w.cut || 0)) && w.pauses.length >= 2; }})()"))
       # « Les garder pour la prochaine fois » → à rattraper à la prochaine séance du même nom
       await A("ACT.startW({ dataset: { v: 'Haut A' } })"); await pg.wait_for_timeout(200)
       check("prochaine séance Haut A : supersets repris du programme", await J("liveWorkout().ex.filter(e => e.ss).length") == 2)
-      await A("ACT.finishAsk()"); await pg.wait_for_timeout(150); await click("#sheet .finopt[data-v=keep]"); await click("#sheet [data-act=finishOnly]", 400)
+      await A("updW(o => { o.ex[0].sets.push({ w: 50, r: 8, rir: null, wu: false, t: Date.now() }); o.start -= 30 * 6e4; })") # une série faite : la séance compte, le bilan s'affiche
+      await finir(("keep",))
       carry = await J("(workouts().find(w => !w.live && w.name === 'Haut A') || {}).carryOut")  # relecture du bloc 2 : dans la séance terminée, jamais dans le programme
       check("« Les garder pour la prochaine fois » : notées à rattraper (dans la séance terminée, pas dans le document programme)", isinstance(carry, dict) and sum(carry.values()) > 0 and not await J("!!Store.get('program').carry"), carry)
       await A("ACT.startW({ dataset: { v: 'Haut A' } }); ACT.tab({ dataset: { v: 'workout' } })"); await pg.wait_for_timeout(200)
       e0 = await J("liveWorkout().ex[0].id"); planned = await J(f"program()['Haut A'].sets['{e0}']")
       check("… elles s'ajoutent à la séance suivante (des lignes en plus dans le tableau, comme l'iPhone), une seule fois", await J("liveWorkout().extra") == carry and await J("svRows(0).filter(r => r.kind !== 'w').length") == planned + carry.get(e0, 0) and not await J("!!Store.get('program').carry"), [await J("liveWorkout().extra"), planned, await J("progSetHint(liveWorkout(), liveWorkout().ex[0].id, 0)"), await J("[...document.querySelectorAll('.exnext')].map(e => e.textContent).slice(0,2)"), await J("S.tab"), await J("(Store.get('program').carry || {})")])
-      await A("ACT.finishAsk()"); await pg.wait_for_timeout(150); await click("#sheet .finopt[data-v=rm]"); await click("#sheet [data-act=finishOnly]", 400)
-      check("« Les retirer » : séance enregistrée avec les séries faites seulement, rien à rattraper", not await J("liveWorkout()") and not await J("(workouts().find(w => !w.live && w.name === 'Haut A') || {}).carryOut"))
+      await finir()
+      check("rien de coché : séance enregistrée avec les séries faites seulement, rien à rattraper", not await J("liveWorkout()") and not await J("(workouts().find(w => !w.live && w.name === 'Haut A') || {}).carryOut"))
       # ===== fermeture automatique après 5 h (décision du 29/11) =====
       await A("ACT.startW({ dataset: { v: 'Bas A' } })"); await pg.wait_for_timeout(150)
       await A("(() => { const w = liveWorkout(), o = clone(Store.get(w._id)); o.start -= 7 * 36e5; o.touch = Date.now() - 6 * 36e5; o.ex[0].sets.push({ w: 50, r: 8, rir: null, wu: false, t: Date.now() - 6 * 36e5 }); o.ex[1].sets = []; Store.set(w._id, o); })()")

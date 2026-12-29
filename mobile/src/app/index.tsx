@@ -10,7 +10,7 @@ import { Rest } from '@/data/rest';
 import type { NotifData } from '@/data/sons';
 import { NATIVE, pillShown } from '@/data/shell';
 import { Nutrition } from '@/screens/nutrition';
-import { EndedToast, Seance, SeanceSheet } from '@/screens/seance';
+import { EffaceeToast, EndedToast, Seance, SeanceSheet } from '@/screens/seance';
 import { LivePill, usePillSpace } from '@/screens/seance/live-pill';
 import { ChronoPill } from '@/screens/seance/chrono-pill';
 import { RestPill } from '@/screens/seance/rest-pill';
@@ -46,6 +46,7 @@ export default function Home() {
       {!big && <RestPill t={t} bottom={nav + space[2] + lift} />}
       <ChronoPill t={t} bottom={nav + space[2] + lift} />
       <EndedToast />
+      <EffaceeToast />
       <RestAlertSync />
     </View>
   );

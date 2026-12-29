@@ -1,0 +1,276 @@
+// ===================== LA FIN DE LA SÉANCE (lot 2 du cahier « la séance et les réglages », 28/12/2026) =====================
+// LA RÈGLE LA PLUS IMPORTANTE : la séance est enregistrée dès qu'on touche « Terminer », avant même d'afficher la carte.
+// Appli quittée, téléphone éteint, plus de réseau : elle est quand même dans le profil. « Partager » et « Terminé » n'enregistrent rien.
+// 1) Une seule petite fenêtre, et seulement s'il reste des exercices : « On s'arrête là ? ». Tout au début (moins de 5 minutes ou une
+//    seule série), « Déjà fini ? » la remplace : jamais deux fenêtres à la suite. Rien à cocher dedans.
+// 2) Le bilan (finvue.js) : « Séance enregistrée » et « Annuler » pendant 10 secondes ; « Ce qu'il restait », fermé, toutes les cases vides.
+//    Pas coché = pas compté, et valable aujourd'hui seulement.
+// 3) Pendant la séance : la barre « Tout est fait », et le personnage qui voit l'oubli (« Séries 2 et 3 faites ? »).
+// 4) Au retour dans l'appli après 3 h sans série : « Séance oubliée ? » (la fermeture toute seule après 5 h ne change pas).
+// 5) Sur l'accueil, le reste de la journée : « …, c'est fait ! », « Corriger » et une croix.
+// Rien n'est écrit deux fois : la fin passe toujours par finishLive (program.js, seancec.js), les règles n'ont qu'une écriture.
+// Indépendant du type de séance : les autres sports réutiliseront cette page (fsGo, le journal, le bilan).
+const FS = { undoMs: 10000, earlyMin: 5, forgotH: 3, askMs: 8000 };
+const fsImg = (k, cl) => (typeof KETTLE === "object" && KETTLE[k] ? `<img class="${cl}" src="${KETTLE[k].src}" width="${KETTLE[k].w}" height="${KETTLE[k].h}" alt="" aria-hidden="true">` : "");
+const fsPl = (n, un, des) => `${n} ${n > 1 ? des || un + "s" : un}`;
+const fsWork = e => (e.sets || []).filter(s => !s.wu).length;
+const fsVis = e => !e.hidden && !e.dropped && !e.swapped;
+
+// ---------- le journal : tout ce que la fin écrit, pour pouvoir le remettre (« Annuler », case décochée) ----------
+let fsJ = null; // { before: { clé: le document d'avant, ou null s'il n'existait pas }, draft, id }
+(function () {
+  const s0 = Store.set, d0 = Store.del, note = id => { if (fsJ && !(id in fsJ.before)) fsJ.before[id] = Store.docs[id] == null ? null : clone(Store.docs[id]); };
+  Store.set = function (id) { note(id); return s0.apply(this, arguments); }; Store.del = function (id) { note(id); return d0.apply(this, arguments); };
+})();
+// tout redevient comme avant « Terminer » : séance, programme, carte, profil
+function fsRestore(J) { const keep = fsJ; fsJ = null; try { Object.keys(J.before).forEach(k => { const v = J.before[k]; if (v === null) { if (Store.docs[k] != null) Store.del(k); } else Store.set(k, clone(v)); }); } finally { fsJ = keep; } }
+
+// ---------- ce qu'il reste ----------
+// exercices pas finis : des séries prévues pas cochées, ou aucune série
+function fsLeft(w) {
+  const U = uncheckedInfo(), L = new Set(U ? U.items.map(x => x.i) : []);
+  (w.ex || []).forEach((e, i) => { if (fsVis(e) && !e.done && !(e.sets || []).length) L.add(i); }); return L.size;
+}
+// « Déjà fini ? » : moins de 5 minutes, ou une seule série faite (détail validé le 28/12)
+const fsEarly = w => wDurMs(w) < FS.earlyMin * 60000 || (w.ex || []).reduce((n, e) => n + fsWork(e), 0) <= 1;
+// tout est coché : séries faites et séries prévues (null : séance sans programme, ou il reste quelque chose)
+function fsAllDone(w) {
+  if (!w || w.name === "Séance libre" || !program()[w.name] || fsLeft(w)) return null; const plan = sxPlanOf(w);
+  const n = (w.ex || []).filter(fsVis).reduce((k, e) => k + fsWork(e), 0), p = [...new Set((w.ex || []).filter(fsVis).map(e => e.id))].reduce((k, id) => k + plan(id), 0);
+  return n > 1 && p > 0 ? { n, p: Math.max(n, p) } : null;
+}
+// les lignes de « Ce qu'il restait », relevées juste avant d'enregistrer : séries pas cochées, puis changements du jour
+function fsLines(w, U, r) {
+  const L = [], seen = {}, key = (k, x) => { const id = `${k}:${x.id}`; seen[id] = (seen[id] || 0) + 1; return seen[id] > 1 ? `${id}#${x.i}` : id; }, nm = id => getEx(id).name;
+  (U ? U.items : []).forEach(x => { const e = w.ex[x.i]; if (!e) return;
+    if (fsWork(e) && x.ok) L.push({ key: key("done", x), k: "done", i: x.i, id: x.id, t: `${fsPl(x.vals.filter(q => q.ok).length, "série")} de ${nm(x.id)}`, s: "Je les ai faites", vals: x.vals.filter(q => q.ok) });
+    else { const m = x.miss - ((w.extra && w.extra[x.id]) || 0); if (m > 0) L.push({ key: key("keep", x), k: "keep", i: x.i, id: x.id, n: m, t: nm(x.id), s: "Garder pour la prochaine fois" }); } });
+  (r ? r.changes : []).forEach((c, i) => { const l = (r.lines || [])[i] || {}, t = c.k === "add" ? `${nm(c.id)}, ajouté` : c.k === "rm" ? `${nm(c.id)}, retiré` : c.k === "swap" ? `${nm(c.from)} remplacé par ${nm(c.id)}` : c.k === "order" ? "Nouvel ordre des exercices" : l.text || "";
+    if (t && l.key) L.push({ key: "ch:" + l.key, k: "ch", ch: l.key, id: c.k === "sets" ? c.to : c.k === "order" || c.k === "ss" ? null : c.id, t, s: "Garder pour les prochaines fois" }); });
+  return L;
+}
+
+// ---------- « Terminer » : enregistrer tout de suite ----------
+// at : l'heure de fin choisie (séance oubliée). Rien n'est gardé ni compté sans qu'on le demande : le programme ne change pas.
+function fsGo(at) {
+  const w = liveWorkout(); if (!w) return false; const id = w._id, J = { before: {}, draft: clone(S.draft || {}), id }, U = uncheckedInfo(), r = liveChanges(), lines = fsLines(w, U, r);
+  S.sheet = null; renderSheet(); koHide(); fsJ = J;
+  try { finishLive(false, "rm"); if (at) fsEndAt(id, at); } finally { fsJ = null; }
+  const o = Store.get(id); if (!o || o.live) return false;
+  if (S.fin && S.fin.id === id && S.tab === "fin") { // le bilan (finvue.js) : la carte déjà ouverte, « Annuler » 10 secondes, « Ce qu'il restait » fermé
+    ckOpen(id); Object.assign(S.fin, { J, lines, on: {}, open: false, end: o.end, undo: Date.now() + FS.undoMs }); S.pt = { id, from: "fin", i: 0, y: 0 }; render(); window.scrollTo(0, 0);
+  } else render(); // séance d'un jour passé notée après coup : pas de bilan imposé, comme avant
+  return true;
+}
+function fsEndAt(id, at) { const o = clone(Store.get(id)); if (!o || o.live) return; o.end = at; (o.pauses || []).forEach(p => { if (!p.b || p.b > at) p.b = Math.max(p.a, at); }); Store.set(id, o); }
+// une case de « Ce qu'il restait » a changé : on revient à l'état d'avant « Terminer », puis la fin est rejouée avec les cases cochées.
+// Même identifiant, même heure de fin : toujours une seule séance. Les règles restent celles de finishLive.
+function fsReplay() {
+  const f = S.fin, J = f && f.J; if (!J) return; const on = f.on || {}, L = f.lines || [], y = window.scrollY;
+  fsJ = J;
+  try {
+    fsRestore(J); if (!liveWorkout() || liveWorkout()._id !== f.id) return;
+    const D = L.filter(l => l.k === "done" && on[l.key]); // « je les ai faites » : comptées, avec les valeurs affichées
+    if (D.length) updW(o => D.forEach(l => { const e = o.ex[l.i]; if (!e || e.id !== l.id) return; l.vals.forEach(q => e.sets.push(Object.assign({ w: q.w, r: q.r, sec: q.sec || undefined, km: q.km || undefined, rir: q.rir ?? null, wu: false, t: f.end, filled: true }, q.k ? { k: q.k } : {}))); }));
+    const K = L.filter(l => l.k === "ch" && on[l.key]).map(l => l.ch), C = {}; L.forEach(l => { if (l.k === "keep" && on[l.key]) C[l.id] = l.n; });
+    finishLive(K.length ? K : false, "rm");
+    const o = clone(Store.get(f.id)); if (o && !o.live) { o.end = f.end; (o.pauses || []).forEach(p => { if (p.b > f.end) p.b = Math.max(p.a, f.end); }); if (Object.keys(C).length) o.carryOut = C; else delete o.carryOut; Store.set(f.id, o); }
+  } finally { fsJ = null; }
+  ckOpen(f.id); S.fin = Object.assign(S.fin && S.fin.id === f.id ? S.fin : {}, f, { msg: (S.fin || f).msg || "" });
+  if (f.x) { render(); return; } // appli iPhone : son propre écran (FSX), la page web ne bouge pas
+  S.tab = "fin"; S.sheet = null; render(); window.scrollTo(0, y);
+}
+
+// ---------- les deux petites fenêtres ----------
+function fsLeftSheet() {
+  const w = liveWorkout(); if (!w) return ""; const n = fsLeft(w);
+  return `<div class="fsq" data-u="muscu">${fsImg("content", "fsk")}<h2>On s'arrête là ?</h2><p>Il reste ${fsPl(n, "exercice")}.</p>
+    <button class="fsmain" data-act="fsGo">Terminer</button><button class="fslink" data-act="closeSheet">Continuer la séance</button></div>`;
+}
+function fsEarlySheet() {
+  const w = liveWorkout(); if (!w) return ""; const m = Math.floor(wDurMs(w) / 60000);
+  return `<div class="fsq fsl" data-u="muscu"><h2>Déjà fini ?</h2><p>${m < 1 ? "Tu viens de commencer." : `Tu as commencé il y a ${fsPl(m, "minute")}.`}</p>
+    <button class="fsmain" data-act="closeSheet">Continuer la séance</button><div class="fsrow"><button class="fslink" data-act="fsGo">Terminer quand même</button><button class="fslink fsdel" data-act="fsDrop">Effacer</button></div></div>`;
+}
+// « Effacer » : tout de suite, sans deuxième fenêtre ; un message avec « Annuler » pendant 5 secondes
+let fsDropT = 0, fsDropped = null;
+function fsDrop0() {
+  const w = liveWorkout(); if (!w) return false; fsDropped = { id: w._id, doc: clone(w), draft: clone(S.draft || {}) };
+  S.chrono = null; clearInterval(window._chr); restStop(); koHide(); Store.del(w._id); S.draft = {}; S.sheet = null; renderSheet(); render(); return true;
+}
+function fsBack0() { const d = fsDropped; fsDropped = null; clearTimeout(fsDropT); if (!d || liveWorkout() || Store.get(d.id)) return false; Store.set(d.id, d.doc); S.draft = d.draft; return true; }
+function fsDrop() {
+  if (!fsDrop0()) return;
+  $$(".toast").forEach(x => x.remove()); clearTimeout(fsDropT); const t = document.createElement("div"); t.className = "toast htoast"; t.setAttribute("role", "status");
+  t.innerHTML = `<span>Séance effacée</span><button data-act="fsBack">Annuler</button>`; document.body.appendChild(t); fsDropT = setTimeout(() => { t.remove(); fsDropped = null; }, 5000);
+}
+
+// ---------- le bilan : « Annuler », « Ce qu'il restait », les deux ronds de la carte ----------
+const FS_OK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FS_CAM = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>';
+const FS_HALF = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>';
+const FS_CHEV = '<svg class="frchev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const fsUndoOn = () => !!(S.fin && S.fin.J && S.fin.undo && Date.now() < S.fin.undo);
+function fsUndoHTML() {
+  if (!fsUndoOn()) return ""; const left = S.fin.undo - Date.now();
+  return `<div class="fundo" role="status"><span class="fuok">${FS_OK}</span><b class="grow">Séance enregistrée</b><button data-act="finUndo">Annuler</button><i style="animation-duration:${FS.undoMs}ms;animation-delay:-${FS.undoMs - left}ms"></i></div>`;
+}
+let fsUndoT = 0;
+function fsUndoArm() { clearTimeout(fsUndoT); if (fsUndoOn()) fsUndoT = setTimeout(fsUndoOff, S.fin.undo - Date.now() + 30); }
+// « Annuler » n'est plus proposé : 10 secondes passées, « Partager », « Terminé » ou appli quittée
+function fsUndoOff() { clearTimeout(fsUndoT); if (S.fin) S.fin.undo = 0; $$(".fundo").forEach(x => x.remove()); }
+function fsRestHTML() {
+  const f = S.fin, L = f && f.J ? f.lines || [] : []; if (!L.length) return ""; const th = id => (id && typeof svThumb === "function" ? `<span class="svth">${svThumb(id, exImgOf(id))}</span>` : `<span class="svth frno" aria-hidden="true"></span>`);
+  return `<div class="frest ${f.open ? "open" : ""}"><button class="frhead" data-act="frOpen" aria-expanded="${!!f.open}"><b class="grow">Ce qu'il restait</b>${FS_CHEV}</button>
+    ${f.open ? L.map(l => { const on = !!(f.on || {})[l.key]; return `<button class="frl" role="checkbox" aria-checked="${on}" data-act="frTog" data-v="${esc(l.key)}">${th(l.id)}<span class="grow"><b>${esc(l.t)}</b><span>${esc(l.s)}</span></span><i class="${on ? "on" : ""}" aria-hidden="true">${on ? FS_OK : ""}</i></button>`; }).join("") : ""}</div>`;
+}
+// les deux petits ronds sur la carte : sa photo, ou la couleur (Ma photo, Couleur, Noir et blanc)
+function fsCardBtnsHTML() {
+  const f = S.fin; if (!f) return ""; const p = cpGet(f.id), o = crOpts(), seg = (k, on, t) => `<button role="radio" aria-checked="${on}" class="${on ? "on" : ""}" data-act="fcSet" data-k="${k}">${t}</button>`;
+  const photo = p ? `<button class="fcb" data-act="fcPhoto" aria-label="Ma photo : la cadrer, la changer ou la retirer">${FS_CAM}</button>` : `<label class="fcb" tabindex="0" aria-label="Ajouter ma photo">${FS_CAM}<input type="file" accept="image/*" data-couv hidden></label>`;
+  return `${f.coul ? "" : `<div class="fcbs">${photo}<button class="fcb" data-act="fcCoul" aria-expanded="false" aria-label="Couleur de la carte">${FS_HALF}</button></div>`}
+    ${f.coul ? `<div class="fcseg" role="radiogroup" aria-label="Couleur de la carte">${p ? seg("photo", !o.bw && !o.np, "Ma photo") : `<label tabindex="0">Ma photo<input type="file" accept="image/*" data-couv hidden></label>`}${seg("coul", !o.bw && (!p || o.np), "Couleur")}${seg("bw", !!o.bw, "Noir et blanc")}</div>` : ""}`;
+}
+// la carte du bilan (finvue.js). « Couleur » met la photo de côté sans la retirer (choix gardé : np)
+const fsCardHTML = () => `<div class="fincard">${ckPic(S.fin.id)}${fsCardBtnsHTML()}</div>`;
+
+// ---------- pendant la séance : « Tout est fait » et le personnage qui voit l'oubli ----------
+function fsDoneHTML(w) { const d = fsAllDone(w); return d ? `<div class="sdone" role="status"><span class="grow"><b>Tout est fait</b><span>${d.n} séries sur ${d.p}</span></span><button data-act="svFinish">Terminer</button></div>` : ""; }
+const KO = { cur: null, t: 0 };
+function koHide() { clearTimeout(KO.t); KO.cur = null; $$(".koubli").forEach(x => x.remove()); }
+const koNums = (a, n) => { const L = Array.from({ length: n }, (_, k) => a + k + 1); return L.length > 1 ? `Séries ${L.slice(0, -1).join(", ")} et ${L[L.length - 1]} faites\u00a0?` : `Série ${L[0]} faite\u00a0?`; };
+// On passe à l'exercice suivant en laissant des séries vides (repéré par seancetab.js, une fois par exercice) : le personnage le dit, avec
+// « Cocher ». Il remplace l'ancienne fenêtre « N séries pas faites » (01/12) : plus de fenêtre, il part tout seul.
+// ce qu'il a vu dans l'exercice j : des séries prévues, avec leurs valeurs, pas cochées
+function koSee(j) { const w = liveWorkout(), U = w && w.ex[j] ? uncheckedInfo() : null, x = U && U.items.find(z => z.i === j), n = x ? x.vals.filter(q => q.ok).length : 0; return n ? { w, x, n } : null; }
+function koShow(j) {
+  if (inExpo() || S.tab !== "workout") return; const see = koSee(j); if (!see) return; const { w, x, n } = see;
+  koHide(); KO.cur = { i: j, id: x.id };
+  const el = document.createElement("div"); el.className = "koubli"; el.dataset.i = String(j); el.setAttribute("role", "status");
+  el.innerHTML = `${fsImg("content", "kok")}<div class="kob"><span class="grow"><b>${koNums(fsWork(w.ex[j]), n)}</b><span>${esc(getEx(x.id).name)}</span></span><button data-act="koOk">Cocher</button></div>`;
+  const rb = document.getElementById("restBar"); if (rb) el.style.bottom = Math.round(window.innerHeight - rb.getBoundingClientRect().top + 8) + "px"; // au-dessus de la barre de repos, qui vient de partir
+  document.body.appendChild(el); KO.t = setTimeout(koHide, FS.askMs); // il part tout seul
+}
+// faute de frappe (décision 7 du 18/12) : un chiffre énorme n'est jamais noté sans « C'est bon ? », même par un raccourci (« Cocher », « Je les ai faites »)
+function fsBig(w, i, vals) {
+  const e = w && w.ex[i]; if (!e) return null; const mt = mtOf(e.id), p = svPrior(w, e);
+  for (const q of vals || []) { const a = SVR.canLog(q, mt) ? SVR.bigAsk(q, mt, p) : null; if (a) return { a, i, id: e.id, name: getEx(e.id).name }; } return null;
+}
+// b.key : une case du bilan (« Annuler » la laisse vide) ; sinon « Cocher » (« Corriger » ouvre la case à reprendre)
+const fsBigSheet = () => { const b = S.fsBig; if (!b) return "";
+  return `<div data-u="muscu"><h2 style="margin:0 0 4px">C'est bon ?</h2><p class="sm" style="margin:0 0 2px"><b>${esc(b.name)}</b></p><p class="sm mut" style="margin:0 0 14px">${esc(SVR.bigMsg(b.a, svWTxt))}</p>
+    <div class="row" style="gap:8px"><button class="sec grow" data-act="fsBigNo">${b.key ? "Annuler" : "Corriger"}</button><button class="grow" data-act="fsBigOk">Oui, c'est bon</button></div></div>`; };
+// une case de « Ce qu'il restait » : cochée ou décochée. Chiffre énorme pas confirmé : rien ne change, on rend la question à poser
+function fsTogKey(key, okd) {
+  const f = S.fin, l = (f.lines || []).find(x => x.key === key); f.on = f.on || {};
+  if (f.on[key]) delete f.on[key]; else { const b = !okd && l && l.k === "done" ? fsBig(Store.get(f.id), l.i, l.vals) : null; if (b) return b; f.on[key] = true; }
+  fsReplay(); return null;
+}
+function koOk(okd) {
+  const c = KO.cur, w = liveWorkout(), U = c && w && uncheckedInfo(), x = U && U.items.find(z => z.i === c.i && z.id === c.id); koHide(); if (!x) return null;
+  const big = okd ? null : fsBig(w, x.i, x.vals.filter(q => q.ok)); if (big) return big;
+  updW(o => { const e = o.ex[x.i]; if (!e) return; x.vals.forEach(q => { if (q.ok) e.sets.push(Object.assign({ w: q.w, r: q.r, sec: q.sec || undefined, km: q.km || undefined, rir: q.rir ?? null, wu: false, t: Date.now(), filled: true }, q.k ? { k: q.k } : {})); });
+    if (Array.isArray(e.pend)) { let n = x.vals.length; e.pend = e.pend.filter(p => !(p && p.k !== "w" && n-- > 0)); if (!e.pend.length) delete e.pend; } }); // les lignes à faire qui viennent d'être cochées ne restent pas en double
+  render(); return null;
+}
+
+// ---------- « Séance oubliée ? » ----------
+const foHM = t => { const d = new Date(t); return `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`; };
+const foLast = w => { const t = sxLastSet(w); return w.paused ? Math.min(t, w.paused) : t; };
+function foSheet() {
+  const w = liveWorkout(); if (!w) return ""; const t = foLast(w), d = new Date(t), v = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return `<div class="fsq fsl" data-u="muscu"><h2>Séance oubliée ?</h2><p>Ta dernière série date de ${foHM(t)}. Depuis, plus rien.</p>
+    ${S.foEdit ? `<label class="foat" for="foAt"><span>Fin de la séance</span><input type="time" id="foAt" value="${v}"></label><button class="fsmain" data-act="foSet">Terminer à cette heure</button><button class="fslink" data-act="foStill">Je m'entraîne encore</button>`
+      : `<button class="fsmain" data-act="foEnd">Terminer à ${foHM(t)}</button><div class="fsrow"><button class="fslink" data-act="foTime">Changer l'heure</button><button class="fslink" data-act="foStill">Je m'entraîne encore</button></div>`}</div>`;
+}
+// au retour dans l'appli : 3 h sans série (comme la notification). Jamais par-dessus une autre fenêtre.
+function foCheck() {
+  const w = liveWorkout(); if (!w || inExpo() || S.sheet || !Store.loaded) return false; if (w.dev && typeof devId === "function" && w.dev !== devId()) return false; // en cours sur un autre appareil
+  if (!(w.ex || []).some(e => (e.sets || []).length) || sxAutoClose(w, Date.now(), FS.forgotH) == null) return false;
+  S.foEdit = false; openSheet(foSheet); return true;
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (fsUndoOn()) fsUndoOff(); } else setTimeout(foCheck, 400); });
+window.addEventListener("pagehide", () => { if (S.fin) S.fin.undo = 0; });
+setTimeout(foCheck, 1200);
+
+// ---------- l'accueil, le reste de la journée : « …, c'est fait ! » ----------
+function cfW() { const k = todayKey(); return workouts().find(w => !w.live && !w.imp && !w.fixSeen && w.end && dateKey(new Date(w.end)) === k && (w.ex || []).some(e => (e.sets || []).length)) || null; }
+function cfHTML() {
+  const w = cfW(); if (!w) return ""; const N = mfNums(w);
+  return `<div class="cfait" data-u="muscu">${fsImg("content", "cfk")}<div class="grow"><b>${esc(w.name || "Séance")}, c'est fait !</b><span>${fsPl(N.sets, "série")}, ${fmtDurMin(sxDurMs(w, w.end))}</span><button class="cfgo" data-act="cfFix" data-v="${esc(w._id)}">Corriger</button></div>
+    <button class="cfx" data-act="cfClose" data-v="${esc(w._id)}" aria-label="Fermer">✕</button></div>`;
+}
+
+// ---------- actions ----------
+Object.assign(ACT, {
+  // « Terminer » : au plus une fenêtre. Tout au début : « Déjà fini ? ». S'il reste des exercices : « On s'arrête là ? ». Sinon, tout droit au bilan.
+  finishAsk: () => { const w = liveWorkout(); if (!w) return; if (fsEarly(w)) openSheet(fsEarlySheet); else if (fsLeft(w)) openSheet(fsLeftSheet); else fsGo(); },
+  fsGo: () => { fsGo(); }, // un double toucher ne finit qu'une fois : au 2e, il n'y a plus de séance en cours
+  fsDrop: () => fsDrop(),
+  fsBack: () => { $$(".htoast").forEach(x => x.remove()); if (!fsBack0()) return; S.tab = "workout"; render(); },
+  finUndo: () => { // la séance reprend où elle était ; tout ce que la fin avait changé revient en arrière, sans doublon
+    const f = S.fin; if (!f || !f.J || !fsUndoOn() || liveWorkout()) return; clearTimeout(fsUndoT); fsRestore(f.J);
+    S.draft = f.J.draft; S.fin = null; S.pt = null; S.sheet = null; S.tab = "workout"; render(); window.scrollTo(0, 0); toast("La séance continue"); },
+  frOpen: () => { if (!S.fin) return; S.fin.open = !S.fin.open; render(); },
+  frTog: el => { const f = S.fin; if (!f || !f.J) return; const k = el.dataset.v, b = fsTogKey(k); if (b) { S.fsBig = Object.assign(b, { key: k }); openSheet(fsBigSheet); } },
+  fcPhoto: () => { if (S.fin) S.fin.coul = false; ACT.cpOpen(); },
+  fcCoul: () => { if (!S.fin) return; S.fin.coul = !S.fin.coul; render(); },
+  fcSet: el => { const f = S.fin, k = el.dataset.k; if (!f) return; crSetOpts(k === "bw" ? { bw: true, tr: false } : { bw: false, tr: false, np: k === "coul" }); f.coul = false; render(); },
+  koOk: () => { const b = koOk(); if (b) { S.fsBig = b; openSheet(fsBigSheet); } },
+  fsBigNo: () => { const b = S.fsBig; S.fsBig = null; closeSheet(); if (!b || b.key) return; const at = svRows(b.i).findIndex(r => !r.logged && r.kind !== "w" && r.vals[b.a.f] === b.a.v); if (at >= 0) svOpenCell(b.i, at, b.a.f); },
+  fsBigOk: () => { const b = S.fsBig; S.fsBig = null; closeSheet(); if (!b) return; if (b.key) { if (S.fin && S.fin.J) fsTogKey(b.key, true); } else { KO.cur = { i: b.i, id: b.id }; koOk(true); } },
+  foEnd: () => { const w = liveWorkout(); if (w) fsGo(foLast(w)); },
+  foTime: () => { S.foEdit = true; renderSheet(); },
+  foSet: () => { const w = liveWorkout(), v = String(($("#foAt") || {}).value || "").split(":"); if (!w || v.length < 2) return; const last = foLast(w), d = new Date(last); d.setHours(+v[0], +v[1], 0, 0);
+    let t = d.getTime(); if (t < last - 60000) t += 864e5; /* passé minuit */ fsGo(Math.min(Date.now(), Math.max(last, t))); },
+  foStill: () => { updW(o => { o.touch = Date.now(); }); closeSheet(); render(); },
+  cfFix: el => mfOpen(el.dataset.v),
+  cfClose: el => { const w = Store.get(el.dataset.v); if (w) Store.set(el.dataset.v, Object.assign(clone(w), { fixSeen: true })); render(); }
+});
+
+// ---------- le pont de l'appli iPhone / Android (mobile/src/data/bridge.ts) ----------
+// Mêmes règles, mêmes écritures : les écrans sont ceux de l'appli, le moteur reste ici. Rien n'est dessiné dans la page web.
+const FSX = {
+  // quelle fenêtre avant de finir : « Déjà fini ? » (early), « On s'arrête là ? » (left) ou aucune (go)
+  ask() { const w = liveWorkout(); if (!w) return null; const n = fsLeft(w); return { k: fsEarly(w) ? "early" : n ? "left" : "go", n, min: Math.floor(wDurMs(w) / 60000), name: w.name || "" }; },
+  state() { const f = S.fin, o = f && Store.get(f.id); if (!f || !f.x || !o || o.live) return null;
+    return { ok: true, id: f.id, past: !!f.past, kcal: typeof workoutKcal === "function" ? Math.round(workoutKcal(o)) : null, undoMs: fsUndoOn() ? f.undo - Date.now() : 0,
+      lines: (f.lines || []).map(l => ({ key: l.key, k: l.k, id: l.id || null, t: l.t, s: l.s, on: !!(f.on || {})[l.key] })) }; },
+  // « Terminer » : enregistrée tout de suite. at : l'heure de fin choisie (séance oubliée)
+  go(at) {
+    const w = liveWorkout(); if (!w) return null; const id = w._id, past = !!w.past, J = { before: {}, draft: clone(S.draft || {}), id }, U = uncheckedInfo(), r = liveChanges(), lines = fsLines(w, U, r);
+    koHide(); fsJ = J; try { finishLive(false, "rm"); if (at) fsEndAt(id, at); } finally { fsJ = null; }
+    const o = Store.get(id); if (!o || o.live) return { ok: !liveWorkout(), id: null, past, kcal: null, undoMs: 0, lines: [] }; // séance vide : pas gardée, comme avant
+    S.fin = { id, J, lines, on: {}, open: false, end: o.end, undo: past ? 0 : Date.now() + FS.undoMs, x: true, past, msg: "" }; return FSX.state();
+  },
+  // une case de « Ce qu'il restait ». big : chiffre énorme, rien n'est coché tant que l'appli n'a pas reposé la question (ok)
+  tog(key, ok) { const f = S.fin; if (!f || !f.x || !f.J || !(f.lines || []).some(l => l.key === key)) return FSX.state(); const big = fsTogKey(key, ok); return big ? Object.assign(FSX.state(), { big }) : FSX.state(); },
+  // « Annuler » : la séance reprend ; la carte rangée par l'appli après la fin repart aussi (la même reviendra)
+  undo() { const f = S.fin; if (!f || !f.x || !f.J || !fsUndoOn() || liveWorkout()) return false; fsRestore(f.J);
+    if (!("card-" + f.id in f.J.before) && Store.get("card-" + f.id)) Store.del("card-" + f.id);
+    S.draft = f.J.draft; S.fin = null; render(); return !!liveWorkout(); },
+  // « Partager », « Terminé », appli quittée : plus d'« Annuler » ; « Terminé » : plus rien à cocher non plus
+  lock() { if (S.fin && S.fin.x) S.fin.undo = 0; return true; },
+  close() { if (S.fin && S.fin.x) S.fin = null; return true; },
+  drop() { return fsDrop0(); },
+  back() { const ok = fsBack0(); if (ok) render(); return ok; },
+  // 3 h sans série : l'heure de la dernière série, sinon rien
+  forgot() { const w = liveWorkout(); if (!w || (w.dev && typeof devId === "function" && w.dev !== devId())) return null;
+    if (!(w.ex || []).some(e => (e.sets || []).length) || sxAutoClose(w, Date.now(), FS.forgotH) == null) return null; return { t: foLast(w), name: w.name || "" }; },
+  still() { if (!liveWorkout()) return false; updW(o => { o.touch = Date.now(); }); return true; },
+  // le personnage : les séries oubliées de l'exercice j (numéros à dire), puis « Cocher »
+  miss(j) { const see = koSee(j); if (!see) return null; const a = fsWork(see.w.ex[j]); return { i: j, id: see.x.id, name: getEx(see.x.id).name, nums: Array.from({ length: see.n }, (_, k) => a + k + 1) }; },
+  tick(j, id, ok) { KO.cur = { i: j, id }; const big = koOk(ok); return big ? { big } : true; },
+  allDone() { return fsAllDone(liveWorkout()); }
+};
+
+// ---------- branchements ----------
+(function () {
+  const lv0 = svLiveHTML; svLiveHTML = function (w) { return lv0.apply(this, arguments) + fsDoneHTML(w); };
+  svAskMissing = koShow; // séries vides de l'exercice d'avant : le personnage, plus la fenêtre
+  const hs0 = homeSeaHTML; homeSeaHTML = function () { return cfHTML() + hs0.apply(this, arguments); };
+  // le bilan garde l'habillage de la séance ; « Annuler » se réarme à chaque dessin ; l'image à partager est préparée d'avance
+  const r0 = render; render = function () {
+    const r = r0.apply(this, arguments); if (S.tab === "fin") { document.body.classList.add("svlook"); fsUndoArm(); if (S.pt && S.pt.from === "fin") setTimeout(() => { if (S.tab === "fin" && S.pt) ptImage().catch(() => {}); }, 350); }
+    if (S.tab !== "workout" && KO.cur) koHide(); return r; };
+})();

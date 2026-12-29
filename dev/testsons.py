@@ -173,7 +173,7 @@ async def main():
       await A("setProfileKeys({ voice: false, voiceAsked: false })")
       check("voix jamais proposée + une séance finie → à proposer", await J("voiceDue()") is True)
       await A("S.tab = 'workout'; render(); ACT.startW({ dataset: { v: Object.keys(program())[0] } })"); await pg.wait_for_timeout(300)
-      await A("ACT.finishW()"); await pg.wait_for_timeout(3200)
+      await A("ACT.finishW()"); await pg.wait_for_timeout(300); await click("[data-act=finEnd]"); await pg.wait_for_timeout(3200) # la question vient après « Terminé » (24/12)
       st = await pg.inner_text("#sheet")
       check("fin de séance : « Tu veux que l'appli te parle pendant le repos ? » Oui, essayer / Non merci", all(x in st for x in ["Tu veux que l'appli te parle pendant le repos ?", "Oui, essayer", "Non merci"]), st[:200])
       await shot("web_6_voix_clair")
