@@ -41,6 +41,8 @@ SEED = r"""() => {
     S.tab = 'workout'; S.sheet = null; S.draft = {}; S.fin = null; render(); return id; };
   window.fill = i => updW(o => { o.ex[i].pend = [0, 1, 2].map(() => ({ k: 'n', w: 20, r: 10, rir: null })); o.pendV = 2; }); // kg et reps écrits dans les lignes à faire
   window.done = () => workouts().filter(w => !w.live);
+  // toutes les données, sans les marques « supprimé » que la version installable garde pour la synchro (une donnée créée puis retirée y reste notée « null »)
+  window.docsNow = () => JSON.stringify(Object.fromEntries(Object.entries(Store.docs).filter(([, v]) => v != null)));
   window.disk = id => { const d = JSON.parse(localStorage.getItem(Store.keys ? Store.keys[0] : 'muscu_v1') || '{}')[id]; return d ? { live: !!d.live, end: d.end || 0, sets: (d.ex || []).reduce((a, e) => a + e.sets.length, 0) } : null; };
   if (typeof setSndKeys === 'function') setSndKeys({ voiceAsked: true });
 }"""
@@ -105,16 +107,16 @@ async def main():
       check("appli quittée juste après « Terminer » : la séance est dans le profil, plus rien en cours", r == [2, False, 6], r)
 
       print("\n===== 2. il reste des exercices : une seule petite fenêtre, puis « Annuler » =====")
-      await fresh(); await A(f"window.L = mk({PART}, 44, {{ notes: 'épaule ok' }}); S.draft = {{ 3: {{ w: '17.5', r: '12' }} }}; render(); window.B0 = JSON.stringify(Store.docs); window.D0 = JSON.stringify(S.draft)")
+      await fresh(); await A(f"window.L = mk({PART}, 44, {{ notes: 'épaule ok' }}); S.draft = {{ 3: {{ w: '17.5', r: '12' }} }}; render(); window.B0 = docsNow(); window.D0 = JSON.stringify(S.draft)")
       check("pas de barre « Tout est fait » tant qu'il reste des séries", not await has(".sdone"))
       await click("[data-act=svFinish]"); s = await sheet()
       check("« On s'arrête là ? » dit ce qu'il reste", "On s'arrête là ?" in s and "Il reste 4 exercices." in s, s)
       check("Terminer ressort, puis Continuer la séance ; rien à cocher ; pas de bouton sans fonction", await J("[...document.querySelectorAll('#sheet .fsq button')].map(b => b.textContent.trim() + (b.classList.contains('fsmain') ? '*' : ''))") == ["Terminer*", "Continuer la séance"] and await pg.locator("#sheet [role=checkbox], #sheet input").count() == 0, s); await shot("12-on-s-arrete-la")
-      await click("#sheet [data-act=closeSheet]"); check("« Continuer la séance » : rien n'a changé", await J("[!!liveWorkout(), JSON.stringify(Store.docs) === B0, S.tab]") == [True, True, "workout"])
+      await click("#sheet [data-act=closeSheet]"); check("« Continuer la séance » : rien n'a changé", await J("[!!liveWorkout(), docsNow() === B0, S.tab]") == [True, True, "workout"])
       await click("[data-act=svFinish]"); d = await J("(() => { document.querySelector('#sheet [data-act=fsGo]').click(); return { disk: disk(L), sheet: !!S.sheet, tab: S.tab }; })()")
       check("« Terminer » : enregistrée tout de suite, la fenêtre se ferme, le bilan s'affiche", isinstance(d, dict) and d["disk"] and d["disk"]["live"] is False and d["disk"]["sets"] == 7 and not d["sheet"] and d["tab"] == "fin", d)
       await pg.wait_for_timeout(200); check("« Ce qu'il restait » est là, fermé", await has(".frest") and await J("document.querySelector('.frest [data-act=frOpen]').getAttribute('aria-expanded')") == "false" and await pg.locator(".frest [role=checkbox]").count() == 0); await shot("01-page-de-fin")
-      await click(".fundo [data-act=finUndo]"); r = await J("({ live: (liveWorkout() || {})._id === L, docs: JSON.stringify(Store.docs) === B0, draft: JSON.stringify(S.draft) === D0, tab: S.tab, n: done().length, card: !!Store.get('card-' + L), notes: (liveWorkout() || {}).notes })")
+      await click(".fundo [data-act=finUndo]"); r = await J("({ live: (liveWorkout() || {})._id === L, docs: docsNow() === B0, draft: JSON.stringify(S.draft) === D0, tab: S.tab, n: done().length, card: !!Store.get('card-' + L), notes: (liveWorkout() || {}).notes, diff: (() => { const b = JSON.parse(B0), d = JSON.parse(docsNow()); return [...new Set([...Object.keys(b), ...Object.keys(d)])].filter(k => JSON.stringify(b[k]) !== JSON.stringify(d[k])).map(k => k + ' : ' + JSON.stringify(b[k]).slice(0, 160) + ' → ' + JSON.stringify(d[k]).slice(0, 160)); })() })")
       check("« Annuler » : la séance reprend avec ses séries, ses notes et ses chiffres tapés", isinstance(r, dict) and r["live"] and r["draft"] and r["tab"] == "workout" and r["notes"] == "épaule ok", r)
       check("« Annuler » : tout ce que la fin avait changé revient (séances, records, calories, programme, profil, carte)", isinstance(r, dict) and r["docs"] and r["n"] == 1 and not r["card"], r)
       check("un message le dit : « La séance continue »", "La séance continue" in await toast(), await toast()); await shot("14-apres-annuler")
