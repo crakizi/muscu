@@ -7,7 +7,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **RIR** : éteint au départ. L'ancienne clé `rir`, recopiée dans les programmes sans choix de la personne, n'est plus lue ; `rirOn` n'est écrite que si on l'allume. Les RIR déjà notés restent.
 - **Stockage plein** : le bilan dit « Pas encore enregistrée » avec « Réessayer », jamais « Séance enregistrée ».
 - **Deux appareils** : si l'autre a changé la séance finie, cocher « Ce qu'il restait » ne l'écrase plus, et l'app le dit.
-- **Tests** : `dev/testclavier.py`. App : types et règles de code vérifiés, pas encore essayée sur un téléphone.
+- **Tests** : `dev/testclavier.py` (42 contrôles). App : types et règles de code vérifiés, pas encore essayée sur un téléphone.
 
 ## 29/12/2026 — Muscu : la séance et les réglages, lot 2 sur 8, la fin de la séance (**en ligne**, version `1798511795`)
 - **Règle** : la séance est enregistrée dès qu'on touche « Terminer », avant d'afficher le bilan, même si l'appli est quittée ou sans réseau. « Séance enregistrée · Annuler » reste 10 secondes et remet tout comme avant (séries, notes, chiffres tapés, records, calories, programme, profil), sans doublon.

@@ -88,7 +88,10 @@ async def main():
       await fresh(); await A("progWrite(d => { d.progs[d.active].adv = { rir: true, warm: true }; }); updW(o => { o.rir = true; }); svOpenCell(0, 0, 'r')"); check("vieux programme et séance avec « rir: true » recopié : pas de RIR", await rir() == 0 and not await J("progAdv().rir"), await J("progAdv()"))
       await A("progWrite(d => { d.progs[d.active].adv.rirOn = true; }); svOpenCell(0, 0, 'r')"); check("allumé par la personne : il apparaît", await rir() == 1)
       await A("ACT.wToday({ dataset: { k: 'rir' } }); S.sheet = null; svOpenCell(0, 0, 'r')"); check("« Aujourd'hui » : éteint pour cette séance seulement", await rir() == 0 and await J("[liveWorkout().rirOn, progAdv().rir]") == [False, True])
-      await fresh(); await A("ACT.progEdit ? ACT.progEdit({ dataset: { v: progActiveId() } }) : 0"); check("les réglages avancés n'écrivent la clé que si on la touche", not await J("'rirOn' in ((S.pe || {}).adv || {})"))
+      await fresh(); await A("S.tab = 'progs'; ACT.progEdit({ dataset: { v: progActiveId() } })"); await pg.wait_for_timeout(150); neuf = await J("!!S.pe && !('rirOn' in S.pe.adv)")
+      await A("S.peAdvOpen = true; render()"); q = pg.locator("[data-act=peAdv][data-k=rirOn]"); vu = await q.count(); avant = await q.first.get_attribute("aria-checked") if vu else None
+      if vu: await q.first.click(); await pg.locator("[data-act=peSave]").first.click(); await pg.wait_for_timeout(300)
+      check("réglages avancés : éteint, la clé n'existe pas ; un toucher puis Enregistrer l'allume", [neuf, vu, avant, await J("progAdv().rir")] == [True, 1, "false", True], [neuf, vu, avant, await J("progAdv().rir")])
       await fresh(); await A("updW(o => { o.ex[0].sets.push({ w: 40, r: 9, rir: 2, wu: false, t: Date.now() }); }); ACT.finishW()"); check("un RIR déjà noté reste dans l'historique", await J("Store.get(L).ex[0].sets[0].rir") == 2)
 
       print("\n===== 8. stockage plein : jamais « Séance enregistrée » =====")
