@@ -2,7 +2,7 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
-## 29/12/2026 — Muscu : la séance et les réglages, lot 2 sur 8, la fin de la séance (branche `claude/seance-reglages`, pas publié)
+## 29/12/2026 — Muscu : la séance et les réglages, lot 2 sur 8, la fin de la séance (**en ligne**, version `1798511795`)
 - **Règle** : la séance est enregistrée dès qu'on touche « Terminer », avant d'afficher le bilan, même si l'appli est quittée ou sans réseau. « Séance enregistrée · Annuler » reste 10 secondes et remet tout comme avant (séries, notes, chiffres tapés, records, calories, programme, profil), sans doublon.
 - **Une seule petite fenêtre** : « On s'arrête là ? » s'il reste des exercices ; « Déjà fini ? » à la place avant 5 minutes ou avec une seule série (Continuer, Terminer quand même, Effacer avec « Annuler » 5 secondes) ; aucune s'il ne reste rien. « Séance oubliée ? » au retour après 3 h sans série (Terminer à l'heure de la dernière série, Changer l'heure, Je m'entraîne encore).
 - **Bilan « Bien joué ! »** : la carte ouverte tout de suite, deux petits ronds dessus (ma photo ; Ma photo, Couleur, Noir et blanc), « Ce qu'il restait » fermé et sans rien de coché, Partager (le partage du téléphone, directement), Terminé (retour à l'accueil). Sur l'accueil : la carte « …, c'est fait ! » avec « Corriger ».
@@ -12,6 +12,8 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Tests** : `dev/testfinseance.py` (112 contrôles), `testcartes`, `testseance2`, `testscenarios`, `testlook` adaptés. App : types et règles de code vérifiés, écrans vus sur le téléphone Android virtuel en clair et en sombre ; **pas encore vue sur un iPhone**.
 - **Trouvé et corrigé pendant les essais** : sur Android, les cases du bilan ne répondaient pas ; « Cocher » et « Je les ai faites » notaient un chiffre énorme sans demander ; un message bloquait le bouton « Terminer » quelques secondes après « Annuler ».
 - **Ajouté** : `expo-sharing` (Android seulement, 659 Ko de sources) ; `package-lock.json` monte aussi deux outils de compilation d'Expo d'un cran. Aucun réglage iPhone changé.
+- **Contrôle avant publication** (par un autre agent) : aucune séance ni série perdue (app fermée d'un coup, hors ligne, stockage plein, minuit, séance oubliée, deux onglets). Corrigé ensuite (`61c283a`) : deux touchers rapides sur « Terminer » rouvraient la séance ; « Changer l'heure » avant la dernière série donnait l'heure de maintenant ; les messages du bilan ne s'affichaient pas. Nouveau test `dev/testdoubletoucher.py` (59 contrôles).
+- **Reste à corriger** : quelques textes en français sur la carte dans les autres langues ; « Séance enregistrée » écrit alors que le stockage est plein ; une case de « Ce qu'il restait » cochée peut écraser un changement fait sur un autre appareil.
 - **Corrigé à part (étape 1)** : 6 textes de la séance restés en français dans les autres langues.
 
 ## 29/12/2026 — Allergies : les alertes qui manquaient (branche `correctif/allergies-manquantes`, en ligne, version `1798505673`)
