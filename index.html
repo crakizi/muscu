@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-u4Zgpu0lRyFaEgMbbz3lkZgTe5Tpo0iWGDIBW6yizXI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VB3tTKFR5ijdEbU8k18v5PMujIcYPwOljARDivcgMXo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -246,7 +246,7 @@ button.sugpill{display:inline-flex;align-items:center;gap:8px;max-width:100%;bac
 .exctl{margin:8px 0}.exrow1{display:flex;gap:8px}.exrow1 input{flex:1;margin:0}
 button.exmus{background:var(--card);color:var(--acc);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-weight:700;white-space:nowrap}button.exmus.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .expills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.expills::-webkit-scrollbar{display:none}.expills .chip{flex:none}
-/* « Ajouter un exercice » B1 façon Hevy (09/12) : 2 petits boutons gris discrets de même largeur ; contour couleur muscu quand un filtre est actif */
+/* « Ajouter un exercice » B1 inspiré d'une autre appli (09/12) : 2 petits boutons gris discrets de même largeur ; contour couleur muscu quand un filtre est actif */
 .exbtns{display:flex;gap:8px}button.exfbtn{flex:1 1 0;min-width:0;min-height:34px;background:var(--chip);color:var(--txt);border:0;border-radius:10px;padding:6px 8px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button.exfbtn.on{background:var(--acc2);color:var(--on-action-soft,var(--acc));box-shadow:inset 0 0 0 1.5px var(--acc)}
 /* tri ⇅ (maquette B, 09/12) : petit carré au bout de la rangée, menu Populaires / A → Z ; liste A → Z avec titres de lettres et colonne de lettres à droite */
@@ -1646,13 +1646,54 @@ body.svlook #app:has(.sdone){padding-bottom:190px}
 /* clavier ouvert : les messages passent en haut, jamais sur les touches (29/12) */
 body:has(.svpad) .toast{bottom:auto!important;top:calc(12px + env(safe-area-inset-top))}
 
+/* ===================== Réglages et Profil en lignes (lot 3, 28/12, reglages.js) — couleurs : jetons du thème seulement ===================== */
+:root{--rg-ic:var(--mus-accent);--rg-on:var(--mus-hero);--rg-surOn:#fff}html.dark{--rg-ic:var(--mus-action-dk);--rg-on:var(--mus-action-dk);--rg-surOn:var(--mus-on-dk)}
+.rggear{width:46px;height:46px;border-radius:50%;padding:0;background:var(--card);color:var(--rg-ic);box-shadow:var(--elev-1,none);display:grid;place-items:center;flex:none}
+.rgtop{align-items:center;margin-bottom:12px}.rgtop h1{margin:0}
+.rgic{width:24px;height:24px;flex:none;color:var(--rg-ic)}
+.rgpage{padding-bottom:80px}/* la barre « Annuler » ne cache jamais la dernière ligne */
+.rghd{display:flex;align-items:center;gap:4px;margin-bottom:10px}.rghd h1{margin:0;min-width:0;overflow-wrap:anywhere}
+.rgpage .rgh{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:18px 4px 8px;font-weight:700}
+.rgcard{background:var(--card);border-radius:16px;box-shadow:var(--elev-1,none);overflow:hidden;margin:0 0 12px}.rgcard.rgpad{padding:14px}
+.rgtxt{padding:4px 14px}.rgtxt p{margin:10px 0;line-height:1.4}
+.rglrow{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 14px;cursor:pointer;border-top:1px solid var(--line);-webkit-tap-highlight-color:transparent}
+.rglrow.st{cursor:default}.rgcard>.rglrow:first-child,.rgmom:first-child .rglrow{border-top:0}
+.rglrow:focus-visible{outline:2px solid var(--rg-on);outline-offset:-2px}
+.rgl{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}.rgl b{font-size:16px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.rgl small{font-size:13px;color:var(--mut);line-height:1.3;font-weight:500}
+.rgv{color:var(--mut);font-size:15px;text-align:right;min-width:0;flex:0 1 auto;max-width:55%;overflow-wrap:anywhere}
+.rgch{color:var(--mut);font-size:18px;flex:none;line-height:1;transition:transform .15s}.rgch.op{transform:rotate(90deg)}
+.rglsoon{font-size:12px;font-weight:700;color:var(--mut);background:var(--chip);border-radius:99px;padding:4px 10px}
+.rgpage .rgi{width:44px;height:44px;margin:-6px auto -6px -10px;padding:0;background:none;color:var(--rg-ic);box-shadow:none;font:700 13px/1 Georgia,serif;position:relative;flex:none}
+.rgi::before{content:"";position:absolute;inset:12px;border:1.6px solid currentColor;border-radius:50%}.rglrow:has(.rgi) .rgl{flex:0 1 auto}
+.rglsub{padding:4px 14px 14px;background:color-mix(in srgb,var(--chip) 45%,var(--card))}.rglsub p{margin:10px 0 0;line-height:1.45}.rglsub.nu{background:none;padding:0 14px}
+.rgseg{margin:8px 0 0}.rgseg button{min-height:42px}.rgseg button{transition:none}html.dark .rgseg button.on{background:color-mix(in srgb,var(--rg-on) 28%,var(--card))}.rgnu .rgseg{margin:0 0 14px}
+.rgchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rgchips.sc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px}.rgchips.sc::-webkit-scrollbar{display:none}
+.rgpage .rgchips button{flex:none;background:var(--chip);color:var(--txt);border-radius:99px;padding:0 15px;min-height:44px;font-size:15px;font-weight:600;box-shadow:none}.rgpage .rgchips button.on{background:var(--rg-on);color:var(--rg-surOn)}
+.rgsr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;border-top:1px solid var(--line)}.rgsr:first-child{border-top:0}.rgsr b{font-size:16px;font-weight:600}.rgsr select{width:auto;max-width:60%;min-height:44px}
+.rgnum{display:flex;align-items:center;gap:8px;margin-top:10px}.rgsr .rgnum{margin:0}.rgpage .rgnum input{width:110px;min-height:46px;font-size:18px;font-weight:700;text-align:center}.rgnum span{color:var(--mut)}
+.rgfoot{font-size:13px;color:var(--mut);margin:2px 6px 14px;line-height:1.4}
+.rgpage .rgchoice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);color:var(--txt);border:2px solid transparent;border-radius:16px;padding:14px;margin:0 0 10px;box-shadow:var(--elev-1,none);min-height:68px}
+.rgpage .rgchoice.on{border-color:var(--rg-on)}.rgchoice .rgl b{font-size:17px;font-weight:800}
+.rgchoice>i{width:24px;height:24px;border-radius:50%;border:2px solid var(--rg-on);flex:none;position:relative}.rgchoice.on>i::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--rg-on)}
+.rgsl{font-size:14px;font-weight:600;color:var(--mut)}.rgchips+.rgsl{margin-top:14px}.rgsl.in{padding:0 14px}
+#rgVol{width:100%;accent-color:var(--rg-on);height:44px;padding:0;margin:0;background:none}
+.rgpage .rgrd{width:48px;height:48px;border-radius:50%;padding:0;flex:none;background:var(--chip);color:var(--mut);display:grid;place-items:center;box-shadow:none}.rgrd .rgic{color:inherit}.rgpage .rgrd.on{background:var(--rg-on);color:var(--rg-surOn)}
+.rgpl{display:flex;gap:8px;padding:8px 14px 14px}.rgpage .rgplus{flex:1;min-height:46px;border-radius:14px;background:var(--chip);color:var(--txt);font-weight:700;box-shadow:none}.rgpage .rgplus.on{background:var(--rg-on);color:var(--rg-surOn)}
+.rgq{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:0 14px;box-shadow:var(--elev-1,none);margin:0}.rgq .rgic{color:var(--mut)}.rgq input,.rgq input:focus{flex:1;min-width:0;border:0;background:none;box-shadow:none;outline:none;min-height:52px;font-size:17px;padding:0;margin:0}.rgq:focus-within{outline:2px solid var(--rg-on)}
+.rglrow.found{animation:rgfound 1.6s ease-out}@keyframes rgfound{0%,40%{background:color-mix(in srgb,var(--rg-on) 22%,transparent)}100%{background:transparent}}@media (prefers-reduced-motion:reduce){.rglrow.found{animation:none}}
+.rgexp{font-size:17px;line-height:1.45;margin:0 0 8px}
+.rgpage .rgdel{background:none;box-shadow:none;color:var(--red);font-size:14px;font-weight:500;padding:12px 6px;min-height:44px}
+.rgundo{position:fixed;left:14px;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));max-width:560px;margin:auto;z-index:45;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--txt);color:var(--bg);border-radius:16px;padding:6px 8px 6px 18px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.rgundo span{min-width:0;overflow-wrap:anywhere}.rgundo button{background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;box-shadow:none;min-height:44px;padding:0 12px;flex:none;font-weight:700}
+.rgpage .ntfold{margin:0 0 12px;min-height:54px}
+
 #app{padding-top:calc(12px + env(safe-area-inset-top))}</style>
 <script src="vendor/chart.umd.min.js"></script><script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script>
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798514994";
-const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans le Profil.": "Du kannst sie im Profil ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans le Profil.": "You can change it in Profile.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans le Profil.": "Podrás cambiarlo en Perfil.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans le Profil.": "Potrai cambiarla nel Profilo.", "Continuer": "Continua", "Détectée": "Rilevata"}}, I18N_V = {"de.contenu": "f72795ee4f", "de": "9a7bc0add9", "en-GB.contenu": "e337a54935", "en-GB": "0378700bc5", "en.contenu": "4c605268ae", "en": "0202fc0f7f", "es-MX.contenu": "ec45027dd3", "es-MX": "9cf810dafc", "es.contenu": "56d39500ad", "es": "aa05612745", "it.contenu": "184f5fc3de", "it": "6c269bad8b"};
+const BUILD_VERSION = "1798519230";
+const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}}, I18N_V = {"de.contenu": "f72795ee4f", "de": "cce9d01175", "en-GB.contenu": "e337a54935", "en-GB": "9bc206322b", "en.contenu": "4c605268ae", "en": "1b117e6ce2", "es-MX.contenu": "ec45027dd3", "es-MX": "9cf810dafc", "es.contenu": "56d39500ad", "es": "fe3a44dd84", "it.contenu": "184f5fc3de", "it": "c084ec545a"};
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -2357,7 +2398,7 @@ window.exTipsFor = function (id, rootId) { var own = EX_TIPS[id]; if (own) retur
 
 // ===================== RECHERCHE D'EXERCICES (bloc « Exercices », livraison 2, 30/11) =====================
 // Même logique et mêmes cas de test que l'app iPhone (mobile/src/data/exsearch.ts, exsearch.cases.json, testexsearch.py).
-// Idées : Strong / JEFIT (noms qui varient → anglais + synonymes), StrengthLog (fautes tolérées), Hevy (récents en premier).
+// Idées : d'autres applis (noms qui varient → anglais + synonymes), une autre appli (fautes tolérées), une autre appli (récents en premier).
 const EX_PARTS = Object.entries(MUSCLES).reduce((o, [m, v]) => { (o[v[1]] = o[v[1]] || []).push(m); return o; }, {});
 const EX_GROUPS = [
   { key: "pecs", label: "Pecs", muscles: ["pec_up", "pec_mid"] },
@@ -2368,7 +2409,7 @@ const EX_GROUPS = [
   { key: "jambes", label: "Jambes", muscles: ["quads", "hamstrings", "glutes_max", "glutes_med", "adductors", "calves"] },
   { key: "abdos", label: "Abdos", muscles: ["abs", "obliques"] },
 ];
-// feuille « Filtres » (maquette B1 façon Hevy, validée par Vuthy le 09/12) : catégorie, lieu, matériel (les pastilles de matériel y sont déplacées)
+// feuille « Filtres » (maquette B1 inspiré d'une autre appli, validée par Vuthy le 09/12) : catégorie, lieu, matériel (les pastilles de matériel y sont déplacées)
 const EX_EQ_PILLS = [["barre", "Barre"], ["halteres", "Haltères"], ["kettlebell", "Kettlebell"], ["poulie", "Poulie"], ["machine", "Machine"], ["elastique", "Élastique"], ["corps", "Poids du corps"], ["autre", "Autre"]];
 const EX_CATS = [[null, "Tout"], ["muscu", "Musculation"], ["calisthenie", "Poids du corps"], ["cardio", "Cardio"], ["hiit", "HIIT / circuit"], ["mobilite", "Mobilité"], ["halterophilie", "Haltérophilie"], ["sports", "Sports"]];
 const EX_LIEUX = [[null, "Partout"], ["salle", "Salle"], ["maison", "🏠 Maison"], ["sans", "Sans matériel"]];
@@ -2569,7 +2610,7 @@ function setScore(s, mt, bw) {
 // d'avant, avec son type écrit en clair (plus de « 1RM » trompeur : le 1RM estimé reste pour les courbes) :
 //  · charge max : plus lourd (poids × reps, lesté ; > 0 kg) ; fait en 1 rep : « 1 rep (vrai 1RM) » ;
 //  · moins d'aide (assisté ; « sans aide » à 0) ;
-//  · reps max : le plus de reps en une série, toutes charges confondues (comme Liftoff et Caliber) ;
+//  · reps max : le plus de reps en une série, toutes charges confondues (comme d'autres applis) ;
 //  · volume max (série) : le plus de kg × reps en une série (poids × reps) ;
 //  · durée max, distance max (il faut une durée / une distance avant : pas d'anciennes séries poids × reps).
 // Jamais la 1re fois (prior = null), égalité exclue. Une série qui bat plusieurs records : le 1er de la liste ci-dessus.
@@ -2708,8 +2749,8 @@ function sugPillM(s, mt) {
 // Fiche exercice › Historique (bloc 3, livraison C, maquette corrigée du 03/12, réponses de Vuthy du 03/12) : calculs seulement.
 // 1. courbe par période (1M · 3M · 1A · Tout) et par mesure (1RM estimé · Charge max · Volume ; une seule courbe hors poids × reps),
 //    avec la valeur de la dernière séance et l'évolution sur la période ;
-// 2. records personnels de tous les temps (charge max, reps max, volume max série et séance, comme Liftoff et Caliber) ;
-// 3. meilleure charge par nombre de reps (idée de StrengthLog) : « 6 reps » = la charge la plus lourde pour 6 reps OU PLUS (choix de Vuthy).
+// 2. records personnels de tous les temps (charge max, reps max, volume max série et séance, comme d'autres applis) ;
+// 3. meilleure charge par nombre de reps (idée d'une autre appli) : « 6 reps » = la charge la plus lourde pour 6 reps OU PLUS (choix de Vuthy).
 // L'écran : exHistHTML (core.js). Mêmes règles et mêmes cas que l'app iPhone : mobile/src/data/history.ts
 // (cas communs : mobile/src/data/history.cases.json ; tests : dev/testhistoc.py et history.test.ts).
 // rows = les séances de l'exercice, plus récente d'abord : [{ date, wid?, sets: [{ w, r, sec?, km? }] }] (séries de travail, ou stats),
@@ -2918,7 +2959,7 @@ function changeLines(changes, nameOf) {
 
 // ---------- Programmes : règles pures (bloc 2, livraison B, 01/12) — sans écran ni données, testées dans testprog2.py (Node) ----------
 // Décisions de Vuthy (30/11) : un seul programme actif ; l'onglet Séance propose la PROCHAINE séance dans l'ordre (rater un jour
-// n'est pas grave, comme Liftosaur, Boostcamp, Alpha, StrengthLog) ; option « jours fixes ». Réglages avancés : décharge toutes les
+// n'est pas grave, comme d'autres applis) ; option « jours fixes ». Réglages avancés : décharge toutes les
 // N semaines, reps « Fixes » ou « Progressif ». Les valeurs ci-dessous sont des propositions à valider par Vuthy (voir le rapport).
 const PR_WAVE = [2, 1, 0, -1]; // « Progressif » : sur 4 semaines, la fourchette visée descend d'une rep par semaine (+2, +1, 0, −1)
 // clé « AAAA-MM-JJ » → jour (UTC, sans fuseau)
@@ -3223,7 +3264,7 @@ function dayTotals(k) {
   t.actKcal = (d.acts || []).reduce((s, a) => s + (a.kcal || 0), 0);
   return t;
 }
-// Estimation adaptative de la dépense (type MacroFactor) : apports réels vs évolution du poids
+// Estimation adaptative de la dépense (comme d'autres applis) : apports réels vs évolution du poids
 function adaptiveTDEE(endK) { // endK : dernier jour compté (défaut : hier) ; le bilan du lundi s'arrête au dimanche (nutrition.js)
   const end = endK || addDays(todayKey(), -1); const N = 28; const intake = []; const pts = [];
   for (let i = N - 1; i >= 0; i--) {
@@ -3342,7 +3383,7 @@ const liveWorkout = () => workouts().find(w => w.live);
 // série de travail : pas l'échauffement, et des reps, une durée ou une distance (types de mesure, measure.js, 30/11)
 const workSets = e => (e.sets || []).filter(isWorkSet);
 const e1rm = s => { const v = mRecView(s); return v ? v.w * (1 + v.r / 30) : 0; }; // Epley ; « 6+3+2 », partielles, négatives : measure.js (types de série, 18/12)
-// « Dernière fois » : n'importe quelle séance (défaut) ou la même routine (réglage Profil → Séance, idée Hevy « Précédent »)
+// « Dernière fois » : n'importe quelle séance (défaut) ou la même routine (réglage Profil → Séance, idée d'une autre appli « Précédent »)
 const lastScope = () => profile().lastScope === "routine" ? "routine" : "any";
 const routineOf = w => lastScope() === "routine" && w ? wSes(w) : undefined;
 // séance du programme faite ce jour-là : son nom, même si on a donné un autre nom à la séance après coup (« Modifier », modifseance.js)
@@ -3429,7 +3470,7 @@ function exHistHTML(exId, excludeId) {
     <div class="hcbox hcses"><h3>Séances</h3>${ses.map(x => `<div class="entry hrow"><span class="sm">${day(x.date)}</span><span class="sm">${x.sets.map(s => esc(fmtShort(s, mt))).join(" · ")} ${ghostBadge(x.g)}</span></div>`).join("")}
       ${!st.all && H.rows.length > 2 ? `<button class="ghost hlink pglink" data-act="hcAll">Toutes les séances (${H.rows.length}) ›</button>` : ""}</div>`;
 }
-// note d'exercice qui revient à la séance suivante (manque chez Hevy et Strong, analyse du 28/11)
+// note d'exercice qui revient à la séance suivante (manque chez d'autres applis, analyse du 28/11)
 function lastNote(exId, excludeId) { for (const w of workouts()) { if (w._id === excludeId) continue; const e = (w.ex || []).find(x => x.id === exId && x.note); if (e) return e.note; } return ""; }
 function suggestion(exId, excludeId, routine) {
   const h = exerciseHistory(exId, excludeId, routine); const [lo, hi] = repRange(exId); const inc = typeof incOf === "function" ? incOf(exId) : profile().increment; /* barres : 2 × plus petit disque */
@@ -3709,7 +3750,7 @@ function dishSheet() {
     <p class="xs mut">Photo générée par IA pour illustrer le plat : l'aspect réel peut varier.</p>`;
 }
 const DISH_ACT = {
-  dishView: (el, ev) => { ev?.stopPropagation?.(); const k = el.dataset.v; if (DI.state[k] === "err") { if (DI.why === "noaccord" && !ACCORD.ok()) { toast(ACCORD.NON); return; } if (["nokey", "badkey"].includes(DI.why)) { toast("Ajoute ta clé Pollinations dans Profil → Photos des plats"); return; } if (DI.why === "nobalance") { toast("Solde Pollinations vide : fais une Quête sur enter.pollinations.ai"); return; } delete DI.state[k]; diEnsure(k); diShow(k); return; } if (!DI.urls[k]) return; S.dishSheet = k; openSheet(dishSheet); },
+  dishView: (el, ev) => { ev?.stopPropagation?.(); const k = el.dataset.v; if (DI.state[k] === "err") { if (DI.why === "noaccord" && !ACCORD.ok()) { toast(ACCORD.NON); return; } if (["nokey", "badkey"].includes(DI.why)) { toast("Ajoute ta clé Pollinations dans Réglages › Compte et données"); return; } if (DI.why === "nobalance") { toast("Solde Pollinations vide : fais une Quête sur enter.pollinations.ai"); return; } delete DI.state[k]; diEnsure(k); diShow(k); return; } if (!DI.urls[k]) return; S.dishSheet = k; openSheet(dishSheet); },
   dishRegen: async el => { const k = el.dataset.v; DI.state[k] = "loading"; renderSheet();
     await diDel(k).catch(() => {}); diRevoke(k); delete DI.urls[k]; diShow(k); DI.queue.unshift({ k, fresh: true }); diPump(); },
 };
@@ -3851,7 +3892,7 @@ const ACC = {
 const ACC_ACT = {
   accAsk: () => openSheet(ACC.sheet),
   accYes: () => { const a = ACC.side(); closeSheet(); if (a && ACC.join(a, false)) toast("Ajouté à ton compte"); render(); },
-  accNo: () => { const a = ACC.side(); if (a) ACC.refuse(a); closeSheet(); toast("Laissé à part (Profil)"); }
+  accNo: () => { const a = ACC.side(); if (a) ACC.refuse(a); closeSheet(); toast("Laissé à part (Réglages › Compte et données)"); }
 };
 
 // ===================== MOT DE PASSE OUBLIÉ, SUPPRIMER MON COMPTE (24/12, app en ligne ; l'app iPhone montre la même page) =====================
@@ -3972,7 +4013,7 @@ const MC_ACT = {
 //  · la réponse attend dans muscu_accord tant que le compte n'est pas ouvert (page rouverte, e-mail à confirmer), puis va dans SON espace.
 //  · le nom du service est dans la politique de confidentialité : ACCORD.url, à remplir avant d'ouvrir les inscriptions.
 const ACCORD = {
-  V: 1, KEY: "muscu_accord", url: "", NON: "L'analyse est coupée pour ton compte. Tu peux l'activer dans Profil.",
+  V: 1, KEY: "muscu_accord", url: "", NON: "L'analyse est coupée pour ton compte. Tu peux l'activer dans Réglages › Compte et données.",
   on() { return (Store.get("accord", null) || {}).on === true; },
   ok() { return !Store.meta.own || this.on(); },
   set(on, at) { Store.set("accord", { v: this.V, on: !!on, at: at || Date.now() }); },
@@ -3986,7 +4027,7 @@ const ACCORD = {
     return `<div><h2 style="margin:0 0 6px">Tes données restent à toi</h2>
       <p class="sm" style="margin:0 0 8px">Pour calculer tes calories et te donner des conseils, l'app utilise ton profil, tes repas, tes photos de plats, tes séances, ton sommeil et ton humeur.</p>
       <p class="sm" style="margin:0 0 8px">Un service extérieur fait ces analyses pour nous. On ne lui donne ni ton nom ni ton e-mail.</p>
-      <p class="xs mut" style="margin:0 0 12px">Tu peux changer d'avis dans Profil.${ACCORD.url ? ` <a href="${esc(ACCORD.url)}" target="_blank" rel="noopener">Politique de confidentialité</a>` : ""}</p>
+      <p class="xs mut" style="margin:0 0 12px">Tu peux changer d'avis dans Réglages › Compte et données.${ACCORD.url ? ` <a href="${esc(ACCORD.url)}" target="_blank" rel="noopener">Politique de confidentialité</a>` : ""}</p>
       <button style="width:100%" data-act="acYes" ${d}>${m.busy ? "Un instant…" : "J'accepte"}</button><button class="sec" style="width:100%;margin-top:8px" data-act="acNo" ${d}>Non merci, je note à la main</button></div>`;
   },
   async answer(on) {
@@ -4110,7 +4151,7 @@ const Sync = {
     let s = this.sess(); {
       const c = CFG(), rt = s.refresh_token, same = () => { const n = this.sess(); return !!n && n.refresh_token === rt; }; // déconnexion ou autre onglet pendant la demande
       const r = await fetch(c.url + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: c.anon, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: rt }) });
-      if (!r.ok) { if (!same()) return this.sess(); if (r.status === 400 || r.status === 401) { this.setSess(null); throw new Error("reconnecte-toi dans Profil"); } throw new Error("connexion"); }
+      if (!r.ok) { if (!same()) return this.sess(); if (r.status === 400 || r.status === 401) { this.setSess(null); throw new Error("reconnecte-toi dans Réglages › Compte et données"); } throw new Error("connexion"); }
       const j = await r.json(); if (!same()) return this.sess(); s = Object.assign(s, { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000 }); this.setSess(s);
     }
     return s;
@@ -4171,7 +4212,7 @@ async function blobToB64(b) { return await new Promise((res, rej) => { const r =
 async function gemini(parts, json) {
   if (!ACCORD.ok()) throw { code: "no_key", message: ACCORD.NON }; // aucun envoi sans le « oui » du compte
   const key = aiSettings().geminiKey;
-  if (!key) throw { code: "no_key", message: "Ajoute ta clé IA gratuite (Gemini) dans Profil → IA." };
+  if (!key) throw { code: "no_key", message: "Ajoute ta clé IA gratuite (Gemini) dans Réglages › Compte et données." };
   if (!navigator.onLine) throw { code: "offline", message: "Pas de connexion : l'IA revient dès que tu as internet." };
   const models = [...new Set([window._gemOK, aiSettings().model, "gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.1-flash-lite"].filter(Boolean))];
   let last = null;
@@ -4226,15 +4267,19 @@ const HAS_OFF = true;
 
 // ---------- Carte « Synchro & IA » du profil ----------
 function syncCardHTML() {
-  const c = CFG(), s = Sync.sess(), st = aiSettings();
+  const c = CFG(), s = Sync.sess();
   return `<div class="card"><h2>Synchronisation iPhone ↔ Mac</h2>
     ${!c.url ? `<p class="sm mut">Pas encore configurée.</p><label>URL Supabase</label><input id="cfgUrl" placeholder="https://xxxx.supabase.co"><label>Clé publique (anon)</label><input id="cfgAnon"><button class="small" style="margin-top:8px" data-act="cfgSave">Enregistrer</button>`
       : s ? `<p class="sm">Connecté : <b>${esc(s.user?.email || "")}</b><br><span class="xs mut">${Store.lastSync ? "Dernière synchro : " + new Date(Store.lastSync).toLocaleTimeString("fr-FR") : "Synchro en attente"}${Object.keys(Store.meta.dirty).length ? ` · ${Object.keys(Store.meta.dirty).length} modif(s) à envoyer` : ""}</span></p>
         <div class="row"><button class="small" data-act="syncNow">Synchroniser maintenant</button><button class="small sec" data-act="logout">Se déconnecter</button></div><button class="linkbtn" style="display:block;padding:12px 0 0;min-height:44px;font-size:13px;font-weight:400;color:var(--mut)" data-act="logoutAll">Se déconnecter de tous mes appareils…</button>${ACCORD.profilHTML()}${MC.delHTML()}`
       : `${ACC.loginHTML()}<p class="xs mut">Connecte-toi avec le même compte sur l'iPhone et le Mac pour avoir les mêmes données.</p><label>E-mail</label><input id="auEmail" type="email" autocomplete="username"><label>Mot de passe</label><input id="auPass" type="password" autocomplete="current-password">
         <div class="row" style="margin-top:8px"><button class="grow" data-act="login">Se connecter</button><button class="sec grow" data-act="signup">Créer le compte</button></div>${MC.forgotHTML()}${Store.meta.own ? `<button class="ghost" style="width:100%;margin-top:8px" data-act="logout">Se déconnecter de cet appareil</button>` : ""}`}
-  </div>${ACC.cardHTML()}
-  <div class="card"><h2>IA</h2><p class="xs mut">Photo des plats, description, étiquettes, recettes, coach : Google Gemini (clé gratuite sur aistudio.google.com).</p>
+  </div>`;
+}
+// Réglages › Compte et données › Clés des photos et de l'analyse
+function aiKeysHTML() {
+  const st = aiSettings();
+  return `<div class="card"><h2>Analyse et conseils</h2><p class="xs mut">Photo des plats, description, étiquettes, recettes, coach : Google Gemini (clé gratuite sur aistudio.google.com).</p>
     <label>Clé API Gemini</label><input id="aiKey" type="password" value="${esc(st.geminiKey || "")}" placeholder="AIza…"><button class="small" style="margin-top:8px" data-act="aiKeySave">Enregistrer</button>
     ${st.geminiKey ? `<span class="tag grn" style="margin-left:8px">clé enregistrée</span>` : ""}</div>
   <div class="card"><h2>Photos des plats</h2><p class="xs mut">Une photo réaliste générée pour chaque plat, collation ou recette créé par l'IA, puis gardée sur l'appareil. Service : Pollinations (enter.pollinations.ai → Keys), payé avec ton solde gratuit des Quêtes.</p>
@@ -4343,7 +4388,7 @@ const SP = {
     if (Date.now() > t.exp - 60000) {
       const r = await fetch("https://accounts.spotify.com/api/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: t.refresh, client_id: this.clientId() }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { if (j.error === "invalid_grant") { this.saveTok(null); this.err = "Reconnecte Spotify (Profil)"; } throw new Error(j.error_description || "Spotify indisponible"); }
+      if (!r.ok) { if (j.error === "invalid_grant") { this.saveTok(null); this.err = "Reconnecte Spotify (Réglages › Compte et données)"; } throw new Error(j.error_description || "Spotify indisponible"); }
       t = { access: j.access_token, refresh: j.refresh_token || t.refresh, exp: Date.now() + j.expires_in * 1000 }; this.saveTok(t);
     }
     return t.access;
@@ -5453,12 +5498,11 @@ function render() {
   const views = { today: typeof viewTodayN === "function" ? viewTodayN : viewToday, fridge: viewKitchen, workout: viewWorkout, progress: viewProgress, coach: viewCoach, profile: viewProfile,
     explore: typeof viewExplore === "function" ? viewExplore : viewToday, amis: typeof viewAmis === "function" ? viewAmis : viewToday, // bloc 2 (accueil.js)
     progs: typeof viewProgs === "function" ? viewProgs : viewWorkout, // bloc 2, livraison B (progs.js)
-    rmuscu: typeof viewRegMuscu === "function" ? viewRegMuscu : viewProfile, // bloc 2, livraison D (reglmuscu.js)
+    reglages: viewReglages, rmuscu: () => rgOldView("rmuscu"), sons: () => rgOldView("sons"), notifs: () => rgOldView("notifs"), unites: () => rgOldView("unites"), // Réglages (lot 3 du 28/12, reglages.js) ; les anciens écrans y mènent
     douleurs: typeof viewDouleurs === "function" ? viewDouleurs : viewProfile, // Profil › Mes douleurs (09/12, remplacer.js)
     masalle: typeof viewMaSalle === "function" ? viewMaSalle : viewProfile, // Profil › Ma salle (11/12, sallevue.js)
     profilnut: typeof viewProfilNut === "function" ? viewProfilNut : viewProfile, // Profil › Mon profil nutrition (lot L3, 18/12, profilnut.js)
-    sons: typeof viewSons === "function" ? viewSons : viewProfile, notifs: typeof viewNotifs === "function" ? viewNotifs : viewProfile, rappel: typeof viewRappel === "function" ? viewRappel : viewProfile, // Profil › Sons et vibrations, Notifications, Rappel de séance (19/12, sons.js)
-    unites: typeof viewUnites === "function" ? viewUnites : viewProfile, // Profil › Unités (livres, 20/12, unites.js)
+    rappel: typeof viewRappel === "function" ? viewRappel : viewProfile, // Réglages › Notifications › Rappel de séance (19/12, sons.js)
     histw: typeof viewHistW === "function" ? viewHistW : viewProgress, modif: typeof viewModif === "function" ? viewModif : viewProgress, fin: typeof viewFin === "function" ? viewFin : viewWorkout, partage: typeof viewPartage === "function" ? viewPartage : viewWorkout, // fin de séance, cartes à partager (24/12, finvue.js) ; une séance terminée : lire, modifier (23/12, modifseance.js)
     budget: viewBudget, diete: viewDiete, recette: viewFiche, recettes: viewRecettes, // Cuisine (25/12, semaine.js et fiche.js)
     recup: typeof viewRecup === "function" ? viewRecup : viewProfile }; // Profil › Mes données › Récupérer mon historique (23/12, recupvue.js)
@@ -5748,7 +5792,7 @@ function exPickerSheet(mode, idx) {
 }
 // ===================== « AJOUTER UN EXERCICE » (bloc Exercices, livraison 2, maquette recherche décidée avec Vuthy le 29/11) =====================
 // 3 lignes de commandes au plus : recherche sur toute la largeur ; 2 petits boutons gris « Tous les muscles ▾ » · « Filtres ▾ »
-// (maquette B1 façon Hevy, validée par Vuthy le 09/12 : les anciens boutons étaient « beaucoup trop gros » ; les pastilles de matériel
+// (maquette B1 inspiré d'une autre appli, validée par Vuthy le 09/12 : les anciens boutons étaient « beaucoup trop gros » ; les pastilles de matériel
 // sont déplacées dans la feuille Filtres avec la catégorie et le lieu) ; onglets Récents / Plus utilisés / Populaires,
 // remplacés par les filtres actifs en étiquettes (« 🏠 Maison ✕ · Haltères ✕ » + nombre) dès qu'on tape ou qu'on filtre.
 // Même écran que l'app iPhone (mobile/src/screens/ajout-exercice) ; recherche : exsearch.js.
@@ -5766,7 +5810,7 @@ const EX_BODY = {
 };
 const EX_EQ_TXT = { poulie: "poulie", halteres: "haltères", machine: "machine", barre: "barre", corps: "poids du corps", autre: "autre matériel", kettlebell: "kettlebell", elastique: "élastique" };
 function exAddData() { if (!S.exItems) { S.exItems = exPickItems(); S.exStats = exUseStats(); } return { items: S.exItems, stats: S.exStats }; }
-// tri de la liste (bouton ⇅, maquette B validée par Vuthy le 09/12, idée de Strong et Liftoff) : « Populaires » (défaut) ou « A → Z » ; retenu sur l'appareil
+// tri de la liste (bouton ⇅, maquette B validée par Vuthy le 09/12, idée d'autres applis) : « Populaires » (défaut) ou « A → Z » ; retenu sur l'appareil
 const exAddSort = () => { try { return localStorage.getItem("muscu_exsort") === "az" ? "az" : "pop"; } catch (e) { return "pop"; } };
 const exAddAz = () => exAddSort() === "az" && !(S.exQ || "").trim() && ((S.exTab || "recent") === "all" || exAddFiltering()); // liste A → Z avec lettres (jamais pendant une recherche tapée)
 const exAddFilter = (mus = S.exMus) => ({ q: S.exQ || "", eq: S.exEq || null, cat: S.exCat || null, lieu: S.exLieu || null, mus: mus ? mus.muscles : null, tab: S.exTab || "recent", sort: exAddSort() });
@@ -5794,7 +5838,7 @@ function exAddListHTML(list) {
     return `<div class="entry exrow" data-act="pickEx" data-v="${esc(x.id)}" data-eq="${esc(exEqOf(x))}" data-mode="add">${x.img ? `<div class="exvt"><img src="${esc(exThumb(x.img))}" loading="lazy" alt="" data-imgko=""></div>` : `<div class="exvt"></div>`}
       <div class="grow"><div class="b">${esc(x.name)}</div><div class="xs mut">${esc(sub)}${star}</div></div>${x.anim ? `<span class="exanim" title="mannequin animé">🎬</span>` : ""}</div>`; };
   if (!exAddAz()) return list.map(row).join("");
-  // A → Z (09/12) : un titre par lettre ; à droite, la colonne des lettres présentes (toucher ou glisser = sauter à la lettre, comme Strong).
+  // A → Z (09/12) : un titre par lettre ; à droite, la colonne des lettres présentes (toucher ou glisser = sauter à la lettre, comme une autre appli).
   // Le badge « ★ populaire » reste affiché (demande de Vuthy) : seul l'ordre change.
   const secs = exAzSections(list);
   return `<div class="exazwrap"><div class="grow">${secs.map(g => `<div class="exazh" id="exaz-${g.letter === "#" ? "num" : g.letter}" data-azl="${g.letter}" role="heading" aria-level="3">${g.letter}</div>${g.data.map(row).join("")}`).join("")}</div>
@@ -5969,7 +6013,7 @@ function sessionsListHTML() {
   const groups = []; ws.forEach(w => { const mk = monthOf(w.start), g = groups[groups.length - 1]; if (g && g.mk === mk) g.ws.push(w); else groups.push({ mk, ws: [w] }); });
   return groups.map(g => `<h3 class="mhead">${monthLabel(g.mk)} · ${g.ws.length} séance${g.ws.length > 1 ? "s" : ""}</h3><div class="card">${g.ws.map(w => wRowHTML(w, rec)).join("")}</div>`).join("");
 }
-// calendrier du mois (idée du calendrier de Hevy) : jours d'entraînement en couleur, tap sur un jour = la séance
+// calendrier du mois (idée du calendrier d'une autre appli) : jours d'entraînement en couleur, tap sur un jour = la séance
 function sessionsCalHTML() {
   const ws = workouts().filter(w => !w.live), rec = workoutRecords(), now = new Date(), cur = monthOf(now.getTime()), oldest = ws.length ? monthOf(ws[ws.length - 1].start) : cur;
   const mk = S.calMonth = S.calMonth || (ws.length ? monthOf(ws[0].start) : cur);
@@ -6067,41 +6111,15 @@ function weekSummary() {
 }
 
 // ===================== PROFIL =====================
+// 28/12 (lot 3) : l'en-tête, puis des lignes courtes (reglages.js) ; tous les réglages sont dans Réglages, par la roue en haut à droite
 function viewProfile() {
-  const p = profile(); const T = targets();
-  const f = (id, lab, v, step = "1", extra = "") => `<div><label>${lab}</label><input id="p_${id}" type="number" step="${step}" inputmode="decimal" value="${esc(v ?? "")}" ${extra}></div>`;
-  const nW = workouts().filter(w => !w.live).length, nB = (typeof bilans === "function" ? bilans().length : 0), wk = typeof weekWeights === "function" ? weekWeights(weekKey()) : { avg: null };
+  const p = profile(), T = targets(), nW = workouts().filter(w => !w.live).length, nB = (typeof bilans === "function" ? bilans().length : 0), wk = typeof weekWeights === "function" ? weekWeights(weekKey()) : { avg: null };
   const nDays = Store.ids("d-").filter(k => (Store.get(k)?.entries || []).length).length;
-  return `${statusBanner()}<h1>Profil</h1>
+  return `${statusBanner()}${typeof pfHeadHTML === "function" ? "<h1>Profil</h1>" : `<div class="row between rgtop"><h1>Profil</h1>${pfGearHTML()}</div>`}
     <div class="card profhead"><div class="row" style="gap:14px;align-items:center"><div class="avatar">👤</div><div><div class="b" style="font-size:20px">Mon profil</div>
       <div class="xs mut">${esc(p.age || "?")} ans · ${esc(p.height || "?")} cm · ${typeof weightTrendAt === "function" && weightTrendAt().trend != null ? `${uBk(weightTrendAt().trend)} tendance · pesée ${uBn(r1(weightTrendAt().raw))}` : `${uBk(wk.avg ?? r1(latestWeight()))}${wk.avg ? " (moyenne de la semaine)" : ""}`}</div><div class="xs">🎯 ${esc(GOALS[p.goal].label)} · ${T.kcal} kcal</div></div></div>
-      <div class="pstats"><div><b>${nW}</b><span>séances</span></div><div><b>${nDays}</b><span>jours notés</span></div><div><b>🔥 ${typeof streakDays === "function" ? streakDays() : 0}</b><span>d'affilée</span></div><div><b>${nB}</b><span>bilans</span></div></div>
-      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="sec small" data-act="blOpen">📸 Bilan de la semaine</button><button class="sec small" data-act="checkinHist">📋 Check-ins</button><button class="sec small" data-act="quickWeight">⚖️ Mon poids</button></div></div>
-    ${typeof appModeCardHTML === "function" ? appModeCardHTML() : ""}
-    ${typeof mspCardHTML === "function" ? mspCardHTML() : ""}
-    <div class="card"><h2>Séance</h2><p class="xs mut" style="margin:0 0 6px">« Dernière fois » montre la même série de ta séance précédente :</p>
-      <div class="chips">${[["any", "N'importe quelle séance"], ["routine", "Même routine"]].map(([k, l]) => `<button class="chip ${(p.lastScope || "any") === k ? "on" : ""}" data-act="lastScope" data-v="${k}">${l}</button>`).join("")}</div>
-      <p class="xs mut" style="margin:12px 0 6px">Poids des barres, pour le calculateur de disques (la charge notée compte la barre) :</p>
-      <div class="barkg">${[["barre", "Barre droite"], ["ez", "Barre EZ"], ["smith", "Smith"]].map(([k, l]) => `<label>${l}<span><input type="number" step="0.5" min="0" inputmode="decimal" data-act="barKg" data-v="${k}" value="${uWVal(barKg(k)) ?? ""}" placeholder="?"> ${uW()}</span></label>`).join("")}</div>
-      <p class="xs mut" style="margin:6px 0 0">Smith : regarde l'étiquette de la machine ; mets 0 si tu ne sais pas (on compte alors juste les disques).</p>
-      ${banned().size ? `<p class="xs mut" style="margin:12px 0 6px">Exercices écartés (« Ne plus jamais me proposer ») :</p>${[...banned()].map(id => `<div class="row between" style="align-items:center;margin:4px 0"><span class="sm">${esc(getEx(id).name)}</span><button class="ghost small" data-act="unban" data-v="${esc(id)}">Remettre</button></div>`).join("")}` : ""}</div>
-    <div class="card"><h2>Objectif</h2><div class="chips">${Object.entries(GOALS).map(([k, g]) => `<button class="chip ${p.goal === k ? "on" : ""}" data-act="setGoal" data-v="${k}">${g.label}</button>`).join("")}</div>
-      <p class="xs mut">Change quand tu veux : les cibles se recalculent tout de suite. Maintien = 0 %, Recomposition = −5 %, Masse = +8 %, Sèche = −20 % par rapport à ta dépense.</p></div>
-    <div class="card"><h2>Mes infos</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">
-      ${f("age", "Âge", p.age)}${f("height", "Taille (cm)", p.height, "0.5")}${f("weight", `Poids de départ (${uB()})`, uBVal(p.weight), "0.1")}
-      <div><label>Activité hors muscu</label><select id="p_activity">${[[1.4, "Peu actif (assis)"], [1.55, "Modéré (étudiant + muscu)"], [1.7, "Actif"], [1.85, "Très actif"]].map(([v, l]) => `<option value="${v}" ${+p.activity === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-      ${f("protPerKg", "Protéines (g/kg)", p.protPerKg, "0.1")}${f("fatPerKg", "Lipides (g/kg)", p.fatPerKg, "0.1")}
-      ${f("manualKcal", "Kcal manuelles (vide = auto)", p.manualKcal, "10")}${f("increment", "Cran de charge (kg)", p.increment, "0.5")}</div>
-      <button style="margin-top:10px" data-act="saveProfile">Enregistrer</button>
-      <p class="xs mut">Cibles actuelles : ${T.kcal} kcal · P ${T.p} g · G ${T.c} g · L ${T.f} g. Le poids utilisé est ta dernière pesée (${r1(T.weight)} kg).</p></div>
-    ${typeof santeCardHTML === "function" ? santeCardHTML() : ""}
-    ${typeof dayTypeCardHTML === "function" ? dayTypeCardHTML() : ""}
-    <div class="card"><h2>Apparence</h2><div class="chips">${[["clair", "☀️ Clair"], ["sombre", "🌙 Sombre"], ["auto", "Auto (comme le Mac/iPhone)"]].map(([k, l]) => `<button class="chip ${themePref() === k ? "on" : ""}" data-act="setTheme" data-v="${k}">${l}</button>`).join("")}</div><div class="row between" style="margin-top:10px"><span class="sm">Inverser le sens de rotation à 2 doigts (3D)</span><button class="chip ${localStorage.getItem("muscu_inv3d") === "1" ? "on" : ""}" data-act="inv3d">${localStorage.getItem("muscu_inv3d") === "1" ? "Inversé" : "Normal"}</button></div></div>
-    ${syncCardHTML()}
-    ${typeof SP !== "undefined" && SP.clientId() ? `<div class="card"><h2>Spotify</h2>${SP.tok() ? `<p class="sm">Connecté ✓ (contrôle depuis l'onglet Séance)</p><button class="small sec" data-act="spLogout">Déconnecter</button>` : `<button class="small" style="background:#1db954" data-act="spLogin">Connecter Spotify</button>`}</div>` : ""}
-    <div class="card"><h2>${typeof donButtonsHTML === "function" ? "Mes données" : "Données"}</h2><p class="xs mut">${Store.mode === "cloud" ? "Synchronisées en ligne entre ton iPhone et ton Mac." : "Stockées dans ce navigateur (mode aperçu)."} ${Store.ids("d-").length} jours · ${Store.ids("w-").length} séances · ${Object.keys(myFoods()).length} aliments perso.</p>
-      ${typeof donButtonsHTML === "function" ? donButtonsHTML() : `<div class="row"><button class="sec" data-act="exportData">Copier une sauvegarde</button><button class="sec" data-act="importData">Restaurer</button></div>`}</div>
-    <div class="card"><h2>Installer sur l'iPhone</h2><p class="sm">Dans Safari : ouvre cette page → bouton Partager → « Sur l'écran d'accueil ». L'app s'ouvre ensuite comme une vraie app.</p></div>`;
+      <div class="pstats"><div><b>${nW}</b><span>séances</span></div><div><b>${nDays}</b><span>jours notés</span></div><div><b>🔥 ${typeof streakDays === "function" ? streakDays() : 0}</b><span>d'affilée</span></div><div><b>${nB}</b><span>bilans</span></div></div></div>
+    ${profilLignesHTML()}`;
 }
 
 // ===== semaine en haut du journal (navigation passé / futur, à la manière de FitSelf) =====
@@ -8655,7 +8673,17 @@ Object.assign(RECIPE_ACT, {
 // Décidé avec Vuthy le 29/11 : une durée de BASE par exercice (gros 2 min 30, petits 1 min 45, échauffement 1 min), réglable dans la
 // fiche exercice et gardée dans les données synchronisées (program.rest) ; −15 s / +15 s ne valent que pour le repos en cours.
 const COMPOUND = new Set(["squat", "bench_press", "rdl", "leg_press", "hack_squat", "hip_thrust", "pull_up", "lat_pulldown_pron", "row_neutral_close", "row_pron_wide", "incline_press_machine", "chest_press", "db_incline_press", "shoulder_press", "dips", "bulgarian", "lunges", "db_row"]);
-const REST_BASE = { gros: 150, petit: 105 };
+// 28/12 (lot 3, Réglages › Séance › Repos) : Court, Normal (au départ) ou Long ; chaque durée se change (profile().restVals), la montée en
+// charge aussi. Une durée propre à un exercice (program.rest) ou au programme passe toujours avant.
+const REST_PROF = [["court", "Court", { gros: 90, petit: 90, monte: 60 }], ["normal", "Normal", { gros: 150, petit: 105, monte: 60 }], ["long", "Long", { gros: 180, petit: 120, monte: 60 }]];
+function restCfg(p = profile()) {
+  const v = p.restVals, b = REST_PROF.find(x => x[0] === p.restPro) || REST_PROF[1], n = (x, d) => (+x >= 15 && +x <= 600 ? Math.round(+x) : d);
+  const c = v && typeof v === "object" ? { gros: n(v.gros, b[2].gros), petit: n(v.petit, b[2].petit), monte: n(v.monte, b[2].monte) } : Object.assign({}, b[2]);
+  const same = REST_PROF.find(x => ["gros", "petit", "monte"].every(k => x[2][k] === c[k])); return Object.assign(c, { prof: same ? same[0] : "perso", nom: same ? same[1] : "À ta façon" });
+}
+const restWu = () => restCfg().monte; // après une série d'échauffement
+// une série cochée : le repos part, sauf si « Il part quand je coche » est coupé (le minuteur de la séance reste là pour le lancer)
+function restOnCheck(exId, wu) { if (profile().restAuto !== false) restStart(exId, wu); }
 const REST = { end: 0, total: 0, exId: null, iv: null };
 // gros (polyarticulaire) ou petit (isolation) ; une variante créée suit son exercice d'origine, sauf le pull-over (isolation)
 function restClass(exId) {
@@ -8663,7 +8691,7 @@ function restClass(exId) {
   const x = getEx(exId); if (x && x.parent && COMPOUND.has(x.parent) && !/pull-?over/i.test(x.name || "")) return "gros";
   return "petit";
 }
-const restBaseOf = exId => REST_BASE[restClass(exId)];
+const restBaseOf = exId => restCfg()[restClass(exId)];
 function restDefault(exId) { const v = (Store.get("program", {}).rest || {})[exId], b = v > 0 ? v : restBaseOf(exId); return +(typeof progRestOf === "function" ? progRestOf(exId, b) : b) || restBaseOf(exId); }
 // durée de base choisie dans la fiche : de 0:30 à 5:00, par pas de 15 s
 function setRest(exId, sec) {
@@ -8681,7 +8709,7 @@ function restArchiveOld() {
 }
 // (appelée juste après Store.init, à la fin de actions.js : avant, le Store n'a pas encore lu les données)
 function restStart(exId, warmup) {
-  const sec = warmup ? 60 : restDefault(exId);
+  const sec = warmup ? restWu() : restDefault(exId);
   REST.exId = exId; REST.total = sec; REST.end = Date.now() + sec * 1000; REST.done = false; restTick();
   clearInterval(REST.iv); REST.iv = setInterval(restTick, 250);
 }
@@ -8727,7 +8755,7 @@ document.addEventListener("visibilitychange", () => { wakeSync(); if (REST.end) 
 
 // ===================== CALCULATEUR DE DISQUES =====================
 // Décidé avec Vuthy le 29/11 : barre droite, barre EZ et Smith ; la charge notée compte la barre ; barre dessinée
-// (idée Liftin' / StrongLifts) sous le champ kg ; poids des barres réglés une fois (Profil → Séance), Smith sans valeur par défaut.
+// (idée d'autres applis) sous le champ kg ; poids des barres réglés une fois (Profil → Séance), Smith sans valeur par défaut.
 const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
 function platesFor(total, bar = 20) {
   const per = Math.round((total - bar) / 2 * 100) / 100; if (per < 0) return null; let r = per; const out = [];
@@ -8762,7 +8790,7 @@ function plateSVG(out) {
 function plateHTML(total, kind = "barre") {
   total = +String(total).replace(",", "."); if (!(total > 0)) return "";
   const bar = barKg(kind), lab = BAR_LABEL[kind] || "barre";
-  if (bar == null) return `<div class="plates xs mut">Règle le poids de la ${lab} dans Profil → Séance.</div>`;
+  if (bar == null) return `<div class="plates xs mut">Règle le poids de la ${lab} dans Réglages › Séance.</div>`;
   if (total < bar) return `<div class="plates xs mut">Moins lourd que la ${lab} (${kgFr(bar)} kg)</div>`;
   const x = platesFor(total, bar), what = x.out.length ? x.out.map(kgFr).join(" + ") : "Barre seule";
   const say = x.out.length ? `Par côté : ${x.out.map(kgFr).join(", ")} kilos, ${lab} de ${kgFr(bar)} kilos` : `${lab} seule`;
@@ -10403,7 +10431,7 @@ const ACT = {
       S.editSet = null; updW(w => Object.assign(w.ex[i].sets[j], v, { rir: d.wu || mt === "time" || mt === "dist" ? null : d.rir ?? null })); toast("Série corrigée"); return; }
     const dr = S.draft[i] || (S.draft[i] = {});
     Object.assign(dr, { w: v.w, sec: v.sec ?? dr.sec, km: v.km ?? dr.km, min: v.km != null ? (v.sec ? r1(v.sec / 60) : dr.min) : dr.min });
-    dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; const ssSkip = typeof ssSkipRest === "function" && ssSkipRest(w0, i, !!dr.wu); if (!ssSkip) restStart(w0.ex[i].id, !!dr.wu); // superset : repos après le dernier (bloc 2)
+    dr.r = dr.wu ? "" : v.r; const rirDone = dr.rir; dr.rir = null; const ssSkip = typeof ssSkipRest === "function" && ssSkipRest(w0, i, !!dr.wu); if (!ssSkip) restOnCheck(w0.ex[i].id, !!dr.wu); // superset : repos après le dernier (bloc 2)
     if (typeof sndSetDone === "function") sndSetDone(); /* Sons et vibrations (19/12) ; sur sa ligne (relecture du 20/12) */
     updW(w => w.ex[i].sets.push(Object.assign(v, { rir: dr.wu || mt === "time" || mt === "dist" ? null : rirDone ?? null, wu: !!dr.wu, t: Date.now() })));
     const wasWu = !!dr.wu; if (dr.wu) dr.wu = false;
@@ -10558,10 +10586,6 @@ const ACT = {
   chatClear: () => { S.chat = []; render(); },
   // ----- profil
   setGoal: el => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { goal: el.dataset.v })); toast("Objectif : " + GOALS[el.dataset.v].label); },
-  saveProfile: () => { const p = Object.assign({}, Store.get("profile", {}));
-    ["age", "height", "weight", "protPerKg", "fatPerKg", "increment"].forEach(k => { const v0 = parseFloat($("#p_" + k).value), v = k === "weight" ? uBRead(v0, p.weight) : v0; if (v > 0) p[k] = v; }); // poids en livres : unites.js
-    const mk = parseFloat($("#p_manualKcal").value); p.manualKcal = mk > 0 ? mk : null; p.activity = parseFloat($("#p_activity").value);
-    Store.set("profile", p); toast("Profil enregistré"); },
   exportData: async () => { try { await navigator.clipboard.writeText(JSON.stringify(typeof DON === "object" ? DON.pack(Store.docs).docs : Store.docs)); /* sans les clés secrètes, comme le fichier (donnees.js, relecture du 20/12) */ toast("Sauvegarde copiée : colle-la dans une note"); } catch (e) { toast("Copie refusée par le navigateur"); } },
   importData: () => typeof ACT.donRestore === "function" ? ACT.donRestore() : openSheet(() => `<h2>Restaurer une sauvegarde</h2><p class="sm mut">Colle le texte copié avec « Copier une sauvegarde ». Les documents existants avec le même nom seront remplacés.</p><textarea id="impTxt"></textarea><div class="row" style="margin-top:8px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="importGo">Restaurer</button></div>`),
   importGo: () => { if (typeof donRestoreText === "function") { donRestoreText(($("#impTxt") || {}).value || ""); return; } /* même résumé que le fichier, rien d'écrasé sans le demander (donnees.js) */ try { const o = JSON.parse($("#impTxt").value); Object.entries(o).forEach(([k, v]) => { if (v && typeof v === "object") Store.set(k, v); }); toast("Restauré"); closeSheet(); } catch (e) { toast("Texte invalide"); } },
@@ -11040,12 +11064,7 @@ function homeFinish() {
 // (typeof appMode === "function") ; le futur questionnaire du début le remplira (ses questions : docs/feuille-de-route.md).
 const APP_MODES = [["nutri", "🥗 Nutrition"], ["both", "Les deux"], ["muscu", "🏋️ Muscu"]];
 function appMode() { const m = profile().appMode; return m === "nutri" || m === "muscu" ? m : "both"; }
-// Profil (ui.js, viewProfile, juste après l'en-tête) : 3 pastilles comme « Objectif », enregistré au toucher (action setAppMode)
-function appModeCardHTML() {
-  const m = appMode();
-  return `<div class="card appmode"><h2>Mon app sert à</h2><div class="chips" role="group" aria-label="Mon app sert à">${APP_MODES.map(([k, l]) => `<button class="chip ${m === k ? "on" : ""}" data-act="setAppMode" data-v="${k}" aria-pressed="${m === k}">${l}</button>`).join("")}</div>
-    <p class="xs mut">Ça change ce que tu vois sur l'Accueil et dans le Profil. Tes données sont gardées.</p></div>`;
-}
+// Profil › Mon appli › « Je m'en sers pour » (reglages.js), enregistré au toucher (action setAppMode)
 // un jour « noté » = au moins un repas (comme « jours notés » du Profil et la série 🔥 du Journal)
 const homeNoted = k => (day(k).entries || []).length > 0;
 // Ta semaine en mode Nutrition : jours notés de lundi à aujourd'hui, et calories moyennes par jour avec la règle du Bilan de
@@ -12221,40 +12240,17 @@ function autoClosedHTML() { const w = autoClosedW(); if (!w) return ""; return `
 // Valable pour toute l'app ; rangés dans le profil (document « profile » du Store, nouveaux champs seulement) :
 // plateMin (plus petit disque, kg par côté : nouveau), wuStats (échauffement dans les stats : nouveau), keepAwake (écran allumé en séance),
 // restAlert ("son" | "vibr" : la cloche de la pilule de repos, même réglage), autoClose (heures avant de fermer une séance oubliée, 0 = jamais),
-// recSnd / recVib (06/12, séance style Hevy de l'app iPhone : son et vibration d'un nouveau record ; allumés par défaut, false = coupé).
+// recSnd / recVib (06/12, séance inspiré d'une autre appli de l'app iPhone : son et vibration d'un nouveau record ; allumés par défaut, false = coupé).
 // 19/12 (Q62) : fin du repos, son et vibration du record sont passés dans Profil › Sons et vibrations (sons.js) ; ici, « Sons de la séance › ».
 const PLATES_ALL = [25, 20, 15, 10, 5, 2.5, 1.25, 1, 0.5];
 const plateMinOf = () => { const v = +profile().plateMin; return v > 0 ? v : 1.25; };
 function platesList() { const m = plateMinOf(); return PLATES_ALL.filter(p => p >= m - 1e-9); }
 // cran de la charge conseillée : à la barre, 2 × le plus petit disque (un de chaque côté) ; ailleurs, le cran du profil
 function incOf(exId) { const p = profile(); if (+p.plateMin > 0 && typeof barOf === "function" && barOf(exId)) return Math.round(2 * p.plateMin * 100) / 100; return +p.increment || 2.5; }
-// échauffement dans les stats (comme Hevy) : volume et records comptent aussi les séries d'échauffement si c'est allumé
+// échauffement dans les stats (comme une autre appli) : volume et records comptent aussi les séries d'échauffement si c'est allumé
 function statSets(e) { return profile().wuStats ? (e.sets || []).filter(s => s && (s.w > 0 || s.r > 0 || s.sec > 0 || s.km > 0)) : workSets(e); }
 function setProfileKeys(o) { Store.set("profile", Object.assign(clone(Store.get("profile", {}) || {}), o)); }
-function viewRegMuscu() {
-  const p = profile(), tg = (k, on) => `<button class="ptog ${on ? "on" : ""}" role="switch" aria-checked="${!!on}" data-act="rmTog" data-k="${k}"><i></i></button>`;
-  const ac = p.autoClose == null ? 5 : +p.autoClose;
-  return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="profile" aria-label="Retour au profil">‹</button><h1 style="margin:0">Réglages muscu</h1></div>
-    <div class="plist" style="margin-top:12px">
-      <div class="prow-in"><div class="grow"><div class="b sm">Plus petit disque</div><div class="xs mut">pour arrondir la charge conseillée à la barre et le calcul des disques</div></div>
-        <select data-input="rmPlate" aria-label="Plus petit disque" style="width:auto">${[0.5, 1, 1.25, 2.5].map(v => `<option value="${v}" ${v === plateMinOf() ? "selected" : ""}>${fmtKg(v)} kg</option>`).join("")}</select></div>
-      <div class="prow-in"><div class="grow"><div class="b sm">Unités</div><div class="xs mut">les livres viendront plus tard</div></div><span class="sm b">kg</span></div>
-      <div class="prow-in"><div class="grow"><div class="b sm">Échauffement dans les stats</div><div class="xs mut">compter ou non volume et records</div></div>${tg("wuStats", !!p.wuStats)}</div>
-      <div class="prow-in"><div class="grow"><div class="b sm">Écran allumé en séance</div></div>${tg("keepAwake", p.keepAwake !== false)}</div>
-      ${typeof viewSons === "function" ? `<div class="prow-in" data-act="sndGo" data-v="rmuscu"><div class="grow"><div class="b sm">Sons de la séance ›</div><div class="xs mut">fin du repos, décompte, voix, série cochée, record (Profil › Sons et vibrations)</div></div></div>` : ""}
-      <div class="prow-in"><div class="grow"><div class="b sm">Fermeture auto</div><div class="xs mut">séance oubliée : fermée après ce temps sans série (« Annuler » au retour)</div></div>
-        <select data-input="rmAuto" aria-label="Fermeture automatique" style="width:auto">${[[0, "Jamais"], [3, "3 h"], [5, "5 h"], [8, "8 h"]].map(([v, l]) => `<option value="${v}" ${v === ac ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-    </div><p class="xs mut" style="margin:6px 4px">Valable pour toute l'app.</p>`;
-}
-Object.assign(ACT, {
-  rmTog: el => { const k = el.dataset.k, p = profile(), onByDefault = k === "keepAwake" || k === "recSnd" || k === "recVib"; // allumés tant qu'on ne les a pas coupés
-    setProfileKeys({ [k]: onByDefault ? p[k] === false : !p[k] }); if (k === "keepAwake" && typeof wakeSync === "function") wakeSync(); render(); },
-  rmAlert: el => { setProfileKeys({ restAlert: el.dataset.v }); render(); }
-});
-document.addEventListener("change", ev => { const el = ev.target, k = el && el.dataset && el.dataset.input;
-  if (k === "rmPlate") { setProfileKeys({ plateMin: +el.value }); render(); } else if (k === "rmAuto") { setProfileKeys({ autoClose: +el.value }); render(); } });
-// Profil › Séance : l'entrée « Réglages muscu › »
-(function () { const vp0 = viewProfile; viewProfile = function () { return vp0.apply(this, arguments).replace('<div class="card"><h2>Séance</h2>', '<div class="card"><h2>Séance</h2><button class="sec" style="width:100%;margin-bottom:10px" data-act="tab" data-v="rmuscu">⚙︎ Réglages muscu ›</button>'); }; })();
+// (28/12, lot 3 : l'écran « Réglages muscu » est devenu Réglages › Séance, reglages.js ; mêmes champs du profil)
 
 // ===================== PROGRÈS › EXERCICES (bloc 3, livraison A, 03/12) =====================
 // Maquette « progres-finale » validée par Vuthy le 03/12 : 3 cartes (Records récents, Cette semaine, Mes exercices),
@@ -12941,7 +12937,7 @@ function painCardHTML(swaps) {
 // ===================== REMPLACER (C6, C7) ET DOULEURS : écrans web (09/12/2026) =====================
 // Cahier 2026-12-09-remplacer-conseille-douleurs-design.md. Maquettes validées par Vuthy : C5 → C6 → C7 (remplacer), 2A (Mes douleurs),
 // 4A (« J'ai mal à… » dans la fenêtre Remplacer), 4c (ligne ⚠ dans la séance), 5 (badge « conseillé · raison », section ⚠), 6 (suivi).
-// Idées de Hevy (zones, exercices à risque), Fitbod (intensité, « Marquer comme non blessé ») et Alpha (menu ⋯) ; à notre sauce : la raison
+// Idées d'une autre appli (zones, exercices à risque), une autre appli (intensité, « Marquer comme non blessé ») et une autre appli (menu ⋯) ; à notre sauce : la raison
 // du conseil, la douleur déclarée sans quitter la séance (2 touches), le suivi toutes les 2 semaines. Règles : douleurs.js et conseil.js.
 
 // ---------- C6 · la fenêtre « Remplacer » ----------
@@ -13033,7 +13029,7 @@ function hideSheet(i) {
   return () => { const e = liveWorkout()?.ex[i]; if (!e) return ""; const x = getEx(e.id), img = exImgOf(e.id);
     return `<div class="c rpc7">${img ? `<div class="exvt rpc7img"><img src="${exThumb(img)}" alt="" data-imgko=""></div>` : ""}
       <h2>Ne plus te proposer « ${esc(x.name)} » ?</h2>
-      <p class="sm mut">Il sera retiré de tes séances à venir et n'apparaîtra plus dans les suggestions. Tes anciennes séries restent dans l'historique. Tu peux le remettre dans Profil › Exercices masqués.</p>
+      <p class="sm mut">Il sera retiré de tes séances à venir et n'apparaîtra plus dans les suggestions. Tes anciennes séries restent dans l'historique. Tu peux le remettre dans Réglages › Séance › Exercices écartés.</p>
       <button class="grow" style="width:100%" data-act="hideOk" data-i="${i}">Ne plus le proposer</button><button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Annuler</button></div>`; };
 }
 
@@ -13043,7 +13039,7 @@ function riskLineHTML(exId, i) { const z = exRisk(exId); if (!z) return "";
 
 // ---------- 2A · Profil › Mes douleurs ----------
 // S.pn = { info (bulle ⓘ), more (zone dont la feuille ⋯ est ouverte), add (bloc « ＋ »), ask (zone en attente d'accord) }
-// petit corps avec la zone en rouge (comme Hevy) : silhouette simple, un point par zone
+// petit corps avec la zone en rouge (comme une autre appli) : silhouette simple, un point par zone
 const PAIN_DOT = { cou: [20, 11], epaule: [13, 15], coude: [10, 25], poignet: [8, 33], haut_dos: [20, 18], bas_dos: [20, 28], hanche: [15, 33], genou: [16, 45], cheville: [16, 56], autre: [20, 24] };
 function painBodySVG(zone) { const [cx, cy] = PAIN_DOT[zone] || PAIN_DOT.autre;
   return `<svg class="pnbody" viewBox="0 0 40 62" width="34" height="52" aria-hidden="true"><g fill="var(--chip)"><circle cx="20" cy="6" r="5"/><rect x="13" y="12" width="14" height="22" rx="5"/>
@@ -13122,10 +13118,7 @@ document.addEventListener("input", ev => { const el = ev.target, k = el && el.da
   else if (k === "pnTxt" && S.pn) S.pn.txt = el.value; });
 document.addEventListener("change", ev => { const el = ev.target, k = el && el.dataset && el.dataset.input; if (!k || !S.rp) return;
   if (k === "rpEq") { S.rp.eq = el.value; renderSheet(); } else if (k === "rpMus") { S.rp.mus = el.value; renderSheet(); } });
-// Profil : « Mes douleurs » (2 en cours) en haut de la carte Séance ; « Exercices écartés » s'appelle maintenant « Exercices masqués » (C7)
-(function () { const vp0 = viewProfile; viewProfile = function () { const n = pains().length;
-  return vp0.apply(this, arguments).replace('<div class="card"><h2>Séance</h2>', `<div class="card"><h2>Séance</h2><button class="sec pnentry" style="width:100%;margin-bottom:10px" data-act="tab" data-v="douleurs">🩹 Mes douleurs${n ? ` <span class="xs mut">· ${n} en cours</span>` : ""} ›</button>`)
-    .replace("Exercices écartés (« Ne plus jamais me proposer ») :", "Exercices masqués (« Ne plus me le proposer ») :"); }; })();
+// Profil : la ligne « Mes douleurs » est dans reglages.js (28/12)
 
 // ---------- fiche › Bien le faire : « Articulations sollicitées » (cahier § 4.9, bonus) ----------
 // une ligne par zone chargée (barre de 1 à 3) ; avec une douleur sur l'une d'elles, un cadre ambre et le remplaçant conseillé
@@ -13151,7 +13144,7 @@ window.SALLE_IMG = {"halteres":"data:image/webp;base64,UklGRlQIAABXRUJQVlA4WAoAA
 
 // ===================== « MA SALLE » : l'écran « Ton matériel » et Profil › Ma salle (lot B) =====================
 // Cahier : docs/superpowers/specs/2026-12-11-ma-salle-design.md § 8.2, 8.3 et 9 ; maquette choisie par Vuthy : la B, à onglets.
-// Idée de MyoAdapt et de Liftoff (une image, le nom, une coche ronde ; tout est coché au départ), à notre sauce : trois onglets au
+// Idée d'autres applis (une image, le nom, une coche ronde ; tout est coché au départ), à notre sauce : trois onglets au
 // lieu d'une seule longue liste, nos propres images (nos modèles 3D rendus une fois : src/salleimg.js), et un lieu qui se change.
 // Les données et la règle « faisable » sont dans src/salle.js (lot A). Ici : seulement l'affichage.
 //   salleListeHTML(lieu, st)          les onglets et les lignes à cocher d'un lieu (sert aux deux écrans)
@@ -13245,9 +13238,7 @@ Object.assign(ACT, {
   msHab: el => { const l = el.dataset.v, st = msSt(); if (!setLieuHabituel(l)) return; st.lieu = l; st.rare = false; closeSheet(); render(); toast(`Ton lieu habituel : ${lieuNom(l, 2)}`); },
   msOk: () => { const f = S.ms && S.ms.fin; closeSheet(); if (f) f("ok"); },
 });
-// Profil : la ligne « Ma salle › » en haut de la carte Séance (ajoutée d'ici, comme « Mes douleurs » : le fichier du Profil ne change pas)
-(function () { const vp0 = viewProfile; viewProfile = function () { const h = lieuHabituel(), c = salleCompte(h);
-  return vp0.apply(this, arguments).replace('<div class="card"><h2>Séance</h2>', `<div class="card"><h2>Séance</h2><button class="sec msentry" style="width:100%;margin-bottom:10px" data-act="msOpen">${MS_EMO[h]} Ma salle <span class="xs mut">· ${lieuNom(h, 2)}, ${c.n} sur ${c.tot}</span> ›</button>`); }; })();
+// Profil : la ligne « Ma salle » est dans reglages.js (28/12)
 
 // ===================== lot C : la question du lieu (§ 8.1) et son ouverture au premier besoin (§ 8.5) =====================
 // Le questionnaire du premier lancement n'existe pas encore. En attendant, les deux étapes (le lieu, puis « Ton matériel ») s'ouvrent
@@ -13290,7 +13281,7 @@ Object.assign(ACT, {
 // Sous le titre de la séance, la pastille « Aujourd'hui : en salle ▾ » ; un toucher ouvre « Où t'entraînes-tu aujourd'hui ? » (les trois lieux,
 // « habituel » sur le lieu habituel). Le choix vaut pour cette séance seulement (w.lieu) : la suivante repart du lieu habituel (startW).
 // Un exercice de la séance qui n'est pas faisable dans le lieu du jour porte la ligne « Pas faisable dehors · Remplacer › » ; rien n'est
-// jamais remplacé tout seul. Idée de MyoAdapt (« Training environment » sur la séance) ; chez nous : trois lieux fixes, et on signale au lieu de changer.
+// jamais remplacé tout seul. Idée d'une autre appli (« Training environment » sur la séance) ; chez nous : trois lieux fixes, et on signale au lieu de changer.
 const lieuJourHTML = w => w && w.live ? `<button class="mspast msjour" data-act="ljOpen" aria-haspopup="dialog" aria-label="Lieu d'aujourd'hui : ${lieuNom(lieuDuJour(), 2)}. Changer">${MS_EMO[lieuDuJour()]} Aujourd'hui : ${lieuNom(lieuDuJour(), 2)} <span aria-hidden="true">▾</span></button>` : "";
 function lieuLineHTML(exId, i) { const L = lieuDuJour(); if (exFaisable(exId, L)) return "";
   return `<button class="rpline xs msnf" data-act="rpOpen" data-i="${i}" aria-label="${lieuTxt(L).pas}. Remplacer"><span>${lieuTxt(L).pas}</span><b>Remplacer ›</b></button>`; }
@@ -13528,7 +13519,7 @@ document.addEventListener("input", ev => { const el = ev.target; if (!el || !el.
 //   2. « Sinon » → créer le sien : nom, onglet, photo facultative, exercices reliés (choisis dans l'app, ou créés) ;
 //   3. la ligne arrive en haut de son onglet, dans « Ajoutés par toi », cochée dans le lieu affiché seulement (src/sallevue.js) ;
 //   4. dans l'autre sens : « Nouvel exercice » propose « Matériel · mes ajouts » avant la liste, et « + Ajouter un matériel ».
-// Idée de Vuthy ; chez Liftoff et MyoAdapt on ne peut que cocher une liste fermée. Les données et la règle sont dans src/salle.js.
+// Idée de Vuthy ; chez d'autres applis on ne peut que cocher une liste fermée. Les données et la règle sont dans src/salle.js.
 // La photo : réduite à 240 × 192 points puis gardée dans le document « salle » de la personne (son appareil et son compte) — jamais ailleurs.
 // État : S.msa = { pas: "nom" | "form" | "exos", id (on modifie), nom, onglet, img (undefined = pas touchée, "" = retirée), img0, ex,
 //                  q (recherche d'exercices), err, del (suppression à confirmer), lieu, retour (la feuille d'où l'on vient), cx (venu de « Nouvel exercice ») }
@@ -14291,7 +14282,7 @@ function svLog(i, at, pad) {
   svChAfterGone(i, rows, at);
   const full = Object.assign({ w: set.w ?? 0, r: set.r ?? 0, rir: set.wu || mt === "time" || mt === "dist" ? null : set.rir ?? null, wu: !!set.wu, t: Date.now() }, set.sec ? { sec: set.sec } : {}, set.km ? { km: set.km } : {}, set.k ? { k: set.k } : {}, set.rp ? { rp: set.rp } : {});
   if (w.paused && typeof wResume === "function") wResume();
-  const ssSkip = typeof ssSkipRest === "function" && ssSkipRest(w, i, full.wu); if (!ssSkip) restStart(e.id, full.wu);
+  const ssSkip = typeof ssSkipRest === "function" && ssSkipRest(w, i, full.wu); if (!ssSkip) restOnCheck(e.id, full.wu);
   if (typeof sndSetDone === "function") sndSetDone(); // son / vibration quand je coche une série (Profil › Sons et vibrations, 19/12)
   updW(o => { o.ex[i].sets.push(full); o.ex[i].pend = pend; o.pendV = 2; });
   // record : même règle que logSet (message court) ; le numéro de la ligne devient 🏆
@@ -16108,7 +16099,7 @@ function donPlanSheet() {
   const lines = [P.add.length ? `<p class="sm" style="margin:0 0 6px"><b>${donCount(P.add)}</b> à ajouter.</p>` : "",
     n ? `<p class="sm" style="margin:0 0 6px">${n} élément${n > 1 ? "s" : ""} différent${n > 1 ? "s" : ""} de ce que tu as maintenant (${esc(P.diff.slice(0, 2).map(k => donLabel(k, Store.get(k))).join(", "))}${n > 2 ? "…" : ""}) : ta version est gardée.</p>` : "",
     P.same.length ? `<p class="xs mut" style="margin:0 0 6px">${P.same.length} déjà dans l'app, identique${P.same.length > 1 ? "s" : ""}.</p>` : "",
-    P.cle ? `<p class="xs mut" style="margin:0 0 6px">Par sécurité, les clés écrites dans le fichier ne sont pas reprises : remets-les dans Profil si besoin.</p>` : ""].join("");
+    P.cle ? `<p class="xs mut" style="margin:0 0 6px">Par sécurité, les clés écrites dans le fichier ne sont pas reprises : remets-les dans Réglages si besoin.</p>` : ""].join("");
   const none = !P.add.length && !n;
   return `<div><h2 style="margin:0 0 2px">Restaurer la sauvegarde${esc(date)}</h2><p class="xs mut" style="margin:0 0 12px">Rien de ce que tu as déjà n'est effacé sans te le demander.</p>
     ${none ? `<p class="sm">Tout est déjà dans l'app.</p>` : lines}
@@ -16605,7 +16596,7 @@ const toNative = o => { try { window.ReactNativeWebView && window.ReactNativeWeb
 function sndCfg(p = profile()) {
   return { off: !!p.sndOff, alert: p.restAlert === "vibr" ? "vibr" : "son", sound: SND_SOUNDS.some(s => s[0] === p.restSound) ? p.restSound : "classique",
     vol: SND_VOLS.some(v => v[0] === p.restVol) ? p.restVol : "moyen", count: !!p.restCount, voice: !!p.voice, voiceAsked: !!p.voiceAsked,
-    setSnd: !!p.setSnd, setVib: p.setVib !== false, recSnd: p.recSnd !== false, recVib: p.recVib !== false, btnVib: p.btnVib !== false };
+    setSnd: !!p.setSnd, setVib: p.setVib !== false, recSnd: p.recSnd !== false, recVib: p.recVib !== false, btnVib: p.btnVib !== false, restVib: p.restVib !== false };
 }
 const sndVol = c => (SND_VOLS.find(v => v[0] === c.vol) || SND_VOLS[1])[2];
 
@@ -16616,9 +16607,9 @@ const sndVol = c => (SND_VOLS.find(v => v[0] === c.vol) || SND_VOLS[1])[2];
 const NOTIF_KEYS = ["rest", "relance", "rappel"];
 const NOTIF_PROFILES = { discret: { rest: true }, normal: { rest: true, relance: true }, coach: { rest: true, relance: true, rappel: true } };
 const NOTIF_INFO = {
-  discret: ["🤫", "Discret", "seulement la fin du repos pendant la séance"],
-  normal: ["💪", "Normal", "fin du repos, relance après 1 semaine sans séance"],
-  coach: ["📣", "Coach", "en plus : rappels de séance, les jours que tu choisis"] };
+  discret: ["moon", "Discret", "seulement la fin du repos pendant la séance"],
+  normal: ["bell", "Normal", "fin du repos, relance après 1 semaine sans séance"],
+  coach: ["voice", "Coach", "en plus : rappels de séance, les jours que tu choisis"] };
 const RAPPEL_H0 = "18:00", DAYS_FR = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const okH = h => /^([01]\d|2[0-3]):[0-5]\d$/.test(h || "");
 function notifCfg(p = profile()) {
@@ -16680,7 +16671,7 @@ function restNextTxt() {
 // fin du repos (remplace l'ancien restBeep : même vibration, le son choisi, la voix si elle est allumée)
 function sndRestEnd() {
   const c = sndCfg(); if (c.off) return;
-  vib([200, 100, 200]);
+  if (c.restVib) vib([200, 100, 200]);
   if (c.alert === "son") { sndPlay(c.sound, sndVol(c)); if (c.voice) setTimeout(() => sndSay(restNextTxt(), c), 700); }
   // page cachée (autre onglet, téléphone verrouillé) : notification du navigateur, si autorisée et allumée
   if (!inExpo() && document.hidden && notifOn("rest") && "Notification" in window && Notification.permission === "granted") {
@@ -16691,49 +16682,21 @@ function sndRestEnd() {
 function sndCountTick(left) {
   const c = sndCfg(); if (c.off || !c.count || left < 1 || left > 5 || REST.cdLast === left) return; REST.cdLast = left;
   if (c.alert === "son") { if (c.voice) sndSay(String(left), c); else sndPlay("tick", sndVol(c)); }
-  vib(40);
+  if (c.restVib) vib(40);
 }
 const sndCountOn = () => { const c = sndCfg(); return !c.off && c.count; };
 // série cochée (son éteint, vibration allumée au départ)
 function sndSetDone() { const c = sndCfg(); if (c.off) return; if (c.setVib) vib(30); if (c.setSnd) sndPlay("coche", sndVol(c)); }
 
-// ---------- l'écran « Sons et vibrations » ----------
-const sTog = (k, on, lab) => `<button class="ptog ${on ? "on" : ""}" role="switch" aria-checked="${!!on}" aria-label="${lab}" data-act="sndTog" data-k="${k}"><i></i></button>`;
+// ---------- les lignes des écrans Notifications et Rappel (Sons et vibrations : reglages.js) ----------
 const sRow = (t, sub, right, extra = "") => `<div class="prow-in"${extra}><div class="grow"><div class="b sm">${t}</div>${sub ? `<div class="xs mut">${sub}</div>` : ""}</div>${right}</div>`;
-function viewSons() {
-  const c = sndCfg(), from = S.sndFrom === "rmuscu" ? "rmuscu" : "profile", off = c.off;
-  const sel = (k, list, cur, lab) => `<select data-input="${k}" aria-label="${lab}" style="width:auto">${list.map(([v, l]) => `<option value="${v}" ${v === cur ? "selected" : ""}>${l}</option>`).join("")}</select>`;
-  const cd = `<div class="sndcd" aria-hidden="true">${[5, 4, 3, 2, 1].map(n => `<span>${n}</span>`).join("")}<button class="sndplay" data-act="sndTest" data-v="count" aria-label="Écouter le décompte">▶</button></div>`;
-  return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="${from}" aria-label="Retour">‹</button><h1 style="margin:0">Sons et vibrations</h1></div>
-    ${off ? `<div class="sndoff" role="status"><span class="sm">🔇 Tous les sons et vibrations sont coupés.</span><button class="small" data-act="sndAllOn">Remettre</button></div>` : ""}
-    <div class="${off ? "snddim" : ""}">
-    <div class="hsec" id="sndSeance">Séance · fin du repos</div>
-    <div class="plist">
-      ${sRow("Fin du repos", "même réglage que la cloche de la barre de repos (app iPhone)", `<div class="segtabs psegs"><button class="${c.alert === "son" ? "on" : ""}" data-act="rmAlert" data-v="son">Son + vibr.</button><button class="${c.alert === "vibr" ? "on" : ""}" data-act="rmAlert" data-v="vibr">Vibr. seule</button></div>`)}
-      ${sRow("Son", "5 sons au choix", `${sel("sndSound", SND_SOUNDS, c.sound, "Son de fin du repos")}<button class="ghost small" data-act="sndTest" data-v="sound" aria-label="Écouter le son">▶</button>`)}
-      ${sRow("Volume", "toujours moins fort que ta musique", sel("sndVol", SND_VOLS.map(v => [v[0], v[1]]), c.vol, "Volume"))}
-      <div class="prow-in sndcdrow"><div class="grow"><div class="b sm">Décompte 5-4-3-2-1</div><div class="xs mut">un bip à chaque seconde, puis le son de fin</div>${c.count ? cd : ""}</div>${sTog("restCount", c.count, "Décompte 5-4-3-2-1")}</div>
-      ${sRow("Voix", "« Repos fini. Développé couché, série 3 : 87,5 kilos, 8 répétitions. » Elle compte aussi le décompte.", sTog("voice", c.voice, "Voix"))}
-    </div>
-    <div class="hsec">Séance · quand je coche une série</div>
-    <div class="plist">${sRow("Son", "", sTog("setSnd", c.setSnd, "Son quand je coche une série"))}${sRow("Vibration", "", sTog("setVib", c.setVib, "Vibration quand je coche une série"))}</div>
-    <div class="hsec">Séance · record battu</div>
-    <div class="plist">${sRow("Son", "", sTog("recSnd", c.recSnd, "Son du record"))}${sRow("Vibration", "", sTog("recVib", c.recVib, "Vibration du record"))}</div>
-    <p class="xs mut" style="margin:6px 4px">${inExpo() ? "Le son passe par-dessus ta musique sans la couper : elle baisse 2 s, puis revient." : "Sur le web, le son et la voix passent par-dessus ta musique (le navigateur ne peut pas la baisser). Les vibrations ne marchent que sur Android."}</p>
-    <div class="hsec">Nutrition et cuisine <span class="tag">bientôt</span></div>
-    <div class="hsec">Général</div>
-    <div class="plist">${sRow("Vibration des boutons", inExpo() ? "petit retour quand tu touches un bouton" : "dans l'app iPhone", sTog("btnVib", c.btnVib, "Vibration des boutons"))}</div>
-    </div>
-    ${off ? "" : `<button class="ghost sndcut" data-act="sndAllOff">Couper tous les sons et vibrations</button>`}`;
-}
-// Réglages muscu : « Sons de la séance › » ouvre la partie Séance (les réglages de son du 10/12 sont passés ici, rien n'est perdu)
-function sndGo(from) { S.sndFrom = from; S.tab = "sons"; render(); window.scrollTo(0, 0); }
+function sndGo() { rgGo("sons"); } // les anciens liens (Notifications, app iPhone)
 
 // ---------- l'écran « Notifications » ----------
-function viewNotifs() {
+function notifsHTML() { // Réglages › Notifications (reglages.js pose le titre et le retour)
   const c = notifCfg(), open = !!S.notifOpen;
   const card = k => { const [ico, nom, sub] = NOTIF_INFO[k], on = c.prof === k;
-    return `<button class="ntcard ${on ? "on" : ""}" role="radio" aria-checked="${on}" data-act="ntProf" data-v="${k}"><span class="ntico" aria-hidden="true">${ico}</span><span class="grow"><b>${nom}</b><span class="xs mut">${sub}</span></span><i class="ntradio" aria-hidden="true"></i></button>`; };
+    return rgCard("ntProf", k, on, ico, nom, sub); };
   const tg = (k, lab) => `<button class="ptog ${c.sel[k] ? "on" : ""}" role="switch" aria-checked="${!!c.sel[k]}" aria-label="${lab}" data-act="ntTog" data-k="${k}"><i></i></button>`;
   const webOnly = inExpo() ? "" : " · dans l'app iPhone";
   const perm = inExpo() ? (window.MUSCU_NOTIF_PERM === "denied" ? `<div class="sndoff" role="status"><span class="sm">Les notifications sont coupées dans les réglages de l'iPhone.</span><button class="small" data-act="ntSettings">Ouvrir les réglages</button></div>` : "")
@@ -16742,19 +16705,17 @@ function viewNotifs() {
     : Notification.permission === "denied" ? `<p class="xs mut" style="margin:8px 4px">Notifications bloquées par ce navigateur : la fin du repos sonne seulement page ouverte.</p>`
     : `<div class="sndoff"><span class="sm">Recevoir la fin du repos quand la page est cachée ?</span><button class="small" data-act="ntWebAsk">Autoriser</button></div>`;
   const days = c.rappel.mode === "prog" ? rappelProgDays() : c.rappel.days.map(d => d.on), nDays = days.filter(Boolean).length;
-  return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="profile" aria-label="Retour au profil">‹</button><h1 style="margin:0">Notifications</h1></div>
-    ${c.off ? `<div class="sndoff" role="status"><span class="sm">🔕 Toutes les notifications sont coupées.</span><button class="small" data-act="ntAllOn">Remettre</button></div>` : perm}
+  return `${c.off ? `<div class="sndoff" role="status"><span class="sm">Toutes les notifications sont coupées.</span><button class="small" data-act="ntAllOn">Remettre</button></div>` : perm}
     <div class="${c.off ? "snddim" : ""}">
     <div class="ntcards" role="radiogroup" aria-label="Profil de notifications">${["discret", "normal", "coach"].map(card).join("")}</div>
     ${c.prof === "perso" ? `<p class="xs mut" style="margin:6px 4px">Personnalisé : tu as changé une ligne à la main. Choisis un profil pour revenir à ses réglages.</p>` : ""}
-    <button class="ntfold" data-act="ntFold" aria-expanded="${open}"><b>Personnaliser chaque notification</b><span aria-hidden="true">${open ? "⌃" : "⌄"}</span></button>
+    <button class="ntfold" data-act="ntFold" aria-expanded="${open}"><b>Personnaliser chaque notification</b><span class="rgch${open ? " op" : ""}" aria-hidden="true">›</span></button>
     ${open ? `<div class="hsec">Pendant la séance</div><div class="plist">${sRow("Fin du repos", "« Repos terminé · c'est reparti pour la série suivante »", tg("rest", "Fin du repos"))}</div>
       <div class="hsec">Rappels</div><div class="plist">
         <div class="prow-in" data-act="tab" data-v="rappel"><div class="grow"><div class="b sm">Rappel de séance ›</div><div class="xs mut">${c.rappel.mode === "prog" ? "les jours de ton programme" : "les jours que tu choisis"} · ${nDays} jour${nDays > 1 ? "s" : ""}${webOnly}</div></div>${tg("rappel", "Rappel de séance")}</div>
-        ${sRow("Relance après 1 semaine sans séance", `un seul message, gentil${webOnly}`, tg("relance", "Relance après 1 semaine sans séance"))}</div>
+        ${sRow("Relance après 1 semaine sans séance", `des messages gentils, espacés${webOnly}`, tg("relance", "Relance après 1 semaine sans séance"))}</div>
       <div class="hsec">Nutrition et cuisine</div><div class="plist">
         <div class="prow-in" data-act="fgRegl"><div class="grow"><div class="b sm">Frigo : produits à finir, le matin ›</div><div class="xs mut">${fgCfg().notif ? `à ${fgCfg().notif}, seulement s'il y a quelque chose à finir` : "éteint"}${webOnly}</div></div></div></div>` : ""}
-    <p class="xs mut" style="margin:10px 4px 4px">🔒 Jamais de pub ni de promo par notification.</p>
     <button class="ghost small" style="padding-left:4px" data-act="sndGo" data-v="notifs">Sons et vibrations ›</button>
     </div>
     ${c.off ? "" : `<button class="ghost sndcut" data-act="ntAllOff">Couper toutes les notifications</button>`}`;
@@ -16789,10 +16750,14 @@ function voiceSheet() {
 }
 
 function setSndKeys(o) { setProfileKeys(o); } // l'app iPhone relit les réglages à chaque changement (pont : sndGet, notifGet)
+// une notification, allumée ou éteinte : revenir exactement sur un profil le resélectionne ; sinon « Personnalisé »
+function notifSelSet(k, on) {
+  const sel = Object.assign({}, notifCfg().sel, { [k]: on }), same = Object.keys(NOTIF_PROFILES).find(p => NOTIF_KEYS.every(x => !!NOTIF_PROFILES[p][x] === !!sel[x]));
+  setSndKeys(same ? { notifProfile: same } : { notifProfile: "perso", notifSel: sel });
+}
+// appelé par l'app iPhone : « Arrêter ces messages » (appui long sur une relance)
+function relanceOff() { notifSelSet("relance", false); render(); toast("Relances arrêtées · Réglages › Notifications pour les remettre"); }
 Object.assign(ACT, {
-  sndTog: el => { const k = el.dataset.k, c = sndCfg(), cur = { restCount: c.count, voice: c.voice, setSnd: c.setSnd, setVib: c.setVib, recSnd: c.recSnd, recVib: c.recVib, btnVib: c.btnVib }[k];
-    const o = { [k]: !cur }; if (k === "voice") o.voiceAsked = true; setSndKeys(o); render();
-    if (!cur && (k === "voice" || k === "restCount")) ACT.sndTest({ dataset: { v: k === "voice" ? "voice" : "count" } }); },
   sndTest: el => { const v = el.dataset.v, c = sndCfg();
     if (inExpo()) { toNative({ type: "sndTest", v, cfg: c }); return; }
     sndCtx(); if (v === "voice") sndSay("Repos fini. Développé couché, série 3 : 87,5 kilos, 8 répétitions.", c);
@@ -16800,12 +16765,9 @@ Object.assign(ACT, {
     else sndPlay(c.sound, sndVol(c)); },
   sndAllOff: () => { setSndKeys({ sndOff: true }); render(); toast("Sons et vibrations coupés"); },
   sndAllOn: () => { setSndKeys({ sndOff: false }); render(); },
-  sndGo: el => sndGo(el.dataset.v || "profile"),
+  sndGo: () => sndGo(),
   ntProf: el => { setSndKeys({ notifProfile: el.dataset.v }); if (inExpo()) toNative({ type: "notifAsk" }); render(); },
-  ntTog: el => { const k = el.dataset.k, c = notifCfg(), sel = Object.assign({}, c.sel, { [k]: !c.sel[k] });
-    // revenir exactement sur un profil le resélectionne ; sinon « Personnalisé »
-    const same = Object.keys(NOTIF_PROFILES).find(p => NOTIF_KEYS.every(x => !!NOTIF_PROFILES[p][x] === sel[x]));
-    setSndKeys(same ? { notifProfile: same } : { notifProfile: "perso", notifSel: sel }); if (sel[k] && inExpo()) toNative({ type: "notifAsk" }); render(); },
+  ntTog: el => { const k = el.dataset.k, on = !notifCfg().sel[k]; notifSelSet(k, on); if (on && inExpo()) toNative({ type: "notifAsk" }); render(); },
   ntFold: () => { S.notifOpen = !S.notifOpen; render(); },
   ntAllOff: () => openSheet(ntCutSheet),
   ntCutYes: () => { closeSheet(); setSndKeys({ notifOff: true }); render(); toast("Notifications coupées"); },
@@ -16814,13 +16776,11 @@ Object.assign(ACT, {
   ntWebAsk: () => { try { Promise.resolve(Notification.requestPermission()).then(() => render()); } catch (e) {} },
   rpMode: el => { const r = notifCfg().rappel; setSndKeys({ rappel: { mode: el.dataset.v, days: r.days } }); render(); },
   rpDay: el => { const r = notifCfg().rappel, i = +el.dataset.i, days = r.days.map((d, k) => k === i ? { on: !d.on, h: d.h } : d); setSndKeys({ rappel: { mode: "choix", days } }); render(); },
-  voxYes: () => { closeSheet(); setSndKeys({ voice: true, voiceAsked: true }); toast("Voix allumée · Profil › Sons et vibrations pour la couper"); },
+  voxYes: () => { closeSheet(); setSndKeys({ voice: true, voiceAsked: true }); toast("Voix allumée · Réglages › Sons et vibrations pour la couper"); },
   voxNo: () => { closeSheet(); setSndKeys({ voiceAsked: true }); }
 });
 document.addEventListener("change", ev => { const el = ev.target, k = el && el.dataset && el.dataset.input;
-  if (k === "sndSound") { setSndKeys({ restSound: el.value }); render(); ACT.sndTest({ dataset: { v: "sound" } }); }
-  else if (k === "sndVol") { setSndKeys({ restVol: el.value }); render(); ACT.sndTest({ dataset: { v: "sound" } }); }
-  else if (k === "rpH") { const r = notifCfg().rappel, i = +el.dataset.i, days = r.days.map((d, j) => j === i ? { on: r.mode === "prog" ? d.on : true, h: el.value } : d); setSndKeys({ rappel: { mode: r.mode, days } }); render(); } });
+  if (k === "rpH") { const r = notifCfg().rappel, i = +el.dataset.i, days = r.days.map((d, j) => j === i ? { on: r.mode === "prog" ? d.on : true, h: el.value } : d); setSndKeys({ rappel: { mode: r.mode, days } }); render(); } });
 // fin de séance (web) : la voix proposée une seule fois. Dans l'app iPhone, c'est l'écran natif qui la propose (pont « voiceDue »).
 if (ACT.finishW) { const fw0 = ACT.finishW; ACT.finishW = function () { const r = fw0.apply(this, arguments); if (!inExpo() && voiceDue()) setTimeout(() => { if (!S.sheet && S.tab !== "fin" && S.tab !== "partage" && voiceDue() && !liveWorkout()) openSheet(voiceSheet); /* pendant « Bien joué ! » : après « Terminé » (finvue.js) */ }, 2700); return r; }; }
 // Profil : la case « Réglages » avec Notifications puis Sons et vibrations (juste en dessous), avant la carte Séance
@@ -16870,37 +16830,8 @@ if (typeof suggestion === "function") { const sug0 = suggestion; suggestion = fu
   const o = Object.assign({}, s); ["w", "top", "start"].forEach(k => { if (o[k] > 0) o[k] = uWSnap(o[k]); });
   if (typeof sugPill === "function" && (!o.mt || o.mt === "wr")) o.text = sugPill(o).goal; return o; }; }
 // barre en livres : tant que la barre n'a pas été réglée autrement que par défaut, 45 lb (barre droite), 25 lb (EZ)
-// ---------- Profil › Unités ----------
-function viewUnites() {
-  const w = uW(), b = uB();
-  const seg = (k, cur, lab) => `<div class="segtabs psegs" role="radiogroup" aria-label="${lab}">${["kg", "lb"].map(u => `<button role="radio" aria-checked="${u === cur}" class="${u === cur ? "on" : ""}" data-act="uSet" data-k="${k}" data-v="${u}">${u === "kg" ? "kg" : "lb"}</button>`).join("")}</div>`;
-  const row = (t, sub, right) => `<div class="prow-in"><div class="grow"><div class="b sm">${t}</div><div class="xs mut">${sub}</div></div>${right}</div>`;
-  return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="${S.uFrom === "rmuscu" ? "rmuscu" : "profile"}" aria-label="Retour">‹</button><h1 style="margin:0">Unités</h1></div>
-    <div class="plist" style="margin-top:12px">
-      ${row("Charges", "séance, disques, records, programmes", seg("uW", w, "Unité des charges"))}
-      ${row(I18N.chain.length ? t("Poids du corps (mesure)") : "Poids du corps", "pesée, bilan, objectifs", seg("uB", b, "Unité du poids du corps"))}
-    </div>
-    <p class="xs mut" style="margin:8px 4px">Tout reste enregistré en kg : changer d'unité ne modifie aucune séance ni aucune pesée.${w === "lb" ? " Disques en livres : 45, 35, 25, 10, 5 et 2,5 lb · barre 45 lb." : ""}</p>`;
-}
-Object.assign(ACT, {
-  uGo: el => { S.uFrom = el.dataset.v || "profile"; S.tab = "unites"; render(); window.scrollTo(0, 0); },
-  uSet: el => { const k = el.dataset.k, v = el.dataset.v; if ((k !== "uW" && k !== "uB") || !UNI.isU(v)) return;
-    const o = { [k]: v }; if (k === "uW") o.uTrip = {}; // choisi à la main : la proposition du voyage repart de zéro
-    setProfileKeys(o); render(); }
-});
-if (typeof NAV_OF !== "undefined") NAV_OF.unites = "home";
-// Profil › Réglages : « ⚖️ Unités » juste sous « Sons et vibrations »
-(function () { const vp0 = viewProfile; viewProfile = function () { const h = vp0.apply(this, arguments), w = uW(), b = uB();
-  const r = `<div class="prow-in" data-act="uGo" data-v="profile"><div class="grow b sm">⚖️ Unités</div><span class="xs mut">${w === b ? w : `${w} · corps ${b}`} ›</span></div>`;
-  const at = h.indexOf('<div class="prow-in" data-act="sndGo" data-v="profile">'); if (at < 0) return h;
-  const end = h.indexOf("</div></div>", at); return end < 0 ? h : h.slice(0, end + 12) + r + h.slice(end + 12); }; })();
-// Réglages muscu : la ligne « Unités » mène à Profil › Unités (seul endroit où on les change)
-if (typeof viewRegMuscu === "function") { const vr0 = viewRegMuscu; viewRegMuscu = function () { let h = vr0.apply(this, arguments); const w = uW();
-  h = h.replace(/<div class="prow-in"><div class="grow"><div class="b sm">Unités<\/div><div class="xs mut">[^<]*<\/div><\/div><span class="sm b">kg<\/span><\/div>/,
-    `<div class="prow-in" data-act="uGo" data-v="rmuscu"><div class="grow"><div class="b sm">Unités ›</div><div class="xs mut">charges et poids du corps (Profil › Unités)</div></div><span class="sm b">${w}</span></div>`);
-  // disques en livres : le plus petit disque est 2,5 lb (le réglage en kg reste gardé pour le retour en kg)
-  if (w === "lb") h = h.replace(/<select data-input="rmPlate"[\s\S]*?<\/select>/, `<span class="sm b">2,5 lb</span>`);
-  return h; }; }
+// Réglages › Langue et unités (28/12, reglages.js) : l'ancien écran « Unités » y mène
+Object.assign(ACT, { uGo: () => rgGo("langue") });
 
 // ---------- en voyage : une seule proposition au début d'une séance (fuseau horaire) ----------
 // web : feuille du bas ; app iPhone : alerte native (le pont lit uTripAsk / uTripAnswer)
@@ -16915,7 +16846,7 @@ function uTripAnswer(yes, to, back) {
   setProfileKeys(back ? { uW: to, uTrip: {} } : { uW: to, uTrip: { asked: to, home: cur } }); return true;
 }
 Object.assign(ACT, {
-  uTripYes: el => { closeSheet(); uTripAnswer(true, el.dataset.v, el.dataset.b === "1"); render(); toast(`Charges en ${el.dataset.v} · Profil › Unités pour changer`); },
+  uTripYes: el => { closeSheet(); uTripAnswer(true, el.dataset.v, el.dataset.b === "1"); render(); toast(`Charges en ${el.dataset.v} · Réglages › Langue et unités pour changer`); },
   uTripNo: () => closeSheet()
 });
 if (ACT.startW) { const sw0 = ACT.startW; ACT.startW = function () { const had = !!liveWorkout(), r = sw0.apply(this, arguments);
@@ -17161,7 +17092,7 @@ function recupErrTxt(t, name, lu) { // lu : la lecture a été essayée et n'a r
 function recupText(text, name) {
   const I = S.imp || (S.imp = { step: 1 }); I.file = name || ""; I.err = I.errSub = null; I.map = null; I.plan = null; I.fix = null; I.dr = null; I.more = false; I.weirdSkip = false; S.impItems = null;
   const t = String(text || "");
-  if (/^\s*[{[]/.test(t) && typeof DON !== "undefined" && DON.unpack(t)) { I.err = "C'est une sauvegarde de l'app"; I.errSub = "Pour la remettre : Profil › Mes données › « Restaurer »."; I.step = 1; S.tab = "recup"; render(); return false; }
+  if (/^\s*[{[]/.test(t) && typeof DON !== "undefined" && DON.unpack(t)) { I.err = "C'est une sauvegarde de l'app"; I.errSub = "Pour la remettre : Réglages › Compte et données › « Restaurer »."; I.step = 1; S.tab = "recup"; render(); return false; }
   const bad = recupErrTxt(t, I.file); if (bad) { [I.err, I.errSub] = bad; I.step = 1; S.tab = "recup"; S.sheet = null; window.scrollTo(0, 0); render(); return false; } // PDF, image, Excel, zip : jamais lus comme un tableau
   const R = IMP.read(t); I.R = I.R0 = R; // la lecture devinée reste en mémoire le temps de l'assistant (« Corriger », « Remettre comme deviné »)
   if (R.ok) { I.step = 2; recupPlan(); } // deviné : droit à l'aperçu, appli connue ou tableau
@@ -18119,15 +18050,19 @@ const CV_FOND = ['#5A2136', '#17131A']; // sans photo : cerise ; noir et blanc :
 const COUVERTURE= { id: 'couverture', name: 'La couverture', for: 'couv', draw(c, o) {
   const W = 1080, H = o.sq ? 1080 : 1920, v = c.couv , M = 72, room = W - 2 * M, q = o.sq ? 0.82 : 1, I= [], halo = o.tr ? 1 : undefined, ph = o.tr ? null : o.photo;
   const T = (s, x, y, fs, fw, a, serif, op) => { I.push({ t: 't', x, y: cdR(y), fs: cdR(fs), fw, fill: '#FFFFFF', s, a, ...(serif ? { ff: 'serif' } : {}), ...(op ? { o: op } : {}), ...(halo ? { halo } : {}) }); };
-  const fit = (s, fs) => Math.min(fs, room / Math.max(1, cdW(s)));
+  const fit = (s, fs, r = room) => Math.min(fs, r / Math.max(1, cdW(s)));
+  // « ronds » : sur le bilan, les deux boutons (photo, couleur) couvrent le coin en bas à droite ; les textes du bas s'arrêtent avant (29/12/2026).
+  // L'image partagée n'a pas de boutons : elle garde toute la largeur. Un nom trop long pour rester lisible se met sur deux lignes, coupé au milieu.
+  const bas = o.ronds ? room - 276 : room;
+  const deux = (s)=> { const w = s.split(' '); if (w.length < 2 || bas / Math.max(1, cdW(s)) >= 40) return [s]; const c = w.slice(1).map((_, i) => [w.slice(0, i + 1).join(' '), w.slice(i + 1).join(' ')]); return c.reduce((a, b) => (Math.max(...b.map(cdW)) < Math.max(...a.map(cdW)) ? b : a)); };
   if (ph) I.push({ t: 'i', src: ph.src, bw: !!o.bw, ...cvPlace(ph, W, H) });
   const ill = !ph && !o.tr ? o.ill : null; // sans photo : le personnage, entre l'en-tête et le titre (placé plus bas, quand on connaît la place)
   const mast = Math.min(276 * q, room / cdW(c.top)); T(c.top, W / 2, 42 + mast * 0.8, mast, 400, 'middle', true);
   const y0 = 42 + mast * 0.8 + 96 * q; T(v.left, M, y0, 40, 500, 'start'); T(v.right, W - M, y0, 40, 500, 'end');
   // de bas en haut : la deuxième ligne, la première, le grand titre, le nom
   let y = H - (o.sq ? 64 : 104);
-  [v.b, v.a].forEach(([h, s]) => { if (s) { T(s, M, y, fit(s, 41), 500, 'start', false, 0.9); y -= 41 * 1.32; } const fs = fit(h, 57); T(h, M, y, fs, 700, 'start', true); y -= fs + 42 * q; });
-  const fs = Math.min(140 * q, ...v.title.map(l => room / cdW(l) * 1.12)); // une police de titre fine : plus étroite que la mesure
+  [v.b, v.a].forEach(([h, s]) => { if (s) { T(s, M, y, fit(s, 41, bas), 500, 'start', false, 0.9); y -= 41 * 1.32; } const L = deux(h), fs = Math.min(...L.map(x => fit(x, 57, bas))); [...L].reverse().forEach((x, i) => { if (i) y -= fs * 1.12; T(x, M, y, fs, 700, 'start', true); }); y -= fs + 42 * q; });
+  const fs = Math.min(140 * q, ...v.title.map(l => bas / cdW(l) * 1.12)); // une police de titre fine : plus étroite que la mesure
   y += 4; [...v.title].reverse().forEach(l => { T(l, M, y, fs, 400, 'start', true); y -= fs * 1.02; });
   if (o.who) T(o.who, M, y - 6, fit(o.who, 46), 600, 'start');
   if (ill) { const top = y0 + 44, bot = y + fs * 0.1 - (o.who ? 70 : 0) - 20, h = Math.max(0, Math.min(bot - top, (room * 0.86) * ill.h / ill.w)), w = h * ill.w / ill.h; if (h > 160) I.unshift({ t: 'i', src: ill.src, bw: false, ill: true, x: cdR((W - w) / 2), y: cdR(top + (bot - top - h) / 2), w: cdR(w), h: cdR(h) }); }
@@ -18233,7 +18168,7 @@ const crWho = o => (o.show ? String(o.who || "").trim().slice(0, 24) : "");
 // la carte dans la langue de l'appli : traduite avant le dessin (tailles, retours à la ligne et image partagée suivent) ; son nom d'appli ne se traduit pas
 if (typeof crLangue === "function") crLangue(s => (typeof I18N !== "undefined" && I18N.chain.length ? i18nTr(s, I18N.chain, I18N.lang) : s));
 // sans photo, la couverture porte le personnage (image provisoire : kettleimg.js)
-const crDraw = (c, o, id) => { const p = id && c.k === "couv" && !o.np ? cpGet(id) : null; return cdCard(c, { m: o.m, sq: o.sq, tr: o.tr, bw: o.bw, who: crWho(o), photo: p ? Object.assign({}, p, { src: o.bw ? p.nb : p.src }) : null, ill: typeof KETTLE === "object" ? KETTLE.seance : null }); };
+const crDraw = (c, o, id) => { const p = id && c.k === "couv" && !o.np ? cpGet(id) : null; return cdCard(c, { m: o.m, sq: o.sq, tr: o.tr, bw: o.bw, ronds: o.ronds, who: crWho(o), photo: p ? Object.assign({}, p, { src: o.bw ? p.nb : p.src }) : null, ill: typeof KETTLE === "object" ? KETTLE.seance : null }); };
 
 // ---------- la collection ----------
 // Une carte gagnée = un petit document à part, « card-<identifiant de la séance> » : { k, t, p, at, o } (style : couv, textes des anciens styles, gagnée le, ouverte le). La
@@ -18504,7 +18439,7 @@ function fsUndoArm() { clearTimeout(fsUndoT); if (fsUndoOn()) fsUndoT = setTimeo
 // « Annuler » n'est plus proposé : 10 secondes passées, « Partager », « Terminé » ou appli quittée
 function fsUndoOff() { clearTimeout(fsUndoT); if (S.fin) S.fin.undo = 0; if (!Store.full) $$(".fundo").forEach(x => x.remove()); }
 function fsRestHTML() {
-  const f = S.fin, L = f && f.J ? f.lines || [] : []; if (!L.length) return ""; const th = id => (id && typeof svThumb === "function" ? `<span class="svth">${svThumb(id, exImgOf(id))}</span>` : `<span class="svth frno" aria-hidden="true"></span>`);
+  const f = S.fin, L = f && f.J && finResteOn() ? f.lines || [] : []; if (!L.length) return ""; const th = id => (id && typeof svThumb === "function" ? `<span class="svth">${svThumb(id, exImgOf(id))}</span>` : `<span class="svth frno" aria-hidden="true"></span>`);
   return `<div class="frest ${f.open ? "open" : ""}"><button class="frhead" data-act="frOpen" aria-expanded="${!!f.open}"><b class="grow">Ce qu'il restait</b>${FS_CHEV}</button>
     ${f.open ? L.map(l => { const on = !!(f.on || {})[l.key]; return `<button class="frl" role="checkbox" aria-checked="${on}" data-act="frTog" data-v="${esc(l.key)}">${th(l.id)}<span class="grow"><b>${esc(l.t)}</b><span>${esc(l.s)}</span></span><i class="${on ? "on" : ""}" aria-hidden="true">${on ? FS_OK : ""}</i></button>`; }).join("") : ""}</div>`;
 }
@@ -18516,7 +18451,7 @@ function fsCardBtnsHTML() {
     ${f.coul ? `<div class="fcseg" role="radiogroup" aria-label="Couleur de la carte">${p ? seg("photo", !o.bw && !o.np, "Ma photo") : `<label tabindex="0">Ma photo<input type="file" accept="image/*" data-couv hidden></label>`}${seg("coul", !o.bw && (!p || o.np), "Couleur")}${seg("bw", !!o.bw, "Noir et blanc")}</div>` : ""}`;
 }
 // la carte du bilan (finvue.js). « Couleur » met la photo de côté sans la retirer (choix gardé : np)
-const fsCardHTML = () => `<div class="fincard">${ckPic(S.fin.id)}${fsCardBtnsHTML()}</div>`;
+const fsCardHTML = () => `<div class="fincard">${ckPic(S.fin.id, { ronds: true })}${fsCardBtnsHTML()}</div>`;
 
 // ---------- pendant la séance : « Tout est fait » et le personnage qui voit l'oubli ----------
 function fsDoneHTML(w) { const d = fsAllDone(w); return d ? `<div class="sdone" role="status"><span class="grow"><b>Tout est fait</b><span>${d.n} séries sur ${d.p}</span></span><button data-act="svFinish">Terminer</button></div>` : ""; }
@@ -18621,7 +18556,7 @@ const FSX = {
   ask() { const w = liveWorkout(); if (!w) return null; const n = fsLeft(w); return { k: fsEarly(w) ? "early" : n ? "left" : "go", n, min: Math.floor(wDurMs(w) / 60000), name: w.name || "" }; },
   state() { const f = S.fin, o = f && Store.get(f.id); if (!f || !f.x || !o || o.live) return null;
     return { ok: true, id: f.id, past: !!f.past, kcal: typeof workoutKcal === "function" ? Math.round(workoutKcal(o)) : null, undoMs: fsUndoOn() ? f.undo - Date.now() : 0, full: !!Store.full, moved: !!f.moved,
-      lines: (f.lines || []).map(l => ({ key: l.key, k: l.k, id: l.id || null, t: l.t, s: l.s, on: !!(f.on || {})[l.key] })) }; },
+      lines: (finResteOn() ? f.lines || [] : []).map(l => ({ key: l.key, k: l.k, id: l.id || null, img: l.id && exImgOf(l.id) ? exImg(exImgOf(l.id), 0) : null, t: l.t, s: l.s, on: !!(f.on || {})[l.key] })) }; },
   // « Terminer » : enregistrée tout de suite. at : l'heure de fin choisie (séance oubliée)
   go(at) {
     const w = liveWorkout(); if (!w) return null; const id = w._id, past = !!w.past, J = { before: {}, draft: clone(S.draft || {}), id }, U = uncheckedInfo(), r = liveChanges(), lines = fsLines(w, U, r);
@@ -18874,7 +18809,7 @@ function fgTourHTML() {
 }
 function fgWhereRows(o, act) { const row = (k, t, s) => `<button class="fgline" role="checkbox" aria-checked="${!!o[k]}" data-act="${act}" data-k="${k}"><span class="fgbox${o[k] ? " on" : ""}" aria-hidden="true">${o[k] ? "✓" : ""}</span><span class="grow"><b>${t}</b><span class="fgsub">${s}</span></span></button>`;
   return row("jr", "Dans le Journal", "en haut de « Ajouter » quand tu notes un repas") + row("ac", "Sur l'Accueil", "une petite carte, seulement s'il y a quelque chose à finir") + row("notif", "Une notification le matin", inExpo() ? "à l'heure de ton choix" : "à l'heure de ton choix, dans l'app iPhone") + (o.notif ? `<div class="fgother"><label for="fgHour">Heure</label><input id="fgHour" type="time" value="${esc(o.notif)}"></div>` : ""); }
-function fgPageRegl() { const c = fgCfg(); return `${fgHead(S.fg.tab === "notifs" ? "Notifications" : "Profil", "Mon frigo", "Les messages du frigo restent dans l'onglet Frigo. Tu veux les voir aussi ailleurs ?")}<div class="fgc fglines">${fgWhereRows({ jr: c.jr, ac: c.ac, notif: c.notif }, "fgRegT")}</div>${c.notif && notifCfg().off ? `<p class="fglead">Toutes les notifications sont coupées dans tes réglages : rien ne partira.</p>` : ""}<button class="fgsoft" data-act="fgTourAgain">Revoir les gestes du frigo</button>`; }
+function fgPageRegl() { const c = fgCfg(); return `${fgHead(S.fg.tab === "reglages" ? "Réglages" : "Profil", "Mon frigo", "Les messages du frigo restent dans l'onglet Frigo. Tu veux les voir aussi ailleurs ?")}<div class="fgc fglines">${fgWhereRows({ jr: c.jr, ac: c.ac, notif: c.notif }, "fgRegT")}</div>${c.notif && notifCfg().off ? `<p class="fglead">Toutes les notifications sont coupées dans tes réglages : rien ne partira.</p>` : ""}<button class="fgsoft" data-act="fgTourAgain">Revoir les gestes du frigo</button>`; }
 function fgAskHTML() { const o = S.fgAskO = S.fgAskO || { jr: true, ac: false, notif: null };
   return `<div class="fgc fgask"><div class="fgbig sm2" aria-hidden="true">👍</div><h2>Tu utilises beaucoup ton frigo</h2><p class="fglead">Pour ne rien oublier, veux-tu voir les produits à finir aussi ailleurs ?</p>${fgWhereRows(o, "fgAskT")}<div class="fgtwo"><button class="fgsoft" data-act="fgAskNo">Rester ici</button><button class="fggo" data-act="fgAskOk">Valider</button></div><p class="fglead c">Changeable à tout moment dans Réglages (Profil › Frigo)</p></div>`; }
 
@@ -19117,12 +19052,7 @@ function mspAskHTML() {
   return `<div class="mspq" data-u="muscu"><h1>Coach</h1><div class="card"><h2>Tu fais un autre sport ?</h2><p class="sm mut" style="margin:0">Pour ne pas te charger les jambes la veille d'un match, par exemple.</p></div>
     <div class="card">${mspChips()}</div><button class="mspgo" data-act="mspOk" ${mspOff()}>Voir mes conseils</button><button class="linkbtn mspno" data-act="mspPass">Passer</button></div>`;
 }
-// Profil : ce que le coach lit, tout se change
-function mspCardHTML() {
-  const p = profile(), sp = iaSportsDits(), row = (l, v, k) => `<button class="msprow" data-act="mspOpen" data-v="${k}"><span class="mut">${l}</span><b>${esc(v || "À choisir")}<i aria-hidden="true">›</i></b></button>`;
-  return `<div class="card mspcard" data-u="muscu"><h2>Mon entraînement</h2><p class="xs mut" style="margin:0 0 4px">Ce que le coach lit avant de répondre. Une ligne vide : il ne suppose rien.</p>
-    ${row("Niveau", (iaNiv() || [])[0], "level")}${row("Mes séances", iaTxt(p.trSplit, 60) || (iaProgramme() || {}).name, "split")}${row("Autres sports", sp ? sp.join(", ") || "Aucun" : iaSports().replace(/ ×\d+/g, ""), "sports")}</div>`;
-}
+// Profil › Mon entraînement (reglages.js) : ce que le coach lit, tout se change dans ces feuilles
 function mspSheet(k) {
   const p = profile(), P = iaProgramme(), opt = (l, d, v, on) => `<button class="mspopt ${on ? "on" : ""}" data-act="mspPick" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"><b>${esc(l)}</b>${d ? `<span class="xs mut">${esc(d)}</span>` : ""}</button>`;
   if (k === "level") return `<div data-u="muscu"><h2 style="margin:0 0 10px">Ton niveau en muscu</h2>${[1, 2, 3].map(n => opt(IA_NIV[n][0], IA_NIV[n][1], n, +p.level === n)).join("")}${opt("Je ne sais pas", "Estimé d'après ton nombre de séances", "", ![1, 2, 3].includes(+p.level))}</div>`;
@@ -19159,17 +19089,14 @@ function langRowsHTML(act, sel) {
 // Premier lancement
 function langFirstSheet() {
   const sel = S.langSel || langDetected();
-  return `<div class="langfirst" translate="no"><h1>${esc(i18nIn(sel, "Choisis ta langue"))}</h1><p class="mut">${esc(i18nIn(sel, "Tu pourras la changer dans le Profil."))}</p>
+  return `<div class="langfirst" translate="no"><h1>${esc(i18nIn(sel, "Choisis ta langue"))}</h1><p class="mut">${esc(i18nIn(sel, "Tu pourras la changer dans les Réglages."))}</p>
     <div class="langlist">${langRowsHTML("langPick", sel)}</div>
     <button class="langgo" data-act="langGo">${esc(i18nIn(sel, "Continuer"))}</button></div>`;
 }
 // Texte dans une langue précise (l'écran de départ parle déjà la langue touchée, avant de la valider).
 // Ses 4 textes sont dans la page pour toutes les langues (I18N_SOCLE, build.py) : le reste se charge après le choix.
 function i18nIn(code, s) { const ch = i18nChain(code, typeof I18N_SOCLE !== "undefined" ? I18N_SOCLE : {}); return ch.length ? i18nTr(s, ch, code) : s; }
-// Profil › Réglages : ligne « Langue · Language », juste au-dessus d'« Unités » (kg / lb : unitesvue.js, seul endroit où on les change)
-(function () { const vp0 = viewProfile; viewProfile = function () { const h = vp0.apply(this, arguments);
-  const at = h.indexOf('<div class="prow-in" data-act="uGo" data-v="profile">'); if (at < 0) return h;
-  return h.slice(0, at) + `<div class="prow-in" data-act="langOpen"><div class="grow b sm" translate="no">🌐 Langue · Language</div><span class="xs mut" translate="no">${esc(langLabel(curLang()))} ›</span></div>` + h.slice(at); }; })();
+// Réglages › Langue et unités (reglages.js)
 function langSheet() {
   return `<div class="langfirst"><div class="row between"><h2>Langue · Language</h2><button class="small sec" data-act="closeSheet">${esc(t("OK"))}</button></div>
     <div class="langlist">${langRowsHTML("langSet", curLang())}</div></div>`;
@@ -19195,6 +19122,278 @@ function langNeedsFirst() {
 }
 Object.assign(ACT, LANG_ACT);
 if (typeof document !== "undefined" && document.getElementById("app") && langNeedsFirst()) openSheet(langFirstSheet);
+
+// ===================== RÉGLAGES (lot 3 du 28/12/2026, cahier privé « la séance et les réglages ») =====================
+// Une roue en haut du Profil ouvre Réglages. UNE SEULE LISTE, RG_PAGES : chaque page est faite de lignes, et la recherche lit les mêmes
+// lignes (« Plus petit disque — Séance › Barres et disques »). Ajouter un réglage = ajouter une ligne ici, il se trouve tout seul.
+// Une ligne : { id, ic, l (nom), v (choix actuel, à droite), sub, kw (autres mots pour la recherche), info (le petit i) } et une sorte :
+//   to: page       ouvre une page            act / av : une action déjà existante (data-act, data-v)
+//   on + set       interrupteur              opts + cur + set : un choix court, ouvert sous la ligne (seg : côte à côte)
+//   num + set      un chiffre à écrire       sels : plusieurs listes (Barres et disques)
+// Tout s'enregistre seul : rgSave(texte, …) écrit et montre « Changé : … · Annuler ». Un interrupteur n'existe que si sa fonction marche.
+// Données : le document « profile » (synchronisé), champs ajoutés seulement : restPro, restVals, restAuto, restVib, finReste.
+// Test : dev/testpagereglages.py. Couleurs : jetons du thème seulement (reglages.css).
+const RG_P = {
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.9l.1-.1A1.7 1.7 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1A2 2 0 1 1 7 4.2l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1A2 2 0 1 1 19.8 7l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>', halt: '<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>', fork: '<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-8M17 13c-2 0-2.5-2-2.5-5s1-5 2.5-5z"/>',
+  bell: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8zM10 20.5h4"/>', sound: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.5a4 4 0 0 1 0 5M18.5 7a8 8 0 0 1 0 10"/>', mute: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 10l4 4M20 10l-4 4"/>', vibr: '<rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4.5 9v6M19.5 9v6"/>',
+  theme: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', cloud: '<path d="M7 18.5a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.3 1.5A3.8 3.8 0 0 1 17.5 18.5z"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 16.5v.1"/>', star: '<path d="M12 3c1 5 4 8 9 9-5 1-8 4-9 9-1-5-4-8-9-9 5-1 8-4 9-9z"/>',
+  timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/>', phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', list: '<path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 4.5M3 12l1.5 1.5L7 10.5M3.5 17h3v3h-3z"/>', moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>', back: '<path d="M4 5v4.5h4.5M4.3 9.5A8.5 8.5 0 1 1 3.5 13M12 8v4.5l3 1.5"/>',
+  disc: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>', chart: '<path d="M4 4v16h16M8 15l4-4 3 3 5-6"/>', minus: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>', steps: '<path d="M3 20h5v-5h5v-5h5V5h3"/>', calc: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.1M12 12h.1M15.5 12h.1M8.5 16h.1M12 16h.1M15.5 16h.1"/>', bolt: '<path d="M13 3 5 13.5h6L10 21l9-11h-6z"/>', drop: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>', pct: '<path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
+  cal: '<rect x="4" y="5" width="16" height="16" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/>', fridge: '<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 9.5h12M9 5.5v2M9 12.5v3"/>', turn: '<path d="M4 5v5h5M4.5 10a8 8 0 1 1-.5 4"/>', scale: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 9.5a5 5 0 0 1 7 0l-2 2.5h-3z"/>', mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/>', heart: '<path d="M12 20S3.5 15 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2c0 6-8.5 11-8.5 11z"/>',
+  down: '<path d="M12 3v12M7 10.5l5 5 5-5M5 20.5h14"/>', up: '<path d="M12 16V4M7 8.5l5-5 5 5M5 20.5h14"/>', table: '<rect x="4" y="4.5" width="16" height="15" rx="2"/><path d="M4 9.5h16M4 14.5h16M10 4.5v15"/>', out: '<path d="M13 4H6v16h7M10 12h11M17.5 8.5 21 12l-3.5 3.5"/>', key: '<circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7 20 3M16 7l3 3"/>', goal: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', check: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5.5-6.5"/>', cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H4c0 3 1 4.5 3.3 5M17 5.5h3c0 3-1 4.5-3.3 5M12 14v3.5M8.5 20.5h7M10 17.5h4"/>', voice: '<path d="M4 5h16v11h-9l-4 4v-4H4zM8 10.5h8"/>', music: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>', ruler: '<path d="M12 3v18M8.5 6.5 12 3l3.5 3.5M8.5 17.5 12 21l3.5-3.5"/>'
+};
+const rgIc = k => `<svg class="rgic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RG_P[k] || ""}</svg>`;
+const pfGearHTML = () => `<button class="rggear" data-act="rglOpen" aria-label="Réglages">${rgIc("gear")}</button>`; // lue aussi par l'onglet Profil
+
+// ---------- enregistrer, avec « Annuler » ----------
+let rgUndoT = 0;
+function rgBar(txt, undo) {
+  $$(".rgundo").forEach(x => x.remove()); clearTimeout(rgUndoT);
+  const el = document.createElement("div"); el.className = "rgundo"; el.setAttribute("role", "status"); el.innerHTML = `<span>${esc(`Changé : ${txt}`)}</span><button>Annuler</button>`;
+  el.querySelector("button").addEventListener("click", () => { el.remove(); clearTimeout(rgUndoT); undo(); render(); });
+  document.body.appendChild(el); rgUndoT = setTimeout(() => el.remove(), 6000);
+}
+// remet dans un document les champs notés avant (absent avant = retiré), sans toucher au reste (une synchro a pu passer entre-temps)
+function rgPut(id, keys, old) { const d = clone(Store.get(id, {}) || {}); keys.forEach(k => { if (old[k] === undefined) delete d[k]; else d[k] = old[k]; }); Store.set(id, d); }
+function rgSave(txt, o, after) { // o : champs du profil
+  const p = clone(Store.get("profile", {}) || {}), keys = Object.keys(o), old = {}; keys.forEach(k => { old[k] = p[k] ?? (k === "uW" || k === "uB" ? uOf(k) : p[k]); }); // unité devinée du pays : « Annuler » remet celle qu'on voyait
+  setProfileKeys(o); if (after) after(); render(); rgBar(txt, () => { rgPut("profile", keys, old); if (after) after(); });
+}
+const rgDo = (txt, go, undo) => { go(); render(); rgBar(txt, undo); };
+const rgLow = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'").toLowerCase();
+const rgNum = v => String(Math.round(v * 100) / 100).replace(".", ",");
+const rgLoc = v => (+v).toLocaleString("fr-FR");
+const finResteOn = () => profile().finReste !== false; // « Montrer ce qu'il restait » (finseance.js)
+
+// ---------- les pages ----------
+const rgMMSS = s => fmtDur(s * 1000), REST_PICK = [45, 60, 75, 90, 105, 120, 135, 150, 180, 210, 240, 300];
+function rgRestRow(id, ic, l, k, kw) { const c = restCfg(); return { id, ic, l, v: rgMMSS(c[k]), kw: "temps pause " + (kw || ""), opts: [...new Set([...REST_PICK, c[k]])].sort((a, b) => a - b).map(s => [s, rgMMSS(s)]), cur: c[k],
+  set: v => rgSave(`${l} ${rgMMSS(+v)}`, { restVals: { gros: c.gros, petit: c.petit, monte: c.monte, [k]: +v } }) }; }
+function rgBars() { // Barres et disques
+  const w = uW(), lb = w === "lb", opt = (kind, L) => { const cur = barKg(kind), vals = cur > 0 && !L.some(x => Math.abs(x - cur) < 0.05) ? [...L, cur].sort((a, b) => a - b) : L;
+    return { l: { barre: "Barre droite", ez: "Barre EZ", smith: "Smith" }[kind], id: kind, cur: cur > 0 ? String(vals.find(x => Math.abs(x - cur) < 0.05)) : cur == null ? "" : "0", opts: [...(cur == null ? [["", "À choisir"]] : []), ...vals.map(x => [String(x), uWTxt(x)]), ["0", "Je ne sais pas"], ["x", "Un autre poids…"]], num: { val: uWVal(cur) ?? "", unit: w },
+      set: (v, own) => { if (v === "") return; const old = clone((Store.get("profile", {}) || {}).bars), kg = own ? uWRead(v, cur) : +v; if (!(kg >= 0 && kg <= 60)) return toast("Entre 0 et 60 kilos"); rgDo(kg ? uWTxt(kg) : "je ne sais pas", () => setBarKg(kind, kg), () => rgPut("profile", ["bars"], { bars: old })); } }; };
+  const K = lb ? [15, 25, 35, 45, 55].map(x => x * U_LB) : [5, 7.5, 10, 12.5, 15, 17.5, 20, 25], kg = L => L.map(x => [String(x), `${fmtKg(x)} kg`]), inc = +profile().increment || 2.5;
+  return [opt("barre", K), opt("ez", K), opt("smith", K),
+    lb ? { l: "Plus petit disque", id: "plate", fixe: "2,5 lb" } : { l: "Plus petit disque", id: "plate", cur: String(plateMinOf()), opts: kg([0.5, 1, 1.25, 2.5]), set: v => rgSave(`plus petit disque ${fmtKg(+v)} kg`, { plateMin: +v }) },
+    lb ? { l: "Cran de charge", id: "inc", fixe: "5 lb" } : { l: "Cran de charge", id: "inc", cur: String(inc), opts: kg([...new Set([0.5, 1, 1.25, 2, 2.5, 5, inc])].sort((a, b) => a - b)), set: v => rgSave(`cran de charge ${fmtKg(+v)} kg`, { increment: +v }) }];
+}
+const rgSeances = () => { const C = nutCfg(), g = guessWeek(), n = g.filter((x, i) => ((C.plan && C.plan[i]) || x) === "muscu").length; return `${n} séance${n > 1 ? "s" : ""}`; };
+const rgConn = () => typeof Sync !== "undefined" && !!Sync.sess() && !!CFG().url;
+const rgLangName = () => langInfo(curLang()).name;
+const rgKcal = () => { const T = targets(), own = +profile().manualKcal > 0; return own ? rgLoc(T.kcal) : `Auto, ${rgLoc(T.kcal)}`; };
+// un chiffre du profil, avec ses bornes : hors bornes, rien n'est gardé et on le dit
+const rgNumRow = (o, key, min, max, unit, say) => { const cur = profile()[key]; return Object.assign({ num: { val: cur ?? "", unit, min, max }, set: v => rgSave(say(v), { [key]: v }) }, o); };
+
+const RG_PAGES = {
+  main: { t: "Réglages", s: () => [
+    { h: "Ce que je fais", r: [{ id: "seance", ic: "halt", l: "Séance", to: "seance" }, { id: "nutrition", ic: "fork", l: "Nutrition", to: "nutrition" }] },
+    { h: "L'appli", r: [{ id: "notifs", ic: "bell", l: "Notifications", v: (c => c.off ? "Coupées" : c.prof === "perso" ? "Personnalisé" : NOTIF_INFO[c.prof][1])(notifCfg()), to: "notifs" },
+      { id: "sons", ic: "sound", l: "Sons et vibrations", v: sndCfg().off ? "Coupés" : "", to: "sons" },
+      { id: "apparence", ic: "theme", l: "Apparence", v: (RG_THEME.find(x => x[0] === themePref()) || RG_THEME[0])[1], to: "apparence" },
+      { id: "langue", ic: "globe", l: "Langue et unités", v: `${rgLangName()}, ${uW()}`, to: "langue" }] },
+    { h: "Moi", r: [{ id: "compte", ic: "cloud", l: "Compte et données", to: "compte" }] },
+    { h: "Besoin d'aide", r: [{ id: "aide", ic: "help", l: "Aide", to: "aide" }, { id: "news", ic: "star", l: "Nouveautés", to: "news" }] }] },
+
+  seance: { t: "Séance", up: "main", s: () => { const p = profile(), ac = autoCloseH(), bn = banned().size, hL = [[0, "Jamais"], [3, "3 h"], [5, "5 h"], [8, "8 h"]]; return [
+    { h: "Pendant la séance", r: [{ id: "repos", ic: "timer", l: "Repos", v: restCfg().nom, to: "repos", kw: "pause minuteur" },
+      { id: "awake", ic: "phone", l: "Garder l'écran allumé", info: "Pendant ta séance, le téléphone ne se verrouille pas tout seul. Tu vois ton repos sans le toucher. Après la séance, tout redevient normal.", on: p.keepAwake !== false, set: v => rgSave(v ? "écran allumé" : "l'écran s'éteint tout seul", { keepAwake: v }, () => typeof wakeSync === "function" && wakeSync()) }] },
+    { h: "À la fin", r: [{ id: "reste", ic: "list", l: "Montrer ce qu'il restait", info: "Sous le bilan : les séries pas cochées et ce que tu as changé aujourd'hui, pour les garder si tu veux. Coupé : rien n'est demandé, et ton programme ne change pas.", on: finResteOn(), set: v => rgSave(v ? "montrer ce qu'il restait" : "ne plus montrer ce qu'il restait", { finReste: v }) },
+      { id: "oubli", ic: "moon", l: "Fermer si j'oublie", info: "Une séance oubliée se ferme toute seule après ce temps sans série. Tes séries sont gardées, et tu peux la rouvrir au retour.", v: (hL.find(x => x[0] === ac) || [0, `${ac} h`])[1], opts: hL, cur: ac, seg: true, kw: "fermeture auto séance oubliée", set: v => rgSave(+v ? `fermer après ${v} h` : "ne jamais fermer", { autoClose: +v }) }] },
+    { h: "Charges et stats", r: [{ id: "comparer", ic: "back", l: "Comparer avec", v: lastScope() === "routine" ? "La même séance" : "La dernière fois", info: "La colonne « Dernière fois » montre ta dernière fois sur l'exercice, dans n'importe quelle séance, ou seulement dans la même séance du programme.", opts: [["any", "La dernière fois"], ["routine", "La même séance"]], cur: lastScope(), seg: true, kw: "dernière fois routine", set: v => rgSave(v === "routine" ? "la même séance" : "la dernière fois", { lastScope: v }) },
+      { id: "barres", ic: "disc", l: "Barres et disques", v: barKg("barre") ? uWTxt(barKg("barre")) : "", sels: rgBars(), kw: "poids des barres" },
+      { id: "wustats", ic: "chart", l: "Compter l'échauffement", info: "Allumé : les séries d'échauffement comptent aussi dans le volume et les records.", on: !!p.wuStats, kw: "stats volume records", set: v => rgSave(v ? "l'échauffement compte" : "l'échauffement ne compte pas", { wuStats: v }) },
+      { id: "ecartes", ic: "minus", l: "Exercices écartés", v: bn ? String(bn) : "Aucun", to: "ecartes", kw: "masqués ne plus me le proposer" }] }]; } },
+  ecartes: { t: "Exercices écartés", up: "seance", s: () => [], html: () => { const L = [...banned()]; return L.length ? `<div class="rgcard">${L.map(id => `<div class="rglrow st"><span class="rgl"><b>${esc(getEx(id).name)}</b></span><button class="rgbtn" data-act="rgUnban" data-v="${esc(id)}">Remettre</button></div>`).join("")}</div>${rgFoot("Ils ne te sont plus proposés, et sont remplacés dans tes programmes.")}` : rgFoot("Aucun exercice écarté. Pendant une séance, « Ne plus me le proposer » les range ici."); } },
+  repos: { t: "Repos", up: "seance", s: () => [
+    { r: [{ id: "reposprof", l: "Durée du repos", v: restCfg().nom, nu: true, opts: REST_PROF.map(x => [x[0], x[1]]), cur: restCfg().prof, seg: true, kw: "court normal long", set: v => rgSave(`repos ${REST_PROF.find(x => x[0] === v)[1].toLowerCase()}`, { restPro: v, restVals: null }) }] },
+    { r: [rgRestRow("gros", "halt", "Gros exercices", "gros", "squat développé"), rgRestRow("petit", "minus", "Petits exercices", "petit", "isolation"), rgRestRow("monte", "steps", "Montée en charge", "monte", "échauffement")] },
+    { r: [{ id: "reposauto", ic: "timer", l: "Il part quand je coche", on: profile().restAuto !== false, kw: "repos automatique", set: v => rgSave(v ? "le repos part quand tu coches" : "le repos ne part plus tout seul", { restAuto: v }) }, { id: "sons", ic: "sound", l: "Sons et vibrations", to: "sons", dup: true }], f: "Un exercice peut garder son propre repos." }] },
+
+  nutrition: { t: "Nutrition", up: "main", s: () => { const p = profile(), C = nutCfg(), T = targets(), own = +p.manualKcal > 0, n = fgCfg().notif; return [
+    { h: "Mes calories", r: [{ id: "kcal", ic: "calc", l: "Calories", v: rgKcal(), kw: "kcal manuelles objectif", seg: true, opts: [["auto", "Auto"], ["moi", "Je choisis"]], cur: own ? "moi" : "auto", num: own ? { val: p.manualKcal, unit: "kcal", min: 800, max: 8000 } : null,
+        set: (v, num) => num ? rgSave(`${rgLoc(v)} kcal`, { manualKcal: v }) : v === "auto" ? rgSave("calories en automatique", { manualKcal: null }) : own ? null : rgSave("tu choisis tes calories", { manualKcal: Math.round(T.kcal / 10) * 10 }) },
+      rgNumRow({ id: "prot", ic: "bolt", l: "Protéines", v: `${rgNum(p.protPerKg)} g par kilo`, kw: "g/kg" }, "protPerKg", 0.8, 4, "g par kilo", v => `protéines ${rgNum(v)} g par kilo`),
+      rgNumRow({ id: "lip", ic: "drop", l: "Lipides", v: `${rgNum(p.fatPerKg)} g par kilo`, kw: "gras g/kg" }, "fatPerKg", 0.4, 3, "g par kilo", v => `lipides ${rgNum(v)} g par kilo`)] },
+    { h: "Les jours de sport", r: [{ id: "cycle", ic: "steps", l: "Manger plus les jours de sport", info: "Plus de glucides les jours d'entraînement, un peu moins les autres. Tes protéines ne changent pas, et sur la semaine tu restes à ton objectif.", on: C.on, kw: "objectifs selon le jour cycle", set: v => rgSave(v ? "manger plus les jours de sport" : "pareil tous les jours", { cycleOn: v }) },
+      C.on && { id: "ecart", ic: "pct", l: "Écart", v: `${C.pct} %`, seg: true, opts: [5, 10, 15, 20].map(x => [x, `${x} %`]), cur: C.pct, set: v => rgSave(`écart ${v} %`, { cyclePct: +v }) },
+      { id: "semaine", ic: "cal", l: "Ma semaine type", v: rgSeances(), to: "semaine", kw: "jours lundi repos" }] },
+    { h: "Cuisine", r: [{ id: "frigo", ic: "fridge", l: "Frigo", v: n ? `Rappel à ${n}` : "Rappels éteints", act: "fgRegl", kw: "à finir" },
+      typeof AL_PAYS !== "undefined" && { id: "pays", ic: "globe", l: "Pays des aliments", v: (AL_PAYS.find(x => x[0] === alCountry()) || ["", ""])[1], opts: AL_PAYS, cur: alCountry(), set: v => { const old = clone(Store.get("profile", {}) || {}); rgDo(AL_PAYS.find(x => x[0] === v)[1], () => alSet(v), () => rgPut("profile", Object.keys(Object.assign({}, old, Store.get("profile", {}))).filter(k => JSON.stringify(old[k]) !== JSON.stringify((Store.get("profile", {}) || {})[k])), old)); } }] }]; } },
+  semaine: { t: "Ma semaine type", up: "nutrition", s: () => { const C = nutCfg(), g = guessWeek(); return [{ r: [{ id: "jours", nu: true, l: "Ma semaine type", dup: true, sels: DAYS_FR.map((l, i) => ({ l, id: "wk" + i, cur: (C.plan && C.plan[i]) || "", opts: [["", `Auto (${DAY_TYPES[g[i]][1].toLowerCase()})`], ...Object.entries(DAY_TYPES).map(([v, x]) => [v, x[1]])],
+    set: v => { const a = C.plan ? C.plan.slice() : ["", "", "", "", "", "", ""]; a[i] = v; rgSave(`${l.toLowerCase()}, ${v ? DAY_TYPES[v][1].toLowerCase() : "auto"}`, { weekPlan: a.some(Boolean) ? a : null }); } })) }], f: "« Auto » devine avec tes 4 dernières semaines." }]; } },
+
+  notifs: { t: "Notifications", up: "main", s: () => [{ r: [{ id: "nrest", l: "Fin du repos", hid: true }, { id: "nrap", l: "Rappel de séance", hid: true }, { id: "nrel", l: "Relance après 1 semaine sans séance", hid: true }] }], html: () => notifsHTML() },
+  sons: { t: "Sons et vibrations", up: "main", s: () => [{ r: [{ id: "samb", l: "Silencieux, simple ou guidé", hid: true }, { id: "sson", l: "Sonnerie", hid: true }, { id: "svol", l: "Volume", hid: true }, { id: "smom", l: "Décompte 5, 4, 3, 2, 1", hid: true, mo: true }, { id: "svoix", l: "Voix", hid: true, mo: true, kw: "coach parle" }, { id: "scoch", l: "Son quand je coche une série", hid: true, mo: true }, { id: "srec", l: "Son du record", hid: true, mo: true }, { id: "sbtn", l: "Vibration des boutons", hid: true }] }], html: () => sonsHTML() },
+  apparence: { t: "Apparence", up: "main", s: () => { const inv = localStorage.getItem("muscu_inv3d") === "1", th = v => () => { try { localStorage.setItem("muscu_theme", v); } catch (e) {} applyTheme(); Object.values(V3.scenes).forEach(s => s.renderer.dispose()); V3.scenes = {}; }, iv = v => () => { try { localStorage.setItem("muscu_inv3d", v ? "1" : "0"); } catch (e) {} }; return [
+    { r: [{ id: "theme", ic: "theme", l: "Thème", v: (RG_THEME.find(x => x[0] === themePref()) || RG_THEME[0])[1], kw: "clair sombre nuit couleur", seg: true, opts: RG_THEME, cur: themePref(), set: v => rgDo(`thème ${RG_THEME.find(x => x[0] === v)[1].toLowerCase()}`, th(v), th(themePref())) },
+      typeof rangsHidden === "function" && { id: "rangs", ic: "cup", l: "Rangs", on: !rangsHidden(), set: v => rgSave(v ? "rangs affichés" : "rangs cachés", { hideRanks: !v }) }] },
+    { h: "Corps en 3D", r: [{ id: "inv3d", ic: "turn", l: "Inverser la rotation", info: "Change le sens quand tu tournes le corps avec deux doigts.", on: inv, set: v => rgDo(v ? "rotation inversée" : "rotation normale", iv(v), iv(inv)) }] }]; } },
+  langue: { t: "Langue et unités", up: "main", s: () => { const u = [["kg", "kg"], ["lb", "lb"]]; return [
+    { r: [{ id: "lang", ic: "globe", l: "Langue", v: langLabel(curLang()), act: "langOpen", kw: "language idioma sprache lingua english" }] },
+    { r: [{ id: "uw", ic: "disc", l: "Charges", v: uW(), seg: true, opts: u, cur: uW(), kw: "livres kilos unités", set: v => rgSave(`charges en ${v}`, { uW: v, uTrip: {} }) },
+      { id: "ub", ic: "scale", l: "Poids du corps", v: uB(), seg: true, opts: u, cur: uB(), kw: "livres kilos unités", set: v => rgSave(`poids du corps en ${v}`, { uB: v }) }], f: "Tout reste enregistré en kg : changer d'unité ne modifie aucune séance ni aucune pesée." }]; } },
+
+  compte: { t: "Compte et données", up: "main", s: () => { const on = rgConn(), wait = on ? Object.keys(Store.meta.dirty).length : 0; return [
+    { h: "Mon compte", r: [on && { id: "mail", ic: "mail", l: "E-mail", v: (Sync.sess().user || {}).email || "", st: true },
+      on && { id: "sync", ic: "cloud", l: "Synchronisation", v: wait ? `${wait} à envoyer` : Store.lastSync ? "À jour" : "En attente", act: "syncNow" },
+      typeof ACCORD !== "undefined" && on && { id: "accord", ic: "star", l: "Analyse des repas et conseils", v: ACCORD.on() ? "Activée" : "Coupée", act: ACCORD.on() ? "acOff" : "acAsk", kw: "coach accord" },
+      { id: "sante", ic: "heart", l: "Santé", soon: true, kw: "apple santé health connect pas", info: "Tes pas et ton activité arriveront tout seuls : Apple Santé sur iPhone, Health Connect sur Android. En attendant, note tes pas dans « Suivi du jour »." }] },
+    { h: "Mes données", r: [{ id: "save", ic: "down", l: "Sauvegarder", act: "donSave", kw: "sauvegarde exporter" }, { id: "restore", ic: "up", l: "Restaurer", act: "donRestore", kw: "sauvegarde importer" }, { id: "csv", ic: "table", l: "Tableau pour Excel", act: "donCsv", kw: "csv exporter" },
+      { id: "histo", ic: "back", l: "Récupérer mon historique", act: "recupGo", av: "profile", kw: "importer autre appli" },
+      typeof SP !== "undefined" && SP.clientId() && { id: "spotify", ic: "music", l: "Spotify", v: SP.tok() ? "Connecté" : "", act: SP.tok() ? "spLogout" : "spLogin", kw: "musique" },
+      typeof aiKeysHTML === "function" && { id: "cles", ic: "key", l: "Clés des photos et de l'analyse", to: "cles" }], f: `« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi. <button class="linkbtn" data-act="exportData">Copier en texte</button><br>${rgDataLine()}` },
+    on && { r: [{ id: "out", ic: "out", l: "Se déconnecter", act: "logout" }, { id: "outall", ic: "out", l: "Se déconnecter de tous mes appareils", act: "logoutAll" }] }]; },
+    html: s => `${rgConn() || typeof syncCardHTML !== "function" ? "" : syncCardHTML()}${typeof ACC !== "undefined" ? ACC.cardHTML() : ""}${s}${rgImportHTML()}${rgConn() ? `<button class="rgdel" data-act="mcDel">Supprimer mon compte</button>` : ""}` },
+  cles: { t: "Photos et analyse", up: "compte", s: () => [], html: () => (typeof aiKeysHTML === "function" ? aiKeysHTML() : "") },
+  aide: { t: "Aide", up: "main", s: () => [{ r: [{ id: "faq", ic: "help", l: "Questions fréquentes", to: "faq" }, !inExpo() && { id: "install", ic: "down", l: "Installer sur l'iPhone", kw: "écran d'accueil", av: "install", act: "rgInfo", info: "Dans Safari : ouvre cette page, touche le bouton Partager, puis « Sur l'écran d'accueil ». L'app s'ouvre ensuite comme une vraie app." }], f: `Version ${typeof BUILD_VERSION !== "undefined" ? BUILD_VERSION : "locale"}` }] },
+  faq: { t: "Questions fréquentes", up: "aide", s: () => [{ r: RG_FAQ.map(([q, a], i) => ({ id: "q" + i, l: q, txt: a })) }] },
+  news: { t: "Nouveautés", up: "main", s: () => [], html: () => RG_NEWS.map(([d, L]) => `<h2 class="rgh">${d}</h2><div class="rgcard rgtxt">${L.map(x => `<p>${x}</p>`).join("")}</div>`).join("") },
+
+  objectif: { t: "Objectif", up: "profile", s: () => [{ r: [{ id: "mescal", ic: "calc", l: "Mes calories", v: rgLoc(targets().kcal), to: "nutrition", open: "kcal", dup: true }] }],
+    html: s => `<div role="radiogroup" aria-label="Objectif">${RG_GOALS.map(([k, t, d]) => rgCard("rgGoal", k, profile().goal === k, "", t, d)).join("")}</div>${s}` },
+  infos: { t: "Mes infos", up: "profile", s: () => { const p = profile(), A = [["1.4", "Peu actif (assis)"], ["1.55", "Modéré"], ["1.7", "Actif"], ["1.85", "Très actif"]], sx = [["m", "Homme"], ["f", "Femme"], ["", "Non précisé"]], w = +p.weight || 0; return [
+    { r: [rgNumRow({ id: "age", ic: "cal", l: "Âge", v: p.age ? `${p.age} ans` : "À remplir" }, "age", 10, 110, "ans", v => `${v} ans`), rgNumRow({ id: "taille", ic: "ruler", l: "Taille", v: p.height ? `${rgNum(p.height)} cm` : "À remplir" }, "height", 100, 250, "cm", v => `${rgNum(v)} cm`),
+      { id: "sexe", ic: "user", l: "Sexe", v: (sx.find(x => x[0] === (p.sex || "")) || sx[2])[1], info: "Sert à calculer tes besoins (calories et repères).", opts: sx, cur: p.sex || "", seg: true, set: v => rgSave((sx.find(x => x[0] === v)[1]).toLowerCase(), { sex: v }) }] },
+    { r: [{ id: "poids", ic: "scale", l: "Poids de départ", v: w ? uBk(w) : "À remplir", info: "Sert tant que tu n'as pas de pesée. Ensuite, l'app utilise ta dernière pesée.", num: { val: uBVal(p.weight) ?? "", unit: uB(), min: uB() === "lb" ? 60 : 30, max: uB() === "lb" ? 660 : 300 }, set: v => { const kg = uBRead(v, p.weight); rgSave(`poids de départ ${uBk(kg)}`, { weight: kg }); } },
+      { id: "activite", ic: "chart", l: "Activité hors muscu", v: (A.find(x => +x[0] === +p.activity) || ["", String(p.activity || "")])[1], opts: A, cur: String(+p.activity), set: v => rgSave(A.find(x => x[0] === v)[1].toLowerCase(), { activity: +v }) }] }]; } },
+  entrainement: { t: "Mon entraînement", up: "profile", s: () => { const p = profile(), sp = iaSportsDits(), tc = v => v || "À choisir"; return [{ r: [{ id: "level", ic: "chart", l: "Niveau", v: tc((iaNiv() || [])[0]), act: "mspOpen", av: "level" }, { id: "split", ic: "cal", l: "Mes séances", v: tc(iaTxt(p.trSplit, 60) || (iaProgramme() || {}).name), act: "mspOpen", av: "split" },
+    { id: "sports", ic: "halt", l: "Autres sports", v: tc(sp ? sp.join(", ") || "Aucun" : iaSports().replace(/ ×\d+/g, "")), act: "mspOpen", av: "sports", kw: "foot course" }], f: "Le coach lit ces lignes avant de te répondre. Une ligne vide : il ne suppose rien." }]; } }
+};
+const RG_THEME = [["clair", "Clair"], ["sombre", "Sombre"], ["auto", "Auto"]];
+const RG_GOALS = [["maintien", "Maintien", "tu manges ce que tu dépenses"], ["recomp", "Recomposition", "un peu moins, 5 % : plus sec, plus de muscle"], ["masse", "Prise de masse", "un peu plus, 8 %"], ["seche", "Sèche", "moins, 20 %"]];
+const RG_FAQ = [
+  ["Est-ce que ça marche sans internet ?", "Oui. Tu notes ta séance et tes repas sans réseau. Avec un compte, tout part en ligne dès que le réseau revient."],
+  ["J'ai oublié de terminer ma séance", "Tes séries sont gardées. Au retour, l'app propose de terminer à l'heure de ta dernière série. Sinon elle se ferme toute seule après le temps choisi dans Séance › Fermer si j'oublie."],
+  ["D'où viennent mes calories ?", "De ton âge, ta taille, ton poids, ton activité et ton objectif. Après quelques semaines de repas et de pesées notés, l'app se cale sur ce que tu dépenses vraiment."],
+  ["Comment garder mes données ?", "Compte et données › Sauvegarder crée un fichier avec tout. Restaurer le relit. Rien n'est écrasé sans te le demander."],
+  ["Je change de téléphone", "Connecte-toi avec le même compte sur le nouveau : tout revient. Sans compte, utilise Sauvegarder puis Restaurer."],
+  ["Le son ne sonne pas à la fin du repos", "Regarde Sons et vibrations, puis Notifications : il faut que « Fin du repos » soit allumé et que le téléphone autorise les notifications de l'app."]];
+const RG_NEWS = [
+  ["Décembre", ["<b>Réglages</b> : tout au même endroit, avec une recherche. Chaque changement peut s'annuler.", "<b>Repos</b> : Court, Normal ou Long.", "<b>Fin de séance</b> : la séance est enregistrée dès que tu touches Terminer, et tu as 10 secondes pour annuler.", "<b>Séance</b> : nouveau look, clair et sombre, et supersets tour par tour.", "<b>Langues</b> : français, anglais, espagnol, allemand et italien.", "<b>Allergies</b> : plus d'alertes sur les plats et les produits scannés."]]];
+
+// ---------- dessiner ----------
+const rgFoot = t => `<p class="rgfoot">${t}</p>`;
+const rgCard = (act, v, on, ic, t, d) => `<button class="rgchoice${on ? " on" : ""}" role="radio" aria-checked="${on}" data-act="${act}" data-v="${v}">${ic ? rgIc(ic) : ""}<span class="rgl"><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`;
+const rgTog = (on, attr, lab) => `<button class="ptog ${on ? "on" : ""}" role="switch" aria-checked="${!!on}" aria-label="${esc(lab)}" ${attr}><i></i></button>`;
+const rgSecs = page => RG_PAGES[page].s().filter(Boolean).map(s => Object.assign({}, s, { r: s.r.filter(Boolean) }));
+const rgFind = id => { for (const s of rgSecs(S.rgP)) for (const r of s.r) { if (r.id === id) return r; const x = (r.sels || []).find(y => y.id === id); if (x) return x; } return null; };
+function rgDataLine() { return `${Store.ids("d-").length} jours · ${Store.ids("w-").length} séances · ${Object.keys(myFoods()).length} aliments perso`; }
+function rgImportHTML() { const h = typeof recupProfilHTML === "function" ? recupProfilHTML() : "", i = h.indexOf("</button>"), r = i < 0 ? "" : h.slice(i + 9).trim(); return r ? `<div class="rgfoot">${r}</div>` : ""; }
+function rgNumHTML(id, n) { return `<label class="rgnum"><input data-num="${id}" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(String(n.val ?? "").replace(".", ","))}" aria-label="${esc(rgFind(id)?.l || "")}"><span>${n.unit}</span></label>`; }
+function rgSelHTML(x) {
+  if (x.fixe) return `<div class="rgsr"><b>${x.l}</b><span>${x.fixe}</span></div>`;
+  return `<div class="rgsr"><b>${x.l}</b>${S.rgOwn === x.id ? rgNumHTML(x.id, x.num) : `<select data-sel="${x.id}" aria-label="${esc(x.l)}">${x.opts.map(([v, l]) => `<option value="${esc(v)}" ${v === x.cur ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`}</div>`;
+}
+function rgOptsHTML(r) {
+  const b = ([v, l]) => `<button role="radio" aria-checked="${String(v) === String(r.cur)}" class="${String(v) === String(r.cur) ? "on" : ""}" data-act="rglPick" data-id="${r.id}" data-v="${esc(v)}">${esc(l)}</button>`;
+  return `<div class="${r.seg ? "segtabs rgseg" : "rgchips"}" role="radiogroup" aria-label="${esc(r.l)}">${r.opts.map(b).join("")}</div>`;
+}
+function rgRowHTML(r) {
+  if (r.hid) return ""; if (r.nu) return r.sels ? `<div class="rglsub nu">${r.sels.map(rgSelHTML).join("")}</div>` : `<div class="rgnu">${rgOptsHTML(r)}</div>`;
+  const can = r.opts || r.num || r.sels || r.txt, op = can && S.rgO === r.id, sw = r.set && "on" in r, i = r.info && r.act !== "rgInfo" ? `<button class="rgi" data-act="rgInfo" data-v="${r.id}" aria-label="${esc(`${r.l}, explication`)}">i</button>` : "";
+  const at = r.st || r.soon || sw ? "" : `data-act="${r.to ? "rgTo" : r.act || "rgFold"}" data-v="${esc(r.av ?? r.to ?? r.id)}"${r.open ? ` data-o="${r.open}"` : ""} role="button" tabindex="0"${can ? ` aria-expanded="${!!op}"` : ""}`;
+  const right = sw ? rgTog(r.on, `data-act="rgSw" data-v="${r.id}"`, r.l) : r.soon ? `<span class="rglsoon">bientôt</span>` : `<span class="rgv">${esc(r.v || "")}</span>${r.st ? "" : `<span class="rgch${op ? " op" : ""}" aria-hidden="true">›</span>`}`;
+  return `<div class="rglrow${r.st || r.soon || sw ? " st" : ""}" data-id="${r.id}" ${at}>${r.ic ? rgIc(r.ic) : ""}<span class="rgl"><b>${esc(r.l)}</b></span>${i}${right}</div>${op ? `<div class="rglsub">${r.txt ? `<p>${esc(r.txt)}</p>` : ""}${r.sels ? r.sels.map(rgSelHTML).join("") : ""}${r.opts ? rgOptsHTML(r) : ""}${r.num ? rgNumHTML(r.id, r.num) : ""}</div>` : ""}`;
+}
+const rgSecHTML = s => { const h = s.r.map(rgRowHTML).join(""); return h ? `${s.h ? `<h2 class="rgh">${s.h}</h2>` : ""}<div class="${s.r[0].nu && s.r[0].seg ? "" : "rgcard"}">${h}</div>${s.f ? rgFoot(s.f) : ""}` : ""; };
+function viewReglages() {
+  const k = RG_PAGES[S.rgP] ? S.rgP : (S.rgP = "main"), P = RG_PAGES[k], secs = rgSecs(k).map(rgSecHTML).join("");
+  return `${statusBanner()}<div class="rgpage"><div class="rghd"><button class="ghost amback" data-act="rglBack" aria-label="Retour">‹</button><h1>${P.t}</h1></div>
+    ${k === "main" ? `<label class="rgq">${rgIc("search")}<input id="rgQ" type="search" autocomplete="off" placeholder="Rechercher un réglage" aria-label="Rechercher un réglage" value="${esc(S.rgQ || "")}"></label>` : ""}
+    <div id="rgList">${k === "main" && (S.rgQ || "").trim() ? rgFoundHTML(S.rgQ) : P.html ? P.html(secs) : secs}</div></div>`;
+}
+// ---------- la recherche : les mêmes lignes, avec leur chemin ----------
+function rgIndex() {
+  const out = [], T = k => RG_PAGES[k].t, path = k => (k === "main" || k === "profile" ? [] : [...path(RG_PAGES[k].up), T(k)]);
+  Object.keys(RG_PAGES).forEach(k => { rgSecs(k).forEach(s => s.r.forEach(r => { if (r.dup) return; const w = path(k);
+    out.push({ p: k === "main" ? r.to : k, o: k === "main" ? "" : r.id, l: r.l, v: r.v || "", ic: r.ic || "sound", w: w.join(" › "), kw: `${r.kw || ""} ${(r.opts || []).map(x => x[1]).join(" ")}`, mo: r.mo });
+    (r.sels || []).forEach(x => out.push({ p: k, o: r.id, l: x.l, v: x.fixe || (x.opts.find(y => y[0] === x.cur) || ["", ""])[1], ic: r.ic, w: [...w, r.l].join(" › "), kw: "" })); })); });
+  return out;
+}
+function rgFoundHTML(q) {
+  const ws = rgLow(q).split(/\s+/).filter(Boolean), tt = s => (typeof t === "function" ? t(s) : s), sc = x => { const l = rgLow(x.l) + " " + rgLow(tt(x.l)), all = `${l} ${rgLow(x.kw)} ${rgLow(x.w)} ${rgLow(x.w.split(" › ").map(tt).join(" "))}`; return ws.every(w => l.includes(w)) ? 2 : ws.every(w => all.includes(w)) ? 1 : 0; };
+  const L = rgIndex().map(x => [sc(x), x]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, 20).map(x => x[1]);
+  if (!L.length) return rgFoot("Aucun réglage trouvé. Essaie un autre mot.");
+  return `<h2 class="rgh">${L.length} résultat${L.length > 1 ? "s" : ""}</h2><div class="rgcard">${L.map(x => `<div class="rglrow" role="button" tabindex="0" data-act="rgTo" data-v="${x.p}" data-o="${x.o}"${x.mo ? ' data-mo="1"' : ""}>${rgIc(x.ic)}<span class="rgl"><b>${esc(x.l)}</b>${x.w ? `<small>${x.w.split(" › ").map(y => `<span>${esc(y)}</span>`).join(" › ")}</small>` : ""}</span><span class="rgv">${esc(x.v)}</span><span class="rgch" aria-hidden="true">›</span></div>`).join("")}</div>`;
+}
+
+// ---------- Sons et vibrations ----------
+const SND_AMB = { silencieux: { alert: "vibr", setSnd: false, recSnd: false, count: false, voice: false }, simple: { alert: "son", setSnd: false, recSnd: true, count: false, voice: false }, guide: { alert: "son", setSnd: false, recSnd: true, count: true, voice: true } };
+const SND_KEY = { alert: "restAlert", count: "restCount" };
+function sndAmb(c = sndCfg()) { return Object.keys(SND_AMB).find(k => Object.entries(SND_AMB[k]).every(([x, v]) => c[x] === v) && c.restVib && c.setVib && c.recVib) || ""; }
+function sonsHTML() {
+  const c = sndCfg(), a = sndAmb(c), op = !!S.rgMo, rd = (k, on, ic, lab) => `<button class="rgrd${on ? " on" : ""}" role="switch" aria-checked="${on}" aria-label="${lab}" data-act="rgSnd" data-k="${k}">${rgIc(ic === "sound" && !on ? "mute" : ic)}</button>`;
+  const mom = (ic, t, d, s, v, more = "") => `<div class="rgmom"><div class="rglrow st">${rgIc(ic)}<span class="rgl"><b>${t}</b><small>${d}</small></span>${rd(s[0], s[1], "sound", `${t}, son`)}${rd(v[0], v[1], "vibr", `${t}, vibration`)}</div>${more}</div>`;
+  const plus = (k, on, l) => `<button class="rgplus${on ? " on" : ""}" role="switch" aria-checked="${on}" data-act="rgSnd" data-k="${k}">${l}</button>`;
+  return `${c.off ? `<div class="sndoff" role="status"><span class="sm">Tous les sons et vibrations sont coupés.</span><button class="small" data-act="sndAllOn">Remettre</button></div>` : ""}<div class="${c.off ? "snddim" : ""}" ${c.off ? "inert" : ""}>
+    <div role="radiogroup" aria-label="Ambiance">${[["silencieux", "vibr", "Silencieux", "seulement des vibrations"], ["simple", "bell", "Simple", "une sonnerie à la fin du repos, et pour un record"], ["guide", "voice", "Guidé", "en plus : le décompte 5, 4, 3, 2, 1 et la voix"]].map(([k, ic, t, d]) => rgCard("rgAmb", k, a === k, ic, t, d)).join("")}</div>
+    ${a ? "" : rgFoot("Réglé à ta façon. Choisis une ambiance pour revenir à ses réglages.")}
+    <div class="rgcard rgpad"><div class="rgsl">Sonnerie</div><div class="rgchips sc" role="radiogroup" aria-label="Sonnerie">${SND_SOUNDS.map(([v, l]) => `<button role="radio" aria-checked="${v === c.sound}" class="${v === c.sound ? "on" : ""}" data-act="rgSon" data-v="${v}">${l}</button>`).join("")}</div>
+      <div class="rgsl">Volume</div><input id="rgVol" type="range" min="0" max="2" step="1" value="${SND_VOLS.findIndex(v => v[0] === c.vol)}" aria-label="Volume" aria-valuetext="${SND_VOLS.find(v => v[0] === c.vol)[1]}"></div>
+    <button class="ntfold" data-act="rgMoment" aria-expanded="${op}"><b>Régler chaque moment</b><span class="rgch${op ? " op" : ""}" aria-hidden="true">›</span></button>
+    ${op ? `<div class="rgcard">${mom("timer", "Fin du repos", "quand le repos est fini", ["alert", c.alert === "son"], ["restVib", c.restVib], `<div class="rgsl in">En plus</div><div class="rgpl">${plus("count", c.count, "5, 4, 3, 2, 1")}${plus("voice", c.voice, "Voix")}</div>`)}
+      ${mom("check", "Série cochée", "quand tu coches", ["setSnd", c.setSnd], ["setVib", c.setVib])}${mom("cup", "Record battu", "quand tu fais mieux", ["recSnd", c.recSnd], ["recVib", c.recVib])}</div>` : ""}
+    ${rgFoot(inExpo() ? "Le son passe par-dessus ta musique sans la couper : elle baisse 2 s, puis revient." : "Sur le web, le son et la voix passent par-dessus ta musique (le navigateur ne peut pas la baisser). Les vibrations ne marchent que sur Android.")}
+    <div class="rgcard"><div class="rglrow st" data-id="sbtn">${rgIc("vibr")}<span class="rgl"><b>Vibration des boutons</b></span>${rgTog(c.btnVib, 'data-act="rgSnd" data-k="btnVib"', "Vibration des boutons")}</div></div></div>
+    ${c.off ? "" : `<button class="ghost sndcut" data-act="sndAllOff">Couper tous les sons et vibrations</button>`}`;
+}
+
+// ---------- aller et revenir ----------
+function rgGo(page, open) { const q = document.activeElement; if (q && q.id === "rgQ") q.blur(); // sinon l'écran attend la fin de la saisie
+  if (S.tab !== "rappel") (S.rgB = S.rgB || []).push({ tab: S.tab, p: S.tab === "reglages" ? S.rgP : "", o: S.rgO, y: window.scrollY }); S.tab = "reglages"; S.rgP = page; S.rgO = open || ""; S.rgOwn = ""; S.sheet = null; render(); window.scrollTo(0, 0); }
+Object.assign(ACT, {
+  rglOpen: () => { S.rgB = []; S.rgQ = ""; rgGo("main"); },
+  rgTo: el => { if (el.dataset.mo) S.rgMo = true; const o = el.dataset.o || ""; rgGo(el.dataset.v, o); const r = o && document.querySelector(`.rglrow[data-id="${o}"]`); if (r) { r.classList.add("found"); r.scrollIntoView({ block: "center" }); } },
+  rglBack: () => { const b = (S.rgB || []).pop(), up = (RG_PAGES[S.rgP] || {}).up; S.rgOwn = "";
+    if (b && b.tab !== "reglages") { S.tab = b.tab; } else if (b) { S.rgP = b.p; S.rgO = b.o; } else if (up && up !== "profile") { S.rgP = up; S.rgO = ""; } else S.tab = "profile";
+    render(); window.scrollTo(0, b ? b.y || 0 : 0); },
+  rgFold: el => { S.rgO = S.rgO === el.dataset.v ? "" : el.dataset.v; S.rgOwn = ""; render(); },
+  rgInfo: el => { const r = rgFind(el.dataset.v); if (r) openSheet(() => `<h2 style="margin:4px 0 8px">${esc(r.l)}</h2><p class="rgexp">${esc(r.info)}</p><button style="width:100%;margin-top:8px" data-act="closeSheet">Compris</button>`); },
+  rgSw: el => { const r = rgFind(el.dataset.v); if (r) r.set(!r.on); },
+  rglPick: el => { const r = rgFind(el.dataset.id), v = el.dataset.v; if (!r) return; if (!("num" in r) && !r.nu) S.rgO = ""; if (String(r.cur) === v) return render(); r.set(v); },
+  rgGoal: el => { const v = el.dataset.v; if (v !== profile().goal) rgSave(RG_GOALS.find(x => x[0] === v)[1].toLowerCase(), { goal: v }); },
+  rgUnban: el => { const id = el.dataset.v, old = clone(Store.get("program", {}).banned || []); rgDo(`${getEx(id).name}, de nouveau proposé`, () => unbanEx(id), () => { const d = clone(Store.get("program", {})); d.banned = [...new Set([...(d.banned || []), ...old.filter(x => x === id)])]; Store.set("program", d); }); },
+  rgAmb: el => { const o = {}, A = SND_AMB[el.dataset.v]; Object.keys(A).forEach(k => { o[SND_KEY[k] || k] = A[k]; }); Object.assign(o, { restVib: true, setVib: true, recVib: true }); if (A.voice) o.voiceAsked = true;
+    rgSave({ silencieux: "silencieux", simple: "simple", guide: "guidé" }[el.dataset.v], o); if (A.voice) ACT.sndTest({ dataset: { v: "voice" } }); else if (A.alert === "son") ACT.sndTest({ dataset: { v: "sound" } }); },
+  rgSon: el => { rgSave(SND_SOUNDS.find(x => x[0] === el.dataset.v)[1].toLowerCase(), { restSound: el.dataset.v }); ACT.sndTest({ dataset: { v: "sound" } }); },
+  rgMoment: () => { S.rgMo = !S.rgMo; render(); },
+  rgSnd: el => { const k = el.dataset.k, c = sndCfg(), on = k === "alert" ? c.alert !== "son" : !c[k], o = { [SND_KEY[k] || k]: k === "alert" ? (on ? "son" : "vibr") : on }; if (k === "voice") o.voiceAsked = true;
+    const n = { alert: "son de fin du repos", restVib: "vibration de fin du repos", count: "décompte", voice: "voix", setSnd: "son quand tu coches", setVib: "vibration quand tu coches", recSnd: "son du record", recVib: "vibration du record", btnVib: "vibration des boutons" }[k];
+    rgSave(on ? `${n}, oui` : `${n}, non`, o); if (on && (k === "voice" || k === "count")) ACT.sndTest({ dataset: { v: k } }); }
+});
+// les listes, les chiffres écrits, le volume ; la recherche ne redessine que la liste (le clavier reste)
+function rgNumOk(el) { const id = el.dataset.num, r = rgFind(id); if (!r || !el.isConnected) return; const s = el.value.trim().replace(/\s/g, "").replace(",", "."), v = parseFloat(s), n = r.num || {};
+  const old = parseFloat(String(n.val).replace(",", ".")); S.rgOwn = ""; if (v === old) return render();
+  if (!(v >= (n.min ?? 0) && v <= (n.max ?? 1e6))) { toast(s === "" ? "Rien n'a changé" : n.max ? `Entre ${rgNum(n.min)} et ${rgNum(n.max)} ${n.unit}` : "Chiffre impossible"); return render(); }
+  r.set(v, true); }
+document.addEventListener("change", ev => { const el = ev.target; if (!el || !el.dataset || S.tab !== "reglages") return;
+  if (el.dataset.sel) { const x = rgFind(el.dataset.sel), v = el.value; el.blur(); if (!x) return; if (v === "x") { S.rgOwn = x.id; render(); const i = $(`[data-num="${x.id}"]`); if (i) { i.focus(); i.select(); } return; } x.set(v); }
+  else if (el.dataset.num) { el.blur(); rgNumOk(el); }
+  else if (el.id === "rgVol") { const v = SND_VOLS[+el.value] || SND_VOLS[1]; el.blur(); rgSave(`volume ${v[1].toLowerCase()}`, { restVol: v[0] }); ACT.sndTest({ dataset: { v: "sound" } }); } });
+document.addEventListener("input", ev => { if (ev.target && ev.target.id === "rgQ") { S.rgQ = ev.target.value; const L = $("#rgList"); if (L) L.innerHTML = S.rgQ.trim() ? rgFoundHTML(S.rgQ) : rgSecs("main").map(rgSecHTML).join(""); } });
+document.addEventListener("keydown", ev => { const el = ev.target; if (!el || S.tab !== "reglages") return;
+  if (ev.key === "Enter" && el.dataset && el.dataset.num) { ev.preventDefault(); el.blur(); }
+  else if ((ev.key === "Enter" || ev.key === " ") && el.classList && el.classList.contains("rglrow") && el.dataset.act) { ev.preventDefault(); el.click(); } });
+// les anciens écrans gardent leur nom (liens de l'app iPhone, rappels) et ouvrent la bonne page
+const RG_OLD = { rmuscu: "seance", sons: "sons", notifs: "notifs", unites: "langue" };
+function rgOldView(v) { S.tab = "reglages"; S.rgP = RG_OLD[v]; S.rgO = ""; return viewReglages(); }
+(function () { const tr0 = tabResolve; tabResolve = function (el) { const v = tr0.apply(this, arguments); if (!RG_OLD[v]) return v;
+  const b = S.rgB = S.rgB || []; if (S.tab !== "reglages" && S.tab !== "rappel") b.push({ tab: S.tab, p: "", y: window.scrollY }); S.rgP = RG_OLD[v]; S.rgO = ""; return "reglages"; }; })();
+if (typeof NAV_OF === "object") Object.defineProperty(NAV_OF, "reglages", { enumerable: true, configurable: true, get: () => NAV_OF.profile || "home" });
+if (typeof DS_UNIV === "object") DS_UNIV.reglages = "commun";
+
+// ---------- le Profil : l'en-tête, puis des lignes courtes (tout le reste est dans Réglages) ----------
+function profilLignesHTML() {
+  const p = profile(), m = appMode(), n = pains().length, h = lieuHabituel(), sc = salleCompte(h), miss = pnMissing().length, tr = weightTrendAt().trend, lv = (iaNiv() || [])[0];
+  const G = [{ r: [{ id: "objectif", ic: "goal", l: "Objectif", v: (RG_GOALS.find(x => x[0] === p.goal) || ["", ""])[1], to: "objectif" }, { id: "monpoids", ic: "scale", l: "Mon poids", v: tr != null ? uBk(tr) : "", act: "quickWeight" }, { id: "infos", ic: "user", l: "Mes infos", v: miss ? "À remplir" : "", to: "infos" },
+      { id: "bilan", ic: "table", l: "Bilan de la semaine", act: "blOpen", av: "" }, { id: "checkins", ic: "list", l: "Check-ins", act: "checkinHist" }] },
+    m !== "nutri" && { h: "Sport", r: [{ id: "entrainement", ic: "chart", l: "Mon entraînement", v: lv || "À remplir", to: "entrainement" }, { id: "salle", ic: "halt", l: "Ma salle", v: `${lieuNom(h, 2)}, ${sc.n} sur ${sc.tot}`, act: "msOpen" }, { id: "douleurs", ic: "heart", l: "Mes douleurs", v: n ? `${n} en cours` : "Aucune", act: "tab", av: "douleurs" }] },
+    m !== "muscu" && { h: "Nutrition", r: [{ id: "profilnut", ic: "fork", l: "Mon profil nutrition", v: miss ? "À compléter" : "", act: "tab", av: "profilnut" }] },
+    { h: "Mon appli", r: [{ id: "mode", ic: "list", l: "Je m'en sers pour", v: { nutri: "Nutrition", both: "Les deux", muscu: "Muscu" }[m], seg: true, opts: [["nutri", "Nutrition"], ["both", "Les deux"], ["muscu", "Muscu"]], cur: m, setMode: true }], f: "Ça change ce que tu vois sur l'Accueil et dans le Profil. Tes données sont gardées." }];
+  return `<div class="rgpage">${G.filter(Boolean).map(rgSecHTML).join("")}</div>`.replace(/data-act="rglPick" data-id="mode"/g, 'data-act="setAppMode"');
+}
 
 // ===================== PROFIL : UN ONGLET (lot 1, 29/12/2026, cahier privé « profil, communauté et rangs ») =====================
 // Barre du bas : Accueil · Nutrition · Séance · Explorer · Profil (Explorer prend la place de Progrès). Le Profil a trois parties :
@@ -19463,7 +19662,7 @@ Object.assign(ACT, {
   rgBack: () => { S.pfSub = S.rgFrom === "rang" ? "rang" : null; S.rgFrom = null; render(); window.scrollTo(0, 0); },
   rgSel: el => { const st = document.querySelector(".rgstrip"), j = +el.dataset.v; if (!st) return; const c = st.children[j];
     st.scrollTo({ left: c.offsetLeft - (st.clientWidth - c.offsetWidth) / 2, behavior: "smooth" }); rgPick(st, j); },
-  rgHide: () => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { hideRanks: true })); S.pfSub = null; render(); window.scrollTo(0, 0); toast("Rangs cachés. Pour les revoir : Profil › Apparence."); },
+  rgHide: () => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { hideRanks: true })); S.pfSub = null; render(); window.scrollTo(0, 0); toast("Rangs cachés. Pour les revoir : Réglages › Apparence."); },
   rgShow: () => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { hideRanks: !rangsHidden() })); render(); }
 });
 // « Apparence » (page Profil d'avant) : le réglage pour les cacher ou les remontrer
