@@ -297,7 +297,7 @@ async def main():
       LONG = "Object.keys(EX_DB).filter(i => mtOf(i) === 'wr').sort((a, b) => getEx(b).name.length - getEx(a).name.length)"
       for (w, h) in ((390, 844), (320, 568), (430, 932)):
         await pg.set_viewport_size({"width": w, "height": h}); bad, noms = [], []
-        for k in (0, 1, 7, 40):
+        for k in (0, 1, 7, 15):
           await fresh(); nm = await J(f"getEx({LONG}[{k}]).name"); noms.append(nm)
           await A(f"const id = {LONG}[{k}], t = Date.now() - 20 * 864e5; Store.set('w-' + t, {{ name: 'Bras', start: t, end: t + 36e5, live: false, warm: {{}}, notes: '', ex: [{{ id, sets: [st(t + 6e4, 20, 8)] }}] }}); window.L = mk([3,3,1,0,0,0], 44); updW(o => {{ o.ex = [{{ id, sets: [st(Date.now() - 6e4, 32.5, 8), st(Date.now() - 3e4, 32.5, 8)] }}]; }}); ACT.fsGo()"); await pg.wait_for_timeout(250)
           r = await J(COUV); bad += [(nm, r)] if not isinstance(r, dict) or r["sous"] or r["dehors"] else []
