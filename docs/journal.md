@@ -2,6 +2,19 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 29/12/2026 — Allergies : les alertes qui manquaient (branche `correctif/allergies-manquantes`, en ligne, version `1798505673`)
+- **Avant** : beaucoup d'aliments ne disaient rien alors qu'ils contiennent un allergène, déjà dans la version en ligne. Quatre causes, dans les 5 langues, web et iPhone (même code) :
+  1. **La ponctuation** : « Courge, spaghetti et pesto » passait pour une courge spaghetti. Une exception ne saute plus par-dessus une virgule, une parenthèse ou un tiret (`pnNormP`).
+  2. **Les plats** dont l'allergène n'est pas dans le nom : panko, breadcrumbs, empanado, tiramisu, crêpe, nuggets, croque-monsieur, sauce soja, crème brûlée, frangipane, houmos… (`RECETTES`, `profilnut.js`).
+  3. **Le pluriel** : « Camembert » alertait, « Camemberts » non. Le nom est lu aussi au singulier (`pnAuSing`).
+  4. **Les noms tapés seuls** : Mimolette, Emmenthal, Capelan, Boudoirs… n'alertaient que sous le nom exact de la base.
+- **Boisson végétale sans autre précision** (« bebida vegetal », « latte vegetale », « Pflanzendrink ») : gluten, soja et fruits à coque, faute de savoir. Avec la plante écrite, seulement elle.
+- **Sans fausse alerte évitable** : un plat annoncé végane, sans lait, sans œuf ou sans gluten n'alerte pas à cause de sa recette ; « Riz soufflé », « Sucre glace », « Steak haché (hamburguesa) », « Tortitas de arroz » ne disent rien de plus.
+- **Aucune alerte perdue sur nos bases** : les listes d'avant sont gardées à part (`.av`) et toujours lues en plus. Contrôle : 5 langues × 5 bases d'aliments, nom par nom contre la version en ligne, et 41 000 noms fabriqués au hasard : 0 perdue. Les alertes ajoutées sur les noms des bases ont été relues une par une.
+- **Étiquette de forme inattendue** (un texte ou un nombre au lieu d'une liste) : dernier endroit protégé, « Ma semaine » (`moteur.js`) ; la recherche l'était depuis le 28/12.
+- **Tests** : `testallergies.py` 214 contrôles (108 avant), écrits aussi pour les 5 langues ; ils échouent sur la version en ligne. `testmoteur.mjs` lit les nouvelles fonctions.
+- **Laissé, faute d'être sûr** : vinaigrette, tapenade, nem, boulettes, falafel, corn flakes, cidre, paella, moussaka… Pas encore vu sur un iPhone.
+
 ## 29/12/2026 — Organisation : ne plus attendre « publie », Astra pas utilisé (consignes)
 - **Décision de Vuthy (28 et 29/12)** : un travail fini, testé et vérifié par un autre agent se publie sans l'attendre, puis on lui montre. Astra ne sert pas pour l'instant : il dira lui-même quand.
 - **Consignes mises d'accord** : `CLAUDE.md` (règle 3, Astra), `docs/regles.md`, `docs/checklist-securite.md`, skills `publier`, `livrer` et `revue-memoire`, agent `memoire`. L'app ne change pas.

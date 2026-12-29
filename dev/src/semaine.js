@@ -337,7 +337,7 @@ function viewDiete() {
 function smBuild() {
   const D = S.dt, H = clone(D.H), P0 = smPlan(); H.keep = H.keep.filter((x, i) => !D.off["k" + i]); H.daily = H.daily.filter((x, i) => !D.off["d" + i]);
   const non = new Set(D.H.never.filter(x => !D.off["n" + x.id]).map(x => x.id)), fam = PN().avoid.filter(g => non.has(g.id)), dates = smDates(D.days);
-  const ctx = smCtx(null, { dates, meals: D.meals, habits: H, no: (a, b, f) => { const w = smNo(a, b, f); if (w) return w; const g = fam.find(f => pnHit(pnNorm(a), f.w, f.x) || pnHit(pnNorm(b), f.w, f.x)); return g ? g.l : null; } });
+  const ctx = smCtx(null, { dates, meals: D.meals, habits: H, no: (a, b, f) => { const w = smNo(a, b, f); if (w) return w; const g = fam.find(f => pnHit(pnNormP(a), f.w, f.x) || pnHit(pnNormP(b), f.w, f.x)); return g ? g.l : null; } });
   const r = mtBuild(ctx); if (!r.plan) { D.err = r.why; D.busy = false; render(); return; }
   const P = { days: r.plan.days.map((d, i) => Object.assign(d, { date: dates[i] })), created: Date.now(), title: "Ma semaine", src: "moteur" }; if (P0 && smListed(P0)) P.shop = P0.shop || Date.now();
   smUndoable(["mealplan", "shoplist"], "", () => { smSave(P); smPropage(P, P0 ? P0 : { days: [] }); return "Ta semaine est prête"; });

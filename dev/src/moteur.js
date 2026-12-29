@@ -92,7 +92,7 @@ function mtFiche(k, ctx) { const F = MT_FOODS[k]; if (!F) return null; for (cons
 function mtResolve(name, ctx) { const k = mtKey(name), f = (k && mtFiche(k, ctx)) || (ctx.byName && ctx.byName(name)); return mtOkFood(f) ? f : null; }
 const mtFoodOf = (i, ctx) => i && i.per100 && i.per100.kcal != null ? i : mtResolve(i && i.name, ctx);
 // i : l'ingrédient ou l'aliment du journal ; son étiquette (allergènes) compte avant celle de la fiche trouvée par son nom
-const mtNo = (name, f, ctx, i) => (ctx.no && ctx.no(name, (f && f.name) || name, i && i.allergens ? i : f)) || null;
+const mtNo = (name, f, ctx, i) => (ctx.no && ctx.no(name, (f && f.name) || name, i && Array.isArray(i.allergens) && i.allergens.length ? i : f)) || null;
 const mtMemo = ctx => { const F = {}, id = ctx.byId, no = ctx.no; // fiches et interdits relus une seule fois par calcul
   return Object.assign({}, ctx, { byId: id && (x => x in F ? F[x] : (F[x] = id(x))), no: no && ((a, b, f) => { const k = "no " + a + "|" + b + "|" + ((f && f.allergens) || ""); return k in F ? F[k] : (F[k] = no(a, b, f)); }) }); };
 const mtShort = name => { const k = mtKey(name); return k ? MT_FOODS[k][8] : String(name || "").replace(/\s*\(.*?\)/g, "").trim(); };
