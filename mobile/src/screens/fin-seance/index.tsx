@@ -7,7 +7,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { CarteSvg, exportWidth, shareCard } from '@/components/carte-image';
 import { ExThumb } from '@/components/ex-thumb';
 import { kettleIll } from '@/components/kettle';
-import { call, showWebTab } from '@/data/bridge';
+import { call, openLive, showWebTab } from '@/data/bridge';
 import { crGagne, type Photo } from '@/data/carte-couverture';
 import { cdCard } from '@/data/carte-modeles';
 import { cadrer, prendrePhoto, retirerPhoto, usePhoto } from '@/data/carte-photo';
@@ -67,7 +67,7 @@ export function FinSeanceEcran() {
   };
   const cancel = () => { // la séance reprend où elle était : séries, notes, chrono, records, calories, programme
     if (!navOnce()) return; setUndo(false);
-    call<boolean>('fsUndo').then(ok => { if (!ok) return; FinSeance.set(null); leave(); Ended.show(tt('La séance continue')); }).catch(() => {});
+    call<boolean>('fsUndo').then(ok => { if (!ok) return; FinSeance.set(null); leave(); openLive(); Ended.show(tt('La séance continue')); }).catch(() => {});
   };
   if (!cur) return <View style={[s.page, { backgroundColor: L.page, justifyContent: 'flex-end', padding: 16, paddingBottom: ins.bottom + 16 }]}><Pressable onPress={end} style={[s.btn, relief.bouton(L)]} accessibilityRole="button"><Text style={[s.btnT, { color: L.surBouton }]}>{tt('Terminé')}</Text></Pressable></View>;
 
