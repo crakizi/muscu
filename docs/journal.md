@@ -8,7 +8,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Pour les autres domaines** : les réglages de nutrition, de sons, de notifications et de compte sont maintenant dans `dev/src/reglages.js` (`RG_PAGES`). Écrire « Réglages › … » et plus « Profil › … » dans les textes ; ouvrir une page avec `rgGo('nutrition')`. Le calcul des calories n'a pas changé.
 - **Retiré** : « Jamais de pub ni de promo », l'aperçu animé du décompte, le bouton ▶ d'une sonnerie. Détails, tests et ce qui n'est pas encore montré : `docs/domaines/muscu.md` § 46.
 
-## 29/12/2026 — Muscu : le clavier de la séance valide la série, le RIR est éteint au départ (prêt à fusionner, `correctif/clavier-seance`)
+## 29/12/2026 — Muscu : le clavier de la séance valide la série, le RIR est éteint au départ (**en ligne**, version `1798514994`)
 - **Clavier** (demande de Vuthy) : la touche du bas est → tant qu'il reste une case, ✓ sur la dernière (elle note la série, comme le ✓ de la ligne), puis ↓ vers la série suivante. Le clavier reste ouvert. Superset : tour par tour. « Modifier » une vieille séance garde →. Deux touchers rapides ne notent ni ne sautent rien. Bouton « Baisser le clavier » redessiné.
 - **RIR** : éteint au départ. L'ancienne clé `rir`, recopiée dans les programmes sans choix de la personne, n'est plus lue ; `rirOn` n'est écrite que si on l'allume. Les RIR déjà notés restent.
 - **Stockage plein** : le bilan dit « Pas encore enregistrée » avec « Réessayer », jamais « Séance enregistrée ».

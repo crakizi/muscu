@@ -120,7 +120,7 @@ function plateSVG(out) {
 function plateHTML(total, kind = "barre") {
   total = +String(total).replace(",", "."); if (!(total > 0)) return "";
   const bar = barKg(kind), lab = BAR_LABEL[kind] || "barre";
-  if (bar == null) return `<div class="plates xs mut">Règle le poids de la ${lab} dans Profil → Séance.</div>`;
+  if (bar == null) return `<div class="plates xs mut">Règle le poids de la ${lab} dans Réglages › Séance.</div>`;
   if (total < bar) return `<div class="plates xs mut">Moins lourd que la ${lab} (${kgFr(bar)} kg)</div>`;
   const x = platesFor(total, bar), what = x.out.length ? x.out.map(kgFr).join(" + ") : "Barre seule";
   const say = x.out.length ? `Par côté : ${x.out.map(kgFr).join(", ")} kilos, ${lab} de ${kgFr(bar)} kilos` : `${lab} seule`;
