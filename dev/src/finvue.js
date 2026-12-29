@@ -55,7 +55,7 @@ const finStar = '<svg class="finstar" viewBox="0 0 24 24" aria-hidden="true"><pa
 function viewFin() {
   const d = S.fin && crData(S.fin.id); if (!d) { S.tab = "workout"; return viewWorkout(); } // retirée entre-temps (autre appareil)
   const F = crFin(d), won = ckGet(S.fin.id), undo = typeof fsUndoHTML === "function" ? fsUndoHTML() : "";
-  if (F.empty) return `<div class="finp" data-u="muscu"><h1 class="finh">Séance enregistrée</h1><div class="card finfigs"><div><span>Aucune série notée cette fois.</span></div></div></div>${undo}<div class="finbtns"><button class="finok" data-act="finEnd">Terminé</button></div>`;
+  if (F.empty) return `<div class="finp" data-u="muscu"><h1 class="finh">${Store.full ? "Séance finie" : "Séance enregistrée"}</h1><div class="card finfigs"><div><span>Aucune série notée cette fois.</span></div></div></div>${undo}<div class="finbtns"><button class="finok" data-act="finEnd">Terminé</button></div>`;
   return `<div class="finp" data-u="muscu"><h1 class="finh">Bien joué !</h1>
     ${won && typeof fsCardHTML === "function" ? fsCardHTML() : won ? `<div class="fincard">${ckPic(S.fin.id)}</div>` : ""}
     ${F.more ? `<button class="card finmore" data-act="finRecs">${finStar}<span class="grow">${esc(F.more)}</span><span class="mut">Voir ›</span></button>` : ""}
@@ -149,7 +149,7 @@ const mfCanShare = id => { const w = Store.get(id); return !!(w && !w.live && (w
   // les messages d'enregistrement ne passent pas par-dessus la récompense (fin de la séance, ou case de « Ce qu'il restait » qui la rejoue : fsJ) ;
   // ceux qui répondent à un toucher du bilan (partage, image, photo) se montrent
   const t0 = toast; let grab = null;
-  toast = function (m) { const f = grab || (S.tab === "fin" && fsJ ? S.fin : null); if (!f) return t0(m); const h = "Séance enregistrée 💪"; f.msg = f.msg && m.startsWith(h) ? f.msg + m.slice(h.length) : m; };
+  toast = function (m) { if (Store.full && String(m).startsWith("Séance enregistrée")) m = "Pas encore enregistrée : stockage de l'appareil plein."; const f = grab || (S.tab === "fin" && fsJ ? S.fin : null); if (!f) return t0(m); const h = "Séance enregistrée 💪"; f.msg = f.msg && m.startsWith(h) ? f.msg + m.slice(h.length) : m; };
   const fw0 = ACT.finishW;
   ACT.finishW = function () {
     const w0 = liveWorkout(); if (!w0 || inExpo() || w0.past) return fw0.apply(this, arguments); // séance passée notée après coup : comme avant

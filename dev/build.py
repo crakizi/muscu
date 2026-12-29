@@ -27,7 +27,7 @@ if os.path.exists(src+'look-seance.json'):
   css+='\nbody.svlook{'+_v('clair')+'}html.dark body.svlook{'+_v('sombre')+'}\n'+open(src+'seancelook.css',encoding='utf-8').read()
 css+='\n'+open(src+'reglages.css',encoding='utf-8').read()  # Réglages et Profil en lignes (lot 3, 28/12)
 plat=['comptes.js','moncompte.js','platform_pwa.js','spotify.js'] if target=='pwa' else ['platform_claude.js']
-js='\n'.join(open(src+f).read() for f in ['phone.js','i18n.js','unites.js','data.js','exlib.js','exfiches.js','exbesoins.js','extips.js','exsearch.js','measure.js','exhist.js','seanceedit.js','seanceend.js','progrules.js','seancerules.js','coachdata.js','core.js','iactx.js','dishimg.js',*plat,'scene3d.js','body3d.js','anim.js','scanner.js','ui.js','conservation.js','prixpays.js','fridge.js','frigo.js','nutrition.js','nutri2.js','recipes.js','cuisine2.js','moteur.js','semaine.js','fiche.js','extras.js','energy.js','activite.js','program.js','salle.js','photos.js','bilan.js','fatigue.js','actions.js','theme.js','accueil.js','progs.js','seancec.js','reglmuscu.js','progres.js','douleurs.js','conseil.js','remplacer.js','salleimg.js','sallevue.js','salleens.js','sallemat.js','seancerows.js','seancetab.js','aliments.js','profilnut.js','huile.js','ecart.js','complements.js','donnees.js','recuperer.js','sons.js','unitesvue.js','recupvue.js','modifseance.js','cartes.js','cartetirage.js','cartedessin.js','cartedisque.js','cartecouverture.js','cartephoto.js','kettleimg.js','finvue.js','finseance.js','frigovue.js','frigogestes.js','monsport.js','langue.js','reglages.js'])
+js='\n'.join(open(src+f).read() for f in ['phone.js','i18n.js','unites.js','data.js','exlib.js','exfiches.js','exbesoins.js','extips.js','exsearch.js','measure.js','exhist.js','seanceedit.js','seanceend.js','progrules.js','seancerules.js','coachdata.js','core.js','iactx.js','dishimg.js',*plat,'scene3d.js','body3d.js','anim.js','scanner.js','ui.js','conservation.js','prixpays.js','fridge.js','frigo.js','nutrition.js','nutri2.js','recipes.js','cuisine2.js','moteur.js','semaine.js','fiche.js','extras.js','energy.js','activite.js','program.js','salle.js','photos.js','bilan.js','fatigue.js','actions.js','theme.js','accueil.js','progs.js','seancec.js','reglmuscu.js','progres.js','douleurs.js','conseil.js','remplacer.js','salleimg.js','sallevue.js','salleens.js','sallemat.js','seancerows.js','seancetab.js','aliments.js','profilnut.js','huile.js','ecart.js','complements.js','donnees.js','recuperer.js','sons.js','unitesvue.js','recupvue.js','modifseance.js','cartes.js','cartetirage.js','cartedessin.js','cartedisque.js','cartecouverture.js','cartephoto.js','kettleimg.js','finvue.js','finseance.js','frigovue.js','frigogestes.js','monsport.js','langue.js','reglages.js','profilonglet.js','rangs.js'])
 # langues (17/12, refait le 27/12) : dictionnaires « texte français → texte traduit », dev/i18n/<langue>.json (textes de l'app)
 # et <langue>.contenu.json (exercices, fiches, aliments). Fichiers à part, chargés seulement par qui choisit la langue.
 # Dans la page : leur empreinte (I18N_V) et les 4 textes du choix de la langue (I18N_SOCLE).
@@ -47,6 +47,7 @@ if target=='pwa':
 elif target=='local':
   libs='<script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script><script src="vendor/chart.umd.min.js"></script>'
   head=f'<link rel="icon" href="data:image/png;base64,{logo}">'
+  if os.path.isdir('../mobile/assets/rangs'): shutil.copytree('../mobile/assets/rangs', 'rangs', dirs_exist_ok=True)  # blasons pour l'aperçu local (copie ignorée par git)
 else:
   libs='<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>'
   head=f'<link rel="icon" href="data:image/png;base64,{logo}">'
@@ -90,6 +91,8 @@ if target=='pwa':
   # base d'aliments (lot L2 Nutrition) : un fichier par pays, chargé une fois puis gardé sur l'appareil (IndexedDB, aliments.js)
   os.makedirs(d+'/aliments',exist_ok=True)
   for f in ['fr.json','us.json','gb.json','de.json','es.json','mots.json']: shutil.copy('aliments/'+f, d+'/aliments/'+f)
+  # blasons des rangs (lot 2 du Profil, provisoires) : une seule source, mobile/assets/rangs ; chargés seulement à l'ouverture des pages des rangs
+  if os.path.isdir('../mobile/assets/rangs'): shutil.copytree('../mobile/assets/rangs', d+'/rangs', dirs_exist_ok=True)
   th='../mobile/assets/exthumbs'
   if os.path.isdir(th): shutil.copytree(th, d+'/exthumbs', dirs_exist_ok=True)
   from PIL import Image
@@ -110,7 +113,7 @@ self.addEventListener("fetch", e => {{
   const u = new URL(e.request.url);
   // photos des exercices (free-exercise-db) et vignettes : gardées une fois vues, dans un cache qui survit aux mises à jour (30/11)
   // demandées en CORS (jsdelivr l'autorise) : réponse lisible, on ne garde que les bonnes (jamais une erreur ni une réponse opaque)
-  const isPhoto = u.href.startsWith("https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db"), isThumb = u.origin === location.origin && u.pathname.includes("/exthumbs/");
+  const isPhoto = u.href.startsWith("https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db"), isThumb = u.origin === location.origin && (u.pathname.includes("/exthumbs/") || u.pathname.includes("/rangs/")); // + blasons des rangs (29/12)
   if (e.request.method === "GET" && (isPhoto || isThumb)) {{
     e.respondWith(caches.open("muscu-photos-1").then(c => c.match(e.request.url).then(hit => hit || fetch(isPhoto ? new Request(e.request.url, {{ mode: "cors", credentials: "omit" }}) : e.request).then(r => {{ if (r.ok) c.put(e.request.url, r.clone()); return r; }})))); return; }}
   if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.endsWith("version.json")) return; // Supabase, IA, Open Food Facts : réseau direct

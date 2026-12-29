@@ -40,7 +40,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 25/12 — Ce que le coach sait du sport de chacun (ferme Q92) : **ne demander que ce qui manque**. Le niveau au questionnaire du début (10/12), une seule question du coach sur les autres sports, les séances d'après le programme choisi, tout modifiable dans Profil › Mon entraînement
 - 25/12 — **Compte obligatoire** pour utiliser l'app (ferme Q1) : pas de « Plus tard ». Le questionnaire du début reste avant la création du compte (02/12)
 
-## Organisation (20)
+## Organisation (21)
 
 - (date inconnue) — Refusé : une conversation par section coordonnée à la main (trop de copier-coller)
 - (date inconnue) — Refusé : des tâches planifiées par section (bloquées sans accord, « galère »)
@@ -61,6 +61,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 24/12 — Pas de fichier de licence sans l'accord de Vuthy ; ne pas supprimer `mobile/LICENSE`
 - 28/12 — Ordre des chantiers : finir les étapes 2 à 8 de la séance et des réglages, puis les autres sports et Explorer (lots 1, 2, 3, 5 ; les rangs par sport plus tard)
 - 28/12 (soir) — Publication : ne plus attendre le « publie » de Vuthy ni s'arrêter entre les étapes d'un chantier décidé ; un travail fini, testé et vérifié par un autre agent se publie, puis il corrige s'il le veut. Inchangé : rien de payant, aucune suppression, aucune donnée personnelle dans le dépôt, aucune image dans l'app sans son choix
+- 29/12 — Le Profil et les rangs (lots 1 et 2) se codent en même temps que la séance et les réglages ; la communauté et les groupes (lots 3 et 4) après les lots 2 et 3 de la séance ; les autres sports et Explorer après la séance
 - 29/12 — Astra : ne pas l'utiliser et ne pas le proposer ; Vuthy dira lui-même quand il pourra servir (remplace la règle du 19/12)
 
 ## Design (19)
@@ -322,6 +323,8 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 28/12 — Repos : Court (1:30 partout), Normal (2:30 gros, 1:45 petits, 1:00 montée en charge), Long (3:00 gros, 2:00 petits) ; tout se change, un exercice peut garder le sien
 - 28/12 — On ne dit plus « décharge » mais « Semaine légère » : 7 jours, mêmes kilos, moitié moins de séries
 - 28/12 — Un changement du jour (série ajoutée, ordre, exercice ajouté) ne reste pas pour la prochaine fois si on ne coche rien
+- 29/12 — Clavier de la séance : sur la dernière case, la touche du bas valide la série (« Il faut que ça valide. Et après, pour aller en bas, je dois juste réappuyer ») ; elle montre → puis ✓ puis ↓. « Baisser le clavier » doit se reconnaître
+- 29/12 — RIR jamais dans le clavier au départ (rappel du 10/12, enfin fait) : les anciens programmes où il était recopié sans choix ne l'affichent plus ; il passera dans le mode expert
 - 28/12 — Hors de ce travail : l'onglet Profil, la barre du bas, l'accueil (sauf les petites cartes du cahier), les autres sports, la nutrition
 
 ## Programmes (8)
@@ -345,3 +348,19 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 05/12 — Records partagés automatiquement dès qu'Amis est activé (remplace « éteint par défaut »)
 - 05/12 — Réactions emoji, commentaires et réponses entre amis (ferme Q23, remplace le 👏 seul ; seul un fil « imposé » reste refusé)
 - 05/12 — Refusé : messagerie privée
+
+## Profil, rangs et communauté (29/12, cahier en 7 tours ; le tour le plus récent gagne)
+
+- 29/12 — Barre du bas : Accueil, Nutrition, Séance, Explorer, Profil. Profil tout à droite, Explorer prend la place de Progrès. Cinq onglets, jamais six
+- 29/12 — Le Profil a trois parties : Moi, Progrès, Communauté ; il s'ouvre sur Moi
+- 29/12 — Moi : la carte (photo ou Kettle, prénom, rang) avec la semaine sur une ligne, puis la bonne nouvelle de la semaine avec Kettle ; la roue des réglages en haut à droite (page faite par le chantier de la séance)
+- 29/12 — Progrès : tout l'onglet Progrès d'avant (Corps, Exercices, Séances), sans rien perdre ni raccourcir ; les liens qui ouvraient Progrès ouvrent cette partie
+- 29/12 — Toucher la semaine ouvre le mois : séances, repas notés et records ; un jour touché s'ouvre dessous
+- 29/12 — « Mon app sert à » : rien de l'autre partie (nutrition seule : pas de lignes de sport ; sport seul : pas de lignes de nutrition)
+- 29/12 — Rangs : page « Tous les rangs » avec sept blasons (Bois, Bronze, Argent, Or, Platine, Diamant, Légende), on glisse et la liste change dessous ; ceux qu'on n'a pas en ombre, le dernier secret ; la ligne « Toi » reste collée en bas
+- 29/12 — Un rang par sport ; la muscu a aussi un rang par exercice et la nutrition le sien
+- 29/12 — Page « Mon rang » : le blason dans un cercle en trois traits, trois étoiles en relief dessous
+- 29/12 — Le calcul des rangs n'est pas décidé : ne pas inventer de rang, de points ni de paliers ; en attendant, les blasons et « les rangs arrivent bientôt »
+- 29/12 — Rangs facultatifs, on peut les cacher, gratuits, jamais d'après le poids ou les calories (dans l'esprit du 26/12)
+- 29/12 — Kettle et les blasons sont provisoires : ils doivent se remplacer facilement (un seul endroit)
+- 29/12 — Le rang sur l'Accueil : ne rien toucher (l'Accueil change dans une autre conversation)

@@ -55,7 +55,7 @@ async def main():
       r = await pg.evaluate(f"exerciseHistory('{exid}', liveWorkout()._id, routineOf(liveWorkout()))[0].sets[0].w")
       check("« n'importe quelle séance » prend la séance « Autre », « même routine » l'ignore", a == 99 and r != 99, f"{a} / {r}")
       await pg.click("nav button[data-v=home]"); await pg.wait_for_timeout(200); await pg.click(".dsh-ib[data-v=profile]"); await pg.wait_for_timeout(300)
-      await pg.evaluate("rgGo('seance', 'comparer')"); check("réglage dans Réglages › Séance (pas sur l'écran Séance)", await pg.locator("#app [data-act=rgPick][data-id=comparer]").count() == 2)
+      await pg.evaluate("rgGo('seance', 'comparer')"); check("réglage dans Réglages › Séance (pas sur l'écran Séance)", await pg.locator("#app [data-act=rglPick][data-id=comparer]").count() == 2)
       check("aucune erreur JS", not errs, errs[:2])
       await b.close()
   finally: srv.terminate()

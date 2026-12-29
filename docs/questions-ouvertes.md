@@ -110,7 +110,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V18 | 04/12 | Aucun jour marqué raté avant ta toute première séance | `accueil.md` |
 | V19 | 04/12 | « Ta semaine » toujours affichée, même quand tout est à 0 | `accueil.md` |
 
-### Nutrition (60)
+### Nutrition (61)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -174,6 +174,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V279 | 19/12 | Journal iPhone : la bande des jours remplace les flèches ‹ › « jour d'avant / jour d'après » de la pastille du type de jour (comme le web, où la pastille n'a pas de flèches) ; le bouton « Aujourd'hui » reste à côté de la pastille | `domaines/nutrition.md` § 17 |
 | V280 | 19/12 | Journal iPhone : seulement la bande ; la ligne au-dessus de la bande du web (🔥 jours notés d'affilée, 📊 « Ma semaine », calendrier en touchant le titre) n'est pas reprise sur l'iPhone, pour rester simple | `domaines/nutrition.md` § 17 |
 | V494 | 27/12 | Allergies : un poisson, un laitage, un œuf ou un pain alerte toujours d'après sa famille officielle, même si son nom ne le dit pas | `journal.md` 27/12 |
+| V501 | 29/12 | Allergies : un plat courant alerte d'après sa recette habituelle (« Tiramisu » → lait, œufs, gluten), sauf s'il est annoncé végane, sans lait, sans œuf ou sans gluten ; une boisson végétale sans plante écrite → gluten, soja et fruits à coque | `journal.md` 29/12 |
 
 ### Cuisine (25)
 
@@ -450,6 +451,9 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V404 | 24/12 | « Mes cartes » : une ligne dans Progrès › Séances, seulement s'il y a au moins une carte ; toucher une pochette fermée l'ouvre. | `domaines/muscu.md` § 43 |
 | V406 | 24/12 | pas de code à scanner tant qu'il n'y a pas de page derrière. | `domaines/muscu.md` § 43 |
 | V512 | 29/12 | « PDC » (poids du corps) est affiché dans la case des kilos d'un exercice lesté sans charge ajoutée (lot 1). | `domaines/muscu.md` § 45 |
+| V538 | 29/12 | Clavier de la séance : deux touchers à moins de 0,4 seconde sur la touche du bas ne comptent qu'une fois | `docs/domaines/muscu.md` |
+| V539 | 29/12 | Clavier de la séance dans un superset : ↓ va à l'autre exercice du même tour, comme à l'écran | `docs/domaines/muscu.md` |
+| V540 | 29/12 | RIR : ceux qui s'en servaient doivent le rallumer une fois (réglages avancés du programme), car rien ne disait s'ils l'avaient choisi | `docs/domaines/muscu.md` |
 | V502 | 29/12 | L'ancienne page « Partager » reste, ouverte depuis ⋯ d'une séance et « Mes cartes » ; le bilan, lui, partage directement. | `domaines/muscu.md` § 45 |
 | V503 | 29/12 | Android : l'image de la carte part par un outil officiel d'Expo (`expo-sharing`, 659 Ko de sources) ; l'iPhone garde son partage. | `domaines/muscu.md` § 45 |
 | V504 | 29/12 | Bilan : « N autres records · Voir › » reste sous la carte. | `domaines/muscu.md` § 45 |
@@ -467,7 +471,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V517 | 29/12 | Icônes en trait à la place des emojis dans les Réglages et les lignes du Profil ; la carte foncée en haut du Profil reste. | `domaines/muscu.md` § 46 |
 | V518 | 29/12 | Choisir Silencieux, Simple ou Guidé rallume les vibrations coupées une par une. | `domaines/muscu.md` § 46 |
 | V519 | 29/12 | Les clés des photos et de l'analyse sont dans Compte et données, sur leur propre page. | `domaines/muscu.md` § 46 |
-| V535 | 29/12 | Textes écrits par Claude, à relire : les 6 questions fréquentes, les Nouveautés et les messages de relance. | `domaines/muscu.md` § 46 |
+| V541 | 29/12 | Textes écrits par Claude, à relire : les 6 questions fréquentes, les Nouveautés et les messages de relance. | `domaines/muscu.md` § 46 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |
@@ -512,6 +516,29 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V498 | 28/12 | Allemand à faire relire par une personne d'Allemagne avant une campagne. Points à vérifier : « Carbs » et la lettre C pour Glucides (« KH » se dit aussi) ; « Hamstrings » / « Beinbeuger » et « Quads » / « Quadrizeps » employés tous les deux ; noms d'haltérophilie gardés en anglais ; noms rares d'exercices (« Vogelscheuchen », « Greifschritt », « Karaoke-Lauf ») ; morceaux de porc et de jambon | Langues |
 | V499 | 28/12 | Italien à faire relire par une personne d'Italie avant une campagne. Points à vérifier : « military press » / « lento avanti » employés tous les deux ; « core » / « addome » ; « captain's chair » ; morceaux de viande (« magatello », « lombatello ») ; poissons rares ; « Zucca mantovana » / « Zucca gialla » pour potiron et citrouille | Langues |
 | V500 | 28/12 | Allergies : dans le doute, on alerte. Trois cas donnent une alerte de trop : deux produits du même nom et de la même marque avec des codes-barres différents ; un aliment fait maison du même nom qu'un produit scanné ; deux photos sans nom lu |
+
+### Profil et communauté (18)
+
+| N° | Date | Choix | Source |
+|---|---|---|---|
+| V520 | 29/12 | Profil › Moi : la carte montre le pseudo d'Amis s'il existe, sinon « Ma semaine » (l'app n'a pas de champ prénom ; rien d'inventé) | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V521 | 29/12 | Profil › Moi : la bonne nouvelle de la semaine = la plus grosse hausse de charge de la semaine sur un exercice poids × reps (échauffement exclu, comparé à avant lundi) ; sinon le nombre de séances de la semaine ; sinon les jours notés d'affilée (2 au moins, pas en sport seul) ; sinon pas de carte | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V522 | 29/12 | Profil › Moi : un jour est coché dans la semaine s'il a une séance terminée ; en « nutrition seule », s'il a des repas notés | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V523 | 29/12 | « Mon app sert à » dans Moi : nutrition seule retire les cartes Mon entraînement et Séance et le chiffre « séances » ; sport seul retire les cartes Nutrition et Objectifs selon le jour et le chiffre « jours notés » ; « Mon profil nutrition » (régime, allergies) reste atteignable par un lien discret en bas du Journal et de la Cuisine, dans ce mode seulement, et son ‹ y ramène. La phrase de la carte devient « Ça change ce que tu vois sur l'Accueil et dans le Profil ». Progrès et Communauté ne sont pas filtrés (rien n'y est perdu) | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V524 | 29/12 | Communauté = la page Amis d'avant, toujours éteinte, sans son bouton ‹ (c'est une partie du Profil) ; le bouton « 👥 Amis » de l'Accueil y mène | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V525 | 29/12 | L'icône du profil en haut de l'Accueil reste en place (doublon avec l'onglet, signalé dans le cahier : à voir avec le chantier de l'Accueil) | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V526 | 29/12 | Le mois (en touchant la semaine) : on remonte jusqu'au mois de la première séance ou du premier repas noté (selon « Mon app sert à »), pas au-delà du mois en cours ; un jour à venir n'est jamais coché ni pointé (un repas prévu n'est pas un repas noté) ; un jour vide dit « Rien de noté ce jour-là. » ; les repas d'un jour ouvrent le journal de ce jour | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V527 | 29/12 | « Chiffres à cacher » (poids, calories…) n'existe pas encore dans l'app : rien n'est caché dans Moi pour l'instant ; à brancher quand le réglage arrivera (chantier de la séance, lot 3) | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V528 | 29/12 | Moi garde tout le Profil d'avant, tel quel, sous la carte et la bonne nouvelle ; les lignes courtes des maquettes (Objectif, Mon poids, Mes infos, Mes bilans) arrivent avec la page Réglages du chantier de la séance | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V529 | 29/12 | Rangs : les blasons sont ceux du « style 2 » (le blason sur écusson), la série utilisée dans toutes les maquettes des tours 2 à 7 ; provisoires, un seul dossier `mobile/assets/rangs/` pour les remplacer | `cahier profil et communauté (privé)`, `src/rangs.js` |
+| V530 | 29/12 | Tous les rangs : personne n'a encore de rang, donc le blason choisi s'affiche en couleur (pour voir les blasons) et les autres en ombre ; Légende reste toujours secrète (« ? ») | `cahier profil et communauté (privé)`, `src/rangs.js` |
+| V531 | 29/12 | Mon rang, tant que le calcul n'existe pas : le blason Bois en ombre, les trois traits et les trois étoiles vides, « Les rangs arrivent bientôt » | `cahier profil et communauté (privé)`, `src/rangs.js` |
+| V532 | 29/12 | Cacher les rangs : bouton en bas de « Mon rang » ; pour les revoir, Profil › Apparence › Rangs (en attendant la page Réglages du chantier de la séance) | `cahier profil et communauté (privé)`, `src/rangs.js` |
+| V533 | 29/12 | « Tes rangs » : Musculation et Par exercice (sport), Nutrition (nutrition), selon « Mon app sert à » ; les autres sports viendront avec eux. La liste des amis d'un rang dit seulement qu'ils apparaîtront quand les Amis seront ouverts | `cahier profil et communauté (privé)`, `src/rangs.js` |
+| V534 | 29/12 | Les blasons ne sont pas dans le fichier de l'app : ils se chargent à l'ouverture d'une page des rangs (environ 340 Ko les sept, une seule fois) ; sans réseau la première fois, ils ne s'affichent pas | `cahier profil et communauté (privé)`, `src/rangs.js` |
+| V535 | 29/12 | Progrès s'ouvre sur Corps, comme avant ; la silhouette « Cette semaine » en tête (maquette du 2e tour) n'est pas ajoutée, le cahier demandant de ne rien changer à Progrès | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V536 | 29/12 | Le jour touché dans le mois : « N repas » compte les repas différents quand chaque aliment a son repas ; sinon (aucun ou seulement certains) « N aliments notés » | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V537 | 29/12 | Communauté tant qu'Amis est éteint : « La communauté arrive bientôt » et « Tu pourras partager tes séances et tes recettes avec tes amis. », avec Kettle ; rien ne change quand Amis est allumé | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
 
 ### Programmes (5)
 

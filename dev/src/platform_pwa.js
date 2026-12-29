@@ -28,7 +28,9 @@ const Store = {
   // deux onglets : relire avant d'écrire si l'autre a écrit entre-temps (sinon on remettait l'ancienne copie par-dessus ses notes)
   fresh() { const raw = LS_raw(this.keys[1]); if (raw === null || raw === this._raw) return false; this.load(); return true; },
   // les données d'abord ; si elles ne tiennent pas (stockage plein), le suivi n'avance pas non plus
-  persist() { if (this.closed || !LS.set(this.keys[0], this.docs)) return false; const ok = LS.set(this.keys[1], this.meta); if (ok) this._raw = LS_raw(this.keys[1]); return ok; },
+  // full : la dernière écriture n'a pas tenu ; le bilan ne dit alors pas « Séance enregistrée » (finseance.js)
+  full: false,
+  persist() { if (this.closed) return false; if (!LS.set(this.keys[0], this.docs)) { this.full = true; return false; } const ok = LS.set(this.keys[1], this.meta); if (ok) this._raw = LS_raw(this.keys[1]); this.full = !ok; return ok; },
   get(id, def) { const v = this.docs[id]; return v !== undefined && v !== null ? v : def; },
   set(id, obj) { this.fresh(); this.docs[id] = obj; this.meta.upd[id] = Date.now(); this.meta.dirty[id] = true; this.persist(); this.emit(); Sync.soon(); },
   del(id) { this.fresh(); this.docs[id] = null; this.meta.upd[id] = Date.now(); this.meta.dirty[id] = true; this.persist(); this.emit(); Sync.soon(); },

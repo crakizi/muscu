@@ -19,7 +19,8 @@ async def main():
       J = lambda expr: pg.evaluate(f"JSON.stringify({expr})")
       async def ev(expr): return json.loads(await J(expr))
       async def tab(v):  # barre du bloc 2 (01/12) : Coach et Profil en haut de l'Accueil ; Journal et Cuisine dans Nutrition
-        if v in ("today", "fridge"): await pg.click("nav button[data-v=nutrition]"); await pg.wait_for_timeout(200); await pg.click(f".nseg [data-v={v}]")
+        if v in ("progress", "amis"): await pg.click("nav button[data-v=profile]"); await pg.wait_for_timeout(200); await pg.click(f".pfseg [data-v={v}]")  # 29/12 : Progrès et Communauté sont dans l'onglet Profil
+        elif v in ("today", "fridge"): await pg.click("nav button[data-v=nutrition]"); await pg.wait_for_timeout(200); await pg.click(f".nseg [data-v={v}]")
         elif await pg.locator(f"nav button[data-v={v}]").count() == 0: await pg.click("nav button[data-v=home]"); await pg.wait_for_timeout(250); await pg.click(f".dsh-ib[data-v={v}]")
         else: await pg.click(f"nav button[data-v={v}]")
         await pg.wait_for_timeout(350)
@@ -204,6 +205,7 @@ async def main():
       async def typ(i, r, f, txt):
         await pg.click(f"[data-act=svCell][data-i='{i}'][data-r='{r}'][data-f={f}]"); await pg.wait_for_timeout(120)
         for c in txt: await pg.click(f".svpad [data-act=svKey][data-v='{c}']")
+      await pg.evaluate("updW(w => { w.rirOn = true; })"); await pg.wait_for_timeout(120) # RIR éteint au départ (29/12) : allumé pour cette séance
       await typ(0, k0, "r", "8")
       if await pg.locator(".svpad [data-act=svRir][data-v='2']").count(): await pg.click(".svpad [data-act=svRir][data-v='2']")
       await pg.click(f"[data-act=svOk][data-i='0'][data-r='{k0}']"); await pg.wait_for_timeout(300)

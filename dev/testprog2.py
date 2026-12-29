@@ -172,7 +172,7 @@ async def web_part():
       await click(".padv summary")
       t = await txt()
       check("Réglages avancés (repliés) : Noter le RIR, Décharge, Reps chaque semaine, Échauffement auto, Jours fixes", all(x in t for x in ["Noter le RIR", "Décharge", "Reps chaque semaine", "Échauffement auto", "Jours fixes"]))
-      await click("[data-act=peAdv][data-k=rir]"); await click("[data-act=peAdv][data-k=deload]"); await click("[data-act=peEvery][data-v='-1']"); await click("[data-act=peEvery][data-v='-1']"); await click("[data-act=peEvery][data-v='-1']")
+      await click("[data-act=peAdv][data-k=rirOn]"); await click("[data-act=peAdv][data-k=deload]"); await click("[data-act=peEvery][data-v='-1']"); await click("[data-act=peEvery][data-v='-1']"); await click("[data-act=peEvery][data-v='-1']")
       await click("[data-act=peWave][data-v=prog]")
       await shot("b5-reglages-avances.png")
       await click("[data-act=peSave]", 400)
@@ -180,7 +180,7 @@ async def web_part():
       check("Enregistrer un programme du catalogue = « ma version » dans Mes programmes", len(ids) == 1 and doc5["progs"][ids[0]]["name"] == "Full Body · 3 jours (ma version)" and doc5["progs"][ids[0]]["src"] == "perso", ids)
       R5 = doc5["progs"][ids[0]] if ids else {}
       check("… séances dans l'ordre, séance ajoutée, plan série par série gardé", list(R5.get("sessions", {}).keys()) == ["Full Body B", "Séance C"] and R5["sessions"]["Séance C"]["plan"]["face_pull"][-1]["t"] == "d" and R5["sessions"]["Séance C"]["rest"]["face_pull"] == 90)
-      check("… réglages : RIR non, décharge toutes les 3 semaines, Progressif, 4 jours", R5.get("adv", {}).get("rir") is False and R5["adv"]["deload"] is True and R5["adv"]["every"] == 3 and R5["adv"]["wave"] == "prog" and R5.get("days") == 4, R5.get("adv"))
+      check("… réglages : RIR allumé (éteint au départ), décharge toutes les 3 semaines, Progressif, 4 jours", R5.get("adv", {}).get("rirOn") is True and R5["adv"]["deload"] is True and R5["adv"]["every"] == 3 and R5["adv"]["wave"] == "prog" and R5.get("days") == 4, R5.get("adv"))
       await A(f"progActivate('{ids[0]}')")
       await A(f"(() => {{ const d = clone(Store.get('program')); d.progs['{ids[0]}'].actAt = addDays(todayKey(), -14); Store.set('program', d); }})()")
       check("semaine 3 : décharge programmée (toutes les 3 semaines)", await J("[progWeekNow(), isDeload()]") == [3, True])

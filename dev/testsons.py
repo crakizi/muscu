@@ -49,10 +49,10 @@ async def main():
       # ---- Profil › Réglages ----
       await A("ACT.tab({ dataset: { v: 'profile' } })")
       t = await pg.inner_text("#app")
-      check("Profil : la roue ouvre Réglages", await pg.locator("[data-act=rgOpen]").count() == 1)
-      await click("[data-act=rgOpen]"); t = await pg.inner_text("#app")
+      check("Profil : la roue ouvre Réglages", await pg.locator("[data-act=rglOpen]").count() == 1)
+      await click("[data-act=rglOpen]"); t = await pg.inner_text("#app")
       check("Réglages : « Notifications » (Normal) puis « Sons et vibrations » juste dessous", 0 <= t.find("Notifications") < t.find("Sons et vibrations") and "Normal" in t)
-      await click(".rgrow[data-id=sons]"); await click("[data-act=rgMoment]")
+      await click(".rglrow[data-id=sons]"); await click("[data-act=rgMoment]")
       t = await pg.inner_text("#app")
       check("Sons et vibrations : ambiances, sonnerie, volume, chaque moment, boutons", all(x in t for x in ["Silencieux", "Simple", "Guidé", "Sonnerie", "Volume", "Fin du repos", "5, 4, 3, 2, 1", "Voix", "Série cochée", "Record battu", "Vibration des boutons"]), t[:400])
       check("« Couper tous les sons et vibrations » tout en bas, petit et gris", await J("(() => { const b = document.querySelector('[data-act=sndAllOff]'); return !!b && !b.nextElementSibling && getComputedStyle(b).fontSize; })()") == "13px")

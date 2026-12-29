@@ -69,6 +69,13 @@ export const fmtNum = (v: number | null | undefined) => (v == null ? '' : String
 export function stepBy(v: number | null, step: number, dir: 1 | -1): number { return Math.max(0, Math.round(((v ?? 0) + dir * step) * 100) / 100); }
 // libellé du bouton : « − 2,5 », « + 2 », « + 5 » (reps : « − 1 » / « + 1 »)
 export const stepLabel = (step: number, dir: 1 | -1) => `${dir < 0 ? '−' : '+'} ${fmtNum(step)}`;
+// la touche du bas à droite (29/12), même règle que le web (seancerows.js padAct) : → tant qu'il reste une case, ✓ sur la dernière case
+// d'une série pas notée, ↓ quand elle est notée
+export type PadGo = 'next' | 'ok' | 'down';
+export const padAct = (fields: Field[], field: Field, logged: boolean): PadGo => (fields.indexOf(field) < fields.length - 1 ? 'next' : logged ? 'down' : 'ok');
+// deux touchers rapides sur cette touche : le 2e ne compte pas (0,4 s), sauf si on a tapé un chiffre entre les deux
+let goAt = 0;
+export const PadGoAt = { mark() { goAt = Date.now(); }, free() { goAt = 0; }, quick: () => Date.now() - goAt < 400 };
 // → case suivante : kg → reps → kg de la ligne suivante (lignes à faire seulement) ; null = fermer
 export function nextCell(fields: Field[], rows: number[], at: { row: number; field: Field }): { row: number; field: Field } | null {
   const f = fields.indexOf(at.field);

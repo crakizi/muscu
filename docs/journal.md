@@ -3,12 +3,27 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 ## 29/12/2026 — Muscu : la séance et les réglages, lot 3 sur 8, les réglages (branche `claude/seance-reglages`, pas publié)
-- **Une page Réglages**, ouverte par une roue en haut du Profil, avec une recherche. Chaque changement s'enregistre seul et peut s'annuler ; un petit i explique ce qui n'est pas évident. Le Profil est plus court.
+- **Une page Réglages**, ouverte par la roue en haut de l'onglet Profil (Moi, Progrès, Communauté), avec une recherche. Chaque changement s'enregistre seul et peut s'annuler ; un petit i explique ce qui n'est pas évident. Le Profil est plus court.
 - **Nouveau** : repos Court, Normal ou Long ; « Il part quand je coche » ; Silencieux, Simple ou Guidé pour les sons ; vibration de fin de repos à part ; relances espacées, qu'on peut arrêter par un appui long.
 - **Pour les autres domaines** : les réglages de nutrition, de sons, de notifications et de compte sont maintenant dans `dev/src/reglages.js` (`RG_PAGES`). Écrire « Réglages › … » et plus « Profil › … » dans les textes ; ouvrir une page avec `rgGo('nutrition')`. Le calcul des calories n'a pas changé.
 - **Retiré** : « Jamais de pub ni de promo », l'aperçu animé du décompte, le bouton ▶ d'une sonnerie. Détails, tests et ce qui n'est pas encore montré : `docs/domaines/muscu.md` § 46.
 
-## 29/12/2026 — Muscu : la séance et les réglages, lot 2 sur 8, la fin de la séance (branche `claude/seance-reglages`, pas publié)
+## 29/12/2026 — Muscu : le clavier de la séance valide la série, le RIR est éteint au départ (prêt à fusionner, `correctif/clavier-seance`)
+- **Clavier** (demande de Vuthy) : la touche du bas est → tant qu'il reste une case, ✓ sur la dernière (elle note la série, comme le ✓ de la ligne), puis ↓ vers la série suivante. Le clavier reste ouvert. Superset : tour par tour. « Modifier » une vieille séance garde →. Deux touchers rapides ne notent ni ne sautent rien. Bouton « Baisser le clavier » redessiné.
+- **RIR** : éteint au départ. L'ancienne clé `rir`, recopiée dans les programmes sans choix de la personne, n'est plus lue ; `rirOn` n'est écrite que si on l'allume. Les RIR déjà notés restent.
+- **Stockage plein** : le bilan dit « Pas encore enregistrée » avec « Réessayer », jamais « Séance enregistrée ».
+- **Deux appareils** : si l'autre a changé la séance finie, cocher « Ce qu'il restait » ne l'écrase plus, et l'app le dit.
+- **Tests** : `dev/testclavier.py` (42 contrôles). App : types et règles de code vérifiés, pas encore essayée sur un téléphone.
+
+## 29/12/2026 — Le Profil devient un onglet, et l'accès aux rangs (lots 1 et 2 sur 4, **en ligne**, version `1798512590`)
+- **Barre du bas** : Accueil, Nutrition, Séance, Explorer, Profil. Progrès est maintenant une partie du Profil, sans rien perdre (Corps, Exercices, Séances).
+- **Moi** : la semaine sur une ligne (la toucher ouvre le mois : séances, repas notés, records), la bonne nouvelle de la semaine, puis tout le Profil d'avant. **Communauté** : « arrive bientôt », Amis reste éteint.
+- **Rangs** : pages « Mon rang » et « Tous les rangs » avec les sept blasons provisoires (337 Ko, chargés seulement à l'ouverture, gardés hors ligne). Rien n'est calculé : « Les rangs arrivent bientôt ». On peut les cacher.
+- **Contrôle avant publication** (par un autre agent), corrigé ensuite (`b850b85`) : un repas prévu s'affichait comme noté ; les allergies n'étaient plus atteignables en « Muscu » seule (lien discret en bas du Journal et de la Cuisine) ; le mois s'arrêtait à la première séance ; geste retour ; et 6 petits points.
+- **Reste** : le profil en espagnol déborde un peu à 320 px (déjà le cas avant) ; foot et padel absents de la semaine du Profil (V522). Choix à valider : V520 à V537. Lots 3 et 4 après les lots 2 et 3 de la séance ; accord de Vuthy obligatoire avant la vraie base et avant d'ouvrir Amis.
+- **Code** : `dev/src/profilonglet.js`, `dev/src/rangs.js`, blasons dans `mobile/assets/rangs/`, test `dev/testprofilonglet.py` (97 contrôles).
+
+## 29/12/2026 — Muscu : la séance et les réglages, lot 2 sur 8, la fin de la séance (**en ligne**, version `1798511795`)
 - **Règle** : la séance est enregistrée dès qu'on touche « Terminer », avant d'afficher le bilan, même si l'appli est quittée ou sans réseau. « Séance enregistrée · Annuler » reste 10 secondes et remet tout comme avant (séries, notes, chiffres tapés, records, calories, programme, profil), sans doublon.
 - **Une seule petite fenêtre** : « On s'arrête là ? » s'il reste des exercices ; « Déjà fini ? » à la place avant 5 minutes ou avec une seule série (Continuer, Terminer quand même, Effacer avec « Annuler » 5 secondes) ; aucune s'il ne reste rien. « Séance oubliée ? » au retour après 3 h sans série (Terminer à l'heure de la dernière série, Changer l'heure, Je m'entraîne encore).
 - **Bilan « Bien joué ! »** : la carte ouverte tout de suite, deux petits ronds dessus (ma photo ; Ma photo, Couleur, Noir et blanc), « Ce qu'il restait » fermé et sans rien de coché, Partager (le partage du téléphone, directement), Terminé (retour à l'accueil). Sur l'accueil : la carte « …, c'est fait ! » avec « Corriger ».
@@ -18,7 +33,23 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Tests** : `dev/testfinseance.py` (112 contrôles), `testcartes`, `testseance2`, `testscenarios`, `testlook` adaptés. App : types et règles de code vérifiés, écrans vus sur le téléphone Android virtuel en clair et en sombre ; **pas encore vue sur un iPhone**.
 - **Trouvé et corrigé pendant les essais** : sur Android, les cases du bilan ne répondaient pas ; « Cocher » et « Je les ai faites » notaient un chiffre énorme sans demander ; un message bloquait le bouton « Terminer » quelques secondes après « Annuler ».
 - **Ajouté** : `expo-sharing` (Android seulement, 659 Ko de sources) ; `package-lock.json` monte aussi deux outils de compilation d'Expo d'un cran. Aucun réglage iPhone changé.
+- **Contrôle avant publication** (par un autre agent) : aucune séance ni série perdue (app fermée d'un coup, hors ligne, stockage plein, minuit, séance oubliée, deux onglets). Corrigé ensuite (`61c283a`) : deux touchers rapides sur « Terminer » rouvraient la séance ; « Changer l'heure » avant la dernière série donnait l'heure de maintenant ; les messages du bilan ne s'affichaient pas. Nouveau test `dev/testdoubletoucher.py` (59 contrôles).
+- **Reste à corriger** : quelques textes en français sur la carte dans les autres langues ; « Séance enregistrée » écrit alors que le stockage est plein ; une case de « Ce qu'il restait » cochée peut écraser un changement fait sur un autre appareil.
 - **Corrigé à part (étape 1)** : 6 textes de la séance restés en français dans les autres langues.
+
+## 29/12/2026 — Allergies : les alertes qui manquaient (branche `correctif/allergies-manquantes`, en ligne, version `1798505673`)
+- **Avant** : beaucoup d'aliments ne disaient rien alors qu'ils contiennent un allergène, déjà dans la version en ligne. Quatre causes, dans les 5 langues, web et iPhone (même code) :
+  1. **La ponctuation** : « Courge, spaghetti et pesto » passait pour une courge spaghetti. Une exception ne saute plus par-dessus une virgule, une parenthèse ou un tiret (`pnNormP`).
+  2. **Les plats** dont l'allergène n'est pas dans le nom : panko, breadcrumbs, empanado, tiramisu, crêpe, nuggets, croque-monsieur, sauce soja, crème brûlée, frangipane, houmos… (`RECETTES`, `profilnut.js`).
+  3. **Le pluriel** : « Camembert » alertait, « Camemberts » non. Le nom est lu aussi au singulier (`pnAuSing`).
+  4. **Les noms tapés seuls** : Mimolette, Emmenthal, Capelan, Boudoirs… n'alertaient que sous le nom exact de la base.
+- **Boisson végétale sans autre précision** (« bebida vegetal », « latte vegetale », « Pflanzendrink ») : gluten, soja et fruits à coque, faute de savoir. Avec la plante écrite, seulement elle.
+- **Sans fausse alerte évitable** : un plat annoncé végane, sans lait, sans œuf ou sans gluten n'alerte pas à cause de sa recette ; « Riz soufflé », « Sucre glace », « Steak haché (hamburguesa) », « Tortitas de arroz » ne disent rien de plus.
+- **Aucune alerte perdue sur nos bases** : les listes d'avant sont gardées à part (`.av`) et toujours lues en plus. Contrôle : 5 langues × 5 bases d'aliments, nom par nom contre la version en ligne, et 41 000 noms fabriqués au hasard : 0 perdue. Les alertes ajoutées sur les noms des bases ont été relues une par une.
+- **Étiquette de forme inattendue** (un texte ou un nombre au lieu d'une liste) : dernier endroit protégé, « Ma semaine » (`moteur.js`) ; la recherche l'était depuis le 28/12.
+- **Tests** : `testallergies.py` 214 contrôles (108 avant), écrits aussi pour les 5 langues ; ils échouent sur la version en ligne. `testmoteur.mjs` lit les nouvelles fonctions.
+- **Laissé, faute d'être sûr** : vinaigrette, tapenade, nem, boulettes, falafel, corn flakes, cidre, paella, moussaka… Pas encore vu sur un iPhone.
+
 ## 29/12/2026 — Organisation : ne plus attendre « publie », Astra pas utilisé (consignes)
 - **Décision de Vuthy (28 et 29/12)** : un travail fini, testé et vérifié par un autre agent se publie sans l'attendre, puis on lui montre. Astra ne sert pas pour l'instant : il dira lui-même quand.
 - **Consignes mises d'accord** : `CLAUDE.md` (règle 3, Astra), `docs/regles.md`, `docs/checklist-securite.md`, skills `publier`, `livrer` et `revue-memoire`, agent `memoire`. L'app ne change pas.

@@ -51,7 +51,7 @@ async def main():
 
       # ===== A1 : barre d'onglets =====
       nav = await J("[...document.querySelectorAll('#nav button')].map(b => [b.dataset.v, b.innerText.trim()])")
-      check("barre : 5 onglets Accueil · Nutrition · Séance · Progrès · Explorer", [n[1] for n in nav] == ["Accueil", "Nutrition", "Séance", "Progrès", "Explorer"], nav)
+      check("barre : 5 onglets Accueil · Nutrition · Séance · Explorer · Profil (29/12, Profil devient un onglet)", [n[1] for n in nav] == ["Accueil", "Nutrition", "Séance", "Explorer", "Profil"], nav)
       check("barre : plus de bouton Scanner ni Cuisine", await pg.locator("#nav .scanbtn, #nav [data-act=scanHub], #nav [data-v=fridge]").count() == 0)
       check("barre : icône Explorer (trait 2 px)", await J("!!document.querySelector('#nav [data-v=explore] svg [stroke-width=\"2\"]')"))
       check("Accueil allumé", await J("document.querySelector('#nav .on')?.dataset.v") == "home")
@@ -73,10 +73,10 @@ async def main():
       check("retour côté Journal", await J("S.tab") == "today")
       await J("(() => { ACT.tab({ dataset: { v: 'fridge' } }); return 1; })()")
       check("ancien lien « fridge » → Nutrition côté Cuisine", await J("S.tab") == "fridge" and await J("document.querySelector('#nav .on')?.dataset.v") == "nutrition")
-      check("glisser : 6 vues dans l'ordre de la barre", await J("SWIPE_TABS") == ["home", "today", "fridge", "workout", "progress", "explore"], await J("SWIPE_TABS"))
-      for v, lab in [("coach", "Coach"), ("profile", "Profil")]:
+      check("glisser : les vues dans l'ordre de la barre, puis les trois parties du Profil", await J("SWIPE_TABS") == ["home", "today", "fridge", "workout", "explore", "profile", "progress", "amis"], await J("SWIPE_TABS"))
+      for v, lab, on in [("coach", "Coach", "home"), ("profile", "Profil", "profile")]:
         await J(f"(() => {{ ACT.tab({{ dataset: {{ v: '{v}' }} }}); return 1; }})()")
-        check(f"{lab} : Accueil reste allumé", await J("document.querySelector('#nav .on')?.dataset.v") == "home")
+        check(f"{lab} : {on} allumé", await J("document.querySelector('#nav .on')?.dataset.v") == on)
       await click("#nav [data-v=home]")
 
       # ===== A2 : Accueil =====
@@ -166,12 +166,12 @@ async def main():
       # ===== A3 : Amis =====
       await click(".xamis")
       t = await txt()
-      check("page Amis : « ‹ » et titre", await J("S.tab") == "amis" and "Amis" in t and await pg.locator(".amhead [data-act=amisBack]").count() == 1)
-      check("Amis pas actifs : état vide honnête", "Ajoute un ami avec son code" in t and await pg.locator(".amcard").count() == 0, t[:200])
+      check("page Amis = Profil › Communauté (29/12) : les trois parties, pas de « ‹ »", await J("S.tab") == "amis" and "Communauté" in t and await pg.locator(".pfseg").count() == 1 and await pg.locator("[data-act=amisBack]").count() == 0)
+      check("Amis pas actifs : état vide honnête (« La communauté arrive bientôt », 29/12)", "La communauté arrive bientôt" in t and await pg.locator(".amcard").count() == 0, t[:200])
       check("Amis pas actifs : pas de « ＋ Inviter » qui ne marcherait pas", await pg.locator("[data-act=frInvite]").count() == 0)
-      check("Accueil allumé sur la page Amis", await J("document.querySelector('#nav .on')?.dataset.v") == "home")
+      check("Profil allumé sur la page Amis (Communauté)", await J("document.querySelector('#nav .on')?.dataset.v") == "profile")
       await shot("a3-amis-vide.png")
-      await click(".amhead [data-act=amisBack]"); check("« ‹ » revient d'où on vient (Explorer)", await J("S.tab") == "explore")
+      await click("#nav [data-v=explore]"); check("la barre ramène à Explorer", await J("S.tab") == "explore")
       # adaptateur prêt pour friends.js (faux amis injectés par le test seulement)
       await J(FAKE_FR)
       feed = await J("amisFeed()")

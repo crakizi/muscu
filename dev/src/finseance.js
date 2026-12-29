@@ -56,7 +56,7 @@ function fsGo(at) {
   const w = liveWorkout(); if (!w) return false; const id = w._id, J = { before: {}, draft: clone(S.draft || {}), id }, U = uncheckedInfo(), r = liveChanges(), lines = fsLines(w, U, r);
   S.sheet = null; renderSheet(); koHide(); fsJ = J;
   try { finishLive(false, "rm"); if (at) fsEndAt(id, at); } finally { fsJ = null; }
-  const o = Store.get(id); if (!o || o.live) return false;
+  const o = Store.get(id); if (!o || o.live) return false; fsMark(J);
   if (S.fin && S.fin.id === id && S.tab === "fin") { // le bilan (finvue.js) : la carte déjà ouverte, « Annuler » 10 secondes, « Ce qu'il restait » fermé
     ckOpen(id); Object.assign(S.fin, { J, lines, on: {}, open: false, end: o.end, undo: Date.now() + FS.undoMs }); S.pt = { id, from: "fin", i: 0, y: 0 }; render(); window.scrollTo(0, 0); fsNew = performance.now();
   } else render(); // séance d'un jour passé notée après coup : pas de bilan imposé, comme avant
@@ -69,6 +69,11 @@ document.addEventListener("click", ev => { if (S.tab === "fin" && performance.no
 function fsEndAt(id, at) { const o = clone(Store.get(id)); if (!o || o.live) return; o.end = at; (o.pauses || []).forEach(p => { if (!p.b || p.b > at) p.b = Math.max(p.a, at); }); Store.set(id, o); }
 // une case de « Ce qu'il restait » a changé : on revient à l'état d'avant « Terminer », puis la fin est rejouée avec les cases cochées.
 // Même identifiant, même heure de fin : toujours une seule séance. Les règles restent celles de finishLive.
+// L'autre appareil a changé la séance finie (ou le programme) pendant le bilan : la rejouer remettrait notre ancienne copie par-dessus.
+// On compare donc à ce que NOTRE fin a écrit (ordre des clés ignoré : la synchro peut le changer) ; différent = on ne touche à rien.
+const fsSig = v => (Array.isArray(v) ? `[${v.map(fsSig)}]` : v && typeof v === "object" ? `{${Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => k + ":" + fsSig(v[k]))}}` : JSON.stringify(v) || "null");
+const fsMark = J => { J.after = {}; [J.id, "program"].forEach(k => { if (k in J.before) J.after[k] = fsSig(Store.docs[k]); }); };
+const fsMoved = J => !!J.after && Object.keys(J.after).some(k => fsSig(Store.docs[k]) !== J.after[k]);
 function fsReplay() {
   const f = S.fin, J = f && f.J; if (!J) return; const on = f.on || {}, L = f.lines || [], y = window.scrollY;
   fsJ = J;
@@ -80,7 +85,7 @@ function fsReplay() {
     finishLive(K.length ? K : false, "rm");
     const o = clone(Store.get(f.id)); if (o && !o.live) { o.end = f.end; (o.pauses || []).forEach(p => { if (p.b > f.end) p.b = Math.max(p.a, f.end); }); if (Object.keys(C).length) o.carryOut = C; else delete o.carryOut; Store.set(f.id, o); }
   } finally { fsJ = null; }
-  ckOpen(f.id); S.fin = Object.assign(S.fin && S.fin.id === f.id ? S.fin : {}, f, { msg: (S.fin || f).msg || "" });
+  fsMark(J); ckOpen(f.id); S.fin = Object.assign(S.fin && S.fin.id === f.id ? S.fin : {}, f, { msg: (S.fin || f).msg || "" });
   if (f.x) { render(); return; } // appli iPhone : son propre écran (FSX), la page web ne bouge pas
   S.tab = "fin"; S.sheet = null; render(); window.scrollTo(0, y);
 }
@@ -116,13 +121,14 @@ const FS_HALF = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="tr
 const FS_CHEV = '<svg class="frchev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const fsUndoOn = () => !!(S.fin && S.fin.J && S.fin.undo && Date.now() < S.fin.undo);
 function fsUndoHTML() {
+  if (S.fin && Store.full) return `<div class="fundo" role="alert"><span class="grow"><b>Pas encore enregistrée</b><small>Le stockage de l'appareil est plein. Fais de la place, puis réessaie.</small></span><button data-act="fsRetry">Réessayer</button></div>`; // jamais « enregistrée » si l'écriture a échoué
   if (!fsUndoOn()) return ""; const left = S.fin.undo - Date.now();
   return `<div class="fundo" role="status"><span class="fuok">${FS_OK}</span><b class="grow">Séance enregistrée</b><button data-act="finUndo">Annuler</button><i style="animation-duration:${FS.undoMs}ms;animation-delay:-${FS.undoMs - left}ms"></i></div>`;
 }
 let fsUndoT = 0;
 function fsUndoArm() { clearTimeout(fsUndoT); if (fsUndoOn()) fsUndoT = setTimeout(fsUndoOff, S.fin.undo - Date.now() + 30); }
 // « Annuler » n'est plus proposé : 10 secondes passées, « Partager », « Terminé » ou appli quittée
-function fsUndoOff() { clearTimeout(fsUndoT); if (S.fin) S.fin.undo = 0; $$(".fundo").forEach(x => x.remove()); }
+function fsUndoOff() { clearTimeout(fsUndoT); if (S.fin) S.fin.undo = 0; if (!Store.full) $$(".fundo").forEach(x => x.remove()); }
 function fsRestHTML() {
   const f = S.fin, L = f && f.J && finResteOn() ? f.lines || [] : []; if (!L.length) return ""; const th = id => (id && typeof svThumb === "function" ? `<span class="svth">${svThumb(id, exImgOf(id))}</span>` : `<span class="svth frno" aria-hidden="true"></span>`);
   return `<div class="frest ${f.open ? "open" : ""}"><button class="frhead" data-act="frOpen" aria-expanded="${!!f.open}"><b class="grow">Ce qu'il restait</b>${FS_CHEV}</button>
@@ -167,6 +173,7 @@ const fsBigSheet = () => { const b = S.fsBig; if (!b) return "";
 // une case de « Ce qu'il restait » : cochée ou décochée. Chiffre énorme pas confirmé : rien ne change, on rend la question à poser
 function fsTogKey(key, okd) {
   const f = S.fin, l = (f.lines || []).find(x => x.key === key); f.on = f.on || {};
+  if (fsMoved(f.J)) { f.lines = []; f.moved = true; f.undo = 0; if (!f.x) { render(); toast("Séance changée sur un autre appareil : on garde ces changements."); } return null; }
   if (f.on[key]) delete f.on[key]; else { const b = !okd && l && l.k === "done" ? fsBig(Store.get(f.id), l.i, l.vals) : null; if (b) return b; f.on[key] = true; }
   fsReplay(); return null;
 }
@@ -216,6 +223,7 @@ Object.assign(ACT, {
     const f = S.fin; if (!f || !f.J || !fsUndoOn() || liveWorkout()) return; clearTimeout(fsUndoT); fsRestore(f.J);
     S.draft = f.J.draft; S.fin = null; S.pt = null; S.sheet = null; S.tab = "workout"; render(); window.scrollTo(0, 0); toast("La séance continue"); },
   frOpen: () => { if (!S.fin) return; S.fin.open = !S.fin.open; render(); },
+  fsRetry: () => { if (!Store.persist()) return toast("Toujours pas de place sur l'appareil."); render(); toast("Séance enregistrée"); },
   frTog: el => { const f = S.fin; if (!f || !f.J) return; const k = el.dataset.v, b = fsTogKey(k); if (b) { S.fsBig = Object.assign(b, { key: k }); openSheet(fsBigSheet); } },
   fcPhoto: () => { if (S.fin) S.fin.coul = false; ACT.cpOpen(); },
   fcCoul: () => { if (!S.fin) return; S.fin.coul = !S.fin.coul; render(); },
@@ -238,14 +246,14 @@ const FSX = {
   // quelle fenêtre avant de finir : « Déjà fini ? » (early), « On s'arrête là ? » (left) ou aucune (go)
   ask() { const w = liveWorkout(); if (!w) return null; const n = fsLeft(w); return { k: fsEarly(w) ? "early" : n ? "left" : "go", n, min: Math.floor(wDurMs(w) / 60000), name: w.name || "" }; },
   state() { const f = S.fin, o = f && Store.get(f.id); if (!f || !f.x || !o || o.live) return null;
-    return { ok: true, id: f.id, past: !!f.past, kcal: typeof workoutKcal === "function" ? Math.round(workoutKcal(o)) : null, undoMs: fsUndoOn() ? f.undo - Date.now() : 0,
+    return { ok: true, id: f.id, past: !!f.past, kcal: typeof workoutKcal === "function" ? Math.round(workoutKcal(o)) : null, undoMs: fsUndoOn() ? f.undo - Date.now() : 0, full: !!Store.full, moved: !!f.moved,
       lines: (finResteOn() ? f.lines || [] : []).map(l => ({ key: l.key, k: l.k, id: l.id || null, img: l.id && exImgOf(l.id) ? exImg(exImgOf(l.id), 0) : null, t: l.t, s: l.s, on: !!(f.on || {})[l.key] })) }; },
   // « Terminer » : enregistrée tout de suite. at : l'heure de fin choisie (séance oubliée)
   go(at) {
     const w = liveWorkout(); if (!w) return null; const id = w._id, past = !!w.past, J = { before: {}, draft: clone(S.draft || {}), id }, U = uncheckedInfo(), r = liveChanges(), lines = fsLines(w, U, r);
     koHide(); fsJ = J; try { finishLive(false, "rm"); if (at) fsEndAt(id, at); } finally { fsJ = null; }
     const o = Store.get(id); if (!o || o.live) return { ok: !liveWorkout(), id: null, past, kcal: null, undoMs: 0, lines: [] }; // séance vide : pas gardée, comme avant
-    S.fin = { id, J, lines, on: {}, open: false, end: o.end, undo: past ? 0 : Date.now() + FS.undoMs, x: true, past, msg: "" }; return FSX.state();
+    fsMark(J); S.fin = { id, J, lines, on: {}, open: false, end: o.end, undo: past ? 0 : Date.now() + FS.undoMs, x: true, past, msg: "" }; return FSX.state();
   },
   // une case de « Ce qu'il restait ». big : chiffre énorme, rien n'est coché tant que l'appli n'a pas reposé la question (ok)
   tog(key, ok) { const f = S.fin; if (!f || !f.x || !f.J || !(f.lines || []).some(l => l.key === key)) return FSX.state(); const big = fsTogKey(key, ok); return big ? Object.assign(FSX.state(), { big }) : FSX.state(); },
@@ -256,6 +264,8 @@ const FSX = {
   // « Partager », « Terminé », appli quittée : plus d'« Annuler » ; « Terminé » : plus rien à cocher non plus
   lock() { if (S.fin && S.fin.x) S.fin.undo = 0; return true; },
   close() { if (S.fin && S.fin.x) S.fin = null; return true; },
+  // stockage plein : on réessaie d'écrire ; vrai = enregistrée
+  retry() { return Store.persist(); },
   drop() { return fsDrop0(); },
   back() { const ok = fsBack0(); if (ok) render(); return ok; },
   // 3 h sans série : l'heure de la dernière série, sinon rien

@@ -19,7 +19,7 @@ const RG_P = {
   down: '<path d="M12 3v12M7 10.5l5 5 5-5M5 20.5h14"/>', up: '<path d="M12 16V4M7 8.5l5-5 5 5M5 20.5h14"/>', table: '<rect x="4" y="4.5" width="16" height="15" rx="2"/><path d="M4 9.5h16M4 14.5h16M10 4.5v15"/>', out: '<path d="M13 4H6v16h7M10 12h11M17.5 8.5 21 12l-3.5 3.5"/>', key: '<circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7 20 3M16 7l3 3"/>', goal: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', check: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5.5-6.5"/>', cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H4c0 3 1 4.5 3.3 5M17 5.5h3c0 3-1 4.5-3.3 5M12 14v3.5M8.5 20.5h7M10 17.5h4"/>', voice: '<path d="M4 5h16v11h-9l-4 4v-4H4zM8 10.5h8"/>', music: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>', ruler: '<path d="M12 3v18M8.5 6.5 12 3l3.5 3.5M8.5 17.5 12 21l3.5-3.5"/>'
 };
 const rgIc = k => `<svg class="rgic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RG_P[k] || ""}</svg>`;
-const pfGearHTML = () => `<button class="rggear" data-act="rgOpen" aria-label="Réglages">${rgIc("gear")}</button>`; // lue aussi par l'onglet Profil
+const pfGearHTML = () => `<button class="rggear" data-act="rglOpen" aria-label="Réglages">${rgIc("gear")}</button>`; // lue aussi par l'onglet Profil
 
 // ---------- enregistrer, avec « Annuler » ----------
 let rgUndoT = 0;
@@ -80,7 +80,7 @@ const RG_PAGES = {
       { id: "barres", ic: "disc", l: "Barres et disques", v: barKg("barre") ? uWTxt(barKg("barre")) : "", sels: rgBars(), kw: "poids des barres" },
       { id: "wustats", ic: "chart", l: "Compter l'échauffement", info: "Allumé : les séries d'échauffement comptent aussi dans le volume et les records.", on: !!p.wuStats, kw: "stats volume records", set: v => rgSave(v ? "l'échauffement compte" : "l'échauffement ne compte pas", { wuStats: v }) },
       { id: "ecartes", ic: "minus", l: "Exercices écartés", v: bn ? String(bn) : "Aucun", to: "ecartes", kw: "masqués ne plus me le proposer" }] }]; } },
-  ecartes: { t: "Exercices écartés", up: "seance", s: () => [], html: () => { const L = [...banned()]; return L.length ? `<div class="rgcard">${L.map(id => `<div class="rgrow st"><span class="rgl"><b>${esc(getEx(id).name)}</b></span><button class="rgbtn" data-act="rgUnban" data-v="${esc(id)}">Remettre</button></div>`).join("")}</div>${rgFoot("Ils ne te sont plus proposés, et sont remplacés dans tes programmes.")}` : rgFoot("Aucun exercice écarté. Pendant une séance, « Ne plus me le proposer » les range ici."); } },
+  ecartes: { t: "Exercices écartés", up: "seance", s: () => [], html: () => { const L = [...banned()]; return L.length ? `<div class="rgcard">${L.map(id => `<div class="rglrow st"><span class="rgl"><b>${esc(getEx(id).name)}</b></span><button class="rgbtn" data-act="rgUnban" data-v="${esc(id)}">Remettre</button></div>`).join("")}</div>${rgFoot("Ils ne te sont plus proposés, et sont remplacés dans tes programmes.")}` : rgFoot("Aucun exercice écarté. Pendant une séance, « Ne plus me le proposer » les range ici."); } },
   repos: { t: "Repos", up: "seance", s: () => [
     { r: [{ id: "reposprof", l: "Durée du repos", v: restCfg().nom, nu: true, opts: REST_PROF.map(x => [x[0], x[1]]), cur: restCfg().prof, seg: true, kw: "court normal long", set: v => rgSave(`repos ${REST_PROF.find(x => x[0] === v)[1].toLowerCase()}`, { restPro: v, restVals: null }) }] },
     { r: [rgRestRow("gros", "halt", "Gros exercices", "gros", "squat développé"), rgRestRow("petit", "minus", "Petits exercices", "petit", "isolation"), rgRestRow("monte", "steps", "Montée en charge", "monte", "échauffement")] },
@@ -162,20 +162,20 @@ function rgSelHTML(x) {
   return `<div class="rgsr"><b>${x.l}</b>${S.rgOwn === x.id ? rgNumHTML(x.id, x.num) : `<select data-sel="${x.id}" aria-label="${esc(x.l)}">${x.opts.map(([v, l]) => `<option value="${esc(v)}" ${v === x.cur ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`}</div>`;
 }
 function rgOptsHTML(r) {
-  const b = ([v, l]) => `<button role="radio" aria-checked="${String(v) === String(r.cur)}" class="${String(v) === String(r.cur) ? "on" : ""}" data-act="rgPick" data-id="${r.id}" data-v="${esc(v)}">${esc(l)}</button>`;
+  const b = ([v, l]) => `<button role="radio" aria-checked="${String(v) === String(r.cur)}" class="${String(v) === String(r.cur) ? "on" : ""}" data-act="rglPick" data-id="${r.id}" data-v="${esc(v)}">${esc(l)}</button>`;
   return `<div class="${r.seg ? "segtabs rgseg" : "rgchips"}" role="radiogroup" aria-label="${esc(r.l)}">${r.opts.map(b).join("")}</div>`;
 }
 function rgRowHTML(r) {
-  if (r.hid) return ""; if (r.nu) return r.sels ? `<div class="rgsub nu">${r.sels.map(rgSelHTML).join("")}</div>` : `<div class="rgnu">${rgOptsHTML(r)}</div>`;
+  if (r.hid) return ""; if (r.nu) return r.sels ? `<div class="rglsub nu">${r.sels.map(rgSelHTML).join("")}</div>` : `<div class="rgnu">${rgOptsHTML(r)}</div>`;
   const can = r.opts || r.num || r.sels || r.txt, op = can && S.rgO === r.id, sw = r.set && "on" in r, i = r.info && r.act !== "rgInfo" ? `<button class="rgi" data-act="rgInfo" data-v="${r.id}" aria-label="${esc(`${r.l}, explication`)}">i</button>` : "";
   const at = r.st || r.soon || sw ? "" : `data-act="${r.to ? "rgTo" : r.act || "rgFold"}" data-v="${esc(r.av || r.to || r.id)}"${r.open ? ` data-o="${r.open}"` : ""} role="button" tabindex="0"${can ? ` aria-expanded="${!!op}"` : ""}`;
-  const right = sw ? rgTog(r.on, `data-act="rgSw" data-v="${r.id}"`, r.l) : r.soon ? `<span class="rgsoon">bientôt</span>` : `<span class="rgv">${esc(r.v || "")}</span>${r.st ? "" : `<span class="rgch${op ? " op" : ""}" aria-hidden="true">›</span>`}`;
-  return `<div class="rgrow${r.st || r.soon || sw ? " st" : ""}" data-id="${r.id}" ${at}>${r.ic ? rgIc(r.ic) : ""}<span class="rgl"><b>${esc(r.l)}</b></span>${i}${right}</div>${op ? `<div class="rgsub">${r.txt ? `<p>${esc(r.txt)}</p>` : ""}${r.sels ? r.sels.map(rgSelHTML).join("") : ""}${r.opts ? rgOptsHTML(r) : ""}${r.num ? rgNumHTML(r.id, r.num) : ""}</div>` : ""}`;
+  const right = sw ? rgTog(r.on, `data-act="rgSw" data-v="${r.id}"`, r.l) : r.soon ? `<span class="rglsoon">bientôt</span>` : `<span class="rgv">${esc(r.v || "")}</span>${r.st ? "" : `<span class="rgch${op ? " op" : ""}" aria-hidden="true">›</span>`}`;
+  return `<div class="rglrow${r.st || r.soon || sw ? " st" : ""}" data-id="${r.id}" ${at}>${r.ic ? rgIc(r.ic) : ""}<span class="rgl"><b>${esc(r.l)}</b></span>${i}${right}</div>${op ? `<div class="rglsub">${r.txt ? `<p>${esc(r.txt)}</p>` : ""}${r.sels ? r.sels.map(rgSelHTML).join("") : ""}${r.opts ? rgOptsHTML(r) : ""}${r.num ? rgNumHTML(r.id, r.num) : ""}</div>` : ""}`;
 }
 const rgSecHTML = s => { const h = s.r.map(rgRowHTML).join(""); return h ? `${s.h ? `<h2 class="rgh">${s.h}</h2>` : ""}<div class="${s.r[0].nu && s.r[0].seg ? "" : "rgcard"}">${h}</div>${s.f ? rgFoot(s.f) : ""}` : ""; };
 function viewReglages() {
   const k = RG_PAGES[S.rgP] ? S.rgP : (S.rgP = "main"), P = RG_PAGES[k], secs = rgSecs(k).map(rgSecHTML).join("");
-  return `${statusBanner()}<div class="rgpage"><div class="rghd"><button class="ghost amback" data-act="rgBack" aria-label="Retour">‹</button><h1>${P.t}</h1></div>
+  return `${statusBanner()}<div class="rgpage"><div class="rghd"><button class="ghost amback" data-act="rglBack" aria-label="Retour">‹</button><h1>${P.t}</h1></div>
     ${k === "main" ? `<label class="rgq">${rgIc("search")}<input id="rgQ" type="search" autocomplete="off" placeholder="Rechercher un réglage" aria-label="Rechercher un réglage" value="${esc(S.rgQ || "")}"></label>` : ""}
     <div id="rgList">${k === "main" && (S.rgQ || "").trim() ? rgFoundHTML(S.rgQ) : P.html ? P.html(secs) : secs}</div></div>`;
 }
@@ -191,7 +191,7 @@ function rgFoundHTML(q) {
   const ws = rgLow(q).split(/\s+/).filter(Boolean), tt = s => (typeof t === "function" ? t(s) : s), sc = x => { const l = rgLow(x.l) + " " + rgLow(tt(x.l)), all = `${l} ${rgLow(x.kw)} ${rgLow(x.w)} ${rgLow(x.w.split(" › ").map(tt).join(" "))}`; return ws.every(w => l.includes(w)) ? 2 : ws.every(w => all.includes(w)) ? 1 : 0; };
   const L = rgIndex().map(x => [sc(x), x]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, 20).map(x => x[1]);
   if (!L.length) return rgFoot("Aucun réglage trouvé. Essaie un autre mot.");
-  return `<h2 class="rgh">${L.length} résultat${L.length > 1 ? "s" : ""}</h2><div class="rgcard">${L.map(x => `<div class="rgrow" role="button" tabindex="0" data-act="rgTo" data-v="${x.p}" data-o="${x.o}"${x.mo ? ' data-mo="1"' : ""}>${rgIc(x.ic)}<span class="rgl"><b>${esc(x.l)}</b>${x.w ? `<small>${x.w.split(" › ").map(y => `<span>${esc(y)}</span>`).join(" › ")}</small>` : ""}</span><span class="rgv">${esc(x.v)}</span><span class="rgch" aria-hidden="true">›</span></div>`).join("")}</div>`;
+  return `<h2 class="rgh">${L.length} résultat${L.length > 1 ? "s" : ""}</h2><div class="rgcard">${L.map(x => `<div class="rglrow" role="button" tabindex="0" data-act="rgTo" data-v="${x.p}" data-o="${x.o}"${x.mo ? ' data-mo="1"' : ""}>${rgIc(x.ic)}<span class="rgl"><b>${esc(x.l)}</b>${x.w ? `<small>${x.w.split(" › ").map(y => `<span>${esc(y)}</span>`).join(" › ")}</small>` : ""}</span><span class="rgv">${esc(x.v)}</span><span class="rgch" aria-hidden="true">›</span></div>`).join("")}</div>`;
 }
 
 // ---------- Sons et vibrations ----------
@@ -200,7 +200,7 @@ const SND_KEY = { alert: "restAlert", count: "restCount" };
 function sndAmb(c = sndCfg()) { return Object.keys(SND_AMB).find(k => Object.entries(SND_AMB[k]).every(([x, v]) => c[x] === v) && c.restVib && c.setVib && c.recVib) || ""; }
 function sonsHTML() {
   const c = sndCfg(), a = sndAmb(c), op = !!S.rgMo, rd = (k, on, ic, lab) => `<button class="rgrd${on ? " on" : ""}" role="switch" aria-checked="${on}" aria-label="${lab}" data-act="rgSnd" data-k="${k}">${rgIc(ic === "sound" && !on ? "mute" : ic)}</button>`;
-  const mom = (ic, t, d, s, v, more = "") => `<div class="rgmom"><div class="rgrow st">${rgIc(ic)}<span class="rgl"><b>${t}</b><small>${d}</small></span>${rd(s[0], s[1], "sound", `${t}, son`)}${rd(v[0], v[1], "vibr", `${t}, vibration`)}</div>${more}</div>`;
+  const mom = (ic, t, d, s, v, more = "") => `<div class="rgmom"><div class="rglrow st">${rgIc(ic)}<span class="rgl"><b>${t}</b><small>${d}</small></span>${rd(s[0], s[1], "sound", `${t}, son`)}${rd(v[0], v[1], "vibr", `${t}, vibration`)}</div>${more}</div>`;
   const plus = (k, on, l) => `<button class="rgplus${on ? " on" : ""}" role="switch" aria-checked="${on}" data-act="rgSnd" data-k="${k}">${l}</button>`;
   return `${c.off ? `<div class="sndoff" role="status"><span class="sm">Tous les sons et vibrations sont coupés.</span><button class="small" data-act="sndAllOn">Remettre</button></div>` : ""}<div class="${c.off ? "snddim" : ""}" ${c.off ? "inert" : ""}>
     <div role="radiogroup" aria-label="Ambiance">${[["silencieux", "vibr", "Silencieux", "seulement des vibrations"], ["simple", "bell", "Simple", "une sonnerie à la fin du repos, et pour un record"], ["guide", "voice", "Guidé", "en plus : le décompte 5, 4, 3, 2, 1 et la voix"]].map(([k, ic, t, d]) => rgCard("rgAmb", k, a === k, ic, t, d)).join("")}</div>
@@ -211,22 +211,22 @@ function sonsHTML() {
     ${op ? `<div class="rgcard">${mom("timer", "Fin du repos", "quand le repos est fini", ["alert", c.alert === "son"], ["restVib", c.restVib], `<div class="rgsl in">En plus</div><div class="rgpl">${plus("count", c.count, "5, 4, 3, 2, 1")}${plus("voice", c.voice, "Voix")}</div>`)}
       ${mom("check", "Série cochée", "quand tu coches", ["setSnd", c.setSnd], ["setVib", c.setVib])}${mom("cup", "Record battu", "quand tu fais mieux", ["recSnd", c.recSnd], ["recVib", c.recVib])}</div>` : ""}
     ${rgFoot(inExpo() ? "Le son passe par-dessus ta musique sans la couper : elle baisse 2 s, puis revient." : "Sur le web, le son et la voix passent par-dessus ta musique (le navigateur ne peut pas la baisser). Les vibrations ne marchent que sur Android.")}
-    <div class="rgcard"><div class="rgrow st" data-id="sbtn">${rgIc("vibr")}<span class="rgl"><b>Vibration des boutons</b></span>${rgTog(c.btnVib, 'data-act="rgSnd" data-k="btnVib"', "Vibration des boutons")}</div></div></div>
+    <div class="rgcard"><div class="rglrow st" data-id="sbtn">${rgIc("vibr")}<span class="rgl"><b>Vibration des boutons</b></span>${rgTog(c.btnVib, 'data-act="rgSnd" data-k="btnVib"', "Vibration des boutons")}</div></div></div>
     ${c.off ? "" : `<button class="ghost sndcut" data-act="sndAllOff">Couper tous les sons et vibrations</button>`}`;
 }
 
 // ---------- aller et revenir ----------
 function rgGo(page, open) { if (S.tab !== "rappel") (S.rgB = S.rgB || []).push({ tab: S.tab, p: S.tab === "reglages" ? S.rgP : "", o: S.rgO, y: window.scrollY }); S.tab = "reglages"; S.rgP = page; S.rgO = open || ""; S.rgOwn = ""; S.sheet = null; render(); window.scrollTo(0, 0); }
 Object.assign(ACT, {
-  rgOpen: () => { S.rgB = []; S.rgQ = ""; rgGo("main"); },
-  rgTo: el => { if (el.dataset.mo) S.rgMo = true; const o = el.dataset.o || ""; rgGo(el.dataset.v, o); const r = o && document.querySelector(`.rgrow[data-id="${o}"]`); if (r) { r.classList.add("found"); r.scrollIntoView({ block: "center" }); } },
-  rgBack: () => { const b = (S.rgB || []).pop(), up = (RG_PAGES[S.rgP] || {}).up; S.rgOwn = "";
+  rglOpen: () => { S.rgB = []; S.rgQ = ""; rgGo("main"); },
+  rgTo: el => { if (el.dataset.mo) S.rgMo = true; const o = el.dataset.o || ""; rgGo(el.dataset.v, o); const r = o && document.querySelector(`.rglrow[data-id="${o}"]`); if (r) { r.classList.add("found"); r.scrollIntoView({ block: "center" }); } },
+  rglBack: () => { const b = (S.rgB || []).pop(), up = (RG_PAGES[S.rgP] || {}).up; S.rgOwn = "";
     if (b && b.tab !== "reglages") { S.tab = b.tab; } else if (b) { S.rgP = b.p; S.rgO = b.o; } else if (up && up !== "profile") { S.rgP = up; S.rgO = ""; } else S.tab = "profile";
     render(); window.scrollTo(0, b ? b.y || 0 : 0); },
   rgFold: el => { S.rgO = S.rgO === el.dataset.v ? "" : el.dataset.v; S.rgOwn = ""; render(); },
   rgInfo: el => { const r = rgFind(el.dataset.v); if (r) openSheet(() => `<h2 style="margin:4px 0 8px">${esc(r.l)}</h2><p class="rgexp">${esc(r.info)}</p><button style="width:100%;margin-top:8px" data-act="closeSheet">Compris</button>`); },
   rgSw: el => { const r = rgFind(el.dataset.v); if (r) r.set(!r.on); },
-  rgPick: el => { const r = rgFind(el.dataset.id), v = el.dataset.v; if (!r) return; if (!("num" in r) && !r.nu) S.rgO = ""; if (String(r.cur) === v) return render(); r.set(v); },
+  rglPick: el => { const r = rgFind(el.dataset.id), v = el.dataset.v; if (!r) return; if (!("num" in r) && !r.nu) S.rgO = ""; if (String(r.cur) === v) return render(); r.set(v); },
   rgGoal: el => { const v = el.dataset.v; if (v !== profile().goal) rgSave(RG_GOALS.find(x => x[0] === v)[1].toLowerCase(), { goal: v }); },
   rgUnban: el => { const id = el.dataset.v, old = clone(Store.get("program", {}).banned || []); rgDo(`${getEx(id).name}, de nouveau proposé`, () => unbanEx(id), () => { const d = clone(Store.get("program", {})); d.banned = [...new Set([...(d.banned || []), ...old.filter(x => x === id)])]; Store.set("program", d); }); },
   rgAmb: el => { const o = {}, A = SND_AMB[el.dataset.v]; Object.keys(A).forEach(k => { o[SND_KEY[k] || k] = A[k]; }); Object.assign(o, { restVib: true, setVib: true, recVib: true }); if (A.voice) o.voiceAsked = true;
@@ -249,7 +249,7 @@ document.addEventListener("change", ev => { const el = ev.target; if (!el || !el
 document.addEventListener("input", ev => { if (ev.target && ev.target.id === "rgQ") { S.rgQ = ev.target.value; const L = $("#rgList"); if (L) L.innerHTML = S.rgQ.trim() ? rgFoundHTML(S.rgQ) : rgSecs("main").map(rgSecHTML).join(""); } });
 document.addEventListener("keydown", ev => { const el = ev.target; if (!el || S.tab !== "reglages") return;
   if (ev.key === "Enter" && el.dataset && el.dataset.num) { ev.preventDefault(); el.blur(); }
-  else if ((ev.key === "Enter" || ev.key === " ") && el.classList && el.classList.contains("rgrow") && el.dataset.act) { ev.preventDefault(); el.click(); } });
+  else if ((ev.key === "Enter" || ev.key === " ") && el.classList && el.classList.contains("rglrow") && el.dataset.act) { ev.preventDefault(); el.click(); } });
 // les anciens écrans gardent leur nom (liens de l'app iPhone, rappels) et ouvrent la bonne page
 const RG_OLD = { rmuscu: "seance", sons: "sons", notifs: "notifs", unites: "langue" };
 function rgOldView(v) { S.tab = "reglages"; S.rgP = RG_OLD[v]; S.rgO = ""; return viewReglages(); }
@@ -265,6 +265,6 @@ function profilLignesHTML() {
       { id: "bilan", ic: "table", l: "Bilan de la semaine", act: "blOpen", av: "" }, { id: "checkins", ic: "list", l: "Check-ins", act: "checkinHist" }] },
     m !== "nutri" && { h: "Sport", r: [{ id: "entrainement", ic: "chart", l: "Mon entraînement", v: lv || "À remplir", to: "entrainement" }, { id: "salle", ic: "halt", l: "Ma salle", v: `${lieuNom(h, 2)}, ${sc.n} sur ${sc.tot}`, act: "msOpen" }, { id: "douleurs", ic: "heart", l: "Mes douleurs", v: n ? `${n} en cours` : "Aucune", act: "tab", av: "douleurs" }] },
     m !== "muscu" && { h: "Nutrition", r: [{ id: "profilnut", ic: "fork", l: "Mon profil nutrition", v: miss ? "À compléter" : "", act: "tab", av: "profilnut" }] },
-    { h: "Mon appli", r: [{ id: "mode", ic: "list", l: "Je m'en sers pour", v: { nutri: "Nutrition", both: "Les deux", muscu: "Muscu" }[m], seg: true, opts: [["nutri", "Nutrition"], ["both", "Les deux"], ["muscu", "Muscu"]], cur: m, setMode: true }], f: "Ça change seulement ce que tu vois sur l'Accueil et ici. Tes données sont gardées." }];
-  return `<div class="rgpage">${G.filter(Boolean).map(rgSecHTML).join("")}</div>`.replace(/data-act="rgPick" data-id="mode"/g, 'data-act="setAppMode"');
+    { h: "Mon appli", r: [{ id: "mode", ic: "list", l: "Je m'en sers pour", v: { nutri: "Nutrition", both: "Les deux", muscu: "Muscu" }[m], seg: true, opts: [["nutri", "Nutrition"], ["both", "Les deux"], ["muscu", "Muscu"]], cur: m, setMode: true }], f: "Ça change ce que tu vois sur l'Accueil et dans le Profil. Tes données sont gardées." }];
+  return `<div class="rgpage">${G.filter(Boolean).map(rgSecHTML).join("")}</div>`.replace(/data-act="rglPick" data-id="mode"/g, 'data-act="setAppMode"');
 }
