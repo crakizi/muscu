@@ -203,6 +203,21 @@ async def main():
       check("sans données : pas de bonne nouvelle inventée", await J("!document.querySelector('.pfnews')"))
       await A("ACT.pfMois()")
       check("sans données : le mois s'ouvre vide", await J("document.querySelectorAll('.pfc.ses').length") == 0)
+      # ---------- les blasons sans réseau (29/12) : jamais d'image cassée, la forme simple avec le nom du rang ----------
+      cx2 = await b.new_context(viewport={"width": 390, "height": 844}); p2 = await cx2.new_page(); e2 = []; p2.on("pageerror", lambda e: e2.append(str(e)))
+      await p2.route("**/rangs/**", lambda r: r.abort())
+      await p2.goto(base); await p2.evaluate("localStorage.setItem('muscu_lang', 'fr-FR')"); await p2.reload(); await p2.wait_for_timeout(500)
+      await p2.evaluate("S.tab = 'profile'; render()"); await p2.wait_for_timeout(500)
+      broken = "[...document.querySelectorAll('img.rgb')].filter(i => i.complete && !i.naturalWidth).length"
+      check("sans réseau, Moi : pas d'image cassée, le petit écusson est là", await p2.evaluate(broken) == 0 and await p2.evaluate("!!document.querySelector('.rgbadge .rgfb')"))
+      await p2.evaluate("ACT.rgOpen()"); await p2.wait_for_timeout(600)
+      check("sans réseau, Mon rang : forme simple avec le nom du rang", await p2.evaluate(broken) == 0 and await p2.evaluate("(document.querySelector('.rgcirc .rgfb') || {}).textContent") == "Bois")
+      await p2.evaluate("ACT.rgAll()"); await p2.wait_for_timeout(600)
+      await p2.evaluate("document.querySelectorAll('.rgstrip img').forEach(i => i.loading = 'eager')"); await p2.wait_for_timeout(800)
+      names = await p2.evaluate("[...document.querySelectorAll('.rgstrip .rgfb')].map(e => e.textContent)")
+      check("sans réseau, Tous les rangs : sept écussons nommés, le dernier secret", names == ["Bois", "Bronze", "Argent", "Or", "Platine", "Diamant", "?"] and await p2.evaluate(broken) == 0, names)
+      await p2.screenshot(path=SH + "9-rangs-sans-reseau.png")
+      check("sans réseau : aucune erreur JavaScript", not e2, e2[:3]); await cx2.close()
       check("aucune erreur JavaScript", not errs, errs[:3])
       await b.close()
   finally:

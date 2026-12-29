@@ -10,8 +10,8 @@ const rangsHidden = () => !!(profile().hideRanks);
 // les rangs prévus, selon « Mon app sert à » (aucun n'est calculé) : un par sport pratiqué dans l'app, la muscu par exercice, la nutrition
 function rangKinds() {
   const m = pfMode(), L = [];
-  if (m !== "nutri") L.push(["muscu", "🏋️", "Musculation", "un rang pour la muscu"], ["exos", "💪", "Par exercice", "un rang pour chaque exercice"]);
-  if (m !== "muscu") L.push(["nutri", "🥗", "Nutrition", "il montera quand tu notes tes repas"]);
+  if (m !== "nutri") L.push(["muscu", `<svg viewBox="0 0 24 24">${ICONS.workout}</svg>`, "Musculation", "un rang pour la muscu"], ["exos", `<svg viewBox="0 0 24 24">${ICONS.progress}</svg>`, "Par exercice", "un rang pour chaque exercice"]);
+  if (m !== "muscu") L.push(["nutri", PF_FORK, "Nutrition", "il montera quand tu notes tes repas"]);
   return L;
 }
 const rgBlason = (k, cls = "") => `<img class="rgb ${cls}" src="${rangImg(k)}" alt="" width="460" height="460" loading="lazy" decoding="async">`;
@@ -27,7 +27,7 @@ function pfRankBadgeHTML() { return rangsHidden() ? "" : `<button class="rgbadge
 
 // ---------- page « Mon rang » ----------
 function rgMonHTML() {
-  const rows = rangKinds().map(([k, ic, n, sub]) => `<div class="entry"><div class="row" style="gap:10px;align-items:center"><span class="rgic" aria-hidden="true">${ic}</span><div><div class="b">${n}</div><div class="xs mut">${sub}</div></div></div><span class="xs mut">bientôt</span></div>`).join("");
+  const rows = rangKinds().map(([k, ic, n, sub]) => `<div class="entry rgrow"><span class="pfi" aria-hidden="true">${ic}</span><div class="grow"><div class="b">${n}</div><div class="xs mut">${sub}</div></div><span class="xs mut">bientôt</span></div>`).join("");
   return `${statusBanner()}<div class="row pfmh"><button class="ghost amback" data-act="pfBack" aria-label="Retour">‹</button><h1 style="margin:0">Mon rang</h1></div>
     <div class="card rghero"><div class="rgcirc">${rgRing(0)}${rgBlason("bois", "shade")}</div>${rgStars(0)}
       <div class="b rgsoon">Les rangs arrivent bientôt</div><p class="xs rgsub">Tu n'as encore aucun rang : rien n'est compté pour l'instant.</p></div>
@@ -83,3 +83,11 @@ Object.assign(ACT, {
 (function () { const vP = viewProfile; viewProfile = function () { const h = vP.apply(this, arguments), a = "<h2>Apparence</h2>";
   if (S.tab !== "profile" || S.pfSub || h.indexOf(a) < 0) return h;
   return h.replace(a, a + `<div class="row between rgset"><span class="sm">Rangs</span><button class="chip ${rangsHidden() ? "" : "on"}" data-act="rgShow">${rangsHidden() ? "Cachés" : "Affichés"}</button></div>`); }; })();
+// sans réseau (blasons jamais encore vus) : l'image qui ne vient pas est remplacée par une forme simple d'écusson avec le nom du rang.
+// Une fois vus, ils restent sur l'appareil (le service worker les garde dans le cache des images, qui survit aux mises à jour).
+function rgFallback(img) {
+  const k = (img.getAttribute("src").match(/rang-([a-z]+)\.webp$/) || [])[1] || "bois", R = RANGS.find(r => r[0] === k) || RANGS[0], secret = img.classList.contains("secret");
+  const el = document.createElement("span"); el.className = img.className + " rgfb"; el.dataset.k = k; el.setAttribute("aria-hidden", "true");
+  el.innerHTML = `<b>${secret ? "?" : esc(R[1])}</b>`; img.replaceWith(el); if (typeof i18nTree === "function") try { i18nTree(el); } catch (e) {}
+}
+if (typeof document !== "undefined") document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && t.classList.contains("rgb")) rgFallback(t); }, true);
