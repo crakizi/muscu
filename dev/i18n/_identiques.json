@@ -395,7 +395,14 @@
   "Whisky",
   "{0} gal",
   "Format",
-  "Transparent"
+  "Transparent",
+  "Long",
+  "Recomposition",
+  "recomposition",
+  "Simple",
+  "simple",
+  "Version {0}",
+  "Version {s}"
  ],
  "es": [
   "Miel",
@@ -491,7 +498,9 @@
   "§Crunch",
   "§Thruster",
   "Pull-through",
-  "variante de {s}"
+  "variante de {s}",
+  "Simple",
+  "simple"
  ],
  "es-MX": [
   "Tortilla española",
@@ -640,7 +649,9 @@
   "Safran",
   "Tempeh",
   "Format",
-  "Transparent"
+  "Transparent",
+  "Version {0}",
+  "Version {s}"
  ],
  "it": [
   "Lun",

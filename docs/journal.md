@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 29/12/2026 — Muscu : la séance et les réglages, lot 3 sur 8, les réglages (branche `claude/seance-reglages`, pas publié)
+- **Une page Réglages**, ouverte par une roue en haut du Profil, avec une recherche. Chaque changement s'enregistre seul et peut s'annuler ; un petit i explique ce qui n'est pas évident. Le Profil est plus court.
+- **Nouveau** : repos Court, Normal ou Long ; « Il part quand je coche » ; Silencieux, Simple ou Guidé pour les sons ; vibration de fin de repos à part ; relances espacées, qu'on peut arrêter par un appui long.
+- **Pour les autres domaines** : les réglages de nutrition, de sons, de notifications et de compte sont maintenant dans `dev/src/reglages.js` (`RG_PAGES`). Écrire « Réglages › … » et plus « Profil › … » dans les textes ; ouvrir une page avec `rgGo('nutrition')`. Le calcul des calories n'a pas changé.
+- **Retiré** : « Jamais de pub ni de promo », l'aperçu animé du décompte, le bouton ▶ d'une sonnerie. Détails, tests et ce qui n'est pas encore montré : `docs/domaines/muscu.md` § 46.
+
 ## 29/12/2026 — Muscu : la séance et les réglages, lot 2 sur 8, la fin de la séance (branche `claude/seance-reglages`, pas publié)
 - **Règle** : la séance est enregistrée dès qu'on touche « Terminer », avant d'afficher le bilan, même si l'appli est quittée ou sans réseau. « Séance enregistrée · Annuler » reste 10 secondes et remet tout comme avant (séries, notes, chiffres tapés, records, calories, programme, profil), sans doublon.
 - **Une seule petite fenêtre** : « On s'arrête là ? » s'il reste des exercices ; « Déjà fini ? » à la place avant 5 minutes ou avec une seule série (Continuer, Terminer quand même, Effacer avec « Annuler » 5 secondes) ; aucune s'il ne reste rien. « Séance oubliée ? » au retour après 3 h sans série (Terminer à l'heure de la dernière série, Changer l'heure, Je m'entraîne encore).

@@ -449,7 +449,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V403 | 24/12 | séance corrigée : le titre et les chiffres de sa couverture suivent. Séance supprimée : la carte quitte la collection, et revient avec « Annuler ». | `domaines/muscu.md` § 43 |
 | V404 | 24/12 | « Mes cartes » : une ligne dans Progrès › Séances, seulement s'il y a au moins une carte ; toucher une pochette fermée l'ouvre. | `domaines/muscu.md` § 43 |
 | V406 | 24/12 | pas de code à scanner tant qu'il n'y a pas de page derrière. | `domaines/muscu.md` § 43 |
-| V501 | 29/12 | « PDC » (poids du corps) est affiché dans la case des kilos d'un exercice lesté sans charge ajoutée (lot 1). | `domaines/muscu.md` § 45 |
+| V512 | 29/12 | « PDC » (poids du corps) est affiché dans la case des kilos d'un exercice lesté sans charge ajoutée (lot 1). | `domaines/muscu.md` § 45 |
 | V502 | 29/12 | L'ancienne page « Partager » reste, ouverte depuis ⋯ d'une séance et « Mes cartes » ; le bilan, lui, partage directement. | `domaines/muscu.md` § 45 |
 | V503 | 29/12 | Android : l'image de la carte part par un outil officiel d'Expo (`expo-sharing`, 659 Ko de sources) ; l'iPhone garde son partage. | `domaines/muscu.md` § 45 |
 | V504 | 29/12 | Bilan : « N autres records · Voir › » reste sous la carte. | `domaines/muscu.md` § 45 |
@@ -460,6 +460,14 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V509 | 29/12 | Titres de la carte traduits par Claude dans les 4 autres langues : à relire par quelqu'un dont c'est la langue. | `domaines/muscu.md` § 45 |
 | V510 | 29/12 | « Effacer » dans « Déjà fini ? » : tout de suite, sans deuxième fenêtre, avec « Annuler » 5 secondes. | `domaines/muscu.md` § 45 |
 | V511 | 29/12 | Chiffre énorme (décision du 18/12) : « C'est bon ? » se pose aussi quand on touche « Cocher » du personnage ou « Je les ai faites » du bilan. Dans le bilan, l'autre bouton est « Annuler » (la case reste vide), pas « Corriger ». | `domaines/muscu.md` § 45 |
+| V513 | 29/12 | Repos : « Montée en charge » reste à 1:00 en Court et en Long. Le cahier ne le dit que pour Normal ; « 1:30 partout » est donc compris pour les gros et les petits exercices. | `domaines/muscu.md` § 46 |
+| V514 | 29/12 | Relances : prévues un an d'avance, puis elles s'arrêtent si l'appli n'est jamais rouverte. | `domaines/muscu.md` § 46 |
+| V515 | 29/12 | « Arrêter ces messages » (appui long) ouvre l'appli et éteint les relances ; elles se rallument dans Notifications. | `domaines/muscu.md` § 46 |
+| V516 | 29/12 | Une fonction qui n'existe pas encore n'a pas de ligne dans les Réglages (liste dans la fiche) ; elle arrive avec son lot. | `domaines/muscu.md` § 46 |
+| V517 | 29/12 | Icônes en trait à la place des emojis dans les Réglages et les lignes du Profil ; la carte foncée en haut du Profil reste. | `domaines/muscu.md` § 46 |
+| V518 | 29/12 | Choisir Silencieux, Simple ou Guidé rallume les vibrations coupées une par une. | `domaines/muscu.md` § 46 |
+| V519 | 29/12 | Les clés des photos et de l'analyse sont dans Compte et données, sur leur propre page. | `domaines/muscu.md` § 46 |
+| V535 | 29/12 | Textes écrits par Claude, à relire : les 6 questions fréquentes, les Nouveautés et les messages de relance. | `domaines/muscu.md` § 46 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |
