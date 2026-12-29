@@ -174,9 +174,12 @@ function PN() {
   const GAUFRES = [/ (?:[a-z]*mais|reis|getreide|eis|dinkel|knusper|knabber)waffel| waffel(?:keks|roll|horn|tut|geback|schnitt)| gefullte [a-z |]*waffel| (?:praline|riegel) [a-z |]*waffel| waffel mit [a-z]*fullung| waffle (?:biscuit|cone|base)| (?:rice|maize|corn) waffle| chocolate bar [a-z |]*waffle| tortitas? de (?:arroz|maiz|cereales) | (?:crispy|peking) duck | canard laque /, / (?:gaufre|crepe|pancake|waffle)s?(?= )/g];
   const PAIRES = {
     gluten: [[/ (?:lim|regens|strass|salz|wurz|augs|magde|frei|branden|mecklen|olden|vege|veggie)burger[a-z]* | hamburger (?:hackbeef|hackst|rauchfl|speck|pannf|labsk|aal)/, / hamburgers?(?= )/g], [/ (?:manzo|vitello|maiale|tacchino|ternera|vacuno|buey|cerdo|pavo) /, / hamburgers?(?= )/g], [/^ tamari(?:llo|nd)?[a-z]* /, / sauce soja(?= )/g]],
-    lait: [GAUFRES, [/ pizza(?:teig|boden|sauce)[a-z]* /, / pizzas?(?= )/g]], oeufs: [GAUFRES]
+    lait: [GAUFRES, [/ laits? (?:de |d )?(?:soja|avoine|amandes?|riz|coco) | (?:soy|soya|oat|almond|coconut|rice) milk | leche de (?:soja|soya|avena|almendras?|coco|arroz) | latte di (?:soia|mandorl[ae]|avena|riso|cocco) | (?:soja|hafer|mandel|kokos|reis)(?:milch|drink) /, GAUFRES[1]], [/ pizza(?:teig|boden|sauce)[a-z]* /, / pizzas?(?= )/g]], oeufs: [GAUFRES]
   };
   d.allergens.forEach(a => { if (SAUF[a.id]) (a.x = a.x || []).unshift(...(PAIRES[a.id] || []), ...new Set([].concat(...SAUF[a.id].split(", ").map(e => [e, e.replace(/ \|/g, "")])))); });
+  // plat annoncé végane, ou sans lait, sans œuf : les mots de recettes ne comptent pas (« Pancakes véganes ») ; ceux d'avant, si
+  const VEGAN = / (?:vegan[a-z]*|vegetalien[a-z]*) /;
+  LAIT.sauf = [VEGAN, / (?:sans (?:lait|produits? laitiers?)|sin leche|ohne milch|milchfrei[a-z]*|senza latte|dairy free|milk free) /]; OEUF.sauf = [VEGAN, / (?:sans oeufs?|sin huevos?|ohne eier?|eifrei[a-z]*|senza uov[ao]|egg free|eggless) /];
   return (PN.d = d);
 }
 // pays : réglage du profil s'il existe (lot L1, pays des aliments), sinon la région du téléphone (« fr-FR » → FR)
@@ -207,7 +210,8 @@ function pnMoins(s, x) {
 function pnHit(norm, w, x) {
   const s = " " + norm + " ", p = pnSansP(s), rx = pnRx(w); if (!rx.test(p)) return false;
   if ((x || []).some(e => e[0] === "!" && p.includes(" " + e.slice(1) + " "))) return false; // « !sans gluten » : annonce l'absence
-  return rx.test(pnSansP(pnMoins(s, x))) || (!!w.av && pnRx(w.av).test(pnMoins(p, x && x.av)));
+  const annonce = w.sauf && !/ (?:pas|non|not|no|nicht|kein|keine) (?:[a-z]+ ){0,2}(?:vegan|vegetalien)/.test(p) && w.sauf.some(r => r.test(p));
+  return (!annonce && rx.test(pnSansP(pnMoins(s, x)))) || (!!w.av && pnRx(w.av).test(pnMoins(p, x && x.av)));
 }
 // réglages actifs : groupes « je ne mange pas » (choisis, du régime, ou écrits), mots libres, groupes d'allergènes écrits (« gluten »), allergies
 function pnPrefs() {
