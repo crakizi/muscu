@@ -167,7 +167,7 @@ async def main():
       await click(".xamis")
       t = await txt()
       check("page Amis = Profil › Communauté (29/12) : les trois parties, pas de « ‹ »", await J("S.tab") == "amis" and "Communauté" in t and await pg.locator(".pfseg").count() == 1 and await pg.locator("[data-act=amisBack]").count() == 0)
-      check("Amis pas actifs : état vide honnête", "Ajoute un ami avec son code" in t and await pg.locator(".amcard").count() == 0, t[:200])
+      check("Amis pas actifs : état vide honnête (« La communauté arrive bientôt », 29/12)", "La communauté arrive bientôt" in t and await pg.locator(".amcard").count() == 0, t[:200])
       check("Amis pas actifs : pas de « ＋ Inviter » qui ne marcherait pas", await pg.locator("[data-act=frInvite]").count() == 0)
       check("Profil allumé sur la page Amis (Communauté)", await J("document.querySelector('#nav .on')?.dataset.v") == "profile")
       await shot("a3-amis-vide.png")

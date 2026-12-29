@@ -478,7 +478,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V499 | 28/12 | Italien à faire relire par une personne d'Italie avant une campagne. Points à vérifier : « military press » / « lento avanti » employés tous les deux ; « core » / « addome » ; « captain's chair » ; morceaux de viande (« magatello », « lombatello ») ; poissons rares ; « Zucca mantovana » / « Zucca gialla » pour potiron et citrouille | Langues |
 | V500 | 28/12 | Allergies : dans le doute, on alerte. Trois cas donnent une alerte de trop : deux produits du même nom et de la même marque avec des codes-barres différents ; un aliment fait maison du même nom qu'un produit scanné ; deux photos sans nom lu |
 
-### Profil et communauté (15)
+### Profil et communauté (18)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -497,6 +497,9 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V532 | 29/12 | Cacher les rangs : bouton en bas de « Mon rang » ; pour les revoir, Profil › Apparence › Rangs (en attendant la page Réglages du chantier de la séance) | `cahier profil et communauté (privé)`, `src/rangs.js` |
 | V533 | 29/12 | « Tes rangs » : Musculation et Par exercice (sport), Nutrition (nutrition), selon « Mon app sert à » ; les autres sports viendront avec eux. La liste des amis d'un rang dit seulement qu'ils apparaîtront quand les Amis seront ouverts | `cahier profil et communauté (privé)`, `src/rangs.js` |
 | V534 | 29/12 | Les blasons ne sont pas dans le fichier de l'app : ils se chargent à l'ouverture d'une page des rangs (environ 340 Ko les sept, une seule fois) ; sans réseau la première fois, ils ne s'affichent pas | `cahier profil et communauté (privé)`, `src/rangs.js` |
+| V535 | 29/12 | Progrès s'ouvre sur Corps, comme avant ; la silhouette « Cette semaine » en tête (maquette du 2e tour) n'est pas ajoutée, le cahier demandant de ne rien changer à Progrès | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V536 | 29/12 | Le jour touché dans le mois : « N repas » compte les repas différents quand chaque aliment a son repas ; sinon (aucun ou seulement certains) « N aliments notés » | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V537 | 29/12 | Communauté tant qu'Amis est éteint : « La communauté arrive bientôt » et « Tu pourras partager tes séances et tes recettes avec tes amis. », avec Kettle ; rien ne change quand Amis est allumé | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
 
 ### Programmes (5)
 

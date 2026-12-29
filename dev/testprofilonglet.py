@@ -82,6 +82,30 @@ async def main():
         check("les repas du jour ouvrent le journal de ce jour", await J("S.tab") == "today")
       else: check("un jour avec repas existe dans les données d'exemple", False)
 
+      # ---------- le jour touché : le bon chiffre de repas (29/12) ----------
+      k0 = await J("addDays(todayKey(), -2)")
+      mk = lambda E: f"Store.set('d-{k0}', {{ entries: {E}, acts: [] }}); S.tab = 'profile'; S.pfSub = 'mois'; S.pfMonth = monthOf(parseKey('{k0}').getTime()); S.pfDay = '{k0}'; render()"
+      row = "(document.querySelector('.pfsel [data-act=pfMeals] .b') || {}).textContent"
+      await A(mk("[{ name: 'Riz', kcal: 300, meal: 'Déjeuner' }, { name: 'Poulet', kcal: 200, meal: 'Déjeuner' }, { name: 'Pomme', kcal: 80, meal: 'Collation' }]"))
+      check("repas indiqués : on compte les repas différents, pas les aliments", await J(row) == "2 repas", await J(row))
+      await A(mk("[{ name: 'Riz', kcal: 300 }, { name: 'Poulet', kcal: 200 }, { name: 'Pomme', kcal: 80 }]"))
+      check("sans repas indiqué : « 3 aliments notés », jamais « 3 repas »", await J(row) == "3 aliments notés", await J(row))
+      await A(mk("[{ name: 'Riz', kcal: 300, meal: 'Déjeuner' }, { name: 'Pomme', kcal: 80 }]"))
+      check("cas mélangé : « 2 aliments notés »", await J(row) == "2 aliments notés", await J(row))
+      await A(mk("[{ name: 'Pomme', kcal: 80 }]"))
+      check("un seul aliment : « 1 aliment noté »", await J(row) == "1 aliment noté", await J(row))
+      check("le jour touché : carte claire, une icône devant chaque ligne", await J("!document.querySelector('.pfsel').classList.contains('ds-hero') && document.querySelectorAll('.pfsel .entry .pfi svg').length") == await J("document.querySelectorAll('.pfsel .entry').length"))
+      check("flèches du mois : au moins 44 px", await J("Math.min(...[...document.querySelectorAll('[data-act=pfNav]')].map(b => Math.min(b.offsetWidth, b.offsetHeight)))") >= 44)
+      check("couleur : le mois a celle de Progrès", await J("document.documentElement.dataset.u") == "progression")
+      for t3 in ["profile", "progress", "amis"]:
+        await A(f"S.pfSub = null; ACT.tab({{ dataset: {{ v: '{t3}' }} }})")
+        if await J("document.documentElement.dataset.u") != "progression": check(f"couleur de Progrès sur {t3}", False)
+      check("couleur : Moi, Progrès et Communauté ont celle de Progrès", True)
+      await A("ACT.tab({ dataset: { v: 'masalle' } })")
+      check("une page ouverte depuis Moi garde sa couleur (Ma salle : muscu)", await J("document.documentElement.dataset.u") == "muscu")
+      await A("S.tab = 'profile'; S.pfSub = null; render()")
+      check("plus de silhouette en double dans l'ancienne carte (chiffres et boutons gardés)", await J("!document.querySelector('.profhead .avatar') && document.querySelectorAll('.profhead .pstats > div').length") == 4)
+
       # ---------- Progrès ----------
       await A("document.querySelector('#nav [data-v=profile]').click()")
       await click(".pfseg [data-v=progress]")
@@ -97,7 +121,7 @@ async def main():
       # ---------- Communauté ----------
       await click(".pfseg [data-v=amis]")
       t = await J("document.querySelector('#app').innerText")
-      check("Communauté : ce qui existe pour les Amis, toujours éteint", await J("S.tab") == "amis" and "Ajoute un ami" in t and "pas encore activés" in t)
+      check("Communauté éteinte : seulement « bientôt », avec Kettle (rien de promis qui ne marche pas)", await J("S.tab") == "amis" and "La communauté arrive bientôt" in t and "Ajoute un ami" not in t and "on le fera ensemble" not in t and await J("!!document.querySelector('.pfsoon .pfk')"))
       check("Communauté : pas de ‹ retour (c'est une partie du Profil)", await J("!document.querySelector('#app [data-act=amisBack]')"))
       check("Communauté : onglet Profil allumé", await J(lit) == "profile")
       await shot("4-communaute.png")

@@ -59,7 +59,8 @@ function pfDayInfo(k, rec) {
   rec = rec || workoutRecords(); const mode = pfMode();
   const ses = mode === "nutri" ? [] : workouts().filter(w => !w.live && dateKey(new Date(w.start)) === k);
   const meals = mode === "muscu" ? [] : ((day(k) || {}).entries || []);
-  return { ses, meals: meals.length, kcal: meals.length ? r0(dayTotals(k).kcal) : 0, recs: ses.reduce((s, w) => s + (rec[w._id] || 0), 0) };
+  const named = meals.every(e => e && e.meal), nMeals = named ? new Set(meals.map(e => e.meal)).size : 0; // le repas est facultatif : on ne compte des repas que s'ils sont tous indiqués
+  return { ses, meals: meals.length, nMeals, kcal: meals.length ? r0(dayTotals(k).kcal) : 0, recs: ses.reduce((s, w) => s + (rec[w._id] || 0), 0) };
 }
 
 // ---------- Moi ----------
@@ -107,9 +108,9 @@ function pfMoisHTML() {
   if (S.pfDay && S.pfDay.startsWith(mk)) {
     const I = pfDayInfo(S.pfDay, rec), d = parseKey(S.pfDay);
     const rows = I.ses.map(w => { const n = rec[w._id] || 0;
-      return `<div class="entry" data-act="openHist" data-v="${esc(w._id)}"><div><div class="b">${esc(w.name)}</div><div class="xs mut">${w.imp && !(w.end > w.start) ? "" : fmtDurH(w.end ? sxDurMs(w, w.end) : 0)}${n ? `${w.imp && !(w.end > w.start) ? "" : " · "}${n} record${n > 1 ? "s" : ""}` : ""}</div></div><span class="mut">›</span></div>`; });
-    if (I.meals) rows.push(`<div class="entry" data-act="pfMeals" data-v="${S.pfDay}"><div><div class="b">${I.meals} repas</div><div class="xs mut">${I.kcal} kcal</div></div><span class="mut">›</span></div>`);
-    sel = `<div class="card pfsel"><h2>${capFr(JOURS_LONG[d.getDay()])} ${d.getDate()}</h2>${rows.join("") || `<p class="sm mut" style="margin:0">Rien de noté ce jour-là.</p>`}</div>`;
+      return `<div class="entry" data-act="openHist" data-v="${esc(w._id)}"><span class="pfi" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.workout}</svg></span><div class="grow"><div class="b">${esc(w.name)}</div><div class="xs mut">${w.imp && !(w.end > w.start) ? "" : fmtDurH(w.end ? sxDurMs(w, w.end) : 0)}${n ? `${w.imp && !(w.end > w.start) ? "" : " · "}${n} record${n > 1 ? "s" : ""}` : ""}</div></div><span class="mut">›</span></div>`; });
+    if (I.meals) rows.push(`<div class="entry" data-act="pfMeals" data-v="${S.pfDay}"><span class="pfi" aria-hidden="true">${PF_FORK}</span><div class="grow"><div class="b">${I.nMeals ? `${I.nMeals} repas` : `${I.meals} aliment${I.meals > 1 ? "s" : ""} noté${I.meals > 1 ? "s" : ""}`}</div><div class="xs mut">${I.kcal} kcal</div></div><span class="mut">›</span></div>`);
+    sel = `<div class="pfsel"><h2>${capFr(JOURS_LONG[d.getDay()])} ${d.getDate()}</h2>${rows.join("") || `<p class="sm mut" style="margin:0">Rien de noté ce jour-là.</p>`}</div>`;
   }
   return `${statusBanner()}<div class="row pfmh"><button class="ghost amback" data-act="pfBack" aria-label="Retour">‹</button><h1 style="margin:0">${capFr(monthLabel(mk))}</h1></div>
     <div class="pfcal"><div class="row between"><button class="ghost small" data-act="pfNav" data-v="-1" aria-label="Mois précédent" ${mk > oldest ? "" : "disabled"}>‹</button><span></span><button class="ghost small" data-act="pfNav" data-v="1" aria-label="Mois suivant" ${mk < cur ? "" : "disabled"}>›</button></div>
@@ -118,6 +119,10 @@ function pfMoisHTML() {
 }
 
 // ---------- les trois parties ----------
+// couverts (repas) ; l'haltère est celle de la barre du bas (ICONS.workout)
+const PF_FORK = '<svg viewBox="0 0 24 24"><path d="M7 3v7M5 3v4.5a2 2 0 0 0 4 0V3M7 10.5V21M17 3c-1.8 1-3 3.6-3 6.6V13h3v8"/></svg>';
+// la couleur des trois parties et de leurs sous-pages : celle de Progrès, en un seul endroit (theme.js lit DS_UNIV[S.tab])
+if (typeof DS_UNIV === "object" && DS_UNIV) Object.assign(DS_UNIV, { profile: "progression", progress: "progression", amis: "progression" });
 const PF_SUBS = { mois: () => pfMoisHTML() }; // sous-pages de Moi (S.pfSub) ; rangs.js ajoute « rang » et « rangs »
 (function () {
   const vP = viewProfile, vG = viewProgress, vA = typeof viewAmis === "function" ? viewAmis : null, tR = tabResolve;
@@ -126,7 +131,7 @@ const PF_SUBS = { mois: () => pfMoisHTML() }; // sous-pages de Moi (S.pfSub) ; r
     if (S.pfSub && PF_SUBS[S.pfSub]) return PF_SUBS[S.pfSub](); // sous-pages de Moi : le mois, et les rangs (rangs.js)
     const h = vP.apply(this, arguments), i = h.indexOf("<h1>Profil</h1>");
     const top = pfHeadHTML("profile") + pfMeCardHTML() + pfNewsHTML();
-    return pfFilterMode(i >= 0 ? h.slice(0, i) + top + h.slice(i + 15) : top + h);
+    return pfFilterMode((i >= 0 ? h.slice(0, i) + top + h.slice(i + 15) : top + h).replace('<div class="avatar">👤</div>', ""));
   };
   viewProgress = function () {
     const h = vG.apply(this, arguments); if (S.progSub || S.tab !== "progress") return h; // sous-écrans de Progrès : inchangés (‹ retour)
@@ -136,7 +141,8 @@ const PF_SUBS = { mois: () => pfMoisHTML() }; // sous-pages de Moi (S.pfSub) ; r
   if (vA) viewAmis = function () {
     const h = vA.apply(this, arguments); if (S.tab !== "amis") return h;
     return h.replace(/<div class="row" style="gap:6px;align-items:center"><button class="ghost amback"[^>]*>‹<\/button><h1 style="margin:0">Amis<\/h1><\/div>/, "<span></span>")
-      .replace('<div class="row between amhead">', pfHeadHTML("amis") + '<div class="row between amhead">');
+      .replace('<div class="row between amhead">', pfHeadHTML("amis") + '<div class="row between amhead">')
+      .replace(/<div class="card amempty">[\s\S]*$/, m => amisOn() ? m : `<div class="card amempty pfsoon">${pfKettle("big")}<p><b>La communauté arrive bientôt</b></p><p class="xs mut">Tu pourras partager tes séances et tes recettes avec tes amis.</p></div>`);
   };
   tabResolve = function () { const v = tR.apply(this, arguments); if (v === "profile") S.pfSub = null; return v; };
 })();
