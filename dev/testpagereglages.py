@@ -17,7 +17,7 @@ async def main():
   try:
     async with async_playwright() as p:
       b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
-      pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); pg.set_default_timeout(20000); errs = []
+      pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, bypass_csp=True); pg.set_default_timeout(20000); errs = []
       pg.on("pageerror", lambda e: errs.append(str(e)))
       async def J(x):
         try: return json.loads(await pg.evaluate(f"JSON.stringify({x}) ?? 'null'"))

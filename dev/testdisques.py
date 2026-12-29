@@ -53,11 +53,10 @@ async def main():
       await pg.screenshot(path=SH + "carte_squat.png"); await fermer()
       t1 = (await carte(sid) or {}).get("t", ""); await fermer()
       check("Smith non réglée : « Règle le poids de la barre Smith »", "Règle le poids de la barre Smith" in t1, t1)
-      # 4) Profil → Séance : poids des barres
-      await pg.evaluate("S.tab='profile'; render()"); await pg.wait_for_timeout(300)
-      inp = pg.locator("input[data-act=barKg][data-v=smith]")
-      check("Profil : champ poids de la barre Smith", await inp.count() == 1)
-      await inp.fill("15"); await inp.dispatch_event("change"); await inp.evaluate("e => e.blur()"); await pg.wait_for_timeout(200)
+      # 4) Réglages › Séance › Barres et disques
+      await pg.evaluate("rgGo('seance', 'barres')"); await pg.wait_for_timeout(300)
+      check("Réglages : le poids de la Smith se choisit", await pg.locator("[data-sel=smith]").count() == 1)
+      await pg.select_option("[data-sel=smith]", "15"); await pg.wait_for_timeout(200)
       check("Smith réglée à 15 kg", await J("barKg('smith')") == 15)
       await pg.screenshot(path=SH + "profil.png")
       await pg.evaluate("S.tab='workout'; S.draft = {0:{w:82.5, r:8, rir:null, wu:false}, 1:{w:40, r:8, rir:null, wu:false}}; render()"); await pg.wait_for_timeout(300)

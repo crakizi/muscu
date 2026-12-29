@@ -1,7 +1,11 @@
 {
  "_note": "Textes qui restent volontairement identiques au français dans une langue (mots de salle internationaux, unités, noms propres). Le test i18n_test.py les accepte ; tout autre texte identique au français fait échouer la livraison.",
  "en-GB": [
-  "catalogue"
+  "catalogue",
+  "vibration"
+ ],
+ "en-US": [
+  "vibration"
  ],
  "*": [
   "kg",

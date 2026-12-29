@@ -6187,5 +6187,11 @@
 "Séance finie": "Workout finished",
 "Séance changée sur un autre appareil : on garde ces changements.": "Workout changed on another device: we're keeping those changes.",
 "Séance changée sur un autre appareil": "Workout changed on another device",
-"On garde ces changements : rien n'est modifié ici.": "We're keeping those changes: nothing is modified here."
+"On garde ces changements : rien n'est modifié ici.": "We're keeping those changes: nothing is modified here.",
+"Série cochée": "Set checked",
+"Série cochée, son": "Set checked, sound",
+"Série cochée, vibration": "Set checked, vibration",
+"vibration": "vibration",
+"explication": "explanation",
+"{0} aliments perso": "{0} custom foods"
 }

@@ -73,7 +73,8 @@ async def part23():
   for lang in langs[1:]:
     cuts, miss, errs = R[lang]
     check(f"{lang} : aucune erreur", not errs, errs[:3])
-    real = [k for k in miss if not user_data(k)]
+    noms = r"(English|Español|Deutsch|Italiano|Français)( \(.+\))?"  # chaque langue s'écrit dans sa langue (Réglages › Langue et unités)
+    real = [k for k in miss if not user_data(k) and not re.fullmatch(noms, k)]
     check(f"{lang} : aucun texte resté en français sur les écrans", not real, f"{len(real)} : {real[:12]}")
     new = sorted({f"{t} › {c}" for t in cuts for c in cuts[t] if norm(c) not in {norm(x) for x in fr_cuts.get(t, set())}})
     check(f"{lang} : aucun texte coupé sur 375 × 667 (en plus du français)", not new, f"{len(new)} : {new[:10]}")

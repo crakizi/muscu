@@ -900,5 +900,6 @@ _Lot 3 sur 8. Décisions de Vuthy du 28/12 : `docs/questions-tranchees.md`, bloc
 - **Langues** : environ 220 textes ajoutés dans chacun des 4 dictionnaires. À relire par quelqu'un dont c'est la langue.
 - **Code qui ne sert plus, laissé en place** (domaine Nutrition) : `dayTypeCardHTML` (`nutri2.js`), `santeCardHTML` (`activite.js`), l'ajout de `profilnut.js` à l'ancien Profil.
 - **Pas vu sur un iPhone.** Les notifications (relances, appui long) ne se vérifient que sur un vrai téléphone.
-- **Tests** : `dev/testpagereglages.py`, @@TESTS@@
+- **Tests** : `dev/testpagereglages.py`, 94 contrôles en local, 95 en version à publier (`PWA=1`). `testprog2`, `testprogres`, `testimport`, `testremplacer`, `testdisques` et `testprofilonglet` suivent les écrans d'aujourd'hui. `testsaisie` cherche encore d'anciens boutons (déjà le cas avant ce lot) ; `testprog` et `test` demandent un Chrome au chemin Linux. Deux séries de tests lancées en même temps doivent avoir des `PORT` différents, sinon l'une lit la page de l'autre.
+- **Vu sur le téléphone Android virtuel (29/12)** : clavier (→, ✓, ↓), « Terminer » touché deux fois, photos de « Ce qu'il restait », roue et page Réglages, scanner avec un code tapé à la main (caméra pas essayée).
 - **À valider par Vuthy** : V513 à V519 et V541 (`docs/questions-ouvertes.md`).
