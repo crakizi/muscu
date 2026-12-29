@@ -118,11 +118,12 @@ function pfMoisHTML() {
 }
 
 // ---------- les trois parties ----------
+const PF_SUBS = { mois: () => pfMoisHTML() }; // sous-pages de Moi (S.pfSub) ; rangs.js ajoute « rang » et « rangs »
 (function () {
   const vP = viewProfile, vG = viewProgress, vA = typeof viewAmis === "function" ? viewAmis : null, tR = tabResolve;
   viewProfile = function () {
     if (S.tab !== "profile") return vP.apply(this, arguments); // écran de repli d'une sous-page : inchangé
-    if (S.pfSub === "mois") return pfMoisHTML();
+    if (S.pfSub && PF_SUBS[S.pfSub]) return PF_SUBS[S.pfSub](); // sous-pages de Moi : le mois, et les rangs (rangs.js)
     const h = vP.apply(this, arguments), i = h.indexOf("<h1>Profil</h1>");
     const top = pfHeadHTML("profile") + pfMeCardHTML() + pfNewsHTML();
     return pfFilterMode(i >= 0 ? h.slice(0, i) + top + h.slice(i + 15) : top + h);

@@ -478,7 +478,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V499 | 28/12 | Italien à faire relire par une personne d'Italie avant une campagne. Points à vérifier : « military press » / « lento avanti » employés tous les deux ; « core » / « addome » ; « captain's chair » ; morceaux de viande (« magatello », « lombatello ») ; poissons rares ; « Zucca mantovana » / « Zucca gialla » pour potiron et citrouille | Langues |
 | V500 | 28/12 | Allergies : dans le doute, on alerte. Trois cas donnent une alerte de trop : deux produits du même nom et de la même marque avec des codes-barres différents ; un aliment fait maison du même nom qu'un produit scanné ; deux photos sans nom lu |
 
-### Profil et communauté (9)
+### Profil et communauté (15)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -491,6 +491,12 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V526 | 29/12 | Le mois (en touchant la semaine) : on remonte jusqu'au mois de la première séance, pas au-delà du mois en cours ; un jour vide dit « Rien de noté ce jour-là. » ; les repas d'un jour ouvrent le journal de ce jour | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
 | V527 | 29/12 | « Chiffres à cacher » (poids, calories…) n'existe pas encore dans l'app : rien n'est caché dans Moi pour l'instant ; à brancher quand le réglage arrivera (chantier de la séance, lot 3) | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
 | V528 | 29/12 | Moi garde tout le Profil d'avant, tel quel, sous la carte et la bonne nouvelle ; les lignes courtes des maquettes (Objectif, Mon poids, Mes infos, Mes bilans) arrivent avec la page Réglages du chantier de la séance | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V529 | 29/12 | Rangs : les blasons sont ceux du « style 2 » (le blason sur écusson), la série utilisée dans toutes les maquettes des tours 2 à 7 ; provisoires, un seul dossier `mobile/assets/rangs/` pour les remplacer | `cahier profil et communauté (privé)`, `src/rangs.js` |
+| V530 | 29/12 | Tous les rangs : personne n'a encore de rang, donc le blason choisi s'affiche en couleur (pour voir les blasons) et les autres en ombre ; Légende reste toujours secrète (« ? ») | `cahier profil et communauté (privé)`, `src/rangs.js` |
+| V531 | 29/12 | Mon rang, tant que le calcul n'existe pas : le blason Bois en ombre, les trois traits et les trois étoiles vides, « Les rangs arrivent bientôt » | `cahier profil et communauté (privé)`, `src/rangs.js` |
+| V532 | 29/12 | Cacher les rangs : bouton en bas de « Mon rang » ; pour les revoir, Profil › Apparence › Rangs (en attendant la page Réglages du chantier de la séance) | `cahier profil et communauté (privé)`, `src/rangs.js` |
+| V533 | 29/12 | « Tes rangs » : Musculation et Par exercice (sport), Nutrition (nutrition), selon « Mon app sert à » ; les autres sports viendront avec eux. La liste des amis d'un rang dit seulement qu'ils apparaîtront quand les Amis seront ouverts | `cahier profil et communauté (privé)`, `src/rangs.js` |
+| V534 | 29/12 | Les blasons ne sont pas dans le fichier de l'app : ils se chargent à l'ouverture d'une page des rangs (environ 340 Ko les sept, une seule fois) ; sans réseau la première fois, ils ne s'affichent pas | `cahier profil et communauté (privé)`, `src/rangs.js` |
 
 ### Programmes (5)
 
