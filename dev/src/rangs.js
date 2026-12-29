@@ -1,11 +1,13 @@
 // ===================== RANGS : L'ACCÈS, SANS LE CALCUL (lot 2, 29/12/2026, cahier privé « profil, communauté et rangs ») =====================
-// Décidé par Vuthy : sept rangs (Bois → Légende), un rang par sport, la muscu aussi par exercice, la nutrition le sien ; trois étoiles par rang.
+// Décidé au cahier : sept rangs (Bois → Légende), un rang par sport, la muscu aussi par exercice, la nutrition le sien ; trois étoiles par rang.
 // Le calcul n'est PAS décidé : aucun rang, aucun point, aucun palier n'est inventé ici. Les pages montrent les blasons et « les rangs arrivent bientôt ».
 // Facultatif (on peut les cacher), gratuit, jamais d'après le poids ou les calories.
-// Les images (provisoires) : UN SEUL ENDROIT, mobile/assets/rangs/rang-<clé>.webp (460 × 460). Pour en changer une : remplacer le fichier, même nom.
+// Les images (provisoires) : UN SEUL ENDROIT, mobile/assets/rangs/rang-<clé>.webp (460 × 460). Pour en changer une : remplacer le fichier
+// (même nom) ET augmenter RANG_V ci-dessous, sinon ceux qui l'ont déjà vue gardent l'ancienne (le cache des images est gardé pour toujours).
 // Sur le site, build.py les copie dans rangs/ ; elles ne se chargent qu'à l'ouverture d'une page des rangs.
 const RANGS = [["bois", "Bois"], ["bronze", "Bronze"], ["argent", "Argent"], ["or", "Or"], ["platine", "Platine"], ["diamant", "Diamant"], ["legende", "Légende"]];
-const rangImg = k => `rangs/rang-${k}.webp`; // site : copiés par build.py --pwa ; aperçu local : par build.py --local (dev/rangs, ignoré par git)
+const RANG_V = 1; // version des blasons
+const rangImg = k => `rangs/rang-${k}.webp?v=${RANG_V}`; // site : copiés par build.py --pwa ; aperçu local : par build.py --local (dev/rangs, ignoré par git)
 const rangsHidden = () => !!(profile().hideRanks);
 // les rangs prévus, selon « Mon app sert à » (aucun n'est calculé) : un par sport pratiqué dans l'app, la muscu par exercice, la nutrition
 function rangKinds() {
@@ -76,8 +78,8 @@ Object.assign(ACT, {
   rgBack: () => { S.pfSub = S.rgFrom === "rang" ? "rang" : null; S.rgFrom = null; render(); window.scrollTo(0, 0); },
   rgSel: el => { const st = document.querySelector(".rgstrip"), j = +el.dataset.v; if (!st) return; const c = st.children[j];
     st.scrollTo({ left: c.offsetLeft - (st.clientWidth - c.offsetWidth) / 2, behavior: "smooth" }); rgPick(st, j); },
-  rgHide: () => { Store.set("profile", Object.assign({}, profile(), { hideRanks: true })); S.pfSub = null; render(); window.scrollTo(0, 0); toast("Rangs cachés. Pour les revoir : Profil › Apparence."); },
-  rgShow: () => { Store.set("profile", Object.assign({}, profile(), { hideRanks: !rangsHidden() })); render(); }
+  rgHide: () => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { hideRanks: true })); S.pfSub = null; render(); window.scrollTo(0, 0); toast("Rangs cachés. Pour les revoir : Profil › Apparence."); },
+  rgShow: () => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { hideRanks: !rangsHidden() })); render(); }
 });
 // « Apparence » (page Profil d'avant) : le réglage pour les cacher ou les remontrer
 (function () { const vP = viewProfile; viewProfile = function () { const h = vP.apply(this, arguments), a = "<h2>Apparence</h2>";
@@ -86,7 +88,7 @@ Object.assign(ACT, {
 // sans réseau (blasons jamais encore vus) : l'image qui ne vient pas est remplacée par une forme simple d'écusson avec le nom du rang.
 // Une fois vus, ils restent sur l'appareil (le service worker les garde dans le cache des images, qui survit aux mises à jour).
 function rgFallback(img) {
-  const k = (img.getAttribute("src").match(/rang-([a-z]+)\.webp$/) || [])[1] || "bois", R = RANGS.find(r => r[0] === k) || RANGS[0], secret = img.classList.contains("secret");
+  const k = (img.getAttribute("src").match(/rang-([a-z]+)\.webp/) || [])[1] || "bois", R = RANGS.find(r => r[0] === k) || RANGS[0], secret = img.classList.contains("secret");
   const el = document.createElement("span"); el.className = img.className + " rgfb"; el.dataset.k = k; el.setAttribute("aria-hidden", "true");
   el.innerHTML = `<b>${secret ? "?" : esc(R[1])}</b>`; img.replaceWith(el); if (typeof i18nTree === "function") try { i18nTree(el); } catch (e) {}
 }
