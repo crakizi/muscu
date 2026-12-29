@@ -202,7 +202,15 @@ Object.assign(ACT, {
 document.addEventListener("change", ev => { const el = ev.target, k = el && el.dataset && el.dataset.input;
   if (k === "rpH") { const r = notifCfg().rappel, i = +el.dataset.i, days = r.days.map((d, j) => j === i ? { on: r.mode === "prog" ? d.on : true, h: el.value } : d); setSndKeys({ rappel: { mode: r.mode, days } }); render(); } });
 // fin de séance (web) : la voix proposée une seule fois. Dans l'app iPhone, c'est l'écran natif qui la propose (pont « voiceDue »).
-if (ACT.finishW) { const fw0 = ACT.finishW; ACT.finishW = function () { const r = fw0.apply(this, arguments); if (!inExpo() && voiceDue()) setTimeout(() => { if (!S.sheet && S.tab !== "fin" && S.tab !== "partage") openSheet(voiceSheet); /* pendant « Bien joué ! » : après « Terminé » (finvue.js) */ }, 2700); return r; }; }
+if (ACT.finishW) { const fw0 = ACT.finishW; ACT.finishW = function () { const r = fw0.apply(this, arguments); if (!inExpo() && voiceDue()) setTimeout(() => { if (!S.sheet && S.tab !== "fin" && S.tab !== "partage" && voiceDue() && !liveWorkout()) openSheet(voiceSheet); /* pendant « Bien joué ! » : après « Terminé » (finvue.js) */ }, 2700); return r; }; }
+// Profil : la case « Réglages » avec Notifications puis Sons et vibrations (juste en dessous), avant la carte Séance
+(function () { const vp0 = viewProfile; viewProfile = function () { const c = notifCfg(), s = sndCfg();
+  const lab = c.off ? "Coupées" : c.prof === "perso" ? "Personnalisé" : NOTIF_INFO[c.prof][1];
+  const card = `<div class="card"><h2>Réglages</h2><div class="plist">
+    <div class="prow-in" data-act="tab" data-v="notifs"><div class="grow b sm">🔔 Notifications</div><span class="xs mut">${lab} ›</span></div>
+    <div class="prow-in" data-act="fgRegl"><div class="grow b sm">🧊 Frigo</div><span class="xs mut">où te rappeler ce qui est à finir ›</span></div>
+    <div class="prow-in" data-act="sndGo" data-v="profile"><div class="grow b sm">🔊 Sons et vibrations</div><span class="xs mut">${s.off ? "Coupés " : ""}›</span></div></div></div>`;
+  return vp0.apply(this, arguments).replace('<div class="card"><h2>Séance</h2>', card + '<div class="card"><h2>Séance</h2>'); }; })();
 if (typeof NAV_OF !== "undefined") Object.assign(NAV_OF, { sons: "home", notifs: "home", rappel: "home" });
 // styles de ces écrans (posés une fois, dans ce fichier : rien à changer dans les feuilles de style communes)
 (function () { if (document.getElementById("sndCss")) return; const st = document.createElement("style"); st.id = "sndCss";

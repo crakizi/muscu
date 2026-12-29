@@ -146,9 +146,10 @@ const mfCanShare = id => { const w = Store.get(id); return !!(w && !w.live && (w
 
 // ---------- branchements ----------
 (function () {
-  // les messages d'enregistrement attendent « Terminé » (sinon ils passent par-dessus la récompense) : rien n'est perdu
+  // les messages d'enregistrement ne passent pas par-dessus la récompense (fin de la séance, ou case de « Ce qu'il restait » qui la rejoue : fsJ) ;
+  // ceux qui répondent à un toucher du bilan (partage, image, photo) se montrent
   const t0 = toast; let grab = null;
-  toast = function (m) { const f = grab || (S.tab === "fin" ? S.fin : null); if (!f) return t0(m); const h = "Séance enregistrée 💪"; f.msg = f.msg && m.startsWith(h) ? f.msg + m.slice(h.length) : m; };
+  toast = function (m) { const f = grab || (S.tab === "fin" && fsJ ? S.fin : null); if (!f) return t0(m); const h = "Séance enregistrée 💪"; f.msg = f.msg && m.startsWith(h) ? f.msg + m.slice(h.length) : m; };
   const fw0 = ACT.finishW;
   ACT.finishW = function () {
     const w0 = liveWorkout(); if (!w0 || inExpo() || w0.past) return fw0.apply(this, arguments); // séance passée notée après coup : comme avant

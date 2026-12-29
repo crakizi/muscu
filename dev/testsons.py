@@ -29,7 +29,7 @@ async def main():
         try: return json.loads(await pg.evaluate(f"JSON.stringify({x}) ?? 'null'"))
         except Exception as e: return f"ERREUR {str(e)[:220]}"
       async def A(x): return await J(f"(() => {{ {x}; return 1; }})()")
-      async def click(sel, wait=250): await pg.click(sel); await pg.wait_for_timeout(wait)
+      async def click(sel, wait=250): await pg.evaluate("typeof S === 'object' && S.tab === 'fin' && typeof fsNew === 'number' ? new Promise(r => setTimeout(r, Math.max(0, 620 - (performance.now() - fsNew)))) : 0"); await pg.click(sel); await pg.wait_for_timeout(wait)
       async def shot(name): await pg.screenshot(path=SH + name + ".png")
       await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
       await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()")
