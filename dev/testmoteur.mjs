@@ -9,7 +9,7 @@ let ok = 0, ko = 0; const T = (nom, v, plus) => { if (v) ok++; else { ko++; cons
 const box = { console, Math, JSON, Object, Array, Set, Map, Date, String, Number, RegExp }; vm.createContext(box);
 vm.runInContext(R("src/data.js").match(/const FOODS_BASE = [\s\S]*?\n\]\.map\([^\n]*\n/)[0].replace("const ", "var "), box);
 const pn = R("src/profilnut.js"), fn = n => pn.match(new RegExp("function " + n + "\\([\\s\\S]*?\\n\\}"))[0];
-vm.runInContext(fn("PN") + "\n" + pn.match(/function pnNorm\(.*\n/)[0] + fn("pnHit"), box);
+vm.runInContext(fn("PN") + "\n" + pn.match(/function pnNorm\([\s\S]*?\nfunction pnHit\([\s\S]*?\n\}/)[0], box); // de pnNorm à pnHit, avec ce qu'il y a entre les deux
 vm.runInContext(R("src/moteur.js") + "\n;var MT = { mtSwap, mtHabits, mtBuild, mtDiff, mtCheck, mtCost, mtReplace, mtOptions, mtJour, mtMettre, MT_FOODS, MT_TOL, mtResolve };", box);
 const { MT, PN, pnNorm, pnHit, FOODS_BASE } = box;
 

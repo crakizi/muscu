@@ -40,6 +40,14 @@ MANQUES = {
   "it-IT": ("FR", {
     "Gluten": "Zucca, spaghetti e pancetta; Crespelle; Crespelle ai funghi; Cotoletta impanata; Pangrattato; Cannelloni; Orecchiette; Focaccia; Grissini; Tiramisù; Panettone; Farro; Salsa di soia; Latte vegetale; Bevanda vegetale", "Lait": "Caffè, gelato alla vaniglia; Pizza; Lasagne; Tiramisù; Parmigiana di melanzane; Crespelle", "Œufs": "Crespelle; Tiramisù; Spaghetti alla carbonara; Savoiardi; Frittata", "Fruits à coque": "Torrone; Marzapane; Gianduia; Cantucci; Bevanda vegetale", "Poisson": "Bottarga; Vitello tonnato; Anguilla", "Mollusques": "Vongole; Spaghetti allo scoglio", "Crustacés": "Spaghetti allo scoglio", "Sulfites": "Prosecco; Uvetta; Albicocche secche"},
    {"Gluten": "Vermicelli di riso; Zucchero semolato; Manzo, hamburger 10% di grassi, cotto", "Lait": "Pasta per pizza"})}
+# le pluriel alerte comme le singulier (29/12) : « Camemberts », « Croques-monsieur » ne disaient rien
+PLURIELS = {
+  "fr-FR": ("FR", "camembert/camemberts; mozzarella/2 mozzarellas; feta/fetas; beurre/beurres; reblochon/reblochons; crème brûlée/crèmes brûlées; crème caramel/crèmes caramel; pain perdu/pains perdus; forêt-noire/forêts-noires; loup de mer/loups de mer; tilapia/tilapias; escalope milanaise/escalopes milanaise; accras de morue/accra de morue; tofu/tofus; miso/misos; panna cotta/pannacottas; skyr/skyrs; araignée de mer/araignées de mer; café viennois/cafés viennois; salade César/salades César; tortilla espagnole/tortillas espagnoles; croque-monsieur/croques-monsieur; croque-madame/croques-madame; cappuccino/cappuccinos; chèvre frais/chèvres frais; champagne/champagnes; charlotte aux fraises/charlottes aux fraises; far breton/fars bretons; opéra/opéras; boursin/boursins"),
+  "en-GB": ("GB", "camembert/camemberts; latte/lattes; fishcake/fishcakes; dried apricot/dried apricots; cornish pasty/cornish pasties"),
+  "es-ES": ("ES", "flan/flanes; atún/atunes; pez espada/peces espada; tortilla de patatas/tortillas de patatas; batido de chocolate/batidos de chocolate; lubina/lubinas; pulpo/pulpos; sepia/sepias; orejón/orejones; barquillo/barquillos; varita de merluza/varitas de merluza"),
+  "de-DE": ("DE", "Pizza/Pizzen; Nudel/Nudeln; Dominostein/Dominosteine; Crêpe/Crêpes; Lasagne/Lasagnen"),
+  "it-IT": ("FR", "mozzarella/mozzarelle; focaccia/focacce; panettone/panettoni; pandoro/pandori; pappardella/pappardelle; cannellone/cannelloni; crocchetta/crocchette; tartina/tartine")}
+SANS_PLURIEL = "Haricots beurres; Haricots panachés; Oranges; Tomates séchées; Pommes; Fruits à coques:Mollusques; Œufs coques:Mollusques; Coques de meringue:Mollusques; Barres de chocolat:Poisson; Pâtés de foie:Lait"
 async def main():
   async with async_playwright() as p:
     b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"]); cx = await b.new_context(viewport={"width": 390, "height": 844}, service_workers="block", locale="fr-FR"); await cx.route("**/*", serve)
@@ -143,6 +151,8 @@ async def main():
       for att, D_ in ((True, oui), (False, non)):
         for al, noms in D_.items():
           L = noms.split("; "); r = await pl.evaluate("([L, al, att]) => L.filter(n => pnJuge({ name: n }).al.includes(al) !== att)", [L, al, att]); ck(f"{lang}, {al} : " + (f"{len(L)} noms alertent" if att else f"rien pour {len(L)} noms"), not r, r)
+      L = [c.split("/") for c in PLURIELS[lang][1].split("; ")]; r = await pl.evaluate("L => L.map(c => c.map(n => [...new Set(pnJuge({ name: n[0].toUpperCase() + n.slice(1) }).al)].sort().join('+'))).map((r, i) => [L[i].join(' / '), ...r]).filter(r => !r[1] || r[1] !== r[2])", L); ck(f"{lang} : {len(L)} pluriels alertent comme leur singulier", not r, r)
+      if lang == "fr-FR": L = SANS_PLURIEL.split("; "); r = await pl.evaluate("L => L.filter(c => { const [n, al] = c.split(':'), r = pnJuge({ name: n }).al; return al ? r.includes(al) : r.length; })", L); ck(f"{lang} : {len(L)} pluriels qui ne doivent rien dire de plus", not r, r)
       await cl.close()
     # « je ne mange pas » : mêmes mots que l'allergie
     r = await J("""() => { const P0 = Store.get("profile", {}), o = [["laitiers", "Tiramisu"], ["oeufs", "Crème brûlée"], ["poisson", "Brandade"], ["mer", "Pieuvre"], ["mer", "Étrilles"]].filter(([g, n]) => { Store.set("profile", { avoid: [g] }); return !(pnFlags({ name: n }) || {}).av; }); Store.set("profile", P0); return o; }"""); ck("« je ne mange pas » : tiramisu, crème brûlée, brandade, pieuvre, étrilles", not r, r)
