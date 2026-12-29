@@ -478,6 +478,20 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V499 | 28/12 | Italien à faire relire par une personne d'Italie avant une campagne. Points à vérifier : « military press » / « lento avanti » employés tous les deux ; « core » / « addome » ; « captain's chair » ; morceaux de viande (« magatello », « lombatello ») ; poissons rares ; « Zucca mantovana » / « Zucca gialla » pour potiron et citrouille | Langues |
 | V500 | 28/12 | Allergies : dans le doute, on alerte. Trois cas donnent une alerte de trop : deux produits du même nom et de la même marque avec des codes-barres différents ; un aliment fait maison du même nom qu'un produit scanné ; deux photos sans nom lu |
 
+### Profil et communauté (9)
+
+| N° | Date | Choix | Source |
+|---|---|---|---|
+| V520 | 29/12 | Profil › Moi : la carte montre le pseudo d'Amis s'il existe, sinon « Ma semaine » (l'app n'a pas de champ prénom ; rien d'inventé) | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V521 | 29/12 | Profil › Moi : la bonne nouvelle de la semaine = la plus grosse hausse de charge de la semaine sur un exercice poids × reps (échauffement exclu, comparé à avant lundi) ; sinon le nombre de séances de la semaine ; sinon les jours notés d'affilée (2 au moins, pas en sport seul) ; sinon pas de carte | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V522 | 29/12 | Profil › Moi : un jour est coché dans la semaine s'il a une séance terminée ; en « nutrition seule », s'il a des repas notés | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V523 | 29/12 | « Mon app sert à » dans Moi : nutrition seule retire les cartes Mon entraînement et Séance et le chiffre « séances » ; sport seul retire les cartes Nutrition et Objectifs selon le jour et le chiffre « jours notés ». Progrès et Communauté ne sont pas filtrés (rien n'y est perdu) | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V524 | 29/12 | Communauté = la page Amis d'avant, toujours éteinte, sans son bouton ‹ (c'est une partie du Profil) ; le bouton « 👥 Amis » de l'Accueil y mène | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V525 | 29/12 | L'icône du profil en haut de l'Accueil reste en place (doublon avec l'onglet, signalé dans le cahier : à voir avec le chantier de l'Accueil) | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V526 | 29/12 | Le mois (en touchant la semaine) : on remonte jusqu'au mois de la première séance, pas au-delà du mois en cours ; un jour vide dit « Rien de noté ce jour-là. » ; les repas d'un jour ouvrent le journal de ce jour | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V527 | 29/12 | « Chiffres à cacher » (poids, calories…) n'existe pas encore dans l'app : rien n'est caché dans Moi pour l'instant ; à brancher quand le réglage arrivera (chantier de la séance, lot 3) | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V528 | 29/12 | Moi garde tout le Profil d'avant, tel quel, sous la carte et la bonne nouvelle ; les lignes courtes des maquettes (Objectif, Mon poids, Mes infos, Mes bilans) arrivent avec la page Réglages du chantier de la séance | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+
 ### Programmes (5)
 
 | N° | Date | Choix | Source |

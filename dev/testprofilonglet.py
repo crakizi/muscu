@@ -1,0 +1,149 @@
+# Chantier Profil, lot 1 (29/12) : le Profil devient un onglet (barre Accueil · Nutrition · Séance · Explorer · Profil),
+# en trois parties Moi / Progrès / Communauté. Cahier privé « cahier-profil-communaute » (maquettes tour3/m26, tour2/m1, m2, m5, m6).
+# Lancer depuis dev/ après `python3 build.py --local` : python3 testprofilonglet.py
+import asyncio, json, os, subprocess, time
+D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8841")); SH = f"{D}/shots/profilonglet/"; os.makedirs(SH, exist_ok=True)
+CHROME = os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None)
+RES = {"ok": 0, "bad": []}
+def check(name, cond, info=""):
+  print(("OK   " if cond else "FAIL ") + name + (f"  ({info})" if info != "" else ""))
+  if cond: RES["ok"] += 1
+  else: RES["bad"].append(name)
+
+async def main():
+  srv = subprocess.Popen(["python3", "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+  from playwright.async_api import async_playwright
+  try:
+    async with async_playwright() as p:
+      b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
+      pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); errs = []
+      pg.on("pageerror", lambda e: errs.append(str(e)))
+      async def J(x):
+        try: return json.loads(await pg.evaluate(f"JSON.stringify({x}) ?? 'null'"))
+        except Exception as e: return f"ERREUR {str(e)[:200]}"
+      async def A(x, wait=250): r = await J(f"(() => {{ {x}; return 1; }})()"); await pg.wait_for_timeout(wait); return r
+      async def click(sel, wait=300): await pg.click(sel); await pg.wait_for_timeout(wait)
+      async def shot(n): await pg.screenshot(path=SH + n)
+      H2 = "[...document.querySelectorAll('#app .card > h2')].map(h => h.textContent.trim())"
+      lit = "(document.querySelector('#nav button.on') || {}).dataset?.v"
+      base = f"http://localhost:{PORT}/index.local.html"
+
+      await pg.goto(base); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500)
+      await pg.add_init_script("window.addEventListener('load', () => { try { if (!sndCfg().voiceAsked) setSndKeys({ voiceAsked: true }); } catch (e) {} })")
+      await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(700)
+
+      # ---------- la barre du bas ----------
+      nav = await J("[...document.querySelectorAll('#nav button')].map(b => b.dataset.v)")
+      check("barre : Accueil, Nutrition, Séance, Explorer, Profil", nav == ["home", "nutrition", "workout", "explore", "profile"], nav)
+      check("glisser d'un onglet à l'autre suit la barre", await J("SWIPE_TABS.join()") == "home,today,fridge,workout,explore,profile,progress,amis")
+
+      # ---------- Moi ----------
+      await click("#nav [data-v=profile]")
+      check("Profil s'ouvre sur Moi", await J("S.tab") == "profile" and await J(lit) == "profile")
+      seg = await J("[...document.querySelectorAll('.pfseg button')].map(b => b.textContent.trim() + (b.getAttribute('aria-selected') === 'true' ? '*' : ''))")
+      check("trois parties, Moi choisi", seg == ["Moi*", "Progrès", "Communauté"], seg)
+      check("carte Moi : Kettle et 7 jours de la semaine", await J("!!document.querySelector('.pfme .pfk') && document.querySelectorAll('.pfweek .pfd').length") == 7)
+      check("aujourd'hui entouré dans la semaine", await J("document.querySelectorAll('.pfweek .pfd.today').length") == 1)
+      news = await J("(document.querySelector('.pfnews') || {}).innerText || ''")
+      check("bonne nouvelle de la semaine (données d'exemple)", "Cette semaine" in news and ("kg" in news or "séance" in news), news[:80])
+      check("la bonne nouvelle est la carte foncée", await J("document.querySelector('.pfnews').classList.contains('ds-hero')"))
+      check("aucun prénom inventé", await J("document.querySelector('.pfname').textContent.trim()") == "Ma semaine")
+      h2 = await J(H2)
+      keep = ["Mon entraînement", "Séance", "Nutrition", "Objectif", "Mes infos", "Apparence"]
+      check("rien de perdu : les cartes du Profil sont toutes là", all(k in h2 for k in keep), [k for k in keep if k not in h2])
+      check("rien de perdu : l'en-tête du profil et ses 4 chiffres", await J("document.querySelectorAll('.profhead .pstats > div').length") == 4)
+      ph = await J("document.querySelector('.profhead').innerText")
+      check("rien de perdu : Bilan, Check-ins, Mon poids", all(w in ph for w in ["Bilan de la semaine", "Check-ins", "Mon poids"]))
+      await shot("1-moi.png")
+
+      # ---------- le mois ----------
+      await click(".pfweek")
+      check("la semaine ouvre le mois", await J("S.pfSub") == "mois" and await J("document.querySelectorAll('.pfcal .pfc').length") >= 28)
+      check("mois : jours de séance marqués", await J("document.querySelectorAll('.pfc.ses').length") > 0)
+      check("mois : onglet Profil allumé", await J(lit) == "profile")
+      await A("[...document.querySelectorAll('.pfc.ses')].pop().click()")
+      sel = await J("(document.querySelector('.pfsel') || {}).innerText || ''")
+      check("un jour touché montre ses séances et ses repas", "min" in sel, sel[:80])
+      await shot("2-mois-jour.png")
+      await A("document.querySelector('.pfsel [data-act=openHist]').click()", 400)
+      check("la séance du jour s'ouvre", await J("S.tab") == "histw")
+      await A("ACT.mfBack()", 400)
+      check("‹ revient au mois", await J("S.tab") == "profile" and await J("S.pfSub") == "mois")
+      await A("document.querySelector('[data-act=pfBack]').click()")
+      check("‹ du mois revient à Moi", await J("S.pfSub") is None and await J("!!document.querySelector('.pfme')"))
+      await A("ACT.pfMois(); ACT.tab({ dataset: { v: 'home' } }); S.tab = 'profile'; render()")
+      check("le mois se referme quand on quitte Profil (même sans la barre)", await J("S.pfSub") is None)
+      await A("ACT.pfMois(); document.querySelector('#nav [data-v=profile]').click()")
+      check("la barre ramène toujours sur Moi", await J("S.pfSub") is None)
+      await A("ACT.pfMois(); const c = document.querySelector('.pfc .pfdot'); c && c.closest('.pfc').click()")
+      meals = await J("document.querySelector('.pfsel [data-act=pfMeals]') ? 1 : 0")
+      if meals:
+        await A("document.querySelector('.pfsel [data-act=pfMeals]').click()", 400)
+        check("les repas du jour ouvrent le journal de ce jour", await J("S.tab") == "today")
+      else: check("un jour avec repas existe dans les données d'exemple", False)
+
+      # ---------- Progrès ----------
+      await A("document.querySelector('#nav [data-v=profile]').click()")
+      await click(".pfseg [data-v=progress]")
+      check("Progrès : dans Profil, onglet allumé", await J("S.tab") == "progress" and await J(lit) == "profile")
+      check("Progrès : Corps, Exercices, Séances gardés", await J("[...document.querySelectorAll('.segtabs button')].map(b => b.textContent.trim()).join()") == "Corps,Exercices,Séances")
+      check("Progrès : la partie choisie est Progrès", await J("document.querySelector('.pfseg [aria-selected=true]').dataset.v") == "progress")
+      await shot("3-progres.png")
+      await A("ACT.homeRecs()")
+      check("sous-écran de Progrès (Records) : son ‹ retour, pas les trois parties", await J("!document.querySelector('.pfseg') && !!document.querySelector('[data-act=pgBack]')"))
+      await A("document.querySelector('[data-act=pgBack]').click()")
+      check("‹ revient à Progrès", await J("S.tab") == "progress" and await J("!!document.querySelector('.pfseg')"))
+
+      # ---------- Communauté ----------
+      await click(".pfseg [data-v=amis]")
+      t = await J("document.querySelector('#app').innerText")
+      check("Communauté : ce qui existe pour les Amis, toujours éteint", await J("S.tab") == "amis" and "Ajoute un ami" in t and "pas encore activés" in t)
+      check("Communauté : pas de ‹ retour (c'est une partie du Profil)", await J("!document.querySelector('#app [data-act=amisBack]')"))
+      check("Communauté : onglet Profil allumé", await J(lit) == "profile")
+      await shot("4-communaute.png")
+
+      # ---------- les liens d'ailleurs ----------
+      await A("document.querySelector('#nav [data-v=home]').click()")
+      await A("ACT.tab({ dataset: { v: 'progress', sub: 'corps' } })")
+      check("Accueil › tuile Poids : Progrès › Corps", await J("S.tab") == "progress" and await J("S.progTab") == "corps" and await J(lit) == "profile")
+      await A("ACT.tab({ dataset: { v: 'progress', sub: 'seances' } })")
+      check("Accueil › tuile Séances : Progrès › Séances", await J("S.progTab") == "seances")
+      await A("ACT.tab({ dataset: { v: 'masalle' } })")
+      if await J("S.tab") == "masalle":
+        await A("document.querySelector('#app [data-act=tab][data-v=profile]').click()")
+        check("‹ d'une page du Profil (Ma salle) revient à Moi", await J("S.tab") == "profile" and await J("!!document.querySelector('.pfme')"))
+      for t2 in ["histw", "modif", "recup", "masalle", "douleurs", "sons", "unites", "profilnut"]:
+        if await J(f"NAV_OF['{t2}']") != "profile": check(f"{t2} allume Profil", False)
+      check("pages du Profil et de Progrès : Profil allumé", True)
+
+      # ---------- « Mon app sert à » ----------
+      setm = lambda m: f"Store.set('profile', Object.assign({{}}, profile(), {{ appMode: '{m}' }})); S.tab = 'profile'; render()"
+      await A(setm("nutri"))
+      h2 = await J(H2); tiles = await J("[...document.querySelectorAll('.pstats span')].map(s => s.textContent.trim())")
+      check("nutrition seulement : aucune carte sport", "Mon entraînement" not in h2 and "Séance" not in h2, h2)
+      check("nutrition seulement : pas de chiffre de séances", "séances" not in tiles, tiles)
+      check("nutrition seulement : cartes nutrition gardées", "Nutrition" in h2 and "Objectif" in h2)
+      await shot("5-moi-nutrition.png")
+      await A(setm("muscu"))
+      h2 = await J(H2); tiles = await J("[...document.querySelectorAll('.pstats span')].map(s => s.textContent.trim())")
+      check("sport seulement : aucune carte nutrition", "Nutrition" not in h2 and "Objectifs selon le jour" not in h2, h2)
+      check("sport seulement : pas de jours notés", "jours notés" not in tiles, tiles)
+      check("sport seulement : cartes sport gardées", "Mon entraînement" in h2 and "Séance" in h2)
+      await A(setm("both"))
+
+      # ---------- sombre, sans données ----------
+      await A("localStorage.setItem('muscu_theme', 'sombre'); applyTheme(); render()")
+      await shot("6-moi-sombre.png")
+      await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500)
+      await A("S.tab = 'profile'; render()")
+      check("sans données : pas de bonne nouvelle inventée", await J("!document.querySelector('.pfnews')"))
+      await A("ACT.pfMois()")
+      check("sans données : le mois s'ouvre vide", await J("document.querySelectorAll('.pfc.ses').length") == 0)
+      check("aucune erreur JavaScript", not errs, errs[:3])
+      await b.close()
+  finally:
+    srv.terminate()
+  print(f"\n{RES['ok']} OK, {len(RES['bad'])} FAIL");
+  if RES["bad"]: print("ÉCHECS :", RES["bad"]); raise SystemExit(1)
+
+asyncio.run(main())
