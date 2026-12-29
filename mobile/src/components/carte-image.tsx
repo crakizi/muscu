@@ -2,7 +2,7 @@
 // Aucun paquet ajouté : react-native-svg sait sortir une image (toDataURL), expo-file-system l'écrit, le partage iOS l'envoie.
 import { File, Paths } from 'expo-file-system';
 import type { Ref } from 'react';
-import { PixelRatio, Share } from 'react-native';
+import { PixelRatio, Platform, Share } from 'react-native';
 import Svg, { Circle, Defs, FeColorMatrix, Filter, G, Image as SvgImage, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import type { Col, Draw, Item } from '@/data/carte-dessin';
@@ -51,5 +51,8 @@ export async function shareCard(svg: Svg, g: Draw, kind: string) {
   const f = new File(Paths.cache, `muscu-${kind}.png`), b64 = await toPng(svg, g);
   if (f.exists) f.delete();
   f.create(); await f.write(b64, { encoding: 'base64' });
+  // Android : le partage intégré n'envoie qu'un texte ; l'image passe par le paquet officiel d'Expo, chargé seulement ici
+  // (l'iPhone garde son partage, sans ce paquet : une app iPhone déjà installée continue de marcher).
+  if (Platform.OS === 'android') { const S = require('expo-sharing') as typeof import('expo-sharing'); await S.shareAsync(f.uri, { mimeType: 'image/png' }); return; }
   await Share.share({ url: f.uri });
 }
