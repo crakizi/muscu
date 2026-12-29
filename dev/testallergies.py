@@ -47,6 +47,13 @@ PLURIELS = {
   "es-ES": ("ES", "flan/flanes; atún/atunes; pez espada/peces espada; tortilla de patatas/tortillas de patatas; batido de chocolate/batidos de chocolate; lubina/lubinas; pulpo/pulpos; sepia/sepias; orejón/orejones; barquillo/barquillos; varita de merluza/varitas de merluza"),
   "de-DE": ("DE", "Pizza/Pizzen; Nudel/Nudeln; Dominostein/Dominosteine; Crêpe/Crêpes; Lasagne/Lasagnen"),
   "it-IT": ("FR", "mozzarella/mozzarelle; focaccia/focacce; panettone/panettoni; pandoro/pandori; pappardella/pappardelle; cannellone/cannelloni; crocchetta/crocchette; tartina/tartine")}
+# noms tapés seuls, sans le nom exact de la base : fromages, poissons, produits connus (29/12) ; seulement ceux qui n'ont qu'un sens
+SEULS = {
+  "Lait": "Mimolette; Emmenthal; Leerdammer; Maasdam; Rocamadour; Selles-sur-Cher; Valençay; Crottin de Chavignol; Sainte-Maure; Cabécou; Picodon; Laguiole; Etorki; Brocciu; Brousse; Bleu de Gex; Fourme; Saint-Agur; Saint-Môret; Kiri; Vache qui rit; Philadelphia; Carré frais; Stracciatella; Boulette d'Avesnes; Pouligny-Saint-Pierre; Danette; Kinder Bueno; Kit Kat; Snickers",
+  "Poisson": "Capelan; Tacaud; Lavaret; Pagre; Saint-Pierre; Marlin; Gardon; Légine; Civelles; Pibales; Orphie; Lompe; Loup grillé; Filet de loup; Pavé de lieu; Sabre noir; Filet de grenadier; Bacalhau; Garum; Katsuobushi", "Crustacés": "King crab; Crab cakes", "Mollusques": "Clovisses; Couteaux à la plancha",
+  "Gluten": "Boule de campagne; Miche; Cramique; Couque; Craquelins; Piadina; Croque avocat; Biscuits à la cuillère; Boudoirs; Kit Kat; Twix; Oreo; Chocapic; Kinder Bueno; Simit", "Œufs": "Crème anglaise; Biscuits à la cuillère; Boudoirs; Tamagoyaki; Sauce samouraï", "Fruits à coque": "Pralinoise; Turron; Ferrero Rocher; Kinder Bueno; Toblerone",
+  "Soja": "Yuba; Tonyu", "Arachides": "Snickers; Reese's", "Sésame": "Simit", "Moutarde": "Honey mustard; Savora", "Sulfites": "Cava; Martini; Muscat de Rivesaltes", "Lupin": "Tramousses"}
+SEULS_NON = {"Poisson": "Pouligny-Saint-Pierre; Bar chocolaté; Lieu noix; Raisin empereur; Fruit du grenadier; Goujons de poulet", "Gluten": "Craquelins de riz; Radis à la croque au sel", "Mollusques": "Tartare coupé au couteau", "Lait": "Céréales pour Kinder", "Sulfites": "Raisin muscat"}
 SANS_PLURIEL = "Haricots beurres; Haricots panachés; Oranges; Tomates séchées; Pommes; Fruits à coques:Mollusques; Œufs coques:Mollusques; Coques de meringue:Mollusques; Barres de chocolat:Poisson; Pâtés de foie:Lait"
 async def main():
   async with async_playwright() as p:
@@ -152,6 +159,9 @@ async def main():
         for al, noms in D_.items():
           L = noms.split("; "); r = await pl.evaluate("([L, al, att]) => L.filter(n => pnJuge({ name: n }).al.includes(al) !== att)", [L, al, att]); ck(f"{lang}, {al} : " + (f"{len(L)} noms alertent" if att else f"rien pour {len(L)} noms"), not r, r)
       L = [c.split("/") for c in PLURIELS[lang][1].split("; ")]; r = await pl.evaluate("L => L.map(c => c.map(n => [...new Set(pnJuge({ name: n[0].toUpperCase() + n.slice(1) }).al)].sort().join('+'))).map((r, i) => [L[i].join(' / '), ...r]).filter(r => !r[1] || r[1] !== r[2])", L); ck(f"{lang} : {len(L)} pluriels alertent comme leur singulier", not r, r)
+      if lang == "fr-FR":
+        for att, D_ in ((True, SEULS), (False, SEULS_NON)):
+          for al, noms in D_.items(): L = noms.split("; "); r = await pl.evaluate("([L, al, att]) => L.filter(n => pnJuge({ name: n }).al.includes(al) !== att)", [L, al, att]); ck(f"tapé seul, {al} : " + (f"{len(L)} noms alertent" if att else f"rien pour {len(L)} noms"), not r, r)
       if lang == "fr-FR": L = SANS_PLURIEL.split("; "); r = await pl.evaluate("L => L.filter(c => { const [n, al] = c.split(':'), r = pnJuge({ name: n }).al; return al ? r.includes(al) : r.length; })", L); ck(f"{lang} : {len(L)} pluriels qui ne doivent rien dire de plus", not r, r)
       await cl.close()
     # « je ne mange pas » : mêmes mots que l'allergie
