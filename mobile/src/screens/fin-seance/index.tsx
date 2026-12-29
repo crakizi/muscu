@@ -95,8 +95,10 @@ export function FinSeanceEcran() {
     Haptics.selectionAsync();
     fsTog(key, ok).then(async r => { if (!r) return;
       if (r.big) { Alert.alert(tt('C’est bon ?'), `${r.big.name}\n${tt(bigMsg(r.big.a, isLb() ? wTxt : undefined))}`, [{ text: tt('Annuler'), style: 'cancel' }, { text: tt('Oui, c’est bon'), onPress: () => tog(key, true) }]); return; }
-      const d = await loadFin(cur.d.id || '').catch(() => null); FinSeance.patch({ lines: r.lines, ...(d ? { d: { ...d, won: d.won ?? cur.d.won } } : {}) }); setCur(FinSeance.get()); }).catch(() => {});
+      if (r.moved) { setUndo(false); Alert.alert(tt('Séance changée sur un autre appareil'), tt('On garde ces changements : rien n’est modifié ici.')); }
+      const d = await loadFin(cur.d.id || '').catch(() => null); FinSeance.patch({ lines: r.lines, full: r.full, ...(d ? { d: { ...d, won: d.won ?? cur.d.won } } : {}) }); setCur(FinSeance.get()); }).catch(() => {});
   };
+  const retry = () => { call<boolean>('fsRetry').then(ok => { if (!ok) { Alert.alert(tt('Toujours pas de place sur l’appareil.')); return; } FinSeance.patch({ full: false }); setCur(FinSeance.get()); Ended.show(tt('Séance enregistrée')); }).catch(() => {}); };
   const lines = cur.lines || [], seg = [['photo', 'Ma photo', !o.bw && !np], ['coul', 'Couleur', !o.bw && np], ['bw', 'Noir et blanc', !!o.bw]] as const;
   const choose = (k: 'photo' | 'coul' | 'bw') => { if (k === 'photo') { if (!photo) { setCoul(false); setPho(true); return; } set({ bw: false, np: false }); } else set(k === 'bw' ? { bw: true } : { bw: false, np: true }); };
 
@@ -105,7 +107,7 @@ export function FinSeanceEcran() {
       {/* la carte en grand, hors de l'écran : c'est elle qui devient l'image (1080 de large) */}
       {!!g && <View style={s.off} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><CarteSvg ref={big} g={g} width={exportWidth()} onPhoto={() => { vue.current = photo?.src ?? ''; }} /></View>}
       <ScrollView contentContainerStyle={[s.wrap, { paddingTop: ins.top + 14, paddingBottom: ins.bottom + 176 }]}>
-        <Text style={[s.h, { color: L.texte }]} accessibilityRole="header">{tt(F.empty ? 'Séance enregistrée' : 'Bien joué !')}</Text>
+        <Text style={[s.h, { color: L.texte }]} accessibilityRole="header">{tt(F.empty ? (cur.full ? 'Séance finie' : 'Séance enregistrée') : 'Bien joué !')}</Text>
         {F.empty && <View style={[s.more, relief.bulle(L)]}><Text style={[s.moreV, { color: L.doux }]}>{tt('Aucune série notée cette fois.')}</Text></View>}
         {!!g && !!card && (
           <View style={[s.card, { width: cw, marginBottom: coul ? 34 : 12, boxShadow: [{ offsetX: 0, offsetY: 18, blurRadius: 44, color: L.bulleOmbre }, { offsetX: 0, offsetY: 0, blurRadius: 60, color: L.boutonLueur }] }]}>
@@ -143,7 +145,13 @@ export function FinSeanceEcran() {
           </View>
         )}
       </ScrollView>
-      {undo && (
+      {!!cur.full && (
+        <View style={[s.undo, relief.repos(L), { bottom: ins.bottom + 92 }]} accessibilityRole="alert">
+          <Text style={[s.undoT, { color: L.reposTexte }]}>{tt('Pas encore enregistrée')}{'\n'}<Text style={{ fontSize: 14, fontWeight: '600' }}>{tt('Le stockage de l’appareil est plein. Fais de la place, puis réessaie.')}</Text></Text>
+          <Pressable onPress={retry} style={[s.undoB, { backgroundColor: L.rondFond, borderColor: L.bulleTrait }]} accessibilityRole="button"><Text style={[s.undoBT, { color: L.accent }]}>{tt('Réessayer')}</Text></Pressable>
+        </View>
+      )}
+      {undo && !cur.full && (
         <View style={[s.undo, relief.repos(L), { bottom: ins.bottom + 92 }]} accessibilityRole="alert">
           <View style={[s.ok, { backgroundColor: L.fait }]}><Coche color={L.surFait} size={16} /></View>
           <Text style={[s.undoT, { color: L.reposTexte }]}>{tt('Séance enregistrée')}</Text>

@@ -16,7 +16,7 @@ export const OPTS0: CardOpts = { sq: false, tr: false, bw: false, hide: false, s
 // La fin de la séance (étape 2, 28/12/2026) : le moteur est dans l'app web (FSX, dev/src/finseance.js), appelé par le pont.
 // « Ce qu'il restait » : une ligne par chose, aucune cochée d'avance. k : done = « je les ai faites », keep = « garder pour la prochaine fois », ch = changement du jour.
 export type FsLine = { key: string; k: 'done' | 'keep' | 'ch'; id: string | null; t: string; s: string; on: boolean };
-export type FsState = { ok: boolean; id: string | null; past: boolean; kcal: number | null; undoMs: number; lines: FsLine[]; big?: FsBig };
+export type FsState = { ok: boolean; id: string | null; past: boolean; kcal: number | null; undoMs: number; full?: boolean; moved?: boolean; lines: FsLine[]; big?: FsBig };
 // chiffre énorme (décision du 18/12) : rien n'est noté tant que la personne n'a pas dit « Oui, c'est bon »
 export type FsBig = { a: Big; i: number; id: string; name: string };
 export type FsAsk = { k: 'early' | 'left' | 'go'; n: number; min: number; name: string };
@@ -30,7 +30,7 @@ let dropped: Dropped = null; const dsubs = new Set<() => void>();
 export const Effacee = { show() { const d = { until: Date.now() + 5000 }; dropped = d; dsubs.forEach(f => f()); setTimeout(() => { if (dropped === d) { dropped = null; dsubs.forEach(f => f()); } }, 5000); },
   hide() { dropped = null; dsubs.forEach(f => f()); }, get: (): Dropped => dropped, subscribe(f: () => void) { dsubs.add(f); return () => { dsubs.delete(f); }; } };
 
-let cur: { d: FinData; msg: string; lines?: FsLine[]; undoUntil?: number } | null = null;
+let cur: { d: FinData; msg: string; lines?: FsLine[]; undoUntil?: number; full?: boolean } | null = null; // full : stockage plein, pas encore enregistrée
 export const FinSeance = { set(v: typeof cur) { cur = v; }, get: () => cur,
   // choix changés dans « Partager » : gardés aussi ici, sinon rouvrir « Partager » montrerait les anciens
   opts(o: CardOpts) { if (cur) cur = { ...cur, d: { ...cur.d, opts: o } }; },

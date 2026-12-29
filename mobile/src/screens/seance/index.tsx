@@ -18,7 +18,7 @@ import { Kettle } from '@/components/kettle';
 import { finir } from '@/screens/terminer/finir';
 import { fmtPace, liveRecordKind, recordLabel, recordPrior, setScore } from '@/data/measure';
 import { navOnce } from '@/data/once';
-import { cellTxt, cellVal, type Field, nextCell, padKey, padNum, padStep, type PadState, stepBy } from '@/data/pad';
+import { cellTxt, cellVal, type Field, nextCell, padAct, PadGoAt, padKey, padNum, padStep, type PadState, stepBy } from '@/data/pad';
 import { dayLabel } from '@/data/past-day';
 import { setPlateMin } from '@/data/plates';
 import { isLb, LB, setUnits, STEP_LB, wIn, wNum, wShow, wSnap, wTxt, wVol } from '@/data/unites';
@@ -385,14 +385,30 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     const pend = typePending(rows, row, field, v); keep(i, e.sets, pend); act('pend', { i, pend });
     return { i, sets: e.sets, rows: rowsOf(i, pend) };
   };
+  const padTxt = (r: Row, field: Field, pf?: Parameters<typeof cellTxt>[0]) => { const v = r.vals[field];
+    return field === 'r' && r.vals.rp ? repsTxt(v, r.vals.rp) : field === 'w' && isLb() ? (v == null ? '' : wNum(v)) : cellTxt(pf ?? field, v); };
+  // ↓ : la prochaine ligne à faire, dans l'ordre de l'écran (superset : échauffements, puis tour par tour) ; null = plus rien. Comme le web (svDown)
+  const downOf = (i: number, row: number): { i: number; row: number } | null => {
+    const exs = live.ex.map((_, k) => exOf(k)), g = sxGroup(exs, i), R = new Map((g.length > 1 ? g : [i]).map(k => [k, rowsOf(k)] as const));
+    let list = R.get(i)!.map((_, k) => [i, k] as [number, number]);
+    if (g.length > 1) list = [...g.flatMap(k => R.get(k)!.flatMap((r, j) => (r.kind === 'w' ? [[k, j] as [number, number]] : []))),
+      ...sxTours(exs, i, k => workRows(R.get(k) ?? rowsOf(k)).length).flatMap(T => T.lines.flatMap(l => { const j = R.has(l.i) ? workRows(R.get(l.i)!)[T.t] : undefined; return j == null ? [] : [[l.i, j] as [number, number]]; }))];
+    const at = list.findIndex(x => x[0] === i && x[1] === row), nx = list.slice(at + 1).find(([k, j]) => !R.get(k)![j].logged); return nx ? { i: nx[0], row: nx[1] } : null;
+  };
+  // la ligne touchée reste visible, au-dessus du pavé (après ✓ aussi : la page raccourcit quand l'échauffement se replie)
+  const voir = (i: number, row: number, ms: number) => { setTimeout(() => { const y = ys.current[i]; if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y + 120 + row * 48 - 160), animated: true }); }, ms); };
   const openCell = (i: number, row: number, field: Field) => {
     if (focus && (focus.i !== i || focus.row !== row || focus.field !== field)) commit();
-    const r = rowsOf(i)[row]; if (!r) return; const c = colOf(i, field), v = r.vals[field];
-    setFocus({ i, row, field }); setPad({ text: field === 'r' && r.vals.rp ? repsTxt(v, r.vals.rp) : field === 'w' && isLb() ? (v == null ? '' : wNum(v)) : cellTxt(c?.pf ?? field, v), fresh: true }); setBubble(null);
-    setTimeout(() => { const y = ys.current[i]; if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y + 120 + row * 48 - 160), animated: true }); }, 50);
+    const r = rowsOf(i)[row]; if (!r) return; const c = colOf(i, field);
+    setFocus({ i, row, field }); setPad({ text: padTxt(r, field, c?.pf), fresh: true }); setBubble(null);
+    voir(i, row, 50);
   };
   const close = () => { const res = commit(); setFocus(null); setPad(null); return res; };
-  const next = () => { if (!focus) return; const res = commit(); const rows = res?.rows ?? rowsOf(focus.i), fields = colsOf(exOf(focus.i).mt).map(c => c.f);
+  const next = () => { if (!focus) return; const fs0 = colsOf(exOf(focus.i).mt).map(c => c.f), go = padAct(fs0, focus.field, !!rowsOf(focus.i)[focus.row]?.logged);
+    if (go !== 'next' && PadGoAt.quick()) return; // deux touchers rapides : ni série notée sans le vouloir, ni ligne sautée
+    if (go === 'ok') { check(focus.i, focus.row, false, true); return; }
+    PadGoAt.mark(); if (go === 'down') { commit(); const d = downOf(focus.i, focus.row); if (!d) { setFocus(null); setPad(null); return; } openCell(d.i, d.row, colsOf(exOf(d.i).mt)[0].f); return; }
+    const res = commit(); const rows = res?.rows ?? rowsOf(focus.i), fields = colsOf(exOf(focus.i).mt).map(c => c.f);
     const todo = rows.map((r, k) => (!r.logged || k === focus.row ? k : -1)).filter(k => k >= 0), nx = nextCell(fields, todo, { row: focus.row, field: focus.field });
     if (!nx) { setFocus(null); setPad(null); return; } openCell(focus.i, nx.row, nx.field); };
   // type de série choisi dans la feuille (décision Séance 8 du 18/12) : une série notée garde ses chiffres ; une ligne à faire en
@@ -422,13 +438,13 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     return true;
   };
   // faute de frappe (décision 7, 18/12) : « C'est bon ? » avant de noter un chiffre énorme (règle bigAsk, la même que le web)
-  const askBig = (i: number, at: number, a: NonNullable<ReturnType<typeof bigAsk>>) => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    Alert.alert('C’est bon ?', `${exOf(i).name}\n${bigMsg(a, isLb() ? wTxt : undefined)}`, [{ text: 'Corriger', style: 'cancel', onPress: () => openCell(i, at, a.f) }, { text: 'Oui, c’est bon', onPress: () => check(i, at, true) }]); };
+  const askBig = (i: number, at: number, a: NonNullable<ReturnType<typeof bigAsk>>, fromPad = false) => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    Alert.alert('C’est bon ?', `${exOf(i).name}\n${bigMsg(a, isLb() ? wTxt : undefined)}`, [{ text: 'Corriger', style: 'cancel', onPress: () => openCell(i, at, a.f) }, { text: 'Oui, c’est bon', onPress: () => check(i, at, true, fromPad) }]); };
   // « Cocher » du personnage : mêmes valeurs que les cases, et la même question si l'une d'elles est énorme
   const tick = (i: number, id: string, ok = false) => { fsTick(i, id, ok).then(r => { if (!r || typeof r !== 'object') return; const { a, name } = r.big; Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     Alert.alert('C’est bon ?', `${name}\n${bigMsg(a, isLb() ? wTxt : undefined)}`, [{ text: 'Corriger', style: 'cancel', onPress: () => { const at = rowsOf(i).findIndex(x => !x.logged && x.kind !== 'w' && x.vals[a.f] === a.v); if (at >= 0) openCell(i, at, a.f); } },
       { text: 'Oui, c’est bon', onPress: () => tick(i, id, true) }]); }).catch(() => {}); };
-  const check = (i: number, at: number, ok = false) => {
+  const check = (i: number, at: number, ok = false, fromPad = false) => { // fromPad : touche ✓ du pavé, qui reste ouvert sur la série
     const res = focus?.i === i ? commit() : null, e = exOf(i), mt = e.mt ?? 'wr'; let rows = res?.rows ?? rowsOf(i), row = rows[at]; if (!row) return;
     // ✓ pendant le chrono : arrêter et noter (le bouton « Arrêter et noter » du web)
     const byChrono = !!(chr.run && chi === i && !row.logged && chronoRow(rows) === at);
@@ -439,8 +455,9 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
       const pend = [back, ...pendOf(rows)]; if (chi === i && chx) Chrono.move(chx.key, [], 1); keep(i, e.sets.filter((_, k) => k !== row.idx), pend); act('del', { i, j: row.idx, pend }); Haptics.selectionAsync(); return;
     }
     if (!canLog(row.vals, mt)) { openCell(i, at, colsOf(mt)[0].f); return; } // pas de charge connue : la taper d'abord
-    if (!ok && !byChrono) { const big = bigAsk(row.vals, mt, recordPrior([...(e.dayOther ?? []), ...e.sets].filter(s => !s.wu), e.prior)); if (big) { askBig(i, at, big); return; } } // sans l’échauffement du jour (relecture du 20/12)
+    if (!ok && !byChrono) { const big = bigAsk(row.vals, mt, recordPrior([...(e.dayOther ?? []), ...e.sets].filter(s => !s.wu), e.prior)); if (big) { askBig(i, at, big, fromPad); return; } } // sans l’échauffement du jour (relecture du 20/12)
     const first = !e.sets.length, { set, pend } = afterLog(rows, at);
+    if (fromPad) { const cs = colsOf(mt), c = cs[cs.length - 1]; PadGoAt.mark(); setFocus({ i, row: rows.filter(x => x.logged).length, field: c.f }); setPad({ text: padTxt(row, c.f, c.pf), fresh: true }); voir(i, rows.filter(x => x.logged).length, 200); } // les séries notées sont toujours en haut
     if (chi === i && chx) Chrono.move(chx.key, goneAfterLog(rows, at));
     const full: SetRow = { w: set.w ?? 0, r: set.r ?? 0, rir: set.wu ? null : set.rir ?? null, wu: !!set.wu, t: now, ...(set.sec ? { sec: set.sec } : {}), ...(set.km ? { km: set.km } : {}), ...(set.k ? { k: set.k } : {}), ...(set.rp ? { rp: set.rp } : {}) };
     keep(i, [...e.sets, full], pend);
@@ -519,8 +536,8 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     { text: 'Enregistrer', onPress: (v?: string) => { const m = parseFloat(String(v || '').replace(',', '.')); if (m >= 0) call('setDur', m).catch(() => {}); } }], 'plain-text', String(Math.round(durMs / 60000)), 'number-pad');
   const note = () => Alert.prompt('Note de séance', 'Sensations, douleurs, machine prise…', [{ text: 'Annuler', style: 'cancel' }, { text: 'Enregistrer', onPress: (v?: string) => { call('note', v ?? '').catch(() => {}); } }], 'plain-text', live.notes ?? '');
   const today = () => ActionSheetIOS.showActionSheetWithOptions({ title: 'Réglages de cette séance', message: 'Pour aujourd’hui seulement',
-    options: [`Noter le RIR : ${live.rirToday === false ? 'non' : 'oui'}`, `Séance légère (décharge) : ${live.light ? 'oui' : 'non'}`, 'OK'], cancelButtonIndex: 2 },
-    i => { if (i === 0) call('todaySet', 'rir', live.rirToday === false).catch(() => {}); else if (i === 1) call('todaySet', 'light', !live.light).catch(() => {}); });
+    options: [`Noter le RIR : ${live.rirToday === true ? 'oui' : 'non'}`, `Séance légère (décharge) : ${live.light ? 'oui' : 'non'}`, 'OK'], cancelButtonIndex: 2 },
+    i => { if (i === 0) call('todaySet', 'rir', live.rirToday !== true).catch(() => {}); else if (i === 1) call('todaySet', 'light', !live.light).catch(() => {}); });
   // « Ma salle », lot D (11/12) : le lieu du jour. Feuille iOS « Où t'entraînes-tu aujourd'hui ? » : les trois lieux, « habituel » sur le lieu
   // habituel, une coche sur celui d'aujourd'hui ; le choix vaut pour cette séance seulement
   const lieuJour = () => { const L = live.lieu; if (!L) return; const O = LIEUX;
@@ -673,9 +690,9 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
       </ScrollView>
       {focus && fe && fr && fcol && pad && (
         <NumPad L={L} bottom={0} field={fpf} info={fe.mt === 'dist' ? fmtPace(focus.field === 'km' ? fval : fr.vals.km, focus.field === 'sec' ? fval : fr.vals.sec) : null} label={`${fcol.lab} · ${kindName(fr)}`}
-          step={padStepOf(fe, focus.field)} kind={fr.kind} showRir={live.rirToday !== false && !fe.rirOff && (fe.mt ?? 'wr') !== 'time' && (fe.mt ?? 'wr') !== 'dist'} rir={fr.rir}
+          step={padStepOf(fe, focus.field)} kind={fr.kind} go={padAct(colsOf(fe.mt).map(c => c.f), focus.field, fr.logged)} showRir={live.rirToday === true && !fe.rirOff && (fe.mt ?? 'wr') !== 'time' && (fe.mt ?? 'wr') !== 'dist'} rir={fr.rir}
           plates={(fe.mt ?? 'wr') === 'wr' && fe.bar && focus.field === 'w' ? { total: pad.fresh ? (isLb() ? wShow(fr.vals.w ?? 0) ?? 0 : fr.vals.w ?? 0) : padNum(pad.text) ?? 0, bar: fe.bar.kg == null ? null : isLb() ? wShow(fe.bar.kg) ?? null : fe.bar.kg } : null}
-          onKey={k => setPad(p => (p ? padKey(p, k, fpf) : p))}
+          onKey={k => { PadGoAt.free(); setPad(p => (p ? padKey(p, k, fpf) : p)); }}
           onStep={d => setPad(p => { if (fpf === 'rp') { const q = parseReps(p && !p.fresh ? p.text : repsTxt(fr.vals.r, fr.vals.rp)), L = q ? q.rp ?? [q.r] : [0]; // − / + : la dernière mini-série
               L[L.length - 1] = Math.max(0, L[L.length - 1] + d); return { text: L.join('+'), fresh: false }; }
             const lb = fpf === 'w' && isLb(), cur = p && !p.fresh ? cellVal(fpf, p.text) : lb ? wShow(fr.vals.w) : fr.vals[focus.field];

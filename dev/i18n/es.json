@@ -5872,5 +5872,15 @@
 "{0} h {1}. Pause": "{0} h {1}. Pausa",
 "Durée {0} h {1}": "Duración {0} h {1}",
 "{0} secondes": "{0} {0|one:segundo|other:segundos}",
-"{0} h sans série · durée arrêtée à la dernière série ({1} h {2})": "{0} h sin series · duración detenida en la última serie ({1} h {2})"
+"{0} h sans série · durée arrêtée à la dernière série ({1} h {2})": "{0} h sin series · duración detenida en la última serie ({1} h {2})",
+"Série suivante": "Siguiente serie",
+"Baisser le clavier": "Ocultar teclado",
+"Pas encore enregistrée": "Aún no se ha guardado",
+"Le stockage de l'appareil est plein. Fais de la place, puis réessaie.": "El almacenamiento del dispositivo está lleno. Libera espacio y vuelve a intentarlo.",
+"Toujours pas de place sur l'appareil.": "Sigue sin haber espacio en el dispositivo.",
+"Pas encore enregistrée : stockage de l'appareil plein.": "Aún no se ha guardado: almacenamiento lleno.",
+"Séance finie": "Sesión terminada",
+"Séance changée sur un autre appareil : on garde ces changements.": "Sesión modificada en otro dispositivo: conservamos esos cambios.",
+"Séance changée sur un autre appareil": "Sesión modificada en otro dispositivo",
+"On garde ces changements : rien n'est modifié ici.": "Conservamos esos cambios: aquí no se modifica nada."
 }

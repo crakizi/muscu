@@ -182,7 +182,7 @@ function moreSheet() {
   const v = S.wMoreV || "menu", tg = (k, on) => `<button class="ptog ${on ? "on" : ""}" role="switch" aria-checked="${!!on}" data-act="wToday" data-k="${k}"><i></i></button>`;
   if (v === "note") return `<h2>📝 Note de séance</h2><textarea id="wNoteTa" placeholder="sensations, douleurs, machine prise…">${esc(w.notes || "")}</textarea>
     <div class="row" style="gap:8px;margin-top:10px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="wNoteSave">Enregistrer</button></div>`;
-  if (v === "today") { const rir = w.rir != null ? w.rir : progAdv().rir, light = w.light != null ? w.light : isDeload();
+  if (v === "today") { const rir = w.rirOn != null ? w.rirOn : progAdv().rir, light = w.light != null ? w.light : isDeload();
     return `<h2>Réglages de cette séance</h2><p class="xs mut">Pour aujourd'hui seulement.</p><div class="plist">
       <div class="prow-in"><div class="grow"><div class="b sm">Noter le RIR</div><div class="xs mut">juste aujourd'hui</div></div>${tg("rir", rir)}</div>
       <div class="prow-in"><div class="grow"><div class="b sm">Séance légère (décharge)</div><div class="xs mut">environ moitié moins de séries aujourd'hui</div></div>${tg("light", light)}</div></div>
@@ -229,7 +229,7 @@ Object.assign(ACT, {
   wMoreGo: el => { S.wMoreV = el.dataset.v; renderSheet(); },
   wNote: () => { S.wMoreV = "note"; openSheet(moreSheet); },
   wNoteSave: () => { const v = ($("#wNoteTa") || {}).value || ""; updW(o => { o.notes = v; }); closeSheet(); toast("Note enregistrée"); },
-  wToday: el => { const k = el.dataset.k, w = liveWorkout(); if (!w) return; const cur = k === "rir" ? (w.rir != null ? w.rir : progAdv().rir) : (w.light != null ? w.light : isDeload()); updW(o => { o[k] = !cur; }); renderSheet(); },
+  wToday: el => { const k = el.dataset.k, w = liveWorkout(); if (!w) return; const cur = k === "rir" ? (w.rirOn != null ? w.rirOn : progAdv().rir) : (w.light != null ? w.light : isDeload()); updW(o => { o[k === "rir" ? "rirOn" : k] = !cur; }); renderSheet(); },
   ssAsk: el => { S.ssFrom = +el.dataset.i; S.ssSel = {}; openSheet(ssSheet); },
   ssPick: el => { const j = +el.dataset.v; S.ssSel = S.ssSel || {}; S.ssSel[j] = !S.ssSel[j]; renderSheet(); }, // rien de coché d'avance : on choisit, puis « Relier »
   ssLink: () => { const js = Object.keys(S.ssSel || {}).filter(j => S.ssSel[j]).map(Number); if (!js.length) return; js.forEach(j => ssLinkLive(S.ssFrom, j)); S.ssSel = {}; closeSheet(); toast(js.length > 1 ? "Superset créé : repos à la fin de chaque tour" : "Superset créé : repos après les deux"); },

@@ -451,6 +451,9 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V404 | 24/12 | « Mes cartes » : une ligne dans Progrès › Séances, seulement s'il y a au moins une carte ; toucher une pochette fermée l'ouvre. | `domaines/muscu.md` § 43 |
 | V406 | 24/12 | pas de code à scanner tant qu'il n'y a pas de page derrière. | `domaines/muscu.md` § 43 |
 | V512 | 29/12 | « PDC » (poids du corps) est affiché dans la case des kilos d'un exercice lesté sans charge ajoutée (lot 1). | `domaines/muscu.md` § 45 |
+| V538 | 29/12 | Clavier de la séance : deux touchers à moins de 0,4 seconde sur la touche du bas ne comptent qu'une fois | `docs/domaines/muscu.md` |
+| V539 | 29/12 | Clavier de la séance dans un superset : ↓ va à l'autre exercice du même tour, comme à l'écran | `docs/domaines/muscu.md` |
+| V540 | 29/12 | RIR : ceux qui s'en servaient doivent le rallumer une fois (réglages avancés du programme), car rien ne disait s'ils l'avaient choisi | `docs/domaines/muscu.md` |
 | V502 | 29/12 | L'ancienne page « Partager » reste, ouverte depuis ⋯ d'une séance et « Mes cartes » ; le bilan, lui, partage directement. | `domaines/muscu.md` § 45 |
 | V503 | 29/12 | Android : l'image de la carte part par un outil officiel d'Expo (`expo-sharing`, 659 Ko de sources) ; l'iPhone garde son partage. | `domaines/muscu.md` § 45 |
 | V504 | 29/12 | Bilan : « N autres records · Voir › » reste sous la carte. | `domaines/muscu.md` § 45 |

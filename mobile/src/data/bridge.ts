@@ -341,7 +341,7 @@ export const INJECT = `(function(){
         /* échauffement en une case (17/12) : seulement si la séance du programme en prévoit un ; même case que la séance web (warmDone) */
         warm: (P[lw.name] || {}).warmup ? { done: !!lw.warmDone, items: typeof WARMUP_UPPER !== 'undefined' ? WARMUP_UPPER.map(function(x){ return x[0]; }) : [] } : null,
         paused: lw.paused || null, ask: ask, notes: lw.notes || '', lastAct: typeof sxActAsk === 'function' ? sxActAsk(lw) : null, /* séries et reprises seulement (pas une note) */ askOff: lw.askOff || null,
-        rirToday: lw.rir != null ? !!lw.rir : (typeof progAdv === 'function' ? progAdv().rir : true), light: lw.light != null ? !!lw.light : (typeof isDeload === 'function' ? isDeload() : false),
+        rirToday: lw.rirOn != null ? !!lw.rirOn : (typeof progAdv === 'function' ? !!progAdv().rir : false), light: lw.light != null ? !!lw.light : (typeof isDeload === 'function' ? isDeload() : false),
         ex: lw.ex.map(function(e, i){
         var x = getEx(e.id), h = hist(e.id, true), last = h[0], rr = repRange(e.id), sug = suggestion(e.id, lw._id, routine || undefined);
         // pastille « Objectif » : le cas du conseil (une app web pas encore mise à jour ne le donne pas : mêmes règles que suggestion())
@@ -487,6 +487,7 @@ export const INJECT = `(function(){
       fsOn: function(){ return typeof FSX === 'object'; },
       fsAsk: function(){ return typeof FSX === 'object' ? FSX.ask() : null; },
       fsGo: function(at){ return typeof FSX === 'object' ? FSX.go(at || 0) : null; },
+      fsRetry: function(){ return typeof FSX === 'object' ? !!FSX.retry() : false; },
       fsTog: function(key, ok){ return typeof FSX === 'object' ? FSX.tog(String(key), !!ok) : null; },
       fsUndo: function(){ return typeof FSX === 'object' ? FSX.undo() : false; },
       fsLock: function(){ return typeof FSX === 'object' ? FSX.lock() : false; },
@@ -530,7 +531,7 @@ export const INJECT = `(function(){
       pastGo: function(n, k){ return typeof pastGo === 'function' ? !!pastGo(n, k) : false; },
       setDur: function(min){ if (typeof wSetDur === 'function') wSetDur(min); return true; },
       note: function(v){ updW(function(o){ o.notes = String(v || ''); }); return true; },
-      todaySet: function(k, v){ if (k === 'rir' || k === 'light') updW(function(o){ o[k] = !!v; }); return true; }, // « today » existe déjà (la date du jour)
+      todaySet: function(k, v){ if (k === 'rir' || k === 'light') updW(function(o){ o[k === 'rir' ? 'rirOn' : k] = !!v; }); return true; }, // « today » existe déjà (la date du jour)
       ssLink: function(i, j){ if (typeof ssLinkLive === 'function') ssLinkLive(i, j); return true; },
       ssUnlink: function(i){ if (typeof ssUnlinkLive === 'function') ssUnlinkLive(i); return true; },
       autoUndo: function(id){ return typeof autoReopen === 'function' ? autoReopen(id) : false; },

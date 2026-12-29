@@ -257,6 +257,9 @@ const SVR = (() => {
   const padStep = (f, kg) => (f === "r" || f === "rp" ? 1 : f === "sec" ? 5 : f === "km" ? 0.1 : f === "min" ? 30 : kg);
   const stepBy = (v, step, dir) => Math.max(0, Math.round(((v ?? 0) + dir * step) * 100) / 100);
   const stepLabel = (step, dir) => `${dir < 0 ? "−" : "+"} ${fmtNum(step)}`;
+  // la touche du bas à droite (demande de Vuthy, 29/12) : → tant qu'il reste une case, ✓ sur la dernière case d'une série pas notée,
+  // ↓ quand elle est notée. edit : « Modifier » une vieille séance, → partout (rien à valider)
+  const padAct = (fields, field, logged, edit) => (edit || fields.indexOf(field) < fields.length - 1 ? "next" : logged ? "down" : "ok");
   function nextCell(fields, rows, at) {
     const f = fields.indexOf(at.field);
     if (f >= 0 && f < fields.length - 1) return { row: at.row, field: fields[f + 1] };
@@ -270,5 +273,5 @@ const SVR = (() => {
     return [{ f: "w", lab: mt === "lest" ? "+KG" : mt === "assist" ? "AIDE" : "KG" }, { f: "r", lab: "RÉPS" }];
   }
   return { TYPES, TECH, typeOf, isMulti, kindName, kindSay, parseReps, repsTxt, typeReps, kindPatch, cellShow, kindOf, clsOf, byCls, defaultKinds, pendingOf, stepFor, buildRows, canLog, bigAsk, bigMsg, afterLog, toPend, pendOf, addRow, removePending, setKindPending, typePending,
-    missing, moreLastTime, startLine, variantLine, liveTotals, nextGoal, goalTag, padKey, parseTime, fmtTime, fmtNum, padNum, cellTxt, cellVal, padStep, stepBy, stepLabel, nextCell, colsOf, roundTo };
+    missing, moreLastTime, startLine, variantLine, liveTotals, nextGoal, goalTag, padKey, parseTime, fmtTime, fmtNum, padNum, cellTxt, cellVal, padStep, stepBy, stepLabel, nextCell, padAct, colsOf, roundTo };
 })();
