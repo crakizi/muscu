@@ -16,7 +16,7 @@ function One({ i, col, onPhoto }: { i: Item; col: Paint; onPhoto?: () => void })
   if (i.o != null || i.rot) return <G opacity={i.o ?? 1} transform={i.rot ? `rotate(${i.rot.join(' ')})` : undefined}><One i={{ ...i, o: undefined, rot: undefined }} col={col} /></G>;
   if (i.t === 'c') return <Circle cx={i.x} cy={i.y} r={i.r} fill={col(i.fill)} stroke={col(i.stroke)} strokeWidth={i.sw} strokeOpacity={i.so} />;
   if (i.t === 'p') return <Path d={i.d} fill={col(i.fill) ?? 'none'} stroke={col(i.stroke)} strokeWidth={i.sw} strokeLinecap={i.cap} strokeLinejoin="round" />;
-  const p = { x: i.x, y: i.y, fontSize: i.fs, fontWeight: String(i.fw) as '700', textAnchor: i.a ?? 'middle', ...(i.ff ? { fontFamily: 'Didot' } : {}) } as const; // Didot : police de l'iPhone, rien à charger
+  const p = { x: i.x, y: i.y, fontSize: i.fs, fontWeight: String(i.fw) as '700', textAnchor: i.a ?? 'middle', ...(i.ff ? { fontFamily: Platform.OS === 'android' ? 'serif' : 'Didot' } : {}) } as const; // Didot : police de l'iPhone ; « serif » : celle d'Android. Rien à charger
   return (
     <G>
       {!!i.halo && HALO.map(([k, o]) => <SvgText key={k} {...p} fill="none" stroke="#000000" strokeOpacity={o} strokeWidth={i.fs * k} strokeLinejoin="round">{i.s}</SvgText>)}
