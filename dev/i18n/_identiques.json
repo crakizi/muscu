@@ -330,6 +330,8 @@
   "Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0, Deutsche Nährstoffdatenbank. Karlsruhe."
  ],
  "en": [
+  "Bronze",
+  "record",
   "Alternatives",
   "Badminton",
   "Chorizo",
@@ -504,6 +506,8 @@
   "Kettlebells"
  ],
  "de": [
+  "Bronze",
+  "Diamant",
   "Profil",
   "KG",
   "Sport ({s})",
@@ -643,6 +647,7 @@
   "Transparent"
  ],
  "it": [
+  "record",
   "Lun",
   "Mar",
   "Mer",

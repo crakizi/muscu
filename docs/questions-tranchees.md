@@ -346,3 +346,19 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 05/12 — Records partagés automatiquement dès qu'Amis est activé (remplace « éteint par défaut »)
 - 05/12 — Réactions emoji, commentaires et réponses entre amis (ferme Q23, remplace le 👏 seul ; seul un fil « imposé » reste refusé)
 - 05/12 — Refusé : messagerie privée
+
+## Profil, rangs et communauté (29/12, cahier en 7 tours ; le tour le plus récent gagne)
+
+- 29/12 — Barre du bas : Accueil, Nutrition, Séance, Explorer, Profil. Profil tout à droite, Explorer prend la place de Progrès. Cinq onglets, jamais six
+- 29/12 — Le Profil a trois parties : Moi, Progrès, Communauté ; il s'ouvre sur Moi
+- 29/12 — Moi : la carte (photo ou Kettle, prénom, rang) avec la semaine sur une ligne, puis la bonne nouvelle de la semaine avec Kettle ; la roue des réglages en haut à droite (page faite par le chantier de la séance)
+- 29/12 — Progrès : tout l'onglet Progrès d'avant (Corps, Exercices, Séances), sans rien perdre ni raccourcir ; les liens qui ouvraient Progrès ouvrent cette partie
+- 29/12 — Toucher la semaine ouvre le mois : séances, repas notés et records ; un jour touché s'ouvre dessous
+- 29/12 — « Mon app sert à » : rien de l'autre partie (nutrition seule : pas de lignes de sport ; sport seul : pas de lignes de nutrition)
+- 29/12 — Rangs : page « Tous les rangs » avec sept blasons (Bois, Bronze, Argent, Or, Platine, Diamant, Légende), on glisse et la liste change dessous ; ceux qu'on n'a pas en ombre, le dernier secret ; la ligne « Toi » reste collée en bas
+- 29/12 — Un rang par sport ; la muscu a aussi un rang par exercice et la nutrition le sien
+- 29/12 — Page « Mon rang » : le blason dans un cercle en trois traits, trois étoiles en relief dessous
+- 29/12 — Le calcul des rangs n'est pas décidé : ne pas inventer de rang, de points ni de paliers ; en attendant, les blasons et « les rangs arrivent bientôt »
+- 29/12 — Rangs facultatifs, on peut les cacher, gratuits, jamais d'après le poids ou les calories (dans l'esprit du 26/12)
+- 29/12 — Kettle et les blasons sont provisoires : ils doivent se remplacer facilement (un seul endroit)
+- 29/12 — Le rang sur l'Accueil : ne rien toucher (l'Accueil change dans une autre conversation)

@@ -8,6 +8,7 @@ dev/dist/
 dev/index.local.html
 dev/vendor
 dev/icons
+dev/rangs/
 # Projet natif Xcode (local seulement)
 natif/
 

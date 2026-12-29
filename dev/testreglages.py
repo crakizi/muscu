@@ -32,7 +32,7 @@ async def main():
       await click("[data-act=tab][data-v=rmuscu]")
       t = await pg.inner_text("#app")
       check("écran « Réglages muscu » : plus petit disque, unités, échauffement dans les stats, écran allumé, sons de la séance › (19/12), fermeture auto", all(x in t for x in ["Plus petit disque", "Unités", "Échauffement dans les stats", "Écran allumé en séance", "Sons de la séance", "Fermeture auto", "Valable pour toute l'app"]), t[:300])
-      check("onglet Accueil allumé (Profil est en haut de l'Accueil)", await J("document.querySelector('#nav .on')?.dataset.v") == "home")
+      check("onglet Profil allumé (29/12 : le Profil est un onglet)", await J("document.querySelector('#nav .on')?.dataset.v") == "profile")
       await pg.screenshot(path=SH + "d-reglages-muscu.png")
       await pg.select_option("select[data-input=rmPlate]", "2.5"); await pg.wait_for_timeout(150)
       check("plus petit disque 2,5 kg : charge conseillée à la barre +5 kg, disques sans 1,25", await J("[incOf('squat'), incOf('lat_raise_cable'), platesList().includes(1.25), platesFor(105, 20).out]") == [5, 2.5, False, [25, 15, 2.5]])

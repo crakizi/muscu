@@ -19,7 +19,8 @@ async def main():
       J = lambda expr: pg.evaluate(f"JSON.stringify({expr})")
       async def ev(expr): return json.loads(await J(expr))
       async def tab(v):  # barre du bloc 2 (01/12) : Coach et Profil en haut de l'Accueil ; Journal et Cuisine dans Nutrition
-        if v in ("today", "fridge"): await pg.click("nav button[data-v=nutrition]"); await pg.wait_for_timeout(200); await pg.click(f".nseg [data-v={v}]")
+        if v in ("progress", "amis"): await pg.click("nav button[data-v=profile]"); await pg.wait_for_timeout(200); await pg.click(f".pfseg [data-v={v}]")  # 29/12 : Progrès et Communauté sont dans l'onglet Profil
+        elif v in ("today", "fridge"): await pg.click("nav button[data-v=nutrition]"); await pg.wait_for_timeout(200); await pg.click(f".nseg [data-v={v}]")
         elif await pg.locator(f"nav button[data-v={v}]").count() == 0: await pg.click("nav button[data-v=home]"); await pg.wait_for_timeout(250); await pg.click(f".dsh-ib[data-v={v}]")
         else: await pg.click(f"nav button[data-v={v}]")
         await pg.wait_for_timeout(350)
