@@ -40,7 +40,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 25/12 — Ce que le coach sait du sport de chacun (ferme Q92) : **ne demander que ce qui manque**. Le niveau au questionnaire du début (10/12), une seule question du coach sur les autres sports, les séances d'après le programme choisi, tout modifiable dans Profil › Mon entraînement
 - 25/12 — **Compte obligatoire** pour utiliser l'app (ferme Q1) : pas de « Plus tard ». Le questionnaire du début reste avant la création du compte (02/12)
 
-## Organisation (17)
+## Organisation (20)
 
 - (date inconnue) — Refusé : une conversation par section coordonnée à la main (trop de copier-coller)
 - (date inconnue) — Refusé : des tâches planifiées par section (bloquées sans accord, « galère »)
@@ -54,11 +54,14 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 12/12 — Gemini sert aussi à chercher des pistes en image
 - 18/12 — Exception à la règle du 12/12 : le **ramassage de diètes et de recettes sur Internet** (sites, blogs, réseaux sociaux, vidéos, applis) peut être confié à Gemini (gros du travail), Claude vérifie ; la recherche sur le web reste sinon faite par Claude
 - 17/12 — Un agent « memoire » et une revue chaque dimanche, programmée, et après chaque « publie » (exception au refus des tâches planifiées par section)
-- 20/12 — Verrou sur `main` : « bah j'ai pas besoin du verrou » ; il reste installé tel quel (en mode automatique il ne lui demande rien), pas de réparation ; seul le « publie » de Vuthy autorise une publication (remplace la décision du 17/12)
+- 20/12 — Verrou sur `main` : « bah j'ai pas besoin du verrou » ; il reste installé tel quel (en mode automatique il ne lui demande rien), pas de réparation ; seul le « publie » de Vuthy autorise une publication (remplace la décision du 17/12 ; elle-même remplacée le 28/12 au soir : plus besoin d'attendre son « publie »)
 - 17/12 — Verrou sur `main` : Vuthy clique « Autoriser » avant chaque envoi (« Oui, installe », ancienne Q38) ; refusé : tout bloquer, ou pas de verrou
 - 24/12 — Données personnelles dans le code (ferme Q37, choix C ; remplace « pas grave pour l'instant » du 01/12) : remplacées maintenant ; tests et exemples avec un profil inventé
 - 24/12 — Le dépôt GitHub reste public pour l'instant, la version web reste sur GitHub Pages ; on en reparle avant l'ouverture au public
 - 24/12 — Pas de fichier de licence sans l'accord de Vuthy ; ne pas supprimer `mobile/LICENSE`
+- 28/12 — Ordre des chantiers : finir les étapes 2 à 8 de la séance et des réglages, puis les autres sports et Explorer (lots 1, 2, 3, 5 ; les rangs par sport plus tard)
+- 28/12 (soir) — Publication : ne plus attendre le « publie » de Vuthy ni s'arrêter entre les étapes d'un chantier décidé ; un travail fini, testé et vérifié par un autre agent se publie, puis il corrige s'il le veut. Inchangé : rien de payant, aucune suppression, aucune donnée personnelle dans le dépôt, aucune image dans l'app sans son choix
+- 29/12 — Astra : ne pas l'utiliser et ne pas le proposer ; Vuthy dira lui-même quand il pourra servir (remplace la règle du 19/12)
 
 ## Design (19)
 
@@ -96,7 +99,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 05/12 — En mode Muscu, l'Accueil reste sans carte foncée (exception voulue)
 - 04/12 — Stats du jour sous la carte des calories : pas, calories brûlées, séance (ferme V9)
 
-## Nutrition (25)
+## Nutrition (26)
 
 - 19/12 — Lisser un écart : proposé le lendemain matin, une seule fois, dès +300 kcal, sur 3 jours (4 au-delà de 1 000 kcal), au plus −300 kcal par jour, protéines intactes, jamais obligé (Q53 B, Q54, Q55 B)
 - 19/12 — Huile de cuisson : ligne déjà remplie sous un aliment cuit nature, départ Moyen et « Rien » pour le cuit à l'eau (Q50 C), habitude retenue par famille d'aliments (Q51 B), ligne à part dans le journal (Q52 A), une seule information par cran du curseur ; pas de ligne quand le gras est déjà compté
@@ -123,6 +126,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Payant : toute l'IA ; ticket de caisse : quelques scans gratuits, puis payant par mois
 - 18/12 — Coach : un bilan du lundi gratuit, calculé sans IA (poids tendance, objectif ajusté, rien ne change sans « Accepter ») ; un seul coach à qui on parle, en Pro, pour le sport et la nutrition (connaît séance, frigo, budget, profil ; propose, ne change rien sans « oui » ; aucun conseil médical ; si seule la nutrition est cochée, il ne parle que de nutrition)
 - 18/12 — Ordre de construction : 1) suivi de base (journal, base France + États-Unis, code-barres, profil, bilan du lundi) ; 2) recettes ; 3) courses + frigo + prix « ≈ » ; 4) diètes ; 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach) ; 6) plus tard : drive, frigo dessiné, mascotte
+- 28/12 — « Crème de sésame » toute seule = sésame broyé, sans lait : pas d'alerte lait, l'alerte sésame reste ; dans un plat, ou si l'étiquette du produit dit lait, l'alerte lait reste
 
 ## Cuisine (22)
 
@@ -298,7 +302,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 23/12 — Import : l'app devine toute seule les colonnes, l'unité et la date ; la personne peut corriger ensuite (remplace « la personne choisit les colonnes » du 18/12)
 - 23/12 — Il faut pouvoir modifier n'importe quelle séance de l'historique, quand on veut, importée ou non (fait sur la branche `claude/modifier-seance-finie`, pas publié)
 - 23/12 — Modifier une séance terminée : façon « bouton Modifier » (lire d'abord, puis « Annuler » / « Enregistrer »), et tout ce qui dépend de la séance doit suivre
-- 28/12 — La séance et les réglages se codent en 8 lots, dans l'ordre : le nouveau look, la fin de séance, les réglages, pendant la séance, l'échauffement et la semaine légère, le mode expert, le conseil de charge, l'écran verrouillé. Tout est décidé sur maquettes (cahier privé du 28/12) : ne pas reposer ces questions. Un rapport et un « publie » par lot
+- 28/12 — La séance et les réglages se codent en 8 lots, dans l'ordre : le nouveau look, la fin de séance, les réglages, pendant la séance, l'échauffement et la semaine légère, le mode expert, le conseil de charge, l'écran verrouillé. Tout est décidé sur maquettes (cahier privé du 28/12) : ne pas reposer ces questions. Un rapport par lot, puis le lot suivant sans attendre (28/12 au soir)
 - 28/12 — Look de la séance : style sombre « cerise nuit » choisi, mais ses couleurs changeront avec le design général. Ce qui reste : les petites bulles (tout est encadré) et le contraste. Toutes les couleurs et les icônes à un seul endroit, aucune couleur en dur dans les écrans
 - 28/12 — La séance suit le réglage Apparence (Clair, Sombre, Auto), elle n'est pas toujours sombre ; mêmes reliefs dans les deux
 - 28/12 — Un seul bouton ressort par fenêtre, peu de mots ; rien de coché d'avance, rien de gardé sans qu'on le demande ; un interrupteur (ou un bouton) n'apparaît que si sa fonction marche

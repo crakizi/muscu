@@ -117,18 +117,32 @@ function foodSeen(seen, f) {
   if (s && (!b || s.has("") || s.has(b))) return true;
   if (s) s.add(b); else seen.set(k, new Set([b])); return false;
 }
+// Étiquette (allergènes) d'un produit scanné : elle suit la ligne du journal, les récents et les favoris (28/12).
+// Sans la sienne (ligne d'avant, produit sorti du frigo) : celle du produit de « Mes aliments », même nom et même marque (sans marque : le nom). Une fiche de nos bases n'en a pas.
+var _foodEt = { r: null, m: null };
+function foodAl(f) {
+  if (!f || !f.name) return {}; if (Array.isArray(f.allergens) && f.allergens.length) return { allergens: f.allergens }; if (foodFid(f)) return {};
+  const r = myFoods();
+  if (_foodEt.r !== r) { const m = new Map(), met = (k, t) => m.set(k, [...new Set([...(m.get(k) || []), ...t])]);
+    Object.values(r).forEach(x => { if (!x || !x.name || !Array.isArray(x.allergens) || !x.allergens.length) return; met(x.name, x.allergens); if (x.brand) met(x.name + "|" + x.brand, x.allergens); }); _foodEt = { r, m }; }
+  const t = _foodEt.m.get(f.brand ? f.name + "|" + f.brand : f.name); return t ? { allergens: t } : {};
+}
 function recentFoods() {
   const ks = Store.ids("d-").sort().reverse().slice(0, 21); const seen = new Map(); const out = [];
   ks.forEach(k => (Store.get(k).entries || []).slice().reverse().forEach(e => {
     if (!e.per100 || e.oilOf || e.suppOf || foodSeen(seen, { name: e.name, fid: e.fid })) return; // oilOf : huile de cuisson liée à un aliment (huile.js) ; suppOf : whey cochée (complements.js)
-    out.push({ id: "r-" + (out.some(x => x.name === e.name) ? e.fid + "-" : "") + e.name, fid: e.fid || "", name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", osrc: e.src || "", lastG: e.g }); // osrc : source de la fiche (« Source : … », aliments.js)
+    out.push({ id: "r-" + (out.some(x => x.name === e.name) ? e.fid + "-" : "") + e.name, fid: e.fid || "", name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", osrc: e.src || "", lastG: e.g, ...foodAl(e) }); // osrc : source de la fiche (« Source : … », aliments.js)
   }));
   return out;
 }
 function saveMyFood(f) {
   const doc = clone(Store.get("foods", { items: {} })); doc.items = doc.items || {};
   const id = f.barcode ? "bc" + f.barcode : (f.id && f.id.startsWith("m") ? f.id : "m" + uid());
-  doc.items[id] = Object.assign({}, f, { id, src: "perso" });
+  // fiche refaite sans étiquette (photo du produit, saisie) : celle qu'on connaît déjà est gardée, une nouvelle la remplace (28/12).
+  // Même fiche (code-barres), ou même nom et même marque ; deux codes-barres différents = deux produits.
+  const et = x => x && Array.isArray(x.allergens) && x.allergens.length ? x.allergens : [];
+  const al = et(f).length ? et(f) : et(doc.items[id]).length ? et(doc.items[id]) : [...new Set(Object.values(doc.items).filter(x => x && x.name === f.name && (x.brand || "") === (f.brand || "") && !(x.barcode && f.barcode && x.barcode !== f.barcode)).flatMap(et))];
+  doc.items[id] = Object.assign({}, f, { id, src: "perso" }, al.length ? { allergens: al } : {});
   Store.set("foods", doc); return doc.items[id];
 }
 function makeEntry(food, g, meal) {
@@ -136,7 +150,7 @@ function makeEntry(food, g, meal) {
   if (food.micro100) Object.entries(food.micro100).forEach(([m, v]) => micro[m] = (+v || 0) * g / 100);
   // huile de cuisson : grammes à une décimale (13,35 g → 13,4 g), sinon un favori recalculé perdrait 3 kcal ; les autres aliments : grammes entiers
   const dec = food.src === "huile" || food.gDec;
-  const e = { id: uid(), meal, name: food.name, brand: food.brand || "", g: dec ? Math.round(g * 10) / 10 : r0(g), per100: food.per100, unit: food.unit || null, micro100: food.micro100 || null, n: scaleNutr(food.per100, g), micro, src: food.src || "", t: Date.now() };
+  const e = { id: uid(), meal, name: food.name, brand: food.brand || "", g: dec ? Math.round(g * 10) / 10 : r0(g), per100: food.per100, unit: food.unit || null, micro100: food.micro100 || null, n: scaleNutr(food.per100, g), micro, src: food.src || "", t: Date.now(), ...foodAl(food) };
   const fid = foodFid(food); if (fid) e.fid = fid;
   if (dec && food.src !== "huile") e.gDec = 1;
   return e;

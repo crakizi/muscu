@@ -58,7 +58,7 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | Q93 | 25/12 | Cuisine | Dates de conservation : 9 durées de légumes et de fruits viennent du ministère de l'Agriculture français, dont les mentions demandent une autorisation pour un usage commercial. Les garder et demander l'autorisation, ou les retirer avant la sortie (conseillé : demander) ? | `cuisine.md` § 14 |
 | Q94 | 25/12 | Cuisine | « Nouvelle préparation » (en bas de Ma semaine) et « Nouvelles idées » (Explorer) : la nouvelle place te va, ou tu les veux ailleurs ? | `cuisine.md` § 14 |
 | Q95 | 25/12 | Cuisine | Petite animation d'explication à la 1re ouverture de chaque onglet : où et comment (plus tard, pas urgent) ? | `cuisine.md` § 14 |
-| Q102 | 18/12 | Langues | Ton de l'app dans chaque pays : tutoiement ou vouvoiement, et dose d'humour. Réponse après la recherche « Langue native par pays », avec 2-3 maquettes par langue (l'anglais n'a pas cette question) | `superpowers/specs/2026-12-17-langues-design.md` |
+| Q102 | 18/12 | Langues | Ton de l'app dans chaque pays : tutoiement ou vouvoiement, et dose d'humour. Réponse après la recherche « Langue native par pays », avec 2-3 maquettes par langue (l'anglais n'a pas cette question). Aujourd'hui : tutoiement en espagnol, allemand et italien, en ligne depuis le 28/12 (V496) | `superpowers/specs/2026-12-17-langues-design.md` |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 
@@ -133,7 +133,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V211 | 18/12 | iPhone : « Profil nutrition » en fenêtre, depuis le Profil et « Plus » du Journal ; chaque choix enregistré tout de suite (pas de bouton « Enregistrer ») | `domaines/nutrition.md` |
 | V212 | 18/12 | « Pays des aliments » rangé dans Profil › Mon profil nutrition (avant « Courses et cuisine »), pas sur la page Profil ; même réglage que le pays des magasins et de la monnaie | `domaines/nutrition.md` § 16 |
 | V213 | 18/12 | Pays deviné d'après la région du téléphone : États-Unis → base américaine, Espagne → Espagne, tout autre pays → France ; modifiable | `domaines/nutrition.md` § 16 |
-| V214 | 18/12 | Espagne : noms affichés en français, mots espagnols reconnus dans la recherche (« pollo », « arroz blanco », « pechuga de pollo ») | `domaines/nutrition.md` § 16 |
+| V214 | 18/12 | Espagne : noms affichés en français (depuis le 28/12 : en espagnol si l'app est en espagnol), mots espagnols reconnus dans la recherche (« pollo », « arroz blanco », « pechuga de pollo ») | `domaines/nutrition.md` § 16 |
 | V215 | 18/12 | Ancien « Steak de bœuf (cuit) » (200 kcal) relié à « Boeuf, steak ou bifteck grillé/poêlé » (128 kcal) ; « Boeuf, faux-filet grillé/poêlé » (182 kcal) est plus proche mais ne contient pas « steak » ; les lignes déjà notées gardent 200 kcal | `domaines/nutrition.md` § 16 |
 | V216 | 18/12 | Ordre de la recherche : récents, mes aliments, puis la base (nom qui commence par le mot, aliments bruts avant les plats, noms courts d'abord), 50 au plus ; les 83 anciens aliments en double ne sont plus proposés (gardés pour le frigo et les recettes) ; whey, créatine, queso fresco gardés | `domaines/nutrition.md` § 16 |
 | V217 | 18/12 | Pastilles CRU (vert pâle) / CUIT (orange pâle), rien quand l'état est sans objet (huile, fromage) ; « Source : … » sous les calories de la fiche ; « produit de marque » dans la liste pour Open Food Facts | `domaines/nutrition.md` § 16 |
@@ -474,7 +474,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V448 | 24/12 | accord à l'inscription : « Non merci, je note à la main » crée quand même le compte, sans aucune analyse ; se change dans Profil (« Analyse des repas et conseils : Couper / Activer »). Le texte cite aussi le sommeil et l'humeur, envoyés pour le bilan. | `journal.md` 25/12 |
 | V449 | 25/12 | Mon entraînement : la question « Tu fais un autre sport ? » n'est pas posée si l'app sert à la nutrition seule, si un sport est déjà noté sur 4 semaines, ou si l'analyse est coupée ; niveaux expliqués : moins de 6 mois, 6 mois à 3 ans, plus de 3 ans | `journal.md` 25/12 |
 
-### Langues (11)
+### Langues (14)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -492,6 +492,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V497 | 28/12 | Espagnol à faire relire par une personne d'Espagne et une du Mexique avant une campagne dans ces pays. Points à vérifier : « Hidratos » / « Carbos » pour Glucides ; « Sesión » pour l'onglet Séance ; « banco » laissé au Mexique dans des consignes (« banca » se dit aussi) ; « planche » gardé en français pour la figure de calisthénie ; « pesa rusa » / « kettlebell » ; potiron et courge tous deux « calabaza » | Langues |
 | V498 | 28/12 | Allemand à faire relire par une personne d'Allemagne avant une campagne. Points à vérifier : « Carbs » et la lettre C pour Glucides (« KH » se dit aussi) ; « Hamstrings » / « Beinbeuger » et « Quads » / « Quadrizeps » employés tous les deux ; noms d'haltérophilie gardés en anglais ; noms rares d'exercices (« Vogelscheuchen », « Greifschritt », « Karaoke-Lauf ») ; morceaux de porc et de jambon | Langues |
 | V499 | 28/12 | Italien à faire relire par une personne d'Italie avant une campagne. Points à vérifier : « military press » / « lento avanti » employés tous les deux ; « core » / « addome » ; « captain's chair » ; morceaux de viande (« magatello », « lombatello ») ; poissons rares ; « Zucca mantovana » / « Zucca gialla » pour potiron et citrouille | Langues |
+| V500 | 28/12 | Allergies : dans le doute, on alerte. Trois cas donnent une alerte de trop : deux produits du même nom et de la même marque avec des codes-barres différents ; un aliment fait maison du même nom qu'un produit scanné ; deux photos sans nom lu |
 
 ### Programmes (5)
 

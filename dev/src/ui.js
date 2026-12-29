@@ -207,7 +207,7 @@ function foodList(res) {
 function selFoodHTML() {
   const f = S.add.sel, g = +S.add.g || 0, n = scaleNutr(f.per100, g);
   const ports = portionsFor(f);
-  return `<h3>${esc(f.name)}${typeof alPill === "function" ? alPill(f) : ""}</h3><div class="mut xs">${r0(f.per100.kcal)} kcal / 100 g${f.brand ? " · " + esc(f.brand) : ""}</div>${typeof alSourceLine === "function" ? alSourceLine(f) : ""}
+  return `<h3>${esc(f.name)}${typeof alPill === "function" ? alPill(f) : ""}</h3>${typeof pnFoodLine === "function" ? pnFoodLine(f) : ""}<div class="mut xs">${r0(f.per100.kcal)} kcal / 100 g${f.brand ? " · " + esc(f.brand) : ""}</div>${typeof alSourceLine === "function" ? alSourceLine(f) : ""}
     <label>Portion</label><div class="chips">${ports.map(([l, v]) => `<button class="chip ${+S.add.g === v ? "on" : ""}" data-act="gSet" data-v="${esc(v)}">${esc(portionNom(l))} <span class="xs" style="opacity:.7">${esc(v)} g</span></button>`).join("")}</div>
     <label>Quantité (g)</label><div class="stepper"><button data-act="gStep" data-v="-10">−</button><input id="gIn" type="number" inputmode="decimal" value="${g}" data-input="g"><button data-act="gStep" data-v="10">+</button></div>
     <div class="row xs" style="gap:6px;margin-top:6px"><span class="mut">Nombre :</span>${[0.5, 1, 2, 3].map(k => `<button class="chip" data-act="gMul" data-v="${k}">×${k}</button>`).join("")}</div>
@@ -220,7 +220,7 @@ function pendingItemsHTML() {
   const A = S.add; const it = A.items;
   const tot = it.reduce((s, x) => s + (x.per100?.kcal || 0) * x.grams / 100, 0);
   return `${A.img ? `<img class="thumb" src="${A.img}">` : ""}<h3>Vérifie et ajuste les quantités</h3>
-    ${it.map((x, i) => `<div class="entry"><div class="grow"><div>${esc(x.name)} ${x.confidence && x.confidence !== "haute" ? `<span class="tag org">confiance ${esc(x.confidence)}</span>` : ""}</div><div class="mut xs">${r0((x.per100?.kcal || 0) * x.grams / 100)} kcal · P ${r1((x.per100?.p || 0) * x.grams / 100)} g</div></div>
+    ${it.map((x, i) => `<div class="entry"><div class="grow"><div>${esc(x.name)} ${x.confidence && x.confidence !== "haute" ? `<span class="tag org">confiance ${esc(x.confidence)}</span>` : ""}</div><div class="mut xs">${r0((x.per100?.kcal || 0) * x.grams / 100)} kcal · P ${r1((x.per100?.p || 0) * x.grams / 100)} g</div>${typeof pnFoodLine === "function" ? pnFoodLine(x) : ""}</div>
       <input type="number" inputmode="decimal" value="${r0(x.grams)}" style="width:76px" data-input="itemG" data-i="${i}"><span class="xs mut">g</span><button class="danger small" data-act="delItem" data-v="${i}">✕</button></div>`).join("")}
     ${A.aiNote ? `<p class="xs mut">${esc(A.aiNote)}</p>` : ""}
     <div class="b" style="margin:8px 0">Total : ${r0(tot)} kcal</div>

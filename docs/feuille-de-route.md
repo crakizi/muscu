@@ -40,7 +40,7 @@ La liste complète, avec les preuves, est dans `checklist-securite.md` ; les rè
 - **À ne pas oublier (Vuthy, 25/12)** : la petite animation d'explication (comme celle des gestes du frigo) la 1re fois qu'on ouvre chaque nouvel onglet ou chaque nouvelle fonction ; où et comment, à décider avec lui. Pas maintenant.
 - **À ne pas oublier (Vuthy, 25/12)** : l'agencement complet d'Explorer sera refait par lui quand le catalogue sera fini (programmes, diètes, exercices, recettes) ; la version du 25/12 est volontairement simple.
 - Bilan hebdo expliqué avec historique des décisions (Carbon) ; phases de diète avec date de fin (Carbon).
-- Base d'aliments Ciqual (France) et BEDCA (Espagne), en plus d'Open Food Facts. → **Ciqual (France) et USDA (États-Unis) en ligne le 18/12** ; Espagne : valeurs françaises avec les noms espagnols en attendant (BEDCA pas fait).
+- Base d'aliments Ciqual (France) et BEDCA (Espagne), en plus d'Open Food Facts. → **Ciqual (France) et USDA (États-Unis) en ligne le 18/12, Royaume-Uni et Allemagne le 28/12** ; Espagne : valeurs françaises avec les noms espagnols en attendant (BEDCA pas fait).
 - Saisie IA en langage naturel découpée en aliments modifiables, partout (MacrosFirst).
 - Récap de fin de séance + image story (tonnage comparé à un objet, FitSelf).
 - Série validée automatiquement quand charge + reps sont remplies (FitSelf) — réponse de Vuthy attendue depuis le 20/11.

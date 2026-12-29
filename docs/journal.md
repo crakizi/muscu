@@ -11,6 +11,36 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Retiré ou replié** : la fenêtre « Terminer la séance ? » avec ses cases cochées d'avance, la fenêtre « N séries pas faites » (trois choix), la pochette à ouvrir sur le bilan, les trois chiffres sous la carte (ils sont sur la carte), la page « Partager » entre le bilan et le partage (elle reste ouverte depuis ⋯ d'une séance et « Mes cartes »). « Finir en 10 minutes » n'est pas montré avant le lot 4.
 - **Tests** : `dev/testfinseance.py` (87 contrôles, écrits avant le code), `testcartes`, `testseance2`, `testscenarios`, `testlook` adaptés. App iPhone : types et règles de code vérifiés ; **pas encore vue sur un téléphone**.
 - **Corrigé à part (étape 1)** : 6 textes de la séance restés en français dans les autres langues.
+## 29/12/2026 — Organisation : ne plus attendre « publie », Astra pas utilisé (consignes)
+- **Décision de Vuthy (28 et 29/12)** : un travail fini, testé et vérifié par un autre agent se publie sans l'attendre, puis on lui montre. Astra ne sert pas pour l'instant : il dira lui-même quand.
+- **Consignes mises d'accord** : `CLAUDE.md` (règle 3, Astra), `docs/regles.md`, `docs/checklist-securite.md`, skills `publier`, `livrer` et `revue-memoire`, agent `memoire`. L'app ne change pas.
+
+## 28/12/2026 — Publication : alertes d'allergie d'un produit scanné, et nouveau look de la séance (version `1798498190`)
+- **Accord** : Vuthy, 28/12 à 23 h 48, après images avant / après et écrans à côté des maquettes. Contenu : `correctif/etiquette-scan` jusqu'à `be3ab7c` (contient `correctif/creme-sesame`) et `claude/seance-reglages` jusqu'à `836c2b1` ; `main` d'avant : `425189c`.
+- **Allergies** : l'alerte se voit sur la fiche dès le scan, avant « Ajouter », et dans la liste après une photo ; l'étiquette d'un produit scanné suit le journal, les récents, les favoris, le frigo et les copies ; les régimes et « Je ne mange pas » lisent l'étiquette. « Crème de sésame » seule n'alerte plus pour le lait ; l'alerte sésame reste.
+- **Séance, lot 1 sur 8** : une seule liste de couleurs, bulles et reliefs, une seule série « en cours », barre de repos en grand, superset dans une seule carte. Sur l'iPhone, visible à la prochaine installation depuis le Mac.
+- **Contrôles sur les deux réunis** : 20 séries de tests, 1 536 vérifications, 0 échec ; onglets ouverts sans erreur ; démarrage sans réseau. Allergies vérifiées par deux agents : 1 320 étapes d'un produit scanné, 0 alerte perdue.
+- **Fausses alertes par prudence, à affiner** : deux produits de même nom et même marque avec des codes-barres différents ; un aliment fait maison du même nom qu'un produit étiqueté ; deux photos sans nom lu.
+- **Pas vérifié** : un vrai iPhone, une vraie lecture de photo, la vraie base de produits en ligne (réponses simulées). `testpwa` et `testnav` ne marchent plus (anciens dossiers) : à refaire.
+- **Règle nouvelle (Vuthy, 28/12)** : ne plus attendre son « publie ». Un travail fini, testé et vérifié se publie, puis il corrige après s'il le veut. Le reste ne change pas : rien de payant, aucune suppression, aucune donnée personnelle dans le dépôt.
+
+## 28/12/2026 — Allergies : l'étiquette d'un produit scanné suit partout (branche `correctif/etiquette-scan`, en ligne, version `1798498190`)
+- **Avant** : une fois noté au journal, un produit scanné perdait son étiquette ; revenu en « récent », il n'alertait plus si son nom ne disait rien. « Je ne mange pas » et les régimes ne lisaient jamais l'étiquette.
+- **Maintenant** : l'étiquette suit la ligne du journal, les récents, les favoris (web et iPhone) et « Ajouter à mes aliments » (`foodAl`, `core.js`). Une ligne d'avant la retrouve dans « Mes aliments » (même nom, même marque).
+- **Lignes déjà notées** : aucune n'est réécrite. L'étiquette est relue à l'affichage dans « Mes aliments ». Produit effacé ou renommé depuis : rien à relire, l'alerte par le nom reste comme avant, « Crème de sésame » comprise.
+- **Copies** : hier, un jour, un favori, une ligne modifiée, un produit sorti du frigo gardent l'étiquette. Synchro et sauvegarde : la ligne voyage entière. La version en ligne d'avant lit et recopie une telle ligne sans erreur. Partage d'un repas entre amis : pas encore dans l'app.
+- **Régimes et aliments évités** : lait, œufs, poisson, crustacés et mollusques de l'étiquette comptent. L'étiquette ne dit rien de la viande, du porc, du miel ni de l'alcool : là, seul le nom compte.
+- **Fiche refaite** (photo du produit, saisie, iPhone) : sans nouvelle étiquette, celle qu'on connaissait est gardée (même code-barres, ou même nom et même marque) ; une nouvelle la remplace (`saveMyFood`). Avant, la photo l'effaçait. Une étiquette de forme inattendue ne bloque plus la recherche.
+- **Alerte visible avant « Ajouter »** : la fiche ouverte (scan, recherche, récent ; web et iPhone) et la liste à vérifier après une photo montrent la même alerte que la recherche, sous le nom (`pnFoodLine`, `quantity.tsx`). Avant, rien ne s'affichait juste après un scan. Aucun blocage, aucun nouveau texte. L'iPhone n'a pas de liste après photo.
+- **Tests** : allergies 108, recherche 755, frigo 281, huile 137, accueil 87, ajout 85, scénarios 83, profil nutrition 60, données 45, langues 41, cuisine 30, règle de sécurité de la page 21 ; règles de l'iPhone 505. Alerte vue traduite en anglais, espagnol, allemand et italien. Pas encore vue sur un iPhone.
+- Un aliment sans étiquette s'enregistre exactement comme avant. Posée sur `correctif/creme-sesame`. Touche le français : accord de Vuthy reçu (28/12 à 23 h 48).
+
+## 28/12/2026 — Allergies : la crème de sésame seule n'alerte plus pour le lait (branche `correctif/creme-sesame`, en ligne, version `1798498190`)
+- **Décision de Vuthy (28/12)** : « Crème de sésame » toute seule est du sésame broyé (tahini), sans lait : l'alerte lait et « je ne mange pas de produits laitiers » partent, l'alerte sésame reste. Même règle en anglais, espagnol et italien.
+- **Gardé** : l'alerte lait dans un plat (« Tarte à la crème de sésame ») et quand l'étiquette d'un produit scanné annonce du lait.
+- **Réparé après la 2e vérification** : l'étiquette « lait » d'un produit scanné annule l'exception partout (allergie, régime végétalien, produits laitiers, « lactose » ou « laitages » tapés), aussi quand le produit revient en « récent » : son étiquette est relue par son nom dans « Mes aliments ». Pas d'exception non plus si le nom ou la marque contient une autre écriture ou un emoji, ni pour une fiche de famille laitière.
+- **Contrôle** : 4 langues, bases française et américaine, contre `claude/langues-3` : un seul nom change par langue, aucun aliment de la base française en français.
+- **Tests** : allergies 85 (dont 10 parcours complets : scanner, noter, rechercher à nouveau), profil nutrition 60, recherche 755, frigo 281. Posée sur la version en ligne `1798487164`. Touche le français : accord de Vuthy reçu (28/12 à 23 h 48).
 
 ## 28/12/2026 — Publication : langues, prix et recherche plus justes (version `1798487164`)
 - **Accord** : Vuthy, 28/12 : les langues se publient sans l'attendre, une fois vérifiées par deux agents différents. Contenu : `claude/langues-3` jusqu'à `c134f0e` ; la crème de sésame viendra à part (`correctif/creme-sesame`) ; `main` d'avant : `450ffe8`.
@@ -40,7 +70,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Tests** : recherche 755, langues 41, allergies 70, profil nutrition 60, aliments 39, pays 111, frigo 281, noms du frigo 18, accueil 87, semaine 42, cuisine 30, bilan 42, salle 187, scénarios 83/83, `test_aliments` 135 454, `tsc` sans erreur. Pas lancés : tests de l'app iPhone.
 - **Reste** : noms d'aliments encore en anglais dans les bases du Royaume-Uni et d'Allemagne, en espagnol et en italien.
 
-## 28/12/2026 — Muscu : la séance et les réglages, lot 1 sur 8, le nouveau look (branche `claude/seance-reglages`, pas publié)
+## 28/12/2026 — Muscu : la séance et les réglages, lot 1 sur 8, le nouveau look (branche `claude/seance-reglages`, en ligne, version `1798498190`)
 - **Demande** : Vuthy, 28/12 : coder en 8 lots la séance et les réglages décidés sur maquettes ; un rapport et un arrêt à la fin de chaque lot.
 - **Lot 1** : une seule liste de couleurs pour la séance (`dev/src/look-seance.json`, copiée pour l'iPhone), bulles et reliefs, une seule série « en cours », barre de repos en grand avec « Ensuite : … », superset dans une seule carte tour par tour (repos en fin de tour), feuille « Superset avec… ».
 - **Pour les autres domaines** : le look ne touche que l'onglet Séance (`body.svlook`) ; les données d'une séance ne changent pas. Les décisions du 28/12 sont dans `docs/questions-tranchees.md` (bloc Muscu).
@@ -54,6 +84,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Accord** : Vuthy, 28/12 : les langues se publient sans l'attendre, une fois vérifiées par deux agents différents. Seulement les langues. Contenu : `claude/langues-2` jusqu'à `cd743d4` ; `main` d'avant : `647dd30`.
 - **Nouveau** : « Español (España) », « Español (México) », « Deutsch » et « Italiano » dans Profil › « Langue », et d'office sur un téléphone réglé dans une de ces langues. Écrans, exercices, consignes et aliments. À télécharger seulement par qui choisit la langue : environ 0,7 Mo (0,9 Mo pour le Mexique). En français, rien à télécharger de plus.
 - **Allergies** : alertes affichées dans la langue de l'app, anglais compris (elles restaient en français) ; mots tapés compris dans « Je ne mange pas ».
+- **Contrôle par un deuxième agent, sur la version mise en ligne** : 7 choix de langue, 0 erreur à l'écran, 0 alerte perdue, 152 noms de plats tapés, aucun dit « sûr » à tort.
 - **Limite** : aucune personne du pays n'a encore relu ces traductions (V497 à V499).
 
 ## 28/12/2026 — Publication : allergies, des plats mieux signalés en français (« oui publie » de Vuthy, version `1798465685`)
@@ -64,7 +95,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Défaut en ligne** : `usda:174531` (« fish sauce ») s'appelait seulement « Sauce » en français. Avec une allergie au poisson, l'app disait « à vérifier » au lieu de l'interdire.
 - **Corrigé** : le nom devient « Sauce de poisson (nuoc-mâm) », l'ancien nom reste reconnu (`AL_RENOMMES`) et « nuoc-mâm » alerte toujours. Version de la base américaine changée (`2026-12-28`) pour que les appareils la rechargent.
 - **Autres plats sans avertissement suffisant** : pâte filo, brick, samoussa, bagel, crackers, knödel de Bohême (gluten) ; pesto, tzatziki, gougère, salade grecque (lait) ; aïoli (œufs) ; produits de la mer, sauce Worcestershire (poisson) ; surimi (crustacés, œufs) ; « fruits à coque » écrits tels quels, pignon de pin, pesto (fruits à coque) ; porto, marsala et autres vins doux (sulfites). « Sans fruits à coque » n'alerte pas ; « avec ou sans fruits à coque » alerte. Le nem reste « à vérifier » (galette de riz).
-- **Contrôle** : noms français et traduits comparés sur les bases américaine, britannique et allemande. Sur les 12 300 noms français, aucune alerte perdue et 159 noms mieux signalés. Tests : allergies 70, profil nutrition 60, frigo, pays, accueil, scénarios, `test_aliments.py`, langues.
+- **Contrôle** : noms français et traduits comparés sur les bases américaine, britannique et allemande. Sur les 12 300 noms français, aucune alerte perdue et 158 noms mieux signalés. Tests : allergies 70, profil nutrition 60, frigo, pays, accueil, scénarios, `test_aliments.py`, langues.
 ## 28/12/2026 — Langues : retouches avant publication (branche `claude/langues-2`, en ligne le 28/12, version `1798467141`)
 - **Italien** : « g » pour « jour » se lisait « grammes » ; remplacé par « giorno », « giorni » ou « gg » (10 textes).
 - **« Créer ma diète »** : allergies, aliments évités et infos manquantes du profil dans la langue de l'app (`semaine.js`). En français, rien ne change.
@@ -147,6 +178,17 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Correction** : l'alerte suit aussi la famille officielle de l'aliment (poisson, laitage, œuf, pain), en plus d'une centaine de mots ajoutés. « Groseille à maquereau » n'est plus prise pour un poisson. L'app iPhone utilise les mêmes règles.
 - **Fichiers** : `dev/src/profilnut.js`, une ligne de `dev/build.py` (dossier temporaire sous Windows). Mêmes versions que sur `claude/langues-2` : aucun conflit à la fusion.
 - **Tests** : `testallergies.py`, nouveau : 57 sur 57 ; la version d'avant échouait sur 31. Avant la publication, 12 séries de tests sur ce PC : 959 vérifications, 0 échec. Première publication faite depuis le PC Windows : la version d'avant, reconstruite ici, est identique à celle qui était en ligne. **À valider** : V494.
+
+## 26/12/2026 — Après une coupure du PC : envoi toutes les heures et sauvegarde automatique (organisation, aucun code)
+- **Contrôle** : aucun fichier perdu ni abîmé, dépôt sain.
+- **Règle demandée par Vuthy** : pendant une longue tâche, chaque session envoie sa branche sur GitHub au moins toutes les heures, jamais `main` (`CLAUDE.md`, `docs/regles.md`, skill `livrer`).
+- **Sauvegarde automatique du PC** : toutes les heures et au démarrage, vers deux espaces en ligne privés ; 7 jours gardés. Ce n'est qu'une copie : le projet ne se travaille jamais dedans.
+
+## 26/12/2026 — Accès à tout le dossier `Projets`, et une carte de sources par agent (organisation, aucun code)
+- **Demandes de Vuthy** : toutes les sessions et tous les sous-agents peuvent lire tout `Projets`, mais aucun ne relit tout à chaque tâche.
+- **Une carte par domaine** dans `.private/cartes/` (privé) : nutrition, cuisine, muscu, programmes, amis, design, testeur, course et autres sports. Chaque carte donne les chemins exacts des idées, analyses, avis, recherches, tableurs et cahiers du domaine.
+- **Règle** dans `CLAUDE.md`, les 8 agents et les skills `comparer-aux-concurrents` et `livrer` : lire le plan, la carte, puis seulement les fichiers utiles ; compléter la carte ; finir par « Sources lues ». Toute nouvelle recherche s'ajoute à la carte le jour même.
+- L'agent `memoire` contrôle les cartes avec `.private/outils/memoire/cartes.py`. Rien n'a été supprimé ni déplacé.
 
 ## 25/12/2026 — « Mes besoins du jour » dans le Journal (branche `claude/besoins-journal`, en ligne le 25/12, version `1798203544`)
 - **Choix de Vuthy** : la carte quitte la Cuisine (bas de Ma semaine) pour le Journal : pli « Mes besoins : fibres, sucres, sel… » de la carte principale, puis « Tous mes besoins du jour ». Même contenu, rien de retiré, aucun bouton visible en plus. Le test des boutons ne compte plus ceux d'un pli fermé : limite 20 → 17, aussi stricte qu'avant.

@@ -64,11 +64,11 @@ function PN() {
     diets: [["tout", "De tout"], ["vege", "Végétarien"], ["vegan", "Végétalien"], ["pesco", "Pescétarien"], ["halal", "Halal"]],
     // régime → aliments rangés en bas (comme « Je ne mange pas »)
     dietAvoid: { vege: ["viande", "poisson", "mer"], vegan: ["viande", "poisson", "mer", "oeufs", "laitiers", "miel"], pesco: ["viande"], halal: ["porc", "alcool"] },
-    avoid: [
+    avoid: [ // o = étiquettes d'Open Food Facts : un produit scanné alerte même si son nom ne dit rien (28/12)
       { id: "porc", l: "Porc", w: PORC, x: PORC_X }, { id: "boeuf", l: "Bœuf", w: BOEUF, x: BOEUF_X }, { id: "volaille", l: "Volaille", w: VOL },
       { id: "viande", l: "Toute viande", w: VIANDE, x: ["saucisse vegetale*", ...BOEUF_X] },
-      { id: "poisson", l: "Poisson", w: POISSON, x: POISSON_X }, { id: "mer", l: "Fruits de mer", w: [...CRUST, ...MOLL], x: MOLL_X },
-      { id: "oeufs", l: "Œufs", w: OEUF }, { id: "laitiers", l: "Produits laitiers", w: LAIT, x: LAIT_X },
+      { id: "poisson", l: "Poisson", o: ["en:fish"], w: POISSON, x: POISSON_X }, { id: "mer", l: "Fruits de mer", o: ["en:crustaceans", "en:molluscs"], w: [...CRUST, ...MOLL], x: MOLL_X },
+      { id: "oeufs", l: "Œufs", o: ["en:eggs"], w: OEUF }, { id: "laitiers", l: "Produits laitiers", o: ["en:milk"], w: LAIT, x: LAIT_X },
       { id: "champignons", l: "Champignons", w: ["champignon*", "setas", "champinon*", "cepe*", "girolle*"] },
       { id: "alcool", l: "Alcool", w: ALCOOL }, { id: "miel", l: "Miel", w: ["miel"], hide: true }
     ],
@@ -219,17 +219,29 @@ const pnColle = s => pnTr() ? PN_SEULS.reduce((x, [r, v]) => v && pnSeul(s, r) ?
 const pnGarde = s => pnTr() ? PN_SEULS.filter(([r, , v]) => v && r.test(s) && !pnSeul(s, r)).map(x => " zz " + x[2] + " zz ").join("") : "";
 // Un aliment de nos bases a déjà son nom français exact : pas de lecture par morceaux.
 const pnMorceaux = s => { const p = pnTr() && typeof alFrMots === "function" && AL.byName && !AL.byName.has(s) && !alInverse(s) ? String(s).replace(/\(pan\)/gi, " ").split(/[,;:&+/()\[\]|·•]+|\s[-–—]\s|\.\s/).filter(x => x.trim()) : []; return p.length > 1 ? p.map(x => alFrMots(x.trim(), true)).join(" zz ") : null; };
+// « Crème de sésame » toute seule : des graines broyées (tahini), pas de lait. Dans un plat (« Tarte à la crème de sésame »), l'alerte lait reste (décision de Vuthy, 28/12).
+// Pas d'exception si l'étiquette annonce du lait (celle de l'aliment, ou celle du produit du même nom dans « Mes aliments » : un aliment récent n'a plus la sienne),
+// ni si le nom ou la marque contient une autre écriture ou un emoji (« Crème de sésame 🥛 »). Même règle dans toutes les langues.
+const PN_SESAME = /^(creme de sesame|sesame cream|crema d[ei] sesamo)$/, PN_LAIT = /milk|lait|lact|leche|latte|milch|dairy/i;
+function pnSesame(f) {
+  if (!PN_SESAME.test(pnNorm(f.name)) || !/^[\p{Script=Latin}\p{M}\s'’.-]+$/u.test(f.name) || /(?!\p{Script=Latin})\p{L}|\p{Emoji_Presentation}/u.test(f.brand || "")) return false;
+  const x = pnMiens().get(pnNorm(f.name));
+  // aliment récent dont on ne retrouve ni la fiche ni le produit (effacé, renommé dans « Mes aliments ») : étiquette inconnue, l'alerte par le nom reste
+  if (f.src === "récent" && !foodFid(f) && !pnEt(f).length && !(x && (!f.brand || x.br.has(f.brand)))) return false;
+  return ![...pnEt(f), ...(x ? x.al : [])].some(t => PN_LAIT.test(t));
+}
+const pnEt = f => Array.isArray(f.allergens) ? f.allergens : []; // étiquette ; une forme inattendue (texte, objet) ne bloque pas la recherche
 function pnFlags(f) {
   if (!f || !f.name) return null;
   const pr = pnPrefs(); if (!pr.av.size && !pr.words.length && !pr.gr.size && !pr.al.size) return null;
   if (!_pnMemo || _pnMemo.sig !== pr.sig || !_pnMemo.m) _pnMemo = { sig: pr.sig, m: new Map() };
-  const key = foodFid(f) + "|" + f.name + "|" + (f.brand || "") + "|" + (f.allergens || []).join(",") + (typeof AL === "object" && AL.mots && I18N.chain.length ? "|" + I18N.lang : "");
+  const ses = pnSesame(f), key = (ses ? "s|" : "") + foodFid(f) + "|" + f.name + "|" + (f.brand || "") + "|" + pnEt(f).join(",") + (typeof AL === "object" && AL.mots && I18N.chain.length ? "|" + I18N.lang : "");
   if (_pnMemo.m.has(key)) return _pnMemo.m.get(key);
   const P = PN(), fr = typeof alFr === "function" ? alFr(f.name) : f.name, // nom tapé en anglais, en espagnol… : ses mots français s'ajoutent, ils ne remplacent jamais
-    nom = pnColle(f.name) + pnGarde(f.name), morc = pnMorceaux(f.name), lit = x => pnNorm(nom + " " + (x !== f.name ? x + " " : "") + (f.brand || "")), n = lit(fr), tags = new Set(f.allergens || []), fam = pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam,
-    N = [...new Set([n, lit(typeof alFrMots === "function" ? alFrMots(f.name, true) : f.name), ...(morc ? [lit(morc)] : [])])], hit = g => N.some(x => pnHit(x, g.w, g.x)); // deux lectures, nom français exact ET mot à mot : une alerte de l'une ou de l'autre compte (28/12)
+    nom = pnColle(f.name) + pnGarde(f.name), morc = pnMorceaux(f.name), lit = x => pnNorm(nom + " " + (x !== f.name ? x + " " : "") + (f.brand || "")), n = lit(fr), tags = new Set(pnEt(f)), fam = pnFam(f, n) || (fr !== f.name ? pnFam({ name: fr }, n) : ""), famAv = fam === "lait" ? "laitiers" : fam,
+    N = [...new Set([n, lit(typeof alFrMots === "function" ? alFrMots(f.name, true) : f.name), ...(morc ? [lit(morc)] : [])])], H = ses ? [pnNorm("sésame " + (f.brand || ""))] : N, hit = g => H.some(x => pnHit(x, g.w, g.x)); // deux lectures, nom français exact ET mot à mot : une alerte de l'une ou de l'autre compte (28/12)
   const al = P.allergens.filter(a => pr.al.has(a.id) && (tags.has(a.o) || a.id === fam || hit(a))).map(a => a.l);
-  let av = P.avoid.find(g => pr.av.has(g.id) && (g.id === famAv || hit(g)));
+  let av = P.avoid.find(g => pr.av.has(g.id) && (g.id === famAv || (g.o || []).some(o => tags.has(o)) || hit(g)));
   if (!av && pr.gr.size) av = P.allergens.find(a => pr.gr.has(a.id) && (tags.has(a.o) || a.id === fam || hit(a)));
   av = av ? av.l : ((pr.words.find(w => (!pnTr() || typeof alNom !== "function" || w.tr ? N : [pnNorm(alNom(f.name) + " " + (f.brand || ""))]).some(x => pnMot(x.split(" "), w))) || {}).t || null);
   const r = al.length || av ? { al, av } : null;
@@ -242,6 +254,8 @@ function pnWarn(f) {
   return r.al.length ? { txt: pnDit("contient : {0}", r.al.map(pnLab).join(", ")), al: true } : { txt: pnDit("tu ne manges pas : {0}", pnLab(r.av)), al: false };
 }
 function pnFoodTag(f) { const w = pnWarn(f); return w ? ` · <span class="pnwarn${w.al ? " al" : ""}">${w.al ? "⚠︎ " : ""}${esc(w.txt)}</span>` : ""; }
+// même alerte, sur sa propre ligne : fiche avant « Ajouter » (scan, recherche, récent) et liste à vérifier après une photo (28/12)
+function pnFoodLine(f) { const w = f && pnWarn(Object.assign({}, f, foodAl(f))); return w ? `<div class="xs pnwarn${w.al ? " al" : ""}">${w.al ? "⚠︎ " : ""}${esc(w.txt)}</div>` : ""; }
 // recherche : les aliments repérés passent en bas (jamais retirés) ; allergies tout en bas
 function pnSort(res) {
   if (!Array.isArray(res) || res.length < 2) return res;
@@ -259,7 +273,7 @@ function pnSort(res) {
 var _pnIx = { r: null, m: null }, _pnJm = { k: null, m: null, al: null }, _pnBrut = null;
 function pnMiens() { // nom → étiquettes des produits de ce nom ; sur : la composition est connue pour tous
   const r = myFoods(); if (_pnIx.r === r) return _pnIx.m; const m = new Map();
-  Object.values(r).forEach(f => { const k = pnNorm(f && f.name); if (!k) return; const o = m.get(k) || { al: new Set(), off: false, sur: true }, t = Array.isArray(f.allergens) ? f.allergens : []; t.forEach(a => o.al.add(a)); if (f.src === "off" || f.barcode) { o.off = true; if (!t.length) o.sur = false; } m.set(k, o); });
+  Object.values(r).forEach(f => { const k = pnNorm(f && f.name); if (!k) return; const o = m.get(k) || { al: new Set(), br: new Set(), off: false, sur: true }, t = Array.isArray(f.allergens) ? f.allergens : []; t.forEach(a => o.al.add(a)); o.br.add(f.brand || ""); if (f.src === "off" || f.barcode) { o.off = true; if (!t.length) o.sur = false; } m.set(k, o); });
   _pnIx = { r, m }; return m;
 }
 // aliments bruts (un seul ingrédient), au singulier : seul mot « aliment » du nom, avec des mots de coupe, de cuisson ou de couleur.
@@ -283,8 +297,8 @@ function pnBrut(name) {
 }
 function pnUn(f) { // un seul aliment
   const M = pnMiens(), pr = pnPrefs(), A = typeof AL !== "undefined" ? AL.foods : null; if (_pnJm.k !== pr.sig || _pnJm.m0 !== M || _pnJm.a !== A) _pnJm = { k: pr.sig, m0: M, a: A, m: new Map() };
-  const t0 = Array.isArray(f.allergens) ? f.allergens : [], k = f.name + "|" + (f.brand || "") + "|" + t0.join(",") + "|" + (f.src === "off" ? 1 : 0), v = _pnJm.m.get(k); if (v) return v;
-  const x = M.get(pnNorm(f.name)), w = pnFlags({ name: f.name, fid: foodFid(f), brand: f.brand, allergens: [...new Set([...t0, ...(x ? x.al : [])])] }) || { al: [], av: null };
+  const t0 = Array.isArray(f.allergens) ? f.allergens : [], k = f.name + "|" + (f.brand || "") + "|" + t0.join(",") + "|" + (f.src === "off" ? 1 : f.src === "récent" ? 2 : 0), v = _pnJm.m.get(k); if (v) return v;
+  const x = M.get(pnNorm(f.name)), w = pnFlags({ name: f.name, fid: foodFid(f), src: f.src, brand: f.brand, allergens: [...new Set([...t0, ...(x ? x.al : [])])] }) || { al: [], av: null };
   const r = { al: w.al, av: w.av, doute: !w.al.length && pr.al.size > 0 && !t0.length && (x && x.off ? !x.sur : f.src === "off" || !pnBrut(f.name)) };
   if (_pnJm.m.size > 3000) _pnJm.m.clear(); _pnJm.m.set(k, r); return r;
 }
