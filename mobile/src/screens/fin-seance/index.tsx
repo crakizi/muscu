@@ -52,6 +52,10 @@ export function FinSeanceEcran() {
   const [coul, setCoul] = useState(false), [pho, setPho] = useState(false), [rest, setRest] = useState(false), [busy, setBusy] = useState(false);
   const [undo, setUndo] = useState(() => (cur?.undoUntil ?? 0) > Date.now()), [bar] = useState(() => new Animated.Value(1));
   const big = useRef<Svg>(null), vue = useRef('');
+  // un double toucher sur « Terminer » : le 2e tombe sur cet écran qui arrive (« Annuler », « Partager »…). Il n'écoute donc rien pendant
+  // son arrivée ; la séance, elle, est déjà enregistrée. Même règle que le web (dev/src/finseance.js).
+  const [calme, setCalme] = useState(true);
+  useEffect(() => { const to = setTimeout(() => setCalme(false), 800); return () => clearTimeout(to); }, []);
   // (la carte est ouverte tout de suite, dès l'arrivée : plus de pochette à toucher)
   // « Annuler » : 10 secondes, pas plus ; appli quittée : plus proposé
   const lock = () => { setUndo(false); FinSeance.patch({ undoUntil: 0 }); call('fsLock').catch(() => {}); };
@@ -165,6 +169,7 @@ export function FinSeanceEcran() {
           {!!photo && <Pressable onPress={() => { setPho(false); if (o.np || o.bw) set({ np: false, bw: false }); }} style={[s.btn, s.wide, relief.bouton(L)]} accessibilityRole="button"><Text style={[s.btnT, { color: L.surBouton }]}>OK</Text></Pressable>}
         </View>
       </Modal>
+      {calme && <View style={StyleSheet.absoluteFill} onStartShouldSetResponder={() => true} accessible={false} importantForAccessibility="no" />}
     </View>
   );
 }
