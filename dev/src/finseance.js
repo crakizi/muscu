@@ -58,10 +58,14 @@ function fsGo(at) {
   try { finishLive(false, "rm"); if (at) fsEndAt(id, at); } finally { fsJ = null; }
   const o = Store.get(id); if (!o || o.live) return false;
   if (S.fin && S.fin.id === id && S.tab === "fin") { // le bilan (finvue.js) : la carte déjà ouverte, « Annuler » 10 secondes, « Ce qu'il restait » fermé
-    ckOpen(id); Object.assign(S.fin, { J, lines, on: {}, open: false, end: o.end, undo: Date.now() + FS.undoMs }); S.pt = { id, from: "fin", i: 0, y: 0 }; render(); window.scrollTo(0, 0);
+    ckOpen(id); Object.assign(S.fin, { J, lines, on: {}, open: false, end: o.end, undo: Date.now() + FS.undoMs }); S.pt = { id, from: "fin", i: 0, y: 0 }; render(); window.scrollTo(0, 0); fsNew = performance.now();
   } else render(); // séance d'un jour passé notée après coup : pas de bilan imposé, comme avant
   return true;
 }
+// un double toucher sur « Terminer » : le 2e tombe sur le bilan, qui vient de s'afficher au même endroit (« Annuler », « Partager »…).
+// Le bilan n'écoute donc rien pendant ses 600 premières millisecondes ; la séance, elle, est déjà enregistrée.
+let fsNew = -1e9;
+document.addEventListener("click", ev => { if (S.tab === "fin" && performance.now() - fsNew < 600) { ev.stopPropagation(); ev.preventDefault(); } }, true);
 function fsEndAt(id, at) { const o = clone(Store.get(id)); if (!o || o.live) return; o.end = at; (o.pauses || []).forEach(p => { if (!p.b || p.b > at) p.b = Math.max(p.a, at); }); Store.set(id, o); }
 // une case de « Ce qu'il restait » a changé : on revient à l'état d'avant « Terminer », puis la fin est rejouée avec les cases cochées.
 // Même identifiant, même heure de fin : toujours une seule séance. Les règles restent celles de finishLive.
@@ -222,7 +226,7 @@ Object.assign(ACT, {
   foEnd: () => { const w = liveWorkout(); if (w) fsGo(foLast(w)); },
   foTime: () => { S.foEdit = true; renderSheet(); },
   foSet: () => { const w = liveWorkout(), v = String(($("#foAt") || {}).value || "").split(":"); if (!w || v.length < 2) return; const last = foLast(w), d = new Date(last); d.setHours(+v[0], +v[1], 0, 0);
-    let t = d.getTime(); if (t < last - 60000) t += 864e5; /* passé minuit */ fsGo(Math.min(Date.now(), Math.max(last, t))); },
+    let t = d.getTime(); if (t < last - 60000 && t + 864e5 <= Date.now() + 60000) t += 864e5; /* passé minuit ; sinon trop tôt : l'heure de la dernière série */ fsGo(Math.min(Date.now(), Math.max(last, t))); },
   foStill: () => { updW(o => { o.touch = Date.now(); }); closeSheet(); render(); },
   cfFix: el => mfOpen(el.dataset.v),
   cfClose: el => { const w = Store.get(el.dataset.v); if (w) Store.set(el.dataset.v, Object.assign(clone(w), { fixSeen: true })); render(); }

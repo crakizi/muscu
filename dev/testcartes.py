@@ -53,7 +53,7 @@ async def main():
         try: return json.loads(await pg.evaluate(f"JSON.stringify({x}) ?? 'null'"))
         except Exception as e: return f"ERREUR {str(e)[:260]}"
       async def A(x): return await J(f"(() => {{ {x}; return 1; }})()")
-      async def click(sel, wait=200): await pg.locator(sel).first.click(); await pg.wait_for_timeout(wait)
+      async def click(sel, wait=200): await pg.evaluate("typeof S === 'object' && S.tab === 'fin' && typeof fsNew === 'number' ? new Promise(r => setTimeout(r, Math.max(0, 620 - (performance.now() - fsNew)))) : 0"); await pg.locator(sel).first.click(); await pg.wait_for_timeout(wait)
       async def app(): return (await pg.inner_text("#app")).replace("\u202f", " ").replace("\u00a0", " ")
       async def sheet(): return (await pg.inner_text("#sheet .sheet")).replace("\u00a0", " ") if await pg.locator("#sheet .sheet").count() else ""
       async def toast(): return " | ".join(await pg.locator(".toast").all_inner_texts()).replace("\u00a0", " ")

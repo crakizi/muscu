@@ -65,7 +65,7 @@ async def main():
       async def A(x): return await J(f"(() => {{ {x}; return 1; }})()")
       pg.set_default_timeout(2500)
       async def click(sel, wait=200):
-        try: await pg.locator(sel).first.click(); await pg.wait_for_timeout(wait)
+        try: await pg.evaluate("typeof S === 'object' && S.tab === 'fin' && typeof fsNew === 'number' ? new Promise(r => setTimeout(r, Math.max(0, 620 - (performance.now() - fsNew)))) : 0"); await pg.locator(sel).first.click(); await pg.wait_for_timeout(wait)
         except Exception as e: check(f"toucher {sel}", False, str(e)[:120])
       async def card(): return ((await pg.locator(".fincard").first.text_content()) if await pg.locator(".fincard").count() else "").replace("\u00a0", " ").replace("\u202f", " ")
       async def top(): return ((await pg.locator(".fincard text").first.text_content()) if await pg.locator(".fincard text").count() else "")
