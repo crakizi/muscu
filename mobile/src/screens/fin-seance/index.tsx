@@ -16,6 +16,8 @@ import { Ended } from '@/data/ended';
 import { Haptics } from '@/data/feel';
 import { type CardOpts, FinSeance, fsTog, loadFin, OPTS0 } from '@/data/fin-seance';
 import { useT } from '@/data/i18n';
+import { bigMsg } from '@/data/seance-rows';
+import { isLb, wTxt } from '@/data/unites';
 import { navOnce } from '@/data/once';
 import { DayRecords } from '@/data/record-fx';
 import { ReglerPhoto } from '@/components/regler-photo';
@@ -85,9 +87,11 @@ export function FinSeanceEcran() {
       .catch(() => Alert.alert(tt('Photo impossible à lire'), tt('Essaie avec une autre photo.')));
   };
   const recs = () => { if (!navOnce()) return; DayRecords.set({ name: cur.d.name || '', recs: F.recs, back: true }); router.push('/records-jour' as never); };
-  const tog = (key: string) => { // une case de « Ce qu'il restait » : le moteur web refait la fin avec ce choix, puis on relit la séance
+  const tog = (key: string, ok = false) => { // une case de « Ce qu'il restait » : le moteur web refait la fin avec ce choix, puis on relit la séance
     Haptics.selectionAsync();
-    fsTog(key).then(async r => { if (!r) return; const d = await loadFin(cur.d.id || '').catch(() => null); FinSeance.patch({ lines: r.lines, ...(d ? { d: { ...d, won: d.won ?? cur.d.won } } : {}) }); setCur(FinSeance.get()); }).catch(() => {});
+    fsTog(key, ok).then(async r => { if (!r) return;
+      if (r.big) { Alert.alert(tt('C’est bon ?'), `${r.big.name}\n${tt(bigMsg(r.big.a, isLb() ? wTxt : undefined))}`, [{ text: tt('Annuler'), style: 'cancel' }, { text: tt('Oui, c’est bon'), onPress: () => tog(key, true) }]); return; }
+      const d = await loadFin(cur.d.id || '').catch(() => null); FinSeance.patch({ lines: r.lines, ...(d ? { d: { ...d, won: d.won ?? cur.d.won } } : {}) }); setCur(FinSeance.get()); }).catch(() => {});
   };
   const lines = cur.lines || [], seg = [['photo', 'Ma photo', !o.bw && !np], ['coul', 'Couleur', !o.bw && np], ['bw', 'Noir et blanc', !!o.bw]] as const;
   const choose = (k: 'photo' | 'coul' | 'bw') => { if (k === 'photo') { if (!photo) { setCoul(false); setPho(true); return; } set({ bw: false, np: false }); } else set(k === 'bw' ? { bw: true } : { bw: false, np: true }); };

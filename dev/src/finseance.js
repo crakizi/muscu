@@ -151,11 +151,27 @@ function koShow(j) {
   const rb = document.getElementById("restBar"); if (rb) el.style.bottom = Math.round(window.innerHeight - rb.getBoundingClientRect().top + 8) + "px"; // au-dessus de la barre de repos, qui vient de partir
   document.body.appendChild(el); KO.t = setTimeout(koHide, FS.askMs); // il part tout seul
 }
-function koOk() {
-  const c = KO.cur, w = liveWorkout(), U = c && w && uncheckedInfo(), x = U && U.items.find(z => z.i === c.i && z.id === c.id); koHide(); if (!x) return;
+// faute de frappe (décision 7 du 18/12) : un chiffre énorme n'est jamais noté sans « C'est bon ? », même par un raccourci (« Cocher », « Je les ai faites »)
+function fsBig(w, i, vals) {
+  const e = w && w.ex[i]; if (!e) return null; const mt = mtOf(e.id), p = svPrior(w, e);
+  for (const q of vals || []) { const a = SVR.canLog(q, mt) ? SVR.bigAsk(q, mt, p) : null; if (a) return { a, i, id: e.id, name: getEx(e.id).name }; } return null;
+}
+// b.key : une case du bilan (« Annuler » la laisse vide) ; sinon « Cocher » (« Corriger » ouvre la case à reprendre)
+const fsBigSheet = () => { const b = S.fsBig; if (!b) return "";
+  return `<div data-u="muscu"><h2 style="margin:0 0 4px">C'est bon ?</h2><p class="sm" style="margin:0 0 2px"><b>${esc(b.name)}</b></p><p class="sm mut" style="margin:0 0 14px">${esc(SVR.bigMsg(b.a, svWTxt))}</p>
+    <div class="row" style="gap:8px"><button class="sec grow" data-act="fsBigNo">${b.key ? "Annuler" : "Corriger"}</button><button class="grow" data-act="fsBigOk">Oui, c'est bon</button></div></div>`; };
+// une case de « Ce qu'il restait » : cochée ou décochée. Chiffre énorme pas confirmé : rien ne change, on rend la question à poser
+function fsTogKey(key, okd) {
+  const f = S.fin, l = (f.lines || []).find(x => x.key === key); f.on = f.on || {};
+  if (f.on[key]) delete f.on[key]; else { const b = !okd && l && l.k === "done" ? fsBig(Store.get(f.id), l.i, l.vals) : null; if (b) return b; f.on[key] = true; }
+  fsReplay(); return null;
+}
+function koOk(okd) {
+  const c = KO.cur, w = liveWorkout(), U = c && w && uncheckedInfo(), x = U && U.items.find(z => z.i === c.i && z.id === c.id); koHide(); if (!x) return null;
+  const big = okd ? null : fsBig(w, x.i, x.vals.filter(q => q.ok)); if (big) return big;
   updW(o => { const e = o.ex[x.i]; if (!e) return; x.vals.forEach(q => { if (q.ok) e.sets.push(Object.assign({ w: q.w, r: q.r, sec: q.sec || undefined, km: q.km || undefined, rir: q.rir ?? null, wu: false, t: Date.now(), filled: true }, q.k ? { k: q.k } : {})); });
     if (Array.isArray(e.pend)) { let n = x.vals.length; e.pend = e.pend.filter(p => !(p && p.k !== "w" && n-- > 0)); if (!e.pend.length) delete e.pend; } }); // les lignes à faire qui viennent d'être cochées ne restent pas en double
-  render();
+  render(); return null;
 }
 
 // ---------- « Séance oubliée ? » ----------
@@ -196,11 +212,13 @@ Object.assign(ACT, {
     const f = S.fin; if (!f || !f.J || !fsUndoOn() || liveWorkout()) return; clearTimeout(fsUndoT); fsRestore(f.J);
     S.draft = f.J.draft; S.fin = null; S.pt = null; S.sheet = null; S.tab = "workout"; render(); window.scrollTo(0, 0); toast("La séance continue"); },
   frOpen: () => { if (!S.fin) return; S.fin.open = !S.fin.open; render(); },
-  frTog: el => { const f = S.fin; if (!f || !f.J) return; const k = el.dataset.v; f.on = f.on || {}; if (f.on[k]) delete f.on[k]; else f.on[k] = true; fsReplay(); },
+  frTog: el => { const f = S.fin; if (!f || !f.J) return; const k = el.dataset.v, b = fsTogKey(k); if (b) { S.fsBig = Object.assign(b, { key: k }); openSheet(fsBigSheet); } },
   fcPhoto: () => { if (S.fin) S.fin.coul = false; ACT.cpOpen(); },
   fcCoul: () => { if (!S.fin) return; S.fin.coul = !S.fin.coul; render(); },
   fcSet: el => { const f = S.fin, k = el.dataset.k; if (!f) return; crSetOpts(k === "bw" ? { bw: true, tr: false } : { bw: false, tr: false, np: k === "coul" }); f.coul = false; render(); },
-  koOk: () => koOk(),
+  koOk: () => { const b = koOk(); if (b) { S.fsBig = b; openSheet(fsBigSheet); } },
+  fsBigNo: () => { const b = S.fsBig; S.fsBig = null; closeSheet(); if (!b || b.key) return; const at = svRows(b.i).findIndex(r => !r.logged && r.kind !== "w" && r.vals[b.a.f] === b.a.v); if (at >= 0) svOpenCell(b.i, at, b.a.f); },
+  fsBigOk: () => { const b = S.fsBig; S.fsBig = null; closeSheet(); if (!b) return; if (b.key) { if (S.fin && S.fin.J) fsTogKey(b.key, true); } else { KO.cur = { i: b.i, id: b.id }; koOk(true); } },
   foEnd: () => { const w = liveWorkout(); if (w) fsGo(foLast(w)); },
   foTime: () => { S.foEdit = true; renderSheet(); },
   foSet: () => { const w = liveWorkout(), v = String(($("#foAt") || {}).value || "").split(":"); if (!w || v.length < 2) return; const last = foLast(w), d = new Date(last); d.setHours(+v[0], +v[1], 0, 0);
@@ -225,8 +243,8 @@ const FSX = {
     const o = Store.get(id); if (!o || o.live) return { ok: !liveWorkout(), id: null, past, kcal: null, undoMs: 0, lines: [] }; // séance vide : pas gardée, comme avant
     S.fin = { id, J, lines, on: {}, open: false, end: o.end, undo: past ? 0 : Date.now() + FS.undoMs, x: true, past, msg: "" }; return FSX.state();
   },
-  // une case de « Ce qu'il restait »
-  tog(key) { const f = S.fin; if (!f || !f.x || !f.J || !(f.lines || []).some(l => l.key === key)) return FSX.state(); f.on = f.on || {}; if (f.on[key]) delete f.on[key]; else f.on[key] = true; fsReplay(); return FSX.state(); },
+  // une case de « Ce qu'il restait ». big : chiffre énorme, rien n'est coché tant que l'appli n'a pas reposé la question (ok)
+  tog(key, ok) { const f = S.fin; if (!f || !f.x || !f.J || !(f.lines || []).some(l => l.key === key)) return FSX.state(); const big = fsTogKey(key, ok); return big ? Object.assign(FSX.state(), { big }) : FSX.state(); },
   // « Annuler » : la séance reprend ; la carte rangée par l'appli après la fin repart aussi (la même reviendra)
   undo() { const f = S.fin; if (!f || !f.x || !f.J || !fsUndoOn() || liveWorkout()) return false; fsRestore(f.J);
     if (!("card-" + f.id in f.J.before) && Store.get("card-" + f.id)) Store.del("card-" + f.id);
@@ -242,7 +260,7 @@ const FSX = {
   still() { if (!liveWorkout()) return false; updW(o => { o.touch = Date.now(); }); return true; },
   // le personnage : les séries oubliées de l'exercice j (numéros à dire), puis « Cocher »
   miss(j) { const see = koSee(j); if (!see) return null; const a = fsWork(see.w.ex[j]); return { i: j, id: see.x.id, name: getEx(see.x.id).name, nums: Array.from({ length: see.n }, (_, k) => a + k + 1) }; },
-  tick(j, id) { KO.cur = { i: j, id }; koOk(); return true; },
+  tick(j, id, ok) { KO.cur = { i: j, id }; const big = koOk(ok); return big ? { big } : true; },
   allDone() { return fsAllDone(liveWorkout()); }
 };
 

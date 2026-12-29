@@ -257,3 +257,5 @@ body.svlook #app:has(.sdone){padding-bottom:190px}
 .cfait .cfk{flex:none;width:auto;height:104px}.cfait .grow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}.cfait b{font-size:19px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.cfait .grow span{font-size:16px;color:var(--mut)}
 .cfgo{min-height:46px;padding:0 20px;border-radius:999px;margin-top:8px;font-size:16px;font-weight:800;background:var(--mus-deep);color:var(--mus-on)}
 .cfx{align-self:flex-start;flex:none;width:44px;height:44px;padding:0;background:none;color:var(--mut);font-size:18px}
+/* un message sans bouton (« La séance continue ») ne bloque jamais le bouton qu'il recouvre */
+.toast:not(:has(button,a)){pointer-events:none}

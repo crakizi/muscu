@@ -487,7 +487,7 @@ export const INJECT = `(function(){
       fsOn: function(){ return typeof FSX === 'object'; },
       fsAsk: function(){ return typeof FSX === 'object' ? FSX.ask() : null; },
       fsGo: function(at){ return typeof FSX === 'object' ? FSX.go(at || 0) : null; },
-      fsTog: function(key){ return typeof FSX === 'object' ? FSX.tog(String(key)) : null; },
+      fsTog: function(key, ok){ return typeof FSX === 'object' ? FSX.tog(String(key), !!ok) : null; },
       fsUndo: function(){ return typeof FSX === 'object' ? FSX.undo() : false; },
       fsLock: function(){ return typeof FSX === 'object' ? FSX.lock() : false; },
       fsClose: function(){ return typeof FSX === 'object' ? FSX.close() : false; },
@@ -496,7 +496,7 @@ export const INJECT = `(function(){
       fsForgot: function(){ return typeof FSX === 'object' ? FSX.forgot() : null; },
       fsStill: function(){ return typeof FSX === 'object' ? FSX.still() : false; },
       fsMiss: function(i){ return typeof FSX === 'object' ? FSX.miss(+i) : null; },
-      fsTick: function(i, id){ return typeof FSX === 'object' ? FSX.tick(+i, String(id)) : false; },
+      fsTick: function(i, id, ok){ return typeof FSX === 'object' ? FSX.tick(+i, String(id), !!ok) : false; },
       // « Bien joué ! » et cartes à partager (24/12, data/cartes.ts) : la séance enregistrée et les meilleures séries d'avant, relues par son
       // identifiant ; ne change rien. Marche avec l'app web en ligne, même plus ancienne (mêmes données que crData, dev/src/finvue.js)
       finData: function(id){ var w = id ? Store.get(id) : null; if (!w || w.live) return null;

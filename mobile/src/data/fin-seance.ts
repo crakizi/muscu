@@ -5,6 +5,7 @@ import { crLangue, crTirage } from './carte-couverture';
 import { tr } from './i18n';
 import type { Tirage } from './carte-tirage';
 import type { CrData } from './cartes';
+import type { Big } from './seance-rows';
 
 export type CardOpts = { sq: boolean; tr: boolean; bw: boolean; hide: boolean; show: boolean; who: string; m?: string; np?: boolean }; // carré, transparent, noir et blanc (couverture), charges cachées, nom montré, nom, modèle de carte
 export type Won = Tirage & { at?: number; o?: number }; // carte gagnée : style, textes, gagnée le, ouverte le
@@ -15,11 +16,14 @@ export const OPTS0: CardOpts = { sq: false, tr: false, bw: false, hide: false, s
 // La fin de la séance (étape 2, 28/12/2026) : le moteur est dans l'app web (FSX, dev/src/finseance.js), appelé par le pont.
 // « Ce qu'il restait » : une ligne par chose, aucune cochée d'avance. k : done = « je les ai faites », keep = « garder pour la prochaine fois », ch = changement du jour.
 export type FsLine = { key: string; k: 'done' | 'keep' | 'ch'; id: string | null; t: string; s: string; on: boolean };
-export type FsState = { ok: boolean; id: string | null; past: boolean; kcal: number | null; undoMs: number; lines: FsLine[] };
+export type FsState = { ok: boolean; id: string | null; past: boolean; kcal: number | null; undoMs: number; lines: FsLine[]; big?: FsBig };
+// chiffre énorme (décision du 18/12) : rien n'est noté tant que la personne n'a pas dit « Oui, c'est bon »
+export type FsBig = { a: Big; i: number; id: string; name: string };
 export type FsAsk = { k: 'early' | 'left' | 'go'; n: number; min: number; name: string };
 export const fsAsk = () => call<FsAsk | null>('fsAsk');
 export const fsGo = (at?: number) => call<FsState | null>('fsGo', at ?? 0);
-export const fsTog = (key: string) => call<FsState | null>('fsTog', key);
+export const fsTog = (key: string, ok = false) => call<FsState | null>('fsTog', key, ok);
+export const fsTick = (i: number, id: string, ok = false) => call<boolean | { big: FsBig }>('fsTick', i, id, ok);
 // « Séance effacée » avec « Annuler » 5 secondes : dit par l'écran Séance, où l'on revient
 type Dropped = { until: number } | null;
 let dropped: Dropped = null; const dsubs = new Set<() => void>();

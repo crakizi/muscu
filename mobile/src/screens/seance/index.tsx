@@ -13,7 +13,7 @@ import { act, call, type LiveEx, openLive, openSeanceWeb, reduceLive, type SetRo
 import { Chrono, ChronoBar, chronoAt } from '@/data/chrono';
 import '@/data/chrono-run';
 import { Ended } from '@/data/ended';
-import { Effacee, fsAsk } from '@/data/fin-seance';
+import { Effacee, fsAsk, fsTick } from '@/data/fin-seance';
 import { Kettle } from '@/components/kettle';
 import { finir } from '@/screens/terminer/finir';
 import { fmtPace, liveRecordKind, recordLabel, recordPrior, setScore } from '@/data/measure';
@@ -424,6 +424,10 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   // faute de frappe (décision 7, 18/12) : « C'est bon ? » avant de noter un chiffre énorme (règle bigAsk, la même que le web)
   const askBig = (i: number, at: number, a: NonNullable<ReturnType<typeof bigAsk>>) => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     Alert.alert('C’est bon ?', `${exOf(i).name}\n${bigMsg(a, isLb() ? wTxt : undefined)}`, [{ text: 'Corriger', style: 'cancel', onPress: () => openCell(i, at, a.f) }, { text: 'Oui, c’est bon', onPress: () => check(i, at, true) }]); };
+  // « Cocher » du personnage : mêmes valeurs que les cases, et la même question si l'une d'elles est énorme
+  const tick = (i: number, id: string, ok = false) => { fsTick(i, id, ok).then(r => { if (!r || typeof r !== 'object') return; const { a, name } = r.big; Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    Alert.alert('C’est bon ?', `${name}\n${bigMsg(a, isLb() ? wTxt : undefined)}`, [{ text: 'Corriger', style: 'cancel', onPress: () => { const at = rowsOf(i).findIndex(x => !x.logged && x.kind !== 'w' && x.vals[a.f] === a.v); if (at >= 0) openCell(i, at, a.f); } },
+      { text: 'Oui, c’est bon', onPress: () => tick(i, id, true) }]); }).catch(() => {}); };
   const check = (i: number, at: number, ok = false) => {
     const res = focus?.i === i ? commit() : null, e = exOf(i), mt = e.mt ?? 'wr'; let rows = res?.rows ?? rowsOf(i), row = rows[at]; if (!row) return;
     // ✓ pendant le chrono : arrêter et noter (le bouton « Arrêter et noter » du web)
@@ -704,7 +708,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
           <View style={s.koK}><Kettle k="content" height={84} /></View>
           <View style={[s.koB, relief.feuille(L), { borderWidth: 1 }]}>
             <View style={{ flex: 1 }}><Text style={[s.koT, { color: L.texte }]}>{tr(ko.nums.length > 1 ? `Séries ${ko.nums.slice(0, -1).join(', ')} et ${ko.nums[ko.nums.length - 1]} faites\u00a0?` : `Série ${ko.nums[0]} faite\u00a0?`)}</Text><Text style={[s.koS, { color: L.doux }]} numberOfLines={1}>{ko.name}</Text></View>
-            <Pressable onPress={() => { Haptics.selectionAsync(); call('fsTick', ko.i, ko.id).catch(() => {}); setKo(null); }} style={[s.koOk, relief.bouton(L), { boxShadow: undefined }]} accessibilityRole="button"><Text style={[s.doneBT, { color: L.surBouton }]}>{tr('Cocher')}</Text></Pressable>
+            <Pressable onPress={() => { Haptics.selectionAsync(); tick(ko.i, ko.id); setKo(null); }} style={[s.koOk, relief.bouton(L), { boxShadow: undefined }]} accessibilityRole="button"><Text style={[s.doneBT, { color: L.surBouton }]}>{tr('Cocher')}</Text></Pressable>
           </View>
         </View>
       )}
