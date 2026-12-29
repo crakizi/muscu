@@ -52,6 +52,15 @@ async def main():
       check("le choix actuel se lit à droite", "Normal" in await txt(row("notifs")) and "Clair" in await txt(row("apparence")) and "kg" in await txt(row("langue")))
       await shot("02-reglages")
       check("aucun emoji à la place des icônes", await J(r"!/\p{Extended_Pictographic}/u.test(document.querySelector('.rgpage').innerText.replace(/[←-⇿✓]/g, ''))"))
+      # 29/12, relecture : Bilan ouvert depuis le Profil, Smith « Je ne sais pas », recherche au clavier, annuler l'unité sur un compte neuf
+      await A("S.rgB = []; S.tab = 'profile'; render()"); await click(".rglrow[data-id=bilan]"); check("Profil › Bilan de la semaine s'ouvre", "Bilan" in await txt("#sheet") and not errs, errs[:1]); await A("S.sheet = null; render()")
+      sauve = await J("Store.get('profile')"); await A("const q = clone(Store.get('profile')); delete q.bars; Store.set('profile', q); S.rgB = []; rgGo('seance', 'barres')")
+      check("Smith pas réglée : « À choisir »", await J("[barKg('smith'), document.querySelector('select[data-sel=smith]').value]") == [None, ""]); await pg.select_option("select[data-sel=smith]", "0"); check("Smith « Je ne sais pas » est enregistré", await J("barKg('smith')") == 0)
+      await A("S.rgB = []; rgGo('main')"); await pg.fill("#rgQ", "disque"); await A("document.querySelector('#rgList .rglrow').click()"); check("un résultat s'ouvre même si le champ garde le clavier", await txt(".rghd h1") == "Séance", await txt(".rghd h1"))
+      nc = await b.new_context(locale="en-US", viewport={"width": 390, "height": 844}, bypass_csp=True); n = await nc.new_page(); await n.goto(f"http://localhost:{PORT}/{PAGE}"); await n.wait_for_timeout(1500)
+      u = await n.evaluate("() => { S.sheet = null; S.rgB = []; rgGo('langue'); const a = [uW(), uB()]; rgSave('kg', { uW: 'kg', uB: 'kg' }); const m = [uW(), uB()]; document.querySelector('.rgundo button').click(); return [a, m, [uW(), uB()]]; }"); await nc.close()
+      check("compte neuf aux États-Unis : Annuler remet les livres", u == [["lb", "lb"], ["kg", "kg"], ["lb", "lb"]], u)
+      await pg.evaluate("p => Store.set('profile', p)", sauve); await A("S.rgQ = ''; S.rgB = []; rgGo('main')")
       # 2. la recherche
       await pg.fill("#rgQ", "disque"); await pg.wait_for_timeout(150); t = await txt("#rgList")
       check("recherche « disque » : le réglage précis et où il est", "Plus petit disque" in t and "Séance › Barres et disques" in t, t); await shot("03-recherche")

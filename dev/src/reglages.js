@@ -32,7 +32,7 @@ function rgBar(txt, undo) {
 // remet dans un document les champs notés avant (absent avant = retiré), sans toucher au reste (une synchro a pu passer entre-temps)
 function rgPut(id, keys, old) { const d = clone(Store.get(id, {}) || {}); keys.forEach(k => { if (old[k] === undefined) delete d[k]; else d[k] = old[k]; }); Store.set(id, d); }
 function rgSave(txt, o, after) { // o : champs du profil
-  const p = clone(Store.get("profile", {}) || {}), keys = Object.keys(o), old = {}; keys.forEach(k => { old[k] = p[k]; });
+  const p = clone(Store.get("profile", {}) || {}), keys = Object.keys(o), old = {}; keys.forEach(k => { old[k] = p[k] ?? (k === "uW" || k === "uB" ? uOf(k) : p[k]); }); // unité devinée du pays : « Annuler » remet celle qu'on voyait
   setProfileKeys(o); if (after) after(); render(); rgBar(txt, () => { rgPut("profile", keys, old); if (after) after(); });
 }
 const rgDo = (txt, go, undo) => { go(); render(); rgBar(txt, undo); };
@@ -47,8 +47,8 @@ function rgRestRow(id, ic, l, k, kw) { const c = restCfg(); return { id, ic, l, 
   set: v => rgSave(`${l} ${rgMMSS(+v)}`, { restVals: { gros: c.gros, petit: c.petit, monte: c.monte, [k]: +v } }) }; }
 function rgBars() { // Barres et disques
   const w = uW(), lb = w === "lb", opt = (kind, L) => { const cur = barKg(kind), vals = cur > 0 && !L.some(x => Math.abs(x - cur) < 0.05) ? [...L, cur].sort((a, b) => a - b) : L;
-    return { l: { barre: "Barre droite", ez: "Barre EZ", smith: "Smith" }[kind], id: kind, cur: cur > 0 ? String(vals.find(x => Math.abs(x - cur) < 0.05)) : "0", opts: [...vals.map(x => [String(x), uWTxt(x)]), ["0", "Je ne sais pas"], ["x", "Un autre poids…"]], num: { val: uWVal(cur) ?? "", unit: w },
-      set: (v, own) => { const old = clone((Store.get("profile", {}) || {}).bars), kg = own ? uWRead(v, cur) : +v; if (!(kg >= 0 && kg <= 60)) return toast("Entre 0 et 60 kilos"); rgDo(kg ? uWTxt(kg) : "je ne sais pas", () => setBarKg(kind, kg), () => rgPut("profile", ["bars"], { bars: old })); } }; };
+    return { l: { barre: "Barre droite", ez: "Barre EZ", smith: "Smith" }[kind], id: kind, cur: cur > 0 ? String(vals.find(x => Math.abs(x - cur) < 0.05)) : cur == null ? "" : "0", opts: [...(cur == null ? [["", "À choisir"]] : []), ...vals.map(x => [String(x), uWTxt(x)]), ["0", "Je ne sais pas"], ["x", "Un autre poids…"]], num: { val: uWVal(cur) ?? "", unit: w },
+      set: (v, own) => { if (v === "") return; const old = clone((Store.get("profile", {}) || {}).bars), kg = own ? uWRead(v, cur) : +v; if (!(kg >= 0 && kg <= 60)) return toast("Entre 0 et 60 kilos"); rgDo(kg ? uWTxt(kg) : "je ne sais pas", () => setBarKg(kind, kg), () => rgPut("profile", ["bars"], { bars: old })); } }; };
   const K = lb ? [15, 25, 35, 45, 55].map(x => x * U_LB) : [5, 7.5, 10, 12.5, 15, 17.5, 20, 25], kg = L => L.map(x => [String(x), `${fmtKg(x)} kg`]), inc = +profile().increment || 2.5;
   return [opt("barre", K), opt("ez", K), opt("smith", K),
     lb ? { l: "Plus petit disque", id: "plate", fixe: "2,5 lb" } : { l: "Plus petit disque", id: "plate", cur: String(plateMinOf()), opts: kg([0.5, 1, 1.25, 2.5]), set: v => rgSave(`plus petit disque ${fmtKg(+v)} kg`, { plateMin: +v }) },
@@ -66,7 +66,7 @@ const RG_PAGES = {
     { h: "Ce que je fais", r: [{ id: "seance", ic: "halt", l: "Séance", to: "seance" }, { id: "nutrition", ic: "fork", l: "Nutrition", to: "nutrition" }] },
     { h: "L'appli", r: [{ id: "notifs", ic: "bell", l: "Notifications", v: (c => c.off ? "Coupées" : c.prof === "perso" ? "Personnalisé" : NOTIF_INFO[c.prof][1])(notifCfg()), to: "notifs" },
       { id: "sons", ic: "sound", l: "Sons et vibrations", v: sndCfg().off ? "Coupés" : "", to: "sons" },
-      { id: "apparence", ic: "theme", l: "Apparence", v: RG_THEME.find(x => x[0] === themePref())[1], to: "apparence" },
+      { id: "apparence", ic: "theme", l: "Apparence", v: (RG_THEME.find(x => x[0] === themePref()) || RG_THEME[0])[1], to: "apparence" },
       { id: "langue", ic: "globe", l: "Langue et unités", v: `${rgLangName()}, ${uW()}`, to: "langue" }] },
     { h: "Moi", r: [{ id: "compte", ic: "cloud", l: "Compte et données", to: "compte" }] },
     { h: "Besoin d'aide", r: [{ id: "aide", ic: "help", l: "Aide", to: "aide" }, { id: "news", ic: "star", l: "Nouveautés", to: "news" }] }] },
@@ -102,7 +102,7 @@ const RG_PAGES = {
   notifs: { t: "Notifications", up: "main", s: () => [{ r: [{ id: "nrest", l: "Fin du repos", hid: true }, { id: "nrap", l: "Rappel de séance", hid: true }, { id: "nrel", l: "Relance après 1 semaine sans séance", hid: true }] }], html: () => notifsHTML() },
   sons: { t: "Sons et vibrations", up: "main", s: () => [{ r: [{ id: "samb", l: "Silencieux, simple ou guidé", hid: true }, { id: "sson", l: "Sonnerie", hid: true }, { id: "svol", l: "Volume", hid: true }, { id: "smom", l: "Décompte 5, 4, 3, 2, 1", hid: true, mo: true }, { id: "svoix", l: "Voix", hid: true, mo: true, kw: "coach parle" }, { id: "scoch", l: "Son quand je coche une série", hid: true, mo: true }, { id: "srec", l: "Son du record", hid: true, mo: true }, { id: "sbtn", l: "Vibration des boutons", hid: true }] }], html: () => sonsHTML() },
   apparence: { t: "Apparence", up: "main", s: () => { const inv = localStorage.getItem("muscu_inv3d") === "1", th = v => () => { try { localStorage.setItem("muscu_theme", v); } catch (e) {} applyTheme(); Object.values(V3.scenes).forEach(s => s.renderer.dispose()); V3.scenes = {}; }, iv = v => () => { try { localStorage.setItem("muscu_inv3d", v ? "1" : "0"); } catch (e) {} }; return [
-    { r: [{ id: "theme", ic: "theme", l: "Thème", v: RG_THEME.find(x => x[0] === themePref())[1], kw: "clair sombre nuit couleur", seg: true, opts: RG_THEME, cur: themePref(), set: v => rgDo(`thème ${RG_THEME.find(x => x[0] === v)[1].toLowerCase()}`, th(v), th(themePref())) },
+    { r: [{ id: "theme", ic: "theme", l: "Thème", v: (RG_THEME.find(x => x[0] === themePref()) || RG_THEME[0])[1], kw: "clair sombre nuit couleur", seg: true, opts: RG_THEME, cur: themePref(), set: v => rgDo(`thème ${RG_THEME.find(x => x[0] === v)[1].toLowerCase()}`, th(v), th(themePref())) },
       typeof rangsHidden === "function" && { id: "rangs", ic: "cup", l: "Rangs", on: !rangsHidden(), set: v => rgSave(v ? "rangs affichés" : "rangs cachés", { hideRanks: !v }) }] },
     { h: "Corps en 3D", r: [{ id: "inv3d", ic: "turn", l: "Inverser la rotation", info: "Change le sens quand tu tournes le corps avec deux doigts.", on: inv, set: v => rgDo(v ? "rotation inversée" : "rotation normale", iv(v), iv(inv)) }] }]; } },
   langue: { t: "Langue et unités", up: "main", s: () => { const u = [["kg", "kg"], ["lb", "lb"]]; return [
@@ -130,8 +130,8 @@ const RG_PAGES = {
     html: s => `<div role="radiogroup" aria-label="Objectif">${RG_GOALS.map(([k, t, d]) => rgCard("rgGoal", k, profile().goal === k, "", t, d)).join("")}</div>${s}` },
   infos: { t: "Mes infos", up: "profile", s: () => { const p = profile(), A = [["1.4", "Peu actif (assis)"], ["1.55", "Modéré"], ["1.7", "Actif"], ["1.85", "Très actif"]], sx = [["m", "Homme"], ["f", "Femme"], ["", "Non précisé"]], w = +p.weight || 0; return [
     { r: [rgNumRow({ id: "age", ic: "cal", l: "Âge", v: p.age ? `${p.age} ans` : "À remplir" }, "age", 10, 110, "ans", v => `${v} ans`), rgNumRow({ id: "taille", ic: "ruler", l: "Taille", v: p.height ? `${rgNum(p.height)} cm` : "À remplir" }, "height", 100, 250, "cm", v => `${rgNum(v)} cm`),
-      { id: "sexe", ic: "user", l: "Sexe", v: sx.find(x => x[0] === (p.sex || ""))[1], info: "Sert à calculer tes besoins (calories et repères).", opts: sx, cur: p.sex || "", seg: true, set: v => rgSave((sx.find(x => x[0] === v)[1]).toLowerCase(), { sex: v }) }] },
-    { r: [{ id: "poids", ic: "scale", l: "Poids de départ", v: w ? uBk(r1(w)) : "À remplir", info: "Sert tant que tu n'as pas de pesée. Ensuite, l'app utilise ta dernière pesée.", num: { val: uBVal(p.weight) ?? "", unit: uB(), min: uB() === "lb" ? 60 : 30, max: uB() === "lb" ? 660 : 300 }, set: v => { const kg = uBRead(v, p.weight); rgSave(`poids de départ ${uBk(r1(kg))}`, { weight: kg }); } },
+      { id: "sexe", ic: "user", l: "Sexe", v: (sx.find(x => x[0] === (p.sex || "")) || sx[2])[1], info: "Sert à calculer tes besoins (calories et repères).", opts: sx, cur: p.sex || "", seg: true, set: v => rgSave((sx.find(x => x[0] === v)[1]).toLowerCase(), { sex: v }) }] },
+    { r: [{ id: "poids", ic: "scale", l: "Poids de départ", v: w ? uBk(w) : "À remplir", info: "Sert tant que tu n'as pas de pesée. Ensuite, l'app utilise ta dernière pesée.", num: { val: uBVal(p.weight) ?? "", unit: uB(), min: uB() === "lb" ? 60 : 30, max: uB() === "lb" ? 660 : 300 }, set: v => { const kg = uBRead(v, p.weight); rgSave(`poids de départ ${uBk(kg)}`, { weight: kg }); } },
       { id: "activite", ic: "chart", l: "Activité hors muscu", v: (A.find(x => +x[0] === +p.activity) || ["", String(p.activity || "")])[1], opts: A, cur: String(+p.activity), set: v => rgSave(A.find(x => x[0] === v)[1].toLowerCase(), { activity: +v }) }] }]; } },
   entrainement: { t: "Mon entraînement", up: "profile", s: () => { const p = profile(), sp = iaSportsDits(), tc = v => v || "À choisir"; return [{ r: [{ id: "level", ic: "chart", l: "Niveau", v: tc((iaNiv() || [])[0]), act: "mspOpen", av: "level" }, { id: "split", ic: "cal", l: "Mes séances", v: tc(iaTxt(p.trSplit, 60) || (iaProgramme() || {}).name), act: "mspOpen", av: "split" },
     { id: "sports", ic: "halt", l: "Autres sports", v: tc(sp ? sp.join(", ") || "Aucun" : iaSports().replace(/ ×\d+/g, "")), act: "mspOpen", av: "sports", kw: "foot course" }], f: "Le coach lit ces lignes avant de te répondre. Une ligne vide : il ne suppose rien." }]; } }
@@ -168,7 +168,7 @@ function rgOptsHTML(r) {
 function rgRowHTML(r) {
   if (r.hid) return ""; if (r.nu) return r.sels ? `<div class="rglsub nu">${r.sels.map(rgSelHTML).join("")}</div>` : `<div class="rgnu">${rgOptsHTML(r)}</div>`;
   const can = r.opts || r.num || r.sels || r.txt, op = can && S.rgO === r.id, sw = r.set && "on" in r, i = r.info && r.act !== "rgInfo" ? `<button class="rgi" data-act="rgInfo" data-v="${r.id}" aria-label="${esc(`${r.l}, explication`)}">i</button>` : "";
-  const at = r.st || r.soon || sw ? "" : `data-act="${r.to ? "rgTo" : r.act || "rgFold"}" data-v="${esc(r.av || r.to || r.id)}"${r.open ? ` data-o="${r.open}"` : ""} role="button" tabindex="0"${can ? ` aria-expanded="${!!op}"` : ""}`;
+  const at = r.st || r.soon || sw ? "" : `data-act="${r.to ? "rgTo" : r.act || "rgFold"}" data-v="${esc(r.av ?? r.to ?? r.id)}"${r.open ? ` data-o="${r.open}"` : ""} role="button" tabindex="0"${can ? ` aria-expanded="${!!op}"` : ""}`;
   const right = sw ? rgTog(r.on, `data-act="rgSw" data-v="${r.id}"`, r.l) : r.soon ? `<span class="rglsoon">bientôt</span>` : `<span class="rgv">${esc(r.v || "")}</span>${r.st ? "" : `<span class="rgch${op ? " op" : ""}" aria-hidden="true">›</span>`}`;
   return `<div class="rglrow${r.st || r.soon || sw ? " st" : ""}" data-id="${r.id}" ${at}>${r.ic ? rgIc(r.ic) : ""}<span class="rgl"><b>${esc(r.l)}</b></span>${i}${right}</div>${op ? `<div class="rglsub">${r.txt ? `<p>${esc(r.txt)}</p>` : ""}${r.sels ? r.sels.map(rgSelHTML).join("") : ""}${r.opts ? rgOptsHTML(r) : ""}${r.num ? rgNumHTML(r.id, r.num) : ""}</div>` : ""}`;
 }
@@ -216,7 +216,8 @@ function sonsHTML() {
 }
 
 // ---------- aller et revenir ----------
-function rgGo(page, open) { if (S.tab !== "rappel") (S.rgB = S.rgB || []).push({ tab: S.tab, p: S.tab === "reglages" ? S.rgP : "", o: S.rgO, y: window.scrollY }); S.tab = "reglages"; S.rgP = page; S.rgO = open || ""; S.rgOwn = ""; S.sheet = null; render(); window.scrollTo(0, 0); }
+function rgGo(page, open) { const q = document.activeElement; if (q && q.id === "rgQ") q.blur(); // sinon l'écran attend la fin de la saisie
+  if (S.tab !== "rappel") (S.rgB = S.rgB || []).push({ tab: S.tab, p: S.tab === "reglages" ? S.rgP : "", o: S.rgO, y: window.scrollY }); S.tab = "reglages"; S.rgP = page; S.rgO = open || ""; S.rgOwn = ""; S.sheet = null; render(); window.scrollTo(0, 0); }
 Object.assign(ACT, {
   rglOpen: () => { S.rgB = []; S.rgQ = ""; rgGo("main"); },
   rgTo: el => { if (el.dataset.mo) S.rgMo = true; const o = el.dataset.o || ""; rgGo(el.dataset.v, o); const r = o && document.querySelector(`.rglrow[data-id="${o}"]`); if (r) { r.classList.add("found"); r.scrollIntoView({ block: "center" }); } },
