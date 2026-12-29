@@ -451,10 +451,11 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     // Repos. La voix (si elle est allumée) annonce à la fin du repos la série suivante, avec la charge prévue si on la connaît.
     // Superset TOUR PAR TOUR (28/12, règles : superset-tours.ts, les mêmes que le web) : le repos part une seule fois, quand le tour est
     // fini, quel que soit l'ordre des coches ; c'est le repos du dernier exercice du groupe (comme avant, quand on finissait par lui).
-    // Une série d'échauffement garde son repos d'aujourd'hui (1 min, tout de suite).
+    // Une série d'échauffement garde son repos (« Montée en charge » des réglages, 1 min au départ, tout de suite).
     const exsNow = live.ex.map((_, k) => (k === i ? { ...e, sets: [...e.sets, full] } : exOf(k)));
     const totalOf = (k: number) => workRows(k === i ? rows : rowsOf(k)).length, grp = full.wu ? [i] : sxGroup(exsNow, i);
-    if (grp.length < 2 || !grp.includes(i)) Rest.start(e.id, full.wu ? 60 : e.rest, nextLabel(e.name, nWork + 1), restSpeech(e.name, nWork + 1, nx ? +(nx.w ?? 0) : null, nx ? +(nx.r ?? 0) : null));
+    if (vm?.restAuto === false) { /* Réglages › Séance › Repos : « Il part quand je coche » éteint */ }
+    else if (grp.length < 2 || !grp.includes(i)) Rest.start(e.id, full.wu ? vm?.restWu ?? 60 : e.rest, nextLabel(e.name, nWork + 1), restSpeech(e.name, nWork + 1, nx ? +(nx.w ?? 0) : null, nx ? +(nx.r ?? 0) : null));
     else if (sxTourEnd(exsNow, i, totalOf)) {
       // la suite : la première ligne à faire du prochain tour
       const T = sxTours(exsNow, i, totalOf).find(x => !x.done), ln = T?.lines.find(x => !x.logged && !exsNow[x.i].done), k = ln ? ln.i : i;

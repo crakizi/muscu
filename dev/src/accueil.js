@@ -221,12 +221,7 @@ function homeFinish() {
 // (typeof appMode === "function") ; le futur questionnaire du début le remplira (ses questions : docs/feuille-de-route.md).
 const APP_MODES = [["nutri", "🥗 Nutrition"], ["both", "Les deux"], ["muscu", "🏋️ Muscu"]];
 function appMode() { const m = profile().appMode; return m === "nutri" || m === "muscu" ? m : "both"; }
-// Profil (ui.js, viewProfile, juste après l'en-tête) : 3 pastilles comme « Objectif », enregistré au toucher (action setAppMode)
-function appModeCardHTML() {
-  const m = appMode();
-  return `<div class="card appmode"><h2>Mon app sert à</h2><div class="chips" role="group" aria-label="Mon app sert à">${APP_MODES.map(([k, l]) => `<button class="chip ${m === k ? "on" : ""}" data-act="setAppMode" data-v="${k}" aria-pressed="${m === k}">${l}</button>`).join("")}</div>
-    <p class="xs mut">Ça change seulement ce que tu vois sur l'Accueil. Tes données sont gardées.</p></div>`;
-}
+// Profil › Mon appli › « Je m'en sers pour » (reglages.js), enregistré au toucher (action setAppMode)
 // un jour « noté » = au moins un repas (comme « jours notés » du Profil et la série 🔥 du Journal)
 const homeNoted = k => (day(k).entries || []).length > 0;
 // Ta semaine en mode Nutrition : jours notés de lundi à aujourd'hui, et calories moyennes par jour avec la règle du Bilan de

@@ -79,7 +79,7 @@ export type Replace = { i: number; id: string; name: string; img: string | null;
   // (« Pas cette machine ici ? ») ; absents avec une app web publiée plus ancienne : les mots « dans ta salle », pas de ligne
   lieu?: string; txt?: { bar: string; seul: string; vide: string }; dec?: { id: string; nom: string; q: string; t: string } | null };
 export type SalleDec = { id: string; nom: string; lieu: string; lieuTxt: string; avant: unknown };
-export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean }; deload?: { until?: string; weeks?: number; why?: string[] } | null; // décharge en cours (until) ou conseillée (lot 7, 17/12)
+export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; restAuto?: boolean; restWu?: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean }; deload?: { until?: string; weeks?: number; why?: string[] } | null; // décharge en cours (until) ou conseillée (lot 7, 17/12)
   lieuHab?: string | null; today?: string; plateMin?: number | null; uW?: 'kg' | 'lb'; uB?: 'kg' | 'lb'; /* livres : Profil › Unités (20/12) */ recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   creat?: { id: string; title: string; ok: string; later: string } | null; // compléments (19/12) : carte créatine après la séance
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
@@ -304,7 +304,7 @@ export const INJECT = `(function(){
       out.prog = typeof progInfo === 'function' ? progInfo() : null;
       // bloc 2, livraison D : Réglages muscu (Profil) — écran allumé, fin du repos, plus petit disque
       // fin du repos : telle qu'enregistrée (null = pas encore choisie : c'est l'iPhone qui garde son réglage et l'envoie)
-      out.keepAwake = pr.keepAwake !== false; out.recSnd = pr.recSnd !== false; out.recVib = pr.recVib !== false; /* Réglages muscu : son et vibration du record (06/12) */ out.restAlert = pr.restAlert === 'vibr' || pr.restAlert === 'son' ? pr.restAlert : null; out.plateMin = +pr.plateMin || null;
+      out.keepAwake = pr.keepAwake !== false; out.restAuto = pr.restAuto !== false; out.restWu = typeof restWu === 'function' ? restWu() : 60; out.recSnd = pr.recSnd !== false; out.recVib = pr.recVib !== false; /* Réglages muscu : son et vibration du record (06/12) */ out.restAlert = pr.restAlert === 'vibr' || pr.restAlert === 'son' ? pr.restAlert : null; out.plateMin = +pr.plateMin || null;
       // livres (Profil › Unités, 20/12) : unité des charges et du poids du corps ; kg avec une app web plus ancienne (tout reste stocké en kg)
       out.uW = typeof uW === 'function' ? uW() : 'kg'; out.uB = typeof uB === 'function' ? uB() : 'kg';
       // ce que sait faire l'app web en ligne : pas de bouton qui ne ferait rien avec une version plus ancienne
@@ -539,7 +539,8 @@ export const INJECT = `(function(){
       // Profil › Sons et vibrations et Notifications (19/12, dev/src/sons.js) ; null avec une app web publiée plus ancienne
       sndGet: function(){ return typeof sndCfg === 'function' ? sndCfg() : null; },
       notifGet: function(){ return typeof notifData === 'function' ? notifData() : null; },
-      notifPerm: function(v){ window.MUSCU_NOTIF_PERM = v; if (typeof S !== 'undefined' && S.tab === 'notifs' && !S.sheet) render(); return true; },
+      relanceOff: function(){ if (typeof relanceOff !== 'function') return false; relanceOff(); return true; },
+      notifPerm: function(v){ window.MUSCU_NOTIF_PERM = v; if (typeof S !== 'undefined' && (S.tab === 'notifs' || S.tab === 'reglages') && !S.sheet) render(); return true; },
       // voix du coach : proposée une seule fois, à la fin d'une séance (écran natif « voix ») ; réponse enregistrée dans le profil
       voiceDue: function(){ return typeof voiceDue === 'function' ? !!voiceDue() : false; },
       voiceAnswer: function(yes){ if (typeof setProfileKeys !== 'function') return false; setProfileKeys(yes ? { voice: true, voiceAsked: true } : { voiceAsked: true }); return true; },

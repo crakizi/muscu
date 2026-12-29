@@ -12,27 +12,4 @@ function incOf(exId) { const p = profile(); if (+p.plateMin > 0 && typeof barOf 
 // échauffement dans les stats (comme Hevy) : volume et records comptent aussi les séries d'échauffement si c'est allumé
 function statSets(e) { return profile().wuStats ? (e.sets || []).filter(s => s && (s.w > 0 || s.r > 0 || s.sec > 0 || s.km > 0)) : workSets(e); }
 function setProfileKeys(o) { Store.set("profile", Object.assign(clone(Store.get("profile", {}) || {}), o)); }
-function viewRegMuscu() {
-  const p = profile(), tg = (k, on) => `<button class="ptog ${on ? "on" : ""}" role="switch" aria-checked="${!!on}" data-act="rmTog" data-k="${k}"><i></i></button>`;
-  const ac = p.autoClose == null ? 5 : +p.autoClose;
-  return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="profile" aria-label="Retour au profil">‹</button><h1 style="margin:0">Réglages muscu</h1></div>
-    <div class="plist" style="margin-top:12px">
-      <div class="prow-in"><div class="grow"><div class="b sm">Plus petit disque</div><div class="xs mut">pour arrondir la charge conseillée à la barre et le calcul des disques</div></div>
-        <select data-input="rmPlate" aria-label="Plus petit disque" style="width:auto">${[0.5, 1, 1.25, 2.5].map(v => `<option value="${v}" ${v === plateMinOf() ? "selected" : ""}>${fmtKg(v)} kg</option>`).join("")}</select></div>
-      <div class="prow-in"><div class="grow"><div class="b sm">Unités</div><div class="xs mut">les livres viendront plus tard</div></div><span class="sm b">kg</span></div>
-      <div class="prow-in"><div class="grow"><div class="b sm">Échauffement dans les stats</div><div class="xs mut">compter ou non volume et records</div></div>${tg("wuStats", !!p.wuStats)}</div>
-      <div class="prow-in"><div class="grow"><div class="b sm">Écran allumé en séance</div></div>${tg("keepAwake", p.keepAwake !== false)}</div>
-      ${typeof viewSons === "function" ? `<div class="prow-in" data-act="sndGo" data-v="rmuscu"><div class="grow"><div class="b sm">Sons de la séance ›</div><div class="xs mut">fin du repos, décompte, voix, série cochée, record (Profil › Sons et vibrations)</div></div></div>` : ""}
-      <div class="prow-in"><div class="grow"><div class="b sm">Fermeture auto</div><div class="xs mut">séance oubliée : fermée après ce temps sans série (« Annuler » au retour)</div></div>
-        <select data-input="rmAuto" aria-label="Fermeture automatique" style="width:auto">${[[0, "Jamais"], [3, "3 h"], [5, "5 h"], [8, "8 h"]].map(([v, l]) => `<option value="${v}" ${v === ac ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-    </div><p class="xs mut" style="margin:6px 4px">Valable pour toute l'app.</p>`;
-}
-Object.assign(ACT, {
-  rmTog: el => { const k = el.dataset.k, p = profile(), onByDefault = k === "keepAwake" || k === "recSnd" || k === "recVib"; // allumés tant qu'on ne les a pas coupés
-    setProfileKeys({ [k]: onByDefault ? p[k] === false : !p[k] }); if (k === "keepAwake" && typeof wakeSync === "function") wakeSync(); render(); },
-  rmAlert: el => { setProfileKeys({ restAlert: el.dataset.v }); render(); }
-});
-document.addEventListener("change", ev => { const el = ev.target, k = el && el.dataset && el.dataset.input;
-  if (k === "rmPlate") { setProfileKeys({ plateMin: +el.value }); render(); } else if (k === "rmAuto") { setProfileKeys({ autoClose: +el.value }); render(); } });
-// Profil › Séance : l'entrée « Réglages muscu › »
-(function () { const vp0 = viewProfile; viewProfile = function () { return vp0.apply(this, arguments).replace('<div class="card"><h2>Séance</h2>', '<div class="card"><h2>Séance</h2><button class="sec" style="width:100%;margin-bottom:10px" data-act="tab" data-v="rmuscu">⚙︎ Réglages muscu ›</button>'); }; })();
+// (28/12, lot 3 : l'écran « Réglages muscu » est devenu Réglages › Séance, reglages.js ; mêmes champs du profil)

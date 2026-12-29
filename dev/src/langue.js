@@ -11,17 +11,14 @@ function langRowsHTML(act, sel) {
 // Premier lancement
 function langFirstSheet() {
   const sel = S.langSel || langDetected();
-  return `<div class="langfirst" translate="no"><h1>${esc(i18nIn(sel, "Choisis ta langue"))}</h1><p class="mut">${esc(i18nIn(sel, "Tu pourras la changer dans le Profil."))}</p>
+  return `<div class="langfirst" translate="no"><h1>${esc(i18nIn(sel, "Choisis ta langue"))}</h1><p class="mut">${esc(i18nIn(sel, "Tu pourras la changer dans les Réglages."))}</p>
     <div class="langlist">${langRowsHTML("langPick", sel)}</div>
     <button class="langgo" data-act="langGo">${esc(i18nIn(sel, "Continuer"))}</button></div>`;
 }
 // Texte dans une langue précise (l'écran de départ parle déjà la langue touchée, avant de la valider).
 // Ses 4 textes sont dans la page pour toutes les langues (I18N_SOCLE, build.py) : le reste se charge après le choix.
 function i18nIn(code, s) { const ch = i18nChain(code, typeof I18N_SOCLE !== "undefined" ? I18N_SOCLE : {}); return ch.length ? i18nTr(s, ch, code) : s; }
-// Profil › Réglages : ligne « Langue · Language », juste au-dessus d'« Unités » (kg / lb : unitesvue.js, seul endroit où on les change)
-(function () { const vp0 = viewProfile; viewProfile = function () { const h = vp0.apply(this, arguments);
-  const at = h.indexOf('<div class="prow-in" data-act="uGo" data-v="profile">'); if (at < 0) return h;
-  return h.slice(0, at) + `<div class="prow-in" data-act="langOpen"><div class="grow b sm" translate="no">🌐 Langue · Language</div><span class="xs mut" translate="no">${esc(langLabel(curLang()))} ›</span></div>` + h.slice(at); }; })();
+// Réglages › Langue et unités (reglages.js)
 function langSheet() {
   return `<div class="langfirst"><div class="row between"><h2>Langue · Language</h2><button class="small sec" data-act="closeSheet">${esc(t("OK"))}</button></div>
     <div class="langlist">${langRowsHTML("langSet", curLang())}</div></div>`;

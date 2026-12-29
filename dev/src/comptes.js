@@ -135,5 +135,5 @@ const ACC = {
 const ACC_ACT = {
   accAsk: () => openSheet(ACC.sheet),
   accYes: () => { const a = ACC.side(); closeSheet(); if (a && ACC.join(a, false)) toast("Ajouté à ton compte"); render(); },
-  accNo: () => { const a = ACC.side(); if (a) ACC.refuse(a); closeSheet(); toast("Laissé à part (Profil)"); }
+  accNo: () => { const a = ACC.side(); if (a) ACC.refuse(a); closeSheet(); toast("Laissé à part (Réglages › Compte et données)"); }
 };

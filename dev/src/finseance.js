@@ -120,7 +120,7 @@ function fsUndoArm() { clearTimeout(fsUndoT); if (fsUndoOn()) fsUndoT = setTimeo
 // « Annuler » n'est plus proposé : 10 secondes passées, « Partager », « Terminé » ou appli quittée
 function fsUndoOff() { clearTimeout(fsUndoT); if (S.fin) S.fin.undo = 0; $$(".fundo").forEach(x => x.remove()); }
 function fsRestHTML() {
-  const f = S.fin, L = f && f.J ? f.lines || [] : []; if (!L.length) return ""; const th = id => (id && typeof svThumb === "function" ? `<span class="svth">${svThumb(id, exImgOf(id))}</span>` : `<span class="svth frno" aria-hidden="true"></span>`);
+  const f = S.fin, L = f && f.J && finResteOn() ? f.lines || [] : []; if (!L.length) return ""; const th = id => (id && typeof svThumb === "function" ? `<span class="svth">${svThumb(id, exImgOf(id))}</span>` : `<span class="svth frno" aria-hidden="true"></span>`);
   return `<div class="frest ${f.open ? "open" : ""}"><button class="frhead" data-act="frOpen" aria-expanded="${!!f.open}"><b class="grow">Ce qu'il restait</b>${FS_CHEV}</button>
     ${f.open ? L.map(l => { const on = !!(f.on || {})[l.key]; return `<button class="frl" role="checkbox" aria-checked="${on}" data-act="frTog" data-v="${esc(l.key)}">${th(l.id)}<span class="grow"><b>${esc(l.t)}</b><span>${esc(l.s)}</span></span><i class="${on ? "on" : ""}" aria-hidden="true">${on ? FS_OK : ""}</i></button>`; }).join("") : ""}</div>`;
 }
@@ -235,7 +235,7 @@ const FSX = {
   ask() { const w = liveWorkout(); if (!w) return null; const n = fsLeft(w); return { k: fsEarly(w) ? "early" : n ? "left" : "go", n, min: Math.floor(wDurMs(w) / 60000), name: w.name || "" }; },
   state() { const f = S.fin, o = f && Store.get(f.id); if (!f || !f.x || !o || o.live) return null;
     return { ok: true, id: f.id, past: !!f.past, kcal: typeof workoutKcal === "function" ? Math.round(workoutKcal(o)) : null, undoMs: fsUndoOn() ? f.undo - Date.now() : 0,
-      lines: (f.lines || []).map(l => ({ key: l.key, k: l.k, id: l.id || null, t: l.t, s: l.s, on: !!(f.on || {})[l.key] })) }; },
+      lines: (finResteOn() ? f.lines || [] : []).map(l => ({ key: l.key, k: l.k, id: l.id || null, t: l.t, s: l.s, on: !!(f.on || {})[l.key] })) }; },
   // « Terminer » : enregistrée tout de suite. at : l'heure de fin choisie (séance oubliée)
   go(at) {
     const w = liveWorkout(); if (!w) return null; const id = w._id, past = !!w.past, J = { before: {}, draft: clone(S.draft || {}), id }, U = uncheckedInfo(), r = liveChanges(), lines = fsLines(w, U, r);

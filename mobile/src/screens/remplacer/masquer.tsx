@@ -22,7 +22,7 @@ export function HideEx({ i, name, img, id }: { i: number; name: string; img: str
     <View style={[s.wrap, { backgroundColor: t.card }]}>
       <ExThumb size={72} uri={img} exId={id} t={t} />
       <Text style={[s.title, { color: t.text }]} accessibilityRole="header">Ne plus te proposer « {name} » ?</Text>
-      <Text style={[s.body, { color: t.muted }]}>Il sera retiré de tes séances à venir et n’apparaîtra plus dans les suggestions. Tes anciennes séries restent dans l’historique. Tu peux le remettre dans Profil › Exercices masqués.</Text>
+      <Text style={[s.body, { color: t.muted }]}>Il sera retiré de tes séances à venir et n’apparaîtra plus dans les suggestions. Tes anciennes séries restent dans l’historique. Tu peux le remettre dans Réglages › Séance › Exercices écartés.</Text>
       <Pressable onPress={ok} disabled={busy} style={[s.btn, { backgroundColor: t.action, opacity: busy ? 0.6 : 1 }]} accessibilityRole="button">
         <Text style={[s.btnTxt, { color: t.onAction }]}>Ne plus le proposer</Text>
       </Pressable>

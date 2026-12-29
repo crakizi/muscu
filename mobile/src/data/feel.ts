@@ -55,13 +55,13 @@ export const Feel = {
   set(x: unknown, old?: Parameters<typeof sndFrom>[1]) { if (x) fromWeb = true; const c = sndFrom(x, old); if (JSON.stringify(c) === JSON.stringify(cfg)) return; cfg = c; AsyncStorage.setItem(KEY, JSON.stringify(c)).catch(() => {}); },
   // fin du repos : vibration ; le son choisi en « Son + vibration » ; la voix annonce la série suivante si elle est allumée
   restEnd(alert: boolean, speech?: string) {
-    if (cfg.off) return; vib('ok');
+    if (cfg.off) return; if (cfg.restVib) vib('ok');
     if (!alert) return; void play(cfg.sound);
     if (cfg.voice && speech) setTimeout(() => say(speech), 650);
   },
   // un chiffre du décompte 5-4-3-2-1 : un bip (ou la voix qui compte) et une petite vibration
   countBeat(n: number, alert: boolean) {
-    if (cfg.off) return; vib('light');
+    if (cfg.off) return; if (cfg.restVib) vib('light');
     if (!alert) return; if (cfg.voice) say(String(n)); else void play('decompte');
   },
   // série cochée : vibration (allumée au départ), petit son (éteint au départ)
@@ -74,7 +74,7 @@ export const Feel = {
     if (sn) void play('record');
   },
   // objectif d'un chrono atteint : comme la fin du repos, sans voix
-  ring(alert: boolean) { if (cfg.off) return; vib('ok'); if (alert) void play(cfg.sound); },
+  ring(alert: boolean) { if (cfg.off) return; if (cfg.restVib) vib('ok'); if (alert) void play(cfg.sound); },
   // « ▶ » et changements dans Profil › Sons et vibrations (l'app web envoie ses réglages du moment)
   test(v: string, c?: unknown) {
     if (c) Feel.set(c);

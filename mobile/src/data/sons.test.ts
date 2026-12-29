@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { countBeat, countShown, NOTIF_IDS, planNotifs, restNotif, restSpeech, SND0, sndFrom, type NotifData } from './sons.ts';
+import { countBeat, countShown, NOTIF_IDS, planNotifs, RELANCES, RELANCES_MOIS, restNotif, restSpeech, SND0, sndFrom, type NotifData } from './sons.ts';
 
 test('réglages : valeurs de départ (décompte et voix éteints, vibration de série allumée)', () => {
   assert.deepEqual(sndFrom({}), SND0);
@@ -36,12 +36,22 @@ const NOW = new Date(2026, 11, 16, 10, 0).getTime(), DAY = 86400000;
 const D = (o: Partial<NotifData> = {}): NotifData => ({ off: false, sel: { rest: true, relance: true, rappel: false }, rappel: { mode: 'choix', days: Array.from({ length: 7 }, () => ({ on: false, h: '18:00' })) },
   prog: [false, false, false, false, false, false, false], last: NOW - 2 * DAY, doneToday: false, next: null, today: '2026-12-16', ...o });
 
-test('relance : une seule fois, 7 jours après la dernière séance, à 18 h', () => {
-  const p = planNotifs(D(), NOW);
-  assert.equal(p.length, 1); assert.equal(p[0].id, 'muscu-relance');
-  assert.equal(new Date(p[0].at).getDate(), 21); assert.equal(new Date(p[0].at).getHours(), 18);
-  assert.equal(planNotifs(D({ last: NOW - 8 * DAY }), NOW).length, 0); // déjà passée : plus rien
+const jour = (t: number) => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} ${d.getHours()}h`; };
+test('relances : 1 semaine, 2 semaines, 1 mois, puis chaque mois, à 18 h', () => {
+  const p = planNotifs(D(), NOW); // dernière séance : lundi 14/12/2026
+  assert.deepEqual(p.slice(0, 5).map(x => jour(x.at)), ['21/12/2026 18h', '28/12/2026 18h', '14/1/2027 18h', '14/2/2027 18h', '14/3/2027 18h']);
+  assert.equal(p[0].id, 'muscu-relance'); assert.equal(p.length, 14); assert.equal(jour(p[13].at), '14/12/2027 18h');
+  assert.equal(new Set(p.map(x => x.id)).size, 14); assert.ok(p.every(x => NOTIF_IDS.includes(x.id)));
+  assert.equal(planNotifs(D({ last: NOW - 8 * DAY }), NOW)[0].body, RELANCES[1]); // la première est passée : la suivante reste
+});
+test('relances : fin de mois sans déborder, messages jamais culpabilisants', () => {
+  const p = planNotifs(D({ last: new Date(2027, 0, 31, 10).getTime() }), new Date(2027, 1, 1).getTime());
+  assert.deepEqual(p.slice(2, 5).map(x => jour(x.at)), ['28/2/2027 18h', '31/3/2027 18h', '30/4/2027 18h']);
+  for (const t of [...RELANCES, ...RELANCES_MOIS]) assert.ok(!/raté|oubli|abandon|dommage|perd|devrais|dois|encore/i.test(t), t);
   assert.equal(planNotifs(D({ last: 0 }), NOW).length, 0); // jamais de séance : pas de relance
+});
+test('fin du repos : « vibration » a son interrupteur, allumé au départ', () => {
+  assert.equal(sndFrom({}).restVib, true); assert.equal(sndFrom({ restVib: false }).restVib, false);
 });
 test('Normal par défaut : pas de rappel ; tout coupé : rien du tout', () => {
   assert.ok(planNotifs(D(), NOW).every(x => x.kind === 'relance'));
@@ -65,9 +75,9 @@ test('rappels « jours du programme » : suivent le programme ; nom de la séanc
   assert.deepEqual(p.map(x => new Date(x.at).getDay()), [3, 5, 1]);
   assert.equal(p[0].title, 'Pecs / Dos aujourd’hui ?');
 });
-test('rappels : plus aucun après une semaine sans séance (la relance suffit)', () => {
+test('rappels : plus aucun après une semaine sans séance (les relances suffisent)', () => {
   const days = Array.from({ length: 7 }, () => ({ on: true, h: '18:00' }));
-  assert.equal(planNotifs(D({ sel: { rest: true, relance: true, rappel: true }, rappel: { mode: 'choix', days }, last: NOW - 9 * DAY }), NOW).length, 0);
+  assert.equal(planNotifs(D({ sel: { rest: true, relance: true, rappel: true }, rappel: { mode: 'choix', days }, last: NOW - 9 * DAY }), NOW).filter(x => x.kind === 'rappel').length, 0);
 });
 test('fin du repos : suit son interrupteur et « Couper toutes les notifications »', () => {
   assert.equal(restNotif(null), true);

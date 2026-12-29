@@ -318,7 +318,7 @@ function svLog(i, at) {
   svChAfterGone(i, rows, at);
   const full = Object.assign({ w: set.w ?? 0, r: set.r ?? 0, rir: set.wu || mt === "time" || mt === "dist" ? null : set.rir ?? null, wu: !!set.wu, t: Date.now() }, set.sec ? { sec: set.sec } : {}, set.km ? { km: set.km } : {}, set.k ? { k: set.k } : {}, set.rp ? { rp: set.rp } : {});
   if (w.paused && typeof wResume === "function") wResume();
-  const ssSkip = typeof ssSkipRest === "function" && ssSkipRest(w, i, full.wu); if (!ssSkip) restStart(e.id, full.wu);
+  const ssSkip = typeof ssSkipRest === "function" && ssSkipRest(w, i, full.wu); if (!ssSkip) restOnCheck(e.id, full.wu);
   if (typeof sndSetDone === "function") sndSetDone(); // son / vibration quand je coche une série (Profil › Sons et vibrations, 19/12)
   updW(o => { o.ex[i].sets.push(full); o.ex[i].pend = pend; o.pendV = 2; });
   // record : même règle que logSet (message court) ; le numéro de la ligne devient 🏆

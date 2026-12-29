@@ -24,12 +24,7 @@ function mspAskHTML() {
   return `<div class="mspq" data-u="muscu"><h1>Coach</h1><div class="card"><h2>Tu fais un autre sport ?</h2><p class="sm mut" style="margin:0">Pour ne pas te charger les jambes la veille d'un match, par exemple.</p></div>
     <div class="card">${mspChips()}</div><button class="mspgo" data-act="mspOk" ${mspOff()}>Voir mes conseils</button><button class="linkbtn mspno" data-act="mspPass">Passer</button></div>`;
 }
-// Profil : ce que le coach lit, tout se change
-function mspCardHTML() {
-  const p = profile(), sp = iaSportsDits(), row = (l, v, k) => `<button class="msprow" data-act="mspOpen" data-v="${k}"><span class="mut">${l}</span><b>${esc(v || "À choisir")}<i aria-hidden="true">›</i></b></button>`;
-  return `<div class="card mspcard" data-u="muscu"><h2>Mon entraînement</h2><p class="xs mut" style="margin:0 0 4px">Ce que le coach lit avant de répondre. Une ligne vide : il ne suppose rien.</p>
-    ${row("Niveau", (iaNiv() || [])[0], "level")}${row("Mes séances", iaTxt(p.trSplit, 60) || (iaProgramme() || {}).name, "split")}${row("Autres sports", sp ? sp.join(", ") || "Aucun" : iaSports().replace(/ ×\d+/g, ""), "sports")}</div>`;
-}
+// Profil › Mon entraînement (reglages.js) : ce que le coach lit, tout se change dans ces feuilles
 function mspSheet(k) {
   const p = profile(), P = iaProgramme(), opt = (l, d, v, on) => `<button class="mspopt ${on ? "on" : ""}" data-act="mspPick" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"><b>${esc(l)}</b>${d ? `<span class="xs mut">${esc(d)}</span>` : ""}</button>`;
   if (k === "level") return `<div data-u="muscu"><h2 style="margin:0 0 10px">Ton niveau en muscu</h2>${[1, 2, 3].map(n => opt(IA_NIV[n][0], IA_NIV[n][1], n, +p.level === n)).join("")}${opt("Je ne sais pas", "Estimé d'après ton nombre de séances", "", ![1, 2, 3].includes(+p.level))}</div>`;

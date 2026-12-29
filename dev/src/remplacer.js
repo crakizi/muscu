@@ -93,7 +93,7 @@ function hideSheet(i) {
   return () => { const e = liveWorkout()?.ex[i]; if (!e) return ""; const x = getEx(e.id), img = exImgOf(e.id);
     return `<div class="c rpc7">${img ? `<div class="exvt rpc7img"><img src="${exThumb(img)}" alt="" data-imgko=""></div>` : ""}
       <h2>Ne plus te proposer « ${esc(x.name)} » ?</h2>
-      <p class="sm mut">Il sera retiré de tes séances à venir et n'apparaîtra plus dans les suggestions. Tes anciennes séries restent dans l'historique. Tu peux le remettre dans Profil › Exercices masqués.</p>
+      <p class="sm mut">Il sera retiré de tes séances à venir et n'apparaîtra plus dans les suggestions. Tes anciennes séries restent dans l'historique. Tu peux le remettre dans Réglages › Séance › Exercices écartés.</p>
       <button class="grow" style="width:100%" data-act="hideOk" data-i="${i}">Ne plus le proposer</button><button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Annuler</button></div>`; };
 }
 
@@ -182,10 +182,7 @@ document.addEventListener("input", ev => { const el = ev.target, k = el && el.da
   else if (k === "pnTxt" && S.pn) S.pn.txt = el.value; });
 document.addEventListener("change", ev => { const el = ev.target, k = el && el.dataset && el.dataset.input; if (!k || !S.rp) return;
   if (k === "rpEq") { S.rp.eq = el.value; renderSheet(); } else if (k === "rpMus") { S.rp.mus = el.value; renderSheet(); } });
-// Profil : « Mes douleurs » (2 en cours) en haut de la carte Séance ; « Exercices écartés » s'appelle maintenant « Exercices masqués » (C7)
-(function () { const vp0 = viewProfile; viewProfile = function () { const n = pains().length;
-  return vp0.apply(this, arguments).replace('<div class="card"><h2>Séance</h2>', `<div class="card"><h2>Séance</h2><button class="sec pnentry" style="width:100%;margin-bottom:10px" data-act="tab" data-v="douleurs">🩹 Mes douleurs${n ? ` <span class="xs mut">· ${n} en cours</span>` : ""} ›</button>`)
-    .replace("Exercices écartés (« Ne plus jamais me proposer ») :", "Exercices masqués (« Ne plus me le proposer ») :"); }; })();
+// Profil : la ligne « Mes douleurs » est dans reglages.js (28/12)
 
 // ---------- fiche › Bien le faire : « Articulations sollicitées » (cahier § 4.9, bonus) ----------
 // une ligne par zone chargée (barre de 1 à 3) ; avec une douleur sur l'une d'elles, un cadre ambre et le remplaçant conseillé

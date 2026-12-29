@@ -64,6 +64,7 @@ function RestAlertSync() {
     // Profil › Sons et vibrations et Notifications (19/12) : réglages, relance et rappels de séance reprogrammés à chaque changement
     // (séance faite, réglage changé) ; rien avec une app web publiée plus ancienne
     call<unknown>('sndGet').then(x => { if (x) Feel.set(x); }).catch(() => {});
+    void Notifs.flushStop(() => call<boolean>('relanceOff').catch(() => false)); // « Arrêter ces messages » touché pendant que l'app était fermée
     call<NotifData | null>('notifGet').then(d => { if (d) { Notifs.sync(d); Rest.resync(); } }).catch(() => {});
   }, [ver]);
   // autorisation des notifications : l'écran Notifications affiche un bandeau si elle est refusée (relue au retour des Réglages de l'iPhone)
@@ -74,7 +75,9 @@ function RestAlertSync() {
   }, [ver > 0]); // eslint-disable-line react-hooks/exhaustive-deps
   // toucher un rappel ou la relance : l'app s'ouvre sur l'onglet Séance ; une notification du frigo : Nutrition › Cuisine
   useEffect(() => {
-    const sub = Notifications.addNotificationResponseReceivedListener(r => { const k = r.notification.request.content.data?.kind; if (k === 'rappel' || k === 'relance') call('tab', 'workout').catch(() => {}); else if (k === 'frigo') showWebTab('fridge'); });
+    const sub = Notifications.addNotificationResponseReceivedListener(r => {
+      if (Notifs.isStop(r.actionIdentifier)) { void Notifs.stopRelance().then(() => Notifs.flushStop(() => call<boolean>('relanceOff').catch(() => false))); return; }
+      const k = r.notification.request.content.data?.kind; if (k === 'rappel' || k === 'relance') call('tab', 'workout').catch(() => {}); else if (k === 'frigo') showWebTab('fridge'); });
     return () => sub.remove();
   }, []);
   return null;

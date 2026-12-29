@@ -4,7 +4,7 @@ import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { act, type LiveEx } from '@/data/bridge';
+import { act, type LiveEx, useSeance } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
 import { type Ghost, ghostCmp, ghostSummary } from '@/data/ghost';
 import { draftM, fmtSec, fmtSet, fmtShort, liveRecordKind, type MSet, recordLabel, sugM, sugPillM, volLabel } from '@/data/measure';
@@ -33,6 +33,7 @@ const SAID: Record<Ghost, string> = { 1: 'mieux que la dernière fois', 0: 'pare
 const VERDICT = { up: 'Tu progresses', down: 'Un peu en dessous', stable: 'Stable' } as const;
 type Vals = { w: number; r: number; sec?: number; km?: number };
 export function ExerciseCard({ ex, i, wid, inc, t, onRecord }: { ex: LiveEx; i: number; wid: string; inc: number; t: Tokens; onRecord: (label: string) => void }) {
+  const svm = useSeance().vm, restAuto = svm?.restAuto !== false, restWu = svm?.restWu ?? 60; // Réglages › Séance › Repos (28/12)
   const mt = ex.mt ?? 'wr', noRir = mt === 'time' || mt === 'dist' || !!ex.rirOff; // RIR : réglage du programme (bloc 2)
   // pré-remplissage : poids × reps comme avant (le moteur) ; autres types : même ordre que le web (measure.ts)
   const d0 = mt === 'wr' ? null : draftM(mt, ex.sets, ex.last?.sets ?? null, ex.rr, inc);
@@ -96,7 +97,7 @@ export function ExerciseCard({ ex, i, wid, inc, t, onRecord }: { ex: LiveEx; i: 
     Feel.setDone(); // Profil › Sons et vibrations (19/12)
     // notification « Repos jusqu'à 21:16 · Élévations latérales · série 3 ensuite » (la série qui vient après ce repos)
     // superset (bloc 2, livraison C) : on enchaîne, le repos se lance après le dernier exercice du groupe
-    if (wu || ex.ssRest !== false) Rest.start(ex.id, wu ? 60 : ex.rest, nextLabel(ex.name, wu ? work.length + 1 : work.length + 2));
+    if (restAuto && (wu || ex.ssRest !== false)) Rest.start(ex.id, wu ? restWu : ex.rest, nextLabel(ex.name, wu ? work.length + 1 : work.length + 2));
     const rk = liveRecordKind(v, wu, ex, mt); if (rk) onRecord(recordLabel(rk, v)); // « charge max », « reps max »… (maquette corrigée du 03/12)
     if (v.sec != null && mt === 'time') setSec(v.sec);
     // série suivante (poids × reps) : la même série la dernière fois s'il n'y a pas de conseil de charge, sinon on garde ce qu'on vient de faire

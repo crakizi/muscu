@@ -50,7 +50,7 @@ const SP = {
     if (Date.now() > t.exp - 60000) {
       const r = await fetch("https://accounts.spotify.com/api/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: t.refresh, client_id: this.clientId() }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { if (j.error === "invalid_grant") { this.saveTok(null); this.err = "Reconnecte Spotify (Profil)"; } throw new Error(j.error_description || "Spotify indisponible"); }
+      if (!r.ok) { if (j.error === "invalid_grant") { this.saveTok(null); this.err = "Reconnecte Spotify (Réglages › Compte et données)"; } throw new Error(j.error_description || "Spotify indisponible"); }
       t = { access: j.access_token, refresh: j.refresh_token || t.refresh, exp: Date.now() + j.expires_in * 1000 }; this.saveTok(t);
     }
     return t.access;

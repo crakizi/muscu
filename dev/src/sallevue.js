@@ -94,9 +94,7 @@ Object.assign(ACT, {
   msHab: el => { const l = el.dataset.v, st = msSt(); if (!setLieuHabituel(l)) return; st.lieu = l; st.rare = false; closeSheet(); render(); toast(`Ton lieu habituel : ${lieuNom(l, 2)}`); },
   msOk: () => { const f = S.ms && S.ms.fin; closeSheet(); if (f) f("ok"); },
 });
-// Profil : la ligne « Ma salle › » en haut de la carte Séance (ajoutée d'ici, comme « Mes douleurs » : le fichier du Profil ne change pas)
-(function () { const vp0 = viewProfile; viewProfile = function () { const h = lieuHabituel(), c = salleCompte(h);
-  return vp0.apply(this, arguments).replace('<div class="card"><h2>Séance</h2>', `<div class="card"><h2>Séance</h2><button class="sec msentry" style="width:100%;margin-bottom:10px" data-act="msOpen">${MS_EMO[h]} Ma salle <span class="xs mut">· ${lieuNom(h, 2)}, ${c.n} sur ${c.tot}</span> ›</button>`); }; })();
+// Profil : la ligne « Ma salle » est dans reglages.js (28/12)
 
 // ===================== lot C : la question du lieu (§ 8.1) et son ouverture au premier besoin (§ 8.5) =====================
 // Le questionnaire du premier lancement n'existe pas encore. En attendant, les deux étapes (le lieu, puis « Ton matériel ») s'ouvrent

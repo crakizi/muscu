@@ -1,0 +1,40 @@
+/* ===================== Réglages et Profil en lignes (lot 3, 28/12, reglages.js) — couleurs : jetons du thème seulement ===================== */
+:root{--rg-ic:var(--mus-hero,#6B2737);--rg-on:var(--mus-hero,#6B2737);--rg-surOn:#fff}html.dark{--rg-ic:var(--mus-action-dk);--rg-on:var(--mus-action-dk);--rg-surOn:var(--mus-on-dk)}
+.rggear{width:46px;height:46px;border-radius:50%;padding:0;background:var(--card);color:var(--rg-ic);box-shadow:var(--elev-1,none);display:grid;place-items:center;flex:none}
+.rgtop{align-items:center}.rgtop h1{margin:0}
+.rgic{width:24px;height:24px;flex:none;color:var(--rg-ic)}
+.rgpage{padding-bottom:80px}/* la barre « Annuler » ne cache jamais la dernière ligne */
+.rghd{display:flex;align-items:center;gap:4px;margin-bottom:10px}.rghd h1{margin:0;min-width:0;overflow-wrap:anywhere}
+.rgpage .rgh{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:18px 4px 8px;font-weight:700}
+.rgcard{background:var(--card);border-radius:16px;box-shadow:var(--elev-1,none);overflow:hidden;margin:0 0 12px}.rgcard.rgpad{padding:14px}
+.rgtxt{padding:4px 14px}.rgtxt p{margin:10px 0;line-height:1.4}
+.rgrow{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 14px;cursor:pointer;border-top:1px solid var(--line);-webkit-tap-highlight-color:transparent}
+.rgrow.st{cursor:default}.rgcard>.rgrow:first-child,.rgmom:first-child .rgrow{border-top:0}
+.rgrow:focus-visible{outline:2px solid var(--rg-on);outline-offset:-2px}
+.rgl{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}.rgl b{font-size:16px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.rgl small{font-size:13px;color:var(--mut);line-height:1.3;font-weight:500}
+.rgv{color:var(--mut);font-size:15px;text-align:right;min-width:0;flex:0 1 auto;max-width:55%;overflow-wrap:anywhere}
+.rgch{color:var(--mut);font-size:18px;flex:none;line-height:1;transition:transform .15s}.rgch.op{transform:rotate(90deg)}
+.rgsoon{font-size:12px;font-weight:700;color:var(--mut);background:var(--chip);border-radius:99px;padding:4px 10px}
+.rgpage .rgi{width:44px;height:44px;margin:-6px auto -6px -10px;padding:0;background:none;color:var(--rg-ic);box-shadow:none;font:700 13px/1 Georgia,serif;position:relative;flex:none}
+.rgi::before{content:"";position:absolute;inset:12px;border:1.6px solid currentColor;border-radius:50%}.rgrow:has(.rgi) .rgl{flex:0 1 auto}
+.rgsub{padding:4px 14px 14px;background:color-mix(in srgb,var(--chip) 45%,var(--card))}.rgsub p{margin:10px 0 0;line-height:1.45}.rgsub.nu{background:none;padding:0 14px}
+.rgseg{margin:8px 0 0}.rgseg button{min-height:42px}.rgnu .rgseg{margin:0 0 14px}
+.rgchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rgchips.sc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px}.rgchips.sc::-webkit-scrollbar{display:none}
+.rgpage .rgchips button{flex:none;background:var(--chip);color:var(--txt);border-radius:99px;padding:0 15px;min-height:44px;font-size:15px;font-weight:600;box-shadow:none}.rgpage .rgchips button.on{background:var(--rg-on);color:var(--rg-surOn)}
+.rgsr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;border-top:1px solid var(--line)}.rgsr:first-child{border-top:0}.rgsr b{font-size:16px;font-weight:600}.rgsr select{width:auto;max-width:60%;min-height:44px}
+.rgnum{display:flex;align-items:center;gap:8px;margin-top:10px}.rgsr .rgnum{margin:0}.rgpage .rgnum input{width:110px;min-height:46px;font-size:18px;font-weight:700;text-align:center}.rgnum span{color:var(--mut)}
+.rgfoot{font-size:13px;color:var(--mut);margin:2px 6px 14px;line-height:1.4}
+.rgpage .rgchoice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);color:var(--txt);border:2px solid transparent;border-radius:16px;padding:14px;margin:0 0 10px;box-shadow:var(--elev-1,none);min-height:68px}
+.rgpage .rgchoice.on{border-color:var(--rg-on)}.rgchoice .rgl b{font-size:17px;font-weight:800}
+.rgchoice>i{width:24px;height:24px;border-radius:50%;border:2px solid var(--rg-on);flex:none;position:relative}.rgchoice.on>i::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--rg-on)}
+.rgsl{font-size:14px;font-weight:600;color:var(--mut)}.rgchips+.rgsl{margin-top:14px}.rgsl.in{padding:0 14px}
+#rgVol{width:100%;accent-color:var(--rg-on);height:44px;padding:0;margin:0;background:none}
+.rgpage .rgrd{width:48px;height:48px;border-radius:50%;padding:0;flex:none;background:var(--chip);color:var(--mut);display:grid;place-items:center;box-shadow:none}.rgrd .rgic{color:inherit}.rgpage .rgrd.on{background:var(--rg-on);color:var(--rg-surOn)}
+.rgpl{display:flex;gap:8px;padding:8px 14px 14px}.rgpage .rgplus{flex:1;min-height:46px;border-radius:14px;background:var(--chip);color:var(--txt);font-weight:700;box-shadow:none}.rgpage .rgplus.on{background:var(--rg-on);color:var(--rg-surOn)}
+.rgq{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:0 14px;box-shadow:var(--elev-1,none);margin:0}.rgq .rgic{color:var(--mut)}.rgq input,.rgq input:focus{flex:1;min-width:0;border:0;background:none;box-shadow:none;outline:none;min-height:52px;font-size:17px;padding:0;margin:0}.rgq:focus-within{outline:2px solid var(--rg-on)}
+.rgrow.found{animation:rgfound 1.6s ease-out}@keyframes rgfound{0%,40%{background:color-mix(in srgb,var(--rg-on) 22%,transparent)}100%{background:transparent}}@media (prefers-reduced-motion:reduce){.rgrow.found{animation:none}}
+.rgexp{font-size:17px;line-height:1.45;margin:0 0 8px}
+.rgpage .rgdel{background:none;box-shadow:none;color:var(--red);font-size:14px;font-weight:500;padding:12px 6px;min-height:44px}
+.rgundo{position:fixed;left:14px;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));max-width:560px;margin:auto;z-index:45;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--txt);color:var(--bg);border-radius:16px;padding:6px 8px 6px 18px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.rgundo span{min-width:0;overflow-wrap:anywhere}.rgundo button{background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;box-shadow:none;min-height:44px;padding:0 12px;flex:none;font-weight:700}
+.rgpage .ntfold{margin:0 0 12px;min-height:54px}
