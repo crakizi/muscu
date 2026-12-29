@@ -5866,5 +5866,11 @@
 "Photo impossible à lire": "Impossibile leggere la foto",
 "Prendre une photo": "Scatta una foto",
 "Ta photo reste sur ton téléphone.": "La tua foto resta sul tuo telefono.",
-"Tu peux l’autoriser dans Réglages, ou choisir une photo déjà prise.": "Puoi autorizzarla in Impostazioni o scegliere una foto già scattata."
+"Tu peux l’autoriser dans Réglages, ou choisir une photo déjà prise.": "Puoi autorizzarla in Impostazioni o scegliere una foto già scattata.",
+"KG : {0}. Toucher pour taper": "KG: {0}. Tocca per scrivere",
+"RÉPS : {0}. Toucher pour taper": "RIP.: {0}. Tocca per scrivere",
+"{0} h {1}. Pause": "{0} h {1}. Pausa",
+"Durée {0} h {1}": "Durata {0} h {1}",
+"{0} secondes": "{0} {0|one:secondo|other:secondi}",
+"{0} h sans série · durée arrêtée à la dernière série ({1} h {2})": "{0} h senza serie · durata fermata all'ultima serie ({1} h {2})"
 }

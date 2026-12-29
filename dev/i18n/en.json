@@ -5866,5 +5866,11 @@
 "Photo impossible à lire": "Couldn't read the photo",
 "Prendre une photo": "Take a photo",
 "Ta photo reste sur ton téléphone.": "Your photo stays on your phone.",
-"Tu peux l’autoriser dans Réglages, ou choisir une photo déjà prise.": "You can allow it in Settings, or choose a photo you already took."
+"Tu peux l’autoriser dans Réglages, ou choisir une photo déjà prise.": "You can allow it in Settings, or choose a photo you already took.",
+"KG : {0}. Toucher pour taper": "KG: {0}. Tap to type",
+"RÉPS : {0}. Toucher pour taper": "REPS: {0}. Tap to type",
+"{0} h {1}. Pause": "{0} h {1}. Pause the workout",
+"Durée {0} h {1}": "Duration {0} h {1}",
+"{0} secondes": "{0} {0|one:second|other:seconds}",
+"{0} h sans série · durée arrêtée à la dernière série ({1} h {2})": "{0} h without a set · duration stopped at the last set ({1} h {2})"
 }

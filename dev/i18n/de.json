@@ -5866,5 +5866,11 @@
 "Photo impossible à lire": "Foto konnte nicht gelesen werden",
 "Prendre une photo": "Foto aufnehmen",
 "Ta photo reste sur ton téléphone.": "Dein Foto bleibt auf deinem Handy.",
-"Tu peux l’autoriser dans Réglages, ou choisir une photo déjà prise.": "Du kannst sie in den Einstellungen erlauben oder ein vorhandenes Foto auswählen."
+"Tu peux l’autoriser dans Réglages, ou choisir une photo déjà prise.": "Du kannst sie in den Einstellungen erlauben oder ein vorhandenes Foto auswählen.",
+"KG : {0}. Toucher pour taper": "KG: {0}. Zum Eingeben tippen",
+"RÉPS : {0}. Toucher pour taper": "WDH.: {0}. Zum Eingeben tippen",
+"{0} h {1}. Pause": "{0} h {1}. Pausieren",
+"Durée {0} h {1}": "Dauer {0} h {1}",
+"{0} secondes": "{0} {0|one:Sekunde|other:Sekunden}",
+"{0} h sans série · durée arrêtée à la dernière série ({1} h {2})": "{0} h ohne Satz · Dauer beim letzten Satz gestoppt ({1} h {2})"
 }
