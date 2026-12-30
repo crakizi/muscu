@@ -86,7 +86,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 05/12 — La mascotte apparaît aux moments clés, pas partout ; pas de série de jours ni de points imposés
 - 05/12 — Une appli normale, à onglets, avec un style qui se démarque
 
-## Accueil (11)
+## Accueil (18)
 
 - 26/11 — L'Accueil est le premier onglet
 - 27/11 — Coach et Profil sont des icônes en haut de l'Accueil
@@ -99,6 +99,13 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 05/12 — « Stats du jour » garde ses 3 cases même quand aucun pas n'est noté
 - 05/12 — En mode Muscu, l'Accueil reste sans carte foncée (exception voulue)
 - 04/12 — Stats du jour sous la carte des calories : pas, calories brûlées, séance (ferme V9)
+- 29/12 — Nouvel accueil (cahier et maquettes) : semaine fine, carte nutrition, carte séance, raccourcis Rang · Amis · Courses, Stats du jour, « à finir vite » + ami, « Pour toi », Ta semaine, records (remplace l'accueil « C revue » du 04/12 ; lot 1 codé le 30/12)
+- 29/12 — « Explorer l'app » est retirée de l'Accueil ; la Communauté devient la ligne de l'ami
+- 29/12 — En haut, la cloche seule remplace les icônes Coach et Profil ; le coach s'ouvrira en touchant Kettle (remplace la décision du 27/11)
+- 29/12 — Carte nutrition : kcal restantes, anneau en couleurs, barres P G L sans chiffres ; icônes ajouter, scanner, photo, voix seulement si la fonction existe, sans étiquette PRO
+- 29/12 — « Prochain repas » pour tous est remplacé par le plat prévu, seulement quand on suit une diète
+- 29/12 — Modes Nutrition seule et Muscu seule : rien de l'autre partie, ni carte, ni onglet, ni message ; Explorer et Profil pour tous (remplace la règle du 05/12 qui gardait les 5 onglets)
+- 29/12 — Le tout premier jour : deux choses à faire, pas une page vide
 
 ## Nutrition (26)
 
