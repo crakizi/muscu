@@ -412,7 +412,8 @@
   "Version {s}",
   "+{0} rep",
   "+{0} reps",
-  "{0} reps ({1})"
+  "{0} reps ({1})",
+  "{s}, plus {0}"
  ],
  "es": [
   "Miel",
@@ -513,7 +514,8 @@
   "simple",
   "+{0} rep",
   "+{0} reps",
-  "{0} reps ({1})"
+  "{0} reps ({1})",
+  "{0} min, de {s}"
  ],
  "es-MX": [
   "Tortilla española",
@@ -666,7 +668,8 @@
   "Format",
   "Transparent",
   "Version {0}",
-  "Version {s}"
+  "Version {s}",
+  "{s}, plus {0}"
  ],
  "it": [
   "record",

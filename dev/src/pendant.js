@@ -187,7 +187,7 @@ function pdKept() {
 }
 function pdKeptSet(id, p) { const w = Store.get(id); if (!w || !w.kept) return null; const old = clone(w.kept), o = clone(w); Object.assign(o.kept, p); Object.keys(o.kept).forEach(q => { if (o.kept[q] == null) delete o.kept[q]; }); Store.set(id, o);
   return () => { const x = Store.get(id); if (!x) return false; Store.set(id, Object.assign(clone(x), { kept: old })); return true; }; }
-function pdKeptNames(K) { const L = K.ex.map(x => svCut(pdName(x.id))).map((n, k) => (k ? n.charAt(0).toLowerCase() + n.slice(1) : n)); return L.length > 1 ? `${L.slice(0, -1).join(", ")} et ${L[L.length - 1]}` : L[0]; }
+function pdKeptNames(K) { const L = K.ex.map(x => svCut(pdName(x.id))).map((n, k) => `<span>${esc(k && curLang().startsWith("fr") ? n.charAt(0).toLowerCase() + n.slice(1) : n)}</span>`); return L.length > 1 ? `${L.slice(0, -1).join(", ")} et ${L[L.length - 1]}` : L[0]; } // un <span> par nom : chacun se traduit
 // la séance d'aujourd'hui où les mettre (null : jour de repos, ou séance déjà faite) ; en cours : ils s'ajoutent tout de suite
 function pdKeptSes() { const w = liveWorkout(); if (w) return w.name; const s = homeSession(todayKey()); return s.kind === "next" ? s.name : null; }
 function pdKeptToday(id) {
@@ -279,12 +279,12 @@ function pdCutSheet() {
 }
 function pdWhenSheet() {
   const K = pdKept(); if (!K) return ""; const n = pdKeptSes();
-  return `<div class="pdm pdlow" data-u="muscu"><h2>Tu les fais quand ?</h2><p>${esc(pdKeptNames(K))}</p><div class="pdimgs">${K.ex.slice(0, 4).map(x => pdTh(x.id)).join("")}</div>
+  return `<div class="pdm pdlow" data-u="muscu"><h2>Tu les fais quand ?</h2><p>${pdKeptNames(K)}</p><div class="pdimgs">${K.ex.slice(0, 4).map(x => pdTh(x.id)).join("")}</div>
     ${n ? `<button class="pdgo" data-act="pdWhen" data-v="today">Aujourd'hui, après ${esc(n)}</button>` : ""}<button class="${n ? "pdsec" : "pdgo"}" data-act="pdWhen" data-v="later">Un autre jour</button><button class="pdlink" data-act="pdWhen" data-v="no">Laisser tomber</button></div>`;
 }
 // dans la séance : la carte du haut (finir en 10 minutes), la carte des reportés, le petit titre avant les exercices gardés
 const pdTopHTML = w => (w.ten ? `<div class="pdten"><span class="grow" role="timer"><span id="pdTenL">${pdTenLeft(w) > 0 ? "Fin dans" : "Temps écoulé"}</span><b id="pdTen">${pdTenTxt(w)}</b></span><span class="pdtr"><span>${pdTenSub(w)}</span><button data-act="pdTenOff">Annuler</button></span></div>` : "");
-function pdPutHTML(w) { const L = pdPuts(w); if (!L.length) return ""; return `<div class="pdputs"><span class="grow"><b>${fsPl(L.length, "exercice")} ${L.length > 1 ? "reportés" : "reporté"}</b><span>${esc(L.map(e => svCut(pdName(e.id))).join(", "))}</span></span><button data-act="pdPutBack">Remettre</button></div>`; }
+function pdPutHTML(w) { const L = pdPuts(w); if (!L.length) return ""; return `<div class="pdputs"><span class="grow"><b>${fsPl(L.length, "exercice")} ${L.length > 1 ? "reportés" : "reporté"}</b><span class="pdnm">${L.map(e => `<u>${esc(svCut(pdName(e.id)))}</u>`).join(", ")}</span></span><button data-act="pdPutBack">Remettre</button></div>`; }
 function pdSepHTML(w, i) { const e = w.ex[i]; if (!e.kept) return ""; const L = w.ex.filter(x => x.kept === e.kept && fsVis(x)); if (L[0] !== e) return "";
   return `<div class="pdsep"><b>Restés de ${esc(e.kept)}</b><span>${pdMinTxt(Math.max(1, Math.round(L.reduce((s, x) => s + pdSecs((x.pend || []).filter(p => p.k !== "w").length + fsWork(x), restDefault(x.id)), 0) / 60)))}</span></div>`; }
 // en-tête d'une carte : le carnet, « Juste aujourd'hui », « Reporté » ; sous les séries : « La prochaine fois »
