@@ -23,7 +23,7 @@ function render() {
     rappel: typeof viewRappel === "function" ? viewRappel : viewProfile, // Réglages › Notifications › Rappel de séance (19/12, sons.js)
     histw: typeof viewHistW === "function" ? viewHistW : viewProgress, modif: typeof viewModif === "function" ? viewModif : viewProgress, fin: typeof viewFin === "function" ? viewFin : viewWorkout, partage: typeof viewPartage === "function" ? viewPartage : viewWorkout, // fin de séance, cartes à partager (24/12, finvue.js) ; une séance terminée : lire, modifier (23/12, modifseance.js)
     budget: viewBudget, diete: viewDiete, recette: viewFiche, recettes: viewRecettes, // Cuisine (25/12, semaine.js et fiche.js)
-    recup: typeof viewRecup === "function" ? viewRecup : viewProfile }; // Profil › Mes données › Récupérer mon historique (23/12, recupvue.js)
+    recup: typeof viewRecup === "function" ? viewRecup : viewProfile, friends: typeof viewFriends === "function" ? viewFriends : viewProfile }; // Profil › Mes données › Récupérer mon historique (23/12, recupvue.js)
   const sy = window.scrollY;
   $("#app").classList.toggle("wide", (S.tab === "workout" && S.wMode === "3d") || S.tab === "fridge"); $("#app").classList.toggle("full", S.tab === "workout" && S.wMode === "3d");
   $("#app").innerHTML = (views[S.tab] || viewToday)();
