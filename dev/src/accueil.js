@@ -34,7 +34,8 @@ function navTabsHTML() {
   // « Je m'en sers pour » (nouvel accueil, § 9, 26/12) : Nutrition seule → pas d'onglet Séance ; Muscu seule → pas d'onglet Nutrition.
   // Explorer et Profil restent pour tous. Les pages restent ouvrables par leurs liens : aucune donnée cachée ni supprimée.
   const M = typeof appMode === "function" ? appMode() : "both", off = M === "nutri" ? "workout" : M === "muscu" ? "nutrition" : "";
-  return NAV_TABS.filter(([k]) => k !== off).map(([k, l]) => `<button class="${cur === k ? "on" : ""}" data-act="tab" data-v="${k}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}${k === "workout" && liveWorkout() ? " •" : ""}</button>`).join("");
+  const L = NAV_TABS.filter(([k]) => k !== off), on = cur === off ? (L.some(([k]) => k === "profile") ? "profile" : "home") : cur; // page de l'onglet absent (ouverte depuis le Profil) : Profil allumé
+  return L.map(([k, l]) => `<button class="${on === k ? "on" : ""}" data-act="tab" data-v="${k}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}${k === "workout" && liveWorkout() ? " •" : ""}</button>`).join("");
 }
 // sélecteur en haut de Nutrition (data-act="tab" : l'app iPhone voit le changement et affiche le Journal natif)
 function nutSegHTML(cur) {

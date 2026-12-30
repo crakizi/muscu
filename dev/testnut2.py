@@ -64,7 +64,7 @@ async def main():
     pill = await pg.inner_text(".dstrip .dpill"); ok(str(W["trend"]) in pill and "81.2" not in pill, f"pastille poids = tendance seule : {pill}")
     await pg.click(".dstrip .dpill"); await pg.wait_for_timeout(200); ok(await pg.input_value("#inW") == "81.2", "pesée brute dans la fiche détail"); await pg.evaluate("closeSheet()")
     # réglage profil : désactiver
-    await pg.click("nav button[data-v=home]"); await pg.wait_for_timeout(250); await pg.click(".dsh-ib[data-v=profile]"); await pg.wait_for_timeout(300)  # Profil : en haut de l'Accueil
+    await pg.click("nav button[data-v=profile]"); await pg.wait_for_timeout(300)  # Profil : onglet de la barre (29/12)
     await pg.locator("text=Objectifs selon le jour").scroll_into_view_if_needed(); await pg.screenshot(path=SH+"5_profil_reglages.png")
     await pg.click("input[data-act=cycleOn]"); await pg.wait_for_timeout(150)
     ok(await pg.evaluate("dayTargets(todayKey()).kcal === targets().kcal"), "désactivé → objectif fixe")
