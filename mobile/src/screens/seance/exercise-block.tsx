@@ -22,6 +22,7 @@ import { exActions, restTxt } from '@/screens/seance/ex-actions';
 import { Coche, Minuteur } from '@/screens/seance/icones';
 import { kindLook, type Look, relief } from '@/screens/seance/look';
 import { MenuAndroid } from '@/screens/seance/menu-android';
+import { Carnet, JusteAujourdhui, ProchaineFois, Reporte } from '@/screens/seance/pendant';
 import { isLb, wNum, wTxt } from '@/data/unites';
 import { font, radius, space, type Tokens } from '@/theme';
 
@@ -51,9 +52,10 @@ type Props = {
   onSuperset: () => void; // « Superset avec… » (menu ⋯) : la feuille où l'on coche les exercices à relier
   // exercice en durée (17/12) : la ligne du chrono (en marche, ou arrêté et prêt à reprendre)
   chrono: ChronoOn | null; onChrono: (row: number) => void; onChronoStop: () => void;
+  onPd?: (k: 'menu' | 'book' | 'day' | 'rest') => void; // pendant la séance (lot 4) ; absent avec une app web plus ancienne : le menu et le repos d'avant
   onRemoved?: (text: string) => void; // exercice retiré de la séance : bandeau « Annuler » 5 s (décision 7, 18/12)
 };
-export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec, onNum, onDone, onSuperset, chrono, onChrono, onChronoStop, onRemoved }: Props) {
+export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec, onNum, onDone, onSuperset, chrono, onChrono, onChronoStop, onRemoved, onPd }: Props) {
   const mt = ex.mt ?? 'wr', cols = colsOf(mt), A = exActions(ex, i, onRemoved);
   // « Retirer » : la ligne se referme d'abord, puis elle est retirée. Retirée tout de suite, elle disparaissait pendant que
   // le geste de glissement était encore en cours, et plus aucune ligne ne se laissait glisser ensuite (jusqu'au redémarrage)
@@ -86,7 +88,10 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
           <ExThumb size={44} uri={ex.img} exId={ex.id} t={t} />
           <Text style={[s.name, { color: L.accent }]} numberOfLines={2}>{ex.name}</Text>
         </Pressable>
-        {Platform.OS !== 'ios' ? (
+        {onPd ? (<>
+          <Carnet L={L} on={!!ex.pd?.book} onPress={() => onPd('book')} />
+          <Pressable onPress={() => onPd('menu')} style={s.dots} hitSlop={4} accessibilityRole="button" accessibilityLabel={`Options de ${ex.name}`}><Text style={[s.dotsT, { color: L.texte }]}>⋯</Text></Pressable>
+        </>) : Platform.OS !== 'ios' ? (
           <MenuAndroid L={L} title={ex.name} groups={[[
             { label: 'Réorganiser', onPress: A.reorder }, { label: 'Remplacer…', onPress: A.replace },
             ...(ssOk ? [{ label: ex.ss ? 'Retirer du superset' : 'Superset avec…', onPress: ex.ss ? A.unlink : onSuperset }] : []),
@@ -116,13 +121,15 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
         )}
       </View>
       <View style={s.sub}>
-        <Pressable onPress={() => A.setRest()} style={[s.pill, s.pillRow, relief.pastille(L)]} accessibilityRole="button" accessibilityLabel={`Repos ${restTxt(ex.rest)}. Changer`}>
+        <Pressable onPress={() => (onPd ? onPd('rest') : A.setRest())} style={[s.pill, s.pillRow, relief.pastille(L)]} accessibilityRole="button" accessibilityLabel={`Repos ${restTxt(ex.rest)}. Changer`}>
           <Minuteur color={L.pastilleTexte} size={14} /><Text style={[s.pillTxt, { color: L.pastilleTexte }]}>{restTxt(ex.rest)}</Text>
         </Pressable>
+        {!!onPd && ex.pd?.tag && <JusteAujourdhui L={L} onPress={() => onPd('day')} />}
+        {!!ex.pd?.later && <Reporte L={L} txt={ex.pd.later} />}
         {mt !== 'time' && mt !== 'dist' && <Text style={[s.subTxt, { color: L.doux }]}>{ex.rr[0]} à {ex.rr[1]} reps visées{tag ? ` · ${tag}` : ''}</Text>}
         {!!pace && <Text style={[s.subTxt, { color: L.doux }]}>{pace}</Text>}
       </View>
-      <ExInfo ex={ex} L={L} onReplace={A.replace} />
+      <ExInfo ex={ex} L={L} onReplace={A.replace} onNote={onPd && (() => onPd('book'))} />
 
       {rows.length > 0 && <View style={[s.panel, relief.panneau(L)]}>
         <View style={[s.tr, s.th]}>
@@ -150,7 +157,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
                     </View>
                   </Pressable>
                   <Text style={[s.cPrev, s.prev, { color: L.doux }]} numberOfLines={1}>{prevTxt}</Text>
-                  <RowCells L={L} row={row} mt={mt} on={on} focus={focus?.row === k ? focus.field : null} pad={pad} ch={ch} go={k === nextTodo}
+                  <RowCells L={L} row={row} mt={mt} on={on} plus={mt === 'wr' && !!ex.sug.up && row.kind === 'n'} focus={focus?.row === k ? focus.field : null} pad={pad} ch={ch} go={k === nextTodo}
                     onCell={f => onCell(k, f)} onCheck={() => onCheck(k)} onChrono={() => onChrono(k)} onChronoStop={onChronoStop} />
                 </View></View>
               </ReanimatedSwipeable>
@@ -162,6 +169,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
       {!!sline && <Text style={[s.grey, { color: L.doux }]}>{sline}</Text>}
       {!!vline && <Text style={[s.grey, { color: L.doux }]}>{vline}</Text>}
       {!!extra && <Text style={[s.grey, { color: L.doux }]}>{extra}</Text>}
+      {!!ex.pd?.next && todo.length === 0 && <ProchaineFois L={L} txt={ex.pd.next.txt} why={ex.pd.next.why} />}
       <Pressable onPress={onAdd} style={s.add} accessibilityRole="button" accessibilityLabel="Ajouter une série">
         <Text style={[s.addTxt, { color: L.accent }]}>+ Ajouter une série</Text>
       </Pressable>
@@ -172,8 +180,8 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
 
 // Lignes d'information d'un exercice : douleur déclarée (4c, 09/12), « pas faisable dans le lieu du jour » (Ma salle, lot D, 11/12),
 // note épinglée. name : dans la carte d'un superset, on dit de quel exercice on parle.
-export function ExInfo({ ex, L, onReplace, name }: { ex: LiveEx; L: Look; onReplace: () => void; name?: string }) {
-  const note = ex.note || ex.lastNote || '', pre = name ? `${name} · ` : '';
+export function ExInfo({ ex, L, onReplace, name, onNote }: { ex: LiveEx; L: Look; onReplace: () => void; name?: string; onNote?: () => void }) {
+  const note = ex.pd && !ex.pd.book ? '' : ex.note || ex.lastNote || '', pre = name ? `${name} · ` : '';
   if (!ex.risk && !ex.nf && !note) return null;
   return (<>
     {!!ex.risk && (
@@ -186,7 +194,7 @@ export function ExInfo({ ex, L, onReplace, name }: { ex: LiveEx; L: Look; onRepl
         <Text style={[s.riskTxt, { color: L.creuxTexte, flexShrink: 1 }]}>{pre}{ex.nf}</Text><Text style={[s.riskTxt, { color: L.creuxTexte, fontWeight: '700' }]}>Remplacer ›</Text>
       </Pressable>
     )}
-    {!!note && <Text style={[s.note, { color: L.doux }]} numberOfLines={2}>✎ {pre}{note}</Text>}
+    {!!note && <Text onPress={onNote} accessibilityRole={onNote ? 'button' : undefined} style={[s.note, { color: L.doux }]} numberOfLines={2}>✎ {pre}{note}</Text>}
   </>);
 }
 
@@ -206,9 +214,9 @@ export function RemoveAction({ L, label, progress, onPress }: { L: Look; label: 
 
 // Les cases d'une série (kg, reps, secondes, km…), le bouton du chrono d'un exercice en durée et le ✓ : la même écriture pour la
 // ligne d'un exercice et pour la ligne d'un tour de superset.
-// on : la série en cours (chiffres plus gros, ✓ entouré) ; go : la ligne qui porte ▶ (la prochaine à faire d'un exercice en durée)
-export function RowCells({ L, row, mt, on, focus, pad, ch, go, tight, onCell, onCheck, onChrono, onChronoStop }: {
-  L: Look; row: Row; mt: LiveEx['mt']; on: boolean; focus: Field | null; pad: PadState | null; ch: ChronoOn | null; go: boolean; tight?: boolean;
+// plus : la charge proposée est plus lourde que la dernière fois (petite flèche, lot 4) ; on : la série en cours (chiffres plus gros, ✓ entouré) ; go : la ligne qui porte ▶ (la prochaine à faire d'un exercice en durée)
+export function RowCells({ L, row, mt, on, focus, pad, ch, go, tight, plus, onCell, onCheck, onChrono, onChronoStop }: {
+  L: Look; row: Row; mt: LiveEx['mt']; on: boolean; focus: Field | null; pad: PadState | null; ch: ChronoOn | null; go: boolean; tight?: boolean; plus?: boolean;
   onCell: (f: Field) => void; onCheck: () => void; onChrono: () => void; onChronoStop: () => void }) {
   const cols = colsOf(mt), held = !!ch && !ch.on && row.vals.sec === ch.sec;
   const wide = mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : tight ? s.cValTight : s.cVal;
@@ -225,6 +233,7 @@ export function RowCells({ L, row, mt, on, focus, pad, ch, go, tight, onCell, on
           <View style={[s.box, on && !tight && s.boxOn, row.logged && !cellOn ? s.boxDone : relief.creux(L), cellOn && relief.choisi(L)]}>
             {ch?.on ? <LiveSec L={L} c={ch} /> : <Text style={[s.val, ((on && !tight) || row.logged) && s.valOn, { color }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{shown || '–'}</Text>}
             {row.up && ci === cols.length - 1 && <Text style={[s.up, { color: L.fait }]} accessibilityLabel="mieux que la dernière fois">▲</Text>}
+            {plus && c.f === 'w' && !typed && !cellOn && <Text style={[s.up, { color: L.fait }]} accessibilityLabel="plus lourd que la dernière fois">▲</Text>}
           </View>
         </Pressable>
       );
@@ -286,7 +295,8 @@ const s = StyleSheet.create({
   menuHost: { width: 44, height: 44 },
   risk: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space[2], borderRadius: radius.sm, paddingHorizontal: space[3], paddingVertical: 7, marginTop: space[2], marginHorizontal: space[3] },
   riskTxt: { fontSize: font.sm, fontWeight: '600' },
-  sub: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[3], marginTop: space[2] },
+  dots: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -8 }, dotsT: { fontSize: 24, fontWeight: '800', lineHeight: 26 },
+  sub: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2], paddingHorizontal: space[3], marginTop: space[2] },
   pill: { borderRadius: radius.pill, paddingHorizontal: space[3], paddingVertical: 5 },
   pillRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   pillTxt: { fontSize: font.sm, fontWeight: '800', fontVariant: ['tabular-nums'] },

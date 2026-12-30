@@ -40,7 +40,7 @@ function pdLaterTag(w, i) {
 function pdDb(i) {
   const w = liveWorkout(), e = w && w.ex[i]; if (!pdOn(e) || eqKeyOf(e.id) === "halteres") return null;
   const c = rankFor(e.id, w.ex.map(q => q.id), false, lieuDuJour()).list.find(x => eqKeyOf(x.id) === "halteres" && sameMove(e.id, x.id)); if (!c) return null;
-  const kg = workTop(c.id) || liveStart(e, c.id) || null; return { id: c.id, kg, t: kg ? `Environ ${svWTxt(svLb() ? uWSnap(kg) : kg)} par main` : "" };
+  const kg = workTop(c.id) || liveStart(e, c.id) || null; return { id: c.id, name: pdName(c.id), kg, t: kg ? `Environ ${svWTxt(svLb() ? uWSnap(kg) : kg)} par main` : "" };
 }
 // « Autre exercice » : quatre idées faisables ici, puis la recherche complète (fenêtre Remplacer)
 function pdIdeas(i) {
@@ -222,7 +222,7 @@ function pdMenuSheet() {
     ${row("pdOther", PD_FIND, "Autre exercice")}${row("pdBookPage", PD_BOOK, "Note et réglage")}${row("pdMore", PD_ORD, "Ordre, repos, superset")}${row("svRmEx", PD_X, "Retirer de la séance", "", "pddel")}</div>`;
 }
 function pdMoreSheet() {
-  const i = S.pdI, w = liveWorkout(), e = w && w.ex[i]; if (!e) return ""; const bk = barOf(e.id), row = (act, t) => `<button class="pdl" data-act="${act}" data-i="${i}"><span class="grow"><b>${t}</b></span></button>`;
+  const i = S.pdI, w = liveWorkout(), e = w && w.ex[i]; if (!e) return ""; const bk = barOf(e.id), row = (act, t) => `<button class="pdli" data-act="${act}" data-i="${i}"><span class="grow"><b>${t}</b></span></button>`;
   return `<div class="pdm pdmenu" data-u="muscu"><h2>${esc(pdName(e.id))}</h2>${row("editW", "Réorganiser")}${row("svRestAsk", "Repos de cet exercice")}${e.ss ? row("ssUnlink", "Retirer du superset") : row("ssAsk", "Ajouter à un superset")}
     ${bk && mtOf(e.id) === "wr" ? row("svBarAsk", `Poids de la ${BAR_LABEL[bk]}${barKg(bk) ? ` : ${svWTxt(barKg(bk))}` : ""}`) : ""}${(e.sets || []).some(s => !s.wu) ? row("exDone", "Exercice fini") : ""}${row("hideAsk", "Ne plus me le proposer")}</div>`;
 }

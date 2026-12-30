@@ -305,7 +305,7 @@ html.in-phone .pdpage{padding-top:58px}
 .pdcut{gap:7px;padding:10px 8px 10px 10px}.pdcut .pdn{min-width:16px;text-align:center;font-size:19px}.pdcut .svth{width:44px;height:44px}.pdcut .grow b{font-size:15px}.pdcut .pdrm{background:none;color:var(--sk-doux);width:36px}
 .pdadd{display:flex;flex-direction:column;gap:8px}.pdfoot{margin-top:auto;padding-top:12px;display:flex;flex-direction:column;align-items:center;gap:2px}.pdfoot b{font-size:19px}.pdfoot span{color:var(--sk-doux);font-size:15px}
 .pdm .pdrt{font-size:16px;text-align:center;color:var(--sk-accent);margin:2px 0}.pdm .pdmod{align-self:flex-start;margin-top:6px;padding:0 20px}.pdkv.pdnote{display:block;border:0;overflow-wrap:anywhere}
-body:has(.pdm) .toast{display:none}body.svlook:has(.restbar:not(.svchbar)) .toast{bottom:calc(250px + env(safe-area-inset-bottom))}
+body:has(.pdm) .toast{display:none}html[data-ds] body.svlook:has(#restBar) .toast{bottom:calc(250px + env(safe-area-inset-bottom))}
 .pdtoast{left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));transform:none;max-width:528px;margin:0 auto;padding:12px 16px;border-radius:18px;font-size:16px}.pdtoast span{flex:1}.pdtoast button{min-height:44px}
 .pdimgs{display:flex;gap:8px}.pdm .pdimgs .svth{width:72px;height:72px}
 /* dans la séance */
