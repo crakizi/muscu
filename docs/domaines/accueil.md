@@ -7,7 +7,26 @@ Fiche tenue par la session Accueil (créée le 04/12/2026). À mettre à jour à
 - Fichiers : `dev/src/accueil.js` (données `home*` et écran `homeHTML`, actions `homeDay`, `homeSkip`, `homeUndo`, `homeRecs`, `homeCheer` ; « Stats du jour » : `homeStatsHTML`, `statsScreenHTML`, `hst*`, actions `statsOpen`, `statsBack`, `statsPer`, `statsAddSteps`, état `S.homeSub`, `S.statsPer` ; « Mon app sert à » : `APP_MODES`, `appMode`, `appModeCardHTML`, `homeNoted`, `homeNutWeek`, `homeSets`, actions `setAppMode`, `homeSeries`), `dev/src/activite.js` (05/12 : la seule source d'activité et le calcul des calories brûlées, `actSource`, `actBurn`, `actAvg`, `santeCardHTML`), la partie Accueil de `dev/src/theme.css` (section « Bloc 2 · livraison A » : jetons `--home-*`, classes `.hweek`, `.hday`, `.hleg`, `.hsea`, `.hmiss`, `.hwk`, `.hrecs`, `.hrw`, `.hrec-ph` (photo), `.hrec-bd` (médaille), `.hcom`, `.hfr`, `.hexp`, `.hst-*` (Stats du jour), `.act-*` (carte Santé du Profil), `--home-nut*`, `.hday.nut`, `.hst-2` (« Mon app sert à »)), tests `dev/testaccueilc.py` (C revue), `dev/testaccueil.py` (bloc 2), `dev/teststats.py` (Stats du jour) et `dev/testmode.py` (« Mon app sert à »).
 - Pas à l'Accueil : la barre du bas `navTabsHTML` et le personnage animé (Design) ; `progs.js` (Muscu) ; `nutri2.js` (Nutrition) ; `ui.js`.
 
-## 2. L'écran (maquette « ★ C revue · accueil complet », validée par Vuthy le 04/12)
+## 2 bis. Nouvel accueil, lot 1 (30/12/2026, cahier et maquettes validés avec Vuthy le 29/12)
+Remplace l'écran décrit au § 2 (gardé plus bas pour l'historique). De haut en bas :
+1. **En-tête** : « Aujourd'hui », la date. L'icône Profil est retirée (le Profil est un onglet) ; l'icône du coach reste tant que Kettle n'est pas sur l'Accueil (lot 2), car c'est le seul accès au coach. La cloche viendra au lot 3.
+2. **Semaine fine** (`.hw2`) : 7 jours, la lettre toujours là, aujourd'hui entouré ; plus de légende ni de « AUJ. ». Toucher un jour : comme avant.
+3. **Bienvenue** (tout premier jour seulement, pas en mode Muscu) : « On commence par ton premier repas ? », « Ajouter » et « Plus tard » (cache la carte jusqu'au lendemain).
+4. **Carte nutrition** (`homeNutHTML`, carte foncée) : kcal restantes en grand ; anneau en parts de couleur (protéines, glucides, lipides mangés, sur l'objectif) ; trois barres fines P, G, L sans chiffres : les toucher montre le détail en grammes ; toucher la carte ouvre le Journal. Trois icônes sans texte : ajouter, scanner, photo du plat (la voix n'existe pas : pas d'icône) ; aucune étiquette PRO. Diète ou semaine de repas suivie : le plat prévu, sa photo seulement si on l'a déjà, et « ＋ Noter ».
+5. **Carte séance** (`homeSeaHTML`, même nom : `finseance.js` y ajoute la carte « c'est fait ! ») : **prévue** (nom, exercices, durée ; la flèche montre la liste avec « 4 × 10 » de la dernière fois ; « Commencer ») ; **en cours** (« Reprendre ») ; **faite** (« Bras ✓ », durée, records ; « Corriger » et « Partager » ; cachée tant que la carte « c'est fait ! » est là) ; **pas faite** (« La faire maintenant », « Passer » puis Annuler, comme avant) ; **repos** (« lundi : Bras, 55 min », la flèche montre ses exercices ; « Bouger » ouvre les programmes hors muscu) ; **aucun programme** (« Découvre un programme » → Explorer).
+6. **Raccourcis** (`homeShortcutsHTML`) : Rang (blason en ombre, sans nom ni étoile ; ouvre la page des rangs ; caché si les rangs sont cachés), Amis (seulement si la partie Amis est ouverte), Courses (pas en mode Muscu). Les présents prennent la largeur.
+7. **Stats du jour** : inchangées, plus un crayon à côté de « Voir plus » (les deux ouvrent l'écran Stats du jour). Les fiches de chaque stat : lot 3.
+8. **À finir vite + l'ami** (`homeFinFrHTML`) : une seule carte, l'aliment à finir (seulement pour qui l'a mis sur l'Accueil, règle du 25/12) puis la dernière chose partagée par un ami avec 👏 ; rien → pas de carte.
+9. **Pour toi** (`homeForYouHTML`) : jusqu'à 6 cartes qui défilent, prises dans Explorer (recettes permises par le profil, programmes, diètes), selon le mode.
+10. **Ta semaine** et **Records de la semaine** : inchangés.
+
+Retiré (§ 1 du cahier) : « Explorer l'app », la Communauté (devenue la ligne de l'ami), la légende de la semaine, l'icône Profil, « Prochain repas » pour tous (remplacé par le plat prévu, seulement avec une diète).
+
+**Modes (§ 9, remplace la règle du 05/12 qui gardait les 5 onglets)** : en mode Nutrition, ni carte ni onglet Séance ; en mode Muscu, ni carte ni onglet Nutrition, ni Courses. Explorer et Profil restent pour tous. `navTabsHTML` filtre l'onglet ; l'app iPhone affiche la même barre.
+
+Nouvelles actions : `homeOpenW`, `homeSeaFold` (`S.homeSeaOpen`), `homeMacs` (`S.homeMacs`), `homePhoto`, `homeHello` (`localStorage muscu_hello`). Styles : bloc « Nouvel accueil, lot 1 » de `theme.css` (jetons `--home-today-ring`, `--home-cta`, `--home-cta-soft`, clair et sombre). Test : `dev/testaccueil2.py`.
+
+## 2. L'écran d'avant le 30/12 (maquette « ★ C revue · accueil complet », validée par Vuthy le 04/12)
 De haut en bas :
 1. **En-tête** : « Aujourd'hui », la date courte (« ven. 4 déc. »), icônes Coach et Profil (seul accès à ces écrans).
 2. **Semaine** (lundi → dimanche) : pastille rose = séance faite, bleu ardoise = sport ou cardio noté, gris barré = séance ratée, rien = repos ou jour à venir ; aujourd'hui = colonne foncée « AUJ. ». Légende dessous. Toucher un jour : 1 séance → sa fiche ; plusieurs → Progrès › Séances (calendrier sur ce jour) ; sinon → le Journal de Nutrition à ce jour-là.

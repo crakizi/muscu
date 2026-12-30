@@ -2,6 +2,11 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 30/12/2026 — Accueil : nouvel accueil, lot 1 (livré sur `claude/accueil-2`, **pas encore en ligne**)
+- **De haut en bas** : la semaine fine (plus de légende), la carte nutrition (kcal restantes, anneau en couleurs, barres P G L qu'on touche pour le détail, icônes ajouter, scanner, photo), la carte séance (prévue, en cours, faite, pas faite, repos avec « Bouger », aucun programme), les raccourcis Rang · Amis · Courses, Stats du jour (crayon), « à finir vite » + l'ami, « Pour toi », Ta semaine, les records. Le tout premier jour : une carte de bienvenue.
+- **Retiré** (accord de Vuthy du 29/12) : « Explorer l'app », la Communauté (devenue la ligne de l'ami), l'icône Profil en haut, « Prochain repas » pour tous (seulement le plat prévu d'une diète).
+- **Pour les autres domaines** : en mode Nutrition seule ou Muscu seule, `navTabsHTML` retire l'onglet de l'autre partie (règle du 29/12, remplace celle du 05/12). `homeSeaHTML` garde son nom (`finseance.js` y ajoute « c'est fait ! »). Les tests qui ouvraient le Profil par l'icône de l'Accueil passent par la barre (`testnut2.py`, `testsaisie.py`).
+
 ## 30/12/2026 — Langues : le portugais du Brésil (branche `claude/langues-3`, **en ligne**, version `1798671601`)
 - **Portugais du Brésil complet** : 6 216 textes d'écran et 19 255 aliments, exercices et consignes. 8 langues proposées. Un téléphone réglé en portugais du Portugal reçoit pour l'instant la version du Brésil.
 - **Allergies** : 557 mots tapés à la main (plats brésiliens compris : coxinha, pão de queijo, moqueca, paçoca…), pluriels portugais lus (camarões, pães, pastéis). Aucune alerte perdue sur 1 493 noms traduits et sur les 4 bases d'aliments.

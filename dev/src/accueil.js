@@ -31,7 +31,11 @@ function tabResolve(el) {
 }
 function navTabsHTML() {
   const t0 = S.tab === "recette" ? (S.fi && S.fi.from) || "explore" : S.tab, cur = NAV_OF[t0] || t0; // fiche recette : l'onglet d'où elle vient
-  return NAV_TABS.map(([k, l]) => `<button class="${cur === k ? "on" : ""}" data-act="tab" data-v="${k}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}${k === "workout" && liveWorkout() ? " •" : ""}</button>`).join("");
+  // « Je m'en sers pour » (nouvel accueil, § 9, 26/12) : Nutrition seule → pas d'onglet Séance ; Muscu seule → pas d'onglet Nutrition.
+  // Explorer et Profil restent pour tous. Les pages restent ouvrables par leurs liens : aucune donnée cachée ni supprimée.
+  const M = typeof appMode === "function" ? appMode() : "both", off = M === "nutri" ? "workout" : M === "muscu" ? "nutrition" : "";
+  const L = NAV_TABS.filter(([k]) => k !== off), on = cur === off ? (L.some(([k]) => k === "profile") ? "profile" : "home") : cur; // page de l'onglet absent (ouverte depuis le Profil) : Profil allumé
+  return L.map(([k, l]) => `<button class="${on === k ? "on" : ""}" data-act="tab" data-v="${k}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}${k === "workout" && liveWorkout() ? " •" : ""}</button>`).join("");
 }
 // sélecteur en haut de Nutrition (data-act="tab" : l'app iPhone voit le changement et affiche le Journal natif)
 function nutSegHTML(cur) {
@@ -88,7 +92,7 @@ function homeSession(k) {
     return { kind: "live", name: lw.name, title: `Séance en cours · ${lw.name}`, sub: `${done}/${sh.length} exercices · ${lw.paused ? "en pause" : fmtDurH(sxDurMs(lw, Date.now()))}`, btn: "Reprendre" };
   }
   const tw = workouts().find(w => !w.live && dateKey(new Date(w.start)) === k);
-  if (tw) { const n = (tw.ex || []).filter(e => workSets(e).length).length; return { kind: "fait", name: tw.name, title: `Séance faite ✓ · ${tw.name}`, sub: `${n} exercice${n > 1 ? "s" : ""}${tw.end > tw.start ? ` · ${fmtDurH(sxDurMs(tw, tw.end))}` : ""}` }; }
+  if (tw) { const n = (tw.ex || []).filter(e => workSets(e).length).length; return { kind: "fait", id: tw._id, name: tw.name, title: `Séance faite ✓ · ${tw.name}`, sub: `${n} exercice${n > 1 ? "s" : ""}${tw.end > tw.start ? ` · ${fmtDurH(sxDurMs(tw, tw.end))}` : ""}` }; }
   const nx = homeNextSession(); let type = "muscu";
   try { type = dayTypeInfo(k).type; } catch (e) {}
   if (type === "repos" && !homeAnyPlan(k)) type = "muscu"; // premier lancement, rien de prévu : on propose la prochaine séance
@@ -96,7 +100,7 @@ function homeSession(k) {
     let j = 1; for (; j <= 7; j++) { let t2 = "repos"; try { t2 = dayTypeInfo(addDays(k, j)).type; } catch (e) {} if (t2 === "muscu") break; }
     const when = j > 7 ? "" : j === 1 ? "demain" : JOURS_LONG[parseKey(addDays(k, j)).getDay()];
     const lab = type === "repos" ? "Repos" : `Jour ${((typeof DAY_TYPES !== "undefined" && DAY_TYPES[type]) || ["", type])[1].toLowerCase()}`;
-    return { kind: "repos", title: lab, sub: when ? `prochaine séance ${when}${nx ? ` · ${nx.name}` : ""}` : "aucune séance prévue cette semaine" };
+    return { kind: "repos", title: lab, sub: when ? `prochaine séance ${when}${nx ? ` · ${nx.name}` : ""}` : "aucune séance prévue cette semaine", when, next: nx || null };
   }
   if (!nx) return { kind: "vide", title: "Séance", sub: "Ton programme n'a pas encore d'exercice", btn: "Ouvrir" };
   return { kind: "next", name: nx.name, title: `Séance · ${nx.name}`, sub: [`${nx.ex} exercice${nx.ex > 1 ? "s" : ""}`, nx.min ? `~${nx.min} min` : ""].filter(Boolean).join(" · "), btn: "Commencer", start: nx.name };
@@ -215,8 +219,8 @@ function homeFinish() {
   return { n: it.length, txt };
 }
 // ---------- « Mon app sert à » (05/12, décidé par Vuthy) : Nutrition, Les deux ou Muscu ----------
-// Le choix ne change QUE l'Accueil : les cartes de l'autre partie s'y cachent et reviennent avec « Les deux ». La barre du bas
-// garde ses 5 onglets, aucune donnée n'est cachée ni supprimée ailleurs. profile().appMode = "both" | "nutri" | "muscu"
+// Depuis le nouvel accueil (cahier du 29/12, § 9, décision du 26/12) : rien de l'autre partie, ni carte, ni onglet (navTabsHTML), ni message ;
+// tout revient avec « Les deux ». Aucune donnée n'est cachée ni supprimée ailleurs (remplace la règle du 05/12 qui gardait les 5 onglets). profile().appMode = "both" | "nutri" | "muscu"
 // (absent ou inconnu = "both", donc rien ne change pour un compte existant). Les autres domaines peuvent le lire
 // (typeof appMode === "function") ; le futur questionnaire du début le remplira (ses questions : docs/feuille-de-route.md).
 const APP_MODES = [["nutri", "🥗 Nutrition"], ["both", "Les deux"], ["muscu", "🏋️ Muscu"]];
@@ -261,7 +265,6 @@ const SCAN_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="t
 // (Liftoff), le fil des amis (Strava) ; en mieux : un jour raté se rattrape en 1 tap, sans série cassée ni reproche.
 const JOUR_C = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
 const HOME_ST = { done: "séance faite", sport: "sport", miss: "séance ratée", nut: "repas notés" };
-const HOME_EXP = [["🏅", "Classements", "entre amis, par exercice"], ["🎯", "Quêtes", "petits défis de la semaine"], ["⭐", "Rangs", "ton niveau qui monte"], ["📚", "Nouveaux programmes", "calisthénie, cardio, maison…"]];
 const AM_VERB = { workout: "une séance", recipe: "une recette", meal: "un repas", diet: "une diète", program: "un programme", tip: "une astuce" };
 const hDec = n => n.toFixed(1).replace(".", ",");
 function homeAgo(iso) {
@@ -278,16 +281,64 @@ function homeWeekHTML(W, M) {
   const days = W.map(d => {
     const st = nu ? (d.meal ? "nut" : "") : d.state;
     const lab = `${JOURS_LONG[parseKey(d.k).getDay()]} ${d.n}`, what = [d.today ? "aujourd'hui" : "", HOME_ST[st] || ""].filter(Boolean).join(", ");
-    return `<button class="hday${st ? ` ${st}` : ""}${d.today ? " today" : ""}" data-act="homeDay" data-v="${d.k}" aria-label="${lab}${what ? ` : ${what}` : ""}"${d.today ? ' aria-current="date"' : ""}><span class="hday-l" aria-hidden="true">${d.today ? "AUJ." : d.l}</span><span class="hday-n" aria-hidden="true">${d.n}</span></button>`;
+    return `<button class="hday${st ? ` ${st}` : ""}${d.today ? " today" : ""}" data-act="homeDay" data-v="${d.k}" aria-label="${lab}${what ? ` : ${what}` : ""}"${d.today ? ' aria-current="date"' : ""}><span class="hday-l" aria-hidden="true">${d.l}</span><span class="hday-n" aria-hidden="true">${d.n}</span></button>`;
   }).join("");
-  return `<div class="hweek" role="group" aria-label="Ta semaine">${days}</div>
-    <div class="hleg">${nu ? `<span><i class="nut"></i>repas notés</span>` : `<span><i class="done"></i>séance faite</span><span><i class="sport"></i>sport</span><span><i class="miss"></i>séance ratée</span>`}</div>`;
+  // nouvel accueil (§ 1) : semaine fine, sans carte ni légende ; aujourd'hui = cercle ; chaque jour dit son état à VoiceOver (aria-label)
+  return `<div class="hweek hw2" role="group" aria-label="Ta semaine">${days}</div>`;
 }
+// ---------- la carte de séance du nouvel accueil (cahier du 29/12, § 4, lot 1) ----------
+// États : prévue (nom, exercices, durée ; flèche = la liste ; « Commencer »), en cours (« Reprendre », la série à cocher vient au lot 2),
+// faite (« Bras ✓ », durée, records ; « Partager », « Corriger »), pas faite (« La faire maintenant », « Passer », Annuler comme avant),
+// repos (la prochaine séance ; « Bouger » = les programmes hors muscu), aucun programme (« Découvre un programme » → Explorer).
+// Le nom de la fonction ne change pas : finseance.js y ajoute devant la carte « …, c'est fait ! » (cfHTML) ; tant qu'elle est là,
+// la carte « faite » ne se répète pas.
+const HS_CHEV = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// « 4 × 10 » : séries et répétitions de la dernière fois qu'on a fait l'exercice (rien d'inventé : jamais fait = juste le nom)
+function homeExLast(id) {
+  const w = workouts().find(x => !x.live && (x.ex || []).some(e => e.id === id && workSets(e).length)); if (!w) return "";
+  const s = workSets(w.ex.find(e => e.id === id && workSets(e).length)), r = s.map(x => +x.reps || 0).filter(Boolean);
+  return r.length ? `${s.length} × ${Math.max(...r)}` : `${s.length} série${s.length > 1 ? "s" : ""}`;
+}
+function homeSeaList(name) {
+  const P = program()[name]; if (!P) return "";
+  return `<div class="hs2-list" id="hs2-list">${(P.ex || []).map(x => { const id = typeof x === "string" ? x : x && x.id; if (!id) return ""; const l = homeExLast(id);
+    return `<div class="hs2-ex"><span>${esc(getEx(id).name)}</span>${l ? `<span class="hs2-n">${esc(l)}</span>` : ""}</div>`; }).join("")}</div>`;
+}
+// aucun programme : tout premier jour (rien de noté, aucune séance faite), ou programme sans exercice
+function homeNoProg(s) { return s.kind === "vide" || (s.kind === "next" && homeFirstDay()); }
 function homeSeaHTML(s, M) {
-  const nx = M ? homeNextSession() : null, lab = s.name ? { live: "Séance en cours", fait: "Séance faite ✓", next: "Séance du jour" }[s.kind] || "" : "";
-  const btn = nx ? "" : !s.btn ? "" : s.kind === "next" ? `<button data-act="tab" data-v="workout" data-start="${esc(s.start)}">${s.btn}</button>` : `<button data-act="tab" data-v="workout">${s.btn}</button>`;
-  const miss = nx ? `<div class="hmiss"><div class="hmiss-t">Séance de ${esc(M.jour)} pas faite</div><div class="hmiss-b"><button data-act="tab" data-v="workout" data-start="${esc(nx.name)}">La faire maintenant</button><button class="sec" data-act="homeSkip">Passer</button></div></div>` : "";
-  return `<div class="hsea hmrow" data-u="muscu" data-act="tab" data-v="workout" role="button" tabindex="0"><div class="grow">${lab ? `<div class="hsea-l">${lab}</div>` : ""}<div class="hmrow-t">${esc(s.name || s.title)}</div><div class="hmrow-s">${esc(s.sub)}</div></div>${btn}${miss}</div>`;
+  const card = (st, body) => `<div class="hsea hs2" data-u="muscu" data-st="${st}">${body}</div>`;
+  const go = (lab, extra = "") => `<button class="hs2-go" data-act="tab" data-v="workout"${extra}>${lab}</button>`;
+  // sub : un texte, ou des morceaux [« lundi », « Bras », « 55 min »] mis chacun dans son bloc (chacun se traduit seul) ; t2 : petit ✓ à part
+  const subH = sub => Array.isArray(sub) ? sub.filter(Boolean).map((x, i) => `${i === 1 && sub.lead ? " : " : i ? ", " : ""}<span>${esc(x)}</span>`).join("") : esc(sub);
+  const head = (t, sub, act = 'data-act="tab" data-v="workout"', ok) => `<div class="grow hs2-h" ${act} role="button" tabindex="0"><div class="hs2-t"><span>${esc(t)}</span>${ok ? ' <span class="hs2-ok" aria-label="faite">✓</span>' : ""}</div>${sub && sub.length !== 0 ? `<div class="hs2-s">${subH(sub)}</div>` : ""}</div>`;
+  const nx = M ? homeNextSession() : null;
+  if (nx && s.kind !== "live" && s.kind !== "fait") { // séance pas faite (version simple) : la carte entière, « Passer » puis Annuler 5 s
+    return card("miss", `${head(`Séance de ${M.jour} pas faite`, [nx.name, nx.min ? `${nx.min} min` : ""])}<div class="hs2-b"><button class="hs2-go" data-act="tab" data-v="workout" data-start="${esc(nx.name)}">La faire maintenant</button><button class="hs2-sec" data-act="homeSkip">Passer</button></div>`);
+  }
+  if (s.kind === "live") return card("live", `<div class="hs2-top">${head(s.title, s.sub)}${go("Reprendre")}</div>`);
+  if (s.kind === "fait") {
+    const w = workouts().find(x => !x.live && x._id === s.id);
+    try { if (typeof cfW === "function" && w && cfW() && cfW()._id === w._id) return ""; } catch (e) {} // la carte « c'est fait ! » est déjà là
+    let rec = 0; try { rec = recordLog(pgDone()).ev.filter(e => e.wid === s.id).length; } catch (e) {}
+    const sub = [w && w.end > w.start ? fmtDurH(sxDurMs(w, w.end)) : "", rec ? `${rec} record${rec > 1 ? "s" : ""}` : ""];
+    const share = ACT.mfShare ? `<button class="hs2-go" data-act="mfShare" data-v="${esc(s.id)}">Partager</button>` : "";
+    const fix = ACT.cfFix ? `<button class="hs2-sec" data-act="cfFix" data-v="${esc(s.id)}">Corriger</button>` : "";
+    return card("fait", `<div class="hs2-top">${head(s.name, sub, `data-act="homeOpenW" data-v="${esc(s.id)}"`, true)}${fix}${share}</div>`);
+  }
+  if (homeNoProg(s)) {
+    let n = 0; try { n = typeof progCatalogCards === "function" ? progCatalogCards().length : 0; } catch (e) {}
+    return card("vide", `<div class="hs2-top">${head("Découvre un programme", n > 1 ? `${n} idées pour toi` : "", 'data-act="tab" data-v="explore"')}<button class="hs2-go" data-act="tab" data-v="explore">Voir</button></div>`);
+  }
+  if (s.kind === "repos") { // « Repos · demain : Jambes, 60 min », la flèche montre ses exercices ; « Bouger » = les programmes hors muscu
+    const bouger = NAV_OF.progs ? `<button class="hs2-sec" data-act="tab" data-v="progs">Bouger</button>` : "", n = s.next;
+    const sub = s.when && n ? Object.assign([s.when, n.name, n.min ? `${n.min} min` : ""], { lead: true }) : s.sub, open = n && S.homeSeaOpen === n.name;
+    const fold = n ? `<button class="hs2-fold${open ? " on" : ""}" data-act="homeSeaFold" data-v="${esc(n.name)}" aria-expanded="${!!open}" aria-controls="hs2-list" aria-label="${open ? "Cacher les exercices" : "Voir les exercices"}">${HS_CHEV}</button>` : "";
+    return card("repos", `<div class="hs2-top">${head(s.title, sub)}${fold}${bouger}</div>${open ? homeSeaList(n.name) : ""}`);
+  }
+  // prévue
+  const open = S.homeSeaOpen === s.start, sub = (s.sub || "").replace(/~/g, "").split(" · ");
+  return card("next", `<div class="hs2-top">${head(s.start, sub)}<button class="hs2-fold${open ? " on" : ""}" data-act="homeSeaFold" data-v="${esc(s.start)}" aria-expanded="${open}" aria-controls="hs2-list" aria-label="${open ? "Cacher les exercices" : "Voir les exercices"}">${HS_CHEV}</button>${go("Commencer", ` data-start="${esc(s.start)}"`)}</div>${open ? homeSeaList(s.start) : ""}`);
 }
 // selon le mode : Les deux = Séances · Records · Poids moy. ; Nutrition = Jours notés · Kcal moy. · Poids moy. ;
 // Muscu = Séances · Records · Séries (de la semaine)
@@ -314,14 +365,58 @@ function homeRecsHTML(R) {
     const subH = [r.label, when, r.before ? `avant : ${r.before}` : ""].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(" · "); // chaque morceau d'un bloc
     return `<div class="hrw" data-act="pgEx" data-v="${esc(r.exId)}" role="button" tabindex="0" aria-label="${esc(`${r.name} : ${r.setTxt}, ${sub}`)}">${pic}<span class="hrec-t"><b>${esc(r.name)}</b><span>${subH}</span></span><span class="hrec-v">${esc(r.setTxt)}</span></div>`; }).join("")}</div>`;
 }
-function homeComHTML(L) {
-  if (!L.length) return `<h2 class="hsect">Communauté</h2><div class="hcom hcom0"><span>Ajoute des amis pour voir leurs séances</span><button class="sec" data-act="amisOpen">Ajouter</button></div>`;
-  const cheer = typeof frCheer === "function";
-  return `<div class="hsech"><h2 class="hsect">Communauté</h2><button class="hlink" data-act="amisOpen">Amis ›</button></div><div class="hcom">${L.map(a => {
-    const K = amKind(a.kind), ago = homeAgo(a.created_at);
-    return `<div class="hfr" data-u="${K[1]}"><span class="hcav" aria-hidden="true">${esc((a.who || "?").charAt(0).toUpperCase())}</span><span class="hcx"><span><b>${esc(a.who)}</b> a partagé ${AM_VERB[a.kind] || AM_VERB.tip}${a.title ? ` : <b>${esc(a.title)}</b>` : ""}</span>${ago ? `<span class="hcago">${ago}</span>` : ""}</span>${cheer ? `<button class="hcheer" data-act="homeCheer" data-v="${esc(a.id)}" data-uid="${esc(a.uid)}" aria-label="Encourager ${esc(a.who)}">👏</button>` : ""}</div>`; }).join("")}</div>`;
+// ---------- nouvel accueil (cahier du 29/12, lot 1) : l'ami, les raccourcis, la carte « à finir + ami », « Pour toi » ----------
+// L'ami (§ 6) : la dernière chose partagée par un ami, en une ligne avec 👏 ; rien tant que la partie Amis est éteinte (amisOn).
+function homeFriendHTML(a) {
+  if (!a) return "";
+  const K = amKind(a.kind), ago = homeAgo(a.created_at), cheer = typeof frCheer === "function";
+  return `<div class="hfr" data-u="${K[1]}"><span class="hcav" aria-hidden="true">${esc((a.who || "?").charAt(0).toUpperCase())}</span><span class="hcx"><span><b>${esc(a.who)}</b> a partagé ${AM_VERB[a.kind] || AM_VERB.tip}${a.title ? ` : <b>${esc(a.title)}</b>` : ""}</span>${ago ? `<span class="hcago">${ago}</span>` : ""}</span>${cheer ? `<button class="hcheer" data-act="homeCheer" data-v="${esc(a.id)}" data-uid="${esc(a.uid)}" aria-label="Encourager ${esc(a.who)}">👏</button>` : ""}</div>`;
 }
-const homeExpHTML = () => `<h2 class="hsect">Explorer l'app</h2><div class="hexp">${HOME_EXP.map(([i, t, s]) => `<div class="hexrow"><span class="hexi" aria-hidden="true">${i}</span><span class="hexx"><b>${t}</b><span>${s}</span></span><span class="hsoon">bientôt</span></div>`).join("")}</div>`;
+// § 2 et § 6 : une seule carte, l'aliment à finir (seulement pour qui l'a mis sur l'Accueil, règle du 25/12) puis l'ami ; rien → pas de carte
+function homeFinFrHTML(fin, fr) {
+  const f = fin ? `<div class="hff-r" data-u="cuisine"><span class="hff-i" aria-hidden="true">🥬</span><span class="grow"><b>${fin.n > 1 ? `${fin.n} aliments à finir vite` : "À finir vite"}</b><span>${esc(fin.txt)}</span></span><button class="hff-b" data-act="tab" data-v="fridge" data-sub="recettes" data-urgent="1">Idées</button></div>` : "";
+  const a = homeFriendHTML(fr);
+  return f || a ? `<div class="hff">${f}${a}</div>` : "";
+}
+// § 2 : les raccourcis Rang · Amis · Courses. Le rang ouvre la page des rangs (rangs.js) : blason en ombre, sans nom ni étoiles tant que
+// le calcul n'existe pas ; caché si la personne a caché les rangs. Amis : seulement si la partie Amis est ouverte. Courses : la liste de
+// courses (Cuisine), pas en mode Muscu seule. Un raccourci qui n'ouvre rien n'apparaît pas ; les autres prennent la largeur.
+const HSC_SVG = { amis: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor" opacity=".7"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5z" fill="currentColor"/><path d="M14.5 19c0-1.9-.6-3.5-1.7-4.6 1-.6 2.2-.9 3.4-.9 2.8 0 5 1.9 5 5.5z" fill="currentColor" opacity=".7"/></svg>',
+  courses: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 4h2.2l2.3 10.2a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.6" fill="currentColor"/><circle cx="17" cy="19.5" r="1.6" fill="currentColor"/></svg>' };
+function homeShortcutsHTML(M) {
+  const L = [];
+  if (typeof rgBlason === "function" && ACT.rgOpen && !(typeof rangsHidden === "function" && rangsHidden()))
+    L.push(`<button class="hsc-c hsc-rang" data-act="rgOpen" aria-label="Mon rang">${rgBlason("bois", "shade hsc-bl")}<b>Rang</b></button>`);
+  if (amisOn()) L.push(`<button class="hsc-c" data-act="amisOpen"><span class="hsc-ic" data-k="amis">${HSC_SVG.amis}</span><b>Amis</b></button>`);
+  if (M !== "muscu") L.push(`<button class="hsc-c" data-act="tab" data-v="fridge" data-sub="courses"><span class="hsc-ic" data-k="courses">${HSC_SVG.courses}</span><b>Courses</b></button>`);
+  return L.length ? `<div class="hsc" data-n="${L.length}">${L.join("")}</div>` : "";
+}
+// § 2 : « Pour toi », qui défile de gauche à droite. Seulement du vrai, pris dans Explorer : les recettes (jamais une recette interdite
+// par le profil), les diètes, les programmes ; selon le mode. Rien à montrer → pas de rangée.
+function homeForYou(M) {
+  let rows = []; try { rows = exploreItems(); } catch (e) {}
+  const get = h => ((rows.find(r => r[0] === h) || [, []])[1]).filter(c => !c.non);
+  const rec = M === "muscu" ? [] : get("Recettes").filter(c => c.act === "fiOpen").slice(0, 3), di = M === "muscu" ? [] : get("Diètes").slice(0, 2);
+  const pr = M === "nutri" ? [] : get("Programmes").filter(c => c.act !== "genOpen").slice(0, 3);
+  const out = []; for (let i = 0; i < 3; i++) [rec[i], pr[i], di[i]].forEach(c => c && out.push(c));
+  return out.slice(0, 6);
+}
+const HPT_IC = { cuisine: "🥗", muscu: "🏋️", nutrition: "📋" };
+function homeForYouHTML(M) {
+  const L = homeForYou(M); if (!L.length) return "";
+  return `<h2 class="hsect">Pour toi</h2><div class="hpt" role="list">${L.map(c => `<button class="hptc" role="listitem" data-u="${c.u}" data-act="${c.act}"${c.v ? ` data-v="${esc(c.v)}"` : ""}${c.sub ? ` data-sub="${c.sub}"` : ""}><span class="hptc-i" aria-hidden="true">${HPT_IC[c.u] || "✨"}</span><span class="hptc-x"><b>${esc(c.t)}</b>${c.s ? `<span>${esc(c.s)}</span>` : ""}</span></button>`).join("")}</div>`;
+}
+// § 9 : le tout premier jour (rien de noté, aucune séance faite) : deux choses à faire, pas une page vide. « Plus tard » : plus rien ce jour-là.
+function homeFirstDay() {
+  try { if (homeIdx().floor || liveWorkout()) return false; for (let i = 0; i < 60; i++) if (homeNoted(addDays(todayKey(), -i))) return false; return true; } catch (e) { return false; }
+}
+function homeHelloHTML(M) {
+  if (M === "muscu" || !homeFirstDay()) return "";
+  let later = ""; try { later = localStorage.getItem("muscu_hello") || ""; } catch (e) {}
+  if (later === todayKey()) return "";
+  const img = typeof fsImg === "function" ? fsImg("content", "hhk") : "";
+  return `<div class="hhello"><div class="grow"><p>Bienvenue ! On commence par ton premier repas ?</p><div class="hhello-b"><button class="hs2-go" data-act="openAdd" data-home="1">Ajouter</button><button class="hs2-sec" data-act="homeHello">Plus tard</button></div></div>${img}</div>`;
+}
 // ---------- Stats du jour (05/12, maquette S2 + écran « Voir plus », choix A de Vuthy : 3 cases même sans pas) ----------
 // Les chiffres viennent d'activite.js (actSource, actBurn, actAvg) : jamais de chiffre inventé (pas absents = « — ») ;
 // les calories brûlées sont montrées, jamais ajoutées à ce qu'on peut manger (règle MacroFactor : ajustement du lundi).
@@ -355,7 +450,7 @@ function homeStatsHTML(sea, M) {
   const cols = [["pas", "👣", noSteps ? "—" : nbFr(R.steps), `pas · / ${nbFr(ACT_STEP_GOAL)}`, noSteps ? 0 : hstPct(R.steps, ACT_STEP_GOAL)],
     ["kcal", "🔥", nbFr(R.total), "kcal · brûlées", hstPct(R.total, targets().tdee)]].concat(two ? [] : [["seance", "🏋️", sc.v, sc.l, sc.pc]]);
   const say = `Stats du jour : ${noSteps ? "pas non notés" : `${nbFr(R.steps)} pas`}, ${nbFr(R.total)} kcal brûlées${two ? "" : `, ${sc.say}`}. Voir plus`;
-  return `<section class="hstat" aria-labelledby="hst-t"><div class="hsech"><h2 class="hsect" id="hst-t">Stats du jour</h2><button class="hlink" data-act="statsOpen">Voir plus ›</button></div>
+  return `<section class="hstat" aria-labelledby="hst-t"><div class="hsech"><h2 class="hsect" id="hst-t">Stats du jour</h2><button class="hst-pen" data-act="statsOpen" aria-label="Choisir mes stats" title="Choisir mes stats"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg></button><button class="hlink" data-act="statsOpen">Voir plus ›</button></div>
     <div class="hst-card${two ? " hst-2" : ""}" data-act="statsOpen" role="button" tabindex="0" aria-label="${esc(say)}">${cols.map(([k, ic, v, l, pc]) => `<div class="hst-c" data-k="${k}"><span class="hst-i" aria-hidden="true">${ic}</span><span class="hst-v">${esc(v)}</span><span class="hst-l">${esc(l)}</span>${hstBar(pc)}</div>`).join("")}</div>
     ${hstSrcHTML(R.src, false)}</section>`;
 }
@@ -427,22 +522,45 @@ function statsScreenHTML() {
     <div class="hst-kc"><h2 class="hst-kt"><span aria-hidden="true">🔥</span> ${esc(K.title)}</h2>${K.sub ? `<p class="hst-ks">${esc(K.sub)}</p>` : ""}${rows}</div>
     ${hstDepHTML()}${hstSrcHTML(R.src, true, R.mode === "montre")}</div>`;
 }
+// ---------- la carte nutrition du nouvel accueil (§ 3) ----------
+// Calories restantes en grand ; l'anneau en parts de couleur (protéines, glucides, lipides mangés, sur l'objectif du jour) ; trois barres
+// fines P, G, L sans chiffres : les toucher montre le détail ; toucher la carte ouvre Nutrition. Trois icônes sans texte (ajouter, scanner,
+// photo du plat) : la voix n'existe pas encore, son icône n'est pas là ; aucune étiquette PRO, rien de bloqué.
+// Diète ou semaine de repas suivie : le plat prévu (sa photo seulement si on l'a déjà, jamais fabriquée ici) et « Noter ».
+function homeMacRingSVG(H) {
+  const s = 84, r = 33, c = 2 * Math.PI * r, goal = H.kcal.goal || 0, kc = { p: 4, c: 4, f: 9 };
+  const parts = H.mac.map(m => ({ k: m.k, v: (m.v || 0) * kc[m.k] })), tot = parts.reduce((a, p) => a + p.v, 0);
+  const scale = goal > 0 ? Math.min(1, tot / goal) / (tot || 1) : 0; let off = 0;
+  const arcs = parts.map(p => { const L = c * p.v * scale; const a = L > 0.5 ? `<circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke-width="10" class="hn2-arc" data-k="${p.k}" stroke-dasharray="${L} ${c - L}" stroke-dashoffset="${-off}" transform="rotate(-90 ${s / 2} ${s / 2})"/>` : ""; off += L; return a; }).join("");
+  return `<svg class="hring hn2-ring" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke-width="10" class="hring-bg"/>${arcs}</svg>`;
+}
+const HN2_IC = {
+  add: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  photo: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.6-2h5.4l1.6 2h2.2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" stroke="currentColor" stroke-width="2" fill="none"/></svg>' };
+function homeNutHTML(H) {
+  const K = H.kcal, open = !!S.homeMacs;
+  const big = K.left >= 0 ? `<div class="hcal-big">${nbFr(K.left)}</div><div class="hcal-sub">kcal restantes</div>` : `<div class="hcal-big">+${nbFr(-K.left)}</div><div class="hcal-sub">kcal en plus</div>`;
+  const L0 = { p: "P", c: "G", f: "L" }, pct = m => m.goal ? Math.min(100, Math.round(100 * m.v / m.goal)) : 0;
+  const bars = `<button class="hn2-macs" data-act="homeMacs" aria-expanded="${open}" aria-controls="hn2-det" aria-label="Protéines, glucides, lipides : voir le détail">${H.mac.map(m => `<span class="hn2-m" data-k="${m.k}"><b aria-hidden="true">${L0[m.k]}</b><span class="hn2-bar" aria-hidden="true"><i style="width:${pct(m)}%"></i></span></span>`).join("")}</button>`;
+  const det = open ? `<div class="hn2-det" id="hn2-det">${H.mac.map(m => `<span data-k="${m.k}"><b>${esc(m.l)}</b>${m.v} / ${m.goal} g</span>`).join("")}<span><b>Mangé</b>${nbFr(K.eaten)} / ${nbFr(K.goal)} kcal</span></div>` : "";
+  let img = ""; const d = H.next && H.next.dish;
+  try { const k = d && typeof dishKey === "function" ? dishKey(d) : ""; if (k && typeof DI === "object" && DI.urls && DI.urls[k]) img = `<img class="hn2-dish-img" src="${esc(DI.urls[k])}" alt="" data-imgko="dish" data-v="${esc(k)}">`; } catch (e) {}
+  const dish = d ? `<div class="hcal-next hn2-dish">${img}<span class="grow"><span class="hn2-dl">${esc(H.next.meal)}</span><b>${esc(d)}</b></span><button data-act="openAdd" data-v="${esc(H.next.meal)}" data-home="1">＋ Noter</button></div>` : "";
+  const ic = `<div class="hn2-ic"><button class="hn2-add" data-act="openAdd" data-home="1" aria-label="Ajouter un aliment" title="Ajouter">${HN2_IC.add}</button><button data-act="scanHub" data-home="1" aria-label="Scanner un aliment" title="Scanner">${SCAN_SVG}</button>${typeof addSheet === "function" ? `<button data-act="homePhoto" data-home="1" aria-label="Photo du plat" title="Photo du plat">${HN2_IC.photo}</button>` : ""}</div>`;
+  return `<div class="hcal hn2" data-u="nutrition" data-act="tab" data-v="today" data-home="1" role="button" tabindex="0" aria-label="Ouvrir le journal Nutrition">
+    <div class="hcal-top"><div class="grow">${big}</div>${homeMacRingSVG(H)}</div>${bars}${det}${dish}${ic}</div>`;
+}
+// Ordre du nouvel accueil (cahier du 29/12, § 2, lot 1) : en haut, la semaine, (le tout premier jour : bienvenue), la nutrition, la séance,
+// les raccourcis, Stats du jour, la carte « à finir + ami », « Pour toi », Ta semaine, les records. Kettle et sa bulle (lot 2) et la cloche
+// (lot 3) viendront ; d'ici là, l'icône du coach reste en haut (on n'ouvre le coach que d'ici). « Explorer l'app » est retirée (accord de
+// Vuthy, 29/12). Selon « Je m'en sers pour » : rien de l'autre partie (§ 9).
 function homeHTML() {
   if (S.homeSub === "stats") return `${statusBanner()}${statsScreenHTML()}`;
-  // « Mon app sert à » : Nutrition cache la séance du jour et les records ; Muscu cache les calories et « à finir vite »
-  const H = homeData(), K = H.kcal, M = H.mode, nu = M !== "muscu", mu = M !== "nutri";
+  const H = homeData(), M = H.mode, nu = M !== "muscu", mu = M !== "nutri";
   const ib = (tab, lab) => `<button class="ghost dsh-ib" data-act="tab" data-v="${tab}" aria-label="${lab}" title="${lab}"><svg viewBox="0 0 24 24">${ICONS[tab]}</svg></button>`;
-  const big = K.left >= 0 ? `<div class="hcal-big">${nbFr(K.left)}</div><div class="hcal-sub">kcal restantes · ${nbFr(K.eaten)} / ${nbFr(K.goal)}</div>`
-    : `<div class="hcal-big">+${nbFr(-K.left)}</div><div class="hcal-sub">kcal en plus · ${nbFr(K.eaten)} / ${nbFr(K.goal)}</div>`;
-  const mac = H.mac.map(m => `<div class="hmac"><div>${m.l}</div><div>${m.v}/${m.goal}</div><span class="hbar"><i style="width:${m.goal ? Math.min(100, Math.round(100 * m.v / m.goal)) : 0}%"></i></span></div>`).join("");
-  const next = H.next ? `<div class="hcal-next"><span>Prochain repas : <b>${esc(H.next.dish || H.next.meal)}</b>${H.next.dish ? "" : ` · ≈ ${H.next.kcal} kcal`}</span><button data-act="openAdd" data-v="${esc(H.next.meal)}" data-home="1">＋ Noter</button></div>` : "";
-  const cal = `<div class="hcal" data-u="nutrition" data-act="tab" data-v="today" data-home="1" role="button" tabindex="0" aria-label="Ouvrir le journal Nutrition">
-    <div class="hcal-top"><div class="grow">${big}</div><button class="hcal-scan" data-act="scanHub" data-home="1" aria-label="Scanner un aliment" title="Scanner">${SCAN_SVG}</button>${homeRingSVG(K.eaten, K.goal)}</div>
-    <div class="hmacs">${mac}</div>${next}</div>`;
-  const fin = H.fin ? `<div class="hfin hmrow" data-u="cuisine"><div class="grow"><div class="hmrow-t">🥬 ${H.fin.n} aliment${H.fin.n > 1 ? "s" : ""} à finir vite</div><div class="hmrow-s">${esc(H.fin.txt)}</div></div><button class="hlink" data-act="tab" data-v="fridge" data-sub="recettes" data-urgent="1">Recettes ›</button></div>` : "";
   const date = new Date().toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
-  return `${statusBanner()}<div class="row between hhead"><div class="hhead-t"><h1>Aujourd'hui</h1><span class="hdate">${esc(date)}</span></div><div class="row hhead-ic">${ib("coach", "Coach")}${ib("profile", "Profil")}</div></div>
-    ${homeWeekHTML(H.week, M)}${nu ? cal : ""}${homeStatsHTML(H.sea, M)}${nu ? fin : ""}${mu ? homeSeaHTML(H.sea, H.miss) : ""}${homeWkHTML(H.wnum, M)}${mu ? homeRecsHTML(H.recs) : ""}${homeComHTML(H.amis)}${homeExpHTML()}`;
+  return `${statusBanner()}<div class="row between hhead"><div class="hhead-t"><h1>Aujourd'hui</h1><span class="hdate">${esc(date)}</span></div><div class="row hhead-ic">${ICONS.coach ? ib("coach", "Coach") : ""}</div></div>
+    ${homeWeekHTML(H.week, M)}${homeHelloHTML(M)}${nu ? homeNutHTML(H) : ""}${mu ? homeSeaHTML(H.sea, H.miss) : ""}${homeShortcutsHTML(M)}${homeStatsHTML(H.sea, M)}${homeFinFrHTML(nu ? H.fin : null, H.amis[0])}${homeForYouHTML(M)}${homeWkHTML(H.wnum, M)}${mu ? homeRecsHTML(H.recs) : ""}`;
 }
 // « Passer » : un petit message « Annuler » pendant 5 s, un seul à la fois
 let homeToastT = 0;
@@ -461,6 +579,11 @@ Object.assign(ACT, {
     if (ids.length > 1) { Object.assign(S, { tab: "progress", progTab: "seances", progSub: null, progCal: true, calMonth: monthOf(parseKey(k).getTime()), calDay: k, sheet: null }); window.scrollTo(0, 0); return render(); }
     S.day = k; ACT.tab({ dataset: { v: "today" } });
   },
+  homeOpenW: el => mfRead(el.dataset.v), // carte « faite » : la fiche de la séance
+  homeSeaFold: el => { S.homeSeaOpen = S.homeSeaOpen === el.dataset.v ? null : el.dataset.v; render(); }, // la liste des exercices de la séance prévue
+  homeMacs: () => { S.homeMacs = !S.homeMacs; render(); }, // les barres P, G, L : le détail en grammes
+  homePhoto: () => { S.sheet = null; resetAdd(defaultMeal()); S.add.tab = "photo"; openSheet(addSheet); }, // icône photo : « Photo du plat »
+  homeHello: () => { try { localStorage.setItem("muscu_hello", todayKey()); } catch (e) {} render(); }, // tout premier jour : « Plus tard »
   homeSkip: () => { let r = null; try { r = progSkipNext(); } catch (e) {} render(); if (r) homeUndoToast(`${r.name} passée`); },
   homeUndo: () => { $$(".htoast").forEach(x => x.remove()); clearTimeout(homeToastT); try { progUnskip(); } catch (e) {} render(); },
   homeRecs: () => { ACT.tab({ dataset: { v: "progress", sub: "exos" } }); S.progSub = "records"; S.recTab = "moi"; render(); },
