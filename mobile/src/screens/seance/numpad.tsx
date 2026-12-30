@@ -1,24 +1,25 @@
 import { Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { type ReactNode, useEffect, useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path, Rect } from 'react-native-svg';
 
-import { INT_FIELDS, fmtNum, type PadField, padStep, stepLabel } from '@/data/pad';
+import { INT_FIELDS, fmtNum, type PadField, type PadGo, padStep, stepLabel } from '@/data/pad';
+import { tr } from '@/data/i18n';
 import { plateView } from '@/data/plates';
 import { wLab } from '@/data/unites';
 import { isTech, type Kind } from '@/data/seance-rows';
-import { Chevron } from '@/screens/seance/chevron';
 import { type Look, relief } from '@/screens/seance/look';
 import { font, radius, space, type Tokens } from '@/theme';
 
 // Pavé numérique maison de la séance (maquette validée par Vuthy, 06/12 ; idée vue dans une autre appli, à notre sauce) :
-// RIR si le programme le demande, 0-9, virgule, ⌫, « − 2,5 » / « + 2,5 » (pas du matériel), ⌄ fermer, → case suivante ; bulle « disques » pour la barre.
+// RIR si le programme le demande, 0-9, virgule, ⌫, « − 2,5 » / « + 2,5 » (pas du matériel), baisser le clavier, → case suivante puis ✓ valider puis ↓ série suivante (29/12) ; bulle « disques » pour la barre.
 // Les types de série ne sont plus dans le pavé (décision Séance 8 du 18/12) : on les choisit en touchant le numéro de la série
 // (feuille « Type de série », src/screens/type-serie). Reps d'un rest-pause / myo-reps : la virgule devient « + » (6+3+2).
 // Couleurs des types : W orange, D bleu, F rouge (le rouge = l'échec, jamais « moins bien que la dernière fois »), techniques avancées
 // en gris neutre (jamais de rouge). Dans la séance, ces couleurs viennent de la liste unique : kindLook (look.ts) ; kindColor sert
 // encore à la feuille « Type de série », hors de la séance.
 // Habillage du lot 1 (28/12) : mêmes touches, en relief et en fondu (couleurs « clavier… » et « touche… », la touche → comme un bouton,
-// les touches de côté plus foncées : « toucheFoncee »). La flèche « fermer » est un petit dessin (chevron.tsx), pas un caractère.
+// les touches de côté plus foncées : « toucheFoncee »). « Baisser le clavier » est un petit dessin (clavier et flèche), pas un caractère.
 export const kindColor = (k: Kind, t: Tokens) => (k === 'w' ? t.fn.warnFill : k === 'd' ? t.fn.info : k === 'f' ? t.fn.err : isTech(k) ? t.text : t.muted);
 
 // hauteur du pavé ouvert (0 = fermé) : la pilule de repos et le message « Annuler » se posent au-dessus
@@ -27,6 +28,7 @@ const setPadH = (h: number) => { if (h !== padH) { padH = h; padL.forEach(f => f
 export function usePadH() { return useSyncExternalStore(f => { padL.add(f); return () => { padL.delete(f); }; }, () => padH, () => padH); }
 
 export type PadProps = {
+  go: PadGo;
   L: Look; field: PadField; label: string; step: number; kind: Kind; showRir: boolean; rir: number | null;
   plates: { total: number; bar: number | null } | null; bottom: number; info?: string | null; // info : allure d'une course, recalculée pendant la frappe
   onKey: (k: string) => void; onStep: (dir: 1 | -1) => void; onRir: (v: number | null) => void; onNext: () => void; onClose: () => void;
@@ -67,15 +69,22 @@ export function NumPad(p: PadProps) {
           </View>
         </View>
         <View style={s.col1}>
-          <Key t={L} side label="" icon={<Chevron color={L.toucheTexte} size={20} />} a11y="Fermer le pavé" onPress={p.onClose} />
+          <Key t={L} side label="" icon={<Clavier color={L.toucheTexte} />} a11y={tr('Baisser le clavier')} onPress={p.onClose} />
           <Key t={L} side label={sl(-1)} a11y={`moins ${fmtNum(st)}`} onPress={() => { Haptics.selectionAsync(); p.onStep(-1); }} />
           <Key t={L} side label={sl(1)} a11y={`plus ${fmtNum(st)}`} onPress={() => { Haptics.selectionAsync(); p.onStep(1); }} />
-          <Key t={L} label="→" a11y="Case suivante" on onPress={p.onNext} />
+          <Key t={L} label={p.go === 'ok' ? '✓' : p.go === 'down' ? '↓' : '→'} a11y={tr(p.go === 'ok' ? 'Valider la série' : p.go === 'down' ? 'Série suivante' : 'Case suivante')} on onPress={p.onNext} />
         </View>
       </View>
     </View>
   );
 }
+
+const Clavier = ({ color }: { color: string }) => (
+  <Svg width={30} height={30} viewBox="0 0 28 28" accessible={false}>
+    <Rect x={3} y={4} width={22} height={13} rx={3} stroke={color} strokeWidth={2} fill="none" />
+    <Path d="M7.5 8.5h.01M12 8.5h.01M16.3 8.5h.01M20.5 8.5h.01M10 13h8M10 21.5l4 3.5 4-3.5" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+  </Svg>
+);
 
 // une touche du pavé (composant à part : recréé à chaque frappe, il perdait les touches tapées vite à la suite)
 // on : la touche → (comme un bouton) ; side : les touches de côté (⌄, − / +, ⌫), plus sombres que les chiffres

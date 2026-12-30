@@ -78,7 +78,7 @@ Object.assign(ACT, {
   rgBack: () => { S.pfSub = S.rgFrom === "rang" ? "rang" : null; S.rgFrom = null; render(); window.scrollTo(0, 0); },
   rgSel: el => { const st = document.querySelector(".rgstrip"), j = +el.dataset.v; if (!st) return; const c = st.children[j];
     st.scrollTo({ left: c.offsetLeft - (st.clientWidth - c.offsetWidth) / 2, behavior: "smooth" }); rgPick(st, j); },
-  rgHide: () => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { hideRanks: true })); S.pfSub = null; render(); window.scrollTo(0, 0); toast("Rangs cachés. Pour les revoir : Profil › Apparence."); },
+  rgHide: () => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { hideRanks: true })); S.pfSub = null; render(); window.scrollTo(0, 0); toast("Rangs cachés. Pour les revoir : Réglages › Apparence."); },
   rgShow: () => { Store.set("profile", Object.assign({}, Store.get("profile", {}), { hideRanks: !rangsHidden() })); render(); }
 });
 // « Apparence » (page Profil d'avant) : le réglage pour les cacher ou les remontrer

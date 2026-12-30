@@ -165,7 +165,7 @@ async def main():
       await click("#pgList [data-act=pgEx][data-v=squat]", 600)
       check("tap sur un exercice → fiche sur Historique", await J("S.exTab") == "hist" and await pg.locator(".sheet .extp[data-p=hist].on").count() == 1)
       await pg.evaluate("closeSheet()"); await pg.wait_for_timeout(200)
-      await click("#nav [data-v=progress]")
+      await click("#nav [data-v=profile]"); await click(".pfseg [data-v=progress]")
       check("barre du bas « Progrès » depuis un sous-écran → écran principal", await J("S.progSub") is None and await pg.locator("#app .pgcard").count() == 3)
       await exos(); await click("#app .pgex [data-act=pgEx][data-v=pull_up]", 600)
       check("tap dans Mes exercices (écran principal) → fiche sur Historique", await J("S.exTab") == "hist" and await pg.locator(".sheet .extp[data-p=hist].on").count() == 1)

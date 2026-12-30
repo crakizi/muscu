@@ -49,22 +49,20 @@ async def main():
       # ---- Profil › Réglages ----
       await A("ACT.tab({ dataset: { v: 'profile' } })")
       t = await pg.inner_text("#app")
-      check("Profil : case Réglages avec « Notifications » puis « Sons et vibrations » juste dessous", "Réglages" in t and 0 <= t.find("Notifications") < t.find("Sons et vibrations"), t[t.find("Réglages"):t.find("Réglages") + 80])
-      check("Profil : Notifications affiche « Normal › »", "Normal ›" in t)
-      await click("[data-act=sndGo][data-v=profile]")
+      check("Profil : la roue ouvre Réglages", await pg.locator("[data-act=rglOpen]").count() == 1)
+      await click("[data-act=rglOpen]"); t = await pg.inner_text("#app")
+      check("Réglages : « Notifications » (Normal) puis « Sons et vibrations » juste dessous", 0 <= t.find("Notifications") < t.find("Sons et vibrations") and "Normal" in t)
+      await click(".rglrow[data-id=sons]"); await click("[data-act=rgMoment]")
       t = await pg.inner_text("#app")
-      check("Sons et vibrations : catégories Séance, Nutrition et cuisine (bientôt), Général", all(x in t for x in ["SÉANCE · FIN DU REPOS", "QUAND JE COCHE UNE SÉRIE", "RECORD BATTU", "NUTRITION ET CUISINE", "BIENTÔT", "GÉNÉRAL", "Vibration des boutons"]), t[:400])
-      check("Séance : fin du repos, son, volume, décompte 5-4-3-2-1, voix", all(x in t for x in ["Fin du repos", "Son", "Volume", "Décompte 5-4-3-2-1", "Voix"]))
-      check("Nutrition et cuisine : titre seul, aucun réglage codé", await J("(() => { const h = [...document.querySelectorAll('.hsec')].find(x => /Nutrition/.test(x.textContent)); return h.nextElementSibling.classList.contains('hsec'); })()") is True)
-      check("« Couper tous les sons et vibrations » tout en bas, petit et gris", await J("(() => { const b = document.querySelector('[data-act=sndAllOff]'); return !!b && b === document.querySelector('#app').lastElementChild && getComputedStyle(b).fontSize; })()") == "13px")
+      check("Sons et vibrations : ambiances, sonnerie, volume, chaque moment, boutons", all(x in t for x in ["Silencieux", "Simple", "Guidé", "Sonnerie", "Volume", "Fin du repos", "5, 4, 3, 2, 1", "Voix", "Série cochée", "Record battu", "Vibration des boutons"]), t[:400])
+      check("« Couper tous les sons et vibrations » tout en bas, petit et gris", await J("(() => { const b = document.querySelector('[data-act=sndAllOff]'); return !!b && !b.nextElementSibling && getComputedStyle(b).fontSize; })()") == "13px")
       check("aucune ligne « bips à 10 s et 5 s » (remplacés par le décompte)", "10 s" not in t)
       await shot("web_1_sons_clair")
 
       # ---- décompte 5-4-3-2-1 ----
-      await click("[data-act=rmAlert][data-v=son]")
-      await click("[data-act=sndTog][data-k=restCount]", 400)
+      await click("[data-act=rgSnd][data-k=alert]")
+      await click("[data-act=rgSnd][data-k=count]", 400)
       check("décompte allumé (et enregistré dans le profil)", await J("profile().restCount") is True)
-      check("décompte : aperçu 5 4 3 2 1 ▶ dans la ligne", await pg.locator(".sndcd span").count() == 5)
       await pg.wait_for_timeout(5300)
       check("décompte allumé : on l'entend une fois tout de suite (5 bips puis le son de fin)", await J("__snd") == ["tick"] * 5 + ["classique"], await J("__snd"))
       await A("__snd.length = 0; __vib.length = 0")
@@ -79,11 +77,11 @@ async def main():
       await A("restStop()")
 
       # ---- son choisi, voix ----
-      await pg.select_option("select[data-input=sndSound]", "gong"); await pg.wait_for_timeout(200)
+      await click("[data-act=rgSon][data-v=gong]"); await pg.wait_for_timeout(200)
       check("son de fin : « Gong doux » choisi, écouté tout de suite", await J("[profile().restSound, __snd.slice(-1)[0]]") == ["gong", "gong"])
-      await pg.select_option("select[data-input=sndVol]", "faible"); await pg.wait_for_timeout(200)
+      await A("const r = document.querySelector('#rgVol'); r.value = 0; r.dispatchEvent(new Event('change', { bubbles: true }))"); await pg.wait_for_timeout(200)
       check("volume : Faible (jamais au maximum, même Fort)", await J("[profile().restVol, sndVol(sndCfg()), sndVol({ vol: 'fort' }) < 1]") == ["faible", 0.35, True])
-      await click("[data-act=sndTog][data-k=voice]", 400)
+      await click("[data-act=rgSnd][data-k=voice]", 400)
       check("voix allumée (et marquée comme déjà proposée)", await J("[profile().voice, profile().voiceAsked]") == [True, True])
       await A("__snd.length = 0; __say.length = 0; liveW0 = null")
       await A("restStart('squat'); REST.end = Date.now() + 2300; REST.total = 90; restTick()")
@@ -94,16 +92,16 @@ async def main():
       await A("restStop()")
 
       # ---- vibration seule : aucun son, aucune voix ----
-      await click("[data-act=rmAlert][data-v=vibr]")
+      await click("[data-act=rgSnd][data-k=alert]")
       await A("__snd.length = 0; __say.length = 0; __vib.length = 0; restStart('squat'); REST.end = Date.now() + 1200; REST.total = 90; restTick()")
       await pg.wait_for_timeout(2300)
       check("vibration seule : vibrations, aucun son ni voix", await J("[__snd.length, __say.length, __vib.length > 0]") == [0, 0, True])
-      await A("restStop()"); await click("[data-act=rmAlert][data-v=son]")
+      await A("restStop()"); await click("[data-act=rgSnd][data-k=alert]")
 
       # ---- série cochée ----
       await A("__snd.length = 0; __vib.length = 0; sndSetDone()")
       check("série cochée : vibration seule au départ", await J("[__snd, __vib]") == [[], [30]])
-      await click("[data-act=sndTog][data-k=setSnd]")
+      await click("[data-act=rgSnd][data-k=setSnd]")
       await A("__snd.length = 0; __vib.length = 0; sndSetDone()")
       check("série cochée : son allumé → petit son + vibration", await J("[__snd, __vib]") == [["coche"], [30]])
 
@@ -117,19 +115,12 @@ async def main():
       await click("[data-act=sndAllOn]")
       check("« Remettre » : tout revient comme avant", await J("[sndCfg().off, sndCfg().count, sndCfg().voice]") == [False, True, True])
 
-      # ---- Réglages muscu › « Sons de la séance › » ----
-      await A("ACT.tab({ dataset: { v: 'rmuscu' } })")
-      t = await pg.inner_text("#app")
-      check("Réglages muscu : « Sons de la séance › », plus de lignes de son en double", "Sons de la séance ›" in t and "Son du record" not in t and "Vibr. seule" not in t)
-      await click("[data-act=sndGo][data-v=rmuscu]")
-      check("« Sons de la séance › » ouvre Sons et vibrations ; « ‹ » revient à Réglages muscu", await J("[S.tab, document.querySelector('.amback').dataset.v]") == ["sons", "rmuscu"])
-
       # ---- Notifications ----
       await A("ACT.tab({ dataset: { v: 'notifs' } })")
       t = await pg.inner_text("#app")
-      check("Notifications : 3 profils, Normal coché", all(x in t for x in ["Discret", "Normal", "Coach"]) and await J("document.querySelector('.ntcard.on').dataset.v") == "normal")
+      check("Notifications : 3 profils, Normal coché", all(x in t for x in ["Discret", "Normal", "Coach"]) and await J("document.querySelector('.rgchoice.on').dataset.v") == "normal")
       check("profils : les textes ne citent que ce qui marche", "seulement la fin du repos" in t and "relance après 1 semaine" in t and "rappels de séance" in t and "pesée" not in t and "records" not in t)
-      check("« Personnaliser » replié au départ ; « Jamais de pub » ; lien Sons et vibrations", "Personnaliser chaque notification" in t and "Rappel de séance" not in t and "Jamais de pub ni de promo" in t and await pg.locator("[data-act=sndGo][data-v=notifs]").count() == 1)
+      check("« Personnaliser » replié au départ ; plus de phrase sur la pub ; lien Sons et vibrations", "Personnaliser chaque notification" in t and "Rappel de séance" not in t and "Jamais de pub" not in t and await pg.locator("[data-act=sndGo][data-v=notifs]").count() == 1)
       await shot("web_4_notifications_clair")
       await click("[data-act=ntProf][data-v=coach]")
       check("Coach : fin du repos, relance et rappels", await J("[profile().notifProfile, notifCfg().sel]") == ["coach", {"rest": True, "relance": True, "rappel": True}])
@@ -137,7 +128,7 @@ async def main():
       t = await pg.inner_text("#app")
       check("Personnaliser : Pendant la séance, Rappels, Nutrition et cuisine (bientôt, sans réglage)", all(x in t for x in ["PENDANT LA SÉANCE", "Fin du repos", "RAPPELS", "Rappel de séance ›", "Relance après 1 semaine sans séance", "NUTRITION ET CUISINE"]) and await pg.locator("[data-act=ntTog]").count() == 3)
       await click("[data-act=ntTog][data-k=relance]")
-      check("une ligne changée à la main → « Personnalisé »", await J("[profile().notifProfile, notifCfg().sel.relance, document.querySelectorAll('.ntcard.on').length]") == ["perso", False, 0])
+      check("une ligne changée à la main → « Personnalisé »", await J("[profile().notifProfile, notifCfg().sel.relance, document.querySelectorAll('.rgchoice.on').length]") == ["perso", False, 0])
       await click("[data-act=ntTog][data-k=relance]")
       check("revenue exactement sur Coach → Coach recoché", await J("profile().notifProfile") == "coach")
       await click("[data-act=ntProf][data-v=normal]"); await click("[data-act=ntFold]")
@@ -187,8 +178,8 @@ async def main():
       check("profil : seulement des champs ajoutés, rien d'effacé", all(p1.get(k) == v for k, v in p0.items() if k not in ("restAlert",)), [k for k, v in p0.items() if p1.get(k) != v])
 
       # ---- captures en sombre ----
-      await A("localStorage.setItem('muscu_theme', 'sombre'); applyTheme(); ACT.tab({ dataset: { v: 'profile' } })"); await A(SPY)
-      await click("[data-act=sndGo][data-v=profile]"); await shot("web_1_sons_sombre")
+      await A("localStorage.setItem('muscu_theme', 'sombre'); applyTheme(); rgGo('sons')"); await A(SPY)
+      await pg.wait_for_timeout(300); await shot("web_1_sons_sombre")
       await A("restStart('squat'); REST.end = Date.now() + 4600; REST.total = 90; restTick()"); await pg.wait_for_timeout(500)
       await pg.screenshot(path=SH + "web_3_decompte_sombre.png", clip={"x": 0, "y": 600, "width": 390, "height": 244}); await A("restStop()")
       await A("ACT.tab({ dataset: { v: 'notifs' } })"); await shot("web_4_notifications_sombre")

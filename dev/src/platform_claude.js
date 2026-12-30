@@ -34,11 +34,14 @@ const Store = {
       localStorage.removeItem("muscu_v1");
     } catch (e) {}
   },
+  // full : la dernière écriture sur l'appareil n'a pas tenu (stockage plein)
+  full: false,
+  persist() { try { localStorage.setItem("muscu_v1", JSON.stringify(this.docs)); this.full = false; } catch (e) { this.full = true; } return !this.full; },
   get(id, def) { return this.docs[id] !== undefined ? this.docs[id] : def; },
   set(id, obj) {
     this.docs[id] = obj;
     this.emit();
-    if (this.mode === "local") { try { localStorage.setItem("muscu_v1", JSON.stringify(this.docs)); } catch (e) {} return; }
+    if (this.mode === "local") { this.persist(); return; }
     this.queue[id] = obj;
     clearTimeout(this.timers[id]);
     this.timers[id] = setTimeout(() => this.flush(id), 500);
@@ -56,7 +59,7 @@ const Store = {
       else { toast("Erreur d'enregistrement : " + (e?.message || e?.code || "")); delete this.queue[id]; }
     } finally { this.writing[id] = false; }
   },
-  del(id) { delete this.docs[id]; this.emit(); if (this.mode === "local") { try { localStorage.setItem("muscu_v1", JSON.stringify(this.docs)); } catch (e) {} return; } this.queue[id] = null; this.flush(id); },
+  del(id) { delete this.docs[id]; this.emit(); if (this.mode === "local") { this.persist(); return; } this.queue[id] = null; this.flush(id); },
   ids(prefix) { return Object.keys(this.docs).filter(k => k.startsWith(prefix) && this.docs[k]); },
   on(fn) { this.listeners.push(fn); },
   emit() { clearTimeout(this._emitT); this._emitT = setTimeout(() => this.listeners.forEach(f => f()), 30); }

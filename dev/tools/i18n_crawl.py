@@ -6,8 +6,9 @@ from playwright.async_api import async_playwright
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from i18n_page import CHROME, open_app
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(__import__("tempfile").gettempdir(), "i18n_miss.json"); LANG = os.environ.get("LANG_CODE", "en-US")
-TABS = ["home", "nutrition", "today", "fridge", "workout", "progress", "explore", "coach", "profile", "progs", "rmuscu", "douleurs", "masalle", "amis", "profilnut", "sons", "notifs", "rappel", "unites", "histw", "modif", "budget", "diete", "recettes", "recette", "recup"]
+TABS = ["home", "nutrition", "today", "fridge", "workout", "progress", "explore", "coach", "profile", "progs", "rmuscu", "douleurs", "masalle", "amis", "profilnut", "sons", "notifs", "rappel", "unites", "histw", "modif", "budget", "diete", "recettes", "recette", "recup"] + ["rg:" + x for x in "main seance ecartes repos nutrition semaine sons notifs apparence langue compte aide faq news objectif infos entrainement".split()]  # rg: = une page des Réglages (reglages.js)
 SKIP = {"tab", "spLogin", "spLogout", "logout", "resetAll", "importData", "exportData", "aiKey"}
+ouvre = lambda t: "S.rgO='';S.rgMo=true;rgGo('" + t[3:] + "')" if t.startswith("rg:") else "S.tab=" + json.dumps(t) + ";render()"  # code qui ouvre l'écran t
 async def main():
   miss = {}; where = {}; errs = []
   if True:
@@ -23,7 +24,7 @@ async def main():
            m = await pg.evaluate("(()=>{const o={};I18N.miss.forEach((v,k)=>o[k]=v);I18N.miss.clear();return o})()")
            for k, v in m.items(): miss[k] = miss.get(k, 0) + v; where.setdefault(k, label)
          async def goto(t):
-           await pg.evaluate(f"(()=>{{closeSheet&&closeSheet();S.tab={json.dumps(t)};render();window.scrollTo(0,0)}})()"); await pg.wait_for_timeout(150)
+           await pg.evaluate(f"(()=>{{closeSheet&&closeSheet();{ouvre(t)};window.scrollTo(0,0)}})()"); await pg.wait_for_timeout(150)
          await goto(t); await grab(t)
          n = await pg.evaluate("document.querySelectorAll('#app [data-act]').length")
          for i in range(part, min(n, 120), N):

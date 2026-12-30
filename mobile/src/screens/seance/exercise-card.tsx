@@ -4,7 +4,7 @@ import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { act, type LiveEx } from '@/data/bridge';
+import { act, type LiveEx, useSeance } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
 import { type Ghost, ghostCmp, ghostSummary } from '@/data/ghost';
 import { draftM, fmtSec, fmtSet, fmtShort, liveRecordKind, type MSet, recordLabel, sugM, sugPillM, volLabel } from '@/data/measure';
@@ -23,9 +23,9 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 // Une carte par exercice. Visible : dernière fois, conseil, séries faites (grosses lignes, un tap = corriger),
 // la série suivante avec son repère « Série 2 · la dernière fois 80 × 8 », et UN bouton « Valider ».
 // Replié derrière « Options » : RIR, échauffement et la note de l'exercice (qui revient à la séance suivante).
-// Idées : Hevy / Strong (précédent par série), Liftin' (1 tap) ; note qui suit = ce qui manque à Hevy et Strong (analyse du 28/11).
+// Idées : d'autres applis (précédent par série), une autre appli (1 tap) ; note qui suit = ce qui manque à d'autres applis (analyse du 28/11).
 // Séance fantôme (idée de Vuthy) : ▲ ＝ ▼ sur chaque série par rapport à la même série la dernière fois, et le résumé dessous
-// (Hevy montre « Précédent » mais ne dit jamais si on a fait mieux).
+// (une autre appli montre « Précédent » mais ne dit jamais si on a fait mieux).
 // Types de mesure (livraison 3b, option B choisie par Vuthy le 30/11) : les champs changent selon ce qu'on note
 // (reps seules, lest +kg, aide −kg, durée avec chrono ▶, distance km + min) ; poids × reps inchangé.
 const ARROW: Record<Ghost, string> = { 1: '▲', 0: '＝', [-1]: '▼' };
@@ -33,6 +33,7 @@ const SAID: Record<Ghost, string> = { 1: 'mieux que la dernière fois', 0: 'pare
 const VERDICT = { up: 'Tu progresses', down: 'Un peu en dessous', stable: 'Stable' } as const;
 type Vals = { w: number; r: number; sec?: number; km?: number };
 export function ExerciseCard({ ex, i, wid, inc, t, onRecord }: { ex: LiveEx; i: number; wid: string; inc: number; t: Tokens; onRecord: (label: string) => void }) {
+  const svm = useSeance().vm, restAuto = svm?.restAuto !== false, restWu = svm?.restWu ?? 60; // Réglages › Séance › Repos (28/12)
   const mt = ex.mt ?? 'wr', noRir = mt === 'time' || mt === 'dist' || !!ex.rirOff; // RIR : réglage du programme (bloc 2)
   // pré-remplissage : poids × reps comme avant (le moteur) ; autres types : même ordre que le web (measure.ts)
   const d0 = mt === 'wr' ? null : draftM(mt, ex.sets, ex.last?.sets ?? null, ex.rr, inc);
@@ -96,7 +97,7 @@ export function ExerciseCard({ ex, i, wid, inc, t, onRecord }: { ex: LiveEx; i: 
     Feel.setDone(); // Profil › Sons et vibrations (19/12)
     // notification « Repos jusqu'à 21:16 · Élévations latérales · série 3 ensuite » (la série qui vient après ce repos)
     // superset (bloc 2, livraison C) : on enchaîne, le repos se lance après le dernier exercice du groupe
-    if (wu || ex.ssRest !== false) Rest.start(ex.id, wu ? 60 : ex.rest, nextLabel(ex.name, wu ? work.length + 1 : work.length + 2));
+    if (restAuto && (wu || ex.ssRest !== false)) Rest.start(ex.id, wu ? restWu : ex.rest, nextLabel(ex.name, wu ? work.length + 1 : work.length + 2));
     const rk = liveRecordKind(v, wu, ex, mt); if (rk) onRecord(recordLabel(rk, v)); // « charge max », « reps max »… (maquette corrigée du 03/12)
     if (v.sec != null && mt === 'time') setSec(v.sec);
     // série suivante (poids × reps) : la même série la dernière fois s'il n'y a pas de conseil de charge, sinon on garde ce qu'on vient de faire
@@ -138,7 +139,7 @@ export function ExerciseCard({ ex, i, wid, inc, t, onRecord }: { ex: LiveEx; i: 
   return (
     <View style={[s.card, { backgroundColor: t.card }, ex.ss ? { borderLeftWidth: 4, borderLeftColor: t.roles.soft } : null]}>
       {!!ex.ss && <Text style={[s.ssTag, { color: t.accent }]}>⛓ Superset {ex.ss}{ex.ssNext ? ` · puis ${ex.ssNext}` : ' · repos après celui-ci'}</Text>}
-      {/* vignette fixe (photo de départ, comme l'image de Liftin') + nom : un tap ouvre la fiche (mannequin, variantes…) */}
+      {/* vignette fixe (photo de départ, comme l'image d'une autre appli) + nom : un tap ouvre la fiche (mannequin, variantes…) */}
       <Pressable onPress={openSheet} style={s.head} accessibilityRole="button" accessibilityLabel={`${ex.name} : ouvrir la fiche (mannequin, muscles, variantes)`}>
         <ExThumb size={64} uri={ex.img} exId={ex.id} t={t} />
         <View style={{ flex: 1 }}>

@@ -77,15 +77,19 @@ const CV_FOND = ['#5A2136', '#17131A']; // sans photo : cerise ; noir et blanc :
 const COUVERTURE= { id: 'couverture', name: 'La couverture', for: 'couv', draw(c, o) {
   const W = 1080, H = o.sq ? 1080 : 1920, v = c.couv , M = 72, room = W - 2 * M, q = o.sq ? 0.82 : 1, I= [], halo = o.tr ? 1 : undefined, ph = o.tr ? null : o.photo;
   const T = (s, x, y, fs, fw, a, serif, op) => { I.push({ t: 't', x, y: cdR(y), fs: cdR(fs), fw, fill: '#FFFFFF', s, a, ...(serif ? { ff: 'serif' } : {}), ...(op ? { o: op } : {}), ...(halo ? { halo } : {}) }); };
-  const fit = (s, fs) => Math.min(fs, room / Math.max(1, cdW(s)));
+  const fit = (s, fs, r = room) => Math.min(fs, r / Math.max(1, cdW(s)));
+  // « ronds » : sur le bilan, les deux boutons (photo, couleur) couvrent le coin en bas à droite ; les textes du bas s'arrêtent avant (29/12/2026).
+  // L'image partagée n'a pas de boutons : elle garde toute la largeur. Un nom trop long pour rester lisible se met sur deux lignes, coupé au milieu.
+  const bas = o.ronds ? room - 276 : room;
+  const deux = (s)=> { const w = s.split(' '); if (w.length < 2 || bas / Math.max(1, cdW(s)) >= 40) return [s]; const c = w.slice(1).map((_, i) => [w.slice(0, i + 1).join(' '), w.slice(i + 1).join(' ')]); return c.reduce((a, b) => (Math.max(...b.map(cdW)) < Math.max(...a.map(cdW)) ? b : a)); };
   if (ph) I.push({ t: 'i', src: ph.src, bw: !!o.bw, ...cvPlace(ph, W, H) });
   const ill = !ph && !o.tr ? o.ill : null; // sans photo : le personnage, entre l'en-tête et le titre (placé plus bas, quand on connaît la place)
   const mast = Math.min(276 * q, room / cdW(c.top)); T(c.top, W / 2, 42 + mast * 0.8, mast, 400, 'middle', true);
   const y0 = 42 + mast * 0.8 + 96 * q; T(v.left, M, y0, 40, 500, 'start'); T(v.right, W - M, y0, 40, 500, 'end');
   // de bas en haut : la deuxième ligne, la première, le grand titre, le nom
   let y = H - (o.sq ? 64 : 104);
-  [v.b, v.a].forEach(([h, s]) => { if (s) { T(s, M, y, fit(s, 41), 500, 'start', false, 0.9); y -= 41 * 1.32; } const fs = fit(h, 57); T(h, M, y, fs, 700, 'start', true); y -= fs + 42 * q; });
-  const fs = Math.min(140 * q, ...v.title.map(l => room / cdW(l) * 1.12)); // une police de titre fine : plus étroite que la mesure
+  [v.b, v.a].forEach(([h, s]) => { if (s) { T(s, M, y, fit(s, 41, bas), 500, 'start', false, 0.9); y -= 41 * 1.32; } const L = deux(h), fs = Math.min(...L.map(x => fit(x, 57, bas))); [...L].reverse().forEach((x, i) => { if (i) y -= fs * 1.12; T(x, M, y, fs, 700, 'start', true); }); y -= fs + 42 * q; });
+  const fs = Math.min(140 * q, ...v.title.map(l => bas / cdW(l) * 1.12)); // une police de titre fine : plus étroite que la mesure
   y += 4; [...v.title].reverse().forEach(l => { T(l, M, y, fs, 400, 'start', true); y -= fs * 1.02; });
   if (o.who) T(o.who, M, y - 6, fit(o.who, 46), 600, 'start');
   if (ill) { const top = y0 + 44, bot = y + fs * 0.1 - (o.who ? 70 : 0) - 20, h = Math.max(0, Math.min(bot - top, (room * 0.86) * ill.h / ill.w)), w = h * ill.w / ill.h; if (h > 160) I.unshift({ t: 'i', src: ill.src, bw: false, ill: true, x: cdR((W - w) / 2), y: cdR(top + (bot - top - h) / 2), w: cdR(w), h: cdR(h) }); }

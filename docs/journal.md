@@ -2,6 +2,28 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 29/12/2026 — Muscu : la séance et les réglages, lot 3 sur 8, les réglages (**en ligne**, version `1798519230`)
+- **Une page Réglages**, ouverte par la roue en haut de l'onglet Profil (Moi, Progrès, Communauté), avec une recherche. Chaque changement s'enregistre seul et peut s'annuler ; un petit i explique ce qui n'est pas évident. Le Profil est plus court.
+- **Nouveau** : repos Court, Normal ou Long ; « Il part quand je coche » ; Silencieux, Simple ou Guidé pour les sons ; vibration de fin de repos à part ; relances espacées, qu'on peut arrêter par un appui long.
+- **Pour les autres domaines** : les réglages de nutrition, de sons, de notifications et de compte sont maintenant dans `dev/src/reglages.js` (`RG_PAGES`). Écrire « Réglages › … » et plus « Profil › … » dans les textes ; ouvrir une page avec `rgGo('nutrition')`. Le calcul des calories n'a pas changé.
+- **Retiré** : « Jamais de pub ni de promo », l'aperçu animé du décompte, le bouton ▶ d'une sonnerie. Détails, tests et ce qui n'est pas encore montré : `docs/domaines/muscu.md` § 46.
+- **Contrôle avant publication**, corrigé ensuite (`2862b66`) : « Bilan de la semaine » plantait depuis le Profil ; Smith « Je ne sais pas » ne s'enregistrait pas ; un résultat de recherche pouvait rester fermé ; annuler un changement d'unité ; poids en livres. Calories, repos, barres, unités, sons et notifications déjà réglés : comparés à la version d'avant, identiques. Pas encore essayé sur un téléphone.
+
+## 29/12/2026 — Muscu : le clavier de la séance valide la série, le RIR est éteint au départ (**en ligne**, version `1798514994`)
+- **Clavier** (demande de Vuthy) : la touche du bas est → tant qu'il reste une case, ✓ sur la dernière (elle note la série, comme le ✓ de la ligne), puis ↓ vers la série suivante. Le clavier reste ouvert. Superset : tour par tour. « Modifier » une vieille séance garde →. Deux touchers rapides ne notent ni ne sautent rien. Bouton « Baisser le clavier » redessiné.
+- **RIR** : éteint au départ. L'ancienne clé `rir`, recopiée dans les programmes sans choix de la personne, n'est plus lue ; `rirOn` n'est écrite que si on l'allume. Les RIR déjà notés restent.
+- **Stockage plein** : le bilan dit « Pas encore enregistrée » avec « Réessayer », jamais « Séance enregistrée ».
+- **Deux appareils** : si l'autre a changé la séance finie, cocher « Ce qu'il restait » ne l'écrase plus, et l'app le dit.
+- **Tests** : `dev/testclavier.py` (42 contrôles). App : types et règles de code vérifiés, pas encore essayée sur un téléphone.
+
+## 29/12/2026 — Le Profil devient un onglet, et l'accès aux rangs (lots 1 et 2 sur 4, **en ligne**, version `1798512590`)
+- **Barre du bas** : Accueil, Nutrition, Séance, Explorer, Profil. Progrès est maintenant une partie du Profil, sans rien perdre (Corps, Exercices, Séances).
+- **Moi** : la semaine sur une ligne (la toucher ouvre le mois : séances, repas notés, records), la bonne nouvelle de la semaine, puis tout le Profil d'avant. **Communauté** : « arrive bientôt », Amis reste éteint.
+- **Rangs** : pages « Mon rang » et « Tous les rangs » avec les sept blasons provisoires (337 Ko, chargés seulement à l'ouverture, gardés hors ligne). Rien n'est calculé : « Les rangs arrivent bientôt ». On peut les cacher.
+- **Contrôle avant publication** (par un autre agent), corrigé ensuite (`b850b85`) : un repas prévu s'affichait comme noté ; les allergies n'étaient plus atteignables en « Muscu » seule (lien discret en bas du Journal et de la Cuisine) ; le mois s'arrêtait à la première séance ; geste retour ; et 6 petits points.
+- **Reste** : le profil en espagnol déborde un peu à 320 px (déjà le cas avant) ; foot et padel absents de la semaine du Profil (V522). Choix à valider : V520 à V537. Lots 3 et 4 après les lots 2 et 3 de la séance ; accord de Vuthy obligatoire avant la vraie base et avant d'ouvrir Amis.
+- **Code** : `dev/src/profilonglet.js`, `dev/src/rangs.js`, blasons dans `mobile/assets/rangs/`, test `dev/testprofilonglet.py` (97 contrôles).
+
 ## 29/12/2026 — Muscu : la séance et les réglages, lot 2 sur 8, la fin de la séance (**en ligne**, version `1798511795`)
 - **Règle** : la séance est enregistrée dès qu'on touche « Terminer », avant d'afficher le bilan, même si l'appli est quittée ou sans réseau. « Séance enregistrée · Annuler » reste 10 secondes et remet tout comme avant (séries, notes, chiffres tapés, records, calories, programme, profil), sans doublon.
 - **Une seule petite fenêtre** : « On s'arrête là ? » s'il reste des exercices ; « Déjà fini ? » à la place avant 5 minutes ou avec une seule série (Continuer, Terminer quand même, Effacer avec « Annuler » 5 secondes) ; aucune s'il ne reste rien. « Séance oubliée ? » au retour après 3 h sans série (Terminer à l'heure de la dernière série, Changer l'heure, Je m'entraîne encore).

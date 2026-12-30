@@ -166,6 +166,7 @@ body.svlook .restbar button{white-space:nowrap;padding:8px 9px;font-size:14px}
 body.svlook .svrw.cur{background:linear-gradient(var(--sk-enCoursFond),var(--sk-enCoursFond))}
 /* 8. les flèches sont dessinées (le caractère tombait trop bas sur Windows) */
 .svchv{display:inline-block;width:.8em;height:.8em;vertical-align:-.06em;flex:none}.svchv.up{transform:rotate(180deg)}
+body.svlook .svkey .svkbd{width:30px;height:30px;vertical-align:middle}
 body.svlook .svkey .svchv{width:18px;height:18px;vertical-align:middle}
 /* la feuille « Superset avec… » : prune en fondu, une poignée, la ligne choisie allumée */
 body.svlook #sheet .sheet:has(.sssh){background:linear-gradient(175deg,var(--sk-feuilleHaut),var(--sk-feuilleBas));color:var(--sk-texte);border-top:1px solid var(--sk-feuilleTrait);border-radius:28px 28px 0 0;padding-top:26px;position:relative}
@@ -237,6 +238,7 @@ body.svlook .finbtns .finshare{background:linear-gradient(150deg,var(--sk-bulleH
   background:linear-gradient(175deg,var(--sk-feuilleHaut),var(--sk-feuilleBas));border:1px solid var(--sk-feuilleTrait);color:var(--sk-texte);box-shadow:0 16px 32px var(--sk-bulleOmbre);font-size:17px;text-align:left}
 .fuok{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--sk-fait);color:var(--sk-surFait)}
 .fundo button{flex:none;min-height:46px;padding:0 18px;border-radius:999px;background:var(--sk-rondFond);border:1px solid var(--sk-bulleTrait);color:var(--sk-accent);font-size:17px;font-weight:800}
+.fundo small{display:block;font-size:14px;font-weight:600;line-height:1.3;margin-top:2px}
 .fundo i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--sk-accent);transform-origin:left;animation:fundo linear forwards}@keyframes fundo{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 
 /* ---------- pendant la séance ---------- */
@@ -259,3 +261,5 @@ body.svlook #app:has(.sdone){padding-bottom:190px}
 .cfx{align-self:flex-start;flex:none;width:44px;height:44px;padding:0;background:none;color:var(--mut);font-size:18px}
 /* un message sans bouton (« La séance continue ») ne bloque jamais le bouton qu'il recouvre */
 .toast:not(:has(button,a)){pointer-events:none}
+/* clavier ouvert : les messages passent en haut, jamais sur les touches (29/12) */
+body:has(.svpad) .toast{bottom:auto!important;top:calc(12px + env(safe-area-inset-top))}

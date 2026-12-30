@@ -116,7 +116,7 @@ const MC_ACT = {
 //  · la réponse attend dans muscu_accord tant que le compte n'est pas ouvert (page rouverte, e-mail à confirmer), puis va dans SON espace.
 //  · le nom du service est dans la politique de confidentialité : ACCORD.url, à remplir avant d'ouvrir les inscriptions.
 const ACCORD = {
-  V: 1, KEY: "muscu_accord", url: "", NON: "L'analyse est coupée pour ton compte. Tu peux l'activer dans Profil.",
+  V: 1, KEY: "muscu_accord", url: "", NON: "L'analyse est coupée pour ton compte. Tu peux l'activer dans Réglages › Compte et données.",
   on() { return (Store.get("accord", null) || {}).on === true; },
   ok() { return !Store.meta.own || this.on(); },
   set(on, at) { Store.set("accord", { v: this.V, on: !!on, at: at || Date.now() }); },
@@ -130,7 +130,7 @@ const ACCORD = {
     return `<div><h2 style="margin:0 0 6px">Tes données restent à toi</h2>
       <p class="sm" style="margin:0 0 8px">Pour calculer tes calories et te donner des conseils, l'app utilise ton profil, tes repas, tes photos de plats, tes séances, ton sommeil et ton humeur.</p>
       <p class="sm" style="margin:0 0 8px">Un service extérieur fait ces analyses pour nous. On ne lui donne ni ton nom ni ton e-mail.</p>
-      <p class="xs mut" style="margin:0 0 12px">Tu peux changer d'avis dans Profil.${ACCORD.url ? ` <a href="${esc(ACCORD.url)}" target="_blank" rel="noopener">Politique de confidentialité</a>` : ""}</p>
+      <p class="xs mut" style="margin:0 0 12px">Tu peux changer d'avis dans Réglages › Compte et données.${ACCORD.url ? ` <a href="${esc(ACCORD.url)}" target="_blank" rel="noopener">Politique de confidentialité</a>` : ""}</p>
       <button style="width:100%" data-act="acYes" ${d}>${m.busy ? "Un instant…" : "J'accepte"}</button><button class="sec" style="width:100%;margin-top:8px" data-act="acNo" ${d}>Non merci, je note à la main</button></div>`;
   },
   async answer(on) {

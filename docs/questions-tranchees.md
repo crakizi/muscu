@@ -323,6 +323,8 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 28/12 — Repos : Court (1:30 partout), Normal (2:30 gros, 1:45 petits, 1:00 montée en charge), Long (3:00 gros, 2:00 petits) ; tout se change, un exercice peut garder le sien
 - 28/12 — On ne dit plus « décharge » mais « Semaine légère » : 7 jours, mêmes kilos, moitié moins de séries
 - 28/12 — Un changement du jour (série ajoutée, ordre, exercice ajouté) ne reste pas pour la prochaine fois si on ne coche rien
+- 29/12 — Clavier de la séance : sur la dernière case, la touche du bas valide la série (« Il faut que ça valide. Et après, pour aller en bas, je dois juste réappuyer ») ; elle montre → puis ✓ puis ↓. « Baisser le clavier » doit se reconnaître
+- 29/12 — RIR jamais dans le clavier au départ (rappel du 10/12, enfin fait) : les anciens programmes où il était recopié sans choix ne l'affichent plus ; il passera dans le mode expert
 - 28/12 — Hors de ce travail : l'onglet Profil, la barre du bas, l'accueil (sauf les petites cartes du cahier), les autres sports, la nutrition
 
 ## Programmes (8)

@@ -78,8 +78,8 @@ export function FinSeanceEcran() {
   if (!cur) return <View style={[s.page, { backgroundColor: L.page, justifyContent: 'flex-end', padding: 16, paddingBottom: ins.bottom + 16 }]}><Pressable onPress={end} style={[s.btn, relief.bouton(L)]} accessibilityRole="button"><Text style={[s.btnT, { color: L.surBouton }]}>{tt('Terminé')}</Text></Pressable></View>;
 
   const F = crFin(cur.d), won = cur.d.won, card = won ? crGagne(cur.d, won, { hide: o.hide }) : null;
-  const np = !!o.np || !photo, draw = (p: Photo | null = photo ?? null) => cdCard(card!, { m: o.m, sq: o.sq, bw: o.bw, who: o.show ? o.who.trim() : '', photo: np && p === photo ? null : p, ill: kettleIll() });
-  const cw = Math.max(210, Math.min(W.width * 0.66, (W.height - ins.top - ins.bottom - 356) * 9 / 16, 330)), g = card ? draw() : null;
+  const np = !!o.np || !photo, draw = (p: Photo | null = photo ?? null, ronds = false) => cdCard(card!, { m: o.m, sq: o.sq, ronds, bw: o.bw, who: o.show ? o.who.trim() : '', photo: np && p === photo ? null : p, ill: kettleIll() });
+  const cw = Math.max(210, Math.min(W.width * 0.66, (W.height - ins.top - ins.bottom - 356) * 9 / 16, 330)), g = card ? draw() : null, vu = card ? draw(photo ?? null, true) : null; // g : l'image partagée ; vu : à l'écran, les textes s'arrêtent avant les deux ronds
   const set = (p: Partial<CardOpts>) => { Haptics.selectionAsync(); const v = { ...o, ...p }; setO(v); FinSeance.opts(v); call('cardOpts', p).catch(() => {}); }; // choix gardé pour la prochaine fois
   const share = async () => { // la feuille de partage du téléphone, directement
     if (busy || !g || !big.current) return; setBusy(true); if (undo) lock();
@@ -95,8 +95,10 @@ export function FinSeanceEcran() {
     Haptics.selectionAsync();
     fsTog(key, ok).then(async r => { if (!r) return;
       if (r.big) { Alert.alert(tt('C’est bon ?'), `${r.big.name}\n${tt(bigMsg(r.big.a, isLb() ? wTxt : undefined))}`, [{ text: tt('Annuler'), style: 'cancel' }, { text: tt('Oui, c’est bon'), onPress: () => tog(key, true) }]); return; }
-      const d = await loadFin(cur.d.id || '').catch(() => null); FinSeance.patch({ lines: r.lines, ...(d ? { d: { ...d, won: d.won ?? cur.d.won } } : {}) }); setCur(FinSeance.get()); }).catch(() => {});
+      if (r.moved) { setUndo(false); Alert.alert(tt('Séance changée sur un autre appareil'), tt('On garde ces changements : rien n’est modifié ici.')); }
+      const d = await loadFin(cur.d.id || '').catch(() => null); FinSeance.patch({ lines: r.lines, full: r.full, ...(d ? { d: { ...d, won: d.won ?? cur.d.won } } : {}) }); setCur(FinSeance.get()); }).catch(() => {});
   };
+  const retry = () => { call<boolean>('fsRetry').then(ok => { if (!ok) { Alert.alert(tt('Toujours pas de place sur l’appareil.')); return; } FinSeance.patch({ full: false }); setCur(FinSeance.get()); Ended.show(tt('Séance enregistrée')); }).catch(() => {}); };
   const lines = cur.lines || [], seg = [['photo', 'Ma photo', !o.bw && !np], ['coul', 'Couleur', !o.bw && np], ['bw', 'Noir et blanc', !!o.bw]] as const;
   const choose = (k: 'photo' | 'coul' | 'bw') => { if (k === 'photo') { if (!photo) { setCoul(false); setPho(true); return; } set({ bw: false, np: false }); } else set(k === 'bw' ? { bw: true } : { bw: false, np: true }); };
 
@@ -105,11 +107,11 @@ export function FinSeanceEcran() {
       {/* la carte en grand, hors de l'écran : c'est elle qui devient l'image (1080 de large) */}
       {!!g && <View style={s.off} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><CarteSvg ref={big} g={g} width={exportWidth()} onPhoto={() => { vue.current = photo?.src ?? ''; }} /></View>}
       <ScrollView contentContainerStyle={[s.wrap, { paddingTop: ins.top + 14, paddingBottom: ins.bottom + 176 }]}>
-        <Text style={[s.h, { color: L.texte }]} accessibilityRole="header">{tt(F.empty ? 'Séance enregistrée' : 'Bien joué !')}</Text>
+        <Text style={[s.h, { color: L.texte }]} accessibilityRole="header">{tt(F.empty ? (cur.full ? 'Séance finie' : 'Séance enregistrée') : 'Bien joué !')}</Text>
         {F.empty && <View style={[s.more, relief.bulle(L)]}><Text style={[s.moreV, { color: L.doux }]}>{tt('Aucune série notée cette fois.')}</Text></View>}
-        {!!g && !!card && (
+        {!!vu && !!card && (
           <View style={[s.card, { width: cw, marginBottom: coul ? 34 : 12, boxShadow: [{ offsetX: 0, offsetY: 18, blurRadius: 44, color: L.bulleOmbre }, { offsetX: 0, offsetY: 0, blurRadius: 60, color: L.boutonLueur }] }]}>
-            <View style={s.clip} accessible accessibilityRole="image" accessibilityLabel={[card.top, `${card.big} ${card.unit}`.trim(), card.name, card.l1, card.l2].filter(Boolean).join(', ')}><CarteSvg g={g} width={cw} /></View>
+            <View style={s.clip} accessible accessibilityRole="image" accessibilityLabel={[card.top, `${card.big} ${card.unit}`.trim(), card.name, card.l1, card.l2].filter(Boolean).join(', ')}><CarteSvg g={vu} width={cw} /></View>
             {!coul && (
               <View style={s.ronds}>
                 <Pressable onPress={() => setPho(true)} style={[s.rond, { backgroundColor: L.rondCarte }]} accessibilityRole="button" accessibilityLabel={tt(photo ? 'Ma photo : la cadrer, la changer ou la retirer' : 'Ajouter ma photo')}><Appareil color={L.surRondCarte} /></Pressable>
@@ -135,7 +137,7 @@ export function FinSeanceEcran() {
             <Pressable onPress={() => setRest(!rest)} style={s.restH} accessibilityRole="button" accessibilityState={{ expanded: rest }}><Text style={[s.restT, { color: L.texte }]}>{tt("Ce qu'il restait")}</Text><Chevron color={L.texte} size={18} up={rest} /></Pressable>
             {rest && lines.map(l => (
               <Pressable key={l.key} onPress={() => tog(l.key)} style={[s.line, { borderTopColor: L.bulleTrait }]} accessibilityRole="checkbox" accessibilityState={{ checked: l.on }}>
-                {!!l.id && <View style={s.th}><ExThumb exId={l.id} t={t} size={46} /></View>}
+                {!!l.id && <View style={s.th}><ExThumb uri={l.img} exId={l.id} t={t} size={46} /></View>}
                 <View style={s.grow}><Text style={[s.lineT, { color: L.texte }]}>{tt(l.t)}</Text><Text style={[s.lineS, { color: L.doux }]}>{tt(l.s)}</Text></View>
                 <View style={[s.box, { borderColor: l.on ? L.fait : L.doux }, l.on && { backgroundColor: L.fait }]}>{l.on && <Coche color={L.surFait} size={18} />}</View>
               </Pressable>
@@ -143,7 +145,13 @@ export function FinSeanceEcran() {
           </View>
         )}
       </ScrollView>
-      {undo && (
+      {!!cur.full && (
+        <View style={[s.undo, relief.repos(L), { bottom: ins.bottom + 92 }]} accessibilityRole="alert">
+          <Text style={[s.undoT, { color: L.reposTexte }]}>{tt('Pas encore enregistrée')}{'\n'}<Text style={{ fontSize: 14, fontWeight: '600' }}>{tt('Le stockage de l’appareil est plein. Fais de la place, puis réessaie.')}</Text></Text>
+          <Pressable onPress={retry} style={[s.undoB, { backgroundColor: L.rondFond, borderColor: L.bulleTrait }]} accessibilityRole="button"><Text style={[s.undoBT, { color: L.accent }]}>{tt('Réessayer')}</Text></Pressable>
+        </View>
+      )}
+      {undo && !cur.full && (
         <View style={[s.undo, relief.repos(L), { bottom: ins.bottom + 92 }]} accessibilityRole="alert">
           <View style={[s.ok, { backgroundColor: L.fait }]}><Coche color={L.surFait} size={16} /></View>
           <Text style={[s.undoT, { color: L.reposTexte }]}>{tt('Séance enregistrée')}</Text>

@@ -122,7 +122,8 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
             if (!lines.length) return null;
             const n = T.t + 1, done = lines.every(x => x.m.rows[x.k].logged), isOpen = open.includes(T.t);
             const toggle = () => { Haptics.selectionAsync(); setOpen(o => (o.includes(T.t) ? o.filter(v => v !== T.t) : [...o, T.t])); };
-            if (done && !isOpen) {
+            const ici = !!focus && lines.some(x => x.m.i === focus.i && x.k === focus.row); // série notée depuis le pavé : le tour reste ouvert tant qu'on y est
+            if (done && !isOpen && !ici) {
               const sum = members.length >= 3 ? tr(`${lines.length} série${lines.length > 1 ? 's' : ''}`) : lines.map(x => fmtOf(x.m)(x.m.ex.sets[x.m.rows[x.k].idx])).join('   ');
               return (
                 <Pressable key={T.t} onPress={toggle} style={[s.fold, { backgroundColor: L.faitFond }]} accessibilityRole="button" accessibilityState={{ expanded: false }}

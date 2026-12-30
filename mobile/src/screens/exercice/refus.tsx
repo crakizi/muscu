@@ -59,7 +59,7 @@ export function RefusView({ i, t, dark, onBack }: { i: number; t: Tokens; dark: 
         <SymbolView name={ban ? 'checkmark.square.fill' : 'square'} size={22} tintColor={ban ? t.action : t.muted} fallback={<Text style={{ color: t.muted }}>{ban ? '☑' : '☐'}</Text>} />
         <Text style={[s.keepTxt, { color: t.text }]}>Ne plus jamais me proposer cet exercice</Text>
       </Pressable>
-      <Text style={[s.hint, { color: t.muted }]}>{ban ? 'Il sera aussi remplacé dans tes programmes. Tu pourras le remettre dans Profil → Séance.' : 'Seulement pour aujourd’hui.'}</Text>
+      <Text style={[s.hint, { color: t.muted }]}>{ban ? 'Il sera aussi remplacé dans tes programmes. Tu pourras le remettre dans Réglages › Séance.' : 'Seulement pour aujourd’hui.'}</Text>
 
       <Pressable onPress={() => run('dropEx')} disabled={busy} style={[s.drop, { backgroundColor: t.sunken, opacity: busy ? 0.6 : 1 }]} accessibilityRole="button">
         <Text style={[s.dropTxt, { color: t.text }]}>Juste le retirer de la séance</Text>

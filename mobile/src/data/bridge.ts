@@ -42,7 +42,7 @@ export type LiveEx = {
   bar?: { kind: BarKind; kg: number | null } | null; // exercice à la barre : type et poids de la barre (null = pas réglé)
   dropped?: boolean; swapped?: boolean; hint?: string; rirOff?: boolean; ss?: string | null; ssRest?: boolean; ssNext?: string | null; // supersets (livraison C)
   // bloc 2 : « /4 · dégressive 10-12 » (séance du programme), RIR non noté (réglage du programme)
-  // séance style Hevy (06/12) : la dernière fois complète (échauffements et types), plan du programme, lignes à faire, matériel,
+  // séance inspiré d'une autre appli (06/12) : la dernière fois complète (échauffements et types), plan du programme, lignes à faire, matériel,
   // autre variante faite la dernière fois, meilleures séries d'avant (records : tous les temps / 12 derniers mois)
   prev?: { date: number; sets: LSet[] } | null; planK?: string[] | null; planN?: number; pend?: Pend[] | null; eq?: string | null;
   sib?: Sib | null; best?: { all: Bests | null; year: Bests | null } | null;
@@ -79,7 +79,7 @@ export type Replace = { i: number; id: string; name: string; img: string | null;
   // (« Pas cette machine ici ? ») ; absents avec une app web publiée plus ancienne : les mots « dans ta salle », pas de ligne
   lieu?: string; txt?: { bar: string; seul: string; vide: string }; dec?: { id: string; nom: string; q: string; t: string } | null };
 export type SalleDec = { id: string; nom: string; lieu: string; lieuTxt: string; avant: unknown };
-export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean }; deload?: { until?: string; weeks?: number; why?: string[] } | null; // décharge en cours (until) ou conseillée (lot 7, 17/12)
+export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; restAuto?: boolean; restWu?: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean }; deload?: { until?: string; weeks?: number; why?: string[] } | null; // décharge en cours (until) ou conseillée (lot 7, 17/12)
   lieuHab?: string | null; today?: string; plateMin?: number | null; uW?: 'kg' | 'lb'; uB?: 'kg' | 'lb'; /* livres : Profil › Unités (20/12) */ recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   creat?: { id: string; title: string; ok: string; later: string } | null; // compléments (19/12) : carte créatine après la séance
   live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
@@ -258,7 +258,7 @@ export const INJECT = `(function(){
   var thumb = function(id){ var im = exImgOf(id); return im ? exImg(im, 0) : null; };
   // exercice désigné par sa place dans la séance en cours (nombre) ou par son identifiant (texte, hors séance)
   var exAt = function(at){ if (typeof at === 'string') { if (at && /^v_/.test(at) && !EX[at] && !customEx()[at]) at = ensureVariant(at, at) || at; return at ? { id: at, sets: [] } : null; } var w = liveWorkout(); return w && w.ex[at] ? w.ex[at] : null; };
-  // ---- séance style Hevy (06/12, src/data/seance-rows.ts et records-live.ts) ----
+  // ---- séance inspiré d'une autre appli (06/12, src/data/seance-rows.ts et records-live.ts) ----
   var bestsF = ${bestsJs}; /* meilleures séries par type (records-live.ts, testée : records-live.test.ts) */
   // types de série (décision Séance 8 du 18/12) : 'd', 'f' + techniques avancées ; « rp » = mini-séries d'un rest-pause / myo-reps (« 6+3+2 »)
   var KOK = ['d', 'f', 'rp', 'my', 'pa', 'tp', 'pt', 'am', 'ng'];
@@ -304,7 +304,7 @@ export const INJECT = `(function(){
       out.prog = typeof progInfo === 'function' ? progInfo() : null;
       // bloc 2, livraison D : Réglages muscu (Profil) — écran allumé, fin du repos, plus petit disque
       // fin du repos : telle qu'enregistrée (null = pas encore choisie : c'est l'iPhone qui garde son réglage et l'envoie)
-      out.keepAwake = pr.keepAwake !== false; out.recSnd = pr.recSnd !== false; out.recVib = pr.recVib !== false; /* Réglages muscu : son et vibration du record (06/12) */ out.restAlert = pr.restAlert === 'vibr' || pr.restAlert === 'son' ? pr.restAlert : null; out.plateMin = +pr.plateMin || null;
+      out.keepAwake = pr.keepAwake !== false; out.restAuto = pr.restAuto !== false; out.restWu = typeof restWu === 'function' ? restWu() : 60; out.recSnd = pr.recSnd !== false; out.recVib = pr.recVib !== false; /* Réglages muscu : son et vibration du record (06/12) */ out.restAlert = pr.restAlert === 'vibr' || pr.restAlert === 'son' ? pr.restAlert : null; out.plateMin = +pr.plateMin || null;
       // livres (Profil › Unités, 20/12) : unité des charges et du poids du corps ; kg avec une app web plus ancienne (tout reste stocké en kg)
       out.uW = typeof uW === 'function' ? uW() : 'kg'; out.uB = typeof uB === 'function' ? uB() : 'kg';
       // ce que sait faire l'app web en ligne : pas de bouton qui ne ferait rien avec une version plus ancienne
@@ -341,7 +341,7 @@ export const INJECT = `(function(){
         /* échauffement en une case (17/12) : seulement si la séance du programme en prévoit un ; même case que la séance web (warmDone) */
         warm: (P[lw.name] || {}).warmup ? { done: !!lw.warmDone, items: typeof WARMUP_UPPER !== 'undefined' ? WARMUP_UPPER.map(function(x){ return x[0]; }) : [] } : null,
         paused: lw.paused || null, ask: ask, notes: lw.notes || '', lastAct: typeof sxActAsk === 'function' ? sxActAsk(lw) : null, /* séries et reprises seulement (pas une note) */ askOff: lw.askOff || null,
-        rirToday: lw.rir != null ? !!lw.rir : (typeof progAdv === 'function' ? progAdv().rir : true), light: lw.light != null ? !!lw.light : (typeof isDeload === 'function' ? isDeload() : false),
+        rirToday: lw.rirOn != null ? !!lw.rirOn : (typeof progAdv === 'function' ? !!progAdv().rir : false), light: lw.light != null ? !!lw.light : (typeof isDeload === 'function' ? isDeload() : false),
         ex: lw.ex.map(function(e, i){
         var x = getEx(e.id), h = hist(e.id, true), last = h[0], rr = repRange(e.id), sug = suggestion(e.id, lw._id, routine || undefined);
         // pastille « Objectif » : le cas du conseil (une app web pas encore mise à jour ne le donne pas : mêmes règles que suggestion())
@@ -393,7 +393,7 @@ export const INJECT = `(function(){
       if (k === 'start') { var had = !!liveWorkout(); ACT.startW({ dataset: { v: a.name } }); if (!had && a.lieu && typeof lieuJourSet === 'function') lieuJourSet(a.lieu); } // lieu choisi avant de commencer
       else if (k === 'log') { if (typeof wResume === 'function') wResume(); updW(function(w){ var s = { w: a.w == null ? 0 : a.w, r: a.r == null ? 0 : a.r, rir: a.wu ? null : (a.rir == null ? null : a.rir), wu: !!a.wu, t: Date.now() };
           if (a.sec != null) s.sec = a.sec; if (a.km != null) s.km = a.km; if (KOK.indexOf(a.k) >= 0) s.k = a.k; if (a.rp && a.rp.length > 1 && (a.k === 'rp' || a.k === 'my')) s.rp = a.rp; w.ex[a.i].sets.push(s); // durée / distance (3b), type (06/12)
-          if (Array.isArray(a.pend)) w.ex[a.i].pend = a.pend; }); // lignes qui restent à faire (séance style Hevy)
+          if (Array.isArray(a.pend)) w.ex[a.i].pend = a.pend; }); // lignes qui restent à faire (séance inspiré d'une autre appli)
         if (typeof S !== 'undefined' && S.draft) { var d = S.draft[a.i] || (S.draft[a.i] = {}); d.w = a.w; d.r = a.r; if (a.sec != null) d.sec = a.sec; if (a.km != null) d.km = a.km; } }
       else if (k === 'del') updW(function(w){ w.ex[a.i].sets.splice(a.j, 1); if (Array.isArray(a.pend)) w.ex[a.i].pend = a.pend; });
       else if (k === 'ins') updW(function(w){ var e = w.ex[a.i]; if (!e || !a.set) return; e.sets.splice(Math.min(a.j, e.sets.length), 0, a.set); if (Array.isArray(a.pend)) e.pend = a.pend; }); // « Annuler » une série retirée
@@ -487,6 +487,7 @@ export const INJECT = `(function(){
       fsOn: function(){ return typeof FSX === 'object'; },
       fsAsk: function(){ return typeof FSX === 'object' ? FSX.ask() : null; },
       fsGo: function(at){ return typeof FSX === 'object' ? FSX.go(at || 0) : null; },
+      fsRetry: function(){ return typeof FSX === 'object' ? !!FSX.retry() : false; },
       fsTog: function(key, ok){ return typeof FSX === 'object' ? FSX.tog(String(key), !!ok) : null; },
       fsUndo: function(){ return typeof FSX === 'object' ? FSX.undo() : false; },
       fsLock: function(){ return typeof FSX === 'object' ? FSX.lock() : false; },
@@ -530,7 +531,7 @@ export const INJECT = `(function(){
       pastGo: function(n, k){ return typeof pastGo === 'function' ? !!pastGo(n, k) : false; },
       setDur: function(min){ if (typeof wSetDur === 'function') wSetDur(min); return true; },
       note: function(v){ updW(function(o){ o.notes = String(v || ''); }); return true; },
-      todaySet: function(k, v){ if (k === 'rir' || k === 'light') updW(function(o){ o[k] = !!v; }); return true; }, // « today » existe déjà (la date du jour)
+      todaySet: function(k, v){ if (k === 'rir' || k === 'light') updW(function(o){ o[k === 'rir' ? 'rirOn' : k] = !!v; }); return true; }, // « today » existe déjà (la date du jour)
       ssLink: function(i, j){ if (typeof ssLinkLive === 'function') ssLinkLive(i, j); return true; },
       ssUnlink: function(i){ if (typeof ssUnlinkLive === 'function') ssUnlinkLive(i); return true; },
       autoUndo: function(id){ return typeof autoReopen === 'function' ? autoReopen(id) : false; },
@@ -539,7 +540,8 @@ export const INJECT = `(function(){
       // Profil › Sons et vibrations et Notifications (19/12, dev/src/sons.js) ; null avec une app web publiée plus ancienne
       sndGet: function(){ return typeof sndCfg === 'function' ? sndCfg() : null; },
       notifGet: function(){ return typeof notifData === 'function' ? notifData() : null; },
-      notifPerm: function(v){ window.MUSCU_NOTIF_PERM = v; if (typeof S !== 'undefined' && S.tab === 'notifs' && !S.sheet) render(); return true; },
+      relanceOff: function(){ if (typeof relanceOff !== 'function') return false; relanceOff(); return true; },
+      notifPerm: function(v){ window.MUSCU_NOTIF_PERM = v; if (typeof S !== 'undefined' && (S.tab === 'notifs' || S.tab === 'reglages') && !S.sheet) render(); return true; },
       // voix du coach : proposée une seule fois, à la fin d'une séance (écran natif « voix ») ; réponse enregistrée dans le profil
       voiceDue: function(){ return typeof voiceDue === 'function' ? !!voiceDue() : false; },
       voiceAnswer: function(yes){ if (typeof setProfileKeys !== 'function') return false; setProfileKeys(yes ? { voice: true, voiceAsked: true } : { voiceAsked: true }); return true; },
@@ -702,7 +704,7 @@ export const INJECT = `(function(){
         // une ligne par passage de l'exercice (wid = la séance : regroupées par hcMerge, src/data/history.ts) ; wu = échauffement
         return { mt: mtOf(e.id), bw: bwNow(), rows: hs.map(function(h){ var r = { date: h.date, sets: h.sets.map(function(s){
           var o = { w: +s.w || 0, r: +s.r || 0 }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.wu) o.wu = true; if (s.k) o.k = s.k; if (s.rp) o.rp = s.rp; return o; }) }; if (h.wid) { r.wid = String(h.wid); var W = Store.get(h.wid); if (W && W.imp) r.imp = true; } return r; }) }; }, // imp : séance importée d'une autre appli (23/12, étiquette « importée ») // k, rp : record sans négatives ni total « 6+3+2 » (relecture du 20/12, comme dayOther)
-      // aperçu d'une séance du programme (idée Liftin', choix A de Vuthy le 29/11) : ses exercices, sans la commencer
+      // aperçu d'une séance du programme (idée d'une autre appli, choix A de Vuthy le 29/11) : ses exercices, sans la commencer
       preview: function(name){ var P = program()[name]; if (!P) return null;
         return { name: name, ex: (P.ex || []).map(function(id){ var x = getEx(id);
           return { id: id, name: x.name, img: thumb(id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), rr: repRange(id), rest: restDefault(id) }; }) }; },

@@ -1,7 +1,7 @@
 // ===================== REMPLACER (C6, C7) ET DOULEURS : écrans web (09/12/2026) =====================
 // Cahier 2026-12-09-remplacer-conseille-douleurs-design.md. Maquettes validées par Vuthy : C5 → C6 → C7 (remplacer), 2A (Mes douleurs),
 // 4A (« J'ai mal à… » dans la fenêtre Remplacer), 4c (ligne ⚠ dans la séance), 5 (badge « conseillé · raison », section ⚠), 6 (suivi).
-// Idées de Hevy (zones, exercices à risque), Fitbod (intensité, « Marquer comme non blessé ») et Alpha (menu ⋯) ; à notre sauce : la raison
+// Idées d'une autre appli (zones, exercices à risque), une autre appli (intensité, « Marquer comme non blessé ») et une autre appli (menu ⋯) ; à notre sauce : la raison
 // du conseil, la douleur déclarée sans quitter la séance (2 touches), le suivi toutes les 2 semaines. Règles : douleurs.js et conseil.js.
 
 // ---------- C6 · la fenêtre « Remplacer » ----------
@@ -93,7 +93,7 @@ function hideSheet(i) {
   return () => { const e = liveWorkout()?.ex[i]; if (!e) return ""; const x = getEx(e.id), img = exImgOf(e.id);
     return `<div class="c rpc7">${img ? `<div class="exvt rpc7img"><img src="${exThumb(img)}" alt="" data-imgko=""></div>` : ""}
       <h2>Ne plus te proposer « ${esc(x.name)} » ?</h2>
-      <p class="sm mut">Il sera retiré de tes séances à venir et n'apparaîtra plus dans les suggestions. Tes anciennes séries restent dans l'historique. Tu peux le remettre dans Profil › Exercices masqués.</p>
+      <p class="sm mut">Il sera retiré de tes séances à venir et n'apparaîtra plus dans les suggestions. Tes anciennes séries restent dans l'historique. Tu peux le remettre dans Réglages › Séance › Exercices écartés.</p>
       <button class="grow" style="width:100%" data-act="hideOk" data-i="${i}">Ne plus le proposer</button><button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Annuler</button></div>`; };
 }
 
@@ -103,7 +103,7 @@ function riskLineHTML(exId, i) { const z = exRisk(exId); if (!z) return "";
 
 // ---------- 2A · Profil › Mes douleurs ----------
 // S.pn = { info (bulle ⓘ), more (zone dont la feuille ⋯ est ouverte), add (bloc « ＋ »), ask (zone en attente d'accord) }
-// petit corps avec la zone en rouge (comme Hevy) : silhouette simple, un point par zone
+// petit corps avec la zone en rouge (comme une autre appli) : silhouette simple, un point par zone
 const PAIN_DOT = { cou: [20, 11], epaule: [13, 15], coude: [10, 25], poignet: [8, 33], haut_dos: [20, 18], bas_dos: [20, 28], hanche: [15, 33], genou: [16, 45], cheville: [16, 56], autre: [20, 24] };
 function painBodySVG(zone) { const [cx, cy] = PAIN_DOT[zone] || PAIN_DOT.autre;
   return `<svg class="pnbody" viewBox="0 0 40 62" width="34" height="52" aria-hidden="true"><g fill="var(--chip)"><circle cx="20" cy="6" r="5"/><rect x="13" y="12" width="14" height="22" rx="5"/>
@@ -182,10 +182,7 @@ document.addEventListener("input", ev => { const el = ev.target, k = el && el.da
   else if (k === "pnTxt" && S.pn) S.pn.txt = el.value; });
 document.addEventListener("change", ev => { const el = ev.target, k = el && el.dataset && el.dataset.input; if (!k || !S.rp) return;
   if (k === "rpEq") { S.rp.eq = el.value; renderSheet(); } else if (k === "rpMus") { S.rp.mus = el.value; renderSheet(); } });
-// Profil : « Mes douleurs » (2 en cours) en haut de la carte Séance ; « Exercices écartés » s'appelle maintenant « Exercices masqués » (C7)
-(function () { const vp0 = viewProfile; viewProfile = function () { const n = pains().length;
-  return vp0.apply(this, arguments).replace('<div class="card"><h2>Séance</h2>', `<div class="card"><h2>Séance</h2><button class="sec pnentry" style="width:100%;margin-bottom:10px" data-act="tab" data-v="douleurs">🩹 Mes douleurs${n ? ` <span class="xs mut">· ${n} en cours</span>` : ""} ›</button>`)
-    .replace("Exercices écartés (« Ne plus jamais me proposer ») :", "Exercices masqués (« Ne plus me le proposer ») :"); }; })();
+// Profil : la ligne « Mes douleurs » est dans reglages.js (28/12)
 
 // ---------- fiche › Bien le faire : « Articulations sollicitées » (cahier § 4.9, bonus) ----------
 // une ligne par zone chargée (barre de 1 à 3) ; avec une douleur sur l'une d'elles, un cadre ambre et le remplaçant conseillé

@@ -7,7 +7,7 @@ import { font, radius, space, type Tokens } from '@/theme';
 
 // Charge conseillée, option B (décidée avec Vuthy le 29/11) : à la place de la phrase de 2 lignes, une pastille courte
 // « ▲ Objectif 12,5 kg × 6+ » ; un tap (sur la pastille ou son « ? ») montre la raison en une phrase, un 2e tap la referme.
-// Idée : l'objectif d'un coup d'œil comme Liftin' / Boostcamp, l'explication en plus (que ces apps ne donnent pas).
+// Idée : l'objectif d'un coup d'œil comme d'autres applis, l'explication en plus (que ces apps ne donnent pas).
 // la pastille arrive déjà écrite (poids × reps : sugPill ; autres types de mesure : sugPillM, livraison 3b)
 export function SugPill({ pill: p, t }: { pill: Pill; t: Tokens }) {
   const dark = useColorScheme() === 'dark';

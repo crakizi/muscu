@@ -1,6 +1,6 @@
 // ===================== RECHERCHE D'EXERCICES (bloc « Exercices », livraison 2, 30/11) =====================
 // Même logique et mêmes cas de test que l'app iPhone (mobile/src/data/exsearch.ts, exsearch.cases.json, testexsearch.py).
-// Idées : Strong / JEFIT (noms qui varient → anglais + synonymes), StrengthLog (fautes tolérées), Hevy (récents en premier).
+// Idées : d'autres applis (noms qui varient → anglais + synonymes), une autre appli (fautes tolérées), une autre appli (récents en premier).
 const EX_PARTS = Object.entries(MUSCLES).reduce((o, [m, v]) => { (o[v[1]] = o[v[1]] || []).push(m); return o; }, {});
 const EX_GROUPS = [
   { key: "pecs", label: "Pecs", muscles: ["pec_up", "pec_mid"] },
@@ -11,7 +11,7 @@ const EX_GROUPS = [
   { key: "jambes", label: "Jambes", muscles: ["quads", "hamstrings", "glutes_max", "glutes_med", "adductors", "calves"] },
   { key: "abdos", label: "Abdos", muscles: ["abs", "obliques"] },
 ];
-// feuille « Filtres » (maquette B1 façon Hevy, validée par Vuthy le 09/12) : catégorie, lieu, matériel (les pastilles de matériel y sont déplacées)
+// feuille « Filtres » (maquette B1 inspiré d'une autre appli, validée par Vuthy le 09/12) : catégorie, lieu, matériel (les pastilles de matériel y sont déplacées)
 const EX_EQ_PILLS = [["barre", "Barre"], ["halteres", "Haltères"], ["kettlebell", "Kettlebell"], ["poulie", "Poulie"], ["machine", "Machine"], ["elastique", "Élastique"], ["corps", "Poids du corps"], ["autre", "Autre"]];
 const EX_CATS = [[null, "Tout"], ["muscu", "Musculation"], ["calisthenie", "Poids du corps"], ["cardio", "Cardio"], ["hiit", "HIIT / circuit"], ["mobilite", "Mobilité"], ["halterophilie", "Haltérophilie"], ["sports", "Sports"]];
 const EX_LIEUX = [[null, "Partout"], ["salle", "Salle"], ["maison", "🏠 Maison"], ["sans", "Sans matériel"]];

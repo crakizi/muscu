@@ -47,9 +47,10 @@ async def web_part():
       async def A(x): return await J(f"(() => {{ {x}; return 1; }})()")
       async def txt(sel="#app"): return await pg.inner_text(sel) if await pg.locator(sel).count() else ""
       async def click(sel, wait=250): await pg.click(sel); await pg.wait_for_timeout(wait)
+      LIGNES = "[...document.querySelectorAll('.svrw[data-i=\"0\"] .svrow')].filter(r => !/^Échauffement/.test(r.getAttribute('aria-label'))).length"
       async def shot(n): await pg.screenshot(path=SH + n)
       await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
-      await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()"); await pg.reload(); await pg.wait_for_timeout(600)
+      await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed(); Store.set('profile', Object.assign({}, Store.get('profile', {}), { voiceAsked: true }))"); await pg.reload(); await pg.wait_for_timeout(600)
       keys0 = await J("Store.ids('').sort()"); doc0 = await J("Store.get('program', {})"); P0 = await J("(() => { const P = program(); delete P['Séance libre']; return P; })()")
       names0 = list(P0.keys())
 
@@ -60,10 +61,10 @@ async def web_part():
       nxt = await J("progNext().name"); exp = [n for n in names0 if P0[n]["ex"]]; exp = exp[(exp.index(last) + 1) % len(exp)] if last in exp else exp[0]
       check("Séance : la prochaine séance dans l'ordre (après la dernière faite)", nxt == exp, [last, nxt, exp])
       check("Séance : nom du programme en haut (un tap pour changer), carte « Prochaine séance » + Commencer", await pg.locator(".pchip").count() == 1 and "Mon programme" in t and "prochaine séance" in t.lower() and await pg.locator(".phero [data-act=startW]").count() == 1, t[:200])
-      check("Séance : « Changer de séance » replié", await pg.locator(".pchg").count() == 0)
-      await click(".plink")
-      ch = await J("[...document.querySelectorAll('.pchg button')].map(b => b.dataset.v)")
-      check("« Changer de séance » : toutes les séances + Séance libre", ch == names0 + ["Séance libre"], ch)
+      check("Séance : « Changer de séance » replié", await pg.locator(".svcard").count() == 0)
+      await click(".svline[data-act=pChg]")
+      ch = await J("[...document.querySelectorAll('.svcard [data-act=startW]')].map(b => b.dataset.v)")
+      check("« Changer de séance » : toutes les autres séances + Séance libre", ch == [n for n in names0 if n != nxt] + ["Séance libre"], ch)
       check("rien n'est écrit dans les données tant qu'on ne touche à rien", "progs" not in await J("Store.get('program', {})"))
       await shot("b1-seance.png")
 
@@ -73,7 +74,7 @@ async def web_part():
       check("Mes programmes : « Mon programme » actif en haut, Découvrir des programmes", await J("S.tab") == "progs" and "programme actif" in t.lower() and "Mon programme" in t and "Découvrir des programmes" in t, t[:160])
       check("onglet Séance allumé dans Mes programmes", await J("document.querySelector('#nav .on')?.dataset.v") == "workout")
       await click("button[data-v=explore]")
-      cards = await J("[...document.querySelectorAll('.xrow')][0].innerText")
+      cards = await J("[...document.querySelectorAll('.xrow')].find(r => r.querySelector('[data-v^=\"cat:\"]')).innerText")
       check("Explorer › Programmes : Fait pour moi + le catalogue (Full Body 3 j, Haut / Bas 4 j, PPL 6 j, Full Body 2 j)", all(x in cards for x in ["Fait pour moi", "Full Body · 3 jours", "Haut / Bas · 4 jours", "Push / Pull / Legs · 6 jours", "Full Body · 2 jours"]), cards)
       await click(".xcard[data-v='cat:hb4']")
       t = await txt()
@@ -101,7 +102,7 @@ async def web_part():
       await A("ACT.startW({ dataset: { v: 'Haut A' } })"); await pg.wait_for_timeout(200)
       check("séance : fourchette de la séance (bench 6-8, rowing 8-10)", await J("[repRange('bench_press'), repRange('row_neutral_close')]") == [[6, 8], [8, 10]])
       check("séance : repos de la séance (2 min 30 au développé couché)", await J("restDefault('bench_press')") == 150)
-      check("séance : repère « Série 1/3 »", "Série 1/3" in await txt())
+      check("séance : les 3 séries de la fiche, une ligne chacune", await J(LIGNES) == 3, await J(LIGNES))
       await A("updW(w => { w.ex[0].sets.push({ w: 60, r: 8, rir: 2, wu: false, t: Date.now() }); w.ex.splice(5, 1); })")
       await A("finishLive(true)"); await pg.wait_for_timeout(300)
       doc3 = await J("Store.get('program', {})"); VH = next((k for k in doc3["progs"] if doc3["progs"][k].get("from") == "hb4"), "cat_hb4"); R3 = doc3["progs"][VH]
@@ -109,6 +110,7 @@ async def web_part():
       check("… et le catalogue garde l'original", len(await J("progCatSessions(progCat('hb4'))['Haut A'].ex")) == 6 and len(await J("program()['Haut A'].ex")) == 5)
       check("dernière utilisation : lue dans les séances", await J(f"progUsed('{VH}')") > 0)
       # Mes programmes : liste triée, créations
+      await click(".finbtns button:last-child")  # « Terminé » : le bilan couvre l'écran (lot 2)
       await click("#nav [data-v=workout]"); await click(".pchip")
       rows = await J("[...document.querySelectorAll('.prow')].map(r => r.dataset.id)")
       check("liste : l'actif en haut, les autres avec « Activer »", rows == ["mine"] and await pg.locator(".prow [data-act=progAct]").count() == 1, rows)
@@ -172,7 +174,7 @@ async def web_part():
       await click(".padv summary")
       t = await txt()
       check("Réglages avancés (repliés) : Noter le RIR, Décharge, Reps chaque semaine, Échauffement auto, Jours fixes", all(x in t for x in ["Noter le RIR", "Décharge", "Reps chaque semaine", "Échauffement auto", "Jours fixes"]))
-      await click("[data-act=peAdv][data-k=rir]"); await click("[data-act=peAdv][data-k=deload]"); await click("[data-act=peEvery][data-v='-1']"); await click("[data-act=peEvery][data-v='-1']"); await click("[data-act=peEvery][data-v='-1']")
+      await click("[data-act=peAdv][data-k=rirOn]"); await click("[data-act=peAdv][data-k=deload]"); await click("[data-act=peEvery][data-v='-1']"); await click("[data-act=peEvery][data-v='-1']"); await click("[data-act=peEvery][data-v='-1']")
       await click("[data-act=peWave][data-v=prog]")
       await shot("b5-reglages-avances.png")
       await click("[data-act=peSave]", 400)
@@ -180,7 +182,7 @@ async def web_part():
       check("Enregistrer un programme du catalogue = « ma version » dans Mes programmes", len(ids) == 1 and doc5["progs"][ids[0]]["name"] == "Full Body · 3 jours (ma version)" and doc5["progs"][ids[0]]["src"] == "perso", ids)
       R5 = doc5["progs"][ids[0]] if ids else {}
       check("… séances dans l'ordre, séance ajoutée, plan série par série gardé", list(R5.get("sessions", {}).keys()) == ["Full Body B", "Séance C"] and R5["sessions"]["Séance C"]["plan"]["face_pull"][-1]["t"] == "d" and R5["sessions"]["Séance C"]["rest"]["face_pull"] == 90)
-      check("… réglages : RIR non, décharge toutes les 3 semaines, Progressif, 4 jours", R5.get("adv", {}).get("rir") is False and R5["adv"]["deload"] is True and R5["adv"]["every"] == 3 and R5["adv"]["wave"] == "prog" and R5.get("days") == 4, R5.get("adv"))
+      check("… réglages : RIR allumé (éteint au départ), décharge toutes les 3 semaines, Progressif, 4 jours", R5.get("adv", {}).get("rirOn") is True and R5["adv"]["deload"] is True and R5["adv"]["every"] == 3 and R5["adv"]["wave"] == "prog" and R5.get("days") == 4, R5.get("adv"))
       await A(f"progActivate('{ids[0]}')")
       await A(f"(() => {{ const d = clone(Store.get('program')); d.progs['{ids[0]}'].actAt = addDays(todayKey(), -14); Store.set('program', d); }})()")
       check("semaine 3 : décharge programmée (toutes les 3 semaines)", await J("[progWeekNow(), isDeload()]") == [3, True])
@@ -188,8 +190,8 @@ async def web_part():
       await A(f"(() => {{ const d = clone(Store.get('program')); d.progs['{ids[0]}'].actAt = todayKey(); Store.set('program', d); }})()")
       check("Progressif semaine 1 : +2 reps", await J("(() => { const b = repRangeBase('rdl'); const r = repRange('rdl'); return r[0] - b[0]; })()") == 2)
       await A("ACT.startW({ dataset: { v: 'Séance C' } }); ACT.tab({ dataset: { v: 'workout' } })"); await pg.wait_for_timeout(200)
-      check("RIR désactivé dans le programme : pas de pastilles RIR en séance", await pg.locator("[data-act=dRir]").count() == 0 and await pg.locator("[data-act=dWu]").count() >= 1)
-      check("série par série en séance : « Série 1/5 »", "Série 1/5" in await txt(), [await J("progSetHint(liveWorkout(), liveWorkout().ex[0].id, 0)"), await J("liveWorkout().ex.map(e => e.id)"), (await txt())[:400]])
+      await click(".svrw[data-i='0'][data-r='0'] [data-act=svCell]"); check("RIR allumé dans ce programme : la ligne RIR est sur le clavier", await pg.locator(".svpad").count() == 1 and await pg.locator(".svpad .svrir").count() == 1)
+      check("série par série en séance : les 5 séries du plan", await J(LIGNES) == 5, await J(LIGNES))
       await A("ACT.cancelW ? (liveWorkout() && Store.del(liveWorkout()._id)) : 0"); await pg.wait_for_timeout(200)
       # jours fixes
       wd = await J("(new Date().getDay() + 6) % 7")

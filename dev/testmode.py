@@ -92,21 +92,17 @@ async def main():
 
       # ===== la carte du Profil =====
       await A("S.tab = 'profile'; render(); window.scrollTo(0, 0)"); await pg.wait_for_timeout(150)
-      check("Profil : la carte « Mon app sert à » juste après l'en-tête, avant « Séance »",
-            await J("(c => !!c && c.previousElementSibling && c.previousElementSibling.classList.contains('profhead') && [...document.querySelectorAll('#app .appmode ~ .card h2')].some(h => h.textContent === 'Séance'))(document.querySelector('#app .appmode'))") is True)
-      check("Profil : titre « Mon app sert à »", (await txt(".appmode h2")).strip() == "Mon app sert à", await txt(".appmode h2"))
-      chips = await J("[...document.querySelectorAll('.appmode .chip')].map(c => [c.textContent, c.dataset.act, c.dataset.v, c.classList.contains('on'), c.getAttribute('aria-pressed')])")
-      check("Profil : 3 pastilles « 🥗 Nutrition », « Les deux », « 🏋️ Muscu », « Les deux » choisie",
-            chips == [["🥗 Nutrition", "setAppMode", "nutri", False, "false"], ["Les deux", "setAppMode", "both", True, "true"], ["🏋️ Muscu", "setAppMode", "muscu", False, "false"]], chips)
-      check("Profil : la petite ligne grise", (await txt(".appmode p")).strip() == "Ça change ce que tu vois sur l'Accueil et dans le Profil. Tes données sont gardées.", await txt(".appmode p"))
-      check("Profil : pas de bouton Enregistrer dans la carte", await pg.locator(".appmode [data-act=saveProfile]").count() == 0 and await pg.locator(".appmode button").count() == 3)
-      check("Profil : même look que les pastilles « Objectif » (chips / chip on)", await J("document.querySelector('.appmode .chips') !== null && getComputedStyle(document.querySelector('.appmode .chip.on')).backgroundColor === getComputedStyle(document.querySelector('[data-act=setGoal].on')).backgroundColor") is True)
+      check("Profil : « Je m'en sers pour », dernière ligne, le choix à droite", await J("(r => [r.querySelector('.rgl').innerText, r.querySelector('.rgv').innerText])(document.querySelector('.rglrow[data-id=mode]'))") == ["Je m'en sers pour", "Les deux"])
+      await pg.click(".rglrow[data-id=mode] .rgl"); await pg.wait_for_timeout(120)
+      chips = await J("[...document.querySelectorAll('.rglsub [data-act=setAppMode]')].map(c => [c.textContent, c.dataset.v, c.getAttribute('aria-checked')])")
+      check("Profil : 3 choix sous la ligne, « Les deux » choisi", chips == [["Nutrition", "nutri", "false"], ["Les deux", "both", "true"], ["Muscu", "muscu", "false"]], chips)
+      check("Profil : la petite ligne grise", "Tes données sont gardées" in await txt(".rgpage"))
       prof0 = await J("(p => { delete p.appMode; return p; })(JSON.parse(JSON.stringify(Store.get('profile', {}))))")
       await shot("profil", "S.tab = 'profile'; render(); window.scrollTo(0, document.querySelector('.profhead').getBoundingClientRect().top + scrollY - 70)")
-      await A("S.tab = 'profile'; render(); window.scrollTo(0, 0)")
-      await pg.click(".appmode [data-v=nutri]"); await pg.wait_for_timeout(150)
+      await A("S.tab = 'profile'; S.rgO = 'mode'; render(); window.scrollTo(0, 0)")
+      await pg.click("[data-act=setAppMode][data-v=nutri]"); await pg.wait_for_timeout(150)
       check("Profil : toucher « 🥗 Nutrition » enregistre tout de suite (appMode = « nutri »)", await J("[profile().appMode, appMode()]") == ["nutri", "nutri"], await J("profile().appMode"))
-      check("Profil : la pastille « 🥗 Nutrition » est choisie", await J("[...document.querySelectorAll('.appmode .chip.on')].map(c => c.dataset.v)") == ["nutri"])
+      check("Profil : « Nutrition » se lit à droite, les lignes de sport sont cachées", "Nutrition" in await txt(".rglrow[data-id=mode] .rgv") and await pg.locator(".rglrow[data-id=salle]").count() == 0)
       check("Profil : le reste du profil ne bouge pas", await J("(p => { delete p.appMode; return p; })(JSON.parse(JSON.stringify(Store.get('profile', {}))))") == prof0)
       check("Profil : l'app reste sur le Profil", await J("S.tab") == "profile")
 

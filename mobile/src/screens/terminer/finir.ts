@@ -6,6 +6,7 @@ import { call } from '@/data/bridge';
 import { Chrono } from '@/data/chrono';
 import { Ended, endedText } from '@/data/ended';
 import { Haptics } from '@/data/feel';
+import { tr } from '@/data/i18n';
 import { Effacee, FinSeance, fsGo, winFin } from '@/data/fin-seance';
 import { DayRecords } from '@/data/record-fx';
 import type { DayRec } from '@/data/records-live';
@@ -25,10 +26,10 @@ export async function finir(o: { name: string; recs: DayRec[]; at?: number; back
     const d = r.id && !r.past ? await winFin(r.id).catch(() => null) : null;
     if (o.back && router.canGoBack()) router.back();
     if (d) {
-      FinSeance.set({ d, msg: '', lines: r.lines, undoUntil: Date.now() + r.undoMs }); VoiceOffer.check(-1); // la voix du coach attend « Terminé »
+      FinSeance.set({ d, msg: '', lines: r.lines, undoUntil: Date.now() + r.undoMs, full: r.full }); VoiceOffer.check(-1); // la voix du coach attend « Terminé »
       setTimeout(() => router.push('/fin-seance' as never), o.back ? 450 : 0); return true;
     }
-    Ended.show(endedText(r.kcal, false, o.name));
+    Ended.show(r.full ? tr('Pas encore enregistrée : stockage de l’appareil plein.') : endedText(r.kcal, false, o.name));
     if (o.recs.length) { DayRecords.set({ name: o.name, recs: o.recs }); setTimeout(() => router.push('/records-jour' as never), 450); }
     VoiceOffer.check(o.recs.length ? -1 : 900); return true;
   } catch { return false; } finally { busy = false; }

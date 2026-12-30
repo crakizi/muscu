@@ -2,7 +2,7 @@
 # en trois parties Moi / Progrès / Communauté. Cahier privé « cahier-profil-communaute » (maquettes tour3/m26, tour2/m1, m2, m5, m6).
 # Lancer depuis dev/ après `python3 build.py --local` : python3 testprofilonglet.py
 import asyncio, json, os, subprocess, time
-D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8841")); SH = f"{D}/shots/profilonglet/"; os.makedirs(SH, exist_ok=True)
+D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8896")); SH = f"{D}/shots/profilonglet/"; os.makedirs(SH, exist_ok=True)
 CHROME = os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None)
 RES = {"ok": 0, "bad": []}
 def check(name, cond, info=""):
@@ -49,11 +49,19 @@ async def main():
       check("la bonne nouvelle est la carte foncée", await J("document.querySelector('.pfnews').classList.contains('ds-hero')"))
       check("aucun prénom inventé", await J("document.querySelector('.pfname').textContent.trim()") == "Ma semaine")
       h2 = await J(H2)
-      keep = ["Mon entraînement", "Séance", "Nutrition", "Objectif", "Mes infos", "Apparence"]
-      check("rien de perdu : les cartes du Profil sont toutes là", all(k in h2 for k in keep), [k for k in keep if k not in h2])
+      li = await J("[...document.querySelectorAll('.rgpage .rgl b')].map(b => b.textContent.trim())")  # lot 3 : des lignes courtes, les réglages sont derrière la roue
+      keep = ["Objectif", "Mon poids", "Mes infos", "Bilan de la semaine", "Check-ins", "Mon entraînement", "Ma salle", "Mes douleurs", "Mon profil nutrition", "Je m'en sers pour"]
+      check("rien de perdu : les lignes du Profil sont toutes là", all(k in li for k in keep), [k for k in keep if k not in li])
+      await click(".pfhd [data-act=rglOpen]")
+      check("la roue du Profil ouvre Réglages, onglet Profil allumé", await J("S.tab") == "reglages" and await J(lit) == "profile")
+      li = await J("[...document.querySelectorAll('.rgpage .rgl b')].map(b => b.textContent.trim())")
+      check("rien de perdu : Séance, Nutrition et Apparence sont dans Réglages", all(k in li for k in ["Séance", "Nutrition", "Apparence"]), li)
+      await click("[data-act=rglBack]"); check("‹ de Réglages revient au Profil", await J("S.tab") == "profile")
+      for part in ["progress", "amis"]:
+        await A(f"ACT.tab({{ dataset: {{ v: '{part}' }} }})"); await click(".pfhd [data-act=rglOpen]"); ok = await J("S.tab") == "reglages"
+        await click("[data-act=rglBack]"); check(f"la roue s'ouvre aussi depuis {part}, et ‹ y revient", ok and await J("S.tab") == part, await J("S.tab"))
+      await click("#nav [data-v=profile]")
       check("rien de perdu : l'en-tête du profil et ses 4 chiffres", await J("document.querySelectorAll('.profhead .pstats > div').length") == 4)
-      ph = await J("document.querySelector('.profhead').innerText")
-      check("rien de perdu : Bilan, Check-ins, Mon poids", all(w in ph for w in ["Bilan de la semaine", "Check-ins", "Mon poids"]))
       await shot("1-moi.png")
 
       # ---------- le mois ----------
@@ -143,16 +151,16 @@ async def main():
       # ---------- « Mon app sert à » ----------
       setm = lambda m: f"Store.set('profile', Object.assign({{}}, profile(), {{ appMode: '{m}' }})); S.tab = 'profile'; render()"
       await A(setm("nutri"))
-      h2 = await J(H2); tiles = await J("[...document.querySelectorAll('.pstats span')].map(s => s.textContent.trim())")
-      check("nutrition seulement : aucune carte sport", "Mon entraînement" not in h2 and "Séance" not in h2, h2)
+      h2 = await J("[...document.querySelectorAll('.rgpage .rgl b, .rgpage .rgh')].map(b => b.textContent.trim())"); tiles = await J("[...document.querySelectorAll('.pstats span')].map(s => s.textContent.trim())")
+      check("nutrition seulement : aucune carte sport", "Mon entraînement" not in h2 and "Ma salle" not in h2 and "Sport" not in h2, h2)
       check("nutrition seulement : pas de chiffre de séances", "séances" not in tiles, tiles)
-      check("nutrition seulement : cartes nutrition gardées", "Nutrition" in h2 and "Objectif" in h2)
+      check("nutrition seulement : cartes nutrition gardées", "Mon profil nutrition" in h2 and "Objectif" in h2)
       await shot("5-moi-nutrition.png")
       await A(setm("muscu"))
-      h2 = await J(H2); tiles = await J("[...document.querySelectorAll('.pstats span')].map(s => s.textContent.trim())")
-      check("sport seulement : aucune carte nutrition", "Nutrition" not in h2 and "Objectifs selon le jour" not in h2, h2)
+      h2 = await J("[...document.querySelectorAll('.rgpage .rgl b, .rgpage .rgh')].map(b => b.textContent.trim())"); tiles = await J("[...document.querySelectorAll('.pstats span')].map(s => s.textContent.trim())")
+      check("sport seulement : aucune carte nutrition", "Nutrition" not in h2 and "Mon profil nutrition" not in h2, h2)
       check("sport seulement : pas de jours notés", "jours notés" not in tiles, tiles)
-      check("sport seulement : cartes sport gardées", "Mon entraînement" in h2 and "Séance" in h2)
+      check("sport seulement : cartes sport gardées", "Mon entraînement" in h2 and "Ma salle" in h2)
       await A(setm("both"))
 
       # ---------- lot 2 : les rangs, sans le calcul ----------
@@ -191,8 +199,8 @@ async def main():
       await shot("8-mon-rang.png")
       await A("document.querySelector('[data-act=rgHide]').click()", 400)
       check("Cacher les rangs : plus rien dans Moi", await J("S.pfSub") is None and await J("!document.querySelector('.pfme .rgline, .pfme .rgbadge')"))
-      check("les revoir : Apparence › Rangs « Cachés »", await J("(document.querySelector('.rgset .chip') || {}).textContent") == "Cachés")
-      await A("document.querySelector('.rgset .chip').click()")
+      check("les revoir : Apparence › Rangs « Cachés »", await J("(rgGo('apparence'), rgFind('rangs').on)") is False)
+      await A("document.querySelector('.rglrow[data-id=rangs] [data-act=rgSw]').click(); S.tab = 'profile'; render()")
       check("Rangs « Affichés » : la ligne revient", await J("!!document.querySelector('.pfme .rgline')"))
 
       # ---------- corrections après la vérification du 29/12 ----------
@@ -222,7 +230,7 @@ async def main():
       check("muscu seule : l'accès est aussi en bas de la Cuisine", await J("!!document.querySelector('#app .pfpnut')"))
       await A(setm("both") + "; ACT.tab({ dataset: { v: 'today' } })", 400)
       check("les deux : pas de bouton en plus dans le Journal (la carte reste dans Moi)", await J("!document.querySelector('#app .pfpnut')"))
-      check("« Mon app sert à » ne dit plus « seulement l'Accueil »", "Profil" in await J("appModeCardHTML()") and "seulement" not in await J("appModeCardHTML()"))
+      check("« Je m'en sers pour » ne dit plus « seulement l'Accueil »", "dans le Profil" in await J("profilLignesHTML()") and "seulement" not in await J("profilLignesHTML()"))
       await A(setm("both"))
       # 7. la séance en cours ne fait pas la bonne nouvelle
       await A("const w = workouts().filter(w => !w.live)[0]; const id = w.ex.find(e => mtOf(e.id) === 'wr').id; Store.set('w-live', { name: 'x', start: Date.now() - 60000, live: true, ex: [{ id, sets: [{ w: 300, r: 5 }] }] })")

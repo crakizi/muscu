@@ -236,7 +236,7 @@ function recupErrTxt(t, name, lu) { // lu : la lecture a été essayée et n'a r
 function recupText(text, name) {
   const I = S.imp || (S.imp = { step: 1 }); I.file = name || ""; I.err = I.errSub = null; I.map = null; I.plan = null; I.fix = null; I.dr = null; I.more = false; I.weirdSkip = false; S.impItems = null;
   const t = String(text || "");
-  if (/^\s*[{[]/.test(t) && typeof DON !== "undefined" && DON.unpack(t)) { I.err = "C'est une sauvegarde de l'app"; I.errSub = "Pour la remettre : Profil › Mes données › « Restaurer »."; I.step = 1; S.tab = "recup"; render(); return false; }
+  if (/^\s*[{[]/.test(t) && typeof DON !== "undefined" && DON.unpack(t)) { I.err = "C'est une sauvegarde de l'app"; I.errSub = "Pour la remettre : Réglages › Compte et données › « Restaurer »."; I.step = 1; S.tab = "recup"; render(); return false; }
   const bad = recupErrTxt(t, I.file); if (bad) { [I.err, I.errSub] = bad; I.step = 1; S.tab = "recup"; S.sheet = null; window.scrollTo(0, 0); render(); return false; } // PDF, image, Excel, zip : jamais lus comme un tableau
   const R = IMP.read(t); I.R = I.R0 = R; // la lecture devinée reste en mémoire le temps de l'assistant (« Corriger », « Remettre comme deviné »)
   if (R.ok) { I.step = 2; recupPlan(); } // deviné : droit à l'aperçu, appli connue ou tableau

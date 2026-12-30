@@ -111,7 +111,7 @@ function donPlanSheet() {
   const lines = [P.add.length ? `<p class="sm" style="margin:0 0 6px"><b>${donCount(P.add)}</b> à ajouter.</p>` : "",
     n ? `<p class="sm" style="margin:0 0 6px">${n} élément${n > 1 ? "s" : ""} différent${n > 1 ? "s" : ""} de ce que tu as maintenant (${esc(P.diff.slice(0, 2).map(k => donLabel(k, Store.get(k))).join(", "))}${n > 2 ? "…" : ""}) : ta version est gardée.</p>` : "",
     P.same.length ? `<p class="xs mut" style="margin:0 0 6px">${P.same.length} déjà dans l'app, identique${P.same.length > 1 ? "s" : ""}.</p>` : "",
-    P.cle ? `<p class="xs mut" style="margin:0 0 6px">Par sécurité, les clés écrites dans le fichier ne sont pas reprises : remets-les dans Profil si besoin.</p>` : ""].join("");
+    P.cle ? `<p class="xs mut" style="margin:0 0 6px">Par sécurité, les clés écrites dans le fichier ne sont pas reprises : remets-les dans Réglages si besoin.</p>` : ""].join("");
   const none = !P.add.length && !n;
   return `<div><h2 style="margin:0 0 2px">Restaurer la sauvegarde${esc(date)}</h2><p class="xs mut" style="margin:0 0 12px">Rien de ce que tu as déjà n'est effacé sans te le demander.</p>
     ${none ? `<p class="sm">Tout est déjà dans l'app.</p>` : lines}

@@ -1,8 +1,8 @@
 // Fiche exercice › Historique (bloc 3, livraison C, maquette corrigée du 03/12, réponses de Vuthy du 03/12) : calculs seulement.
 // 1. courbe par période (1M · 3M · 1A · Tout) et par mesure (1RM estimé · Charge max · Volume ; une seule courbe hors poids × reps),
 //    avec la valeur de la dernière séance et l'évolution sur la période ;
-// 2. records personnels de tous les temps (charge max, reps max, volume max série et séance, comme Liftoff et Caliber) ;
-// 3. meilleure charge par nombre de reps (idée de StrengthLog) : « 6 reps » = la charge la plus lourde pour 6 reps OU PLUS (choix de Vuthy).
+// 2. records personnels de tous les temps (charge max, reps max, volume max série et séance, comme d'autres applis) ;
+// 3. meilleure charge par nombre de reps (idée d'une autre appli) : « 6 reps » = la charge la plus lourde pour 6 reps OU PLUS (choix de Vuthy).
 // L'écran : exHistHTML (core.js). Mêmes règles et mêmes cas que l'app iPhone : mobile/src/data/history.ts
 // (cas communs : mobile/src/data/history.cases.json ; tests : dev/testhistoc.py et history.test.ts).
 // rows = les séances de l'exercice, plus récente d'abord : [{ date, wid?, sets: [{ w, r, sec?, km? }] }] (séries de travail, ou stats),

@@ -1,7 +1,11 @@
 {
  "_note": "Textes qui restent volontairement identiques au français dans une langue (mots de salle internationaux, unités, noms propres). Le test i18n_test.py les accepte ; tout autre texte identique au français fait échouer la livraison.",
  "en-GB": [
-  "catalogue"
+  "catalogue",
+  "vibration"
+ ],
+ "en-US": [
+  "vibration"
  ],
  "*": [
   "kg",
@@ -327,7 +331,8 @@
   "🔔 Notifications",
   "Public Health England. 2021. McCance and Widdowson's Composition of foods integrated dataset (CoFID).",
   "Contains public sector information licensed under the Open Government Licence v3.0.",
-  "Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0, Deutsche Nährstoffdatenbank. Karlsruhe."
+  "Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0, Deutsche Nährstoffdatenbank. Karlsruhe.",
+  "+{0} min"
  ],
  "en": [
   "Bronze",
@@ -397,7 +402,17 @@
   "Whisky",
   "{0} gal",
   "Format",
-  "Transparent"
+  "Transparent",
+  "Long",
+  "Recomposition",
+  "recomposition",
+  "Simple",
+  "simple",
+  "Version {0}",
+  "Version {s}",
+  "+{0} rep",
+  "+{0} reps",
+  "{0} reps ({1})"
  ],
  "es": [
   "Miel",
@@ -493,7 +508,12 @@
   "§Crunch",
   "§Thruster",
   "Pull-through",
-  "variante de {s}"
+  "variante de {s}",
+  "Simple",
+  "simple",
+  "+{0} rep",
+  "+{0} reps",
+  "{0} reps ({1})"
  ],
  "es-MX": [
   "Tortilla española",
@@ -644,7 +664,9 @@
   "Safran",
   "Tempeh",
   "Format",
-  "Transparent"
+  "Transparent",
+  "Version {0}",
+  "Version {s}"
  ],
  "it": [
   "record",

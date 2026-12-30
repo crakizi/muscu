@@ -4,10 +4,10 @@ import { isLb, wNum } from './unites.ts';
 export type SoundId = 'classique' | 'gong' | 'cloche' | 'bip' | 'carillon';
 export type SndCfg = {
   off: boolean; alert: 'son' | 'vibr'; sound: SoundId; vol: 'faible' | 'moyen' | 'fort'; count: boolean; voice: boolean; voiceAsked: boolean;
-  setSnd: boolean; setVib: boolean; recSnd: boolean; recVib: boolean; btnVib: boolean;
+  setSnd: boolean; setVib: boolean; recSnd: boolean; recVib: boolean; btnVib: boolean; restVib: boolean;
 };
 export const SOUNDS: SoundId[] = ['classique', 'gong', 'cloche', 'bip', 'carillon'];
-export const SND0: SndCfg = { off: false, alert: 'son', sound: 'classique', vol: 'moyen', count: false, voice: false, voiceAsked: false, setSnd: false, setVib: true, recSnd: true, recVib: true, btnVib: true };
+export const SND0: SndCfg = { off: false, alert: 'son', sound: 'classique', vol: 'moyen', count: false, voice: false, voiceAsked: false, setSnd: false, setVib: true, recSnd: true, recVib: true, btnVib: true, restVib: true };
 // jamais au maximum : le son de l'app reste sous la musique (qui baisse un instant, « duck »)
 export const VOL = { faible: 0.35, moyen: 0.6, fort: 0.9 } as const;
 
@@ -16,7 +16,7 @@ export function sndFrom(x: unknown, old?: { restAlert?: 'son' | 'vibr' | null; r
   const o = (x && typeof x === 'object' ? x : {}) as Partial<SndCfg>, c = { ...SND0 };
   if (!x && old) { if (old.restAlert) c.alert = old.restAlert; if (old.recSnd === false) c.recSnd = false; if (old.recVib === false) c.recVib = false; return c; }
   const b = (k: keyof SndCfg) => { if (typeof o[k] === 'boolean') (c as Record<string, unknown>)[k] = o[k]; };
-  (['off', 'count', 'voice', 'voiceAsked', 'setSnd', 'setVib', 'recSnd', 'recVib', 'btnVib'] as const).forEach(b);
+  (['off', 'count', 'voice', 'voiceAsked', 'setSnd', 'setVib', 'recSnd', 'recVib', 'btnVib', 'restVib'] as const).forEach(b);
   if (o.alert === 'vibr' || o.alert === 'son') c.alert = o.alert;
   if (o.sound && SOUNDS.includes(o.sound)) c.sound = o.sound;
   if (o.vol && o.vol in VOL) c.vol = o.vol;
@@ -49,18 +49,25 @@ export type NotifData = {
 export type Planned = { id: string; at: number; title: string; body: string; kind: 'relance' | 'rappel' | 'frigo' };
 const N_SORTIR = 10; // au plus 10 « à sortir du congélateur » à la fois
 // tous les identifiants qu'on programme : ceux qui ne sont plus dans le plan sont annulés (notifs.ts)
-export const NOTIF_IDS = ['muscu-relance', ...[0, 1, 2, 3, 4, 5, 6].flatMap(k => [`muscu-rappel-${k}`, `muscu-frigo-${k}`]), ...Array.from({ length: N_SORTIR }, (_, k) => `muscu-sortir-${k}`)];
+const N_RELANCE = 14; // 1 semaine, 2 semaines, puis 12 mois (iOS garde 64 notifications programmées au plus)
+export const NOTIF_IDS = ['muscu-relance', ...Array.from({ length: N_RELANCE - 1 }, (_, k) => `muscu-relance-${k + 2}`), ...[0, 1, 2, 3, 4, 5, 6].flatMap(k => [`muscu-rappel-${k}`, `muscu-frigo-${k}`]), ...Array.from({ length: N_SORTIR }, (_, k) => `muscu-sortir-${k}`)];
 const DAY = 86400000;
 const at = (base: Date, addDays: number, h: string) => { const [hh, mm] = h.split(':').map(Number); const d = new Date(base); d.setDate(d.getDate() + addDays); d.setHours(hh || 0, mm || 0, 0, 0); return d.getTime(); };
+// Réglages, lot 3 (28/12) : 1 semaine, 2 semaines, 1 mois, puis chaque mois. Des messages gentils, jamais culpabilisants.
 export const RELANCE_TXT = 'Ça fait une semaine. On reprend en douceur ?';
-// Cahier du 10/12 § 4.2-4.3 et choix 3 : la relance une seule fois, 7 jours après la dernière séance, à 18 h ; les rappels sur les
+export const RELANCES = [RELANCE_TXT, 'Une petite séance cette semaine ? Même courte, elle compte.', 'Ça fait un mois. On repart léger, à ton rythme ?'];
+export const RELANCES_MOIS = ['Quand tu veux, ta séance est prête.', 'Envie de bouger ? Vingt minutes suffisent pour reprendre.', 'On repart doucement, avec des charges légères ?'];
+const plusMois = (t: number, n: number) => { const d = new Date(t), j = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(j, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return at(d, 0, '18:00'); }; // 31 janvier + 1 mois = 28 février
+// Cahier du 10/12 § 4.2-4.3, changé le 28/12 : les relances partent de la dernière séance, à 18 h (une séance faite les remet à zéro) ; les rappels sur les
 // 7 prochains jours, jamais un jour où la séance est déjà faite, et plus aucun après une semaine sans séance (la relance suffit).
 export function planNotifs(d: NotifData | null, now: number): Planned[] {
   if (!d || d.off) return [];
   const out: Planned[] = [], base = new Date(now);
   if (d.sel.relance && d.last > 0) {
-    const t = at(new Date(d.last), 7, '18:00');
-    if (t > now) out.push({ id: 'muscu-relance', at: t, title: 'Muscu', body: RELANCE_TXT, kind: 'relance' });
+    for (let k = 0; k < N_RELANCE; k++) {
+      const t = k < 2 ? at(new Date(d.last), 7 * (k + 1), '18:00') : plusMois(d.last, k - 1);
+      if (t > now) out.push({ id: k ? `muscu-relance-${k + 1}` : 'muscu-relance', at: t, title: 'Muscu', body: RELANCES[k] ?? RELANCES_MOIS[(k - 3) % RELANCES_MOIS.length], kind: 'relance' });
+    }
   }
   const quiet = d.last > 0 && now - d.last > 7 * DAY;
   if (d.sel.rappel && !quiet) {

@@ -10,7 +10,7 @@ export type Item = Txt | (Any & { t: 'c'; x: number; y: number; r: number; fill:
   // image : toujours le premier élément. bw = noir et blanc
 export type Img = Any & { t: 'i'; src: string; bw: boolean; x: number; y: number; w: number; h: number; ill?: boolean }; // ill : un dessin posé sur le fond (le personnage), pas une photo qui le remplace
 export type Draw = { w: number; h: number; bg: Col | null; items: Item[] };
-export type DrawOpt = { sq?: boolean; tr?: boolean; bw?: boolean; who?: string; photo?: { src: string; w: number; h: number; x: number; y: number; z: number } | null; ill?: { src: string; w: number; h: number } | null }; // carré, fond transparent, noir et blanc, nom écrit, photo (couverture)
+export type DrawOpt = { sq?: boolean; tr?: boolean; bw?: boolean; ronds?: boolean; who?: string; photo?: { src: string; w: number; h: number; x: number; y: number; z: number } | null; ill?: { src: string; w: number; h: number } | null }; // carré, fond transparent, noir et blanc, nom écrit, photo (couverture)
 export type Modele = { id: string; name: string; draw: (c: Card, o: DrawOpt) => Draw; for?: Card['k'] }; // for : modèle réservé à ce style de carte ; sinon au choix
 
 export const cdR = (v: number) => Math.round(v * 100) / 100;

@@ -3,7 +3,17 @@
 // Décidé avec Vuthy le 29/11 : une durée de BASE par exercice (gros 2 min 30, petits 1 min 45, échauffement 1 min), réglable dans la
 // fiche exercice et gardée dans les données synchronisées (program.rest) ; −15 s / +15 s ne valent que pour le repos en cours.
 const COMPOUND = new Set(["squat", "bench_press", "rdl", "leg_press", "hack_squat", "hip_thrust", "pull_up", "lat_pulldown_pron", "row_neutral_close", "row_pron_wide", "incline_press_machine", "chest_press", "db_incline_press", "shoulder_press", "dips", "bulgarian", "lunges", "db_row"]);
-const REST_BASE = { gros: 150, petit: 105 };
+// 28/12 (lot 3, Réglages › Séance › Repos) : Court, Normal (au départ) ou Long ; chaque durée se change (profile().restVals), la montée en
+// charge aussi. Une durée propre à un exercice (program.rest) ou au programme passe toujours avant.
+const REST_PROF = [["court", "Court", { gros: 90, petit: 90, monte: 60 }], ["normal", "Normal", { gros: 150, petit: 105, monte: 60 }], ["long", "Long", { gros: 180, petit: 120, monte: 60 }]];
+function restCfg(p = profile()) {
+  const v = p.restVals, b = REST_PROF.find(x => x[0] === p.restPro) || REST_PROF[1], n = (x, d) => (+x >= 15 && +x <= 600 ? Math.round(+x) : d);
+  const c = v && typeof v === "object" ? { gros: n(v.gros, b[2].gros), petit: n(v.petit, b[2].petit), monte: n(v.monte, b[2].monte) } : Object.assign({}, b[2]);
+  const same = REST_PROF.find(x => ["gros", "petit", "monte"].every(k => x[2][k] === c[k])); return Object.assign(c, { prof: same ? same[0] : "perso", nom: same ? same[1] : "À ta façon" });
+}
+const restWu = () => restCfg().monte; // après une série d'échauffement
+// une série cochée : le repos part, sauf si « Il part quand je coche » est coupé (le minuteur de la séance reste là pour le lancer)
+function restOnCheck(exId, wu) { if (profile().restAuto !== false) restStart(exId, wu); }
 const REST = { end: 0, total: 0, exId: null, iv: null };
 // gros (polyarticulaire) ou petit (isolation) ; une variante créée suit son exercice d'origine, sauf le pull-over (isolation)
 function restClass(exId) {
@@ -11,7 +21,7 @@ function restClass(exId) {
   const x = getEx(exId); if (x && x.parent && COMPOUND.has(x.parent) && !/pull-?over/i.test(x.name || "")) return "gros";
   return "petit";
 }
-const restBaseOf = exId => REST_BASE[restClass(exId)];
+const restBaseOf = exId => restCfg()[restClass(exId)];
 function restDefault(exId) { const v = (Store.get("program", {}).rest || {})[exId], b = v > 0 ? v : restBaseOf(exId); return +(typeof progRestOf === "function" ? progRestOf(exId, b) : b) || restBaseOf(exId); }
 // durée de base choisie dans la fiche : de 0:30 à 5:00, par pas de 15 s
 function setRest(exId, sec) {
@@ -29,7 +39,7 @@ function restArchiveOld() {
 }
 // (appelée juste après Store.init, à la fin de actions.js : avant, le Store n'a pas encore lu les données)
 function restStart(exId, warmup) {
-  const sec = warmup ? 60 : restDefault(exId);
+  const sec = warmup ? restWu() : restDefault(exId);
   REST.exId = exId; REST.total = sec; REST.end = Date.now() + sec * 1000; REST.done = false; restTick();
   clearInterval(REST.iv); REST.iv = setInterval(restTick, 250);
 }
@@ -75,7 +85,7 @@ document.addEventListener("visibilitychange", () => { wakeSync(); if (REST.end) 
 
 // ===================== CALCULATEUR DE DISQUES =====================
 // Décidé avec Vuthy le 29/11 : barre droite, barre EZ et Smith ; la charge notée compte la barre ; barre dessinée
-// (idée Liftin' / StrongLifts) sous le champ kg ; poids des barres réglés une fois (Profil → Séance), Smith sans valeur par défaut.
+// (idée d'autres applis) sous le champ kg ; poids des barres réglés une fois (Profil → Séance), Smith sans valeur par défaut.
 const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
 function platesFor(total, bar = 20) {
   const per = Math.round((total - bar) / 2 * 100) / 100; if (per < 0) return null; let r = per; const out = [];
@@ -110,7 +120,7 @@ function plateSVG(out) {
 function plateHTML(total, kind = "barre") {
   total = +String(total).replace(",", "."); if (!(total > 0)) return "";
   const bar = barKg(kind), lab = BAR_LABEL[kind] || "barre";
-  if (bar == null) return `<div class="plates xs mut">Règle le poids de la ${lab} dans Profil → Séance.</div>`;
+  if (bar == null) return `<div class="plates xs mut">Règle le poids de la ${lab} dans Réglages › Séance.</div>`;
   if (total < bar) return `<div class="plates xs mut">Moins lourd que la ${lab} (${kgFr(bar)} kg)</div>`;
   const x = platesFor(total, bar), what = x.out.length ? x.out.map(kgFr).join(" + ") : "Barre seule";
   const say = x.out.length ? `Par côté : ${x.out.map(kgFr).join(", ")} kilos, ${lab} de ${kgFr(bar)} kilos` : `${lab} seule`;

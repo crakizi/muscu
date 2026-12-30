@@ -24,7 +24,7 @@ const crWho = o => (o.show ? String(o.who || "").trim().slice(0, 24) : "");
 // la carte dans la langue de l'appli : traduite avant le dessin (tailles, retours à la ligne et image partagée suivent) ; son nom d'appli ne se traduit pas
 if (typeof crLangue === "function") crLangue(s => (typeof I18N !== "undefined" && I18N.chain.length ? i18nTr(s, I18N.chain, I18N.lang) : s));
 // sans photo, la couverture porte le personnage (image provisoire : kettleimg.js)
-const crDraw = (c, o, id) => { const p = id && c.k === "couv" && !o.np ? cpGet(id) : null; return cdCard(c, { m: o.m, sq: o.sq, tr: o.tr, bw: o.bw, who: crWho(o), photo: p ? Object.assign({}, p, { src: o.bw ? p.nb : p.src }) : null, ill: typeof KETTLE === "object" ? KETTLE.seance : null }); };
+const crDraw = (c, o, id) => { const p = id && c.k === "couv" && !o.np ? cpGet(id) : null; return cdCard(c, { m: o.m, sq: o.sq, tr: o.tr, bw: o.bw, ronds: o.ronds, who: crWho(o), photo: p ? Object.assign({}, p, { src: o.bw ? p.nb : p.src }) : null, ill: typeof KETTLE === "object" ? KETTLE.seance : null }); };
 
 // ---------- la collection ----------
 // Une carte gagnée = un petit document à part, « card-<identifiant de la séance> » : { k, t, p, at, o } (style : couv, textes des anciens styles, gagnée le, ouverte le). La
@@ -55,7 +55,7 @@ const finStar = '<svg class="finstar" viewBox="0 0 24 24" aria-hidden="true"><pa
 function viewFin() {
   const d = S.fin && crData(S.fin.id); if (!d) { S.tab = "workout"; return viewWorkout(); } // retirée entre-temps (autre appareil)
   const F = crFin(d), won = ckGet(S.fin.id), undo = typeof fsUndoHTML === "function" ? fsUndoHTML() : "";
-  if (F.empty) return `<div class="finp" data-u="muscu"><h1 class="finh">Séance enregistrée</h1><div class="card finfigs"><div><span>Aucune série notée cette fois.</span></div></div></div>${undo}<div class="finbtns"><button class="finok" data-act="finEnd">Terminé</button></div>`;
+  if (F.empty) return `<div class="finp" data-u="muscu"><h1 class="finh">${Store.full ? "Séance finie" : "Séance enregistrée"}</h1><div class="card finfigs"><div><span>Aucune série notée cette fois.</span></div></div></div>${undo}<div class="finbtns"><button class="finok" data-act="finEnd">Terminé</button></div>`;
   return `<div class="finp" data-u="muscu"><h1 class="finh">Bien joué !</h1>
     ${won && typeof fsCardHTML === "function" ? fsCardHTML() : won ? `<div class="fincard">${ckPic(S.fin.id)}</div>` : ""}
     ${F.more ? `<button class="card finmore" data-act="finRecs">${finStar}<span class="grow">${esc(F.more)}</span><span class="mut">Voir ›</span></button>` : ""}
@@ -149,7 +149,7 @@ const mfCanShare = id => { const w = Store.get(id); return !!(w && !w.live && (w
   // les messages d'enregistrement ne passent pas par-dessus la récompense (fin de la séance, ou case de « Ce qu'il restait » qui la rejoue : fsJ) ;
   // ceux qui répondent à un toucher du bilan (partage, image, photo) se montrent
   const t0 = toast; let grab = null;
-  toast = function (m) { const f = grab || (S.tab === "fin" && fsJ ? S.fin : null); if (!f) return t0(m); const h = "Séance enregistrée 💪"; f.msg = f.msg && m.startsWith(h) ? f.msg + m.slice(h.length) : m; };
+  toast = function (m) { if (Store.full && String(m).startsWith("Séance enregistrée")) m = "Pas encore enregistrée : stockage de l'appareil plein."; const f = grab || (S.tab === "fin" && fsJ ? S.fin : null); if (!f) return t0(m); const h = "Séance enregistrée 💪"; f.msg = f.msg && m.startsWith(h) ? f.msg + m.slice(h.length) : m; };
   const fw0 = ACT.finishW;
   ACT.finishW = function () {
     const w0 = liveWorkout(); if (!w0 || inExpo() || w0.past) return fw0.apply(this, arguments); // séance passée notée après coup : comme avant

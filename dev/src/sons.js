@@ -16,7 +16,7 @@ const toNative = o => { try { window.ReactNativeWebView && window.ReactNativeWeb
 function sndCfg(p = profile()) {
   return { off: !!p.sndOff, alert: p.restAlert === "vibr" ? "vibr" : "son", sound: SND_SOUNDS.some(s => s[0] === p.restSound) ? p.restSound : "classique",
     vol: SND_VOLS.some(v => v[0] === p.restVol) ? p.restVol : "moyen", count: !!p.restCount, voice: !!p.voice, voiceAsked: !!p.voiceAsked,
-    setSnd: !!p.setSnd, setVib: p.setVib !== false, recSnd: p.recSnd !== false, recVib: p.recVib !== false, btnVib: p.btnVib !== false };
+    setSnd: !!p.setSnd, setVib: p.setVib !== false, recSnd: p.recSnd !== false, recVib: p.recVib !== false, btnVib: p.btnVib !== false, restVib: p.restVib !== false };
 }
 const sndVol = c => (SND_VOLS.find(v => v[0] === c.vol) || SND_VOLS[1])[2];
 
@@ -27,9 +27,9 @@ const sndVol = c => (SND_VOLS.find(v => v[0] === c.vol) || SND_VOLS[1])[2];
 const NOTIF_KEYS = ["rest", "relance", "rappel"];
 const NOTIF_PROFILES = { discret: { rest: true }, normal: { rest: true, relance: true }, coach: { rest: true, relance: true, rappel: true } };
 const NOTIF_INFO = {
-  discret: ["🤫", "Discret", "seulement la fin du repos pendant la séance"],
-  normal: ["💪", "Normal", "fin du repos, relance après 1 semaine sans séance"],
-  coach: ["📣", "Coach", "en plus : rappels de séance, les jours que tu choisis"] };
+  discret: ["moon", "Discret", "seulement la fin du repos pendant la séance"],
+  normal: ["bell", "Normal", "fin du repos, relance après 1 semaine sans séance"],
+  coach: ["voice", "Coach", "en plus : rappels de séance, les jours que tu choisis"] };
 const RAPPEL_H0 = "18:00", DAYS_FR = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const okH = h => /^([01]\d|2[0-3]):[0-5]\d$/.test(h || "");
 function notifCfg(p = profile()) {
@@ -91,7 +91,7 @@ function restNextTxt() {
 // fin du repos (remplace l'ancien restBeep : même vibration, le son choisi, la voix si elle est allumée)
 function sndRestEnd() {
   const c = sndCfg(); if (c.off) return;
-  vib([200, 100, 200]);
+  if (c.restVib) vib([200, 100, 200]);
   if (c.alert === "son") { sndPlay(c.sound, sndVol(c)); if (c.voice) setTimeout(() => sndSay(restNextTxt(), c), 700); }
   // page cachée (autre onglet, téléphone verrouillé) : notification du navigateur, si autorisée et allumée
   if (!inExpo() && document.hidden && notifOn("rest") && "Notification" in window && Notification.permission === "granted") {
@@ -102,49 +102,21 @@ function sndRestEnd() {
 function sndCountTick(left) {
   const c = sndCfg(); if (c.off || !c.count || left < 1 || left > 5 || REST.cdLast === left) return; REST.cdLast = left;
   if (c.alert === "son") { if (c.voice) sndSay(String(left), c); else sndPlay("tick", sndVol(c)); }
-  vib(40);
+  if (c.restVib) vib(40);
 }
 const sndCountOn = () => { const c = sndCfg(); return !c.off && c.count; };
 // série cochée (son éteint, vibration allumée au départ)
 function sndSetDone() { const c = sndCfg(); if (c.off) return; if (c.setVib) vib(30); if (c.setSnd) sndPlay("coche", sndVol(c)); }
 
-// ---------- l'écran « Sons et vibrations » ----------
-const sTog = (k, on, lab) => `<button class="ptog ${on ? "on" : ""}" role="switch" aria-checked="${!!on}" aria-label="${lab}" data-act="sndTog" data-k="${k}"><i></i></button>`;
+// ---------- les lignes des écrans Notifications et Rappel (Sons et vibrations : reglages.js) ----------
 const sRow = (t, sub, right, extra = "") => `<div class="prow-in"${extra}><div class="grow"><div class="b sm">${t}</div>${sub ? `<div class="xs mut">${sub}</div>` : ""}</div>${right}</div>`;
-function viewSons() {
-  const c = sndCfg(), from = S.sndFrom === "rmuscu" ? "rmuscu" : "profile", off = c.off;
-  const sel = (k, list, cur, lab) => `<select data-input="${k}" aria-label="${lab}" style="width:auto">${list.map(([v, l]) => `<option value="${v}" ${v === cur ? "selected" : ""}>${l}</option>`).join("")}</select>`;
-  const cd = `<div class="sndcd" aria-hidden="true">${[5, 4, 3, 2, 1].map(n => `<span>${n}</span>`).join("")}<button class="sndplay" data-act="sndTest" data-v="count" aria-label="Écouter le décompte">▶</button></div>`;
-  return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="${from}" aria-label="Retour">‹</button><h1 style="margin:0">Sons et vibrations</h1></div>
-    ${off ? `<div class="sndoff" role="status"><span class="sm">🔇 Tous les sons et vibrations sont coupés.</span><button class="small" data-act="sndAllOn">Remettre</button></div>` : ""}
-    <div class="${off ? "snddim" : ""}">
-    <div class="hsec" id="sndSeance">Séance · fin du repos</div>
-    <div class="plist">
-      ${sRow("Fin du repos", "même réglage que la cloche de la barre de repos (app iPhone)", `<div class="segtabs psegs"><button class="${c.alert === "son" ? "on" : ""}" data-act="rmAlert" data-v="son">Son + vibr.</button><button class="${c.alert === "vibr" ? "on" : ""}" data-act="rmAlert" data-v="vibr">Vibr. seule</button></div>`)}
-      ${sRow("Son", "5 sons au choix", `${sel("sndSound", SND_SOUNDS, c.sound, "Son de fin du repos")}<button class="ghost small" data-act="sndTest" data-v="sound" aria-label="Écouter le son">▶</button>`)}
-      ${sRow("Volume", "toujours moins fort que ta musique", sel("sndVol", SND_VOLS.map(v => [v[0], v[1]]), c.vol, "Volume"))}
-      <div class="prow-in sndcdrow"><div class="grow"><div class="b sm">Décompte 5-4-3-2-1</div><div class="xs mut">un bip à chaque seconde, puis le son de fin</div>${c.count ? cd : ""}</div>${sTog("restCount", c.count, "Décompte 5-4-3-2-1")}</div>
-      ${sRow("Voix", "« Repos fini. Développé couché, série 3 : 87,5 kilos, 8 répétitions. » Elle compte aussi le décompte.", sTog("voice", c.voice, "Voix"))}
-    </div>
-    <div class="hsec">Séance · quand je coche une série</div>
-    <div class="plist">${sRow("Son", "", sTog("setSnd", c.setSnd, "Son quand je coche une série"))}${sRow("Vibration", "", sTog("setVib", c.setVib, "Vibration quand je coche une série"))}</div>
-    <div class="hsec">Séance · record battu</div>
-    <div class="plist">${sRow("Son", "", sTog("recSnd", c.recSnd, "Son du record"))}${sRow("Vibration", "", sTog("recVib", c.recVib, "Vibration du record"))}</div>
-    <p class="xs mut" style="margin:6px 4px">${inExpo() ? "Le son passe par-dessus ta musique sans la couper : elle baisse 2 s, puis revient." : "Sur le web, le son et la voix passent par-dessus ta musique (le navigateur ne peut pas la baisser). Les vibrations ne marchent que sur Android."}</p>
-    <div class="hsec">Nutrition et cuisine <span class="tag">bientôt</span></div>
-    <div class="hsec">Général</div>
-    <div class="plist">${sRow("Vibration des boutons", inExpo() ? "petit retour quand tu touches un bouton" : "dans l'app iPhone", sTog("btnVib", c.btnVib, "Vibration des boutons"))}</div>
-    </div>
-    ${off ? "" : `<button class="ghost sndcut" data-act="sndAllOff">Couper tous les sons et vibrations</button>`}`;
-}
-// Réglages muscu : « Sons de la séance › » ouvre la partie Séance (les réglages de son du 10/12 sont passés ici, rien n'est perdu)
-function sndGo(from) { S.sndFrom = from; S.tab = "sons"; render(); window.scrollTo(0, 0); }
+function sndGo() { rgGo("sons"); } // les anciens liens (Notifications, app iPhone)
 
 // ---------- l'écran « Notifications » ----------
-function viewNotifs() {
+function notifsHTML() { // Réglages › Notifications (reglages.js pose le titre et le retour)
   const c = notifCfg(), open = !!S.notifOpen;
   const card = k => { const [ico, nom, sub] = NOTIF_INFO[k], on = c.prof === k;
-    return `<button class="ntcard ${on ? "on" : ""}" role="radio" aria-checked="${on}" data-act="ntProf" data-v="${k}"><span class="ntico" aria-hidden="true">${ico}</span><span class="grow"><b>${nom}</b><span class="xs mut">${sub}</span></span><i class="ntradio" aria-hidden="true"></i></button>`; };
+    return rgCard("ntProf", k, on, ico, nom, sub); };
   const tg = (k, lab) => `<button class="ptog ${c.sel[k] ? "on" : ""}" role="switch" aria-checked="${!!c.sel[k]}" aria-label="${lab}" data-act="ntTog" data-k="${k}"><i></i></button>`;
   const webOnly = inExpo() ? "" : " · dans l'app iPhone";
   const perm = inExpo() ? (window.MUSCU_NOTIF_PERM === "denied" ? `<div class="sndoff" role="status"><span class="sm">Les notifications sont coupées dans les réglages de l'iPhone.</span><button class="small" data-act="ntSettings">Ouvrir les réglages</button></div>` : "")
@@ -153,19 +125,17 @@ function viewNotifs() {
     : Notification.permission === "denied" ? `<p class="xs mut" style="margin:8px 4px">Notifications bloquées par ce navigateur : la fin du repos sonne seulement page ouverte.</p>`
     : `<div class="sndoff"><span class="sm">Recevoir la fin du repos quand la page est cachée ?</span><button class="small" data-act="ntWebAsk">Autoriser</button></div>`;
   const days = c.rappel.mode === "prog" ? rappelProgDays() : c.rappel.days.map(d => d.on), nDays = days.filter(Boolean).length;
-  return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="profile" aria-label="Retour au profil">‹</button><h1 style="margin:0">Notifications</h1></div>
-    ${c.off ? `<div class="sndoff" role="status"><span class="sm">🔕 Toutes les notifications sont coupées.</span><button class="small" data-act="ntAllOn">Remettre</button></div>` : perm}
+  return `${c.off ? `<div class="sndoff" role="status"><span class="sm">Toutes les notifications sont coupées.</span><button class="small" data-act="ntAllOn">Remettre</button></div>` : perm}
     <div class="${c.off ? "snddim" : ""}">
     <div class="ntcards" role="radiogroup" aria-label="Profil de notifications">${["discret", "normal", "coach"].map(card).join("")}</div>
     ${c.prof === "perso" ? `<p class="xs mut" style="margin:6px 4px">Personnalisé : tu as changé une ligne à la main. Choisis un profil pour revenir à ses réglages.</p>` : ""}
-    <button class="ntfold" data-act="ntFold" aria-expanded="${open}"><b>Personnaliser chaque notification</b><span aria-hidden="true">${open ? "⌃" : "⌄"}</span></button>
+    <button class="ntfold" data-act="ntFold" aria-expanded="${open}"><b>Personnaliser chaque notification</b><span class="rgch${open ? " op" : ""}" aria-hidden="true">›</span></button>
     ${open ? `<div class="hsec">Pendant la séance</div><div class="plist">${sRow("Fin du repos", "« Repos terminé · c'est reparti pour la série suivante »", tg("rest", "Fin du repos"))}</div>
       <div class="hsec">Rappels</div><div class="plist">
         <div class="prow-in" data-act="tab" data-v="rappel"><div class="grow"><div class="b sm">Rappel de séance ›</div><div class="xs mut">${c.rappel.mode === "prog" ? "les jours de ton programme" : "les jours que tu choisis"} · ${nDays} jour${nDays > 1 ? "s" : ""}${webOnly}</div></div>${tg("rappel", "Rappel de séance")}</div>
-        ${sRow("Relance après 1 semaine sans séance", `un seul message, gentil${webOnly}`, tg("relance", "Relance après 1 semaine sans séance"))}</div>
+        ${sRow("Relance après 1 semaine sans séance", `des messages gentils, espacés${webOnly}`, tg("relance", "Relance après 1 semaine sans séance"))}</div>
       <div class="hsec">Nutrition et cuisine</div><div class="plist">
         <div class="prow-in" data-act="fgRegl"><div class="grow"><div class="b sm">Frigo : produits à finir, le matin ›</div><div class="xs mut">${fgCfg().notif ? `à ${fgCfg().notif}, seulement s'il y a quelque chose à finir` : "éteint"}${webOnly}</div></div></div></div>` : ""}
-    <p class="xs mut" style="margin:10px 4px 4px">🔒 Jamais de pub ni de promo par notification.</p>
     <button class="ghost small" style="padding-left:4px" data-act="sndGo" data-v="notifs">Sons et vibrations ›</button>
     </div>
     ${c.off ? "" : `<button class="ghost sndcut" data-act="ntAllOff">Couper toutes les notifications</button>`}`;
@@ -200,10 +170,14 @@ function voiceSheet() {
 }
 
 function setSndKeys(o) { setProfileKeys(o); } // l'app iPhone relit les réglages à chaque changement (pont : sndGet, notifGet)
+// une notification, allumée ou éteinte : revenir exactement sur un profil le resélectionne ; sinon « Personnalisé »
+function notifSelSet(k, on) {
+  const sel = Object.assign({}, notifCfg().sel, { [k]: on }), same = Object.keys(NOTIF_PROFILES).find(p => NOTIF_KEYS.every(x => !!NOTIF_PROFILES[p][x] === !!sel[x]));
+  setSndKeys(same ? { notifProfile: same } : { notifProfile: "perso", notifSel: sel });
+}
+// appelé par l'app iPhone : « Arrêter ces messages » (appui long sur une relance)
+function relanceOff() { notifSelSet("relance", false); render(); toast("Relances arrêtées · Réglages › Notifications pour les remettre"); }
 Object.assign(ACT, {
-  sndTog: el => { const k = el.dataset.k, c = sndCfg(), cur = { restCount: c.count, voice: c.voice, setSnd: c.setSnd, setVib: c.setVib, recSnd: c.recSnd, recVib: c.recVib, btnVib: c.btnVib }[k];
-    const o = { [k]: !cur }; if (k === "voice") o.voiceAsked = true; setSndKeys(o); render();
-    if (!cur && (k === "voice" || k === "restCount")) ACT.sndTest({ dataset: { v: k === "voice" ? "voice" : "count" } }); },
   sndTest: el => { const v = el.dataset.v, c = sndCfg();
     if (inExpo()) { toNative({ type: "sndTest", v, cfg: c }); return; }
     sndCtx(); if (v === "voice") sndSay("Repos fini. Développé couché, série 3 : 87,5 kilos, 8 répétitions.", c);
@@ -211,12 +185,9 @@ Object.assign(ACT, {
     else sndPlay(c.sound, sndVol(c)); },
   sndAllOff: () => { setSndKeys({ sndOff: true }); render(); toast("Sons et vibrations coupés"); },
   sndAllOn: () => { setSndKeys({ sndOff: false }); render(); },
-  sndGo: el => sndGo(el.dataset.v || "profile"),
+  sndGo: () => sndGo(),
   ntProf: el => { setSndKeys({ notifProfile: el.dataset.v }); if (inExpo()) toNative({ type: "notifAsk" }); render(); },
-  ntTog: el => { const k = el.dataset.k, c = notifCfg(), sel = Object.assign({}, c.sel, { [k]: !c.sel[k] });
-    // revenir exactement sur un profil le resélectionne ; sinon « Personnalisé »
-    const same = Object.keys(NOTIF_PROFILES).find(p => NOTIF_KEYS.every(x => !!NOTIF_PROFILES[p][x] === sel[x]));
-    setSndKeys(same ? { notifProfile: same } : { notifProfile: "perso", notifSel: sel }); if (sel[k] && inExpo()) toNative({ type: "notifAsk" }); render(); },
+  ntTog: el => { const k = el.dataset.k, on = !notifCfg().sel[k]; notifSelSet(k, on); if (on && inExpo()) toNative({ type: "notifAsk" }); render(); },
   ntFold: () => { S.notifOpen = !S.notifOpen; render(); },
   ntAllOff: () => openSheet(ntCutSheet),
   ntCutYes: () => { closeSheet(); setSndKeys({ notifOff: true }); render(); toast("Notifications coupées"); },
@@ -225,13 +196,11 @@ Object.assign(ACT, {
   ntWebAsk: () => { try { Promise.resolve(Notification.requestPermission()).then(() => render()); } catch (e) {} },
   rpMode: el => { const r = notifCfg().rappel; setSndKeys({ rappel: { mode: el.dataset.v, days: r.days } }); render(); },
   rpDay: el => { const r = notifCfg().rappel, i = +el.dataset.i, days = r.days.map((d, k) => k === i ? { on: !d.on, h: d.h } : d); setSndKeys({ rappel: { mode: "choix", days } }); render(); },
-  voxYes: () => { closeSheet(); setSndKeys({ voice: true, voiceAsked: true }); toast("Voix allumée · Profil › Sons et vibrations pour la couper"); },
+  voxYes: () => { closeSheet(); setSndKeys({ voice: true, voiceAsked: true }); toast("Voix allumée · Réglages › Sons et vibrations pour la couper"); },
   voxNo: () => { closeSheet(); setSndKeys({ voiceAsked: true }); }
 });
 document.addEventListener("change", ev => { const el = ev.target, k = el && el.dataset && el.dataset.input;
-  if (k === "sndSound") { setSndKeys({ restSound: el.value }); render(); ACT.sndTest({ dataset: { v: "sound" } }); }
-  else if (k === "sndVol") { setSndKeys({ restVol: el.value }); render(); ACT.sndTest({ dataset: { v: "sound" } }); }
-  else if (k === "rpH") { const r = notifCfg().rappel, i = +el.dataset.i, days = r.days.map((d, j) => j === i ? { on: r.mode === "prog" ? d.on : true, h: el.value } : d); setSndKeys({ rappel: { mode: r.mode, days } }); render(); } });
+  if (k === "rpH") { const r = notifCfg().rappel, i = +el.dataset.i, days = r.days.map((d, j) => j === i ? { on: r.mode === "prog" ? d.on : true, h: el.value } : d); setSndKeys({ rappel: { mode: r.mode, days } }); render(); } });
 // fin de séance (web) : la voix proposée une seule fois. Dans l'app iPhone, c'est l'écran natif qui la propose (pont « voiceDue »).
 if (ACT.finishW) { const fw0 = ACT.finishW; ACT.finishW = function () { const r = fw0.apply(this, arguments); if (!inExpo() && voiceDue()) setTimeout(() => { if (!S.sheet && S.tab !== "fin" && S.tab !== "partage" && voiceDue() && !liveWorkout()) openSheet(voiceSheet); /* pendant « Bien joué ! » : après « Terminé » (finvue.js) */ }, 2700); return r; }; }
 // Profil : la case « Réglages » avec Notifications puis Sons et vibrations (juste en dessous), avant la carte Séance

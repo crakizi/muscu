@@ -28,7 +28,9 @@ const Store = {
   // deux onglets : relire avant d'écrire si l'autre a écrit entre-temps (sinon on remettait l'ancienne copie par-dessus ses notes)
   fresh() { const raw = LS_raw(this.keys[1]); if (raw === null || raw === this._raw) return false; this.load(); return true; },
   // les données d'abord ; si elles ne tiennent pas (stockage plein), le suivi n'avance pas non plus
-  persist() { if (this.closed || !LS.set(this.keys[0], this.docs)) return false; const ok = LS.set(this.keys[1], this.meta); if (ok) this._raw = LS_raw(this.keys[1]); return ok; },
+  // full : la dernière écriture n'a pas tenu ; le bilan ne dit alors pas « Séance enregistrée » (finseance.js)
+  full: false,
+  persist() { if (this.closed) return false; if (!LS.set(this.keys[0], this.docs)) { this.full = true; return false; } const ok = LS.set(this.keys[1], this.meta); if (ok) this._raw = LS_raw(this.keys[1]); this.full = !ok; return ok; },
   get(id, def) { const v = this.docs[id]; return v !== undefined && v !== null ? v : def; },
   set(id, obj) { this.fresh(); this.docs[id] = obj; this.meta.upd[id] = Date.now(); this.meta.dirty[id] = true; this.persist(); this.emit(); Sync.soon(); },
   del(id) { this.fresh(); this.docs[id] = null; this.meta.upd[id] = Date.now(); this.meta.dirty[id] = true; this.persist(); this.emit(); Sync.soon(); },
@@ -96,7 +98,7 @@ const Sync = {
     let s = this.sess(); {
       const c = CFG(), rt = s.refresh_token, same = () => { const n = this.sess(); return !!n && n.refresh_token === rt; }; // déconnexion ou autre onglet pendant la demande
       const r = await fetch(c.url + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: c.anon, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: rt }) });
-      if (!r.ok) { if (!same()) return this.sess(); if (r.status === 400 || r.status === 401) { this.setSess(null); throw new Error("reconnecte-toi dans Profil"); } throw new Error("connexion"); }
+      if (!r.ok) { if (!same()) return this.sess(); if (r.status === 400 || r.status === 401) { this.setSess(null); throw new Error("reconnecte-toi dans Réglages › Compte et données"); } throw new Error("connexion"); }
       const j = await r.json(); if (!same()) return this.sess(); s = Object.assign(s, { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000 }); this.setSess(s);
     }
     return s;
@@ -157,7 +159,7 @@ async function blobToB64(b) { return await new Promise((res, rej) => { const r =
 async function gemini(parts, json) {
   if (!ACCORD.ok()) throw { code: "no_key", message: ACCORD.NON }; // aucun envoi sans le « oui » du compte
   const key = aiSettings().geminiKey;
-  if (!key) throw { code: "no_key", message: "Ajoute ta clé IA gratuite (Gemini) dans Profil → IA." };
+  if (!key) throw { code: "no_key", message: "Ajoute ta clé IA gratuite (Gemini) dans Réglages › Compte et données." };
   if (!navigator.onLine) throw { code: "offline", message: "Pas de connexion : l'IA revient dès que tu as internet." };
   const models = [...new Set([window._gemOK, aiSettings().model, "gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.1-flash-lite"].filter(Boolean))];
   let last = null;
@@ -212,15 +214,19 @@ const HAS_OFF = true;
 
 // ---------- Carte « Synchro & IA » du profil ----------
 function syncCardHTML() {
-  const c = CFG(), s = Sync.sess(), st = aiSettings();
+  const c = CFG(), s = Sync.sess();
   return `<div class="card"><h2>Synchronisation iPhone ↔ Mac</h2>
     ${!c.url ? `<p class="sm mut">Pas encore configurée.</p><label>URL Supabase</label><input id="cfgUrl" placeholder="https://xxxx.supabase.co"><label>Clé publique (anon)</label><input id="cfgAnon"><button class="small" style="margin-top:8px" data-act="cfgSave">Enregistrer</button>`
       : s ? `<p class="sm">Connecté : <b>${esc(s.user?.email || "")}</b><br><span class="xs mut">${Store.lastSync ? "Dernière synchro : " + new Date(Store.lastSync).toLocaleTimeString("fr-FR") : "Synchro en attente"}${Object.keys(Store.meta.dirty).length ? ` · ${Object.keys(Store.meta.dirty).length} modif(s) à envoyer` : ""}</span></p>
         <div class="row"><button class="small" data-act="syncNow">Synchroniser maintenant</button><button class="small sec" data-act="logout">Se déconnecter</button></div><button class="linkbtn" style="display:block;padding:12px 0 0;min-height:44px;font-size:13px;font-weight:400;color:var(--mut)" data-act="logoutAll">Se déconnecter de tous mes appareils…</button>${ACCORD.profilHTML()}${MC.delHTML()}`
       : `${ACC.loginHTML()}<p class="xs mut">Connecte-toi avec le même compte sur l'iPhone et le Mac pour avoir les mêmes données.</p><label>E-mail</label><input id="auEmail" type="email" autocomplete="username"><label>Mot de passe</label><input id="auPass" type="password" autocomplete="current-password">
         <div class="row" style="margin-top:8px"><button class="grow" data-act="login">Se connecter</button><button class="sec grow" data-act="signup">Créer le compte</button></div>${MC.forgotHTML()}${Store.meta.own ? `<button class="ghost" style="width:100%;margin-top:8px" data-act="logout">Se déconnecter de cet appareil</button>` : ""}`}
-  </div>${ACC.cardHTML()}
-  <div class="card"><h2>IA</h2><p class="xs mut">Photo des plats, description, étiquettes, recettes, coach : Google Gemini (clé gratuite sur aistudio.google.com).</p>
+  </div>`;
+}
+// Réglages › Compte et données › Clés des photos et de l'analyse
+function aiKeysHTML() {
+  const st = aiSettings();
+  return `<div class="card"><h2>Analyse et conseils</h2><p class="xs mut">Photo des plats, description, étiquettes, recettes, coach : Google Gemini (clé gratuite sur aistudio.google.com).</p>
     <label>Clé API Gemini</label><input id="aiKey" type="password" value="${esc(st.geminiKey || "")}" placeholder="AIza…"><button class="small" style="margin-top:8px" data-act="aiKeySave">Enregistrer</button>
     ${st.geminiKey ? `<span class="tag grn" style="margin-left:8px">clé enregistrée</span>` : ""}</div>
   <div class="card"><h2>Photos des plats</h2><p class="xs mut">Une photo réaliste générée pour chaque plat, collation ou recette créé par l'IA, puis gardée sur l'appareil. Service : Pollinations (enter.pollinations.ai → Keys), payé avec ton solde gratuit des Quêtes.</p>

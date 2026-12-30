@@ -205,6 +205,7 @@ async def main():
       async def typ(i, r, f, txt):
         await pg.click(f"[data-act=svCell][data-i='{i}'][data-r='{r}'][data-f={f}]"); await pg.wait_for_timeout(120)
         for c in txt: await pg.click(f".svpad [data-act=svKey][data-v='{c}']")
+      await pg.evaluate("updW(w => { w.rirOn = true; })"); await pg.wait_for_timeout(120) # RIR éteint au départ (29/12) : allumé pour cette séance
       await typ(0, k0, "r", "8")
       if await pg.locator(".svpad [data-act=svRir][data-v='2']").count(): await pg.click(".svpad [data-act=svRir][data-v='2']")
       await pg.click(f"[data-act=svOk][data-i='0'][data-r='{k0}']"); await pg.wait_for_timeout(300)

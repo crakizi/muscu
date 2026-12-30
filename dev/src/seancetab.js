@@ -208,6 +208,10 @@ function svCur(w) {
 }
 // petite flèche dessinée (le caractère « ⌄ » tombait trop bas sur Windows) ; up : vers le haut
 const svChev = up => `<svg class="svchv${up ? " up" : ""}" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 4.2 6 8l3.8-3.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// « baisser le clavier » : un clavier et une flèche vers le bas (29/12 : la simple flèche ne se voyait pas)
+const svKbd = () => `<svg class="svkbd" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="22" height="13" rx="3"/><path d="M7.5 8.5h.01M12 8.5h.01M16.3 8.5h.01M20.5 8.5h.01M10 13h8M10 21.5l4 3.5 4-3.5"/></svg>`;
+// les trois dessins de la touche du bas (dessinés : selon la police, « ↓ » était maigre)
+const svGoIco = go => `<svg class="svkbd" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${go === "ok" ? "M5 12.5l4.5 4.5L19 7.5" : go === "down" ? "M12 5v14M6 13l6 6 6-6" : "M5 12h14M13 6l6 6-6 6"}"/></svg>`;
 const svSSTitle = n => (n === 2 ? "Superset, repos après les deux" : n === 3 ? "Superset, repos après les trois" : `Superset, repos après les ${n}`);
 // un superset : une seule carte, un tour = une ligne par exercice ; tours finis pliés (on touche pour changer un chiffre)
 function svSSHTML(w, g) {
@@ -218,7 +222,7 @@ function svSSHTML(w, g) {
   const tours = sxTours(w.ex, g[0], k => (by[k] ? by[k].rows.filter(r => r.kind !== "w").length : 0)).map(T => Object.assign(T, { lines: T.lines.filter(l => by[l.i]) })).filter(T => T.lines.length);
   const warm = P.flatMap(p => p.rows.map((r, k) => (r.kind === "w" ? line(p.i, k) : "")).filter(Boolean));
   const body = tours.map(T => { const key = `${G}:${T.t}`, rowsOf = T.lines.map(l => [l.i, svWorkRow(by[l.i].rows, T.t)]).filter(x => x[1] != null), fin = rowsOf.every(([i, k]) => by[i].rows[k].logged);
-    if (fin && !open[key]) return `<button class="svtf" data-act="ssFold" data-v="${key}" aria-expanded="false" aria-label="Tour ${T.t + 1}, fini. Toucher pour changer un chiffre"><span class="svok on">✓</span><b>Tour ${T.t + 1}</b><span class="svtfv">${rowsOf.length > 2 ? `${rowsOf.length} séries` : rowsOf.map(([i, k]) => esc(by[i].c.fmt(by[i].c.sets[by[i].rows[k].idx]))).join("&ensp;")}</span><i aria-hidden="true">${svChev()}</i></button>`;
+    if (fin && !open[key] && !rowsOf.some(([i, k]) => st.focus && st.focus.i === i && st.focus.row === k)) return `<button class="svtf" data-act="ssFold" data-v="${key}" aria-expanded="false" aria-label="Tour ${T.t + 1}, fini. Toucher pour changer un chiffre"><span class="svok on">✓</span><b>Tour ${T.t + 1}</b><span class="svtfv">${rowsOf.length > 2 ? `${rowsOf.length} séries` : rowsOf.map(([i, k]) => esc(by[i].c.fmt(by[i].c.sets[by[i].rows[k].idx]))).join("&ensp;")}</span><i aria-hidden="true">${svChev()}</i></button>`;
     return `<div class="svtour${fin ? " fin" : ""}"><button class="svtt" data-act="${fin ? "ssFold" : "ssTour"}" data-v="${key}" data-g="${g[0]}" data-t="${T.t}" ${fin ? `aria-expanded="true"` : ""} aria-label="Tour ${T.t + 1}${fin ? ". Replier" : ". Type de série, retirer ce tour"}"><span>Tour ${T.t + 1}</span><i aria-hidden="true">${fin ? svChev(1) : "⋯"}</i></button>${rowsOf.map(([i, k]) => line(i, k)).join("")}</div>`; }).join("");
   const extra = P.map(p => { const e = p.X.e, note = e.note || lastNote(e.id, w._id) || ""; return `${typeof riskLineHTML === "function" ? riskLineHTML(e.id, p.i) : ""}${typeof lieuLineHTML === "function" ? lieuLineHTML(e.id, p.i) : ""}${note ? `<div class="svnoteex xs mut">✎ ${esc(p.X.name)} : ${esc(note)}</div>` : ""}`; }).join("");
   return `<div class="svblk svss" data-ss="${esc(G)}"><div class="svssh"><span class="svsst">${svSSTitle(g.length)}</span><button class="svdots" data-act="ssMenu" data-i="${g[0]}" aria-label="Options du superset">⋯</button></div>${extra}
@@ -265,13 +269,14 @@ function svPadHTML(w) {
     if (bar == null) plate = "Poids de la barre pas réglé"; else if (total < bar) plate = total > 0 ? `Moins que la barre (${SVR.fmtNum(bar)} ${lb ? "lb" : "kg"})` : "";
     else if (total === bar) plate = "Barre seule"; // comme l'iPhone (plateView) : « Barre seule » seulement si charge = barre
     else { const p = lb ? UNI.plates(total, bar) : platesFor(total, bar); plate = !p ? "" : `Par côté :${p.out.length ? " " + p.out.map(SVR.fmtNum).join(" + ") : ""}${p.rest > 0 ? ` (+${SVR.fmtNum(p.rest)} à compléter)` : ""}`; } } // 21 kg sur 20 : « Par côté : (+0,5 à compléter) »
-  const showRir = !svEdit() && (w.rir != null ? !!w.rir : progAdv().rir) && !(typeof progRirOff === "function" && progRirOff()) && X.mt !== "time" && X.mt !== "dist";
+  const showRir = !svEdit() && (w.rirOn != null ? !!w.rirOn : progAdv().rir) && !(typeof progRirOff === "function" && progRirOff()) && X.mt !== "time" && X.mt !== "dist";
+  const go = SVR.padAct(SVR.colsOf(X.mt).map(c => c.f), f.field, r.logged, svEdit()), goKey = `<button class="svkey go" data-act="svNext" data-k="${go}" aria-label="${go === "ok" ? "Valider la série" : go === "down" ? "Série suivante" : "Case suivante"}">${svGoIco(go)}</button>`;
   const kname = SVR.kindName(r); if (pf === "rp") plate = "Exemple : 6+3+2";
   const key = (k, lab, a11y, cls) => `<button class="svkey ${cls || ""}" data-act="svKey" data-v="${k}" aria-label="${a11y || lab}">${lab}</button>`;
   return `<div class="svpad" data-u="muscu" role="group" aria-label="Pavé numérique"><div class="svpadtop"><span>${col.lab} · ${esc(kname)}</span>${plate ? `<span class="svplate">${esc(plate)}</span>` : ""}</div>
     ${showRir && r.kind !== "w" ? `<div class="svrir"><span>RIR</span>${[0, 1, 2, 3, 4].map(v => `<button class="${r.rir === v ? "on" : ""}" data-act="svRir" data-v="${v}" role="radio" aria-checked="${r.rir === v}" aria-label="${v === 4 ? "4 ou plus" : v} répétitions en réserve">${v === 4 ? "4+" : v}</button>`).join("")}</div>` : ""}
     <div class="svgrid"><div class="svcol3">${["1", "2", "3", "4", "5", "6", "7", "8", "9"].map(k => key(k, k)).join("")}${pf === "rp" ? key("+", "+", "plus : mini-série suivante") : int ? `<button class="svkey dim" disabled aria-label="virgule">,</button>` : key(",", pf === "min" ? ":" : ",", pf === "min" ? "deux points, puis les secondes" : "virgule")}${key("0", "0")}${key("⌫", "⌫", "effacer")}</div>
-      <div class="svcol1"><button class="svkey" data-act="svPadClose" aria-label="Fermer le pavé">${svChev()}</button><button class="svkey sm" data-act="svStep" data-v="-1" aria-label="moins ${SVR.fmtNum(step)}">${sl(-1)}</button><button class="svkey sm" data-act="svStep" data-v="1" aria-label="plus ${SVR.fmtNum(step)}">${sl(1)}</button><button class="svkey go" data-act="svNext" aria-label="Case suivante">→</button></div></div></div>`;
+      <div class="svcol1"><button class="svkey" data-act="svPadClose" aria-label="Baisser le clavier">${svKbd()}</button><button class="svkey sm" data-act="svStep" data-v="-1" aria-label="moins ${SVR.fmtNum(step)}">${sl(-1)}</button><button class="svkey sm" data-act="svStep" data-v="1" aria-label="plus ${SVR.fmtNum(step)}">${sl(1)}</button>${goKey}</div></div></div>`;
 }
 function svCol(i, field) { const w = svW(); return SVR.colsOf(mtOf(w.ex[i].id)).find(c => c.f === field) || { f: field }; }
 const svPf = (i, row, field) => svPfOf(svRows(i)[row], svCol(i, field));
@@ -292,12 +297,27 @@ function svOpenCell(i, row, field) {
   const st = svSt(); if (st.focus && (st.focus.i !== i || st.focus.row !== row || st.focus.field !== field)) svCommit();
   const rows = svRows(i), r = rows[row]; if (!r) return; const c = svCol(i, field);
   st.focus = { i, row, field }; st.pad = { text: svCellShow(r, field, c.pf), fresh: true }; st.bubble = null; render();
-  setTimeout(() => { const el = document.querySelector(`.svrw[data-i="${i}"][data-r="${row}"]`); if (el) { const y = el.getBoundingClientRect().top, low = 330 + (document.getElementById("restBar") || document.getElementById("chronoBar") ? 110 : 0) + 60; if (y > window.innerHeight - low || y < 90) window.scrollBy({ top: y - 140, behavior: "smooth" }); /* la ligne reste au-dessus du pavé et de la barre du bas */ } }, 30);
+  svSee(i, row);
+}
+// la ligne reste au-dessus du pavé et de la barre de repos, et sous l'en-tête
+function svSee(i, row, ms) {
+  setTimeout(() => { const el = document.querySelector(`.svrw[data-i="${i}"][data-r="${row}"]`); if (el) { const y = el.getBoundingClientRect().top, low = 330 + (document.getElementById("restBar") || document.getElementById("chronoBar") ? 110 : 0) + 60; if (y > window.innerHeight - low || y < 90) window.scrollBy({ top: y - 140, behavior: "smooth" }); /* la ligne reste au-dessus du pavé et de la barre du bas */ } }, ms || 30);
 }
 function svClose() { const res = svCommit(); const st = svSt(); st.focus = null; st.pad = null; render(); return res; }
 
+let svGoAt = -1e9; const SV_GO_MS = 400;
+// ↓ : la prochaine ligne à faire, dans l'ordre de l'écran (superset : échauffements, puis tour par tour) ; null = plus rien
+function svDown(i, row) {
+  const w = svW(), g = sxGroup(w.ex, i).filter(k => w.ex[k]), R = {}; (g.length > 1 ? g : [i]).forEach(k => { R[k] = svRows(k); });
+  let L = R[i].map((r, k) => [i, k]);
+  if (g.length > 1) { const n = k => (R[k] || svRows(k)).filter(r => r.kind !== "w").length;
+    L = g.flatMap(k => R[k].map((r, j) => (r.kind === "w" ? [k, j] : null)).filter(Boolean)).concat(sxTours(w.ex, i, n).flatMap(T => T.lines.filter(l => R[l.i]).map(l => [l.i, svWorkRow(R[l.i], T.t)]).filter(x => x[1] != null))); }
+  const at = L.findIndex(x => x[0] === i && x[1] === row), nx = L.slice(at + 1).find(([k, j]) => !R[k][j].logged); return nx ? { i: nx[0], row: nx[1] } : null;
+}
+
 // ---------- ✓, retirer, ajouter (iPhone : check, remove, add) ----------
-function svLog(i, at) {
+// pad : validée depuis le pavé (touche ✓, Entrée) ; le pavé reste ouvert sur la série, qu'on peut encore corriger
+function svLog(i, at, pad) {
   const st = svSt(), res = st.focus ? svCommit() : null, w = liveWorkout(); if (!w || !w.ex[i]) return;
   let rows = res && res.i === i ? res.rows : svRows(i), row = rows[at]; if (!row) return;
   const e = w.ex[i], mt = mtOf(e.id), C = svChCur();
@@ -313,12 +333,13 @@ function svLog(i, at) {
   if (!SVR.canLog(row.vals, mt)) { svOpenCell(i, at, SVR.colsOf(mt)[0].f); return; } // pas de charge connue : la taper d'abord
   // faute de frappe (décision 7, 18/12) : « C'est bon ? » avant de noter un chiffre énorme (pas pour un temps mesuré par le chrono)
   const okd = S.svBigOk && S.svBigOk.i === i && S.svBigOk.at === at; S.svBigOk = null;
-  if (!okd && !byChrono) { const big = SVR.bigAsk(row.vals, mt, svPrior(w, e)); if (big) { S.svBig = { i, at, a: big }; openSheet(svBigSheet); return; } }
+  if (!okd && !byChrono) { const big = SVR.bigAsk(row.vals, mt, svPrior(w, e)); if (big) { S.svBig = { i, at, a: big, pad: !!pad }; openSheet(svBigSheet); return; } }
   const first = !(e.sets || []).length, { set, pend } = SVR.afterLog(rows, at);
+  if (pad) { const fs = SVR.colsOf(mt), c = fs[fs.length - 1]; st.focus = { i, row: rows.filter(x => x.logged).length, field: c.f }; st.pad = { text: svCellShow(row, c.f, c.pf), fresh: true }; svGoAt = performance.now(); svSee(i, st.focus.row, 120); } // les séries notées sont toujours en haut
   svChAfterGone(i, rows, at);
   const full = Object.assign({ w: set.w ?? 0, r: set.r ?? 0, rir: set.wu || mt === "time" || mt === "dist" ? null : set.rir ?? null, wu: !!set.wu, t: Date.now() }, set.sec ? { sec: set.sec } : {}, set.km ? { km: set.km } : {}, set.k ? { k: set.k } : {}, set.rp ? { rp: set.rp } : {});
   if (w.paused && typeof wResume === "function") wResume();
-  const ssSkip = typeof ssSkipRest === "function" && ssSkipRest(w, i, full.wu); if (!ssSkip) restStart(e.id, full.wu);
+  const ssSkip = typeof ssSkipRest === "function" && ssSkipRest(w, i, full.wu); if (!ssSkip) restOnCheck(e.id, full.wu);
   if (typeof sndSetDone === "function") sndSetDone(); // son / vibration quand je coche une série (Profil › Sons et vibrations, 19/12)
   updW(o => { o.ex[i].sets.push(full); o.ex[i].pend = pend; o.pendV = 2; });
   // record : même règle que logSet (message court) ; le numéro de la ligne devient 🏆
@@ -504,9 +525,9 @@ Object.assign(ACT, {
     svUndoShow(`Tour ${T.t + 1} retiré`, () => updW(o => { L.forEach(x => { if (o.ex[x.i]) { o.ex[x.i].sets = x.sets; o.ex[x.i].pend = x.pend; } }); o.pendV = 2; })); },
   svAddRow: el => svAddRow(+el.dataset.i),
   svBigFix: () => { const b = S.svBig; S.svBig = null; if (S.mf) S.mf.then = null; closeSheet(); if (b) svOpenCell(b.i, b.at, b.a.f); },
-  svBigOk: () => { const b = S.svBig; S.svBig = null; closeSheet(); if (b && svEdit()) { mfBigOk(b); return; } if (b) { S.svBigOk = { i: b.i, at: b.at }; svLog(b.i, b.at); } },
+  svBigOk: () => { const b = S.svBig; S.svBig = null; closeSheet(); if (b && svEdit()) { mfBigOk(b); return; } if (b) { S.svBigOk = { i: b.i, at: b.at }; svLog(b.i, b.at, b.pad); } },
   svUndo: () => { const u = S.svUndo; S.svUndo = null; if (u) u.run(); render(); },
-  svKey: el => { const st = svSt(); if (!st.focus || !st.pad) return; st.pad = SVR.padKey(st.pad, el.dataset.v, svPf(st.focus.i, st.focus.row, st.focus.field)); render(); },
+  svKey: el => { svGoAt = -1e9; const st = svSt(); if (!st.focus || !st.pad) return; st.pad = SVR.padKey(st.pad, el.dataset.v, svPf(st.focus.i, st.focus.row, st.focus.field)); render(); },
   svStep: el => { const st = svSt(), f = st.focus; if (!f) return; const w = svW(), X = svEx(w, f.i), rows = svRowsOf(X), r = rows[f.row], c = svCol(f.i, f.field), pf = svPfOf(r, c);
     if (pf === "rp") { const p = SVR.parseReps(st.pad && !st.pad.fresh ? st.pad.text : SVR.cellShow(r, "r")), L = p ? (p.rp || [p.r]) : [0]; // − / + : la dernière mini-série
       L[L.length - 1] = Math.max(0, L[L.length - 1] + +el.dataset.v); st.pad = { text: L.join("+"), fresh: false }; render(); return; }
@@ -516,7 +537,11 @@ Object.assign(ACT, {
     svPend(f.i, SVR.setKindPending(rows, f.row, k)); },
   svRir: el => { const st = svSt(), f = st.focus; if (!f) return; const res = svCommit(), rows = res ? res.rows : svRows(f.i), r = rows[f.row]; if (!r) return; const v = r.rir === +el.dataset.v ? null : +el.dataset.v;
     if (r.logged) { svUp(o => { const s = o.ex[f.i].sets[r.idx]; if (s) s.rir = v; }); return; } svPend(f.i, SVR.typePending(rows, f.row, "rir", v)); },
-  svNext: () => { const st = svSt(), f = st.focus; if (!f) return; const res = svCommit(), rows = res ? res.rows : svRows(f.i), fields = SVR.colsOf(mtOf(svW().ex[f.i].id)).map(c => c.f);
+  svNext: () => { const st = svSt(), f = st.focus; if (!f) return; const fields = SVR.colsOf(mtOf(svW().ex[f.i].id)).map(c => c.f), r0 = svRows(f.i)[f.row], go = SVR.padAct(fields, f.field, !!(r0 && r0.logged), svEdit());
+    if (go !== "next" && performance.now() - svGoAt < SV_GO_MS) return; // deux touchers rapides : ni série notée sans le vouloir, ni ligne sautée
+    if (go === "ok") { svLog(f.i, f.row, true); return; }
+    const res = svCommit(), rows = res ? res.rows : svRows(f.i); svGoAt = performance.now();
+    if (go === "down") { const nx = svDown(f.i, f.row); if (!nx) { st.focus = null; st.pad = null; render(); return; } svOpenCell(nx.i, nx.row, SVR.colsOf(mtOf(svW().ex[nx.i].id))[0].f); return; }
     const todo = rows.map((r, k) => (!r.logged || k === f.row || svEdit() ? k : -1)).filter(k => k >= 0), nx = SVR.nextCell(fields, todo, { row: f.row, field: f.field });
     if (!nx) { st.focus = null; st.pad = null; render(); return; } svOpenCell(f.i, nx.row, nx.field); },
   svPadClose: () => svClose(),
@@ -571,7 +596,7 @@ svLog = svL(svLog); svAskMissing = svL(svAskMissing); svChCur = svL(svChCur); sv
   document.addEventListener("keydown", ev => { const st = svEdit() ? S.mf.sv : S.sv; if (!st || !st.focus || (S.tab !== "workout" && !svEdit()) || (st.focus.field === "rir" && ev.key !== "Escape") || isEditing() || S.sheet) return; const k = ev.key;
     if (/^[0-9]$/.test(k) || k === "," || k === "." || k === ":" || k === "+") { ACT.svKey({ dataset: { v: /[.:]/.test(k) ? "," : k } }); ev.preventDefault(); }
     else if (k === "Backspace") { ACT.svKey({ dataset: { v: "⌫" } }); ev.preventDefault(); }
-    else if (k === "Enter" || k === "Tab") { ACT.svNext(); ev.preventDefault(); } else if (k === "Escape") { svClose(); ev.preventDefault(); } });
+    else if (k === "Enter" || k === "Tab") { if (!ev.repeat) ACT.svNext(); ev.preventDefault(); } else if (k === "Escape") { svClose(); ev.preventDefault(); } });
   // glisser une ligne vers la gauche → « Retirer » (iPhone : ReanimatedSwipeable)
   let drag = null;
   document.addEventListener("pointerdown", ev => { const rw = ev.target.closest && ev.target.closest(".svrw"); if (!rw || ev.target.closest(".svdel")) { if (!ev.target.closest || !ev.target.closest(".svdel")) document.querySelectorAll(".svrw.open").forEach(x => x.classList.remove("open")); return; }
