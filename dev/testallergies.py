@@ -55,6 +55,12 @@ SEULS = {
   "Soja": "Yuba; Tonyu", "Arachides": "Snickers; Reese's", "Sésame": "Simit", "Moutarde": "Honey mustard; Savora", "Sulfites": "Cava; Martini; Muscat de Rivesaltes", "Lupin": "Tramousses"}
 SEULS_NON = {"Poisson": "Pouligny-Saint-Pierre; Bar chocolaté; Lieu noix; Raisin empereur; Fruit du grenadier; Goujons de poulet", "Gluten": "Craquelins de riz; Radis à la croque au sel", "Mollusques": "Tartare coupé au couteau", "Lait": "Céréales pour Kinder", "Sulfites": "Raisin muscat"}
 SANS_PLURIEL = "Haricots beurres; Haricots panachés; Oranges; Tomates séchées; Pommes; Fruits à coques:Mollusques; Œufs coques:Mollusques; Coques de meringue:Mollusques; Barres de chocolat:Poisson; Pâtés de foie:Lait"
+# restes de la vérification du 29/12 : alertes sûres qui manquaient encore (30/12) ; [langue de l'app] → { allergène : noms }
+RESTES = {
+  "fr-FR": {"Lait": "Chocolat blanc; Chocolat chaud; Cheese-burger; Cheese burger; St Nectaire; Saint-Nectaire; Mozza; Bufala; Brebis basque; Clam chowder; Tuna melt; Schwarzwälder Kirschtorte",
+            "Gluten": "Mac & cheese; Mac and cheese; Boulghour; Knödel; Pastilla; Ale; Pale ale", "Œufs": "Mousse au chocolat; Bûche de Noël", "Fruits à coque": "Cornes de gazelle", "Mollusques": "Fritto misto di mare"},
+  "en-GB": {"Lait": "White chocolate; Hot chocolate; Cheese-burger; Clam chowder; Tuna melt", "Gluten": "Mac & cheese; Ale; Pale ale"},
+  "de-DE": {"Lait": "Schwarzwälder Kirschtorte"}, "it-IT": {"Mollusques": "Fritto misto di mare"}}
 async def main():
   async with async_playwright() as p:
     b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"]); cx = await b.new_context(viewport={"width": 390, "height": 844}, service_workers="block", locale="fr-FR"); await cx.route("**/*", serve)
@@ -162,6 +168,14 @@ async def main():
       if lang == "fr-FR":
         for att, D_ in ((True, SEULS), (False, SEULS_NON)):
           for al, noms in D_.items(): L = noms.split("; "); r = await pl.evaluate("([L, al, att]) => L.filter(n => pnJuge({ name: n }).al.includes(al) !== att)", [L, al, att]); ck(f"tapé seul, {al} : " + (f"{len(L)} noms alertent" if att else f"rien pour {len(L)} noms"), not r, r)
+      for al, noms in RESTES.get(lang, {}).items():
+        L = noms.split("; "); r = await pl.evaluate("([L, al]) => L.filter(n => !pnJuge({ name: n }).al.includes(al))", [L, al]); ck(f"{lang}, restes du 29/12, {al} : {len(L)} noms alertent", not r, r)
+      if lang == "fr-FR":
+        L = ["Chocolat noir", "Riz", "Mousse de canard", "Pastilla refrescante, azucarada", "Caramelo duro (collar, silbato, piruleta, pastilla)"]; r = await pl.evaluate("L => L.filter(n => pnJuge({ name: n }).al.length)", L); ck(f"{lang}, restes : pas de fausse alerte (chocolat noir, riz, mousse de canard, pastilla bonbon)", not r, r)
+        r = await pl.evaluate("() => pnJuge({ name: 'Mousse au chocolat végétale, rayon frais' }).al.map(x => x.l || x)"); ck(f"{lang}, restes : mousse au chocolat végétale sans alerte œufs", not any("uf" in str(x) for x in r), r)
+        # pnFam (29/12) : un poisson que seule sa famille signale garde son alerte, même si sa marque contient un mot de mollusque ou de crustacé
+        r = await pl.evaluate("""() => AL.foods.filter(f => f.fam === 'poisson' && (pnFlags(f) || { al: [] }).al.includes('Poisson')).filter(f => ['Octopus', 'Vongole', 'Nantua'].some(m => !(pnFlags(Object.assign({}, f, { brand: m })) || { al: [] }).al.includes('Poisson'))).map(f => f.name)""")
+        ck(f"{lang}, famille poisson : l'alerte reste avec une marque « Octopus », « Vongole », « Nantua »", not r, r[:8])
       if lang == "fr-FR": L = SANS_PLURIEL.split("; "); r = await pl.evaluate("L => L.filter(c => { const [n, al] = c.split(':'), r = pnJuge({ name: n }).al; return al ? r.includes(al) : r.length; })", L); ck(f"{lang} : {len(L)} pluriels qui ne doivent rien dire de plus", not r, r)
       await cl.close()
     # « je ne mange pas » : mêmes mots que l'allergie
