@@ -2,6 +2,21 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 30/12/2026 — Langues : le portugais du Brésil (branche `claude/langues-3`, **en ligne**, version `1798671601`)
+- **Portugais du Brésil complet** : 6 216 textes d'écran et 19 255 aliments, exercices et consignes. 8 langues proposées. Un téléphone réglé en portugais du Portugal reçoit pour l'instant la version du Brésil.
+- **Allergies** : 557 mots tapés à la main (plats brésiliens compris : coxinha, pão de queijo, moqueca, paçoca…), pluriels portugais lus (camarões, pães, pastéis). Aucune alerte perdue sur 1 493 noms traduits et sur les 4 bases d'aliments.
+- **Langues déjà en ligne, complétées** : aide aux tractions, « meilleurs de l'année », douleur déclarée il y a…, carte de séance. Erreur de sens corrigée en 4 langues : « Pas saisis à la main » (les pas comptés) disait « non saisis à la main ».
+- **Tests** : `testrecherche.py` et `testallergies.py` ont leurs cas portugais.
+- **Contrôle de la Coordination** : aucun texte manquant, aucune variable cassée, échantillon relu, cinq onglets ouverts sans français ni débordement, 16 aliments tapés en portugais avec les bonnes alertes. Même publication : le frigo indique « Réglages › Nutrition › Frigo ».
+- **Reste** : relecture par une personne du Brésil (V543), portugais du Portugal, puis néerlandais, polonais, suédois, turc.
+
+## 30/12/2026 — Nutrition : dernières alertes d'allergie, et documents du projet (**en ligne**, version `1798669063`)
+- **Alertes ajoutées** : chocolat blanc et chocolat chaud, mozza, St Nectaire, cheese-burger (lait) ; mac & cheese, boulghour, pastilla, ale (gluten) ; mousse au chocolat (œufs, pas la végétale) ; bûche de Noël, cornes de gazelle, fritto misto. Un poisson garde son alerte même si sa marque contient un mot de coquillage. Aucun calcul de calories ni de macros touché.
+- **Contrôle** : 0 alerte perdue sur toute la base (25 réglages langue × pays, session Nutrition) ; la Coordination a comparé la version en ligne et la nouvelle avec ses propres exemples.
+- **Texte** : le réglage des protéines renvoie à « Réglages › Nutrition ». **Ensuite** (`correctif/textes-reglages`, en ligne avec le portugais) : `dev/src/frigovue.js` dit « Réglages › Nutrition › Frigo » ; `dev/testprofilnut.py` passe par la ligne « Mon profil nutrition » du Profil, sous « Objectif » (60 OK).
+- **Consigne** : « lis `claude/xxx.md` » veut dire `.private/claude-projet/xxx.md` (voir `CLAUDE.md`).
+- **Commencé** : noms des exercices et ordre des résultats dans toutes les langues (branche `claude/noms-exercices`, Muscu et Langues, après le lot 4 de la séance).
+
 ## 29/12/2026 — Muscu : la séance et les réglages, lot 3 sur 8, les réglages (**en ligne**, version `1798519230`)
 - **Une page Réglages**, ouverte par la roue en haut de l'onglet Profil (Moi, Progrès, Communauté), avec une recherche. Chaque changement s'enregistre seul et peut s'annuler ; un petit i explique ce qui n'est pas évident. Le Profil est plus court.
 - **Nouveau** : repos Court, Normal ou Long ; « Il part quand je coche » ; Silencieux, Simple ou Guidé pour les sons ; vibration de fin de repos à part ; relances espacées, qu'on peut arrêter par un appui long.

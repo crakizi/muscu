@@ -37,6 +37,9 @@ MANQUES = {
   "de-DE": ("DE", {
     "Gluten": "Kürbis, Spaghetti und Pesto; Hamburger; Panko; Paniermehl; Schnitzel, paniert; Spätzle; Maultaschen; Flammkuchen; Pfannkuchen; Käsekuchen; Frikadelle; Malzbier; Sojasauce; Pflanzendrink; Pflanzenmilch; Hähnchen-Nuggets", "Lait": "Kaffee, Vanilleeis; Pizza; Lasagne; Käsekuchen; Tilsiter; Waffeln", "Œufs": "Spätzle; Pfannkuchen; Remoulade; Käsekuchen; Eierlikör; Waffeln", "Fruits à coque": "Marzipan; Nougat; Bienenstich; Pflanzendrink", "Soja": "Sojasauce; Pflanzenmilch", "Poisson": "Schillerlocke; Backfisch; Hecht", "Moutarde": "Remoulade", "Céleri": "Suppengrün", "Sulfites": "Rosinen; Getrocknete Aprikosen"},
    {"Gluten": "Schwarzwälder Schinken; Limburger; Regensburger Würstchen; Hamburger Rauchfleisch; Glasnudeln; Tamari; Tamarillo roh", "Lait": "Pizzateig; Pizzasauce (Tomate, gekocht); Maiswaffeln; Waffelkekse", "Œufs": "Puffreis; Maiswaffeln; Waffelkekse", "Fruits à coque": "Sesam-Krokant"}),
+  "pt-BR": ("FR", {
+    "Gluten": "Abóbora, espaguete e pancetta; Frango empanado; Bife à milanesa; Farinha de rosca; Coxinha; Pastel de carne; Empada de frango; Esfiha; Quibe; Nhoque; Panetone; Misto quente; Cachorro-quente; Molho shoyu; Bebida vegetal; Leite vegetal; Pão francês; Bisnaguinha", "Lait": "Café, sorvete de creme; Pizza; Lasanha; Strogonoff de frango; Pão de queijo; Brigadeiro; Doce de leite; Catupiry; Leite condensado; Molho branco; Requeijão; Frango à parmegiana", "Œufs": "Pudim; Quindim; Pão de queijo; Maionese; Salada de maionese; Suspiro; Fritada; Bife à milanesa", "Fruits à coque": "Castanha-do-pará; Castanha de caju; Torrone; Marzipã; Creme de avelã; Bebida vegetal; Pinhão", "Arachides": "Paçoca; Pé de moleque; Amendoim japonês; Vatapá", "Soja": "Shoyu; Missô; Proteína texturizada de soja; Bebida vegetal", "Poisson": "Moqueca; Tilápia; Bolinho de bacalhau; Robalo; Pirarucu; Ovas de peixe", "Crustacés": "Camarão; Bobó de camarão; Siri; Lagostim; Acarajé; Mariscada", "Mollusques": "Polvo; Lula; Sururu; Berbigão; Vieiras; Mariscada", "Sésame": "Tahine; Gergelim; Homus", "Céleri": "Salsão; Aipo", "Moutarde": "Mostarda", "Sulfites": "Vinho tinto; Uvas-passas; Damasco seco; Espumante", "Lupin": "Tremoços"},
+   {"Gluten": "Tapioca; Farofa; Macarrão de arroz; Cuscuz de milho; Pão sem glúten; Polvilho doce; Carne moída", "Lait": "Massa para pizza; Leite de coco; Manteiga de amendoim; Manteiga de cacau", "Œufs": "Cerveja clara; Arroz tufado", "Fruits à coque": "Coco ralado; Noz-moscada; Castanha portuguesa", "Poisson": "Cacau em pó"}),
   "it-IT": ("FR", {
     "Gluten": "Zucca, spaghetti e pancetta; Crespelle; Crespelle ai funghi; Cotoletta impanata; Pangrattato; Cannelloni; Orecchiette; Focaccia; Grissini; Tiramisù; Panettone; Farro; Salsa di soia; Latte vegetale; Bevanda vegetale", "Lait": "Caffè, gelato alla vaniglia; Pizza; Lasagne; Tiramisù; Parmigiana di melanzane; Crespelle", "Œufs": "Crespelle; Tiramisù; Spaghetti alla carbonara; Savoiardi; Frittata", "Fruits à coque": "Torrone; Marzapane; Gianduia; Cantucci; Bevanda vegetale", "Poisson": "Bottarga; Vitello tonnato; Anguilla", "Mollusques": "Vongole; Spaghetti allo scoglio", "Crustacés": "Spaghetti allo scoglio", "Sulfites": "Prosecco; Uvetta; Albicocche secche"},
    {"Gluten": "Vermicelli di riso; Zucchero semolato; Manzo, hamburger 10% di grassi, cotto", "Lait": "Pasta per pizza"})}
@@ -46,6 +49,7 @@ PLURIELS = {
   "en-GB": ("GB", "camembert/camemberts; latte/lattes; fishcake/fishcakes; dried apricot/dried apricots; cornish pasty/cornish pasties"),
   "es-ES": ("ES", "flan/flanes; atún/atunes; pez espada/peces espada; tortilla de patatas/tortillas de patatas; batido de chocolate/batidos de chocolate; lubina/lubinas; pulpo/pulpos; sepia/sepias; orejón/orejones; barquillo/barquillos; varita de merluza/varitas de merluza"),
   "de-DE": ("DE", "Pizza/Pizzen; Nudel/Nudeln; Dominostein/Dominosteine; Crêpe/Crêpes; Lasagne/Lasagnen"),
+  "pt-BR": ("FR", "pão/pães; camarão/camarões; pastel/pastéis; atum/atuns; castanha/castanhas; noz/nozes; amendoim/amendoins; ovo/ovos; mexilhão/mexilhões; lula/lulas; queijo/queijos; quindim/quindins; croissant/croissants"),
   "it-IT": ("FR", "mozzarella/mozzarelle; focaccia/focacce; panettone/panettoni; pandoro/pandori; pappardella/pappardelle; cannellone/cannelloni; crocchetta/crocchette; tartina/tartine")}
 # noms tapés seuls, sans le nom exact de la base : fromages, poissons, produits connus (29/12) ; seulement ceux qui n'ont qu'un sens
 SEULS = {
@@ -55,6 +59,12 @@ SEULS = {
   "Soja": "Yuba; Tonyu", "Arachides": "Snickers; Reese's", "Sésame": "Simit", "Moutarde": "Honey mustard; Savora", "Sulfites": "Cava; Martini; Muscat de Rivesaltes", "Lupin": "Tramousses"}
 SEULS_NON = {"Poisson": "Pouligny-Saint-Pierre; Bar chocolaté; Lieu noix; Raisin empereur; Fruit du grenadier; Goujons de poulet", "Gluten": "Craquelins de riz; Radis à la croque au sel", "Mollusques": "Tartare coupé au couteau", "Lait": "Céréales pour Kinder", "Sulfites": "Raisin muscat"}
 SANS_PLURIEL = "Haricots beurres; Haricots panachés; Oranges; Tomates séchées; Pommes; Fruits à coques:Mollusques; Œufs coques:Mollusques; Coques de meringue:Mollusques; Barres de chocolat:Poisson; Pâtés de foie:Lait"
+# restes de la vérification du 29/12 : alertes sûres qui manquaient encore (30/12) ; [langue de l'app] → { allergène : noms }
+RESTES = {
+  "fr-FR": {"Lait": "Chocolat blanc; Chocolat chaud; Cheese-burger; Cheese burger; St Nectaire; Saint-Nectaire; Mozza; Bufala; Brebis basque; Clam chowder; Tuna melt; Schwarzwälder Kirschtorte",
+            "Gluten": "Mac & cheese; Mac and cheese; Boulghour; Knödel; Pastilla; Ale; Pale ale", "Œufs": "Mousse au chocolat; Bûche de Noël", "Fruits à coque": "Cornes de gazelle", "Mollusques": "Fritto misto di mare"},
+  "en-GB": {"Lait": "White chocolate; Hot chocolate; Cheese-burger; Clam chowder; Tuna melt", "Gluten": "Mac & cheese; Ale; Pale ale"},
+  "de-DE": {"Lait": "Schwarzwälder Kirschtorte"}, "it-IT": {"Mollusques": "Fritto misto di mare"}}
 async def main():
   async with async_playwright() as p:
     b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"]); cx = await b.new_context(viewport={"width": 390, "height": 844}, service_workers="block", locale="fr-FR"); await cx.route("**/*", serve)
@@ -162,6 +172,14 @@ async def main():
       if lang == "fr-FR":
         for att, D_ in ((True, SEULS), (False, SEULS_NON)):
           for al, noms in D_.items(): L = noms.split("; "); r = await pl.evaluate("([L, al, att]) => L.filter(n => pnJuge({ name: n }).al.includes(al) !== att)", [L, al, att]); ck(f"tapé seul, {al} : " + (f"{len(L)} noms alertent" if att else f"rien pour {len(L)} noms"), not r, r)
+      for al, noms in RESTES.get(lang, {}).items():
+        L = noms.split("; "); r = await pl.evaluate("([L, al]) => L.filter(n => !pnJuge({ name: n }).al.includes(al))", [L, al]); ck(f"{lang}, restes du 29/12, {al} : {len(L)} noms alertent", not r, r)
+      if lang == "fr-FR":
+        L = ["Chocolat noir", "Riz", "Mousse de canard", "Pastilla refrescante, azucarada", "Caramelo duro (collar, silbato, piruleta, pastilla)"]; r = await pl.evaluate("L => L.filter(n => pnJuge({ name: n }).al.length)", L); ck(f"{lang}, restes : pas de fausse alerte (chocolat noir, riz, mousse de canard, pastilla bonbon)", not r, r)
+        r = await pl.evaluate("() => pnJuge({ name: 'Mousse au chocolat végétale, rayon frais' }).al.map(x => x.l || x)"); ck(f"{lang}, restes : mousse au chocolat végétale sans alerte œufs", not any("uf" in str(x) for x in r), r)
+        # pnFam (29/12) : un poisson que seule sa famille signale garde son alerte, même si sa marque contient un mot de mollusque ou de crustacé
+        r = await pl.evaluate("""() => AL.foods.filter(f => f.fam === 'poisson' && (pnFlags(f) || { al: [] }).al.includes('Poisson')).filter(f => ['Octopus', 'Vongole', 'Nantua'].some(m => !(pnFlags(Object.assign({}, f, { brand: m })) || { al: [] }).al.includes('Poisson'))).map(f => f.name)""")
+        ck(f"{lang}, famille poisson : l'alerte reste avec une marque « Octopus », « Vongole », « Nantua »", not r, r[:8])
       if lang == "fr-FR": L = SANS_PLURIEL.split("; "); r = await pl.evaluate("L => L.filter(c => { const [n, al] = c.split(':'), r = pnJuge({ name: n }).al; return al ? r.includes(al) : r.length; })", L); ck(f"{lang} : {len(L)} pluriels qui ne doivent rien dire de plus", not r, r)
       await cl.close()
     # « je ne mange pas » : mêmes mots que l'allergie

@@ -6,7 +6,7 @@
 // Rien ne se perd : les lignes déjà notées gardent leurs valeurs (rien n'est recalculé), « Mes aliments », favoris, récents
 // et produits scannés ne changent pas ; la base n'est jamais écrite dans Store, donc jamais envoyée dans Supabase.
 const AL_VERSION = { fr: "2026-12-18", us: "2026-12-28", gb: "2026-12-27", de: "2026-12-27" }; // = « fabrique » de chaque fichier de dev/aliments/ (vérifié par dev/tools/test_aliments.py)
-const AL_MOTS_V = "2026-12-28l"; // à changer quand mots.json change : il est alors repris une fois
+const AL_MOTS_V = "2026-12-30c"; // à changer quand mots.json change : il est alors repris une fois
 const AL = { key: null, state: "idle", foods: null, hay: null, byName: null, es: null, pays: null, n: 0, p: null, mem: {} };
 // les 86 anciens aliments (data.js) → leur fiche Ciqual (dev/tools/aliments_corresp.json) : « b6 » ↔ « ciq:6200 ».
 // L'ancien nom reste un mot de recherche de la nouvelle fiche, et sa portion type (œuf = 60 g…) la suit.
@@ -163,7 +163,7 @@ function alVariants(words, langs) {
   });
   const seen = new Set(); return out.filter(v => { const s = v.join(" "); if (!v.length || seen.has(s)) return false; seen.add(s); return true; }).slice(0, 10);
 }
-const AL_VIDES = new Set(["de", "del", "con", "sin", "di", "da", "do", "com", "of", "with", "and", "y", "e", "mit", "und", "met", "en", "la", "el", "al"]);
+const AL_VIDES = new Set(["de", "del", "con", "sin", "di", "da", "do", "dos", "das", "ao", "com", "of", "with", "and", "y", "e", "mit", "und", "met", "en", "la", "el", "al"]);
 // nom tapé dans la langue de l'appli (« Peanut butter ») → mots français (« beurre de cacahuète ») : le frigo (catégorie, durée de
 // conservation) et les allergies lisent des mots français. Les données de la personne ne changent pas. En français : le nom tel quel.
 const _alFr = new Map();
@@ -187,7 +187,7 @@ function alFrMots(name, tout) { // tout : lit aussi le début des mots allemands
 }
 const alLgs = () => [...new Set([...alMain(), ...(I18N.chain.length ? ["en"] : [])])]; // une base pas encore traduite montre ses noms anglais : ils se lisent en dernier (28/12)
 const alA = (M, x) => Object.prototype.hasOwnProperty.call(M, x);
-const alFormes = (l, s) => [s, s.replace(/ies$/, "y"), s.replace(/(o|sh|ch)es$/, "$1"), s.replace(/([nrld])es$/, "$1"), s.replace(/ces$/, "z"), s.replace(/s$/, ""), s + "s"].concat(l === "de" ? [s.replace(/e$/, ""), s.replace(/n$/, ""), s.replace(/en$/, "")] : l === "it" ? [s.replace(/h?i$/, "o"), s.replace(/h?e$/, "a"), s.replace(/i$/, "e"), s.replace(/i$/, "io")] : []);
+const alFormes = (l, s) => [s, s.replace(/ies$/, "y"), s.replace(/(o|sh|ch)es$/, "$1"), s.replace(/([nrld])es$/, "$1"), s.replace(/ces$/, "z"), s.replace(/s$/, ""), s + "s"].concat(l === "de" ? [s.replace(/e$/, ""), s.replace(/n$/, ""), s.replace(/en$/, "")] : l === "it" ? [s.replace(/h?i$/, "o"), s.replace(/h?e$/, "a"), s.replace(/i$/, "e"), s.replace(/i$/, "io")] : l === "pt" ? [s.replace(/(o|a)es$/, "ao"), s.replace(/([aeou])is$/, "$1l"), s.replace(/is$/, "il"), s.replace(/ns$/, "m")] : []); // camarões, pães → ão ; pastéis → pastel ; atuns → atum
 // un mot (ou une expression) étranger → ses mots français, ou null ; mots allemands collés : « Erdbeerjoghurt » se lit par sa fin (28/12)
 function alMot(s, lgs) {
   for (const l of lgs) { const M = AL.mots[l] || {}; for (const x of alFormes(l, s)) if (alA(M, x)) return M[x];
