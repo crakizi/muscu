@@ -22,6 +22,11 @@ const cmSport = () => cmMode() !== "nutri", cmFood = () => cmMode() !== "muscu";
 const cmPts = r => (cmSport() ? r.seances : 0) + (cmFood() ? r.jours : 0); // classement : 1 point par séance et par jour noté, selon le mode (à valider)
 const cmPtsW = n => `${n} point${n > 1 ? "s" : ""}`;
 const CM_DAYL = ["L", "M", "M", "J", "V", "S", "D"];
+// avatars : une couleur par personne (tirée de son identifiant), ses initiales en blanc ; moi = Kettle (maquettes)
+const CM_AVC = ["#7a2840", "#2a8a87", "#4a5f8a", "#b9774a", "#5d6b3a", "#8a5aa8", "#a0446a", "#3f7a5a"];
+const cmAvCol = id => { let h = 2166136261; String(id || "").split("").forEach(c => { h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; }); h ^= h >>> 13; return CM_AVC[(h >>> 0) % CM_AVC.length]; };
+const cmAv = (p, cls = "") => p && (p.me || p.user_id === frMeId()) ? `<span class="cmav cmavme ${cls}" aria-hidden="true">${cmKet()}</span>`
+  : `<span class="cmav ${cls}" style="--avc:${cmAvCol(p && p.user_id)}" aria-hidden="true">${frInit(p)}</span>`;
 const cmKet = (cls = "") => typeof pfKettle === "function" ? pfKettle(cls) : "";
 const cmMon = () => weekKey(new Date()); // lundi de la semaine, « AAAA-MM-JJ »
 const cmMonTs = () => { const d = new Date(cmMon() + "T00:00:00"); return d.getTime(); };
@@ -78,30 +83,39 @@ function cmView() {
 // premier jour : un seul grand bouton (maquette « Invite ton premier ami »)
 function cmHelloH(off) {
   return `<div class="card cmhello">${cmKet("big")}<p class="b cmht">Invite ton premier ami</p><p class="xs mut">Il verra seulement ce que tu choisis.</p>
-    <button class="cmbig" data-act="${off ? "cmStart" : "frInvite"}">${off ? "Commencer" : "Envoyer un lien"}</button>${off ? `<p class="xs mut cmnever">Facultatif et jamais public. Tu peux l'arrêter quand tu veux.</p>` : ""}</div>`;
+    <button class="cmbig" data-act="${off ? "cmStart" : "frInvite"}">${off ? "Commencer" : "Envoyer un lien"}</button>${off ? `<p class="xs mut cmnever">Facultatif et jamais public. Tu peux l'arrêter quand tu veux.</p>` : `<button class="sec cmbig2" data-act="frQRShow">Mon QR code</button>${cmCodeH()}`}</div>`;
 }
 // inviter : lien, QR, code à 6 lettres facile à copier ; entrer le code d'un ami
-function cmInviteH() {
+function cmCodeH() {
   const code = (FR.me && FR.me.code) || "";
-  return `<div class="card cminv"><div class="xs mut">Ton code</div>
+  return `<details class="cmenter"${S.frPrefill || S.cmCodeOpen ? " open" : ""}><summary class="sm">J'ai un code</summary>
+    <div class="xs mut cmcl">Mon code, à donner à un ami</div>
     <div class="row between"><button class="cmcode" data-act="cmCopy" aria-label="Copier mon code ${esc(code.split("").join(" "))}">${esc(code)}</button><button class="sec small" data-act="cmCopy">Copier</button></div>
-    <div class="row cmacts"><button class="sec grow" data-act="frInvite">Envoyer un lien</button><button class="sec grow" data-act="frQRShow">Mon QR code</button></div>
-    <details class="cmenter"${S.frPrefill ? " open" : ""}><summary class="sm">J'ai le code d'un ami</summary><div class="row" style="gap:8px;margin-top:8px">
-      <input id="frCode" maxlength="12" placeholder="6 lettres" autocapitalize="characters" autocomplete="off" spellcheck="false" style="flex:1" value="${esc(S.frPrefill || "")}"><button data-act="frAdd">Ajouter</button></div></details>
-    <button class="ghost small cmnew" data-act="cmNewCode">${S.cmNewOk ? "Confirmer : l'ancien code ne marchera plus" : "Changer de code"}</button></div>`;
+    <div class="xs mut cmcl">Le code d'un ami</div><div class="row" style="gap:8px">
+      <input id="frCode" maxlength="12" placeholder="6 lettres" autocapitalize="characters" autocomplete="off" spellcheck="false" style="flex:1" value="${esc(S.frPrefill || "")}"><button data-act="frAdd">Ajouter</button></div>
+    <button class="ghost small cmnew" data-act="cmNewCode">${S.cmNewOk ? "Confirmer : l'ancien code ne marchera plus" : "Changer de code"}</button></details>`;
+}
+// avec des amis : la même invitation, repliée sous « ＋ Inviter un ami »
+function cmInviteH() {
+  return `<div class="card cminv"><button class="cmbig" data-act="frInvite">Envoyer un lien</button><button class="sec cmbig2" data-act="frQRShow">Mon QR code</button>${cmCodeH()}</div>`;
 }
 // demandes reçues : Accepter / Refuser (le refus n'est jamais annoncé)
 function cmReqH() {
   const rq = frRequests(); if (!rq.length) return "";
-  return `<h3 class="hsec cmsec">Demandes</h3><div class="card">${rq.map(p => `<div class="fr-person2">${frAvH(p)}<div class="grow"><div class="sm b">${esc(frName(p))}</div><div class="xs mut">@${esc(p.pseudo)}${p.mutual ? ` · ${frPl(p.mutual, "ami en commun", "amis en commun")}` : ""}</div></div>
+  return `<h3 class="hsec cmsec">Demandes</h3><div class="card">${rq.map(p => `<div class="fr-person2">${cmAv(p)}<div class="grow"><div class="sm b">${esc(frName(p))}</div><div class="xs mut">@${esc(p.pseudo)}${p.mutual ? ` · ${frPl(p.mutual, "ami en commun", "amis en commun")}` : ""}</div></div>
     <button class="small" data-act="frAnswer" data-v="${p.user_id}" data-ok="1">Accepter</button><button class="sec small" data-act="frAnswer" data-v="${p.user_id}" data-ok="" aria-label="Refuser ${esc(frName(p))}">Refuser</button></div>`).join("")}
     <p class="xs mut" style="margin:6px 0 0">Il n'est jamais prévenu d'un refus.</p></div>`;
 }
 // une case de la semaine : séance = les muscles travaillés, repas = la photo du plat (sinon une fourchette)
 function cmMuscKeys(groups) { if (typeof MUSCLES === "undefined") return []; const g = new Set(groups || []); return Object.keys(MUSCLES).filter(k => g.has(MUSCLES[k][1])); }
+// une seule face du petit corps (celle où il a le plus travaillé), pour qu'il remplisse la case
+function cmBodyH(m) {
+  const n = L => (typeof L !== "undefined" ? L : []).filter(x => m.includes(x[0])).length, back = n(typeof MUSC_BACK !== "undefined" ? MUSC_BACK : []) > n(typeof MUSC_FRONT !== "undefined" ? MUSC_FRONT : []);
+  return muscleSVG(m, [], [], true).replace(/viewBox="0 0 210 196" style="[^"]*"/, `viewBox="${back ? 110 : 0} 0 100 196"`);
+}
 function cmTileH(s) {
   const t = Date.parse(s.created_at) || 0, P = s.payload || {}, ts = s.kind === "workout" && P.start ? P.start : t, dl = CM_DAYL[(new Date(ts).getDay() + 6) % 7];
-  if (s.kind === "workout") { const m = cmMuscKeys(P.muscles); return `<button class="cmtile cmtw" data-act="frComments" data-v="${s.id}" aria-label="${esc(s.title || "Séance")}, ${dl}">${m.length && typeof muscleSVG === "function" ? muscleSVG(m, [], [], true) : `<svg viewBox="0 0 24 24" class="cmti">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg>`}<i>${dl}</i></button>`; }
+  if (s.kind === "workout") { const m = cmMuscKeys(P.muscles); return `<button class="cmtile cmtw" data-act="frComments" data-v="${s.id}" aria-label="${esc(s.title || "Séance")}, ${dl}">${m.length && typeof muscleSVG === "function" ? cmBodyH(m) : `<svg viewBox="0 0 24 24" class="cmti">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg>`}<i>${dl}</i></button>`; }
   const img = s.photo ? frPhotoURL(s.photo) : "";
   return `<button class="cmtile cmtm" data-act="frComments" data-v="${s.id}" aria-label="${esc(s.title || "Repas")}, ${dl}">${img ? `<img src="${esc(img)}" alt="">` : `<span class="cmti">${typeof PF_FORK !== "undefined" ? PF_FORK : "🍽"}</span>`}<i>${dl}</i></button>`;
 }
@@ -118,9 +132,9 @@ function cmClapH(u, cls) {
 function cmAmisH() {
   const fr = frFriends().slice().sort((a, b) => cmWeekOf(b.user_id).length - cmWeekOf(a.user_id).length || frName(a).localeCompare(frName(b), "fr"));
   if (!FR.loaded) frKick();
-  if (!fr.length) return cmReqH() + cmHelloH(false) + cmInviteH();
+  if (!fr.length) return cmReqH() + cmHelloH(false);
   const rows = fr.map(p => { const w = cmWeekOf(p.user_id).slice(0, 4), tiles = w.map(cmTileH).join("") + `<span class="cmtile cmt0"></span>`.repeat(4 - w.length);
-    return `<div class="cmfr"><button class="cmfrh" data-act="cmUser" data-v="${p.user_id}">${frAvH(p, "cmav")}<span class="grow"><span class="sm b">${esc(frName(p))}</span><span class="xs mut">${w.length ? frPl(w.length, "partage", "partages") + " cette semaine" : "Rien partagé cette semaine"}</span></span></button>${cmClapH(p.user_id)}
+    return `<div class="cmfr"><button class="cmfrh" data-act="cmUser" data-v="${p.user_id}">${cmAv(p)}<span class="grow"><span class="sm b">${esc(frName(p))}</span><span class="xs mut">${w.length ? frPl(w.length, "partage", "partages") + " cette semaine" : "Rien partagé cette semaine"}</span></span></button>${cmClapH(p.user_id)}
       <div class="cmtiles">${tiles}</div></div>`; }).join("");
   return cmReqH() + `<div class="card cmlist">${rows}</div>
     <button class="ghost small cmall" data-act="cmFeed">Toutes leurs publications ›</button>
@@ -139,9 +153,9 @@ function cmBoardH() {
   const L = cmRank(B), what = cmSport() && cmFood() ? "1 point par séance et par jour où tu notes tes repas" : cmSport() ? "1 point par séance" : "1 point par jour où tu notes tes repas";
   if (L.length < 2) return `<div class="card cmhello">${cmKet("big")}<p class="b">Le classement se joue entre amis</p><p class="xs mut">Ajoute un ami pour comparer vos semaines.</p><button class="cmbig" data-act="cmTab" data-v="amis">Inviter un ami</button></div>`;
   const nm = r => r.me ? "Toi" : esc(frName(r)), pod = [L[1], L[0], L[2]].filter(Boolean);
-  const podium = `<div class="card cmdark cmpod"><div class="xs cmpk">Cette semaine</div><div class="cmpodr">${pod.map(r => `<div class="cmpc p${r.place > 3 ? 3 : r.place}${r.me ? " me" : ""}">${frAvH(r, "cmav")}<div class="sm b cmpn">${nm(r)}</div><div class="cmstep"><b>${r.place}</b><span class="xs">${cmPtsW(r.pts)}</span></div></div>`).join("")}</div></div>`;
+  const podium = `<div class="card cmdark cmpod"><div class="xs cmpk">Cette semaine</div><div class="cmpodr">${pod.map(r => `<div class="cmpc p${r.place > 3 ? 3 : r.place}${r.me ? " me" : ""}">${cmAv(r)}<div class="sm b cmpn">${nm(r)}</div><div class="cmstep"><b>${r.place}</b><span class="xs">${cmPtsW(r.pts)}</span></div></div>`).join("")}</div></div>`;
   const rest = L.slice(3), me = L.find(r => r.me), far = me && me.place > 3 && L.indexOf(me) > 9;
-  const line = r => `<div class="cmrow${r.me ? " me" : ""}"><b class="cmpl">${r.place}</b>${frAvH(r, "cmav")}<span class="grow sm${r.me ? " b" : ""}">${nm(r)}</span><span class="sm">${cmPtsW(r.pts)}</span></div>`;
+  const line = r => `<div class="cmrow${r.me ? " me" : ""}"><b class="cmpl">${r.place}</b>${cmAv(r)}<span class="grow sm${r.me ? " b" : ""}">${nm(r)}</span><span class="sm">${cmPtsW(r.pts)}</span></div>`;
   return podium + (rest.length ? `<div class="card cmranks">${rest.slice(0, far ? 9 : rest.length).map(line).join("")}${far ? line(me).replace('class="cmrow me"', 'class="cmrow me cmstick"') : ""}</div>` : "")
     + `<p class="xs mut cmnever">${what}. Seulement entre amis, remis à zéro chaque lundi.</p>`;
 }
@@ -151,16 +165,17 @@ const CM_DK = { seances: ["séance", "séances"], jours: ["jour noté", "jours n
 const cmDw = (d, n) => `${n} ${CM_DK[d.kind][n > 1 ? 1 : 0]}`;
 function cmLeft(d) { if (!d.starts) return ""; const end = addDays(d.starts, d.days), n = Math.round((new Date(end + "T00:00:00") - new Date(todayKey() + "T00:00:00")) / 864e5); return n <= 0 ? "terminé" : n === 1 ? "dernier jour" : `encore ${n} jours`; }
 const cmKindOk = d => (d.kind === "seances" ? cmSport() : cmFood());
-function cmBarH(d) {
-  const seg = (n, c) => n ? `<span class="${c}" style="flex:${n}"></span>` : "", left = Math.max(0, d.target - d.my_n - d.his_n);
-  return `<div class="cmbar" role="img" aria-label="Toi ${d.my_n}, ${esc(frName(d))} ${d.his_n}, objectif ${d.target}">${seg(d.my_n, "a")}${seg(d.his_n, "b")}${left ? `<span class="z" style="flex:${left}"></span>` : ""}</div>
+function cmBarH(d) { // une pastille par séance (ou jour noté) de l'objectif : les miennes, les siennes, celles qui restent
+  const n = Math.max(d.target, d.my_n + d.his_n), cell = c => `<i class="${c}"></i>`;
+  const cells = cell("a").repeat(d.my_n) + cell("b").repeat(d.his_n) + cell("z").repeat(Math.max(0, n - d.my_n - d.his_n));
+  return `<div class="cmbar${n > 16 ? " fine" : ""}" role="img" aria-label="Toi ${d.my_n}, ${esc(frName(d))} ${d.his_n}, objectif ${d.target}">${cells}</div>
     <div class="row between xs cmbarl"><span><i class="dot a"></i>Toi ${d.my_n}</span><span><i class="dot b"></i>${esc(frName(d))} ${d.his_n}</span><span class="mut">${d.my_n + d.his_n} / ${d.target}</span></div>`;
 }
 function cmDefiBigH(d) {
   const nm = esc(frName(d)), done = d.status === "done", won = d.my_n + d.his_n >= d.target;
-  return `<div class="card cmdefi"><div class="cmkets">${cmKet("cmk1")}${cmKet("cmk2")}</div>
+  return `<div class="card cmdefi"><div class="cmkets">${cmKet("cmk1")}${cmKet("cmk2")}</div><div class="cmdb">
     <div class="b cmdt">Toi et ${nm}</div><div class="sm mut">${cmDw(d, d.target)} à deux · ${done ? (won ? "réussi 🎉" : "terminé") : esc(cmLeft(d))}</div>${cmBarH(d)}
-    ${done ? "" : `<div class="row cmacts"><button class="grow" data-act="cmCheer" data-v="${d.other}">Encourager ${nm}</button><button class="ghost small" data-act="cmDefiStop" data-v="${d.id}">${S.cmStop === d.id ? "Confirmer l'arrêt" : "Arrêter"}</button></div>`}</div>`;
+    ${done ? "" : `<div class="row cmacts"><button class="grow" data-act="cmCheer" data-v="${d.other}">Encourager ${nm}</button><button class="ghost small" data-act="cmDefiStop" data-v="${d.id}">${S.cmStop === d.id ? "Confirmer l'arrêt" : "Arrêter"}</button></div>`}</div></div>`;
 }
 function cmDefiRowH(d) {
   const nm = esc(frName(d));
@@ -294,6 +309,8 @@ Object.assign(ACT, {
   // la carte foncée (podium, face à face) : couleur du thème, jamais perdue
   if (typeof dsAfter === "function") { const d0 = dsAfter; dsAfter = function () { const r = d0.apply(this, arguments); try { if (S.tab === "amis" && typeof DS !== "undefined" && DS.on) document.querySelectorAll("#app .cmdark").forEach(h => h.classList.add("ds-hero")); } catch (e) {} return r; }; }
 })();
+// « J'ai un code » reste ouvert si l'écran se redessine (Changer de code, Copier)
+document.addEventListener("toggle", e => { if (e.target && e.target.classList && e.target.classList.contains("cmenter")) S.cmCodeOpen = e.target.open; }, true);
 // la page Communauté du Profil (S.tab « amis ») : remplace celle d'avant
 (function () { const v0 = viewAmis; viewAmis = function () { return S.tab === "amis" ? cmView() : v0.apply(this, arguments); }; })();
 
@@ -310,36 +327,41 @@ Object.assign(ACT, {
 .cmpage .card{box-shadow:none;background:var(--bg);border-color:var(--line)}
 .cmpage .card.cmdark{background:var(--u-hero,#1f2a44);color:#fff;border:0}
 .cmdark .mut,.cmdark .xs{color:rgba(255,255,255,.82)}
-.cmhello{text-align:center;padding:18px 14px}.cmhello .pfk{display:block;margin:0 auto 6px;max-height:96px;width:auto}
+.cmhello{text-align:center;padding:18px 14px}.cmhello .pfk{display:block;margin:0 auto 8px;height:150px;width:auto}.cmbig2{width:100%;min-height:46px;margin-top:8px}
 .cmht{font-size:18px;margin:4px 0}.cmbig{width:100%;min-height:48px;font-size:16px;margin-top:10px}
 .cmnever{margin:8px 4px 0;text-align:center}.cmsec{margin:4px 4px 6px}
-.cminv .cmcode{background:var(--chip);color:var(--txt);font:700 26px/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.22em;padding:10px 14px;border-radius:12px;user-select:all;-webkit-user-select:all}
-.cmacts{gap:8px;margin-top:10px}.cmenter{margin-top:10px}.cmenter summary{cursor:pointer;color:var(--acc)}.cmnew{margin-top:6px}
+.cmcl{margin:10px 0 4px}.cmenter .cmcode{background:var(--chip);color:var(--txt);font:700 26px/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.22em;padding:10px 14px;border-radius:12px;user-select:all;-webkit-user-select:all}
+.cmacts{gap:8px;margin-top:10px}.cmenter{margin-top:12px;text-align:left}.cmenter summary{cursor:pointer;color:var(--acc);min-height:40px;display:flex;align-items:center;justify-content:center;font-weight:600}.cmnew{margin-top:6px}
 .cmaddbtn{width:100%;margin:0 0 4px}.cmall{display:block;margin:0 auto 8px;min-height:44px}
 .cmlist{padding:4px 10px}.cmfr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--line)}.cmfr:last-child{border-bottom:0}
 .cmfrh{display:flex;gap:10px;align-items:center;background:none;color:var(--txt);padding:0;text-align:left;min-height:44px}.cmfrh .grow{display:flex;flex-direction:column;min-width:0}
-.cmav{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--acc)}
+.cmav{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:17px;color:#fff;background:var(--avc,#4a5f8a);box-shadow:0 0 0 2px var(--card),0 0 0 4px color-mix(in srgb,var(--avc,#4a5f8a) 45%,#9aa3b2)}
+.cmavme{background:#f3dde6;overflow:hidden;--avc:#c9a24a}.cmavme .pfk{width:80%;height:auto;margin-top:12%}
+.cmpod .cmav{width:54px;height:54px;font-size:21px;box-shadow:0 0 0 3px rgba(255,255,255,.25)}.cmpod .p1 .cmav{width:66px;height:66px;font-size:26px}
 .cmclap{font-size:22px;min-width:44px;min-height:44px;border-radius:999px}.cmclap.on{background:var(--acc2)}
-.cmtiles{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.cmtile{position:relative;aspect-ratio:1;padding:0;border:0;min-height:0;cursor:pointer;border-radius:12px;background:var(--chip);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.cmtile svg{width:86%;height:86%}.cmtile img{width:100%;height:100%;object-fit:cover}
+.cmtiles{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.cmtile{position:relative;aspect-ratio:3/4;padding:0;border:0;min-height:0;cursor:pointer;border-radius:12px;background:var(--chip);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cmtile svg{width:92%;height:92%}.cmtile img{width:100%;height:100%;object-fit:cover}
+.cmtw{background:#1f2a44}.cmtw .sil{stroke:#8d9bb8;fill:none}.cmtw svg.musc{width:100%;height:94%}.cmtw .m{fill:#c9d3e6;opacity:.32}.cmtw .m.sec{fill:#f59e0b;opacity:.8}.cmtw .m.prim{fill:#ef5a5f;opacity:.95}.cmtw i{color:#fff}.cmtm i{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .cmtile .cmti,.cmtile svg.cmti{width:42%;height:42%;fill:none;stroke:var(--mut);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:flex}
 .cmtile .cmti svg{width:100%;height:100%}
-.cmtile i{position:absolute;top:4px;left:6px;font:700 11px/1 inherit;font-style:normal;color:var(--mut)}
+.cmtile i{position:absolute;bottom:5px;left:7px;font:700 12px/1 inherit;font-style:normal;color:var(--mut)}
 .cmt0{background:transparent;border:1.5px dashed var(--line)}
 .cmpod .cmpk{text-align:center;margin-bottom:8px}.cmpodr{display:flex;align-items:flex-end;justify-content:center;gap:8px}
 .cmpc{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.cmpn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cmstep{width:100%;border-radius:12px 12px 4px 4px;background:rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px}
-.cmstep b{font-size:20px}.p1 .cmstep{height:92px;background:rgba(255,255,255,.26)}.p2 .cmstep{height:70px}.p3 .cmstep{height:56px}
-.cmpc.me .cmstep{outline:2px solid #fff;outline-offset:-2px}
+.cmstep{width:100%;border-radius:12px 12px 4px 4px;background:rgba(255,255,255,.13);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px}
+.cmstep b{font-size:24px}.p1 .cmstep{height:100px;background:#e3b04b;color:#3a2a08}.p1 .cmstep span{color:#3a2a08}.p2 .cmstep{height:74px}.p3 .cmstep{height:58px}
+.cmpc.me .cmpn{color:#f3c867}
 .cmranks{padding:4px 10px}.cmrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);min-height:48px}.cmrow:last-child{border-bottom:0}
-.cmrow.me{background:var(--acc2);margin:0 -10px;padding:9px 10px;border-radius:10px}.cmpl{width:22px;text-align:center}
+.cmrow.me{box-shadow:inset 4px 0 0 #e3b04b;margin:0 -10px;padding:9px 10px 9px 14px;border-radius:10px;background:color-mix(in srgb,#e3b04b 12%,transparent)}.cmrow.me .grow{font-weight:700}.cmpl{width:22px;text-align:center}
 .cmstick{position:sticky;bottom:76px}.cmdrow .grow{display:flex;flex-direction:column;min-width:0}
-.cmdefi{text-align:center}.cmkets{display:flex;justify-content:center;gap:10px;margin:0 0 4px}.cmkets .pfk{height:84px;width:auto}
-.cmkets .cmk2{filter:hue-rotate(150deg) saturate(1.1)}.cmdt{font-size:18px}
-.cmbar{display:flex;gap:3px;height:14px;margin:12px 0 6px;border-radius:999px;overflow:hidden;background:transparent}
-.cmbar span{min-width:6px}.cmbar .a{background:var(--acc)}.cmbar .b{background:var(--org)}.cmbar .z{background:var(--chip)}
-.cmbarl{gap:8px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}.dot.a{background:var(--acc)}.dot.b{background:var(--org)}
+.cmpage .card.cmdefi{padding:0;overflow:hidden;text-align:left;background:var(--card)}
+.cmkets{display:flex;justify-content:center;gap:6px;padding:18px 10px 10px;background:#bfe3e2}.cmkets .pfk{height:150px;width:auto}
+html.dark .cmkets{background:#1f4a4a}.cmkets .cmk2{filter:hue-rotate(150deg) saturate(1.1)}.cmdb{padding:12px 14px 14px}.cmdt{font-size:20px}
+.cmbar{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 6px}.cmbar i{flex:1 0 18px;max-width:30px;height:20px;border-radius:6px}.cmbar.fine i{flex-basis:10px;height:14px}
+.cmbar .a{background:#7a2840}.cmbar .b{background:#2a8a87}.cmbar .z{background:var(--chip)}
+.cmbarl{gap:8px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}.dot.a{background:#7a2840}.dot.b{background:#2a8a87}
+html.dark .cmbar .a,html.dark .dot.a{background:#c25a80}html.dark .cmbar .b,html.dark .dot.b{background:#3fb3ae}
 .cmvs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:6px}.cmvsc .rgb,.cmvsc .pfk{width:96px;height:96px;margin:0 auto 4px;display:block;object-fit:contain}
 .cmvsx{font-weight:800;opacity:.8}.cmvsn{grid-column:1/-1;margin:2px 0 0}
 .cmcmpc{padding:6px 12px}.cmcmp{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.cmcmp:last-of-type{border-bottom:0}

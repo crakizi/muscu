@@ -12,7 +12,7 @@ RES = {"ok": [], "bad": []}; SEC = [""]
 def check(name, cond, info=""):
   (RES["ok"] if cond else RES["bad"]).append(f"[{SEC[0]}] {name}")
   print(("OK   " if cond else "FAIL ") + f"[{SEC[0]}] {name}" + (f"  ({info})" if info != "" else ""), flush=True)
-U = {n: f"0000000{i + 1}-0000-4000-8000-00000000000{i + 1}" for i, n in enumerate(["alex", "lucas", "ines", "karim", "zoe"])}
+U = {n: f"0000000{i + 1}-0000-4000-8000-00000000000{i + 1}" for i, n in enumerate(["alex", "lucas", "ines", "karim", "zoe", "malik", "tom"])}
 ME = U["alex"]
 def http(method, path, body=None, user=None, ctype="application/json"):
   data = body if isinstance(body, (bytes, type(None))) else (body.encode() if isinstance(body, str) else json.dumps(body).encode())
@@ -43,7 +43,7 @@ async def main():
   try:
     # ---------- les autres comptes (inventés) ----------
     sql("insert into auth.users (id) values " + ",".join(f"('{u}')" for u in U.values()))
-    for n, ps, nm in [("lucas", "lucas", "Lucas"), ("ines", "ines.fit", "Inès"), ("karim", "karim92", "Karim"), ("zoe", "zoe_run", "Zoé")]:
+    for n, ps, nm in [("lucas", "lucas", "Lucas"), ("ines", "ines.fit", "Inès"), ("karim", "karim92", "Karim"), ("zoe", "zoe_run", "Zoé"), ("malik", "malik", "Malik"), ("tom", "tom.b", "Tom")]:
       rpc(n, "fr_save_profile", {"p_pseudo": ps, "p_name": nm, "p_city": "Lyon"})
     async with async_playwright() as p:
       b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox", "--use-gl=swiftshader", "--ignore-gpu-blocklist"])
@@ -103,17 +103,19 @@ async def main():
       check("4 petits onglets, nom écrit sous chaque dessin", await ev("[...document.querySelectorAll('.cmtab')].map(b => b.querySelector('svg') ? b.innerText.trim() : '')") == ["Amis", "Classement", "Défis", "Groupes"])
       tb = await ev("(()=>{ const t = document.querySelector('.cmtab.on').getBoundingClientRect(), pgp = document.querySelector('.cmpage').getBoundingClientRect(); return [Math.round(t.bottom), Math.round(pgp.top)]; })()")
       check("l'onglet ouvert touche la page (chemise de bureau)", abs(tb[0] - tb[1]) <= 1, tb)
+      await pg.locator(".cmenter summary").click(); await pg.wait_for_timeout(200)
+      check("« J'ai un code » replié au départ, puis ouvert", await pg.evaluate("document.querySelector('.cmenter').open") is True)
       code = await pg.locator(".cmcode").inner_text()
       check("code à 6 lettres (sans I ni O), le même que sur le serveur", re.fullmatch(r"[A-HJ-NP-Z]{6}", code) is not None and sql(f"select code from public.fr_profiles where user_id = '{ME}'") == [{"code": code}], code)
       await shot("02-sans-amis.png", full=True)
-      await click(".cminv button.sec.small[data-act=cmCopy]")
+      check("« Envoyer un lien » une seule fois", await pg.locator("#app [data-act=frInvite]").count() == 1)
+      await click(".cmenter button.sec.small[data-act=cmCopy]")
       check("Copier → le code est dans le presse-papiers", await pg.evaluate("navigator.clipboard.readText()") == code and "Code copié" in await toast())
       await click(".cmcode[data-act=cmCopy]"); check("toucher le code le copie aussi", await pg.evaluate("navigator.clipboard.readText()") == code)
       await click(".cmhello [data-act=frInvite]")
       sh = await ev("window.__shared || null")
       check("Envoyer un lien : le texte contient le code et le lien #ami=", bool(sh) and code in sh["text"] and f"#ami={code}" in sh["text"], sh)
-      await pg.evaluate("window.__shared = null"); await click(".cminv [data-act=frInvite]"); check("2e bouton « Envoyer un lien » (carte du code)", bool(await ev("window.__shared")))
-      await click(".cminv [data-act=frQRShow]"); await pg.wait_for_selector("#sheet .sheet", timeout=4000)
+      await click(".cmhello [data-act=frQRShow]"); await pg.wait_for_selector("#sheet .sheet", timeout=4000)
       check("Mon QR code : une feuille avec le QR", await pg.locator("#sheet svg, #sheet canvas, #sheet img").count() >= 1); await shot("03-qr.png"); await pg.evaluate("closeSheet()")
       await click("[data-act=cmNewCode]"); check("Changer de code demande une confirmation", "Confirmer" in await pg.locator("[data-act=cmNewCode]").inner_text())
       await click("[data-act=cmNewCode]"); await pg.wait_for_timeout(400)
@@ -124,7 +126,8 @@ async def main():
 
       # ===================== ajouter, demandes =====================
       SEC[0] = "Ajouter"
-      await pg.locator(".cmenter summary").click(); await pg.fill("#frCode", "zzzzzz"); await click("[data-act=frAdd]")
+      check("« J'ai un code » reste ouvert après « Changer de code »", await pg.evaluate("document.querySelector('.cmenter').open") is True)
+      await pg.fill("#frCode", "zzzzzz"); await click("[data-act=frAdd]")
       check("mauvais code → « Code introuvable »", "Code introuvable" in await toast())
       lc = sql(f"select code from public.fr_profiles where user_id = '{U['lucas']}'")[0]["code"]
       await pg.locator(".cmenter").evaluate("e => e.open = true"); await pg.fill("#frCode", " " + lc.lower()[:3] + " " + lc.lower()[3:]); await click("[data-act=frAdd]")
@@ -144,7 +147,8 @@ async def main():
       # ===================== Amis : la semaine de chacun en images, 👏 =====================
       SEC[0] = "Amis"
       LW, IR = "b1000000-0000-4000-8000-000000000001", "b1000000-0000-4000-8000-000000000002"
-      png = base64.b64decode("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAAQABABAREA/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAA/AJ//2Q==")
+      dish = os.environ.get("DISH_PHOTO")  # une vraie photo de plat pour les captures (facultatif ; sinon un petit carré gris)
+      png = open(dish, "rb").read() if dish and os.path.exists(dish) else base64.b64decode("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAAQABABAREA/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAA/AJ//2Q==")
       http("POST", f"/storage/v1/object/fr-photos/{U['ines']}/{IR}.jpg", png, "ines", ctype="image/jpeg")
       wp = {"name": "Jambes", "start": int((time.time() - 7200) * 1000), "end": int((time.time() - 3600) * 1000), "dur": 60, "sets": 14, "vol": 9000, "loads": True, "streak": 2,
             "ex": [{"id": "squat", "name": "Squat", "eq": "barre", "mt": "wr", "n": 4, "best": {"w": 120, "r": 5}, "e1": 140}], "recs": [], "muscles": ["Quadriceps", "Fessiers"]}
@@ -190,23 +194,29 @@ async def main():
       # ===================== classement =====================
       SEC[0] = "Classement"
       mon = monday()
+      for n in ["malik", "tom"]: rpc(n, "fr_request", {"p_user": ME}); rpc("alex", "fr_answer", {"p_from": U[n], "p_ok": True})
+      rpc("malik", "fr_day_set", {"p_days": [{"day": today(), "seances": 2, "noted": False}]}); rpc("tom", "fr_day_set", {"p_days": [{"day": today(), "seances": 0, "noted": False}]})
+      await flush()
       rpc("lucas", "fr_day_set", {"p_days": [{"day": mon, "seances": 2, "noted": True}, {"day": today(), "seances": 1, "noted": True}] if mon != today() else [{"day": mon, "seances": 3, "noted": True}]})
       rpc("ines", "fr_day_set", {"p_days": [{"day": today(), "seances": 0, "noted": True}]})
       rpc("zoe", "fr_day_set", {"p_days": [{"day": today(), "seances": 9, "noted": True}]})
       await click("[data-act=cmTab][data-v=classement]"); await fresh(); await pg.wait_for_selector(".cmpod", timeout=6000)
-      B = {r["name"]: r for r in sql(f"select p.name, coalesce(sum(d.seances),0)::int s, count(*) filter (where d.noted)::int j from public.fr_profiles p left join public.fr_days d on d.user_id = p.user_id and d.day between '{mon}' and '{mon}'::date + 6 where p.user_id in ('{ME}','{U['lucas']}','{U['ines']}') group by p.name")}
-      pod = await ev("[...document.querySelectorAll('.cmpc')].map(c => ({ n: c.querySelector('.cmpn').innerText, p: +c.querySelector('.cmstep b').innerText, pts: c.querySelector('.cmstep span').innerText }))")
-      exp = sorted([("Toi", B["Alex"]["s"] + B["Alex"]["j"]), ("Lucas", B["Lucas"]["s"] + B["Lucas"]["j"]), ("Inès", B["Inès"]["s"] + B["Inès"]["j"])], key=lambda x: -x[1])
-      got = sorted([(c["n"], int(c["pts"].split()[0])) for c in pod], key=lambda x: -x[1])
-      check("podium : moi et mes 2 amis, points = séances + jours notés", dict(got) == dict(exp), (got, exp))
+      who = ",".join(f"'{U[n]}'" for n in ["alex", "lucas", "ines", "malik", "tom"])
+      B = {r["name"]: r for r in sql(f"select p.name, coalesce(sum(d.seances),0)::int s, count(*) filter (where d.noted)::int j from public.fr_profiles p left join public.fr_days d on d.user_id = p.user_id and d.day between '{mon}' and '{mon}'::date + 6 where p.user_id in ({who}) group by p.name")}
+      nm = lambda n: "Toi" if n == "Alex" else n
+      allpts = "[...document.querySelectorAll('.cmpc')].map(c => [c.querySelector('.cmpn').innerText, +c.querySelector('.cmstep span').innerText.split(' ')[0]]).concat([...document.querySelectorAll('.cmranks .cmrow')].map(r => [r.querySelector('.grow').innerText, +r.lastElementChild.innerText.split(' ')[0]]))"
+      pod = await ev("[...document.querySelectorAll('.cmpc')].map(c => ({ n: c.querySelector('.cmpn').innerText, p: +c.querySelector('.cmstep b').innerText }))")
+      got = dict(await ev(allpts)); exp = {nm(k): v["s"] + v["j"] for k, v in B.items()}
+      check("podium puis liste : moi et mes 4 amis, points = séances + jours notés", got == exp, (got, exp))
+      check("la liste sous le podium (4e et 5e)", await pg.locator(".cmranks .cmrow").count() == 2)
       check("podium dans l'ordre 2 · 1 · 3", [c["p"] for c in pod][1] == 1)
       check("Zoé (pas amie) n'est pas dans le classement", "Zoé" not in await app())
       check("« Toi » ressort", await pg.locator(".cmpc.me").count() == 1)
       check("carte du podium foncée (couleur du thème)", await pg.locator(".cmpod.ds-hero").count() == 1 or await pg.evaluate("!(typeof DS !== 'undefined' && DS.on)"))
       await shot("06-classement.png", full=True)
       await pg.evaluate("(()=>{ const p = profile(); p.appMode = 'muscu'; Store.set('profile', p); render(); })()"); await pg.wait_for_timeout(300)
-      got2 = sorted([(c["n"], int(c["pts"].split()[0])) for c in await ev("[...document.querySelectorAll('.cmpc')].map(c => ({ n: c.querySelector('.cmpn').innerText, pts: c.querySelector('.cmstep span').innerText }))")], key=lambda x: -x[1])
-      check("Muscu seule : points = séances seulement", dict(got2) == {"Toi": B["Alex"]["s"], "Lucas": B["Lucas"]["s"], "Inès": B["Inès"]["s"]}, got2)
+      got2 = dict(await ev(allpts))
+      check("Muscu seule : points = séances seulement", got2 == {nm(k): v["s"] for k, v in B.items()}, got2)
       await pg.evaluate("(()=>{ const p = profile(); p.appMode = 'nutri'; Store.set('profile', p); render(); })()"); await pg.wait_for_timeout(300)
       check("Nutrition seule : la règle dit « jours où tu notes tes repas »", "1 point par jour où tu notes tes repas" in await app())
       await pg.evaluate("(()=>{ const p = profile(); p.appMode = 'both'; Store.set('profile', p); render(); })()")
@@ -292,11 +302,11 @@ async def main():
       await click("[data-act=frUser]"); check("Ses publications › → sa page de publications", await pg.evaluate("S.tab") == "friends" and "Jambes" in await app())
       await pg.evaluate("ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(300)
       if await pg.locator("[data-act=cmUserBack]").count(): await click("[data-act=cmUserBack]")
-      check("‹ retour → la liste des amis", await pg.locator(".cmfr").count() == 2)
+      check("‹ retour → la liste des amis", await pg.locator(".cmfr").count() == 4)
       # bloquer Inès depuis sa page : elle disparaît partout, le serveur ne lui montre plus rien
       await click(".cmfr:has-text('Inès') [data-act=cmUser]"); await click("[data-act=frUserMenu]"); await click("#sheet [data-act=frBlock]"); await click("#sheet [data-act=frBlock]"); await flush()
       await pg.wait_for_timeout(300); await pg.evaluate("render()")
-      check("Bloquer → retour à la liste, Inès n'y est plus", await pg.locator(".cmfr").count() == 1 and "Inès" not in await app())
+      check("Bloquer → retour à la liste, Inès n'y est plus", await pg.locator(".cmfr").count() == 3 and "Inès" not in await app())
       ib = [r["name"] for r in rpc("ines", "fr_board", {"p_monday": mon})[1]]
       check("Inès ne voit plus Alex dans son classement", "Alex" not in ib, ib)
       check("Inès ne voit plus nos défis", not [d for d in rpc("ines", "fr_defis")[1] if d["other"] == ME])
@@ -333,7 +343,7 @@ async def main():
       await click("[data-act=tab][data-v=amis]"); await click("[data-act=cmTab][data-v=amis]"); await click(".cmfr:has-text('Lucas') [data-act=cmUser]")
       await click("[data-act=frUserMenu]"); await click("#sheet [data-act=frUnfriend]"); check("Retirer demande une confirmation", "Confirmer" in await pg.inner_text("#sheet"))
       await click("#sheet [data-act=frUnfriend]"); await flush(); await pg.evaluate("render()"); await pg.wait_for_timeout(300)
-      check("retiré → plus d'ami : « Invite ton premier ami »", "Invite ton premier ami" in await app() and await pg.locator(".cmfr").count() == 0)
+      check("retiré → Lucas n'est plus dans la liste", "Lucas" not in await app() and await pg.locator(".cmfr").count() == 2)
       check("Lucas ne voit plus Alex dans son classement", "Alex" not in [r["name"] for r in rpc("lucas", "fr_board", {"p_monday": mon})[1]])
       await click("[data-act=tab][data-v=profile]")
 
