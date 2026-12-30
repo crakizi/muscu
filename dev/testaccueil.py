@@ -197,7 +197,7 @@ async def main():
       check("relecture : le scanner de la carte vise aujourd'hui aussi", await J("document.querySelector('.hcal [data-act=scanHub]').dataset.home") == "1")
       await A("S.czUrgent = true; S.tab = 'workout'; render()")
       check("relecture : le tri « à finir vite » ne reste pas actif après la Cuisine", await J("S.czUrgent") is False)
-      await A("(() => { const id = 'w-' + (Date.now() - 3600e3); Store.set(id, { live: false, name: 'Bras', start: Date.now() - 3600e3, ex: [{ id: 'cable_crunch', sets: [{ w: 10, r: 10, wu: false }] }] }); })()")
+      await A("(() => { const t0 = Math.max(Date.now() - 3600e3, new Date().setHours(0, 0, 1, 0)), id = 'w-' + t0; Store.set(id, { live: false, name: 'Bras', start: t0, ex: [{ id: 'cable_crunch', sets: [{ w: 10, r: 10, wu: false }] }] }); })()")
       sea = await J("homeSession(todayKey())")
       check("relecture : séance faite sans heure de fin : pas de « 0 min »", sea["kind"] == "fait" and "0 min" not in sea["sub"], sea)
       await A("workouts().filter(w => !w.live && !w.end && dateKey(new Date(w.start)) === todayKey()).forEach(w => Store.del(w._id))")

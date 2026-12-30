@@ -537,10 +537,18 @@ function homeMacRingSVG(H) {
 const HN2_IC = {
   add: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
   photo: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.6-2h5.4l1.6 2h2.2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" stroke="currentColor" stroke-width="2" fill="none"/></svg>' };
+// Les initiales P, G, L dans la langue affichée (portugais : P, C, G), prises dans le texte « P … g · G … g · L … g » déjà traduit partout.
+// Langue pas encore chargée au premier dessin : l'Accueil se redessine une fois dès qu'elle est prête.
+let homeMacWait = "";
+function homeMacLetters() {
+  const fr = ["P", "G", "L"]; if (typeof I18N !== "object" || I18N.lang.startsWith("fr")) return fr;
+  if (!I18N.chain.length) { if (homeMacWait !== I18N.lang && I18N.ready) { homeMacWait = I18N.lang; I18N.ready.then(ok => { homeMacWait = ""; if (ok && S.tab === "home" && !S.sheet) render(); }); } return fr; }
+  const L = t("P {0} g · G {1} g · L {2} g", 1, 1, 1).split(" · ").map(x => x.trim().charAt(0)); return L.length === 3 && L.every(Boolean) ? L : fr;
+}
 function homeNutHTML(H) {
   const K = H.kcal, open = !!S.homeMacs;
   const big = K.left >= 0 ? `<div class="hcal-big">${nbFr(K.left)}</div><div class="hcal-sub">kcal restantes</div>` : `<div class="hcal-big">+${nbFr(-K.left)}</div><div class="hcal-sub">kcal en plus</div>`;
-  const L0 = { p: "P", c: "G", f: "L" }, pct = m => m.goal ? Math.min(100, Math.round(100 * m.v / m.goal)) : 0;
+  const [lp, lc, lf] = homeMacLetters(), L0 = { p: lp, c: lc, f: lf }, pct = m => m.goal ? Math.min(100, Math.round(100 * m.v / m.goal)) : 0;
   const bars = `<button class="hn2-macs" data-act="homeMacs" aria-expanded="${open}" aria-controls="hn2-det" aria-label="Protéines, glucides, lipides : voir le détail">${H.mac.map(m => `<span class="hn2-m" data-k="${m.k}"><b aria-hidden="true">${L0[m.k]}</b><span class="hn2-bar" aria-hidden="true"><i style="width:${pct(m)}%"></i></span></span>`).join("")}</button>`;
   const det = open ? `<div class="hn2-det" id="hn2-det">${H.mac.map(m => `<span data-k="${m.k}"><b>${esc(m.l)}</b>${m.v} / ${m.goal} g</span>`).join("")}<span><b>Mangé</b>${nbFr(K.eaten)} / ${nbFr(K.goal)} kcal</span></div>` : "";
   let img = ""; const d = H.next && H.next.dish;

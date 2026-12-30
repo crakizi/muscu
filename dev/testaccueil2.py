@@ -62,6 +62,9 @@ async def main():
       c = await J("(() => { const n = document.querySelector('#app .hn2'); return { ic: n.querySelectorAll('.hn2-ic button').length, pro: /PRO/.test(n.textContent), bars: n.querySelectorAll('.hn2-m').length, nums: /\\d/.test([...n.querySelectorAll('.hn2-m')].map(x => x.textContent).join('')), arcs: n.querySelectorAll('.hn2-arc').length, big: (n.querySelector('.hcal-sub') || {}).textContent }; })()")
       check("nutrition : 3 icônes (ajouter, scanner, photo), sans PRO", c["ic"] == 3 and not c["pro"], c)
       check("nutrition : 3 barres P G L sans chiffres", c["bars"] == 3 and not c["nums"], c)
+      # les initiales suivent la langue : en portugais G = gorduras (lipides), donc P, C, G
+      L = await J("(() => { const f = I18N.lang, c = I18N.chain; try { I18N.lang = 'pt-BR'; I18N.chain = [{ 'P {0} g · G {1} g · L {2} g': 'P {0} g · C {1} g · G {2} g' }]; return homeMacLetters(); } finally { I18N.lang = f; I18N.chain = c; } })()")
+      check("nutrition : lettres des macros dans la langue", L == ["P", "C", "G"], L)
       check("nutrition : l'anneau en parts de couleur", c["arcs"] >= 1, c["arcs"])
       check("nutrition : « kcal restantes » en grand", c["big"] in ("kcal restantes", "kcal en plus"), c["big"])
       await click("#app .hn2-macs")
