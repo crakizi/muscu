@@ -193,8 +193,8 @@ export function PendantSheet({ L, t, open, exs, ssOk, onOpen, onDone, onSuperset
     const free = v.v.more.filter(n => !v.sets.some(x => x.n === n));
     return (<>
       <Haut L={L} t="Réglage de la machine" onClose={close} />
-      <Text style={[s.p, { color: L.doux }]}>{tr(`${v.v.name}, ${v.v.dans}.`)}</Text>
-      <View style={{ alignItems: 'center' }}><ExThumb size={180} uri={exs[v.v.i]?.img} exId={v.v.id} t={t} /></View>
+      <Text style={[s.p, { color: L.doux }]}>{tr(`${v.v.name}, ${v.v.dans}`)}</Text>
+      <View><ExThumb wide size={180} uri={exs[v.v.i]?.img} exId={v.v.id} t={t} /></View>
       {v.sets.map((x, k) => x.n === 'Poignées' ? (
         <View key={x.n} style={[s.set, s.setG, relief.bulle(L)]}><Text style={[s.setN, { color: L.texte, flex: 0, width: '100%' }]}>{tr(x.n)}</Text>
           <View style={s.puces}>{[...v.v.grips, ...(x.v && !v.v.grips.includes(x.v) ? [x.v] : [])].map(g => <Puce key={g} L={L} t={g} on={x.v === g} onPress={() => set(k, x.v === g ? '' : g)} />)}</View></View>

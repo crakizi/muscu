@@ -12,6 +12,8 @@ function pdName(id) {
   let n = getEx(id).name; if (n === id) n = exAny(id).name; if (!/^v_/.test(id) || EX[id]) return n; const r = Object.keys(EX_DB).find(k => id.startsWith("v_" + k + "_") && EX_DB[k][2].some(z => varKey(k, z) === id)), z = r && EX_DB[r][2].find(q => varKey(r, q) === id);
   return z && z[1] === n ? (exFicheOf(id) || {}).nom || n : n;
 }
+// nom raccourci (« Tirage horizontal ») : seulement en français, les autres langues ne connaissent que le nom entier
+const pdCut = n => (curLang().startsWith("fr") ? svCut(n) : n);
 const pdOn = e => !!e && fsVis(e) && !e.done; // encore à faire aujourd'hui (reporté exclu : fsVis)
 const pdMinTxt = m => `${m} min`;
 
@@ -187,7 +189,7 @@ function pdKept() {
 }
 function pdKeptSet(id, p) { const w = Store.get(id); if (!w || !w.kept) return null; const old = clone(w.kept), o = clone(w); Object.assign(o.kept, p); Object.keys(o.kept).forEach(q => { if (o.kept[q] == null) delete o.kept[q]; }); Store.set(id, o);
   return () => { const x = Store.get(id); if (!x) return false; Store.set(id, Object.assign(clone(x), { kept: old })); return true; }; }
-function pdKeptNames(K) { const L = K.ex.map(x => svCut(pdName(x.id))).map((n, k) => `<span>${esc(k && curLang().startsWith("fr") ? n.charAt(0).toLowerCase() + n.slice(1) : n)}</span>`); return L.length > 1 ? `${L.slice(0, -1).join(", ")} et ${L[L.length - 1]}` : L[0]; } // un <span> par nom : chacun se traduit
+function pdKeptNames(K) { const L = K.ex.map(x => pdCut(pdName(x.id))).map((n, k) => `<span>${esc(k && curLang().startsWith("fr") ? n.charAt(0).toLowerCase() + n.slice(1) : n)}</span>`); return L.length > 1 ? `${L.slice(0, -1).join(", ")} et ${L[L.length - 1]}` : L[0]; } // un <span> par nom : chacun se traduit
 // la séance d'aujourd'hui où les mettre (null : jour de repos, ou séance déjà faite) ; en cours : ils s'ajoutent tout de suite
 function pdKeptSes() { const w = liveWorkout(); if (w) return w.name; const s = homeSession(todayKey()); return s.kind === "next" ? s.name : null; }
 function pdKeptToday(id) {
@@ -254,7 +256,7 @@ function pdPageSheet() {
   const line = (x, k) => { const n = esc(x.n);
     if (x.n === "Poignées") return `<div class="pdset pdgr"><b class="grow">${n}</b><div class="pdchips" role="radiogroup" aria-label="${n}">${PD_GRIP.concat(x.v && !PD_GRIP.includes(x.v) ? [x.v] : []).map(g => `<button role="radio" aria-checked="${x.v === g}" class="${x.v === g ? "on" : ""}" data-act="pdGrip" data-k="${k}" data-v="${esc(g)}">${esc(g)}</button>`).join("")}</div></div>`;
     return pdIsNum(x) ? `<div class="pdset"><b class="grow">${n}</b><button data-act="pdStep" data-k="${k}" data-v="-1" aria-label="${n}, moins 1">−</button><span aria-live="polite">${x.v === "" ? "–" : esc(x.v)}</span><button data-act="pdStep" data-k="${k}" data-v="1" aria-label="${n}, plus 1">+</button></div>` : `<div class="pdset"><b class="grow">${n}</b><span>${esc(x.v)}</span><button data-act="pdClear" data-k="${k}" aria-label="Effacer ${n}">×</button></div>`; };
-  return `<div class="pdm pdpage" data-u="muscu">${pdHead("Réglage de la machine")}<p>${esc(b.name)}, ${esc(b.dans)}.</p><span class="pdbig">${svThumb(b.id, exImgOf(b.id))}</span>${b.sets.map(line).join("")}
+  return `<div class="pdm pdpage" data-u="muscu">${pdHead("Réglage de la machine")}<p>${esc(b.name)}, ${esc(b.dans)}</p><span class="pdbig">${svThumb(b.id, exImgOf(b.id))}</span>${b.sets.map(line).join("")}
     ${b.add ? `<div class="pdset pdgr"><div class="pdchips">${free.map(n => `<button data-act="pdAddN" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div><label class="pdown"><input id="pdOwn" maxlength="30" placeholder="Autre réglage" aria-label="Autre réglage"><button data-act="pdAddN">Ajouter</button></label></div>` : `<button class="pdlink" data-act="pdAdd">+ Ajouter un réglage</button>`}
     <label class="pdset pdnt"><b>Note</b><input id="pdNote" maxlength="80" value="${esc(b.note)}" placeholder="ex. prise neutre"></label><button class="pdgo" data-act="pdSave">Enregistrer</button></div>`;
 }
@@ -284,7 +286,7 @@ function pdWhenSheet() {
 }
 // dans la séance : la carte du haut (finir en 10 minutes), la carte des reportés, le petit titre avant les exercices gardés
 const pdTopHTML = w => (w.ten ? `<div class="pdten"><span class="grow" role="timer"><span id="pdTenL">${pdTenLeft(w) > 0 ? "Fin dans" : "Temps écoulé"}</span><b id="pdTen">${pdTenTxt(w)}</b></span><span class="pdtr"><span>${pdTenSub(w)}</span><button data-act="pdTenOff">Annuler</button></span></div>` : "");
-function pdPutHTML(w) { const L = pdPuts(w); if (!L.length) return ""; return `<div class="pdputs"><span class="grow"><b>${fsPl(L.length, "exercice")} ${L.length > 1 ? "reportés" : "reporté"}</b><span class="pdnm">${L.map(e => `<u>${esc(svCut(pdName(e.id)))}</u>`).join(", ")}</span></span><button data-act="pdPutBack">Remettre</button></div>`; }
+function pdPutHTML(w) { const L = pdPuts(w); if (!L.length) return ""; return `<div class="pdputs"><span class="grow"><b>${fsPl(L.length, "exercice")} ${L.length > 1 ? "reportés" : "reporté"}</b><span class="pdnm">${L.map(e => `<u>${esc(pdCut(pdName(e.id)))}</u>`).join(", ")}</span></span><button data-act="pdPutBack">Remettre</button></div>`; }
 function pdSepHTML(w, i) { const e = w.ex[i]; if (!e.kept) return ""; const L = w.ex.filter(x => x.kept === e.kept && fsVis(x)); if (L[0] !== e) return "";
   return `<div class="pdsep"><b>Restés de ${esc(e.kept)}</b><span>${pdMinTxt(Math.max(1, Math.round(L.reduce((s, x) => s + pdSecs((x.pend || []).filter(p => p.k !== "w").length + fsWork(x), restDefault(x.id)), 0) / 60)))}</span></div>`; }
 // en-tête d'une carte : le carnet, « Juste aujourd'hui », « Reporté » ; sous les séries : « La prochaine fois »
@@ -379,7 +381,7 @@ const PDX = {
   tenOff() { const ok = pdTenOff(); render(); return ok; },
   putBack() { const ok = pdRemettre(); render(); return ok; },
   // ce que l'écran de séance montre en plus (ajouté à la séance envoyée à l'appli)
-  live(w) { return { ten: w.ten ? { end: w.ten.end } : null, puts: pdPuts(w).map(e => svCut(pdName(e.id))) }; },
+  live(w) { return { ten: w.ten ? { end: w.ten.end } : null, puts: pdPuts(w).map(e => pdCut(pdName(e.id))) }; },
   ex(w, i) { const e = w.ex[i], s = pdSepHTML(w, i), N = fsVis(e) ? pdNext(w, i) : null; return { put: pdHide(w, i), tag: !!pdDay(w, e), later: pdLaterTag(w, i), book: pdHas(pdBook(i)), next: N ? { txt: N.txt, why: N.why } : null, sep: s ? { name: e.kept, min: +(s.match(/<span>(\d+)/) || [])[1] || 0 } : null }; },
   dur(name) { const T = pdTimes(name); return T && T.times.length ? T.min : null; }
 };

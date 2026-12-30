@@ -71,7 +71,7 @@ const svLb = () => typeof uW === "function" && uW() === "lb";
 const svCellShow = (r, f, pf) => (f === "w" && svLb() ? (r.vals.w == null ? "" : uWNum(r.vals.w)) : SVR.cellShow(r, f, pf));
 // nom court dans les tours d'un superset et dans « Ensuite : » (maquettes 05 à 08) : la partie avant « – », sauf si deux exercices du même superset auraient alors le même nom
 const svCut = n => String(n || "").split(/\s+[–—]\s+/)[0].trim() || String(n || "");
-function svShort(w, i) { const e = w.ex[i], full = pdName(e.id), s = svCut(full); if (s === full) return full;
+function svShort(w, i) { const e = w.ex[i], full = pdName(e.id), s = svCut(full); if (s === full || !curLang().startsWith("fr")) return full;
   return w.ex.some((o, k) => k !== i && (e.ss ? o.ss === e.ss : true) && svCut(pdName(o.id)) === s) ? full : s; }
 // durée de l'écran de séance : minutes entamées non comptées (9:31 → « 9 min », comme l'horloge du dessus) ; la durée enregistrée et le bilan ne changent pas
 const svDurTxt = ms => fmtDurMin(Math.floor(Math.max(0, ms) / 60000) * 60000);

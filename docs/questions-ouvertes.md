@@ -472,6 +472,16 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V518 | 29/12 | Choisir Silencieux, Simple ou Guidé rallume les vibrations coupées une par une. | `domaines/muscu.md` § 46 |
 | V519 | 29/12 | Les clés des photos et de l'analyse sont dans Compte et données, sur leur propre page. | `domaines/muscu.md` § 46 |
 | V541 | 29/12 | Textes écrits par Claude, à relire : les 6 questions fréquentes, les Nouveautés et les messages de relance. | `domaines/muscu.md` § 46 |
+| V542 | 31/12 | « Développé couché passe après Tirage vertical » au lieu de « passe en 2e » (maquette) : juste même quand ce n'est pas la 2e place. | `domaines/muscu.md` § 47 |
+| V543 | 31/12 | Les réglages de la machine sont gardés par lieu : siège 4 à la salle ne s'affiche pas à la maison. | `domaines/muscu.md` § 47 |
+| V544 | 31/12 | Repos, superset, ordre, poids de la barre, « Ne plus me le proposer » : un toucher plus loin, sous « Ordre, repos, superset ». | `domaines/muscu.md` § 47 |
+| V545 | 31/12 | Exercices gardés : proposés pendant 14 jours, puis plus rien. | `domaines/muscu.md` § 47 |
+| V546 | 31/12 | Moins de temps : les gros exercices d'abord ; on baisse à 2 séries, puis on reporte. | `domaines/muscu.md` § 47 |
+| V547 | 31/12 | Finir en 10 minutes : repos raccourci (au moins 45 s) ; durée, volume et exercices finis cachés pendant ce temps ; à la fin des 10 minutes, rien ne s'arrête tout seul. | `domaines/muscu.md` § 47 |
+| V548 | 31/12 | Jour de repos : « Tu les fais quand ? » propose seulement « Un autre jour » et « Laisser tomber ». | `domaines/muscu.md` § 47 |
+| V549 | 31/12 | Glisser un exercice vers la gauche pour le faire plus tard : sur le web seulement pour l'instant. | `domaines/muscu.md` § 47 |
+| V550 | 31/12 | Superset : pas d'étiquette « Juste aujourd'hui » ni de carnet sur la carte ; le carnet s'ouvre par le menu ⋯. | `domaines/muscu.md` § 47 |
+| V551 | 31/12 | Un exercice entier gardé est proposé le lendemain, et plus ajouté en silence à la même séance suivante (lot 2). | `domaines/muscu.md` § 47 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |

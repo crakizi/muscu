@@ -2,6 +2,16 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 31/12/2026 — Muscu : la séance et les réglages, lot 4 sur 8, pendant la séance (branche `claude/seance-reglages`, **pas publié**)
+- **« C'est pris ? »** en haut du menu ⋯ : Faire plus tard, Prendre des haltères (charge déjà calculée), Autre exercice (quatre idées faisables sur place). Aussi pendant le repos, par les trois points de la barre ; « Annuler » n'arrête pas le repos.
+- **« Juste aujourd'hui »** : étiquette dorée après un remplacement ; on la touche pour choisir Toujours ou remettre l'exercice d'avant.
+- **Petit carnet** : réglages de la machine (par lieu) et note au même endroit, point jaune s'il y a quelque chose.
+- **« La prochaine fois 62,5 kg »** quand c'est gagné, puis la petite flèche dans les cases. **Repos en grand**, avec « Juste pour aujourd'hui ».
+- **Moins de temps** : on touche la durée avant de partir. **Finir en 10 minutes** : dans « On s'arrête là ? ». Les exercices reportés restent dans la séance, avec « Remettre ».
+- **Exercices gardés**, seulement si on l'a demandé : une ligne le soir, le personnage le lendemain, puis à la fin de la séance choisie.
+- **Pour les autres domaines** : l'accueil gagne seulement ces petites cartes, posées par `pendant.js` autour de `homeSeaHTML` ; rien n'est déplacé. Nouveau document synchronisé : `carnet`.
+- **Déplacé, rien de retiré** : l'ancien menu ⋯ est en deux étages (« Ordre, repos, superset »). Détails et tests : `docs/domaines/muscu.md` § 47.
+
 ## 29/12/2026 — Muscu : la séance et les réglages, lot 3 sur 8, les réglages (**en ligne**, version `1798519230`)
 - **Une page Réglages**, ouverte par la roue en haut de l'onglet Profil (Moi, Progrès, Communauté), avec une recherche. Chaque changement s'enregistre seul et peut s'annuler ; un petit i explique ce qui n'est pas évident. Le Profil est plus court.
 - **Nouveau** : repos Court, Normal ou Long ; « Il part quand je coche » ; Silencieux, Simple ou Guidé pour les sons ; vibration de fin de repos à part ; relances espacées, qu'on peut arrêter par un appui long.

@@ -903,3 +903,20 @@ _Lot 3 sur 8. Décisions de Vuthy du 28/12 : `docs/questions-tranchees.md`, bloc
 - **Tests** : `dev/testpagereglages.py`, 94 contrôles en local, 95 en version à publier (`PWA=1`). `testprog2`, `testprogres`, `testimport`, `testremplacer`, `testdisques` et `testprofilonglet` suivent les écrans d'aujourd'hui. `testsaisie` cherche encore d'anciens boutons (déjà le cas avant ce lot) ; `testprog` et `test` demandent un Chrome au chemin Linux. Deux séries de tests lancées en même temps doivent avoir des `PORT` différents, sinon l'une lit la page de l'autre.
 - **Vu sur le téléphone Android virtuel (29/12)** : clavier (→, ✓, ↓), « Terminer » touché deux fois, photos de « Ce qu'il restait », roue et page Réglages, scanner avec un code tapé à la main (caméra pas essayée).
 - **À valider par Vuthy** : V513 à V519 et V541 (`docs/questions-ouvertes.md`).
+
+## 47. La séance et les réglages, lot 4 : pendant la séance (31/12/2026, branche `claude/seance-reglages`, pas publié)
+_Lot 4 sur 8. Décisions de Vuthy du 28/12 : `docs/questions-tranchees.md`, bloc Muscu. Idée vue dans plusieurs applis de musculation : remplacer un exercice depuis son menu. Ce qu'on fait mieux : la machine prise se règle en un toucher, rien n'est perdu, et rien n'est gardé sans qu'on le demande._
+- **Code** : moteur et écrans web dans `dev/src/pendant.js` (habillage : `seancelook.css`, couleurs : `look-seance.json`). L'app iPhone et Android dessine ses écrans (`mobile/src/screens/seance/pendant.tsx`) et appelle le même moteur par `PDX` (`call('pd', nom, …)`). Avec une app web publiée plus ancienne (sans `PDX`), l'ancien menu ⋯ reste.
+- **Marques dans la séance en cours**, toutes retirées à la fin : `e.put` (reporté), `e.later` (descendu d'un cran), `e.cut` (séries en moins aujourd'hui), `e.kept` (vient d'une autre séance), `e.alw` (Toujours), `e.ss0` (son superset, rangé), `e.noteX`, `w.rests` (repos du jour), `w.ten` (finir en 10 minutes).
+- **Faire plus tard** : passe après le suivant (un superset passe entier). « Annuler » garde les séries notées entre-temps. Sur le web, glisser l'en-tête vers la gauche fait pareil.
+- **Haltères** : même mouvement, faisable dans le lieu du jour, sans risque pour une douleur ; sinon la ligne n'est pas montrée. Des séries déjà notées : la question d'avant, elles restent.
+- **Toujours** : le programme change tout de suite, avec « Annuler » ; rien n'est demandé à la fin. Sinon la question reste dans « Ce qu'il restait », case vide.
+- **Carnet** : document `carnet`, `{ lieux: { salle: { exercice: [{ n, v }] } } }` ; un réglage vide n'est pas gardé. La note reste celle de l'exercice (`e.note`).
+- **La prochaine fois** : même règle que le conseil de charge (`incOf`, haut de la fourchette à toutes les séries) ; rien en semaine allégée ni s'il reste une série. Le lot 7 ne doit pas le dire une deuxième fois.
+- **Moins de temps** (`pdFit`) : les gros exercices d'abord ; d'abord 2 séries, puis des exercices reportés. **10 minutes** (`pdTen`) : l'exercice commencé, sinon le plus gros qui reste ; repos raccourci, au moins 45 s.
+- **Exercices gardés** : `w.kept` sur la séance finie, proposés 14 jours. Séance effacée : ils reviennent.
+- **Noms** : hors du français, toujours le nom entier de l'exercice (`pdCut`, `svShort`) ; un nom raccourci n'a pas de traduction.
+- **Langues** : 107 textes ajoutés dans les 4 dictionnaires. À relire par quelqu'un dont c'est la langue.
+- **Déplacé, rien de retiré** : Réorganiser, Repos, Superset, Poids de la barre, Exercice fini, Ne plus me le proposer sont sous « Ordre, repos, superset » ; la note est dans le carnet.
+- **Tests** : `dev/testpendant.py`, 123 contrôles (clair, sombre avec `DARK=1`, version installable avec `PWA=1`) : chaque bouton et chaque ligne touchés pour de vrai, aucune erreur JavaScript. App : 78 contrôles, chaque bouton touché dans un navigateur avec le vrai code de l'app et le vrai pont, en clair et en sombre. **Pas vu sur un téléphone** : clavier du téléphone dans la page du réglage, vibrations, animations.
+- **À valider par Vuthy** : V542 à V551 (`docs/questions-ouvertes.md`).
