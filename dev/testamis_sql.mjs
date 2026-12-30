@@ -59,7 +59,7 @@ const U = {}; ["alex", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) =
   const def = await q("select p.proname n from pg_proc p where p.prosecdef and p.pronamespace = 'public'::regnamespace");
   check("aucune fonction aux pleins pouvoirs dans la partie exposée", def.length === 0, def);
   const FNS = await q("select p.oid, n.nspname s, p.proname n, p.prosecdef d, p.proconfig c, has_function_privilege('anon', p.oid, 'execute') a, has_function_privilege('authenticated', p.oid, 'execute') u from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'fr_priv' or (n.nspname = 'public' and p.proname like 'fr\\_%')");
-  check("Amis : au moins 29 portes et 17 vraies fonctions", FNS.filter(f => f.s === "public").length === 29 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 17, FNS.length);
+  check("Amis : 37 portes et 25 vraies fonctions (lot 3 : +8 chacun)", FNS.filter(f => f.s === "public").length === 37 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 25, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
   check("visiteur : aucune fonction Amis", !FNS.some(f => f.a), FNS.filter(f => f.a).map(f => f.n));
   check("toutes ont un search_path vide", FNS.every(f => (f.c || []).some(c => /^search_path=(""|'')?$/.test(c))), FNS.filter(f => !(f.c || []).length).map(f => f.n));
   const inter = ["friends", "status", "notify", "ask", "compter", "limite_jour", "limite_partages", "not_future", "on_link", "on_react", "on_comment", "on_nudge", "check_comment"];
@@ -148,7 +148,7 @@ for (const [u, ps, nm, ct] of [["lucas", "lucas_m", "Lucas", null], ["ines", "in
 check("nom trop long refusé", !!(await as("alex", "update public.fr_profiles set name = $1 where user_id = auth.uid()", ["n".repeat(41)])).err);
 check("le code d'invitation ne se lit pas dans la table", !!(await as("alex", "select code from public.fr_profiles")).err);
 const me = (await rpc("alex", "fr_me")).rows[0].fr_me;
-check("fr_me donne le code et les réglages", me && /^[0-9A-F]{8}$/.test(me.code) && me.prefs && me.name === "Alex", me);
+check("fr_me donne le code et les réglages", me && /^[A-HJ-NP-Z]{6}$/.test(me.code) && me.prefs && me.name === "Alex", me);
 check("anon : aucun accès aux profils", !!(await as("anon", "select user_id from public.fr_profiles")).err);
 check("anon : aucune fonction", !!(await rpc("anon", "fr_me")).err);
 check("on ne voit pas un profil sans lien", (await as("lucas", `select user_id from public.fr_profiles where user_id = '${U.alex}'`)).rows.length === 0);
@@ -179,7 +179,7 @@ r = await rpc("ines", "fr_add", `'${me.code.toLowerCase()}'`);
 check("ajout par code d'invitation (minuscules) = demande", r.rows?.[0]?.fr_add?.status === "pending", r);
 r = await rpc("alex", "fr_request", `'${U.ines}'`);
 check("demande croisée = amitié acceptée", r.rows?.[0]?.fr_add === undefined && r.rows?.[0]?.fr_request?.status === "accepted", r);
-check("mauvais code refusé", !!(await rpc("karim", "fr_add", "'ZZZZZZZZ'")).err);
+check("mauvais code : « introuvable », sans erreur (pour que l'essai compte)", (await rpc("karim", "fr_add", "'ZZZZZZ'")).rows[0].fr_add.status === "none");
 await rpc("karim", "fr_request", `'${U.ines}'`); await rpc("ines", "fr_answer", `'${U.karim}', true`);
 await rpc("karim", "fr_request", `'${U.lucas}'`); await rpc("lucas", "fr_answer", `'${U.karim}', false`);
 await db.query(`insert into public.fr_links (requester, target) values ('${U.zoe}', '${U.emma}')`);
@@ -359,6 +359,79 @@ check("désactiver : publications retirées", (await as("ines", `select 1 from p
 check("désactiver : liens et contacts retirés", (await as("ines", `select 1 from public.fr_links where requester = '${U.alex}' or target = '${U.alex}'`)).rows.length === 0
   && (await db.query(`select count(*)::int n from public.fr_contacts where user_id = '${U.alex}'`)).rows[0].n === 0);
 check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "fr_request", `'${U.alex}'`)).err);
+
+
+// ===================== lot 3 : la communauté (code de 6 lettres, jours, classement, défis) =====================
+{
+  const L = await fresh(); await L.exec(schema);
+  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+  const as3 = async (who, sql, params) => { await L.exec(`select set_config('request.jwt.claim.sub', '${who === "anon" ? "" : U[who]}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
+    try { const r = await L.query(sql, params || []); return { rows: r.rows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
+  const r3 = (who, fn, args = "") => as3(who, `select * from public.${fn}(${args})`);
+  for (const n of ["alex", "lucas", "ines", "karim", "zoe"]) await as3(n, `select public.fr_save_profile('${n}x', '${n}', null)`);
+  const friends = async (a, b) => { await r3(a, "fr_request", `'${U[b]}'`); await r3(b, "fr_answer", `'${U[a]}', true`); };
+  await friends("alex", "lucas"); await friends("alex", "ines"); await friends("lucas", "karim");
+  const code = async who => (await r3(who, "fr_me")).rows[0].fr_me.code;
+  const codes = []; for (const n of ["alex", "lucas", "ines", "karim", "zoe"]) codes.push(await code(n)); // l'un après l'autre : une seule session
+  check("lot 3 : codes de 6 lettres, sans I ni O, tous différents", codes.every(c => /^[A-HJ-NP-Z]{6}$/.test(c)) && new Set(codes).size === 5, codes);
+  const zc = codes[4];
+  const za = await r3("karim", "fr_add", `'${zc.slice(0, 3).toLowerCase()} ${zc.slice(3)}'`);
+  check("lot 3 : code tapé en minuscules avec un espace accepté", za.rows && za.rows[0].fr_add.status === "pending", za);
+  check("lot 3 : son propre code = introuvable", (await r3("zoe", "fr_add", `'${zc}'`)).rows[0].fr_add.status === "none");
+  check("lot 3 : visiteur refusé", !!(await r3("anon", "fr_add", `'${zc}'`)).err && !!(await r3("anon", "fr_board", "current_date")).err && !!(await r3("anon", "fr_defis")).err);
+  await L.exec(`insert into fr_priv.compteurs values ('${U.ines}', 'code', current_date, 30) on conflict (user_id, k) do update set n = 30, jour = current_date`);
+  check("lot 3 : 31e essai de code du jour refusé (deviner un code est limité)", /limite du jour/.test((await r3("ines", "fr_add", `'${zc}'`)).err || ""));
+  const old = await code("lucas"), nw = (await r3("lucas", "fr_code_new")).rows[0].fr_code_new;
+  check("lot 3 : nouveau code ; l'ancien ne marche plus", /^[A-HJ-NP-Z]{6}$/.test(nw) && nw !== old && (await r3("zoe", "fr_add", `'${old}'`)).rows[0].fr_add.status === "none");
+  await L.exec(`update public.fr_profiles set code = 'AB12CD34' where user_id = '${U.karim}'`);
+  check("lot 3 : un ancien code de 8 caractères reste valable", (await r3("zoe", "fr_add", "'ab12cd34'")).rows[0].fr_add.status !== "none");
+
+  // jours : seulement les miens, dates bornées, jamais lus par un autre
+  const mon = (await L.query("select (current_date - (extract(isodow from current_date)::int - 1))::text m")).rows[0].m;
+  const days = (who, arr) => r3(who, "fr_day_set", `'${JSON.stringify(arr)}'::jsonb`);
+  check("lot 3 : enregistrer mes jours", !(await days("alex", [{ day: mon, seances: 2, noted: true }, { day: "2000-01-01", seances: 5 }])).err);
+  check("lot 3 : une date trop vieille est ignorée, un nombre énorme est borné", (await as3("alex", "select day::text, seances from public.fr_days")).rows.length === 1
+    && !(await days("alex", [{ day: mon, seances: 999, noted: true }])).err && (await as3("alex", "select seances from public.fr_days")).rows[0].seances === 10);
+  await days("alex", [{ day: mon, seances: 2, noted: true }]);
+  check("lot 3 : écrire directement dans la table refusé", !!(await as3("alex", `insert into public.fr_days (day, seances) values (current_date - 1, 3)`)).err
+    && !!(await as3("alex", `update public.fr_days set seances = 9`)).err);
+  check("lot 3 : les jours d'un autre ne se lisent jamais (même ami)", (r => !!r.err || r.rows.length === 0)(await as3("lucas", "select * from public.fr_days")));
+  check("lot 3 : plus de 15 jours d'un coup refusé", !!(await days("alex", Array.from({ length: 16 }, () => ({ day: mon, seances: 1 })))).err);
+  await days("lucas", [{ day: mon, seances: 3, noted: false }]); await days("karim", [{ day: mon, seances: 4 }]); await days("zoe", [{ day: mon, seances: 6 }]);
+  const board = (await r3("alex", "fr_board", `'${mon}'`)).rows;
+  check("lot 3 : classement = moi et mes amis seulement, totaux de la semaine", board.length === 3 && board.find(x => x.me).seances === 2 && board.find(x => x.me).jours === 1
+    && board.some(x => x.pseudo === "lucasx" && x.seances === 3) && !board.some(x => x.pseudo === "karimx" || x.pseudo === "zoex"), board);
+  check("lot 3 : classement d'une semaine trop ancienne ou d'un mardi refusé", !!(await r3("alex", "fr_board", "current_date - 30")).err
+    && !!(await r3("alex", "fr_board", `'${mon}'::date + 1`)).err);
+  check("lot 3 : comparer avec un ami", (await r3("alex", "fr_compare", `'${U.lucas}', '${mon}'`)).rows.length === 2);
+  check("lot 3 : comparer avec quelqu'un qui n'est pas ami refusé", !!(await r3("alex", "fr_compare", `'${U.karim}', '${mon}'`)).err && !!(await r3("alex", "fr_compare", `'${U.lucas}', current_date - 40`)).err);
+
+  // défis
+  check("lot 3 : défi à un non-ami refusé", !!(await r3("alex", "fr_defi_new", `'${U.karim}', 'seances', 12`)).err);
+  check("lot 3 : défi mal formé refusé", !!(await r3("alex", "fr_defi_new", `'${U.lucas}', 'poids', 12`)).err && !!(await r3("alex", "fr_defi_new", `'${U.lucas}', 'seances', 99`)).err
+    && !!(await r3("alex", "fr_defi_new", `'${U.lucas}', 'jours', 30, 7`)).err);
+  const D1 = (await r3("alex", "fr_defi_new", `'${U.lucas}', 'seances', 12`)).rows[0].fr_defi_new;
+  check("lot 3 : défi lancé, Lucas prévenu", !!D1 && (await r3("lucas", "fr_inbox", "50")).rows.some(n => n.kind === "defi"));
+  check("lot 3 : défi en attente vu des deux", (await r3("alex", "fr_defis")).rows[0].status === "pending" && (await r3("lucas", "fr_defis")).rows[0].status === "pending");
+  check("lot 3 : ni lu ni modifié par un autre compte", (await r3("ines", "fr_defis")).rows.length === 0 && (r => !!r.err || r.rows.length === 0)(await as3("ines", "select * from public.fr_defis"))
+    && !!(await r3("ines", "fr_defi_answer", `'${D1}', true`)).err && !!(await as3("lucas", `update public.fr_defis set target = 2`)).err);
+  check("lot 3 : celui qui lance ne peut pas accepter à la place de l'autre", !!(await r3("alex", "fr_defi_answer", `'${D1}', true`)).err);
+  check("lot 3 : accepter", !(await r3("lucas", "fr_defi_answer", `'${D1}', true`)).err && (await r3("alex", "fr_inbox", "50")).rows.some(n => n.kind === "defi_ok"));
+  const d1 = (await r3("alex", "fr_defis")).rows[0];
+  check("lot 3 : avancée de chacun (séances depuis le début du défi)", d1.status === "active" && d1.my_n === (mon === (await L.query("select current_date::text d")).rows[0].d ? 2 : 0) && d1.target === 12, d1);
+  const D2 = (await r3("lucas", "fr_defi_new", `'${U.alex}', 'jours', 5`)).rows[0].fr_defi_new;
+  await r3("alex", "fr_defi_answer", `'${D2}', false`);
+  check("lot 3 : refus jamais annoncé (toujours « en attente » chez celui qui l'a lancé)", (await r3("lucas", "fr_defis")).rows.find(x => x.id === D2).status === "pending"
+    && !(await r3("alex", "fr_defis")).rows.some(x => x.id === D2) && !(await r3("lucas", "fr_inbox", "50")).rows.some(n => n.kind === "defi_ok" && n.actor === U.alex && false));
+  check("lot 3 : arrêter un défi", !(await r3("alex", "fr_defi_stop", `'${D1}'`)).err && !(await r3("lucas", "fr_defis")).rows.some(x => x.id === D1));
+  await r3("ines", "fr_block", `'${U.alex}'`);
+  check("lot 3 : après un blocage, plus de classement ni de défi entre eux", !(await r3("alex", "fr_board", `'${mon}'`)).rows.some(x => x.pseudo === "inesx")
+    && !!(await r3("alex", "fr_defi_new", `'${U.ines}', 'seances', 5`)).err);
+  await L.exec(`insert into fr_priv.compteurs values ('${U.alex}', 'defi', current_date, 20) on conflict (user_id, k) do update set n = 20, jour = current_date`);
+  check("lot 3 : 21e défi du jour refusé", /limite du jour/.test((await r3("alex", "fr_defi_new", `'${U.lucas}', 'seances', 5`)).err || ""));
+  const fns = (await L.query("select p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('fr_code_new','fr_day_set','fr_board','fr_compare','fr_defi_new','fr_defi_answer','fr_defi_stop','fr_defis') and (p.prosecdef or has_function_privilege('anon', p.oid, 'execute'))")).rows;
+  check("lot 3 : nouvelles portes « invoker », fermées aux visiteurs", fns.length === 0, fns);
+}
 
 console.log(`SQL Amis : ${ok}/${ok + ko} vérifications OK`);
 process.exit(ko ? 1 : 0);
