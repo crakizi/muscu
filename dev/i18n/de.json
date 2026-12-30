@@ -3485,7 +3485,7 @@
 "Idées gardées": "Gespeicherte Ideen",
 "Tes besoins du jour": "Dein Tagesbedarf",
 "D'où viennent ces chiffres ?": "Woher kommen diese Zahlen?",
-": chez les pratiquants de musculation, le gain de masse maigre plafonne autour de {0} g/kg/j (méta-analyse de Morton et al. {1}, Br J Sports Med), avec une marge jusqu'à {2} g/kg. Tu es à {s} g/kg (réglable dans Profil).": ": Bei Kraftsportlern flacht der Zuwachs an Magermasse bei etwa {0} g/kg/Tag ab (Metaanalyse von Morton et al. {1}, Br J Sports Med), mit Spielraum bis {2} g/kg. Du liegst bei {s} g/kg (im Profil einstellbar).",
+": chez les pratiquants de musculation, le gain de masse maigre plafonne autour de {0} g/kg/j (méta-analyse de Morton et al. {1}, Br J Sports Med), avec une marge jusqu'à {2} g/kg. Tu es à {s} g/kg (réglable dans Réglages › Nutrition).": ": Bei Kraftsportlern flacht der Zuwachs an Magermasse bei etwa {0} g/kg/Tag ab (Metaanalyse von Morton et al. {1}, Br J Sports Med), mit Spielraum bis {2} g/kg. Du liegst bei {s} g/kg (einstellbar unter Einstellungen › Ernährung).",
 ": EFSA {0}-{1} % de l'énergie ; je garde au moins {s} g/kg pour les hormones.": ": EFSA {0}-{1} % der Energie; ich halte mindestens {s} g/kg für die Hormone.",
 ": EFSA 45-60 % de l'énergie ; ici c'est le reste une fois protéines et lipides placés, pour alimenter l'entraînement.": ": EFSA 45-60 % der Energie; hier ist es der Rest, nachdem Eiweiß und Fett feststehen, als Treibstoff fürs Training.",
 ": Mifflin-St Jeor × activité, puis corrigée par tes vraies données (apports + évolution du poids).": ": Mifflin-St Jeor × Aktivität, dann mit deinen echten Daten angepasst (Zufuhr + Gewichtsverlauf).",

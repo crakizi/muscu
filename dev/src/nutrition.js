@@ -146,7 +146,7 @@ function needsHTML() {
     ${row("Fibres", t.fib, FIB_GOAL, "g", "· EFSA ≥ 25 g, visé 30 g")}
     ${row("Eau", null, 2.5, "L", "· EFSA, boissons + aliments")}
     <details style="margin-top:8px"><summary class="xs" style="color:var(--acc)">D'où viennent ces chiffres ?</summary><ul class="xs">
-      <li><b>Protéines</b> : chez les pratiquants de musculation, le gain de masse maigre plafonne autour de 1,6 g/kg/j (méta-analyse de Morton et al. 2018, Br J Sports Med), avec une marge jusqu'à 2,2 g/kg. Tu es à ${esc(p.protPerKg)} g/kg (réglable dans Profil).</li>
+      <li><b>Protéines</b> : chez les pratiquants de musculation, le gain de masse maigre plafonne autour de 1,6 g/kg/j (méta-analyse de Morton et al. 2018, Br J Sports Med), avec une marge jusqu'à 2,2 g/kg. Tu es à ${esc(p.protPerKg)} g/kg (réglable dans Réglages › Nutrition).</li>
       <li><b>Lipides</b> : EFSA 20-35 % de l'énergie ; je garde au moins ${esc(p.fatPerKg)} g/kg pour les hormones.</li>
       <li><b>Glucides</b> : EFSA 45-60 % de l'énergie ; ici c'est le reste une fois protéines et lipides placés, pour alimenter l'entraînement.</li>
       <li><b>Énergie</b> : Mifflin-St Jeor × activité, puis corrigée par tes vraies données (apports + évolution du poids).</li></ul></details></div>

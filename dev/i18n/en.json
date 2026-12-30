@@ -3485,7 +3485,7 @@
 "Idées gardées": "Saved ideas",
 "Tes besoins du jour": "Your daily needs",
 "D'où viennent ces chiffres ?": "Where do these numbers come from?",
-": chez les pratiquants de musculation, le gain de masse maigre plafonne autour de {0} g/kg/j (méta-analyse de Morton et al. {1}, Br J Sports Med), avec une marge jusqu'à {2} g/kg. Tu es à {s} g/kg (réglable dans Profil).": ": in people who lift, lean mass gains level off around {0} g/kg/day (meta-analysis by Morton et al. {1}, Br J Sports Med), with room up to {2} g/kg. You're at {s} g/kg (adjustable in Profile).",
+": chez les pratiquants de musculation, le gain de masse maigre plafonne autour de {0} g/kg/j (méta-analyse de Morton et al. {1}, Br J Sports Med), avec une marge jusqu'à {2} g/kg. Tu es à {s} g/kg (réglable dans Réglages › Nutrition).": ": in people who lift, lean mass gains level off around {0} g/kg/day (meta-analysis by Morton et al. {1}, Br J Sports Med), with room up to {2} g/kg. You're at {s} g/kg (adjustable in Settings › Nutrition).",
 ": EFSA {0}-{1} % de l'énergie ; je garde au moins {s} g/kg pour les hormones.": ": EFSA {0}-{1}% of energy; I keep at least {s} g/kg for hormones.",
 ": EFSA 45-60 % de l'énergie ; ici c'est le reste une fois protéines et lipides placés, pour alimenter l'entraînement.": ": EFSA 45-60% of energy; here it's what's left once protein and fat are set, to fuel your training.",
 ": Mifflin-St Jeor × activité, puis corrigée par tes vraies données (apports + évolution du poids).": ": Mifflin-St Jeor × activity, then adjusted with your real data (intake + weight change).",
