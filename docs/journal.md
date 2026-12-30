@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 30/12/2026 — Nutrition : dernières alertes d'allergie, et documents du projet (**en ligne**, version `1798669063`)
+- **Alertes ajoutées** : chocolat blanc et chocolat chaud, mozza, St Nectaire, cheese-burger (lait) ; mac & cheese, boulghour, pastilla, ale (gluten) ; mousse au chocolat (œufs, pas la végétale) ; bûche de Noël, cornes de gazelle, fritto misto. Un poisson garde son alerte même si sa marque contient un mot de coquillage. Aucun calcul de calories ni de macros touché.
+- **Contrôle** : 0 alerte perdue sur toute la base (25 réglages langue × pays, session Nutrition) ; la Coordination a comparé la version en ligne et la nouvelle avec ses propres exemples.
+- **Texte** : le réglage des protéines renvoie à « Réglages › Nutrition ». **À corriger** : `dev/src/frigovue.js` dit encore « Réglages (Profil › Frigo) » ; `dev/testprofilnut.py` cherche l'ancienne entrée du Profil (elle est dans Réglages › Nutrition depuis le lot 3).
+- **Consigne** : « lis `claude/xxx.md` » veut dire `.private/claude-projet/xxx.md` (voir `CLAUDE.md`).
+- **Commencé** : noms des exercices et ordre des résultats dans toutes les langues (branche `claude/noms-exercices`, Muscu et Langues, après le lot 4 de la séance).
+
 ## 29/12/2026 — Muscu : la séance et les réglages, lot 3 sur 8, les réglages (**en ligne**, version `1798519230`)
 - **Une page Réglages**, ouverte par la roue en haut de l'onglet Profil (Moi, Progrès, Communauté), avec une recherche. Chaque changement s'enregistre seul et peut s'annuler ; un petit i explique ce qui n'est pas évident. Le Profil est plus court.
 - **Nouveau** : repos Court, Normal ou Long ; « Il part quand je coche » ; Silencieux, Simple ou Guidé pour les sons ; vibration de fin de repos à part ; relances espacées, qu'on peut arrêter par un appui long.
