@@ -296,7 +296,7 @@ const HS_CHEV = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="tr
 // « 4 × 10 » : séries et répétitions de la dernière fois qu'on a fait l'exercice (rien d'inventé : jamais fait = juste le nom)
 function homeExLast(id) {
   const w = workouts().find(x => !x.live && (x.ex || []).some(e => e.id === id && workSets(e).length)); if (!w) return "";
-  const s = workSets(w.ex.find(e => e.id === id && workSets(e).length)), r = s.map(x => +x.reps || 0).filter(Boolean);
+  const s = workSets(w.ex.find(e => e.id === id && workSets(e).length)), r = s.map(x => +x.r || 0).filter(Boolean);
   return r.length ? `${s.length} × ${Math.max(...r)}` : `${s.length} série${s.length > 1 ? "s" : ""}`;
 }
 function homeSeaList(name) {

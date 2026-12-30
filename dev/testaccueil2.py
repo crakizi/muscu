@@ -81,6 +81,7 @@ async def main():
       if fold:
         await click("#app .hs2 .hs2-fold")
         check("la flèche : la liste des exercices", await J("[document.querySelectorAll('#app #hs2-list .hs2-ex').length > 0, document.querySelector('#app .hs2-fold').getAttribute('aria-expanded')]") == [True, "true"], nm)
+        check("la liste : « 3 × 12 », les répétitions de la dernière fois", await J("[...document.querySelectorAll('#app #hs2-list .hs2-n')].some(e => /^\\d+ × \\d+$/.test(e.textContent))"), nm)
         await click("#app .hs2 .hs2-fold"); check("la flèche : se replie", await J("!document.querySelector('#app #hs2-list')"))
       else: check("la flèche de la séance existe", False, nm)
       if st == "repos":
