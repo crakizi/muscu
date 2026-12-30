@@ -9,7 +9,7 @@
 const PD = { tenMin: 10, keepDays: 14, setSec: 40, moveSec: 60, times: [30, 45] };
 // une variante s'appelle parfois juste « Haltères » : ici, le nom entier de sa fiche (« Développé couché (haltères) »), sauf si la personne l'a renommée
 function pdName(id) {
-  const n = getEx(id).name; if (!/^v_/.test(id) || EX[id]) return n; const r = Object.keys(EX_DB).find(k => id.startsWith("v_" + k + "_") && EX_DB[k][2].some(z => varKey(k, z) === id)), z = r && EX_DB[r][2].find(q => varKey(r, q) === id);
+  let n = getEx(id).name; if (n === id) n = exAny(id).name; if (!/^v_/.test(id) || EX[id]) return n; const r = Object.keys(EX_DB).find(k => id.startsWith("v_" + k + "_") && EX_DB[k][2].some(z => varKey(k, z) === id)), z = r && EX_DB[r][2].find(q => varKey(r, q) === id);
   return z && z[1] === n ? (exFicheOf(id) || {}).nom || n : n;
 }
 const pdOn = e => !!e && fsVis(e) && !e.done; // encore à faire aujourd'hui (reporté exclu : fsVis)

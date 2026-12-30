@@ -323,7 +323,7 @@ const s = StyleSheet.create({
   lien: { minHeight: 46, alignItems: 'center', justifyContent: 'center' }, lienT: { fontSize: 16, fontWeight: '800' },
   pris: { borderRadius: 20, paddingTop: 12, paddingHorizontal: 4, paddingBottom: 4 }, prisT: { fontSize: 14, fontWeight: '800', marginHorizontal: 12, marginBottom: 2 },
   li: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54, paddingVertical: 8, paddingHorizontal: 12 }, liI: { width: 26, alignItems: 'center' }, liT: { fontSize: 17, fontWeight: '700' }, liS: { fontSize: 14 },
-  puces: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, puce: { minHeight: 44, borderRadius: 999, borderWidth: 1.5, paddingHorizontal: 13, alignItems: 'center', justifyContent: 'center' }, puceT: { fontSize: 15, fontWeight: '700' },
+  puces: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%' }, puce: { minHeight: 44, borderRadius: 999, borderWidth: 1.5, paddingHorizontal: 13, alignItems: 'center', justifyContent: 'center' }, puceT: { fontSize: 15, fontWeight: '700' },
   rond: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }, rondT: { fontSize: 22, fontWeight: '700' },
   r: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 20, paddingVertical: 11, paddingHorizontal: 12 }, rT: { flex: 1, minWidth: 0 }, rN: { fontSize: 16, fontWeight: '800' }, rS: { fontSize: 14 },
   cut: { gap: 6, paddingLeft: 10, paddingRight: 6 }, cutN: { minWidth: 16, textAlign: 'center', fontSize: 19, fontWeight: '800' },

@@ -83,7 +83,7 @@ async def main():
       await A("restStop()")
 
       # ---- 3. haltères, autre exercice, « Juste aujourd'hui » ----
-      await A("go('Pecs / Dos')"); await tap('.svdots[data-i="0"]'); check("haltères : la charge de départ est dite", "par main" in await txt('[data-act="pdDb"]'), await txt('[data-act="pdDb"]')); await tap('[data-act="pdDb"]')
+      await A("go('Pecs / Dos')"); await tap('.svdots[data-i="0"]'); check("app iPhone : le nom de l'exercice, jamais son code", "v_" not in await J("PDX.menu(0).db.name") and "haltères" in (await J("PDX.menu(0).db.name")).lower(), await J("PDX.menu(0).db")); check("haltères : la charge de départ est dite", "par main" in await txt('[data-act="pdDb"]'), await txt('[data-act="pdDb"]')); await tap('[data-act="pdDb"]')
       db = await J("L().ex[0]"); check("haltères à la place, charge de départ prête", db["id"] != "bench_press" and db.get("from") == "bench_press" and await J("eqKeyOf(L().ex[0].id)") == "halteres" and await J("svRows(0)[0].vals.w > 0"), db)
       check("étiquette dorée", "Juste aujourd'hui" in await txt(".pdtag")); await shot("06"); await tap('.svundo [data-act="svUndo"]'); check("Annuler : la barre revient", (await J("ids()"))[0] == "bench_press" and await pg.locator(".pdtag").count() == 0)
       await tap('.svdots[data-i="0"]'); await tap('[data-act="pdOther"]'); n = await pg.locator(".pdr").count(); check("autre exercice : quatre idées", n == 4, n); await shot("03")
