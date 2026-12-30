@@ -5,7 +5,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 ## 30/12/2026 — Nutrition : dernières alertes d'allergie, et documents du projet (**en ligne**, version `1798669063`)
 - **Alertes ajoutées** : chocolat blanc et chocolat chaud, mozza, St Nectaire, cheese-burger (lait) ; mac & cheese, boulghour, pastilla, ale (gluten) ; mousse au chocolat (œufs, pas la végétale) ; bûche de Noël, cornes de gazelle, fritto misto. Un poisson garde son alerte même si sa marque contient un mot de coquillage. Aucun calcul de calories ni de macros touché.
 - **Contrôle** : 0 alerte perdue sur toute la base (25 réglages langue × pays, session Nutrition) ; la Coordination a comparé la version en ligne et la nouvelle avec ses propres exemples.
-- **Texte** : le réglage des protéines renvoie à « Réglages › Nutrition ». **À corriger** : `dev/src/frigovue.js` dit encore « Réglages (Profil › Frigo) » ; `dev/testprofilnut.py` cherche l'ancienne entrée du Profil (elle est dans Réglages › Nutrition depuis le lot 3).
+- **Texte** : le réglage des protéines renvoie à « Réglages › Nutrition ». **Ensuite** (`correctif/textes-reglages`, part avec la prochaine publication) : `dev/src/frigovue.js` dit « Réglages › Nutrition › Frigo » ; `dev/testprofilnut.py` passe par la ligne « Mon profil nutrition » du Profil, sous « Objectif » (60 OK).
 - **Consigne** : « lis `claude/xxx.md` » veut dire `.private/claude-projet/xxx.md` (voir `CLAUDE.md`).
 - **Commencé** : noms des exercices et ordre des résultats dans toutes les langues (branche `claude/noms-exercices`, Muscu et Langues, après le lot 4 de la séance).
 
