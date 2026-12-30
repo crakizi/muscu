@@ -57,7 +57,9 @@ async def main():
       async def shot(n, full=False):  # pleine page : barre d'onglets en bas et sans message flottant, comme en faisant défiler
         await pg.wait_for_timeout(250)
         if full: await pg.evaluate("""(()=>{ const s = document.createElement('style'); s.id = 'shotcss'; s.textContent = 'nav.tabs{position:static!important}.toast{display:none!important}'; document.head.appendChild(s); })()""")
-        await pg.screenshot(path=SH + n, full_page=full)
+        for i in range(3):  # Chrome refuse parfois une capture (mémoire du PC) : on réessaie
+          try: await pg.screenshot(path=SH + n, full_page=full); break
+          except Exception as e: await pg.wait_for_timeout(800)
         if full: await pg.evaluate("document.getElementById('shotcss')?.remove()")
       async def flush():  # jusqu'à ce que tout soit envoyé et l'état relu (même si un envoi automatique tournait déjà)
         await pg.evaluate("""(async()=>{ const w = ms => new Promise(r => setTimeout(r, ms)); for (let i = 0; i < 60; i++) { if (!FR.busy) { await frFlush();
@@ -71,11 +73,12 @@ async def main():
 
       # ===================== activation et profil =====================
       SEC[0] = "Activation"
-      await pg.evaluate("ACT.tab({dataset:{v:'profile'}})"); await pg.wait_for_timeout(300)
-      card = await pg.locator(".fr-pcard").inner_text()
-      check("Profil › Amis désactivé par défaut", "Désactivé" in card and await pg.evaluate("frOn()") is False, card.replace("\n", " "))
-      await pg.locator(".fr-pcard").scroll_into_view_if_needed(); await shot("01-profil-amis-desactive.png")
-      await click("[data-act=frEnable]"); await pg.wait_for_selector("#frPs", timeout=8000)
+      # depuis le lot 3 (30/12), Amis s'active depuis Profil › Communauté (communaute.js), plus depuis une carte de Moi
+      await pg.evaluate("ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(300)
+      card = await pg.locator(".cmhello").inner_text()
+      check("Profil › Communauté : Amis désactivé par défaut", "Invite ton premier ami" in card and await pg.evaluate("frOn()") is False, card.replace("\n", " "))
+      await shot("01-profil-amis-desactive.png")
+      await click("[data-act=cmStart]"); await pg.wait_for_selector("#frPs", timeout=8000)
       check("Activer → écran « Crée ton profil Amis »", "Crée ton profil Amis" in await pg.inner_text("#app"))
       await pg.fill("#frName", "Alex"); await pg.fill("#frPs", "lucas"); await pg.wait_for_timeout(900)
       check("pseudo déjà pris signalé pendant la frappe", "Déjà pris" in await pg.inner_text("#frPsChk"))
@@ -83,6 +86,7 @@ async def main():
       check("pseudo libre signalé", "est libre" in await pg.inner_text("#frPsChk"))
       await pg.fill("#frCity", "Nantes"); await shot("02-creer-profil.png")
       await click("[data-act=frSaveProfile]"); await pg.wait_for_function("FR.me && FR.me.pseudo === 'alex.fit'", timeout=8000)
+      await pg.wait_for_timeout(300); await go("")  # le profil créé ramène à la Communauté ; ici on regarde « Mon profil » Amis
       row = sql(f"select pseudo, name, city from public.fr_profiles where user_id = '{ME}'")
       check("profil enregistré sur le serveur (pseudo, prénom, ville)", row == [{"pseudo": "alex.fit", "name": "Alex", "city": "Nantes"}], row)
       await flush(); txt = await pg.inner_text("#app")
@@ -321,7 +325,7 @@ async def main():
       await go(""); await dark()
       check("Mon profil en sombre : carte foncée gardée", await pg.evaluate("document.documentElement.classList.contains('dark') && !!document.querySelector('#app .fr-me.ds-hero, #app .ds-hero .fr-big, #app .ds-hero')"))
       await shot("20-mon-profil-sombre.png")
-      await pg.evaluate("(()=>{ closeSheet(); S.tab = 'amis'; render(); window.scrollTo(0, 0); })()"); await dark()
+      await pg.evaluate("(()=>{ closeSheet(); S.tab = 'amis'; S.cmFeed = true; render(); window.scrollTo(0, 0); })()"); await dark()
       check("Communauté en sombre : carte « Cette semaine » foncée", await pg.evaluate("!!document.querySelector('#app .fr-hero.ds-hero')"))
       await shot("21-communaute-sombre.png")
       await pg.evaluate("document.documentElement.classList.remove('dark')"); await pg.emulate_media(color_scheme="light")
@@ -330,7 +334,7 @@ async def main():
       XS = "a1000000-0000-4000-8000-000000000009"
       rpc("lucas", "fr_publish", {"p": {"id": XS, "section": "sport", "kind": "workout", "title": "Piège", "summary": "x", "created_at": iso(0), "payload": {"vol": 0, "sets": "<img src=x onerror=\"window.__xss=1\">",
           "streak": "<img src=x onerror=\"window.__xss=2\">", "muscles": "pas une liste", "ex": [{"id": "squat", "name": "Squat", "n": "<img src=x onerror=\"window.__xss=3\">", "best": {}}]}}})
-      await flush(); await pg.evaluate("(()=>{ closeSheet(); S.frFeedF = 'all'; S.tab = 'amis'; render(); })()"); await pg.wait_for_timeout(500)
+      await flush(); await pg.evaluate("(()=>{ closeSheet(); S.frFeedF = 'all'; S.tab = 'amis'; S.cmFeed = true; render(); })()"); await pg.wait_for_timeout(500)
       check("publication piégée d'un ami : aucun code exécuté et l'écran s'affiche quand même", await pg.evaluate("window.__xss === undefined && !document.querySelector('#app img[src=\"x\"]') && document.querySelectorAll('#app .fr-post').length > 0"))
       rpc("lucas", "fr_unpublish", {"p_id": XS})
       bad = await pg.evaluate("""(()=>{ const id = frRandUuid(); frPostPut({ id, kind: 'program', section: 'zzz', ref: 'x', title: 'Refusée', summary: '', payload: {}, vis: 'friends', created: Date.now() }); return id; })()""")
@@ -352,7 +356,8 @@ async def main():
       await pg.evaluate("(async()=>{ S.frConfirm = 'off'; await ACT.frDisable(); })()"); await pg.wait_for_timeout(1200)
       check("Désactiver Amis → profil et publications retirés du serveur", sql(f"select count(*)::int n from public.fr_profiles where user_id = '{ME}'") == [{"n": 0}] and sql(f"select count(*)::int n from public.fr_shares where owner = '{ME}'") == [{"n": 0}])
       check("… mes publications restent dans l'app, en « Moi seul »", await pg.evaluate("frPosts().length > 0 && frPosts().every(p => p.vis === 'me')"))
-      check("Profil › Amis : « Désactivé »", await pg.evaluate("frOn()") is False and "Désactivé" in await pg.locator(".fr-pcard").inner_text())
+      await pg.evaluate("ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(300)
+      check("Profil › Communauté : de nouveau « Invite ton premier ami » (désactivé)", await pg.evaluate("frOn()") is False and "Invite ton premier ami" in await pg.locator(".cmhello").inner_text())
 
       SEC[0] = "Sécurité"
       check("aucune requête vers le vrai Supabase", not BLOCKED, BLOCKED[:3])

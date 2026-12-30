@@ -1,0 +1,351 @@
+# Test de bout en bout de Profil › Communauté (lot 3) : l'app (PWA compilée AVEC Amis : AMIS_TEST=1) contre un faux Supabase qui exécute
+# le VRAI SQL (dev/schema.sql, partie AMIS et communauté, sur un Postgres jetable : dev/tools/fakesupa.mjs). Rien ne part sur internet :
+# toute requête vers *.supabase.co est bloquée et comptée. Comptes de test inventés, aucune donnée réelle.
+# Lancer depuis dev/ : AMIS_TEST=1 python3 build.py --pwa && PGLITE=…/@electric-sql/pglite/dist/index.js python3 testcommunaute.py
+# Vérifie : chaque bouton des nouveaux écrans touché pour de vrai, aucune erreur JS, un compte ne voit jamais les données d'un autre sans accord.
+# Captures (taille iPhone, 390 × 844, clair et sombre) : dev/shots/communaute/ (pas dans git)
+import asyncio, base64, json, os, re, subprocess, time, urllib.request, urllib.error
+from playwright.async_api import async_playwright
+D = os.path.dirname(os.path.abspath(__file__)); WEB, FAKE = int(os.environ.get("WEB", 8783)), int(os.environ.get("FAKE", 8792)); SH = f"{D}/shots/communaute/"; os.makedirs(SH, exist_ok=True)
+CHROME = os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "C:/Program Files/Google/Chrome/Application/chrome.exe"] if os.path.exists(c)), None)
+RES = {"ok": [], "bad": []}; SEC = [""]
+def check(name, cond, info=""):
+  (RES["ok"] if cond else RES["bad"]).append(f"[{SEC[0]}] {name}")
+  print(("OK   " if cond else "FAIL ") + f"[{SEC[0]}] {name}" + (f"  ({info})" if info != "" else ""), flush=True)
+U = {n: f"0000000{i + 1}-0000-4000-8000-00000000000{i + 1}" for i, n in enumerate(["alex", "lucas", "ines", "karim", "zoe"])}
+ME = U["alex"]
+def http(method, path, body=None, user=None, ctype="application/json"):
+  data = body if isinstance(body, (bytes, type(None))) else (body.encode() if isinstance(body, str) else json.dumps(body).encode())
+  h = {"Content-Type": ctype}
+  if user: h["Authorization"] = "Bearer " + U.get(user, user)
+  req = urllib.request.Request(f"http://127.0.0.1:{FAKE}{path}", data=data, method=method, headers=h)
+  try:
+    with urllib.request.urlopen(req) as r:
+      raw = r.read(); return r.status, (json.loads(raw) if raw and r.headers.get("Content-Type", "").startswith("application/json") else raw)
+  except urllib.error.HTTPError as e:
+    raw = e.read(); return e.code, (json.loads(raw) if raw else None)
+def sql(q): return http("POST", "/__test/sql", q, ctype="text/plain")[1]
+def rpc(user, fn, args=None): return http("POST", f"/rest/v1/rpc/{fn}", args or {}, user)
+def iso(hours_ago=0): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - hours_ago * 3600))
+def today(off=0): return time.strftime("%Y-%m-%d", time.localtime(time.time() + off * 86400))
+def monday(): t = time.localtime(); return today(-t.tm_wday)
+def ok(r): return 200 <= r[0] < 300
+def asq(user, q): return http("POST", "/__test/as", {"sub": U.get(user) if user else None, "q": q})[1]  # une table lue directement, avec les droits de ce compte
+def shut(r): return bool(r.get("err")) or r.get("rows") == []
+
+async def main():
+  pgl = os.environ.get("PGLITE", "")
+  fs = subprocess.Popen(["node", "tools/fakesupa.mjs", str(FAKE)], cwd=D, env=dict(os.environ, PGLITE=pgl), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+  if "prêt" not in fs.stdout.readline(): print("faux Supabase pas démarré"); return
+  py = os.environ.get("PY", "python3")
+  web = subprocess.Popen([py, "-m", "http.server", str(WEB)], cwd=f"{D}/dist", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+  BLOCKED, errs = [], []
+  try:
+    # ---------- les autres comptes (inventés) ----------
+    sql("insert into auth.users (id) values " + ",".join(f"('{u}')" for u in U.values()))
+    for n, ps, nm in [("lucas", "lucas", "Lucas"), ("ines", "ines.fit", "Inès"), ("karim", "karim92", "Karim"), ("zoe", "zoe_run", "Zoé")]:
+      rpc(n, "fr_save_profile", {"p_pseudo": ps, "p_name": nm, "p_city": "Lyon"})
+    async with async_playwright() as p:
+      b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox", "--use-gl=swiftshader", "--ignore-gpu-blocklist"])
+      ctx = await b.new_context(bypass_csp=True, viewport={"width": 390, "height": 844}, device_scale_factor=2, service_workers="block")
+      await ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=f"http://127.0.0.1:{WEB}")
+      async def block(route): BLOCKED.append(route.request.url); await route.abort()
+      await ctx.route(re.compile(r"supabase\.(co|in)"), block)
+      await ctx.add_init_script(f"""if (!localStorage.getItem('muscu_cfg')) {{
+        localStorage.setItem('muscu_cfg', JSON.stringify({{ url: 'http://127.0.0.1:{FAKE}', anon: 'anon' }}));
+        localStorage.setItem('muscu_sess', JSON.stringify({{ access_token: '{ME}', refresh_token: '{ME}', expires_at: 4102444800000, user: {{ id: '{ME}', email: 'alex@example.test' }} }})); }}
+        try {{ Object.defineProperty(navigator, 'share', {{ configurable: true, value: async d => {{ window.__shared = d; }} }}); }} catch (e) {{}}
+        window.__acts = new Set(); document.addEventListener('click', e => {{ const a = e.target.closest && e.target.closest('[data-act]'); if (a) window.__acts.add(a.dataset.act + (a.dataset.v && /^(cmTab|tab)$/.test(a.dataset.act) ? ':' + a.dataset.v : '')); }}, true);""")
+      pg = await ctx.new_page()
+      pg.on("pageerror", lambda e: errs.append("PAGEERR " + str(e)))
+      pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text and "ERR_INTERNET_DISCONNECTED" not in m.text else None)
+      async def ev(e): return json.loads(await pg.evaluate(f"JSON.stringify({e})"))
+      SEEN = set()
+      async def seen():  # boutons des nouveaux écrans à toucher (inventaire, comparé à la fin à ceux touchés)
+        for a in await ev("[...document.querySelectorAll('#app .cmtabs [data-act], #app .cmpage [data-act], #app .cmvs [data-act], #app .cmcmpc [data-act], #app .cmacts [data-act], #app .cmhello [data-act], #app .fr-head [data-act], #app .pfseg [data-act], #sheet [data-act]')].filter(e => !e.disabled).map(e => e.dataset.act + (/^(cmTab|tab)$/.test(e.dataset.act) ? ':' + e.dataset.v : ''))"):
+          SEEN.add(a)
+      async def shot(n, full=False):
+        await seen(); await pg.wait_for_timeout(250)
+        if full: await pg.evaluate("""(()=>{ const s = document.createElement('style'); s.id = 'shotcss'; s.textContent = 'nav.tabs{position:static!important}.toast{display:none!important}'; document.head.appendChild(s); })()""")
+        for i in range(3):  # Chrome refuse parfois une capture (mémoire du PC) : on réessaie
+          try: await pg.screenshot(path=SH + n, full_page=full); break
+          except Exception as e: await pg.wait_for_timeout(800)
+        if full: await pg.evaluate("document.getElementById('shotcss')?.remove()")
+      async def flush():
+        await pg.evaluate("""(async()=>{ const w = ms => new Promise(r => setTimeout(r, ms)); for (let i = 0; i < 60; i++) { if (!FR.busy) { await frFlush();
+          if (!frLS.get(FR_OUT, []).length && !frPending().length) return; } await w(150); } })()""")
+      async def fresh(): await pg.evaluate("(async()=>{ cmStale(); FR.cm.board = null; FR.cm.defis = null; FR.cm.cmp = {}; render(); })()"); await pg.wait_for_timeout(700)
+      async def click(sel, n=0): await seen(); await pg.locator(sel).nth(n).click(); await pg.wait_for_timeout(300)
+      async def toast(): return " ".join(await pg.locator(".toast").all_inner_texts())
+      async def app(): return await pg.inner_text("#app")
+      await pg.goto(f"http://127.0.0.1:{WEB}/index.html"); await pg.wait_for_timeout(600)
+      await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()")
+      await pg.reload(); await pg.wait_for_timeout(900)
+      # une séance terminée aujourd'hui (Moi seul par défaut : jamais publiée) et des repas notés aujourd'hui
+      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 3600e3, end: t - 60e3, ex: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }] });
+        const k = todayKey(), d = day(k); d.entries = (d.entries || []).concat([{ name: 'Riz', g: 100, kcal: 130 }]); Store.set('d-' + k, d); })()""")
+
+      # ===================== premier jour : rien d'activé =====================
+      SEC[0] = "Premier jour"
+      await pg.evaluate("ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(400)
+      txt = await app()
+      check("Communauté sans Amis : « Invite ton premier ami » et un seul grand bouton", "Invite ton premier ami" in txt and "Il verra seulement ce que tu choisis" in txt and await pg.locator(".cmhello .cmbig").count() == 1, txt[:200].replace("\n", " "))
+      check("rien n'est activé tant qu'on n'a rien touché", await pg.evaluate("frOn()") is False and sql(f"select count(*)::int n from public.fr_days where user_id = '{ME}'") == [{"n": 0}])
+      await shot("01-premier-jour.png")
+      await click("[data-act=cmStart]"); await pg.wait_for_selector("#frPs", timeout=8000)
+      check("Commencer → « Crée ton profil Amis »", "Crée ton profil Amis" in await app())
+      await click("[data-act=frHome]"); check("‹ depuis « Crée ton profil » → retour à la Communauté", await pg.evaluate("S.tab") == "amis")
+      await click("[data-act=cmSetup], [data-act=cmStart]"); await pg.wait_for_selector("#frPs", timeout=8000)
+      await pg.fill("#frName", "Alex"); await pg.fill("#frPs", "alex.fit"); await pg.wait_for_timeout(700)
+      await click("[data-act=frSaveProfile]"); await pg.wait_for_function("FR.me && FR.me.pseudo === 'alex.fit' && S.tab === 'amis'", timeout=8000); await pg.wait_for_timeout(500)
+      txt = await app()
+      check("profil créé → retour à la Communauté, onglet Amis ouvert", await pg.evaluate("S.tab") == "amis" and await pg.locator(".cmtab.on").inner_text() == "Amis")
+      check("4 petits onglets, nom écrit sous chaque dessin", await ev("[...document.querySelectorAll('.cmtab')].map(b => b.querySelector('svg') ? b.innerText.trim() : '')") == ["Amis", "Classement", "Défis", "Groupes"])
+      tb = await ev("(()=>{ const t = document.querySelector('.cmtab.on').getBoundingClientRect(), pgp = document.querySelector('.cmpage').getBoundingClientRect(); return [Math.round(t.bottom), Math.round(pgp.top)]; })()")
+      check("l'onglet ouvert touche la page (chemise de bureau)", abs(tb[0] - tb[1]) <= 1, tb)
+      code = await pg.locator(".cmcode").inner_text()
+      check("code à 6 lettres (sans I ni O), le même que sur le serveur", re.fullmatch(r"[A-HJ-NP-Z]{6}", code) is not None and sql(f"select code from public.fr_profiles where user_id = '{ME}'") == [{"code": code}], code)
+      await shot("02-sans-amis.png", full=True)
+      await click(".cminv button.sec.small[data-act=cmCopy]")
+      check("Copier → le code est dans le presse-papiers", await pg.evaluate("navigator.clipboard.readText()") == code and "Code copié" in await toast())
+      await click(".cmcode[data-act=cmCopy]"); check("toucher le code le copie aussi", await pg.evaluate("navigator.clipboard.readText()") == code)
+      await click(".cmhello [data-act=frInvite]")
+      sh = await ev("window.__shared || null")
+      check("Envoyer un lien : le texte contient le code et le lien #ami=", bool(sh) and code in sh["text"] and f"#ami={code}" in sh["text"], sh)
+      await pg.evaluate("window.__shared = null"); await click(".cminv [data-act=frInvite]"); check("2e bouton « Envoyer un lien » (carte du code)", bool(await ev("window.__shared")))
+      await click(".cminv [data-act=frQRShow]"); await pg.wait_for_selector("#sheet .sheet", timeout=4000)
+      check("Mon QR code : une feuille avec le QR", await pg.locator("#sheet svg, #sheet canvas, #sheet img").count() >= 1); await shot("03-qr.png"); await pg.evaluate("closeSheet()")
+      await click("[data-act=cmNewCode]"); check("Changer de code demande une confirmation", "Confirmer" in await pg.locator("[data-act=cmNewCode]").inner_text())
+      await click("[data-act=cmNewCode]"); await pg.wait_for_timeout(400)
+      code2 = await pg.locator(".cmcode").inner_text()
+      check("nouveau code : différent, enregistré sur le serveur", code2 != code and sql(f"select code from public.fr_profiles where user_id = '{ME}'") == [{"code": code2}], code2)
+      st, r = rpc("lucas", "fr_add", {"p_code": code})
+      check("l'ancien code ne marche plus", ok((st, r)) and (r or {}).get("status") == "none", r)
+
+      # ===================== ajouter, demandes =====================
+      SEC[0] = "Ajouter"
+      await pg.locator(".cmenter summary").click(); await pg.fill("#frCode", "zzzzzz"); await click("[data-act=frAdd]")
+      check("mauvais code → « Code introuvable »", "Code introuvable" in await toast())
+      lc = sql(f"select code from public.fr_profiles where user_id = '{U['lucas']}'")[0]["code"]
+      await pg.locator(".cmenter").evaluate("e => e.open = true"); await pg.fill("#frCode", " " + lc.lower()[:3] + " " + lc.lower()[3:]); await click("[data-act=frAdd]")
+      check("code de Lucas en minuscules avec un espace → demande envoyée", "Demande envoyée" in await toast() and sql(f"select status from public.fr_links where requester = '{ME}' and target = '{U['lucas']}'") == [{"status": "pending"}])
+      rpc("lucas", "fr_answer", {"p_from": ME, "p_ok": True})
+      rpc("ines", "fr_request", {"p_user": ME}); rpc("karim", "fr_request", {"p_user": ME}); await flush(); await pg.evaluate("render()"); await pg.wait_for_timeout(300)
+      txt = await app()
+      check("demandes reçues dans l'onglet Amis : Inès et Karim, Accepter / Refuser", "DEMANDES" in txt.upper() and "Inès" in txt and "Karim" in txt and await pg.locator(".cmpage [data-act=frAnswer]").count() == 4, txt[:400].replace("\n", " "))
+      await shot("04-demandes.png", full=True)
+      await click(f"[data-act=frAnswer][data-v='{U['ines']}'][data-ok='1']")
+      await click(f"[data-act=frAnswer][data-v='{U['karim']}'][data-ok='']"); await flush()
+      check("Inès acceptée, Karim refusé (lien supprimé)", sql(f"select status from public.fr_links where requester = '{U['ines']}' and target = '{ME}'") == [{"status": "accepted"}]
+            and sql(f"select count(*)::int n from public.fr_links where requester = '{U['karim']}' and target = '{ME}' and status = 'accepted'") == [{"n": 0}])
+      kn = sql(f"select kind from public.fr_notifs where user_id = '{U['karim']}'")
+      check("le refus n'est jamais annoncé à Karim (aucune notification)", kn == [], kn)
+
+      # ===================== Amis : la semaine de chacun en images, 👏 =====================
+      SEC[0] = "Amis"
+      LW, IR = "b1000000-0000-4000-8000-000000000001", "b1000000-0000-4000-8000-000000000002"
+      png = base64.b64decode("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAAQABABAREA/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAA/AJ//2Q==")
+      http("POST", f"/storage/v1/object/fr-photos/{U['ines']}/{IR}.jpg", png, "ines", ctype="image/jpeg")
+      wp = {"name": "Jambes", "start": int((time.time() - 7200) * 1000), "end": int((time.time() - 3600) * 1000), "dur": 60, "sets": 14, "vol": 9000, "loads": True, "streak": 2,
+            "ex": [{"id": "squat", "name": "Squat", "eq": "barre", "mt": "wr", "n": 4, "best": {"w": 120, "r": 5}, "e1": 140}], "recs": [], "muscles": ["Quadriceps", "Fessiers"]}
+      rpc("lucas", "fr_publish", {"p": {"id": LW, "section": "sport", "kind": "workout", "ref": "w-l1", "title": "Jambes", "summary": "1 h", "payload": wp, "photo": None, "created_at": iso(1)}})
+      rpc("ines", "fr_publish", {"p": {"id": IR, "section": "food", "kind": "recipe", "ref": "r1", "title": "Bowl poulet", "summary": "2 parts",
+          "payload": {"name": "Bowl poulet", "portions": 2, "ings": [{"name": "Blanc de poulet", "g": 300, "per100": {"kcal": 110, "p": 23, "c": 0, "f": 1.5}}]}, "photo": f"{U['ines']}/{IR}.jpg", "created_at": iso(2)}})
+      await flush(); await pg.evaluate("render()"); await pg.wait_for_timeout(900); await pg.evaluate("render()"); await pg.wait_for_timeout(300)
+      rows = await ev("[...document.querySelectorAll('.cmfr')].map(r => ({ n: r.querySelector('.cmfrh .b').innerText, w: r.querySelectorAll('.cmtw').length, m: r.querySelectorAll('.cmtm').length, e: r.querySelectorAll('.cmt0').length, mus: r.querySelectorAll('.cmtw ellipse.prim').length, img: r.querySelectorAll('.cmtm img').length }))")
+      lu = next((r for r in rows if r["n"] == "Lucas"), {}); ine = next((r for r in rows if r["n"] == "Inès"), {})
+      check("2 amis, 4 cases chacun", len(rows) == 2 and all(r["w"] + r["m"] + r["e"] == 4 for r in rows), rows)
+      check("séance de Lucas : une case avec ses muscles (quadriceps, fessiers) en couleur", lu.get("w") == 1 and lu.get("mus", 0) >= 2, lu)
+      check("recette d'Inès : une case avec la photo du plat", ine.get("m") == 1 and ine.get("img") == 1, ine)
+      check("lettre du jour dans le coin", len(await pg.locator(".cmtw i").first.inner_text()) == 1)
+      await shot("05-amis.png", full=True)
+      await click(f".cmfr:has-text('Lucas') [data-act=frReact]"); await flush()
+      check("👏 → réaction enregistrée sur la séance de Lucas", sql(f"select emoji from public.fr_reactions where share_id = '{LW}' and user_id = '{ME}'") == [{"emoji": "👏"}])
+      check("👏 allumé", await pg.locator(".cmfr:has-text('Lucas') .cmclap.on").count() == 1)
+      await click(f".cmfr:has-text('Lucas') [data-act=frReact]"); await flush()
+      check("👏 à nouveau → réaction retirée", sql(f"select count(*)::int n from public.fr_reactions where share_id = '{LW}' and user_id = '{ME}'") == [{"n": 0}])
+      await click(".cmfr:has-text('Lucas') .cmtw[data-act=frComments]"); check("toucher une case → la publication et ses commentaires", await pg.locator("#sheet .sheet").count() == 1); await pg.evaluate("closeSheet()")
+      await click("[data-act=cmFeed]"); check("Toutes leurs publications › → le fil complet (Jambes, Bowl poulet)", "Jambes" in await app() and "Bowl poulet" in await app())
+      await click(".fr-head [data-act=frGo][data-v=add]"); check("👤＋ du fil → « Ajouter des amis »", "Ajouter des amis" in await app())
+      await pg.evaluate("ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(300)
+      await click("[data-act=cmFeedX]"); check("‹ → retour aux amis", await pg.locator(".cmfr").count() == 2)
+      await click("[data-act=cmInv]"); check("＋ Inviter un ami → la carte du code", await pg.locator(".cminv .cmcode").count() == 1)
+
+      # ===================== mes jours (pour le classement et les défis) =====================
+      SEC[0] = "Mes jours"
+      await pg.evaluate("cmSyncDays()"); await pg.wait_for_timeout(600)
+      loc = {d["day"]: d for d in await ev("cmDays()")}
+      srv = {r["day"]: r for r in sql(f"select to_char(day, 'YYYY-MM-DD') as day, seances, noted from public.fr_days where user_id = '{ME}'")}
+      same = all(srv.get(k, {"seances": 0, "noted": False})["seances"] == v["seances"] and srv.get(k, {"noted": False})["noted"] == v["noted"] for k, v in loc.items())
+      check("14 derniers jours envoyés, identiques à l'appareil (séance Moi seul comptée)", same and srv.get(today(), {}).get("seances", 0) >= 1 and srv.get(today(), {}).get("noted") is True, {k: (v["seances"], v["noted"]) for k, v in loc.items() if v["seances"] or v["noted"]})
+      cols = sql("select column_name from information_schema.columns where table_schema = 'public' and table_name = 'fr_days' order by 1")
+      check("ce qui part : jour, nombre de séances, repas notés oui/non (pas de nom, pas de calories)", [c["column_name"] for c in cols] == ["day", "noted", "seances", "updated_at", "user_id"], cols)
+      await pg.evaluate("Store.del('w-cmtest')")
+      await pg.evaluate("cmSyncDays()"); await pg.wait_for_timeout(600)
+      n0 = (srv.get(today(), {}).get("seances", 0)); n1 = (sql(f"select seances from public.fr_days where user_id = '{ME}' and day = current_date") or [{"seances": 0}])[0]["seances"]
+      check("séance supprimée → le jour est renvoyé avec une séance de moins", n1 == n0 - 1, (n0, n1))
+      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 3600e3, end: t - 60e3, ex: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }] }); })()""")
+      await pg.evaluate("cmSyncDays()"); await pg.wait_for_timeout(600)
+
+      # ===================== classement =====================
+      SEC[0] = "Classement"
+      mon = monday()
+      rpc("lucas", "fr_day_set", {"p_days": [{"day": mon, "seances": 2, "noted": True}, {"day": today(), "seances": 1, "noted": True}] if mon != today() else [{"day": mon, "seances": 3, "noted": True}]})
+      rpc("ines", "fr_day_set", {"p_days": [{"day": today(), "seances": 0, "noted": True}]})
+      rpc("zoe", "fr_day_set", {"p_days": [{"day": today(), "seances": 9, "noted": True}]})
+      await click("[data-act=cmTab][data-v=classement]"); await fresh(); await pg.wait_for_selector(".cmpod", timeout=6000)
+      B = {r["name"]: r for r in sql(f"select p.name, coalesce(sum(d.seances),0)::int s, count(*) filter (where d.noted)::int j from public.fr_profiles p left join public.fr_days d on d.user_id = p.user_id and d.day between '{mon}' and '{mon}'::date + 6 where p.user_id in ('{ME}','{U['lucas']}','{U['ines']}') group by p.name")}
+      pod = await ev("[...document.querySelectorAll('.cmpc')].map(c => ({ n: c.querySelector('.cmpn').innerText, p: +c.querySelector('.cmstep b').innerText, pts: c.querySelector('.cmstep span').innerText }))")
+      exp = sorted([("Toi", B["Alex"]["s"] + B["Alex"]["j"]), ("Lucas", B["Lucas"]["s"] + B["Lucas"]["j"]), ("Inès", B["Inès"]["s"] + B["Inès"]["j"])], key=lambda x: -x[1])
+      got = sorted([(c["n"], int(c["pts"].split()[0])) for c in pod], key=lambda x: -x[1])
+      check("podium : moi et mes 2 amis, points = séances + jours notés", dict(got) == dict(exp), (got, exp))
+      check("podium dans l'ordre 2 · 1 · 3", [c["p"] for c in pod][1] == 1)
+      check("Zoé (pas amie) n'est pas dans le classement", "Zoé" not in await app())
+      check("« Toi » ressort", await pg.locator(".cmpc.me").count() == 1)
+      check("carte du podium foncée (couleur du thème)", await pg.locator(".cmpod.ds-hero").count() == 1 or await pg.evaluate("!(typeof DS !== 'undefined' && DS.on)"))
+      await shot("06-classement.png", full=True)
+      await pg.evaluate("(()=>{ const p = profile(); p.appMode = 'muscu'; Store.set('profile', p); render(); })()"); await pg.wait_for_timeout(300)
+      got2 = sorted([(c["n"], int(c["pts"].split()[0])) for c in await ev("[...document.querySelectorAll('.cmpc')].map(c => ({ n: c.querySelector('.cmpn').innerText, pts: c.querySelector('.cmstep span').innerText }))")], key=lambda x: -x[1])
+      check("Muscu seule : points = séances seulement", dict(got2) == {"Toi": B["Alex"]["s"], "Lucas": B["Lucas"]["s"], "Inès": B["Inès"]["s"]}, got2)
+      await pg.evaluate("(()=>{ const p = profile(); p.appMode = 'nutri'; Store.set('profile', p); render(); })()"); await pg.wait_for_timeout(300)
+      check("Nutrition seule : la règle dit « jours où tu notes tes repas »", "1 point par jour où tu notes tes repas" in await app())
+      await pg.evaluate("(()=>{ const p = profile(); p.appMode = 'both'; Store.set('profile', p); render(); })()")
+
+      # ===================== défis =====================
+      SEC[0] = "Défis"
+      await click("[data-act=cmTab][data-v=defis]"); await fresh()
+      check("sans défi : « Un défi à deux » et « Lancer un défi »", "Un défi à deux" in await app() and await pg.locator("[data-act=cmDefiNew]").count() == 1)
+      await click("[data-act=cmDefiNew]"); await pg.wait_for_selector("#sheet .sheet", timeout=4000)
+      check("feuille : envoyer grisé tant qu'aucun ami n'est choisi", await pg.locator("#sheet [data-act=cmDefiSend]").is_disabled())
+      await click(f"#sheet [data-act=cmDSet][data-k=to][data-v='{U['lucas']}']")
+      await click("#sheet [data-act=cmDSet][data-k=kind][data-v=jours]"); check("Repas notés : objectifs en jours", "jours notés" in await pg.inner_text("#sheet"))
+      await click("#sheet [data-act=cmDSet][data-k=kind][data-v=seances]")
+      await click("#sheet [data-act=cmDSet][data-k=target][data-v='8']"); await shot("07-lancer-defi.png")
+      await click("#sheet [data-act=cmDefiSend]"); await pg.wait_for_timeout(500)
+      row = sql(f"select kind, target, days, status from public.fr_defis where a = '{ME}' and b = '{U['lucas']}'")
+      check("défi envoyé : 8 séances en 7 jours, en attente", row == [{"kind": "seances", "target": 8, "days": 7, "status": "pending"}], row)
+      check("Lucas reçoit une notification « defi »", sql(f"select count(*)::int n from public.fr_notifs where user_id = '{U['lucas']}' and kind = 'defi'") == [{"n": 1}])
+      await fresh(); check("ligne « En attente de sa réponse »", "En attente de sa réponse" in await app())
+      did = sql(f"select id from public.fr_defis where a = '{ME}'")[0]["id"]
+      rpc("lucas", "fr_defi_answer", {"p_id": did, "p_ok": True}); await fresh()
+      txt = await app()
+      check("Lucas a dit oui → le défi en grand : « Toi et Lucas », deux Kettles, barre à deux couleurs", "Toi et Lucas" in txt and await pg.locator(".cmdefi .cmkets .pfk").count() == 2 and await pg.locator(".cmbar .a").count() == 1 and await pg.locator(".cmbar .b").count() == 1, txt[:300].replace("\n", " "))
+      check("jours restants écrits (« encore 7 jours »)", "encore 7 jours" in txt, txt[:300].replace("\n", " "))
+      bar = await ev("[...document.querySelectorAll('.cmbarl span')].map(s => s.innerText)")
+      mi = sql(f"select coalesce(sum(seances),0)::int n from public.fr_days where user_id = '{ME}' and day >= current_date")[0]["n"]
+      hi = sql(f"select coalesce(sum(seances),0)::int n from public.fr_days where user_id = '{U['lucas']}' and day >= current_date")[0]["n"]
+      check("avancée de chacun (depuis le oui)", bar[0].endswith(str(mi)) and bar[1].endswith(str(hi)) and bar[2] == f"{mi + hi} / 8", (bar, mi, hi))
+      await shot("08-defi.png", full=True)
+      await click("[data-act=cmCheer]"); t = await toast(); await flush()
+      check("Encourager Lucas (entraîné aujourd'hui) → un 👏 sur sa séance", "👏 envoyé à Lucas" in t and sql(f"select emoji from public.fr_reactions where share_id = '{LW}' and user_id = '{ME}'") == [{"emoji": "👏"}], t)
+      await click("[data-act=cmCheer]"); check("Encourager encore → « déjà encouragé aujourd'hui »", "déjà encouragé" in await toast())
+      did2 = rpc("ines", "fr_defi_new", {"p_to": ME, "p_kind": "jours", "p_target": 5, "p_days": 7})[1]
+      did3 = rpc("ines", "fr_defi_new", {"p_to": ME, "p_kind": "seances", "p_target": 4, "p_days": 7})[1]
+      await fresh(); txt = await app()
+      check("défis reçus d'Inès dans la liste, avec Accepter / Refuser", txt.count("Inès te lance un défi") == 2 and await pg.locator("[data-act=cmDefiOk]").count() == 4)
+      await shot("09-defis-liste.png", full=True)
+      await click(f"[data-act=cmDefiOk][data-v='{did2}'][data-ok='1']")
+      check("accepter → actif sur le serveur, Inès prévenue", sql(f"select status from public.fr_defis where id = '{did2}'") == [{"status": "active"}] and sql(f"select count(*)::int n from public.fr_notifs where user_id = '{U['ines']}' and kind = 'defi_ok'") == [{"n": 1}])
+      await click(f"[data-act=cmDefiOk][data-v='{did3}'][data-ok='']")
+      vi = [d for d in rpc("ines", "fr_defis")[1] if d["id"] == did3]
+      check("refuser : chez Inès il reste « en attente » (le refus n'est jamais annoncé)", vi and vi[0]["status"] == "pending", vi)
+      await fresh(); check("refusé : disparu chez moi", did3 not in await pg.evaluate("JSON.stringify(FR.cm.defis)"))
+      await click(f"[data-act=cmDefiStop][data-v='{did}']"); check("Arrêter demande une confirmation", "Confirmer" in await app())
+      await click(f"[data-act=cmDefiStop][data-v='{did}']")
+      check("arrêté sur le serveur", sql(f"select status from public.fr_defis where id = '{did}'") == [{"status": "cancelled"}])
+      await fresh()
+      # défi « En attente » que j'annule moi-même
+      rpc("alex", "fr_defi_new", {"p_to": U["ines"], "p_kind": "seances", "p_target": 6, "p_days": 7}); await fresh()
+      pend = sql(f"select id from public.fr_defis where a = '{ME}' and status = 'pending'")[0]["id"]
+      await click(f"[data-act=cmDefiStop][data-v='{pend}']"); await click(f"[data-act=cmDefiStop][data-v='{pend}']")
+      check("Annuler un défi en attente", sql(f"select status from public.fr_defis where id = '{pend}'") == [{"status": "cancelled"}])
+      await pg.evaluate("(()=>{ const p = profile(); p.appMode = 'muscu'; Store.set('profile', p); render(); })()"); await pg.wait_for_timeout(300)
+      check("Muscu seule : le défi « jours notés » d'Inès n'est pas montré", "jours notés" not in await app())
+      await click("[data-act=cmDefiNew]"); check("Muscu seule : pas de choix « Repas notés » dans la feuille", await pg.locator("#sheet [data-k=kind]").count() == 0 and "séances" in await pg.inner_text("#sheet"))
+      await pg.evaluate("closeSheet()"); await pg.evaluate("(()=>{ const p = profile(); p.appMode = 'both'; Store.set('profile', p); render(); })()")
+
+      # ===================== groupes =====================
+      SEC[0] = "Groupes"
+      await click("[data-act=cmTab][data-v=groupes]"); check("Groupes : « arrivent bientôt » (lot 4)", "Les groupes arrivent bientôt" in await app()); await shot("10-groupes.png")
+
+      # ===================== page d'un ami =====================
+      SEC[0] = "Page d'un ami"
+      await click("[data-act=cmTab][data-v=amis]"); await click(".cmfr:has-text('Lucas') [data-act=cmUser]"); await pg.wait_for_timeout(800); await pg.evaluate("render()"); await pg.wait_for_timeout(300)
+      txt = await app()
+      check("deux blasons face à face, « Toi » et « Lucas »", await pg.locator(".cmvs .rgb").count() == 2 and "Toi" in txt and "Lucas" in txt and await pg.locator(".cmvs .rgb.shade").count() == 2)
+      cmp = await ev("[...document.querySelectorAll('.cmcmp:not(.cmcmph)')].map(r => [...r.children].map(c => c.innerText))")
+      ses = next((r for r in cmp if r[0] == "Séances ce mois-ci"), None)
+      ms = sql(f"select coalesce(sum(seances),0)::int n from public.fr_days where user_id = '{ME}' and day >= date_trunc('month', current_date)")[0]["n"]
+      hs = sql(f"select coalesce(sum(seances),0)::int n from public.fr_days where user_id = '{U['lucas']}' and day >= date_trunc('month', current_date)")[0]["n"]
+      check("comparaison : séances ce mois-ci, mes chiffres et les siens", ses == ["Séances ce mois-ci", str(ms), str(hs)], (ses, ms, hs))
+      check("comparaison : jours notés ce mois-ci", any(r[0] == "Jours notés ce mois-ci" for r in cmp))
+      check("rien de Zoé, d'Inès ou de Karim sur la page de Lucas", not any(n in txt for n in ["Zoé", "Inès", "Karim"]))
+      await shot("11-page-ami.png", full=True)
+      await click(".cmacts [data-act=cmDefiNew]"); check("Le défier → feuille avec Lucas déjà choisi", await pg.locator(f"#sheet .chip.on[data-v='{U['lucas']}']").count() == 1); await pg.evaluate("closeSheet()")
+      nb0 = sql(f"select count(*)::int n from public.fr_reactions where share_id = '{LW}' and user_id = '{ME}'")[0]["n"]
+      await click(".cmclapbig"); await flush(); check("👏 Bravo sur la page de Lucas (allume ou éteint)", sql(f"select count(*)::int n from public.fr_reactions where share_id = '{LW}' and user_id = '{ME}'") == [{"n": 1 - nb0}])
+      await click("[data-act=frUserMenu]"); await pg.wait_for_selector("#sheet .sheet", timeout=4000)
+      t = await pg.inner_text("#sheet"); check("menu ⋯ : Retirer, Bloquer, Signaler", "Retirer de mes amis" in t and "Bloquer" in t and "Signaler" in t); await shot("12-menu-ami.png")
+      await click("#sheet [data-act=frReport]"); await click("#sheet [data-act=frReport]"); await flush()
+      check("Signaler → enregistré sur le serveur", sql(f"select count(*)::int n from public.fr_reports where reporter = '{ME}' and target_user = '{U['lucas']}'") == [{"n": 1}])
+      await pg.evaluate("closeSheet()")
+      await click("[data-act=frUser]"); check("Ses publications › → sa page de publications", await pg.evaluate("S.tab") == "friends" and "Jambes" in await app())
+      await pg.evaluate("ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(300)
+      if await pg.locator("[data-act=cmUserBack]").count(): await click("[data-act=cmUserBack]")
+      check("‹ retour → la liste des amis", await pg.locator(".cmfr").count() == 2)
+      # bloquer Inès depuis sa page : elle disparaît partout, le serveur ne lui montre plus rien
+      await click(".cmfr:has-text('Inès') [data-act=cmUser]"); await click("[data-act=frUserMenu]"); await click("#sheet [data-act=frBlock]"); await click("#sheet [data-act=frBlock]"); await flush()
+      await pg.wait_for_timeout(300); await pg.evaluate("render()")
+      check("Bloquer → retour à la liste, Inès n'y est plus", await pg.locator(".cmfr").count() == 1 and "Inès" not in await app())
+      ib = [r["name"] for r in rpc("ines", "fr_board", {"p_monday": mon})[1]]
+      check("Inès ne voit plus Alex dans son classement", "Alex" not in ib, ib)
+      check("Inès ne voit plus nos défis", not [d for d in rpc("ines", "fr_defis")[1] if d["other"] == ME])
+
+      # ===================== un compte ne voit jamais les données d'un autre =====================
+      SEC[0] = "Isolement"
+      zb = rpc("zoe", "fr_board", {"p_monday": mon}); check("Zoé (pas amie) : son classement n'a qu'elle", ok(zb) and [r["name"] for r in zb[1]] == ["Zoé"], zb)
+      check("Zoé ne peut pas comparer avec Alex", not ok(rpc("zoe", "fr_compare", {"p_user": ME, "p_from": today(-5)})))
+      check("Zoé ne peut pas lancer de défi à Alex", not ok(rpc("zoe", "fr_defi_new", {"p_to": ME, "p_kind": "seances", "p_target": 4, "p_days": 7})))
+      check("Zoé ne lit pas les jours d'Alex (table)", shut(asq("zoe", f"select * from public.fr_days where user_id = '{ME}'")))
+      check("même Lucas (ami) ne lit pas les jours d'Alex un par un", shut(asq("lucas", f"select * from public.fr_days where user_id = '{ME}'")))
+      check("Alex lit bien ses propres jours", len(asq("alex", "select * from public.fr_days").get("rows", [])) >= 1)
+      check("Lucas ne lit pas la table des défis directement", shut(asq("lucas", "select * from public.fr_defis")))
+      check("Zoé ne peut pas écrire un défi directement", shut(asq("zoe", f"insert into public.fr_defis (a, b, kind, target) values ('{U['zoe']}', '{ME}', 'seances', 4) returning id")))
+      check("visiteur : aucune ligne de fr_days", shut(asq(None, "select * from public.fr_days")))
+      check("visiteur sans compte : classement refusé", not ok(http("POST", "/rest/v1/rpc/fr_board", {"p_monday": mon})))
+      check("visiteur sans compte : défis refusés", not ok(http("POST", "/rest/v1/rpc/fr_defis", {})))
+      lb = [r["name"] for r in rpc("lucas", "fr_board", {"p_monday": mon})[1]]
+      check("Lucas voit Alex (ami) mais pas Inès ni Zoé (pas ses amies)", "Alex" in lb and "Zoé" not in lb and "Inès" not in lb, lb)
+
+      # ===================== en sombre =====================
+      SEC[0] = "Sombre"
+      await pg.evaluate("document.documentElement.classList.add('dark')")
+      for k, n in [("amis", "13-sombre-amis.png"), ("classement", "14-sombre-classement.png"), ("defis", "15-sombre-defis.png")]:
+        await click(f"[data-act=cmTab][data-v={k}]"); await pg.wait_for_timeout(500); await shot(n, full=True)
+      bg = await ev("getComputedStyle(document.querySelector('.cmpage')).backgroundColor")
+      check("en sombre, la page n'est pas blanche", bg not in ("rgb(255, 255, 255)",), bg)
+      await pg.evaluate("document.documentElement.classList.remove('dark')")
+      await click("[data-act=tab][data-v=progress]"); await click("[data-act=tab][data-v=amis]"); await click("[data-act=tab][data-v=profile]")
+      check("Moi · Progrès · Communauté : on passe de l'une à l'autre", await pg.evaluate("S.tab") == "profile")
+
+      # ===================== retirer un ami =====================
+      SEC[0] = "Retirer"
+      await click("[data-act=tab][data-v=amis]"); await click("[data-act=cmTab][data-v=amis]"); await click(".cmfr:has-text('Lucas') [data-act=cmUser]")
+      await click("[data-act=frUserMenu]"); await click("#sheet [data-act=frUnfriend]"); check("Retirer demande une confirmation", "Confirmer" in await pg.inner_text("#sheet"))
+      await click("#sheet [data-act=frUnfriend]"); await flush(); await pg.evaluate("render()"); await pg.wait_for_timeout(300)
+      check("retiré → plus d'ami : « Invite ton premier ami »", "Invite ton premier ami" in await app() and await pg.locator(".cmfr").count() == 0)
+      check("Lucas ne voit plus Alex dans son classement", "Alex" not in [r["name"] for r in rpc("lucas", "fr_board", {"p_monday": mon})[1]])
+      await click("[data-act=tab][data-v=profile]")
+
+      # ===================== tous les boutons touchés, aucune erreur =====================
+      SEC[0] = "Fin"
+      clicked = set(await ev("[...window.__acts]"))
+      miss = sorted(a for a in SEEN - clicked if a not in ("closeSheetBg",))
+      check("chaque bouton des nouveaux écrans a été touché", not miss, miss)
+      check("aucune erreur JS", not errs, errs[:5])
+      check("rien n'est parti vers un vrai serveur", not BLOCKED, BLOCKED[:3])
+      await b.close()
+  finally:
+    fs.terminate(); web.terminate()
+  print(f"\n{len(RES['ok'])} OK, {len(RES['bad'])} FAIL"); [print("  FAIL", x) for x in RES["bad"]]
+asyncio.run(main())

@@ -448,7 +448,7 @@ var FR_ACT2 = {
   frAdd: async el => {
     frBlur(); const c = ($("#frCode")?.value || "").trim(); if (!c) return; if (!navigator.onLine) { toast("Il faut internet pour ajouter un ami avec son code"); return; }
     el.disabled = true;
-    try { const r = await frCall("fr_add", { p_code: c }); S.frPrefill = ""; toast(r && r.status === "accepted" ? `${r.name || r.pseudo} est ton ami ✓` : `Demande envoyée à ${(r && (r.name || r.pseudo)) || "ton ami"}`); frSoon(0); }
+    try { const r = await frCall("fr_add", { p_code: c }); if (!r) { toast("Code introuvable"); el.disabled = false; return; } S.frPrefill = ""; toast(r && r.status === "accepted" ? `${r.name || r.pseudo} est ton ami ✓` : `Demande envoyée à ${(r && (r.name || r.pseudo)) || "ton ami"}`); frSoon(0); }
     catch (e) { toast(/introuvable/.test(String(e.message)) ? "Code introuvable" : frErr(e)); }
     el.disabled = false; render();
   },

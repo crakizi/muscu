@@ -25,7 +25,7 @@ const MC = {
     S.mc = {}; openSheet(this.rec ? this.newSheet : this.askSheet);
   },
   // Amis : les photos publiées partent d'abord (le serveur refuse de supprimer un compte qui en possède encore, et effacer le compte ne les efface pas).
-  // Vrai = il n'en reste aucune (ou le dossier n'existe pas sur le serveur). S.mc.ph : il y en avait, à dire si la suite échoue.
+  // Vrai = il n'en reste aucune (ou le dossier n'existe pas sur le serveur). S.mc.ph : il y en avait, à dire si la suite échoue. Seulement quand Amis est dans l'app (frForget existe) : sans Amis, la suppression reste celle d'avant.
   async photos(id, token) {
     for (let n = 0; n < 5; n++) {
       const l = await this.call("/storage/v1/object/list/fr-photos", "POST", { prefix: id, limit: 1000, offset: 0 }, token);
@@ -117,7 +117,7 @@ const MC_ACT = {
     try {
       const a = await MC.call("/auth/v1/token?grant_type=password", "POST", { email: s0.user.email, password: m.pw });
       if (!a.ok || !a.j.access_token || a.j.user?.id !== Store.meta.own) m.err = a.status === 429 ? "Trop d'essais : attends un peu." : "Ce n'est pas le bon mot de passe.";
-      else if (!await MC.photos(a.j.user.id, a.j.access_token)) m.err = "Tes photos publiées n'ont pas pu être toutes effacées : ton compte n'est pas supprimé. Réessaie.";
+      else if (typeof frForget === "function" && !await MC.photos(a.j.user.id, a.j.access_token)) m.err = "Tes photos publiées n'ont pas pu être toutes effacées : ton compte n'est pas supprimé. Réessaie.";
       else { const r = await MC.call("/rest/v1/rpc/supprimer_mon_compte", "POST", { confirmer: true }, a.j.access_token); gone = r.ok; if (!gone) m.err = m.ph ? "Ça n'a pas marché : ton compte existe toujours, mais tes photos publiées sont déjà effacées. Réessaie." : "Ça n'a pas marché, réessaie. Rien n'a été effacé."; }
     } catch (e) { m.err = "Connexion coupée : vérifie si ton compte existe encore avant de réessayer."; }
     m.busy = false; m.pw = ""; if (!gone) { if (typeof frPause === "function") frPause(false); return renderSheet(); }

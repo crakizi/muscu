@@ -67,6 +67,8 @@ const server = http.createServer((req, res) => {
     const tok = (req.headers.authorization || "").replace(/^Bearer /, ""), sub = /^[0-9a-f-]{36}$/.test(tok) ? tok : null;
     try {
       if (path === "/__test/sql") { const r = await db.query(buf.toString()); return send(res, 200, r.rows); }
+      // lire une table directement avec les droits d'un compte (ou d'un visiteur) : prouve que la RLS refuse (testcommunaute.py)
+      if (path === "/__test/as") { const q = JSON.parse(buf.toString()); try { return send(res, 200, { rows: (await as(q.sub || null, () => db.query(q.q))).rows }); } catch (e) { return send(res, 200, { err: String(e.message) }); } }
       if (path === "/auth/v1/token") return send(res, 200, { access_token: sub || JSON.parse(buf.toString() || "{}").refresh_token, refresh_token: sub || JSON.parse(buf.toString() || "{}").refresh_token, expires_in: 360000 });
       let mm = path.match(/^\/rest\/v1\/rpc\/(\w+)$/);
       if (mm) {

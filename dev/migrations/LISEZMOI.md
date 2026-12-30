@@ -9,6 +9,7 @@ Chaque fichier est une correction à appliquer **une fois** sur Supabase, dans l
 | `2026-12-24-3-musique.sql` | Ferme le dépôt utilisé par la connexion à Spotify, qui n'est pas en service. | **oui, le 25/12/2026** (migration `fermer_depot_musique`) |
 | `../supprimer-compte.sql` | Permet à l'app d'effacer le compte de la personne qui le demande, et seulement le sien. | **oui, le 25/12/2026** (migration `supprimer_mon_compte`), puis la version qui refuse s'il reste des photos (migration `supprimer_mon_compte_photos`) |
 | `../schema.sql`, partie AMIS | Tables, fonctions, limites et dossier privé des photos de la partie Amis. L'app en ligne ne s'en sert pas encore. | **oui, le 25/12/2026** (migration `amis_base`) |
+| `2026-12-30-amis-communaute.sql` (aussi à la fin de `../schema.sql`) | Communauté (lot 3 du Profil) : code d'invitation à 6 lettres, nouveau code, mes jours (nombre de séances, repas notés oui/non), classement de la semaine entre amis, comparaison avec un ami, défis à deux. | **non** : à faire seulement avec l'accord de Vuthy, après avoir vérifié que la partie AMIS du 25/12 est bien installée |
 
 - `../schema.sql` est l'état complet voulu, avec ces corrections : pour une base neuve, lui seul suffit (puis `supprimer-compte.sql`).
 - Test sur un Postgres jetable, jamais sur le vrai : `dev/testbase.mjs` (mode d'emploi en haut du fichier). Il part de l'état installé, montre le défaut, applique le fichier, puis vérifie.
