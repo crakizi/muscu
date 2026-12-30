@@ -82,7 +82,7 @@ async def main():
       await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()")
       await pg.reload(); await pg.wait_for_timeout(900)
       # une séance terminée aujourd'hui (Moi seul par défaut : jamais publiée) et des repas notés aujourd'hui
-      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 3600e3, end: t - 60e3, ex: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }] });
+      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 120e3, end: t - 60e3, ex: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }] });
         const k = todayKey(), d = day(k); d.entries = (d.entries || []).concat([{ name: 'Riz', g: 100, kcal: 130 }]); Store.set('d-' + k, d); })()""")
 
       # ===================== premier jour : rien d'activé =====================
@@ -188,7 +188,7 @@ async def main():
       await pg.evaluate("cmSyncDays()"); await pg.wait_for_timeout(600)
       n0 = (srv.get(today(), {}).get("seances", 0)); n1 = (sql(f"select seances from public.fr_days where user_id = '{ME}' and day = current_date") or [{"seances": 0}])[0]["seances"]
       check("séance supprimée → le jour est renvoyé avec une séance de moins", n1 == n0 - 1, (n0, n1))
-      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 3600e3, end: t - 60e3, ex: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }] }); })()""")
+      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 120e3, end: t - 60e3, ex: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }] }); })()""")
       await pg.evaluate("cmSyncDays()"); await pg.wait_for_timeout(600)
 
       # ===================== classement =====================
@@ -240,7 +240,7 @@ async def main():
       rpc("lucas", "fr_defi_answer", {"p_id": did, "p_ok": True}); await fresh()
       txt = await app()
       check("Lucas a dit oui → le défi en grand : « Toi et Lucas », deux Kettles, barre à deux couleurs", "Toi et Lucas" in txt and await pg.locator(".cmdefi .cmkets .pfk").count() == 2 and await pg.locator(".cmbar .a").count() == 1 and await pg.locator(".cmbar .b").count() == 1, txt[:300].replace("\n", " "))
-      check("jours restants écrits (« encore 7 jours »)", "encore 7 jours" in txt, txt[:300].replace("\n", " "))
+      check("jours restants écrits (« encore 7 jours », 6 autour de minuit : le serveur compte en heure UTC)", re.search(r"encore [67] jours", txt) is not None, txt[:300].replace("\n", " "))
       bar = await ev("[...document.querySelectorAll('.cmbarl span')].map(s => s.innerText)")
       mi = sql(f"select coalesce(sum(seances),0)::int n from public.fr_days where user_id = '{ME}' and day >= current_date")[0]["n"]
       hi = sql(f"select coalesce(sum(seances),0)::int n from public.fr_days where user_id = '{U['lucas']}' and day >= current_date")[0]["n"]
