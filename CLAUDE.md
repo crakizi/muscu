@@ -57,6 +57,7 @@ Pour les photos des recettes et des diètes (vraies photos réalistes, Q47), Cla
   - `analyses/` : `concurrents/`, `nutrition/`, `exercices/`, `marche-et-outils/` ; son `LISEZMOI.md` dit quoi est où ;
   - `contexte/` (anciennes conversations), `propositions/` (maquettes et planches), `captures/`, `references/`, `rapports/`, `revues-memoire/`, `outils/` (scripts) ;
   - `archive/` : ce qui est vieux ou remplacé. À lire seulement pour l'historique, jamais comme source à jour.
+- **Documents du projet claude.ai** (copie du 30/12/2026, sur le PC, jamais dans git) : quand un prompt dit « lis `claude/xxx.md` », lire `.private/claude-projet/xxx.md` dans le dossier principal `App`. Ne lire que le document demandé ; sommaire : `00-sommaire.md`. Pour les idées de Vuthy, la version à jour reste `.private/projet/mes-idees.md`.
 - **`natif/`** (même endroit, pas dans git) : copie du projet Xcode de l'app Mac et de l'ancienne app iOS.
 - **Autres dossiers de `~/Applications`** : copies de travail git, outils et sauvegardes ; liste dans `docs/ETAT.md`, « Où sont les choses ».
 - **Ranger** : ne rien supprimer ; le vieux va dans `archive/` ; après un déplacement, corriger tous les chemins et vérifier par une recherche.
