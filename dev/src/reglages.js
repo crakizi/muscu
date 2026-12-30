@@ -146,7 +146,7 @@ const RG_FAQ = [
   ["Je change de téléphone", "Connecte-toi avec le même compte sur le nouveau : tout revient. Sans compte, utilise Sauvegarder puis Restaurer."],
   ["Le son ne sonne pas à la fin du repos", "Regarde Sons et vibrations, puis Notifications : il faut que « Fin du repos » soit allumé et que le téléphone autorise les notifications de l'app."]];
 const RG_NEWS = [
-  ["Décembre", ["<b>Réglages</b> : tout au même endroit, avec une recherche. Chaque changement peut s'annuler.", "<b>Repos</b> : Court, Normal ou Long.", "<b>Fin de séance</b> : la séance est enregistrée dès que tu touches Terminer, et tu as 10 secondes pour annuler.", "<b>Séance</b> : nouveau look, clair et sombre, et supersets tour par tour.", "<b>Langues</b> : français, anglais, espagnol, allemand et italien.", "<b>Allergies</b> : plus d'alertes sur les plats et les produits scannés."]]];
+  ["Décembre", ["<b>Réglages</b> : tout au même endroit, avec une recherche. Chaque changement peut s'annuler.", "<b>Repos</b> : Court, Normal ou Long.", "<b>Fin de séance</b> : la séance est enregistrée dès que tu touches Terminer, et tu as 10 secondes pour annuler.", "<b>Séance</b> : nouveau look, clair et sombre, et supersets tour par tour.", "<b>Langues</b> : français, anglais, espagnol, allemand, italien et portugais (Brésil).", "<b>Allergies</b> : plus d'alertes sur les plats et les produits scannés."]]];
 
 // ---------- dessiner ----------
 const rgFoot = t => `<p class="rgfoot">${t}</p>`;
