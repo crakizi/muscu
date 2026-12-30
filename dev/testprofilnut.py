@@ -138,10 +138,11 @@ async def main():
 
       # 3) écran
       await A("Store.set('profile', { pv: 2, age: 30, height: 175, weight: 75, goal: 'recomp' }); S.tab = 'profile'; S.sheet = null; render()")
-      check("Profil : entrée « Mon profil nutrition » au-dessus de l'objectif", await J("(() => { const h = document.querySelector('#app').innerHTML; return h.indexOf('data-v=\"profilnut\"') > 0 && h.indexOf('data-v=\"profilnut\"') < h.indexOf('<h2>Objectif</h2>'); })()"))
-      check("  … « À compléter » tant que le sexe manque", "À compléter" in await pg.inner_text(".pnutentry"))
-      await pg.locator(".pnutentry").scroll_into_view_if_needed(); await pg.screenshot(path=SH + "web-profil-entree.png")
-      await pg.click(".pnutentry"); await pg.wait_for_timeout(200)
+      NUT = '#app .rgpage [data-v="profilnut"]'  # une ligne du Profil depuis le lot 3 des réglages (29/12)
+      check("Profil : une seule entrée « Mon profil nutrition »", await pg.locator(NUT).count() == 1 and "Mon profil nutrition" in await pg.inner_text(NUT))
+      check("  … « À compléter » tant que le sexe manque", "À compléter" in await pg.inner_text(NUT))
+      await pg.locator(NUT).scroll_into_view_if_needed(); await pg.screenshot(path=SH + "web-profil-entree.png")
+      await pg.click(NUT); await pg.wait_for_timeout(200)
       check("écran Profil nutrition ouvert", await J("S.tab") == "profilnut" and "Profil nutrition" in await pg.inner_text("h1"))
       check("  … invitation : « sexe » à indiquer", "sexe" in await pg.inner_text(".pninvite"))
       k0 = await J("targets().kcal"); await pg.click("[data-act=pnSex][data-v=f]"); await pg.wait_for_timeout(200)
