@@ -105,7 +105,7 @@ const ACC = {
       const n = /^d-|^(favs|recipes|foods|fridge|notes|bilans|pains|prices|batch|imports)$/.test(k) ? this.fill(m, v) : k === "program" && v.customEx ? Object.assign({}, m, { customEx: this.fill(m.customEx || {}, v.customEx) }) : m;
       if (DON.stable(n) !== DON.stable(m)) put(k, n); });
     if (!Store.persist()) return false; // stockage plein : l'espace reste à part, rien n'est perdu
-    LS.set(this.keys(a.s)[1], Object.assign({}, a.meta, { into: Store.meta.own, intoAt: now })); phMove(a.s, Store.sfx).then(() => render()).catch(() => {});
+    LS.set(this.keys(a.s)[1], Object.assign({}, a.meta, { into: Store.meta.own, intoAt: now })); phMove(a.s, Store.sfx).then(() => diMoiSuit(a.s, Store.sfx)).then(() => render()).catch(() => {});
     Store.emit(); Sync.soon(); return true;
   },
   // après la première synchro réussie de cette page

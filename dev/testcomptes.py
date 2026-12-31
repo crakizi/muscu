@@ -91,7 +91,7 @@ async def main():
         if r.request.url.startswith(BASE): return await r.continue_()
         outside.append(r.request.url); await r.abort()
       await ctx.route(lambda u: u.startswith("http"), route)
-      await ctx.add_init_script(f"localStorage.setItem('muscu_cfg', JSON.stringify({{ url: '{BASE}', anon: 'faux' }})); localStorage.setItem('muscu_onb_hide', '1');")
+      await ctx.add_init_script(f"localStorage.setItem('muscu_cfg', JSON.stringify({{ url: '{BASE}', anon: 'faux' }})); localStorage.setItem('muscu_onb_hide', '1'); localStorage.setItem('muscu_lang', 'fr-FR');")
       return ctx
     class T: # un onglet
       def __init__(s, pg): s.pg = pg

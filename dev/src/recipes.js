@@ -53,23 +53,26 @@ function recPhotoBox(R) {
     : `<span class="recph-in"><span class="recph-ic" aria-hidden="true">📷</span><b>Ajouter une photo</b></span>`}<input type="file" accept="image/*" data-recph hidden></label>
     ${url ? `<div class="row" style="justify-content:center;margin:-2px 0 6px"><button class="sec small" data-act="recPhRm">Retirer ma photo</button></div>` : ""}`;
 }
-async function recPhSave(R) { // à l'enregistrement : la photo nouvelle, retirée, ou déplacée si le nom a changé
-  const k = recPhKey(R), k0 = R._name0 ? dishKey(R._name0) : "", own0 = k0 && DI.src[k0] === "Moi";
-  const forget = key => { diRevoke(key); delete DI.urls[key]; delete DI.src[key]; delete DI.state[key]; return diDel(key).catch(() => {}); };
+async function recPhSave(R) { // à l'enregistrement : la photo nouvelle, retirée, ou déplacée si le nom a changé. Faux = pas pu être gardée (l'ancienne reste).
+  const k = recPhKey(R), k0 = R._name0 ? dishKey(R._name0) : "", seul = !recipes().some(x => x.id !== R.id && dishKey(x.name) === k0); // une photo par nom de plat : elle reste si une autre recette porte encore l'ancien nom
+  const garde = (blob, it) => diPut(it).then(ok => { if (!ok) throw 0; diRevoke(k); DI.urls[k] = URL.createObjectURL(blob); DI.src[k] = "Moi"; DI.state[k] = "ok"; }); let bon = true;
+  const forget = key => { diRevoke(key); delete DI.urls[key]; delete DI.src[key]; delete DI.state[key]; return diMoiDel(key).catch(() => {}); };
   try {
-    if (R._ph) { if (own0 && k0 !== k) await forget(k0); await diPut({ key: k, blob: R._ph.blob, src: "Moi", name: R.name, t: Date.now() }); diRevoke(k); DI.urls[k] = URL.createObjectURL(R._ph.blob); DI.src[k] = "Moi"; DI.state[k] = "ok"; }
+    if (R._lit) { await R._lit.catch(() => {}); await 0; await 0; if (R._phKo) bon = false; } // photo choisie juste avant « Enregistrer »
+    const it0 = k0 ? await diGet(k0) : null, own0 = !!it0 && it0.src === "Moi"; // lu dans la mémoire du téléphone : juste aussi après un redémarrage
+    if (R._ph) { await garde(R._ph.blob, { key: k, blob: R._ph.blob, src: "Moi", name: R.name, t: Date.now() }); if (own0 && k0 !== k && seul) await forget(k0); }
     else if (own0 && R._phRm) await forget(k0);
-    else if (own0 && k0 !== k) { const it = await diGet(k0); if (it) { await diPut(Object.assign({}, it, { key: k, name: R.name })); DI.urls[k] = URL.createObjectURL(it.blob); DI.src[k] = "Moi"; DI.state[k] = "ok"; } await forget(k0); }
-  } catch (e) { toast("La photo n'a pas pu être gardée sur ce téléphone"); }
-  if (R._ph) URL.revokeObjectURL(R._ph.url);
+    else if (own0 && k0 !== k) { const la = await diGet(k); if (!la || la.src !== "Moi") { await garde(it0.blob, Object.assign({}, it0, { key: k, name: R.name })); if (seul) await forget(k0); } } // le nouveau nom a déjà sa photo : aucune des deux n'est effacée
+  } catch (e) { bon = false; }
+  if (R._ph) URL.revokeObjectURL(R._ph.url); return bon;
 }
 document.addEventListener("change", async ev => {
   const inp = ev.target; if (!inp || !inp.matches || !inp.matches("[data-recph]") || !S.rec) return;
   const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
   if (!/^image\//.test(f.type) || f.size > 30 * 1048576) { toast("Choisis une photo"); return; }
-  saveRecipeFromForm(); const blob = await diShrink(f);
-  if (!blob || blob === f) { toast("Cette photo ne peut pas être lue"); return; } // jamais le fichier d'origine (il peut contenir le lieu)
-  if (S.rec._ph) URL.revokeObjectURL(S.rec._ph.url); S.rec._ph = { blob, url: URL.createObjectURL(blob) }; S.rec._phRm = false; renderSheet();
+  saveRecipeFromForm(); const R = S.rec, lit = diShrink(f); R._lit = lit; const blob = await lit; if (R._lit !== lit) return; R._lit = null; // R : la recette de cette photo, même si une autre est ouverte entre-temps ; recSave attend _lit
+  R._phKo = !blob || blob === f; if (R._phKo) { toast("Cette photo ne peut pas être lue"); return; } // jamais le fichier d'origine (il peut contenir le lieu)
+  if (R._ph) URL.revokeObjectURL(R._ph.url); R._ph = { blob, url: URL.createObjectURL(blob) }; R._phRm = false; if (S.rec === R && S.sheet === recipeEditSheet && !R._go) { saveRecipeFromForm(); renderSheet(); }
 });
 function saveRecipeFromForm() {
   const R = S.rec; R.name = ($("#recName")?.value || R.name || "").trim(); R.portions = Math.max(1, parseFloat($("#recPortions")?.value) || R.portions || 1); R.cookedG = parseFloat($("#recCooked")?.value) || null;
@@ -126,17 +129,21 @@ function recoveryCardHTML() {
 const RECIPE_ACT = {
   recNew: () => { S.rec = { name: "", portions: 4, ings: [], q: "" }; openSheet(recipeEditSheet); },
   recEdit: el => { const r = recipes().find(x => x.id === el.dataset.v); if (!r) return; S.rec = Object.assign({ q: "", _name0: r.name }, clone(r));
-    const k = dishKey(r.name); if (!DI.state[k]) diEnsure(k); openSheet(recipeEditSheet); },
+    openSheet(recipeEditSheet); },
   recPhRm: () => { saveRecipeFromForm(); const R = S.rec; if (R._ph) { URL.revokeObjectURL(R._ph.url); R._ph = null; } else R._phRm = true; renderSheet(); },
   recAddIng: el => { saveRecipeFromForm(); const f = S._recRes[+el.dataset.i]; if (f.src === "off" && f.barcode && !myFoods()["bc" + f.barcode]) saveMyFood(f); /* son étiquette (allergènes) reste connue */ S.rec.ings.push(Object.assign({ name: f.name, g: f.unit || 100, per100: f.per100, micro100: f.micro100 || null }, f.allergens ? { allergens: f.allergens } : {})); S.rec.q = ""; renderSheet(); },
   recDelIng: el => { saveRecipeFromForm(); S.rec.ings.splice(+el.dataset.v, 1); renderSheet(); },
   recAiGo: async () => { const txt = $("#recAi").value.trim(); if (!txt) return; saveRecipeFromForm(); S.busy.rec = true; renderSheet();
     try { const r = await aiMealText(txt + " (ingrédients CRUS d'une recette, donne les valeurs pour 100 g crus)"); itemsFromAI(r).forEach(x => S.rec.ings.push({ name: x.name, g: x.grams, per100: x.per100, micro100: x.micro100 })); } catch (e) { toast(aiErr(e)); }
     S.busy.rec = false; renderSheet(); },
-  recSave: () => { saveRecipeFromForm(); const R = S.rec; if (!R.name || !R.ings.length) { toast("Donne un nom et au moins un ingrédient"); return; }
-    const doc = clone(Store.get("recipes", { items: [] })); doc.items = doc.items || []; const item = { id: R.id || uid(), name: R.name, portions: R.portions, cookedG: R.cookedG, ings: R.ings };
-    const i = doc.items.findIndex(x => x.id === item.id); if (i >= 0) doc.items[i] = item; else doc.items.unshift(item); Store.set("recipes", doc); recPhSave(R); toast("Recette enregistrée"); S.add.tab = "recipes"; openSheet(addSheet); },
-  recDel: () => { const doc = clone(Store.get("recipes", { items: [] })); doc.items = (doc.items || []).filter(x => x.id !== S.rec.id); Store.set("recipes", doc); S.add.tab = "recipes"; openSheet(addSheet); },
+  recSave: async () => { if (S.rec && S.rec._go) return; saveRecipeFromForm(); const R = S.rec; if (!R.name || !R.ings.length) { toast("Donne un nom et au moins un ingrédient"); return; }
+    const doc = clone(Store.get("recipes", { items: [] })); doc.items = doc.items || []; R._go = true; const item = { id: R.id || (R.id = uid()), name: R.name, portions: R.portions, cookedG: R.cookedG, ings: R.ings };
+    const i = doc.items.findIndex(x => x.id === item.id); if (i >= 0) doc.items[i] = item; else doc.items.unshift(item); Store.set("recipes", doc);
+    const bon = await Promise.race([recPhSave(R), new Promise(r => setTimeout(() => r(false), 5000))]); // la photo d'abord : la liste ne fabrique pas une image à sa place
+    toast(bon ? "Recette enregistrée" : "La photo n'a pas pu être gardée sur ce téléphone"); if (S.rec !== R || S.sheet !== recipeEditSheet) return; S.add.tab = "recipes"; openSheet(addSheet); },
+  recDel: () => { const R0 = recipes().find(x => x.id === S.rec.id), k0 = R0 ? dishKey(R0.name) : ""; // sa photo part avec elle, sauf si une autre recette porte le même nom
+    if (k0 && !recipes().some(x => x.id !== R0.id && dishKey(x.name) === k0)) diGet(k0).then(it => { if (it && it.src === "Moi") { diRevoke(k0); delete DI.urls[k0]; delete DI.src[k0]; delete DI.state[k0]; return diMoiDel(k0); } }).catch(() => {});
+    const doc = clone(Store.get("recipes", { items: [] })); doc.items = (doc.items || []).filter(x => x.id !== S.rec.id); Store.set("recipes", doc); S.add.tab = "recipes"; openSheet(addSheet); },
   recPick: el => { S.recPortions = 1; openSheet(recipePortionSheet(el.dataset.v)); },
   recP: el => { S.recPortions = Math.max(0.5, (parseFloat($("#recPIn")?.value) || 1) + +el.dataset.v); renderSheet(); },
   recAdd: el => { const r = recipes().find(x => x.id === el.dataset.v); if (!r) return; const f = recipeAsFood(r); const p = parseFloat($("#recPIn")?.value) || S.recPortions || 1; const g = f.unit * p;
