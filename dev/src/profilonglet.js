@@ -44,7 +44,7 @@ function pfGoodNews(now = new Date()) {
     const liveIds = new Set(workouts().filter(w => w.live).map(w => w._id)); // la séance en cours ne compte pas avant « Terminer »
     const ids = [...new Set(wk.flatMap(w => (w.ex || []).map(e => e.id)))].filter(id => mtOf(id) === "wr");
     ids.forEach(id => {
-      const top = (ss, f) => ss.filter(f).reduce((b, s) => (!b || +s.w > +b.w || (+s.w === +b.w && +s.r > +b.r) ? s : b), null);
+      const top = (ss, f) => ss.filter(f).map(s => (typeof mRecView === "function" ? mRecView(s) : s)).filter(s => s && +s.w > 0 && +s.r > 0).reduce((b, s) => (!b || +s.w > +b.w || (+s.w === +b.w && +s.r > +b.r) ? s : b), null);
       const h = exerciseHistory(id).filter(x => !liveIds.has(x.wid)), cur = top(h.filter(x => x.date >= lun).flatMap(x => x.sets), s => +s.w > 0 && +s.r > 0 && !s.wu);
       const old = top(h.filter(x => x.date < lun).flatMap(x => x.sets), s => +s.w > 0 && +s.r > 0 && !s.wu);
       if (cur && old && +cur.w > +old.w) { const d = Math.round((cur.w - old.w) * 100) / 100; if (!best || d > best.d) best = { kind: "gain", id, d, w: +cur.w, r: +cur.r }; }

@@ -108,3 +108,5 @@ html[data-ds][data-ds-style=c] .pppage .ds-hero .ppfill{opacity:.25}
 .ppinfo .ppmiss{font-size:13px;font-weight:700;color:var(--fn-warn,var(--txt))}
 .ppcurve .ppest{display:block;margin-top:2px}
 .ppsets span{min-width:max-content} /* « 80 × 6+3+2 » : jamais coupé */
+/* sur la carte foncée, la meilleure série ressort en clair (elle avait la couleur du fond) */
+html[data-ds][data-ds-style=c] .pppage .ds-hero .ppsets span.on{background:var(--u-pastel);color:var(--u-hero)}

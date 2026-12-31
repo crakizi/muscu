@@ -301,7 +301,7 @@ function ppSetsHTML(x) {
   return `<div class="card ppdet"><span class="pptwo"><b>Séries par semaine</b><span class="ppv"><b>${W[W.length - 1].sets}</b></span><span class="xs mut">cette semaine</span></span>${ppBars(W.map(w => w.sets))}</div>`;
 }
 function ppRepsHTML(x) {
-  // même calcul que l'Historique de la fiche (hcRepBest, exhist.js, choix de Vuthy) : la charge la plus lourde pour N reps OU PLUS
+  // même calcul que l'Historique de la fiche (hcRepBest, exhist.js) : la charge la plus lourde pour N reps OU PLUS
   const rs = hcRepBest(x.ss.slice().reverse(), x.mt); if (!rs.length) return "";
   return `<div class="card ppreps"><h2>Par nombre de reps</h2><p class="xs mut" style="margin:0 0 6px">La plus lourde pour ce nombre de reps ou plus.</p>${rs.map(r => `<div class="row between pprep"><span>${mReps(r.n)}</span><b>${r.val}</b></div>`).join("")}</div>`;
 }
