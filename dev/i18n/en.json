@@ -6493,5 +6493,12 @@
 "Photo {0} sur {1}": "Photo {0} of {1}",
 "Retirer la photo {0}": "Remove photo {0}",
 "Photo pas gardée : plus de place sur l’appareil.": "Photo not saved: no space left on the device.",
-"Photos et mot restent sur cet appareil, pas dans la sauvegarde.": "Photos and note stay on this device, not in the backup."
+"Photos et mot restent sur cet appareil, pas dans la sauvegarde.": "Photos and note stay on this device, not in the backup.",
+"Ajouter une photo": "Add a photo",
+"Retirer ma photo": "Remove my photo",
+"Ta photo.": "Your photo.",
+"La photo de ta recette": "The photo of your recipe",
+"Choisis une photo": "Choose a photo",
+"Cette photo ne peut pas être lue": "This photo can't be read",
+"La photo n'a pas pu être gardée sur ce téléphone": "The photo couldn't be saved on this phone"
 }

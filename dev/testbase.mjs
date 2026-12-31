@@ -32,7 +32,11 @@ create policy "depot anonyme" on public.spotify_link for insert to anon, authent
 create function public.take_spotify_link(link_id text) returns jsonb language plpgsql security definer set search_path = public as $$ declare p jsonb;
   begin delete from spotify_link where created_at < now() - interval '10 minutes'; delete from spotify_link where id = link_id returning payload into p; return p; end $$;`;
 const A = "0000000a-0000-4000-8000-00000000000a", B = "0000000b-0000-4000-8000-00000000000b", C = "0000000c-0000-4000-8000-00000000000c";
-async function neuve(sql) { const db = new PGlite(); await db.exec(SUPA); if (sql) await db.exec(sql); await db.exec(`insert into auth.users values ('${A}'), ('${B}'), ('${C}')`); return db; }
+// dossier de photos de Supabase, imité : la partie Amis de schema.sql s'en sert
+const PHOTOS = `create schema storage; create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets, name text, owner uuid); alter table storage.objects enable row level security;
+create function storage.foldername(name text) returns text[] language sql as $$ select (string_to_array(name, '/'))[1:cardinality(string_to_array(name, '/')) - 1] $$;`;
+async function neuve(sql) { const db = new PGlite(); await db.exec(SUPA); await db.exec(PHOTOS); if (sql) await db.exec(sql); await db.exec(`insert into auth.users values ('${A}'), ('${B}'), ('${C}')`); return db; }
 // exécute comme un visiteur (null) ou une personne connectée ; { rows } ou { err, code }
 async function as(db, who, sql, par, claims) {
   await db.exec("reset role"); await db.query("select set_config('request.jwt.claims', $1, false)", [who ? JSON.stringify(Object.assign({ sub: who }, claims)) : ""]); await db.exec(`set role ${who ? "authenticated" : "anon"}`);
@@ -42,7 +46,7 @@ const UP = "insert into public.docs (user_id, id, data) select $1::uuid, x.id, x
 const docs = (n, taille, p = "d-") => JSON.stringify(Array.from({ length: n }, (_, i) => ({ id: p + i, data: { t: "é".repeat(taille / 2) } })));
 const usage = async (db, u) => (await db.query("select n::int, octets::int from private.docs_usage where user_id = $1", [u])).rows[0] || null;
 const reel = async (db, u) => (await db.query("select count(*)::int n, coalesce(sum(octet_length(id) + coalesce(octet_length(data::text), 0)), 0)::int octets from public.docs where user_id = $1", [u])).rows[0];
-const droits = async db => (await db.query("select grantee || ':' || privilege_type || ':' || table_name d from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated', 'PUBLIC') order by 1")).rows.map(r => r.d);
+const droits = async db => (await db.query("select grantee || ':' || privilege_type || ':' || table_name d from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated', 'PUBLIC') and not (grantee = 'authenticated' and table_name like 'fr\\_%') order by 1")).rows.map(r => r.d);
 
 console.log("\n===== 1. l'état installé : les défauts existent bien =====");
 const db = await neuve(AVANT);
@@ -95,7 +99,10 @@ async function verifie(db, nom) {
   // supprimer mon compte
   const DELQ = "select public.supprimer_mon_compte(true) r", frais = { amr: [{ method: "password", timestamp: Math.floor(Date.now() / 1000) - 60 }] }, vieux = { amr: [{ method: "password", timestamp: Math.floor(Date.now() / 1000) - 7200 }] };
   check("supprimer : visiteur refusé, question sans effet, mot de passe ancien refusé", (await as(db, null, DELQ)).code === "42501" && (await as(db, C, "select public.supprimer_mon_compte(false) r")).rows[0].r === false && (await as(db, C, DELQ, [], vieux)).code === "28000" && (await as(db, C, DELQ, [], {})).code === "28000");
-  check("supprimer : la fonction aux pleins pouvoirs n'est pas dans la partie exposée", (await db.query("select count(*)::int n from pg_proc p where p.prosecdef and p.pronamespace = 'public'::regnamespace")).rows[0].n === 0);
+  check("supprimer : la fonction aux pleins pouvoirs n'est pas dans la partie exposée", (await db.query("select count(*)::int n from pg_proc p where p.prosecdef and p.pronamespace = 'public'::regnamespace and p.proname not like 'fr\\_%'")).rows[0].n === 0);
+  const ouvertes = (await db.query("select p.proname from pg_proc p where p.prosecdef and p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute')")).rows; check("fonctions d'Amis aux pleins pouvoirs : aucune n'est ouverte à un visiteur", !ouvertes.length, ouvertes);
+  await db.exec(`insert into storage.buckets (id) values ('fr-photos') on conflict do nothing; insert into storage.objects (bucket_id, name) values ('fr-photos', '${A}/p.jpg'), ('fr-photos', '${B}/p.jpg')`);
+  check("supprimer : refusé tant qu'il reste des photos du compte", /photos/.test((await as(db, A, DELQ, [], frais)).err || "")); await db.exec(`delete from storage.objects where name like '${A}/%'`);
   const s = await as(db, A, DELQ, [], frais), reste = (await db.query("select (select count(*) from auth.users where id = $1)::int u, (select count(*) from public.docs where user_id = $1)::int d, (select count(*) from private.docs_usage where user_id = $1)::int c, (select count(*) from auth.users where id = $2)::int b, (select count(*) from public.docs where user_id = $2)::int bd", [A, B])).rows[0];
   check("supprimer : le compte, ses documents et son compteur partent ; l'autre compte reste entier", s.rows && s.rows[0].r === true && reste.u === 0 && reste.d === 0 && reste.c === 0 && reste.b === 1 && reste.bd === 102, [s, reste]);
 }

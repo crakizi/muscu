@@ -38,6 +38,25 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Rien de perdu** : la séance est enregistrée avant l'écran ; téléphone plein, seule la photo manque ; les anciennes photos de la carte sont montrées avec leur séance.
 - **Pour les autres domaines** : `S.fin.step` dit l'écran montré ; un test qui touche « Partager » ou « Terminé » passe d'abord par « Continuer » (`ACT.finNext()`). Détails : `docs/domaines/muscu.md` § 49.
 
+## 31/12/2026 — Rangement, lot E : les groupes (branche `claude/profil-communaute`, **pas en ligne**, Amis reste fermé)
+- **Onglet Groupes** : la liste de mes groupes et des invitations (Rejoindre / Non, le refus n'est jamais annoncé), « Créer un groupe », « J'ai un code de groupe ». Vide : un seul grand bouton.
+- **Créer** : un nom, une couleur (8), des amis à cocher. Rien d'autre à choisir.
+- **Inviter** (responsable) : QR code, lien ou code de 6 lettres, qui marchent 7 jours et peuvent être changés (l'ancien ne marche plus). Avant d'entrer, on voit qui invite, combien ils sont, ce que le groupe verra (ses séances, s'il vient) et ce qu'il ne verra jamais (poids, calories, photos).
+- **Page du groupe** : vide, « Vous êtes N. On fait quoi ? » avec Se retrouver et Lancer un défi. Ensuite : le rendez-vous, le défi, les phrases, les séances de la semaine de chacun.
+- **Se retrouver** : jour, heure, séance, lieu écrit à la main (jamais de position), chaque semaine si on veut (la semaine suivante, les réponses repartent de zéro). Je viens / Peut-être / Non, « Qui vient ? ».
+- **Défis du groupe** : 12 séances ensemble (proposé selon le nombre), chacun 3 fois par semaine, noter ses repas 5 jours, le plus de séances, « Créer le mien » ; 1 semaine / 2 semaines / 1 mois ; ensemble ou chacun pour soi ; le jour du début. Chacun dit s'il est partant ; celui qui ne répond pas n'est pas compté ; une séance par jour au plus, dès 10 minutes. Réussi : la fête et « On remet ça » ; manqué : « tout près » et « Essayer avec 10 », sans punir. Sortir du défi ne fait pas quitter le groupe ; seul un responsable l'arrête pour tous. La fin de séance dit en une ligne qu'elle compte pour le groupe.
+- **Phrases toutes prêtes** (Vuthy, 29/12 : A) : J'arrive, 10 min de retard, Je suis là, Bravo !, Bon courage !, On remet ça ? Un toucher, le groupe est prévenu. Pas de texte libre ni de message privé.
+- **⋯** : membres (en faire un responsable, retirer sans prévenir, annuler une invitation, signaler ou bloquer), notifications (couper ce soir, 1 semaine, toujours, sans que le groupe le sache), ce que le groupe voit de moi, inviter, nom et couleur, signaler le groupe, quitter (on garde ses séances ; le dernier responsable choisit qui prend la suite), supprimer (responsable, avec ce qui est perdu ; aucune séance effacée).
+- **Pas encore** : « le plus gros progrès sur un exercice » (il faudrait partager les charges), le rappel 1 h avant (notifications du téléphone), les réglages de notification par type et par groupe (un seul réglage « groupes » + la sourdine du groupe), les 13-17 ans (Amis n'est pas ouvert aux mineurs), les traductions (comme tout Amis, au moment de l'ouvrir).
+- **SQL** : `dev/migrations/2026-12-31-amis-groupes.sql`, aussi à la fin de `dev/schema.sql` (jamais appliqué sur le vrai serveur). Tests sur une base d'essai seulement.
+
+## 31/12/2026 — Rangement, lot D : la Communauté adaptée (branche `claude/profil-communaute`, **pas en ligne**, Amis reste fermé)
+- **Onglet Amis = le fil** : une grande carte par publication d'un ami (grande photo, ou ses muscles travaillés s'il n'y a pas de photo), le titre, « Copier » et 👏. Mes amis en une rangée au-dessus ; la semaine de chacun en images est gardée sur la page de l'ami.
+- **Copier** : un seul bouton, « Ajuster » (Pro) ne s'affiche pas. Un appui : on reste dans la Communauté, « ✓ Copiée », une pastille sur l'onglet Séance (ou Nutrition pour un repas, une recette, une diète), et la séance attend sous « Prochaine séance ». Une publication ouverte montre son détail et « Copier » en bas.
+- **Qui peut voir** : Moi seul, Amis, Tout le monde (grisé, « plus tard »). La base refuse « tout le monde » (`fr_shares_vis_ok`).
+- **Défis** : une séance compte à partir de 10 minutes. Le défi commence le jour de celui qui accepte (heure du téléphone) : plus de « encore 6 jours » entre minuit et 1 h.
+- **SQL** : `dev/migrations/2026-12-30-amis-communaute.sql` et `dev/schema.sql` mis à jour (jamais appliqué sur le vrai serveur). Tests sur une base d'essai seulement.
+
 ## 31/12/2026 — Muscu et Langues : noms complets des exercices et ordre des résultats, lot 1 (branche `claude/noms-exercices`, **en ligne**, version `1798683427`)
 - **Contrôle de la Coordination** : les 1 673 exercices comparés entre la version en ligne et la nouvelle : aucun identifiant perdu, aucune catégorie ni aucun muscle changés, seulement les noms.
 - **Noms** : « Développé couché (haltères) » partout, le matériel entre parenthèses, dans les 8 langues. Plus de nom court seul (« Assis », « Haltères ») ni de « variante de … ». Noms changés : français 293, anglais 576, espagnol 571 (Mexique 575), allemand 352, italien 289, portugais 286.

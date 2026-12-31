@@ -6493,5 +6493,12 @@
 "Photo {0} sur {1}": "Foto {0} de {1}",
 "Retirer la photo {0}": "Remover a foto {0}",
 "Photo pas gardée : plus de place sur l’appareil.": "Foto não salva: sem espaço no aparelho.",
-"Photos et mot restent sur cet appareil, pas dans la sauvegarde.": "Fotos e nota ficam neste aparelho, não no backup."
+"Photos et mot restent sur cet appareil, pas dans la sauvegarde.": "Fotos e nota ficam neste aparelho, não no backup.",
+"Ajouter une photo": "Adicionar uma foto",
+"Retirer ma photo": "Remover minha foto",
+"Ta photo.": "Sua foto.",
+"La photo de ta recette": "A foto da sua receita",
+"Choisis une photo": "Escolha uma foto",
+"Cette photo ne peut pas être lue": "Esta foto não pode ser lida",
+"La photo n'a pas pu être gardée sur ce téléphone": "Não foi possível guardar a foto neste celular"
 }
