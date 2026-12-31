@@ -119,3 +119,23 @@ test('ligne cochée puis charge du jour changée : la modifier ou la retirer ne 
   assert.deepEqual(f(82.5, 0, 45, 'pas(-1, 5)'), ['✓27,5']);
   assert.deepEqual(f(82.5, 0, 35, 'pas(-1, 1)'), ['✓37,5']); assert.deepEqual(f(82.5, 0, 35, 'pas(-1, 1); pas(1, 1)'), ['✓40'], 'déjà faite : pas bornée par la charge du jour');
 });
+test('décocher rend les lignes cachées ; une ligne changée devenue trop lourde laisse place au calcul', () => {
+  const f = (a: number, k: number, b: number, act: string) => j(`T(['bench_press'], P()); C(0, ${a}); MTX.tick(0, ${k}); C(0, ${b}); ${act}; ((X(0) || {}).L || []).map(l => (l.on ? '✓' : '') + l.n)`);
+  assert.deepEqual(f(60, 1, 90, 'MTX.set(0, 0, 47.5, 5); MTX.tick(0, 0)'), ['45', '65', '75']); assert.deepEqual(f(82.5, 0, 45, 'MTX.set(0, 0, 27.5, 5); MTX.tick(0, 0)'), ['20', '30']);
+  assert.deepEqual(f(60, 1, 90, 'MTX.rm(0, 0); MTX.tick(0, 0); MTX.tick(0, 0)'), ['75'], 'retirée par la personne : elle ne revient pas');
+  assert.equal(j(`T(['bench_press'], P()); C(0, 32.5); MTX.set(0, 0, 30, 5); C(0, 30); X(0).none || X(0).txt`), '20');
+  assert.deepEqual(j(`T(['bench_press'], P()); C(0, 82.5); MTX.rm(0, 1); MTX.set(0, 1, 80, 3); C(0, 78); X(0).L.map(l => l.n)`).length, 2, 'la ligne retirée reste retirée');
+});
+test('au hasard : ordre, voisines et rang tiennent, même quand la charge du jour change après une coche', () => {
+  let g = 7; const h = (n: number) => { g = (g * 48271) % 2147483647; return g % n; }; // tirage toujours pareil
+  for (let s = 0; s < 250; s++) {
+    j(`T(['bench_press'], P()); C(0, ${[40, 60, 82.5, 100, 140][h(5)]})`);
+    for (let a = 0; a < 14; a++) {
+      const av = j(`(X(0) || {}).L || []`) as { w: number; on: boolean }[], k = h(Math.max(1, av.length)), q = h(6);
+      if (q === 0) j(`C(0, ${30 + 2.5 * h(50)}); 0`); else if (!av.length) continue; else if (q === 1) j(`MTX.tick(0, ${k}); 0`);
+      else { const rm = q === 2 && av.length > 1; j(rm ? `MTX.rm(0, ${k}); 0` : `MTX.set(0, ${k}, ${20 + 2.5 * h(50)}, ${1 + h(12)}); 0`);
+        const ap = j(`(X(0) || {}).L || []`) as { w: number }[], sans = (L: { w: number }[]) => L.filter((_, i) => i !== k).map(x => x.w); assert.deepEqual(rm ? ap.map(x => x.w) : sans(ap), sans(av), `séance ${s}, action ${a}`); }
+      (j(`((X(0) || {}).L || []).map(l => l.w)`) as number[]).forEach((w, i, L) => assert.ok(!i || w > L[i - 1], `séance ${s}, action ${a} : ${L}`));
+    }
+  }
+});

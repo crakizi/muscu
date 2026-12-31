@@ -54,11 +54,12 @@ function mtList(b) {
   const R = mtRu(b.e), D = R.D || {}, E = mtNear(R.et, b.top) ? R.E || {} : {}, B = mtGard(b) || mtApp(b), n = Math.max(B.length, ...Object.keys(D).concat(Object.keys(E)).map(j => +j + 1)), out = []; let haut = 0;
   for (let j = 0; j < n; j++) {
     if (D[j]) { out.push({ w: D[j][0], r: D[j][1], on: true, j }); haut = Math.max(haut, D[j][0]); }
-    else if (j in E) { if (mtSous(E[j], b.top)) out.push({ w: E[j][0], r: E[j][1], on: false, j }); }
+    else if (j in E && !E[j]) continue; // null : retirée ; 0 : cachée par une ligne cochée qu'on a changée
+    else if (mtSous(E[j], b.top)) out.push({ w: E[j][0], r: E[j][1], on: false, j }); // changée à la main ; trop lourde pour la charge du jour : le calcul
     else if (mtSous(B[j], b.top) && B[j][0] > haut + 1e-6) out.push({ w: B[j][0], r: B[j][1], on: false, j }); // plus légère que ce qui est fait : inutile
   }
   const fait = out.filter(x => x.on).map(x => x.w); // toujours de la plus légère à la plus lourde, jamais deux fois la même
-  return out.filter(x => x.on || !fait.some(w => Math.abs(w - x.w) < 1e-6)).sort((a, b) => a.w - b.w);
+  return out.filter(x => x.on || !fait.some(w => Math.abs(w - x.w) < 1e-6)).sort((a, b) => a.w - b.w).filter((x, k, A) => x.on || !k || x.w > A[k - 1].w + 1e-6);
 }
 // « un dans chaque main » : seulement si le nom dit « haltères », au pluriel
 const mtDeux = id => { const n = exNorm((getEx(id) || {}).name); return /halteres/.test(n) && !/un bras|une main|unilat/.test(n); };
@@ -96,10 +97,10 @@ const mtUp = (i, f) => updW(o => { const e = o.ex[i]; if (e) { e.ru = Object.ass
 const mtBackTo = (i, ru0) => updW(o => { const e = o.ex[i]; if (!e) return; if (ru0) e.ru = ru0; else delete e.ru; });
 const mtOld = i => { const e = (liveWorkout() || { ex: [] }).ex[i]; return e && e.ru ? clone(e.ru) : null; };
 // changer la ligne affichée n° k : f(R, ligne, exercice). « main » : changée à la main, gardée tant que la charge du jour reste proche
-// (une ligne cochée en cache d'autres, plus légères : si on la change ou la retire, elles restent cachées au lieu de réapparaître sous le doigt)
+// (une ligne peut en cacher d'autres : si on la change ou la retire, elles restent cachées, « 0 », au lieu de réapparaître sous le doigt ; plus rien de coché : elles reviennent)
 function mtFix(i, k, main, f) {
   const w = liveWorkout(), b = mtBase(w, i), V = b ? mtList(b) : [], l = V[k]; if (!l) return false;
-  mtUp(i, (R, e) => { R.D = R.D || {}; if (main) { if (!mtNear(R.et, b.top)) R.E = {}; R.E = R.E || {}; R.et = b.top; if (l.on) (mtGard(b) || mtApp(b)).forEach((x, j) => { if (!R.D[j] && !V.some(y => y.j === j)) R.E[j] = null; }); } f(R, l, e, b); }); return true;
+  mtUp(i, (R, e) => { R.D = R.D || {}; if (main) { if (!mtNear(R.et, b.top)) R.E = {}; R.E = R.E || {}; R.et = b.top; const B = mtGard(b) || mtApp(b); for (let j = 0; j < Math.max(B.length, ...Object.keys(R.E).map(z => +z + 1)); j++) if (!R.D[j] && !V.some(y => y.j === j) && R.E[j] !== null && (mtSous(R.E[j], b.top) || mtSous(B[j], b.top))) R.E[j] = 0; } f(R, l, e, b); }); return true;
 }
 const MTX = {
   ex(w, i) { return mtEx(w, i); },
@@ -107,7 +108,7 @@ const MTX = {
   open(i) { if (profile().xRampVu !== true) setProfileKeys({ xRampVu: true }); mtUp(i, R => { R.open = true; }); render(); return true; },
   fold(i) { mtUp(i, R => { R.open = false; }); render(); return true; },
   // rend « true » quand la ligne vient d'être cochée : le petit repos peut partir
-  tick(i, k) { let on = false; const ok = mtFix(i, k, false, (R, l) => { if (l.on) delete R.D[l.j]; else { R.D[l.j] = [l.w, l.r]; on = true; } }); if (ok && on && typeof wResume === "function") wResume(); render(); return on; },
+  tick(i, k) { let on = false; const ok = mtFix(i, k, false, (R, l) => { if (l.on) { delete R.D[l.j]; if (!Object.keys(R.D).length && R.E) Object.keys(R.E).forEach(j => { if (R.E[j] === 0) delete R.E[j]; }); } else { R.D[l.j] = [l.w, l.r]; on = true; } }); if (ok && on && typeof wResume === "function") wResume(); render(); return on; },
   // charge dans l'unité affichée ; pour aujourd'hui seulement
   set(i, k, v, r) { const w = liveWorkout(), V = w && mtEx(w, i), ok = !!V && !V.none && mtFix(i, k, true, (R, l) => { const L = V.L[k], n = +v > 0 ? mtBorne(L, +v) : L.v, kg = +v === L.v || n === L.v ? l.w : mtKg(n), x = [kg > 0 ? kg : l.w, Math.max(1, Math.min(30, Math.round(+r) || 1))]; if (l.on) R.D[l.j] = x; else R.E[l.j] = x; }); render(); return ok; },
   // la liste retient la charge du jour où elle est gardée ; les lignes cochées suivent leur nouveau rang
@@ -118,7 +119,7 @@ const MTX = {
   },
   // oublier la liste gardée et reprendre le calcul de l'appli
   calc(i) { const w = liveWorkout(), e = w && w.ex[i]; if (!e) return false; const old = profile().xRampK || {}, ru0 = mtOld(i), K = Object.assign({}, old); delete K[e.id]; mtX = () => { setProfileKeys({ xRampK: old }); mtBackTo(i, ru0); }; setProfileKeys({ xRampK: K }); mtUp(i, R => { delete R.E; delete R.et; }); render(); return true; },
-  rm(i, k) { const ru0 = mtOld(i), ok = mtFix(i, k, true, (R, l, e, b) => { R.E[l.j] = null; delete R.D[l.j]; if (!mtList(Object.assign({}, b, { e })).length) R.off = true; }); mtX = () => mtBackTo(i, ru0); render(); return ok; },
+  rm(i, k) { const ru0 = mtOld(i), ok = mtFix(i, k, true, (R, l, e, b) => { Object.keys(R.E).forEach(j => { if (R.E[j] === 0) R.E[j] = null; }); R.E[l.j] = null; delete R.D[l.j]; if (!mtList(Object.assign({}, b, { e })).length) R.off = true; }); mtX = () => mtBackTo(i, ru0); render(); return ok; },
   hide(i) { const ru0 = mtOld(i); mtX = () => mtBackTo(i, ru0); mtUp(i, R => { R.off = true; R.open = false; }); render(); return true; },
   back(i) { const b = mtBase(liveWorkout(), i), vide = !!b && !mtList(b).length; mtUp(i, R => { delete R.off; if (vide) { delete R.E; delete R.et; } R.back = true; R.open = true; }); if (profile().xRampVu !== true) setProfileKeys({ xRampVu: true }); render(); return true; },
   never() { const old = profile().xRamp; mtX = () => setProfileKeys({ xRamp: old }); setProfileKeys({ xRamp: false }); render(); return true; },
