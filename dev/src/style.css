@@ -343,7 +343,7 @@ button.extag{background:var(--acc2);color:var(--on-action-soft,var(--acc));borde
 .fr-up{color:var(--fn-up,#2f9e44);font-weight:700}.fr-down{color:var(--fn-down,var(--mut));font-weight:700}
 /* commentaires (maquette 5), réactions, menu */
 .fr-insheet{margin-bottom:0}.fr-th{margin:10px 0;max-height:42vh;overflow:auto}
-.fr-c{display:flex;gap:8px;padding:6px 0}.fr-c.rep{margin-left:38px}.fr-cact button{padding:2px 2px;font-size:12px}.fr-cact button.on{font-weight:800}
+.fr-mod{margin:6px 0 4px;padding:8px 10px;border-radius:12px;background:var(--card2,rgba(127,127,127,.08))}.fr-more{min-width:36px;padding:4px 8px}.fr-c{display:flex;gap:8px;padding:6px 0}.fr-c.rep{margin-left:38px}.fr-cact button{padding:2px 2px;font-size:12px}.fr-cact button.on{font-weight:800}
 .fr-emo{display:flex;gap:2px;overflow-x:auto}.fr-emo button{font-size:22px;padding:4px 6px}
 .fr-cin{gap:8px;align-items:flex-end;margin-top:6px}.fr-cin textarea{flex:1;resize:none;min-height:40px}
 .fr-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.fr-pick button{font-size:30px;padding:10px 0}

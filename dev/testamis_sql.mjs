@@ -59,7 +59,7 @@ const U = {}; ["alex", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) =
   const def = await q("select p.proname n from pg_proc p where p.prosecdef and p.pronamespace = 'public'::regnamespace");
   check("aucune fonction aux pleins pouvoirs dans la partie exposée", def.length === 0, def);
   const FNS = await q("select p.oid, n.nspname s, p.proname n, p.prosecdef d, p.proconfig c, has_function_privilege('anon', p.oid, 'execute') a, has_function_privilege('authenticated', p.oid, 'execute') u from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'fr_priv' or (n.nspname = 'public' and p.proname like 'fr\\_%')");
-  check("Amis : 61 portes et 49 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun ; repas : +3 ; identifiants : +1)", FNS.filter(f => f.s === "public").length === 61 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 49, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
+  check("Amis : 61 portes et 50 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun ; repas : +3 ; identifiants : +1 ; signaler passe par fr_priv : +1)", FNS.filter(f => f.s === "public").length === 61 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 50, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
   check("visiteur : aucune fonction Amis", !FNS.some(f => f.a), FNS.filter(f => f.a).map(f => f.n));
   check("toutes ont un search_path vide", FNS.every(f => (f.c || []).some(c => /^search_path=(""|'')?$/.test(c))), FNS.filter(f => !(f.c || []).length).map(f => f.n));
   const inter = ["friends", "status", "notify", "ask", "compter", "limite_jour", "limite_partages", "not_future", "on_link", "on_react", "on_comment", "on_nudge", "check_comment"];
@@ -349,7 +349,7 @@ check("fr_unfriend", (await rpc("karim", "fr_unfriend", `'${U.ines}'`), (await a
 check("fr_report", !(await rpc("zoe", "fr_report", `'${U.karim}', null, null, 'spam'`)).err);
 
 // signalement
-check("signalement", !(await as("karim", `insert into public.fr_reports (target_user, reason) values ('${U.alex}', 'spam')`)).err);
+check("signalement : jamais écrit directement dans le tableau (seulement par fr_report, qui garde une copie)", !!(await as("karim", `insert into public.fr_reports (target_user, reason) values ('${U.alex}', 'spam')`)).err);
 check("on ne lit que ses signalements", (await as("alex", "select id from public.fr_reports")).rows.length === 0);
 
 // désactiver
@@ -676,6 +676,21 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   const apres = [await n8("fr_days", `user_id = '${U.alex}'`), await n8("fr_defis", `'${U.alex}' in (a, b)`), await n8("fr_gmembers", `user_id = '${U.alex}'`), await n8("fr_meals", `'${U.alex}' in (from_u, to_u)`)];
   check("O2 : après : plus de jours, de défis, de groupes, de repas", JSON.stringify(apres) === "[0,0,0,0]", apres);
   check("O2 : le groupe où il reste Lucas lui revient ; le groupe vide disparaît", (await v8("lucas", "fr_groups_mine")).some(g => g.id === G1 && g.role === "admin") && await n8("fr_groups", `id = '${G2}'`) === 0);
+  // O5 : signaler garde une copie, même si le contenu disparaît ensuite
+  const S5 = "f5000000-0000-4000-8000-000000000001", C5 = "c5000000-0000-4000-8000-000000000001";
+  await friends("ines", "karim");
+  await as8("ines", `select public.fr_publish('{"id":"${S5}","section":"sport","kind":"workout","ref":"w5","title":"Séance","summary":"s","payload":{"ex":[]},"vis":"friends"}'::jsonb)`);
+  await as8("karim", `select public.fr_comment('${C5}', '${S5}', null, 'texte méchant')`);
+  check("O5 : Zoé (rien à voir) ne peut pas signaler le commentaire", !!(await r8("zoe", "fr_report", `null, null, '${C5}', 'x'`)).err);
+  check("O5 : Lucas ne voit pas la publication d'Inès : il ne peut pas la signaler", !!(await r8("lucas", "fr_report", `null, '${S5}', null, 'x'`)).err);
+  check("O5 : Inès signale le commentaire de Karim", !(await r8("ines", "fr_report", `null, null, '${C5}', 'commentaire'`)).err);
+  await r8("karim", "fr_report", `null, '${S5}', null, 'publication'`);
+  check("O5 : signaler une publication garde son contenu", (await L.query(`select evidence from public.fr_reports where reporter = '${U.karim}' and share_id = '${S5}'`)).rows[0]?.evidence?.share?.title === "Séance");
+  await r8("ines", "fr_block", `'${U.karim}'`);
+  const rp = (await L.query(`select target_user, evidence, comment_id from public.fr_reports where reporter = '${U.ines}'`)).rows[0] || {};
+  check("O5 : bloquer efface le commentaire, la copie reste (texte, auteur)", await n8("fr_comments", `id = '${C5}'`) === 0 && rp.target_user === U.karim && rp.evidence?.comment?.body === "texte méchant", rp);
+  check("O5 : la copie n'est lisible par personne depuis l'app", !!(await as8("ines", "select evidence from public.fr_reports")).err);
+  check("O5 : on ne se signale pas soi-même", !!(await r8("ines", "fr_report", `'${U.ines}', null, null, 'x'`)).err);
 }
 
 console.log(`SQL Amis : ${ok}/${ok + ko} vérifications OK`);

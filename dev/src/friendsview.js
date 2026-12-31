@@ -197,7 +197,7 @@ function frReqH() {
   const rq = frRequests(), sent = frSent();
   return frHeadH(frBack("frGo", "Amis", ""), "Demandes") + frOffH() +
     `<div class="card">${rq.map(p => `<div class="fr-person2">${frAvH(p)}<div class="grow"><div class="sm b">${esc(frName(p))}</div><div class="xs mut">@${esc(p.pseudo)}${p.city ? ` · ${esc(p.city)}` : ""}${p.mutual ? ` · ${frPl(p.mutual, "ami en commun", "amis en commun")}` : ""}</div></div>
-      <button class="small" data-act="frAnswer" data-v="${p.user_id}" data-ok="1">Accepter</button><button class="sec small" data-act="frAnswer" data-v="${p.user_id}" data-ok="">Refuser</button></div>`).join("") || `<p class="sm mut">Aucune demande pour l'instant.</p>`}</div>
+      <button class="small" data-act="frAnswer" data-v="${p.user_id}" data-ok="1">Accepter</button><button class="sec small" data-act="frAnswer" data-v="${p.user_id}" data-ok="">Refuser</button><button class="ghost small fr-more" data-act="frModOpen" data-k="q${p.user_id}" aria-label="Signaler ou bloquer ${esc(frName(p))}">⋯</button></div>${S.frMod === "q" + p.user_id ? frModH({ k: "q" + p.user_id, u: p.user_id, name: frName(p) }) : ""}`).join("") || `<p class="sm mut">Aucune demande pour l'instant.</p>`}</div>
     ${sent.length ? `<h3 class="hsec fr-sec">Envoyées</h3><div class="card">${sent.map(p => `<div class="fr-person2">${frAvH(p)}<div class="grow"><div class="sm b">${esc(frName(p))}</div><div class="xs mut">@${esc(p.pseudo)} · en attente</div></div><button class="ghost small" data-act="frUnfriend" data-v="${p.user_id}">Annuler</button></div>`).join("")}</div>` : ""}`;
 }
 // Mes amis
@@ -358,16 +358,17 @@ function frThreadSheet() {
   frLS.get(FR_OUT, []).filter(o => o.fn === "fr_comment" && o.args.p_share === id && !rows.some(r => r.id === o.args.p_id))
     .forEach(o => rows.push({ id: o.args.p_id, parent_id: o.args.p_parent, user_id: me, name: FR.me && FR.me.name, pseudo: FR.me && FR.me.pseudo, body: o.args.p_body, created_at: new Date().toISOString(), mine: true, can_delete: true, reactions: {}, pending: true }));
   const gone = new Set(frLS.get(FR_OUT, []).filter(o => o.fn === "fr_uncomment").map(o => o.args.p_id));
-  const L = rows.filter(c => !gone.has(c.id) && !gone.has(c.parent_id)), top = L.filter(c => !c.parent_id);
+  const hid = frHid(), L = rows.filter(c => !gone.has(c.id) && !gone.has(c.parent_id) && !hid.has(c.id) && !hid.has(c.parent_id)), top = L.filter(c => !c.parent_id);
   const one = (c, rep) => { const n = Object.values(c.reactions || {}).reduce((a, b) => a + b, 0);
     return `<div class="fr-c${rep ? " rep" : ""}">${frAvH(c, "sm")}<div class="grow"><div class="sm"><b>${esc(c.mine ? "Toi" : frName(c))}</b> ${esc(c.body)}</div>
       <div class="xs mut fr-cact">${c.pending ? "⏳ en attente d'internet" : esc(frAgo(c.created_at))} · <button class="ghost xs" data-act="frReply" data-v="${c.parent_id || c.id}" data-n="${esc(c.mine ? "toi" : frName(c))}">Répondre</button>
-      · <button class="ghost xs${c.my_reaction ? " on" : ""}" data-act="frCReact" data-v="${c.id}" aria-pressed="${!!c.my_reaction}" aria-label="J'aime">❤️${n ? " " + n : ""}</button>${c.can_delete ? ` · <button class="ghost xs" data-act="frUncom" data-v="${c.id}">Supprimer</button>` : ""}</div></div></div>`; };
+      · <button class="ghost xs${c.my_reaction ? " on" : ""}" data-act="frCReact" data-v="${c.id}" aria-pressed="${!!c.my_reaction}" aria-label="J'aime">❤️${n ? " " + n : ""}</button>${c.can_delete ? ` · <button class="ghost xs" data-act="frUncom" data-v="${c.id}">Supprimer</button>` : ""}${!c.mine && !c.pending ? ` · <button class="ghost xs" data-act="frModOpen" data-k="c${c.id}" aria-label="Signaler ou bloquer">⋯</button>` : ""}</div>
+      ${S.frMod === "c" + c.id ? frModH({ k: "c" + c.id, u: c.user_id, name: frName(c), comment: c.id }) : ""}</div></div>`; };
   const list = top.map(c => one(c) + L.filter(r => r.parent_id === c.id).map(r => one(r, true)).join("")).join("");
   return `<div class="row between"><h2 style="margin:0">Commentaires</h2><button class="ghost" data-act="closeSheet" aria-label="Fermer">✕</button></div>
     <div class="fr-mini">${frAvH(s, "sm")}<div class="grow"><div class="sm"><b>${esc(s.mine ? "Toi" : frName(s))}</b> · ${esc(s.title)}</div><div class="xs mut">${esc(s.summary || "")}</div></div></div>
     ${frReactH(Object.assign({}, s, { comments: 0 })).replace(/<button class="fr-rx com"[\s\S]*?<\/button>/, "")}
-    <div class="fr-th">${FR.threads[id] === undefined && navigator.onLine ? `<p class="xs mut">Chargement…</p>` : list || `<p class="xs mut">Pas encore de commentaire. Sois le premier !</p>`}</div>
+    ${S.frModO && S.frModO.comment && S.frModDone === S.frModO.k ? frModH(S.frModO) : ""}<div class="fr-th">${FR.threads[id] === undefined && navigator.onLine ? `<p class="xs mut">Chargement…</p>` : list || `<p class="xs mut">Pas encore de commentaire. Sois le premier !</p>`}</div>
     <div class="fr-emo">${FR_EMOJI.concat(["🙌", "🏆"]).map(e => `<button class="ghost" data-act="frEmoIns" data-e="${e}" aria-label="Ajouter ${e}">${e}</button>`).join("")}</div>
     ${S.frReply ? `<div class="xs mut">Réponse à ${esc(S.frReplyN || "")} <button class="ghost xs" data-act="frReplyX" aria-label="Annuler la réponse">✕</button></div>` : ""}
     <div class="row fr-cin"><textarea id="frCom" rows="1" maxlength="500" placeholder="Écrire un commentaire…" aria-label="Écrire un commentaire">${esc((S.frDraft || {})[id] || "")}</textarea><button data-act="frSend">Envoyer</button></div>`;
@@ -387,11 +388,21 @@ function frMenuSheet() {
       <button class="danger" style="width:100%;margin-top:8px" data-act="frDelPost" data-v="${id}">${S.frConfirm === "del" + id ? "Confirmer : la retirer de chez mes amis" : "Supprimer la publication"}</button>
       ${p.kind === "workout" ? `<p class="xs mut c">La séance reste dans ton historique.</p>` : ""}`;
   }
-  const s = frFind(id); if (!s) return `<p class="sm mut">Publication introuvable.</p>`;
+  const s = frFind(id); if (!s) return S.frModO && S.frModDone === "s" + id ? frModH(S.frModO) : `<p class="sm mut">Publication introuvable.</p>`;
   return `<h2>${esc(s.title)}</h2><button class="sec" style="width:100%" data-act="frUser" data-v="${esc(s.owner)}">Voir le profil de ${esc(frName(s))}</button>
     ${FR_COPY[s.kind] && !s.cut ? `<button class="sec" style="width:100%;margin-top:8px" data-act="frCopy" data-v="${s.id}">Copier dans mes ${s.kind === "workout" ? "séances" : s.kind === "program" ? "programmes" : s.kind === "diet" ? "diètes" : s.kind === "meal" ? "repas" : "recettes"}</button>` : ""}
-    <button class="danger" style="width:100%;margin-top:8px" data-act="frReport" data-v="${s.id}" data-u="${esc(s.owner)}">${S.frConfirm === "rep" + s.id ? "Confirmer le signalement" : "Signaler"}</button>`;
+    ${frModH({ k: "s" + s.id, u: s.owner, name: frName(s), share: s.id })}`;
 }
+// signaler ou bloquer, au même endroit que le contenu (commentaire d'un ami d'ami, demande reçue, publication) : relecture sécurité, O5
+// signaler cache tout de suite le contenu chez moi, puis propose de bloquer ; le serveur garde une copie de ce qui est signalé
+function frModH(o) {
+  const bl = `<button class="${S.frModDone === o.k ? "danger" : "sec"} small" data-act="frModBl" data-k="${o.k}" data-u="${esc(o.u)}">${S.frConfirm === "mbl" + o.k ? "Confirmer : bloquer" : "Bloquer"}</button>`;
+  if (S.frModDone === o.k) return `<div class="fr-mod" role="group" aria-label="Après le signalement"><p class="xs" style="margin:0 0 6px">Merci, c'est signalé et caché pour toi. Bloquer aussi ${esc(o.name)} ?</p>
+    <div class="row" style="gap:8px">${bl}<button class="ghost small" data-act="frModNo">Non merci</button></div></div>`;
+  return `<div class="fr-mod" role="group" aria-label="Signaler ou bloquer"><div class="row" style="gap:8px"><button class="danger small" data-act="frModRep" data-k="${o.k}" data-u="${esc(o.u)}" data-s="${o.share || ""}" data-c="${o.comment || ""}" data-n="${esc(o.name)}">${S.frConfirm === "mrep" + o.k ? "Confirmer le signalement" : "Signaler"}</button>${bl}</div>
+    <p class="xs mut" style="margin:4px 0 0">Bloquer : vous ne voyez plus rien l'un de l'autre. Il n'est pas prévenu.</p></div>`;
+}
+function frModRe() { if (S.sheet) renderSheet(); else render(); }
 function frUserMenuSheet() {
   const u = S.frMenuU, p = FR.people[u]; if (!p) return "";
   return `<h2>${esc(frName(p))}</h2>
@@ -489,6 +500,19 @@ var FR_ACT2 = {
   frUser: el => { const u = el.dataset.v; if (u === frMeId()) { FR_ACT2.frGo({ dataset: { v: "" } }); return; } if (!FR.people[u]) { toast("Ce profil n'est visible que par ses amis"); return; }
     S.frUserFrom = S.tab === "friends" ? { tab: "friends", v: S.frV || "" } : { tab: S.tab }; S.frSec = "sport"; FR_ACT2.frGo({ dataset: { v: "u:" + u } }); },
   frUserBack: () => { const f = S.frUserFrom || { tab: "friends", v: "" }; S.frUserFrom = null; if (f.tab === "friends") { S.frV = f.v; render(); } else ACT.tab({ dataset: { v: f.tab } }); window.scrollTo(0, 0); },
+  frModOpen: el => { const k = el.dataset.k; S.frMod = S.frMod === k ? null : k; S.frModDone = null; S.frConfirm = null; frModRe(); },
+  frModNo: () => { const sh = S.frModDone && S.frModDone[0] === "s"; S.frMod = null; S.frModDone = null; S.frModO = null; S.frConfirm = null; if (sh && S.sheet) closeSheet(); else frModRe(); render(); },
+  frModRep: el => { const k = el.dataset.k, u = el.dataset.u || null, s = el.dataset.s || null, c = el.dataset.c || null;
+    if (S.frConfirm !== "mrep" + k) { S.frConfirm = "mrep" + k; frModRe(); return; }
+    frQueue("fr_report", { p_user: c || s ? null : u, p_share: c ? null : s, p_comment: c, p_reason: c ? "commentaire" : s ? "publication" : "profil" }, "rep:" + (c || s || u));
+    if (c || s) frHidAdd(c || s); frIndex(); frCacheSave();
+    S.frModO = { k, u, name: el.dataset.n || "", share: s, comment: c }; S.frMod = k; S.frModDone = k; S.frConfirm = null; frModRe(); },
+  frModBl: el => { const k = el.dataset.k, u = el.dataset.u; if (!u) return;
+    if (S.frConfirm !== "mbl" + k) { S.frConfirm = "mbl" + k; frModRe(); return; }
+    frQueue("fr_block", { p_user: u }, "bl:" + u); FR.list = (FR.list || []).filter(x => x.user_id !== u); FR.feed = (FR.feed || []).filter(x => x.owner !== u); delete FR.own[u];
+    Object.keys(FR.threads || {}).forEach(t => { if (Array.isArray(FR.threads[t])) FR.threads[t] = FR.threads[t].filter(x => x.user_id !== u); }); frIndex(); frCacheSave();
+    const sh = k[0] === "s"; S.frMod = null; S.frModDone = null; S.frModO = null; S.frConfirm = null; S.frBl = undefined; toast("Bloqué");
+    if (sh && S.sheet) closeSheet(); else frModRe(); render(); },
   frUserMenu: el => { S.frMenuU = el.dataset.v; S.frConfirm = null; openSheet(frUserMenuSheet); },
   frSec: el => { S.frSec = el.dataset.v; render(); },
   frNudge: el => { const u = el.dataset.v; if (!frNudge(u)) { toast("Déjà relancé aujourd'hui"); return; } toast(`${frName(FR.people[u])} va recevoir : « ${frName(FR.me)} te motive : on y retourne ? 💪 »`); render(); },

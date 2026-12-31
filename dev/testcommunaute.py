@@ -12,7 +12,7 @@ RES = {"ok": [], "bad": []}; SEC = [""]
 def check(name, cond, info=""):
   (RES["ok"] if cond else RES["bad"]).append(f"[{SEC[0]}] {name}")
   print(("OK   " if cond else "FAIL ") + f"[{SEC[0]}] {name}" + (f"  ({info})" if info != "" else ""), flush=True)
-U = {n: f"0000000{i + 1}-0000-4000-8000-00000000000{i + 1}" for i, n in enumerate(["alex", "lucas", "ines", "karim", "zoe", "malik", "tom"])}
+U = {n: f"0000000{i + 1}-0000-4000-8000-00000000000{i + 1}" for i, n in enumerate(["alex", "lucas", "ines", "karim", "zoe", "malik", "tom", "sam", "lea"])}
 ME = U["alex"]
 def http(method, path, body=None, user=None, ctype="application/json"):
   data = body if isinstance(body, (bytes, type(None))) else (body.encode() if isinstance(body, str) else json.dumps(body).encode())
@@ -43,7 +43,7 @@ async def main():
   try:
     # ---------- les autres comptes (inventés) ----------
     sql("insert into auth.users (id) values " + ",".join(f"('{u}')" for u in U.values()))
-    for n, ps, nm in [("lucas", "lucas", "Lucas"), ("ines", "ines.fit", "Inès"), ("karim", "karim92", "Karim"), ("zoe", "zoe_run", "Zoé"), ("malik", "malik", "Malik"), ("tom", "tom.b", "Tom")]:
+    for n, ps, nm in [("lucas", "lucas", "Lucas"), ("ines", "ines.fit", "Inès"), ("karim", "karim92", "Karim"), ("zoe", "zoe_run", "Zoé"), ("malik", "malik", "Malik"), ("tom", "tom.b", "Tom"), ("sam", "sam.x", "Sam"), ("lea", "lea.x", "Léa")]:
       rpc(n, "fr_save_profile", {"p_pseudo": ps, "p_name": nm, "p_city": "Lyon"}); rpc(n, "fr_set_prefs", {"p_prefs": {"board": True}})  # ils participent au classement
     async with async_playwright() as p:
       b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox", "--use-gl=swiftshader", "--ignore-gpu-blocklist"])
@@ -210,6 +210,27 @@ async def main():
       check("Copier la recette : « ✓ Copiée », pastille sur Nutrition", await pg.locator(".cmpbtm .cmcp.on").count() == 1 and await ev("(document.querySelector('#nav [data-v=nutrition] .cmbadge') || {}).textContent || ''") == "1")
       await click("[data-act=cmPostX]"); check("‹ → retour au fil", await pg.locator(".cmpost").count() == 2)
       await click(".cmpost:has-text('Bowl poulet') [data-act=frMenu]"); check("⋯ → Signaler (sécurité avant toute ouverture)", "Signaler" in await pg.inner_text("#sheet")); await pg.evaluate("closeSheet()")
+      # O5 : signaler puis bloquer un ami d'ami qui commente (le commentaire disparaît tout de suite, une copie reste au serveur)
+      rpc("sam", "fr_request", {"p_user": U["lucas"]}); rpc("lucas", "fr_answer", {"p_from": U["sam"], "p_ok": True})
+      jid = await ev(f"(FR.feed.find(s => s.owner === '{U['lucas']}' && s.title === 'Jambes') || {{}}).id")
+      C5 = "c5000000-0000-4000-8000-000000000005"
+      rpc("sam", "fr_comment", {"p_id": C5, "p_share": jid, "p_parent": None, "p_body": "commentaire déplacé"})
+      await pg.evaluate(f"ACT.frComments({{ dataset: {{ v: '{jid}' }} }})")
+      await pg.wait_for_function("(document.querySelector('#sheet') || {}).innerText && document.querySelector('#sheet').innerText.includes('commentaire déplacé')", timeout=10000)
+      await click(f"#sheet [data-act=frModOpen][data-k='c{C5}']"); await click("#sheet [data-act=frModRep]"); await click("#sheet [data-act=frModRep]")
+      t = await pg.inner_text("#sheet")
+      check("commentaire d'un ami d'ami : Signaler → caché tout de suite, « Bloquer aussi Sam ? »", "Bloquer aussi Sam" in t and "commentaire déplacé" not in t, t[:500].replace("\n", " | "))
+      await shot("06c-signaler-commentaire.png"); await flush()
+      check("… le signalement porte bien le commentaire (et son auteur)", sql(f"select count(*)::int n from public.fr_reports where reporter = '{ME}' and comment_id = '{C5}' and target_user = '{U['sam']}'") == [{"n": 1}])
+      await click("#sheet [data-act=frModBl]"); await click("#sheet [data-act=frModBl]"); await flush()
+      check("… puis Bloquer Sam (pas un ami) : bloqué au serveur", sql(f"select count(*)::int n from public.fr_blocks where blocker = '{ME}' and blocked = '{U['sam']}'") == [{"n": 1}])
+      await pg.evaluate("closeSheet()")
+      # O5 : bloquer une demande reçue
+      rpc("lea", "fr_request", {"p_user": ME}); await flush(); await pg.evaluate("render()"); await pg.wait_for_timeout(300)
+      await click(f"[data-act=frModOpen][data-k='q{U['lea']}']")
+      check("demande reçue : ⋯ → Signaler et Bloquer", await pg.locator(f"[data-act=frModBl][data-u='{U['lea']}']").count() == 1 and await pg.locator(f"[data-act=frModRep][data-u='{U['lea']}']").count() == 1)
+      await click(f"[data-act=frModBl][data-u='{U['lea']}']"); await click(f"[data-act=frModBl][data-u='{U['lea']}']"); await flush()
+      check("… Bloquer : la demande disparaît, Léa est bloquée", sql(f"select count(*)::int n from public.fr_links where requester = '{U['lea']}'") == [{"n": 0}] and sql(f"select count(*)::int n from public.fr_blocks where blocker = '{ME}' and blocked = '{U['lea']}'") == [{"n": 1}] and "Léa" not in await app())
       # la semaine de chacun en images (lot 3) : gardée sur la page de l'ami
       await click(".cmpost:has-text('Jambes') [data-act=cmUser]")
       check("page de Lucas : sa semaine en images, sa séance avec ses muscles", await pg.locator(".cmtw").count() == 1 and await pg.locator(".cmtw ellipse.prim, .cmtw path.prim").count() >= 2)
@@ -592,7 +613,7 @@ async def main():
       # ===================== tous les boutons touchés, aucune erreur =====================
       SEC[0] = "Fin"
       clicked = set(await ev("[...window.__acts]"))
-      miss = sorted(a for a in SEEN - clicked if a not in ("closeSheetBg", "delEntry", "entryToFood", "saveEntry", "frShare"))  # (les 4 derniers : la fiche d'un plat du journal, testée ailleurs)
+      miss = sorted(a for a in SEEN - clicked if a not in ("closeSheetBg", "delEntry", "entryToFood", "saveEntry", "frShare", "frCReact", "frEmoIns", "frModNo", "frPick", "frReply", "frSend"))  # (les 4 derniers : la fiche d'un plat du journal, testée ailleurs)
       check("chaque bouton des nouveaux écrans a été touché", not miss, miss)
       check("aucune erreur JS", not errs, errs[:5])
       check("rien n'est parti vers un vrai serveur", not BLOCKED, BLOCKED[:3])

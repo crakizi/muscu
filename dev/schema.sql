@@ -1880,3 +1880,42 @@ end $$;
 revoke all on function fr_priv.board_off() from public, anon, authenticated;
 drop trigger if exists fr_board_off on public.fr_profiles;
 create trigger fr_board_off after update of prefs on public.fr_profiles for each row execute function fr_priv.board_off();
+
+-- signaler : une copie de ce qui est signalé est gardée au moment du signalement (le contenu peut être supprimé ensuite,
+-- ou effacé par un blocage). La copie n'est lue par aucun compte, seulement par l'équipe, dans le tableau du serveur.
+alter table public.fr_reports add column if not exists evidence jsonb;
+alter table public.fr_reports add column if not exists target_name text;
+revoke insert on public.fr_reports from authenticated;
+revoke select on public.fr_reports from authenticated;
+grant select (id, reporter, target_user, share_id, comment_id, reason, created_at) on public.fr_reports to authenticated;
+create or replace function fr_priv.fr_report(p_user uuid, p_share uuid, p_comment uuid, p_reason text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); u uuid := p_user; sh uuid := p_share; ev jsonb := '{}'::jsonb; o uuid; c public.fr_comments%rowtype; s public.fr_shares%rowtype;
+begin
+  if me is null then raise exception 'impossible'; end if;
+  if p_comment is not null then
+    select * into c from public.fr_comments x where x.id = p_comment;
+    select x.owner into o from public.fr_shares x where x.id = c.share_id;
+    if c.id is null or o is null or not fr_priv.can_see(o) then raise exception 'introuvable'; end if;
+    u := c.user_id; sh := c.share_id;
+    ev := jsonb_build_object('comment', jsonb_build_object('body', c.body, 'at', c.created_at, 'share', c.share_id));
+  elsif p_share is not null then
+    select * into s from public.fr_shares x where x.id = p_share;
+    if s.id is null or not fr_priv.can_see(s.owner) then raise exception 'introuvable'; end if;
+    u := s.owner;
+    ev := jsonb_build_object('share', jsonb_build_object('kind', s.kind, 'title', s.title, 'summary', s.summary, 'payload', s.payload,
+      'photo', s.photo, 'photos', to_jsonb(s.photos), 'at', s.created_at));
+  elsif p_user is null and coalesce(p_reason, '') !~ '^groupe ' then raise exception 'impossible';
+  end if;
+  if u = me then raise exception 'impossible'; end if;
+  if u is not null and not exists (select 1 from public.fr_profiles p where p.user_id = u) then raise exception 'introuvable'; end if;
+  insert into public.fr_reports (reporter, target_user, share_id, comment_id, reason, evidence, target_name)
+    values (me, u, sh, p_comment, left(p_reason, 300), ev,
+      (select left(coalesce(p.pseudo, '') || ' · ' || coalesce(p.name, ''), 80) from public.fr_profiles p where p.user_id = u));
+end $$;
+revoke all on function fr_priv.fr_report(uuid, uuid, uuid, text) from public, anon;
+grant execute on function fr_priv.fr_report(uuid, uuid, uuid, text) to authenticated;
+create or replace function public.fr_report(p_user uuid, p_share uuid, p_comment uuid, p_reason text) returns void
+language sql security invoker set search_path = '' as $$ select fr_priv.fr_report(p_user, p_share, p_comment, p_reason); $$;
+revoke all on function public.fr_report(uuid, uuid, uuid, text) from public, anon;
+grant execute on function public.fr_report(uuid, uuid, uuid, text) to authenticated;

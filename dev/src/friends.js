@@ -88,8 +88,13 @@ function frCacheLoad() {
 }
 // texte coupé avant l'envoi (limites du serveur) ; ce qui arrive des autres passe par frClean (friendsclean.js)
 function frCut(t, n) { const a = Array.from(String(t == null ? "" : t)); return a.length > n ? a.slice(0, n - 1).join("") + "…" : a.join(""); }
+// ce que j'ai signalé disparaît de chez moi tout de suite (gardé sur cet appareil, par compte)
+function frHidKey() { return "muscu_fr_hid:" + (frMeId() || ""); }
+function frHid() { return new Set(frLS.get(frHidKey(), [])); }
+function frHidAdd(id) { if (!id) return; const L = frLS.get(frHidKey(), []).filter(x => x !== id); L.push(id); frLS.set(frHidKey(), L.slice(-500)); }
 function frIndex() {
-  const me = frMeId(), sh = {}; FR.people = {};
+  const me = frMeId(), sh = {}, hid = frHid(); FR.people = {};
+  if (hid.size) { FR.feed = (FR.feed || []).filter(s => !hid.has(s.id)); Object.keys(FR.own).forEach(u => { FR.own[u] = FR.own[u].filter(x => !hid.has(x.id)); }); }
   (FR.list || []).forEach(p => { FR.people[p.user_id] = p; });
   (FR.feed || []).forEach(s => { if (s.owner !== me) (sh[s.owner] = sh[s.owner] || []).push(s); });
   Object.keys(FR.own).forEach(u => { const ids = new Set((sh[u] || []).map(x => x.id)); sh[u] = (sh[u] || []).concat(FR.own[u].filter(x => !ids.has(x.id))).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))); });
