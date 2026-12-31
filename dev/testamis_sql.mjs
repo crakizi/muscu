@@ -59,7 +59,7 @@ const U = {}; ["alex", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) =
   const def = await q("select p.proname n from pg_proc p where p.prosecdef and p.pronamespace = 'public'::regnamespace");
   check("aucune fonction aux pleins pouvoirs dans la partie exposée", def.length === 0, def);
   const FNS = await q("select p.oid, n.nspname s, p.proname n, p.prosecdef d, p.proconfig c, has_function_privilege('anon', p.oid, 'execute') a, has_function_privilege('authenticated', p.oid, 'execute') u from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'fr_priv' or (n.nspname = 'public' and p.proname like 'fr\\_%')");
-  check("Amis : 37 portes et 25 vraies fonctions (lot 3 : +8 chacun)", FNS.filter(f => f.s === "public").length === 37 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 25, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
+  check("Amis : 57 portes et 45 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun)", FNS.filter(f => f.s === "public").length === 57 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 45, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
   check("visiteur : aucune fonction Amis", !FNS.some(f => f.a), FNS.filter(f => f.a).map(f => f.n));
   check("toutes ont un search_path vide", FNS.every(f => (f.c || []).some(c => /^search_path=(""|'')?$/.test(c))), FNS.filter(f => !(f.c || []).length).map(f => f.n));
   const inter = ["friends", "status", "notify", "ask", "compter", "limite_jour", "limite_partages", "not_future", "on_link", "on_react", "on_comment", "on_nudge", "check_comment"];
@@ -447,6 +447,103 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   check("lot 3 : 21e défi du jour refusé", /limite du jour/.test((await r3("alex", "fr_defi_new", `'${U.lucas}', 'seances', 5`)).err || ""));
   const fns = (await L.query("select p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('fr_code_new','fr_day_set','fr_board','fr_compare','fr_defi_new','fr_defi_answer','fr_defi_stop','fr_defis') and (p.prosecdef or has_function_privilege('anon', p.oid, 'execute'))")).rows;
   check("lot 3 : nouvelles portes « invoker », fermées aux visiteurs", fns.length === 0, fns);
+}
+
+// ===================== lot E du rangement : les groupes =====================
+{
+  const L = await fresh(); await L.exec(schema);
+  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+  const as5 = async (who, sql) => { await L.exec(`select set_config('request.jwt.claim.sub', '${who === "anon" ? "" : U[who]}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
+    try { const r = await L.query(sql); return { rows: r.rows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
+  const r5 = (who, fn, args = "") => as5(who, `select * from public.${fn}(${args})`);
+  const v5 = async (who, fn, args = "") => { const r = await r5(who, fn, args); return r.err ? { err: r.err } : Object.values(r.rows[0] || {})[0]; };
+  for (const n of ["alex", "lucas", "ines", "karim", "zoe"]) await as5(n, `select public.fr_save_profile('${n}x', '${n}', null)`);
+  const friends = async (a, b) => { await r5(a, "fr_request", `'${U[b]}'`); await r5(b, "fr_answer", `'${U[a]}', true`); };
+  await friends("alex", "lucas"); await friends("alex", "ines");
+  check("lot E : visiteur refusé partout", !!(await r5("anon", "fr_group_new", "'G', 0, '{}'")).err && !!(await r5("anon", "fr_groups_mine")).err && !!(await r5("anon", "fr_group_peek", "'ABCDEF'")).err);
+  check("lot E : sans profil Amis, pas de groupe", !!(await r5("emma", "fr_group_new", "'G', 0, '{}'")).err);
+  check("lot E : nom vide ou trop long refusé", !!(await r5("alex", "fr_group_new", "'  ', 0, '{}'")).err && !!(await r5("alex", "fr_group_new", `'${"x".repeat(41)}', 0, '{}'`)).err && !!(await r5("alex", "fr_group_new", "'G', 9, '{}'")).err);
+  const G = await v5("alex", "fr_group_new", `'Salle du midi', 2, array['${U.lucas}', '${U.karim}']::uuid[]`);
+  check("lot E : groupe créé, Alex responsable", typeof G === "string" && (await v5("alex", "fr_groups_mine"))[0].role === "admin");
+  check("lot E : l'ami coché est invité et prévenu ; un non-ami n'est pas ajouté", (await v5("lucas", "fr_groups_mine"))[0]?.role === "invited"
+    && (await r5("lucas", "fr_inbox", "50")).rows.some(n => n.kind === "g_inv") && (await v5("karim", "fr_groups_mine")).length === 0);
+  check("lot E : un invité ne voit pas encore le groupe", !!(await r5("lucas", "fr_group_get", `'${G}'`)).err);
+  check("lot E : un autre compte ne voit rien, ni en lecture directe", !!(await r5("ines", "fr_group_get", `'${G}'`)).err
+    && (r => !!r.err || r.rows.length === 0)(await as5("ines", "select * from public.fr_groups")) && (r => !!r.err || r.rows.length === 0)(await as5("alex", "select * from public.fr_gmembers")));
+  check("lot E : accepter l'invitation", !(await r5("lucas", "fr_group_answer", `'${G}', true`)).err && (await v5("lucas", "fr_group_get", `'${G}'`)).members.length === 2);
+  // code de 7 jours
+  const c1 = await v5("lucas", "fr_group_code", `'${G}'`);
+  check("lot E : seul un responsable a le code", !!c1.err);
+  const c = await v5("alex", "fr_group_code", `'${G}'`);
+  check("lot E : code de 6 lettres, 7 jours, le même tant qu'il marche", /^[A-HJ-NP-Z]{6}$/.test(c.code) && (await v5("alex", "fr_group_code", `'${G}'`)).code === c.code);
+  const pk = await v5("zoe", "fr_group_peek", `'${c.code.toLowerCase()}'`);
+  check("lot E : avant d'entrer : nom, qui invite, combien (sans membres ni séances)", pk && pk.name === "Salle du midi" && pk.n === 2 && pk.by === "alex" && !("members" in pk), pk);
+  check("lot E : entrer avec le code", (await v5("zoe", "fr_group_join", `'${c.code}'`)) === G && (await v5("zoe", "fr_group_get", `'${G}'`)).members.length === 3);
+  const c2 = await v5("alex", "fr_group_code", `'${G}', true`);
+  check("lot E : nouveau code, l'ancien ne marche plus", c2.code !== c.code && (await v5("ines", "fr_group_peek", `'${c.code}'`)) === null && !!(await r5("ines", "fr_group_join", `'${c.code}'`)).err);
+  await L.exec(`update public.fr_groups set code_until = now() - interval '1 minute' where id = '${G}'`);
+  check("lot E : code périmé après 7 jours", (await v5("ines", "fr_group_peek", `'${c2.code}'`)) === null && !!(await r5("ines", "fr_group_join", `'${c2.code}'`)).err);
+  // rendez-vous
+  const today = (await L.query("select current_date::text d")).rows[0].d;
+  check("lot E : un rendez-vous avec une position ou un lieu trop long est refusé", !!(await r5("zoe", "fr_group_meet", `'${G}', current_date + 1, '18:30', 'Jambes', '${"x".repeat(61)}', false`)).err
+    && !!(await r5("ines", "fr_group_meet", `'${G}', current_date + 1, '18:30', null, null, false`)).err);
+  const M = await v5("zoe", "fr_group_meet", `'${G}', current_date + 1, '18:30', 'Jambes', 'Salle du campus', true`);
+  check("lot E : se retrouver : celui qui propose vient, les autres sont prévenus", typeof M === "string" && (await v5("alex", "fr_group_get", `'${G}'`)).meet.answers.some(a => a.user_id === U.zoe && a.answer === "yes")
+    && (await r5("alex", "fr_inbox", "50")).rows.some(n => n.kind === "g_meet"));
+  check("lot E : Je viens / Peut-être / Non", !(await r5("alex", "fr_group_rsvp", `'${M}', 'maybe'`)).err && !!(await r5("alex", "fr_group_rsvp", `'${M}', 'peut-etre'`)).err
+    && !!(await r5("ines", "fr_group_rsvp", `'${M}', 'yes'`)).err && (await v5("lucas", "fr_group_get", `'${G}'`)).meet.at === "18:30");
+  // phrases
+  check("lot E : phrases toutes prêtes seulement (1 à 6)", !(await r5("lucas", "fr_group_say", `'${G}', 1`)).err && !!(await r5("lucas", "fr_group_say", `'${G}', 7`)).err
+    && (await v5("alex", "fr_group_get", `'${G}'`)).says[0].k === 1 && !!(await r5("ines", "fr_group_say", `'${G}', 4`)).err);
+  // couper sans que le groupe le sache
+  const before = (await r5("alex", "fr_inbox", "50")).rows.filter(n => n.kind === "g_say").length;
+  await r5("alex", "fr_group_mute", `'${G}', 'infinity'`);
+  await r5("lucas", "fr_group_say", `'${G}', 4`);
+  check("lot E : groupe coupé : plus de notification, et rien ne se voit chez les autres", (await r5("alex", "fr_inbox", "50")).rows.filter(n => n.kind === "g_say").length === before
+    && !JSON.stringify(await v5("lucas", "fr_group_get", `'${G}'`)).includes("infinity"));
+  await r5("alex", "fr_group_mute", `'${G}', null`);
+  // défi du groupe
+  await r5("lucas", "fr_day_set", `'[{"day":"${today}","seances":2,"noted":true}]'::jsonb`);
+  await r5("zoe", "fr_day_set", `'[{"day":"${today}","seances":1,"noted":false}]'::jsonb`);
+  check("lot E : défi refusé si les réglages sont faux", !!(await r5("alex", "fr_group_defi_new", `'${G}', 'ensemble', 12, 3, current_date`)).err && !!(await r5("alex", "fr_group_defi_new", `'${G}', 'autre', 12, 7, current_date`)).err);
+  const D = await v5("alex", "fr_group_defi_new", `'${G}', 'ensemble', 12, 14, current_date`);
+  check("lot E : un seul défi en cours", typeof D === "string" && !!(await r5("zoe", "fr_group_defi_new", `'${G}', 'plus', 10, 7, current_date`)).err);
+  await r5("lucas", "fr_group_defi_in", `'${D}', true`);
+  const g1 = await v5("alex", "fr_group_get", `'${G}'`);
+  const p = id => g1.defi.people.find(x => x.user_id === id);
+  check("lot E : chacun dit s'il est partant ; celui qui ne répond pas n'est pas compté ; une séance par jour au plus", p(U.lucas).n === 1 && !p(U.zoe) && p(U.alex).ok === true, g1.defi);
+  check("lot E : seul un responsable arrête le défi pour tous", !!(await r5("lucas", "fr_group_defi_stop", `'${D}'`)).err && !(await r5("alex", "fr_group_defi_stop", `'${D}'`)).err
+    && (await v5("zoe", "fr_group_get", `'${G}'`)).defi === null);
+  const D2 = await v5("zoe", "fr_group_defi_new", `'${G}', 'repas5', 5, 7, current_date`);
+  await r5("lucas", "fr_group_defi_in", `'${D2}', true`);
+  check("lot E : défi des repas : compte les jours notés, jamais ce qu'on mange", (await v5("alex", "fr_group_get", `'${G}'`)).defi.people.find(x => x.user_id === U.lucas).n === 1
+    && !/kcal|calor|poids|weight/i.test(JSON.stringify(await v5("alex", "fr_group_get", `'${G}'`))));
+  check("lot E : sortir du défi ne fait pas quitter le groupe", !(await r5("lucas", "fr_group_defi_in", `'${D2}', false`)).err && (await v5("lucas", "fr_group_get", `'${G}'`)).members.length === 3);
+  // responsables
+  check("lot E : un membre ne peut ni retirer, ni nommer, ni renommer, ni supprimer", !!(await r5("lucas", "fr_group_kick", `'${G}', '${U.zoe}'`)).err && !!(await r5("lucas", "fr_group_admin", `'${G}', '${U.lucas}'`)).err
+    && !!(await r5("lucas", "fr_group_edit", `'${G}', 'X', 1`)).err && !!(await r5("lucas", "fr_group_delete", `'${G}'`)).err);
+  check("lot E : nom et couleur (responsable)", !(await r5("alex", "fr_group_edit", `'${G}', 'Les lève-tôt', 5`)).err && (await v5("zoe", "fr_group_get", `'${G}'`)).group.color === 5);
+  check("lot E : le dernier responsable doit choisir qui prend la suite", /choisis/.test((await r5("alex", "fr_group_leave", `'${G}'`)).err || "")
+    && !(await r5("alex", "fr_group_leave", `'${G}', '${U.lucas}'`)).err && (await v5("lucas", "fr_group_get", `'${G}'`)).role === "admin" && (await v5("alex", "fr_groups_mine")).length === 0);
+  check("lot E : quitter garde ses séances (rien d'effacé dans ses jours)", (await L.query(`select count(*)::int n from public.fr_days where user_id = '${U.lucas}'`)).rows[0].n === 1);
+  check("lot E : retirer quelqu'un", !(await r5("lucas", "fr_group_kick", `'${G}', '${U.zoe}'`)).err && !!(await r5("zoe", "fr_group_get", `'${G}'`)).err
+    && (await L.query(`select count(*)::int n from public.fr_days where user_id = '${U.zoe}'`)).rows[0].n === 1);
+  // blocage : un groupe dont le responsable m'a bloqué ne s'ouvre pas avec le code
+  const c3 = await v5("lucas", "fr_group_code", `'${G}', true`);
+  await r5("lucas", "fr_block", `'${U.karim}'`);
+  check("lot E : bloqué par le responsable : code inconnu", (await v5("karim", "fr_group_peek", `'${c3.code}'`)) === null && !!(await r5("karim", "fr_group_join", `'${c3.code}'`)).err);
+  // supprimer
+  check("lot E : supprimer pour tout le monde (responsable) ; les séances restent", !(await r5("lucas", "fr_group_delete", `'${G}'`)).err
+    && (await L.query(`select count(*)::int n from public.fr_groups`)).rows[0].n === 0 && (await L.query(`select count(*)::int n from public.fr_gmeets`)).rows[0].n === 0
+    && (await L.query(`select count(*)::int n from public.fr_days`)).rows[0].n === 2);
+  const G2 = await v5("ines", "fr_group_new", "'Solo', 0, '{}'");
+  check("lot E : le dernier membre qui part emporte le groupe", !(await r5("ines", "fr_group_leave", `'${G2}'`)).err && (await L.query(`select count(*)::int n from public.fr_groups`)).rows[0].n === 0);
+  await L.exec(`insert into fr_priv.compteurs values ('${U.ines}', 'groupe', current_date, 10) on conflict (user_id, k) do update set n = 10, jour = current_date`);
+  check("lot E : 11e groupe du jour refusé", /limite du jour/.test((await r5("ines", "fr_group_new", "'G', 0, '{}'")).err || ""));
+  const bad = (await L.query(`select p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'fr_group%' and (p.prosecdef or has_function_privilege('anon', p.oid, 'execute'))`)).rows;
+  const tb = (await L.query(`select c.relname n from pg_class c where c.relnamespace = 'public'::regnamespace and c.relname in ('fr_groups','fr_gmembers','fr_gmeets','fr_grsvp','fr_gsays','fr_gdefis','fr_gdefi_in') and (not c.relrowsecurity or has_table_privilege('authenticated', c.oid, 'select') or has_table_privilege('anon', c.oid, 'select'))`)).rows;
+  const pr = (await L.query(`select p.proname n from pg_proc p where p.pronamespace = 'fr_priv'::regnamespace and p.proname in ('gin','gadmin','gnotify') and has_function_privilege('authenticated', p.oid, 'execute')`)).rows;
+  check("lot E : portes « invoker » fermées aux visiteurs, tables sans droit direct, petites fonctions fermées", bad.length === 0 && tb.length === 0 && pr.length === 0, { bad, tb, pr });
 }
 
 console.log(`SQL Amis : ${ok}/${ok + ko} vérifications OK`);
