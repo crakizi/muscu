@@ -26,7 +26,7 @@ console.log(JSON.stringify({
   diff: [sxDiff({}, { a: 'A', c: 'A' }, id => id.toUpperCase()), sxDiff({ a: 'A', c: 'A' }, {}, id => id), sxDiff({ a: 'A', c: 'A' }, { a: 'B', c: 'B' }, id => id)],
   un: sxUnchecked([{ id: 'a', sets: [{ wu: true }, {}, {}, {}] }, { id: 'b', sets: [{}] }, { id: 'c', sets: [], hidden: true }, { id: 'd', sets: [] }], id => ({ a: 4, b: 1, c: 3, d: 0 })[id])
 }));"""
-  r = subprocess.run([NODE, "-e", js], capture_output=True, text=True)
+  r = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True, encoding="utf-8")
   if r.returncode: print(r.stderr[-600:]); check("seancerules.js se charge dans Node", False); return
   o = json.loads(r.stdout)
   check("durée : début → maintenant, moins les pauses (finies et en cours) et la correction ; fin = dernière heure", o["dur"] == [40, 40, 35, 40], o["dur"])
@@ -189,8 +189,8 @@ async def web_part():
       check("rien de coché : séance enregistrée avec les séries faites seulement, rien à rattraper", not await J("liveWorkout()") and not await J("(workouts().find(w => !w.live && w.name === 'Haut A') || {}).carryOut"))
       # ===== fermeture automatique après 5 h (décision du 29/11) =====
       await A("ACT.startW({ dataset: { v: 'Bas A' } })"); await pg.wait_for_timeout(150)
+      wid2 = await J("liveWorkout()._id")  # avant de reculer l'heure : l'app peut la fermer toute seule aussitôt
       await A("(() => { const w = liveWorkout(), o = clone(Store.get(w._id)); o.start -= 7 * 36e5; o.touch = Date.now() - 6 * 36e5; o.ex[0].sets.push({ w: 50, r: 8, rir: null, wu: false, t: Date.now() - 6 * 36e5 }); o.ex[1].sets = []; Store.set(w._id, o); })()")
-      wid2 = await J("liveWorkout()._id")
       await A("autoCloseCheck(); ACT.tab({ dataset: { v: 'workout' } })"); await pg.wait_for_timeout(200)
       W2 = await J(f"Store.get('{wid2}')")
       check("séance oubliée : fermée toute seule après 5 h sans série, durée arrêtée à la dernière série, séries gardées", not W2["live"] and abs(W2["end"] - W2["ex"][0]["sets"][-1]["t"]) < 1000 and len(W2["ex"]) == 1 and len(W2.get("autoEx", [])) > 1, W2.get("end"))

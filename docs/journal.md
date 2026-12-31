@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 31/12/2026 — Muscu et Langues : noms complets des exercices et ordre des résultats, lot 1 (branche `claude/noms-exercices`, **en ligne**, version `1798683427`)
+- **Contrôle de la Coordination** : les 1 673 exercices comparés entre la version en ligne et la nouvelle : aucun identifiant perdu, aucune catégorie ni aucun muscle changés, seulement les noms.
+- **Noms** : « Développé couché (haltères) » partout, le matériel entre parenthèses, dans les 8 langues. Plus de nom court seul (« Assis », « Haltères ») ni de « variante de … ». Noms changés : français 293, anglais 576, espagnol 571 (Mexique 575), allemand 352, italien 289, portugais 286.
+- **Recherche** : 116 recherches comparées, 76 bonnes avant, 115 après (la dernière est une erreur de la liste d'essai). Une seule ligne par exercice. Même ordre sur le web et l'iPhone (328 listes comparées).
+- **Inchangé** : identifiants, historique, records, programmes, noms donnés par la personne, calculs. Anciens noms toujours trouvés, et reconnus à l'import.
+- **Pour les autres domaines** : le nom affiché vient de `getEx(id).name` ; un calcul qui lit le matériel dans le nom utilise `exNomCalc`. Détails : `docs/domaines/muscu.md` § 48.
 ## 31/12/2026 — Accueil : nouvel accueil, lot 3 (branche `claude/accueil-2`, **prêt, à vérifier**)
 - **La cloche** : elle ne s'ouvre que si on la touche ; « À voir » liste les aliments à finir vite (si l'alerte du frigo est activée) et la séance pas faite. Le chiffre rouge part dès qu'on l'ouvre ; une ligne touchée ouvre sa page et disparaît partout (gardé dans le Store, synchro). Les autres domaines peuvent y ajouter leurs lignes (`homeBellMore`).
 - **Toucher un jour** : une bulle sous le jour, deux boutons au plus. Jour passé : séances, sports, repas ; « Ajouter un repas » (feuille d'ajout sur ce jour), « Modifier la séance ». Rien de noté : « Rien de noté ce jour-là. », sans reproche. Jour à venir : séance prévue, objectif ; « Déplacer la séance » (puis « Jambes passe à dimanche », Annuler), « Prévoir un repas ». Un jour déjà pris est refusé.

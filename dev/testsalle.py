@@ -250,7 +250,7 @@ async def main():
       await ev("localStorage.setItem('muscu_theme', 'clair'); applyTheme()")
 
       # ---------- le nom affiché et le besoin disent la même chose (défaut vu au simulateur le 11/12 : « Fentes marchées (barre) » sans besoin) ----------
-      ecarts = await ev("""(() => { const out = []; Object.keys(SALLE_DATA.ex).filter(k => k.startsWith('v_')).forEach(id => { const n = tNom(id) || '', m = n.match(/\\(([^)]*)\\)/), p = m ? m[1].toLowerCase() : '', f = SALLE.need(id).g.flat();
+      ecarts = await ev("""(() => { const out = []; Object.keys(SALLE_DATA.ex).filter(k => k.startsWith('v_')).forEach(id => { const n = tNom(id) || '', m = n.match(/\\(([^)]*)\\)/), p = m ? m[1].toLowerCase().replace(/barre en v|poulie( basse)?, barre/, '') : '', f = SALLE.need(id).g.flat();
         const w = /smith/.test(p) ? 'smith' : /barre ez/.test(p) ? 'barre_ez' : /barre/.test(p) ? 'barre' : /halt/.test(p) ? 'halteres' : /kettlebell/.test(p) ? 'kettlebell' : /élastique/.test(p) ? 'elastiques' : null;
         if (w && !f.includes(w)) out.push(n); }); return out; })()""")
       check("une variante dont le nom affiché dit « (barre) », « (haltères) »… demande bien ce matériel", ecarts == [], ecarts)
@@ -366,9 +366,9 @@ async def main():
 
       # ---------- lot E : dans Remplacer, « Pas cette machine ici ? Décocher › » (§ 8.6 ; exemples 13, 14, 15) ----------
       await boot(); await seance()
-      ki = await ev("liveWorkout().ex.findIndex(e => /Développé incliné machine/.test(getEx(e.id).name))")
+      ki = await ev("liveWorkout().ex.findIndex(e => e.id === 'incline_press_machine')")
       if ki < 0:
-        await ev("updW(w => { const x = allEx().find(y => /Développé incliné machine/.test(y.name)); w.ex.unshift({ id: x.id, sets: [] }); })"); await wait(200); ki = 0
+        await ev("updW(w => { const x = EX.incline_press_machine; w.ex.unshift({ id: x.id, sets: [] }); })"); await wait(200); ki = 0
       await ev(f"rpOpen({ki})"); await wait(300); v0 = await ev(f"replaceView({ki})"); doc0 = await ev("JSON.stringify(Store.get('salle', null))")
       lig = await ev("document.querySelector('.rpdec') ? document.querySelector('.rpdec').innerText.replace(/\\s+/g, ' ').trim() : null")
       check("ex. 13 : on remplace « Développé incliné machine » → la ligne nomme « Développé incliné »", v0["dec"] and v0["dec"]["id"] == "m_dev_incline" and lig == "Pas cette machine ici ? Décoche « Développé incliné » dans ta salle. Décocher ›", (v0["dec"], lig))
@@ -442,17 +442,17 @@ async def main():
       fo = await ev("({ h: document.querySelector('.sheet h2').textContent, nom: document.querySelector('#msaNom2').value, labs: [...document.querySelectorAll('.sheet .mslab')].map(x => x.textContent), ong: [...document.querySelectorAll('.msaong button')].map(b => b.textContent + (b.getAttribute('aria-checked') === 'true' ? ' ●' : '')), neutre: !!document.querySelector('.msaphoto .msi-neutre'), aide: document.querySelector('.msaphoto .mut').textContent, liens: [...document.querySelectorAll('.msaliens button')].map(b => b.textContent), cta: document.querySelector('[data-act=msaSave]').textContent })")
       check("le formulaire : Nom, Où le ranger (Matériel / Machines / Cardio, l'onglet ouvert choisi), Photo facultative, « Tu fais quoi avec ? », « Ajouter à ma salle »", fo["h"] == "Ajouter un matériel" and fo["nom"] == "Belt squat de ma salle" and fo["labs"] == ["Nom", "Où le ranger", "Photo", "Tu fais quoi avec ?"] and fo["ong"] == ["Matériel", "Machines ●", "Cardio"] and fo["neutre"] and fo["aide"] == "Facultatif. Sans photo, une image neutre." and fo["liens"] == ["+ Choisir des exercices", "+ Créer un exercice"] and fo["cta"] == "Ajouter à ma salle", fo)
       await pg.click("[data-act=msaExos]"); await wait(250); await pg.type("#msaQ", "goblet", delay=10); await wait(250)
-      gob = await ev("exAddData().items.find(x => x.name === 'Goblet squat').id")
+      gob = await ev("exUneLigne(exAddData().items, exAddData().stats).find(x => x.name === 'Squat goblet (haltère)').id")
       await pg.click(f"#msaRes .msaex[data-v={gob}]"); await wait(150)
       check("« + Choisir des exercices » : la recherche de l'app, on coche, le bouton compte (« C'est bon · 1 »)", await ev("document.querySelector('#msaExN').textContent") == "C'est bon · 1" and await ev(f"document.querySelector('#msaRes .msaex[data-v={gob}]').getAttribute('aria-checked')") == "true")
       await pg.click("#msaExN"); await wait(200)
-      check("… de retour dans le formulaire, l'exercice est une étiquette qu'on peut retirer ; le nom tapé est gardé", await ev("[...document.querySelectorAll('.msachips .chip')].map(c => c.textContent.replace(/\\s+/g, ' ').trim())") == ["Goblet squat ✕"] and await ev("document.querySelector('#msaNom2').value") == "Belt squat de ma salle")
+      check("… de retour dans le formulaire, l'exercice est une étiquette qu'on peut retirer ; le nom tapé est gardé", await ev("[...document.querySelectorAll('.msachips .chip')].map(c => c.textContent.replace(/\\s+/g, ' ').trim())") == ["Squat goblet (haltère) ✕"] and await ev("document.querySelector('#msaNom2').value") == "Belt squat de ma salle")
       # « + Créer un exercice » : le formulaire « Nouvel exercice », puis retour ici avec l'exercice relié
       await pg.click("[data-act=msaCxNew]"); await wait(250)
       check("« + Créer un exercice » ouvre « Nouvel exercice » (sans « Mes ajouts » : il sera relié à ce matériel)", await ev("document.querySelector('.sheet h2').textContent") == "Nouvel exercice" and await ev("!document.querySelector('.sheet .cxmats') && !document.querySelector('.sheet [data-act=cxMatAdd]')"))
       await pg.fill("#cxName", "Squat ceinture pieds serrés"); await ev("Object.assign(S.cx, { like: 'squat', likeName: 'Squat barre', noLike: false })"); await pg.click(".sheet [data-act=cxSave]"); await wait(300)
       cid = await ev("Object.values(customEx()).find(x => x.name === 'Squat ceinture pieds serrés').id")
-      check("… l'exercice créé revient dans le formulaire du matériel, déjà relié", await ev("S.sheet === msaSheet") and await ev("[...document.querySelectorAll('.msachips .chip')].map(c => c.textContent.replace(/\\s+/g, ' ').trim())") == ["Goblet squat ✕", "Squat ceinture pieds serrés ✕"] and bool(cid))
+      check("… l'exercice créé revient dans le formulaire du matériel, déjà relié", await ev("S.sheet === msaSheet") and await ev("[...document.querySelectorAll('.msachips .chip')].map(c => c.textContent.replace(/\\s+/g, ' ').trim())") == ["Squat goblet (haltère) ✕", "Squat ceinture pieds serrés ✕"] and bool(cid))
       check("… avant d'être relié, un exercice créé par la personne est faisable partout", await ev(F3(cid)) == [True, True, True])
       await pg.click("[data-act=msaSave]"); await wait(350); pe = await ev(PERSO); te = await ev(TETE); bs = pe[0]["id"]
       check("ex. 20 : « Belt squat de ma salle » est créé dans Machines, sans photo : l'image neutre s'affiche, « ajouté par toi · 2 exercices · Modifier »", len(pe) == 2 and pe[0]["txt"] == "Belt squat de ma salle ajouté par toi · 2 exercices · Modifier" and pe[0]["neutre"] and not pe[0]["photo"] and pe[0]["on"] and bs.startswith("p_") and te["cat1"] == "Ajoutés par toi : 2 sur 2" and te["tabs"][1] == "Machines 19" and te["sub"] == "Lieu habituel · 48 sur 48", [pe, te])

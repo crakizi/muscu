@@ -11,6 +11,7 @@ const C = JSON.parse(readFileSync(new URL('./exsearch.cases.json', import.meta.u
   items: PickItem[]; stats: Stats; cases: { why: string; f: Filter; ids: string[] }[]; noStats: { why: string; f: Filter; ids: string[] }[];
   suggest: { why: string; name: string; id: string | null; withExtra?: boolean }[]; suggestExtra: PickItem[];
   filters: { items: PickItem[]; cases: { why: string; f: Filter; ids: string[] }[] };
+  ordre: { items: PickItem[]; cases: { why: string; f: Filter; stats: Stats; ids: string[] }[] };
   az: { items: PickItem[]; cases: { why: string; f: Filter; ids: string[] }[]; sections: [string, string[]][] } };
 
 test('texte normalisé : minuscules, sans accents ni tirets', () => {
@@ -21,6 +22,7 @@ test('texte normalisé : minuscules, sans accents ni tirets', () => {
 for (const c of C.cases) test(c.why, () => assert.deepEqual(exSearch(C.items, c.f, C.stats).map(x => x.id), c.ids));
 for (const c of C.suggest) test(c.why, () => assert.equal(exSuggest(c.withExtra ? C.items.concat(C.suggestExtra) : C.items, c.name, C.stats)?.id ?? null, c.id));
 for (const c of C.filters.cases) test(c.why, () => assert.deepEqual(exSearch(C.filters.items, c.f, {}).map(x => x.id), c.ids));
+for (const c of C.ordre.cases) test('ordre : ' + c.why, () => assert.deepEqual(exSearch(C.ordre.items, c.f, c.stats).map(x => x.id), c.ids));
 for (const c of C.az.cases) test(c.why, () => assert.deepEqual(exSearch(C.az.items, c.f, {}).map(x => x.id), c.ids));
 test('A → Z : titres de lettres (une section par lettre, « # » pour les chiffres)', () => {
   const l = exSearch(C.az.items, { q: '', eq: null, mus: null, tab: 'all', sort: 'az' }, {});

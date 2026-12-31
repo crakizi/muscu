@@ -91,7 +91,10 @@ body.svlook .svtl .svtr{padding:3px 6px 3px 8px;min-height:58px}
 body.svlook .svtl.cur{margin:3px 4px}
 body.svlook .svtlx{flex:1;min-width:0;display:flex;align-items:center;gap:9px;background:none;color:inherit;padding:0;text-align:left}
 body.svlook .svtlx .svth{width:42px;height:42px;border-radius:11px}
-body.svlook .svtln{display:flex;flex-direction:column;min-width:0}body.svlook .svtln b{font-size:15px;font-weight:800;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.svlook .svtln{display:flex;flex-direction:column;min-width:0}body.svlook .svtln b{font-size:15px;font-weight:800;line-height:1.15;overflow-wrap:break-word}
+/* nom entier, jamais coupé (31/12) : un nom long prend sa propre ligne, au-dessus des cases */
+body.svlook .svtl .svtr.svlong{flex-wrap:wrap;row-gap:0;padding-top:8px}body.svlook .svtr.svlong .svtlx{flex:1 0 100%}body.svlook .svtr.svlong .svtlx+*{margin-left:auto}
+@media (max-width:350px){body.svlook .svtl .svtr{flex-wrap:wrap;row-gap:0;padding-top:8px}body.svlook .svtl .svtlx{flex:1 0 100%}body.svlook .svtl .svtlx+*{margin-left:auto}}
 body.svlook .svtln i{font-style:normal;font-size:13px;color:var(--sk-doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.svlook .svtl .svcv{width:60px}body.svlook .svtl .svcv.wide{width:120px}body.svlook .svtl .svcv.t{width:84px}body.svlook .svtl .svtlk{width:34px}
 body.svlook .svssb>.svaddset{width:100%;margin:0}
@@ -118,7 +121,7 @@ body.svlook .restbar:not(.svchbar) .restin .svrl b{font-size:52px;line-height:54
 body.svlook .restbar button{background:var(--sk-reposTouche);color:inherit;border:1px solid var(--sk-reposTrait);border-radius:14px;min-height:56px;padding:8px 11px;font-size:15px}
 body.svlook .restbar button.main{background:linear-gradient(180deg,var(--sk-reposBoutonHaut),var(--sk-reposBoutonBas));color:var(--sk-surReposBouton);border-color:transparent;font-weight:800}
 body.svlook .restbar.over button.main{color:var(--sk-faitTexte);background:var(--sk-surFait)}
-body.svlook .restbar .restnx{position:relative;margin:0 18px;padding:12px 0 14px;border-top:1px solid var(--sk-reposTrait);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.svlook .restbar .restnx{position:relative;margin:0 18px;padding:12px 0 14px;border-top:1px solid var(--sk-reposTrait);font-size:15px;line-height:1.25}
 .restbar .restnx{display:none}body.svlook .restbar .restnx{display:block}
 body.svlook:has(.restbar:not(.svchbar)) .svundo{bottom:calc(250px + env(safe-area-inset-bottom))}
 

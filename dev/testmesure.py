@@ -23,7 +23,7 @@ const out = { dur: C.dur.map(d => fmtSec(d[0])), fmt: C.fmt.map(c => [fmtSet(c.s
   rec: C.rec.map(c => { const k = recordKind(c.s, c.prior ? recordPrior(c.prior) : null, c.mt); return [k, k ? recordLabel(k, c.s) : null]; }),
   recLive: C.recLive.map(c => typeof recordKindLive === "function" ? recordKindLive(c.s, c.base ? recordPrior(c.base) : null, c.today, c.mt) : "absent") };
 console.log(JSON.stringify(out));"""
-  r = subprocess.run([NODE, "-e", js], capture_output=True, text=True)
+  r = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True, encoding="utf-8")
   if r.returncode: print(r.stderr[-800:]); check("measure.js se charge dans Node", False); return
   o = json.loads(r.stdout)
   for d, got in zip(cases["dur"], o["dur"]): check(f"durée {d[0]}", got == d[1], got)
@@ -75,7 +75,7 @@ async def engine_part(J, pg):
   check("type : tractions = lesté, dips = lesté", await J("[mtOf('pull_up'), mtOf('dips')]") == ["lest", "lest"])
   check("type : gainage du catalogue = durée, développé couché = poids × reps", await J("[mtOf('f_Plank'), mtOf('bench_press')]") == ["time", "wr"])
   keys = await J("Object.fromEntries(exVariants('pull_up').concat(exVariants('dips')).map(v => [v.name, v.key]))")
-  ka, kc, km = keys.get("Tractions assistées"), keys.get("Chin-up (supination)"), keys.get("Dips machine")
+  ka, kc, km = keys.get("Tractions assistées (machine)"), keys.get("Tractions supination (chin-up)"), keys.get("Dips (machine guidée)")
   for k in (ka, kc, km): await J(f"ensureVariant('{'dips' if k == km else 'pull_up'}', '{k}')")
   check("type : variante « Tractions assistées » = assisté", await J(f"mtOf('{ka}')") == "assist", ka)
   check("type : variante « Chin-up » = lesté comme les tractions", await J(f"mtOf('{kc}')") == "lest", kc)
@@ -115,7 +115,7 @@ async def engine_part(J, pg):
 async def screen_part(J, pg, errs):
   # écran de séance du 17/12 (pareil que l'iPhone, seancetab.js) : un tableau SÉRIE · PRÉCÉDENT · colonnes du type de mesure · ✓ par exercice,
   # pavé numérique, chrono d'une série en durée dans la barre du bas (■ / ▶ / « Zéro » / « Fini ») ; avant : cartes avec champs, « Noter … », chrono dans la carte
-  keys = await J("Object.fromEntries(exVariants('pull_up').map(v => [v.name, v.key]))"); ka = keys.get("Tractions assistées")
+  keys = await J("Object.fromEntries(exVariants('pull_up').map(v => [v.name, v.key]))"); ka = keys.get("Tractions assistées (machine)")
   await J(f"ensureVariant('pull_up', '{ka}')")
   await pg.evaluate(f"""Store.set('w-live', {{ live: true, name: 'Dos', start: Date.now(), warm: {{}}, notes: '', ex: [
     {{ id: 'f_Plank', sets: [] }}, {{ id: 'pull_up', sets: [] }}, {{ id: 'f_Pushups', sets: [] }}, {{ id: '{ka}', sets: [] }}, {{ id: 'f_Rowing_Stationary', sets: [] }}] }}); S.draft = {{}}; S.tab = 'workout'; render()""")

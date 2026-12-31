@@ -18,6 +18,7 @@ import { exlibInject } from './exlib-inject';
 import EXFICHES from './exfiches.json';
 import { exfichesInject } from './exfiches-inject';
 import { INSTR_JS } from './instr-inject';
+import { nomsJs } from './noms-inject';
 import { recordPriorJs } from './record-inject';
 import { StartLieu } from './start-lieu';
 import { setUnits } from './unites';
@@ -114,7 +115,8 @@ export function webLoading() { ready = false; snap = { vm, ready }; } // la page
 // Code ajouté dans la page web (après chargement) : expose __mb.vm() / __mb.act() et
 // envoie les clics sur « Séance » vers l'écran natif.
 export const INJECT = `(function(){
-  var send = function(o){ try { window.ReactNativeWebView.postMessage(JSON.stringify(o)); } catch(e){} };
+  var send = function(o){ try { window.ReactNativeWebView.postMessage(JSON.stringify(o, nomTr)); } catch(e){} };
+  ${nomsJs} /* noms d'exercices dans la langue de l'app (noms-inject.ts) */
   var recPrior = ${recordPriorJs}; /* maxima des séries d'avant pour « 🏆 Nouveau record : … » (record-inject.ts) */
   if (window.__mb) { send({ type: 'ready' }); return true; }
   try {
@@ -145,7 +147,7 @@ export const INJECT = `(function(){
         if (k >= 0) { var doc = clone(Store.get('program', {})); doc.templates = doc.templates || {}; var ex = P.ex.slice(); ex[k] = id; doc.templates[w.name] = Object.assign({}, P, { ex: ex }); Store.set('program', doc); } }
       if (typeof S !== 'undefined') S.draft = {}; return { id: id, added: added }; };
   }
-  // Fiche › Instructions, maquette B (09/12) : copie de exRefOf / exShortName / exInstrInfo (dev/src/program.js) si l'app web publiée ne les a pas
+  // Fiche › Instructions, maquette B (09/12) : copie de exRefOf / exInstrInfo (dev/src/program.js) si l'app web publiée ne les a pas
   ${INSTR_JS}
   // « Ajouter un exercice » (copie de dev/src/program.js, bloc Exercices livraison 2, 30/11) : liste trouvable, usage, ajout à la séance
   if (typeof hasAnim !== 'function') window.hasAnim = function(id){ var x = getEx(id); if (EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like])) return true;
@@ -401,7 +403,7 @@ export const INJECT = `(function(){
       if (out.caps.pd) Object.assign(out.live, PDX.live(lw)); // finir en 10 minutes, exercices reportés (lot 4)
       return out;
     },
-    send: function(id){ try { send({ type: 'vm', id: id, vm: this.vm() }); } catch(e) { send({ type: 'vm', id: id, error: String(e) }); } },
+    send: function(id){ nomAttend(); try { send({ type: 'vm', id: id, vm: this.vm() }); } catch(e) { send({ type: 'vm', id: id, error: String(e) }); } },
     act: function(k, a){
       var lw = liveWorkout();
       // marqueur : ce pont sait dire « pas faite » (skip) ; sans lui (app iPhone plus ancienne), une ligne disparue ne réduit jamais le programme
@@ -732,7 +734,7 @@ export const INJECT = `(function(){
         var nn = function(v){ return v === undefined ? null : v; };
         return { items: exPickItems().map(function(x){ var e = EX[x.id] || {}, f = F(x.id) || {}, c = C[x.id] || [], t = x.name + ' ' + (x.en || []).join(' ');
           return Object.assign({}, x, { img: x.img ? exImg(x.img, 0) : null,
-            pop: e.pop != null ? e.pop : nn(f.pop), popNiv: e.popNiv != null ? e.popNiv : nn(f.popNiv), rub: e.rub || f.rub || e.cat2 || c[3] || null, lieux: e.lieux || c[2] || null,
+            pop: x.pop != null ? x.pop : e.pop != null ? e.pop : nn(f.pop), popNiv: x.popNiv != null ? x.popNiv : e.popNiv != null ? e.popNiv : nn(f.popNiv), rub: x.rub || e.rub || f.rub || e.cat2 || c[3] || null, lieux: x.lieux || e.lieux || c[2] || null,
             eqx: (x.eq === 'halteres' && /kettlebell/i.test(x.name)) || (x.eq === 'autre' && /kettlebell/i.test(t)) ? 'kettlebell'
               : x.eq === 'autre' && /[ée]lastique|\\bbands?\\b/i.test(t) ? 'elastique' : null }); }), stats: exUseStats() }; },
       addEx: function(id){ return addExToLive(id); },

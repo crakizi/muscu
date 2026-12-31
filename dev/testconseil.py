@@ -4,7 +4,7 @@ import json, os, subprocess, sys
 D = os.path.dirname(os.path.abspath(__file__))
 NODE = next((p for p in ["/Users/vuthy/.local/node/bin/node", "/usr/local/bin/node", "/opt/homebrew/bin/node"] if os.path.exists(p)), "node")
 src = lambda f: open(os.path.join(D, "src", f), encoding="utf-8").read()
-code = "const todayKey = () => '2026-12-09';\n" + src("douleurs.js") + src("conseil.js") + r"""
+code = "const todayKey = () => '2026-12-09', mLb = () => false, exNomCalc = x => x.name;\n" + src("douleurs.js") + src("conseil.js") + r"""
 const E = { // candidats pour remplacer un développé (charges : e épaule, c coude, p poignet)
   bench_press:  { id: 'bench_press',  sim: 15, art: artParse('e3c2p1'), guided: false, done: true,  niv: 1, pop: 0 },
   db_bench:     { id: 'db_bench',     sim: 14, art: artParse('e2c1'),   guided: false, done: true,  niv: 1, pop: 0 },
