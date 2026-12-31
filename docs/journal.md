@@ -2,6 +2,11 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 31/12/2026 — Accueil : nouvel accueil, lot 2 (branche `claude/accueil-2`, à vérifier par la Coordination)
+- **La série à cocher depuis l'Accueil** : pendant une séance, la carte montre la série à faire et ✓ ; elle passe par `svCur` et `svLog` de l'onglet Séance (une seule séance, rien de recopié). Repos avec « Passer », − et + puis « Valider », exercice fini et « Continuer », tout fait et « Terminer », séance libre. Trois points : « Changer de séance ».
+- **Kettle** sur la carte dont il parle, phrases des maquettes, le toucher ouvre le coach ; l'icône du coach part seulement quand il est là. Textes en anglais, espagnol, allemand, italien et portugais.
+- **Tests** : testaccueil3 59/59 (dont fermer et rouvrir, hors ligne, la même séance dans l'onglet Séance, et par-dessus la branche `claude/seance-reglages` de Muscu), testaccueil2 57, testaccueil 88, testaccueilc 95, testprofilonglet 101, testcouleurs 38. Changé pour les autres : rien hors de `accueil.js`, `theme.css`, les dictionnaires et les tests de l'Accueil.
+
 ## 31/12/2026 — Accueil : nouvel accueil, lot 1 (branche `claude/accueil-2`, **en ligne**, version `1798674112`)
 - **Contrôle de la Coordination** : code relu, écran comparé aux maquettes dans 7 langues et 3 modes. Deux défauts corrigés avant la publication : la liste des exercices n'affichait jamais les répétitions (« 3 séries » au lieu de « 3 × 10 ») ; les initiales P, G, L restaient françaises (en portugais, « G » veut dire lipides). 17 textes portugais ajoutés et relus par Langues ; « balanço » remplacé par « check-in » dans 13 textes.
 - **Tests** : testaccueil2 57, testaccueil 88, testaccueilc 95, testmode, testprofilonglet 101, testfinseance 117, testpagereglages 99, testfrigo 281, testallergies 247, langues 48, scénarios 83/83. `teststats` s'arrête sur l'ancienne carte « Santé » du Profil (déjà avant ce lot).

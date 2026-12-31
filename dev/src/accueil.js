@@ -348,12 +348,13 @@ function homeSeaHTML(s, M) {
 // Ce que la case ne sait pas faire (chrono, distance, exercice mis de côté) : la carte d'avant, « Reprendre » ouvre l'onglet Séance.
 const HL_MT = { wr: 1, lest: 1, assist: 1, r: 1 };
 const homeExName = id => (typeof pdName === "function" ? pdName(id) : getEx(id).name); // pendant.js (lot 4 de Muscu) : nom dans la langue
-const homeSetTxt = (v, mt) => (typeof fmtSet === "function" ? fmtSet({ w: v.w, r: v.r, wu: false }, mt) : `${v.w} kg × ${v.r}`);
+const homeSetTxt = (v, mt) => (mt === "wr" && !(+v.w > 0) ? `— ${typeof svLb === "function" && svLb() ? "lb" : "kg"} × ${v.r || "—"}` // pas encore de charge : « — kg × 8 », le ✓ ouvre − et +
+  : typeof fmtSet === "function" ? fmtSet({ w: v.w, r: v.r, wu: false }, mt) : `${v.w} kg × ${v.r}`);
 function homeLive(w) {
   if (!w || typeof svCur !== "function" || typeof svRows !== "function") return null;
   let cur = null; try { cur = svCur(w); } catch (e) { return null; }
   if (!cur) return (w.ex || []).length ? { all: true } : null; // séance libre encore vide : « Reprendre »
-  const e = w.ex[cur.i]; if (!e || (typeof pdHide === "function" && pdHide(w, cur.i))) return null;
+  const e = w.ex[cur.i]; if (!e) return null; // svCur saute déjà les exercices mis de côté, reportés ou finis
   const mt = mtOf(e.id); if (!HL_MT[mt]) return null;
   const rows = svRows(cur.i), row = rows[cur.row]; if (!row) return null;
   const work = rows.filter(r => r.kind !== "w");
