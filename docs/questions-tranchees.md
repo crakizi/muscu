@@ -102,7 +102,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 04/12 — Stats du jour sous la carte des calories : pas, calories brûlées, séance (ferme V9)
 - 29/12 — Nouvel accueil (cahier et maquettes) : semaine fine, carte nutrition, carte séance, raccourcis Rang · Amis · Courses, Stats du jour, « à finir vite » + ami, « Pour toi », Ta semaine, records (remplace l'accueil « C revue » du 04/12 ; lot 1 codé le 30/12)
 - 29/12 — « Explorer l'app » est retirée de l'Accueil ; la Communauté devient la ligne de l'ami
-- 29/12 — En haut, la cloche seule remplace les icônes Coach et Profil ; le coach s'ouvrira en touchant Kettle (remplace la décision du 27/11)
+- 29/12 — En haut, la cloche seule remplace les icônes Coach et Profil ; le coach s'ouvrira en touchant Kettle (remplace la décision du 27/11) — **remplacé le 31/12** (« Rangement », tout en bas)
 - 29/12 — Carte nutrition : kcal restantes, anneau en couleurs, barres P G L sans chiffres ; icônes ajouter, scanner, photo, voix seulement si la fonction existe, sans étiquette PRO
 - 29/12 — « Prochain repas » pour tous est remplacé par le plat prévu, seulement quand on suit une diète
 - 29/12 — Modes Nutrition seule et Muscu seule : rien de l'autre partie, ni carte, ni onglet, ni message ; Explorer et Profil pour tous (remplace la règle du 05/12 qui gardait les 5 onglets)
@@ -359,8 +359,8 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 
 ## Profil, rangs et communauté (29/12, cahier en 7 tours ; le tour le plus récent gagne)
 
-- 29/12 — Barre du bas : Accueil, Nutrition, Séance, Explorer, Profil. Profil tout à droite, Explorer prend la place de Progrès. Cinq onglets, jamais six
-- 29/12 — Le Profil a trois parties : Moi, Progrès, Communauté ; il s'ouvre sur Moi
+- 29/12 — Barre du bas : Accueil, Nutrition, Séance, Explorer, Profil. Profil tout à droite, Explorer prend la place de Progrès. Cinq onglets, jamais six — **remplacé le 31/12** (« Rangement », tout en bas)
+- 29/12 — Le Profil a trois parties : Moi, Progrès, Communauté ; il s'ouvre sur Moi — **remplacé le 31/12** (« Rangement », tout en bas)
 - 29/12 — Moi : la carte (photo ou Kettle, prénom, rang) avec la semaine sur une ligne, puis la bonne nouvelle de la semaine avec Kettle ; la roue des réglages en haut à droite (page faite par le chantier de la séance)
 - 29/12 — Progrès : tout l'onglet Progrès d'avant (Corps, Exercices, Séances), sans rien perdre ni raccourcir ; les liens qui ouvraient Progrès ouvrent cette partie
 - 29/12 — Toucher la semaine ouvre le mois : séances, repas notés et records ; un jour touché s'ouvre dessous
@@ -372,3 +372,20 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 29/12 — Rangs facultatifs, on peut les cacher, gratuits, jamais d'après le poids ou les calories (dans l'esprit du 26/12)
 - 29/12 — Kettle et les blasons sont provisoires : ils doivent se remplacer facilement (un seul endroit)
 - 29/12 — Le rang sur l'Accueil : ne rien toucher (l'Accueil change dans une autre conversation)
+
+## Rangement, profil, progrès et communauté (31/12, cahier en 9 tours ; remplace ce qui dit autre chose)
+
+- 31/12 — Barre du bas : Accueil, Nutrition, Séance, Communauté, Explorer. Séance au milieu, Explorer tout à droite, sans couleur spéciale. Tant qu'Amis n'est pas ouvert, Communauté ne s'affiche pas
+- 31/12 — En haut à droite des cinq onglets, toujours dans cet ordre : la cloche, les réglages, la photo (Kettle sans photo). La photo ouvre le profil. Pas de cloche tant qu'elle n'ouvre rien
+- 31/12 — « Séance » et « Progrès », « Journal » et « Cuisine » : de grands mots sur la ligne du titre, à la place de la rangée grise
+- 31/12 — Le profil tient sur une seule page : photo, trois cases (rang, poids, objectif), semaine en barres, « Mes exercices », « Tous mes progrès », « Mes informations » ; la bonne nouvelle avec Kettle reste
+- 31/12 — « Tous mes progrès » : Force, Corps, Séances ; la même page que Progrès dans Séance. Statistiques gratuites. Un maximum estimé est toujours écrit « estimé »
+- 31/12 — Fin de séance : l'écran « Ta séance » (photos, petit mot, records, ce qu'il restait) avant la carte ; la carte garde toujours Kettle, sans sa photo
+- 31/12 — Communauté : Amis, Classement, Défis, Groupes. Un seul bouton « Copier » dans le fil ; « Ajuster » sera Pro et reste caché tant que le Pro n'existe pas
+- 31/12 — « Qui peut voir » : moi, mes amis, tout le monde ; « tout le monde » reste éteint et refusé par le serveur
+- 31/12 — Une séance compte dans un défi à partir de 10 minutes (remplace 15)
+- 31/12 — La diète d'un ami se copie telle quelle (remplace les portions recalculées pour tous, 17/11)
+- 31/12 — Nom libre et identifiant unique ; recherche par l'identifiant
+- 31/12 — Le contenu exact des statistiques sera revu par Vuthy à la toute fin : chaque bloc doit se déplacer ou se retirer facilement
+- 31/12 — Refusé : un troisième onglet dans Nutrition, les amis dans l'accueil, la communauté cachée dans Explorer, choisir ses boutons du bas, le profil en quatre cases, les chiffres comme onglets, Explorer en magazine, un défi au-dessus des onglets
+- 31/12 — Reste à trancher avant d'ouvrir Amis : ce que peuvent faire les 13 à 17 ans. La vraie base et l'ouverture d'Amis attendent son oui
