@@ -1,6 +1,6 @@
 // ===================== LE NOUVEAU RANGEMENT, LOT A (31/12/2026, cahier privé « rangement, profil, progrès et communauté ») =====================
 // Barre du bas : Accueil · Nutrition · Séance · Communauté · Explorer, Séance au milieu, Explorer tout à droite ; plus de Profil.
-// Communauté seulement quand Amis est ouvert (amisOn) : avant, quatre onglets. Nutrition seule ou sport seul : l'onglet de l'autre
+// Communauté est toujours là, même avant l'ouverture d'Amis (demande de Vuthy, 31/12). Nutrition seule ou sport seul : l'onglet de l'autre
 // partie n'est pas là (navTabsHTML, accueil.js). Les boutons gardent leur data-v (pastilles posées par d'autres domaines).
 // En haut à droite de chaque onglet, toujours dans cet ordre et à la même place : la cloche (seulement si elle a quelque chose à
 // montrer), la roue (page Réglages), la photo (le profil ; sans photo, Kettle). Dessin petit, zone à toucher de 44 points.
@@ -11,9 +11,7 @@
 // ---------- la barre du bas ----------
 ICONS.amis = '<circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M15.5 5.2a3 3 0 1 1 0 5.8M17.5 14.8c2 .6 3.2 2.3 3.5 5.2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>';
 function raTabs() {
-  const L = [["home", "Accueil"], ["nutrition", "Nutrition"], ["workout", "Séance"]];
-  if (typeof amisOn === "function" && amisOn()) L.push(["amis", "Communauté"]);
-  L.push(["explore", "Explorer"]); return L;
+  return [["home", "Accueil"], ["nutrition", "Nutrition"], ["workout", "Séance"], ["amis", "Communauté"], ["explore", "Explorer"]];
 }
 function raSetTabs() {
   const L = raTabs(); NAV_TABS.splice(0, NAV_TABS.length, ...L);
@@ -31,8 +29,8 @@ RA_SUB.forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configu
 (function () { const r0 = render; render = function () { const p = S.raPrevT, c = S.tab;
   if (RA_SUB.includes(c)) { if (p === "profile" || p === "progress") S.raSub = NAV_OF[p]; else if (!RA_SUB.includes(p)) S.raSub = null; } else if (c !== "profile" && c !== "progress") S.raSub = null;
   S.raPrevT = c; return r0.apply(this, arguments); }; })();
-// la page Amis : l'onglet Communauté s'il est dans la barre, sinon Explorer (d'où on l'ouvre)
-["amis", "friends"].forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configurable: true, get: () => (typeof amisOn === "function" && amisOn() ? "amis" : "explore") }));
+// la page Amis allume l'onglet Communauté
+["amis", "friends"].forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configurable: true, set() {}, get: () => "amis" }));
 Object.defineProperty(NAV_OF, "profilnut", { enumerable: true, configurable: true, set() {},
   get: () => (S.pnFrom === "today" || S.pnFrom === "fridge" ? NAV_OF[S.pnFrom] : NAV_OF.profile) }); // ce qu'allume la page d'où l'on vient
 ["reglages", "sons", "notifs", "rappel", "unites"].forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configurable: true, get: () => raLit(S.rgOrig) }));
@@ -80,28 +78,31 @@ Object.assign(ACT, {
 })();
 // un mot trop long rapetisse, jamais coupé (allemand, portugais, 320 px, texte en plus gros)
 function raFit() { document.querySelectorAll("#app .tth-w").forEach(w => { w.style.removeProperty("--tth-fs"); w.style.removeProperty("gap"); let f = 30;
-  while (w.scrollWidth > w.clientWidth + 1 && f > 12) { f -= 1; w.style.setProperty("--tth-fs", f + "px"); w.style.gap = Math.max(8, Math.round(f * .47)) + "px"; } }); } // 12 px : italien à 320 px avec la cloche
+  while (w.scrollWidth > w.clientWidth + 1 && f > 12) { f -= 1; w.style.setProperty("--tth-fs", f + "px"); w.style.gap = Math.max(8, Math.round(f * .47)) + "px"; } }); // 12 px : italien à 320 px avec la cloche
+  // la barre du bas a toujours cinq onglets : à 320 px, tous les noms rapetissent ensemble si l'un ne tient pas
+  const n = document.getElementById("nav"), B = n ? [...n.querySelectorAll("button")] : []; if (!B.length) return;
+  B.forEach(b => b.style.removeProperty("font-size")); let f = parseFloat(getComputedStyle(B[0]).fontSize);
+  while (B.some(b => b.scrollWidth > b.clientWidth) && f > 8) { f -= .5; B.forEach(b => b.style.setProperty("font-size", f + "px")); } }
 (function () { const r0 = render; render = function () { const x = r0.apply(this, arguments); try { raFit(); } catch (e) {}
   requestAnimationFrame(() => { try { raFit(); } catch (e) {} }); return x; }; })();
 addEventListener("resize", () => { try { raFit(); } catch (e) {} });
 
-// ---------- le geste retour (glisser vers la droite) dans les pages sans onglet : profil, Mes progrès, Amis, Réglages ----------
+// ---------- le geste retour (glisser vers la droite) dans les pages sans onglet : profil, Mes progrès, Réglages ----------
 // (elles ne sont plus dans SWIPE_TABS : glisser ne doit pas changer d'onglet, mais faire comme « ‹ »)
 function raBack() {
   const t = S.tab;
   if (t === "profile") { if (S.pfSub) return (S.pfSub === "rangs" && ACT.rgBack ? ACT.rgBack : ACT.pfBack)(); return ACT.ppBackProfil && ACT.ppBackProfil(); }
   if (t === "progress") { if (S.progSub) { S.progSub = null; render(); window.scrollTo(0, 0); return; } return ACT.ppBackProg && ACT.ppBackProg(); }
   if (t === "reglages") return ACT.rglBack();
-  if (t === "amis" && !NAV_TABS.some(x => x[0] === "amis")) return ACT.tab({ dataset: { v: "explore" } });
 }
-const RA_BACK = ["profile", "progress", "reglages", "amis"];
+const RA_BACK = ["profile", "progress", "reglages"];
 // une rangée qui défile de côté, un champ, un dessin 3D : le doigt leur appartient (comme swipeBlocked, extras.js, sans sa liste d'onglets)
 function raBlocked(t) { for (let el = t; el && el !== document.body; el = el.parentElement) {
   if (el.id === "scene3d" || el.tagName === "CANVAS" || el.id === "nav" || /INPUT|TEXTAREA|SELECT/.test(el.tagName)) return true;
   const cs = getComputedStyle(el); if (/(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 4) return true; } return false; }
 const RB = { on: false };
 document.addEventListener("touchstart", e => { const p = e.touches[0];
-  RB.on = e.touches.length === 1 && !S.sheet && RA_BACK.includes(S.tab) && !(S.tab === "amis" && NAV_TABS.some(x => x[0] === "amis")) && !(p.clientX > 28 && raBlocked(e.target));
+  RB.on = e.touches.length === 1 && !S.sheet && RA_BACK.includes(S.tab) && !(p.clientX > 28 && raBlocked(e.target));
   if (RB.on) { RB.x = p.clientX; RB.y = p.clientY; RB.t = performance.now(); RB.dx = 0; RB.drag = false; } }, { passive: true });
 document.addEventListener("touchmove", e => { if (!RB.on) return; const dx = e.touches[0].clientX - RB.x, dy = e.touches[0].clientY - RB.y;
   if (!RB.drag) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { RB.on = false; return; } if (dx > 14 && dx > 1.3 * Math.abs(dy)) RB.drag = true; else return; }

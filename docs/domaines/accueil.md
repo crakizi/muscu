@@ -46,7 +46,7 @@ Nouvelles actions : `homeOpenW`, `homeSeaFold` (`S.homeSeaOpen`), `homeMacs` (`S
 - **App iPhone** : tout passe par la page web (pas d'écran natif nouveau). La feuille d'ajout d'un repas sur un autre jour est celle du web, sur le bon jour. La ligne des repas d'un autre jour n'y ouvre pas le Journal (le Journal natif s'ouvre toujours sur aujourd'hui, voir § 7).
 
 ## 2 quinquies. Nouveau rangement, lot A (31/12/2026, cahier « rangement, profil, progrès et communauté » ; maquettes 01, 02, 03, 12, 13)
-- **Barre du bas** : Accueil · Nutrition · Séance · Communauté · Explorer, plus de Profil. Communauté seulement quand Amis est ouvert (`amisOn()`), sinon 4 onglets. En Nutrition seule ou sport seul, l'onglet de l'autre partie n'est pas là. Les boutons gardent leur `data-v` (pastilles d'Amis).
+- **Barre du bas** : Accueil · Nutrition · Séance · Communauté · Explorer, plus de Profil. Communauté est toujours là (31/12) ; avant l'ouverture d'Amis, elle dit « Bientôt, ajoute tes amis » (`communautebientot.js`). En Nutrition seule ou sport seul, l'onglet de l'autre partie n'est pas là. Les boutons gardent leur `data-v` (pastilles d'Amis).
 - **En haut à droite de chaque onglet**, toujours dans cet ordre et au même bord droit : cloche (seulement si `homeBellItems()` n'est pas vide), roue (Réglages), photo (le profil ; Kettle tant qu'il n'y a pas de photo). Zones de 44 px. Code : `dev/src/rangement.js` (`topIconsHTML`, `tabHeadHTML`), chargé en dernier.
 - **Grands titres** : « Journal · Cuisine » (Nutrition) et « Séance · Progrès » remplacent la rangée grise et le titre « Séance ». Le mot ouvert en gros avec un trait, l'autre pâle ; un mot trop long rapetisse (jamais coupé). « Progrès » ouvre `openProgres()` (lot B).
 - **Le ‹** du profil, de Mes progrès et des Réglages revient à l'onglet d'où l'on vient ; cet onglet reste allumé dans la barre.
@@ -58,7 +58,7 @@ Nouvelles actions : `homeOpenW`, `homeSeaFold` (`S.homeSeaOpen`), `homeMacs` (`S
   - Profil › Progrès → « Progrès » à côté de « Séance » ;
   - rangée grise Journal | Cuisine → grands mots ;
   - titre « Séance » → « Séance · Progrès » ;
-  - Amis → onglet Communauté (quand Amis est ouvert).
+  - Amis → onglet Communauté.
 - Test : `dev/testrangement.py` (barre, icônes, ordre, 44 px, titres, retours, pont, 390, 360 et 320 px, allemand, portugais, texte plus gros, sombre, hors ligne).
 
 ## 2. L'écran d'avant le 30/12 (maquette « ★ C revue · accueil complet », validée par Vuthy le 04/12)

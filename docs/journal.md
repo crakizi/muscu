@@ -3,6 +3,13 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 31/12/2026 — L'onglet Communauté se voit toujours (Coordination, **en ligne**, version `1798718023`)
+- **Corrigé par Vuthy** : il n'a jamais demandé de cacher cet onglet. La barre a toujours cinq onglets : Accueil, Nutrition, Séance, Communauté, Explorer. En nutrition seule ou sport seul, seul l'onglet de l'autre partie manque.
+- **Avant l'ouverture d'Amis** : Amis, Classement, Défis et Groupes en haut, Kettle, « Bientôt, ajoute tes amis », une phrase par onglet, aucun bouton mort. Fichier `dev/src/communautebientot.js`, mis dans la page seulement sans la partie Amis : toujours aucun appel d'Amis.
+- Les noms de la barre rapetissent ensemble s'ils ne tiennent pas (320 px, séance en cours en italien). 18 textes traduits, relus par deux agents.
+- **Décisions notées** : Amis dès 16 ans, date de naissance à l'activation, recherche sans le prénom (`questions-tranchees.md`). Pas encore codées. La vraie base et l'ouverture attendent le oui de Vuthy.
+- **Tests** : nouveau `testonglet.py` ; les anciens tests qui attendaient quatre onglets sont mis à jour.
+
 ## 31/12/2026 — Muscu : l'échauffement et la semaine légère, lot 5 (branche `claude/seance-reglages`, **pas publié**)
 - **Échauffement** : une ligne en haut de la séance à la place de la case, une liste adaptée aux muscles et au lieu du jour, un minuteur qui passe d'un mouvement à l'autre. Une croix le cache pour aujourd'hui.
 - **Semaine légère** (on ne dit plus « décharge ») : une petite carte sur l'Accueil, une grande dans l'onglet Séance, avec les vrais chiffres ; 7 jours, mêmes kilos, moitié moins de séries ; possible pour un seul jour ; réglable.

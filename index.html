@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-v6BV2lMCemRz9IhCvlNw1CCaYUGSbW56ih4WNNUfd3w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1jCamb9o3lmiapv9kebHRmD7XWMHYMP5kI7mM+tCkW4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -133,7 +133,7 @@ body:has(#restBar) .toast{bottom:calc(152px + env(safe-area-inset-bottom))}
 .ktab span{font-size:28px}.ktab.on{border-color:var(--acc);background:var(--grad,var(--acc));color:#fff}
 #app.swiping{will-change:transform}
 
-nav.tabs button{min-width:0;flex:1;padding:6px 2px;font-size:10.5px}nav.tabs button.scanbtn{flex:1.1}
+nav.tabs button{min-width:0;flex:1;padding:6px 2px;font-size:10.5px;white-space:nowrap}nav.tabs button.scanbtn{flex:1.1}
 .avatar{width:58px;height:58px;border-radius:50%;background:var(--grad,var(--acc));color:#fff;font-size:26px;font-weight:800;display:grid;place-items:center;flex:none}
 .pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;text-align:center}.pstats div{background:var(--chip);border-radius:12px;padding:8px 2px}.pstats b{display:block;font-size:18px}.pstats span{font-size:11px;color:var(--mut)}
 
@@ -844,7 +844,6 @@ span.pfc{color:var(--mut);cursor:default}
 .pfi{width:28px;height:28px;flex:none;display:grid;place-items:center;color:var(--u-deep,var(--txt))}.pfi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pfcal [data-act=pfNav]{min-width:44px;min-height:44px;font-size:24px;font-weight:700;color:var(--u-deep,var(--txt));background:var(--chip);border-radius:50%;padding:0}
 .pfcal [data-act=pfNav]:disabled{opacity:.3}
-.pfsoon{text-align:center}.pfsoon .pfk{margin:0 auto 6px}
 html.dark .pfd.on,html.dark .pfc.ses b,html.dark .pfl.ses{background:var(--u-accent,var(--accent));color:#fff}html.dark .pfi,html.dark .pfcal [data-act=pfNav]{color:var(--txt)}
 .rgrow{display:flex;align-items:center;gap:12px}
 /* blason sans réseau : une forme simple d'écusson, couleur du rang, avec son nom */
@@ -2140,8 +2139,8 @@ html[data-ds][data-ds-style=c] .pppage .ds-hero .ppsets span.on{background:var(-
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798708826";
-const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "0b00a63739", "de": "bf0bb4b076", "en-GB.contenu": "784d4a71a5", "en-GB": "36031f44b6", "en.contenu": "9369466031", "en": "58b377a535", "es-MX.contenu": "8dbf547827", "es-MX": "29f6bf05b5", "es.contenu": "9a00d5dcf6", "es": "4d363c5751", "it.contenu": "ff7ee7adc3", "it": "5ce0874fcd", "pt.contenu": "1a47716940", "pt": "680c3c329a"};
+const BUILD_VERSION = "1798718023";
+const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "0b00a63739", "de": "3d404ce398", "en-GB.contenu": "784d4a71a5", "en-GB": "36031f44b6", "en.contenu": "9369466031", "en": "43a71dd4e4", "es-MX.contenu": "8dbf547827", "es-MX": "d5b38c2812", "es.contenu": "9a00d5dcf6", "es": "21829c82ab", "it.contenu": "ff7ee7adc3", "it": "39d5767ab8", "pt.contenu": "1a47716940", "pt": "8fbdaa73d4"};
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -12472,7 +12471,7 @@ function exploreBodyHTML() {
 function viewExplore() {
   return `${statusBanner()}${typeof tabHeadHTML === "function" ? tabHeadHTML("Explorer") : "<h1>Explorer</h1>"}
     <div class="xsearch"><input id="xq" type="search" placeholder="Programmes, diètes, recettes…" value="${esc(S.xq || "")}" autocomplete="off" enterkeyhint="search"></div>
-    <div id="xres">${exploreBodyHTML()}</div>`; // plus de lien « Amis » (rangement lot A, 31/12) : l'onglet Communauté arrive quand Amis est ouvert
+    <div id="xres">${exploreBodyHTML()}</div>`; // plus de lien « Amis » (rangement lot A, 31/12) : l'onglet Communauté est dans la barre
 }
 document.addEventListener("input", e => { if (e.target && e.target.id === "xq") { S.xq = e.target.value; const r = document.getElementById("xres"); if (r) r.innerHTML = exploreBodyHTML(); } });
 
@@ -21046,8 +21045,7 @@ const PF_SUBS = { mois: () => pfMoisHTML() }; // sous-pages de Moi (S.pfSub) ; r
   if (vA) viewAmis = function () {
     const h = vA.apply(this, arguments); if (S.tab !== "amis") return h;
     return h.replace(/<div class="row" style="gap:6px;align-items:center"><button class="ghost amback"[^>]*>‹<\/button><h1 style="margin:0">Amis<\/h1><\/div>/, "<span></span>")
-      .replace('<div class="row between amhead">', pfHeadHTML("amis") + '<div class="row between amhead">')
-      .replace(/<div class="card amempty">[\s\S]*$/, m => amisOn() ? m : `<div class="card amempty pfsoon">${pfKettle("big")}<p><b>La communauté arrive bientôt</b></p><p class="xs mut">Tu pourras partager tes séances et tes recettes avec tes amis.</p></div>`);
+      .replace('<div class="row between amhead">', pfHeadHTML("amis") + '<div class="row between amhead">');
   };
   tabResolve = function () { const v = tR.apply(this, arguments); if (v === "profile") S.pfSub = null; return v; };
 })();
@@ -21576,6 +21574,54 @@ if (typeof dsAfter === "function") (function () { const d0 = dsAfter; dsAfter = 
   if (n && !n.classList.contains("ds-hero")) { document.querySelectorAll("#app .ds-hero").forEach(e => e.classList.remove("ds-hero")); n.classList.add("ds-now", "ds-hero"); void n.offsetHeight; n.classList.remove("ds-now"); }
   return r; }; })();
 
+// ===================== COMMUNAUTÉ, AVANT L'OUVERTURE D'AMIS (31/12/2026, demande de Vuthy : l'onglet se voit toujours) =====================
+// Mis dans la page seulement quand la partie Amis n'y est pas (build.py) : le jour où elle y est, communaute.js prend sa place.
+// Les quatre petits onglets Amis · Classement · Défis · Groupes, Kettle, et une phrase par onglet pour dire à quoi ça sert.
+// Aucun appel au serveur, aucune donnée écrite, aucun bouton qui ne marche pas : on passe seulement d'un onglet à l'autre.
+// « Je m'en sers pour » : nutrition seule ne parle pas de séances, sport seul ne parle pas de recettes.
+const CM_TABS = [["amis", "Amis"], ["classement", "Classement"], ["defis", "Défis"], ["groupes", "Groupes"]];
+const CM_IC = { // mêmes dessins que communaute.js
+  amis: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 14.4c2.6.2 4.3 2 4.8 4.8"/>',
+  classement: '<path d="M4 20h16"/><path d="M9.5 20V9h5v11"/><path d="M4.5 20v-6h5"/><path d="M14.5 20v-8h5v8"/>',
+  defis: '<path d="M5 4l6 8M19 4l-6 8"/><circle cx="12" cy="16" r="4.2"/><path d="M12 14.2v3.6M10.4 16h3.2"/>',
+  groupes: '<circle cx="12" cy="7.5" r="2.8"/><circle cx="5.5" cy="11" r="2.3"/><circle cx="18.5" cy="11" r="2.3"/><path d="M7.5 20c.5-3 2.3-4.8 4.5-4.8s4 1.8 4.5 4.8"/><path d="M2 19c.3-2 1.5-3.4 3.3-3.6M22 19c-.3-2-1.5-3.4-3.3-3.6"/>'
+};
+const cmSvg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${CM_IC[k]}</svg>`;
+// par onglet : le titre, la phrase, et la ligne courte de la liste (onglet Amis)
+function cbTexts() {
+  const M = typeof appMode === "function" ? appMode() : "both";
+  return {
+    amis: ["Bientôt, ajoute tes amis", M === "nutri" ? "Vos recettes, au même endroit." : M === "muscu" ? "Vos séances, au même endroit." : "Vos séances et vos recettes, au même endroit."],
+    classement: ["Bientôt, le classement", M === "nutri" ? "Chaque semaine, tu verras les jours notés de tes amis à côté des tiens." : "Chaque semaine, tu verras les séances de tes amis à côté des tiennes.", "Ta semaine face à tes amis"],
+    defis: ["Bientôt, les défis", "Vous choisirez un objectif à deux ou à plusieurs, et vous le suivrez ensemble.", "Un objectif à deux ou à plusieurs"],
+    groupes: ["Bientôt, les groupes", M === "nutri" ? "Tu réuniras tes amis pour vous motiver et partager vos recettes." : "Tu réuniras tes amis pour vous motiver et partager vos séances.", M === "nutri" ? "Se motiver ensemble" : "S'entraîner ensemble"]
+  };
+}
+function cbView() {
+  const T = cbTexts(), t = T[S.cmT] ? S.cmT : "amis";
+  const tabs = `<div class="cmtabs" role="tablist">${CM_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === t}" class="cmtab${k === t ? " on" : ""}" id="cmt-${k}" data-act="cmTab" data-v="${k}">${cmSvg(k)}<span>${l}</span></button>`).join("")}</div>`;
+  const list = t !== "amis" ? "" : `<div class="card cbl">${CM_TABS.slice(1).map(([k, l]) => `<button class="cbr" data-act="cmTab" data-v="${k}">${cmSvg(k)}<span><b>${l}</b><small>${T[k][2]}</small></span></button>`).join("")}</div>`;
+  return pfHeadHTML("amis") + tabs + `<div class="cmpage" role="tabpanel" aria-labelledby="cmt-${t}"><div class="card cmhello">${pfKettle("big")}<h2 class="b cmht">${T[t][0]}</h2><p class="sm mut">${T[t][1]}</p></div>${list}</div>`;
+}
+(function () { const v0 = viewAmis; viewAmis = function () { return S.tab === "amis" && !amisOn() ? cbView() : v0.apply(this, arguments); }; })();
+ACT.cmTab = el => { S.cmT = el.dataset.v; render(); window.scrollTo(0, 0); const b = document.getElementById("cmt-" + S.cmT); if (b) b.focus({ preventScroll: true }); }; // le clavier et le lecteur d'écran restent sur l'onglet choisi
+(function () {
+  const st = document.createElement("style"); st.id = "cbcss";
+  st.textContent = `
+.cmtabs{display:flex;gap:4px;margin:4px 0 0;padding:0 4px;position:relative;z-index:1}
+.cmtab{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;border-radius:14px 14px 0 0;background:transparent;color:var(--mut);font-size:12px;font-weight:600;min-height:56px;border:1px solid transparent;border-bottom:0}
+.cmtab svg,.cbr svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cmtab.on{background:var(--card);color:var(--txt);border-color:var(--line);margin-bottom:-1px;padding-bottom:8px}
+.cmpage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+.cmtabs:has(.cmtab.on:first-child)+.cmpage{border-top-left-radius:0}.cmtabs:has(.cmtab.on:last-child)+.cmpage{border-top-right-radius:0}
+.cmpage .card{box-shadow:none;background:var(--bg);border-color:var(--line)}.cmpage .card:last-child{margin-bottom:0}
+.cmhello{text-align:center;padding:18px 14px 22px}.cmhello .pfk{display:block;margin:0 auto 8px;height:150px;width:auto}.cmht{font-size:18px;margin:4px 0;color:var(--txt)}.cmhello .sm{margin:6px 0 0}
+.cbl{padding:2px 16px}.cbr{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 0;background:none;border:0;border-radius:0;color:var(--txt);text-align:left}
+.cbr+.cbr{border-top:1px solid var(--line)}.cbr b,.cbr small{display:block}.cbr b{font-size:16px}.cbr small{font-size:13px;font-weight:400;color:var(--mut);margin-top:2px}
+@media(max-width:340px){.cmtab{font-size:11px}.cmtabs{gap:0;padding:0}}
+`; document.head.appendChild(st);
+})();
+
 // ===================== PENDANT LA SÉANCE (lot 4 du cahier « la séance et les réglages », 30/12/2026) =====================
 // « C'est pris ? » (faire plus tard, haltères, autre exercice), « Juste aujourd'hui », le petit carnet, « La prochaine fois »,
 // le repos en grand, moins de temps, finir en 10 minutes, les exercices gardés.
@@ -22003,7 +22049,7 @@ const PDX = {
 
 // ===================== LE NOUVEAU RANGEMENT, LOT A (31/12/2026, cahier privé « rangement, profil, progrès et communauté ») =====================
 // Barre du bas : Accueil · Nutrition · Séance · Communauté · Explorer, Séance au milieu, Explorer tout à droite ; plus de Profil.
-// Communauté seulement quand Amis est ouvert (amisOn) : avant, quatre onglets. Nutrition seule ou sport seul : l'onglet de l'autre
+// Communauté est toujours là, même avant l'ouverture d'Amis (demande de Vuthy, 31/12). Nutrition seule ou sport seul : l'onglet de l'autre
 // partie n'est pas là (navTabsHTML, accueil.js). Les boutons gardent leur data-v (pastilles posées par d'autres domaines).
 // En haut à droite de chaque onglet, toujours dans cet ordre et à la même place : la cloche (seulement si elle a quelque chose à
 // montrer), la roue (page Réglages), la photo (le profil ; sans photo, Kettle). Dessin petit, zone à toucher de 44 points.
@@ -22014,9 +22060,7 @@ const PDX = {
 // ---------- la barre du bas ----------
 ICONS.amis = '<circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M15.5 5.2a3 3 0 1 1 0 5.8M17.5 14.8c2 .6 3.2 2.3 3.5 5.2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>';
 function raTabs() {
-  const L = [["home", "Accueil"], ["nutrition", "Nutrition"], ["workout", "Séance"]];
-  if (typeof amisOn === "function" && amisOn()) L.push(["amis", "Communauté"]);
-  L.push(["explore", "Explorer"]); return L;
+  return [["home", "Accueil"], ["nutrition", "Nutrition"], ["workout", "Séance"], ["amis", "Communauté"], ["explore", "Explorer"]];
 }
 function raSetTabs() {
   const L = raTabs(); NAV_TABS.splice(0, NAV_TABS.length, ...L);
@@ -22034,8 +22078,8 @@ RA_SUB.forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configu
 (function () { const r0 = render; render = function () { const p = S.raPrevT, c = S.tab;
   if (RA_SUB.includes(c)) { if (p === "profile" || p === "progress") S.raSub = NAV_OF[p]; else if (!RA_SUB.includes(p)) S.raSub = null; } else if (c !== "profile" && c !== "progress") S.raSub = null;
   S.raPrevT = c; return r0.apply(this, arguments); }; })();
-// la page Amis : l'onglet Communauté s'il est dans la barre, sinon Explorer (d'où on l'ouvre)
-["amis", "friends"].forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configurable: true, get: () => (typeof amisOn === "function" && amisOn() ? "amis" : "explore") }));
+// la page Amis allume l'onglet Communauté
+["amis", "friends"].forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configurable: true, set() {}, get: () => "amis" }));
 Object.defineProperty(NAV_OF, "profilnut", { enumerable: true, configurable: true, set() {},
   get: () => (S.pnFrom === "today" || S.pnFrom === "fridge" ? NAV_OF[S.pnFrom] : NAV_OF.profile) }); // ce qu'allume la page d'où l'on vient
 ["reglages", "sons", "notifs", "rappel", "unites"].forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configurable: true, get: () => raLit(S.rgOrig) }));
@@ -22083,28 +22127,31 @@ Object.assign(ACT, {
 })();
 // un mot trop long rapetisse, jamais coupé (allemand, portugais, 320 px, texte en plus gros)
 function raFit() { document.querySelectorAll("#app .tth-w").forEach(w => { w.style.removeProperty("--tth-fs"); w.style.removeProperty("gap"); let f = 30;
-  while (w.scrollWidth > w.clientWidth + 1 && f > 12) { f -= 1; w.style.setProperty("--tth-fs", f + "px"); w.style.gap = Math.max(8, Math.round(f * .47)) + "px"; } }); } // 12 px : italien à 320 px avec la cloche
+  while (w.scrollWidth > w.clientWidth + 1 && f > 12) { f -= 1; w.style.setProperty("--tth-fs", f + "px"); w.style.gap = Math.max(8, Math.round(f * .47)) + "px"; } }); // 12 px : italien à 320 px avec la cloche
+  // la barre du bas a toujours cinq onglets : à 320 px, tous les noms rapetissent ensemble si l'un ne tient pas
+  const n = document.getElementById("nav"), B = n ? [...n.querySelectorAll("button")] : []; if (!B.length) return;
+  B.forEach(b => b.style.removeProperty("font-size")); let f = parseFloat(getComputedStyle(B[0]).fontSize);
+  while (B.some(b => b.scrollWidth > b.clientWidth) && f > 8) { f -= .5; B.forEach(b => b.style.setProperty("font-size", f + "px")); } }
 (function () { const r0 = render; render = function () { const x = r0.apply(this, arguments); try { raFit(); } catch (e) {}
   requestAnimationFrame(() => { try { raFit(); } catch (e) {} }); return x; }; })();
 addEventListener("resize", () => { try { raFit(); } catch (e) {} });
 
-// ---------- le geste retour (glisser vers la droite) dans les pages sans onglet : profil, Mes progrès, Amis, Réglages ----------
+// ---------- le geste retour (glisser vers la droite) dans les pages sans onglet : profil, Mes progrès, Réglages ----------
 // (elles ne sont plus dans SWIPE_TABS : glisser ne doit pas changer d'onglet, mais faire comme « ‹ »)
 function raBack() {
   const t = S.tab;
   if (t === "profile") { if (S.pfSub) return (S.pfSub === "rangs" && ACT.rgBack ? ACT.rgBack : ACT.pfBack)(); return ACT.ppBackProfil && ACT.ppBackProfil(); }
   if (t === "progress") { if (S.progSub) { S.progSub = null; render(); window.scrollTo(0, 0); return; } return ACT.ppBackProg && ACT.ppBackProg(); }
   if (t === "reglages") return ACT.rglBack();
-  if (t === "amis" && !NAV_TABS.some(x => x[0] === "amis")) return ACT.tab({ dataset: { v: "explore" } });
 }
-const RA_BACK = ["profile", "progress", "reglages", "amis"];
+const RA_BACK = ["profile", "progress", "reglages"];
 // une rangée qui défile de côté, un champ, un dessin 3D : le doigt leur appartient (comme swipeBlocked, extras.js, sans sa liste d'onglets)
 function raBlocked(t) { for (let el = t; el && el !== document.body; el = el.parentElement) {
   if (el.id === "scene3d" || el.tagName === "CANVAS" || el.id === "nav" || /INPUT|TEXTAREA|SELECT/.test(el.tagName)) return true;
   const cs = getComputedStyle(el); if (/(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 4) return true; } return false; }
 const RB = { on: false };
 document.addEventListener("touchstart", e => { const p = e.touches[0];
-  RB.on = e.touches.length === 1 && !S.sheet && RA_BACK.includes(S.tab) && !(S.tab === "amis" && NAV_TABS.some(x => x[0] === "amis")) && !(p.clientX > 28 && raBlocked(e.target));
+  RB.on = e.touches.length === 1 && !S.sheet && RA_BACK.includes(S.tab) && !(p.clientX > 28 && raBlocked(e.target));
   if (RB.on) { RB.x = p.clientX; RB.y = p.clientY; RB.t = performance.now(); RB.dx = 0; RB.drag = false; } }, { passive: true });
 document.addEventListener("touchmove", e => { if (!RB.on) return; const dx = e.touches[0].clientX - RB.x, dy = e.touches[0].clientY - RB.y;
   if (!RB.drag) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { RB.on = false; return; } if (dx > 14 && dx > 1.3 * Math.abs(dy)) RB.drag = true; else return; }

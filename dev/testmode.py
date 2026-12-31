@@ -84,7 +84,7 @@ async def main():
       week0 = await J("document.querySelector('.hweek').outerHTML")
       check("Les deux : semaine = séance faite, sport, raté", await J("[...document.querySelectorAll('.hday')].slice(0, 4).map(b => ['done', 'sport', 'miss'].find(c => b.classList.contains(c)) || '')") == ["done", "sport", "miss", ""])
       check("Les deux : Stats du jour à 3 cases (lot 3 : pas, kcal, eau au départ)", await J("[...document.querySelectorAll('.hst-c')].map(c => c.dataset.k)") == ["pas", "kcal", "eau"])
-      check("Les deux : barre du bas à 4 onglets, sans Profil (rangement lot A, 31/12 ; Communauté quand Amis est ouvert)", await nav() == ["Accueil", "Nutrition", "Séance", "Explorer"], await nav())
+      check("Les deux : barre du bas à 5 onglets, Communauté toujours là, sans Profil (31/12)", await nav() == ["Accueil", "Nutrition", "Séance", "Communauté", "Explorer"], await nav())
       for bad in ["xyz", None, ""]:
         await setMode(bad); await home()
         check(f"réglage inconnu ({bad!r}) : « Les deux »", await J("appMode()") == "both" and await J("(() => { const c = document.querySelector('#app').cloneNode(true); c.querySelectorAll('.hrec-ph').forEach(e => e.innerHTML = ''); return c.innerHTML; })()") == html0)
@@ -110,7 +110,7 @@ async def main():
       await home()
       check("Nutrition : semaine, nutrition, raccourcis, Stats, à finir vite, Pour toi, Ta semaine (ni séance, ni records)", await order() == ORDER["nutri"], await order())
       check("Nutrition : pas de ligne « pas faite »", await pg.locator(".hmiss").count() == 0)
-      check("Nutrition : rien de la Séance, ni onglet (§ 9 du 29/12)", await nav() == ["Accueil", "Nutrition", "Explorer"], await nav())
+      check("Nutrition : rien de la Séance, ni onglet (§ 9 du 29/12)", await nav() == ["Accueil", "Nutrition", "Communauté", "Explorer"], await nav())
       st = await J("[...document.querySelectorAll('.hday')].map(b => [b.dataset.v, ['done', 'sport', 'miss', 'nut'].filter(c => b.classList.contains(c)).join()])")
       check("Nutrition : un jour marqué = repas notés (lun., mar., jeu., aujourd'hui), ni séance, ni sport, ni raté ; samedi prévu pas marqué",
             st == [[MON, "nut"], [TUE, "nut"], [WED, ""], [THU, "nut"], [FRI, "nut"], [SAT, ""], ["2026-12-06", ""]], st)
@@ -151,7 +151,7 @@ async def main():
       # ===== Muscu =====
       await setMode("muscu"); await home()
       check("Muscu : semaine, séance, raccourcis, Stats, Pour toi, Ta semaine, records (ni nutrition, ni à finir vite)", await order() == ORDER["muscu"], await order())
-      check("Muscu : rien de la Nutrition, ni onglet (§ 9 du 29/12)", await nav() == ["Accueil", "Séance", "Explorer"], await nav())
+      check("Muscu : rien de la Nutrition, ni onglet (§ 9 du 29/12)", await nav() == ["Accueil", "Séance", "Communauté", "Explorer"], await nav())
       check("Muscu : semaine comme « Les deux » (séances, sport, ratés)", await J("document.querySelector('.hweek').outerHTML") == week0)
       check("Muscu : Stats du jour à 3 cases", await J("[...document.querySelectorAll('.hst-c')].map(c => c.dataset.k)") == ["pas", "kcal", "eau"])
       wkm = await J("[...document.querySelectorAll('.hwk-c')].map(c => [c.querySelector('.hwk-l').textContent, c.querySelector('.hwk-v').textContent, c.querySelector('.hwk-s').textContent])")
