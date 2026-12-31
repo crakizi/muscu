@@ -482,7 +482,7 @@ html.dark .msverif{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix
 .svkey{height:46px;background:var(--card);color:var(--txt);border-radius:8px;font-size:22px;font-weight:500;padding:0}.svkey.sm{font-size:16px;font-weight:700}.svkey.dim{opacity:.35}
 .svkey.go{background:var(--action,var(--mus-deep));color:var(--on-action,#fff)}.svkey:active{background:var(--line)}
 .svundo{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;max-width:528px;margin:0 auto;display:flex;align-items:center;background:var(--txt);color:var(--bg);border-radius:var(--r-md,12px);padding:12px 16px;font-weight:600}
-.svundo span{flex:1}.svundo button{background:none;color:var(--bg);font-weight:800;padding:0 0 0 12px}
+.svundo span{flex:1}.svundo button{background:none;color:var(--bg);font-weight:800;padding:0 0 0 12px;min-height:44px;margin:-8px 0}
 body:has(.svpad) .svundo{bottom:350px}body:has(.svpad) .restbar{bottom:342px}
 /* « Annuler » au-dessus de la barre de repos ou du chrono quand elle est là (sinon la barre le cache), comme sur l'iPhone (19/12) */
 body:has(.restbar) .svundo{bottom:calc(160px + env(safe-area-inset-bottom))}body:has(.svpad):has(.restbar) .svundo{bottom:418px}

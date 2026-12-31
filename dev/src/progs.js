@@ -101,7 +101,7 @@ function progNext() {
 }
 // durée habituelle d'une séance (min) : la moyenne de tes 5 dernières (sans les pauses), sinon l'estimation du modèle ; null si inconnue
 function progSesMin(name) {
-  const ws = workouts().filter(w => !w.live && wSes(w) === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
+  const ws = workouts().filter(w => !w.live && !w.light && wSes(w) === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
   const t = progCur()[name] || program()[name];
   return ws.length ? Math.max(5, Math.round(ws.reduce((a, b) => a + b, 0) / ws.length / 3e5) * 5) : t && (t.ex || []).length ? progEstMin(t) : null;
 }
@@ -265,7 +265,7 @@ function progRirOff() { const lw = liveWorkout(); if (lw && lw.rirOn != null) re
 // repère de la série : « Série 2/4 · dégressive 10-12 » si la séance du programme le précise
 function progSetHint(w, id, nW) {
   const t = (program()[w.name] || {}), plan = t.plan && t.plan[id], base = (t.ex || []).includes(id) ? planSets(t, id) : 0;
-  const tot = base ? (isDeload() ? prDeloadSets(base) : base) + ((w.extra && w.extra[id]) || 0) : 0; // + séries à rattraper (livraison C)
+  const tot = base ? (isDeload() ? slSets(base, id) : base) + ((w.extra && w.extra[id]) || 0) : 0; // + séries à rattraper (livraison C)
   const p0 = plan && plan.filter(x => x.t !== "w")[nW], p = p0 && { t: p0.t, r: prWave(p0.r, progWeekNow(), progAdv().wave) }, rr = repRange(id); // « Progressif » décale aussi la série par série
   const nwu = plan && !nW ? plan.filter(x => x.t === "w").length : 0, wu = nwu ? ` · ${nwu} échauffement${nwu > 1 ? "s" : ""} prévu${nwu > 1 ? "s" : ""}` : "";
   return `${tot ? `/${tot}` : ""}${p && p.t === "d" ? ` · dégressive ${p.r[0]}-${p.r[1]}` : p && (p.r[0] !== rr[0] || p.r[1] !== rr[1]) ? ` · ${p.r[0]}-${p.r[1]} reps` : ""}${wu}`;
@@ -327,7 +327,7 @@ function progSeanceHTML() {
   const chip = `<button class="pchip" data-act="tab" data-v="progs" aria-label="Changer de programme : ${esc(I.name)}">${esc(I.name)}${I.week ? ` · semaine ${I.week}` : ""} ⌄</button>`;
   const hero = nx ? `<div class="card phero" data-u="muscu"><div class="psup">${nx.rest ? `Repos aujourd'hui · prochaine séance ${nx.rest === 1 ? "demain" : JOURS_LONG[(new Date().getDay() + nx.rest) % 7]}` : "Prochaine séance"}</div>
       <div class="pname">${esc(nx.name)}</div><div class="psub">${nx.ex} exercice${nx.ex > 1 ? "s" : ""}${nx.min ? ` · ~${nx.min} min` : ""}${I.week ? ` · semaine ${I.week}` : ""}</div>
-      ${I.deload ? `<div class="psub">🔋 Semaine de décharge : environ moitié moins de séries</div>` : ""}
+      ${I.deload ? `<div class="psub">Semaine légère : ${slWhat()}</div>` : ""}
       <button class="pgo" data-act="startW" data-v="${esc(nx.name)}">Commencer</button></div>`
     : `<div class="card"><p class="sm">Ton programme n'a pas encore d'exercice.</p><button style="width:100%" data-act="tab" data-v="progs">Mes programmes</button></div>`;
   const chg = S.pChg ? `<div class="pchg">${Object.keys(program()).map(n => `<button class="sec" data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : "";
@@ -405,11 +405,11 @@ function progEditHTML() {
     <details class="padv" ${S.peAdvOpen ? "open" : ""}><summary data-act="peAdvT" class="hsec">Réglages avancés ▾</summary>
       <div class="plist">
         <div class="prow-in"><div class="grow"><div class="b sm">Noter le RIR</div><div class="xs mut">reps en réserve après chaque série</div></div>${tg("rirOn", A.rirOn === true)}</div>
-        <div class="prow-in"><div class="grow"><div class="b sm">Décharge</div><div class="xs mut">une semaine légère : ~moitié moins de séries, mêmes charges</div></div>${tg("deload", A.deload)}</div>
+        <div class="prow-in"><div class="grow"><div class="b sm">Semaine légère</div><div class="xs mut">environ moitié moins de séries, mêmes charges</div></div>${tg("deload", A.deload)}</div>
         ${A.deload ? `<div class="prow-in"><span class="sm grow">toutes les</span><div class="pstep"><button data-act="peEvery" data-v="-1" aria-label="Moins">−</button><b>${esc(A.every)}</b><button data-act="peEvery" data-v="1" aria-label="Plus">＋</button></div><span class="sm">semaines</span></div>` : ""}
         <div class="prow-in"><div class="grow"><div class="b sm">Reps chaque semaine</div><div class="xs mut">${A.wave === "prog" ? "Progressif : les reps visées baissent d'une par semaine (+2, +1, 0, −1 sur 4 semaines) et la charge conseillée monte" : "Fixes : la même fourchette chaque semaine"}</div></div>
           <div class="segtabs psegs"><button class="${A.wave !== "prog" ? "on" : ""}" data-act="peWave" data-v="fixe">Fixes</button><button class="${A.wave === "prog" ? "on" : ""}" data-act="peWave" data-v="prog">Progressif</button></div></div>
-        <div class="prow-in"><div class="grow"><div class="b sm">Échauffement auto</div><div class="xs mut">la case « Échauffement fait » en début de séance</div></div>${tg("warm", A.warm)}</div>
+        <div class="prow-in"><div class="grow"><div class="b sm">Échauffement auto</div><div class="xs mut">la ligne « Échauffement » en haut de la séance</div></div>${tg("warm", A.warm)}</div>
         <div class="prow-in"><div class="grow"><div class="b sm">Jours fixes</div><div class="xs mut">${A.fixed ? "chaque séance a ses jours" : "sinon : la prochaine séance dans l'ordre"}</div></div>${tg("fixed", A.fixed)}</div>
         ${A.fixed ? D.order.map(n => `<div class="prow-in"><span class="sm grow">${esc(n)}</span><div class="pdays">${wd.map((l, i) => `<button class="${(A.fdays[n] || []).includes(i) ? "on" : ""}" data-act="peDay" data-s="${esc(n)}" data-d="${i}" aria-label="${JOURS_LONG[(i + 1) % 7]}">${l}</button>`).join("")}</div></div>`).join("") : ""}
       </div><p class="xs mut" style="margin:6px 4px">Valable pour ce programme.</p></details>`;

@@ -24,7 +24,7 @@ const pfGearHTML = () => `<button class="rggear" data-act="rglOpen" aria-label="
 // ---------- enregistrer, avec « Annuler » ----------
 let rgUndoT = 0;
 function rgBar(txt, undo) {
-  $$(".rgundo").forEach(x => x.remove()); clearTimeout(rgUndoT);
+  $$(".rgundo, .pdtoast").forEach(x => x.remove()); clearTimeout(rgUndoT);
   const el = document.createElement("div"); el.className = "rgundo"; el.setAttribute("role", "status"); el.innerHTML = `<span>${esc(`Changé : ${txt}`)}</span><button>Annuler</button>`;
   el.querySelector("button").addEventListener("click", () => { el.remove(); clearTimeout(rgUndoT); undo(); render(); });
   document.body.appendChild(el); rgUndoT = setTimeout(() => el.remove(), 6000);

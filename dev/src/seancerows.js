@@ -106,7 +106,7 @@ const SVR = (() => {
       const sw = sibW[h.rank] ?? sibW[sibW.length - 1];
       const w = mt === "r" ? 0 : (mt === "wr" && x.sug && x.sug.w != null ? x.sug.w : null) ?? (pv && pv.w) ?? st ?? (above && above.w) ?? null;
       if (isMulti(h.kind) && pv && pv.rp) return { w, r: pv.r, rp: pv.rp }; // rest-pause, myo-reps : les mêmes mini-séries que la dernière fois
-      const r = mt !== "r" && x.sug && x.sug.up ? lo : pv ? repsNext(pv.r) : sw ? clamp(nz(sw.r), lo, hi) : (above && above.r) ?? hi;
+      const r = mt !== "r" && x.sug && (x.sug.up || x.sug.kind === "light") ? lo : pv ? repsNext(pv.r) : sw ? clamp(nz(sw.r), lo, hi) : (above && above.r) ?? hi;
       return { w, r };
     }
   }
