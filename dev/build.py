@@ -29,7 +29,7 @@ css+='\n'+open(src+'reglages.css',encoding='utf-8').read()  # Réglages et Profi
 css+='\n'+open(src+'profilpage.css',encoding='utf-8').read()  # profil sur une page et Mes progrès (lot B du rangement, 31/12)
 plat=['comptes.js','moncompte.js','platform_pwa.js','spotify.js'] if target=='pwa' else ['platform_claude.js']
 # Amis (lot 2 et communauté, lot 3) : PAS dans l'app publiée tant que Vuthy n'a pas dit oui. Seuls les tests le mettent :
-# AMIS_TEST=1 python3 build.py --pwa (ou --local). Sans cette variable, la page publiée n'a aucun bout d'Amis.
+# AMIS_TEST=1 python3 build.py --pwa (ou --local). Sans cette variable, la page publiée n'a aucun écran ni aucun appel d'Amis (il reste des styles et des noms qui ne servent pas).
 AMIS=os.environ.get('AMIS_TEST')=='1'
 AMIS1=['friendsclean.js','friends.js','friendsview.js'] if AMIS else []
 AMIS2=['communaute.js','mangepareil.js'] if AMIS else []

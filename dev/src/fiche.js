@@ -192,4 +192,4 @@ Object.assign(RECIPE_ACT, {
   czPlanShop: (f0 => function () { const P = smPlan(); return P && smIngs(P).length ? RECIPE_ACT.smShop() : f0.apply(this, arguments); })(RECIPE_ACT.czPlanShop)
 });
 // recette créée ou modifiée depuis ces pages : on y reste (avant : retour à la feuille « Ajouter »)
-["recSave", "recDel"].forEach(k => { const f0 = RECIPE_ACT[k]; RECIPE_ACT[k] = function () { const ici = ["recettes", "recette"].includes(S.tab), r = f0.apply(this, arguments); if (ici && S.sheet === addSheet) { closeSheet(); if (k === "recDel") { S.fi = null; S.tab = "recettes"; } else S.rcV = "toutes"; render(); } return r; }; });
+["recSave", "recDel"].forEach(k => { const f0 = RECIPE_ACT[k]; RECIPE_ACT[k] = function () { const ici = ["recettes", "recette"].includes(S.tab), r = f0.apply(this, arguments), suite = () => { if (ici && S.sheet === addSheet) { closeSheet(); if (k === "recDel") { S.fi = null; S.tab = "recettes"; } else S.rcV = "toutes"; render(); } }; if (r && r.then) return r.then(suite); suite(); return r; }; }); // recSave attend la photo

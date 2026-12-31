@@ -12,16 +12,33 @@ function diDB() {
   if (DI.db) return Promise.resolve(DI.db);
   return new Promise((res, rej) => { const r = indexedDB.open("muscu_dishimg", 1); r.onupgradeneeded = () => r.result.createObjectStore("d", { keyPath: "key" }); r.onsuccess = () => { DI.db = r.result; res(DI.db); }; r.onerror = () => rej(r.error); });
 }
-async function diGet(key) { const db = await diDB(); return new Promise(res => { const q = db.transaction("d").objectStore("d").get(key); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); }
-async function diPut(it) { const db = await diDB(); return new Promise(res => { const tx = db.transaction("d", "readwrite"); tx.objectStore("d").put(it); tx.oncomplete = res; tx.onerror = res; }); }
+// La photo de la personne (« Moi ») est rangée à part, par compte (Store.sfx, comme photos.js) : une image fabriquée ne peut pas l'écraser, un autre compte du téléphone ne la voit ni ne l'efface.
+const diMoiKey = (k, s) => `moi${s != null ? s : (typeof Store !== "undefined" && Store.sfx) || ""}|${k}`;
+async function diLit(key) { const db = await diDB(); return new Promise(res => { const q = db.transaction("d").objectStore("d").get(key); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); }
+async function diGet(k) { return (await diLit(diMoiKey(k))) || diLit(k); }
+// vrai = gardée ; faux = écriture refusée (mémoire pleine)
+async function diPut(it) { const v = it.src === "Moi" ? Object.assign({}, it, { key: diMoiKey(it.key) }) : it, db = await diDB(); return new Promise(res => { const tx = db.transaction("d", "readwrite"); tx.objectStore("d").put(v); tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false); }); }
 async function diDel(key) { const db = await diDB(); return new Promise(res => { const tx = db.transaction("d", "readwrite"); tx.objectStore("d").delete(key); tx.oncomplete = res; tx.onerror = res; }); }
 
-// « effacer cet appareil » (moncompte.js) : les photos prises par la personne partent, les images de base peuvent rester
-async function diMoiOublie() {
-  const db = await diDB(); return new Promise(res => { const tx = db.transaction("d", "readwrite"), q = tx.objectStore("d").openCursor();
-    q.onsuccess = () => { const c = q.result; if (!c) return; if (c.value.src === "Moi") { const k = c.value.key; c.delete(); diRevoke(k); delete DI.urls[k]; delete DI.src[k]; delete DI.state[k]; } c.continue(); };
-    tx.oncomplete = res; tx.onerror = res; tx.onabort = res; });
+const diMoiDel = k => diDel(diMoiKey(k));
+async function diMoiTous(s, f) { // f(curseur, plat) pour chaque photo de ce compte
+  if (!window.indexedDB) return; const db = await diDB(), d = diMoiKey("", s);
+  await new Promise(res => { const tx = db.transaction("d", "readwrite"), o = tx.objectStore("d"), q = o.openCursor(IDBKeyRange.bound(d, d + "\uffff")); q.onsuccess = () => { const c = q.result; if (!c) return; f(c, c.value.key.slice(d.length), o); c.continue(); }; tx.oncomplete = tx.onerror = tx.onabort = res; });
 }
+// lues au démarrage : montrées partout, même sans clé d'images
+async function diMoiCharge() {
+  const L = []; await diMoiTous(null, (c, k) => L.push([k, c.value.blob])); let n = 0;
+  L.forEach(([k, blob]) => { if (DI.src[k] === "Moi") return; diRevoke(k); DI.urls[k] = URL.createObjectURL(blob); DI.src[k] = "Moi"; DI.state[k] = "ok"; n++; });
+  if (n && !S.sheet && !isEditing()) render();
+}
+// notes sans compte ajoutées à un compte (comptes.js) : leurs photos suivent, sans remplacer celles du compte
+async function diMoiSuit(from, to) {
+  if (from === to) return; const L = []; await diMoiTous(from, (c, k) => L.push([k, c.value]));
+  for (const [k, v] of L) if (!await diLit(diMoiKey(k, to))) { const db = await diDB(); await new Promise(res => { const tx = db.transaction("d", "readwrite"); tx.objectStore("d").put(Object.assign({}, v, { key: diMoiKey(k, to) })); tx.oncomplete = tx.onerror = tx.onabort = res; }); }
+  await diMoiCharge();
+}
+// « effacer cet appareil » (moncompte.js) : les photos de ce compte partent ; celles d'un autre compte et les images de base restent
+async function diMoiOublie() { await diMoiTous(null, (c, k) => { c.delete(); diRevoke(k); delete DI.urls[k]; delete DI.src[k]; delete DI.state[k]; }); }
 
 function dishPrompt(m) {
   const what = m.desc ? `${m.desc} (dish name: ${m.name})` : `the dish "${m.name}"`;
@@ -82,6 +99,7 @@ async function diGenerate(k, fresh) {
   const out = (await diPollinations(prompt, seed)) || (await diGemini(prompt));
   if (!out) throw { code: "nokey" };
   const blob = await diShrink(out.blob); await diPut({ key: k, blob, src: out.src, name: m.name, t: Date.now() });
+  const moi = await diGet(k); if (moi && moi.src === "Moi") return { blob: moi.blob, src: "Moi" };
   return { blob, src: out.src };
 }
 function diShow(k) {
@@ -106,6 +124,7 @@ async function diPump() {
   }
   DI.busy = false;
 }
+if (typeof document !== "undefined" && document.getElementById("app")) setTimeout(() => diMoiCharge().catch(() => {}), 0);
 async function diEnsure(k) {
   if (DI.state[k]) return; DI.state[k] = "loading";
   try { const it = window.indexedDB ? await diGet(k) : null; if (it) { DI.urls[k] = URL.createObjectURL(it.blob); DI.src[k] = it.src; DI.state[k] = "ok"; diShow(k); return; } } catch (e) {}
