@@ -178,7 +178,7 @@ async def main():
       check("« Prévoir un repas » : la feuille d'ajout sur ce jour", await J("[S.day, !!S.sheet]") == [SAT, True])
       await A("closeSheet()"); await click("#nav [data-v=nutrition]"); check("… puis Nutrition s'ouvre sur aujourd'hui", await J("[S.tab, S.day]") == ["today", TODAY], await J("[S.tab, S.day]"))
       # un repas déjà prévu se voit ; aujourd'hui dit la séance prévue, puis en cours ; Échap ; plusieurs séances
-      await A(f"(() => {{ const d = clone(day('{SAT}')); d.entries = [{{ id: 'e1', meal: 'Déjeuner', name: 'Riz', g: 100, per100: {{ kcal: 350, p: 7, c: 78, f: 1 }} }}]; saveDay('{SAT}', d); }})()"); await home(); await click(f".hday[data-v='{SAT}']")
+      await A(f"(() => {{ const d = clone(day('{SAT}')); d.entries = [{{ id: 'e1', meal: 'Déjeuner', name: 'Riz', g: 100, per100: {{ kcal: 350, p: 7, c: 78, f: 1 }}, n: {{ kcal: 350, p: 7, c: 78, f: 1 }} }}]; saveDay('{SAT}', d); }})()"); await home(); await click(f".hday[data-v='{SAT}']")
       check("jour à venir : le repas déjà prévu", "repas déjà prévu" in await txt("#app .hdb") and "350 kcal" in await txt("#app .hdb"), await txt("#app .hdb"))
       check("la bulle prend le focus", await J("!!document.activeElement.closest('.hdb')"))
       await st["pg"].keyboard.press("Escape"); await st["pg"].wait_for_timeout(150)

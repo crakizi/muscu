@@ -2,6 +2,20 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 31/12/2026 — Accueil : corrections du lot 3 après relecture (branche `claude/accueil-3-corrections`, **prêt, à vérifier**)
+- **Cloche** : absente quand il n'y a rien à voir ; les aliments déjà vus ne cachent plus les suivants ; un aliment vu à l'avance revient le jour où il faut le finir ; 44 px à toucher.
+- **Déplacer une séance** : proposé seulement si l'Accueil proposera vraiment la séance au jour annoncé (programme dans l'ordre, un jour libre, sans sauter par-dessus une autre séance). Pas en jours fixes.
+- **Bulle d'un jour** : la séance prévue ouvre ses exercices ; aujourd'hui dit la séance prévue ou en cours ; un repas déjà prévu se voit ; « Voir le Journal » quand aucun repas n'est noté ; Échap la ferme. Après un repas ajouté à un autre jour, Nutrition s'ouvre sur aujourd'hui.
+- **Stats** : le poids n'est plus jamais inventé et suit l'unité du corps ; l'eau s'écrit 0,25 L ou 0,75 L ; « Rangement d'origine » ; Nutrition seule a son propre rangement ; glisser reste visible et ignore un deuxième doigt.
+- **Pour les autres domaines** : `theme.js`, l'Accueil attend aussi la fin d'un glissement (`S.dragging`) avant de se redessiner. `teststats.py` suit la ligne « Santé » des Réglages.
+
+## 31/12/2026 — Accueil : nouvel accueil, lot 3 (branche `claude/accueil-2`, **prêt, à vérifier**)
+- **La cloche** : elle ne s'ouvre que si on la touche ; « À voir » liste les aliments à finir vite (si l'alerte du frigo est activée) et la séance pas faite. Le chiffre rouge part dès qu'on l'ouvre ; une ligne touchée ouvre sa page et disparaît partout (gardé dans le Store, synchro). Les autres domaines peuvent y ajouter leurs lignes (`homeBellMore`).
+- **Toucher un jour** : une bulle sous le jour, deux boutons au plus. Jour passé : séances, sports, repas ; « Ajouter un repas » (feuille d'ajout sur ce jour), « Modifier la séance ». Rien de noté : « Rien de noté ce jour-là. », sans reproche. Jour à venir : séance prévue, objectif ; « Déplacer la séance » (puis « Jambes passe à dimanche », Annuler), « Prévoir un repas ». Un jour déjà pris est refusé.
+- **Les stats** : pas, calories brûlées, eau au départ ; chaque case ouvre sa feuille ; « Mettre une autre stat à la place » ; page Stats du jour : « Sur ton accueil » / « Les autres », glisser ou Monter / Descendre. **L'eau** est nouvelle (+ 250 ml, + 500 ml, Annuler le dernier, 2 L).
+- Corrigé en passant : « Toutes mes stats » laissait la feuille ouverte. Dans l'app iPhone, la ligne des repas d'un autre jour n'ouvre plus le Journal natif (il s'ouvrirait sur aujourd'hui).
+- **Tests** : testaccueil4 (nouveau), anciens tests de l'Accueil, du mode et des stats mis au nouveau comportement. Textes en anglais, espagnol, allemand, italien et portugais. Changé pour les autres : rien hors de `accueil.js`, `theme.css`, les dictionnaires et les tests de l'Accueil, du mode et des stats.
+
 ## 31/12/2026 — Muscu et Langues : noms complets des exercices et ordre des résultats, lot 1 (branche `claude/noms-exercices`, **en ligne**, version `1798683427`)
 - **Contrôle de la Coordination** : les 1 673 exercices comparés entre la version en ligne et la nouvelle : aucun identifiant perdu, aucune catégorie ni aucun muscle changés, seulement les noms.
 - **Noms** : « Développé couché (haltères) » partout, le matériel entre parenthèses, dans les 8 langues. Plus de nom court seul (« Assis », « Haltères ») ni de « variante de … ». Noms changés : français 293, anglais 576, espagnol 571 (Mexique 575), allemand 352, italien 289, portugais 286.
