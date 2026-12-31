@@ -131,7 +131,7 @@ export const INJECT = `(function(){
         if (k >= 0) { var doc = clone(Store.get('program', {})); doc.templates = doc.templates || {}; var ex = P.ex.slice(); ex[k] = id; doc.templates[w.name] = Object.assign({}, P, { ex: ex }); Store.set('program', doc); } }
       if (typeof S !== 'undefined') S.draft = {}; return { id: id, added: added }; };
   }
-  // Fiche › Instructions, maquette B (09/12) : copie de exRefOf / exShortName / exInstrInfo (dev/src/program.js) si l'app web publiée ne les a pas
+  // Fiche › Instructions, maquette B (09/12) : copie de exRefOf / exInstrInfo (dev/src/program.js) si l'app web publiée ne les a pas
   ${INSTR_JS}
   // « Ajouter un exercice » (copie de dev/src/program.js, bloc Exercices livraison 2, 30/11) : liste trouvable, usage, ajout à la séance
   if (typeof hasAnim !== 'function') window.hasAnim = function(id){ var x = getEx(id); if (EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like])) return true;
@@ -714,7 +714,7 @@ export const INJECT = `(function(){
         var nn = function(v){ return v === undefined ? null : v; };
         return { items: exPickItems().map(function(x){ var e = EX[x.id] || {}, f = F(x.id) || {}, c = C[x.id] || [], t = x.name + ' ' + (x.en || []).join(' ');
           return Object.assign({}, x, { img: x.img ? exImg(x.img, 0) : null,
-            pop: e.pop != null ? e.pop : nn(f.pop), popNiv: e.popNiv != null ? e.popNiv : nn(f.popNiv), rub: e.rub || f.rub || e.cat2 || c[3] || null, lieux: e.lieux || c[2] || null,
+            pop: x.pop != null ? x.pop : e.pop != null ? e.pop : nn(f.pop), popNiv: x.popNiv != null ? x.popNiv : e.popNiv != null ? e.popNiv : nn(f.popNiv), rub: x.rub || e.rub || f.rub || e.cat2 || c[3] || null, lieux: x.lieux || e.lieux || c[2] || null,
             eqx: (x.eq === 'halteres' && /kettlebell/i.test(x.name)) || (x.eq === 'autre' && /kettlebell/i.test(t)) ? 'kettlebell'
               : x.eq === 'autre' && /[ée]lastique|\\bbands?\\b/i.test(t) ? 'elastique' : null }); }), stats: exUseStats() }; },
       addEx: function(id){ return addExToLive(id); },

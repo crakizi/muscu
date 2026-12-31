@@ -99,7 +99,7 @@ const exNoms = x => { let n = EX_NM.get(x); if (!n) { const nom = x.tr || x.name
   return n; };
 const exTousDans = (words, toks) => words.every(w => toks.some(t => exMotOk(w, t)));
 const exBaseDit = (x, q) => x.base.some(t => exMots(t).join(" ") === q); // la personne a tapé le nom de la famille (exnoms.js : EX_BASE)
-// famQ = la famille tapée ; scored = [{ x, s }] ; range chaque exercice dans son groupe (g) ; k = ordre à l'intérieur du groupe avant l'usage (mouvement de base)
+// famQ = la famille tapée ; scored = [{ x, s }] ; range chaque exercice dans son groupe (g)
 function exRanger(scored, words, famQ) {
   const q = words.join(" "), etir = words.some(w => EX_ETIR.test(w)), mat = words.every(w => EX_MAT.has(w)); // mat : seulement un matériel (« haltères »)
   // un muscle tapé (« dos », « biceps ») : ses exercices, les plus populaires d'abord, avant les noms où le mot est là par hasard (« derrière le dos »)
