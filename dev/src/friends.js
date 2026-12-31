@@ -120,9 +120,13 @@ function frPublish(kind, ref, opt) {
     vis: opt.vis || (old && old.vis) || frDefVis(), created: (old && old.created) || opt.created || b.created || Date.now(), del: false, gone: false });
   const phs = (opt.photos || (opt.photo ? [opt.photo] : [])).filter(Boolean).slice(0, 3); // trois photos au plus (lot D du rangement)
   if (phs.length) { frPhSet(id, phs[0]); p.photo = { path: `${me}/${id}.jpg`, local: true }; p.more = phs.slice(1).map((d, i) => { const k = `${id}-${i + 2}`; frPhSet(k, d); return { path: `${me}/${k}.jpg`, local: true, k }; }); }
-  return frPostPut(p);
+  const r = frPostPut(p); frRecSync(p); return r;
 }
-function frPostVis(id, vis) { const p = frPost(id); if (!p || p.gone) return; p.vis = vis === "me" ? "me" : "friends"; frPostPut(p); }
+function frPostVis(id, vis) { const p = frPost(id); if (!p || p.gone) return; p.vis = vis === "me" ? "me" : "friends"; frPostPut(p);
+  frRecSync(p); }
+function frRecSync(p) { if (p && p.kind === "workout") frPosts().filter(r => r.kind === "record" && r.auto && !r.del && String(r.ref).split(":")[0] === p.ref && r.vis !== p.vis).forEach(r => { r.vis = p.vis; frPostPut(r); }); } // un record suit sa séance
+// un record automatique a la visibilité de sa séance : « Moi seul » reste « Moi seul » (relecture sécurité, O4)
+function frRecVis(wid) { const w = frPost(frUuid(`${frMeId()}:w:${wid}`)); return w && !w.gone && !w.del ? (w.vis === "me" ? "me" : "friends") : frDefVis(); }
 // retirer une publication : elle part de chez les amis (la séance reste dans mon historique)
 function frPostDel(id) { const p = frPost(id); if (!p || p.gone) return; p.del = true; frPostPut(p); }
 function frPending() { return Store.ids(FR_FP).map(k => Store.get(k)).filter(p => frBon(p) && (p.sent || 0) < (p.upd || 0) && (p.failU || 0) < (p.upd || 0)); }
@@ -349,7 +353,7 @@ function frAutoRecords() {
   const sig = done.map(w => w._id + (w.end || 0)).join(); if (FR._recSig === sig) return; FR._recSig = sig;
   done.forEach(w => frWorkoutRecs(w._id).forEach(e => {
     const id = frUuid(`${me}:r:${e.wid}:${e.exId}`); if (Store.get(FR_FP + id)) return; // déjà publié, ou retiré à la main : jamais recréé
-    frPostPut(Object.assign({ id, kind: "record", section: "sport", ref: `${e.wid}:${e.exId}`, vis: "friends", created: w.end || e.date, auto: true }, frRecordBuild(e)), true);
+    frPostPut(Object.assign({ id, kind: "record", section: "sport", ref: `${e.wid}:${e.exId}`, vis: frRecVis(e.wid), created: w.end || e.date, auto: true }, frRecordBuild(e)), true);
   }));
 }
 
@@ -454,7 +458,7 @@ function frNudge(u) {
   frQueue("fr_nudge", { p_to: u }, "nudge:" + u); return true;
 }
 
-// ---------- contacts : seulement si les deux l'ont activé ; numéros normalisés et chiffrés (empreinte) sur l'appareil ----------
+// ---------- contacts : seulement si les deux l'ont activé ; numéros normalisés puis réduits à une empreinte sur l'appareil (fermé pour l'instant : FR_CONTACTS_OPEN) ----------
 function frContactsAvail() { return typeof navigator !== "undefined" && !!(navigator.contacts && navigator.contacts.select); }
 // numéro → format international (+33…, +34…) ; « 06 12 34 56 78 » = France, « 612 345 678 » = Espagne (à valider)
 function frPhoneNorm(t) {

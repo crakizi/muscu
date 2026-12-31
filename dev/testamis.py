@@ -109,7 +109,8 @@ async def main():
       await pg.wait_for_function("Array.isArray(S.frSug)", timeout=6000); await pg.evaluate("render()")
       sug = await ev("S.frSug.map(x => x.pseudo + ':' + x.mutual)")
       check("suggestions = amis d'amis avec « amis en commun »", "karim92:1" in sug and "lucas:1" in sug and not any(s.startswith("zoe") for s in sug), sug)
-      check("contacts : « bientôt sur iPhone » quand le téléphone ne les donne pas", "bientôt sur iPhone" in await pg.inner_text("#app"))
+      t = await pg.inner_text("#app")
+      check("contacts : partie fermée pour l'instant (ni bouton ni promesse « chiffrés »)", "tes contacts" not in t and "chiffr" not in t)
       await shot("05-ajouter-amis.png", full=True)
       await click("#frRes [data-act=frRequest]"); await flush()
       check("Ajouter → demande envoyée (serveur)", sql(f"select status from public.fr_links where requester = '{ME}' and target = '{U['lucas']}'") == [{"status": "pending"}])
@@ -211,6 +212,17 @@ async def main():
       ph = sql(f"select photo from public.fr_shares where id = '{wid}'")[0]["photo"]
       check("Lucas (ami) voit la séance et sa photo", any(s["id"] == wid for s in rpc("lucas", "fr_feed")[1]) and http("GET", f"/storage/v1/object/authenticated/fr-photos/{ph}", None, "lucas", ctype="image/jpeg")[0] == 200)
       check("Zoé (pas amie) ne voit ni la séance ni la photo", not any(s["id"] == wid for s in rpc("zoe", "fr_feed")[1]) and http("GET", f"/storage/v1/object/authenticated/fr-photos/{ph}", None, "zoe", ctype="image/jpeg")[0] != 200)
+      # O4 : un record suit la visibilité de sa séance (« Moi seul » → le record aussi)
+      def lrec(): return any(s.get("kind") == "record" and s.get("owner") == ME for s in rpc("lucas", "fr_feed")[1])
+      async def attendre(v):
+        for _ in range(30):
+          if lrec() == v: return
+          await pg.evaluate("frSoon(0)"); await pg.wait_for_timeout(500)
+      await pg.evaluate(f"frPostVis('{wid}', 'me')"); await attendre(False)
+      check("séance passée en « Moi seul » : ses records aussi, et Lucas ne les voit plus", await pg.evaluate("frPosts().filter(p => p.kind === 'record' && p.auto).every(p => p.vis === 'me')") and not lrec())
+      check("nouveau record d'une séance « Moi seul » : créé en « Moi seul »", await pg.evaluate(f"frRecVis(frPost('{wid}').ref)") == "me")
+      await pg.evaluate(f"frPostVis('{wid}', 'friends')"); await attendre(True)
+      check("… remise « Amis » : ses records reviennent chez Lucas", lrec() and await pg.evaluate("frPosts().filter(p => p.kind === 'record' && p.auto).every(p => p.vis === 'friends')"))
       pay = json.dumps(sql(f"select payload from public.fr_shares where id = '{wid}'"))
       check("jamais partagé : poids du corps, calories, notes", not any(k in pay for k in ['"bw"', "kcal", "notes", "weight"]))
       await go(""); txt = await pg.inner_text("#app")

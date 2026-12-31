@@ -161,6 +161,8 @@ function frLastUnshared() {
   const id = frUuid(`${frMeId()}:w:${w._id}`); if (Store.get(FR_FP + id) || (frSet().frSkip || []).includes(w._id)) return null;
   return w;
 }
+// Suggestions par les contacts : fermées pour l'instant (relecture sécurité). Qui les a déjà activées garde le bouton « Désactiver ».
+const FR_CONTACTS_OPEN = false;
 // Ajouter des amis (maquette 6) : pseudo, lien, QR code, code, suggestions (amis d'amis, contacts)
 function frAddH() {
   const res = S.frRes, q = S.frQ || "", sug = S.frSug;
@@ -172,11 +174,11 @@ function frAddH() {
     <div class="row fr-inv"><button class="sec grow" data-act="frInvite">🔗 Inviter par lien</button><button class="sec grow" data-act="frQRShow">▦ Mon QR code</button></div>
     <details class="card fr-code"${S.frPrefill ? " open" : ""}><summary class="sm">J'ai un code d'invitation</summary><div class="row" style="gap:8px;margin-top:8px"><input id="frCode" placeholder="Code (8 caractères)" autocapitalize="characters" style="flex:1" value="${esc(S.frPrefill || "")}"><button data-act="frAdd">Ajouter</button></div></details>
     ${(sug || []).length ? `<h3 class="hsec fr-sec">Suggestions</h3><div class="card">${sug.map(p => frPersonH(p, p.why === "contact" ? "Dans tes contacts" : "")).join("")}</div>` : ""}
-    <div class="card fr-contacts"><div class="sm b">Suggestions depuis tes contacts</div>
-      <p class="xs mut">Seulement si ton ami l'a activé aussi. Les numéros sont chiffrés sur ton téléphone et jamais montrés.</p>
+    ${FR_CONTACTS_OPEN || contactsOn ? `<div class="card fr-contacts"><div class="sm b">Suggestions depuis tes contacts</div>
+      <p class="xs mut">Seulement si ton ami l'a activé aussi. Ton téléphone n'envoie pas les numéros tels quels, mais une empreinte de chacun ; elle n'est montrée à personne.</p>
       ${contactsOn ? `<div class="row between"><span class="xs fr-ok">✓ Activé</span><button class="ghost small" data-act="frContactsOff">Désactiver</button></div>`
         : frContactsAvail() ? `${S.frPhone ? `<label for="frTel">Ton numéro (pour que tes amis te trouvent)</label><input id="frTel" type="tel" autocomplete="tel" placeholder="06 12 34 56 78"><button style="width:100%;margin-top:8px" data-act="frContactsGo">Choisir mes contacts</button>` : `<button class="sec" style="width:100%" data-act="frContactsOn">Activer mes contacts</button>`}`
-        : `<button class="sec" style="width:100%" disabled>Activer mes contacts · bientôt sur iPhone</button>`}</div>`;
+        : `<button class="sec" style="width:100%" disabled>Activer mes contacts · bientôt sur iPhone</button>`}</div>` : ""}`;
 }
 function frPersonH(p, why) {
   const st = p.status === "friends" ? `<span class="xs fr-ok">Ami ✓</span>` : p.status === "sent" ? `<button class="sec small" disabled>En attente</button>`
@@ -284,7 +286,7 @@ function frSetH() {
     <div class="card"><h2>Notifications</h2><p class="xs mut">Une pastille dans l'app. Jamais de pub ni de message marketing.</p>
       ${frSw("frPref", on("n_req"), "Demandes d'amis", "", ' data-k="n_req"')}${frSw("frPref", on("n_react"), "Réactions", "", ' data-k="n_react"')}
       ${frSw("frPref", on("n_com"), "Commentaires et réponses", "", ' data-k="n_com"')}${frSw("frPref", on("n_nudge"), "Relances", "", ' data-k="n_nudge"')}</div>
-    <div class="card"><h2>Contacts</h2><div class="row between"><span class="sm">${st.frContacts ? "✓ Activés" : "Désactivés"}</span><button class="ghost small" data-act="frGo" data-v="add">${st.frContacts ? "Gérer" : "Activer"}</button></div></div>
+    ${FR_CONTACTS_OPEN || st.frContacts ? `<div class="card"><h2>Contacts</h2><div class="row between"><span class="sm">${st.frContacts ? "✓ Activés" : "Désactivés"}</span><button class="ghost small" data-act="frGo" data-v="add">${st.frContacts ? "Gérer" : "Activer"}</button></div></div>` : ""}
     <div class="card"><h2>Personnes bloquées</h2>${S.frBl == null ? `<p class="xs mut">${navigator.onLine ? "Chargement…" : "Avec internet seulement."}</p>` : S.frBl.map(b => `<div class="fr-person2">${frAvH(b)}<div class="grow"><div class="sm b">${esc(frName(b))}</div><div class="xs mut">@${esc(b.pseudo)}</div></div><button class="ghost small" data-act="frUnblock" data-v="${b.user_id}">Débloquer</button></div>`).join("") || `<p class="xs mut">Personne.</p>`}</div>
     <button class="danger" style="width:100%;margin-bottom:24px" data-act="frDisable">${S.frConfirm === "off" ? "Confirmer : retirer mon profil et mes publications" : "Désactiver Amis"}</button>`;
 }
@@ -538,8 +540,9 @@ var FR_ACT2 = {
   frBoard: el => { frBlur(); if (typeof cmBoardSet === "function") cmBoardSet(!!el.checked); render(); frSoon(0); },
   frPref: el => { frBlur(); const k = el.dataset.k, pr = Object.assign({}, (FR.me && FR.me.prefs) || {}); pr[k] = !!el.checked; if (k === "nudge") pr.n_nudge = !!el.checked;
     if (FR.me) FR.me.prefs = pr; frQueue("fr_set_prefs", { p_prefs: pr }, "prefs", true); frCacheSave(); render(); },
-  frContactsOn: () => { S.frPhone = true; render(); },
+  frContactsOn: () => { if (!FR_CONTACTS_OPEN) return; S.frPhone = true; render(); },
   frContactsGo: async el => {
+    if (!FR_CONTACTS_OPEN) return;
     frBlur();
     const mine = frPhoneNorm($("#frTel")?.value); if (!mine) { toast("Écris ton numéro (ex. 06 12 34 56 78)"); return; }
     if (!navigator.onLine) { toast("Il faut internet pour activer tes contacts"); return; }
