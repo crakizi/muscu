@@ -168,6 +168,11 @@ const SVR = (() => {
   function typePending(rows, at, field, v) {
     return rows.filter(r => !r.logged).map(r => { if (r !== rows[at]) return toPend(r); const p = toPend(r); if (v == null) delete p[field]; else p[field] = v; return p; });
   }
+  // but d'une série en reps en réserve (mode expert, 31/12) : 2, et 1 pour la dernière ; 0 à l'échec et en AMRAP ; 3 pendant une séance légère
+  function rirGoal(rows, k, light) {
+    const r = rows[k]; if (!r || r.kind === "w") return null; if (r.kind === "f" || r.kind === "am") return 0; if (light) return 3;
+    return rows.slice(k + 1).some(x => x.kind !== "w") ? 2 : 1;
+  }
   const missing = rows => rows.filter(r => !r.logged && r.kind !== "w").length;
   function moreLastTime(rows, prev, fmt) {
     if (!prev || !prev.length) return null;
@@ -272,6 +277,6 @@ const SVR = (() => {
     if (mt === "dist") return [{ f: "km", lab: "KM" }, { f: "sec", lab: "TEMPS", pf: "min" }];
     return [{ f: "w", lab: mt === "lest" ? "+KG" : mt === "assist" ? "AIDE" : "KG" }, { f: "r", lab: "RÉPS" }];
   }
-  return { TYPES, TECH, typeOf, isMulti, kindName, kindSay, parseReps, repsTxt, typeReps, kindPatch, cellShow, kindOf, clsOf, byCls, defaultKinds, pendingOf, stepFor, buildRows, canLog, bigAsk, bigMsg, afterLog, toPend, pendOf, addRow, removePending, setKindPending, typePending,
+  return { TYPES, TECH, typeOf, isMulti, kindName, kindSay, parseReps, repsTxt, typeReps, kindPatch, cellShow, kindOf, clsOf, byCls, defaultKinds, pendingOf, stepFor, buildRows, canLog, bigAsk, bigMsg, afterLog, toPend, pendOf, addRow, removePending, setKindPending, typePending, rirGoal,
     missing, moreLastTime, startLine, variantLine, liveTotals, nextGoal, goalTag, padKey, parseTime, fmtTime, fmtNum, padNum, cellTxt, cellVal, padStep, stepBy, stepLabel, nextCell, padAct, colsOf, roundTo };
 })();

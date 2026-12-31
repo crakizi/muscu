@@ -17,6 +17,7 @@ import { isLb, wTxt } from '@/data/unites';
 import { Chevron } from '@/screens/seance/chevron';
 import { exActions, restTxt } from '@/screens/seance/ex-actions';
 import { Coche } from '@/screens/seance/icones';
+import type { EffortCell } from '@/screens/seance/effort';
 import { type ChronoOn, ExInfo, RecBubble, RemoveAction, RowCells } from '@/screens/seance/exercise-block';
 import { kindLook, type Look, relief } from '@/screens/seance/look';
 import { font, radius, space, type Tokens } from '@/theme';
@@ -31,7 +32,7 @@ import { font, radius, space, type Tokens } from '@/theme';
 // record, retirer la série) ; glisser la ligne à gauche = retirer ; ▶ pour un exercice en durée. Le menu ⋯ du groupe liste les
 // exercices : chacun ouvre son menu (fiche, remplacer, retirer du superset, note, barre, fini, ne plus proposer, retirer).
 // Les données ne changent pas (ex[i].ss = la lettre du groupe) : les vieux supersets se lisent tels quels.
-export type Member = { i: number; ex: LiveEx; rows: Row[]; recs: (RecKind | null)[]; chrono: ChronoOn | null };
+export type Member = { i: number; ex: LiveEx; rows: Row[]; recs: (RecKind | null)[]; chrono: ChronoOn | null; effort?: (row: number) => EffortCell };
 type At = { i: number; row: number };
 type Props = {
   L: Look; t: Tokens; members: Member[]; cur: At | null; focus: (At & { field: Field }) | null; pad: PadState | null; bubble: At | null;
@@ -73,7 +74,7 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
     const rec = row.logged ? m.recs[row.idx] : null, fmt = fmtOf(m), ch = m.chrono && m.chrono.row === k ? m.chrono : null;
     const todo = m.rows.findIndex(r => !r.logged), go = k === (m.chrono && m.chrono.row >= 0 ? m.chrono.row : todo);
     const sub = row.prev ? fmt(row.prev) : mt === 'time' || mt === 'dist' ? '—' : `${m.ex.rr[0]}-${m.ex.rr[1]} reps`;
-    const long = sxNomLong(tr(sxShort(noms, m.i)));
+    const long = !!m.effort || sxNomLong(tr(sxShort(noms, m.i)));
     const say = `${m.ex.name}. ${kindSay(row).replace("'", '’')}. La dernière fois : ${row.prev ? fmt(row.prev) : 'rien'}.`;
     return (
       <View key={key}>
@@ -90,7 +91,7 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
                 </Text>
               </View>
             </Pressable>
-            <RowCells L={L} row={row} mt={mt} on={on} tight focus={focus && focus.i === m.i && focus.row === k ? focus.field : null} pad={pad} ch={ch} go={go}
+            <RowCells L={L} row={row} mt={mt} on={on} tight effort={m.effort?.(k)} focus={focus && focus.i === m.i && focus.row === k ? focus.field : null} pad={pad} ch={ch} go={go}
               onCell={f => onCell(m.i, k, f)} onCheck={() => onCheck(m.i, k)} onChrono={() => onChrono(m.i, k)} onChronoStop={onChronoStop} />
           </View></View>
         </ReanimatedSwipeable>

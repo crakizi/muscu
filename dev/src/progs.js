@@ -60,7 +60,7 @@ function progRec(id) {
   return Object.assign({}, R, { id, sessions: id === progActiveId() ? progCur() : R.sessions || {}, adv: Object.assign({}, PROG_ADV0, R.adv || {}) });
 }
 const progFixedOn = A => !!(A && A.fixed && Object.values(A.fdays || {}).some(L => L && L.length));
-const progAdv = () => { const d = progDocR(), R = (d.progs || {})[d.active || "mine"]; const A = Object.assign({}, PROG_ADV0, (R && R.adv) || {}); A.rir = A.rirOn === true; return A; };
+const progAdv = () => { const d = progDocR(), R = (d.progs || {})[d.active || "mine"]; const A = Object.assign({}, PROG_ADV0, (R && R.adv) || {}); A.rir = A.rirOn === true || xpOn("xRir"); return A; };
 // semaine du programme (seulement s'il a été activé dans l'app : « Mon programme » d'avant n'a pas de numéro)
 function progWeekNow() { const d = progDocR(), R = (d.progs || {})[d.active || "mine"]; return R && R.actAt ? prWeek(R.actAt, todayKey()) : null; }
 function progMuscles(tpl) {
@@ -260,7 +260,7 @@ function progUnwave(lo, hi) {
   const o = PR_WAVE[(wk - 1) % PR_WAVE.length], l = Math.max(1, lo - o); return [l, Math.max(l + 1, hi - o)];
 }
 function progDeloadNow() { const A = progAdv(), wk = progWeekNow(); return !!(A.deload && prDeloadWeek(wk, A.every)); }
-// RIR : réglage du programme, et « juste aujourd'hui » dans le menu ⋯ de la séance (livraison C : w.rirOff)
+// RIR : mode expert ou réglage du programme (allumé à la main, il le garde), et « juste aujourd'hui » dans le menu ⋯ de la séance (livraison C : w.rirOff)
 function progRirOff() { const lw = liveWorkout(); if (lw && lw.rirOn != null) return !lw.rirOn; return !progAdv().rir; }
 // repère de la série : « Série 2/4 · dégressive 10-12 » si la séance du programme le précise
 function progSetHint(w, id, nW) {
@@ -404,7 +404,7 @@ function progEditHTML() {
     ${D.cat ? `<p class="xs mut pnote">Programme du catalogue : tes changements créent <b>ta version</b>, l'original reste dans le catalogue.</p>` : ""}
     <details class="padv" ${S.peAdvOpen ? "open" : ""}><summary data-act="peAdvT" class="hsec">Réglages avancés ▾</summary>
       <div class="plist">
-        <div class="prow-in"><div class="grow"><div class="b sm">Noter le RIR</div><div class="xs mut">reps en réserve après chaque série</div></div>${tg("rirOn", A.rirOn === true)}</div>
+        <div class="prow-in"><div class="grow"><div class="b sm">Noter le RIR</div><div class="xs mut">${xpOn("xRir") ? "déjà allumé pour tous tes programmes, dans Réglages › Séance" : "reps en réserve après chaque série"}</div></div>${xpOn("xRir") ? "" : tg("rirOn", A.rirOn === true)}</div>
         <div class="prow-in"><div class="grow"><div class="b sm">Semaine légère</div><div class="xs mut">environ moitié moins de séries, mêmes charges</div></div>${tg("deload", A.deload)}</div>
         ${A.deload ? `<div class="prow-in"><span class="sm grow">toutes les</span><div class="pstep"><button data-act="peEvery" data-v="-1" aria-label="Moins">−</button><b>${esc(A.every)}</b><button data-act="peEvery" data-v="1" aria-label="Plus">＋</button></div><span class="sm">semaines</span></div>` : ""}
         <div class="prow-in"><div class="grow"><div class="b sm">Reps chaque semaine</div><div class="xs mut">${A.wave === "prog" ? "Progressif : les reps visées baissent d'une par semaine (+2, +1, 0, −1 sur 4 semaines) et la charge conseillée monte" : "Fixes : la même fourchette chaque semaine"}</div></div>

@@ -253,6 +253,11 @@ export function typePending(rows: Row[], at: number, field: 'w' | 'r' | 'sec' | 
   return rows.filter(r => !r.logged).map(r => { if (r !== rows[at]) return toPend(r); const p = toPend(r); if (v == null) delete p[field]; else p[field] = v; return p; });
 }
 
+// but d'une série en reps en réserve (mode expert, 31/12) : 2, et 1 pour la dernière ; 0 à l'échec et en AMRAP ; 3 pendant une séance légère (copie : SVR.rirGoal)
+export function rirGoal(rows: Pick<Row, 'kind'>[], k: number, light?: boolean): number | null {
+  const r = rows[k]; if (!r || r.kind === 'w') return null; if (r.kind === 'f' || r.kind === 'am') return 0; if (light) return 3;
+  return rows.slice(k + 1).some(x => x.kind !== 'w') ? 2 : 1;
+}
 // séries pas faites (« 2 séries pas faites : Les faire / Les retirer ») : lignes à faire hors échauffement
 export const missing = (rows: Row[]) => rows.filter(r => !r.logged && r.kind !== 'w').length;
 

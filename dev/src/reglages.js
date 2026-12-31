@@ -4,6 +4,7 @@
 // Une ligne : { id, ic, l (nom), v (choix actuel, à droite), sub, kw (autres mots pour la recherche), info (le petit i) } et une sorte :
 //   to: page       ouvre une page            act / av : une action déjà existante (data-act, data-v)
 //   on + set       interrupteur              opts + cur + set : un choix court, ouvert sous la ligne (seg : côte à côte)
+//   page           le petit i ouvre une page d'explication (à la place de info)
 //   num + set      un chiffre à écrire       sels : plusieurs listes (Barres et disques)
 // Tout s'enregistre seul : rgSave(texte, …) écrit et montre « Changé : … · Annuler ». Un interrupteur n'existe que si sa fonction marche.
 // Données : le document « profile » (synchronisé), champs ajoutés seulement : restPro, restVals, restAuto, restVib, finReste.
@@ -167,7 +168,7 @@ function rgOptsHTML(r) {
 }
 function rgRowHTML(r) {
   if (r.hid) return ""; if (r.nu) return r.sels ? `<div class="rglsub nu">${r.sels.map(rgSelHTML).join("")}</div>` : `<div class="rgnu">${rgOptsHTML(r)}</div>`;
-  const can = r.opts || r.num || r.sels || r.txt, op = can && S.rgO === r.id, sw = r.set && "on" in r, i = r.info && r.act !== "rgInfo" ? `<button class="rgi" data-act="rgInfo" data-v="${r.id}" aria-label="${esc(`${r.l}, explication`)}">i</button>` : "";
+  const can = r.opts || r.num || r.sels || r.txt, op = can && S.rgO === r.id, sw = r.set && "on" in r, i = r.page ? `<button class="rgi" data-act="rgTo" data-v="${r.page}" aria-label="${esc(`${r.l}, explication`)}">i</button>` : r.info && r.act !== "rgInfo" ? `<button class="rgi" data-act="rgInfo" data-v="${r.id}" aria-label="${esc(`${r.l}, explication`)}">i</button>` : "";
   const at = r.st || r.soon || sw ? "" : `data-act="${r.to ? "rgTo" : r.act || "rgFold"}" data-v="${esc(r.av ?? r.to ?? r.id)}"${r.open ? ` data-o="${r.open}"` : ""} role="button" tabindex="0"${can ? ` aria-expanded="${!!op}"` : ""}`;
   const right = sw ? rgTog(r.on, `data-act="rgSw" data-v="${r.id}"`, r.l) : r.soon ? `<span class="rglsoon">bientôt</span>` : `<span class="rgv">${esc(r.v || "")}</span>${r.st ? "" : `<span class="rgch${op ? " op" : ""}" aria-hidden="true">›</span>`}`;
   return `<div class="rglrow${r.st || r.soon || sw ? " st" : ""}" data-id="${r.id}" ${at}>${r.ic ? rgIc(r.ic) : ""}<span class="rgl"><b>${esc(r.l)}</b></span>${i}${right}</div>${op ? `<div class="rglsub">${r.txt ? `<p>${esc(r.txt)}</p>` : ""}${r.sels ? r.sels.map(rgSelHTML).join("") : ""}${r.opts ? rgOptsHTML(r) : ""}${r.num ? rgNumHTML(r.id, r.num) : ""}</div>` : ""}`;

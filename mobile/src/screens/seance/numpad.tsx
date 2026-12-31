@@ -8,6 +8,7 @@ import { tr } from '@/data/i18n';
 import { plateView } from '@/data/plates';
 import { wLab } from '@/data/unites';
 import { isTech, type Kind } from '@/data/seance-rows';
+import { effortLook } from '@/screens/seance/effort';
 import { type Look, relief } from '@/screens/seance/look';
 import { font, radius, space, type Tokens } from '@/theme';
 
@@ -52,8 +53,8 @@ export function NumPad(p: PadProps) {
           <Text style={[s.rirLab, { color: L.doux }]}>RIR</Text>
           {[0, 1, 2, 3, 4].map(v => (
             <Pressable key={v} onPress={() => p.onRir(p.rir === v ? null : v)} accessibilityRole="radio" accessibilityState={{ checked: p.rir === v }}
-              accessibilityLabel={`${v === 4 ? '4 ou plus' : v} répétitions en réserve`} style={[s.rir, p.rir === v ? { backgroundColor: L.boutonBas } : relief.touche(L)]}>
-              <Text style={[s.rirTxt, { color: p.rir === v ? L.surBouton : L.toucheTexte }]}>{v === 4 ? '4+' : v}</Text>
+              accessibilityLabel={`${v === 4 ? '4 ou plus' : v} répétitions en réserve`} style={[s.rir, p.rir === v ? { backgroundColor: effortLook(L, v).fond } : relief.touche(L)]}>
+              <Text style={[s.rirTxt, { color: p.rir === v ? effortLook(L, v).sur : L.toucheTexte }]}>{v === 4 ? '4+' : v}</Text>
             </Pressable>
           ))}
         </View>

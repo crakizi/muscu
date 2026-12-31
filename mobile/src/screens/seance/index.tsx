@@ -31,11 +31,12 @@ import { nextLabel } from '@/data/rest-logic';
 import { restSpeech } from '@/data/sons';
 import { dragReduces } from '@/data/shell';
 import { LIEU_EMO, lieuOf, LIEUX, StartLieu } from '@/data/start-lieu';
-import { addRow, afterLog, bigAsk, bigMsg, buildRows, canLog, goneAfterLog, isMulti, type Kind, kindName, kindPatch, kindSay, liveTotals, missing, parseReps, type Pend, pendOf, removePending, repsTxt, type Row, setKindPending, stepFor, typePending, typeReps } from '@/data/seance-rows';
+import { addRow, afterLog, bigAsk, bigMsg, buildRows, canLog, goneAfterLog, isMulti, type Kind, kindName, kindPatch, kindSay, liveTotals, missing, parseReps, type Pend, pendOf, removePending, repsTxt, rirGoal, type Row, setKindPending, stepFor, typePending, typeReps } from '@/data/seance-rows';
 import { CreatCard } from '@/screens/nutrition/complements';
 import { tr } from '@/data/i18n';
 import { sxGroup, sxLast, sxShort, sxTourEnd, sxTours } from '@/data/superset-tours';
 import { Chevron } from '@/screens/seance/chevron';
+import { type EffortCell, type EffortOpen, EffortSheet } from '@/screens/seance/effort';
 import { colsOf, ExerciseBlock } from '@/screens/seance/exercise-block';
 import { Glow } from '@/screens/seance/glow';
 import { Calendrier, Minuteur } from '@/screens/seance/icones';
@@ -332,6 +333,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const [ssPick, setSsPick] = useState<number | null>(null); // feuille « Superset avec… » ouverte pour cet exercice
   // pendant la séance (lot 4) : la fenêtre ouverte ; « … passe après · Annuler » dans la barre de repos (oublié au repos suivant)
   const [pdw, setPdw] = useState<PdOpen>(null), resting = useRest(), [barPass, setBarPass] = useState<string | null>(null);
+  const [xr, setXr] = useState<EffortOpen>(null); // « Il t'en restait combien ? » (mode expert, lot 6)
   const [wuw, setWuw] = useState<WuOpen>(null); // l'échauffement (lot 5) : la fenêtre ouverte
   const [restH, setRestH] = useState(0); // hauteur de la grande barre de repos (0 = fermée)
   const asked = useRef(new Set<string>());
@@ -440,9 +442,14 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     const rec = r.logged ? rowRecords({ ...e, mt: e.mt })[r.idx] : null;
     TypeSheet.open({ title: 'Type de série', sub: `${e.name} · ${kindName(r)}`, kind: r.kind, rec: rec ? recordLabel(rec, e.sets[r.idx]) : null,
       pick: k => setType(i, row, k), showRec: () => setBubble({ i, row }), remove: () => remove(i, row) }); };
-  const padRir = (v: number | null) => { if (!focus) return; const res = commit(), { i, row } = focus, rows = res?.rows ?? rowsOf(i), r = rows[row], e = exOf(i); if (!r) return;
+  // RIR (mode expert, lot 6) : la colonne et le pavé suivent la même règle (rirToday : « juste aujourd'hui », puis le programme, puis le réglage)
+  const rirShow = (e: LiveEx) => live.rirToday === true && !e.rirOff && (e.mt ?? 'wr') !== 'time' && (e.mt ?? 'wr') !== 'dist';
+  const setRir = (i: number, rows: Row[], k: number, v: number | null) => { const r = rows[k], e = exOf(i); if (!r) return;
     if (r.logged) { const s0 = e.sets[r.idx]; act('edit', { i, j: r.idx, w: s0.w, r: s0.r, sec: s0.sec, km: s0.km, rir: v, kind: r.kind }); keep(i, e.sets.map((x, j) => (j === r.idx ? { ...x, rir: v } : x)), pendOf(rows)); return; }
-    const pend = typePending(rows, row, 'rir', v); keep(i, e.sets, pend); act('pend', { i, pend }); setPad(p => (p ? { ...p, fresh: true } : p)); };
+    const pend = typePending(rows, k, 'rir', v); keep(i, e.sets, pend); act('pend', { i, pend }); };
+  const effortOf = (i: number, rows: Row[]) => (rirShow(exOf(i)) ? (k: number): EffortCell => ({ goal: rirGoal(rows, k, !!live.light), onPress: () => { if (focus) close(); Haptics.selectionAsync(); setXr({ i, k }); } }) : undefined);
+  const padRir = (v: number | null) => { if (!focus) return; const res = commit(), { i, row } = focus, rows = res?.rows ?? rowsOf(i), r = rows[row]; if (!r) return;
+    setRir(i, rows, row, v); if (!r.logged) setPad(p => (p ? { ...p, fresh: true } : p)); };
 
   // ---- ✓, retirer, ajouter ----
   const askMissing = (k: number, title?: string) => {
@@ -700,7 +707,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
         {cards.map(({ i, g }) => {
           const e = exsAll[i], sep = e.pd?.sep ? <RestesDe L={L} sep={e.pd.sep} /> : null;
           if (g) { // superset : une seule carte, tour par tour
-            const members: Member[] = g.map(k => ({ i: k, ex: exsAll[k], rows: R(k), recs: rowRecords({ ...exsAll[k], mt: exsAll[k].mt }), chrono: chronoOf(k) }));
+            const members: Member[] = g.map(k => ({ i: k, ex: exsAll[k], rows: R(k), recs: rowRecords({ ...exsAll[k], mt: exsAll[k].mt }), chrono: chronoOf(k), effort: effortOf(k, R(k)) }));
             return (
               <View key={`${live.id}-ss-${g.map(k => `${k}${live.ex[k].id}`).join('-')}`} onLayout={ev => { const y = ev.nativeEvent.layout.y; g.forEach(k => { ys.current[k] = y; }); }}>
                 {sep}
@@ -714,7 +721,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
           return (
             <View key={`${live.id}-${i}-${live.ex[i].id}`} onLayout={ev => { ys.current[i] = ev.nativeEvent.layout.y; }}>
               {sep}
-              <ExerciseBlock onPd={C.pd ? k => openPd(k, i) : undefined} ex={e} i={i} t={t} L={L} rows={rows} recs={rowRecords({ ...e, mt: e.mt })} ssOk={!!C.ss} cur={curAt?.i === i ? curAt.row : null}
+              <ExerciseBlock onPd={C.pd ? k => openPd(k, i) : undefined} ex={e} i={i} t={t} L={L} rows={rows} effort={effortOf(i, rows)} recs={rowRecords({ ...e, mt: e.mt })} ssOk={!!C.ss} cur={curAt?.i === i ? curAt.row : null}
                 focus={focus?.i === i ? { row: focus.row, field: focus.field } : null} pad={focus?.i === i ? pad : null} bubble={bubble?.i === i ? bubble.row : null}
                 chrono={chronoOf(i)} onChrono={row => chronoGo(i, row)} onChronoStop={() => { chronoStop(focus ? close() : null); }}
                 onRemoved={onRemoved} onSuperset={() => { if (focus) close(); Haptics.selectionAsync(); setSsPick(i); }}
@@ -730,7 +737,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
       </ScrollView>
       {focus && fe && fr && fcol && pad && (
         <NumPad L={L} bottom={0} field={fpf} info={fe.mt === 'dist' ? fmtPace(focus.field === 'km' ? fval : fr.vals.km, focus.field === 'sec' ? fval : fr.vals.sec) : null} label={`${fcol.lab} · ${kindName(fr)}`}
-          step={padStepOf(fe, focus.field)} kind={fr.kind} go={padAct(colsOf(fe.mt).map(c => c.f), focus.field, fr.logged)} showRir={live.rirToday === true && !fe.rirOff && (fe.mt ?? 'wr') !== 'time' && (fe.mt ?? 'wr') !== 'dist'} rir={fr.rir}
+          step={padStepOf(fe, focus.field)} kind={fr.kind} go={padAct(colsOf(fe.mt).map(c => c.f), focus.field, fr.logged)} showRir={rirShow(fe)} rir={fr.rir}
           plates={(fe.mt ?? 'wr') === 'wr' && fe.bar && focus.field === 'w' ? { total: pad.fresh ? (isLb() ? wShow(fr.vals.w ?? 0) ?? 0 : fr.vals.w ?? 0) : padNum(pad.text) ?? 0, bar: fe.bar.kg == null ? null : isLb() ? wShow(fe.bar.kg) ?? null : fe.bar.kg } : null}
           onKey={k => { PadGoAt.free(); setPad(p => (p ? padKey(p, k, fpf) : p)); }}
           onStep={d => setPad(p => { if (fpf === 'rp') { const q = parseReps(p && !p.fresh ? p.text : repsTxt(fr.vals.r, fr.vals.rp)), L = q ? q.rp ?? [q.r] : [0]; // − / + : la dernière mini-série
@@ -743,6 +750,8 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
       <RestBar L={L} bottom={(focus ? padH : 0) + space[3]} next={curAt ? sxShort(exsAll, curAt.i) : null} onHeight={setRestH}
         onMenu={C.pd && curAt ? () => openPd('menu', curAt.i, true) : undefined} undo={barPass ? { name: barPass, run: () => { setBarPass(null); pdUndo(); } } : null} />
       <PendantSheet L={L} t={t} open={pdw} exs={exsAll} ssOk={!!C.ss} onOpen={setPdw} onDone={pdSaid} onSuperset={k => { Haptics.selectionAsync(); setSsPick(k); }} onFini={doneEx} onRemoved={onRemoved} />
+      <EffortSheet L={L} open={xr} onOpen={setXr} row={xr && exsAll[xr.i] ? rowsOf(xr.i)[xr.k] ?? null : null} mt={xr ? exsAll[xr.i]?.mt ?? 'wr' : 'wr'}
+        onSet={v => { if (xr) { Haptics.selectionAsync(); setRir(xr.i, rowsOf(xr.i), xr.k, v); } setXr(null); }} />
       <SupersetSheet L={L} t={t} list={ssList} onLink={link} onClose={() => setSsPick(null)} />
       {banner && (
         <View pointerEvents="none" style={[s.banner, { top: ins.top + 6, backgroundColor: L.record, shadowColor: L.bulleOmbre }]} accessibilityLiveRegion="polite"

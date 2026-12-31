@@ -18,6 +18,7 @@ import { recGap, recLine, recordBefore, recSet, REC_WHY } from '@/data/records-l
 import { goalTag } from '@/data/seance-extra';
 import { kindSay, moreLastTime, repsTxt, type Row, startLine, variantLine } from '@/data/seance-rows';
 import { sxPdc } from '@/data/superset-tours';
+import { type EffortCell, EffortPastille, EffortTete } from '@/screens/seance/effort';
 import { exActions, restTxt } from '@/screens/seance/ex-actions';
 import { Coche, Minuteur } from '@/screens/seance/icones';
 import { kindLook, type Look, relief } from '@/screens/seance/look';
@@ -54,8 +55,9 @@ type Props = {
   chrono: ChronoOn | null; onChrono: (row: number) => void; onChronoStop: () => void;
   onPd?: (k: 'menu' | 'book' | 'day' | 'rest') => void; // pendant la séance (lot 4) ; absent avec une app web plus ancienne : le menu et le repos d'avant
   onRemoved?: (text: string) => void; // exercice retiré de la séance : bandeau « Annuler » 5 s (décision 7, 18/12)
+  effort?: (row: number) => EffortCell; // mode expert (lot 6) : la colonne RIR ; absent = pas de colonne
 };
-export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec, onNum, onDone, onSuperset, chrono, onChrono, onChronoStop, onRemoved, onPd }: Props) {
+export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec, onNum, onDone, onSuperset, chrono, onChrono, onChronoStop, onRemoved, onPd, effort }: Props) {
   const mt = ex.mt ?? 'wr', cols = colsOf(mt), A = exActions(ex, i, onRemoved);
   // « Retirer » : la ligne se referme d'abord, puis elle est retirée. Retirée tout de suite, elle disparaissait pendant que
   // le geste de glissement était encore en cours, et plus aucune ligne ne se laissait glisser ensuite (jusqu'au redémarrage)
@@ -135,8 +137,9 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
         <View style={[s.tr, s.th]}>
           <Text style={[s.thTxt, s.cNum, { color: L.doux }]}>SÉRIE</Text>
           <Text style={[s.thTxt, s.cPrev, { color: L.doux }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>PRÉCÉDENT</Text>
-          {cols.map(c => <Text key={c.f} style={[s.thTxt, mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : s.cVal, { color: L.doux, textAlign: 'center' }]}>{c.lab}</Text>)}
+          {cols.map(c => <Text key={c.f} style={[s.thTxt, mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : effort ? s.cValX : s.cVal, { color: L.doux, textAlign: 'center' }]}>{c.lab}</Text>)}
           {mt === 'time' && <View style={s.cGo} />}
+          {!!effort && <EffortTete L={L} />}
           <View style={[s.cOk, s.thOk]}><Coche color={L.doux} size={12} /></View>
         </View>
         {rows.map((row, k) => {
@@ -157,7 +160,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
                     </View>
                   </Pressable>
                   <Text style={[s.cPrev, s.prev, { color: L.doux }]} numberOfLines={1}>{prevTxt}</Text>
-                  <RowCells L={L} row={row} mt={mt} on={on} plus={mt === 'wr' && !!ex.sug.up && row.kind === 'n'} focus={focus?.row === k ? focus.field : null} pad={pad} ch={ch} go={k === nextTodo}
+                  <RowCells L={L} row={row} mt={mt} on={on} effort={effort?.(k)} plus={mt === 'wr' && !!ex.sug.up && row.kind === 'n'} focus={focus?.row === k ? focus.field : null} pad={pad} ch={ch} go={k === nextTodo}
                     onCell={f => onCell(k, f)} onCheck={() => onCheck(k)} onChrono={() => onChrono(k)} onChronoStop={onChronoStop} />
                 </View></View>
               </ReanimatedSwipeable>
@@ -215,11 +218,11 @@ export function RemoveAction({ L, label, progress, onPress }: { L: Look; label: 
 // Les cases d'une série (kg, reps, secondes, km…), le bouton du chrono d'un exercice en durée et le ✓ : la même écriture pour la
 // ligne d'un exercice et pour la ligne d'un tour de superset.
 // plus : la charge proposée est plus lourde que la dernière fois (petite flèche, lot 4) ; on : la série en cours (chiffres plus gros, ✓ entouré) ; go : la ligne qui porte ▶ (la prochaine à faire d'un exercice en durée)
-export function RowCells({ L, row, mt, on, focus, pad, ch, go, tight, plus, onCell, onCheck, onChrono, onChronoStop }: {
-  L: Look; row: Row; mt: LiveEx['mt']; on: boolean; focus: Field | null; pad: PadState | null; ch: ChronoOn | null; go: boolean; tight?: boolean; plus?: boolean;
+export function RowCells({ L, row, mt, on, focus, pad, ch, go, tight, plus, effort, onCell, onCheck, onChrono, onChronoStop }: {
+  L: Look; row: Row; mt: LiveEx['mt']; on: boolean; focus: Field | null; pad: PadState | null; ch: ChronoOn | null; go: boolean; tight?: boolean; plus?: boolean; effort?: EffortCell;
   onCell: (f: Field) => void; onCheck: () => void; onChrono: () => void; onChronoStop: () => void }) {
   const cols = colsOf(mt), held = !!ch && !ch.on && row.vals.sec === ch.sec;
-  const wide = mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : tight ? s.cValTight : s.cVal;
+  const wide = mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : effort ? s.cValX : tight ? s.cValTight : s.cVal;
   return (<>
     {cols.map((c, ci) => {
       const v = row.vals[c.f];
@@ -243,6 +246,7 @@ export function RowCells({ L, row, mt, on, focus, pad, ch, go, tight, plus, onCe
       <Pressable onPress={() => (ch?.on ? onChronoStop() : onChrono())} style={s.cGo} hitSlop={{ top: 8, bottom: 8, left: 6 }} accessibilityRole="button" accessibilityLabel={ch?.on ? 'Arrêter le chrono' : held ? 'Reprendre le chrono' : 'Lancer le chrono'}>
         <View style={[s.check, { backgroundColor: L.boutonBas }]}><SymbolView name={ch?.on ? 'stop.fill' : 'play.fill'} size={14} tintColor={L.surBouton} fallback={<Text style={{ color: L.surBouton }}>{ch?.on ? '■' : '▶'}</Text>} /></View>
       </Pressable>))}
+    {!!effort && <EffortPastille L={L} row={row} x={effort} />}
     <Pressable onPress={onCheck} style={s.cOk} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: row.logged }}
       accessibilityLabel={row.logged ? 'Série validée. Toucher pour la remettre à faire' : ch?.on ? 'Arrêter le chrono et noter la série' : 'Valider cette série telle quelle'}>
       <View style={[s.check, row.logged ? relief.fait(L) : on ? { borderColor: L.enCoursTrait, borderWidth: 1.5 } : relief.rond(L)]}>
@@ -310,7 +314,7 @@ const s = StyleSheet.create({
   row: { minHeight: 46, paddingVertical: 3, marginHorizontal: 4, borderRadius: radius.md, borderWidth: 1.5, borderColor: 'transparent', paddingHorizontal: 4 },
   rowOn: { minHeight: 54 },
   cNum: { width: 40 }, cPrev: { flex: 1, paddingLeft: space[2], paddingRight: space[1] },
-  cVal: { width: 66, paddingHorizontal: 3 }, cValTight: { width: 60, paddingHorizontal: 3 }, cValWide: { width: 132, paddingHorizontal: 3 }, cValTime: { width: 88, paddingHorizontal: 3 }, cGo: { width: 44, alignItems: 'flex-end' }, cOk: { width: 44, alignItems: 'flex-end' },
+  cVal: { width: 66, paddingHorizontal: 3 }, cValX: { width: 58, paddingHorizontal: 2 }, cValTight: { width: 60, paddingHorizontal: 3 }, cValWide: { width: 132, paddingHorizontal: 3 }, cValTime: { width: 88, paddingHorizontal: 3 }, cGo: { width: 44, alignItems: 'flex-end' }, cOk: { width: 44, alignItems: 'flex-end' },
   num: { width: 32, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   numTxt: { fontSize: font.md, fontWeight: '800' },
   numTxt2: { fontSize: font.sm }, // « RP » : deux lettres dans la même case
