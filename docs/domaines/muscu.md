@@ -921,7 +921,7 @@ _Lot 4 sur 8. Décisions de Vuthy du 28/12 : `docs/questions-tranchees.md`, bloc
 - **Tests** : `dev/testpendant.py`, 123 contrôles (clair, sombre avec `DARK=1`, version installable avec `PWA=1`) : chaque bouton et chaque ligne touchés pour de vrai, aucune erreur JavaScript. App : 78 contrôles, chaque bouton touché dans un navigateur avec le vrai code de l'app et le vrai pont, en clair et en sombre. **Pas vu sur un téléphone** : clavier du téléphone dans la page du réglage, vibrations, animations.
 - **À valider par Vuthy** : V542 à V551 (`docs/questions-ouvertes.md`).
 
-## 48. Noms des exercices et ordre des résultats, lot 1 (31/12/2026, branche `claude/noms-exercices`, pas publié)
+## 48. Noms des exercices et ordre des résultats, lot 1 (31/12/2026, branche `claude/noms-exercices`, en ligne, version `1798683427`)
 _Demande et décisions de Vuthy : `docs/questions-tranchees.md`, bloc Muscu, 31/12 (Q12 fermée). Fait avec Langues (dictionnaires). La § 47 est le lot 4 de la séance._
 - **Noms** : `dev/src/exnoms.js`. `EX_NOM` = nom complet de nos exercices et des 112 variantes ; les autres prennent le nom de leur fiche. L'identifiant d'une variante vient de son nom court dans `EX_DB` : **ne jamais changer `v[1]`**, changer seulement `EX_NOM`.
 - **Rien d'enregistré ne change** : une variante déjà prise garde son nom court dans le programme ; `exNomme` l'affiche en entier, sauf si la personne l'a renommée. `x.anc` = ancien nom, trouvé par la recherche et par l'import.

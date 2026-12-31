@@ -8,7 +8,8 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Rien de perdu** : la séance est enregistrée avant l'écran ; téléphone plein, seule la photo manque ; les anciennes photos de la carte sont montrées avec leur séance.
 - **Pour les autres domaines** : `S.fin.step` dit l'écran montré ; un test qui touche « Partager » ou « Terminé » passe d'abord par « Continuer » (`ACT.finNext()`). Détails : `docs/domaines/muscu.md` § 49.
 
-## 31/12/2026 — Muscu et Langues : noms complets des exercices et ordre des résultats, lot 1 (branche `claude/noms-exercices`, **pas publié**)
+## 31/12/2026 — Muscu et Langues : noms complets des exercices et ordre des résultats, lot 1 (branche `claude/noms-exercices`, **en ligne**, version `1798683427`)
+- **Contrôle de la Coordination** : les 1 673 exercices comparés entre la version en ligne et la nouvelle : aucun identifiant perdu, aucune catégorie ni aucun muscle changés, seulement les noms.
 - **Noms** : « Développé couché (haltères) » partout, le matériel entre parenthèses, dans les 8 langues. Plus de nom court seul (« Assis », « Haltères ») ni de « variante de … ». Noms changés : français 293, anglais 576, espagnol 571 (Mexique 575), allemand 352, italien 289, portugais 286.
 - **Recherche** : 116 recherches comparées, 76 bonnes avant, 115 après (la dernière est une erreur de la liste d'essai). Une seule ligne par exercice. Même ordre sur le web et l'iPhone (328 listes comparées).
 - **Inchangé** : identifiants, historique, records, programmes, noms donnés par la personne, calculs. Anciens noms toujours trouvés, et reconnus à l'import.
