@@ -84,16 +84,29 @@ async function cmSyncDays() {
 const cmFolderH = cur => `<div class="cmtabs" role="tablist">${CM_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === cur}" class="cmtab${k === cur ? " on" : ""}" data-act="cmTab" data-v="${k}">${cmSvg(k)}<span>${l}</span></button>`).join("")}</div>`;
 function cmView() {
   const head = pfHeadHTML("amis");
-  if (!frAvail()) return head + `<div class="card cmhello">${cmKet("big")}<p class="b">La communauté arrive bientôt</p><p class="xs mut">Pour partager avec tes amis, crée d'abord ton compte (Réglages › Synchronisation).</p></div>`;
-  if (!frOn()) return head + cmHelloH(true);
-  if (FR.me === undefined) { frKick(); return head + `<div class="card"><p class="sm">${!navigator.onLine ? "Connecte-toi à internet pour créer ton profil Amis (une seule fois)." : FR.err ? esc(FR.err) : "Chargement…"}</p>${FR.err && navigator.onLine ? `<button class="sec small" data-act="frRetry">Réessayer</button>` : ""}</div>`; }
-  if (!FR.me) return head + `<div class="card cmhello">${cmKet("big")}<p class="b">Crée ton profil Amis</p><p class="xs mut">Un prénom et un pseudo. Tes amis acceptés voient seulement ce que tu choisis.</p><button class="cmbig" data-act="cmSetup">Créer mon profil</button></div>`;
+  if (!frAvail() || !frOn()) { const t = CM_TABS.some(x => x[0] === S.cmT) ? S.cmT : "amis"; return head + cmFolderH(t) + `<div class="cmpage" role="tabpanel">${cmGateH(t, frAvail())}</div>`; }
+  const pg = h => head + cmFolderH("amis") + `<div class="cmpage" role="tabpanel">${h}</div>`; // les quatre onglets restent en haut
+  if (FR.me === undefined) { frKick(); return pg(`<div class="card"><p class="sm">${!navigator.onLine ? "Connecte-toi à internet pour créer ton profil Amis (une seule fois)." : FR.err ? esc(FR.err) : "Chargement…"}</p>${FR.err && navigator.onLine ? `<button class="sec small" data-act="frRetry">Réessayer</button>` : ""}</div>`); }
+  if (!FR.me) return pg(`<div class="card cmhello">${cmKet("big")}<p class="b">Crée ton profil Amis</p><p class="xs mut">Un prénom et un pseudo. Tes amis acceptés voient seulement ce que tu choisis.</p><button class="cmbig" data-act="cmSetup">Créer mon profil</button></div>`);
   setTimeout(cmSyncDays, 0);
+  if (S.cmAfter) { const a = S.cmAfter; S.cmAfter = ""; S.cmT = "amis"; if (a === "code") S.cmCodeOpen = true; else setTimeout(() => a === "qr" ? ACT.frQRShow() : ACT.frInvite(), 50); } // ce qu'on avait touché avant de créer son profil
   if (S.cmFeed) return head + frFeedH().replace('data-act="amisBack"', 'data-act="cmFeedX"'); // le fil complet (lot 2) : publications, commentaires, Copier
   if (S.cmU) { const p = FR.people[S.cmU]; if (p && p.status === "friends") return head + cmUserH(S.cmU); S.cmU = null; }
   const t = CM_TABS.some(x => x[0] === S.cmT) ? S.cmT : "amis";
   const body = t === "classement" ? (cmBoardOn() ? cmBoardH() : cmJoinH("classement")) : t === "defis" ? (cmBoardOn() ? cmDefisH() : cmJoinH("defis")) : t === "groupes" ? cmGroupsH() : cmAmisH();
   return head + frOffH() + cmFolderH(t) + `<div class="cmpage" role="tabpanel">${body}</div>`;
+}
+// Communauté toujours visible (demande du propriétaire du projet, 31/12) : les quatre onglets, même sans compte ou sans Amis activé.
+// Sans compte : « Créer mon compte ». Compte sans Amis : « Envoyer un lien », « Mon QR code », « J'ai un code » ; toucher l'un d'eux
+// demande d'abord le strict nécessaire (prénom et identifiant), puis fait ce qui a été touché. Rien n'est partagé avant.
+const CM_WHY = { classement: "Ta semaine face à tes amis : un point par séance et par jour noté.", defis: "Un objectif à deux ou à plusieurs, pour se motiver.", groupes: "S'entraîner ensemble : un groupe, un rendez-vous, un défi." };
+function cmGateH(t, acc) {
+  const why = CM_WHY[t], tit = why ? (CM_TABS.find(x => x[0] === t) || [])[1] : acc ? "Ajoute ton premier ami" : "Ajoute tes amis";
+  if (!acc) return `<div class="card cmhello">${cmKet("big")}<p class="b cmht">${tit}</p><p class="xs mut">${why ? `${why} ` : ""}Il te faut un compte, pour qu'ils te retrouvent.</p><button class="cmbig" data-act="cmAccount">Créer mon compte</button></div>`;
+  if (why) return `<div class="card cmhello">${cmKet("big")}<p class="b cmht">${tit}</p><p class="xs mut">${why}</p><button class="cmbig" data-act="cmTab" data-v="amis">Ajouter mon premier ami</button></div>`;
+  return `<div class="card cmhello">${cmKet("big")}<p class="b cmht">${tit}</p><p class="xs mut">Il verra seulement ce que tu choisis.</p>
+    <button class="cmbig" data-act="cmStartGo" data-v="link">Envoyer un lien</button><button class="sec cmbig2" data-act="cmStartGo" data-v="qr">Mon QR code</button><button class="ghost cmbig2 cmhavecode" data-act="cmStartGo" data-v="code">J'ai un code</button>
+    <p class="xs mut cmnever">Avant, tu choisis un prénom et un identifiant. Rien n'est partagé sans ton accord.</p></div>`;
 }
 // premier jour : un seul grand bouton (maquette « Invite ton premier ami »)
 function cmHelloH(off) {
@@ -253,6 +266,8 @@ function cmUserH(u) {
 Object.assign(ACT, {
   cmTab: el => { S.cmT = el.dataset.v; S.cmU = null; S.cmFeed = false; S.cmStop = null; if (S.cmT !== "amis") S.cmInv = false; render(); },
   cmStart: () => { S.cmBack = true; ACT.frEnable(); },
+  cmStartGo: el => { S.cmAfter = el.dataset.v || ""; ACT.cmStart(); },
+  cmAccount: () => { if (typeof rgGo === "function") rgGo("compte"); else toast("Crée ton compte dans Réglages › Compte et données"); },
   cmSetup: () => { S.cmBack = true; ACT.frGo({ dataset: { v: "setup" } }); },
   cmFeed: () => { S.cmFeed = true; render(); window.scrollTo(0, 0); },
   cmFeedX: () => { S.cmFeed = false; render(); window.scrollTo(0, 0); },

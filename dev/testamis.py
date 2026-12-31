@@ -76,9 +76,9 @@ async def main():
       # depuis le lot 3 (30/12), Amis s'active depuis Profil › Communauté (communaute.js), plus depuis une carte de Moi
       await pg.evaluate("ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(300)
       card = await pg.locator(".cmhello").inner_text()
-      check("Profil › Communauté : Amis désactivé par défaut", "Invite ton premier ami" in card and await pg.evaluate("frOn()") is False, card.replace("\n", " "))
+      check("Profil › Communauté : Amis désactivé par défaut", "Ajoute ton premier ami" in card and await pg.evaluate("frOn()") is False, card.replace("\n", " "))
       await shot("01-profil-amis-desactive.png")
-      await click("[data-act=cmStart]"); await pg.wait_for_selector("#frPs", timeout=8000)
+      await click("[data-act=cmStartGo][data-v=code]"); await pg.wait_for_selector("#frPs", timeout=8000)
       check("Activer → écran « Crée ton profil Amis »", "Crée ton profil Amis" in await pg.inner_text("#app"))
       await pg.fill("#frName", "Alex"); await pg.fill("#frPs", "lucas"); await pg.wait_for_timeout(900)
       check("pseudo déjà pris signalé pendant la frappe", "Déjà pris" in await pg.inner_text("#frPsChk"))
@@ -394,7 +394,7 @@ async def main():
       check("Désactiver Amis → profil et publications retirés du serveur", sql(f"select count(*)::int n from public.fr_profiles where user_id = '{ME}'") == [{"n": 0}] and sql(f"select count(*)::int n from public.fr_shares where owner = '{ME}'") == [{"n": 0}])
       check("… mes publications restent dans l'app, en « Moi seul »", await pg.evaluate("frPosts().length > 0 && frPosts().every(p => p.vis === 'me')"))
       await pg.evaluate("ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(300)
-      check("Profil › Communauté : de nouveau « Invite ton premier ami » (désactivé)", await pg.evaluate("frOn()") is False and "Invite ton premier ami" in await pg.locator(".cmhello").inner_text())
+      check("Profil › Communauté : de nouveau « Ajoute ton premier ami » (désactivé)", await pg.evaluate("frOn()") is False and "Ajoute ton premier ami" in await pg.locator(".cmhello").inner_text())
 
       # M12 : une photo qui n'a pas pu être retirée du serveur n'est pas oubliée : elle est retentée plus tard
       PH = f"{ME}/abcdef01-0000-4000-8000-000000000012.jpg"
