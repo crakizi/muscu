@@ -161,7 +161,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 25/12 — Onglets de la Cuisine : Frigo · Ma semaine · Courses ; les recettes vont dans Explorer, avec une seule fiche recette partout (remplace « Frigo · Recettes · Plan · Courses »)
 - 25/12 — Tout agit sur tout dans les deux sens (diète, courses, budget, habitudes, séance, frigo), budget → diète et habitudes → diète compris
 
-## Muscu (168)
+## Muscu (171)
 
 - 19/12 — Salles connues dans Ma salle : choix de l'enseigne en haut de Profil › Ma salle (Q59 A), matériel annoncé par le site coché avec « Vérifie dans ta salle » (Q60 A), pour tous les pays grâce au type de salle (remplace Q61)
 - 19/12 — Voix du coach : éteinte au départ, proposée une fois à la fin de la 1re séance ; musique jamais en pause, baissée 2 s ; jamais plus forte que la musique
@@ -333,6 +333,9 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 29/12 — Clavier de la séance : sur la dernière case, la touche du bas valide la série (« Il faut que ça valide. Et après, pour aller en bas, je dois juste réappuyer ») ; elle montre → puis ✓ puis ↓. « Baisser le clavier » doit se reconnaître
 - 29/12 — RIR jamais dans le clavier au départ (rappel du 10/12, enfin fait) : les anciens programmes où il était recopié sans choix ne l'affichent plus ; il passera dans le mode expert
 - 28/12 — Hors de ce travail : l'onglet Profil, la barre du bas, l'accueil (sauf les petites cartes du cahier), les autres sports, la nutrition
+- 31/12 — Noms des exercices (Q12) : tout dans le nom, « Développé couché (haltères) », le matériel entre parenthèses, même modèle dans toutes les langues ; l'autre ordre (« Dumbbell Bench Press ») reste un autre nom pour la recherche
+- 31/12 — Le même exercice écrit deux fois : une seule ligne à l'écran, aucune fusion, rien d'effacé, chaque paire vérifiée ; un nom donné par la personne reste le sien
+- 31/12 — Recherche : le nom exact, puis le mouvement de base, puis ses versions, puis le reste ; sous le nom, le muscle et « fait 5 fois », plus jamais « variante de … » ; un nom long passe sur deux lignes, jamais coupé
 
 ## Programmes (8)
 

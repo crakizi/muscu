@@ -903,3 +903,16 @@ _Lot 3 sur 8. Décisions de Vuthy du 28/12 : `docs/questions-tranchees.md`, bloc
 - **Tests** : `dev/testpagereglages.py`, 94 contrôles en local, 95 en version à publier (`PWA=1`). `testprog2`, `testprogres`, `testimport`, `testremplacer`, `testdisques` et `testprofilonglet` suivent les écrans d'aujourd'hui. `testsaisie` cherche encore d'anciens boutons (déjà le cas avant ce lot) ; `testprog` et `test` demandent un Chrome au chemin Linux. Deux séries de tests lancées en même temps doivent avoir des `PORT` différents, sinon l'une lit la page de l'autre.
 - **Vu sur le téléphone Android virtuel (29/12)** : clavier (→, ✓, ↓), « Terminer » touché deux fois, photos de « Ce qu'il restait », roue et page Réglages, scanner avec un code tapé à la main (caméra pas essayée).
 - **À valider par Vuthy** : V513 à V519 et V541 (`docs/questions-ouvertes.md`).
+
+## 48. Noms des exercices et ordre des résultats, lot 1 (31/12/2026, branche `claude/noms-exercices`, pas publié)
+_Demande et décisions de Vuthy : `docs/questions-tranchees.md`, bloc Muscu, 31/12 (Q12 fermée). Fait avec Langues (dictionnaires). La § 47 est le lot 4 de la séance._
+- **Noms** : `dev/src/exnoms.js`. `EX_NOM` = nom complet de nos exercices et des 112 variantes ; les autres prennent le nom de leur fiche. L'identifiant d'une variante vient de son nom court dans `EX_DB` : **ne jamais changer `v[1]`**, changer seulement `EX_NOM`.
+- **Rien d'enregistré ne change** : une variante déjà prise garde son nom court dans le programme ; `exNomme` l'affiche en entier, sauf si la personne l'a renommée. `x.anc` = ancien nom, trouvé par la recherche et par l'import.
+- **Calculs** : charges, disques, repos et type de mesure lisent `exNomCalc` (l'ancien nom), pas le nom affiché. Comparés sur les 1 673 exercices : identiques.
+- **Une seule ligne** : `EX_MEME`, 45 groupes vérifiés un par un. On montre celui déjà fait ; les deux si les deux ont été faits ; sinon celui que la personne a ajouté, puis celui qui a le mannequin et la photo.
+- **Ordre** : `exRanger` (`exsearch.js`) et `ranger` (`mobile/src/data/exsearch.ts`), la même règle et les mêmes cas (`exsearch.cases.json`, bloc `ordre`). Une famille = `EX_BASE`, avec ses mots dans chaque langue.
+- **Noms longs** : entiers dans la séance, les supersets, « Ensuite : », la liste, les progrès. Superset : `svNomLong` (web) et `sxNomLong` (app).
+- **Défauts anciens corrigés** : la fiche « Vélo à air » était collée au crunch bicyclette (nouvel exercice `f_cat_velo_a_air_assault_echo_bike`) ; « Élévations latérales assis (haltères) » ne demandait qu'un banc dans Ma salle.
+- **Tests** : `dev/testnoms.py` (8 langues, sans réseau, 360 px, agrandi), `testexsearch.py`. Les tests qui passaient leur code à Node par la ligne de commande passent maintenant par l'entrée (Windows).
+- **Reste** : lot 2, autres noms en espagnol, allemand et italien, et les 77 groupes de noms identiques ; lot 3, noms où le matériel est encore hors des parenthèses.
+- **À valider** : V552 à V556.

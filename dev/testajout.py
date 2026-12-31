@@ -140,7 +140,7 @@ async def main():
         await sh.locator("[data-act=exTabSet][data-v=all]").click(); await pg.wait_for_timeout(300)
         pops = await J("""(() => { const by = {}; exAddData().items.forEach(x => by[x.id] = x); return [...document.querySelectorAll('#exList .entry')].map(e => by[e.dataset.v].pop); })()""")
         fin = [x for x in pops if x is not None] if isinstance(pops, list) else []
-        check("Populaires : tous les exercices", isinstance(pops, list) and len(pops) == await J("exAddData().items.length"), len(pops) if isinstance(pops, list) else pops)
+        check("Populaires : tous les exercices, une seule ligne pour le même (31/12)", isinstance(pops, list) and len(pops) == await J("exUneLigne(exAddData().items, exAddData().stats).length"), len(pops) if isinstance(pops, list) else pops)
         check("Populaires : le plus populaire (rang 1) en premier, rangs croissants, sans rang après", bool(fin) and pops[0] == 1 and fin == sorted(fin) and pops[:len(fin)] == fin, pops[:5] if isinstance(pops, list) else pops)
         star = await J("""(() => { const by = {}; exAddData().items.forEach(x => by[x.id] = x); const r = [...document.querySelectorAll('#exList .entry')].slice(0, 400);
           return { ok: r.every(e => !!e.querySelector('.expop') === (by[e.dataset.v].popNiv === 0)), n: r.filter(e => e.querySelector('.expop')).length, txt: (r.find(e => e.querySelector('.expop')) || {}).textContent || '' }; })()""")
@@ -220,7 +220,7 @@ async def main():
           for (let i = 1; i < names.length; i++) if (k(names[i - 1]).localeCompare(k(names[i]), 'fr') > 0) bad++;
           [...document.querySelectorAll('#exList .exazh, #exList .entry')].forEach(e => { if (e.classList.contains('exazh')) cur = e.dataset.azl; else { const c = k(by[e.dataset.v].name.trim())[0].toUpperCase(); if ((c >= 'A' && c <= 'Z' ? c : '#') !== cur) sec++; } });
           const iE = names.findIndex((n, i) => i > 0 && ((n[0] === 'É' && names[i - 1][0] === 'E') || (n[0] === 'E' && names[i - 1][0] === 'É')));
-          return { n: rows.length, all: exAddData().items.length, bad, sec, heads: [...document.querySelectorAll('#exList .exazh')].map(e => e.dataset.azl).join(''),
+          return { n: rows.length, all: exUneLigne(exAddData().items, exAddData().stats).length, bad, sec, heads: [...document.querySelectorAll('#exList .exazh')].map(e => e.dataset.azl).join(''),
             col: [...document.querySelectorAll('#exList .exaz button')].map(e => e.textContent).join(''), accent: iE > 0 ? [names[iE - 1], names[iE], names[iE + 1]] : null,
             accentOk: iE > 0,
             star: rows.filter(e => e.querySelector('.expop')).length, starOk: rows.every(e => !!e.querySelector('.expop') === (by[e.dataset.v].popNiv === 0)) }; })()"""

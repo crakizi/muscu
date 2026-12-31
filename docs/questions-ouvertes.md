@@ -20,7 +20,6 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | Q9 | 12/12 | Muscu | Matériel ajouté qui peut être écrasé entre deux appareils : ranger chaque matériel à part (conseillé) ou fusionner à la réception ? Aujourd'hui : pas corrigé | `ETAT.md`, `muscu.md` |
 | Q10 | 11/12 | Muscu | Saut immédiat vers une lettre lointaine de la liste d'exercices : accepter des lignes de hauteur fixe ? Aujourd'hui : 1 à 3 secondes d'attente | `muscu.md`, `journal.md` |
 | Q11 | 11/12 | Muscu | Filtrer aussi les « Alternatives » d'une fiche d'exercice selon le lieu ? Aujourd'hui : pas filtrées | `muscu.md` |
-| Q12 | 10/12 | Muscu | Remplacer : écrire « variante de … » sous les noms courts (« Haltères », « Unilatéral ») et retirer les doublons ? Aujourd'hui : nom court seul, doublons possibles | `muscu.md`, `ETAT.md` |
 | Q13 | 09/12 | Muscu | Remplacer plus tard les 768 exercices de la base libre par notre catalogue, en gardant leurs photos ? Aujourd'hui : les deux ensemble | `muscu.md` |
 | Q14 | 09/12 | Muscu | Popularité des exercices calculée sur 11 applis : passer à 18, ce qui reclasse tout ? Aujourd'hui : 11 | `muscu.md` |
 | Q16 | 20/11 | Muscu | Valider une série toute seule dès que la charge et les reps sont remplies ? | `feuille-de-route.md` |
@@ -472,6 +471,11 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V518 | 29/12 | Choisir Silencieux, Simple ou Guidé rallume les vibrations coupées une par une. | `domaines/muscu.md` § 46 |
 | V519 | 29/12 | Les clés des photos et de l'analyse sont dans Compte et données, sur leur propre page. | `domaines/muscu.md` § 46 |
 | V541 | 29/12 | Textes écrits par Claude, à relire : les 6 questions fréquentes, les Nouveautés et les messages de relance. | `domaines/muscu.md` § 46 |
+| V552 | 31/12 | Neuf noms gardés tels quels, car le mot du matériel fait partie du nom ou n'apporte rien : Dips, Tractions, Spider curl, Grimper de corde, Relevé de jambes suspendu, mollets sur haltère, curl allongé à la poulie, squat et soulevé de terre avec élastiques | `domaines/muscu.md` § 48 |
+| V553 | 31/12 | Trois ressemblances laissées séparées (l'exercice n'est pas le même) : développé épaules assis à la poulie, face pull assis au sol, mollets assis sur une jambe (haltère) | `domaines/muscu.md` § 48 |
+| V554 | 31/12 | « Développé couché (machine guidée) », allongé, et « Chest press assis (machine guidée) » restent deux exercices | `domaines/muscu.md` § 48 |
+| V555 | 31/12 | Taper « crunch » donne d'abord le crunch au sol ; taper un muscle (« dos ») donne les exercices de ce muscle, les plus connus d'abord ; les étirements viennent à la fin, sauf si on tape « étirement » | `domaines/muscu.md` § 48 |
+| V556 | 31/12 | Superset : un nom de plus de 30 lettres (ou un mot de plus de 11) prend sa propre ligne, au-dessus des cases | `domaines/muscu.md` § 48 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |

@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 31/12/2026 — Muscu et Langues : noms complets des exercices et ordre des résultats, lot 1 (branche `claude/noms-exercices`, **pas publié**)
+- **Noms** : « Développé couché (haltères) » partout, le matériel entre parenthèses, dans les 8 langues. Plus de nom court seul (« Assis », « Haltères ») ni de « variante de … ». Noms changés : français 293, anglais 576, espagnol 571 (Mexique 575), allemand 352, italien 289, portugais 286.
+- **Recherche** : 116 recherches comparées, 76 bonnes avant, 115 après (la dernière est une erreur de la liste d'essai). Une seule ligne par exercice. Même ordre sur le web et l'iPhone (328 listes comparées).
+- **Inchangé** : identifiants, historique, records, programmes, noms donnés par la personne, calculs. Anciens noms toujours trouvés, et reconnus à l'import.
+- **Pour les autres domaines** : le nom affiché vient de `getEx(id).name` ; un calcul qui lit le matériel dans le nom utilise `exNomCalc`. Détails : `docs/domaines/muscu.md` § 48.
+
 ## 31/12/2026 — Accueil : nouvel accueil, lot 1 (branche `claude/accueil-2`, **en ligne**, version `1798674112`)
 - **Contrôle de la Coordination** : code relu, écran comparé aux maquettes dans 7 langues et 3 modes. Deux défauts corrigés avant la publication : la liste des exercices n'affichait jamais les répétitions (« 3 séries » au lieu de « 3 × 10 ») ; les initiales P, G, L restaient françaises (en portugais, « G » veut dire lipides). 17 textes portugais ajoutés et relus par Langues ; « balanço » remplacé par « check-in » dans 13 textes.
 - **Tests** : testaccueil2 57, testaccueil 88, testaccueilc 95, testmode, testprofilonglet 101, testfinseance 117, testpagereglages 99, testfrigo 281, testallergies 247, langues 48, scénarios 83/83. `teststats` s'arrête sur l'ancienne carte « Santé » du Profil (déjà avant ce lot).
