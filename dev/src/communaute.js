@@ -360,7 +360,7 @@ function cmPostPageH(id) {
   const s = frFind(id); if (!s) { S.cmPost = null; return ""; }
   const P = s.payload || {}, L = s.kind === "recipe" ? P.ings || [] : s.kind === "meal" ? P.items || [] : [];
   const det = L.length ? `<div class="card cmings">${L.map(x => `<div class="cmingr"><span class="grow">${esc(x.name || "")}</span><b>${x.g ? `${r0(+x.g)} g` : ""}</b></div>`).join("")}</div>` : "";
-  return frHeadH(frBack("cmPostX", ""), "") + `<div class="cmpopen">${cmMediaH(s)}</div>` + frCardH(s, { noActs: true }) + det
+  return frHeadH(frBack("cmPostX", ""), "") + `<div class="cmpopen">${cmMediaH(s)}</div>` + (L.length ? `<h1 class="cmptitle">${esc(s.title || "")}</h1><p class="sm mut cmpsub">De ${esc(frName(FR.people[s.owner]) || frName(s))}${s.summary ? ` · ${esc(s.summary)}` : ""}</p>` : frCardH(s, { noActs: true })) + det
     + `<div class="cmpbtm">${cmCopyBtnH(s, true)}</div>
     <button class="ghost small" style="width:100%" data-act="frComments" data-v="${s.id}">💬 Commentaires</button>`;
 }
@@ -433,6 +433,7 @@ Object.assign(ACT, {
 .cmpost{padding:0;overflow:hidden}.cmph{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 12px}.cmph .cmfrh{flex:1;min-width:0}
 .cmpm{display:block;width:100%;padding:0;border:0;border-radius:0;background:var(--u-hero,#1f2a44);aspect-ratio:16/9;overflow:hidden;cursor:pointer;min-height:0}
 .cmpm img,.cmpopen img{width:100%;height:100%;object-fit:cover;display:block}
+.cmpm:has(.cmpmus),.cmpopen:has(.cmpmus){background:var(--bg)}.cmptitle{margin:4px 0 2px;overflow-wrap:normal;hyphens:auto}.cmpsub{margin:0 0 10px}
 .cmpmus{display:flex;height:100%;align-items:center;justify-content:center;padding:8px}.cmpmus svg{height:100%;width:auto;max-width:100%}
 .cmpic{display:flex;height:100%;align-items:center;justify-content:center;color:rgba(255,255,255,.85)}.cmpic svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:1.5}
 .cmpf{display:flex;align-items:center;gap:8px;padding:10px 12px 12px}.cmpt{font-size:17px;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:auto}
