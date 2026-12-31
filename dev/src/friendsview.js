@@ -550,7 +550,9 @@ var FR_ACT2 = {
       else { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); toast("Image enregistrée"); } }
     catch (e) { if (!e || e.name !== "AbortError") toast("Impossible de créer l'image"); }
   },
-  frCopy: el => { const s = frFind(el.dataset.v); if (!s) return; if (s.cut) { toast(FR_CUT); return; }
+  frCopy: async el => { let s = frFind(el.dataset.v); if (!s) return;
+    if (s.cut && navigator.onLine && !s.mine) { await frLoadShares(s.owner); s = frFind(el.dataset.v) || s; } // très grosse publication : son contenu est lu maintenant
+    if (s.cut) { toast(FR_CUT); return; }
     if (s.kind === "diet" && Store.get("mealplan", null) && S.frConfirm !== "copy" + s.id) { S.frConfirm = "copy" + s.id; render(); if (S.sheet) renderSheet(); return; }
     S.frConfirm = null; toast(frApply(s)); if (S.sheet === frMenuSheet) closeSheet(); render(); },
   frBravo: el => { S.frB = { wid: el.dataset.v, vis: frDefVis(), photos: [] }; openSheet(frBravoSheet); },

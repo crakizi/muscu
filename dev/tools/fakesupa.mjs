@@ -22,7 +22,7 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 grant usage on schema auth to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
 create schema storage;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets, name text, owner uuid default auth.uid(), unique (bucket_id, name));
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets, name text, owner uuid default auth.uid(), metadata jsonb, unique (bucket_id, name));
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language plpgsql as $$ declare p text[]; begin p := string_to_array(name, '/'); return p[1:array_length(p, 1) - 1]; end $$;
 grant usage on schema storage to authenticated; grant select, insert, update, delete on storage.objects to authenticated; grant execute on function storage.foldername(text) to authenticated;
@@ -97,7 +97,10 @@ const server = http.createServer((req, res) => {
           const r = await as(sub, () => db.query("delete from storage.objects where bucket_id = $1 and name = $2 returning name", [bucket, name]));
           if (r.rows.length) BLOBS.delete(name); return send(res, 200, [{ name }]);
         }
+        const lim = (await db.query("select file_size_limit from storage.buckets where id = $1", [bucket])).rows[0];
+        if (lim && lim.file_size_limit && buf.length > Number(lim.file_size_limit)) return fail(res, "The object exceeded the maximum allowed size", 413);
         await as(sub, () => db.query(`insert into storage.objects (bucket_id, name) values ($1, $2) on conflict (bucket_id, name) do update set owner = excluded.owner`, [bucket, name]));
+        await db.query("update storage.objects set metadata = jsonb_build_object('size', $3::bigint) where bucket_id = $1 and name = $2", [bucket, name, buf.length]); // comme Supabase : la taille est notée après l'envoi
         BLOBS.set(name, buf); return send(res, 200, { Key: `${bucket}/${name}` });
       }
       return fail(res, "route inconnue " + path, 404);

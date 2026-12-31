@@ -231,7 +231,9 @@ create function public.fr_feed(p_before timestamptz default null, p_limit intege
 returns table (id uuid, owner uuid, pseudo text, name text, kind text, section text, ref text, title text, summary text, payload jsonb, photo text,
   created_at timestamptz, updated_at timestamptz, reactions jsonb, my_reaction text, comments integer, photos text[])
 language sql stable security invoker set search_path = '' as $$
-  select s.id, s.owner, p.pseudo, p.name, s.kind, s.section, s.ref, s.title, s.summary, s.payload, s.photo, s.created_at, s.updated_at,
+  select s.id, s.owner, p.pseudo, p.name, s.kind, s.section, s.ref, s.title, s.summary,
+    case when p_owner is null and s.owner <> auth.uid() and octet_length(s.payload::text) > 15000 then '{"_cut": true}'::jsonb else s.payload end, -- fil : sans les très gros contenus (lus à l'ouverture)
+    s.photo, s.created_at, s.updated_at,
     coalesce((select jsonb_object_agg(x.emoji, x.n) from (select r.emoji, count(*) n from public.fr_reactions r where r.share_id = s.id group by r.emoji) x), '{}'::jsonb),
     (select r.emoji from public.fr_reactions r where r.share_id = s.id and r.user_id = auth.uid()),
     (select count(*)::int from public.fr_comments c where c.share_id = s.id),

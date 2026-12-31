@@ -356,6 +356,22 @@ async def main():
       await go(""); check("… elle est marquée « ⚠️ Pas envoyée » dans Mon profil", "Pas envoyée" in await pg.inner_text("#app"))
       await pg.evaluate(f"frPostDel('{bad}')"); await flush()
 
+      SEC[0] = "Fil léger"
+      # O9 : rien de nouveau → pas de rechargement complet ; très grosse diète : sans son contenu dans le fil, lue à la copie
+      await flush(); n0 = await pg.evaluate("FR.at")
+      await pg.wait_for_timeout(50); await flush()
+      check("rien de nouveau (même empreinte) : le fil n'est pas rechargé", await pg.evaluate("FR.at") == n0)
+      LD = "d9000000-0000-4000-8000-000000000009"
+      big = {"days": [{"day": f"Jour {d + 1}", "meals": [{"meal": "Déjeuner", "name": f"Plat {d}-{m}", "steps": "x" * 2500, "kcal": 600, "p": 40, "c": 60, "f": 20,
+             "ingredients": [{"name": "Riz", "g": 100}]} for m in range(4)]} for d in range(3)]}
+      rpc("lucas", "fr_publish", {"p": {"id": LD, "section": "food", "kind": "diet", "ref": "d1", "title": "Diète de Lucas", "summary": "3 jours", "payload": big, "vis": "friends"}})
+      await flush()
+      check("un ami publie : l'empreinte change, le fil est rechargé", await pg.evaluate("FR.at") != n0 and await pg.evaluate(f"!!FR.feed.find(s => s.id === '{LD}')"))
+      check("très grosse diète : dans le fil sans son contenu", await pg.evaluate(f"FR.feed.find(s => s.id === '{LD}').cut === true"))
+      await pg.evaluate(f"ACT.frCopy({{ dataset: {{ v: '{LD}' }} }})"); await pg.wait_for_timeout(1500)
+      if await pg.evaluate(f"S.frConfirm === 'copy{LD}'"): await pg.evaluate(f"ACT.frCopy({{ dataset: {{ v: '{LD}' }} }})"); await pg.wait_for_timeout(800)
+      check("… Copier : le contenu complet est lu, la diète est copiée", await pg.evaluate(f"!(frFind('{LD}') || {{}}).cut") and "Plat 0-0" in json.dumps(await pg.evaluate("Store.get('mealplan', null)"), ensure_ascii=False))
+
       SEC[0] = "Désactiver"
       # désactivé sans internet, puis réactivé tout de suite : au retour d'internet tout est quand même retiré du serveur
       await ctx.route(re.compile(rf"127\.0\.0\.1:{FAKE}"), cut)

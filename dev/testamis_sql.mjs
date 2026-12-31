@@ -23,7 +23,7 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 grant usage on schema auth to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
 create schema storage;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets, name text, owner uuid default auth.uid());
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets, name text, owner uuid default auth.uid(), metadata jsonb);
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language plpgsql as $$ declare p text[]; begin p := string_to_array(name, '/'); return p[1:array_length(p, 1) - 1]; end $$;
 grant usage on schema storage to authenticated; grant select, insert, update, delete on storage.objects to authenticated; grant execute on function storage.foldername(text) to authenticated;
@@ -59,7 +59,7 @@ const U = {}; ["alex", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) =
   const def = await q("select p.proname n from pg_proc p where p.prosecdef and p.pronamespace = 'public'::regnamespace");
   check("aucune fonction aux pleins pouvoirs dans la partie exposée", def.length === 0, def);
   const FNS = await q("select p.oid, n.nspname s, p.proname n, p.prosecdef d, p.proconfig c, has_function_privilege('anon', p.oid, 'execute') a, has_function_privilege('authenticated', p.oid, 'execute') u from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'fr_priv' or (n.nspname = 'public' and p.proname like 'fr\\_%')");
-  check("Amis : 61 portes et 50 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun ; repas : +3 ; identifiants : +1 ; signaler passe par fr_priv : +1)", FNS.filter(f => f.s === "public").length === 61 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 50, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
+  check("Amis : 62 portes et 51 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun ; repas : +3 ; identifiants : +1 ; signaler passe par fr_priv : +1 ; empreinte du fil : +1 chacun)", FNS.filter(f => f.s === "public").length === 62 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 51, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
   check("visiteur : aucune fonction Amis", !FNS.some(f => f.a), FNS.filter(f => f.a).map(f => f.n));
   check("toutes ont un search_path vide", FNS.every(f => (f.c || []).some(c => /^search_path=(""|'')?$/.test(c))), FNS.filter(f => !(f.c || []).length).map(f => f.n));
   const inter = ["friends", "status", "notify", "ask", "compter", "limite_jour", "limite_partages", "not_future", "on_link", "on_react", "on_comment", "on_nudge", "check_comment"];
@@ -98,9 +98,13 @@ const U = {}; ["alex", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) =
   check("recherche normale", (await as2("ines", "select * from public.fr_search('ale')")).rows?.length === 1); await plein("recherche", 500, "ines"); check("recherche limitée", lim(await as2("ines", "select * from public.fr_search('ale')")));
   const ph = (who, n, dos = who) => as2(who, `insert into storage.objects (bucket_id, name) values ('fr-photos', '${U[dos]}/${n}')`);
   check("photo : nom inventé refusé", !!(await ph("alex", "x.jpg")).err && !!(await ph("alex", `a/${id(1)}.jpg`)).err && !!(await ph("alex", `${id(1)}.jpg.exe`)).err && !!(await ph("alex", `${id(1)}.jpg`, "lucas")).err);
-  await d.exec(`insert into storage.objects (bucket_id, name, owner) select 'fr-photos', '${U.alex}/dddddddd-0000-4000-8000-' || lpad(g::text, 12, '0') || '.jpg', '${U.alex}' from generate_series(1, 299) g`);
-  check("la 300e photo passe, la 301e est refusée", !(await ph("alex", `${id(1)}.jpg`)).err && !!(await ph("alex", `${id(2)}.jpg`)).err);
+  await d.exec(`insert into storage.objects (bucket_id, name, owner, metadata) select 'fr-photos', '${U.alex}/dddddddd-0000-4000-8000-' || lpad(g::text, 12, '0') || '.jpg', '${U.alex}', '{"size": 100000}' from generate_series(1, 199) g`);
+  check("O9 : la 200e photo passe, la 201e est refusée", !(await ph("alex", `${id(1)}.jpg`)).err && !!(await ph("alex", `${id(2)}.jpg`)).err);
   check("… l'autre compte peut envoyer la sienne", !(await ph("lucas", `${id(3)}.jpg`)).err);
+  await d.exec(`insert into storage.objects (bucket_id, name, owner, metadata) select 'fr-photos', '${U.ines}/eeeeeeee-0000-4000-8000-' || lpad(g::text, 12, '0') || '.jpg', '${U.ines}', '{"size": 512000}' from generate_series(1, 103) g`);
+  check("O9 : place pleine (50 Mo) : refusée même avec moins de 200 photos", !!(await ph("ines", `${id(4)}.jpg`)).err);
+  await d.exec(`delete from storage.objects where name like '${U.ines}/eeeeeeee-%' and name > '${U.ines}/eeeeeeee-0000-4000-8000-000000000100'`);
+  check("… avec un peu de place libérée, elle passe", !(await ph("ines", `${id(4)}.jpg`)).err);
   // points de la relecture du 25/12
   await d.exec(`delete from fr_priv.compteurs`);
   check("texte qui se compresse bien : la vraie taille compte", !!(await as2("alex", `insert into public.fr_shares (section, kind, title, payload) values ('sport', 'record', 'x', jsonb_build_object('a', repeat('a', 3000000)))`)).err);
@@ -117,7 +121,7 @@ const U = {}; ["alex", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) =
   const code = (await q(`select code from public.fr_profiles where user_id = '${U.alex}'`))[0].code; await as2("alex", `select public.fr_block('${U.ines}')`);
   check("bloqué : même réponse qu'un code inconnu", (await as2("ines", `select public.fr_add('${code}')`)).err === (await as2("ines", "select public.fr_add('ZZZZZZZZ')")).err);
   check("photo : pas de déplacement dans un sous-dossier", !!(await as2("alex", `update storage.objects set name = '${U.alex}/a/b.jpg' where name = '${U.alex}/${id(1)}.jpg'`)).err && (await as2("alex", `update storage.objects set owner = owner where name = '${U.alex}/${id(1)}.jpg'`)).n === 1);
-  await d.exec("update storage.buckets set public = true, file_size_limit = null"); await d.exec(schema); check("dossier des photos : privé et limité, même s'il existait", (await q("select public p, file_size_limit::int l from storage.buckets"))[0].l === 1048576 && !(await q("select public p from storage.buckets"))[0].p);
+  await d.exec("update storage.buckets set public = true, file_size_limit = null"); await d.exec(schema); check("dossier des photos : privé et limité, même s'il existait", (await q("select public p, file_size_limit::int l from storage.buckets"))[0].l === 512000 && !(await q("select public p from storage.buckets"))[0].p);
   await as2("alex", pub(40)); // (« Désactiver » plus haut a retiré ses publications)
   await d.exec(`delete from auth.users where id = '${U.lucas}'`);
   check("compte supprimé : plus rien de lui dans Amis, l'autre garde le sien", (await q(`select (select count(*) from fr_priv.compteurs where user_id = '${U.lucas}') + (select count(*) from public.fr_links) + (select count(*) from public.fr_reactions) + (select count(*) from public.fr_profiles where user_id = '${U.lucas}') n`))[0].n == 0 && (await q(`select count(*)::int n from public.fr_shares where owner = '${U.alex}'`))[0].n === 1);
@@ -707,6 +711,16 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   await L.exec(`update fr_priv.notif_vu set at = now() - interval '25 hours' where actor = '${U.lucas}' and kind = 'reaction'`);
   await r8("lucas", "fr_react", `'${S5}', '💪'`);
   check("O7 : le lendemain, une nouvelle réaction prévient de nouveau", await nrea() === 2, await nrea());
+  // O9 : empreinte du fil, et fil sans les très gros contenus
+  const st1 = await v8("lucas", "fr_stamp"), st2 = await v8("lucas", "fr_stamp");
+  check("O9 : empreinte : la même tant que rien ne change", typeof st1 === "string" && st1.length === 32 && st1 === st2, [st1, st2]);
+  const z1 = await v8("zoe", "fr_stamp");
+  const S9 = "f9000000-0000-4000-8000-000000000009";
+  await as8("ines", `select public.fr_publish(jsonb_build_object('id', '${S9}', 'section', 'food', 'kind', 'diet', 'title', 'Grosse diète', 'summary', 's', 'payload', jsonb_build_object('t', repeat('x', 20000)), 'vis', 'friends'))`);
+  check("O9 : un ami publie : l'empreinte change", await v8("lucas", "fr_stamp") !== st1);
+  check("… mais pas celle de quelqu'un qui ne le voit pas", await v8("zoe", "fr_stamp") === z1);
+  const f9 = (await r8("lucas", "fr_feed", "null, 30, null")).rows.find(r => r.id === S9), o9 = (await r8("lucas", "fr_feed", `null, 30, '${U.ines}'`)).rows.find(r => r.id === S9);
+  check("O9 : fil : le très gros contenu n'est pas envoyé ; à l'ouverture du profil, il est complet", f9?.payload?._cut === true && (o9?.payload?.t || "").length === 20000, [f9?.payload, (o9?.payload?.t || "").length]);
 
 }
 

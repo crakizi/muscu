@@ -137,3 +137,34 @@ end $$;
 revoke all on function fr_priv.note_refus() from public, anon, authenticated;
 drop trigger if exists fr_links_refus on public.fr_links;
 create trigger fr_links_refus after delete on public.fr_links for each row execute function fr_priv.note_refus();
+
+-- photos : une place limitée par compte (50 Mo et 200 photos au plus), et une photo de 500 Ko au plus
+-- (l'app compresse chaque photo à environ 450 Ko au plus avant l'envoi ; remplacer une photo déjà là reste possible)
+update storage.buckets set file_size_limit = 512000 where id = 'fr-photos';
+create or replace function fr_priv.photo_ok(p_name text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select auth.uid() is not null and p_name ~ ('^' || auth.uid()::text || '/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(-[23])?\.jpg$')
+    and (exists (select 1 from storage.objects o where o.bucket_id = 'fr-photos' and o.name = p_name)
+      or (select count(*) < 200 and coalesce(sum(coalesce((o.metadata ->> 'size')::bigint, 512000)), 0) < 52428800
+          from storage.objects o where o.bucket_id = 'fr-photos' and o.name like auth.uid()::text || '/%'));
+$$;
+revoke all on function fr_priv.photo_ok(text) from public, anon;
+grant execute on function fr_priv.photo_ok(text) to authenticated;
+
+-- empreinte du fil : l'app ne recharge amis, fil et notifications que si quelque chose a changé (au lieu de tout, chaque minute)
+create or replace function fr_priv.fr_stamp() returns text
+language sql stable security definer set search_path = '' as $$
+  select md5(concat_ws('|',
+    (select count(*) || ':' || coalesce(max(s.updated_at)::text, '') from public.fr_shares s where fr_priv.can_see(s.owner)),
+    (select count(*) || ':' || coalesce(max(r.created_at)::text, '') from public.fr_reactions r join public.fr_shares s on s.id = r.share_id where fr_priv.can_see(s.owner)),
+    (select count(*) || ':' || coalesce(max(c.created_at)::text, '') from public.fr_comments c join public.fr_shares s on s.id = c.share_id where fr_priv.can_see(s.owner)),
+    (select count(*) || ':' || count(*) filter (where n.read) || ':' || coalesce(max(n.created_at)::text, '') from public.fr_notifs n where n.user_id = auth.uid()),
+    (select count(*) || ':' || count(*) filter (where l.status = 'accepted') from public.fr_links l where l.requester = auth.uid() or l.target = auth.uid()),
+    (select count(*) from public.fr_blocks k where k.blocker = auth.uid() or k.blocked = auth.uid()),
+    (select p.updated_at::text from public.fr_profiles p where p.user_id = auth.uid())));
+$$;
+revoke all on function fr_priv.fr_stamp() from public, anon;
+grant execute on function fr_priv.fr_stamp() to authenticated;
+create or replace function public.fr_stamp() returns text language sql stable security invoker set search_path = '' as $$ select fr_priv.fr_stamp(); $$;
+revoke all on function public.fr_stamp() from public, anon;
+grant execute on function public.fr_stamp() to authenticated;

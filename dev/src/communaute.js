@@ -446,7 +446,7 @@ function cmWeekTilesH(u) {
   }
 })();
 Object.assign(ACT, {
-  cmPost: el => { S.cmPost = el.dataset.v; render(); window.scrollTo(0, 0); },
+  cmPost: el => { S.cmPost = el.dataset.v; const s = frFind(S.cmPost); if (s && s.cut && !s.mine && navigator.onLine) frLoadShares(s.owner); render(); window.scrollTo(0, 0); },
   cmPostX: () => { S.cmPost = null; render(); window.scrollTo(0, 0); }
 });
 (function () {

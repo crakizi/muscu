@@ -198,7 +198,7 @@ function frPostsHome() {
 async function frPause(on) { FR.stop = on; for (let i = 0; on && FR.busy && i < 100; i++) await new Promise(r => setTimeout(r, 100)); }
 // compte supprimé (moncompte.js) : l'appareil oublie l'état d'Amis de CE compte ; les autres comptes de l'appareil ne bougent pas
 async function frForget(wipe) {
-  const me = frMeId(), st = frSet(); clearTimeout(frT);
+  const me = frMeId(), st = frSet(); clearTimeout(frT); FR.stamp = null;
   if (wipe) for (const k of Store.ids(FR_FP)) await frPhDel(k.slice(FR_FP.length)); else frPostsHome();
   if (st.friendsOn || st.frLeave) frSetSave({ friendsOn: false, frLeave: false, frLeavePh: [] });
   const q = frLS.get(FR_OUT, []); if (q.length) frLS.set(FR_OUT, q.filter(x => !frMine(x)));
@@ -255,6 +255,10 @@ async function frFlush() {
   if (FR.again) { FR.again = false; frSoon(300); }
 }
 async function frRefresh() {
+  // rien de nouveau (même empreinte) : on ne recharge pas tout ; au moins une fois toutes les 10 minutes quand même
+  let st = null; try { st = await frCall("fr_stamp"); } catch (e) { if (e && e.net) throw e; }
+  if (st && typeof st === "string" && st === FR.stamp && FR.loaded && FR.me && Date.now() - (FR.at || 0) < 600000) return;
+  FR.stamp = typeof st === "string" ? st : null;
   FR.me = (await frCall("fr_me")) || null;
   if (FR.me) {
     const [list, feed, inbox] = await Promise.all([frCall("fr_friends"), frCall("fr_feed", { p_limit: 60 }), frCall("fr_inbox", { p_limit: 50 })]);
@@ -266,7 +270,8 @@ async function frRefresh() {
 // tout ce qu'un ami a publié (son profil) ; lot 1 : frLoadShares(uid)
 async function frLoadShares(u) {
   if (!frOn() || !u) return;
-  try { FR.own[u] = (await frCall("fr_feed", { p_owner: u, p_limit: 100 })) || []; frIndex(); } catch (e) { if (!FR.own[u]) FR.own[u] = []; }
+  try { FR.own[u] = (await frCall("fr_feed", { p_owner: u, p_limit: 100 })) || [];
+    FR.feed = (FR.feed || []).map(x => x.cut && x.owner === u ? (FR.own[u].find(y => y.id === x.id && !y.cut) || x) : x); frIndex(); } catch (e) { if (!FR.own[u]) FR.own[u] = []; } // le contenu complet remplace celui du fil
   frPaint();
 }
 async function frLoad() { return frFlush(); } // nom du lot 1
