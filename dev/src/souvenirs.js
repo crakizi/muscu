@@ -8,10 +8,12 @@ const SVN = { db: null, m: {}, t: {} }, SVN_MAX = 3, SVN_COTE = 1600, SVN_MOT = 
 function svnDB() { return SVN.db || (SVN.db = new Promise((ok, ko) => { const r = indexedDB.open("muscu_souv", 1); r.onupgradeneeded = () => r.result.createObjectStore("s", { keyPath: "id" }); r.onsuccess = () => ok(r.result); r.onerror = () => { SVN.db = null; ko(r.error); }; })); }
 const svnTx = (mode, f) => svnDB().then(db => new Promise((ok, ko) => { const tx = db.transaction("s", mode), r = f(tx.objectStore("s")); tx.oncomplete = () => ok(r && r.result); tx.onerror = tx.onabort = () => ko(tx.error || new Error("place")); }));
 // lire puis écrire d'un seul geste : deux ajouts rapides ne s'écrasent pas, une lecture ratée n'efface rien
-const svnMod = (id, f) => svnTx("readwrite", st => { const g = st.get(id); g.onsuccess = () => { const r = g.result || { id, note: "", ph: [] }; f(r); if (r.note || r.ph.length) st.put(r); else st.delete(id); }; }).then(() => svnLoad(id));
+const svnEcrit = (id, f) => svnTx("readwrite", st => { const g = st.get(id); g.onsuccess = () => { const r = g.result || { id, note: "", ph: [] }; try { f(r); if (r.note || r.ph.length) st.put(r); else st.delete(id); } catch (e) { st.transaction.abort(); } }; });
+const svnMod = (id, f) => svnEcrit(id, f).then(() => svnLoad(id));
 async function svnLoad(id) {
   const [r, c] = await Promise.all([svnTx("readonly", st => st.get(id)).catch(() => null), cpTx("readonly", st => st.get(id)).catch(() => null)]), old = SVN.m[id];
-  const note = SVN.t[id] ? old.note : (r && r.note) || ""; // un mot en train d'être écrit n'est pas remplacé
+  const br = svnBr()[id], note = SVN.t[id] ? old.note : br != null ? br : (r && r.note) || ""; // un mot en train d'être écrit n'est pas remplacé
+  if (br != null && !SVN.t[id]) { (SVN.m[id] = SVN.m[id] || { ph: [] }).note = br; SVN.t[id] = setTimeout(() => svnFlush(id), 300); } // l'appli s'était fermée avant de le ranger
   return (SVN.m[id] = { note, ph: [...(c && c.src ? [{ k: "couv", src: c.src }] : []), ...((r && r.ph) || [])] });
 }
 // un fichier (ou une image déjà lue) → une copie réduite, sans infos cachées
@@ -42,9 +44,14 @@ async function svnDel(id, k) {
   if (k === "couv") { const c = await cpTx("readonly", st => st.get(id)); await cpDel(id); if (inExpo()) toNative({ type: "couvDel", id }); await svnLoad(id); return () => cpPut(c).then(() => svnLoad(id)); }
   let p = null, at = 0; await svnMod(id, r => { at = r.ph.findIndex(x => x.k === k); if (at >= 0) p = r.ph.splice(at, 1)[0]; }); return () => (p ? svnMod(id, r => { if (r.ph.length < SVN_MAX) r.ph.splice(at, 0, p); }) : Promise.resolve());
 }
-// le mot : gardé pendant qu'on l'écrit, et tout de suite si l'appli passe derrière
-const svnMotSave = (id, txt) => svnMod(id, r => { r.note = String(txt || "").trim().slice(0, SVN_MOT); });
-function svnMot(id, txt) { (SVN.m[id] = SVN.m[id] || { note: "", ph: [] }).note = String(txt || "").slice(0, SVN_MOT); clearTimeout(SVN.t[id]); SVN.t[id] = setTimeout(() => svnFlush(id), 300); }
+// le mot : écrit d'abord en brouillon à chaque lettre (localStorage, tout de suite, même si l'appli se ferme), puis rangé avec les photos
+const SVN_BR = "muscu_snmot", svnBr = () => { try { const o = JSON.parse(localStorage.getItem(SVN_BR) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } };
+function svnBrPut(id, txt) { const o = svnBr(); if (txt == null) delete o[id]; else o[id] = txt; try { if (Object.keys(o).length) localStorage.setItem(SVN_BR, JSON.stringify(o)); else localStorage.removeItem(SVN_BR); return true; } catch (e) { return false; } }
+const svnMotNet = txt => String(txt || "").trim().slice(0, SVN_MOT);
+function svnMotSave(id, txt) { const t = svnMotNet(txt), ok = svnBrPut(id, t); return svnEcrit(id, r => { r.note = t; }).then(() => { if (svnBr()[id] === t) svnBrPut(id, null); return svnLoad(id); }, e => { if (!ok) throw e; return SVN.m[id]; }); }
+// « Supprimer mon compte » en effaçant aussi l'appareil : les photos et les mots partent avec
+async function svnOublie(ids) { try { localStorage.removeItem(SVN_BR); } catch (e) {} for (const id of ids) { clearTimeout(SVN.t[id]); delete SVN.t[id]; delete SVN.m[id]; await svnTx("readwrite", st => st.delete(id)).catch(() => {}); await cpDel(id); } }
+function svnMot(id, txt) { svnBrPut(id, svnMotNet(txt)); (SVN.m[id] = SVN.m[id] || { note: "", ph: [] }).note = String(txt || "").slice(0, SVN_MOT); clearTimeout(SVN.t[id]); SVN.t[id] = setTimeout(() => svnFlush(id), 300); }
 function svnFlush(id) {
   if (!SVN.t[id]) return Promise.resolve(); clearTimeout(SVN.t[id]); delete SVN.t[id];
   return svnMotSave(id, SVN.m[id].note).catch(() => { if (!inExpo()) toast("Ton mot n’a pas pu être gardé : plus de place sur l’appareil."); });

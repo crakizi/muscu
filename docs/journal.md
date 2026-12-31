@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 31/12/2026 — Muscu : fin de séance, rangement lot C (branche `claude/rangement-c`, **pas publié**)
+- **« Ta séance »** après « Terminer » : trois photos au plus, un petit mot, les records, ce qu'il restait, « Continuer ». Puis « Bien joué ! » avec la carte seule, Partager et Terminé.
+- **Vie privée** : photos et mot restent sur le téléphone, avec la séance ; le lieu caché des photos est retiré ; « Supprimer mon compte » en effaçant l'appareil les efface aussi.
+- **Rien de perdu** : la séance est enregistrée avant l'écran ; téléphone plein, seule la photo manque ; les anciennes photos de la carte sont montrées avec leur séance.
+- **Pour les autres domaines** : `S.fin.step` dit l'écran montré ; un test qui touche « Partager » ou « Terminé » passe d'abord par « Continuer » (`ACT.finNext()`). Détails : `docs/domaines/muscu.md` § 49.
+
 ## 31/12/2026 — Muscu et Langues : noms complets des exercices et ordre des résultats, lot 1 (branche `claude/noms-exercices`, **pas publié**)
 - **Noms** : « Développé couché (haltères) » partout, le matériel entre parenthèses, dans les 8 langues. Plus de nom court seul (« Assis », « Haltères ») ni de « variante de … ». Noms changés : français 293, anglais 576, espagnol 571 (Mexique 575), allemand 352, italien 289, portugais 286.
 - **Recherche** : 116 recherches comparées, 76 bonnes avant, 115 après (la dernière est une erreur de la liste d'essai). Une seule ligne par exercice. Même ordre sur le web et l'iPhone (328 listes comparées).

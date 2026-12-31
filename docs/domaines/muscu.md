@@ -934,3 +934,18 @@ _Demande et décisions de Vuthy : `docs/questions-tranchees.md`, bloc Muscu, 31/
 - **Reste** : lot 2, autres noms en espagnol, allemand et italien, et les 77 groupes de noms identiques ; lot 3, noms où le matériel est encore hors des parenthèses.
 - **À valider** : V552 à V556.
 - **App iPhone, noms dans la langue choisie (31/12)** : la séance, les supersets et « Ensuite : » montraient les noms en français dans les autres langues (ancien défaut). Ils sont traduits au seul point de sortie de la page web (`mobile/src/data/noms-inject.ts`) : rien d'enregistré ne change, le nom donné par la personne et les programmes ne sont jamais traduits.
+
+## 49. Fin de séance : « Ta séance », puis la carte seule (31/12/2026, branche `claude/rangement-c`, pas publié)
+_Lot C du rangement décidé par Vuthy. Lot A (barre, titres) : Accueil. Lot B (Profil, Progrès) : Amis. « Qui peut voir » : lot D, quand Amis sera ouvert._
+- **Parcours** : « Terminer » enregistre la séance tout de suite, avec « Annuler » 10 secondes. Écran 1, « Ta séance » : trois photos au plus, un petit mot, « Tes records », « Ce qu'il restait », « Continuer ». Écran 2, « Bien joué ! » : la carte seule, Partager et Terminé. Rien n'est obligatoire.
+- **Code web** : `dev/src/souvenirs.js` (photos et mot), `finvue.js` (`S.fin.step`), `finseance.js`. **App** : `mobile/src/data/souvenirs.ts` et `screens/fin-seance` ; un seul moteur, `SVX`, appelé par `souvGet`, `souvAdd`, `souvDel`, `souvUndo`, `souvMot`.
+- **Où c'est gardé** : sur le téléphone seulement (IndexedDB `muscu_souv`, un document par séance). Ni synchro, ni sauvegarde, ni envoi : un téléphone perdu ou changé, et les photos sont perdues.
+- **Lieu caché** : chaque photo est redessinée (1 600 points au plus) ; le lieu, la date et l'appareil disparaissent.
+- **Le mot** : brouillon écrit à chaque lettre (`muscu_snmot`), puis rangé avec les photos. Appli fermée d'un coup : il est encore là.
+- **Plus de place** : seule la photo n'est pas gardée, un message le dit. La séance est rangée ailleurs, elle ne bouge pas.
+- **Anciennes photos de la carte** (`muscu_couv`) : jamais effacées. Elles sont montrées avec leur séance ; la carte garde toujours le personnage.
+- **Plus tard** : la page d'une séance montre ses photos et son mot ; ⋯ › « Photos et petit mot » pour les changer.
+- **« Supprimer mon compte »** en effaçant l'appareil efface aussi ces photos et ces mots (avant, l'ancienne photo de la carte restait).
+- **Retiré de l'écran de fin** : les ronds photo et couleur. Couleur, Noir et blanc et Transparent restent dans Partager, depuis ⋯ d'une séance.
+- **Tests** : `dev/testsouvenirs.py` ; adaptés : `testfinseance.py`, `testcartes.py`, `testdoubletoucher.py`.
+- **À valider** : V557 à V561.

@@ -23,7 +23,7 @@
     "heroHaut": "#371923", "heroBas": "#341720", "heroLueur": "rgba(150,42,82,.04)", "heroTrait": "rgba(255,255,255,.05)", "heroTexte": "#FFFFFF", "heroDoux": "#F8E6EC",
     "heroBoutonHaut": "#FFC3D4", "heroBoutonBas": "#F08FAE", "surHeroBouton": "#2A0A15", "heroRond": "rgba(255,255,255,.14)", "heroRondTrait": "rgba(255,255,255,.12)", "heroRondTexte": "#FFFFFF",
     "plusFond": "#722D45", "plusTexte": "#FFFFFF", "chronoLueur": "#FF9DBB",
-    "feuilleHaut": "#55313F", "feuilleBas": "#2A161F", "feuilleTrait": "rgba(255,255,255,.14)", "feuillePoignee": "rgba(255,255,255,.38)", "feuilleLigne": "rgba(255,255,255,.10)", "feuilleChoisie": "rgba(255,157,187,.20)", "rondCarte": "#FBF3F0", "surRondCarte": "#2A0A15"
+    "feuilleHaut": "#55313F", "feuilleBas": "#2A161F", "feuilleTrait": "rgba(255,255,255,.14)", "feuillePoignee": "rgba(255,255,255,.38)", "feuilleLigne": "rgba(255,255,255,.10)", "feuilleChoisie": "rgba(255,157,187,.20)", "rondCarte": "#FBF3F0", "surRondCarte": "#2A0A15", "photoRond": "rgba(27,20,24,.8)", "surPhotoRond": "#FFFFFF"
   },
   "clair": {
     "page": "#E9D7DE", "lueur1": "#FFFFFF", "lueur2": "#E3B9CA",
@@ -48,6 +48,6 @@
     "heroHaut": "#5E2237", "heroBas": "#3A1423", "heroLueur": "rgba(176,72,106,.45)", "heroTrait": "rgba(255,255,255,.5)", "heroTexte": "#FFFFFF", "heroDoux": "#EBD9E0",
     "heroBoutonHaut": "#FFC3D4", "heroBoutonBas": "#F08FAE", "surHeroBouton": "#2A0A15", "heroRond": "rgba(255,255,255,.14)", "heroRondTrait": "rgba(255,255,255,.12)", "heroRondTexte": "#FFFFFF",
     "plusFond": "#E7C9D4", "plusTexte": "#4A1A2B", "chronoLueur": "rgba(255,255,255,0)",
-    "feuilleHaut": "#FFFFFF", "feuilleBas": "#F6ECF0", "feuilleTrait": "#FFFFFF", "feuillePoignee": "rgba(90,30,52,.25)", "feuilleLigne": "#F1E3E9", "feuilleChoisie": "#FBE9EF", "rondCarte": "#FBF3F0", "surRondCarte": "#2A0A15"
+    "feuilleHaut": "#FFFFFF", "feuilleBas": "#F6ECF0", "feuilleTrait": "#FFFFFF", "feuillePoignee": "rgba(90,30,52,.25)", "feuilleLigne": "#F1E3E9", "feuilleChoisie": "#FBE9EF", "rondCarte": "#FBF3F0", "surRondCarte": "#2A0A15", "photoRond": "rgba(27,20,24,.8)", "surPhotoRond": "#FFFFFF"
   }
 }

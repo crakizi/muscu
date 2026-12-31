@@ -105,7 +105,7 @@ async def main():
       check("« Qui peut voir » n'est pas montré : Amis est fermé", "Qui peut voir" not in t)
       c = await card()
       check("la carte : nom de l'appli, numéro de séance, durée, séries, kilos", all(x in c for x in ["Séance n° 2", "44 minutes", "18 séries", "soulevés"]) and await J("crNom()") == await top(), c)
-      check("rien ne restait : pas de « Ce qu'il restait »", not await has(".frest") and "Ce qu'il restait" not in t)
+      check("rien ne restait : pas de « Ce qu'il restait »", not await has(".frest [data-act=frOpen]") and "Ce qu'il restait" not in t)
       check("« Séance enregistrée » et « Annuler », avec la barre qui se vide", await has(".fundo") and "Séance enregistrée" in t and await has(".fundo [data-act=finUndo]") and await has(".fundo i"), t[-200:]); await shot("13-enregistree-et-annuler")
       await carte(); t = await app(); check("« Continuer » : « Bien joué ! », la carte seule, Partager et Terminé, rien d'autre", "Bien joué !" in t and await has(".fincard") and await J("[...document.querySelectorAll('.finbtns button')].map(x => x.textContent.trim())") == ["Partager", "Terminé"] and await pg.locator("#app button:visible, #app label:visible").count() == 2, t[:300]); await shot("19-carte-seule")
       check("la carte garde Kettle", await pg.locator(".fincard image[data-ill]").count() == 1)

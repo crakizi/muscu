@@ -104,7 +104,7 @@ export function FinSeanceEcran() {
       {!!g && <View style={s.off} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><CarteSvg ref={big} g={g} width={exportWidth()} /></View>}
       <ScrollView key={carte ? 'carte' : 'seance'} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[s.wrap, { paddingTop: ins.top + 14, paddingBottom: ins.bottom + 176 }]}>
         <Text style={[s.h, { color: L.texte }]} accessibilityRole="header">{tt(F.empty ? (cur.full ? 'Séance finie' : 'Séance enregistrée') : ta ? 'Ta séance' : 'Bien joué !')}</Text>
-        {ta && <Text style={[s.sous, { color: L.doux }]}>{[tt(cur.d.name || 'Séance'), min ? (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`) : '', tt(crPl(T.sets, 'série'))].filter(Boolean).join(', ')}</Text>}
+        {ta && <Text style={[s.sous, { color: L.texte, opacity: 0.78 }]}>{[tt(cur.d.name || 'Séance'), min ? (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`) : '', tt(crPl(T.sets, 'série'))].filter(Boolean).join(', ')}</Text>}
         {F.empty && <View style={[s.more, relief.bulle(L)]}><Text style={[s.moreV, { color: L.doux }]}>{tt('Aucune série notée cette fois.')}</Text></View>}
         {ta && !!so && !ph.length && (
           <Pressable onPress={plus} disabled={att} style={[s.case, { height: hp, borderColor: L.accent, backgroundColor: L.rondFond, opacity: att ? 0.5 : 1 }]} accessibilityRole="button"><Appareil color={L.accent} /><Text style={[s.caseT, { color: L.accent }]}>{tt('Ajouter des photos')}</Text></Pressable>
@@ -114,7 +114,7 @@ export function FinSeanceEcran() {
             {ph.map((p, i) => (
               <View key={p.k} style={[s.photo, { height: hp, width: Math.min(340, (W.width - 32) * 0.68), backgroundColor: L.bulleTrait }]}>
                 <Image source={{ uri: p.src }} style={StyleSheet.absoluteFill} resizeMode="cover" accessible accessibilityLabel={tt(`Photo ${i + 1} sur ${ph.length}`)} />
-                <Pressable onPress={() => oter(p.k)} style={s.oter} accessibilityRole="button" accessibilityLabel={tt(`Retirer la photo ${i + 1}`)}><View style={s.oterR}><Text style={s.oterT}>✕</Text></View></Pressable>
+                <Pressable onPress={() => oter(p.k)} style={s.oter} accessibilityRole="button" accessibilityLabel={tt(`Retirer la photo ${i + 1}`)}><View style={[s.oterR, { backgroundColor: L.photoRond }]}><Text style={[s.oterT, { color: L.surPhotoRond }]}>✕</Text></View></Pressable>
               </View>
             ))}
             {libre && <Pressable onPress={plus} disabled={att} style={[s.case, { height: hp, width: Math.min(240, (W.width - 32) * 0.44), borderColor: L.accent, backgroundColor: L.rondFond, opacity: att ? 0.5 : 1 }]} accessibilityRole="button"><Appareil color={L.accent} /><Text style={[s.caseT, { color: L.accent }]}>{tt('Ajouter')}</Text></Pressable>}
@@ -191,7 +191,7 @@ const s = StyleSheet.create({
   sous: { fontSize: 17, fontWeight: '600', textAlign: 'center', marginTop: -10 },
   case: { borderWidth: 2, borderStyle: 'dashed', borderRadius: 26, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 12 }, caseT: { fontSize: 17, fontWeight: '800', textAlign: 'center' },
   bande: { flexGrow: 0, marginHorizontal: -16 }, bandeC: { gap: 10, paddingHorizontal: 16 }, photo: { borderRadius: 26, overflow: 'hidden' },
-  oter: { position: 'absolute', top: 0, right: 0, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }, oterR: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#1B1418CC', alignItems: 'center', justifyContent: 'center' }, oterT: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
+  oter: { position: 'absolute', top: 0, right: 0, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }, oterR: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' }, oterT: { fontSize: 15, fontWeight: '800' },
   mot: { borderRadius: 22, minHeight: 58, paddingHorizontal: 18, paddingTop: 17, paddingBottom: 17, fontSize: 17 },
   btn: { flex: 1, minHeight: 56, borderRadius: 18, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' }, btnT: { fontSize: 17, fontWeight: '800' }, wide: { flex: 0, alignSelf: 'stretch' },
 });
