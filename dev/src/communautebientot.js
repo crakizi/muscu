@@ -23,12 +23,12 @@ function cbTexts() {
 }
 function cbView() {
   const T = cbTexts(), t = T[S.cmT] ? S.cmT : "amis";
-  const tabs = `<div class="cmtabs" role="tablist">${CM_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === t}" class="cmtab${k === t ? " on" : ""}" data-act="cmTab" data-v="${k}">${cmSvg(k)}<span>${l}</span></button>`).join("")}</div>`;
+  const tabs = `<div class="cmtabs" role="tablist">${CM_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === t}" class="cmtab${k === t ? " on" : ""}" id="cmt-${k}" data-act="cmTab" data-v="${k}">${cmSvg(k)}<span>${l}</span></button>`).join("")}</div>`;
   const list = t !== "amis" ? "" : `<div class="card cbl">${CM_TABS.slice(1).map(([k, l]) => `<button class="cbr" data-act="cmTab" data-v="${k}">${cmSvg(k)}<span><b>${l}</b><small>${T[k][2]}</small></span></button>`).join("")}</div>`;
-  return pfHeadHTML("amis") + tabs + `<div class="cmpage" role="tabpanel"><div class="card cmhello">${pfKettle("big")}<p class="b cmht">${T[t][0]}</p><p class="sm mut">${T[t][1]}</p></div>${list}</div>`;
+  return pfHeadHTML("amis") + tabs + `<div class="cmpage" role="tabpanel" aria-labelledby="cmt-${t}"><div class="card cmhello">${pfKettle("big")}<h2 class="b cmht">${T[t][0]}</h2><p class="sm mut">${T[t][1]}</p></div>${list}</div>`;
 }
 (function () { const v0 = viewAmis; viewAmis = function () { return S.tab === "amis" && !amisOn() ? cbView() : v0.apply(this, arguments); }; })();
-ACT.cmTab = el => { S.cmT = el.dataset.v; render(); window.scrollTo(0, 0); };
+ACT.cmTab = el => { S.cmT = el.dataset.v; render(); window.scrollTo(0, 0); const b = document.getElementById("cmt-" + S.cmT); if (b) b.focus({ preventScroll: true }); }; // le clavier et le lecteur d'écran restent sur l'onglet choisi
 (function () {
   const st = document.createElement("style"); st.id = "cbcss";
   st.textContent = `
@@ -39,7 +39,7 @@ ACT.cmTab = el => { S.cmT = el.dataset.v; render(); window.scrollTo(0, 0); };
 .cmpage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
 .cmtabs:has(.cmtab.on:first-child)+.cmpage{border-top-left-radius:0}.cmtabs:has(.cmtab.on:last-child)+.cmpage{border-top-right-radius:0}
 .cmpage .card{box-shadow:none;background:var(--bg);border-color:var(--line)}.cmpage .card:last-child{margin-bottom:0}
-.cmhello{text-align:center;padding:18px 14px 22px}.cmhello .pfk{display:block;margin:0 auto 8px;height:150px;width:auto}.cmht{font-size:18px;margin:4px 0}.cmhello .sm{margin:6px 0 0}
+.cmhello{text-align:center;padding:18px 14px 22px}.cmhello .pfk{display:block;margin:0 auto 8px;height:150px;width:auto}.cmht{font-size:18px;margin:4px 0;color:var(--txt)}.cmhello .sm{margin:6px 0 0}
 .cbl{padding:2px 16px}.cbr{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 0;background:none;border:0;border-radius:0;color:var(--txt);text-align:left}
 .cbr+.cbr{border-top:1px solid var(--line)}.cbr b,.cbr small{display:block}.cbr b{font-size:16px}.cbr small{font-size:13px;font-weight:400;color:var(--mut);margin-top:2px}
 @media(max-width:340px){.cmtab{font-size:11px}.cmtabs{gap:0;padding:0}}

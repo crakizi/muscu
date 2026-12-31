@@ -567,7 +567,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V534 | 29/12 | Les blasons ne sont pas dans le fichier de l'app : ils se chargent à l'ouverture d'une page des rangs (environ 340 Ko les sept, une seule fois) ; sans réseau la première fois, ils ne s'affichent pas | `cahier profil et communauté (privé)`, `src/rangs.js` |
 | V535 | 29/12 | Progrès s'ouvre sur Corps, comme avant ; la silhouette « Cette semaine » en tête (maquette du 2e tour) n'est pas ajoutée, le cahier demandant de ne rien changer à Progrès | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
 | V536 | 29/12 | Le jour touché dans le mois : « N repas » compte les repas différents quand chaque aliment a son repas ; sinon (aucun ou seulement certains) « N aliments notés » | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
-| V537 | 29/12 | Communauté tant qu'Amis est éteint : « La communauté arrive bientôt » et « Tu pourras partager tes séances et tes recettes avec tes amis. », avec Kettle ; rien ne change quand Amis est allumé | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
+| V537 | 29/12 | ~~Communauté tant qu'Amis est éteint : « La communauté arrive bientôt »~~ **Réglé par Vuthy le 31/12** : onglet toujours visible, « Bientôt, ajoute tes amis » (`questions-tranchees.md`) | `cahier profil et communauté (privé)`, `src/profilonglet.js` |
 
 ### Programmes (5)
 

@@ -709,7 +709,7 @@ export const INJECT = `(function(){
       // pastille « séance en cours » de l'app iPhone (06/12) : place en bas de la page pour ne pas cacher la fin
       pill: function(on){ document.documentElement.style.setProperty('--mb-pill', on ? '72px' : '0px'); return true; },
       // séance ouverte par-dessus une page : « Séance » allumé dans la barre (null : la barre telle que la page la dessine)
-      mark: function(v){ mark = v || null; if (mark) markNav(); else { var n = document.getElementById('nav'); if (n && typeof navHTML === 'function') n.innerHTML = navHTML(); } return true; },
+      mark: function(v){ mark = v || null; if (mark) markNav(); else { var n = document.getElementById('nav'); if (n && typeof navHTML === 'function') n.innerHTML = navHTML(); if (typeof raFit === 'function') raFit(); } return true; },
       today: function(){ return todayKey(); },
       // fiche exercice (feuille du bas de l'app iPhone). « at » = place dans la séance en cours (nombre)
       // ou identifiant de l'exercice (texte) quand la fiche est ouverte hors séance, depuis l'aperçu (29/11).

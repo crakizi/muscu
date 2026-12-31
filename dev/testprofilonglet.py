@@ -35,8 +35,8 @@ async def main():
       # ---------- la barre du bas ----------
       nav = await J("[...document.querySelectorAll('#nav button')].map(b => b.dataset.v)")
       # rangement lot A (31/12) : plus d'onglet Profil, on l'ouvre par la photo en haut à droite ; l'onglet d'où l'on vient reste allumé
-      check("barre : Accueil, Nutrition, Séance, Explorer (plus de Profil)", nav == ["home", "nutrition", "workout", "explore"], nav)
-      check("glisser d'un onglet à l'autre suit la barre", await J("SWIPE_TABS.join()") == "home,today,fridge,workout,explore")
+      check("barre : Accueil, Nutrition, Séance, Communauté, Explorer (plus de Profil)", nav == ["home", "nutrition", "workout", "amis", "explore"], nav)
+      check("glisser d'un onglet à l'autre suit la barre", await J("SWIPE_TABS.join()") == "home,today,fridge,workout,amis,explore")
 
       # ---------- Profil sur une seule page (rangement du 31/12, lot B) ----------
       await A("S.tab = 'home'; render()"); await click("#app .tpi-row [data-act=raProfil]")
