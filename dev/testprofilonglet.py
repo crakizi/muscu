@@ -143,8 +143,8 @@ async def main():
         await A("document.querySelector('#app [data-act=tab][data-v=profile]').click()")
         check("‹ d'une page du Profil (Ma salle) revient au profil", await J("S.tab") == "profile" and await J("!!document.querySelector('.ppid')"))
       for t2 in ["histw", "modif", "recup", "masalle", "douleurs", "sons", "unites", "profilnut"]:
-        if await J(f"NAV_OF['{t2}']") != "profile": check(f"{t2} allume Profil", False)
-      check("pages du Profil : Profil allumé", True)
+        if await J(f"NAV_OF['{t2}']") == "profile": check(f"{t2} n'allume plus « profile » (plus dans la barre, rangement lot A)", False)
+      check("pages du Profil : un onglet de la barre allumé, jamais l'ancien Profil", True)
 
       # ---------- « Mon app sert à » ----------
       setm = lambda m: f"Store.set('profile', Object.assign({{}}, profile(), {{ appMode: '{m}' }})); S.tab = 'profile'; render()"

@@ -24,8 +24,13 @@ raSetTabs();
 (function () { const r0 = render; render = function () { raSetTabs(); return r0.apply(this, arguments); }; })();
 // onglet allumé : les pages qui vivaient sous Profil allument leur partie ; les réglages, l'onglet d'où l'on vient
 const raLit = o => (o && NAV_OF[o] && NAV_OF[o] !== o ? NAV_OF[o] : o) || "";
-Object.assign(NAV_OF, { histw: "workout", modif: "workout", recup: "workout", rmuscu: "workout", douleurs: "workout", masalle: "workout", progs: "workout",
-  profilnut: "nutrition", coach: "home" });
+Object.assign(NAV_OF, { rmuscu: "workout", progs: "workout", coach: "home" });
+// une page ouverte depuis le profil ou Mes progrès (une séance, Mes douleurs, Ma salle…) allume l'onglet d'où vient le profil ; sinon Séance
+const RA_SUB = ["histw", "modif", "recup", "douleurs", "masalle"];
+RA_SUB.forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configurable: true, set() {}, get: () => S.raSub || "workout" }));
+(function () { const r0 = render; render = function () { const p = S.raPrevT, c = S.tab;
+  if (RA_SUB.includes(c)) { if (p === "profile" || p === "progress") S.raSub = NAV_OF[p]; else if (!RA_SUB.includes(p)) S.raSub = null; } else if (c !== "profile" && c !== "progress") S.raSub = null;
+  S.raPrevT = c; return r0.apply(this, arguments); }; })();
 // la page Amis : l'onglet Communauté s'il est dans la barre, sinon Explorer (d'où on l'ouvre)
 ["amis", "friends"].forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configurable: true, get: () => (typeof amisOn === "function" && amisOn() ? "amis" : "explore") }));
 Object.defineProperty(NAV_OF, "profilnut", { enumerable: true, configurable: true, set() {},
@@ -107,7 +112,6 @@ document.addEventListener("touchend", () => { if (!RB.on) return; RB.on = false;
   if (RB.dx > innerWidth * 0.22 || (v > 0.5 && RB.dx > 40)) raBack(); });
 
 // ---------- un ‹ vers un onglet qui n'est plus dans la barre (mode changé entre-temps) : l'Accueil ----------
-(function () { const r0 = render; render = function () {
-  const M = typeof appMode === "function" ? appMode() : "both", gone = M === "nutri" ? ["workout"] : M === "muscu" ? ["today", "fridge"] : [];
-  if (gone.includes(S.tab) && (S.raPrev === "profile" || S.raPrev === "progress" || S.raPrev === "reglages")) S.tab = "home";
-  S.raPrev = S.tab; return r0.apply(this, arguments); }; })();
+const raGone = () => { const M = typeof appMode === "function" ? appMode() : "both"; return M === "nutri" ? ["workout"] : M === "muscu" ? ["today", "fridge"] : []; };
+["ppBackProfil", "ppBackProg", "rglBack"].forEach(k => { const o = ACT[k]; if (typeof o !== "function") return;
+  ACT[k] = function () { const from = S.tab, r = o.apply(this, arguments); if (S.tab !== from && raGone().includes(S.tab)) { S.tab = "home"; render(); } return r; }; });

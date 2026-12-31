@@ -74,7 +74,7 @@ async def main():
       await J("(() => { ACT.tab({ dataset: { v: 'fridge' } }); return 1; })()")
       check("ancien lien « fridge » → Nutrition côté Cuisine", await J("S.tab") == "fridge" and await J("document.querySelector('#nav .on')?.dataset.v") == "nutrition")
       check("glisser : les vues dans l'ordre de la barre (rangement lot A, 31/12)", await J("SWIPE_TABS") == ["home", "today", "fridge", "workout", "explore"], await J("SWIPE_TABS"))
-      for v, lab, on in [("coach", "Coach", "home"), ("profile", "Profil ouvert depuis le Coach (rangement lot A : l'onglet d'où l'on vient)", "home")]:
+      for v, lab, on in [("coach", "Coach", "home"), ("profile", "Profil ouvert depuis le Coach, lui-même ouvert depuis la Cuisine (lots A et B : le dernier vrai onglet)", "nutrition")]:
         await J(f"(() => {{ ACT.tab({{ dataset: {{ v: '{v}' }} }}); return 1; }})()")
         check(f"{lab} : {on} allumé", await J("document.querySelector('#nav .on')?.dataset.v") == on)
       await click("#nav [data-v=home]")
