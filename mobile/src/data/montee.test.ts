@@ -35,7 +35,8 @@ test('toujours plus léger que la série, en montant, jamais sous la barre ; web
   for (const eq of ['barre', 'halteres', 'machine', 'poulie', 'corps', null]) for (const bar of [null, 10, 20, 45]) for (const lb of [false, true]) for (const k of [0, 1, 2, 3]) for (const empty of [false, true])
     for (let top = 0; top <= 260; top += 1.25) {
       const x = { top, eq, bar, step: 2.5, n: k, lb, empty }, L = ramp(x);
-      L.forEach((s, i) => { assert.ok(s.w > 0 && s.w < top && (!i || s.w > L[i - 1].w), JSON.stringify([x, L])); if (eq === 'barre') assert.ok(s.w >= (bar ?? 0)); });
+      L.forEach((s, i) => { assert.ok(s.w > 0 && s.w < top && (!i || s.w > L[i - 1].w), JSON.stringify([x, L])); assert.ok(s.w >= (bar ?? 0), JSON.stringify([x, L])); });
+      const m = wSet(x, 0); if (top > (bar ?? 0)) assert.ok(m.w >= (bar ?? 0), JSON.stringify([x, m]));
       assert.equal(JSON.stringify(web.ramp(x)), JSON.stringify(L)); assert.equal(JSON.stringify(web.wSet(x, 1)), JSON.stringify(wSet(x, 1))); n++;
     }
   assert.ok(n > 50000);

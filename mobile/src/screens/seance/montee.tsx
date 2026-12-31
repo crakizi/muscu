@@ -99,7 +99,7 @@ function Modifier({ L, P, x, i, k }: { L: Look; P: Pleine; x: RuRow; i: number; 
   const put = (dw: number, dr: number) => { const n = { w: dw ? Math.min(P.hi, Math.max(P.lo, Math.round((w + dw * P.st) * 100) / 100)) : w, r: Math.min(30, Math.max(1, r + dr)) }; setV(n); Haptics.selectionAsync(); mt('set', i, k, n.w, n.r); };
   return (<>
     <Titre L={L} t={k === 0 ? '1re série de montée' : `${k + 1}e série de montée`} />
-    <View style={[pdS.set, relief.bulle(L)]}><Text style={[pdS.setN, { color: L.texte }]}>{tr('Charge')}</Text><Rond L={L} t="−" lab="Moins lourd" off={w <= P.lo} go={() => put(-1, 0)} /><Text style={[pdS.setV, s.large, { color: L.texte }]}>{num(w)} {P.u}</Text><Rond L={L} t="+" lab="Plus lourd" off={w >= P.hi} go={() => put(1, 0)} /></View>
+    <View style={[pdS.set, relief.bulle(L)]}><Text style={[pdS.setN, { color: L.texte }]}>{tr('Charge')}</Text><Rond L={L} t="−" lab="Moins lourd" off={w <= P.lo} go={() => put(-1, 0)} /><Text style={[pdS.setV, s.large, { color: L.texte }]}>{num(w)} {P.u}</Text><Rond L={L} t="+" lab="Plus lourd" off={w + P.st > P.hi + 1e-6} go={() => put(1, 0)} /></View>
     <View style={[pdS.set, relief.bulle(L)]}><Text style={[pdS.setN, { color: L.texte }]}>{tr('Reps')}</Text><Rond L={L} t="−" lab="Moins de reps" off={r <= 1} go={() => put(0, -1)} /><Text style={[pdS.setV, s.large, { color: L.texte }]}>{r}</Text><Rond L={L} t="+" lab="Plus de reps" off={r >= 30} go={() => put(0, 1)} /></View>
     <Text style={[s.note, { color: L.texte }]}>{tr("Pour aujourd'hui seulement, sauf si tu les gardes.")}</Text>
   </>);

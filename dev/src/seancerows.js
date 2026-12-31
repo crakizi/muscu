@@ -68,7 +68,9 @@ const SVR = (() => {
     if (Array.isArray(s.rp) && s.rp.length > 1) v.rp = s.rp.map(nz); return v; };
 
   // x : { sets, pend, prev, planK, planN, sug, rr, mt, step, eq, sib, bw, bar, start }
+  const LB_KG = 0.45359237;
   function buildRows(x) {
+    const sh = v => (x.lb && v != null ? Math.round(v / LB_KG * 100) / 100 : v); // charge dans l'unité affichée
     const { sets, mt, rr, step } = x, [lo, hi] = rr;
     const pend = pendingOf(x.pend, defaultKinds(x.planK, x.planN, x.prev), sets);
     const P = byCls(x.prev), cnt = { w: 0, work: 0, d: 0 };
@@ -96,8 +98,8 @@ const SVR = (() => {
       const repsNext = r0 => (r0 ? (x.light ? Math.min(r0, Math.max(r0 - 3, lo)) : mt === "r" ? Math.max(r0 + 1, lo) : clamp(r0 + 1, lo, hi)) : null);
       if (h.cls === "w") {
         if (pv && !kgL) return { w: pv.w, r: pv.r };
-        const top = (x.sug && x.sug.w) ?? (byCls(x.prev).work[0] || {}).w ?? st ?? null, nW = Math.min(3, sets.filter(z => clsOf(kindOf(z)) === "w").length + pend.filter(z => clsOf(z.k) === "w").length), M = MTE.wSet({ top: mt === "r" ? 0 : top, eq: x.eq, bar: x.bar, step, n: nW }, h.rank); // même calcul que la montée en charge (montee.js)
-        return { w: mt === "r" ? 0 : top ? M.w : null, r: top && mt !== "r" ? M.r : [10, 6, 3][Math.min(h.rank, 2)] };
+        const top = (x.sug && x.sug.w) ?? (byCls(x.prev).work[0] || {}).w ?? st ?? null, nW = Math.min(3, sets.filter(z => clsOf(kindOf(z)) === "w").length + pend.filter(z => clsOf(z.k) === "w").length), M = MTE.wSet({ top: mt === "r" ? 0 : sh(top), eq: x.eq, bar: sh(x.bar), step: sh(step), n: nW, lb: !!x.lb }, h.rank); // même calcul que la montée en charge (montee.js), en livres si l'appli est en livres
+        return { w: mt === "r" ? 0 : top ? (x.lb ? M.w * LB_KG : M.w) : null, r: top && mt !== "r" ? M.r : [10, 6, 3][Math.min(h.rank, 2)] };
       }
       if (h.cls === "d") {
         if (pv && !(kgL && above)) return { w: pv.w, r: pv.r };

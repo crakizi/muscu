@@ -48,13 +48,13 @@ function svEx(w, i) {
   const e = w.ex[i], x = getEx(e.id), mt = mtOf(e.id), rr = repRange(e.id), routine = routineOf(w), all = workouts(), pr = profile();
   const sug = suggestion(e.id, w._id, routine), prev = svLastFull(all, e.id, w._id, routine), eq = svEqOf(e.id), bk = typeof barOf === "function" ? barOf(e.id) : null;
   const st0 = mt === "wr" ? lineStartOf(e) : null;
-  return { e, i, id: e.id, name: pdName(e.id), mt, rr, sug, prev, eq, sib: prev ? null : svSibOf(all, e.id, w._id), bw: bwNow(), bar: bk ? { kind: bk, kg: barKg(bk) } : null,
+  return { e, i, id: e.id, name: pdName(e.id), mt, rr, sug, prev, eq, sib: prev ? null : svSibOf(all, e.id, w._id), bw: bwNow(), bar: bk ? { kind: bk, kg: barKg(bk) } : null, wb: mtBarKg(e.id),
     start: st0, planK: svPlanK(w, e), planN: SV_PLAN0 ? SV_PLAN0(w)(e.id) : 0, step: svLb() ? UNI.STEP * U_LB : SVR.stepFor(eq, pr.increment || 2.5, +pr.plateMin || null),
     rest: restDefault(e.id), img: exImgOf(e.id), hint: typeof progSetHint === "function" ? progSetHint(w, e.id, (e.sets || []).filter(s => !s.wu).length) : "" };
 }
 function svRowsOf(X, sets, pend) {
   const e = X.e, rows = SVR.buildRows({ sets: sets || e.sets || [], pend: pend !== undefined ? pend : e.pend, prev: X.prev ? X.prev.sets : null, planK: X.planK, planN: X.planN,
-    sug: X.mt === "wr" ? X.sug : null, light: isDeload(), rr: X.rr, mt: X.mt, step: X.step, eq: X.eq, sib: X.sib, bw: X.bw, start: X.start, bar: X.bar ? X.bar.kg : null });
+    sug: X.mt === "wr" ? X.sug : null, light: isDeload(), rr: X.rr, mt: X.mt, step: X.step, eq: X.eq, sib: X.sib, bw: X.bw, start: X.start, bar: X.wb, lb: svLb() });
   if (svLb()) rows.forEach(r => { if (!r.logged && !r.typed.w && r.vals.w > 0) r.vals.w = uWSnap(r.vals.w); }); // livres : vraies charges en lb (unites.js)
   return rows;
 }

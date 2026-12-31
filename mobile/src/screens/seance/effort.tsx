@@ -10,7 +10,7 @@ import { Fenetre, Grand, Lien, pdS, Titre } from '@/screens/seance/pendant';
 // L'EFFORT EN COULEUR (mode expert, lot 6, 31/12/2026) : une pastille à droite de la série. Vide = le but ; pleine = ce qui est noté ; « ? » =
 // série faite, pas notée. On la touche, elle ne se demande jamais toute seule. Mêmes mots et mêmes règles que le web (dev/src/expert.js) ;
 // le but : rirGoal (seance-rows.ts). Couleurs : effort0 à effort4 de la liste unique. Les réglages sont la page web « Réglages ».
-const XR = [['Aucune', 'Tu as tout donné', 'rien'], ['Une de plus', 'Très dur', 'une'], ['Deux de plus', 'Dur, mais propre', 'deux'], ['Trois de plus', 'Tu en gardes', 'trois'], ['Quatre ou plus', 'Facile', 'plus']] as const;
+const XR = [['Aucune', 'Tu as tout donné', 'zéro'], ['Une de plus', 'Très dur', 'une'], ['Deux de plus', 'Dur, mais propre', 'deux'], ['Trois de plus', 'Tu en gardes', 'trois'], ['Quatre ou plus', 'Facile', 'plus']] as const;
 const cran = (v: number) => Math.max(0, Math.min(4, Math.round(v))) as 0 | 1 | 2 | 3 | 4;
 const fondDe = (L: Look, v: 0 | 1 | 2 | 3 | 4) => [L.effort0, L.effort1, L.effort2, L.effort3, L.effort4][v];
 const surDe = (L: Look, v: 0 | 1 | 2 | 3 | 4) => [L.surEffort0, L.surEffort1, L.surEffort2, L.surEffort3, L.surEffort4][v];
@@ -45,9 +45,9 @@ export function EffortSheet({ L, open, row, mt, onOpen, onSet }: { L: Look; open
       {open && row && (open.info ? (
         <Fenetre L={L} forme="bas" onClose={ferme} defile haut={<Titre L={L} t="Reps en réserve" />} bas={<Grand L={L} t="Compris" onPress={() => onOpen({ i: open.i, k: open.k })} />}>
           <Text style={[pdS.p, { color: L.texte }]}>{tr("Après une série, demande-toi : combien j'aurais encore pu en faire ?")}</Text>
-          {XR.map(([a, b], v) => (
-            <View key={v} style={[s.li, { backgroundColor: L.creux }]}><Rond L={L} v={v} plein size={42} />
-              <View style={s.liT}><Text style={[s.liA, { color: L.texte }]}>{tr(a)}</Text><Text style={[s.liB, { color: L.texte }]}>{tr(b)}</Text></View></View>))}
+          <View style={[s.liste, { backgroundColor: L.creux }]}>{XR.map(([a, b], v) => (
+            <View key={v} style={[s.li, v > 0 && { borderTopWidth: 1, borderTopColor: L.feuilleLigne }]}><Rond L={L} v={v} plein size={42} />
+              <View style={s.liT}><Text style={[s.liA, { color: L.texte }]}>{tr(a)}</Text><Text style={[s.liB, { color: L.texte }]}>{tr(b)}</Text></View></View>))}</View>
           <Text style={[s.vise, { color: L.texte }]}>{tr('Pour prendre du muscle, vise souvent 1 à 3.')}</Text>
         </Fenetre>
       ) : (
@@ -71,7 +71,7 @@ export function EffortSheet({ L, open, row, mt, onOpen, onSet }: { L: Look; open
 const s = StyleSheet.create({
   col: { width: 38, minHeight: 44, alignItems: 'center', justifyContent: 'center' }, tete: { minHeight: 0, fontSize: 11, fontWeight: '700', letterSpacing: 0.4, textAlign: 'center' },
   rond: { borderWidth: 2, alignItems: 'center', justifyContent: 'center' }, vide: { borderStyle: 'dashed' }, rondT: { fontWeight: '800', fontVariant: ['tabular-nums'] },
-  li: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, paddingVertical: 9, paddingHorizontal: 14 }, liT: { flex: 1, minWidth: 0 }, liA: { fontSize: 17, fontWeight: '800' }, liB: { fontSize: 15, opacity: 0.78 },
+  liste: { borderRadius: 18, paddingVertical: 2, paddingHorizontal: 14 }, li: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 9 }, liT: { flex: 1, minWidth: 0 }, liA: { fontSize: 17, fontWeight: '800' }, liB: { fontSize: 15, opacity: 0.78 },
   vise: { fontSize: 16, fontWeight: '700', marginHorizontal: 4 }, quoi: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 10 },
   choix: { flexDirection: 'row', gap: 6 }, un: { flex: 1, minHeight: 92, borderRadius: 18, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', gap: 6 }, unT: { fontSize: 15, fontWeight: '700' },
 });

@@ -7,7 +7,7 @@
 // Jumeau iPhone : mobile/src/screens/seance/effort.tsx ; règle du but : SVR.rirGoal (seancerows.js, seance-rows.ts).
 const xpAll = () => profile().expert === true;
 const xpOn = k => xpAll() && profile()[k] === true; // lu aussi par progAdv (progs.js) : « Effort par série » vaut pour tous les programmes
-const XR = [["Aucune", "Tu as tout donné", "rien"], ["Une de plus", "Très dur", "une"], ["Deux de plus", "Dur, mais propre", "deux"], ["Trois de plus", "Tu en gardes", "trois"], ["Quatre ou plus", "Facile", "plus"]];
+const XR = [["Aucune", "Tu as tout donné", "zéro"], ["Une de plus", "Très dur", "une"], ["Deux de plus", "Dur, mais propre", "deux"], ["Trois de plus", "Tu en gardes", "trois"], ["Quatre ou plus", "Facile", "plus"]];
 const xrTxt = v => (v >= 4 ? "4+" : String(v)), xrC = v => Math.max(0, Math.min(4, Math.round(v)));
 // la pastille se montre-t-elle ? (séance en cours seulement ; « juste aujourd'hui », puis le programme, puis le mode expert : progRirOff)
 const xrShow = mt => !svEdit() && !progRirOff() && mt !== "time" && mt !== "dist";
@@ -41,6 +41,6 @@ Object.assign(ACT, {
 const XP_MORE = []; // lignes des autres fonctions : { in: "serie" | "avant", ess, row() } (monteevue.js)
 const xpRow = dup => ({ id: "expert", ic: "chart", l: "Mode expert", dup, on: xpAll(), kw: "rir rpe reps en réserve effort montée en charge échauffement avancé", info: "Pour ceux qui veulent régler plus. Éteint, rien ne change dans ta séance. Allumé, tu choisis ce que tu veux voir.", set: v => rgSave(v ? "mode expert allumé" : "mode expert éteint", { expert: v }) });
 const xrRow = dup => ({ id: "effort", ic: "goal", l: "Effort par série (RIR)", dup, on: xpOn("xRir"), kw: "rpe reps en réserve difficulté", page: "effort", set: v => rgSave(v ? "tu notes tes reps en réserve" : "tu ne notes plus tes reps en réserve", { xRir: v }) });
-{ const s0 = RG_PAGES.seance.s; RG_PAGES.seance.s = () => s0().concat([{ h: "Mode expert", r: [xpRow(), ...(xpAll() ? [xrRow(true), ...XP_MORE.map(x => x.row(true)), { id: "toutexpert", ic: "list", l: "Tous les réglages expert", to: "expert", dup: true }] : [])] }]); }
+{ const s0 = RG_PAGES.seance.s; RG_PAGES.seance.s = () => [{ h: "Mode expert", r: [xpRow(), ...(xpAll() ? [xrRow(true), ...XP_MORE.map(x => x.row(true)), { id: "toutexpert", ic: "list", l: "Tous les réglages expert", to: "expert", dup: true }] : [])] }, ...s0()]; } // tout en haut, comme sur la maquette
 RG_PAGES.expert = { t: "Mode expert", up: "seance", s: () => [{ r: [xpRow(true)], f: "Rien ne change si c'est éteint." }, ...(xpAll() ? [{ h: "Pendant la série", r: [xrRow()] }, ...XP_MORE.map(x => x.sec())] : [])] };
 RG_PAGES.effort = { t: "Reps en réserve", up: "expert", s: () => (xpAll() ? [{ r: [{ id: "effortnote", l: "Noter mes reps en réserve", dup: true, on: xpOn("xRir"), set: v => xrRow().set(v) }] }] : []), html: s => `<div class="xrlook"><p class="xrq">${XR_Q}</p>${xrList()}<p class="xrt">${XR_T}</p></div>${s}` };

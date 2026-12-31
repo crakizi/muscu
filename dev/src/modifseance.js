@@ -51,7 +51,7 @@ const mfSS = w => { const n = {}; w.ex.forEach(e => { if (e.ss) n[e.ss] = (n[e.s
 // ce dont le tableau et le pavé ont besoin (svEx, sans conseil de charge ni « La dernière fois » : la séance est finie)
 function mfEx(w, i) {
   const e = w.ex[i], x = getEx(e.id), eq = svEqOf(e.id), bk = typeof barOf === "function" ? barOf(e.id) : null, pr = profile();
-  return { e, i, id: e.id, name: x.name, mt: mtOf(e.id), rr: repRange(e.id), sug: {}, prev: null, eq, sib: null, bw: bwNow(), bar: bk ? { kind: bk, kg: barKg(bk) } : null, start: null, planK: null, planN: 0,
+  return { e, i, id: e.id, name: x.name, mt: mtOf(e.id), rr: repRange(e.id), sug: {}, prev: null, eq, sib: null, bw: bwNow(), bar: bk ? { kind: bk, kg: barKg(bk) } : null, wb: mtBarKg(e.id), start: null, planK: null, planN: 0,
     step: svLb() ? UNI.STEP * U_LB : SVR.stepFor(eq, pr.increment || 2.5, +pr.plateMin || null), rest: 0, img: exImgOf(e.id), hint: "" };
 }
 
@@ -139,7 +139,7 @@ function mfPadHTML(w) {
   const st = S.mf.sv, f = st.focus; if (!f || f.field !== "rir") return svPadHTML(w);
   const rows = svRows(f.i), r = rows[f.row]; if (!r) return "";
   return `<div class="svpad" data-u="muscu" role="group" aria-label="Répétitions en réserve"><div class="svpadtop"><span>RIR · ${esc(SVR.kindName(r))}</span><span class="svplate">Reps que tu aurais encore pu faire</span></div>
-    <div class="svrir mfrir">${[0, 1, 2, 3, 4].map(v => `<button class="${r.rir === v ? "on" : ""}" data-act="svRir" data-v="${v}" role="radio" aria-checked="${r.rir === v}" aria-label="${v === 4 ? "4 ou plus" : v} répétitions en réserve">${v === 4 ? "4+" : v}</button>`).join("")}</div>
+    <div class="svrir mfrir">${[0, 1, 2, 3, 4].map(v => `<button class="${r.rir === v ? `on e${v}` : ""}" data-act="svRir" data-v="${v}" role="radio" aria-checked="${r.rir === v}" aria-label="${v === 4 ? "4 ou plus" : v} répétitions en réserve">${v === 4 ? "4+" : v}</button>`).join("")}</div>
     <button class="svkey go mfok" data-act="svPadClose">OK</button></div>`;
 }
 function mfCard(w, i) {

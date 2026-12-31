@@ -358,7 +358,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   type Edit = { i: number; rows: Row[]; sets: SetRow[] };
   const rowsOf = (i: number, pend?: Pend[], sets?: SetRow[]) => { const e = exOf(i), mt = e.mt ?? 'wr';
     const rows = buildRows({ sets: sets ?? e.sets, pend: pend ?? e.pend, prev: e.prev?.sets ?? null, planK: e.planK, planN: e.planN, sug: mt === 'wr' ? e.sug : null, light: !!live.light,
-      rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw, start: e.start, bar: e.bar?.kg });
+      rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw, start: e.start, bar: e.wb !== undefined ? e.wb : e.bar?.kg, lb: isLb() });
     if (isLb()) rows.forEach(r => { if (!r.logged && !r.typed.w && r.vals.w != null && r.vals.w > 0) r.vals.w = wSnap(r.vals.w); }); // livres : vraies charges en lb (unites.ts)
     return rows; };
   const keep = (i: number, sets: SetRow[], pend: Pend[]) => setOptim(o => ({ ...o, [i]: { sets, pend, at: Date.now() } }));
@@ -368,6 +368,8 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const chr = useSyncExternalStore(Chrono.subscribe, Chrono.snap, Chrono.snap), chx = chr.run ?? chr.held;
   const chi = chx?.at && chx.key === `${live.id}:${chx.at.exId}` ? chronoAt(chx.at, live.ex) : -1;
   useEffect(() => { if (chx && chi < 0) Chrono.clear(); }, [chx, chi]); // exercice retiré ou autre séance : rien n'est noté (comme le web)
+  // la montée n'est plus là (première série cochée, ligne retirée) : la fenêtre est oubliée, sinon elle se rouvrait toute seule au retour de la montée
+  const mtR = mtw ? live.ex[mtw.i]?.ru : null; if (mtw && (!mtR || mtR.none != null || (mtw.k === 'edit' && !mtR.L[mtw.row]))) setMtw(null);
   const chronoRow = (rows: Row[]) => (chx?.at ? rows.findIndex(r => !r.logged && r.idx === chx.at!.idx) : -1);
   // ■ : le temps s'écrit dans la ligne (en noir, pas validée) ; ▶ reprend de là, ✓ le note
   // from : lignes juste écrites par le pavé (l'état de l'écran ne les a pas encore) ; renvoie les lignes à jour

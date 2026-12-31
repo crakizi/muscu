@@ -6664,7 +6664,7 @@
 "mode expert allumé": "modalità esperto attiva",
 "mode expert éteint": "modalità esperto disattivata",
 "Pour ceux qui veulent régler plus. Éteint, rien ne change dans ta séance. Allumé, tu choisis ce que tu veux voir.": "Per chi vuole regolare di più. Se è spenta, nel tuo allenamento non cambia nulla. Se è attiva, scegli cosa vedere.",
-"Rien ne change si c'est éteint.": "Se è spento, non cambia nulla.",
+"Rien ne change si c'est éteint.": "Se è spenta, non cambia nulla.",
 "Tous les réglages expert": "Tutte le impostazioni esperto",
 "Pendant la série": "Mentre fai la serie",
 "Effort par série (RIR)": "Sforzo per serie (RIR)",
@@ -6763,5 +6763,8 @@
 "Essaie avec ta charge, tu vois tout de suite.": "Prova con il tuo carico e vedi subito.",
 "Ma charge": "Il mio carico",
 "Ce que l'appli propose": "Cosa propone l'app",
-"Environ la moitié de ta charge, puis les trois quarts. Toujours avec des disques qui existent.": "Circa metà del tuo carico, poi tre quarti. Sempre con dischi che esistono."
+"Environ la moitié de ta charge, puis les trois quarts. Toujours avec des disques qui existent.": "Circa metà del tuo carico, poi tre quarti. Sempre con dischi che esistono.",
+"Environ la moitié de ta charge, puis les trois quarts, puis {0} %. Toujours avec des disques qui existent.": "Circa metà del tuo carico, poi tre quarti, poi {0}%. Sempre con dischi che esistono.",
+"Environ la moitié de ta charge. Toujours avec des disques qui existent.": "Circa metà del tuo carico. Sempre con dischi che esistono.",
+"zéro": "nessuna"
 }

@@ -9,7 +9,7 @@ var MTE = (() => {
   // x : { top, eq, bar, step, n (0 = auto), empty (commencer barre vide), lb } ; charges dans l'unité affichée (kg, ou livres si lb)
   // → [{ w, r }], vide = pas besoin de montée
   function ramp(x) {
-    const top = +x.top || 0, lb = !!x.lb, onBar = x.eq === "barre" || (!x.eq && +x.bar > 0), db = x.eq === "halteres", B = onBar ? +x.bar || 0 : 0;
+    const top = +x.top || 0, lb = !!x.lb, onBar = x.eq === "barre" || +x.bar > 0, db = !onBar && x.eq === "halteres", B = onBar ? +x.bar || 0 : 0;
     if (!(top > 0) || x.eq === "corps") return [];
     if (onBar && B > 0 ? top - B < (lb ? 20 : 10) : top < (db ? (lb ? 20 : 10) : (lb ? 45 : 20))) return [];
     const heavy = top >= (db ? (lb ? 80 : 36) : (lb ? 135 : 60)), n = [1, 2, 3].includes(+x.n) ? +x.n : heavy ? 3 : 2;

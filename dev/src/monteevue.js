@@ -1,16 +1,24 @@
 // ===================== MONTÉE EN CHARGE : LA VUE (mode expert, lot 6, 31/12/2026, cahier privé « la séance et les réglages ») =====================
 // Un petit bouton « 40 · 60 · 70 » à côté du repos ; ouvert, un panneau au-dessus des séries : charge, reps, disques de chaque côté, « pas comptée ».
 // Le calcul est dans montee.js (MTE). Éteint au départ (Réglages › Séance › Mode expert).
-// JAMAIS COMPTÉE : rien n'est écrit dans « sets ». Tout tient dans ex[i].ru = { id, open, off, back, d, L }, retiré à la fin de la séance :
-//   d = lignes cochées ; L = la liste figée (en kg) dès qu'on coche ou qu'on modifie ; off = cachée aujourd'hui ; back = remise par ⋯
+// JAMAIS COMPTÉE : rien n'est écrit dans « sets ». Tout tient dans ex[i].ru = { id, open, off, back, D, E, et }, retiré à la fin de la séance :
+//   D = lignes cochées, par rang { rang: [kg, reps] } : elles seules sont figées, les autres suivent la charge du jour ;
+//   E = lignes changées à la main (null = retirée), pour la charge et ; off = cachée aujourd'hui ; back = remise par ⋯
 // Profil : xRamp (allumée), xRampN (0 auto, 1 à 3), xRampQui ("un" le premier exercice, "gros" tous les gros), xRampVide, xRampK (listes gardées
-// par exercice, en kg, seulement si on touche « Garder pour les prochaines fois »), xRampVu (la bulle a été lue).
+// par exercice, { t: charge du jour où elle a été faite, L: [[kg, reps]] }, seulement si on touche « Garder pour les prochaines fois »), xRampVu (la bulle a été lue).
 // L'app iPhone appelle MTX par le pont et dessine seulement (mobile/src/screens/seance/montee.tsx).
 const mtN = () => { const n = +profile().xRampN; return [1, 2, 3].includes(n) ? n : 0; };
 const mtShow = kg => (svLb() ? uWShow(kg) : kg), mtKg = x => (svLb() ? uWIn(x) : x);
 const mtNum = kg => (svLb() ? uWNum(kg) : UNI.num(kg));
 const mtCalc = (top, eq, bar, step) => MTE.ramp({ top: mtShow(top), eq, bar: bar == null ? 0 : mtShow(bar), step: mtShow(step), n: mtN(), empty: profile().xRampVide === true, lb: svLb() }).map(x => [mtKg(x.w), x.r]);
 const mtRu = e => (e && e.ru && e.ru.id === e.id ? e.ru : {}); // exercice remplacé : l'ancienne montée ne suit pas
+// la barre qui sert à la montée et aux séries d'échauffement (W), en kg. Le catalogue ne dit pas toujours laquelle (barOf rend null) : c'est la barre
+// droite. Barres spéciales et disque tenu en main : null, poids de la barre inconnu, aucun disque annoncé.
+const MT_SPEC = /\b(trap|t|long) bar\b|landmine|jammer|safety|multiprise|cambree|viking|poids du corps|disque|plate mover|sissy/;
+function mtBarKg(id) {
+  const k = barOf(id); if (k) return barKg(k); if (svEqOf(id) !== "barre") return null;
+  const x = getEx(id) || {}, t = exNorm(`${String(id).replace(/_/g, " ")} ${exNomCalc(x)} ${x.name || ""}`); return MT_SPEC.test(t) ? null : barKg(/\bez\b/.test(t) ? "ez" : "barre");
+}
 const mtVis = e => fsVis(e) && !e.done;
 
 // l'exercice peut-il avoir une montée ? En séance, avec une charge, avant la première série de travail, sans échauffement (W) déjà prévu
@@ -20,39 +28,61 @@ function mtBase(w, i, xr) {
   const { X, rows } = xr || (() => { const x = svEx(w, i); return { X: x, rows: svRowsOf(x) }; })(); if (X.eq === "corps" || rows.some(r => r.kind === "w")) return null;
   const r = rows[0], top = r && r.vals.w; return top > 0 ? { e, X, top } : null;
 }
+// « Tous les gros » : ceux dont le repos est long (restClass), et tous les grands mouvements chargés, d'après leur nom de catalogue. Liste propre à la
+// montée : les repos ne bougent pas. Liste complète des noms : docs/domaines/muscu.md § 51.
+const MT_OUI = /^(souleve de terre|squat|front squat|hack squat|v squat|presse a cuisses|hip thrust|good morning|developpe|chest press|floor press|spoto press|push press|rowing (penche|barre|yates|pendlay|seal|t bar|poitrine|sur banc|assis|kroc|deux)|tirage (vertical|horizontal)|fentes? (barre|avant|arriere|bulgare|marchees)|split squat|epaule|arrache|jete|thruster)/;
+const MT_NON = /saute|goblet|cosaque|pistol|une jambe|sur une|unilat|un bras|une main|alterne|landmine|bosu|trx|rebond|chaise|disques? tenu|deplacement|rapide|kettlebell|sac leste|arriere d epaule|corde|a genoux|anti gravite|prise serree puis|viking|\bjm\b|elastique couche|vers le cou|equilibre/;
+function mtGros(id) {
+  if (restClass(id) === "gros") return true; const eq = svEqOf(id), n = exNorm((getEx(id) || {}).name);
+  return (["barre", "machine", "halteres"].includes(eq) || (eq === "poulie" && /^(tirage|rowing|developpe)/.test(n))) && MT_OUI.test(n) && !MT_NON.test(n);
+}
 // proposée d'elle-même : le premier exercice avec une charge (même déjà fait : elle ne saute pas au suivant), ou tous les gros
 function mtPick(w, i) {
-  if (profile().xRampQui === "gros") return restClass(w.ex[i].id) === "gros";
+  if (profile().xRampQui === "gros") return mtGros(w.ex[i].id);
   return w.ex.findIndex(e => fsVis(e) && mtOf(e.id) === "wr" && svEqOf(e.id) !== "corps") === i;
 }
+// commencée (une ligne cochée) ou remise par ⋯ : elle reste avec son exercice, même s'il est déplacé (« Faire plus tard »)
+const mtMine = R => !!R.back || Object.keys(R.D || {}).length > 0;
+const mtNear = (t, top) => t > 0 && Math.abs(top - t) <= t * 0.1 + 1e-6; // une liste faite pour 80 kg sert de 72 à 88 kg
+const mtSous = (x, top) => !!x && x[0] > 0 && x[0] < top - 1e-6;
+// la liste gardée, si elle va avec la charge du jour (sinon le calcul ; elle n'est pas effacée)
+function mtGard(b) { const K = (profile().xRampK || {})[b.e.id]; return K && Array.isArray(K.L) && mtNear(K.t, b.top) && K.L.some(x => mtSous(x, b.top)) ? K.L : null; }
+const mtApp = b => mtCalc(b.top, b.X.eq, b.X.wb, b.X.step);
+// les lignes du jour : { w (kg), r, on, j (rang) } ; une ligne pas faite est toujours sous la charge du jour
 function mtList(b) {
-  const R = mtRu(b.e); if (Array.isArray(R.L)) return R.L;
-  const K = ((profile().xRampK || {})[b.e.id] || []).filter(x => x[0] > 0 && x[0] < b.top); return K.length ? K : mtCalc(b.top, b.X.eq, b.X.bar && b.X.bar.kg, b.X.step);
+  const R = mtRu(b.e), D = R.D || {}, E = mtNear(R.et, b.top) ? R.E || {} : {}, B = mtGard(b) || mtApp(b), n = Math.max(B.length, ...Object.keys(D).concat(Object.keys(E)).map(j => +j + 1)), out = []; let haut = 0;
+  for (let j = 0; j < n; j++) {
+    if (D[j]) { out.push({ w: D[j][0], r: D[j][1], on: true, j }); haut = Math.max(haut, D[j][0]); }
+    else if (j in E) { if (mtSous(E[j], b.top)) out.push({ w: E[j][0], r: E[j][1], on: false, j }); }
+    else if (mtSous(B[j], b.top) && B[j][0] > haut + 1e-6) out.push({ w: B[j][0], r: B[j][1], on: false, j }); // plus légère que ce qui est fait : inutile
+  }
+  return out;
 }
-// un seul haltère tenu : pas de « un dans chaque main »
-const mtSolo = id => /goblet|gobelet|à un bras|un bras|une main|unilat|concentr|pull-?over|one.arm|single/i.test(`${id} ${getEx(id).name || ""}`);
+// « un dans chaque main » : seulement si le nom dit « haltères », au pluriel
+const mtDeux = id => { const n = exNorm((getEx(id) || {}).name); return /halteres/.test(n) && !/un bras|une main|unilat/.test(n); };
 const MT_DESS = { 45: 20, 35: 15, 25: 10, 10: 5, 5: 2.5, 2.5: 1.25 }; // disques en livres : la taille du disque en kilos le plus proche
-function mtLine(b, [kg, r], on) {
-  const bar = b.X.bar && b.X.bar.kg, v = mtShow(kg), o = { w: kg, v, n: mtNum(kg), t: svWTxt(kg), r, on, out: null, side: "" };
-  if (b.X.eq === "halteres") o.side = mtSolo(b.e.id) ? "" : "un dans chaque main";
-  else if (bar > 0) { const B = mtShow(bar), P = svLb() ? UNI.plates(v, B) : platesFor(v, B); if (P) { o.out = svLb() ? P.out.map(x => MT_DESS[x] || 1.25) : P.out; o.side = P.out.length ? `${UNI.num(P.per)} par côté` : "barre vide"; } }
+function mtLine(b, { w: kg, r, on }) {
+  const bar = b.X.wb, v = mtShow(kg), o = { w: kg, v, n: mtNum(kg), t: svWTxt(kg), r, on, out: null, side: "" };
+  if (b.X.eq === "halteres") o.side = mtDeux(b.e.id) ? "un dans chaque main" : "";
+  else if (bar > 0) { // une charge que les disques ne font pas juste : rien de dessiné, rien d'annoncé
+    const B = mtShow(bar), P = svLb() ? UNI.plates(v, B) : platesFor(v, B); if (P && !(P.rest > 1e-6)) { o.out = svLb() ? P.out.map(x => MT_DESS[x] || 1.25) : P.out; o.side = P.out.length ? `${UNI.num(P.per)} par côté` : "barre vide"; } }
   return o;
 }
-const mtTxt = L => `${L.map(x => mtNum(x[0])).join(" · ")} ${svLb() ? "lb" : "kg"}`;
-const mtPuis = L => { const n = L.map(x => mtNum(x[0])), z = n.pop(); return `${n.length ? `${n.join(", ")} puis ` : ""}${z} ${svLb() ? "lb" : "kg"}`; };
+const mtTxt = L => `${L.map(x => mtNum(x.w)).join(" · ")} ${svLb() ? "lb" : "kg"}`;
+const mtPuis = L => { const n = L.map(x => mtNum(x.w)), z = n.pop(); return `${n.length ? `${n.join(", ")} puis ` : ""}${z} ${svLb() ? "lb" : "kg"}`; };
 // ce que montrent les deux applis pour un exercice (null : rien)
 function mtEx(w, i, xr) {
-  const b = mtBase(w, i, xr); if (!b) return null; const R = mtRu(b.e); if (R.off || (!R.back && !mtPick(w, i))) return null;
-  const L = mtList(b), top = svWTxt(b.top), eq = b.X.eq, st = eq === "halteres" ? (svLb() ? 5 : 2) : mtShow(b.X.step);
-  if (!L.length) return { none: `${top}, ${eq === "barre" ? "c'est presque la barre vide" : "c'est léger"}. Commence directement.` };
-  return { open: !!R.open, vu: profile().xRampVu === true, top, txt: L.map(x => mtNum(x[0])).join(" · "), u: svLb() ? "lb" : "kg", kept: !!(profile().xRampK || {})[b.e.id], st, lo: b.X.bar && b.X.bar.kg > 0 ? mtShow(b.X.bar.kg) : st, hi: mtShow(b.top),
-    say: mtSay(L.length, top), L: L.map((x, k) => mtLine(b, x, (R.d || []).includes(k))) };
+  const b = mtBase(w, i, xr); if (!b) return null; const R = mtRu(b.e); if (R.off || (!mtMine(R) && !mtPick(w, i))) return null;
+  const L = mtList(b), top = svWTxt(b.top), eq = b.X.eq, B = b.X.wb > 0 ? mtShow(b.X.wb) : 0, st = eq === "halteres" ? (svLb() ? 5 : 2) : mtShow(b.X.step);
+  if (!L.length) return { none: `${top}, ${B ? "c'est presque la barre vide" : "c'est léger"}. Commence directement.` };
+  return { open: !!R.open, vu: profile().xRampVu === true, top, txt: L.map(x => mtNum(x.w)).join(" · "), u: svLb() ? "lb" : "kg", kept: !!mtGard(b), st, lo: B || st, hi: Math.round((mtShow(b.top) - st) * 100) / 100, // un cran avant la charge du jour
+    say: mtSay(L.length, top), L: L.map(x => mtLine(b, x)) };
 }
 const mtSay = (n, top) => (n === 1 ? `Une série légère pour préparer tes muscles avant ${top}. Elle ne compte pas dans ton volume.` : `${["", "", "Deux", "Trois", "Quatre"][n] || "Quelques"} séries légères pour préparer tes muscles avant ${top}. Elles ne comptent pas dans ton volume.`);
 // première ligne du menu ⋯ : la remettre après l'avoir cachée, ou en mettre une sur un autre exercice
 function mtMenu(w, i) {
-  const b = mtBase(w, i); if (!b) return null; const R = mtRu(b.e), off = !!R.off; if (!off && (R.back || mtPick(w, i))) return null;
-  const L = off && R.L && !R.L.length ? mtCalc(b.top, b.X.eq, b.X.bar && b.X.bar.kg, b.X.step) : mtList(b); return L.length ? { t: off ? "Remettre la montée" : "Ajouter une montée", s: mtPuis(L) } : null;
+  const b = mtBase(w, i); if (!b) return null; const R = mtRu(b.e), off = !!R.off; if (!off && (mtMine(R) || mtPick(w, i))) return null;
+  const l0 = mtList(b), L = l0.length ? l0 : off ? mtApp(b).map(x => ({ w: x[0] })) : []; return L.length ? { t: off ? "Remettre la montée" : "Ajouter une montée", s: mtPuis(L) } : null;
 }
 
 // ---------- ce qu'on peut faire (les deux applis) ----------
@@ -60,23 +90,31 @@ let mtX = null; // « Annuler » de l'app iPhone
 const mtUp = (i, f) => updW(o => { const e = o.ex[i]; if (e) { e.ru = Object.assign({ id: e.id }, mtRu(e)); f(e.ru, e); } });
 const mtBackTo = (i, ru0) => updW(o => { const e = o.ex[i]; if (!e) return; if (ru0) e.ru = ru0; else delete e.ru; });
 const mtOld = i => { const e = (liveWorkout() || { ex: [] }).ex[i]; return e && e.ru ? clone(e.ru) : null; };
-// la liste se fige : une ligne cochée ou modifiée ne bouge plus si la charge du jour change
-function mtFix(i, f) { const w = liveWorkout(), b = mtBase(w, i); if (!b) return false; const L = clone(mtList(b)); mtUp(i, R => { if (!Array.isArray(R.L)) R.L = L; R.d = R.d || []; f(R); }); return true; }
+// changer la ligne affichée n° k : f(R, ligne, exercice). « main » : changée à la main, gardée tant que la charge du jour reste proche
+function mtFix(i, k, main, f) {
+  const w = liveWorkout(), b = mtBase(w, i), l = b && mtList(b)[k]; if (!l) return false;
+  mtUp(i, (R, e) => { R.D = R.D || {}; if (main) { if (!mtNear(R.et, b.top)) R.E = {}; R.E = R.E || {}; R.et = b.top; } f(R, l, e, b); }); return true;
+}
 const MTX = {
   ex(w, i) { return mtEx(w, i); },
   menu(i) { const w = liveWorkout(); return w ? mtMenu(w, i) : null; },
   open(i) { if (profile().xRampVu !== true) setProfileKeys({ xRampVu: true }); mtUp(i, R => { R.open = true; }); render(); return true; },
   fold(i) { mtUp(i, R => { R.open = false; }); render(); return true; },
   // rend « true » quand la ligne vient d'être cochée : le petit repos peut partir
-  tick(i, k) { let on = false; const ok = mtFix(i, R => { const at = R.d.indexOf(k); if (at >= 0) R.d.splice(at, 1); else if (R.L[k]) { R.d.push(k); on = true; } }); if (ok && on && typeof wResume === "function") wResume(); render(); return on; },
+  tick(i, k) { let on = false; const ok = mtFix(i, k, false, (R, l) => { if (l.on) delete R.D[l.j]; else { R.D[l.j] = [l.w, l.r]; on = true; } }); if (ok && on && typeof wResume === "function") wResume(); render(); return on; },
   // charge dans l'unité affichée ; pour aujourd'hui seulement
-  set(i, k, v, r) { const ok = mtFix(i, R => { if (R.L[k]) R.L[k] = [Math.max(0, mtKg(+v) || 0), Math.max(1, Math.min(30, Math.round(+r) || 1))]; }); render(); return ok; },
-  keep(i) { const w = liveWorkout(), b = mtBase(w, i); if (!b) return false; const L = clone(mtList(b)), old = profile().xRampK || null; if (!L.length) return false; mtX = () => setProfileKeys({ xRampK: old }); setProfileKeys({ xRampK: Object.assign({}, old || {}, { [b.e.id]: L }) }); render(); return true; },
+  set(i, k, v, r) { const w = liveWorkout(), V = w && mtEx(w, i), ok = !!V && !V.none && mtFix(i, k, true, (R, l) => { const kg = +v === V.L[k].v ? l.w : mtKg(l.on ? +v || 0 : Math.min(V.hi, +v || 0)), x = [kg > 0 ? kg : l.w, Math.max(1, Math.min(30, Math.round(+r) || 1))]; if (l.on) R.D[l.j] = x; else R.E[l.j] = x; }); render(); return ok; },
+  // la liste retient la charge du jour où elle est gardée ; les lignes cochées suivent leur nouveau rang
+  keep(i) {
+    const w = liveWorkout(), b = mtBase(w, i); if (!b) return false; const V = mtList(b), L = V.filter(x => mtSous([x.w], b.top)), old = profile().xRampK || null, ru0 = mtOld(i); if (!L.length) return false;
+    mtX = () => { setProfileKeys({ xRampK: old }); mtBackTo(i, ru0); }; setProfileKeys({ xRampK: Object.assign({}, old || {}, { [b.e.id]: { t: b.top, L: L.map(x => [x.w, x.r]) } }) });
+    mtUp(i, R => { R.D = {}; delete R.E; delete R.et; L.concat(V.filter(x => !L.includes(x))).forEach((x, k) => { if (x.on) R.D[k] = [x.w, x.r]; }); }); render(); return true;
+  },
   // oublier la liste gardée et reprendre le calcul de l'appli
-  calc(i) { const w = liveWorkout(), e = w && w.ex[i]; if (!e) return false; const old = profile().xRampK || {}, ru0 = mtOld(i), K = Object.assign({}, old); delete K[e.id]; mtX = () => { setProfileKeys({ xRampK: old }); mtBackTo(i, ru0); }; setProfileKeys({ xRampK: K }); mtUp(i, R => { delete R.L; delete R.d; }); render(); return true; },
-  rm(i, k) { const ru0 = mtOld(i), ok = mtFix(i, R => { R.L.splice(k, 1); R.d = R.d.filter(x => x !== k).map(x => (x > k ? x - 1 : x)); if (!R.L.length) R.off = true; }); mtX = () => mtBackTo(i, ru0); render(); return ok; },
+  calc(i) { const w = liveWorkout(), e = w && w.ex[i]; if (!e) return false; const old = profile().xRampK || {}, ru0 = mtOld(i), K = Object.assign({}, old); delete K[e.id]; mtX = () => { setProfileKeys({ xRampK: old }); mtBackTo(i, ru0); }; setProfileKeys({ xRampK: K }); mtUp(i, R => { delete R.E; delete R.et; }); render(); return true; },
+  rm(i, k) { const ru0 = mtOld(i), ok = mtFix(i, k, true, (R, l, e, b) => { R.E[l.j] = null; delete R.D[l.j]; if (!mtList(Object.assign({}, b, { e })).length) R.off = true; }); mtX = () => mtBackTo(i, ru0); render(); return ok; },
   hide(i) { const ru0 = mtOld(i); mtX = () => mtBackTo(i, ru0); mtUp(i, R => { R.off = true; R.open = false; }); render(); return true; },
-  back(i) { mtUp(i, R => { delete R.off; if (R.L && !R.L.length) { delete R.L; delete R.d; } R.back = true; R.open = true; }); if (profile().xRampVu !== true) setProfileKeys({ xRampVu: true }); render(); return true; },
+  back(i) { const b = mtBase(liveWorkout(), i), vide = !!b && !mtList(b).length; mtUp(i, R => { delete R.off; if (vide) { delete R.E; delete R.et; } R.back = true; R.open = true; }); if (profile().xRampVu !== true) setProfileKeys({ xRampVu: true }); render(); return true; },
   never() { const old = profile().xRamp; mtX = () => setProfileKeys({ xRamp: old }); setProfileKeys({ xRamp: false }); render(); return true; },
   undo() { const u = mtX; mtX = null; if (u) u(); render(); return !!u; }
 };
@@ -97,7 +135,7 @@ const mtRang = k => (k === 0 ? "1re série de montée" : `${k + 1}e série de mo
 function mtEditSheet() {
   const R = mtCur(), x = R && R.L && R.L[S.mtK]; if (!x) return ""; const st = (a, d, off, l) => `<button data-act="mtStep" data-f="${a}" data-v="${d}" ${off ? "disabled" : ""} aria-label="${l}">${d > 0 ? "+" : "−"}</button>`;
   return `<div class="pdm pdlow" data-u="muscu"><h2>${mtRang(S.mtK)}</h2>
-    <div class="pdset xme"><b class="grow">Charge</b>${st("w", -1, x.v <= R.lo, "Moins lourd")}<span>${esc(x.t)}</span>${st("w", 1, x.v >= R.hi, "Plus lourd")}</div><div class="pdset xme"><b class="grow">Reps</b>${st("r", -1, x.r <= 1, "Moins de reps")}<span>${x.r}</span>${st("r", 1, x.r >= 30, "Plus de reps")}</div>
+    <div class="pdset xme"><b class="grow">Charge</b>${st("w", -1, x.v <= R.lo, "Moins lourd")}<span>${esc(x.t)}</span>${st("w", 1, x.v + R.st > R.hi + 1e-6, "Plus lourd")}</div><div class="pdset xme"><b class="grow">Reps</b>${st("r", -1, x.r <= 1, "Moins de reps")}<span>${x.r}</span>${st("r", 1, x.r >= 30, "Plus de reps")}</div>
     <p class="xmo">Pour aujourd'hui seulement, sauf si tu les gardes.</p><button class="pdgo" data-act="mtKeep">Garder pour les prochaines fois</button><div class="wutwo"><button class="pdlink" data-act="mtRm">Retirer</button>${R.kept ? `<button class="pdlink" data-act="mtCalcul">Reprendre le calcul de l'appli</button>` : ""}</div></div>`;
 }
 // message avec « Annuler » (et « Ne plus la montrer »)
@@ -109,7 +147,7 @@ Object.assign(ACT, {
   mtInfo: el => { S.mtI = +el.dataset.i; openSheet(mtInfoSheet); },
   mtHide: () => { closeSheet(); MTX.hide(S.mtI); mtMsg("Montée cachée pour aujourd'hui.", true); },
   mtNever: () => { S.svUndo = null; closeSheet(); rgSave("la montée en charge n'est plus proposée", { xRamp: false }); },
-  mtTick: el => { const i = +el.dataset.i, e = (liveWorkout() || { ex: [] }).ex[i]; if (e && MTX.tick(i, +el.dataset.r)) restOnCheck(e.id, true); },
+  mtTick: el => { const i = +el.dataset.i, e = (liveWorkout() || { ex: [] }).ex[i]; if (e && MTX.tick(i, +el.dataset.r)) { if (typeof sndSetDone === "function") sndSetDone(); /* même son et même vibration qu'une série */ restOnCheck(e.id, true); } },
   mtEdit: el => { S.mtI = +el.dataset.i; S.mtK = +el.dataset.r; if (svSt().focus) svClose(); openSheet(mtEditSheet); },
   mtStep: el => { const R = mtCur(), x = R && R.L && R.L[S.mtK], d = +el.dataset.v; if (!x) return; const v = el.dataset.f === "w" ? Math.min(R.hi, Math.max(R.lo, Math.round((x.v + d * R.st) * 100) / 100)) : x.v; MTX.set(S.mtI, S.mtK, v, el.dataset.f === "r" ? x.r + d : x.r); renderSheet(); },
   mtKeep: () => { closeSheet(); if (MTX.keep(S.mtI)) mtMsg("Gardé pour les prochaines fois"); },
@@ -121,7 +159,7 @@ Object.assign(ACT, {
 
 // ---------- Réglages › Séance › Mode expert ----------
 const mtEssV = () => S.mtE || (svLb() ? 185 : 82.5); // charge d'essai, dans l'unité affichée
-const mtEssai = v => { const B = barKg("barre") || (svLb() ? mtKg(45) : 20), top = mtKg(v), b = { e: { id: "" }, top, X: { eq: "barre", bar: { kg: B }, step: svLb() ? mtKg(5) : 2.5 } }; return { top, b, L: mtCalc(top, "barre", B, b.X.step) }; };
+const mtEssai = v => { const B = barKg("barre") || (svLb() ? mtKg(45) : 20), top = mtKg(v), b = { e: { id: "" }, top, X: { eq: "barre", wb: B, step: svLb() ? mtKg(5) : 2.5 } }; return { top, b, L: mtApp(b).map(([w, r]) => ({ w, r, on: false })) }; };
 const mtRow = dup => ({ id: "montee", ic: "steps", l: "Montée en charge", dup, on: xpOn("xRamp"), kw: "échauffement séries légères barre vide", page: "montee", set: v => rgSave(v ? "la montée en charge est proposée" : "la montée en charge n'est plus proposée", { xRamp: v }) });
 XP_MORE.push({ row: mtRow, sec: () => { const on = xpOn("xRamp"), n = mtN(), q = profile().xRampQui === "gros" ? "gros" : "un", E = mtEssai(svLb() ? 185 : 82.5); return { h: "Avant le gros exercice", r: [mtRow(), ...(on ? [
   { id: "monteen", ic: "list", l: "Nombre de séries", v: n ? String(n) : "Auto", seg: true, opts: [["0", "Auto"], ["1", "1"], ["2", "2"], ["3", "3"]], cur: String(n), set: v => rgSave(+v ? `${v} série${+v > 1 ? "s" : ""} de montée` : "nombre de séries automatique", { xRampN: +v }) },
@@ -130,5 +168,5 @@ XP_MORE.push({ row: mtRow, sec: () => { const on = xpOn("xRamp"), n = mtN(), q =
   f: on ? `<span>Avec ${svWTxt(E.top)}</span> : <b>${mtTxt(E.L)}</b>` : "Des séries légères, pas comptées." }; } });
 RG_PAGES.montee = { t: "Montée en charge", up: "expert", s: () => (xpAll() ? [{ r: [{ id: "monteenote", l: "Proposer la montée en charge", dup: true, on: xpOn("xRamp"), set: v => mtRow().set(v) }] }] : []), html: s => { const v = mtEssV(), E = mtEssai(v);
   return `<div class="xrlook"><p class="xrq">Essaie avec ta charge, tu vois tout de suite.</p><div class="xmp xmc"><b class="grow">Ma charge</b><button data-act="mtEss" data-v="-1" aria-label="Moins lourd">−</button><span>${esc(svWTxt(E.top))}</span><button data-act="mtEss" data-v="1" aria-label="Plus lourd">+</button></div>
-    <div class="xmp"><div class="xmh"><b>Ce que l'appli propose</b><span class="xmf">pas comptée</span></div>${E.L.length ? mtRows({ L: E.L.map(x => mtLine(E.b, x, false)) }) : `<p class="xmz">Pas besoin de montée.</p>`}</div>
-    <p class="xrq">Environ la moitié de ta charge, puis les trois quarts. Toujours avec des disques qui existent.</p></div>${s}<button class="xmgo" data-act="rglBack">C'est bon</button>`; } };
+    <div class="xmp"><div class="xmh"><b>Ce que l'appli propose</b><span class="xmf">pas comptée</span></div>${E.L.length ? mtRows({ L: E.L.map(x => mtLine(E.b, x)) }) : `<p class="xmz">Pas besoin de montée.</p>`}</div>
+    <p class="xrq">${E.L.some(x => x.r === 3) ? "Environ la moitié de ta charge, puis les trois quarts, puis 85 %." : E.L.some(x => x.r === 5) ? "Environ la moitié de ta charge, puis les trois quarts." : "Environ la moitié de ta charge."} Toujours avec des disques qui existent.</p></div>${s}<button class="xmgo" data-act="rglBack">C'est bon</button>`; } };
