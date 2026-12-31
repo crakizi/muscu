@@ -39,7 +39,7 @@ const pageOf = (v: PdBook): PdOpen => { const sets = v.base.map(n => ({ n, v: v.
   return { k: 'page', v, sets, note: v.note, add: false, own: '' }; };
 
 // ---------- petites icônes (mêmes tracés que le web) ----------
-const IC = { later: ['M5 6l7 6-7 6zM13 6l7 6-7 6z'], swap: ['M4 9h14M14 5l4 4-4 4M20 15H6M10 11l-4 4 4 4'], ord: ['M4 7h16M4 12h16M4 17h16'], x: ['M6 6l12 12M18 6L6 18'], chev: ['M9 5l7 7-7 7'], back: ['M15 5l-7 7 7 7'], find: ['M16 16l4.5 4.5'], book: ['M9 3.5v17M12.5 8.5h3.5M12.5 12h3.5'] };
+const IC = { later: ['M5 6l7 6-7 6zM13 6l7 6-7 6z'], swap: ['M4 9h14M14 5l4 4-4 4M20 15H6M10 11l-4 4 4 4'], ord: ['M4 7h16M4 12h16M4 17h16'], x: ['M6 6l12 12M18 6L6 18'], chev: ['M9 5l7 7-7 7'], back: ['M15 5l-7 7 7 7'], find: ['M16 16l4.5 4.5'], up: ['M6 18L18 6M9 6h9v9'], book: ['M9 3.5v17M12.5 8.5h3.5M12.5 12h3.5'] };
 export function Ico({ k, color, size = 22 }: { k: keyof typeof IC; color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
@@ -99,9 +99,9 @@ const Rond = ({ L, t, label, onPress, off, nu }: { L: Look; t: string; label: st
 
 // Fenêtres de la séance en cours. onDone : ce qui vient d'être fait (message, « Annuler »), avec « bar » si on venait de la barre de repos
 export type PdSaid = { r: PdDone; bar: boolean; later?: string };
-export function PendantSheet({ L, t, open, exs, ssOk, onOpen, onDone, onSuperset, onFini, onRemoved }: {
+export function PendantSheet({ L, t, open, exs, ssOk, onOpen, onDone, onSuperset, onFini, onRemoved, onMontee }: {
   L: Look; t: Tokens; open: PdOpen; exs: LiveEx[]; ssOk: boolean; onOpen: (v: PdOpen) => void; onDone: (x: PdSaid) => void;
-  onSuperset: (i: number) => void; onFini: (i: number) => void; onRemoved: (text: string) => void }) {
+  onSuperset: (i: number) => void; onFini: (i: number) => void; onRemoved: (text: string) => void; onMontee: (i: number) => void }) {
   const close = () => onOpen(null), v = open;
   const after = (f: () => void) => { close(); setTimeout(f, 300); }; // la suite attend que la fenêtre soit partie (sinon l'iPhone refuse la suivante)
   const later = (i: number, bar: boolean) => { close(); Haptics.selectionAsync(); const name = exs[i]?.name ?? ''; pd<PdDone>('later', i).then(r => onDone({ r, bar, later: name })); };
@@ -120,6 +120,7 @@ export function PendantSheet({ L, t, open, exs, ssOk, onOpen, onDone, onSuperset
     if (v.k === 'menu') { const e = exs[v.i], A = e && exActions(e, v.i, onRemoved), db = v.m.db; if (!e) return null;
       return (<>
         <Titre L={L} t={e.name} />
+        {!!v.m.ru && <View style={[s.pris, { backgroundColor: L.feuilleChoisie }]}><Ligne L={L} ico="up" t={v.m.ru.t} sub={v.m.ru.s} onPress={() => { close(); onMontee(v.i); }} /></View>}
         {!!(v.m.later || db) && <View style={[s.pris, { backgroundColor: L.feuilleChoisie }]}>
           <Text style={[s.prisT, { color: L.accent }]}>{tr("C'est pris ?")}</Text>
           {!!v.m.later && <Ligne L={L} ico="later" t="Faire plus tard" sub={`Après ${v.m.later}`} onPress={() => later(v.i, v.bar)} />}

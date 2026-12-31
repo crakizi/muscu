@@ -37,6 +37,7 @@ import { tr } from '@/data/i18n';
 import { sxGroup, sxLast, sxShort, sxTourEnd, sxTours } from '@/data/superset-tours';
 import { Chevron } from '@/screens/seance/chevron';
 import { type EffortCell, type EffortOpen, EffortSheet } from '@/screens/seance/effort';
+import { MonteeSheet, type MtOpen, mt as mtCall } from '@/screens/seance/montee';
 import { colsOf, ExerciseBlock } from '@/screens/seance/exercise-block';
 import { Glow } from '@/screens/seance/glow';
 import { Calendrier, Minuteur } from '@/screens/seance/icones';
@@ -334,6 +335,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   // pendant la séance (lot 4) : la fenêtre ouverte ; « … passe après · Annuler » dans la barre de repos (oublié au repos suivant)
   const [pdw, setPdw] = useState<PdOpen>(null), resting = useRest(), [barPass, setBarPass] = useState<string | null>(null);
   const [xr, setXr] = useState<EffortOpen>(null); // « Il t'en restait combien ? » (mode expert, lot 6)
+  const [mtw, setMtw] = useState<MtOpen>(null); // la montée en charge (mode expert, lot 6) : la fenêtre ouverte
   const [wuw, setWuw] = useState<WuOpen>(null); // l'échauffement (lot 5) : la fenêtre ouverte
   const [restH, setRestH] = useState(0); // hauteur de la grande barre de repos (0 = fermée)
   const asked = useRef(new Set<string>());
@@ -548,6 +550,20 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     if (r.undo) setUndo({ text: tr(r.t), run: pdUndo }); else Ended.show(tr(r.t)); };
   const pdAll = (name: 'tenOff' | 'putBack') => { if (focus) close(); pdFresh(); Haptics.selectionAsync(); pd(name); };
 
+  // ---- la montée en charge (mode expert, lot 6, 31/12) : tout le calcul est dans l'app web (MTX) ; jamais dans les séries ----
+  const mtUndo = { run: () => { mtCall('undo'); } };
+  const mtNever = () => { setMtw(null); mtCall<boolean>('never').then(ok => { if (ok) setUndo({ text: tr("La montée en charge n'est plus proposée"), ...mtUndo }); }); };
+  const mtHide = (i: number) => { setMtw(null); mtCall<boolean>('hide', i).then(ok => { if (ok) setUndo({ text: tr("Montée cachée pour aujourd'hui."), ...mtUndo, more: { t: 'Ne plus la montrer', run: mtNever } }); }); };
+  const mtSaid = (name: 'keep' | 'calc' | 'rm', i: number, text: string, k?: number) => { setMtw(null); Haptics.selectionAsync(); mtCall<boolean>(name, i, k).then(ok => { if (ok) setUndo({ text: tr(text), ...mtUndo }); }); };
+  const montee = (i: number, k: 'tap' | 'fold' | 'info' | 'tick' | 'edit', row = 0) => { const e = live.ex[i], R = e?.ru; if (!R || R.none != null) return; if (focus) close(); setBubble(null);
+    if (k === 'tick') { const last = R.L.every((x, j) => x.on || j === row); if (R.L[row]?.on) Haptics.selectionAsync(); else Feel.setDone();
+      // la ligne vient d'être cochée : le petit repos « Montée en charge » des réglages part ; la voix annonce la vraie série seulement après la dernière
+      mtCall<boolean>('tick', i, row).then(on => { if (on !== true || vm?.restAuto === false) return; const r = rowsOf(i)[0]; setBarPass(null);
+        Rest.start(e.id, vm?.restWu ?? 60, last ? nextLabel(e.name, 1) : tr('Montée en charge'), last ? restSpeech(e.name, 1, r?.vals.w ?? null, r?.vals.r ?? null) : ''); });
+      return; }
+    Haptics.selectionAsync();
+    if (k === 'fold') mtCall('fold', i); else if (k === 'info') setMtw({ k: 'info', i }); else if (k === 'edit') setMtw({ k: 'edit', i, row }); else if (R.vu) mtCall('open', i); else setMtw({ k: 'bulle', i }); };
+
   // ---- échauffement et semaine légère (lot 5, 31/12) ----
   const openWu = (back = false) => { if (focus) close(); setBubble(null); Haptics.selectionAsync(); wuOpen(back).then(x => { if (x) setWuw(x); }); };
   const hideWu = () => { Haptics.selectionAsync(); wu<boolean>('hide').then(ok => { if (ok) setUndo({ text: tr("Caché pour aujourd'hui. Il revient à la prochaine séance."), run: () => { wu('undo'); }, more: { t: 'Ne plus le montrer', run: () => { wu('never'); } } }); }); };
@@ -721,7 +737,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
           return (
             <View key={`${live.id}-${i}-${live.ex[i].id}`} onLayout={ev => { ys.current[i] = ev.nativeEvent.layout.y; }}>
               {sep}
-              <ExerciseBlock onPd={C.pd ? k => openPd(k, i) : undefined} ex={e} i={i} t={t} L={L} rows={rows} effort={effortOf(i, rows)} recs={rowRecords({ ...e, mt: e.mt })} ssOk={!!C.ss} cur={curAt?.i === i ? curAt.row : null}
+              <ExerciseBlock onPd={C.pd ? k => openPd(k, i) : undefined} ex={e} i={i} t={t} L={L} rows={rows} onMontee={(k, row) => montee(i, k, row)} effort={effortOf(i, rows)} recs={rowRecords({ ...e, mt: e.mt })} ssOk={!!C.ss} cur={curAt?.i === i ? curAt.row : null}
                 focus={focus?.i === i ? { row: focus.row, field: focus.field } : null} pad={focus?.i === i ? pad : null} bubble={bubble?.i === i ? bubble.row : null}
                 chrono={chronoOf(i)} onChrono={row => chronoGo(i, row)} onChronoStop={() => { chronoStop(focus ? close() : null); }}
                 onRemoved={onRemoved} onSuperset={() => { if (focus) close(); Haptics.selectionAsync(); setSsPick(i); }}
@@ -749,7 +765,9 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
       {/* grande barre de repos : seulement ici, dans la séance en grand (ailleurs : la pastille) */}
       <RestBar L={L} bottom={(focus ? padH : 0) + space[3]} next={curAt ? sxShort(exsAll, curAt.i) : null} onHeight={setRestH}
         onMenu={C.pd && curAt ? () => openPd('menu', curAt.i, true) : undefined} undo={barPass ? { name: barPass, run: () => { setBarPass(null); pdUndo(); } } : null} />
-      <PendantSheet L={L} t={t} open={pdw} exs={exsAll} ssOk={!!C.ss} onOpen={setPdw} onDone={pdSaid} onSuperset={k => { Haptics.selectionAsync(); setSsPick(k); }} onFini={doneEx} onRemoved={onRemoved} />
+      <PendantSheet L={L} t={t} open={pdw} exs={exsAll} ssOk={!!C.ss} onOpen={setPdw} onDone={pdSaid} onSuperset={k => { Haptics.selectionAsync(); setSsPick(k); }} onFini={doneEx} onRemoved={onRemoved} onMontee={i => { mtCall('back', i); }} />
+      <MonteeSheet L={L} open={mtw} R={mtw ? live.ex[mtw.i]?.ru ?? null : null} onOpen={setMtw} onSee={i => { setMtw(null); mtCall('open', i); }} onNever={mtNever} onHide={mtHide}
+        onKeep={i => mtSaid('keep', i, 'Gardé pour les prochaines fois')} onCalc={i => mtSaid('calc', i, "Calcul de l'appli remis")} onRemove={(i, k) => mtSaid('rm', i, 'Série de montée retirée', k)} />
       <EffortSheet L={L} open={xr} onOpen={setXr} row={xr && exsAll[xr.i] ? rowsOf(xr.i)[xr.k] ?? null : null} mt={xr ? exsAll[xr.i]?.mt ?? 'wr' : 'wr'}
         onSet={v => { if (xr) { Haptics.selectionAsync(); setRir(xr.i, rowsOf(xr.i), xr.k, v); } setXr(null); }} />
       <SupersetSheet L={L} t={t} list={ssList} onLink={link} onClose={() => setSsPick(null)} />

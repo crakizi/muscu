@@ -23,6 +23,7 @@ import { exActions, restTxt } from '@/screens/seance/ex-actions';
 import { Coche, Minuteur } from '@/screens/seance/icones';
 import { kindLook, type Look, relief } from '@/screens/seance/look';
 import { MenuAndroid } from '@/screens/seance/menu-android';
+import { MonteeBouton, MonteePanneau, type MonteeVers } from '@/screens/seance/montee';
 import { Carnet, JusteAujourdhui, ProchaineFois, Reporte } from '@/screens/seance/pendant';
 import { isLb, wNum, wTxt } from '@/data/unites';
 import { font, radius, space, type Tokens } from '@/theme';
@@ -55,9 +56,10 @@ type Props = {
   chrono: ChronoOn | null; onChrono: (row: number) => void; onChronoStop: () => void;
   onPd?: (k: 'menu' | 'book' | 'day' | 'rest') => void; // pendant la séance (lot 4) ; absent avec une app web plus ancienne : le menu et le repos d'avant
   onRemoved?: (text: string) => void; // exercice retiré de la séance : bandeau « Annuler » 5 s (décision 7, 18/12)
+  onMontee?: MonteeVers; // la montée en charge (lot 6) : ce qu'on touche dans le bouton et le panneau
   effort?: (row: number) => EffortCell; // mode expert (lot 6) : la colonne RIR ; absent = pas de colonne
 };
-export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec, onNum, onDone, onSuperset, chrono, onChrono, onChronoStop, onRemoved, onPd, effort }: Props) {
+export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec, onNum, onDone, onSuperset, chrono, onChrono, onChronoStop, onRemoved, onPd, effort, onMontee }: Props) {
   const mt = ex.mt ?? 'wr', cols = colsOf(mt), A = exActions(ex, i, onRemoved);
   // « Retirer » : la ligne se referme d'abord, puis elle est retirée. Retirée tout de suite, elle disparaissait pendant que
   // le geste de glissement était encore en cours, et plus aucune ligne ne se laissait glisser ensuite (jusqu'au redémarrage)
@@ -126,6 +128,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
         <Pressable onPress={() => (onPd ? onPd('rest') : A.setRest())} style={[s.pill, s.pillRow, relief.pastille(L)]} accessibilityRole="button" accessibilityLabel={`Repos ${restTxt(ex.rest)}. Changer`}>
           <Minuteur color={L.pastilleTexte} size={14} /><Text style={[s.pillTxt, { color: L.pastilleTexte }]}>{restTxt(ex.rest)}</Text>
         </Pressable>
+        {!!onMontee && !!ex.ru && <MonteeBouton L={L} R={ex.ru} go={onMontee} />}
         {!!onPd && ex.pd?.tag && <JusteAujourdhui L={L} onPress={() => onPd('day')} />}
         {!!ex.pd?.later && <Reporte L={L} txt={ex.pd.later} />}
         {mt !== 'time' && mt !== 'dist' && <Text style={[s.subTxt, { color: L.doux }]}>{ex.rr[0]} à {ex.rr[1]} reps visées{tag ? ` · ${tag}` : ''}</Text>}
@@ -133,6 +136,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
       </View>
       <ExInfo ex={ex} L={L} onReplace={A.replace} onNote={onPd && (() => onPd('book'))} />
 
+      {!!onMontee && !!ex.ru && <MonteePanneau L={L} R={ex.ru} go={onMontee} />}
       {rows.length > 0 && <View style={[s.panel, relief.panneau(L)]}>
         <View style={[s.tr, s.th]}>
           <Text style={[s.thTxt, s.cNum, { color: L.doux }]}>SÉRIE</Text>

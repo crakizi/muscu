@@ -218,9 +218,9 @@ function pdToast(t, undo) {
 }
 // menu ⋯ d'un exercice : « C'est pris ? » en haut, puis le reste en peu de lignes (tout ce qui existait est dans « Ordre, repos, superset »)
 function pdMenuSheet() {
-  const i = S.pdI, w = liveWorkout(), e = w && w.ex[i]; if (!e) return ""; const L = pdLaterInfo(i), D = pdDb(i);
+  const i = S.pdI, w = liveWorkout(), e = w && w.ex[i]; if (!e) return ""; const L = pdLaterInfo(i), D = pdDb(i), M = mtMenu(w, i);
   const row = (act, ico, t, s, cl) => `<button class="pdli ${cl || ""}" data-act="${act}" data-i="${i}" ${act === "pdDb" ? `data-v="${esc(D.id)}"` : ""}><i>${ico}</i><span class="grow"><b>${t}</b>${s ? `<span>${esc(s)}</span>` : ""}</span></button>`;
-  return `<div class="pdm pdmenu" data-u="muscu"><h2>${esc(pdName(e.id))}</h2>${L || D ? `<div class="pdpris"><h3>C'est pris ?</h3>${L ? row("pdLater", PD_LATER, "Faire plus tard", `Après ${L.nextName}`) : ""}${D ? row("pdDb", PD_SWAP, "Prendre des haltères", D.t) : ""}</div>` : ""}
+  return `<div class="pdm pdmenu" data-u="muscu"><h2>${esc(pdName(e.id))}</h2>${M ? `<div class="pdpris">${row("mtBack", MT_UP, M.t, M.s)}</div>` : ""}${L || D ? `<div class="pdpris"><h3>C'est pris ?</h3>${L ? row("pdLater", PD_LATER, "Faire plus tard", `Après ${L.nextName}`) : ""}${D ? row("pdDb", PD_SWAP, "Prendre des haltères", D.t) : ""}</div>` : ""}
     ${row("pdOther", PD_FIND, "Autre exercice")}${row("pdBookPage", PD_BOOK, "Note et réglage")}${row("pdMore", PD_ORD, "Ordre, repos, superset")}${row("svRmEx", PD_X, "Retirer de la séance", "", "pddel")}</div>`;
 }
 function pdMoreSheet() {
@@ -362,7 +362,7 @@ let pdX = null;
 const pdRun = (r, t) => { pdX = r && r.undo ? r.undo : null; render(); return r ? { t: t || r.t || "", undo: !!pdX } : null; };
 const PDX = {
   undo() { const u = pdX; pdX = null; const ok = u ? u() !== false : false; render(); return ok; },
-  menu(i) { const L = pdLaterInfo(i), D = pdDb(i); return { later: L ? L.nextName : null, db: D }; },
+  menu(i) { const L = pdLaterInfo(i), D = pdDb(i); return { later: L ? L.nextName : null, db: D, ru: MTX.menu(i) }; },
   later(i) { const r = pdLater(i); return pdRun(r, r && `${r.name} passe après ${r.next}`); },
   ideas(i) { const v = pdIdeas(i); return v ? Object.assign(v, { rows: v.rows.map(r => Object.assign(r, { img: r.img ? exImg(r.img, 0) : null })) }) : null; },
   take(i, id) { const r = pdTake(i, id); return pdRun(r, r && (r.added ? `${r.name} ajouté sous ${r.old}` : `Remplacé par ${r.name}`)); },
@@ -402,7 +402,7 @@ const PDX = {
     const cut = new Set(), kept = new Set(); let ss = false; (w.ex || []).forEach(e => { if (e.cut || e.alw) cut.add(e.id); if (e.kept) kept.add(e.id); if (e.ss0) ss = true; });
     return fl0.apply(this, arguments).filter(l => l.k !== "ch" || !((/^sets/.test(l.ch) && cut.has(l.id)) || (l.id && kept.has(l.id)) || (ss && /^ss[+-]/.test(l.ch)))); };
   // la séance finie ne garde aucune de ces marques
-  const fw0 = ACT.finishW; ACT.finishW = function () { const w = liveWorkout(), M = ["put", "later", "cut", "alw", "ss0", "noteX"]; if (w && (w.ten || w.rests || (w.ex || []).some(e => M.some(k => k in e)))) updW(o => { delete o.ten; delete o.rests; o.ex.forEach(e => { if (e.ss0) e.ss = e.ss0; M.forEach(k => { delete e[k]; }); }); }); return fw0.apply(this, arguments); };
+  const fw0 = ACT.finishW; ACT.finishW = function () { const w = liveWorkout(), M = ["put", "later", "cut", "alw", "ss0", "noteX", "ru"]; if (w && (w.ten || w.rests || (w.ex || []).some(e => M.some(k => k in e)))) updW(o => { delete o.ten; delete o.rests; o.ex.forEach(e => { if (e.ss0) e.ss = e.ss0; M.forEach(k => { delete e[k]; }); }); }); return fw0.apply(this, arguments); };
   // au départ : les exercices gardés pour aujourd'hui
   const sw0 = ACT.startW; ACT.startW = function () { const had = !!liveWorkout(), r = sw0.apply(this, arguments), K = !had && liveWorkout() ? pdKept() : null; if (K && K.day) pdKeptAdd(); return r; };
   // la prochaine séance compte les exercices gardés pour aujourd'hui (Accueil, onglet Séance, appli)

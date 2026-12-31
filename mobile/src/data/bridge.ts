@@ -47,13 +47,17 @@ export type LiveEx = {
   // autre variante faite la dernière fois, meilleures séries d'avant (records : tous les temps / 12 derniers mois)
   prev?: { date: number; sets: LSet[] } | null; planK?: string[] | null; planN?: number; pend?: Pend[] | null; eq?: string | null;
   sib?: Sib | null; best?: { all: Bests | null; year: Bests | null } | null;
+  ru?: RuEx | null; // montée en charge (mode expert, lot 6, 31/12) : null = rien à montrer
   pd?: PdEx | null; // pendant la séance (lot 4, 30/12) : absent avec une app web publiée plus ancienne
   risk?: string | null; // 4c (09/12) : « ton épaule » si l'exercice peut charger une zone douloureuse déclarée
 };
 // Pendant la séance (lot 4, 30/12) : le moteur est dans l'app web (PDX, dev/src/pendant.js) ; l'appli dessine (screens/seance/pendant.tsx)
 export type PdEx = { put: boolean; tag: boolean; later: string; book: boolean; next: { txt: string; why: string } | null; sep: { name: string; min: number } | null };
 export type PdDone = { t: string; undo: boolean } | null; // ce qui vient d'être fait, et s'il y a un « Annuler » (gardé dans la page web)
-export type PdMenu = { later: string | null; db: { id: string; name: string; kg: number | null; t: string } | null };
+// la montée en charge, déjà calculée par l'app web (MTX.ex, dev/src/monteevue.js) ; v, st, lo, hi : dans l'unité affichée
+export type RuRow = { w: number; v: number; n: string; t: string; r: number; on: boolean; out: number[] | null; side: string };
+export type RuEx = { none: string } | { none?: undefined; open: boolean; vu: boolean; top: string; txt: string; u: string; kept: boolean; st: number; lo: number; hi: number; say: string; L: RuRow[] };
+export type PdMenu = { ru?: { t: string; s: string } | null; later: string | null; db: { id: string; name: string; kg: number | null; t: string } | null };
 export type PdIdeas = { i: number; id: string; name: string; lieu: string; rows: { id: string; name: string; img: string | null; t: string }[] };
 export type PdDay = { i: number; id: string; from: string; a: PdPhoto; b: PdPhoto; back: string; keep: string };
 export type PdPhoto = { id: string; t: string; img: string | null };
@@ -397,7 +401,7 @@ export const INJECT = `(function(){
         if (st0 != null && sug.kind === 'first' && !ws.length) sug = Object.assign({}, sug, { start: st0 });
         var dw = lastW ? lastW.w : (sug.w != null ? sug.w : (gs ? gs.w : (st0 != null ? st0 : '')));
         var drr = lastW ? lastW.r : (sug.up ? rr[0] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);
-        return { id: e.id, name: typeof pdName === 'function' ? pdName(e.id) : x.name, pd: typeof PDX === 'object' ? PDX.ex(lw, i) : null, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, hidden: !!e.hidden, sets: e.sets || [],
+        return { id: e.id, name: typeof pdName === 'function' ? pdName(e.id) : x.name, pd: typeof PDX === 'object' ? PDX.ex(lw, i) : null, ru: typeof MTX === 'object' ? MTX.ex(lw, i) : null, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, hidden: !!e.hidden, sets: e.sets || [],
           last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
           sug: sug, rr: rr, draft: { w: dw, r: drr }, start: st0, rest: restDefault(e.id), prior: prior, dayOther: dayOther, wuStats: wuS, bar: barInfo(e.id), mt: mt, bw: bw,
           hint: typeof progSetHint === 'function' ? progSetHint(lw, e.id, ws.length) : '', rirOff: typeof progRirOff === 'function' ? !!progRirOff() : false,
@@ -514,6 +518,7 @@ export const INJECT = `(function(){
       // pendant la séance (lot 4, 30/12) : tout le moteur est dans l'app web (PDX, dev/src/pendant.js) ; null avec une app web plus ancienne
       wu: function(name){ return typeof WUX === 'object' && typeof WUX[name] === 'function' ? (function(r){ if (/^(go|hold|next)$/.test(name)) setTimeout(function(){ window.__mb.send(); }, 0); /* le minuteur n'est qu'en mémoire : prévenir l'écran */ return r; })(WUX[name].apply(WUX, [].slice.call(arguments, 1))) : null; },
       sl: function(name){ return typeof SLX === 'object' && typeof SLX[name] === 'function' ? SLX[name].apply(SLX, [].slice.call(arguments, 1)) : null; },
+      mt: function(name){ return typeof MTX === 'object' && typeof MTX[name] === 'function' ? MTX[name].apply(MTX, [].slice.call(arguments, 1)) : null; }, // la montée en charge (mode expert, lot 6)
       pd: function(name){ return typeof PDX === 'object' && typeof PDX[name] === 'function' ? PDX[name].apply(PDX, [].slice.call(arguments, 1)) : null; },
       fsOn: function(){ return typeof FSX === 'object'; },
       fsAsk: function(){ return typeof FSX === 'object' ? FSX.ask() : null; },

@@ -181,13 +181,14 @@ function svBlockHTML(w, i) {
   const extra = SVR.moreLastTime(rows, X.prev && X.prev.sets, fmt), vline = SVR.variantLine(X.sib, X.eq, X.prev && X.prev.sets, fmt), sline = SVR.startLine(X.start, mt, sets, X.prev && X.prev.sets, svWTxt);
   const recs = svRecs(w, i, mt), todo = rows.map((r, k) => (r.logged ? -1 : k)).filter(k => k >= 0), ch = svChOf(w, i, rows), nextTodo = ch && ch.row >= 0 ? ch.row : todo[0];
   const head = rows.length ? `<div class="svtr svthd"><span class="svcn">SÉRIE</span><span class="svcp">PRÉCÉDENT</span>${cols.map(c => `<span class="svcv ${mt === "time" ? "t" : cols.length === 1 ? "wide" : ""}">${c.lab}</span>`).join("")}${mt === "time" ? `<span class="svcg"></span>` : ""}${xrShow(mt) ? `<span class="svxr">RIR</span>` : ""}<span class="svco">✓</span></div>` : "";
+  const ru = svEdit() ? null : mtEx(w, i, { X, rows }); // la montée en charge (monteevue.js, mode expert)
   const ctx = { xr: xrShow(mt), cols, recs, ch, nextTodo, st, mt, fmt, sets, cur: svCur(w) };
   const body = rows.map((row, k) => svRowHTML(w, i, X, rows, k, ctx)).join("");
   return `<div class="svblk ${e.ss ? "ss" : ""}">${ss}<div class="svexh"><button class="svexn" data-act="exInfo" data-v="${esc(e.id)}" data-i="${i}" aria-label="${esc(X.name)} : ouvrir la fiche"><span class="svth">${svThumb(e.id, X.img)}</span><span class="svname">${esc(X.name)}</span></button>
       ${svEdit() ? "" : pdBookBtn(i)}<button class="svdots" data-act="svExMenu" data-i="${i}" aria-label="Options de ${esc(X.name)}">⋯</button></div>
-    <div class="svsub"><button class="svrest" data-act="svRestAsk" data-i="${i}" aria-label="Repos ${svRestTxt(X.rest)}. Changer">⏱ ${svRestTxt(X.rest)}</button>${svEdit() ? "" : pdTags(w, i)}${mt !== "time" && mt !== "dist" ? `<span class="xs mut">${X.rr[0]} à ${X.rr[1]} reps visées${tag ? ` · ${esc(tag)}` : ""}</span>` : ""}</div>
+    <div class="svsub"><button class="svrest" data-act="svRestAsk" data-i="${i}" aria-label="Repos ${svRestTxt(X.rest)}. Changer">⏱ ${svRestTxt(X.rest)}</button>${mtBtnHTML(ru, i)}${svEdit() ? "" : pdTags(w, i)}${mt !== "time" && mt !== "dist" ? `<span class="xs mut">${X.rr[0]} à ${X.rr[1]} reps visées${tag ? ` · ${esc(tag)}` : ""}</span>` : ""}</div>
     ${typeof riskLineHTML === "function" ? riskLineHTML(e.id, i) : ""}${typeof lieuLineHTML === "function" ? lieuLineHTML(e.id, i) : ""}
-    ${note ? `<button class="svnoteex xs mut" data-act="${svEdit() ? "svExNote" : "pdBook"}" data-i="${i}">✎ ${esc(note)}</button>` : ""}${rows.length ? `<div class="svpan${ctx.xr ? " xr" : ""}">${head}${body}</div>` : ""}
+    ${note ? `<button class="svnoteex xs mut" data-act="${svEdit() ? "svExNote" : "pdBook"}" data-i="${i}">✎ ${esc(note)}</button>` : ""}${mtPanHTML(ru, i)}${rows.length ? `<div class="svpan${ctx.xr ? " xr" : ""}">${head}${body}</div>` : ""}
     ${sline ? `<div class="svgrey">${esc(sline)}</div>` : ""}${vline ? `<div class="svgrey">${esc(vline)}</div>` : ""}${extra ? `<div class="svgrey">${esc(extra)}</div>` : ""}
     ${svEdit() ? "" : pdNextHTML(w, i, rows)}<button class="svaddset" data-act="svAddRow" data-i="${i}">+ Ajouter une série</button>${!rows.length && !extra && !vline ? `<div class="svgrey">Aucune série prévue</div>` : ""}</div>`;
 }
@@ -387,7 +388,7 @@ function svUnremoveEx(wid, i, x0, kind) {
 }
 // « Annuler » quelques secondes après « Retirer » (iPhone : bandeau du bas)
 function svUndoShow(text, run) { S.svUndo = { text, run, at: Date.now() }; render(); clearTimeout(window._svUndo); window._svUndo = setTimeout(() => { S.svUndo = null; const u = document.getElementById("svUndo"); if (u) u.remove(); }, 5000); }
-const svUndoHTML = () => S.svUndo && Date.now() - S.svUndo.at < 5000 ? `<div id="svUndo" class="svundo${S.svUndo.more ? " wumsg" : ""}" role="status"><span>${esc(S.svUndo.text)}</span><button data-act="svUndo">Annuler</button>${S.svUndo.more ? `<button data-act="wuNever">${S.svUndo.more}</button>` : ""}</div>` : ""; // more : « Ne plus le montrer » (echauf.js)
+const svUndoHTML = () => S.svUndo && Date.now() - S.svUndo.at < 5000 ? `<div id="svUndo" class="svundo${S.svUndo.more ? " wumsg" : ""}" role="status"><span>${esc(S.svUndo.text)}</span><button data-act="svUndo">Annuler</button>${S.svUndo.more ? `<button data-act="${S.svUndo.moreAct || "wuNever"}">${S.svUndo.more}</button>` : ""}</div>` : ""; // more : « Ne plus le montrer » (echauf.js)
 
 // ---------- chrono d'une série en durée (lot 3 : dans la barre du bas, choix B de Vuthy, 17/12) ----------
 // S.chrono garde la forme de l'ancien web (i, exId, wid, t0, goal) + idx (la ligne à faire suivie) et held (arrêté : secondes gardées)
