@@ -539,6 +539,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V611 | 31/12 | « La même séance » : l'appli part toujours de la dernière fois dans cette séance du programme, même ancienne, jamais des kilos d'une autre séance. S'il y a eu une pause depuis, même déjà finie, la baisse de reprise s'applique à cette charge ; une pause finie depuis plus de 4 semaines ne compte plus | `domaines/muscu.md` § 52 |
 | V612 | 31/12 | Palier proposé : celui du matériel (barre : deux fois le plus petit disque ; haltères 2 kg ; machine 5 kg, ou 2,5 si la charge d'avant le montre), sauf si « Cran de charge » a été changé | `domaines/muscu.md` § 52 |
 | V613 | 31/12 | Quand un palier de moins fait une trop grosse baisse (20 % ou plus : petits haltères, premières plaques d'une machine) ou à la barre vide, le bouton « − 10 % et on remonte » disparaît ; « Autres choix » reste, avec les reps à changer | `domaines/muscu.md` § 52 |
+| V614 | 31/12 | Une pause finie depuis plus de 4 semaines ne baisse plus la charge. Cas rare : après 3 mois d'arrêt, une séance pas refaite depuis plus de 4 semaines revient à son ancienne charge, sans prévenir. À adoucir au lot 8 pour les très longues pauses | `domaines/muscu.md` § 52 |
 
 ### Sécurité et comptes (20)
 | N° | Date | Choix | Source |
