@@ -664,9 +664,10 @@ function homeHTML() {
   const H = homeData(), M = H.mode, nu = M !== "muscu", mu = M !== "nutri";
   const ib = (tab, lab) => `<button class="ghost dsh-ib" data-act="tab" data-v="${tab}" aria-label="${lab}" title="${lab}"><svg viewBox="0 0 24 24">${ICONS[tab]}</svg></button>`;
   const date = new Date().toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
-  const K = homeKettle(H, M), kOn = !!K || !!homeHelloHTML(M); // Kettle à l'écran : on ouvre le coach en le touchant, plus d'icône en haut
+  const sea = mu ? homeSeaHTML(H.sea, H.miss) : ""; // « c'est fait ! » (finseance.js) et les exercices gardés (pendant.js) ont déjà leur Kettle : pas un deuxième
+  const K = /class="cfk"/.test(sea) ? null : homeKettle(H, M), kOn = !!K || !!homeHelloHTML(M); // Kettle à l'écran : on ouvre le coach en le touchant, plus d'icône en haut
   return `${statusBanner()}<div class="row between hhead"><div class="hhead-t"><h1>Aujourd'hui</h1><span class="hdate">${esc(date)}</span></div><div class="row hhead-ic">${ICONS.coach && !kOn ? ib("coach", "Coach") : ""}</div></div>
-    ${homeWeekHTML(H.week, M)}${homeHelloHTML(M)}${nu ? homeKettleHTML(K, "nut") + homeNutHTML(H) : ""}${mu ? homeKettleHTML(K, "sea") + homeSeaHTML(H.sea, H.miss) : ""}${homeShortcutsHTML(M)}${homeStatsHTML(H.sea, M)}${homeFinFrHTML(nu ? H.fin : null, H.amis[0])}${homeForYouHTML(M)}${homeWkHTML(H.wnum, M)}${mu ? homeRecsHTML(H.recs) : ""}`;
+    ${homeWeekHTML(H.week, M)}${homeHelloHTML(M)}${nu ? homeKettleHTML(K, "nut") + homeNutHTML(H) : ""}${mu ? homeKettleHTML(K, "sea") + sea : ""}${homeShortcutsHTML(M)}${homeStatsHTML(H.sea, M)}${homeFinFrHTML(nu ? H.fin : null, H.amis[0])}${homeForYouHTML(M)}${homeWkHTML(H.wnum, M)}${mu ? homeRecsHTML(H.recs) : ""}`;
 }
 // « Passer » : un petit message « Annuler » pendant 5 s, un seul à la fois
 let homeToastT = 0;

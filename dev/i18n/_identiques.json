@@ -338,6 +338,7 @@
   "~{0} min"
  ],
  "en": [
+  "reps",
   "Bronze",
   "record",
   "Alternatives",
@@ -419,6 +420,7 @@
   "{s}, plus {0}"
  ],
  "es": [
+  "reps",
   "Miel",
   "kcal restantes",
   "kcal restantes · {0} / {1}",
@@ -900,6 +902,7 @@
   "Tempeh"
  ],
  "pt": [
+  "reps",
   "{0} min, de {s}",
   "SÉRIE",
   "KG",
