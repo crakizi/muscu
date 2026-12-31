@@ -448,7 +448,7 @@ function cmWeekTilesH(u) {
     if (ch) cmMineSet(CM_BADGE, b);
     const out = r0.apply(this, arguments);
     try { ["workout", "nutrition"].forEach(k => { const btn = document.querySelector(`#nav [data-v="${k}"]`); if (!btn) return; let i = btn.querySelector(".cmbadge");
-      if (b[k] > 0) { if (!i) { i = document.createElement("i"); i.className = "cmbadge"; btn.appendChild(i); } i.textContent = b[k] > 9 ? "9+" : String(b[k]); i.setAttribute("aria-label", `${b[k]} nouveau${b[k] > 1 ? "x" : ""}`); } else if (i) i.remove(); }); } catch (e) {}
+      if (b[k] > 0 && amisOn()) { if (!i) { i = document.createElement("i"); i.className = "cmbadge"; btn.appendChild(i); } i.textContent = b[k] > 9 ? "9+" : String(b[k]); i.setAttribute("aria-label", `${b[k]} nouveau${b[k] > 1 ? "x" : ""}`); } else if (i) i.remove(); }); } catch (e) {}
     return out;
   };
   // onglet Séance : la séance copiée attend sous « Prochaine séance » (3 jours, tant qu'elle n'est pas faite)
@@ -460,7 +460,7 @@ function cmWeekTilesH(u) {
         && !workouts().some(w => w.name === c.name && w.start >= c.t)).sort((a, b) => b.t - a.t);
       if (!W.length) return h;
       const ago = t => { const m = Math.round((now - t) / 60e3); return m < 2 ? "à l'instant" : typeof frAgo === "function" ? frAgo(new Date(t).toISOString()) : ""; };
-      const cards = W.slice(0, 2).map(c => `<button class="svline cmnext" data-act="svPreview" data-v="${esc(c.name)}"><span class="cmnexti" aria-hidden="true"><svg viewBox="0 0 24 24">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg></span><span class="grow"><b>${esc(c.name.replace(/ \(.*\)$/, ""))}${c.from ? `, de ${esc(c.from)}` : ""}</b><span class="xs mut">Copiée ${esc(ago(c.t))}</span></span><b>›</b></button>`).join("");
+      const cards = W.slice(0, 2).map(c => `<button class="svline cmnext" data-act="svPreview" data-v="${esc(c.name)}"><span class="cmnexti" aria-hidden="true"><svg viewBox="0 0 24 24">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg></span><span class="grow"><b>${esc(c.name.replace(/ \(.*\)$/, ""))}${c.from && amisOn() ? `, de ${esc(c.from)}` : ""}</b><span class="xs mut">Copiée ${esc(ago(c.t))}</span></span><b>›</b></button>`).join("");
       const i = h.indexOf('<button class="svline"');
       return i < 0 ? h + cards : h.slice(0, i) + cards + h.slice(i);
     };
@@ -827,7 +827,7 @@ if (!ACT.closeSheet) ACT.closeSheet = () => closeSheet();
 (function cmGHash() {
   const m = (location.hash || "").match(/groupe=([A-Za-z0-9]{6})\b/); if (!m) return;
   S.cmJoin = m[1].toUpperCase(); history.replaceState(null, "", location.pathname + location.search);
-  setTimeout(() => { if (frOn()) { S.tab = "amis"; S.cmT = "groupes"; S.cmG = null; render(); } else toast("Active Amis dans Profil pour rejoindre le groupe"); }, 500);
+  setTimeout(() => frGate(() => { if (frOn()) { S.tab = "amis"; S.cmT = "groupes"; S.cmG = null; render(); } else toast("Active Amis dans Profil pour rejoindre le groupe"); }), 500);
 })();
 // fin de séance : une ligne si la séance compte pour un défi de groupe
 (function () {
@@ -835,6 +835,7 @@ if (!ACT.closeSheet) ACT.closeSheet = () => closeSheet();
   viewFin = function () {
     const h = v0.apply(this, arguments);
     try {
+      if (!amisOn()) return h; // Amis fermé (ou refermé) : rien d'Amis sur la fin de séance
       const w = S.fin && Store.get(S.fin.id); if (!w || !w.end || w.end - w.start < CM_MIN) return h; const me = frMeId();
       const G = Object.values(FR.cm.g || {}).find(g => g.defi && g.defi.kind !== "repas5" && (g.defi.people.find(p => p.user_id === me) || {}).ok && !cmGState(g.defi).over && !cmGState(g.defi).soon);
       if (!G) return h; const D = G.defi, st = cmGState(D);
@@ -942,7 +943,8 @@ function homeBellMore() {
   return frRequests().slice(0, 10).map(p => ({ id: `freq:${p.user_id}`, ic: "👋", t: frName(p), s: t("veut t'ajouter en ami"), act: 'data-act="tab" data-v="amis"' }));
 }
 // une feuille qui s'ouvre fait partir le message noir du bas : il cachait ses boutons (planche du lot E, Coordination)
-(function () { const o = openSheet; openSheet = function () { document.querySelectorAll(".toast").forEach(x => x.remove()); return o.apply(this, arguments); }; })();
+// seulement quand Amis est ouvert, et jamais un message qui a un bouton (« Annuler »…)
+(function () { const o = openSheet; openSheet = function () { if (typeof amisOn === "function" && amisOn()) document.querySelectorAll(".toast").forEach(x => { if (!x.querySelector("button")) x.remove(); }); return o.apply(this, arguments); }; })();
 
 // ---------- idées 22 à 25 (3e tour, validées le 31/12) ----------
 // 22. Ma séance, en un lien : tout est dans le lien, après « # » (jamais envoyé au serveur ni gardé ailleurs). Mon ami l'ouvre,
@@ -991,7 +993,7 @@ function cmLnkSheet() {
 function cmLnkHash() {
   const L = cmLnkGet(); if (!L && !/seance=/.test(location.hash || "")) return;
   history.replaceState(null, "", location.pathname + location.search);
-  setTimeout(() => { if (!L) { toast("Ce lien de séance est abîmé"); return; } S.cmLnk = L; openSheet(cmLnkSheet); }, 600);
+  setTimeout(() => frGate(() => { if (!L) { toast("Ce lien de séance est abîmé"); return; } S.cmLnk = L; openSheet(cmLnkSheet); }), 600);
 }
 cmLnkHash(); window.addEventListener("hashchange", cmLnkHash); // l'app déjà ouverte reçoit aussi le lien
 // avant d'envoyer : quelle séance part (nom, date), avec ou sans mes charges (sans, de base), et une confirmation pour une séance « Moi seul »
@@ -1116,9 +1118,16 @@ if (typeof frRefresh === "function") { const f0 = frRefresh; frRefresh = functio
 // ---------- l'âge pour Amis (questions O6 réglées le 31/12) ----------
 // Dès 16 ans, ou l'âge du pays s'il est plus haut (le serveur décide, dans chaque porte d'Amis). La date de naissance est demandée à
 // l'activation, l'âge calculé est montré avec « Corriger » ; elle part au serveur pour le calcul et n'est gardée nulle part (ni ici, ni là-bas).
-// L'app garde seulement « oui » ou le jour où Amis s'ouvrira (frSet().frAge) : ce jour-là, Amis s'ouvre tout seul.
+// L'app garde seulement « oui » ou « pas encore » (frSet().frAge = { no: true, min }), jamais un jour : elle redemande au serveur, qui garde
+// le 1er du mois après l'anniversaire (arrondi, pour ne pas redonner la date de naissance) et ouvre Amis tout seul ce jour-là.
 const cmAgeOf = k => { const b = new Date(k + "T12:00:00"), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--; return a; };
-function cmAgeSt() { const a = frSet().frAge || null; return a && a.ok ? "ok" : a && a.from ? (a.from <= todayKey() ? "ok" : "wait") : ""; }
+function cmAgeSt() { const a = frSet().frAge || null; if (a && a.ok) return "ok"; if (a && (a.no || a.from)) { cmAgeRe(); return "wait"; } return ""; }
+// « pas encore » : on redemande au serveur (au plus une fois toutes les 10 minutes, en ouvrant Communauté) ; le jour venu, Amis s'ouvre
+function cmAgeRe() {
+  if (S.cmAgeRe && Date.now() - S.cmAgeRe < 600000) return; if (typeof frAvail === "function" && !frAvail()) return; if (navigator.onLine === false) return;
+  S.cmAgeRe = Date.now();
+  frCall("fr_age_state", { p_pays: typeof pnRegion === "function" ? pnRegion() : "" }).then(r => { if (r && r.ok) { frSetSave({ frAge: { ok: true } }); render(); } }, () => { S.cmAgeRe = Date.now() - 540000; }); // erreur : réessayer dans une minute
+}
 const cmAgeMin = () => ((frSet().frAge || {}).min || S.cmAgeMin || 16);
 function cmAgeWaitH() {
   return `<div class="card cmhello">${cmKet("big")}<p class="b cmht">Amis s'ouvre à ${cmAgeMin()} ans.</p><p class="xs mut">Tout le reste de l'appli marche comme avant. Amis s'ouvrira tout seul le jour venu.</p>
@@ -1146,7 +1155,7 @@ document.addEventListener("change", ev => { const el = ev.target; if (el && el.i
     let r = null; try { r = await frCall("fr_age_state", { p_pays: typeof pnRegion === "function" ? pnRegion() : "" }); } catch (e) { toast(frErr(e)); return; }
     S.cmAgeMin = (r && r.min) || 16;
     if (r && r.ok) { frSetSave({ frAge: { ok: true } }); return go(); }
-    if (r && r.set && r.from) { frSetSave({ frAge: { from: r.from, min: r.min } }); render(); return; }
+    if (r && r.set && r.from) { frSetSave({ frAge: { no: true, min: r.min } }); render(); return; } // jamais le jour : il redonnerait presque la date
     ask(go);
   };
   Object.assign(ACT, {
@@ -1157,7 +1166,7 @@ document.addEventListener("change", ev => { const el = ev.target; if (el && el.i
       try { r = await frCall("fr_age_set", { p_birth: b, p_pays: typeof pnRegion === "function" ? pnRegion() : "" }); } catch (e) { toast(frErr(e)); return; }
       S.cmBirth = ""; closeSheet(); if (!r) { toast("Réessaie dans un moment"); return; } // la date n'est gardée nulle part, même pas ici
       if (r.ok) { frSetSave({ frAge: { ok: true } }); FR.ageNo = false; const t = S.cmAgeThen; S.cmAgeThen = null; if (t) t(); else render(); return; }
-      frSetSave({ frAge: { from: r.from, min: r.min }, friendsOn: false }); FR.ageNo = false; S.cmAgeThen = null; /* ce qui a été touché (S.cmAfter) se fera quand Amis s'ouvrira */ S.tab = "amis"; S.cmT = "amis"; render();
+      frSetSave({ frAge: { no: true, min: r.min }, friendsOn: false }); FR.ageNo = false; S.cmAgeThen = null; /* ce qui a été touché (S.cmAfter) se fera quand Amis s'ouvrira */ S.tab = "amis"; S.cmT = "amis"; render();
     }
   });
 })();

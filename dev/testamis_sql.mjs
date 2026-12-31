@@ -883,6 +883,9 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   // 15 ans
   const a15 = await setAge("zoe", ans(15));
   check("âge : 15 ans : refusé, l'âge et le jour d'ouverture sont rendus (pour l'écran)", a15.ok === false && a15.age === 15 && a15.min === 16 && !!a15.from, a15);
+  const mois = j => `(date_trunc('month', current_date - interval '15 years' - interval '6 months') + interval '${j} days')::date`;
+  const f1 = await setAge("alex", mois(2)), f2 = await setAge("alex", mois(20));
+  check("âge : moins de 16 ans : le jour gardé est le 1er du mois après l'anniversaire, le même pour deux dates du même mois (il ne redonne pas la date)", typeof a15.from === "string" && a15.from.endsWith("-01") && f1.from === f2.from && f1.from.endsWith("-01") && f1.ok === false, [a15.from, f1, f2]);
   check("âge : 15 ans : profil, demande d'ami, publication : refusés, même en appelant le serveur directement", fermé(await v8("zoe", "fr_save_profile", "'zoe_run', 'Zoé', null")) && fermé(await v8("zoe", "fr_add", "'ABCDEF'"))
     && fermé(await as8("zoe", "insert into public.fr_shares (id, section, kind, title, summary, payload) values (gen_random_uuid(), 'sport', 'workout', 't', 's', '{}')")), await v8("zoe", "fr_add", "'ABCDEF'"));
   check("âge : 15 ans : quitter Amis reste possible", !(await v8("zoe", "fr_leave")).err);

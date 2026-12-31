@@ -53,7 +53,9 @@ async function frCall(fn, body) {
   return r.status === 204 ? null : frClean(fn, await r.json().catch(() => null)); // tout ce qui vient d'un autre compte est filtré ici (friendsclean.js)
 }
 function frRpc(fn, body) { return frCall(fn, body); } // nom du lot 1
-const frKeep = e => !!(e && (e.net || !e.st || e.st >= 500 || e.st === 401 || e.st === 408 || e.st === 429)); // réessayer plus tard ?
+const frKeep = e => !!(e && (e.net || !e.st || e.st >= 500 || e.st === 401 || e.st === 408 || e.st === 429 || /amis_ferme|amis_age/.test(String(e.message)))); // réessayer plus tard ? (Amis fermé pour ce compte, pas encore 16 ans : la file attend, sans message)
+// un lien d'ami, de groupe ou de séance : tout de suite ; pendant l'essai d'Amis, seulement quand le serveur a dit « ouvert » (amisessai.js)
+function frGate(fn) { return fn(); }
 function frErr(e) {
   const m = String((e && e.message) || e || "");
   if (e && e.net || /Failed to fetch|NetworkError|Load failed|^connexion$/.test(m)) return "Pas de connexion : réessaie avec internet.";
@@ -260,7 +262,7 @@ async function frFlush() {
     }
     await frRefresh(); FR.net = true; FR.err = "";
     if (typeof frAfterFlush === "function") await frAfterFlush(); // écran ouvert (commentaires, profil d'un ami) : à jour aussi
-  } catch (e) { if (e && e.net) FR.net = false; else { FR.net = true; FR.err = frErr(e); } }
+  } catch (e) { if (e && e.net) FR.net = false; else { FR.net = true; FR.err = frErr(e); if (/amis_ferme|amis_age/.test(String(e && e.message))) FR.err = ""; } } // fermé ou trop jeune : rien à dire, la file attend
   FR.busy = false; frPaint();
   if (FR.again) { FR.again = false; frSoon(300); }
 }

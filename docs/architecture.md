@@ -5,6 +5,7 @@
 - **Un seul fichier HTML compilé** : les sources `dev/src/*.js` + `dev/src/style.css` sont concaténées par `dev/build.py`.
   - `python3 build.py --local` → `dev/index.local.html` (test local, bandeau « Mode aperçu »).
   - `python3 build.py --pwa` → `dev/dist/` à copier à la racine (`index.html`, `sw.js`, `version.json`) pour publier.
+  - **Essai d'Amis (31/12, accord du propriétaire du projet)** : tant que l'essai dure, publier avec `AMIS_ESSAI=1 python3 build.py --pwa`. Une publication sans `AMIS_ESSAI=1` referme Amis pour tous les comptes de la liste. `build.py` dit le mode à la fin (« Amis : normal / essai / ouvert / test ») et l'écrit dans `version.json` (`amis`) : ne jamais publier `test`. `AMIS_TEST=1` refuse `--pwa` (sauf `AMIS_TEST_PWA=1`, réservé aux tests) ; `AMIS_OPEN=1` (Amis pour tous) est refusé tant que l'adresse des signalements est fictive.
   - Avant de compiler sur un clone neuf : copier (ou lier) `vendor/`, `icons/`, `anatomy/` de la racine dans `dev/`, sinon l'app et les tests plantent.
 - **Apps natives** (hors dépôt, sur le Mac de Vuthy : `~/Applications/MuscuApp`) : app Mac « Muscu » (SwiftUI + WKWebView) qui affiche la PWA, et app iOS (SwiftUI + WKWebView + HealthKit) écrite mais pas encore installée sur l'iPhone. Nécessaires plus tard pour Apple Watch, widgets, Live Activity.
 

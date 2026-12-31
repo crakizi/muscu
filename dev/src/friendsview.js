@@ -669,5 +669,5 @@ ACT.frShare = el => { const p = frPublish(el.dataset.k, el.dataset.v); toast(!p 
 (function frHash() {
   const m = (location.hash || "").match(/ami=([A-Za-z0-9_-]{3,24})/); if (!m) return;
   S.frPrefill = m[1].toUpperCase(); history.replaceState(null, "", location.pathname + location.search);
-  setTimeout(() => { if (frOn()) { S.tab = "friends"; S.frV = "add"; render(); } else toast("Active Amis dans Profil pour ajouter ton ami"); }, 500);
+  setTimeout(() => frGate(() => { if (frOn()) { S.tab = "friends"; S.frV = "add"; render(); } else toast("Active Amis dans Profil pour ajouter ton ami"); }), 500);
 })();

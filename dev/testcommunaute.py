@@ -1,7 +1,7 @@
 # Test de bout en bout de Profil › Communauté (lot 3) : l'app (PWA compilée AVEC Amis : AMIS_TEST=1) contre un faux Supabase qui exécute
 # le VRAI SQL (dev/schema.sql, partie AMIS et communauté, sur un Postgres jetable : dev/tools/fakesupa.mjs). Rien ne part sur internet :
 # toute requête vers *.supabase.co est bloquée et comptée. Comptes de test inventés, aucune donnée réelle.
-# Lancer depuis dev/ : AMIS_TEST=1 python3 build.py --pwa && PGLITE=…/@electric-sql/pglite/dist/index.js python3 testcommunaute.py
+# Lancer depuis dev/ : AMIS_TEST=1 AMIS_TEST_PWA=1 python3 build.py --pwa && PGLITE=…/@electric-sql/pglite/dist/index.js python3 testcommunaute.py
 # Vérifie : chaque bouton des nouveaux écrans touché pour de vrai, aucune erreur JS, un compte ne voit jamais les données d'un autre sans accord.
 # Captures (taille iPhone, 390 × 844, clair et sombre) : dev/shots/communaute/ (pas dans git)
 import asyncio, base64, json, os, re, subprocess, time, urllib.request, urllib.error
@@ -125,11 +125,16 @@ async def main():
       await pg.fill("#cmBirth", b15); await pg.dispatch_event("#cmBirth", "change"); await pg.wait_for_timeout(200); await click("#sheet [data-act=cmAgeOk]"); await pg.wait_for_timeout(500)
       t15 = await app()
       check("âge : 15 ans → « Amis s'ouvre à 16 ans. », les quatre onglets restent, Amis pas activé", "Amis s'ouvre à 16 ans." in t15 and await pg.locator(".cmtab").count() == 4 and await pg.evaluate("frOn()") is False and await ev("window.__shared") is None, t15[:300].replace("\n", " "))
-      check("âge : gardé dans l'app : seulement le jour d'ouverture, jamais la date de naissance", await ev("JSON.stringify(frSet().frAge)") == json.dumps({"from": await ev(f"dateKey(new Date(new Date('{b15}T12:00:00').setFullYear(new Date('{b15}T12:00:00').getFullYear() + 16)))"), "min": 16}, separators=(",", ":")) and await ev(f"!Object.keys(localStorage).some(k => (localStorage.getItem(k) || '').includes('{b15}'))"), await ev("frSet().frAge"))
-      check("âge : sur le serveur : fermé, et le jour d'ouverture seulement", sql(f"select ok_from is not null x from fr_priv.ages where user_id = '{ME}'") == [{"x": True}])
+      check("âge : gardé dans l'app : seulement « pas encore » (ni jour d'ouverture, ni date de naissance)", await ev("JSON.stringify(frSet().frAge)") == '{"no":true,"min":16}' and await ev(f"!Object.keys(localStorage).some(k => (localStorage.getItem(k) || '').includes('{b15}'))"), await ev("frSet().frAge"))
+      check("âge : sur le serveur : fermé, et le jour d'ouverture seulement, arrondi au 1er du mois après l'anniversaire", sql(f"select extract(day from ok_from)::int d, ok_from > ('{b15}'::date + interval '16 years') x from fr_priv.ages where user_id = '{ME}'") == [{"d": 1, "x": True}])
       await shot("00e-age-15.png")
       await click(".cmtab[data-v=groupes]"); check("âge : Groupes dit aussi « Amis s'ouvre à 16 ans. »", "Amis s'ouvre à 16 ans." in await app()); await click(".cmtab[data-v=amis]")
-      check("âge : le jour de l'anniversaire, Amis s'ouvre tout seul (côté app)", await ev("(()=>{ const a = frSet().frAge; frSetSave({ frAge: { from: todayKey(), min: 16 } }); const r = cmAgeSt(); frSetSave({ frAge: a }); return r; })()") == "ok")
+      sql(f"update fr_priv.ages set ok_from = current_date where user_id = '{ME}'"); await pg.evaluate("S.cmAgeRe = 0; render(); 0")
+      try: await pg.wait_for_function("(frSet().frAge || {}).ok === true", timeout=8000)
+      except Exception: pass
+      check("âge : le jour venu, l'app redemande au serveur et Amis s'ouvre tout seul", await ev("JSON.stringify(frSet().frAge)") == '{"ok":true}', await ev("JSON.stringify(frSet().frAge)"))
+      sql(f"update fr_priv.ages set ok_from = (date_trunc('month', current_date) + interval '1 month')::date where user_id = '{ME}'"); await pg.evaluate("frSetSave({ frAge: { no: true, min: 16 } }); S.cmAgeRe = 0; render(); 0"); await pg.wait_for_timeout(800)
+      check("âge : avant le jour venu, la réponse reste « pas encore »", await ev("JSON.stringify(frSet().frAge)") == '{"no":true,"min":16}')
       # il s'était trompé : 25 ans en vrai
       await click("[data-act=cmAgeAsk]"); await pg.wait_for_selector("#sheet #cmBirth", timeout=4000)
       await pg.fill("#cmBirth", b25); await pg.dispatch_event("#cmBirth", "change"); await pg.wait_for_timeout(200); await click("#sheet [data-act=cmAgeOk]")
@@ -155,7 +160,9 @@ async def main():
       check("profil créé → retour à la Communauté, onglet Amis ouvert", await pg.evaluate("S.tab") == "amis" and await pg.locator(".cmtab.on").inner_text() == "Amis")
       check("… puis le lien touché au départ part tout seul, avec mon code", "#ami=" in ((await ev("window.__shared")) or {}).get("text", ""), await ev("window.__shared"))
       # le serveur ne connaît pas (plus) mon âge : chaque porte refuse ; l'app demande la date, puis tout repart
-      sql(f"delete from fr_priv.ages where user_id = '{ME}'"); await pg.evaluate("(async()=>{ FR._kick = false; await frFlush(); render(); })()"); await pg.wait_for_timeout(600)
+      sql(f"delete from fr_priv.ages where user_id = '{ME}'"); await pg.evaluate("frQueue('fr_set_prefs', { p_prefs: { board: true } }, 'test:garde'); 0")
+      await pg.evaluate("(async()=>{ FR._kick = false; await frFlush(); render(); })()"); await pg.wait_for_timeout(600)
+      check("âge refusé par le serveur : la file d'attente est gardée pour plus tard, sans message d'erreur", await ev("frQueued('test:garde') && !FR.err"), await ev("[frQueued('test:garde'), FR.err]"))
       check("âge : le serveur refuse (âge inconnu) → « Ta date de naissance », « Donner ma date », onglets visibles", "Donner ma date" in await app() and await pg.locator(".cmtab").count() == 4, (await app())[:200].replace("\n", " "))
       await click("[data-act=cmAgeAsk]"); await pg.wait_for_selector("#sheet #cmBirth", timeout=4000)
       await pg.fill("#cmBirth", b25); await pg.dispatch_event("#cmBirth", "change"); await pg.wait_for_timeout(200); await click("#sheet [data-act=cmAgeOk]")

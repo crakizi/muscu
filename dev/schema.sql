@@ -2222,7 +2222,8 @@ grant execute on function public.fr_copied(uuid, text) to authenticated;
 --
 -- Ce qui est gardé, et seulement ça (fr_priv.ages) :
 --   · 16 ans ou plus (ou l'âge du pays) au moment de la réponse : une ligne sans date (« ok_from » vide). Ni la date de naissance, ni l'âge, ni le pays.
---   · plus jeune : le jour où Amis s'ouvrira (« ok_from »), pour l'ouvrir tout seul ce jour-là. Pas la date de naissance.
+--   · plus jeune : le jour où Amis s'ouvrira (« ok_from »), le 1er du mois après l'anniversaire, pour l'ouvrir tout seul ce jour-là.
+--     Arrondi au mois : il ne redonne pas la date de naissance.
 -- La date de naissance sert au calcul puis n'est gardée nulle part (ni ici, ni dans l'app). Le pays sert à choisir l'âge, il n'est pas gardé.
 -- ============================================================================
 
@@ -2283,7 +2284,8 @@ begin
   perform fr_priv.compter('age', 5);
   m := fr_priv.age_min(p_pays);
   a := extract(year from age(current_date, p_birth))::integer;
-  f := case when a >= m then null else (p_birth + make_interval(years => m))::date end;
+  -- trop jeune : Amis s'ouvre le 1er du mois qui suit l'anniversaire. Arrondi exprès : le jour gardé ne redonne pas la date de naissance.
+  f := case when a >= m then null else (date_trunc('month', p_birth + make_interval(years => m)) + interval '1 month')::date end;
   insert into fr_priv.ages (user_id, ok_from) values (me, f) on conflict (user_id) do update set ok_from = excluded.ok_from;
   return json_build_object('ok', f is null, 'age', a, 'min', m, 'from', f);
 end $$;

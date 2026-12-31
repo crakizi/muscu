@@ -118,8 +118,11 @@ const MC_ACT = {
     try {
       const a = await MC.call("/auth/v1/token?grant_type=password", "POST", { email: s0.user.email, password: m.pw });
       if (!a.ok || !a.j.access_token || a.j.user?.id !== Store.meta.own) m.err = a.status === 429 ? "Trop d'essais : attends un peu." : "Ce n'est pas le bon mot de passe.";
-      else if (typeof frForget === "function" && !await MC.photos(a.j.user.id, a.j.access_token)) m.err = "Tes photos publiées n'ont pas pu être toutes effacées : ton compte n'est pas supprimé. Réessaie.";
-      else { const r = await MC.call("/rest/v1/rpc/supprimer_mon_compte", "POST", { confirmer: true }, a.j.access_token); gone = r.ok; if (!gone) m.err = m.ph ? "Ça n'a pas marché : ton compte existe toujours, mais tes photos publiées sont déjà effacées. Réessaie." : "Ça n'a pas marché, réessaie. Rien n'a été effacé."; }
+      else { // photos d'Amis : effacées d'abord ; si le stockage est en panne, on essaie quand même : le serveur refuse seulement s'il en reste (compte sans Amis : jamais bloqué)
+        const phOk = typeof frForget !== "function" || await MC.photos(a.j.user.id, a.j.access_token).catch(() => false);
+        const r = await MC.call("/rest/v1/rpc/supprimer_mon_compte", "POST", { confirmer: true }, a.j.access_token); gone = r.ok;
+        if (!gone && !phOk) m.err = "Tes photos publiées n'ont pas pu être toutes effacées : ton compte n'est pas supprimé. Réessaie.";
+        else if (!gone) m.err = m.ph ? "Ça n'a pas marché : ton compte existe toujours, mais tes photos publiées sont déjà effacées. Réessaie." : "Ça n'a pas marché, réessaie. Rien n'a été effacé."; }
     } catch (e) { m.err = "Connexion coupée : vérifie si ton compte existe encore avant de réessayer."; }
     m.busy = false; m.pw = ""; if (!gone) { if (typeof frPause === "function") frPause(false); return renderSheet(); }
     const wipe = !!m.wipe; await MC.local(wipe); ACC.restart(wipe ? "Compte supprimé, données de cet appareil effacées." : "Compte supprimé. Tes données restent sur cet appareil.");
