@@ -301,6 +301,7 @@ function recupUndoGo(id) {
   if (pc) out.program = prog;
   Object.keys(doc.map || {}).forEach(k => { if ((L.cx || []).includes(doc.map[k])) delete doc.map[k]; });
   L.undone = now; out.imports = doc; recupPut(out);
+  if (typeof svnSuppr === "function") gone.forEach(k => svnSuppr(k)); // leurs photos et leur mot partent aussi de l'appareil (svnPurge vérifie que la séance n'est pas revenue)
   S.impItems = null; return gone.length;
 }
 

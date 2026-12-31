@@ -54,3 +54,8 @@ test('poids du corps (0 kg) et charges à virgule', () => {
   assert.equal(sugPill({ kind: 'up', w: 2.5, top: 0, lo: 8, hi: 12 }).why, "Toutes tes séries au poids du corps ont atteint 12 reps : on monte d'un cran et on repart à 8.");
   assert.equal(sugPill({ kind: 'up', w: 102.5, top: 100, lo: 6, hi: 8 }).goal, '▲ Objectif 102,5 kg × 6+');
 });
+
+test('séance légère : mêmes kilos ou 40 % en moins, bas de la fourchette', () => {
+  assert.deepEqual(sugPill({ kind: 'light', w: 60, top: 60, lo: 6, hi: 8 }), { up: false, goal: 'Léger : 60 kg × 6', why: 'Séance légère : les mêmes kilos, moins de séries. Garde 3 reps en réserve.' });
+  assert.equal(sugPill({ kind: 'light', w: 36, top: 60, lo: 6, hi: 8, kg: true }).why, 'Séance légère : 40 % de kilos en moins, pour récupérer. Garde 3 reps en réserve.');
+});

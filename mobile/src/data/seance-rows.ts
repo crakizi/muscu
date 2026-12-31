@@ -33,7 +33,7 @@ export type Sib = { name: string; eq: string | null; date: number; sets: LSet[] 
 export type RowsIn = {
   sets: LSet[]; pend?: Pend[] | null; prev: LSet[] | null; // prev = la dernière séance, toutes ses séries (échauffements compris)
   planK?: string[] | null; planN?: number;                // plan série par série du programme / séries prévues (décharge, rattrapage)
-  sug?: { w: number | null; up?: boolean } | null; rr: [number, number]; mt: Mt; step: number;
+  sug?: { w: number | null; up?: boolean; kind?: string } | null; rr: [number, number]; mt: Mt; step: number;
   eq?: string | null; sib?: Sib | null; bw?: number; // poids du corps (lesté / assisté)
   bar?: number | null; // poids de la barre réglé : l'échauffement proposé ne descend jamais dessous (17/12)
   start?: number | null; // remplaçant jamais fait pris par « Prendre » : son poids de départ « environ » (app web, conseil.js liveStart)
@@ -159,7 +159,7 @@ export function buildRows(x: RowsIn): Row[] {
     const sw = sibW[h.rank] ?? sibW[sibW.length - 1];
     const w = mt === 'r' ? 0 : (mt === 'wr' && x.sug?.w != null ? x.sug.w : null) ?? pv?.w ?? st ?? above?.w ?? null;
     if (isMulti(h.kind) && pv?.rp) return { w, r: pv.r, rp: pv.rp }; // rest-pause, myo-reps : les mêmes mini-séries que la dernière fois
-    const r = mt !== 'r' && x.sug?.up ? lo : pv ? repsNext(pv.r) : sw ? clamp(nz(sw.r), lo, hi) : above?.r ?? hi;
+    const r = mt !== 'r' && (x.sug?.up || x.sug?.kind === 'light') ? lo : pv ? repsNext(pv.r) : sw ? clamp(nz(sw.r), lo, hi) : above?.r ?? hi;
     return { w, r };
   }
 }

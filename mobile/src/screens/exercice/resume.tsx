@@ -52,7 +52,7 @@ export function ResumeView({ x, at, i, live, t, dark, show3d, onRefus }: {
   const goal = live && me ? nextGoal(me.hint, me.sets) : null, rests = live && me ? realRests(me.sets) : [];
   const today = [
     ...(goal ? [goal] : []),
-    ...(live && me && vm?.live?.light ? [`🔋 Décharge : ${me.planN ? `${me.planN} série${me.planN > 1 ? 's' : ''}` : 'environ moitié moins de séries'} à la charge habituelle, 3-4 reps en réserve`] : []),
+    ...(live && me && vm?.live?.light ? [`Séance légère : ${me.planN ? `${me.planN} série${me.planN > 1 ? 's' : ''}` : 'environ moitié moins de séries'} sans forcer, 3 reps en réserve`] : []),
     ...(rests.length ? [`Repos réels entre tes séries : ${rests.join(' · ')}`] : []),
   ];
 

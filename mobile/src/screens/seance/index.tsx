@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { act, call, type LiveEx, openLive, openSeanceWeb, reduceLive, type SetRow, showWebTab, startSeance, useSeance, useShell } from '@/data/bridge';
+import { act, call, type LiveEx, openLive, openSeanceWeb, type PdDone, reduceLive, type SetRow, showWebTab, startSeance, useSeance, useShell } from '@/data/bridge';
 import { Chrono, ChronoBar, chronoAt } from '@/data/chrono';
 import '@/data/chrono-run';
 import { Ended } from '@/data/ended';
@@ -45,6 +45,8 @@ import { DixMinutes, MoinsDeTemps, pd, type PdOpen, pdOpen, type PdSaid, pdTemps
 import { RestBar } from '@/screens/seance/rest-bar';
 import { type Member, SupersetCard, workRows } from '@/screens/seance/superset-card';
 import { type Pick, SupersetSheet } from '@/screens/seance/superset-sheet';
+import { EchauffementSheet, wu, WuLigne, type WuOpen, wuOpen } from '@/screens/seance/echauffement';
+import { LegereBandeau, SemaineLegere, sl } from '@/screens/seance/legere';
 import { WarmCard } from '@/screens/seance/warm-card';
 import { TypeSheet } from '@/screens/type-serie';
 import { font, radius, space, useTokens, type Tokens } from '@/theme';
@@ -95,8 +97,8 @@ export function EffaceeToast() {
   if (!gone) return null;
   return (
     <View style={[s.undo, { bottom: ins.bottom + 84, backgroundColor: L.texte }]} accessibilityLiveRegion="polite">
-      <Text style={[s.undoTxt, { color: L.page }]}>{tr('Séance effacée')}</Text>
-      <Pressable onPress={() => { Effacee.hide(); Haptics.selectionAsync(); call<boolean>('fsBack').then(ok => { if (ok) openLive(); }).catch(() => {}); }} hitSlop={10} accessibilityRole="button"><Text style={[s.undoBtn, { color: L.page }]}>{tr('Annuler')}</Text></Pressable>
+      <Text style={[s.undoTxt, { color: L.page }]}>{gone.x ? gone.x.text : tr('Séance effacée')}</Text>
+      <Pressable onPress={() => { Effacee.hide(); Haptics.selectionAsync(); if (gone.x) { gone.x.run(); return; } call<boolean>('fsBack').then(ok => { if (ok) openLive(); }).catch(() => {}); }} hitSlop={10} accessibilityRole="button"><Text style={[s.undoBtn, { color: L.page }]}>{tr('Annuler')}</Text></Pressable>
     </View>
   );
 }
@@ -188,7 +190,7 @@ function Choose({ t, L }: { t: Tokens; L: Look }) {
           </Pressable>
           {/* moins de temps (lot 4) : la durée se touche, seulement s'il y a plus court à proposer */}
           {!!nx.dur && !!nx.min && <Pressable onPress={() => { Haptics.selectionAsync(); pdTemps(nx.name).then(setTemps); }} hitSlop={8} style={s.durHit} accessibilityRole="button" accessibilityLabel={tr(`Environ ${nx.min} minutes. Moins de temps ?`)}><Text style={[s.progSub, s.progLink, { color: L.heroDoux }]}>~{nx.min} min ▾</Text></Pressable>}
-          {P.deload && <Text style={[s.progSub, { color: L.heroDoux }]}>🔋 Semaine de décharge : environ moitié moins de séries</Text>}
+          {P.deload && <Text style={[s.progSub, { color: L.heroDoux }]}>{tr(`Semaine légère : ${vm!.leger || 'moitié moins de séries'}`)}</Text>}
           {/* onglet Séance (choix de Vuthy, 17/12) : à côté de « Commencer », le calendrier note une séance passée */}
           <View style={s.startRow}>
             <Pressable onPress={() => { startSeance(nx.name); }} style={[s.progBtn, { flex: 1 }, relief.heroBouton(L)]} accessibilityRole="button" accessibilityLabel={`Commencer la séance ${nx.name}`}>
@@ -202,14 +204,16 @@ function Choose({ t, L }: { t: Tokens; L: Look }) {
           </View>
         </View>
       )}
-      {/* décharge en cours ou conseillée (17/12, carte du web) ; jamais pendant une séance */}
+      {/* semaine légère proposée ou en cours (lot 5, 31/12) ; jamais pendant une séance */}
+      {!!vm!.semaine && <SemaineLegere L={L} card={vm!.semaine} onSaid={r => { if (r) Effacee.show({ text: tr(r.t), run: () => { sl('undo'); } }); }} />}
+      {/* app web pas encore à jour : l'ancienne carte */}
       {!!D && (
         <View style={[s.ask, relief.bulle(L), !D.until && { borderColor: L.alerte }]}>
-          <Text style={[s.pbT, { color: L.texte }]}>🔋 {D.until ? 'Semaine de décharge en cours' : 'Une semaine de décharge serait utile'}</Text>
+          <Text style={[s.pbT, { color: L.texte }]}>🔋 {D.until ? 'Semaine légère en cours' : 'Une semaine légère serait utile'}</Text>
           <Text style={[s.pbS, { color: L.doux }]}>{D.until ? `Jusqu’au ${dayLabel(D.until, vm!.today || '')} : mêmes exercices et mêmes charges, environ moitié moins de séries, 3-4 reps en réserve.`
             : `Ta fatigue s’accumule depuis ${(D.weeks ?? 0) >= 2 ? `${D.weeks} semaines` : 'plusieurs semaines'}${D.why?.length ? ` : ${D.why.join(' · ')}` : ''}. Pendant 7 jours : mêmes charges, moitié moins de séries.`}</Text>
           <View style={s.askRow}>
-            <Pressable onPress={() => { Haptics.selectionAsync(); call('deload', D.until ? 'Stop' : 'Snooze').catch(() => {}); }} style={[s.askBtn, relief.creux(L)]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: L.creuxTexte }]}>{D.until ? 'Arrêter la décharge' : 'Pas maintenant'}</Text></Pressable>
+            <Pressable onPress={() => { Haptics.selectionAsync(); call('deload', D.until ? 'Stop' : 'Snooze').catch(() => {}); }} style={[s.askBtn, relief.creux(L)]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: L.creuxTexte }]}>{D.until ? 'Finir plus tôt' : 'Pas maintenant'}</Text></Pressable>
             {!D.until && <Pressable onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); call('deload', 'Start').catch(() => {}); }} style={[s.askBtn, relief.bouton(L)]} accessibilityRole="button"><Text style={[s.pbBtnT, s.askBtnT, { color: L.surBouton }]}>Cette semaine</Text></Pressable>}
           </View>
         </View>
@@ -316,12 +320,13 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const [bubble, setBubble] = useState<{ i: number; row: number } | null>(null);
   const [banner, setBanner] = useState<Banner>(null);
   const [cap, setCap] = useState<{ kg: number; au: string } | null>(null);
-  const [undo, setUndo] = useState<{ text: string; run: () => void } | null>(null);
+  const [undo, setUndo] = useState<{ text: string; run: () => void; more?: { t: string; run: () => void } } | null>(null);
   const [optim, setOptim] = useState<Optim>({});
   const [last, setLast] = useState<{ id: string; i: number } | null>(null), lastI = sxLast(last, live.id); // (noté avec sa séance : une nouvelle séance repart du début) le dernier exercice coché : la « série en cours » et « Ensuite : » partent de lui
   const [ssPick, setSsPick] = useState<number | null>(null); // feuille « Superset avec… » ouverte pour cet exercice
   // pendant la séance (lot 4) : la fenêtre ouverte ; « … passe après · Annuler » dans la barre de repos (oublié au repos suivant)
   const [pdw, setPdw] = useState<PdOpen>(null), resting = useRest(), [barPass, setBarPass] = useState<string | null>(null);
+  const [wuw, setWuw] = useState<WuOpen>(null); // l'échauffement (lot 5) : la fenêtre ouverte
   const [restH, setRestH] = useState(0); // hauteur de la grande barre de repos (0 = fermée)
   const asked = useRef(new Set<string>());
   // la fin de la séance (étape 2, 28/12) : le personnage qui voit des séries oubliées, « Séance effacée · Annuler », « Séance oubliée ? »
@@ -530,6 +535,11 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     if (r.undo) setUndo({ text: tr(r.t), run: pdUndo }); else Ended.show(tr(r.t)); };
   const pdAll = (name: 'tenOff' | 'putBack') => { if (focus) close(); pdFresh(); Haptics.selectionAsync(); pd(name); };
 
+  // ---- échauffement et semaine légère (lot 5, 31/12) ----
+  const openWu = (back = false) => { if (focus) close(); setBubble(null); Haptics.selectionAsync(); wuOpen(back).then(x => { if (x) setWuw(x); }); };
+  const hideWu = () => { Haptics.selectionAsync(); wu<boolean>('hide').then(ok => { if (ok) setUndo({ text: tr("Caché pour aujourd'hui. Il revient à la prochaine séance."), run: () => { wu('undo'); }, more: { t: 'Ne plus le montrer', run: () => { wu('never'); } } }); }); };
+  const legerJour = () => { pdFresh(); Haptics.selectionAsync(); sl<PdDone>('today').then(r => { if (r) setUndo({ text: tr(r.t), run: () => { pdFresh(); sl('undo'); } }); }); };
+
   // ---- en-tête ----
   const base = live.durBase ?? live.start, durMs = (live.paused ?? now) - base;
   const ask = !live.paused && live.lastAct && !(live.askOff && live.askOff >= live.lastAct) && now - live.lastAct >= 15 * 60000 ? { since: live.lastAct, min: Math.floor((now - live.lastAct) / 60000) } : live.ask ?? null;
@@ -552,7 +562,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     { text: 'Enregistrer', onPress: (v?: string) => { const m = parseFloat(String(v || '').replace(',', '.')); if (m >= 0) call('setDur', m).catch(() => {}); } }], 'plain-text', String(Math.round(durMs / 60000)), 'number-pad');
   const note = () => Alert.prompt('Note de séance', 'Sensations, douleurs, machine prise…', [{ text: 'Annuler', style: 'cancel' }, { text: 'Enregistrer', onPress: (v?: string) => { call('note', v ?? '').catch(() => {}); } }], 'plain-text', live.notes ?? '');
   const today = () => ActionSheetIOS.showActionSheetWithOptions({ title: 'Réglages de cette séance', message: 'Pour aujourd’hui seulement',
-    options: [`Noter le RIR : ${live.rirToday === true ? 'oui' : 'non'}`, `Séance légère (décharge) : ${live.light ? 'oui' : 'non'}`, 'OK'], cancelButtonIndex: 2 },
+    options: [`Noter le RIR : ${live.rirToday === true ? 'oui' : 'non'}`, `Séance légère : ${live.light ? 'oui' : 'non'}`, 'OK'], cancelButtonIndex: 2 },
     i => { if (i === 0) call('todaySet', 'rir', live.rirToday !== true).catch(() => {}); else if (i === 1) call('todaySet', 'light', !live.light).catch(() => {}); });
   // « Ma salle », lot D (11/12) : le lieu du jour. Feuille iOS « Où t'entraînes-tu aujourd'hui ? » : les trois lieux, « habituel » sur le lieu
   // habituel, une coche sur celui d'aujourd'hui ; le choix vaut pour cette séance seulement
@@ -564,6 +574,8 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const openDay = () => { if (navOnce()) router.push({ pathname: '/jour-seance', params: { k: live.day } }); };
   const more = () => {
     const items: [string, () => void][] = [];
+    if (live.sl?.menu) items.push([`🪶 ${tr(live.sl.menu.t)}, ${tr("juste aujourd'hui")}`, legerJour]);
+    if (live.wuMenu) items.push([`🔥 ${tr('Échauffement')}`, () => setTimeout(() => openWu(true), 350)]); // la feuille du menu part d'abord
     if (C.pause) items.push([live.paused ? 'Reprendre la séance' : 'Mettre en pause', () => { if (live.paused) resume(); else pause(); }]);
     if (C.pause) items.push(['Corriger la durée', fixDur]);
     if (C.day && live.day) items.push(['Changer la date', openDay]);
@@ -677,7 +689,8 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
           </View>
         ) : null}
         {!!live.ten && <DixMinutes L={L} end={live.ten.end} now={now} onOff={() => pdAll('tenOff')} />}
-        {!!live.warm && !live.ten && <WarmCard warm={live.warm} L={L} />}
+        {!!live.sl?.band && <LegereBandeau L={L} t={live.sl.band} />}
+        {C.wu ? !!live.wuLine && !live.ten && <WuLigne L={L} line={live.wuLine} onOpen={() => openWu()} onHide={hideWu} /> : !!live.warm && !live.ten && <WarmCard warm={live.warm} L={L} />}
         {cards.map(({ i, g }) => {
           const e = exsAll[i], sep = e.pd?.sep ? <RestesDe L={L} sep={e.pd.sep} /> : null;
           if (g) { // superset : une seule carte, tour par tour
@@ -736,6 +749,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
         </View>
       )}
       {/* « Tout est fait » : toutes les séries prévues sont cochées. Cachée sous le pavé, le repos et le personnage, comme sur le web */}
+      <EchauffementSheet L={L} t={t} open={wuw} onOpen={setWuw} onRun={() => { chronoStop(null); Rest.stop(); }} />
       {!!live.allDone && !focus && !restH && !ko && !undo && (
         <View style={[s.done, relief.repos(L), { bottom: ins.bottom + 10 }]} accessibilityLiveRegion="polite">
           <View style={{ flex: 1 }}><Text style={[s.doneT, { color: L.reposTexte }]}>{tr('Tout est fait')}</Text><Text style={[s.doneS, { color: L.reposTexte }]}>{tr(`${live.allDone.n} séries sur ${live.allDone.p}`)}</Text></View>
@@ -753,9 +767,10 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
         </View>
       )}
       {undo && (
-        <View style={[s.undo, { bottom: (focus ? padH : 0) + (restH ? restH + space[5] : 84), backgroundColor: L.texte }]} accessibilityLiveRegion="polite">
-          <Text style={[s.undoTxt, { color: L.page }]}>{undo.text}</Text>
-          <Pressable onPress={() => { undo.run(); setUndo(null); Haptics.selectionAsync(); }} hitSlop={10} accessibilityRole="button"><Text style={[s.undoBtn, { color: L.page }]}>Annuler</Text></Pressable>
+        <View style={[s.undo, { bottom: (focus ? padH : 0) + (restH ? restH + space[5] : 84), backgroundColor: L.texte }, !!undo.more && { flexWrap: 'wrap', paddingBottom: 2 }]} accessibilityLiveRegion="polite">
+          <Text style={[s.undoTxt, { color: L.page }, !!undo.more && { flexBasis: '100%' }]}>{undo.text}</Text>
+          <Pressable onPress={() => { undo.run(); setUndo(null); Haptics.selectionAsync(); }} style={!!undo.more && s.undoB2} hitSlop={undo.more ? 0 : 10} accessibilityRole="button"><Text style={[s.undoBtn, { color: L.page }]}>{tr('Annuler')}</Text></Pressable>
+          {!!undo.more && <Pressable onPress={() => { undo.more!.run(); setUndo(null); Haptics.selectionAsync(); }} style={s.undoB2} accessibilityRole="button"><Text style={[s.undoBtn, { color: L.page }]}>{tr(undo.more.t)}</Text></Pressable>}
         </View>
       )}
       {cap && <CapScreen L={L} kg={cap.kg} au={cap.au} onClose={() => setCap(null)} />}
@@ -812,7 +827,7 @@ const s = StyleSheet.create({
   bnRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] }, bnK: { fontSize: 11, fontWeight: '700', width: 70 },
   bnBar: { height: 8, borderRadius: 4 }, bnV: { fontSize: font.sm, fontWeight: '800' },
   undo: { position: 'absolute', left: space[4], right: space[4], borderRadius: radius.md, paddingHorizontal: space[4], paddingVertical: space[3], flexDirection: 'row', alignItems: 'center' },
-  undoTxt: { flex: 1, fontSize: font.md, fontWeight: '600' }, undoBtn: { fontSize: font.md, fontWeight: '800' },
+  undoB2: { minHeight: 44, justifyContent: 'center', paddingRight: 20 }, undoTxt: { flex: 1, fontSize: font.md, fontWeight: '600' }, undoBtn: { fontSize: font.md, fontWeight: '800' },
   done: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76, paddingVertical: 12, paddingLeft: 20, paddingRight: 14, borderRadius: 24 },
   doneT: { fontSize: 19, fontWeight: '800' }, doneS: { fontSize: 15.5, opacity: 0.86 }, doneB: { minHeight: 52, paddingHorizontal: 22, borderRadius: 999, justifyContent: 'center' }, doneBT: { fontSize: 17, fontWeight: '800' },
   ko: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'flex-end' }, koK: { marginRight: -10, marginBottom: -4, zIndex: 1 },

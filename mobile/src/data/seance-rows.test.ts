@@ -210,3 +210,8 @@ test('« C\'est bon ? » en myo-reps : la plus longue mini-série, pas le total'
   assert.deepEqual(bigAsk({ w: 60, r: 45, rp: [40, 5] }, 'wr', P), { f: 'r', v: 40, h: 15 });
   assert.deepEqual(bigAsk({ w: 60, r: 35 }, 'wr', P), { f: 'r', v: 35, h: 15 });
 });
+
+test('séance légère : mêmes kilos, le bas de la fourchette de reps', () => {
+  const rows = buildRows(base({ prev: [S(80, 8), S(80, 8)], planN: 1, sug: { w: 80, up: false, kind: 'light' } }));
+  assert.deepEqual(rows.map(r => [r.vals.w, r.vals.r]), [[80, 6]]);
+});
