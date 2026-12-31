@@ -109,7 +109,8 @@ function ppBars(vals, hiLast = true, W = 110, H = 40) {
 // la roue des Réglages est ici tant que les icônes du haut (topIconsHTML, lot A) ne sont pas là
 function ppHeadHTML() {
   const me = typeof frMe === "function" && frMe(), name = (me && me.pseudo) || "Mon profil", handle = me && me.handle ? `@${me.handle}` : "";
-  return `<div class="pphd"><button class="ghost amback" data-act="ppBackProfil" aria-label="Retour">‹</button><span class="pphr"><button class="small ppedit" data-act="rgTo" data-v="infos">Modifier</button>${typeof topIconsHTML === "function" || typeof pfGearHTML !== "function" ? "" : pfGearHTML()}</span></div>
+  const gear = typeof topIconsHTML === "function" || typeof pfGearHTML !== "function" ? "" : pfGearHTML();
+  return `<div class="pphd${gear ? " gear" : ""}"><button class="ghost amback" data-act="ppBackProfil" aria-label="Retour">‹</button><span class="pphr"><button class="small ppedit" data-act="rgTo" data-v="infos">Modifier</button>${gear}</span></div>
     <div class="ppid"><span class="ppav">${pfKettle()}</span><div class="b ppname ppfit">${esc(name)}</div>${handle ? `<div class="mut ppat">${esc(handle)}</div>` : ""}</div>`;
 }
 // trois cases : rang (blason en ombre tant que le rang n'est pas calculé ; rangs cachés : pas de case), poids, objectif
