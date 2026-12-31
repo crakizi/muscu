@@ -1,4 +1,9 @@
 {
+"Voir le Journal": "Tagebuch ansehen",
+"repas déjà prévu": "Mahlzeit schon geplant",
+"Rangement d'origine": "Ursprüngliche Reihenfolge",
+"{0} pas": "{0} Schritte",
+"sport : {0} min": "Sport: {0} Min.",
 "avant : {0} lb": "vorher: {0} lb",
 "+ {0} ml": "+ {0} ml",
 "Annuler le dernier": "Letztes rückgängig",
@@ -6449,7 +6454,7 @@
 "{0} jours notés · 🔥 {1} d'affilée": "{0} {0|one:Tag|other:Tage} eingetragen · 🔥 {1} am Stück",
 "{0} jour noté · 🔥 {1} d'affilée": "{0} Tag eingetragen · 🔥 {1} am Stück",
 "{0} jours notés": "{0} {0|one:Tag|other:Tage} eingetragen",
-"{0} jour noté": "{0} Tag eingetragen",
+"{0} jour noté": "{0} {0|one:Tag|other:Tage} eingetragen",
 "Muscles travaillés": "Trainierte Muskeln",
 "Séries par muscle ›": "Sätze pro Muskel ›",
 "{0} séances en tout": "{0} {0|one:Training|other:Trainings} insgesamt",
@@ -6472,5 +6477,8 @@
 "Pas encore de record.": "Noch kein Rekord.",
 "{0} bilans": "{0} {0|one:Check-in|other:Check-ins}",
 "{0} bilan": "{0} Check-in",
-"La dernière fois, {0}": "Letztes Mal, {0}"
+"La dernière fois, {0}": "Letztes Mal, {0}",
+"Séries par semaine": "Sätze pro Woche",
+"−{0} reps": "−{0} Wdh.",
+"−{0} rep": "−{0} Wdh."
 }

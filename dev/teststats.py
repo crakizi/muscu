@@ -243,13 +243,13 @@ async def main():
       check("seul aujourd'hui a des pas : « aujourd'hui 2 000 pas »", "aujourd'hui 2 000 pas" in await txt(".hst-hh"), await txt(".hst-hh"))
       await A("S.homeSub = null; S.statsPer = 'jour'; render()")
 
-      # ===== Task 3 : la carte « Santé » du Profil (bientôt) =====
-      await A("closeSheet(); S.tab = 'profile'; render(); window.scrollTo(0, 0)"); await pg.wait_for_timeout(200)
-      check("Profil : carte « Santé » juste après « Mes infos »", await J("(() => { const c = document.querySelector('#app .act-sante'), p = c && c.previousElementSibling; return !!c && /Mes infos/.test((p && p.querySelector('h2') || {}).textContent || ''); })()"))
-      check("Santé : « Connecter Santé » et « bientôt »", "Connecter Santé" in await txt(".act-sante") and await txt(".act-sante .hsoon") == "bientôt", await txt(".act-sante"))
-      check("interrupteur grisé, éteint, sans action", await J("(t => !!t && t.getAttribute('aria-disabled') === 'true' && t.getAttribute('aria-checked') === 'false' && !t.closest('[data-act]'))(document.querySelector('.act-sante [role=switch]'))"))
-      await A("const c = document.querySelector('.act-sante'); window.scrollTo(0, c.getBoundingClientRect().top + scrollY - 200)"); await pg.wait_for_timeout(150)
-      await pg.locator(".act-sante").screenshot(path=SH + "profil-sante.png")
+      # ===== Task 3 : la ligne « Santé, bientôt » dans Réglages › Compte et données (elle remplace la carte du Profil) =====
+      await A("closeSheet(); rgGo('compte')"); await pg.wait_for_timeout(200); SA = ".rglrow[data-id=sante]"
+      check("Réglages › Compte et données : une ligne « Santé », plus de carte", await pg.locator(SA).count() == 1 and await pg.locator(".act-sante").count() == 0, await pg.locator(SA).count())
+      check("Santé : « Santé » et « bientôt »", await txt(SA + " .rgl") == "Santé" and await txt(SA + " .rglsoon") == "bientôt", await txt(SA))
+      check("la ligne n'est pas un bouton : ni action, ni interrupteur", await J(f"(e => !!e && !e.dataset.act && !e.closest('[data-act]') && e.getAttribute('role') !== 'button' && !e.querySelector('[role=switch]'))(document.querySelector('{SA}'))"))
+      await A(f"document.querySelector('{SA}').scrollIntoView({{ block: 'center' }})"); await pg.wait_for_timeout(150)
+      await pg.locator(SA).screenshot(path=SH + "reglages-sante.png")
 
       check("aucune erreur JS", not errs, errs[:3])
       await b.close()

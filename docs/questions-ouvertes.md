@@ -58,8 +58,8 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | Q94 | 25/12 | Cuisine | « Nouvelle préparation » (en bas de Ma semaine) et « Nouvelles idées » (Explorer) : la nouvelle place te va, ou tu les veux ailleurs ? | `cuisine.md` § 14 |
 | Q95 | 25/12 | Cuisine | Petite animation d'explication à la 1re ouverture de chaque onglet : où et comment (plus tard, pas urgent) ? | `cuisine.md` § 14 |
 | Q102 | 18/12 | Langues | Ton de l'app dans chaque pays : tutoiement ou vouvoiement, et dose d'humour. Réponse après la recherche « Langue native par pays », avec 2-3 maquettes par langue (l'anglais n'a pas cette question). Aujourd'hui : tutoiement en espagnol, allemand et italien, en ligne depuis le 28/12 (V496) | `superpowers/specs/2026-12-17-langues-design.md` |
-| Q103 | 31/12 | Accueil | Eau : plus d'eau à boire les jours de séance (objectif 2 L + 0,5 L) ou toujours 2 L ? | `accueil.md` § 2 quater |
-| Q104 | 31/12 | Accueil | Eau : les boissons notées dans le Journal (thé, café, jus) comptent-elles dans l'eau du jour ? (conseillé : non pour l'instant, seulement l'eau ajoutée) | `accueil.md` § 2 quater |
+| Q105 | 31/12 | Accueil | Eau : plus d'eau à boire les jours de séance (objectif 2 L + 0,5 L) ou toujours 2 L ? | `accueil.md` § 2 quater |
+| Q106 | 31/12 | Accueil | Eau : les boissons notées dans le Journal (thé, café, jus) comptent-elles dans l'eau du jour ? (conseillé : non pour l'instant, seulement l'eau ajoutée) | `accueil.md` § 2 quater |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 
@@ -110,12 +110,12 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V17 | 04/12 | Accueil : pas de série de régularité (jours ou semaines d'affilée) ; une série de **semaines** reste à trancher (idée du 04/12), une série de jours imposée est refusée (05/12) | `accueil.md` |
 | V18 | 04/12 | Aucun jour marqué raté avant ta toute première séance | `accueil.md` |
 | V19 | 04/12 | « Ta semaine » toujours affichée, même quand tout est à 0 | `accueil.md` |
-| V554 | 31/12 | Cloche : le chiffre rouge part dès qu'on l'ouvre ; une ligne touchée part de la cloche (sur tous les appareils), mais la carte « à finir » de l'Accueil reste | `accueil.md` § 2 quater |
-| V555 | 31/12 | Cloche : pour l'instant les aliments à finir vite et la séance pas faite ; Amis pourra y ajouter les demandes d'ami | `accueil.md` § 2 quater |
-| V556 | 31/12 | Déplacer une séance vers un jour qui en a déjà une : refusé (« choisis-en un autre »), pas d'échange | `accueil.md` § 2 quater |
-| V557 | 31/12 | Eau : 2 L par jour, verres de 250 ml (+ 250 ml, + 500 ml) | `accueil.md` § 2 quater |
-| V558 | 31/12 | Stats de l'Accueil au départ : pas, calories brûlées, eau (la séance devient une stat au choix) ; distance pas faite (aucune donnée) | `accueil.md` § 2 quater |
-| V559 | 31/12 | « Ajouter un repas » d'un autre jour ouvre la feuille d'ajout sur l'Accueil, sans passer par le Journal | `accueil.md` § 2 quater |
+| V562 | 31/12 | Cloche : le chiffre rouge part dès qu'on l'ouvre ; une ligne touchée part de la cloche (sur tous les appareils), mais la carte « à finir » de l'Accueil reste | `accueil.md` § 2 quater |
+| V563 | 31/12 | Cloche : pour l'instant les aliments à finir vite et la séance pas faite ; Amis pourra y ajouter les demandes d'ami | `accueil.md` § 2 quater |
+| V564 | 31/12 | Déplacer une séance vers un jour qui en a déjà une : refusé (« choisis-en un autre »), pas d'échange | `accueil.md` § 2 quater |
+| V565 | 31/12 | Eau : 2 L par jour, verres de 250 ml (+ 250 ml, + 500 ml) | `accueil.md` § 2 quater |
+| V566 | 31/12 | Stats de l'Accueil au départ : pas, calories brûlées, eau (la séance devient une stat au choix) ; distance pas faite (aucune donnée) | `accueil.md` § 2 quater |
+| V567 | 31/12 | « Ajouter un repas » d'un autre jour ouvre la feuille d'ajout sur l'Accueil, sans passer par le Journal | `accueil.md` § 2 quater |
 
 ### Nutrition (61)
 

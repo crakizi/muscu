@@ -166,7 +166,8 @@ async def main():
 
       # ===== retour à « Les deux » =====
       await setMode("both"); await home()
-      h1 = await J("(() => { const c = document.querySelector('#app').cloneNode(true); c.querySelectorAll('.hrec-ph').forEach(e => e.innerHTML = ''); return c.innerHTML; })()");  # la vignette d'un record peut tomber sur son repli (image pas chargée) entre deux lectures di = next((i for i in range(min(len(h1), len(html0))) if h1[i] != html0[i]), -1)
+      h1 = await J("(() => { const c = document.querySelector('#app').cloneNode(true); c.querySelectorAll('.hrec-ph').forEach(e => e.innerHTML = ''); return c.innerHTML; })()");  # la vignette d'un record peut tomber sur son repli (image pas chargée) entre deux lectures
+      di = next((i for i in range(min(len(h1), len(html0))) if h1[i] != html0[i]), -1)
       check("retour à « Les deux » : exactement l'Accueil d'avant", h1 == html0, [html0[max(0, di - 80):di + 80], h1[max(0, di - 80):di + 80]] if h1 != html0 else "")
       check("aucune donnée changée (séances, jours, repas)", await J(docs) == data0)
       await shot("les-deux")

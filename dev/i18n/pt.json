@@ -1,4 +1,9 @@
 {
+"Voir le Journal": "Ver o Diário",
+"repas déjà prévu": "refeição já planejada",
+"Rangement d'origine": "Ordem original",
+"{0} pas": "{0} passos",
+"sport : {0} min": "esporte: {0} min",
 "avant : {0} lb": "antes: {0} lb",
 "+ {0} ml": "+ {0} ml",
 "Annuler le dernier": "Desfazer o último",
@@ -6449,7 +6454,7 @@
 "{0} jours notés · 🔥 {1} d'affilée": "{0} {0|one:dia anotado|other:dias anotados} · 🔥 {1} seguidos",
 "{0} jour noté · 🔥 {1} d'affilée": "{0} dia anotado · 🔥 {1} seguidos",
 "{0} jours notés": "{0} {0|one:dia anotado|other:dias anotados}",
-"{0} jour noté": "{0} dia anotado",
+"{0} jour noté": "{0} {0|one:dia anotado|other:dias anotados}",
 "Muscles travaillés": "Músculos trabalhados",
 "Séries par muscle ›": "Séries por músculo ›",
 "{0} séances en tout": "{0} {0|one:treino|other:treinos} no total",
@@ -6472,5 +6477,8 @@
 "Pas encore de record.": "Ainda sem recorde.",
 "{0} bilans": "{0} {0|one:check-in|other:check-ins}",
 "{0} bilan": "{0} check-in",
-"La dernière fois, {0}": "Da última vez, {0}"
+"La dernière fois, {0}": "Da última vez, {0}",
+"Séries par semaine": "Séries por semana",
+"−{0} reps": "−{0} reps",
+"−{0} rep": "−{0} rep"
 }
