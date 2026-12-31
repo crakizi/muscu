@@ -6232,5 +6232,10 @@
 "déclarée aujourd'hui": "reported today",
 "Santé bientôt (Profil)": "Health coming soon (Profile)",
 "une carte de séance": "a workout card",
-": français, anglais, espagnol, allemand, italien et portugais (Brésil).": ": French, English, Spanish, German, Italian and Portuguese (Brazil)."
+": français, anglais, espagnol, allemand, italien et portugais (Brésil).": ": French, English, Spanish, German, Italian and Portuguese (Brazil).",
+"barre": "barbell",
+"poulie": "cable",
+"machine": "machine",
+"kettlebell": "kettlebell",
+"fait {0} fois": "done {0} {0|one:time|other:times}"
 }

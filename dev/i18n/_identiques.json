@@ -7,7 +7,7 @@
  "en-US": [
   "vibration"
  ],
- "*": [
+ "*": ["kettlebell", 
   "kg",
   "g",
   "kcal",
@@ -334,7 +334,7 @@
   "Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0, Deutsche Nährstoffdatenbank. Karlsruhe.",
   "+{0} min"
  ],
- "en": [
+ "en": ["machine", 
   "Bronze",
   "record",
   "Alternatives",
@@ -515,7 +515,7 @@
   "+{0} reps",
   "{0} reps ({1})"
  ],
- "es-MX": [
+ "es-MX": ["Curl (kettlebell)", "Hip thrust (kettlebell)", "Pull-over (kettlebell)", "Turkish get-up (kettlebell)", 
   "Tortilla española",
   "Windmill (kettlebell)",
   "Thruster (kettlebells)",

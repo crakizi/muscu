@@ -6232,5 +6232,10 @@
 "Protéines, glucides, lipides : voir le détail": "Proteínas, carboidratos, gorduras: ver detalhes",
 "{0} aliments à finir vite": "{0} {0|one:alimento|other:alimentos} para usar logo",
 "À finir vite": "Usar logo",
-"Idées": "Ideias"
+"Idées": "Ideias",
+"barre": "barra",
+"poulie": "polia",
+"machine": "máquina",
+"kettlebell": "kettlebell",
+"fait {0} fois": "feito {0} {0|one:vez|other:vezes}"
 }

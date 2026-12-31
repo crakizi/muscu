@@ -6232,5 +6232,10 @@
 "déclarée aujourd'hui": "registrada hoy",
 "Santé bientôt (Profil)": "Salud, próximamente (Perfil)",
 "une carte de séance": "una tarjeta de entreno",
-": français, anglais, espagnol, allemand, italien et portugais (Brésil).": ": francés, inglés, español, alemán, italiano y portugués (Brasil)."
+": français, anglais, espagnol, allemand, italien et portugais (Brésil).": ": francés, inglés, español, alemán, italiano y portugués (Brasil).",
+"barre": "barra",
+"poulie": "polea",
+"machine": "máquina",
+"kettlebell": "pesa rusa",
+"fait {0} fois": "hecho {0} {0|one:vez|other:veces}"
 }

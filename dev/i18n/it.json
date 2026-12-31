@@ -6232,5 +6232,10 @@
 "déclarée aujourd'hui": "segnalata oggi",
 "Santé bientôt (Profil)": "Salute in arrivo (Profilo)",
 "une carte de séance": "una scheda da condividere",
-": français, anglais, espagnol, allemand, italien et portugais (Brésil).": ": francese, inglese, spagnolo, tedesco, italiano e portoghese (Brasile)."
+": français, anglais, espagnol, allemand, italien et portugais (Brésil).": ": francese, inglese, spagnolo, tedesco, italiano e portoghese (Brasile).",
+"barre": "bilanciere",
+"poulie": "cavo",
+"machine": "macchina",
+"kettlebell": "kettlebell",
+"fait {0} fois": "fatto {0} {0|one:volta|other:volte}"
 }
