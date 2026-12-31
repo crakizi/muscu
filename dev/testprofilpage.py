@@ -9,6 +9,8 @@ def check(name, cond, info=""):
   if cond: RES["ok"] += 1
   else: RES["bad"].append(name)
 
+# onglet allumé quand on vient d'ailleurs : celui d'où l'on vient, sauf tant que la barre a encore un bouton Profil (avant le lot A)
+ORIG = lambda t: f"NAV_TABS.some(x => x[0] === 'profile') ? 'profile' : '{t}'"
 async def main():
   srv = subprocess.Popen(["python3", "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
   from playwright.async_api import async_playwright
@@ -78,14 +80,14 @@ async def main():
       for o in ["home", "workout", "today"]:
         await A(f"ACT.tab({{ dataset: {{ v: '{o}' }} }}); openProfil()"); await A("document.querySelector('[data-act=ppBackProfil]').click()")
         check(f"‹ du profil revient à {o}", await J("S.tab") == o, await J("S.tab"))
-      await A("ACT.tab({ dataset: { v: 'workout' } }); openProfil()"); check("le profil ouvert depuis Séance allume Séance", await J(lit) == "workout", await J(lit))
+      await A("ACT.tab({ dataset: { v: 'workout' } }); openProfil()"); check("le profil ouvert depuis Séance allume Séance (Profil tant qu'il est dans la barre)", await J(lit) == await J(ORIG("workout")), await J(lit))
 
       # ---------- Mes progrès : Force ----------
       await A("ACT.tab({ dataset: { v: 'workout' } }); openProgres()")
       tabs = await J("[...document.querySelectorAll('.pptabs button')].map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : ''))")
       check("Mes progrès : Force, Corps, Séances, Force ouvert", tabs == ["Force*", "Corps", "Séances"], tabs)
       check("une seule rangée d'onglets", await J("document.querySelectorAll('[role=tablist]').length") == 1)
-      check("ouvert depuis Séance : Séance allumée", await J(lit) == "workout", await J(lit))
+      check("ouvert depuis Séance : Séance allumée (Profil tant qu'il est dans la barre)", await J(lit) == await J(ORIG("workout")), await J(lit))
       nEx = await J("Object.keys(ppData().ex).length"); nRow = await J("document.querySelectorAll('.ppxrow').length")
       check("une ligne par exercice fait", nEx > 10 and nRow == nEx, [nEx, nRow])
       first = await J("document.querySelector('.ppxrow').innerText.replace(/\\s+/g, ' ')")

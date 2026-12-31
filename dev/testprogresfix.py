@@ -188,7 +188,7 @@ async def main():
       await sub("exos", 600)
       await pg.focus("input.pgq"); await pg.keyboard.type("squ"); await pg.wait_for_timeout(200)
       await pg.evaluate("swipeGo(-1)"); await pg.wait_for_timeout(500)
-      st = await J("[S.tab, S.progSub, document.querySelectorAll('#app .segtabs').length, !!document.querySelector('#app .pghd')]")
+      st = await J("[S.tab, S.progSub, document.querySelectorAll('#app .pptabs').length, !!document.querySelector('#app .pghd')]")
       check("glisser retour avec le clavier ouvert dans la recherche → écran principal de Progrès tout de suite", st == ["progress", None, 1, False], st)
 
       check("aucune erreur JavaScript", not errs, errs[:3])

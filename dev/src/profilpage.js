@@ -23,7 +23,9 @@ function openProgres(section) {
   if (v === "progress" && from !== "progress") S.pgOrig = nav ? null : from;
   return v; }; })();
 // la barre allume l'onglet d'où l'on vient (quand on est venu d'un onglet)
-(function () { if (typeof NAV_OF !== "object" || !NAV_OF) return; const lit = o => (o && o !== "profile" ? NAV_OF[o] || o : "profile");
+// tant que la barre du bas a encore un bouton Profil (avant le lot A), c'est lui qui s'allume ; sans ce bouton, l'onglet d'où l'on vient
+(function () { if (typeof NAV_OF !== "object" || !NAV_OF) return; const inBar = () => typeof NAV_TABS === "object" && NAV_TABS.some(t => t[0] === "profile");
+  const lit = o => (inBar() ? "profile" : o && o !== "profile" ? NAV_OF[o] || o : "profile");
   Object.defineProperty(NAV_OF, "profile", { enumerable: true, configurable: true, get: () => (S.pfOrig ? lit(S.pfOrig) : "profile") });
   Object.defineProperty(NAV_OF, "progress", { enumerable: true, configurable: true, get: () => lit(S.pgOrig || "profile") }); })();
 
@@ -85,7 +87,7 @@ function ppBars(vals, hiLast = true, W = 110, H = 40) {
 // ===================== LE PROFIL [4, 5] =====================
 function ppHeadHTML() {
   const me = typeof frMe === "function" && frMe(), name = (me && me.pseudo) || "Mon profil", handle = me && me.handle ? `@${me.handle}` : "";
-  return `<div class="pphd"><button class="ghost amback" data-act="ppBackProfil" aria-label="Retour">‹</button><button class="sec small ppedit" data-act="rgTo" data-v="infos">Modifier</button></div>
+  return `<div class="pphd"><button class="ghost amback" data-act="ppBackProfil" aria-label="Retour">‹</button><button class="small ppedit" data-act="rgTo" data-v="infos">Modifier</button></div>
     <div class="ppid"><span class="ppav">${pfKettle()}</span><div class="b ppname ppfit">${esc(name)}</div>${handle ? `<div class="mut ppat">${esc(handle)}</div>` : ""}</div>`;
 }
 // trois cases : rang (blason en ombre tant que le rang n'est pas calculé ; rangs cachés : pas de case), poids, objectif
