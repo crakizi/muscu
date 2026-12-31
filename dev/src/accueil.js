@@ -284,7 +284,7 @@ function homeWeekHTML(W, M) {
     return `<button class="hday${st ? ` ${st}` : ""}${d.today ? " today" : ""}" data-act="homeDay" data-v="${d.k}" aria-label="${lab}${what ? ` : ${what}` : ""}"${d.today ? ' aria-current="date"' : ""}><span class="hday-l" aria-hidden="true">${d.l}</span><span class="hday-n" aria-hidden="true">${d.n}</span></button>`;
   }).join("");
   // nouvel accueil (§ 1) : semaine fine, sans carte ni légende ; aujourd'hui = cercle ; chaque jour dit son état à VoiceOver (aria-label)
-  return `<div class="hweek hw2" role="group" aria-label="Ta semaine">${days}</div>`;
+  return `<div class="hwk2"><div class="hweek hw2" role="group" aria-label="Ta semaine">${days}</div>${homeDayBubbleHTML(W, M)}</div>`;
 }
 // ---------- la carte de séance du nouvel accueil (cahier du 29/12, § 4, lot 1) ----------
 // États : prévue (nom, exercices, durée ; flèche = la liste ; « Commencer »), en cours (« Reprendre », la série à cocher vient au lot 2),
@@ -666,12 +666,14 @@ function homeHTML() {
   const date = new Date().toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
   const sea = mu ? homeSeaHTML(H.sea, H.miss) : ""; // « c'est fait ! » (finseance.js) et les exercices gardés (pendant.js) ont déjà leur Kettle : pas un deuxième
   const K = /class="cfk"/.test(sea) ? null : homeKettle(H, M), kOn = !!K || !!homeHelloHTML(M); // Kettle à l'écran : on ouvre le coach en le touchant, plus d'icône en haut
-  return `${statusBanner()}<div class="row between hhead"><div class="hhead-t"><h1>Aujourd'hui</h1><span class="hdate">${esc(date)}</span></div><div class="row hhead-ic">${ICONS.coach && !kOn ? ib("coach", "Coach") : ""}</div></div>
+  return `${statusBanner()}<div class="row between hhead"><div class="hhead-t"><h1>Aujourd'hui</h1><span class="hdate">${esc(date)}</span></div><div class="row hhead-ic">${ICONS.coach && !kOn ? ib("coach", "Coach") : ""}${homeBellHTML(M)}</div></div>
     ${homeWeekHTML(H.week, M)}${homeHelloHTML(M)}${nu ? homeKettleHTML(K, "nut") + homeNutHTML(H) : ""}${mu ? homeKettleHTML(K, "sea") + sea : ""}${homeShortcutsHTML(M)}${homeStatsHTML(H.sea, M)}${homeFinFrHTML(nu ? H.fin : null, H.amis[0])}${homeForYouHTML(M)}${homeWkHTML(H.wnum, M)}${mu ? homeRecsHTML(H.recs) : ""}`;
 }
 // « Passer » : un petit message « Annuler » pendant 5 s, un seul à la fois
 let homeToastT = 0;
-function homeUndoToast(msg) {
+let homeUndoFn = null; // « Annuler » : par défaut, la séance passée revient (homeSkip) ; sinon la fonction donnée (lot 3 : déplacer)
+function homeUndoToast(msg, fn) {
+  homeUndoFn = fn || null;
   $$(".toast").forEach(x => x.remove()); clearTimeout(homeToastT);
   const t = document.createElement("div"); t.className = "toast htoast"; t.setAttribute("role", "status");
   t.innerHTML = `<span>${esc(msg)}</span><button data-act="homeUndo">Annuler</button>`; document.body.appendChild(t);
@@ -680,12 +682,7 @@ function homeUndoToast(msg) {
 Object.assign(ACT, {
   // toucher un jour : 1 séance → sa fiche ; plusieurs → le calendrier de Progrès sur ce jour ; sinon le Journal à ce jour-là
   // mode Nutrition : toujours le Journal de ce jour-là (la semaine n'y montre que les repas)
-  homeDay: el => {
-    const k = el.dataset.v, ids = appMode() === "nutri" ? [] : homeIdx().by[k] || [];
-    if (ids.length === 1) return mfRead(ids[0]);
-    if (ids.length > 1) { Object.assign(S, { tab: "progress", progTab: "seances", progSub: null, progCal: true, calMonth: monthOf(parseKey(k).getTime()), calDay: k, sheet: null }); window.scrollTo(0, 0); return render(); }
-    S.day = k; ACT.tab({ dataset: { v: "today" } });
-  },
+  homeDay: el => { const k = el.dataset.v; S.homeMove = null; S.homeDayOpen = S.homeDayOpen === k ? null : k; render(); }, // lot 3 : la bulle sous le jour
   homeOpenW: el => mfRead(el.dataset.v), // carte « faite » : la fiche de la séance
   homeSeaFold: el => { S.homeSeaOpen = S.homeSeaOpen === el.dataset.v ? null : el.dataset.v; render(); }, // la liste des exercices de la séance prévue
   homeMacs: () => { S.homeMacs = !S.homeMacs; render(); }, // les barres P, G, L : le détail en grammes
@@ -722,7 +719,7 @@ Object.assign(ACT, {
   homeSeaMenu: () => openSheet(() => `<div data-u="muscu"><h2 style="margin:0 0 12px">Séance du jour</h2><button class="row hsm-r" data-act="homeSeaChg">⇄&nbsp; Changer de séance</button></div>`),
   homeSeaChg: () => { closeSheet(); S.pChg = true; ACT.tab({ dataset: { v: "workout" } }); },
   homeSkip: () => { let r = null; try { r = progSkipNext(); } catch (e) {} render(); if (r) homeUndoToast(`${r.name} passée`); },
-  homeUndo: () => { $$(".htoast").forEach(x => x.remove()); clearTimeout(homeToastT); try { progUnskip(); } catch (e) {} render(); },
+  homeUndo: () => { $$(".htoast").forEach(x => x.remove()); clearTimeout(homeToastT); const f = homeUndoFn; homeUndoFn = null; try { if (f) f(); else progUnskip(); } catch (e) {} render(); },
   homeRecs: () => { ACT.tab({ dataset: { v: "progress", sub: "exos" } }); S.progSub = "records"; S.recTab = "moi"; render(); },
   homeSeries: () => { ACT.tab({ dataset: { v: "progress", sub: "exos" } }); S.progSub = "semaine"; render(); }, // mode Muscu : Progrès › Cette semaine
   // « Mon app sert à » (Profil) : enregistré au toucher, sans bouton ; l'Accueil suit au prochain affichage
@@ -834,4 +831,121 @@ Object.assign(ACT, {
   amisCopy: el => { if (!ACT.frCopy) return; S.frView = el.dataset.uid; ACT.frCopy(el); }
 });
 // Kettle : un nouveau message au retour sur l'Accueil (jamais pendant qu'on le regarde)
-if (ACT.tab && !ACT.__homeK) { const t0 = ACT.tab; ACT.__homeK = 1; ACT.tab = function (el) { if (el && el.dataset && el.dataset.v === "home") S.homeKDirty = true; return t0.apply(this, arguments); }; }
+if (ACT.tab && !ACT.__homeK) { const t0 = ACT.tab; ACT.__homeK = 1; ACT.tab = function (el) { if (el && el.dataset && el.dataset.v === "home") S.homeKDirty = true; S.homeDayOpen = null; S.homeMove = null; return t0.apply(this, arguments); }; }
+// ---------- lot 3 (cahier du 29/12, § 5) : la cloche ----------
+// Elle ne s'ouvre que si on la touche : une feuille « À voir » monte avec ce qui attend ; une ligne ouvre la bonne page. Le chiffre rouge
+// part dès qu'on a ouvert la feuille. Une ligne touchée (ou « Tout marquer comme vu ») disparaît de la cloche, sur tous les appareils
+// (Store, synchronisé). Ce qui est réglé (aliment fini, séance rattrapée) disparaît tout seul. Jamais d'offre seule.
+// Sources : les aliments à finir vite (seulement si activé), la séance pas faite ; les autres domaines peuvent ajouter les leurs avec
+// une fonction homeBellMore(M) qui rend [{ id, ic, t, s, act: 'data-act="…" …' }] (ex. Amis : une demande d'ami, quand Amis sera ouvert).
+const homeBellSt = () => Object.assign({ vu: {}, fait: {} }, Store.get("homeBell", {}));
+function homeBellSave(st) { const old = Date.now() - 60 * 864e5; ["vu", "fait"].forEach(k => Object.keys(st[k]).forEach(id => { if (st[k][id] < old) delete st[k][id]; })); Store.set("homeBell", st); } // on oublie après 60 jours
+function homeBellItems(M) {
+  M = M || appMode(); const out = [], st = homeBellSt();
+  if (M !== "muscu") { let it = []; try { it = fgCfg().ac ? fridgeUrgent() : []; } catch (e) {}
+    it.slice(0, 5).forEach(i => { const d = expDays(i), w = d < 0 ? "date dépassée" : d === 0 ? "à finir aujourd'hui" : d === 1 ? "à finir demain" : `à finir dans ${d} jours`;
+      out.push({ id: `fin:${i.id || i.name}:${i.exp || ""}`, ic: typeof fgIcon === "function" ? fgIcon(i.name, i.cat) : "🥬", t: capFr(i.name), s: w, act: 'data-act="tab" data-v="fridge" data-sub="recettes" data-urgent="1"' }); }); }
+  if (M !== "nutri") { const m = homeMissed(); if (m) out.push({ id: `miss:${m.k}`, ic: "🏋️", t: `Séance de ${m.jour} pas faite`, s: "tu peux la rattraper", act: 'data-act="tab" data-v="workout"' }); }
+  if (typeof homeBellMore === "function") { try { out.push(...(homeBellMore(M) || [])); } catch (e) {} }
+  return out.filter(x => x && x.id && !st.fait[x.id]);
+}
+const homeBellNew = M => { const st = homeBellSt(); return homeBellItems(M).filter(x => !st.vu[x.id]).length; };
+function homeBellHTML(M) {
+  const n = homeBellNew(M);
+  return `<button class="ghost dsh-ib hbell" data-act="homeBell" aria-label="${n ? `À voir : ${n}` : "À voir"}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>${n ? `<span class="hbell-n" aria-hidden="true">${n > 9 ? "9+" : n}</span>` : ""}</button>`;
+}
+function homeBellSheet() {
+  const L = homeBellItems();
+  const rows = L.map(x => `<button class="hbl-r" data-act="homeBellGo" data-id="${esc(x.id)}"><span class="hbl-i" aria-hidden="true">${x.ic}</span><span class="grow"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></span><span class="hbl-c" aria-hidden="true">›</span></button>`).join("");
+  return `<div class="hbl"><h2>À voir</h2>${L.length ? `<div class="hbl-l">${rows}</div><button class="hbl-all" data-act="homeBellAll">Tout marquer comme vu</button>` : `<p class="hbl-0">Rien à voir pour l'instant.</p>`}</div>`;
+}
+Object.assign(ACT, {
+  homeBell: () => { // ouvrir = vu : le chiffre rouge part
+    const st = homeBellSt(), L = homeBellItems(); L.forEach(x => { st.vu[x.id] = Date.now(); }); homeBellSave(st);
+    openSheet(homeBellSheet); render();
+  },
+  homeBellGo: el => {
+    const id = el.dataset.id, x = homeBellItems().find(y => y.id === id); const st = homeBellSt(); st.fait[id] = Date.now(); homeBellSave(st);
+    closeSheet(); if (!x) return render();
+    const b = document.createElement("div"); b.innerHTML = `<button ${x.act}></button>`; const t = b.firstChild; const a = t.dataset.act;
+    if (ACT[a]) ACT[a](t); else render();
+  },
+  homeBellAll: () => { const st = homeBellSt(); homeBellItems().forEach(x => { st.fait[x.id] = Date.now(); }); homeBellSave(st); closeSheet(); render(); }
+});
+// ---------- lot 3 (cahier du 29/12, § 8) : toucher un jour ----------
+// Une bulle posée sous le jour, avec deux boutons. Rien ne bouge derrière ; toucher à côté la ferme (un fond transparent par-dessus
+// l'écran). Jour passé : la séance (une ligne par séance ou sport), les repas ; « Ajouter un repas », « Modifier la séance » (la page
+// qui existe, modifseance.js). Rien de noté : « Rien de noté ce jour-là », sans reproche ; « Ajouter un repas », « Ajouter une séance »
+// (la feuille « Noter une séance passée » de Progrès, sur ce jour). Jour à venir : la séance prévue, l'objectif du jour ; « Déplacer la
+// séance » (on touche le nouveau jour, puis « Déplacer » ; « Jambes passe à dimanche », Annuler), « Prévoir un repas ».
+// Déplacer = le type du jour (choix manuel du Journal) : l'ancien jour passe en repos, le nouveau en muscu ; Annuler remet les deux.
+const homeDayLong = k => { const d = parseKey(k); return `${JOURS_LONG[d.getDay()]} ${d.getDate()} ${MOIS_LONG[d.getMonth()].toLowerCase()}`; };
+const homeDayType = k => { try { return dayTypeInfo(k).type; } catch (e) { return "repos"; } };
+function homeDayRows(k, M) {
+  const R = [], tk = todayKey();
+  if (M !== "nutri") {
+    let rl = []; try { rl = recordLog(pgDone()).ev; } catch (e) {}
+    (homeIdx().by[k] || []).forEach(id => { const w = Store.get(id); if (!w) return;
+      const sets = (w.ex || []).reduce((n, e) => n + workSets(e).length, 0), rec = rl.filter(e => e.wid === id).length;
+      const min = w.end > w.start ? Math.round(sxDurMs(w, w.end) / 60000) : 0;
+      R.push({ k: "w", id, t: w.name, s: [min ? `${min} min` : "", `${sets} série${sets > 1 ? "s" : ""}`, rec ? `${rec} record${rec > 1 ? "s" : ""}` : ""].filter(Boolean).join(", "), act: `data-act="homeDayW" data-v="${esc(id)}"` }); });
+    ((day(k).acts) || []).forEach(a => R.push({ k: "a", t: a.type || "Sport", s: a.min ? `${a.min} min` : "" }));
+  }
+  if (M !== "muscu" && k <= tk && (day(k).entries || []).length) {
+    const T = dayTotals(k); R.push({ k: "n", t: `${nbFr(Math.round(T.kcal || 0))} kcal`, s: `${Math.round(T.p || 0)} g de protéines`, act: `data-act="homeDayJ" data-v="${k}"` });
+  }
+  if (k > tk) {
+    if (M !== "nutri" && homeDayType(k) === "muscu") { const nx = homeNextSession(), first = homeDayFirstPlan(k);
+      R.push({ k: "p", t: first && nx ? nx.name : "Séance prévue", s: first && nx && nx.min ? `prévue, environ ${nx.min} min` : "prévue", act: first && nx ? `data-act="homeSeaFold" data-v="${esc(nx.name)}"` : "" }); }
+    if (M !== "muscu") { let T = null; try { T = dayTargets(k); } catch (e) {} if (T && T.kcal) R.push({ k: "o", t: `${nbFr(Math.round(T.kcal))} kcal`, s: "objectif de ce jour-là", act: `data-act="homeDayJ" data-v="${k}"` }); }
+  }
+  return R;
+}
+// le premier jour de muscu à venir (aujourd'hui compris s'il n'y a rien de fait) : c'est lui qui porte la « prochaine séance »
+function homeDayFirstPlan(k) { const tk = todayKey(); for (let i = 0; i < 14; i++) { const x = addDays(tk, i); if ((homeIdx().by[x] || []).length) continue; if (homeDayType(x) === "muscu") return x === k; } return false; }
+function homeDayBubbleHTML(W, M) {
+  const k = S.homeDayOpen; if (!k || S.tab !== "home") return "";
+  const i = W.findIndex(d => d.k === k); if (i < 0) return "";
+  const tk = todayKey(), fut = k > tk, arrow = `style="--hdx:${((i + .5) / 7 * 100).toFixed(2)}%"`, bg = `<button class="hdb-bg" data-act="homeDayX" aria-label="Fermer" tabindex="-1"></button>`;
+  const btn = (lab, act, main) => `<button class="${main ? "hs2-go" : "hs2-sec"}" ${act}>${lab}</button>`;
+  const mv = S.homeMove && S.homeMove.from === k ? S.homeMove : null;
+  if (mv) { // déplacer : on touche le nouveau jour (seulement les jours à venir de la semaine affichée)
+    const nm = homeDayFirstPlan(k) && homeNextSession() ? homeNextSession().name : "la séance";
+    const days = W.map(d => { const ok = d.k > tk && d.k !== k; return `<button class="hdb-d${d.k === mv.to ? " on" : ""}${d.k === k ? " from" : ""}" data-act="homeMoveTo" data-v="${d.k}"${ok ? "" : " disabled"} aria-label="${esc(homeDayLong(d.k))}"><span>${d.l}</span><b>${d.n}</b></button>`; }).join("");
+    const taken = mv.to && homeDayType(mv.to) === "muscu";
+    return `${bg}<div class="hdb" role="dialog" aria-label="Déplacer ${esc(nm)}" ${arrow}><b class="hdb-t">Déplacer ${esc(nm)}</b><p class="hdb-s">${taken ? "Ce jour a déjà une séance : choisis-en un autre." : "Touche le nouveau jour."}</p><div class="hdb-w">${days}</div><div class="hdb-b">${btn("Annuler", 'data-act="homeMoveX"')}${btn("Déplacer", `data-act="homeMoveOk"${mv.to && !taken ? "" : " disabled"}`, true)}</div></div>`;
+  }
+  const R = homeDayRows(k, M);
+  const rows = R.length ? R.map(r => { const inner = `<span class="hdb-dot" data-k="${r.k}" aria-hidden="true"></span><span class="grow"><b>${esc(r.t)}</b>${r.s ? `<span>${esc(r.s)}</span>` : ""}</span>`;
+    return r.act ? `<button class="hdb-r" ${r.act}>${inner}<span class="hdb-c" aria-hidden="true">›</span></button>` : `<div class="hdb-r">${inner}</div>`; }).join("") : `<p class="hdb-s">${fut ? "Rien de prévu ce jour-là." : "Rien de noté ce jour-là."}</p>`;
+  const B = [], ws = R.filter(r => r.k === "w");
+  if (fut) {
+    if (M !== "nutri" && homeDayType(k) === "muscu") B.push(btn("Déplacer la séance", `data-act="homeMove" data-v="${k}"`, !B.length));
+    if (M !== "muscu") B.push(btn("Prévoir un repas", `data-act="homeDayAdd" data-v="${k}"`, !B.length));
+  } else {
+    if (M !== "muscu") B.push(btn("Ajouter un repas", `data-act="homeDayAdd" data-v="${k}"`, !R.length));
+    if (M !== "nutri" && !liveWorkout()) B.push(ws.length ? btn("Modifier la séance", `data-act="homeDayEdit" data-v="${esc(ws[0].id)}"`) : btn("Ajouter une séance", `data-act="homeDayPast" data-v="${k}"`, !R.length && !B.length));
+  }
+  return `${bg}<div class="hdb" role="dialog" aria-label="${esc(homeDayLong(k))}" ${arrow}><b class="hdb-t">${esc(capFr(homeDayLong(k)))}</b>${rows}${B.length ? `<div class="hdb-b">${B.join("")}</div>` : ""}</div>`;
+}
+function homeDaySet(k, t) { const d = clone(day(k)); if (t) d.dayType = t; else delete d.dayType; saveDay(k, d); }
+Object.assign(ACT, {
+  homeDayX: () => { S.homeDayOpen = null; S.homeMove = null; render(); },
+  homeDayW: el => { S.homeDayOpen = null; mfRead(el.dataset.v); },
+  homeDayEdit: el => { S.homeDayOpen = null; mfOpen(el.dataset.v); },
+  homeDayJ: el => { S.homeDayOpen = null; S.day = el.dataset.v; ACT.tab({ dataset: { v: "today" } }); },
+  homeDayAdd: el => { const k = el.dataset.v; S.homeDayOpen = null; S.day = k; ACT.tab({ dataset: { v: "today" } }); S.day = k; ACT.openAdd({ dataset: {} }); },
+  homeDayPast: el => { S.homeDayOpen = null; S.pastDay = el.dataset.v; render(); openSheet(pastSheet); },
+  homeMove: el => { S.homeMove = { from: el.dataset.v, to: null }; render(); },
+  homeMoveTo: el => { if (!S.homeMove || el.disabled) return; S.homeMove.to = el.dataset.v; render(); },
+  homeMoveX: () => { S.homeMove = null; render(); },
+  homeMoveOk: () => {
+    const m = S.homeMove; if (!m || !m.to) return;
+    if (homeDayType(m.to) === "muscu") return; // jour déjà pris : on en choisit un autre
+    const was = { [m.from]: day(m.from).dayType, [m.to]: day(m.to).dayType };
+    const nm = homeDayFirstPlan(m.from) && homeNextSession() ? homeNextSession().name : "La séance";
+    homeDaySet(m.from, "repos"); homeDaySet(m.to, "muscu");
+    S.homeMove = null; S.homeDayOpen = null; S.homeKDirty = true; render();
+    homeUndoToast(`${nm} passe à ${JOURS_LONG[parseKey(m.to).getDay()]}`, () => { Object.keys(was).forEach(k => homeDaySet(k, was[k])); });
+  }
+});
