@@ -123,14 +123,14 @@ function ppMesExosHTML() {
   const L = Object.values(ppData().ex).filter(ppKg).map(x => ({ x, n: x.ss.filter(s => s.date >= since).length })).filter(o => o.n).sort((a, b) => b.n - a.n || b.x.ss[b.x.ss.length - 1].date - a.x.ss[a.x.ss.length - 1].date).slice(0, 3);
   if (!L.length) return "";
   const rows = L.map(({ x }) => { const st = ppStat(x, per[0]);
-    return `<button class="pptr" data-act="ppEx" data-v="${esc(x.id)}" aria-label="${esc(getEx(x.id).name)}"><span class="ppn">${esc(getEx(x.id).name)}</span><span class="mut">${st.old == null ? "—" : fmtKg(uWVal(st.old))}</span><b>${fmtKg(uWVal(st.cur))}</b><span>${ppGapHTML(x, st.d)}</span></button>`; }).join("");
+    return `<button class="pptr" data-act="ppEx" data-v="${esc(x.id)}" aria-label="${esc(getEx(x.id).name)}"><span class="ppn ppfit">${esc(getEx(x.id).name)}</span><span class="mut">${st.old == null ? "—" : fmtKg(uWVal(st.old))}</span><b>${fmtKg(uWVal(st.cur))}</b><span>${ppGapHTML(x, st.d)}</span></button>`; }).join("");
   return `<div class="card pptab"><div class="row between"><h2>Mes exercices</h2><label class="ppper">${per[1]} ▾<select data-ppper="1" aria-label="Période">${PP_PER.map(([k, l]) => `<option value="${k}" ${k === per[0] ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
     <div class="pptr pptrh xs mut"><span></span><span>Avant</span><span>Auj.</span><span></span></div>${rows}</div>`;
 }
 const ppAllBtnHTML = () => `<button class="ppall" data-act="ppProgres">Tous mes progrès</button>`;
 // « Mes informations » : des cases qu'on touche pour les changer ; chaque case ouvre la même page qu'avant
 function ppInfosHTML() {
-  const p = profile(), m = pfMode(), cells = [], c = (l, v, act, av, o) => cells.push(`<button class="ppinfo" data-act="${act}"${av != null ? ` data-v="${esc(av)}"` : ""}${o ? ` data-o="${o}"` : ""}><span class="mut">${l}</span><b>${esc(v)}</b></button>`);
+  const p = profile(), m = pfMode(), cells = [], c = (l, v, act, av, o) => cells.push(`<button class="ppinfo" data-act="${act}"${av != null ? ` data-v="${esc(av)}"` : ""}${o ? ` data-o="${o}"` : ""}><span class="mut ppfit">${l}</span><b class="ppfit">${esc(v)}</b></button>`);
   c("Âge", p.age ? `${p.age} ans` : "À remplir", "rgTo", "infos", "age");
   c("Taille", p.height ? `${rgNum(p.height)} cm` : "À remplir", "rgTo", "infos", "taille");
   if (m !== "nutri") {
@@ -179,7 +179,7 @@ function ppForceList() {
 }
 function ppForceRowHTML(x) {
   const st = ppStat(x, ppPer(S.ppPer)[0]), n = getEx(x.id).name;
-  return `<button class="card ppxrow" data-act="ppEx" data-v="${esc(x.id)}" aria-label="${esc(n)}"><span class="pptwo"><span class="ppn">${esc(n)}</span><span class="ppv"><b>${esc(ppVal(x))}</b>${ppGapHTML(x, st.d)}</span></span>${ppSpark(st.pts)}<span class="mut ppchev" aria-hidden="true">›</span></button>`;
+  return `<button class="card ppxrow" data-act="ppEx" data-v="${esc(x.id)}" aria-label="${esc(n)}"><span class="pptwo"><span class="ppn ppfit">${esc(n)}</span><span class="ppv"><b>${esc(ppVal(x))}</b>${ppGapHTML(x, st.d)}</span></span>${ppSpark(st.pts)}<span class="mut ppchev" aria-hidden="true">›</span></button>`;
 }
 function ppForceListHTML() {
   const L = ppForceList(), n = S.ppMore || PP_PAGE;
@@ -326,7 +326,7 @@ Object.assign(ACT, {
   ppRecs: el => ppGoEx(el.dataset.v, "exrec"),
   ppPlus: el => ppGoEx(el.dataset.v, "explus"),
   ppCourbe: el => ppGoEx(el.dataset.v, "excourbe"),
-  ppSheet: el => { const id = el.dataset.v; S.bodyEx = id; S.exTab = "hist"; openSheet(exMuscleSheet(id)); } // la feuille de l'exercice, onglet Historique
+  ppSheet: el => { const id = el.dataset.v; S.bodyEx = id; const f = exMuscleSheet(id); S.exTab = "hist"; openSheet(f); } // la feuille de l'exercice, onglet Historique
 });
 // toucher un exercice (records, liste d'avant…) ouvre la page « Un exercice »
 ACT.pgEx = el => ACT.ppEx(el);
@@ -338,7 +338,10 @@ document.addEventListener("input", ev => { const el = ev.target; if (!el || !el.
 if (typeof swipeGo === "function") (function () { const sg = swipeGo;
   swipeGo = function (dir) { if (dir < 0 && S.tab === "progress" && S.progSub && PP_SUBS[S.progSub]) { (S.progSub === "ex" ? ACT.ppExBack : ACT.ppUp)(); return; } return sg.apply(this, arguments); }; })();
 // un mot trop long rapetisse, il n'est jamais coupé (après la traduction)
-function ppFit(root = document) { root.querySelectorAll(".ppfit").forEach(el => { el.style.fontSize = ""; let f = parseFloat(getComputedStyle(el).fontSize), i = 0; while (el.scrollWidth > el.clientWidth + 1 && f > 11 && i++ < 30) { f -= 1; el.style.fontSize = f + "px"; } }); }
+function ppFit(root = document) {
+  root.querySelectorAll(".pptabs").forEach(t => { const bs = [...t.children]; bs.forEach(b => { b.style.fontSize = ""; }); let f = parseFloat(getComputedStyle(bs[0] || t).fontSize), i = 0;
+    while (t.scrollWidth > t.clientWidth + 1 && f > 14 && i++ < 30) { f -= 1; bs.forEach(b => { b.style.fontSize = f + "px"; }); } });
+  root.querySelectorAll(".ppfit").forEach(el => { el.style.fontSize = ""; let f = parseFloat(getComputedStyle(el).fontSize), i = 0; while (el.scrollWidth > el.clientWidth + 1 && f > 11 && i++ < 30) { f -= 1; el.style.fontSize = f + "px"; } }); }
 (function () { const r0 = render; render = function () { const out = r0.apply(this, arguments); if (S.tab === "profile" || S.tab === "progress") requestAnimationFrame(() => ppFit()); return out; }; })();
 if (typeof window !== "undefined") window.addEventListener("resize", () => { if (S.tab === "profile" || S.tab === "progress") ppFit(); });
 // la carte foncée du profil : la bonne nouvelle de la semaine (comme avant), sinon les trois cases

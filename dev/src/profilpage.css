@@ -32,7 +32,7 @@ html.dark .ppchips button.on{background:var(--u-accent,var(--accent));color:#fff
 .ppper{position:relative;color:var(--mut);font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center}
 .ppper select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .pptr{border-radius:0;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr) 52px 52px 52px;align-items:center;gap:6px;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--txt);text-align:right;font:inherit;padding:0;cursor:pointer}
-.pptr .ppn{text-align:left;font-weight:700;overflow-wrap:anywhere;padding:6px 0}
+.pptr .ppn{text-align:left;font-weight:700;overflow-wrap:normal;padding:6px 0;overflow:hidden}
 .pptrh{min-height:32px;cursor:default;border-top:0}
 .ppgap{color:var(--fn-up,#1f7a6f);font-weight:700;font-size:14px;margin-left:6px;white-space:nowrap}
 .ppgap.dn{color:var(--fn-down,var(--mut))}
@@ -42,12 +42,12 @@ html.dark .ppchips button.on{background:var(--u-accent,var(--accent));color:#fff
 .ppinfos{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding-top:4px;padding-bottom:4px}
 .ppinfo{border-radius:0;box-shadow:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--txt);padding:12px 0;min-height:60px;font:inherit;cursor:pointer;min-width:0}
 .ppinfo span{font-size:14px}
-.ppinfo b{font-size:16px;overflow-wrap:anywhere}
+.ppinfo b,.ppinfo span{max-width:100%;overflow:hidden}.ppinfo b{font-size:16px;overflow-wrap:normal}
 .ppinfos .ppinfo:nth-last-child(-n+2){border-bottom:0}
 .ppmode{margin-top:0}
 /* Mes progrès */
 .pptabs{display:flex;gap:16px;align-items:flex-end;overflow:hidden}
-.pptabs button{background:transparent;border:0;padding:0 0 8px;font:inherit;font-size:30px;font-weight:800;color:var(--mut);opacity:.6;position:relative;min-height:44px;white-space:nowrap;cursor:pointer;flex:0 1 auto;min-width:0}
+.pptabs button{background:transparent;border:0;padding:0 0 8px;font:inherit;font-size:30px;font-weight:800;color:var(--mut);opacity:.6;position:relative;min-height:44px;white-space:nowrap;cursor:pointer;flex:none}
 .pptabs button.on{color:var(--title,var(--txt));opacity:1}
 .pptabs button.on::after{content:"";position:absolute;left:0;bottom:0;width:44px;height:4px;border-radius:2px;background:var(--title,var(--txt))}
 .pptitle{margin:0}
@@ -62,7 +62,7 @@ html.dark .ppchips button.on{background:var(--u-accent,var(--accent));color:#fff
 .ppxrow,.ppdet{display:flex;align-items:center;gap:10px;width:100%;border:0;text-align:left;font:inherit;color:var(--txt);cursor:pointer;min-height:76px}
 div.ppdet{cursor:default}
 .ppxrow + .ppxrow{margin-top:-2px}
-.ppn{font-weight:700;overflow-wrap:anywhere}
+.ppn{font-weight:700;overflow-wrap:normal;max-width:100%;overflow:hidden}
 .ppv{display:flex;align-items:baseline;flex-wrap:wrap}
 .ppv b{font-size:26px;line-height:1.15}
 .ppspark,.ppbars{width:110px;height:40px;flex:none}
