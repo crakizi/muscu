@@ -98,3 +98,16 @@ test('coches dans le désordre puis charge changée : toujours en montant, sans 
   for (const a of [40, 60, 82.5, 100, 140]) for (const k of [0, 1, 2]) for (const b of [40, 60, 90, 120, 200]) { const L = (j(`T(['bench_press'], P()); C(0, ${a}); MTX.tick(0, ${k}); C(0, ${b}); (X(0).L || []).map(l => l.w)`) as number[]); L.forEach((w, i) => assert.ok(!i || w > L[i - 1], `${a} ${k} ${b} : ${L}`)); }
 });
 test('« Tous les gros » : trap bar, T-bar, barre épaisse, log', () => { for (const n of ['Soulevé de terre (trap bar)', 'Rowing T-bar (landmine)', 'Glute drive (machine)', 'Rowing machine iso-latéral', 'Rowing haut, coudes ouverts (machine)', 'Soulevé de terre barre épaisse (axle)', 'Développé log (rondin)']) assert.equal(j(`mtGros(N(${JSON.stringify(n)}))`), true, n); });
+test('modifier une ligne : elle garde son rang, s\'arrête un cran avant ses voisines, « Retirer » enlève la bonne', () => {
+  const f = (av: string, k: number, d: number, n = 10) => j(`T(['bench_press'], P()); C(0, 82.5); ${av}; S.mtI = 0; S.mtK = ${k}; for (let z = 0; z < ${n}; z++) ACT.mtStep({ dataset: { f: 'w', v: '${d}' } }); X(0).L.map(l => (l.on ? '✓' : '') + l.n)`);
+  assert.deepEqual(f('', 0, 1), ['57,5', '60', '70']); assert.deepEqual(f('', 1, 1), ['40', '67,5', '70']); assert.deepEqual(f('', 2, -1), ['40', '60', '62,5']);
+  assert.deepEqual(f('', 2, 1), ['40', '60', '80']); assert.deepEqual(f('', 0, -1), ['20', '60', '70']);
+  assert.deepEqual(f('MTX.tick(0, 0); MTX.tick(0, 1)', 1, -1), ['✓40', '✓42,5', '70']); assert.deepEqual(f('MTX.tick(0, 0)', 0, 1), ['✓57,5', '60', '70']);
+  const L = "X(0).L.map(l => l.n)"; // l'iPhone envoie la charge voulue : même règle
+  assert.deepEqual(j(`T(['bench_press'], P()); C(0, 82.5); MTX.set(0, 0, 65, 10); const a = ${L}; MTX.rm(0, 0); [a, ${L}]`), [['57,5', '60', '70'], ['60', '70']]);
+  assert.deepEqual(j(`T(['bench_press'], P({ xRampK: { bench_press: { t: 82.5, L: [[40, 8], [41, 5], [42, 3]] } } })); C(0, 82.5); MTX.set(0, 1, 60, 4); X(0).L.map(l => l.n + ' × ' + l.r)`), ['40 × 8', '41 × 4', '42 × 3'], 'pas de place : la charge reste');
+  for (const u of ['kg', 'lb']) for (const top of [40, 60, 82.5, 140]) for (const k of [0, 1, 2]) for (const v of [1, 30, 55, 90, 400]) {
+    const r = j(`(() => { T(['bench_press'], P({ uW: '${u}' })); C(0, ${top}); const a = X(0).L; if (!a || !a[${k}]) return null; MTX.set(0, ${k}, ${v}, 7); const b = X(0).L; return [a.length, b.map(l => l.w), b[${k}].r, a.every((l, i) => i === ${k} || l.w === b[i].w)]; })()`);
+    if (r) { assert.equal(r[1].length, r[0]); assert.equal(r[2], 7); assert.ok(r[3], 'les voisines ne bougent pas'); r[1].forEach((w: number, i: number) => assert.ok(!i || w > r[1][i - 1], `${u} ${top} ${k} ${v} : ${r[1]}`)); }
+  }
+});

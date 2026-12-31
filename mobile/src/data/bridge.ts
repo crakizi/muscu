@@ -57,7 +57,7 @@ export type LiveEx = {
 export type PdEx = { put: boolean; tag: boolean; later: string; book: boolean; next: { txt: string; why: string } | null; sep: { name: string; min: number } | null };
 export type PdDone = { t: string; undo: boolean } | null; // ce qui vient d'être fait, et s'il y a un « Annuler » (gardé dans la page web)
 // la montée en charge, déjà calculée par l'app web (MTX.ex, dev/src/monteevue.js) ; v, st, lo, hi : dans l'unité affichée
-export type RuRow = { w: number; v: number; n: string; t: string; r: number; on: boolean; out: number[] | null; side: string };
+export type RuRow = { w: number; v: number; lo?: number; hi?: number; n: string; t: string; r: number; on: boolean; out: number[] | null; side: string };
 export type RuEx = { none: string } | { none?: undefined; open: boolean; vu: boolean; top: string; txt: string; u: string; kept: boolean; st: number; lo: number; hi: number; say: string; L: RuRow[] };
 export type PdMenu = { ru?: { t: string; s: string } | null; later: string | null; db: { id: string; name: string; kg: number | null; t: string } | null };
 export type PdIdeas = { i: number; id: string; name: string; lieu: string; rows: { id: string; name: string; img: string | null; t: string }[] };

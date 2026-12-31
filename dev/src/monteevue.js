@@ -77,9 +77,12 @@ function mtEx(w, i, xr) {
   const b = mtBase(w, i, xr); if (!b) return null; const R = mtRu(b.e); if (R.off || (!mtMine(R) && !mtPick(w, i))) return null;
   const L = mtList(b), top = svWTxt(b.top), eq = b.X.eq, B = b.X.wb > 0 ? mtShow(b.X.wb) : 0, st = eq === "halteres" ? (svLb() ? 5 : 2) : mtShow(b.X.step);
   if (!L.length) return { none: `${top}, ${B ? "c'est presque la barre vide" : "c'est léger"}. Commence directement.` };
-  return { open: !!R.open, vu: profile().xRampVu === true, top, txt: L.map(x => mtNum(x.w)).join(" · "), u: svLb() ? "lb" : "kg", kept: !!mtGard(b), st, lo: B || st, hi: Math.round((mtShow(b.top) - st) * 100) / 100, // un cran avant la charge du jour
-    say: mtSay(L.length, top), L: L.map(x => mtLine(b, x)) };
+  // chaque ligne a ses bornes : un cran après la précédente, un cran avant la suivante. Elle garde ainsi son rang, et « modifier » change toujours la bonne
+  const lo = B || st, hi = mt2(mtShow(b.top) - st), N = L.map(x => mtLine(b, x)); N.forEach((x, k) => { x.lo = k ? Math.max(lo, mt2(N[k - 1].v + st)) : lo; x.hi = k < N.length - 1 ? Math.min(hi, mt2(N[k + 1].v - st)) : hi; });
+  return { open: !!R.open, vu: profile().xRampVu === true, top, txt: L.map(x => mtNum(x.w)).join(" · "), u: svLb() ? "lb" : "kg", kept: !!mtGard(b), st, lo, hi, // un cran avant la charge du jour
+    say: mtSay(L.length, top), L: N };
 }
+const mt2 = v => Math.round(v * 100) / 100, mtBorne = (x, v) => (x.lo > x.hi ? x.v : Math.min(x.hi, Math.max(x.lo, v))); // pas de place entre ses voisines : elle ne bouge pas
 const mtSay = (n, top) => (n === 1 ? `Une série légère pour préparer tes muscles avant ${top}. Elle ne compte pas dans ton volume.` : `${["", "", "Deux", "Trois", "Quatre"][n] || "Quelques"} séries légères pour préparer tes muscles avant ${top}. Elles ne comptent pas dans ton volume.`);
 // première ligne du menu ⋯ : la remettre après l'avoir cachée, ou en mettre une sur un autre exercice
 function mtMenu(w, i) {
@@ -105,7 +108,7 @@ const MTX = {
   // rend « true » quand la ligne vient d'être cochée : le petit repos peut partir
   tick(i, k) { let on = false; const ok = mtFix(i, k, false, (R, l) => { if (l.on) delete R.D[l.j]; else { R.D[l.j] = [l.w, l.r]; on = true; } }); if (ok && on && typeof wResume === "function") wResume(); render(); return on; },
   // charge dans l'unité affichée ; pour aujourd'hui seulement
-  set(i, k, v, r) { const w = liveWorkout(), V = w && mtEx(w, i), ok = !!V && !V.none && mtFix(i, k, true, (R, l) => { const kg = +v === V.L[k].v ? l.w : mtKg(l.on ? +v || 0 : Math.min(V.hi, +v || 0)), x = [kg > 0 ? kg : l.w, Math.max(1, Math.min(30, Math.round(+r) || 1))]; if (l.on) R.D[l.j] = x; else R.E[l.j] = x; }); render(); return ok; },
+  set(i, k, v, r) { const w = liveWorkout(), V = w && mtEx(w, i), ok = !!V && !V.none && mtFix(i, k, true, (R, l) => { const L = V.L[k], n = +v > 0 ? mtBorne(L, +v) : L.v, kg = +v === L.v || n === L.v ? l.w : mtKg(n), x = [kg > 0 ? kg : l.w, Math.max(1, Math.min(30, Math.round(+r) || 1))]; if (l.on) R.D[l.j] = x; else R.E[l.j] = x; }); render(); return ok; },
   // la liste retient la charge du jour où elle est gardée ; les lignes cochées suivent leur nouveau rang
   keep(i) {
     const w = liveWorkout(), b = mtBase(w, i); if (!b) return false; const V = mtList(b), L = V.filter(x => mtSous([x.w], b.top)), old = profile().xRampK || null, ru0 = mtOld(i); if (!L.length) return false;
@@ -137,7 +140,7 @@ const mtRang = k => (k === 0 ? "1re série de montée" : `${k + 1}e série de mo
 function mtEditSheet() {
   const R = mtCur(), x = R && R.L && R.L[S.mtK]; if (!x) return ""; const st = (a, d, off, l) => `<button data-act="mtStep" data-f="${a}" data-v="${d}" ${off ? "disabled" : ""} aria-label="${l}">${d > 0 ? "+" : "−"}</button>`;
   return `<div class="pdm pdlow" data-u="muscu"><h2>${mtRang(S.mtK)}</h2>
-    <div class="pdset xme"><b class="grow">Charge</b>${st("w", -1, x.v <= R.lo, "Moins lourd")}<span>${esc(x.t)}</span>${st("w", 1, x.v + R.st > R.hi + 1e-6, "Plus lourd")}</div><div class="pdset xme"><b class="grow">Reps</b>${st("r", -1, x.r <= 1, "Moins de reps")}<span>${x.r}</span>${st("r", 1, x.r >= 30, "Plus de reps")}</div>
+    <div class="pdset xme"><b class="grow">Charge</b>${st("w", -1, x.v <= x.lo, "Moins lourd")}<span>${esc(x.t)}</span>${st("w", 1, x.v + R.st > x.hi + 1e-6, "Plus lourd")}</div><div class="pdset xme"><b class="grow">Reps</b>${st("r", -1, x.r <= 1, "Moins de reps")}<span>${x.r}</span>${st("r", 1, x.r >= 30, "Plus de reps")}</div>
     <p class="xmo">Pour aujourd'hui seulement, sauf si tu les gardes.</p><button class="pdgo" data-act="mtKeep">Garder pour les prochaines fois</button><div class="wutwo"><button class="pdlink" data-act="mtRm">Retirer</button>${R.kept ? `<button class="pdlink" data-act="mtCalcul">Reprendre le calcul de l'appli</button>` : ""}</div></div>`;
 }
 // message avec « Annuler » (et « Ne plus la montrer »)
@@ -151,7 +154,7 @@ Object.assign(ACT, {
   mtNever: () => { S.svUndo = null; closeSheet(); rgSave("la montée en charge n'est plus proposée", { xRamp: false }); },
   mtTick: el => { const i = +el.dataset.i, e = (liveWorkout() || { ex: [] }).ex[i]; if (e && MTX.tick(i, +el.dataset.r)) { if (typeof sndSetDone === "function") sndSetDone(); /* même son et même vibration qu'une série */ restOnCheck(e.id, true); } },
   mtEdit: el => { S.mtI = +el.dataset.i; S.mtK = +el.dataset.r; if (svSt().focus) svClose(); openSheet(mtEditSheet); },
-  mtStep: el => { const R = mtCur(), x = R && R.L && R.L[S.mtK], d = +el.dataset.v; if (!x) return; const v = el.dataset.f === "w" ? Math.min(R.hi, Math.max(R.lo, Math.round((x.v + d * R.st) * 100) / 100)) : x.v; MTX.set(S.mtI, S.mtK, v, el.dataset.f === "r" ? x.r + d : x.r); renderSheet(); },
+  mtStep: el => { const R = mtCur(), x = R && R.L && R.L[S.mtK], d = +el.dataset.v; if (!x) return; const v = el.dataset.f === "w" ? mtBorne(x, mt2(x.v + d * R.st)) : x.v; MTX.set(S.mtI, S.mtK, v, el.dataset.f === "r" ? x.r + d : x.r); renderSheet(); },
   mtKeep: () => { closeSheet(); if (MTX.keep(S.mtI)) mtMsg("Gardé pour les prochaines fois"); },
   mtCalcul: () => { closeSheet(); if (MTX.calc(S.mtI)) mtMsg("Calcul de l'appli remis"); },
   mtRm: () => { closeSheet(); if (MTX.rm(S.mtI, S.mtK)) mtMsg("Série de montée retirée"); },

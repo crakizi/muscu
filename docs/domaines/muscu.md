@@ -1015,6 +1015,7 @@ _Décidé par Vuthy sur maquettes. Éteint au départ : pour les autres, rien ne
 - Barre supposée (`mtBarSup`, le catalogue ne la nomme pas) : ignorée quand la charge du jour ne la dépasse pas (curl à 15 kg avec une petite barre), pour la montée comme pour les séries d'échauffement mises à la main.
 - « Noter mes reps en réserve » : sans l'image de pile. Page d'essai : pas de coches, et un interrupteur « Proposer la montée en charge » en plus.
 - Modifier : un lien « Reprendre le calcul de l'appli » en plus, quand une liste gardée sert.
+- Modifier : « + » et « − » s'arrêtent un cran avant la ligne voisine (et un cran avant la charge du jour) ; une ligne garde donc toujours son rang.
 
 **Pas fait** : Tempo, Pourcentage de ton max, Points de force. Aucune maquette ne dit où les montrer dans la séance : ils ne sont pas dans les réglages (Q107 à Q109).
 - **Tests** : `effort.test.ts`, `montee.test.ts`, `monteevue.test.ts` (règles simplifiées), `monteereel.test.ts` (**toute l'app web avec le vrai catalogue**, par `dev/tools/banc-web.cjs`, sans navigateur). `dev/testexpert.py` est écrit mais **jamais lancé**.
