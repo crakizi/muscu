@@ -58,8 +58,8 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | Q94 | 25/12 | Cuisine | « Nouvelle préparation » (en bas de Ma semaine) et « Nouvelles idées » (Explorer) : la nouvelle place te va, ou tu les veux ailleurs ? | `cuisine.md` § 14 |
 | Q95 | 25/12 | Cuisine | Petite animation d'explication à la 1re ouverture de chaque onglet : où et comment (plus tard, pas urgent) ? | `cuisine.md` § 14 |
 | Q102 | 18/12 | Langues | Ton de l'app dans chaque pays : tutoiement ou vouvoiement, et dose d'humour. Réponse après la recherche « Langue native par pays », avec 2-3 maquettes par langue (l'anglais n'a pas cette question). Aujourd'hui : tutoiement en espagnol, allemand et italien, en ligne depuis le 28/12 (V496) | `superpowers/specs/2026-12-17-langues-design.md` |
-| Q103 | 31/12 | Accueil | Eau : plus d'eau à boire les jours de séance (objectif 2 L + 0,5 L) ou toujours 2 L ? | `accueil.md` § 2 quater |
-| Q104 | 31/12 | Accueil | Eau : les boissons notées dans le Journal (thé, café, jus) comptent-elles dans l'eau du jour ? (conseillé : non pour l'instant, seulement l'eau ajoutée) | `accueil.md` § 2 quater |
+| Q105 | 31/12 | Accueil | Eau : plus d'eau à boire les jours de séance (objectif 2 L + 0,5 L) ou toujours 2 L ? | `accueil.md` § 2 quater |
+| Q106 | 31/12 | Accueil | Eau : les boissons notées dans le Journal (thé, café, jus) comptent-elles dans l'eau du jour ? (conseillé : non pour l'instant, seulement l'eau ajoutée) | `accueil.md` § 2 quater |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 

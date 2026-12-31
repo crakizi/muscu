@@ -2,14 +2,15 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
-## 31/12/2026 — Accueil : corrections du lot 3 après relecture (branche `claude/accueil-3-corrections`, **prêt, à vérifier**)
+## 31/12/2026 — Accueil : corrections du lot 3 après relecture (branche `claude/accueil-3-corrections`, **en ligne**, version `1798694040`)
+- **Contrôle de la Coordination** : relu par un autre agent (22 points, tous corrigés), puis corrections relues. Tests : accueil 88 + 57 + 62 + 114 + 96, mode 52, stats 102, frigo 281, profil 101, réglages 99, couleurs 38, pendant 123, fin de séance 117, noms 56, repos 17, semaine 42, langues 48, scénarios 83/83, hors ligne. Questions de l'eau renumérotées Q105 et Q106 (Q103 était déjà pris).
 - **Cloche** : absente quand il n'y a rien à voir ; les aliments déjà vus ne cachent plus les suivants ; un aliment vu à l'avance revient le jour où il faut le finir ; 44 px à toucher.
 - **Déplacer une séance** : proposé seulement si l'Accueil proposera vraiment la séance au jour annoncé (programme dans l'ordre, un jour libre, sans sauter par-dessus une autre séance). Pas en jours fixes.
 - **Bulle d'un jour** : la séance prévue ouvre ses exercices ; aujourd'hui dit la séance prévue ou en cours ; un repas déjà prévu se voit ; « Voir le Journal » quand aucun repas n'est noté ; Échap la ferme. Après un repas ajouté à un autre jour, Nutrition s'ouvre sur aujourd'hui.
 - **Stats** : le poids n'est plus jamais inventé et suit l'unité du corps ; l'eau s'écrit 0,25 L ou 0,75 L ; « Rangement d'origine » ; Nutrition seule a son propre rangement ; glisser reste visible et ignore un deuxième doigt.
 - **Pour les autres domaines** : `theme.js`, l'Accueil attend aussi la fin d'un glissement (`S.dragging`) avant de se redessiner. `teststats.py` suit la ligne « Santé » des Réglages.
 
-## 31/12/2026 — Accueil : nouvel accueil, lot 3 (branche `claude/accueil-2`, **prêt, à vérifier**)
+## 31/12/2026 — Accueil : nouvel accueil, lot 3 (branche `claude/accueil-2`, **en ligne**, version `1798694040`)
 - **La cloche** : elle ne s'ouvre que si on la touche ; « À voir » liste les aliments à finir vite (si l'alerte du frigo est activée) et la séance pas faite. Le chiffre rouge part dès qu'on l'ouvre ; une ligne touchée ouvre sa page et disparaît partout (gardé dans le Store, synchro). Les autres domaines peuvent y ajouter leurs lignes (`homeBellMore`).
 - **Toucher un jour** : une bulle sous le jour, deux boutons au plus. Jour passé : séances, sports, repas ; « Ajouter un repas » (feuille d'ajout sur ce jour), « Modifier la séance ». Rien de noté : « Rien de noté ce jour-là. », sans reproche. Jour à venir : séance prévue, objectif ; « Déplacer la séance » (puis « Jambes passe à dimanche », Annuler), « Prévoir un repas ». Un jour déjà pris est refusé.
 - **Les stats** : pas, calories brûlées, eau au départ ; chaque case ouvre sa feuille ; « Mettre une autre stat à la place » ; page Stats du jour : « Sur ton accueil » / « Les autres », glisser ou Monter / Descendre. **L'eau** est nouvelle (+ 250 ml, + 500 ml, Annuler le dernier, 2 L).
