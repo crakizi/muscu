@@ -18,7 +18,7 @@ const REST = { end: 0, total: 0, exId: null, iv: null };
 // gros (polyarticulaire) ou petit (isolation) ; une variante créée suit son exercice d'origine, sauf le pull-over (isolation)
 function restClass(exId) {
   if (COMPOUND.has(exId)) return "gros";
-  const x = getEx(exId); if (x && x.parent && COMPOUND.has(x.parent) && !/pull-?over/i.test(x.name || "")) return "gros";
+  const x = getEx(exId); if (x && x.parent && COMPOUND.has(x.parent) && !/pull-?over/i.test(exNomCalc(x))) return "gros";
   return "petit";
 }
 const restBaseOf = exId => restCfg()[restClass(exId)];
@@ -98,7 +98,7 @@ const BAR_LABEL = { barre: "barre", ez: "barre EZ", smith: "barre Smith" };
 // type de barre d'un exercice (variantes comprises) d'après son identifiant, son nom et sa photo
 function barOf(exId) {
   const x = getEx(exId); if (!x) return null;
-  const img = (typeof exImgOf === "function" ? exImgOf(exId) : "") || "", t = `${exId} ${x.name || ""} ${img}`;
+  const img = (typeof exImgOf === "function" ? exImgOf(exId) : "") || "", t = `${exId} ${exNomCalc(x)} ${img}`;
   if (/smith/i.test(t)) return "smith";
   if (/(^|[^a-z])ez([^a-z]|$)/i.test(t)) return "ez";
   if (BARBELL.has(exId) || /barbell/i.test(img)) return "barre";

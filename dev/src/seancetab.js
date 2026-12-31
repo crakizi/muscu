@@ -18,7 +18,7 @@ function svLastFull(all, exId, exclude, routine) {
 }
 function svEqOf(id) {
   const x = getEx(id) || {}, e = (typeof EX_EQ !== "undefined" && EX_EQ[id]) || x.eq || null; if (e && e !== "autre") return e;
-  const t = (x.name || "") + " " + id; if (/halt[eè]re|dumbbell|(^|_)db_/i.test(t)) return "halteres"; if (/poulie|c[aâ]ble|cable/i.test(t)) return "poulie";
+  const t = exNomCalc(x) + " " + id; if (/halt[eè]re|dumbbell|(^|_)db_/i.test(t)) return "halteres"; if (/poulie|c[aâ]ble|cable/i.test(t)) return "poulie";
   if (/smith/i.test(t)) return "barre"; if (/machine|presse/i.test(t)) return "machine"; if (typeof barOf === "function" && barOf(id)) return "barre"; return e;
 }
 function svSibOf(all, exId, exclude) {

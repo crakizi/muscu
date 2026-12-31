@@ -162,7 +162,7 @@ const MEALS = ["Petit-déj", "Déjeuner", "Collation", "Dîner"];
 // ===================== SÉANCES =====================
 const program = () => { const d = Store.get("program", {}); return d.only ? Object.assign({}, clone(d.templates || {}), { "Séance libre": { warmup: false, ex: [] } }) : Object.assign({}, clone(PROGRAM_DEFAULT), d.templates || {}); };
 const customEx = () => Store.get("program", {}).customEx || {};
-const getEx = id => EX[id] || customEx()[id] || { id, name: id, cat: "Autre", prim: [], sec: [], focus: [] };
+const getEx = id => EX[id] || exNomme(customEx()[id]) || { id, name: id, cat: "Autre", prim: [], sec: [], focus: [] };
 const repRangeBase = id => (Store.get("program", {}).ranges || {})[id] || [6, 8];
 // bloc 2 (progs.js) : la séance du programme peut avoir sa fourchette, et « Progressif » la décale chaque semaine
 const repRange = id => [].concat(typeof progRangeOf === "function" ? progRangeOf(id, repRangeBase(id)) : repRangeBase(id)).map(x => +x || 0); // toujours des nombres

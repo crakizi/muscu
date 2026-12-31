@@ -52,7 +52,7 @@ function msaResHTML(a) {
   const { items, stats } = exAddData(), sel = new Set(a.ex), q = (a.q || "").trim();
   const tous = exSearch(items, { q, tab: "all" }, stats), res = q ? tous.slice(0, 40) : items.filter(x => sel.has(x.id)).concat(tous.filter(x => !sel.has(x.id)).slice(0, 30));
   if (!res.length) return `<p class="sm mut" style="margin:14px 2px">Aucun exercice trouvé. Tu peux le créer avec « + Créer un exercice ».</p>`;
-  return res.map(x => { const o = sel.has(x.id); return `<button class="msarow msaex${o ? "" : " off"}" role="checkbox" aria-checked="${o}" data-act="msaExTog" data-v="${esc(x.id)}"><span class="grow"><b>${esc(x.name)}</b>${x.sub ? `<span class="msx">${esc(x.sub)}</span>` : ""}</span><span class="mschk" aria-hidden="true">${o ? MS_COCHE : ""}</span></button>`; }).join("");
+  return res.map(x => { const o = sel.has(x.id); return `<button class="msarow msaex${o ? "" : " off"}" role="checkbox" aria-checked="${o}" data-act="msaExTog" data-v="${esc(x.id)}"><span class="grow"><b>${esc(x.name)}</b></span><span class="mschk" aria-hidden="true">${o ? MS_COCHE : ""}</span></button>`; }).join("");
 }
 function msaExosHTML(a) {
   const n = salleExNoms(a.ex).length;

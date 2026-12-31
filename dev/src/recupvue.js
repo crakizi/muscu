@@ -37,10 +37,12 @@ const recupKg = kg => (typeof UNI !== "undefined" && typeof uW === "function" ? 
 const recupNum = x => String(Math.round(x * 100) / 100).replace(".", ",");
 
 // ---------- règles qui touchent les données de l'app (exercices, séances déjà là) ----------
-// tous les exercices qu'on peut proposer (les nôtres, le catalogue, les perso, les variantes) ; index des noms exacts (FR, EN, synonymes)
+// tous les exercices qu'on peut proposer (les nôtres, le catalogue, les perso, les variantes) ; index des noms exacts (FR, EN, synonymes, anciens noms)
 function recupItems() {
   if (S.impItems) return S.impItems; const items = typeof exPickItems === "function" ? exPickItems() : Object.values(EX), idx = {};
   items.forEach(x => [x.name, ...(x.en || []), ...(x.syn || [])].forEach(n => { const k = IMP.norm(n); if (k && !(k in idx)) idx[k] = x.id; }));
+  items.forEach(x => (x.anc || []).forEach(n => { const k = IMP.norm(n); if (k && !(k in idx)) idx[k] = x.id; })); // anciens noms (avant le 31/12), après tous les autres
+  const st = exUseStats(); Object.keys(idx).forEach(k => { idx[k] = exJumeauFait(idx[k], st); }); // même exercice sous deux identifiants : celui déjà fait
   return (S.impItems = { items, idx, byId: Object.fromEntries(items.map(x => [x.id, x])) });
 }
 const recupExists = id => !!(id && (EX[id] || customEx()[id] || recupItems().byId[id]));
@@ -197,7 +199,7 @@ function recupResHTML() {
   const I = S.imp, name = I.plan.names[I.exAt], q = (I.q || "").trim() || String(name).replace(/\([^)]*\)/g, " ");
   const list = exSearch(recupItems().items, { q, tab: "all" }, typeof exUseStats === "function" ? exUseStats() : {}).slice(0, 25);
   const cur = I.map[name] && I.map[name].id;
-  return list.length ? list.map(x => `<button data-act="recupExPick" data-v="${esc(x.id)}" class="${x.id === cur ? "on" : ""}">${esc(x.name)}${x.sub ? ` <span class="xs mut">· ${esc(x.sub)}</span>` : ""}${x.id === cur ? " ✓" : ""}</button>`).join("")
+  return list.length ? list.map(x => `<button data-act="recupExPick" data-v="${esc(x.id)}" class="${x.id === cur ? "on" : ""}">${esc(x.name)}${x.id === cur ? " ✓" : ""}</button>`).join("")
     : `<p class="xs mut">Rien trouvé : essaie un autre mot, ou crée le tien.</p>`;
 }
 function recupDoneHTML() {
