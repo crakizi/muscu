@@ -173,8 +173,8 @@ async def web_part():
       w3 = await J(f"workouts().find(w => !w.live && w.name === 'Bas B' && dateKey(new Date(w.start)) === {json.dumps(k3)})")
       check("séance passée finie : rangée à son jour, durée habituelle", isinstance(w3, dict) and abs(await J(f"sxDurMs(Store.get({json.dumps((w3 or {}).get('_id'))}), Store.get({json.dumps((w3 or {}).get('_id'))}).end)") - est * 60000) < 3 * 60000)
       check("relecture : sa fin est ce jour-là (pas « maintenant » : récupération des muscles juste)", isinstance(w3, dict) and await J(f"dateKey(new Date(Store.get({json.dumps((w3 or {}).get('_id'))}).end))") == k3)
-      await A("ACT.tab({ dataset: { v: 'progress', sub: 'seances' } }); S.progCal = true; S.calMonth = monthOf(parseKey(addDays(todayKey(), -3)).getTime()); render()"); await pg.wait_for_timeout(150)
-      check("le calendrier de Progrès colore ce jour-là", await J(f"!!document.querySelector('[data-act=calDay][data-v=\"{k3}\"]')"))
+      await A("ACT.tab({ dataset: { v: 'progress', sub: 'seances' } }); S.pfMonth = monthOf(parseKey(addDays(todayKey(), -3)).getTime()); render()"); await pg.wait_for_timeout(150)
+      check("le calendrier de Progrès colore ce jour-là", await J(f"!!document.querySelector('.pfc.ses[data-act=pfDay][data-v=\"{k3}\"]')"))  # lot B (31/12) : le calendrier du mois de Mes progrès › Séances
       await A("S.progCal = false; render()")
       # aujourd'hui = une séance normale
       await click("[data-act=pastOpen]"); await pg.evaluate(f"document.getElementById('pastDay').value = {json.dumps(tk)}")

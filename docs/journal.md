@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+
+## 31/12/2026 — Rangement, lot B : le profil sur une page et « Mes progrès » (branche `claude/rangement-b`, **pas en ligne**)
+- **Profil** (`openProfil()`) : photo (Kettle), nom, « Modifier », trois cases (rang en ombre, poids, objectif), bonne nouvelle de la semaine, semaine en barres (Temps, Séances, Kilos ; jours notés en nutrition seule), « Mes exercices » (avant, aujourd'hui, écart sur 1 mois, 3 mois ou 1 an), « Tous mes progrès », « Mes informations » (une case par ancienne ligne), « Je m'en sers pour », « Pro (essai) ».
+- **Mes progrès** (`openProgres(section)`, la même page depuis Séance) : Force (Mes records, recherche de l'ajout d'exercice, Récents, Les plus faits, Mes meilleurs, une ligne par exercice avec sa courbe, 40 lignes puis « Voir plus »), Corps (tout l'ancien Corps et les muscles travaillés), Séances (la semaine, le calendrier du mois avec les records, la liste). « Un exercice » et « Plus de détails » sont nouveaux.
+- Rien ne se perd : liste avant, après dans le rapport. Clés d'écran `profile` et `progress` inchangées, anciens liens gardés. Chaque page est une liste de blocs facile à changer.
+
 ## 31/12/2026 — Muscu et Langues : noms complets des exercices et ordre des résultats, lot 1 (branche `claude/noms-exercices`, **en ligne**, version `1798683427`)
 - **Contrôle de la Coordination** : les 1 673 exercices comparés entre la version en ligne et la nouvelle : aucun identifiant perdu, aucune catégorie ni aucun muscle changés, seulement les noms.
 - **Noms** : « Développé couché (haltères) » partout, le matériel entre parenthèses, dans les 8 langues. Plus de nom court seul (« Assis », « Haltères ») ni de « variante de … ». Noms changés : français 293, anglais 576, espagnol 571 (Mexique 575), allemand 352, italien 289, portugais 286.

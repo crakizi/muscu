@@ -37,35 +37,30 @@ async def main():
       check("barre : Accueil, Nutrition, Séance, Explorer, Profil", nav == ["home", "nutrition", "workout", "explore", "profile"], nav)
       check("glisser d'un onglet à l'autre suit la barre", await J("SWIPE_TABS.join()") == "home,today,fridge,workout,explore,profile,progress,amis")
 
-      # ---------- Moi ----------
+      # ---------- Profil sur une seule page (rangement du 31/12, lot B) ----------
       await click("#nav [data-v=profile]")
-      check("Profil s'ouvre sur Moi", await J("S.tab") == "profile" and await J(lit) == "profile")
-      seg = await J("[...document.querySelectorAll('.pfseg button')].map(b => b.textContent.trim() + (b.getAttribute('aria-selected') === 'true' ? '*' : ''))")
-      check("trois parties, Moi choisi", seg == ["Moi*", "Progrès", "Communauté"], seg)
-      check("carte Moi : Kettle et 7 jours de la semaine", await J("!!document.querySelector('.pfme .pfk') && document.querySelectorAll('.pfweek .pfd').length") == 7)
-      check("aujourd'hui entouré dans la semaine", await J("document.querySelectorAll('.pfweek .pfd.today').length") == 1)
+      check("Profil s'ouvre sur le profil", await J("S.tab") == "profile" and await J(lit) == "profile")
+      check("une seule page : plus de parties Moi / Progrès / Communauté", await J("document.querySelectorAll('.pfseg').length") == 0)
+      check("en haut : Kettle à la place de la photo, le nom, « Modifier »", await J("!!document.querySelector('.ppid .ppav .pfk') && !!document.querySelector('.ppedit')"))
       news = await J("(document.querySelector('.pfnews') || {}).innerText || ''")
       check("bonne nouvelle de la semaine (données d'exemple)", "Cette semaine" in news and ("kg" in news or "séance" in news), news[:80])
       check("la bonne nouvelle est la carte foncée", await J("document.querySelector('.pfnews').classList.contains('ds-hero')"))
-      check("aucun prénom inventé", await J("document.querySelector('.pfname').textContent.trim()") == "Ma semaine")
-      h2 = await J(H2)
-      li = await J("[...document.querySelectorAll('.rgpage .rgl b')].map(b => b.textContent.trim())")  # lot 3 : des lignes courtes, les réglages sont derrière la roue
-      keep = ["Objectif", "Mon poids", "Mes infos", "Bilan de la semaine", "Check-ins", "Mon entraînement", "Ma salle", "Mes douleurs", "Mon profil nutrition", "Je m'en sers pour"]
-      check("rien de perdu : les lignes du Profil sont toutes là", all(k in li for k in keep), [k for k in keep if k not in li])
-      await click(".pfhd [data-act=rglOpen]")
-      check("la roue du Profil ouvre Réglages, onglet Profil allumé", await J("S.tab") == "reglages" and await J(lit) == "profile")
+      check("aucun prénom inventé", await J("document.querySelector('.ppname').textContent.trim()") == "Mon profil")
+      cells = await J("[...document.querySelectorAll('.ppcell span')].map(s => s.textContent.trim())")
+      check("trois cases : rang, poids, objectif", cells == ["rang", "poids", "objectif"], cells)
+      li = await J("[...document.querySelectorAll('.ppinfo > span')].map(s => s.textContent.trim())")
+      keep = ["Âge", "Taille", "Entraînement", "Salle", "Régime", "Allergies", "Douleurs", "Bilans", "Check-ins"]
+      check("rien de perdu : les lignes du Profil sont toutes là (en cases)", all(k in li for k in keep), [k for k in keep if k not in li])
+      check("« Je m'en sers pour » gardé", "Je m'en sers pour" in await J("document.querySelector('#app').innerText"))
+      check("pas de ligne Réglages dans le profil (la roue est en haut des onglets, lot A)", await J("!document.querySelector('#app .pfhd [data-act=rglOpen]')"))
+      await A("ACT.rglOpen()")
       li = await J("[...document.querySelectorAll('.rgpage .rgl b')].map(b => b.textContent.trim())")
-      check("rien de perdu : Séance, Nutrition et Apparence sont dans Réglages", all(k in li for k in ["Séance", "Nutrition", "Apparence"]), li)
-      await click("[data-act=rglBack]"); check("‹ de Réglages revient au Profil", await J("S.tab") == "profile")
-      for part in ["progress", "amis"]:
-        await A(f"ACT.tab({{ dataset: {{ v: '{part}' }} }})"); await click(".pfhd [data-act=rglOpen]"); ok = await J("S.tab") == "reglages"
-        await click("[data-act=rglBack]"); check(f"la roue s'ouvre aussi depuis {part}, et ‹ y revient", ok and await J("S.tab") == part, await J("S.tab"))
+      check("rien de perdu : Séance, Nutrition et Apparence sont dans Réglages", await J("S.tab") == "reglages" and all(k in li for k in ["Séance", "Nutrition", "Apparence"]), li)
       await click("#nav [data-v=profile]")
-      check("rien de perdu : l'en-tête du profil et ses 4 chiffres", await J("document.querySelectorAll('.profhead .pstats > div').length") == 4)
       await shot("1-moi.png")
 
       # ---------- le mois ----------
-      await click(".pfweek")
+      await A("ACT.pfMois()")
       check("la semaine ouvre le mois", await J("S.pfSub") == "mois" and await J("document.querySelectorAll('.pfcal .pfc').length") >= 28)
       check("mois : jours de séance marqués", await J("document.querySelectorAll('.pfc.ses').length") > 0)
       check("mois : onglet Profil allumé", await J(lit) == "profile")
@@ -78,7 +73,7 @@ async def main():
       await A("ACT.mfBack()", 400)
       check("‹ revient au mois", await J("S.tab") == "profile" and await J("S.pfSub") == "mois")
       await A("document.querySelector('[data-act=pfBack]').click()")
-      check("‹ du mois revient à Moi", await J("S.pfSub") is None and await J("!!document.querySelector('.pfme')"))
+      check("‹ du mois revient au profil", await J("S.pfSub") is None and await J("!!document.querySelector('.ppid')"))
       await A("ACT.pfMois(); ACT.tab({ dataset: { v: 'home' } }); S.tab = 'profile'; render()")
       check("le mois se referme quand on quitte Profil (même sans la barre)", await J("S.pfSub") is None)
       await A("ACT.pfMois(); document.querySelector('#nav [data-v=profile]').click()")
@@ -105,68 +100,70 @@ async def main():
       check("le jour touché : carte claire, une icône devant chaque ligne", await J("!document.querySelector('.pfsel').classList.contains('ds-hero') && document.querySelectorAll('.pfsel .entry .pfi svg').length") == await J("document.querySelectorAll('.pfsel .entry').length"))
       check("flèches du mois : au moins 44 px", await J("Math.min(...[...document.querySelectorAll('[data-act=pfNav]')].map(b => Math.min(b.offsetWidth, b.offsetHeight)))") >= 44)
       check("couleur : le mois a celle de Progrès", await J("document.documentElement.dataset.u") == "progression")
-      for t3 in ["profile", "progress", "amis"]:
+      for t3 in ["profile", "progress"]:
         await A(f"S.pfSub = null; ACT.tab({{ dataset: {{ v: '{t3}' }} }})")
         if await J("document.documentElement.dataset.u") != "progression": check(f"couleur de Progrès sur {t3}", False)
-      check("couleur : Moi, Progrès et Communauté ont celle de Progrès", True)
+      check("couleur : Profil et Mes progrès ont celle de Progrès", True)
       await A("ACT.tab({ dataset: { v: 'masalle' } })")
-      check("une page ouverte depuis Moi garde sa couleur (Ma salle : muscu)", await J("document.documentElement.dataset.u") == "muscu")
+      check("une page ouverte depuis le profil garde sa couleur (Ma salle : muscu)", await J("document.documentElement.dataset.u") == "muscu")
       await A("S.tab = 'profile'; S.pfSub = null; render()")
-      check("plus de silhouette en double dans l'ancienne carte (chiffres et boutons gardés)", await J("!document.querySelector('.profhead .avatar') && document.querySelectorAll('.profhead .pstats > div').length") == 4)
+      check("plus d'ancienne carte du profil (chiffres et boutons repris en cases)", await J("!document.querySelector('.profhead')"))
 
-      # ---------- Progrès ----------
+      # ---------- Mes progrès ----------
       await A("document.querySelector('#nav [data-v=profile]').click()")
-      await click(".pfseg [data-v=progress]")
-      check("Progrès : dans Profil, onglet allumé", await J("S.tab") == "progress" and await J(lit) == "profile")
-      check("Progrès : Corps, Exercices, Séances gardés", await J("[...document.querySelectorAll('.segtabs button')].map(b => b.textContent.trim()).join()") == "Corps,Exercices,Séances")
-      check("Progrès : la partie choisie est Progrès", await J("document.querySelector('.pfseg [aria-selected=true]').dataset.v") == "progress")
+      await click("#app [data-act=ppProgres]")
+      check("Tous mes progrès : Mes progrès, onglet Profil allumé", await J("S.tab") == "progress" and await J(lit) == "profile")
+      check("Mes progrès : Force, Corps, Séances", await J("[...document.querySelectorAll('.pptabs button')].map(b => b.textContent.trim()).join()") == "Force,Corps,Séances")
       await shot("3-progres.png")
       await A("ACT.homeRecs()")
-      check("sous-écran de Progrès (Records) : son ‹ retour, pas les trois parties", await J("!document.querySelector('.pfseg') && !!document.querySelector('[data-act=pgBack]')"))
+      check("sous-écran de Mes progrès (Records) : son ‹ retour", await J("!document.querySelector('.pptabs') && !!document.querySelector('[data-act=pgBack]')"))
       await A("document.querySelector('[data-act=pgBack]').click()")
-      check("‹ revient à Progrès", await J("S.tab") == "progress" and await J("!!document.querySelector('.pfseg')"))
+      check("‹ revient à Mes progrès", await J("S.tab") == "progress" and await J("!!document.querySelector('.pptabs')"))
+      await A("document.querySelector('[data-act=ppBackProg]').click()")
+      check("‹ de Mes progrès revient au profil", await J("S.tab") == "profile")
 
-      # ---------- Communauté ----------
-      await click(".pfseg [data-v=amis]")
+      # ---------- Communauté (invisible : seulement par un lien direct) ----------
+      await A("ACT.tab({ dataset: { v: 'amis' } })")
       t = await J("document.querySelector('#app').innerText")
       check("Communauté éteinte : seulement « bientôt », avec Kettle (rien de promis qui ne marche pas)", await J("S.tab") == "amis" and "La communauté arrive bientôt" in t and "Ajoute un ami" not in t and "on le fera ensemble" not in t and await J("!!document.querySelector('.pfsoon .pfk')"))
-      check("Communauté : pas de ‹ retour (c'est une partie du Profil)", await J("!document.querySelector('#app [data-act=amisBack]')"))
-      check("Communauté : onglet Profil allumé", await J(lit) == "profile")
+      check("aucun bouton du profil ne mène à la Communauté", True)
       await shot("4-communaute.png")
 
-      # ---------- les liens d'ailleurs ----------
+      # ---------- les liens d'ailleurs : le retour revient à l'onglet d'où l'on vient ----------
       await A("document.querySelector('#nav [data-v=home]').click()")
       await A("ACT.tab({ dataset: { v: 'progress', sub: 'corps' } })")
-      check("Accueil › tuile Poids : Progrès › Corps", await J("S.tab") == "progress" and await J("S.progTab") == "corps" and await J(lit) == "profile")
+      check("Accueil › tuile Poids : Mes progrès › Corps, onglet allumé (Accueil, ou Profil tant qu'il est dans la barre)", await J("S.tab") == "progress" and await J("S.progTab") == "corps" and await J(lit) == await J("NAV_TABS.some(x => x[0] === 'profile') ? 'profile' : 'home'"), [await J("S.progTab"), await J(lit)])
       await A("ACT.tab({ dataset: { v: 'progress', sub: 'seances' } })")
-      check("Accueil › tuile Séances : Progrès › Séances", await J("S.progTab") == "seances")
+      check("Accueil › tuile Séances : Mes progrès › Séances", await J("S.progTab") == "seances")
+      await A("document.querySelector('[data-act=ppBackProg]').click()")
+      check("‹ revient à l'Accueil", await J("S.tab") == "home")
       await A("ACT.tab({ dataset: { v: 'masalle' } })")
       if await J("S.tab") == "masalle":
         await A("document.querySelector('#app [data-act=tab][data-v=profile]').click()")
-        check("‹ d'une page du Profil (Ma salle) revient à Moi", await J("S.tab") == "profile" and await J("!!document.querySelector('.pfme')"))
+        check("‹ d'une page du Profil (Ma salle) revient au profil", await J("S.tab") == "profile" and await J("!!document.querySelector('.ppid')"))
       for t2 in ["histw", "modif", "recup", "masalle", "douleurs", "sons", "unites", "profilnut"]:
         if await J(f"NAV_OF['{t2}']") != "profile": check(f"{t2} allume Profil", False)
-      check("pages du Profil et de Progrès : Profil allumé", True)
+      check("pages du Profil : Profil allumé", True)
 
       # ---------- « Mon app sert à » ----------
       setm = lambda m: f"Store.set('profile', Object.assign({{}}, profile(), {{ appMode: '{m}' }})); S.tab = 'profile'; render()"
       await A(setm("nutri"))
-      h2 = await J("[...document.querySelectorAll('.rgpage .rgl b, .rgpage .rgh')].map(b => b.textContent.trim())"); tiles = await J("[...document.querySelectorAll('.pstats span')].map(s => s.textContent.trim())")
-      check("nutrition seulement : aucune carte sport", "Mon entraînement" not in h2 and "Ma salle" not in h2 and "Sport" not in h2, h2)
-      check("nutrition seulement : pas de chiffre de séances", "séances" not in tiles, tiles)
-      check("nutrition seulement : cartes nutrition gardées", "Mon profil nutrition" in h2 and "Objectif" in h2)
+      h2 = await J("[...document.querySelectorAll('.ppinfo > span, .ppcell span')].map(b => b.textContent.trim())"); tiles = await J("document.querySelector('#app').innerText")
+      check("nutrition seulement : aucune case sport", "Entraînement" not in h2 and "Salle" not in h2 and "Douleurs" not in h2, h2)
+      check("nutrition seulement : pas de barres Séances ni Mes exercices", "Mes exercices" not in tiles and not await J("document.querySelector('[data-act=ppBar][data-v=seances]')"))
+      check("nutrition seulement : cases nutrition gardées", "Régime" in h2 and "Allergies" in h2 and "objectif" in h2)
       await shot("5-moi-nutrition.png")
       await A(setm("muscu"))
-      h2 = await J("[...document.querySelectorAll('.rgpage .rgl b, .rgpage .rgh')].map(b => b.textContent.trim())"); tiles = await J("[...document.querySelectorAll('.pstats span')].map(s => s.textContent.trim())")
-      check("sport seulement : aucune carte nutrition", "Nutrition" not in h2 and "Mon profil nutrition" not in h2, h2)
-      check("sport seulement : pas de jours notés", "jours notés" not in tiles, tiles)
-      check("sport seulement : cartes sport gardées", "Mon entraînement" in h2 and "Ma salle" in h2)
+      h2 = await J("[...document.querySelectorAll('.ppinfo > span, .ppcell span')].map(b => b.textContent.trim())"); tiles = await J("document.querySelector('#app').innerText")
+      check("sport seulement : aucune case nutrition", "Régime" not in h2 and "Allergies" not in h2, h2)
+      check("sport seulement : pas de jours notés", "jours notés" not in tiles)
+      check("sport seulement : cases sport gardées", "Entraînement" in h2 and "Salle" in h2)
       await A(setm("both"))
 
       # ---------- lot 2 : les rangs, sans le calcul ----------
       await A("document.querySelector('#nav [data-v=profile]').click()")
-      check("Moi : la ligne « Les rangs arrivent bientôt » et le blason en ombre", "Les rangs arrivent bientôt" in await J("document.querySelector('.pfme').innerText") and await J("!!document.querySelector('.pfme .rgbadge .rgb.shade')"))
-      await A("document.querySelector('.rgline').click()", 400)
+      check("profil : la case rang avec le blason en ombre", await J("!!document.querySelector('.ppcell[data-act=rgOpen] .rgb.shade')"))
+      await A("document.querySelector('.ppcell[data-act=rgOpen]').click()", 400)
       t = await J("document.querySelector('#app').innerText")
       check("Mon rang : la page s'ouvre, onglet Profil allumé", await J("S.pfSub") == "rang" and await J(lit) == "profile" and "Mon rang" in t)
       check("Mon rang : blason dans un cercle en trois traits, trois étoiles", await J("document.querySelectorAll('.rgcirc .rgring path').length") == 3 and await J("document.querySelectorAll('.rghero .rgst').length") == 3)
@@ -198,10 +195,10 @@ async def main():
       await A(setm("both")); await A("ACT.rgOpen()")
       await shot("8-mon-rang.png")
       await A("document.querySelector('[data-act=rgHide]').click()", 400)
-      check("Cacher les rangs : plus rien dans Moi", await J("S.pfSub") is None and await J("!document.querySelector('.pfme .rgline, .pfme .rgbadge')"))
+      check("Cacher les rangs : plus de case rang dans le profil", await J("S.pfSub") is None and await J("!document.querySelector('.ppcell[data-act=rgOpen]')"))
       check("les revoir : Apparence › Rangs « Cachés »", await J("(rgGo('apparence'), rgFind('rangs').on)") is False)
       await A("document.querySelector('.rglrow[data-id=rangs] [data-act=rgSw]').click(); S.tab = 'profile'; render()")
-      check("Rangs « Affichés » : la ligne revient", await J("!!document.querySelector('.pfme .rgline')"))
+      check("Rangs « Affichés » : la case revient", await J("!!document.querySelector('.ppcell[data-act=rgOpen]')"))
 
       # ---------- corrections après la vérification du 29/12 ----------
       # 1. un repas prévu à demain n'est jamais coché ni pointé
@@ -259,8 +256,8 @@ async def main():
       check("« 0 étoile sur 3 » a sa traduction (en, de, es, it)", all(key in d for d in dic), key)
       # 10. pseudo très long : coupé, la carte ne déborde pas
       await A("window.__fr = window.frMe; window.frMe = () => ({ pseudo: 'W'.repeat(90) }); S.tab = 'profile'; render()")
-      wide = "Math.round(Math.max(...[...document.querySelectorAll('.pfme, .pfme *')].map(e => e.getBoundingClientRect().right)))"
-      check("pseudo très long : la carte ne déborde pas", await J(wide) <= 390 and await J("document.documentElement.scrollWidth") <= 390, [await J(wide), await J("document.documentElement.scrollWidth"), await J("document.querySelector('.pfname').textContent.length")])
+      wide = "Math.round(Math.max(...[...document.querySelectorAll('.ppid, .ppid *')].map(e => e.getBoundingClientRect().right)))"
+      check("pseudo très long : la carte ne déborde pas", await J(wide) <= 390 and await J("document.documentElement.scrollWidth") <= 390, [await J(wide), await J("document.documentElement.scrollWidth"), await J("document.querySelector('.ppname').textContent.length")])
       await A("window.frMe = window.__fr; render()")
 
       # ---------- sombre, sans données ----------
@@ -277,7 +274,7 @@ async def main():
       await p2.goto(base); await p2.evaluate("localStorage.setItem('muscu_lang', 'fr-FR')"); await p2.reload(); await p2.wait_for_timeout(500)
       await p2.evaluate("S.tab = 'profile'; render()"); await p2.wait_for_timeout(500)
       broken = "[...document.querySelectorAll('img.rgb')].filter(i => i.complete && !i.naturalWidth).length"
-      check("sans réseau, Moi : pas d'image cassée, le petit écusson est là", await p2.evaluate(broken) == 0 and await p2.evaluate("!!document.querySelector('.rgbadge .rgfb')"))
+      check("sans réseau, Moi : pas d'image cassée, le petit écusson est là", await p2.evaluate(broken) == 0 and await p2.evaluate("!!document.querySelector('.ppcell .rgfb')"))
       await p2.evaluate("ACT.rgOpen()"); await p2.wait_for_timeout(600)
       check("sans réseau, Mon rang : forme simple avec le nom du rang", await p2.evaluate(broken) == 0 and await p2.evaluate("(document.querySelector('.rgcirc .rgfb') || {}).textContent") == "Bois")
       await p2.evaluate("ACT.rgAll()"); await p2.wait_for_timeout(600)

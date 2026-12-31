@@ -107,7 +107,7 @@ async def main():
       await shot("a2-accueil.png")
       await click(".hwk-c[data-k=poids]"); check("tap Poids moy. → Progrès › Corps", await J("[S.tab, S.progTab]") == ["progress", "corps"])
       await click("#nav [data-v=home]"); await click(".hwk-c[data-k=seances]"); check("tap Séances → Progrès › Séances", await J("[S.tab, S.progTab]") == ["progress", "seances"])
-      await click("#nav [data-v=home]"); await click(".hwk-c[data-k=records]"); check("tap Records → écran Records de Progrès", await J("[S.tab, S.progTab, S.progSub]") == ["progress", "exos", "records"])
+      await click("#nav [data-v=home]"); await click(".hwk-c[data-k=records]"); check("tap Records → écran Records de Progrès", await J("[S.tab, S.progTab, S.progSub]") in (["progress", "exos", "records"], ["progress", "force", "records"]))  # lot B (31/12) : « exos » s'appelle « force »
       await click("#nav [data-v=home]"); await click(".hcal .hcal-big"); check("tap sur la carte → Nutrition (Journal)", await J("S.tab") == "today")
       await click("#nav [data-v=home]"); await click(".hff-r [data-sub=recettes]")
       check("« Idées » → page Recettes", await J("S.tab") == "recettes")
