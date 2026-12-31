@@ -551,7 +551,7 @@ async function frLoadThread(id) {
 async function frAfterFlush() { if (S.sheet === frThreadSheet && S.frTh) await frLoadThread(S.frTh); }
 Object.assign(ACT, FR_ACT2, {
   // lot 1 et bloc 2 (accueil.js) : mêmes noms
-  frOpen: el => FR_ACT2.frUser(el),
+  frOpenUser: el => FR_ACT2.frUser(el), // ancien nom frOpen : déjà pris par la fin de séance (« Ce qu'il restait »)
   frBack: () => FR_ACT2.frGo({ dataset: { v: "" } }),
   amisOpen: () => FR_ACT2.frFeedOpen()
 });

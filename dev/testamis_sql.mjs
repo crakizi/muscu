@@ -427,7 +427,7 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   // lot D (31/12) : le défi commence le jour de celui qui accepte (heure locale), borné à la veille, aujourd'hui ou demain
   const today3 = (await L.query("select current_date::text d, (current_date + 1)::text t")).rows[0];
   const D3 = (await r3("lucas", "fr_defi_new", `'${U.alex}', 'seances', 5`)).rows[0].fr_defi_new;
-  check("lot D : accepter avec son jour (demain en UTC, entre minuit et 1 h à Madrid) → le défi commence ce jour-là", !(await r3("alex", "fr_defi_answer", `'${D3}', true, '${today3.t}'`)).err
+  check("lot D : accepter avec son jour (demain en UTC, entre minuit et 1 h en France) → le défi commence ce jour-là", !(await r3("alex", "fr_defi_answer", `'${D3}', true, '${today3.t}'`)).err
     && (await L.query(`select starts::text s from public.fr_defis where id = '${D3}'`)).rows[0].s === today3.t);
   const D4 = (await r3("lucas", "fr_defi_new", `'${U.alex}', 'seances', 5`)).rows[0].fr_defi_new;
   await r3("alex", "fr_defi_answer", `'${D4}', true, '2000-01-01'`);

@@ -1161,7 +1161,7 @@ alter table public.fr_shares add column if not exists vis text not null default 
 alter table public.fr_shares drop constraint if exists fr_shares_vis_ok;
 alter table public.fr_shares add constraint fr_shares_vis_ok check (vis = 'friends');
 
--- p_day : le jour de la personne qui accepte (son heure locale). Entre minuit et 1 h à Madrid, le serveur (heure UTC) est encore la veille :
+-- p_day : le jour de la personne qui accepte (son heure locale). Entre minuit et 1 h en France, le serveur (heure UTC) est encore la veille :
 -- sans ce jour, le défi commençait la veille et l'app affichait « encore 6 jours » au lieu de 7. Borné à la veille, aujourd'hui ou demain.
 drop function if exists public.fr_defi_answer(uuid, boolean);
 drop function if exists fr_priv.fr_defi_answer(uuid, boolean);
