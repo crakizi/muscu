@@ -26,7 +26,8 @@ function autoCloseCheck() {
   const last = sxAutoClose(w, Date.now(), autoCloseH()); if (last == null) return false;
   if (!(w.ex || []).some(e => (e.sets || []).length)) { Store.del(w._id); if (typeof restStop === "function") restStop(); return true; } // sans série : retirée comme « Abandonner »
   const end = w.paused ? Math.min(last, w.paused) : last; // en pause : arrêtée au début de la pause (la pause reste enlevée)
-  updW(o => { o.live = false; o.end = end; o.auto = Date.now(); o.autoEx = clone(o.ex || []); // la séance telle quelle, pour « Annuler »
+  const lg = isDeload(); // semaine légère : notée comme par « Terminer » (legere.js), sinon cette séance servirait de repère pour la suite
+  updW(o => { if (lg) o.light = true; /* « Séance normale » (false) reste écrit : « Annuler » la rouvre pareille */ delete o.slX; o.live = false; o.end = end; o.auto = Date.now(); o.autoEx = clone(o.ex || []); // la séance telle quelle, pour « Annuler »
     (o.pauses || []).forEach(p => { if (!p.b) p.b = Math.max(p.a, end); }); delete o.paused;
     o.ex = (o.ex || []).filter(e => (e.sets || []).length); o.ex.forEach(e => { delete e.hidden; }); sxSettle(o); /* séance d'un jour passé : fin ce jour-là */ });
   if (typeof restStop === "function") restStop(); return true;
@@ -47,7 +48,7 @@ Store.on && Store.on(() => { if (!S._acBusy) { S._acBusy = true; try { if (autoC
 function sxPlanOf(w) {
   const t = program()[w.name] || {}, inT = id => (t.ex || []).includes(id);
   return id => { const e = (w.ex || []).find(x => x.id === id && !x.swapped), src = inT(id) ? id : e && e.from && inT(e.from) ? e.from : null;
-    let n = src ? planSets(t, src) : 0; if (n && isDeload()) n = prDeloadSets(n);
+    let n = src ? planSets(t, src) : 0; if (n && isDeload()) n = slSets(n, src);
     if (src && src !== id) n -= (w.ex || []).filter(x => x.swapped && x.id === src).reduce((s, x) => s + (x.sets || []).filter(z => !z.wu).length, 0); // remplacé en cours de route : seulement le reste
     return Math.max(0, n) + ((w.extra && w.extra[id]) || 0); };
 }
@@ -185,7 +186,7 @@ function moreSheet() {
   if (v === "today") { const rir = w.rirOn != null ? w.rirOn : progAdv().rir, light = w.light != null ? w.light : isDeload();
     return `<h2>Réglages de cette séance</h2><p class="xs mut">Pour aujourd'hui seulement.</p><div class="plist">
       <div class="prow-in"><div class="grow"><div class="b sm">Noter le RIR</div><div class="xs mut">juste aujourd'hui</div></div>${tg("rir", rir)}</div>
-      <div class="prow-in"><div class="grow"><div class="b sm">Séance légère (décharge)</div><div class="xs mut">environ moitié moins de séries aujourd'hui</div></div>${tg("light", light)}</div></div>
+      <div class="prow-in"><div class="grow"><div class="b sm">Séance légère</div><div class="xs mut">${slWhat()}, juste aujourd'hui</div></div>${tg("light", light)}</div></div>
       <button style="width:100%;margin-top:12px" data-act="closeSheet">OK</button>`; }
   return `<div class="wmenu"><button data-act="${w.paused ? "wResume" : "wPause"}">${w.paused ? "▶ Reprendre la séance" : "❙❙ Mettre en pause"}</button>
     <button data-act="wMoreGo" data-v="note">📝 Note de séance</button><button data-act="wMoreGo" data-v="today">⚙︎ Réglages de cette séance ›</button>
@@ -229,7 +230,7 @@ Object.assign(ACT, {
   wMoreGo: el => { S.wMoreV = el.dataset.v; renderSheet(); },
   wNote: () => { S.wMoreV = "note"; openSheet(moreSheet); },
   wNoteSave: () => { const v = ($("#wNoteTa") || {}).value || ""; updW(o => { o.notes = v; }); closeSheet(); toast("Note enregistrée"); },
-  wToday: el => { const k = el.dataset.k, w = liveWorkout(); if (!w) return; const cur = k === "rir" ? (w.rirOn != null ? w.rirOn : progAdv().rir) : (w.light != null ? w.light : isDeload()); updW(o => { o[k === "rir" ? "rirOn" : k] = !cur; }); renderSheet(); },
+  wToday: el => { const k = el.dataset.k, w = liveWorkout(); if (!w) return; if (k === "light") { slToday(!isDeload()); renderSheet(); return; } const cur = k === "rir" ? (w.rirOn != null ? w.rirOn : progAdv().rir) : (w.light != null ? w.light : isDeload()); updW(o => { o[k === "rir" ? "rirOn" : k] = !cur; }); renderSheet(); },
   ssAsk: el => { S.ssFrom = +el.dataset.i; S.ssSel = {}; openSheet(ssSheet); },
   ssPick: el => { const j = +el.dataset.v; S.ssSel = S.ssSel || {}; S.ssSel[j] = !S.ssSel[j]; renderSheet(); }, // rien de coché d'avance : on choisit, puis « Relier »
   ssLink: () => { const js = Object.keys(S.ssSel || {}).filter(j => S.ssSel[j]).map(Number); if (!js.length) return; js.forEach(j => ssLinkLive(S.ssFrom, j)); S.ssSel = {}; closeSheet(); toast(js.length > 1 ? "Superset créé : repos à la fin de chaque tour" : "Superset créé : repos après les deux"); },

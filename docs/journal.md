@@ -10,6 +10,12 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Décisions notées** : Amis dès 16 ans, date de naissance à l'activation, recherche sans le prénom (`questions-tranchees.md`). Pas encore codées. La vraie base et l'ouverture attendent le oui de Vuthy.
 - **Tests** : nouveau `testonglet.py` ; les anciens tests qui attendaient quatre onglets sont mis à jour.
 
+## 31/12/2026 — Muscu : l'échauffement et la semaine légère, lot 5 (branche `claude/seance-reglages` `f21e29c`, **en ligne**, version `1798724428`)
+- **Échauffement** : une ligne en haut de la séance à la place de la case, une liste adaptée aux muscles et au lieu du jour, un minuteur qui passe d'un mouvement à l'autre. Une croix le cache pour aujourd'hui.
+- **Semaine légère** (on ne dit plus « décharge ») : une petite carte sur l'Accueil, une grande dans l'onglet Séance, avec les vrais chiffres ; 7 jours, mêmes kilos, moitié moins de séries ; possible pour un seul jour ; réglable.
+- **Aussi** : un import annulé efface les photos de ses séances ; « Annuler » ne cache plus la carte de fin sur les petits écrans.
+- **Pour les autres domaines** : `isDeload()` et le document `deload` n'ont pas changé ; les mouvements d'échauffement ne sont pas dans les exercices de la séance ; `RG_PAGES.echauf` et `RG_PAGES.legere` sont deux nouvelles pages des Réglages. Dans toutes les langues. Détails : `docs/domaines/muscu.md` § 50.
+
 ## 31/12/2026 — Langues : relecture des textes de la nuit (branche `claude/langues-3` `238115f`, **en ligne**, version `1798708826`)
 - 159 textes des rangements A à E relus, 64 corrigés, puis 4 repris par un deuxième agent : rang, reps et « non noté » dits pareil partout, « Kilos » du graphique traduit par « Volume », équilibre musculaire, mots mexicains. En anglais, la cloche dit « To check » (« For you » est déjà une section de l'Accueil).
 - **Contrôle** : langues 48, scénarios 83/83, accueil 114, profil 145, rangement 92, Journal 320 px 96. Pas relu par des personnes dont c'est la langue.

@@ -213,7 +213,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V483 | 25/12 | La carte « à finir vite » de l'Accueil n'apparaît plus que si la personne la choisit | `cuisine.md` § 14 (rangement) |
 | V484 | 25/12 | Une recette sans photo montre un dessin simple en attendant | `cuisine.md` § 14 (rangement) |
 
-### Muscu (224)
+### Muscu (237)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -499,6 +499,19 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V572 | 31/12 | Photos et petit mot modifiables plus tard, par ⋯ › « Photos et petit mot » ; pas de rappel pour en ajouter | `domaines/muscu.md` § 49 |
 | V573 | 31/12 | Photos et petit mot sur le téléphone seulement : absents de la sauvegarde et des autres appareils | `domaines/muscu.md` § 49 |
 | V574 | 31/12 | Séance supprimée : ses photos s'effacent pour de bon 10 secondes après, quand « Annuler » n'est plus possible | `domaines/muscu.md` § 49 |
+| V577 | 31/12 | Semaine légère : Kettle content à la place d'un Kettle couché, qui n'existe pas encore (aucune image nouvelle) | `domaines/muscu.md` § 50 |
+| V578 | 31/12 | « Compter l'échauffement » ne concerne que les séries d'échauffement : les mouvements de la nouvelle liste n'ont pas de kilos, il n'y a rien à compter | `domaines/muscu.md` § 50 |
+| V579 | 31/12 | Échauffement : 5 min au départ, au choix 3, 5, 8 ou 10 ; « Changer les mouvements » d'une séance à l'autre éteint au départ | `domaines/muscu.md` § 50 |
+| V580 | 31/12 | La ligne « Échauffement » n'apparaît pas toute seule en Séance libre ; on l'ouvre par le nom de la séance | `domaines/muscu.md` § 50 |
+| V581 | 31/12 | Un onglet « Poulie » et un bouton « C'est déjà fait » en plus de la maquette, pour garder les 8 mouvements et la coche d'avant | `domaines/muscu.md` § 50 |
+| V582 | 31/12 | Semaine légère, 3 séries prévues : 2 puis 1, en alternance d'un exercice à l'autre, pour faire vraiment la moitié | `domaines/muscu.md` § 50 |
+| V583 | 31/12 | Alléger par les kilos : un exercice sans kilos (reps, durée) perd des séries à la place | `domaines/muscu.md` § 50 |
+| V584 | 31/12 | « À date fixe » propose la semaine légère, elle ne démarre jamais toute seule ; « toutes les N semaines » d'un programme reste comme avant | `domaines/muscu.md` § 50 |
+| V585 | 31/12 | Une séance légère ne sert plus de « dernière fois » pour les poids et les reps suivants, et n'augmente aucune charge | `domaines/muscu.md` § 50 |
+| V586 | 31/12 | Accueil : la carte « Semaine légère » est une petite carte au-dessus de celle de la séance. Tant qu'elle est là, Kettle est dedans : sa bulle du jour est cachée et l'icône du coach (étoile) revient en haut, comme avec la carte « c'est fait ! » | `domaines/muscu.md` § 50 |
+| V587 | 31/12 | Écran de 320 points : la carte de fin est plus petite pour rester entière au-dessus de « Annuler » | `domaines/muscu.md` § 50 |
+| V588 | 31/12 | Semaine légère, exercices en reps seules : 3 reps de moins que la dernière fois (jamais sous le bas de la fourchette, jamais plus que la dernière fois) | `domaines/muscu.md` § 50 |
+| V589 | 31/12 | La grande carte « On se repose un peu ? » reste aussi dans le Journal, où l'ancienne carte se montrait déjà | `domaines/muscu.md` § 50 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |

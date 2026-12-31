@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1jCamb9o3lmiapv9kebHRmD7XWMHYMP5kI7mM+tCkW4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-RE6B5f6oVVDMHxWcevnK3jJUptTbLl5ioJgfAeBaGgk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -576,7 +576,7 @@ html.dark .msverif{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix
 .svkey{height:46px;background:var(--card);color:var(--txt);border-radius:8px;font-size:22px;font-weight:500;padding:0}.svkey.sm{font-size:16px;font-weight:700}.svkey.dim{opacity:.35}
 .svkey.go{background:var(--action,var(--mus-deep));color:var(--on-action,#fff)}.svkey:active{background:var(--line)}
 .svundo{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;max-width:528px;margin:0 auto;display:flex;align-items:center;background:var(--txt);color:var(--bg);border-radius:var(--r-md,12px);padding:12px 16px;font-weight:600}
-.svundo span{flex:1}.svundo button{background:none;color:var(--bg);font-weight:800;padding:0 0 0 12px}
+.svundo span{flex:1}.svundo button{background:none;color:var(--bg);font-weight:800;padding:0 0 0 12px;min-height:44px;margin:-8px 0}
 body:has(.svpad) .svundo{bottom:350px}body:has(.svpad) .restbar{bottom:342px}
 /* « Annuler » au-dessus de la barre de repos ou du chrono quand elle est là (sinon la barre le cache), comme sur l'iPhone (19/12) */
 body:has(.restbar) .svundo{bottom:calc(160px + env(safe-area-inset-bottom))}body:has(.svpad):has(.restbar) .svundo{bottom:418px}
@@ -1861,7 +1861,7 @@ body.svlook .svtl.cur .svtr{padding:3px 2px 3px 4px}
 
 /* ---------- le bilan ---------- */
 body.svlook .finp{padding:10px 0 176px}body.svlook .finh{color:var(--sk-texte);font-size:30px;margin:0 0 14px}
-body.svlook .fincard{position:relative;width:min(66vw,calc((100dvh - 356px)*9/16),330px);min-width:210px;overflow:visible;border-radius:22px;margin:0 auto 26px;box-shadow:0 0 0 1px var(--sk-bulleTrait),0 18px 44px var(--sk-bulleOmbre),0 0 60px var(--sk-boutonLueur)}
+body.svlook .fincard{position:relative;width:min(66vw,calc((100dvh - 356px)*9/16),330px);min-width:clamp(176px,calc((100dvh - 244px)*9/16),210px);overflow:visible;border-radius:22px;margin:0 auto 26px;box-shadow:0 0 0 1px var(--sk-bulleTrait),0 18px 44px var(--sk-bulleOmbre),0 0 60px var(--sk-boutonLueur)}
 body.svlook .fincard>svg{border-radius:22px}
 body.svlook .finmore{background:linear-gradient(150deg,var(--sk-bulleHaut),var(--sk-bulleBas) 60%);border:1px solid var(--sk-bulleTrait);color:var(--sk-texte);border-radius:20px;box-shadow:inset 0 1px 0 var(--sk-bulleReflet)}body.svlook .finmore .mut{color:var(--sk-doux)}body.svlook .finstar{color:var(--sk-record)}
 .frest{text-align:left;border-radius:22px;background:linear-gradient(150deg,var(--sk-bulleHaut),var(--sk-bulleBas) 60%);border:1px solid var(--sk-bulleTrait);color:var(--sk-texte);box-shadow:inset 0 1px 0 var(--sk-bulleReflet),0 16px 32px var(--sk-bulleOmbre);overflow:hidden}
@@ -1979,6 +1979,37 @@ body:has(.pdm) .restbar .restnx{display:none!important}body.svlook:has(#restBar)
 .hs2 button.pddur,.hmrow button.pddur{background:none;color:inherit;box-shadow:none;padding:0 2px;min-height:32px;font-size:inherit;border-radius:0;display:inline-flex;width:auto}
 .pdwait{display:flex;align-items:center;gap:8px;padding:10px 6px 10px 16px;margin-bottom:12px;border-radius:20px;background:var(--card);color:var(--txt)}.pdwait .grow{display:flex;flex-direction:column;min-width:0}.pdwait .grow span{color:var(--mut);font-size:14px}.pdsee{min-height:44px;padding:0 16px;border-radius:999px;background:var(--mus-deep);color:var(--mus-on);font-weight:800}
 .pdeve{background:none;color:var(--mus-deep);font-weight:800;font-size:15px;text-align:left;padding:8px 0;min-height:44px}html.dark .pdeve{color:var(--txt)}
+/* ---------- lot 5 (31/12) : l'échauffement (echauf.js) et la semaine légère (legere.js) ---------- */
+.wuline{display:flex;align-items:center;gap:4px;width:100%;min-height:56px;margin:0 0 12px;padding:0 4px 0 16px;border-radius:20px;text-align:left;color:var(--sk-texte);background:linear-gradient(150deg,var(--sk-bulleHaut),var(--sk-bulleBas) 60%);border:1px solid var(--sk-bulleTrait);box-shadow:inset 0 1px 0 var(--sk-bulleReflet),0 8px 18px var(--sk-bulleOmbre)}
+.wuline .grow{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;min-width:0;min-height:54px;padding:6px 0;background:none;color:inherit;text-align:left;border-radius:0;box-shadow:none}
+.wuline i{font-style:normal}.wuline b{font-size:17px;font-weight:800;overflow-wrap:anywhere}.wuline .grow>span{font-size:15px;color:color-mix(in srgb,var(--sk-doux) 60%,var(--sk-texte))}.wuline u{margin-left:auto;text-decoration:none;font-weight:800;font-size:16px;color:var(--sk-accent)}
+.wuline .wux{flex:none;width:44px;height:44px;padding:0;background:none;box-shadow:none;color:color-mix(in srgb,var(--sk-doux) 60%,var(--sk-texte));font-size:17px}
+.wuline.ok{background:var(--sk-faitFond)}.wuline.ok b{color:var(--sk-faitTexte)}.slband .grow{flex-direction:column;align-items:flex-start;justify-content:center;flex-wrap:nowrap}
+.wuh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.wuh span{font-size:17px;font-weight:700;color:color-mix(in srgb,var(--sk-doux) 60%,var(--sk-texte));white-space:nowrap}
+.wum .wul{display:flex;flex-direction:column;gap:8px;max-height:54dvh;overflow-y:auto;margin:0 -4px;padding:2px 4px 6px}.wul .pdr{flex:none;padding:8px 12px 8px 8px}
+.wunew{flex:none;font-style:normal;font-size:13px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--sk-pastille);color:var(--sk-pastilleTexte)}
+.pdm .wuadd{flex:none;min-height:52px;border-radius:20px;background:none;border:1.5px dashed var(--sk-accent);color:var(--sk-accent);font-size:16px;font-weight:800}
+.wutwo{display:flex;flex-wrap:wrap;gap:0 8px}.wutwo .pdlink{flex:1 1 130px;width:auto}
+.wuap #wuQ{flex:none;min-height:50px;border-radius:16px}.wutiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:84px}.wutiles p{grid-column:1/-1;margin:8px 0}
+.pdm .wutile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 10px 12px;border-radius:20px;text-align:left;background:linear-gradient(150deg,var(--sk-bulleHaut),var(--sk-bulleBas) 60%);border:1.5px solid var(--sk-bulleTrait)}
+.pdm .wutile .svth{width:64px;height:64px;border-radius:14px;margin-bottom:5px}.wutile b{font-size:15px;line-height:1.2;overflow-wrap:anywhere}.wutile>span:not(.svth){font-size:14px;color:color-mix(in srgb,var(--sk-doux) 60%,var(--sk-texte))}
+.wutile i{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:18px;background:var(--sk-photoRond);color:var(--sk-surPhotoRond)}.pdm .wutile.on{border-color:var(--sk-choisiTrait)}.wutile.on i{background:var(--sk-fait);color:var(--sk-surFait)}
+.wufoot{position:sticky;bottom:0;margin-top:auto;padding:8px 0 calc(4px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--sk-page) 34%)}
+.wurun{align-items:stretch;text-align:center}.wurt{display:flex;align-items:center;justify-content:space-between}.wurt span,.wurt b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.wurt b{min-width:44px;text-align:right}
+.wuseg{display:flex;gap:6px}.wuseg i{flex:1;height:6px;border-radius:6px;background:var(--sk-creux);overflow:hidden}.wuseg u{display:block;height:100%;border-radius:6px;background:var(--sk-accent)}
+.wurun .wubig,.wurun>.svth{flex:0 1 200px;aspect-ratio:3/2;min-height:130px;width:auto;max-width:100%;align-self:center;margin:10px 0}.wurun h2{font-size:25px}.pdm .wudose{margin:0;font-size:18px}
+.wurun #wuT{font-size:64px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}.wunx{text-align:left}.wunx .grow>span{margin:0}
+.wumi{display:block;font-weight:800}.svundo.wumsg{flex-wrap:wrap}.svundo.wumsg span{flex:1 1 100%}.svundo.wumsg button{min-height:44px;padding:0 20px 0 0}.svundo.wumsg{padding-bottom:4px}
+.cfait.slw{width:100%;text-align:left;padding-right:16px}.cfait.slw,.cfait.sll,.cfait.slb,.cfait.sle{background:color-mix(in srgb,var(--fn-ok) 14%,var(--card));color:var(--txt)}
+.slw .cfk,.sle .cfk{height:84px}.sll .cfk{height:58px}.sll{padding:8px 4px 8px 12px;gap:8px;flex-wrap:wrap}.cfait.sll .grow{flex-direction:row;align-items:center;flex:1 1 120px}.cfait.sll b{font-size:17px}.sll .cfgo{margin:0;padding:0 16px}.sll .cfx{align-self:center}
+.sli{flex:none;width:44px;height:44px;padding:0;background:none;color:var(--txt);position:relative;font-size:13px;font-weight:800;box-shadow:none}.sli::before{content:"";position:absolute;inset:11px;border:1.6px solid currentColor;border-radius:50%}
+.slbars{display:flex;gap:5px;width:100%;margin-top:8px}.slbars i{flex:1;height:7px;border-radius:7px;background:color-mix(in srgb,var(--fn-ok) 26%,transparent)}.slbars i.on{background:var(--fn-ok)}
+.cfait.slb{flex-direction:column;align-items:stretch;padding:12px}.slbt{display:flex;align-items:center;gap:10px}.slb .cfk{height:92px}.cfait.slb .slbt .grow{flex-direction:row;align-items:center}
+.slt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.slt span{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:10px 4px;border-radius:16px;background:var(--card)}.slt i{font-style:normal}.slt i{font-size:20px;line-height:26px;font-weight:800}.slt b{font-size:15px!important;line-height:1.25;overflow-wrap:anywhere}.slb .cfgo{width:100%;min-height:52px;font-size:17px}
+.pdr .slic{width:44px;flex:none;text-align:center;color:var(--sk-texte);font-weight:800}.pdm .slwhy{margin:2px 0 0}
+.rgpage .wuaddr{width:100%;min-height:50px;margin:0 0 14px}.wudel{align-self:center}
+.wutile b,.slt b,.cfait b{hyphens:auto;-webkit-hyphens:auto}
+@media (max-width:360px){.pdm .wutile b{font-size:14px;letter-spacing:-.01em}.slb .slbt b{font-size:16px!important}.slb .slbt img{width:auto;height:66px}.slb .slbt{gap:4px}.slb .slbt .sli{margin:0 -8px 0 -4px}}
 
 /* ===================== Réglages et Profil en lignes (lot 3, 28/12, reglages.js) — couleurs : jetons du thème seulement ===================== */
 :root{--rg-ic:var(--mus-accent);--rg-on:var(--mus-hero);--rg-surOn:#fff}html.dark{--rg-ic:var(--mus-action-dk);--rg-on:var(--mus-action-dk);--rg-surOn:var(--mus-on-dk)}
@@ -2139,8 +2170,8 @@ html[data-ds][data-ds-style=c] .pppage .ds-hero .ppsets span.on{background:var(-
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798718023";
-const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "0b00a63739", "de": "3d404ce398", "en-GB.contenu": "784d4a71a5", "en-GB": "36031f44b6", "en.contenu": "9369466031", "en": "43a71dd4e4", "es-MX.contenu": "8dbf547827", "es-MX": "d5b38c2812", "es.contenu": "9a00d5dcf6", "es": "21829c82ab", "it.contenu": "ff7ee7adc3", "it": "39d5767ab8", "pt.contenu": "1a47716940", "pt": "8fbdaa73d4"};
+const BUILD_VERSION = "1798724428";
+const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "0b00a63739", "de": "2499f81da4", "en-GB.contenu": "784d4a71a5", "en-GB": "36031f44b6", "en.contenu": "9369466031", "en": "59627becda", "es-MX.contenu": "8dbf547827", "es-MX": "a3a8f1bb53", "es.contenu": "9a00d5dcf6", "es": "558beda05d", "it.contenu": "ff7ee7adc3", "it": "68614ded6c", "pt.contenu": "1a47716940", "pt": "2944148904"};
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -4261,6 +4292,8 @@ function sugPill(s) {
   if (s.kind === "up") return { up: true, goal: `▲ Objectif ${kg(s.w)} × ${s.lo}+`, why: `Toutes tes séries ${at} ont atteint ${s.hi} reps : on monte d'un cran et on repart à ${s.lo}.` };
   if (s.kind === "under") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.lo}-${s.hi}` : `Objectif ${s.lo}-${s.hi} reps`, why: `En dessous de ${s.lo} reps la dernière fois : on garde ${same} et on vise ${s.lo} à ${s.hi} reps.` };
   if (s.kind === "keep") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.hi}` : `Objectif ${s.hi} reps`, why: `On garde ${same} et on fait +1 rep par série, jusqu'à ${s.hi} reps partout.` };
+  // semaine légère, ou « Séance légère » aujourd'hui (legere.js) : mêmes kilos (ou 40 % en moins), sans forcer
+  if (s.kind === "light") return { up: false, goal: s.w > 0 ? `Léger : ${kg(s.w)} × ${s.lo}` : `Léger : ${s.lo} reps`, why: s.kg ? "Séance légère : 40 % de kilos en moins, pour récupérer. Garde 3 reps en réserve." : "Séance légère : les mêmes kilos, moins de séries. Garde 3 reps en réserve." };
   // remplaçant jamais fait, même mouvement avec un autre matériel : le poids de départ estimé, tant qu'aucune série n'est notée (Vuthy, 10/12)
   if (s.start > 0) return { up: false, goal: `Départ : environ ${kg(s.start)} × ${s.lo}-${s.hi}`, why: "Première fois : poids estimé d'après l'exercice remplacé. Change-le pour garder 1 à 2 reps en réserve (RIR 1-2)." };
   return { up: false, goal: `Trouve une charge pour ${s.lo}-${s.hi} reps`, why: "Première fois : choisis une charge qui te laisse 1 à 2 reps en réserve (RIR 1-2)." };
@@ -10483,7 +10516,7 @@ function exMuscleSheet(exId, i) {
 // (reps seules, lest +kg, aide −kg, durée avec chrono ▶, distance km + min) ; poids × reps inchangé.
 function exDraft(w, e, i) {
   const [lo, hi] = repRange(e.id); const mt = mtOf(e.id); const sug = suggestion(e.id, w._id, routineOf(w)); const last = exerciseHistory(e.id, w._id, routineOf(w))[0];
-  const ws = workSets(e), lastW = ws.slice(-1)[0], gs = last ? last.sets.filter(z => !z.wu)[ws.length] : null;
+  const ws = workSets(e), lastW = ws.slice(-1)[0], gs = last ? last.sets.filter(z => !z.wu)[ws.length] : null, lt = isDeload(), sage = r => Math.min(r, Math.max(r - 3, lo)); // séance légère : 3 reps en réserve, jamais plus que la dernière fois
   const w0 = mt === "r" || mt === "time" || mt === "dist" ? 0 : mt === "wr" ? "" : 0;
   const st = mt === "wr" ? lineStartOf(e) : null; // exercice jamais fait : son poids de départ « environ », modifiable (conseil.js, liveStart, seanceStart)
   const dr = S.draft[i] || (S.draft[i] = { w: lastW?.w ?? sug.w ?? gs?.w ?? st ?? w0, r: "", rir: null, wu: false });
@@ -10491,8 +10524,8 @@ function exDraft(w, e, i) {
   if (mt === "dist") { if (dr.km === "" || dr.km == null) dr.km = lastW?.km ?? gs?.km ?? 1; if (dr.min === "" || dr.min == null) dr.min = r1((lastW?.sec ?? gs?.sec ?? 600) / 60); return dr; }
   // reps toujours pré-remplies : la série précédente, sinon l'objectif du conseil (charge montée → bas de fourchette ; sinon +1 rep vs la dernière fois)
   // reps seules : la charge ne monte pas, donc au-dessus de la fourchette on continue à +1 rep (relecture du 30/11)
-  if ((dr.r === "" || dr.r == null) && mt === "r") dr.r = lastW?.r ?? (gs ? Math.max(gs.r + 1, lo) : hi);
-  if (dr.r === "" || dr.r == null) dr.r = lastW?.r ?? (sug.up ? lo : gs ? Math.min(Math.max(gs.r + 1, lo), hi) : hi);
+  if ((dr.r === "" || dr.r == null) && mt === "r") dr.r = lastW?.r ?? (gs ? (lt ? sage(gs.r) : Math.max(gs.r + 1, lo)) : lt ? lo : hi);
+  if (dr.r === "" || dr.r == null) dr.r = lastW?.r ?? (sug.up || sug.kind === "light" ? lo : lt && gs ? sage(gs.r) : gs ? Math.min(Math.max(gs.r + 1, lo), hi) : hi);
   return dr;
 }
 // livres (Profil › Unités, relecture du 20/12) : la carte de la Salle 3D montre et prend la charge dans l'unité choisie, tout reste en kg ;
@@ -10553,7 +10586,7 @@ function exCard(w, e, i) {
   const dr = ed ? ed.d : exDraft(w, e, i);
   const note = e.note || lastNote(e.id, w._id), gs = lastSets[nW];
   const ch = !ed && mt === "time" && chronoIdx(w) === i ? S.chrono : null; // chrono en marche sur cette carte
-  const dl = isDeload() ? `<div class="reco xs" style="margin:6px 0">🔋 Décharge : environ <b>${typeof planSets === "function" ? prDeloadSets(planSets(program()[w.name] || {}, e.id)) : Math.max(1, Math.round((program()[w.name]?.sets?.[e.id] || 3) / 2))} série(s)</b> à la charge habituelle, 3-4 reps en réserve.</div>` : "";
+  const dl = isDeload() ? `<div class="reco xs" style="margin:6px 0">Séance légère : <b>${fsPl(slSets(planSets(program()[w.name] || {}, e.id), e.id), "série")}</b>, garde 3 reps en réserve.</div>` : "";
   const setTxt = s => mt === "wr" ? `<span class="b">${esc(cardKg(s.w))}</span><span class="b">× ${esc(s.r)} ` : `<span class="b setm">${esc(fmtSet(s, mt))}</span><span class="b">`;
   const fini = nW ? `<button class="sec small" style="flex:none;padding:8px 12px" data-act="exDone" data-i="${i}" title="Replier l'exercice">Fini</button>` : "";
   let btns;
@@ -11118,6 +11151,7 @@ function deloadAdvice() {
 const daysBetweenK = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 864e5);
 function deloadCardHTML() {
   const A = deloadAdvice(); if (!A) return "";
+  if (typeof slCardHTML === "function") return slCardHTML(A); // la grande carte d'aujourd'hui est dans legere.js (31/12)
   if (A.active) return `<div class="card" style="border:2px solid var(--fn-ok,#22c55e)"><b>🔋 Semaine de décharge en cours</b> (jusqu'au ${fmtDay(A.until)})
     <p class="sm" style="margin:6px 0">Mêmes exercices et mêmes charges, mais <b>environ moitié moins de séries</b> et 3-4 répétitions en réserve (pas d'échec). Ton corps récupère et tu repars plus fort.</p>
     <button class="ghost small" data-act="deloadStop">Arrêter la décharge</button></div>`;
@@ -11129,7 +11163,7 @@ function deloadCardHTML() {
 // + la décharge programmée du programme actif (bloc 2, réglages avancés : toutes les N semaines)
 // décharge en cours (fatigue ou programme) ; isDeload : pour la séance, « Séance légère » de la séance en cours l'emporte (bloc 2)
 const isDeloadReal = () => { const P = Store.get("deload", {}) || {}; return !!(P.until && P.until >= todayKey()) || (typeof progDeloadNow === "function" && progDeloadNow()); };
-const isDeload = () => { const lw = typeof liveWorkout === "function" ? liveWorkout() : null; if (lw && lw.light != null) return !!lw.light; return isDeloadReal(); };
+const isDeload = () => { const lw = typeof liveWorkout === "function" ? liveWorkout() : null; if (lw && lw.light != null) return !!lw.light; if (lw && typeof slOnDay === "function") return slOnDay(dateKey(new Date(lw.start))); /* le jour de la séance, pas l'heure qu'il est : minuit, séance oubliée, séance d'un jour passé */ return isDeloadReal(); };
 const FAT_ACT = {
   deloadStart: () => { const P = clone(Store.get("deload", {}) || {}); P.until = addDays(todayKey(), 6); P.last = todayKey(); P.hist = [...(P.hist || []), todayKey()]; Store.set("deload", P); toast("Décharge activée pour 7 jours"); render(); },
   deloadStop: () => { const P = clone(Store.get("deload", {}) || {}); P.until = addDays(todayKey(), -1); Store.set("deload", P); render(); },
@@ -12899,7 +12933,7 @@ function progNext() {
 }
 // durée habituelle d'une séance (min) : la moyenne de tes 5 dernières (sans les pauses), sinon l'estimation du modèle ; null si inconnue
 function progSesMin(name) {
-  const ws = workouts().filter(w => !w.live && wSes(w) === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
+  const ws = workouts().filter(w => !w.live && !w.light && wSes(w) === name && w.end > w.start && sxDurMs(w, w.end) < 4 * 36e5).slice(0, 5).map(w => sxDurMs(w, w.end)); // sans les pauses
   const t = progCur()[name] || program()[name];
   return ws.length ? Math.max(5, Math.round(ws.reduce((a, b) => a + b, 0) / ws.length / 3e5) * 5) : t && (t.ex || []).length ? progEstMin(t) : null;
 }
@@ -12948,7 +12982,7 @@ function progSkipInfo() { const L = progSkips(), x = L[L.length - 1]; return x ?
 // résumé pour l'onglet Séance (web et app iPhone, par le pont)
 function progInfo() {
   const id = progActiveId(), R = progRec(id) || progMineVirtual(), S_ = progCur(), nx = progNext(), wk = progWeekNow();
-  return { id, name: R.name, days: R.days || Object.keys(S_).length, week: wk, deload: !!(wk && R.adv && R.adv.deload && prDeloadWeek(wk, R.adv.every)),
+  return { id, name: R.name, days: R.days || Object.keys(S_).length, week: wk, deload: !!(wk && R.adv && R.adv.deload && prDeloadWeek(wk, R.adv.every)) && (Store.get("deload", {}) || {}).offW !== weekStartKey(todayKey()), // finie plus tôt : plus annoncée
     next: nx, sessions: Object.keys(S_).map(n => ({ name: n, n: (S_[n].ex || []).length })) };
 }
 
@@ -13063,7 +13097,7 @@ function progRirOff() { const lw = liveWorkout(); if (lw && lw.rirOn != null) re
 // repère de la série : « Série 2/4 · dégressive 10-12 » si la séance du programme le précise
 function progSetHint(w, id, nW) {
   const t = (program()[w.name] || {}), plan = t.plan && t.plan[id], base = (t.ex || []).includes(id) ? planSets(t, id) : 0;
-  const tot = base ? (isDeload() ? prDeloadSets(base) : base) + ((w.extra && w.extra[id]) || 0) : 0; // + séries à rattraper (livraison C)
+  const tot = base ? (isDeload() ? slSets(base, id) : base) + ((w.extra && w.extra[id]) || 0) : 0; // + séries à rattraper (livraison C)
   const p0 = plan && plan.filter(x => x.t !== "w")[nW], p = p0 && { t: p0.t, r: prWave(p0.r, progWeekNow(), progAdv().wave) }, rr = repRange(id); // « Progressif » décale aussi la série par série
   const nwu = plan && !nW ? plan.filter(x => x.t === "w").length : 0, wu = nwu ? ` · ${nwu} échauffement${nwu > 1 ? "s" : ""} prévu${nwu > 1 ? "s" : ""}` : "";
   return `${tot ? `/${tot}` : ""}${p && p.t === "d" ? ` · dégressive ${p.r[0]}-${p.r[1]}` : p && (p.r[0] !== rr[0] || p.r[1] !== rr[1]) ? ` · ${p.r[0]}-${p.r[1]} reps` : ""}${wu}`;
@@ -13125,7 +13159,7 @@ function progSeanceHTML() {
   const chip = `<button class="pchip" data-act="tab" data-v="progs" aria-label="Changer de programme : ${esc(I.name)}">${esc(I.name)}${I.week ? ` · semaine ${I.week}` : ""} ⌄</button>`;
   const hero = nx ? `<div class="card phero" data-u="muscu"><div class="psup">${nx.rest ? `Repos aujourd'hui · prochaine séance ${nx.rest === 1 ? "demain" : JOURS_LONG[(new Date().getDay() + nx.rest) % 7]}` : "Prochaine séance"}</div>
       <div class="pname">${esc(nx.name)}</div><div class="psub">${nx.ex} exercice${nx.ex > 1 ? "s" : ""}${nx.min ? ` · ~${nx.min} min` : ""}${I.week ? ` · semaine ${I.week}` : ""}</div>
-      ${I.deload ? `<div class="psub">🔋 Semaine de décharge : environ moitié moins de séries</div>` : ""}
+      ${I.deload ? `<div class="psub">Semaine légère : ${slWhat()}</div>` : ""}
       <button class="pgo" data-act="startW" data-v="${esc(nx.name)}">Commencer</button></div>`
     : `<div class="card"><p class="sm">Ton programme n'a pas encore d'exercice.</p><button style="width:100%" data-act="tab" data-v="progs">Mes programmes</button></div>`;
   const chg = S.pChg ? `<div class="pchg">${Object.keys(program()).map(n => `<button class="sec" data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : "";
@@ -13203,11 +13237,11 @@ function progEditHTML() {
     <details class="padv" ${S.peAdvOpen ? "open" : ""}><summary data-act="peAdvT" class="hsec">Réglages avancés ▾</summary>
       <div class="plist">
         <div class="prow-in"><div class="grow"><div class="b sm">Noter le RIR</div><div class="xs mut">reps en réserve après chaque série</div></div>${tg("rirOn", A.rirOn === true)}</div>
-        <div class="prow-in"><div class="grow"><div class="b sm">Décharge</div><div class="xs mut">une semaine légère : ~moitié moins de séries, mêmes charges</div></div>${tg("deload", A.deload)}</div>
+        <div class="prow-in"><div class="grow"><div class="b sm">Semaine légère</div><div class="xs mut">environ moitié moins de séries, mêmes charges</div></div>${tg("deload", A.deload)}</div>
         ${A.deload ? `<div class="prow-in"><span class="sm grow">toutes les</span><div class="pstep"><button data-act="peEvery" data-v="-1" aria-label="Moins">−</button><b>${esc(A.every)}</b><button data-act="peEvery" data-v="1" aria-label="Plus">＋</button></div><span class="sm">semaines</span></div>` : ""}
         <div class="prow-in"><div class="grow"><div class="b sm">Reps chaque semaine</div><div class="xs mut">${A.wave === "prog" ? "Progressif : les reps visées baissent d'une par semaine (+2, +1, 0, −1 sur 4 semaines) et la charge conseillée monte" : "Fixes : la même fourchette chaque semaine"}</div></div>
           <div class="segtabs psegs"><button class="${A.wave !== "prog" ? "on" : ""}" data-act="peWave" data-v="fixe">Fixes</button><button class="${A.wave === "prog" ? "on" : ""}" data-act="peWave" data-v="prog">Progressif</button></div></div>
-        <div class="prow-in"><div class="grow"><div class="b sm">Échauffement auto</div><div class="xs mut">la case « Échauffement fait » en début de séance</div></div>${tg("warm", A.warm)}</div>
+        <div class="prow-in"><div class="grow"><div class="b sm">Échauffement auto</div><div class="xs mut">la ligne « Échauffement » en haut de la séance</div></div>${tg("warm", A.warm)}</div>
         <div class="prow-in"><div class="grow"><div class="b sm">Jours fixes</div><div class="xs mut">${A.fixed ? "chaque séance a ses jours" : "sinon : la prochaine séance dans l'ordre"}</div></div>${tg("fixed", A.fixed)}</div>
         ${A.fixed ? D.order.map(n => `<div class="prow-in"><span class="sm grow">${esc(n)}</span><div class="pdays">${wd.map((l, i) => `<button class="${(A.fdays[n] || []).includes(i) ? "on" : ""}" data-act="peDay" data-s="${esc(n)}" data-d="${i}" aria-label="${JOURS_LONG[(i + 1) % 7]}">${l}</button>`).join("")}</div></div>`).join("") : ""}
       </div><p class="xs mut" style="margin:6px 4px">Valable pour ce programme.</p></details>`;
@@ -13398,7 +13432,8 @@ function autoCloseCheck() {
   const last = sxAutoClose(w, Date.now(), autoCloseH()); if (last == null) return false;
   if (!(w.ex || []).some(e => (e.sets || []).length)) { Store.del(w._id); if (typeof restStop === "function") restStop(); return true; } // sans série : retirée comme « Abandonner »
   const end = w.paused ? Math.min(last, w.paused) : last; // en pause : arrêtée au début de la pause (la pause reste enlevée)
-  updW(o => { o.live = false; o.end = end; o.auto = Date.now(); o.autoEx = clone(o.ex || []); // la séance telle quelle, pour « Annuler »
+  const lg = isDeload(); // semaine légère : notée comme par « Terminer » (legere.js), sinon cette séance servirait de repère pour la suite
+  updW(o => { if (lg) o.light = true; /* « Séance normale » (false) reste écrit : « Annuler » la rouvre pareille */ delete o.slX; o.live = false; o.end = end; o.auto = Date.now(); o.autoEx = clone(o.ex || []); // la séance telle quelle, pour « Annuler »
     (o.pauses || []).forEach(p => { if (!p.b) p.b = Math.max(p.a, end); }); delete o.paused;
     o.ex = (o.ex || []).filter(e => (e.sets || []).length); o.ex.forEach(e => { delete e.hidden; }); sxSettle(o); /* séance d'un jour passé : fin ce jour-là */ });
   if (typeof restStop === "function") restStop(); return true;
@@ -13419,7 +13454,7 @@ Store.on && Store.on(() => { if (!S._acBusy) { S._acBusy = true; try { if (autoC
 function sxPlanOf(w) {
   const t = program()[w.name] || {}, inT = id => (t.ex || []).includes(id);
   return id => { const e = (w.ex || []).find(x => x.id === id && !x.swapped), src = inT(id) ? id : e && e.from && inT(e.from) ? e.from : null;
-    let n = src ? planSets(t, src) : 0; if (n && isDeload()) n = prDeloadSets(n);
+    let n = src ? planSets(t, src) : 0; if (n && isDeload()) n = slSets(n, src);
     if (src && src !== id) n -= (w.ex || []).filter(x => x.swapped && x.id === src).reduce((s, x) => s + (x.sets || []).filter(z => !z.wu).length, 0); // remplacé en cours de route : seulement le reste
     return Math.max(0, n) + ((w.extra && w.extra[id]) || 0); };
 }
@@ -13557,7 +13592,7 @@ function moreSheet() {
   if (v === "today") { const rir = w.rirOn != null ? w.rirOn : progAdv().rir, light = w.light != null ? w.light : isDeload();
     return `<h2>Réglages de cette séance</h2><p class="xs mut">Pour aujourd'hui seulement.</p><div class="plist">
       <div class="prow-in"><div class="grow"><div class="b sm">Noter le RIR</div><div class="xs mut">juste aujourd'hui</div></div>${tg("rir", rir)}</div>
-      <div class="prow-in"><div class="grow"><div class="b sm">Séance légère (décharge)</div><div class="xs mut">environ moitié moins de séries aujourd'hui</div></div>${tg("light", light)}</div></div>
+      <div class="prow-in"><div class="grow"><div class="b sm">Séance légère</div><div class="xs mut">${slWhat()}, juste aujourd'hui</div></div>${tg("light", light)}</div></div>
       <button style="width:100%;margin-top:12px" data-act="closeSheet">OK</button>`; }
   return `<div class="wmenu"><button data-act="${w.paused ? "wResume" : "wPause"}">${w.paused ? "▶ Reprendre la séance" : "❙❙ Mettre en pause"}</button>
     <button data-act="wMoreGo" data-v="note">📝 Note de séance</button><button data-act="wMoreGo" data-v="today">⚙︎ Réglages de cette séance ›</button>
@@ -13601,7 +13636,7 @@ Object.assign(ACT, {
   wMoreGo: el => { S.wMoreV = el.dataset.v; renderSheet(); },
   wNote: () => { S.wMoreV = "note"; openSheet(moreSheet); },
   wNoteSave: () => { const v = ($("#wNoteTa") || {}).value || ""; updW(o => { o.notes = v; }); closeSheet(); toast("Note enregistrée"); },
-  wToday: el => { const k = el.dataset.k, w = liveWorkout(); if (!w) return; const cur = k === "rir" ? (w.rirOn != null ? w.rirOn : progAdv().rir) : (w.light != null ? w.light : isDeload()); updW(o => { o[k === "rir" ? "rirOn" : k] = !cur; }); renderSheet(); },
+  wToday: el => { const k = el.dataset.k, w = liveWorkout(); if (!w) return; if (k === "light") { slToday(!isDeload()); renderSheet(); return; } const cur = k === "rir" ? (w.rirOn != null ? w.rirOn : progAdv().rir) : (w.light != null ? w.light : isDeload()); updW(o => { o[k === "rir" ? "rirOn" : k] = !cur; }); renderSheet(); },
   ssAsk: el => { S.ssFrom = +el.dataset.i; S.ssSel = {}; openSheet(ssSheet); },
   ssPick: el => { const j = +el.dataset.v; S.ssSel = S.ssSel || {}; S.ssSel[j] = !S.ssSel[j]; renderSheet(); }, // rien de coché d'avance : on choisit, puis « Relier »
   ssLink: () => { const js = Object.keys(S.ssSel || {}).filter(j => S.ssSel[j]).map(Number); if (!js.length) return; js.forEach(j => ssLinkLive(S.ssFrom, j)); S.ssSel = {}; closeSheet(); toast(js.length > 1 ? "Superset créé : repos à la fin de chaque tour" : "Superset créé : repos après les deux"); },
@@ -15136,20 +15171,21 @@ const SVR = (() => {
       const pv = h.prev ? valsOf(h.prev) : null;
       if (mt === "time") return { w: 0, r: 0, sec: (pv && pv.sec) || (above && above.sec) || 30, km: null };
       if (mt === "dist") return { w: 0, r: 0, km: (pv && pv.km) || (above && above.km) || 1, sec: (pv && pv.sec) || (above && above.sec) || 600 };
-      const repsNext = r0 => (r0 ? (mt === "r" ? Math.max(r0 + 1, lo) : clamp(r0 + 1, lo, hi)) : null);
+      const kgL = !!(x.sug && x.sug.kind === "light" && x.sug.kg); // semaine légère en kilos : échauffement et dégressives baissent aussi
+      const repsNext = r0 => (r0 ? (x.light ? Math.min(r0, Math.max(r0 - 3, lo)) : mt === "r" ? Math.max(r0 + 1, lo) : clamp(r0 + 1, lo, hi)) : null);
       if (h.cls === "w") {
-        if (pv) return { w: pv.w, r: pv.r };
+        if (pv && !kgL) return { w: pv.w, r: pv.r };
         const top = (x.sug && x.sug.w) ?? (byCls(x.prev).work[0] || {}).w ?? st ?? null, [k, r] = W_RAMP[Math.min(h.rank, 2)];
         return { w: mt === "r" ? 0 : top ? Math.max(roundTo(nz(top) * k, step), Math.min(nz(x.bar), nz(top))) : null, r };
       }
       if (h.cls === "d") {
-        if (pv) return { w: pv.w, r: pv.r };
+        if (pv && !(kgL && above)) return { w: pv.w, r: pv.r };
         return above ? { w: mt === "r" ? 0 : above.w != null ? roundTo(above.w * 0.75, step) : null, r: above.r } : { w: null, r: null };
       }
       const sw = sibW[h.rank] ?? sibW[sibW.length - 1];
       const w = mt === "r" ? 0 : (mt === "wr" && x.sug && x.sug.w != null ? x.sug.w : null) ?? (pv && pv.w) ?? st ?? (above && above.w) ?? null;
       if (isMulti(h.kind) && pv && pv.rp) return { w, r: pv.r, rp: pv.rp }; // rest-pause, myo-reps : les mêmes mini-séries que la dernière fois
-      const r = mt !== "r" && x.sug && x.sug.up ? lo : pv ? repsNext(pv.r) : sw ? clamp(nz(sw.r), lo, hi) : (above && above.r) ?? hi;
+      const r = mt !== "r" && x.sug && (x.sug.up || x.sug.kind === "light") ? lo : pv ? repsNext(pv.r) : sw ? clamp(nz(sw.r), lo, hi) : (above && above.r) ?? hi;
       return { w, r };
     }
   }
@@ -15333,9 +15369,10 @@ const svIsWork = s => !s.wu && ((+s.r || 0) > 0 || (+s.sec || 0) > 0 || (+s.km |
 const svSetOut = s => { const o = { w: +s.w || 0, r: +s.r || 0, wu: !!s.wu }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.k && SVR.kindOf(s) === s.k) o.k = s.k; if (Array.isArray(s.rp) && s.rp.length > 1) o.rp = s.rp.slice(); if (s.rir != null) o.rir = s.rir; return o; };
 // la dernière séance de cet exercice (même variante), toutes ses séries : colonne PRÉCÉDENT
 function svLastFull(all, exId, exclude, routine) {
+  let lg = null; // une séance légère ne sert de repère que s'il n'y a rien d'autre (legere.js)
   for (const w of all) { if (w._id === exclude || w.live || (routine && wSes(w) !== routine)) continue;
-    const e = (w.ex || []).find(x => x.id === exId && (x.sets || []).some(svIsWork)); if (e) return { date: w.start, sets: e.sets.map(svSetOut) }; }
-  return null;
+    const e = (w.ex || []).find(x => x.id === exId && (x.sets || []).some(svIsWork)); if (e) { const r = { date: w.start, sets: e.sets.map(svSetOut) }; if (!w.light) return r; lg = lg || r; } }
+  return lg;
 }
 function svEqOf(id) {
   const x = getEx(id) || {}, e = (typeof EX_EQ !== "undefined" && EX_EQ[id]) || x.eq || null; if (e && e !== "autre") return e;
@@ -15374,7 +15411,7 @@ function svEx(w, i) {
 }
 function svRowsOf(X, sets, pend) {
   const e = X.e, rows = SVR.buildRows({ sets: sets || e.sets || [], pend: pend !== undefined ? pend : e.pend, prev: X.prev ? X.prev.sets : null, planK: X.planK, planN: X.planN,
-    sug: X.mt === "wr" ? X.sug : null, rr: X.rr, mt: X.mt, step: X.step, eq: X.eq, sib: X.sib, bw: X.bw, start: X.start, bar: X.bar ? X.bar.kg : null });
+    sug: X.mt === "wr" ? X.sug : null, light: isDeload(), rr: X.rr, mt: X.mt, step: X.step, eq: X.eq, sib: X.sib, bw: X.bw, start: X.start, bar: X.bar ? X.bar.kg : null });
   if (svLb()) rows.forEach(r => { if (!r.logged && !r.typed.w && r.vals.w > 0) r.vals.w = uWSnap(r.vals.w); }); // livres : vraies charges en lb (unites.js)
   return rows;
 }
@@ -15417,7 +15454,7 @@ function svChooseHTML() {
   const dur = nx ? pdDurHTML(nx.name, nx.min) : ""; // moins de temps (pendant.js)
   const hero = I && nx ? `<div class="phero" data-u="muscu"><div class="psup">${when}</div><div class="pname">${esc(nx.name)}</div>
       <button class="svvoir" data-act="svPreview" data-v="${esc(nx.name)}">${nx.ex} exercice${nx.ex > 1 ? "s" : ""}${nx.min && !dur ? ` · ~${nx.min} min` : ""}${I.week ? ` · semaine ${I.week}` : ""} · <u>voir ›</u></button>${dur}
-      ${I.deload ? `<div class="psub">🔋 Semaine de décharge : environ moitié moins de séries</div>` : ""}
+      ${I.deload ? `<div class="psub">Semaine légère : ${slWhat()}</div>` : ""}
       <div class="svstart"><button class="pgo" data-act="startW" data-v="${esc(nx.name)}" aria-label="Commencer la séance ${esc(nx.name)}">Commencer</button>
       <button class="svcal" data-act="pastOpen" aria-label="Noter une séance passée" title="Noter une séance passée"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>` : "";
   const others = nx ? names.filter(n => n !== nx.name) : [];
@@ -15451,22 +15488,20 @@ const svClock = ms => { const x = Math.max(0, Math.floor(ms / 1000)), h = Math.f
 const svRestTxt = s => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : `${s} s`);
 function svLiveHTML(w) {
   const st = svSt(), now = Date.now(), dur = wDurMs(w), shown = w.ex.map((e, i) => ({ e, i })).filter(x => !x.e.hidden && !pdHide(w, x.i));
-  const tot = SVR.liveTotals(shown.map(({ e }) => ({ sets: e.sets || [], mt: mtOf(e.id) }))), day = dateKey(new Date(w.start)), P = program()[w.name] || {};
+  const tot = SVR.liveTotals(shown.map(({ e }) => ({ sets: e.sets || [], mt: mtOf(e.id) }))), day = dateKey(new Date(w.start));
   const hdr = `<div class="svhdr" data-u="muscu"><button class="svtitle" data-act="svMenu" aria-label="${esc(w.name)}, ${fmtDurMin(dur)}. Pause, durée, note, réglages"><b>${esc(w.name)} ▾</b><span id="svClock" class="${w.paused ? "paused" : ""}">${w.paused ? "❙❙ en pause" : svClock(dur)}</span></button>
     <button class="svtimer" data-act="svTimer" aria-label="Minuteur de repos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l2.5 2M9.5 2.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="svfin" data-act="svFinish">Terminer</button></div>`;
   const pills = `<div class="svpills">${day !== todayKey() ? `<button class="svlieu" data-act="svDate" aria-label="Date de la séance : ${esc(fmtDay(day))}. Changer">📅 ${esc(fmtDay(day))} ▾</button>` : ""}
     ${typeof lieuJourHTML === "function" && typeof lieuJourSet === "function" ? `<button class="svlieu" data-act="ljOpen" aria-haspopup="dialog" aria-label="Lieu d'aujourd'hui : ${lieuNom(lieuDuJour(), 2)}. Changer">${MS_EMO[lieuDuJour()] || ""} Aujourd'hui : ${lieuNom(lieuDuJour(), 2)} ▾</button>` : ""}</div>`;
   const stats = `<div class="svstats" aria-label="Durée ${svDurTxt(dur)}, volume ${svLb() ? `${uWVol(tot.raw)} livres` : `${tot.vol} kilos`}, ${tot.n} séries"><div><span>Durée</span><b id="svDur">${svDurTxt(dur)}</b></div><div><span>Volume</span><b>${svLb() ? `${uWVol(tot.raw).toLocaleString("fr-FR")} lb` : `${tot.vol.toLocaleString("fr-FR")} kg`}</b></div><div><span>Séries</span><b>${tot.n}</b></div></div>`;
-  const warm = P.warmup ? `<div class="svwarm"><button class="svwrow" data-act="svWarm" role="checkbox" aria-checked="${!!w.warmDone}"><b>Échauffement fait</b><span class="svok ${w.warmDone ? "on" : ""}">✓</span></button>
-    <button class="svwmore" data-act="svWarmMore" aria-expanded="${!!st.warmOpen}">${st.warmOpen ? "Cacher le détail ▴" : "Voir le détail ▾"}</button>
-    ${st.warmOpen ? `<div class="svwlist"><div class="mut">Poulie, unilatéral, environ 8 reps léger</div>${WARMUP_UPPER.map(([n]) => `<div>• ${esc(n)}</div>`).join("")}</div>` : ""}</div>` : "";
+  const warm = wuLineHTML(w); // l'échauffement (echauf.js, lot 5 du 31/12) : une ligne à la place de la case ; ses 8 mouvements à la poulie sont dans « Ajouter »
   S._svC = { w: w._id, x: {} }; const ssSeen = {}; // (cache du dessin : lignes de chaque exercice, relues par la carte superset et la ligne en cours)
   const blocks = shown.map(({ e, i }) => { const g = e.ss && !svEdit() ? sxGroup(w.ex, i).filter(k => !w.ex[k].done) : null;
     if (g && g.length > 1 && g.includes(i)) { if (ssSeen[e.ss]) return ""; ssSeen[e.ss] = 1; return pdSepHTML(w, i) + svSSHTML(w, g); }
     return pdSepHTML(w, i) + svBlockHTML(w, i); }).join("");
   const note = w.notes ? `<button class="svnote" data-act="wNote"><span class="xs mut">📝 Note de séance</span><span>${esc(w.notes)}</span></button>` : "";
-  return `${hdr}${statusBanner()}<div class="svlive" data-u="muscu">${w.ten ? "" : pills + stats}${typeof sxTopHTML === "function" ? sxTopHTML(w) : ""}${pdTopHTML(w)}${w.ten ? "" : warm}${blocks}${pdPutHTML(w)}
+  return `${hdr}${statusBanner()}<div class="svlive" data-u="muscu">${w.ten ? "" : pills + stats}${typeof sxTopHTML === "function" ? sxTopHTML(w) : ""}${pdTopHTML(w)}${slBandHTML(w)}${warm}${blocks}${pdPutHTML(w)}
     <button class="svaddex" data-act="addEx">+ Ajouter un exercice</button>${note}<div class="wend" aria-hidden="true"></div>${st.focus ? `<div style="height:440px" aria-hidden="true"></div>` : ""}</div>${svPadHTML(w)}${svUndoHTML()}`;
 }
 // une ligne de série. c = { cols, recs, ch, nextTodo, st, mt, fmt, sets, cur } ; tour = ligne d'un tour de superset (vignette et nom à la place de SÉRIE | PRÉCÉDENT)
@@ -15709,7 +15744,7 @@ function svUnremoveEx(wid, i, x0, kind) {
 }
 // « Annuler » quelques secondes après « Retirer » (iPhone : bandeau du bas)
 function svUndoShow(text, run) { S.svUndo = { text, run, at: Date.now() }; render(); clearTimeout(window._svUndo); window._svUndo = setTimeout(() => { S.svUndo = null; const u = document.getElementById("svUndo"); if (u) u.remove(); }, 5000); }
-const svUndoHTML = () => S.svUndo && Date.now() - S.svUndo.at < 5000 ? `<div id="svUndo" class="svundo" role="status"><span>${esc(S.svUndo.text)}</span><button data-act="svUndo">Annuler</button></div>` : "";
+const svUndoHTML = () => S.svUndo && Date.now() - S.svUndo.at < 5000 ? `<div id="svUndo" class="svundo${S.svUndo.more ? " wumsg" : ""}" role="status"><span>${esc(S.svUndo.text)}</span><button data-act="svUndo">Annuler</button>${S.svUndo.more ? `<button data-act="wuNever">${S.svUndo.more}</button>` : ""}</div>` : ""; // more : « Ne plus le montrer » (echauf.js)
 
 // ---------- chrono d'une série en durée (lot 3 : dans la barre du bas, choix B de Vuthy, 17/12) ----------
 // S.chrono garde la forme de l'ancien web (i, exId, wid, t0, goal) + idx (la ligne à faire suivie) et held (arrêté : secondes gardées)
@@ -15789,11 +15824,12 @@ function svSetType(k) {
 const svMenuSheet = (title, items, sub) => () => `<div data-u="muscu"><h2 style="margin:0 0 ${sub ? 2 : 10}px">${esc(title)}</h2>${sub ? `<p class="xs mut" style="margin:0 0 10px">${esc(sub)}</p>` : ""}<div class="wmenu">${items.join("")}</div><button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Annuler</button></div>`;
 function svMenuOpen() {
   const w = liveWorkout(); if (!w) return; const it = [];
+  if (typeof slMenuHTML === "function") it.push(slMenuHTML(w), wuMenuHTML(w)); // « Juste aujourd'hui » et l'échauffement (lot 5)
   it.push(`<button data-act="${w.paused ? "wResume" : "wPause"}">${w.paused ? "Reprendre la séance" : "Mettre en pause"}</button>`);
   it.push(`<button data-act="svDurFix">Corriger la durée</button>`, `<button data-act="svDate">Changer la date</button>`, `<button data-act="wNote">Note de séance</button>`);
   if (typeof workoutKcal === "function") it.push(`<button data-act="energyInfo">Calories de la séance <span class="xs mut">· ≈ ${r0(workoutKcal(w))} kcal</span></button>`); // web : la ligne « 🔥 Séance : ≈ … kcal » rangée ici (à valider)
   it.push(`<button data-act="wMoreGo2" data-v="today">Réglages de cette séance</button>`, `<button data-act="svGym">Salle 3D</button>`, `<button class="dangertxt" data-act="cancelW">Abandonner la séance</button>`);
-  openSheet(svMenuSheet(`${w.name} · ${fmtDurMin(wDurMs(w))}`, it));
+  openSheet(svMenuSheet(`${w.name} · ${fmtDurMin(wDurMs(w))}`, it.filter(Boolean)));
 }
 function svExMenuOpen(i) {
   const w = liveWorkout(), e = w && w.ex[i]; if (!e) return; const x = getEx(e.id), mt = mtOf(e.id), bk = typeof barOf === "function" ? barOf(e.id) : null, note = e.note || lastNote(e.id, w._id);
@@ -18544,6 +18580,7 @@ function recupUndoGo(id) {
   if (pc) out.program = prog;
   Object.keys(doc.map || {}).forEach(k => { if ((L.cx || []).includes(doc.map[k])) delete doc.map[k]; });
   L.undone = now; out.imports = doc; recupPut(out);
+  if (typeof svnSuppr === "function") gone.forEach(k => svnSuppr(k)); // leurs photos et leur mot partent aussi de l'appareil (svnPurge vérifie que la séance n'est pas revenue)
   S.impItems = null; return gone.length;
 }
 
@@ -20648,7 +20685,7 @@ const pfGearHTML = () => `<button class="rggear" data-act="rglOpen" aria-label="
 // ---------- enregistrer, avec « Annuler » ----------
 let rgUndoT = 0;
 function rgBar(txt, undo) {
-  $$(".rgundo").forEach(x => x.remove()); clearTimeout(rgUndoT);
+  $$(".rgundo, .pdtoast").forEach(x => x.remove()); clearTimeout(rgUndoT);
   const el = document.createElement("div"); el.className = "rgundo"; el.setAttribute("role", "status"); el.innerHTML = `<span>${esc(`Changé : ${txt}`)}</span><button>Annuler</button>`;
   el.querySelector("button").addEventListener("click", () => { el.remove(); clearTimeout(rgUndoT); undo(); render(); });
   document.body.appendChild(el); rgUndoT = setTimeout(() => el.remove(), 6000);
@@ -21747,7 +21784,7 @@ const pdSecs = (n, rest) => n * (PD.setSec + rest) + PD.moveSec;
 // ce que la séance prévoit : { id, n, rest, big } ; k ramène l'estimation à ta durée habituelle
 function pdPlan(name) {
   const t = progCur()[name] || program()[name]; if (!t || !(t.ex || []).length) return null; const dl = isDeload();
-  const L = t.ex.map(id => { const n = Math.max(1, planSets(t, id)); return { id, n: dl ? prDeloadSets(n) : n, rest: restDefault(id), big: restClass(id) === "gros" }; }), est = L.reduce((s, x) => s + pdSecs(x.n, x.rest), 0) / 60, min = progSesMin(name) || Math.round(est);
+  const L = t.ex.map(id => { const n = Math.max(1, planSets(t, id)); return { id, n: dl ? slSets(n, id, t.ex) : n, rest: restDefault(id), big: restClass(id) === "gros" }; }), est = L.reduce((s, x) => s + pdSecs(x.n, x.rest), 0) / 60, min = progSesMin(name) || Math.round(est);
   return { name, L, min, k: Math.min(1.6, Math.max(0.6, min / est)) };
 }
 const pdMin = (P, L) => Math.round(L.reduce((s, x) => s + (x.n > 0 ? pdSecs(x.n, x.rest) : 0), 0) / 60 * P.k);
@@ -21837,7 +21874,7 @@ const pdHead = t => `<div class="pdtop"><button class="pdback" data-act="closeSh
 // message avec « Annuler », sur n'importe quel écran ; un seul à la fois
 let pdToastT = 0, pdUndo = null;
 function pdToast(t, undo) {
-  $$(".toast").forEach(x => x.remove()); clearTimeout(pdToastT); pdUndo = undo || null; const el = document.createElement("div"); el.className = "toast htoast pdtoast"; el.setAttribute("role", "status");
+  $$(".toast, .rgundo").forEach(x => x.remove()); clearTimeout(pdToastT); pdUndo = undo || null; const el = document.createElement("div"); el.className = "toast htoast pdtoast"; el.setAttribute("role", "status");
   el.innerHTML = `<span>${esc(t)}</span>${undo ? `<button data-act="pdUndo">Annuler</button>` : ""}`; document.body.appendChild(el); pdToastT = setTimeout(() => { el.remove(); pdUndo = null; }, 6000);
 }
 // menu ⋯ d'un exercice : « C'est pris ? » en haut, puis le reste en peu de lignes (tout ce qui existait est dans « Ordre, repos, superset »)
@@ -22045,6 +22082,434 @@ const PDX = {
   document.addEventListener("pointermove", ev => { if (!d) return; const x = ev.clientX - d.x, y = ev.clientY - d.y; if (!d.on) { if (Math.abs(y) > 12) { d = null; return; } if (x > -14 || Math.abs(x) < Math.abs(y) * 1.5) return; d.on = true; d.b.classList.add("pdgl"); } d.dx = Math.min(0, Math.max(-140, x)); d.b.style.transform = `translateX(${d.dx}px)`; });
   document.addEventListener("pointerup", end); document.addEventListener("pointercancel", () => { if (d) d.dx = 0; end(); });
   document.addEventListener("click", ev => { if (window._pdNoClick && performance.now() - window._pdNoClick < 300 && ev.target.closest && ev.target.closest(".svexh")) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+})();
+
+// ===================== L'ÉCHAUFFEMENT (lot 5 du cahier « la séance et les réglages », 31/12/2026) =====================
+// Une ligne en haut de la séance, « Échauffement, 5 min » : Voir (la liste), une croix (caché aujourd'hui). « Lancer » : un mouvement à la fois.
+// Elle remplace la case « Échauffement fait ». Les 8 mouvements à la poulie de l'ancienne case sont dans « Ajouter », onglet Poulie.
+// Rien n'est écrit dans les exercices de la séance : ni volume, ni record. Ce qu'on AJOUTE reste (document « echauf ») ; le reste ne vaut qu'aujourd'hui.
+// Dans la séance en cours : w.wu = { L: [ids du jour], nw: [les nouveaux], was: [la liste d'avant], x: caché, min: durée faite }. Retiré à la fin.
+// w.warmDone (déjà là avant) : échauffement fait. Profil : wuOff, wuDur, wuMix, wuManu.
+// Moteur commun : l'appli iPhone / Android appelle WUX (mobile/src/data/bridge.ts) et dessine ses propres écrans.
+const WU = { dur: 5, durs: [3, 5, 8, 10], max: 8 };
+// [exercice, durée (s) ou 0, reps ou 0, côté, zones, famille] ; le geste, la photo et le nom viennent du catalogue
+const WU_POOL = [
+  ["f_Arm_Circles", 30, 0, "", ["epaules", "pecs", "dos", "bras"], "cercle"],
+  ["f_External_Rotation_with_Cable", 0, 12, "bras", ["epaules", "pecs"], "rotation"],
+  ["f_External_Rotation_with_Band", 0, 12, "bras", ["epaules", "pecs"], "rotation"],
+  ["f_Band_Pull_Apart", 0, 15, "", ["epaules", "pecs", "dos"], "elastique"],
+  ["f_Dynamic_Chest_Stretch", 30, 0, "", ["pecs"], "pecs"],
+  ["f_Pushups", 0, 8, "", ["pecs", "bras"], "pompes"],
+  ["f_Scapular_Pull-Up", 0, 8, "", ["dos"], "traction"],
+  ["f_Dynamic_Back_Stretch", 30, 0, "", ["dos"], "dos"],
+  ["f_Cat_Stretch", 0, 8, "", ["dos", "tronc", "jambes", "pecs"], "chat"],
+  ["f_Elbow_Circles", 30, 0, "", ["bras"], "cercle2"],
+  ["f_Wrist_Circles", 30, 0, "", ["bras"], "poignet"],
+  ["f_Internal_Rotation_with_Band", 0, 12, "bras", ["epaules"], "rotation2"],
+  ["f_Round_The_World_Shoulder_Stretch", 30, 0, "", ["epaules"], "tour"],
+  ["f_Knee_Circles", 30, 0, "", ["jambes"], "cercle"],
+  ["f_Standing_Hip_Circles", 0, 8, "jambe", ["jambes"], "hanche"],
+  ["f_Bodyweight_Squat", 0, 10, "", ["jambes"], "squat"],
+  ["f_Butt_Lift_Bridge", 0, 12, "", ["jambes", "tronc"], "pont"],
+  ["f_Worlds_Greatest_Stretch", 0, 4, "jambe", ["jambes", "tronc"], "fente"],
+  ["f_Front_Leg_Raises", 0, 10, "jambe", ["jambes"], "balance"],
+  ["f_Side_Leg_Raises", 0, 10, "jambe", ["jambes"], "balance"],
+  ["f_Bodyweight_Walking_Lunge", 0, 8, "jambe", ["jambes"], "fente"],
+  ["f_Ankle_Circles", 30, 0, "", ["jambes"], "cheville"],
+  ["f_Hip_Circles_prone", 0, 8, "jambe", ["jambes"], "hanche"],
+  ["f_Dead_Bug", 0, 8, "", ["tronc"], "gainage"],
+  ["f_Inchworm", 0, 6, "", ["tronc", "jambes", "epaules"], "chenille"],
+  ["f_Groiners", 0, 8, "", ["jambes", "tronc"], "grimpeur"]
+].map(x => ({ id: x[0], t: x[1], r: x[2], s: x[3], z: x[4], f: x[5] }));
+const WU_CARDIO = [["f_Rope_Jumping", 60], ["f_Fast_Skipping", 30], ["f_Bicycling_Stationary", 180], ["f_Jogging_Treadmill", 180], ["f_Elliptical_Trainer", 180]].map(x => ({ id: x[0], t: x[1], r: 0, s: "", z: [], f: "cardio" }));
+// l'échauffement à la poulie de l'ancienne case : 8 reps légères, un bras à la fois (WARMUP_UPPER, data.js) ; pas de photo
+const wuCableN = k => String(WARMUP_UPPER[k][0]).split(" – ")[0].split(" (")[0];
+const WU_CABLE = WARMUP_UPPER.map((_, k) => ({ id: "wuc" + k, t: 0, r: 8, s: "bras", z: [], f: "poulie", cable: true }));
+const WU_ALL = {}; [WU_POOL, WU_CARDIO, WU_CABLE].forEach(L => L.forEach(x => { WU_ALL[x.id] = x; }));
+const WU_ZONE = { Pectoraux: "pecs", Biceps: "bras", Triceps: "bras", "Avant-bras": "bras", Abdos: "tronc", Lombaires: "tronc", Quadriceps: "jambes", Ischios: "jambes", Fessiers: "jambes", Adducteurs: "jambes", Mollets: "jambes", Trapèzes: "dos" };
+const wuZoneOf = m => { const g = (MUSCLES[m] || [])[1] || ""; return WU_ZONE[g] || (/^Épaules/.test(g) ? "epaules" : /^Dos/.test(g) ? "dos" : /oiffe/.test(g) ? "epaules" : ""); };
+
+// un mouvement ajouté qui n'est pas dans les listes : le catalogue, léger (30 s, ou 8 reps)
+function wuIt(id) { if (WU_ALL[id]) return WU_ALL[id]; const mt = mtOf(id), x = getEx(id), cardio = x.kind === "cardio"; return { id, t: mt === "time" ? (cardio ? 60 : 30) : mt === "dist" ? 180 : 0, r: mt === "time" || mt === "dist" ? 0 : 8, s: "", z: [...new Set((x.prim || []).map(wuZoneOf).filter(Boolean))], f: "autre" }; }
+const wuOk = id => !!WU_ALL[id] ? /^wuc/.test(id) ? !!WARMUP_UPPER[+id.slice(3)] : !!EX[id] : !!EX[id] || (!!customEx()[id] && !customEx()[id].deleted);
+const wuName = id => (/^wuc/.test(id) ? wuCableN(+id.slice(3)) : pdName(id));
+const wuDose = x => (x.t ? (x.t >= 120 ? `${Math.round(x.t / 60)} min` : `${x.t} s`) : x.s ? `${x.r} par ${x.s}` : `${x.r} reps`);
+// temps d'un mouvement : l'effort, plus la mise en place
+const wuSec = x => (x.t ? x.t + 10 : x.r * 4 * (x.s ? 2 : 1) + 15);
+const wuSum = L => L.reduce((s, id) => s + wuSec(wuIt(id)), 0);
+const wuMin = L => Math.max(1, Math.round(wuSum(L) / 60));
+const wuDur = () => (WU.durs.includes(+profile().wuDur) ? +profile().wuDur : WU.dur);
+const wuOn = () => !profile().wuOff;
+
+// ---------- choisir : les muscles de la séance, ce qu'il y a dans le lieu du jour ----------
+const wuMine = () => { const d = Store.get("echauf", {}) || {}; return (Array.isArray(d.mine) ? d.mine : []).filter(id => typeof id === "string" && wuOk(id)); };
+function wuMineSet(L) { Store.set("echauf", Object.assign(clone(Store.get("echauf", {}) || {}), { mine: [...new Set(L)] })); }
+function wuZones(w) { const out = []; (w ? w.ex : []).filter(e => fsVis(e)).slice(0, 6).forEach(e => (getEx(e.id).prim || []).forEach(m => { const z = wuZoneOf(m); if (z && !out.includes(z)) out.push(z); })); return out.length ? out : ["epaules", "dos", "jambes", "tronc"]; }
+const wuHash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h / 9973; };
+const wuFree = (() => { let k = "", C = null; return id => { const l = lieuDuJour(), q = l + "|" + JSON.stringify(Store.get("salle", {}) || {}); if (q !== k) { k = q; C = salleCtx(l); } return exFaisable(id, null, C); }; })();
+// du plus utile au moins utile pour ces muscles ; turn : fait tourner (« Changer les mouvements », « Changer un peu »)
+function wuRank(Z, turn) {
+  return WU_POOL.map((x, k) => { const s = Z.reduce((t, z, i) => t + (x.z.includes(z) ? (i === 0 ? 3 : i === 1 ? 2 : 1) : 0), 0) / Math.sqrt(x.z.length); return { x, s: s ? s + (turn ? wuHash(turn + x.id + turn) * 4 : 0) - k * 0.001 : 0 }; })
+    .filter(q => q.s > 0 && EX[q.x.id] && wuFree(q.x.id)).sort((a, b) => b.s - a.s).map(q => q.x);
+}
+function wuPick(w) {
+  const Z = wuZones(w), goal = wuDur() * 60, mine = wuMine(), n = profile().wuMix ? workouts().filter(x => !x.live && wSes(x) === wSes(w)).length : 0, L = [], fam = new Set(), seen = new Set(), max = Math.max(WU.max, Math.ceil(wuDur() * 1.3)); let t = wuSum(mine);
+  const R = wuRank(Z, n ? "t" + n : "");
+  for (const z of [...Z, null, 0]) for (const x of R) { // un mouvement par zone d'abord, puis ce qui complète, puis (échauffement long) un deuxième de la même famille
+    if (t > goal - 25 || L.length + mine.length >= max) break; if (mine.includes(x.id) || L.includes(x) || (z !== 0 && fam.has(x.f)) || (z && (!x.z.includes(z) || seen.has(z)))) continue;
+    if (L.length && t + wuSec(x) > goal + 40) continue; L.push(x); fam.add(x.f); x.z.forEach(q => seen.add(q)); t += wuSec(x); }
+  return L.sort((a, b) => WU_POOL.indexOf(a) - WU_POOL.indexOf(b)).sort((a, b) => (b.f === "cercle") - (a.f === "cercle")).map(x => x.id).concat(mine);
+}
+const wuL = w => { const L = w.wu && Array.isArray(w.wu.L) ? w.wu.L.filter(wuOk) : null; return L && L.length ? L : wuPick(w); };
+const wuPut = p => updW(o => { o.wu = Object.assign({}, o.wu || {}, p); Object.keys(o.wu).forEach(k => { if (o.wu[k] == null) delete o.wu[k]; }); });
+// montrée : le réglage, la séance du programme (interrupteur « Échauffement auto »), jamais dans une séance passée ou « finir en 10 minutes »
+function wuShow(w) { if (!w || w.ten || w.past) return false; if (w.wu && w.wu.force) return true; const P = program()[w.name]; return wuOn() && !(w.wu && w.wu.x) && !!P && P.warmup !== false && w.ex.some(fsVis); }
+
+// ---------- changer ----------
+function wuNear(w, id, n) { // à la place de : les mêmes muscles, faisables ici, pas déjà dans la liste
+  const L = wuL(w), Z = wuIt(id).z.length ? wuIt(id).z : wuZones(w), R = wuRank(Z, ""), out = R.filter(x => !L.includes(x.id)).slice(0, n);
+  if (out.length < n) wuRank(wuZones(w), "").forEach(x => { if (out.length < n && !L.includes(x.id) && !out.includes(x)) out.push(x); }); return out.map(x => x.id);
+}
+function wuSwap(from, to) { const w = liveWorkout(); if (!w) return; const L = wuL(w), i = L.indexOf(from); if (i < 0 || !wuOk(to)) return; const N = L.slice(); N[i] = to; wuPut({ L: N, nw: null, was: null }); }
+// « Changer un peu » : deux mouvements, pour les mêmes muscles ; ceux que la personne a ajoutés ne bougent pas
+function wuMixNow() {
+  const w = liveWorkout(); if (!w) return false; const L = wuL(w), was = (w.wu && w.wu.was) || L, mine = new Set(wuMine()), old = new Set((w.wu && w.wu.seen) || []), N = L.slice(), nw = []; L.forEach(id => old.add(id));
+  const can = L.map((id, i) => i).filter(i => !mine.has(L[i])), k = w.wu && w.wu.k || 0, at = can.length ? [can[(k * 2 + can.length - 1) % can.length], can[(k * 2 + can.length - 2 + can.length) % can.length]].filter((x, i, a) => a.indexOf(x) === i) : [];
+  at.forEach(i => { const Z = wuIt(L[i]).z, ok = x => !N.includes(x.id) && !was.includes(x.id), R = wuRank(Z, "").filter(ok), c = R.find(x => !old.has(x.id)) || R[0] || wuRank(wuZones(w), "").find(ok); if (c) { N[i] = c.id; nw.push(c.id); old.add(c.id); } });
+  if (!nw.length) return false; wuPut({ L: N, nw, was, k: k + 1, seen: [...old] }); return true;
+}
+const wuBefore = () => { const w = liveWorkout(); if (w && w.wu && w.wu.was) wuPut({ L: w.wu.was, nw: null, was: null, k: null, seen: null }); };
+// ajouter : dans la liste du jour (s'il y a une séance), et gardé pour les prochaines
+function wuAdd(ids) { const L = ids.filter(wuOk); if (!L.length) return; const w = liveWorkout(), T = w ? wuL(w) : null; wuMineSet(wuMine().concat(L)); if (w) wuPut({ L: [...new Set(T.concat(L))], nw: null, was: null }); }
+function wuMineDel(id) { const w = liveWorkout(), T = w ? wuL(w) : null; wuMineSet(wuMine().filter(x => x !== id)); if (w && T.length > 1) wuPut({ L: T.filter(x => x !== id), nw: null, was: null }); }
+// la page « Ajouter » : { chips, rows }
+const WU_TABS = [["toi", "Pour toi"], ["mob", "Mobilité"], ["poulie", "Poulie"], ["cardio", "Cardio"]];
+function wuAddRows(tab, q) {
+  const w = liveWorkout(), have = new Set(w ? wuL(w).concat(wuMine()) : wuMine()), s = String(q || "").trim();
+  let L; if (s) { const { items, stats } = exAddData(), cab = WU_CABLE.filter(x => exNorm(wuName(x.id)).includes(exNorm(s))); L = exSearch(items, { q: s, tab: "all" }, stats).slice(0, 24).map(x => x.id).concat(cab.map(x => x.id)); }
+  else L = (tab === "cardio" ? WU_CARDIO : tab === "poulie" ? WU_CABLE : tab === "mob" ? WU_POOL : wuRank(wuZones(w), "")).map(x => x.id).filter(id => /^wuc/.test(id) ? wuFree("lat_raise_cable") : wuFree(id));
+  L = L.filter(id => wuOk(id) && !have.has(id)); return tab === "toi" && !s ? L.slice(0, 8) : L;
+}
+
+// ---------- caché, fait ----------
+function wuHide() { const w = liveWorkout(); if (!w) return null; const old = w.wu ? clone(w.wu) : null; updW(o => { o.wu = Object.assign({}, o.wu || {}, { x: 1 }); delete o.wu.force; }); return () => { if (liveWorkout()) updW(o => { if (old) o.wu = old; else delete o.wu; }); }; }
+const wuBack = () => { const w = liveWorkout(); if (w && !wuShow(w)) updW(o => { o.wu = Object.assign({}, o.wu || {}, { force: 1 }); delete o.wu.x; }); };
+const wuDone = min => updW(o => { o.warmDone = true; o.wu = Object.assign({}, o.wu || {}, { force: o.wu && o.wu.force }); if (min) o.wu.min = min; else delete o.wu.min; if (!o.wu.force) delete o.wu.force; });
+const wuRedo = () => updW(o => { delete o.warmDone; if (o.wu) delete o.wu.min; });
+
+// ---------- le minuteur : un mouvement à la fois, jamais deux chronos ----------
+// S.wuR = { wid, L, i, end (en marche) | left (en pause, ms) } ; en mémoire seulement
+function wuRunNow() { const R = S.wuR, w = liveWorkout(); if (!R || !w || R.wid !== w._id || !R.L[R.i]) { S.wuR = null; return null; } return R; }
+const wuLeft = R => Math.max(0, R.left != null ? R.left : R.end - Date.now());
+function wuGo() {
+  const w = liveWorkout(); if (!w) return false; restStop(); if (svChCur() && svChCur().run) svChStop(true);
+  const R = wuRunNow(), L = wuL(w); if (R && R.L.join() === L.join()) { if (R.left != null) { R.end = Date.now() + R.left; R.left = null; } return true; }
+  S.wuR = { wid: w._id, L, i: 0, end: Date.now() + wuSec(wuIt(L[0])) * 1000, left: null }; return true;
+}
+function wuHold(on) { const R = wuRunNow(); if (!R) return; if (on === undefined) on = R.left == null; if (on && R.left == null) R.left = wuLeft(R); else if (!on && R.left != null) { R.end = Date.now() + R.left; R.left = null; } }
+// au suivant ; après le dernier : fait
+function wuNext() {
+  const R = wuRunNow(); if (!R) return "off"; if (R.i + 1 >= R.L.length) { const m = wuMin(R.L); S.wuR = null; wuDone(m); return "fin"; }
+  R.i++; R.left = null; R.end = Date.now() + wuSec(wuIt(R.L[R.i])) * 1000; REST.cdLast = 0; return "on";
+}
+const wuTot = R => wuLeft(R) + wuSum(R.L.slice(R.i + 1)) * 1000;
+// le temps est écoulé : on enchaîne tout seul, sauf si la personne préfère toucher (réglage « Minuteur »)
+function wuTick() {
+  const R = wuRunNow(); if (!R || R.left != null) return ""; const l = wuLeft(R); if (l > 0) { const s = Math.ceil(l / 1000); if (s <= 5 && sndCountOn()) sndCountTick(s); return ""; }
+  if (profile().wuManu) { if (!R.rung) { R.rung = R.i + 1; wuBip(); } else if (R.rung !== R.i + 1) { R.rung = R.i + 1; wuBip(); } return "wait"; } wuBip(); return wuNext();
+}
+function wuBip() { const c = sndCfg(); if (c.off) return; if (c.restVib) vib([200, 100, 200]); if (c.alert === "son") sndPlay(c.sound, sndVol(c)); }
+
+// ---------- dessin (web) ----------
+const wuPic = (id, big) => (/^wuc/.test(id) ? `<span class="svth"><b translate="no">${esc(wuName(id).charAt(0).toUpperCase())}</b></span>` : big ? `<span class="pdbig wubig">${svThumb(id, exImgOf(id))}</span>` : pdTh(id));
+function wuLineHTML(w) {
+  if (!wuShow(w)) return ""; if (w.warmDone) return `<button class="wuline ok" data-act="wuOpen"><b>✓ ${w.wu && w.wu.min ? `Échauffement fait, ${pdMinTxt(w.wu.min)}` : "Échauffement fait"}</b></button>`;
+  return `<div class="wuline"><button class="grow" data-act="wuOpen"><i aria-hidden="true">🔥</i><b>Échauffement</b><span>${pdMinTxt(wuMin(wuL(w)))}</span><u>${wuRunNow() ? "Reprendre" : "Voir"} ›</u></button><button class="wux" data-act="wuHide" aria-label="Cacher l'échauffement aujourd'hui">✕</button></div>`;
+}
+function wuSheet() {
+  const w = liveWorkout(); if (!w) return ""; const L = wuL(w), U = w.wu || {}, nw = U.nw || [];
+  return `<div class="pdm pdlow wum" data-u="muscu"><div class="wuh"><h2>Ton échauffement</h2><span>${pdMinTxt(wuMin(L))}</span></div>
+    <div class="wul">${L.map(id => `<button class="pdr" data-act="wuAlt" data-v="${esc(id)}">${wuPic(id)}<span class="grow"><b>${esc(wuName(id))}</b><span>${wuDose(wuIt(id))}</span></span>${nw.includes(id) ? `<em class="wunew">nouveau</em>` : ""}</button>`).join("")}
+    <button class="wuadd" data-act="wuAddOpen">+ Ajouter</button></div>
+    <button class="pdgo" data-act="wuGo">${wuRunNow() ? "Reprendre" : "Lancer"}</button>
+    <div class="wutwo"><button class="pdlink" data-act="wuMix">${nw.length ? "Changer encore" : "Changer un peu"}</button>${U.was ? `<button class="pdlink" data-act="wuBefore">Remettre comme avant</button>` : `<button class="pdlink" data-act="${w.warmDone ? "wuRedo" : "wuDoneNow"}">${w.warmDone ? "Pas encore fait" : "C'est déjà fait"}</button>`}</div></div>`;
+}
+function wuAltSheet() {
+  const w = liveWorkout(), id = S.wuA; if (!w || !id) return ""; const mine = wuMine().includes(id), n = esc(wuName(id));
+  return `<div class="pdm pdlow wum" data-u="muscu"><h2>À la place</h2><p>${n}</p><div class="wul">${wuNear(w, id, 4).map(v => `<button class="pdr" data-act="wuTake" data-v="${esc(v)}">${wuPic(v)}<span class="grow"><b>${esc(wuName(v))}</b><span>${wuDose(wuIt(v))}</span></span></button>`).join("")}</div>
+    <button class="pdsec" data-act="wuOpen">Garder ce mouvement</button>${mine ? `<button class="pdlink" data-act="wuDrop" data-v="${esc(id)}">Ne plus l'ajouter</button>` : ""}</div>`;
+}
+function wuAddSheet() {
+  const A = S.wuP; if (!A) return ""; const n = A.on.length;
+  return `<div class="pdm pdpage wuap" data-u="muscu"><div class="pdtop"><button class="pdback" data-act="wuAddBack" aria-label="Retour">${PD_BACKI}</button><h2>Ajouter</h2></div>
+    <input id="wuQ" type="search" value="${esc(A.q)}" placeholder="Tractions, corde, gainage…" aria-label="Chercher un mouvement" autocomplete="off">
+    <div class="pdchips" id="wuTabs" role="radiogroup" aria-label="Quel genre de mouvement">${WU_TABS.map(([k, t]) => `<button role="radio" aria-checked="${A.tab === k && !A.q}" class="${A.tab === k && !A.q ? "on" : ""}" data-act="wuTab" data-v="${k}">${t}</button>`).join("")}</div>
+    <div class="wutiles" id="wuTiles">${wuTilesHTML()}</div><div class="wufoot"><button class="pdgo" id="wuAddB" data-act="wuAddOk" ${n ? "" : "disabled"}>${wuAddLab(n)}</button></div></div>`;
+}
+const wuAddLab = n => (n > 1 ? `Ajouter ${n} mouvements` : n ? "Ajouter 1 mouvement" : "Ajouter");
+function wuTilesHTML() { const A = S.wuP, L = wuAddRows(A.tab, A.q); return L.map(id => { const on = A.on.includes(id); return `<button class="wutile${on ? " on" : ""}" role="checkbox" aria-checked="${on}" data-act="wuPickT" data-v="${esc(id)}">${wuPic(id)}<b>${esc(wuName(id))}</b><span>${wuDose(wuIt(id))}</span><i aria-hidden="true">${on ? "✓" : "+"}</i></button>`; }).join("") || `<p>Rien trouvé ici.</p>`; }
+function wuRunSheet() {
+  const R = wuRunNow(); if (!R) return ""; const x = wuIt(R.L[R.i]), nx = R.L[R.i + 1], n = R.L.length, manu = !!profile().wuManu && !wuLeft(R);
+  return `<div class="pdm pdpage wurun" data-u="muscu"><div class="wurt"><button class="pdback" data-act="wuStop" aria-label="Fermer le minuteur">${PD_X}</button><span>${R.i + 1} sur ${n}</span><b id="wuTot">${svClock(wuTot(R))}</b></div>
+    <div class="wuseg" aria-hidden="true">${R.L.map((_, k) => `<i><u style="width:${k < R.i ? 100 : 0}%"></u></i>`).join("")}</div>
+    ${wuPic(x.id, true)}<h2>${esc(wuName(x.id))}</h2><p class="wudose">${wuDose(x)}</p><strong id="wuT" role="timer">${svClock(Math.ceil(wuLeft(R) / 1000) * 1000)}</strong>
+    <div class="pdr wunx">${nx ? wuPic(nx) : ""}<span class="grow"><span>${nx ? "Ensuite" : "C'est le dernier"}</span>${nx ? `<b>${esc(wuName(nx))}</b>` : ""}</span><button class="pdsm" data-act="wuSkip">${nx ? "Passer" : "Finir"}</button></div>
+    <button class="pdgo" data-act="${manu ? "wuSkip" : "wuHold"}">${manu ? (nx ? "Suivant" : "Finir") : R.left != null ? "Reprendre" : "Pause"}</button></div>`;
+}
+const wuMenuHTML = w => (w && !w.past && !w.ten ? `<button data-act="wuMenu"><span class="wumi">🔥 <span>Échauffement</span></span><span class="xs mut">Le remettre ou le régler</span></button>` : "");
+// message avec deux boutons : « Annuler » et « Ne plus le montrer »
+function wuHideMsg(undo) { svUndoShow("Caché pour aujourd'hui. Il revient à la prochaine séance.", undo); S.svUndo.more = "Ne plus le montrer"; render(); }
+
+// ---------- actions ----------
+const wuDraw = () => { const y = ($("#sheet .sheet") || {}).scrollTop || 0; renderSheet(); const s = $("#sheet .sheet"); if (s) s.scrollTop = y; };
+Object.assign(ACT, {
+  wuOpen: () => { if (liveWorkout()) openSheet(wuSheet); },
+  wuMenu: () => { wuBack(); render(); openSheet(wuSheet); },
+  wuHide: () => { const u = wuHide(); if (u) wuHideMsg(u); },
+  wuNever: () => { S.svUndo = null; const old = !!profile().wuOff; rgSave("l'échauffement n'est plus proposé", { wuOff: true }, null); if (old) render(); },
+  wuAlt: el => { S.wuA = el.dataset.v; openSheet(wuAltSheet); },
+  wuTake: el => { wuSwap(S.wuA, el.dataset.v); render(); openSheet(wuSheet); },
+  wuDrop: el => { wuMineDel(el.dataset.v); render(); openSheet(wuSheet); },
+  wuMix: () => { if (!wuMixNow()) toast("Pas d'autre mouvement ici"); render(); wuDraw(); },
+  wuBefore: () => { wuBefore(); render(); wuDraw(); },
+  wuDoneNow: () => { wuDone(0); closeSheet(); render(); },
+  wuRedo: () => { wuRedo(); render(); wuDraw(); },
+  wuAddOpen: el => { S.wuP = { tab: liveWorkout() ? "toi" : "mob", q: "", on: [], rg: !!(el && el.dataset.rg) }; openSheet(wuAddSheet); },
+  wuAddBack: () => { const rg = S.wuP && S.wuP.rg; S.wuP = null; if (rg || !liveWorkout()) closeSheet(); else openSheet(wuSheet); },
+  wuTab: el => { S.wuP.tab = el.dataset.v; S.wuP.q = ""; wuDraw(); },
+  wuPickT: el => { const A = S.wuP, v = el.dataset.v, i = A.on.indexOf(v); if (i < 0) A.on.push(v); else A.on.splice(i, 1); wuTilesDraw(); },
+  wuAddOk: () => { const A = S.wuP; if (!A || !A.on.length) return; wuAdd(A.on); S.wuP = null; closeSheet(); render(); if (!A.rg && liveWorkout()) openSheet(wuSheet); },
+  wuDel: el => { const id = el.dataset.v, old = wuMine(); rgDo(`${wuName(id)} retiré`, () => wuMineDel(id), () => wuMineSet(old)); },
+  wuGo: () => { if (wuGo()) { openSheet(wuRunSheet); render(); wuPaint(); } },
+  wuStop: () => { wuHold(true); closeSheet(); render(); },
+  wuHold: () => { wuHold(); renderSheet(); wuPaint(); },
+  wuSkip: () => wuAfter(wuNext())
+});
+function wuTilesDraw() { const t = $("#wuTiles"), b = $("#wuAddB"); if (!t || !b) return; t.innerHTML = wuTilesHTML(); b.disabled = !S.wuP.on.length; b.textContent = wuAddLab(S.wuP.on.length); }
+function wuAfter(r) { if (r === "fin") { closeSheet(); render(); } else if (r === "on") { renderSheet(); wuPaint(); } }
+function wuPaint() { const R = S.wuR, t = document.getElementById("wuT"); if (!R || !t) return; const l = wuLeft(R), a = svClock(Math.ceil(l / 1000) * 1000); if (t.textContent !== a) t.textContent = a; const T = document.getElementById("wuTot"), b = svClock(Math.ceil(wuTot(R) / 1000) * 1000); if (T && T.textContent !== b) T.textContent = b;
+  const u = document.querySelectorAll(".wuseg u")[R.i]; if (u) u.style.width = `${Math.round(100 - l / (wuSec(wuIt(R.L[R.i])) * 10))}%`; }
+
+// ---------- le pont de l'appli iPhone / Android ----------
+let wuX = null;
+const wuVM = id => ({ id, name: wuName(id), dose: wuDose(wuIt(id)), sec: wuSec(wuIt(id)), img: !/^wuc/.test(id) && exImgOf(id) ? exImg(exImgOf(id), 0) : null });
+const WUX = {
+  line(w) { return wuShow(w) ? { min: w.warmDone ? (w.wu && w.wu.min) || 0 : wuMin(wuL(w)), done: !!w.warmDone, run: !!wuRunNow() } : null; },
+  menu(w) { return !w.past && !w.ten; },
+  list() { const w = liveWorkout(); if (!w) return null; const L = wuL(w), U = w.wu || {}; return { min: wuMin(L), L: L.map(id => Object.assign(wuVM(id), { nw: (U.nw || []).includes(id), mine: wuMine().includes(id) })), was: !!U.was, done: !!w.warmDone, run: !!wuRunNow() }; },
+  back() { wuBack(); render(); return WUX.list(); },
+  hide() { wuX = wuHide(); render(); return !!wuX; },
+  undo() { const u = wuX; wuX = null; if (u) u(); render(); return !!u; },
+  never() { wuX = null; setProfileKeys({ wuOff: true }); render(); return true; },
+  near(id) { const w = liveWorkout(); return w ? wuNear(w, id, 4).map(wuVM) : []; },
+  take(from, to) { wuSwap(from, to); render(); return WUX.list(); },
+  drop(id) { wuMineDel(id); render(); return WUX.list(); },
+  mix() { const ok = wuMixNow(); render(); return ok ? WUX.list() : null; },
+  before() { wuBefore(); render(); return WUX.list(); },
+  done(on) { if (on) wuDone(0); else wuRedo(); render(); return WUX.list(); },
+  rows(tab, q) { return { tabs: WU_TABS, L: wuAddRows(tab, q).map(wuVM) }; },
+  add(ids) { wuAdd(ids || []); render(); return WUX.list(); },
+  // le minuteur : l'appli compte avec « left » et demande la suite (next) quand c'est fini
+  run() { const R = wuRunNow(); return R ? { i: R.i, n: R.L.length, cur: wuVM(R.L[R.i]), next: R.L[R.i + 1] ? wuVM(R.L[R.i + 1]) : null, left: wuLeft(R), rest: wuSum(R.L.slice(R.i + 1)) * 1000, paused: R.left != null, manu: !!profile().wuManu } : null; },
+  go() { wuGo(); render(); return WUX.run(); },
+  hold(on) { wuHold(on); render(); return WUX.run(); },
+  next() { const r = wuNext(); if (r === "fin") render(); return WUX.run(); }
+};
+
+// ---------- réglages : Séance › Échauffement (reglages.js) ----------
+RG_PAGES.echauf = { t: "Échauffement", up: "seance", s: () => { const p = profile(); return [{ r: [
+  { id: "wuon", ic: "bolt", l: "Me le proposer", info: "Une ligne en haut de la séance. La croix la cache pour aujourd'hui. Tu la retrouves aussi en touchant le nom de la séance.", on: wuOn(), kw: "échauffement", set: v => rgSave(v ? "l'échauffement est proposé" : "l'échauffement n'est plus proposé", { wuOff: !v }) },
+  { id: "wudur", ic: "timer", l: "Durée", v: pdMinTxt(wuDur()), seg: true, opts: WU.durs.map(m => [m, pdMinTxt(m)]), cur: wuDur(), kw: "minutes échauffement", set: v => rgSave(`échauffement de ${v} min`, { wuDur: +v }) },
+  { id: "wumix", ic: "turn", l: "Changer les mouvements", info: "Allumé : pas toujours les mêmes d'une séance à l'autre, pour les mêmes muscles. Ceux que tu as ajoutés restent.", on: !!p.wuMix, kw: "varier échauffement", set: v => rgSave(v ? "les mouvements changent" : "toujours les mêmes mouvements", { wuMix: v }) },
+  { id: "wuauto", ic: "timer", l: "Le minuteur enchaîne tout seul", on: !p.wuManu, kw: "échauffement automatique", set: v => rgSave(v ? "le minuteur enchaîne" : "le minuteur attend que tu touches", { wuManu: !v }) }] }]; },
+  html: s => { const L = wuMine(); return `${s}<h2 class="rgh">Mes mouvements</h2>${L.length ? `<div class="rgcard">${L.map(id => `<div class="rglrow st"><span class="rgl"><b>${esc(wuName(id))}</b><small>${wuDose(wuIt(id))}</small></span><button class="cfx wudel" data-act="wuDel" data-v="${esc(id)}" aria-label="Retirer ${esc(wuName(id))}">✕</button></div>`).join("")}</div>` : rgFoot("Ce que tu ajoutes pendant une séance se range ici, et revient à chaque échauffement.")}<button class="rgbtn wuaddr" data-act="wuAddOpen" data-rg="1">+ Ajouter un mouvement</button>`; } };
+
+// ---------- branchements ----------
+(function () {
+  // la séance finie ne garde que « échauffement fait », comme avant
+  const fw0 = ACT.finishW; ACT.finishW = function () { S.wuR = null; const w = liveWorkout(); if (w && w.wu) updW(o => { delete o.wu; }); return fw0.apply(this, arguments); };
+  // une série part (repos ou chrono) : le minuteur de l'échauffement se met en pause, jamais deux chronos
+  const rs0 = restStart; restStart = function () { wuHold(true); return rs0.apply(this, arguments); };
+  document.addEventListener("input", ev => { if (ev.target.id !== "wuQ" || !S.wuP) return; S.wuP.q = ev.target.value; wuTilesDraw(); $$("#wuTabs button").forEach(b => { const on = !S.wuP.q && b.dataset.v === S.wuP.tab; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); });
+  setInterval(() => { if (!S.wuR) return; if (!document.getElementById("wuT")) { if (!inExpo()) wuHold(true); return; } const r = wuTick(); if (r === "on" || r === "fin") return wuAfter(r); if (r === "wait") { const b = document.querySelector('.wurun .pdgo[data-act="wuHold"]'); if (b) renderSheet(); } wuPaint(); }, 200);
+})();
+
+// ===================== LA SEMAINE LÉGÈRE (lot 5 du cahier « la séance et les réglages », 31/12/2026) =====================
+// On ne dit plus « décharge » mais « semaine légère » : 7 jours, mêmes kilos, moitié moins de séries (ou, au choix, 40 % de kilos en moins).
+// Quand la proposer : si je fatigue (fatigue.js, règles inchangées), à date fixe (toutes les 6 semaines), ou jamais. Toujours une proposition : rien ne part seul.
+// Document « deload » (déjà là avant) : until, last, hist, snooze ; ajoutés : offW (semaine du programme finie plus tôt), offD (son dernier jour léger), bye (« on repart » déjà vu).
+// Profil : slWhen (fat | date | never), slFrom (jour où « À date fixe » a été choisi), slHow (sets | kg).
+// Séance : w.light (déjà là avant : « Séance légère » juste aujourd'hui) ; à la fin, une séance faite légère garde w.light = true et ne sert plus de
+// repère pour la suite : ni les kilos conseillés, ni « Précédent », ni la durée habituelle, ni le nombre de séries.
+// Moteur commun : l'appli iPhone / Android appelle SLX (mobile/src/data/bridge.ts).
+const SL = { days: 7, more: 3, weeks: 6, kg: 0.6 };
+const slWhen = () => (["date", "never"].includes(profile().slWhen) ? profile().slWhen : "fat");
+const slHow = () => (profile().slHow === "kg" ? "kg" : "sets");
+const slWhat = () => (slHow() === "kg" ? "40 % de kilos en moins" : "moitié moins de séries");
+// séries d'une séance légère ; en « moins de kilos », seuls les exercices sans kilos (reps, durée…) perdent des séries
+// 3 séries : 2 puis 1, en alternance dans l'ordre du programme, pour que la séance entière fasse vraiment la moitié (18 → 9)
+function slSets(n, id, list) {
+  if (slHow() === "kg" && mtOf(id) === "wr") return n;
+  const w = liveWorkout(), P = list || ((w && program()[w.name]) || {}).ex || [];
+  return n % 2 && P.indexOf(id) % 2 === 1 ? Math.max(1, (n - 1) / 2) : prDeloadSets(n);
+}
+const slDoc = () => Store.get("deload", {}) || {};
+const slWrite = p => { const old = clone(slDoc()), o = Object.assign(clone(old), p); Object.keys(o).forEach(k => { if (o[k] == null) delete o[k]; }); Store.set("deload", o); return () => { Store.set("deload", old); return true; }; };
+const slProg = k => { const A = progAdv(), R = progRec(progActiveId()), w = R && R.actAt ? prWeek(R.actAt, k) : null; return !!(A.deload && prDeloadWeek(w, A.every)); };
+
+// ---------- où on en est ----------
+// { until, start, day, days, left, prog } pendant une semaine légère, sinon null (la « séance légère » d'aujourd'hui n'en est pas une)
+function slNow() {
+  const P = slDoc(), t = todayKey(); let start, until, prog = false;
+  if (P.until && P.until >= t) { until = P.until; start = P.last && P.last <= t ? P.last : addDays(until, 1 - SL.days); }
+  else { const m = weekStartKey(t); if (!slProg(t) || P.offW === m) return null; prog = true; start = m; until = addDays(m, 6); }
+  const days = daysBetweenK(start, until) + 1, day = Math.min(days, Math.max(1, daysBetweenK(start, t) + 1)); return { until, start, day, days, left: days - day + 1, prog };
+}
+// la semaine légère couvrait-elle ce jour-là ? Une séance suit le jour où elle a commencé, même finie après minuit ou fermée toute seule
+function slOnDay(k) {
+  const P = slDoc(); if (P.until && k <= P.until && k >= (P.last || addDays(P.until, 1 - SL.days))) return true;
+  return slProg(k) && (P.offW !== weekStartKey(k) || (!!P.offD && k <= P.offD));
+}
+// la prochaine date fixe : 6 semaines après la dernière semaine légère (ou après le jour où on l'a demandé)
+function slDue() { const P = slDoc(), a = [P.last, profile().slFrom].filter(Boolean).sort().pop(); return a ? addDays(a, SL.weeks * 7) : null; }
+function slStart() { const P = slDoc(), t = todayKey(); return slWrite({ until: addDays(t, SL.days - 1), last: t, hist: [...(P.hist || []), t], snooze: null, bye: null }); }
+// la sienne et celle du programme en même temps : les deux s'arrêtent d'un coup
+function slStop() { const N = slNow(), t = todayKey(), y = addDays(t, -1); if (!N) return null; const m = slProg(t) ? { offW: weekStartKey(t), offD: y } : {}; return slWrite(Object.assign(m, { bye: y }, N.prog ? { last: N.start } : { until: y })); }
+function slMore() { const N = slNow(); return N ? slWrite({ until: addDays(N.until, SL.more), last: N.start, bye: null }) : null; }
+const slSnooze = () => slWrite({ snooze: addDays(todayKey(), 6) });
+
+// ---------- ce que ça change, avec de vrais chiffres ----------
+const slSecs = (L, k) => L.reduce((s, x) => s + pdSecs(x[k], x.rest), 0);
+// { name, sets, light, min, minL } de la prochaine séance ; null sans programme
+function slShow(name) {
+  const nx = name || (progNext() || {}).name, t = nx && (progCur()[nx] || program()[nx]); if (!t || !(t.ex || []).length) return null;
+  const L = t.ex.map(id => { const n = Math.max(1, planSets(t, id)); return { n, l: slSets(n, id, t.ex), rest: restDefault(id) }; }), min = slMin0(nx), r = slSecs(L, "l") / slSecs(L, "n");
+  return { name: nx, sets: L.reduce((s, x) => s + x.n, 0), light: L.reduce((s, x) => s + x.l, 0), min, minL: min ? Math.max(5, Math.round(min * r / 5) * 5) : null };
+}
+let slMin0 = () => null; // la durée habituelle, sans l'allègement (posée plus bas)
+// « On repart à 82,5 kg » : le premier gros exercice de la prochaine séance
+function slBackKg() { const nx = progNext(), t = nx && progCur()[nx.name]; if (!t) return null; const id = t.ex.find(q => restClass(q) === "gros" && mtOf(q) === "wr") || t.ex.find(q => mtOf(q) === "wr"), s = id ? suggestion(id) : null; return s && s.w > 0 && s.kind !== "light" ? svWTxt(svLb() ? uWSnap(s.w) : s.w) : null; }
+// finie depuis moins de 7 jours, pas encore dit, aucune séance normale depuis : { kg }
+function slEnd() {
+  if (slNow() || liveWorkout()) return null; const P = slDoc(), t = todayKey(), m = weekStartKey(t), pw = addDays(m, -7); let end = P.until && P.until < t ? P.until : null;
+  if (slProg(addDays(m, -1)) && P.offW !== pw) { const y = addDays(m, -1); if (!end || y > end) end = y; }
+  if (!end || (P.bye && P.bye >= end) || daysBetweenK(end, t) > 7) return null; const t1 = parseKey(addDays(end, 1)).getTime();
+  return workouts().some(w => !w.live && w.start >= t1) ? null : { end, kg: slBackKg() };
+}
+
+// ---------- juste aujourd'hui (la séance en cours) ----------
+function slToday(on) {
+  const w = liveWorkout(); if (!w) return null; const id = w._id, was = w.light, P = w.ex.map(e => (e.pend ? clone(e.pend) : null)), real = isDeloadReal2();
+  updW(o => { if (on === real) delete o.light; else o.light = on; delete o.slX;
+    // les lignes à faire pas encore touchées suivent ; ce qui est commencé, tapé ou choisi à la main reste
+    o.ex.forEach(e => { if (Array.isArray(e.pend) && !(e.sets || []).length && !e.cut && !e.kept && !e.alw && e.pend.every(p => p.w == null && p.r == null && p.sec == null && p.km == null)) delete e.pend; }); });
+  return () => { const x = liveWorkout(); if (!x || x._id !== id) return false; updW(o => { if (was == null) delete o.light; else o.light = was; o.ex.forEach((e, i) => { if (P[i] && !e.pend && !(e.sets || []).length && w.ex[i] && w.ex[i].id === e.id) e.pend = P[i]; }); }); return true; };
+}
+const isDeloadReal2 = () => { const w = liveWorkout(); return w ? slOnDay(dateKey(new Date(w.start))) : !!slNow(); };
+
+// ---------- dessin ----------
+const slI = lab => `<button class="sli" data-act="slInfo" aria-label="${lab}">i</button>`;
+const slX = (act, lab) => `<button class="cfx" data-act="${act}" aria-label="${lab}">✕</button>`;
+const slBars = N => `<span class="slbars" aria-hidden="true">${Array.from({ length: N.days }, (_, k) => `<i class="${k < N.day ? "on" : ""}"></i>`).join("")}</span>`;
+const slDay = N => `Jour ${N.day} sur ${N.days}`;
+// l'accueil : une ligne pour proposer, une petite carte pendant, une carte à la fin. k : Kettle (jamais deux à l'écran)
+function slHomeHTML(k) {
+  if (liveWorkout()) return ""; const N = slNow(), im = k ? fsImg("content", "cfk") : "";
+  if (N) return `<button class="cfait slw" data-u="muscu" data-act="slOpen">${im}<span class="grow"><b>Semaine légère</b><span>${slDay(N)} ›</span>${slBars(N)}</span></button>`;
+  if ((deloadAdvice() || {}).advise) return `<div class="cfait sll" data-u="muscu">${im}<div class="grow"><b>Semaine légère</b>${slI("Une semaine légère, explication")}</div><button class="cfgo" data-act="deloadStart">C'est parti</button>${slX("deloadSnooze", "Pas maintenant")}</div>`;
+  const E = slEnd(); return E ? `<div class="cfait sle" data-u="muscu">${im}<div class="grow"><b>Semaine légère terminée</b><span>${slEndTxt(E)}</span><button class="cfgo" data-act="slBye" data-v="go">C'est parti</button></div>${slX("slBye", "Fermer")}</div>` : "";
+}
+const slEndTxt = E => `<span>${slHow() === "kg" ? "Tes kilos reviennent." : "Tes séries reviennent."}</span>${E.kg ? ` <span>On repart à ${esc(E.kg)}.</span>` : ""}`;
+const slTiles = () => (slHow() === "kg" ? [["🏋️", "−40 % de kilos"], ["=", "mêmes séries"], ["🔋", "sans forcer"]] : [["🏋️", "mêmes kilos"], ["½", "moitié des séries"], ["⏱", "plus court"]]);
+// l'onglet Séance : la grande carte pour proposer, la petite pendant
+function slCardHTML(A) {
+  if (A.active) return slHomeHTML(true);
+  return `<div class="cfait slb" data-u="muscu"><div class="slbt">${fsImg("content", "cfk")}<div class="grow"><b>On se repose un peu ?</b>${slI("Pourquoi une semaine légère")}</div>${slX("deloadSnooze", "Pas maintenant")}</div>
+    <div class="slt">${slTiles().map(([i, a]) => `<span><i aria-hidden="true">${i}</i><b>${a}</b></span>`).join("")}</div><button class="cfgo" data-act="deloadStart">Semaine légère</button></div>`;
+}
+function slInfoSheet() {
+  const X = slShow(), A = deloadAdvice(), kg = slHow() === "kg", row = (i, a, b) => `<div class="pdr"><i class="slic" aria-hidden="true">${i}</i><span class="grow"><b>${a}</b><span>${b}</span></span></div>`, why = A && A.why && A.why.length ? A.why : null;
+  return `<div class="pdm pdlow" data-u="muscu"><h2>Une semaine légère</h2>${row("🏋️", kg ? "40 % de kilos en moins" : "Mêmes kilos", kg ? "Tu ne forces pas" : "Tu gardes tes charges")}
+    ${kg ? row("=", "Mêmes séries", "Ta séance dure pareil") : row("½", "Moitié moins de séries", X && X.light < X.sets ? `${fsPl(X.sets, "série")} deviennent ${X.light}` : "Au moins une par exercice")}
+    ${!kg && X && X.min && X.minL < X.min ? row("⏱", "Plus court", `Ta séance de ${fmtDurH(X.min * 6e4)} passe à environ ${fmtDurH(X.minL * 6e4)}`) : ""}
+    ${why ? `<p class="slwhy"><b>Pourquoi maintenant :</b> ${why.map(x => `<span>${esc(x)}</span>`).join(", ")}.</p>` : ""}<p>Pendant 7 jours. Après, tout revient comme avant.</p>${slNow() ? "" : `<button class="pdgo" data-act="deloadStart">C'est parti</button>`}</div>`;
+}
+const slLeftTxt = N => (N.left > 1 ? `Encore ${N.left} jours` : "Dernier jour");
+function slOpenSheet() {
+  const N = slNow(); if (!N) return ""; const j = JOURS_LONG[parseKey(addDays(N.until, 1)).getDay()];
+  return `<div class="pdm pdlow" data-u="muscu"><h2>Semaine légère</h2><p><span>${slLeftTxt(N)}.</span> <span>${slHow() === "kg" ? `Tes kilos reviennent ${j}.` : `Tes séries reviennent ${j}.`}</span></p>${slBars(N)}
+    <button class="pdgo" data-act="closeSheet">Continuer</button><button class="pdsec" data-act="deloadStop">Finir plus tôt</button><button class="pdlink" data-act="slMore">Ajouter 3 jours</button></div>`;
+}
+// dans la séance : un bandeau, une croix
+const slBandOn = w => !!w && isDeload() && !w.slX && !w.ten;
+const slBandT = w => (w.light && !slOnDay(dateKey(new Date(w.start))) ? "Séance légère" : "Semaine légère");
+const slBandHTML = w => (slBandOn(w) ? `<div class="wuline ok slband"><span class="grow"><b>${slBandT(w)}</b><span>Garde 3 reps en réserve</span></span><button class="wux" data-act="slBand" aria-label="Cacher ce message">✕</button></div>` : "");
+const slMenuT = () => (isDeload() ? ["Séance normale", "Juste aujourd'hui, toutes tes séries"] : ["Séance légère", `Juste aujourd'hui, ${slWhat()}`]);
+const slMenuHTML = w => { if (!w || w.past || w.ten) return ""; const [a, b] = slMenuT(); return `<button data-act="slToday"><span class="wumi">🪶 <span>${a}</span></span><span class="xs mut">${b}</span></button>`; };
+
+// ---------- actions ----------
+const slSay = { start: "Semaine légère, pendant 7 jours", stop: "Semaine légère finie, tout revient comme avant", more: "3 jours de plus", snooze: "D'accord, on en reparle dans une semaine" };
+const slDo = (k, f) => { const u = f(); closeSheet(); render(); if (u) pdToast(slSay[k], u); };
+Object.assign(ACT, {
+  deloadStart: () => { if (!slNow()) slDo("start", slStart); },
+  deloadStop: () => slDo("stop", slStop),
+  deloadSnooze: () => slDo("snooze", slSnooze),
+  slMore: () => slDo("more", slMore),
+  slOpen: () => { if (slNow()) openSheet(slOpenSheet); },
+  slInfo: () => openSheet(slInfoSheet),
+  slBye: el => { const E = slEnd(); if (E) slWrite({ bye: E.end }); if (el.dataset.v === "go") { S.tab = "workout"; window.scrollTo(0, 0); } render(); },
+  slBand: () => updW(o => { o.slX = 1; }),
+  slToday: () => { const on = !isDeload(), u = slToday(on); closeSheet(); render(); if (u) svUndoShow(on ? "Séance légère aujourd'hui" : "Séance normale aujourd'hui", u); },
+  slWhen: el => { const v = el.dataset.v; if (v === slWhen()) return; rgSave({ fat: "semaine légère si tu fatigues", date: "semaine légère toutes les 6 semaines", never: "semaine légère jamais proposée" }[v], { slWhen: v, slFrom: v === "date" ? todayKey() : null }); }
+});
+
+// ---------- le pont de l'appli iPhone / Android ----------
+let slU = null;
+const slRun = (k, f) => { slU = f(); render(); return slU ? { t: slSay[k] || "", undo: true } : null; };
+const SLX = {
+  // l'onglet Séance : pendant (now), ou proposée (ask)
+  card() { if (liveWorkout()) return null; const N = slNow(); if (N) return { now: Object.assign({}, N, { t: slDay(N), left: slLeftTxt(N), back: `Tes ${slHow() === "kg" ? "kilos" : "séries"} reviennent ${JOURS_LONG[parseKey(addDays(N.until, 1)).getDay()]}.` }) }; return (deloadAdvice() || {}).advise ? { ask: slTiles() } : null; },
+  what() { return slWhat(); },
+  info() { const X = slShow(), A = deloadAdvice(), kg = slHow() === "kg"; return { kg, sets: X && X.light < X.sets ? { a: X.sets, b: X.light } : null, min: !kg && X && X.min && X.minL < X.min ? { a: fmtDurH(X.min * 6e4), b: fmtDurH(X.minL * 6e4) } : null, why: (A && A.why) || [], on: !!slNow() }; },
+  live(w) { const m = w.past || w.ten ? null : slMenuT(); return { band: slBandOn(w) ? slBandT(w) : null, menu: m ? { t: m[0], s: m[1] } : null }; },
+  start() { return slNow() ? null : slRun("start", slStart); }, stop() { return slRun("stop", slStop); }, more() { return slRun("more", slMore); }, snooze() { return slRun("snooze", slSnooze); },
+  band() { updW(o => { o.slX = 1; }); return true; },
+  today() { const on = !isDeload(); slU = slToday(on); render(); return slU ? { t: on ? "Séance légère aujourd'hui" : "Séance normale aujourd'hui", undo: true } : null; },
+  undo() { const u = slU; slU = null; const ok = u ? u() !== false : false; render(); return ok; }
+};
+
+// ---------- réglages : Séance › Semaine légère (reglages.js) ----------
+RG_PAGES.legere = { t: "Semaine légère", up: "seance", s: () => [{ h: "Comment alléger", r: [{ id: "slhow", nu: true, l: "Comment alléger", seg: true, opts: [["sets", "Les séries"], ["kg", "Les kilos"]], cur: slHow(), kw: "décharge deload séries kilos", set: v => { if (v !== slHow()) rgSave(v === "kg" ? "40 % de kilos en moins" : "moitié moins de séries", { slHow: v }); } }], f: slHow() === "kg" ? "40 % de kilos en moins, mêmes séries." : "Moitié moins de séries, mêmes kilos." }],
+  html: s => { const N = slNow(), w = slWhen(), d = w === "date" && !N ? slDue() : null; return `<div role="radiogroup" aria-label="Quand te la proposer">${rgCard("slWhen", "fat", w === "fat", "bolt", "Si je fatigue", "Kettle le voit et me demande")}${rgCard("slWhen", "date", w === "date", "cal", "À date fixe", "Toutes les 6 semaines, Kettle me demande")}${rgCard("slWhen", "never", w === "never", "minus", "Jamais", "Je la lance moi-même")}</div>
+    ${d ? rgFoot(d > todayKey() ? `La prochaine : ${fmtDay(d)}` : "Elle t'est proposée sur l'accueil.") : ""}${s}<button class="rgbtn wuaddr" data-act="${N ? "slOpen" : "slInfo"}">${N ? `${slLeftTxt(N)} ›` : "En faire une maintenant ›"}</button>`; } };
+{ // les deux lignes dans Séance › Pendant la séance
+  const s0 = RG_PAGES.seance.s; RG_PAGES.seance.s = () => { const L = s0(); L[0] = Object.assign({}, L[0], { r: L[0].r.concat([
+    { id: "echauf", ic: "bolt", l: "Échauffement", v: wuOn() ? pdMinTxt(wuDur()) : "Caché", to: "echauf", kw: "warm up mouvements" },
+    { id: "legere", ic: "moon", l: "Semaine légère", v: { fat: "Si je fatigue", date: "Toutes les 6 semaines", never: "Jamais" }[slWhen()], to: "legere", kw: "décharge deload repos fatigue" }]) }); return L; };
+}
+
+// ---------- branchements ----------
+(function () {
+  // quand la proposer
+  const da0 = deloadAdvice; deloadAdvice = function () {
+    const N = slNow(); if (N) return { active: true, until: N.until }; const P = slDoc(), t = todayKey(), v = slWhen(); if (v === "never" || (P.snooze && P.snooze >= t)) return null;
+    if (v === "date") { const d = slDue(); return d && t >= d ? { advise: true, weeks: 0, why: [], date: true } : null; } return da0.apply(this, arguments); };
+  // la semaine légère du programme, finie plus tôt
+  const pd0 = progDeloadNow; progDeloadNow = function () { const w = liveWorkout(); if ((!w || w.light == null) && slDoc().offW === weekStartKey(todayKey())) return false; return pd0.apply(this, arguments); };
+  // les séances légères ne servent pas de repère : kilos conseillés, nombre de séries
+  let skip = 0; const only = f => function () { skip++; try { return f.apply(this, arguments); } finally { skip--; } };
+  const eh0 = exerciseHistory; exerciseHistory = function () { const L = eh0.apply(this, arguments); if (!skip) return L; const F = L.filter(x => !(Store.get(x.wid) || {}).light); return F.length ? F : L; };
+  planSets = only(planSets); workTop = only(workTop); stalled = only(stalled); exDraft = only(exDraft);
+  const sg0 = only(suggestion); suggestion = function (id) {
+    const s = sg0.apply(this, arguments); if (!s || s.kind === "first" || (s.mt && s.mt !== "wr") || !(s.w > 0) || !isDeload()) return s;
+    const top = s.top > 0 ? s.top : s.w, kg = slHow() === "kg", b = kg && barOf(id) ? barKg(barOf(id)) || 0 : 0, st = kg ? incOf(id) || 2.5 : 1, w = kg ? Math.min(top, Math.max(b, Math.round(top * SL.kg / st) * st)) : top;
+    const o = Object.assign({}, s, { w: Math.round(w * 100) / 100, up: false, kind: "light", kg }); o.text = sugPill(o).goal; return o; };
+  // la durée : l'habituelle, puis allégée pendant la semaine légère
+  const sm0 = only(progSesMin); slMin0 = sm0; progSesMin = function (n) { const m = sm0.apply(this, arguments); if (!m || !isDeload()) return m; const X = slShow(n); return X && X.minL ? X.minL : m; };
+  // la séance finie dit si elle était légère ; le bandeau caché ne reste pas
+  const fw0 = ACT.finishW; ACT.finishW = function () { const w = liveWorkout(); if (w) { const l = isDeload(); if (l !== !!w.light || w.slX) updW(o => { delete o.slX; if (l) o.light = true; else delete o.light; }); } return fw0.apply(this, arguments); };
+  // l'accueil : une petite carte, au-dessus de la séance ; un seul Kettle à la fois
+  const hs0 = homeSeaHTML; homeSeaHTML = function () { const h = hs0.apply(this, arguments); return slHomeHTML(!h.includes('class="cfk"')) + h; };
 })();
 
 // ===================== LE NOUVEAU RANGEMENT, LOT A (31/12/2026, cahier privé « rangement, profil, progrès et communauté ») =====================

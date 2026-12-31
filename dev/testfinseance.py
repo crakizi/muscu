@@ -314,6 +314,9 @@ async def main():
           r = await J(COUV); bad += [(nm, r)] if not isinstance(r, dict) or r["sous"] or r["dehors"] else []
         check(f"{w} points : aucun texte ne dépasse, même avec les noms les plus longs", not bad, [bad[:2], noms])
         if w == 390: await shot("18-nom-long")
+        await A("S.fin.undo = Date.now() + 9000; render()"); await pg.wait_for_timeout(250); r = await J("(() => { const u = document.querySelector('.fundo'), c = document.querySelector('.fincard'); if (!u) return 'pas de barre'; scrollTo(0, 0); const a = u.getBoundingClientRect(), b = [c, ...c.querySelectorAll('button, label')].map(x => x.getBoundingClientRect()); return [Math.round(a.top), Math.round(Math.max(...b.map(x => x.bottom)))]; })()")
+        check(f"{w} points : « Annuler » ne cache ni la carte ni ses boutons", isinstance(r, list) and r[1] <= r[0], r)
+        if w == 320: await shot("18-annuler-320")
       await pg.set_viewport_size({"width": 390, "height": 844})
       check("l'image partagée garde toute la largeur (pas de boutons dessus)", await J("crDraw(crCouv(crData(S.fin.id), crOpts()), crOpts(), S.fin.id).items.filter(i => i.t === 't').length") > 5)
 

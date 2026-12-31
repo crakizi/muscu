@@ -379,6 +379,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 ## Rangement, profil, progrès et communauté (31/12, cahier en 9 tours ; remplace ce qui dit autre chose)
 
 - 31/12 — Barre du bas : Accueil, Nutrition, Séance, Communauté, Explorer. Séance au milieu, Explorer tout à droite, sans couleur spéciale. **Communauté se voit toujours**, même avant l'ouverture d'Amis (page « Bientôt, ajoute tes amis »), sans compte ou sans Amis activé (corrigé par Vuthy le 31/12 : il n'a jamais demandé de la cacher). Seule exception : en nutrition seule ou sport seul, l'onglet de l'autre partie n'est pas là
+- 31/12 — Adresse e-mail pour les signalements : **fictive pour l'instant** (`contact@example.com`, qui n'appartient à personne), car le nom de l'appli et l'adresse n'existent pas encore. À remplacer par une vraie avant d'ouvrir Amis à de vraies personnes. Ne plus reposer la question d'ici là
 - 31/12 — En haut à droite des cinq onglets, toujours dans cet ordre : la cloche, les réglages, la photo (Kettle sans photo). La photo ouvre le profil. Pas de cloche tant qu'elle n'ouvre rien
 - 31/12 — « Séance » et « Progrès », « Journal » et « Cuisine » : de grands mots sur la ligne du titre, à la place de la rangée grise
 - 31/12 — Le profil tient sur une seule page : photo, trois cases (rang, poids, objectif), semaine en barres, « Mes exercices », « Tous mes progrès », « Mes informations » ; la bonne nouvelle avec Kettle reste

@@ -33,7 +33,7 @@ export type Sib = { name: string; eq: string | null; date: number; sets: LSet[] 
 export type RowsIn = {
   sets: LSet[]; pend?: Pend[] | null; prev: LSet[] | null; // prev = la dernière séance, toutes ses séries (échauffements compris)
   planK?: string[] | null; planN?: number;                // plan série par série du programme / séries prévues (décharge, rattrapage)
-  sug?: { w: number | null; up?: boolean } | null; rr: [number, number]; mt: Mt; step: number;
+  sug?: { w: number | null; up?: boolean; kind?: string; kg?: boolean } | null; light?: boolean; rr: [number, number]; mt: Mt; step: number;
   eq?: string | null; sib?: Sib | null; bw?: number; // poids du corps (lesté / assisté)
   bar?: number | null; // poids de la barre réglé : l'échauffement proposé ne descend jamais dessous (17/12)
   start?: number | null; // remplaçant jamais fait pris par « Prendre » : son poids de départ « environ » (app web, conseil.js liveStart)
@@ -145,21 +145,22 @@ export function buildRows(x: RowsIn): Row[] {
     const pv = h.prev ? valsOf(h.prev) : null;
     if (mt === 'time') return { w: 0, r: 0, sec: pv?.sec || above?.sec || 30, km: null };
     if (mt === 'dist') return { w: 0, r: 0, km: pv?.km || above?.km || 1, sec: pv?.sec || above?.sec || 600 };
-    const repsNext = (r0: number | null | undefined) => (r0 ? (mt === 'r' ? Math.max(r0 + 1, lo) : clamp(r0 + 1, lo, hi)) : null);
+    const kgL = x.sug?.kind === 'light' && !!x.sug.kg; // semaine légère en kilos : échauffement et dégressives baissent aussi
+    const repsNext = (r0: number | null | undefined) => (r0 ? (x.light ? Math.min(r0, Math.max(r0 - 3, lo)) : mt === 'r' ? Math.max(r0 + 1, lo) : clamp(r0 + 1, lo, hi)) : null);
     if (h.cls === 'w') {
-      if (pv) return { w: pv.w, r: pv.r };
+      if (pv && !kgL) return { w: pv.w, r: pv.r };
       const top = x.sug?.w ?? byCls(x.prev).work[0]?.w ?? st ?? null, [k, r] = W_RAMP[Math.min(h.rank, 2)];
       return { w: mt === 'r' ? 0 : top ? Math.max(roundTo(nz(top) * k, step), Math.min(nz(x.bar), nz(top))) : null, r };
     }
     if (h.cls === 'd') {
-      if (pv) return { w: pv.w, r: pv.r };
+      if (pv && !(kgL && above)) return { w: pv.w, r: pv.r };
       return above ? { w: mt === 'r' ? 0 : above.w != null ? roundTo(above.w * 0.75, step) : null, r: above.r } : { w: null, r: null };
     }
     // série de travail
     const sw = sibW[h.rank] ?? sibW[sibW.length - 1];
     const w = mt === 'r' ? 0 : (mt === 'wr' && x.sug?.w != null ? x.sug.w : null) ?? pv?.w ?? st ?? above?.w ?? null;
     if (isMulti(h.kind) && pv?.rp) return { w, r: pv.r, rp: pv.rp }; // rest-pause, myo-reps : les mêmes mini-séries que la dernière fois
-    const r = mt !== 'r' && x.sug?.up ? lo : pv ? repsNext(pv.r) : sw ? clamp(nz(sw.r), lo, hi) : above?.r ?? hi;
+    const r = mt !== 'r' && (x.sug?.up || x.sug?.kind === 'light') ? lo : pv ? repsNext(pv.r) : sw ? clamp(nz(sw.r), lo, hi) : above?.r ?? hi;
     return { w, r };
   }
 }
