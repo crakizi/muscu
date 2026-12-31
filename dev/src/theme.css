@@ -456,6 +456,29 @@ html.dark{--home-cta:var(--u-action-dk,#DFC0CE);--home-cta-soft:color-mix(in srg
 .hs2-list{margin-top:10px;border-top:1px solid color-mix(in srgb,var(--home-cta,#361923) 15%,transparent)}
 .hs2-ex{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid color-mix(in srgb,var(--home-cta,#361923) 10%,transparent);font-size:15px}
 .hs2-n{color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* ---- Nouvel accueil, lot 2 : la série à cocher, le repos, Kettle ---- */
+.hs2 .hs2-dots{width:44px;height:44px;border-radius:50%;background:none;color:var(--home-cta,#361923);display:grid;place-items:center;padding:0;flex:none;font-size:22px;font-weight:800;box-shadow:none}
+.hs2-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.hs2 .hs2-big{background:none;color:var(--txt);font-size:28px;font-weight:800;padding:4px 0;min-height:48px;text-align:left;box-shadow:none;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hs2 .hs2-ck{width:56px;height:48px;border-radius:14px;background:var(--home-cta,#361923);color:#fff;display:grid;place-items:center;padding:0;flex:none}
+:where(html.dark) .hs2 .hs2-ck{color:var(--u-on-dk,#361923)}
+.hs2-pg{display:flex;gap:6px;margin-top:12px}.hs2-pg i{flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--home-cta,#361923) 14%,transparent)}.hs2-pg i.on{background:var(--home-cta,#361923)}
+.hs2-rt{font-variant-numeric:tabular-nums}
+.hs2-ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.hs2-st{display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--card);border-radius:14px;padding:6px}
+.hs2-st button{width:40px;height:40px;border-radius:50%;background:var(--home-cta-soft);color:var(--home-cta,#361923);font-size:20px;font-weight:700;padding:0;flex:none;box-shadow:none}
+.hs2-st span{display:flex;flex-direction:column;align-items:center;min-width:0;font-variant-numeric:tabular-nums}.hs2-st b{font-size:20px;font-weight:800}.hs2-st small{font-size:11px;color:var(--mut)}
+.hs2 .hs2-val{width:100%;margin-top:10px;background:var(--home-cta,#361923);color:#fff;border-radius:var(--r-pill,999px);min-height:46px;font-weight:700}
+:where(html.dark) .hs2 .hs2-val{color:var(--u-on-dk,#361923)}
+.hsm-r{display:flex;width:100%;align-items:center;gap:10px;padding:14px 12px;min-height:48px;background:var(--chip);color:var(--txt);border-radius:var(--r-md,14px);font-weight:700;text-align:left}
+/* Kettle : une bulle à gauche, lui à droite, jamais par-dessus l'écran */
+.hk{display:flex;align-items:flex-end;gap:4px;margin:4px 0 var(--sp-2,8px)}
+.hk-b{flex:1;min-width:0;background:var(--card);border-radius:18px 18px 4px 18px;padding:12px 14px;box-shadow:var(--elev-1,none);margin-bottom:10px}
+.hk-b p{margin:0;font-size:15px;line-height:1.35}.hk-b p b{font-weight:800}
+.hk-b .hs2-go{margin-top:10px;background:var(--home-cta,#361923);color:#fff;border-radius:var(--r-pill,999px);padding:10px 16px;min-height:44px;font-weight:700}
+:where(html.dark) .hk-b .hs2-go{color:var(--u-on-dk,#361923)}
+.hk-k,.hhello .hk-k{background:none;padding:0;flex:none;box-shadow:none;min-height:44px;border-radius:12px}
+.hk-img{width:88px;height:auto;display:block}
 /* les raccourcis */
 .hsc{display:grid;gap:10px;margin-bottom:var(--sp-2,8px)}
 .hsc[data-n="3"]{grid-template-columns:1.45fr 1fr 1fr}.hsc[data-n="2"]{grid-template-columns:1.3fr 1fr}.hsc[data-n="1"]{grid-template-columns:1fr}

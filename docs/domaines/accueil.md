@@ -26,6 +26,16 @@ Retiré (§ 1 du cahier) : « Explorer l'app », la Communauté (devenue la lign
 
 Nouvelles actions : `homeOpenW`, `homeSeaFold` (`S.homeSeaOpen`), `homeMacs` (`S.homeMacs`), `homePhoto`, `homeHello` (`localStorage muscu_hello`). Styles : bloc « Nouvel accueil, lot 1 » de `theme.css` (jetons `--home-today-ring`, `--home-cta`, `--home-cta-soft`, clair et sombre). Test : `dev/testaccueil2.py`.
 
+## 2 ter. Nouvel accueil, lot 2 (31/12/2026, cahier § 4 et § 5, maquettes T8-22 à T8-26, T10-11, T10-12, T10-18, T10-19, 02, 13)
+
+- **Une seule séance partout.** Pendant une séance, la carte de séance devient la série à faire : nom de l'exercice (le toucher ouvre l'onglet Séance), « Bras, série 2 sur 4 », la charge en grand (« 35 kg × 10 ») et ✓. La case lit la ligne en cours de l'onglet Séance (`svCur`) et ✓ appelle le même `svLog` (records, repos, son, synchro, hors ligne : rien de recopié). Toucher la charge : − et + pour la charge et les reps, puis « Valider » (`SVR.typePending`, `svPend`).
+- **Repos** : « Repos 1:24 · ensuite : 35 kg × 10 », « Passer », segments de progression ; la barre de repos de base du bas reste (−15 s, +15 s).
+- **Exercice fini** : « Curl barre ✓ · ensuite : Dips, 4 × 8 », « Continuer ». **Tout fait** : « Toutes les séries sont faites », « Terminer ». **Séance libre** : la même case ; encore vide, « Reprendre ». Chrono, distance : la carte d'avant (« Reprendre »).
+- **Trois points** sur la séance prévue : « Changer de séance » seulement (« Déjà faite ? » et « Reporter à demain » n'existent pas encore côté Muscu).
+- **Kettle** : une fois à l'écran, juste au-dessus de la carte dont il parle, avec une bulle (un bouton au plus). Liste dans l'ordre, phrases des maquettes seulement : « 10 reps, propre ! » (après ✓), « Je te suis. Série 2 ! », « 52 minutes et 2 records. Bien joué ! » (séance faite, image `content`), « Jour de Bras. 35 kg × 11, tu l'as ? », « Il te manque 99 g de protéines. » + « Idée de repas » (à partir de 12 h, s'il manque 25 g ou plus et qu'on a mangé). Choisi à l'ouverture, au retour sur l'Accueil, après une action ou un changement de mode, jamais sous les yeux. Le toucher ouvre le coach ; tant qu'il est là, l'icône du coach du haut disparaît (aussi sur « Bienvenue »). Images : `KETTLE.seance` pendant, `KETTLE.content` après (provisoires, aucune nouvelle pose).
+- Code : `homeLive`, `homeLiveHTML`, `homeKCands`, `homeKettle`, `homeKettleHTML` ; actions `homeTick`, `homeEd`, `homeStep`, `homeEdOk`, `homeCont`, `homeRestSkip`, `homeSeaMenu`, `homeSeaChg` ; `ACT.tab` vers l'Accueil marque `S.homeKDirty`. Styles : bloc « lot 2 » de `theme.css`. Test : `dev/testaccueil3.py` (attente de page `WAIT`).
+- Pas fait (à valider) : « On te trouve un programme ? » (doublon de « Découvre un programme »), la cloche (lot 3).
+
 ## 2. L'écran d'avant le 30/12 (maquette « ★ C revue · accueil complet », validée par Vuthy le 04/12)
 De haut en bas :
 1. **En-tête** : « Aujourd'hui », la date courte (« ven. 4 déc. »), icônes Coach et Profil (seul accès à ces écrans).

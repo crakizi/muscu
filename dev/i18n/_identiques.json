@@ -25,6 +25,8 @@
   "{0}×{1} · {2}×{3} · {4}×{5}",
   "{0} / {1} g",
   "{0} / {1} kcal",
+  "— kg × {0}",
+  "— lb × {0}",
   "{0} kg × {1}",
   "{0} kg × {1} · RIR {2}",
   "{0}M",
@@ -335,7 +337,9 @@
   "+{0} min",
   "~{0} min"
  ],
- "en": ["machine", 
+ "en": [
+   "machine",
+   "reps",
   "Bronze",
   "record",
   "Alternatives",
@@ -417,6 +421,7 @@
   "{s}, plus {0}"
  ],
  "es": [
+  "reps",
   "Miel",
   "kcal restantes",
   "kcal restantes · {0} / {1}",
@@ -898,6 +903,7 @@
   "Tempeh"
  ],
  "pt": [
+  "reps",
   "{0} min, de {s}",
   "SÉRIE",
   "KG",

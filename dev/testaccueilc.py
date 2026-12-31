@@ -63,6 +63,7 @@ async def main():
       old = await J("T_w(addDays('2026-12-04', -10))")
       check("plancher : homeFloor() = jour de la 1re séance terminée", await J("homeFloor()") == "2026-11-24", await J("homeFloor()"))
       lid = await J(f"T_w('{MON}')")
+      await A("Store.set('profile', Object.assign({}, profile(), { autoClose: 0 }))")  # sinon la fermeture après 5 h termine cette vieille séance pendant l'essai (PC chargé)
       await A(f"T_w('{MON}', 1, {{ live: true }})")  # une séance en cours ne rend aucun jour rose
       await A(f"T_d('{TUE}', {{ acts: [{{ type: 'Foot', min: 60 }}] }})")
       await A(f"T_d('{THU}', {{ dayType: 'repos' }})")
