@@ -47,6 +47,12 @@ async def main():
       check("avec Amis, Communauté.js est là et pas la page « Bientôt »", await pg.evaluate("typeof cmGateH === 'function' && typeof cbView === 'undefined'"))
       check("barre : cinq onglets dans l'ordre", await pg.evaluate(NAV) == ["home", "nutrition", "workout", "amis", "explore"], await pg.evaluate(NAV))
       check("sans serveur réglé : aucune session, donc pas de compte", await pg.evaluate("frAvail()") is False)
+      # adresse des signalements : fictive (31/12), écrite à un seul endroit, montrée sous « Signaler » ; build.py refuse d'ouvrir Amis avec elle
+      check("adresse des signalements : contact@example.com, montrée sous « Signaler »", await pg.evaluate("FR_CONTACT === 'contact@example.com' && (FR.people['00000000-0000-4000-8000-0000000000aa'] = { user_id: '00000000-0000-4000-8000-0000000000aa', name: 'Essai', status: 'friends' }, S.frMenuU = '00000000-0000-4000-8000-0000000000aa', frUserMenuSheet().includes('écris-nous à contact@example.com'))"))
+      src = "".join(open(f"{D}/src/{f}", encoding="utf-8").read() for f in os.listdir(f"{D}/src") if f.endswith(".js"))
+      check("adresse écrite à un seul endroit du code", src.count("contact@example.com") == 1 and src.count("const FR_CONTACT") == 1)
+      st = os.stat(f"{D}/index.local.html").st_mtime; r = subprocess.run([sys.executable, "-X", "utf8", "build.py", "--local"], cwd=D, env=dict(os.environ, AMIS_OPEN="1", AMIS_TEST=""), capture_output=True, text=True, encoding="utf-8")
+      check("build.py refuse d'ouvrir Amis tant que l'adresse est fictive, sans rien réécrire", r.returncode != 0 and "encore fictive" in (r.stdout + r.stderr) and os.stat(f"{D}/index.local.html").st_mtime == st, (r.returncode, r.stdout[-200:], r.stderr[-200:]))
       reqs.clear(); await pg.click("#nav [data-v=amis]"); await pg.wait_for_timeout(400); t = await T(pg)
       check("toucher Communauté ouvre la page et allume l'onglet", await pg.evaluate("S.tab") == "amis" and await pg.evaluate("document.querySelector('#nav .on').dataset.v") == "amis")
       for nom, js, tit, btns in [("sans compte", SANS, "Ajoute tes amis", ["Créer mon compte"]),

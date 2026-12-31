@@ -413,7 +413,8 @@ function frUserMenuSheet() {
     ${p.status === "friends" ? `<button class="sec" style="width:100%" data-act="frUnfriend" data-v="${u}">${S.frConfirm === "rm" + u ? "Confirmer : retirer de mes amis" : "Retirer de mes amis"}</button>` : ""}
     <button class="danger" style="width:100%;margin-top:8px" data-act="frBlock" data-v="${u}">${S.frConfirm === "bl" + u ? "Confirmer : bloquer" : "Bloquer"}</button>
     <p class="xs mut">Bloquer : vous ne voyez plus rien l'un de l'autre, et il ne peut plus te demander en ami. Il n'est pas prévenu.</p>
-    <button class="danger" style="width:100%;margin-top:8px" data-act="frReport" data-u="${u}">${S.frConfirm === "rep" + u ? "Confirmer le signalement" : "Signaler"}</button>`;
+    <button class="danger" style="width:100%;margin-top:8px" data-act="frReport" data-u="${u}">${S.frConfirm === "rep" + u ? "Confirmer le signalement" : "Signaler"}</button>
+    <p class="xs mut fr-contact">Un souci grave ou urgent : écris-nous à ${esc(FR_CONTACT)}.</p>`;
 }
 function frQRSheet() {
   const link = frInviteLink();

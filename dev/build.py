@@ -1,4 +1,4 @@
-import sys, base64, os, shutil, json, hashlib
+import sys, base64, os, shutil, json, hashlib, re
 
 # Visionneuse 3D de l'app iPhone (fiche exercice) : une page autonome, hors ligne, avec les MÊMES fichiers 3D que l'app web.
 #   python3 build.py --viewer  →  dist-viewer/viewer.html + dist-viewer/body2.bin (copiés ensuite dans mobile/assets/viewer/)
@@ -31,6 +31,12 @@ plat=['comptes.js','moncompte.js','platform_pwa.js','spotify.js'] if target=='pw
 # Amis (lot 2 et communauté, lot 3) : PAS dans l'app publiée tant que Vuthy n'a pas dit oui. Seuls les tests le mettent :
 # AMIS_TEST=1 python3 build.py --pwa (ou --local). Sans cette variable, la page publiée n'a aucun écran ni aucun appel d'Amis (il reste des styles et des noms qui ne servent pas).
 AMIS=os.environ.get('AMIS_TEST')=='1'
+# Ouvrir Amis à tous, plus tard et avec le oui du propriétaire du projet : AMIS_OPEN=1. Refusé tant que l'adresse des signalements est fictive.
+if os.environ.get('AMIS_OPEN')=='1':
+  _c=re.search(r'const FR_CONTACT = "([^"]*)"',open(src+'friendsclean.js',encoding='utf-8').read())
+  if not _c or not re.fullmatch(r'[^@\s]+@[^@\s]+\.[a-z]{2,}',_c.group(1)) or re.search(r'@(.*\.)?example\.(com|org|net)$|\.(test|invalid|localhost)$',_c.group(1)):
+    sys.exit("Amis ne peut pas s'ouvrir : l'adresse des signalements (FR_CONTACT, dev/src/friendsclean.js) est encore fictive.")
+  AMIS=True
 AMIS1=['friendsclean.js','friends.js','friendsview.js'] if AMIS else []
 AMIS2=['communaute.js','mangepareil.js'] if AMIS else ['communautebientot.js']  # sans Amis : l'onglet Communauté dit « Bientôt » (31/12)
 js='\n'.join(open(src+f).read() for f in ['phone.js','i18n.js','unites.js','data.js','exlib.js','exfiches.js','exnoms.js','exbesoins.js','extips.js','exsearch.js','measure.js','exhist.js','seanceedit.js','seanceend.js','progrules.js','seancerules.js','coachdata.js','core.js','iactx.js','dishimg.js',*plat,'scene3d.js','body3d.js','anim.js','scanner.js','ui.js','conservation.js','prixpays.js','fridge.js','frigo.js','nutrition.js','nutri2.js','recipes.js','cuisine2.js','moteur.js','semaine.js','fiche.js','extras.js','energy.js','activite.js','program.js','salle.js','photos.js','bilan.js','fatigue.js','actions.js','theme.js','accueil.js','progs.js','seancec.js','reglmuscu.js','progres.js','douleurs.js','conseil.js','remplacer.js','salleimg.js','sallevue.js','salleens.js','sallemat.js','seancerows.js','seancetab.js','aliments.js','profilnut.js','huile.js','ecart.js','complements.js','donnees.js','recuperer.js','sons.js','unitesvue.js','recupvue.js','modifseance.js','cartes.js','cartetirage.js','cartedessin.js','cartedisque.js','cartecouverture.js','cartephoto.js','souvenirs.js','kettleimg.js','finvue.js','finseance.js','frigovue.js','frigogestes.js','monsport.js','langue.js','reglages.js',*AMIS1,'profilonglet.js','rangs.js','profilpage.js',*AMIS2,'pendant.js','rangement.js'])

@@ -4,6 +4,10 @@
 // frClean(fonction, réponse), et l'affichage de mes publications passe par frPay (elles peuvent venir d'une sauvegarde).
 // L'affichage garde en plus esc() partout. Nouveau champ partagé = une ligne ici, sinon il n'arrive pas. Test : testamisfiltre.py.
 
+// Adresse pour les signalements graves (décision du propriétaire du projet, 31/12) : FICTIVE pour l'instant, le domaine example.com est réservé
+// et aucun message n'y arrive. Seul endroit du code où elle est écrite. À remplacer par une vraie adresse lue par quelqu'un avant d'ouvrir Amis :
+// build.py refuse AMIS_OPEN=1 tant qu'elle est fictive.
+const FR_CONTACT = "contact@example.com";
 const FR_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FR_BADKEY = { __proto__: null, prototype: 1, constructor: 1, hasOwnProperty: 1, toString: 1, valueOf: 1 };
 const FR_N = { kcal: [0, 20000], p: [0, 2000], c: [0, 3000], f: [0, 2000] }; // valeurs d'un repas ou d'une journée
