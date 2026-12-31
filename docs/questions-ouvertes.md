@@ -529,6 +529,16 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V601 | 31/12 | « un dans chaque main » s'affiche seulement si le nom de l'exercice dit « haltères », au pluriel | `domaines/muscu.md` § 51 |
 | V602 | 31/12 | Menu ⋯ : la montée peut aussi s'ajouter à un autre exercice (« Ajouter une montée »), seulement si elle est allumée dans les réglages | `domaines/muscu.md` § 51 |
 | V603 | 31/12 | « Pas besoin de montée » : la phrase parle de la barre vide seulement si le poids de la barre est connu ; sinon elle dit « c'est léger ». Une charge de 20 kg ou moins sur un exercice dont la barre n'est pas connue : l'app pense à une barre plus légère | `domaines/muscu.md` § 51 |
+| V604 | 31/12 | Conseil de charge : seule la charge suit la série du jour, pas les reps. Coupé : les cases montrent la dernière séance | `domaines/muscu.md` § 52 |
+| V605 | 31/12 | « D'abord les reps » : 2 reps au-dessus du haut de la fourchette partout avant de monter. Gros palier : plus de 10 % de la charge. Réglé sur « Gros paliers seulement » ; pas de choix « Jamais » | `domaines/muscu.md` § 52 |
+| V606 | 31/12 | La ligne au-dessus des séries n'apparaît que dans quatre cas : forte hausse, baisse, reprise, trois séances sans progrès. Elle part à la première série. Si « La prochaine fois » l'a déjà dit, seule la petite flèche reste | `domaines/muscu.md` § 52 |
+| V607 | 31/12 | Reprise : 14 jours, 10 % de moins ; 28 jours, 20 % ; plus de 90 jours, 30 %. Une séance légère ou une variante de l'exercice compte comme une séance | `domaines/muscu.md` § 52 |
+| V608 | 31/12 | Trois séances sans progrès : « Garder » fait taire la ligne pour cette séance et la suivante ; baisser ou changer les reps, pour quatre séances. Rien en semaine légère. Les quatre choix agissent tout de suite, avec « Annuler » | `domaines/muscu.md` § 52 |
+| V609 | 31/12 | La ligne ne sort pas si une rep de plus a été faite à la même charge, si on est en train de remonter, ou s'il y a eu 14 jours d'arrêt entre deux séances | `domaines/muscu.md` § 52 |
+| V610 | 31/12 | Baisser avec un gros palier (petits haltères) : s'il manquait seulement 1 ou 2 reps, on garde la charge, sinon la baisse serait trop forte | `domaines/muscu.md` § 52 |
+| V611 | 31/12 | « La même séance » : si elle date de 4 semaines de plus que la dernière fois où l'exercice a été fait ailleurs, l'appli prend toutes les séances | `domaines/muscu.md` § 52 |
+| V612 | 31/12 | Palier proposé : celui du matériel (barre : deux fois le plus petit disque ; haltères 2 kg ; machine 5 kg, ou 2,5 si la charge d'avant le montre), sauf si « Cran de charge » a été changé | `domaines/muscu.md` § 52 |
+| V613 | 31/12 | Barre vide ou plus petits haltères : le bouton « − 10 % et on remonte » disparaît, puisqu'il n'y a rien de plus léger ; « Autres choix » reste | `domaines/muscu.md` § 52 |
 
 ### Sécurité et comptes (20)
 | N° | Date | Choix | Source |

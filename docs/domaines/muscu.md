@@ -1021,3 +1021,30 @@ _Décidé par Vuthy sur maquettes. Éteint au départ : pour les autres, rien ne
 - **Tests** : `effort.test.ts`, `montee.test.ts`, `monteevue.test.ts` (règles simplifiées), `monteereel.test.ts` (**toute l'app web avec le vrai catalogue**, par `dev/tools/banc-web.cjs`, sans navigateur). `dev/testexpert.py` : 75/75, en clair, en sombre et sur la version à publier (31/12).
 - **Limites** : vu sur le web et sur le banc iPhone du PC (Chrome), pas sur un vrai iPhone. Sous 351 points, la pastille d'effort (34) et la coche (37) sont plus petites que 44 pour que tout tienne ; dans un superset, le web garde les cases larges et l'iPhone les resserre. À essayer en vrai : les appuis rapides sur « + » et « − ».
 - **À valider** : V591 à V603.
+
+## 52. La séance et les réglages, lot 7 : le conseil de charge (31/12/2026, branche `claude/seance-reglages`, pas encore en ligne)
+_Décidé par Vuthy le 10/12 (cahier et maquettes privés). Web et app iPhone pareils : un seul moteur, `dev/src/charge.js` (`CHG`, `CDX`), appelé par `mobile/src/data/bridge.ts` ; l'iPhone dessine (`mobile/src/screens/seance/charge.tsx`)._
+
+**Les règles** (`CHG.advise`, la première qui s'applique gagne ; elles lisent les séries validées, jamais le RIR)
+1. **Reprise** : 14 jours sans l'exercice, 10 % de moins ; 28 jours, 20 % ; plus de 90 jours, 30 %.
+2. **Baisser** : aucune série n'atteint le bas de la fourchette. 2 % par rep manquante, au plus 10 %.
+3. **Monter** : toutes les séries atteignent le haut. Un palier ; deux si c'était facile ; au plus 10 % si c'était très facile.
+4. **Sinon** : même charge, une rep de plus par série.
+- **D'abord les reps** : si le palier dépasse 10 % de la charge (petits haltères), on fait 2 reps de plus partout avant de monter. Réglage « Toujours » : pour tous les exercices.
+- **Jamais sous la barre**, même quand la charge est la barre vide. Le palier vient du matériel : `incOf(exId, top)`.
+- **Séries de référence** : celles à la charge la plus lourde. Dégressives, partielles et négatives ne comptent pas (`cdRef`).
+- **Une règle propre à un programme** peut passer devant : `CHG.RULES.nom` et `templates[…].rule`. Aucun programme n'en a encore.
+
+**Dans la séance**
+- **Suivre ma série du jour** : si la série faite n'a pas la charge proposée, les suivantes reprennent la charge du jour. Une valeur tapée à la main ne bouge jamais.
+- **Une ligne au-dessus des séries**, dans quatre cas seulement : forte hausse, baisse, reprise, trois séances sans progrès. Elle part à la première série. Dans un superset, elle porte le nom de l'exercice.
+- **Trois séances sans progrès** : « − 10 % et on remonte », ou « Autres choix » (changer les reps, remplacer, garder). Rien de coché d'avance ; « Annuler » à chaque fois.
+- « La prochaine fois » utilise le même calcul ; ce qu'elle a annoncé (`e.nx`) n'est pas redit par la ligne.
+
+**Réglages** › Séance › Conseil de charge (`RG_PAGES.charge`) : Proposer une charge, Suivre ma série du jour ; « Avancé » replié : séance de référence, d'abord les reps, lien vers le plus petit disque.
+
+**Où c'est gardé** (profil) : `cdOff`, `cdFolOff`, `cdRef`, `cdReps`, `cdStag` ; sur l'exercice : `cdL` (choix du jour, retiré à la fin) et `nx`. Absent = réglage de base. Les anciennes séances se lisent comme avant.
+
+**Corrigé aussi** : les séries d'échauffement (W) à charge légère ne se ressemblent plus (50, 70, 85 %, 10, 6 et 3 reps) ; les phrases du mode expert disent « Éteint, ces réglages sont cachés » ; « 102,5 » tient dans sa case avec la colonne RIR ; à 320 points, la colonne « Précédent » se lit en entier.
+
+**Tests** : `mobile/src/data/charge.test.ts` (exemples chiffrés du cahier, avec toute l'app web), `dev/testcharge7.py` (écrans, petits formats, huit langues).
