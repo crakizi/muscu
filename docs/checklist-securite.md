@@ -38,7 +38,9 @@ _Au 24/12/2026. ✅ = fait, avec la preuve. « Fait » ne veut pas dire « en li
 - [ ] Politique de confidentialité en ligne, qui nomme le service d'analyse, et son adresse dans `ACCORD.url` : **avant d'ouvrir les inscriptions**
 - [ ] Accord vérifié aussi côté serveur, quand l'IA passera par lui ; sans compte, la clé personnelle n'est pas concernée par l'accord
 - [ ] IA cachée et refusée côté serveur avant 18 ans
-- [ ] Moins de 18 ans : pas de perte de poids ni de déficit, poids caché dans les partages (à valider, V446)
+- [ ] Moins de 18 ans : même appli, sans objectif « perdre du poids » ni calories réduites, et une ligne « Tu as 17 ans ? Corriger » à l'inscription (décidé le 31/12, à revoir avant l'ouverture au public ; à coder avec la date de naissance)
+- [ ] Moins de 18 ans : poids caché par défaut dans les partages (à valider, V446)
+- [ ] Cycle (option, éteinte au départ) : les dates restent sur le téléphone ; ni base en ligne, ni IA, ni amis, ni statistiques ; un test le vérifie (décidé le 31/12)
 
 - [ ] Compte obligatoire (décidé le 25/12) : pas d'usage sans connexion ; une fois connecté, l'app marche toujours sans internet ; les notes déjà prises sans compte vont dans le compte créé
 - [ ] Compte de démonstration pour l'équipe de vérification d'Apple (règle 2.1), et raisons du compte à écrire dans la fiche (synchro, amis ; règle 5.1.1(v))

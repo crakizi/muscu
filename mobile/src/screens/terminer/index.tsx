@@ -35,6 +35,7 @@ export function FinishSeance() {
   if (ask === null) return <FinishOld />;
   const back = () => { if (navOnce() && router.canGoBack()) router.back(); };
   const end = () => { if (busy || !ask) return; setBusy(true); finir({ name: ask.name, recs: vm?.live ? dayRecords(vm.live.ex.filter(e => !e.hidden)) : [], back: true }).then(ok => { if (!ok) setBusy(false); }); };
+  const ten = () => { if (busy) return; setBusy(true); call('pd', 'ten').then(() => { if (router.canGoBack()) router.back(); }).catch(() => setBusy(false)); };
   const drop = () => { if (busy) return; setBusy(true); effacer().then(() => { if (router.canGoBack()) router.back(); }); };
   if (!ask || ask.k === 'go') { // rien à demander (l'écran Séance ne passe normalement pas par ici) : on finit tout de suite
     if (ask && !busy) end();
@@ -60,6 +61,8 @@ export function FinishSeance() {
       <Text style={[n.h, { color: L.texte }]} accessibilityRole="header">{tt("On s'arrête là ?")}</Text>
       <Text style={[n.p, { color: L.doux }]}>{tt(`Il reste ${ask.n} exercice${ask.n > 1 ? 's' : ''}.`)}</Text>
       {main(tt('Terminer'), end)}
+      {/* lot 4 : un seul exercice, repos plus court, les autres reportés */}
+      {!!vm?.caps?.pd && !vm.live?.ten && <Pressable onPress={ten} disabled={busy} style={[n.main, { backgroundColor: L.feuilleLigne }]} accessibilityRole="button"><Text style={[n.mainT, { color: L.texte }]}>{tt('Finir en 10 minutes')}</Text></Pressable>}
       <Pressable onPress={back} disabled={busy} style={[n.link, { alignSelf: 'center' }]} hitSlop={6} accessibilityRole="button"><Text style={[n.linkT, { color: L.accent }]}>{tt('Continuer la séance')}</Text></Pressable>
     </View>
   );

@@ -15,9 +15,9 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 // Barre de repos EN GRAND (lot 1 du 28/12, maquettes 4 et 10), seulement dans l'écran de la séance : « Repos », le chrono en très
 // gros, −15 s, +15 s, Passer, et dessous « Ensuite : <l'exercice de la prochaine ligne à faire> ». Le fond se vide avec le temps.
 // À la fin : « C'est reparti ! » et OK, comme la pastille. Sur les autres onglets et séance réduite : la pastille (rest-pill.tsx),
-// inchangée. Jamais en même temps que le chrono d'une série (chrono-pill.tsx prend la place). Les trois petits points de la
-// maquette sont pour plus tard (lot 4) : pas affichés.
-export function RestBar({ L, bottom, next, onHeight }: { L: Look; bottom: number; next: string | null; onHeight: (h: number) => void }) {
+// inchangée. Jamais en même temps que le chrono d'une série (chrono-pill.tsx prend la place). Lot 4 (30/12) : les trois points ouvrent
+// « C'est pris ? » pour l'exercice d'après ; après « Faire plus tard », « … passe après » et « Annuler » sont ici, et le repos continue.
+export function RestBar({ L, bottom, next, onHeight, onMenu, undo }: { L: Look; bottom: number; next: string | null; onHeight: (h: number) => void; onMenu?: () => void; undo?: { name: string; run: () => void } | null }) {
   const r = useRest(), ch = useSyncExternalStore(Chrono.subscribe, Chrono.snap, Chrono.snap);
   const shown = r.on && !ch.run && !ch.held;
   useEffect(() => { if (!shown) onHeight(0); }, [shown, onHeight]); // barre fermée : la liste et le message « Annuler » redescendent
@@ -46,7 +46,12 @@ export function RestBar({ L, bottom, next, onHeight }: { L: Look; bottom: number
       </View>
       {!!next && (
         <View style={[s.next, { borderTopColor: L.reposTrait }]}>
-          <Text style={[s.nextTxt, { color: fg }]} numberOfLines={1}>{tr('Ensuite :')} <Text style={s.nextName}>{next}</Text></Text>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={[s.nextTxt, { color: fg }]} numberOfLines={1}>{tr('Ensuite :')} <Text style={s.nextName}>{next}</Text></Text>
+            {!!undo && !r.over && <Text style={[s.pass, { color: fg }]} numberOfLines={1}>{tr(`${undo.name} passe après`)}</Text>}
+          </View>
+          {!r.over && (undo ? <Pressable onPress={undo.run} style={s.dots} hitSlop={6} accessibilityRole="button"><Text style={[s.nextTxt, s.nextName, { color: fg }]}>{tr('Annuler')}</Text></Pressable>
+            : onMenu ? <Pressable onPress={onMenu} style={s.dots} hitSlop={6} accessibilityRole="button" accessibilityLabel={tr("C'est pris ?")}><Text style={[s.dotsT, { color: fg }]}>⋯</Text></Pressable> : null)}
         </View>
       )}
     </View>
@@ -65,7 +70,8 @@ const s = StyleSheet.create({
   btn: { borderRadius: 14, paddingHorizontal: space[2], minHeight: 52, minWidth: 52, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   btnTxt: { fontSize: 15, fontWeight: '700' },
   skipTxt: { fontWeight: '800' },
-  next: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: space[3], paddingTop: space[3] },
+  next: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: space[3], paddingTop: space[2], flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: 44 },
+  pass: { fontSize: font.sm, opacity: 0.85 }, dots: { minWidth: 48, minHeight: 44, alignItems: 'center', justifyContent: 'center' }, dotsT: { fontSize: 24, fontWeight: '800', lineHeight: 26 },
   nextTxt: { fontSize: font.md },
   nextName: { fontWeight: '800' },
 });

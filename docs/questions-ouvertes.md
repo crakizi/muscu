@@ -472,6 +472,16 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V518 | 29/12 | Choisir Silencieux, Simple ou Guidé rallume les vibrations coupées une par une. | `domaines/muscu.md` § 46 |
 | V519 | 29/12 | Les clés des photos et de l'analyse sont dans Compte et données, sur leur propre page. | `domaines/muscu.md` § 46 |
 | V541 | 29/12 | Textes écrits par Claude, à relire : les 6 questions fréquentes, les Nouveautés et les messages de relance. | `domaines/muscu.md` § 46 |
+| V542 | 31/12 | « Développé couché passe après Tirage vertical » au lieu de « passe en 2e » (maquette) : juste même quand ce n'est pas la 2e place. | `domaines/muscu.md` § 47 |
+| V543 | 31/12 | Les réglages de la machine sont gardés par lieu : siège 4 à la salle ne s'affiche pas à la maison. | `domaines/muscu.md` § 47 |
+| V544 | 31/12 | Repos, superset, ordre, poids de la barre, « Ne plus me le proposer » : un toucher plus loin, sous « Ordre, repos, superset ». | `domaines/muscu.md` § 47 |
+| V545 | 31/12 | Exercices gardés : proposés pendant 14 jours, puis plus rien. | `domaines/muscu.md` § 47 |
+| V546 | 31/12 | Moins de temps : les gros exercices d'abord ; on baisse à 2 séries, puis on reporte. | `domaines/muscu.md` § 47 |
+| V547 | 31/12 | Finir en 10 minutes : repos raccourci (au moins 45 s) ; durée, volume et exercices finis cachés pendant ce temps ; à la fin des 10 minutes, rien ne s'arrête tout seul. | `domaines/muscu.md` § 47 |
+| V548 | 31/12 | Jour de repos : « Tu les fais quand ? » propose seulement « Un autre jour » et « Laisser tomber ». | `domaines/muscu.md` § 47 |
+| V549 | 31/12 | Glisser un exercice vers la gauche pour le faire plus tard : sur le web seulement pour l'instant. | `domaines/muscu.md` § 47 |
+| V550 | 31/12 | Superset : pas d'étiquette « Juste aujourd'hui » ni de carnet sur la carte ; le carnet s'ouvre par le menu ⋯. | `domaines/muscu.md` § 47 |
+| V551 | 31/12 | Un exercice entier gardé est proposé le lendemain, et plus ajouté en silence à la même séance suivante (lot 2). | `domaines/muscu.md` § 47 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |
@@ -492,7 +502,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V443 | 24/12 | note refusée par le serveur : elle reste sur l'appareil, avec un bandeau (« trop lourde » ou « espace en ligne plein »). | `journal.md` 24/12 |
 | V444 | 24/12 | sauvegarde de plus de 30 Mo refusée ; appareil plein pendant une restauration : rien n'est changé, et c'est dit. | `journal.md` 24/12 |
 | V445 | 24/12 | profil sans âge, taille ou poids : cases vides, l'app demande de les remplir (avant : des valeurs d'exemple). | `journal.md` 24/12 |
-| V446 | 24/12 | moins de 18 ans : pas d'objectif de perte de poids ni de déficit de calories, poids caché par défaut dans tout ce qui est partagé. Pas codé. | `checklist-securite.md` |
+| V446 | 24/12 | moins de 18 ans : poids caché par défaut dans tout ce qui est partagé (le reste de la question est tranché le 31/12). Pas codé. | `checklist-securite.md` |
 | V447 | 24/12 | les clés écrites dans une ancienne sauvegarde ne sont plus reprises (un fichier piégé pouvait mettre la sienne) ; l'app le dit. | `journal.md` 24/12 |
 | V448 | 24/12 | accord à l'inscription : « Non merci, je note à la main » crée quand même le compte, sans aucune analyse ; se change dans Profil (« Analyse des repas et conseils : Couper / Activer »). Le texte cite aussi le sommeil et l'humeur, envoyés pour le bilan. | `journal.md` 25/12 |
 | V449 | 25/12 | Mon entraînement : la question « Tu fais un autre sport ? » n'est pas posée si l'app sert à la nutrition seule, si un sport est déjà noté sur 4 semaines, ou si l'analyse est coupée ; niveaux expliqués : moins de 6 mois, 6 mois à 3 ans, plus de 3 ans | `journal.md` 25/12 |
@@ -515,8 +525,8 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V497 | 28/12 | Espagnol à faire relire par une personne d'Espagne et une du Mexique avant une campagne dans ces pays. Points à vérifier : « Hidratos » / « Carbos » pour Glucides ; « Sesión » pour l'onglet Séance ; « banco » laissé au Mexique dans des consignes (« banca » se dit aussi) ; « planche » gardé en français pour la figure de calisthénie ; « pesa rusa » / « kettlebell » ; potiron et courge tous deux « calabaza » | Langues |
 | V498 | 28/12 | Allemand à faire relire par une personne d'Allemagne avant une campagne. Points à vérifier : « Carbs » et la lettre C pour Glucides (« KH » se dit aussi) ; « Hamstrings » / « Beinbeuger » et « Quads » / « Quadrizeps » employés tous les deux ; noms d'haltérophilie gardés en anglais ; noms rares d'exercices (« Vogelscheuchen », « Greifschritt », « Karaoke-Lauf ») ; morceaux de porc et de jambon | Langues |
 | V499 | 28/12 | Italien à faire relire par une personne d'Italie avant une campagne. Points à vérifier : « military press » / « lento avanti » employés tous les deux ; « core » / « addome » ; « captain's chair » ; morceaux de viande (« magatello », « lombatello ») ; poissons rares ; « Zucca mantovana » / « Zucca gialla » pour potiron et citrouille | Langues |
-| V542 | 30/12 | Le portugais commence par le Brésil. Le Portugal reçoit cette version en attendant la sienne. | `journal.md` 30/12 |
-| V543 | 30/12 | Portugais du Brésil à faire relire par une personne du Brésil. Points à vérifier : « ranque » pour rang, « Ajustes » pour Réglages, « Check-in » pour Bilan, « Carbos » pour Glucides, « Ponta de faca » pour la noisette de beurre, « plano alimentar » pour diète, « cutting » pour sèche, noms gardés en anglais (clean, jerk, press), poissons et morceaux de viande français. | `journal.md` 30/12 |
+| V552 | 30/12 | Le portugais commence par le Brésil. Le Portugal reçoit cette version en attendant la sienne. | `journal.md` 30/12 |
+| V553 | 30/12 | Portugais du Brésil à faire relire par une personne du Brésil. Points à vérifier : « ranque » pour rang, « Ajustes » pour Réglages, « Check-in » pour Bilan, « Carbos » pour Glucides, « Ponta de faca » pour la noisette de beurre, « plano alimentar » pour diète, « cutting » pour sèche, noms gardés en anglais (clean, jerk, press), poissons et morceaux de viande français. | `journal.md` 30/12 |
 | V500 | 28/12 | Allergies : dans le doute, on alerte. Trois cas donnent une alerte de trop : deux produits du même nom et de la même marque avec des codes-barres différents ; un aliment fait maison du même nom qu'un produit scanné ; deux photos sans nom lu |
 
 ### Profil et communauté (18)
