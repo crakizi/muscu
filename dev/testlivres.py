@@ -121,7 +121,7 @@ async def screens(b, pg, errs):
   check("compte existant : charges et poids en kg", await J("[uW(), uB()]") == ["kg", "kg"])
   ws0 = await J("Object.keys(Store.docs).filter(k => k.startsWith('w-')).sort().map(k => JSON.stringify(Store.docs[k])).join('|')")
   days0 = await J("Object.keys(Store.docs).filter(k => k.startsWith('d-')).sort().map(k => Store.docs[k].weight || 0)")
-  await A("ACT.tab({ dataset: { v: 'profile' } })"); await pg.wait_for_timeout(250)
+  await A("ACT.tab({ dataset: { v: 'home' } })"); await pg.wait_for_timeout(250) # la roue : en haut de chaque onglet (rangement lot A, 31/12)
   await click("#app [data-act=rglOpen]", 300); prof = await pg.inner_text(".rglrow[data-id=langue]")
   check("Réglages : ligne « Langue et unités … kg »", "Langue et unités" in prof and "kg" in prof, prof)
   # ---- 2. Profil › Unités ----

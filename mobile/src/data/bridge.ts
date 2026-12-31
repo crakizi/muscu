@@ -689,6 +689,15 @@ export const INJECT = `(function(){
       uTrip: function(){ return typeof uTripAsk === 'function' ? uTripAsk() : null; },
       uTripAnswer: function(yes, to, back){ return typeof uTripAnswer === 'function' ? uTripAnswer(!!yes, to, !!back) : false; },
       // ouvrir un onglet de l'app complète (fonctions pas encore refaites en natif)
+      // haut des onglets (rangement lot A, 31/12) : cloche (nombre de choses à voir), et les pages ouvertes par la cloche, la roue,
+      // la photo et « Progrès » ; le ‹ de ces pages ramène à l'onglet d'où l'on vient (S.tab de l'app web : workout ou today)
+      topInfo: function(){ var n = 0; try { n = typeof homeBellItems === 'function' ? homeBellItems().length : 0; } catch (e) {} return { bell: n }; },
+      go: function(w, sec){ S.sheet = null;
+        if (w === 'profil' && typeof openProfil === 'function') { openProfil(); return true; }
+        if (w === 'progres' && typeof openProgres === 'function') { openProgres(sec || undefined); return true; }
+        if (w === 'reglages' && ACT.rglOpen) { ACT.rglOpen(); return true; }
+        if (w === 'bell') { S.tab = 'home'; render(); if (ACT.homeBell) ACT.homeBell(); return true; }
+        S.tab = w === 'progres' ? 'progress' : 'profile'; render(); return true; },
       tab: function(v, k, sub){ if (k) S.day = k; S.tab = v; S.sheet = null; if (sub && typeof czGoTab === 'function') { czGoTab(sub); return true; } render(); return true; },
       // pastille « séance en cours » de l'app iPhone (06/12) : place en bas de la page pour ne pas cacher la fin
       pill: function(on){ document.documentElement.style.setProperty('--mb-pill', on ? '72px' : '0px'); return true; },
@@ -862,6 +871,9 @@ export function useShell() { return useSyncExternalStore(sSub, sGet, sGet); }
 // « Version complète » : montrer l'onglet web tel quel (jusqu'au prochain toucher dans la barre)
 export function showWebTab(v: string, k?: string | null, sub?: string) { setShell({ tab: null }); call('tab', v, k, sub).catch(() => {}); } // sub : partie à ouvrir (« besoins » dans le Journal, 25/12)
 // la page web telle qu'elle est (une feuille de l'app web va s'ouvrir dessus : la question du lieu de « Ma salle »)
+// haut des onglets natifs (rangement lot A) : cloche, roue, photo, « Progrès » → la page web ; son ‹ rouvre l'onglet natif
+export function topInfo() { return call<{ bell: number }>('topInfo'); }
+export function goWeb(w: 'profil' | 'progres' | 'reglages' | 'bell', sec?: string) { call('go', w, sec ?? null).catch(() => {}); }
 export function showWeb() { setPillOff(true); setShell({ tab: null }); }
 // générateur de programme ou Ma salle, ouverts depuis l'onglet Séance : l'écran web ; le fermer ramène à l'onglet Séance
 export function openSeanceWeb(v: 'gen' | 'salle') { if (v === 'gen') showWeb(); call<boolean>('seanceWeb', v).then(ok => { if (!ok && v === 'gen') setShell({ tab: 'seance' }); }, () => setShell({ tab: 'seance' })); }

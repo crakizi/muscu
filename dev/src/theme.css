@@ -775,5 +775,5 @@ html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A))
 .tpi-row>button svg{width:24px;height:24px;display:block}
 .tpi-me .tpk{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:var(--card);border:2px solid var(--acc,currentColor);box-sizing:border-box}
 .tpi-me .pfk0{display:grid;place-items:center;font-size:20px}
-.hhead .tpi-row{margin-right:-6px}
+.tpi-row{margin-right:-6px} /* même bord droit sur tous les onglets */
 .tth .nseg{margin:0}

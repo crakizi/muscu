@@ -1,12 +1,10 @@
-import { Host, Picker, Text as SText } from '@expo/ui/swift-ui';
-import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import { Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActionSheetIOS, ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Ring, RingText } from '@/components/ring';
-import { ScreenHeader } from '@/components/screen-header';
+import { TabHead } from '@/components/tab-head';
 import { call, showWebTab } from '@/data/bridge';
 import { nestOil } from '@/data/huile';
 import { favDefaultName, moreMenu, parseWeightU, weightMsg, weightShown, type WeightInfo } from '@/data/journal';
@@ -46,11 +44,14 @@ export function Nutrition() {
   return (
     <View style={{ flex: 1, backgroundColor: t.page }}>
       {!data ? (
-        <View style={{ flex: 1 }}><ScreenHeader title="Nutrition" t={t} /><View style={s.center}>{err ? <Text style={{ color: t.muted }}>{err}</Text> : <ActivityIndicator />}</View></View>
+        <View style={{ flex: 1 }}><NutHead t={t} /><View style={s.center}>{err ? <Text style={{ color: t.muted }}>{err}</Text> : <ActivityIndicator />}</View></View>
       ) : (
         <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 100 + lift }]}>
-          <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title={dayLabel(data.k, data.today)} t={t} action="Plus" onAction={more} /></View>
-          <NutSeg t={t} />
+          <View style={{ marginHorizontal: -space[4] }}><NutHead t={t} /></View>
+          <View style={s.dayRow}>
+            <Text style={[s.dayTxt, { color: t.text }]} numberOfLines={1} accessibilityRole="header">{dayLabel(data.k, data.today)}</Text>
+            <Pressable onPress={more} hitSlop={10} style={s.plus} accessibilityRole="button"><Text style={[s.plusTxt, { color: t.accent }]}>Plus</Text></Pressable>
+          </View>
           <WeekStrip data={data} t={t} onPick={setK} />
           <DayBar data={data} t={t} onToday={() => setK(data.today)} onType={data.l5 ? () => router.push({ pathname: '/type-jour', params: { k: data.k } }) : undefined} />
           {data.ec?.offer && <EcartOffer o={data.ec.offer} t={t} />}
@@ -74,24 +75,11 @@ export function Nutrition() {
   );
 }
 
-// « Journal | Cuisine » (bloc 2, 01/12) : la Cuisine est dans Nutrition ; elle reste la page web tant qu'elle n'est pas refaite en natif.
-// L'app web retient le dernier côté vu (le bouton Nutrition de la barre y revient).
-function NutSeg({ t }: { t: Tokens }) {
-  const go = (v: string) => { if (v !== 'fridge') return; Haptics.selectionAsync(); showWebTab('fridge'); };
-  if (Platform.OS === 'ios') return (
-    <Host matchContents={{ vertical: true }} style={{ alignSelf: 'stretch', marginBottom: space[3] }}>
-      <Picker selection="today" onSelectionChange={(v: string) => go(v)} modifiers={[pickerStyle('segmented')]}>
-        <SText modifiers={[tag('today')]}>Journal</SText>
-        <SText modifiers={[tag('fridge')]}>Cuisine</SText>
-      </Picker>
-    </Host>
-  );
-  return (
-    <View style={[s.seg, { backgroundColor: t.sunken }]}>
-      <View style={[s.segOn, { backgroundColor: t.card }]}><Text style={[s.pillTxt, { color: t.text }]}>Journal</Text></View>
-      <Pressable onPress={() => go('fridge')} style={s.segOff} accessibilityRole="button"><Text style={[s.pillTxt, { color: t.text }]}>Cuisine</Text></Pressable>
-    </View>
-  );
+// « Journal · Cuisine » (rangement lot A, 31/12/2026 ; avant : boutons « Journal | Cuisine » du bloc 2) : les grands mots en haut,
+// comme la page web, avec cloche, roue et photo à droite. La Cuisine reste la page web tant qu'elle n'est pas refaite en natif.
+function NutHead({ t }: { t: Tokens }) {
+  const go = () => { Haptics.selectionAsync(); showWebTab('fridge'); };
+  return <TabHead t={t} words={[{ label: 'Journal', on: true }, { label: 'Cuisine', on: false, onPress: go }]} />;
 }
 
 // Poids du jour (lot L5) : fenêtre iOS avec le clavier des chiffres (mêmes règles que le web : au réveil, à jeun ; vide = effacer)
@@ -234,6 +222,10 @@ function Eaten({ data, t }: { data: DayData; t: Tokens }) {
 }
 
 const s = StyleSheet.create({
+  dayRow: { flexDirection: 'row', alignItems: 'center', marginBottom: space[2] },
+  dayTxt: { flex: 1, fontSize: font.xl, fontWeight: '800' },
+  plus: { minHeight: 44, justifyContent: 'center', paddingLeft: space[3] },
+  plusTxt: { fontSize: font.md, fontWeight: '600' },
   seg: { flexDirection: 'row', borderRadius: radius.md, padding: 3, marginBottom: space[3] },
   segOn: { flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: radius.sm },
   segOff: { flex: 1, alignItems: 'center', paddingVertical: 7 },

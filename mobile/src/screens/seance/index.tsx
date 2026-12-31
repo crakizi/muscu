@@ -8,8 +8,8 @@ import Reanimated, { Easing as REasing, useAnimatedStyle, useSharedValue, withSp
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { ScreenHeader } from '@/components/screen-header';
-import { act, call, type LiveEx, openLive, openSeanceWeb, reduceLive, type SetRow, showWebTab, startSeance, useSeance, useShell } from '@/data/bridge';
+import { TabHead } from '@/components/tab-head';
+import { act, call, goWeb, type LiveEx, openLive, openSeanceWeb, reduceLive, type SetRow, showWebTab, startSeance, useSeance, useShell } from '@/data/bridge';
 import { Chrono, ChronoBar, chronoAt } from '@/data/chrono';
 import '@/data/chrono-run';
 import { Ended } from '@/data/ended';
@@ -101,8 +101,14 @@ export function EffaceeToast() {
   );
 }
 
+// « Séance · Progrès » (rangement lot A, 31/12/2026) : grands mots en haut, comme la page web ; « Progrès » ouvre la page web
+// « ‹ Mes progrès » (openProgres), dont le ‹ rouvre cet onglet. Cloche, roue et photo à droite.
+function SeaHead({ t, sub }: { t: Tokens; sub?: string }) {
+  return <TabHead t={t} sub={sub} words={[{ label: 'Séance', on: true }, { label: 'Progrès', on: false, onPress: () => { Haptics.selectionAsync(); goWeb('progres'); } }]} />;
+}
+
 function Loading({ t, ready }: { t: Tokens; ready: boolean }) {
-  return <View style={{ flex: 1 }}><ScreenHeader title="Séance" t={t} /><View style={s.center}><ActivityIndicator /><Text style={[s.muted, { color: t.muted }]}>{ready ? 'Chargement de tes séances…' : 'Ouverture de l’app…'}</Text></View></View>;
+  return <View style={{ flex: 1 }}><SeaHead t={t} /><View style={s.center}><ActivityIndicator /><Text style={[s.muted, { color: t.muted }]}>{ready ? 'Chargement de tes séances…' : 'Ouverture de l’app…'}</Text></View></View>;
 }
 
 // Pas de séance en cours (bloc 2, livraison B, maquette programmes écran 1 sans graphique) : le programme actif en haut (un tap = Mes
@@ -136,7 +142,7 @@ function Choose({ t, L }: { t: Tokens; L: Look }) {
   const when = nx?.rest ? `Repos aujourd’hui · prochaine séance ${nx.rest === 1 ? 'demain' : `dans ${nx.rest} jours`}` : 'Prochaine séance';
   return (
     <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0 }]}>
-      <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title="Séance" sub={P ? undefined : 'Choisis ta séance'} t={t} /></View>
+      <View style={{ marginHorizontal: -space[4] }}><SeaHead t={t} sub={P ? undefined : 'Choisis ta séance'} /></View>
       {!!vm!.autoClosed && (
         <View style={[s.ask, relief.bulle(L)]}>
           <Text style={[s.pbT, { color: L.texte }]}>Séance {vm!.autoClosed.name} fermée toute seule</Text>
@@ -262,7 +268,7 @@ function LiveIdle({ t, L }: { t: Tokens; L: Look }) {
   const dur = (live.paused ?? now) - (live.durBase ?? live.start);
   return (
     <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.list, { paddingTop: 0, paddingBottom: 100 }]}>
-      <View style={{ marginHorizontal: -space[4] }}><ScreenHeader title="Séance" t={t} /></View>
+      <View style={{ marginHorizontal: -space[4] }}><SeaHead t={t} /></View>
       <View style={[s.prog, relief.bulle(L)]}>
         <Text style={[s.sup, { color: L.doux }]}>SÉANCE EN COURS</Text>
         <Text style={[s.progName, { color: L.texte }]}>{live.name}</Text>

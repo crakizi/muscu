@@ -47,7 +47,7 @@ async def main():
       await A("ACT.tab({ dataset: { v: 'profile' } })"); t = await txt()
       check("Profil : lignes courtes", all(x in t for x in ["Objectif", "Mon poids", "Mes infos", "Bilan de la semaine", "Check-ins", "Mon entraînement", "Ma salle", "Mes douleurs", "Mon profil nutrition", "Je m'en sers pour"]), t[:600])
       check("Profil : les réglages n'y sont plus en vrac", not any(x in t for x in ["Poids des barres", "Kcal manuelles", "Apparence", "Semaine type"]))
-      await shot("01-profil"); await click("[data-act=rglOpen]")
+      await shot("01-profil"); await A("ACT.tab({ dataset: { v: 'home' } })"); await click("[data-act=rglOpen]") # la roue : en haut de chaque onglet (rangement lot A, 31/12)
       t = await txt(); check("la roue ouvre Réglages : 4 groupes, 9 pages", all(x in t.lower() for x in ["ce que je fais", "l'appli", "moi", "besoin d'aide", "séance", "nutrition", "notifications", "sons et vibrations", "apparence", "langue et unités", "compte et données", "aide", "nouveautés"]), t)
       check("le choix actuel se lit à droite", "Normal" in await txt(row("notifs")) and "Clair" in await txt(row("apparence")) and "kg" in await txt(row("langue")))
       await shot("02-reglages")
