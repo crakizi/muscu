@@ -64,7 +64,6 @@ const SVR = (() => {
     if (eq === "halteres") return 2; if (eq === "machine") return 5;
     return inc > 0 ? inc : 2.5;
   }
-  const W_RAMP = [[0.5, 10], [0.7, 6], [0.85, 3]];
   const valsOf = s => { const v = { w: nz(s.w), r: nz(s.r), sec: s.sec != null ? nz(s.sec) : null, km: s.km != null ? nz(s.km) : null };
     if (Array.isArray(s.rp) && s.rp.length > 1) v.rp = s.rp.map(nz); return v; };
 
@@ -97,8 +96,8 @@ const SVR = (() => {
       const repsNext = r0 => (r0 ? (x.light ? Math.min(r0, Math.max(r0 - 3, lo)) : mt === "r" ? Math.max(r0 + 1, lo) : clamp(r0 + 1, lo, hi)) : null);
       if (h.cls === "w") {
         if (pv && !kgL) return { w: pv.w, r: pv.r };
-        const top = (x.sug && x.sug.w) ?? (byCls(x.prev).work[0] || {}).w ?? st ?? null, [k, r] = W_RAMP[Math.min(h.rank, 2)];
-        return { w: mt === "r" ? 0 : top ? Math.max(roundTo(nz(top) * k, step), Math.min(nz(x.bar), nz(top))) : null, r };
+        const top = (x.sug && x.sug.w) ?? (byCls(x.prev).work[0] || {}).w ?? st ?? null, nW = Math.min(3, sets.filter(z => clsOf(kindOf(z)) === "w").length + pend.filter(z => clsOf(z.k) === "w").length), M = MTE.wSet({ top: mt === "r" ? 0 : top, eq: x.eq, bar: x.bar, step, n: nW }, h.rank); // même calcul que la montée en charge (montee.js)
+        return { w: mt === "r" ? 0 : top ? M.w : null, r: top && mt !== "r" ? M.r : [10, 6, 3][Math.min(h.rank, 2)] };
       }
       if (h.cls === "d") {
         if (pv && !(kgL && above)) return { w: pv.w, r: pv.r };

@@ -30,10 +30,11 @@ test('RIR de la dernière fois', () => {
   assert.equal(withRir('80 × 8', { rir: null }), '80 × 8');
 });
 
+// chiffres du 31/12 : même calcul que la montée en charge (montee.ts), à la place des 50, 70 et 85 %
 test('échauffement proposé : jamais plus léger que la barre réglée', () => {
   const ramp = (top: number, bar: number | null) => buildRows({ sets: [], pend: [{ k: 'w' }, { k: 'w' }, { k: 'w' }, { k: 'n' }], prev: null, rr: [6, 8], mt: 'wr', step: 2.5, sug: { w: top }, bar }).slice(0, 3).map(r => r.vals.w);
-  assert.deepEqual(ramp(30, 20), [20, 20, 25]);
-  assert.deepEqual(ramp(30, null), [15, 20, 25]);
-  assert.deepEqual(ramp(100, 20), [50, 70, 85]);
+  assert.deepEqual(ramp(30, 20), [20, 25, 25]);
+  assert.deepEqual(ramp(30, null), [15, 22.5, 25]);
+  assert.deepEqual(ramp(100, 20), [50, 75, 85]);
   assert.deepEqual(ramp(15, 20), [15, 15, 15]); // charge notée sous la barre (barre plus légère à la salle) : jamais au-dessus de la série
 });

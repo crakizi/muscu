@@ -13,6 +13,7 @@
 // (même variante) : W avec W, 1re série de travail avec la 1re, D avec D ; un échauffement en plus ne décale jamais rien ;
 // séries en plus = « — » ; séries pas faites retirées = pas enregistrées (pas « moins bien »), rappelées sur une ligne grise ;
 // série retirée au milieu = les suivantes remontent et se recomparent ; autre variante = « — » + charge proposée convertie.
+import { wSet } from './montee.ts';
 import { type MSet, type Mt, recView, setCmp } from './measure.ts';
 
 export type Kind = 'w' | 'n' | 'd' | 'f' | 'rp' | 'my' | 'pa' | 'tp' | 'pt' | 'am' | 'ng'; // échauffement, normale, drop set, à l'échec + techniques avancées
@@ -112,7 +113,6 @@ export function stepFor(eq: string | null | undefined, inc: number, plateMin?: n
   return inc > 0 ? inc : 2.5;
 }
 
-const W_RAMP = [[0.5, 10], [0.7, 6], [0.85, 3]] as const; // échauffement sans « dernière fois » : 50 % × 10, 70 % × 6, 85 % × 3
 const valsOf = (s: LSet): Vals => { const v: Vals = { w: nz(s.w), r: nz(s.r), sec: s.sec != null ? nz(s.sec) : null, km: s.km != null ? nz(s.km) : null };
   if (Array.isArray(s.rp) && s.rp.length > 1) v.rp = s.rp.map(nz); return v; };
 
@@ -149,8 +149,8 @@ export function buildRows(x: RowsIn): Row[] {
     const repsNext = (r0: number | null | undefined) => (r0 ? (x.light ? Math.min(r0, Math.max(r0 - 3, lo)) : mt === 'r' ? Math.max(r0 + 1, lo) : clamp(r0 + 1, lo, hi)) : null);
     if (h.cls === 'w') {
       if (pv && !kgL) return { w: pv.w, r: pv.r };
-      const top = x.sug?.w ?? byCls(x.prev).work[0]?.w ?? st ?? null, [k, r] = W_RAMP[Math.min(h.rank, 2)];
-      return { w: mt === 'r' ? 0 : top ? Math.max(roundTo(nz(top) * k, step), Math.min(nz(x.bar), nz(top))) : null, r };
+      const top = x.sug?.w ?? byCls(x.prev).work[0]?.w ?? st ?? null, nW = Math.min(3, sets.filter(z => clsOf(kindOf(z)) === 'w').length + pend.filter(z => clsOf(z.k) === 'w').length), M = wSet({ top: mt === 'r' ? 0 : top, eq: x.eq, bar: x.bar, step, n: nW }, h.rank); // même calcul que la montée en charge (montee.ts)
+      return { w: mt === 'r' ? 0 : top ? M.w : null, r: top && mt !== 'r' ? M.r : [10, 6, 3][Math.min(h.rank, 2)] };
     }
     if (h.cls === 'd') {
       if (pv && !(kgL && above)) return { w: pv.w, r: pv.r };
