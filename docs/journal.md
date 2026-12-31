@@ -10,7 +10,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Décisions notées** : Amis dès 16 ans, date de naissance à l'activation, recherche sans le prénom (`questions-tranchees.md`). Pas encore codées. La vraie base et l'ouverture attendent le oui de Vuthy.
 - **Tests** : nouveau `testonglet.py` ; les anciens tests qui attendaient quatre onglets sont mis à jour.
 
-## 31/12/2026 — Muscu : l'échauffement et la semaine légère, lot 5 (branche `claude/seance-reglages`, **pas publié**)
+## 31/12/2026 — Muscu : l'échauffement et la semaine légère, lot 5 (branche `claude/seance-reglages` `f21e29c`, **en ligne**, version `1798724428`)
 - **Échauffement** : une ligne en haut de la séance à la place de la case, une liste adaptée aux muscles et au lieu du jour, un minuteur qui passe d'un mouvement à l'autre. Une croix le cache pour aujourd'hui.
 - **Semaine légère** (on ne dit plus « décharge ») : une petite carte sur l'Accueil, une grande dans l'onglet Séance, avec les vrais chiffres ; 7 jours, mêmes kilos, moitié moins de séries ; possible pour un seul jour ; réglable.
 - **Aussi** : un import annulé efface les photos de ses séances ; « Annuler » ne cache plus la carte de fin sur les petits écrans.
