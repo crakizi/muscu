@@ -224,7 +224,7 @@ const WUX = {
   rows(tab, q) { return { tabs: WU_TABS, L: wuAddRows(tab, q).map(wuVM) }; },
   add(ids) { wuAdd(ids || []); render(); return WUX.list(); },
   // le minuteur : l'appli compte avec « left » et demande la suite (next) quand c'est fini
-  run() { const R = wuRunNow(); return R ? { i: R.i, n: R.L.length, cur: wuVM(R.L[R.i]), next: R.L[R.i + 1] ? wuName(R.L[R.i + 1]) : null, left: wuLeft(R), rest: wuSum(R.L.slice(R.i + 1)) * 1000, paused: R.left != null, manu: !!profile().wuManu } : null; },
+  run() { const R = wuRunNow(); return R ? { i: R.i, n: R.L.length, cur: wuVM(R.L[R.i]), next: R.L[R.i + 1] ? { name: wuName(R.L[R.i + 1]) } : null, left: wuLeft(R), rest: wuSum(R.L.slice(R.i + 1)) * 1000, paused: R.left != null, manu: !!profile().wuManu } : null; },
   go() { wuGo(); render(); return WUX.run(); },
   hold(on) { wuHold(on); render(); return WUX.run(); },
   next() { const r = wuNext(); if (r === "fin") render(); return WUX.run(); }
