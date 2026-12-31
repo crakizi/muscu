@@ -63,7 +63,8 @@ async def main():
       # le sélecteur « Journal | Cuisine » (bloc 2, 01/12) compte comme la navigation : il remplace les boutons Cuisine et Scanner de la barre
       # La carte du matin « Hier : +N kcal » (lisser un écart, classe .ecoffer) ne compte pas : elle est passagère (une seule fois par
       # écart, elle se ferme dès qu'on répond) ; décision de la Coordination du 19/12. Les données d'exemple ont hier à +525 kcal.
-      vis = await ev("[...document.querySelectorAll('#app button, #app summary')].filter(b=>b.checkVisibility()&&b.getBoundingClientRect().width>0&&!b.closest('.nseg')&&!b.closest('.ecoffer')).length")
+      vis = await ev("[...document.querySelectorAll('#app button, #app summary')].filter(b=>b.checkVisibility()&&b.getBoundingClientRect().width>0&&!b.closest('.nseg')&&!b.closest('.tpi-row')&&!b.closest('.ecoffer')).length")
+      # 31/12 (rangement lot A) : cloche, roue et photo en haut à droite comptent comme la navigation (elles remplacent l'onglet Profil)
       # 25/12 : checkVisibility() ne compte plus les boutons cachés dans un pli fermé (3 dans « ⋯ ») ; limite baissée d'autant, 20 → 17
       check("Aujourd'hui : 17 contrôles visibles au plus", vis <= 17, vis)
       check("Aujourd'hui : tuiles raccourcis et salutation retirées", await pg.locator("#app .qa, #app .hello").count() == 0)

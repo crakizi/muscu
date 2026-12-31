@@ -24,7 +24,9 @@ raSetTabs();
 // onglet allumé : les pages qui vivaient sous Profil allument leur partie ; les réglages, l'onglet d'où l'on vient
 const raLit = o => (o && NAV_OF[o] && NAV_OF[o] !== o ? NAV_OF[o] : o) || "";
 Object.assign(NAV_OF, { histw: "workout", modif: "workout", recup: "workout", rmuscu: "workout", douleurs: "workout", masalle: "workout", progs: "workout",
-  profilnut: "nutrition", amis: "amis", friends: "amis", coach: "home" });
+  profilnut: "nutrition", coach: "home" });
+// la page Amis : l'onglet Communauté s'il est dans la barre, sinon Explorer (d'où on l'ouvre)
+["amis", "friends"].forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configurable: true, get: () => (typeof amisOn === "function" && amisOn() ? "amis" : "explore") }));
 ["reglages", "sons", "notifs", "rappel", "unites"].forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configurable: true, get: () => raLit(S.rgOrig) }));
 
 // ---------- en haut à droite : cloche, roue, photo ----------
