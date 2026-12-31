@@ -46,6 +46,28 @@ language sql stable security invoker set search_path = '' as $$ select json_buil
 revoke all on function public.fr_acces_state() from public, anon;
 grant execute on function public.fr_acces_state() to authenticated;
 
+-- la liste et l'âge ensemble : ce que demandent les règles des tables et des photos (la porte, elle, contrôle les deux à la suite)
+create or replace function fr_priv.acces_age_moi() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select fr_priv.acces_moi() and fr_priv.age_ok(auth.uid());
+$$;
+revoke all on function fr_priv.acces_age_moi() from public, anon;
+grant execute on function fr_priv.acces_age_moi() to authenticated;
+
+-- un compte retiré de la liste, ou sans l'âge (pas donné, trop jeune, corrigé en mineur), est caché à tout le monde, comme un blocage :
+-- recherche, suggestions, demandes, amis, fil, groupes, défis, repas. Rien n'est effacé : remis dans la liste, il réapparaît.
+create or replace function fr_priv.masque(u uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select u is not null and (not exists (select 1 from fr_priv.acces a where a.user_id = u) or not fr_priv.age_ok(u));
+$$;
+revoke all on function fr_priv.masque(uuid) from public, anon, authenticated;
+-- fr_priv.blocked (base du 25/12) : le même blocage, plus les comptes cachés. À garder dans ce fichier, qui passe en dernier.
+create or replace function fr_priv.blocked(a uuid, b uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.fr_blocks k where (k.blocker = a and k.blocked = b) or (k.blocker = b and k.blocked = a))
+    or fr_priv.masque(a) or fr_priv.masque(b);
+$$;
+
 -- équipe seulement : ajouter ou retirer un compte, par adresse e-mail ou par identifiant de compte
 create or replace function fr_priv.acces_qui(p_qui text) returns uuid
 language plpgsql stable security definer set search_path = '' as $$
@@ -91,7 +113,7 @@ do $$ declare t text; begin
            where n.nspname = 'public' and c.relkind = 'r' and c.relname like 'fr\_%' loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "fr acces" on public.%I', t);
-    execute format('create policy "fr acces" on public.%I as restrictive for all to authenticated using ((select fr_priv.acces_moi())) with check ((select fr_priv.acces_moi()))', t);
+    execute format('create policy "fr acces" on public.%I as restrictive for all to authenticated using ((select fr_priv.acces_age_moi())) with check ((select fr_priv.acces_age_moi()))', t);
     execute format('drop trigger if exists %I on public.%I', t || '_acces', t);
     execute format('create trigger %I before insert or update on public.%I for each row execute function fr_priv.acces_trg()', t || '_acces', t);
   end loop;
@@ -99,12 +121,12 @@ end $$;
 
 -- photos d'Amis : lire, envoyer, remplacer seulement dans la liste ; effacer les siennes reste possible (suppression du compte)
 drop policy if exists "fr photos acces lecture" on storage.objects;
-create policy "fr photos acces lecture" on storage.objects as restrictive for select to authenticated using (bucket_id <> 'fr-photos' or (select fr_priv.acces_moi())
+create policy "fr photos acces lecture" on storage.objects as restrictive for select to authenticated using (bucket_id <> 'fr-photos' or (select fr_priv.acces_age_moi())
   or (storage.foldername(name))[1] = (select auth.uid())::text); -- ses propres photos restent visibles pour soi : sans ça, on ne pourrait pas les effacer
 drop policy if exists "fr photos acces envoi" on storage.objects;
-create policy "fr photos acces envoi" on storage.objects as restrictive for insert to authenticated with check (bucket_id <> 'fr-photos' or (select fr_priv.acces_moi()));
+create policy "fr photos acces envoi" on storage.objects as restrictive for insert to authenticated with check (bucket_id <> 'fr-photos' or (select fr_priv.acces_age_moi()));
 drop policy if exists "fr photos acces remplacer" on storage.objects;
-create policy "fr photos acces remplacer" on storage.objects as restrictive for update to authenticated using (bucket_id <> 'fr-photos' or (select fr_priv.acces_moi())) with check (bucket_id <> 'fr-photos' or (select fr_priv.acces_moi()));
+create policy "fr photos acces remplacer" on storage.objects as restrictive for update to authenticated using (bucket_id <> 'fr-photos' or (select fr_priv.acces_age_moi())) with check (bucket_id <> 'fr-photos' or (select fr_priv.acces_age_moi()));
 
 -- chaque porte d'Amis (fonctions public.fr_…) commence par le contrôle de la liste, sauf : quitter Amis, savoir si on est dans la liste.
 -- Il passe avant le contrôle de l'âge. Relancer ce fichier après un autre fichier d'Amis remet le contrôle dans les portes recréées.

@@ -34,7 +34,7 @@ create function public.take_spotify_link(link_id text) returns jsonb language pl
 const A = "0000000a-0000-4000-8000-00000000000a", B = "0000000b-0000-4000-8000-00000000000b", C = "0000000c-0000-4000-8000-00000000000c";
 // dossier de photos de Supabase, imité : la partie Amis de schema.sql s'en sert
 const PHOTOS = `create schema storage; create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets, name text, owner uuid); alter table storage.objects enable row level security;
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets, name text, owner uuid, metadata jsonb); alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql as $$ select (string_to_array(name, '/'))[1:cardinality(string_to_array(name, '/')) - 1] $$;`;
 async function neuve(sql) { const db = new PGlite(); await db.exec(SUPA); await db.exec(PHOTOS); if (sql) await db.exec(sql); await db.exec(`insert into auth.users values ('${A}'), ('${B}'), ('${C}')`); return db; }
 // exécute comme un visiteur (null) ou une personne connectée ; { rows } ou { err, code }

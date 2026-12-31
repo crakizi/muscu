@@ -1506,7 +1506,7 @@ begin
   select * into g from public.fr_groups where code = c and code_until > now();
   if g.id is null or exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.role = 'admin' and fr_priv.blocked(m.user_id, me)) then return null; end if;
   return json_build_object('id', g.id, 'name', g.name, 'color', g.color,
-    'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = g.created_by),
+    'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = g.created_by and not fr_priv.blocked(me, p.user_id)),
     'n', (select count(*) from public.fr_gmembers m where m.group_id = g.id and m.role in ('admin', 'member')),
     'in', fr_priv.gin(g.id, me));
 end $$;
@@ -1519,7 +1519,7 @@ begin
   if me is null or not exists (select 1 from public.fr_profiles where user_id = me) then raise exception 'crée d''abord ton profil Amis'; end if;
   perform fr_priv.compter('code', 30);
   select * into g from public.fr_groups where code = c and code_until > now();
-  if g.id is null or exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.role = 'admin' and fr_priv.blocked(m.user_id, me)) then raise exception 'code inconnu ou périmé'; end if;
+  if g.id is null or exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.role = 'admin' and fr_priv.blocked(m.user_id, me)) then return null; end if; -- une erreur annulerait le compteur des 30 essais
   if fr_priv.gin(g.id, me) then return g.id; end if;
   if (select count(*) from public.fr_gmembers where group_id = g.id) >= 50 then raise exception 'groupe complet'; end if;
   if (select count(*) from public.fr_gmembers where user_id = me and role in ('admin', 'member')) >= 20 then raise exception 'trop de groupes'; end if;
@@ -1532,7 +1532,7 @@ end $$;
 create or replace function fr_priv.fr_groups_mine() returns json
 language sql stable security definer set search_path = '' as $$
   select coalesce(json_agg(json_build_object('id', g.id, 'name', g.name, 'color', g.color, 'role', m.role, 'mute_until', m.mute_until,
-    'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = coalesce(m.invited_by, g.created_by)),
+    'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = coalesce(m.invited_by, g.created_by) and not fr_priv.blocked(auth.uid(), p.user_id)),
     'n', (select count(*) from public.fr_gmembers x where x.group_id = g.id and x.role in ('admin', 'member')))
     order by (m.role = 'invited') desc, g.created_at desc), '[]'::json)
   from public.fr_gmembers m join public.fr_groups g on g.id = m.group_id where m.user_id = auth.uid();
@@ -1549,14 +1549,14 @@ begin
   select * into d from public.fr_gdefis where group_id = p_group and status = 'active' and starts + days > td - 3 order by created_at desc limit 1;
   return json_build_object(
     'id', p_group, 'role', case when adm then 'admin' else 'member' end,
-    'group', (select json_build_object('name', g.name, 'color', g.color, 'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = g.created_by)) from public.fr_groups g where g.id = p_group),
+    'group', (select json_build_object('name', g.name, 'color', g.color, 'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = g.created_by and not fr_priv.blocked(me, p.user_id))) from public.fr_groups g where g.id = p_group),
     'mute_until', (select m.mute_until from public.fr_gmembers m where m.group_id = p_group and m.user_id = me),
     'members', (select coalesce(json_agg(json_build_object('user_id', m.user_id, 'pseudo', p.pseudo, 'name', p.name, 'role', m.role, 'me', m.user_id = me,
-        'week', (select coalesce(sum(least(x.seances, 1)), 0) from public.fr_days x where x.user_id = m.user_id and x.day between mon and td))
+        'week', case when m.role <> 'invited' then (select coalesce(sum(least(x.seances, 1)), 0) from public.fr_days x where x.user_id = m.user_id and x.day between mon and td) end)
         order by (m.role = 'invited'), m.joined_at), '[]'::json)
       from public.fr_gmembers m join public.fr_profiles p on p.user_id = m.user_id
       where m.group_id = p_group and (m.role <> 'invited' or adm) and not fr_priv.blocked(me, m.user_id)),
-    'meet', case when mt.id is null then null else json_build_object('id', mt.id, 'day', fr_priv.gnext(mt.day, mt.weekly, td), 'at', to_char(mt.at, 'HH24:MI'), 'session', mt.session, 'place', mt.place, 'weekly', mt.weekly,
+    'meet', case when mt.id is null then null else json_build_object('id', mt.id, 'day', fr_priv.gnext(mt.day, mt.weekly, td), 'at', to_char(mt.at, 'HH24:MI'), 'session', case when not fr_priv.blocked(me, mt.created_by) then mt.session end, 'place', case when not fr_priv.blocked(me, mt.created_by) then mt.place end, 'weekly', mt.weekly,
       'answers', (select coalesce(json_agg(json_build_object('user_id', r.user_id, 'answer', r.answer)), '[]'::json) from public.fr_grsvp r where r.meet_id = mt.id and r.day = fr_priv.gnext(mt.day, mt.weekly, td) and fr_priv.gin(p_group, r.user_id) and not fr_priv.blocked(me, r.user_id))) end,
     'defi', case when d.id is null then null else json_build_object('id', d.id, 'kind', d.kind, 'target', d.target, 'days', d.days, 'starts', d.starts,
       'people', (select coalesce(json_agg(json_build_object('user_id', i.user_id, 'ok', i.ok,
@@ -1880,6 +1880,10 @@ begin
     end if;
   end loop;
   delete from public.fr_gmembers where user_id = me;
+  delete from public.fr_gmeets where created_by = me; -- le lieu et la séance écrits à la main partent avec la personne
+  update public.fr_groups set created_by = null where created_by = me;
+  update public.fr_gdefis set created_by = null where created_by = me;
+  update public.fr_gmembers set invited_by = null where invited_by = me;
   delete from public.fr_gdefi_in where user_id = me;
   delete from public.fr_grsvp where user_id = me;
   delete from public.fr_gsays where user_id = me;
@@ -2085,7 +2089,7 @@ language sql stable security definer set search_path = '' as $$
     (select count(*) || ':' || coalesce(max(c.created_at)::text, '') from public.fr_comments c join sh on sh.id = c.share_id),
     (select count(*) || ':' || count(*) filter (where n.read) || ':' || coalesce(max(n.created_at)::text, '') from public.fr_notifs n where n.user_id = auth.uid()),
     (select count(*) || ':' || count(*) filter (where l.status = 'accepted') from public.fr_links l where l.requester = auth.uid() or l.target = auth.uid()),
-    (select count(*) from public.fr_blocks k where k.blocker = auth.uid() or k.blocked = auth.uid()),
+    (select count(*) from public.fr_blocks k where k.blocker = auth.uid()), -- mes blocages seulement : être bloqué par un inconnu ne se devine pas
     (select p.updated_at::text from public.fr_profiles p where p.user_id = auth.uid())));
 $$;
 revoke all on function fr_priv.fr_stamp() from public, anon;
@@ -2394,6 +2398,28 @@ language sql stable security invoker set search_path = '' as $$ select json_buil
 revoke all on function public.fr_acces_state() from public, anon;
 grant execute on function public.fr_acces_state() to authenticated;
 
+-- la liste et l'âge ensemble : ce que demandent les règles des tables et des photos (la porte, elle, contrôle les deux à la suite)
+create or replace function fr_priv.acces_age_moi() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select fr_priv.acces_moi() and fr_priv.age_ok(auth.uid());
+$$;
+revoke all on function fr_priv.acces_age_moi() from public, anon;
+grant execute on function fr_priv.acces_age_moi() to authenticated;
+
+-- un compte retiré de la liste, ou sans l'âge (pas donné, trop jeune, corrigé en mineur), est caché à tout le monde, comme un blocage :
+-- recherche, suggestions, demandes, amis, fil, groupes, défis, repas. Rien n'est effacé : remis dans la liste, il réapparaît.
+create or replace function fr_priv.masque(u uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select u is not null and (not exists (select 1 from fr_priv.acces a where a.user_id = u) or not fr_priv.age_ok(u));
+$$;
+revoke all on function fr_priv.masque(uuid) from public, anon, authenticated;
+-- fr_priv.blocked (base du 25/12) : le même blocage, plus les comptes cachés. À garder dans ce fichier, qui passe en dernier.
+create or replace function fr_priv.blocked(a uuid, b uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.fr_blocks k where (k.blocker = a and k.blocked = b) or (k.blocker = b and k.blocked = a))
+    or fr_priv.masque(a) or fr_priv.masque(b);
+$$;
+
 -- équipe seulement : ajouter ou retirer un compte, par adresse e-mail ou par identifiant de compte
 create or replace function fr_priv.acces_qui(p_qui text) returns uuid
 language plpgsql stable security definer set search_path = '' as $$
@@ -2439,7 +2465,7 @@ do $$ declare t text; begin
            where n.nspname = 'public' and c.relkind = 'r' and c.relname like 'fr\_%' loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "fr acces" on public.%I', t);
-    execute format('create policy "fr acces" on public.%I as restrictive for all to authenticated using ((select fr_priv.acces_moi())) with check ((select fr_priv.acces_moi()))', t);
+    execute format('create policy "fr acces" on public.%I as restrictive for all to authenticated using ((select fr_priv.acces_age_moi())) with check ((select fr_priv.acces_age_moi()))', t);
     execute format('drop trigger if exists %I on public.%I', t || '_acces', t);
     execute format('create trigger %I before insert or update on public.%I for each row execute function fr_priv.acces_trg()', t || '_acces', t);
   end loop;
@@ -2447,12 +2473,12 @@ end $$;
 
 -- photos d'Amis : lire, envoyer, remplacer seulement dans la liste ; effacer les siennes reste possible (suppression du compte)
 drop policy if exists "fr photos acces lecture" on storage.objects;
-create policy "fr photos acces lecture" on storage.objects as restrictive for select to authenticated using (bucket_id <> 'fr-photos' or (select fr_priv.acces_moi())
+create policy "fr photos acces lecture" on storage.objects as restrictive for select to authenticated using (bucket_id <> 'fr-photos' or (select fr_priv.acces_age_moi())
   or (storage.foldername(name))[1] = (select auth.uid())::text); -- ses propres photos restent visibles pour soi : sans ça, on ne pourrait pas les effacer
 drop policy if exists "fr photos acces envoi" on storage.objects;
-create policy "fr photos acces envoi" on storage.objects as restrictive for insert to authenticated with check (bucket_id <> 'fr-photos' or (select fr_priv.acces_moi()));
+create policy "fr photos acces envoi" on storage.objects as restrictive for insert to authenticated with check (bucket_id <> 'fr-photos' or (select fr_priv.acces_age_moi()));
 drop policy if exists "fr photos acces remplacer" on storage.objects;
-create policy "fr photos acces remplacer" on storage.objects as restrictive for update to authenticated using (bucket_id <> 'fr-photos' or (select fr_priv.acces_moi())) with check (bucket_id <> 'fr-photos' or (select fr_priv.acces_moi()));
+create policy "fr photos acces remplacer" on storage.objects as restrictive for update to authenticated using (bucket_id <> 'fr-photos' or (select fr_priv.acces_age_moi())) with check (bucket_id <> 'fr-photos' or (select fr_priv.acces_age_moi()));
 
 -- chaque porte d'Amis (fonctions public.fr_…) commence par le contrôle de la liste, sauf : quitter Amis, savoir si on est dans la liste.
 -- Il passe avant le contrôle de l'âge. Relancer ce fichier après un autre fichier d'Amis remet le contrôle dans les portes recréées.

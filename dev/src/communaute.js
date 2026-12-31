@@ -764,7 +764,7 @@ Object.assign(ACT, {
   cmGAnswer: async el => { const id = el.dataset.v, ok = !!el.dataset.ok; if (await cmGDo(el, "fr_group_answer", { p_group: id, p_ok: ok }, ok ? "Bienvenue dans le groupe ✓" : "Invitation refusée")) { if (ok) S.cmG = id; else FR.cm.groups = (FR.cm.groups || []).filter(g => g.id !== id); cmGAfter(id); } },
   cmGCodeGo: () => { const i = document.getElementById("cmGCode"), c = ((i && i.value) || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase(); if (c.length < 6) { toast("Le code a 6 lettres"); return; } S.cmJoin = c; FR.cm.peek = null; render(); },
   cmGJoinX: () => { S.cmJoin = null; FR.cm.peek = null; render(); },
-  cmGJoin: async el => { const id = await cmGDo(el, "fr_group_join", { p_code: S.cmJoin }); if (id && typeof id === "string") { S.cmJoin = null; FR.cm.peek = null; S.cmG = id; S.cmGV = ""; toast("Tu es dans le groupe ✓"); cmGAfter(id); } },
+  cmGJoin: async el => { const id = await cmGDo(el, "fr_group_join", { p_code: S.cmJoin }); if (id && typeof id === "string") { S.cmJoin = null; FR.cm.peek = null; S.cmG = id; S.cmGV = ""; toast("Tu es dans le groupe ✓"); cmGAfter(id); } else if (id === true) { toast("Ce code ne marche plus"); if (el) el.disabled = false; } },
   cmGInvite: async () => { const G = cmGCur(); if (!G) return; S.cmGC = null; S.cmGNewOk = false; openSheet(cmGInviteSheet); if (!navigator.onLine) return;
     try { S.cmGC = await frCall("fr_group_code", { p_group: G.id, p_new: false }); } catch (e) { toast(frErr(e)); } renderSheet(); },
   cmGNewCode: async () => { if (!S.cmGNewOk) { S.cmGNewOk = true; renderSheet(); return; } S.cmGNewOk = false; const r = await cmGDo(null, "fr_group_code", { p_group: S.cmG, p_new: true }, "Nouveau lien ✓"); if (r && r.code) S.cmGC = r; renderSheet(); },

@@ -21,6 +21,10 @@ begin
     end if;
   end loop;
   delete from public.fr_gmembers where user_id = me;
+  delete from public.fr_gmeets where created_by = me; -- le lieu et la séance écrits à la main partent avec la personne
+  update public.fr_groups set created_by = null where created_by = me;
+  update public.fr_gdefis set created_by = null where created_by = me;
+  update public.fr_gmembers set invited_by = null where invited_by = me;
   delete from public.fr_gdefi_in where user_id = me;
   delete from public.fr_grsvp where user_id = me;
   delete from public.fr_gsays where user_id = me;
@@ -227,7 +231,7 @@ language sql stable security definer set search_path = '' as $$
     (select count(*) || ':' || coalesce(max(c.created_at)::text, '') from public.fr_comments c join sh on sh.id = c.share_id),
     (select count(*) || ':' || count(*) filter (where n.read) || ':' || coalesce(max(n.created_at)::text, '') from public.fr_notifs n where n.user_id = auth.uid()),
     (select count(*) || ':' || count(*) filter (where l.status = 'accepted') from public.fr_links l where l.requester = auth.uid() or l.target = auth.uid()),
-    (select count(*) from public.fr_blocks k where k.blocker = auth.uid() or k.blocked = auth.uid()),
+    (select count(*) from public.fr_blocks k where k.blocker = auth.uid()), -- mes blocages seulement : être bloqué par un inconnu ne se devine pas
     (select p.updated_at::text from public.fr_profiles p where p.user_id = auth.uid())));
 $$;
 revoke all on function fr_priv.fr_stamp() from public, anon;
