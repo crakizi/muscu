@@ -83,7 +83,7 @@ async def main():
       async def shot(n, full=False): await pg.screenshot(path=SH + n, full_page=full)
       async def recs(): await pg.evaluate("S.tab = 'progress'; S.progTab = 'exos'; S.progSub = null; render()"); await pg.wait_for_timeout(250); await click("#app [data-act=pgSub][data-v=records]", 400)
       base = f"http://localhost:{PORT}/index.local.html"
-      await pg.goto(base); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500)
+      await pg.goto(base); await pg.evaluate("localStorage.clear(); localStorage.setItem('muscu_lang', 'fr-FR')"); await pg.reload(); await pg.wait_for_timeout(500) # la langue choisie d'avance : sinon « Choisis ta langue » (premier lancement) couvre l'écran
 
       # ===== 1) calcul des types de records (sans Store) =====
       ev = await J(PURE)

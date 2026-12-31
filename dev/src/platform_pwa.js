@@ -130,7 +130,7 @@ const Sync = {
         got.push(...rows); last = rows[rows.length - 1].server_ts; if (rows.length < 500) break;
       }
       Store.fresh(); const remoteIds = new Set(got.map(r => r.id)); let changed = false;
-      got.forEach(r => { if (Store.meta.dirty[r.id]) return; if (r.deleted) delete Store.docs[r.id]; else Store.docs[r.id] = r.data; changed = true; });
+      got.forEach(r => { if (Store.meta.dirty[r.id]) return; if (r.deleted) { if (Store.docs[r.id]) svnSuppr(r.id, 864e5); /* supprimée sur un autre appareil : ses photos d'ici partent un jour après (souvenirs.js) */ delete Store.docs[r.id]; } else Store.docs[r.id] = r.data; changed = true; });
       if (got.length) Store.meta.lastPull = last;
       if (Store.meta.firstSync) { Object.keys(Store.docs).forEach(k => { if (!remoteIds.has(k) && Store.docs[k]) { Store.meta.dirty[k] = true; Store.meta.upd[k] = Store.meta.upd[k] || Date.now(); } }); Store.meta.firstSync = false; }
       if (changed) Store.persist();
@@ -250,6 +250,8 @@ const PLATFORM_ACT = Object.assign({}, ACC_ACT, {
 });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 // ---------- Mises à jour automatiques ----------
+// jamais au milieu de quelque chose : fenêtre, texte, séance, fin de séance (« Ta séance », la carte, « Annuler »), partage, ajout de photos (le menu photo du téléphone fait passer l'app derrière)
+const updAttend = () => !!(S.sheet || isEditing() || liveWorkout() || ["modif", "fin", "partage"].includes(S.tab) || (S.fin && inExpo()) || (S.tab === "histw" && S.snEdit) || Object.keys(SVN.w).length);
 async function checkUpdate() {
   if (!navigator.onLine || typeof BUILD_VERSION === "undefined" || !location.protocol.startsWith("http")) return;
   if (typeof PHONE !== "undefined" && PHONE.host) return; // le support du format téléphone ne se recharge pas : l'app dans le cadre s'en charge
@@ -257,8 +259,8 @@ async function checkUpdate() {
     const j = await (await fetch("version.json?t=" + Date.now(), { cache: "no-store" })).json();
     if (j.v && j.v !== BUILD_VERSION) {
       const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await reg.update().catch(() => {});
-      if (S.sheet || isEditing() || liveWorkout() || S.tab === "modif") { window._updReady = true; Store.emit(); return; }
-      toast("Mise à jour de l'app…"); setTimeout(() => (typeof PHONE !== "undefined" && PHONE.inPhone ? window.top : window).location.reload(), 800); // format téléphone : recharger aussi le cadre
+      if (updAttend()) { window._updReady = true; Store.emit(); return; }
+      toast("Mise à jour de l'app…"); setTimeout(() => updAttend() ? (window._updReady = true, Store.emit()) : (typeof PHONE !== "undefined" && PHONE.inPhone ? window.top : window).location.reload(), 800); // format téléphone : recharger aussi le cadre
     }
   } catch (e) {}
 }

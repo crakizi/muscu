@@ -19,14 +19,14 @@ let busy = false;
 export async function finir(o: { name: string; recs: DayRec[]; at?: number; back?: boolean }): Promise<boolean> {
   if (busy) return false; busy = true;
   try {
-    Rest.stop(); Chrono.clear();
-    const r = await fsGo(o.at); if (!r || !r.ok) return false;
+    const repos = Rest.etat(); Rest.stop(); Chrono.clear(); // repos : « Annuler » le fera repartir
+    const r = await fsGo(o.at); if (!r || !r.ok) { if (repos) Rest.reprend(repos); return false; }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     // séance d'un jour passé notée après coup, séance vide ou lecture impossible : comme avant (message, puis « Records du jour »)
     const d = r.id && !r.past ? await winFin(r.id).catch(() => null) : null;
     if (o.back && router.canGoBack()) router.back();
     if (d) {
-      FinSeance.set({ d, msg: '', lines: r.lines, undoUntil: Date.now() + r.undoMs, full: r.full }); VoiceOffer.check(-1); // la voix du coach attend « Terminé »
+      FinSeance.set({ d, msg: '', lines: r.lines, undoUntil: Date.now() + r.undoMs, full: r.full, repos }); VoiceOffer.check(-1); // la voix du coach attend « Terminé »
       setTimeout(() => router.push('/fin-seance' as never), o.back ? 450 : 0); return true;
     }
     Ended.show(r.full ? tr('Pas encore enregistrée : stockage de l’appareil plein.') : endedText(r.kcal, false, o.name));

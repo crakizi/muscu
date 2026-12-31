@@ -11,7 +11,7 @@ import { AppState } from 'react-native';
 
 import { Feel } from './feel';
 import { Notifs } from './notifs';
-import { isLateEnd, restoreRest, startTitle } from './rest-logic';
+import { isLateEnd, restoreRest, type SavedRest, startTitle } from './rest-logic';
 import { countBeat, restNotif } from './sons';
 
 const KEY = 'muscu_rest_live', KEY_ALERT = 'muscu_rest_alert', NID = 'muscu-rest';
@@ -92,6 +92,12 @@ export const Rest = {
     emit(); save(); syncNotifs(); tick();
   },
   stop() { R.end = 0; R.ended = false; halt(); emit(); save(); chain = chain.then(clearNotifs, clearNotifs); },
+  // « Terminer » arrête le repos ; « Annuler » le reprend à l'heure où il devait finir (rien s'il est fini entre-temps)
+  etat: (): SavedRest & { say: string } | null => (R.end && !R.ended ? { end: R.end, total: R.total, exId: R.exId, label: R.label, say: R.say } : null),
+  reprend(p: SavedRest & { say?: string }) {
+    const x = restoreRest(p, Date.now()); if (!x) return;
+    Object.assign(R, x, { say: p.say || '', ended: false, cd: null }); emit(); save(); run(); syncNotifs();
+  },
   // cloche de la pilule : son + notifications (allumée) ou vibration seulement (barrée)
   toggleAlert() {
     R.alert = !R.alert; AsyncStorage.setItem(KEY_ALERT, R.alert ? '1' : '0').catch(() => {});

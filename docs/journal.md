@@ -4,7 +4,8 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 
 ## 31/12/2026 — Muscu : fin de séance, rangement lot C (branche `claude/rangement-c`, **pas publié**)
 - **« Ta séance »** après « Terminer » : trois photos au plus, un petit mot, les records, ce qu'il restait, « Continuer ». Puis « Bien joué ! » avec la carte seule, Partager et Terminé.
-- **Vie privée** : photos et mot restent sur le téléphone, avec la séance ; le lieu caché des photos est retiré ; « Supprimer mon compte » en effaçant l'appareil les efface aussi.
+- **Vie privée** : photos et mot restent sur le téléphone, avec la séance ; le lieu caché des photos est retiré ; « Supprimer mon compte » en effaçant l'appareil les efface aussi, et supprimer une séance efface ses photos une fois « Annuler » passé.
+- **Après la relecture séparée** : C1 à C8 corrigés (photo perdue si l'écran se redessine, mise à jour au mauvais moment, messages, effacement, image partagée), chacun avec sa vérification. Pour les autres : supprimer une séance passe toujours par `Store.del`.
 - **Rien de perdu** : la séance est enregistrée avant l'écran ; téléphone plein, seule la photo manque ; les anciennes photos de la carte sont montrées avec leur séance.
 - **Pour les autres domaines** : `S.fin.step` dit l'écran montré ; un test qui touche « Partager » ou « Terminé » passe d'abord par « Continuer » (`ACT.finNext()`). Détails : `docs/domaines/muscu.md` § 49.
 

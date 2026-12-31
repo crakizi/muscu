@@ -487,10 +487,10 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V555 | 31/12 | Taper « crunch » donne d'abord le crunch au sol ; taper un muscle (« dos ») donne les exercices de ce muscle, les plus connus d'abord ; les étirements viennent à la fin, sauf si on tape « étirement » | `domaines/muscu.md` § 48 |
 | V556 | 31/12 | Superset : un nom de plus de 30 lettres (ou un mot de plus de 11) prend sa propre ligne, au-dessus des cases | `domaines/muscu.md` § 48 |
 | V557 | 31/12 | Fin de séance : le choix Couleur / Noir et blanc n'est plus sur la carte (maquette) ; il reste dans Partager, depuis ⋯ d'une séance | `domaines/muscu.md` § 49 |
-| V558 | 31/12 | « Continuer » ferme les 10 secondes d'« Annuler » : sur la carte, on ne peut plus annuler la fin | `domaines/muscu.md` § 49 |
+| V558 | 31/12 | « Annuler » reste proposé sur la carte jusqu'au bout des 10 secondes ; « Partager » et « Terminé » le ferment | `domaines/muscu.md` § 49 |
 | V559 | 31/12 | Photos et petit mot modifiables plus tard, par ⋯ › « Photos et petit mot » ; pas de rappel pour en ajouter | `domaines/muscu.md` § 49 |
 | V560 | 31/12 | Photos et petit mot sur le téléphone seulement : absents de la sauvegarde et des autres appareils | `domaines/muscu.md` § 49 |
-| V561 | 31/12 | Séance supprimée : ses photos restent rangées sur le téléphone sans être montrées, pour que « Annuler » les rende | `domaines/muscu.md` § 49 |
+| V561 | 31/12 | Séance supprimée : ses photos s'effacent pour de bon 10 secondes après, quand « Annuler » n'est plus possible | `domaines/muscu.md` § 49 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |

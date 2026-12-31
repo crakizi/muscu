@@ -2660,7 +2660,7 @@
 "Fibres (g)": "Fiber (g)",
 "Sauvegarder": "Back up",
 "Tableau pour Excel": "Spreadsheet for Excel",
-"« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi.": "“Back up” creates a file of your whole account, which you can bring back with “Restore”. It contains your health data: keep it to yourself.",
+"« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi. Les photos et les mots de tes séances n’y sont pas : ils restent sur cet appareil.": "“Back up” creates a file of your whole account, which you can bring back with “Restore”. It contains your health data: keep it to yourself. Your workout photos and notes aren't in it: they stay on this device.",
 "Copier en texte": "Copy as text",
 "ton profil": "your profile",
 "tes réglages": "your settings",
@@ -6381,5 +6381,7 @@
 "Photo pas gardée : plus de place sur l’appareil. Ta séance, elle, est bien là.": "Photo not saved: no space left on the device. Your workout is safe.",
 "Ton mot n’a pas pu être gardé : plus de place sur l’appareil.": "Your note couldn't be saved: no space left on the device.",
 "Photo {0} sur {1}": "Photo {0} of {1}",
-"Retirer la photo {0}": "Remove photo {0}"
+"Retirer la photo {0}": "Remove photo {0}",
+"Photo pas gardée : plus de place sur l’appareil.": "Photo not saved: no space left on the device.",
+"Photos et mot restent sur cet appareil, pas dans la sauvegarde.": "Photos and note stay on this device, not in the backup."
 }

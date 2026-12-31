@@ -2660,7 +2660,7 @@
 "Fibres (g)": "Fibras (g)",
 "Sauvegarder": "Fazer backup",
 "Tableau pour Excel": "Planilha para Excel",
-"« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi.": "“Fazer backup” cria um arquivo de toda a sua conta, que você recupera com “Restaurar”. Ele contém seus dados de saúde: guarde só para você.",
+"« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi. Les photos et les mots de tes séances n’y sont pas : ils restent sur cet appareil.": "“Fazer backup” cria um arquivo de toda a sua conta, que você recupera com “Restaurar”. Ele contém seus dados de saúde: guarde só para você. As fotos e notas dos seus treinos não entram: ficam neste aparelho.",
 "Copier en texte": "Copiar como texto",
 "ton profil": "seu perfil",
 "tes réglages": "seus ajustes",
@@ -6381,5 +6381,7 @@
 "Photo pas gardée : plus de place sur l’appareil. Ta séance, elle, est bien là.": "Foto não salva: sem espaço no aparelho. Seu treino está salvo.",
 "Ton mot n’a pas pu être gardé : plus de place sur l’appareil.": "Não foi possível salvar sua nota: sem espaço no aparelho.",
 "Photo {0} sur {1}": "Foto {0} de {1}",
-"Retirer la photo {0}": "Remover a foto {0}"
+"Retirer la photo {0}": "Remover a foto {0}",
+"Photo pas gardée : plus de place sur l’appareil.": "Foto não salva: sem espaço no aparelho.",
+"Photos et mot restent sur cet appareil, pas dans la sauvegarde.": "Fotos e nota ficam neste aparelho, não no backup."
 }

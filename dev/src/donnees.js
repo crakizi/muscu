@@ -84,7 +84,7 @@ function donFile(name, mime, text) {
 // boutons de la carte « Mes données » (ui.js, profileView)
 const donButtonsHTML = () => `<div class="row" style="gap:8px"><button class="sec grow" data-act="donSave">Sauvegarder</button><button class="sec grow" data-act="donRestore">Restaurer</button></div>
   <button class="sec" style="width:100%;margin-top:8px" data-act="donCsv">Tableau pour Excel</button>${typeof recupProfilHTML === "function" ? recupProfilHTML() : ""}
-  <p class="xs mut" style="margin:8px 0 0">« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi. <button class="linkbtn" data-act="exportData">Copier en texte</button></p>`;
+  <p class="xs mut" style="margin:8px 0 0">« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi. Les photos et les mots de tes séances n’y sont pas : ils restent sur cet appareil. <button class="linkbtn" data-act="exportData">Copier en texte</button></p>`;
 const DON_LAB = { profile: "ton profil", program: "ton programme", settings: "tes réglages" };
 function donLabel(k, v) {
   if (k.startsWith("w-") && v) return `séance « ${v.name || "Séance"} » du ${new Date(v.start || 0).toLocaleDateString("fr-FR")}`;

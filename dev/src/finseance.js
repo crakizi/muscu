@@ -53,7 +53,7 @@ function fsLines(w, U, r) {
 // ---------- « Terminer » : enregistrer tout de suite ----------
 // at : l'heure de fin choisie (séance oubliée). Rien n'est gardé ni compté sans qu'on le demande : le programme ne change pas.
 function fsGo(at) {
-  const w = liveWorkout(); if (!w) return false; const id = w._id, J = { before: {}, draft: clone(S.draft || {}), id }, U = uncheckedInfo(), r = liveChanges(), lines = fsLines(w, U, r);
+  const w = liveWorkout(); if (!w) return false; const id = w._id, J = { before: {}, draft: clone(S.draft || {}), id, repos: fsRepos() }, U = uncheckedInfo(), r = liveChanges(), lines = fsLines(w, U, r);
   S.sheet = null; renderSheet(); koHide(); fsJ = J;
   try { finishLive(false, "rm"); if (at) fsEndAt(id, at); } finally { fsJ = null; }
   const o = Store.get(id); if (!o || o.live) return false; fsMark(J);
@@ -125,6 +125,9 @@ function fsUndoHTML() {
 }
 let fsUndoT = 0;
 function fsUndoArm() { clearTimeout(fsUndoT); if (fsUndoOn()) fsUndoT = setTimeout(fsUndoOff, S.fin.undo - Date.now() + 30); }
+// le repos qui tournait quand on a touché « Terminer » : « Annuler » le fait repartir, à l'heure où il devait finir
+const fsRepos = () => (typeof REST === "object" && REST.iv && REST.end > Date.now() ? { exId: REST.exId, total: REST.total, end: REST.end } : null);
+function fsReposBack(p) { if (!p || p.end <= Date.now()) return; Object.assign(REST, p, { done: false }); clearInterval(REST.iv); REST.iv = setInterval(restTick, 250); restTick(); }
 // « Annuler » n'est plus proposé : 10 secondes passées, « Partager », « Terminé » ou appli quittée
 function fsUndoOff() { clearTimeout(fsUndoT); if (S.fin) S.fin.undo = 0; if (!Store.full) $$(".fundo").forEach(x => x.remove()); }
 function fsRestHTML() {
@@ -208,8 +211,8 @@ Object.assign(ACT, {
   fsDrop: () => fsDrop(),
   fsBack: () => { $$(".htoast").forEach(x => x.remove()); if (!fsBack0()) return; S.tab = "workout"; render(); },
   finUndo: () => { // la séance reprend où elle était ; tout ce que la fin avait changé revient en arrière, sans doublon
-    const f = S.fin; if (!f || !f.J || !fsUndoOn() || liveWorkout()) return; clearTimeout(fsUndoT); fsRestore(f.J);
-    S.draft = f.J.draft; S.fin = null; S.pt = null; S.sheet = null; S.tab = "workout"; render(); window.scrollTo(0, 0); toast("La séance continue"); },
+    const f = S.fin; if (!f || !f.J || !fsUndoOn() || liveWorkout()) return; clearTimeout(fsUndoT); svnClavier(); fsRestore(f.J);
+    S.draft = f.J.draft; S.fin = null; S.pt = null; S.sheet = null; S.tab = "workout"; render(); window.scrollTo(0, 0); fsReposBack(f.J.repos); toast("La séance continue"); },
   frOpen: () => { if (!S.fin) return; S.fin.open = !S.fin.open; render(); },
   fsRetry: () => { if (!Store.persist()) return toast("Toujours pas de place sur l'appareil."); render(); toast("Séance enregistrée"); },
   frTog: el => { const f = S.fin; if (!f || !f.J) return; const k = el.dataset.v, b = fsTogKey(k); if (b) { S.fsBig = Object.assign(b, { key: k }); openSheet(fsBigSheet); } },

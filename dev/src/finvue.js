@@ -109,7 +109,8 @@ function ptFmtSheet() {
 // l'image est préparée d'avance : le partage du téléphone n'accepte de s'ouvrir que juste après le toucher
 let ptPng = { key: "", p: null };
 function ptImage() {
-  const c = ptCards()[S.pt ? S.pt.i || 0 : 0]; if (!c) return Promise.reject(new Error("image")); const g = crDraw(c, crOpts()), key = JSON.stringify(g);
+  const c = ptCards()[S.pt ? S.pt.i || 0 : 0]; if (!c) return Promise.reject(new Error("image")); const o = crOpts(); if (S.pt.from === "fin") o.tr = false; // la fin de séance montre la carte en couleur (ckPic) : on partage ce qu'on voit
+  const g = crDraw(c, o), key = JSON.stringify(g);
   if (ptPng.key !== key) { const p = cdPng(g); ptPng = { key, p }; p.catch(() => { if (ptPng.p === p) ptPng = { key: "", p: null }; }); } return ptPng.p;
 }
 let ptT = 0;
@@ -128,7 +129,7 @@ Object.assign(ACT, {
   albMore: () => { S.albN = (S.albN || 12) + 12; render(); },
   ckTap: el => { const id = el.dataset.v; ckOpen(id); if (inExpo()) { render(); if (window.MUSCU_CARDS) toNative({ type: "cards", id, own: 1 }); } else ptOpen(id, "progress", 1); },
   finRecs: () => openSheet(finRecSheet),
-  finNext: () => { if (!S.fin) return; svnFlushAll(); fsUndoOff(); S.fin.step = "carte"; render(); window.scrollTo(0, 0); fsNew = performance.now(); }, // « Terminé » arrive au même endroit : un double toucher ne doit pas quitter
+  finNext: () => { if (!S.fin) return; svnClavier(); svnFlushAll(); S.fin.step = "carte"; render(); window.scrollTo(0, 0); fsNew = performance.now(); }, // « Terminé » arrive au même endroit : un double toucher ne doit pas quitter ; « Annuler » reste jusqu'au bout de ses 10 secondes
   // « Partager » ouvre directement le partage du téléphone (28/12/2026) ; l'image est déjà prête (finseance.js)
   finShare: () => { if (!S.fin) return; if (typeof fsUndoOff === "function") fsUndoOff(); S.pt = { id: S.fin.id, from: "fin", i: 0, y: 0 }; ACT.ptShare(); },
   finEnd: () => { // « Terminé » : l'accueil (la carte « c'est fait ! » y dit la séance enregistrée), puis la voix du coach
@@ -167,7 +168,7 @@ const mfCanShare = id => { const w = Store.get(id); return !!(w && !w.live && (w
     f.voice = voiceDue(); ckWin(f.id); ckOpen(f.id); S.fin = f; S.sheet = null; S.tab = "fin"; render(); window.scrollTo(0, 0); return r;
   };
   const ps0 = progSubHTML; progSubHTML = function (sub) { return sub === "cartes" ? albumHTML() : ps0.apply(this, arguments); };
-  const r0_ = render; render = function () { const r = r0_.apply(this, arguments); if (S.tab === "partage") ptAfter(); return r; };
+  const r0_ = render; render = function () { const r = r0_.apply(this, arguments); if (S.tab === "partage") ptAfter(); svnTailles(); return r; };
 })();
 if (typeof NAV_OF !== "undefined") Object.assign(NAV_OF, { fin: "workout", partage: "workout" });
 if (typeof DS_UNIV === "object" && DS_UNIV) Object.assign(DS_UNIV, { fin: "muscu", partage: "muscu" });

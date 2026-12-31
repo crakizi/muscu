@@ -2660,7 +2660,7 @@
 "Fibres (g)": "Fibra (g)",
 "Sauvegarder": "Guardar copia",
 "Tableau pour Excel": "Hoja para Excel",
-"« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi.": "«Guardar copia» crea un archivo con toda tu cuenta para recuperarla con «Restaurar». Contiene tus datos de salud: guárdalo solo para ti.",
+"« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi. Les photos et les mots de tes séances n’y sont pas : ils restent sur cet appareil.": "«Guardar copia» crea un archivo con toda tu cuenta para recuperarla con «Restaurar». Contiene tus datos de salud: guárdalo solo para ti. Las fotos y las notas de tus sesiones no se incluyen: se quedan en este dispositivo.",
 "Copier en texte": "Copiar como texto",
 "ton profil": "tu perfil",
 "tes réglages": "tus ajustes",
@@ -6381,5 +6381,7 @@
 "Photo pas gardée : plus de place sur l’appareil. Ta séance, elle, est bien là.": "Foto no guardada: no queda espacio en el dispositivo. Tu sesión sí está guardada.",
 "Ton mot n’a pas pu être gardé : plus de place sur l’appareil.": "No se pudo guardar tu nota: no queda espacio en el dispositivo.",
 "Photo {0} sur {1}": "Foto {0} de {1}",
-"Retirer la photo {0}": "Quitar la foto {0}"
+"Retirer la photo {0}": "Quitar la foto {0}",
+"Photo pas gardée : plus de place sur l’appareil.": "Foto no guardada: no queda espacio en el dispositivo.",
+"Photos et mot restent sur cet appareil, pas dans la sauvegarde.": "Las fotos y la nota se quedan en este dispositivo, no en la copia."
 }

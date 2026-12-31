@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Animated, AppState, Easing, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Alert, Animated, AppState, Easing, Image, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
@@ -19,6 +19,7 @@ import { bigMsg } from '@/data/seance-rows';
 import { isLb, wTxt } from '@/data/unites';
 import { navOnce } from '@/data/once';
 import { DayRecords } from '@/data/record-fx';
+import { Rest } from '@/data/rest';
 import { ajouterSouv, lireSouv, MAX, MOT, motSouv, remettreSouv, retirerSouv, type Souvenirs } from '@/data/souvenirs';
 import { Chevron } from '@/screens/seance/chevron';
 import { Coche } from '@/screens/seance/icones';
@@ -59,7 +60,7 @@ export function FinSeanceEcran() {
   const plus = () => { if (sid && !att) ajouterSouv(sid, MAX - (so?.ph.length || 0), setAtt).then(r => { if (r) setSo(r); }).catch(() => {}); };
   const oter = (k: string) => { if (!sid) return; retirerSouv(sid, k).then(r => { if (!r) return; setSo(r); setOte(true); if (oteT.current) clearTimeout(oteT.current); oteT.current = setTimeout(() => setOte(false), 7000); }).catch(() => {}); };
   const remettre = () => { setOte(false); if (sid) remettreSouv(sid).then(r => { if (r) setSo(r); }).catch(() => {}); };
-  const suite = () => { garder(); setOte(false); if (undo) lock(); setCalme(true); setCarte(true); }; // « Terminé » arrive au même endroit : un double toucher ne doit pas quitter
+  const suite = () => { Keyboard.dismiss(); garder(); setOte(false); setCalme(true); setCarte(true); }; // « Terminé » arrive au même endroit : un double toucher ne doit pas quitter ; « Annuler » reste jusqu'au bout de ses 10 secondes
   // (la carte est ouverte tout de suite, dès l'arrivée : plus de pochette à toucher)
   // « Annuler » : 10 secondes, pas plus ; appli quittée : plus proposé
   const lock = () => { setUndo(false); FinSeance.patch({ undoUntil: 0 }); call('fsLock').catch(() => {}); };
@@ -76,15 +77,15 @@ export function FinSeanceEcran() {
     leave(); showWebTab('home'); FinSeance.set(null); VoiceOffer.next();
   };
   const cancel = () => { // la séance reprend où elle était : séries, notes, chrono, records, calories, programme
-    if (!navOnce()) return; setUndo(false);
-    call<boolean>('fsUndo').then(ok => { if (!ok) return; FinSeance.set(null); leave(); openLive(); Ended.show(tt('La séance continue')); }).catch(() => {});
+    if (!navOnce()) return; Keyboard.dismiss(); garder(); setUndo(false); const repos = cur?.repos;
+    call<boolean>('fsUndo').then(ok => { if (!ok) return; FinSeance.set(null); leave(); openLive(); if (repos) Rest.reprend(repos); Ended.show(tt('La séance continue')); }).catch(() => {});
   };
   if (!cur) return <View style={[s.page, { backgroundColor: L.page, justifyContent: 'flex-end', padding: 16, paddingBottom: ins.bottom + 16 }]}><Pressable onPress={end} style={[s.btn, relief.bouton(L)]} accessibilityRole="button"><Text style={[s.btnT, { color: L.surBouton }]}>{tt('Terminé')}</Text></Pressable></View>;
 
   const F = crFin(cur.d), won = cur.d.won, card = won ? crGagne(cur.d, won, { hide: o.hide }) : null;
   const cw = Math.max(210, Math.min(W.width * 0.66, (W.height - ins.top - ins.bottom - 356) * 9 / 16, 330)), g = card ? cdCard(card, { m: o.m, sq: o.sq, bw: o.bw, who: o.show ? o.who.trim() : '', photo: null, ill: kettleIll() }) : null, ta = !F.empty && !carte, T = crTotals(cur.d.ex), min = cur.d.durMs ? Math.round(cur.d.durMs / 60000) : 0;
   const share = async () => { // la feuille de partage du téléphone, directement
-    if (busy || !g || !big.current) return; setBusy(true);
+    if (busy || !g || !big.current) return; if (undo) lock(); setBusy(true);
     shareCard(big.current, g, 'couv').catch(() => Alert.alert(tt('Image impossible à créer'), tt('Réessaie dans un instant.'))).finally(() => setBusy(false));
   };
   const recs = () => { if (!navOnce()) return; DayRecords.set({ name: cur.d.name || '', recs: F.recs, back: true }); router.push('/records-jour' as never); };
@@ -123,6 +124,7 @@ export function FinSeanceEcran() {
         {ta && !!so && (
           <TextInput value={mot} onChangeText={ecrire} onBlur={garder} maxLength={MOT} multiline scrollEnabled={false} submitBehavior="blurAndSubmit" returnKeyType="done" placeholder={tt('Un petit mot')} placeholderTextColor={L.doux} accessibilityLabel={tt('Un petit mot')} style={[s.mot, relief.bulle(L), { color: L.texte }]} />
         )}
+        {ta && !!so && <Text style={[s.ici, { color: L.texte, opacity: 0.78 }]}>{tt('Photos et mot restent sur cet appareil, pas dans la sauvegarde.')}</Text>}
         {!ta && !!g && !!card && (
           <View style={[s.card, { width: cw, boxShadow: [{ offsetX: 0, offsetY: 18, blurRadius: 44, color: L.bulleOmbre }, { offsetX: 0, offsetY: 0, blurRadius: 60, color: L.boutonLueur }] }]}>
             <View style={s.clip} accessible accessibilityRole="image" accessibilityLabel={[card.top, `${card.big} ${card.unit}`.trim(), card.name, card.l1, card.l2].filter(Boolean).join(', ')}><CarteSvg g={g} width={cw} /></View>
@@ -148,13 +150,14 @@ export function FinSeanceEcran() {
           <Pressable onPress={retry} style={[s.undoB, W.width < 375 && s.undoBP, { backgroundColor: L.rondFond, borderColor: L.bulleTrait }]} accessibilityRole="button"><Text style={[s.undoBT, { color: L.accent }]}>{tt('Réessayer')}</Text></Pressable>
         </View>
       )}
+      {/* au-dessus de « Séance enregistrée, Annuler », jamais à sa place */}
       {ote && (
-        <View style={[s.undo, relief.repos(L), relief.bulle(L), { backgroundColor: L.panneauPlein }, W.width < 375 && s.undoP, { bottom: ins.bottom + 92 }]} accessibilityRole="alert">
+        <View style={[s.undo, relief.repos(L), relief.bulle(L), { backgroundColor: L.panneauPlein }, W.width < 375 && s.undoP, { bottom: ins.bottom + 92 + (cur.full ? 124 : undo ? 76 : 0) }]} accessibilityRole="alert">
           <Text style={[s.undoT, { color: L.texte }]}>{tt('Photo retirée')}</Text>
           <Pressable onPress={remettre} style={[s.undoB, W.width < 375 && s.undoBP, { backgroundColor: L.rondFond, borderColor: L.bulleTrait }]} accessibilityRole="button"><Text style={[s.undoBT, { color: L.accent }]}>{tt('Annuler')}</Text></Pressable>
         </View>
       )}
-      {undo && !ote && !cur.full && (
+      {undo && !cur.full && (
         <View style={[s.undo, relief.repos(L), relief.bulle(L), { backgroundColor: L.panneauPlein }, W.width < 375 && s.undoP, { bottom: ins.bottom + 92 }]} accessibilityRole="alert">
           <View style={[s.ok, { backgroundColor: L.fait }]}><Coche color={L.surFait} size={16} /></View>
           <Text style={[s.undoT, { color: L.texte }]}>{tt('Séance enregistrée')}</Text>
@@ -194,5 +197,6 @@ const s = StyleSheet.create({
   bande: { flexGrow: 0, marginHorizontal: -16 }, bandeC: { gap: 10, paddingHorizontal: 16 }, photo: { borderRadius: 26, overflow: 'hidden' },
   oter: { position: 'absolute', top: 0, right: 0, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }, oterR: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' }, oterT: { fontSize: 15, fontWeight: '800' },
   mot: { borderRadius: 22, minHeight: 58, paddingHorizontal: 18, paddingTop: 17, paddingBottom: 17, fontSize: 17 },
+  ici: { fontSize: 14, lineHeight: 19, paddingHorizontal: 6, marginTop: -6 },
   btn: { flex: 1, minHeight: 56, borderRadius: 18, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' }, btnT: { fontSize: 17, fontWeight: '800' }, wide: { flex: 0, alignSelf: 'stretch' },
 });

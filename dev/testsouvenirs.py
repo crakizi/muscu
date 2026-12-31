@@ -1,7 +1,8 @@
 # Les photos et le petit mot d'une séance (« Ta séance », puis la page de la séance), 31/12/2026 : gardés sur l'appareil, jamais la séance perdue.
 # Lancer : cd dev && python3 build.py --local && PORT=8848 python3 testsouvenirs.py   (SHOTS=<dossier> pour les captures)
+# Mise à jour et « Supprimer mon compte » (C2, C4) n'existent que dans l'app en ligne : python3 build.py --pwa && PWA=1 PORT=8848 python3 testsouvenirs.py
 import asyncio, base64, io, json, os, socket, subprocess, sys, time
-from testmodifseance import CHROME, D, PAGE
+from testmodifseance import CHROME, D, PAGE, PWA
 from testfinseance import SEED
 
 PORT = int(os.environ.get("PORT", "8848")); SHOTS = os.environ.get("SHOTS"); RES = {"ok": 0, "bad": []}
@@ -20,7 +21,7 @@ def photo(c, w=1200, h=1600, tourne=False): # une fausse photo de salle, avec un
   b = io.BytesIO(); im.save(b, "JPEG", quality=88, exif=e); return b.getvalue()
 P = [photo(c) for c in ((214, 150, 90), (120, 170, 190), (170, 140, 200), (200, 200, 120), (90, 190, 130))]
 F = lambda i: {"name": f"p{i}.jpg", "mimeType": "image/jpeg", "buffer": P[i]}
-ADD = ".sn input[data-svn]"; FULL = "mk([3,3,3,3,3,3], 52)"; PART = "mk([3,3,1,0,0,0], 44)"
+FULL = "mk([3,3,3,3,3,3], 52)"; PART = "mk([3,3,1,0,0,0], 44)"
 
 async def main():
   with socket.socket() as k:
@@ -30,7 +31,7 @@ async def main():
   try:
     async with async_playwright() as p:
       b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
-      ctx = await b.new_context(viewport={"width": 390, "height": 844}, locale="fr-FR", device_scale_factor=2 if SHOTS else 1); pg = await ctx.new_page(); errs = []; pg.set_default_timeout(5000); pg.on("pageerror", lambda e: errs.append(str(e)))
+      ctx = await b.new_context(viewport={"width": 390, "height": 844}, locale="fr-FR", service_workers="block", device_scale_factor=2 if SHOTS else 1); pg = await ctx.new_page(); errs = []; pg.set_default_timeout(5000); pg.set_default_navigation_timeout(30000); pg.on("pageerror", lambda e: errs.append(str(e)))
       sent = []; pg.on("request", lambda r: sent.append(r.url) if not r.url.startswith(("data:", "blob:", f"http://127.0.0.1:{PORT}/")) else None)
       async def J(x):
         try: return json.loads(await pg.evaluate(f"(async () => JSON.stringify(await ({x})) ?? 'null')()"))
@@ -43,7 +44,11 @@ async def main():
         if f":{PORT}/" not in pg.url: await pg.goto(f"http://127.0.0.1:{PORT}/{PAGE}"); await ready()
         await pg.evaluate("async () => { for (const [f, t] of [[svnTx, 0], [cpTx, 0]]) await f('readwrite', s => s.clear()); localStorage.clear(); sessionStorage.clear(); localStorage.setItem('muscu_lang', 'fr-FR'); }"); await pg.reload(); await ready(); await pg.evaluate(SEED); await pg.wait_for_timeout(80)
       async def fin(m=FULL): await A(f"window.L = {m}; ACT.fsGo()"); await pg.wait_for_timeout(750)
-      async def add(*L, sel=ADD): await pg.set_input_files(sel, files=[F(i) if isinstance(i, int) else i for i in L]); await pg.wait_for_timeout(900)
+      async def menu(): # toucher la case : le menu du téléphone s'ouvre, comme pour de vrai
+        async with pg.expect_file_chooser() as fc: await pg.locator(".snadd").first.click()
+        return await fc.value
+      async def donne(m, *L): await m.set_files([F(i) if isinstance(i, int) else i for i in L]); await pg.wait_for_timeout(900)
+      async def add(*L): await donne(await menu(), *L)
       async def click(sel, wait=250): await pg.locator(sel).first.click(); await pg.wait_for_timeout(wait)
       async def app(): return " ".join((await pg.inner_text("#app")).split())
       async def toast(): return " | ".join(await pg.locator(".toast").all_inner_texts()).replace("\u00a0", " ")
@@ -57,7 +62,7 @@ async def main():
 
       print("\n===== 1. ajouter jusqu'à trois photos =====")
       await fresh(); await fin(PART); docs = await J("JSON.stringify(Store.docs)"); await shot("01-ta-seance")
-      a = await J("(() => { const e = document.querySelector('.sn input[data-svn]'); return [e.accept, e.multiple, e.hasAttribute('capture')]; })()"); check("le menu normal du téléphone : des images, plusieurs, sans forcer l'appareil photo", a == ["image/*", True, False], a)
+      a = await (await menu()).element.evaluate("e => [e.accept, e.multiple, e.hasAttribute('capture')]"); check("le menu normal du téléphone : des images, plusieurs, sans forcer l'appareil photo", a == ["image/*", True, False], a)
       await add(0); check("une photo : elle s'affiche, avec sa croix et une case pour la suivante", await n() == 1 and await pg.locator(".snrow [data-act=snDel]").count() == 1 and await pg.locator(".snrow .snadd").count() == 1)
       await add(1, 2); check("trois photos : plus de case « Ajouter »", await n() == 3 and await pg.locator(".snadd").count() == 0); await shot("02-trois-photos")
       check("on voit que la rangée continue (la photo suivante dépasse)", await J("(() => { const r = document.querySelector('.snrow'); return r.scrollWidth > r.clientWidth && document.documentElement.scrollWidth <= innerWidth; })()"))
@@ -107,7 +112,7 @@ async def main():
       check("stockage refusé (navigation privée) : un message, la séance est enregistrée, on continue", await J(SAUF) == [False, 18] and "plus de place" in await toast() and await pg.locator("[data-act=finNext]").count() == 1, await toast()); await click("[data-act=finNext]", 400); check("… jusqu'à la carte", await pg.locator(".fincard").count() == 1)
       await pg.reload(); await ready(); await fresh(); await ctx.set_offline(True); await fin(); await add(0); await pg.fill(".snmot textarea", "Sans réseau"); await pg.locator(".snmot textarea").blur(); await pg.wait_for_timeout(300); r = await J("svnLoad(L)"); await ctx.set_offline(False); check("sans réseau : photo et mot gardés", len(r["ph"]) == 1 and r["note"] == "Sans réseau", r["note"])
 
-      await fresh(); await fin(); await add(0); await J("svnMotSave(L, 'a')"); await pg.evaluate("s => cpPut({ id: L, src: s })", "data:,x"); await J("svnOublie([L])"); check("compte supprimé en effaçant l'appareil : photos et mot effacés aussi", await J("Promise.all([svnTx('readonly', s => s.count()), cpTx('readonly', s => s.count())])") == [0, 0])
+      await fresh(); await fin(); await add(0); await J("svnMotSave(L, 'a')"); await pg.evaluate("s => cpPut({ id: L, src: s })", "data:,x"); await A("Store.docs = {}; localStorage.removeItem('muscu_v1')"); await J("svnOublie([L])"); check("compte supprimé en effaçant l'appareil : photos et mot effacés aussi", await J("Promise.all([svnTx('readonly', s => s.count()), cpTx('readonly', s => s.count())])") == [0, 0])
 
       print("\n===== 7. l'ancienne photo de la carte =====")
       await fresh(); await fin(); await pg.evaluate("s => cpPut({ id: L, src: s, w: 60, h: 80, x: 0, y: 0, z: 1 })", "data:image/jpeg;base64," + base64.b64encode(P[3]).decode()); await relance(); await A("ACT.openHist({ dataset: { v: L } })"); await pg.wait_for_timeout(400)
@@ -118,7 +123,62 @@ async def main():
       await fresh(); await fin(); r = await pg.evaluate("s => SVX.add(L, s)", "data:image/jpeg;base64," + base64.b64encode(P[0]).decode()); check("ajouter", r["say"] == "" and len(r["ph"]) == 1 and "Exif" not in base64.b64decode(r["ph"][0]["src"].split(",")[1]).decode("latin1"))
       r = await J("SVX.del(L, SVN.m[L].ph[0].k)"); r2 = await J("SVX.undo(L)"); check("retirer puis « Annuler »", len(r["ph"]) == 0 and len(r2["ph"]) == 1); check("le mot", await J("SVX.mot(L, 'Oui').then(() => SVX.get(L)).then(r => r.note)") == "Oui")
 
-      print("\n===== 9. petits écrans et langues =====")
+      print("\n===== 9. corrections de la relecture (31/12) =====")
+      # C1 : la synchro redessine l'écran pendant que le menu photo est ouvert
+      await fresh(); await fin(); m = await menu(); await A("render()"); await donne(m, 0); check("C1 : écran redessiné pendant que le menu est ouvert, la photo est gardée et affichée", await n() == 1 and len((await J("svnLoad(L)"))["ph"]) == 1, await n())
+      await A("S.fin = null; S.snEdit = null; ACT.openHist({ dataset: { v: L } }); ACT.snOpen({ dataset: { v: L } })"); await pg.wait_for_timeout(300); m = await menu(); await A("render()"); await donne(m, 1); check("C1 : pareil depuis ⋯", await n() == 2, await n())
+      m = await menu(); await A("ACT.snOk()"); await pg.wait_for_timeout(200); await donne(m, 2); check("C1 : page changée entre-temps, la photo va à la bonne séance", len((await J("svnLoad(L)"))["ph"]) == 3)
+      # C2 : une mise à jour ne recharge pas la page pendant « Ta séance », la carte, « Partager » ou l'ajout de photos
+      if PWA:
+        vu = []
+        async def neuve(rt): vu.append(1); await rt.fulfill(status=200, content_type="application/json", body='{"v":"zz-nouvelle"}')
+        await pg.route("**/version.json*", neuve)
+        async def maj(avant): # vrai = la page est restée
+          l = await J("L"); await A("window.RESTE = 1; window._updReady = false" + ("; " + avant if avant else "")); await pg.wait_for_timeout(150); await A("checkUpdate()"); await pg.wait_for_timeout(1500); await ready(); await pg.evaluate("id => { window.L = id; if (!S.fin) S.fin = { id }; }", l); return await J("[window.RESTE === 1, !!window._updReady]")
+        await fresh(); await A("window.LV = typeof BUILD_VERSION"); await fin(); r = [await maj("")]; await A("ACT.finNext()"); r.append(await maj("")); await A("ptOpen(L, 'histw')"); r.append(await maj("")); await A("S.fin = null; ACT.openHist({ dataset: { v: L } }); ACT.snOpen({ dataset: { v: L } })"); r.append(await maj(""))
+        check("C2 : une nouvelle version attend (Ta séance, carte, Partager, photos depuis ⋯)", r == [[True, True]] * 4 and len(vu) >= 4, [r, len(vu)])
+        await A("ACT.snOk()"); await pg.wait_for_timeout(200); l = await J("L"); r = await maj("ACT.tab({ dataset: { v: 'home' } })"); check("C2 : ailleurs, elle se fait toujours toute seule", r[0] is False, r)
+        await fresh(); await A("ACT.tab({ dataset: { v: 'home' } }); window.RESTE = 1; checkUpdate()"); await pg.wait_for_timeout(250); await fin(); await pg.wait_for_timeout(900); check("C2 : « Terminer » touché juste avant le rechargement : la page reste", await J("window.RESTE === 1"))
+        await pg.unroute("**/version.json*"); await pg.reload(); await ready()
+      # C3 : ne dire « ta séance est bien là » que si c'est vrai
+      await fresh(); await fin(); r = await J("(() => { const a = svnSay({ place: true }); Store.full = true; const b = svnSay({ place: true }); Store.full = false; return [a, b]; })()"); check("C3 : séance pas enregistrée, le message ne dit pas qu'elle est là", "bien là" in r[0] and "bien là" not in r[1] and "plus de place" in r[1], r)
+      # C4 : « Supprimer mon compte » en effaçant l'appareil
+      IMG = "data:image/jpeg;base64," + base64.b64encode(P[3]).decode()
+      async def pose(*ids): await pg.evaluate("async ([L, s]) => { for (const id of L) { await svnEcrit(id, r => { r.note = 'x'; r.ph.push({ k: 'a', src: s }); }); await cpPut({ id, src: s, w: 60, h: 80, x: 0, y: 0, z: 1 }); } }", [list(ids), IMG])
+      async def reste(): return await J("Promise.all([svnTx('readonly', s => s.getAllKeys()), cpTx('readonly', s => s.getAllKeys())]).then(L => L.map(x => x.sort()))")
+      ESP = "window.ReactNativeWebView = { postMessage: m => { (window.MSG = window.MSG || []).push(JSON.parse(m)); } }; window.MUSCU_EXPO = true"
+      if PWA:
+        await fresh(); await fin(); l = await J("L"); await pose(l, "w-111", "w-222"); await A("localStorage.setItem('muscu_v1@autre', JSON.stringify({ 'w-222': { name: 'À quelqu’un d’autre', live: false, start: 1, end: 2, ex: [] } })); localStorage.setItem('muscu_meta@autre', JSON.stringify({ own: 'autre', upd: {}, dirty: {}, lastPull: null })); localStorage.setItem('muscu_snmot', JSON.stringify({ 'w-111': 'a', 'w-222': 'b' }))")
+        await A(ESP); await J("MC.local(true)"); r = await reste(); check("C4 : photos et mots effacés, même ceux des séances déjà supprimées ; ceux d'un autre compte restent", r == [["w-222"], ["w-222"]] and await J("svnBr()") == {"w-222": "b"}, [r, await J("svnBr()")])
+        m = await J("(window.MSG || []).filter(x => x.type.startsWith('couv'))"); check("C4 : l'app iPhone reçoit l'ordre d'effacer ses anciennes photos de carte, sauf celles d'un autre compte", any(x["type"] == "couvWipe" and x.get("keep") == ["w-222"] for x in m), m)
+        await pg.reload(); await ready(); await fresh(); await fin(); l = await J("L"); await pose(l); await J("MC.local(false)"); check("C4 : « Garder mes données sur cet appareil » ne touche à rien", await reste() == [[l], [l]]); await pg.reload(); await ready()
+      # C5 : séance supprimée, ses photos s'effacent quand « Annuler » n'est plus possible
+      await fresh(); await fin(); l = await J("L"); await A("S.fin = null"); await A("Store.set('w-5', { name: 'Autre', live: false, start: 5, end: 6, warm: {}, notes: '', ex: [] })"); await pose(l, "w-5", "w-9"); await A("ACT.openHist({ dataset: { v: L } })"); await pg.wait_for_timeout(300)
+      await A("mfDelete(L)"); await pg.wait_for_timeout(400); r = await reste(); await click(".toast button", 500); r2 = await reste(); await pg.wait_for_timeout(11500); T3 = [sorted([l, "w-5", "w-9"])] * 2
+      check("C5 : supprimer puis « Annuler » rend tout, photos comprises, même après le délai", r == T3 and r2 == T3 and await reste() == T3 and await J("!!Store.get(L)"), [r, r2, await reste()])
+      await A("mfDelete(L)"); await pg.wait_for_timeout(5500); r = await reste(); await pg.wait_for_timeout(6500); check("C5 : supprimée pour de bon : ses photos partent après le délai, pas avant ; les autres ne bougent pas", r == T3 and await reste() == [["w-5", "w-9"]] * 2, [r, await reste()])
+      await fresh(); await fin(); l = await J("L"); await A("Store.set('w-5', { name: 'Autre', live: false, start: 5, end: 6, warm: {}, notes: '', ex: [] })"); await pose(l, "w-5"); await A("mfDelete(L)"); await pg.wait_for_timeout(200); await relance(); await pg.wait_for_timeout(11500); check("C5 : appli fermée juste après : effacées à l'ouverture suivante", await reste() == [["w-5"]] * 2, await reste())
+      await fresh(); await fin(); l = await J("L"); await pose(l); await pg.evaluate("() => { const s = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k.startsWith('muscu_v1')) throw new DOMException('plein', 'QuotaExceededError'); return s.call(this, k, v); }; }"); await A("mfDelete(L)"); await pg.wait_for_timeout(11500); r = await reste(); await relance(); await pg.wait_for_timeout(11500)
+      check("C5 : suppression pas écrite (appareil plein) : la séance revient, avec ses photos", r == [[l]] * 2 and await reste() == [[l]] * 2 and await J("!!Store.get(L)"), [r, await reste()])
+      await fresh(); await fin(); l = await J("L"); await pose(l); await A("localStorage.setItem('muscu_v1@autre', JSON.stringify({ [L]: { name: 'Même séance', live: false, start: 1, end: 2, ex: [] } })); localStorage.setItem('muscu_meta@autre', '{}'); mfDelete(L)"); await pg.wait_for_timeout(11500); check("C5 : la même séance existe dans un autre compte de l'appareil : photos gardées", await reste() == [[l]] * 2, await reste())
+      await fresh(); await fin(); l = await J("L"); await pose(l); await A("ACT.finUndo(); ACT.fsDrop()"); await pg.wait_for_timeout(300); await A("ACT.fsBack()"); await pg.wait_for_timeout(11500); r = await reste(); await A("ACT.fsDrop()"); await pg.wait_for_timeout(11500); check("C5 : « Effacer » une séance en cours : pareil", r == [[l]] * 2 and await reste() == [[], []], [r, await reste()])
+      # C6 : dire où restent les photos
+      await fresh(); await fin(); t = await app(); check("C6 : « Ta séance » dit que photos et mot restent sur l'appareil, hors sauvegarde", "Photos et mot restent sur cet appareil, pas dans la sauvegarde." in t, t[:300])
+      r = [await J("donButtonsHTML()"), io.open(os.path.join(D, "src", "reglages.js"), encoding="utf-8").read()]; check("C6 : « Sauvegarder » dit que ces photos n'y sont pas", all("photos et les mots de tes séances n’y sont pas" in x for x in r), r[0][-500:])
+      # C7 : le mot de plusieurs lignes reste entier après un dessin complet
+      await pg.fill(".snmot textarea", "Une ligne\nDeux lignes\nTrois lignes\nQuatre lignes"); await pg.locator(".snmot textarea").blur(); await pg.wait_for_timeout(500); await A("render()"); await pg.wait_for_timeout(150); H = "(() => { const m = document.querySelector('.snmot textarea'); return [m.clientHeight, m.scrollHeight]; })()"; r = await J(H); check("C7 : quatre lignes, écran redessiné : rien de coupé", isinstance(r, list) and r[0] >= r[1] and r[1] > 90, r)
+      await relance(); await A("ACT.openHist({ dataset: { v: L } }); ACT.snOpen({ dataset: { v: L } })"); await pg.wait_for_timeout(500); r = await J(H); check("C7 : pareil depuis ⋯, à la réouverture", isinstance(r, list) and r[0] >= r[1] and r[1] > 90, r)
+      # C8 : partager ce qu'on voit
+      await fresh(); await A("crSetOpts({ tr: true })"); await fin(); await A("ACT.finNext()"); await pg.wait_for_timeout(700); await pg.evaluate("() => { window.IMG = null; Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true }); Object.defineProperty(navigator, 'share', { value: async d => { window.IMG = d.files[0]; }, configurable: true }); }"); await A("fsNew = -1e9; ACT.finShare()"); await pg.wait_for_function("window.IMG", timeout=9000)
+      AL = "createImageBitmap(window.IMG).then(b => { const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const x = c.getContext('2d'); x.drawImage(b, 0, 0); return x.getImageData(b.width / 2, b.height * .02, 1, 1).data[3]; })"
+      r = await J(AL); check("C8 : carte montrée en couleur, image partagée en couleur", r == 255, r); r = await J("[crOpts().tr]"); check("C8 : le choix « Transparent » de « Partager » reste gardé", r == [True], r)
+      await A("window.IMG = null; ptOpen(L, 'histw')"); await pg.wait_for_timeout(600); await A("ACT.ptShare()"); await pg.wait_for_function("window.IMG", timeout=9000); r = await J(AL); check("C8 : depuis « Partager », Transparent donne bien une image transparente", r == 0, r)
+      # M4 : retirer une photo ne cache pas « Annuler » ; M7 : dans l'app, un mot impossible à garder se dit
+      await fresh(); await fin(); await add(0); await click(".snrow [data-act=snDel]", 400); r = await J("(() => { const a = document.querySelector('.toast').getBoundingClientRect(), b = document.querySelector('.fundo'); if (!b) return 'plus de barre'; const c = b.getBoundingClientRect(); return [a.bottom <= c.top, a.top >= 0]; })()"); check("M4 : « Photo retirée » se met au-dessus de « Séance enregistrée, Annuler »", r == [True, True], r)
+      await fresh(); await fin(); await pg.locator(".snmot textarea").focus(); await A("ACT.finNext()"); await pg.wait_for_timeout(300); a = await pg.locator(".fincard").count(); await fresh(); await fin(); await pg.locator(".snmot textarea").focus(); await A("ACT.finUndo()"); await pg.wait_for_timeout(300); check("M6 : en train d'écrire, Continuer et Annuler marchent tout de suite", a == 1 and await J("S.tab") == "workout" and await pg.locator(".finta").count() == 0, a); await fresh(); await fin()
+      await pg.evaluate("() => { window.MUSCU_EXPO = true; IDBObjectStore.prototype.put = () => { throw new DOMException('plein', 'QuotaExceededError'); }; const s = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'muscu_snmot') throw new DOMException('plein', 'QuotaExceededError'); return s.call(this, k, v); }; }"); await A("svnMot(L, 'Perdu')"); await pg.wait_for_timeout(700); check("M7 : dans l'app aussi, un mot impossible à garder est dit", "Ton mot" in await toast(), await toast()); await pg.reload(); await ready()
+
+      print("\n===== 10. petits écrans et langues =====")
       for lg in ("fr-FR", "en-US", "es-ES", "de-DE", "it-IT", "pt-BR"):
         await fresh(); await A(f"localStorage.setItem('muscu_lang', '{lg}')"); await pg.reload(); await ready(); await pg.evaluate(SEED); await fin(PART); await add(0, 1); await pg.fill(".snmot textarea", "OK")
         for (w, h) in ((390, 844), (360, 740), (320, 568)):
