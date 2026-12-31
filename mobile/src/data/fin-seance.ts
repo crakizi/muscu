@@ -26,9 +26,10 @@ export const fsGo = (at?: number) => call<FsState | null>('fsGo', at ?? 0);
 export const fsTog = (key: string, ok = false) => call<FsState | null>('fsTog', key, ok);
 export const fsTick = (i: number, id: string, ok = false) => call<boolean | { big: FsBig }>('fsTick', i, id, ok);
 // « Séance effacée » avec « Annuler » 5 secondes : dit par l'écran Séance, où l'on revient
-type Dropped = { until: number } | null;
+type Dropped = { until: number; x: { text: string; run: () => void } | null } | null;
 let dropped: Dropped = null; const dsubs = new Set<() => void>();
-export const Effacee = { show() { const d = { until: Date.now() + 5000 }; dropped = d; dsubs.forEach(f => f()); setTimeout(() => { if (dropped === d) { dropped = null; dsubs.forEach(f => f()); } }, 5000); },
+// aussi pour la semaine légère (lot 5) : un autre message, avec son propre « Annuler »
+export const Effacee = { show(x: { text: string; run: () => void } | null = null) { const d = { until: Date.now() + 5000, x }; dropped = d; dsubs.forEach(f => f()); setTimeout(() => { if (dropped === d) { dropped = null; dsubs.forEach(f => f()); } }, 5000); },
   hide() { dropped = null; dsubs.forEach(f => f()); }, get: (): Dropped => dropped, subscribe(f: () => void) { dsubs.add(f); return () => { dsubs.delete(f); }; } };
 
 let cur: { d: FinData; msg: string; lines?: FsLine[]; undoUntil?: number; full?: boolean; repos?: ReturnType<typeof Rest.etat> } | null = null; // full : stockage plein, pas encore enregistrée ; repos : celui qui tournait, repris par « Annuler »

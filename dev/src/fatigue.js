@@ -68,6 +68,7 @@ function deloadAdvice() {
 const daysBetweenK = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 864e5);
 function deloadCardHTML() {
   const A = deloadAdvice(); if (!A) return "";
+  if (typeof slCardHTML === "function") return slCardHTML(A); // la grande carte d'aujourd'hui est dans legere.js (31/12)
   if (A.active) return `<div class="card" style="border:2px solid var(--fn-ok,#22c55e)"><b>🔋 Semaine de décharge en cours</b> (jusqu'au ${fmtDay(A.until)})
     <p class="sm" style="margin:6px 0">Mêmes exercices et mêmes charges, mais <b>environ moitié moins de séries</b> et 3-4 répétitions en réserve (pas d'échec). Ton corps récupère et tu repars plus fort.</p>
     <button class="ghost small" data-act="deloadStop">Arrêter la décharge</button></div>`;
@@ -79,7 +80,7 @@ function deloadCardHTML() {
 // + la décharge programmée du programme actif (bloc 2, réglages avancés : toutes les N semaines)
 // décharge en cours (fatigue ou programme) ; isDeload : pour la séance, « Séance légère » de la séance en cours l'emporte (bloc 2)
 const isDeloadReal = () => { const P = Store.get("deload", {}) || {}; return !!(P.until && P.until >= todayKey()) || (typeof progDeloadNow === "function" && progDeloadNow()); };
-const isDeload = () => { const lw = typeof liveWorkout === "function" ? liveWorkout() : null; if (lw && lw.light != null) return !!lw.light; return isDeloadReal(); };
+const isDeload = () => { const lw = typeof liveWorkout === "function" ? liveWorkout() : null; if (lw && lw.light != null) return !!lw.light; if (lw && typeof slOnDay === "function") return slOnDay(dateKey(new Date(lw.start))); /* le jour de la séance, pas l'heure qu'il est : minuit, séance oubliée, séance d'un jour passé */ return isDeloadReal(); };
 const FAT_ACT = {
   deloadStart: () => { const P = clone(Store.get("deload", {}) || {}); P.until = addDays(todayKey(), 6); P.last = todayKey(); P.hist = [...(P.hist || []), todayKey()]; Store.set("deload", P); toast("Décharge activée pour 7 jours"); render(); },
   deloadStop: () => { const P = clone(Store.get("deload", {}) || {}); P.until = addDays(todayKey(), -1); Store.set("deload", P); render(); },

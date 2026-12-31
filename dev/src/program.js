@@ -637,7 +637,7 @@ function exMuscleSheet(exId, i) {
 // (reps seules, lest +kg, aide −kg, durée avec chrono ▶, distance km + min) ; poids × reps inchangé.
 function exDraft(w, e, i) {
   const [lo, hi] = repRange(e.id); const mt = mtOf(e.id); const sug = suggestion(e.id, w._id, routineOf(w)); const last = exerciseHistory(e.id, w._id, routineOf(w))[0];
-  const ws = workSets(e), lastW = ws.slice(-1)[0], gs = last ? last.sets.filter(z => !z.wu)[ws.length] : null;
+  const ws = workSets(e), lastW = ws.slice(-1)[0], gs = last ? last.sets.filter(z => !z.wu)[ws.length] : null, lt = isDeload(), sage = r => Math.min(r, Math.max(r - 3, lo)); // séance légère : 3 reps en réserve, jamais plus que la dernière fois
   const w0 = mt === "r" || mt === "time" || mt === "dist" ? 0 : mt === "wr" ? "" : 0;
   const st = mt === "wr" ? lineStartOf(e) : null; // exercice jamais fait : son poids de départ « environ », modifiable (conseil.js, liveStart, seanceStart)
   const dr = S.draft[i] || (S.draft[i] = { w: lastW?.w ?? sug.w ?? gs?.w ?? st ?? w0, r: "", rir: null, wu: false });
@@ -645,8 +645,8 @@ function exDraft(w, e, i) {
   if (mt === "dist") { if (dr.km === "" || dr.km == null) dr.km = lastW?.km ?? gs?.km ?? 1; if (dr.min === "" || dr.min == null) dr.min = r1((lastW?.sec ?? gs?.sec ?? 600) / 60); return dr; }
   // reps toujours pré-remplies : la série précédente, sinon l'objectif du conseil (charge montée → bas de fourchette ; sinon +1 rep vs la dernière fois)
   // reps seules : la charge ne monte pas, donc au-dessus de la fourchette on continue à +1 rep (relecture du 30/11)
-  if ((dr.r === "" || dr.r == null) && mt === "r") dr.r = lastW?.r ?? (gs ? Math.max(gs.r + 1, lo) : hi);
-  if (dr.r === "" || dr.r == null) dr.r = lastW?.r ?? (sug.up ? lo : gs ? Math.min(Math.max(gs.r + 1, lo), hi) : hi);
+  if ((dr.r === "" || dr.r == null) && mt === "r") dr.r = lastW?.r ?? (gs ? (lt ? sage(gs.r) : Math.max(gs.r + 1, lo)) : lt ? lo : hi);
+  if (dr.r === "" || dr.r == null) dr.r = lastW?.r ?? (sug.up || sug.kind === "light" ? lo : lt && gs ? sage(gs.r) : gs ? Math.min(Math.max(gs.r + 1, lo), hi) : hi);
   return dr;
 }
 // livres (Profil › Unités, relecture du 20/12) : la carte de la Salle 3D montre et prend la charge dans l'unité choisie, tout reste en kg ;
@@ -707,7 +707,7 @@ function exCard(w, e, i) {
   const dr = ed ? ed.d : exDraft(w, e, i);
   const note = e.note || lastNote(e.id, w._id), gs = lastSets[nW];
   const ch = !ed && mt === "time" && chronoIdx(w) === i ? S.chrono : null; // chrono en marche sur cette carte
-  const dl = isDeload() ? `<div class="reco xs" style="margin:6px 0">🔋 Décharge : environ <b>${typeof planSets === "function" ? prDeloadSets(planSets(program()[w.name] || {}, e.id)) : Math.max(1, Math.round((program()[w.name]?.sets?.[e.id] || 3) / 2))} série(s)</b> à la charge habituelle, 3-4 reps en réserve.</div>` : "";
+  const dl = isDeload() ? `<div class="reco xs" style="margin:6px 0">Séance légère : <b>${fsPl(slSets(planSets(program()[w.name] || {}, e.id), e.id), "série")}</b>, garde 3 reps en réserve.</div>` : "";
   const setTxt = s => mt === "wr" ? `<span class="b">${esc(cardKg(s.w))}</span><span class="b">× ${esc(s.r)} ` : `<span class="b setm">${esc(fmtSet(s, mt))}</span><span class="b">`;
   const fini = nW ? `<button class="sec small" style="flex:none;padding:8px 12px" data-act="exDone" data-i="${i}" title="Replier l'exercice">Fini</button>` : "";
   let btns;

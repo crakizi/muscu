@@ -72,7 +72,7 @@ async def web_part():
       check("la note et « Abandonner » sont dans le menu du titre, « Terminer » reste à l'écran", await pg.locator("#wNotes").count() == 0 and await pg.locator("#app [data-act=cancelW]").count() == 0 and await pg.locator("#app [data-act=svFinish]").count() == 1)
       await click(".svtitle")
       m = await J("[...document.querySelectorAll('.wmenu button')].map(b => b.textContent.trim())")
-      check("menu du titre : Mettre en pause · Corriger la durée · Changer la date · Note de séance · Calories · Réglages de cette séance · Salle 3D · Abandonner (rouge)", m[:4] == ["Mettre en pause", "Corriger la durée", "Changer la date", "Note de séance"] and m[4].startswith("Calories de la séance") and m[5:] == ["Réglages de cette séance", "Salle 3D", "Abandonner la séance"] and await pg.locator(".wmenu .dangertxt").count() == 1, m)
+      check("menu du titre : Séance légère · Échauffement · Mettre en pause · Corriger la durée · Changer la date · Note de séance · Calories · Réglages de cette séance · Salle 3D · Abandonner (rouge)", m[0].startswith("🪶 Séance légère") and m[1].startswith("🔥 Échauffement") and m[2:6] == ["Mettre en pause", "Corriger la durée", "Changer la date", "Note de séance"] and m[6].startswith("Calories de la séance") and m[7:] == ["Réglages de cette séance", "Salle 3D", "Abandonner la séance"] and await pg.locator(".wmenu .dangertxt").count() == 1, m)
       check("« Modifier » n'est pas en double dans le menu", await pg.locator(".wmenu [data-act=editW]").count() == 0)
       await shot("c4-menu.png")
       await click("#sheet [data-act=wNote]"); await pg.fill("#wNoteTa", "coude un peu sensible"); await click("[data-act=wNoteSave]")

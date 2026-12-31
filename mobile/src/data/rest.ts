@@ -105,6 +105,7 @@ export const Rest = {
   },
   // Profil › Réglages muscu « Fin du repos » (bloc 2, livraison D) : le même réglage que la cloche, dans les deux sens
   setAlert(on: boolean) { if (R.alert === on) return; R.alert = on; AsyncStorage.setItem(KEY_ALERT, on ? '1' : '0').catch(() => {}); emit(); syncNotifs(); },
+  alerte: () => R.alert, // son permis (la cloche) : le minuteur de l'échauffement suit le même réglage
   onAlertChange: null as null | ((on: boolean) => void),
   // réglages de notifications changés (Profil › Notifications) : la notification du repos en cours suit
   resync() { if (R.end && !R.ended) syncNotifs(); },

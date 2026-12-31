@@ -123,7 +123,7 @@ const pdSecs = (n, rest) => n * (PD.setSec + rest) + PD.moveSec;
 // ce que la séance prévoit : { id, n, rest, big } ; k ramène l'estimation à ta durée habituelle
 function pdPlan(name) {
   const t = progCur()[name] || program()[name]; if (!t || !(t.ex || []).length) return null; const dl = isDeload();
-  const L = t.ex.map(id => { const n = Math.max(1, planSets(t, id)); return { id, n: dl ? prDeloadSets(n) : n, rest: restDefault(id), big: restClass(id) === "gros" }; }), est = L.reduce((s, x) => s + pdSecs(x.n, x.rest), 0) / 60, min = progSesMin(name) || Math.round(est);
+  const L = t.ex.map(id => { const n = Math.max(1, planSets(t, id)); return { id, n: dl ? slSets(n, id, t.ex) : n, rest: restDefault(id), big: restClass(id) === "gros" }; }), est = L.reduce((s, x) => s + pdSecs(x.n, x.rest), 0) / 60, min = progSesMin(name) || Math.round(est);
   return { name, L, min, k: Math.min(1.6, Math.max(0.6, min / est)) };
 }
 const pdMin = (P, L) => Math.round(L.reduce((s, x) => s + (x.n > 0 ? pdSecs(x.n, x.rest) : 0), 0) / 60 * P.k);
@@ -213,7 +213,7 @@ const pdHead = t => `<div class="pdtop"><button class="pdback" data-act="closeSh
 // message avec « Annuler », sur n'importe quel écran ; un seul à la fois
 let pdToastT = 0, pdUndo = null;
 function pdToast(t, undo) {
-  $$(".toast").forEach(x => x.remove()); clearTimeout(pdToastT); pdUndo = undo || null; const el = document.createElement("div"); el.className = "toast htoast pdtoast"; el.setAttribute("role", "status");
+  $$(".toast, .rgundo").forEach(x => x.remove()); clearTimeout(pdToastT); pdUndo = undo || null; const el = document.createElement("div"); el.className = "toast htoast pdtoast"; el.setAttribute("role", "status");
   el.innerHTML = `<span>${esc(t)}</span>${undo ? `<button data-act="pdUndo">Annuler</button>` : ""}`; document.body.appendChild(el); pdToastT = setTimeout(() => { el.remove(); pdUndo = null; }, 6000);
 }
 // menu ⋯ d'un exercice : « C'est pris ? » en haut, puis le reste en peu de lignes (tout ce qui existait est dans « Ordre, repos, superset »)

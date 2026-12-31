@@ -63,6 +63,13 @@ export type PdRest = { id: string; name: string; v: number; base: number; day: b
 export type PdTimes = { name: string; min: number; times: number[] };
 export type PdFitEx = { id: string; name: string; img: string | null; n: number; was: number; rest: number; top: boolean };
 export type PdFit = { min: number; k: number; set: number; move: number; L: PdFitEx[] };
+// Échauffement et semaine légère (lot 5, 31/12) : le moteur est dans l'app web (WUX, dev/src/echauf.js ; SLX, dev/src/legere.js) ; l'appli dessine
+export type WuMove = { id: string; name: string; dose: string; sec: number; img: string | null; nw?: boolean; mine?: boolean };
+export type WuList = { min: number; L: WuMove[]; was: boolean; done: boolean; run: boolean };
+export type WuRows = { tabs: [string, string][]; L: WuMove[] };
+export type WuRun = { i: number; n: number; cur: WuMove; next: WuMove | null; left: number; rest: number; paused: boolean; manu: boolean };
+export type SlCard = { now?: { until: string; day: number; days: number; left: string; t: string; back: string }; ask?: [string, string][] };
+export type SlInfo = { kg: boolean; sets: { a: number; b: number } | null; min: { a: string; b: string } | null; why: string[]; on: boolean };
 export type BarKind = 'barre' | 'ez' | 'smith';
 export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: string; desc: string; id: string | null; img: string | null; current: boolean };
 export type Preview = { name: string; ex: { id: string; name: string; img: string | null; focus: string[]; rr: [number, number]; rest: number }[] };
@@ -94,11 +101,11 @@ export type Replace = { i: number; id: string; name: string; img: string | null;
   // (« Pas cette machine ici ? ») ; absents avec une app web publiée plus ancienne : les mots « dans ta salle », pas de ligne
   lieu?: string; txt?: { bar: string; seul: string; vide: string }; dec?: { id: string; nom: string; q: string; t: string } | null };
 export type SalleDec = { id: string; nom: string; lieu: string; lieuTxt: string; avant: unknown };
-export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; restAuto?: boolean; restWu?: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean; pd?: boolean }; deload?: { until?: string; weeks?: number; why?: string[] } | null; // décharge en cours (until) ou conseillée (lot 7, 17/12)
+export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; restAuto?: boolean; restWu?: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean; pd?: boolean; wu?: boolean; sl?: boolean }; semaine?: SlCard | null; leger?: string | null; /* semaine légère (lot 5) ; deload : app web plus ancienne */ deload?: { until?: string; weeks?: number; why?: string[] } | null; // décharge en cours (until) ou conseillée (lot 7, 17/12)
   lieuHab?: string | null; today?: string; plateMin?: number | null; uW?: 'kg' | 'lb'; uB?: 'kg' | 'lb'; /* livres : Profil › Unités (20/12) */ recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   creat?: { id: string; title: string; ok: string; later: string } | null; // compléments (19/12) : carte créatine après la séance
   live: null | { id: string; name: string; start: number; ten?: { end: number } | null; puts?: string[]; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
-    lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; allDone?: { n: number; p: number } | null; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; day?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean } };
+    lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; allDone?: { n: number; p: number } | null; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; day?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean; wuLine?: { min: number; done: boolean; run: boolean } | null; wuMenu?: boolean; sl?: { band: string | null; menu: { t: string; s: string } | null } | null } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
 export type Energy = { height: number; weight: number; ex1: number; ex2: number };
 
@@ -268,7 +275,7 @@ export const INJECT = `(function(){
   // séances passées d'un exercice (séries de travail), plus récente d'abord ; all = workouts()
   // w.ses : séance du programme quand la séance a reçu un autre nom après coup (« Modifier », app web : modifseance.js, 23/12)
   var histOf = function(all, exId, excludeId, routine){ var o = []; all.forEach(function(w){ if (w._id === excludeId || (routine && (w.ses || w.name) !== routine)) return;
-    (w.ex || []).forEach(function(e){ if (e.id !== exId) return; var ws = (e.sets || []).filter(isWork); if (ws.length) o.push({ date: w.start, sets: ws, wid: w._id }); }); }); return o; };
+    (w.ex || []).forEach(function(e){ if (e.id !== exId) return; var ws = (e.sets || []).filter(isWork); if (ws.length) o.push({ date: w.start, sets: ws, wid: w._id, light: !!w.light }); }); }); return o; };
   var patOf = function(id){ var x = getEx(id), r = x.like && typeof likeRoot === 'function' ? likeRoot(x.like, id) : null;
     return EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like]) || (r && EX_ANIM[r]) || 'still'; };
   var thumb = function(id){ var im = exImgOf(id); return im ? exImg(im, 0) : null; };
@@ -283,8 +290,8 @@ export const INJECT = `(function(){
   var recVs = function(L){ return (L || []).map(recV).filter(Boolean); };
   var setOut = function(s){ var o = { w: +s.w || 0, r: +s.r || 0, wu: !!s.wu }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (KOK.indexOf(s.k) >= 0) o.k = s.k; if (s.rp && s.rp.length > 1) o.rp = s.rp.slice(); if (s.rir != null) o.rir = s.rir; return o; };
   // la dernière séance de cet exercice (même variante), avec TOUTES ses séries (échauffements et types compris) : colonne PRÉCÉDENT
-  var lastFull = function(all, exId, exclude, routine){ for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === exclude || (routine && (w.ses || w.name) !== routine)) continue;
-    var e = (w.ex || []).find(function(x){ return x.id === exId && (x.sets || []).some(isWork); }); if (e) return { date: w.start, sets: e.sets.map(setOut) }; } return null; };
+  var lastFull = function(all, exId, exclude, routine){ var lg = null; /* une séance légère ne sert de repère que s'il n'y a rien d'autre (lot 5) */ for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === exclude || (routine && (w.ses || w.name) !== routine)) continue;
+    var e = (w.ex || []).find(function(x){ return x.id === exId && (x.sets || []).some(isWork); }); if (e) { var rl = { date: w.start, sets: e.sets.map(setOut) }; if (!w.light || typeof SLX !== 'object') return rl; lg = lg || rl; } } return lg; };
   // matériel (pas du pavé, conversion entre variantes) : catalogue, sinon le nom
   var eqOf = function(id){ var x = getEx(id) || {}, e = (typeof EX_EQ !== 'undefined' && EX_EQ[id]) || x.eq || null; if (e && e !== 'autre') return e;
     var t = (x.name || '') + ' ' + id; if (/halt[eè]re|dumbbell|(^|_)db_/i.test(t)) return 'halteres'; if (/poulie|c[aâ]ble|cable/i.test(t)) return 'poulie';
@@ -325,10 +332,11 @@ export const INJECT = `(function(){
       out.uW = typeof uW === 'function' ? uW() : 'kg'; out.uB = typeof uB === 'function' ? uB() : 'kg';
       // ce que sait faire l'app web en ligne : pas de bouton qui ne ferait rien avec une version plus ancienne
       out.caps = { pause: typeof wPauseNow === 'function', today: typeof progRirOff === 'function', ss: typeof ssLinkLive === 'function', unchecked: typeof uncheckedInfo === 'function', day: typeof sxMoveDay === 'function', past: typeof pastGo === 'function' && typeof addDays === 'function',
-        gen: typeof ACT.genOpen === 'function', salle: typeof ACT.msOpen === 'function', lieu: typeof lieuJourSet === 'function', pd: typeof PDX === 'object' }; out.today = todayKey();
+        gen: typeof ACT.genOpen === 'function', salle: typeof ACT.msOpen === 'function', lieu: typeof lieuJourSet === 'function', pd: typeof PDX === 'object', wu: typeof WUX === 'object', sl: typeof SLX === 'object' }; out.today = todayKey();
       if (out.caps.pd && out.prog && out.prog.next) out.prog = Object.assign({}, out.prog, { next: Object.assign({}, out.prog.next, { dur: PDX.dur(out.prog.next.name) }) }); // « Moins de temps » (lot 4)
       // décharge en cours ou conseillée (deloadCardHTML du web, onglet Séance)
-      try { var da = !liveWorkout() && typeof deloadAdvice === 'function' && ACT.deloadStart ? deloadAdvice() : null; out.deload = !da ? null : da.active ? { until: da.until } : { weeks: da.weeks, why: da.why }; } catch (e) { out.deload = null; }
+      try { var da = !liveWorkout() && typeof deloadAdvice === 'function' && ACT.deloadStart ? deloadAdvice() : null; out.semaine = out.caps.sl ? SLX.card() : null; out.leger = out.caps.sl ? SLX.what() : null;
+        out.deload = !da || out.caps.sl ? null : da.active ? { until: da.until } : { weeks: da.weeks, why: da.why }; } catch (e) { out.deload = null; }
       out.lieuHab = typeof lieuHabituel === 'function' ? lieuHabituel() : null; // lieu proposé avant de commencer
       // bloc 2, livraison C : séance fermée toute seule (5 h sans série), avec « Annuler »
       var ac = typeof autoClosedW === 'function' ? autoClosedW() : null;
@@ -360,7 +368,7 @@ export const INJECT = `(function(){
         paused: lw.paused || null, ask: ask, notes: lw.notes || '', lastAct: typeof sxActAsk === 'function' ? sxActAsk(lw) : null, /* séries et reprises seulement (pas une note) */ askOff: lw.askOff || null,
         rirToday: lw.rirOn != null ? !!lw.rirOn : (typeof progAdv === 'function' ? !!progAdv().rir : false), light: lw.light != null ? !!lw.light : (typeof isDeload === 'function' ? isDeload() : false),
         ex: lw.ex.map(function(e, i){
-        var x = getEx(e.id), h = hist(e.id, true), last = h[0], rr = repRange(e.id), sug = suggestion(e.id, lw._id, routine || undefined);
+        var x = getEx(e.id), h = hist(e.id, true), last = (typeof SLX === 'object' && h.find(function(z){ return !z.light; })) || h[0], /* comme le web : une séance légère n'est pas un repère */ rr = repRange(e.id), sug = suggestion(e.id, lw._id, routine || undefined);
         // pastille « Objectif » : le cas du conseil (une app web pas encore mise à jour ne le donne pas : mêmes règles que suggestion())
         if (!sug.kind) { var top = last ? Math.max.apply(null, last.sets.map(function(s){ return s.w; })) : 0;
           sug = Object.assign({}, sug, { lo: rr[0], hi: rr[1], top: top, kind: !last ? 'first' : sug.up ? 'up'
@@ -400,6 +408,7 @@ export const INJECT = `(function(){
           risk: typeof exRisk === 'function' ? (function(z){ return z ? painZone(z).ton : null; })(exRisk(e.id)) : null,
           nf: sctx && !exFaisable(e.id, sctx.lieu, sctx) ? lieuTxt(sctx.lieu).pas : null };
       }) };
+      if (out.caps.wu) { out.live.wuLine = WUX.line(lw); out.live.wuMenu = WUX.menu(lw); } if (out.caps.sl) out.live.sl = SLX.live(lw); // lot 5
       if (out.caps.pd) Object.assign(out.live, PDX.live(lw)); // finir en 10 minutes, exercices reportés (lot 4)
       return out;
     },
@@ -503,6 +512,8 @@ export const INJECT = `(function(){
       // la fin de la séance (étape 2, 28/12) : le moteur est dans l'app web (FSX, dev/src/finseance.js). App web publiée plus ancienne : fsAsk rend
       // null et l'écran « Terminer la séance ? » d'avant reste. Une fenêtre au plus, enregistrée tout de suite, « Annuler », « Ce qu'il restait ».
       // pendant la séance (lot 4, 30/12) : tout le moteur est dans l'app web (PDX, dev/src/pendant.js) ; null avec une app web plus ancienne
+      wu: function(name){ return typeof WUX === 'object' && typeof WUX[name] === 'function' ? (function(r){ if (/^(go|hold|next)$/.test(name)) setTimeout(function(){ window.__mb.send(); }, 0); /* le minuteur n'est qu'en mémoire : prévenir l'écran */ return r; })(WUX[name].apply(WUX, [].slice.call(arguments, 1))) : null; },
+      sl: function(name){ return typeof SLX === 'object' && typeof SLX[name] === 'function' ? SLX[name].apply(SLX, [].slice.call(arguments, 1)) : null; },
       pd: function(name){ return typeof PDX === 'object' && typeof PDX[name] === 'function' ? PDX[name].apply(PDX, [].slice.call(arguments, 1)) : null; },
       fsOn: function(){ return typeof FSX === 'object'; },
       fsAsk: function(){ return typeof FSX === 'object' ? FSX.ask() : null; },
@@ -557,7 +568,7 @@ export const INJECT = `(function(){
       pastGo: function(n, k){ return typeof pastGo === 'function' ? !!pastGo(n, k) : false; },
       setDur: function(min){ if (typeof wSetDur === 'function') wSetDur(min); return true; },
       note: function(v){ updW(function(o){ o.notes = String(v || ''); }); return true; },
-      todaySet: function(k, v){ if (k === 'rir' || k === 'light') updW(function(o){ o[k === 'rir' ? 'rirOn' : k] = !!v; }); return true; }, // « today » existe déjà (la date du jour)
+      todaySet: function(k, v){ if (k === 'light' && typeof SLX === 'object') { if (typeof isDeload === 'function' && isDeload() !== !!v) SLX.today(); return true; } if (k === 'rir' || k === 'light') updW(function(o){ o[k === 'rir' ? 'rirOn' : k] = !!v; }); return true; }, // « today » existe déjà (la date du jour)
       ssLink: function(i, j){ if (typeof ssLinkLive === 'function') ssLinkLive(i, j); return true; },
       ssUnlink: function(i){ if (typeof ssUnlinkLive === 'function') ssUnlinkLive(i); return true; },
       autoUndo: function(id){ return typeof autoReopen === 'function' ? autoReopen(id) : false; },

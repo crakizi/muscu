@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
@@ -52,32 +52,34 @@ export function Ico({ k, color, size = 22 }: { k: keyof typeof IC; color: string
 
 // ---------- la fenêtre ----------
 type Forme = 'carte' | 'bas' | 'page'; // carte au milieu, feuille du bas, page entière
-function Fenetre({ L, forme, onClose, children }: { L: Look; forme: Forme; onClose: () => void; children: ReactNode }) {
-  const ins = useSafeAreaInsets();
+// haut, bas : ce qui reste en place quand la liste du milieu défile (defile) ; pied : bouton toujours visible en bas d'une page
+export function Fenetre({ L, forme, onClose, children, defile, haut, bas: dessous, pied }: { L: Look; forme: Forme; onClose: () => void; children: ReactNode; defile?: boolean; haut?: ReactNode; bas?: ReactNode; pied?: ReactNode }) {
+  const ins = useSafeAreaInsets(), { height } = useWindowDimensions();
   if (forme === 'page') return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: L.page }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, gap: 10, paddingHorizontal: space[4], paddingTop: ins.top + space[3], paddingBottom: ins.bottom + space[5] }}>{children}</ScrollView>
+      <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, gap: 10, paddingHorizontal: space[4], paddingTop: ins.top + space[3], paddingBottom: pied ? space[4] : ins.bottom + space[5] }}>{children}</ScrollView>
+      {!!pied && <View style={{ paddingHorizontal: space[4], paddingBottom: ins.bottom + space[3] }}>{pied}</View>}
     </KeyboardAvoidingView>
   );
   const bas = forme === 'bas';
   return (
     <View style={[s.voile, { backgroundColor: L.voile }, bas ? { justifyContent: 'flex-end' } : { justifyContent: 'center', paddingHorizontal: 22 }]}>
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={tr('Fermer')} />
-      <View style={[bas ? s.bas : s.carte, relief.feuille(L), bas ? { paddingBottom: ins.bottom + 18 } : { borderWidth: 1 }]} accessibilityViewIsModal>
+      <View style={[bas ? s.bas : s.carte, relief.feuille(L), bas ? { paddingBottom: ins.bottom + 18, maxHeight: height - ins.top - 24 } : { borderWidth: 1 }]} accessibilityViewIsModal>
         {bas && <View style={[s.poignee, { backgroundColor: L.feuillePoignee }]} />}
-        {children}
+        {haut}{defile ? <ScrollView style={{ flexGrow: 0, flexShrink: 1, marginHorizontal: -6 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 6, paddingVertical: 4 }}>{children}</ScrollView> : children}{dessous}
       </View>
     </View>
   );
 }
-const Titre = ({ L, t, size = 22 }: { L: Look; t: string; size?: number }) => <Text style={[s.h, { color: L.texte, fontSize: size }]} accessibilityRole="header">{tr(t)}</Text>;
-const Haut = ({ L, t, onClose }: { L: Look; t: string; onClose: () => void }) => (
+export const Titre = ({ L, t, size = 22 }: { L: Look; t: string; size?: number }) => <Text style={[s.h, { color: L.texte, fontSize: size }]} accessibilityRole="header">{tr(t)}</Text>;
+export const Haut = ({ L, t, onClose }: { L: Look; t: string; onClose: () => void }) => (
   <View style={s.haut}><Pressable onPress={onClose} style={s.retour} hitSlop={6} accessibilityRole="button" accessibilityLabel={tr('Retour')}><Ico k="back" color={L.texte} /></Pressable><View style={{ flex: 1 }}><Titre L={L} t={t} size={25} /></View></View>
 );
-const Grand = ({ L, t, onPress, second }: { L: Look; t: string; onPress: () => void; second?: boolean }) => (
+export const Grand = ({ L, t, onPress, second }: { L: Look; t: string; onPress: () => void; second?: boolean }) => (
   <Pressable onPress={onPress} style={[s.grand, second ? { backgroundColor: L.feuilleLigne } : relief.bouton(L)]} accessibilityRole="button"><Text style={[s.grandT, { color: second ? L.texte : L.surBouton }]}>{tr(t)}</Text></Pressable>
 );
-const Lien = ({ L, t, onPress }: { L: Look; t: string; onPress: () => void }) => <Pressable onPress={onPress} style={s.lien} accessibilityRole="button"><Text style={[s.lienT, { color: L.accent }]}>{tr(t)}</Text></Pressable>;
+export const Lien = ({ L, t, onPress }: { L: Look; t: string; onPress: () => void }) => <Pressable onPress={onPress} style={s.lien} accessibilityRole="button"><Text style={[s.lienT, { color: L.accent }]}>{tr(t)}</Text></Pressable>;
 function Ligne({ L, ico, t, sub, danger, onPress }: { L: Look; ico?: keyof typeof IC; t: string; sub?: string; danger?: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={s.li} accessibilityRole="button">
@@ -86,7 +88,7 @@ function Ligne({ L, ico, t, sub, danger, onPress }: { L: Look; ico?: keyof typeo
     </Pressable>
   );
 }
-const Puce = ({ L, t, on, onPress, plein }: { L: Look; t: string; on?: boolean; onPress: () => void; plein?: boolean }) => (
+export const Puce = ({ L, t, on, onPress, plein }: { L: Look; t: string; on?: boolean; onPress: () => void; plein?: boolean }) => (
   <Pressable onPress={onPress} style={[s.puce, plein && { flex: 1, paddingHorizontal: 0 }, { backgroundColor: on ? L.feuilleChoisie : L.creux, borderColor: on ? L.choisiTrait : 'transparent' }]} accessibilityRole="radio" accessibilityState={{ checked: !!on }}>
     <Text style={[s.puceT, { color: L.texte }]} numberOfLines={1}>{tr(t)}</Text>
   </Pressable>
@@ -346,3 +348,4 @@ const s = StyleSheet.create({
   lt: { borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5 }, ltT: { fontSize: 14, fontWeight: '700' },
   next: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 10, marginTop: 12, marginBottom: 4, borderRadius: 20, paddingVertical: 13, paddingHorizontal: 16 }, nextW: { fontSize: 14, opacity: 0.85 }, nextT: { fontSize: 17, fontWeight: '800' }, nextK: { fontSize: 28, fontWeight: '800' },
 });
+export const pdS = s; // mêmes formes pour l'échauffement et la semaine légère (lot 5)
