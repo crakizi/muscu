@@ -114,10 +114,8 @@ function fsDrop() {
   t.innerHTML = `<span>Séance effacée</span><button data-act="fsBack">Annuler</button>`; document.body.appendChild(t); fsDropT = setTimeout(() => { t.remove(); fsDropped = null; }, 5000);
 }
 
-// ---------- le bilan : « Annuler », « Ce qu'il restait », les deux ronds de la carte ----------
+// ---------- le bilan : « Annuler », « Ce qu'il restait » ----------
 const FS_OK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const FS_CAM = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>';
-const FS_HALF = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>';
 const FS_CHEV = '<svg class="frchev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const fsUndoOn = () => !!(S.fin && S.fin.J && S.fin.undo && Date.now() < S.fin.undo);
 function fsUndoHTML() {
@@ -131,19 +129,9 @@ function fsUndoArm() { clearTimeout(fsUndoT); if (fsUndoOn()) fsUndoT = setTimeo
 function fsUndoOff() { clearTimeout(fsUndoT); if (S.fin) S.fin.undo = 0; if (!Store.full) $$(".fundo").forEach(x => x.remove()); }
 function fsRestHTML() {
   const f = S.fin, L = f && f.J && finResteOn() ? f.lines || [] : []; if (!L.length) return ""; const th = id => (id && typeof svThumb === "function" ? `<span class="svth">${svThumb(id, exImgOf(id))}</span>` : `<span class="svth frno" aria-hidden="true"></span>`);
-  return `<div class="frest ${f.open ? "open" : ""}"><button class="frhead" data-act="frOpen" aria-expanded="${!!f.open}"><b class="grow">Ce qu'il restait</b>${FS_CHEV}</button>
-    ${f.open ? L.map(l => { const on = !!(f.on || {})[l.key]; return `<button class="frl" role="checkbox" aria-checked="${on}" data-act="frTog" data-v="${esc(l.key)}">${th(l.id)}<span class="grow"><b>${esc(l.t)}</b><span>${esc(l.s)}</span></span><i class="${on ? "on" : ""}" aria-hidden="true">${on ? FS_OK : ""}</i></button>`; }).join("") : ""}</div>`;
+  return `<button class="frhead" data-act="frOpen" aria-expanded="${!!f.open}"><b class="grow">Ce qu'il restait</b><span class="frn">${L.length}</span>${FS_CHEV}</button>
+    ${f.open ? L.map(l => { const on = !!(f.on || {})[l.key]; return `<button class="frl" role="checkbox" aria-checked="${on}" data-act="frTog" data-v="${esc(l.key)}">${th(l.id)}<span class="grow"><b>${esc(l.t)}</b><span>${esc(l.s)}</span></span><i class="${on ? "on" : ""}" aria-hidden="true">${on ? FS_OK : ""}</i></button>`; }).join("") : ""}`;
 }
-// les deux petits ronds sur la carte : sa photo, ou la couleur (Ma photo, Couleur, Noir et blanc)
-function fsCardBtnsHTML() {
-  const f = S.fin; if (!f) return ""; const p = cpGet(f.id), o = crOpts(), seg = (k, on, t) => `<button role="radio" aria-checked="${on}" class="${on ? "on" : ""}" data-act="fcSet" data-k="${k}">${t}</button>`;
-  const photo = p ? `<button class="fcb" data-act="fcPhoto" aria-label="Ma photo : la cadrer, la changer ou la retirer">${FS_CAM}</button>` : `<label class="fcb" tabindex="0" aria-label="Ajouter ma photo">${FS_CAM}<input type="file" accept="image/*" data-couv hidden></label>`;
-  return `${f.coul ? "" : `<div class="fcbs">${photo}<button class="fcb" data-act="fcCoul" aria-expanded="false" aria-label="Couleur de la carte">${FS_HALF}</button></div>`}
-    ${f.coul ? `<div class="fcseg" role="radiogroup" aria-label="Couleur de la carte">${p ? seg("photo", !o.bw && !o.np, "Ma photo") : `<label tabindex="0">Ma photo<input type="file" accept="image/*" data-couv hidden></label>`}${seg("coul", !o.bw && (!p || o.np), "Couleur")}${seg("bw", !!o.bw, "Noir et blanc")}</div>` : ""}`;
-}
-// la carte du bilan (finvue.js). « Couleur » met la photo de côté sans la retirer (choix gardé : np)
-const fsCardHTML = () => `<div class="fincard">${ckPic(S.fin.id, { ronds: true })}${fsCardBtnsHTML()}</div>`;
-
 // ---------- pendant la séance : « Tout est fait » et le personnage qui voit l'oubli ----------
 function fsDoneHTML(w) { const d = fsAllDone(w); return d ? `<div class="sdone" role="status"><span class="grow"><b>Tout est fait</b><span>${d.n} séries sur ${d.p}</span></span><button data-act="svFinish">Terminer</button></div>` : ""; }
 const KO = { cur: null, t: 0 };
@@ -225,9 +213,6 @@ Object.assign(ACT, {
   frOpen: () => { if (!S.fin) return; S.fin.open = !S.fin.open; render(); },
   fsRetry: () => { if (!Store.persist()) return toast("Toujours pas de place sur l'appareil."); render(); toast("Séance enregistrée"); },
   frTog: el => { const f = S.fin; if (!f || !f.J) return; const k = el.dataset.v, b = fsTogKey(k); if (b) { S.fsBig = Object.assign(b, { key: k }); openSheet(fsBigSheet); } },
-  fcPhoto: () => { if (S.fin) S.fin.coul = false; ACT.cpOpen(); },
-  fcCoul: () => { if (!S.fin) return; S.fin.coul = !S.fin.coul; render(); },
-  fcSet: el => { const f = S.fin, k = el.dataset.k; if (!f) return; crSetOpts(k === "bw" ? { bw: true, tr: false } : { bw: false, tr: false, np: k === "coul" }); f.coul = false; render(); },
   koOk: () => { const b = koOk(); if (b) { S.fsBig = b; openSheet(fsBigSheet); } },
   fsBigNo: () => { const b = S.fsBig; S.fsBig = null; closeSheet(); if (!b || b.key) return; const at = svRows(b.i).findIndex(r => !r.logged && r.kind !== "w" && r.vals[b.a.f] === b.a.v); if (at >= 0) svOpenCell(b.i, at, b.a.f); },
   fsBigOk: () => { const b = S.fsBig; S.fsBig = null; closeSheet(); if (!b) return; if (b.key) { if (S.fin && S.fin.J) fsTogKey(b.key, true); } else { KO.cur = { i: b.i, id: b.id }; koOk(true); } },

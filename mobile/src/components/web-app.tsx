@@ -11,6 +11,7 @@ import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTyp
 
 import { INJECT, onWebMessage, setWeb, webLoading } from '@/data/bridge';
 import { WEB_APP_URL } from '@/data/config';
+import { oublierCouv } from '@/data/carte-photo';
 import { onFileMessage } from '@/data/files';
 import { useT } from '@/data/i18n';
 import { font, radius, space, useTokens } from '@/theme';
@@ -36,6 +37,7 @@ export function WebApp() {
       onWebMessage(m);
       onFileMessage(m);
       if (m.type === 'cards' && typeof m.id === 'string') router.push({ pathname: '/partager', params: { id: m.id, ...(m.own ? { own: '1' } : {}) } } as never);
+      if (m.type === 'couvDel' && typeof m.id === 'string') oublierCouv(m.id); // ancienne photo de la carte, retirée par la personne
       if (m.type === 'haptic') Haptics.impactAsync(m.style === 'heavy' ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light);
     } catch {}
   };

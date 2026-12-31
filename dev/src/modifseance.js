@@ -100,7 +100,7 @@ function mfReadHTML(id) {
   const w = mfPrep(doc, id), N = mfNums(doc), lb = svLb();
   const top = `<div class="mftop"><button class="mfback" data-act="mfBack">‹ ${S.hw && S.hw.from === "home" ? "Accueil" : "Historique"}</button><button class="mfgo" data-act="mfEdit" data-v="${esc(id)}">Modifier</button><button class="mfdots" data-act="mfMenu" data-v="${esc(id)}" aria-label="Autres actions" aria-haspopup="dialog">⋯</button></div>`;
   return `${top}<div class="mf" data-u="muscu"><h1 class="mfh">${esc(doc.name || "Séance")}${doc.imp ? ' <span class="imptag">importée</span>' : ""}</h1><div class="mut sm mfwhen">${esc(mfWhen(w))}</div>
-    ${mfDraftHTML(id)}
+    ${mfDraftHTML(id)}${svnHTML(id, S.snEdit === id)}${S.snEdit === id ? `<button class="finok snok" data-act="snOk">OK</button>` : ""}
     <div class="phero mfnums"><div><b>${N.sets}</b><span>série${N.sets > 1 ? "s" : ""}</span></div><div><b>${lb ? uWVol(N.vol).toLocaleString("fr-FR") : r0(N.vol).toLocaleString("fr-FR")}</b><span>${lb ? "lb soulevées" : "kg soulevés"}</span></div><div><b>≈ ${N.kcal}</b><span>kcal</span></div></div>
     ${w.ex.map((e, i) => `<div class="svblk ${e.ss ? "ss" : ""}">${mfSSTag(e)}<button class="mfname" data-act="ficheOpen" data-v="${esc(e.id)}" aria-label="${esc(mfName(e.id))} : ouvrir la fiche">${esc(mfName(e.id))}</button>${mfTable(w, i, false)}${e.note ? `<div class="svnoteex xs mut">✎ ${esc(e.note)}</div>` : ""}</div>`).join("")}
     ${doc.notes ? `<div class="svnote mfnote"><span class="xs mut">📝 Note de séance</span><span>${esc(doc.notes)}</span></div>` : ""}</div>`;
@@ -115,7 +115,7 @@ function mfRead(id) {
   const w = Store.get(id); if (!w) return; if (w.live) { ACT.tab({ dataset: { v: "workout" } }); return; }
   if (S.tab !== "histw" && S.tab !== "modif") S.hw = { id, from: S.tab === "home" ? "home" : "progress", y: window.scrollY };
   else S.hw = Object.assign({ from: "progress", y: 0 }, S.hw, { id });
-  S.sheet = null; S.tab = "histw"; render(); window.scrollTo(0, 0);
+  S.snEdit = null; S.sheet = null; S.tab = "histw"; render(); window.scrollTo(0, 0);
 }
 function mfLeave() { const h = S.hw || {}; S.tab = h.from || "progress"; if (S.tab === "progress") { S.progTab = S.progTab || "seances"; } render(); window.scrollTo(0, h.y || 0); }
 
@@ -283,7 +283,7 @@ Object.assign(ACT, {
   openHist: el => mfRead(el.dataset.v),
   delW: el => mfDelAsk(el.dataset.v),
   mfBack: () => mfLeave(),
-  mfMenu: el => openSheet(svMenuSheet((Store.get(el.dataset.v) || {}).name || "Séance", [...(mfCanShare(el.dataset.v) ? [`<button data-act="mfShare" data-v="${esc(el.dataset.v)}">Partager</button>`] : []), `<button class="dangertxt" data-act="delW" data-v="${esc(el.dataset.v)}">Supprimer la séance</button>`])),
+  mfMenu: el => openSheet(svMenuSheet((Store.get(el.dataset.v) || {}).name || "Séance", [...(mfCanShare(el.dataset.v) ? [`<button data-act="mfShare" data-v="${esc(el.dataset.v)}">Partager</button>`] : []), `<button data-act="snOpen" data-v="${esc(el.dataset.v)}">Photos et petit mot</button>`, `<button class="dangertxt" data-act="delW" data-v="${esc(el.dataset.v)}">Supprimer la séance</button>`])),
   mfDelOk: el => mfDelete(el.dataset.v),
   mfUndo: () => { const f = mfUndoFn; mfUndoFn = null; clearTimeout(mfT); $$(".toast").forEach(x => x.remove()); if (f) f(); },
   mfEdit: el => mfOpen(el.dataset.v),
