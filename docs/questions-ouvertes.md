@@ -512,6 +512,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V587 | 31/12 | Écran de 320 points : la carte de fin est plus petite pour rester entière au-dessus de « Annuler » | `domaines/muscu.md` § 50 |
 | V588 | 31/12 | Semaine légère, exercices en reps seules : 3 reps de moins que la dernière fois (jamais sous le bas de la fourchette, jamais plus que la dernière fois) | `domaines/muscu.md` § 50 |
 | V589 | 31/12 | La grande carte « On se repose un peu ? » reste aussi dans le Journal, où l'ancienne carte se montrait déjà | `domaines/muscu.md` § 50 |
+| V590 | 31/12 | Programme de départ : la séance « Jambes » a l'échauffement éteint (déjà ainsi avant le lot 5), donc pas de ligne « Échauffement ». À garder, ou à allumer comme pour les autres séances ? | `domaines/muscu.md` § 50 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |
