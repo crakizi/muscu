@@ -163,6 +163,12 @@ async def main():
       # le message ne change pas sous les yeux : seulement au retour sur l'Accueil ou après une action
       await home("S.homeKDirty = true;"); k1 = await kettle(); await A("S.homeK = 'prot'; render()"); await st["pg"].wait_for_timeout(200)
       check("le message reste le même pendant qu'on regarde", await kettle() == k1, [k1, await kettle()])
+      # « c'est fait ! » (fin de séance) a déjà son Kettle : pas de deuxième, et l'icône du coach revient
+      await A("const w = workouts().find(x => !x.live); const o = Store.get(w._id); const t = Date.now() - 3600e3; const n = Object.assign({}, o, { start: t, end: Date.now() - 600e3 }); delete n.fixSeen; Store.set('w-' + t, n)")
+      await home("S.homeKDirty = true;")
+      if await J("!!document.querySelector('#app .cfait')"):
+        check("« c'est fait ! » : un seul Kettle à l'écran", await J("document.querySelectorAll('#app .cfk, #app .hk-img, #app .hhk').length") == 1 and await coachIcon(), await J("document.querySelectorAll('#app .cfk, #app .hk-img, #app .hhk').length"))
+      else: check("la carte « c'est fait ! » s'affiche", False)
       # tout premier jour : Kettle de la carte « Bienvenue » ouvre aussi le coach
       await fresh(first=True); await home()
       check("premier jour : Kettle de « Bienvenue », pas d'icône du coach", await J("!!document.querySelector('#app .hhello .hk-k')") and not await coachIcon())
